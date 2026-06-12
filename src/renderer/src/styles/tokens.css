@@ -1,0 +1,110 @@
+/* 设计 token：与 doc/design-spec.md §2-4 一致，禁止散落硬编码颜色 */
+:root {
+  /* 暖黑基底 */
+  --bg-deep: #0a0806;
+  --bg: #100d09;
+  --surface: #17130d;
+  --surface-2: #1d1810;
+  --surface-hover: #241e14;
+  --tooltip-bg: rgba(9, 7, 5, 0.94);
+  /* 金属金体系 */
+  --gold: #c9a35c;
+  --gold-bright: #ebcb8b;
+  --gold-dim: #8a6d3b;
+  --gold-line: #4a3c22;
+  --border: #332b1c;
+  --border-soft: #241f14;
+  /* 文字 */
+  --fg: #e9dfc6;
+  --fg-2: #bfb295;
+  --muted: #847a63;
+  --faint: #5c5443;
+  /* 功能色 */
+  --success: #6fa877;
+  --warn: #c08a3e;
+  --danger: #a8423c;
+  /* PoE 物品稀有度标准色（与游戏内 tooltip 一致，玩家肌肉记忆，禁改） */
+  --rarity-normal: #c8c8c8;
+  --rarity-magic: #8888ff;
+  --rarity-rare: #ffff77;
+  --rarity-unique: #af6025;
+  --mod-blue: #8888ff;
+  --font-display: 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-body: -apple-system, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+body {
+  color: var(--fg);
+  font: 13px/1.5 var(--font-body);
+  background:
+    radial-gradient(1100px 500px at 50% -10%, rgba(201, 163, 92, 0.07), transparent 60%),
+    radial-gradient(900px 600px at 85% 110%, rgba(120, 50, 30, 0.05), transparent 55%),
+    var(--bg-deep);
+}
+/* 噪点层：固定、不可交互，只为质感（Overlay 窗口通过 body.no-grain 禁用） */
+body:not(.no-grain)::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(201, 163, 92, 0.5);
+  position: relative;
+  z-index: 2;
+}
+::selection {
+  background: var(--gold);
+  color: #1a1206;
+}
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2e2718;
+  border: 2px solid var(--bg-deep);
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-dim);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

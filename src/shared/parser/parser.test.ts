@@ -1,0 +1,53 @@
+/**
+ * 解析器回归：EE2 真实游戏采集样本（25 条全类目）
+ */
+import { describe, it, expect } from 'vitest'
+import { parseItemText } from './index'
+import samples from './samples.json'
+
+describe('parseItemText（真实样本回归）', () => {
+  it('全部样本可解析不崩溃', () => {
+    let parsed = 0
+    for (const s of samples as { name: string; text: string }[]) {
+      const item = parseItemText(s.text)
+      if (item) parsed++
+    }
+    expect(parsed).toBeGreaterThanOrEqual(23) // 25 条中允许 Gem/特殊类暂不支持
+  })
+
+  it('RareItem：完整解析弓（名称/基底/属性/需求/词缀）', () => {
+    const s = (samples as { name: string; text: string }[]).find((x) => x.name === 'RareItem')!
+    const item = parseItemText(s.text)!
+    expect(item.itemClass).toBe('Bows')
+    expect(item.rarity).toBe('Rare')
+    expect(item.name).toBe('Oblivion Strike')
+    expect(item.baseType).toBe('Rider Bow')
+    expect(item.itemLevel).toBe(80)
+    expect(item.properties.some((p) => p.startsWith('Physical Damage'))).toBe(true)
+    expect(item.requires).toContain('Level 51')
+    // roll 范围被剥离：Adds 5(1-5) to 82(62-89) → Adds # to #
+    const lightning = item.mods.find((m) => m.template.includes('Lightning Damage') && m.template.startsWith('Adds'))!
+    expect(lightning.template).toBe('Adds # to # Lightning Damage')
+    expect(lightning.values).toEqual([5, 82])
+    // Advanced Mod 描述行 {} 不进词缀
+    expect(item.mods.every((m) => !m.raw.startsWith('{'))).toBe(true)
+  })
+
+  it('RareWithImplicit：implicit 标记正确', () => {
+    const s = (samples as { name: string; text: string }[]).find((x) => x.name === 'RareWithImplicit')!
+    const item = parseItemText(s.text)!
+    expect(item.mods.some((m) => m.scope === 'implicit')).toBe(true)
+  })
+
+  it('MagicItem：魔法物品无独立名称', () => {
+    const s = (samples as { name: string; text: string }[]).find((x) => x.name === 'MagicItem')!
+    const item = parseItemText(s.text)!
+    expect(item.rarity).toBe('Magic')
+    expect(item.baseType).toBeTruthy()
+  })
+
+  it('非物品文本返回 null', () => {
+    expect(parseItemText('hello world')).toBeNull()
+    expect(parseItemText('')).toBeNull()
+  })
+})

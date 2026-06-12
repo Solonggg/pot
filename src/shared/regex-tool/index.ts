@@ -1,0 +1,129 @@
+/**
+ * 正则工具（游戏内商店/市场/仓库搜索高亮）：
+ * 为选中词缀生成最短唯一正则片段（参照社区工具 poe2.re 思路），
+ * 输出游戏搜索框语法：高亮组 alternation + "!排除" token，250 字符限制
+ * 纯函数、零依赖
+ * author: wangjie
+ */
+
+/** PoE2 游戏内搜索框字符上限 */
+export const GAME_SEARCH_LIMIT = 250
+
+/** 语料行：用于唯一性判定的词缀显示文本全集（同客户端语言） */
+export type Corpus = string[]
+
+/** 正则特殊字符（生成的片段避开它们，免转义省字符） */
+const SPECIAL = /[.*+?^${}()|[\]\\\/]/
+
+/** 词缀模板 → 游戏内显示形态（# 在游戏内是数字，对匹配无用，切成文本片段） */
+export function displaySegments(template: string): string[] {
+  return template
+    .split('#')
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 3) // 过短片段无区分度
+}
+
+function normalize(s: string): string {
+  return s.toLowerCase()
+}
+
+export interface TokenResult {
+  token: string
+  /** 该片段还会命中的集合外词缀（误高亮，游戏内同样不可避免，展示给用户知情） */
+  collisions: string[]
+}
+
+/**
+ * 为目标词缀生成最优片段：优先零误命中的最短子串；
+ * 无法完全区分时（词缀家族文本互相包含，游戏内亦然），给出误命中最少的最短子串
+ */
+export function bestToken(target: string, targetSet: Set<string>, corpus: Corpus): TokenResult | null {
+  const segments = displaySegments(target)
+  if (segments.length === 0) return null
+  const corpusNorm = corpus.map(normalize)
+  const targetNormSet = new Set([...targetSet].map(normalize))
+
+  let best: { sub: string; collisions: number[] } | null = null
+  for (const seg of segments) {
+    const segNorm = normalize(seg)
+    const n = segNorm.length
+    for (let len = 3; len <= n; len++) {
+      for (let i = 0; i + len <= n; i++) {
+        const sub = segNorm.slice(i, i + len)
+        if (SPECIAL.test(sub)) continue
+        const collisions: number[] = []
+        for (let c = 0; c < corpusNorm.length; c++) {
+          if (corpusNorm[c].includes(sub) && !targetNormSet.has(corpusNorm[c])) collisions.push(c)
+        }
+        // 优先级：误命中更少 > 更短
+        if (!best || collisions.length < best.collisions.length || (collisions.length === best.collisions.length && sub.length < best.sub.length)) {
+          best = { sub, collisions }
+        }
+        if (best.collisions.length === 0 && best.sub.length === 3) break
+      }
+      // 零误命中已达成：同片段更长子串不会更优
+      if (best && best.collisions.length === 0) break
+    }
+  }
+  if (!best) return null
+  return { token: best.sub, collisions: best.collisions.map((i) => corpus[i]) }
+}
+
+/** 兼容旧签名：仅返回片段 */
+export function shortestUniqueToken(target: string, targetSet: Set<string>, corpus: Corpus): string | null {
+  return bestToken(target, targetSet, corpus)?.token ?? null
+}
+
+export interface RegexBuildResult {
+  /** 游戏搜索框最终串 */
+  output: string
+  length: number
+  overLimit: boolean
+  /** 每个词缀的生成明细（含误命中提示） */
+  tokens: { text: string; token: string | null; collisions: string[] }[]
+  excludeTokens: { text: string; token: string | null; collisions: string[] }[]
+}
+
+/** 组装游戏搜索串：高亮组 "a|b|c" + 每个排除项 "!x"；含空格的 token 加引号 */
+export function buildSearchString(highlights: string[], excludes: string[], corpus: Corpus): RegexBuildResult {
+  const hiSet = new Set(highlights)
+  const tokens = highlights.map((text) => {
+    const r = bestToken(text, hiSet, corpus)
+    return { text, token: r?.token ?? null, collisions: r?.collisions ?? [] }
+  })
+  const excludeTokens = excludes.map((text) => {
+    const r = bestToken(text, new Set([text]), corpus)
+    return { text, token: r?.token ?? null, collisions: r?.collisions ?? [] }
+  })
+
+  const parts: string[] = []
+  const hiTokens = tokens.filter((t) => t.token).map((t) => t.token!)
+  if (hiTokens.length) {
+    const joined = hiTokens.join('|')
+    parts.push(/\s/.test(joined) || hiTokens.length > 1 ? `"${joined}"` : joined)
+  }
+  for (const e of excludeTokens) {
+    if (!e.token) continue
+    parts.push(/\s/.test(e.token) ? `"!${e.token}"` : `!${e.token}`)
+  }
+  const output = parts.join(' ')
+  return { output, length: output.length, overLimit: output.length > GAME_SEARCH_LIMIT, tokens, excludeTokens }
+}
+
+/** 测试预览：物品文本逐行匹配（高亮组命中行 + 是否被排除项否决） */
+export function previewMatch(
+  itemText: string,
+  highlights: string[],
+  excludes: string[],
+  corpus: Corpus
+): { lines: { text: string; hit: boolean }[]; excluded: boolean } {
+  const hiSet = new Set(highlights)
+  const hiTokens = highlights.map((t) => shortestUniqueToken(t, hiSet, corpus)).filter((t): t is string => !!t)
+  const exTokens = excludes.map((t) => shortestUniqueToken(t, new Set([t]), corpus)).filter((t): t is string => !!t)
+  const lines = itemText
+    .split(/\r?\n/)
+    .filter((l) => l.trim())
+    .map((line) => ({ text: line, hit: hiTokens.some((tk) => normalize(line).includes(tk)) }))
+  const excluded = exTokens.some((tk) => lines.some((l) => normalize(l.text).includes(tk)))
+  return { lines, excluded }
+}

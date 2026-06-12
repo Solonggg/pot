@@ -1,0 +1,101 @@
+{
+  "version": "poe2-2026-06-12",
+  "built_at": "2026-06-12T07:29:29.380Z",
+  "stats": {
+    "total": 8047,
+    "tw_covered": 5550,
+    "tw_coverage_pct": 69,
+    "missing": 2497
+  },
+  "items": {
+    "total": 3815,
+    "aligned": 90,
+    "unaligned_categories": [
+      {
+        "category": "accessory",
+        "en": 153,
+        "tw": 152
+      },
+      {
+        "category": "armour",
+        "en": 1525,
+        "tw": 1363
+      },
+      {
+        "category": "currency",
+        "en": 562,
+        "tw": 505
+      },
+      {
+        "category": "gem",
+        "en": 905,
+        "tw": 899
+      },
+      {
+        "category": "map",
+        "en": 63,
+        "tw": 62
+      },
+      {
+        "category": "weapon",
+        "en": 517,
+        "tw": 417
+      }
+    ]
+  },
+  "filters": {
+    "total": 56
+  },
+  "static": {
+    "total": 748
+  },
+  "leagues": [
+    "Runes of Aldur",
+    "HC Runes of Aldur",
+    "Standard",
+    "Hardcore"
+  ],
+  "terms_exported": 768,
+  "missing_tw_sample": [
+    {
+      "id": "explicit.stat_3302775221",
+      "text_en": "+# maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds"
+    },
+    {
+      "id": "explicit.stat_3910614548",
+      "text_en": "#% increased Attack and Cast Speed if you've summoned a Totem Recently"
+    },
+    {
+      "id": "explicit.stat_1879206848",
+      "text_en": "#% increased effect of Fully Broken Armour"
+    },
+    {
+      "id": "explicit.stat_363924732",
+      "text_en": "#% increased Explicit Speed Modifier magnitudes"
+    },
+    {
+      "id": "explicit.stat_999511066",
+      "text_en": "#% increased Minion Duration"
+    },
+    {
+      "id": "explicit.stat_2639983772",
+      "text_en": "#% increased Totem Damage per Curse on you"
+    },
+    {
+      "id": "explicit.stat_2357996603",
+      "text_en": "#% increased Totem Duration"
+    },
+    {
+      "id": "explicit.stat_1615901249",
+      "text_en": "Invocated skills have #% increased Maximum Energy"
+    },
+    {
+      "id": "explicit.stat_2416650879",
+      "text_en": "#% increased Rage Cost Efficiency"
+    },
+    {
+      "id": "explicit.stat_4259875040",
+      "text_en": "#% increased Magnitude of Impales inflicted with Spells"
+    }
+  ]
+}

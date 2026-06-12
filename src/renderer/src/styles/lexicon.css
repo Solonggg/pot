@@ -1,0 +1,37 @@
+/* 词库工作台（design-spec §5.2 / prototype v2） */
+.lexicon-layout { min-height: calc(100% - 92px); padding: 14px 22px 18px; display: grid; gap: 12px; align-content: start; }
+.coverage-strip { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.coverage-cell { min-height: 64px; padding: 11px 14px; border-right: 1px solid var(--border); display: grid; align-content: center; gap: 4px; }
+.coverage-cell:last-child { border-right: 0; }
+.coverage-cell span { color: var(--faint); font-size: 10px; letter-spacing: 0.08em; }
+.coverage-cell strong { font: 600 17px var(--font-mono); color: var(--fg); }
+.coverage-cell .good { color: var(--success); }
+.coverage-cell .warn { color: var(--warn); }
+.coverage-bar { grid-column: 1 / -1; height: 3px; background: rgba(0, 0, 0, 0.45); position: relative; }
+.coverage-bar i { position: absolute; inset: 0; right: auto; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
+.lexicon-tabs { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--border); }
+.lexicon-tabs button { min-height: 36px; border: 0; background: transparent; color: var(--muted); padding: 0 16px; position: relative; }
+.lexicon-tabs button:hover { color: var(--fg); }
+.lexicon-tabs button.active { color: var(--gold-bright); }
+.lexicon-tabs button.active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--gold); box-shadow: 0 0 6px rgba(201, 163, 92, 0.6); }
+.lexicon-filter { margin-left: auto; width: 260px; }
+.lexicon-note { color: var(--faint); font-size: 11px; padding: 0 4px; }
+.lexicon-table { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); overflow: hidden; }
+.lexicon-table table { width: 100%; border-collapse: collapse; }
+.lexicon-table th { height: 34px; padding: 0 11px; border-bottom: 1px solid var(--gold-line); background: rgba(201, 163, 92, 0.05); color: var(--muted); text-align: left; font-size: 11px; font-weight: 600; }
+.lexicon-table td { padding: 10px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+.lexicon-table tr:last-child td { border-bottom: 0; }
+.lexicon-table tbody tr:hover { background: rgba(201, 163, 92, 0.03); }
+.stable-id { color: var(--gold-dim); font: 10px var(--font-mono); word-break: break-all; }
+.source-en { color: var(--fg); font: 12px var(--font-mono); }
+.preview-cn { color: var(--fg-2); font-size: 12px; }
+.save-state { color: var(--faint); font-size: 11px; margin-top: 4px; }
+.save-state.saved { color: var(--success); }
+.save-state.edited { color: var(--warn); }
+.save-state.conflict { color: var(--danger); }
+.row-actions { display: flex; gap: 6px; align-items: center; }
+.conflict-base { color: var(--danger); font-size: 11px; margin-top: 3px; }
+
+.lexicon-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 4px; }
+.pager-controls { display: flex; align-items: center; gap: 8px; }
+.pager-info { font: 12px var(--font-mono); color: var(--muted); min-width: 56px; text-align: center; }

@@ -1,0 +1,55 @@
+/* 搜索结果 master-detail 与游戏 tooltip 详情卡（design-spec §5.3 结构契约） */
+.result-layout { height: calc(100% - 92px); display: grid; grid-template-columns: 408px 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
+.result-list-panel { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
+.result-rows { overflow: auto; min-height: 0; }
+.result-row.selectable { cursor: pointer; }
+.result-row.active { background: linear-gradient(90deg, rgba(201, 163, 92, 0.12), rgba(201, 163, 92, 0.03)); }
+.result-row.active::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--gold); box-shadow: 0 0 7px rgba(201, 163, 92, 0.6); }
+.instant-tag { color: var(--success); font-size: 10px; letter-spacing: 0.06em; border: 1px solid rgba(111, 168, 119, 0.35); border-radius: 2px; padding: 0 4px; }
+
+.item-detail-col { min-height: 0; overflow: auto; }
+.item-card { max-width: 520px; margin: 0 auto; width: 100%; border: 1px solid var(--gold-line); background: var(--tooltip-bg); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.8); }
+.item-card-head { padding: 13px 18px 11px; text-align: center; border-bottom: 1px solid #3a3010; }
+.item-card-head.rare { background: linear-gradient(180deg, rgba(255, 255, 119, 0.07), transparent); }
+.item-card-head.magic { background: linear-gradient(180deg, rgba(136, 136, 255, 0.07), transparent); }
+.item-card-head.unique { background: linear-gradient(180deg, rgba(175, 96, 37, 0.1), transparent); }
+.item-card-head .name { font: 600 19px/1.25 var(--font-display); letter-spacing: 0.04em; }
+.item-card-head.rare .name, .item-card-head.rare .base { color: var(--rarity-rare); }
+.item-card-head.magic .name, .item-card-head.magic .base { color: var(--rarity-magic); }
+.item-card-head.unique .name, .item-card-head.unique .base { color: var(--rarity-unique); }
+.item-card-head.normal .name, .item-card-head.normal .base { color: var(--rarity-normal); }
+.item-card-head .name { text-shadow: 0 0 14px rgba(255, 255, 119, 0.15); }
+.item-card-head .base { margin-top: 2px; opacity: 0.75; font: 13px var(--font-display); }
+.item-sep { display: flex; align-items: center; gap: 8px; padding: 0 18px; margin: 9px 0; }
+.item-sep::before, .item-sep::after { content: ''; flex: 1; height: 1px; }
+.item-sep::before { background: linear-gradient(90deg, transparent, #4a3c22); }
+.item-sep::after { background: linear-gradient(90deg, #4a3c22, transparent); }
+.item-sep i { width: 5px; height: 5px; flex: none; background: var(--gold-dim); transform: rotate(45deg); }
+.item-block { padding: 0 18px; text-align: center; display: grid; gap: 3px; }
+.item-prop { color: var(--fg-2); font-size: 13px; }
+.item-prop b { color: #fff; font-weight: 600; }
+.item-prop b.aug { color: var(--mod-blue); }
+.item-req { color: var(--muted); font-size: 12px; }
+.item-req b { color: #fff; font-weight: 500; }
+.mod-line { font-size: 13px; line-height: 1.65; }
+.mod-line.implicit { color: var(--gold); }
+.mod-line.explicit { color: var(--mod-blue); }
+.mod-line.rune { color: var(--gold-bright); }
+.item-card-foot { margin-top: 12px; padding: 12px 18px 14px; border-top: 1px solid #3a3010; display: grid; gap: 10px; }
+.trade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.trade-price { display: flex; align-items: center; gap: 8px; font: 600 17px var(--font-mono); color: var(--fg); }
+.trade-price .currency-icon { width: 22px; height: 22px; }
+.trade-price .gold-est { color: var(--faint); font: 11px var(--font-body); margin-left: 4px; }
+.trade-seller { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+.trade-seller b { color: var(--fg-2); font-weight: 500; }
+.trade-actions { display: grid; grid-template-columns: 36px 1fr 1.2fr; gap: 8px; }
+.listed-at { color: var(--faint); font-size: 11px; text-align: right; }
+.fav-btn { width: 36px; height: 100%; min-height: 32px; display: grid; place-items: center; border: 1px solid var(--gold-line); border-radius: 3px; background: transparent; color: var(--muted); }
+.fav-btn:hover { color: var(--gold); border-color: var(--gold-dim); }
+.fav-btn.on { color: var(--gold); }
+.fav-btn.on svg { filter: drop-shadow(0 0 4px rgba(201, 163, 92, 0.6)); fill: var(--gold); }
+.fav-btn svg { width: 17px; height: 17px; }
+
+/* 收藏视图 */
+.stale-note { padding: 9px 12px; border: 1px solid var(--warn); border-radius: 3px; color: var(--warn); font-size: 12px; background: rgba(192, 138, 62, 0.07); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.empty-note { padding: 40px 22px; text-align: center; color: var(--muted); font-size: 13px; }

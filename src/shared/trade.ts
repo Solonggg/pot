@@ -1,0 +1,68 @@
+/**
+ * Trade API 领域类型契约（main 与 renderer 共用）
+ * author: wangjie
+ */
+
+/** 官方 search 请求体（透传官方 schema，renderer 构造） */
+export interface SearchPayload {
+  query: Record<string, unknown>
+  sort?: Record<string, string>
+}
+
+/** 物品在售状态 */
+export type ListingStatus = 'online' | 'afk' | 'offline'
+
+/** 标准化后的物品结果（由官方 fetch 响应映射） */
+export interface TradeItem {
+  /** 官方结果 id（fetch 用） */
+  id: string
+  name: string
+  baseType: string
+  rarity: 'normal' | 'magic' | 'rare' | 'unique'
+  ilvl: number
+  /** 属性行（武器伤害/暴击/攻速等），(augmented) 标记保留 */
+  properties: { name: string; values: string[]; augmented: boolean }[]
+  requirements: { name: string; value: string }[]
+  implicitMods: string[]
+  explicitMods: string[]
+  runeMods: string[]
+  /** 完整官方原始 item（收藏快照与 tooltip 渲染兜底） */
+  raw: unknown
+  listing: {
+    price: { amount: number; currency: string } | null
+    seller: string
+    sellerStatus: ListingStatus
+    indexedAt: string
+    whisper: string | null
+  }
+}
+
+export interface SearchResult {
+  queryId: string
+  total: number
+  items: TradeItem[]
+  /** 命中本地缓存时为 true（未消耗官方配额） */
+  fromCache: boolean
+}
+
+/** 限流器当前对外状态（renderer 展示 rate-note 用） */
+export interface RateLimitSnapshot {
+  /** 各策略窗口：已用/上限/窗口秒 */
+  windows: { used: number; max: number; periodS: number }[]
+  /** 当前处于服务端封禁的剩余秒数，0 为正常 */
+  banRemainS: number
+}
+
+export type TradeErrorCode =
+  | 'RATE_WAIT' // 本地估算需等待，未发请求
+  | 'RATE_BANNED' // 服务端 429/封禁
+  | 'CLOUDFLARE' // 需要人机验证
+  | 'NETWORK'
+  | 'HTTP'
+
+export interface TradeError {
+  code: TradeErrorCode
+  /** RATE_WAIT/RATE_BANNED 时的建议等待毫秒 */
+  waitMs?: number
+  message: string
+}

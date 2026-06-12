@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoePocket 探索原型</title>
+  <style>
+    :root {
+      --bg: #0D0E0F;
+      --surface: #151719;
+      --surface-warm: #1C1916;
+      --surface-hover: #202326;
+      --fg: #E8E1D4;
+      --fg-2: #C9C1B5;
+      --muted: #8E8A84;
+      --meta: #A77A47;
+      --border: #34312E;
+      --border-soft: #252728;
+      --accent: #C79A52;
+      --accent-on: #17120B;
+      --accent-hover: #D6AA62;
+      --accent-active: #A9793E;
+      --copper: #8B5E34;
+      --success: #4F9A78;
+      --warn: #B98747;
+      --danger: #8F3F43;
+      --danger-bright: #C45B60;
+      /* PoE 物品稀有度标准色（与游戏内 tooltip 一致，玩家肌肉记忆，不做柔化） */
+      --rarity-normal: #C8C8C8;
+      --rarity-magic: #8888FF;
+      --rarity-rare: #FFFF77;
+      --rarity-unique: #AF6025;
+      --font-display: "Segoe UI Variable", "Segoe UI", sans-serif;
+      --font-body: "Segoe UI Variable", "Segoe UI", sans-serif;
+      --font-mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      --text-xs: 11px;
+      --text-sm: 12px;
+      --text-base: 13px;
+      --text-lg: 16px;
+      --text-xl: 20px;
+      --text-2xl: 28px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --focus-ring: 0 0 0 2px rgba(199, 154, 82, .46);
+      --motion-fast: 90ms;
+      --motion-base: 160ms;
+      --ease-standard: cubic-bezier(.2, 0, 0, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body { background: var(--bg); color: var(--fg); font: var(--text-base)/1.45 var(--font-body); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button, select, input, textarea { border-radius: 0; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: none; box-shadow: var(--focus-ring); position: relative; z-index: 2; }
+    ::selection { background: var(--accent); color: var(--accent-on); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); }
+
+    .app-shell { width: 100vw; height: 100vh; min-width: 1120px; min-height: 720px; display: grid; grid-template-columns: 184px 1fr; grid-template-rows: 38px 54px 1fr 24px; background: var(--bg); }
+    .titlebar { grid-column: 1 / -1; display: flex; align-items: center; border-bottom: 1px solid var(--border); background: var(--surface); -webkit-app-region: drag; user-select: none; }
+    .brand-mark { width: 184px; height: 100%; display: flex; align-items: center; gap: 9px; padding: 0 13px; border-right: 1px solid var(--border); font-weight: 600; letter-spacing: -.01em; }
+    .brand-glyph { width: 18px; height: 18px; color: var(--copper); }
+    .title-context { flex: 1; padding-left: 14px; color: var(--muted); font-size: var(--text-sm); }
+    .title-context strong { color: var(--fg-2); font-weight: 500; }
+    .window-actions { height: 100%; display: flex; -webkit-app-region: no-drag; }
+    .window-actions button { width: 46px; border: 0; border-left: 1px solid var(--border-soft); background: transparent; color: var(--muted); }
+    .window-actions button:hover { background: var(--surface-hover); color: var(--fg); }
+    .window-actions .close:hover { background: var(--danger); color: var(--fg); }
+
+    .sidebar { grid-row: 2 / 4; border-right: 1px solid var(--border); display: flex; flex-direction: column; background: var(--surface); }
+    .sidebar-label { padding: 16px 14px 7px; color: var(--muted); font-size: 10px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; }
+    .nav-button { width: 100%; height: 40px; border: 0; border-left: 2px solid transparent; background: transparent; color: var(--fg-2); display: flex; align-items: center; gap: 10px; padding: 0 13px 0 12px; text-align: left; transition: background var(--motion-fast), color var(--motion-fast); }
+    .nav-button svg { width: 16px; height: 16px; stroke-width: 1.7; }
+    .nav-button:hover { background: var(--surface-hover); color: var(--fg); }
+    .nav-button.active { color: var(--accent); border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+    .nav-count { margin-left: auto; min-width: 20px; padding: 1px 5px; border: 1px solid var(--border); color: var(--muted); text-align: center; font: 10px var(--font-mono); }
+    .sidebar-foot { margin-top: auto; padding: 12px; border-top: 1px solid var(--border); }
+    .service-state { display: grid; grid-template-columns: 8px 1fr; gap: 8px; align-items: start; color: var(--muted); font-size: var(--text-xs); }
+    .state-dot { width: 7px; height: 7px; margin-top: 4px; background: var(--success); box-shadow: 0 0 0 1px color-mix(in srgb, var(--success) 45%, transparent); }
+
+    .globalbar { grid-column: 2; display: flex; align-items: stretch; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .global-item { min-width: 150px; display: flex; align-items: center; gap: 9px; padding: 0 14px; border-right: 1px solid var(--border); }
+    .global-item.grow { flex: 1; min-width: 260px; }
+    .global-label { color: var(--muted); font-size: 10px; letter-spacing: .07em; text-transform: uppercase; }
+    .global-value { color: var(--fg); font-size: var(--text-sm); }
+    .global-select { border: 0; background: transparent; min-width: 120px; padding: 0 18px 0 0; font-size: var(--text-sm); }
+    .status-inline { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .status-inline .state-dot { margin: 0; }
+    .history-btn { width: 100%; height: 32px; border: 0; background: transparent; color: var(--fg-2); display: flex; align-items: center; gap: 8px; padding: 0; }
+    .history-btn:hover { color: var(--accent); }
+    .lang-switch { display: flex; margin-left: auto; }
+    .lang-switch button { min-width: 56px; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--muted); }
+    .lang-switch button:hover { background: var(--surface-hover); color: var(--fg); }
+    .lang-switch button.active { color: var(--fg); background: color-mix(in srgb, var(--copper) 18%, transparent); }
+
+    .main { grid-column: 2; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+    .view { display: none; width: 100%; height: 100%; overflow: auto; }
+    .view.active { display: block; }
+    .prototype-tag { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; border-top: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+    .prototype-tag strong { color: var(--meta); font-weight: 500; }
+    .kbd { border: 1px solid var(--border); padding: 1px 5px; color: var(--fg-2); font: 10px var(--font-mono); }
+
+    .view-head { min-height: 58px; padding: 13px 16px 11px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--bg); }
+    .view-title { margin: 0; font-size: var(--text-xl); line-height: 1.15; letter-spacing: -.02em; font-weight: 600; }
+    .view-subtitle { margin-top: 4px; color: var(--muted); font-size: var(--text-xs); }
+    .toolbar { display: flex; align-items: center; gap: 8px; }
+    .btn { min-height: 32px; border: 1px solid var(--border); background: var(--surface); color: var(--fg-2); padding: 6px 11px; transition: background var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast); }
+    .btn:hover { background: var(--surface-hover); border-color: var(--muted); color: var(--fg); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-on); font-weight: 600; }
+    .btn.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn.ghost { background: transparent; }
+    .btn.danger { color: var(--danger-bright); }
+    .btn.small { min-height: 26px; padding: 3px 8px; font-size: var(--text-xs); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .icon-btn { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid var(--border); background: transparent; color: var(--muted); }
+    .icon-btn:hover { color: var(--fg); background: var(--surface-hover); }
+    .icon-btn svg { width: 14px; height: 14px; }
+
+    .market-grid { min-height: calc(100% - 58px); display: grid; grid-template-columns: minmax(680px, 1fr) 294px; }
+    .filter-workspace { min-width: 0; border-right: 1px solid var(--border); }
+    .filter-ribbon { height: 37px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+    .filter-ribbon strong { font-size: var(--text-sm); font-weight: 600; }
+    .filter-ribbon span { color: var(--muted); font-size: var(--text-xs); }
+    .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+    details.filter-section { border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg); }
+    details.filter-section:nth-child(2n) { border-right: 0; }
+    details.filter-section[open] { background: var(--surface); }
+    .filter-section summary { min-height: 35px; list-style: none; display: flex; align-items: center; gap: 8px; padding: 0 11px; color: var(--fg-2); cursor: pointer; font-size: var(--text-sm); user-select: none; }
+    .filter-section summary::-webkit-details-marker { display: none; }
+    .filter-section summary::before { content: "+"; color: var(--muted); font: 14px var(--font-mono); }
+    .filter-section[open] summary::before { content: "−"; color: var(--copper); }
+    .section-tag { margin-left: auto; color: var(--muted); font: 10px var(--font-mono); }
+    .filter-body { padding: 10px; border-top: 1px solid var(--border-soft); display: grid; gap: 8px; }
+    .field-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; }
+    .field-row label, .field-label { color: var(--muted); font-size: var(--text-xs); }
+    .input, .select, .textarea { width: 100%; min-height: 30px; border: 1px solid var(--border); background: var(--bg); padding: 5px 8px; color: var(--fg); }
+    .input:hover, .select:hover, .textarea:hover { border-color: var(--muted); }
+    .input::placeholder, .textarea::placeholder { color: var(--muted); }
+    .range-row { display: grid; grid-template-columns: 1fr 18px 1fr; gap: 5px; align-items: center; }
+    .range-row span { color: var(--muted); text-align: center; }
+    .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+    .check { display: flex; align-items: center; gap: 7px; color: var(--fg-2); font-size: var(--text-xs); }
+    .check input { appearance: none; width: 13px; height: 13px; margin: 0; border: 1px solid var(--border); background: var(--bg); display: grid; place-items: center; }
+    .check input:checked { border-color: var(--copper); background: var(--copper); }
+    .check input:checked::after { content: "✓"; color: var(--accent-on); font-size: 10px; font-weight: 700; }
+    .segmented { display: flex; }
+    .segmented button { flex: 1; min-height: 28px; border: 1px solid var(--border); border-right: 0; background: var(--bg); color: var(--muted); }
+    .segmented button:last-child { border-right: 1px solid var(--border); }
+    .segmented button.active { background: color-mix(in srgb, var(--copper) 13%, var(--bg)); color: var(--fg); border-color: var(--copper); }
+
+    .affix-builder { grid-column: 1 / -1; border-bottom: 1px solid var(--border); }
+    .affix-head { height: 38px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border-soft); background: var(--surface-warm); }
+    .affix-head strong { font-size: var(--text-sm); }
+    .affix-head span { color: var(--muted); font-size: var(--text-xs); }
+    .affix-groups { padding: 10px; display: grid; gap: 8px; background: var(--surface); }
+    .affix-group { border: 1px solid var(--border); background: var(--bg); }
+    .group-head { min-height: 34px; display: grid; grid-template-columns: 92px 1fr auto; align-items: center; border-bottom: 1px solid var(--border); }
+    .group-head select { height: 33px; border: 0; border-right: 1px solid var(--border); background: var(--surface-warm); padding: 0 8px; color: var(--meta); font: 600 var(--text-xs) var(--font-mono); }
+    .group-rule { padding: 0 10px; color: var(--muted); font-size: var(--text-xs); }
+    .affix-row { display: grid; grid-template-columns: 94px minmax(260px, 1fr) 100px 100px 28px; gap: 7px; padding: 8px; align-items: center; }
+    .type-badge { height: 27px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); color: var(--meta); font: 10px var(--font-mono); letter-spacing: .04em; }
+    .affix-input-wrap { position: relative; }
+    .suggestions { display: none; position: absolute; left: 0; right: 0; top: calc(100% + 2px); z-index: 8; border: 1px solid var(--border); background: var(--surface); box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+    .affix-input-wrap:focus-within .suggestions { display: block; }
+    .suggestion { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; padding: 7px 9px; text-align: left; }
+    .suggestion:last-child { border-bottom: 0; }
+    .suggestion:hover { background: var(--surface-hover); }
+    .suggestion-main { display: block; color: var(--fg); font-size: var(--text-xs); }
+    .suggestion-en { display: block; color: var(--muted); font: 10px var(--font-mono); }
+    .add-affix { margin: 0 10px 10px; }
+
+    .search-summary { min-width: 0; background: var(--surface); display: flex; flex-direction: column; }
+    .summary-head { height: 38px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .summary-head strong { font-size: var(--text-sm); }
+    .summary-body { padding: 12px; display: grid; gap: 14px; overflow: auto; }
+    .summary-block { display: grid; gap: 7px; }
+    .summary-label { color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .summary-value { font-family: var(--font-mono); font-size: var(--text-sm); }
+    .chip-list { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip { min-height: 24px; border: 1px solid var(--border); background: var(--bg); color: var(--fg-2); display: inline-flex; align-items: center; gap: 6px; padding: 3px 6px; font-size: var(--text-xs); }
+    .chip button { border: 0; background: transparent; color: var(--muted); padding: 0; }
+    .query-code { border: 1px solid var(--border); background: var(--bg); padding: 9px; color: var(--muted); font: 10px/1.55 var(--font-mono); word-break: break-word; }
+    .summary-actions { margin-top: auto; padding: 12px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 86px 1fr; gap: 8px; }
+    .summary-hint { grid-column: 1 / -1; color: var(--muted); font-size: 10px; }
+
+    .result-layout { min-height: calc(100% - 58px); display: grid; grid-template-rows: auto 1fr; }
+    .rate-note { margin: 10px 12px 0; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface-warm); display: flex; align-items: center; justify-content: space-between; color: var(--fg-2); font-size: var(--text-xs); }
+    .rate-note strong { color: var(--warn); font-weight: 500; }
+    .result-table-wrap { margin: 10px 12px 12px; border: 1px solid var(--border); overflow: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th { height: 32px; padding: 0 9px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface); color: var(--muted); text-align: left; font-size: 11px; font-weight: 600; position: sticky; top: 0; z-index: 1; }
+    td { padding: 9px; border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border); vertical-align: top; }
+    tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--surface-hover); }
+    .item-name { color: var(--fg); font-weight: 600; }
+    .item-name.rare { color: var(--rarity-rare); }
+    .item-name.magic { color: var(--rarity-magic); }
+    .item-name.unique { color: var(--rarity-unique); }
+    .item-base { color: var(--muted); font-size: var(--text-xs); }
+    .mod-list { margin: 0; padding: 0; list-style: none; color: var(--fg-2); font: var(--text-xs)/1.5 var(--font-mono); }
+    /* 复刻游戏 tooltip 结构：implicit 置顶 + 分隔线，数值高亮 */
+    .mod-list .implicit { color: var(--meta); padding-bottom: 4px; margin-bottom: 4px; border-bottom: 1px solid var(--border-soft); }
+    .mod-val { color: var(--fg); font-style: normal; }
+    .price { color: var(--fg); font: 600 var(--text-base) var(--font-mono); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+    /* 货币图标占位；正式版替换为官方货币图标资产 */
+    .currency-icon { width: 15px; height: 15px; flex: none; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #F2D88F, #A77A47 62%, #6E4A24); box-shadow: inset 0 0 0 1px rgba(0,0,0,.45), 0 0 0 1px rgba(199,154,82,.25); }
+    .seller { display: grid; gap: 5px; }
+    .status-label { display: inline-flex; align-items: center; gap: 5px; font-size: var(--text-xs); white-space: nowrap; }
+    .status-label::before { content: ""; width: 6px; height: 6px; background: var(--muted); }
+    .status-label.online { color: var(--success); }
+    .status-label.online::before { background: var(--success); }
+    .status-label.away { color: var(--warn); }
+    .status-label.away::before { background: var(--warn); }
+    .instant { color: var(--success); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .actions-cell { min-width: 140px; }
+
+    .patch-layout { height: calc(100% - 58px); display: grid; grid-template-columns: 360px 1fr; }
+    .patch-list { border-right: 1px solid var(--border); overflow: auto; background: var(--surface); }
+    .patch-item { width: 100%; border: 0; border-bottom: 1px solid var(--border); background: transparent; padding: 13px 14px; color: var(--fg-2); text-align: left; }
+    .patch-item:hover { background: var(--surface-hover); }
+    .patch-item.active { background: var(--surface-warm); box-shadow: inset 2px 0 var(--accent); }
+    .patch-version { color: var(--meta); font: 600 var(--text-xs) var(--font-mono); }
+    .patch-date { float: right; color: var(--muted); font: 10px var(--font-mono); }
+    .patch-item h3 { margin: 7px 0 4px; color: var(--fg); font-size: var(--text-base); }
+    .patch-item p { margin: 0; color: var(--muted); font-size: var(--text-xs); }
+    .patch-reader { overflow: auto; padding: 28px 42px 60px; }
+    .patch-reader article { max-width: 760px; }
+    .patch-reader h2 { margin: 0 0 8px; font-size: var(--text-2xl); letter-spacing: -.025em; }
+    .patch-meta { padding-bottom: 16px; border-bottom: 1px solid var(--border); color: var(--muted); font: var(--text-xs) var(--font-mono); }
+    .patch-reader h3 { margin: 24px 0 8px; color: var(--meta); font-size: var(--text-lg); }
+    .patch-reader p, .patch-reader li { color: var(--fg-2); line-height: 1.7; }
+    .patch-reader ul { padding-left: 20px; }
+
+    .lexicon-layout { min-height: calc(100% - 58px); padding: 12px; }
+    .coverage-strip { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); border: 1px solid var(--border); background: var(--surface); }
+    .coverage-cell { min-height: 58px; padding: 9px 12px; border-right: 1px solid var(--border); display: grid; align-content: center; gap: 3px; }
+    .coverage-cell:last-child { border-right: 0; }
+    .coverage-cell span { color: var(--muted); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
+    .coverage-cell strong { font: 600 var(--text-lg) var(--font-mono); }
+    .coverage-cell .good { color: var(--success); }
+    .coverage-cell .warn { color: var(--warn); }
+    .lexicon-tabs { margin-top: 10px; display: flex; border-bottom: 1px solid var(--border); }
+    .lexicon-tabs button { min-height: 34px; border: 0; border-right: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 0 14px; }
+    .lexicon-tabs button.active { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+    .lexicon-note { margin-left: auto; align-self: center; color: var(--muted); font-size: var(--text-xs); }
+    .lexicon-table { border: 1px solid var(--border); border-top: 0; }
+    .lexicon-table input { min-width: 220px; }
+    .stable-id { color: var(--meta); font: 10px var(--font-mono); }
+    .source-en { color: var(--fg); font-family: var(--font-mono); }
+    .preview-cn { color: var(--fg-2); }
+    .save-state { color: var(--muted); font-size: var(--text-xs); }
+    .save-state.saved { color: var(--success); }
+    .save-state.edited { color: var(--warn); }
+    .save-state.conflict { color: var(--danger-bright); }
+
+    .settings-layout { min-height: calc(100% - 58px); display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
+    .settings-section { min-height: 220px; padding: 18px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .settings-section:nth-child(2n) { border-right: 0; }
+    .settings-section h3 { margin: 0 0 4px; font-size: var(--text-lg); }
+    .settings-section > p { margin: 0 0 16px; color: var(--muted); font-size: var(--text-xs); }
+    .account-card { border: 1px solid var(--border); background: var(--surface); padding: 12px; display: grid; gap: 10px; }
+    .account-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .account-name { font-weight: 600; }
+    .account-detail { color: var(--muted); font: var(--text-xs) var(--font-mono); }
+    .privacy-list { display: grid; gap: 9px; }
+    .privacy-row { display: grid; gap: 8px; }
+    .privacy-row strong { display: block; font-size: var(--text-sm); }
+    .privacy-row span { color: var(--muted); font-size: var(--text-xs); }
+    .setting-form { max-width: 460px; display: grid; gap: 10px; }
+
+    .drawer-backdrop { display: none; position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.58); }
+    .drawer-backdrop.open { display: block; }
+    .purchase-drawer { position: absolute; top: 0; right: 0; width: 430px; height: 100%; z-index: 21; transform: translateX(100%); transition: transform var(--motion-base) var(--ease-standard); border-left: 1px solid var(--accent); background: var(--surface); display: flex; flex-direction: column; }
+    .purchase-drawer.open { transform: translateX(0); }
+    .drawer-head { height: 54px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .drawer-head strong { font-size: var(--text-lg); }
+    .drawer-content { padding: 18px; overflow: auto; display: grid; gap: 18px; }
+    .handoff-notice { padding: 11px; border: 1px solid var(--border); background: var(--surface-warm); color: var(--fg-2); font-size: var(--text-sm); }
+    .handoff-notice strong { color: var(--meta); }
+    .handoff-grid { border: 1px solid var(--border); }
+    .handoff-row { min-height: 38px; display: grid; grid-template-columns: 126px 1fr; align-items: center; border-bottom: 1px solid var(--border); }
+    .handoff-row:last-child { border-bottom: 0; }
+    .handoff-row span { padding: 8px 10px; }
+    .handoff-row span:first-child { color: var(--muted); border-right: 1px solid var(--border); font-size: var(--text-xs); }
+    .handoff-row span:last-child { font-family: var(--font-mono); }
+    .flow-steps { display: grid; gap: 8px; }
+    .flow-step { display: grid; grid-template-columns: 22px 1fr; gap: 8px; color: var(--fg-2); font-size: var(--text-xs); }
+    .flow-step i { width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid var(--border); color: var(--meta); font: normal 10px var(--font-mono); }
+    .drawer-actions { margin-top: auto; padding: 14px; border-top: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .toast { position: absolute; left: 50%; bottom: 16px; z-index: 40; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; border: 1px solid var(--accent); background: var(--surface); color: var(--fg); padding: 8px 12px; font-size: var(--text-xs); transition: opacity var(--motion-base), transform var(--motion-base); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 1220px) {
+      .app-shell { grid-template-columns: 158px 1fr; }
+      .brand-mark { width: 158px; }
+      .global-item { min-width: 128px; padding-inline: 10px; }
+      .market-grid { grid-template-columns: minmax(620px, 1fr) 270px; }
+      .affix-row { grid-template-columns: 82px minmax(220px, 1fr) 84px 84px 28px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="titlebar">
+      <div class="brand-mark">
+        <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m8 10 4-2 4 2-4 2zM12 12v5"/></svg>
+        <span>PoePocket</span>
+      </div>
+      <div class="title-context"><strong id="title-current">市场搜索</strong> · Path of Exile 2 桌面口袋工具</div>
+      <div class="window-actions" aria-label="窗口控制">
+        <button aria-label="最小化">—</button><button aria-label="最大化">□</button><button class="close" aria-label="关闭">×</button>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="sidebar-label">工作区</div>
+      <nav aria-label="主导航">
+        <button class="nav-button active" data-nav="market" onclick="switchView('market')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4M11 8v6M8 11h6"/></svg><span data-i18n="market">市场搜索</span>
+        </button>
+        <button class="nav-button" data-nav="results" onclick="switchView('results')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 6h16M4 12h16M4 18h16"/><path d="M7 4v4M14 10v4M10 16v4"/></svg><span data-i18n="results">搜索结果</span><span class="nav-count">4</span>
+        </button>
+        <button class="nav-button" data-nav="patches" onclick="switchView('patches')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span data-i18n="patches">官方补丁</span><span class="nav-count">3</span>
+        </button>
+        <button class="nav-button" data-nav="lexicon" onclick="switchView('lexicon')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4zM20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg><span data-i18n="lexicon">词库工作台</span><span class="nav-count">2491</span>
+        </button>
+        <button class="nav-button" data-nav="settings" onclick="switchView('settings')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg><span data-i18n="settings">账号与设置</span>
+        </button>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="service-state"><i class="state-dot"></i><span>官方市场服务正常</span></div>
+      </div>
+    </aside>
+
+    <div class="globalbar">
+      <div class="global-item">
+        <div><div class="global-label">联盟</div><select class="global-select" aria-label="联盟"><option>黎明序曲</option><option>标准</option><option>专家</option></select></div>
+      </div>
+      <div class="global-item grow">
+        <button class="history-btn" onclick="showToast('已载入：先驱者长弓 · 物理伤害')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+          <span><span class="global-label">搜索历史</span><br><span class="global-value">先驱者长弓 · 物理伤害 ≥ 120%</span></span>
+        </button>
+      </div>
+      <div class="global-item">
+        <div class="status-inline"><i class="state-dot"></i><div><div class="global-label">账号状态</div><div class="global-value" id="top-account">已登录 · Exile_WJ</div></div></div>
+      </div>
+      <div class="lang-switch" aria-label="显示语言">
+        <button class="active" data-lang="zh-CN" onclick="setLanguage('zh-CN')">简中</button>
+        <button data-lang="zh-TW" onclick="setLanguage('zh-TW')">繁中</button>
+        <button data-lang="en" onclick="setLanguage('en')">English</button>
+      </div>
+    </div>
+
+    <main class="main">
+      <section class="view active" data-view="market">
+        <div class="view-head">
+          <div><h1 class="view-title" data-i18n="market">市场搜索</h1><div class="view-subtitle">覆盖官网全部筛选条件，支持简中 / 繁中 / English 检索</div></div>
+        </div>
+        <div class="market-grid">
+          <div class="filter-workspace">
+            <div class="filter-ribbon"><strong>条件构建器</strong><span>已启用 8 项</span></div>
+            <div class="filters">
+              <details class="filter-section" open><summary>物品类别与基础类型 <span class="section-tag">已选 2</span></summary><div class="filter-body">
+                <div class="field-row"><label>物品类别</label><select class="select"><option>武器 / 弓</option><option>护甲</option><option>饰品</option><option>宝石</option><option>通货</option><option>地图</option><option>圣物</option></select></div>
+                <div class="field-row"><label>基础类型</label><input class="input" value="先驱者长弓" aria-label="基础类型"></div>
+              </div></details>
+              <details class="filter-section" open><summary>稀有度与物品等级 <span class="section-tag">稀有</span></summary><div class="filter-body">
+                <div class="field-row"><label>稀有度</label><select class="select"><option>稀有</option><option>传奇</option><option>魔法</option><option>普通</option></select></div>
+                <div class="field-row"><label>物品等级</label><div class="range-row"><input class="input" value="78"><span>—</span><input class="input" placeholder="最大"></div></div>
+              </div></details>
+              <details class="filter-section"><summary>品质、插槽与链接</summary><div class="filter-body">
+                <div class="field-row"><label>品质</label><div class="range-row"><input class="input" value="20"><span>—</span><input class="input" placeholder="30"></div></div>
+                <div class="field-row"><label>符文插槽</label><div class="range-row"><input class="input" placeholder="最少"><span>—</span><input class="input" placeholder="最多"></div></div>
+                <div class="field-row"><label>插槽状态</label><select class="select"><option>任意</option><option>空插槽</option><option>已镶嵌</option></select></div>
+              </div></details>
+              <details class="filter-section"><summary>等级与属性需求</summary><div class="filter-body">
+                <div class="field-row"><label>需求等级</label><div class="range-row"><input class="input" placeholder="最小"><span>—</span><input class="input" value="80"></div></div>
+                <div class="field-row"><label>力量</label><div class="range-row"><input class="input" placeholder="最小"><span>—</span><input class="input" placeholder="最大"></div></div>
+                <div class="field-row"><label>敏捷</label><div class="range-row"><input class="input" placeholder="最小"><span>—</span><input class="input" value="180"></div></div>
+                <div class="field-row"><label>智慧</label><div class="range-row"><input class="input" placeholder="最小"><span>—</span><input class="input" placeholder="最大"></div></div>
+              </div></details>
+              <details class="filter-section" open><summary>装备属性 <span class="section-tag">DPS ≥ 420</span></summary><div class="filter-body">
+                <div class="field-row"><label>物理 DPS</label><div class="range-row"><input class="input" value="420"><span>—</span><input class="input" placeholder="最大"></div></div>
+                <div class="field-row"><label>元素 DPS</label><div class="range-row"><input class="input" placeholder="最小"><span>—</span><input class="input" placeholder="最大"></div></div>
+                <div class="field-row"><label>攻击速度</label><div class="range-row"><input class="input" value="1.45"><span>—</span><input class="input" placeholder="最大"></div></div>
+                <div class="field-row"><label>暴击率</label><div class="range-row"><input class="input" placeholder="最小"><span>—</span><input class="input" placeholder="最大"></div></div>
+              </div></details>
+              <details class="filter-section"><summary>交易筛选与价格范围 <span class="section-tag">崇高石</span></summary><div class="filter-body">
+                <div class="field-row"><label>交易货币</label><select class="select"><option>崇高石</option><option>神圣石</option><option>混沌石</option><option>金币</option></select></div>
+                <div class="field-row"><label>价格</label><div class="range-row"><input class="input" value="1"><span>—</span><input class="input" value="8"></div></div>
+                <div class="field-row"><label>成交方式</label><select class="select"><option>全部</option><option>即时购买</option><option>普通交易</option></select></div>
+              </div></details>
+              <details class="filter-section"><summary>卖家状态与区域 <span class="section-tag">在线</span></summary><div class="filter-body">
+                <div class="field-row"><label>卖家状态</label><select class="select"><option>在线</option><option>在线或暂离</option><option>任意</option></select></div>
+                <div class="field-row"><label>在线时段</label><select class="select"><option>当前在线</option><option>最近 1 小时</option><option>最近 24 小时</option></select></div>
+                <div class="field-row"><label>平台区域</label><select class="select"><option>PC</option><option>全部平台</option></select></div>
+              </div></details>
+              <details class="filter-section"><summary>上市方式与时间</summary><div class="filter-body">
+                <div class="field-row"><label>上市方式</label><select class="select"><option>公开标价</option><option>可议价</option><option>无标价</option></select></div>
+                <div class="field-row"><label>上架时间</label><select class="select"><option>任意时间</option><option>最近 1 小时</option><option>最近 3 小时</option><option>最近 1 天</option><option>最近 3 天</option></select></div>
+                <div class="check-grid"><label class="check"><input type="checkbox" checked>仅精确标价</label><label class="check"><input type="checkbox">排除镜像物品</label></div>
+              </div></details>
+              <div class="affix-builder">
+                <div class="affix-head"><div><strong>词缀条件组</strong> <span>支持简中 / 繁中 / English 检索</span></div><button class="btn small" onclick="addAffixGroup()">+ 添加条件组</button></div>
+                <div class="affix-groups" id="affix-groups">
+                  <div class="affix-group">
+                    <div class="group-head"><select aria-label="条件逻辑"><option>AND</option><option>OR</option><option>COUNT ≥ 2</option></select><span class="group-rule">组内所有条件必须满足</span><button class="icon-btn" aria-label="删除条件组" onclick="removeAffixGroup(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7h16M9 7V4h6v3M8 10v8M12 10v8M16 10v8M6 7l1 14h10l1-14"/></svg></button></div>
+                    <div class="affix-row">
+                      <span class="type-badge">显式</span>
+                      <div class="affix-input-wrap"><input class="input affix-input" value="增加物理伤害" oninput="updateSummary()"><div class="suggestions"><button class="suggestion" onclick="chooseAffix(this,'增加物理伤害')"><span class="suggestion-main" data-affix="physical">增加物理伤害</span><span class="suggestion-en">% increased Physical Damage</span></button><button class="suggestion" onclick="chooseAffix(this,'附加物理伤害')"><span class="suggestion-main" data-affix="added">附加物理伤害</span><span class="suggestion-en">Adds # to # Physical Damage</span></button></div></div>
+                      <input class="input" value="120" aria-label="最小值"><input class="input" placeholder="最大值" aria-label="最大值"><button class="icon-btn" aria-label="删除词缀" onclick="removeAffixRow(this)">×</button>
+                    </div>
+                    <div class="affix-row">
+                      <span class="type-badge">伪属性</span>
+                      <div class="affix-input-wrap"><input class="input affix-input" value="总计攻击速度" oninput="updateSummary()"><div class="suggestions"><button class="suggestion" onclick="chooseAffix(this,'总计攻击速度')"><span class="suggestion-main" data-affix="speed">总计攻击速度</span><span class="suggestion-en">Total Attack Speed</span></button><button class="suggestion" onclick="chooseAffix(this,'总计元素抗性')"><span class="suggestion-main" data-affix="resistance">总计元素抗性</span><span class="suggestion-en">Total Elemental Resistance</span></button></div></div>
+                      <input class="input" value="15" aria-label="最小值"><input class="input" placeholder="最大值" aria-label="最大值"><button class="icon-btn" aria-label="删除词缀" onclick="removeAffixRow(this)">×</button>
+                    </div>
+                    <button class="btn small ghost add-affix" onclick="addAffixRow(this)">+ 添加词缀</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="search-summary">
+            <div class="summary-head"><strong>搜索摘要</strong></div>
+            <div class="summary-body">
+              <div class="summary-block"><span class="summary-label">目标</span><span class="summary-value">稀有 · 先驱者长弓</span></div>
+              <div class="summary-block"><span class="summary-label">已选条件</span><div class="chip-list" id="summary-chips"><span class="chip">物品等级 ≥ 78 <button onclick="this.parentElement.remove()">×</button></span><span class="chip">物理 DPS ≥ 420 <button onclick="this.parentElement.remove()">×</button></span><span class="chip">攻击速度 ≥ 1.45 <button onclick="this.parentElement.remove()">×</button></span><span class="chip">在线卖家 <button onclick="this.parentElement.remove()">×</button></span><span class="chip">1–8 崇高石 <button onclick="this.parentElement.remove()">×</button></span></div></div>
+              <div class="summary-block"><span class="summary-label">词缀逻辑</span><span class="summary-value" id="affix-summary">AND：增加物理伤害 ≥ 120，总计攻击速度 ≥ 15</span></div>
+              <div class="summary-block"><span class="summary-label">官方查询预览</span><div class="query-code">type=Bow · base=Harbinger Bow · rarity=rare · ilvl.min=78 · pdps.min=420 · status=online</div></div>
+              <div class="summary-block"><span class="summary-label">请求状态</span><div class="status-label online">查询频率正常</div></div>
+            </div>
+            <div class="summary-actions"><button class="btn ghost" onclick="resetFilters()">重置</button><button class="btn primary" onclick="runSearch()">搜索市场</button><div class="summary-hint">快捷键 <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span></div></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" data-view="results">
+        <div class="view-head">
+          <div><h1 class="view-title" data-i18n="results">搜索结果</h1><div class="view-subtitle">黎明序曲 · 稀有先驱者长弓（4 条结果）</div></div>
+          <div class="toolbar"><button class="btn ghost" onclick="switchView('market')">修改条件</button><button class="btn" onclick="showToast('结果已按价格重新排序')">价格升序</button></div>
+        </div>
+        <div class="result-layout">
+          <div class="rate-note"><span><strong>请求节奏正常</strong>，距离下次可刷新 2 秒。</span><span>搜索窗口剩余 5 次</span></div>
+          <div class="result-table-wrap"><table>
+            <thead><tr><th style="width:18%">物品</th><th>关键词缀</th><th style="width:10%">价格</th><th style="width:11%">卖家</th><th style="width:9%">上架</th><th style="width:14%">交易</th></tr></thead>
+            <tbody>
+              <tr><td><div class="item-name rare">风暴脊柱</div><div class="item-base">先驱者长弓 · 物品等级 82</div><div class="instant">↓ 可即时购买</div></td><td><ul class="mod-list"><li class="implicit">攻击速度提高 <em class="mod-val">18%</em></li><li>增加 <em class="mod-val">148%</em> 物理伤害</li><li>附加 <em class="mod-val">27–51</em> 物理伤害</li></ul></td><td><div class="price"><i class="currency-icon" title="崇高石"></i>3 崇高石</div><div class="item-base">预计 18,420 金币</div></td><td><div class="seller"><span class="status-label online">在线</span><span class="item-base">AshenRook</span></div></td><td><span class="item-base">12 分钟前</span></td><td class="actions-cell"><button class="btn primary small" onclick="openPurchaseDrawer()">进入游戏购买</button></td></tr>
+              <tr><td><div class="item-name rare">裂空之弦</div><div class="item-base">先驱者长弓 · 物品等级 80</div></td><td><ul class="mod-list"><li class="implicit">总计攻击速度 <em class="mod-val">+16%</em></li><li>增加 <em class="mod-val">132%</em> 物理伤害</li><li>攻击技能的暴击率提高 <em class="mod-val">24%</em></li></ul></td><td><div class="price"><i class="currency-icon" title="崇高石"></i>2 崇高石</div></td><td><div class="seller"><span class="status-label online">在线</span><span class="item-base">VaalCourier</span></div></td><td><span class="item-base">34 分钟前</span></td><td class="actions-cell"><button class="btn small" onclick="copyWhisper(this)">复制私聊</button></td></tr>
+              <tr><td><div class="item-name rare">灰烬鸣响</div><div class="item-base">先驱者长弓 · 物品等级 84</div></td><td><ul class="mod-list"><li class="implicit">投射物速度提高 <em class="mod-val">21%</em></li><li>增加 <em class="mod-val">126%</em> 物理伤害</li><li>附加 <em class="mod-val">18–62</em> 火焰伤害</li></ul></td><td><div class="price"><i class="currency-icon" title="崇高石"></i>4 崇高石</div></td><td><div class="seller"><span class="status-label away">暂离</span><span class="item-base">NorthGate</span></div></td><td><span class="item-base">1 小时前</span></td><td class="actions-cell"><button class="btn small" onclick="copyWhisper(this)">复制私聊</button></td></tr>
+              <tr><td><div class="item-name rare">静默猎歌</div><div class="item-base">先驱者长弓 · 物品等级 79</div></td><td><ul class="mod-list"><li class="implicit">攻击速度提高 <em class="mod-val">15%</em></li><li>增加 <em class="mod-val">121%</em> 物理伤害</li><li>命中时获得 <em class="mod-val">5</em> 点魔力</li></ul></td><td><div class="price"><i class="currency-icon" title="崇高石"></i>1 崇高石</div></td><td><div class="seller"><span class="status-label">离线</span><span class="item-base">MarrowTrade</span></div></td><td><span class="item-base">3 小时前</span></td><td class="actions-cell"><button class="btn small" onclick="copyWhisper(this)">复制私聊</button></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="patches">
+        <div class="view-head"><div><h1 class="view-title" data-i18n="patches">官方补丁</h1><div class="view-subtitle">官方公告与原文入口</div></div></div>
+        <div class="patch-layout">
+          <div class="patch-list">
+            <button class="patch-item active" onclick="selectPatch(this,0)"><span class="patch-version">0.3.0c</span><span class="patch-date">2026-06-10</span><h3>黎明序曲热修复</h3><p>修正交易筛选、部分技能交互与客户端稳定性问题。</p></button>
+            <button class="patch-item" onclick="selectPatch(this,1)"><span class="patch-version">0.3.0b</span><span class="patch-date">2026-06-06</span><h3>经济与终局调整</h3><p>调整部分终局掉落与高阶地图遭遇。</p></button>
+            <button class="patch-item" onclick="selectPatch(this,2)"><span class="patch-version">0.3.0</span><span class="patch-date">2026-05-29</span><h3>黎明序曲版本说明</h3><p>新联盟机制、技能平衡和游戏体验更新。</p></button>
+          </div>
+          <div class="patch-reader"><article id="patch-article"><span class="patch-version">PATH OF EXILE 2 · 0.3.0c</span><h2>黎明序曲热修复</h2><div class="patch-meta">发布日期 2026-06-10</div><h3>交易与物品</h3><ul><li>修正特定基础类型无法通过物品类别筛选定位的问题。</li><li>改进即时购买列表的状态同步，减少已成交条目的短暂残留。</li><li>修正部分符文词缀未显示数值范围的问题。</li></ul><h3>客户端</h3><p>修正切换区域后可能出现的界面冻结，并改善长时间运行时的内存稳定性。</p><button class="btn" onclick="showToast('原型中不打开外部链接')">查看官方原文</button></article></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="lexicon">
+        <div class="view-head"><div><h1 class="view-title" data-i18n="lexicon">词库工作台</h1><div class="view-subtitle">本地多语言词缀库，你的校准不会因应用更新丢失</div></div><button class="btn" onclick="showToast('已检查本地词库：当前为最新版本')">检查更新</button></div>
+        <div class="lexicon-layout">
+          <div class="coverage-strip"><div class="coverage-cell"><span>内置词库版本</span><strong>poe2-2026.06.1</strong></div><div class="coverage-cell"><span>English</span><strong class="good">8,034 条</strong></div><div class="coverage-cell"><span>繁中覆盖率</span><strong class="warn">69.0%</strong></div><div class="coverage-cell"><span>简中（繁中直译）</span><strong class="warn">69.0%</strong></div><div class="coverage-cell"><span>缺失繁中</span><strong>2,491</strong></div></div>
+          <div class="lexicon-tabs"><button class="active" onclick="filterLexicon(this,'missing')">缺失 2,491</button><button onclick="filterLexicon(this,'calibrated')">已校准 37</button><button onclick="filterLexicon(this,'conflict')">冲突 3</button><span class="lexicon-note">内置词库只读，你的校准不会被应用升级覆盖</span></div>
+          <div class="lexicon-table"><table>
+            <thead><tr><th style="width:16%">稳定词条 ID</th><th style="width:26%">英文原文</th><th style="width:24%">繁中手工输入</th><th>简中预览</th><th style="width:11%">保存状态</th></tr></thead>
+            <tbody>
+              <tr data-lex="missing"><td><span class="stable-id">explicit.stat_40211</span></td><td><span class="source-en">Gain #% of Damage as Extra Cold Damage</span></td><td><input class="input calibration" placeholder="输入繁中译文" oninput="markEdited(this)"></td><td><span class="preview-cn">获得等同于伤害 #% 的额外冰霜伤害</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state">未校准</div></td></tr>
+              <tr data-lex="missing"><td><span class="stable-id">rune.stat_88107</span></td><td><span class="source-en">Skills have #% increased Reservation Efficiency</span></td><td><input class="input calibration" placeholder="输入繁中译文" oninput="markEdited(this)"></td><td><span class="preview-cn">技能的保留效能提高 #%</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state">未校准</div></td></tr>
+              <tr data-lex="missing"><td><span class="stable-id">implicit.stat_19042</span></td><td><span class="source-en">Enemies you Electrocute have #% reduced Action Speed</span></td><td><input class="input calibration" value="被你感電的敵人行動速度降低 #%" oninput="markEdited(this)"></td><td><span class="preview-cn">被你感电的敌人行动速度降低 #%</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state edited">有未保存修改</div></td></tr>
+              <tr data-lex="missing"><td><span class="stable-id">explicit.stat_62317</span></td><td><span class="source-en">Projectiles Pierce an additional Target</span></td><td><input class="input calibration" placeholder="输入繁中译文" oninput="markEdited(this)"></td><td><span class="preview-cn">投射物额外穿透 1 个目标</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state">未校准</div></td></tr>
+              <tr data-lex="missing"><td><span class="stable-id">explicit.stat_30584</span></td><td><span class="source-en">#% increased Stun Buildup against Heavy Stunned Enemies</span></td><td><input class="input calibration" placeholder="输入繁中译文" oninput="markEdited(this)"></td><td><span class="preview-cn">对处于重眩晕的敌人，眩晕累积提高 #%</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state">未校准</div></td></tr>
+              <tr data-lex="missing"><td><span class="stable-id">rune.stat_45120</span></td><td><span class="source-en">Leech #% of Physical Attack Damage as Mana</span></td><td><input class="input calibration" placeholder="输入繁中译文" oninput="markEdited(this)"></td><td><span class="preview-cn">将物理攻击伤害的 #% 转化为魔力偷取</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state">未校准</div></td></tr>
+              <tr data-lex="calibrated" hidden><td><span class="stable-id">explicit.stat_77213</span></td><td><span class="source-en">Minions deal #% increased Damage</span></td><td><input class="input calibration" value="召喚物造成的傷害提高 #%" oninput="markEdited(this)"></td><td><span class="preview-cn">召唤物造成的伤害提高 #%</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state saved">已保存到我的校准</div></td></tr>
+              <tr data-lex="conflict" hidden><td><span class="stable-id">explicit.stat_51009</span></td><td><span class="source-en">Recover #% of Life on Kill</span></td><td><input class="input calibration" value="擊殺時恢復 #% 生命" oninput="markEdited(this)"></td><td><span class="preview-cn">击败时恢复 #% 生命</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state conflict">与新版内置词库冲突</div></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="view" data-view="settings">
+        <div class="view-head"><div><h1 class="view-title" data-i18n="settings">账号与设置</h1><div class="view-subtitle">登录、默认偏好与本地数据边界</div></div></div>
+        <div class="settings-layout">
+          <section class="settings-section"><h3>Path of Exile 账号</h3><p>通过官方 OAuth 授权，不在 PoePocket 中输入密码。</p><div class="account-card"><div class="account-row"><div><div class="account-name" id="account-name">Exile_WJ</div><div class="account-detail" id="account-detail">已授权 · 档案与市场身份可用</div></div><span class="status-label online" id="account-status">已登录</span></div><div class="account-row"><span class="account-detail">登录过期时会提示重新授权</span><button class="btn small" id="oauth-button" onclick="toggleLogin()">退出登录</button></div></div></section>
+          <section class="settings-section"><h3>数据与隐私边界</h3><p>只保留实现核心市场流程所需的数据。</p><div class="privacy-list"><div class="privacy-row"><div><strong>令牌存入系统安全存储</strong><span>Electron 使用 Windows Credential Manager；macOS 调试使用 Keychain。</span></div></div><div class="privacy-row"><div><strong>市场请求遵循官方限频</strong><span>冷却期间保留当前结果，不进行并发突发请求。</span></div></div><div class="privacy-row"><div><strong>购买在游戏内完成</strong><span>应用不扣款、不确认交易，也不自动操作游戏角色。</span></div></div></div></section>
+          <section class="settings-section"><h3>语言与默认联盟</h3><p>设置会保存到本地用户配置。</p><div class="setting-form"><div class="field-row"><label>界面语言</label><select class="select" onchange="setLanguage(this.value)"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select></div><div class="field-row"><label>默认联盟</label><select class="select"><option>黎明序曲</option><option>标准</option><option>专家</option></select></div><div class="field-row"><label>词缀优先语言</label><select class="select"><option>显示语言 + 英文原文</option><option>仅显示语言</option><option>英文优先</option></select></div></div></section>
+        </div>
+      </section>
+
+      <div class="drawer-backdrop" id="drawer-backdrop" onclick="closePurchaseDrawer()"></div>
+      <aside class="purchase-drawer" id="purchase-drawer" aria-hidden="true" aria-label="游戏内购买">
+        <div class="drawer-head"><strong>在游戏内完成购买</strong><button class="icon-btn" onclick="closePurchaseDrawer()" aria-label="关闭">×</button></div>
+        <div class="drawer-content"><div class="handoff-notice"><strong>最终购买将在 Path of Exile 2 中完成。</strong><br>请先启动游戏并进入对应联盟；PoePocket 不会扣款、确认交易或自动操作角色。</div><div class="handoff-grid"><div class="handoff-row"><span>物品</span><span class="item-name rare" style="font-family: var(--font-body);">风暴脊柱 · 先驱者长弓</span></div><div class="handoff-row"><span>价格</span><span style="display:flex;align-items:center;gap:6px;"><i class="currency-icon" title="崇高石"></i>3 崇高石</span></div><div class="handoff-row"><span>卖家角色</span><span>AshenRook</span></div><div class="handoff-row"><span>预计金币费用</span><span>18,420 · 估算</span></div><div class="handoff-row"><span>状态</span><span class="status-label online">卖家在线 · 可即时购买</span></div></div><div><div class="summary-label">购买步骤</div><div class="flow-steps"><div class="flow-step"><i>1</i><span>检查 PoE2 客户端与当前联盟。</span></div><div class="flow-step"><i>2</i><span>唤起游戏并定位该交易条目。</span></div><div class="flow-step"><i>3</i><span>在游戏内查看物品并自行确认最终购买。</span></div></div></div></div>
+        <div class="drawer-actions"><button class="btn ghost" onclick="closePurchaseDrawer()">取消</button><button class="btn primary" onclick="launchGameFlow()">进入游戏购买</button></div>
+      </aside>
+      <div class="toast" id="toast" role="status"></div>
+    </main>
+
+    <footer class="prototype-tag"><span><strong>探索原型</strong> · 全部内容为演示数据</span></footer>
+  </div>
+
+  <script>
+    const viewTitles = { market: '市场搜索', results: '搜索结果', patches: '官方补丁', lexicon: '词库工作台', settings: '账号与设置' };
+    const translations = {
+      'zh-CN': { market: '市场搜索', results: '搜索结果', patches: '官方补丁', lexicon: '词库工作台', settings: '账号与设置', physical: '增加物理伤害', added: '附加物理伤害', speed: '总计攻击速度', resistance: '总计元素抗性' },
+      'zh-TW': { market: '市集搜尋', results: '搜尋結果', patches: '官方更新', lexicon: '詞庫工作台', settings: '帳號與設定', physical: '增加物理傷害', added: '附加物理傷害', speed: '總計攻擊速度', resistance: '總計元素抗性' },
+      en: { market: 'Market Search', results: 'Search Results', patches: 'Official Patches', lexicon: 'Lexicon Workbench', settings: 'Account & Settings', physical: 'Increased Physical Damage', added: 'Added Physical Damage', speed: 'Total Attack Speed', resistance: 'Total Elemental Resistance' }
+    };
+    let currentLanguage = 'zh-CN';
+    let toastTimer;
+
+    function switchView(name) {
+      document.querySelectorAll('.view').forEach((view) => view.classList.toggle('active', view.dataset.view === name));
+      document.querySelectorAll('.nav-button').forEach((button) => button.classList.toggle('active', button.dataset.nav === name));
+      const translated = translations[currentLanguage][name] || viewTitles[name];
+      document.getElementById('title-current').textContent = translated;
+    }
+
+    function setLanguage(language) {
+      currentLanguage = language;
+      document.documentElement.lang = language;
+      document.querySelectorAll('[data-lang]').forEach((button) => button.classList.toggle('active', button.dataset.lang === language));
+      document.querySelectorAll('[data-i18n]').forEach((node) => { node.textContent = translations[language][node.dataset.i18n]; });
+      document.querySelectorAll('[data-affix]').forEach((node) => { node.textContent = translations[language][node.dataset.affix]; });
+      const activeView = document.querySelector('.view.active').dataset.view;
+      document.getElementById('title-current').textContent = translations[language][activeView];
+      showToast(language === 'en' ? 'Display language changed to English' : language === 'zh-TW' ? '顯示語言已切換為繁體中文' : '显示语言已切换为简体中文');
+    }
+
+    function addAffixGroup() {
+      const group = document.createElement('div');
+      group.className = 'affix-group';
+      group.innerHTML = `<div class="group-head"><select aria-label="条件逻辑"><option>AND</option><option selected>OR</option><option>COUNT ≥ 2</option></select><span class="group-rule">组内任一条件满足</span><button class="icon-btn" aria-label="删除条件组" onclick="removeAffixGroup(this)">×</button></div><div class="affix-row"><span class="type-badge">附魔</span><div class="affix-input-wrap"><input class="input affix-input" placeholder="搜索词缀，例如：投射物速度" oninput="updateSummary()"><div class="suggestions"><button class="suggestion" onclick="chooseAffix(this,'投射物速度提高')"><span class="suggestion-main">投射物速度提高</span><span class="suggestion-en">% increased Projectile Speed</span></button><button class="suggestion" onclick="chooseAffix(this,'技能等级')"><span class="suggestion-main">技能等级</span><span class="suggestion-en">Level of all Projectile Skills</span></button></div></div><input class="input" placeholder="最小值"><input class="input" placeholder="最大值"><button class="icon-btn" aria-label="删除词缀" onclick="removeAffixRow(this)">×</button></div><button class="btn small ghost add-affix" onclick="addAffixRow(this)">+ 添加词缀</button>`;
+      document.getElementById('affix-groups').appendChild(group);
+      group.querySelector('.affix-input').focus();
+      updateSummary();
+    }
+
+    function removeAffixGroup(button) {
+      const groups = document.querySelectorAll('.affix-group');
+      if (groups.length === 1) return showToast('至少保留一个词缀条件组');
+      button.closest('.affix-group').remove();
+      updateSummary();
+    }
+
+    function addAffixRow(button) {
+      const row = document.createElement('div');
+      row.className = 'affix-row';
+      row.innerHTML = `<span class="type-badge">显式</span><div class="affix-input-wrap"><input class="input affix-input" placeholder="输入简中、繁中或 English" oninput="updateSummary()"><div class="suggestions"><button class="suggestion" onclick="chooseAffix(this,'暴击率提高')"><span class="suggestion-main">暴击率提高</span><span class="suggestion-en">% increased Critical Hit Chance</span></button></div></div><input class="input" placeholder="最小值"><input class="input" placeholder="最大值"><button class="icon-btn" aria-label="删除词缀" onclick="removeAffixRow(this)">×</button>`;
+      button.before(row);
+      row.querySelector('input').focus();
+    }
+
+    function removeAffixRow(button) {
+      const group = button.closest('.affix-group');
+      if (group.querySelectorAll('.affix-row').length === 1) return showToast('条件组至少保留一条词缀');
+      button.closest('.affix-row').remove();
+      updateSummary();
+    }
+
+    function chooseAffix(button, value) {
+      const input = button.closest('.affix-input-wrap').querySelector('input');
+      input.value = value;
+      input.blur();
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const values = [...document.querySelectorAll('.affix-input')].map((input) => input.value.trim()).filter(Boolean);
+      document.getElementById('affix-summary').textContent = values.length ? `混合逻辑：${values.join('，')}` : '尚未添加词缀';
+    }
+
+    function resetFilters() {
+      document.querySelectorAll('.filter-workspace input').forEach((input) => { if (input.type === 'checkbox') input.checked = false; else input.value = ''; });
+      document.getElementById('summary-chips').innerHTML = '<span class="chip">条件已重置</span>';
+      updateSummary();
+      showToast('已重置全部搜索条件');
+    }
+
+    function runSearch() {
+      switchView('results');
+      showToast('找到 4 条结果');
+    }
+
+    function openPurchaseDrawer() {
+      document.getElementById('purchase-drawer').classList.add('open');
+      document.getElementById('drawer-backdrop').classList.add('open');
+      document.getElementById('purchase-drawer').setAttribute('aria-hidden', 'false');
+      document.querySelector('#purchase-drawer .icon-btn').focus();
+    }
+
+    function closePurchaseDrawer() {
+      document.getElementById('purchase-drawer').classList.remove('open');
+      document.getElementById('drawer-backdrop').classList.remove('open');
+      document.getElementById('purchase-drawer').setAttribute('aria-hidden', 'true');
+    }
+
+    function launchGameFlow() {
+      closePurchaseDrawer();
+      showToast('已唤起 PoE2，请在游戏内确认购买');
+    }
+
+    function copyWhisper(button) {
+      button.textContent = '已复制';
+      button.disabled = true;
+      showToast('私聊文本已复制到剪贴板');
+      window.setTimeout(() => { button.textContent = '复制私聊'; button.disabled = false; }, 1400);
+    }
+
+    const patchData = [
+      { version: '0.3.0c', title: '黎明序曲热修复', date: '2026-06-10', section: '交易与物品', points: ['修正特定基础类型无法通过物品类别筛选定位的问题。','改进即时购买列表的状态同步，减少已成交条目的短暂残留。','修正部分符文词缀未显示数值范围的问题。'] },
+      { version: '0.3.0b', title: '经济与终局调整', date: '2026-06-06', section: '终局内容', points: ['调整部分高阶地图首领的奖励结构。','降低重复遭遇连续出现的概率。','修正特定掉落被错误归类的问题。'] },
+      { version: '0.3.0', title: '黎明序曲版本说明', date: '2026-05-29', section: '版本重点', points: ['加入黎明序曲联盟机制与对应终局遭遇。','更新多个技能的数值与交互。','改善交易站物品状态与客户端稳定性。'] }
+    ];
+
+    function selectPatch(button, index) {
+      document.querySelectorAll('.patch-item').forEach((item) => item.classList.remove('active'));
+      button.classList.add('active');
+      const patch = patchData[index];
+      document.getElementById('patch-article').innerHTML = `<span class="patch-version">PATH OF EXILE 2 · ${patch.version}</span><h2>${patch.title}</h2><div class="patch-meta">发布日期 ${patch.date}</div><h3>${patch.section}</h3><ul>${patch.points.map((point) => `<li>${point}</li>`).join('')}</ul><button class="btn" onclick="showToast('原型中不打开外部链接')">查看官方原文</button>`;
+    }
+
+    function filterLexicon(button, filter) {
+      document.querySelectorAll('.lexicon-tabs button').forEach((item) => item.classList.remove('active'));
+      button.classList.add('active');
+      document.querySelectorAll('[data-lex]').forEach((row) => { row.hidden = row.dataset.lex !== filter; });
+    }
+
+    function markEdited(input) {
+      const state = input.closest('tr').querySelector('.save-state');
+      state.className = 'save-state edited';
+      state.textContent = '有未保存修改';
+    }
+
+    function saveCalibration(button) {
+      const row = button.closest('tr');
+      const input = row.querySelector('.calibration');
+      const state = row.querySelector('.save-state');
+      if (!input.value.trim()) return showToast('请先输入繁中译文');
+      state.className = 'save-state saved';
+      state.textContent = '已保存到我的校准';
+      showToast('本地校准已保存，不会被应用升级覆盖');
+    }
+
+    function toggleLogin() {
+      const button = document.getElementById('oauth-button');
+      const loggedIn = button.textContent === '退出登录';
+      document.getElementById('account-name').textContent = loggedIn ? '未登录' : 'Exile_WJ';
+      document.getElementById('account-detail').textContent = loggedIn ? '通过官方 OAuth 授权后显示账户摘要' : '已授权 · 档案与市场身份可用';
+      document.getElementById('account-status').textContent = loggedIn ? '未连接' : '已登录';
+      document.getElementById('account-status').className = loggedIn ? 'status-label' : 'status-label online';
+      document.getElementById('top-account').textContent = loggedIn ? '未登录 · OAuth 可用' : '已登录 · Exile_WJ';
+      button.textContent = loggedIn ? '使用 OAuth 登录' : '退出登录';
+      showToast(loggedIn ? '已清除本地授权状态' : 'OAuth 授权完成');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closePurchaseDrawer();
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') runSearch();
+    });
+  </script>
+</body>
+</html>

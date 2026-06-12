@@ -1,0 +1,26 @@
+/* 官方补丁视图（design-spec §5.2 + §9.3 原文/译文 tab） */
+.patch-layout { height: calc(100% - 92px); display: grid; grid-template-columns: 360px 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
+.patch-list { overflow: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
+.patch-item { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; padding: 14px 16px; color: var(--fg-2); text-align: left; position: relative; transition: background 0.12s; cursor: pointer; }
+.patch-item:hover { background: rgba(201, 163, 92, 0.05); }
+.patch-item.active { background: linear-gradient(90deg, rgba(201, 163, 92, 0.12), rgba(201, 163, 92, 0.02)); }
+.patch-item.active::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2px; background: var(--gold); box-shadow: 0 0 7px rgba(201, 163, 92, 0.6); }
+.patch-version { color: var(--gold); font: 600 11px var(--font-mono); letter-spacing: 0.05em; }
+.patch-date { float: right; color: var(--faint); font: 10px var(--font-mono); }
+.patch-item h3 { margin: 7px 0 0; color: var(--fg); font: 600 15px var(--font-display); letter-spacing: 0.03em; }
+.patch-new-tag { margin-left: 8px; color: var(--success); font-size: 10px; border: 1px solid rgba(111, 168, 119, 0.35); border-radius: 2px; padding: 0 4px; vertical-align: 2px; }
+.patch-reader { overflow: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 26px 44px 56px; }
+.patch-reader article { max-width: 720px; margin: 0 auto; }
+.patch-reader h2 { margin: 6px 0 10px; font: 600 26px/1.25 var(--font-display); letter-spacing: 0.04em; color: var(--fg); }
+.patch-meta { padding-bottom: 12px; color: var(--muted); font: 11px var(--font-mono); }
+.patch-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.patch-tabs button { min-height: 34px; border: 0; background: transparent; color: var(--muted); padding: 0 14px; position: relative; }
+.patch-tabs button.active { color: var(--gold-bright); }
+.patch-tabs button.active::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--gold); box-shadow: 0 0 6px rgba(201, 163, 92, 0.6); }
+.patch-tabs .pending-hint { margin-left: auto; align-self: center; color: var(--muted); font-size: 11px; }
+.patch-body { color: var(--fg-2); font-size: 13px; line-height: 1.8; }
+.patch-body h1, .patch-body h2, .patch-body h3, .patch-body h4 { color: var(--gold-bright); font: 600 16px var(--font-display); letter-spacing: 0.05em; margin: 22px 0 10px; }
+.patch-body ul, .patch-body ol { padding-left: 4px; list-style: none; display: grid; gap: 7px; margin: 10px 0; }
+.patch-body li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; }
+.patch-body li::before { content: ''; width: 5px; height: 5px; margin-top: 8px; background: var(--gold-dim); transform: rotate(45deg); }
+.patch-actions { margin-top: 22px; }

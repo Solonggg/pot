@@ -1,0 +1,89 @@
+/**
+ * IPC 通道契约：main 与 renderer 之间的唯一类型来源
+ * author: wangjie
+ */
+
+/** 窗口控制动作 */
+export type WindowAction = 'minimize' | 'maximize' | 'close'
+
+/** IPC 通道名（集中定义，禁止散落字符串） */
+export const IPC = {
+  windowAction: 'window:action',
+  windowIsMaximized: 'window:is-maximized',
+  tradeSearch: 'trade:search',
+  tradeRateSnapshot: 'trade:rate-snapshot',
+  favList: 'fav:list',
+  favAdd: 'fav:add',
+  favRemove: 'fav:remove',
+  lexOverridesList: 'lex:overrides-list',
+  lexOverrideSave: 'lex:override-save',
+  lexOverrideRemove: 'lex:override-remove',
+  patchesList: 'patches:list',
+  patchesRefresh: 'patches:refresh',
+  authState: 'auth:state',
+  authLogin: 'auth:login',
+  authLogout: 'auth:logout',
+  settingsGet: 'settings:get',
+  settingsSave: 'settings:save',
+  gameHandoff: 'game:handoff',
+  overlayState: 'overlay:state',
+  overlayHide: 'overlay:hide',
+  historyList: 'history:list',
+  historyAdd: 'history:add',
+  historyRemove: 'history:remove'
+} as const
+
+import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
+import type { FavoriteEntry } from './favorites'
+import type { LexiconOverride } from './lexicon'
+import type { PatchEntry } from './patches'
+import type { AuthState, AppSettings, HandoffResult } from './auth'
+import type { HistoryEntry } from './history'
+
+/** preload 暴露给 renderer 的 API 形状 */
+export interface PocketApi {
+  platform: NodeJS.Platform
+  window: {
+    action(action: WindowAction): void
+    isMaximized(): Promise<boolean>
+  }
+  trade: {
+    search(league: string, payload: SearchPayload): Promise<SearchResult>
+    rateSnapshot(): Promise<{ search: RateLimitSnapshot; fetch: RateLimitSnapshot }>
+  }
+  favorites: {
+    list(): Promise<FavoriteEntry[]>
+    add(item: TradeItem, league: string): Promise<FavoriteEntry>
+    remove(id: string): Promise<void>
+  }
+  lexicon: {
+    listOverrides(): Promise<LexiconOverride[]>
+    saveOverride(entry: LexiconOverride): Promise<void>
+    removeOverride(statId: string, textEn: string): Promise<void>
+  }
+  patches: {
+    list(): Promise<PatchEntry[]>
+    refresh(): Promise<{ ok: boolean; fresh: number; patches: PatchEntry[]; error?: string }>
+  }
+  auth: {
+    state(): Promise<AuthState>
+    login(): Promise<{ ok: boolean; state: AuthState; error?: string }>
+    logout(): Promise<AuthState>
+  }
+  settings: {
+    get(): Promise<AppSettings>
+    save(s: AppSettings): Promise<AppSettings>
+  }
+  game: {
+    handoff(whisper: string | null): Promise<HandoffResult>
+  }
+  overlay: {
+    onState(cb: (state: unknown) => void): void
+    hide(): void
+  }
+  history: {
+    list(): Promise<HistoryEntry[]>
+    add(entry: { league: string; payload: import('./trade').SearchPayload; summary: string }): Promise<HistoryEntry>
+    remove(id: string): Promise<void>
+  }
+}

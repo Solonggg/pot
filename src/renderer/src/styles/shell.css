@@ -1,0 +1,333 @@
+/* 应用骨架：迁移自 prototype/index.html v2（视觉真值），布局规格见 design-spec §5.1 */
+.app-shell {
+  width: 100vw;
+  height: 100vh;
+  min-width: 1120px;
+  display: grid;
+  grid-template-columns: 198px 1fr;
+  grid-template-rows: 42px 56px 1fr 26px;
+}
+
+/* ===== 标题栏 ===== */
+.titlebar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--gold-line);
+  background: linear-gradient(180deg, #181308, #100c07);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+.brand-mark {
+  width: 198px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-right: 1px solid var(--border);
+}
+.brand-glyph {
+  width: 20px;
+  height: 20px;
+  color: var(--gold);
+  filter: drop-shadow(0 0 4px rgba(201, 163, 92, 0.45));
+}
+.brand-name {
+  font: 600 15px var(--font-display);
+  letter-spacing: 0.12em;
+  color: var(--gold-bright);
+  text-shadow: 0 0 12px rgba(201, 163, 92, 0.3);
+}
+.title-context {
+  flex: 1;
+  padding-left: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.title-context strong {
+  color: var(--fg-2);
+  font-weight: 500;
+}
+.window-actions {
+  height: 100%;
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+.window-actions button {
+  width: 46px;
+  border: 0;
+  background: transparent;
+  color: var(--faint);
+}
+.window-actions button:hover {
+  background: var(--surface-hover);
+  color: var(--fg);
+}
+.window-actions .close:hover {
+  background: var(--danger);
+  color: var(--fg);
+}
+
+/* ===== 侧边导航 ===== */
+.sidebar {
+  grid-row: 2 / 4;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #14100a, #0e0b07);
+}
+.sidebar-label {
+  padding: 18px 16px 8px;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+}
+.nav-button {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--fg-2);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 14px;
+  text-align: left;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+.nav-button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+  flex: none;
+  transition: filter 0.15s;
+}
+.nav-button:hover {
+  background: rgba(201, 163, 92, 0.05);
+  color: var(--fg);
+}
+.nav-button.active {
+  color: var(--gold-bright);
+  background: linear-gradient(90deg, rgba(201, 163, 92, 0.13), transparent 75%);
+}
+.nav-button.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--gold) 25%, var(--gold) 75%, transparent);
+  box-shadow: 0 0 8px rgba(201, 163, 92, 0.6);
+}
+.nav-button.active svg {
+  filter: drop-shadow(0 0 5px rgba(201, 163, 92, 0.5));
+}
+.nav-count {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 6px;
+  border: 1px solid var(--gold-line);
+  color: var(--muted);
+  text-align: center;
+  font: 10px var(--font-mono);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.3);
+}
+.sidebar-foot {
+  margin-top: auto;
+  padding: 13px 14px;
+  border-top: 1px solid var(--border-soft);
+}
+.service-state {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 11px;
+}
+.state-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 6px rgba(111, 168, 119, 0.7);
+  flex: none;
+}
+
+/* ===== 全局栏 ===== */
+.globalbar {
+  grid-column: 2;
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #15110b, #110e09);
+}
+.global-item {
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0 16px;
+  border-right: 1px solid var(--border-soft);
+}
+.global-item.grow {
+  flex: 1;
+  min-width: 260px;
+}
+.global-label {
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+.global-value {
+  color: var(--fg);
+  font-size: 12px;
+}
+.global-select {
+  border: 0;
+  background: transparent;
+  min-width: 120px;
+  padding: 0 18px 0 0;
+  font-size: 13px;
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+}
+.status-inline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.lang-switch {
+  display: flex;
+  margin-left: auto;
+}
+.lang-switch button {
+  min-width: 58px;
+  border: 0;
+  border-left: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+.lang-switch button:hover {
+  color: var(--fg);
+}
+.lang-switch button.active {
+  color: var(--gold-bright);
+  background: rgba(201, 163, 92, 0.1);
+  box-shadow: inset 0 -2px 0 var(--gold-dim);
+}
+
+/* ===== 主区与视图头 ===== */
+.main {
+  grid-column: 2;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.view {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+.view-head {
+  padding: 18px 22px 0;
+}
+.view-head-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.view-title {
+  margin: 0;
+  font: 600 22px/1.2 var(--font-display);
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+.view-subtitle {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.gem-divider {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 13px 0 0;
+}
+.gem-divider::before,
+.gem-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+}
+.gem-divider::before {
+  background: linear-gradient(90deg, transparent, var(--gold-dim));
+}
+.gem-divider::after {
+  background: linear-gradient(90deg, var(--gold-dim), transparent);
+}
+.gem-divider i {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--gold);
+  transform: rotate(45deg);
+  box-shadow: 0 0 7px rgba(201, 163, 92, 0.55);
+}
+
+/* ===== 状态条 ===== */
+.statusbar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-top: 1px solid var(--border);
+  background: #0d0a07;
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.statusbar strong {
+  color: var(--gold-dim);
+  font-weight: 500;
+}
+
+/* macOS 红绿灯避让（hiddenInset 红绿灯占左上 ~70px） */
+body.darwin .brand-mark { padding-left: 84px; }
+body.darwin .brand-glyph { display: none; }
+
+/* 设置入口在侧栏底部独立区 */
+.sidebar-foot { padding: 0 0 13px; }
+.sidebar-foot .nav-button { border-top: 1px solid var(--border-soft); }
+.sidebar-foot .service-state { padding: 13px 14px 0; }
+
+/* 搜索历史 */
+.history-list { padding: 14px 22px 18px; display: grid; gap: 8px; align-content: start; }
+.history-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 11px 14px; }
+.history-row:hover { border-color: var(--gold-dim); }
+.history-main { flex: 1; min-width: 0; }
+.history-summary { color: var(--fg); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-meta { margin-top: 3px; color: var(--faint); font-size: 11px; }
+.history-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+
+/* 预留模块占位 */
+.planned-layout { padding: 14px 22px 18px; max-width: 720px; }
+.planned-intro { color: var(--fg-2); font-size: 13px; line-height: 1.7; margin: 0 0 12px; }
+.planned-features { margin: 0 0 14px; padding-left: 4px; list-style: none; display: grid; gap: 7px; }
+.planned-features li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; color: var(--fg-2); font-size: 13px; }
+.planned-features li::before { content: ''; width: 5px; height: 5px; margin-top: 7px; background: var(--gold-dim); transform: rotate(45deg); }
+.planned-risk { padding: 10px 12px; border: 1px solid var(--warn); border-radius: 3px; background: rgba(192, 138, 62, 0.07); color: var(--warn); font-size: 12px; line-height: 1.6; margin-bottom: 14px; }
+.planned-state { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
+.state-tag { border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 1px 7px; font-size: 11px; letter-spacing: 0.06em; }

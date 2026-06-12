@@ -1,0 +1,52 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import { IPC, type PocketApi, type WindowAction } from '@shared/ipc'
+import type { SearchPayload } from '@shared/trade'
+
+const api: PocketApi = {
+  platform: process.platform,
+  window: {
+    action: (action: WindowAction) => ipcRenderer.send(IPC.windowAction, action),
+    isMaximized: () => ipcRenderer.invoke(IPC.windowIsMaximized)
+  },
+  trade: {
+    search: (league: string, payload: SearchPayload) => ipcRenderer.invoke(IPC.tradeSearch, league, payload),
+    rateSnapshot: () => ipcRenderer.invoke(IPC.tradeRateSnapshot)
+  },
+  favorites: {
+    list: () => ipcRenderer.invoke(IPC.favList),
+    add: (item, league: string) => ipcRenderer.invoke(IPC.favAdd, item, league),
+    remove: (id: string) => ipcRenderer.invoke(IPC.favRemove, id)
+  },
+  lexicon: {
+    listOverrides: () => ipcRenderer.invoke(IPC.lexOverridesList),
+    saveOverride: (entry) => ipcRenderer.invoke(IPC.lexOverrideSave, entry),
+    removeOverride: (statId: string, textEn: string) => ipcRenderer.invoke(IPC.lexOverrideRemove, statId, textEn)
+  },
+  patches: {
+    list: () => ipcRenderer.invoke(IPC.patchesList),
+    refresh: () => ipcRenderer.invoke(IPC.patchesRefresh)
+  },
+  auth: {
+    state: () => ipcRenderer.invoke(IPC.authState),
+    login: () => ipcRenderer.invoke(IPC.authLogin),
+    logout: () => ipcRenderer.invoke(IPC.authLogout)
+  },
+  settings: {
+    get: () => ipcRenderer.invoke(IPC.settingsGet),
+    save: (s) => ipcRenderer.invoke(IPC.settingsSave, s)
+  },
+  game: {
+    handoff: (whisper: string | null) => ipcRenderer.invoke(IPC.gameHandoff, whisper)
+  },
+  overlay: {
+    onState: (cb) => ipcRenderer.on(IPC.overlayState, (_e, state) => cb(state)),
+    hide: () => ipcRenderer.send(IPC.overlayHide)
+  },
+  history: {
+    list: () => ipcRenderer.invoke(IPC.historyList),
+    add: (entry) => ipcRenderer.invoke(IPC.historyAdd, entry),
+    remove: (id: string) => ipcRenderer.invoke(IPC.historyRemove, id)
+  }
+}
+
+contextBridge.exposeInMainWorld('pocket', api)
