@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { lexicon } from '../lexicon'
+import { lexicon, groupLabel } from '../lexicon'
 import { searchStats, type DisplayLang, type StatSuggestion } from '../lexicon/match'
 import { buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
 
@@ -182,6 +182,7 @@ function AffixPicker({
               }}
             >
               <span className="suggestion-main">
+                <span className="type-tag">{groupLabel(s.type, lang)}</span>
                 {s.display}
                 {s.fallback && <span className="en-fallback">EN</span>}
               </span>

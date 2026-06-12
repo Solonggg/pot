@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import * as OpenCC from 'opencc-js'
-import { lexicon } from '../lexicon'
+import { lexicon, groupLabel, tagLabel, TAG_LABELS } from '../lexicon'
 import { normalizeForMatch, type StatRow } from '../lexicon/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../lexicon/overrides'
 import { overrideKey, type LexiconOverride } from '@shared/lexicon'
@@ -23,6 +23,8 @@ export function LexiconView({
   const [tab, setTab] = useState<Tab>('missing')
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(0)
+  const [typeFilter, setTypeFilter] = useState('')
+  const [tagFilter, setTagFilter] = useState('')
 
   const map = useMemo(() => buildOverrideMap(overrides), [overrides])
 
@@ -50,11 +52,13 @@ export function LexiconView({
     for (const row of lexicon.stats) {
       const state = classifyRow(row, map)
       if (state !== tab) continue
+      if (typeFilter && row[1] !== typeFilter) continue
+      if (tagFilter && !(row[5] ?? []).includes(tagFilter)) continue
       if (q && !normalizeForMatch(row[2]).includes(q) && !(row[3] && normalizeForMatch(row[3]).includes(q))) continue
       out.push({ row, state })
     }
     return out
-  }, [tab, filter, map])
+  }, [tab, filter, map, typeFilter, tagFilter])
 
   const pageCount = Math.max(1, Math.ceil(allRows.length / PAGE))
   const safePage = Math.min(page, pageCount - 1)
@@ -102,6 +106,22 @@ export function LexiconView({
           <button className={tab === 'conflict' ? 'active' : ''} onClick={() => { setTab('conflict'); setPage(0) }}>
             冲突 {stat.conflict}
           </button>
+          <select className="select lexicon-type-filter" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(0) }}>
+            <option value="">全部分类</option>
+            {lexicon.statGroups.map((g) => (
+              <option key={g.id} value={g.id}>
+                {g.cn ?? g.en}
+              </option>
+            ))}
+          </select>
+          <select className="select lexicon-type-filter" value={tagFilter} onChange={(e) => { setTagFilter(e.target.value); setPage(0) }}>
+            <option value="">全部标签</option>
+            {Object.keys(TAG_LABELS).map((t) => (
+              <option key={t} value={t}>
+                {TAG_LABELS[t].cn}
+              </option>
+            ))}
+          </select>
           <input
             className="input lexicon-filter"
             placeholder="按英文或繁中过滤"
@@ -189,6 +209,12 @@ function CalibrationRow({
     <tr>
       <td>
         <span className="stable-id">{row[0]}</span>
+        <div className="cat-tags">
+          <span className="type-tag">{groupLabel(row[1], 'cn')}</span>
+          {(row[5] ?? []).filter((t) => t !== 'other').slice(0, 3).map((t) => (
+            <span key={t} className="sem-tag">{tagLabel(t, 'cn')}</span>
+          ))}
+        </div>
       </td>
       <td>
         <span className="source-en">{row[2]}</span>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { lexicon, pick, type FilterDef } from '../lexicon'
+import { lexicon, pick, groupLabel, type FilterDef } from '../lexicon'
 import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../lexicon/match'
 import type { SearchPayload } from '@shared/trade'
 
@@ -349,6 +349,7 @@ function AffixBuilder({
                         }}
                       >
                         <span className="suggestion-main">
+                          <span className="type-tag">{groupLabel(s.type, lang)}</span>
                           {s.display}
                           {s.fallback && <span className="en-fallback">EN</span>}
                         </span>

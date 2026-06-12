@@ -70,8 +70,16 @@ db.exec(`
     text_en       TEXT NOT NULL,
     text_tw       TEXT,
     text_cn       TEXT,
+    tags          TEXT NOT NULL DEFAULT '[]',
     version       TEXT NOT NULL,
     PRIMARY KEY (id, text_en)
+  );
+  CREATE TABLE stat_groups (
+    id      TEXT PRIMARY KEY,
+    sort    INTEGER NOT NULL,
+    text_en TEXT NOT NULL,
+    text_tw TEXT,
+    text_cn TEXT
   );
   CREATE INDEX idx_stats_type ON stats(type);
   CREATE TABLE items_meta (
@@ -111,6 +119,54 @@ db.exec(`
   );
 `)
 
+// ---- 2.5 官方词缀分组 label（一级分类，官方双语数据） ----
+const twGroupLabel = new Map(data.tw_stats.result.map((g) => [g.id, g.label]))
+const statGroups = data.en_stats.result.map((g) => ({
+  id: g.id,
+  en: g.label ?? g.id,
+  tw: twGroupLabel.get(g.id) ?? null,
+  cn: cn(twGroupLabel.get(g.id) ?? null)
+}))
+
+// ---- 2.6 二级语义标签（对齐官方 Advanced Mod tags 体系，规则推断，一条词缀可多标签） ----
+const TAG_RULES = [
+  ['physical', /Physical/i],
+  ['fire', /Fire|Ignite|Burning/i],
+  ['cold', /Cold|Freeze|Chill/i],
+  ['lightning', /Lightning|Shock|Electrocute/i],
+  ['chaos', /Chaos|Poison|Wither/i],
+  ['elemental', /Elemental/i],
+  ['damage', /Damage/i],
+  ['attack', /Attack|Accuracy/i],
+  ['spell', /Spell|Cast/i],
+  ['life', /\bLife\b/i],
+  ['mana', /\bMana\b/i],
+  ['energy-shield', /Energy Shield/i],
+  ['defences', /Armour|Evasion|Block|Shield(?! Charge)/i],
+  ['resistance', /Resistance/i],
+  ['attribute', /Strength|Dexterity|Intelligence|Attributes/i],
+  ['speed', /Speed/i],
+  ['critical', /Critical/i],
+  ['minion', /Minion|Summon|Spectre|Skeleton/i],
+  ['projectile', /Projectile|Arrow|Bolt/i],
+  ['area', /Area of Effect|\bArea\b/i],
+  ['aura', /Aura|Presence/i],
+  ['curse', /Curse|Hex|Mark/i],
+  ['charge', /Charge|Frenzy|Endurance|Power/i],
+  ['ailment', /Ailment|Bleed|Stun|Daze/i],
+  ['flask', /Flask|Charm/i],
+  ['gem', /\bGem\b|Skill Level|Level of all/i],
+  ['drop', /Rarity of Items|Quantity of Items|Gold/i],
+  ['leech', /Leech|on Kill|on Hit/i],
+  ['regen', /Regenerat|Recover|Recoup/i],
+  ['waystone', /Waystone|Map|Pack Size|Magic Monsters|Rare Monsters/i]
+]
+function semanticTags(textEn) {
+  const tags = []
+  for (const [tag, re] of TAG_RULES) if (re.test(textEn)) tags.push(tag)
+  return tags.length ? tags : ['other']
+}
+
 // ---- 3. stats：按稳定 stat id 对齐；同 id 多文本变体按变体序号对齐 ----
 const twStatTexts = new Map() // id -> text[]（按出现顺序）
 for (const group of data.tw_stats.result)
@@ -119,7 +175,12 @@ for (const group of data.tw_stats.result)
     twStatTexts.get(e.id).push(e.text)
   }
 
-const insStat = db.prepare('INSERT OR IGNORE INTO stats VALUES (?,?,?,?,?,?,?)')
+const insGroup = db.prepare('INSERT INTO stat_groups VALUES (?,?,?,?,?)')
+db.exec('BEGIN')
+statGroups.forEach((g, i) => insGroup.run(g.id, i, g.en, g.tw, g.cn))
+db.exec('COMMIT')
+
+const insStat = db.prepare('INSERT OR IGNORE INTO stats VALUES (?,?,?,?,?,?,?,?)')
 let statTotal = 0
 let statTwHit = 0
 const variantCursor = new Map() // id -> 已写入的变体数
@@ -130,7 +191,7 @@ for (const group of data.en_stats.result) {
     variantCursor.set(e.id, vi + 1)
     const tw = twStatTexts.get(e.id)?.[vi] ?? twStatTexts.get(e.id)?.[0] ?? null
     if (tw) statTwHit++
-    insStat.run(e.id, vi, e.type, e.text, tw, cn(tw), version)
+    insStat.run(e.id, vi, e.type, e.text, tw, cn(tw), JSON.stringify(semanticTags(e.text)), version)
     statTotal++
   }
 }
@@ -240,6 +301,7 @@ writeFileSync(TERMS_PATH, JSON.stringify({ version, terms }, null, 2))
 // ---- 9.5 renderer 用精简词库 JSON（避免运行时 native SQLite 依赖；user.db 才用 SQLite） ----
 const lexiconJson = {
   version,
+  statGroups,
   stats: [],
   filters: [],
   currencies: [],
@@ -247,8 +309,8 @@ const lexiconJson = {
 }
 {
   const dbo = new DatabaseSync(DB_PATH, { readOnly: true })
-  for (const r of dbo.prepare('SELECT id, type, text_en, text_tw, text_cn FROM stats').all())
-    lexiconJson.stats.push([r.id, r.type, r.text_en, r.text_tw, r.text_cn])
+  for (const r of dbo.prepare('SELECT id, type, text_en, text_tw, text_cn, tags FROM stats').all())
+    lexiconJson.stats.push([r.id, r.type, r.text_en, r.text_tw, r.text_cn, JSON.parse(r.tags)])
   for (const r of dbo.prepare('SELECT group_id, filter_id, title_en, title_tw, title_cn, options_json FROM filters_meta').all())
     lexiconJson.filters.push({ group: r.group_id, id: r.filter_id, en: r.title_en, tw: r.title_tw, cn: r.title_cn, options: r.options_json ? JSON.parse(r.options_json) : null })
   for (const r of dbo.prepare("SELECT entry_id, text_en, text_tw, text_cn, image FROM static_meta WHERE group_id = 'Currency'").all())

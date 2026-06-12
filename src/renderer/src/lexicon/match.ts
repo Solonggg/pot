@@ -5,8 +5,8 @@
  * author: wangjie
  */
 
-/** lexicon.json stats 行：[id, type, text_en, text_tw, text_cn] */
-export type StatRow = [string, string, string, string | null, string | null]
+/** lexicon.json stats 行：[id, type, text_en, text_tw, text_cn, tags?] */
+export type StatRow = [string, string, string, string | null, string | null, string[]?]
 
 export interface StatSuggestion {
   id: string

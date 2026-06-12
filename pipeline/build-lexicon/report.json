@@ -1,11 +1,11 @@
 {
   "version": "poe2-2026-06-12",
-  "built_at": "2026-06-12T07:29:29.380Z",
+  "built_at": "2026-06-12T09:56:20.495Z",
   "stats": {
-    "total": 8047,
-    "tw_covered": 5550,
+    "total": 8048,
+    "tw_covered": 5553,
     "tw_coverage_pct": 69,
-    "missing": 2497
+    "missing": 2495
   },
   "items": {
     "total": 3815,
@@ -19,7 +19,7 @@
       {
         "category": "armour",
         "en": 1525,
-        "tw": 1363
+        "tw": 1368
       },
       {
         "category": "currency",
@@ -39,7 +39,7 @@
       {
         "category": "weapon",
         "en": 517,
-        "tw": 417
+        "tw": 419
       }
     ]
   },
@@ -66,12 +66,12 @@
       "text_en": "#% increased Attack and Cast Speed if you've summoned a Totem Recently"
     },
     {
-      "id": "explicit.stat_1879206848",
-      "text_en": "#% increased effect of Fully Broken Armour"
-    },
-    {
       "id": "explicit.stat_363924732",
       "text_en": "#% increased Explicit Speed Modifier magnitudes"
+    },
+    {
+      "id": "explicit.stat_1879206848",
+      "text_en": "#% increased effect of Fully Broken Armour"
     },
     {
       "id": "explicit.stat_999511066",
@@ -80,6 +80,10 @@
     {
       "id": "explicit.stat_2639983772",
       "text_en": "#% increased Totem Damage per Curse on you"
+    },
+    {
+      "id": "explicit.stat_4259875040",
+      "text_en": "#% increased Magnitude of Impales inflicted with Spells"
     },
     {
       "id": "explicit.stat_2357996603",
@@ -92,10 +96,6 @@
     {
       "id": "explicit.stat_2416650879",
       "text_en": "#% increased Rage Cost Efficiency"
-    },
-    {
-      "id": "explicit.stat_4259875040",
-      "text_en": "#% increased Magnitude of Impales inflicted with Spells"
     }
   ]
 }
