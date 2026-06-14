@@ -26,11 +26,6 @@ const api: PocketApi = {
     list: () => ipcRenderer.invoke(IPC.patchesList),
     refresh: () => ipcRenderer.invoke(IPC.patchesRefresh)
   },
-  auth: {
-    state: () => ipcRenderer.invoke(IPC.authState),
-    login: () => ipcRenderer.invoke(IPC.authLogin),
-    logout: () => ipcRenderer.invoke(IPC.authLogout)
-  },
   settings: {
     get: () => ipcRenderer.invoke(IPC.settingsGet),
     save: (s) => ipcRenderer.invoke(IPC.settingsSave, s)

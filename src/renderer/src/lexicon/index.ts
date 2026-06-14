@@ -4,6 +4,7 @@
  */
 import raw from '../assets/lexicon.json'
 import type { StatRow, DisplayLang } from './match'
+import { parseItemRows, type ItemRow } from './items'
 
 export interface FilterOption {
   id: string
@@ -45,8 +46,12 @@ export const lexicon = raw as unknown as {
   stats: StatRow[]
   filters: FilterDef[]
   currencies: CurrencyDef[]
+  items: (string | number | null)[][]
   leagues: LeagueDef[]
 }
+
+/** 物品名/基底三语行（懒解析一次） */
+export const itemRows: ItemRow[] = parseItemRows(lexicon.items ?? [])
 
 /** 一级分类（官方 scope 分组）显示名 */
 export function groupLabel(typeId: string, lang: DisplayLang): string {
@@ -101,6 +106,58 @@ export function pick(lang: DisplayLang, en: string | null, tw: string | null, cn
   if (lang === 'cn' && cn) return cn
   if (lang === 'tw' && tw) return tw
   return en ?? tw ?? cn ?? ''
+}
+
+/** tooltip 属性/需求名翻译：常见属性行硬编码 + 物品类别行复用官方 filters category 选项 */
+const PROP_LABELS: Record<string, { cn: string; tw: string }> = {
+  Quality: { cn: '品质', tw: '品質' },
+  'Physical Damage': { cn: '物理伤害', tw: '物理傷害' },
+  'Fire Damage': { cn: '火焰伤害', tw: '火焰傷害' },
+  'Cold Damage': { cn: '冰冷伤害', tw: '冰冷傷害' },
+  'Lightning Damage': { cn: '闪电伤害', tw: '閃電傷害' },
+  'Chaos Damage': { cn: '混沌伤害', tw: '混沌傷害' },
+  'Elemental Damage': { cn: '元素伤害', tw: '元素傷害' },
+  'Critical Hit Chance': { cn: '暴击率', tw: '暴擊率' },
+  'Attacks per Second': { cn: '每秒攻击次数', tw: '每秒攻擊次數' },
+  'Reload Time': { cn: '装填时间', tw: '裝填時間' },
+  Armour: { cn: '护甲', tw: '護甲' },
+  'Evasion Rating': { cn: '闪避值', tw: '閃避值' },
+  'Energy Shield': { cn: '能量护盾', tw: '能量護盾' },
+  Spirit: { cn: '精神', tw: '精神' },
+  'Block chance': { cn: '格挡率', tw: '格擋率' },
+  'Charm Slots': { cn: '护符插槽', tw: '護符插槽' },
+  'Stack Size': { cn: '堆叠数量', tw: '堆疊數量' },
+  'Waystone Tier': { cn: '换界石阶级', tw: '換界石階級' },
+  'Waystone Drop Chance': { cn: '换界石掉落几率', tw: '換界石掉落機率' },
+  'Monster Pack Size': { cn: '怪物群规模', tw: '怪物群規模' },
+  'Magic Monsters': { cn: '魔法怪物', tw: '魔法怪物' },
+  'Rare Monsters': { cn: '稀有怪物', tw: '稀有怪物' },
+  'Quantity of Items': { cn: '物品数量', tw: '物品數量' },
+  'Rarity of Items': { cn: '物品稀有度', tw: '物品稀有度' },
+  'Experience Gain': { cn: '经验值获取', tw: '經驗值獲取' },
+  Level: { cn: '等级', tw: '等級' },
+  Str: { cn: '力量', tw: '力量' },
+  Dex: { cn: '敏捷', tw: '敏捷' },
+  Int: { cn: '智慧', tw: '智慧' }
+}
+
+let categoryDict: Map<string, { tw: string | null; cn: string | null }> | null = null
+function categoryLabels(): Map<string, { tw: string | null; cn: string | null }> {
+  if (categoryDict) return categoryDict
+  categoryDict = new Map()
+  const cat = lexicon.filters.find((f) => f.id === 'category')
+  for (const o of cat?.options ?? []) categoryDict.set(o.en, { tw: o.tw, cn: o.cn })
+  return categoryDict
+}
+
+/** tooltip 属性/需求行名称 → 当前语言（未知名称回退原文） */
+export function propLabel(name: string, lang: DisplayLang): string {
+  if (lang === 'en' || !name) return name
+  const hit = PROP_LABELS[name]
+  if (hit) return lang === 'tw' ? hit.tw : hit.cn
+  const cat = categoryLabels().get(name)
+  if (cat) return pick(lang, name, cat.tw, cat.cn)
+  return name
 }
 
 /** 货币 id → 显示名与官方图标 URL（官方 CDN 相对路径） */

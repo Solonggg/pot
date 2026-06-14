@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Select } from '../components/Select'
 import { lexicon, groupLabel } from '../lexicon'
 import { searchStats, type DisplayLang, type StatSuggestion } from '../lexicon/match'
 import { buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
@@ -125,10 +126,16 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
         <h4>游戏搜索串</h4>
         <div className="regex-add-row" style={{ gridTemplateColumns: '90px 1fr', marginBottom: 10 }}>
           <label style={{ alignSelf: 'center', color: 'var(--muted)', fontSize: 12 }}>客户端语言</label>
-          <select className="select" value={clientLang} onChange={(e) => setClientLang(e.target.value as ClientLang)}>
-            <option value="en">English 客户端</option>
-            <option value="tw">繁中客户端</option>
-          </select>
+          <Select
+            className="select"
+            ariaLabel="客户端语言"
+            value={clientLang}
+            onChange={(v) => setClientLang(v as ClientLang)}
+            options={[
+              { value: 'en', label: 'English 客户端' },
+              { value: 'tw', label: '繁中客户端' },
+            ]}
+          />
         </div>
         <div className={`regex-output${result.output ? '' : ' empty'}`}>{result.output || '添加词缀后生成'}</div>
         <div className="regex-meta">

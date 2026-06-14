@@ -66,3 +66,8 @@ export interface TradeError {
   waitMs?: number
   message: string
 }
+
+/** 官方 .com 市场接口的物品名/基底只认英文；含 CJK 字符的输入应在发请求前拦截提示 */
+export function hasCjkText(s: string): boolean {
+  return /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/.test(s)
+}

@@ -12,7 +12,7 @@ import { IPC } from '@shared/ipc'
 import { parseItemText } from '@shared/parser'
 import { buildItemQuery, type LexStatRow } from '@shared/parser/to-query'
 import type { TradeClient } from '../trade/client'
-import { loadSettings } from '../oauth'
+import { loadSettings } from '../settings'
 
 let overlayWin: BrowserWindow | null = null
 let lexStats: LexStatRow[] | null = null

@@ -1,81 +1,24 @@
-import { useState } from 'react'
+import { Select } from '../components/Select'
 import { lexicon } from '../lexicon'
-import type { AuthState, AppSettings } from '@shared/auth'
+import type { AppSettings } from '@shared/auth'
 
-/** 账号与设置（design-spec §5.2） */
+/** 设置（design-spec §5.2；OAuth 账号卡已随登录功能移除——自用场景市场接口无需登录） */
 export function SettingsView({
-  auth,
   settings,
-  onLogin,
-  onLogout,
-  onSaveSettings,
-  loggingIn
+  onSaveSettings
 }: {
-  auth: AuthState
   settings: AppSettings
-  onLogin(): void
-  onLogout(): void
   onSaveSettings(s: AppSettings): void
-  loggingIn: boolean
 }): JSX.Element {
-  const [clientId, setClientId] = useState(settings.oauthClientId)
-
   return (
     <div className="settings-layout">
-      <section className="settings-card">
-        <h3>Path of Exile 账号</h3>
-        <p>通过官方 OAuth 授权，不在 PoePocket 中输入密码。</p>
-        <div className="account-card ornate">
-          <span className="corner" />
-          <div className="account-row">
-            <div>
-              <div className="account-name">{auth.loggedIn ? auth.accountName : '未登录'}</div>
-              <div className="account-detail">
-                {auth.loggedIn ? '已授权 · 档案与市场身份可用' : auth.clientConfigured ? '通过官方 OAuth 授权后显示账户摘要' : '需要先配置 OAuth 客户端'}
-              </div>
-            </div>
-            <span className={`status-label ${auth.loggedIn ? 'online' : ''}`}>{auth.loggedIn ? '已登录' : '未连接'}</span>
-          </div>
-          <div className="account-row">
-            <span className="account-detail">{auth.loggedIn ? '登录过期时会提示重新授权' : '授权在系统浏览器中完成'}</span>
-            {auth.loggedIn ? (
-              <button className="btn small" onClick={onLogout}>
-                退出登录
-              </button>
-            ) : (
-              <button className="btn small primary" disabled={!auth.clientConfigured || loggingIn} onClick={onLogin}>
-                {loggingIn ? '等待授权…' : '使用 OAuth 登录'}
-              </button>
-            )}
-          </div>
-        </div>
-        {!auth.clientConfigured && (
-          <div style={{ marginTop: 14 }} className="setting-form">
-            <div className="field-row">
-              <label>OAuth Client ID</label>
-              <input className="input" placeholder="向 GGG 申请后填入" value={clientId} onChange={(e) => setClientId(e.target.value)} />
-            </div>
-            <div className="account-detail">
-              申请方式见{' '}
-              <a style={{ color: 'var(--gold)' }} href="https://www.pathofexile.com/developer/docs/authorization" target="_blank" rel="noreferrer">
-                官方授权文档
-              </a>
-              ；填入后保存即可启用登录。
-            </div>
-            <button className="btn small" style={{ justifySelf: 'start' }} disabled={!clientId.trim()} onClick={() => onSaveSettings({ ...settings, oauthClientId: clientId.trim() })}>
-              保存
-            </button>
-          </div>
-        )}
-      </section>
-
       <section className="settings-card">
         <h3>数据与隐私边界</h3>
         <p>只保留实现核心市场流程所需的数据。</p>
         <div className="privacy-list">
           <div className="privacy-row">
-            <strong>令牌存入系统安全存储</strong>
-            <span>Electron safeStorage：Windows Credential Manager / macOS Keychain，渲染进程接触不到令牌。</span>
+            <strong>无账号、无登录</strong>
+            <span>市场检索走与官网相同的公开接口，应用不收集、不上传任何账号信息。</span>
           </div>
           <div className="privacy-row">
             <strong>市场请求遵循官方限频</strong>
@@ -94,21 +37,27 @@ export function SettingsView({
         <div className="setting-form">
           <div className="field-row">
             <label>界面语言</label>
-            <select className="select" value={settings.displayLang} onChange={(e) => onSaveSettings({ ...settings, displayLang: e.target.value as AppSettings['displayLang'] })}>
-              <option value="cn">简体中文</option>
-              <option value="tw">繁體中文</option>
-              <option value="en">English</option>
-            </select>
+            <Select
+              className="select"
+              ariaLabel="界面语言"
+              value={settings.displayLang}
+              onChange={(v) => onSaveSettings({ ...settings, displayLang: v as AppSettings['displayLang'] })}
+              options={[
+                { value: 'cn', label: '简体中文' },
+                { value: 'tw', label: '繁體中文' },
+                { value: 'en', label: 'English' },
+              ]}
+            />
           </div>
           <div className="field-row">
             <label>默认联盟</label>
-            <select className="select" value={settings.defaultLeague} onChange={(e) => onSaveSettings({ ...settings, defaultLeague: e.target.value })}>
-              {lexicon.leagues.filter((l) => l.realm === 'poe2').map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.text}
-                </option>
-              ))}
-            </select>
+            <Select
+              className="select"
+              ariaLabel="默认联盟"
+              value={settings.defaultLeague}
+              onChange={(v) => onSaveSettings({ ...settings, defaultLeague: v })}
+              options={lexicon.leagues.filter((l) => l.realm === 'poe2').map((l) => ({ value: l.id, label: l.text }))}
+            />
           </div>
         </div>
       </section>

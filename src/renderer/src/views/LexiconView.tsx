@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import * as OpenCC from 'opencc-js'
+import { Select } from '../components/Select'
 import { lexicon, groupLabel, tagLabel, TAG_LABELS } from '../lexicon'
 import { normalizeForMatch, type StatRow } from '../lexicon/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../lexicon/overrides'
@@ -106,22 +107,26 @@ export function LexiconView({
           <button className={tab === 'conflict' ? 'active' : ''} onClick={() => { setTab('conflict'); setPage(0) }}>
             冲突 {stat.conflict}
           </button>
-          <select className="select lexicon-type-filter" value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(0) }}>
-            <option value="">全部分类</option>
-            {lexicon.statGroups.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.cn ?? g.en}
-              </option>
-            ))}
-          </select>
-          <select className="select lexicon-type-filter" value={tagFilter} onChange={(e) => { setTagFilter(e.target.value); setPage(0) }}>
-            <option value="">全部标签</option>
-            {Object.keys(TAG_LABELS).map((t) => (
-              <option key={t} value={t}>
-                {TAG_LABELS[t].cn}
-              </option>
-            ))}
-          </select>
+          <Select
+            className="lexicon-type-filter"
+            ariaLabel="分类筛选"
+            value={typeFilter}
+            onChange={(v) => { setTypeFilter(v); setPage(0) }}
+            options={[
+              { value: '', label: '全部分类' },
+              ...lexicon.statGroups.map((g) => ({ value: g.id, label: g.cn ?? g.en })),
+            ]}
+          />
+          <Select
+            className="lexicon-type-filter"
+            ariaLabel="标签筛选"
+            value={tagFilter}
+            onChange={(v) => { setTagFilter(v); setPage(0) }}
+            options={[
+              { value: '', label: '全部标签' },
+              ...Object.keys(TAG_LABELS).map((t) => ({ value: t, label: TAG_LABELS[t].cn })),
+            ]}
+          />
           <input
             className="input lexicon-filter"
             placeholder="按英文或繁中过滤"

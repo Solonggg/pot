@@ -1,5 +1,7 @@
 /* 设计 token：与 doc/design-spec.md §2-4 一致，禁止散落硬编码颜色 */
 :root {
+  /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
+  color-scheme: dark;
   /* 暖黑基底 */
   --bg-deep: #0a0806;
   --bg: #100d09;
@@ -73,6 +75,80 @@ textarea {
 }
 button {
   cursor: pointer;
+}
+/* 下拉框全局统一：去原生外观 + 金色雪佛龙箭头；各视图只允许微调尺寸/底色（用 background-color，
+   background 简写会冲掉箭头图）。.ui-select-trigger 是自绘 Select 组件的触发钮，与 select 同貌 */
+select,
+.ui-select-trigger {
+  appearance: none;
+  min-height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 4px 26px 4px 9px;
+  background-color: rgba(0, 0, 0, 0.35);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9a35c' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  cursor: pointer;
+  transition: border-color 0.12s;
+}
+select:hover,
+.ui-select-trigger:hover {
+  border-color: var(--gold-dim);
+}
+select:disabled,
+.ui-select-trigger:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* 弹出菜单项跟随暗色（Chromium 支持 option 背景色） */
+select option,
+select optgroup {
+  background: var(--surface-2);
+  color: var(--fg);
+}
+/* 自绘 Select 组件：弹层与词缀建议浮层（.suggestions）同一视觉 */
+.ui-select {
+  position: relative;
+}
+.ui-select-trigger {
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-select-pop {
+  position: absolute;
+  left: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: 320px;
+  top: calc(100% + 3px);
+  z-index: 30;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+  border: 1px solid var(--gold-line);
+  border-radius: 3px;
+  background: #14100a;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  max-height: 260px;
+  overflow: auto;
+}
+.ui-select-pop li {
+  padding: 5px 9px;
+  border-radius: 2px;
+  cursor: pointer;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.ui-select-pop li[data-active] {
+  background: rgba(201, 163, 92, 0.14);
+  color: var(--fg);
+}
+.ui-select-pop li[aria-selected='true'] {
+  color: var(--gold-bright);
 }
 button:focus-visible,
 input:focus-visible,

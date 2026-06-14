@@ -1,7 +1,20 @@
 import { useState } from 'react'
-import { currencyDisplay } from '../lexicon'
+import { currencyDisplay, lexicon, itemRows, propLabel } from '../lexicon'
+import { displayItemName, displayItemType } from '../lexicon/items'
+import { buildModDisplays, type ModLineDisplay } from '../lexicon/mods'
 import type { DisplayLang } from '../lexicon/match'
 import type { TradeItem } from '@shared/trade'
+
+/** T 阶徽标（P=前缀 / S=后缀），无 tier 数据不渲染 */
+function TierTag({ tier }: { tier: string | null }): JSX.Element | null {
+  if (!tier) return null
+  const n = tier.replace(/^[PS]/, '')
+  return (
+    <span className="mod-tier" title={tier.startsWith('P') ? `前缀 T${n}` : tier.startsWith('S') ? `后缀 T${n}` : tier}>
+      T{n}
+    </span>
+  )
+}
 
 export function timeAgo(iso: string): string {
   const ms = Date.now() - new Date(iso).getTime()
@@ -32,6 +45,12 @@ export function ItemCard({
 }): JSX.Element {
   const [copied, setCopied] = useState(false)
   const cur = item.listing.price ? currencyDisplay(item.listing.price.currency, lang) : null
+  const raw = (item.raw ?? {}) as Record<string, unknown>
+  const implicits: ModLineDisplay[] = buildModDisplays(item.implicitMods, 'implicit', raw, lexicon.stats, lang)
+  const explicits: ModLineDisplay[] = buildModDisplays(item.explicitMods, 'explicit', raw, lexicon.stats, lang)
+  const runes: ModLineDisplay[] = buildModDisplays(item.runeMods, 'rune', raw, lexicon.stats, lang)
+  const dispName = item.name ? displayItemName(itemRows, item.name, lang) : ''
+  const dispBase = displayItemType(itemRows, item.baseType, lang)
   const statusText =
     item.listing.sellerStatus === 'online' ? '在线' : item.listing.sellerStatus === 'afk' ? '暂离' : '离线'
 
@@ -45,8 +64,8 @@ export function ItemCard({
   return (
     <div className="item-card">
       <div className={`item-card-head ${item.rarity}`}>
-        <div className="name">{item.name || item.baseType}</div>
-        {item.name && item.name !== item.baseType && <div className="base">{item.baseType}</div>}
+        <div className="name">{dispName || dispBase}</div>
+        {item.name && item.name !== item.baseType && <div className="base">{dispBase}</div>}
       </div>
 
       {item.properties.length > 0 && (
@@ -54,10 +73,10 @@ export function ItemCard({
           {item.properties.map((p, i) => (
             <div key={i} className="item-prop">
               {p.values.length === 0 ? (
-                p.name // 类别行（如 Bow），无值不带冒号
+                propLabel(p.name, lang) // 类别行（如 Bow），无值不带冒号
               ) : (
                 <>
-                  {p.name ? `${p.name}：` : ''}
+                  {p.name ? `${propLabel(p.name, lang)}：` : ''}
                   <b className={p.augmented ? 'aug' : ''}>{p.values.join('，')}</b>
                 </>
               )}
@@ -77,7 +96,7 @@ export function ItemCard({
               {item.requirements.map((q, i) => (
                 <span key={i}>
                   {i > 0 && '，'}
-                  {q.name} <b>{q.value}</b>
+                  {propLabel(q.name, lang)} <b>{q.value}</b>
                 </span>
               ))}
             </div>
@@ -94,9 +113,10 @@ export function ItemCard({
             <i />
           </div>
           <div className="item-block">
-            {item.implicitMods.map((mod, i) => (
+            {implicits.map((mod, i) => (
               <div key={i} className="mod-line implicit">
-                {mod}
+                {mod.text}
+                <TierTag tier={mod.tier} />
               </div>
             ))}
           </div>
@@ -109,14 +129,16 @@ export function ItemCard({
             <i />
           </div>
           <div className="item-block">
-            {item.runeMods.map((mod, i) => (
+            {runes.map((mod, i) => (
               <div key={`r${i}`} className="mod-line rune">
-                {mod}
+                {mod.text}
+                <TierTag tier={mod.tier} />
               </div>
             ))}
-            {item.explicitMods.map((mod, i) => (
+            {explicits.map((mod, i) => (
               <div key={i} className="mod-line explicit">
-                {mod}
+                {mod.text}
+                <TierTag tier={mod.tier} />
               </div>
             ))}
           </div>

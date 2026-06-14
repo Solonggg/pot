@@ -1,15 +1,19 @@
 {
   "version": "poe2-2026-06-12",
-  "built_at": "2026-06-12T09:56:20.495Z",
+  "built_at": "2026-06-12T15:18:56.512Z",
   "stats": {
-    "total": 8048,
-    "tw_covered": 5553,
+    "total": 8054,
+    "tw_covered": 5561,
     "tw_coverage_pct": 69,
-    "missing": 2495
+    "missing": 2493
   },
   "items": {
     "total": 3815,
-    "aligned": 90,
+    "aligned": 3074,
+    "poe2db_dict": {
+      "names": 450,
+      "types": 4321
+    },
     "unaligned_categories": [
       {
         "category": "accessory",
@@ -19,12 +23,12 @@
       {
         "category": "armour",
         "en": 1525,
-        "tw": 1368
+        "tw": 1370
       },
       {
         "category": "currency",
         "en": 562,
-        "tw": 505
+        "tw": 506
       },
       {
         "category": "gem",
@@ -74,8 +78,8 @@
       "text_en": "#% increased effect of Fully Broken Armour"
     },
     {
-      "id": "explicit.stat_999511066",
-      "text_en": "#% increased Minion Duration"
+      "id": "explicit.stat_1615901249",
+      "text_en": "Invocated skills have #% increased Maximum Energy"
     },
     {
       "id": "explicit.stat_2639983772",
@@ -90,12 +94,12 @@
       "text_en": "#% increased Totem Duration"
     },
     {
-      "id": "explicit.stat_1615901249",
-      "text_en": "Invocated skills have #% increased Maximum Energy"
-    },
-    {
       "id": "explicit.stat_2416650879",
       "text_en": "#% increased Rage Cost Efficiency"
+    },
+    {
+      "id": "explicit.stat_2954116742|50562",
+      "text_en": "Allocates Barbaric Strength"
     }
   ]
 }

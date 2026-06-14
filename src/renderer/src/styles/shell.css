@@ -190,14 +190,21 @@
   font-size: 12px;
 }
 .global-select {
-  border: 0;
-  background: transparent;
   min-width: 120px;
+}
+.global-select .ui-select-trigger {
+  border: 0;
+  background-color: transparent;
+  background-position: right 2px center;
+  min-height: 0;
   padding: 0 18px 0 0;
   font-size: 13px;
   color: var(--gold-bright);
   font-family: var(--font-display);
   letter-spacing: 0.03em;
+}
+.global-select .ui-select-pop {
+  min-width: 170px;
 }
 .status-inline {
   display: flex;

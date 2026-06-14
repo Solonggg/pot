@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { currencyDisplay } from '../lexicon'
+import { currencyDisplay, itemRows } from '../lexicon'
+import { displayItemName, displayItemType } from '../lexicon/items'
 import { ItemCard, timeAgo } from '../components/ItemCard'
 import type { DisplayLang } from '../lexicon/match'
 import type { SearchResult, TradeError, TradeItem } from '@shared/trade'
@@ -86,13 +87,15 @@ export function ResultRow({
   const cur = item.listing.price ? currencyDisplay(item.listing.price.currency, lang) : null
   return (
     <button className={`result-row selectable${active ? ' active' : ''}`} onClick={onClick}>
-      <span className={`row-name ${item.rarity}`}>{item.name || item.baseType}</span>
+      <span className={`row-name ${item.rarity}`}>
+        {item.name ? displayItemName(itemRows, item.name, lang) : displayItemType(itemRows, item.baseType, lang)}
+      </span>
       <span className="row-price">
         {cur?.image && <img className="currency-icon" src={cur.image} alt={cur.text} />}
         {item.listing.price ? `${item.listing.price.amount} ${cur!.text}` : '未标价'}
       </span>
       <span className="row-base">
-        {item.baseType} · 物品等级 {item.ilvl}
+        {displayItemType(itemRows, item.baseType, lang)} · 物品等级 {item.ilvl}
       </span>
       <span className="row-meta">
         {meta ?? (

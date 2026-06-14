@@ -35,6 +35,8 @@
 .mod-line.implicit { color: var(--gold); }
 .mod-line.explicit { color: var(--mod-blue); }
 .mod-line.rune { color: var(--gold-bright); }
+/* 词条 T 阶徽标（P=前缀/S=后缀 见 title） */
+.mod-tier { margin-left: 6px; padding: 0 4px; border: 1px solid var(--gold-line); border-radius: 2px; color: var(--muted); font: 600 10px var(--font-mono); vertical-align: 1px; }
 .item-card-foot { margin-top: 12px; padding: 12px 18px 14px; border-top: 1px solid #3a3010; display: grid; gap: 10px; }
 .trade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .trade-price { display: flex; align-items: center; gap: 8px; font: 600 17px var(--font-mono); color: var(--fg); }

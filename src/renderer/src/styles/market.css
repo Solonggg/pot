@@ -19,7 +19,8 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .filter-body { padding: 8px 10px 10px; border-top: 1px solid var(--border-soft); display: grid; gap: 6px; }
 .field-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; }
 .field-row label { color: var(--muted); font-size: 12px; }
-.input, .select { width: 100%; min-height: 28px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.35); padding: 5px 9px; color: var(--fg); transition: border-color 0.12s; }
+.input { width: 100%; min-height: 28px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.35); padding: 5px 9px; color: var(--fg); transition: border-color 0.12s; }
+.select { width: 100%; }
 .input:hover, .select:hover { border-color: var(--gold-dim); }
 .input::placeholder { color: var(--faint); }
 .range-row { display: grid; grid-template-columns: 1fr 18px 1fr; gap: 5px; align-items: center; }
@@ -32,7 +33,7 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .affix-groups { padding: 11px; display: grid; gap: 9px; }
 .affix-group { border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.25); }
 .group-head { min-height: 34px; display: grid; grid-template-columns: 110px 1fr auto; align-items: center; border-bottom: 1px solid var(--border-soft); }
-.group-head select { height: 33px; border: 0; border-right: 1px solid var(--border-soft); background: rgba(201, 163, 92, 0.08); padding: 0 8px; color: var(--gold-bright); font: 600 11px var(--font-mono); }
+.group-head select { height: 33px; border: 0; border-right: 1px solid var(--border-soft); border-radius: 0; background-color: rgba(201, 163, 92, 0.08); padding: 0 24px 0 8px; color: var(--gold-bright); font: 600 11px var(--font-mono); }
 .group-rule { padding: 0 10px; color: var(--muted); font-size: 12px; }
 .group-head .icon-btn { border: 0; margin-right: 4px; }
 .affix-row { display: grid; grid-template-columns: minmax(250px, 1fr) 96px 96px 28px; gap: 7px; padding: 8px 10px; align-items: center; }

@@ -20,9 +20,6 @@ export const IPC = {
   lexOverrideRemove: 'lex:override-remove',
   patchesList: 'patches:list',
   patchesRefresh: 'patches:refresh',
-  authState: 'auth:state',
-  authLogin: 'auth:login',
-  authLogout: 'auth:logout',
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
   gameHandoff: 'game:handoff',
@@ -37,7 +34,7 @@ import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from '
 import type { FavoriteEntry } from './favorites'
 import type { LexiconOverride } from './lexicon'
 import type { PatchEntry } from './patches'
-import type { AuthState, AppSettings, HandoffResult } from './auth'
+import type { AppSettings, HandoffResult } from './auth'
 import type { HistoryEntry } from './history'
 
 /** preload 暴露给 renderer 的 API 形状 */
@@ -64,11 +61,6 @@ export interface PocketApi {
   patches: {
     list(): Promise<PatchEntry[]>
     refresh(): Promise<{ ok: boolean; fresh: number; patches: PatchEntry[]; error?: string }>
-  }
-  auth: {
-    state(): Promise<AuthState>
-    login(): Promise<{ ok: boolean; state: AuthState; error?: string }>
-    logout(): Promise<AuthState>
   }
   settings: {
     get(): Promise<AppSettings>

@@ -5,7 +5,7 @@
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js'
@@ -197,7 +197,95 @@ for (const group of data.en_stats.result) {
 }
 db.exec('COMMIT')
 
-// ---- 4. items：条数一致的分类按 index 对齐，不一致标记 unaligned ----
+// ---- 3.9 poe2db 三语物品名词典 ----
+// 官方 trade 双语 items 无稳定 ID（仅条数一致的分类能按 index 对齐，覆盖极低）；
+// poe2db 的 us/cn/tw 页面共享内部数据键（data-hover="?s=Data\..."），可精确配对；
+// 其 cn 是官方简中（腾讯版）翻译，质量高于 OpenCC 繁→简直译，故 cn 优先取 poe2db
+const POE2DB = 'https://poe2db.tw'
+const POE2DB_PAGES = [
+  'Unique_item', 'Skill_Gems', 'Support_Gems', 'Spirit_Gems',
+  'Wands', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'One_Hand_Maces', 'Two_Hand_Maces',
+  'Sceptres', 'Spears', 'Bucklers', 'Quivers',
+  'Helmets', 'Body_Armours', 'Gloves', 'Boots', 'Shields', 'Foci',
+  'Amulets', 'Rings', 'Belts', 'Life_Flasks', 'Mana_Flasks', 'Charms', 'Jewels', 'Waystones',
+  // 以下页面可能随版本增减，404 时跳过
+  'Tablets', 'Relics', 'Soul_Cores', 'Talismans'
+]
+const CACHE_DIR = resolve(ROOT, 'pipeline/build-lexicon/cache')
+mkdirSync(CACHE_DIR, { recursive: true })
+
+const decodeEntities = (s) =>
+  s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim()
+
+async function fetchPoe2db(lang, page) {
+  const cacheFile = resolve(CACHE_DIR, `${lang}-${page}.html`)
+  if (existsSync(cacheFile)) return readFileSync(cacheFile, 'utf8')
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    await new Promise((r) => setTimeout(r, 500 * attempt)) // 限速礼貌抓取，被限流时退避
+    const res = await fetch(`${POE2DB}/${lang}/${page}`, { headers: { 'User-Agent': 'Mozilla/5.0' } })
+    if (res.status === 404) return null // 页面随版本增减，404 正常跳过
+    if (res.ok) {
+      const html = await res.text()
+      writeFileSync(cacheFile, html)
+      return html
+    }
+    console.warn(`  poe2db ${lang}/${page} HTTP ${res.status}，重试 ${attempt}/4`)
+  }
+  console.warn(`  poe2db ${lang}/${page} 多次失败，跳过（覆盖率受影响）`)
+  return null
+}
+
+/** 解析单页：返回 { uniques: Map<key,{name,base}>, plains: Map<key,text> } */
+function parsePoe2db(html) {
+  const uniques = new Map()
+  const plains = new Map()
+  if (!html) return { uniques, plains }
+  // 配对键用 href slug（如 /cn/Brynhands_Mark 的 Brynhands_Mark）：
+  // cn 页的 data-hover 是 CDN 哈希而非内部键，只有 slug 三语一致
+  const reUnique = /<a class="UniqueItem" data-hover="[^"]*"[^>]*href="(?:\/[a-z]{2}\/)?([^"/]+)"><span class="uniqueName">([^<]+)<\/span> <span class="uniqueTypeLine">([^<]+)<\/span><\/a>/g
+  let m
+  while ((m = reUnique.exec(html))) {
+    const key = m[1]
+    if (!uniques.has(key)) uniques.set(key, { name: decodeEntities(m[2]), base: decodeEntities(m[3]) })
+  }
+  // 基底/宝石：data-hover 携带 Data\ 内部键、链接文本为显示名（同 key 的 img 包装链接文本为空，自动跳过）
+  const rePlain = /<a [^>]*data-hover="\?s=(Data%5C[^"]+)"[^>]*>([^<>]+)<\/a>/g
+  while ((m = rePlain.exec(html))) {
+    const key = decodeURIComponent(m[1].replace(/\+/g, ' '))
+    const text = decodeEntities(m[2])
+    if (text && !plains.has(key)) plains.set(key, text)
+  }
+  return { uniques, plains }
+}
+
+const poe2db = { us: { uniques: new Map(), plains: new Map() }, cn: { uniques: new Map(), plains: new Map() }, tw: { uniques: new Map(), plains: new Map() } }
+for (const lang of ['us', 'cn', 'tw']) {
+  for (const page of POE2DB_PAGES) {
+    process.stdout.write(`拉取 poe2db ${lang}/${page} ... `)
+    const parsed = parsePoe2db(await fetchPoe2db(lang, page))
+    for (const [k, v] of parsed.uniques) if (!poe2db[lang].uniques.has(k)) poe2db[lang].uniques.set(k, v)
+    for (const [k, v] of parsed.plains) if (!poe2db[lang].plains.has(k)) poe2db[lang].plains.set(k, v)
+    console.log(`OK (累计 unique ${poe2db[lang].uniques.size} / base ${poe2db[lang].plains.size})`)
+  }
+}
+
+// 词典：EN 显示名 → {cn, tw}（名称与基底类型分开）
+const dictName = new Map()
+const dictType = new Map()
+for (const [key, u] of poe2db.us.uniques) {
+  const c = poe2db.cn.uniques.get(key)
+  const t = poe2db.tw.uniques.get(key)
+  if (!dictName.has(u.name)) dictName.set(u.name, { cn: c?.name ?? null, tw: t?.name ?? null })
+  if (!dictType.has(u.base)) dictType.set(u.base, { cn: c?.base ?? null, tw: t?.base ?? null })
+}
+for (const [key, text] of poe2db.us.plains) {
+  const c = poe2db.cn.plains.get(key) ?? null
+  const t = poe2db.tw.plains.get(key) ?? null
+  if ((c || t) && !dictType.has(text)) dictType.set(text, { cn: c, tw: t })
+}
+console.log(`poe2db 词典: 名称 ${dictName.size} 条 / 基底 ${dictType.size} 条`)
+
+// ---- 4. items：poe2db 词典按 EN 名精确配对（主）；条数一致分类 index 对齐（兜底） ----
 const twItemCats = new Map(data.tw_items.result.map((g) => [g.id, g.entries]))
 const insItem = db.prepare('INSERT INTO items_meta VALUES (?,?,?,?,?,?,?,?,?,?)')
 let itemTotal = 0
@@ -209,14 +297,20 @@ for (const group of data.en_items.result) {
   const canAlign = twEntries.length === group.entries.length
   if (!canAlign) unalignedCats.push({ category: group.id, en: group.entries.length, tw: twEntries.length })
   group.entries.forEach((e, i) => {
-    const tw = canAlign ? twEntries[i] : null
-    if (tw) itemAligned++
+    const twIdx = canAlign ? twEntries[i] : null
+    const dn = e.name ? dictName.get(e.name) : null
+    const dt = dictType.get(e.type)
+    const nameTw = dn?.tw ?? twIdx?.name ?? null
+    const nameCn = dn?.cn ?? cn(nameTw) // poe2db 官方简中优先，缺失时繁中 OpenCC 直译兜底
+    const typeTw = dt?.tw ?? twIdx?.type ?? null
+    const typeCn = dt?.cn ?? cn(typeTw)
+    // 对齐标准：可搜索字段有译文（传奇看名称，基底看类型）
+    if (e.name ? (nameCn || nameTw) : (typeCn || typeTw)) itemAligned++
     insItem.run(
       group.id, i, e.type, e.name ?? null,
-      tw?.type ?? null, tw?.name ?? null,
-      cn(tw?.type), cn(tw?.name),
+      typeTw, nameTw, typeCn, nameCn,
       e.flags ? JSON.stringify(e.flags) : null,
-      tw ? 1 : 0
+      (e.name ? (nameCn || nameTw) : (typeCn || typeTw)) ? 1 : 0
     )
     itemTotal++
   })
@@ -305,6 +399,7 @@ const lexiconJson = {
   stats: [],
   filters: [],
   currencies: [],
+  items: [], // [category, type_en, name_en, type_tw, type_cn, name_tw, name_cn, unique(0/1)]
   leagues: data.en_leagues.result.map((l) => ({ id: l.id, realm: l.realm, text: l.text }))
 }
 {
@@ -313,8 +408,20 @@ const lexiconJson = {
     lexiconJson.stats.push([r.id, r.type, r.text_en, r.text_tw, r.text_cn, JSON.parse(r.tags)])
   for (const r of dbo.prepare('SELECT group_id, filter_id, title_en, title_tw, title_cn, options_json FROM filters_meta').all())
     lexiconJson.filters.push({ group: r.group_id, id: r.filter_id, en: r.title_en, tw: r.title_tw, cn: r.title_cn, options: r.options_json ? JSON.parse(r.options_json) : null })
-  for (const r of dbo.prepare("SELECT entry_id, text_en, text_tw, text_cn, image FROM static_meta WHERE group_id = 'Currency'").all())
+  // 标价可用任意静态组条目（符文/精华/催化剂/蒸馏情绪等），全量导出；Currency 组优先占 id
+  const seenCur = new Set()
+  for (const r of dbo
+    .prepare("SELECT group_id, entry_id, text_en, text_tw, text_cn, image FROM static_meta ORDER BY CASE group_id WHEN 'Currency' THEN 0 ELSE 1 END")
+    .all()) {
+    if (seenCur.has(r.entry_id)) continue
+    seenCur.add(r.entry_id)
     lexiconJson.currencies.push({ id: r.entry_id, en: r.text_en, tw: r.text_tw, cn: r.text_cn, image: r.image })
+  }
+  for (const r of dbo.prepare('SELECT category, type_en, name_en, type_tw, type_cn, name_tw, name_cn, flags_json FROM items_meta').all())
+    lexiconJson.items.push([
+      r.category, r.type_en, r.name_en, r.type_tw, r.type_cn, r.name_tw, r.name_cn,
+      r.flags_json && JSON.parse(r.flags_json).unique ? 1 : 0
+    ])
   dbo.close()
 }
 const lexJsonStr = JSON.stringify(lexiconJson)
@@ -332,7 +439,12 @@ const report = {
   version,
   built_at: new Date().toISOString(),
   stats: { total: statTotal, tw_covered: statTwHit, tw_coverage_pct: Number(coverage), missing: statTotal - statTwHit },
-  items: { total: itemTotal, aligned: itemAligned, unaligned_categories: unalignedCats },
+  items: {
+    total: itemTotal,
+    aligned: itemAligned,
+    poe2db_dict: { names: dictName.size, types: dictType.size },
+    unaligned_categories: unalignedCats
+  },
   filters: { total: filterTotal },
   static: { total: staticTotal },
   leagues: data.en_leagues.result.map((l) => l.id),
@@ -344,7 +456,7 @@ writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2))
 console.log(`
 == 构建完成 ==
 词缀:   ${statTotal} 条，繁中覆盖 ${statTwHit}（${coverage}%），缺失 ${statTotal - statTwHit}
-物品:   ${itemTotal} 条，对齐 ${itemAligned}；条数不一致分类 ${unalignedCats.length} 个（详见报告）
+物品:   ${itemTotal} 条，有译文 ${itemAligned}（${((itemAligned / itemTotal) * 100).toFixed(1)}%）；poe2db 词典 名称${dictName.size}/基底${dictType.size}
 筛选:   ${filterTotal} 个字段
 静态:   ${staticTotal} 条（货币/可换物，含官方图标路径）
 联盟:   ${report.leagues.join(', ')}

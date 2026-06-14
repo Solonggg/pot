@@ -1,20 +1,9 @@
 /**
- * 账号与设置类型
+ * 设置与购买交接类型（OAuth 登录已移除：自用场景无账号 API 需求，市场接口本就无需登录）
  * author: wangjie
  */
 
-/** renderer 可见的账号状态（令牌本体永不出 main 进程） */
-export interface AuthState {
-  loggedIn: boolean
-  accountName: string | null
-  expiresAt: string | null
-  /** 是否已配置 GGG OAuth client_id（未配置时设置页显示申请指引） */
-  clientConfigured: boolean
-}
-
 export interface AppSettings {
-  /** GGG OAuth 客户端 id（用户向 GGG 申请后填入） */
-  oauthClientId: string
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
 }

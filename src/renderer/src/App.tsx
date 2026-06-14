@@ -9,14 +9,16 @@ import { PlannedView, type PlannedModule } from './views/PlannedView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
+import { Select } from './components/Select'
 import { lexicon } from './lexicon'
 import { applyOverrides, buildOverrideMap } from './lexicon/overrides'
 import type { DisplayLang } from './lexicon/match'
+import { hasCjkText } from '@shared/trade'
 import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
 import type { FavoriteEntry } from '@shared/favorites'
 import type { LexiconOverride } from '@shared/lexicon'
 import type { PatchEntry } from '@shared/patches'
-import type { AuthState, AppSettings } from '@shared/auth'
+import type { AppSettings } from '@shared/auth'
 import type { HistoryEntry } from '@shared/history'
 import { buildItemQuery, tradeItemToParsed, type LexStatRow } from '@shared/parser/to-query'
 import './styles/market.css'
@@ -141,9 +143,7 @@ export default function App(): JSX.Element {
   const [overrides, setOverrides] = useState<LexiconOverride[]>([])
   const [patches, setPatches] = useState<PatchEntry[]>([])
   const [patchesRefreshing, setPatchesRefreshing] = useState(false)
-  const [auth, setAuth] = useState<AuthState>({ loggedIn: false, accountName: null, expiresAt: null, clientConfigured: false })
-  const [settings, setSettings] = useState<AppSettings>({ oauthClientId: '', defaultLeague: '', displayLang: 'cn' })
-  const [loggingIn, setLoggingIn] = useState(false)
+  const [settings, setSettings] = useState<AppSettings>({ defaultLeague: '', displayLang: 'cn' })
   const [buyItem, setBuyItem] = useState<TradeItem | null>(null)
   const [history, setHistory] = useState<HistoryEntry[]>([])
   const [prefill, setPrefill] = useState<{ payload: SearchPayload; nonce: number } | null>(null)
@@ -157,7 +157,6 @@ export default function App(): JSX.Element {
     window.pocket.favorites.list().then(setFavorites)
     window.pocket.lexicon.listOverrides().then(setOverrides)
     window.pocket.patches.list().then(setPatches)
-    window.pocket.auth.state().then(setAuth)
     window.pocket.settings.get().then(setSettings)
     window.pocket.history.list().then(setHistory)
     // macOS 红绿灯避让
@@ -195,6 +194,17 @@ export default function App(): JSX.Element {
   }
 
   const runSearch = async (payload: SearchPayload, summary?: string): Promise<void> => {
+    // 入口拦截：官方 .com 接口的物品名/基底只认英文，中文直传必 400（且浪费配额）
+    const q = payload.query as { name?: string; type?: string }
+    const cjkField = [q.name, q.type].find((s) => s && hasCjkText(s))
+    if (cjkField) {
+      setTradeError({
+        code: 'HTTP',
+        message: `官方市场接口的物品名/基底类型仅支持英文（如 Composite Bow），"${cjkField}"无法检索。中文条件请改用词缀输入（支持简中/繁中）。`
+      })
+      setView('results')
+      return
+    }
     setSearching(true)
     setTradeError(null)
     try {
@@ -288,13 +298,13 @@ export default function App(): JSX.Element {
         <div className="global-item">
           <div>
             <div className="global-label">联盟</div>
-            <select className="global-select" aria-label="联盟" value={league} onChange={(e) => setLeague(e.target.value)}>
-              {POE2_LEAGUES.map((l) => (
-                <option key={l.id} value={l.id}>
-                  {l.text}
-                </option>
-              ))}
-            </select>
+            <Select
+              className="global-select"
+              ariaLabel="联盟"
+              value={league}
+              onChange={setLeague}
+              options={POE2_LEAGUES.map((l) => ({ value: l.id, label: l.text }))}
+            />
           </div>
         </div>
         <div className="global-item grow" />
@@ -370,23 +380,10 @@ export default function App(): JSX.Element {
           )}
           {view === 'settings' && (
             <SettingsView
-              auth={auth}
               settings={settings}
-              loggingIn={loggingIn}
-              onLogin={async () => {
-                setLoggingIn(true)
-                try {
-                  const r = await window.pocket.auth.login()
-                  setAuth(r.state)
-                } finally {
-                  setLoggingIn(false)
-                }
-              }}
-              onLogout={async () => setAuth(await window.pocket.auth.logout())}
               onSaveSettings={async (next) => {
                 const saved = await window.pocket.settings.save(next)
                 setSettings(saved)
-                setAuth(await window.pocket.auth.state())
                 if (saved.defaultLeague) setLeague(saved.defaultLeague)
               }}
             />

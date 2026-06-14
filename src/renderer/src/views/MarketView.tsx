@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { lexicon, pick, groupLabel, type FilterDef } from '../lexicon'
+import { Select } from '../components/Select'
+import { lexicon, itemRows, pick, groupLabel, type FilterDef } from '../lexicon'
+import { searchItems, translateNameInput, translateTypeInput, type ItemSuggestion } from '../lexicon/items'
 import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../lexicon/match'
 import type { SearchPayload } from '@shared/trade'
 
@@ -55,6 +57,8 @@ export function MarketView({
     setItemName(typeof q['name'] === 'string' ? (q['name'] as string) : '')
     setBaseType(typeof q['type'] === 'string' ? (q['type'] as string) : '')
     const fs: FilterState = {}
+    const st = (q['status'] as { option?: string } | undefined)?.option
+    if (st) fs['status'] = { option: st }
     const groups = (q['filters'] ?? {}) as Record<string, { filters?: Record<string, { option?: string; min?: number; max?: number }> }>
     for (const g of Object.values(groups)) {
       for (const [fid, v] of Object.entries(g.filters ?? {})) {
@@ -110,6 +114,8 @@ export function MarketView({
     for (const [fid, v] of Object.entries(filterState)) {
       const def = lexicon.filters.find((f) => f.id === fid)
       if (!def) continue
+      // 官方契约：status 是 query.status 顶层字段，不属于 filters 组（发进去会 400 Unknown filter group）
+      if (def.group === 'status_filters') continue
       let value: unknown = null
       if (v.option) value = { option: v.option }
       else if (v.min || v.max) {
@@ -131,12 +137,13 @@ export function MarketView({
         return { id: a.statId!, value, disabled: false }
       })
     const query: Record<string, unknown> = {
-      status: { option: 'online' },
+      status: { option: filterState['status']?.option || 'online' },
       stats: [{ type: logic === 'and' ? 'and' : 'count', filters: statFilters }],
       filters: groupFilters
     }
-    if (itemName.trim()) query['name'] = itemName.trim()
-    if (baseType.trim()) query['type'] = baseType.trim()
+    // 官方接口只认英文名：中文输入先经词库精确转换，未命中保留原文（由 App 入口校验给出明确提示）
+    if (itemName.trim()) query['name'] = translateNameInput(itemRows, itemName) ?? itemName.trim()
+    if (baseType.trim()) query['type'] = translateTypeInput(itemRows, baseType) ?? baseType.trim()
     return { query, sort: { price: 'asc' } }
   }
 
@@ -161,11 +168,23 @@ export function MarketView({
           <div className="base-row">
             <div className="field-row">
               <label>物品名称</label>
-              <input className="input" placeholder="传奇物品名，可留空" value={itemName} onChange={(e) => setItemName(e.target.value)} />
+              <ItemInput
+                field="name"
+                lang={lang}
+                placeholder="传奇物品名，支持中文（如：猎首）"
+                value={itemName}
+                onChange={setItemName}
+              />
             </div>
             <div className="field-row">
               <label>基底类型</label>
-              <input className="input" placeholder="如 Composite Bow，可留空" value={baseType} onChange={(e) => setBaseType(e.target.value)} />
+              <ItemInput
+                field="type"
+                lang={lang}
+                placeholder="基底/宝石，支持中文（如：复合弓）"
+                value={baseType}
+                onChange={setBaseType}
+              />
             </div>
           </div>
           {groups.map(([gid, defs]) => (
@@ -176,18 +195,15 @@ export function MarketView({
                   <div key={def.id} className="field-row">
                     <label>{pick(lang, def.en, def.tw, def.cn)}</label>
                     {def.options ? (
-                      <select
+                      <Select
                         className="select"
                         value={filterState[def.id]?.option ?? ''}
-                        onChange={(e) => setField(def.id, { option: e.target.value || undefined })}
-                      >
-                        <option value="">任意</option>
-                        {def.options.map((o) => (
-                          <option key={o.id} value={o.id}>
-                            {pick(lang, o.en, o.tw, o.cn)}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(v) => setField(def.id, { option: v || undefined })}
+                        options={[
+                          { value: '', label: '任意' },
+                          ...def.options.map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) })),
+                        ]}
+                      />
                     ) : (
                       <div className="range-row">
                         <input
@@ -306,16 +322,16 @@ function AffixBuilder({
           <strong>词缀条件组</strong>
           <span>支持简中 / 繁中 / English 检索</span>
         </div>
-        <select
-          aria-label="条件逻辑"
-          className="select"
-          style={{ width: 'auto', minHeight: 26 }}
+        <Select
+          ariaLabel="条件逻辑"
+          style={{ width: 96 }}
           value={logic}
-          onChange={(e) => setLogic(e.target.value as 'and' | 'count')}
-        >
-          <option value="and">AND</option>
-          <option value="count">COUNT</option>
-        </select>
+          onChange={(v) => setLogic(v as 'and' | 'count')}
+          options={[
+            { value: 'and', label: 'AND' },
+            { value: 'count', label: 'COUNT' },
+          ]}
+        />
       </div>
       <div className="affix-groups">
         <div className="affix-group">
@@ -378,6 +394,68 @@ function AffixBuilder({
           </button>
         </div>
       </div>
+    </div>
+  )
+}
+
+/** 物品名/基底输入：三语建议浮层（与词缀输入同模式），选中即填入官方英文名 */
+function ItemInput({
+  field,
+  lang,
+  placeholder,
+  value,
+  onChange
+}: {
+  field: 'name' | 'type'
+  lang: DisplayLang
+  placeholder: string
+  value: string
+  onChange(v: string): void
+}): JSX.Element {
+  const [focused, setFocused] = useState(false)
+  const [suggestions, setSuggestions] = useState<ItemSuggestion[]>([])
+
+  const refresh = (text: string): void =>
+    setSuggestions(text ? searchItems(itemRows, text, lang).filter((s) => s.field === field) : [])
+
+  return (
+    <div className="affix-input-wrap">
+      <input
+        className="input"
+        placeholder={placeholder}
+        value={value}
+        onFocus={() => {
+          setFocused(true)
+          refresh(value)
+        }}
+        onBlur={() => window.setTimeout(() => setFocused(false), 150)}
+        onChange={(e) => {
+          onChange(e.target.value)
+          refresh(e.target.value)
+        }}
+      />
+      {focused && suggestions.length > 0 && (
+        <div className="suggestions">
+          {suggestions.map((s) => (
+            <button
+              key={s.en}
+              className="suggestion"
+              onMouseDown={(e) => {
+                e.preventDefault()
+                // 输入框保留当前语言显示文本；发送时 buildPayload 静默转英文
+                onChange(s.display)
+                setFocused(false)
+              }}
+            >
+              <span className="suggestion-main">
+                {s.display}
+                {s.base && <span className="en-fallback">{s.base}</span>}
+              </span>
+              <span className="suggestion-en">{s.en}</span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
