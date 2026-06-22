@@ -20,6 +20,8 @@ export const IPC = {
   lexOverrideRemove: 'lex:override-remove',
   patchesList: 'patches:list',
   patchesRefresh: 'patches:refresh',
+  pricesMeta: 'prices:meta',
+  pricesList: 'prices:list',
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
   gameHandoff: 'game:handoff',
@@ -36,6 +38,7 @@ import type { LexiconOverride } from './lexicon'
 import type { PatchEntry } from './patches'
 import type { AppSettings, HandoffResult } from './auth'
 import type { HistoryEntry } from './history'
+import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 
 /** preload 暴露给 renderer 的 API 形状 */
 export interface PocketApi {
@@ -61,6 +64,10 @@ export interface PocketApi {
   patches: {
     list(): Promise<PatchEntry[]>
     refresh(): Promise<{ ok: boolean; fresh: number; patches: PatchEntry[]; error?: string }>
+  }
+  prices: {
+    meta(): Promise<{ leagues: PriceLeague[]; currency: PriceCategory[]; unique: PriceCategory[] }>
+    list(league: string, kind: PriceKind, category: string): Promise<PriceSnapshot>
   }
   settings: {
     get(): Promise<AppSettings>

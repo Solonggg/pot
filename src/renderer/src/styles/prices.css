@@ -1,0 +1,148 @@
+/* 实时物价视图：poe2scout 通货 / 暗金行情表 */
+.prices-layout {
+  height: calc(100% - 92px);
+  display: flex;
+  flex-direction: column;
+  padding: 14px 22px 12px;
+  min-height: 0;
+}
+.prices-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.prices-toolbar-grow {
+  flex: 1;
+}
+.kind-switch {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.kind-switch button {
+  border: 0;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--muted);
+  padding: 5px 14px;
+  min-height: 28px;
+  transition: color 0.12s, background 0.12s;
+}
+.kind-switch button + button {
+  border-left: 1px solid var(--border);
+}
+.kind-switch button.active {
+  background: linear-gradient(180deg, rgba(201, 163, 92, 0.18), rgba(201, 163, 92, 0.05));
+  color: var(--gold-bright);
+}
+.prices-select {
+  min-width: 130px;
+}
+.prices-search {
+  min-height: 28px;
+  width: 180px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px 9px;
+  color: var(--fg);
+}
+.prices-search:hover {
+  border-color: var(--gold-dim);
+}
+
+.prices-table-wrap {
+  flex: 1;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  min-height: 0;
+}
+.prices-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.prices-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface-2);
+  color: var(--gold);
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.prices-table th.num,
+.prices-table td.num {
+  text-align: right;
+}
+.prices-table tbody tr {
+  border-bottom: 1px solid var(--border-soft);
+  transition: background 0.1s;
+}
+.prices-table tbody tr:hover {
+  background: rgba(201, 163, 92, 0.05);
+}
+.prices-table td {
+  padding: 8px 16px;
+  color: var(--fg-2);
+  white-space: nowrap;
+}
+.price-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.price-name img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: none;
+}
+.price-name span {
+  display: flex;
+  flex-direction: column;
+  color: var(--fg);
+}
+.price-base {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+.price-cur {
+  color: var(--gold-bright);
+  font: 600 13px var(--font-mono);
+}
+.price-qty {
+  color: var(--faint);
+  font: 12px var(--font-mono);
+}
+.trend {
+  font: 600 12px var(--font-mono);
+}
+.trend.up {
+  color: var(--success);
+}
+.trend.down {
+  color: var(--danger);
+}
+.trend.flat {
+  color: var(--faint);
+}
+
+.prices-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 4px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+.prices-source {
+  color: var(--faint);
+}

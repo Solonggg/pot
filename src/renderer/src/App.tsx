@@ -5,6 +5,7 @@ import { FavoritesView } from './views/FavoritesView'
 import { HistoryView } from './views/HistoryView'
 import { LexiconView } from './views/LexiconView'
 import { PatchesView } from './views/PatchesView'
+import { PricesView } from './views/PricesView'
 import { PlannedView, type PlannedModule } from './views/PlannedView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
@@ -25,15 +26,17 @@ import './styles/market.css'
 import './styles/results.css'
 import './styles/lexicon.css'
 import './styles/patches.css'
+import './styles/prices.css'
 import './styles/settings.css'
 import './styles/regex-tool.css'
 
-type ViewKey = 'market' | 'results' | 'history' | 'favorites' | 'regex' | 'patches' | 'lexicon' | 'l10n' | 'fx' | 'settings'
+type ViewKey = 'market' | 'results' | 'prices' | 'history' | 'favorites' | 'regex' | 'patches' | 'lexicon' | 'l10n' | 'fx' | 'settings'
 
 /** 全部视图标题（含不在导航中的内部视图） */
 const VIEW_META: Record<ViewKey, { title: string; subtitle: string }> = {
   market: { title: '市场搜索', subtitle: '覆盖官网全部筛选条件，支持简中 / 繁中 / English 检索' },
   results: { title: '搜索结果', subtitle: '' },
+  prices: { title: '实时物价', subtitle: '通货与暗金物品行情，当前价 + 7 天趋势（数据来自 poe2scout）' },
   history: { title: '搜索历史', subtitle: '最近 50 次搜索条件，一键复制回市场搜索' },
   favorites: { title: '我的收藏', subtitle: '物品快照本地保存，价格与在售状态可能已变化' },
   regex: { title: '正则工具', subtitle: '为游戏内商店 / 市场 / 仓库搜索框生成最短高亮正则' },
@@ -44,13 +47,19 @@ const VIEW_META: Record<ViewKey, { title: string; subtitle: string }> = {
   settings: { title: '账号与设置', subtitle: '登录、默认偏好与本地数据边界' }
 }
 /** 侧栏功能导航（设置在底部独立区，不在此列） */
-const NAV_VIEWS: ViewKey[] = ['market', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx']
+const NAV_VIEWS: ViewKey[] = ['market', 'prices', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx']
 
 const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
   market: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <circle cx="11" cy="11" r="6" />
       <path d="m16 16 4 4M11 8v6M8 11h6" />
+    </svg>
+  ),
+  prices: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M3 17l5-5 4 3 6-7" />
+      <path d="M21 8h-4M21 8v4M3 21h18" />
     </svg>
   ),
   history: (
@@ -362,6 +371,7 @@ export default function App(): JSX.Element {
               }}
             />
           )}
+          {view === 'prices' && <PricesView />}
           {view === 'regex' && <RegexToolView lang={lang} />}
           {view === 'patches' && (
             <PatchesView

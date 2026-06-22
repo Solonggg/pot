@@ -1,0 +1,148 @@
+/**
+ * 实时物价适配层：直连 poe2scout 公开 API（GET 只读）+ 10 分钟内存缓存
+ * 零 Electron 依赖（用全局 fetch），便于 Node 直接验证与单测，与 main/trade/client 同构
+ * author: wangjie
+ */
+import {
+  CURRENCY_CATEGORY_LABELS,
+  UNIQUE_CATEGORY_LABELS,
+  type PriceCategory,
+  type PriceEntry,
+  type PriceLeague,
+  type PriceSnapshot,
+  type PricesError,
+  type PriceKind
+} from '@shared/prices'
+
+const BASE = 'https://poe2scout.com/api'
+const REALM = 'poe2'
+const UA = 'PoePocket/0.1 (contact: qq723201931@gmail.com)'
+const PER_PAGE = 250
+const CACHE_TTL_MS = 10 * 60 * 1000
+
+interface RawLog {
+  Price?: number
+}
+interface RawCurrency {
+  ApiId: string
+  Text: string
+  IconUrl: string
+  CategoryApiId: string
+  CurrentPrice?: number
+  CurrentQuantity?: number
+  PriceLogs?: (RawLog | null)[]
+}
+interface RawUnique {
+  UniqueItemId: number
+  Text: string
+  Name: string
+  IconUrl: string
+  CategoryApiId: string
+  CurrentPrice?: number
+  ItemMetadata?: { base_type?: string }
+  PriceLogs?: (RawLog | null)[]
+}
+
+/** PriceLogs（新→旧）→ 历史价序列（旧→新） */
+function toHistory(logs: (RawLog | null)[] | undefined): number[] {
+  return (logs ?? [])
+    .filter((l): l is RawLog => !!l && typeof l.Price === 'number')
+    .map((l) => l.Price as number)
+    .reverse()
+}
+
+export function mapCurrency(raw: RawCurrency): PriceEntry {
+  const history = toHistory(raw.PriceLogs)
+  return {
+    id: raw.ApiId,
+    name: raw.Text,
+    iconUrl: raw.IconUrl,
+    category: raw.CategoryApiId,
+    currentPrice: raw.CurrentPrice ?? history[history.length - 1] ?? 0,
+    quantity: raw.CurrentQuantity ?? null,
+    history
+  }
+}
+
+export function mapUnique(raw: RawUnique): PriceEntry {
+  const history = toHistory(raw.PriceLogs)
+  return {
+    id: String(raw.UniqueItemId),
+    name: raw.Name || raw.Text,
+    baseType: raw.ItemMetadata?.base_type,
+    iconUrl: raw.IconUrl,
+    category: raw.CategoryApiId,
+    currentPrice: raw.CurrentPrice ?? history[history.length - 1] ?? 0,
+    quantity: null,
+    history
+  }
+}
+
+interface CacheEntry {
+  ts: number
+  snapshot: PriceSnapshot
+}
+
+export class PricesClient {
+  private cache = new Map<string, CacheEntry>()
+
+  private async get(path: string): Promise<unknown> {
+    let res: Response
+    try {
+      res = await fetch(`${BASE}${path}`, { headers: { 'User-Agent': UA } })
+    } catch (err) {
+      throw <PricesError>{ code: 'NETWORK', message: `网络错误：${(err as Error).message}` }
+    }
+    if (!res.ok) throw <PricesError>{ code: 'HTTP', message: `poe2scout 返回 ${res.status}` }
+    return res.json()
+  }
+
+  /** 联盟 + 通货/暗金分类（分类按当前联盟拉取，跨联盟基本一致） */
+  async meta(): Promise<{ leagues: PriceLeague[]; currency: PriceCategory[]; unique: PriceCategory[] }> {
+    const rawLeagues = (await this.get(`/${REALM}/Leagues`)) as {
+      Value: string
+      IsCurrent: boolean
+      DivinePrice?: number
+    }[]
+    const leagues: PriceLeague[] = rawLeagues.map((l) => ({
+      value: l.Value,
+      isCurrent: !!l.IsCurrent,
+      divinePrice: l.DivinePrice ?? 0
+    }))
+    const current = leagues.find((l) => l.isCurrent) ?? leagues[0]
+    const cats = (await this.get(
+      `/${REALM}/Leagues/${encodeURIComponent(current?.value ?? 'Standard')}/Items/Categories`
+    )) as { CurrencyCategories?: { ApiId: string }[]; UniqueCategories?: { ApiId: string }[] }
+    const currency: PriceCategory[] = (cats.CurrencyCategories ?? []).map((c) => ({
+      apiId: c.ApiId,
+      label: CURRENCY_CATEGORY_LABELS[c.ApiId] ?? c.ApiId,
+      kind: 'currency'
+    }))
+    const unique: PriceCategory[] = (cats.UniqueCategories ?? []).map((c) => ({
+      apiId: c.ApiId,
+      label: UNIQUE_CATEGORY_LABELS[c.ApiId] ?? c.ApiId,
+      kind: 'unique'
+    }))
+    return { leagues, currency, unique }
+  }
+
+  /** 拉取某联盟某分类的行情（10 分钟缓存，按价格降序） */
+  async list(league: string, kind: PriceKind, category: string): Promise<PriceSnapshot> {
+    const key = `${league}|${kind}|${category}`
+    const hit = this.cache.get(key)
+    if (hit && Date.now() - hit.ts < CACHE_TTL_MS) return { ...hit.snapshot, fromCache: true }
+
+    const seg = kind === 'currency' ? 'Currencies' : 'Uniques'
+    const data = (await this.get(
+      `/${REALM}/Leagues/${encodeURIComponent(league)}/${seg}/ByCategory?Category=${encodeURIComponent(category)}&Page=1&PerPage=${PER_PAGE}`
+    )) as { Items?: unknown[] }
+    const items = (data.Items ?? []) as (RawCurrency & RawUnique)[]
+    const entries = items
+      .map((it) => (kind === 'currency' ? mapCurrency(it) : mapUnique(it)))
+      .sort((a, b) => b.currentPrice - a.currentPrice)
+
+    const snapshot: PriceSnapshot = { entries, fromCache: false, fetchedAt: new Date().toISOString() }
+    this.cache.set(key, { ts: Date.now(), snapshot })
+    return snapshot
+  }
+}

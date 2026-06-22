@@ -5,6 +5,7 @@ import { registerTradeIpc } from './trade'
 import { registerFavoritesIpc } from './favorites'
 import { registerLexiconIpc } from './lexicon'
 import { registerPatchesIpc } from './patches'
+import { registerPricesIpc } from './prices'
 import { registerSettingsIpc } from './settings'
 import { registerGameIpc } from './game'
 import { registerHistoryIpc } from './history'
@@ -69,6 +70,7 @@ app.whenReady().then(() => {
   registerFavoritesIpc()
   registerLexiconIpc()
   registerPatchesIpc()
+  registerPricesIpc()
   registerSettingsIpc()
   registerGameIpc()
   registerHistoryIpc()

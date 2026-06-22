@@ -26,6 +26,10 @@ const api: PocketApi = {
     list: () => ipcRenderer.invoke(IPC.patchesList),
     refresh: () => ipcRenderer.invoke(IPC.patchesRefresh)
   },
+  prices: {
+    meta: () => ipcRenderer.invoke(IPC.pricesMeta),
+    list: (league: string, kind, category: string) => ipcRenderer.invoke(IPC.pricesList, league, kind, category)
+  },
   settings: {
     get: () => ipcRenderer.invoke(IPC.settingsGet),
     save: (s) => ipcRenderer.invoke(IPC.settingsSave, s)
