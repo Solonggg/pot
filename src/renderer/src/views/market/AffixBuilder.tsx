@@ -15,20 +15,27 @@ export interface AffixRow {
   max: string
 }
 
+/** 官方 stat group 逻辑：and 全中 / not 全不中 / count 至少命中 N 条（weight 需登录，本应用不支持） */
+export type StatLogic = 'and' | 'not' | 'count'
+
 export function AffixBuilder({
   lang,
   statRows,
   affixes,
   setAffixes,
   logic,
-  setLogic
+  setLogic,
+  countMin,
+  setCountMin
 }: {
   lang: DisplayLang
   statRows: StatRow[]
   affixes: AffixRow[]
   setAffixes(rows: AffixRow[]): void
-  logic: 'and' | 'count'
-  setLogic(l: 'and' | 'count'): void
+  logic: StatLogic
+  setLogic(l: StatLogic): void
+  countMin: string
+  setCountMin(v: string): void
 }): JSX.Element {
   const [focusIdx, setFocusIdx] = useState(-1)
   const [suggestions, setSuggestions] = useState<StatSuggestion[]>([])
@@ -43,16 +50,32 @@ export function AffixBuilder({
           <strong>词缀条件组</strong>
           <span>支持简中 / 繁中 / English 检索</span>
         </div>
-        <Select
-          ariaLabel="条件逻辑"
-          style={{ width: 96 }}
-          value={logic}
-          onChange={(v) => setLogic(v as 'and' | 'count')}
-          options={[
-            { value: 'and', label: 'AND' },
-            { value: 'count', label: 'COUNT' },
-          ]}
-        />
+        <div className="affix-logic">
+          <Select
+            ariaLabel="条件逻辑"
+            style={{ width: 110 }}
+            value={logic}
+            onChange={(v) => setLogic(v as StatLogic)}
+            options={[
+              { value: 'and', label: 'AND 全部' },
+              { value: 'not', label: 'NOT 排除' },
+              { value: 'count', label: 'COUNT 计数' },
+            ]}
+          />
+          {logic === 'count' && (
+            <label className="affix-count-min">
+              命中 ≥
+              <input
+                className="input"
+                style={{ width: 56 }}
+                aria-label="至少命中条数"
+                inputMode="numeric"
+                value={countMin}
+                onChange={(e) => setCountMin(e.target.value.replace(/[^\d]/g, ''))}
+              />
+            </label>
+          )}
+        </div>
       </div>
       <div className="affix-groups">
         <div className="affix-group">

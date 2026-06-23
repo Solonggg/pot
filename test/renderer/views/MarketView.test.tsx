@@ -77,12 +77,26 @@ describe('MarketView 查价控件交互', () => {
     expect(stats[0].filters[0].value?.min).toBe(50)
   })
 
-  it('AND/COUNT 逻辑下拉 → stats[0].type 切换', async () => {
+  it('逻辑下拉 NOT → stats[0].type=not', async () => {
     const { onSearch, user } = renderView()
     await user.click(screen.getByRole('combobox', { name: '条件逻辑' }))
-    await user.click(screen.getByRole('option', { name: 'COUNT' }))
+    await user.click(screen.getByRole('option', { name: 'NOT 排除' }))
     const p = await search(user, onSearch)
-    expect((p.query['stats'] as { type: string }[])[0].type).toBe('count')
+    expect((p.query['stats'] as { type: string }[])[0].type).toBe('not')
+  })
+
+  it('逻辑下拉 COUNT → type=count 且带 value.min（修复无阈值退化）', async () => {
+    const { onSearch, user } = renderView()
+    await user.click(screen.getByRole('combobox', { name: '条件逻辑' }))
+    await user.click(screen.getByRole('option', { name: 'COUNT 计数' }))
+    // COUNT 出现阈值输入框，改为 2
+    const minInput = screen.getByLabelText('至少命中条数')
+    await user.clear(minInput)
+    await user.type(minInput, '2')
+    const p = await search(user, onSearch)
+    const g = (p.query['stats'] as { type: string; value?: { min?: number } }[])[0]
+    expect(g.type).toBe('count')
+    expect(g.value?.min).toBe(2)
   })
 
   it('「+ 添加词缀」/「删除」按钮增删词缀行', async () => {

@@ -109,4 +109,17 @@ describe('查价 多分类 × 多条件（真实接口）', () => {
     expect(res.queryId).toBeTruthy()
     expect(client.searchLimiter.snapshot().windows.length).toBeGreaterThan(0)
   })
+
+  it('逻辑规则 NOT / COUNT(min) 均被官方接受（修复 COUNT 无阈值退化）', async () => {
+    const mk = (group: Record<string, unknown>): SearchPayload => ({
+      query: { status: { option: 'online' }, stats: [group], filters: { type_filters: { filters: { category: { option: 'weapon.bow' } } } } },
+      sort: { price: 'asc' }
+    })
+    // NOT：排除最大生命的弓
+    const notRes = await trySearch(mk({ type: 'not', filters: [{ id: lifeStatId, value: {}, disabled: false }] }))
+    if (notRes) expect(notRes.queryId).toBeTruthy()
+    // COUNT(min:1)：带 value 时阈值生效（探针确认无 value 会退化为无约束）
+    const countRes = await trySearch(mk({ type: 'count', value: { min: 1 }, filters: [{ id: lifeStatId, value: {}, disabled: false }] }))
+    if (countRes) expect(countRes.queryId).toBeTruthy()
+  })
 })

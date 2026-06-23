@@ -5,7 +5,7 @@ import { translateNameInput, translateTypeInput } from '../lexicon/items'
 import type { DisplayLang, StatRow } from '../lexicon/match'
 import type { SearchPayload } from '@shared/trade'
 import { ItemInput } from './market/ItemInput'
-import { AffixBuilder, type AffixRow } from './market/AffixBuilder'
+import { AffixBuilder, type AffixRow, type StatLogic } from './market/AffixBuilder'
 
 /** 筛选分区显示名（官方真实 7 个 group id → 中文，与 lexicon.db filters_meta 对照） */
 const GROUP_TITLES: Record<string, string> = {
@@ -39,7 +39,9 @@ export function MarketView({
 }): JSX.Element {
   const [filterState, setFilterState] = useState<FilterState>({})
   const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, text: '', en: '', min: '', max: '' }])
-  const [logic, setLogic] = useState<'and' | 'count'>('and')
+  const [logic, setLogic] = useState<StatLogic>('and')
+  /** COUNT 逻辑的"至少命中"阈值（官方 count 须带 value.min，否则退化为无约束） */
+  const [countMin, setCountMin] = useState('1')
   const [itemName, setItemName] = useState('')
   const [baseType, setBaseType] = useState('')
 
@@ -60,7 +62,7 @@ export function MarketView({
       }
     }
     setFilterState(fs)
-    const stats = (q['stats'] ?? []) as { type?: string; filters?: { id: string; value?: { min?: number; max?: number } }[] }[]
+    const stats = (q['stats'] ?? []) as { type?: string; value?: { min?: number }; filters?: { id: string; value?: { min?: number; max?: number } }[] }[]
     const rows: AffixRow[] = []
     for (const f of stats[0]?.filters ?? []) {
       const row = statRows.find((r) => r[0] === f.id)
@@ -69,7 +71,9 @@ export function MarketView({
       rows.push({ statId: f.id, text: display as string, en: row[2], min: f.value?.min != null ? String(f.value.min) : '', max: f.value?.max != null ? String(f.value.max) : '' })
     }
     setAffixes(rows.length ? rows : [{ statId: null, text: '', en: '', min: '', max: '' }])
-    setLogic(stats[0]?.type === 'count' ? 'count' : 'and')
+    const t = stats[0]?.type
+    setLogic(t === 'count' ? 'count' : t === 'not' ? 'not' : 'and')
+    setCountMin(t === 'count' && stats[0]?.value?.min != null ? String(stats[0].value.min) : '1')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill?.nonce])
 
@@ -129,9 +133,12 @@ export function MarketView({
         if (a.max) value['max'] = Number(a.max)
         return { id: a.statId!, value, disabled: false }
       })
+    // 官方 stat group：and 全中 / not 全不中 / count 至少命中 value.min 条（count 必须带 value）
+    const statGroup: Record<string, unknown> = { type: logic, filters: statFilters }
+    if (logic === 'count') statGroup['value'] = { min: Number(countMin) || 1 }
     const query: Record<string, unknown> = {
       status: { option: filterState['status']?.option || 'online' },
-      stats: [{ type: logic === 'and' ? 'and' : 'count', filters: statFilters }],
+      stats: [statGroup],
       filters: groupFilters
     }
     // 官方接口只认英文名：中文输入先经词库精确转换，未命中保留原文（由 App 入口校验给出明确提示）
@@ -146,7 +153,9 @@ export function MarketView({
     if (itemName.trim()) parts.push(itemName.trim())
     if (baseType.trim()) parts.push(baseType.trim())
     parts.push(...chips.map((c) => c.label))
-    for (const a of affixes) if (a.statId) parts.push(a.text + (a.min ? ` ≥ ${a.min}` : ''))
+    const named = affixes.filter((a) => a.statId)
+    const prefix = logic === 'not' ? '排除：' : logic === 'count' ? `命中≥${Number(countMin) || 1}：` : ''
+    for (const a of named) parts.push(prefix + a.text + (a.min ? ` ≥ ${a.min}` : ''))
     return parts.join('，') || '无条件搜索'
   }
 
@@ -219,7 +228,16 @@ export function MarketView({
               </div>
             </details>
           ))}
-          <AffixBuilder lang={lang} statRows={statRows} affixes={affixes} setAffixes={setAffixes} logic={logic} setLogic={setLogic} />
+          <AffixBuilder
+            lang={lang}
+            statRows={statRows}
+            affixes={affixes}
+            setAffixes={setAffixes}
+            logic={logic}
+            setLogic={setLogic}
+            countMin={countMin}
+            setCountMin={setCountMin}
+          />
         </div>
       </div>
 
