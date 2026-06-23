@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon, groupLabel } from '../lexicon'
-import { searchStats, type DisplayLang, type StatSuggestion } from '../lexicon/match'
+import { lexicon } from '../lexicon'
+import type { DisplayLang, StatSuggestion } from '../lexicon/match'
 import { buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
+import { AffixPicker } from './regex/AffixPicker'
 
 /** 游戏客户端语言（决定语料与生成文本；PoE2 客户端仅英文/繁中） */
 type ClientLang = 'en' | 'tw'
@@ -148,56 +149,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
           </button>
         </div>
       </aside>
-    </div>
-  )
-}
-
-/** 词缀三语搜索选择器（建议浮层复用市场搜索样式） */
-function AffixPicker({
-  lang,
-  onPick,
-  placeholder
-}: {
-  lang: DisplayLang
-  onPick(s: StatSuggestion): void
-  placeholder: string
-}): JSX.Element {
-  const [text, setText] = useState('')
-  const [focus, setFocus] = useState(false)
-  const suggestions = useMemo(() => (text ? searchStats(lexicon.stats, text, lang, 8) : []), [text, lang])
-
-  return (
-    <div className="affix-input-wrap" style={{ marginBottom: 10 }}>
-      <input
-        className="input"
-        placeholder={placeholder}
-        value={text}
-        onFocus={() => setFocus(true)}
-        onBlur={() => window.setTimeout(() => setFocus(false), 150)}
-        onChange={(e) => setText(e.target.value)}
-      />
-      {focus && suggestions.length > 0 && (
-        <div className="suggestions">
-          {suggestions.map((s) => (
-            <button
-              key={s.id + s.en}
-              className="suggestion"
-              onMouseDown={(e) => {
-                e.preventDefault()
-                onPick(s)
-                setText('')
-              }}
-            >
-              <span className="suggestion-main">
-                <span className="type-tag">{groupLabel(s.type, lang)}</span>
-                {s.display}
-                {s.fallback && <span className="en-fallback">EN</span>}
-              </span>
-              <span className="suggestion-en">{s.en}</span>
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }

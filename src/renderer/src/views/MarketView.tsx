@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon, itemRows, pick, groupLabel, type FilterDef } from '../lexicon'
-import { searchItems, translateNameInput, translateTypeInput, type ItemSuggestion } from '../lexicon/items'
-import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../lexicon/match'
+import { lexicon, itemRows, pick, type FilterDef } from '../lexicon'
+import { translateNameInput, translateTypeInput } from '../lexicon/items'
+import type { DisplayLang, StatRow } from '../lexicon/match'
 import type { SearchPayload } from '@shared/trade'
+import { ItemInput } from './market/ItemInput'
+import { AffixBuilder, type AffixRow } from './market/AffixBuilder'
 
 /** 筛选分区显示名（官方真实 7 个 group id → 中文，与 lexicon.db filters_meta 对照） */
 const GROUP_TITLES: Record<string, string> = {
@@ -14,15 +16,6 @@ const GROUP_TITLES: Record<string, string> = {
   misc_filters: '杂项',
   trade_filters: '交易筛选',
   status_filters: '卖家状态'
-}
-
-
-interface AffixRow {
-  statId: string | null
-  text: string
-  en: string
-  min: string
-  max: string
 }
 
 interface FilterState {
@@ -290,172 +283,6 @@ export function MarketView({
           </div>
         </div>
       </aside>
-    </div>
-  )
-}
-
-function AffixBuilder({
-  lang,
-  statRows,
-  affixes,
-  setAffixes,
-  logic,
-  setLogic
-}: {
-  lang: DisplayLang
-  statRows: StatRow[]
-  affixes: AffixRow[]
-  setAffixes(rows: AffixRow[]): void
-  logic: 'and' | 'count'
-  setLogic(l: 'and' | 'count'): void
-}): JSX.Element {
-  const [focusIdx, setFocusIdx] = useState(-1)
-  const [suggestions, setSuggestions] = useState<StatSuggestion[]>([])
-
-  const update = (i: number, patch: Partial<AffixRow>): void =>
-    setAffixes(affixes.map((a, j) => (j === i ? { ...a, ...patch } : a)))
-
-  return (
-    <div className="affix-builder">
-      <div className="affix-head">
-        <div>
-          <strong>词缀条件组</strong>
-          <span>支持简中 / 繁中 / English 检索</span>
-        </div>
-        <Select
-          ariaLabel="条件逻辑"
-          style={{ width: 96 }}
-          value={logic}
-          onChange={(v) => setLogic(v as 'and' | 'count')}
-          options={[
-            { value: 'and', label: 'AND' },
-            { value: 'count', label: 'COUNT' },
-          ]}
-        />
-      </div>
-      <div className="affix-groups">
-        <div className="affix-group">
-          {affixes.map((a, i) => (
-            <div key={i} className="affix-row">
-              <div className="affix-input-wrap">
-                <input
-                  className="input"
-                  placeholder="输入词缀，如：增加物理伤害 / increased physical damage"
-                  value={a.text}
-                  onFocus={() => {
-                    setFocusIdx(i)
-                    if (a.text) setSuggestions(searchStats(statRows, a.text, lang))
-                  }}
-                  onBlur={() => window.setTimeout(() => setFocusIdx(-1), 150)}
-                  onChange={(e) => {
-                    update(i, { text: e.target.value, statId: null })
-                    setSuggestions(e.target.value ? searchStats(statRows, e.target.value, lang) : [])
-                  }}
-                />
-                {focusIdx === i && suggestions.length > 0 && (
-                  <div className="suggestions">
-                    {suggestions.map((s) => (
-                      <button
-                        key={s.id}
-                        className="suggestion"
-                        onMouseDown={(e) => {
-                          e.preventDefault()
-                          update(i, { statId: s.id, text: s.display, en: s.en })
-                          setFocusIdx(-1)
-                        }}
-                      >
-                        <span className="suggestion-main">
-                          <span className="type-tag">{groupLabel(s.type, lang)}</span>
-                          {s.display}
-                          {s.fallback && <span className="en-fallback">EN</span>}
-                        </span>
-                        <span className="suggestion-en">{s.en}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-              <input className="input" placeholder="最小值" value={a.min} onChange={(e) => update(i, { min: e.target.value })} />
-              <input className="input" placeholder="最大值" value={a.max} onChange={(e) => update(i, { max: e.target.value })} />
-              <button
-                className="icon-btn"
-                aria-label="删除词缀"
-                onClick={() => affixes.length > 1 && setAffixes(affixes.filter((_, j) => j !== i))}
-              >
-                ×
-              </button>
-            </div>
-          ))}
-          <button
-            className="btn small ghost add-affix"
-            onClick={() => setAffixes([...affixes, { statId: null, text: '', en: '', min: '', max: '' }])}
-          >
-            + 添加词缀
-          </button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/** 物品名/基底输入：三语建议浮层（与词缀输入同模式），选中即填入官方英文名 */
-function ItemInput({
-  field,
-  lang,
-  placeholder,
-  value,
-  onChange
-}: {
-  field: 'name' | 'type'
-  lang: DisplayLang
-  placeholder: string
-  value: string
-  onChange(v: string): void
-}): JSX.Element {
-  const [focused, setFocused] = useState(false)
-  const [suggestions, setSuggestions] = useState<ItemSuggestion[]>([])
-
-  const refresh = (text: string): void =>
-    setSuggestions(text ? searchItems(itemRows, text, lang).filter((s) => s.field === field) : [])
-
-  return (
-    <div className="affix-input-wrap">
-      <input
-        className="input"
-        placeholder={placeholder}
-        value={value}
-        onFocus={() => {
-          setFocused(true)
-          refresh(value)
-        }}
-        onBlur={() => window.setTimeout(() => setFocused(false), 150)}
-        onChange={(e) => {
-          onChange(e.target.value)
-          refresh(e.target.value)
-        }}
-      />
-      {focused && suggestions.length > 0 && (
-        <div className="suggestions">
-          {suggestions.map((s) => (
-            <button
-              key={s.en}
-              className="suggestion"
-              onMouseDown={(e) => {
-                e.preventDefault()
-                // 输入框保留当前语言显示文本；发送时 buildPayload 静默转英文
-                onChange(s.display)
-                setFocused(false)
-              }}
-            >
-              <span className="suggestion-main">
-                {s.display}
-                {s.base && <span className="en-fallback">{s.base}</span>}
-              </span>
-              <span className="suggestion-en">{s.en}</span>
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   )
 }
