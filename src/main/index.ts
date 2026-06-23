@@ -21,6 +21,13 @@ registerIconScheme()
 const SHOT_PATH = process.env['POT_SHOT']
 
 function createMainWindow(): BrowserWindow {
+  const iconPath =
+    process.platform === 'darwin'
+      ? undefined
+      : app.isPackaged
+        ? join(process.resourcesPath, 'app.asar.unpacked/resources/brand/pot-titlebar-mark.ico')
+        : join(process.cwd(), 'build/icon.ico')
+
   const win = new BrowserWindow({
     width: 1440,
     height: 900,
@@ -28,6 +35,7 @@ function createMainWindow(): BrowserWindow {
     minHeight: 720,
     show: false,
     frame: false,
+    icon: iconPath,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : undefined,
     backgroundColor: '#0A0806',
     webPreferences: {

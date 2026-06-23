@@ -10,6 +10,7 @@ import { PlannedView, type PlannedModule } from './views/PlannedView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
+import { PotLogoMark } from './components/PotLogo'
 import { Select } from './components/Select'
 import { lexicon } from './lexicon'
 import { applyOverrides, buildOverrideMap } from './lexicon/overrides'
@@ -154,10 +155,7 @@ export default function App(): JSX.Element {
     <div className="app-shell">
       <header className="titlebar">
         <div className="brand-mark">
-          <svg className="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z" />
-            <path d="m8 10 4-2 4 2-4 2zM12 12v5" />
-          </svg>
+          <PotLogoMark className="brand-glyph" title="Pot logo" />
           <span className="brand-name">Pot</span>
         </div>
         <div className="title-context">

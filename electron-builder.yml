@@ -9,18 +9,19 @@ files:
 asarUnpack:
   - resources/**
 win:
+  icon: build/icon.ico
   target:
     - target: nsis
       arch:
         - x64
   executableName: Pot
-  # macOS 交叉打包无 wine（Apple Silicon），跳过 rcedit 写版本信息；Windows 实机打包可恢复
   signAndEditExecutable: false
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
   shortcutName: Pot
 mac:
+  icon: build/icon.png
   target:
     - dmg
   category: public.app-category.utilities
