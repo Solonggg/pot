@@ -3,7 +3,24 @@
  * author: wangjie
  */
 import { spawn } from 'child_process'
+import { homedir } from 'os'
+import { join, delimiter } from 'path'
 import type { TranslatorTool } from '@shared/auth'
+
+/** GUI 启动的 app 不继承 shell PATH（claude/codex 装在用户目录），补常见 CLI 安装路径 */
+const EXTRA_PATHS = [
+  join(homedir(), '.local/bin'),
+  join(homedir(), '.npm-global/bin'),
+  join(homedir(), '.bun/bin'),
+  '/usr/local/bin',
+  '/opt/homebrew/bin'
+]
+
+/** 在基础 PATH 前并入常见 CLI 目录并去重 */
+export function extendedPath(base: string | undefined): string {
+  const parts = [...EXTRA_PATHS, ...(base ? base.split(delimiter) : [])]
+  return parts.filter((p, i) => p && parts.indexOf(p) === i).join(delimiter)
+}
 
 const INSTRUCTION =
   '你是专业的游戏本地化翻译。把下面这段《流放之路2》(Path of Exile 2) 官方公告 HTML 翻译成简体中文。' +
@@ -24,12 +41,18 @@ function cmdOf(tool: TranslatorTool): [string, string[]] {
 
 function run(cmd: string, args: string[], input: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'] })
+    const child = spawn(cmd, args, {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { ...process.env, PATH: extendedPath(process.env.PATH) }
+    })
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (d) => (stdout += d))
     child.stderr.on('data', (d) => (stderr += d))
-    child.on('error', (e) => reject(new Error(`无法启动 ${cmd}：${e.message}`)))
+    child.on('error', (e) => {
+      const enoent = (e as NodeJS.ErrnoException).code === 'ENOENT'
+      reject(new Error(enoent ? `未找到 ${cmd} 命令，请确认已安装并在 PATH 中` : `无法启动 ${cmd}：${e.message}`))
+    })
     child.on('close', (code) => {
       if (code === 0 && stdout.trim()) resolve(stdout)
       else reject(new Error(`${cmd} 退出码 ${code}${stderr ? `：${stderr.slice(0, 300)}` : ''}`))
