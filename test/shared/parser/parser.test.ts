@@ -2,8 +2,8 @@
  * 解析器回归：EE2 真实游戏采集样本（25 条全类目）
  */
 import { describe, it, expect } from 'vitest'
-import { parseItemText } from './index'
-import samples from './samples.json'
+import { parseItemText } from '@shared/parser/index'
+import samples from '@shared/parser/samples.json'
 
 describe('parseItemText（真实样本回归）', () => {
   it('全部样本可解析不崩溃', () => {

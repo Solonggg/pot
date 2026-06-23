@@ -2,8 +2,8 @@
  * 三语匹配验证：用真实词库数据（lexicon.json，G2 管线产物）
  */
 import { describe, it, expect } from 'vitest'
-import { searchStats, type StatRow } from './match'
-import lexicon from '../assets/lexicon.json'
+import { searchStats, type StatRow } from '@/lexicon/match'
+import lexicon from '@/assets/lexicon.json'
 
 const rows = lexicon.stats as StatRow[]
 

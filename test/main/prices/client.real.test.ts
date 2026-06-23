@@ -1,10 +1,10 @@
 /**
  * 联网验证（默认从 npm test 排除，手动指定文件运行）：
- *   npx vitest run src/main/prices/client.real.test.ts
+ *   npx vitest run test/main/prices/client.real.test.ts
  * 验证 poe2scout 真实端点 + 映射端到端可用
  */
 import { describe, it, expect } from 'vitest'
-import { PricesClient } from './client'
+import { PricesClient } from '@main/prices/client'
 
 describe('poe2scout 真实端点', () => {
   const client = new PricesClient()

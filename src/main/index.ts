@@ -10,7 +10,11 @@ import { registerSettingsIpc } from './settings'
 import { registerGameIpc } from './game'
 import { registerHistoryIpc } from './history'
 import { registerOverlay } from './overlay'
+import { registerIconScheme, registerIconProtocol } from './icons'
 import { client as tradeClient } from './trade'
+
+// scheme 必须在 app ready 前声明
+registerIconScheme()
 
 /** 开发静默截图模式：POCKET_SHOT=输出路径 [POCKET_SHOT_VIEW=视图] 离屏渲染截图后退出，不弹窗 */
 const SHOT_PATH = process.env['POCKET_SHOT']
@@ -66,6 +70,7 @@ function createMainWindow(): BrowserWindow {
 }
 
 app.whenReady().then(() => {
+  registerIconProtocol()
   registerTradeIpc()
   registerFavoritesIpc()
   registerLexiconIpc()

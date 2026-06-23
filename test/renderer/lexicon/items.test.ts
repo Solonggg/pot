@@ -2,7 +2,7 @@
  * 物品名三语检索与"中文名→英文"转换（2026-06-12：官方接口只认英文名，发送前必须转换）
  */
 import { describe, it, expect } from 'vitest'
-import { searchItems, translateNameInput, translateTypeInput, type ItemRow } from './items'
+import { searchItems, translateNameInput, translateTypeInput, type ItemRow } from '@/lexicon/items'
 
 const rows: ItemRow[] = [
   { category: 'armour', typeEn: 'Glorious Plate', nameEn: "Kaom's Heart", typeTw: '榮耀板甲', typeCn: '荣耀板甲', nameTw: '岡姆的壯志', nameCn: '冈姆的壮志', unique: true },

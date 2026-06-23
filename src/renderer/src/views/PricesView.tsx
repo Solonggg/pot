@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
+import { iconSrc } from '../lib/icon'
 import {
   formatPrice,
   trendPct,
@@ -150,7 +151,7 @@ export function PricesView(): JSX.Element {
                 return (
                   <tr key={`${kind}-${e.id}`}>
                     <td className="price-name">
-                      <img src={e.iconUrl} alt="" loading="lazy" />
+                      <img src={iconSrc(e.iconUrl)} alt="" loading="lazy" />
                       <span>
                         {e.name}
                         {e.baseType && <i className="price-base">{e.baseType}</i>}

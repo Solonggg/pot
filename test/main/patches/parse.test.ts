@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync, existsSync } from 'fs'
-import { parseList, parseThread, sanitize } from './parse'
+import { parseList, parseThread, sanitize } from '@main/patches/parse'
 
 // 真实样本由前置 curl 落盘（/tmp）；缺失时跳过（CI 环境）
 const FORUM_HTML = '/tmp/forum.html'

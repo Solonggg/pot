@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { RateLimiter } from './rate-limiter'
+import { RateLimiter } from '@main/trade/rate-limiter'
 
 function headers(map: Record<string, string>): Headers {
   return new Headers(map)

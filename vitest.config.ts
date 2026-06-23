@@ -3,10 +3,14 @@ import { resolve } from 'path'
 
 export default defineConfig({
   resolve: {
-    alias: { '@shared': resolve(__dirname, 'src/shared') }
+    alias: {
+      '@shared': resolve(__dirname, 'src/shared'),
+      '@main': resolve(__dirname, 'src/main'),
+      '@': resolve(__dirname, 'src/renderer/src')
+    }
   },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['test/**/*.test.ts'],
     testTimeout: 30000
   }
 })

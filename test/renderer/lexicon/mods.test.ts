@@ -2,8 +2,8 @@
  * 搜索结果词条翻译 + T 阶提取（2026-06-12：fetch extended.hashes 提供每行 stat id 与 tier）
  */
 import { describe, it, expect } from 'vitest'
-import { buildModDisplays } from './mods'
-import type { StatRow } from './match'
+import { buildModDisplays } from '@/lexicon/mods'
+import type { StatRow } from '@/lexicon/match'
 
 // 官方模板约定：# 占位不带符号，符号由实际数值携带（如行 "+120 to maximum Life"）
 const stats: StatRow[] = [

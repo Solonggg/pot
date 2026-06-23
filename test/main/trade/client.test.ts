@@ -2,7 +2,7 @@
  * 错误透出与输入校验（2026-06-12 根因修复：中文物品名直传官方 API 导致裸 400）
  */
 import { describe, it, expect } from 'vitest'
-import { extractApiError } from './client'
+import { extractApiError, cleanMarkup } from '@main/trade/client'
 import { hasCjkText } from '@shared/trade'
 
 describe('extractApiError', () => {
@@ -13,6 +13,19 @@ describe('extractApiError', () => {
     expect(extractApiError('<html>Bad Gateway</html>')).toBeNull()
     expect(extractApiError('{"foo":1}')).toBeNull()
     expect(extractApiError('')).toBeNull()
+  })
+})
+
+describe('cleanMarkup', () => {
+  it('[Term|Display] 取显示名，[Term] 取词条名', () => {
+    expect(cleanMarkup('[Fire|Fire] Resistance')).toBe('Fire Resistance')
+    expect(cleanMarkup('[Corrupted]')).toBe('Corrupted')
+    expect(cleanMarkup('无 markup 原样返回')).toBe('无 markup 原样返回')
+  })
+  it('非字符串输入不崩溃（官方字段偶发数值/缺失）', () => {
+    expect(cleanMarkup(42 as unknown as string)).toBe('42')
+    expect(cleanMarkup(null as unknown as string)).toBe('')
+    expect(cleanMarkup(undefined as unknown as string)).toBe('')
   })
 })
 

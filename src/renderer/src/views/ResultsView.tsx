@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { currencyDisplay, itemRows } from '../lexicon'
 import { displayItemName, displayItemType } from '../lexicon/items'
 import { ItemCard, timeAgo } from '../components/ItemCard'
+import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import type { SearchResult, TradeError, TradeItem } from '@shared/trade'
 
@@ -91,7 +92,7 @@ export function ResultRow({
         {item.name ? displayItemName(itemRows, item.name, lang) : displayItemType(itemRows, item.baseType, lang)}
       </span>
       <span className="row-price">
-        {cur?.image && <img className="currency-icon" src={cur.image} alt={cur.text} />}
+        {cur?.image && <img className="currency-icon" src={iconSrc(cur.image)} alt={cur.text} />}
         {item.listing.price ? `${item.listing.price.amount} ${cur!.text}` : '未标价'}
       </span>
       <span className="row-base">

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mapCurrency, mapUnique } from './client'
+import { mapCurrency, mapUnique } from '@main/prices/client'
 import { formatPrice, trendPct } from '@shared/prices'
 
 describe('poe2scout 行情映射', () => {

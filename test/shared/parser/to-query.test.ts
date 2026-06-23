@@ -2,16 +2,13 @@
  * 真实链路验证：EE2 真实样本 → 解析 → 真实词库匹配 → 查询构造
  */
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
-import { parseItemText } from './index'
-import { buildItemQuery, type LexStatRow } from './to-query'
-import samples from './samples.json'
+import { parseItemText } from '@shared/parser/index'
+import { buildItemQuery, type LexStatRow } from '@shared/parser/to-query'
+import samples from '@shared/parser/samples.json'
+import lexiconJson from '@/assets/lexicon.json'
 
 // 真实词库（G2 管线产物）
-const lexicon = JSON.parse(
-  readFileSync(resolve(__dirname, '../../renderer/src/assets/lexicon.json'), 'utf8')
-) as { stats: LexStatRow[] }
+const lexicon = lexiconJson as unknown as { stats: LexStatRow[] }
 
 describe('ParsedItem → 查询构造（真实词库）', () => {
   it('RareItem 词缀匹配到官方 stat id（命中率 ≥ 60%）', () => {

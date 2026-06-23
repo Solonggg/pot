@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { currencyDisplay, lexicon, itemRows, propLabel } from '../lexicon'
 import { displayItemName, displayItemType } from '../lexicon/items'
 import { buildModDisplays, type ModLineDisplay } from '../lexicon/mods'
+import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import type { TradeItem } from '@shared/trade'
 
@@ -148,7 +149,7 @@ export function ItemCard({
       <div className="item-card-foot">
         <div className="trade-row">
           <span className="trade-price">
-            {cur?.image && <img className="currency-icon" src={cur.image} alt={cur.text} />}
+            {cur?.image && <img className="currency-icon" src={iconSrc(cur.image)} alt={cur.text} />}
             {item.listing.price ? `${item.listing.price.amount} ${cur!.text}` : '未标价'}
           </span>
           <span className="listed-at">{item.listing.indexedAt ? `${timeAgo(item.listing.indexedAt)}上架` : ''}</span>

@@ -3,7 +3,7 @@
  * 注意：本文件每次运行真实消耗官方配额，CI 中应跳过高频执行
  */
 import { describe, it, expect } from 'vitest'
-import { TradeClient } from './client'
+import { TradeClient } from '@main/trade/client'
 
 describe('TradeClient 真实请求', () => {
   it('search + fetch 完整链路返回真实物品，二次调用命中缓存', async () => {

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { currencyDisplay } from '../lexicon'
+import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import type { TradeItem } from '@shared/trade'
 import type { HandoffResult } from '@shared/auth'
@@ -49,7 +50,7 @@ export function PurchaseDrawer({
             <div className="handoff-row">
               <span>价格</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                {cur?.image && <img className="currency-icon" src={cur.image} alt="" />}
+                {cur?.image && <img className="currency-icon" src={iconSrc(cur.image)} alt="" />}
                 {item.listing.price ? `${item.listing.price.amount} ${cur!.text}` : '未标价'}
               </span>
             </div>

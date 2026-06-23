@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { applyOverrides, buildOverrideMap, classifyRow } from './overrides'
-import { searchStats, type StatRow } from './match'
+import { applyOverrides, buildOverrideMap, classifyRow } from '@/lexicon/overrides'
+import { searchStats, type StatRow } from '@/lexicon/match'
 import type { LexiconOverride } from '@shared/lexicon'
 
 const rows: StatRow[] = [

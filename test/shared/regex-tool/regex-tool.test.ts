@@ -2,14 +2,11 @@
  * 正则工具验证：真实词库（8000+ 条）上的唯一性与长度
  */
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'fs'
-import { resolve } from 'path'
-import { bestToken, buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from './index'
+import { bestToken, buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool/index'
+import lexiconJson from '@/assets/lexicon.json'
 
 type StatRow = [string, string, string, string | null, string | null]
-const lexicon = JSON.parse(
-  readFileSync(resolve(__dirname, '../../renderer/src/assets/lexicon.json'), 'utf8')
-) as { stats: StatRow[] }
+const lexicon = lexiconJson as unknown as { stats: StatRow[] }
 
 // 英文客户端语料：全部 explicit 词缀显示文本
 const corpusEn = lexicon.stats.filter((r) => r[1] === 'explicit').map((r) => r[2])
