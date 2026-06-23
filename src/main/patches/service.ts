@@ -5,18 +5,19 @@
  * 论坛 HTML 结构变更时与 pipeline/build-patches 两处同改
  * author: wangjie
  */
-import { app } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { readFileSync } from 'fs'
 import type { PatchEntry } from '@shared/patches'
 import type { TranslatorTool } from '@shared/auth'
-import { parseList, parseThread } from './parse'
+import { parseList, parseThread, sortByCreatedDesc } from './parse'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 import { translateHtml } from './translator'
 
-const UA = 'Pot/0.1 (contact: qq723201931@gmail.com)'
 const FORUM = 'https://www.pathofexile.com/forum/view-forum/2212'
 const BASE = 'https://www.pathofexile.com'
+/** 复用登录窗的持久 session（含 cf_clearance），且 Chromium 能执行 Cloudflare JS 挑战 */
+const PARTITION = 'persist:poe'
 const runtimeFile = (): string => join(app.getPath('userData'), 'patches-runtime.json')
 const bundledFile = (): string => join(app.getAppPath(), 'resources/patches.json')
 /** 本地翻译结果：threadId → 简中 HTML（叠加到 merged 视图） */
@@ -43,19 +44,34 @@ function loadRuntime(): PatchEntry[] {
   }
 }
 
-async function fetchText(url: string): Promise<string> {
-  const res = await fetch(url, { headers: { 'User-Agent': UA } })
-  if (!res.ok) throw new Error(`HTTP ${res.status}`)
-  return res.text()
+/**
+ * 用隐藏窗口加载页面并抓 HTML：论坛页受 Cloudflare JS 挑战保护，纯 fetch（任何 UA/cookie）
+ * 都会被 429/挑战页拦截，只有 Chromium 执行挑战脚本后才能拿到真实内容
+ */
+async function loadHtml(win: BrowserWindow, url: string): Promise<string> {
+  await win.loadURL(url).catch(() => undefined) // 挑战中途可能中断导航，忽略
+  const deadline = Date.now() + 25000
+  while (Date.now() < deadline) {
+    const ready = await win.webContents
+      .executeJavaScript(
+        '!/just a moment|attention required|checking your browser/i.test(document.title || "") &&' +
+          '(document.querySelector(\'a[href*="/forum/view-thread/"]\') != null || document.querySelector(".content") != null)'
+      )
+      .catch(() => false)
+    if (ready) break
+    await new Promise((r) => setTimeout(r, 700))
+  }
+  return win.webContents.executeJavaScript('document.documentElement.outerHTML')
 }
 
-/** 合并视图：运行时新帖 + 打包数据（threadId 去重）；本地翻译结果覆盖 htmlCn */
+/** 合并视图：运行时新帖 + 打包数据（threadId 去重）；翻译覆盖 htmlCn；按创建时间倒序 */
 export function merged(): PatchEntry[] {
   const bundled = loadBundled()
   const known = new Set(bundled.map((p) => p.threadId))
   const all = [...loadRuntime().filter((p) => !known.has(p.threadId)), ...bundled]
   const trans = loadTranslations()
-  return all.map((p) => (trans[p.threadId] ? { ...p, htmlCn: trans[p.threadId] } : p))
+  const withCn = all.map((p) => (trans[p.threadId] ? { ...p, htmlCn: trans[p.threadId] } : p))
+  return sortByCreatedDesc(withCn)
 }
 
 /** 调本地 CLI 翻译指定帖，原文+译文都落本地（译文存 patches-cn.json），返回更新后的条目 */
@@ -70,28 +86,32 @@ export async function translate(threadId: string, tool: TranslatorTool): Promise
   return { ...entry, htmlCn }
 }
 
-/** 增量刷新：抓列表页，新帖抓原文入运行时缓存；返回新帖数 */
+/** 增量刷新：隐藏窗口过 Cloudflare 抓列表页，新帖抓原文入运行时缓存；返回新帖数 */
 export async function refresh(): Promise<number> {
-  const list = parseList(await fetchText(FORUM))
-  const knownIds = new Set(merged().map((p) => p.threadId))
-  const fresh = list.filter((x) => !knownIds.has(x.threadId))
-  if (fresh.length === 0) return 0
+  const win = new BrowserWindow({ show: false, webPreferences: { partition: PARTITION, images: false } })
+  try {
+    const list = parseList(await loadHtml(win, FORUM))
+    const knownIds = new Set(merged().map((p) => p.threadId))
+    const fresh = list.filter((x) => !knownIds.has(x.threadId))
+    if (fresh.length === 0) return 0
 
-  const runtime = loadRuntime()
-  for (const item of fresh) {
-    const detail = parseThread(await fetchText(`${BASE}/forum/view-thread/${item.threadId}`))
-    runtime.unshift({
-      threadId: item.threadId,
-      title: item.title,
-      version: item.title.match(/\d+\.\d+\.\d+[a-z]?/)?.[0] ?? null,
-      url: `${BASE}/forum/view-thread/${item.threadId}`,
-      author: detail.author,
-      date: detail.date,
-      htmlEn: detail.html,
-      htmlCn: null
-    })
-    await new Promise((r) => setTimeout(r, 1200))
+    const runtime = loadRuntime()
+    for (const item of fresh) {
+      const detail = parseThread(await loadHtml(win, `${BASE}/forum/view-thread/${item.threadId}`))
+      runtime.unshift({
+        threadId: item.threadId,
+        title: item.title,
+        version: item.title.match(/\d+\.\d+\.\d+[a-z]?/)?.[0] ?? null,
+        url: `${BASE}/forum/view-thread/${item.threadId}`,
+        author: detail.author,
+        date: detail.date,
+        htmlEn: detail.html,
+        htmlCn: null
+      })
+    }
+    writeJsonAtomic(runtimeFile(), runtime)
+    return fresh.length
+  } finally {
+    if (!win.isDestroyed()) win.destroy()
   }
-  writeJsonAtomic(runtimeFile(), runtime)
-  return fresh.length
 }

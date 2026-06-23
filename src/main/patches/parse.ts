@@ -18,7 +18,8 @@ export function sanitize(html: string): string {
 /** 列表页解析：thread 链接与标题 */
 export function parseList(html: string): { threadId: string; title: string }[] {
   const out: { threadId: string; title: string }[] = []
-  const re = /<a href="\/forum\/view-thread\/(\d+)"[^>]*>([\s\S]*?)<\/a>/g
+  // 容忍 href 非首属性（浏览器序列化 DOM 可能重排属性顺序）
+  const re = /<a\b[^>]*\bhref="\/forum\/view-thread\/(\d+)"[^>]*>([\s\S]*?)<\/a>/g
   let m: RegExpExecArray | null
   while ((m = re.exec(html))) {
     const title = m[2].replace(/<[^>]+>/g, '').trim()
@@ -26,6 +27,15 @@ export function parseList(html: string): { threadId: string; title: string }[] {
     if (title && !out.some((x) => x.threadId === m![1])) out.push({ threadId: m[1], title })
   }
   return out
+}
+
+/** 按创建时间倒序（最新在最上）；date 无法解析的视为最早，排末尾 */
+export function sortByCreatedDesc<T extends { date: string | null }>(entries: T[]): T[] {
+  const ms = (d: string | null): number => {
+    const v = d ? new Date(d).getTime() : NaN
+    return Number.isNaN(v) ? 0 : v
+  }
+  return [...entries].sort((a, b) => ms(b.date) - ms(a.date))
 }
 
 /** 详情页解析：首楼正文 / 作者 / 时间 */
