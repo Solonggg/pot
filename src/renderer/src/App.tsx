@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import { MarketView } from './views/MarketView'
 import { ResultsView } from './views/ResultsView'
 import { FavoritesView } from './views/FavoritesView'
@@ -13,15 +13,7 @@ import { PurchaseDrawer } from './components/PurchaseDrawer'
 import { Select } from './components/Select'
 import { lexicon } from './lexicon'
 import { applyOverrides, buildOverrideMap } from './lexicon/overrides'
-import type { DisplayLang } from './lexicon/match'
-import { hasCjkText } from '@shared/trade'
-import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
-import type { FavoriteEntry } from '@shared/favorites'
-import type { LexiconOverride } from '@shared/lexicon'
-import type { PatchEntry } from '@shared/patches'
-import type { AppSettings } from '@shared/auth'
-import type { HistoryEntry } from '@shared/history'
-import { buildItemQuery, tradeItemToParsed, type LexStatRow } from '@shared/parser/to-query'
+import { useAppStore, type ViewKey } from './store'
 import './styles/market.css'
 import './styles/results.css'
 import './styles/lexicon.css'
@@ -29,8 +21,6 @@ import './styles/patches.css'
 import './styles/prices.css'
 import './styles/settings.css'
 import './styles/regex-tool.css'
-
-type ViewKey = 'market' | 'results' | 'prices' | 'history' | 'favorites' | 'regex' | 'patches' | 'lexicon' | 'l10n' | 'fx' | 'settings'
 
 /** 全部视图标题（含不在导航中的内部视图） */
 const VIEW_META: Record<ViewKey, { title: string; subtitle: string }> = {
@@ -135,111 +125,19 @@ const PLANNED_MODULES: Record<'l10n' | 'fx', PlannedModule> = {
   }
 }
 
-/** 初始视图：支持 ?view= 参数（开发静默截图模式用） */
-const initialView = ((): ViewKey => {
-  const v = new URLSearchParams(window.location.search).get('view') as ViewKey | null
-  return v && v in VIEW_META ? v : 'market'
-})()
-
 export default function App(): JSX.Element {
-  const [view, setView] = useState<ViewKey>(initialView)
-  const [lang] = useState<DisplayLang>('cn')
-  const [league, setLeague] = useState(POE2_LEAGUES[0]?.id ?? 'Standard')
-  const [searching, setSearching] = useState(false)
-  const [result, setResult] = useState<SearchResult | null>(null)
-  const [tradeError, setTradeError] = useState<TradeError | null>(null)
-  const [favorites, setFavorites] = useState<FavoriteEntry[]>([])
-  const [overrides, setOverrides] = useState<LexiconOverride[]>([])
-  const [patches, setPatches] = useState<PatchEntry[]>([])
-  const [patchesRefreshing, setPatchesRefreshing] = useState(false)
-  const [settings, setSettings] = useState<AppSettings>({ defaultLeague: '', displayLang: 'cn' })
-  const [buyItem, setBuyItem] = useState<TradeItem | null>(null)
-  const [history, setHistory] = useState<HistoryEntry[]>([])
-  const [prefill, setPrefill] = useState<{ payload: SearchPayload; nonce: number } | null>(null)
+  const s = useAppStore()
+  const { view, lang, league, result } = s
   const current = VIEW_META[view]
 
-  const favoredIds = useMemo(() => new Set(favorites.map((f) => f.item.id)), [favorites])
+  const favoredIds = useMemo(() => new Set(s.favorites.map((f) => f.item.id)), [s.favorites])
   /** 校准叠加后的词库（搜索建议即时生效） */
-  const effectiveStats = useMemo(() => applyOverrides(lexicon.stats, buildOverrideMap(overrides)), [overrides])
+  const effectiveStats = useMemo(() => applyOverrides(lexicon.stats, buildOverrideMap(s.overrides)), [s.overrides])
 
   useEffect(() => {
-    window.pot.favorites.list().then(setFavorites)
-    window.pot.lexicon.listOverrides().then(setOverrides)
-    window.pot.patches.list().then(setPatches)
-    window.pot.settings.get().then(setSettings)
-    window.pot.history.list().then(setHistory)
-    // macOS 红绿灯避让
-    if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
-    // 截图模式自动搜索：真实默认查询（在线弓类，价格升序）；防 StrictMode 双调
-    if (new URLSearchParams(window.location.search).get('autosearch') === '1' && !(window as { __auto?: boolean }).__auto) {
-      ;(window as { __auto?: boolean }).__auto = true
-      runSearch({
-        query: {
-          status: { option: 'online' },
-          stats: [{ type: 'and', filters: [] }],
-          filters: { type_filters: { filters: { category: { option: 'weapon.bow' } } } }
-        },
-        sort: { price: 'asc' }
-      })
-    }
+    s.init()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  /** 历史/收藏一键复制到市场搜索 */
-  const applyPrefill = (payload: SearchPayload): void => {
-    setPrefill({ payload, nonce: Date.now() })
-    setView('market')
-  }
-
-  const toggleFavorite = async (item: TradeItem): Promise<void> => {
-    const existed = favorites.find((f) => f.item.id === item.id)
-    if (existed) {
-      await window.pot.favorites.remove(existed.id)
-      setFavorites((s) => s.filter((f) => f.id !== existed.id))
-    } else {
-      const entry = await window.pot.favorites.add(item, league)
-      setFavorites((s) => [entry, ...s])
-    }
-  }
-
-  const runSearch = async (payload: SearchPayload, summary?: string): Promise<void> => {
-    // 入口拦截：官方 .com 接口的物品名/基底只认英文，中文直传必 400（且浪费配额）
-    const q = payload.query as { name?: string; type?: string }
-    const cjkField = [q.name, q.type].find((s) => s && hasCjkText(s))
-    if (cjkField) {
-      setTradeError({
-        code: 'HTTP',
-        message: `官方市场接口的物品名/基底类型仅支持英文（如 Composite Bow），"${cjkField}"无法检索。中文条件请改用词缀输入（支持简中/繁中）。`
-      })
-      setView('results')
-      return
-    }
-    setSearching(true)
-    setTradeError(null)
-    try {
-      const res = await window.pot.trade.search(league, payload)
-      setResult(res)
-      setView('results')
-      if (summary) {
-        const entry = await window.pot.history.add({ league, payload, summary })
-        setHistory((s) => [entry, ...s.filter((e) => e.id !== entry.id && JSON.stringify(e.payload) !== JSON.stringify(payload))].slice(0, 50))
-      }
-    } catch (err) {
-      // main 侧以 TRADE_ERR:{json} 形式抛出结构化 TradeError
-      const msg = (err as Error).message ?? ''
-      const idx = msg.indexOf('TRADE_ERR:')
-      let parsed: TradeError
-      try {
-        parsed = idx >= 0 ? (JSON.parse(msg.slice(idx + 'TRADE_ERR:'.length)) as TradeError) : { code: 'NETWORK', message: msg || '未知错误' }
-      } catch {
-        parsed = { code: 'NETWORK', message: msg || '未知错误' }
-      }
-      setTradeError(parsed)
-      setView('results')
-    } finally {
-      setSearching(false)
-    }
-  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
@@ -284,7 +182,7 @@ export default function App(): JSX.Element {
           {NAV_VIEWS.map((key) => {
             const activeKey = view === 'results' ? 'history' : view
             return (
-              <button key={key} className={`nav-button${activeKey === key ? ' active' : ''}`} onClick={() => setView(key)}>
+              <button key={key} className={`nav-button${activeKey === key ? ' active' : ''}`} onClick={() => s.setView(key)}>
                 {NAV_ICONS[key]}
                 <span>{VIEW_META[key].title}</span>
               </button>
@@ -292,7 +190,7 @@ export default function App(): JSX.Element {
           })}
         </nav>
         <div className="sidebar-foot">
-          <button className={`nav-button${view === 'settings' ? ' active' : ''}`} onClick={() => setView('settings')}>
+          <button className={`nav-button${view === 'settings' ? ' active' : ''}`} onClick={() => s.setView('settings')}>
             {NAV_ICONS['settings']}
             <span>账号与设置</span>
           </button>
@@ -311,7 +209,7 @@ export default function App(): JSX.Element {
               className="global-select"
               ariaLabel="联盟"
               value={league}
-              onChange={setLeague}
+              onChange={s.setLeague}
               options={POE2_LEAGUES.map((l) => ({ value: l.id, label: l.text }))}
             />
           </div>
@@ -343,81 +241,23 @@ export default function App(): JSX.Element {
               <i />
             </div>
           </div>
-          {view === 'market' && <MarketView lang={lang} statRows={effectiveStats} onSearch={runSearch} searching={searching} prefill={prefill} />}
+          {view === 'market' && <MarketView lang={lang} statRows={effectiveStats} onSearch={s.runSearch} searching={s.searching} prefill={s.prefill} />}
           {view === 'results' && (
-            <ResultsView lang={lang} result={result} error={tradeError} favoredIds={favoredIds} onToggleFavorite={toggleFavorite} onBuy={setBuyItem} />
+            <ResultsView lang={lang} result={result} error={s.tradeError} favoredIds={favoredIds} onToggleFavorite={s.toggleFavorite} onBuy={s.setBuyItem} />
           )}
-          {view === 'history' && (
-            <HistoryView
-              entries={history}
-              onApply={(e) => applyPrefill(e.payload)}
-              onRemove={async (id) => {
-                await window.pot.history.remove(id)
-                setHistory((s) => s.filter((e) => e.id !== id))
-              }}
-            />
-          )}
+          {view === 'history' && <HistoryView entries={s.history} onApply={(e) => s.applyPrefill(e.payload)} onRemove={s.removeHistory} />}
           {view === 'favorites' && (
-            <FavoritesView
-              lang={lang}
-              favorites={favorites}
-              onRemove={async (id) => {
-                await window.pot.favorites.remove(id)
-                setFavorites((s) => s.filter((f) => f.id !== id))
-              }}
-              onCopyToSearch={(item) => {
-                const q = buildItemQuery(tradeItemToParsed(item), lexicon.stats as unknown as LexStatRow[])
-                applyPrefill(q.payload)
-              }}
-            />
+            <FavoritesView lang={lang} favorites={s.favorites} onRemove={s.removeFavorite} onCopyToSearch={s.copyFavoriteToSearch} />
           )}
           {view === 'prices' && <PricesView />}
           {view === 'regex' && <RegexToolView lang={lang} />}
-          {view === 'patches' && (
-            <PatchesView
-              patches={patches}
-              refreshing={patchesRefreshing}
-              onRefresh={async () => {
-                setPatchesRefreshing(true)
-                try {
-                  const res = await window.pot.patches.refresh()
-                  setPatches(res.patches)
-                } finally {
-                  setPatchesRefreshing(false)
-                }
-              }}
-            />
-          )}
-          {view === 'settings' && (
-            <SettingsView
-              settings={settings}
-              onSaveSettings={async (next) => {
-                const saved = await window.pot.settings.save(next)
-                setSettings(saved)
-                if (saved.defaultLeague) setLeague(saved.defaultLeague)
-              }}
-            />
-          )}
+          {view === 'patches' && <PatchesView patches={s.patches} refreshing={s.patchesRefreshing} onRefresh={s.refreshPatches} />}
+          {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'l10n' && <PlannedView module={PLANNED_MODULES.l10n} />}
           {view === 'fx' && <PlannedView module={PLANNED_MODULES.fx} />}
-          {view === 'lexicon' && (
-            <LexiconView
-              overrides={overrides}
-              onSave={async (entry) => {
-                await window.pot.lexicon.saveOverride(entry)
-                setOverrides((s) => {
-                  const rest = s.filter((o) => !(o.statId === entry.statId && o.textEn === entry.textEn))
-                  return [...rest, entry]
-                })
-              }}
-              onRemove={async (statId, textEn) => {
-                await window.pot.lexicon.removeOverride(statId, textEn)
-                setOverrides((s) => s.filter((o) => !(o.statId === statId && o.textEn === textEn)))
-              }}
-            />
-          )}
+          {view === 'lexicon' && <LexiconView overrides={s.overrides} onSave={s.saveOverride} onRemove={s.removeOverride} />}
         </section>
-        <PurchaseDrawer lang={lang} item={buyItem} open={!!buyItem} onClose={() => setBuyItem(null)} />
+        <PurchaseDrawer lang={lang} item={s.buyItem} open={!!s.buyItem} onClose={() => s.setBuyItem(null)} />
       </main>
 
       <footer className="statusbar">

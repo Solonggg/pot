@@ -1,0 +1,212 @@
+/**
+ * 应用状态（zustand）：领域数据 + 搜索流程 + 跨视图状态
+ * 把原先堆在 App 的 15 个 useState 与异步逻辑收敛到此，App 只负责路由与装配
+ * author: wangjie
+ */
+import { create } from 'zustand'
+import { lexicon } from './lexicon'
+import type { DisplayLang } from './lexicon/match'
+import { hasCjkText } from '@shared/trade'
+import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
+import type { FavoriteEntry } from '@shared/favorites'
+import type { LexiconOverride } from '@shared/lexicon'
+import type { PatchEntry } from '@shared/patches'
+import type { AppSettings } from '@shared/auth'
+import type { HistoryEntry } from '@shared/history'
+import { buildItemQuery, tradeItemToParsed, type LexStatRow } from '@shared/parser/to-query'
+
+export type ViewKey =
+  | 'market'
+  | 'results'
+  | 'prices'
+  | 'history'
+  | 'favorites'
+  | 'regex'
+  | 'patches'
+  | 'lexicon'
+  | 'l10n'
+  | 'fx'
+  | 'settings'
+
+export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
+
+const POE2_LEAGUES = lexicon.leagues.filter((l) => l.realm === 'poe2')
+
+/** 初始视图：支持 ?view= 参数（开发静默截图模式用） */
+const initialView = ((): ViewKey => {
+  const v = new URLSearchParams(window.location.search).get('view') as ViewKey | null
+  return v && VIEW_KEYS.includes(v) ? v : 'market'
+})()
+
+interface AppState {
+  view: ViewKey
+  lang: DisplayLang
+  league: string
+  searching: boolean
+  result: SearchResult | null
+  tradeError: TradeError | null
+  favorites: FavoriteEntry[]
+  overrides: LexiconOverride[]
+  patches: PatchEntry[]
+  patchesRefreshing: boolean
+  settings: AppSettings
+  buyItem: TradeItem | null
+  history: HistoryEntry[]
+  prefill: { payload: SearchPayload; nonce: number } | null
+
+  setView: (v: ViewKey) => void
+  setLeague: (l: string) => void
+  setBuyItem: (item: TradeItem | null) => void
+  init: () => void
+  runSearch: (payload: SearchPayload, summary?: string) => Promise<void>
+  applyPrefill: (payload: SearchPayload) => void
+  copyFavoriteToSearch: (item: TradeItem) => void
+  toggleFavorite: (item: TradeItem) => Promise<void>
+  removeFavorite: (id: string) => Promise<void>
+  removeHistory: (id: string) => Promise<void>
+  refreshPatches: () => Promise<void>
+  saveOverride: (entry: LexiconOverride) => Promise<void>
+  removeOverride: (statId: string, textEn: string) => Promise<void>
+  saveSettings: (next: AppSettings) => Promise<void>
+}
+
+export const useAppStore = create<AppState>((set, get) => ({
+  view: initialView,
+  lang: 'cn',
+  league: POE2_LEAGUES[0]?.id ?? 'Standard',
+  searching: false,
+  result: null,
+  tradeError: null,
+  favorites: [],
+  overrides: [],
+  patches: [],
+  patchesRefreshing: false,
+  settings: { defaultLeague: '', displayLang: 'cn' },
+  buyItem: null,
+  history: [],
+  prefill: null,
+
+  setView: (v) => set({ view: v }),
+  setLeague: (l) => set({ league: l }),
+  setBuyItem: (item) => set({ buyItem: item }),
+
+  init: () => {
+    window.pot.favorites.list().then((favorites) => set({ favorites }))
+    window.pot.lexicon.listOverrides().then((overrides) => set({ overrides }))
+    window.pot.patches.list().then((patches) => set({ patches }))
+    window.pot.settings.get().then((settings) => set({ settings }))
+    window.pot.history.list().then((history) => set({ history }))
+    // macOS 红绿灯避让
+    if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
+    // 截图模式自动搜索：真实默认查询（在线弓类，价格升序）；防 StrictMode 双调
+    if (new URLSearchParams(window.location.search).get('autosearch') === '1' && !(window as { __auto?: boolean }).__auto) {
+      ;(window as { __auto?: boolean }).__auto = true
+      void get().runSearch({
+        query: {
+          status: { option: 'online' },
+          stats: [{ type: 'and', filters: [] }],
+          filters: { type_filters: { filters: { category: { option: 'weapon.bow' } } } }
+        },
+        sort: { price: 'asc' }
+      })
+    }
+  },
+
+  applyPrefill: (payload) => set({ prefill: { payload, nonce: Date.now() }, view: 'market' }),
+
+  copyFavoriteToSearch: (item) => {
+    const q = buildItemQuery(tradeItemToParsed(item), lexicon.stats as unknown as LexStatRow[])
+    get().applyPrefill(q.payload)
+  },
+
+  toggleFavorite: async (item) => {
+    const existed = get().favorites.find((f) => f.item.id === item.id)
+    if (existed) {
+      await window.pot.favorites.remove(existed.id)
+      set((s) => ({ favorites: s.favorites.filter((f) => f.id !== existed.id) }))
+    } else {
+      const entry = await window.pot.favorites.add(item, get().league)
+      set((s) => ({ favorites: [entry, ...s.favorites] }))
+    }
+  },
+
+  removeFavorite: async (id) => {
+    await window.pot.favorites.remove(id)
+    set((s) => ({ favorites: s.favorites.filter((f) => f.id !== id) }))
+  },
+
+  runSearch: async (payload, summary) => {
+    const { league } = get()
+    // 入口拦截：官方 .com 接口的物品名/基底只认英文，中文直传必 400（且浪费配额）
+    const q = payload.query as { name?: string; type?: string }
+    const cjkField = [q.name, q.type].find((s) => s && hasCjkText(s))
+    if (cjkField) {
+      set({
+        tradeError: {
+          code: 'HTTP',
+          message: `官方市场接口的物品名/基底类型仅支持英文（如 Composite Bow），"${cjkField}"无法检索。中文条件请改用词缀输入（支持简中/繁中）。`
+        },
+        view: 'results'
+      })
+      return
+    }
+    set({ searching: true, tradeError: null })
+    try {
+      const res = await window.pot.trade.search(league, payload)
+      set({ result: res, view: 'results' })
+      if (summary) {
+        const entry = await window.pot.history.add({ league, payload, summary })
+        set((s) => ({
+          history: [entry, ...s.history.filter((e) => e.id !== entry.id && JSON.stringify(e.payload) !== JSON.stringify(payload))].slice(0, 50)
+        }))
+      }
+    } catch (err) {
+      // main 侧以 TRADE_ERR:{json} 形式抛出结构化 TradeError
+      const msg = (err as Error).message ?? ''
+      const idx = msg.indexOf('TRADE_ERR:')
+      let parsed: TradeError
+      try {
+        parsed = idx >= 0 ? (JSON.parse(msg.slice(idx + 'TRADE_ERR:'.length)) as TradeError) : { code: 'NETWORK', message: msg || '未知错误' }
+      } catch {
+        parsed = { code: 'NETWORK', message: msg || '未知错误' }
+      }
+      set({ tradeError: parsed, view: 'results' })
+    } finally {
+      set({ searching: false })
+    }
+  },
+
+  removeHistory: async (id) => {
+    await window.pot.history.remove(id)
+    set((s) => ({ history: s.history.filter((e) => e.id !== id) }))
+  },
+
+  refreshPatches: async () => {
+    set({ patchesRefreshing: true })
+    try {
+      const res = await window.pot.patches.refresh()
+      set({ patches: res.patches })
+    } finally {
+      set({ patchesRefreshing: false })
+    }
+  },
+
+  saveOverride: async (entry) => {
+    await window.pot.lexicon.saveOverride(entry)
+    set((s) => {
+      const rest = s.overrides.filter((o) => !(o.statId === entry.statId && o.textEn === entry.textEn))
+      return { overrides: [...rest, entry] }
+    })
+  },
+
+  removeOverride: async (statId, textEn) => {
+    await window.pot.lexicon.removeOverride(statId, textEn)
+    set((s) => ({ overrides: s.overrides.filter((o) => !(o.statId === statId && o.textEn === textEn)) }))
+  },
+
+  saveSettings: async (next) => {
+    const saved = await window.pot.settings.save(next)
+    set({ settings: saved })
+    if (saved.defaultLeague) set({ league: saved.defaultLeague })
+  }
+}))
