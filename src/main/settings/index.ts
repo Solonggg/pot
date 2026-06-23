@@ -1,26 +1,13 @@
 /**
- * 本地用户设置（userData/settings.json）
+ * 设置 IPC wiring（loadSettings 经此重导出供 overlay 等模块使用）
  * author: wangjie
  */
-import { app, ipcMain } from 'electron'
-import { readFileSync, writeFileSync } from 'fs'
-import { join } from 'path'
+import { ipcMain } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { AppSettings } from '@shared/auth'
+import { loadSettings, saveSettings } from './service'
 
-const SETTINGS_FILE = (): string => join(app.getPath('userData'), 'settings.json')
-
-export function loadSettings(): AppSettings {
-  try {
-    return { defaultLeague: '', displayLang: 'cn', ...JSON.parse(readFileSync(SETTINGS_FILE(), 'utf8')) }
-  } catch {
-    return { defaultLeague: '', displayLang: 'cn' }
-  }
-}
-
-function saveSettings(s: AppSettings): void {
-  writeFileSync(SETTINGS_FILE(), JSON.stringify(s))
-}
+export { loadSettings } from './service'
 
 export function registerSettingsIpc(): void {
   ipcMain.handle(IPC.settingsGet, () => loadSettings())
