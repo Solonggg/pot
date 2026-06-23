@@ -44,6 +44,14 @@ describe('buildModDisplays', () => {
     const out = buildModDisplays(['+50 to maximum Mana'], 'explicit', { extended: { mods: raw.extended.mods, hashes: { explicit: [['explicit.stat_nofanyi', [2]]] } } }, stats, 'cn')
     expect(out[0]).toMatchObject({ text: '+50 to maximum Mana', tier: 'S3' })
   })
+  it('PoE2：tier 取自内嵌 <scope>Mods[i].mods[0]（extended.mods 为空时仍翻译 + 带 T 阶）', () => {
+    const r = {
+      explicitMods: [{ description: '+120 to maximum Life', mods: [{ tier: 'P10' }] }],
+      extended: { mods: {}, hashes: { explicit: [['explicit.stat_3299347043', [0]]] } }
+    }
+    const out = buildModDisplays(['+120 to maximum Life'], 'explicit', r, stats, 'cn')
+    expect(out[0]).toMatchObject({ text: '+120最大生命', tier: 'P10' })
+  })
   it('英文界面语言不翻译，只附 tier', () => {
     const out = buildModDisplays(['+120 to maximum Life'], 'explicit', raw, stats, 'en')
     expect(out[0]).toMatchObject({ text: '+120 to maximum Life', tier: 'S8' })

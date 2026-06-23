@@ -18,6 +18,11 @@ interface RawExtended {
   hashes?: Record<string, [string, number[] | null][] | undefined>
 }
 
+/** PoE2 词条对象：tier 内嵌在每行 mods[0]（旧版/PoE1 走 extended.mods） */
+interface RawModEntry {
+  mods?: { tier?: string }[]
+}
+
 /** stat id → 行变体（同 id 多显示模板） */
 const statIndexCache = new WeakMap<StatRow[], Map<string, StatRow[]>>()
 function statIndex(stats: StatRow[]): Map<string, StatRow[]> {
@@ -75,10 +80,14 @@ export function buildModDisplays(
   const ext = (raw?.['extended'] ?? {}) as RawExtended
   const hashes = ext.hashes?.[scope] ?? []
   const mods = ext.mods?.[scope] ?? []
+  // PoE2：tier 内嵌在 item.<scope>Mods[i].mods[0]（与 lines 同序）；旧结构回退 extended.mods
+  const rawEntries = (raw?.[`${scope}Mods`] ?? []) as RawModEntry[]
   const idx = statIndex(stats)
   return lines.map((line, i) => {
     const hash = hashes[i]
-    const tier = hash?.[1]?.length ? (mods[hash[1][0]]?.tier ?? null) : null
+    const inlineTier = rawEntries[i]?.mods?.[0]?.tier ?? null
+    const extTier = hash?.[1]?.length ? (mods[hash[1][0]]?.tier ?? null) : null
+    const tier = inlineTier ?? extTier
     if (lang === 'en' || !hash) return { text: line, tier }
     return { text: translateLine(line, idx.get(hash[0]), lang) ?? line, tier }
   })
