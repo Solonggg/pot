@@ -1,7 +1,8 @@
 /**
- * 官方网站登录：调起网页登录窗，全程由用户手动完成（Cloudflare 人机校验 → 登录页 → 账密 → 登录）
+ * 官方网站登录：调起网页登录窗，直接进 trade2 市场页（未登录时官方会跳转登录，登录后跳回）
+ * 全程由用户手动完成（Cloudflare 人机校验 → 登录 → 账密）；窗口不主动导航、不打断用户
  * 后台静默用 /api/profile 探测，只有真正登录成功（200 + 账号名）才抓全量 cookie 存本地
- * 全程不主动导航、不打断用户，不涉及账号密码
+ * 不涉及账号密码
  * author: wangjie
  */
 import { app, ipcMain, session, BrowserWindow } from 'electron'
@@ -13,7 +14,8 @@ import { cookieHeader, hasSession, profileLoggedIn, type SessionCookie } from '.
 
 const PARTITION = 'persist:poe'
 const UA = 'Pot/0.1 (contact: qq723201931@gmail.com)'
-const LOGIN_URL = 'https://www.pathofexile.com/login'
+/** 登录窗入口：直接进 trade2，未登录官方自动跳登录，登录后跳回（同时拿 cf_clearance） */
+const ENTRY_URL = 'https://www.pathofexile.com/trade2'
 const PROFILE_URL = 'https://www.pathofexile.com/api/profile'
 const file = (): string => join(app.getPath('userData'), 'poe-session.json')
 
@@ -62,7 +64,7 @@ function login(): Promise<AuthStatus> {
     const win = new BrowserWindow({
       width: 1040,
       height: 820,
-      title: '登录 pathofexile.com（完成人机校验与登录后将自动保存）',
+      title: '登录 pathofexile.com（进入 trade2、完成登录后将自动保存）',
       autoHideMenuBar: true,
       webPreferences: { partition: PARTITION }
     })
@@ -96,7 +98,7 @@ function login(): Promise<AuthStatus> {
       if (!done) void status().then(resolve) // 用户手动关窗：返回当前真实登录态
     })
 
-    void win.loadURL(LOGIN_URL)
+    void win.loadURL(ENTRY_URL)
   })
 }
 
