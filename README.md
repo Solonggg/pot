@@ -70,10 +70,10 @@ LLM_API_KEY=sk-xxx [LLM_BASE_URL=...] [LLM_MODEL=...] node pipeline/build-patche
 ## 开发命令
 
 ```bash
-npm run dev               # 启动开发窗口
+npm start                 # 启动开发窗口（Electron Forge）
 npm run typecheck         # 类型检查
 npx vitest run            # 测试（注意：client.real.test.ts 消耗真实官方配额）
 npm run pipeline:lexicon  # 重建词库（真实官方数据）
-npm run build:mac         # macOS 打包
-npm run build:win         # Windows 打包
+npm run package           # 打包出 .app（不生成安装包）
+npm run make              # 生成分发包（mac: dmg/zip，win: squirrel）
 ```
