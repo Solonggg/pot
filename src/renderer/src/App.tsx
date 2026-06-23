@@ -228,13 +228,10 @@ export default function App(): JSX.Element {
             <div className="view-head-row">
               <div>
                 <h1 className="view-title">{current.title}</h1>
-                {view === 'results' && result ? (
-                  <div className="view-subtitle">
-                    {league}（{result.total} 条结果）
-                  </div>
-                ) : (
-                  current.subtitle && <div className="view-subtitle">{current.subtitle}</div>
-                )}
+                {/* 始终渲染副标题行（空时占位），保证各视图 view-head 等高、菱形分隔线不跳 */}
+                <div className="view-subtitle">
+                  {view === 'results' && result ? `${league}（${result.total} 条结果）` : current.subtitle || ' '}
+                </div>
               </div>
             </div>
             <div className="gem-divider">
