@@ -1,0 +1,136 @@
+// @vitest-environment jsdom
+/**
+ * 市场搜索（查价）控件级交互：选择框 / 输入框 / 按钮逐个驱动，断言 → 搜索 payload 正确
+ * author: wangjie
+ */
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MarketView } from '@/views/MarketView'
+import lexiconJson from '@/assets/lexicon.json'
+import type { StatRow } from '@/lexicon/match'
+import type { SearchPayload } from '@shared/trade'
+
+const statRows = (lexiconJson as unknown as { stats: StatRow[] }).stats
+
+// jsdom 未实现 scrollIntoView（自绘 Select 打开时调用），polyfill 之
+Element.prototype.scrollIntoView = vi.fn()
+
+function renderView() {
+  const onSearch = vi.fn<(p: SearchPayload, s: string) => void>()
+  render(<MarketView lang="cn" statRows={statRows} onSearch={onSearch} searching={false} prefill={null} />)
+  return { onSearch, user: userEvent.setup() }
+}
+
+/** 点搜索按钮并取回构造出的 payload */
+async function search(user: ReturnType<typeof userEvent.setup>, onSearch: ReturnType<typeof vi.fn>): Promise<SearchPayload> {
+  await user.click(screen.getByText('搜索市场'))
+  expect(onSearch).toHaveBeenCalledTimes(1)
+  return onSearch.mock.calls[0][0] as SearchPayload
+}
+
+afterEach(cleanup)
+
+describe('MarketView 查价控件交互', () => {
+  it('物品名 / 基底输入框 → payload.query.name / type', async () => {
+    const { onSearch, user } = renderView()
+    await user.type(screen.getByPlaceholderText(/传奇物品名/), 'Headhunter')
+    await user.type(screen.getByPlaceholderText(/基底\/宝石/), 'Composite Bow')
+    const p = await search(user, onSearch)
+    const q = p.query as Record<string, unknown>
+    expect(q['name']).toBe('Headhunter')
+    expect(q['type']).toBe('Composite Bow')
+  })
+
+  it('范围输入框（第一个 min/max）→ payload 含数值区间', async () => {
+    const { onSearch, user } = renderView()
+    await user.type(screen.getAllByPlaceholderText('最小')[0], '80')
+    await user.type(screen.getAllByPlaceholderText('最大')[0], '85')
+    const p = await search(user, onSearch)
+    const json = JSON.stringify(p.query['filters'])
+    expect(json).toContain('"min":80')
+    expect(json).toContain('"max":85')
+  })
+
+  it('卖家状态下拉（自绘 Select）展开选项 → payload.query.status.option', async () => {
+    const { onSearch, user } = renderView()
+    const statusSelect = screen.getAllByRole('combobox')[0]
+    await user.click(statusSelect)
+    await user.click(screen.getByRole('option', { name: '任何' }))
+    const p = await search(user, onSearch)
+    expect((p.query['status'] as { option: string }).option).toBe('any')
+  })
+
+  it('词缀输入 → 建议浮层 → 选中 → payload.stats 含官方 stat id 与 min', async () => {
+    const { onSearch, user } = renderView()
+    const affixInput = screen.getByPlaceholderText(/输入词缀/)
+    await user.type(affixInput, 'increased physical damage')
+    const sugg = document.querySelector('.suggestions .suggestion') as HTMLElement
+    expect(sugg).toBeTruthy()
+    await user.click(sugg)
+    // 选中后填最小值
+    await user.type(screen.getByPlaceholderText('最小值'), '50')
+    const p = await search(user, onSearch)
+    const stats = p.query['stats'] as { type: string; filters: { id: string; value?: { min?: number } }[] }[]
+    expect(stats[0].filters.length).toBe(1)
+    expect(stats[0].filters[0].id).toMatch(/^explicit\./)
+    expect(stats[0].filters[0].value?.min).toBe(50)
+  })
+
+  it('AND/COUNT 逻辑下拉 → stats[0].type 切换', async () => {
+    const { onSearch, user } = renderView()
+    await user.click(screen.getByRole('combobox', { name: '条件逻辑' }))
+    await user.click(screen.getByRole('option', { name: 'COUNT' }))
+    const p = await search(user, onSearch)
+    expect((p.query['stats'] as { type: string }[])[0].type).toBe('count')
+  })
+
+  it('「+ 添加词缀」/「删除」按钮增删词缀行', async () => {
+    const { user } = renderView()
+    expect(screen.getAllByPlaceholderText(/输入词缀/)).toHaveLength(1)
+    await user.click(screen.getByText('+ 添加词缀'))
+    expect(screen.getAllByPlaceholderText(/输入词缀/)).toHaveLength(2)
+    await user.click(screen.getAllByLabelText('删除词缀')[0])
+    expect(screen.getAllByPlaceholderText(/输入词缀/)).toHaveLength(1)
+  })
+
+  it('已选条件出现摘要 chip，点 chip × 可移除', async () => {
+    const { user } = renderView()
+    await user.type(screen.getAllByPlaceholderText('最小')[0], '80')
+    // 摘要区出现 chip（含「×」按钮）
+    const chip = await screen.findByText(/80–∞|80–/)
+    expect(chip).toBeTruthy()
+    const removeBtn = chip.querySelector('button') as HTMLElement
+    await user.click(removeBtn)
+    expect(screen.queryByText(/80–/)).toBeNull()
+  })
+
+  it('「重置」按钮清空全部条件', async () => {
+    const { onSearch, user } = renderView()
+    await user.type(screen.getByPlaceholderText(/传奇物品名/), 'Headhunter')
+    await user.type(screen.getAllByPlaceholderText('最小')[0], '80')
+    await user.click(screen.getByText('重置'))
+    expect((screen.getByPlaceholderText(/传奇物品名/) as HTMLInputElement).value).toBe('')
+    const p = await search(user, onSearch)
+    expect(p.query['name']).toBeUndefined()
+    expect(JSON.stringify(p.query['filters'])).not.toContain('"min":80')
+  })
+
+  it('搜索按钮：searching 时禁用', () => {
+    const onSearch = vi.fn()
+    render(<MarketView lang="cn" statRows={statRows} onSearch={onSearch} searching={true} prefill={null} />)
+    expect((screen.getByText('搜索中…') as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('prefill 回填：payload 反解析为表单并可再次搜索', async () => {
+    const onSearch = vi.fn<(p: SearchPayload, s: string) => void>()
+    const prefillPayload: SearchPayload = {
+      query: { status: { option: 'online' }, type: 'Composite Bow', stats: [{ type: 'and', filters: [] }], filters: {} },
+      sort: { price: 'asc' }
+    }
+    render(<MarketView lang="cn" statRows={statRows} onSearch={onSearch} searching={false} prefill={{ payload: prefillPayload, nonce: 1 }} />)
+    expect((screen.getByPlaceholderText(/基底\/宝石/) as HTMLInputElement).value).toBe('Composite Bow')
+    fireEvent.click(screen.getByText('搜索市场'))
+    expect((onSearch.mock.calls[0][0] as SearchPayload).query['type']).toBe('Composite Bow')
+  })
+})
