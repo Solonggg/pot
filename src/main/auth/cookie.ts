@@ -7,11 +7,6 @@ export interface SessionCookie {
   value: string
 }
 
-/** 登录窗当前 URL 是否已进入 PoE2 交易市场页（cf_clearance 在通过 Cloudflare 后才齐） */
-export function isMarketUrl(url: string): boolean {
-  return /:\/\/(?:www\.)?pathofexile\.com\/trade2(?:[/?#]|$)/i.test(url)
-}
-
 /** cookie 列表 → 请求 Cookie 头（name=value; ...，过滤空值） */
 export function cookieHeader(cookies: SessionCookie[]): string {
   return cookies
@@ -20,7 +15,20 @@ export function cookieHeader(cookies: SessionCookie[]): string {
     .join('; ')
 }
 
-/** 是否已登录：存在非空 POESESSID 会话 cookie */
+/** 是否持有 POESESSID（注意：游客也有，仅作为发 profile 探测前的快速门槛，非登录判定） */
 export function hasSession(cookies: SessionCookie[]): boolean {
   return cookies.some((c) => c.name === 'POESESSID' && !!c.value)
+}
+
+/**
+ * /api/profile 响应是否表示真正登录：200 且响应体含非空 name
+ * （游客也持有 POESESSID，只有 profile 返回账号名才算登录态——这是抓 cookie 的唯一判据）
+ */
+export function profileLoggedIn(status: number, body: string): boolean {
+  if (status !== 200) return false
+  try {
+    return !!(JSON.parse(body) as { name?: string }).name
+  } catch {
+    return false
+  }
 }

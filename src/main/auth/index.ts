@@ -1,7 +1,7 @@
 /**
- * 官方网站登录：调起网页登录窗 → 进入 trade2 市场页（过 Cloudflare）后抓全量 cookie 存本地
- * 后续 TradeClient 请求经 getCookieHeader 注入 Cookie，复用用户自己账号的会话
- * 全程不涉及账号密码，登录在官方页面由用户手动完成
+ * 官方网站登录：调起网页登录窗，全程由用户手动完成（Cloudflare 人机校验 → 登录页 → 账密 → 登录）
+ * 后台静默用 /api/profile 探测，只有真正登录成功（200 + 账号名）才抓全量 cookie 存本地
+ * 全程不主动导航、不打断用户，不涉及账号密码
  * author: wangjie
  */
 import { app, ipcMain, session, BrowserWindow } from 'electron'
@@ -9,11 +9,12 @@ import { join } from 'path'
 import { IPC } from '@shared/ipc'
 import type { AuthStatus } from '@shared/auth'
 import { readJson, writeJsonAtomic } from '../lib/storage'
-import { cookieHeader, hasSession, isMarketUrl, type SessionCookie } from './cookie'
+import { cookieHeader, hasSession, profileLoggedIn, type SessionCookie } from './cookie'
 
 const PARTITION = 'persist:poe'
-/** 直接进市场页：未登录会跳登录，登录后回市场页并触发 Cloudflare，cf_clearance 随之下发 */
-const MARKET_URL = 'https://www.pathofexile.com/trade2'
+const UA = 'Pot/0.1 (contact: qq723201931@gmail.com)'
+const LOGIN_URL = 'https://www.pathofexile.com/login'
+const PROFILE_URL = 'https://www.pathofexile.com/api/profile'
 const file = (): string => join(app.getPath('userData'), 'poe-session.json')
 
 let cached: SessionCookie[] | null = null
@@ -34,53 +35,68 @@ async function captureCookies(): Promise<SessionCookie[]> {
   return cookies.map((c) => ({ name: c.name, value: c.value }))
 }
 
+/** 用一组 cookie 探 /api/profile，确认是否真正登录（游客返回 401） */
+async function verifyLoggedIn(cookies: SessionCookie[]): Promise<boolean> {
+  if (!hasSession(cookies)) return false
+  try {
+    const res = await fetch(PROFILE_URL, { headers: { 'User-Agent': UA, Cookie: cookieHeader(cookies) } })
+    return profileLoggedIn(res.status, await res.text())
+  } catch {
+    return false
+  }
+}
+
 /** 供 TradeClient 注入：本地会话 cookie 的请求头串（未登录为空串） */
 export function getCookieHeader(): string {
   return cookieHeader(load())
 }
 
-function statusOf(cookies: SessionCookie[]): AuthStatus {
-  return { loggedIn: hasSession(cookies) }
-}
-
 export async function status(): Promise<AuthStatus> {
-  return statusOf(load())
+  return { loggedIn: await verifyLoggedIn(load()) }
 }
 
-/** 调起登录窗；进入市场页且 cookie 含 POESESSID 时抓取并完成 */
+/** 调起登录窗；用户手动完成全部步骤，profile 确认登录成功后才抓 cookie */
 function login(): Promise<AuthStatus> {
   return new Promise((resolve) => {
+    const ses = session.fromPartition(PARTITION)
     const win = new BrowserWindow({
       width: 1040,
-      height: 800,
-      title: '登录 pathofexile.com（请在此完成登录，进入市场页后自动保存）',
+      height: 820,
+      title: '登录 pathofexile.com（完成人机校验与登录后将自动保存）',
       autoHideMenuBar: true,
       webPreferences: { partition: PARTITION }
     })
     let done = false
+    let checking = false
 
-    const tryCapture = async (): Promise<void> => {
-      if (done || win.isDestroyed()) return
-      if (!isMarketUrl(win.webContents.getURL())) return
-      const cookies = await captureCookies()
-      if (!hasSession(cookies)) return // 已在市场页但尚未登录，继续等
-      done = true
-      persist(cookies)
-      if (!win.isDestroyed()) win.close()
-      resolve(statusOf(cookies))
+    const onCookieChanged = (): void => void tryFinish()
+
+    const tryFinish = async (): Promise<void> => {
+      if (done || checking || win.isDestroyed()) return
+      checking = true
+      try {
+        const cookies = await captureCookies()
+        if (!(await verifyLoggedIn(cookies))) return // 尚未登录（游客态 / Cloudflare 校验中），继续等
+        done = true
+        persist(cookies)
+        ses.cookies.removeListener('changed', onCookieChanged)
+        if (!win.isDestroyed()) win.close()
+        resolve({ loggedIn: true })
+      } finally {
+        checking = false
+      }
     }
 
-    // 市场页加载完成 / 导航完成时尝试抓取（Cloudflare 通过后页面 load 完才齐 cf_clearance）
-    win.webContents.on('did-finish-load', () => void tryCapture())
-    win.webContents.on('did-navigate', () => void tryCapture())
-    win.webContents.on('did-frame-navigate', () => void tryCapture())
-
+    // 仅监听、不主动导航（避免打断 Cloudflare 人机校验或账密输入）
+    win.webContents.on('did-navigate', () => void tryFinish())
+    win.webContents.on('did-finish-load', () => void tryFinish())
+    ses.cookies.on('changed', onCookieChanged)
     win.on('closed', () => {
-      // 用户手动关窗：若已进入过登录态则保留已抓 cookie，否则返回当前（可能未登录）态
-      if (!done) resolve(statusOf(load()))
+      ses.cookies.removeListener('changed', onCookieChanged)
+      if (!done) void status().then(resolve) // 用户手动关窗：返回当前真实登录态
     })
 
-    void win.loadURL(MARKET_URL)
+    void win.loadURL(LOGIN_URL)
   })
 }
 
