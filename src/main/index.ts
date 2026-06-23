@@ -30,7 +30,7 @@ function createMainWindow(): BrowserWindow {
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : undefined,
     backgroundColor: '#0A0806',
     webPreferences: {
-      preload: join(__dirname, 'preload.js'),
+      preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false
@@ -61,10 +61,10 @@ function createMainWindow(): BrowserWindow {
   const shotView = process.env['POCKET_SHOT_VIEW']
   // results 截图自动执行一次默认真实搜索（消耗一次官方配额）
   const query = shotView ? `?view=${shotView}${shotView === 'results' ? '&autosearch=1' : ''}` : ''
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    win.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL + query)
+  if (process.env['ELECTRON_RENDERER_URL']) {
+    win.loadURL(process.env['ELECTRON_RENDERER_URL'] + query)
   } else {
-    win.loadFile(join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`), shotView ? { search: query } : undefined)
+    win.loadFile(join(__dirname, '../renderer/index.html'), shotView ? { search: query } : undefined)
   }
   return win
 }

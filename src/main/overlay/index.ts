@@ -21,8 +21,7 @@ let defaultSeasonLeague = 'Standard'
 
 function loadLexStats(): LexStatRow[] {
   if (!lexStats) {
-    const root = app.isPackaged ? process.resourcesPath : app.getAppPath()
-    const json = JSON.parse(readFileSync(join(root, 'resources/lexicon.json'), 'utf8'))
+    const json = JSON.parse(readFileSync(join(app.getAppPath(), 'resources/lexicon.json'), 'utf8'))
     lexStats = json.stats as LexStatRow[]
     const leagues = (json.leagues ?? []) as { id: string; realm: string }[]
     defaultSeasonLeague = leagues.find((l) => l.realm === 'poe2')?.id ?? 'Standard'
@@ -47,7 +46,7 @@ function createOverlayWindow(): BrowserWindow {
     resizable: false,
     focusable: true,
     webPreferences: {
-      preload: join(__dirname, 'preload.js'),
+      preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false
@@ -55,8 +54,8 @@ function createOverlayWindow(): BrowserWindow {
   })
   win.setAlwaysOnTop(true, 'screen-saver') // 游戏无边框窗口之上
   const query = '?overlay=1'
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) win.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL + query)
-  else win.loadFile(join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`), { search: query })
+  if (process.env['ELECTRON_RENDERER_URL']) win.loadURL(process.env['ELECTRON_RENDERER_URL'] + query)
+  else win.loadFile(join(__dirname, '../renderer/index.html'), { search: query })
   win.on('blur', () => win.hide())
   return win
 }

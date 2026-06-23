@@ -1,0 +1,28 @@
+appId: com.wangjie.poepocket
+productName: PoePocket
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - resources/**
+asarUnpack:
+  - resources/**
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  executableName: PoePocket
+  # macOS 交叉打包无 wine（Apple Silicon），跳过 rcedit 写版本信息；Windows 实机打包可恢复
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: PoePocket
+mac:
+  target:
+    - dmg
+  category: public.app-category.utilities
+electronDownload:
+  mirror: https://npmmirror.com/mirrors/electron/
