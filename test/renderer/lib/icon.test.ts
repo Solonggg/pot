@@ -8,13 +8,13 @@ describe('iconSrc', () => {
   it('http(s) 远程图标转交本地缓存协议（base64 编码原始 URL）', () => {
     const url = 'https://web.poecdn.com/image/Art/2DItems/x.png'
     const out = iconSrc(url)!
-    expect(out.startsWith('pocket-icon://i/')).toBe(true)
-    const enc = out.slice('pocket-icon://i/'.length)
+    expect(out.startsWith('pot-icon://i/')).toBe(true)
+    const enc = out.slice('pot-icon://i/'.length)
     expect(atob(enc)).toBe(url)
   })
 
   it('http 同样走本地缓存协议', () => {
-    expect(iconSrc('http://x/a.png')!.startsWith('pocket-icon://i/')).toBe(true)
+    expect(iconSrc('http://x/a.png')!.startsWith('pot-icon://i/')).toBe(true)
   })
 
   it('本地/相对资源原样返回，不包装', () => {

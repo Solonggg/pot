@@ -2,7 +2,7 @@
 
 ## 1. 设计结论
 
-PoePocket 由用户选择并持久化 Path of Exile 2 安装目录，在用户点击“同步客户端数据”后，由 Electron 主进程调用安装包内置的 Rust 解析器，直接读取 `Bundles2/_.index.bin` 及对应 bundle。同步产物包含 SQLite 权威快照、渲染端运行时 JSON 和来源清单；全部校验通过后再切换为当前数据。
+Pot 由用户选择并持久化 Path of Exile 2 安装目录，在用户点击“同步客户端数据”后，由 Electron 主进程调用安装包内置的 Rust 解析器，直接读取 `Bundles2/_.index.bin` 及对应 bundle。同步产物包含 SQLite 权威快照、渲染端运行时 JSON 和来源清单；全部校验通过后再切换为当前数据。
 
 客户端 `mod_id` 始终作为原始词缀身份。T 级和 Trade stat 映射均为独立派生数据，无法唯一映射时不生成猜测性市场条件。
 
@@ -22,7 +22,7 @@ SettingsView
 Electron Main: ClientDataService
   │ 校验路径、管理进度、调用子进程
   ▼
-内置 Rust 解析器 poepocket-data.exe
+内置 Rust 解析器 pot-data.exe
   │ index → bundle → Oodle → DAT → SQLite/runtime JSON
   ▼
 userData/client-data/snapshots/<snapshot-id>/
@@ -54,7 +54,7 @@ Renderer Lexicon Store
 
 ### 2.3 Rust 解析器
 
-- 解析器随 PoePocket 安装包分发，用户无需安装或操作其他工具。
+- 解析器随 Pot 安装包分发，用户无需安装或操作其他工具。
 - 职责仅包括读取 index/bundle、解压、按固定 schema 解析目标 DAT、构建关系数据和生成快照文件。
 - 通过标准输出发送逐行 JSON 进度事件；标准错误写诊断日志；退出码表示整体成功或失败。
 - 解析器只读取游戏安装目录，所有输出写入主进程指定的 staging 目录。
@@ -178,7 +178,7 @@ ItemContext + SelectedAffix + Tier
 
 ## 11. 打包与交付记录
 
-- Windows 安装包在 ASAR 外携带 `poepocket-data.exe`、固定 DAT schema 和必要原生依赖。
+- Windows 安装包在 ASAR 外携带 `pot-data.exe`、固定 DAT schema 和必要原生依赖。
 - 当前只要求 Windows Steam 客户端读取；macOS 构建保留内置词库兜底，不展示不可用的客户端同步操作。
 - 实现完成后补充 `/doc/feat/feat_xxxx.md`，feat 文件名待用户确认。
 - feat 需记录：

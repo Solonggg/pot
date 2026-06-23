@@ -22,7 +22,7 @@ export function PurchaseDrawer({
   const cur = item.listing.price ? currencyDisplay(item.listing.price.currency, lang) : null
 
   const launch = async (): Promise<void> => {
-    const r = await window.pocket.game.handoff(item.listing.whisper)
+    const r = await window.pot.game.handoff(item.listing.whisper)
     setResult(r)
   }
 
@@ -40,7 +40,7 @@ export function PurchaseDrawer({
           <div className="handoff-notice">
             <strong>最终购买将在 Path of Exile 2 中完成。</strong>
             <br />
-            请先启动游戏并进入对应联盟；PoePocket 不会扣款、确认交易或自动操作角色。
+            请先启动游戏并进入对应联盟；Pot 不会扣款、确认交易或自动操作角色。
           </div>
           <div className="handoff-grid">
             <div className="handoff-row">

@@ -47,7 +47,7 @@ export function PricesView(): JSX.Element {
   const divinePrice = meta?.leagues.find((l) => l.value === league)?.divinePrice ?? 0
 
   useEffect(() => {
-    window.pocket.prices
+    window.pot.prices
       .meta()
       .then((m: Meta) => {
         setMeta(m)
@@ -69,7 +69,7 @@ export function PricesView(): JSX.Element {
     if (!league || !category) return
     setLoading(true)
     setError('')
-    window.pocket.prices
+    window.pot.prices
       .list(league, kind, category)
       .then((snap) => {
         setEntries(snap.entries)

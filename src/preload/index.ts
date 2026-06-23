@@ -1,8 +1,8 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { IPC, type PocketApi, type WindowAction } from '@shared/ipc'
+import { IPC, type PotApi, type WindowAction } from '@shared/ipc'
 import type { SearchPayload } from '@shared/trade'
 
-const api: PocketApi = {
+const api: PotApi = {
   platform: process.platform,
   window: {
     action: (action: WindowAction) => ipcRenderer.send(IPC.windowAction, action),
@@ -48,4 +48,4 @@ const api: PocketApi = {
   }
 }
 
-contextBridge.exposeInMainWorld('pocket', api)
+contextBridge.exposeInMainWorld('pot', api)

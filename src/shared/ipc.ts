@@ -41,7 +41,7 @@ import type { HistoryEntry } from './history'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 
 /** preload 暴露给 renderer 的 API 形状 */
-export interface PocketApi {
+export interface PotApi {
   platform: NodeJS.Platform
   window: {
     action(action: WindowAction): void

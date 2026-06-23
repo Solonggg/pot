@@ -1,5 +1,5 @@
-appId: com.wangjie.poepocket
-productName: PoePocket
+appId: com.wangjie.pot
+productName: Pot
 directories:
   output: dist
   buildResources: build
@@ -13,13 +13,13 @@ win:
     - target: nsis
       arch:
         - x64
-  executableName: PoePocket
+  executableName: Pot
   # macOS 交叉打包无 wine（Apple Silicon），跳过 rcedit 写版本信息；Windows 实机打包可恢复
   signAndEditExecutable: false
 nsis:
   oneClick: false
   allowToChangeInstallationDirectory: true
-  shortcutName: PoePocket
+  shortcutName: Pot
 mac:
   target:
     - dmg

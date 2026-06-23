@@ -163,13 +163,13 @@ export default function App(): JSX.Element {
   const effectiveStats = useMemo(() => applyOverrides(lexicon.stats, buildOverrideMap(overrides)), [overrides])
 
   useEffect(() => {
-    window.pocket.favorites.list().then(setFavorites)
-    window.pocket.lexicon.listOverrides().then(setOverrides)
-    window.pocket.patches.list().then(setPatches)
-    window.pocket.settings.get().then(setSettings)
-    window.pocket.history.list().then(setHistory)
+    window.pot.favorites.list().then(setFavorites)
+    window.pot.lexicon.listOverrides().then(setOverrides)
+    window.pot.patches.list().then(setPatches)
+    window.pot.settings.get().then(setSettings)
+    window.pot.history.list().then(setHistory)
     // macOS 红绿灯避让
-    if (window.pocket.platform === 'darwin') document.body.classList.add('darwin')
+    if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
     // 截图模式自动搜索：真实默认查询（在线弓类，价格升序）；防 StrictMode 双调
     if (new URLSearchParams(window.location.search).get('autosearch') === '1' && !(window as { __auto?: boolean }).__auto) {
       ;(window as { __auto?: boolean }).__auto = true
@@ -194,10 +194,10 @@ export default function App(): JSX.Element {
   const toggleFavorite = async (item: TradeItem): Promise<void> => {
     const existed = favorites.find((f) => f.item.id === item.id)
     if (existed) {
-      await window.pocket.favorites.remove(existed.id)
+      await window.pot.favorites.remove(existed.id)
       setFavorites((s) => s.filter((f) => f.id !== existed.id))
     } else {
-      const entry = await window.pocket.favorites.add(item, league)
+      const entry = await window.pot.favorites.add(item, league)
       setFavorites((s) => [entry, ...s])
     }
   }
@@ -217,11 +217,11 @@ export default function App(): JSX.Element {
     setSearching(true)
     setTradeError(null)
     try {
-      const res = await window.pocket.trade.search(league, payload)
+      const res = await window.pot.trade.search(league, payload)
       setResult(res)
       setView('results')
       if (summary) {
-        const entry = await window.pocket.history.add({ league, payload, summary })
+        const entry = await window.pot.history.add({ league, payload, summary })
         setHistory((s) => [entry, ...s.filter((e) => e.id !== entry.id && JSON.stringify(e.payload) !== JSON.stringify(payload))].slice(0, 50))
       }
     } catch (err) {
@@ -260,19 +260,19 @@ export default function App(): JSX.Element {
             <path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z" />
             <path d="m8 10 4-2 4 2-4 2zM12 12v5" />
           </svg>
-          <span className="brand-name">PoePocket</span>
+          <span className="brand-name">Pot</span>
         </div>
         <div className="title-context">
           <strong>{current.title}</strong> · Path of Exile 2 桌面口袋工具
         </div>
         <div className="window-actions" aria-label="窗口控制">
-          <button aria-label="最小化" onClick={() => window.pocket.window.action('minimize')}>
+          <button aria-label="最小化" onClick={() => window.pot.window.action('minimize')}>
             —
           </button>
-          <button aria-label="最大化" onClick={() => window.pocket.window.action('maximize')}>
+          <button aria-label="最大化" onClick={() => window.pot.window.action('maximize')}>
             □
           </button>
-          <button className="close" aria-label="关闭" onClick={() => window.pocket.window.action('close')}>
+          <button className="close" aria-label="关闭" onClick={() => window.pot.window.action('close')}>
             ×
           </button>
         </div>
@@ -352,7 +352,7 @@ export default function App(): JSX.Element {
               entries={history}
               onApply={(e) => applyPrefill(e.payload)}
               onRemove={async (id) => {
-                await window.pocket.history.remove(id)
+                await window.pot.history.remove(id)
                 setHistory((s) => s.filter((e) => e.id !== id))
               }}
             />
@@ -362,7 +362,7 @@ export default function App(): JSX.Element {
               lang={lang}
               favorites={favorites}
               onRemove={async (id) => {
-                await window.pocket.favorites.remove(id)
+                await window.pot.favorites.remove(id)
                 setFavorites((s) => s.filter((f) => f.id !== id))
               }}
               onCopyToSearch={(item) => {
@@ -380,7 +380,7 @@ export default function App(): JSX.Element {
               onRefresh={async () => {
                 setPatchesRefreshing(true)
                 try {
-                  const res = await window.pocket.patches.refresh()
+                  const res = await window.pot.patches.refresh()
                   setPatches(res.patches)
                 } finally {
                   setPatchesRefreshing(false)
@@ -392,7 +392,7 @@ export default function App(): JSX.Element {
             <SettingsView
               settings={settings}
               onSaveSettings={async (next) => {
-                const saved = await window.pocket.settings.save(next)
+                const saved = await window.pot.settings.save(next)
                 setSettings(saved)
                 if (saved.defaultLeague) setLeague(saved.defaultLeague)
               }}
@@ -404,14 +404,14 @@ export default function App(): JSX.Element {
             <LexiconView
               overrides={overrides}
               onSave={async (entry) => {
-                await window.pocket.lexicon.saveOverride(entry)
+                await window.pot.lexicon.saveOverride(entry)
                 setOverrides((s) => {
                   const rest = s.filter((o) => !(o.statId === entry.statId && o.textEn === entry.textEn))
                   return [...rest, entry]
                 })
               }}
               onRemove={async (statId, textEn) => {
-                await window.pocket.lexicon.removeOverride(statId, textEn)
+                await window.pot.lexicon.removeOverride(statId, textEn)
                 setOverrides((s) => s.filter((o) => !(o.statId === statId && o.textEn === textEn)))
               }}
             />

@@ -12,7 +12,7 @@ import { IPC } from '@shared/ipc'
 import type { PatchEntry } from '@shared/patches'
 import { parseList, parseThread } from './parse'
 
-const UA = 'PoePocket/0.1 (contact: qq723201931@gmail.com)'
+const UA = 'Pot/0.1 (contact: qq723201931@gmail.com)'
 const FORUM = 'https://www.pathofexile.com/forum/view-forum/2212'
 const BASE = 'https://www.pathofexile.com'
 const RUNTIME_FILE = (): string => join(app.getPath('userData'), 'patches-runtime.json')

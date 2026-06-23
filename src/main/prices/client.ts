@@ -16,7 +16,7 @@ import {
 
 const BASE = 'https://poe2scout.com/api'
 const REALM = 'poe2'
-const UA = 'PoePocket/0.1 (contact: qq723201931@gmail.com)'
+const UA = 'Pot/0.1 (contact: qq723201931@gmail.com)'
 const PER_PAGE = 250
 const CACHE_TTL_MS = 10 * 60 * 1000
 

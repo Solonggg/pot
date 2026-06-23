@@ -21,13 +21,13 @@ export function OverlayRoot(): JSX.Element {
 
   useEffect(() => {
     document.body.classList.add('no-grain', 'overlay-mode') // 游戏内 GPU 敏感：禁噪点 + 透明背景
-    window.pocket.overlay.onState((s) => {
+    window.pot.overlay.onState((s) => {
       // 阶段消息增量合并（done 不携带 item 摘要，保留 searching 阶段的）
       setState((prev) => ({ ...prev, ...(s as OverlayState) }))
       setActiveIdx(0)
     })
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') window.pocket.overlay.hide()
+      if (e.key === 'Escape') window.pot.overlay.hide()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -47,7 +47,7 @@ export function OverlayRoot(): JSX.Element {
             词缀 {state.matched}/{state.total}
           </span>
         )}
-        <button className="icon-btn" aria-label="关闭" onClick={() => window.pocket.overlay.hide()}>
+        <button className="icon-btn" aria-label="关闭" onClick={() => window.pot.overlay.hide()}>
           ×
         </button>
       </div>

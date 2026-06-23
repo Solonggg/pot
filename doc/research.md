@@ -1,4 +1,4 @@
-# PoePocket 技术调研结论
+# Pot 技术调研结论
 
 > 调研时间：2026-06-11 ~ 2026-06-12。所有接口数据均为当日实测，限流数值会被服务端动态调整，不可写死。
 
@@ -57,7 +57,7 @@ POST /api/trade2/exchange/{league}        # 货币批量兑换查询
 - [EE2 查询构造与结果解析](https://github.com/Kvan7/Exiled-Exchange-2/blob/master/renderer/src/web/price-check/trade/pathofexile-trade.ts)
 - [EE2 限流实现](https://github.com/Kvan7/Exiled-Exchange-2/blob/master/renderer/src/web/price-check/trade/common.ts)
 - [EE2 缓存实现](https://github.com/Kvan7/Exiled-Exchange-2/blob/master/renderer/src/web/price-check/trade/Cache.ts)
-- [EE2 物品解析器](https://github.com/Kvan7/Exiled-Exchange-2/blob/master/renderer/src/parser/Parser.ts)（约 1800 行，PoePocket 手动筛选模式不需要移植）
+- [EE2 物品解析器](https://github.com/Kvan7/Exiled-Exchange-2/blob/master/renderer/src/parser/Parser.ts)（约 1800 行，Pot 手动筛选模式不需要移植）
 - [EE2 本地代理](https://github.com/Kvan7/Exiled-Exchange-2/blob/master/main/src/proxy.ts)
 - [Sidekick 查询实现](https://github.com/Sidekick-Poe/Sidekick/blob/main/src/Sidekick.Apis.Poe.Trade/Trade/ItemTradeService.cs)
 - [Sidekick Cloudflare 处理](https://github.com/Sidekick-Poe/Sidekick/blob/main/src/Sidekick.Apis.Poe.Trade/Clients/TradeApiHandler.cs)

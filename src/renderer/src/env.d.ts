@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
-import type { PocketApi } from '@shared/ipc'
+import type { PotApi } from '@shared/ipc'
 
 declare global {
   interface Window {
-    pocket: PocketApi
+    pot: PotApi
   }
 }
 

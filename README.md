@@ -1,4 +1,4 @@
-# PoePocket
+# Pot
 
 PoE2（Path of Exile 2）桌面端工具：原生多语言市集查询 + 官方补丁公告。
 

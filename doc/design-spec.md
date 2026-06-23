@@ -1,4 +1,4 @@
-# PoePocket UI 设计规格（v2）
+# Pot UI 设计规格（v2）
 
 > 提取自 `prototype/index.html`（v2，2026-06-12 已确认方向）。本文档是 Electron + React 实现阶段的视觉还原依据：所有 token、尺寸、状态均与原型一致，实现时直接迁移，不重新发明。
 > 配套文档：需求边界见 `prd.md`，实现方案见 `implementation-plan.md`。

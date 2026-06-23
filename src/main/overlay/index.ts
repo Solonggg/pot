@@ -131,8 +131,8 @@ export function registerOverlay(trade: TradeClient): void {
   ipcMain.on(IPC.overlayHide, () => overlayWin?.hide())
   app.on('will-quit', () => globalShortcut.unregisterAll())
 
-  // 开发验证钩子：POCKET_OVERLAY_SHOT=输出路径 → 用当前剪贴板内容触发一次查价，截浮层后退出
-  const shotPath = process.env['POCKET_OVERLAY_SHOT']
+  // 开发验证钩子：POT_OVERLAY_SHOT=输出路径 → 用当前剪贴板内容触发一次查价，截浮层后退出
+  const shotPath = process.env['POT_OVERLAY_SHOT']
   if (shotPath) {
     setTimeout(async () => {
       await triggerPriceCheck(trade)

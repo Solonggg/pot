@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PoePocket 探索原型</title>
+  <title>Pot 探索原型</title>
   <style>
     :root {
       --bg: #0D0E0F;
@@ -312,7 +312,7 @@
     <header class="titlebar">
       <div class="brand-mark">
         <svg class="brand-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="m8 10 4-2 4 2-4 2zM12 12v5"/></svg>
-        <span>PoePocket</span>
+        <span>Pot</span>
       </div>
       <div class="title-context"><strong id="title-current">市场搜索</strong> · Path of Exile 2 桌面口袋工具</div>
       <div class="window-actions" aria-label="窗口控制">
@@ -503,7 +503,7 @@
       <section class="view" data-view="settings">
         <div class="view-head"><div><h1 class="view-title" data-i18n="settings">账号与设置</h1><div class="view-subtitle">登录、默认偏好与本地数据边界</div></div></div>
         <div class="settings-layout">
-          <section class="settings-section"><h3>Path of Exile 账号</h3><p>通过官方 OAuth 授权，不在 PoePocket 中输入密码。</p><div class="account-card"><div class="account-row"><div><div class="account-name" id="account-name">Exile_WJ</div><div class="account-detail" id="account-detail">已授权 · 档案与市场身份可用</div></div><span class="status-label online" id="account-status">已登录</span></div><div class="account-row"><span class="account-detail">登录过期时会提示重新授权</span><button class="btn small" id="oauth-button" onclick="toggleLogin()">退出登录</button></div></div></section>
+          <section class="settings-section"><h3>Path of Exile 账号</h3><p>通过官方 OAuth 授权，不在 Pot 中输入密码。</p><div class="account-card"><div class="account-row"><div><div class="account-name" id="account-name">Exile_WJ</div><div class="account-detail" id="account-detail">已授权 · 档案与市场身份可用</div></div><span class="status-label online" id="account-status">已登录</span></div><div class="account-row"><span class="account-detail">登录过期时会提示重新授权</span><button class="btn small" id="oauth-button" onclick="toggleLogin()">退出登录</button></div></div></section>
           <section class="settings-section"><h3>数据与隐私边界</h3><p>只保留实现核心市场流程所需的数据。</p><div class="privacy-list"><div class="privacy-row"><div><strong>令牌存入系统安全存储</strong><span>Electron 使用 Windows Credential Manager；macOS 调试使用 Keychain。</span></div></div><div class="privacy-row"><div><strong>市场请求遵循官方限频</strong><span>冷却期间保留当前结果，不进行并发突发请求。</span></div></div><div class="privacy-row"><div><strong>购买在游戏内完成</strong><span>应用不扣款、不确认交易，也不自动操作游戏角色。</span></div></div></div></section>
           <section class="settings-section"><h3>语言与默认联盟</h3><p>设置会保存到本地用户配置。</p><div class="setting-form"><div class="field-row"><label>界面语言</label><select class="select" onchange="setLanguage(this.value)"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select></div><div class="field-row"><label>默认联盟</label><select class="select"><option>黎明序曲</option><option>标准</option><option>专家</option></select></div><div class="field-row"><label>词缀优先语言</label><select class="select"><option>显示语言 + 英文原文</option><option>仅显示语言</option><option>英文优先</option></select></div></div></section>
         </div>
@@ -512,7 +512,7 @@
       <div class="drawer-backdrop" id="drawer-backdrop" onclick="closePurchaseDrawer()"></div>
       <aside class="purchase-drawer" id="purchase-drawer" aria-hidden="true" aria-label="游戏内购买">
         <div class="drawer-head"><strong>在游戏内完成购买</strong><button class="icon-btn" onclick="closePurchaseDrawer()" aria-label="关闭">×</button></div>
-        <div class="drawer-content"><div class="handoff-notice"><strong>最终购买将在 Path of Exile 2 中完成。</strong><br>请先启动游戏并进入对应联盟；PoePocket 不会扣款、确认交易或自动操作角色。</div><div class="handoff-grid"><div class="handoff-row"><span>物品</span><span class="item-name rare" style="font-family: var(--font-body);">风暴脊柱 · 先驱者长弓</span></div><div class="handoff-row"><span>价格</span><span style="display:flex;align-items:center;gap:6px;"><i class="currency-icon" title="崇高石"></i>3 崇高石</span></div><div class="handoff-row"><span>卖家角色</span><span>AshenRook</span></div><div class="handoff-row"><span>预计金币费用</span><span>18,420 · 估算</span></div><div class="handoff-row"><span>状态</span><span class="status-label online">卖家在线 · 可即时购买</span></div></div><div><div class="summary-label">购买步骤</div><div class="flow-steps"><div class="flow-step"><i>1</i><span>检查 PoE2 客户端与当前联盟。</span></div><div class="flow-step"><i>2</i><span>唤起游戏并定位该交易条目。</span></div><div class="flow-step"><i>3</i><span>在游戏内查看物品并自行确认最终购买。</span></div></div></div></div>
+        <div class="drawer-content"><div class="handoff-notice"><strong>最终购买将在 Path of Exile 2 中完成。</strong><br>请先启动游戏并进入对应联盟；Pot 不会扣款、确认交易或自动操作角色。</div><div class="handoff-grid"><div class="handoff-row"><span>物品</span><span class="item-name rare" style="font-family: var(--font-body);">风暴脊柱 · 先驱者长弓</span></div><div class="handoff-row"><span>价格</span><span style="display:flex;align-items:center;gap:6px;"><i class="currency-icon" title="崇高石"></i>3 崇高石</span></div><div class="handoff-row"><span>卖家角色</span><span>AshenRook</span></div><div class="handoff-row"><span>预计金币费用</span><span>18,420 · 估算</span></div><div class="handoff-row"><span>状态</span><span class="status-label online">卖家在线 · 可即时购买</span></div></div><div><div class="summary-label">购买步骤</div><div class="flow-steps"><div class="flow-step"><i>1</i><span>检查 PoE2 客户端与当前联盟。</span></div><div class="flow-step"><i>2</i><span>唤起游戏并定位该交易条目。</span></div><div class="flow-step"><i>3</i><span>在游戏内查看物品并自行确认最终购买。</span></div></div></div></div>
         <div class="drawer-actions"><button class="btn ghost" onclick="closePurchaseDrawer()">取消</button><button class="btn primary" onclick="launchGameFlow()">进入游戏购买</button></div>
       </aside>
       <div class="toast" id="toast" role="status"></div>

@@ -16,8 +16,8 @@ import { client as tradeClient } from './trade'
 // scheme 必须在 app ready 前声明
 registerIconScheme()
 
-/** 开发静默截图模式：POCKET_SHOT=输出路径 [POCKET_SHOT_VIEW=视图] 离屏渲染截图后退出，不弹窗 */
-const SHOT_PATH = process.env['POCKET_SHOT']
+/** 开发静默截图模式：POT_SHOT=输出路径 [POT_SHOT_VIEW=视图] 离屏渲染截图后退出，不弹窗 */
+const SHOT_PATH = process.env['POT_SHOT']
 
 function createMainWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -41,7 +41,7 @@ function createMainWindow(): BrowserWindow {
     // 静默截图：不 show，渲染完成后 capturePage 落盘并退出
     win.webContents.once('did-finish-load', async () => {
       // 等字体与首帧；autosearch 模式额外等真实搜索返回
-      await new Promise((r) => setTimeout(r, process.env['POCKET_SHOT_VIEW'] === 'results' ? 6000 : 1800))
+      await new Promise((r) => setTimeout(r, process.env['POT_SHOT_VIEW'] === 'results' ? 6000 : 1800))
       const image = await win.webContents.capturePage()
       const { writeFileSync } = await import('fs')
       writeFileSync(SHOT_PATH, image.toPNG())
@@ -58,7 +58,7 @@ function createMainWindow(): BrowserWindow {
     return { action: 'deny' }
   })
 
-  const shotView = process.env['POCKET_SHOT_VIEW']
+  const shotView = process.env['POT_SHOT_VIEW']
   // results 截图自动执行一次默认真实搜索（消耗一次官方配额）
   const query = shotView ? `?view=${shotView}${shotView === 'results' ? '&autosearch=1' : ''}` : ''
   if (process.env['ELECTRON_RENDERER_URL']) {

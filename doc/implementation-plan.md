@@ -1,4 +1,4 @@
-# PoePocket 实现方案与 Goal 拆解
+# Pot 实现方案与 Goal 拆解
 
 > 面向实现阶段（人或 AI agent）的执行文档。每个 Goal 自带验收标准，按序执行，验收不过不进入下一个。
 > 前置阅读：`prd.md`（范围）、`research.md`（API 实测与政策风险）、`design-spec.md`（UI 还原依据）、`prototype/index.html`（v2 原型，交互真值）。
