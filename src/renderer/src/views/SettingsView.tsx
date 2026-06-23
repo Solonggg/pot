@@ -106,6 +106,19 @@ export function SettingsView({
               options={lexicon.leagues.filter((l) => l.realm === 'poe2').map((l) => ({ value: l.id, label: l.text }))}
             />
           </div>
+          <div className="field-row">
+            <label>公告翻译器</label>
+            <Select
+              className="select"
+              ariaLabel="公告翻译器"
+              value={settings.translator}
+              onChange={(v) => onSaveSettings({ ...settings, translator: v as AppSettings['translator'] })}
+              options={[
+                { value: 'claude', label: '本地 claude CLI' },
+                { value: 'codex', label: '本地 codex CLI' },
+              ]}
+            />
+          </div>
         </div>
       </section>
 

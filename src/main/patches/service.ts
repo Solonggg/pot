@@ -9,14 +9,22 @@ import { app } from 'electron'
 import { join } from 'path'
 import { readFileSync } from 'fs'
 import type { PatchEntry } from '@shared/patches'
+import type { TranslatorTool } from '@shared/auth'
 import { parseList, parseThread } from './parse'
-import { writeJsonAtomic } from '../lib/storage'
+import { readJson, writeJsonAtomic } from '../lib/storage'
+import { translateHtml } from './translator'
 
 const UA = 'Pot/0.1 (contact: qq723201931@gmail.com)'
 const FORUM = 'https://www.pathofexile.com/forum/view-forum/2212'
 const BASE = 'https://www.pathofexile.com'
 const runtimeFile = (): string => join(app.getPath('userData'), 'patches-runtime.json')
 const bundledFile = (): string => join(app.getAppPath(), 'resources/patches.json')
+/** 本地翻译结果：threadId → 简中 HTML（叠加到 merged 视图） */
+const translationsFile = (): string => join(app.getPath('userData'), 'patches-cn.json')
+
+function loadTranslations(): Record<string, string> {
+  return readJson<Record<string, string>>(translationsFile(), {})
+}
 
 function loadBundled(): PatchEntry[] {
   try {
@@ -41,11 +49,25 @@ async function fetchText(url: string): Promise<string> {
   return res.text()
 }
 
-/** 合并视图：运行时新帖 + 打包数据（threadId 去重，打包数据优先含译文） */
+/** 合并视图：运行时新帖 + 打包数据（threadId 去重）；本地翻译结果覆盖 htmlCn */
 export function merged(): PatchEntry[] {
   const bundled = loadBundled()
   const known = new Set(bundled.map((p) => p.threadId))
-  return [...loadRuntime().filter((p) => !known.has(p.threadId)), ...bundled]
+  const all = [...loadRuntime().filter((p) => !known.has(p.threadId)), ...bundled]
+  const trans = loadTranslations()
+  return all.map((p) => (trans[p.threadId] ? { ...p, htmlCn: trans[p.threadId] } : p))
+}
+
+/** 调本地 CLI 翻译指定帖，原文+译文都落本地（译文存 patches-cn.json），返回更新后的条目 */
+export async function translate(threadId: string, tool: TranslatorTool): Promise<PatchEntry> {
+  const entry = merged().find((p) => p.threadId === threadId)
+  if (!entry) throw new Error('未找到该公告')
+  const htmlCn = await translateHtml(entry.htmlEn, tool)
+  if (!htmlCn) throw new Error('翻译结果为空')
+  const trans = loadTranslations()
+  trans[threadId] = htmlCn
+  writeJsonAtomic(translationsFile(), trans)
+  return { ...entry, htmlCn }
 }
 
 /** 增量刷新：抓列表页，新帖抓原文入运行时缓存；返回新帖数 */

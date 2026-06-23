@@ -4,9 +4,13 @@
  * author: wangjie
  */
 
+/** 公告翻译器：调用本地 CLI（claude -p / codex exec）翻译官方公告 */
+export type TranslatorTool = 'claude' | 'codex'
+
 export interface AppSettings {
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
+  translator: TranslatorTool
 }
 
 /** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */

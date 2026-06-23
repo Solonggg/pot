@@ -20,6 +20,7 @@ export const IPC = {
   lexOverrideRemove: 'lex:override-remove',
   patchesList: 'patches:list',
   patchesRefresh: 'patches:refresh',
+  patchesTranslate: 'patches:translate',
   pricesMeta: 'prices:meta',
   pricesList: 'prices:list',
   settingsGet: 'settings:get',
@@ -67,6 +68,8 @@ export interface PotApi {
   patches: {
     list(): Promise<PatchEntry[]>
     refresh(): Promise<{ ok: boolean; fresh: number; patches: PatchEntry[]; error?: string }>
+    /** 调本地 CLI 翻译指定公告（翻译器取自设置），返回带译文的条目或错误 */
+    translate(threadId: string): Promise<{ ok: boolean; entry?: PatchEntry; error?: string }>
   }
   prices: {
     meta(): Promise<{ leagues: PriceLeague[]; currency: PriceCategory[]; unique: PriceCategory[] }>

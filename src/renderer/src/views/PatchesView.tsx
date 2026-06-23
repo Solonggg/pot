@@ -1,15 +1,24 @@
 import { useState } from 'react'
 import type { PatchEntry } from '@shared/patches'
+import type { TranslatorTool } from '@shared/auth'
 
 /** 官方补丁：master-detail + 原文/译文 tab（design-spec §9.3） */
 export function PatchesView({
   patches,
   refreshing,
-  onRefresh
+  onRefresh,
+  onTranslate,
+  translatingId,
+  translateError,
+  translator
 }: {
   patches: PatchEntry[]
   refreshing: boolean
   onRefresh(): void
+  onTranslate(threadId: string): void
+  translatingId: string | null
+  translateError: string | null
+  translator: TranslatorTool
 }): JSX.Element {
   const [activeIdx, setActiveIdx] = useState(0)
   const [tab, setTab] = useState<'cn' | 'en'>('cn')
@@ -58,7 +67,20 @@ export function PatchesView({
             <button className={showTab === 'en' ? 'active' : ''} onClick={() => setTab('en')}>
               原文
             </button>
-            {!hasCn && <span className="pending-hint">译文将随下次数据更新提供</span>}
+            {!hasCn &&
+              (translatingId === active.threadId ? (
+                <span className="pending-hint">翻译中（{translator}）…</span>
+              ) : (
+                <button
+                  className="btn small ghost"
+                  style={{ marginLeft: 8 }}
+                  disabled={!!translatingId}
+                  onClick={() => onTranslate(active.threadId)}
+                >
+                  用 {translator} 翻译
+                </button>
+              ))}
+            {translateError && translatingId === null && <span className="pending-hint">{translateError}</span>}
           </div>
           {/* 正文来源：官方论坛首楼，经管线/服务白名单清洗 */}
           <div className="patch-body" dangerouslySetInnerHTML={{ __html: showTab === 'cn' ? active.htmlCn! : active.htmlEn }} />

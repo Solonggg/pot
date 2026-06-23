@@ -24,7 +24,8 @@ const api: PotApi = {
   },
   patches: {
     list: () => ipcRenderer.invoke(IPC.patchesList),
-    refresh: () => ipcRenderer.invoke(IPC.patchesRefresh)
+    refresh: () => ipcRenderer.invoke(IPC.patchesRefresh),
+    translate: (threadId: string) => ipcRenderer.invoke(IPC.patchesTranslate, threadId)
   },
   prices: {
     meta: () => ipcRenderer.invoke(IPC.pricesMeta),

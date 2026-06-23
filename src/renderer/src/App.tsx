@@ -251,7 +251,17 @@ export default function App(): JSX.Element {
           )}
           {view === 'prices' && <PricesView />}
           {view === 'regex' && <RegexToolView lang={lang} />}
-          {view === 'patches' && <PatchesView patches={s.patches} refreshing={s.patchesRefreshing} onRefresh={s.refreshPatches} />}
+          {view === 'patches' && (
+            <PatchesView
+              patches={s.patches}
+              refreshing={s.patchesRefreshing}
+              onRefresh={s.refreshPatches}
+              onTranslate={s.translatePatch}
+              translatingId={s.translatingId}
+              translateError={s.translateError}
+              translator={s.settings.translator}
+            />
+          )}
           {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'l10n' && <PlannedView module={PLANNED_MODULES.l10n} />}
           {view === 'fx' && <PlannedView module={PLANNED_MODULES.fx} />}

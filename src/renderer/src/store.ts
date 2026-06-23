@@ -51,6 +51,9 @@ interface AppState {
   overrides: LexiconOverride[]
   patches: PatchEntry[]
   patchesRefreshing: boolean
+  /** 正在翻译的公告 threadId（null 表示无）；翻译失败信息 */
+  translatingId: string | null
+  translateError: string | null
   settings: AppSettings
   buyItem: TradeItem | null
   history: HistoryEntry[]
@@ -67,6 +70,7 @@ interface AppState {
   removeFavorite: (id: string) => Promise<void>
   removeHistory: (id: string) => Promise<void>
   refreshPatches: () => Promise<void>
+  translatePatch: (threadId: string) => Promise<void>
   saveOverride: (entry: LexiconOverride) => Promise<void>
   removeOverride: (statId: string, textEn: string) => Promise<void>
   saveSettings: (next: AppSettings) => Promise<void>
@@ -83,7 +87,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   overrides: [],
   patches: [],
   patchesRefreshing: false,
-  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn' },
+  translatingId: null,
+  translateError: null,
+  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn', translator: 'claude' },
   buyItem: null,
   history: [],
   prefill: null,
@@ -194,6 +200,22 @@ export const useAppStore = create<AppState>((set, get) => ({
       set({ patches: res.patches })
     } finally {
       set({ patchesRefreshing: false })
+    }
+  },
+
+  translatePatch: async (threadId) => {
+    set({ translatingId: threadId, translateError: null })
+    try {
+      const res = await window.pot.patches.translate(threadId)
+      if (res.ok && res.entry) {
+        set((s) => ({ patches: s.patches.map((p) => (p.threadId === threadId ? res.entry! : p)) }))
+      } else {
+        set({ translateError: res.error ?? '翻译失败' })
+      }
+    } catch (err) {
+      set({ translateError: (err as Error).message })
+    } finally {
+      set({ translatingId: null })
     }
   },
 
