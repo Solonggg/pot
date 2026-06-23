@@ -29,14 +29,17 @@ export const IPC = {
   overlayHide: 'overlay:hide',
   historyList: 'history:list',
   historyAdd: 'history:add',
-  historyRemove: 'history:remove'
+  historyRemove: 'history:remove',
+  authLogin: 'auth:login',
+  authStatus: 'auth:status',
+  authLogout: 'auth:logout'
 } as const
 
 import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
 import type { FavoriteEntry } from './favorites'
 import type { LexiconOverride } from './lexicon'
 import type { PatchEntry } from './patches'
-import type { AppSettings, HandoffResult } from './auth'
+import type { AppSettings, HandoffResult, AuthStatus } from './auth'
 import type { HistoryEntry } from './history'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 
@@ -72,6 +75,12 @@ export interface PotApi {
   settings: {
     get(): Promise<AppSettings>
     save(s: AppSettings): Promise<AppSettings>
+  }
+  auth: {
+    /** 调起官方网页登录窗，登录完成后抓 cookie 并返回登录态 */
+    login(): Promise<AuthStatus>
+    status(): Promise<AuthStatus>
+    logout(): Promise<AuthStatus>
   }
   game: {
     handoff(whisper: string | null): Promise<HandoffResult>

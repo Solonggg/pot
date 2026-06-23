@@ -7,6 +7,7 @@ import { registerLexiconIpc } from './lexicon'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc } from './prices'
 import { registerSettingsIpc } from './settings'
+import { registerAuthIpc } from './auth'
 import { registerGameIpc } from './game'
 import { registerHistoryIpc } from './history'
 import { registerOverlay } from './overlay'
@@ -77,6 +78,7 @@ app.whenReady().then(() => {
   registerPatchesIpc()
   registerPricesIpc()
   registerSettingsIpc()
+  registerAuthIpc()
   registerGameIpc()
   registerHistoryIpc()
   registerOverlay(tradeClient)

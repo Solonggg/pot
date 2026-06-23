@@ -34,6 +34,11 @@ const api: PotApi = {
     get: () => ipcRenderer.invoke(IPC.settingsGet),
     save: (s) => ipcRenderer.invoke(IPC.settingsSave, s)
   },
+  auth: {
+    login: () => ipcRenderer.invoke(IPC.authLogin),
+    status: () => ipcRenderer.invoke(IPC.authStatus),
+    logout: () => ipcRenderer.invoke(IPC.authLogout)
+  },
   game: {
     handoff: (whisper: string | null) => ipcRenderer.invoke(IPC.gameHandoff, whisper)
   },

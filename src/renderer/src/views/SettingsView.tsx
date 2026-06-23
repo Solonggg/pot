@@ -1,8 +1,53 @@
+import { useEffect, useState } from 'react'
 import { Select } from '../components/Select'
 import { lexicon } from '../lexicon'
-import type { AppSettings } from '@shared/auth'
+import type { AppSettings, AuthStatus } from '@shared/auth'
 
-/** 设置（design-spec §5.2；OAuth 账号卡已随登录功能移除——自用场景市场接口无需登录） */
+/** 官方网站登录卡：网页登录抓 cookie，解锁需登录的功能（weight 词缀逻辑、更高限流配额） */
+function AccountCard(): JSX.Element {
+  const [status, setStatus] = useState<AuthStatus>({ loggedIn: false })
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    window.pot.auth.status().then(setStatus)
+  }, [])
+
+  const login = async (): Promise<void> => {
+    setBusy(true)
+    try {
+      setStatus(await window.pot.auth.login())
+    } finally {
+      setBusy(false)
+    }
+  }
+  const logout = async (): Promise<void> => {
+    setStatus(await window.pot.auth.logout())
+  }
+
+  return (
+    <section className="settings-card">
+      <h3>官方网站登录（可选）</h3>
+      <p>登录解锁需账号的功能：weight 加权词缀逻辑、更高的市场请求配额。登录在官方页面手动完成，仅会话 cookie 存本地。</p>
+      <div className="account-row">
+        <span className={`account-state ${status.loggedIn ? 'on' : ''}`}>
+          <i className="state-dot" />
+          {status.loggedIn ? '已登录（使用你的账号 cookie）' : '未登录'}
+        </span>
+        {status.loggedIn ? (
+          <button className="btn ghost" onClick={logout}>
+            退出登录
+          </button>
+        ) : (
+          <button className="btn primary" disabled={busy} onClick={login}>
+            {busy ? '登录窗已打开…' : '网页登录'}
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** 设置（design-spec §5.2） */
 export function SettingsView({
   settings,
   onSaveSettings
@@ -12,13 +57,15 @@ export function SettingsView({
 }): JSX.Element {
   return (
     <div className="settings-layout">
+      <AccountCard />
+
       <section className="settings-card">
         <h3>数据与隐私边界</h3>
         <p>只保留实现核心市场流程所需的数据。</p>
         <div className="privacy-list">
           <div className="privacy-row">
-            <strong>无账号、无登录</strong>
-            <span>市场检索走与官网相同的公开接口，应用不收集、不上传任何账号信息。</span>
+            <strong>登录可选，cookie 仅存本地</strong>
+            <span>默认走与官网相同的公开接口；如登录，仅会话 cookie 存于本地用于注入请求，不上传任何账号信息。</span>
           </div>
           <div className="privacy-row">
             <strong>市场请求遵循官方限频</strong>

@@ -1,9 +1,49 @@
 /**
  * 错误透出与输入校验（2026-06-12 根因修复：中文物品名直传官方 API 导致裸 400）
  */
-import { describe, it, expect } from 'vitest'
-import { extractApiError, cleanMarkup, modLines } from '@main/trade/client'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { extractApiError, cleanMarkup, modLines, TradeClient } from '@main/trade/client'
 import { hasCjkText } from '@shared/trade'
+
+describe('TradeClient cookie 注入（登录后带用户会话 cookie）', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  function stubFetch(): ReturnType<typeof vi.fn> {
+    const fetchMock = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      json: async () => ({ id: 'q', total: 0, result: [] }),
+      text: async () => ''
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+    return fetchMock
+  }
+  const payload = { query: { status: { option: 'online' }, stats: [{ type: 'and', filters: [] }] }, sort: { price: 'asc' } }
+
+  it('提供 cookieProvider 时请求带 Cookie 头', async () => {
+    const fetchMock = stubFetch()
+    const client = new TradeClient(() => 'POESESSID=abc; cf_clearance=xyz')
+    await client.search('Standard', payload)
+    const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> }
+    expect(init.headers['Cookie']).toBe('POESESSID=abc; cf_clearance=xyz')
+    expect(init.headers['User-Agent']).toMatch(/^Pot\//)
+  })
+
+  it('未登录（无 cookieProvider）时不带 Cookie 头', async () => {
+    const fetchMock = stubFetch()
+    await new TradeClient().search('Standard', payload)
+    const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> }
+    expect(init.headers['Cookie']).toBeUndefined()
+  })
+
+  it('cookieProvider 返回空串（已登出）时不带 Cookie 头', async () => {
+    const fetchMock = stubFetch()
+    await new TradeClient(() => '').search('Standard', payload)
+    const init = fetchMock.mock.calls[0][1] as { headers: Record<string, string> }
+    expect(init.headers['Cookie']).toBeUndefined()
+  })
+})
 
 describe('extractApiError', () => {
   it('解析官方错误体的 message', () => {

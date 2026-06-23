@@ -6,8 +6,9 @@ import { ipcMain } from 'electron'
 import { IPC } from '@shared/ipc'
 import type { SearchPayload } from '@shared/trade'
 import { TradeClient } from './client'
+import { getCookieHeader } from '../auth'
 
-export const client = new TradeClient()
+export const client = new TradeClient(getCookieHeader)
 
 export function registerTradeIpc(): void {
   ipcMain.handle(IPC.tradeSearch, async (_e, league: string, payload: SearchPayload) => {

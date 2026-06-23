@@ -1,11 +1,17 @@
 /**
- * 设置与购买交接类型（OAuth 登录已移除：自用场景无账号 API 需求，市场接口本就无需登录）
+ * 设置、登录态与购买交接类型
+ * 登录方案：设置页调起官方网页登录 → 抓 pathofexile.com cookie 存本地 → 接口请求注入
  * author: wangjie
  */
 
 export interface AppSettings {
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
+}
+
+/** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */
+export interface AuthStatus {
+  loggedIn: boolean
 }
 
 /** 购买交接结果（保底方案，implementation-plan D6） */

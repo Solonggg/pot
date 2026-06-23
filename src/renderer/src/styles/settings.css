@@ -34,3 +34,9 @@
 
 .toast { position: absolute; left: 50%; bottom: 18px; z-index: 40; transform: translate(-50%, 16px); opacity: 0; pointer-events: none; border: 1px solid var(--gold); border-radius: 3px; background: #16110a; color: var(--fg); padding: 9px 14px; font-size: 12px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6); transition: opacity 0.18s, transform 0.18s; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+.account-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.account-state { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.account-state.on { color: var(--success); }
+.account-state .state-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.account-state.on .state-dot { background: var(--success); }
