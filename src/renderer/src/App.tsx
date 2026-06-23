@@ -161,7 +161,7 @@ export default function App(): JSX.Element {
           <span className="brand-name">Pot</span>
         </div>
         <div className="title-context">
-          <strong>{current.title}</strong> · Path of Exile 2 桌面口袋工具
+          <strong>{current.title}</strong> · Path of Exile 2 工具
         </div>
         <div className="window-actions" aria-label="窗口控制">
           <button aria-label="最小化" onClick={() => window.pot.window.action('minimize')}>
