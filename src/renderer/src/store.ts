@@ -31,6 +31,8 @@ export type ViewKey =
 export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
 
 const POE2_LEAGUES = lexicon.leagues.filter((l) => l.realm === 'poe2')
+/** 最新赛季联盟：词库 leagues 中第一个 poe2 联盟即当前挑战赛季（默认查价 + 默认设置都用它） */
+export const LATEST_LEAGUE = POE2_LEAGUES[0]?.id ?? 'Standard'
 
 /** 初始视图：支持 ?view= 参数（开发静默截图模式用） */
 const initialView = ((): ViewKey => {
@@ -73,7 +75,7 @@ interface AppState {
 export const useAppStore = create<AppState>((set, get) => ({
   view: initialView,
   lang: 'cn',
-  league: POE2_LEAGUES[0]?.id ?? 'Standard',
+  league: LATEST_LEAGUE,
   searching: false,
   result: null,
   tradeError: null,
@@ -81,7 +83,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   overrides: [],
   patches: [],
   patchesRefreshing: false,
-  settings: { defaultLeague: '', displayLang: 'cn' },
+  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn' },
   buyItem: null,
   history: [],
   prefill: null,
@@ -94,7 +96,11 @@ export const useAppStore = create<AppState>((set, get) => ({
     window.pot.favorites.list().then((favorites) => set({ favorites }))
     window.pot.lexicon.listOverrides().then((overrides) => set({ overrides }))
     window.pot.patches.list().then((patches) => set({ patches }))
-    window.pot.settings.get().then((settings) => set({ settings }))
+    // 默认联盟：未设置过则回退最新赛季，并同步给查价页 league（重启后已存的默认联盟也生效）
+    window.pot.settings.get().then((s) => {
+      const defaultLeague = s.defaultLeague || LATEST_LEAGUE
+      set({ settings: { ...s, defaultLeague }, league: defaultLeague })
+    })
     window.pot.history.list().then((history) => set({ history }))
     // macOS 红绿灯避让
     if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
