@@ -4,9 +4,10 @@
  * author: wangjie
  */
 import type { ParsedItem, ParsedMod } from './index'
+import type { LexStatRow } from '../lexicon'
 
-/** 词库行：[id, type, text_en, text_tw, text_cn]（与 renderer lexicon 同构） */
-export type LexStatRow = [string, string, string, string | null, string | null]
+// 词库行类型权威定义在 shared/lexicon；此处再导出，兼容既有 import 路径
+export type { LexStatRow }
 
 const SCOPE_TO_TYPE: Record<ParsedMod['scope'], string> = {
   implicit: 'implicit',

@@ -3,7 +3,7 @@
  * author: wangjie
  */
 
-/** 校准条目：键为 statId + '' + textEn（stats 主键是 (id, text_en) 变体） */
+/** 校准条目：键为 statId + '' + textEn（stats 主键是 (id, text_en) 变体） */
 export interface LexiconOverride {
   statId: string
   textEn: string
@@ -17,5 +17,5 @@ export interface LexiconOverride {
 }
 
 export function overrideKey(statId: string, textEn: string): string {
-  return statId + '' + textEn
+  return statId + '' + textEn
 }
