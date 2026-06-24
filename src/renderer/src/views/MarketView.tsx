@@ -3,9 +3,10 @@ import { Select } from '../components/Select'
 import { lexicon, itemRows, pick, type FilterDef } from '../lexicon'
 import { translateNameInput, translateTypeInput } from '../lexicon/items'
 import type { DisplayLang, StatRow } from '../lexicon/match'
-import type { SearchPayload } from '@shared/trade'
+import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
 import { ItemInput } from './market/ItemInput'
 import { AffixBuilder, type AffixRow, type StatLogic } from './market/AffixBuilder'
+import { ResultsView } from './ResultsView'
 
 /** 筛选分区显示名（官方真实 7 个 group id → 中文，与 lexicon.db filters_meta 对照） */
 const GROUP_TITLES: Record<string, string> = {
@@ -22,12 +23,21 @@ interface FilterState {
   [filterId: string]: { option?: string; min?: string; max?: string }
 }
 
+/** 内联结果区缺省值（独立渲染时不需要结果交互，如单测） */
+const EMPTY_FAVORED: Set<string> = new Set()
+const noop = (): void => {}
+
 export function MarketView({
   lang,
   statRows,
   onSearch,
   searching,
-  prefill
+  prefill,
+  result = null,
+  tradeError = null,
+  favoredIds = EMPTY_FAVORED,
+  onToggleFavorite = noop,
+  onBuy = noop
 }: {
   lang: DisplayLang
   /** 校准叠加后的词库行（App 提供） */
@@ -36,8 +46,15 @@ export function MarketView({
   searching: boolean
   /** 历史/收藏一键回填（nonce 区分多次触发） */
   prefill: { payload: SearchPayload; nonce: number } | null
+  /** 内联结果区（可选）：搜索后不跳转，结果就地展示在条件下方 */
+  result?: SearchResult | null
+  tradeError?: TradeError | null
+  favoredIds?: Set<string>
+  onToggleFavorite?(item: TradeItem): void
+  onBuy?(item: TradeItem): void
 }): JSX.Element {
-  const [filterState, setFilterState] = useState<FilterState>({})
+  // 卖家状态默认「即刻购买」(securable)，顶层 query.status 常驻字段
+  const [filterState, setFilterState] = useState<FilterState>({ status: { option: 'securable' } })
   const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, text: '', en: '', min: '', max: '' }])
   const [logic, setLogic] = useState<StatLogic>('and')
   /** COUNT 逻辑的"至少命中"阈值（官方 count 须带 value.min，否则退化为无约束） */
@@ -86,6 +103,9 @@ export function MarketView({
     return [...map.entries()]
   }, [])
 
+  /** 卖家状态下拉定义（提到顶部常驻，不再随其它分区折叠） */
+  const statusDef = useMemo(() => lexicon.filters.find((f) => f.group === 'status_filters'), [])
+
   const setField = (id: string, patch: Partial<FilterState[string]>): void =>
     setFilterState((s) => ({ ...s, [id]: { ...s[id], ...patch } }))
 
@@ -95,6 +115,8 @@ export function MarketView({
     for (const [fid, v] of Object.entries(filterState)) {
       const def = lexicon.filters.find((f) => f.id === fid)
       if (!def) continue
+      // 卖家状态在顶部下拉常驻可见，不计入已选条件摘要
+      if (def.group === 'status_filters') continue
       const title = pick(lang, def.en, def.tw, def.cn)
       if (v.option) {
         const opt = def.options?.find((o) => o.id === v.option)
@@ -137,7 +159,7 @@ export function MarketView({
     const statGroup: Record<string, unknown> = { type: logic, filters: statFilters }
     if (logic === 'count') statGroup['value'] = { min: Number(countMin) || 1 }
     const query: Record<string, unknown> = {
-      status: { option: filterState['status']?.option || 'online' },
+      status: { option: filterState['status']?.option || 'securable' },
       stats: [statGroup],
       filters: groupFilters
     }
@@ -159,13 +181,65 @@ export function MarketView({
     return parts.join('，') || '无条件搜索'
   }
 
+  const namedAffixes = affixes.filter((a) => a.statId)
+  const enabledCount = chips.length + namedAffixes.length
+  const affixSummary = namedAffixes.length
+    ? `${logic.toUpperCase()}：${namedAffixes.map((a) => a.text + (a.min ? ` ≥ ${a.min}` : '')).join('，')}`
+    : ''
+  const resetAll = (): void => {
+    setFilterState({ status: { option: 'securable' } })
+    setAffixes([{ statId: null, text: '', en: '', min: '', max: '' }])
+    setItemName('')
+    setBaseType('')
+  }
+
   return (
-    <div className="market-grid">
-      <div className="filter-workspace">
-        <div className="filter-ribbon">
-          <strong>条件构建器</strong>
-          <span>{chips.length + affixes.filter((a) => a.statId).length} 项已启用</span>
+    <div className="market-page">
+      {/* 顶部操作条：搜索摘要 + 操作，独占一行常驻，避免与条件区争抢纵向空间 */}
+      <div className="search-bar ornate">
+        <span className="corner" />
+        <div className="search-bar-info">
+          <div className="search-bar-head">
+            <strong>搜索条件</strong>
+            <span className="enabled-count">{enabledCount} 项已启用</span>
+          </div>
+          <div className="chip-list">
+            {enabledCount === 0 && <span className="summary-value faint">尚未选择条件，下方构建后点「搜索市场」</span>}
+            {chips.map((c) => (
+              <span key={c.key} className="chip">
+                {c.label}
+                <button
+                  aria-label="移除条件"
+                  onClick={() =>
+                    setFilterState((s) => {
+                      const next = { ...s }
+                      delete next[c.key]
+                      return next
+                    })
+                  }
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            {affixSummary && <span className="chip readonly">{affixSummary}</span>}
+          </div>
         </div>
+        <div className="search-bar-actions">
+          <span className="search-bar-hint">
+            <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span>
+          </span>
+          <button className="btn ghost" onClick={resetAll}>
+            重置
+          </button>
+          <button className="btn primary" disabled={searching} onClick={() => onSearch(buildPayload(), buildSummary())}>
+            {searching ? '搜索中…' : '搜索市场'}
+          </button>
+        </div>
+      </div>
+
+      {/* 条件区：三列瀑布，分区默认折叠（高频「物品类别与稀有度」默认展开） */}
+      <div className="filters-pane">
         <div className="filters">
           <div className="base-row">
             <div className="field-row">
@@ -179,18 +253,17 @@ export function MarketView({
               />
             </div>
             <div className="field-row">
-              <label>基底类型</label>
-              <ItemInput
-                field="type"
-                lang={lang}
-                placeholder="基底/宝石，支持中文（如：复合弓）"
-                value={baseType}
-                onChange={setBaseType}
+              <label>卖家状态</label>
+              <Select
+                className="select"
+                value={filterState['status']?.option ?? 'securable'}
+                onChange={(v) => setField('status', { option: v })}
+                options={(statusDef?.options ?? []).map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) }))}
               />
             </div>
           </div>
-          {groups.map(([gid, defs]) => (
-            <details key={gid} className="filter-section" open>
+          {groups.filter(([gid]) => gid !== 'status_filters').map(([gid, defs]) => (
+            <details key={gid} className="filter-section" open={gid === 'type_filters'}>
               <summary>{GROUP_TITLES[gid] ?? gid}</summary>
               <div className="filter-body">
                 {defs.map((def) => (
@@ -241,66 +314,17 @@ export function MarketView({
         </div>
       </div>
 
-      <aside className="search-summary ornate">
-        <span className="corner" />
-        <div className="summary-head">
-          <strong>搜索摘要</strong>
-        </div>
-        <div className="summary-body">
-          <div className="summary-block">
-            <span className="summary-label">已选条件</span>
-            <div className="chip-list">
-              {chips.length === 0 && <span className="summary-value">尚未选择筛选条件</span>}
-              {chips.map((c) => (
-                <span key={c.key} className="chip">
-                  {c.label}
-                  <button
-                    onClick={() =>
-                      setFilterState((s) => {
-                        const next = { ...s }
-                        delete next[c.key]
-                        return next
-                      })
-                    }
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="summary-block">
-            <span className="summary-label">词缀逻辑</span>
-            <span className="summary-value">
-              {affixes.filter((a) => a.statId).length
-                ? `${logic.toUpperCase()}：${affixes
-                    .filter((a) => a.statId)
-                    .map((a) => a.text + (a.min ? ` ≥ ${a.min}` : ''))
-                    .join('，')}`
-                : '尚未添加词缀'}
-            </span>
-          </div>
-        </div>
-        <div className="summary-actions">
-          <button
-            className="btn ghost"
-            onClick={() => {
-              setFilterState({})
-              setAffixes([{ statId: null, text: '', en: '', min: '', max: '' }])
-              setItemName('')
-              setBaseType('')
-            }}
-          >
-            重置
-          </button>
-          <button className="btn primary" disabled={searching} onClick={() => onSearch(buildPayload(), buildSummary())}>
-            {searching ? '搜索中…' : '搜索市场'}
-          </button>
-          <div className="summary-hint">
-            快捷键 <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span>
-          </div>
-        </div>
-      </aside>
+      {/* 结果区：搜索后就地展示，无需跳转；修改条件随时可见 */}
+      <div className="market-results">
+        <ResultsView
+          lang={lang}
+          result={result}
+          error={tradeError}
+          favoredIds={favoredIds}
+          onToggleFavorite={onToggleFavorite}
+          onBuy={onBuy}
+        />
+      </div>
     </div>
   )
 }

@@ -55,3 +55,7 @@
 /* 收藏视图 */
 .stale-note { padding: 9px 12px; border: 1px solid var(--warn); border-radius: 3px; color: var(--warn); font-size: 12px; background: rgba(192, 138, 62, 0.07); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .empty-note { padding: 40px 22px; text-align: center; color: var(--muted); font-size: 13px; }
+
+/* 市场页内联结果：撑满下方剩余分栏，复用 master-detail（不再整页跳转） */
+.market-results .result-layout { height: 100%; padding: 0; }
+.market-results .empty-note { padding: 28px 22px; }

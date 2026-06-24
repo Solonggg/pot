@@ -143,7 +143,7 @@ export default function App(): JSX.Element {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && view === 'market') {
-        const btn = document.querySelector<HTMLButtonElement>('.summary-actions .btn.primary')
+        const btn = document.querySelector<HTMLButtonElement>('.search-bar .btn.primary')
         btn?.click()
       }
     }
@@ -236,7 +236,20 @@ export default function App(): JSX.Element {
               <i />
             </div>
           </div>
-          {view === 'market' && <MarketView lang={lang} statRows={effectiveStats} onSearch={s.runSearch} searching={s.searching} prefill={s.prefill} />}
+          {view === 'market' && (
+            <MarketView
+              lang={lang}
+              statRows={effectiveStats}
+              onSearch={s.runSearch}
+              searching={s.searching}
+              prefill={s.prefill}
+              result={result}
+              tradeError={s.tradeError}
+              favoredIds={favoredIds}
+              onToggleFavorite={s.toggleFavorite}
+              onBuy={s.setBuyItem}
+            />
+          )}
           {view === 'results' && (
             <ResultsView lang={lang} result={result} error={s.tradeError} favoredIds={favoredIds} onToggleFavorite={s.toggleFavorite} onBuy={s.setBuyItem} />
           )}

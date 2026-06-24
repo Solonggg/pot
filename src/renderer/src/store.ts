@@ -157,15 +157,14 @@ export const useAppStore = create<AppState>((set, get) => ({
         tradeError: {
           code: 'HTTP',
           message: `官方市场接口的物品名/基底类型仅支持英文（如 Composite Bow），"${cjkField}"无法检索。中文条件请改用词缀输入（支持简中/繁中）。`
-        },
-        view: 'results'
+        }
       })
       return
     }
     set({ searching: true, tradeError: null })
     try {
       const res = await window.pot.trade.search(league, payload)
-      set({ result: res, view: 'results' })
+      set({ result: res })
       if (summary) {
         const entry = await window.pot.history.add({ league, payload, summary })
         set((s) => ({
@@ -182,7 +181,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       } catch {
         parsed = { code: 'NETWORK', message: msg || '未知错误' }
       }
-      set({ tradeError: parsed, view: 'results' })
+      set({ tradeError: parsed })
     } finally {
       set({ searching: false })
     }
