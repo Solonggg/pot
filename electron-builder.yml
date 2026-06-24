@@ -1,5 +1,7 @@
 appId: com.wangjie.pot
 productName: Pot
+# 给 .dmg 文件本身补 Finder 图标（electron-builder 默认只设卷图标）
+afterAllArtifactBuild: pipeline/apply-dmg-icon.cjs
 directories:
   output: dist
   buildResources: build
