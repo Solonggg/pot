@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { Select } from '../../components/Select'
 import { groupLabel } from '../../lexicon'
 import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../../lexicon/match'
+import { t } from '../../i18n'
 
 export interface AffixRow {
   statId: string | null
@@ -47,28 +48,28 @@ export function AffixBuilder({
     <div className="affix-builder">
       <div className="affix-head">
         <div>
-          <strong>词缀条件组</strong>
-          <span>支持简中 / 繁中 / English 检索</span>
+          <strong>{t('affix.title', lang)}</strong>
+          <span>{t('affix.subtitle', lang)}</span>
         </div>
         <div className="affix-logic">
           <Select
-            ariaLabel="条件逻辑"
+            ariaLabel={t('affix.logicAria', lang)}
             style={{ width: 110 }}
             value={logic}
             onChange={(v) => setLogic(v as StatLogic)}
             options={[
-              { value: 'and', label: 'AND 全部' },
-              { value: 'not', label: 'NOT 排除' },
-              { value: 'count', label: 'COUNT 计数' },
+              { value: 'and', label: t('affix.logicAnd', lang) },
+              { value: 'not', label: t('affix.logicNot', lang) },
+              { value: 'count', label: t('affix.logicCount', lang) },
             ]}
           />
           {logic === 'count' && (
             <label className="affix-count-min">
-              命中 ≥
+              {t('affix.countMin', lang)}
               <input
                 className="input"
                 style={{ width: 56 }}
-                aria-label="至少命中条数"
+                aria-label={t('affix.countMinAria', lang)}
                 inputMode="numeric"
                 value={countMin}
                 onChange={(e) => setCountMin(e.target.value.replace(/[^\d]/g, ''))}
@@ -84,7 +85,7 @@ export function AffixBuilder({
               <div className="affix-input-wrap">
                 <input
                   className="input"
-                  placeholder="输入词缀，如：增加物理伤害 / increased physical damage"
+                  placeholder={t('affix.placeholder', lang)}
                   value={a.text}
                   onFocus={() => {
                     setFocusIdx(i)
@@ -119,11 +120,11 @@ export function AffixBuilder({
                   </div>
                 )}
               </div>
-              <input className="input" placeholder="最小值" value={a.min} onChange={(e) => update(i, { min: e.target.value })} />
-              <input className="input" placeholder="最大值" value={a.max} onChange={(e) => update(i, { max: e.target.value })} />
+              <input className="input" placeholder={t('market.min', lang)} value={a.min} onChange={(e) => update(i, { min: e.target.value })} />
+              <input className="input" placeholder={t('market.max', lang)} value={a.max} onChange={(e) => update(i, { max: e.target.value })} />
               <button
                 className="icon-btn"
-                aria-label="删除词缀"
+                aria-label={t('affix.remove', lang)}
                 onClick={() => affixes.length > 1 && setAffixes(affixes.filter((_, j) => j !== i))}
               >
                 ×
@@ -134,7 +135,7 @@ export function AffixBuilder({
             className="btn small ghost add-affix"
             onClick={() => setAffixes([...affixes, { statId: null, text: '', en: '', min: '', max: '' }])}
           >
-            + 添加词缀
+            {t('affix.add', lang)}
           </button>
         </div>
       </div>

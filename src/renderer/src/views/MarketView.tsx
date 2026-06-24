@@ -7,17 +7,9 @@ import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared
 import { ItemInput } from './market/ItemInput'
 import { AffixBuilder, type AffixRow, type StatLogic } from './market/AffixBuilder'
 import { ResultsView } from './ResultsView'
+import { t } from '../i18n'
 
-/** 筛选分区显示名（官方真实 7 个 group id → 中文，与 lexicon.db filters_meta 对照） */
-const GROUP_TITLES: Record<string, string> = {
-  type_filters: '物品类别与稀有度',
-  equipment_filters: '装备属性',
-  req_filters: '等级与属性需求',
-  map_filters: '换界石与地图',
-  misc_filters: '杂项',
-  trade_filters: '交易筛选',
-  status_filters: '卖家状态'
-}
+/** 筛选分区显示名已移至 i18n：market.group.<gid>（与 lexicon.db filters_meta 对照） */
 
 /** 固定三列分配：按展开后字段数均衡，分类位置固定，展开只影响本列、不跨列跳动 */
 const COLUMN_GROUPS: string[][] = [
@@ -68,6 +60,9 @@ export function MarketView({
   const [countMin, setCountMin] = useState('1')
   const [itemName, setItemName] = useState('')
   const [baseType, setBaseType] = useState('')
+  // 中英标点差异（摘要/已选条件拼接用）
+  const colon = lang === 'en' ? ': ' : '：'
+  const sep = lang === 'en' ? ', ' : '，'
 
   // 回填：payload 反解析为表单状态
   useEffect(() => {
@@ -95,9 +90,9 @@ export function MarketView({
       rows.push({ statId: f.id, text: display as string, en: row[2], min: f.value?.min != null ? String(f.value.min) : '', max: f.value?.max != null ? String(f.value.max) : '' })
     }
     setAffixes(rows.length ? rows : [{ statId: null, text: '', en: '', min: '', max: '' }])
-    const t = stats[0]?.type
-    setLogic(t === 'count' ? 'count' : t === 'not' ? 'not' : 'and')
-    setCountMin(t === 'count' && stats[0]?.value?.min != null ? String(stats[0].value.min) : '1')
+    const logicType = stats[0]?.type
+    setLogic(logicType === 'count' ? 'count' : logicType === 'not' ? 'not' : 'and')
+    setCountMin(logicType === 'count' && stats[0]?.value?.min != null ? String(stats[0].value.min) : '1')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill?.nonce])
 
@@ -130,13 +125,13 @@ export function MarketView({
       const title = pick(lang, def.en, def.tw, def.cn)
       if (v.option) {
         const opt = def.options?.find((o) => o.id === v.option)
-        if (opt) out.push({ key: fid, label: `${title}：${pick(lang, opt.en, opt.tw, opt.cn)}` })
+        if (opt) out.push({ key: fid, label: `${title}${colon}${pick(lang, opt.en, opt.tw, opt.cn)}` })
       } else if (v.min || v.max) {
         out.push({ key: fid, label: `${title} ${v.min || '0'}–${v.max || '∞'}` })
       }
     }
     return out
-  }, [filterState, lang])
+  }, [filterState, lang, colon])
 
   const buildPayload = (): SearchPayload => {
     const groupFilters: Record<string, { filters: Record<string, unknown> }> = {}
@@ -186,15 +181,15 @@ export function MarketView({
     if (baseType.trim()) parts.push(baseType.trim())
     parts.push(...chips.map((c) => c.label))
     const named = affixes.filter((a) => a.statId)
-    const prefix = logic === 'not' ? '排除：' : logic === 'count' ? `命中≥${Number(countMin) || 1}：` : ''
+    const prefix = logic === 'not' ? t('market.summaryExclude', lang) : logic === 'count' ? t('market.summaryCount', lang, { n: Number(countMin) || 1 }) : ''
     for (const a of named) parts.push(prefix + a.text + (a.min ? ` ≥ ${a.min}` : ''))
-    return parts.join('，') || '无条件搜索'
+    return parts.join(sep) || t('market.noCondition', lang)
   }
 
   const namedAffixes = affixes.filter((a) => a.statId)
   const enabledCount = chips.length + namedAffixes.length
   const affixSummary = namedAffixes.length
-    ? `${logic.toUpperCase()}：${namedAffixes.map((a) => a.text + (a.min ? ` ≥ ${a.min}` : '')).join('，')}`
+    ? `${logic.toUpperCase()}${colon}${namedAffixes.map((a) => a.text + (a.min ? ` ≥ ${a.min}` : '')).join(sep)}`
     : ''
   const resetAll = (): void => {
     setFilterState({ status: { option: 'securable' } })
@@ -210,16 +205,16 @@ export function MarketView({
         <span className="corner" />
         <div className="search-bar-info">
           <div className="search-bar-head">
-            <strong>搜索条件</strong>
-            <span className="enabled-count">{enabledCount} 项已启用</span>
+            <strong>{t('market.searchConditions', lang)}</strong>
+            <span className="enabled-count">{t('market.enabledCount', lang, { n: enabledCount })}</span>
           </div>
           <div className="chip-list">
-            {enabledCount === 0 && <span className="summary-value faint">尚未选择条件，下方构建后点「搜索市场」</span>}
+            {enabledCount === 0 && <span className="summary-value faint">{t('market.emptyHint', lang)}</span>}
             {chips.map((c) => (
               <span key={c.key} className="chip">
                 {c.label}
                 <button
-                  aria-label="移除条件"
+                  aria-label={t('market.removeCondition', lang)}
                   onClick={() =>
                     setFilterState((s) => {
                       const next = { ...s }
@@ -240,10 +235,10 @@ export function MarketView({
             <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span>
           </span>
           <button className="btn ghost" onClick={resetAll}>
-            重置
+            {t('market.reset', lang)}
           </button>
           <button className="btn primary" disabled={searching} onClick={() => onSearch(buildPayload(), buildSummary())}>
-            {searching ? '搜索中…' : '搜索市场'}
+            {searching ? t('market.searching', lang) : t('market.search', lang)}
           </button>
         </div>
       </div>
@@ -253,17 +248,17 @@ export function MarketView({
         <div className="filters">
           <div className="base-row">
             <div className="field-row">
-              <label>物品名称</label>
+              <label>{t('market.itemName', lang)}</label>
               <ItemInput
                 field="name"
                 lang={lang}
-                placeholder="传奇物品名，支持中文（如：猎首）"
+                placeholder={t('market.itemNamePlaceholder', lang)}
                 value={itemName}
                 onChange={setItemName}
               />
             </div>
             <div className="field-row">
-              <label>卖家状态</label>
+              <label>{t('market.sellerStatus', lang)}</label>
               <Select
                 className="select"
                 value={filterState['status']?.option ?? 'securable'}
@@ -279,7 +274,7 @@ export function MarketView({
                 if (!defs) return null
                 return (
                   <details key={gid} className="filter-section" open={gid === 'type_filters'}>
-                    <summary>{GROUP_TITLES[gid] ?? gid}</summary>
+                    <summary>{t(`market.group.${gid}`, lang)}</summary>
                     <div className="filter-body">
                       {defs.map((def) => (
                         <div key={def.id} className="field-row">
@@ -290,7 +285,7 @@ export function MarketView({
                               value={filterState[def.id]?.option ?? ''}
                               onChange={(v) => setField(def.id, { option: v || undefined })}
                               options={[
-                                { value: '', label: '任意' },
+                                { value: '', label: t('market.any', lang) },
                                 ...def.options.map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) })),
                               ]}
                             />
@@ -298,14 +293,14 @@ export function MarketView({
                             <div className="range-row">
                               <input
                                 className="input"
-                                placeholder="最小"
+                                placeholder={t('market.min', lang)}
                                 value={filterState[def.id]?.min ?? ''}
                                 onChange={(e) => setField(def.id, { min: e.target.value })}
                               />
                               <span>—</span>
                               <input
                                 className="input"
-                                placeholder="最大"
+                                placeholder={t('market.max', lang)}
                                 value={filterState[def.id]?.max ?? ''}
                                 onChange={(e) => setField(def.id, { max: e.target.value })}
                               />

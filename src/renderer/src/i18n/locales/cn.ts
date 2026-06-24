@@ -69,7 +69,44 @@ const cn: Record<string, string> = {
   'view.fx.title': '特效屏蔽',
   'view.fx.subtitle': '技能与环境特效精简（规划中）',
   'view.settings.title': '账号与设置',
-  'view.settings.subtitle': '登录、默认偏好与本地数据边界'
+  'view.settings.subtitle': '登录、默认偏好与本地数据边界',
+
+  // —— 查价页 MarketView ——
+  'market.group.type_filters': '物品类别与稀有度',
+  'market.group.equipment_filters': '装备属性',
+  'market.group.req_filters': '等级与属性需求',
+  'market.group.map_filters': '换界石与地图',
+  'market.group.misc_filters': '杂项',
+  'market.group.trade_filters': '交易筛选',
+  'market.searchConditions': '搜索条件',
+  'market.enabledCount': '{n} 项已启用',
+  'market.emptyHint': '尚未选择条件，下方构建后点「搜索市场」',
+  'market.removeCondition': '移除条件',
+  'market.reset': '重置',
+  'market.searching': '搜索中…',
+  'market.search': '搜索市场',
+  'market.itemName': '物品名称',
+  'market.sellerStatus': '卖家状态',
+  'market.itemNamePlaceholder': '传奇物品名，支持中文（如：猎首）',
+  'market.any': '任意',
+  'market.min': '最小',
+  'market.max': '最大',
+  'market.noCondition': '无条件搜索',
+  'market.summaryExclude': '排除：',
+  'market.summaryCount': '命中≥{n}：',
+
+  // —— 词缀条件组 AffixBuilder ——
+  'affix.title': '词缀条件组',
+  'affix.subtitle': '支持简中 / 繁中 / English 检索',
+  'affix.logicAnd': 'AND 全部',
+  'affix.logicNot': 'NOT 排除',
+  'affix.logicCount': 'COUNT 计数',
+  'affix.countMin': '命中 ≥',
+  'affix.countMinAria': '至少命中条数',
+  'affix.placeholder': '输入词缀，如：增加物理伤害 / increased physical damage',
+  'affix.remove': '删除词缀',
+  'affix.add': '+ 添加词缀',
+  'affix.logicAria': '条件逻辑'
 }
 
 export default cn

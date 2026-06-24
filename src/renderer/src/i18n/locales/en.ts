@@ -67,7 +67,44 @@ const en: Record<string, string> = {
   'view.fx.title': 'Effect Filtering',
   'view.fx.subtitle': 'Skill & ambient effect trimming (planned)',
   'view.settings.title': 'Account & Settings',
-  'view.settings.subtitle': 'Login, default preferences & local data boundary'
+  'view.settings.subtitle': 'Login, default preferences & local data boundary',
+
+  // —— Market view ——
+  'market.group.type_filters': 'Type & Rarity',
+  'market.group.equipment_filters': 'Equipment Stats',
+  'market.group.req_filters': 'Level & Attribute Reqs',
+  'market.group.map_filters': 'Waystones & Maps',
+  'market.group.misc_filters': 'Misc',
+  'market.group.trade_filters': 'Trade Filters',
+  'market.searchConditions': 'Search Conditions',
+  'market.enabledCount': '{n} enabled',
+  'market.emptyHint': 'No conditions yet — build below, then hit Search Market.',
+  'market.removeCondition': 'Remove condition',
+  'market.reset': 'Reset',
+  'market.searching': 'Searching…',
+  'market.search': 'Search Market',
+  'market.itemName': 'Item Name',
+  'market.sellerStatus': 'Seller Status',
+  'market.itemNamePlaceholder': 'Unique item name (Chinese supported)',
+  'market.any': 'Any',
+  'market.min': 'Min',
+  'market.max': 'Max',
+  'market.noCondition': 'No conditions',
+  'market.summaryExclude': 'Exclude: ',
+  'market.summaryCount': 'Hits ≥{n}: ',
+
+  // —— Affix conditions ——
+  'affix.title': 'Affix Conditions',
+  'affix.subtitle': 'Search in Simplified / Traditional Chinese & English',
+  'affix.logicAnd': 'AND all',
+  'affix.logicNot': 'NOT exclude',
+  'affix.logicCount': 'COUNT',
+  'affix.countMin': 'Hits ≥',
+  'affix.countMinAria': 'Minimum hit count',
+  'affix.placeholder': 'Enter an affix, e.g. increased physical damage',
+  'affix.remove': 'Remove affix',
+  'affix.add': '+ Add affix',
+  'affix.logicAria': 'Condition logic'
 }
 
 export default en
