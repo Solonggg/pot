@@ -1,18 +1,65 @@
 /**
- * 繁中文案：由简中经 OpenCC 直译生成（key 与 cn.ts 一致）。
- * 个别用词需校准时在 overrides 里逐条覆盖，不必整表手维护。
+ * 繁中文案（key 与 cn.ts 一致），独立静态维护。
+ * 初稿由 pipeline/build-i18n-tw.mjs 经 OpenCC 直译生成；之后可在本文件直接手工校准（重跑脚本会保留已有值）。
  * author: wangjie
  */
-import * as OpenCC from 'opencc-js'
-import cn from './cn'
-
-const s2t = OpenCC.Converter({ from: 'cn', to: 'tw' })
-
-/** 台繁惯用词覆盖（OpenCC 直译不贴的逐条修正） */
-const overrides: Record<string, string> = {}
-
-const tw: Record<string, string> = Object.fromEntries(
-  Object.entries(cn).map(([k, v]) => [k, overrides[k] ?? s2t(v)])
-)
+const tw: Record<string, string> = {
+  'results.empty': '尚未執行搜索，請先在市場搜索構建條件。',
+  'results.noMatch': '沒有符合條件的在售物品，試著放寬篩選條件。',
+  'results.summary': '共 {total} 條，已取回 {fetched} 條',
+  'results.cached': '（緩存）',
+  'results.retryAfter': '（約 {sec} 秒後可重試）',
+  'item.online': '在線',
+  'item.afk': '暫離',
+  'item.offline': '離線',
+  'item.ilvl': '物品等級',
+  'item.unpriced': '未標價',
+  'item.requirements': '需求',
+  'item.copyWhisper': '複製私聊',
+  'item.copied': '已複製',
+  'item.buy': '進入遊戲購買',
+  'item.buyLocked': '購買交接將在 G8 提供',
+  'item.fav': '收藏',
+  'item.unfav': '取消收藏',
+  'item.listedAt': '{time}上架',
+  'mod.prefixTier': '前綴 T{n}',
+  'mod.suffixTier': '後綴 T{n}',
+  'time.justNow': '剛剛',
+  'time.minutesAgo': '{n} 分鐘前',
+  'time.hoursAgo': '{n} 小時前',
+  'time.daysAgo': '{n} 天前',
+  'app.workspace': '工作區',
+  'app.serviceOk': '官方市場服務正常',
+  'app.league': '聯盟',
+  'app.appName': 'Path of Exile 2 工具',
+  'app.langSwitch': '顯示語言',
+  'app.min': '最小化',
+  'app.max': '最大化',
+  'app.close': '關閉',
+  'app.devBuild': '開發版',
+  'view.market.title': '市場搜索',
+  'view.market.subtitle': '覆蓋官網全部篩選條件，支持簡中 / 繁中 / English 檢索',
+  'view.results.title': '搜索結果',
+  'view.results.subtitle': '',
+  'view.results.subtitleDynamic': '{league}（{total} 條結果）',
+  'view.prices.title': '實時物價',
+  'view.prices.subtitle': '通貨與暗金物品行情，當前價 + 7 天趨勢（數據來自 poe2scout）',
+  'view.history.title': '搜索歷史',
+  'view.history.subtitle': '最近 50 次搜索條件，一鍵複製回市場搜索',
+  'view.favorites.title': '我的收藏',
+  'view.favorites.subtitle': '物品快照本地保存，價格與在售狀態可能已變化',
+  'view.regex.title': '正則工具',
+  'view.regex.subtitle': '為遊戲內商店 / 市場 / 倉庫搜索框生成最短高亮正則',
+  'view.patches.title': '官方補丁',
+  'view.patches.subtitle': '官方公告與原文入口',
+  'view.lexicon.title': '詞庫工作臺',
+  'view.lexicon.subtitle': '本地多語言詞綴庫，你的校準不會因應用更新丟失',
+  'view.l10n.title': '漢化補丁',
+  'view.l10n.subtitle': '遊戲客戶端簡中化（規劃中）',
+  'view.fx.title': '特效屏蔽',
+  'view.fx.subtitle': '技能與環境特效精簡（規劃中）',
+  'view.settings.title': '賬號與設置',
+  'view.settings.subtitle': '登錄、默認偏好與本地數據邊界'
+}
 
 export default tw
