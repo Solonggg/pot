@@ -1,5 +1,7 @@
 appId: com.wangjie.pot
 productName: Pot
+# 给 Windows 主程序 Pot.exe 注入图标（resedit，无需 wine）
+afterPack: pipeline/apply-win-icon.cjs
 # 给 .dmg 文件本身补 Finder 图标（electron-builder 默认只设卷图标）
 afterAllArtifactBuild: pipeline/apply-dmg-icon.cjs
 directories:
