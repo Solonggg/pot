@@ -4,6 +4,7 @@ import { lexicon } from '../lexicon'
 import type { DisplayLang, StatSuggestion } from '../lexicon/match'
 import { buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
 import { AffixPicker } from './regex/AffixPicker'
+import { t } from '../i18n'
 
 /** 游戏客户端语言（决定语料与生成文本；PoE2 客户端仅英文/繁中） */
 type ClientLang = 'en' | 'tw'
@@ -24,8 +25,8 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     const col = clientLang === 'en' ? 2 : 3
     const out: string[] = []
     for (const r of lexicon.stats) {
-      const t = r[col] as string | null
-      if (t) out.push(t)
+      const txt = r[col] as string | null
+      if (txt) out.push(txt)
     }
     return out
   }, [clientLang])
@@ -63,46 +64,46 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     <div className="regex-layout">
       <div className="regex-left">
         <div className="regex-panel">
-          <h4>高亮词缀</h4>
-          <div className="hint">物品含任一词缀即被游戏搜索框高亮；支持简中 / 繁中 / English 检索词缀</div>
-          <AffixPicker lang={lang} onPick={addTo('hi')} placeholder="搜索要高亮的词缀，如：先祖之灵 / maximum Life" />
+          <h4>{t('regex.highlightTitle', lang)}</h4>
+          <div className="hint">{t('regex.highlightHint', lang)}</div>
+          <AffixPicker lang={lang} onPick={addTo('hi')} placeholder={t('regex.highlightPlaceholder', lang)} />
           <div className="group-chip-list">
-            {highlights.length === 0 && <span className="regex-empty">尚未添加</span>}
-            {result.tokens.map((t) => (
-              <span key={t.text} className="regex-chip">
-                {t.text}
-                {t.token && <span className="tk">{t.token}</span>}
-                {t.collisions.length > 0 && (
-                  <span className="collide" title={`该片段还会高亮：\n${t.collisions.slice(0, 8).join('\n')}${t.collisions.length > 8 ? '\n…' : ''}`}>
-                    +{t.collisions.length}
+            {highlights.length === 0 && <span className="regex-empty">{t('regex.empty', lang)}</span>}
+            {result.tokens.map((tk) => (
+              <span key={tk.text} className="regex-chip">
+                {tk.text}
+                {tk.token && <span className="tk">{tk.token}</span>}
+                {tk.collisions.length > 0 && (
+                  <span className="collide" title={`${t('regex.collisionTitle', lang)}\n${tk.collisions.slice(0, 8).join('\n')}${tk.collisions.length > 8 ? '\n…' : ''}`}>
+                    +{tk.collisions.length}
                   </span>
                 )}
-                <button onClick={() => setHighlights(highlights.filter((x) => x !== t.text))}>×</button>
+                <button onClick={() => setHighlights(highlights.filter((x) => x !== tk.text))}>×</button>
               </span>
             ))}
           </div>
         </div>
 
         <div className="regex-panel">
-          <h4>排除词缀</h4>
-          <div className="hint">含排除词缀的物品不会被高亮（生成 !token）</div>
-          <AffixPicker lang={lang} onPick={addTo('ex')} placeholder="搜索要排除的词缀" />
+          <h4>{t('regex.excludeTitle', lang)}</h4>
+          <div className="hint">{t('regex.excludeHint', lang)}</div>
+          <AffixPicker lang={lang} onPick={addTo('ex')} placeholder={t('regex.excludePlaceholder', lang)} />
           <div className="group-chip-list">
-            {excludes.length === 0 && <span className="regex-empty">尚未添加</span>}
-            {result.excludeTokens.map((t) => (
-              <span key={t.text} className="regex-chip exclude">
-                {t.text}
-                {t.token && <span className="tk">!{t.token}</span>}
-                <button onClick={() => setExcludes(excludes.filter((x) => x !== t.text))}>×</button>
+            {excludes.length === 0 && <span className="regex-empty">{t('regex.empty', lang)}</span>}
+            {result.excludeTokens.map((tk) => (
+              <span key={tk.text} className="regex-chip exclude">
+                {tk.text}
+                {tk.token && <span className="tk">!{tk.token}</span>}
+                <button onClick={() => setExcludes(excludes.filter((x) => x !== tk.text))}>×</button>
               </span>
             ))}
           </div>
         </div>
 
         <div className="regex-panel regex-preview">
-          <h4>测试预览</h4>
-          <div className="hint">粘贴物品文本（游戏内 Ctrl+C），命中行按游戏内高亮效果显示</div>
-          <textarea value={previewText} onChange={(e) => setPreviewText(e.target.value)} placeholder="粘贴物品词缀文本测试匹配效果" />
+          <h4>{t('regex.previewTitle', lang)}</h4>
+          <div className="hint">{t('regex.previewHint', lang)}</div>
+          <textarea value={previewText} onChange={(e) => setPreviewText(e.target.value)} placeholder={t('regex.previewPlaceholder', lang)} />
           {preview && (
             <>
               <div className="preview-lines">
@@ -113,9 +114,9 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
                 ))}
               </div>
               {preview.excluded ? (
-                <div className="preview-excluded">该物品命中排除词缀，游戏内不会被高亮。</div>
+                <div className="preview-excluded">{t('regex.previewExcluded', lang)}</div>
               ) : preview.lines.some((l) => l.hit) ? (
-                <div className="preview-ok">该物品会被高亮。</div>
+                <div className="preview-ok">{t('regex.previewOk', lang)}</div>
               ) : null}
             </>
           )}
@@ -124,28 +125,28 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
 
       <aside className="regex-panel regex-output-panel ornate">
         <span className="corner" />
-        <h4>游戏搜索串</h4>
+        <h4>{t('regex.outputTitle', lang)}</h4>
         <div className="regex-add-row" style={{ gridTemplateColumns: '90px 1fr', marginBottom: 10 }}>
-          <label style={{ alignSelf: 'center', color: 'var(--muted)', fontSize: 12 }}>客户端语言</label>
+          <label style={{ alignSelf: 'center', color: 'var(--muted)', fontSize: 12 }}>{t('regex.clientLang', lang)}</label>
           <Select
             className="select"
-            ariaLabel="客户端语言"
+            ariaLabel={t('regex.clientLang', lang)}
             value={clientLang}
             onChange={(v) => setClientLang(v as ClientLang)}
             options={[
-              { value: 'en', label: 'English 客户端' },
-              { value: 'tw', label: '繁中客户端' },
+              { value: 'en', label: t('regex.clientEn', lang) },
+              { value: 'tw', label: t('regex.clientTw', lang) },
             ]}
           />
         </div>
-        <div className={`regex-output${result.output ? '' : ' empty'}`}>{result.output || '添加词缀后生成'}</div>
+        <div className={`regex-output${result.output ? '' : ' empty'}`}>{result.output || t('regex.outputEmpty', lang)}</div>
         <div className="regex-meta">
           <span className={`regex-count${result.overLimit ? ' over' : ''}`}>
             <b>{result.length}</b> / {GAME_SEARCH_LIMIT}
-            {result.overLimit ? ' 超出游戏上限' : ''}
+            {result.overLimit ? t('regex.overLimit', lang) : ''}
           </span>
           <button className="btn primary small" disabled={!result.output} onClick={copy}>
-            {copied ? '已复制' : '复制'}
+            {copied ? t('item.copied', lang) : t('regex.copy', lang)}
           </button>
         </div>
       </aside>

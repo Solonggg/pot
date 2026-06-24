@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { PatchEntry } from '@shared/patches'
 import type { TranslatorTool } from '@shared/auth'
+import { useT } from '../i18n'
 
 /** 官方补丁：master-detail + 原文/译文 tab（design-spec §9.3） */
 export function PatchesView({
@@ -20,15 +21,16 @@ export function PatchesView({
   translateError: string | null
   translator: TranslatorTool
 }): JSX.Element {
+  const t = useT()
   const [activeIdx, setActiveIdx] = useState(0)
   const [tab, setTab] = useState<'cn' | 'en'>('cn')
 
   if (patches.length === 0) {
     return (
       <div className="empty-note">
-        暂无补丁数据。
+        {t('patches.empty')}
         <button className="btn small" style={{ marginLeft: 10 }} disabled={refreshing} onClick={onRefresh}>
-          {refreshing ? '刷新中…' : '从官方论坛拉取'}
+          {refreshing ? t('patches.refreshing') : t('patches.fetchFromForum')}
         </button>
       </div>
     )
@@ -47,7 +49,7 @@ export function PatchesView({
             <span className="patch-date">{p.date?.replace(/,.*$/, '') ?? ''}</span>
             <h3>
               {p.title}
-              {!p.htmlCn && <span className="patch-new-tag">原文</span>}
+              {!p.htmlCn && <span className="patch-new-tag">{t('patches.original')}</span>}
             </h3>
           </button>
         ))}
@@ -62,14 +64,14 @@ export function PatchesView({
           </div>
           <div className="patch-tabs">
             <button className={showTab === 'cn' ? 'active' : ''} disabled={!hasCn} onClick={() => setTab('cn')}>
-              译文
+              {t('patches.translation')}
             </button>
             <button className={showTab === 'en' ? 'active' : ''} onClick={() => setTab('en')}>
-              原文
+              {t('patches.original')}
             </button>
             {!hasCn &&
               (translatingId === active.threadId ? (
-                <span className="pending-hint">翻译中（{translator}）…</span>
+                <span className="pending-hint">{t('patches.translating', { tool: translator })}</span>
               ) : (
                 <button
                   className="btn small ghost"
@@ -77,7 +79,7 @@ export function PatchesView({
                   disabled={!!translatingId}
                   onClick={() => onTranslate(active.threadId)}
                 >
-                  用 {translator} 翻译
+                  {t('patches.translateWith', { tool: translator })}
                 </button>
               ))}
             {translateError && translatingId === null && <span className="pending-hint">{translateError}</span>}
@@ -86,10 +88,10 @@ export function PatchesView({
           <div className="patch-body" dangerouslySetInnerHTML={{ __html: showTab === 'cn' ? active.htmlCn! : active.htmlEn }} />
           <div className="patch-actions">
             <button className="btn" onClick={() => window.open(active.url)}>
-              查看官方原文
+              {t('patches.viewOfficial')}
             </button>
             <button className="btn ghost" style={{ marginLeft: 8 }} disabled={refreshing} onClick={onRefresh}>
-              {refreshing ? '检查中…' : '检查新补丁'}
+              {refreshing ? t('patches.checking') : t('patches.checkNew')}
             </button>
           </div>
         </article>

@@ -3,6 +3,7 @@ import { ItemCard, timeAgo } from '../components/ItemCard'
 import { ResultRow } from './ResultsView'
 import type { DisplayLang } from '../lexicon/match'
 import type { FavoriteEntry } from '@shared/favorites'
+import { t } from '../i18n'
 
 /** 我的收藏：物品快照 master-detail，失效标注（design-spec §9.1） */
 export function FavoritesView({
@@ -20,7 +21,7 @@ export function FavoritesView({
   const [activeIdx, setActiveIdx] = useState(0)
 
   if (favorites.length === 0) {
-    return <div className="empty-note">还没有收藏。在搜索结果的物品详情里点星标即可收藏快照。</div>
+    return <div className="empty-note">{t('favorites.empty', lang)}</div>
   }
 
   const active = favorites[Math.min(activeIdx, favorites.length - 1)]
@@ -29,9 +30,7 @@ export function FavoritesView({
     <div className="result-layout">
       <div className="result-list-panel">
         <div className="rate-note">
-          <span>
-            共 <strong>{favorites.length}</strong> 条收藏快照
-          </span>
+          <span>{t('favorites.count', lang, { n: favorites.length })}</span>
         </div>
         <div className="result-rows">
           {favorites.map((f, i) => (
@@ -41,22 +40,20 @@ export function FavoritesView({
               item={f.item}
               active={i === activeIdx}
               onClick={() => setActiveIdx(i)}
-              meta={`收藏于 ${timeAgo(f.createdAt)}`}
+              meta={t('favorites.favoritedAt', lang, { time: timeAgo(f.createdAt, lang) })}
             />
           ))}
         </div>
       </div>
       <div className="item-detail-col">
         <div className="stale-note" style={{ maxWidth: 520, margin: '0 auto 10px' }}>
-          <span>
-            收藏于 {timeAgo(active.createdAt)}（{active.league}），价格与在售状态可能已变化。
-          </span>
+          <span>{t('favorites.staleNote', lang, { time: timeAgo(active.createdAt, lang), league: active.league })}</span>
           <span style={{ display: 'flex', gap: 6 }}>
             <button className="btn small primary" onClick={() => onCopyToSearch(active.item)}>
-              复制到市场搜索
+              {t('favorites.copyToSearch', lang)}
             </button>
             <button className="btn small" onClick={() => onRemove(active.id)}>
-              移除收藏
+              {t('favorites.remove', lang)}
             </button>
           </span>
         </div>

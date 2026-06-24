@@ -6,7 +6,7 @@ import { HistoryView } from './views/HistoryView'
 import { LexiconView } from './views/LexiconView'
 import { PatchesView } from './views/PatchesView'
 import { PricesView } from './views/PricesView'
-import { PlannedView, type PlannedModule } from './views/PlannedView'
+import { PlannedView } from './views/PlannedView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
@@ -98,30 +98,6 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
 
 const POE2_LEAGUES = lexicon.leagues.filter((l) => l.realm === 'poe2')
 
-/** 预留模块规划内容（汉化补丁 / 特效屏蔽） */
-const PLANNED_MODULES: Record<'l10n' | 'fx', PlannedModule> = {
-  l10n: {
-    intro: 'PoE2 客户端仅提供英文与繁中。本模块将基于自建词库（繁中 + 你的本地校准）生成简中文本补丁，应用到游戏客户端。',
-    features: [
-      '自动定位游戏安装目录，备份原始文本资源',
-      '基于词库 OpenCC 直译 + 词库工作台校准生成简中文本',
-      '游戏版本更新后检测失效并一键重新生成',
-      '一键还原官方原始文件'
-    ],
-    risk: '修改游戏文件不在 GGG 官方支持范围内，存在账号风险；功能开放前会明确知情确认，且默认不启用。'
-  },
-  fx: {
-    intro: '高频刷图场景下技能与环境特效过载，影响能见度与帧率。本模块将提供特效精简与屏蔽方案。',
-    features: [
-      '按分类开关：地面特效 / 技能粒子 / 环境光效 / 尸体残留',
-      '社区验证的预设方案（能见度优先 / 性能优先）',
-      '一键还原官方原始文件',
-      '游戏版本更新后自动检测失效'
-    ],
-    risk: '修改游戏文件不在 GGG 官方支持范围内，存在账号风险；功能开放前会明确知情确认，且默认不启用。'
-  }
-}
-
 export default function App(): JSX.Element {
   const s = useAppStore()
   const { view, lang, league, result } = s
@@ -156,7 +132,7 @@ export default function App(): JSX.Element {
         <div className="title-context">
           <strong>{t(`view.${view}.title`, lang)}</strong> · {t('app.appName', lang)}
         </div>
-        <div className="window-actions" aria-label="窗口控制">
+        <div className="window-actions" aria-label={t('app.windowControls', lang)}>
           <button aria-label={t('app.min', lang)} onClick={() => window.pot.window.action('minimize')}>
             —
           </button>
@@ -171,7 +147,7 @@ export default function App(): JSX.Element {
 
       <aside className="sidebar">
         <div className="sidebar-label">{t('app.workspace', lang)}</div>
-        <nav aria-label="主导航">
+        <nav aria-label={t('app.mainNav', lang)}>
           {NAV_VIEWS.map((key) => {
             const activeKey = view === 'results' ? 'history' : view
             return (
@@ -270,8 +246,8 @@ export default function App(): JSX.Element {
             />
           )}
           {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}
-          {view === 'l10n' && <PlannedView module={PLANNED_MODULES.l10n} />}
-          {view === 'fx' && <PlannedView module={PLANNED_MODULES.fx} />}
+          {view === 'l10n' && <PlannedView moduleKey="l10n" />}
+          {view === 'fx' && <PlannedView moduleKey="fx" />}
           {view === 'lexicon' && <LexiconView overrides={s.overrides} onSave={s.saveOverride} onRemove={s.removeOverride} />}
         </section>
         <PurchaseDrawer lang={lang} item={s.buyItem} open={!!s.buyItem} onClose={() => s.setBuyItem(null)} />

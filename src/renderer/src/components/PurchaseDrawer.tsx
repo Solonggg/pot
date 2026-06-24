@@ -4,6 +4,7 @@ import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import type { TradeItem } from '@shared/trade'
 import type { HandoffResult } from '@shared/auth'
+import { t } from '../i18n'
 
 /** 购买交接抽屉（保底方案，design-spec 抽屉规格）：复制定位信息 + 聚焦游戏窗口 + 步骤指引 */
 export function PurchaseDrawer({
@@ -29,74 +30,75 @@ export function PurchaseDrawer({
   return (
     <>
       <div className={`drawer-backdrop${open ? ' open' : ''}`} onClick={onClose} />
-      <aside className={`purchase-drawer${open ? ' open' : ''}`} aria-hidden={!open} aria-label="游戏内购买">
+      <aside className={`purchase-drawer${open ? ' open' : ''}`} aria-hidden={!open} aria-label={t('purchase.aria', lang)}>
         <div className="drawer-head">
-          <strong>在游戏内完成购买</strong>
-          <button className="icon-btn" onClick={onClose} aria-label="关闭">
+          <strong>{t('purchase.title', lang)}</strong>
+          <button className="icon-btn" onClick={onClose} aria-label={t('purchase.close', lang)}>
             ×
           </button>
         </div>
         <div className="drawer-content">
           <div className="handoff-notice">
-            <strong>最终购买将在 Path of Exile 2 中完成。</strong>
+            <strong>{t('purchase.noticeTitle', lang)}</strong>
             <br />
-            请先启动游戏并进入对应联盟；Pot 不会扣款、确认交易或自动操作角色。
+            {t('purchase.noticeDesc', lang)}
           </div>
           <div className="handoff-grid">
             <div className="handoff-row">
-              <span>物品</span>
+              <span>{t('purchase.item', lang)}</span>
               <span className={item.rarity === 'rare' ? 'rare' : ''}>{item.name || item.baseType}</span>
             </div>
             <div className="handoff-row">
-              <span>价格</span>
+              <span>{t('purchase.price', lang)}</span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 {cur?.image && <img className="currency-icon" src={iconSrc(cur.image)} alt="" />}
-                {item.listing.price ? `${item.listing.price.amount} ${cur!.text}` : '未标价'}
+                {item.listing.price ? `${item.listing.price.amount} ${cur!.text}` : t('item.unpriced', lang)}
               </span>
             </div>
             <div className="handoff-row">
-              <span>卖家角色</span>
+              <span>{t('purchase.seller', lang)}</span>
               <span>{item.listing.seller}</span>
             </div>
             <div className="handoff-row">
-              <span>状态</span>
+              <span>{t('purchase.status', lang)}</span>
               <span className={`status-label ${item.listing.sellerStatus === 'online' ? 'online' : ''}`}>
-                卖家{item.listing.sellerStatus === 'online' ? '在线' : item.listing.sellerStatus === 'afk' ? '暂离' : '离线'}
+                {t('purchase.sellerPrefix', lang)}
+                {t(item.listing.sellerStatus === 'online' ? 'item.online' : item.listing.sellerStatus === 'afk' ? 'item.afk' : 'item.offline', lang)}
               </span>
             </div>
           </div>
           <div>
             <div className="summary-label" style={{ marginBottom: 9 }}>
-              购买步骤
+              {t('purchase.steps', lang)}
             </div>
             <div className="flow-steps">
               <div className="flow-step">
                 <i>1</i>
-                <span>检查 PoE2 客户端与当前联盟。</span>
+                <span>{t('purchase.step1', lang)}</span>
               </div>
               <div className="flow-step">
                 <i>2</i>
-                <span>点击下方按钮：定位信息进入剪贴板，游戏窗口被聚焦。</span>
+                <span>{t('purchase.step2', lang)}</span>
               </div>
               <div className="flow-step">
                 <i>3</i>
-                <span>在游戏聊天框粘贴（Ctrl+V）联系卖家，自行确认最终购买。</span>
+                <span>{t('purchase.step3', lang)}</span>
               </div>
             </div>
           </div>
           {result && (
             <div className={`handoff-result${result.gameFocused ? '' : ' partial'}`}>
-              {result.copied ? '定位信息已复制' : '该条目无私聊文本'}
-              {result.gameFocused ? '，游戏窗口已聚焦。' : '；未找到运行中的游戏窗口，请手动切换到游戏。'}
+              {result.copied ? t('purchase.resultCopied', lang) : t('purchase.resultNoWhisper', lang)}
+              {result.gameFocused ? t('purchase.resultFocused', lang) : t('purchase.resultNotFocused', lang)}
             </div>
           )}
         </div>
         <div className="drawer-actions">
           <button className="btn ghost" onClick={onClose}>
-            取消
+            {t('purchase.cancel', lang)}
           </button>
           <button className="btn primary" onClick={launch}>
-            进入游戏购买
+            {t('item.buy', lang)}
           </button>
         </div>
       </aside>

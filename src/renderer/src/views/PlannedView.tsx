@@ -1,25 +1,22 @@
-/** 预留模块占位视图：说明规划范围与风险，功能开发中 */
-export interface PlannedModule {
-  intro: string
-  features: string[]
-  risk: string | null
-}
+/** 预留模块占位视图：说明规划范围与风险，功能开发中（文案见 i18n planned.*） */
+import { useT } from '../i18n'
 
-export function PlannedView({ module }: { module: PlannedModule }): JSX.Element {
+export function PlannedView({ moduleKey }: { moduleKey: 'l10n' | 'fx' }): JSX.Element {
+  const t = useT()
   return (
     <div className="planned-layout">
       <div className="regex-panel">
-        <h4>模块规划</h4>
-        <p className="planned-intro">{module.intro}</p>
+        <h4>{t('planned.title')}</h4>
+        <p className="planned-intro">{t(`planned.${moduleKey}.intro`)}</p>
         <ul className="planned-features">
-          {module.features.map((f, i) => (
-            <li key={i}>{f}</li>
+          {[0, 1, 2, 3].map((i) => (
+            <li key={i}>{t(`planned.${moduleKey}.feat${i}`)}</li>
           ))}
         </ul>
-        {module.risk && <div className="planned-risk">{module.risk}</div>}
+        <div className="planned-risk">{t(`planned.${moduleKey}.risk`)}</div>
         <div className="planned-state">
-          <span className="state-tag">规划中</span>
-          功能尚未开放，本页为模块入口预留。
+          <span className="state-tag">{t('planned.stateTag')}</span>
+          {t('planned.stateDesc')}
         </div>
       </div>
     </div>

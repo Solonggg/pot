@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { ItemCard } from './components/ItemCard'
 import { ResultRow } from './views/ResultsView'
 import type { SearchResult, TradeError } from '@shared/trade'
+import { t } from './i18n'
+import { useAppStore } from './store'
 
 interface OverlayState {
   phase: 'reading' | 'no-item' | 'searching' | 'done' | 'error'
@@ -16,11 +18,14 @@ interface OverlayState {
 
 /** Overlay 查价浮层（design-spec §9.2）：摘要条 + tooltip 结果卡 + 价格梯队 */
 export function OverlayRoot(): JSX.Element {
+  const lang = useAppStore((s) => s.lang)
   const [state, setState] = useState<OverlayState>({ phase: 'reading' })
   const [activeIdx, setActiveIdx] = useState(0)
 
   useEffect(() => {
     document.body.classList.add('no-grain', 'overlay-mode') // 游戏内 GPU 敏感：禁噪点 + 透明背景
+    // overlay 是独立窗口，store 默认简中；同步用户的显示语言偏好（settings 不可用则保持简中）
+    window.pot.settings?.get?.().then((cfg) => cfg?.displayLang && useAppStore.setState({ lang: cfg.displayLang }))
     window.pot.overlay.onState((s) => {
       // 阶段消息增量合并（done 不携带 item 摘要，保留 searching 阶段的）
       setState((prev) => ({ ...prev, ...(s as OverlayState) }))
@@ -40,44 +45,45 @@ export function OverlayRoot(): JSX.Element {
     <div className="overlay-shell">
       <div className="overlay-bar">
         <span className={`overlay-item-name ${state.item?.rarity ?? ''}`}>
-          {state.item ? (state.item.name || state.item.baseType) : '查价'}
+          {state.item ? (state.item.name || state.item.baseType) : t('overlay.title', lang)}
         </span>
         {state.phase === 'done' && state.matched != null && (
-          <span className="overlay-match">
-            词缀 {state.matched}/{state.total}
-          </span>
+          <span className="overlay-match">{t('overlay.match', lang, { matched: state.matched, total: state.total ?? 0 })}</span>
         )}
-        <button className="icon-btn" aria-label="关闭" onClick={() => window.pot.overlay.hide()}>
+        <button className="icon-btn" aria-label={t('purchase.close', lang)} onClick={() => window.pot.overlay.hide()}>
           ×
         </button>
       </div>
 
-      {state.phase === 'reading' && <div className="overlay-note">正在读取物品…</div>}
-      {state.phase === 'no-item' && <div className="overlay-note">未识别到物品。请在游戏内将鼠标悬停物品后按快捷键。</div>}
-      {state.phase === 'searching' && <div className="overlay-note">正在查询市场（{state.matched}/{state.total} 条词缀已匹配）…</div>}
+      {state.phase === 'reading' && <div className="overlay-note">{t('overlay.reading', lang)}</div>}
+      {state.phase === 'no-item' && <div className="overlay-note">{t('overlay.noItem', lang)}</div>}
+      {state.phase === 'searching' && (
+        <div className="overlay-note">{t('overlay.searching', lang, { matched: state.matched ?? 0, total: state.total ?? 0 })}</div>
+      )}
       {state.phase === 'error' && (
         <div className="overlay-note warn">
-          {state.error?.message ?? '查询失败'}
-          {state.error?.waitMs ? `（约 ${Math.ceil(state.error.waitMs / 1000)} 秒后重试）` : ''}
+          {state.error?.message ?? t('overlay.queryFail', lang)}
+          {state.error?.waitMs ? t('overlay.retryAfter', lang, { sec: Math.ceil(state.error.waitMs / 1000) }) : ''}
         </div>
       )}
 
       {state.phase === 'done' && active && (
         <>
           <div className="overlay-card-wrap">
-            <ItemCard lang="cn" item={active} favored={false} onToggleFavorite={() => {}} />
+            <ItemCard lang={lang} item={active} favored={false} onToggleFavorite={() => {}} />
           </div>
           <div className="overlay-ladder">
             {items.slice(0, 5).map((it, i) => (
-              <ResultRow key={it.id} lang="cn" item={it} active={i === activeIdx} onClick={() => setActiveIdx(i)} />
+              <ResultRow key={it.id} lang={lang} item={it} active={i === activeIdx} onClick={() => setActiveIdx(i)} />
             ))}
           </div>
           <div className="overlay-foot">
-            {state.league} · 共 {state.result!.total} 条{state.result!.fromCache ? '（缓存）' : ''}
+            {t('overlay.cardFoot', lang, { league: state.league ?? '', total: state.result!.total })}
+            {state.result!.fromCache ? t('results.cached', lang) : ''}
           </div>
         </>
       )}
-      {state.phase === 'done' && !active && <div className="overlay-note">没有符合条件的在售物品。</div>}
+      {state.phase === 'done' && !active && <div className="overlay-note">{t('overlay.noMatch', lang)}</div>}
     </div>
   )
 }

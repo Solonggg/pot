@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
 import { iconSrc } from '../lib/icon'
+import { useT } from '../i18n'
 import {
   formatPrice,
   trendPct,
@@ -17,7 +18,7 @@ interface Meta {
 }
 
 /** main 以 PRICES_ERR:{json} 抛出结构化错误 */
-function parseErr(err: unknown): string {
+function parseErr(err: unknown, fallback: string): string {
   const msg = (err as Error)?.message ?? ''
   const idx = msg.indexOf('PRICES_ERR:')
   if (idx >= 0) {
@@ -27,11 +28,12 @@ function parseErr(err: unknown): string {
       /* 落到原始 msg */
     }
   }
-  return msg || '加载失败'
+  return msg || fallback
 }
 
 /** 实时物价：poe2scout 通货 / 暗金行情，当前价 + 7 天趋势 */
 export function PricesView(): JSX.Element {
+  const t = useT()
   const [meta, setMeta] = useState<Meta | null>(null)
   const [league, setLeague] = useState('')
   const [kind, setKind] = useState<PriceKind>('currency')
@@ -55,7 +57,8 @@ export function PricesView(): JSX.Element {
         setLeague(cur?.value ?? '')
         setCategory(m.currency[0]?.apiId ?? '')
       })
-      .catch((e) => setError(parseErr(e)))
+      .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // 切换通货/暗金时，分类重置为该类第一个
@@ -76,7 +79,7 @@ export function PricesView(): JSX.Element {
         setFetchedAt(snap.fetchedAt)
       })
       .catch((e) => {
-        setError(parseErr(e))
+        setError(parseErr(e, t('prices.loadFail')))
         setEntries([])
       })
       .finally(() => setLoading(false))
@@ -94,60 +97,60 @@ export function PricesView(): JSX.Element {
   return (
     <div className="prices-layout">
       <div className="prices-toolbar">
-        <div className="kind-switch" role="tablist" aria-label="行情类型">
+        <div className="kind-switch" role="tablist" aria-label={t('prices.kindAria')}>
           <button role="tab" aria-selected={kind === 'currency'} className={kind === 'currency' ? 'active' : ''} onClick={() => setKind('currency')}>
-            通货
+            {t('prices.kindCurrency')}
           </button>
           <button role="tab" aria-selected={kind === 'unique'} className={kind === 'unique' ? 'active' : ''} onClick={() => setKind('unique')}>
-            暗金物品
+            {t('prices.kindUnique')}
           </button>
         </div>
         <Select
           className="prices-select"
-          ariaLabel="分类"
+          ariaLabel={t('prices.categoryAria')}
           value={category}
           onChange={setCategory}
           options={categories.map((c) => ({ value: c.apiId, label: c.label }))}
         />
         <Select
           className="prices-select"
-          ariaLabel="联盟"
+          ariaLabel={t('prices.leagueAria')}
           value={league}
           onChange={setLeague}
-          options={(meta?.leagues ?? []).map((l) => ({ value: l.value, label: l.isCurrent ? `${l.value}（当前）` : l.value }))}
+          options={(meta?.leagues ?? []).map((l) => ({ value: l.value, label: l.isCurrent ? t('prices.leagueCurrent', { league: l.value }) : l.value }))}
         />
         <input
           className="prices-search"
-          placeholder="搜索名称…"
+          placeholder={t('prices.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <div className="prices-toolbar-grow" />
         <button className="btn ghost" disabled={loading} onClick={() => setNonce((n) => n + 1)}>
-          {loading ? '加载中…' : '刷新'}
+          {loading ? t('prices.loading') : t('prices.refresh')}
         </button>
       </div>
 
       {error ? (
         <div className="empty-note">{error}</div>
       ) : loading && shown.length === 0 ? (
-        <div className="empty-note">加载行情中…</div>
+        <div className="empty-note">{t('prices.loadingList')}</div>
       ) : shown.length === 0 ? (
-        <div className="empty-note">该分类暂无行情数据。</div>
+        <div className="empty-note">{t('prices.empty')}</div>
       ) : (
         <div className="prices-table-wrap">
           <table className="prices-table">
             <thead>
               <tr>
-                <th>名称</th>
-                <th className="num">当前价</th>
-                <th className="num">7 天</th>
-                <th className="num">24h 成交</th>
+                <th>{t('prices.th.name')}</th>
+                <th className="num">{t('prices.th.current')}</th>
+                <th className="num">{t('prices.th.trend7d')}</th>
+                <th className="num">{t('prices.th.vol24h')}</th>
               </tr>
             </thead>
             <tbody>
               {shown.map((e) => {
-                const t = trendPct(e.history)
+                const tr = trendPct(e.history)
                 return (
                   <tr key={`${kind}-${e.id}`}>
                     <td className="price-name">
@@ -159,12 +162,12 @@ export function PricesView(): JSX.Element {
                     </td>
                     <td className="num price-cur">{formatPrice(e.currentPrice, divinePrice)}</td>
                     <td className="num">
-                      {t == null ? (
+                      {tr == null ? (
                         <span className="trend flat">—</span>
                       ) : (
-                        <span className={`trend ${t > 0.5 ? 'up' : t < -0.5 ? 'down' : 'flat'}`}>
-                          {t > 0 ? '+' : ''}
-                          {t.toFixed(1)}%
+                        <span className={`trend ${tr > 0.5 ? 'up' : tr < -0.5 ? 'down' : 'flat'}`}>
+                          {tr > 0 ? '+' : ''}
+                          {tr.toFixed(1)}%
                         </span>
                       )}
                     </td>
@@ -178,9 +181,9 @@ export function PricesView(): JSX.Element {
       )}
 
       <div className="prices-foot">
-        {shown.length > 0 && <span>{shown.length} 项 · 价格以崇高石（ex）计，大额折算神圣石（div）</span>}
+        {shown.length > 0 && <span>{t('prices.footCount', { n: shown.length })}</span>}
         <span className="prices-source">
-          数据来源 poe2scout{fetchedLabel ? ` · 更新于 ${fetchedLabel}` : ''}
+          {t('prices.source')}{fetchedLabel ? t('prices.updatedAt', { time: fetchedLabel }) : ''}
         </span>
       </div>
     </div>
