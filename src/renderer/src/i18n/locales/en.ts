@@ -31,7 +31,43 @@ const en: Record<string, string> = {
   'time.justNow': 'just now',
   'time.minutesAgo': '{n}m ago',
   'time.hoursAgo': '{n}h ago',
-  'time.daysAgo': '{n}d ago'
+  'time.daysAgo': '{n}d ago',
+
+  // —— App frame ——
+  'app.workspace': 'Workspace',
+  'app.serviceOk': 'Official market service OK',
+  'app.league': 'League',
+  'app.appName': 'Path of Exile 2 Tool',
+  'app.langSwitch': 'Display language',
+  'app.min': 'Minimize',
+  'app.max': 'Maximize',
+  'app.close': 'Close',
+  'app.devBuild': 'Dev Build',
+
+  // —— View titles / subtitles ——
+  'view.market.title': 'Market Search',
+  'view.market.subtitle': 'All official filters; search in Simplified / Traditional Chinese & English',
+  'view.results.title': 'Search Results',
+  'view.results.subtitle': '',
+  'view.results.subtitleDynamic': '{league} ({total} results)',
+  'view.prices.title': 'Live Prices',
+  'view.prices.subtitle': 'Currency & unique prices — current + 7-day trend (via poe2scout)',
+  'view.history.title': 'Search History',
+  'view.history.subtitle': 'Last 50 searches, one click back to Market Search',
+  'view.favorites.title': 'My Favorites',
+  'view.favorites.subtitle': 'Item snapshots saved locally; price & availability may have changed',
+  'view.regex.title': 'Regex Tool',
+  'view.regex.subtitle': 'Shortest highlight regex for in-game shop / market / stash search',
+  'view.patches.title': 'Official Patches',
+  'view.patches.subtitle': 'Official announcements & source links',
+  'view.lexicon.title': 'Lexicon Workbench',
+  'view.lexicon.subtitle': 'Local multilingual affix lexicon; your calibrations survive app updates',
+  'view.l10n.title': 'Localization Patch',
+  'view.l10n.subtitle': 'Game client Simplified-Chinese localization (planned)',
+  'view.fx.title': 'Effect Filtering',
+  'view.fx.subtitle': 'Skill & ambient effect trimming (planned)',
+  'view.settings.title': 'Account & Settings',
+  'view.settings.subtitle': 'Login, default preferences & local data boundary'
 }
 
 export default en

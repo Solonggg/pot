@@ -16,6 +16,7 @@ import { lexicon } from './lexicon'
 import { applyOverrides, buildOverrideMap } from './lexicon/overrides'
 import { useAppStore, type ViewKey } from './store'
 import type { DisplayLang } from './lexicon/match'
+import { t } from './i18n'
 import './styles/market.css'
 import './styles/results.css'
 import './styles/lexicon.css'
@@ -24,20 +25,7 @@ import './styles/prices.css'
 import './styles/settings.css'
 import './styles/regex-tool.css'
 
-/** 全部视图标题（含不在导航中的内部视图） */
-const VIEW_META: Record<ViewKey, { title: string; subtitle: string }> = {
-  market: { title: '市场搜索', subtitle: '覆盖官网全部筛选条件，支持简中 / 繁中 / English 检索' },
-  results: { title: '搜索结果', subtitle: '' },
-  prices: { title: '实时物价', subtitle: '通货与暗金物品行情，当前价 + 7 天趋势（数据来自 poe2scout）' },
-  history: { title: '搜索历史', subtitle: '最近 50 次搜索条件，一键复制回市场搜索' },
-  favorites: { title: '我的收藏', subtitle: '物品快照本地保存，价格与在售状态可能已变化' },
-  regex: { title: '正则工具', subtitle: '为游戏内商店 / 市场 / 仓库搜索框生成最短高亮正则' },
-  patches: { title: '官方补丁', subtitle: '官方公告与原文入口' },
-  lexicon: { title: '词库工作台', subtitle: '本地多语言词缀库，你的校准不会因应用更新丢失' },
-  l10n: { title: '汉化补丁', subtitle: '游戏客户端简中化（规划中）' },
-  fx: { title: '特效屏蔽', subtitle: '技能与环境特效精简（规划中）' },
-  settings: { title: '账号与设置', subtitle: '登录、默认偏好与本地数据边界' }
-}
+/** 视图标题/副标题已移至 i18n：view.<key>.title / view.<key>.subtitle */
 /** 侧栏功能导航（设置在底部独立区，不在此列） */
 const NAV_VIEWS: ViewKey[] = ['market', 'prices', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx']
 
@@ -137,7 +125,6 @@ const PLANNED_MODULES: Record<'l10n' | 'fx', PlannedModule> = {
 export default function App(): JSX.Element {
   const s = useAppStore()
   const { view, lang, league, result } = s
-  const current = VIEW_META[view]
 
   const favoredIds = useMemo(() => new Set(s.favorites.map((f) => f.item.id)), [s.favorites])
   /** 校准叠加后的词库（搜索建议即时生效） */
@@ -167,30 +154,30 @@ export default function App(): JSX.Element {
           <span className="brand-name">Pot</span>
         </div>
         <div className="title-context">
-          <strong>{current.title}</strong> · Path of Exile 2 工具
+          <strong>{t(`view.${view}.title`, lang)}</strong> · {t('app.appName', lang)}
         </div>
         <div className="window-actions" aria-label="窗口控制">
-          <button aria-label="最小化" onClick={() => window.pot.window.action('minimize')}>
+          <button aria-label={t('app.min', lang)} onClick={() => window.pot.window.action('minimize')}>
             —
           </button>
-          <button aria-label="最大化" onClick={() => window.pot.window.action('maximize')}>
+          <button aria-label={t('app.max', lang)} onClick={() => window.pot.window.action('maximize')}>
             □
           </button>
-          <button className="close" aria-label="关闭" onClick={() => window.pot.window.action('close')}>
+          <button className="close" aria-label={t('app.close', lang)} onClick={() => window.pot.window.action('close')}>
             ×
           </button>
         </div>
       </header>
 
       <aside className="sidebar">
-        <div className="sidebar-label">工作区</div>
+        <div className="sidebar-label">{t('app.workspace', lang)}</div>
         <nav aria-label="主导航">
           {NAV_VIEWS.map((key) => {
             const activeKey = view === 'results' ? 'history' : view
             return (
               <button key={key} className={`nav-button${activeKey === key ? ' active' : ''}`} onClick={() => s.setView(key)}>
                 {NAV_ICONS[key]}
-                <span>{VIEW_META[key].title}</span>
+                <span>{t(`view.${key}.title`, lang)}</span>
               </button>
             )
           })}
@@ -198,11 +185,11 @@ export default function App(): JSX.Element {
         <div className="sidebar-foot">
           <button className={`nav-button${view === 'settings' ? ' active' : ''}`} onClick={() => s.setView('settings')}>
             {NAV_ICONS['settings']}
-            <span>账号与设置</span>
+            <span>{t('view.settings.title', lang)}</span>
           </button>
           <div className="service-state">
             <i className="state-dot" />
-            <span>官方市场服务正常</span>
+            <span>{t('app.serviceOk', lang)}</span>
           </div>
         </div>
       </aside>
@@ -210,10 +197,10 @@ export default function App(): JSX.Element {
       <div className="globalbar">
         <div className="global-item">
           <div>
-            <div className="global-label">联盟</div>
+            <div className="global-label">{t('app.league', lang)}</div>
             <Select
               className="global-select"
-              ariaLabel="联盟"
+              ariaLabel={t('app.league', lang)}
               value={league}
               onChange={s.setLeague}
               options={POE2_LEAGUES.map((l) => ({ value: l.id, label: l.text }))}
@@ -221,7 +208,7 @@ export default function App(): JSX.Element {
           </div>
         </div>
         <div className="global-item grow" />
-        <div className="lang-switch" aria-label="显示语言">
+        <div className="lang-switch" aria-label={t('app.langSwitch', lang)}>
           {LANGS.map((l) => (
             <button key={l.id} className={lang === l.id ? 'active' : ''} onClick={() => s.setLang(l.id)}>
               {l.label}
@@ -235,10 +222,12 @@ export default function App(): JSX.Element {
           <div className="view-head">
             <div className="view-head-row">
               <div>
-                <h1 className="view-title">{current.title}</h1>
+                <h1 className="view-title">{t(`view.${view}.title`, lang)}</h1>
                 {/* 始终渲染副标题行（空时占位），保证各视图 view-head 等高、菱形分隔线不跳 */}
                 <div className="view-subtitle">
-                  {view === 'results' && result ? `${league}（${result.total} 条结果）` : current.subtitle || ' '}
+                  {view === 'results' && result
+                    ? t('view.results.subtitleDynamic', lang, { league, total: result.total })
+                    : t(`view.${view}.subtitle`, lang) || ' '}
                 </div>
               </div>
             </div>
@@ -290,7 +279,7 @@ export default function App(): JSX.Element {
 
       <footer className="statusbar">
         <span>
-          <strong>开发版</strong> · v0.1.0
+          <strong>{t('app.devBuild', lang)}</strong> · v0.1.0
         </span>
       </footer>
     </div>
