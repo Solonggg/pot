@@ -8,6 +8,7 @@ import { lexicon, groupLabel, tagLabel } from '../../lexicon'
 import type { StatRow } from '../../lexicon/match'
 import type { RowState } from '../../lexicon/overrides'
 import type { LexiconOverride } from '@shared/lexicon'
+import { useT } from '../../i18n'
 
 const tw2cn = OpenCC.Converter({ from: 'tw', to: 'cn' })
 
@@ -24,6 +25,7 @@ export function CalibrationRow({
   onSave(entry: LexiconOverride): void
   onRemove(statId: string, textEn: string): void
 }): JSX.Element {
+  const t = useT()
   const [tw, setTw] = useState(override?.tw ?? row[3] ?? '')
   const [edited, setEdited] = useState(false)
   const cnPreview = tw ? tw2cn(tw) : ''
@@ -59,14 +61,14 @@ export function CalibrationRow({
       <td>
         <input
           className="input"
-          placeholder="输入繁中译文"
+          placeholder={t('calib.placeholder')}
           value={tw}
           onChange={(e) => {
             setTw(e.target.value)
             setEdited(true)
           }}
         />
-        {state === 'conflict' && <div className="conflict-base">新版内置：{row[3]}</div>}
+        {state === 'conflict' && <div className="conflict-base">{t('calib.conflictBase', { tw: row[3] ?? '' })}</div>}
       </td>
       <td>
         <span className="preview-cn">{cnPreview}</span>
@@ -74,16 +76,16 @@ export function CalibrationRow({
       <td>
         <div className="row-actions">
           <button className="btn small" onClick={save} disabled={!tw.trim()}>
-            保存
+            {t('calib.save')}
           </button>
           {override && (
-            <button className="btn small ghost" title="恢复官方默认" onClick={() => onRemove(row[0], row[2])}>
-              恢复
+            <button className="btn small ghost" title={t('calib.restoreTitle')} onClick={() => onRemove(row[0], row[2])}>
+              {t('calib.restore')}
             </button>
           )}
         </div>
         <div className={`save-state ${state === 'conflict' ? 'conflict' : edited ? 'edited' : override ? 'saved' : ''}`}>
-          {state === 'conflict' ? '与新版内置词库冲突' : edited ? '有未保存修改' : override ? '已保存到我的校准' : '未校准'}
+          {state === 'conflict' ? t('calib.stateConflict') : edited ? t('calib.stateEdited') : override ? t('calib.stateSaved') : t('calib.stateNone')}
         </div>
       </td>
     </tr>

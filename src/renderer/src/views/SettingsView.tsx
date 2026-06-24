@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Select } from '../components/Select'
 import { lexicon } from '../lexicon'
 import type { AppSettings, AuthStatus } from '@shared/auth'
+import { useT } from '../i18n'
 
 /** 官方网站登录卡：网页登录抓 cookie，解锁需登录的功能（weight 词缀逻辑、更高限流配额） */
 function AccountCard(): JSX.Element {
+  const t = useT()
   const [status, setStatus] = useState<AuthStatus>({ loggedIn: false })
   const [busy, setBusy] = useState(false)
 
@@ -26,20 +28,20 @@ function AccountCard(): JSX.Element {
 
   return (
     <section className="settings-card">
-      <h3>官方网站登录（可选）</h3>
-      <p>登录解锁需账号的功能：weight 加权词缀逻辑、更高的市场请求配额。登录在官方页面手动完成，仅会话 cookie 存本地。</p>
+      <h3>{t('settings.account.title')}</h3>
+      <p>{t('settings.account.desc')}</p>
       <div className="account-row">
         <span className={`account-state ${status.loggedIn ? 'on' : ''}`}>
           <i className="state-dot" />
-          {status.loggedIn ? '已登录（使用你的账号 cookie）' : '未登录'}
+          {status.loggedIn ? t('settings.account.loggedIn') : t('settings.account.loggedOut')}
         </span>
         {status.loggedIn ? (
           <button className="btn ghost" onClick={logout}>
-            退出登录
+            {t('settings.account.logout')}
           </button>
         ) : (
           <button className="btn primary" disabled={busy} onClick={login}>
-            {busy ? '登录窗已打开…' : '网页登录'}
+            {busy ? t('settings.account.loggingIn') : t('settings.account.login')}
           </button>
         )}
       </div>
@@ -55,38 +57,39 @@ export function SettingsView({
   settings: AppSettings
   onSaveSettings(s: AppSettings): void
 }): JSX.Element {
+  const t = useT()
   return (
     <div className="settings-layout">
       <AccountCard />
 
       <section className="settings-card">
-        <h3>数据与隐私边界</h3>
-        <p>只保留实现核心市场流程所需的数据。</p>
+        <h3>{t('settings.privacy.title')}</h3>
+        <p>{t('settings.privacy.desc')}</p>
         <div className="privacy-list">
           <div className="privacy-row">
-            <strong>登录可选，cookie 仅存本地</strong>
-            <span>默认走与官网相同的公开接口；如登录，仅会话 cookie 存于本地用于注入请求，不上传任何账号信息。</span>
+            <strong>{t('settings.privacy.cookieTitle')}</strong>
+            <span>{t('settings.privacy.cookieDesc')}</span>
           </div>
           <div className="privacy-row">
-            <strong>市场请求遵循官方限频</strong>
-            <span>冷却期间保留当前结果，不进行并发突发请求。</span>
+            <strong>{t('settings.privacy.rateTitle')}</strong>
+            <span>{t('settings.privacy.rateDesc')}</span>
           </div>
           <div className="privacy-row">
-            <strong>购买在游戏内完成</strong>
-            <span>应用不扣款、不确认交易，也不自动操作游戏角色。</span>
+            <strong>{t('settings.privacy.buyTitle')}</strong>
+            <span>{t('settings.privacy.buyDesc')}</span>
           </div>
         </div>
       </section>
 
       <section className="settings-card">
-        <h3>语言与默认联盟</h3>
-        <p>设置会保存到本地用户配置。</p>
+        <h3>{t('settings.lang.title')}</h3>
+        <p>{t('settings.lang.desc')}</p>
         <div className="setting-form">
           <div className="field-row">
-            <label>界面语言</label>
+            <label>{t('settings.lang.uiLang')}</label>
             <Select
               className="select"
-              ariaLabel="界面语言"
+              ariaLabel={t('settings.lang.uiLang')}
               value={settings.displayLang}
               onChange={(v) => onSaveSettings({ ...settings, displayLang: v as AppSettings['displayLang'] })}
               options={[
@@ -97,25 +100,25 @@ export function SettingsView({
             />
           </div>
           <div className="field-row">
-            <label>默认联盟</label>
+            <label>{t('settings.lang.defaultLeague')}</label>
             <Select
               className="select"
-              ariaLabel="默认联盟"
+              ariaLabel={t('settings.lang.defaultLeague')}
               value={settings.defaultLeague}
               onChange={(v) => onSaveSettings({ ...settings, defaultLeague: v })}
               options={lexicon.leagues.filter((l) => l.realm === 'poe2').map((l) => ({ value: l.id, label: l.text }))}
             />
           </div>
           <div className="field-row">
-            <label>公告翻译器</label>
+            <label>{t('settings.lang.translator')}</label>
             <Select
               className="select"
-              ariaLabel="公告翻译器"
+              ariaLabel={t('settings.lang.translator')}
               value={settings.translator}
               onChange={(v) => onSaveSettings({ ...settings, translator: v as AppSettings['translator'] })}
               options={[
-                { value: 'claude', label: '本地 claude CLI' },
-                { value: 'codex', label: '本地 codex CLI' },
+                { value: 'claude', label: t('settings.translator.claude') },
+                { value: 'codex', label: t('settings.translator.codex') },
               ]}
             />
           </div>

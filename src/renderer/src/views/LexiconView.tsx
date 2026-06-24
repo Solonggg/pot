@@ -5,6 +5,7 @@ import { normalizeForMatch, type StatRow } from '../lexicon/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../lexicon/overrides'
 import { overrideKey, type LexiconOverride } from '@shared/lexicon'
 import { CalibrationRow } from './lexicon/CalibrationRow'
+import { useT } from '../i18n'
 
 const PAGE = 50
 
@@ -20,6 +21,7 @@ export function LexiconView({
   onSave(entry: LexiconOverride): void
   onRemove(statId: string, textEn: string): void
 }): JSX.Element {
+  const t = useT()
   const [tab, setTab] = useState<Tab>('missing')
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(0)
@@ -68,23 +70,23 @@ export function LexiconView({
     <div className="lexicon-layout">
       <div className="coverage-strip">
         <div className="coverage-cell">
-          <span>内置词库版本</span>
+          <span>{t('lexicon.version')}</span>
           <strong>{lexicon.version}</strong>
         </div>
         <div className="coverage-cell">
           <span>ENGLISH</span>
-          <strong className="good">{stat.total.toLocaleString()} 条</strong>
+          <strong className="good">{t('lexicon.count', { n: stat.total.toLocaleString() })}</strong>
         </div>
         <div className="coverage-cell">
-          <span>繁中覆盖率</span>
+          <span>{t('lexicon.twCoverage')}</span>
           <strong className="warn">{stat.pct}%</strong>
         </div>
         <div className="coverage-cell">
-          <span>我的校准</span>
+          <span>{t('lexicon.myCalib')}</span>
           <strong>{stat.calibrated + stat.conflict}</strong>
         </div>
         <div className="coverage-cell">
-          <span>缺失繁中</span>
+          <span>{t('lexicon.missingTw')}</span>
           <strong>{stat.missing.toLocaleString()}</strong>
         </div>
         <div className="coverage-bar">
@@ -95,68 +97,68 @@ export function LexiconView({
       <div>
         <div className="lexicon-tabs">
           <button className={tab === 'missing' ? 'active' : ''} onClick={() => { setTab('missing'); setPage(0) }}>
-            缺失 {stat.missing.toLocaleString()}
+            {t('lexicon.tab.missing')} {stat.missing.toLocaleString()}
           </button>
           <button className={tab === 'covered' ? 'active' : ''} onClick={() => { setTab('covered'); setPage(0) }}>
-            已收录 {stat.covered.toLocaleString()}
+            {t('lexicon.tab.covered')} {stat.covered.toLocaleString()}
           </button>
           <button className={tab === 'calibrated' ? 'active' : ''} onClick={() => { setTab('calibrated'); setPage(0) }}>
-            已校准 {stat.calibrated}
+            {t('lexicon.tab.calibrated')} {stat.calibrated}
           </button>
           <button className={tab === 'conflict' ? 'active' : ''} onClick={() => { setTab('conflict'); setPage(0) }}>
-            冲突 {stat.conflict}
+            {t('lexicon.tab.conflict')} {stat.conflict}
           </button>
           <Select
             className="lexicon-type-filter"
-            ariaLabel="分类筛选"
+            ariaLabel={t('lexicon.typeFilterAria')}
             value={typeFilter}
             onChange={(v) => { setTypeFilter(v); setPage(0) }}
             options={[
-              { value: '', label: '全部分类' },
+              { value: '', label: t('lexicon.allTypes') },
               ...lexicon.statGroups.map((g) => ({ value: g.id, label: g.cn ?? g.en })),
             ]}
           />
           <Select
             className="lexicon-type-filter"
-            ariaLabel="标签筛选"
+            ariaLabel={t('lexicon.tagFilterAria')}
             value={tagFilter}
             onChange={(v) => { setTagFilter(v); setPage(0) }}
             options={[
-              { value: '', label: '全部标签' },
+              { value: '', label: t('lexicon.allTags') },
               ...Object.keys(TAG_LABELS).map((t) => ({ value: t, label: TAG_LABELS[t].cn })),
             ]}
           />
           <input
             className="input lexicon-filter"
-            placeholder="按英文或繁中过滤"
+            placeholder={t('lexicon.filterPlaceholder')}
             value={filter}
             onChange={(e) => { setFilter(e.target.value); setPage(0) }}
           />
         </div>
         <div className="lexicon-pager">
-          <span className="lexicon-note">内置词库只读，你的校准不会被应用升级覆盖。共 {allRows.length.toLocaleString()} 条。</span>
+          <span className="lexicon-note">{t('lexicon.readonlyNote', { n: allRows.length.toLocaleString() })}</span>
           <span className="pager-controls">
-            <button className="btn small ghost" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>上一页</button>
+            <button className="btn small ghost" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>{t('lexicon.prevPage')}</button>
             <span className="pager-info">{safePage + 1} / {pageCount}</span>
-            <button className="btn small ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>下一页</button>
+            <button className="btn small ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>{t('lexicon.nextPage')}</button>
           </span>
         </div>
         <div className="lexicon-table">
           <table>
             <thead>
               <tr>
-                <th style={{ width: '15%' }}>稳定词条 ID</th>
-                <th style={{ width: '28%' }}>英文原文</th>
-                <th style={{ width: '26%' }}>繁中校准</th>
-                <th>简中预览</th>
-                <th style={{ width: '13%' }}>状态</th>
+                <th style={{ width: '15%' }}>{t('lexicon.th.id')}</th>
+                <th style={{ width: '28%' }}>{t('lexicon.th.en')}</th>
+                <th style={{ width: '26%' }}>{t('lexicon.th.tw')}</th>
+                <th>{t('lexicon.th.cn')}</th>
+                <th style={{ width: '13%' }}>{t('lexicon.th.state')}</th>
               </tr>
             </thead>
             <tbody>
               {rows.length === 0 && (
                 <tr>
                   <td colSpan={5} style={{ color: 'var(--muted)', textAlign: 'center', padding: 24 }}>
-                    没有匹配的词条
+                    {t('lexicon.noMatch')}
                   </td>
                 </tr>
               )}
