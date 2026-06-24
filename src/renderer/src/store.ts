@@ -40,6 +40,10 @@ const initialView = ((): ViewKey => {
   return v && VIEW_KEYS.includes(v) ? v : 'market'
 })()
 
+/** 显示语言：?lang= 参数（截图/显式）优先，否则 init 时读已存的 settings.displayLang */
+const langParam = new URLSearchParams(window.location.search).get('lang')
+const initialLang: DisplayLang = langParam === 'tw' || langParam === 'en' ? langParam : 'cn'
+
 interface AppState {
   view: ViewKey
   lang: DisplayLang
@@ -61,6 +65,7 @@ interface AppState {
 
   setView: (v: ViewKey) => void
   setLeague: (l: string) => void
+  setLang: (l: DisplayLang) => void
   setBuyItem: (item: TradeItem | null) => void
   init: () => void
   runSearch: (payload: SearchPayload, summary?: string) => Promise<void>
@@ -78,7 +83,7 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   view: initialView,
-  lang: 'cn',
+  lang: initialLang,
   league: LATEST_LEAGUE,
   searching: false,
   result: null,
@@ -96,6 +101,11 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setView: (v) => set({ view: v }),
   setLeague: (l) => set({ league: l }),
+  // 切语言即时生效，并持久化到 settings.displayLang（下次启动记住）
+  setLang: (l) => {
+    set({ lang: l })
+    void window.pot.settings.save({ ...get().settings, displayLang: l })
+  },
   setBuyItem: (item) => set({ buyItem: item }),
 
   init: () => {
@@ -105,7 +115,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     // 默认联盟：未设置过则回退最新赛季，并同步给查价页 league（重启后已存的默认联盟也生效）
     window.pot.settings.get().then((s) => {
       const defaultLeague = s.defaultLeague || LATEST_LEAGUE
-      set({ settings: { ...s, defaultLeague }, league: defaultLeague })
+      // ?lang= 显式覆盖时锁定，否则采用已存的显示语言偏好
+      set({ settings: { ...s, defaultLeague }, league: defaultLeague, lang: langParam ? initialLang : s.displayLang || 'cn' })
     })
     window.pot.history.list().then((history) => set({ history }))
     // macOS 红绿灯避让

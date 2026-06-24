@@ -15,6 +15,7 @@ import { Select } from './components/Select'
 import { lexicon } from './lexicon'
 import { applyOverrides, buildOverrideMap } from './lexicon/overrides'
 import { useAppStore, type ViewKey } from './store'
+import type { DisplayLang } from './lexicon/match'
 import './styles/market.css'
 import './styles/results.css'
 import './styles/lexicon.css'
@@ -39,6 +40,13 @@ const VIEW_META: Record<ViewKey, { title: string; subtitle: string }> = {
 }
 /** 侧栏功能导航（设置在底部独立区，不在此列） */
 const NAV_VIEWS: ViewKey[] = ['market', 'prices', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx']
+
+/** 顶部显示语言切换（新增语言在此登记 + 加对应 locale 文件即可） */
+const LANGS: { id: DisplayLang; label: string }[] = [
+  { id: 'cn', label: '简中' },
+  { id: 'tw', label: '繁中' },
+  { id: 'en', label: 'English' }
+]
 
 const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
   market: (
@@ -214,9 +222,11 @@ export default function App(): JSX.Element {
         </div>
         <div className="global-item grow" />
         <div className="lang-switch" aria-label="显示语言">
-          <button className="active">简中</button>
-          <button>繁中</button>
-          <button>English</button>
+          {LANGS.map((l) => (
+            <button key={l.id} className={lang === l.id ? 'active' : ''} onClick={() => s.setLang(l.id)}>
+              {l.label}
+            </button>
+          ))}
         </div>
       </div>
 

@@ -68,8 +68,11 @@ function createMainWindow(): BrowserWindow {
   })
 
   const shotView = process.env['POT_SHOT_VIEW']
-  // results 截图自动执行一次默认真实搜索（消耗一次官方配额）
-  const query = shotView ? `?view=${shotView}${shotView === 'results' ? '&autosearch=1' : ''}` : ''
+  const shotLang = process.env['POT_SHOT_LANG']
+  // results 截图自动执行一次默认真实搜索（消耗一次官方配额）；POT_SHOT_LANG 验证多语言显示
+  const query = shotView
+    ? `?view=${shotView}${shotView === 'results' ? '&autosearch=1' : ''}${shotLang ? `&lang=${shotLang}` : ''}`
+    : ''
   if (process.env['ELECTRON_RENDERER_URL']) {
     win.loadURL(process.env['ELECTRON_RENDERER_URL'] + query)
   } else {
