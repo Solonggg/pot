@@ -12,13 +12,14 @@
 .search-bar-actions .btn { min-width: 92px; }
 .search-bar-hint { color: var(--faint); font-size: 11px; white-space: nowrap; }
 /* 条件区 / 结果区：上下分栏各自滚动，不再整页上下滚 */
-.filters-pane { flex: 0 1 auto; min-height: 0; max-height: 46%; overflow-y: auto; padding-right: 2px; }
+.filters-pane { flex: none; min-height: 0; padding-right: 2px; }
 .market-results { flex: 1 1 auto; min-height: 0; }
 /* columns 布局：分区纵向紧密填充，消除两列高度差空白 */
 .filters { column-count: 3; column-gap: 8px; }
 .filters > details.filter-section { break-inside: avoid; margin-bottom: 8px; }
 .filters > .affix-builder { column-span: all; }
-.base-row { column-span: all; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 8px; }
+.base-row { column-span: all; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+.base-row .field-row:first-child { grid-column: span 2; }
 .base-row .field-row { grid-template-columns: 76px 1fr; border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); padding: 8px 10px; margin: 0; }
 details.filter-section { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); transition: border-color 0.15s; }
 details.filter-section[open] { border-color: var(--gold-line); background: var(--surface-2); }
