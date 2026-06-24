@@ -14,13 +14,12 @@
 /* 条件区 / 结果区：上下分栏各自滚动，不再整页上下滚 */
 .filters-pane { flex: none; min-height: 0; padding-right: 2px; }
 .market-results { flex: 1 1 auto; min-height: 0; }
-/* columns 布局：分区纵向紧密填充，消除两列高度差空白 */
-.filters { column-count: 3; column-gap: 8px; }
-.filters > details.filter-section { break-inside: avoid; margin-bottom: 8px; }
-.filters > .affix-builder { column-span: all; }
-.base-row { column-span: all; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+/* 固定三列 grid：分类位置固定，展开只影响本列、不再跨列瀑布重排 */
+.filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: start; }
+.filter-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.base-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .base-row .field-row:first-child { grid-column: span 2; }
-.base-row .field-row { grid-template-columns: 76px 1fr; border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); padding: 8px 10px; margin: 0; }
+.base-row .field-row { border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); padding: 8px 10px; margin: 0; }
 details.filter-section { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); transition: border-color 0.15s; }
 details.filter-section[open] { border-color: var(--gold-line); background: var(--surface-2); }
 .filter-section summary { min-height: 32px; list-style: none; display: flex; align-items: center; gap: 9px; padding: 0 12px; color: var(--fg-2); cursor: pointer; font-size: 13px; user-select: none; }
@@ -29,7 +28,7 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .filter-section[open] summary::before { transform: rotate(45deg); border-color: var(--gold); }
 .filter-section[open] summary { color: var(--fg); }
 .filter-body { padding: 8px 10px 10px; border-top: 1px solid var(--border-soft); display: grid; gap: 6px; }
-.field-row { display: grid; grid-template-columns: 96px 1fr; gap: 8px; align-items: center; }
+.field-row { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: center; }
 .field-row label { color: var(--muted); font-size: 12px; }
 .input { width: 100%; min-height: 28px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.35); padding: 5px 9px; color: var(--fg); transition: border-color 0.12s; }
 .select { width: 100%; }

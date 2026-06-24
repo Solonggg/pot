@@ -19,6 +19,13 @@ const GROUP_TITLES: Record<string, string> = {
   status_filters: '卖家状态'
 }
 
+/** 固定三列分配：按展开后字段数均衡，分类位置固定，展开只影响本列、不跨列跳动 */
+const COLUMN_GROUPS: string[][] = [
+  ['type_filters', 'misc_filters'],
+  ['equipment_filters', 'req_filters'],
+  ['map_filters', 'trade_filters']
+]
+
 interface FilterState {
   [filterId: string]: { option?: string; min?: string; max?: string }
 }
@@ -105,6 +112,9 @@ export function MarketView({
 
   /** 卖家状态下拉定义（提到顶部常驻，不再随其它分区折叠） */
   const statusDef = useMemo(() => lexicon.filters.find((f) => f.group === 'status_filters'), [])
+
+  /** gid → 字段定义，供固定三列按 id 取用 */
+  const groupMap = useMemo(() => new Map(groups), [groups])
 
   const setField = (id: string, patch: Partial<FilterState[string]>): void =>
     setFilterState((s) => ({ ...s, [id]: { ...s[id], ...patch } }))
@@ -262,44 +272,52 @@ export function MarketView({
               />
             </div>
           </div>
-          {groups.filter(([gid]) => gid !== 'status_filters').map(([gid, defs]) => (
-            <details key={gid} className="filter-section" open={gid === 'type_filters'}>
-              <summary>{GROUP_TITLES[gid] ?? gid}</summary>
-              <div className="filter-body">
-                {defs.map((def) => (
-                  <div key={def.id} className="field-row">
-                    <label>{pick(lang, def.en, def.tw, def.cn)}</label>
-                    {def.options ? (
-                      <Select
-                        className="select"
-                        value={filterState[def.id]?.option ?? ''}
-                        onChange={(v) => setField(def.id, { option: v || undefined })}
-                        options={[
-                          { value: '', label: '任意' },
-                          ...def.options.map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) })),
-                        ]}
-                      />
-                    ) : (
-                      <div className="range-row">
-                        <input
-                          className="input"
-                          placeholder="最小"
-                          value={filterState[def.id]?.min ?? ''}
-                          onChange={(e) => setField(def.id, { min: e.target.value })}
-                        />
-                        <span>—</span>
-                        <input
-                          className="input"
-                          placeholder="最大"
-                          value={filterState[def.id]?.max ?? ''}
-                          onChange={(e) => setField(def.id, { max: e.target.value })}
-                        />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </details>
+          {COLUMN_GROUPS.map((colIds, ci) => (
+            <div key={ci} className="filter-col">
+              {colIds.map((gid) => {
+                const defs = groupMap.get(gid)
+                if (!defs) return null
+                return (
+                  <details key={gid} className="filter-section" open={gid === 'type_filters'}>
+                    <summary>{GROUP_TITLES[gid] ?? gid}</summary>
+                    <div className="filter-body">
+                      {defs.map((def) => (
+                        <div key={def.id} className="field-row">
+                          <label>{pick(lang, def.en, def.tw, def.cn)}</label>
+                          {def.options ? (
+                            <Select
+                              className="select"
+                              value={filterState[def.id]?.option ?? ''}
+                              onChange={(v) => setField(def.id, { option: v || undefined })}
+                              options={[
+                                { value: '', label: '任意' },
+                                ...def.options.map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) })),
+                              ]}
+                            />
+                          ) : (
+                            <div className="range-row">
+                              <input
+                                className="input"
+                                placeholder="最小"
+                                value={filterState[def.id]?.min ?? ''}
+                                onChange={(e) => setField(def.id, { min: e.target.value })}
+                              />
+                              <span>—</span>
+                              <input
+                                className="input"
+                                placeholder="最大"
+                                value={filterState[def.id]?.max ?? ''}
+                                onChange={(e) => setField(def.id, { max: e.target.value })}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )
+              })}
+            </div>
           ))}
           <AffixBuilder
             lang={lang}
