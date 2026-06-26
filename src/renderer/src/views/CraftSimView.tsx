@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { craftClassByCode, CRAFT_GROUPS, groupByFamily, familyTitle, currencyName, type CraftClass } from '../lexicon/craft'
+import { craftClassByCode, CRAFT_GROUPS, groupByFamily, familyTitle, currencyName, classTags, type CraftClass } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import { lexicon } from '../lexicon'
 import type { DisplayLang } from '../lexicon/match'
@@ -24,7 +24,7 @@ const tkey = (gen: 'prefix' | 'suffix', statId: string): string => `${gen}|${sta
 /** 操作方法的 UI 显示名（按语言，i18n key 不在 craftsim 中的独立定义） */
 const methodLabels: Record<Method, string> = {
   prep: 'craftsim.m.prep', essence: 'craftsim.m.essence', desecrate: 'craftsim.m.desecrate',
-  socket: 'craftsim.m.socket', rng: 'craftsim.m.rng'
+  socket: 'craftsim.m.socket', rng: 'craftsim.m.rng', final: 'craftsim.m.final'
 }
 function toSolverPools(cls: CraftClass): Pick<SolverInput, 'normal' | 'desecrated' | 'essence' | 'socket'> {
   const norm = (gen: 'prefix' | 'suffix') => (gen === 'prefix' ? cls.prefix : cls.suffix).map((m): SolMod => ({ statId: m.statId, family: m.family, gen, tier: m.tier, ilvl: m.ilvl, weight: m.weight }))
@@ -122,7 +122,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       return { statId, gen, label: fam ? familyTitle([fam], lang) : statId }
     })
     const pools = toSolverPools(sel)
-    const input: SolverInput = { ...pools, itemLevel: ilvl, targets, used: { prefix: usedPre, suffix: usedSuf }, rarity }
+    const input: SolverInput = { ...pools, itemLevel: ilvl, targets, used: { prefix: usedPre, suffix: usedSuf }, rarity, itemTags: classTags(sel.code) }
     return solve(input)
   }, [sel, picked, ilvl, usedPre, usedSuf, rarity, lang])
 

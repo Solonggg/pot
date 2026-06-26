@@ -10,7 +10,7 @@
  * author: wangjie
  */
 import { simulate, type SimMod, type SimTarget } from '../craft-sim'
-import { CATALOG, canApply, type Currency, type ItemState, type Rarity } from '../craft-model'
+import { CATALOG, canApply, type Currency, type ItemState, type ItemTag, type Rarity } from '../craft-model'
 
 export type Gen = 'prefix' | 'suffix'
 
@@ -34,11 +34,13 @@ export interface SolverInput {
   used?: { prefix: number; suffix: number }
   /** 起始稀有度；缺省按已占词缀数推断（0→普通，1-2→魔法，≥3→稀有） */
   rarity?: Rarity
+  /** 基底标签（武器/护甲/首饰），决定终调步骤（磨刀石/护甲片/催化剂） */
+  itemTags?: ItemTag[]
   maxPrefix?: number
   maxSuffix?: number
 }
 
-export type Method = 'prep' | 'essence' | 'desecrate' | 'socket' | 'rng'
+export type Method = 'prep' | 'essence' | 'desecrate' | 'socket' | 'rng' | 'final'
 
 export interface TargetSources {
   target: SolverTarget
@@ -232,6 +234,20 @@ export function solve(input: SolverInput, rng: () => number = Math.random): Solv
 
   const unreachable = rngTargets.some((s) => !s.rng && !s.essence.length && !s.desecrate.length && !s.socket.length)
   const mustSucceed = !slotOverflow && !unreachable && rngOnly.length === 0
+
+  // ---- 步骤 5：终调（确定性收尾，按基底标签；不影响必成/概率） ----
+  if (!slotOverflow) {
+    const tags = input.itemTags ?? []
+    const final = (action: string, noteKey: string, quantity: number, cost?: number): void => {
+      order++
+      steps.push({ order, method: 'final', targetLabel: '—', action, noteKey, quantity, deterministic: true })
+      if (cost) bump(action, cost)
+    }
+    if (tags.includes('jewellery')) final('Catalyst', 'craftsim.note.finalCatalyst', 1) // 催化剂无统一物价，不计入成本
+    const qualityOrb = tags.includes('weapon') ? "Blacksmith's Whetstone" : tags.includes('armour') ? "Armourer's Scrap" : null
+    if (qualityOrb) final(qualityOrb, 'craftsim.note.finalQuality', 4, 4) // 4×5% → 20%
+    final('Divine Orb', 'craftsim.note.finalDivine', 1, 1) // 数值终调
+  }
 
   return { sources, assignments, steps, mustSucceed, rngSuccessRate, currency, slotOverflow }
 }

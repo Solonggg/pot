@@ -111,3 +111,82 @@ describe('model 驱动：稀有度决定精髓适用性', () => {
     expect(plan.assignments.some((a) => a.method === 'rng')).toBe(true)
   })
 })
+
+describe('终调步骤（按基底标签）', () => {
+  const one = (itemTags: ('weapon' | 'armour' | 'jewellery')[]): SolverInput => ({
+    ...base, itemTags, targets: [{ statId: 'life', gen: 'prefix', label: '+生命' }]
+  })
+  const finals = (input: SolverInput): string[] => solve(input).steps.filter((s) => s.method === 'final').map((s) => s.action)
+
+  it('武器：磨刀石 + 神圣石', () => {
+    const f = finals(one(['weapon']))
+    expect(f).toContain("Blacksmith's Whetstone")
+    expect(f).toContain('Divine Orb')
+    expect(f).not.toContain('Catalyst')
+  })
+  it('护甲：护甲片 + 神圣石', () => {
+    const f = finals(one(['armour']))
+    expect(f).toContain("Armourer's Scrap")
+    expect(f).not.toContain("Blacksmith's Whetstone")
+  })
+  it('首饰：催化剂 + 神圣石（无磨刀石/护甲片）', () => {
+    const f = finals(one(['jewellery']))
+    expect(f).toContain('Catalyst')
+    expect(f).toContain('Divine Orb')
+    expect(f).not.toContain("Blacksmith's Whetstone")
+  })
+  it('槽位溢出 → 不输出终调步骤', () => {
+    // 4 个目标全走 RNG，超出 3 前缀位
+    const input: SolverInput = {
+      ...base, essence: [], rarity: 'rare', itemTags: ['weapon'],
+      normal: [nmod('a', 'prefix', 1000), nmod('b', 'prefix', 1000), nmod('c', 'prefix', 1000), nmod('d', 'prefix', 1000)],
+      targets: ['a', 'b', 'c', 'd'].map((id) => ({ statId: id, gen: 'prefix' as const, label: id }))
+    }
+    const plan = solve(input)
+    expect(plan.slotOverflow).toBe(true)
+    expect(plan.steps.some((s) => s.method === 'final')).toBe(false)
+  })
+})
+
+describe('端到端：真实 craft.json 典型场景', () => {
+  type RawCls = { label: unknown; prefix: unknown[][]; suffix: unknown[][]; desecrated?: { prefix: unknown[][]; suffix: unknown[][] }; essence: unknown[][]; socketable?: unknown[][] }
+  const classes = (craft as { classes: Record<string, RawCls> }).classes
+  const mkMod = (r: unknown[], gen: 'prefix' | 'suffix'): SolMod => ({ statId: r[6] as string, family: r[0] as string, gen, tier: r[2] as number, ilvl: r[3] as number, weight: r[4] as number })
+  const buildInput = (code: string, extra: Partial<SolverInput>): SolverInput => {
+    const c = classes[code]
+    return {
+      normal: [...c.prefix.map((r) => mkMod(r, 'prefix')), ...c.suffix.map((r) => mkMod(r, 'suffix'))],
+      desecrated: [...(c.desecrated?.prefix ?? []).map((r) => mkMod(r, 'prefix')), ...(c.desecrated?.suffix ?? []).map((r) => mkMod(r, 'suffix'))],
+      essence: c.essence.map((e): SolEssence => ({ statId: e[3] as string, gen: e[0] === 'p' ? 'prefix' : 'suffix', essenceName: e[1] as string, isPerfect: !!e[4], removes: !!e[5] })),
+      socket: [], itemLevel: 82, targets: [], ...extra
+    }
+  }
+
+  it('胸甲：普通精髓前缀目标(魔法起点) → 必成 + 终调含护甲片，步骤有序', () => {
+    const c = classes['Body Armour']
+    const ess = c.essence.find((e) => e[3] && e[0] === 'p' && !e[4]) as unknown[]
+    const plan = solve(buildInput('Body Armour', {
+      rarity: 'magic', itemTags: ['armour'],
+      targets: [{ statId: ess[3] as string, gen: 'prefix', label: '前缀目标' }]
+    }))
+    expect(plan.mustSucceed).toBe(true)
+    expect(plan.steps[0].method).toBe('essence')
+    expect(plan.steps.map((s) => s.order)).toEqual([...plan.steps.keys()].map((i) => i + 1)) // 序号连续递增
+    expect(plan.steps.some((s) => s.action === "Armourer's Scrap")).toBe(true)
+  })
+
+  it('戒指：纯 RNG 双目标 → 给出概率与崇高消耗 + 催化剂终调', () => {
+    const c = classes['Ring']
+    const pre = c.prefix.find((r) => r[6]) as unknown[]
+    const suf = c.suffix.find((r) => r[6]) as unknown[]
+    const plan = solve(buildInput('Ring', {
+      rarity: 'rare', itemTags: ['jewellery'], essence: [],
+      used: { prefix: 0, suffix: 0 },
+      targets: [{ statId: pre[6] as string, gen: 'prefix', label: 'P' }, { statId: suf[6] as string, gen: 'suffix', label: 'S' }]
+    }))
+    expect(plan.rngSuccessRate).toBeGreaterThan(0)
+    expect(plan.rngSuccessRate).toBeLessThanOrEqual(1)
+    expect(plan.currency['Exalted Orb']).toBeGreaterThan(0)
+    expect(plan.steps.some((s) => s.action === 'Catalyst')).toBe(true)
+  })
+})

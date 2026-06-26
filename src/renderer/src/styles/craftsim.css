@@ -56,6 +56,7 @@
 .sim-step.m-desecrate { border-left-color: #9a6cc4; }
 .sim-step.m-socket { border-left-color: var(--success); }
 .sim-step.m-rng { border-left-color: var(--warn); }
+.sim-step.m-final { border-left-color: #5b9bd5; }
 .sim-step-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(0, 0, 0, 0.2); }
 .sim-step-num { flex: none; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(201, 163, 92, 0.2); color: var(--gold-bright); font: 600 11px var(--font-mono); }
 .sim-step-tag { flex: none; font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 1px 5px; }

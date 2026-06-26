@@ -7,6 +7,7 @@ import raw from '../assets/craft.json'
 import { lexicon } from './data'
 import { pick } from './labels'
 import type { DisplayLang } from './match'
+import type { ItemTag } from '@shared/craft-model'
 
 export interface CraftMod {
   family: string
@@ -134,7 +135,11 @@ const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
   'Orb of Alchemy': { cn: '点金石', tw: '點金石' },
   'Chaos Orb': { cn: '混沌石', tw: '混沌石' },
   'Regal Orb': { cn: '富豪石', tw: '富豪石' },
-  'Orb of Annulment': { cn: '无效石', tw: '無效石' }
+  'Orb of Annulment': { cn: '无效石', tw: '無效石' },
+  'Divine Orb': { cn: '神圣石', tw: '神聖石' },
+  "Blacksmith's Whetstone": { cn: '磨刀石', tw: '磨刀石' },
+  "Armourer's Scrap": { cn: '护甲片', tw: '護甲片' },
+  Catalyst: { cn: '催化剂', tw: '催化劑' }
 }
 
 /** 通货英文名 → 按语言显示（lexicon 静态数据 + 硬编码补齐） */
@@ -142,4 +147,16 @@ export function currencyName(en: string, lang: DisplayLang, fallback = true): st
   const e = curIdx[en] ?? EXTRA_CUR[en]
   if (!e) return fallback ? en : ''
   return lang === 'en' ? en : lang === 'tw' ? (e.tw ?? en) : (e.cn ?? en)
+}
+
+// ---- 基底类别 → 做装标签（供 solver 终调按基底选磨刀石/护甲片/催化剂） ----
+const WEAPON_CODES = new Set(CRAFT_GROUPS.find((g) => g.group === 'weapon')?.codes ?? [])
+const ARMOUR_CODES = new Set([...(CRAFT_GROUPS.find((g) => g.group === 'armour')?.codes ?? []), ...(CRAFT_GROUPS.find((g) => g.group === 'offhand')?.codes ?? [])])
+
+/** 基底类别代码 → 标签；催化剂限戒指/项链，磨刀石限武器，护甲片限护甲/副手 */
+export function classTags(code: string): ItemTag[] {
+  if (code === 'Ring' || code === 'Amulet') return ['jewellery']
+  if (WEAPON_CODES.has(code)) return ['weapon']
+  if (ARMOUR_CODES.has(code)) return ['armour']
+  return []
 }
