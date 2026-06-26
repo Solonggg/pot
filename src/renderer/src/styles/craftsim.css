@@ -51,6 +51,7 @@
 /* —— 有序操作步骤 —— */
 .sim-steps { display: grid; gap: 6px; }
 .sim-step { border: 1px solid var(--border); border-left-width: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
+.sim-step.m-prep { border-left-color: var(--text-dim); }
 .sim-step.m-essence { border-left-color: var(--gold); }
 .sim-step.m-desecrate { border-left-color: #9a6cc4; }
 .sim-step.m-socket { border-left-color: var(--success); }

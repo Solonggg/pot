@@ -13,6 +13,7 @@ import { parseItemText } from '@shared/parser'
 import { matchModToStat } from '@shared/parser/to-query'
 import type { LexStatRow } from '@shared/lexicon'
 import { solve, type SolverInput, type SolMod, type SolEssence, type SolSocket, type Method } from '@shared/craft-solver'
+import type { Rarity } from '@shared/craft-model'
 import { formatPrice } from '@shared/prices'
 import { useAppStore } from '../store'
 import { t } from '../i18n'
@@ -22,7 +23,7 @@ const tkey = (gen: 'prefix' | 'suffix', statId: string): string => `${gen}|${sta
 
 /** 操作方法的 UI 显示名（按语言，i18n key 不在 craftsim 中的独立定义） */
 const methodLabels: Record<Method, string> = {
-  essence: 'craftsim.m.essence', desecrate: 'craftsim.m.desecrate',
+  prep: 'craftsim.m.prep', essence: 'craftsim.m.essence', desecrate: 'craftsim.m.desecrate',
   socket: 'craftsim.m.socket', rng: 'craftsim.m.rng'
 }
 function toSolverPools(cls: CraftClass): Pick<SolverInput, 'normal' | 'desecrated' | 'essence' | 'socket'> {
@@ -60,6 +61,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [pasteText, setPasteText] = useState('')
   const [code, setCode] = useState<string | null>(null)
   const [ilvl, setIlvl] = useState(82)
+  const [rarity, setRarity] = useState<Rarity>('rare')
   const [usedPre, setUsedPre] = useState(0)
   const [usedSuf, setUsedSuf] = useState(0)
   const [picked, setPicked] = useState<Set<string>>(new Set())
@@ -120,9 +122,9 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       return { statId, gen, label: fam ? familyTitle([fam], lang) : statId }
     })
     const pools = toSolverPools(sel)
-    const input: SolverInput = { ...pools, itemLevel: ilvl, targets, used: { prefix: usedPre, suffix: usedSuf } }
+    const input: SolverInput = { ...pools, itemLevel: ilvl, targets, used: { prefix: usedPre, suffix: usedSuf }, rarity }
     return solve(input)
-  }, [sel, picked, ilvl, usedPre, usedSuf, lang])
+  }, [sel, picked, ilvl, usedPre, usedSuf, rarity, lang])
 
   const cost = useMemo(() => {
     if (!plan) return null
@@ -172,6 +174,9 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
               options={[{ value: '', label: t('craftsim.pickBase', lang) }, ...CRAFT_GROUPS.flatMap((g) => g.codes.filter((c) => craftClassByCode.has(c)).map((c) => { const cl = craftClassByCode.get(c)!; return { value: c, label: pick(lang, cl.label.en, cl.label.tw, cl.label.cn) } }))]} />
             <label>{t('craftsim.ilvl', lang)}</label>
             <input className="input sim-ilvl" type="number" min={1} max={100} value={ilvl} onChange={(e) => setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} />
+            <label>{t('craftsim.rarity', lang)}</label>
+            <Select className="select" ariaLabel={t('craftsim.rarity', lang)} value={rarity} onChange={(v) => setRarity(v as Rarity)}
+              options={(['normal', 'magic', 'rare'] as const).map((r) => ({ value: r, label: t(`craftsim.rarity.${r}`, lang) }))} />
             <label>{t('craftsim.used', lang)}</label>
             <div className="sim-used">
               <span>{t('mods.prefix', lang)}</span>
@@ -219,7 +224,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                     <span className="sim-step-action">{currencyName(s.action, lang)}</span>
                     <span className="sim-step-qty">×{s.quantity.toFixed(1)}</span>
                   </div>
-                  <div className="sim-step-note">{s.note}</div>
+                  <div className="sim-step-note">{t(s.noteKey, lang, { gen: s.gen ? t(s.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang) : '', weight: s.weight ?? '' })}</div>
                 </div>
               ))}
             </div>
