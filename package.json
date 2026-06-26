@@ -15,7 +15,8 @@
     "dist:mac": "electron-vite build && electron-builder --mac --dir",
     "dist:win": "electron-vite build && electron-builder --win --x64 --dir && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/apply-win-icon.ps1",
     "dist": "electron-vite build && electron-builder --mac --win",
-    "pipeline:lexicon": "node pipeline/build-lexicon/index.mjs"
+    "pipeline:lexicon": "node pipeline/build-lexicon/index.mjs",
+    "pipeline:craft": "node pipeline/build-craft/index.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

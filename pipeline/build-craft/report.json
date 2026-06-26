@@ -1,0 +1,117 @@
+{
+  "version": "poe2-craft-2026-06-26",
+  "builtAt": "2026-06-26T01:51:37.181Z",
+  "classes": {
+    "Wand": {
+      "prefix": 84,
+      "suffix": 101
+    },
+    "Bow": {
+      "prefix": 71,
+      "suffix": 69
+    },
+    "Crossbow": {
+      "prefix": 71,
+      "suffix": 75
+    },
+    "Warstaff": {
+      "prefix": 70,
+      "suffix": 88
+    },
+    "Staff": {
+      "prefix": 84,
+      "suffix": 101
+    },
+    "One Hand Mace": {
+      "prefix": 70,
+      "suffix": 80
+    },
+    "Two Hand Mace": {
+      "prefix": 70,
+      "suffix": 80
+    },
+    "Sceptre": {
+      "prefix": 70,
+      "suffix": 80
+    },
+    "Spear": {
+      "prefix": 70,
+      "suffix": 92
+    },
+    "Dagger": {
+      "prefix": 70,
+      "suffix": 88
+    },
+    "Claw": {
+      "prefix": 70,
+      "suffix": 80
+    },
+    "One Hand Sword": {
+      "prefix": 70,
+      "suffix": 88
+    },
+    "Two Hand Sword": {
+      "prefix": 70,
+      "suffix": 88
+    },
+    "One Hand Axe": {
+      "prefix": 70,
+      "suffix": 80
+    },
+    "Two Hand Axe": {
+      "prefix": 70,
+      "suffix": 80
+    },
+    "Buckler": {
+      "prefix": 45,
+      "suffix": 73
+    },
+    "Quiver": {
+      "prefix": 56,
+      "suffix": 44
+    },
+    "Focus": {
+      "prefix": 70,
+      "suffix": 70
+    },
+    "Shield": {
+      "prefix": 87,
+      "suffix": 114
+    },
+    "Helmet": {
+      "prefix": 185,
+      "suffix": 92
+    },
+    "Body Armour": {
+      "prefix": 205,
+      "suffix": 110
+    },
+    "Gloves": {
+      "prefix": 174,
+      "suffix": 113
+    },
+    "Boots": {
+      "prefix": 135,
+      "suffix": 107
+    },
+    "Amulet": {
+      "prefix": 81,
+      "suffix": 128
+    },
+    "Ring": {
+      "prefix": 100,
+      "suffix": 103
+    },
+    "Belt": {
+      "prefix": 53,
+      "suffix": 82
+    },
+    "Talisman": {
+      "prefix": 70,
+      "suffix": 88
+    }
+  },
+  "unmappedClasses": [],
+  "statLinked": 4107,
+  "statTotal": 4735
+}

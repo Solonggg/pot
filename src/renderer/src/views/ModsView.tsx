@@ -8,7 +8,11 @@ import { useMemo, useState } from 'react'
 import { lexicon, groupLabel, tagLabel } from '../lexicon'
 import { pick } from '../lexicon/labels'
 import { searchStats, type DisplayLang, type StatRow } from '../lexicon/match'
+import { ModsCraftBrowser } from './mods/ModsCraftBrowser'
 import { t } from '../i18n'
+
+/** 浏览模式：按属性组（全词库）/ 按基底做装（craft.json） */
+type ModsMode = 'group' | 'craft'
 
 /** 行 → 三语展示与 en 副标题 */
 function rowText(r: StatRow, lang: DisplayLang): { display: string; en: string } {
@@ -17,6 +21,7 @@ function rowText(r: StatRow, lang: DisplayLang): { display: string; en: string }
 }
 
 export function ModsView({ lang }: { lang: DisplayLang }): JSX.Element {
+  const [mode, setMode] = useState<ModsMode>('group')
   const [group, setGroup] = useState<string | null>(null)
   const [tag, setTag] = useState<string | null>(null)
   const [query, setQuery] = useState('')
@@ -55,8 +60,20 @@ export function ModsView({ lang }: { lang: DisplayLang }): JSX.Element {
   }
 
   return (
-    <div className="mods-layout">
-      <aside className="mods-groups">
+    <div className="mods-wrap">
+      <div className="mods-tabs">
+        <button className={`mods-tab-btn${mode === 'group' ? ' active' : ''}`} onClick={() => setMode('group')}>
+          {t('mods.tab.byGroup', lang)}
+        </button>
+        <button className={`mods-tab-btn${mode === 'craft' ? ' active' : ''}`} onClick={() => setMode('craft')}>
+          {t('mods.tab.byBase', lang)}
+        </button>
+      </div>
+      {mode === 'craft' ? (
+        <ModsCraftBrowser lang={lang} />
+      ) : (
+        <div className="mods-layout">
+          <aside className="mods-groups">
         <div className="mods-side-label">{t('mods.groups', lang)}</div>
         {lexicon.statGroups.map((g) => (
           <button
@@ -162,7 +179,9 @@ export function ModsView({ lang }: { lang: DisplayLang }): JSX.Element {
             </div>
           </>
         )}
-      </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

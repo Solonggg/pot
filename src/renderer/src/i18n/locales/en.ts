@@ -274,6 +274,18 @@ const en: Record<string, string> = {
   'mods.modCount': '{n} modifiers',
   'mods.all': 'All',
   'mods.allTags': 'All tags',
+  'mods.tab.byGroup': 'By stat group',
+  'mods.tab.byBase': 'By base (crafting)',
+  'mods.craftGroup.weapon': 'Weapons',
+  'mods.craftGroup.offhand': 'Off-hand',
+  'mods.craftGroup.armour': 'Armour',
+  'mods.craftGroup.accessory': 'Accessories',
+  'mods.prefix': 'Prefixes',
+  'mods.suffix': 'Suffixes',
+  'mods.tierCount': '{n} tiers',
+  'mods.affixCount': '{n} modifiers',
+  'mods.ilvl': 'Item level',
+  'mods.weight': 'Spawn weight',
 
   // —— Atlas Strategy AtlasStrategyView ——
   'atlas.untitled': 'Untitled strategy',

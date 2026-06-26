@@ -276,6 +276,18 @@ const cn: Record<string, string> = {
   'mods.modCount': '{n} 条词缀',
   'mods.all': '全部',
   'mods.allTags': '全部分类',
+  'mods.tab.byGroup': '按属性组',
+  'mods.tab.byBase': '按基底做装',
+  'mods.craftGroup.weapon': '武器',
+  'mods.craftGroup.offhand': '副手',
+  'mods.craftGroup.armour': '护甲',
+  'mods.craftGroup.accessory': '饰品',
+  'mods.prefix': '前缀',
+  'mods.suffix': '后缀',
+  'mods.tierCount': '{n} 阶',
+  'mods.affixCount': '{n} 条词缀',
+  'mods.ilvl': '物品等级',
+  'mods.weight': '生成权重',
 
   // —— 异界策略 AtlasStrategyView ——
   'atlas.untitled': '未命名策略',
