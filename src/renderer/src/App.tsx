@@ -10,6 +10,7 @@ import { PlannedView } from './views/PlannedView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
 import { ModsView } from './views/ModsView'
+import { CraftSimView } from './views/CraftSimView'
 import { AtlasStrategyView } from './views/AtlasStrategyView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
 import { PotLogoMark } from './components/PotLogo'
@@ -28,6 +29,7 @@ import './styles/settings.css'
 import './styles/regex-tool.css'
 import './styles/mods.css'
 import './styles/atlas.css'
+import './styles/craftsim.css'
 
 /** 视图标题/副标题已移至 i18n：view.<key>.title / view.<key>.subtitle */
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列） */
@@ -266,7 +268,7 @@ export default function App(): JSX.Element {
           )}
           {view === 'prices' && <PricesView />}
           {view === 'mods' && <ModsView lang={lang} />}
-          {view === 'craftsim' && <PlannedView moduleKey="craftsim" />}
+          {view === 'craftsim' && <CraftSimView lang={lang} />}
           {view === 'atlas' && (
             <AtlasStrategyView lang={lang} strategies={s.strategies} onSave={s.saveStrategy} onRemove={s.removeStrategy} />
           )}

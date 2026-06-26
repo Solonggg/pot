@@ -289,6 +289,30 @@ const en: Record<string, string> = {
   'mods.ilvl': 'Item level',
   'mods.weight': 'Spawn weight',
 
+  // —— Craft Simulator CraftSimView ——
+  'craftsim.base': 'Base',
+  'craftsim.pickBase': 'Pick a base class…',
+  'craftsim.pickBaseFirst': 'Pick a base class above first',
+  'craftsim.ilvl': 'Item level',
+  'craftsim.method': 'Method',
+  'craftsim.method.exaltFill': 'Alch + Exalted fill',
+  'craftsim.method.chaosSpam': 'Chaos spam',
+  'craftsim.targets': 'Target modifiers',
+  'craftsim.targetsHint': 'Tick the modifiers you want (by family); hit probability is weighted by spawn weight',
+  'craftsim.result': 'Result',
+  'craftsim.run': 'Run simulation',
+  'craftsim.running': 'Simulating…',
+  'craftsim.runHint': 'Pick a base and targets, then run the simulation',
+  'craftsim.successRate': 'Success rate',
+  'craftsim.currency': 'Currency',
+  'craftsim.avgUse': 'Avg use',
+  'craftsim.subtotal': 'Subtotal',
+  'craftsim.noPrice': 'no price',
+  'craftsim.totalCost': 'Estimated total',
+  'craftsim.priceErr': 'Failed to load currency prices; cost shown by quantity only',
+  'craftsim.missingPrice': 'Missing prices: {list} (excluded from cost)',
+  'craftsim.note': 'Based on {n} Monte Carlo runs; currency mechanics per current patch, for reference only',
+
   // —— Atlas Strategy AtlasStrategyView ——
   'atlas.untitled': 'Untitled strategy',
   'atlas.savedTitle': 'My strategies',
@@ -330,12 +354,6 @@ const en: Record<string, string> = {
   'planned.fx.feat2': 'Restore official original files in one click',
   'planned.fx.feat3': 'Auto-detect breakage after game updates',
   'planned.fx.risk': 'Modifying game files is outside GGG official support and carries account risk; explicit consent is required before enabling, and it is off by default.',
-  'planned.craftsim.intro': 'A Craft of Exile-style simulator: pick a base and target modifiers, estimate per-step hit probability and expected consumption by modifier weights, and convert cost via live prices to suggest a cheaper plan.',
-  'planned.craftsim.feat0': 'Base modifier pool × tier × weight data (from the self-built pipeline in phase 2)',
-  'planned.craftsim.feat1': 'Step-by-step simulation per currency behavior model, giving expected attempts',
-  'planned.craftsim.feat2': 'Link live prices to convert consumption into Exalted / Divine cost',
-  'planned.craftsim.feat3': 'Compare operation sequences and recommend the lowest expected cost',
-  'planned.craftsim.risk': 'Depends on full modifier weights and currency probability data; PoE2 crafting is still evolving, so data needs per-patch maintenance.',
 
   // —— Overlay ——
   'overlay.title': 'Price check',

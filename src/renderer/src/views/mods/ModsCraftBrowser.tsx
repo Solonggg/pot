@@ -4,21 +4,13 @@
  * author: wangjie
  */
 import { useMemo, useState } from 'react'
-import { lexicon } from '../../lexicon'
 import { pick } from '../../lexicon/labels'
-import { craftClasses, craftClassByCode, CRAFT_GROUPS, groupByFamily, type CraftMod } from '../../lexicon/craft'
+import { craftClasses, craftClassByCode, CRAFT_GROUPS, groupByFamily, familyTitle, type CraftMod } from '../../lexicon/craft'
 import type { DisplayLang } from '../../lexicon/match'
 import { t } from '../../i18n'
 
-/** stat id → 三语模板（family 标题用） */
-const statById = new Map<string, { en: string; tw: string | null; cn: string | null }>()
-for (const r of lexicon.stats) if (!statById.has(r[0])) statById.set(r[0], { en: r[2], tw: r[3] ?? null, cn: r[4] ?? null })
-
 function FamilyBlock({ mods, lang }: { mods: CraftMod[]; lang: DisplayLang }): JSX.Element {
-  // 标题取该 family 任一条的 statId → lexicon 三语；无则回退英文文本
-  const withStat = mods.find((m) => m.statId)
-  const st = withStat?.statId ? statById.get(withStat.statId) : null
-  const title = st ? pick(lang, st.en, st.tw, st.cn) : mods[0].textEn
+  const title = familyTitle(mods, lang)
   return (
     <div className="craft-fam">
       <div className="craft-fam-head">

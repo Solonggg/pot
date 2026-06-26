@@ -291,6 +291,30 @@ const cn: Record<string, string> = {
   'mods.ilvl': '物品等级',
   'mods.weight': '生成权重',
 
+  // —— 模拟做装 CraftSimView ——
+  'craftsim.base': '基底',
+  'craftsim.pickBase': '选择基底类别…',
+  'craftsim.pickBaseFirst': '先在上方选择基底类别',
+  'craftsim.ilvl': '物品等级',
+  'craftsim.method': '做装方法',
+  'craftsim.method.exaltFill': '点金 + 崇高石填充',
+  'craftsim.method.chaosSpam': '混沌石洗练',
+  'craftsim.targets': '目标词缀',
+  'craftsim.targetsHint': '勾选想要的词缀（按 family）；命中按词缀权重计算概率',
+  'craftsim.result': '模拟结果',
+  'craftsim.run': '开始模拟',
+  'craftsim.running': '模拟中…',
+  'craftsim.runHint': '选好基底与目标词缀后点击开始模拟',
+  'craftsim.successRate': '达成率',
+  'craftsim.currency': '通货',
+  'craftsim.avgUse': '期望消耗',
+  'craftsim.subtotal': '小计',
+  'craftsim.noPrice': '无价',
+  'craftsim.totalCost': '预计总成本',
+  'craftsim.priceErr': '通货物价拉取失败，成本仅按数量估算',
+  'craftsim.missingPrice': '缺少物价：{list}（未计入成本）',
+  'craftsim.note': '基于 {n} 次蒙特卡洛模拟；通货机制按当前版本，仅供参考',
+
   // —— 异界策略 AtlasStrategyView ——
   'atlas.untitled': '未命名策略',
   'atlas.savedTitle': '我的策略',
@@ -332,12 +356,6 @@ const cn: Record<string, string> = {
   'planned.fx.feat2': '一键还原官方原始文件',
   'planned.fx.feat3': '游戏版本更新后自动检测失效',
   'planned.fx.risk': '修改游戏文件不在 GGG 官方支持范围内，存在账号风险；功能开放前会明确知情确认，且默认不启用。',
-  'planned.craftsim.intro': '编年史式的做装模拟器：选定基底与目标词缀，按词缀权重估算每步命中概率与期望消耗，并联动实时物价折算花费，给出更省的操作方案。',
-  'planned.craftsim.feat0': '基底词缀池 × tier × 权重数据（二期自建抓取管线产出）',
-  'planned.craftsim.feat1': '按通货行为模型逐步模拟，给出期望消耗次数',
-  'planned.craftsim.feat2': '联动实时物价，把消耗折算成崇高石 / 神圣石花费',
-  'planned.craftsim.feat3': '对比多套操作序列，推荐期望花费最低方案',
-  'planned.craftsim.risk': '依赖完整词缀权重与通货概率数据；PoE2 工艺机制仍在版本演进，数据需随版本维护。',
 
   // —— Overlay 浮层 OverlayRoot ——
   'overlay.title': '查价',

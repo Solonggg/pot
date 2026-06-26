@@ -1,7 +1,7 @@
 /** 预留模块占位视图：说明规划范围与风险，功能开发中（文案见 i18n planned.*） */
 import { useT } from '../i18n'
 
-export function PlannedView({ moduleKey }: { moduleKey: 'l10n' | 'fx' | 'craftsim' }): JSX.Element {
+export function PlannedView({ moduleKey }: { moduleKey: 'l10n' | 'fx' }): JSX.Element {
   const t = useT()
   return (
     <div className="planned-layout">

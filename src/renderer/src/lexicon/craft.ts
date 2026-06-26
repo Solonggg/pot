@@ -4,6 +4,9 @@
  * author: wangjie
  */
 import raw from '../assets/craft.json'
+import { lexicon } from './data'
+import { pick } from './labels'
+import type { DisplayLang } from './match'
 
 export interface CraftMod {
   family: string
@@ -52,6 +55,17 @@ export const CRAFT_GROUPS: { group: string; codes: string[] }[] = [
   { group: 'jewel', codes: ['Jewel'] },
   { group: 'flask', codes: ['LifeFlask', 'ManaFlask', 'UtilityFlask'] }
 ]
+
+/** stat id → 三语模板（family 标题用） */
+const statById = new Map<string, { en: string; tw: string | null; cn: string | null }>()
+for (const r of lexicon.stats) if (!statById.has(r[0])) statById.set(r[0], { en: r[2], tw: r[3] ?? null, cn: r[4] ?? null })
+
+/** family 显示名：取该组任一条的 statId → lexicon 三语，无则回退英文文本 */
+export function familyTitle(mods: CraftMod[], lang: DisplayLang): string {
+  const withStat = mods.find((m) => m.statId)
+  const st = withStat?.statId ? statById.get(withStat.statId) : null
+  return st ? pick(lang, st.en, st.tw, st.cn) : mods[0].textEn
+}
 
 /** family 内按 tier 升序分组（T1 在前） */
 export function groupByFamily(mods: CraftMod[]): { family: string; mods: CraftMod[] }[] {
