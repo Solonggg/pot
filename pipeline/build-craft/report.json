@@ -1,137 +1,233 @@
 {
   "version": "poe2-craft-2026-06-26",
-  "builtAt": "2026-06-26T02:35:33.883Z",
+  "builtAt": "2026-06-26T03:40:07.687Z",
   "classes": {
     "Wand": {
-      "prefix": 84,
-      "suffix": 101
+      "normal": 185,
+      "desecrated": 13,
+      "corrupted": 14,
+      "essence": 24,
+      "socketable": 164
     },
     "Bow": {
-      "prefix": 71,
-      "suffix": 69
+      "normal": 140,
+      "desecrated": 17,
+      "corrupted": 12,
+      "essence": 38,
+      "socketable": 169
     },
     "Crossbow": {
-      "prefix": 71,
-      "suffix": 75
+      "normal": 146,
+      "desecrated": 14,
+      "corrupted": 12,
+      "essence": 38,
+      "socketable": 162
     },
     "Warstaff": {
-      "prefix": 70,
-      "suffix": 88
+      "normal": 158,
+      "desecrated": 12,
+      "corrupted": 13,
+      "essence": 38,
+      "socketable": 170
     },
     "Staff": {
-      "prefix": 84,
-      "suffix": 101
+      "normal": 185,
+      "desecrated": 14,
+      "corrupted": 14,
+      "essence": 24,
+      "socketable": 156
     },
     "One Hand Mace": {
-      "prefix": 70,
-      "suffix": 80
+      "normal": 150,
+      "desecrated": 16,
+      "corrupted": 13,
+      "essence": 38,
+      "socketable": 174
     },
     "Two Hand Mace": {
-      "prefix": 70,
-      "suffix": 80
+      "normal": 150,
+      "desecrated": 16,
+      "corrupted": 13,
+      "essence": 38,
+      "socketable": 170
     },
     "Sceptre": {
-      "prefix": 70,
-      "suffix": 80
+      "normal": 150,
+      "desecrated": 0,
+      "corrupted": 6,
+      "essence": 15,
+      "socketable": 109
     },
     "Spear": {
-      "prefix": 70,
-      "suffix": 92
+      "normal": 162,
+      "desecrated": 17,
+      "corrupted": 13,
+      "essence": 38,
+      "socketable": 166
     },
     "Dagger": {
-      "prefix": 70,
-      "suffix": 88
+      "normal": 158,
+      "desecrated": 6,
+      "corrupted": 0,
+      "essence": 37,
+      "socketable": 158
     },
     "Claw": {
-      "prefix": 70,
-      "suffix": 80
+      "normal": 150,
+      "desecrated": 6,
+      "corrupted": 9,
+      "essence": 0,
+      "socketable": 158
     },
     "One Hand Sword": {
-      "prefix": 70,
-      "suffix": 88
+      "normal": 158,
+      "desecrated": 6,
+      "corrupted": 14,
+      "essence": 37,
+      "socketable": 158
     },
     "Two Hand Sword": {
-      "prefix": 70,
-      "suffix": 88
+      "normal": 158,
+      "desecrated": 6,
+      "corrupted": 0,
+      "essence": 37,
+      "socketable": 158
     },
     "One Hand Axe": {
-      "prefix": 70,
-      "suffix": 80
+      "normal": 150,
+      "desecrated": 6,
+      "corrupted": 13,
+      "essence": 37,
+      "socketable": 158
     },
     "Two Hand Axe": {
-      "prefix": 70,
-      "suffix": 80
+      "normal": 150,
+      "desecrated": 6,
+      "corrupted": 13,
+      "essence": 37,
+      "socketable": 158
     },
     "Buckler": {
-      "prefix": 45,
-      "suffix": 73
+      "normal": 118,
+      "desecrated": 13,
+      "corrupted": 7,
+      "essence": 27,
+      "socketable": 163
     },
     "Quiver": {
-      "prefix": 56,
-      "suffix": 44
+      "normal": 100,
+      "desecrated": 8,
+      "corrupted": 9,
+      "essence": 8,
+      "socketable": 0
     },
     "Focus": {
-      "prefix": 70,
-      "suffix": 70
+      "normal": 140,
+      "desecrated": 18,
+      "corrupted": 4,
+      "essence": 36,
+      "socketable": 151
     },
     "Shield": {
-      "prefix": 87,
-      "suffix": 114
+      "normal": 201,
+      "desecrated": 20,
+      "corrupted": 9,
+      "essence": 27,
+      "socketable": 173
     },
     "Helmet": {
-      "prefix": 185,
-      "suffix": 92
+      "normal": 277,
+      "desecrated": 17,
+      "corrupted": 14,
+      "essence": 35,
+      "socketable": 223
     },
     "Body Armour": {
-      "prefix": 205,
-      "suffix": 110
+      "normal": 315,
+      "desecrated": 13,
+      "corrupted": 14,
+      "essence": 31,
+      "socketable": 217
     },
     "Gloves": {
-      "prefix": 174,
-      "suffix": 113
+      "normal": 287,
+      "desecrated": 17,
+      "corrupted": 14,
+      "essence": 41,
+      "socketable": 208
     },
     "Boots": {
-      "prefix": 135,
-      "suffix": 107
+      "normal": 242,
+      "desecrated": 15,
+      "corrupted": 15,
+      "essence": 35,
+      "socketable": 202
     },
     "Amulet": {
-      "prefix": 81,
-      "suffix": 128
+      "normal": 209,
+      "desecrated": 31,
+      "corrupted": 12,
+      "essence": 32,
+      "socketable": 0
     },
     "Ring": {
-      "prefix": 100,
-      "suffix": 103
+      "normal": 203,
+      "desecrated": 22,
+      "corrupted": 12,
+      "essence": 31,
+      "socketable": 0
     },
     "Belt": {
-      "prefix": 53,
-      "suffix": 82
+      "normal": 135,
+      "desecrated": 21,
+      "corrupted": 12,
+      "essence": 30,
+      "socketable": 0
     },
     "LifeFlask": {
-      "prefix": 33,
-      "suffix": 24
+      "normal": 57,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
     },
     "ManaFlask": {
-      "prefix": 33,
-      "suffix": 24
+      "normal": 57,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
     },
     "UtilityFlask": {
-      "prefix": 27,
-      "suffix": 24
+      "normal": 51,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
     },
     "SanctumSpecialRelic": {
-      "prefix": 61,
-      "suffix": 60
+      "normal": 121,
+      "desecrated": 0,
+      "corrupted": 1,
+      "essence": 0,
+      "socketable": 0
     },
     "Talisman": {
-      "prefix": 70,
-      "suffix": 88
+      "normal": 158,
+      "desecrated": 18,
+      "corrupted": 9,
+      "essence": 38,
+      "socketable": 166
     },
     "Jewel": {
-      "prefix": 72,
-      "suffix": 92
+      "normal": 164,
+      "desecrated": 4,
+      "corrupted": 11,
+      "essence": 0,
+      "socketable": 0
     }
   },
   "unmappedClasses": [],
-  "statLinked": 4491,
-  "statTotal": 5185
+  "statLinked": 8793,
+  "statTotal": 10597
 }
