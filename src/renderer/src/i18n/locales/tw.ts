@@ -248,6 +248,8 @@ const tw: Record<string, string> = {
   'mods.craftGroup.offhand': '副手',
   'mods.craftGroup.armour': '護甲',
   'mods.craftGroup.accessory': '飾品',
+  'mods.craftGroup.jewel': '珠寶',
+  'mods.craftGroup.flask': '藥劑',
   'mods.prefix': '前綴',
   'mods.suffix': '後綴',
   'mods.tierCount': '{n} 階',

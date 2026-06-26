@@ -1,6 +1,6 @@
 {
   "version": "poe2-craft-2026-06-26",
-  "builtAt": "2026-06-26T01:51:37.181Z",
+  "builtAt": "2026-06-26T02:35:33.883Z",
   "classes": {
     "Wand": {
       "prefix": 84,
@@ -106,12 +106,32 @@
       "prefix": 53,
       "suffix": 82
     },
+    "LifeFlask": {
+      "prefix": 33,
+      "suffix": 24
+    },
+    "ManaFlask": {
+      "prefix": 33,
+      "suffix": 24
+    },
+    "UtilityFlask": {
+      "prefix": 27,
+      "suffix": 24
+    },
+    "SanctumSpecialRelic": {
+      "prefix": 61,
+      "suffix": 60
+    },
     "Talisman": {
       "prefix": 70,
       "suffix": 88
+    },
+    "Jewel": {
+      "prefix": 72,
+      "suffix": 92
     }
   },
   "unmappedClasses": [],
-  "statLinked": 4107,
-  "statTotal": 4735
+  "statLinked": 4491,
+  "statTotal": 5185
 }

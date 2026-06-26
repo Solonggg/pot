@@ -48,7 +48,9 @@ export const CRAFT_GROUPS: { group: string; codes: string[] }[] = [
   },
   { group: 'offhand', codes: ['Quiver', 'Focus', 'Buckler', 'Shield'] },
   { group: 'armour', codes: ['Helmet', 'Body Armour', 'Gloves', 'Boots'] },
-  { group: 'accessory', codes: ['Amulet', 'Ring', 'Belt', 'Talisman'] }
+  { group: 'accessory', codes: ['Amulet', 'Ring', 'Belt', 'Talisman', 'SanctumSpecialRelic'] },
+  { group: 'jewel', codes: ['Jewel'] },
+  { group: 'flask', codes: ['LifeFlask', 'ManaFlask', 'UtilityFlask'] }
 ]
 
 /** family 内按 tier 升序分组（T1 在前） */

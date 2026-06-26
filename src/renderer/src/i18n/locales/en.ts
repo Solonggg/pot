@@ -280,6 +280,8 @@ const en: Record<string, string> = {
   'mods.craftGroup.offhand': 'Off-hand',
   'mods.craftGroup.armour': 'Armour',
   'mods.craftGroup.accessory': 'Accessories',
+  'mods.craftGroup.jewel': 'Jewels',
+  'mods.craftGroup.flask': 'Flasks',
   'mods.prefix': 'Prefixes',
   'mods.suffix': 'Suffixes',
   'mods.tierCount': '{n} tiers',

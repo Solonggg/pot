@@ -27,8 +27,9 @@ const BASES = [
   'Bucklers', 'Quivers', 'Foci', 'Shields',
   'Helmets', 'Body_Armours', 'Gloves', 'Boots',
   'Amulets', 'Rings', 'Belts',
-  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Jewels',
-  'Waystones', 'Tablets', 'Relics', 'Soul_Cores', 'Talismans'
+  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Relics', 'Talismans',
+  // 珠宝词缀在具体基底页（同 ItemClass=Jewel，聚合去重）
+  'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Time-Lost_Emerald', 'Time-Lost_Sapphire', 'Time-Lost_Ruby', 'Time-Lost_Diamond'
 ]
 /** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双属性护甲） */
 const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int']
@@ -45,10 +46,9 @@ const CLASS_LABELS = {
   Buckler: ['小圆盾', '小圓盾'], Quiver: ['箭袋', '箭袋'], Focus: ['法器', '法器'], Shield: ['盾', '盾'],
   Helmet: ['头部', '頭部'], 'Body Armour': ['胸甲', '胸甲'], Gloves: ['手套', '手套'], Boots: ['鞋子', '鞋子'],
   Amulet: ['项链', '項鍊'], Ring: ['戒指', '戒指'], Belt: ['腰带', '腰帶'],
-  'Life Flask': ['生命药剂', '生命藥劑'], 'Mana Flask': ['魔力药剂', '魔力藥劑'],
-  Charm: ['护符', '護符'], Jewel: ['珠宝', '珠寶'],
-  Waystone: ['换界石', '換界石'], Tablet: ['碑牌', '碑牌'],
-  Relic: ['圣物', '聖物'], 'Soul Core': ['魂晶', '魂晶'], Talisman: ['护身符', '護身符']
+  LifeFlask: ['生命药剂', '生命藥劑'], ManaFlask: ['魔力药剂', '魔力藥劑'],
+  UtilityFlask: ['护符', '護符'], Jewel: ['珠宝', '珠寶'],
+  SanctumSpecialRelic: ['圣物', '聖物'], Talisman: ['护身符', '護身符']
 }
 
 const want = process.argv.slice(2)
@@ -105,9 +105,13 @@ function extractBlocks(html) {
     let mods
     try { mods = JSON.parse(arr) } catch { continue }
     if (!mods.length || !mods[0].ModGenerationTypeID) continue
-    const before = html.slice(Math.max(0, nk - 1500), nk)
-    const cm = [...before.matchAll(/"ItemClassesCode":"([^"]*)"/g)]
-    blocks.push({ cls: cm.length ? cm[cm.length - 1][1] : '', mods })
+    // ItemClassesCode 可能在 normal 池之前（武器/护甲）或之后（药剂/护符/圣物）：全页取距池最近者
+    let cls = '', best = Infinity
+    for (const m of html.matchAll(/"ItemClassesCode":"([^"]*)"/g)) {
+      const d = Math.abs(m.index - nk)
+      if (d < best) { best = d; cls = m[1] }
+    }
+    blocks.push({ cls, mods })
   }
   return blocks
 }

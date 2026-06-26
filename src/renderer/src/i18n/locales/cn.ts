@@ -282,6 +282,8 @@ const cn: Record<string, string> = {
   'mods.craftGroup.offhand': '副手',
   'mods.craftGroup.armour': '护甲',
   'mods.craftGroup.accessory': '饰品',
+  'mods.craftGroup.jewel': '珠宝',
+  'mods.craftGroup.flask': '药剂',
   'mods.prefix': '前缀',
   'mods.suffix': '后缀',
   'mods.tierCount': '{n} 阶',
