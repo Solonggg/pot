@@ -20,25 +20,66 @@ export interface CraftMod {
   statId: string | null
 }
 
+/** 精华条目：保证一个特定 mod（普通=加保证 / 完美=移除随机+加保证） */
+export interface EssenceMod {
+  gen: 'prefix' | 'suffix'
+  essenceName: string
+  textEn: string
+  statId: string | null
+  isPerfect: boolean
+  removes: boolean
+}
+
+/** 镶嵌 enchant（符文 / 魂晶） */
+export interface SocketMod {
+  name: string
+  textEn: string
+  statId: string | null
+}
+
 export interface CraftClass {
   code: string
   label: { en: string; cn: string; tw: string }
+  /** normal 池（基础通货 RNG），兼容旧用法 */
   prefix: CraftMod[]
   suffix: CraftMod[]
+  /** 墓园池（亵渎，不占 crafted 槽） */
+  desecrated: { prefix: CraftMod[]; suffix: CraftMod[] }
+  /** 瓦尔腐化 implicit（flat，不分前后缀） */
+  corrupted: CraftMod[]
+  /** 精华保证 mod */
+  essence: EssenceMod[]
+  /** 符文 / 魂晶镶嵌 */
+  socketable: SocketMod[]
 }
 
 type RawRow = [string, string, number, number, number, string, string | null]
-interface RawClass { label: { en: string; cn: string; tw: string }; prefix: RawRow[]; suffix: RawRow[] }
+type RawEss = [string, string, string, string | null, number, number]
+type RawSoc = [string, string, string | null]
+interface RawClass {
+  label: { en: string; cn: string; tw: string }
+  prefix: RawRow[]; suffix: RawRow[]
+  desecrated: { prefix: RawRow[]; suffix: RawRow[] }
+  corrupted: RawRow[]
+  essence: RawEss[]
+  socketable: RawSoc[]
+}
 
 const data = raw as unknown as { version: string; builtAt: string; classes: Record<string, RawClass> }
 
 const toMod = (r: RawRow): CraftMod => ({ family: r[0], name: r[1], tier: r[2], ilvl: r[3], weight: r[4], textEn: r[5], statId: r[6] })
+const toEss = (r: RawEss): EssenceMod => ({ gen: r[0] === 'p' ? 'prefix' : 'suffix', essenceName: r[1], textEn: r[2], statId: r[3], isPerfect: !!r[4], removes: !!r[5] })
+const toSoc = (r: RawSoc): SocketMod => ({ name: r[0], textEn: r[1], statId: r[2] })
 
 export const craftClasses: CraftClass[] = Object.entries(data.classes).map(([code, c]) => ({
   code,
   label: c.label,
   prefix: c.prefix.map(toMod),
-  suffix: c.suffix.map(toMod)
+  suffix: c.suffix.map(toMod),
+  desecrated: { prefix: (c.desecrated?.prefix ?? []).map(toMod), suffix: (c.desecrated?.suffix ?? []).map(toMod) },
+  corrupted: (c.corrupted ?? []).map(toMod),
+  essence: (c.essence ?? []).map(toEss),
+  socketable: (c.socketable ?? []).map(toSoc)
 }))
 
 export const craftClassByCode = new Map(craftClasses.map((c) => [c.code, c]))

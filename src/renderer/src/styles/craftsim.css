@@ -29,7 +29,34 @@
 
 .sim-total { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gold-line); }
 .sim-total b { color: var(--gold-bright); font: 600 16px var(--font-mono); }
-.sim-warn { margin-top: 8px; color: var(--warn); font-size: 11px; }
+.sim-warn { color: var(--warn); font-size: 11px; }
 .sim-note { margin-top: 10px; color: var(--faint); font-size: 10px; line-height: 1.5; }
+
+/* —— 物品输入：模式切换 + 粘贴 + 已占位 —— */
+.sim-modes { display: flex; gap: 4px; margin-bottom: 10px; }
+.sim-paste { display: grid; gap: 6px; margin-bottom: 10px; }
+.sim-paste-ta { width: 100%; min-height: 96px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.35); color: var(--fg); padding: 8px; font: 11px/1.5 var(--font-mono); resize: vertical; }
+.sim-used { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.sim-used .input { width: 48px; }
+.sim-fam.occupied { opacity: 0.6; }
+.sim-fam.occupied .sim-fam-check { color: var(--rarity-magic, #8aa7ff); }
+
+/* —— 方案分析结果 —— */
+.sim-verdict { padding: 8px 10px; border-radius: 3px; background: rgba(168, 66, 60, 0.12); border: 1px solid rgba(168, 66, 60, 0.4); color: var(--fg); font-size: 13px; margin-bottom: 12px; }
+.sim-verdict.must { background: rgba(111, 168, 119, 0.14); border-color: rgba(111, 168, 119, 0.5); color: var(--success); font-weight: 600; }
+
+.sim-assign { display: grid; gap: 4px; margin-bottom: 12px; }
+.sim-assign-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--border); border-left-width: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.2); padding: 5px 8px; font-size: 12px; }
+.sim-assign-row.m-essence { border-left-color: var(--gold); }
+.sim-assign-row.m-desecrate { border-left-color: #9a6cc4; }
+.sim-assign-row.m-socket { border-left-color: var(--success); }
+.sim-assign-row.m-rng { border-left-color: var(--warn); }
+.sim-assign-tag { font-size: 10px; color: var(--muted); }
+.sim-assign-name { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-assign-detail { font: 10px var(--font-mono); color: var(--faint); text-align: right; }
+
+.sim-prereq { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+.sim-prereq-head { font-size: 11px; color: var(--gold-bright); margin-bottom: 4px; }
+.sim-prereq-row { font-size: 11px; color: var(--fg-2); line-height: 1.5; margin-bottom: 3px; }
 
 @media (max-width: 1100px) { .sim-affix-cols { grid-template-columns: 1fr; } }

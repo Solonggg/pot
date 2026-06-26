@@ -1,104 +1,147 @@
 /**
- * 模拟做装：选基底 + 物品等级 + 目标词缀 + 做装方法 → 蒙特卡洛模拟
- * 按词缀权重算每步概率，统计各通货期望消耗，联动实时物价折算崇高石总成本
+ * 模拟做装方案求解器：物品（粘贴解析 / 手动）+ 目标词缀 → 分析每个目标的获取途径，
+ * 输出 是否必成 / 成功概率 / 总消耗（实时物价折算）/ 必成前置，并推荐贪心锚定方案。
  * author: wangjie
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { craftClassByCode, CRAFT_GROUPS, groupByFamily, familyTitle, type CraftMod } from '../lexicon/craft'
+import { craftClassByCode, CRAFT_GROUPS, groupByFamily, familyTitle, type CraftClass } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
+import { lexicon } from '../lexicon'
 import type { DisplayLang } from '../lexicon/match'
-import { simulate, estimateCost, CURRENCY, type SimTarget, type SimResult } from '@shared/craft-sim'
+import { parseItemText } from '@shared/parser'
+import { matchModToStat } from '@shared/parser/to-query'
+import type { LexStatRow } from '@shared/lexicon'
+import { solve, type SolverInput, type SolMod, type SolEssence, type SolSocket, type Method } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
 import { useAppStore } from '../store'
 import { t } from '../i18n'
 
-type Method = 'exaltFill' | 'chaosSpam'
-/** 目标键：gen + family */
-const tkey = (gen: 'prefix' | 'suffix', family: string): string => `${gen}|${family}`
+type InputMode = 'paste' | 'manual'
+const tkey = (gen: 'prefix' | 'suffix', statId: string): string => `${gen}|${statId}`
+
+/** CraftClass → solver 池 */
+function toSolverPools(cls: CraftClass): Pick<SolverInput, 'normal' | 'desecrated' | 'essence' | 'socket'> {
+  const norm = (gen: 'prefix' | 'suffix') => (gen === 'prefix' ? cls.prefix : cls.suffix).map((m): SolMod => ({ statId: m.statId, family: m.family, gen, tier: m.tier, ilvl: m.ilvl, weight: m.weight }))
+  const desec = (gen: 'prefix' | 'suffix') => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((m): SolMod => ({ statId: m.statId, family: m.family, gen, tier: m.tier, ilvl: m.ilvl, weight: m.weight }))
+  return {
+    normal: [...norm('prefix'), ...norm('suffix')],
+    desecrated: [...desec('prefix'), ...desec('suffix')],
+    essence: cls.essence.map((e): SolEssence => ({ statId: e.statId, gen: e.gen, essenceName: e.essenceName, isPerfect: e.isPerfect, removes: e.removes })),
+    socket: cls.socketable.map((s): SolSocket => ({ statId: s.statId, name: s.name }))
+  }
+}
+
+/** 粘贴文本 → 自动判定基底类别 + ilvl + 已占前后缀位（按 mod statId 反查 craft 池） */
+function analyzePaste(text: string): { code: string | null; ilvl: number | null; usedPre: number; usedSuf: number; occupied: Set<string> } | null {
+  const item = parseItemText(text)
+  if (!item) return null
+  const statIds = item.mods.map((m) => matchModToStat(m, lexicon.stats as unknown as LexStatRow[])).filter((x): x is string => !!x)
+  const occupied = new Set(statIds)
+  // 反查：哪个 class 的 normal 池命中最多这些 statId
+  let bestCode: string | null = null, bestHit = 0, usedPre = 0, usedSuf = 0
+  for (const cls of craftClassByCode.values()) {
+    const preIds = new Set(cls.prefix.map((m) => m.statId))
+    const sufIds = new Set(cls.suffix.map((m) => m.statId))
+    let hit = 0, p = 0, s = 0
+    for (const id of statIds) { if (preIds.has(id)) { hit++; p++ } else if (sufIds.has(id)) { hit++; s++ } }
+    if (hit > bestHit) { bestHit = hit; bestCode = cls.code; usedPre = p; usedSuf = s }
+  }
+  return { code: bestCode, ilvl: item.itemLevel, usedPre, usedSuf, occupied }
+}
+
+const METHOD_KEY: Record<Method, string> = { essence: 'craftsim.m.essence', desecrate: 'craftsim.m.desecrate', socket: 'craftsim.m.socket', rng: 'craftsim.m.rng' }
 
 export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const league = useAppStore((s) => s.league)
+  const [mode, setMode] = useState<InputMode>('manual')
+  const [pasteText, setPasteText] = useState('')
   const [code, setCode] = useState<string | null>(null)
   const [ilvl, setIlvl] = useState(82)
-  const [method, setMethod] = useState<Method>('exaltFill')
+  const [usedPre, setUsedPre] = useState(0)
+  const [usedSuf, setUsedSuf] = useState(0)
   const [picked, setPicked] = useState<Set<string>>(new Set())
-  const [result, setResult] = useState<SimResult | null>(null)
-  const [running, setRunning] = useState(false)
+  const [occupied, setOccupied] = useState<Set<string>>(new Set())
   const [prices, setPrices] = useState<Record<string, number>>({})
   const [divine, setDivine] = useState(1)
-  const [priceErr, setPriceErr] = useState(false)
+  const [parseErr, setParseErr] = useState(false)
 
   const sel = code ? craftClassByCode.get(code) ?? null : null
   const preFams = useMemo(() => (sel ? groupByFamily(sel.prefix) : []), [sel])
   const sufFams = useMemo(() => (sel ? groupByFamily(sel.suffix) : []), [sel])
 
-  // 拉通货价格（崇高石计），league 变化重拉
   useEffect(() => {
     let alive = true
     ;(async () => {
       try {
         const meta = await window.pot.prices.meta()
-        const cat = meta.currency.find((c) => c.apiId === 'currency') ?? meta.currency[0]
         const lg = meta.leagues.find((l) => l.value === league) ?? meta.leagues.find((l) => l.isCurrent)
         if (lg) setDivine(lg.divinePrice || 1)
-        if (!cat) return
-        const snap = await window.pot.prices.list(league, 'currency', cat.apiId)
-        if (!alive) return
+        // 仅拉做装相关分类：基础通货（崇高等）+ 精华
+        const cats = meta.currency.filter((c) => c.apiId === 'currency' || c.apiId === 'essences')
+        const list = cats.length ? cats : meta.currency.slice(0, 1)
         const map: Record<string, number> = {}
-        for (const e of snap.entries) map[e.name] = e.currentPrice
-        // 崇高石自身为计价基准
-        map[CURRENCY.exalted] = map[CURRENCY.exalted] ?? 1
-        setPrices(map)
-        setPriceErr(false)
-      } catch {
-        if (alive) setPriceErr(true)
-      }
+        for (const cat of list) {
+          const snap = await window.pot.prices.list(league, 'currency', cat.apiId)
+          for (const e of snap.entries) map[e.name] = e.currentPrice
+        }
+        map['Exalted Orb'] = map['Exalted Orb'] ?? 1
+        if (alive) setPrices(map)
+      } catch { /* 价格缺失时按数量展示 */ }
     })()
     return () => { alive = false }
   }, [league])
 
-  const targets = useMemo<SimTarget[]>(
-    () => [...picked].map((k) => { const [gen, family] = k.split('|'); return { gen: gen as 'prefix' | 'suffix', family } }),
-    [picked]
-  )
+  const applyPaste = (): void => {
+    const r = analyzePaste(pasteText)
+    if (!r) { setParseErr(true); return }
+    setParseErr(false)
+    if (r.code) setCode(r.code)
+    if (r.ilvl) setIlvl(r.ilvl)
+    setUsedPre(r.usedPre); setUsedSuf(r.usedSuf)
+    setOccupied(r.occupied); setPicked(new Set())
+  }
 
-  const toggle = (gen: 'prefix' | 'suffix', family: string): void => {
-    const k = tkey(gen, family)
+  const pickClass = (c: string): void => { setCode(c); setPicked(new Set()); setOccupied(new Set()); setUsedPre(0); setUsedSuf(0) }
+  const toggle = (gen: 'prefix' | 'suffix', statId: string | null): void => {
+    if (!statId) return
+    const k = tkey(gen, statId)
     setPicked((s) => { const n = new Set(s); n.has(k) ? n.delete(k) : n.add(k); return n })
-    setResult(null)
   }
 
-  const pickClass = (c: string): void => { setCode(c); setPicked(new Set()); setResult(null) }
+  // 求解
+  const plan = useMemo(() => {
+    if (!sel || picked.size === 0) return null
+    const targets = [...picked].map((k) => {
+      const [gen, statId] = k.split('|') as ['prefix' | 'suffix', string]
+      const fam = (gen === 'prefix' ? sel.prefix : sel.suffix).find((m) => m.statId === statId)
+      return { statId, gen, label: fam ? familyTitle([fam], lang) : statId }
+    })
+    const pools = toSolverPools(sel)
+    const input: SolverInput = { ...pools, itemLevel: ilvl, targets, used: { prefix: usedPre, suffix: usedSuf } }
+    return solve(input)
+  }, [sel, picked, ilvl, usedPre, usedSuf, lang])
 
-  const run = (): void => {
-    if (!sel || !targets.length) return
-    setRunning(true)
-    // 让 running 态先渲染，再跑同步蒙特卡洛
-    window.setTimeout(() => {
-      const toSim = (m: CraftMod): { family: string; tier: number; ilvl: number; weight: number } => ({ family: m.family, tier: m.tier, ilvl: m.ilvl, weight: m.weight })
-      const r = simulate({ prefixPool: sel.prefix.map(toSim), suffixPool: sel.suffix.map(toSim), itemLevel: ilvl, targets, method, iterations: 8000, maxRebase: 150 })
-      setResult(r)
-      setRunning(false)
-    }, 0)
-  }
+  const cost = useMemo(() => {
+    if (!plan) return null
+    let total = 0; const missing: string[] = []
+    for (const k in plan.currency) { const p = prices[k]; if (p == null) missing.push(k); else total += plan.currency[k] * p }
+    return { total, missing }
+  }, [plan, prices])
 
-  const cost = useMemo(() => (result ? estimateCost(result.avgCurrency, prices) : null), [result, prices])
-
-  const FamilyCol = ({ gen, fams }: { gen: 'prefix' | 'suffix'; fams: { family: string; mods: CraftMod[] }[] }): JSX.Element => (
+  const FamilyCol = ({ gen, fams }: { gen: 'prefix' | 'suffix'; fams: { family: string; mods: typeof preFams[number]['mods'] }[] }): JSX.Element => (
     <div className="sim-affix-col">
-      <h5 className={`craft-col-head ${gen === 'prefix' ? 'prefix' : 'suffix'}`}>
-        {t(gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}<i>{fams.length}</i>
-      </h5>
+      <h5 className={`craft-col-head ${gen}`}>{t(gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}<i>{fams.length}</i></h5>
       <div className="sim-fam-list">
         {fams.map((f) => {
-          const on = picked.has(tkey(gen, f.family))
-          const best = f.mods[0]
+          const statId = f.mods.find((m) => m.statId)?.statId ?? null
+          const isOccupied = !!statId && occupied.has(statId)
+          const on = !!statId && picked.has(tkey(gen, statId))
           return (
-            <button key={f.family} className={`sim-fam${on ? ' on' : ''}`} onClick={() => toggle(gen, f.family)}>
-              <span className="sim-fam-check">{on ? '✓' : ''}</span>
+            <button key={f.family} className={`sim-fam${on ? ' on' : ''}${isOccupied ? ' occupied' : ''}`} onClick={() => toggle(gen, statId)} disabled={!statId}>
+              <span className="sim-fam-check">{on ? '✓' : isOccupied ? '●' : ''}</span>
               <span className="sim-fam-name">{familyTitle(f.mods, lang)}</span>
-              <span className="sim-fam-meta">T{best.tier}·w{best.weight}</span>
+              <span className="sim-fam-meta">w{f.mods[0].weight}</span>
             </button>
           )
         })}
@@ -110,45 +153,37 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     <div className="sim-layout">
       <div className="sim-left">
         <div className="regex-panel">
+          <div className="sim-modes">
+            <button className={`mods-tab-btn${mode === 'manual' ? ' active' : ''}`} onClick={() => setMode('manual')}>{t('craftsim.manual', lang)}</button>
+            <button className={`mods-tab-btn${mode === 'paste' ? ' active' : ''}`} onClick={() => setMode('paste')}>{t('craftsim.paste', lang)}</button>
+          </div>
+          {mode === 'paste' && (
+            <div className="sim-paste">
+              <textarea className="sim-paste-ta" placeholder={t('craftsim.pastePlaceholder', lang)} value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
+              <button className="btn small" onClick={applyPaste}>{t('craftsim.parse', lang)}</button>
+              {parseErr && <span className="sim-warn">{t('craftsim.parseErr', lang)}</span>}
+            </div>
+          )}
           <div className="sim-setup">
             <label>{t('craftsim.base', lang)}</label>
-            <Select
-              className="select"
-              ariaLabel={t('craftsim.base', lang)}
-              value={code ?? ''}
-              onChange={pickClass}
-              options={[
-                { value: '', label: t('craftsim.pickBase', lang) },
-                ...CRAFT_GROUPS.flatMap((g) =>
-                  g.codes.filter((c) => craftClassByCode.has(c)).map((c) => {
-                    const cl = craftClassByCode.get(c)!
-                    return { value: c, label: pick(lang, cl.label.en, cl.label.tw, cl.label.cn) }
-                  })
-                )
-              ]}
-            />
+            <Select className="select" ariaLabel={t('craftsim.base', lang)} value={code ?? ''} onChange={pickClass}
+              options={[{ value: '', label: t('craftsim.pickBase', lang) }, ...CRAFT_GROUPS.flatMap((g) => g.codes.filter((c) => craftClassByCode.has(c)).map((c) => { const cl = craftClassByCode.get(c)!; return { value: c, label: pick(lang, cl.label.en, cl.label.tw, cl.label.cn) } }))]} />
             <label>{t('craftsim.ilvl', lang)}</label>
-            <input className="input sim-ilvl" type="number" min={1} max={100} value={ilvl} onChange={(e) => { setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1))); setResult(null) }} />
-            <label>{t('craftsim.method', lang)}</label>
-            <Select
-              className="select"
-              ariaLabel={t('craftsim.method', lang)}
-              value={method}
-              onChange={(v) => { setMethod(v as Method); setResult(null) }}
-              options={[
-                { value: 'exaltFill', label: t('craftsim.method.exaltFill', lang) },
-                { value: 'chaosSpam', label: t('craftsim.method.chaosSpam', lang) }
-              ]}
-            />
+            <input className="input sim-ilvl" type="number" min={1} max={100} value={ilvl} onChange={(e) => setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} />
+            <label>{t('craftsim.used', lang)}</label>
+            <div className="sim-used">
+              <span>{t('mods.prefix', lang)}</span>
+              <input className="input" type="number" min={0} max={3} value={usedPre} onChange={(e) => setUsedPre(Math.max(0, Math.min(3, Number(e.target.value) || 0)))} />
+              <span>{t('mods.suffix', lang)}</span>
+              <input className="input" type="number" min={0} max={3} value={usedSuf} onChange={(e) => setUsedSuf(Math.max(0, Math.min(3, Number(e.target.value) || 0)))} />
+            </div>
           </div>
         </div>
 
         <div className="regex-panel">
           <h4>{t('craftsim.targets', lang)}</h4>
           <div className="hint">{t('craftsim.targetsHint', lang)}</div>
-          {!sel ? (
-            <div className="regex-empty">{t('craftsim.pickBaseFirst', lang)}</div>
-          ) : (
+          {!sel ? <div className="regex-empty">{t('craftsim.pickBaseFirst', lang)}</div> : (
             <div className="sim-affix-cols">
               <FamilyCol gen="prefix" fams={preFams} />
               <FamilyCol gen="suffix" fams={sufFams} />
@@ -160,43 +195,41 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <aside className="regex-panel regex-output-panel ornate sim-result">
         <span className="corner" />
         <h4>{t('craftsim.result', lang)}</h4>
-        <button className="btn primary" disabled={!sel || !targets.length || running} onClick={run} style={{ width: '100%', marginBottom: 12 }}>
-          {running ? t('craftsim.running', lang) : t('craftsim.run', lang)}
-        </button>
-
-        {result ? (
+        {!plan ? <div className="regex-empty">{t('craftsim.runHint', lang)}</div> : (
           <>
-            <div className="sim-stat">
-              <span>{t('craftsim.successRate', lang)}</span>
-              <b>{(result.successRate * 100).toFixed(1)}%</b>
+            <div className={`sim-verdict${plan.mustSucceed ? ' must' : ''}`}>
+              {plan.mustSucceed ? t('craftsim.mustSucceed', lang) : t('craftsim.rngRate', lang, { p: (plan.rngSuccessRate * 100).toFixed(1) })}
+              {plan.slotOverflow && <span className="sim-warn"> · {t('craftsim.overflow', lang)}</span>}
             </div>
-            <div className="sim-cur-table">
-              <div className="sim-cur-head">
-                <span>{t('craftsim.currency', lang)}</span>
-                <span>{t('craftsim.avgUse', lang)}</span>
-                <span>{t('craftsim.subtotal', lang)}</span>
+
+            <div className="sim-assign">
+              {plan.assignments.map((a, i) => (
+                <div key={i} className={`sim-assign-row m-${a.method}`}>
+                  <span className="sim-assign-tag">{t(METHOD_KEY[a.method], lang)}</span>
+                  <span className="sim-assign-name">{a.target.label}</span>
+                  <span className="sim-assign-detail">{a.detail}</span>
+                </div>
+              ))}
+            </div>
+
+            {Object.keys(plan.currency).length > 0 && (
+              <div className="sim-cur-table">
+                <div className="sim-cur-head"><span>{t('craftsim.currency', lang)}</span><span>{t('craftsim.avgUse', lang)}</span><span>{t('craftsim.subtotal', lang)}</span></div>
+                {Object.entries(plan.currency).map(([name, n]) => { const p = prices[name]; return (
+                  <div key={name} className="sim-cur-row"><span className="sim-cur-name">{name}</span><span>{n.toFixed(2)}</span><span className={p == null ? 'sim-noprice' : ''}>{p == null ? t('craftsim.noPrice', lang) : formatPrice(n * p, divine)}</span></div>
+                )})}
               </div>
-              {Object.entries(result.avgCurrency).map(([name, n]) => {
-                const p = prices[name]
-                return (
-                  <div key={name} className="sim-cur-row">
-                    <span className="sim-cur-name">{name}</span>
-                    <span>{n.toFixed(2)}</span>
-                    <span className={p == null ? 'sim-noprice' : ''}>{p == null ? t('craftsim.noPrice', lang) : formatPrice(n * p, divine)}</span>
-                  </div>
-                )
-              })}
-            </div>
-            <div className="sim-total">
-              <span>{t('craftsim.totalCost', lang)}</span>
-              <b>{cost ? formatPrice(cost.total, divine) : '—'}</b>
-            </div>
-            {priceErr && <div className="sim-warn">{t('craftsim.priceErr', lang)}</div>}
-            {cost && cost.missing.length > 0 && <div className="sim-warn">{t('craftsim.missingPrice', lang, { list: cost.missing.join(', ') })}</div>}
-            <div className="sim-note">{t('craftsim.note', lang, { n: result.iterations })}</div>
+            )}
+            <div className="sim-total"><span>{t('craftsim.totalCost', lang)}</span><b>{cost ? formatPrice(cost.total, divine) : '—'}</b></div>
+
+            {plan.prerequisites.length > 0 && (
+              <div className="sim-prereq">
+                <div className="sim-prereq-head">{t('craftsim.prereq', lang)}</div>
+                {plan.prerequisites.map((p, i) => <div key={i} className="sim-prereq-row">· {p}</div>)}
+              </div>
+            )}
+            <div className="sim-note">{t('craftsim.note2', lang)}</div>
           </>
-        ) : (
-          <div className="regex-empty">{t('craftsim.runHint', lang)}</div>
         )}
       </aside>
     </div>
