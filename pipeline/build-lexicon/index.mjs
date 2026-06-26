@@ -15,7 +15,7 @@ const DB_PATH = resolve(ROOT, 'resources/lexicon.db')
 const TERMS_PATH = resolve(ROOT, 'resources/terms.json')
 const REPORT_PATH = resolve(ROOT, 'pipeline/build-lexicon/report.json')
 
-const UA = 'PoePocket/0.1 (contact: qq723201931@gmail.com)'
+const UA = 'pot/0.1'
 const EN_BASE = 'https://www.pathofexile.com/api/trade2/data'
 const TW_BASE = 'https://pathofexile.tw/api/trade2/data'
 const ENDPOINTS = ['stats', 'items', 'filters', 'static', 'leagues']
@@ -38,7 +38,7 @@ async function fetchJson(url, retries = 3) {
   }
 }
 
-console.log('== PoePocket 词库构建 ==')
+console.log('== pot 词库构建 ==')
 const version = `poe2-${new Date().toISOString().slice(0, 10)}`
 console.log(`词库版本: ${version}`)
 

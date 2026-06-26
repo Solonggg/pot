@@ -15,7 +15,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const OUT = resolve(ROOT, 'resources/patches.json')
 const TERMS = resolve(ROOT, 'resources/terms.json')
 
-const UA = 'PoePocket/0.1 (contact: qq723201931@gmail.com)'
+const UA = 'pot/0.1'
 const FORUM = 'https://www.pathofexile.com/forum/view-forum/2212'
 const BASE = 'https://www.pathofexile.com'
 
@@ -95,7 +95,7 @@ async function translate(title, htmlEn, terms) {
 }
 
 // ---- 主流程 ----
-console.log('== PoePocket 补丁管线 ==')
+console.log('== pot 补丁管线 ==')
 const existing = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { patches: [] }
 const known = new Map(existing.patches.map((p) => [p.threadId, p]))
 const terms = existsSync(TERMS) ? JSON.parse(readFileSync(TERMS, 'utf8')).terms : []
