@@ -17,6 +17,11 @@ const api: PotApi = {
     add: (item, league: string) => ipcRenderer.invoke(IPC.favAdd, item, league),
     remove: (id: string) => ipcRenderer.invoke(IPC.favRemove, id)
   },
+  atlas: {
+    list: () => ipcRenderer.invoke(IPC.atlasList),
+    save: (entry) => ipcRenderer.invoke(IPC.atlasSave, entry),
+    remove: (id: string) => ipcRenderer.invoke(IPC.atlasRemove, id)
+  },
   lexicon: {
     listOverrides: () => ipcRenderer.invoke(IPC.lexOverridesList),
     saveOverride: (entry) => ipcRenderer.invoke(IPC.lexOverrideSave, entry),

@@ -1,0 +1,20 @@
+/* 异界策略：复用 regex-layout 两栏骨架，仅补策略存档与元信息行样式 */
+.atlas-layout { min-height: calc(100% - 92px); display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
+.atlas-left { display: grid; gap: 12px; }
+
+.atlas-saved-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.atlas-saved-head h4 { margin: 0; font: 600 14px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); }
+.atlas-saved-list { display: grid; gap: 6px; }
+.atlas-saved-item { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.25); overflow: hidden; }
+.atlas-saved-item.active { border-color: var(--gold-line); background: rgba(201, 163, 92, 0.08); }
+.atlas-saved-pick { flex: 1; display: flex; align-items: center; gap: 9px; border: 0; background: transparent; color: var(--fg-2); padding: 8px 10px; text-align: left; }
+.atlas-saved-pick:hover { color: var(--fg); }
+.atlas-kind-tag { flex: none; font-size: 10px; color: var(--gold); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 5px; }
+.atlas-saved-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.atlas-saved-meta { flex: none; min-width: 22px; text-align: center; font: 10px var(--font-mono); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 1px 6px; background: rgba(0, 0, 0, 0.3); }
+.atlas-saved-del { flex: none; width: 30px; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--faint); font-size: 15px; }
+.atlas-saved-del:hover { color: var(--danger); background: rgba(168, 66, 60, 0.1); }
+
+.atlas-meta-row { display: grid; grid-template-columns: 1fr 130px; gap: 8px; }
+.atlas-custom-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+.atlas-actions { display: flex; gap: 8px; }

@@ -9,6 +9,8 @@ import { PricesView } from './views/PricesView'
 import { PlannedView } from './views/PlannedView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
+import { ModsView } from './views/ModsView'
+import { AtlasStrategyView } from './views/AtlasStrategyView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
 import { PotLogoMark } from './components/PotLogo'
 import { Select } from './components/Select'
@@ -24,10 +26,18 @@ import './styles/patches.css'
 import './styles/prices.css'
 import './styles/settings.css'
 import './styles/regex-tool.css'
+import './styles/mods.css'
+import './styles/atlas.css'
 
 /** 视图标题/副标题已移至 i18n：view.<key>.title / view.<key>.subtitle */
-/** 侧栏功能导航（设置在底部独立区，不在此列） */
-const NAV_VIEWS: ViewKey[] = ['market', 'prices', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx']
+/** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列） */
+const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
+  { group: 'trade', views: ['market', 'prices', 'history', 'favorites'] },
+  { group: 'craft', views: ['mods', 'craftsim'] },
+  { group: 'strategy', views: ['atlas', 'regex'] },
+  { group: 'news', views: ['patches'] },
+  { group: 'tools', views: ['lexicon', 'l10n', 'fx'] }
+]
 
 /** 顶部显示语言切换（新增语言在此登记 + 加对应 locale 文件即可） */
 const LANGS: { id: DisplayLang; label: string }[] = [
@@ -58,6 +68,24 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
   favorites: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.5l6.3-.8z" />
+    </svg>
+  ),
+  mods: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M4 6h10M4 12h16M4 18h12" />
+      <path d="M18 5l2 2-2 2" />
+    </svg>
+  ),
+  craftsim: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M14 3l7 7-4 4-7-7zM10 7 4 13v4h4l6-6" />
+      <path d="m5 19 2 2" />
+    </svg>
+  ),
+  atlas: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" />
+      <path d="M3.5 9h17M3.5 15h17M12 3c2.5 2.5 2.5 15 0 18M12 3c-2.5 2.5-2.5 15 0 18" />
     </svg>
   ),
   regex: (
@@ -146,15 +174,19 @@ export default function App(): JSX.Element {
       </header>
 
       <aside className="sidebar">
-        <div className="sidebar-label">{t('app.workspace', lang)}</div>
         <nav aria-label={t('app.mainNav', lang)}>
-          {NAV_VIEWS.map((key) => {
+          {NAV_GROUPS.map(({ group, views }) => {
             const activeKey = view === 'results' ? 'history' : view
             return (
-              <button key={key} className={`nav-button${activeKey === key ? ' active' : ''}`} onClick={() => s.setView(key)}>
-                {NAV_ICONS[key]}
-                <span>{t(`view.${key}.title`, lang)}</span>
-              </button>
+              <div key={group} className="nav-group">
+                <div className="sidebar-label">{t(`nav.group.${group}`, lang)}</div>
+                {views.map((key) => (
+                  <button key={key} className={`nav-button${activeKey === key ? ' active' : ''}`} onClick={() => s.setView(key)}>
+                    {NAV_ICONS[key]}
+                    <span>{t(`view.${key}.title`, lang)}</span>
+                  </button>
+                ))}
+              </div>
             )
           })}
         </nav>
@@ -233,6 +265,11 @@ export default function App(): JSX.Element {
             <FavoritesView lang={lang} favorites={s.favorites} onRemove={s.removeFavorite} onCopyToSearch={s.copyFavoriteToSearch} />
           )}
           {view === 'prices' && <PricesView />}
+          {view === 'mods' && <ModsView lang={lang} />}
+          {view === 'craftsim' && <PlannedView moduleKey="craftsim" />}
+          {view === 'atlas' && (
+            <AtlasStrategyView lang={lang} strategies={s.strategies} onSave={s.saveStrategy} onRemove={s.removeStrategy} />
+          )}
           {view === 'regex' && <RegexToolView lang={lang} />}
           {view === 'patches' && (
             <PatchesView

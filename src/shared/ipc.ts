@@ -15,6 +15,9 @@ export const IPC = {
   favList: 'fav:list',
   favAdd: 'fav:add',
   favRemove: 'fav:remove',
+  atlasList: 'atlas:list',
+  atlasSave: 'atlas:save',
+  atlasRemove: 'atlas:remove',
   lexOverridesList: 'lex:overrides-list',
   lexOverrideSave: 'lex:override-save',
   lexOverrideRemove: 'lex:override-remove',
@@ -38,6 +41,7 @@ export const IPC = {
 
 import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
 import type { FavoriteEntry } from './favorites'
+import type { AtlasStrategy } from './atlas'
 import type { LexiconOverride } from './lexicon'
 import type { PatchEntry } from './patches'
 import type { AppSettings, HandoffResult, AuthStatus } from './auth'
@@ -58,6 +62,11 @@ export interface PotApi {
   favorites: {
     list(): Promise<FavoriteEntry[]>
     add(item: TradeItem, league: string): Promise<FavoriteEntry>
+    remove(id: string): Promise<void>
+  }
+  atlas: {
+    list(): Promise<AtlasStrategy[]>
+    save(entry: AtlasStrategy): Promise<AtlasStrategy>
     remove(id: string): Promise<void>
   }
   lexicon: {

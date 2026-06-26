@@ -3,6 +3,7 @@ import { join } from 'path'
 import { IPC, type WindowAction } from '@shared/ipc'
 import { registerTradeIpc } from './trade'
 import { registerFavoritesIpc } from './favorites'
+import { registerAtlasIpc } from './atlas'
 import { registerLexiconIpc } from './lexicon'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc } from './prices'
@@ -85,6 +86,7 @@ app.whenReady().then(() => {
   registerIconProtocol()
   registerTradeIpc()
   registerFavoritesIpc()
+  registerAtlasIpc()
   registerLexiconIpc()
   registerPatchesIpc()
   registerPricesIpc()

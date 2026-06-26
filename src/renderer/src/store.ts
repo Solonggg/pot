@@ -9,6 +9,7 @@ import type { DisplayLang } from './lexicon/match'
 import { hasCjkText } from '@shared/trade'
 import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
 import type { FavoriteEntry } from '@shared/favorites'
+import type { AtlasStrategy } from '@shared/atlas'
 import type { LexiconOverride } from '@shared/lexicon'
 import type { PatchEntry } from '@shared/patches'
 import type { AppSettings } from '@shared/auth'
@@ -21,6 +22,9 @@ export type ViewKey =
   | 'prices'
   | 'history'
   | 'favorites'
+  | 'mods'
+  | 'craftsim'
+  | 'atlas'
   | 'regex'
   | 'patches'
   | 'lexicon'
@@ -28,7 +32,7 @@ export type ViewKey =
   | 'fx'
   | 'settings'
 
-export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
+export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'mods', 'craftsim', 'atlas', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
 
 const POE2_LEAGUES = lexicon.leagues.filter((l) => l.realm === 'poe2')
 /** 最新赛季联盟：词库 leagues 中第一个 poe2 联盟即当前挑战赛季（默认查价 + 默认设置都用它） */
@@ -52,6 +56,7 @@ interface AppState {
   result: SearchResult | null
   tradeError: TradeError | null
   favorites: FavoriteEntry[]
+  strategies: AtlasStrategy[]
   overrides: LexiconOverride[]
   patches: PatchEntry[]
   patchesRefreshing: boolean
@@ -73,6 +78,8 @@ interface AppState {
   copyFavoriteToSearch: (item: TradeItem) => void
   toggleFavorite: (item: TradeItem) => Promise<void>
   removeFavorite: (id: string) => Promise<void>
+  saveStrategy: (entry: AtlasStrategy) => Promise<void>
+  removeStrategy: (id: string) => Promise<void>
   removeHistory: (id: string) => Promise<void>
   refreshPatches: () => Promise<void>
   translatePatch: (threadId: string) => Promise<void>
@@ -89,6 +96,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   result: null,
   tradeError: null,
   favorites: [],
+  strategies: [],
   overrides: [],
   patches: [],
   patchesRefreshing: false,
@@ -110,6 +118,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   init: () => {
     window.pot.favorites.list().then((favorites) => set({ favorites }))
+    window.pot.atlas.list().then((strategies) => set({ strategies }))
     window.pot.lexicon.listOverrides().then((overrides) => set({ overrides }))
     window.pot.patches.list().then((patches) => set({ patches }))
     // 默认联盟：未设置过则回退最新赛季，并同步给查价页 league（重启后已存的默认联盟也生效）
@@ -156,6 +165,16 @@ export const useAppStore = create<AppState>((set, get) => ({
   removeFavorite: async (id) => {
     await window.pot.favorites.remove(id)
     set((s) => ({ favorites: s.favorites.filter((f) => f.id !== id) }))
+  },
+
+  saveStrategy: async (entry) => {
+    const saved = await window.pot.atlas.save(entry)
+    set((s) => ({ strategies: [saved, ...s.strategies.filter((x) => x.id !== saved.id)] }))
+  },
+
+  removeStrategy: async (id) => {
+    await window.pot.atlas.remove(id)
+    set((s) => ({ strategies: s.strategies.filter((x) => x.id !== id) }))
   },
 
   runSearch: async (payload, summary) => {

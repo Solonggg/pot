@@ -1,0 +1,43 @@
+/* 词缀库：左属性组栏 + 右多级浏览 */
+.mods-layout { min-height: calc(100% - 92px); display: grid; grid-template-columns: 200px 1fr; gap: 14px; padding: 14px 22px 18px; align-items: start; }
+
+.mods-groups { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 8px; position: sticky; top: 0; display: grid; gap: 3px; }
+.mods-side-label { padding: 6px 8px 4px; color: var(--faint); font-size: 10px; font-weight: 600; letter-spacing: 0.14em; }
+.mods-group-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 0; background: transparent; color: var(--fg-2); padding: 7px 9px; border-radius: 3px; text-align: left; font-size: 13px; }
+.mods-group-btn:hover { background: rgba(201, 163, 92, 0.06); color: var(--fg); }
+.mods-group-btn.active { background: rgba(201, 163, 92, 0.12); color: var(--gold-bright); }
+.mods-count { flex: none; min-width: 30px; text-align: center; font: 10px var(--font-mono); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 1px 5px; background: rgba(0, 0, 0, 0.3); }
+
+.mods-main { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 14px; min-height: 320px; }
+.mods-search { position: relative; margin-bottom: 12px; }
+.mods-search .input { width: 100%; }
+.mods-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--faint); font-size: 16px; }
+.mods-clear:hover { color: var(--danger); }
+
+.mods-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.mods-card { border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.25); padding: 14px 12px; display: grid; gap: 6px; text-align: left; color: var(--fg-2); }
+.mods-card:hover { border-color: var(--gold-line); background: rgba(201, 163, 92, 0.06); }
+.mods-card strong { font: 600 14px var(--font-display); color: var(--gold-bright); letter-spacing: 0.04em; }
+.mods-card span { font-size: 11px; color: var(--muted); }
+
+.mods-bc { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+.mods-bc-link { border: 0; background: transparent; color: var(--muted); padding: 0; font-size: 12px; }
+.mods-bc-link:hover, .mods-bc-link.on { color: var(--gold-bright); }
+.mods-bc-sep { color: var(--faint); }
+.mods-bc-cur { color: var(--fg); }
+
+.mods-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.mods-tag { border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.25); color: var(--fg-2); padding: 4px 9px; font-size: 12px; }
+.mods-tag:hover { border-color: var(--gold-line); color: var(--fg); }
+.mods-tag.active { border-color: var(--gold-line); background: rgba(201, 163, 92, 0.12); color: var(--gold-bright); }
+.mods-tag i { font-style: normal; color: var(--faint); font: 10px var(--font-mono); margin-left: 3px; }
+
+.mods-list { display: grid; gap: 4px; max-height: calc(100vh - 320px); overflow: auto; }
+.mods-row { display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.2); padding: 8px 10px; }
+.mods-row:hover { border-color: var(--border-soft); background: rgba(0, 0, 0, 0.3); }
+.mods-row-text { flex: 1; display: grid; gap: 2px; }
+.mods-disp { font-size: 13px; color: var(--fg); }
+.mods-en { font: 11px var(--font-mono); color: var(--faint); }
+.mods-row-tags { flex: none; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 200px; }
+.mods-chip { font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 0 5px; }
+.mods-empty { color: var(--faint); font-size: 12px; padding: 8px; }
