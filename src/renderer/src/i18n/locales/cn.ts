@@ -310,7 +310,7 @@ const cn: Record<string, string> = {
   'craftsim.rngRate': 'RNG 部分达成率 {p}%',
   'craftsim.overflow': '目标超出可用词缀位',
   'craftsim.m.essence': '精华',
-  'craftsim.m.desecrate': '墓园',
+  'craftsim.m.desecrate': '亵渎',
   'craftsim.m.socket': '镶嵌',
   'craftsim.m.rng': '崇高RNG',
   'craftsim.currency': '通货',
@@ -321,7 +321,7 @@ const cn: Record<string, string> = {
   'craftsim.prereq': '必成前置 / 操作要点',
   'craftsim.steps': '操作步骤',
   'craftsim.costBreakdown': '成本明细',
-  'craftsim.note2': '确定性方法（精华/镶嵌）必成；墓园三选一与崇高填充含概率，机制按当前版本仅供参考',
+  'craftsim.note2': '确定性方法（精华/镶嵌）必成；亵渎三选一与崇高填充含概率，机制按当前版本仅供参考',
 
   // —— 异界策略 AtlasStrategyView ——
   'atlas.untitled': '未命名策略',

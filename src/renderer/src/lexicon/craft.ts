@@ -43,7 +43,7 @@ export interface CraftClass {
   /** normal 池（基础通货 RNG），兼容旧用法 */
   prefix: CraftMod[]
   suffix: CraftMod[]
-  /** 墓园池（亵渎，不占 crafted 槽） */
+  /** 亵渎池（亵渎，不占 crafted 槽） */
   desecrated: { prefix: CraftMod[]; suffix: CraftMod[] }
   /** 瓦尔腐化 implicit（flat，不分前后缀） */
   corrupted: CraftMod[]

@@ -1,9 +1,9 @@
 /**
  * 做装方案求解器（纯函数，可测）：给物品 + 目标词缀，分析每个目标的获取途径，
- * 贪心分配确定性锚点（精华1 / 墓园1 / 镶嵌 / RNG），输出有序操作步骤、是否必成、成功概率、总消耗。
+ * 贪心分配确定性锚点（精华1 / 亵渎1 / 镶嵌 / RNG），输出有序操作步骤、是否必成、成功概率、总消耗。
  *
- * PoE2 0.5 做装顺序铁律：镶嵌 → 精华(占 crafted 槽) → 墓园(占 desecrated 槽) → 崇高填充(占剩余词缀位)。
- * 槽位约束：前缀≤3 后缀≤3；crafted 槽1；墓园槽1；镶嵌不占词缀位。
+ * PoE2 0.5 做装顺序铁律：镶嵌 → 精华(占 crafted 槽) → 亵渎(占 desecrated 槽) → 崇高填充(占剩余词缀位)。
+ * 槽位约束：前缀≤3 后缀≤3；crafted 槽1；亵渎槽1；镶嵌不占词缀位。
  * RNG 剩余部分概率/消耗复用 craft-sim 蒙特卡洛子引擎。
  * author: wangjie
  */
@@ -73,7 +73,7 @@ export interface CraftStep {
 export interface SolverPlan {
   sources: TargetSources[]
   assignments: Assignment[]
-  /** 有序操作步骤（镶嵌→精华→墓园→崇高填充） */
+  /** 有序操作步骤（镶嵌→精华→亵渎→崇高填充） */
   steps: CraftStep[]
   mustSucceed: boolean
   rngSuccessRate: number
@@ -101,7 +101,7 @@ function rngHardness(src: TargetSources): number {
 function genChar(g: Gen): string { return g === 'prefix' ? '前' : '后' }
 
 /**
- * L2：贪心锚点分配 + 输出有序步骤（按 PoE2 做装顺序：镶嵌→精华→墓园→崇高填充）。
+ * L2：贪心锚点分配 + 输出有序步骤（按 PoE2 做装顺序：镶嵌→精华→亵渎→崇高填充）。
  */
 export function solve(input: SolverInput, rng: () => number = Math.random): SolverPlan {
   const sources = labelSources(input)
@@ -154,7 +154,7 @@ export function solve(input: SolverInput, rng: () => number = Math.random): Solv
     })
   }
 
-  // ---- 步骤 3：墓园（desecrated 槽 = 1，不占 crafted 槽，在精华之后） ----
+  // ---- 步骤 3：亵渎（desecrated 槽 = 1，不占 crafted 槽，在精华之后） ----
   const desCands = sources
     .filter((s) => !assigned.has(s.target) && s.desecrate.length)
     .sort((a, b) => rngHardness(a) - rngHardness(b))
@@ -166,7 +166,7 @@ export function solve(input: SolverInput, rng: () => number = Math.random): Solv
     assigned.add(s.target)
     steps.push({
       order: stepOrder, method: 'desecrate', targetLabel: s.target.label,
-      action: 'Abyssal Bone', note: `${genChar(s.target.gen)}缀 | 墓园三选一，命中率 ~33%（可用 Omen of Sinistral/Dextral Necromancy 定向前/后缀）`,
+      action: 'Abyssal Bone', note: `${genChar(s.target.gen)}缀 | 亵渎三选一，命中率 ~33%（可用 Omen of Sinistral/Dextral Necromancy 定向前/后缀）`,
       currencyKey: 'ex:Abyssal Bone', quantity: 1, deterministic: false
     })
   }
