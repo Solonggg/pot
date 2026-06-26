@@ -119,3 +119,26 @@ export function groupByFamily(mods: CraftMod[]): { family: string; mods: CraftMo
   // 家族按其最优 tier 的 ilvl 降序（高端词缀靠前）
   return out.sort((a, b) => b.mods[0].ilvl - a.mods[0].ilvl)
 }
+
+// ---- 通货名三语翻译：en 名（poe2db/物价 key）→ cn/tw 显示 ----
+const curIdx: Record<string, { cn: string | null; tw: string | null }> = {}
+for (const c of lexicon.currencies) {
+  const en = c.en
+  if (en && !curIdx[en]) curIdx[en] = { cn: c.cn ?? null, tw: c.tw ?? null }
+}
+// 硬编码补充 lexicon 里没有条目（主要是亡骨/机制名不在静态通货里）
+const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
+  'Abyssal Bone': { cn: '亡骨', tw: '亡骨' },
+  'Exalted Orb': { cn: '崇高石', tw: '崇高石' },
+  'Orb of Alchemy': { cn: '点金石', tw: '點金石' },
+  'Chaos Orb': { cn: '混沌石', tw: '混沌石' },
+  'Regal Orb': { cn: '富豪石', tw: '富豪石' },
+  'Orb of Annulment': { cn: '无效石', tw: '無效石' }
+}
+
+/** 通货英文名 → 按语言显示（lexicon 静态数据 + 硬编码补齐） */
+export function currencyName(en: string, lang: DisplayLang, fallback = true): string {
+  const e = curIdx[en] ?? EXTRA_CUR[en]
+  if (!e) return fallback ? en : ''
+  return lang === 'en' ? en : lang === 'tw' ? (e.tw ?? en) : (e.cn ?? en)
+}

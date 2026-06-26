@@ -1,8 +1,9 @@
 /**
  * 做装方案求解器（纯函数，可测）：给物品 + 目标词缀，分析每个目标的获取途径，
- * 贪心分配确定性锚点（精华1 / 墓园1 / 镶嵌 / RNG），输出 是否必成 / 成功概率 / 总消耗 / 必成前置。
+ * 贪心分配确定性锚点（精华1 / 墓园1 / 镶嵌 / RNG），输出有序操作步骤、是否必成、成功概率、总消耗。
  *
- * PoE2 0.5 槽位约束：前缀≤3 后缀≤3；crafted 槽1（精华占）；墓园槽1；镶嵌不占词缀位。
+ * PoE2 0.5 做装顺序铁律：镶嵌 → 精华(占 crafted 槽) → 墓园(占 desecrated 槽) → 崇高填充(占剩余词缀位)。
+ * 槽位约束：前缀≤3 后缀≤3；crafted 槽1；墓园槽1；镶嵌不占词缀位。
  * RNG 剩余部分概率/消耗复用 craft-sim 蒙特卡洛子引擎。
  * author: wangjie
  */
@@ -15,10 +16,8 @@ export interface SolEssence { statId: string | null; gen: Gen; essenceName: stri
 export interface SolSocket { statId: string | null; name: string }
 
 export interface SolverTarget {
-  /** 目标词缀的 lexicon stat id（跨池匹配键） */
   statId: string
   gen: Gen
-  /** 展示名（UI 用） */
   label: string
 }
 
@@ -29,7 +28,6 @@ export interface SolverInput {
   socket: SolSocket[]
   itemLevel: number
   targets: SolverTarget[]
-  /** 已占用的前/后缀位数（来自物品现状） */
   used?: { prefix: number; suffix: number }
   maxPrefix?: number
   maxSuffix?: number
@@ -37,36 +35,50 @@ export interface SolverInput {
 
 export type Method = 'essence' | 'desecrate' | 'socket' | 'rng'
 
-/** 单个目标的可用途径标注（L1） */
 export interface TargetSources {
   target: SolverTarget
   essence: SolEssence[]
   desecrate: SolMod[]
   socket: SolSocket[]
   rng: { weight: number; tiers: SolMod[] } | null
-  /** 是否存在任一确定性途径（精华/镶嵌） */
   deterministic: boolean
 }
 
-/** 求解出的某目标的分配方法 */
 export interface Assignment {
   target: SolverTarget
   method: Method
   detail: string
 }
 
+/** 一个有序操作步骤 */
+export interface CraftStep {
+  /** 步骤序号（1-based） */
+  order: number
+  /** 操作方法 */
+  method: Method
+  /** 目标描述（该步瞄准的词缀家庭名） */
+  targetLabel: string
+  /** 具体操作（通货名 / 精华名 / 镶嵌名） */
+  action: string
+  /** 操作说明（为什么这一步 / 风险提示 / 概率） */
+  note: string
+  /** 该步涉及的通货 key（格式 "ex:通货名" 如 "ex:Lesser Essence of the Body" 或 "cur:Exalted Orb"），UI 层翻译 */
+  currencyKey: string
+  /** 该步消耗数量 */
+  quantity: number
+  /** 是否确定性成功 */
+  deterministic: boolean
+}
+
 export interface SolverPlan {
   sources: TargetSources[]
   assignments: Assignment[]
-  /** 全部目标是否可确定性达成（无 RNG 残留且槽位满足） */
+  /** 有序操作步骤（镶嵌→精华→墓园→崇高填充） */
+  steps: CraftStep[]
   mustSucceed: boolean
-  /** RNG 残留部分达成概率（mustSucceed 时为 1） */
   rngSuccessRate: number
-  /** 各通货期望消耗（键为通货英文名 / 精华名 / 亡骨名） */
+  /** 各通货期望消耗（键为英文名，供物价匹配 + UI 翻译） */
   currency: Record<string, number>
-  /** 必成前置 / 操作提示（结构化步骤） */
-  prerequisites: string[]
-  /** 槽位是否溢出（目标数超过可用位） */
   slotOverflow: boolean
 }
 
@@ -82,15 +94,14 @@ export function labelSources(input: SolverInput): TargetSources[] {
   })
 }
 
-/** family 在 normal 池中的总权重（按 gen），用于 RNG 概率排序 */
 function rngHardness(src: TargetSources): number {
-  // 没有 RNG 途径 → 最难（排前面优先锚定）；否则权重越低越难
   return src.rng ? src.rng.weight : -1
 }
 
+function genChar(g: Gen): string { return g === 'prefix' ? '前' : '后' }
+
 /**
- * L2：贪心分配锚点 + 必成/概率/成本/前置。
- * 策略：镶嵌目标→镶嵌；精华槽(1)与墓园槽(1)各留给"最难 RNG"的目标；其余 RNG 崇高填充。
+ * L2：贪心锚点分配 + 输出有序步骤（按 PoE2 做装顺序：镶嵌→精华→墓园→崇高填充）。
  */
 export function solve(input: SolverInput, rng: () => number = Math.random): SolverPlan {
   const sources = labelSources(input)
@@ -100,62 +111,78 @@ export function solve(input: SolverInput, rng: () => number = Math.random): Solv
   const usedSuf = input.used?.suffix ?? 0
 
   const assignments: Assignment[] = []
-  const prerequisites: string[] = []
+  const steps: CraftStep[] = []
+  let stepOrder = 0
   const currency: Record<string, number> = {}
   const bump = (k: string, n = 1): void => { currency[k] = (currency[k] ?? 0) + n }
 
   const assigned = new Set<SolverTarget>()
 
-  // 1) 镶嵌目标（不占词缀位，确定）
+  // ---- 步骤 1：镶嵌（不占词缀位，确定，可多目标） ----
   for (const s of sources) {
-    if (assigned.has(s.target)) continue
-    if (s.socket.length) {
-      assignments.push({ target: s.target, method: 'socket', detail: s.socket[0].name })
-      bump(s.socket[0].name)
-      assigned.add(s.target)
-    }
+    if (assigned.has(s.target) || !s.socket.length) continue
+    const sock = s.socket[0]
+    stepOrder++
+    assignments.push({ target: s.target, method: 'socket', detail: sock.name })
+    steps.push({
+      order: stepOrder, method: 'socket', targetLabel: s.target.label,
+      action: sock.name, note: '符文/魂晶不可移除，确认后用',
+      currencyKey: `ex:${sock.name}`, quantity: 1, deterministic: true
+    })
+    bump(sock.name)
+    assigned.add(s.target)
   }
 
-  // 2) 精华槽（1 个）：留给"最难 RNG 且有精华"的目标
-  const essCandidates = sources
+  // ---- 步骤 2：精华（crafted 槽 = 1） ----
+  const essCands = sources
     .filter((s) => !assigned.has(s.target) && s.essence.length)
     .sort((a, b) => rngHardness(a) - rngHardness(b))
-  if (essCandidates.length) {
-    const s = essCandidates[0]
+  if (essCands.length) {
+    const s = essCands[0]
     const ess = s.essence.find((e) => e.isPerfect) ?? s.essence[0]
+    stepOrder++
     assignments.push({ target: s.target, method: 'essence', detail: ess.essenceName })
     bump(ess.essenceName)
     assigned.add(s.target)
-    if (ess.isPerfect && ess.removes) {
-      prerequisites.push(`完美精华「${ess.essenceName}」会移除一条随机${ess.gen === 'prefix' ? '前缀' : '后缀'}，需先填满另一侧或用对应定向预兆，避免误删目标`)
-    }
+
+    let note = ess.isPerfect
+      ? `${genChar(ess.gen)}缀 | 完美精华会移除一条随机${ess.gen === 'prefix' ? '后缀' : '前缀'}再保证目标，需先填满对侧或用定向预兆防止误删`
+      : `${genChar(ess.gen)}缀 | 普通精华直接加保证词缀，确定性必成`
+    steps.push({
+      order: stepOrder, method: 'essence', targetLabel: s.target.label,
+      action: ess.essenceName, note, currencyKey: `ex:${ess.essenceName}`, quantity: 1, deterministic: true
+    })
   }
 
-  // 3) 墓园槽（1 个）：留给剩余"最难 RNG 且有墓园"的目标
-  const desCandidates = sources
+  // ---- 步骤 3：墓园（desecrated 槽 = 1，不占 crafted 槽，在精华之后） ----
+  const desCands = sources
     .filter((s) => !assigned.has(s.target) && s.desecrate.length)
     .sort((a, b) => rngHardness(a) - rngHardness(b))
-  if (desCandidates.length) {
-    const s = desCandidates[0]
-    assignments.push({ target: s.target, method: 'desecrate', detail: '墓园三选一' })
+  if (desCands.length) {
+    const s = desCands[0]
+    stepOrder++
+    assignments.push({ target: s.target, method: 'desecrate', detail: '亡骨三选一' })
     bump('Abyssal Bone')
     assigned.add(s.target)
-    prerequisites.push(`墓园词缀在「灵魂之井」三选一揭示，用 Omen of Sinistral/Dextral Necromancy 定向${s.target.gen === 'prefix' ? '前缀' : '后缀'}提升命中`)
+    steps.push({
+      order: stepOrder, method: 'desecrate', targetLabel: s.target.label,
+      action: 'Abyssal Bone', note: `${genChar(s.target.gen)}缀 | 墓园三选一，命中率 ~33%（可用 Omen of Sinistral/Dextral Necromancy 定向前/后缀）`,
+      currencyKey: 'ex:Abyssal Bone', quantity: 1, deterministic: false
+    })
   }
 
-  // 4) 其余目标 → RNG（崇高填充）
+  // ---- 步骤 4：崇高石填充（剩余空位，RNG） ----
   const rngTargets = sources.filter((s) => !assigned.has(s.target))
-  for (const s of rngTargets) assignments.push({ target: s.target, method: 'rng', detail: s.rng ? `权重 ${s.rng.weight}` : '无可用途径' })
+  const rngOnly = rngTargets.filter((s) => s.target.statId)
 
-  // 槽位校验：目标占的前/后缀位（镶嵌不占）
-  const tgtPre = assignments.filter((a) => a.method !== 'socket' && a.target.gen === 'prefix').length
-  const tgtSuf = assignments.filter((a) => a.method !== 'socket' && a.target.gen === 'suffix').length
+  // 检查槽位是否还够
+  const tgtPre = assignments.filter((a) => a.method !== 'socket' && a.target.gen === 'prefix').length + rngTargets.filter((s) => s.target.gen === 'prefix').length
+  const tgtSuf = assignments.filter((a) => a.method !== 'socket' && a.target.gen === 'suffix').length + rngTargets.filter((s) => s.target.gen === 'suffix').length
   const slotOverflow = usedPre + tgtPre > maxPre || usedSuf + tgtSuf > maxSuf
 
-  // RNG 部分概率与消耗
+  // 算 RNG 部分
   let rngSuccessRate = 1
-  const rngOnly = rngTargets.filter((s) => s.target.statId)
-  if (rngOnly.length) {
+  if (rngOnly.length && !slotOverflow) {
     const anchoredFamilies = new Set(assignments.filter((a) => a.method !== 'rng').map((a) => sourceFamily(sources, a.target)))
     const toSim = (m: SolMod): SimMod => ({ family: m.family, tier: m.tier, ilvl: m.ilvl, weight: m.weight })
     const prefixPool = input.normal.filter((m) => m.gen === 'prefix' && !anchoredFamilies.has(m.family)).map(toSim)
@@ -164,16 +191,32 @@ export function solve(input: SolverInput, rng: () => number = Math.random): Solv
     const r = simulate({ prefixPool, suffixPool, itemLevel: input.itemLevel, targets: simTargets, method: 'exaltFill', iterations: 6000, maxRebase: 150 }, rng)
     rngSuccessRate = r.successRate
     for (const k in r.avgCurrency) bump(k, r.avgCurrency[k])
-    prerequisites.push(`剩余 ${rngOnly.length} 个目标需崇高石填充，按权重命中；可用 Omen of Sinistral/Dextral Exaltation 定向前/后缀`)
+  }
+
+  // 每个 RNG 目标一条步骤
+  for (const s of rngTargets) {
+    stepOrder++
+    assignments.push({ target: s.target, method: 'rng', detail: s.rng ? `权重 ${s.rng.weight}` : '无可用途径' })
+    const hasRng = !!s.rng
+    const remaining = rngTargets.filter((x) => x.rng).length
+    steps.push({
+      order: stepOrder, method: 'rng', targetLabel: s.target.label,
+      action: 'Exalted Orb',
+      note: hasRng
+        ? `${genChar(s.target.gen)}缀 | 崇高空位填充，权重 ${s.rng?.weight ?? '—'}；${remaining > 1 ? `共 ${remaining} 目标需崇高` : ''}可用 Omen 定向前/后缀`
+        : '无可用途径：词缀池中无该词缀或 ilvl 不足',
+      currencyKey: 'cur:Exalted Orb',
+      quantity: hasRng ? rngOnly.length ? (rngSuccessRate > 0 ? 1 / rngSuccessRate : 0) : 1 : 0,
+      deterministic: false
+    })
   }
 
   const unreachable = rngTargets.some((s) => !s.rng && !s.essence.length && !s.desecrate.length && !s.socket.length)
   const mustSucceed = !slotOverflow && !unreachable && rngOnly.length === 0
 
-  return { sources, assignments, mustSucceed, rngSuccessRate, currency, prerequisites, slotOverflow }
+  return { sources, assignments, steps, mustSucceed, rngSuccessRate, currency, slotOverflow }
 }
 
-/** 目标在 normal 池里的 family（RNG 模拟用） */
 function rngFamily(s: TargetSources): string {
   return s.rng?.tiers[0]?.family ?? s.target.statId
 }

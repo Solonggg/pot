@@ -283,6 +283,8 @@ const tw: Record<string, string> = {
   'craftsim.noPrice': '無價',
   'craftsim.totalCost': '預計總成本',
   'craftsim.prereq': '必成前置 / 操作要點',
+  'craftsim.steps': '操作步驟',
+  'craftsim.costBreakdown': '成本明細',
   'craftsim.note2': '確定性方法（精華/鑲嵌）必成；墓園三選一與崇高填充含概率，機制按當前版本僅供參考',
   'atlas.untitled': '未命名策略',
   'atlas.savedTitle': '我的策略',

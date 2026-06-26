@@ -319,6 +319,8 @@ const cn: Record<string, string> = {
   'craftsim.noPrice': '无价',
   'craftsim.totalCost': '预计总成本',
   'craftsim.prereq': '必成前置 / 操作要点',
+  'craftsim.steps': '操作步骤',
+  'craftsim.costBreakdown': '成本明细',
   'craftsim.note2': '确定性方法（精华/镶嵌）必成；墓园三选一与崇高填充含概率，机制按当前版本仅供参考',
 
   // —— 异界策略 AtlasStrategyView ——
