@@ -303,6 +303,7 @@ const tw: Record<string, string> = {
   'craftsim.candidates': '候選路徑',
   'craftsim.costBreakdown': '成本明細',
   'craftsim.note2': '確定性方法（精華/鑲嵌）必成；褻瀆三選一與崇高填充含概率，機制按當前版本僅供參考',
+  'craftsim.tierCol': 'T階',
   'craftsim.overLevel': '需要物品等級 {lv}，超出當前基底',
   'craftsim.reqLevel': '等級',
   'craftsim.valueRange': '數值範圍',

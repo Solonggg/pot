@@ -352,3 +352,7 @@
 .cs2-aff.over { background: rgba(168, 66, 60, 0.16); border-color: rgba(168, 66, 60, 0.5); }
 .cs2-tier-btn.over { border-color: rgba(168, 66, 60, 0.6); color: var(--danger); }
 .cs2-tier-btn.over.active { background: rgba(168, 66, 60, 0.25); color: #f0a; }
+
+/* 加宽词缀选择区、收窄方案区空白；tip 的 T 阶列收窄 */
+.cs2-layout-2 { grid-template-columns: minmax(560px, 1.8fr) minmax(300px, 1fr); }
+.cs2-tip-row { grid-template-columns: 32px 40px 1fr; }

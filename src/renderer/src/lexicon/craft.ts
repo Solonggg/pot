@@ -163,8 +163,31 @@ function translateCraftText(line: string, lang: DisplayLang): string | null {
   return result
 }
 
+const FAMILY_LABEL_OVERRIDE: Record<string, { cn: string; tw: string }> = {
+  LocalAttributeRequirements: { cn: '降低属性需求', tw: '降低屬性需求' },
+  FlaskBuffWhileHealing: { cn: '恢复期间效果', tw: '恢復期間效果' },
+  FlaskChargesUsed: { cn: '每次使用消耗充能', tw: '每次使用消耗充能' },
+  FlaskRecoverySpeed: { cn: '恢复/持续时间', tw: '恢復/持續時間' },
+  SanctumBossReducedDamage: { cn: '首领造成伤害降低', tw: '首領造成傷害降低' },
+  SanctumGuardsReducedDamage: { cn: '稀有怪造成伤害降低', tw: '稀有怪造成傷害降低' },
+  SanctumMonsterSpeed: { cn: '怪物攻击/施法/移动速度降低', tw: '怪物攻擊/施法/移動速度降低' },
+  SanctumTrapDamage: { cn: '陷阱伤害降低', tw: '陷阱傷害降低' },
+  SanctumMonstersReducedDamage: { cn: '怪物造成伤害降低', tw: '怪物造成傷害降低' },
+  SanctumMerchantExtraOptions: { cn: '商人额外选项', tw: '商人額外選項' },
+  SanctumRevealExtraRoomEachFloor: { cn: '每层额外揭示房间', tw: '每層額外揭示房間' },
+  SanctumSlowResistance: { cn: '减速减弱抗性', tw: '減速減弱抗性' },
+  SanctumMerchantReducedCosts: { cn: '商人价格降低', tw: '商人價格降低' },
+  SanctumDodgeRollDistance: { cn: '翻滚距离增加', tw: '翻滾距離增加' },
+  IncisionChance: { cn: '攻击命中施加切伤几率', tw: '攻擊命中施加切傷幾率' },
+  JewelRadiusLargerRadius: { cn: '珠宝作用范围扩大', tw: '珠寶作用範圍擴大' },
+  DazeBuildup: { cn: '命中使目标恍惚几率', tw: '命中使目標恍惚幾率' },
+  SlowPotency: { cn: '减速减弱抗性', tw: '減速減弱抗性' }
+}
+
 /** family 显示名：取该组任一条的 statId → lexicon 三语，无则回退英文文本 */
 export function familyTitle(mods: CraftMod[], lang: DisplayLang): string {
+  const ov = mods[0] ? FAMILY_LABEL_OVERRIDE[mods[0].family] : undefined
+  if (ov && lang !== 'en') return lang === 'tw' ? ov.tw : ov.cn
   const withStat = mods.find((m) => m.statId)
   const st = withStat?.statId ? statById.get(withStat.statId) : null
   if (st) return pick(lang, st.en, st.tw, st.cn)

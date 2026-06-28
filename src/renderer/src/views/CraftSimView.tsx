@@ -39,16 +39,23 @@ function modDefenceStats(text: string): string[] {
 function filterModsByCategory(mods: CraftMod[], allowed: Set<string>): CraftMod[] {
   return mods.filter((m) => { const ds = modDefenceStats(m.textEn); return ds.length === 0 || ds.every((d) => allowed.has(d)) })
 }
+// 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
+function reTierMods(mods: CraftMod[]): CraftMod[] {
+  const byFam = new Map<string, CraftMod[]>()
+  for (const m of mods) { const l = byFam.get(m.family); if (l) l.push(m); else byFam.set(m.family, [m]) }
+  const out: CraftMod[] = []
+  for (const list of byFam.values()) {
+    [...list].sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight).forEach((m, i) => out.push({ ...m, tier: i + 1 }))
+  }
+  return out
+}
 function filteredClass(cls: CraftClass, category: string | null): CraftClass {
-  if (!category || !ARMOUR_CLASSES.has(cls.code)) return cls
-  const cat = CATEGORIES.find((c) => c.id === category)
-  if (!cat) return cls
-  const allowed = new Set(cat.def)
+  const allowed = (category && ARMOUR_CLASSES.has(cls.code)) ? new Set(CATEGORIES.find((c) => c.id === category)?.def ?? []) : null
+  const f = (mods: CraftMod[]): CraftMod[] => reTierMods(allowed ? filterModsByCategory(mods, allowed) : mods)
   return {
     ...cls,
-    prefix: filterModsByCategory(cls.prefix, allowed),
-    suffix: filterModsByCategory(cls.suffix, allowed),
-    desecrated: { prefix: filterModsByCategory(cls.desecrated.prefix, allowed), suffix: filterModsByCategory(cls.desecrated.suffix, allowed) }
+    prefix: f(cls.prefix), suffix: f(cls.suffix),
+    desecrated: { prefix: f(cls.desecrated.prefix), suffix: f(cls.desecrated.suffix) }
   }
 }
 
@@ -228,10 +235,10 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
-          <span className="cs2-aff-w">w{info.mods[0].weight}{done ? ' ✓' : ''}</span>
+          <span className="cs2-aff-w">{info.mods[0].weight}{done ? ' ✓' : ''}</span>
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
-            <div className="cs2-tip-row cs2-tip-head"><b>T</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
+            <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
             {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); return (
               <div key={ti} className="cs2-tip-row"><b>T{ti}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
             ) })}
