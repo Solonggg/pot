@@ -26,6 +26,15 @@ export type {
 } from './types'
 export { analyzeTargets, makeUnknownAffix, stateSignature, tierMatches } from './state'
 export { eligibleMods, evaluatePoolHit, occupiedFamilies, targetWeightForTier, type PoolHit } from './pool'
+export type {
+  CraftRoute,
+  CraftRouteInput,
+  CraftRouteOptions,
+  CraftRouteResult,
+  CraftRouteStep
+} from './types'
+export { propagateCraftActions } from './propagators'
+export { solveCraftRoutes } from './search'
 
 export type Gen = 'prefix' | 'suffix'
 

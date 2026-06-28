@@ -69,3 +69,38 @@ export interface CraftRoutePools {
   essence: SolEssence[]
   socket: SolSocket[]
 }
+
+export interface CraftRouteInput {
+  state: CraftItemState
+  targets: TargetAffixSpec[]
+  pools: CraftRoutePools
+}
+
+export interface CraftRouteOptions {
+  topN?: number
+  maxDepth?: number
+  beamWidth?: number
+}
+
+export interface CraftRouteStep {
+  action: string
+  currencies: string[]
+  chance: number
+  targetLabel: string
+  formula: string
+  explanation: string
+  warnings: string[]
+}
+
+export interface CraftRoute {
+  rank: number
+  steps: CraftRouteStep[]
+  successRate: number
+  currency: Record<string, number>
+  warnings: string[]
+}
+
+export interface CraftRouteResult {
+  routes: CraftRoute[]
+  blockedReasons: string[]
+}

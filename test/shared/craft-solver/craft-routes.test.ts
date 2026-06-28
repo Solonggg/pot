@@ -3,6 +3,7 @@ import {
   analyzeTargets,
   evaluatePoolHit,
   makeUnknownAffix,
+  solveCraftRoutes,
   stateSignature,
   type CraftAffixInstance,
   type CraftItemState,
@@ -115,5 +116,54 @@ describe('craft route affix pool', () => {
     const hit = evaluatePoolHit(mods, state, target({ statId: 'mana', family: 'Mana', gen: 'prefix' }))
     expect(hit.targetWeight).toBe(0)
     expect(hit.blockedReasons.some((r) => r.includes('family 已占用'))).toBe(true)
+  })
+})
+
+describe('craft route search', () => {
+  it('稀有装缺 T1 目标时生成 Exalted 路径并显示权重公式', () => {
+    const result = solveCraftRoutes({
+      state: baseState(),
+      targets: [target({ tier: { mode: 'exact', tier: 1 } })],
+      pools: { normal: mods, desecrated: [], essence: [], socket: [] }
+    }, { topN: 3, maxDepth: 2 })
+
+    expect(result.routes[0].steps[0].action).toBe('Exalted Orb')
+    expect(result.routes[0].successRate).toBeCloseTo(0.1)
+    expect(result.routes[0].steps[0].formula).toContain('100 / 1000')
+  })
+
+  it('已有低 T 坏词时优先生成 Annul 清理再 Exalt 的路径', () => {
+    const result = solveCraftRoutes({
+      state: baseState({
+        prefix: [affix({
+          instanceId: 'bad-life',
+          statId: 'life',
+          family: 'Life',
+          gen: 'prefix',
+          tier: 4,
+          ilvl: 1,
+          weight: 100,
+          label: 'bad life'
+        })],
+        suffix: [makeUnknownAffix('u1', 'suffix')]
+      }),
+      targets: [target({ tier: { mode: 'minimum', tier: 2 } })],
+      pools: { normal: mods, desecrated: [], essence: [], socket: [] }
+    }, { topN: 3, maxDepth: 3 })
+
+    const actions = result.routes[0].steps.map((s) => s.action)
+    expect(actions).toEqual(['Orb of Annulment', 'Exalted Orb'])
+    expect(result.routes[0].successRate).toBeCloseTo(0.5 * 0.3)
+  })
+
+  it('目标不可达时返回 blockedReasons 而不是伪路径', () => {
+    const result = solveCraftRoutes({
+      state: baseState({ corrupted: true }),
+      targets: [target()],
+      pools: { normal: mods, desecrated: [], essence: [], socket: [] }
+    })
+
+    expect(result.routes).toHaveLength(0)
+    expect(result.blockedReasons.some((r) => r.includes('腐化'))).toBe(true)
   })
 })
