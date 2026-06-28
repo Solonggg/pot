@@ -25,6 +25,7 @@ export type {
   TargetTierMode
 } from './types'
 export { analyzeTargets, makeUnknownAffix, stateSignature, tierMatches } from './state'
+export { eligibleMods, evaluatePoolHit, occupiedFamilies, targetWeightForTier, type PoolHit } from './pool'
 
 export type Gen = 'prefix' | 'suffix'
 

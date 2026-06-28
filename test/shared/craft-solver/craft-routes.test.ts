@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   analyzeTargets,
+  evaluatePoolHit,
   makeUnknownAffix,
   stateSignature,
   type CraftAffixInstance,
   type CraftItemState,
+  type SolMod,
   type TargetAffixSpec
 } from '@shared/craft-solver'
 
@@ -73,5 +75,45 @@ describe('craft route state analysis', () => {
 
     expect(analyzeTargets(state, [target({ tier: { mode: 'minimum', tier: 2 } })]).satisfied).toHaveLength(1)
     expect(analyzeTargets(state, [target({ tier: { mode: 'exact', tier: 2 } })]).satisfied).toHaveLength(0)
+  })
+})
+
+const mods: SolMod[] = [
+  { statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 },
+  { statId: 'life', family: 'Life', gen: 'prefix', tier: 2, ilvl: 70, weight: 200 },
+  { statId: 'life', family: 'Life', gen: 'prefix', tier: 3, ilvl: 60, weight: 300 },
+  { statId: 'mana', family: 'Mana', gen: 'prefix', tier: 1, ilvl: 1, weight: 400 }
+]
+
+describe('craft route affix pool', () => {
+  it('按 tier 模式计算目标权重和命中概率', () => {
+    const state = baseState()
+    const minimum = evaluatePoolHit(mods, state, target({ tier: { mode: 'minimum', tier: 2 } }))
+    const exact = evaluatePoolHit(mods, state, target({ tier: { mode: 'exact', tier: 2 } }))
+
+    expect(minimum.totalWeight).toBe(1000)
+    expect(minimum.targetWeight).toBe(300)
+    expect(minimum.chance).toBeCloseTo(0.3)
+    expect(exact.targetWeight).toBe(200)
+    expect(exact.chance).toBeCloseTo(0.2)
+  })
+
+  it('已占用 family 会从新增池排除', () => {
+    const state = baseState({
+      suffix: [affix({
+        instanceId: 's1',
+        statId: 'mana',
+        family: 'Mana',
+        gen: 'suffix',
+        tier: 1,
+        ilvl: 1,
+        weight: 1,
+        label: 'mana'
+      })]
+    })
+
+    const hit = evaluatePoolHit(mods, state, target({ statId: 'mana', family: 'Mana', gen: 'prefix' }))
+    expect(hit.targetWeight).toBe(0)
+    expect(hit.blockedReasons.some((r) => r.includes('family 已占用'))).toBe(true)
   })
 })
