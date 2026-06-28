@@ -187,27 +187,73 @@ function chaosEdges(state: CraftItemState, input: CraftRouteInput): CraftActionE
 
 function fractureEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
   const affixes = allExplicitAffixes(state)
-  if (state.rarity !== 'rare' || affixes.length !== 4 || affixes.some((affix) => affix.fractured)) return []
+  // 分裂石需 ≥4 条词缀；亵渎词缀不可被分裂 → 不计入分裂候选池（这正是「亵渎垫词把 1/4 变 1/3」的关键）
+  const fracturable = affixes.filter((affix) => !affix.fractured && affix.source !== 'desecrated')
+  if (state.rarity !== 'rare' || affixes.length < 4 || affixes.some((affix) => affix.fractured) || !fracturable.length) return []
   const analysis = analyzeTargets(state, input.targets)
   const edges: CraftActionEdge[] = []
+  const hasDesec = affixes.some((affix) => affix.source === 'desecrated')
 
   for (const target of analysis.satisfied) {
-    const affix = knownAffixes(state).find((candidate) => matchesTarget(candidate, target))
+    const affix = fracturable.find((candidate) => matchesTarget(candidate, target))
     if (!affix) continue
     edges.push({
       step: {
         action: 'Fracturing Orb',
         currencies: ['Fracturing Orb'],
-        chance: 1 / affixes.length,
+        chance: 1 / fracturable.length,
         targetLabel: target.label,
-        formula: `1 / ${affixes.length}`,
-        explanation: '用分裂石锁定已达标的关键词缀，后续清理和混沌不会删除它',
+        formula: `1 / ${fracturable.length}`,
+        explanation: hasDesec
+          ? '分裂石锁定关键词缀；亵渎词缀不可被分裂，已把它排除在外，命中率从 1/4 提升到 1/' + fracturable.length
+          : '用分裂石锁定已达标的关键词缀，后续清理和混沌不会删除它',
         warnings: []
       },
       next: fractureAffix(state, affix.instanceId)
     })
   }
 
+  return edges
+}
+
+// 亵渎垫词技巧：3 条可分裂词缀时，先用亵渎补一条不可分裂的亵渎词缀（凑满 4），把分裂候选保持在 3 → 分裂命中率 1/3
+function desecrateDecoyEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'rare' || state.desecratedUsed) return []
+  const affixes = allExplicitAffixes(state)
+  const fracturable = affixes.filter((a) => !a.fractured && a.source !== 'desecrated')
+  if (fracturable.length !== 3 || affixes.length !== 3) return []
+  const analysis = analyzeTargets(state, input.targets)
+  // 需要：有可锁定的已达标目标 + 还有缺失目标（值得分裂）+ 有空位
+  if (!analysis.satisfied.some((t) => fracturable.find((a) => matchesTarget(a, t)))) return []
+  if (!analysis.missing.length) return []
+  const occupied = new Set(affixes.filter((a) => a.source !== 'unknown' && a.family).map((a) => a.family))
+  const targetFamilies = new Set(input.targets.map((t) => t.family))
+  const edges: CraftActionEdge[] = []
+  const sides: ('prefix' | 'suffix')[] = ['prefix', 'suffix']
+  for (const gen of sides) {
+    if (!hasOpenSide(state, gen)) continue
+    const decoy = input.pools.desecrated.find((m) => m.gen === gen && m.ilvl <= state.itemLevel && !occupied.has(m.family) && !targetFamilies.has(m.family))
+    if (!decoy) continue
+    const affix: CraftAffixInstance = {
+      instanceId: `decoy:${decoy.family}`, statId: decoy.statId, family: decoy.family, gen, tier: decoy.tier,
+      ilvl: decoy.ilvl, weight: decoy.weight, source: 'desecrated', fractured: false, crafted: false, corrupted: false, label: decoy.family
+    }
+    const next: CraftItemState = {
+      ...state, desecratedUsed: true,
+      prefix: gen === 'prefix' ? [...state.prefix, affix] : [...state.prefix],
+      suffix: gen === 'suffix' ? [...state.suffix, affix] : [...state.suffix],
+      sockets: [...state.sockets]
+    }
+    edges.push({
+      step: {
+        action: 'Abyssal Bone', currencies: ['Abyssal Bone'], chance: 1, targetLabel: '—', formula: '1',
+        explanation: '亵渎补一条「不可分裂」的垫词凑满 4 条，下一步分裂石命中率从 1/4 提升到 1/3',
+        warnings: ['垫词技巧：亵渎词缀不会被分裂石锁定，用作占位提升分裂成功率。']
+      },
+      next
+    })
+    break
+  }
   return edges
 }
 
@@ -520,6 +566,7 @@ export function propagateCraftActions(state: CraftItemState, input: CraftRouteIn
   const analysis = analyzeTargets(state, input.targets)
   if (!analysis.canExpand) return []
   return [
+    ...desecrateDecoyEdges(state, input),
     ...fractureEdges(state, input),
     ...annulEdges(state, input),
     ...chaosEdges(state, input),

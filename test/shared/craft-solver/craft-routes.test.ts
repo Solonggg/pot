@@ -351,3 +351,29 @@ describe('craft route additional propagators', () => {
     expect(result.routes.some((route) => route.steps[0]?.action === 'Exalted Orb')).toBe(true)
   })
 })
+
+describe('craft route desecrate-fracture technique', () => {
+  it('亵渎词缀不计入分裂池：3 普通 + 1 亵渎 → 分裂命中率 1/3', () => {
+    const damageT1 = target({ targetId: 'damage-t1', statId: 'damage', family: 'Damage', gen: 'prefix', label: 'T1 伤害', tier: { mode: 'minimum', tier: 1 } })
+    const speedT1 = target({ targetId: 'speed-t1', statId: 'speed', family: 'Speed', gen: 'suffix', label: 'T1 攻速', tier: { mode: 'minimum', tier: 1 } })
+    const pool: SolMod[] = [
+      { statId: 'damage', family: 'Damage', gen: 'prefix', tier: 1, ilvl: 80, weight: 50 },
+      { statId: 'speed', family: 'Speed', gen: 'suffix', tier: 1, ilvl: 80, weight: 400 }
+    ]
+    const result = solveCraftRoutes({
+      state: baseState({
+        prefix: [
+          affix({ instanceId: 'dmg', statId: 'damage', family: 'Damage', tier: 1, weight: 50, label: 'dmg' }),
+          makeUnknownAffix('p2', 'prefix'),
+          makeUnknownAffix('p3', 'prefix')
+        ],
+        suffix: [{ instanceId: 'desec', statId: 'mana', family: 'Mana', gen: 'suffix', tier: 1, ilvl: 1, weight: 1, source: 'desecrated', fractured: false, crafted: false, corrupted: false, label: 'desec' }]
+      }),
+      targets: [damageT1, speedT1],
+      pools: { normal: pool, desecrated: [], essence: [], socket: [] }
+    }, { topN: 10, maxDepth: 3 })
+
+    const frac = result.routes.flatMap((r) => r.steps).find((s) => s.action === 'Fracturing Orb')
+    expect(frac?.formula).toBe('1 / 3')
+  })
+})

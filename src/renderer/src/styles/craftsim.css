@@ -289,3 +289,35 @@
 .cs2-aff-r2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px; }
 .cs2-aff-tiers { display: flex; gap: 3px; }
 .cs2-aff-tiers .cs2-tier-btn { min-width: 26px; }
+
+/* ===== 点击行设目标（无复选框）+ 悬停看各 T 阶数值 ===== */
+.cs2-aff-r1 { position: relative; display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; }
+.cs2-aff-mark { width: 14px; text-align: center; color: var(--muted); font-size: 11px; flex: none; }
+.cs2-aff.target .cs2-aff-mark { color: var(--gold-bright); }
+.cs2-aff.existing .cs2-aff-mark { color: var(--rarity-magic); }
+.cs2-aff-r1:hover .cs2-aff-name { color: var(--fg); }
+
+/* 通用 tip（深色卡片，多行）*/
+.cs2-tip { position: absolute; z-index: 50; display: none; min-width: 180px; max-width: 320px; background: var(--tooltip-bg); border: 1px solid var(--gold-line); border-radius: 4px; padding: 7px 9px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6); text-align: left; }
+.cs2-tip-title { font-size: 12px; color: var(--gold-bright); margin-bottom: 4px; white-space: nowrap; }
+.cs2-tip-desc { font-size: 11px; color: var(--fg-2); line-height: 1.5; }
+.cs2-tip-row { display: grid; grid-template-columns: 28px 1fr; gap: 8px; font-size: 11px; color: var(--mod-blue); line-height: 1.7; white-space: nowrap; }
+.cs2-tip-row b { color: var(--gold-bright); font: 10px var(--font-mono); }
+/* 词缀 tip 显示在右侧，避免遮挡第二行 T 阶按钮 */
+.cs2-aff-tip { left: calc(100% + 8px); top: 0; }
+.cs2-aff-r1:hover .cs2-aff-tip { display: block; }
+
+/* ===== 方案步骤：通货图标 + 价格 + 悬停说明 ===== */
+.cs2-step-cur { position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.cs2-cur-icon { width: 18px; height: 18px; object-fit: contain; flex: none; }
+.cs2-cur-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-dim); flex: none; }
+.cs2-step-price { font: 10px var(--font-mono); color: var(--faint); }
+.cs2-cur-tip { left: 0; top: calc(100% + 5px); }
+.cs2-step-cur:hover .cs2-cur-tip { display: block; }
+
+/* ===== 推荐底材 ===== */
+.cs2-baserec { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.cs2-baserec-head { font-size: 12px; color: var(--gold-bright); font-weight: 600; margin-bottom: 7px; }
+.cs2-baserec-row { display: grid; gap: 2px; border: 1px solid var(--border); border-left: 3px solid var(--rarity-magic); border-radius: 3px; background: rgba(0, 0, 0, 0.18); padding: 6px 8px; margin-bottom: 5px; }
+.cs2-baserec-own { font-size: 12px; color: var(--rarity-magic); }
+.cs2-baserec-craft { font-size: 11px; color: var(--fg-2); }
