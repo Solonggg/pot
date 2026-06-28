@@ -337,6 +337,8 @@ const en: Record<string, string> = {
   'craftsim.candidates': 'Candidate paths',
   'craftsim.costBreakdown': 'Cost breakdown',
   'craftsim.note2': 'Deterministic methods (essence/socket) are guaranteed; desecrate 3-pick and exalt fill carry probability; mechanics per current patch, for reference',
+  'craftsim.reqLevel': 'Lvl',
+  'craftsim.valueRange': 'Range',
   'craftsim.category': 'Category',
   'craftsim.pickCategoryFirst': 'Pick an attribute category (armour bases differ by Str/Dex/Int)',
   'craftsim.importBase': 'Import',

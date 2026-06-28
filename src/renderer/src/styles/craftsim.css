@@ -342,3 +342,8 @@
 /* 推荐底材：一键带入 */
 .cs2-baserec-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cs2-baserec-import { flex: none; }
+
+/* tip：T阶 · 最低等级 · 数值范围 三列对齐 */
+.cs2-tip-row { grid-template-columns: 26px 40px 1fr; }
+.cs2-tip-row i { font-style: normal; font: 10px var(--font-mono); color: var(--faint); text-align: right; }
+.cs2-tip-head b, .cs2-tip-head i, .cs2-tip-head span { color: var(--muted); font-size: 10px; }

@@ -22,12 +22,12 @@ import { t } from '../i18n'
 const ARMOUR_CLASSES = new Set(['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler'])
 interface Category { id: string; label: { cn: string; tw: string; en: string }; def: string[] }
 const CATEGORIES: Category[] = [
-  { id: 'str', label: { cn: '力量·护甲', tw: '力量·護甲', en: 'Str · Armour' }, def: ['armour'] },
-  { id: 'dex', label: { cn: '敏捷·闪避', tw: '敏捷·閃避', en: 'Dex · Evasion' }, def: ['evasion'] },
-  { id: 'int', label: { cn: '智慧·能量护盾', tw: '智慧·能量護盾', en: 'Int · ES' }, def: ['es'] },
-  { id: 'str_dex', label: { cn: '力敏·护甲闪避', tw: '力敏·護甲閃避', en: 'Str/Dex' }, def: ['armour', 'evasion'] },
-  { id: 'str_int', label: { cn: '力智·护甲护盾', tw: '力智·護甲護盾', en: 'Str/Int' }, def: ['armour', 'es'] },
-  { id: 'dex_int', label: { cn: '敏智·闪避护盾', tw: '敏智·閃避護盾', en: 'Dex/Int' }, def: ['evasion', 'es'] }
+  { id: 'str', label: { cn: '力量', tw: '力量', en: 'Str' }, def: ['armour'] },
+  { id: 'dex', label: { cn: '敏捷', tw: '敏捷', en: 'Dex' }, def: ['evasion'] },
+  { id: 'int', label: { cn: '智慧', tw: '智慧', en: 'Int' }, def: ['es'] },
+  { id: 'str_dex', label: { cn: '力敏', tw: '力敏', en: 'Str/Dex' }, def: ['armour', 'evasion'] },
+  { id: 'str_int', label: { cn: '力智', tw: '力智', en: 'Str/Int' }, def: ['armour', 'es'] },
+  { id: 'dex_int', label: { cn: '敏智', tw: '敏智', en: 'Dex/Int' }, def: ['evasion', 'es'] }
 ]
 function modDefenceStats(text: string): string[] {
   const s: string[] = []
@@ -220,7 +220,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     const done = satisfiedIds.has(info.key)
     const tiers = tiersFor(info.mods).filter((ti) => ti <= 4)
     const allTiers = tiersFor(info.mods)
-    const rangeFor = (ti: number): string => { const m = info.mods.find((x) => x.tier === ti); return m ? modText(m.textEn, lang) : '' }
     const stop = (e: React.MouseEvent): void => e.stopPropagation()
     return (
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
@@ -230,9 +229,10 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <span className="cs2-aff-w">w{info.mods[0].weight}{done ? ' ✓' : ''}</span>
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
-            {allTiers.map((ti) => (
-              <div key={ti} className="cs2-tip-row"><b>T{ti}</b><span>{rangeFor(ti)}</span></div>
-            ))}
+            <div className="cs2-tip-row cs2-tip-head"><b>T</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
+            {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); return (
+              <div key={ti} className="cs2-tip-row"><b>T{ti}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
+            ) })}
           </div>
         </div>
         <div className="cs2-aff-r2">
