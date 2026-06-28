@@ -1,15 +1,13 @@
 // @vitest-environment jsdom
 /**
- * 模拟做装视图：起始物品 + 目标 T 级 + 路线公式。
+ * 模拟做装：词缀选择（复选框设目标、T1-T4 常显、悬停看数值）+ 精确权重自动方案。
  * author: wangjie
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { CraftSimView } from '@/views/CraftSimView'
-import { craftClassByCode, familyTitle, groupByFamily } from '@/lexicon/craft'
 
 Element.prototype.scrollIntoView = vi.fn()
-
 afterEach(cleanup)
 
 function pickFirstBase(): void {
@@ -18,123 +16,77 @@ function pickFirstBase(): void {
   expect(options.length).toBeGreaterThan(1)
   fireEvent.mouseDown(options[1])
 }
+const prefixRows = (c: HTMLElement): HTMLElement[] => Array.from(c.querySelectorAll('.cs2-aff-col:first-child .cs2-aff')) as HTMLElement[]
 
-function currentFamily(container: HTMLElement, family: string): HTMLElement {
-  const node = container.querySelector(`.sim-fam[data-family="${family}"]`) as HTMLElement | null
-  expect(node).toBeTruthy()
-  return node!
-}
-
-describe('CraftSimView 端到端', () => {
-  it('目标词缀行内直接点选 T 阶，不再显示目标物品区域', () => {
+describe('CraftSimView 词缀选择 + 自动方案', () => {
+  it('选基底后列出前/后缀词缀；T 阶按钮常显且只到 T4', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-
-    expect(screen.getByText('先在上方选择基底类别')).toBeTruthy()
+    expect(screen.getAllByText('先在上方选择基底类别').length).toBeGreaterThan(0)
     pickFirstBase()
-    expect(screen.queryByText('目标物品')).toBeNull()
-
-    const firstT2 = container.querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement
-    expect(firstT2).toBeTruthy()
-    fireEvent.click(firstT2)
-
-    expect(screen.queryByText('目标物品')).toBeNull()
-    expect(screen.queryByLabelText('目标 T 级模式')).toBeNull()
-    expect(screen.queryByLabelText('目标 T 级')).toBeNull()
-
-    expect(container.querySelectorAll('.sim-step').length).toBeGreaterThan(0)
-    expect(screen.getByText('概率公式')).toBeTruthy()
-    expect(container.querySelector('.sim-step-formula')?.textContent).toContain('/')
+    expect(container.querySelectorAll('.cs2-aff-col').length).toBe(2)
+    const row = prefixRows(container)[0]
+    // 未选中也显示 T 阶按钮
+    expect(row.querySelectorAll('.cs2-tier-btn').length).toBeGreaterThan(0)
+    // 只保留 T1-T4：任何行都不应出现 T5 及以上（部分词缀本就只有 T1-T3，按实际显示）
+    expect(container.querySelector('.cs2-tier-btn[data-tier="5"]')).toBeNull()
+    expect(container.querySelector('.cs2-tier-btn[data-tier="6"]')).toBeNull()
+    Array.from(container.querySelectorAll('.cs2-tier-btn')).forEach((b) => {
+      expect(Number(b.getAttribute('data-tier'))).toBeLessThanOrEqual(4)
+    })
+    // 无右侧手动模拟
+    expect(container.querySelector('.cs2-cur-grid')).toBeNull()
   })
 
-  it('目标词缀行内可标记为底材已有词缀，默认使用当前目标 T 阶', () => {
+  it('勾选复选框设为目标，默认 T1', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-
     pickFirstBase()
-    const firstT2 = container.querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement
-    expect(firstT2).toBeTruthy()
-    fireEvent.click(firstT2)
-    const existing = container.querySelector('.sim-fam.on .sim-existing-btn') as HTMLElement
-    expect(existing).toBeTruthy()
-    fireEvent.click(existing)
-
-    expect(container.querySelectorAll('.sim-step').length).toBe(0)
-    expect(container.querySelector('.sim-verdict')?.textContent).toContain('已满足')
+    const row = prefixRows(container)[0]
+    fireEvent.click(row.querySelector('.cs2-aff-cb') as HTMLElement)
+    expect(row.className).toContain('target')
+    expect(row.querySelector('.cs2-tier-btn.active')?.getAttribute('data-tier')).toBe('1')
+    expect(container.querySelector('.cs2-chip')).toBeTruthy()
   })
 
-  it('目标词缀按该 family 真实 T 阶生成按钮，不固定为 T1-T4', () => {
+  it('点击 T 阶按钮直接选中并设该 T 阶', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-
     pickFirstBase()
-    const firstFamily = container.querySelector('.sim-fam') as HTMLElement
-    expect(firstFamily).toBeTruthy()
-    expect(firstFamily.querySelector('.sim-tier-btn[data-tier="10"]')).toBeTruthy()
-    expect(firstFamily.querySelectorAll('.sim-existing-btn[data-tier]').length).toBe(0)
+    const row = prefixRows(container)[0]
+    fireEvent.click(row.querySelector('.cs2-tier-btn[data-tier="3"]') as HTMLElement)
+    expect(row.className).toContain('target')
+    expect(row.querySelector('.cs2-tier-btn.active')?.getAttribute('data-tier')).toBe('3')
+    expect(container.querySelector('.cs2-chip b')?.textContent).toContain('3')
   })
 
-  it('已有词缀是单个按钮并使用当前目标 T 阶，二次点击可取消', () => {
+  it('T 阶按钮悬停显示数值范围（title）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-
     pickFirstBase()
-    const firstFamily = container.querySelector('.sim-fam') as HTMLElement
-    const existing = firstFamily.querySelector('.sim-existing-btn') as HTMLElement
-    expect(existing).toBeTruthy()
-    expect(existing.getAttribute('data-tier')).toBeNull()
-    expect(firstFamily.querySelector('.sim-fam-controls')?.firstElementChild).toBe(existing)
-
-    const t2 = firstFamily.querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement
-    fireEvent.click(t2)
-    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn') as HTMLElement)
-    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn')?.className).toContain('active')
-    expect(container.querySelectorAll('.sim-step').length).toBe(0)
-
-    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn') as HTMLElement)
-    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn')?.className).not.toContain('active')
-    expect(container.querySelectorAll('.sim-step').length).toBeGreaterThan(0)
+    const t1 = prefixRows(container)[0].querySelector('.cs2-tier-btn[data-tier="1"]') as HTMLElement
+    expect((t1.getAttribute('title') || '').length).toBeGreaterThan(2)
+    expect(t1.getAttribute('title')).toContain('T1')
   })
 
-  it('已选目标 T 阶再次点击可取消目标和已有状态', () => {
+  it('「已有」标记把词缀放入起始物品（影响可做性）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-
     pickFirstBase()
-    const firstFamily = container.querySelector('.sim-fam') as HTMLElement
-    const t2 = firstFamily.querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement
-    fireEvent.click(t2)
-    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn') as HTMLElement)
-
-    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement)
-    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-tier-btn.active')).toBeNull()
-    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn.active')).toBeNull()
-    expect(screen.getByText('添加目标后自动分析路线')).toBeTruthy()
+    const row = prefixRows(container)[0]
+    fireEvent.click(row.querySelector('.cs2-have-btn') as HTMLElement)
+    expect(row.className).toContain('existing')
   })
 
-  it('无 statId 的复合词缀标题也会用词库模板回退翻译', () => {
-    const wand = craftClassByCode.get('Wand')
-    expect(wand).toBeTruthy()
-    const family = groupByFamily(wand!.prefix).find((item) => item.family === 'SpellDamageAndMana')
-    expect(family).toBeTruthy()
-
-    const title = familyTitle(family!.mods, 'cn')
-    expect(title).not.toMatch(/Spell Damage|maximum Mana/)
-  })
-
-  it('未选择目标时不输出伪路径', () => {
-    render(<CraftSimView lang="cn" />)
-
-    pickFirstBase()
-    expect(screen.getByText('添加目标后自动分析路线')).toBeTruthy()
-  })
-
-  it('缺 statId 的 family 词缀仍可点选为目标', () => {
+  it('选目标后给出精确方案：步骤 + 每步概率', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-
     pickFirstBase()
-    expect(container.querySelectorAll('.sim-fam[disabled]').length).toBe(0)
-    const firstNoStat = container.querySelector('.sim-fam[data-family="LocalIncreasedPhysicalDamagePercentAndAccuracyRating"]') as HTMLButtonElement
-    expect(firstNoStat).toBeTruthy()
+    fireEvent.click(prefixRows(container)[0].querySelector('.cs2-aff-cb') as HTMLElement)
+    expect(container.querySelectorAll('.cs2-plan').length).toBeGreaterThan(0)
+    expect(container.querySelector('.cs2-step-pct')?.textContent).toContain('%')
+  })
 
-    const tier = firstNoStat.querySelector('.sim-tier-btn') as HTMLElement
-    expect(tier).toBeTruthy()
-    fireEvent.click(tier)
-    expect(container.querySelectorAll('.sim-step').length).toBeGreaterThan(0)
+  it('超过 3 条同侧目标判为不可做并给出原因', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickFirstBase()
+    const rows = prefixRows(container)
+    for (let i = 0; i < 4; i++) fireEvent.click(rows[i].querySelector('.cs2-aff-cb') as HTMLElement)
+    expect(container.querySelector('[data-illegal]')).toBeTruthy()
+    expect(container.querySelector('.cs2-illegal-row')?.textContent).toContain('前缀')
   })
 })

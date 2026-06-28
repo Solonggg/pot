@@ -1,0 +1,49 @@
+/**
+ * 目标合法性分析：判断一组目标词缀在该基底上是否「物理可做」（与游戏一致：合法组合必可做，
+ * 只是方式与概率不同）。非法时给出明确原因，合法时保证求解器能找到方法。
+ * author: wangjie
+ */
+import type { CraftRoutePools, TargetAffixSpec } from './types'
+
+export interface CraftFeasibility {
+  legal: boolean
+  reasons: string[]
+}
+
+export function craftFeasibility(targets: TargetAffixSpec[], pools: CraftRoutePools, itemLevel: number): CraftFeasibility {
+  const reasons: string[] = []
+  if (!targets.length) return { legal: false, reasons: ['未选择目标词缀'] }
+
+  const pre = targets.filter((t) => t.gen === 'prefix')
+  const suf = targets.filter((t) => t.gen === 'suffix')
+  if (pre.length > 3) reasons.push('前缀目标超过 3 条（稀有物品最多 3 前缀）')
+  if (suf.length > 3) reasons.push('后缀目标超过 3 条（稀有物品最多 3 后缀）')
+
+  for (const side of [pre, suf]) {
+    const seen = new Set<string>()
+    for (const t of side) {
+      if (seen.has(t.family)) reasons.push(`${t.label}：同侧同 family 重复，一件物品同 family 只能带一条`)
+      seen.add(t.family)
+    }
+  }
+
+  for (const t of targets) {
+    if (t.source === 'essence') {
+      if (!pools.essence.some((e) => e.statId === t.statId && e.gen === t.gen)) reasons.push(`${t.label}：精髓池中没有可保证此词缀的精髓`)
+      continue
+    }
+    if (t.source === 'socket') {
+      if (!pools.socket.some((s) => s.statId === t.statId)) reasons.push(`${t.label}：没有对应的符文/魂核可镶嵌`)
+      continue
+    }
+    const candidates = [
+      ...pools.normal,
+      ...(t.source === 'desecrated' || t.source === 'any' ? pools.desecrated : [])
+    ].filter((m) => (m.statId === t.statId || m.family === t.family) && m.gen === t.gen)
+    if (!candidates.length) { reasons.push(`${t.label}：该基底的词缀池里没有这条词缀`); continue }
+    const tierOk = candidates.some((m) => (t.tier.tier == null || m.tier <= t.tier.tier) && m.ilvl <= itemLevel)
+    if (!tierOk) reasons.push(`${t.label}：目标 T 阶在物品等级 ${itemLevel} 下不可得，需要更高物等的基底`)
+  }
+
+  return { legal: reasons.length === 0, reasons }
+}

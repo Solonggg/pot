@@ -136,11 +136,12 @@ describe('craft route search', () => {
       state: baseState(),
       targets: [target({ tier: { mode: 'exact', tier: 1 } })],
       pools: { normal: mods, desecrated: [], essence: [], socket: [] }
-    }, { topN: 3, maxDepth: 2 })
+    }, { topN: 8, maxDepth: 2 })
 
-    expect(result.routes[0].steps[0].action).toBe('Exalted Orb')
-    expect(result.routes[0].successRate).toBeCloseTo(0.1)
-    expect(result.routes[0].steps[0].formula).toContain('100 / 1000')
+    const exalt = result.routes.find((r) => r.steps.length === 1 && r.steps[0].action === 'Exalted Orb')
+    expect(exalt).toBeTruthy()
+    expect(exalt!.successRate).toBeCloseTo(0.1)
+    expect(exalt!.steps[0].formula).toContain('100 / 1000')
   })
 
   it('已有低 T 坏词时优先生成 Annul 清理再 Exalt 的路径', () => {
@@ -160,7 +161,7 @@ describe('craft route search', () => {
       }),
       targets: [target({ tier: { mode: 'minimum', tier: 2 } })],
       pools: { normal: mods, desecrated: [], essence: [], socket: [] }
-    }, { topN: 3, maxDepth: 3 })
+    }, { topN: 12, maxDepth: 3 })
 
     const cleanupRoute = result.routes.find((route) =>
       route.steps.map((s) => s.action).join(' > ') === 'Orb of Annulment > Exalted Orb'
@@ -223,7 +224,7 @@ describe('craft route additional propagators', () => {
     expect(result.routes[0].successRate).toBe(1)
   })
 
-  it('Perfect Essence 删除池包含风险，删除 unwanted 的概率进入路线', () => {
+  it('Perfect Essence 配结晶预兆定向删除 unwanted 并保证顶阶（确定性）', () => {
     const result = solveCraftRoutes({
       state: baseState({
         prefix: [affix({ instanceId: 'bad-life', tier: 4, label: 'bad life' })],
@@ -234,8 +235,9 @@ describe('craft route additional propagators', () => {
     }, { topN: 3, maxDepth: 1 })
 
     expect(result.routes[0].steps[0].action).toBe('Perfect Essence of Body')
-    expect(result.routes[0].successRate).toBeCloseTo(0.5)
-    expect(result.routes[0].warnings.some((warning) => warning.includes('随机移除'))).toBe(true)
+    // 完美精髓配结晶预兆定向删除 unwanted、保证目标顶阶 → 确定性
+    expect(result.routes[0].successRate).toBeCloseTo(1)
+    expect(result.routes[0].steps[0].currencies.some((c) => c.includes('Crystallisation'))).toBe(true)
   })
 
   it('Desecration 使用亵渎池并标记近似概率', () => {

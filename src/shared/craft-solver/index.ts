@@ -35,11 +35,12 @@ export type {
 } from './types'
 export { propagateCraftActions } from './propagators'
 export { solveCraftRoutes } from './search'
+export { craftFeasibility, type CraftFeasibility } from './feasibility'
 
 export type Gen = 'prefix' | 'suffix'
 
 export interface SolMod { statId: string | null; family: string; gen: Gen; tier: number; ilvl: number; weight: number }
-export interface SolEssence { statId: string | null; gen: Gen; essenceName: string; isPerfect: boolean; removes: boolean }
+export interface SolEssence { statId: string | null; gen: Gen; essenceName: string; isPerfect: boolean; removes: boolean; family?: string | null }
 export interface SolSocket { statId: string | null; name: string }
 
 export interface SolverTarget {

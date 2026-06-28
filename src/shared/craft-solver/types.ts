@@ -36,6 +36,8 @@ export interface CraftItemState {
   sockets: CraftAffixInstance[]
   craftedUsed: boolean
   desecratedUsed: boolean
+  /** 品质 %（可选，交互式模拟用；不影响词缀概率）*/
+  quality?: number
 }
 
 export interface TargetAffixSpec {

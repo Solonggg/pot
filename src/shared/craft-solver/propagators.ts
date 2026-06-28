@@ -1,5 +1,5 @@
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteStep, TargetAffixSpec } from './types'
-import { analyzeTargets, tierMatches } from './state'
+import { analyzeTargets, makeUnknownAffix, tierMatches } from './state'
 import { evaluatePoolHit } from './pool'
 
 interface CraftActionEdge {
@@ -26,6 +26,17 @@ function hasOpenSide(state: CraftItemState, gen: 'prefix' | 'suffix'): boolean {
   return state.rarity === 'rare' && sideCount < 3 && state.prefix.length + state.suffix.length < 6
 }
 
+function sideCap(state: CraftItemState): number {
+  return state.rarity === 'magic' ? 1 : state.rarity === 'rare' ? 3 : 0
+}
+
+function openSideR(state: CraftItemState, gen: 'prefix' | 'suffix'): boolean {
+  const sideCount = gen === 'prefix' ? state.prefix.length : state.suffix.length
+  return sideCount < sideCap(state) && state.prefix.length + state.suffix.length < 6
+}
+
+const omenForExalt = (gen: 'prefix' | 'suffix'): string => gen === 'prefix' ? 'Omen of Dextral Exaltation' : 'Omen of Sinistral Exaltation'
+
 function removeAffix(state: CraftItemState, instanceId: string): CraftItemState {
   return {
     ...state,
@@ -35,8 +46,8 @@ function removeAffix(state: CraftItemState, instanceId: string): CraftItemState 
   }
 }
 
-function addTargetAffix(state: CraftItemState, target: TargetAffixSpec, action: string, source?: CraftAffixInstance['source']): CraftItemState {
-  const tier = target.tier.mode === 'any' ? 1 : target.tier.tier ?? null
+function addTargetAffix(state: CraftItemState, target: TargetAffixSpec, action: string, source?: CraftAffixInstance['source'], explicitTier?: number): CraftItemState {
+  const tier = explicitTier ?? (target.tier.mode === 'any' ? 1 : target.tier.tier ?? null)
   const affixSource = source ?? (target.source === 'any' ? 'normal' : target.source === 'socket' ? 'socket' : target.source)
   const affix: CraftAffixInstance = {
     instanceId: `${action}:${target.targetId}:${state.prefix.length}:${state.suffix.length}`,
@@ -86,11 +97,11 @@ function exaltEdges(state: CraftItemState, input: CraftRouteInput): CraftActionE
     edges.push({
       step: {
         action: 'Exalted Orb',
-        currencies: ['Exalted Orb'],
+        currencies: ['Exalted Orb', omenForExalt(target.gen)],
         chance: hit.chance,
         targetLabel: target.label,
         formula: `${hit.targetWeight} / ${hit.totalWeight}`,
-        explanation: `从可用${target.gen === 'prefix' ? '前缀' : '后缀'}池按权重新增目标词缀`,
+        explanation: `崇高石配${target.gen === 'prefix' ? '右' : '左'}手定向预兆，只在${target.gen === 'prefix' ? '前缀' : '后缀'}侧按权重新增目标`,
         warnings: hit.blockedReasons
       },
       next: addTargetAffix(state, target, 'exalt')
@@ -102,26 +113,37 @@ function exaltEdges(state: CraftItemState, input: CraftRouteInput): CraftActionE
 
 function annulEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
   const analysis = analyzeTargets(state, input.targets)
-  if (!analysis.unwanted.length) return []
-
   const deletePool = allExplicitAffixes(state).filter((affix) => !affix.fractured)
   if (!deletePool.length) return []
   const deletableIds = new Set(deletePool.map((affix) => affix.instanceId))
   const edges: CraftActionEdge[] = []
 
+  // 1) 删除阻塞目标的坏词缀
   for (const affix of analysis.unwanted) {
     if (!deletableIds.has(affix.instanceId)) continue
     edges.push({
       step: {
-        action: 'Orb of Annulment',
-        currencies: ['Orb of Annulment'],
-        chance: 1 / deletePool.length,
-        targetLabel: affix.label,
-        formula: `1 / ${deletePool.length}`,
-        explanation: '删除一个阻塞目标的坏词缀',
-        warnings: []
+        action: 'Orb of Annulment', currencies: ['Orb of Annulment'], chance: 1 / deletePool.length,
+        targetLabel: affix.label, formula: `1 / ${deletePool.length}`,
+        explanation: '删除一个阻塞目标的坏词缀', warnings: []
       },
       next: removeAffix(state, affix.instanceId)
+    })
+  }
+
+  // 2) 删除占住缺失目标所在侧的未知填充词（点金/起手留下的随机词），腾出位置
+  for (const gen of ['prefix', 'suffix'] as const) {
+    const needSide = analysis.missing.some((t) => (t.source === 'normal' || t.source === 'any') && t.gen === gen)
+    if (!needSide || openSideR(state, gen)) continue
+    const filler = (gen === 'prefix' ? state.prefix : state.suffix).find((a) => a.source === 'unknown' && !a.fractured)
+    if (!filler) continue
+    edges.push({
+      step: {
+        action: 'Orb of Annulment', currencies: ['Orb of Annulment'], chance: 1 / deletePool.length,
+        targetLabel: '—', formula: `1 / ${deletePool.length}`,
+        explanation: '删除占住目标侧的随机填充词，为新增目标腾出空位', warnings: []
+      },
+      next: removeAffix(state, filler.instanceId)
     })
   }
 
@@ -228,13 +250,16 @@ function essenceEdges(state: CraftItemState, input: CraftRouteInput): CraftActio
   for (const target of analysis.missing) {
     if (target.source !== 'essence' && target.source !== 'any') continue
     const essence = input.pools.essence.find((candidate) =>
-      candidate.statId === target.statId &&
+      (candidate.statId === target.statId || (candidate.family != null && candidate.family === target.family)) &&
       candidate.gen === target.gen &&
       ((state.rarity === 'magic' && !candidate.isPerfect) || (state.rarity === 'rare' && candidate.isPerfect))
     )
     if (!essence) continue
 
     if (!essence.isPerfect) {
+      // 普通/初级精髓只保证该词缀「出现」，不保证 T 阶（只有完美精髓给顶阶）；
+      // 因此仅在目标不限定 T 阶时才作为有效保证路线。
+      if (target.tier.mode !== 'any') continue
       edges.push({
         step: {
           action: essence.essenceName,
@@ -242,7 +267,7 @@ function essenceEdges(state: CraftItemState, input: CraftRouteInput): CraftActio
           chance: 1,
           targetLabel: target.label,
           formula: '1',
-          explanation: '魔法物品使用精髓升级为稀有并保证目标词缀',
+          explanation: '魔法物品使用精髓升级为稀有并保证目标词缀（T 阶不保证）',
           warnings: []
         },
         next: { ...addTargetAffix(state, target, 'essence', 'essence'), rarity: 'rare', craftedUsed: true }
@@ -250,26 +275,49 @@ function essenceEdges(state: CraftItemState, input: CraftRouteInput): CraftActio
       continue
     }
 
-    const deletePool = allExplicitAffixes(state).filter((affix) => !affix.fractured)
-    if (!deletePool.length) continue
-    const unwantedIds = new Set(analysis.unwanted.map((affix) => affix.instanceId))
-    for (const affix of deletePool.filter((candidate) => unwantedIds.has(candidate.instanceId))) {
-      const afterDelete = removeAffix(state, affix.instanceId)
-      edges.push({
-        step: {
-          action: essence.essenceName,
-          currencies: [essence.essenceName],
-          chance: 1 / deletePool.length,
-          targetLabel: target.label,
-          formula: `1 / ${deletePool.length}`,
-          explanation: '稀有物品使用完美精髓，随机移除一条后保证目标词缀',
-          warnings: ['Perfect Essence 会随机移除一条现有词缀；当前概率只计算安全删除 unwanted 的分支。']
-        },
-        next: { ...addTargetAffix(afterDelete, target, 'perfect-essence', 'essence'), craftedUsed: true }
-      })
-    }
   }
 
+  return edges
+}
+
+const omenForCrystal = (gen: 'prefix' | 'suffix'): string => gen === 'prefix' ? 'Omen of Sinistral Crystallisation' : 'Omen of Dextral Crystallisation'
+
+function perfectEssenceEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'rare' || state.craftedUsed) return []
+  const analysis = analyzeTargets(state, input.targets)
+  const edges: CraftActionEdge[] = []
+  const total = state.prefix.length + state.suffix.length
+  const unwantedIds = new Set(analysis.unwanted.map((a) => a.instanceId))
+  const removable = [...state.prefix, ...state.suffix].filter((a) => !a.fractured && (unwantedIds.has(a.instanceId) || a.source === 'unknown'))
+
+  for (const target of analysis.missing) {
+    if (target.source !== 'essence' && target.source !== 'any') continue
+    const essence = input.pools.essence.find((e) => e.isPerfect && (e.statId === target.statId || (e.family != null && e.family === target.family)) && e.gen === target.gen)
+    if (!essence) continue
+    const elig = input.pools.normal.filter((m) => (m.statId === target.statId || m.family === target.family) && m.gen === target.gen && m.ilvl <= state.itemLevel)
+    if (!elig.length) continue
+    const topTier = Math.min(...elig.map((m) => m.tier))
+    if (!tierMatches(topTier, target.tier)) continue
+    // 完美精髓需移除一条：优先删坏词/填充词；都没有则需有空位垫填充词
+    const hasFiller = total < 6
+    if (!removable.length && !hasFiller) continue
+    const warnings: string[] = []
+    let base = state
+    if (removable.length) base = removeAffix(state, removable[0].instanceId)
+    else warnings.push('完美精髓会移除一条词缀：当前无可删坏词，需先垫一条对侧填充词并用结晶预兆保护目标侧。')
+    edges.push({
+      step: {
+        action: essence.essenceName,
+        currencies: [essence.essenceName, omenForCrystal(target.gen)],
+        chance: 1,
+        targetLabel: target.label,
+        formula: '1',
+        explanation: '完美精髓保证目标顶阶词缀（配结晶预兆定向删除侧，保护已成型词缀）',
+        warnings
+      },
+      next: { ...addTargetAffix(base, target, 'perfect-essence', 'essence', topTier), craftedUsed: true }
+    })
+  }
   return edges
 }
 
@@ -304,7 +352,7 @@ function socketEdges(state: CraftItemState, input: CraftRouteInput): CraftAction
   const analysis = analyzeTargets(state, input.targets)
   const edges: CraftActionEdge[] = []
   for (const target of analysis.missing) {
-    if (target.source !== 'socket' && target.source !== 'any') continue
+    if (target.source !== 'socket') continue
     const socket = input.pools.socket.find((candidate) => candidate.statId === target.statId)
     if (!socket) continue
     edges.push({
@@ -323,6 +371,151 @@ function socketEdges(state: CraftItemState, input: CraftRouteInput): CraftAction
   return edges
 }
 
+function transmuteEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'normal') return []
+  const analysis = analyzeTargets(state, input.targets)
+  const edges: CraftActionEdge[] = []
+  for (const target of analysis.missing) {
+    if (target.source !== 'normal' && target.source !== 'any') continue
+    const hit = evaluatePoolHit(input.pools.normal, state, target)
+    if (hit.chance <= 0) continue
+    edges.push({
+      step: {
+        action: 'Orb of Transmutation', currencies: ['Orb of Transmutation'], chance: hit.chance,
+        targetLabel: target.label, formula: `${hit.targetWeight} / ${hit.totalWeight}`,
+        explanation: '普通→魔法，尝试直接命中目标词缀', warnings: hit.blockedReasons
+      },
+      next: { ...addTargetAffix(state, target, 'transmute'), rarity: 'magic' }
+    })
+  }
+  return edges
+}
+
+function regalEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'magic') return []
+  const analysis = analyzeTargets(state, input.targets)
+  const edges: CraftActionEdge[] = []
+  for (const target of analysis.missing) {
+    if (target.source !== 'normal' && target.source !== 'any') continue
+    if (!openSideR({ ...state, rarity: 'rare' }, target.gen)) continue
+    const hit = evaluatePoolHit(input.pools.normal, state, target)
+    if (hit.chance <= 0) continue
+    edges.push({
+      step: {
+        action: 'Regal Orb', currencies: ['Regal Orb'], chance: hit.chance,
+        targetLabel: target.label, formula: `${hit.targetWeight} / ${hit.totalWeight}`,
+        explanation: '魔法→稀有，尝试命中目标词缀', warnings: hit.blockedReasons
+      },
+      next: { ...addTargetAffix(state, target, 'regal'), rarity: 'rare' }
+    })
+  }
+  return edges
+}
+
+function augmentEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'magic') return []
+  const analysis = analyzeTargets(state, input.targets)
+  const edges: CraftActionEdge[] = []
+  for (const target of analysis.missing) {
+    if (target.source !== 'normal' && target.source !== 'any') continue
+    if (!openSideR(state, target.gen)) continue
+    const hit = evaluatePoolHit(input.pools.normal, state, target)
+    if (hit.chance <= 0) continue
+    edges.push({
+      step: {
+        action: 'Orb of Augmentation', currencies: ['Orb of Augmentation'], chance: hit.chance,
+        targetLabel: target.label, formula: `${hit.targetWeight} / ${hit.totalWeight}`,
+        explanation: '魔法装补满空位，尝试命中目标词缀', warnings: hit.blockedReasons
+      },
+      next: addTargetAffix(state, target, 'augment')
+    })
+  }
+  return edges
+}
+
+function alchemyEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'normal') return []
+  const analysis = analyzeTargets(state, input.targets)
+  if (!analysis.missing.some((t) => t.source === 'normal' || t.source === 'any' || t.source === 'essence' || t.source === 'desecrated')) return []
+  const next: CraftItemState = {
+    ...state,
+    rarity: 'rare',
+    prefix: [makeUnknownAffix('alch-p0', 'prefix'), makeUnknownAffix('alch-p1', 'prefix')],
+    suffix: [makeUnknownAffix('alch-s0', 'suffix'), makeUnknownAffix('alch-s1', 'suffix')],
+    sockets: [...state.sockets]
+  }
+  return [{
+    step: {
+      action: 'Orb of Alchemy', currencies: ['Orb of Alchemy'], chance: 1, targetLabel: '—',
+      formula: '1', explanation: '点金石把普通直接变稀有（4 条随机词缀），作为精髓/清理流程的起手',
+      warnings: ['点金的 4 条词缀为随机填充，后续用完美精髓保证目标、无效/混沌清理多余词缀。']
+    },
+    next
+  }]
+}
+
+const EXALT_FLOORS: { name: string; floor: number }[] = [
+  { name: 'Greater Exalted Orb', floor: 35 },
+  { name: 'Perfect Exalted Orb', floor: 50 }
+]
+
+// 高阶/完美崇高石：只在 ≥mod 等级下限的高阶池中新增 → 命中高 T 概率更高
+function exaltFloorEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'rare') return []
+  const analysis = analyzeTargets(state, input.targets)
+  const edges: CraftActionEdge[] = []
+  for (const variant of EXALT_FLOORS) {
+    const floored = input.pools.normal.filter((m) => m.ilvl >= variant.floor)
+    for (const target of analysis.missing) {
+      if (target.source !== 'normal' && target.source !== 'any') continue
+      if (!hasOpenSide(state, target.gen)) continue
+      const hit = evaluatePoolHit(floored, state, target)
+      if (hit.chance <= 0 || hit.chance >= 1) continue
+      edges.push({
+        step: {
+          action: variant.name, currencies: [variant.name, omenForExalt(target.gen)], chance: hit.chance,
+          targetLabel: target.label, formula: `${hit.targetWeight} / ${hit.totalWeight}`,
+          explanation: `${variant.name === 'Perfect Exalted Orb' ? '完美' : '高阶'}崇高石只在高阶词缀池新增（mod 等级≥${variant.floor}），命中高 T 概率更高`,
+          warnings: hit.blockedReasons
+        },
+        next: addTargetAffix(state, target, 'exalt')
+      })
+    }
+  }
+  return edges
+}
+
+// 盛大崇高预兆：一次崇高石额外多加一条词缀（同时命中两个目标）
+function greaterExaltationEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'rare') return []
+  const analysis = analyzeTargets(state, input.targets)
+  const missing = analysis.missing.filter((t) => t.source === 'normal' || t.source === 'any')
+  if (missing.length < 2) return []
+  const edges: CraftActionEdge[] = []
+  for (let i = 0; i < missing.length; i++) {
+    for (let j = i + 1; j < missing.length; j++) {
+      const a = missing[i]; const b = missing[j]
+      if (!hasOpenSide(state, a.gen)) continue
+      const hitA = evaluatePoolHit(input.pools.normal, state, a)
+      if (hitA.chance <= 0) continue
+      const afterA = addTargetAffix(state, a, 'exalt')
+      if (!hasOpenSide(afterA, b.gen)) continue
+      const hitB = evaluatePoolHit(input.pools.normal, afterA, b)
+      if (hitB.chance <= 0) continue
+      edges.push({
+        step: {
+          action: 'Exalted Orb', currencies: ['Exalted Orb', 'Omen of Greater Exaltation'], chance: hitA.chance * hitB.chance,
+          targetLabel: `${a.label} + ${b.label}`, formula: `(${hitA.targetWeight} / ${hitA.totalWeight}) * (${hitB.targetWeight} / ${hitB.totalWeight})`,
+          explanation: '崇高石配盛大崇高预兆一次新增两条词缀，同时命中两个目标',
+          warnings: [...hitA.blockedReasons, ...hitB.blockedReasons]
+        },
+        next: addTargetAffix(afterA, b, 'exalt')
+      })
+    }
+  }
+  return edges
+}
+
 export function propagateCraftActions(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
   const analysis = analyzeTargets(state, input.targets)
   if (!analysis.canExpand) return []
@@ -332,8 +525,15 @@ export function propagateCraftActions(state: CraftItemState, input: CraftRouteIn
     ...chaosEdges(state, input),
     ...chaosRefillEdges(state, input),
     ...essenceEdges(state, input),
+    ...perfectEssenceEdges(state, input),
     ...desecrationEdges(state, input),
     ...socketEdges(state, input),
-    ...exaltEdges(state, input)
+    ...alchemyEdges(state, input),
+    ...transmuteEdges(state, input),
+    ...regalEdges(state, input),
+    ...augmentEdges(state, input),
+    ...exaltEdges(state, input),
+    ...exaltFloorEdges(state, input),
+    ...greaterExaltationEdges(state, input)
   ]
 }

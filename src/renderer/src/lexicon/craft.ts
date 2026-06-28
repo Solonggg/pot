@@ -203,6 +203,12 @@ const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
   'Divine Orb': { cn: '神圣石', tw: '神聖石' },
   "Blacksmith's Whetstone": { cn: '磨刀石', tw: '磨刀石' },
   "Armourer's Scrap": { cn: '护甲片', tw: '護甲片' },
+  'Vaal Orb': { cn: '瓦尔宝珠', tw: '瓦爾寶珠' },
+  'Greater Exalted Orb': { cn: '高阶崇高石', tw: '高階崇高石' },
+  'Perfect Exalted Orb': { cn: '完美崇高石', tw: '完美崇高石' },
+  'Omen of Greater Exaltation': { cn: '盛大崇高预兆', tw: '盛大崇高預兆' },
+  Essence: { cn: '精华', tw: '精華' },
+  'Perfect Essence': { cn: '完美精华', tw: '完美精華' },
   Catalyst: { cn: '催化剂', tw: '催化劑' }
 }
 
@@ -223,4 +229,9 @@ export function classTags(code: string): ItemTag[] {
   if (WEAPON_CODES.has(code)) return ['weapon']
   if (ARMOUR_CODES.has(code)) return ['armour']
   return []
+}
+
+/** 词缀英文模板（含数值区间）→ 按语言翻译；无匹配回退英文原文 */
+export function modText(en: string, lang: DisplayLang): string {
+  return translateCraftText(en, lang) ?? en
 }
