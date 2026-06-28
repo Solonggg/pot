@@ -186,3 +186,28 @@ pipeline/build-craft/index.mjs           # 从 poe2db 抓词缀 → craft.json�
 - 已知近似边界见 §4/§7，UI 会对"近似/不可做"显式提示，不把近似包装成精确。
 
 > 维护提醒：任何改动核心算法/数据格式/环境结论，请回来更新本文对应章节，保持它是唯一事实来源。
+
+---
+
+## 附录 G：真实权重接入 + 概率模型校验（2026-06-28 goal）
+
+### 数据来源调研结论
+- **PoE2 官方游戏文件不含 spawn weight**（poe2db 原话「cannot be obtained from game files」）。F:\Steam 客户端数据在 `Bundles2/` Oodle 包内，即便解包 Mods.dat 也无权重。
+- 社区用**重铸器逆向**出权重（Prohibited Library / Craft of Exile），覆盖 ~99% 词缀。
+- 现成权威开源数据：`frankthetank001/POE2-PathOfCrafting` 的 `backend/source_data/`：`weights.csv`（53 基底 × 前后缀 × 模板 × T 阶权重，7745 格中 3592 真实）、`exclusion_groups.json`、`omens.json`、`currency_configs.json` 等，且有大量后端测试作为机制事实库。
+
+### 概率模型校验（重要）
+对照参考实现 `modifier_pool.py::_weighted_random_choice`：它把每个 **(词缀, T阶)** 作为带权条目，`total_weight=Σ权重`，`uniform(0,total)` 加权抽取——**与本项目 `targetWeight/totalWeight` 模型结构完全一致**。结论：本项目求解器的概率模型是对的，之前的问题只在**权重数据**（poe2db 占位 1000/0），现已用社区真实权重修正。
+
+### 已接入
+- `assets/craft-weights.json`（weights.csv 转换查表）+ `craft.ts` 的 `weightsBaseFor / weightFor / normWeightKey`。
+- `solverPools` 与左栏权重显示：命中社区数据用真实权重，未命中回退占位。
+- 完美崇高/必成方案的命中率随真实权重自动更准（顶阶池=各 family T1 权重之和）。
+
+### 后续（未做，按价值）
+1. `exclusion_groups.json` 替换 family 互斥启发式（参考 `exclusion_service.py` 的模式正则匹配）。
+2. 用 weights.csv「每属性变体可 roll 集合」过滤左栏（敏智只显示混合防御词）——需先把文本归一化命中率从 ~70% 提到 ~95% 再开，否则会误隐藏。
+3. 接 `omens.json`/`currency_configs.json` 做版本兼容 catalog；剑/斧/匕首/爪 暂无社区权重。
+
+### 署名
+权重/机制数据源自社区逆向（Prohibited Library / Craft of Exile）经 POE2-PathOfCrafting 整理；原始数据 gitignore（`.research/`），仅衍生 `craft-weights.json` 入库。
