@@ -269,6 +269,7 @@
   color: var(--muted);
   font-size: 12px;
 }
+.view-subtitle:empty { display: none; }
 .gem-divider {
   display: flex;
   align-items: center;

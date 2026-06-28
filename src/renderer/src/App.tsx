@@ -237,7 +237,7 @@ export default function App(): JSX.Element {
                 <div className="view-subtitle">
                   {view === 'results' && result
                     ? t('view.results.subtitleDynamic', lang, { league, total: result.total })
-                    : t(`view.${view}.subtitle`, lang) || ' '}
+                    : t(`view.${view}.subtitle`, lang) || ''}
                 </div>
               </div>
             </div>
