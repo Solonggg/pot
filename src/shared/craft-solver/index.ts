@@ -12,6 +12,20 @@
 import { simulate, type SimMod, type SimTarget } from '../craft-sim'
 import { CATALOG, canApply, type Currency, type ItemState, type ItemTag, type Rarity } from '../craft-model'
 
+export type {
+  CraftAffixInstance,
+  CraftAffixSource,
+  CraftItemState,
+  CraftRoutePools,
+  TargetAffixSource,
+  TargetAffixSpec,
+  TargetAnalysis,
+  TargetBlockReason,
+  TargetTierConstraint,
+  TargetTierMode
+} from './types'
+export { analyzeTargets, makeUnknownAffix, stateSignature, tierMatches } from './state'
+
 export type Gen = 'prefix' | 'suffix'
 
 export interface SolMod { statId: string | null; family: string; gen: Gen; tier: number; ilvl: number; weight: number }
