@@ -275,14 +275,12 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
-          {info.hasEssence && <span className="cs2-aff-badge ess" title={t('craftsim.badge.ess', lang)}>{t('craftsim.badge.essShort', lang)}</span>}
-          {info.hasDesec && <span className="cs2-aff-badge des" title={t('craftsim.badge.des', lang)}>{t('craftsim.badge.desShort', lang)}</span>}
           <span className="cs2-aff-w">{info.mods[0].weight}{done ? ' ✓' : ''}</span>
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
             {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); return (
-              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}`}><b>{et ? t('craftsim.badge.essShort', lang) : ''}T{ti}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
+              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
             ) })}
           </div>
         </div>
@@ -290,7 +288,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
           <div className="cs2-aff-tiers">
             {tiers.map((ti) => { const et = info.essTier.get(ti); return (
-              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}`} data-tier={ti} title={et ? currencyName(et, lang) : (overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : '')} onClick={(e) => { stop(e); selectTier(info, ti) }}>{et ? t('craftsim.badge.essShort', lang) : ''}T{ti}</button>
+              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}`} data-tier={ti} title={et ? currencyName(et, lang) : (overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : '')} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}{et ? t('craftsim.badge.essShort', lang) : ''}</button>
             ) })}
           </div>
         </div>

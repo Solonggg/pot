@@ -407,9 +407,9 @@
 .cs2-cur-block + .cs2-cur-block { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
 
 /* 精华可固定做出的 T 阶：绿色标记“精T#” */
-.cs2-tier-btn.ess:not(.over) { border-color: #3d6b4a; color: #7fb88f; }
-.cs2-tier-btn.ess.active:not(.over) { background: rgba(61, 107, 74, 0.28); color: #9fd6ad; }
-.cs2-tip-row.ess b { color: #7fb88f; }
+.cs2-tier-btn.ess:not(.over) { border-color: #8a5a2a; color: #efa24f; }
+.cs2-tier-btn.ess.active:not(.over) { background: rgba(239, 162, 79, 0.22); color: #f6bd78; border-color: #efa24f; }
+.cs2-tip-row.ess b { color: #efa24f; }
 
 /* 必成步骤标记为绿色“必成” */
 .cs2-step-pct.certain { color: #7fb88f; }
