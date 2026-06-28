@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, familyTitle, currencyName, modText, type CraftClass, type CraftMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, familyTitle, currencyName, modText, type CraftClass, type CraftMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
@@ -61,9 +61,9 @@ function filteredClass(cls: CraftClass, category: string | null): CraftClass {
 
 const essenceRoot = (name: string): string => name.replace(/^(Lesser|Greater|Perfect)\s+/i, '').trim()
 
-function solverPools(cls: CraftClass): CraftRoutePools {
-  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: x.weight }))
-  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: x.weight }))
+function solverPools(cls: CraftClass, weightsBase: string | null): CraftRoutePools {
+  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight }))
+  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight }))
   const statFamily = new Map<string, string>()
   for (const x of [...cls.prefix, ...cls.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
   const rootFamily = new Map<string, string>()
@@ -136,7 +136,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
   const needsCategory = !!rawSel && ARMOUR_CLASSES.has(rawSel.code)
   const sel = useMemo(() => (rawSel ? filteredClass(rawSel, category) : null), [rawSel, category])
-  const pools = useMemo(() => (sel ? solverPools(sel) : null), [sel])
+  const weightsBase = useMemo(() => (rawSel ? weightsBaseFor(rawSel.code, category) : null), [rawSel, category])
+  const pools = useMemo(() => (sel ? solverPools(sel, weightsBase) : null), [sel, weightsBase])
   const ready = !!sel && (!needsCategory || !!category)
 
   const labelOf = (c: string): string => { const cl = craftClassByCode.get(c); return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c }
@@ -286,7 +287,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
-          <span className="cs2-aff-w">{info.mods[0].weight}{done ? ' ✓' : ''}</span>
+          <span className="cs2-aff-w">{weightFor(weightsBase, info.gen, info.mods[0].textEn, info.mods[0].tier) ?? info.mods[0].weight}{done ? ' ✓' : ''}</span>
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>

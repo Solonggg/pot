@@ -4,6 +4,7 @@
  * author: wangjie
  */
 import raw from '../assets/craft.json'
+import craftWeightsRaw from '../assets/craft-weights.json'
 import { lexicon } from './data'
 import { pick } from './labels'
 import type { DisplayLang } from './match'
@@ -209,6 +210,44 @@ export function groupByMod(mods: CraftMod[]): { key: string; family: string; sta
   return out.sort((a, b) => b.mods[0].ilvl - a.mods[0].ilvl)
 }
 
+
+/**
+ * 真实权重（社区逆向，来源 POE2-PathOfCrafting / Craft of Exile / Prohibited Library）。
+ * craft-weights.json: { 基底名: { prefix|suffix: { 归一化词条模板: [T1权重, T2, ...] } } }。
+ * 与 poe2db 词缀按"基底+模板+T阶"对齐；未命中回退 craft.json 自带权重。
+ */
+const craftWeights = craftWeightsRaw as Record<string, Record<string, Record<string, number[]>>>
+function normWeightKey(s: string): string {
+  let p = s.toUpperCase()
+  p = p.replace(/[+\-]?\(?\d+(?:\.\d+)?(?:[\u2013\u2014\-]\d+(?:\.\d+)?)?\)?/g, '#')
+  p = p.replace(/,/g, '')
+  p = p.replace(/\s+/g, ' ').trim().replace(/^[+ ]+/, '').trim()
+  return p
+}
+const WEIGHT_CAT: Record<string, string> = { str: 'STR', dex: 'DEX', int: 'INT', str_dex: 'STR/DEX', str_int: 'STR/INT', dex_int: 'DEX/INT' }
+const WEIGHT_CLASS: Record<string, string> = {
+  Boots: 'BOOTS', Helmet: 'HELMET', 'Body Armour': 'BODY ARMOUR', Gloves: 'GLOVES', Shield: 'SHIELD', Buckler: 'BUCKLER',
+  Amulet: 'AMULET', Ring: 'RING', Belt: 'BELT', Talisman: 'TALISMAN',
+  Bow: 'BOW', Crossbow: 'CROSSBOW', Quiver: 'QUIVER', Wand: 'WAND', Staff: 'STAFF', Warstaff: 'WARSTAFF',
+  Sceptre: 'SCEPTRE', Spear: 'SPEAR', Focus: 'FOCUS', 'One Hand Mace': 'ONE HAND MACE', 'Two Hand Mace': 'TWO HAND MACE'
+}
+/** 物品类别+属性类别 → weights.csv 基底名（护甲/盾分属性变体；饰品/武器无属性）*/
+export function weightsBaseFor(code: string, category: string | null): string | null {
+  const cls = WEIGHT_CLASS[code]; if (!cls) return null
+  if (cls === 'SHIELD') return `SHIELD (${category ? WEIGHT_CAT[category] : 'STR'})`
+  if (cls === 'BOOTS' || cls === 'HELMET' || cls === 'BODY ARMOUR' || cls === 'GLOVES') {
+    return category ? `${cls} (${WEIGHT_CAT[category]})` : null
+  }
+  return cls
+}
+/** 取某词条某 T 阶的真实权重；无则 null（调用方回退占位权重）*/
+export function weightFor(base: string | null, gen: 'prefix' | 'suffix', textEn: string, tier: number): number | null {
+  if (!base) return null
+  const t = craftWeights[base]?.[gen]; if (!t) return null
+  const w = t[normWeightKey(textEn)]; if (!w) return null
+  const v = w[tier - 1]
+  return typeof v === 'number' ? v : null
+}
 /** family 内按 tier 升序分组（T1 在前） */
 export function groupByFamily(mods: CraftMod[]): { family: string; mods: CraftMod[] }[] {
   const m = new Map<string, CraftMod[]>()
