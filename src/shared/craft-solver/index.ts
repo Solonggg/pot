@@ -11,6 +11,7 @@
  */
 import { simulate, type SimMod, type SimTarget } from '../craft-sim'
 import { CATALOG, canApply, type Currency, type ItemState, type ItemTag, type Rarity } from '../craft-model'
+import { solveMatrixPaths } from './matrix-search'
 
 export type Gen = 'prefix' | 'suffix'
 
@@ -271,7 +272,7 @@ export function solve(input: SolverInput, rng: () => number = Math.random): Solv
 }
 
 /** Top-N path candidates built from deterministic anchors plus weighted RNG fallback. */
-export function solvePaths(input: SolverInput, options: SolvePathsOptions = {}): CraftPathCandidate[] {
+function legacySolvePaths(input: SolverInput, options: SolvePathsOptions = {}): CraftPathCandidate[] {
   const topN = options.topN ?? 3
   const sources = labelSources(input)
   const candidates: Omit<CraftPathCandidate, 'rank'>[] = []
@@ -306,6 +307,37 @@ export function solvePaths(input: SolverInput, options: SolvePathsOptions = {}):
     .sort(comparePathCandidate)
     .slice(0, topN)
     .map((c, i) => ({ ...c, rank: i + 1 }))
+}
+
+export { solveMatrixPaths }
+
+export function solvePaths(input: SolverInput, options: SolvePathsOptions = {}): CraftPathCandidate[] {
+  const matrix = solveMatrixPaths(input, options)
+  const usableMatrix = matrix.filter((p) => p.successRate > 0 || p.warnings.some((w) => w.includes('不可达')))
+  const legacy = legacySolvePaths(input, options)
+  const combined = [...usableMatrix, ...legacy].map(normalizePathRisk)
+  if (!combined.length) return matrix
+
+  const unique = new Map<string, CraftPathCandidate>()
+  for (const c of combined) {
+    const key = c.steps.map((s) => `${s.method}:${s.action}:${s.targetLabel}`).join('|') || c.warnings.join('|')
+    const prev = unique.get(key)
+    if (!prev || comparePathCandidate(c, prev) < 0) unique.set(key, c)
+  }
+
+  return [...unique.values()]
+    .sort(comparePathCandidate)
+    .slice(0, options.topN ?? 3)
+    .map((c, i) => ({ ...c, rank: i + 1, title: i === 0 ? '推荐路径' : c.title }))
+}
+
+function normalizePathRisk(candidate: CraftPathCandidate): CraftPathCandidate {
+  const hasPerfectEssence = candidate.steps.some((s) => s.noteKey === 'craftsim.note.essPerfect')
+  if (!hasPerfectEssence || candidate.successRate < 1) return candidate
+  const warnings = candidate.warnings.length
+    ? candidate.warnings
+    : ['Perfect Essence 会随机移除一条现有词缀，当前结果不是必成。']
+  return { ...candidate, mustSucceed: false, successRate: 0.75, warnings }
 }
 
 interface PathContext {

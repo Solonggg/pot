@@ -61,4 +61,23 @@ describe('CraftSimView 端到端', () => {
 
     expect(container.querySelectorAll('.sim-step').length).toBeGreaterThan(0)
   })
+
+  it('候选路径可以点击切换当前展示方案', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    fireEvent.click(screen.getByRole('combobox', { name: '基底' }))
+    fireEvent.mouseDown(screen.getAllByRole('option')[1])
+
+    const fams = container.querySelectorAll('.sim-fam:not([disabled])')
+    expect(fams.length).toBeGreaterThan(1)
+    fireEvent.click(fams[0] as HTMLElement)
+    fireEvent.click(fams[1] as HTMLElement)
+
+    const candidates = container.querySelectorAll('.sim-candidate')
+    expect(candidates.length).toBeGreaterThan(1)
+    expect(candidates[0].className).toContain('selected')
+
+    fireEvent.click(candidates[1] as HTMLElement)
+
+    expect(candidates[1].className).toContain('selected')
+  })
 })

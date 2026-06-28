@@ -69,6 +69,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [prices, setPrices] = useState<Record<string, number>>({})
   const [divine, setDivine] = useState(1)
   const [parseErr, setParseErr] = useState(false)
+  const [selectedRank, setSelectedRank] = useState(1)
 
   const sel = code ? craftClassByCode.get(code) ?? null : null
   const preFams = useMemo(() => (sel ? groupByFamily(sel.prefix) : []), [sel])
@@ -125,7 +126,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     const input: SolverInput = { ...pools, itemLevel: ilvl, targets, used: { prefix: usedPre, suffix: usedSuf }, rarity, itemTags: classTags(sel.code) }
     return solvePaths(input, { topN: 3 })
   }, [sel, picked, ilvl, usedPre, usedSuf, rarity, lang])
-  const plan = pathPlans?.[0] ?? null
+  useEffect(() => {
+    setSelectedRank(pathPlans?.[0]?.rank ?? 1)
+  }, [pathPlans])
+
+  const plan = pathPlans?.find((p) => p.rank === selectedRank) ?? pathPlans?.[0] ?? null
 
   const cost = useMemo(() => {
     if (!plan) return null
@@ -216,12 +221,29 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <div className="sim-section-head">{t('craftsim.candidates', lang)}</div>
                 <div className="sim-candidates">
                   {pathPlans.map((p) => (
-                    <div key={`${p.rank}:${p.title}`} className={`sim-candidate${p.rank === 1 ? ' best' : ''}`}>
+                    <button
+                      key={`${p.rank}:${p.title}`}
+                      type="button"
+                      className={`sim-candidate${p.rank === 1 ? ' best' : ''}${p.rank === plan.rank ? ' selected' : ''}`}
+                      aria-pressed={p.rank === plan.rank}
+                      onClick={() => setSelectedRank(p.rank)}
+                    >
                       <span className="sim-candidate-rank">#{p.rank}</span>
                       <span className="sim-candidate-title">{p.title}</span>
                       <span className="sim-candidate-rate">{`${(p.successRate * 100).toFixed(1)}%`}</span>
                       <span className="sim-candidate-steps">{p.steps.length}</span>
-                    </div>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {plan.warnings.length > 0 && (
+              <>
+                <div className="sim-section-head">{t('craftsim.warnings', lang)}</div>
+                <div className="sim-warnings">
+                  {plan.warnings.map((w, i) => (
+                    <div key={`${i}:${w}`} className="sim-warning-row">{w}</div>
                   ))}
                 </div>
               </>

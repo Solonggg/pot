@@ -337,6 +337,7 @@ const cn: Record<string, string> = {
   'craftsim.prereq': '必成前置 / 操作要点',
   'craftsim.steps': '操作步骤',
   'craftsim.candidates': '候选路径',
+  'craftsim.warnings': '风险提示',
   'craftsim.costBreakdown': '成本明细',
   'craftsim.note2': '确定性方法（精华/镶嵌）必成；亵渎三选一与崇高填充含概率，机制按当前版本仅供参考',
 

@@ -335,6 +335,7 @@ const en: Record<string, string> = {
   'craftsim.prereq': 'Prerequisites / key steps',
   'craftsim.steps': 'Crafting steps',
   'craftsim.candidates': 'Candidate paths',
+  'craftsim.warnings': 'Risk notes',
   'craftsim.costBreakdown': 'Cost breakdown',
   'craftsim.note2': 'Deterministic methods (essence/socket) are guaranteed; desecrate 3-pick and exalt fill carry probability; mechanics per current patch, for reference',
 

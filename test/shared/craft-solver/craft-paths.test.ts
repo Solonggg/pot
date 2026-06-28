@@ -133,4 +133,28 @@ describe('solvePaths', () => {
     expect(perfect?.successRate).toBeLessThan(1)
     expect(perfect?.warnings.length).toBeGreaterThan(0)
   })
+
+  it('finds a cleanup path before adding a blocked target', () => {
+    const paths = solvePaths(baseInput({
+      rarity: 'rare',
+      used: { prefix: 3, suffix: 0 },
+      essence: [],
+      targets: [{ statId: 'life', gen: 'prefix', label: '+Life' }]
+    }), { topN: 5 })
+
+    expect(paths.some((p) => p.steps.some((s) => s.action === 'Chaos Orb' || s.action === 'Orb of Annulment'))).toBe(true)
+  })
+
+  it('returns blocked reasons when a target has no source', () => {
+    const paths = solvePaths(baseInput({
+      normal: [],
+      essence: [],
+      desecrated: [],
+      socket: [],
+      targets: [{ statId: 'missing', gen: 'prefix', label: 'Missing' }]
+    }), { topN: 3 })
+
+    expect(paths.length).toBeGreaterThan(0)
+    expect(paths[0].warnings.join(' ')).toContain('不可达')
+  })
 })
