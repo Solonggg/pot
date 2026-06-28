@@ -394,6 +394,7 @@ const en: Record<string, string> = {
   'craftsim.baseCraft': 'Then craft',
   'craftsim.baseRecNote': 'More correct affixes = pricier base; buying a cheap base with 1-3 hard affixes and crafting the easy rest is usually cheapest.',
   'craftsim.illegalTitle': 'Not craftable',
+  'craftsim.exclusionConflict': '{a} & {b}: same exclusion group, cannot coexist',
   'craftsim.theoryRate': 'Per-try chance',
   'craftsim.stepHit': 'hit',
   'craftsim.methodNote': 'Odds and cost are computed exactly from craft.json mod weights (game-consistent); expected cost includes retries. Any legal combo is craftable — only method and cost differ; plans use omens/essence/fracture/desecrate where helpful.',

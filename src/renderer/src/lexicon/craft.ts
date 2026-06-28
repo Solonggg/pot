@@ -5,6 +5,7 @@
  */
 import raw from '../assets/craft.json'
 import craftWeightsRaw from '../assets/craft-weights.json'
+import craftExclusionsRaw from '../assets/craft-exclusions.json'
 import { lexicon } from './data'
 import { pick } from './labels'
 import type { DisplayLang } from './match'
@@ -240,6 +241,27 @@ export function weightsBaseFor(code: string, category: string | null): string | 
   }
   return cls
 }
+/**
+ * 词缀互斥组（社区数据 exclusion_groups.json）：同组内不同词缀不能同时存在于一件物品。
+ * 补充 family 之外的跨家族互斥（如 力敏/力智 混合属性、各技能等级、暴击变体…）。
+ */
+const craftExclusions = craftExclusionsRaw as string[][]
+function normExclKey(s: string): string {
+  let p = s.toUpperCase()
+  p = p.replace(/\(#[\u2013\u2014-]#\)/g, '#')
+  p = p.replace(/\([0-9.]+[\u2013\u2014-][0-9.]+\)/g, '#')
+  p = p.replace(/[+\-]?[0-9]+(?:\.[0-9]+)?/g, '#')
+  p = p.replace(/,/g, '').replace(/#+/g, '#')
+  p = p.replace(/\s+/g, ' ').trim().replace(/^[+ ]+/, '').trim()
+  return p
+}
+/** 两个词条是否同属一个互斥组（不能共存）；同一词条返回 false（由 family 处理）*/
+export function targetsConflict(aTextEn: string, bTextEn: string): boolean {
+  const a = normExclKey(aTextEn), b = normExclKey(bTextEn)
+  if (a === b) return false
+  return craftExclusions.some((gp) => gp.includes(a) && gp.includes(b))
+}
+
 /** 取某词条某 T 阶的真实权重；无则 null（调用方回退占位权重）*/
 export function weightFor(base: string | null, gen: 'prefix' | 'suffix', textEn: string, tier: number): number | null {
   if (!base) return null

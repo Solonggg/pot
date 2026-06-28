@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, familyTitle, currencyName, modText, type CraftClass, type CraftMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, targetsConflict, familyTitle, currencyName, modText, type CraftClass, type CraftMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
@@ -219,6 +219,14 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   }, [league])
 
   const feasibility = useMemo(() => (pools && targets.length ? craftFeasibility(targets, pools, ilvl) : null), [pools, targets, ilvl])
+  const exclusionReasons = useMemo(() => {
+    const fams = targetKeys.map((k) => famByKey.get(k)).filter((x): x is FamInfo => !!x)
+    const out: string[] = []
+    for (let i = 0; i < fams.length; i++) for (let j = i + 1; j < fams.length; j++) {
+      if (targetsConflict(fams[i].mods[0].textEn, fams[j].mods[0].textEn)) out.push(t('craftsim.exclusionConflict', lang, { a: fams[i].label, b: fams[j].label }))
+    }
+    return out
+  }, [targetKeys, famByKey, lang])
   const result = useMemo(() => {
     if (!pools || !targets.length || !feasibility?.legal) return null
     return solveCraftRoutes({ state: startState, targets, pools }, { topN: 6, maxDepth: 8, beamWidth: 160 })
@@ -398,10 +406,10 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                 })}
               </div>
 
-              {feasibility && !feasibility.legal ? (
+              {(feasibility && !feasibility.legal ? feasibility.reasons : []).concat(exclusionReasons).length > 0 ? (
                 <div className="cs2-illegal" data-illegal>
                   <div className="cs2-illegal-head">{t('craftsim.illegalTitle', lang)}</div>
-                  {feasibility.reasons.map((r) => <div key={r} className="cs2-illegal-row">{r}</div>)}
+                  {(feasibility && !feasibility.legal ? feasibility.reasons : []).concat(exclusionReasons).map((r) => <div key={r} className="cs2-illegal-row">{r}</div>)}
                 </div>
               ) : rankedRoutes.length === 0 ? (
                 <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>

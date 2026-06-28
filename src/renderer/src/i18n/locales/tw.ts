@@ -360,6 +360,7 @@ const tw: Record<string, string> = {
   'craftsim.baseCraft': '再做',
   'craftsim.baseRecNote': '正確詞綴越多底材越貴；買 1-3 條難做詞綴的低價底材再補簡單詞綴，通常比從白板全做更省。',
   'craftsim.illegalTitle': '該組合不可做',
+  'craftsim.exclusionConflict': '{a} 與 {b}：屬於同一互斥組，無法同時擁有',
   'craftsim.theoryRate': '理論單次成功率',
   'craftsim.stepHit': '命中',
   'craftsim.methodNote': '概率與消耗按 craft.json 真實詞綴權重精確推算（與遊戲一致）；期望消耗已計入失敗重試。合法組合一定能做，差別只在方式與花費；方案已盡量運用預兆/精髓/破裂/褻瀆。',
