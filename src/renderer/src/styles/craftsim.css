@@ -305,7 +305,7 @@
 .cs2-tip-row b { color: var(--gold-bright); font: 10px var(--font-mono); }
 /* 词缀 tip 显示在右侧，避免遮挡第二行 T 阶按钮 */
 .cs2-aff-tip { left: calc(100% + 8px); top: 0; }
-.cs2-aff-r1:hover .cs2-aff-tip { display: block; }
+.cs2-aff:hover .cs2-aff-tip { display: block; }
 
 /* ===== 方案步骤：通货图标 + 价格 + 悬停说明 ===== */
 .cs2-step-cur { position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
@@ -417,6 +417,7 @@
 .cs2-tip-row.des b { color: var(--des-accent); }
 
 /* 必成步骤标记为绿色“必成” */
+.cs2-step-pct { white-space: nowrap; }
 .cs2-step-pct.certain { color: #7fb88f; }
 
 /* 前缀=紫 / 后缀=青：统一前后缀强调配色（列头、目标分组标签、必成步骤侧标、词条） */

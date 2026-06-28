@@ -116,17 +116,22 @@ function buildStart(code: string, itemLevel: number, existing: CraftAffixInstanc
 
 const ILVL_PRESETS = [70, 75, 80, 81, 82]
 
+// 模块级暂存：离开"模拟做装"再回来时保留已选基底/类别/物等/目标（组件卸载不丢）
+const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[] } =
+  { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [] }
+
 export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const league = useAppStore((s) => s.league)
-  const [code, setCode] = useState<string | null>(null)
-  const [category, setCategory] = useState<string | null>(null)
-  const [ilvl, setIlvl] = useState(82)
-  const [rowTier, setRowTier] = useState<Record<string, number>>({})
-  const [targetKeys, setTargetKeys] = useState<string[]>([])
-  const [existingKeys, setExistingKeys] = useState<string[]>([])
+  const [code, setCode] = useState<string | null>(persisted.code)
+  const [category, setCategory] = useState<string | null>(persisted.category)
+  const [ilvl, setIlvl] = useState(persisted.ilvl)
+  const [rowTier, setRowTier] = useState<Record<string, number>>(persisted.rowTier)
+  const [targetKeys, setTargetKeys] = useState<string[]>(persisted.targetKeys)
+  const [existingKeys, setExistingKeys] = useState<string[]>(persisted.existingKeys)
   const [prices, setPrices] = useState<Record<string, number>>({})
   const [icons, setIcons] = useState<Record<string, string>>({})
   const [divine, setDivine] = useState(1)
+  useEffect(() => { persisted.code = code; persisted.category = category; persisted.ilvl = ilvl; persisted.rowTier = rowTier; persisted.targetKeys = targetKeys; persisted.existingKeys = existingKeys })
 
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
   const needsCategory = !!rawSel && ARMOUR_CLASSES.has(rawSel.code)
@@ -286,7 +291,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
             {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
-              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
+              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}{et ? ' · ' + currencyName(et, lang) : ''}</span></div>
             ) })}
           </div>
         </div>
@@ -294,7 +299,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
           <div className="cs2-aff-tiers">
             {tiers.map((ti) => { const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
-              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}${dt ? ' des' : ''}`} data-tier={ti} title={et ? currencyName(et, lang) : dt ? t('craftsim.badge.des', lang) : (overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : '')} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</button>
+              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}${dt ? ' des' : ''}`} data-tier={ti} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</button>
             ) })}
           </div>
         </div>

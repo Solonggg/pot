@@ -88,8 +88,8 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     const exaltPool = wantTop ? topPool : pools.normal
     const ex = evaluatePoolHit(exaltPool, ctx, t)
     const des = evaluatePoolHit(pools.desecrated, ctx, t)
-    const essence = pools.essence.some((e) => e.isPerfect && (e.statId === t.statId || (e.family != null && e.family === t.family)) && e.gen === t.gen)
-    return { t, wantTop, exCur: wantTop ? C.perfectExalt : C.exalt, ex: ex.chance, exW: ex.targetWeight, exT: ex.totalWeight, des: des.chance, desW: des.targetWeight, desT: des.totalWeight, essence }
+    const essMatch = pools.essence.find((e) => e.isPerfect && e.statId === t.statId && e.gen === t.gen)
+    return { t, wantTop, exCur: wantTop ? C.perfectExalt : C.exalt, ex: ex.chance, exW: ex.targetWeight, exT: ex.totalWeight, des: des.chance, desW: des.targetWeight, desT: des.totalWeight, essence: !!essMatch, essName: essMatch ? essMatch.essenceName : null }
   })
 
   // 2) 完美精髓制造槽只有 1 个 → 分给"可精髓且其它方式最难"的目标
@@ -135,8 +135,9 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
   if (essenceFor) {
     const x = info.find((i) => i.t.targetId === essenceFor)!
     const omen = C.omenCrystal[x.t.gen]
-    steps.push({ targetId: essenceFor, targetLabel: x.t.label, gen: x.t.gen, method: 'essence', currencies: [C.perfectEssence, omen], chancePerTry: 1, expectedTries: 1, formula: '必出顶阶', certain: true })
-    bump(C.perfectEssence, 1); bump(omen, 1)
+    const essName = x.essName ?? C.perfectEssence
+    steps.push({ targetId: essenceFor, targetLabel: x.t.label, gen: x.t.gen, method: 'essence', currencies: [essName, omen], chancePerTry: 1, expectedTries: 1, formula: '必出顶阶', certain: true })
+    bump(essName, 1); bump(omen, 1)
   }
 
   if (reachable > 0) {
