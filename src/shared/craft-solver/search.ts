@@ -70,7 +70,7 @@ export function solveCraftRoutes(input: CraftRouteInput, options: CraftRouteOpti
         }
         const signature = stateSignature(next.state)
         const previousBest = bestSeen.get(signature)
-        if (previousBest != null && previousBest >= next.successRate) continue
+        if (previousBest != null && previousBest > next.successRate) continue
         bestSeen.set(signature, next.successRate)
         nextFrontier.push(next)
       }

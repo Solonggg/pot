@@ -7,7 +7,9 @@ import {
   stateSignature,
   type CraftAffixInstance,
   type CraftItemState,
+  type SolEssence,
   type SolMod,
+  type SolSocket,
   type TargetAffixSpec
 } from '@shared/craft-solver'
 
@@ -86,6 +88,15 @@ const mods: SolMod[] = [
   { statId: 'mana', family: 'Mana', gen: 'prefix', tier: 1, ilvl: 1, weight: 400 }
 ]
 
+const essenceMods: SolEssence[] = [
+  { statId: 'life', gen: 'prefix', essenceName: 'Essence of Body', isPerfect: false, removes: false },
+  { statId: 'life', gen: 'prefix', essenceName: 'Perfect Essence of Body', isPerfect: true, removes: true }
+]
+
+const socketMods: SolSocket[] = [
+  { statId: 'life', name: 'Iron Rune' }
+]
+
 describe('craft route affix pool', () => {
   it('按 tier 模式计算目标权重和命中概率', () => {
     const state = baseState()
@@ -151,9 +162,12 @@ describe('craft route search', () => {
       pools: { normal: mods, desecrated: [], essence: [], socket: [] }
     }, { topN: 3, maxDepth: 3 })
 
-    const actions = result.routes[0].steps.map((s) => s.action)
+    const cleanupRoute = result.routes.find((route) =>
+      route.steps.map((s) => s.action).join(' > ') === 'Orb of Annulment > Exalted Orb'
+    )
+    const actions = cleanupRoute?.steps.map((s) => s.action)
     expect(actions).toEqual(['Orb of Annulment', 'Exalted Orb'])
-    expect(result.routes[0].successRate).toBeCloseTo(0.5 * 0.3)
+    expect(cleanupRoute?.successRate).toBeCloseTo(0.5 * 0.3)
   })
 
   it('目标不可达时返回 blockedReasons 而不是伪路径', () => {
@@ -165,5 +179,93 @@ describe('craft route search', () => {
 
     expect(result.routes).toHaveLength(0)
     expect(result.blockedReasons.some((r) => r.includes('腐化'))).toBe(true)
+  })
+})
+
+describe('craft route additional propagators', () => {
+  it('Chaos 删除 unwanted 后新增目标，概率为删除概率乘新增概率', () => {
+    const result = solveCraftRoutes({
+      state: baseState({
+        prefix: [affix({ instanceId: 'bad-life', tier: 4, label: 'bad life' })],
+        suffix: [makeUnknownAffix('u1', 'suffix')]
+      }),
+      targets: [target({ tier: { mode: 'minimum', tier: 2 } })],
+      pools: { normal: mods, desecrated: [], essence: [], socket: [] }
+    }, { topN: 5, maxDepth: 2 })
+
+    const chaos = result.routes.find((route) => route.steps.some((step) => step.action === 'Chaos Orb'))
+    expect(chaos?.successRate).toBeCloseTo(0.5 * 0.3)
+    expect(chaos?.steps[0].formula).toContain('(1 / 2) * (300 / 1000)')
+  })
+
+  it('fractured 坏词不会进入删除池，也不会给出伪路线', () => {
+    const result = solveCraftRoutes({
+      state: baseState({
+        prefix: [affix({ instanceId: 'bad-life', tier: 4, fractured: true, label: 'fractured bad life' })],
+        suffix: [makeUnknownAffix('u1', 'suffix')]
+      }),
+      targets: [target({ tier: { mode: 'minimum', tier: 2 } })],
+      pools: { normal: mods, desecrated: [], essence: [], socket: [] }
+    }, { topN: 3, maxDepth: 2 })
+
+    expect(result.routes).toHaveLength(0)
+    expect(result.blockedReasons.some((reason) => reason.includes('裂界'))).toBe(true)
+  })
+
+  it('普通精髓在魔法装上保证目标并升级为稀有', () => {
+    const result = solveCraftRoutes({
+      state: baseState({ rarity: 'magic' }),
+      targets: [target({ source: 'essence', tier: { mode: 'any' } })],
+      pools: { normal: mods, desecrated: [], essence: essenceMods, socket: [] }
+    }, { topN: 3, maxDepth: 1 })
+
+    expect(result.routes[0].steps[0].action).toBe('Essence of Body')
+    expect(result.routes[0].successRate).toBe(1)
+  })
+
+  it('Perfect Essence 删除池包含风险，删除 unwanted 的概率进入路线', () => {
+    const result = solveCraftRoutes({
+      state: baseState({
+        prefix: [affix({ instanceId: 'bad-life', tier: 4, label: 'bad life' })],
+        suffix: [makeUnknownAffix('u1', 'suffix')]
+      }),
+      targets: [target({ source: 'essence', tier: { mode: 'minimum', tier: 2 } })],
+      pools: { normal: mods, desecrated: [], essence: essenceMods, socket: [] }
+    }, { topN: 3, maxDepth: 1 })
+
+    expect(result.routes[0].steps[0].action).toBe('Perfect Essence of Body')
+    expect(result.routes[0].successRate).toBeCloseTo(0.5)
+    expect(result.routes[0].warnings.some((warning) => warning.includes('随机移除'))).toBe(true)
+  })
+
+  it('Desecration 使用亵渎池并标记近似概率', () => {
+    const result = solveCraftRoutes({
+      state: baseState(),
+      targets: [target({ source: 'desecrated', tier: { mode: 'exact', tier: 1 } })],
+      pools: {
+        normal: mods,
+        desecrated: [
+          { statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 1, weight: 1 },
+          { statId: 'mana', family: 'Mana', gen: 'prefix', tier: 1, ilvl: 1, weight: 1 }
+        ],
+        essence: [],
+        socket: []
+      }
+    }, { topN: 3, maxDepth: 1 })
+
+    expect(result.routes[0].steps[0].action).toBe('Abyssal Bone')
+    expect(result.routes[0].successRate).toBeCloseTo(0.5)
+    expect(result.routes[0].warnings.some((warning) => warning.includes('近似'))).toBe(true)
+  })
+
+  it('Socket 目标是确定性路径', () => {
+    const result = solveCraftRoutes({
+      state: baseState(),
+      targets: [target({ source: 'socket', tier: { mode: 'any' } })],
+      pools: { normal: mods, desecrated: [], essence: [], socket: socketMods }
+    }, { topN: 3, maxDepth: 1 })
+
+    expect(result.routes[0].steps[0].action).toBe('Iron Rune')
+    expect(result.routes[0].successRate).toBe(1)
   })
 })

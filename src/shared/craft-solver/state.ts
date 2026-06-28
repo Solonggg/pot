@@ -64,6 +64,7 @@ export function analyzeTargets(state: CraftItemState, targets: TargetAffixSpec[]
       unwanted.set(affix.instanceId, affix)
       if (!tierMatches(affix.tier, target.tier)) {
         blocked.push({ target, reason: `${affix.label} 低于目标 T 级，需要清理或替换` })
+        if (affix.fractured) blocked.push({ target, reason: `${affix.label} 是裂界词缀，无法通过删除动作清理` })
       } else if (!sourceMatches(affix, target)) {
         blocked.push({ target, reason: `${affix.label} 来源不满足目标要求` })
       }
