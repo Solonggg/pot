@@ -36,6 +36,7 @@ export type {
 export { propagateCraftActions } from './propagators'
 export { solveCraftRoutes } from './search'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
+export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type GuaranteedStep, type GuaranteeMethod } from './guaranteed'
 
 export type Gen = 'prefix' | 'suffix'
 

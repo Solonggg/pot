@@ -351,8 +351,16 @@
 /* 超出基底等级的词缀/阶位：红色标记 */
 .cs2-aff.over { background: rgba(168, 66, 60, 0.16); border-color: rgba(168, 66, 60, 0.5); }
 .cs2-tier-btn.over { border-color: rgba(168, 66, 60, 0.6); color: var(--danger); }
-.cs2-tier-btn.over.active { background: rgba(168, 66, 60, 0.25); color: #f0a; }
+.cs2-tier-btn.over.active { background: rgba(168, 66, 60, 0.28); color: var(--danger); border-color: var(--danger); }
 
 /* 加宽词缀选择区、收窄方案区空白；tip 的 T 阶列收窄 */
 .cs2-layout-2 { grid-template-columns: minmax(560px, 1.8fr) minmax(300px, 1fr); }
 .cs2-tip-row { grid-template-columns: 32px 40px 1fr; }
+
+/* 最稳·保底方案：突出显示 */
+.cs2-stable { border: 1px solid var(--gold); border-radius: 5px; background: rgba(201, 163, 92, 0.08); padding: 9px 11px; margin-bottom: 12px; }
+.cs2-stable-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.cs2-stable-title { font-size: 13px; font-weight: 600; color: var(--gold-bright); }
+.cs2-badge-ok { font-size: 10px; color: var(--success); border: 1px solid rgba(111, 168, 119, 0.5); border-radius: 3px; padding: 1px 6px; }
+.cs2-stable-cost { margin-left: auto; font: 600 13px var(--font-mono); color: var(--gold-bright); }
+.cs2-alt-head { font-size: 11px; color: var(--muted); margin: 4px 0 6px; }

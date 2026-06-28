@@ -11,7 +11,7 @@ import {
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
 import {
-  analyzeTargets, craftFeasibility, evaluatePoolHit, solveCraftRoutes,
+  analyzeTargets, craftFeasibility, evaluatePoolHit, solveCraftRoutes, solveGuaranteedPlan,
   type CraftAffixInstance, type CraftItemState, type CraftRoute, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
@@ -196,6 +196,14 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     })
   }, [result, prices])
 
+  const guaranteed = useMemo(() => (pools && targets.length && feasibility?.legal ? solveGuaranteedPlan({ state: startState, targets, pools }) : null), [pools, targets, startState, feasibility])
+  const guaranteedCost = useMemo(() => {
+    if (!guaranteed) return { total: 0, partial: false }
+    let total = 0; let partial = false
+    for (const k in guaranteed.currency) { const pr = prices[k]; if (pr == null) partial = true; else total += guaranteed.currency[k] * pr }
+    return { total, partial }
+  }, [guaranteed, prices])
+
   const baseRecs = useMemo<{ owned: TargetAffixSpec[]; route: CraftRoute | null }[]>(() => {
     if (!pools || !sel || !feasibility?.legal || targets.length < 2) return []
     const freshRare: CraftItemState = { baseCode: sel.code, itemLevel: ilvl, rarity: 'rare', corrupted: false, prefix: [], suffix: [], sockets: [], craftedUsed: false, desecratedUsed: false }
@@ -334,6 +342,31 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>
               ) : (
                 <>
+                  {guaranteed && guaranteed.steps.length > 0 && (
+                    <div className="cs2-stable">
+                      <div className="cs2-stable-head">
+                        <span className="cs2-stable-title">{t('craftsim.stablePlan', lang)}</span>
+                        {guaranteed.guaranteed && <span className="cs2-badge-ok">{t('craftsim.guaranteedBadge', lang)}</span>}
+                        <span className="cs2-stable-cost">{guaranteedCost.total > 0 ? formatPrice(guaranteedCost.total, divine) + (guaranteedCost.partial ? '+' : '') : '—'}</span>
+                      </div>
+                      <div className="cs2-steps">
+                        {guaranteed.steps.map((s, i) => (
+                          <div key={i} className="cs2-step">
+                            <span className="cs2-step-n">{i + 1}</span>
+                            <span className="cs2-step-cur">
+                              <span className="cs2-step-act">{s.currencies.map((c) => currencyName(c, lang)).join(' + ')}</span>
+                              <div className="cs2-tip cs2-cur-tip"><div className="cs2-tip-desc">{currencyDesc(s.currencies[0], lang)}</div></div>
+                            </span>
+                            <span className="cs2-step-tgt">{s.targetLabel}</span>
+                            <span className="cs2-step-pct">{s.expectedTries <= 1.0001 ? t('craftsim.guaranteedOnce', lang) : '×' + s.expectedTries.toFixed(1)}</span>
+                          </div>
+                        ))}
+                      </div>
+                      {guaranteed.notes.map((n) => <div key={n} className="cs2-warn">{n}</div>)}
+                      <div className="cs2-note">{t('craftsim.stableNote', lang)}</div>
+                    </div>
+                  )}
+                  <div className="cs2-alt-head">{t('craftsim.altPlans', lang)}</div>
                   <div className="cs2-plans">
                     {rankedRoutes.map((r, i) => {
                       const cost = routeCost(r)

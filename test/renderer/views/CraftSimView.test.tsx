@@ -69,7 +69,7 @@ describe('CraftSimView 选择 + 方案', () => {
     pickBase(container, 'Wand')
     fireEvent.click(prefixRows(container)[0])
     expect(container.querySelectorAll('.cs2-plan').length).toBeGreaterThan(0)
-    expect(container.querySelector('.cs2-step-pct')?.textContent).toContain('%')
+    expect(container.querySelector('.cs2-plans .cs2-step-pct')?.textContent).toContain('%')
     expect(container.querySelector('.cs2-cur-tip .cs2-tip-desc')).toBeTruthy()
   })
 
