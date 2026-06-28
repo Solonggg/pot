@@ -347,7 +347,7 @@ const en: Record<string, string> = {
   'craftsim.note2': 'Deterministic methods (essence/socket) are guaranteed; desecrate 3-pick and exalt fill carry probability; mechanics per current patch, for reference',
   'craftsim.badge.ess': 'Essence',
   'craftsim.badge.essShort': 'E',
-  'craftsim.badge.des': 'Desecrate',
+  'craftsim.badge.des': 'Desecrated (via Abyss)',
   'craftsim.badge.desShort': 'D',
   'craftsim.stablePlan': 'Guaranteed Plan',
   'craftsim.guaranteedBadge': 'Guaranteed (enough currency)',

@@ -105,7 +105,7 @@ function currencyDesc(en: string, lang: DisplayLang): string {
 const identityFor = (family: string, mods: CraftMod[]): string => mods.find((m) => m.statId)?.statId ?? family
 const tiersFor = (mods: CraftMod[]): number[] => [...new Set(mods.map((m) => m.tier))].sort((a, b) => a - b)
 
-interface FamInfo { key: string; gen: Gen; family: string; statId: string; mods: CraftMod[]; label: string; bestTier: number; hasEssence: boolean; hasDesec: boolean; desecOnly: boolean; essTier: Map<number, string> }
+interface FamInfo { key: string; gen: Gen; family: string; statId: string; mods: CraftMod[]; label: string; bestTier: number; hasEssence: boolean; hasDesec: boolean; desecOnly: boolean; essTier: Map<number, string>; desTier: Set<number> }
 
 function buildStart(code: string, itemLevel: number, existing: CraftAffixInstance[]): CraftItemState {
   const prefix = existing.filter((a) => a.gen === 'prefix')
@@ -155,11 +155,18 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       for (const e of sel.essence) { if (e.gen === gen && e.statId === statId) { const md = mods.find((x) => x.textEn === e.textEn); if (md) mm.set(md.tier, e.essenceName) } }
       return mm
     }
+    // 渎灵可做的 T 阶：用渎灵池(textEn)匹配该 family 各阶
+    const desTierOf = (statId: string, family: string, gen: Gen, mods: CraftMod[]): Set<number> => {
+      const set = new Set<number>()
+      const pool = gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix
+      for (const dm of pool) { if (dm.statId === statId || dm.family === family) { const md = mods.find((x) => x.textEn === dm.textEn); if (md) set.add(md.tier) } }
+      return set
+    }
 
     for (const gen of ['prefix', 'suffix'] as Gen[]) {
       for (const f of groupByFamily(gen === 'prefix' ? sel.prefix : sel.suffix)) {
         const statId = identityFor(f.family, f.mods)
-        m.set(`${gen}|${statId}`, { key: `${gen}|${statId}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods) })
+        m.set(`${gen}|${statId}`, { key: `${gen}|${statId}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
       }
       // 亵渎独有词缀（普通池没有的）补进选择列表
       for (const f of groupByFamily(gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix)) {
@@ -167,7 +174,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         const key = `${gen}|${statId}`
         const exist = m.get(key)
         if (exist) { exist.hasDesec = true; continue }
-        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen, f.mods) })
+        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
       }
     }
     return m
@@ -279,16 +286,16 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
-            {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); return (
-              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
+            {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
+              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
             ) })}
           </div>
         </div>
         <div className="cs2-aff-r2">
           <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
           <div className="cs2-aff-tiers">
-            {tiers.map((ti) => { const et = info.essTier.get(ti); return (
-              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}`} data-tier={ti} title={et ? currencyName(et, lang) : (overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : '')} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}{et ? t('craftsim.badge.essShort', lang) : ''}</button>
+            {tiers.map((ti) => { const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
+              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}${dt ? ' des' : ''}`} data-tier={ti} title={et ? currencyName(et, lang) : dt ? t('craftsim.badge.des', lang) : (overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : '')} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</button>
             ) })}
           </div>
         </div>

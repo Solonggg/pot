@@ -407,9 +407,14 @@
 .cs2-cur-block + .cs2-cur-block { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
 
 /* 精华可固定做出的 T 阶：绿色标记“精T#” */
-.cs2-tier-btn.ess:not(.over) { border-color: #8a5a2a; color: #efa24f; }
-.cs2-tier-btn.ess.active:not(.over) { background: rgba(239, 162, 79, 0.22); color: #f6bd78; border-color: #efa24f; }
-.cs2-tip-row.ess b { color: #efa24f; }
+/* 精华=青(官方精华主题色)，渎灵=绿(官方亵渎主题色) */
+:root { --ess-accent: #3bc4d4; --des-accent: #79b14d; }
+.cs2-tier-btn.ess:not(.over) { border-color: #2b7d87; color: var(--ess-accent); }
+.cs2-tier-btn.ess.active:not(.over) { background: rgba(59, 196, 212, 0.2); color: #76dbe8; border-color: var(--ess-accent); }
+.cs2-tier-btn.des:not(.over) { border-color: #4d6f32; color: var(--des-accent); }
+.cs2-tier-btn.des.active:not(.over) { background: rgba(121, 177, 77, 0.2); color: #9bd06d; border-color: var(--des-accent); }
+.cs2-tip-row.ess b { color: var(--ess-accent); }
+.cs2-tip-row.des b { color: var(--des-accent); }
 
 /* 必成步骤标记为绿色“必成” */
 .cs2-step-pct.certain { color: #7fb88f; }
