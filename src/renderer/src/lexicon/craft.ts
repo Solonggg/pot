@@ -192,6 +192,23 @@ export function familyTitle(mods: CraftMod[], lang: DisplayLang): string {
   return translateCraftText(mods[0].textEn, lang) ?? mods[0].textEn
 }
 
+/**
+ * 词缀身份键：区分"独立词缀"。poe2db 的 family 是互斥组（如 DefencesPercent 含 %闪避/%能护/%闪避能护…
+ * 多个不同 statId 的独立词缀），不能当成同一条。优先用 statId；无 statId 的复合词缀用去数值的英文模板。
+ */
+export function modKey(m: { statId: string | null; textEn: string }): string {
+  if (m.statId) return m.statId
+  return 't:' + m.textEn.toLowerCase().replace(/[0-9]/g, '').replace(/[()[\]+%.,\-\u2013\u2014]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+/** 按"独立词缀"(modKey)分组：同一互斥组里的不同词缀各自成组（修正把多条算成一条的 bug）*/
+export function groupByMod(mods: CraftMod[]): { key: string; family: string; statId: string | null; mods: CraftMod[] }[] {
+  const m = new Map<string, CraftMod[]>()
+  for (const mod of mods) { const k = modKey(mod); const l = m.get(k); if (l) l.push(mod); else m.set(k, [mod]) }
+  const out = [...m.entries()].map(([key, list]) => ({ key, family: list[0].family, statId: list[0].statId, mods: list.sort((a, b) => a.tier - b.tier) }))
+  return out.sort((a, b) => b.mods[0].ilvl - a.mods[0].ilvl)
+}
+
 /** family 内按 tier 升序分组（T1 在前） */
 export function groupByFamily(mods: CraftMod[]): { family: string; mods: CraftMod[] }[] {
   const m = new Map<string, CraftMod[]>()

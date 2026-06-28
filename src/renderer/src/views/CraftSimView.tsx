@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByFamily, familyTitle, currencyName, modText, type CraftClass, type CraftMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, familyTitle, currencyName, modText, type CraftClass, type CraftMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
@@ -41,10 +41,10 @@ function filterModsByCategory(mods: CraftMod[], allowed: Set<string>): CraftMod[
 }
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
 function reTierMods(mods: CraftMod[]): CraftMod[] {
-  const byFam = new Map<string, CraftMod[]>()
-  for (const m of mods) { const l = byFam.get(m.family); if (l) l.push(m); else byFam.set(m.family, [m]) }
+  const byKey = new Map<string, CraftMod[]>()
+  for (const m of mods) { const k = modKey(m); const l = byKey.get(k); if (l) l.push(m); else byKey.set(k, [m]) }
   const out: CraftMod[] = []
-  for (const list of byFam.values()) {
+  for (const list of byKey.values()) {
     [...list].sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight).forEach((m, i) => out.push({ ...m, tier: i + 1 }))
   }
   return out
@@ -62,8 +62,8 @@ function filteredClass(cls: CraftClass, category: string | null): CraftClass {
 const essenceRoot = (name: string): string => name.replace(/^(Lesser|Greater|Perfect)\s+/i, '').trim()
 
 function solverPools(cls: CraftClass): CraftRoutePools {
-  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: x.statId, family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: x.weight }))
-  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: x.statId, family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: x.weight }))
+  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: x.weight }))
+  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: x.weight }))
   const statFamily = new Map<string, string>()
   for (const x of [...cls.prefix, ...cls.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
   const rootFamily = new Map<string, string>()
@@ -102,7 +102,6 @@ function currencyDesc(en: string, lang: DisplayLang): string {
   return CUR_DESC[en] ? t(CUR_DESC[en], lang) : ''
 }
 
-const identityFor = (family: string, mods: CraftMod[]): string => mods.find((m) => m.statId)?.statId ?? family
 const tiersFor = (mods: CraftMod[]): number[] => [...new Set(mods.map((m) => m.tier))].sort((a, b) => a - b)
 
 interface FamInfo { key: string; gen: Gen; family: string; statId: string; mods: CraftMod[]; label: string; bestTier: number; hasEssence: boolean; hasDesec: boolean; desecOnly: boolean; essTier: Map<number, string>; desTier: Set<number> }
@@ -164,14 +163,14 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     }
 
     for (const gen of ['prefix', 'suffix'] as Gen[]) {
-      for (const f of groupByFamily(gen === 'prefix' ? sel.prefix : sel.suffix)) {
-        const statId = identityFor(f.family, f.mods)
-        m.set(`${gen}|${statId}`, { key: `${gen}|${statId}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
+      for (const f of groupByMod(gen === 'prefix' ? sel.prefix : sel.suffix)) {
+        const statId = f.statId ?? f.key
+        m.set(`${gen}|${f.key}`, { key: `${gen}|${f.key}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
       }
       // 亵渎独有词缀（普通池没有的）补进选择列表
-      for (const f of groupByFamily(gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix)) {
-        const statId = identityFor(f.family, f.mods)
-        const key = `${gen}|${statId}`
+      for (const f of groupByMod(gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix)) {
+        const statId = f.statId ?? f.key
+        const key = `${gen}|${f.key}`
         const exist = m.get(key)
         if (exist) { exist.hasDesec = true; continue }
         m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })

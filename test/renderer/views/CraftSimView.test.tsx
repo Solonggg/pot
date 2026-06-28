@@ -77,7 +77,9 @@ describe('CraftSimView 选择 + 方案', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
     const rows = prefixRows(container)
-    fireEvent.click(rows[0]); fireEvent.click(rows[1])
+    const f0 = rows[0].getAttribute('data-family')
+    const r1 = rows.find((r) => r.getAttribute('data-family') !== f0) ?? rows[1]
+    fireEvent.click(rows[0]); fireEvent.click(r1)
     const imp = container.querySelector('[data-action="import-base"]') as HTMLElement
     expect(imp).toBeTruthy()
     fireEvent.click(imp)

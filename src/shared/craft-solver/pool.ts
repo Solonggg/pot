@@ -30,7 +30,7 @@ export function eligibleMods(mods: SolMod[], state: CraftItemState, gen: Gen): S
 export function targetWeightForTier(mods: SolMod[], target: TargetAffixSpec): { weight: number; matches: SolMod[] } {
   const matches = mods.filter((mod) =>
     mod.gen === target.gen &&
-    (mod.statId === target.statId || mod.family === target.family) &&
+    mod.statId === target.statId &&
     tierMatches(mod.tier, target.tier)
   )
   return {

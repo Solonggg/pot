@@ -311,21 +311,24 @@ describe('craft route additional propagators', () => {
     expect(result.routes[0].steps[1].formula).toContain('400 / 1000')
   })
 
-  it('没有 statId 的复合 family 目标也按 family 计算权重', () => {
+  it('同一互斥 family 内的不同词缀各自独立计权（修正"全算成一条"的串味 bug）', () => {
+    // DefencesPercent 是互斥组，但含 %闪避 / %能护 等多条独立词缀，目标只应算自己那条
     const pool: SolMod[] = [
-      { statId: null, family: 'HybridPhysAccuracy', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 },
-      { statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 1, weight: 900 }
+      { statId: 'evaPct', family: 'DefencesPercent', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 },
+      { statId: 'esPct', family: 'DefencesPercent', gen: 'prefix', tier: 1, ilvl: 80, weight: 300 },
+      { statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 1, weight: 600 }
     ]
 
     const hit = evaluatePoolHit(pool, baseState(), target({
-      targetId: 'prefix|HybridPhysAccuracy',
-      statId: 'HybridPhysAccuracy',
-      family: 'HybridPhysAccuracy',
-      label: '物理伤害 + 命中',
+      targetId: 'prefix|evaPct',
+      statId: 'evaPct',
+      family: 'DefencesPercent',
+      label: '%闪避值',
       tier: { mode: 'minimum', tier: 1 }
     }))
 
-    expect(hit.targetWeight).toBe(100)
+    expect(hit.targetWeight).toBe(100) // 不把同组 %能护(300) 计入
+    expect(hit.totalWeight).toBe(1000)
     expect(hit.chance).toBeCloseTo(0.1)
   })
 
