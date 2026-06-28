@@ -97,7 +97,7 @@ function currencyDesc(en: string, lang: DisplayLang): string {
 const identityFor = (family: string, mods: CraftMod[]): string => mods.find((m) => m.statId)?.statId ?? family
 const tiersFor = (mods: CraftMod[]): number[] => [...new Set(mods.map((m) => m.tier))].sort((a, b) => a - b)
 
-interface FamInfo { key: string; gen: Gen; family: string; statId: string; mods: CraftMod[]; label: string; bestTier: number }
+interface FamInfo { key: string; gen: Gen; family: string; statId: string; mods: CraftMod[]; label: string; bestTier: number; hasEssence: boolean; hasDesec: boolean; desecOnly: boolean }
 
 function buildStart(code: string, itemLevel: number, existing: CraftAffixInstance[]): CraftItemState {
   const prefix = existing.filter((a) => a.gen === 'prefix')
@@ -132,10 +132,28 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const famByKey = useMemo(() => {
     const m = new Map<string, FamInfo>()
     if (!sel || !ready) return m
+    // 精华覆盖的 stat/family（普通精华 statId 直配，完美精华按同名词根回推 family）
+    const statFamily = new Map<string, string>()
+    for (const x of [...sel.prefix, ...sel.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
+    const rootFam = new Map<string, string>()
+    for (const e of sel.essence) { if (e.statId && statFamily.has(e.statId)) rootFam.set(essenceRoot(e.essenceName), statFamily.get(e.statId)!) }
+    const essStat = new Set<string>(); const essFam = new Set<string>()
+    for (const e of sel.essence) { if (e.statId) essStat.add(e.statId); const f = rootFam.get(essenceRoot(e.essenceName)); if (f) essFam.add(f) }
+    const desFam = new Set<string>([...sel.desecrated.prefix, ...sel.desecrated.suffix].map((x) => x.family))
+    const hasEss = (statId: string, family: string): boolean => essStat.has(statId) || essFam.has(family)
+
     for (const gen of ['prefix', 'suffix'] as Gen[]) {
       for (const f of groupByFamily(gen === 'prefix' ? sel.prefix : sel.suffix)) {
         const statId = identityFor(f.family, f.mods)
-        m.set(`${gen}|${statId}`, { key: `${gen}|${statId}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1 })
+        m.set(`${gen}|${statId}`, { key: `${gen}|${statId}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false })
+      }
+      // 亵渎独有词缀（普通池没有的）补进选择列表
+      for (const f of groupByFamily(gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix)) {
+        const statId = identityFor(f.family, f.mods)
+        const key = `${gen}|${statId}`
+        const exist = m.get(key)
+        if (exist) { exist.hasDesec = true; continue }
+        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true })
       }
     }
     return m
@@ -243,6 +261,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
+          {info.hasEssence && <span className="cs2-aff-badge ess" title={t('craftsim.badge.ess', lang)}>{t('craftsim.badge.essShort', lang)}</span>}
+          {info.hasDesec && <span className="cs2-aff-badge des" title={t('craftsim.badge.des', lang)}>{t('craftsim.badge.desShort', lang)}</span>}
           <span className="cs2-aff-w">{info.mods[0].weight}{done ? ' ✓' : ''}</span>
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
@@ -270,10 +290,21 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         <div className="regex-panel cs2-setup">
           <div className="cs2-setup-block">
             <label>{t('craftsim.base', lang)}</label>
-            <div className="cs2-btn-grid">
-              {CRAFT_GROUPS.flatMap((g) => g.codes.filter((c) => craftClassByCode.has(c)).map((c) => (
-                <button key={c} type="button" className={`cs2-pick-btn${code === c ? ' active' : ''}`} onClick={() => pickClass(c)} data-base={c}>{labelOf(c)}</button>
-              )))}
+            <div className="cs2-base-groups">
+              {CRAFT_GROUPS.map((g) => {
+                const codes = g.codes.filter((c) => craftClassByCode.has(c))
+                if (!codes.length) return null
+                return (
+                  <div key={g.group} className="cs2-base-group">
+                    <span className="cs2-group-label">{t(`craftsim.group.${g.group}`, lang)}</span>
+                    <div className="cs2-btn-grid">
+                      {codes.map((c) => (
+                        <button key={c} type="button" className={`cs2-pick-btn${code === c ? ' active' : ''}`} onClick={() => pickClass(c)} data-base={c}>{labelOf(c)}</button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
             </div>
           </div>
           {needsCategory && (
@@ -323,14 +354,24 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <h4>{t('craftsim.autoPlan', lang)}</h4>
           {targets.length === 0 ? <div className="regex-empty">{t('craftsim.noTargets', lang)}</div> : (
             <>
-              <div className="cs2-target-chips">
-                {targets.map((tg) => (
-                  <span key={tg.targetId} className={`cs2-chip ${tg.gen}${satisfiedIds.has(tg.targetId) ? ' done' : ''}`}>
-                    <i className="cs2-chip-side">{t(tg.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>
-                    {tg.label} <b>T≤{tg.tier.tier}</b>
-                    <button type="button" className="cs2-chip-x" aria-label="remove" onClick={() => setTargetKeys((ks) => ks.filter((k) => k !== tg.targetId))}>×</button>
-                  </span>
-                ))}
+              <div className="cs2-chip-groups">
+                {(['prefix', 'suffix'] as const).map((gen) => {
+                  const chips = targets.filter((tg) => tg.gen === gen)
+                  if (!chips.length) return null
+                  return (
+                    <div key={gen} className={`cs2-chip-group ${gen}`}>
+                      <span className="cs2-chip-grouplabel">{t(gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}<i>{chips.length}</i></span>
+                      <div className="cs2-target-chips">
+                        {chips.map((tg) => (
+                          <span key={tg.targetId} className={`cs2-chip ${tg.gen}${satisfiedIds.has(tg.targetId) ? ' done' : ''}`}>
+                            {tg.label} <b>T≤{tg.tier.tier}</b>
+                            <button type="button" className="cs2-chip-x" aria-label="remove" onClick={() => setTargetKeys((ks) => ks.filter((k) => k !== tg.targetId))}>×</button>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
 
               {feasibility && !feasibility.legal ? (
@@ -351,13 +392,14 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                       </div>
                       <div className="cs2-steps">
                         {guaranteed.steps.map((s, i) => (
-                          <div key={i} className="cs2-step">
+                          <div key={i} className={`cs2-step ${s.gen}`} title={s.note ?? ''}>
                             <span className="cs2-step-n">{i + 1}</span>
+                            <i className={`cs2-step-side ${s.gen}`}>{t(s.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>
                             <span className="cs2-step-cur">
                               <span className="cs2-step-act">{s.currencies.map((c) => currencyName(c, lang)).join(' + ')}</span>
                               <div className="cs2-tip cs2-cur-tip"><div className="cs2-tip-desc">{currencyDesc(s.currencies[0], lang)}</div></div>
                             </span>
-                            <span className="cs2-step-tgt">{s.targetLabel}</span>
+                            <span className="cs2-step-tgt">{s.targetLabel}{s.note ? <em className="cs2-step-hint"> ⚠</em> : null}</span>
                             <span className="cs2-step-pct">{s.expectedTries <= 1.0001 ? t('craftsim.guaranteedOnce', lang) : '×' + s.expectedTries.toFixed(1)}</span>
                           </div>
                         ))}

@@ -364,3 +364,34 @@
 .cs2-badge-ok { font-size: 10px; color: var(--success); border: 1px solid rgba(111, 168, 119, 0.5); border-radius: 3px; padding: 1px 6px; }
 .cs2-stable-cost { margin-left: auto; font: 600 13px var(--font-mono); color: var(--gold-bright); }
 .cs2-alt-head { font-size: 11px; color: var(--muted); margin: 4px 0 6px; }
+
+/* tip 三列收紧：T阶 / 等级 紧贴，数值范围占满；列宽贴合内容、左对齐避免大空隙 */
+.cs2-tip-row { grid-template-columns: 26px 30px minmax(0, 1fr); gap: 3px 8px; }
+.cs2-tip-row i { text-align: left; }
+
+/* 精华/亵渎来源徽标 */
+.cs2-aff-badge { font-size: 9px; line-height: 1.4; padding: 0 4px; border-radius: 2px; flex: none; }
+.cs2-aff-badge.ess { color: #7fb88f; border: 1px solid #3d6b4a; }
+.cs2-aff-badge.des { color: #b18cd6; border: 1px solid #5b3d77; }
+.cs2-aff.existing { border-left: 3px solid var(--rarity-magic); }
+
+/* 基底按分类成块（武器/副手/防具/饰品/珠宝/药剂），一眼分清 */
+.cs2-base-groups { display: flex; flex-direction: column; gap: 6px; }
+.cs2-base-group { display: grid; grid-template-columns: 40px 1fr; align-items: start; gap: 8px; }
+.cs2-group-label { font-size: 11px; color: var(--text-dim); padding-top: 7px; text-align: right; }
+.cs2-base-group .cs2-btn-grid { margin: 0; }
+
+/* 自动做装方案：前缀 / 后缀 分两块儿展示 */
+.cs2-chip-groups { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+.cs2-chip-group { border-left: 3px solid var(--border); padding-left: 8px; }
+.cs2-chip-group.prefix { border-left-color: var(--mod-blue); }
+.cs2-chip-group.suffix { border-left-color: var(--rarity-magic); }
+.cs2-chip-grouplabel { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-dim); margin-bottom: 3px; }
+.cs2-chip-grouplabel i { font-style: normal; opacity: 0.6; }
+.cs2-chip-group .cs2-target-chips { margin: 0; }
+
+/* 保底步骤：前/后缀侧标 + 风险提示 */
+.cs2-step-side { font-style: normal; font-size: 10px; padding: 0 4px; border-radius: 2px; flex: none; color: var(--text-dim); border: 1px solid var(--border); }
+.cs2-step.prefix .cs2-step-side { color: var(--mod-blue); border-color: rgba(110,150,220,0.4); }
+.cs2-step.suffix .cs2-step-side { color: var(--rarity-magic); border-color: rgba(150,150,230,0.4); }
+.cs2-step-hint { font-style: normal; color: var(--danger); }

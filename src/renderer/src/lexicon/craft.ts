@@ -92,8 +92,8 @@ export const CRAFT_GROUPS: { group: string; codes: string[] }[] = [
     codes: ['Bow', 'Crossbow', 'Wand', 'Staff', 'Warstaff', 'Sceptre', 'Spear', 'Dagger', 'Claw', 'One Hand Sword', 'Two Hand Sword', 'One Hand Mace', 'Two Hand Mace', 'One Hand Axe', 'Two Hand Axe']
   },
   { group: 'offhand', codes: ['Quiver', 'Focus', 'Buckler', 'Shield'] },
-  { group: 'armour', codes: ['Helmet', 'Body Armour', 'Gloves', 'Boots'] },
-  { group: 'accessory', codes: ['Amulet', 'Ring', 'Belt', 'Talisman', 'SanctumSpecialRelic'] },
+  { group: 'armour', codes: ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt'] },
+  { group: 'accessory', codes: ['Amulet', 'Ring', 'Talisman', 'SanctumSpecialRelic'] },
   { group: 'jewel', codes: ['Jewel'] },
   { group: 'flask', codes: ['LifeFlask', 'ManaFlask', 'UtilityFlask'] }
 ]
