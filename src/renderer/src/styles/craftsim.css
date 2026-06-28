@@ -395,3 +395,7 @@
 .cs2-step.prefix .cs2-step-side { color: var(--mod-blue); border-color: rgba(110,150,220,0.4); }
 .cs2-step.suffix .cs2-step-side { color: var(--rarity-magic); border-color: rgba(150,150,230,0.4); }
 .cs2-step-hint { font-style: normal; color: var(--danger); }
+
+/* 词缀 tip：框宽自适应内容，数值范围始终在边框内（超长才换行，不再溢出） */
+.cs2-aff-tip { width: max-content; max-width: 520px; }
+.cs2-aff-tip .cs2-tip-row span { white-space: normal; overflow-wrap: anywhere; }
