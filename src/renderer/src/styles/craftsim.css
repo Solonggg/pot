@@ -40,6 +40,15 @@
 .sim-used .input { width: 48px; }
 .sim-fam.occupied { opacity: 0.6; }
 .sim-fam.occupied .sim-fam-check { color: var(--rarity-magic, #8aa7ff); }
+.sim-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.sim-panel-head h4 { margin: 0; }
+.sim-target-list { display: grid; gap: 6px; }
+.sim-target-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 64px; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.18); padding: 7px 8px; }
+.sim-target-name { color: var(--fg); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-tier-mode { height: 28px; font-size: 11px; }
+.sim-tier-input { width: 64px; height: 28px; }
+.sim-existing-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.sim-existing-list span { border: 1px solid rgba(168, 66, 60, 0.45); border-radius: 3px; background: rgba(168, 66, 60, 0.12); color: var(--warn); padding: 3px 6px; font-size: 11px; }
 
 /* —— 方案分析结果 —— */
 .sim-verdict { padding: 8px 10px; border-radius: 3px; background: rgba(168, 66, 60, 0.12); border: 1px solid rgba(168, 66, 60, 0.4); color: var(--fg); font-size: 13px; margin-bottom: 12px; }
@@ -73,6 +82,10 @@
 .sim-step-action { font: 12px var(--font-mono); color: var(--gold); }
 .sim-step-qty { font: 11px var(--font-mono); color: var(--muted); }
 .sim-step-note { padding: 4px 9px 6px; font-size: 10px; color: var(--faint); line-height: 1.4; border-top: 1px solid rgba(255, 255, 255, 0.03); }
+.sim-step-formula { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 9px 7px; border-top: 1px solid rgba(255, 255, 255, 0.03); font-size: 10px; color: var(--muted); }
+.sim-step-formula code { color: var(--gold-bright); font: 11px var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-blocked-list { display: grid; gap: 5px; }
+.sim-blocked-list div { border: 1px solid rgba(168, 66, 60, 0.42); border-radius: 3px; background: rgba(168, 66, 60, 0.12); color: var(--warn); padding: 6px 8px; font-size: 11px; line-height: 1.45; }
 
 .sim-assign { display: grid; gap: 4px; margin-bottom: 12px; }
 .sim-assign-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--border); border-left-width: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.2); padding: 5px 8px; font-size: 12px; }
