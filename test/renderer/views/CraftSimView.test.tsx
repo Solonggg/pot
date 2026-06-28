@@ -91,4 +91,14 @@ describe('CraftSimView 选择 + 方案', () => {
     for (let i = 0; i < 4; i++) fireEvent.click(rows[i])
     expect(container.querySelector('[data-illegal]')).toBeTruthy()
   })
+
+  it('切换到低于词缀要求的物等时，红色标记超出等级的词缀/阶位', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand')
+    // 选一个目标（默认 T1）
+    fireEvent.click(prefixRows(container)[0])
+    // 切到很低物等 → 高阶词缀超出要求
+    fireEvent.click(container.querySelector('.cs2-pick-btn[data-ilvl="70"]') as HTMLElement)
+    expect(container.querySelectorAll('.cs2-tier-btn.over').length).toBeGreaterThan(0)
+  })
 })

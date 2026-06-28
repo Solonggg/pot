@@ -220,11 +220,13 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     const done = satisfiedIds.has(info.key)
     const tiers = tiersFor(info.mods).filter((ti) => ti <= 4)
     const allTiers = tiersFor(info.mods)
+    const modOf = (ti: number): CraftMod | undefined => info.mods.find((x) => x.tier === ti)
+    const overLevel = (ti: number): boolean => (modOf(ti)?.ilvl ?? 0) > ilvl // 该 T 阶需要的等级超过当前基底物等
+    const rowOver = isTarget && overLevel(tierOf(info))
     const stop = (e: React.MouseEvent): void => e.stopPropagation()
     return (
-      <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
+      <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
-          <span className="cs2-aff-mark">{isTarget ? '✓' : isExisting ? '●' : '○'}</span>
           <span className="cs2-aff-name">{info.label}</span>
           <span className="cs2-aff-w">w{info.mods[0].weight}{done ? ' ✓' : ''}</span>
           <div className="cs2-tip cs2-aff-tip">
@@ -239,7 +241,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
           <div className="cs2-aff-tiers">
             {tiers.map((ti) => (
-              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}`} data-tier={ti} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}</button>
+              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}`} data-tier={ti} title={overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : ''} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}</button>
             ))}
           </div>
         </div>

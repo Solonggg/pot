@@ -339,6 +339,7 @@ const cn: Record<string, string> = {
   'craftsim.candidates': '候选路径',
   'craftsim.costBreakdown': '成本明细',
   'craftsim.note2': '确定性方法（精华/镶嵌）必成；亵渎三选一与崇高填充含概率，机制按当前版本仅供参考',
+  'craftsim.overLevel': '需要物品等级 {lv}，超出当前基底',
   'craftsim.reqLevel': '等级',
   'craftsim.valueRange': '数值范围',
   'craftsim.category': '类别',
