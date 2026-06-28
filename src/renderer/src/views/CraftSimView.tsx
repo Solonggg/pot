@@ -86,11 +86,19 @@ const CUR_DESC: Record<string, string> = {
 function currencyDesc(en: string, lang: DisplayLang): string {
   if (en.includes('Perfect Essence')) return t('craftsim.desc.perfectEssence', lang)
   if (en.includes('Essence')) return t('craftsim.desc.essence', lang)
-  if (en === 'Omen of Greater Exaltation') return t('craftsim.desc.omenGreaterExalt', lang)
-  if (en.includes('Crystallisation')) return t('craftsim.desc.omenCrystal', lang)
-  if (en.includes('Exaltation')) return t('craftsim.desc.omenExalt', lang)
-  if (en.includes('Annulment')) return t('craftsim.desc.omenAnnul', lang)
-  if (en.includes('Whittling')) return t('craftsim.desc.omenWhittle', lang)
+  if (en.startsWith('Omen of')) {
+    if (en.includes('Greater Exaltation')) return t('craftsim.desc.omenGreaterExalt', lang)
+    if (en.includes('Sinistral Exaltation')) return t('craftsim.desc.omenExaltPre', lang)
+    if (en.includes('Dextral Exaltation')) return t('craftsim.desc.omenExaltSuf', lang)
+    if (en.includes('Sinistral Erasure')) return t('craftsim.desc.omenErasePre', lang)
+    if (en.includes('Dextral Erasure')) return t('craftsim.desc.omenEraseSuf', lang)
+    if (en.includes('Sinistral Annulment')) return t('craftsim.desc.omenAnnulPre', lang)
+    if (en.includes('Dextral Annulment')) return t('craftsim.desc.omenAnnulSuf', lang)
+    if (en.includes('Sinistral Crystallisation')) return t('craftsim.desc.omenCrystalPre', lang)
+    if (en.includes('Dextral Crystallisation')) return t('craftsim.desc.omenCrystalSuf', lang)
+    if (en === 'Omen of Light') return t('craftsim.desc.omenLight', lang)
+    if (en.includes('Whittling')) return t('craftsim.desc.omenWhittle', lang)
+  }
   return CUR_DESC[en] ? t(CUR_DESC[en], lang) : ''
 }
 
@@ -412,7 +420,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                               </div>
                             </span>
                             <span className="cs2-step-tgt">{s.targetLabel}{s.note ? <em className="cs2-step-hint"> ⚠</em> : null}</span>
-                            <span className="cs2-step-pct">{s.expectedTries <= 1.0001 ? t('craftsim.guaranteedOnce', lang) : '×' + s.expectedTries.toFixed(1)}</span>
+                            <span className={`cs2-step-pct${s.certain ? ' certain' : ''}`}>{s.certain ? t('craftsim.certain', lang) : '×' + s.expectedTries.toFixed(1)}</span>
                           </div>
                         ))}
                       </div>

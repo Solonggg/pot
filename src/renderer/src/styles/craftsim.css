@@ -323,9 +323,9 @@
 .cs2-baserec-craft { font-size: 11px; color: var(--fg-2); }
 
 /* ===== 基底/类别/物等：按钮点选 ===== */
-.cs2-setup-block { display: grid; gap: 5px; }
+.cs2-setup-block { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 8px; }
 .cs2-setup-block + .cs2-setup-block { margin-top: 10px; }
-.cs2-setup-block > label { color: var(--muted); font-size: 12px; }
+.cs2-setup-block > label { color: var(--muted); font-size: 12px; text-align: right; min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; }
 .cs2-btn-grid { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .cs2-pick-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .cs2-pick-btn:hover { border-color: var(--gold-line); color: var(--fg); }
@@ -410,3 +410,6 @@
 .cs2-tier-btn.ess:not(.over) { border-color: #3d6b4a; color: #7fb88f; }
 .cs2-tier-btn.ess.active:not(.over) { background: rgba(61, 107, 74, 0.28); color: #9fd6ad; }
 .cs2-tip-row.ess b { color: #7fb88f; }
+
+/* 必成步骤标记为绿色“必成” */
+.cs2-step-pct.certain { color: #7fb88f; }
