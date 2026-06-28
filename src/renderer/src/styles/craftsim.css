@@ -432,3 +432,6 @@
 .cs2-chip.suffix { border-color: rgba(91, 147, 224, 0.5); background: rgba(91, 147, 224, 0.1); }
 .cs2-step.prefix .cs2-step-side { color: var(--prefix-accent); border-color: rgba(232, 122, 166, 0.55); background: rgba(232, 122, 166, 0.1); }
 .cs2-step.suffix .cs2-step-side { color: var(--suffix-accent); border-color: rgba(91, 147, 224, 0.55); background: rgba(91, 147, 224, 0.1); }
+
+/* 概率为估算的诚实提示 */
+.cs2-weightnote { font-size: 10px; color: var(--faint); margin: -2px 0 8px; line-height: 1.4; }

@@ -374,6 +374,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div className="cs2-plancol">
         <div className="regex-panel">
           <h4>{t('craftsim.autoPlan', lang)}</h4>
+          <div className="cs2-weightnote">{t('craftsim.weightNote', lang)}</div>
           {targets.length === 0 ? <div className="regex-empty">{t('craftsim.noTargets', lang)}</div> : (
             <>
               <div className="cs2-chip-groups">

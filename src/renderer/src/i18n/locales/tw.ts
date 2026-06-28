@@ -370,6 +370,7 @@ const tw: Record<string, string> = {
   'craftsim.targetsTitle': '已選目標',
   'craftsim.noTargets': '未選目標',
   'craftsim.autoPlan': '自動做裝方案',
+  'craftsim.weightNote': '機率與花費為估算：PoE2 官方未公開詞綴權重，數值僅供相對參考',
   'craftsim.compute': '計算最優方案',
   'craftsim.computing': '模擬計算中…',
   'craftsim.bestChance': '最高單次成功率',

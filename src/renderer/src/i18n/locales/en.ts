@@ -404,6 +404,7 @@ const en: Record<string, string> = {
   'craftsim.targetsTitle': 'Targets',
   'craftsim.noTargets': 'No targets',
   'craftsim.autoPlan': 'Auto plans',
+  'craftsim.weightNote': 'Odds & cost are estimates — PoE2 mod weights are not public; values are relative only',
   'craftsim.compute': 'Compute plans',
   'craftsim.computing': 'Simulating…',
   'craftsim.bestChance': 'Best per-try',
