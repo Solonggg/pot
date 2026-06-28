@@ -12,7 +12,7 @@ import type { DisplayLang } from '../lexicon/match'
 import { parseItemText } from '@shared/parser'
 import { matchModToStat } from '@shared/parser/to-query'
 import type { LexStatRow } from '@shared/lexicon'
-import { solve, type SolverInput, type SolMod, type SolEssence, type SolSocket, type Method } from '@shared/craft-solver'
+import { solvePaths, type SolverInput, type SolMod, type SolEssence, type SolSocket, type Method } from '@shared/craft-solver'
 import type { Rarity } from '@shared/craft-model'
 import { formatPrice } from '@shared/prices'
 import { useAppStore } from '../store'
@@ -114,7 +114,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   }
 
   // 求解
-  const plan = useMemo(() => {
+  const pathPlans = useMemo(() => {
     if (!sel || picked.size === 0) return null
     const targets = [...picked].map((k) => {
       const [gen, statId] = k.split('|') as ['prefix' | 'suffix', string]
@@ -123,8 +123,9 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     })
     const pools = toSolverPools(sel)
     const input: SolverInput = { ...pools, itemLevel: ilvl, targets, used: { prefix: usedPre, suffix: usedSuf }, rarity, itemTags: classTags(sel.code) }
-    return solve(input)
+    return solvePaths(input, { topN: 3 })
   }, [sel, picked, ilvl, usedPre, usedSuf, rarity, lang])
+  const plan = pathPlans?.[0] ?? null
 
   const cost = useMemo(() => {
     if (!plan) return null
@@ -205,11 +206,27 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         {!plan ? <div className="regex-empty">{t('craftsim.runHint', lang)}</div> : (
           <>
             <div className={`sim-verdict${plan.mustSucceed ? ' must' : ''}`}>
-              {plan.mustSucceed ? t('craftsim.mustSucceed', lang) : t('craftsim.rngRate', lang, { p: (plan.rngSuccessRate * 100).toFixed(1) })}
+              {plan.mustSucceed ? t('craftsim.mustSucceed', lang) : t('craftsim.rngRate', lang, { p: (plan.successRate * 100).toFixed(1) })}
               {plan.slotOverflow && <span className="sim-warn"> · {t('craftsim.overflow', lang)}</span>}
             </div>
 
             {/* 有序步骤 */}
+            {pathPlans && pathPlans.length > 0 && (
+              <>
+                <div className="sim-section-head">{t('craftsim.candidates', lang)}</div>
+                <div className="sim-candidates">
+                  {pathPlans.map((p) => (
+                    <div key={`${p.rank}:${p.title}`} className={`sim-candidate${p.rank === 1 ? ' best' : ''}`}>
+                      <span className="sim-candidate-rank">#{p.rank}</span>
+                      <span className="sim-candidate-title">{p.title}</span>
+                      <span className="sim-candidate-rate">{`${(p.successRate * 100).toFixed(1)}%`}</span>
+                      <span className="sim-candidate-steps">{p.steps.length}</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
             <div className="sim-section-head">{t('craftsim.steps', lang)}</div>
             <div className="sim-steps">
               {plan.steps.map((s) => (

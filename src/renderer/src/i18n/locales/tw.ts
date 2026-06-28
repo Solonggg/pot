@@ -300,6 +300,7 @@ const tw: Record<string, string> = {
   'craftsim.totalCost': '預計總成本',
   'craftsim.prereq': '必成前置 / 操作要點',
   'craftsim.steps': '操作步驟',
+  'craftsim.candidates': '候選路徑',
   'craftsim.costBreakdown': '成本明細',
   'craftsim.note2': '確定性方法（精華/鑲嵌）必成；褻瀆三選一與崇高填充含概率，機制按當前版本僅供參考',
   'atlas.untitled': '未命名策略',

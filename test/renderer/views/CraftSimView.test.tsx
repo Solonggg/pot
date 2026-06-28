@@ -4,7 +4,7 @@
  * author: wangjie
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import { CraftSimView } from '@/views/CraftSimView'
 
 // jsdom 未实现 scrollIntoView（自绘 Select 打开时调用）
@@ -35,6 +35,8 @@ describe('CraftSimView 端到端', () => {
     // 方案区出现有序步骤
     const steps = container.querySelectorAll('.sim-step')
     expect(steps.length).toBeGreaterThan(0)
+    expect(container.querySelectorAll('.sim-candidate').length).toBeGreaterThan(0)
+    expect(container.querySelector('.sim-candidates')?.textContent).toContain('#1')
     // 序号连续递增
     const nums = [...container.querySelectorAll('.sim-step-num')].map((n) => Number(n.textContent))
     expect(nums).toEqual(nums.map((_, i) => i + 1))

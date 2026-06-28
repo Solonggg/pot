@@ -132,6 +132,7 @@ const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
   'Abyssal Bone': { cn: '亡骨', tw: '亡骨' },
   'Exalted Orb': { cn: '崇高石', tw: '崇高石' },
   'Orb of Transmutation': { cn: '蜕变石', tw: '蛻變石' },
+  'Orb of Augmentation': { cn: '增幅石', tw: '增幅石' },
   'Orb of Alchemy': { cn: '点金石', tw: '點金石' },
   'Chaos Orb': { cn: '混沌石', tw: '混沌石' },
   'Regal Orb': { cn: '富豪石', tw: '富豪石' },

@@ -22,6 +22,8 @@ export interface SolverTarget {
   statId: string
   gen: Gen
   label: string
+  /** Accept tiers up to this value. 1 means T1 only; undefined means any tier. */
+  maxTier?: number
 }
 
 export interface SolverInput {
@@ -88,6 +90,22 @@ export interface SolverPlan {
   rngSuccessRate: number
   /** 各通货期望消耗（键为英文名，供物价匹配 + UI 翻译） */
   currency: Record<string, number>
+  slotOverflow: boolean
+}
+
+export interface SolvePathsOptions {
+  topN?: number
+}
+
+export interface CraftPathCandidate {
+  rank: number
+  title: string
+  steps: CraftStep[]
+  mustSucceed: boolean
+  successRate: number
+  currency: Record<string, number>
+  score: number
+  warnings: string[]
   slotOverflow: boolean
 }
 
@@ -250,6 +268,357 @@ export function solve(input: SolverInput, rng: () => number = Math.random): Solv
   }
 
   return { sources, assignments, steps, mustSucceed, rngSuccessRate, currency, slotOverflow }
+}
+
+/** Top-N path candidates built from deterministic anchors plus weighted RNG fallback. */
+export function solvePaths(input: SolverInput, options: SolvePathsOptions = {}): CraftPathCandidate[] {
+  const topN = options.topN ?? 3
+  const sources = labelSources(input)
+  const candidates: Omit<CraftPathCandidate, 'rank'>[] = []
+
+  const start = startContext(input)
+
+  const anchored = buildAnchoredCandidate(input, sources, start)
+  if (anchored) candidates.push(anchored)
+
+  const rngOnly = buildRngOnlyCandidate(input, sources, start)
+  if (rngOnly) candidates.push(rngOnly)
+
+  for (const s of sources) {
+    const perfect = buildPerfectEssenceCandidate(input, s, start)
+    if (perfect) candidates.push(perfect)
+    const desecrate = buildDesecrateCandidate(input, s, start)
+    if (desecrate) candidates.push(desecrate)
+  }
+
+  const unique = new Map<string, Omit<CraftPathCandidate, 'rank'>>()
+  for (const c of candidates) {
+    if (c.successRate <= 0 || c.slotOverflow) {
+      unique.set(candidateSignature(c), c)
+      continue
+    }
+    const key = candidateSignature(c)
+    const prev = unique.get(key)
+    if (!prev || comparePathCandidate(c, prev) < 0) unique.set(key, c)
+  }
+
+  return [...unique.values()]
+    .sort(comparePathCandidate)
+    .slice(0, topN)
+    .map((c, i) => ({ ...c, rank: i + 1 }))
+}
+
+interface PathContext {
+  rarity: Rarity
+  prefix: number
+  suffix: number
+  maxPrefix: number
+  maxSuffix: number
+  craftedUsed: boolean
+  desecratedUsed: boolean
+}
+
+function startContext(input: SolverInput): PathContext {
+  const prefix = input.used?.prefix ?? 0
+  const suffix = input.used?.suffix ?? 0
+  const rarity = input.rarity ?? (prefix + suffix >= 3 ? 'rare' : prefix + suffix >= 1 ? 'magic' : 'normal')
+  return {
+    rarity,
+    prefix,
+    suffix,
+    maxPrefix: input.maxPrefix ?? 3,
+    maxSuffix: input.maxSuffix ?? 3,
+    craftedUsed: false,
+    desecratedUsed: false
+  }
+}
+
+function buildAnchoredCandidate(input: SolverInput, sources: TargetSources[], start: PathContext): Omit<CraftPathCandidate, 'rank'> | null {
+  const ctx: PathContext = { ...start }
+  const assigned = new Set<SolverTarget>()
+  const steps: CraftStep[] = []
+  const currency: Record<string, number> = {}
+  const warnings: string[] = []
+  let successRate = 1
+
+  for (const s of sources) {
+    const essence = pickUsableEssence(s, ctx)
+    if (!essence) continue
+
+    if (ctx.rarity === 'normal' && !essence.isPerfect) {
+      pushStep(steps, 'prep', s.target.label, 'Orb of Transmutation', 'craftsim.note.prepTransmute', 1, true)
+      bumpCurrency(currency, 'Orb of Transmutation', 1)
+      ctx.rarity = 'magic'
+      addFillerAffix(ctx, opposite(s.target.gen))
+    }
+
+    if (essence.isPerfect) {
+      const removeChance = perfectEssenceSafeChance(ctx)
+      successRate *= removeChance
+      if (removeChance < 1) warnings.push('Perfect Essence 会随机移除一条现有词缀，当前结果不是必成。')
+    }
+
+    pushStep(steps, 'essence', s.target.label, essence.essenceName, essence.isPerfect ? 'craftsim.note.essPerfect' : 'craftsim.note.essMagic', 1, !essence.isPerfect)
+    bumpCurrency(currency, essence.essenceName, 1)
+    ctx.rarity = 'rare'
+    ctx.craftedUsed = true
+    addTargetAffix(ctx, s.target.gen)
+    assigned.add(s.target)
+    break
+  }
+
+  for (const s of sources) {
+    if (assigned.has(s.target) || !s.socket.length) continue
+    const sock = s.socket[0]
+    pushStep(steps, 'socket', s.target.label, sock.name, 'craftsim.note.socket', 1, true)
+    bumpCurrency(currency, sock.name, 1)
+    assigned.add(s.target)
+  }
+
+  for (const s of sources) {
+    if (assigned.has(s.target) || !s.desecrate.length || ctx.desecratedUsed || ctx.rarity !== 'rare') continue
+    const chance = desecrateChance(s)
+    pushStep(steps, 'desecrate', s.target.label, 'Abyssal Bone', 'craftsim.note.desecrate', 1 / chance, false)
+    bumpCurrency(currency, 'Abyssal Bone', 1 / chance)
+    successRate *= chance
+    ctx.desecratedUsed = true
+    assigned.add(s.target)
+    warnings.push('亵渎按三选一近似计算，未引入强制命中预兆时不是必成。')
+    break
+  }
+
+  const rest = sources.filter((s) => !assigned.has(s.target))
+  const rng = applyRngTargets(input, rest, ctx, steps, currency)
+  successRate *= rng.successRate
+  warnings.push(...rng.warnings)
+
+  if (!steps.length) return null
+  const slotOverflow = isOverflow(ctx)
+  return finalizeCandidate('推荐路径', steps, successRate, currency, warnings, slotOverflow, input.itemTags)
+}
+
+function buildRngOnlyCandidate(input: SolverInput, sources: TargetSources[], start: PathContext): Omit<CraftPathCandidate, 'rank'> | null {
+  const ctx: PathContext = { ...start, craftedUsed: start.craftedUsed, desecratedUsed: start.desecratedUsed }
+  const steps: CraftStep[] = []
+  const currency: Record<string, number> = {}
+  const warnings: string[] = []
+  const rng = applyRngTargets(input, sources, ctx, steps, currency)
+  warnings.push(...rng.warnings)
+  if (!steps.length || rng.successRate <= 0) return null
+  return finalizeCandidate('纯 RNG 路径', steps, rng.successRate, currency, warnings, isOverflow(ctx), input.itemTags)
+}
+
+function buildPerfectEssenceCandidate(input: SolverInput, source: TargetSources, start: PathContext): Omit<CraftPathCandidate, 'rank'> | null {
+  const essence = source.essence.find((e) => e.isPerfect)
+  if (!essence || start.rarity !== 'rare' || start.craftedUsed) return null
+  const ctx: PathContext = { ...start }
+  const steps: CraftStep[] = []
+  const currency: Record<string, number> = {}
+  const warnings = ['Perfect Essence 会随机移除一条现有词缀；可用填充对侧或预兆降低风险。']
+  const successRate = perfectEssenceSafeChance(ctx)
+  pushStep(steps, 'essence', source.target.label, essence.essenceName, 'craftsim.note.essPerfect', 1 / successRate, false)
+  bumpCurrency(currency, essence.essenceName, 1 / successRate)
+  ctx.craftedUsed = true
+  addTargetAffix(ctx, source.target.gen)
+  return finalizeCandidate('Perfect Essence 路径', steps, successRate, currency, warnings, isOverflow(ctx), input.itemTags)
+}
+
+function buildDesecrateCandidate(input: SolverInput, source: TargetSources, start: PathContext): Omit<CraftPathCandidate, 'rank'> | null {
+  if (!source.desecrate.length || start.rarity !== 'rare' || start.desecratedUsed) return null
+  const ctx: PathContext = { ...start, desecratedUsed: true }
+  const steps: CraftStep[] = []
+  const currency: Record<string, number> = {}
+  const chance = desecrateChance(source)
+  pushStep(steps, 'desecrate', source.target.label, 'Abyssal Bone', 'craftsim.note.desecrate', 1 / chance, false)
+  bumpCurrency(currency, 'Abyssal Bone', 1 / chance)
+  return finalizeCandidate('亵渎路径', steps, chance, currency, ['亵渎按三选一近似计算，未引入强制命中预兆时不是必成。'], isOverflow(ctx), input.itemTags)
+}
+
+function applyRngTargets(
+  input: SolverInput,
+  sources: TargetSources[],
+  ctx: PathContext,
+  steps: CraftStep[],
+  currency: Record<string, number>
+): { successRate: number; warnings: string[] } {
+  let successRate = 1
+  const warnings: string[] = []
+  const usedFamilies = new Set<string>()
+
+  for (const s of sources) {
+    const chance = rngTargetChance(input, s.target, usedFamilies)
+    if (chance <= 0) {
+      warnings.push(`${s.target.label} 当前词缀池不可达。`)
+      successRate = 0
+      continue
+    }
+
+    const action = nextRngAction(ctx, s.target.gen)
+    if (!action) {
+      warnings.push(`${s.target.label} 没有可用词缀位。`)
+      successRate = 0
+      continue
+    }
+
+    pushStep(steps, 'rng', s.target.label, action, 'craftsim.note.rng', 1 / chance, false, s.target.gen, targetWeight(input, s.target, usedFamilies))
+    bumpCurrency(currency, action, 1 / chance)
+    successRate *= chance
+    usedFamilies.add(rngFamily(s))
+    if (ctx.rarity === 'magic' && action === 'Regal Orb') ctx.rarity = 'rare'
+    addTargetAffix(ctx, s.target.gen)
+  }
+
+  return { successRate, warnings }
+}
+
+function nextRngAction(ctx: PathContext, gen: Gen): string | null {
+  if (!hasOpenAffix(ctx, gen)) return null
+  if (ctx.rarity === 'rare') return 'Exalted Orb'
+  if (ctx.rarity === 'magic') return ctx.prefix + ctx.suffix <= 1 ? 'Orb of Augmentation' : 'Regal Orb'
+  if (ctx.rarity === 'normal') {
+    ctx.rarity = 'magic'
+    return 'Orb of Transmutation'
+  }
+  return null
+}
+
+function rngTargetChance(input: SolverInput, target: SolverTarget, blockedFamilies: Set<string>): number {
+  const pool = normalPool(input, target.gen, blockedFamilies)
+  const total = pool.reduce((sum, m) => sum + m.weight, 0)
+  const targetSum = pool
+    .filter((m) => m.statId === target.statId && (target.maxTier == null || m.tier <= target.maxTier))
+    .reduce((sum, m) => sum + m.weight, 0)
+  return total > 0 ? targetSum / total : 0
+}
+
+function targetWeight(input: SolverInput, target: SolverTarget, blockedFamilies: Set<string>): number {
+  return normalPool(input, target.gen, blockedFamilies)
+    .filter((m) => m.statId === target.statId && (target.maxTier == null || m.tier <= target.maxTier))
+    .reduce((sum, m) => sum + m.weight, 0)
+}
+
+function normalPool(input: SolverInput, gen: Gen, blockedFamilies: Set<string>): SolMod[] {
+  return input.normal.filter((m) => m.gen === gen && m.ilvl <= input.itemLevel && !blockedFamilies.has(m.family))
+}
+
+function pickUsableEssence(source: TargetSources, ctx: PathContext): SolEssence | null {
+  if (ctx.craftedUsed) return null
+  if (ctx.rarity === 'rare') return source.essence.find((e) => e.isPerfect) ?? null
+  return source.essence.find((e) => !e.isPerfect) ?? null
+}
+
+function perfectEssenceSafeChance(ctx: PathContext): number {
+  const removable = ctx.prefix + ctx.suffix
+  if (removable <= 0) return 1
+  // Without exact current affix identities, keep this conservative: one random
+  // removal is treated as risky and exposed to the user instead of guaranteed.
+  return Math.max(1 / removable, (removable - 1) / removable)
+}
+
+function desecrateChance(source: TargetSources): number {
+  return 1 / Math.max(3, source.desecrate.length)
+}
+
+function addTargetAffix(ctx: PathContext, gen: Gen): void {
+  if (gen === 'prefix') ctx.prefix++
+  else ctx.suffix++
+}
+
+function addFillerAffix(ctx: PathContext, gen: Gen): void {
+  addTargetAffix(ctx, gen)
+}
+
+function opposite(gen: Gen): Gen {
+  return gen === 'prefix' ? 'suffix' : 'prefix'
+}
+
+function hasOpenAffix(ctx: PathContext, gen?: Gen): boolean {
+  if (gen === 'prefix') return ctx.prefix < ctx.maxPrefix
+  if (gen === 'suffix') return ctx.suffix < ctx.maxSuffix
+  return ctx.prefix < ctx.maxPrefix || ctx.suffix < ctx.maxSuffix
+}
+
+function isOverflow(ctx: PathContext): boolean {
+  return ctx.prefix > ctx.maxPrefix || ctx.suffix > ctx.maxSuffix || ctx.prefix + ctx.suffix > 6
+}
+
+function pushStep(
+  steps: CraftStep[],
+  method: Method,
+  targetLabel: string,
+  action: string,
+  noteKey: string,
+  quantity: number,
+  deterministic: boolean,
+  gen?: Gen,
+  weight?: number
+): void {
+  steps.push({
+    order: steps.length + 1,
+    method,
+    targetLabel,
+    action,
+    noteKey,
+    gen,
+    weight,
+    quantity,
+    deterministic
+  })
+}
+
+function bumpCurrency(currency: Record<string, number>, name: string, n: number): void {
+  currency[name] = (currency[name] ?? 0) + n
+}
+
+function finalizeCandidate(
+  title: string,
+  steps: CraftStep[],
+  successRate: number,
+  currency: Record<string, number>,
+  warnings: string[],
+  slotOverflow: boolean,
+  itemTags?: string[]
+): Omit<CraftPathCandidate, 'rank'> {
+  const clamped = Math.max(0, Math.min(1, successRate))
+  if (!slotOverflow) appendFinalSteps(steps, currency, itemTags)
+  return {
+    title,
+    steps,
+    mustSucceed: clamped === 1 && warnings.length === 0 && !slotOverflow,
+    successRate: clamped,
+    currency,
+    score: pathScore(clamped, currency, warnings, slotOverflow),
+    warnings,
+    slotOverflow
+  }
+}
+
+function appendFinalSteps(steps: CraftStep[], currency: Record<string, number>, itemTags?: string[]): void {
+  const tags = itemTags ?? []
+  if (tags.includes('jewellery')) pushStep(steps, 'final', '-', 'Catalyst', 'craftsim.note.finalCatalyst', 1, true)
+  const qualityOrb = tags.includes('weapon') ? "Blacksmith's Whetstone" : tags.includes('armour') ? "Armourer's Scrap" : null
+  if (qualityOrb) {
+    pushStep(steps, 'final', '-', qualityOrb, 'craftsim.note.finalQuality', 4, true)
+    bumpCurrency(currency, qualityOrb, 4)
+  }
+  pushStep(steps, 'final', '-', 'Divine Orb', 'craftsim.note.finalDivine', 1, true)
+  bumpCurrency(currency, 'Divine Orb', 1)
+}
+
+function pathScore(successRate: number, currency: Record<string, number>, warnings: string[], slotOverflow: boolean): number {
+  const cost = Object.values(currency).reduce((sum, n) => sum + n, 0)
+  return (slotOverflow ? 1_000_000 : 0) + warnings.length * 100 + (1 - successRate) * 1000 + cost
+}
+
+function comparePathCandidate(a: Omit<CraftPathCandidate, 'rank'>, b: Omit<CraftPathCandidate, 'rank'>): number {
+  if (a.slotOverflow !== b.slotOverflow) return a.slotOverflow ? 1 : -1
+  if (a.mustSucceed !== b.mustSucceed) return a.mustSucceed ? -1 : 1
+  if (Math.abs(a.successRate - b.successRate) > 0.000001) return b.successRate - a.successRate
+  return a.score - b.score
+}
+
+function candidateSignature(c: Omit<CraftPathCandidate, 'rank'>): string {
+  return c.steps.map((s) => `${s.method}:${s.targetLabel}:${s.action}`).join('|')
 }
 
 function rngFamily(s: TargetSources): string {

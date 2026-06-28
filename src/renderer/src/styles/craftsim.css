@@ -49,6 +49,13 @@
 .sim-section-head:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
 
 /* —— 有序操作步骤 —— */
+.sim-candidates { display: grid; gap: 5px; }
+.sim-candidate { display: grid; grid-template-columns: 34px minmax(0, 1fr) 58px 30px; align-items: center; gap: 6px; border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: 3px; background: rgba(0, 0, 0, 0.18); padding: 6px 8px; font-size: 11px; }
+.sim-candidate.best { border-left-color: var(--gold); background: rgba(201, 163, 92, 0.1); }
+.sim-candidate-rank { color: var(--gold-bright); font: 600 11px var(--font-mono); }
+.sim-candidate-title { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sim-candidate-rate, .sim-candidate-steps { color: var(--muted); font: 11px var(--font-mono); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .sim-steps { display: grid; gap: 6px; }
 .sim-step { border: 1px solid var(--border); border-left-width: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
 .sim-step.m-prep { border-left-color: var(--text-dim); }
