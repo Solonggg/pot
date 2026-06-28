@@ -420,14 +420,14 @@
 .cs2-step-pct.certain { color: #7fb88f; }
 
 /* 前缀=紫 / 后缀=青：统一前后缀强调配色（列头、目标分组标签、必成步骤侧标、词条） */
-:root { --prefix-accent: #b483e6; --suffix-accent: #46c2ad; }
+:root { --prefix-accent: #e87aa6; --suffix-accent: #5b93e0; }
 .cs2-aff-col .craft-col-head.prefix { color: var(--prefix-accent); }
 .cs2-aff-col .craft-col-head.suffix { color: var(--suffix-accent); }
 .cs2-chip-group.prefix { border-left-color: var(--prefix-accent); }
 .cs2-chip-group.suffix { border-left-color: var(--suffix-accent); }
 .cs2-chip-group.prefix .cs2-chip-grouplabel { color: var(--prefix-accent); }
 .cs2-chip-group.suffix .cs2-chip-grouplabel { color: var(--suffix-accent); }
-.cs2-chip.prefix { border-color: rgba(180, 131, 230, 0.5); background: rgba(180, 131, 230, 0.1); }
-.cs2-chip.suffix { border-color: rgba(70, 194, 173, 0.5); background: rgba(70, 194, 173, 0.1); }
-.cs2-step.prefix .cs2-step-side { color: var(--prefix-accent); border-color: rgba(180, 131, 230, 0.55); background: rgba(180, 131, 230, 0.1); }
-.cs2-step.suffix .cs2-step-side { color: var(--suffix-accent); border-color: rgba(70, 194, 173, 0.55); background: rgba(70, 194, 173, 0.1); }
+.cs2-chip.prefix { border-color: rgba(232, 122, 166, 0.5); background: rgba(232, 122, 166, 0.1); }
+.cs2-chip.suffix { border-color: rgba(91, 147, 224, 0.5); background: rgba(91, 147, 224, 0.1); }
+.cs2-step.prefix .cs2-step-side { color: var(--prefix-accent); border-color: rgba(232, 122, 166, 0.55); background: rgba(232, 122, 166, 0.1); }
+.cs2-step.suffix .cs2-step-side { color: var(--suffix-accent); border-color: rgba(91, 147, 224, 0.55); background: rgba(91, 147, 224, 0.1); }
