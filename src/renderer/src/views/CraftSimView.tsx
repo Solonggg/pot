@@ -97,7 +97,7 @@ function currencyDesc(en: string, lang: DisplayLang): string {
 const identityFor = (family: string, mods: CraftMod[]): string => mods.find((m) => m.statId)?.statId ?? family
 const tiersFor = (mods: CraftMod[]): number[] => [...new Set(mods.map((m) => m.tier))].sort((a, b) => a - b)
 
-interface FamInfo { key: string; gen: Gen; family: string; statId: string; mods: CraftMod[]; label: string; bestTier: number; hasEssence: boolean; hasDesec: boolean; desecOnly: boolean }
+interface FamInfo { key: string; gen: Gen; family: string; statId: string; mods: CraftMod[]; label: string; bestTier: number; hasEssence: boolean; hasDesec: boolean; desecOnly: boolean; essTier: Map<number, string> }
 
 function buildStart(code: string, itemLevel: number, existing: CraftAffixInstance[]): CraftItemState {
   const prefix = existing.filter((a) => a.gen === 'prefix')
@@ -141,11 +141,17 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     for (const e of sel.essence) { if (e.statId) essStat.add(e.statId); const f = rootFam.get(essenceRoot(e.essenceName)); if (f) essFam.add(f) }
     const desFam = new Set<string>([...sel.desecrated.prefix, ...sel.desecrated.suffix].map((x) => x.family))
     const hasEss = (statId: string, family: string): boolean => essStat.has(statId) || essFam.has(family)
+    // 精华绑定到具体 T 阶：用精华产出的数值范围(textEn)精确匹配该 family 各阶
+    const essTierOf = (statId: string, gen: Gen, mods: CraftMod[]): Map<number, string> => {
+      const mm = new Map<number, string>()
+      for (const e of sel.essence) { if (e.gen === gen && e.statId === statId) { const md = mods.find((x) => x.textEn === e.textEn); if (md) mm.set(md.tier, e.essenceName) } }
+      return mm
+    }
 
     for (const gen of ['prefix', 'suffix'] as Gen[]) {
       for (const f of groupByFamily(gen === 'prefix' ? sel.prefix : sel.suffix)) {
         const statId = identityFor(f.family, f.mods)
-        m.set(`${gen}|${statId}`, { key: `${gen}|${statId}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false })
+        m.set(`${gen}|${statId}`, { key: `${gen}|${statId}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods) })
       }
       // 亵渎独有词缀（普通池没有的）补进选择列表
       for (const f of groupByFamily(gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix)) {
@@ -153,7 +159,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         const key = `${gen}|${statId}`
         const exist = m.get(key)
         if (exist) { exist.hasDesec = true; continue }
-        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true })
+        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen, f.mods) })
       }
     }
     return m
@@ -267,17 +273,17 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
-            {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); return (
-              <div key={ti} className="cs2-tip-row"><b>T{ti}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
+            {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); return (
+              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}`}><b>{et ? t('craftsim.badge.essShort', lang) : ''}T{ti}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m.textEn, lang) : ''}</span></div>
             ) })}
           </div>
         </div>
         <div className="cs2-aff-r2">
           <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
           <div className="cs2-aff-tiers">
-            {tiers.map((ti) => (
-              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}`} data-tier={ti} title={overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : ''} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}</button>
-            ))}
+            {tiers.map((ti) => { const et = info.essTier.get(ti); return (
+              <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}`} data-tier={ti} title={et ? currencyName(et, lang) : (overLevel(ti) ? t('craftsim.overLevel', lang, { lv: modOf(ti)?.ilvl ?? 0 }) : '')} onClick={(e) => { stop(e); selectTier(info, ti) }}>{et ? t('craftsim.badge.essShort', lang) : ''}T{ti}</button>
+            ) })}
           </div>
         </div>
       </div>
