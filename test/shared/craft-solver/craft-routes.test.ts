@@ -268,4 +268,62 @@ describe('craft route additional propagators', () => {
     expect(result.routes[0].steps[0].action).toBe('Iron Rune')
     expect(result.routes[0].successRate).toBe(1)
   })
+
+  it('已有达标低权重目标和 4 条词缀时，优先分裂锁定后用混沌洗另一个目标', () => {
+    const damage = target({
+      targetId: 'damage-t1',
+      statId: 'damage',
+      family: 'Damage',
+      gen: 'prefix',
+      label: 'T1 物理伤害',
+      tier: { mode: 'minimum', tier: 1 }
+    })
+    const speed = target({
+      targetId: 'speed-t1',
+      statId: 'speed',
+      family: 'Speed',
+      gen: 'suffix',
+      label: 'T1 攻速',
+      tier: { mode: 'minimum', tier: 1 }
+    })
+    const pool: SolMod[] = [
+      { statId: 'damage', family: 'Damage', gen: 'prefix', tier: 1, ilvl: 80, weight: 50 },
+      { statId: 'speed', family: 'Speed', gen: 'suffix', tier: 1, ilvl: 80, weight: 400 },
+      { statId: 'res', family: 'Resist', gen: 'suffix', tier: 1, ilvl: 1, weight: 600 }
+    ]
+
+    const result = solveCraftRoutes({
+      state: baseState({
+        prefix: [
+          affix({ instanceId: 'damage-hit', statId: 'damage', family: 'Damage', tier: 1, weight: 50, label: 'T1 物理伤害' }),
+          makeUnknownAffix('p2', 'prefix')
+        ],
+        suffix: [makeUnknownAffix('s1', 'suffix'), makeUnknownAffix('s2', 'suffix')]
+      }),
+      targets: [damage, speed],
+      pools: { normal: pool, desecrated: [], essence: [], socket: [] }
+    }, { topN: 3, maxDepth: 2 })
+
+    expect(result.routes[0].steps.map((step) => step.action)).toEqual(['Fracturing Orb', 'Chaos Orb'])
+    expect(result.routes[0].steps[0].formula).toBe('1 / 4')
+    expect(result.routes[0].steps[1].formula).toContain('400 / 1000')
+  })
+
+  it('没有 statId 的复合 family 目标也按 family 计算权重', () => {
+    const pool: SolMod[] = [
+      { statId: null, family: 'HybridPhysAccuracy', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 },
+      { statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 1, weight: 900 }
+    ]
+
+    const hit = evaluatePoolHit(pool, baseState(), target({
+      targetId: 'prefix|HybridPhysAccuracy',
+      statId: 'HybridPhysAccuracy',
+      family: 'HybridPhysAccuracy',
+      label: '物理伤害 + 命中',
+      tier: { mode: 'minimum', tier: 1 }
+    }))
+
+    expect(hit.targetWeight).toBe(100)
+    expect(hit.chance).toBeCloseTo(0.1)
+  })
 })

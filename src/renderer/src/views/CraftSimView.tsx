@@ -24,7 +24,6 @@ import {
   type SolMod,
   type SolSocket,
   type TargetAffixSpec,
-  type TargetTierMode
 } from '@shared/craft-solver'
 import type { Rarity } from '@shared/craft-model'
 import { formatPrice } from '@shared/prices'
@@ -78,9 +77,8 @@ function targetLabel(target: TargetAffixSpec): string {
   return `${target.label} · ${tier}`
 }
 
-function normalizeTier(mode: TargetTierMode, raw: number | undefined): TargetAffixSpec['tier'] {
-  if (mode === 'any') return { mode }
-  return { mode, tier: Math.max(1, Math.min(12, raw ?? 1)) }
+function normalizeMinimumTier(raw: number | undefined): TargetAffixSpec['tier'] {
+  return { mode: 'minimum', tier: Math.max(1, Math.min(12, raw ?? 1)) }
 }
 
 function buildItemState(
@@ -185,8 +183,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   }
 
   const toggleTarget = (gen: Gen, family: string, mods: CraftClass['prefix']): void => {
-    const statId = mods.find((m) => m.statId)?.statId
-    if (!statId) return
+    const statId = mods.find((m) => m.statId)?.statId ?? family
     const key = tkey(gen, statId)
     setTargets((items) => {
       if (items.some((item) => item.targetId === key)) return items.filter((item) => item.targetId !== key)
@@ -196,16 +193,16 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         family,
         gen,
         label: familyTitle(mods, lang),
-        tier: { mode: 'any' },
+        tier: { mode: 'minimum', tier: 1 },
         source: 'normal',
         required: true
       }]
     })
   }
 
-  const updateTargetTier = (targetId: string, mode: TargetTierMode, tier?: number): void => {
+  const updateTargetTier = (targetId: string, tier?: number): void => {
     setTargets((items) => items.map((item) =>
-      item.targetId === targetId ? { ...item, tier: normalizeTier(mode, tier ?? item.tier.tier) } : item
+      item.targetId === targetId ? { ...item, tier: normalizeMinimumTier(tier ?? item.tier.tier) } : item
     ))
   }
 
@@ -263,11 +260,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <h5 className={`craft-col-head ${gen}`}>{t(gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}<i>{fams.length}</i></h5>
       <div className="sim-fam-list">
         {fams.map((f) => {
-          const statId = f.mods.find((m) => m.statId)?.statId ?? null
+          const statId = f.mods.find((m) => m.statId)?.statId ?? f.family
           const isOccupied = !!statId && occupied.has(statId)
           const on = !!statId && targets.some((target) => target.targetId === tkey(gen, statId))
           return (
-            <button key={f.family} className={`sim-fam${on ? ' on' : ''}${isOccupied ? ' occupied' : ''}`} onClick={() => toggleTarget(gen, f.family, f.mods)} disabled={!statId}>
+            <button key={f.family} className={`sim-fam${on ? ' on' : ''}${isOccupied ? ' occupied' : ''}`} onClick={() => toggleTarget(gen, f.family, f.mods)}>
               <span className="sim-fam-check">{on ? '✓' : isOccupied ? '●' : ''}</span>
               <span className="sim-fam-name">{familyTitle(f.mods, lang)}</span>
               <span className="sim-fam-meta">w{f.mods[0].weight}</span>
@@ -333,25 +330,14 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
               {targets.map((target) => (
                 <div key={target.targetId} className="sim-target-row">
                   <div className="sim-target-name">{target.label}</div>
-                  <select
-                    aria-label="目标 T 级模式"
-                    className="input sim-tier-mode"
-                    value={target.tier.mode}
-                    onChange={(e) => updateTargetTier(target.targetId, e.target.value as TargetTierMode)}
-                  >
-                    <option value="any">任意 T</option>
-                    <option value="minimum">至少 T</option>
-                    <option value="exact">精确 T</option>
-                  </select>
                   <input
                     aria-label="目标 T 级"
                     className="input sim-tier-input"
                     type="number"
                     min={1}
                     max={12}
-                    disabled={target.tier.mode === 'any'}
                     value={target.tier.tier ?? 1}
-                    onChange={(e) => updateTargetTier(target.targetId, target.tier.mode, Number(e.target.value) || 1)}
+                    onChange={(e) => updateTargetTier(target.targetId, Number(e.target.value) || 1)}
                   />
                 </div>
               ))}

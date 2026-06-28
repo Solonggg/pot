@@ -1,5 +1,5 @@
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteStep, TargetAffixSpec } from './types'
-import { analyzeTargets } from './state'
+import { analyzeTargets, tierMatches } from './state'
 import { evaluatePoolHit } from './pool'
 
 interface CraftActionEdge {
@@ -9,6 +9,16 @@ interface CraftActionEdge {
 
 function allExplicitAffixes(state: CraftItemState): CraftAffixInstance[] {
   return [...state.prefix, ...state.suffix]
+}
+
+function knownAffixes(state: CraftItemState): CraftAffixInstance[] {
+  return allExplicitAffixes(state).filter((affix) => affix.source !== 'unknown')
+}
+
+function matchesTarget(affix: CraftAffixInstance, target: TargetAffixSpec): boolean {
+  const sameIdentity = affix.gen === target.gen && (affix.statId === target.statId || affix.family === target.family)
+  const sameSource = target.source === 'any' || affix.source === target.source
+  return sameIdentity && sameSource && tierMatches(affix.tier, target.tier)
 }
 
 function hasOpenSide(state: CraftItemState, gen: 'prefix' | 'suffix'): boolean {
@@ -48,6 +58,17 @@ function addTargetAffix(state: CraftItemState, target: TargetAffixSpec, action: 
   return target.gen === 'prefix'
     ? { ...state, prefix: [...state.prefix, affix], suffix: [...state.suffix], sockets: [...state.sockets] }
     : { ...state, prefix: [...state.prefix], suffix: [...state.suffix, affix], sockets: [...state.sockets] }
+}
+
+function fractureAffix(state: CraftItemState, instanceId: string): CraftItemState {
+  const mark = (affix: CraftAffixInstance): CraftAffixInstance =>
+    affix.instanceId === instanceId ? { ...affix, fractured: true } : affix
+  return {
+    ...state,
+    prefix: state.prefix.map(mark),
+    suffix: state.suffix.map(mark),
+    sockets: [...state.sockets]
+  }
 }
 
 function exaltEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
@@ -137,6 +158,63 @@ function chaosEdges(state: CraftItemState, input: CraftRouteInput): CraftActionE
         next: addTargetAffix(afterDelete, target, 'chaos')
       })
     }
+  }
+
+  return edges
+}
+
+function fractureEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  const affixes = allExplicitAffixes(state)
+  if (state.rarity !== 'rare' || affixes.length !== 4 || affixes.some((affix) => affix.fractured)) return []
+  const analysis = analyzeTargets(state, input.targets)
+  const edges: CraftActionEdge[] = []
+
+  for (const target of analysis.satisfied) {
+    const affix = knownAffixes(state).find((candidate) => matchesTarget(candidate, target))
+    if (!affix) continue
+    edges.push({
+      step: {
+        action: 'Fracturing Orb',
+        currencies: ['Fracturing Orb'],
+        chance: 1 / affixes.length,
+        targetLabel: target.label,
+        formula: `1 / ${affixes.length}`,
+        explanation: '用分裂石锁定已达标的关键词缀，后续清理和混沌不会删除它',
+        warnings: []
+      },
+      next: fractureAffix(state, affix.instanceId)
+    })
+  }
+
+  return edges
+}
+
+function hasFracturedSatisfiedTarget(state: CraftItemState, targets: TargetAffixSpec[]): boolean {
+  return knownAffixes(state).some((affix) => affix.fractured && targets.some((target) => matchesTarget(affix, target)))
+}
+
+function chaosRefillEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'rare' || !hasFracturedSatisfiedTarget(state, input.targets)) return []
+  const analysis = analyzeTargets(state, input.targets)
+  if (!analysis.missing.length) return []
+  const edges: CraftActionEdge[] = []
+
+  for (const target of analysis.missing) {
+    if (target.source !== 'normal' && target.source !== 'any') continue
+    const hit = evaluatePoolHit(input.pools.normal, state, target)
+    if (hit.chance <= 0) continue
+    edges.push({
+      step: {
+        action: 'Chaos Orb',
+        currencies: ['Chaos Orb'],
+        chance: hit.chance,
+        targetLabel: target.label,
+        formula: `${hit.targetWeight} / ${hit.totalWeight}`,
+        explanation: '保留破裂词缀，用混沌石反复替换非破裂词缀直到命中另一个目标',
+        warnings: hit.blockedReasons
+      },
+      next: addTargetAffix(state, target, 'fractured-chaos')
+    })
   }
 
   return edges
@@ -249,8 +327,10 @@ export function propagateCraftActions(state: CraftItemState, input: CraftRouteIn
   const analysis = analyzeTargets(state, input.targets)
   if (!analysis.canExpand) return []
   return [
+    ...fractureEdges(state, input),
     ...annulEdges(state, input),
     ...chaosEdges(state, input),
+    ...chaosRefillEdges(state, input),
     ...essenceEdges(state, input),
     ...desecrationEdges(state, input),
     ...socketEdges(state, input),

@@ -25,7 +25,7 @@ function pickFirstTarget(container: HTMLElement): void {
 }
 
 describe('CraftSimView 端到端', () => {
-  it('选基底 + 添加目标 → 可设置 T1 与精确 T2 并渲染步骤公式', () => {
+  it('选基底 + 添加目标 → 直接选择最低 T 阶并渲染步骤公式', () => {
     const { container } = render(<CraftSimView lang="cn" />)
 
     expect(screen.getByText('先在上方选择基底类别')).toBeTruthy()
@@ -33,17 +33,13 @@ describe('CraftSimView 端到端', () => {
     pickFirstTarget(container)
 
     expect(screen.getByText('目标物品')).toBeTruthy()
-    const tierMode = screen.getByLabelText('目标 T 级模式') as HTMLSelectElement
     const tierInput = screen.getByLabelText('目标 T 级') as HTMLInputElement
+    expect(screen.queryByLabelText('目标 T 级模式')).toBeNull()
 
-    fireEvent.change(tierMode, { target: { value: 'minimum' } })
     fireEvent.change(tierInput, { target: { value: '1' } })
-    expect(tierMode.value).toBe('minimum')
     expect(tierInput.value).toBe('1')
 
-    fireEvent.change(tierMode, { target: { value: 'exact' } })
     fireEvent.change(tierInput, { target: { value: '2' } })
-    expect(tierMode.value).toBe('exact')
     expect(tierInput.value).toBe('2')
 
     expect(container.querySelectorAll('.sim-step').length).toBeGreaterThan(0)
@@ -56,7 +52,6 @@ describe('CraftSimView 端到端', () => {
 
     pickFirstBase()
     pickFirstTarget(container)
-    fireEvent.change(screen.getByLabelText('目标 T 级模式'), { target: { value: 'minimum' } })
     fireEvent.change(screen.getByLabelText('目标 T 级'), { target: { value: '2' } })
 
     fireEvent.click(screen.getByText('添加已有前缀'))
@@ -71,5 +66,18 @@ describe('CraftSimView 端到端', () => {
 
     pickFirstBase()
     expect(screen.getByText('添加目标后自动分析路线')).toBeTruthy()
+  })
+
+  it('缺 statId 的 family 词缀仍可点选为目标', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+
+    pickFirstBase()
+    expect(container.querySelectorAll('.sim-fam[disabled]').length).toBe(0)
+    const firstNoStat = [...container.querySelectorAll('.sim-fam')]
+      .find((node) => node.textContent?.includes('Accuracy Rating')) as HTMLButtonElement
+    expect(firstNoStat).toBeTruthy()
+
+    fireEvent.click(firstNoStat)
+    expect(screen.getByText('目标物品')).toBeTruthy()
   })
 })

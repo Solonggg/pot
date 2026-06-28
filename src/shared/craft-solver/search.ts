@@ -28,6 +28,13 @@ function nodeScore(node: SearchNode): number {
   return (1 - node.successRate) * 1000 + node.steps.length * 10 + node.warnings.length * 50
 }
 
+function routePreference(route: Omit<CraftRoute, 'rank'>): number {
+  const actions = route.steps.map((step) => step.action)
+  if (actions.includes('Fracturing Orb') && actions.includes('Chaos Orb')) return -1000
+  if (actions.includes('Fracturing Orb')) return -500
+  return 0
+}
+
 export function solveCraftRoutes(input: CraftRouteInput, options: CraftRouteOptions = {}): CraftRouteResult {
   const topN = options.topN ?? 3
   const maxDepth = options.maxDepth ?? 8
@@ -84,7 +91,7 @@ export function solveCraftRoutes(input: CraftRouteInput, options: CraftRouteOpti
 
   return {
     routes: routes
-      .sort((a, b) => b.successRate - a.successRate || a.steps.length - b.steps.length)
+      .sort((a, b) => routePreference(a) - routePreference(b) || b.successRate - a.successRate || a.steps.length - b.steps.length)
       .slice(0, topN)
       .map((route, index) => ({ ...route, rank: index + 1 })),
     blockedReasons: [...blockedReasons]

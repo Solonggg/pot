@@ -43,7 +43,7 @@
 .sim-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .sim-panel-head h4 { margin: 0; }
 .sim-target-list { display: grid; gap: 6px; }
-.sim-target-row { display: grid; grid-template-columns: minmax(0, 1fr) 92px 64px; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.18); padding: 7px 8px; }
+.sim-target-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.18); padding: 7px 8px; }
 .sim-target-name { color: var(--fg); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sim-tier-mode { height: 28px; font-size: 11px; }
 .sim-tier-input { width: 64px; height: 28px; }
