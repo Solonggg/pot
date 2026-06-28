@@ -137,6 +137,7 @@ const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
   'Chaos Orb': { cn: '混沌石', tw: '混沌石' },
   'Regal Orb': { cn: '富豪石', tw: '富豪石' },
   'Orb of Annulment': { cn: '无效石', tw: '無效石' },
+  'Fracturing Orb': { cn: '分裂石', tw: '分裂石' },
   'Divine Orb': { cn: '神圣石', tw: '神聖石' },
   "Blacksmith's Whetstone": { cn: '磨刀石', tw: '磨刀石' },
   "Armourer's Scrap": { cn: '护甲片', tw: '護甲片' },

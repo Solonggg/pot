@@ -8,12 +8,18 @@
 
 .sim-affix-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
 .sim-fam-list { display: grid; gap: 3px; max-height: 420px; overflow: auto; }
-.sim-fam { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.2); color: var(--fg-2); padding: 5px 8px; text-align: left; }
+.sim-fam { display: grid; gap: 5px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.2); color: var(--fg-2); padding: 5px 8px; text-align: left; }
 .sim-fam:hover { border-color: var(--border-soft); color: var(--fg); }
 .sim-fam.on { border-color: var(--gold-line); background: rgba(201, 163, 92, 0.12); color: var(--gold-bright); }
+.sim-fam-main { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; min-width: 0; }
 .sim-fam-check { color: var(--gold-bright); font-size: 11px; text-align: center; }
 .sim-fam-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sim-fam-meta { font: 10px var(--font-mono); color: var(--faint); flex: none; }
+.sim-fam-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding-left: 24px; color: var(--faint); font-size: 10px; }
+.sim-tier-btn, .sim-existing-btn { min-width: 28px; height: 22px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font: 10px var(--font-mono); }
+.sim-tier-btn:hover, .sim-existing-btn:hover { border-color: var(--border-soft); color: var(--fg); }
+.sim-tier-btn.active { border-color: var(--gold-line); background: rgba(201, 163, 92, 0.18); color: var(--gold-bright); }
+.sim-existing-btn.active { border-color: rgba(138, 167, 255, 0.55); background: rgba(138, 167, 255, 0.14); color: var(--rarity-magic, #8aa7ff); }
 
 .sim-result { position: sticky; top: 0; }
 .sim-stat { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px; }

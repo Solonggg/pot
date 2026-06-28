@@ -326,4 +326,26 @@ describe('craft route additional propagators', () => {
     expect(hit.targetWeight).toBe(100)
     expect(hit.chance).toBeCloseTo(0.1)
   })
+
+  it('source:any 目标存在亵渎池时优先给出 Abyssal Bone 候选，而不是只用崇高石', () => {
+    const result = solveCraftRoutes({
+      state: baseState(),
+      targets: [target({ source: 'any', tier: { mode: 'minimum', tier: 1 } })],
+      pools: {
+        normal: [
+          { statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 1, weight: 1000 },
+          { statId: 'mana', family: 'Mana', gen: 'prefix', tier: 1, ilvl: 1, weight: 1 }
+        ],
+        desecrated: [
+          { statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 1, weight: 1 },
+          { statId: 'mana', family: 'Mana', gen: 'prefix', tier: 1, ilvl: 1, weight: 1 }
+        ],
+        essence: [],
+        socket: []
+      }
+    }, { topN: 3, maxDepth: 1 })
+
+    expect(result.routes[0].steps[0].action).toBe('Abyssal Bone')
+    expect(result.routes.some((route) => route.steps[0]?.action === 'Exalted Orb')).toBe(true)
+  })
 })

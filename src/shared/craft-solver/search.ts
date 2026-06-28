@@ -31,6 +31,8 @@ function nodeScore(node: SearchNode): number {
 function routePreference(route: Omit<CraftRoute, 'rank'>): number {
   const actions = route.steps.map((step) => step.action)
   if (actions.includes('Fracturing Orb') && actions.includes('Chaos Orb')) return -1000
+  if (actions.includes('Orb of Annulment') || actions.includes('Chaos Orb')) return -850
+  if (actions.includes('Abyssal Bone')) return -700
   if (actions.includes('Fracturing Orb')) return -500
   return 0
 }
