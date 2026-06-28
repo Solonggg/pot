@@ -333,7 +333,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           {!rawSel ? <div className="regex-empty">{t('craftsim.pickBaseFirst', lang)}</div>
             : needsCategory && !category ? <div className="regex-empty">{t('craftsim.pickCategoryFirst', lang)}</div> : (
               <>
-                <div className="cs2-hint">{t('craftsim.pickAffixHint', lang)}</div>
                 <div className="cs2-aff-cols">
                   <div className="cs2-aff-col">
                     <h5 className="craft-col-head prefix">{t('mods.prefix', lang)}<i>{preFams.length}</i></h5>
@@ -387,7 +386,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                     <div className="cs2-stable">
                       <div className="cs2-stable-head">
                         <span className="cs2-stable-title">{t('craftsim.stablePlan', lang)}</span>
-                        {guaranteed.guaranteed && <span className="cs2-badge-ok">{t('craftsim.guaranteedBadge', lang)}</span>}
                         <span className="cs2-stable-cost">{guaranteedCost.total > 0 ? formatPrice(guaranteedCost.total, divine) + (guaranteedCost.partial ? '+' : '') : '—'}</span>
                       </div>
                       <div className="cs2-steps">
@@ -396,8 +394,16 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                             <span className="cs2-step-n">{i + 1}</span>
                             <i className={`cs2-step-side ${s.gen}`}>{t(s.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>
                             <span className="cs2-step-cur">
+                              {s.currencies.map((c) => icons[c] ? <img key={c} className="cs2-cur-icon" src={iconSrc(icons[c])} alt="" loading="lazy" /> : <span key={c} className="cs2-cur-dot" />)}
                               <span className="cs2-step-act">{s.currencies.map((c) => currencyName(c, lang)).join(' + ')}</span>
-                              <div className="cs2-tip cs2-cur-tip"><div className="cs2-tip-desc">{currencyDesc(s.currencies[0], lang)}</div></div>
+                              <div className="cs2-tip cs2-cur-tip">
+                                {s.currencies.map((c) => (
+                                  <div key={c} className="cs2-cur-block">
+                                    <div className="cs2-tip-title">{currencyName(c, lang)}{prices[c] != null ? ` · ${formatPrice(prices[c], divine)}` : ''}</div>
+                                    <div className="cs2-tip-desc">{currencyDesc(c, lang)}</div>
+                                  </div>
+                                ))}
+                              </div>
                             </span>
                             <span className="cs2-step-tgt">{s.targetLabel}{s.note ? <em className="cs2-step-hint"> ⚠</em> : null}</span>
                             <span className="cs2-step-pct">{s.expectedTries <= 1.0001 ? t('craftsim.guaranteedOnce', lang) : '×' + s.expectedTries.toFixed(1)}</span>
@@ -405,7 +411,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                         ))}
                       </div>
                       {guaranteed.notes.map((n) => <div key={n} className="cs2-warn">{n}</div>)}
-                      <div className="cs2-note">{t('craftsim.stableNote', lang)}</div>
                     </div>
                   )}
                   <div className="cs2-alt-head">{t('craftsim.altPlans', lang)}</div>

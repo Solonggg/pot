@@ -87,10 +87,8 @@ export const craftClassByCode = new Map(craftClasses.map((c) => [c.code, c]))
 
 /** 左栏类别分组（武器 / 副手 / 护甲 / 饰品）；顺序即展示顺序 */
 export const CRAFT_GROUPS: { group: string; codes: string[] }[] = [
-  {
-    group: 'weapon',
-    codes: ['Bow', 'Crossbow', 'Wand', 'Staff', 'Warstaff', 'Sceptre', 'Spear', 'Dagger', 'Claw', 'One Hand Sword', 'Two Hand Sword', 'One Hand Mace', 'Two Hand Mace', 'One Hand Axe', 'Two Hand Axe']
-  },
+  { group: 'weapon1h', codes: ['Wand', 'Sceptre', 'Spear', 'Dagger', 'Claw', 'One Hand Sword', 'One Hand Mace', 'One Hand Axe'] },
+  { group: 'weapon2h', codes: ['Bow', 'Crossbow', 'Staff', 'Warstaff', 'Two Hand Sword', 'Two Hand Mace', 'Two Hand Axe'] },
   { group: 'offhand', codes: ['Quiver', 'Focus', 'Buckler', 'Shield'] },
   { group: 'armour', codes: ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt'] },
   { group: 'accessory', codes: ['Amulet', 'Ring', 'Talisman', 'SanctumSpecialRelic'] },
@@ -252,7 +250,7 @@ export function currencyName(en: string, lang: DisplayLang, fallback = true): st
 }
 
 // ---- 基底类别 → 做装标签（供 solver 终调按基底选磨刀石/护甲片/催化剂） ----
-const WEAPON_CODES = new Set(CRAFT_GROUPS.find((g) => g.group === 'weapon')?.codes ?? [])
+const WEAPON_CODES = new Set([...(CRAFT_GROUPS.find((g) => g.group === 'weapon1h')?.codes ?? []), ...(CRAFT_GROUPS.find((g) => g.group === 'weapon2h')?.codes ?? [])])
 const ARMOUR_CODES = new Set([...(CRAFT_GROUPS.find((g) => g.group === 'armour')?.codes ?? []), ...(CRAFT_GROUPS.find((g) => g.group === 'offhand')?.codes ?? [])])
 
 /** 基底类别代码 → 标签；催化剂限戒指/项链，磨刀石限武器，护甲片限护甲/副手 */

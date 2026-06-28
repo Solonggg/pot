@@ -357,7 +357,7 @@
 .cs2-layout-2 { grid-template-columns: minmax(560px, 1.8fr) minmax(300px, 1fr); }
 .cs2-tip-row { grid-template-columns: 32px 40px 1fr; }
 
-/* 最稳·保底方案：突出显示 */
+/* 必成方案：突出显示 */
 .cs2-stable { border: 1px solid var(--gold); border-radius: 5px; background: rgba(201, 163, 92, 0.08); padding: 9px 11px; margin-bottom: 12px; }
 .cs2-stable-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
 .cs2-stable-title { font-size: 13px; font-weight: 600; color: var(--gold-bright); }
@@ -399,3 +399,9 @@
 /* 词缀 tip：框宽自适应内容，数值范围始终在边框内（超长才换行，不再溢出） */
 .cs2-aff-tip { width: max-content; max-width: 520px; }
 .cs2-aff-tip .cs2-tip-row span { white-space: normal; overflow-wrap: anywhere; }
+
+/* 基底分组：分类标签与第一行基底水平对齐；标签列加宽容纳“单手武器” */
+.cs2-base-group { grid-template-columns: 64px 1fr; align-items: start; }
+.cs2-group-label { padding-top: 0; min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
+/* 必成方案通货 tips：多条通货分块 */
+.cs2-cur-block + .cs2-cur-block { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
