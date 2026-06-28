@@ -6,6 +6,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { CraftSimView } from '@/views/CraftSimView'
+import { craftClassByCode, familyTitle, groupByFamily } from '@/lexicon/craft'
 
 Element.prototype.scrollIntoView = vi.fn()
 
@@ -16,6 +17,12 @@ function pickFirstBase(): void {
   const options = screen.getAllByRole('option')
   expect(options.length).toBeGreaterThan(1)
   fireEvent.mouseDown(options[1])
+}
+
+function currentFamily(container: HTMLElement, family: string): HTMLElement {
+  const node = container.querySelector(`.sim-fam[data-family="${family}"]`) as HTMLElement | null
+  expect(node).toBeTruthy()
+  return node!
 }
 
 describe('CraftSimView 端到端', () => {
@@ -39,20 +46,75 @@ describe('CraftSimView 端到端', () => {
     expect(container.querySelector('.sim-step-formula')?.textContent).toContain('/')
   })
 
-  it('目标词缀行内可标记为底材已有词缀，并触发清理分析', () => {
+  it('目标词缀行内可标记为底材已有词缀，默认使用当前目标 T 阶', () => {
     const { container } = render(<CraftSimView lang="cn" />)
 
     pickFirstBase()
     const firstT2 = container.querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement
     expect(firstT2).toBeTruthy()
     fireEvent.click(firstT2)
-    const existingT4 = container.querySelector('.sim-fam.on .sim-existing-btn[data-tier="4"]') as HTMLElement
-    expect(existingT4).toBeTruthy()
-    fireEvent.click(existingT4)
+    const existing = container.querySelector('.sim-fam.on .sim-existing-btn') as HTMLElement
+    expect(existing).toBeTruthy()
+    fireEvent.click(existing)
 
-    expect(screen.getByText(/需要清理/)).toBeTruthy()
-    const actions = container.querySelector('.sim-steps')?.textContent ?? ''
-    expect(actions.includes('无效石') || actions.includes('混沌石')).toBe(true)
+    expect(container.querySelectorAll('.sim-step').length).toBe(0)
+    expect(container.querySelector('.sim-verdict')?.textContent).toContain('已满足')
+  })
+
+  it('目标词缀按该 family 真实 T 阶生成按钮，不固定为 T1-T4', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+
+    pickFirstBase()
+    const firstFamily = container.querySelector('.sim-fam') as HTMLElement
+    expect(firstFamily).toBeTruthy()
+    expect(firstFamily.querySelector('.sim-tier-btn[data-tier="10"]')).toBeTruthy()
+    expect(firstFamily.querySelectorAll('.sim-existing-btn[data-tier]').length).toBe(0)
+  })
+
+  it('已有词缀是单个按钮并使用当前目标 T 阶，二次点击可取消', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+
+    pickFirstBase()
+    const firstFamily = container.querySelector('.sim-fam') as HTMLElement
+    const existing = firstFamily.querySelector('.sim-existing-btn') as HTMLElement
+    expect(existing).toBeTruthy()
+    expect(existing.getAttribute('data-tier')).toBeNull()
+    expect(firstFamily.querySelector('.sim-fam-controls')?.firstElementChild).toBe(existing)
+
+    const t2 = firstFamily.querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement
+    fireEvent.click(t2)
+    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn') as HTMLElement)
+    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn')?.className).toContain('active')
+    expect(container.querySelectorAll('.sim-step').length).toBe(0)
+
+    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn') as HTMLElement)
+    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn')?.className).not.toContain('active')
+    expect(container.querySelectorAll('.sim-step').length).toBeGreaterThan(0)
+  })
+
+  it('已选目标 T 阶再次点击可取消目标和已有状态', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+
+    pickFirstBase()
+    const firstFamily = container.querySelector('.sim-fam') as HTMLElement
+    const t2 = firstFamily.querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement
+    fireEvent.click(t2)
+    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn') as HTMLElement)
+
+    fireEvent.click(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-tier-btn[data-tier="2"]') as HTMLElement)
+    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-tier-btn.active')).toBeNull()
+    expect(currentFamily(container, 'IncreasedAccuracy').querySelector('.sim-existing-btn.active')).toBeNull()
+    expect(screen.getByText('添加目标后自动分析路线')).toBeTruthy()
+  })
+
+  it('无 statId 的复合词缀标题也会用词库模板回退翻译', () => {
+    const wand = craftClassByCode.get('Wand')
+    expect(wand).toBeTruthy()
+    const family = groupByFamily(wand!.prefix).find((item) => item.family === 'SpellDamageAndMana')
+    expect(family).toBeTruthy()
+
+    const title = familyTitle(family!.mods, 'cn')
+    expect(title).not.toMatch(/Spell Damage|maximum Mana/)
   })
 
   it('未选择目标时不输出伪路径', () => {
@@ -67,8 +129,7 @@ describe('CraftSimView 端到端', () => {
 
     pickFirstBase()
     expect(container.querySelectorAll('.sim-fam[disabled]').length).toBe(0)
-    const firstNoStat = [...container.querySelectorAll('.sim-fam')]
-      .find((node) => node.textContent?.includes('Accuracy Rating')) as HTMLButtonElement
+    const firstNoStat = container.querySelector('.sim-fam[data-family="LocalIncreasedPhysicalDamagePercentAndAccuracyRating"]') as HTMLButtonElement
     expect(firstNoStat).toBeTruthy()
 
     const tier = firstNoStat.querySelector('.sim-tier-btn') as HTMLElement

@@ -102,11 +102,73 @@ export const CRAFT_GROUPS: { group: string; codes: string[] }[] = [
 const statById = new Map<string, { en: string; tw: string | null; cn: string | null }>()
 for (const r of lexicon.stats) if (!statById.has(r[0])) statById.set(r[0], { en: r[2], tw: r[3] ?? null, cn: r[4] ?? null })
 
+const stripLocal = (s: string): string => s.replace(/\s*[(（](?:Local|部分)[)）]$/, '')
+const valuePattern = String.raw`([+-]?\(?\d+(?:[\u2013\u2014-]\d+)?\)?)`
+const statTemplates = [...lexicon.stats]
+  .filter((r) => r[2] && (r[3] || r[4]))
+  .sort((a, b) => b[2].length - a[2].length)
+const templateStartRegexCache = new Map<string, RegExp>()
+const translateCraftTextCache = new Map<string, string | null>()
+
+function templateStartRegex(templateEn: string): RegExp {
+  const cached = templateStartRegexCache.get(templateEn)
+  if (cached) return cached
+  const escaped = stripLocal(templateEn).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const regex = new RegExp(`^${escaped.replace(/#/g, valuePattern)}`)
+  templateStartRegexCache.set(templateEn, regex)
+  return regex
+}
+
+function fillTemplate(template: string, captures: string[]): string | null {
+  const slots = (template.match(/#/g) ?? []).length
+  if (slots !== captures.length) return null
+  let i = 0
+  return template.replace(/#/g, () => captures[i++] ?? '#')
+}
+
+function translateCraftText(line: string, lang: DisplayLang): string | null {
+  if (lang === 'en') return line
+  const cacheKey = `${lang}|${line}`
+  if (translateCraftTextCache.has(cacheKey)) return translateCraftTextCache.get(cacheKey) ?? null
+  let pos = 0
+  const out: string[] = []
+  let translated = false
+
+  while (pos < line.length) {
+    let hit: { text: string; length: number } | null = null
+    for (const row of statTemplates) {
+      const target = stripLocal((lang === 'tw' ? row[3] : (row[4] ?? row[3])) ?? '')
+      if (!target) continue
+      const match = templateStartRegex(row[2]).exec(line.slice(pos))
+      if (!match) continue
+      const text = fillTemplate(target, match.slice(1))
+      if (!text) continue
+      hit = { text, length: match[0].length }
+      break
+    }
+
+    if (hit) {
+      out.push(hit.text)
+      pos += hit.length
+      translated = true
+      continue
+    }
+
+    out.push(line[pos])
+    pos += 1
+  }
+
+  const result = translated ? out.join('') : null
+  translateCraftTextCache.set(cacheKey, result)
+  return result
+}
+
 /** family 显示名：取该组任一条的 statId → lexicon 三语，无则回退英文文本 */
 export function familyTitle(mods: CraftMod[], lang: DisplayLang): string {
   const withStat = mods.find((m) => m.statId)
   const st = withStat?.statId ? statById.get(withStat.statId) : null
-  return st ? pick(lang, st.en, st.tw, st.cn) : mods[0].textEn
+  if (st) return pick(lang, st.en, st.tw, st.cn)
+  return translateCraftText(mods[0].textEn, lang) ?? mods[0].textEn
 }
 
 /** family 内按 tier 升序分组（T1 在前） */

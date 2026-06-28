@@ -34,8 +34,6 @@ type InputMode = 'paste' | 'manual'
 type SimRarity = Extract<Rarity, 'normal' | 'magic' | 'rare'>
 
 const tkey = (gen: Gen, statId: string): string => `${gen}|${statId}`
-const TARGET_TIERS = [1, 2, 3, 4]
-const EXISTING_TIERS = [1, 2, 3, 4]
 
 function toSolverPools(cls: CraftClass): CraftRoutePools {
   const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix)
@@ -189,13 +187,52 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   }
 
   const identityFor = (family: string, mods: CraftClass['prefix']): string => mods.find((m) => m.statId)?.statId ?? family
+  const tiersFor = (mods: CraftClass['prefix']): number[] => [...new Set(mods.map((m) => m.tier))].sort((a, b) => a - b)
+
+  const syncUsedSlots = (next: CraftAffixInstance[]): void => {
+    setUsedPre(Math.min(3, next.filter((item) => item.gen === 'prefix').length))
+    setUsedSuf(Math.min(3, next.filter((item) => item.gen === 'suffix').length))
+  }
+
+  const makeExistingAffix = (gen: Gen, family: string, mods: CraftClass['prefix'], tier: number): CraftAffixInstance => {
+    const statId = identityFor(family, mods)
+    const key = tkey(gen, statId)
+    const label = familyTitle(mods, lang)
+    return {
+      instanceId: `existing-${key}`,
+      statId,
+      family,
+      gen,
+      tier,
+      ilvl,
+      weight: null,
+      source: 'normal',
+      fractured: false,
+      crafted: false,
+      corrupted: false,
+      label: `${label} T${tier}`
+    }
+  }
 
   const setTargetTier = (gen: Gen, family: string, mods: CraftClass['prefix'], tier: number): void => {
     const statId = mods.find((m) => m.statId)?.statId ?? family
     const key = tkey(gen, statId)
     setTargets((items) => {
       const existing = items.find((item) => item.targetId === key)
+      if (existing?.tier.tier === tier) {
+        setExistingAffixes((affixes) => {
+          const next = affixes.filter((item) => item.instanceId !== `existing-${key}`)
+          syncUsedSlots(next)
+          return next
+        })
+        return items.filter((item) => item.targetId !== key)
+      }
       if (existing) {
+        setExistingAffixes((affixes) => {
+          const next = affixes.map((item) => item.instanceId === `existing-${key}` ? makeExistingAffix(gen, family, mods, tier) : item)
+          syncUsedSlots(next)
+          return next
+        })
         return items.map((item) => item.targetId === key ? { ...item, tier: normalizeMinimumTier(tier) } : item)
       }
       return [...items, {
@@ -211,28 +248,30 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     })
   }
 
-  const setExistingAffix = (gen: Gen, family: string, mods: CraftClass['prefix'], tier: number): void => {
+  const toggleExistingAffix = (gen: Gen, family: string, mods: CraftClass['prefix'], selectedTarget: TargetAffixSpec | undefined): void => {
     const statId = identityFor(family, mods)
     const key = tkey(gen, statId)
-    const label = familyTitle(mods, lang)
-    const affix: CraftAffixInstance = {
-      instanceId: `existing-${key}`,
-      statId,
-      family,
-      gen,
-      tier,
-      ilvl,
-      weight: null,
-      source: 'normal',
-      fractured: false,
-      crafted: false,
-      corrupted: false,
-      label: `${label} T${tier}`
+    const tier = selectedTarget?.tier.tier ?? tiersFor(mods)[0] ?? 1
+    if (!selectedTarget) {
+      setTargets((items) => [...items, {
+        targetId: key,
+        statId,
+        family,
+        gen,
+        label: familyTitle(mods, lang),
+        tier: normalizeMinimumTier(tier),
+        source: 'any',
+        required: true
+      }])
     }
-    const next = [...existingAffixes.filter((item) => item.instanceId !== affix.instanceId), affix]
-    setExistingAffixes(next)
-    setUsedPre(Math.min(3, next.filter((item) => item.gen === 'prefix').length))
-    setUsedSuf(Math.min(3, next.filter((item) => item.gen === 'suffix').length))
+    setExistingAffixes((items) => {
+      const existed = items.some((item) => item.instanceId === `existing-${key}`)
+      const next = existed
+        ? items.filter((item) => item.instanceId !== `existing-${key}`)
+        : [...items.filter((item) => item.instanceId !== `existing-${key}`), makeExistingAffix(gen, family, mods, tier)]
+      syncUsedSlots(next)
+      return next
+    })
   }
 
   const itemState = useMemo(() => {
@@ -269,34 +308,29 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           const isOccupied = !!statId && occupied.has(statId)
           const selectedTarget = targets.find((target) => target.targetId === tkey(gen, statId))
           const existing = existingAffixes.find((affix) => affix.instanceId === `existing-${tkey(gen, statId)}`)
+          const tiers = tiersFor(f.mods)
           return (
-            <div key={f.family} className={`sim-fam${selectedTarget ? ' on' : ''}${isOccupied || existing ? ' occupied' : ''}`}>
+            <div key={f.family} className={`sim-fam${selectedTarget ? ' on' : ''}${isOccupied || existing ? ' occupied' : ''}`} data-family={f.family}>
               <div className="sim-fam-main">
                 <span className="sim-fam-check">{selectedTarget ? '✓' : existing || isOccupied ? '●' : ''}</span>
                 <span className="sim-fam-name">{familyTitle(f.mods, lang)}</span>
                 <span className="sim-fam-meta">w{f.mods[0].weight}</span>
               </div>
               <div className="sim-fam-controls">
-                <span>目标</span>
-                {TARGET_TIERS.map((tier) => (
+                <button
+                  className={`sim-existing-btn${existing ? ' active' : ''}`}
+                  type="button"
+                  onClick={() => toggleExistingAffix(gen, f.family, f.mods, selectedTarget)}
+                >
+                  已有
+                </button>
+                {tiers.map((tier) => (
                   <button
                     key={`target-${tier}`}
                     className={`sim-tier-btn${selectedTarget?.tier.tier === tier ? ' active' : ''}`}
                     data-tier={tier}
                     type="button"
                     onClick={() => setTargetTier(gen, f.family, f.mods, tier)}
-                  >
-                    T{tier}
-                  </button>
-                ))}
-                <span>已有</span>
-                {EXISTING_TIERS.map((tier) => (
-                  <button
-                    key={`existing-${tier}`}
-                    className={`sim-existing-btn${existing?.tier === tier ? ' active' : ''}`}
-                    data-tier={tier}
-                    type="button"
-                    onClick={() => setExistingAffix(gen, f.family, f.mods, tier)}
                   >
                     T{tier}
                   </button>
