@@ -8,6 +8,7 @@ import { app, protocol } from 'electron'
 import { createHash } from 'crypto'
 import { join } from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
+import { fetchWithTimeout } from '../lib/http'
 
 export const ICON_SCHEME = 'pot-icon'
 const ALLOW = /^https:\/\/web\.poecdn\.com\//
@@ -35,7 +36,7 @@ export function registerIconProtocol(): void {
       const headers = { 'content-type': 'image/png', 'cache-control': 'max-age=31536000' }
       if (existsSync(file)) return new Response(readFileSync(file), { headers })
 
-      const res = await fetch(url)
+      const res = await fetchWithTimeout(url)
       if (!res.ok) return new Response('upstream error', { status: 502 })
       const buf = Buffer.from(await res.arrayBuffer())
       writeFileSync(file, buf)

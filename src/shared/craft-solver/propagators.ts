@@ -1,6 +1,7 @@
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteStep, TargetAffixSpec } from './types'
 import { analyzeTargets, makeUnknownAffix, tierMatches } from './state'
 import { evaluatePoolHit } from './pool'
+import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
 
 interface CraftActionEdge {
   step: CraftRouteStep
@@ -34,8 +35,6 @@ function openSideR(state: CraftItemState, gen: 'prefix' | 'suffix'): boolean {
   const sideCount = gen === 'prefix' ? state.prefix.length : state.suffix.length
   return sideCount < sideCap(state) && state.prefix.length + state.suffix.length < 6
 }
-
-const omenForExalt = (gen: 'prefix' | 'suffix'): string => gen === 'prefix' ? 'Omen of Dextral Exaltation' : 'Omen of Sinistral Exaltation'
 
 function removeAffix(state: CraftItemState, instanceId: string): CraftItemState {
   return {
@@ -97,11 +96,11 @@ function exaltEdges(state: CraftItemState, input: CraftRouteInput): CraftActionE
     edges.push({
       step: {
         action: 'Exalted Orb',
-        currencies: ['Exalted Orb', omenForExalt(target.gen)],
+        currencies: ['Exalted Orb', OMEN_EXALT[target.gen]],
         chance: hit.chance,
         targetLabel: target.label,
         formula: `${hit.targetWeight} / ${hit.totalWeight}`,
-        explanation: `崇高石配${target.gen === 'prefix' ? '右' : '左'}手定向预兆，只在${target.gen === 'prefix' ? '前缀' : '后缀'}侧按权重新增目标`,
+        explanation: `崇高石配${OMEN_HAND[target.gen]}手定向预兆，只在${target.gen === 'prefix' ? '前缀' : '后缀'}侧按权重新增目标`,
         warnings: hit.blockedReasons
       },
       next: addTargetAffix(state, target, 'exalt')
@@ -265,23 +264,34 @@ function chaosRefillEdges(state: CraftItemState, input: CraftRouteInput): CraftA
   if (state.rarity !== 'rare' || !hasFracturedSatisfiedTarget(state, input.targets)) return []
   const analysis = analyzeTargets(state, input.targets)
   if (!analysis.missing.length) return []
+  // 混沌石机制：移除一条随机「非裂界」词缀并新增一条（词缀总数守恒）；裂界目标受保护不会被移除。
+  const deletePool = allExplicitAffixes(state).filter((affix) => !affix.fractured)
+  if (!deletePool.length) return []
+  const unwantedIds = new Set(analysis.unwanted.map((affix) => affix.instanceId))
+  // 可被牺牲的填充词：非裂界，且为未知填充或 unwanted（绝不牺牲已达标的目标词）
+  const spares = deletePool.filter((affix) => affix.source === 'unknown' || unwantedIds.has(affix.instanceId))
   const edges: CraftActionEdge[] = []
 
   for (const target of analysis.missing) {
     if (target.source !== 'normal' && target.source !== 'any') continue
-    const hit = evaluatePoolHit(input.pools.normal, state, target)
+    // 在目标所在侧找一条可牺牲的填充词；移除它腾出空位后再新增目标 → 词缀总数守恒、状态合法
+    const victim = spares.find((affix) => affix.gen === target.gen)
+    if (!victim) continue
+    const base = removeAffix(state, victim.instanceId)
+    const hit = evaluatePoolHit(input.pools.normal, base, target)
     if (hit.chance <= 0) continue
     edges.push({
       step: {
         action: 'Chaos Orb',
         currencies: ['Chaos Orb'],
-        chance: hit.chance,
+        // 与 chaosEdges 口径一致：混沌随机删中这条填充词(1/deletePool) × 新增命中目标(hit)
+        chance: (1 / deletePool.length) * hit.chance,
         targetLabel: target.label,
-        formula: `${hit.targetWeight} / ${hit.totalWeight}`,
-        explanation: '保留破裂词缀，用混沌石反复替换非破裂词缀直到命中另一个目标',
+        formula: `(1 / ${deletePool.length}) * (${hit.targetWeight} / ${hit.totalWeight})`,
+        explanation: '保留裂界词缀，用混沌石移除一条非裂界填充词并按权重新增目标',
         warnings: hit.blockedReasons
       },
-      next: addTargetAffix(state, target, 'fractured-chaos')
+      next: addTargetAffix(base, target, 'fractured-chaos')
     })
   }
 
@@ -326,8 +336,6 @@ function essenceEdges(state: CraftItemState, input: CraftRouteInput): CraftActio
   return edges
 }
 
-const omenForCrystal = (gen: 'prefix' | 'suffix'): string => gen === 'prefix' ? 'Omen of Sinistral Crystallisation' : 'Omen of Dextral Crystallisation'
-
 function perfectEssenceEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
   if (state.rarity !== 'rare' || state.craftedUsed) return []
   const analysis = analyzeTargets(state, input.targets)
@@ -354,7 +362,7 @@ function perfectEssenceEdges(state: CraftItemState, input: CraftRouteInput): Cra
     edges.push({
       step: {
         action: essence.essenceName,
-        currencies: [essence.essenceName, omenForCrystal(target.gen)],
+        currencies: [essence.essenceName, OMEN_CRYSTAL[target.gen]],
         chance: 1,
         targetLabel: target.label,
         formula: '1',
@@ -519,7 +527,7 @@ function exaltFloorEdges(state: CraftItemState, input: CraftRouteInput): CraftAc
       if (hit.chance <= 0 || hit.chance >= 1) continue
       edges.push({
         step: {
-          action: variant.name, currencies: [variant.name, omenForExalt(target.gen)], chance: hit.chance,
+          action: variant.name, currencies: [variant.name, OMEN_EXALT[target.gen]], chance: hit.chance,
           targetLabel: target.label, formula: `${hit.targetWeight} / ${hit.totalWeight}`,
           explanation: `${variant.name === 'Perfect Exalted Orb' ? '完美' : '高阶'}崇高石只在高阶词缀池新增（mod 等级≥${variant.floor}），命中高 T 概率更高`,
           warnings: hit.blockedReasons

@@ -98,7 +98,8 @@ export interface PotApi {
     handoff(whisper: string | null): Promise<HandoffResult>
   }
   overlay: {
-    onState(cb: (state: unknown) => void): void
+    /** 注册状态监听，返回取消订阅函数（组件卸载时调用以防监听器泄漏） */
+    onState(cb: (state: unknown) => void): () => void
     hide(): void
   }
   history: {

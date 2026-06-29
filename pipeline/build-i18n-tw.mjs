@@ -12,11 +12,23 @@ const TW = 'src/renderer/src/i18n/locales/tw.ts'
 
 const convert = (OpenCC.Converter ?? OpenCC.default.Converter)({ from: 'cn', to: 'tw' })
 
-/** 抽出形如 'key': 'value' 的成对字面量（含转义） */
-const parsePairs = (src) =>
-  Object.fromEntries(
-    [...src.matchAll(/'((?:[^'\\]|\\.)*)':\s*'((?:[^'\\]|\\.)*)'/g)].map(([, k, v]) => [k, v])
-  )
+/**
+ * 逐行抽出 'key': 'value' 文案。相比旧的全局 matchAll：
+ *  - 不会跨行误匹配（旧正则会把头部注释块 + const 行匹配成一个垃圾 key，并截断首个真实 key）；
+ *  - 对无法识别的文案行直接抛错，杜绝「不匹配就静默丢条」导致漏译。
+ * 跳过注释 / 空行 / 大括号 / const|export 声明行；其余行必须是合法的 'key': 'value'。
+ */
+const parsePairs = (src) => {
+  const out = {}
+  src.split('\n').forEach((line, i) => {
+    const t = line.trim()
+    if (!t || t.startsWith('//') || t.startsWith('/*') || t.startsWith('*') || t === '}' || t.startsWith('const ') || t.startsWith('export ')) return
+    const m = t.match(/^'((?:[^'\\]|\\.)*)':\s*'((?:[^'\\]|\\.)*)',?$/)
+    if (!m) throw new Error(`build-i18n-tw: 第 ${i + 1} 行无法解析为 'key': 'value'，请检查文案格式：\n  ${line}`)
+    out[m[1]] = m[2]
+  })
+  return out
+}
 
 const cn = parsePairs(readFileSync(CN, 'utf8'))
 // 仅当 tw.ts 已是静态表时其值才有意义；动态旧版解析出的垃圾 key 不在 cn 中、自然忽略

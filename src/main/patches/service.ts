@@ -51,8 +51,9 @@ function loadRuntime(): PatchEntry[] {
 async function loadHtml(win: BrowserWindow, url: string): Promise<string> {
   await win.loadURL(url).catch(() => undefined) // 挑战中途可能中断导航，忽略
   const deadline = Date.now() + 25000
+  let ready = false
   while (Date.now() < deadline) {
-    const ready = await win.webContents
+    ready = await win.webContents
       .executeJavaScript(
         '!/just a moment|attention required|checking your browser/i.test(document.title || "") &&' +
           '(document.querySelector(\'a[href*="/forum/view-thread/"]\') != null || document.querySelector(".content") != null)'
@@ -61,6 +62,8 @@ async function loadHtml(win: BrowserWindow, url: string): Promise<string> {
     if (ready) break
     await new Promise((r) => setTimeout(r, 700))
   }
+  // 超时仍未就绪：拿到的是 Cloudflare 挑战页 → 明确抛错，避免把挑战页当正常内容解析成「0 新帖」
+  if (!ready) throw new Error('论坛页加载超时或被 Cloudflare 拦截，未能获取真实内容，请稍后重试')
   return win.webContents.executeJavaScript('document.documentElement.outerHTML')
 }
 
@@ -86,8 +89,16 @@ export async function translate(threadId: string, tool: TranslatorTool): Promise
   return { ...entry, htmlCn }
 }
 
-/** 增量刷新：隐藏窗口过 Cloudflare 抓列表页，新帖抓原文入运行时缓存；返回新帖数 */
-export async function refresh(): Promise<number> {
+/** 增量刷新（单飞）：并发调用复用同一次进行中的刷新，避免多开隐藏窗口竞争写运行时缓存 */
+let refreshInFlight: Promise<number> | null = null
+export function refresh(): Promise<number> {
+  if (refreshInFlight) return refreshInFlight
+  refreshInFlight = doRefresh().finally(() => { refreshInFlight = null })
+  return refreshInFlight
+}
+
+/** 隐藏窗口过 Cloudflare 抓列表页，新帖抓原文入运行时缓存；返回新帖数 */
+async function doRefresh(): Promise<number> {
   const win = new BrowserWindow({ show: false, webPreferences: { partition: PARTITION, images: false } })
   try {
     const list = parseList(await loadHtml(win, FORUM))

@@ -16,6 +16,7 @@
 import type { CraftItemState, CraftRouteInput, TargetAffixSpec } from './types'
 import type { SolEssence, SolSocket } from './index'
 import { evaluatePoolHit } from './pool'
+import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
 
 export const GUARANTEE_CURRENCY = {
   exalt: 'Exalted Orb',
@@ -28,9 +29,9 @@ export const GUARANTEE_CURRENCY = {
   fracture: 'Fracturing Orb',
   fracturedBase: 'Fractured Base (with target mod)',
   omenLight: 'Omen of Light',
-  // Sinistral=前缀(prefix)，Dextral=后缀(suffix)
-  omenExalt: { prefix: 'Omen of Sinistral Exaltation', suffix: 'Omen of Dextral Exaltation' },
-  omenCrystal: { prefix: 'Omen of Sinistral Crystallisation', suffix: 'Omen of Dextral Crystallisation' }
+  // 方向映射统一来自 ./omens（Sinistral=前缀, Dextral=后缀），避免与 propagators 漂移
+  omenExalt: OMEN_EXALT,
+  omenCrystal: OMEN_CRYSTAL
 }
 
 /** 分裂锚启用阈值：仅当崇高单次命中率低于此值（拼概率代价大）才考虑用分裂锁定 */
@@ -290,7 +291,7 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'essence',
       currencies: [essName, omen], chancePerTry: 1, expectedTries: 1, formula: '必出顶阶', certain: true,
-      note: `完美精髓保证顶阶词缀；配${x.t.gen === 'prefix' ? '左' : '右'}结晶预兆只删${x.t.gen === 'prefix' ? '前' : '后'}缀，保护已成型词缀。`
+      note: `完美精髓保证顶阶词缀；配${OMEN_HAND[x.t.gen]}结晶预兆只删${x.t.gen === 'prefix' ? '前' : '后'}缀，保护已成型词缀。`
     })
     bump(essName, 1); bump(omen, 1)
   }

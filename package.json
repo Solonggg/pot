@@ -12,9 +12,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
-    "dist:mac": "electron-vite build && electron-builder --mac --dir",
-    "dist:win": "electron-vite build && electron-builder --win --x64 --dir && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/apply-win-icon.ps1",
-    "dist": "electron-vite build && electron-builder --mac --win",
+    "check:data": "node pipeline/check-data-consistency.mjs",
+    "dist:mac": "npm run check:data && electron-vite build && electron-builder --mac --dir",
+    "dist:win": "npm run check:data && electron-vite build && electron-builder --win --x64 --dir && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/apply-win-icon.ps1",
+    "dist": "npm run check:data && electron-vite build && electron-builder --mac --win",
     "pipeline:lexicon": "node pipeline/build-lexicon/index.mjs",
     "pipeline:craft": "node pipeline/build-craft/index.mjs"
   },

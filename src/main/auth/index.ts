@@ -57,9 +57,15 @@ export async function status(): Promise<AuthStatus> {
   return { loggedIn: await verifyLoggedIn(load()) }
 }
 
-/** 调起登录窗；用户手动完成全部步骤，profile 确认登录成功后才抓 cookie */
+/** 调起登录窗（单飞）：已有登录窗时聚焦并复用同一 Promise，避免多次点击弹出多个窗口 */
+let activeLogin: Promise<AuthStatus> | null = null
+let loginWin: BrowserWindow | null = null
 function login(): Promise<AuthStatus> {
-  return new Promise((resolve) => {
+  if (activeLogin) {
+    if (loginWin && !loginWin.isDestroyed()) loginWin.focus()
+    return activeLogin
+  }
+  activeLogin = new Promise((resolve) => {
     const ses = session.fromPartition(PARTITION)
     const win = new BrowserWindow({
       width: 1040,
@@ -68,6 +74,7 @@ function login(): Promise<AuthStatus> {
       autoHideMenuBar: true,
       webPreferences: { partition: PARTITION }
     })
+    loginWin = win
     let done = false
     let checking = false
 
@@ -100,6 +107,8 @@ function login(): Promise<AuthStatus> {
 
     void win.loadURL(ENTRY_URL)
   })
+  void activeLogin.finally(() => { activeLogin = null; loginWin = null })
+  return activeLogin
 }
 
 async function logout(): Promise<AuthStatus> {

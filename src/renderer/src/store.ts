@@ -34,6 +34,14 @@ export type ViewKey =
 
 export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'mods', 'craftsim', 'atlas', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
 
+/** 稳定序列化：递归按 key 排序，使字段顺序不同但内容相同的 payload 得到相同字符串（用于历史去重） */
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value)
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
+  const obj = value as Record<string, unknown>
+  return `{${Object.keys(obj).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`
+}
+
 const POE2_LEAGUES = lexicon.leagues.filter((l) => l.realm === 'poe2')
 /** 最新赛季联盟：词库 leagues 中第一个 poe2 联盟即当前挑战赛季（默认查价 + 默认设置都用它） */
 export const LATEST_LEAGUE = POE2_LEAGUES[0]?.id ?? 'Standard'
@@ -198,7 +206,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       if (summary) {
         const entry = await window.pot.history.add({ league, payload, summary })
         set((s) => ({
-          history: [entry, ...s.history.filter((e) => e.id !== entry.id && JSON.stringify(e.payload) !== JSON.stringify(payload))].slice(0, 50)
+          history: [entry, ...s.history.filter((e) => e.id !== entry.id && stableStringify(e.payload) !== stableStringify(payload))].slice(0, 50)
         }))
       }
     } catch (err) {

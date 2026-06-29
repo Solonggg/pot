@@ -13,6 +13,7 @@ import {
   type PricesError,
   type PriceKind
 } from '@shared/prices'
+import { describeFetchError, fetchWithTimeout } from '../lib/http'
 
 const BASE = 'https://poe2scout.com/api'
 const REALM = 'poe2'
@@ -89,9 +90,9 @@ export class PricesClient {
   private async get(path: string): Promise<unknown> {
     let res: Response
     try {
-      res = await fetch(`${BASE}${path}`, { headers: { 'User-Agent': UA } })
+      res = await fetchWithTimeout(`${BASE}${path}`, { headers: { 'User-Agent': UA } })
     } catch (err) {
-      throw <PricesError>{ code: 'NETWORK', message: `网络错误：${(err as Error).message}` }
+      throw <PricesError>{ code: 'NETWORK', message: `网络错误：${describeFetchError(err)}` }
     }
     if (!res.ok) throw <PricesError>{ code: 'HTTP', message: `poe2scout 返回 ${res.status}` }
     return res.json()

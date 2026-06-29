@@ -26,7 +26,7 @@ export function OverlayRoot(): JSX.Element {
     document.body.classList.add('no-grain', 'overlay-mode') // 游戏内 GPU 敏感：禁噪点 + 透明背景
     // overlay 是独立窗口，store 默认简中；同步用户的显示语言偏好（settings 不可用则保持简中）
     window.pot.settings?.get?.().then((cfg) => cfg?.displayLang && useAppStore.setState({ lang: cfg.displayLang }))
-    window.pot.overlay.onState((s) => {
+    const offState = window.pot.overlay.onState((s) => {
       // 阶段消息增量合并（done 不携带 item 摘要，保留 searching 阶段的）
       setState((prev) => ({ ...prev, ...(s as OverlayState) }))
       setActiveIdx(0)
@@ -35,7 +35,10 @@ export function OverlayRoot(): JSX.Element {
       if (e.key === 'Escape') window.pot.overlay.hide()
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      offState()
+      window.removeEventListener('keydown', onKey)
+    }
   }, [])
 
   const items = state.result?.items ?? []

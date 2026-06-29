@@ -49,7 +49,11 @@ const api: PotApi = {
     handoff: (whisper: string | null) => ipcRenderer.invoke(IPC.gameHandoff, whisper)
   },
   overlay: {
-    onState: (cb) => ipcRenderer.on(IPC.overlayState, (_e, state) => cb(state)),
+    onState: (cb) => {
+      const handler = (_e: unknown, state: unknown): void => cb(state)
+      ipcRenderer.on(IPC.overlayState, handler)
+      return () => ipcRenderer.removeListener(IPC.overlayState, handler)
+    },
     hide: () => ipcRenderer.send(IPC.overlayHide)
   },
   history: {

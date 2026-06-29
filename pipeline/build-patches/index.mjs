@@ -19,10 +19,23 @@ const UA = 'pot/0.1'
 const FORUM = 'https://www.pathofexile.com/forum/view-forum/2212'
 const BASE = 'https://www.pathofexile.com'
 
-async function fetchText(url) {
-  const res = await fetch(url, { headers: { 'User-Agent': UA } })
-  if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`)
-  return res.text()
+async function fetchText(url, tries = 3) {
+  let lastErr
+  for (let i = 0; i < tries; i++) {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 30000) // 30s 超时，避免单页挂起卡死整批
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: ctrl.signal })
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`)
+      return await res.text()
+    } catch (err) {
+      lastErr = err
+      if (i < tries - 1) await new Promise((r) => setTimeout(r, 1000 * (i + 1))) // 线性退避后重试
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  throw lastErr
 }
 
 /** 首楼 HTML 清洗：白名单标签，其余剥离 */

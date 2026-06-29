@@ -47,4 +47,10 @@ describe('craft feasibility + reachability', () => {
   it('合法组合 feasibility.legal = true', () => {
     expect(craftFeasibility([T({ targetId: 'p|life' })], pools, 82).legal).toBe(true)
   })
+
+  it('exact 模式：池中无该 T 阶 → 不合法（旧实现把 exact 当 minimum 会误判可行）', () => {
+    const onlyT1: SolMod[] = [{ statId: 'life', family: 'Life', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 }]
+    const r = craftFeasibility([T({ targetId: 'p|life', tier: { mode: 'exact', tier: 2 } })], { ...pools, normal: onlyT1 }, 82)
+    expect(r.legal).toBe(false)
+  })
 })

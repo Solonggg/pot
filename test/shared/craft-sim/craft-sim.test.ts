@@ -39,6 +39,21 @@ describe('simulate', () => {
     expect(orbs(rHeavy)).toBeLessThan(orbs(rLight))
   })
 
+  it('chaosSpam 点金计数正确：首轮起手即达标 → 恰好 1 个点金、0 混沌（不重复计点金）', () => {
+    const input: SimInput = {
+      prefixPool: [{ family: 'Life', tier: 1, ilvl: 1, weight: 100 }],
+      suffixPool: [],
+      itemLevel: 100,
+      targets: [{ gen: 'prefix', family: 'Life' }],
+      method: 'chaosSpam', iterations: 50
+    }
+    // 恒定 rng=0.4：起手点金生成的 4 词缀必含唯一的 Life → 首轮直接达标，无需混沌
+    const r = simulate(input, () => 0.4)
+    expect(r.successRate).toBe(1)
+    expect(r.avgCurrency[CURRENCY.alchemy]).toBe(1)
+    expect(r.avgCurrency[CURRENCY.chaos] ?? 0).toBe(0)
+  })
+
   it('estimateCost：期望消耗 × 单价（崇高石计）求和，缺价上报', () => {
     const avg = { [CURRENCY.alchemy]: 2, [CURRENCY.exalted]: 5 }
     const { total, missing } = estimateCost(avg, { [CURRENCY.alchemy]: 0.1, [CURRENCY.exalted]: 1 })

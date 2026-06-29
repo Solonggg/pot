@@ -60,24 +60,39 @@ function createOverlayWindow(): BrowserWindow {
   return win
 }
 
-/** 模拟 Ctrl+C 后读剪贴板；darwin 调试模式直接读现有剪贴板 */
-function copyFromGame(): Promise<string> {
+/**
+ * 模拟 Ctrl+C 后读剪贴板；darwin 调试模式直接读现有剪贴板。
+ * win32 下先清空剪贴板再发 Ctrl+C，据「之后是否有内容」可靠区分
+ * 「复制成功（含重复复制同一物品）」与「复制失败（焦点不在游戏/非可复制对象）」；
+ * 真失败时还原用户原剪贴板，不误清空。changed=false 时调用方提示未捕获、不拿旧内容查价。
+ */
+function copyFromGame(): Promise<{ text: string; changed: boolean }> {
   return new Promise((resolve) => {
-    if (process.platform === 'win32') {
-      const before = clipboard.readText()
-      exec(
-        `powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('^c')"`,
-        () => {
-          setTimeout(() => {
-            const after = clipboard.readText()
-            resolve(after !== before ? after : after) // 内容未变也返回（可能复制了相同物品）
-          }, 180)
-        }
-      )
-    } else {
+    if (process.platform !== 'win32') {
       // macOS 调试：读用户已复制的文本（游戏不在 macOS）
-      resolve(clipboard.readText())
+      resolve({ text: clipboard.readText(), changed: true })
+      return
     }
+    const before = clipboard.readText()
+    clipboard.writeText('')
+    exec(
+      `powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('^c')"`,
+      () => {
+        let tries = 0
+        const poll = (): void => {
+          const after = clipboard.readText()
+          if (after) {
+            resolve({ text: after, changed: true })
+          } else if (++tries >= 5) {
+            clipboard.writeText(before) // 未捕获到内容 → 还原原剪贴板
+            resolve({ text: '', changed: false })
+          } else {
+            setTimeout(poll, 80) // Ctrl+C 可能略慢，最多轮询约 400ms
+          }
+        }
+        setTimeout(poll, 80)
+      }
+    )
   })
 }
 
@@ -85,7 +100,19 @@ function send(channel: string, payload: unknown): void {
   overlayWin?.webContents.send(channel, payload)
 }
 
+let priceCheckBusy = false
 async function triggerPriceCheck(trade: TradeClient): Promise<void> {
+  // 重入守卫：首次创建窗口有 ~400ms 异步间隙，快捷键连按会并发进入、重复建窗/重复查价
+  if (priceCheckBusy) return
+  priceCheckBusy = true
+  try {
+    await runPriceCheck(trade)
+  } finally {
+    priceCheckBusy = false
+  }
+}
+
+async function runPriceCheck(trade: TradeClient): Promise<void> {
   if (!overlayWin || overlayWin.isDestroyed()) {
     overlayWin = createOverlayWindow()
     // 等 renderer 挂载 onState 监听，否则首条消息丢失
@@ -99,7 +126,12 @@ async function triggerPriceCheck(trade: TradeClient): Promise<void> {
   overlayWin.showInactive() // 不抢游戏焦点
   send(IPC.overlayState, { phase: 'reading' })
 
-  const text = await copyFromGame()
+  const { text, changed } = await copyFromGame()
+  if (!changed) {
+    // Ctrl+C 未捕获到内容（焦点不在游戏等）→ 提示未捕获，绝不拿旧剪贴板对错误物品查价
+    send(IPC.overlayState, { phase: 'no-item' })
+    return
+  }
   const item = parseItemText(text)
   if (!item) {
     send(IPC.overlayState, { phase: 'no-item' })

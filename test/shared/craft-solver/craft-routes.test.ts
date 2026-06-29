@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   analyzeTargets,
   evaluatePoolHit,
+  GUARANTEE_CURRENCY,
   makeUnknownAffix,
   solveCraftRoutes,
   stateSignature,
@@ -355,6 +356,31 @@ describe('craft route additional propagators', () => {
   })
 })
 
+describe('定向预兆方向一致性（Sinistral=前缀 / Dextral=后缀）', () => {
+  // 取「单目标崇高路线」首步的通货列表，用于断言其携带的定向预兆
+  const exaltCurrenciesOf = (gen: 'prefix' | 'suffix', statId: string, family: string): string[] => {
+    const pool: SolMod[] = [{ statId, family, gen, tier: 1, ilvl: 1, weight: 100 }]
+    const t = target({ targetId: `${statId}-t1`, statId, family, gen, label: statId, tier: { mode: 'exact', tier: 1 } })
+    const result = solveCraftRoutes(
+      { state: baseState(), targets: [t], pools: { normal: pool, desecrated: [], essence: [], socket: [] } },
+      { topN: 8, maxDepth: 1 }
+    )
+    return result.routes.find((r) => r.steps[0]?.action === 'Exalted Orb')?.steps[0].currencies ?? []
+  }
+
+  it('崇高路线：前缀配 Sinistral，后缀配 Dextral', () => {
+    expect(exaltCurrenciesOf('prefix', 'life', 'Life')).toContain('Omen of Sinistral Exaltation')
+    expect(exaltCurrenciesOf('suffix', 'res', 'Resist')).toContain('Omen of Dextral Exaltation')
+  })
+
+  it('两套 API（solveCraftRoutes / GUARANTEE_CURRENCY）预兆方向一致', () => {
+    expect(GUARANTEE_CURRENCY.omenExalt.prefix).toBe('Omen of Sinistral Exaltation')
+    expect(GUARANTEE_CURRENCY.omenExalt.suffix).toBe('Omen of Dextral Exaltation')
+    expect(exaltCurrenciesOf('prefix', 'life', 'Life')).toContain(GUARANTEE_CURRENCY.omenExalt.prefix)
+    expect(exaltCurrenciesOf('suffix', 'res', 'Resist')).toContain(GUARANTEE_CURRENCY.omenExalt.suffix)
+  })
+})
+
 describe('craft route desecrate-fracture technique', () => {
   it('亵渎词缀不计入分裂池：3 普通 + 1 亵渎 → 分裂命中率 1/3', () => {
     const damageT1 = target({ targetId: 'damage-t1', statId: 'damage', family: 'Damage', gen: 'prefix', label: 'T1 伤害', tier: { mode: 'minimum', tier: 1 } })
@@ -378,5 +404,31 @@ describe('craft route desecrate-fracture technique', () => {
 
     const frac = result.routes.flatMap((r) => r.steps).find((s) => s.action === 'Fracturing Orb')
     expect(frac?.formula).toBe('1 / 3')
+  })
+})
+
+describe('chaosRefill 保留裂界词缀并守恒词缀数', () => {
+  it('混沌替换填充词时概率计入移除代价（含 (1/N) 因子），而非凭空净增词缀', () => {
+    const damage = target({ targetId: 'damage-t1', statId: 'damage', family: 'Damage', gen: 'prefix', label: 'dmg', tier: { mode: 'minimum', tier: 1 } })
+    const speed = target({ targetId: 'speed-t1', statId: 'speed', family: 'Speed', gen: 'suffix', label: 'spd', tier: { mode: 'minimum', tier: 1 } })
+    const pool: SolMod[] = [
+      { statId: 'damage', family: 'Damage', gen: 'prefix', tier: 1, ilvl: 80, weight: 50 },
+      { statId: 'speed', family: 'Speed', gen: 'suffix', tier: 1, ilvl: 80, weight: 400 },
+      { statId: 'res', family: 'Resist', gen: 'suffix', tier: 1, ilvl: 1, weight: 600 }
+    ]
+    const result = solveCraftRoutes({
+      state: baseState({
+        prefix: [affix({ instanceId: 'dmg', statId: 'damage', family: 'Damage', tier: 1, weight: 50, label: 'dmg' }), makeUnknownAffix('p2', 'prefix')],
+        suffix: [makeUnknownAffix('s1', 'suffix'), makeUnknownAffix('s2', 'suffix')]
+      }),
+      targets: [damage, speed],
+      pools: { normal: pool, desecrated: [], essence: [], socket: [] }
+    }, { topN: 5, maxDepth: 2 })
+
+    // 分裂锁定 damage 后，混沌洗 speed 的步骤应来自 chaosRefill（解释含「裂界」）
+    const chaos = result.routes.flatMap((r) => r.steps).find((s) => s.action === 'Chaos Orb' && s.explanation.includes('裂界'))
+    expect(chaos).toBeTruthy()
+    // 旧实现公式为纯 `400 / 1000`（凭空净增）；修复后必须含移除因子 (1 / N) *
+    expect(chaos!.formula).toMatch(/\(1 \/ \d+\) \* \(/)
   })
 })
