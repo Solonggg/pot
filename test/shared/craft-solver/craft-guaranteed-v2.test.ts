@@ -34,6 +34,24 @@ describe('保底方案 v2 · golden 决策结构', () => {
     expect(step?.note).toContain('垫词')
   })
 
+  // 三方验证(长杖黄金 case)据以修复的回归：socket 隔离 + 伪必成判定 + 该买别做结构判据
+  it('长杖类高难：镶嵌不冒充explicit、含高次崇高RNG不算必成、非商品基底也触发买建议', () => {
+    const normal = [
+      mod('crit', 'suffix', 1, 125, 73), mod('critm', 'suffix', 1, 125, 73),
+      mod('n1', 'suffix', 1, 1000, 80), mod('n2', 'suffix', 1, 1000, 80), mod('n3', 'suffix', 1, 1000, 80)
+    ]
+    // 符文池含与目标同 statId 的镶嵌项(模拟符文/魂核共享 statId)——但目标 source='any'，不应被当作镶嵌必成
+    const socket = [{ statId: 'crit', name: 'Soul Core of X' }]
+    const targets = [
+      T({ targetId: 's|crit', statId: 'crit', family: 'crit', gen: 'suffix', tier: { mode: 'exact', tier: 1 } }),
+      T({ targetId: 's|critm', statId: 'critm', family: 'critm', gen: 'suffix', tier: { mode: 'exact', tier: 1 } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Warstaff' }), targets, pools: pools({ normal, socket }) })
+    expect(p.steps.some((s) => s.method === 'socket')).toBe(false) // 镶嵌隔离：source≠socket 不走镶嵌
+    expect(p.guaranteed).toBe(false)                               // 含高次崇高 RNG → 非确定性必成
+    expect(p.buyAdvice?.kind).toBe('base')                        // 非商品基底高难 → base 买建议(不再只认戒指/腰带)
+  })
+
   it('case-001 灵魂非亵渎独占：只有结构性 desecrated-only 的词才占亵渎槽', () => {
     const normal = [
       mod('es', 'prefix', 1, 100), mod('spirit', 'prefix', 1, 100),

@@ -7,3 +7,4 @@ dist/
 pipeline/**/cache/
 .research/
 tools/
+.codex_external/

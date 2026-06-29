@@ -1,6 +1,6 @@
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteStep, TargetAffixSpec } from './types'
 import { analyzeTargets, makeUnknownAffix, tierMatches } from './state'
-import { evaluatePoolHit } from './pool'
+import { evaluatePoolHit, revealHitChance } from './pool'
 import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
 
 interface CraftActionEdge {
@@ -385,15 +385,17 @@ function desecrationEdges(state: CraftItemState, input: CraftRouteInput): CraftA
     if (!hasOpenSide(state, target.gen)) continue
     const hit = evaluatePoolHit(input.pools.desecrated, state, target)
     if (hit.chance <= 0) continue
+    // 灵魂之井每次揭示 3 条候选玩家选 1 → 命中率 ≈ 1-(1-单抽)³，而非单抽（design §2.6）
+    const reveal = revealHitChance(hit.chance)
     edges.push({
       step: {
         action: 'Abyssal Bone',
         currencies: ['Abyssal Bone'],
-        chance: hit.chance,
+        chance: reveal,
         targetLabel: target.label,
-        formula: `${hit.targetWeight} / ${hit.totalWeight}`,
-        explanation: '使用遗骨从亵渎池中揭示目标词缀',
-        warnings: ['亵渎概率基于当前 craft.json 词缀池近似，未完整模拟揭示和 Boss Omen。']
+        formula: `揭示3选1 ≈ 1-(1-${hit.targetWeight}/${hit.totalWeight})³`,
+        explanation: '遗骨亵渎在灵魂之井揭示3条候选玩家选1（命中率为社区逆向估算）',
+        warnings: ['亵渎权重为社区逆向估算，官方未公开；揭示算法按3选1近似，未建模骨头部位/Boss预兆。']
       },
       next: { ...addTargetAffix(state, target, 'desecrate', 'desecrated'), desecratedUsed: true }
     })

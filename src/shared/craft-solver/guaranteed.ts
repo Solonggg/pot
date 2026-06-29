@@ -15,7 +15,7 @@
  */
 import type { CraftItemState, CraftRouteInput, TargetAffixSpec } from './types'
 import type { SolEssence, SolSocket } from './index'
-import { evaluatePoolHit } from './pool'
+import { evaluatePoolHit, revealHitChance } from './pool'
 import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
 
 export const GUARANTEE_CURRENCY = {
@@ -57,6 +57,8 @@ export interface GuaranteedStep {
   formula: string
   /** 是否确定性必成（精髓 / 渎灵循环 / 镶嵌）；分裂/崇高为拼概率 */
   certain: boolean
+  /** 数据/机制可信度：real=机制被测试钉死且用真实权重；community=社区逆向估算(如亵渎揭示)；heuristic=启发式 */
+  confidence: 'real' | 'community' | 'heuristic'
   note?: string
 }
 
@@ -109,14 +111,19 @@ function structurallyInPool(mods: { statId: string | null; family: string; gen: 
   return mods.some((m) => (m.statId === t.statId || m.family === t.family) && m.gen === t.gen && m.ilvl <= itemLevel)
 }
 
+/** 完美崇高石 min_mod_level：进池的是 required_ilvl≥阈值的「所有 tier」(目标权重仍只算目标 tier)，
+ *  而非只留 tier===1。取参考实现配置 50(设计 §5 存疑：测试 fixture 用 75)。改正后分母含 ilvl≥50 的
+ *  所有高阶 tier，命中率更接近真实完美崇高(此前只缩 T1 系统性低估难度，评审-概率 §4)。 */
+const PERFECT_EXALT_MIN_LEVEL = 50
+
 function buildInfo(input: CraftRouteInput): TInfo[] {
   const { state, targets, pools } = input
-  const topPool = pools.normal.filter((m) => m.tier === 1)
+  const flooredPool = pools.normal.filter((m) => m.ilvl >= PERFECT_EXALT_MIN_LEVEL)
   return targets.map((t) => {
     const ctx = stateWithOthers(state, targets, t.targetId)
-    // 仅当目标"要求 T1"才缩到顶阶池；any 目标用全池，避免 p_ex 估计扭曲（评审 I1）
+    // 目标要求 T1 → 用完美崇高 min_mod_level 缩池(分母含 ilvl≥50 的所有 tier)；any 目标用全池避免扭曲
     const wantTop = t.tier.mode !== 'any' && (t.tier.tier ?? 0) === 1
-    const exaltPool = wantTop ? topPool : pools.normal
+    const exaltPool = wantTop ? flooredPool : pools.normal
     const ex = evaluatePoolHit(exaltPool, ctx, t)
     const des = evaluatePoolHit(pools.desecrated, ctx, t)
     // 结构性裸池判据（不带竞争状态），用于 desecOnly / fractureViable（评审 I2）
@@ -128,7 +135,9 @@ function buildInfo(input: CraftRouteInput): TInfo[] {
     const normalEss = t.tier.mode === 'any'
       ? (pools.essence.find((e) => !e.isPerfect && (e.statId === t.statId || (e.family != null && e.family === t.family)) && e.gen === t.gen) ?? null)
       : null
-    const socket = pools.socket.find((s) => s.statId === t.statId) ?? null
+    // 镶嵌严格隔离：符文/魂核是独立符文孔的固定词条(数值远低于 explicit T1，仅共享 statId)，
+    // 只能满足「明确要求镶嵌(source==='socket')」的目标，不能冒充 explicit 前后缀 T1 的必成(评审-机制 §1)。
+    const socket = t.source === 'socket' ? (pools.socket.find((s) => s.statId === t.statId) ?? null) : null
     const desecOnly = !inNormalPool && inDesecPool
     const fractureViable = inNormalPool && !perfectEss && !normalEss && !inDesecPool && ex.chance > 0 && ex.chance < FRACTURE_EX_THRESHOLD
     return {
@@ -156,7 +165,8 @@ function methodTries(x: TInfo, m: GuaranteeMethod, decoy: boolean): number {
     case 'socket':
       return 1
     case 'desecrate':
-      return x.p_des > 0 ? 1 / x.p_des : 1
+      // 灵魂之井每次揭示 3 条候选玩家选 1，命中率用 revealHitChance(单抽,3) 而非单抽
+      return x.p_des > 0 ? 1 / revealHitChance(x.p_des) : 1
     case 'fracture':
       return decoy ? 3 : 4 // 带垫词 1/3，无垫词 1/4
     case 'exalt':
@@ -247,7 +257,7 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'fracture',
       currencies, chancePerTry: 1 / tries, expectedTries: tries,
-      formula: decoy ? '1/3（亵渎垫词把可分裂候选保持在 3 条）' : '1/4（亵渎槽已占用，分裂无垫词）', certain: false,
+      formula: decoy ? '1/3（亵渎垫词把可分裂候选保持在 3 条）' : '1/4（亵渎槽已占用，分裂无垫词）', certain: false, confidence: 'real',
       note: decoy
         ? '先 roll/买出带目标词的底材 → 亵渎补一条不可分裂垫词凑满4 → 分裂石锁定（约 1/3）。锁错需弃材重来，故排最前。'
         : '亵渎槽已被 desecrated-only 词占用，分裂无垫词、命中率约 1/4；锁错需弃材重来，故排最前。'
@@ -264,22 +274,24 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'exalt',
       currencies: [x.exCur, omen], chancePerTry: x.p_ex, expectedTries: tries,
-      formula: `${x.exW} / ${x.exT}`, certain: false, note
+      formula: `${x.exW} / ${x.exT}`, certain: false, confidence: 'real', note
     })
     bump(x.exCur, tries); bump(omen, tries)
     if (tries > 1) bump(C.annul, tries - 1) // 加错词需剥离重试
   }
 
-  // —— 3) 亵渎循环（缩池必成，靠后）——
+  // —— 3) 亵渎循环（灵魂之井揭示3选1缩池必成，靠后）——
   for (const x of desecs) {
-    const tries = x.p_des > 0 ? 1 / x.p_des : 1
+    // 灵魂之井每次揭示 3 条候选玩家选 1 → 命中率 ≈ 1-(1-单抽)³，远高于单抽（design §2.6）
+    const pReveal = revealHitChance(x.p_des)
+    const tries = pReveal > 0 ? 1 / pReveal : 1
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'desecrate',
-      currencies: [C.bone, C.omenLight, C.annul], chancePerTry: x.p_des, expectedTries: tries,
-      formula: `${x.desW} / ${x.desT}`, certain: true,
+      currencies: [C.bone, C.omenLight, C.annul], chancePerTry: pReveal, expectedTries: tries,
+      formula: `揭示3选1 ≈ 1-(1-${x.desW}/${x.desT})³`, certain: true, confidence: 'community',
       note: x.desecOnly
-        ? '该词只能通过亵渎产出，必须占用亵渎槽。亵渎+解密 与 光明预兆+剥离石 交替循环必成（光明预兆只移除渎灵词）。'
-        : '亵渎+解密 与 光明预兆+剥离石 交替循环必出指定渎灵词（光明预兆只移除渎灵词，不伤其它词缀）。'
+        ? '该词只能通过亵渎产出，必须占用亵渎槽。灵魂之井每次揭示3条候选玩家选1（命中率为社区逆向估算），配光明预兆+剥离石交替循环必成。'
+        : '灵魂之井每次揭示3条候选玩家选1（命中率为社区逆向估算，官方未公开揭示算法），配光明预兆+剥离石只移除渎灵词，循环必出指定渎灵词。'
     })
     bump(C.bone, tries); bump(C.omenLight, Math.max(0, tries - 1)); bump(C.annul, Math.max(0, tries - 1))
   }
@@ -290,8 +302,8 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     const essName = x.perfectEss?.essenceName ?? C.perfectEssence
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'essence',
-      currencies: [essName, omen], chancePerTry: 1, expectedTries: 1, formula: '必出顶阶', certain: true,
-      note: `完美精髓保证顶阶词缀；配${OMEN_HAND[x.t.gen]}结晶预兆只删${x.t.gen === 'prefix' ? '前' : '后'}缀，保护已成型词缀。`
+      currencies: [essName, omen], chancePerTry: 1, expectedTries: 1, formula: '必出顶阶', certain: true, confidence: 'real',
+      note: `完美精髓在稀有装上删1条随机词缀+保证该顶阶词条（数值仍在范围内随机，可后续神圣石微调）；配${OMEN_HAND[x.t.gen]}结晶预兆把删除定向到${x.t.gen === 'prefix' ? '前' : '后'}缀，保护已成型词缀。`
     })
     bump(essName, 1); bump(omen, 1)
   }
@@ -301,8 +313,8 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     const essName = x.normalEss?.essenceName ?? '普通精髓'
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'normal-essence',
-      currencies: [essName], chancePerTry: 1, expectedTries: 1, formula: '必出（不保证 T 阶）', certain: true,
-      note: '普通精髓在魔法装上必出该词缀并升为稀有（不保证 T 阶），比完美精髓便宜。'
+      currencies: [essName], chancePerTry: 1, expectedTries: 1, formula: '必出（不保证 T 阶）', certain: true, confidence: 'real',
+      note: '普通精髓只能用于魔法装：升为稀有并保证该词缀出现（不保证 T 阶），比完美精髓便宜。'
     })
     bump(essName, 1)
   }
@@ -312,33 +324,47 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     const name = x.socket?.name ?? '符文/魂核'
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'socket',
-      currencies: [name], chancePerTry: 1, expectedTries: 1, formula: '镶嵌必成', certain: true,
+      currencies: [name], chancePerTry: 1, expectedTries: 1, formula: '镶嵌必成', certain: true, confidence: 'real',
       note: '符文/魂核镶嵌确定性添加，不占前后缀位。'
     })
     bump(name, 1)
   }
 
   // —— 买别做（启发式提示，独立字段，绝不进 steps）——
-  // 注：normal-essence 视为弱锚（只锚 1 条、不保 T），故"仅普通精髓+崇高"仍可触发买建议（设计 §6.3）。
-  // baseCode 按展示名启发式匹配（'Ring'/'Belt'），接入结构化 itemClass 后可更稳。
   let buyAdvice: BuyAdvice | undefined
+  const highRngTargets = exalts.filter((x) => 1 / x.p_ex > LOW_HIT_TRIES).length // 期望次数超阈值的崇高 RNG 目标
+  const unreachable = targets.length - reachable // 无任何途径的目标
+  const strongAnchor = fractures.length + desecs.length + perfectEssences.length + sockets.length + normalEssences.length
   const commodity = /ring|belt|戒指|腰带/i.test(state.baseCode)
-  const strongAnchor = fractures.length + desecs.length + perfectEssences.length + sockets.length
-  if (commodity && targets.length >= 2 && strongAnchor === 0 && exalts.length >= 2) {
+  // 难度判据(任何基底)：高风险锚 = 高次崇高 RNG + 分裂(锁错弃整材) + 不可达；累计 ≥2 或有不可达 → 该买
+  // (长杖 6T1 这类「分裂锚最难词 + 多条高次崇高」最该提示，评审三方一致)
+  const riskyCount = highRngTargets + fractures.length + unreachable
+  const tooHard = riskyCount >= 2 || unreachable > 0
+  // 商品供给判据：戒指/腰带这类高供给基底 + 无强确定锚 + 多个崇高目标 → 市场成品多，买更划算(保留 §6.3 原意)
+  const commoditySupply = commodity && strongAnchor === 0 && exalts.length >= 2
+  if (targets.length >= 2 && (tooHard || commoditySupply)) {
     buyAdvice = {
-      kind: 'product', confidence: 'heuristic',
-      reason: '该基底（戒指/腰带）确定性锚少（仅 1 制造槽），其余只能崇高拼概率，而市场带齐这些词的成品供给大——通常直接买成品比自己做更划算。未接入物价，仅按词缀难度提示。'
+      kind: commodity ? 'product' : 'base', confidence: 'heuristic',
+      reason: tooHard
+        ? `有 ${riskyCount} 条目标只能靠高次崇高 RNG / 分裂锚(锁错弃材) / 无确定途径（确定性锚位有限：制造槽×1、亵渎槽×1，精髓还受同组+稀有度门槛约束），期望成本高、尾部风险大——直接买成品 / 买已带难词(分裂锁定)的底材更划算。未接入物价，仅按词缀难度提示。`
+        : `该基底（戒指/腰带）确定性锚少（仅 1 制造槽），其余只能崇高拼概率，而市场带齐这些词的成品供给大——通常直接买成品比自己做更划算。未接入物价，仅按词缀难度提示。`
     }
   }
 
+  // 高次崇高 RNG 步骤(期望超阈值)：实战不可接受、几何分布尾部风险大，不算"必成"；低次拼概率仍算"给足通货可成"
+  const hardRng = steps.filter((s) => !s.certain && s.expectedTries > LOW_HIT_TRIES)
+  const isGuaranteed = reachable === targets.length && targets.length > 0 && hardRng.length === 0
   if (reachable > 0) {
-    notes.unshift('卡住物品等级屏蔽低阶废词；风险排序：分裂锚→崇高RNG→亵渎→精髓（不确定的先做，早失败弃材代价小）。')
+    notes.unshift(isGuaranteed
+      ? '给足通货可成：每个目标都有确定性或低次拼概率途径。风险排序：分裂锚→崇高RNG→亵渎→精髓（不确定的先做，早失败弃材代价小）。'
+      : `⚠ 非确定性必成：有 ${hardRng.length} 条目标只能靠高次崇高 RNG(期望>${LOW_HIT_TRIES}次)，「期望次数」只是平均值、运气差会显著超出，且崇高填槽需配湮灭剥离（可能误删已成型词）。高难目标请优先参考「该买别做」。`)
     notes.push('全部命中后用神圣石在数值范围内微调到理想值（0.5 神圣石仍为范围内均匀重 roll，不改 tier）。')
   }
 
   return {
     steps,
-    guaranteed: reachable === targets.length && targets.length > 0,
+    // 真·必成 = 每个目标达成 且 无高次崇高 RNG 步骤(低次拼概率仍算"给足通货可成")
+    guaranteed: isGuaranteed,
     reachable,
     total: targets.length,
     currency,

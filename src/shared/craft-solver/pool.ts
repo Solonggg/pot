@@ -39,6 +39,18 @@ export function targetWeightForTier(mods: SolMod[], target: TargetAffixSpec): { 
   }
 }
 
+/**
+ * 亵渎「灵魂之井(Well of Souls)」揭示机制：每次亵渎揭示 `choices` 条候选词缀，玩家从中选 1。
+ * 因此命中目标的概率不是单抽 p，而是「揭示 choices 条里至少出现一条目标」。
+ * 池足够大时按独立近似：1-(1-p)^choices。choices 默认 3(PoE2 0.5，社区逆向，详见 design §2.6)。
+ * 注：这是社区逆向的近似值(官方未公开揭示算法)，调用方应以「估算」呈现，不可当精确概率。
+ */
+export function revealHitChance(singleHit: number, choices = 3): number {
+  if (singleHit <= 0) return 0
+  if (singleHit >= 1) return 1
+  return 1 - Math.pow(1 - singleHit, choices)
+}
+
 export function evaluatePoolHit(mods: SolMod[], state: CraftItemState, target: TargetAffixSpec): PoolHit {
   const blockedReasons: string[] = []
   const occupied = occupiedFamilies(state)
