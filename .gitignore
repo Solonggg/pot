@@ -6,3 +6,4 @@ dist/
 .idea/
 pipeline/**/cache/
 .research/
+tools/

@@ -1,0 +1,137 @@
+/**
+ * golden 用例：把 5 个经典 case 的「决策结构」固化为回归测试（不依赖精确成本）。
+ * 对应 doc/specs/做装样例集/candidate-cases.md + 决策模型 v2.1（两轮子agent评审后）。
+ */
+import { describe, expect, it } from 'vitest'
+import {
+  solveGuaranteedPlan,
+  type CraftItemState,
+  type CraftRoutePools,
+  type TargetAffixSpec,
+  type SolMod,
+  type SolEssence
+} from '@shared/craft-solver'
+
+const item = (over: Partial<CraftItemState> = {}): CraftItemState => ({
+  baseCode: 'Body Armour', itemLevel: 82, rarity: 'normal', corrupted: false,
+  prefix: [], suffix: [], sockets: [], craftedUsed: false, desecratedUsed: false, ...over
+})
+const T = (o: Partial<TargetAffixSpec>): TargetAffixSpec => ({
+  targetId: 't', statId: 's', family: 'F', gen: 'prefix', label: 'x',
+  tier: { mode: 'minimum', tier: 1 }, source: 'any', required: true, ...o
+})
+const pools = (o: Partial<CraftRoutePools> = {}): CraftRoutePools => ({ normal: [], desecrated: [], essence: [], socket: [], ...o })
+const mod = (statId: string, gen: 'prefix' | 'suffix', tier: number, weight: number, ilvl = 80): SolMod => ({ statId, family: statId, gen, tier, ilvl, weight })
+const methodOf = (p: ReturnType<typeof solveGuaranteedPlan>, id: string): string | undefined => p.steps.find((s) => s.targetId === id)?.method
+
+describe('保底方案 v2 · golden 决策结构', () => {
+  it('case-002 +3技能项链：无精髓无亵渎、崇高命中率极低的高价值词 → 分裂锚定', () => {
+    const normal = [mod('spell3', 'prefix', 1, 1), mod('filler', 'prefix', 1, 10000)]
+    const targets = [T({ targetId: 'p|spell3', statId: 'spell3', family: 'spell3', gen: 'prefix', tier: { mode: 'exact', tier: 1 } })]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Amulet' }), targets, pools: pools({ normal }) })
+    const step = p.steps.find((s) => s.targetId === 'p|spell3')
+    expect(step?.method).toBe('fracture')
+    expect(step?.note).toContain('垫词')
+  })
+
+  it('case-001 灵魂非亵渎独占：只有结构性 desecrated-only 的词才占亵渎槽', () => {
+    const normal = [
+      mod('es', 'prefix', 1, 100), mod('spirit', 'prefix', 1, 100),
+      mod('noiseP', 'prefix', 1, 100), mod('resA', 'suffix', 1, 100), mod('noiseS', 'suffix', 1, 100)
+    ]
+    const desecrated = [mod('ulaman', 'prefix', 1, 50), mod('spirit', 'prefix', 1, 50)] // ulaman 只在亵渎池；spirit 两池都有
+    const essence: SolEssence[] = [{ statId: 'es', gen: 'prefix', essenceName: 'Perfect Essence of Enhancement', isPerfect: true, removes: true, family: 'es' }]
+    const targets = [
+      T({ targetId: 'p|es', statId: 'es', family: 'es', gen: 'prefix', tier: { mode: 'minimum', tier: 1 } }),
+      T({ targetId: 'p|ulaman', statId: 'ulaman', family: 'ulaman', gen: 'prefix', tier: { mode: 'any' } }),
+      T({ targetId: 'p|spirit', statId: 'spirit', family: 'spirit', gen: 'prefix', tier: { mode: 'any' } }),
+      T({ targetId: 's|resA', statId: 'resA', family: 'resA', gen: 'suffix', tier: { mode: 'any' } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Body Armour' }), targets, pools: pools({ normal, desecrated, essence }) })
+    expect(methodOf(p, 'p|ulaman')).toBe('desecrate') // 结构 desecrated-only 拿到唯一亵渎槽
+    expect(methodOf(p, 'p|spirit')).toBe('exalt')      // 灵魂在 normal 池 → 不强占亵渎槽
+    expect(methodOf(p, 'p|es')).toBe('essence')        // 完美精髓锚（method 名保留 'essence'）
+    expect(p.reachable).toBe(4)
+  })
+
+  it('case-004 戒指纯抗 → buyAdvice(product) 且不进 steps', () => {
+    const normal = [mod('res1', 'suffix', 1, 100), mod('res2', 'suffix', 1, 100), mod('noise', 'suffix', 1, 300)]
+    const targets = [
+      T({ targetId: 's|res1', statId: 'res1', family: 'res1', gen: 'suffix', tier: { mode: 'any' } }),
+      T({ targetId: 's|res2', statId: 'res2', family: 'res2', gen: 'suffix', tier: { mode: 'any' } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Ring' }), targets, pools: pools({ normal }) })
+    expect(p.buyAdvice?.kind).toBe('product')
+    expect(p.buyAdvice?.confidence).toBe('heuristic')
+    expect(p.steps.length).toBe(2)
+    expect(p.steps.every((s) => s.method === 'exalt')).toBe(true)
+  })
+
+  it('非商品基底（胸甲）即使纯崇高也不给买建议', () => {
+    const normal = [mod('res1', 'suffix', 1, 100), mod('res2', 'suffix', 1, 100), mod('noise', 'suffix', 1, 300)]
+    const targets = [
+      T({ targetId: 's|res1', statId: 'res1', family: 'res1', gen: 'suffix', tier: { mode: 'any' } }),
+      T({ targetId: 's|res2', statId: 'res2', family: 'res2', gen: 'suffix', tier: { mode: 'any' } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Body Armour' }), targets, pools: pools({ normal }) })
+    expect(p.buyAdvice).toBe(undefined)
+  })
+
+  it('case-005 普通精髓只用于不限 T 阶的目标', () => {
+    const normal = [mod('def', 'prefix', 1, 100), mod('def2', 'prefix', 1, 100), mod('noise', 'prefix', 1, 500)]
+    const essence: SolEssence[] = [
+      { statId: 'def', gen: 'prefix', essenceName: 'Essence of Enhancement', isPerfect: false, removes: false, family: 'def' },
+      { statId: 'def2', gen: 'prefix', essenceName: 'Essence of X', isPerfect: false, removes: false, family: 'def2' }
+    ]
+    const targets = [
+      T({ targetId: 'p|def', statId: 'def', family: 'def', gen: 'prefix', tier: { mode: 'any' } }),
+      T({ targetId: 'p|def2', statId: 'def2', family: 'def2', gen: 'prefix', tier: { mode: 'minimum', tier: 1 } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Helmet' }), targets, pools: pools({ normal, essence }) })
+    expect(methodOf(p, 'p|def')).toBe('normal-essence')      // 不限 T → 普通精髓必出
+    expect(methodOf(p, 'p|def2')).not.toBe('normal-essence') // 限定 T → 普通精髓不保 T，不能用
+  })
+
+  it('已腐化 → 短路、不保底', () => {
+    const p = solveGuaranteedPlan({ state: item({ corrupted: true }), targets: [T({})], pools: pools({ normal: [mod('s', 'prefix', 1, 100)] }) })
+    expect(p.guaranteed).toBe(false)
+    expect(p.steps.length).toBe(0)
+    expect(p.notes.some((n) => n.includes('腐化'))).toBe(true)
+  })
+
+  it('desecrated-only 与分裂锚可共存：亵渎槽给专属词，分裂走无垫词(1/4)', () => {
+    const normal = [mod('lock', 'prefix', 1, 1), mod('fillerP', 'prefix', 1, 10000)] // lock 命中极低 → 分裂
+    const desecrated = [mod('ulaman', 'suffix', 1, 50)] // ulaman 只在亵渎池 → 结构 desecrated-only
+    const targets = [
+      T({ targetId: 'p|lock', statId: 'lock', family: 'lock', gen: 'prefix', tier: { mode: 'exact', tier: 1 } }),
+      T({ targetId: 's|ulaman', statId: 'ulaman', family: 'ulaman', gen: 'suffix', tier: { mode: 'any' } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Amulet' }), targets, pools: pools({ normal, desecrated }) })
+    expect(methodOf(p, 's|ulaman')).toBe('desecrate') // 专属词占亵渎槽
+    expect(methodOf(p, 'p|lock')).toBe('fracture')     // 分裂仍可做（无垫词）
+    expect(p.reachable).toBe(2)
+    const frac = p.steps.find((s) => s.method === 'fracture')
+    expect(frac?.expectedTries).toBe(4) // 无垫词 → 1/4
+  })
+
+  it('any 目标低命中也能触发分裂锚（wantTop 不再误缩池）', () => {
+    const normal = [mod('rare', 'prefix', 3, 1), mod('big', 'prefix', 1, 10000)]
+    const targets = [T({ targetId: 'p|rare', statId: 'rare', family: 'rare', gen: 'prefix', tier: { mode: 'any' } })]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Amulet' }), targets, pools: pools({ normal }) })
+    expect(methodOf(p, 'p|rare')).toBe('fracture')
+  })
+
+  it('风险排序：分裂锚排在崇高 RNG 之前', () => {
+    const normal = [
+      mod('lock', 'prefix', 1, 1), mod('fillerP', 'prefix', 1, 10000), // lock: 极低命中 → 分裂锚
+      mod('rngS', 'suffix', 1, 100), mod('fillerS', 'suffix', 1, 100) // rngS: 普通崇高
+    ]
+    const targets = [
+      T({ targetId: 'p|lock', statId: 'lock', family: 'lock', gen: 'prefix', tier: { mode: 'exact', tier: 1 } }),
+      T({ targetId: 's|rngS', statId: 'rngS', family: 'rngS', gen: 'suffix', tier: { mode: 'any' } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Amulet' }), targets, pools: pools({ normal }) })
+    expect(p.steps[0].method).toBe('fracture')
+    expect(p.steps.some((s) => s.method === 'exalt')).toBe(true)
+  })
+})

@@ -211,3 +211,30 @@ pipeline/build-craft/index.mjs           # 从 poe2db 抓词缀 → craft.json�
 
 ### 署名
 权重/机制数据源自社区逆向（Prohibited Library / Craft of Exile）经 POE2-PathOfCrafting 整理；原始数据 gitignore（`.research/`），仅衍生 `craft-weights.json` 入库。
+
+---
+
+## 附录 H：保底方案 solveGuaranteedPlan v2（2026-06-29，做装样例集驱动 + 双子agent评审）
+
+### 背景
+从「做装样例集」（`doc/specs/做装样例集/`，5 个 0.5 经典 case）反推决策逻辑，发现 v1 的锚定方式只有 {完美精髓, 亵渎, 崇高RNG}，缺 {普通精髓, 分裂锁定, 镶嵌, 该买别做}，且双槽分配是两步独立贪心会抢槽。设计见 `doc/specs/20260629做装推荐决策模型/design.md`。
+
+### v2 变更（`src/shared/craft-solver/guaranteed.ts`）
+- **锚定方式扩到 6 种**：`socket / essence(完美) / normal-essence(普通,蓝→金,仅不限T阶) / desecrate / fracture(分裂锁定) / exalt`。
+- **双槽+分裂三维小范围穷举**（`allocate`）：枚举「制造槽 × 亵渎槽 × 分裂」所有合法组合，取「可达数最大→总期望最小」，替代两步贪心，避免抢槽把 desecrated-only 目标挤进 RNG。
+- **desecrated-only 结构判据**：词在 normal 裸池不存在、仅在亵渎池（不用竞争池 p_ex===0，避免 family 占用假阳性）。灵魂(Spirit) 在 normal 池 → **不是** desecrated-only。
+- **分裂锚与亵渎槽耦合**：亵渎槽空闲→分裂用垫词(1/3) 并占该槽；亵渎槽被占→分裂无垫词(1/4)，二者可共存。垫词成本按弃材次数计。
+- **该买别做**：`GuaranteedPlan.buyAdvice` 独立字段（不进 steps），启发式（commodity 基底 + 弱确定性 + ≥2 RNG），`confidence:'heuristic'`，待接 prices 增强。
+- **风险序**：分裂锚(弃材最重)→崇高RNG(p_ex升序)→亵渎→精髓/镶嵌。
+- **0.5 勘误已并入**：完美精髓 Sorcery 为前缀+左结晶预兆、+5 限长杖；神圣石**未改**（范围内均匀重 roll）；method 字面量保留 `'essence'` 给完美精髓护回归。
+
+### 测试环境（重要，本环境与旧沙箱不同）
+- 官方 vitest 仍因缺 `@rollup/rollup-linux-arm64-gnu`（npm registry 403）跑不起来。
+- **新建离线测试臺 `tools/`（已 gitignore，不入库）**：`tools/run.cjs` 用 `typescript.transpileModule` 即时转译 + 解析 `@shared/@main/@` 别名 + `vitest` 垫片。用法：`node tools/run.cjs test/shared/craft-solver`。
+- **本环境挂载镜像一致**（已实测）：Edit/Write 改已存在文件后 bash 立即可见，旧交接 §6.2 的"截断"约束在此不适用，可直接改源码再 bash 跑测试。
+- 基线：`craft-solver` 56 项（原 49 + 新 golden 9，`craft-guaranteed-v2.test.ts`）+ craft-sim/craft-model = **84 项全绿**，`tsc` web/node exit 0。
+
+### 待续（下一步价值最高）
+1. 用户填 `做装样例集/candidate-cases.md` 的 🔴 真实成本 → 把结构断言升级为成本断言。
+2. UI（CraftSimView）渲染 `buyAdvice` + 新增的 fracture/normal-essence/socket 步骤文案与图标。
+3. perfectEss 加"顶阶是否真满足 target.tier"校验；接 prices 做"真买vs真做"。
