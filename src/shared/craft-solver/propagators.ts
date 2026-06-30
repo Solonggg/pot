@@ -101,7 +101,8 @@ function exaltEdges(state: CraftItemState, input: CraftRouteInput): CraftActionE
         targetLabel: target.label,
         formula: `${hit.targetWeight} / ${hit.totalWeight}`,
         explanation: `崇高石配${OMEN_HAND[target.gen]}手定向预兆，只在${target.gen === 'prefix' ? '前缀' : '后缀'}侧按权重新增目标`,
-        warnings: hit.blockedReasons
+        warnings: hit.blockedReasons,
+        gen: target.gen
       },
       next: addTargetAffix(state, target, 'exalt')
     })
@@ -532,7 +533,7 @@ function exaltFloorEdges(state: CraftItemState, input: CraftRouteInput): CraftAc
           action: variant.name, currencies: [variant.name, OMEN_EXALT[target.gen]], chance: hit.chance,
           targetLabel: target.label, formula: `${hit.targetWeight} / ${hit.totalWeight}`,
           explanation: `${variant.name === 'Perfect Exalted Orb' ? '完美' : '高阶'}崇高石只在高阶词缀池新增（mod 等级≥${variant.floor}），命中高 T 概率更高`,
-          warnings: hit.blockedReasons
+          warnings: hit.blockedReasons, gen: target.gen
         },
         next: addTargetAffix(state, target, 'exalt')
       })

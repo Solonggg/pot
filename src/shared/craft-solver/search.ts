@@ -8,6 +8,7 @@ import type {
 } from './types'
 import { analyzeTargets, stateSignature } from './state'
 import { propagateCraftActions } from './propagators'
+import { expectedVisits, type MarkovStep } from './markov'
 
 interface SearchNode {
   state: CraftItemState
@@ -17,10 +18,21 @@ interface SearchNode {
 }
 
 function currencyUse(steps: CraftRouteStep[]): Record<string, number> {
+  // 用吸收马尔可夫链算每步期望执行次数(design §6.4 / §11.4 #1)：崇高类加词步(带 gen)失败配剥离会随机
+  // 误删同侧已成型的更早加词目标 → 退回重做。无 gen 的步退化为 1/chance，与旧 Σ1/p 完全一致。
+  const chain: MarkovStep[] = steps.map((step, i) => {
+    const p = Math.max(step.chance, 0.000001)
+    if (!step.gen) return { successProb: p }
+    let prior = 0
+    let last = -1
+    for (let j = 0; j < i; j++) if (steps[j].gen === step.gen) { prior++; last = j }
+    return prior > 0 ? { successProb: p, degradeTo: last, degradeProb: prior / (prior + 1) } : { successProb: p }
+  })
+  const visits = expectedVisits(chain)
   const out: Record<string, number> = {}
-  for (const step of steps) {
-    for (const currency of step.currencies) out[currency] = (out[currency] ?? 0) + 1 / Math.max(step.chance, 0.000001)
-  }
+  steps.forEach((step, i) => {
+    for (const currency of step.currencies) out[currency] = (out[currency] ?? 0) + visits[i]
+  })
   return out
 }
 

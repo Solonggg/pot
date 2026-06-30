@@ -382,6 +382,32 @@ describe('定向预兆方向一致性（Sinistral=前缀 / Dextral=后缀）', (
   })
 })
 
+describe('search markov 误删惩罚（§11.4 #1）', () => {
+  it('同侧两步崇高路线：崇高石用量计入剥离误删退化，高于朴素 Σ1/p', () => {
+    const pool: SolMod[] = [
+      { statId: 'a', family: 'A', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 },
+      { statId: 'b', family: 'B', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 },
+      { statId: 'noise', family: 'N', gen: 'prefix', tier: 1, ilvl: 80, weight: 300 }
+    ]
+    const targets = [
+      target({ targetId: 'a', statId: 'a', family: 'A', gen: 'prefix', tier: { mode: 'exact', tier: 1 } }),
+      target({ targetId: 'b', statId: 'b', family: 'B', gen: 'prefix', tier: { mode: 'exact', tier: 1 } })
+    ]
+    const result = solveCraftRoutes(
+      { state: baseState(), targets, pools: { normal: pool, desecrated: [], essence: [], socket: [] } },
+      { topN: 30, maxDepth: 3 }
+    )
+    // 一条同侧两步、均为崇高类加词(带 gen)的路线
+    const twoExalt = result.routes.find((r) => r.steps.length === 2 && r.steps.every((s) => s.gen === 'prefix'))
+    expect(twoExalt).toBeTruthy()
+    const naive = twoExalt!.steps.reduce((sum, s) => sum + 1 / s.chance, 0)
+    // 崇高石(每步 currencies[0])总用量：markov 计入第二步剥离误删第一步成型词 → 明显高于朴素
+    const orbKeys = new Set(twoExalt!.steps.map((s) => s.currencies[0]))
+    const orbTotal = [...orbKeys].reduce((sum, k) => sum + (twoExalt!.currency[k] ?? 0), 0)
+    expect(orbTotal).toBeGreaterThan(naive * 1.3)
+  })
+})
+
 describe('craft route desecrate-fracture technique', () => {
   it('亵渎词缀不计入分裂池：3 普通 + 1 亵渎 → 分裂命中率 1/3', () => {
     const damageT1 = target({ targetId: 'damage-t1', statId: 'damage', family: 'Damage', gen: 'prefix', label: 'T1 伤害', tier: { mode: 'minimum', tier: 1 } })

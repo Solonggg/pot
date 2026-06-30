@@ -92,6 +92,8 @@ export interface CraftRouteStep {
   formula: string
   explanation: string
   warnings: string[]
+  /** RNG 加词步所在侧（仅崇高类加词步标注）：供 markov 误删惩罚判定同侧已成型词，缺省=非加词步不参与退化 */
+  gen?: Gen
 }
 
 export interface CraftRoute {
