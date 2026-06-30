@@ -27,6 +27,7 @@ export type {
   CraftRouteStep
 } from './types'
 export { propagateCraftActions } from './propagators'
+export { expectedVisits, type MarkovStep } from './markov'
 export { solveCraftRoutes } from './search'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
 export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type GuaranteedStep, type GuaranteeMethod, type BuyAdvice } from './guaranteed'
