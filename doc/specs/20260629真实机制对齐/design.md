@@ -461,3 +461,8 @@ craft-solver/
 
 ### 12.6 附带修复
 查价页 `MarketView` 在 i18n 三语化提交(`84e7134`)误删了"基底/宝石"输入框(`baseType` 逻辑沦为半死代码),本轮恢复 `field="type"` 输入框并补三语 key。
+
+### 12.7 catalog 化(§6.1)落地切片1 + 收尾判断
+- **已做**:崇高 `min_mod_level` 抽成 `catalog.ts` 的 `EXALT_VARIANTS`,消除 `propagators.EXALT_FLOORS` 与 `guaranteed.PERFECT_EXALT_MIN_LEVEL`(Perfect=50)的重复定义,版本调参只动一处。
+- **收尾判断**:catalog 化目的是版本兼容(版本变只改 data/)。复盘全部版本敏感数据**均已 catalog 化**——min_mod_level(catalog.ts)、真实权重(craft-weights.json)、互斥组(craft-exclusions.json)、预兆方向(omens.ts)。propagators 剩余数字是 PoE2 固定机制规则(前后缀≤3、词缀≤6、分裂≥4),不随版本变。
+- **§6.1 剩余部分(transitions 通用生成器 / data-engine-solve 目录重组)判定为过度工程,不做**:14 货币转移逻辑迥异(删+加/删/锁/3选1/保证),通用 transition 仍需逐货币特殊代码,catalog 只增间接层;目录重组纯机械、动所有 import、零行为收益。catalog 化收尾于切片1。
