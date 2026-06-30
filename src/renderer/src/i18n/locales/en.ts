@@ -396,7 +396,7 @@ const en: Record<string, string> = {
   'craftsim.oddsMid': 'Moderate · est.',
   'craftsim.oddsHigh': 'Hard · est.',
   'craftsim.oddsExtreme': 'Extreme · est.',
-  'craftsim.oddsEstimateNote': 'Perfect Exalt min_mod_level (50/75 unsettled) — absolute odds unreliable, showing relative difficulty only',
+  'craftsim.oddsEstimateNote': 'Expected tries account for annul mis-delete degradation and can blow up on bad luck — showing relative difficulty only (per-try chance itself is reliable)',
   'craftsim.costPlusEst': '+est.',
   'craftsim.costEstOnly': 'est.',
   'craftsim.costEstNote': 'Includes Perfect Exalt (min_level unsettled) steps — absolute cost unreliable, only the confirmed part is counted',

@@ -6,7 +6,7 @@
 
 /**
  * 崇高石变体的 min_mod_level（高阶池下限：只在 required_ilvl ≥ 此值的高阶词缀池新增）。
- * §5 存疑：Perfect 实现配置=50、测试 fixture=75，暂取 50；确认后只改此处。
+ * 已确认(currency_configs.json @ POE2-PathOfCrafting)：Perfect=50；测试 fixture 的 75 是夹具非机制真值(design §13)。
  */
 export const EXALT_VARIANTS = [
   { name: 'Exalted Orb', minModLevel: 0 },

@@ -398,7 +398,7 @@ const cn: Record<string, string> = {
   'craftsim.oddsMid': '难度中·估算',
   'craftsim.oddsHigh': '难度高·估算',
   'craftsim.oddsExtreme': '难度极高·估算',
-  'craftsim.oddsEstimateNote': '完美崇高 min_mod_level（社区 50/75 未定），绝对概率不可信，仅给相对难度',
+  'craftsim.oddsEstimateNote': '期望次数已计入剥离误删退化、运气差会极端放大，仅展示相对难度（单次命中率按真实权重可信）',
   'craftsim.costPlusEst': '＋估算',
   'craftsim.costEstOnly': '估算',
   'craftsim.costEstNote': '含完美崇高（min_level 存疑）步骤，绝对成本不可信，仅计确定部分',

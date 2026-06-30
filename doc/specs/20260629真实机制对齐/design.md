@@ -496,3 +496,9 @@ craft-solver/
 - **Essence.json + `_get_essence_mod_group` 映射**(seeking→CriticalStrikeChance / enhancement→AllDefences / infinite→AllAttributes…)→ 修正 §12.4 的 essence `family=null`(此前判无害,实可正确归类)。
 - **weights.csv**(107KB)→ 但 46% 是其固有覆盖(参考实现查不到也回退 100),Pot 已用尽,拉取不提升。
 - 架构启发(Provider 抽象 / buildMatrix+analyzer 分离)对当前规模仍判边际,不做。
+
+### 13.3 currency_configs 确认(已拉,解 #3 + §5/§10 存疑)
+拉 `currency_configs.json` 确认崇高变体 min_mod_level:**Exalted=无(0) / Greater=35 / Perfect=50**,与 `catalog.ts` 的 EXALT_VARIANTS **完全一致**。
+- **§5/§10 存疑解除**:Perfect=50 是机制真值,测试 fixture 的 75 仅夹具;Pot 此前取 50 正确。
+- **#3 min75 分支消解**:min50 < 暴击 T1(ilvl73),暴击 T1 在完美崇高池内可达,无「不可达」问题。此前 §11.4 #3 判「阻塞实测」,实为数据可查。
+- **estimatedOdds 理由更新**:完美崇高单次命中率(min50 缩池)本可信,UI 隐藏绝对期望的真实理由是 **markov 误删退化使期望次数极端**(非概率存疑);`oddsEstimateNote` 文案已据此更正。
