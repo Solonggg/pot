@@ -432,3 +432,32 @@ craft-solver/
 3. **min75 分支**:若确认完美崇高是 min75,暴击率 T1(ilvl73)不可达 → 该目标应判 unreachable 而非高次 RNG(§5/§10 待实测)。
 4. **精髓途径优先**:本 case 暴击精髓 Seeking 最高仅 T3(达不到 T1),故无效;但一般情形应让"有精髓可保底"的目标优先精髓而非崇高(分配阶段已支持,需校验 essence family 匹配覆盖率)。
 5. UI 渲染 buyAdvice/confidence/新 step 类型(§8 阶段六)。
+
+## 12. 第二轮落地(2026-06-30)
+
+本轮按 §11.4 价值排序推进,测试全绿(craft-solver 47 + 渲染层)、tsc node/web exit 0,逐项提交+推送+打包。
+
+### 12.1 #1 `Σ1/p` → 吸收马尔可夫链误删惩罚(已落地,3 切片)
+- **切片1 内核 `markov.ts`**:`expectedVisits(steps)` 解吸收马尔可夫链(高斯消元 `(I−Q)^T v=e0`),返回每步期望执行次数。无退化链每步=`1/p`,与旧 `Σ1/p` 完全一致;退化边 `degradeTo/degradeProb` 表达"随机删除误删已成型词→退回更早步"。纯函数、向后兼容。
+- **切片2 `guaranteed` 接入**:风险序步骤链解出 `visits[i]`,回填 `expectedTries` 并据此统一累加通货(替代散在 6 个循环的 `Σ1/p`)。退化边仅给崇高 RNG:`degradeProb=s/(s+1)`(s=同侧已成型崇高数),崇高加错词剥离会误删更早崇高目标。分裂锚 `fractured` 免疫剥离不被误删;精髓/亵渎确定性且排在崇高之后不受影响。`s=0` 时退化为 `1/p_ex`。验证:同侧双崇高朴素 `Σ1/p=8` → 计入误删 `≈14`。
+- **切片3 `search` 接入**:`CraftRouteStep` 加可选 `gen`(仅 `exaltEdges`/`exaltFloorEdges` 标注),`currencyUse` 据此建链做同款退化;无 `gen` 步 `v=1/chance`,annul/chaos/精髓不受影响。
+- **全部 golden 断言不变**(结构性,不依赖精确数值)。
+
+### 12.2 #2 存疑数值不展示绝对概率(已落地)
+完美崇高用存疑 `min_mod_level`(社区 50/75 未定)缩池 → 绝对期望不可信。`GuaranteedStep` 加 `estimatedOdds`(wantTop 完美崇高步标记);UI 估算步不显示精确 `×期望`,改显示相对难度档(中/高/极高·估算)+ tooltip 说明。三语补 `oddsMid/oddsHigh/oddsExtreme/oddsEstimateNote`。验证:长杖 `LifeLeech` T1(中等命中率完美崇高)UI 渲染档位而非 `×N`。
+
+### 12.3 #5 UI 渲染 buyAdvice/confidence(已落地)
+必成方案区渲染"该买别做"提示块(buyAdvice,此前被 UI 丢弃);非 real 步骤(亵渎=community)加"估算·社区逆向"来源标签,内联进目标列不破坏 grid。三语补文案。
+
+### 12.4 #4 精髓途径优先 essence 覆盖率审计(已校验,无需修复)
+审计 craft.json 全 33 类 847 条 essence 与各类 normal 池的 family/statId 匹配:
+- statId 直接命中 normal = **476**;family=null = 288(34%)。
+- 缺口细分:Alloy(合金,非精髓机制)127、Infinite(全属性三选一,statId=null)79、Abyss(深渊印记)52、其他真缺口 30。
+- 真缺口核查:护甲类 `Essence of Enhancement` 加的是 **"% increased Armour/Evasion/Energy Shield" 三防混合词**,该词不在 normal 可选池(normal 仅单防/双防%)→ **essence-only 词,用户选不到此 target**,`family=null` 无害;Seeking(暴击)落在无暴击的护甲、Horror/Breach/Insanity 等为特殊主题精髓,同理。
+- **结论**:精髓匹配覆盖率对"用户可选 target"完整,不存在"可选目标因命名漂移错失精髓保底"的 bug,#4 无需改动。
+
+### 12.5 仍阻塞:#3 min75 分支
+完美崇高 `min_mod_level` 究竟 50 还是 75 需游戏内实测(§5/§10 开放问题)。当前 `PERFECT_EXALT_MIN_LEVEL=50`;#2 的 `estimatedOdds` 已让 UI 对此类存疑值只展示相对难度,缓解了数值不确定的展示风险。实测确认后更新 §5 并移除对应限制。
+
+### 12.6 附带修复
+查价页 `MarketView` 在 i18n 三语化提交(`84e7134`)误删了"基底/宝石"输入框(`baseType` 逻辑沦为半死代码),本轮恢复 `field="type"` 输入框并补三语 key。
