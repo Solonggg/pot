@@ -466,3 +466,18 @@ craft-solver/
 - **已做**:崇高 `min_mod_level` 抽成 `catalog.ts` 的 `EXALT_VARIANTS`,消除 `propagators.EXALT_FLOORS` 与 `guaranteed.PERFECT_EXALT_MIN_LEVEL`(Perfect=50)的重复定义,版本调参只动一处。
 - **收尾判断**:catalog 化目的是版本兼容(版本变只改 data/)。复盘全部版本敏感数据**均已 catalog 化**——min_mod_level(catalog.ts)、真实权重(craft-weights.json)、互斥组(craft-exclusions.json)、预兆方向(omens.ts)。propagators 剩余数字是 PoE2 固定机制规则(前后缀≤3、词缀≤6、分裂≥4),不随版本变。
 - **§6.1 剩余部分(transitions 通用生成器 / data-engine-solve 目录重组)判定为过度工程,不做**:14 货币转移逻辑迥异(删+加/删/锁/3选1/保证),通用 transition 仍需逐货币特殊代码,catalog 只增间接层;目录重组纯机械、动所有 import、零行为收益。catalog 化收尾于切片1。
+
+### 12.8 C1 端到端验证 + 剩余功能扩展可行性核查(代码已达数据极限)
+**C1 端到端验证(已做)**:用真实 craft.json Warstaff 数据跑长杖 5T1 golden case,确认 markov/estimatedOdds/buyAdvice/风险序协同正确;**并暴露+修复一个集成缺陷**——估算步(完美崇高存疑 min_level → markov 天文期望 ×11055)的通货泄漏进 `guaranteedCost` 精确总价。修复:guaranteed 分流 `estimatedCurrency`,UI 总价只精确累加确定步、含估算步时标"＋估算"暖色 tooltip(§6.7 一致)。
+
+**剩余功能扩展逐项可行性核查(按真实数据/机制证据,结论:基本全部卡数据或已隐含或低 ROI)**:
+| 任务 | 核查结论 | 证据 |
+|---|---|---|
+| A1 合金 Runic Alloy | **低 ROI,跳过** | 合金加 Runic Ward/Tempest Bells/Socketed Augment effect 等**专属小众 crafted 词**,不在 normal 池、非玩家做装目标,"用合金保底某 target"场景几乎不出现(印证 §10 宁缺毋滥) |
+| A2 Homogenising 同 tag 加词 | **缺数据,做不了** | craft.json 词条仅 7 字段(family/modName/tier/ilvl/weight/text/statId),**无 tag 字段**,`.research/` 源不在 |
+| A2 Necromancy 定向亵渎 | **已隐含,无增益** | `eligibleMods` 按 gen 缩池 + `revealHitChance(p_des,3)` 已假设揭示在目标侧 = 等价于已带 Necromancy,显式建模不提高命中 |
+| A3 催化剂 Catalyst | 边际 | 仅提升首饰类词数值,不影响能否做出 |
+| B1 classify 精确分类 | **缺数据,仅搬家** | craft.json 无 category/defense 字段,护甲防御类型只能 `modDefenceStats(textEn)` 文本解析(现已实现),移引擎=纯搬家无精度收益 |
+| B2 pool.ts 13 步过滤 | 边际 | normal/desecrated/essence 数据预分离已规避专属词混池 |
+
+**结论**:craft-solver 已达到 craft.json 当前数据能支撑的完整度。**瓶颈不在代码,在数据**——后续实质提升需补社区逆向数据(词条 tag / defense category / 合金分离 / 真实权重当前仅 ~46% 覆盖),属工程外数据工作。代码侧真实机制对齐(§8 路线)到此达合理终点。
