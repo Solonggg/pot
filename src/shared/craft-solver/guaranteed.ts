@@ -72,6 +72,8 @@ export interface GuaranteedPlan {
   reachable: number
   total: number
   currency: Record<string, number>
+  /** 估算步（estimatedOdds，基于存疑 min_mod_level 的天文期望）的通货 → 成本不可信，UI 不计入精确总价、只标"含估算"（§6.7） */
+  estimatedCurrency: Record<string, number>
   notes: string[]
   /** 启发式「该买别做」提示（不接物价，仅按词缀难度提示，绝不进 steps） */
   buyAdvice?: BuyAdvice
@@ -222,14 +224,16 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
   const { state, targets } = input
   const C = GUARANTEE_CURRENCY
   const currency: Record<string, number> = {}
+  const estimatedCurrency: Record<string, number> = {}
   const notes: string[] = []
   const bump = (k: string, n: number): void => { currency[k] = (currency[k] ?? 0) + n }
+  const bumpEst = (k: string, n: number): void => { estimatedCurrency[k] = (estimatedCurrency[k] ?? 0) + n }
 
   if (!targets.length) {
-    return { steps: [], guaranteed: false, reachable: 0, total: 0, currency, notes: ['未选择目标词缀'] }
+    return { steps: [], guaranteed: false, reachable: 0, total: 0, currency, estimatedCurrency, notes: ['未选择目标词缀'] }
   }
   if (state.corrupted) {
-    return { steps: [], guaranteed: false, reachable: 0, total: targets.length, currency, notes: ['物品已腐化，无法继续做装'] }
+    return { steps: [], guaranteed: false, reachable: 0, total: targets.length, currency, estimatedCurrency, notes: ['物品已腐化，无法继续做装'] }
   }
 
   const info = buildInfo(input)
@@ -340,9 +344,11 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
   for (let i = 0; i < steps.length; i++) {
     const s = steps[i]
     const t = visits[i]
+    // 估算步(完美崇高,存疑 min_level→天文期望)的通货进 estimatedCurrency，不污染精确总价
+    const put = s.estimatedOdds ? bumpEst : bump
     switch (s.method) {
       case 'fracture': s.currencies.forEach((c) => bump(c, t)); break
-      case 'exalt': bump(s.currencies[0], t); bump(s.currencies[1], t); if (t > 1) bump(C.annul, t - 1); break
+      case 'exalt': put(s.currencies[0], t); put(s.currencies[1], t); if (t > 1) put(C.annul, t - 1); break
       case 'desecrate': bump(C.bone, t); bump(C.omenLight, Math.max(0, t - 1)); bump(C.annul, Math.max(0, t - 1)); break
       case 'essence': bump(s.currencies[0], 1); bump(s.currencies[1], 1); break
       case 'normal-essence': case 'socket': bump(s.currencies[0], 1); break
@@ -387,6 +393,7 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     reachable,
     total: targets.length,
     currency,
+    estimatedCurrency,
     notes,
     buyAdvice
   }

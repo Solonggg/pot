@@ -250,10 +250,12 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   const guaranteed = useMemo(() => (pools && targets.length && feasibility?.legal ? solveGuaranteedPlan({ state: startState, targets, pools }) : null), [pools, targets, startState, feasibility])
   const guaranteedCost = useMemo(() => {
-    if (!guaranteed) return { total: 0, partial: false }
+    if (!guaranteed) return { total: 0, partial: false, estimated: false }
     let total = 0; let partial = false
     for (const k in guaranteed.currency) { const pr = prices[k]; if (pr == null) partial = true; else total += guaranteed.currency[k] * pr }
-    return { total, partial }
+    // 估算步(完美崇高存疑 min_level→天文期望)成本不可信，不计入精确总价、只标"含估算"(§6.7)
+    const estimated = Object.keys(guaranteed.estimatedCurrency).length > 0
+    return { total, partial, estimated }
   }, [guaranteed, prices])
 
   const baseRecs = useMemo<{ owned: TargetAffixSpec[]; route: CraftRoute | null }[]>(() => {
@@ -419,7 +421,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                     <div className="cs2-stable">
                       <div className="cs2-stable-head">
                         <span className="cs2-stable-title">{t('craftsim.stablePlan', lang)}</span>
-                        <span className="cs2-stable-cost">{guaranteedCost.total > 0 ? formatPrice(guaranteedCost.total, divine) + (guaranteedCost.partial ? '+' : '') : '—'}</span>
+                        <span className={`cs2-stable-cost${guaranteedCost.estimated ? ' has-est' : ''}`} title={guaranteedCost.estimated ? t('craftsim.costEstNote', lang) : ''}>{guaranteedCost.total > 0 ? formatPrice(guaranteedCost.total, divine) + (guaranteedCost.partial ? '+' : '') + (guaranteedCost.estimated ? ' ' + t('craftsim.costPlusEst', lang) : '') : (guaranteedCost.estimated ? t('craftsim.costEstOnly', lang) : '—')}</span>
                       </div>
                       <div className="cs2-steps">
                         {guaranteed.steps.map((s, i) => (

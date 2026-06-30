@@ -363,6 +363,8 @@
 .cs2-stable-title { font-size: 13px; font-weight: 600; color: var(--gold-bright); }
 .cs2-badge-ok { font-size: 10px; color: var(--success); border: 1px solid rgba(111, 168, 119, 0.5); border-radius: 3px; padding: 1px 6px; }
 .cs2-stable-cost { margin-left: auto; font: 600 13px var(--font-mono); color: var(--gold-bright); }
+/* 含估算步(完美崇高存疑min_level)：总价仅确定部分，暖色提示绝对成本不可信 */
+.cs2-stable-cost.has-est { color: var(--warn); }
 .cs2-alt-head { font-size: 11px; color: var(--muted); margin: 4px 0 6px; }
 
 /* tip 三列收紧：T阶 / 等级 紧贴，数值范围占满；列宽贴合内容、左对齐避免大空隙 */
