@@ -163,6 +163,8 @@ interface Allocation {
   assign: Map<string, GuaranteeMethod>
   reachable: number
   cost: number
+  /** 走高次崇高 RNG(>LOW_HIT_TRIES 次，实战不可接受、非必成)的目标数；allocate 优先最小化它(让确定槽锚难词) */
+  hardRng: number
   /** 分裂是否用了亵渎垫词（亵渎槽空闲时为 true=1/3，被占用时 false=1/4） */
   decoy: boolean
 }
@@ -198,14 +200,21 @@ function evaluateCombo(info: TInfo[], craftX: TInfo | null, desecX: TInfo | null
 
   let reachable = 0
   let cost = 0
+  let hardRng = 0
   for (const x of info) {
     const m = assign.get(x.t.targetId)
     if (m) { reachable++; cost += methodTries(x, m, decoy); continue }
     if (x.desecOnly) continue // 结构 desecrated-only 没拿到亵渎槽 → 不可达
-    if (x.p_ex > 0) { assign.set(x.t.targetId, 'exalt'); reachable++; cost += 1 / x.p_ex; continue }
+    if (x.p_ex > 0) {
+      assign.set(x.t.targetId, 'exalt'); reachable++
+      const tries = 1 / x.p_ex
+      cost += tries
+      if (tries > LOW_HIT_TRIES) hardRng++ // 高次崇高=非必成，记数供 allocate 优先规避
+      continue
+    }
     // 无任何途径 → 不可达
   }
-  return { assign, reachable, cost, decoy }
+  return { assign, reachable, cost, hardRng, decoy }
 }
 
 function allocate(info: TInfo[]): Allocation {
@@ -220,11 +229,14 @@ function allocate(info: TInfo[]): Allocation {
       for (const fracX of fracCands) {
         const a = evaluateCombo(info, craftX, desecX, fracX)
         if (!a) continue
-        if (!best || a.reachable > best.reachable || (a.reachable === best.reachable && a.cost < best.cost)) best = a
+        // 优先级：可达数最大 → 高次崇高(非必成)数最小(让确定槽锚难词，亵渎确定性优于崇高 RNG) → 期望次数最小
+        if (!best || a.reachable > best.reachable
+          || (a.reachable === best.reachable && a.hardRng < best.hardRng)
+          || (a.reachable === best.reachable && a.hardRng === best.hardRng && a.cost < best.cost)) best = a
       }
     }
   }
-  return best ?? { assign: new Map(), reachable: 0, cost: 0, decoy: false }
+  return best ?? { assign: new Map(), reachable: 0, cost: 0, hardRng: 0, decoy: false }
 }
 
 export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
