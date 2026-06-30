@@ -18,12 +18,14 @@ export function occupiedFamilies(state: CraftItemState): Set<string> {
   return families
 }
 
-export function eligibleMods(mods: SolMod[], state: CraftItemState, gen: Gen): SolMod[] {
+export function eligibleMods(mods: SolMod[], state: CraftItemState, gen: Gen, requireTags?: Set<string>): SolMod[] {
   const occupied = occupiedFamilies(state)
   return mods.filter((mod) =>
     mod.gen === gen &&
     mod.ilvl <= state.itemLevel &&
-    !occupied.has(mod.family)
+    !occupied.has(mod.family) &&
+    // 同化预兆：缩池到「含指定 tag 之一」的词缀；无 tag 数据的词在缩池模式下被排除
+    (!requireTags || (mod.tags ?? []).some((t) => requireTags.has(t)))
   )
 }
 
@@ -51,14 +53,14 @@ export function revealHitChance(singleHit: number, choices = 3): number {
   return 1 - Math.pow(1 - singleHit, choices)
 }
 
-export function evaluatePoolHit(mods: SolMod[], state: CraftItemState, target: TargetAffixSpec): PoolHit {
+export function evaluatePoolHit(mods: SolMod[], state: CraftItemState, target: TargetAffixSpec, requireTags?: Set<string>): PoolHit {
   const blockedReasons: string[] = []
   const occupied = occupiedFamilies(state)
   if (occupied.has(target.family)) {
     blockedReasons.push(`${target.label} 的 family 已占用，无法通过新增直接命中`)
   }
 
-  const pool = eligibleMods(mods, state, target.gen)
+  const pool = eligibleMods(mods, state, target.gen, requireTags)
   const totalWeight = pool.reduce((sum, mod) => sum + mod.weight, 0)
   const { weight: targetWeight, matches } = targetWeightForTier(pool, target)
 

@@ -28,6 +28,7 @@ export type {
 } from './types'
 export { propagateCraftActions } from './propagators'
 export { expectedVisits, type MarkovStep } from './markov'
+export { OMEN_HOMOGENISING } from './omens'
 export { EXALT_VARIANTS, EXALT_FLOORS, PERFECT_EXALT_MIN_LEVEL } from './catalog'
 export { solveCraftRoutes } from './search'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
@@ -35,6 +36,6 @@ export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type Guar
 
 export type Gen = 'prefix' | 'suffix'
 
-export interface SolMod { statId: string | null; family: string; gen: Gen; tier: number; ilvl: number; weight: number }
+export interface SolMod { statId: string | null; family: string; gen: Gen; tier: number; ilvl: number; weight: number; tags?: string[] }
 export interface SolEssence { statId: string | null; gen: Gen; essenceName: string; isPerfect: boolean; removes: boolean; family?: string | null }
 export interface SolSocket { statId: string | null; name: string }

@@ -6,6 +6,7 @@
 import raw from '../assets/craft.json'
 import craftWeightsRaw from '../assets/craft-weights.json'
 import craftExclusionsRaw from '../assets/craft-exclusions.json'
+import craftTagsRaw from '../assets/craft-tags.json'
 import { lexicon } from './data'
 import { pick } from './labels'
 import type { DisplayLang } from './match'
@@ -270,6 +271,13 @@ export function weightFor(base: string | null, gen: 'prefix' | 'suffix', textEn:
   const v = w[tier - 1]
   return typeof v === 'number' ? v : null
 }
+
+const craftTags = craftTagsRaw as { byStat: Record<string, string[]>; byFamily: Record<string, string[]> }
+/** 取词条 tag（同化预兆/分类用，来自 pob-data ModItem/ModVeiled）：先按 statId(trade hash)精确，再 family 兜底 */
+export function tagFor(statId: string | null, family: string): string[] | undefined {
+  if (statId) { const h = statId.replace(/^explicit\.stat_/, ''); const t = craftTags.byStat[h]; if (t) return t }
+  return craftTags.byFamily[family]
+}
 /** family 内按 tier 升序分组（T1 在前） */
 export function groupByFamily(mods: CraftMod[]): { family: string; mods: CraftMod[] }[] {
   const m = new Map<string, CraftMod[]>()
@@ -308,6 +316,7 @@ const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
   'Omen of Greater Exaltation': { cn: '盛大崇高预兆', tw: '盛大崇高預兆' },
   'Omen of Dextral Exaltation': { cn: '右手崇高预兆', tw: '右手崇高預兆' },
   'Omen of Sinistral Exaltation': { cn: '左手崇高预兆', tw: '左手崇高預兆' },
+  'Omen of Homogenising Exaltation': { cn: '同化崇高预兆', tw: '同化崇高預兆' },
   'Omen of Dextral Annulment': { cn: '右手无效预兆', tw: '右手無效預兆' },
   'Omen of Sinistral Annulment': { cn: '左手无效预兆', tw: '左手無效預兆' },
   'Omen of Whittling': { cn: '磨损预兆', tw: '磨損預兆' },

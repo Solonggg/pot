@@ -382,6 +382,42 @@ describe('定向预兆方向一致性（Sinistral=前缀 / Dextral=后缀）', (
   })
 })
 
+describe('同化预兆 Homogenising（tag 缩池，需 craft-tags 数据）', () => {
+  it('目标与已有词同 tag 时，缩池到同 tag、命中率远高于普通崇高', () => {
+    const pool: SolMod[] = [
+      { statId: 'fire2', family: 'Fire2', gen: 'suffix', tier: 1, ilvl: 1, weight: 100, tags: ['fire', 'elemental'] },
+      { statId: 'fire1', family: 'Fire1', gen: 'suffix', tier: 1, ilvl: 1, weight: 100, tags: ['fire', 'elemental'] },
+      { statId: 'life', family: 'Life', gen: 'suffix', tier: 1, ilvl: 1, weight: 800, tags: ['life'] }
+    ]
+    // 物品已有 fire1（成型 fire 词，作同化锚点）
+    const state = baseState({
+      suffix: [affix({ instanceId: 'a', statId: 'fire1', family: 'Fire1', gen: 'suffix', tier: 1, weight: 100, label: 'fire1' })]
+    })
+    const result = solveCraftRoutes({
+      state,
+      targets: [target({ targetId: 'fire2', statId: 'fire2', family: 'Fire2', gen: 'suffix', tier: { mode: 'exact', tier: 1 } })],
+      pools: { normal: pool, desecrated: [], essence: [], socket: [] }
+    }, { topN: 10, maxDepth: 1 })
+    const homo = result.routes.flatMap((r) => r.steps).find((s) => s.currencies.includes('Omen of Homogenising Exaltation'))
+    expect(homo).toBeTruthy()
+    // 缩池到 fire/elemental tag → life(800) 被排除，只剩 fire2(100) → 命中 100/100=1；普通崇高=100/900≈0.11
+    expect(homo!.chance).toBeGreaterThan(0.5)
+  })
+
+  it('无 tag 数据时不产生同化边（向后兼容）', () => {
+    const pool: SolMod[] = [
+      { statId: 'a', family: 'A', gen: 'suffix', tier: 1, ilvl: 1, weight: 100 },
+      { statId: 'b', family: 'B', gen: 'suffix', tier: 1, ilvl: 1, weight: 100 }
+    ]
+    const state = baseState({ suffix: [affix({ instanceId: 'a', statId: 'b', family: 'B', gen: 'suffix', tier: 1, label: 'b' })] })
+    const result = solveCraftRoutes({
+      state, targets: [target({ targetId: 'a', statId: 'a', family: 'A', gen: 'suffix', tier: { mode: 'exact', tier: 1 } })],
+      pools: { normal: pool, desecrated: [], essence: [], socket: [] }
+    }, { topN: 10, maxDepth: 1 })
+    expect(result.routes.flatMap((r) => r.steps).some((s) => s.currencies.includes('Omen of Homogenising Exaltation'))).toBe(false)
+  })
+})
+
 describe('search markov 误删惩罚（§11.4 #1）', () => {
   it('同侧两步崇高路线：崇高石用量计入剥离误删退化，高于朴素 Σ1/p', () => {
     const pool: SolMod[] = [

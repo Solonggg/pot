@@ -1,7 +1,7 @@
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteStep, TargetAffixSpec } from './types'
 import { analyzeTargets, makeUnknownAffix, tierMatches } from './state'
 import { evaluatePoolHit, revealHitChance } from './pool'
-import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
+import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND, OMEN_HOMOGENISING } from './omens'
 import { EXALT_FLOORS } from './catalog'
 
 interface CraftActionEdge {
@@ -569,6 +569,44 @@ function greaterExaltationEdges(state: CraftItemState, input: CraftRouteInput): 
   return edges
 }
 
+// 同化崇高：只新增与现有词缀「同 tag」的词，缩池提高命中(design §2.7；需 SolMod.tags，来自 craft-tags.json)
+function homogenisingExaltationEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
+  if (state.rarity !== 'rare') return []
+  const analysis = analyzeTargets(state, input.targets)
+  const famTags = new Map<string, Set<string>>()
+  for (const m of input.pools.normal) if (m.tags?.length) famTags.set(m.family, new Set(m.tags))
+  if (!famTags.size) return [] // 无 tag 数据 → 不产生同化边
+  const edges: CraftActionEdge[] = []
+  for (const target of analysis.missing) {
+    if (target.source !== 'normal' && target.source !== 'any') continue
+    if (!hasOpenSide(state, target.gen)) continue
+    // 同侧已成型词缀的 tag 并集（同化锚点）
+    const side = target.gen === 'prefix' ? state.prefix : state.suffix
+    const anchorTags = new Set<string>()
+    for (const a of side) {
+      if (a.source === 'unknown' || !a.family) continue
+      const ts = famTags.get(a.family)
+      if (ts) for (const t of ts) anchorTags.add(t)
+    }
+    if (!anchorTags.size) continue
+    // 目标须与锚点共享 tag，否则同化预兆加不出它
+    const tgtTags = famTags.get(target.family)
+    if (!tgtTags || ![...tgtTags].some((t) => anchorTags.has(t))) continue
+    const hit = evaluatePoolHit(input.pools.normal, state, target, anchorTags)
+    if (hit.chance <= 0) continue
+    edges.push({
+      step: {
+        action: 'Exalted Orb', currencies: ['Exalted Orb', OMEN_HOMOGENISING], chance: hit.chance,
+        targetLabel: target.label, formula: `${hit.targetWeight} / ${hit.totalWeight}（同 tag 缩池）`,
+        explanation: '崇高石配同化预兆，只新增与现有词缀同 tag 的词，缩小词池、命中更高',
+        warnings: hit.blockedReasons, gen: target.gen
+      },
+      next: addTargetAffix(state, target, 'exalt')
+    })
+  }
+  return edges
+}
+
 export function propagateCraftActions(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
   const analysis = analyzeTargets(state, input.targets)
   if (!analysis.canExpand) return []
@@ -588,6 +626,7 @@ export function propagateCraftActions(state: CraftItemState, input: CraftRouteIn
     ...augmentEdges(state, input),
     ...exaltEdges(state, input),
     ...exaltFloorEdges(state, input),
-    ...greaterExaltationEdges(state, input)
+    ...greaterExaltationEdges(state, input),
+    ...homogenisingExaltationEdges(state, input)
   ]
 }

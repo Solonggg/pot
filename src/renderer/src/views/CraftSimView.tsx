@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, targetsConflict, familyTitle, currencyName, modText, type CraftClass, type CraftMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, familyTitle, currencyName, modText, type CraftClass, type CraftMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
@@ -62,8 +62,8 @@ function filteredClass(cls: CraftClass, category: string | null): CraftClass {
 const essenceRoot = (name: string): string => name.replace(/^(Lesser|Greater|Perfect)\s+/i, '').trim()
 
 function solverPools(cls: CraftClass, weightsBase: string | null): CraftRoutePools {
-  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight }))
-  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight }))
+  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight, tags: tagFor(x.statId, x.family) }))
+  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight, tags: tagFor(x.statId, x.family) }))
   const statFamily = new Map<string, string>()
   for (const x of [...cls.prefix, ...cls.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
   const rootFamily = new Map<string, string>()
