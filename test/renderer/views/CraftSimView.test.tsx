@@ -115,7 +115,7 @@ describe('CraftSimView 选择 + 方案', () => {
     const row = suffixRows(container).find((r) => r.getAttribute('data-family') === 'LifeLeech') as HTMLElement
     fireEvent.click(row)
     fireEvent.click(row.querySelector('.cs2-tier-btn[data-tier="1"]') as HTMLElement)
-    const est = container.querySelector('.cs2-step-pct.estimated')
+    const est = container.querySelector('.cs2-mstep-odds.estimated')
     expect(est).toBeTruthy()
     expect(est!.textContent).toMatch(/估算/)
     expect(est!.textContent).not.toContain('×') // 不展示绝对期望次数

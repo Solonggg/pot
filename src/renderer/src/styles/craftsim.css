@@ -447,3 +447,28 @@
 
 /* 概率为估算的诚实提示 */
 .cs2-weightnote { font-size: 10px; color: var(--faint); margin: -2px 0 8px; line-height: 1.4; }
+
+/* ——— 必成方案 · 操作手册 ——— */
+.cs2-manual { border: 1px solid var(--gold); border-radius: 5px; background: rgba(201, 163, 92, 0.08); padding: 9px 11px; margin-bottom: 12px; }
+.cs2-prep { margin: 8px 0 10px; padding: 7px 9px; border: 1px dashed rgba(201, 163, 92, 0.45); border-radius: 4px; background: rgba(201, 163, 92, 0.05); }
+.cs2-prep-title { font-size: 12px; font-weight: 600; color: var(--gold-bright); margin-bottom: 4px; }
+.cs2-prep-line { font-size: 11px; color: var(--fg-2); line-height: 1.65; }
+.cs2-prep-line b { color: var(--faint); font-weight: 500; margin-right: 4px; }
+.cs2-prep-must, .cs2-prep-must b { color: var(--gold-bright); }
+.cs2-prep-why { font-size: 10px; color: var(--faint); line-height: 1.5; margin-top: 3px; }
+.cs2-msteps { display: grid; gap: 7px; }
+.cs2-mstep { border: 1px solid var(--border); border-left: 2px solid var(--border); border-radius: 4px; padding: 6px 9px; background: rgba(0, 0, 0, 0.18); }
+.cs2-mstep.prefix { border-left-color: var(--prefix-accent); }
+.cs2-mstep.suffix { border-left-color: var(--suffix-accent); }
+.cs2-mstep-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.cs2-mstep-n { font: 600 11px var(--font-mono); color: var(--gold-bright); white-space: nowrap; }
+.cs2-mstep-title { font-size: 12px; font-weight: 600; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs2-mstep-odds { margin-left: auto; font: 10px var(--font-mono); color: var(--success); white-space: nowrap; }
+.cs2-mstep-odds.certain { color: #7fb88f; }
+.cs2-mstep-odds.estimated { color: var(--warn); font-style: italic; }
+.cs2-mstep-do { font-size: 11px; color: var(--fg-2); line-height: 1.6; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.cs2-mstep-do b { color: var(--gold); font-weight: 500; }
+.cs2-mstep-cur { color: var(--gold); }
+.cs2-mstep-tip { color: var(--faint); font-size: 10px; flex-basis: 100%; line-height: 1.5; }
+.cs2-mstep-fail { font-size: 10px; color: var(--warn); line-height: 1.5; margin-top: 3px; }
+.cs2-mstep-fail b { color: var(--danger); font-weight: 500; }

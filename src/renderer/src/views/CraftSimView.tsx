@@ -418,32 +418,50 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
               ) : (
                 <>
                   {guaranteed && guaranteed.steps.length > 0 && (
-                    <div className="cs2-stable">
+                    <div className="cs2-manual">
                       <div className="cs2-stable-head">
                         <span className="cs2-stable-title">{t('craftsim.stablePlan', lang)}</span>
                         <span className={`cs2-stable-cost${guaranteedCost.estimated ? ' has-est' : ''}`} title={guaranteedCost.estimated ? t('craftsim.costEstNote', lang) : ''}>{guaranteedCost.total > 0 ? formatPrice(guaranteedCost.total, divine) + (guaranteedCost.partial ? '+' : '') + (guaranteedCost.estimated ? ' ' + t('craftsim.costPlusEst', lang) : '') : (guaranteedCost.estimated ? t('craftsim.costEstOnly', lang) : '—')}</span>
                       </div>
-                      <div className="cs2-steps">
-                        {guaranteed.steps.map((s, i) => (
-                          <div key={i} className={`cs2-step ${s.gen}`} title={s.note ?? ''}>
-                            <span className="cs2-step-n">{i + 1}</span>
-                            <i className={`cs2-step-side ${s.gen}`}>{t(s.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>
-                            <span className="cs2-step-cur">
-                              {s.currencies.map((c) => icons[c] ? <img key={c} className="cs2-cur-icon" src={iconSrc(icons[c])} alt="" loading="lazy" /> : <span key={c} className="cs2-cur-dot" />)}
-                              <span className="cs2-step-act">{s.currencies.map((c) => currencyName(c, lang)).join(' + ')}</span>
-                              <div className="cs2-tip cs2-cur-tip">
-                                {s.currencies.map((c) => (
-                                  <div key={c} className="cs2-cur-block">
-                                    <div className="cs2-tip-title">{currencyName(c, lang)}{prices[c] != null ? ` · ${formatPrice(prices[c], divine)}` : ''}</div>
-                                    <div className="cs2-tip-desc">{currencyDesc(c, lang)}</div>
-                                  </div>
-                                ))}
+                      <div className="cs2-prep">
+                        <div className="cs2-prep-title">{t('craftsim.manual.prepTitle', lang)}</div>
+                        <div className="cs2-prep-line"><b>{t('craftsim.manual.prepBase', lang)}</b> {labelOf(sel?.code ?? '')} · {t('craftsim.manual.prepLevel', lang)} ≥{ilvl}</div>
+                        {(() => {
+                          const fr = guaranteed.steps.filter((s) => s.method === 'fracture')
+                          return fr.length > 0 ? (
+                            <>
+                              <div className="cs2-prep-line cs2-prep-must"><b>{t('craftsim.manual.prepMustHave', lang)}</b> {fr.map((s) => s.targetLabel).join(' · ')}</div>
+                              <div className="cs2-prep-why">{t('craftsim.manual.prepWhy', lang)}</div>
+                            </>
+                          ) : <div className="cs2-prep-why">{t('craftsim.manual.prepBlank', lang)}</div>
+                        })()}
+                      </div>
+                      <div className="cs2-msteps">
+                        {guaranteed.steps.filter((s) => s.method !== 'fracture').map((s, i) => {
+                          const mkey = s.method === 'normal-essence' ? 'normalEssence' : s.method
+                          const odds = s.certain ? t('craftsim.certain', lang)
+                            : s.estimatedOdds ? t(s.expectedTries <= 10 ? 'craftsim.oddsMid' : s.expectedTries <= 50 ? 'craftsim.oddsHigh' : 'craftsim.oddsExtreme', lang)
+                            : t('craftsim.manual.tries', lang, { n: Math.max(1, Math.round(s.expectedTries)) })
+                          return (
+                            <div key={i} className={`cs2-mstep ${s.gen}`}>
+                              <div className="cs2-mstep-head">
+                                <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
+                                <i className={`cs2-step-side ${s.gen}`}>{t(s.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>
+                                <span className="cs2-mstep-title">{t(`craftsim.manual.title.${mkey}`, lang)} · {s.targetLabel}</span>
+                                <span className={`cs2-mstep-odds${s.certain ? ' certain' : ''}${s.estimatedOdds ? ' estimated' : ''}`} title={s.estimatedOdds ? t('craftsim.oddsEstimateNote', lang) : ''}>{odds}</span>
                               </div>
-                            </span>
-                            <span className="cs2-step-tgt">{s.targetLabel}{s.note ? <em className="cs2-step-hint"> ⚠</em> : null}{s.confidence !== 'real' ? <em className={`cs2-step-conf ${s.confidence}`}> {t('craftsim.confCommunity', lang)}</em> : null}</span>
-                            <span className={`cs2-step-pct${s.certain ? ' certain' : ''}${s.estimatedOdds ? ' estimated' : ''}`} title={s.estimatedOdds ? t('craftsim.oddsEstimateNote', lang) : ''}>{s.certain ? t('craftsim.certain', lang) : s.estimatedOdds ? t(s.expectedTries <= 10 ? 'craftsim.oddsMid' : s.expectedTries <= 50 ? 'craftsim.oddsHigh' : 'craftsim.oddsExtreme', lang) : '×' + s.expectedTries.toFixed(1)}</span>
-                          </div>
-                        ))}
+                              <div className="cs2-mstep-do">
+                                <b>{t('craftsim.manual.howto', lang)}：</b>
+                                {s.currencies.map((c) => icons[c] ? <img key={c} className="cs2-cur-icon" src={iconSrc(icons[c])} alt="" loading="lazy" /> : null)}
+                                <span className="cs2-mstep-cur">{s.currencies.map((c) => currencyName(c, lang)).join(' + ')}</span>
+                                <span className="cs2-mstep-tip">{t(`craftsim.manual.tip.${mkey}`, lang)}</span>
+                              </div>
+                              {s.method === 'exalt' && (
+                                <div className="cs2-mstep-fail"><b>{t('craftsim.manual.onFail', lang)}：</b>{t('craftsim.manual.fail.exalt', lang)}</div>
+                              )}
+                            </div>
+                          )
+                        })}
                       </div>
                       {guaranteed.notes.map((n) => <div key={n} className="cs2-warn">{n}</div>)}
                       {guaranteed.buyAdvice && (
