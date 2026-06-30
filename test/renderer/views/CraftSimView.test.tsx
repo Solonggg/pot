@@ -12,6 +12,7 @@ afterEach(cleanup)
 
 const pickBase = (c: HTMLElement, base: string): void => { fireEvent.click(c.querySelector(`.cs2-pick-btn[data-base="${base}"]`) as HTMLElement) }
 const prefixRows = (c: HTMLElement): HTMLElement[] => Array.from(c.querySelectorAll('.cs2-aff-col:first-child .cs2-aff')) as HTMLElement[]
+const suffixRows = (c: HTMLElement): HTMLElement[] => Array.from(c.querySelectorAll('.cs2-aff-col:last-child .cs2-aff')) as HTMLElement[]
 
 describe('CraftSimView 选择 + 方案', () => {
   it('基底/物等用按钮点选；选非护甲基底后列出词缀，T 阶常显且只到 T4', () => {
@@ -92,6 +93,19 @@ describe('CraftSimView 选择 + 方案', () => {
     const rows = prefixRows(container)
     for (let i = 0; i < 4; i++) fireEvent.click(rows[i])
     expect(container.querySelector('[data-illegal]')).toBeTruthy()
+  })
+
+  it('戒指多抗性高难场景：渲染「该买别做」提示块（buyAdvice 不再被 UI 丢弃）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Ring')
+    // 选两个不同 family 的抗性后缀作为 T1 目标 → 纯崇高 RNG + 戒指高供给 → buyAdvice(product)
+    const resRows = suffixRows(container).filter((r) => /Resistance/.test(r.getAttribute('data-family') ?? ''))
+    const f0 = resRows[0].getAttribute('data-family')
+    const r1 = resRows.find((r) => r.getAttribute('data-family') !== f0) as HTMLElement
+    fireEvent.click(resRows[0]); fireEvent.click(r1)
+    const advice = container.querySelector('.cs2-buyadvice')
+    expect(advice).toBeTruthy()
+    expect(advice?.textContent).toContain('该买别做')
   })
 
   it('切换到低于词缀要求的物等时，红色标记超出等级的词缀/阶位', () => {

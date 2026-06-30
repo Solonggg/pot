@@ -393,6 +393,8 @@ const cn: Record<string, string> = {
   'craftsim.desc.omenCrystalSuf': '你的下一个完美精髓只会移除后缀',
   'craftsim.desc.omenLight': '你的下一个剥离石只会移除渎灵（亵渎）词缀',
   'craftsim.certain': '必成',
+  'craftsim.buyAdviceTitle': '该买别做',
+  'craftsim.confCommunity': '估算·社区逆向',
   'craftsim.baseRec': '推荐底材（先买已带难做词缀的低价底材，再补简单的）',
   'craftsim.baseOwn': '底材已带',
   'craftsim.baseCraft': '再做',

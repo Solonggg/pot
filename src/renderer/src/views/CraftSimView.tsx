@@ -438,12 +438,18 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                                 ))}
                               </div>
                             </span>
-                            <span className="cs2-step-tgt">{s.targetLabel}{s.note ? <em className="cs2-step-hint"> ⚠</em> : null}</span>
+                            <span className="cs2-step-tgt">{s.targetLabel}{s.note ? <em className="cs2-step-hint"> ⚠</em> : null}{s.confidence !== 'real' ? <em className={`cs2-step-conf ${s.confidence}`}> {t('craftsim.confCommunity', lang)}</em> : null}</span>
                             <span className={`cs2-step-pct${s.certain ? ' certain' : ''}`}>{s.certain ? t('craftsim.certain', lang) : '×' + s.expectedTries.toFixed(1)}</span>
                           </div>
                         ))}
                       </div>
                       {guaranteed.notes.map((n) => <div key={n} className="cs2-warn">{n}</div>)}
+                      {guaranteed.buyAdvice && (
+                        <div className={`cs2-buyadvice ${guaranteed.buyAdvice.kind}`}>
+                          <span className="cs2-buyadvice-title">{t('craftsim.buyAdviceTitle', lang)}</span>
+                          <span className="cs2-buyadvice-reason">{guaranteed.buyAdvice.reason}</span>
+                        </div>
+                      )}
                     </div>
                   )}
                   <div className="cs2-alt-head">{t('craftsim.altPlans', lang)}</div>

@@ -391,6 +391,8 @@ const en: Record<string, string> = {
   'craftsim.desc.omenCrystalSuf': 'Your next Perfect Essence only removes a Suffix',
   'craftsim.desc.omenLight': 'Your next Orb of Annulment only removes a Desecrated modifier',
   'craftsim.certain': 'Guaranteed',
+  'craftsim.buyAdviceTitle': "Buy, don't craft",
+  'craftsim.confCommunity': 'Est. · community-derived',
   'craftsim.baseRec': 'Recommended bases (buy a cheap base with the hard affixes, craft the rest)',
   'craftsim.baseOwn': 'Base has',
   'craftsim.baseCraft': 'Then craft',

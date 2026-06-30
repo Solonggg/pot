@@ -420,6 +420,14 @@
 .cs2-step-pct { white-space: nowrap; }
 .cs2-step-pct.certain { color: #7fb88f; }
 
+/* 步骤可信度来源标签：community=社区逆向估算(亵渎)，用亵渎绿提示「非精确」 */
+.cs2-step-conf { font-style: normal; font-size: 9px; color: var(--des-accent); opacity: 0.85; white-space: nowrap; }
+
+/* 「该买别做」启发式提示块：与必成方案区分，用暖橙警示色，不混入步骤 */
+.cs2-buyadvice { display: flex; flex-direction: column; gap: 3px; margin-top: 9px; padding: 8px 10px; border: 1px solid rgba(214, 162, 92, 0.45); border-left: 3px solid var(--gold); border-radius: 3px; background: rgba(201, 163, 92, 0.08); }
+.cs2-buyadvice-title { font-size: 12px; font-weight: 600; color: var(--gold-bright); }
+.cs2-buyadvice-reason { font-size: 11px; line-height: 1.5; color: var(--fg-2); }
+
 /* 前缀=紫 / 后缀=青：统一前后缀强调配色（列头、目标分组标签、必成步骤侧标、词条） */
 :root { --prefix-accent: #e87aa6; --suffix-accent: #5b93e0; }
 .cs2-aff-col .craft-col-head.prefix { color: var(--prefix-accent); }

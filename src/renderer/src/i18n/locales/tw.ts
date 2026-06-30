@@ -357,6 +357,8 @@ const tw: Record<string, string> = {
   'craftsim.desc.omenCrystalSuf': '你的下一個完美精華只會移除後綴',
   'craftsim.desc.omenLight': '你的下一個剝離石只會移除瀆靈（褻瀆）詞綴',
   'craftsim.certain': '必成',
+  'craftsim.buyAdviceTitle': '該買別做',
+  'craftsim.confCommunity': '估算·社區逆向',
   'craftsim.baseRec': '推薦底材（先買已帶難做詞綴的低價底材，再補簡單的）',
   'craftsim.baseOwn': '底材已帶',
   'craftsim.baseCraft': '再做',
