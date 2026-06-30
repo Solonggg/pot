@@ -132,6 +132,22 @@ describe('保底方案 v2 · golden 决策结构', () => {
     expect(frac?.expectedTries).toBe(4) // 无垫词 → 1/4
   })
 
+  it('完美崇高(T1)步标记 estimatedOdds：min_mod_level 存疑 → UI 不展示绝对概率（§6.7/#2）', () => {
+    const normal = [mod('res', 'suffix', 1, 100), mod('noise', 'suffix', 1, 300)]
+    const targets = [T({ targetId: 's|res', statId: 'res', family: 'res', gen: 'suffix', tier: { mode: 'exact', tier: 1 } })]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Body Armour' }), targets, pools: pools({ normal }) })
+    const step = p.steps.find((s) => s.method === 'exalt')
+    expect(step?.estimatedOdds).toBe(true) // T1 → 完美崇高缩池(存疑 min_level)
+  })
+
+  it('非 T1 崇高(any，用全池)不标 estimatedOdds：数值不存疑', () => {
+    const normal = [mod('res', 'suffix', 1, 100), mod('noise', 'suffix', 1, 300)]
+    const targets = [T({ targetId: 's|res', statId: 'res', family: 'res', gen: 'suffix', tier: { mode: 'any' } })]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Body Armour' }), targets, pools: pools({ normal }) })
+    const step = p.steps.find((s) => s.method === 'exalt')
+    expect(step?.estimatedOdds).toBeFalsy()
+  })
+
   it('同侧多崇高 RNG：剥离误删已成型词 → markov 期望严格高于 Σ1/p（§11.4 #1 误删惩罚）', () => {
     // 两个同为后缀的 T1 目标，均只能崇高（无精髓/亵渎/分裂）。
     // 各自竞争态命中率 = 100/(100+300) = 0.25 → 朴素 Σ1/p = 4 + 4 = 8。

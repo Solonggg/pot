@@ -60,6 +60,8 @@ export interface GuaranteedStep {
   certain: boolean
   /** 数据/机制可信度：real=机制被测试钉死且用真实权重；community=社区逆向估算(如亵渎揭示)；heuristic=启发式 */
   confidence: 'real' | 'community' | 'heuristic'
+  /** 概率数值存疑（如完美崇高 min_mod_level 50/75 未定，§5/§6.7）→ UI 不展示绝对期望，只给相对难度+估算标签 */
+  estimatedOdds?: boolean
   note?: string
 }
 
@@ -273,7 +275,9 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'exalt',
       currencies: [x.exCur, omen], chancePerTry: x.p_ex, expectedTries: tries,
-      formula: `${x.exW} / ${x.exT}`, certain: false, confidence: 'real', note
+      formula: `${x.exW} / ${x.exT}`, certain: false, confidence: 'real',
+      // 完美崇高(wantTop)用存疑 min_mod_level 缩池 → 绝对概率不可信，标记为估算
+      estimatedOdds: x.wantTop, note
     })
   }
 

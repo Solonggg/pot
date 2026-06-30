@@ -108,6 +108,19 @@ describe('CraftSimView 选择 + 方案', () => {
     expect(advice?.textContent).toContain('该买别做')
   })
 
+  it('完美崇高 T1 估算步：显示相对难度档而非精确 ×期望（§6.7/#2 存疑数值不展示绝对概率）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Warstaff')
+    // 中等命中率的 T1 完美崇高词(无精髓兜底、命中率未低到走分裂)→ min_mod_level 存疑 → 估算档
+    const row = suffixRows(container).find((r) => r.getAttribute('data-family') === 'LifeLeech') as HTMLElement
+    fireEvent.click(row)
+    fireEvent.click(row.querySelector('.cs2-tier-btn[data-tier="1"]') as HTMLElement)
+    const est = container.querySelector('.cs2-step-pct.estimated')
+    expect(est).toBeTruthy()
+    expect(est!.textContent).toMatch(/估算/)
+    expect(est!.textContent).not.toContain('×') // 不展示绝对期望次数
+  })
+
   it('切换到低于词缀要求的物等时，红色标记超出等级的词缀/阶位', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')

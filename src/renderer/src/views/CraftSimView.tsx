@@ -439,7 +439,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                               </div>
                             </span>
                             <span className="cs2-step-tgt">{s.targetLabel}{s.note ? <em className="cs2-step-hint"> ⚠</em> : null}{s.confidence !== 'real' ? <em className={`cs2-step-conf ${s.confidence}`}> {t('craftsim.confCommunity', lang)}</em> : null}</span>
-                            <span className={`cs2-step-pct${s.certain ? ' certain' : ''}`}>{s.certain ? t('craftsim.certain', lang) : '×' + s.expectedTries.toFixed(1)}</span>
+                            <span className={`cs2-step-pct${s.certain ? ' certain' : ''}${s.estimatedOdds ? ' estimated' : ''}`} title={s.estimatedOdds ? t('craftsim.oddsEstimateNote', lang) : ''}>{s.certain ? t('craftsim.certain', lang) : s.estimatedOdds ? t(s.expectedTries <= 10 ? 'craftsim.oddsMid' : s.expectedTries <= 50 ? 'craftsim.oddsHigh' : 'craftsim.oddsExtreme', lang) : '×' + s.expectedTries.toFixed(1)}</span>
                           </div>
                         ))}
                       </div>

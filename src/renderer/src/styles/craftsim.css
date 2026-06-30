@@ -419,6 +419,8 @@
 /* 必成步骤标记为绿色“必成” */
 .cs2-step-pct { white-space: nowrap; }
 .cs2-step-pct.certain { color: #7fb88f; }
+/* 估算难度档(完美崇高 min_level 存疑)：不展示绝对期望，斜体暖色提示「仅相对难度」 */
+.cs2-step-pct.estimated { color: var(--warn); font-style: italic; font-size: 10px; }
 
 /* 步骤可信度来源标签：community=社区逆向估算(亵渎)，用亵渎绿提示「非精确」 */
 .cs2-step-conf { font-style: normal; font-size: 9px; color: var(--des-accent); opacity: 0.85; white-space: nowrap; }
