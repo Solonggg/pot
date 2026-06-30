@@ -481,3 +481,18 @@ craft-solver/
 | B2 pool.ts 13 步过滤 | 边际 | normal/desecrated/essence 数据预分离已规避专属词混池 |
 
 **结论**:craft-solver 已达到 craft.json 当前数据能支撑的完整度。**瓶颈不在代码,在数据**——后续实质提升需补社区逆向数据(词条 tag / defense category / 合金分离 / 真实权重当前仅 ~46% 覆盖),属工程外数据工作。代码侧真实机制对齐(§8 路线)到此达合理终点。
+
+## 13. 数据瓶颈突破:从 pob-data 拉取(用户提供参考仓库文档后)
+
+用户调研整理的 [`doc/poe2-crafting-repos-design-analysis.md`](../../poe2-crafting-repos-design-analysis.md) 指向真实数据源 **repoe-fork/pob-data@ce289e6**(PoE2 0.5,与 craft.json 同源),其数据可经 GitHub raw 直接获取 —— **推翻 §12.8「工程外」判断**:数据是可拉的。
+
+### 13.1 tag(已补,解锁 Homogenising)
+- **来源对齐**:`ModItem.json`/`ModVeiled.json` 每词缀带 `modTags`;pob `tradeHashes` key ↔ Pot `statId` 去 `explicit.stat_` 前缀,对齐 **93%**;pob `group` ↔ Pot `family`(命名差异故 tradeHash 更精确)。
+- **产物**:`tools/build-craft-tags.cjs`(可复现,curl pinned commit + 提取)→ `craft-tags.json`(byStat 精确 + byFamily 兜底),**Pot 词条 tag 覆盖 82%**(4242/5185)。
+- **接入**:`SolMod.tags` + `pool.eligibleMods(requireTags)` 缩池 + `propagators.homogenisingExaltationEdges`(目标与同侧成型词共享 tag → 同化预兆缩池提高命中);`lexicon.tagFor` 注入。无 tag 数据则不产生同化边(向后兼容)。
+
+### 13.2 后续可补(同源可拉,价值排序)
+- **currency_configs.json**(source_data)→ 确认 Perfect Exalt `min_mod_level`(50 vs 75 存疑),可解 §5/§10 → **#3 min75 分支**(此前判「阻塞实测」,实为数据可查)。
+- **Essence.json + `_get_essence_mod_group` 映射**(seeking→CriticalStrikeChance / enhancement→AllDefences / infinite→AllAttributes…)→ 修正 §12.4 的 essence `family=null`(此前判无害,实可正确归类)。
+- **weights.csv**(107KB)→ 但 46% 是其固有覆盖(参考实现查不到也回退 100),Pot 已用尽,拉取不提升。
+- 架构启发(Provider 抽象 / buildMatrix+analyzer 分离)对当前规模仍判边际,不做。
