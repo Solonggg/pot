@@ -326,7 +326,8 @@ const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
   'Omen of Sinistral Crystallisation': { cn: '左手结晶预兆', tw: '左手結晶預兆' },
   Essence: { cn: '精华', tw: '精華' },
   'Perfect Essence': { cn: '完美精华', tw: '完美精華' },
-  Catalyst: { cn: '催化剂', tw: '催化劑' }
+  Catalyst: { cn: '催化剂', tw: '催化劑' },
+  'Fractured Base (with target mod)': { cn: '已带该词的分裂底材(买/自roll)', tw: '已帶該詞的分裂底材(買/自roll)' }
 }
 
 /** 通货英文名 → 按语言显示（lexicon 静态数据 + 硬编码补齐） */

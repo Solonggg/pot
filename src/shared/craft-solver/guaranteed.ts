@@ -258,7 +258,8 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
   // —— 1) 分裂锚（锁错=弃整个底材，最重失败，排最前）——
   for (const x of fractures) {
     const tries = methodTries(x, 'fracture', decoy)
-    const currencies = decoy ? [C.fracture, C.fracturedBase, C.bone] : [C.fracture, C.fracturedBase]
+    // 底材打头：这一步是「以已带该词的分裂底材为起点」，不是对当前物品直接砸破裂石(避免误读)
+    const currencies = decoy ? [C.fracturedBase, C.bone, C.fracture] : [C.fracturedBase, C.fracture]
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'fracture',
       currencies, chancePerTry: 1 / tries, expectedTries: tries,
