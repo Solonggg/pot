@@ -18,6 +18,7 @@ import type { SolEssence, SolSocket } from './index'
 import { evaluatePoolHit, revealHitChance } from './pool'
 import { expectedVisits, type MarkovStep } from './markov'
 import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
+import { PERFECT_EXALT_MIN_LEVEL } from './catalog'
 
 export const GUARANTEE_CURRENCY = {
   exalt: 'Exalted Orb',
@@ -114,11 +115,8 @@ function structurallyInPool(mods: { statId: string | null; family: string; gen: 
   return mods.some((m) => (m.statId === t.statId || m.family === t.family) && m.gen === t.gen && m.ilvl <= itemLevel)
 }
 
-/** 完美崇高石 min_mod_level：进池的是 required_ilvl≥阈值的「所有 tier」(目标权重仍只算目标 tier)，
- *  而非只留 tier===1。取参考实现配置 50(设计 §5 存疑：测试 fixture 用 75)。改正后分母含 ilvl≥50 的
- *  所有高阶 tier，命中率更接近真实完美崇高(此前只缩 T1 系统性低估难度，评审-概率 §4)。 */
-const PERFECT_EXALT_MIN_LEVEL = 50
-
+// 完美崇高石 min_mod_level（PERFECT_EXALT_MIN_LEVEL 来自 catalog）：进池的是 required_ilvl≥阈值的
+// 「所有 tier」(目标权重仍只算目标 tier)，分母含 ilvl≥阈值的所有高阶 tier，命中率接近真实完美崇高。
 function buildInfo(input: CraftRouteInput): TInfo[] {
   const { state, targets, pools } = input
   const flooredPool = pools.normal.filter((m) => m.ilvl >= PERFECT_EXALT_MIN_LEVEL)

@@ -2,6 +2,7 @@ import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteSte
 import { analyzeTargets, makeUnknownAffix, tierMatches } from './state'
 import { evaluatePoolHit, revealHitChance } from './pool'
 import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
+import { EXALT_FLOORS } from './catalog'
 
 interface CraftActionEdge {
   step: CraftRouteStep
@@ -511,12 +512,7 @@ function alchemyEdges(state: CraftItemState, input: CraftRouteInput): CraftActio
   }]
 }
 
-const EXALT_FLOORS: { name: string; floor: number }[] = [
-  { name: 'Greater Exalted Orb', floor: 35 },
-  { name: 'Perfect Exalted Orb', floor: 50 }
-]
-
-// 高阶/完美崇高石：只在 ≥mod 等级下限的高阶池中新增 → 命中高 T 概率更高
+// 高阶/完美崇高石：只在 ≥mod 等级下限的高阶池中新增 → 命中高 T 概率更高（EXALT_FLOORS 来自 catalog）
 function exaltFloorEdges(state: CraftItemState, input: CraftRouteInput): CraftActionEdge[] {
   if (state.rarity !== 'rare') return []
   const analysis = analyzeTargets(state, input.targets)
