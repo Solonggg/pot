@@ -244,7 +244,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     return [...result.routes].sort((a, b) => {
       const ca = routeCost(a), cb = routeCost(b)
       if (ca.total > 0 && cb.total > 0 && Math.abs(ca.total - cb.total) > 1e-6) return ca.total - cb.total
-      return b.successRate - a.successRate
+      return a.expectedTries - b.expectedTries
     })
   }, [result, prices])
 
@@ -465,7 +465,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                             <span className="cs2-plan-name">{r.steps.map((s) => currencyName(s.action, lang)).filter((v, idx, arr) => v !== arr[idx - 1]).join(' → ')}</span>
                             <span className="cs2-plan-rate">{cost.total > 0 ? formatPrice(cost.total, divine) + (cost.partial ? '+' : '') : '—'}</span>
                           </div>
-                          <div className="cs2-plan-meta"><span>{t('craftsim.theoryRate', lang)} {(r.successRate * 100).toFixed(r.successRate < 0.01 ? 3 : 1)}%</span></div>
+                          <div className="cs2-plan-meta"><span>{t('craftsim.expectedTries', lang)} ≈ {r.expectedTries < 10 ? r.expectedTries.toFixed(1) : Math.round(r.expectedTries)}×</span></div>
                           <div className="cs2-steps">
                             {r.steps.map((s, j) => (
                               <div key={j} className="cs2-step">

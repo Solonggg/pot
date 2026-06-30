@@ -273,7 +273,7 @@ describe('craft route additional propagators', () => {
     expect(result.routes[0].successRate).toBe(1)
   })
 
-  it('已有达标低权重目标和 4 条词缀时，优先分裂锁定后用混沌洗另一个目标', () => {
+  it('已有达标低权重目标和 4 条词缀时，分裂锁定+混沌洗作为候选生成(但按期望次数排序，更省的崇高路排前)', () => {
     const damage = target({
       targetId: 'damage-t1',
       statId: 'damage',
@@ -306,11 +306,15 @@ describe('craft route additional propagators', () => {
       }),
       targets: [damage, speed],
       pools: { normal: pool, desecrated: [], essence: [], socket: [] }
-    }, { topN: 3, maxDepth: 2 })
+    }, { topN: 8, maxDepth: 2 })
 
-    expect(result.routes[0].steps.map((step) => step.action)).toEqual(['Fracturing Orb', 'Chaos Orb'])
-    expect(result.routes[0].steps[0].formula).toBe('1 / 4')
-    expect(result.routes[0].steps[1].formula).toContain('400 / 1000')
+    // 排序改为按期望操作次数：直接崇高 speed(期望~2.5次)比"分裂锁定+混沌洗"(期望~11次)更省 → 排前。
+    // 分裂+混沌技巧路仍被生成(propagator 能力不变)，只是不再被旧 routePreference 无脑顶到第一。
+    const fc = result.routes.find((r) => r.steps.map((s) => s.action).join(',') === 'Fracturing Orb,Chaos Orb')
+    expect(fc).toBeTruthy()
+    expect(result.routes[0].expectedTries).toBeLessThan(fc!.expectedTries)
+    expect(fc!.steps[0].formula).toBe('1 / 4')
+    expect(fc!.steps[1].formula).toContain('400 / 1000')
   })
 
   it('同一互斥 family 内的不同词缀各自独立计权（修正"全算成一条"的串味 bug）', () => {
@@ -334,7 +338,7 @@ describe('craft route additional propagators', () => {
     expect(hit.chance).toBeCloseTo(0.1)
   })
 
-  it('source:any 目标存在亵渎池时优先给出 Abyssal Bone 候选，而不是只用崇高石', () => {
+  it('source:any 目标存在亵渎池时同时给出 Abyssal Bone 与崇高两种候选', () => {
     const result = solveCraftRoutes({
       state: baseState(),
       targets: [target({ source: 'any', tier: { mode: 'minimum', tier: 1 } })],
@@ -352,7 +356,8 @@ describe('craft route additional propagators', () => {
       }
     }, { topN: 3, maxDepth: 1 })
 
-    expect(result.routes[0].steps[0].action).toBe('Abyssal Bone')
+    // 两种候选都应生成；Life 在 normal 池权重碾压(1000/1001≈必中)→ 崇高期望~1次 < 亵渎揭示~1.14次，故崇高排前、亵渎作候选
+    expect(result.routes.some((route) => route.steps[0]?.action === 'Abyssal Bone')).toBe(true)
     expect(result.routes.some((route) => route.steps[0]?.action === 'Exalted Orb')).toBe(true)
   })
 })

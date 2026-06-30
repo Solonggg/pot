@@ -100,6 +100,8 @@ export interface CraftRoute {
   rank: number
   steps: CraftRouteStep[]
   successRate: number
+  /** 整条路的期望操作总次数(Σ markov 期望访问数,含误删退化);不依赖物价,作排序键与难度展示 */
+  expectedTries: number
   currency: Record<string, number>
   warnings: string[]
 }

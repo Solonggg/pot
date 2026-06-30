@@ -17,7 +17,7 @@ interface SearchNode {
   warnings: string[]
 }
 
-function currencyUse(steps: CraftRouteStep[]): Record<string, number> {
+function currencyUse(steps: CraftRouteStep[]): { currency: Record<string, number>; expectedTries: number } {
   // 用吸收马尔可夫链算每步期望执行次数(design §6.4 / §11.4 #1)：崇高类加词步(带 gen)失败配剥离会随机
   // 误删同侧已成型的更早加词目标 → 退回重做。无 gen 的步退化为 1/chance，与旧 Σ1/p 完全一致。
   const chain: MarkovStep[] = steps.map((step, i) => {
@@ -33,20 +33,11 @@ function currencyUse(steps: CraftRouteStep[]): Record<string, number> {
   steps.forEach((step, i) => {
     for (const currency of step.currencies) out[currency] = (out[currency] ?? 0) + visits[i]
   })
-  return out
+  return { currency: out, expectedTries: visits.reduce((sum, v) => sum + v, 0) }
 }
 
 function nodeScore(node: SearchNode): number {
   return (1 - node.successRate) * 1000 + node.steps.length * 10 + node.warnings.length * 50
-}
-
-function routePreference(route: Omit<CraftRoute, 'rank'>): number {
-  const actions = route.steps.map((step) => step.action)
-  if (actions.includes('Fracturing Orb') && actions.includes('Chaos Orb')) return -1000
-  if (actions.includes('Orb of Annulment') || actions.includes('Chaos Orb')) return -850
-  if (actions.includes('Abyssal Bone')) return -700
-  if (actions.includes('Fracturing Orb')) return -500
-  return 0
 }
 
 export function solveCraftRoutes(input: CraftRouteInput, options: CraftRouteOptions = {}): CraftRouteResult {
@@ -71,10 +62,12 @@ export function solveCraftRoutes(input: CraftRouteInput, options: CraftRouteOpti
       for (const blocked of analysis.blocked) blockedReasons.add(blocked.reason)
 
       if (analysis.missing.length === 0) {
+        const { currency, expectedTries } = currencyUse(node.steps)
         routes.push({
           steps: node.steps,
           successRate: node.successRate,
-          currency: currencyUse(node.steps),
+          expectedTries,
+          currency,
           warnings: node.warnings
         })
         continue
@@ -104,8 +97,10 @@ export function solveCraftRoutes(input: CraftRouteInput, options: CraftRouteOpti
   }
 
   return {
+    // 按期望操作总次数升序：刷得越少越优(取代旧 routePreference 盲目偏好分裂+混沌组合的启发式，
+    // 那会把"分裂锁定后混沌洗 2386 次"这类荒谬路顶到第一)。次数相同再比成功率/步数。
     routes: routes
-      .sort((a, b) => routePreference(a) - routePreference(b) || b.successRate - a.successRate || a.steps.length - b.steps.length)
+      .sort((a, b) => a.expectedTries - b.expectedTries || b.successRate - a.successRate || a.steps.length - b.steps.length)
       .slice(0, topN)
       .map((route, index) => ({ ...route, rank: index + 1 })),
     blockedReasons: [...blockedReasons]

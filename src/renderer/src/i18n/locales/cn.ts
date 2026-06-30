@@ -408,7 +408,7 @@ const cn: Record<string, string> = {
   'craftsim.baseRecNote': '正确词缀越多底材越贵；买 1-3 条难做词缀的低价底材再补简单词缀，通常比从白板全做更省。',
   'craftsim.illegalTitle': '该组合不可做',
   'craftsim.exclusionConflict': '{a} 与 {b}：属于同一互斥组，无法同时拥有',
-  'craftsim.theoryRate': '理论单次成功率',
+  'craftsim.expectedTries': '期望操作次数',
   'craftsim.stepHit': '命中',
   'craftsim.methodNote': '概率与消耗按 craft.json 真实词缀权重精确推算（与游戏一致）；期望消耗已计入失败重试。合法组合一定能做，差别只在方式与花费；方案已尽量运用预兆/精髓/破裂/亵渎。',
   'craftsim.noRoute': '未找到方法（可能数据缺口）；可尝试放宽 T 阶',
