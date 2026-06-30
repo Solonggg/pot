@@ -132,6 +132,24 @@ describe('保底方案 v2 · golden 决策结构', () => {
     expect(frac?.expectedTries).toBe(4) // 无垫词 → 1/4
   })
 
+  it('同侧多崇高 RNG：剥离误删已成型词 → markov 期望严格高于 Σ1/p（§11.4 #1 误删惩罚）', () => {
+    // 两个同为后缀的 T1 目标，均只能崇高（无精髓/亵渎/分裂）。
+    // 各自竞争态命中率 = 100/(100+300) = 0.25 → 朴素 Σ1/p = 4 + 4 = 8。
+    // 做第二个崇高时第一个已成型，配湮灭剥离错词有 1/2 概率误删第一个 → 须重做。
+    // markov 解 [0.25, {0.25, degradeTo:0, degradeProb:0.5}] → 崇高总用量 = 10 + 4 = 14。
+    const normal = [mod('res1', 'suffix', 1, 100), mod('res2', 'suffix', 1, 100), mod('noise', 'suffix', 1, 300)]
+    const targets = [
+      T({ targetId: 's|res1', statId: 'res1', family: 'res1', gen: 'suffix', tier: { mode: 'exact', tier: 1 } }),
+      T({ targetId: 's|res2', statId: 'res2', family: 'res2', gen: 'suffix', tier: { mode: 'exact', tier: 1 } })
+    ]
+    const p = solveGuaranteedPlan({ state: item({ baseCode: 'Body Armour' }), targets, pools: pools({ normal }) })
+    expect(p.steps.every((s) => s.method === 'exalt')).toBe(true)
+    // 朴素口径两步各 1/0.25=4、合计 8；markov 计入剥离误删退化后崇高总尝试明显更高(≈14)
+    const exaltTries = p.steps.filter((s) => s.method === 'exalt').reduce((a, s) => a + s.expectedTries, 0)
+    expect(exaltTries).toBeGreaterThan(9)
+    expect(exaltTries).toBeCloseTo(14, 0)
+  })
+
   it('any 目标低命中也能触发分裂锚（wantTop 不再误缩池）', () => {
     const normal = [mod('rare', 'prefix', 3, 1), mod('big', 'prefix', 1, 10000)]
     const targets = [T({ targetId: 'p|rare', statId: 'rare', family: 'rare', gen: 'prefix', tier: { mode: 'any' } })]

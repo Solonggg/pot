@@ -16,6 +16,7 @@
 import type { CraftItemState, CraftRouteInput, TargetAffixSpec } from './types'
 import type { SolEssence, SolSocket } from './index'
 import { evaluatePoolHit, revealHitChance } from './pool'
+import { expectedVisits, type MarkovStep } from './markov'
 import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
 
 export const GUARANTEE_CURRENCY = {
@@ -262,8 +263,6 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
         ? '先 roll/买出带目标词的底材 → 亵渎补一条不可分裂垫词凑满4 → 分裂石锁定（约 1/3）。锁错需弃材重来，故排最前。'
         : '亵渎槽已被 desecrated-only 词占用，分裂无垫词、命中率约 1/4；锁错需弃材重来，故排最前。'
     })
-    bump(C.fracture, tries); bump(C.fracturedBase, tries)
-    if (decoy) bump(C.bone, tries) // 每次弃材重来都要重新亵渎补垫词（评审 I3）
   }
 
   // —— 2) 崇高 RNG（按命中率升序，最不确定先做）——
@@ -276,8 +275,6 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
       currencies: [x.exCur, omen], chancePerTry: x.p_ex, expectedTries: tries,
       formula: `${x.exW} / ${x.exT}`, certain: false, confidence: 'real', note
     })
-    bump(x.exCur, tries); bump(omen, tries)
-    if (tries > 1) bump(C.annul, tries - 1) // 加错词需剥离重试
   }
 
   // —— 3) 亵渎循环（灵魂之井揭示3选1缩池必成，靠后）——
@@ -293,7 +290,6 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
         ? '该词只能通过亵渎产出，必须占用亵渎槽。灵魂之井每次揭示3条候选玩家选1（命中率为社区逆向估算），配光明预兆+剥离石交替循环必成。'
         : '灵魂之井每次揭示3条候选玩家选1（命中率为社区逆向估算，官方未公开揭示算法），配光明预兆+剥离石只移除渎灵词，循环必出指定渎灵词。'
     })
-    bump(C.bone, tries); bump(C.omenLight, Math.max(0, tries - 1)); bump(C.annul, Math.max(0, tries - 1))
   }
 
   // —— 4) 完美精髓（1 次必成顶阶，配结晶预兆定向保护）——
@@ -305,7 +301,6 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
       currencies: [essName, omen], chancePerTry: 1, expectedTries: 1, formula: '必出顶阶', certain: true, confidence: 'real',
       note: `完美精髓在稀有装上删1条随机词缀+保证该顶阶词条（数值仍在范围内随机，可后续神圣石微调）；配${OMEN_HAND[x.t.gen]}结晶预兆把删除定向到${x.t.gen === 'prefix' ? '前' : '后'}缀，保护已成型词缀。`
     })
-    bump(essName, 1); bump(omen, 1)
   }
 
   // —— 5) 普通精髓（蓝→金，1 次必出现；仅不限 T 阶目标）——
@@ -316,7 +311,6 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
       currencies: [essName], chancePerTry: 1, expectedTries: 1, formula: '必出（不保证 T 阶）', certain: true, confidence: 'real',
       note: '普通精髓只能用于魔法装：升为稀有并保证该词缀出现（不保证 T 阶），比完美精髓便宜。'
     })
-    bump(essName, 1)
   }
 
   // —— 6) 镶嵌（符文/魂核，确定性，不占前后缀位）——
@@ -327,7 +321,30 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
       currencies: [name], chancePerTry: 1, expectedTries: 1, formula: '镶嵌必成', certain: true, confidence: 'real',
       note: '符文/魂核镶嵌确定性添加，不占前后缀位。'
     })
-    bump(name, 1)
+  }
+
+  // —— markov 误删惩罚：把风险序步骤链解成每步期望执行次数，再据此累加通货（design §6.4 / §11.4 #1）——
+  // 退化边仅给崇高 RNG：加错词后湮灭剥离会随机删同侧词，可能误删已成型的更早崇高目标 → 退回重做，期望随之升高。
+  // 分裂锚为 fractured、免疫剥离 → 不被误删；精髓/亵渎为确定性且排在崇高之后 → 不受退化影响。
+  const chain: MarkovStep[] = steps.map((s, i) => {
+    if (s.method !== 'exalt') return { successProb: s.chancePerTry }
+    let prior = 0
+    let last = -1
+    for (let j = 0; j < i; j++) if (steps[j].method === 'exalt' && steps[j].gen === s.gen) { prior++; last = j }
+    return prior > 0 ? { successProb: s.chancePerTry, degradeTo: last, degradeProb: prior / (prior + 1) } : { successProb: s.chancePerTry }
+  })
+  const visits = expectedVisits(chain)
+  steps.forEach((s, i) => { s.expectedTries = visits[i] })
+  for (let i = 0; i < steps.length; i++) {
+    const s = steps[i]
+    const t = visits[i]
+    switch (s.method) {
+      case 'fracture': s.currencies.forEach((c) => bump(c, t)); break
+      case 'exalt': bump(s.currencies[0], t); bump(s.currencies[1], t); if (t > 1) bump(C.annul, t - 1); break
+      case 'desecrate': bump(C.bone, t); bump(C.omenLight, Math.max(0, t - 1)); bump(C.annul, Math.max(0, t - 1)); break
+      case 'essence': bump(s.currencies[0], 1); bump(s.currencies[1], 1); break
+      case 'normal-essence': case 'socket': bump(s.currencies[0], 1); break
+    }
   }
 
   // —— 买别做（启发式提示，独立字段，绝不进 steps）——
