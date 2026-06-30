@@ -99,6 +99,8 @@ const cn: Record<string, string> = {
   'market.itemName': '物品名称',
   'market.sellerStatus': '卖家状态',
   'market.itemNamePlaceholder': '传奇物品名，支持中文（如：猎首）',
+  'market.itemType': '基底 / 宝石',
+  'market.itemTypePlaceholder': '基底/宝石类别，支持中文（如：合成长弓）',
   'market.any': '任意',
   'market.min': '最小',
   'market.max': '最大',

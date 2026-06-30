@@ -258,6 +258,16 @@ export function MarketView({
               />
             </div>
             <div className="field-row">
+              <label>{t('market.itemType', lang)}</label>
+              <ItemInput
+                field="type"
+                lang={lang}
+                placeholder={t('market.itemTypePlaceholder', lang)}
+                value={baseType}
+                onChange={setBaseType}
+              />
+            </div>
+            <div className="field-row">
               <label>{t('market.sellerStatus', lang)}</label>
               <Select
                 className="select"

@@ -87,6 +87,8 @@ const tw: Record<string, string> = {
   'market.itemName': '物品名稱',
   'market.sellerStatus': '賣家狀態',
   'market.itemNamePlaceholder': '傳奇物品名，支持中文（如：獵首）',
+  'market.itemType': '基底 / 寶石',
+  'market.itemTypePlaceholder': '基底/寶石類別，支持中文（如：合成長弓）',
   'market.any': '任意',
   'market.min': '最小',
   'market.max': '最大',

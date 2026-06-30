@@ -97,6 +97,8 @@ const en: Record<string, string> = {
   'market.itemName': 'Item Name',
   'market.sellerStatus': 'Seller Status',
   'market.itemNamePlaceholder': 'Unique item name (Chinese supported)',
+  'market.itemType': 'Base / Gem',
+  'market.itemTypePlaceholder': 'Base / gem type (Chinese supported)',
   'market.any': 'Any',
   'market.min': 'Min',
   'market.max': 'Max',

@@ -4,7 +4,7 @@
  * author: wangjie
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MarketView } from '@/views/MarketView'
 import lexiconJson from '@/assets/lexicon.json'
@@ -68,8 +68,9 @@ describe('MarketView 查价控件交互', () => {
     const sugg = document.querySelector('.suggestions .suggestion') as HTMLElement
     expect(sugg).toBeTruthy()
     await user.click(sugg)
-    // 选中后填最小值
-    await user.type(screen.getByPlaceholderText('最小值'), '50')
+    // 选中后给该词缀行填 min（词缀行 min/max 与范围筛选共用 market.min/max 文案，须在 .affix-row 内精确定位）
+    const affixRow = affixInput.closest('.affix-row') as HTMLElement
+    await user.type(within(affixRow).getByPlaceholderText('最小'), '50')
     const p = await search(user, onSearch)
     const stats = p.query['stats'] as { type: string; filters: { id: string; value?: { min?: number } }[] }[]
     expect(stats[0].filters.length).toBe(1)
