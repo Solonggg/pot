@@ -385,7 +385,8 @@ function desecrationEdges(state: CraftItemState, input: CraftRouteInput): CraftA
   for (const target of analysis.missing) {
     if (target.source !== 'desecrated' && target.source !== 'any') continue
     if (!hasOpenSide(state, target.gen)) continue
-    const hit = evaluatePoolHit(input.pools.desecrated, state, target)
+    // 亵渎揭示池 = normal + 专属(Well of Souls 揭示含 normal 词，非只专属)
+    const hit = evaluatePoolHit([...input.pools.normal, ...input.pools.desecrated], state, target)
     if (hit.chance <= 0) continue
     // 灵魂之井每次揭示 3 条候选玩家选 1 → 命中率 ≈ 1-(1-单抽)³，而非单抽（design §2.6）
     const reveal = revealHitChance(hit.chance)

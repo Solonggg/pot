@@ -111,6 +111,9 @@ interface TInfo {
   desecOnly: boolean
   /** 可作分裂锚：normal 池里有(能 roll 出)、无精髓/亵渎、且崇高命中率极低 */
   fractureViable: boolean
+  /** 可作亵渎锚：结构专属词，或「无精髓 + 崇高命中率极低」的难词(亵渎揭示3选1+剥离循环必出，确定性优于分裂弃材)。
+   *  易词(崇高几次就出)不动用稀缺亵渎槽——遗骨稀有+灵魂之井跑图，只锚真难关键词(毕业装思路) */
+  desecViable: boolean
 }
 
 function structurallyInPool(mods: { statId: string | null; family: string; gen: 'prefix' | 'suffix'; ilvl: number }[], t: TargetAffixSpec, itemLevel: number): boolean {
@@ -128,7 +131,9 @@ function buildInfo(input: CraftRouteInput): TInfo[] {
     const wantTop = t.tier.mode !== 'any' && (t.tier.tier ?? 0) === 1
     const exaltPool = wantTop ? flooredPool : pools.normal
     const ex = evaluatePoolHit(exaltPool, ctx, t)
-    const des = evaluatePoolHit(pools.desecrated, ctx, t)
+    // 亵渎揭示池 = 该侧 normal 池 + 专属池：Well of Souls 揭示候选含 normal 词(权威机制 + 参考实现 desecration.py
+    // _get_targeted_modifier 从全 normal 池抽，均证实)。这让亵渎成为任何 normal 难词的确定性锚(揭示3选1+剥离循环必出)。
+    const des = evaluatePoolHit([...pools.normal, ...pools.desecrated], ctx, t)
     // 结构性裸池判据（不带竞争状态），用于 desecOnly / fractureViable（评审 I2）
     const inNormalPool = structurallyInPool(pools.normal, t, state.itemLevel)
     const inDesecPool = structurallyInPool(pools.desecrated, t, state.itemLevel)
@@ -143,11 +148,13 @@ function buildInfo(input: CraftRouteInput): TInfo[] {
     const socket = t.source === 'socket' ? (pools.socket.find((s) => s.statId === t.statId) ?? null) : null
     const desecOnly = !inNormalPool && inDesecPool
     const fractureViable = inNormalPool && !perfectEss && !normalEss && !inDesecPool && ex.chance > 0 && ex.chance < FRACTURE_EX_THRESHOLD
+    // 亵渎锚：专属词(必须)，或无精髓的崇高难词(亵渎确定性必出，值得稀缺亵渎槽)。易词(崇高命中≥阈值)不亵渎。
+    const desecViable = desecOnly || (inNormalPool && !perfectEss && !normalEss && ex.chance > 0 && ex.chance < FRACTURE_EX_THRESHOLD)
     return {
       t, wantTop, exCur: wantTop ? GUARANTEE_CURRENCY.perfectExalt : GUARANTEE_CURRENCY.exalt,
       p_ex: ex.chance, exW: ex.targetWeight, exT: ex.totalWeight,
       p_des: des.chance, desW: des.targetWeight, desT: des.totalWeight,
-      inNormalPool, perfectEss, normalEss, socket, desecOnly, fractureViable
+      inNormalPool, perfectEss, normalEss, socket, desecOnly, fractureViable, desecViable
     }
   })
 }
@@ -204,7 +211,7 @@ function evaluateCombo(info: TInfo[], craftX: TInfo | null, desecX: TInfo | null
 function allocate(info: TInfo[]): Allocation {
   // 候选列表 null 排首位 → 平局时倾向"少用稀缺槽"（评审 N4 的隐式 tie-break，显式钉死）
   const craftedCands: (TInfo | null)[] = [null, ...info.filter((x) => x.perfectEss || x.normalEss)]
-  const desecCands: (TInfo | null)[] = [null, ...info.filter((x) => x.p_des > 0)]
+  const desecCands: (TInfo | null)[] = [null, ...info.filter((x) => x.desecViable)]
   const fracCands: (TInfo | null)[] = [null, ...info.filter((x) => x.fractureViable)]
 
   let best: Allocation | null = null

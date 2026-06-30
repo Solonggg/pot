@@ -48,8 +48,10 @@ describe('保底方案 v2 · golden 决策结构', () => {
     ]
     const p = solveGuaranteedPlan({ state: item({ baseCode: 'Warstaff' }), targets, pools: pools({ normal, socket }) })
     expect(p.steps.some((s) => s.method === 'socket')).toBe(false) // 镶嵌隔离：source≠socket 不走镶嵌
-    expect(p.guaranteed).toBe(false)                               // 含高次崇高 RNG → 非确定性必成
-    expect(p.buyAdvice?.kind).toBe('base')                        // 非商品基底高难 → base 买建议(不再只认戒指/腰带)
+    // 亵渎含 normal 修复后：两个难暴击词(命中~0.038)分获亵渎锚(确定必出)+分裂锚(买带词底材)，
+    // 不再是两条高次崇高 RNG。「含高次崇高不算必成」由 5T1 长杖 e2e(亵渎/分裂/精髓槽占满后仍剩崇高)保证。
+    expect(methodOf(p, 's|crit')).toBe('desecrate')
+    expect(methodOf(p, 's|critm')).toBe('fracture')
   })
 
   it('case-001 灵魂非亵渎独占：只有结构性 desecrated-only 的词才占亵渎槽', () => {

@@ -126,6 +126,8 @@
 
 ### 2.6 亵渎 Desecration / Well of Souls `[测试][实现][web]`
 
+> ⚠️ **2026-06-30 核实纠正(权威机制 + 参考实现双证据)**：Well of Souls 揭示候选 = **该物品类型的 normal 池(对应前/后缀)+ 专属词混合**，至少 1 专属，**非只专属**。骨头部位只限**物品类目**(jawbone武器/rib护甲/collarbone首饰/cranium珠宝/vertebrae地图石)，**不限词类**——参考实现 desecration.py 的"jawbone=damage 词"映射是未验证的错误假设。代码已修(craft-solver：亵渎揭示池 = 该侧 normal + 专属；亵渎成为难词「无精髓 + 崇高<5%」的确定性锚，揭示 3 选 1 + 剥离循环必出，优于分裂不弃材，由 `desecViable` 判据约束只锚难词、不对易词浪费亵渎槽)。下方 §129/§134 "揭示=专属池"的建模据此废弃。
+
 - **两阶段**:① 骨头在 **Rare 未腐化**物品上放一条**未揭示占位**(`is_unrevealed=True`,进 `unrevealed_mods`);② 到 **Well of Souls 揭示**——**揭示 3 条候选,玩家选 1**。`[web 确认 N=3;测试 TestWellOfSouls 多为空 pass、Abyssal Echoes skip → 参考实现自身未验证此处]`
 - 骨头按**部位**限定可用物品类目`[实现 mechanics.py:586,599-605]`:jawbone=武器/箭袋,rib=护甲,collarbone=首饰,cranium=jewel,vertebrae=waystone。
 - 骨头**分级**(min_modifier_level / max_item_level)`[存疑,见第5节]`:测试钉 Gnawed=1 / Preserved=40 / Ancient=75(`test_desecration_mechanics`);0.5 机制文档却写 Gnawed≤ilvl64、Ancient=min40。
