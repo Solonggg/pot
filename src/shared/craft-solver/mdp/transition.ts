@@ -71,6 +71,7 @@ function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext,
   let hitSum = 0
   ctx.targets.forEach((t, i) => {
     if (t.gen !== gen || s.targetHits[i] !== 'miss') return
+    if (t.source !== 'normal' && t.source !== 'any') return // 非 normal 目标(essence/desecrated/socket)不由普通加词命中
     const w = targetWeight(pool, t)
     if (w > 0) { const p = w / total; out.push({ prob: p, next: transform(withHit(s, i, 'hit')) }); hitSum += p }
   })
@@ -93,6 +94,7 @@ function addOneWordAnySide(s: AbstractState, ctx: MdpContext, transform: (x: Abs
   let hitWP = 0, hitWS = 0
   ctx.targets.forEach((t, i) => {
     if (s.targetHits[i] !== 'miss') return
+    if (t.source !== 'normal' && t.source !== 'any') return // 非 normal 目标不由普通加词命中
     const pool = t.gen === 'prefix' ? pP : pS
     const w = targetWeight(pool, t)
     if (w > 0) {

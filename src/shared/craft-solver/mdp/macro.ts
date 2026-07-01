@@ -38,6 +38,10 @@ export function applyMacro(s: AbstractState, action: MdpAction, ctx: MdpContext)
       const n = { ...setHitById(s, ctx, action.targetId), desecratedUsed: true }
       return [{ prob: 1, next: n }]
     }
+    case 'socket': {
+      // 符文/魂核镶嵌:确定命中,不占前后缀/制造/亵渎槽(§ socket 独立孔)
+      return [{ prob: 1, next: setHitById(s, ctx, action.targetId) }]
+    }
     default:
       return []
   }

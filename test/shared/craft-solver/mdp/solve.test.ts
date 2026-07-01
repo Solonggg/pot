@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { solveMdp } from '@shared/craft-solver/mdp/solve'
+import { extractPlan } from '@shared/craft-solver/mdp/plan'
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRoutePools, TargetAffixSpec, SolMod, SolEssence } from '@shared/craft-solver'
 
 let seq = 0
@@ -39,7 +40,7 @@ describe('MDP 价值迭代(阶段④)', () => {
 
   it('有精髓覆盖:1 步必成,策略选精髓(magic 起点)', () => {
     const ess: SolEssence[] = [{ statId: 'a', family: 'A', gen: 'suffix', essenceName: 'Essence of A', isPerfect: false, removes: false }]
-    const input: CraftRouteInput = { state: state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] }), targets: tg, pools: pools({ essence: ess, normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 900 })] }) }
+    const input: CraftRouteInput = { state: state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] }), targets: [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix', tier: { mode: 'any' } })], pools: pools({ essence: ess, normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 900 })] }) }
     const sol = solveMdp(input)
     expect(sol.value.get(sol.startSig)).toBeCloseTo(1)
     expect(sol.policy.get(sol.startSig)?.kind).toBe('essence')
@@ -56,5 +57,19 @@ describe('MDP 价值迭代(阶段④)', () => {
     const sol = solveMdp(input)
     expect(sol.states).toBeGreaterThan(1)
     expect(sol.states).toBeLessThan(100)
+  })
+
+  it('socket 目标(source=socket):符文镶嵌宏边可解、1 步必成', () => {
+    const sk = [T({ targetId: 'sk', statId: 'rune1', family: 'R', gen: 'suffix', source: 'socket' })]
+    const input: CraftRouteInput = { state: state({}), targets: sk, pools: pools({ socket: [{ statId: 'rune1', name: 'Rune' }] }) }
+    const sol = solveMdp(input)
+    expect(sol.solvable).toBe(true)
+    expect(extractPlan(sol).steps[0].action.kind).toBe('socket')
+  })
+
+  it('source=socket 目标不被普通加词虚假命中(无 socket 池 → 不可解)', () => {
+    const sk = [T({ targetId: 'sk', statId: 'rune1', family: 'R', gen: 'suffix', source: 'socket' })]
+    const input: CraftRouteInput = { state: state({}), targets: sk, pools: pools({ normal: [mod({ statId: 'rune1', family: 'R', weight: 100 })] }) }
+    expect(solveMdp(input).solvable).toBe(false)
   })
 })

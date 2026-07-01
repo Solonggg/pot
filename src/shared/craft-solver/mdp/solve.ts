@@ -96,6 +96,8 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
   }
 
   const startV = value.get(startSig) ?? Infinity
+  // 状态图里根本没有 goal 状态(某目标无任何动作可命中,如缺 socket 池)→ 直接不可解(避免 V 缓慢发散被误判)
+  const reachesGoal = [...nodes.values()].some((n) => isGoal(n.state))
   const startNode = nodes.get(startSig)
   const startPlans = startNode
     ? startNode.actions
@@ -103,5 +105,5 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
         .filter((x) => Number.isFinite(x.q))
         .sort((a, b) => a.q - b.q)
     : []
-  return { startSig, value, policy, nodes, states: nodes.size, transitions, truncated, startPlans, solvable: startV < SOLVE_CAP && !truncated }
+  return { startSig, value, policy, nodes, states: nodes.size, transitions, truncated, startPlans, solvable: reachesGoal && startV < SOLVE_CAP && !truncated }
 }

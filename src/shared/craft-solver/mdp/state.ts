@@ -79,6 +79,7 @@ export function slotUsage(s: AbstractState, targets: TargetAffixSpec[]): { prefi
   let suffix = s.suffixFill
   s.targetHits.forEach((h, i) => {
     if (h === 'miss') return
+    if (targets[i].source === 'socket') return // 符文/魂核孔不占前后缀槽
     if (targets[i].gen === 'prefix') prefix++
     else suffix++
   })

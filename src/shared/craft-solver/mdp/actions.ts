@@ -9,7 +9,7 @@ import type { AbstractState } from './state'
 import { slotUsage } from './state'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
 import { tierMatches } from '../state'
-import type { SolEssence, SolMod } from '../index'
+import type { SolEssence, SolMod, SolSocket } from '../index'
 
 export type MdpActionKind =
   | 'transmute'
@@ -22,6 +22,7 @@ export type MdpActionKind =
   | 'essence'
   | 'perfect-essence'
   | 'desecrate'
+  | 'socket'
 
 export interface MdpAction {
   kind: MdpActionKind
@@ -36,10 +37,14 @@ export interface MdpAction {
 const SIDE_CAP = 3
 
 const essenceCoversTarget = (essences: SolEssence[], t: TargetAffixSpec, perfect: boolean): boolean =>
+  // 普通精髓(蓝→金)只保证「出现」、不保 T 阶,仅当目标不限 T(tier.mode==='any')才算保证;完美精髓保顶阶
+  (perfect || t.tier.mode === 'any') &&
   essences.some((e) => e.isPerfect === perfect && e.gen === t.gen && (e.statId === t.statId || e.family === t.family))
 
 const desecrateCoversTarget = (mods: SolMod[], t: TargetAffixSpec): boolean =>
   mods.some((m) => m.gen === t.gen && (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier))
+
+const socketCoversTarget = (socks: SolSocket[], t: TargetAffixSpec): boolean => socks.some((sk) => sk.statId === t.statId)
 
 /** 枚举抽象状态下的全部合法动作(§5;不含转移)。goal / 腐化 → 无动作(吸收态) */
 export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], pools: CraftRoutePools): MdpAction[] {
@@ -77,6 +82,8 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
       for (const t of missing) if (openOn(t.gen) && desecrateCoversTarget(pools.desecrated, t)) acts.push({ kind: 'desecrate', label: '遗骨亵渎', gen: t.gen, targetId: t.targetId })
     }
   }
+  // socket 镶嵌(符文/魂核孔):独立于稀有度与前后缀槽,只要目标 source='socket' 且 socket 池覆盖 statId
+  for (const t of missing) if (t.source === 'socket' && socketCoversTarget(pools.socket, t)) acts.push({ kind: 'socket', label: '符文/魂核', gen: t.gen, targetId: t.targetId })
   return acts
 }
 
@@ -92,4 +99,5 @@ export const MDP_CURRENCY: Record<MdpActionKind, string> = {
   essence: 'Essence',
   'perfect-essence': 'Perfect Essence',
   desecrate: 'Abyssal Bone',
+  socket: "Artificer's Orb",
 }
