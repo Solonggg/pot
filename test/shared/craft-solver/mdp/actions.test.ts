@@ -18,13 +18,13 @@ const T = (o: Partial<TargetAffixSpec>): TargetAffixSpec => ({
   tier: { mode: 'minimum', tier: 2 }, source: 'any', required: true, ...o,
 })
 const pools = (o: Partial<CraftRoutePools> = {}): CraftRoutePools => ({ normal: [], desecrated: [], essence: [], socket: [], ...o })
-const kinds = (s: CraftItemState, tg: TargetAffixSpec[], p: CraftRoutePools) => enumerateActions(toAbstract(s, tg), tg, p).map((a) => `${a.kind}${a.gen ? ':' + a.gen : ''}`).sort()
+const kinds = (s: CraftItemState, tg: TargetAffixSpec[], p: CraftRoutePools) => [...new Set(enumerateActions(toAbstract(s, tg), tg, p).map((a) => `${a.kind}${a.gen ? ':' + a.gen : ''}`))].sort()
 
 describe('MDP 动作枚举(阶段②前半)', () => {
   const t1 = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })]
 
-  it('normal:蜕变(alchemy 阶段② 暂用 蜕变→富豪 链覆盖)', () => {
-    expect(kinds(state({ rarity: 'normal' }), t1, pools())).toEqual(['transmute'])
+  it('normal:蜕变 + 点金', () => {
+    expect(kinds(state({ rarity: 'normal' }), t1, pools())).toEqual(['alchemy', 'transmute'])
   })
 
   it('magic 单词:增幅 + 富豪', () => {
@@ -75,5 +75,18 @@ describe('MDP 动作枚举(阶段②前半)', () => {
 
   it('腐化 → 无动作(吸收态)', () => {
     expect(kinds(state({ corrupted: true }), t1, pools())).toEqual([])
+  })
+
+  it('崇高变体:枚举基础 + Greater(35) + Perfect(50) 带 minFloor', () => {
+    const ex = enumerateActions(toAbstract(state({}), t1), t1, pools()).filter((a) => a.kind === 'exalt')
+    expect(ex.some((a) => !a.minFloor)).toBe(true)
+    expect(ex.some((a) => a.minFloor === 35)).toBe(true)
+    expect(ex.some((a) => a.minFloor === 50)).toBe(true)
+  })
+
+  it('分裂锁定:rare ≥4 词、有已命中目标且未全达成 → 枚举 fracture', () => {
+    const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' }), T({ targetId: 't2', statId: 'b', family: 'B', gen: 'prefix' })]
+    const s = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 }), affix({ statId: 'z1', family: 'Z1' }), affix({ statId: 'z2', family: 'Z2' })], prefix: [affix({ statId: 'zp', family: 'ZP', gen: 'prefix' })] })
+    expect(kinds(s, tg, pools())).toContain('fracture')
   })
 })

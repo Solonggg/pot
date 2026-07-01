@@ -130,7 +130,7 @@ export function applyAction(s: AbstractState, action: MdpAction, ctx: MdpContext
     case 'augment':
       return mergeTransitions(addOneWordAnySide(s, ctx, (x) => x))
     case 'exalt':
-      return mergeTransitions(addOneWord(s, action.gen!, ctx))
+      return mergeTransitions(addOneWord(s, action.gen!, ctx, (x) => x, action.minFloor ?? 0))
     case 'annul':
       return mergeTransitions(deleteDistribution(s).map((d) => ({ prob: d.prob, next: d.afterDel })))
     case 'chaos': {
@@ -138,6 +138,15 @@ export function applyAction(s: AbstractState, action: MdpAction, ctx: MdpContext
       for (const d of deleteDistribution(s)) for (const a of addOneWordAnySide(d.afterDel, ctx, (x) => x)) out.push({ prob: d.prob * a.prob, next: a.next })
       return mergeTransitions(out)
     }
+    case 'fracture': {
+      // 分裂石随机锁定一条已命中词 → hit-fractured(免疫后续删除),占分裂槽
+      const hits = s.targetHits.map((h, i) => (h === 'hit' ? i : -1)).filter((i) => i >= 0)
+      if (!hits.length) return []
+      return hits.map((i) => ({ prob: 1 / hits.length, next: { ...withHit(s, i, 'hit-fractured'), fractureUsed: true } }))
+    }
+    case 'alchemy':
+      // 点金石:normal→rare 一步铺 4 词(简化:2 前 2 后填充铺底,后续 chaos/exalt 换成目标)
+      return [{ prob: 1, next: { ...s, rarity: 'rare', prefixFill: s.prefixFill + 2, suffixFill: s.suffixFill + 2 } }]
     default:
       return [] // essence / perfect-essence / desecrate → macro.ts
   }

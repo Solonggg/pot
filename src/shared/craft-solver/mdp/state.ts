@@ -21,6 +21,8 @@ export interface AbstractState {
   craftedUsed: boolean
   /** 亵渎槽(遗骨揭示,全局 1) */
   desecratedUsed: boolean
+  /** 分裂槽(分裂石锁定 1 条,全局 1) */
+  fractureUsed: boolean
   /** 每个目标的命中状态,与输入 targets 同序 */
   targetHits: TargetHit[]
   /** 前缀填充(非目标)词数 */
@@ -47,6 +49,7 @@ export function toAbstract(state: CraftItemState, targets: TargetAffixSpec[]): A
     corrupted: state.corrupted,
     craftedUsed: state.craftedUsed,
     desecratedUsed: state.desecratedUsed,
+    fractureUsed: all.some((a) => a.fractured),
     targetHits,
     prefixFill,
     suffixFill,
@@ -62,6 +65,7 @@ export function abstractSignature(s: AbstractState): string {
     s.corrupted ? 'V' : '-',
     s.craftedUsed ? 'C' : '-',
     s.desecratedUsed ? 'D' : '-',
+    s.fractureUsed ? 'X' : '-',
     s.targetHits.map((h) => HIT_CODE[h]).join(''),
     `P${s.prefixFill}`,
     `S${s.suffixFill}`,

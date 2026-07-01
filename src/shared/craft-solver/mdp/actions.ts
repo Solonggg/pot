@@ -9,6 +9,7 @@ import type { AbstractState } from './state'
 import { slotUsage } from './state'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
 import { tierMatches } from '../state'
+import { EXALT_FLOORS } from '../catalog'
 import type { SolEssence, SolMod, SolSocket } from '../index'
 
 export type MdpActionKind =
@@ -23,6 +24,7 @@ export type MdpActionKind =
   | 'perfect-essence'
   | 'desecrate'
   | 'socket'
+  | 'fracture'
 
 export interface MdpAction {
   kind: MdpActionKind
@@ -31,6 +33,8 @@ export interface MdpAction {
   gen?: 'prefix' | 'suffix'
   /** 宏边(精髓/亵渎)锚定的目标 id */
   targetId?: string
+  /** 崇高变体的 min_mod_level 缩池下限(基础=0 / Greater=35 / Perfect=50) */
+  minFloor?: number
 }
 
 /** 稀有物前/后缀各 3 槽 */
@@ -62,7 +66,7 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
 
   if (s.rarity === 'normal') {
     acts.push({ kind: 'transmute', label: '蜕变石' })
-    // 点金石(alchemy)一步加 4 词=多词联合分布,阶段② 先用 蜕变→富豪 链覆盖;alchemy 待后续
+    acts.push({ kind: 'alchemy', label: '点金石' })
   } else if (s.rarity === 'magic') {
     if (total < 2) acts.push({ kind: 'augment', label: '增幅石' })
     acts.push({ kind: 'regal', label: '富豪石' })
@@ -71,8 +75,11 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
     }
   } else {
     // rare
-    if (openPrefix && missGen.has('prefix')) acts.push({ kind: 'exalt', label: '崇高石', gen: 'prefix' })
-    if (openSuffix && missGen.has('suffix')) acts.push({ kind: 'exalt', label: '崇高石', gen: 'suffix' })
+    for (const gen of ['prefix', 'suffix'] as const) {
+      if (!openOn(gen) || !missGen.has(gen)) continue
+      acts.push({ kind: 'exalt', label: '崇高石', gen }) // 基础崇高(无缩池)
+      for (const v of EXALT_FLOORS) acts.push({ kind: 'exalt', label: v.name, gen, minFloor: v.floor }) // Greater/Perfect 缩池提高 T 命中
+    }
     if (total >= 1) acts.push({ kind: 'chaos', label: '混沌石' })
     if (total >= 1) acts.push({ kind: 'annul', label: '湮灭石' })
     if (!s.craftedUsed && total >= 1) {
@@ -81,6 +88,8 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
     if (!s.desecratedUsed) {
       for (const t of missing) if (openOn(t.gen) && desecrateCoversTarget(pools.desecrated, t)) acts.push({ kind: 'desecrate', label: '遗骨亵渎', gen: t.gen, targetId: t.targetId })
     }
+    // 分裂石锁定:≥4 词、有已命中(非裂界)目标、未分裂 → 锁定保护该词免疫后续删除
+    if (!s.fractureUsed && total >= 4 && s.targetHits.some((h) => h === 'hit')) acts.push({ kind: 'fracture', label: '分裂石' })
   }
   // socket 镶嵌(符文/魂核孔):独立于稀有度与前后缀槽,只要目标 source='socket' 且 socket 池覆盖 statId
   for (const t of missing) if (t.source === 'socket' && socketCoversTarget(pools.socket, t)) acts.push({ kind: 'socket', label: '符文/魂核', gen: t.gen, targetId: t.targetId })
@@ -100,4 +109,5 @@ export const MDP_CURRENCY: Record<MdpActionKind, string> = {
   'perfect-essence': 'Perfect Essence',
   desecrate: 'Abyssal Bone',
   socket: "Artificer's Orb",
+  fracture: 'Fracturing Orb',
 }
