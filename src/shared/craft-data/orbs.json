@@ -368,7 +368,8 @@
         "https://www.poe2wiki.net/wiki/Exalted_Orb",
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
-      "notes": "基础版无 min mod level。配定向预兆(Sinistral=左=前缀/Dextral=右=后缀)锁定加词侧;可被辛格拉发辫预知结果。堆叠上限 20。"
+      "notes": "基础版无 min mod level。配定向预兆(Sinistral=左=前缀/Dextral=右=后缀)锁定加词侧;可被辛格拉发辫预知结果。堆叠上限 20。",
+      "min_mod_level": 0
     },
     {
       "id": "greater-exalted-orb",
@@ -403,7 +404,8 @@
       "sources": [
         "https://www.poe2wiki.net/wiki/Greater_Exalted_Orb"
       ],
-      "notes": "min mod level=35(poe2wiki 确证)。另有『高级崇高预兆 Omen of Greater Exaltation』一次加 2 词的独立预兆。"
+      "notes": "min mod level=35(poe2wiki 确证)。另有『高级崇高预兆 Omen of Greater Exaltation』一次加 2 词的独立预兆。",
+      "min_mod_level": 35
     },
     {
       "id": "perfect-exalted-orb",
@@ -436,7 +438,8 @@
       "sources": [
         "https://www.poe2wiki.net/wiki/Perfect_Exalted_Orb"
       ],
-      "notes": "min mod level=50。仍需 ilvl 82+ 底材才能开顶阶。"
+      "notes": "min mod level=50。仍需 ilvl 82+ 底材才能开顶阶。",
+      "min_mod_level": 50
     },
     {
       "id": "chaos-orb",

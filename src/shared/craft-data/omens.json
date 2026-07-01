@@ -102,7 +102,8 @@
         "https://pathofexile2.wiki.fextralife.com/Omen+of+Sinistral+Erasure",
         "https://dadsofexile.com/omens"
       ],
-      "notes": "手别与用户锚点一致(Sinistral=前缀)。删除侧确定;新加词随机。"
+      "notes": "手别与用户锚点一致(Sinistral=前缀)。删除侧确定;新加词随机。",
+      "direction": "prefix"
     },
     {
       "id": "omen-of-dextral-erasure",
@@ -139,7 +140,8 @@
         "https://pathofexile2.wiki.fextralife.com/Omen+of+Dextral+Erasure",
         "https://dadsofexile.com/omens"
       ],
-      "notes": "手别与用户锚点一致(Dextral=后缀)。"
+      "notes": "手别与用户锚点一致(Dextral=后缀)。",
+      "direction": "suffix"
     },
     {
       "id": "omen-of-sinistral-exaltation",
@@ -176,7 +178,8 @@
         "https://game8.co/games/Path-of-Exile-2/archives/491749",
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
-      "notes": "崇高石加的具体词仍随机,只是侧向确定。"
+      "notes": "崇高石加的具体词仍随机,只是侧向确定。",
+      "direction": "prefix"
     },
     {
       "id": "omen-of-dextral-exaltation",
@@ -213,7 +216,8 @@
         "https://game8.co/games/Path-of-Exile-2/archives/491757",
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
-      "notes": ""
+      "notes": "",
+      "direction": "suffix"
     },
     {
       "id": "omen-of-greater-exaltation",
@@ -287,7 +291,8 @@
         "https://www.mmojugg.com/news/path-of-exile-2-homogenising-exaltation-mastery-guide.html",
         "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes"
       ],
-      "notes": "重要可得性限制:0.5 Runes of Aldur 联赛中,Omen of Homogenising Exaltation 只在【标准联赛】的通货交易所出现;且此前(约 0.4.0)已被禁止掉落,现存的仍可用。属受限/半退环境通货。"
+      "notes": "重要可得性限制:0.5 Runes of Aldur 联赛中,Omen of Homogenising Exaltation 只在【标准联赛】的通货交易所出现;且此前(约 0.4.0)已被禁止掉落,现存的仍可用。属受限/半退环境通货。",
+      "direction": "homogenising"
     },
     {
       "id": "omen-of-sinistral-annulment",
@@ -324,7 +329,8 @@
         "https://game8.co/games/Path-of-Exile-2/archives/491750",
         "https://dadsofexile.com/omens"
       ],
-      "notes": ""
+      "notes": "",
+      "direction": "prefix"
     },
     {
       "id": "omen-of-dextral-annulment",
@@ -361,7 +367,8 @@
         "https://game8.co/games/Path-of-Exile-2/archives/491750",
         "https://dadsofexile.com/omens"
       ],
-      "notes": ""
+      "notes": "",
+      "direction": "suffix"
     },
     {
       "id": "omen-of-greater-annulment",
@@ -433,7 +440,8 @@
         "https://timesaver.gg/blog/poe2-omens-guide",
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
-      "notes": "尊贵石作用于魔法物品(升为稀有)。"
+      "notes": "尊贵石作用于魔法物品(升为稀有)。",
+      "direction": "prefix"
     },
     {
       "id": "omen-of-dextral-coronation",
@@ -469,7 +477,8 @@
         "https://timesaver.gg/blog/poe2-omens-guide",
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
-      "notes": ""
+      "notes": "",
+      "direction": "suffix"
     },
     {
       "id": "omen-of-homogenising-coronation",
@@ -506,7 +515,8 @@
         "https://game8.co/games/Path-of-Exile-2/archives/550303",
         "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes"
       ],
-      "notes": "可得性限制:0.5 中只在标准联赛通货交易所出现;此前(约 0.4.0)已禁止掉落,现存可用。与 Homogenising Exaltation 同属受限。"
+      "notes": "可得性限制:0.5 中只在标准联赛通货交易所出现;此前(约 0.4.0)已禁止掉落,现存可用。与 Homogenising Exaltation 同属受限。",
+      "direction": "homogenising"
     },
     {
       "id": "omen-of-sinistral-alchemy",
@@ -542,7 +552,8 @@
         "https://timesaver.gg/blog/poe2-omens-guide",
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
-      "notes": "点金石作用于普通(白)物品。"
+      "notes": "点金石作用于普通(白)物品。",
+      "direction": "prefix"
     },
     {
       "id": "omen-of-dextral-alchemy",
@@ -578,7 +589,8 @@
         "https://timesaver.gg/blog/poe2-omens-guide",
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
-      "notes": ""
+      "notes": "",
+      "direction": "suffix"
     },
     {
       "id": "omen-of-sinistral-crystallisation",
@@ -617,7 +629,8 @@
         "https://www.poecurrency.com/news/poe-2-patch-0-5-0-new-crafting-meta-how-to-guarantee-prefixes-with-essences-omens",
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
-      "notes": "与用户 GROUND_TRUTH 精髓锚点吻合:只作用于 Perfect/Corrupted Essence(顶阶精髓),不是普通精髓。作用对象是精髓通货,不是直接作用于底材。"
+      "notes": "与用户 GROUND_TRUTH 精髓锚点吻合:只作用于 Perfect/Corrupted Essence(顶阶精髓),不是普通精髓。作用对象是精髓通货,不是直接作用于底材。",
+      "direction": "prefix"
     },
     {
       "id": "omen-of-dextral-crystallisation",
@@ -656,7 +669,8 @@
         "https://www.pathofexile.com/forum/view-thread/3858079",
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
-      "notes": "与精髓锚点吻合。曾有 Dextral Crystallisation + Essence of the Abyss 的 bug 报告(官方论坛),机制细节可能有版本波动,值得留意但主效果确定。"
+      "notes": "与精髓锚点吻合。曾有 Dextral Crystallisation + Essence of the Abyss 的 bug 报告(官方论坛),机制细节可能有版本波动,值得留意但主效果确定。",
+      "direction": "suffix"
     },
     {
       "id": "omen-of-the-blessed",
@@ -876,7 +890,8 @@
         "https://www.mmojugg.com/item/poe2/2237/Omen-of-Sinistral-Necromancy",
         "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
       ],
-      "notes": "亵渎系随 Abyssal 联赛(0.3.0)引入。与用户 GROUND_TRUTH 亵渎锚点相容(此预兆管侧向,不改“普通池+专属词混抽”本质)。"
+      "notes": "亵渎系随 Abyssal 联赛(0.3.0)引入。与用户 GROUND_TRUTH 亵渎锚点相容(此预兆管侧向,不改“普通池+专属词混抽”本质)。",
+      "direction": "prefix"
     },
     {
       "id": "omen-of-dextral-necromancy",
@@ -912,7 +927,8 @@
         "https://mobalytics.gg/poe-2/guides/abyss-crafting",
         "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
       ],
-      "notes": ""
+      "notes": "",
+      "direction": "suffix"
     },
     {
       "id": "omen-of-the-sovereign",

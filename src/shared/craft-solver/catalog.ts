@@ -1,18 +1,19 @@
 /**
- * 声明式货币 catalog（design §6.1）：把货币的元数据抽成单一事实来源，
- * 新版本调参只动这里，propagators/guaranteed 读取而非各自硬编码（消除重复魔数）。
+ * 声明式货币 catalog（design §6.1）：崇高石变体的缩池阈值从 craft-data/orbs.json 的
+ * `min_mod_level` 字段派生（单一事实来源，与 poe2wiki/poe2db 官方核对数据一致），
+ * propagators/guaranteed 读取而非各自硬编码（消除重复魔数）。
  * author: wangjie
  */
+import orbsData from '../craft-data/orbs.json'
 
 /**
  * 崇高石变体的 min_mod_level（高阶池下限：只在 required_ilvl ≥ 此值的高阶词缀池新增）。
- * 已确认(currency_configs.json @ POE2-PathOfCrafting)：Perfect=50；测试 fixture 的 75 是夹具非机制真值(design §13)。
+ * 来源：craft-data 崇高变体的 min_mod_level（Exalted=0 / Greater=35 / Perfect=50，poe2wiki 确证）。
  */
-export const EXALT_VARIANTS = [
-  { name: 'Exalted Orb', minModLevel: 0 },
-  { name: 'Greater Exalted Orb', minModLevel: 35 },
-  { name: 'Perfect Exalted Orb', minModLevel: 50 }
-] as const
+export const EXALT_VARIANTS = (orbsData.currencies as Array<{ name_en: string; min_mod_level?: number }>)
+  .filter((c) => c.name_en.endsWith('Exalted Orb'))
+  .map((c) => ({ name: c.name_en, minModLevel: c.min_mod_level ?? 0 }))
+  .sort((a, b) => a.minModLevel - b.minModLevel)
 
 /** 完美崇高 min_mod_level（= EXALT_VARIANTS 中 Perfect 变体），guaranteed 缩池用 */
 export const PERFECT_EXALT_MIN_LEVEL = EXALT_VARIANTS.find((v) => v.name === 'Perfect Exalted Orb')!.minModLevel

@@ -11,6 +11,7 @@ import { lexicon } from './data'
 import { pick } from './labels'
 import type { DisplayLang } from './match'
 import type { ItemTag } from '@shared/craft-model'
+import { currencyNames } from '@shared/craft-data'
 
 export interface CraftMod {
   family: string
@@ -297,7 +298,7 @@ for (const c of lexicon.currencies) {
   if (en && !curIdx[en]) curIdx[en] = { cn: c.cn ?? null, tw: c.tw ?? null }
 }
 // 硬编码补充 lexicon 里没有条目（主要是亡骨/机制名不在静态通货里）
-const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
+const EXTRA_CUR_MANUAL: Record<string, { cn: string; tw: string }> = {
   'Abyssal Bone': { cn: '亡骨', tw: '亡骨' },
   'Exalted Orb': { cn: '崇高石', tw: '崇高石' },
   'Orb of Transmutation': { cn: '蜕变石', tw: '蛻變石' },
@@ -329,6 +330,9 @@ const EXTRA_CUR: Record<string, { cn: string; tw: string }> = {
   Catalyst: { cn: '催化剂', tw: '催化劑' },
   'Fractured Base (with target mod)': { cn: '已带该词的分裂底材(买/自roll)', tw: '已帶該詞的分裂底材(買/自roll)' }
 }
+
+// craft-data 官方双语名(poe2wiki/poe2db 核对,简体繁转简)覆盖手写;手写保留 craft-data 未含的泛称(亡骨/分裂底材)
+const EXTRA_CUR: Record<string, { cn: string; tw: string }> = { ...EXTRA_CUR_MANUAL, ...currencyNames }
 
 /** 通货英文名 → 按语言显示（lexicon 静态数据 + 硬编码补齐） */
 export function currencyName(en: string, lang: DisplayLang, fallback = true): string {
