@@ -1,0 +1,794 @@
+{
+  "_meta": {
+    "category": "desecration",
+    "title": "亵渎与遗骨 Desecration / Abyssal Bones",
+    "version_basis": "PoE2 0.5.x",
+    "researched": "2026-07-01 联网调研 + 独立对抗性核查",
+    "source_caveat": "poe2wiki / poe2db 对自动抓取返回 403,数据来自 WebSearch 摘要转述,未逐字核官方;数值/概率多为社区聚合,非 GGG 官方逐字。凡 confidence != confirmed 或 needs_user_check=true,以 _verify 与 gaps 为准,须游戏内最终核实。",
+    "counts": {
+      "total": 19,
+      "by_confidence": {
+        "confirmed": 19
+      },
+      "verdicts": {
+        "confirmed": 14
+      }
+    }
+  },
+  "currencies": [
+    {
+      "id": "gnawed-jawbone",
+      "name_en": "Gnawed Jawbone",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Gnawed",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎(Desecrate)一件稀有武器或箭袋，给它加一条【隐藏的亵渎词缀】(绿色符文显示，未生效)。该未揭示词缀需拿到灵魂之井(Well of Souls)揭示后才生效。Gnawed 为最低阶，只能用于物品等级 ilvl≤64 的物品(战役期获取)，无法用于地图中掉落的高 ilvl 物品。若目标物品词缀已满(6条)，会先随机移除一条同类词缀(移前缀补前缀/移后缀补后缀)再加。物品若已带一条亵渎词缀则不能再次亵渎；已腐化/已神圣化(Sanctified)的物品不可亵渎。",
+      "effect": "稀有武器/箭袋 + ilvl≤64 → 加1条隐藏亵渎词缀(待灵魂之井揭示)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://game8.co/games/Path-of-Exile-2/archives/550257",
+        "https://timesaver.gg/blog/poe2-desecrated-currency-guide"
+      ],
+      "affects": [
+        "武器",
+        "箭袋"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "GROUND_TRUTH对齐:jawbone=武器类目(含箭袋)，只按物品类目限定、不限词条类型。Gnawed因ilvl≤64无法roll出需ilvl65+的Lich专属词(Ulaman/Amanamu/Kurgal)。"
+    },
+    {
+      "id": "preserved-jawbone",
+      "name_en": "Preserved Jawbone",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Preserved",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有武器或箭袋，加一条隐藏亵渎词缀。Preserved 为中阶，【无物品等级上限】，可用于任意 ilvl(含地图高 ilvl 物品)，授予随机亵渎词缀。词缀满则先随机移除同类一条再加(前缀补前缀/后缀补后缀)。需灵魂之井揭示;揭示池 = 该底材普通词缀池 + 专属亵渎词，保证≥1条专属(前提物品满足 ilvl 要求且该槽存在可roll专属)。",
+      "effect": "稀有武器/箭袋 + 任意ilvl → 加1条隐藏随机亵渎词缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://timesaver.gg/blog/poe2-desecrated-currency-guide",
+        "https://www.poe2wiki.net/wiki/Preserved_bone"
+      ],
+      "affects": [
+        "武器",
+        "箭袋"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-the-sovereign",
+        "omen-of-the-liege",
+        "omen-of-the-black-blooded",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "可搭配Lich系预兆(Sovereign/Liege/Black-Blooded)锁定Ulaman/Amanamu/Kurgal专属词(需ilvl65+)。"
+    },
+    {
+      "id": "ancient-jawbone",
+      "name_en": "Ancient Jawbone",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Ancient",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有武器或箭袋，加一条隐藏亵渎词缀。Ancient 为最高阶，机制同 Preserved(无 ilvl 上限)，但【保证亵渎词缀的所需等级(modifier level)至少为 40】，从而剔除大量低阶词缀、显著提高揭示时出高阶词的概率。稀有、昂贵，用于高端做装保底。词缀满则先随机移除同类一条再加。需灵魂之井揭示。",
+      "effect": "稀有武器/箭袋 + 任意ilvl → 加1条隐藏亵渎词缀，保底 mod level≥40",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://game8.co/games/Path-of-Exile-2/archives/550257",
+        "https://www.u4n.com/news/list-of-poe-2-desecrates-currency-ancient-bones.html"
+      ],
+      "affects": [
+        "武器",
+        "箭袋"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-the-sovereign",
+        "omen-of-the-liege",
+        "omen-of-the-black-blooded",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "'保底 mod level≥40'是缩小池而非必成某词，仍从(普通+专属)混合池三选一。掉落等级约75+。"
+    },
+    {
+      "id": "gnawed-rib",
+      "name_en": "Gnawed Rib",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Gnawed",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有【护甲】(身甲/头盔/手套/鞋等护甲类)，加一条隐藏亵渎词缀。Gnawed 最低阶，仅 ilvl≤64。词缀满则先随机移除同类一条再加。需灵魂之井揭示。",
+      "effect": "稀有护甲 + ilvl≤64 → 加1条隐藏亵渎词缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://timesaver.gg/blog/poe2-desecrated-currency-guide"
+      ],
+      "affects": [
+        "护甲"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "rib=护甲类目。护甲的身甲/头盔/手套/鞋【无专属亵渎前缀】，故这些底材前缀方向无专属保底(见gaps)。Lich预兆对护甲无效。"
+    },
+    {
+      "id": "preserved-rib",
+      "name_en": "Preserved Rib",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Preserved",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有护甲，加一条隐藏亵渎词缀。中阶，无 ilvl 上限，随机亵渎词缀。词缀满先随机移除同类一条再加。需灵魂之井揭示;揭示池=普通词+专属词混合。",
+      "effect": "稀有护甲 + 任意ilvl → 加1条隐藏随机亵渎词缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://www.poe2wiki.net/wiki/Preserved_bone",
+        "https://timesaver.gg/blog/poe2-desecrated-currency-guide"
+      ],
+      "affects": [
+        "护甲"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "Lich系Sovereign/Liege/Black-Blooded对护甲亵渎无效(仅武器/首饰货币生效)。"
+    },
+    {
+      "id": "ancient-rib",
+      "name_en": "Ancient Rib",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Ancient",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有护甲，加一条隐藏亵渎词缀。最高阶，无 ilvl 上限，保底亵渎词缀所需等级≥40。词缀满先随机移除同类一条再加。需灵魂之井揭示。",
+      "effect": "稀有护甲 + 任意ilvl → 加1条隐藏亵渎词缀，保底 mod level≥40",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://www.u4n.com/news/list-of-poe-2-desecrates-currency-ancient-bones.html"
+      ],
+      "affects": [
+        "护甲"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": ""
+    },
+    {
+      "id": "gnawed-collarbone",
+      "name_en": "Gnawed Collarbone",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Gnawed",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有【首饰】(护身符/戒指/腰带)，加一条隐藏亵渎词缀。Gnawed 最低阶，仅 ilvl≤64。词缀满先随机移除同类一条再加。需灵魂之井揭示。",
+      "effect": "稀有护身符/戒指/腰带 + ilvl≤64 → 加1条隐藏亵渎词缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://www.u4n.com/news/poe-2-desecrates-a-rare-amulet-ring-or-belt-gnawed-collarbone-preserved-collarbone-ancient-collarbone.html",
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting"
+      ],
+      "affects": [
+        "护身符",
+        "戒指",
+        "腰带"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "collarbone=首饰类目(护身符/戒指/腰带)。"
+    },
+    {
+      "id": "preserved-collarbone",
+      "name_en": "Preserved Collarbone",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Preserved",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有首饰(护身符/戒指/腰带)，加一条隐藏亵渎词缀。中阶，无 ilvl 上限，随机亵渎词缀。词缀满先随机移除同类一条再加。需灵魂之井揭示;揭示池=普通词+专属词混合。",
+      "effect": "稀有护身符/戒指/腰带 + 任意ilvl → 加1条隐藏随机亵渎词缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://www.u4n.com/news/poe-2-desecrates-a-rare-amulet-ring-or-belt-gnawed-collarbone-preserved-collarbone-ancient-collarbone.html",
+        "https://www.poe2wiki.net/wiki/Preserved_bone"
+      ],
+      "affects": [
+        "护身符",
+        "戒指",
+        "腰带"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-the-sovereign",
+        "omen-of-the-liege",
+        "omen-of-the-black-blooded",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "首饰属'jewellery'，Lich系预兆生效;另有社区观察:腰带虽非严格jewellery但因用collarbone货币也能吃Lich预兆(按货币类型而非底材判定，likely)。"
+    },
+    {
+      "id": "ancient-collarbone",
+      "name_en": "Ancient Collarbone",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Ancient",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有首饰(护身符/戒指/腰带)，加一条隐藏亵渎词缀。最高阶，无 ilvl 上限，保底亵渎词缀所需等级≥40。词缀满先随机移除同类一条再加。需灵魂之井揭示。",
+      "effect": "稀有护身符/戒指/腰带 + 任意ilvl → 加1条隐藏亵渎词缀，保底 mod level≥40",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://www.u4n.com/news/poe-2-desecrates-a-rare-amulet-ring-or-belt-gnawed-collarbone-preserved-collarbone-ancient-collarbone.html",
+        "https://www.u4n.com/news/list-of-poe-2-desecrates-currency-ancient-bones.html"
+      ],
+      "affects": [
+        "护身符",
+        "戒指",
+        "腰带"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-the-sovereign",
+        "omen-of-the-liege",
+        "omen-of-the-black-blooded",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": ""
+    },
+    {
+      "id": "preserved-cranium",
+      "name_en": "Preserved Cranium",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Preserved",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有【珠宝(Jewel)】，加一条隐藏亵渎词缀，揭示后从三选一中选一条(可含珠宝专属亵渎词)。端游后期专属货币，掉落等级约65。词缀满先随机移除同类一条再加。【只有 Preserved 一档】，无 Gnawed/Ancient 版本。需灵魂之井揭示。",
+      "effect": "稀有珠宝 → 加1条隐藏亵渎词缀(灵魂之井三选一)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://www.u4n.com/news/poe-2-desecrates-a-rare-jewel-preserved-cranium-list-of-jewel-desecrated-modifiers.html",
+        "https://timesaver.gg/blog/poe2-desecrated-currency-guide"
+      ],
+      "affects": [
+        "珠宝"
+      ],
+      "pairs_with": [
+        "braid",
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "GROUND_TRUTH对齐:cranium=珠宝类目。有来源(mmopixel等)误称Cranium作用于头盔/护甲，已被多数来源(mobalytics/u4n/timesaver/GROUND_TRUTH)否定,应以珠宝为准。Lich系预兆(限武器/首饰货币)对珠宝无效。"
+    },
+    {
+      "id": "preserved-vertebrae",
+      "name_en": "Preserved Vertebrae",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "bone",
+      "subtype": "Preserved",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "desecrated",
+      "mechanic": "亵渎一件稀有【地图石(Waystone)】，加一条隐藏亵渎词缀(如为地图添加深渊裂隙、必刷深渊 Boss 等地图专属亵渎词)。词缀满先随机移除同类一条再加。需灵魂之井揭示。【只有 Preserved 一档】。⚠️当前(0.5.x)【掉落被禁用(drop-disabled)】，实际不可正常获取。",
+      "effect": "稀有地图石 → 加1条隐藏地图亵渎词(当前掉落禁用)",
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "sources": [
+        "https://www.mmojugg.com/item/poe2/2137/Preserved-Vertebrae",
+        "https://timesaver.gg/blog/poe2-desecrated-currency-guide",
+        "https://www.u4n.com/news/poe-2-desecrates-a-rare-waystone-preserved-vertebrae-desecrated-map-mods.html"
+      ],
+      "affects": [
+        "地图石"
+      ],
+      "pairs_with": [
+        "omen-of-sinistral-necromancy",
+        "omen-of-dextral-necromancy",
+        "omen-of-abyssal-echoes",
+        "omen-of-light"
+      ],
+      "since_version": "0.3.0",
+      "notes": "GROUND_TRUTH对齐:vertebrae=地图石类目。多个来源明确当前版本drop-disabled;需用户核实0.5.x是否已重新开放。Lich系预兆对地图石无效。"
+    },
+    {
+      "id": "well-of-souls-reveal",
+      "name_en": "Well of Souls (Reveal ritual)",
+      "name_cn": "灵魂之井(揭示)",
+      "name_tw": "",
+      "category": "special",
+      "subtype": "机制(非通货)",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "mechanic": "第二幕 Mastodon Badlands → Lightless Passage 尽头解锁的个人做装点(解锁后任意传送点可传送)。把带隐藏亵渎词的物品放入并 Reveal，会给出【三选一】:从(该底材普通词缀池 + 专属亵渎词)混合抽取，普通词按常规权重、专属词权重不均;【保证≥1条专属亵渎词】——前提是物品 ilvl 足够(专属 Lich 词需 ilvl≥65)且该前/后缀槽确实存在可roll的专属(见 gaps 例外)。玩家三选一后【永久锁定，无重roll、不可反悔】(除非事前挂 Omen of Abyssal Echoes 重roll一次)。",
+      "effect": "隐藏亵渎词 → 灵魂之井三选一(普通池+专属池，保≥1专属) → 永久锁定",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://gamerant.com/path-of-exile-2-well-of-souls-lightless-passage-desecrated/",
+        "https://www.poe2wiki.net/wiki/Desecrated_modifier"
+      ],
+      "affects": [
+        "武器",
+        "箭袋",
+        "护甲",
+        "护身符",
+        "戒指",
+        "腰带",
+        "珠宝",
+        "地图石"
+      ],
+      "pairs_with": [
+        "omen-of-abyssal-echoes",
+        "omen-of-the-sovereign",
+        "omen-of-the-liege",
+        "omen-of-the-black-blooded"
+      ],
+      "since_version": "0.3.0",
+      "notes": "GROUND_TRUTH核心对齐:揭示池=normal普通词+专属亵渎词混合，保底≥1专属;不是只出专属词。非通货，列出以说明'剥离/三选一'机制。"
+    },
+    {
+      "id": "omen-of-sinistral-necromancy",
+      "name_en": "Omen of Sinistral Necromancy",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "定向-前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "mechanic": "背包中右键激活。使【下一次亵渎(Desecration)只添加前缀(prefix)】。Sinistral=左=前缀。单次消耗，每次亵渎只能激活一个预兆。用于把亵渎词定向到前缀方向。",
+      "effect": "激活 → 下次亵渎只加前缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://game8.co/games/Path-of-Exile-2/archives/550321",
+        "https://www.poe2wiki.net/wiki/Omen_of_Sinistral_Necromancy",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ],
+      "affects": [
+        "gnawed-jawbone",
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "gnawed-rib",
+        "preserved-rib",
+        "ancient-rib",
+        "gnawed-collarbone",
+        "preserved-collarbone",
+        "ancient-collarbone",
+        "preserved-cranium",
+        "preserved-vertebrae"
+      ],
+      "pairs_with": [],
+      "since_version": "0.3.0",
+      "notes": "对齐GROUND_TRUTH:Sinistral=左=前缀。作用于亵渎类通货(非混沌石)。"
+    },
+    {
+      "id": "omen-of-dextral-necromancy",
+      "name_en": "Omen of Dextral Necromancy",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "定向-后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "mechanic": "背包中右键激活。使【下一次亵渎只添加后缀(suffix)】。Dextral=右=后缀。单次消耗，每次亵渎只能激活一个预兆。用于把亵渎词定向到后缀方向。",
+      "effect": "激活 → 下次亵渎只加后缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://game8.co/games/Path-of-Exile-2/archives/550322",
+        "https://www.poe2wiki.net/wiki/Omen_of_Sinistral_Necromancy",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ],
+      "affects": [
+        "gnawed-jawbone",
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "gnawed-rib",
+        "preserved-rib",
+        "ancient-rib",
+        "gnawed-collarbone",
+        "preserved-collarbone",
+        "ancient-collarbone",
+        "preserved-cranium",
+        "preserved-vertebrae"
+      ],
+      "pairs_with": [],
+      "since_version": "0.3.0",
+      "notes": "对齐GROUND_TRUTH:Dextral=右=后缀。"
+    },
+    {
+      "id": "omen-of-the-sovereign",
+      "name_en": "Omen of the Sovereign",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "定向-Ulaman专属",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "mechanic": "背包右键激活。下一次【武器或首饰】亵渎，揭示的三选一将【只出 Ulaman 系专属亵渎词】('Ulaman's'/'of Ulaman')，同时屏蔽 Amanamu 与 Kurgal。需 ilvl≥65(Lich 专属词等级门槛)。仅对武器/首饰亵渎货币生效，对护甲/珠宝/地图石无效。即使因等级不足/同组词冲突/该底材无该池而无法出，预兆仍被消耗。",
+      "effect": "激活 → 下次武器/首饰亵渎必现 Ulaman 专属词(需ilvl65+)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Omen_of_the_Sovereign",
+        "https://gamerant.com/path-of-exile-2-ulaman-amanamu-kurgal-modifiers-explained/",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ],
+      "affects": [
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "preserved-collarbone",
+        "ancient-collarbone"
+      ],
+      "pairs_with": [
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "preserved-collarbone",
+        "ancient-collarbone"
+      ],
+      "since_version": "0.3.0",
+      "notes": "三大Lich系预兆之一。因ilvl65门槛,Gnawed档不可用。腰带虽非严格jewellery但用collarbone货币时社区观察可吃此预兆(likely)。"
+    },
+    {
+      "id": "omen-of-the-liege",
+      "name_en": "Omen of the Liege",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "定向-Amanamu专属",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "mechanic": "背包右键激活。下一次【武器或首饰】亵渎，揭示三选一【只出 Amanamu 系专属亵渎词】，屏蔽 Ulaman/Kurgal。需 ilvl≥65。仅武器/首饰亵渎货币生效。无法出时仍消耗。",
+      "effect": "激活 → 下次武器/首饰亵渎必现 Amanamu 专属词(需ilvl65+)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://game8.co/games/Path-of-Exile-2/archives/547417",
+        "https://gamerant.com/path-of-exile-2-ulaman-amanamu-kurgal-modifiers-explained/",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ],
+      "affects": [
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "preserved-collarbone",
+        "ancient-collarbone"
+      ],
+      "pairs_with": [
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "preserved-collarbone",
+        "ancient-collarbone"
+      ],
+      "since_version": "0.3.0",
+      "notes": "Amanamu词多与召唤生物存活/尸体协同/混沌抗性相关。"
+    },
+    {
+      "id": "omen-of-the-black-blooded",
+      "name_en": "Omen of the Black-Blooded",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "定向-Kurgal专属",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "mechanic": "背包右键激活。下一次【武器或首饰】亵渎，揭示三选一【只出 Kurgal 系专属亵渎词】，屏蔽 Ulaman/Amanamu。需 ilvl≥65。仅武器/首饰亵渎货币生效。无法出时仍消耗。",
+      "effect": "激活 → 下次武器/首饰亵渎必现 Kurgal 专属词(需ilvl65+)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://game8.co/games/Path-of-Exile-2/archives/550325",
+        "https://gamerant.com/path-of-exile-2-ulaman-amanamu-kurgal-modifiers-explained/",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ],
+      "affects": [
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "preserved-collarbone",
+        "ancient-collarbone"
+      ],
+      "pairs_with": [
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "preserved-collarbone",
+        "ancient-collarbone"
+      ],
+      "since_version": "0.3.0",
+      "notes": "名称亦作Omen of the Blackblooded。Kurgal词多与黑暗/混沌/召唤协同相关。"
+    },
+    {
+      "id": "omen-of-abyssal-echoes",
+      "name_en": "Omen of Abyssal Echoes",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "重roll揭示",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "mechanic": "背包右键激活。下一次在灵魂之井【揭示】亵渎词时，可将呈现的三选一【重roll一次】。重roll后必须接受新一组，旧的三个作废。用于在揭示阶段争取更好的三选一。单次消耗。",
+      "effect": "激活 → 下次灵魂之井揭示时三选一可重roll一次",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Omen_of_Abyssal_Echoes",
+        "https://game8.co/games/Path-of-Exile-2/archives/550318",
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting"
+      ],
+      "affects": [
+        "well-of-souls-reveal"
+      ],
+      "pairs_with": [
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "preserved-rib",
+        "ancient-rib",
+        "preserved-collarbone",
+        "ancient-collarbone",
+        "preserved-cranium"
+      ],
+      "since_version": "0.3.0",
+      "notes": "作用于揭示环节(不是亵渎添加环节)，与Sovereign/Liege/Black-Blooded不同层。"
+    },
+    {
+      "id": "omen-of-light",
+      "name_en": "Omen of Light",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "定向移除亵渎词",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "mechanic": "背包右键激活。使【下一次湮灭石(Orb of Annulment)只移除亵渎词缀】(无论是专属还是普通池来的亵渎词)。因为一件物品最多带一条亵渎词、且必须先移除旧的才能再次亵渎，此预兆+湮灭石=在满词物品上安全移除那条亵渎词而不伤其他词缀，便于重做亵渎。单次消耗。",
+      "effect": "激活 → 下次湮灭石只移除亵渎词(保护其他词缀)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Omen_of_Light",
+        "https://gamerant.com/path-of-exile-2-poe2-how-where-get-omens-of-light/",
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting"
+      ],
+      "affects": [
+        "orb-of-annulment"
+      ],
+      "pairs_with": [
+        "gnawed-jawbone",
+        "preserved-jawbone",
+        "ancient-jawbone",
+        "gnawed-rib",
+        "preserved-rib",
+        "ancient-rib",
+        "gnawed-collarbone",
+        "preserved-collarbone",
+        "ancient-collarbone",
+        "preserved-cranium"
+      ],
+      "since_version": "0.3.0",
+      "notes": "需配湮灭石使用,本身不移除。亵渎词也可被混沌石/湮灭石随机移除,此预兆提供保底定向移除。"
+    }
+  ],
+  "_verify": {
+    "corrections": [],
+    "missing": [
+      "Altered Collarbone —— 亵渎稀有首饰(护身符/戒指/腰带),但揭示池额外叠加'Otherworldly(异界)'专属词池;保证≥1来自(普通亵渎+异界)合并池,但可能只是普通亵渎词。非常规掉落,来自创世之树(Genesis Tree,用Lavish Wombgift且激活Curse of the Abyss获取)。与Lich预兆(Sovereign/Liege/Blackblooded)不兼容会报错。属遗漏的第4类collarbone变体货币,应补入本类。来源: https://www.poe2wiki.net/wiki/Altered_Collarbone , https://game8.co/games/Path-of-Exile-2/archives/603241",
+      "(可选/边界)0.5.4补丁预告提到新增货币项(New Currency Items)——poe2db 0.5.4 Patch Preview。本次未展开,若目标版本为0.5.x后期,建议用户核实是否有新增遗骨/亵渎货币。来源: https://poe2db.tw/us/"
+    ],
+    "key_mechanic_checks": [
+      {
+        "claim": "desecration揭示池=该物品normal普通词缀池+专属亵渎词混合,保证至少1条专属(而非只出专属词)",
+        "holds": true,
+        "evidence": "poe2db原文:'Reveal desecrated modifiers may include base modifiers. Unless you use Omen to guarantee named modifiers'——含base(普通)词。Altered Collarbone页进一步佐证同机制:'Otherworldly mod pool is added to the normal desecrated mod pool when revealing. You are guaranteed to see at least one mod from the combined pool... but it may be a normal Desecrated mod and not always an Otherworldly mod'。即保底≥1来自合并池但可能是普通亵渎词,非必专属。与GROUND_TRUTH完全对齐。",
+        "source": "https://poe2db.tw/us/Desecrated_Modifiers, https://www.poe2wiki.net/wiki/Altered_Collarbone"
+      },
+      {
+        "claim": "遗骨部位只按物品类目限定,不限词条类型:jawbone=武器/箭袋,rib=护甲,collarbone=首饰(护身符/戒指/腰带),cranium=珠宝,vertebrae=地图石",
+        "holds": true,
+        "evidence": "domistae codex与timesaver、u4n多源一致:Jawbone→武器/箭袋,Rib→护甲(头盔/身甲/手套/鞋/盾),Collarbone→护身符/戒指/腰带,Cranium→珠宝,Vertebrae→地图石。playerauctions一处误称Cranium=头盔/Vertebrae=身甲,属少数派错误,被多数否定。",
+        "source": "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html, https://timesaver.gg/blog/poe2-desecrated-currency-guide"
+      },
+      {
+        "claim": "Gnawed=ilvl≤64上限,Preserved=无上限,Ancient=保底mod level≥40(缩池非必成某词)",
+        "holds": true,
+        "evidence": "多源逐字一致:Gnawed max ilvl 64(战役期,不可用于地图掉落);Preserved无ilvl限制;Ancient保底min modifier level 40,只roll高阶亵渎词。",
+        "source": "https://www.u4n.com/news/poe-2-desecrates-a-rare-weapon-or-quiver-gnawed-jawbone-preserved-jawbone-ancient-jawbone.html, https://timesaver.gg/blog/poe2-desecrated-currency-guide"
+      },
+      {
+        "claim": "Lich预兆(Sovereign/Liege/Blackblooded)只对武器/首饰货币生效,对护甲/珠宝/地图石无效;且按货币类型判定(腰带可用)",
+        "holds": true,
+        "evidence": "vulkk明确:'This Omen only works when desecrating weapons and jewellery; it does not have any effect on armour items, jewels, or waystones';且'restricted by the type of desecration currency used, rather than the base — belts can be desecrated with this omen despite not being classed as jewellery'。Sovereign→Ulaman,Liege→Amanamu,Blackblooded→Kurgal,均需ilvl65。",
+        "source": "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/, https://gamerant.com/path-of-exile-2-ulaman-amanamu-kurgal-modifiers-explained/"
+      },
+      {
+        "claim": "Omen of Abyssal Echoes=揭示时重roll三选一一次;Omen of Light=下次Annul只移除亵渎词",
+        "holds": true,
+        "evidence": "vulkk:'Omen of Abyssal Echoes allows you to re-roll your Desecrated Modifier Selections once while choosing';mobalytics:'Omen of Light: your next Orb of Annulment will remove only desecrated modifiers'。domistae codex同。",
+        "source": "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/, https://mobalytics.gg/poe-2/guides/abyss-crafting"
+      },
+      {
+        "claim": "Sinistral=左=前缀,Dextral=右=后缀",
+        "holds": true,
+        "evidence": "game8/vulkk:Sinistral Necromancy只加prefix,Dextral Necromancy只加suffix。与GROUND_TRUTH手别定义一致。",
+        "source": "https://game8.co/games/Path-of-Exile-2/archives/550321, https://game8.co/games/Path-of-Exile-2/archives/550322"
+      },
+      {
+        "claim": "每件物品最多1条亵渎词,带亵渎词不可再次亵渎;词满先随机移除同类",
+        "holds": true,
+        "evidence": "多源:'items with Desecrated modifiers cannot be Desecrated again';'One Desecrated modifier maximum';词满(6条)先随机移除一条(移前缀补前缀/移后缀补后缀)。switchbladegaming补充:未揭示亵渎词计入分裂所需4词但自身不可被分裂。",
+        "source": "https://www.u4n.com/news/poe-2-desecrates-a-rare-weapon-or-quiver-gnawed-jawbone-preserved-jawbone-ancient-jawbone.html, https://www.switchbladegaming.com/path-of-exile-2/crafting-guide-4/"
+      }
+    ]
+  },
+  "gaps": [
+    "poe2db.tw 全程返回403/404(WebFetch被反爬拦截)，未能取到官方数据库的逐条道具原文与内部id，所有条目依赖wiki+攻略站交叉印证;建议用户用浏览器或抓包核对poe2db.tw各底材的Desecrated Modifier表。",
+    "GGG官方0.5.0/0.5.3 patch notes原文未直接取到(pathofexile.com论坛页WebFetch未成功抓取正文);'Preserved Vertebrae当前drop-disabled'、'0.5.3三大Boss/大宝箱必掉亵渎货币'等版本状态来自攻略站(timesaver 0.5.3 / mmojugg)，标needs_user_check，请用户以官方patch notes核实。",
+    "Cranium/Vertebrae是否存在Gnawed/Ancient档:多来源一致称仅有Preserved一档(端游后期专属)，但个别来源提到'Ancient Cranium/Vertebrae为顶阶版本'系推测性描述,无确证;当前按'仅Preserved'处理,需用户核实。",
+    "关于Cranium作用对象:少数来源(mmopixel等)称Cranium作用于头盔/护甲，与主流+GROUND_TRUTH(珠宝)矛盾;已判定为错误来源、以珠宝为准，但保留提示。",
+    "'保底≥1专属'的完整例外清单未穷尽:已确认身甲/头盔/手套/鞋无专属亵渎前缀、权杖(Sceptre)无专属前后缀,其余底材(如箭袋、法杖、副手)专属池是否齐全、各槽是否都有专属未逐一核实。",
+    "揭示池中普通词与专属词的抽取权重(普通词按常规权重、专属词权重不均)仅有社区定性描述,无精确数值——但本次任务明确不调研词缀权重数值,此项仅作机制注记。",
+    "Altered Collarbone(来自Genesis Tree,非常规掉落,作用首饰)在一份0.5.3攻略中被提及,疑为0.5新增的特殊来源变体,未获第二来源确证,故未列入正式条目,待核实。",
+    "腰带(belt)吃Lich系预兆(Sovereign/Liege/Black-Blooded)属社区观察(按亵渎货币类型而非底材判定),标likely,GGG未明文,需用户核实。",
+    "本次未涉及'辛格拉的发辫Braid(预知)'与'削切预兆Omen of Whittling'的独立条目:二者是校验锚点但机制上不属于亵渎/遗骨货币(Braid作用于混沌/崇高/破裂/亵渎的预知层、Whittling作用于混沌石删词),按任务边界不在本类枚举内,已在各bone的pairs_with标注Braid可预知亵渎结果。"
+  ],
+  "sources": [
+    "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+    "https://www.poe2wiki.net/wiki/Preserved_bone",
+    "https://www.poe2wiki.net/wiki/Desecrated_modifier",
+    "https://www.poe2wiki.net/wiki/Omen_of_Sinistral_Necromancy",
+    "https://www.poe2wiki.net/wiki/Omen_of_the_Sovereign",
+    "https://www.poe2wiki.net/wiki/Omen_of_Abyssal_Echoes",
+    "https://www.poe2wiki.net/wiki/Omen_of_Light",
+    "https://timesaver.gg/blog/poe2-desecrated-currency-guide",
+    "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/",
+    "https://game8.co/games/Path-of-Exile-2/archives/547417",
+    "https://game8.co/games/Path-of-Exile-2/archives/550257",
+    "https://game8.co/games/Path-of-Exile-2/archives/550318",
+    "https://game8.co/games/Path-of-Exile-2/archives/550321",
+    "https://game8.co/games/Path-of-Exile-2/archives/550322",
+    "https://game8.co/games/Path-of-Exile-2/archives/550325",
+    "https://gamerant.com/path-of-exile-2-ulaman-amanamu-kurgal-modifiers-explained/",
+    "https://gamerant.com/path-of-exile-2-well-of-souls-lightless-passage-desecrated/",
+    "https://www.u4n.com/news/poe-2-desecrates-a-rare-jewel-preserved-cranium-list-of-jewel-desecrated-modifiers.html",
+    "https://www.u4n.com/news/poe-2-desecrates-a-rare-waystone-preserved-vertebrae-desecrated-map-mods.html",
+    "https://www.u4n.com/news/poe-2-desecrates-a-rare-amulet-ring-or-belt-gnawed-collarbone-preserved-collarbone-ancient-collarbone.html",
+    "https://www.u4n.com/news/list-of-poe-2-desecrates-currency-ancient-bones.html",
+    "https://www.mmojugg.com/item/poe2/2137/Preserved-Vertebrae"
+  ]
+}

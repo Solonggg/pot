@@ -1,0 +1,465 @@
+{
+  "_meta": {
+    "category": "special",
+    "title": "辛格拉发辫与品质及其它 Special",
+    "version_basis": "PoE2 0.5.x",
+    "researched": "2026-07-01 联网调研 + 独立对抗性核查",
+    "source_caveat": "poe2wiki / poe2db 对自动抓取返回 403,数据来自 WebSearch 摘要转述,未逐字核官方;数值/概率多为社区聚合,非 GGG 官方逐字。凡 confidence != confirmed 或 needs_user_check=true,以 _verify 与 gaps 为准,须游戏内最终核实。",
+    "counts": {
+      "total": 9,
+      "by_confidence": {
+        "confirmed": 7,
+        "likely": 2
+      },
+      "verdicts": {
+        "confirmed": 4,
+        "corrected": 4,
+        "disputed": 1
+      }
+    }
+  },
+  "currencies": [
+    {
+      "id": "hinekoras-lock",
+      "name_en": "Hinekora's Lock",
+      "name_cn": "",
+      "name_tw": "",
+      "category": "special",
+      "subtype": "foreseeing / preview",
+      "deterministic": false,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "mechanic": "对一件物品使用后,使其进入「预知(foreseeing)」状态:手持某个通货悬停到该物品上,即可预览『若此刻对它使用这个通货会产生什么结果』,但不消耗那个通货、也不改变物品。不同通货预览到的结果不同(混沌/崇高/湮灭/破裂/亵渎等各自单独预览),可以在同一个预知状态下逐个通货挨个查看结果。只要不真正落一个『会修改物品』的通货,预知状态就一直保留,可反复查看。一旦真正落下一个会改动物品的通货(改词缀、改品质、改插槽/颜色、改隐式、加工等),该通货按预览结果生效,同时预知状态被移除,此前对其它通货看到的所有预览随之作废。因为『改品质/改插槽/改隐式』这类操作也会移除预知状态,所以可用『先看崇高等结果→不满意就只打1点品质把预知重置→再上锁重看』这种低风险反复重roll的玩法。神圣石(Divine)重roll数值也会移除预知但保留词缀,同样可用于重置。不能用于宝石、已腐化、已镜像的物品。孵化器(Incubator)是唯一不移除预知状态的通货例外。Awakener's Orb 因结果依赖捐赠物,行为特殊。属稀有的终局级 chase 通货。",
+      "effect": "对物品上锁 → 悬停任意通货可预览其结果且不消耗;真正落下会改动物品的通货(含打品质)即按预览生效并移除预知状态 → 用于『看完再决定是否上通货』与低风险重roll",
+      "pairs_with": [
+        "chaos-orb",
+        "exalted-orb",
+        "fracturing-orb",
+        "desecration",
+        "annulment-orb",
+        "divine-orb"
+      ],
+      "affects": [
+        "chaos-orb",
+        "exalted-orb",
+        "fracturing-orb",
+        "desecration-bone"
+      ],
+      "since_version": "",
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "notes": "机制与用户 GROUND_TRUTH『辛格拉的发辫』完全一致:预知下次结果、不同通货预知不同、打品质重置预知、看完再决定是否上、作用于混沌/崇高/破裂/亵渎、高价值。强推断:『辛格拉的发辫』= Hinekora's Lock 的国服/社区译名(辛格拉≈Hinekora 音译)。但英文原名直译是『锁 Lock』而非『发辫 Braid』,CN 译名『发辫』存疑,需用户最终核实是否为同一物(几乎可确定是)。0.5 中可作为符文铭刻(Runic Inscription)奖励产出(0.5.1 hotfix 修过一个必得 bug 并重新启用)。作用对象里的『破裂(Fracturing Orb)/亵渎(Desecration)』属通货,能否被预知是按『会改动物品的通货均可预知』的通则推断,未见逐条官方点名破裂/亵渎,标 needs_user_check。",
+      "sources": [
+        "https://www.poewiki.net/wiki/Hinekora's_Lock",
+        "https://www.pathofexile.com/forum/view-thread/3827535",
+        "https://patchbot.io/games/path-of-exile-2/articles/455-051-hotfix-4"
+      ]
+    },
+    {
+      "id": "blacksmiths-whetstone",
+      "name_en": "Blacksmith's Whetstone",
+      "name_cn": "打磨石",
+      "name_tw": "",
+      "category": "quality",
+      "subtype": "武器品质(近战/物理武器)",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare",
+        "unique"
+      ],
+      "slot": "quality",
+      "mechanic": "提升近战/物理武器(锤/弓/弩/十字弓/长杖类 martial weapon)及箭袋的品质,上限 20%。单次提升量取决于物品:普通品每次多、稀有/传奇每次少(传奇固定 +1%);低物品等级、非传奇武器受益更大。社区常见描述约每次 +2%~+4%。武器品质提升的是该武器本地词缀(如物理伤害)的数值。",
+      "effect": "对近战/物理武器打品质 → 提升品质至上限 20%(单次量随稀有度/ilvl 递减)",
+      "pairs_with": [],
+      "affects": [
+        "martial-weapon",
+        "quiver"
+      ],
+      "since_version": "",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "notes": "对应法术武器(法杖/权杖/魔杖)的是 Arcanist's Etcher,不能用打磨石。CN 译名待用户核实。未找到可信来源确认存在 Greater/Perfect 打磨石变体(Greater 前缀主要存在于普通/崇高等 orb,不确定覆盖品质通货),故不列变体。",
+      "sources": [
+        "https://www.poewiki.net/wiki/Blacksmith's_Whetstone",
+        "https://gamerant.com/path-of-exile-2-increase-armor-quality-weapon-quality-poe2-blacksmith-whetstone-arcanist-etcher-armorer-scrap/"
+      ]
+    },
+    {
+      "id": "armourers-scrap",
+      "name_en": "Armourer's Scrap",
+      "name_cn": "护甲片",
+      "name_tw": "",
+      "category": "quality",
+      "subtype": "护甲品质",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare",
+        "unique"
+      ],
+      "slot": "quality",
+      "mechanic": "提升护甲类物品(头盔/胸甲/手套/靴子/盾牌/法术焦点 Focus)的品质,上限 20%。单次量随稀有度/ilvl 递减:普通 +5%、魔法 +2%、稀有/传奇 +1%(社区数据);低 ilvl、非传奇受益更大。护甲品质提升护甲值/闪避/能量护盾等本地防御词缀。",
+      "effect": "对护甲打品质 → 提升品质至上限 20%(单次量随稀有度递减)",
+      "pairs_with": [],
+      "affects": [
+        "armour",
+        "shield",
+        "focus"
+      ],
+      "since_version": "",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "notes": "PoE2 护甲品质上限为 20%(区别于 PoE1 的 30%)。CN 译名待核实。单次 +5/+2/+1% 的分档来自社区聚合,官方 tooltip 只说『随 ilvl 递减』,分档数值标 likely 级但机制方向 confirmed。",
+      "sources": [
+        "https://www.poewiki.net/wiki/Armourer's_Scrap",
+        "https://www.mmojugg.com/news/poe2-item-quality-mastery-guide-2025.html"
+      ]
+    },
+    {
+      "id": "arcanists-etcher",
+      "name_en": "Arcanist's Etcher",
+      "name_cn": "秘术蚀刻器",
+      "name_tw": "",
+      "category": "quality",
+      "subtype": "法术武器品质",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare",
+        "unique"
+      ],
+      "slot": "quality",
+      "mechanic": "提升法术类武器(魔杖 Wand / 权杖 Sceptre / 法杖 Staff)的品质,上限 20%。单次量随稀有度/ilvl 递减。法术武器品质会把品质当作『技能宝石品质』施加到该武器所赋予/施放的技能上(caster weapon quality applies gem quality to the granted skill)。",
+      "effect": "对法术武器(魔杖/权杖/法杖)打品质 → 上限 20%,品质转化为该武器技能的宝石品质",
+      "pairs_with": [],
+      "affects": [
+        "caster-weapon"
+      ],
+      "since_version": "",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "notes": "与打磨石(近战武器)、护甲片(护甲)三分工。CN 译名待核实。",
+      "sources": [
+        "https://gamerant.com/path-of-exile-2-increase-armor-quality-weapon-quality-poe2-blacksmith-whetstone-arcanist-etcher-armorer-scrap/",
+        "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
+      ]
+    },
+    {
+      "id": "glassblowers-bauble",
+      "name_en": "Glassblower's Bauble",
+      "name_cn": "玻璃匠的小珠",
+      "name_tw": "",
+      "category": "quality",
+      "subtype": "药剂品质",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare"
+      ],
+      "slot": "quality",
+      "mechanic": "提升药剂(Flask,含生命/魔力/护盾及功能药剂)的品质,上限 20%。药剂品质提升其恢复量/效果。单次约 +5%。",
+      "effect": "对药剂打品质 → 上限 20%,提升恢复/效果量",
+      "pairs_with": [],
+      "affects": [
+        "flask"
+      ],
+      "since_version": "",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "notes": "药剂品质通货,与装备做装关系较弱,列出以求完整。单次 +5% 与上限 20% 主要来自社区/攻略聚合,未逐一核对 0.5 官方 tooltip。",
+      "sources": [
+        "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html",
+        "https://www.mmojugg.com/news/poe2-item-quality-mastery-guide-2025.html"
+      ]
+    },
+    {
+      "id": "catalyst",
+      "name_en": "Catalyst",
+      "name_cn": "催化剂",
+      "name_tw": "",
+      "category": "catalyst",
+      "subtype": "首饰品质(按词缀族),共 13 种(0.5.2 起含 Necrotic)",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare"
+      ],
+      "slot": "quality",
+      "mechanic": "催化剂给首饰(戒指 Ring / 护身符 Amulet;PoE2 中腰带是否吃催化剂未确认)加品质,上限 20%。与武器/护甲不同:每种催化剂只增强一类词缀族的数值——Flesh(生命)、Neural(魔力)、Carapace(防御)、Uul-Netol's(物理)、Xoph's(火)、Tul's(冰)、Esh's(电)、Chayula's(混沌)、Reaver(攻击)、Sibilant(法术)、Skittering(速度)、Adaptive(属性)、Necrotic(召唤,0.5.2 新增)。品质只对物品上『已存在的对应类词缀』放大数值,词缀不存在则无意义。单次加的品质量随 ilvl 递减(低 ilvl 每次更多)。关键排他:对已有某类催化品质的首饰施加『不同种类』催化剂,会替换掉原有品质类型(不能混挂多类)。例外:裂隙戒指 Breach Ring 该类品质上限可到 50%。",
+      "effect": "对戒指/护身符加品质(上限 20%,裂隙戒指 50%)→ 只放大所选词缀族的数值;换用不同类催化剂会覆盖原品质类型",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "since_version": "0.5.2",
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "notes": "『不同催化剂替换原品质』与用户/社区共识一致。13 种清单来自 0.5.2 攻略聚合(Necrotic 为 0.5.2 新增召唤族),各词缀族对应关系 confirmed 但整齐 13 种是否与最新版逐字一致需核实。腰带是否可吃催化剂在 PoE2 未确认(部分资料提及 belt,存疑),故 affects 只列戒指/护身符。裂隙戒指 50% 上限来自社区,标 needs_user_check。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide",
+        "https://www.ssegold.com/poe-2-catalysts-guide",
+        "https://game8.co/games/Path-of-Exile-2/archives/491625"
+      ]
+    },
+    {
+      "id": "vaal-infuser",
+      "name_en": "Vaal Infuser (Armourer's / Blacksmith's / Arcanist's / Catalysing)",
+      "name_cn": "瓦尔灌注器",
+      "name_tw": "",
+      "category": "special",
+      "subtype": "品质突破 20%→30%(4 种按类目),带腐化赌注",
+      "deterministic": false,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare"
+      ],
+      "slot": "quality",
+      "mechanic": "灌注器是把品质突破原生 20% 上限、最高再 +10%(即到 30%)的特殊通货,代价是有几率腐化(Corrupt)物品。0.5 起分 4 种:Vaal Armourer's Infuser(护甲)、Vaal Blacksmith's Infuser(近战/物理武器)、Vaal Arcanist's Infuser(魔杖/法杖/权杖)、Vaal Catalysing Infuser(首饰)。只能用于已达『该物品最大品质(即 20%,或被 Essence of the Breach 等抬高后的更高上限)』的物品上。每次使用必定加 1~2% 品质,然后按『起始品质越高、腐化几率越高』的规则判定是否腐化;且这里的腐化只会给物品打上『已腐化』标签,不像瓦尔石那样乱改词缀(不会 brick 词缀)。恰好在 20% 起始使用时保证不腐化(唯一一次安全使用,结果 21~22%);21% 起腐化几率约 +5%/点累积,到 29% 起始约 45% 腐化几率。一旦腐化物品不能再被改动。灌注器加的 +10% 可叠加在其它抬升最大品质的来源之上(如 Essence of the Breach 把上限抬到 40%,灌注器再推到 50%)。",
+      "effect": "物品需先达 20% → 用对应类目灌注器每次 +1~2% 突破到最高 30%,起始品质越高腐化几率越高(20% 安全,29% 约 45% 腐化)",
+      "pairs_with": [
+        "blacksmiths-whetstone",
+        "armourers-scrap",
+        "arcanists-etcher",
+        "catalyst"
+      ],
+      "affects": [
+        "armour",
+        "martial-weapon",
+        "caster-weapon",
+        "ring",
+        "amulet"
+      ],
+      "since_version": "0.5.0",
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "notes": "这正是用户 GROUND_TRUTH『神庙 30% 但 >25% 易腐化』的机制载体:20% 之上每加 1 点腐化几率递增,到高位(接近 29%)腐化几率很高。主要来源为 Atziri's Temple:Tier 3+ 铁匠铺(Golden Forge)可选取代替打造台,或击败红后 Atziri 后从 Royal Trove 掉落。『>25% 易腐化』的确切拐点是社区拟合曲线(约 +5%/点),非官方逐点公布,故 needs_user_check。CN 名待核实。",
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Vaal_Armourer's_Infuser",
+        "https://www.poe2wiki.net/wiki/Infuser",
+        "https://timesaver.gg/blog/poe2-vaal-orb-guide"
+      ]
+    },
+    {
+      "id": "artificers-orb",
+      "name_en": "Artificer's Orb",
+      "name_cn": "工匠石",
+      "name_tw": "",
+      "category": "special",
+      "subtype": "加符文/魂核插槽",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare"
+      ],
+      "slot": "socket",
+      "mechanic": "给护甲、近战/物理武器、魔杖、法杖、权杖增加一个插槽(用于镶嵌符文 Rune / 魂核 Soul Core),加到该物品的最大插槽数为止。插槽上限:胸甲/双手武器最多 2;手套/靴子/头盔/盾/焦点最多 1;法术武器、箭袋、首饰、腰带不能有插槽。用法:右键工匠石再左键目标物品。获取:分解带插槽的物品得工匠碎片(Artificer's Shard),10 碎片合成 1 个工匠石;也掉落,3 幕后可在通货兑换处换。",
+      "effect": "给可镶嵌类装备加 1 个符文/魂核插槽(至该物品插槽上限)",
+      "pairs_with": [],
+      "affects": [
+        "armour",
+        "martial-weapon",
+        "caster-weapon"
+      ],
+      "since_version": "",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "notes": "严格说是『加插槽』而非『改品质/改词缀』,但属做装收尾常用特殊通货,列出以求完整。会移除辛格拉之锁的预知状态(属于改动物品的操作)。CN 名待核实。",
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Artificer's_Orb",
+        "https://game8.co/games/Path-of-Exile-2/archives/488769"
+      ]
+    },
+    {
+      "id": "vaal-orb-quality-nudge",
+      "name_en": "Vaal Orb (quality-nudge outcome)",
+      "name_cn": "瓦尔石(品质微调结果)",
+      "name_tw": "",
+      "category": "special",
+      "subtype": "腐化;法术武器/珠宝品质随机 ±",
+      "deterministic": false,
+      "rarity_pre": [
+        "normal",
+        "magic",
+        "rare"
+      ],
+      "slot": "none",
+      "mechanic": "瓦尔石腐化物品,结果之一是对品质做随机微调:对法术武器,随机增/减至多 10% 品质,不会低于 0% 或高于 23%;对珠宝(Jewel)同样会随机『nudge』至多 10% 品质,同样夹在 0~23%。这是突破 20% 到 23% 的一种赌博途径(相对灌注器 30% 是另一条路)。瓦尔石整体是纯赌:还有 25% 几率对物品施加 1~3 次类似混沌石的效果(且可作用于魔法物品),通常会毁掉物品。腐化后物品不可再改。",
+      "effect": "腐化物品;法术武器/珠宝可能被随机 ±至多 10% 品质(夹在 0~23%),属赌博式微超 20%",
+      "pairs_with": [],
+      "affects": [
+        "caster-weapon",
+        "jewel"
+      ],
+      "since_version": "",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "notes": "仅收录其『品质微调至 23%』这一与品质相关的分支,作为『超 20% 的另一条路径』补全。瓦尔石完整腐化结果表不在本次范围。0~23% 夹取与 ±10% 来自社区攻略,标 likely + needs_user_check。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-vaal-orb-guide",
+        "https://maxroll.gg/poe2/resources/corruption-outcomes"
+      ]
+    }
+  ],
+  "_verify": {
+    "corrections": [
+      {
+        "id": "hinekoras-lock",
+        "field": "since_version",
+        "was": "(空)",
+        "should_be": "0.3.0(第三敕令 Rise of the Abyssal 版本引入,drop level 46)",
+        "source": "https://game8.co/games/Path-of-Exile-2/archives/550656 ; https://www.companionlink.com/blog/2025/12/path-of-exile-2-currency-changes-in-patch-0-3-0/"
+      },
+      {
+        "id": "hinekoras-lock",
+        "field": "name_cn / gaps(发辫vs锁存疑)",
+        "was": "name_cn空;gap标『发辫Braid vs 锁Lock译名来源未找到,需用户确认是否同物』",
+        "should_be": "name_cn=『辛格拉的发辫』,已由腾讯国服官方确证=Hinekora's Lock,同物确定,gap可关闭(发辫是官方定名非误译)",
+        "source": "https://poe2.qq.com/act/a20250902guide/"
+      },
+      {
+        "id": "blacksmiths-whetstone",
+        "field": "affects",
+        "was": "[\"martial-weapon\",\"quiver\"]",
+        "should_be": "[\"martial-weapon\"](删除quiver:箭袋是副手非martial weapon,不能打磨石)",
+        "source": "https://www.rpgstash.com/blog/path-of-exile-2-how-to-get-blacksmith-whetstones-poe-2 ; https://gamerant.com/path-of-exile-2-increase-armor-quality-weapon-quality-poe2-blacksmith-whetstone-arcanist-etcher-armorer-scrap/"
+      },
+      {
+        "id": "blacksmiths-whetstone",
+        "field": "mechanic(武器类型枚举)",
+        "was": "『锤/弓/弩/十字弓/长杖类 martial weapon』",
+        "should_be": "删除『长杖staff』——staff属caster weapon,归Arcanist's Etcher;martial=非wand/sceptre/staff的所有武器",
+        "source": "https://www.u4n.com/news/blacksmiths-whetstone-in-poe-2-best-uses-farming-and-tips.html"
+      },
+      {
+        "id": "artificers-orb",
+        "field": "mechanic",
+        "was": "『...法术武器、箭袋、首饰、腰带不能有插槽』",
+        "should_be": "删除『法术武器不能有插槽』——现版本(0.5)Artificer's Orb可给wand/staff/sceptre加插槽(受caster/召唤向rune效果);仅箭袋/首饰/腰带不能有插槽。旧EA的『caster不能镶嵌』已过时",
+        "source": "https://www.poe2wiki.net/wiki/Artificer's_Orb ; https://pathofexile2.wiki.fextralife.com/Artificer's+Orb"
+      },
+      {
+        "id": "vaal-orb-quality-nudge",
+        "field": "affects / mechanic",
+        "was": "affects=[\"caster-weapon\",\"jewel\"];称珠宝也随机±10%品质夹0~23%",
+        "should_be": "jewel部分应移除或标unverifiable:PoE2腐化结果表珠宝走另一套(词缀随机/腐化附魔/无视上限加减词/唯一珠宝倍率),无品质微调分支;caster-weapon分支正确保留",
+        "source": "https://maxroll.gg/poe2/resources/corruption-outcomes"
+      },
+      {
+        "id": "glassblowers-bauble",
+        "field": "affects",
+        "was": "[\"flask\"]",
+        "should_be": "[\"flask\",\"charm\"](补charm/护符:同吃玻璃匠小珠,品质提升charm持续时间;tincture亦可)",
+        "source": "https://www.poewiki.net/wiki/Glassblower's_Bauble ; https://game8.co/games/Path-of-Exile-2/archives/491406"
+      },
+      {
+        "id": "catalyst",
+        "field": "notes/mechanic(获取)",
+        "was": "未提获取渠道变化",
+        "should_be": "补:0.5.2起催化剂不再从怪物掉落,改为仅通过Genesis Tree(Breach相关)获取;含Refined Necrotic Catalyst精炼变体",
+        "source": "https://timesaver.gg/blog/poe2-catalysts-guide ; https://www.u4n.com/news/how-to-get-and-use-poe-2-refined-necrotic-catalyst.html"
+      }
+    ],
+    "missing": [
+      "Refined Necrotic Catalyst(精炼死灵催化剂):0.5.2随Necrotic催化剂一同加入,通过Genesis Tree获取,属Necrotic的强化/精炼版本,调研只列了基础13种未提精炼变体。来源:https://www.u4n.com/news/how-to-get-and-use-poe-2-refined-necrotic-catalyst.html",
+      "Glassblower's Bauble对charm/tincture的作用:调研只当药剂通货列,漏了同一通货也给charm(护符)/酊剂tincture加品质(charm品质=延长持续时间)。来源:https://www.poewiki.net/wiki/Glassblower's_Bauble",
+      "Gemcutter's Prism(打磨宝石品质/宝石品质通货):品质体系里宝石品质缺一条——PoE2用于提升技能宝石品质的通货未在本册出现(虽发辫不能用于宝石,但作为『品质体系』完整性可补一条)。需按最新版核实PoE2具体名称与是否存在。来源:https://www.mmojugg.com/news/poe2-item-quality-mastery-guide-2025.html",
+      "Omen of Corruption(腐化预兆):与瓦尔石/灌注器强相关——移除瓦尔石『无变化』结果,提高命中品质微调/加插槽等其它结果的概率;属special赌博配套,本册讲了瓦尔品质分支却未提这个配套预兆。来源:https://maxroll.gg/poe2/resources/corruption-outcomes"
+    ],
+    "key_mechanic_checks": [
+      {
+        "claim": "辛格拉的发辫=Hinekora's Lock,同一物;CN官方译名确为『发辫』(非民间猜测),机制=预知下一通货结果",
+        "holds": true,
+        "evidence": "腾讯国服官方指南明确用『辛格拉的发辫』并描述预知机制,与英文Hinekora's Lock逐条对齐。『Braid发辫 vs Lock锁』的字面gap其实是国服官方定名为发辫,非误译,同物确证。",
+        "source": "https://poe2.qq.com/act/a20250902guide/"
+      },
+      {
+        "claim": "打1点品质会重置发辫预知(因改品质属改动物品)",
+        "holds": true,
+        "evidence": "poewiki:改动物品品质/插槽数/颜色/连接/隐式均移除foreseeing state,正因如此可低风险重roll。与GROUND_TRUTH一致。",
+        "source": "https://www.poewiki.net/wiki/Hinekora's_Lock"
+      },
+      {
+        "claim": "发辫作用于混沌/崇高/破裂(分裂)/亵渎——可逐条预知这些通货结果",
+        "holds": true,
+        "evidence": "通则为『会改动物品的通货均可预知』;官方例举神圣石/裁缝珠宝等;混沌/崇高/破裂/亵渎均属会改动物品的通货,按通则可预知。未见官方逐条点名破裂/亵渎但通则覆盖,与GROUND_TRUTH一致。",
+        "source": "https://www.poewiki.net/wiki/Hinekora's_Lock ; https://poe2.qq.com/act/a20250902guide/"
+      },
+      {
+        "claim": "孵化器Incubator是唯一不移除预知状态的例外",
+        "holds": true,
+        "evidence": "poewiki明确:Incubators are the only currency type which does not remove the foreseeing state。",
+        "source": "https://www.poewiki.net/wiki/Hinekora's_Lock"
+      },
+      {
+        "claim": "Awakener's Orb行为特殊:结果依赖捐赠物,部分确定部分随机",
+        "holds": true,
+        "evidence": "确认Awakener's Orb是exception,保留的influenced词固定可预知,但随机词由捐赠物influence前后缀数决定;不过该细节主要来自PoE1 wiki,PoE2 0.3是否逐字相同未独立确认(标注需谨慎)。",
+        "source": "https://www.poewiki.net/wiki/Hinekora's_Lock"
+      },
+      {
+        "claim": "催化剂『换用不同类会覆盖原有品质类型』(不能混挂多类)",
+        "holds": true,
+        "evidence": "多源:A ring or amulet can only use one quality type at a time;Applying a new Catalyst type replaces the previous quality type。",
+        "source": "https://www.ssegold.com/poe-2-catalysts-guide ; https://www.poewiki.net/wiki/Catalyst"
+      },
+      {
+        "claim": "裂隙戒指Breach Ring催化品质上限50%(非20%)",
+        "holds": true,
+        "evidence": "多源确认:Breach Ring can be pushed to 50% quality,modifiers reach 150% of base。",
+        "source": "https://timesaver.gg/blog/poe2-catalysts-guide"
+      },
+      {
+        "claim": "灌注器:20%起始保证不腐化(唯一安全),之后每点起始品质腐化率累积上升,29%约45%",
+        "holds": true,
+        "evidence": "poe2wiki:never corrupt at 20% starting(21~22%结果);~+5%累积/点,21%约5%到29%约45%。",
+        "source": "https://www.poe2wiki.net/wiki/Infuser"
+      },
+      {
+        "claim": "GROUND_TRUTH锚点:削切预兆Omen of Whittling配混沌石=锁定移除item-level最低词缀再随机加,用于保护高ilvl目标词",
+        "holds": true,
+        "evidence": "多源:removes the modifier with the lowest item level requirement(非最低tier);未揭示的亵渎词按ilvl 1计,可能被削掉;悬停可见将被移除的候选词。与GROUND_TRUTH完全一致。注:该预兆不在本special-and-quality清单内,属omens分册,仅作锚点核实。",
+        "source": "https://www.poe2wiki.net/wiki/Omen_of_Whittling ; https://mobalytics.gg/poe-2/guides/omen-crafting"
+      }
+    ]
+  },
+  "gaps": [
+    "CN 译名『辛格拉的发辫 / Braid』与 Hinekora's Lock(直译辛格拉之锁)存在字面出入:机制 100% 对齐、几乎可确定同物,但『发辫 Braid vs 锁 Lock』的译名来源未在英文站找到官方对照,需用户以国服/繁中实际译名最终确认(是否为同一物、是否某版本改名)。",
+    "辛格拉之锁能否逐条预知『破裂 Fracturing Orb』和『亵渎/遗骨 Desecration』:官方只给出『会改动物品的通货均可预知,改隐式/品质/插槽等会移除预知』的通则,未见逐条点名破裂/亵渎;虽按通则应可预知,仍标 needs_user_check。",
+    "打磨石/护甲片/秘术蚀刻器的单次品质增量分档(如护甲 +5/+2/+1%)来自社区聚合,0.5 官方 tooltip 只说『随 ilvl/稀有度递减』,精确分档未逐一核官方。",
+    "未找到可信来源确认存在 Greater/Perfect 版打磨石或护甲片(品质通货);Greater 前缀在 PoE2 主要覆盖普通石/崇高石等 orb。若存在应补,当前按『不确定则不编造』处理。",
+    "催化剂 13 种整齐清单(含 0.5.2 新增 Necrotic 召唤族)来自攻略聚合;各词缀族→催化剂映射 confirmed,但『恰好 13 种、与最新小版本逐字一致』需对最新 poe2db 核实。腰带是否可吃催化剂在 PoE2 未确认。裂隙戒指催化上限 50% 为社区数据。",
+    "灌注器腐化几率曲线『21% 起 +约5%/点、29% 约 45%』为社区拟合,官方未逐点公布确切数值;『>25% 易腐化』的精确拐点因此存疑。",
+    "瓦尔石『法术武器/珠宝品质随机 ±10% 夹在 0~23%』分支为社区攻略,未核 0.5 官方腐化结果表。",
+    "本次聚焦『辛格拉之锁 + 品质体系 + 突破 20% 的特殊途径 + 加插槽』;更广义的『改词缀稀有通货』(混沌石/崇高石/湮灭石/破裂石/神圣石/遗骨亵渎/精髓/预兆)属其它调研分册,此处仅在关联处提及,未在本册展开为独立条目。"
+  ],
+  "sources": [
+    "https://www.poewiki.net/wiki/Hinekora's_Lock",
+    "https://www.pathofexile.com/forum/view-thread/3827535",
+    "https://patchbot.io/games/path-of-exile-2/articles/455-051-hotfix-4",
+    "https://www.poewiki.net/wiki/Blacksmith's_Whetstone",
+    "https://www.poewiki.net/wiki/Armourer's_Scrap",
+    "https://gamerant.com/path-of-exile-2-increase-armor-quality-weapon-quality-poe2-blacksmith-whetstone-arcanist-etcher-armorer-scrap/",
+    "https://www.mmojugg.com/news/poe2-item-quality-mastery-guide-2025.html",
+    "https://timesaver.gg/blog/poe2-catalysts-guide",
+    "https://www.ssegold.com/poe-2-catalysts-guide",
+    "https://game8.co/games/Path-of-Exile-2/archives/491625",
+    "https://www.poe2wiki.net/wiki/Vaal_Armourer's_Infuser",
+    "https://www.poe2wiki.net/wiki/Infuser",
+    "https://timesaver.gg/blog/poe2-vaal-orb-guide",
+    "https://maxroll.gg/poe2/resources/corruption-outcomes",
+    "https://www.poe2wiki.net/wiki/Artificer's_Orb",
+    "https://game8.co/games/Path-of-Exile-2/archives/488769",
+    "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
+  ]
+}

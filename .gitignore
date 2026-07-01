@@ -8,3 +8,4 @@ pipeline/**/cache/
 .research/
 tools/
 .codex_external/
+.craft-data-round2-input.json

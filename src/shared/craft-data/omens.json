@@ -1,0 +1,1218 @@
+{
+  "_meta": {
+    "category": "omens",
+    "title": "预兆 Omens(最大缺口,务必列全)",
+    "version_basis": "PoE2 0.5.x",
+    "researched": "2026-07-01 联网调研 + 独立对抗性核查",
+    "source_caveat": "poe2wiki / poe2db 对自动抓取返回 403,数据来自 WebSearch 摘要转述,未逐字核官方;数值/概率多为社区聚合,非 GGG 官方逐字。凡 confidence != confirmed 或 needs_user_check=true,以 _verify 与 gaps 为准,须游戏内最终核实。",
+    "counts": {
+      "total": 36,
+      "by_confidence": {
+        "confirmed": 31,
+        "likely": 4,
+        "unverified": 1
+      },
+      "verdicts": {
+        "confirmed": 17
+      }
+    }
+  },
+  "currencies": [
+    {
+      "id": "omen-of-whittling",
+      "name_en": "Omen of Whittling",
+      "name_cn": "削切预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "chaos-orb"
+      ],
+      "pairs_with": [
+        "chaos-orb"
+      ],
+      "mechanic": "激活后,下一次对物品使用混沌石(Chaos Orb)时,不再随机删除一条词缀,而是锁定移除【物品上 item-level 最低(即所需物品等级最低,不是词缀 Tier 最低)】的那条词缀,再随机加一条。用于保护高 ilvl 目标词、无限重 roll 低级垫词。多个来源明确强调:lowest level 指的是该词缀出现所需的 item-level,而非 Tier——同为 T2 的词缀,ilvl 需求更低的那条会被选中。",
+      "effect": "下一次混沌石 → 删除所需物品等级最低的那条词缀并随机替换(非删随机词)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "与用户 GROUND_TRUTH 完全一致:锁定最低 ilvl 词、无限 roll 垫词。混沌石本身在 PoE2 是删一加一(remove-one-add-one)。结果非必成(加的新词随机),但删除目标是确定的,故 deterministic=false 但删除侧确定。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting",
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens",
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-sinistral-erasure",
+      "name_en": "Omen of Sinistral Erasure",
+      "name_cn": "左向抹除预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Sinistral/前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "chaos-orb"
+      ],
+      "pairs_with": [
+        "chaos-orb"
+      ],
+      "mechanic": "激活后,下一次混沌石(Chaos Orb)删词时只会删除【前缀(prefix)】,再随机加一条。用于精确保护后缀、只重 roll 前缀侧。Sinistral=左=前缀。社区公认为最高价值预兆之一(常卖多个崇高石),因为能让混沌石精准删掉不想要的那一侧。",
+      "effect": "下一次混沌石 → 只删前缀(再随机加一条)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "手别与用户锚点一致(Sinistral=前缀)。删除侧确定;新加词随机。",
+      "sources": [
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens",
+        "https://pathofexile2.wiki.fextralife.com/Omen+of+Sinistral+Erasure",
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-dextral-erasure",
+      "name_en": "Omen of Dextral Erasure",
+      "name_cn": "右向抹除预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Dextral/后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "chaos-orb"
+      ],
+      "pairs_with": [
+        "chaos-orb"
+      ],
+      "mechanic": "激活后,下一次混沌石(Chaos Orb)删词时只会删除【后缀(suffix)】,再随机加一条。Dextral=右=后缀。与 Sinistral Erasure 并列为最高价值预兆。",
+      "effect": "下一次混沌石 → 只删后缀(再随机加一条)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "手别与用户锚点一致(Dextral=后缀)。",
+      "sources": [
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens",
+        "https://pathofexile2.wiki.fextralife.com/Omen+of+Dextral+Erasure",
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-sinistral-exaltation",
+      "name_en": "Omen of Sinistral Exaltation",
+      "name_cn": "左向崇高预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Sinistral/前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "exalted-orb"
+      ],
+      "pairs_with": [
+        "exalted-orb"
+      ],
+      "mechanic": "激活后,下一次崇高石(Exalted Orb)只会添加【前缀(prefix)】。可与 Greater Exaltation / Homogenising Exaltation 叠加(见对应条目)。Sinistral=左=前缀。",
+      "effect": "下一次崇高石 → 只加前缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "崇高石加的具体词仍随机,只是侧向确定。",
+      "sources": [
+        "https://pathofexile2.wiki.fextralife.com/Omen+of+Sinistral+Exaltation",
+        "https://game8.co/games/Path-of-Exile-2/archives/491749",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-dextral-exaltation",
+      "name_en": "Omen of Dextral Exaltation",
+      "name_cn": "右向崇高预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Dextral/后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "exalted-orb"
+      ],
+      "pairs_with": [
+        "exalted-orb"
+      ],
+      "mechanic": "激活后,下一次崇高石(Exalted Orb)只会添加【后缀(suffix)】。可与 Greater Exaltation / Homogenising Exaltation 叠加。Dextral=右=后缀。",
+      "effect": "下一次崇高石 → 只加后缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "",
+      "sources": [
+        "https://pathofexile2.wiki.fextralife.com/Omen+of+Dextral+Exaltation",
+        "https://game8.co/games/Path-of-Exile-2/archives/491757",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-greater-exaltation",
+      "name_en": "Omen of Greater Exaltation",
+      "name_cn": "强效崇高预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Greater/双词",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "exalted-orb"
+      ],
+      "pairs_with": [
+        "exalted-orb"
+      ],
+      "mechanic": "激活后,下一次崇高石(Exalted Orb)一次添加【两条随机词缀】而非一条。可与 Sinistral/Dextral Exaltation 叠加,使两条都落在同一侧(如 Dextral + Greater + Perfect Exalted → 两条后缀且都是 T50+ 最低阶保证)。",
+      "effect": "下一次崇高石 → 一次加两条随机词",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "加词数量确定,词条内容随机。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-homogenising-exaltation",
+      "name_en": "Omen of Homogenising Exaltation",
+      "name_cn": "同化崇高预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Homogenising/同 Tag",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "exalted-orb"
+      ],
+      "pairs_with": [
+        "exalted-orb"
+      ],
+      "mechanic": "激活后,下一次崇高石(Exalted Orb)只能添加【与物品现有词缀共享 Tag(标签)】的词缀。需要对 mod pool 的 Tag 体系有理解才能用好。可与 Sinistral/Dextral Exaltation 叠加(如 Homogenising + Dextral → 只加与现有词同 Tag 的后缀)。若物品现有词缀没有可匹配 Tag 的候选,会失败/退化。",
+      "effect": "下一次崇高石 → 只加与现有词同 Tag 的词",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "重要可得性限制:0.5 Runes of Aldur 联赛中,Omen of Homogenising Exaltation 只在【标准联赛】的通货交易所出现;且此前(约 0.4.0)已被禁止掉落,现存的仍可用。属受限/半退环境通货。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting",
+        "https://www.mmojugg.com/news/path-of-exile-2-homogenising-exaltation-mastery-guide.html",
+        "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes"
+      ]
+    },
+    {
+      "id": "omen-of-sinistral-annulment",
+      "name_en": "Omen of Sinistral Annulment",
+      "name_cn": "左向湮灭预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Sinistral/前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-annulment"
+      ],
+      "pairs_with": [
+        "orb-of-annulment"
+      ],
+      "mechanic": "激活后,下一次湮灭石(Orb of Annulment)只删除【前缀(prefix)】,而不再随机命中任意词缀。Sinistral=左=前缀。使湮灭删词变确定侧向。",
+      "effect": "下一次湮灭石 → 只删前缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://game8.co/games/Path-of-Exile-2/archives/491750",
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-dextral-annulment",
+      "name_en": "Omen of Dextral Annulment",
+      "name_cn": "右向湮灭预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Dextral/后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-annulment"
+      ],
+      "pairs_with": [
+        "orb-of-annulment"
+      ],
+      "mechanic": "激活后,下一次湮灭石(Orb of Annulment)只删除【后缀(suffix)】。Dextral=右=后缀。",
+      "effect": "下一次湮灭石 → 只删后缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://game8.co/games/Path-of-Exile-2/archives/491750",
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-greater-annulment",
+      "name_en": "Omen of Greater Annulment",
+      "name_cn": "强效湮灭预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Greater/双词",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-annulment"
+      ],
+      "pairs_with": [
+        "orb-of-annulment"
+      ],
+      "mechanic": "激活后,下一次湮灭石(Orb of Annulment)一次删除【两条随机词缀】而非一条。用于快速清空底材腾空间。",
+      "effect": "下一次湮灭石 → 一次删两条词",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "删除数量确定,命中哪两条随机。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-sinistral-coronation",
+      "name_en": "Omen of Sinistral Coronation",
+      "name_cn": "左向加冕预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Sinistral/前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "magic"
+      ],
+      "slot": "none",
+      "affects": [
+        "regal-orb"
+      ],
+      "pairs_with": [
+        "regal-orb"
+      ],
+      "mechanic": "激活后,下一次尊贵石(Regal Orb,魔法升稀有并加一条词)只会添加【前缀(prefix)】。Sinistral=左=前缀。用于魔→稀有升级时控制新增词的侧向。",
+      "effect": "下一次尊贵石 → 只加前缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "尊贵石作用于魔法物品(升为稀有)。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens"
+      ]
+    },
+    {
+      "id": "omen-of-dextral-coronation",
+      "name_en": "Omen of Dextral Coronation",
+      "name_cn": "右向加冕预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Dextral/后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "magic"
+      ],
+      "slot": "none",
+      "affects": [
+        "regal-orb"
+      ],
+      "pairs_with": [
+        "regal-orb"
+      ],
+      "mechanic": "激活后,下一次尊贵石(Regal Orb)只会添加【后缀(suffix)】。Dextral=右=后缀。",
+      "effect": "下一次尊贵石 → 只加后缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens"
+      ]
+    },
+    {
+      "id": "omen-of-homogenising-coronation",
+      "name_en": "Omen of Homogenising Coronation",
+      "name_cn": "同化加冕预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Homogenising/同 Tag",
+      "deterministic": false,
+      "rarity_pre": [
+        "magic"
+      ],
+      "slot": "none",
+      "affects": [
+        "regal-orb"
+      ],
+      "pairs_with": [
+        "regal-orb"
+      ],
+      "mechanic": "官方 wiki 文本:激活后,下一次尊贵石(Regal Orb)会添加一条【与物品现有某条词缀 Tag 相同】的词缀。若无可匹配 Tag 的候选则失败;若现有词缀完全没有 Tag,则消耗预兆并随机加一条。",
+      "effect": "下一次尊贵石 → 加一条与现有词同 Tag 的词",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "可得性限制:0.5 中只在标准联赛通货交易所出现;此前(约 0.4.0)已禁止掉落,现存可用。与 Homogenising Exaltation 同属受限。",
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Omen_of_Homogenising_Coronation",
+        "https://game8.co/games/Path-of-Exile-2/archives/550303",
+        "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes"
+      ]
+    },
+    {
+      "id": "omen-of-sinistral-alchemy",
+      "name_en": "Omen of Sinistral Alchemy",
+      "name_cn": "左向点金预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Sinistral/前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-alchemy"
+      ],
+      "pairs_with": [
+        "orb-of-alchemy"
+      ],
+      "mechanic": "激活后,下一次点金石(Orb of Alchemy,普通→稀有)产生的结果带有【最大数量的前缀】。Sinistral=左=前缀。",
+      "effect": "下一次点金石 → 结果前缀数量拉满",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "点金石作用于普通(白)物品。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens"
+      ]
+    },
+    {
+      "id": "omen-of-dextral-alchemy",
+      "name_en": "Omen of Dextral Alchemy",
+      "name_cn": "右向点金预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Dextral/后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-alchemy"
+      ],
+      "pairs_with": [
+        "orb-of-alchemy"
+      ],
+      "mechanic": "激活后,下一次点金石(Orb of Alchemy)产生的结果带有【最大数量的后缀】。Dextral=右=后缀。",
+      "effect": "下一次点金石 → 结果后缀数量拉满",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens"
+      ]
+    },
+    {
+      "id": "omen-of-sinistral-crystallisation",
+      "name_en": "Omen of Sinistral Crystallisation",
+      "name_cn": "左向结晶预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Sinistral/前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "perfect-essence",
+        "corrupted-essence"
+      ],
+      "pairs_with": [
+        "perfect-essence",
+        "corrupted-essence"
+      ],
+      "mechanic": "激活后,下一次【完美精髓(Perfect Essence)或腐化精髓(Corrupted Essence)】在替换词缀时,只移除【前缀(prefix)】,保留后缀。精髓机制是移除一条并加上精髓保证的那条;此预兆控制它移除的是哪一侧。常配合基础崇高石先塞一条废词、再用精髓定点替换(尤其配 Essence of Horror 等腐化精髓极强)。Sinistral=左=前缀。",
+      "effect": "下一次完美/腐化精髓 → 只移除前缀(替换侧确定)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "与用户 GROUND_TRUTH 精髓锚点吻合:只作用于 Perfect/Corrupted Essence(顶阶精髓),不是普通精髓。作用对象是精髓通货,不是直接作用于底材。",
+      "sources": [
+        "https://game8.co/games/Path-of-Exile-2/archives/550316",
+        "https://www.poecurrency.com/news/poe-2-patch-0-5-0-new-crafting-meta-how-to-guarantee-prefixes-with-essences-omens",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-dextral-crystallisation",
+      "name_en": "Omen of Dextral Crystallisation",
+      "name_cn": "右向结晶预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Dextral/后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "perfect-essence",
+        "corrupted-essence"
+      ],
+      "pairs_with": [
+        "perfect-essence",
+        "corrupted-essence"
+      ],
+      "mechanic": "激活后,下一次【完美精髓(Perfect Essence)或腐化精髓(Corrupted Essence)】在替换词缀时,只移除【后缀(suffix)】,保留前缀。Dextral=右=后缀。据 game8,此变体可堆叠至 10 个,便于连续做装。",
+      "effect": "下一次完美/腐化精髓 → 只移除后缀(替换侧确定)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "与精髓锚点吻合。曾有 Dextral Crystallisation + Essence of the Abyss 的 bug 报告(官方论坛),机制细节可能有版本波动,值得留意但主效果确定。",
+      "sources": [
+        "https://game8.co/games/Path-of-Exile-2/archives/550315",
+        "https://www.pathofexile.com/forum/view-thread/3858079",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-the-blessed",
+      "name_en": "Omen of the Blessed",
+      "name_cn": "受福预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Divine/固有词",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [
+        "divine-orb"
+      ],
+      "pairs_with": [
+        "divine-orb"
+      ],
+      "mechanic": "激活后,下一次神圣石(Divine Orb)只会重 roll 物品的【固有词缀(Implicit Modifiers)】数值,不动显式词缀(explicit)。仅能 roll 基础固有词(属性/抗性/武器基础值等);升华、Eldritch、腐化产生的固有词不可 roll。神圣石不能用于已腐化物品,即使挂此预兆也不行。",
+      "effect": "下一次神圣石 → 只重 roll 固有词数值",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "注意与 Omen of Sanctification 区分:Blessed 是重 roll 固有词;Sanctification 是把当前值乘 0.78–1.22x 并封印(见该条)。二者都作用于神圣石但效果不同。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-omens-guide",
+        "https://www.mmojugg.com/item/poe2/2237/Omen-of-the-Blessed",
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-sanctification",
+      "name_en": "Omen of Sanctification",
+      "name_cn": "圣化预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Divine/圣化",
+      "deterministic": false,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "divine-orb"
+      ],
+      "pairs_with": [
+        "divine-orb"
+      ],
+      "mechanic": "激活后,下一次神圣石(Divine Orb)不再在词缀原区间内重 roll,而是把【每条词缀的当前数值】各自独立乘以随机 0.78x–1.22x(步进 0.01,向上取整),然后物品变为【已圣化(Sanctified)】,不能再被修改。因为是在当前值上乘算,完美 roll 的词可被推高至超出正常上限(最多 +22%)。官方 0.5 patch note 确认:圣化把词缀值乘 0.78x–1.22x 向上取整,类似暗金腐化。与腐化互斥(不能圣化已腐化物,反之亦然)。",
+      "effect": "下一次神圣石 → 每条词当前值 ×0.78~1.22 并永久封印(可破上限)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "Ritual 专属,掉落等级 79–80。deterministic=false(乘数随机),但封印与不可再改是确定的。有官方 patch note 背书。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-sanctified-omen-of-sanctification-guide",
+        "https://www.poe2wiki.net/wiki/Omen_of_Sanctification"
+      ]
+    },
+    {
+      "id": "omen-of-corruption",
+      "name_en": "Omen of Corruption",
+      "name_cn": "腐化预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Vaal/去 No-Change",
+      "deterministic": false,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [
+        "vaal-orb"
+      ],
+      "pairs_with": [
+        "vaal-orb"
+      ],
+      "mechanic": "激活后,下一次瓦尔宝珠(Vaal Orb)腐化时,【移除“无事发生(No Change)”这个结果】,使好结果与坏结果都更可能出现。in-game 简短文本为 “your next Vaal Orb will be more unpredictable”。注意即便移除 No Change,仍可能出现【看起来没变化】的情况(如重 roll 到相同值、给已满槽物品加槽这类不可能操作、随机词恰好 roll 回同一条等)。",
+      "effect": "下一次瓦尔宝珠 → 去掉“无变化”结果(好坏都更易触发)",
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "since_version": "",
+      "notes": "可得性:0.5 Runes of Aldur 联赛中,Omen of Corruption 只在【标准联赛】的通货交易所可买,临时联赛无法通过交易所获取(但物品未从游戏删除,Ritual 等途径的可得性存在来源冲突,需用户核实)。此前有攻略误称“0.5 已无法获得”,实为交易所限制而非删除。不要与被【彻底删除】的 Omen of Recombination(重组预兆)混淆——后者登录即删。",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/vaal-corrupting",
+        "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes",
+        "https://maxroll.gg/poe2/resources/corruption-outcomes"
+      ]
+    },
+    {
+      "id": "omen-of-chance",
+      "name_en": "Omen of Chance",
+      "name_cn": "机运预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Chance/防销毁",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-chance"
+      ],
+      "pairs_with": [
+        "orb-of-chance"
+      ],
+      "mechanic": "in-game 文本:激活后,下一次机运宝珠(Orb of Chance)【不会销毁物品】。机运宝珠把白装变成该底材的某个暗金或销毁白装;此预兆保住白底,失败只损失宝珠不损失底材,可反复 chance。只防销毁,升级结果仍随机、不受影响。掉落等级 75。",
+      "effect": "下一次机运宝珠 → 不销毁物品(升级结果仍随机)",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "每个预兆只覆盖一次机运宝珠;要“无限重试”需一颗预兆配一次。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-orb-of-chance-guide",
+        "https://www.mmojugg.com/item/poe2/2237/Omen-of-Chance",
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-the-ancients",
+      "name_en": "Omen of the Ancients",
+      "name_cn": "远古预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Chance/保底暗金",
+      "deterministic": true,
+      "rarity_pre": [
+        "normal"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-chance"
+      ],
+      "pairs_with": [
+        "orb-of-chance"
+      ],
+      "mechanic": "in-game 文本:激活后,下一次机运宝珠(Orb of Chance)会把物品【升级为同物品类别(Item Class)的一个随机暗金】。保底出暗金(不销毁),但是同类别内随机——如对某腰带只保证出某个腰带暗金,不保证特定目标(如不保证 Mageblood)。用“定向性”换“保底”。",
+      "effect": "下一次机运宝珠 → 保底出同类别随机暗金",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "与 Omen of Chance 权衡:Chance=保底材可反复冲特定暗金;Ancients=一次保底出暗金但类别内随机。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-orb-of-chance-guide",
+        "https://www.mmojugg.com/item/poe2/2237/Omen-of-Chance"
+      ]
+    },
+    {
+      "id": "omen-of-sinistral-necromancy",
+      "name_en": "Omen of Sinistral Necromancy",
+      "name_cn": "左向亡灵术预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Sinistral/前缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "激活后,下一次亵渎(Desecration,遗骨/Preserved Bone)加的亵渎词只落在【前缀(prefix)】侧。用于控制亵渎揭示词的侧向。Sinistral=左=前缀。属亵渎做装核心五预兆之一(Sinistral/Dextral Necromancy + Sovereign + Liege + Blackblooded)。",
+      "effect": "下一次亵渎 → 亵渎词只加前缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.3.0",
+      "notes": "亵渎系随 Abyssal 联赛(0.3.0)引入。与用户 GROUND_TRUTH 亵渎锚点相容(此预兆管侧向,不改“普通池+专属词混抽”本质)。",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://www.mmojugg.com/item/poe2/2237/Omen-of-Sinistral-Necromancy",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ]
+    },
+    {
+      "id": "omen-of-dextral-necromancy",
+      "name_en": "Omen of Dextral Necromancy",
+      "name_cn": "右向亡灵术预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Dextral/后缀",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "激活后,下一次亵渎(Desecration,遗骨)加的亵渎词只落在【后缀(suffix)】侧。Dextral=右=后缀。亵渎核心五预兆之一。",
+      "effect": "下一次亵渎 → 亵渎词只加后缀",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.3.0",
+      "notes": "",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ]
+    },
+    {
+      "id": "omen-of-the-sovereign",
+      "name_en": "Omen of the Sovereign",
+      "name_cn": "君主预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Ulaman/攻击池",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "激活后,下一次对【武器或首饰(Weapon/Jewellery)】的亵渎,保证揭示选项为 Ulaman(君主,攻击/暴击/额外元素伤害池)的专属亵渎词(“Ulaman's”/“of Ulaman”),并屏蔽 Amanamu、Kurgal 的词。对护甲、珠宝、地图石无效。触发即消耗。",
+      "effect": "下一次亵渎(限武器/首饰)→ 保底出 Ulaman 攻击池专属词",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.3.0",
+      "notes": "掉落受限:来自带 “Ulaman's Legion” Lichborn 词缀的 Abyssal 稀有怪。三巫妖池:Ulaman=攻击/暴击(Sovereign)、Amanamu=防御(Liege)、Kurgal=异常/中毒流血点燃(Blackblooded)。Lich 词最低 ilvl 65。",
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Omen_of_the_Sovereign",
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://conquestcapped.com/guides/path-of-exile-2/poe-2-abyss-guide/"
+      ]
+    },
+    {
+      "id": "omen-of-the-liege",
+      "name_en": "Omen of the Liege",
+      "name_cn": "领主预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Amanamu/防御池",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "激活后,下一次亵渎保证揭示 Amanamu(领主,防御池)的专属亵渎词,并屏蔽其它两巫妖的词。其词最适合上盾牌、身甲。是整个 omen farm 常围绕的核心 faction。触发即消耗。",
+      "effect": "下一次亵渎 → 保底出 Amanamu 防御池专属词",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.3.0",
+      "notes": "机制方向(防御池、限定物品类别的具体范围)由攻略描述,未逐字核对官方/wiki 文本;三巫妖对称性使其高度可信,但精确的“限哪些物品类别”需用户核实(参照 Sovereign 只限武器/首饰的模式,Liege 可能限护甲/盾牌)。",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://conquestcapped.com/guides/path-of-exile-2/poe-2-abyss-guide/",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ]
+    },
+    {
+      "id": "omen-of-the-blackblooded",
+      "name_en": "Omen of the Blackblooded",
+      "name_cn": "黑血预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "Kurgal/异常池",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "激活后,下一次亵渎保证揭示 Kurgal(黑血,异常/DoT 池:中毒、流血、点燃增强)的专属亵渎词,并屏蔽其它两巫妖的词。是较冷门但对 DoT 流派收益极高的那一支。触发即消耗。",
+      "effect": "下一次亵渎 → 保底出 Kurgal 异常/DoT 池专属词",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.3.0",
+      "notes": "同 Liege,方向可信但未逐字核对官方文本;限定物品类别细节需用户核实。",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://conquestcapped.com/guides/path-of-exile-2/poe-2-abyss-guide/",
+        "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
+      ]
+    },
+    {
+      "id": "omen-of-light",
+      "name_en": "Omen of Light",
+      "name_cn": "光明预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "亵渎/定点湮灭",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "orb-of-annulment"
+      ],
+      "pairs_with": [
+        "orb-of-annulment",
+        "desecration-bones"
+      ],
+      "mechanic": "激活后,下一次湮灭石(Orb of Annulment)【只删除亵渎词缀(Desecrated modifiers)】,不动普通词。用于亵渎做装时:若出了想要的词但底材还带一条不想要的亵渎词,用此预兆的湮灭只清那层亵渎再重新亵渎——把亵渎从“全物品随机删”变成“只删亵渎层”的确定操作。",
+      "effect": "下一次湮灭石 → 只删亵渎词",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.3.0",
+      "notes": "作用对象是湮灭石(不是遗骨),但服务于亵渎循环。dadsofexile 数据中交易量最高的预兆之一。",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://conquestcapped.com/guides/path-of-exile-2/poe-2-abyss-guide/",
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-putrefaction",
+      "name_en": "Omen of Putrefaction",
+      "name_cn": "腐坏预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "亵渎/全替换+腐化",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "in-game 文本:激活后,下一次亵渎(Desecration)会【替换物品上所有词缀,生成一件带最多 6 条亵渎词的物品,并腐化(Corrupt)该物品】。总是尝试 roll 该底材可能的最大亵渎词数(通常 6,若已破裂/fractured 则 5)。绝不会 roll 亵渎专属命名词(如巫妖命名词、珠宝上的 Lightless/of the Abyss)。若物品已满词,会先随机删一条再亵渎。亵渎词初始未揭示,需到灵魂之井揭示。因附带腐化,做完不可再改。",
+      "effect": "下一次亵渎 → 全词替换为最多6条亵渎词并腐化物品",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.3.0",
+      "notes": "掉落受限:来自带 Amanamu's Void / Kurgal's Final Gasp / Ulaman's Legion Lichborn 词缀的 Abyssal 稀有怪。",
+      "sources": [
+        "https://game8.co/games/Path-of-Exile-2/archives/550319",
+        "https://www.mmojugg.com/item/poe2/2237/Omen-of-Putrefaction",
+        "https://www.poe2wiki.net/wiki/Omen_of_Putrefaction"
+      ]
+    },
+    {
+      "id": "omen-of-abyssal-echoes",
+      "name_en": "Omen of Abyssal Echoes",
+      "name_cn": "深渊回响预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "亵渎/揭示重 roll",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "激活后,下一次在灵魂之井【揭示亵渎词(reveal Desecrated modifiers)】时,可以把出现的三个选项【重 roll 一次】。用于揭示出的三选项全废时刷新一次。",
+      "effect": "下一次揭示亵渎词 → 三选项可重 roll 一次",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.3.0",
+      "notes": "作用在“揭示”环节而非“加词”环节。",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+        "https://dadsofexile.com/omens",
+        "https://www.mmojugg.com/item/poe2/2237/Omen-of-Abyssal-Echoes"
+      ]
+    },
+    {
+      "id": "omen-of-desecration",
+      "name_en": "Omen of Desecration",
+      "name_cn": "亵渎预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "亵渎/加一条未揭示",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "desecration-bones"
+      ],
+      "pairs_with": [
+        "desecration-bones"
+      ],
+      "mechanic": "据攻略描述:为物品添加一条未揭示的亵渎词(Adds one Unrevealed Desecrated modifier to the item)。",
+      "effect": "为物品加一条未揭示亵渎词",
+      "confidence": "unverified",
+      "needs_user_check": true,
+      "since_version": "0.3.0",
+      "notes": "仅单一攻略提及,未在官方/wiki/poe2db 逐字核对;可能是对遗骨基础行为的复述而非独立预兆,存疑。需用户核实是否真为独立命名预兆。",
+      "sources": [
+        "https://mobalytics.gg/poe-2/guides/omen-crafting"
+      ]
+    },
+    {
+      "id": "omen-of-amelioration",
+      "name_en": "Omen of Amelioration",
+      "name_cn": "改善预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "utility/死亡经验保护",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [
+        "gameplay"
+      ],
+      "pairs_with": [],
+      "mechanic": "激活后,下一次角色死亡时【减免 75% 经验损失】。非做装预兆,属游戏内生存/保值类。",
+      "effect": "死亡时 → 减免 75% 经验损失",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "utility 类,不作用于任何通货。",
+      "sources": [
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens",
+        "https://timesaver.gg/blog/poe2-omens-guide"
+      ]
+    },
+    {
+      "id": "omen-of-resurgence",
+      "name_en": "Omen of Resurgence",
+      "name_cn": "复苏预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "utility/低血恢复",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [
+        "gameplay"
+      ],
+      "pairs_with": [],
+      "mechanic": "激活后,当角色进入低血(Low Life)时【完全恢复生命、魔力、能量护盾】。utility 类。",
+      "effect": "进入低血时 → 全回生命/魔力/护盾",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "",
+      "sources": [
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens",
+        "https://timesaver.gg/blog/poe2-omens-guide"
+      ]
+    },
+    {
+      "id": "omen-of-refreshment",
+      "name_en": "Omen of Refreshment",
+      "name_cn": "焕新预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "utility/低血回充能",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [
+        "gameplay"
+      ],
+      "pairs_with": [],
+      "mechanic": "激活后,当角色进入低血(Low Life)时【完全恢复药剂与护符充能(flask and charm charges)】。utility 类。",
+      "effect": "进入低血时 → 全回药剂/护符充能",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "",
+      "sources": [
+        "https://odealo.com/articles/path-of-exile-2-list-of-omens",
+        "https://timesaver.gg/blog/poe2-omens-guide"
+      ]
+    },
+    {
+      "id": "omen-of-the-hunt",
+      "name_en": "Omen of the Hunt",
+      "name_cn": "狩猎预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "utility/Azmeri 灵魂",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [
+        "gameplay"
+      ],
+      "pairs_with": [],
+      "mechanic": "激活后,下一只被击杀的【被附身怪物(Possessed monster)】会释放其 Azmeri 灵魂。utility/机制类,与做装通货无关。",
+      "effect": "下一个附身怪被杀 → 释放 Azmeri 灵魂",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "",
+      "notes": "来自 dadsofexile 单一列表;效果文本可信但未多源逐字核对。",
+      "sources": [
+        "https://dadsofexile.com/omens"
+      ]
+    },
+    {
+      "id": "omen-of-secret-compartments",
+      "name_en": "Omen of Secret Compartments",
+      "name_cn": "暗格预兆",
+      "name_tw": "",
+      "category": "omen",
+      "subtype": "utility/宝箱重开",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [
+        "gameplay"
+      ],
+      "pairs_with": [],
+      "mechanic": "激活后,下一个点击的【机关箱(Strongbox)】可再次开启(reopenable)。utility 类,与做装通货无关。",
+      "effect": "下一个机关箱 → 可重复开启",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "",
+      "notes": "来自 dadsofexile 单一列表;效果文本可信但未多源逐字核对。",
+      "sources": [
+        "https://dadsofexile.com/omens"
+      ]
+    }
+  ],
+  "_verify": {
+    "corrections": [
+      {
+        "id": "omen-of-homogenising-exaltation",
+        "field": "notes",
+        "was": "只在【标准联赛】的通货交易所出现;且此前(约0.4.0)已被禁止掉落",
+        "should_be": "应为:0.4.0起【禁止掉落】,但现存可用,且在【交易联赛(Trade League)】的通货交易所可购得(Omen 类通货普遍可在交易联赛 Currency Exchange 获得)。'只在标准联赛出现'的限定不准确——受限的是掉落,不是仅限标准联赛。",
+        "source": "mmojugg Homogenising guide; game8 List of All Omens(通货交易所可得)"
+      },
+      {
+        "id": "omen-of-homogenising-coronation",
+        "field": "notes",
+        "was": "0.5 中只在标准联赛通货交易所出现;此前(约0.4.0)已禁止掉落",
+        "should_be": "同上:0.4.0起禁止掉落、现存可用;在交易联赛通货交易所可购得,并非仅限标准联赛。",
+        "source": "https://www.poe2wiki.net/wiki/Omen_of_Homogenising_Coronation; game8 550303"
+      },
+      {
+        "id": "omen-of-whittling",
+        "field": "notes",
+        "should_be": "补充:Whittling可命中【未揭示的亵渎词】,且亵渎词恒按 ilvl 1 计,会优先被删;悬停物品可预览将被移除的词。",
+        "source": "poe2wiki Omen_of_Whittling"
+      },
+      {
+        "id": "omen-of-homogenising-exaltation",
+        "field": "mechanic",
+        "was": "若物品现有词缀没有可匹配 Tag 的候选,会失败/退化",
+        "should_be": "应写明退化分支:无可匹配Tag候选→失败(消耗但不加词);若现有词缀【完全无Tag】→消耗预兆并随机加一条(与Coronation版同机制)。",
+        "source": "https://www.poe2wiki.net/wiki/Omen_of_Homogenising_Coronation; pathofexile.com/forum/view-thread/3851647"
+      }
+    ],
+    "missing": [
+      "Omen of Sinistral Necromancy — 下一次亵渎(Desecration/遗骨)只添加前缀。直接服务GROUND_TRUTH亵渎机制,是本类核心缺口。来源:mmojugg Omen-of-Sinistral-Necromancy;game8 550321",
+      "Omen of Dextral Necromancy — 下一次亵渎只添加后缀。来源:mmojugg Omen-of-Dextral-Necromancy",
+      "Omen of the Sovereign — 下一次亵渎揭示只出Ulaman巫池词(屏蔽Amanamu/Kurgal);仅武器与首饰、ilvl65+、需Preserved级以上遗骨。来源:poe2wiki Omen_of_the_Sovereign;mobalytics abyss-crafting",
+      "Omen of the Liege — 下一次亵渎只出Amanamu巫池词(屏蔽Ulaman/Kurgal)。来源:game8 550324;poe2wiki Omen_of_the_Liege",
+      "Omen of Blackblooded — 下一次亵渎只出Kurgal巫池词。来源:mobalytics abyss-crafting;mmojugg lich guide",
+      "Omen of Abyssal Echoes — 在Well of Souls揭示亵渎词时,可将三选项【重roll一次】。来源:poe2wiki Omen_of_Abyssal_Echoes;game8 550318",
+      "Omen of Light — 下一次湮灭石(Orb of Annulment)只移除【亵渎词】,即使满6词也只删亵渎层,便于反复重roll亵渎词。来源:gamerant How to Farm Omen of Light;mmojugg Omen-of-Light",
+      "Omen of the Blessed — 下一次神圣石(Divine Orb)只重roll【隐式(implicit)】词缀,不动显式;腐化物品仍不可用神圣石。来源:poe2wiki Omen_of_the_Blessed;boostmatch currency guide",
+      "Omen of Sanctification — 下一次神圣石作用于稀有物品时,每条词按随机0.78x~1.22x(或称80%~120%)缩放并永久锁定物品(可越过常规Max roll,风险每词独立roll约50/50)。来源:timesaver Sanctified guide;game8 550314",
+      "Omen of Chance — 下一次机遇石(Orb of Chance)不会摧毁物品。来源:timesaver;mobalytics",
+      "Omen of the Ancients — 将物品升级为【同类目的随机传奇(Unique)】。来源:timesaver;boostmatch",
+      "Omen of Corruption — (曾使Vaal Orb必产生变化,消除'无事发生');【0.5.0已移除,不再可获得】,腐化回归纯随机。列出以标注其已退环境。来源:boostmatch currency guide;timesaver",
+      "Omen of Amelioration — 死亡时减少75%经验损失(生存/效率类,非造装)。来源:timesaver",
+      "Omen of Resurgence — 进入低血时完全恢复生命/魔力/能量护盾。来源:timesaver",
+      "Omen of Refreshment — 进入低血时完全恢复药剂与护符充能。来源:timesaver",
+      "Chaotic Rarity/Quantity/Monsters 三预兆 — 0.5中行为被反转:改为'阻止该类词出现'而非保证,最多同时用3个(地图/掉落向,非造装)。来源:timesaver(via search 0.5变更说明)"
+    ],
+    "key_mechanic_checks": [
+      {
+        "claim": "削切预兆(Whittling)+混沌石:锁定移除物品上【所需item-level最低】的那条词缀,而非Tier最低;再随机加一条",
+        "holds": true,
+        "evidence": "timesaver/poe2wiki/mobalytics三源一致明确'lowest level modifier'指该词出现所需的item-level而非Tier(例:5条T1+1条T2,不必然删那条T2)。悬停可预览将删的词。与GROUND_TRUTH完全吻合。",
+        "source": "https://timesaver.gg/blog/poe2-omens-guide; poe2wiki Omen_of_Whittling"
+      },
+      {
+        "claim": "Whittling可删未揭示的亵渎词,且亵渎词恒按ilvl 1计(优先被删)",
+        "holds": true,
+        "evidence": "搜索结果明确:'It is possible for Omen of Whittling to remove an unrevealed desecrated modifier; it will always count as an ilvl 1 modifier.' 上一步未记录此细节,应补入notes。",
+        "source": "poe2wiki Omen_of_Whittling (via search)"
+      },
+      {
+        "claim": "定向手别:Sinistral=左=前缀(prefix);Dextral=右=后缀(suffix)",
+        "holds": true,
+        "evidence": "全部Erasure/Exaltation/Annulment/Coronation/Alchemy/Crystallisation/Necromancy变体在多源均按此对应,与GROUND_TRUTH锚点一致。",
+        "source": "odealo list of omens; mobalytics; mmojugg Necromancy pages"
+      },
+      {
+        "claim": "Crystallisation只作用于Perfect Essence/Corrupted Essence(顶阶精髓),不作用于普通精髓,不直接作用于底材",
+        "holds": true,
+        "evidence": "game8/mobalytics/RPGStash一致:'Your next Perfect or Corrupted Essence will remove only Prefix/Suffix modifiers'。与GROUND_TRUTH精髓锚点(普通精髓只做低T,顶阶靠Perfect Essence)一致。",
+        "source": "https://game8.co/games/Path-of-Exile-2/archives/550316; 550315"
+      },
+      {
+        "claim": "Homogenising(Exaltation/Coronation)= 只加与现有词同Tag的词;无匹配Tag候选则失败;若现有词完全无Tag则消耗预兆并随机加一条",
+        "holds": true,
+        "evidence": "poe2wiki Homogenising Coronation原文核实退化分支:no eligible mod→fail;no tags on existing mods→consume+random。官方论坛另有'无Tag物品消耗预兆无效果'的bug报告佐证退化路径。上一步只在Exaltation条写了'失败/退化'但未写明'无Tag→随机加一条'的具体分支,Coronation条写对了。",
+        "source": "https://www.poe2wiki.net/wiki/Omen_of_Homogenising_Coronation; pathofexile.com/forum/view-thread/3851647"
+      },
+      {
+        "claim": "亵渎/遗骨:揭示=normal普通词池+专属亵渎词混合,遗骨部位只按物品类目限定,不限词条类型(GROUND_TRUTH锚点)——本类是否有对应的定向预兆",
+        "holds": true,
+        "evidence": "存在完整的Desecration/Abyss预兆族(上一步全部遗漏):Sinistral/Dextral Necromancy(定向亵渎加前/后缀)、Sovereign/Liege/Blackblooded(锁Ulaman/Amanamu/Kurgal三巫池)、Abyssal Echoes(揭示时重roll三选项一次)、Light(湮灭石只删亵渎词)。这些直接服务于GROUND_TRUTH的亵渎机制,是本类最大缺口。",
+        "source": "mmojugg Necromancy/Liege pages; game8 550321/550318; poe2wiki Omen_of_Abyssal_Echoes; gamerant Omen of Light"
+      },
+      {
+        "claim": "混沌石在PoE2为remove-one-add-one(删一加一),故Erasure/Whittling删后随机补一条",
+        "holds": true,
+        "evidence": "多源确认混沌石删一条随机加一条;Erasure相对Annulment的核心优势正是'删后立即随机替换,一步到位'。",
+        "source": "odealo list of omens; timesaver"
+      },
+      {
+        "claim": "Omen of Corruption(Vaal必变)在0.5是否仍存在",
+        "holds": false,
+        "evidence": "多源指出0.5.0(Runes of Aldur)已【移除】Omen of Corruption,腐化回到纯随机赌博。上一步未收录该omen(既未列也未标注移除),属信息缺口但不构成对已列条目的错误。",
+        "source": "boostmatch currency guide; timesaver (via search)"
+      }
+    ]
+  },
+  "gaps": [
+    "无法直接抓取 poe2db.tw/us/Omen 与 poe2wiki.net、game8 详情页(WebFetch 返回 403/500),故未拿到官方逐字 in-game 文本的完整全表;效果文本主要来自攻略站转述+部分 wiki 引用。建议用户用 poe2db 逐条核对精确措辞与掉落等级。",
+    "Omen of the Liege / Omen of the Blackblooded:攻击/防御/异常三巫妖池的方向可信(三方对称),但每个预兆【限定哪些物品类别】未逐字核对官方文本(仅 Sovereign 明确限武器/首饰)。标 likely,需用户核实。",
+    "Omen of Desecration(加一条未揭示亵渎词):仅单一攻略提及,疑似对遗骨基础行为的复述,不确定是否为独立命名预兆。标 unverified。",
+    "Omen of Corruption 的当前可得性存在来源冲突:一处称 0.5 已无法获得,另一处(0.5.4 patch notes)称仅限标准联赛通货交易所。物品未删除已确认;但临时联赛 Ritual 是否仍产出需用户核实。",
+    "0.5.4 引入了一种“新腐化通货(new Corruption currency)”与 Orb of Sacrifice 等(见 sportskeeda 0.5.4 patch notes),是否伴随新预兆未查清,可能有本次未覆盖的新预兆。",
+    "Omen of the Hunt / Omen of Secret Compartments 两个 utility 预兆仅出自 dadsofexile 单一列表,效果可信但未多源逐字核对;可能还有其它未列全的 utility/机制类预兆(如影响 Expedition/Ritual/Breach 等的预兆,timesaver 提到 Expedition Saga 与 Waystone/Map 类预兆但未给全效果)。",
+    "Homogenising Exaltation / Homogenising Coronation 的‘无匹配 Tag 时的失败/退化行为’在不同来源措辞略有出入(失败不消耗 vs 消耗后随机加),需用户以 in-game/poe2db 为准。",
+    "未穷尽 Expedition(Aldur/Medved/Vorana/Uhtred/Olroth 保底 boss)与 Waystone/Map 的 Chaotic Rarity/Quantity/Monsters/Effectiveness 系列预兆的逐条效果——这些属地图/活动类而非做装通货,本次按‘做装通货机制’范围仅提示存在,未展开。"
+  ],
+  "sources": [
+    "https://timesaver.gg/blog/poe2-omens-guide",
+    "https://timesaver.gg/blog/poe2-sanctified-omen-of-sanctification-guide",
+    "https://timesaver.gg/blog/poe2-orb-of-chance-guide",
+    "https://mobalytics.gg/poe-2/guides/omen-crafting",
+    "https://mobalytics.gg/poe-2/guides/abyss-crafting",
+    "https://mobalytics.gg/poe-2/guides/vaal-corrupting",
+    "https://odealo.com/articles/path-of-exile-2-list-of-omens",
+    "https://dadsofexile.com/omens",
+    "https://game8.co/games/Path-of-Exile-2/archives/491748",
+    "https://game8.co/games/Path-of-Exile-2/archives/550315",
+    "https://game8.co/games/Path-of-Exile-2/archives/550316",
+    "https://game8.co/games/Path-of-Exile-2/archives/550319",
+    "https://game8.co/games/Path-of-Exile-2/archives/550303",
+    "https://www.poe2wiki.net/wiki/Omen_of_the_Sovereign",
+    "https://www.poe2wiki.net/wiki/Omen_of_Putrefaction",
+    "https://www.poe2wiki.net/wiki/Omen_of_Sanctification",
+    "https://www.poe2wiki.net/wiki/Omen_of_Homogenising_Coronation",
+    "https://pathofexile2.wiki.fextralife.com/Omen+of+Sinistral+Exaltation",
+    "https://pathofexile2.wiki.fextralife.com/Omen+of+Dextral+Exaltation",
+    "https://pathofexile2.wiki.fextralife.com/Omen+of+Sinistral+Erasure",
+    "https://pathofexile2.wiki.fextralife.com/Omen+of+Dextral+Erasure",
+    "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/",
+    "https://conquestcapped.com/guides/path-of-exile-2/poe-2-abyss-guide/",
+    "https://www.poecurrency.com/news/poe-2-patch-0-5-0-new-crafting-meta-how-to-guarantee-prefixes-with-essences-omens",
+    "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes",
+    "https://maxroll.gg/poe2/resources/corruption-outcomes"
+  ]
+}

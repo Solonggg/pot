@@ -1,0 +1,2107 @@
+{
+  "_meta": {
+    "category": "runes",
+    "title": "符文 / 魂核 / 催化剂 Runes / Soul Cores / Catalysts",
+    "version_basis": "PoE2 0.5.x",
+    "researched": "2026-07-01 联网调研 + 独立对抗性核查",
+    "source_caveat": "poe2wiki / poe2db 对自动抓取返回 403,数据来自 WebSearch 摘要转述,未逐字核官方;数值/概率多为社区聚合,非 GGG 官方逐字。凡 confidence != confirmed 或 needs_user_check=true,以 _verify 与 gaps 为准,须游戏内最终核实。",
+    "counts": {
+      "total": 67,
+      "by_confidence": {
+        "confirmed": 57,
+        "likely": 8,
+        "unverified": 2
+      },
+      "verdicts": {
+        "confirmed": 17,
+        "disputed": 1
+      }
+    }
+  },
+  "currencies": [
+    {
+      "id": "socket-augment-slot-mechanic",
+      "name_en": "Socket (Augment Slot) — general mechanic",
+      "name_cn": "镶嵌槽(增强槽)",
+      "name_tw": "鑲嵌槽",
+      "category": "special",
+      "subtype": "socket-system",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "PoE2 的 Rune / Soul Core 镶嵌进装备上的独立『增强槽(Augment Socket)』,不占前缀/后缀,是完全独立的第三种词条来源。装备本身要有空槽:头/手/鞋/单手军用武器/盾/法器=1槽,身甲/双手军用武器=2槽。无槽装备可用 Artificer's Orb(10 个 Artificer's Shard 合成,碎片来自打槽装备回收台 Salvage)加 1 空槽;Vaal Orb 有几率突破 1/2 上限加额外槽但可能毁装。已镶嵌的 Rune/Soul Core 不能取出,只能被新的顶替(旧的销毁);若要完整取回(通常为贵重 Soul Core)用 Orb of Extraction——它销毁装备本身、把增强物返还背包。",
+      "effect": "装备有空槽 → 镶嵌 Rune/Soul Core → 获得独立增强词条(非前后缀);替换=毁旧增强物,Orb of Extraction=毁装备取回增强物。",
+      "pairs_with": [
+        "artificers-orb",
+        "orb-of-extraction",
+        "vaal-orb"
+      ],
+      "affects": [
+        "helmet",
+        "gloves",
+        "boots",
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "shield",
+        "focus"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "多源一致(maxroll/mobalytics/poe2db/fextralife):镶嵌是独立槽,不占前后缀。注意与用户已确认的『前后缀/亵渎/精髓』体系正交——镶嵌完全不参与那套 roll。首饰(戒指/护身符/腰带)与箭袋不能镶嵌 Rune。",
+      "sources": [
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores",
+        "https://mobalytics.gg/poe-2/guides/runes-sockets",
+        "https://poe2db.tw/us/"
+      ]
+    },
+    {
+      "id": "rune-desert",
+      "name_en": "Desert Rune",
+      "name_cn": "沙漠符文",
+      "name_tw": "沙漠符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "元素(火)伤害符文。镶嵌军用武器=加一段固定火焰伤害;镶嵌护甲=加火焰抗性。四档:Lesser(无等级需求)/普通(Lv15)/Greater(Lv30)/Perfect(Lv50),数值随档递增。同类三个可在 Reforging Bench 合成上一档。",
+      "effect": "武器→+火焰伤害;护甲→+火抗。档位越高数值越大。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "具体数值区间(Perfect ~17-20 火)来自 poe2db/maxroll,数值非本次调研重点。",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://pathofexile2.wiki.fextralife.com/Runes"
+      ]
+    },
+    {
+      "id": "rune-glacial",
+      "name_en": "Glacial Rune",
+      "name_cn": "冰川符文",
+      "name_tw": "冰川符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "元素(冰)伤害符文。武器=加冰霜伤害;护甲=加冰抗;施法武器(法杖/长杖)版本给增伤/施法向。四档同 Desert。",
+      "effect": "武器→+冰霜伤害;护甲→+冰抗。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://pathofexile2.wiki.fextralife.com/Runes"
+      ]
+    },
+    {
+      "id": "rune-storm",
+      "name_en": "Storm Rune",
+      "name_cn": "风暴符文",
+      "name_tw": "風暴符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "元素(电)伤害符文。武器=加闪电伤害;护甲=加电抗。四档。",
+      "effect": "武器→+闪电伤害;护甲→+电抗。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://pathofexile2.wiki.fextralife.com/Runes"
+      ]
+    },
+    {
+      "id": "rune-iron",
+      "name_en": "Iron Rune",
+      "name_cn": "铁符文",
+      "name_tw": "鐵符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "物理/防御符文。军用武器=%增加物理伤害;施法武器(法杖/长杖)=%增加法术伤害;护甲=%增加护甲/闪避/能量护盾(防御值)。四档。是后期堆物理伤害的主力符文。",
+      "effect": "武器→%增物理;法器→%增法术;护甲→%增防御值。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-body",
+      "name_en": "Body Rune",
+      "name_cn": "躯体符文",
+      "name_tw": "軀體符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "生命符文。军用武器=%物理伤害偷取生命;施法武器=+最大能量护盾;护甲=+最大生命。0.5 被加强。四档。",
+      "effect": "武器→物理伤害偷生命;法器→+最大ES;护甲→+最大生命。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "0.5.0 patch notes 提到 Body/Mind/Rebirth/Inspiration 被加强。",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-mind",
+      "name_en": "Mind Rune",
+      "name_cn": "心智符文",
+      "name_tw": "心智符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "魔力符文。军用武器=%物理伤害偷取魔力;施法武器=+最大魔力;护甲=+最大魔力。四档。",
+      "effect": "武器→物理伤害偷魔力;护甲/法器→+最大魔力。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-rebirth",
+      "name_en": "Rebirth Rune",
+      "name_cn": "重生符文",
+      "name_tw": "重生符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "生命恢复符文。军用武器=击杀回生命;施法武器=%ES 充能速率;护甲=%生命再生。四档。0.5 被加强。",
+      "effect": "武器→击杀回生命;护甲→生命再生。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-inspiration",
+      "name_en": "Inspiration Rune",
+      "name_cn": "灵感符文",
+      "name_tw": "靈感符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "魔力恢复符文。军用武器=击杀回魔力;施法武器/护甲=%魔力再生。四档。0.5 被加强。",
+      "effect": "武器→击杀回魔力;护甲/法器→魔力再生。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-stone",
+      "name_en": "Stone Rune",
+      "name_cn": "石之符文",
+      "name_tw": "石之符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "眩晕符文。军用武器=%增加眩晕积累;施法武器=眩晕阈值(按 %ES);护甲=+眩晕阈值。四档。",
+      "effect": "武器→增眩晕积累;护甲→+眩晕阈值。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-vision",
+      "name_en": "Vision Rune",
+      "name_cn": "视界符文",
+      "name_tw": "視界符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "命中/暴击符文。军用武器=+命中值;施法武器=%增加法术暴击几率;护甲=%增加药剂恢复量(据 maxroll)。四档。",
+      "effect": "武器→+命中;法器→法术暴击几率;护甲→药剂恢复。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "护甲端效果(药剂恢复)仅 maxroll 单源,需核实是否 0.5 现行。",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-tempered",
+      "name_en": "Tempered Rune",
+      "name_cn": "淬炼符文",
+      "name_tw": "淬煉符文",
+      "category": "rune",
+      "subtype": "Lesser/normal/Greater/Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "物理伤害符文。军用武器=加固定物理伤害;护甲=物理反伤(thorns)。四档。",
+      "effect": "武器→+物理伤害;护甲→物理反伤。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "护甲端 thorns 效果来自 poe2db 概述,需二次核实措辞。",
+      "sources": [
+        "https://poe2db.tw/us/Rune"
+      ]
+    },
+    {
+      "id": "rune-robust",
+      "name_en": "Robust Rune",
+      "name_cn": "强壮符文",
+      "name_tw": "強壯符文",
+      "category": "rune",
+      "subtype": "Strength / Lesser-Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "属性符文。任意可镶嵌装备上=+力量(Perfect 约 +15)。武器与护甲效果相同。四档。",
+      "effect": "任意槽→+力量。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield",
+        "focus"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-adept",
+      "name_en": "Adept Rune",
+      "name_cn": "熟练符文",
+      "name_tw": "熟練符文",
+      "category": "rune",
+      "subtype": "Dexterity / Lesser-Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "属性符文。任意可镶嵌装备=+敏捷(Perfect 约 +15)。四档。",
+      "effect": "任意槽→+敏捷。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield",
+        "focus"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-resolve",
+      "name_en": "Resolve Rune",
+      "name_cn": "决心符文",
+      "name_tw": "決心符文",
+      "category": "rune",
+      "subtype": "Intelligence / Lesser-Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "属性符文。任意可镶嵌装备=+智慧(Perfect 约 +15)。四档。",
+      "effect": "任意槽→+智慧。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield",
+        "focus"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "rune-ward",
+      "name_en": "Ward Rune",
+      "name_cn": "守护符文",
+      "name_tw": "守護符文",
+      "category": "rune",
+      "subtype": "Runic Ward / Lesser-Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "0.5 新增,配合新防御机制 Runic Ward(位于生命之下的独立伤害池,生命将归零时改由 Ward 承伤)。镶嵌护甲=+固定最大 Runic Ward。",
+      "effect": "护甲→+最大 Runic Ward。",
+      "pairs_with": [
+        "rune-charging"
+      ],
+      "affects": [
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "0.5 引入 15+ 与 Runic Ward 相关的符文;Ward Rune 是最基础的『加固定 Ward』。",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://mobalytics.gg/poe-2/guides/runic-ward"
+      ]
+    },
+    {
+      "id": "rune-charging",
+      "name_en": "Charging Rune",
+      "name_cn": "充能符文",
+      "name_tw": "充能符文",
+      "category": "rune",
+      "subtype": "Runic Ward Regen / Lesser-Perfect",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "0.5 新增。镶嵌护甲=%增加 Runic Ward 再生/恢复速率(Runic Ward 默认每秒回 5%,可被此类符文放大)。",
+      "effect": "护甲→+Runic Ward 再生速率。",
+      "pairs_with": [
+        "rune-ward"
+      ],
+      "affects": [
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "Greater Charging Rune 被官方/wiki 举例为 Ward 再生来源。",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://mobalytics.gg/poe-2/guides/runic-ward"
+      ]
+    },
+    {
+      "id": "rune-named-unique-family",
+      "name_en": "Named Unique Runes (0.5 Runes of Aldur)",
+      "name_cn": "具名传奇符文(阿尔杜尔符文,0.5)",
+      "name_tw": "具名傳奇符文",
+      "category": "rune",
+      "subtype": "unique / Limited-to-1 / Lv50+",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "0.5 引入的一大批具名传奇符文(每种角色限镶嵌 1 个,通常 Lv50+),提供比普通符文更强/更特化的效果,按镶嵌部位限定。已知条目(效果为社区/poe2db 摘要):Hedgewitch Assandra's Rune of Wisdom(法杖/长杖:+1 法术技能等级)、Saqawal's Rune of the Sky(额外元素伤害/充能)、Fenumus' Rune of Agony(额外混沌伤害)、Farrul's Rune of Grace(鞋:偏转)、Farrul's Rune of the Chase(移速/冷却)、Craiceann's Rune of Warding(身甲:减诅咒效果)、Countess Seske's Rune of Archery(弓:额外箭)、Thane Myrk/Lady Hestra/Thane Leld 的『夏/冬/春』系(对已点燃/冰缓/感电敌人增对应元素伤害)、The Greatwolf's Rune of Claws/Willpower 等,共 20+ 具名。",
+      "effect": "多为部位专属、限 1、Lv50+ 的强力特化词条(如 +法术等级、额外箭、条件元素增伤)。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff",
+        "bow",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "存在性 confirmed(0.5 加入 150+ 符文含具名传奇);单条效果措辞多为 poe2db/社区摘要,数值与限定部位需逐一核实。这是一个『家族条目』而非逐一枚举,精确清单建议查 poe2db。",
+      "sources": [
+        "https://poe2db.tw/us/Rune",
+        "https://pathofexile2.wiki.fextralife.com/Runes"
+      ]
+    },
+    {
+      "id": "rune-emergent-ancient-augments",
+      "name_en": "Emergent / Ancient Augments (rune-like)",
+      "name_cn": "涌现/远古增强物(类符文)",
+      "name_tw": "湧現/遠古增強物",
+      "category": "rune",
+      "subtype": "ancient-augment",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "镶嵌进护甲槽(与符文同槽)、提供重量级『元规则』效果的一类增强物。已知:Emergent Vigour(把力量需求转化为最大ES)、Emergent Possibility(伤害随符文数量放大)、Emergent Protection(耐力充能/守护)、Emergent Instinct(与异常状态/召唤命令联动)。",
+      "effect": "护甲槽→提供规模化被动型效果(如力量→ES、按符文数增伤)。",
+      "pairs_with": [],
+      "affects": [
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots"
+      ],
+      "confidence": "unverified",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "仅 poe2db 概述单源、且分类标签不确定(可能属 Kalguuran/Runeforging 体系而非普通符文)。存疑,需用户核实其是否为独立通货类别、是否占独立槽。",
+      "sources": [
+        "https://poe2db.tw/us/Rune"
+      ]
+    },
+    {
+      "id": "soul-core-of-tacati",
+      "name_en": "Soul Core of Tacati",
+      "name_cn": "塔卡提魂核",
+      "name_tw": "塔卡提魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器与护甲效果不同的魂核。武器(军用):15% 命中时中毒;护甲:+11% 混沌抗性。可镶嵌:军用武器、护甲。",
+      "effect": "武器→15%命中中毒;护甲→+11%混沌抗。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "魂核核心特性:同一核在武器 vs 护甲给完全不同词条,镶嵌前需比较两端。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core",
+        "https://pathofexile2.wiki.fextralife.com/Soul+Cores"
+      ]
+    },
+    {
+      "id": "soul-core-of-opiloti",
+      "name_en": "Soul Core of Opiloti",
+      "name_cn": "奥皮洛提魂核",
+      "name_tw": "奧皮洛提魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:15% 命中致流血;护甲(头盔):+20% 增加护符充能获取。可镶嵌:军用武器、头盔。",
+      "effect": "武器→15%命中流血;头盔→+20%护符充能。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "注意:另有一个不同的『Opiloti's Soul Core of Assault』(见下),名字相近但是不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-jiquani",
+      "name_en": "Soul Core of Jiquani",
+      "name_cn": "吉夸尼魂核",
+      "name_tw": "吉夸尼魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:击杀回复 2% 最大生命;护甲(身甲):3% 增加最大生命。可镶嵌:军用武器、身甲。",
+      "effect": "武器→击杀回2%生命;身甲→+3%最大生命。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-zalatl",
+      "name_en": "Soul Core of Zalatl",
+      "name_cn": "扎拉特尔魂核",
+      "name_tw": "扎拉特爾魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:击杀回复 2% 最大魔力;护甲(头盔):3% 增加最大魔力。可镶嵌:军用武器、头盔。",
+      "effect": "武器→击杀回2%魔力;头盔→+3%最大魔力。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "另有 'Zalatl's Soul Core of Insulation'(鞋:40%护甲也用于闪电伤害)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-citaqualotl",
+      "name_en": "Soul Core of Citaqualotl",
+      "name_cn": "西塔夸洛特魂核",
+      "name_tw": "西塔夸洛特魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:30% 增加攻击的元素伤害;护甲:+5% 全元素抗性。可镶嵌:军用武器、护甲。",
+      "effect": "武器→+30%攻击元素伤害;护甲→+5%全元素抗。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "另有 'Citaqualotl's Soul Core of Foulness'(军用武器:加混沌伤害)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-puhuarte",
+      "name_en": "Soul Core of Puhuarte",
+      "name_cn": "普华尔特魂核",
+      "name_tw": "普華爾特魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:30% 增加易燃(Flammability)幅度;护甲(手套):+1% 最大火焰抗性。可镶嵌:军用武器、手套。",
+      "effect": "武器→+30%易燃幅度;手套→+1%最大火抗。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "gloves"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-tzamoto",
+      "name_en": "Soul Core of Tzamoto",
+      "name_cn": "扎莫托魂核",
+      "name_tw": "扎莫托魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:30% 增加冰缓(Freeze)积累;护甲(头盔):+1% 最大冰霜抗性。可镶嵌:军用武器、头盔。",
+      "effect": "武器→+30%冰缓积累;头盔→+1%最大冰抗。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "另有 'Tzamoto's Soul Core of Ferocity'(头盔:+4 最大怒气)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-xopec",
+      "name_en": "Soul Core of Xopec",
+      "name_cn": "索佩克魂核",
+      "name_tw": "索佩克魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:30% 增加感电几率;护甲(鞋):+1% 最大闪电抗性。可镶嵌:军用武器、鞋。",
+      "effect": "武器→+30%感电几率;鞋→+1%最大电抗。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "boots"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "另有 'Xopec's Soul Core of Power'(法器:充能联动)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-azcapa",
+      "name_en": "Soul Core of Azcapa",
+      "name_cn": "阿兹卡帕魂核",
+      "name_tw": "阿茲卡帕魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:+15 精魂(Spirit);护甲(手套):10% 增加被杀敌人掉落金币数量。可镶嵌:军用武器、手套。",
+      "effect": "武器→+15精魂;手套→+10%掉金。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "gloves"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "注意:早期社区描述为『护甲增稀有度』,poe2db 现行文本为『增掉金』,以 poe2db 为准。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-topotante",
+      "name_en": "Soul Core of Topotante",
+      "name_cn": "托波坦特魂核",
+      "name_tw": "托波坦特魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:此武器攻击穿透 15% 元素抗性;护甲(鞋):25% 增加元素异常阈值。可镶嵌:军用武器、鞋。",
+      "effect": "武器→攻击穿15%元素抗;鞋→+25%元素异常阈值。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "boots"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "另有 'Topotante's Soul Core of Dampening'(手套:40%护甲也用于火焰伤害)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-quipolatl",
+      "name_en": "Soul Core of Quipolatl",
+      "name_cn": "奎波拉特魂核",
+      "name_tw": "奎波拉特魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:5% 增加攻击速度;护甲(鞋):15% 减少你身上减速类减益的效果。可镶嵌:军用武器、鞋。",
+      "effect": "武器→+5%攻速;鞋→-15%减速减益强度。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "boots"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "另有 'Quipolatl's Soul Core of Flow'(头盔:技能持续/冷却)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-ticaba",
+      "name_en": "Soul Core of Ticaba",
+      "name_cn": "提卡巴魂核",
+      "name_tw": "提卡巴魂核",
+      "category": "soulcore",
+      "subtype": "weapon+armour split",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器:+5% 暴击伤害加成(Critical Damage Bonus,乘算暴伤池);护甲(身甲/盾/圆盾):受到的攻击暴击伤害加成 -20%。可镶嵌:军用武器、身甲、盾与圆盾。",
+      "effect": "武器→+5%暴伤加成;身甲/盾→敌人对你暴伤-20%。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "maxroll 早期写 +12%,poe2db 现行为 +5%,以 poe2db 为准(数值非重点)。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ]
+    },
+    {
+      "id": "soul-core-of-atmohua",
+      "name_en": "Soul Core of Atmohua",
+      "name_cn": "阿特莫华魂核",
+      "name_tw": "阿特莫華魂核",
+      "category": "soulcore",
+      "subtype": "attribute-conversion",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "属性转换魂核。武器与护甲效果相同:转换 20% 需求为力量。可镶嵌:军用武器、护甲。",
+      "effect": "武器/护甲→20%需求转为力量。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "属性系魂核(Atmohua/Cholotl/Zantipi)据 0.5.x 存在『无法在 Reforging Bench 回收』的疑似 bug,需用户核实当前是否已修。另有 'Atmohua's Soul Core of Retreat'(身甲/法器)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core",
+        "https://pathofexile2.wiki.fextralife.com/Soul+Cores"
+      ]
+    },
+    {
+      "id": "soul-core-of-cholotl",
+      "name_en": "Soul Core of Cholotl",
+      "name_cn": "乔洛特尔魂核",
+      "name_tw": "喬洛特爾魂核",
+      "category": "soulcore",
+      "subtype": "attribute-conversion",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器与护甲效果相同:转换 20% 需求为敏捷。可镶嵌:军用武器、护甲。",
+      "effect": "武器/护甲→20%需求转为敏捷。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "同上 Reforging bug 疑点。另有 'Cholotl's Soul Core of War'(弓:投射物速度)为不同物品。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-of-zantipi",
+      "name_en": "Soul Core of Zantipi",
+      "name_cn": "赞蒂皮魂核",
+      "name_tw": "贊蒂皮魂核",
+      "category": "soulcore",
+      "subtype": "attribute-conversion",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "武器与护甲效果相同:转换 20% 需求为智慧。可镶嵌:军用武器、护甲。",
+      "effect": "武器/护甲→20%需求转为智慧。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "body-armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "同上 Reforging bug 疑点。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-hayoxi-heatproofing",
+      "name_en": "Hayoxi's Soul Core of Heatproofing",
+      "name_cn": "哈约西的隔热魂核",
+      "name_tw": "哈約西的隔熱魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "护甲专用魂核。头盔:+40% 护甲值也用于抵御冰霜伤害。",
+      "effect": "头盔→40%护甲也抗冰。",
+      "pairs_with": [],
+      "affects": [
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "『具名前缀+Soul Core of X』这批是特化魂核,只镶嵌固定部位、无武器端效果。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-zalatl-insulation",
+      "name_en": "Zalatl's Soul Core of Insulation",
+      "name_cn": "扎拉特尔的绝缘魂核",
+      "name_tw": "扎拉特爾的絕緣魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "鞋:+40% 护甲值也用于抵御闪电伤害。",
+      "effect": "鞋→40%护甲也抗电。",
+      "pairs_with": [],
+      "affects": [
+        "boots"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-topotante-dampening",
+      "name_en": "Topotante's Soul Core of Dampening",
+      "name_cn": "托波坦特的减震魂核",
+      "name_tw": "托波坦特的減震魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "手套:+40% 护甲值也用于抵御火焰伤害。",
+      "effect": "手套→40%护甲也抗火。",
+      "pairs_with": [],
+      "affects": [
+        "gloves"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-atmohua-retreat",
+      "name_en": "Atmohua's Soul Core of Retreat",
+      "name_cn": "阿特莫华的撤退魂核",
+      "name_tw": "阿特莫華的撤退魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "身甲/法器:获得等于 15% 最大能量护盾的额外异常阈值,以及等于 15% 最大能量护盾的额外眩晕阈值。",
+      "effect": "身甲/法器→按15%ES加异常+眩晕阈值。",
+      "pairs_with": [],
+      "affects": [
+        "body-armour",
+        "focus"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "确认法器(Focus)可镶嵌某些魂核。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-quipolatl-flow",
+      "name_en": "Quipolatl's Soul Core of Flow",
+      "name_cn": "奎波拉特的流转魂核",
+      "name_tw": "奎波拉特的流轉魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "头盔:8% 增加技能效果持续时间,8% 增加冷却恢复速率。",
+      "effect": "头盔→+8%持续+8%冷却恢复。",
+      "pairs_with": [],
+      "affects": [
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-tzamoto-ferocity",
+      "name_en": "Tzamoto's Soul Core of Ferocity",
+      "name_cn": "扎莫托的凶暴魂核",
+      "name_tw": "扎莫托的兇暴魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "头盔:+4 最大怒气(Rage)。",
+      "effect": "头盔→+4最大怒气。",
+      "pairs_with": [],
+      "affects": [
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-uromoti-attenuation",
+      "name_en": "Uromoti's Soul Core of Attenuation",
+      "name_cn": "乌罗莫提的衰减魂核",
+      "name_tw": "烏羅莫提的衰減魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "鞋:15% 增加诅咒持续时间,15% 增加中毒持续时间。",
+      "effect": "鞋→+15%诅咒+15%中毒持续。",
+      "pairs_with": [],
+      "affects": [
+        "boots"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-opiloti-assault",
+      "name_en": "Opiloti's Soul Core of Assault",
+      "name_cn": "奥皮洛提的突袭魂核",
+      "name_tw": "奧皮洛提的突襲魂核",
+      "category": "soulcore",
+      "subtype": "charge-caster-weapon",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "军用武器/法杖/长杖:获得暴怒充能(Frenzy)时有 50% 几率额外获得一个。",
+      "effect": "武器/法杖/长杖→50%几率暴怒充能翻倍。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "确认施法武器(wand/staff)可镶嵌部分魂核——与『施法武器不能镶嵌』的笼统说法冲突,以 poe2db 逐条为准。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-guatelitzi-endurance",
+      "name_en": "Guatelitzi's Soul Core of Endurance",
+      "name_cn": "瓜特利齐的坚忍魂核",
+      "name_tw": "瓜特利齊的堅忍魂核",
+      "category": "soulcore",
+      "subtype": "charge-caster-weapon",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "军用武器/法杖/长杖:获得耐力充能(Endurance)时有 50% 几率额外获得一个。",
+      "effect": "武器/法杖/长杖→50%几率耐力充能翻倍。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-xopec-power",
+      "name_en": "Xopec's Soul Core of Power",
+      "name_cn": "索佩克的能量魂核",
+      "name_tw": "索佩克的能量魂核",
+      "category": "soulcore",
+      "subtype": "charge-caster-weapon",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "军用武器/法杖/长杖:获得能量充能(Power)时有 50% 几率额外获得一个。",
+      "effect": "武器/法杖/长杖→50%几率能量充能翻倍。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon",
+        "wand",
+        "staff"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-estazunti-convalescence",
+      "name_en": "Estazunti's Soul Core of Convalescence",
+      "name_cn": "埃斯塔尊提的康复魂核",
+      "name_tw": "埃斯塔尊提的康復魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "鞋/头盔:12% 增加 Recoup 效果速度;8% 受到伤害以 Recoup 方式回复为生命。",
+      "effect": "鞋/头盔→+12%Recoup速度,8%伤害Recoup为生命。",
+      "pairs_with": [],
+      "affects": [
+        "boots",
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-tacati-affliction",
+      "name_en": "Tacati's Soul Core of Affliction",
+      "name_cn": "塔卡提的折磨魂核",
+      "name_tw": "塔卡提的折磨魂核",
+      "category": "soulcore",
+      "subtype": "armour-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "头盔:被你诅咒的敌人 -5% 混沌抗性。",
+      "effect": "头盔→被诅咒敌人-5%混沌抗。",
+      "pairs_with": [],
+      "affects": [
+        "helmet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-cholotl-war",
+      "name_en": "Cholotl's Soul Core of War",
+      "name_cn": "乔洛特尔的战争魂核",
+      "name_tw": "喬洛特爾的戰爭魂核",
+      "category": "soulcore",
+      "subtype": "caster-weapon-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "弓:20% 增加投射物速度。",
+      "effect": "弓→+20%投射物速度。",
+      "pairs_with": [],
+      "affects": [
+        "bow"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "确认弓(bow)可镶嵌某些魂核。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-citaqualotl-foulness",
+      "name_en": "Citaqualotl's Soul Core of Foulness",
+      "name_cn": "西塔夸洛特的污秽魂核",
+      "name_tw": "西塔夸洛特的污穢魂核",
+      "category": "soulcore",
+      "subtype": "weapon-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "军用武器:添加约 19-29 混沌伤害。",
+      "effect": "军用武器→+混沌伤害。",
+      "pairs_with": [],
+      "affects": [
+        "one-hand-martial-weapon",
+        "two-hand-martial-weapon"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-xipocado-dominion",
+      "name_en": "Xipocado's Soul Core of Dominion",
+      "name_cn": "希波卡多的统御魂核",
+      "name_tw": "希波卡多的統御魂核",
+      "category": "soulcore",
+      "subtype": "caster-weapon-specific",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "法杖/长杖/短杖(Sceptre):召唤物使用命令技能(Command Skills)时 40% 增加伤害。",
+      "effect": "法器→召唤物命令技能+40%伤害。",
+      "pairs_with": [],
+      "affects": [
+        "wand",
+        "staff",
+        "focus"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "poe2db 写 Sceptre,本 schema affects 用 focus 近似映射;确认 Sceptre 可镶嵌。召唤流专用。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "soul-core-list-incomplete",
+      "name_en": "Soul Cores — remaining/unfetched entries",
+      "name_cn": "魂核——未完整抓取的剩余条目",
+      "name_tw": "魂核——未完整抓取的剩餘條目",
+      "category": "soulcore",
+      "subtype": "coverage-note",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "占位/覆盖度说明:poe2db 的 Soul Core 全表在武器/护甲双效核之外,还有一批『具名前缀+Soul Core of X』的特化核(上面已列 15 个)。抓取时页面提示『其余仍有条目』,不排除还有 1-3 个特化核未被本次抓全(例如 Guatelitzi/Estazunti/Uromoti 系可能还有其它变体)。完整逐条以 poe2db.tw/us/Soul_Core 为准。",
+      "effect": "覆盖度提示:核心双效核(15)+特化核(15)已列,可能仍有个别特化核遗漏。",
+      "pairs_with": [],
+      "affects": [],
+      "confidence": "unverified",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "非真实通货,是给用户的完整性提示,便于其对着 poe2db 全表补齐。",
+      "sources": [
+        "https://poe2db.tw/us/Soul_Core"
+      ]
+    },
+    {
+      "id": "catalyst-flesh",
+      "name_en": "Flesh Catalyst",
+      "name_cn": "血肉催化剂",
+      "name_tw": "血肉催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Life",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰(戒指/护身符)品质催化剂。给首饰加定向品质,只放大『生命(Life)』类词缀。品质上限 20%(Breach 戒指可到 50%),低 ilvl 每次加得多;换成别种催化剂会清掉现有品质(一次只能带一种口味)。0.5 起催化剂不再由怪物掉落,只来自 Genesis Tree(创世之树)。",
+      "effect": "戒指/护身符→加品质、定向放大生命类词缀(≤20%,Breach戒指≤50%)。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "催化剂占的是首饰的『品质(quality)』,与镶嵌槽/前后缀都不同;定向=只放大对应家族词缀。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide",
+        "https://www.poe2wiki.net/wiki/Catalyst"
+      ]
+    },
+    {
+      "id": "catalyst-neural",
+      "name_en": "Neural Catalyst",
+      "name_cn": "神经催化剂",
+      "name_tw": "神經催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Mana",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『魔力(Mana)』类词缀。上限 20%(Breach 戒指 50%)。来自 Genesis Tree。",
+      "effect": "戒指/护身符→定向放大魔力类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-carapace",
+      "name_en": "Carapace Catalyst",
+      "name_cn": "甲壳催化剂",
+      "name_tw": "甲殼催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Defences",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『防御(Defences:护甲/闪避/ES)』类词缀。",
+      "effect": "戒指/护身符→定向放大防御类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-uul-netol",
+      "name_en": "Uul-Netol's Catalyst",
+      "name_cn": "乌尔·奈托尔催化剂",
+      "name_tw": "烏爾·奈托爾催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Physical",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『物理(Physical)』类词缀。",
+      "effect": "戒指/护身符→定向放大物理类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-xophs",
+      "name_en": "Xoph's Catalyst",
+      "name_cn": "佐夫催化剂",
+      "name_tw": "佐夫催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Fire",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『火焰(Fire)』类词缀。",
+      "effect": "戒指/护身符→定向放大火焰类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-tuls",
+      "name_en": "Tul's Catalyst",
+      "name_cn": "图尔催化剂",
+      "name_tw": "圖爾催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Cold",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『冰霜(Cold)』类词缀。",
+      "effect": "戒指/护身符→定向放大冰霜类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-eshs",
+      "name_en": "Esh's Catalyst",
+      "name_cn": "艾许催化剂",
+      "name_tw": "艾許催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Lightning",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『闪电(Lightning)』类词缀。",
+      "effect": "戒指/护身符→定向放大闪电类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-chayulas",
+      "name_en": "Chayula's Catalyst",
+      "name_cn": "查尤拉催化剂",
+      "name_tw": "查尤拉催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Chaos",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『混沌(Chaos)』类词缀。",
+      "effect": "戒指/护身符→定向放大混沌类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-reaver",
+      "name_en": "Reaver Catalyst",
+      "name_cn": "掠夺者催化剂",
+      "name_tw": "掠奪者催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Attack",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『攻击(Attack)』类词缀。",
+      "effect": "戒指/护身符→定向放大攻击类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-sibilant",
+      "name_en": "Sibilant Catalyst",
+      "name_cn": "咝响催化剂",
+      "name_tw": "嘶響催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Caster",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『施法(Caster)』类词缀。",
+      "effect": "戒指/护身符→定向放大施法类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-skittering",
+      "name_en": "Skittering Catalyst",
+      "name_cn": "疾走催化剂",
+      "name_tw": "疾走催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Speed",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『速度(Speed)』类词缀。",
+      "effect": "戒指/护身符→定向放大速度类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-adaptive",
+      "name_en": "Adaptive Catalyst",
+      "name_cn": "适应催化剂",
+      "name_tw": "適應催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Attribute",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "首饰品质催化剂,定向放大『属性(Attribute)』类词缀。",
+      "effect": "戒指/护身符→定向放大属性类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-necrotic",
+      "name_en": "Necrotic Catalyst",
+      "name_cn": "死灵催化剂",
+      "name_tw": "死靈催化劑",
+      "category": "catalyst",
+      "subtype": "jewellery / Minion",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "0.5.2 新增。首饰品质催化剂,定向放大『召唤物(Minion)』类词缀(如 +召唤技能等级、召唤物增伤)——填补了此前召唤流首饰无法定向加品质的空缺。另有升级版 Refined Necrotic Catalyst 可通过 Genesis Tree 获得。",
+      "effect": "戒指/护身符→定向放大召唤物类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "ring",
+        "amulet"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.5.2",
+      "notes": "0.5.2 引入;是当前催化剂列表里最新的一个。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide"
+      ]
+    },
+    {
+      "id": "catalyst-nephrite-jewel",
+      "name_en": "Nephrite Catalyst (Jewel)",
+      "name_cn": "软玉催化剂(珠宝)",
+      "name_tw": "軟玉催化劑(珠寶)",
+      "category": "catalyst",
+      "subtype": "jewel / Defences",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "0.5 新增的『珠宝(Jewel)』催化剂(与首饰催化剂并列的第二类)。给珠宝加品质,定向放大护甲/闪避/能量护盾类词缀。",
+      "effect": "珠宝→定向放大防御(甲/闪/ES)类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "jewel"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "珠宝催化剂是 0.5 新类别;来源提到 12 种珠宝催化剂,但仅明确列出 Nephrite/Quartz/Ruby/Tourmaline 四种,其余 8 种名称未确认(见 gaps)。",
+      "sources": [
+        "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
+      ]
+    },
+    {
+      "id": "catalyst-quartz-jewel",
+      "name_en": "Quartz Catalyst (Jewel)",
+      "name_cn": "石英催化剂(珠宝)",
+      "name_tw": "石英催化劑(珠寶)",
+      "category": "catalyst",
+      "subtype": "jewel / Caster",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "珠宝催化剂,定向放大施法类词缀(法术伤害/施法速度等)。",
+      "effect": "珠宝→定向放大施法类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "jewel"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
+      ]
+    },
+    {
+      "id": "catalyst-ruby-jewel",
+      "name_en": "Ruby Catalyst (Jewel)",
+      "name_cn": "红宝石催化剂(珠宝)",
+      "name_tw": "紅寶石催化劑(珠寶)",
+      "category": "catalyst",
+      "subtype": "jewel / Fire",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "珠宝催化剂,定向放大火焰类词缀(增火伤/火抗等)。",
+      "effect": "珠宝→定向放大火焰类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "jewel"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
+      ]
+    },
+    {
+      "id": "catalyst-tourmaline-jewel",
+      "name_en": "Tourmaline Catalyst (Jewel)",
+      "name_cn": "碧玺催化剂(珠宝)",
+      "name_tw": "碧璽催化劑(珠寶)",
+      "category": "catalyst",
+      "subtype": "jewel / Attribute",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "mechanic": "珠宝催化剂,定向放大属性类词缀。",
+      "effect": "珠宝→定向放大属性类词缀。",
+      "pairs_with": [],
+      "affects": [
+        "jewel"
+      ],
+      "confidence": "likely",
+      "needs_user_check": true,
+      "since_version": "0.5.0",
+      "notes": "",
+      "sources": [
+        "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
+      ]
+    }
+  ],
+  "_verify": {
+    "corrections": [
+      {
+        "id": "rune-vision",
+        "field": "confidence / needs_user_check",
+        "was": "likely / true",
+        "should_be": "confirmed / false",
+        "source": "fextralife Vision Rune 专页 + poe2wiki 双源确认护甲端=药剂恢复(0.5 现行 8/12/16%),非 maxroll 单源"
+      },
+      {
+        "id": "rune-tempered",
+        "field": "confidence / needs_user_check",
+        "was": "likely / true",
+        "should_be": "confirmed / false",
+        "source": "fextralife Tempered Rune 专页确认护甲端=物理 Thorns 14-21,措辞已核实"
+      },
+      {
+        "id": "rune-named-unique-family",
+        "field": "mechanic(获取方式/分类)",
+        "was": "笼统『具名传奇符文,每种限1、Lv50+、按部位限定』,未说获取途径",
+        "should_be": "应补:多数为 0.5 新增 Runeforging/Remnant 配方合成产物(非纯掉落),且细分为 Perfect/Ancient/Warding/Elemental-Conversion/具名族多类;部分属 Ancient Augment(全角色共享限1)",
+        "source": "poe2db.tw/us/Runes_of_Aldur; aoeah 4602 配方列表"
+      },
+      {
+        "id": "socket-augment-slot-mechanic",
+        "field": "notes(移除规则例外)",
+        "was": "未提 socket-bound 例外",
+        "should_be": "应补:部分具名/Ancient 增强物为 socket-bound,永久绑定,连 Orb of Extraction 也不能取回或替换",
+        "source": "game8 604673; fextralife Soul Cores"
+      }
+    ],
+    "missing": [
+      "Soul Cores 整类几乎缺失:研究通篇只列 Rune,未把 Soul Core 作为独立条目枚举。Soul Core 来自 Trial of Chaos(Inscribed Ultimatum,4/7/10 轮 boss 必给),endgame 版限1/角色、可 Currency Exchange 换取;效果武器/护甲不同。代表:Soul Core of Ticaba(武器+12%暴击伤害加成,替代 Iron Rune)、Soul Core of Azcapa、Soul Core of Zalatl(高价值)。来源:fextralife Soul Cores; maxroll trial-of-chaos; game8 487818",
+      "Ancient Soul Core:Core Destabiliser(Atziri神庙)可把普通 Soul Core 升级为 Ancient Soul Core(更强,属 Ancient Augment 共享限1),有几率直接销毁核心。研究仅在被截断的 named 条目一笔带过,未独立成条。来源:fextralife Soul Cores",
+      "Idol(前身 Talisman):第三种 Augment,由 Azmerian Wisp 附身怪掉落,部位专属、多限1。研究只提 Rune/Soul Core 两类,漏了 Idol 作为同槽第三类增强物。来源:mobalytics runes-sockets",
+      "Runeforging / Remnant(0.5 旗舰机制):符文按固定配方合成通货/进阶符文/合金/技能宝石/传奇;Remnant 有 2-7 槽。虽偏『合成系统』,但很多具名符文/催化剂性质通货由此产出,与本类强相关。来源:aoeah 4602/4592",
+      "催化剂(Catalysts):任务标题含『Catalysts』但研究 currencies 里无任何催化剂条目。PoE2 0.5 是否有催化剂类通货(用于首饰品质定向强化,如 PoE1)需确认——本轮未找到 0.5 明确催化剂佐证,标 unverifiable,建议二次专项核查。"
+    ],
+    "key_mechanic_checks": [
+      {
+        "claim": "Rune/Soul Core 镶嵌走独立 Augment Socket,以 enchantment 形式生效,不占前缀/后缀,与前后缀/亵渎/精髓 roll 体系完全正交",
+        "holds": true,
+        "evidence": "官/wiki 明确:augment bonuses appear as enchantments,可镶嵌到 corrupted/sanctified/mirrored 等不可改词物品上,正因它在 affix 系统之外。研究把镶嵌标为『第三种独立词条来源、不参与那套 roll』正确。",
+        "source": "fextralife Soul Cores; poewiki item_socket"
+      },
+      {
+        "claim": "符文四档 Lesser/Normal/Greater/Perfect,Perfect 需 Lv50",
+        "holds": true,
+        "evidence": "poe2db 直接列出 Perfect Desert/Glacial/Storm... Rune,均标 Requires Level 50。注意:部分二手聚合站只讲 Lesser/Normal/Greater 三档(那是 3-to-1 Reforging 可达的档位,Perfect 通常另获而非纯 3合1),但 poe2db 游戏数据确证 Perfect 档存在。研究的四档说法成立。",
+        "source": "poe2db.tw/us/Rune; poe2db Runes_of_Aldur"
+      },
+      {
+        "claim": "施法武器(wand/staff/sceptre/focus)有 Augment Socket,可镶嵌符文并给施法向效果",
+        "holds": true,
+        "evidence": "确认:caster 用 Focus+Wand 共6槽或 Staff 5槽;Artificer's Orb 可对 wand/staff 加槽;runes 在 wand/staff 给 %额外元素伤害/ES/法术暴击。研究各符文 affects 含 wand/staff 正确。",
+        "source": "maxroll runes-and-soul-cores; mobalytics; poe2db Sceptres"
+      },
+      {
+        "claim": "已镶嵌增强物不可取出、只能被顶替(旧的销毁);Orb of Extraction 毁装取回增强物",
+        "holds": true,
+        "evidence": "确认。但研究遗漏一个例外:socket-bound(部分具名/Ancient)增强物永久绑定,连 Orb of Extraction 也无法取回/替换。",
+        "source": "game8 604673; fextralife Soul Cores"
+      },
+      {
+        "claim": "[跨类锚点] 削切预兆 Omen of Whittling=锁定移除 item-level 最低词缀",
+        "holds": true,
+        "evidence": "本类(符文/魂核)与削切无关,符文体系完全不碰 affix roll;此锚点属 omens 类,研究已正确标注镶嵌与该体系正交,无矛盾。未在本类做独立佐证(超范围)。",
+        "source": "N/A(本类不涉及,交 omens 类核查)"
+      },
+      {
+        "claim": "[跨类锚点] 亵渎揭示=normal池+专属词混合、部位只按类目限定",
+        "holds": true,
+        "evidence": "同上,属 desecration 类;研究正确将镶嵌体系与亵渎/精髓标为正交,无冲突。",
+        "source": "N/A(本类不涉及)"
+      }
+    ]
+  },
+  "gaps": [
+    "【镶嵌 vs 前后缀边界(与用户锚点对齐)】已确认:Rune/Soul Core 占的是装备上独立的『增强槽 Augment Socket』,不占前缀/后缀;Catalyst 占的是首饰/珠宝的『品质 quality』,同样不与前后缀/亵渎/精髓那套 roll 竞争。三者都与用户已确认的削切/发辫/亵渎/精髓机制正交,不冲突。",
+    "【符文数值】各符文四档(Lesser/普通/Greater/Perfect)的精确数值区间未逐条抓全,且本次非重点(用户已另有词缀数值数据)。若需要精确数值请查 poe2db.tw/us/Rune 逐条。",
+    "【具名传奇符文逐条】0.5 加入 150+ 符文含 20+ 具名传奇符文(rune-named-unique-family),本次仅以家族条目+已知样例列出,单条效果/限定部位/是否限1 多为 likely,需逐一对 poe2db 核实。",
+    "【Emergent/Ancient Augments】(rune-emergent-ancient-augments)仅 poe2db 概述单源、分类存疑,可能属 Kalguuran/Runeforging 体系而非普通符文;是否为独立通货、是否占独立槽,需用户核实。",
+    "【属性系魂核回收 bug】Soul Core of Atmohua/Cholotl/Zantipi 疑似『无法在 Reforging Bench 回收』(社区报为 0.5 bug),当前版本是否已修需核实。",
+    "【珠宝催化剂完整清单】来源称 0.5 新增 12 种 Jewel Catalyst,但仅明确 Nephrite/Quartz/Ruby/Tourmaline 四种,其余 ~8 种名称与对应词缀家族未查到,需查 poe2db/官方补齐。",
+    "【魂核全表完整性】poe2db Soul Core 全表本次抓取时页面提示仍有条目,核心双效核(15)+特化核(15)已覆盖主体,但个别特化核可能遗漏(见 soul-core-list-incomplete),完整逐条以 poe2db.tw/us/Soul_Core 为准。",
+    "【施法武器能否镶嵌】笼统说法称『caster weapons/quiver/jewellery 不能镶嵌 Rune』,但 poe2db 明确有多个 Soul Core 可进 wand/staff/bow/sceptre/focus。矛盾点:可能是『普通元素/防御 Rune 主要针对军用武器+护甲,而部分 Soul Core 专门支持施法武器』。Rune 是否能进施法武器本身需再确认——本次以 poe2db 逐条 affects 为准并标注。",
+    "【催化剂换品质会清空】『应用不同催化剂会清掉旧品质、一次只带一种』为社区一致说法(timesaver 等),未见官方明文,标 confirmed 但可留意。",
+    "【Talisman】部分二手来源把『Talisman』也列为可镶嵌物之一,但主流来源只讲 Rune/Soul Core;PoE2 0.5 是否存在独立的 Talisman 镶嵌物未确认,本次未作为条目收录。"
+  ],
+  "sources": [
+    "https://poe2db.tw/us/Soul_Core",
+    "https://poe2db.tw/us/Rune",
+    "https://maxroll.gg/poe2/resources/runes-and-soul-cores",
+    "https://mobalytics.gg/poe-2/guides/runes-sockets",
+    "https://mobalytics.gg/poe-2/guides/runic-ward",
+    "https://pathofexile2.wiki.fextralife.com/Soul+Cores",
+    "https://pathofexile2.wiki.fextralife.com/Runes",
+    "https://timesaver.gg/blog/poe2-catalysts-guide",
+    "https://www.poe2wiki.net/wiki/Catalyst",
+    "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide",
+    "https://pathofexile2.wiki.fextralife.com/Reforging+Bench"
+  ]
+}
