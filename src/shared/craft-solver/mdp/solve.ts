@@ -27,7 +27,9 @@ export interface MdpSolution {
   nodes: Map<string, Node>
   states: number
   transitions: number
-  /** 起点是否可达目标(V 有限) */
+  /** BFS 是否因超状态上限被截断(§6 规模保护;正常不应触发) */
+  truncated: boolean
+  /** 起点是否可达目标(V 有限且未截断) */
   solvable: boolean
 }
 
@@ -90,5 +92,5 @@ export function solveMdp(input: CraftRouteInput, maxIter = 5000): MdpSolution {
   }
 
   const startV = value.get(startSig) ?? Infinity
-  return { startSig, value, policy, nodes, states: nodes.size, transitions, solvable: startV < SOLVE_CAP }
+  return { startSig, value, policy, nodes, states: nodes.size, transitions, truncated, solvable: startV < SOLVE_CAP && !truncated }
 }
