@@ -26,7 +26,7 @@ describe('MDP 操作手册(阶段⑤)', () => {
     expect(plan.solvable).toBe(true)
     expect(plan.steps.length).toBe(1)
     expect(plan.steps[0].action.kind).toBe('exalt')
-    expect(plan.steps[0].forwardProb).toBeCloseTo(100 / 400)
+    expect(plan.steps[0].forwardProb).toBeGreaterThan(100 / 400) // 强效崇高(加2词)命中率 > 基础单词 0.25
     expect(plan.expectedTotal).toBeGreaterThan(1)
   })
 

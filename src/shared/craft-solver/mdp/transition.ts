@@ -80,6 +80,17 @@ function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext,
   return out
 }
 
+/** 强效崇高:同侧连加两词(链式;第二词无处落=槽满/池空则退化为一词)。§5.2 数量维度 */
+function addTwoWords(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, minFloor: number): Transition[] {
+  const out: Transition[] = []
+  for (const f of addOneWord(s, gen, ctx, (x) => x, minFloor)) {
+    const second = addOneWord(f.next, gen, ctx, (x) => x, minFloor)
+    if (!second.length) out.push(f)
+    else for (const g of second) out.push({ prob: f.prob * g.prob, next: g.next })
+  }
+  return mergeTransitions(out)
+}
+
 /** 加一条词落在随机侧(蜕变/富豪):命中各剩余目标 or 按侧填充 */
 function addOneWordAnySide(s: AbstractState, ctx: MdpContext, transform: (x: AbstractState) => AbstractState): Transition[] {
   const use = slotUsage(s, ctx.targets)
@@ -130,7 +141,9 @@ export function applyAction(s: AbstractState, action: MdpAction, ctx: MdpContext
     case 'augment':
       return mergeTransitions(addOneWordAnySide(s, ctx, (x) => x))
     case 'exalt':
-      return mergeTransitions(addOneWord(s, action.gen!, ctx, (x) => x, action.minFloor ?? 0))
+      return action.greater
+        ? addTwoWords(s, action.gen!, ctx, action.minFloor ?? 0)
+        : mergeTransitions(addOneWord(s, action.gen!, ctx, (x) => x, action.minFloor ?? 0))
     case 'annul':
       return mergeTransitions(deleteDistribution(s).map((d) => ({ prob: d.prob, next: d.afterDel })))
     case 'chaos': {

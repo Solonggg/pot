@@ -73,4 +73,12 @@ describe('MDP 转移(阶段②后半)', () => {
     // 存在"命中目标 a"的结果(删 z 后加 a)
     expect(ts.some((t) => t.next.targetHits[0] === 'hit')).toBe(true)
   })
+
+  it('强效崇高:一次加 2 词、可同时命中 2 个同侧目标(§5.2 数量维度)', () => {
+    const tg2 = [T({ targetId: 's1', statId: 's1', family: 'S1', gen: 'suffix' }), T({ targetId: 's2', statId: 's2', family: 'S2', gen: 'suffix' })]
+    const ctx2 = { targets: tg2, itemLevel: 82, pools: pools({ normal: [mod({ statId: 's1', family: 'S1', weight: 100 }), mod({ statId: 's2', family: 'S2', weight: 100 }), mod({ statId: 'f', family: 'F', weight: 200 })] }) }
+    const ts = applyAction(toAbstract(state({}), tg2), { kind: 'exalt', label: '崇高+盛大', gen: 'suffix', greater: true }, ctx2)
+    expect(sum(ts)).toBeCloseTo(1)
+    expect(ts.some((t) => t.next.targetHits[0] !== 'miss' && t.next.targetHits[1] !== 'miss')).toBe(true)
+  })
 })

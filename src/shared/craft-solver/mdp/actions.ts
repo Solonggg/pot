@@ -35,6 +35,8 @@ export interface MdpAction {
   targetId?: string
   /** 崇高变体的 min_mod_level 缩池下限(基础=0 / Greater=35 / Perfect=50) */
   minFloor?: number
+  /** 强效崇高预兆(数量维度):一次加 2 词。与 gen(方向)、minFloor(变体)正交可叠加 */
+  greater?: boolean
 }
 
 /** 稀有物前/后缀各 3 槽 */
@@ -78,7 +80,12 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
     for (const gen of ['prefix', 'suffix'] as const) {
       if (!openOn(gen) || !missGen.has(gen)) continue
       acts.push({ kind: 'exalt', label: '崇高石', gen }) // 基础崇高(无缩池)
-      for (const v of EXALT_FLOORS) acts.push({ kind: 'exalt', label: v.name, gen, minFloor: v.floor }) // Greater/Perfect 缩池提高 T 命中
+      for (const v of EXALT_FLOORS) acts.push({ kind: 'exalt', label: v.name, gen, minFloor: v.floor }) // 高阶/完美变体缩池(§5.2 变体维度)
+      // 强效崇高预兆(§5.2 数量维度=2):一次加 2 词,正交叠加 gen/minFloor;需该侧 ≥2 空槽
+      if ((gen === 'prefix' ? use.prefix : use.suffix) <= 1) {
+        acts.push({ kind: 'exalt', label: '崇高石+盛大', gen, greater: true })
+        for (const v of EXALT_FLOORS) acts.push({ kind: 'exalt', label: v.name + '+盛大', gen, minFloor: v.floor, greater: true })
+      }
     }
     if (total >= 1) acts.push({ kind: 'chaos', label: '混沌石' })
     if (total >= 1) acts.push({ kind: 'annul', label: '湮灭石' })

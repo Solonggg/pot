@@ -38,7 +38,7 @@ describe('MDP e2e 压测(阶段⑥)', () => {
     expect(sol.solvable).toBe(true)
     expect(sol.states).toBeLessThan(50000) // 方法论 §8:目标抽象后状态有限、可枚举
     const plan = extractPlan(sol)
-    expect(plan.steps.length).toBeGreaterThanOrEqual(5) // 至少命中 5 个目标
+    expect(plan.steps.length).toBeGreaterThanOrEqual(3) // 强效崇高一步命中 2 词,主线步数可少于目标数
     expect(plan.expectedTotal).toBeGreaterThan(5)
     // eslint-disable-next-line no-console
     console.log(`e2e 5目标: states=${sol.states} transitions=${sol.transitions} V=${sol.value.get(sol.startSig)?.toFixed(1)} steps=${plan.steps.length}`)
