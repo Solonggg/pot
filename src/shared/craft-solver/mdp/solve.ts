@@ -29,12 +29,16 @@ export interface MdpSolution {
   transitions: number
   /** BFS 是否因超状态上限被截断(§6 规模保护;正常不应触发) */
   truncated: boolean
+  /** 起点各首动作的期望成本 Q(升序),供 Top-N 多方案对比 */
+  startPlans: { action: MdpAction; q: number }[]
   /** 起点是否可达目标(V 有限且未截断) */
   solvable: boolean
 }
 
 /** 枚举可达状态图 + 价值迭代(§9) */
-export function solveMdp(input: CraftRouteInput, maxIter = 5000): MdpSolution {
+export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number } = {}): MdpSolution {
+  const costOf = opts.costOf ?? (() => 1) // 默认每动作 1 = 期望操作次数;传通货价 = 期望成本
+  const maxIter = opts.maxIter ?? 5000
   const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel }
   const start = toAbstract(input.state, input.targets)
   const startSig = abstractSignature(start)
@@ -79,7 +83,7 @@ export function solveMdp(input: CraftRouteInput, maxIter = 5000): MdpSolution {
       let best = Infinity
       let bestA: MdpAction | undefined
       for (const { action, trans } of n.actions) {
-        let q = 1
+        let q = costOf(action)
         for (const t of trans) q += t.prob * (value.get(t.nextSig) ?? Infinity)
         if (q < best) { best = q; bestA = action }
       }
@@ -92,5 +96,12 @@ export function solveMdp(input: CraftRouteInput, maxIter = 5000): MdpSolution {
   }
 
   const startV = value.get(startSig) ?? Infinity
-  return { startSig, value, policy, nodes, states: nodes.size, transitions, truncated, solvable: startV < SOLVE_CAP && !truncated }
+  const startNode = nodes.get(startSig)
+  const startPlans = startNode
+    ? startNode.actions
+        .map(({ action, trans }) => ({ action, q: costOf(action) + trans.reduce((a, t) => a + t.prob * (value.get(t.nextSig) ?? Infinity), 0) }))
+        .filter((x) => Number.isFinite(x.q))
+        .sort((a, b) => a.q - b.q)
+    : []
+  return { startSig, value, policy, nodes, states: nodes.size, transitions, truncated, startPlans, solvable: startV < SOLVE_CAP && !truncated }
 }

@@ -79,3 +79,17 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
   }
   return acts
 }
+
+/** MDP 动作 → 对应通货英文名(供成本计算:乘以通货实时价)。宏边取代表性通货 */
+export const MDP_CURRENCY: Record<MdpActionKind, string> = {
+  transmute: 'Orb of Transmutation',
+  alchemy: 'Orb of Alchemy',
+  augment: 'Orb of Augmentation',
+  regal: 'Regal Orb',
+  exalt: 'Exalted Orb',
+  chaos: 'Chaos Orb',
+  annul: 'Orb of Annulment',
+  essence: 'Essence',
+  'perfect-essence': 'Perfect Essence',
+  desecrate: 'Abyssal Bone',
+}

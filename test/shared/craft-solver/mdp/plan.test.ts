@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { solveMdp } from '@shared/craft-solver/mdp/solve'
-import { extractPlan } from '@shared/craft-solver/mdp/plan'
+import { extractPlan, extractTopPlans } from '@shared/craft-solver/mdp/plan'
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRoutePools, TargetAffixSpec, SolMod, SolEssence } from '@shared/craft-solver'
 
 let seq = 0
@@ -57,5 +57,21 @@ describe('MDP 操作手册(阶段⑤)', () => {
     const plan = extractPlan(solveMdp(input))
     expect(plan.solvable).toBe(false)
     expect(plan.steps).toEqual([])
+  })
+
+  it('成本模式:costOf=通货价 → 期望值是成本(单通货 = 次数×单价)', () => {
+    const input: CraftRouteInput = { state: state({}), targets: [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })], pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 300 })] }) }
+    const tries = extractPlan(solveMdp(input, { costOf: () => 1 })).expectedTotal
+    const cost = extractPlan(solveMdp(input, { costOf: () => 10 })).expectedTotal
+    expect(cost).toBeCloseTo(tries * 10)
+  })
+
+  it('Top-N:不同首动作方案按期望成本升序,最优首动作=精髓必成', () => {
+    const ess: SolEssence[] = [{ statId: 'a', family: 'A', gen: 'suffix', essenceName: 'Essence of A', isPerfect: false, removes: false }]
+    const input: CraftRouteInput = { state: state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] }), targets: [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })], pools: pools({ essence: ess, normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 900 })] }) }
+    const tops = extractTopPlans(solveMdp(input, { costOf: () => 1 }), 3)
+    expect(tops.length).toBeGreaterThanOrEqual(1)
+    for (let i = 1; i < tops.length; i++) expect(tops[i].expectedTotal).toBeGreaterThanOrEqual(tops[i - 1].expectedTotal)
+    expect(tops[0].steps[0].action.kind).toBe('essence')
   })
 })

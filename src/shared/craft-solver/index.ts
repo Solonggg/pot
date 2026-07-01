@@ -35,9 +35,9 @@ export { craftFeasibility, type CraftFeasibility } from './feasibility'
 export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type GuaranteedStep, type GuaranteeMethod, type BuyAdvice } from './guaranteed'
 // 全枚举状态图 MDP(craft-mdp):方法论 doc/specs/20260701全枚举状态图求解器
 export { solveMdp, type MdpSolution } from './mdp/solve'
-export { extractPlan, type MdpPlan, type MdpPlanStep } from './mdp/plan'
+export { extractPlan, extractTopPlans, type MdpPlan, type MdpPlanStep } from './mdp/plan'
 export { toAbstract, abstractSignature, isGoal, type AbstractState } from './mdp/state'
-export { enumerateActions, type MdpAction, type MdpActionKind } from './mdp/actions'
+export { enumerateActions, MDP_CURRENCY, type MdpAction, type MdpActionKind } from './mdp/actions'
 export { transition } from './mdp/step'
 export { type MdpContext, type Transition } from './mdp/transition'
 

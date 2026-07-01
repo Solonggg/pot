@@ -472,3 +472,5 @@
 .cs2-mstep-tip { color: var(--faint); font-size: 10px; flex-basis: 100%; line-height: 1.5; }
 .cs2-mstep-fail { font-size: 10px; color: var(--warn); line-height: 1.5; margin-top: 3px; }
 .cs2-mstep-fail b { color: var(--danger); font-weight: 500; }
+.cs2-mdp-alts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+.cs2-mdp-alt { font: 10px var(--font-mono); color: var(--faint); }

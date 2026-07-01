@@ -11,7 +11,7 @@ import {
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
 import {
-  analyzeTargets, craftFeasibility, evaluatePoolHit, solveCraftRoutes, solveGuaranteedPlan, solveMdp, extractPlan,
+  analyzeTargets, craftFeasibility, evaluatePoolHit, solveCraftRoutes, solveGuaranteedPlan, solveMdp, extractPlan, extractTopPlans, MDP_CURRENCY,
   type CraftAffixInstance, type CraftItemState, type CraftRoute, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
@@ -250,10 +250,15 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   const guaranteed = useMemo(() => (pools && targets.length && feasibility?.legal ? solveGuaranteedPlan({ state: startState, targets, pools }) : null), [pools, targets, startState, feasibility])
   // 全枚举状态图 MDP(craft-mdp):目标抽象后状态有限,求最小期望次数最优策略
-  const mdpPlan = useMemo(() => {
+  const mdp = useMemo(() => {
     if (!pools || !targets.length || !feasibility?.legal) return null
-    try { return extractPlan(solveMdp({ state: startState, targets, pools })) } catch { return null }
-  }, [pools, targets, startState, feasibility])
+    try {
+      const costOf = (a: { kind: keyof typeof MDP_CURRENCY }) => prices[MDP_CURRENCY[a.kind]] ?? 1
+      const sol = solveMdp({ state: startState, targets, pools }, { costOf })
+      if (!sol.solvable) return null
+      return { plan: extractPlan(sol), tops: extractTopPlans(sol, 3) }
+    } catch { return null }
+  }, [pools, targets, startState, feasibility, prices])
   const guaranteedCost = useMemo(() => {
     if (!guaranteed) return { total: 0, partial: false, estimated: false }
     let total = 0; let partial = false
@@ -477,24 +482,31 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                       )}
                     </div>
                   )}
-                  {mdpPlan && mdpPlan.solvable && mdpPlan.steps.length > 0 && (
+                  {mdp && mdp.plan.steps.length > 0 && (
                     <div className="cs2-manual cs2-mdp">
                       <div className="cs2-stable-head">
                         <span className="cs2-stable-title">{t('craftsim.mdpTitle', lang)}</span>
-                        <span className="cs2-stable-cost">≈{mdpPlan.expectedTotal < 1000 ? Math.round(mdpPlan.expectedTotal) : '999+'}×</span>
+                        <span className="cs2-stable-cost">{mdp.plan.expectedTotal > 0 ? '≈' + formatPrice(mdp.plan.expectedTotal, divine) : '—'}</span>
                       </div>
                       <div className="cs2-msteps">
-                        {mdpPlan.steps.map((s, i) => (
+                        {mdp.plan.steps.map((s, i) => (
                           <div key={i} className={`cs2-mstep ${s.action.gen ?? ''}`}>
                             <div className="cs2-mstep-head">
                               <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
                               {s.action.gen && <i className={`cs2-step-side ${s.action.gen}`}>{t(s.action.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
-                              <span className="cs2-mstep-title">{s.action.label}</span>
+                              <span className="cs2-mstep-title">{currencyName(MDP_CURRENCY[s.action.kind], lang)}</span>
                               <span className={`cs2-mstep-odds${s.forwardProb >= 0.999 ? ' certain' : ''}`}>{s.forwardProb >= 0.999 ? t('craftsim.certain', lang) : `${Math.round(s.forwardProb * 100)}%`}</span>
                             </div>
                           </div>
                         ))}
                       </div>
+                      {mdp.tops.length > 1 && (
+                        <div className="cs2-mdp-alts">
+                          {mdp.tops.slice(1, 3).map((tp, i) => (
+                            <span key={i} className="cs2-mdp-alt">{currencyName(MDP_CURRENCY[tp.steps[0].action.kind], lang)} → ≈{formatPrice(tp.expectedTotal, divine)}</span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                   <div className="cs2-alt-head">{t('craftsim.altPlans', lang)}</div>
