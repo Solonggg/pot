@@ -8,7 +8,7 @@
  * author: wangjie
  */
 import type { AbstractState, TargetHit } from './state'
-import { abstractSignature } from './state'
+import { abstractSignature, slotUsage } from './state'
 import type { MdpAction } from './actions'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
 import { tierMatches } from '../state'
@@ -60,6 +60,8 @@ export function mergeTransitions(ts: Transition[]): Transition[] {
 
 /** 定向加一条词(某侧):命中该侧剩余目标 or 填充 */
 function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, transform: (x: AbstractState) => AbstractState = (x) => x, minFloor = 0): Transition[] {
+  const use = slotUsage(s, ctx.targets)
+  if ((gen === 'prefix' ? use.prefix : use.suffix) >= 3) return [] // 该侧槽满,无法加词
   const occ = occupiedFamilies(s, ctx)
   let pool = sidePool(ctx.pools.normal, gen, ctx.itemLevel, occ)
   if (minFloor > 0) pool = pool.filter((m) => (m.ilvl ?? 0) >= minFloor)
@@ -79,9 +81,11 @@ function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext,
 
 /** 加一条词落在随机侧(蜕变/富豪):命中各剩余目标 or 按侧填充 */
 function addOneWordAnySide(s: AbstractState, ctx: MdpContext, transform: (x: AbstractState) => AbstractState): Transition[] {
+  const use = slotUsage(s, ctx.targets)
   const occ = occupiedFamilies(s, ctx)
-  const pP = sidePool(ctx.pools.normal, 'prefix', ctx.itemLevel, occ)
-  const pS = sidePool(ctx.pools.normal, 'suffix', ctx.itemLevel, occ)
+  // 加词只落有空槽的侧(§4:槽满侧不再落词,否则填充无界、状态爆炸)
+  const pP = use.prefix < 3 ? sidePool(ctx.pools.normal, 'prefix', ctx.itemLevel, occ) : []
+  const pS = use.suffix < 3 ? sidePool(ctx.pools.normal, 'suffix', ctx.itemLevel, occ) : []
   const wP = weightOf(pP), wS = weightOf(pS)
   const total = wP + wS
   if (total <= 0) return []

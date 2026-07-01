@@ -42,7 +42,10 @@ export function solveMdp(input: CraftRouteInput, maxIter = 5000): MdpSolution {
   const seen = new Set([startSig])
   const queue: AbstractState[] = [start]
   let transitions = 0
+  const STATE_CAP = 200000 // §6 规模保护:超限说明抽象不足(不应触发)
+  let truncated = false
   while (queue.length) {
+    if (nodes.size > STATE_CAP) { truncated = true; break }
     const s = queue.shift()!
     const sig = abstractSignature(s)
     if (isGoal(s)) { nodes.set(sig, { state: s, actions: [] }); continue }
