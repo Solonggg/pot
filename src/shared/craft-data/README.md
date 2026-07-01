@@ -13,15 +13,15 @@
 |---|---|---|---|---|
 | `orbs.json` | 基础通货 + 高级/完美变体 | 25 | 25 | ✓ |
 | `essences.json` | 精髓(元素/属性/抗性 + 腐化) | 34 | 34 | ✓ |
-| `omens.json` | 预兆(定向/同化/削切/亵渎配套…) | 40 | 39 | 部分 |
+| `omens.json` | 预兆(定向/同化/削切/亵渎配套 + 重组) | 41 | 39 | 部分 |
 | `bones.json` | 亵渎遗骨 + 灵魂之井 | 19 | 19 | 部分 |
-| `runes.json` | 符文/魂核/催化剂 | 70 | 63 | 催化剂 ✓ |
-| `special.json` | 辛格拉发辫 + 品质 + 腐化配套 | 14 | 14 | ✓ |
-| | **合计** | **202** | **194** | **132 条** |
+| `runes.json` | 符文/魂核/催化剂 | 70 | 63 | metadata + 镶嵌机制 ✓ |
+| `special.json` | 发辫 + 品质 + 瓦尔灌注器 + 合金 | 21 | 14 | ✓ |
+| | **合计** | **210** | **194** | **187 含 metadata** |
 
-- **194/202 confirmed**:与 poe2wiki 官方 tooltip 逐条核对一致(每条带 `wiki_desc`)。
-- **132 条含 poe2db 官方详情**:`poe2db_metadata`(内部 ID)+ `poe2db_effect`(繁体 tooltip)。
-- **197/202 含繁体名 `name_tw`**(poe2db 台服补全)。
+- **194/210 confirmed**:与 poe2wiki 官方 tooltip 逐条核对一致(每条带 `wiki_desc`)。
+- **187/210 含 `poe2db_metadata`**(内部 ID,最权威锚);132 条含 `poe2db_effect`(繁体 tooltip);符文/魂核补 metadata + 镶嵌机制说明。
+- **206/210 含繁体名 `name_tw`**(poe2db 台服补全)。
 
 ---
 
@@ -57,19 +57,24 @@
 
 ---
 
-## poe2db 台服发现的遗漏(现有数据没有,待你决定是否补)
+## poe2db 台服遗漏处理
 
-| 遗漏项 | poe2db(繁体) | metadata | 做装相关性 |
-|---|---|---|---|
-| **合金 Alloy ×5** | 君主/星界/超凡/符文縛者/符文之父合金 | `Alloy*` | 🔴 符文合成产物,可能重要 |
-| **重組之兆** | 重組之兆 | `OmenRecombination` | 🔴 **重组机制预兆,PoE 传统重要做装** |
-| **瓦爾灌注器 ×3** | 瓦爾鐵匠/奧術師/催化灌注器 | `Vaal*Infuser` | 🟡 我有 `vaal-infuser` 聚合,poe2db 是 3 独立条 |
-| **精製催化劑(Jewel)全套** | 13 种(精製血肉/神經/甲殼…) | `JewelCatalyst*` | 🟡 我只有 4 条 likely |
-| 液体情感 Distilled Emotions | 液態偏執/忌妒/厭惡/絕望 + 稀釋/濃縮/遠古变体 | `Distilled*` | 🟡 珠宝腐化 |
-| Verisium 合金 ×8 | 符文/適應/防護/延展…合金 | `*Verisium` | 🟡 Runeforging 材料 |
-| 通货碎片 | 蛻變石/機率/富豪石/工匠碎片 | `Currency*Shard` | ⚪ 边缘 |
-| utility 预兆 | 祈禱/增援/博弈/還價/混沌效用/催化喜悅之兆 | `Omen*` | ⚪ 多为非做装 |
-| **符文/魂核详情** | `/tw/Rune`、`/tw/Soul_Core` | — | 🟡 分类页结构特殊,现有 70 条 runes 未经 poe2db 详情核对(来自 WebSearch) |
+### 已补入(据 poe2db 详情 + wiki 查证)
+| 项 | 补入 | 依据 |
+|---|---|---|
+| **合金 Alloy ×5**(君主/星界/超凡/符文縛者/符文之父) | `special.json` | wiki 确证 Sovereign=remove-random + guaranteed「增强镶嵌物效果」词;Sovereign confirmed,余 4 likely |
+| **瓦爾灌注器 ×3**(鐵匠/奧術師/催化) | `special.json`(取代旧 `vaal-infuser` 聚合) | poe2db:品质超上限 +10% + 腐化风险,武器/法杖/首饰各一 |
+| **重組之兆** | `omens.json` | ⚠ wiki 有页但无 tooltip、poe2db 无效果文本 → **unverified,待你游戏内核实**(重组是 PoE 传统重要做装,优先级高) |
+| **符文/魂核 metadata + 镶嵌机制** | `runes.json` 59 条 | 逐条抓 poe2db 详情:metadata 揭示类型(RuneFire/RuneAccuracy…)+ 通用镶嵌说明「放入武器/护甲符文插槽,无法取出可替换」 |
+
+### 仍待处理(边缘或需重构,未补)
+| 项 | 说明 |
+|---|---|
+| 精製催化劑(Jewel)13 种 | 现有 `catalyst-*-jewel` 4 条命名存疑(nephrite 等 PoE1 名);poe2db 为精製血肉/神經…(`JewelCatalyst*`),**待重构** |
+| 液体情感 Distilled Emotions | 珠宝腐化,`Distilled*`,做装边缘 |
+| Verisium 合金 ×8 | Runeforging 材料,`*Verisium` |
+| 通货碎片 / utility 预兆 | 蛻變/機率碎片、祈禱/增援/博弈之兆等,多为边缘/非做装 |
+| 符文/魂核**具体数值** | poe2db tw 站符文页数值非中文文本,未提取;数值以 `craft.json` 词缀数据为准 |
 
 ---
 

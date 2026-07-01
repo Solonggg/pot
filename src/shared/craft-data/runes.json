@@ -69,7 +69,8 @@
         "https://mobalytics.gg/poe-2/guides/runes-sockets",
         "https://poe2db.tw/us/"
       ],
-      "wiki_verified": "no-wiki-page"
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "rune-desert",
@@ -103,7 +104,9 @@
         "https://poe2db.tw/us/Rune",
         "https://pathofexile2.wiki.fextralife.com/Runes"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneFire",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-glacial",
@@ -137,7 +140,9 @@
         "https://poe2db.tw/us/Rune",
         "https://pathofexile2.wiki.fextralife.com/Runes"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneCold",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-storm",
@@ -171,7 +176,9 @@
         "https://poe2db.tw/us/Rune",
         "https://pathofexile2.wiki.fextralife.com/Runes"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneLightning",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-iron",
@@ -207,7 +214,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneEnhance",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-body",
@@ -243,7 +252,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneLife",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-mind",
@@ -279,7 +290,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneMana",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-rebirth",
@@ -315,7 +328,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneLifeRecovery",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-inspiration",
@@ -351,7 +366,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneManaRecovery",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-stone",
@@ -387,7 +404,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneStun",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-vision",
@@ -423,7 +442,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneAccuracy",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-tempered",
@@ -458,7 +479,9 @@
       ],
       "wiki_verified": "no-wiki-page",
       "poe2db_desc": "Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other",
-      "poe2db_verified": true
+      "poe2db_verified": true,
+      "poe2db_metadata": "RunePhysical",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-robust",
@@ -495,7 +518,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneStrength",
+      "poe2db_effect": "將此放置於任意裝備上空的增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法被取回，但可以被其他增幅物品替換。"
     },
     {
       "id": "rune-adept",
@@ -532,7 +557,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneDexterity",
+      "poe2db_effect": "將此放置於任意裝備上空的增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法被取回，但可以被其他增幅物品替換。"
     },
     {
       "id": "rune-resolve",
@@ -569,7 +596,9 @@
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneIntelligence",
+      "poe2db_effect": "將此放置於任意裝備上空的增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法被取回，但可以被其他增幅物品替換。"
     },
     {
       "id": "rune-ward",
@@ -603,7 +632,9 @@
         "https://poe2db.tw/us/Rune",
         "https://mobalytics.gg/poe-2/guides/runic-ward"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneWard1Normal",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-charging",
@@ -637,7 +668,9 @@
         "https://poe2db.tw/us/Rune",
         "https://mobalytics.gg/poe-2/guides/runic-ward"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "RuneWard2Normal",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "rune-named-unique-family",
@@ -740,7 +773,9 @@
         "https://poe2db.tw/us/Soul_Core",
         "https://pathofexile2.wiki.fextralife.com/Soul+Cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreChaos",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "soul-core-of-opiloti",
@@ -769,7 +804,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreBleed",
+      "poe2db_effect": "將此放置於武器或頭盔的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-jiquani",
@@ -798,7 +835,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreMaxLife",
+      "poe2db_effect": "將此放置於武器或身體護甲的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-zalatl",
@@ -827,7 +866,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreMaxMana",
+      "poe2db_effect": "將此放置於武器或頭盔的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-citaqualotl",
@@ -860,7 +901,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreEnlighten",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "soul-core-of-puhuarte",
@@ -889,7 +932,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreIgnite",
+      "poe2db_effect": "將此放置於武器或手套的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-tzamoto",
@@ -918,7 +963,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreFreeze",
+      "poe2db_effect": "將此放置於武器或頭盔的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-xopec",
@@ -947,7 +994,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreShock",
+      "poe2db_effect": "將此放置於武器或長靴的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-azcapa",
@@ -976,7 +1025,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreLight",
+      "poe2db_effect": "將此放置於武器或手套的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-topotante",
@@ -1005,7 +1056,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreElemental",
+      "poe2db_effect": "將此放置於武器或長靴的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-quipolatl",
@@ -1034,7 +1087,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpeed",
+      "poe2db_effect": "將此放置於武器或長靴的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-ticaba",
@@ -1065,7 +1120,9 @@
         "https://poe2db.tw/us/Soul_Core",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreCrit",
+      "poe2db_effect": "將此放置於武器、身體護甲或盾牌的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-of-atmohua",
@@ -1099,7 +1156,9 @@
         "https://poe2db.tw/us/Soul_Core",
         "https://pathofexile2.wiki.fextralife.com/Soul+Cores"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreStrength",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "soul-core-of-cholotl",
@@ -1132,7 +1191,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreDexterity",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "soul-core-of-zantipi",
@@ -1165,7 +1226,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreIntelligence",
+      "poe2db_effect": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。 按住 Shift 點擊以分開堆疊"
     },
     {
       "id": "soul-core-hayoxi-heatproofing",
@@ -1192,7 +1255,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial1",
+      "poe2db_effect": "將此放置於頭盔或權杖的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-zalatl-insulation",
@@ -1219,7 +1284,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial2",
+      "poe2db_effect": "將此放置於鞋子的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-topotante-dampening",
@@ -1246,7 +1313,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial3",
+      "poe2db_effect": "將此放置於手套的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-atmohua-retreat",
@@ -1274,7 +1343,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial4",
+      "poe2db_effect": "將此放置於身體護甲或法器的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-quipolatl-flow",
@@ -1301,7 +1372,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial5",
+      "poe2db_effect": "將此放置於頭盔的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-tzamoto-ferocity",
@@ -1328,7 +1401,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial6",
+      "poe2db_effect": "將此放置於頭盔的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-uromoti-attenuation",
@@ -1355,7 +1430,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial7",
+      "poe2db_effect": "將此放置於鞋子的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-opiloti-assault",
@@ -1385,7 +1462,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial8",
+      "poe2db_effect": "將此放置於武器上空的 增幅 插槽，以將其效果套用於該物品。一旦鑲嵌便無法取回，但可以被其他 增幅物品替換。"
     },
     {
       "id": "soul-core-guatelitzi-endurance",
@@ -1415,7 +1494,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial9",
+      "poe2db_effect": "將此放置於武器上空的 增幅 插槽，以將其效果套用於該物品。一旦鑲嵌便無法取回，但可以被其他 增幅物品替換。"
     },
     {
       "id": "soul-core-xopec-power",
@@ -1445,7 +1526,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial10",
+      "poe2db_effect": "將此放置於武器上空的 增幅 插槽，以將其效果套用於該物品。一旦鑲嵌便無法取回，但可以被其他 增幅物品替換。"
     },
     {
       "id": "soul-core-estazunti-convalescence",
@@ -1473,7 +1556,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial11",
+      "poe2db_effect": "將此放置於長靴或頭盔的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-tacati-affliction",
@@ -1500,7 +1585,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial12",
+      "poe2db_effect": "將此放置於頭盔的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-cholotl-war",
@@ -1527,7 +1614,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial13",
+      "poe2db_effect": "將此放置於弓的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-citaqualotl-foulness",
@@ -1555,7 +1644,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial14",
+      "poe2db_effect": "將此放置於軍用武器的一個增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-xipocado-dominion",
@@ -1584,7 +1675,9 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_metadata": "SoulCoreSpecial15",
+      "poe2db_effect": "將此放置於法杖、長杖或權杖的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
     },
     {
       "id": "soul-core-list-incomplete",
@@ -1642,7 +1735,7 @@
       "wiki_desc": "Adds quality that enhances Life modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Flesh_Catalyst",
-      "poe2db_metadata": "BreachCatalystLife",
+      "poe2db_metadata": "CurrencyJewelleryQualityLife",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的生命詞綴 取代其他品質類型"
     },
     {
@@ -1674,7 +1767,7 @@
       "wiki_desc": "Adds quality that enhances Mana modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Neural_Catalyst",
-      "poe2db_metadata": "BreachCatalystMana",
+      "poe2db_metadata": "CurrencyJewelleryQualityMana",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的魔力詞綴 取代其他品質類型"
     },
     {
@@ -1706,7 +1799,7 @@
       "wiki_desc": "Adds quality that enhances Armour, Evasion and Energy Shield modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Carapace_Catalyst",
-      "poe2db_metadata": "BreachCatalystDefences",
+      "poe2db_metadata": "CurrencyJewelleryQualityDefences",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的護甲、閃避、和能量護盾詞綴 取代其他品質類型"
     },
     {
@@ -1738,7 +1831,7 @@
       "wiki_desc": "Adds quality that enhances Physical modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Uul-Netols_Catalyst",
-      "poe2db_metadata": "BreachCatalystPhysical",
+      "poe2db_metadata": "CurrencyJewelleryQualityPhysical",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的物理詞綴 取代其他品質類型"
     },
     {
@@ -1770,7 +1863,7 @@
       "wiki_desc": "Adds quality that enhances Fire modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Xophs_Catalyst",
-      "poe2db_metadata": "BreachCatalystFire",
+      "poe2db_metadata": "CurrencyJewelleryQualityFire",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的火焰詞綴 取代其他品質類型"
     },
     {
@@ -1802,7 +1895,7 @@
       "wiki_desc": "Adds quality that enhances Cold modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Tuls_Catalyst",
-      "poe2db_metadata": "BreachCatalystCold",
+      "poe2db_metadata": "CurrencyJewelleryQualityCold",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的冰冷詞綴 取代其他品質類型"
     },
     {
@@ -1834,7 +1927,7 @@
       "wiki_desc": "Adds quality that enhances Lightning modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Eshs_Catalyst",
-      "poe2db_metadata": "BreachCatalystLightning",
+      "poe2db_metadata": "CurrencyJewelleryQualityLightning",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的閃電詞綴 取代其他品質類型"
     },
     {
@@ -1866,7 +1959,7 @@
       "wiki_desc": "Adds quality that enhances Chaos modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Chayulas_Catalyst",
-      "poe2db_metadata": "BreachCatalystChaos",
+      "poe2db_metadata": "CurrencyJewelleryQualityChaos",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的混沌詞綴 取代其他品質類型"
     },
     {
@@ -1898,7 +1991,7 @@
       "wiki_desc": "Adds quality that enhances Attack modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Reaver_Catalyst",
-      "poe2db_metadata": "BreachCatalystAttack",
+      "poe2db_metadata": "CurrencyJewelleryQualityAttack",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的攻擊詞綴 取代其他品質類型"
     },
     {
@@ -1930,7 +2023,7 @@
       "wiki_desc": "Adds quality that enhances Caster modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Sibilant_Catalyst",
-      "poe2db_metadata": "BreachCatalystCaster",
+      "poe2db_metadata": "CurrencyJewelleryQualityCaster",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的法術詞綴 取代其他品質類型"
     },
     {
@@ -1962,7 +2055,7 @@
       "wiki_desc": "Adds quality that enhances Speed modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Skittering_Catalyst",
-      "poe2db_metadata": "BreachCatalystSpeed",
+      "poe2db_metadata": "CurrencyJewelleryQualitySpeed",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的速度詞綴 取代其他品質類型"
     },
     {
@@ -1994,7 +2087,7 @@
       "wiki_desc": "Adds quality that enhances Attribute modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Adaptive_Catalyst",
-      "poe2db_metadata": "BreachCatalystAttribute",
+      "poe2db_metadata": "CurrencyJewelleryQualityAttribute",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的能力值詞綴 取代其他品質類型"
     },
     {
@@ -2026,7 +2119,7 @@
       "wiki_desc": "Adds quality that enhances Minion modifiers on a ring or amulet Replaces other quality types",
       "wiki_verified": "confirmed",
       "poe2db_slug": "Necrotic_Catalyst",
-      "poe2db_metadata": "BreachCatalystNecrotic",
+      "poe2db_metadata": "CurrencyJewelleryQualityMinion",
       "poe2db_effect": "附加品質以增強戒指或項鍊上的召喚物詞綴 取代其他品質類型"
     },
     {
@@ -2179,7 +2272,8 @@
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores",
         "https://game8.co/games/Path-of-Exile-2/archives/487818"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_status": 404
     },
     {
       "id": "ancient-soul-core",
@@ -2217,7 +2311,8 @@
         "https://game8.co/games/Path-of-Exile-2/archives/571797",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
       ],
-      "wiki_verified": "no-wiki-page"
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "catalyst-mechanic-overview",
@@ -2255,7 +2350,8 @@
         "https://pathofexile2.wiki.fextralife.com/Genesis+Tree+Crafting+Guide",
         "https://mobalytics.gg/poe-2/guides/breach"
       ],
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_status": 404
     }
   ],
   "_verify": {

@@ -6,9 +6,10 @@
     "researched": "2026-07-01 联网调研 + 独立对抗性核查",
     "source_caveat": "poe2wiki / poe2db 对自动抓取返回 403,数据来自 WebSearch 摘要转述,未逐字核官方;数值/概率多为社区聚合,非 GGG 官方逐字。凡 confidence != confirmed 或 needs_user_check=true,以 _verify 与 gaps 为准,须游戏内最终核实。",
     "counts": {
-      "total": 14,
+      "total": 21,
       "by_confidence": {
-        "confirmed": 14
+        "confirmed": 14,
+        "likely": 7
       },
       "verdicts": {
         "confirmed": 4,
@@ -244,46 +245,6 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide",
         "https://www.ssegold.com/poe-2-catalysts-guide",
         "https://game8.co/games/Path-of-Exile-2/archives/491625"
-      ],
-      "wiki_verified": "no-wiki-page"
-    },
-    {
-      "id": "vaal-infuser",
-      "name_en": "Vaal Infuser (Armourer's / Blacksmith's / Arcanist's / Catalysing)",
-      "name_cn": "瓦尔灌注器",
-      "name_tw": "",
-      "category": "special",
-      "subtype": "品质突破 20%→30%(4 种按类目),带腐化赌注",
-      "deterministic": false,
-      "rarity_pre": [
-        "normal",
-        "magic",
-        "rare"
-      ],
-      "slot": "quality",
-      "mechanic": "灌注器是把品质突破原生 20% 上限、最高再 +10%(即到 30%)的特殊通货,代价是有几率腐化(Corrupt)物品。0.5 起分 4 种:Vaal Armourer's Infuser(护甲)、Vaal Blacksmith's Infuser(近战/物理武器)、Vaal Arcanist's Infuser(魔杖/法杖/权杖)、Vaal Catalysing Infuser(首饰)。只能用于已达『该物品最大品质(即 20%,或被 Essence of the Breach 等抬高后的更高上限)』的物品上。每次使用必定加 1~2% 品质,然后按『起始品质越高、腐化几率越高』的规则判定是否腐化;且这里的腐化只会给物品打上『已腐化』标签,不像瓦尔石那样乱改词缀(不会 brick 词缀)。恰好在 20% 起始使用时保证不腐化(唯一一次安全使用,结果 21~22%);21% 起腐化几率约 +5%/点累积,到 29% 起始约 45% 腐化几率。一旦腐化物品不能再被改动。灌注器加的 +10% 可叠加在其它抬升最大品质的来源之上(如 Essence of the Breach 把上限抬到 40%,灌注器再推到 50%)。",
-      "effect": "物品需先达 20% → 用对应类目灌注器每次 +1~2% 突破到最高 30%,起始品质越高腐化几率越高(20% 安全,29% 约 45% 腐化)",
-      "pairs_with": [
-        "blacksmiths-whetstone",
-        "armourers-scrap",
-        "arcanists-etcher",
-        "catalyst"
-      ],
-      "affects": [
-        "armour",
-        "martial-weapon",
-        "caster-weapon",
-        "ring",
-        "amulet"
-      ],
-      "since_version": "0.5.0",
-      "confidence": "confirmed",
-      "needs_user_check": true,
-      "notes": "这正是用户 GROUND_TRUTH『神庙 30% 但 >25% 易腐化』的机制载体:20% 之上每加 1 点腐化几率递增,到高位(接近 29%)腐化几率很高。主要来源为 Atziri's Temple:Tier 3+ 铁匠铺(Golden Forge)可选取代替打造台,或击败红后 Atziri 后从 Royal Trove 掉落。『>25% 易腐化』的确切拐点是社区拟合曲线(约 +5%/点),非官方逐点公布,故 needs_user_check。CN 名待核实。",
-      "sources": [
-        "https://www.poe2wiki.net/wiki/Vaal_Armourer's_Infuser",
-        "https://www.poe2wiki.net/wiki/Infuser",
-        "https://timesaver.gg/blog/poe2-vaal-orb-guide"
       ],
       "wiki_verified": "no-wiki-page"
     },
@@ -541,6 +502,245 @@
       "poe2db_slug": "Gemcutters_Prism",
       "poe2db_metadata": "CurrencyGemQuality",
       "poe2db_effect": "技能寶石的品質"
+    },
+    {
+      "id": "vaal-blacksmiths-infuser",
+      "name_en": "Vaal Blacksmith's Infuser",
+      "name_tw": "瓦爾鐵匠的灌注器",
+      "category": "special",
+      "subtype": "vaal-infuser",
+      "deterministic": false,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "affects": [
+        "martial-weapon"
+      ],
+      "pairs_with": [],
+      "mechanic": "瓦尔灌注器:提升军用武器品质,允许品质【超过上限 10%】(至约 30%),但有几率【腐化污染】物品。是突破 20% 品质上限的途径之一。",
+      "effect": "军用武器品质突破上限 +10%(风险腐化)",
+      "poe2db_metadata": "VaalBlacksmithsWhetstone",
+      "poe2db_effect": "軍用武器的品質\n允許物品的品質超過最大品質10%，但有機率汙染該物品 \" /",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/Vaal_Blacksmiths_Infuser"
+      ],
+      "notes": "poe2db 台服补录;wiki 无独立页;品质上限突破途径,数值待游戏核实"
+    },
+    {
+      "id": "vaal-arcanists-infuser",
+      "name_en": "Vaal Arcanist's Infuser",
+      "name_tw": "瓦爾奧術師的灌注器",
+      "category": "special",
+      "subtype": "vaal-infuser",
+      "deterministic": false,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "affects": [
+        "caster-weapon"
+      ],
+      "pairs_with": [],
+      "mechanic": "瓦尔灌注器:提升法杖/权杖品质,允许品质【超过上限 10%】(至约 30%),但有几率【腐化污染】物品。是突破 20% 品质上限的途径之一。",
+      "effect": "法杖/权杖品质突破上限 +10%(风险腐化)",
+      "poe2db_metadata": "VaalArcanistsEtcher",
+      "poe2db_effect": "或權杖的品質\n允許物品的品質超過最大品質10%，但有機率汙染該物品 \" /",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/Vaal_Arcanists_Infuser"
+      ],
+      "notes": "poe2db 台服补录;wiki 无独立页;品质上限突破途径,数值待游戏核实"
+    },
+    {
+      "id": "vaal-catalysing-infuser",
+      "name_en": "Vaal Catalysing Infuser",
+      "name_tw": "瓦爾催化灌注器",
+      "category": "special",
+      "subtype": "vaal-infuser",
+      "deterministic": false,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "quality",
+      "affects": [
+        "jewellery"
+      ],
+      "pairs_with": [],
+      "mechanic": "瓦尔灌注器:提升戒指/项链品质,允许品质【超过上限 10%】(至约 30%),但有几率【腐化污染】物品。是突破 20% 品质上限的途径之一。",
+      "effect": "戒指/项链品质突破上限 +10%(风险腐化)",
+      "poe2db_metadata": "VaalCatalyst",
+      "poe2db_effect": "指或項鍊的品質\n允許物品的品質超過最大品質10%，但有機率汙染該物品 \" /",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/Vaal_Catalysing_Infuser"
+      ],
+      "notes": "poe2db 台服补录;wiki 无独立页;品质上限突破途径,数值待游戏核实"
+    },
+    {
+      "id": "sovereign-alloy",
+      "name_en": "Sovereign Alloy",
+      "name_tw": "君主合金",
+      "category": "special",
+      "subtype": "alloy",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "martial-weapon",
+        "armour",
+        "caster-weapon"
+      ],
+      "pairs_with": [
+        "rune",
+        "soul-core"
+      ],
+      "mechanic": "合金(Runeforging 产物):移除一条随机词缀 + 【必定新增一条“增强镶嵌物(符文/魂核)效果”的保证词】。5 种合金对应不同的镶嵌增强词。",
+      "effect": "稀有物品:remove-random + add-guaranteed(增强 Socketed Augment 效果词)",
+      "poe2db_metadata": "Alloy1",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴\" /",
+      "wiki_desc": "Removes a random modifier and augments a Rare item with a new guaranteed modifier — Weapons: (20-30)% increased effect of Socketed Augment Items; Armour: (24-30)%",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://poe2db.tw/tw/Sovereign_Alloy",
+        "https://www.poe2wiki.net/wiki/Sovereign_Alloy"
+      ],
+      "notes": "poe2db 台服补录;wiki 确证保证词=增强镶嵌效果"
+    },
+    {
+      "id": "celestial-alloy",
+      "name_en": "Celestial Alloy",
+      "name_tw": "星界合金",
+      "category": "special",
+      "subtype": "alloy",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "martial-weapon",
+        "armour",
+        "caster-weapon"
+      ],
+      "pairs_with": [
+        "rune",
+        "soul-core"
+      ],
+      "mechanic": "合金(Runeforging 产物):移除一条随机词缀 + 【必定新增一条“增强镶嵌物(符文/魂核)效果”的保证词】。5 种合金对应不同的镶嵌增强词。",
+      "effect": "稀有物品:remove-random + add-guaranteed(增强 Socketed Augment 效果词)",
+      "poe2db_metadata": "Alloy4",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴\" /",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/Celestial_Alloy",
+        "https://www.poe2wiki.net/wiki/Celestial_Alloy"
+      ],
+      "notes": "poe2db 台服补录;具体保证词待逐个核"
+    },
+    {
+      "id": "transcendent-alloy",
+      "name_en": "Transcendent Alloy",
+      "name_tw": "超凡合金",
+      "category": "special",
+      "subtype": "alloy",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "martial-weapon",
+        "armour",
+        "caster-weapon"
+      ],
+      "pairs_with": [
+        "rune",
+        "soul-core"
+      ],
+      "mechanic": "合金(Runeforging 产物):移除一条随机词缀 + 【必定新增一条“增强镶嵌物(符文/魂核)效果”的保证词】。5 种合金对应不同的镶嵌增强词。",
+      "effect": "稀有物品:remove-random + add-guaranteed(增强 Socketed Augment 效果词)",
+      "poe2db_metadata": "Alloy5",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴\" /",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/Transcendent_Alloy",
+        "https://www.poe2wiki.net/wiki/Transcendent_Alloy"
+      ],
+      "notes": "poe2db 台服补录;具体保证词待逐个核"
+    },
+    {
+      "id": "runebinders-alloy",
+      "name_en": "The Runebinder's Alloy",
+      "name_tw": "符文縛者的合金",
+      "category": "special",
+      "subtype": "alloy",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "martial-weapon",
+        "armour",
+        "caster-weapon"
+      ],
+      "pairs_with": [
+        "rune",
+        "soul-core"
+      ],
+      "mechanic": "合金(Runeforging 产物):移除一条随机词缀 + 【必定新增一条“增强镶嵌物(符文/魂核)效果”的保证词】。5 种合金对应不同的镶嵌增强词。",
+      "effect": "稀有物品:remove-random + add-guaranteed(增强 Socketed Augment 效果词)",
+      "poe2db_metadata": "Alloy2",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴\" /",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/The_Runebinders_Alloy",
+        "https://www.poe2wiki.net/wiki/The_Runebinders_Alloy"
+      ],
+      "notes": "poe2db 台服补录;具体保证词待逐个核"
+    },
+    {
+      "id": "runefathers-alloy",
+      "name_en": "The Runefather's Alloy",
+      "name_tw": "符文之父的合金",
+      "category": "special",
+      "subtype": "alloy",
+      "deterministic": true,
+      "rarity_pre": [
+        "rare"
+      ],
+      "slot": "none",
+      "affects": [
+        "martial-weapon",
+        "armour",
+        "caster-weapon"
+      ],
+      "pairs_with": [
+        "rune",
+        "soul-core"
+      ],
+      "mechanic": "合金(Runeforging 产物):移除一条随机词缀 + 【必定新增一条“增强镶嵌物(符文/魂核)效果”的保证词】。5 种合金对应不同的镶嵌增强词。",
+      "effect": "稀有物品:remove-random + add-guaranteed(增强 Socketed Augment 效果词)",
+      "poe2db_metadata": "Alloy3",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴\" /",
+      "confidence": "likely",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/The_Runefathers_Alloy",
+        "https://www.poe2wiki.net/wiki/The_Runefathers_Alloy"
+      ],
+      "notes": "poe2db 台服补录;具体保证词待逐个核"
     }
   ],
   "_verify": {

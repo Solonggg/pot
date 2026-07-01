@@ -6,10 +6,10 @@
     "researched": "2026-07-01 联网调研 + 独立对抗性核查",
     "source_caveat": "poe2wiki / poe2db 对自动抓取返回 403,数据来自 WebSearch 摘要转述,未逐字核官方;数值/概率多为社区聚合,非 GGG 官方逐字。凡 confidence != confirmed 或 needs_user_check=true,以 _verify 与 gaps 为准,须游戏内最终核实。",
     "counts": {
-      "total": 40,
+      "total": 41,
       "by_confidence": {
         "confirmed": 39,
-        "unverified": 1
+        "unverified": 2
       },
       "verdicts": {
         "confirmed": 17
@@ -1421,6 +1421,30 @@
       "poe2db_slug": "Altered_Collarbone",
       "poe2db_metadata": "BreachDesecration",
       "poe2db_effect": "褻瀆一件稀有項鍊、戒指或腰帶 有機率獲得異界詞綴"
+    },
+    {
+      "id": "omen-of-recombination",
+      "name_en": "Omen of Recombination",
+      "name_tw": "重組之兆",
+      "category": "omen",
+      "subtype": "",
+      "deterministic": false,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "none",
+      "affects": [],
+      "pairs_with": [],
+      "mechanic": "重组机制预兆(疑似:重组两件物品的词条)。poe2wiki 有页但无 tooltip、poe2db 详情也未取到效果文本,机制待游戏内核实。",
+      "effect": "(待核实)",
+      "poe2db_metadata": "OmenRecombination",
+      "confidence": "unverified",
+      "needs_user_check": true,
+      "sources": [
+        "https://poe2db.tw/tw/Omen_of_Recombination",
+        "https://www.poe2wiki.net/wiki/Omen_of_Recombination"
+      ],
+      "notes": "重组是 PoE 传统重要做装机制,值得优先核实其 0.5 是否存在及确切效果"
     }
   ],
   "_verify": {
