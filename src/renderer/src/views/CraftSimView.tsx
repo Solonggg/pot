@@ -11,11 +11,10 @@ import {
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
 import {
-  analyzeTargets, craftFeasibility, evaluatePoolHit, solveCraftRoutes, solveGuaranteedPlan, solveMdp, extractPlan, extractTopPlans, MDP_CURRENCY,
-  type CraftAffixInstance, type CraftItemState, type CraftRoute, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
+  analyzeTargets, craftFeasibility, solveMdp, extractPlan, extractTopPlans, MDP_CURRENCY,
+  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
-import { iconSrc } from '../lib/icon'
 import { useAppStore } from '../store'
 import { t } from '../i18n'
 
@@ -77,30 +76,6 @@ function solverPools(cls: CraftClass, weightsBase: string | null): CraftRoutePoo
   }
 }
 
-const CUR_DESC: Record<string, string> = {
-  'Orb of Transmutation': 'craftsim.desc.transmute', 'Orb of Augmentation': 'craftsim.desc.augment', 'Regal Orb': 'craftsim.desc.regal',
-  'Orb of Alchemy': 'craftsim.desc.alchemy', 'Exalted Orb': 'craftsim.desc.exalt', 'Greater Exalted Orb': 'craftsim.desc.greaterExalt',
-  'Perfect Exalted Orb': 'craftsim.desc.perfectExalt', 'Chaos Orb': 'craftsim.desc.chaos', 'Orb of Annulment': 'craftsim.desc.annul',
-  'Fracturing Orb': 'craftsim.desc.fracture', 'Abyssal Bone': 'craftsim.desc.desecrate'
-}
-function currencyDesc(en: string, lang: DisplayLang): string {
-  if (en.includes('Perfect Essence')) return t('craftsim.desc.perfectEssence', lang)
-  if (en.includes('Essence')) return t('craftsim.desc.essence', lang)
-  if (en.startsWith('Omen of')) {
-    if (en.includes('Greater Exaltation')) return t('craftsim.desc.omenGreaterExalt', lang)
-    if (en.includes('Sinistral Exaltation')) return t('craftsim.desc.omenExaltPre', lang)
-    if (en.includes('Dextral Exaltation')) return t('craftsim.desc.omenExaltSuf', lang)
-    if (en.includes('Sinistral Erasure')) return t('craftsim.desc.omenErasePre', lang)
-    if (en.includes('Dextral Erasure')) return t('craftsim.desc.omenEraseSuf', lang)
-    if (en.includes('Sinistral Annulment')) return t('craftsim.desc.omenAnnulPre', lang)
-    if (en.includes('Dextral Annulment')) return t('craftsim.desc.omenAnnulSuf', lang)
-    if (en.includes('Sinistral Crystallisation')) return t('craftsim.desc.omenCrystalPre', lang)
-    if (en.includes('Dextral Crystallisation')) return t('craftsim.desc.omenCrystalSuf', lang)
-    if (en === 'Omen of Light') return t('craftsim.desc.omenLight', lang)
-    if (en.includes('Whittling')) return t('craftsim.desc.omenWhittle', lang)
-  }
-  return CUR_DESC[en] ? t(CUR_DESC[en], lang) : ''
-}
 
 const tiersFor = (mods: CraftMod[]): number[] => [...new Set(mods.map((m) => m.tier))].sort((a, b) => a - b)
 
@@ -129,7 +104,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [targetKeys, setTargetKeys] = useState<string[]>(persisted.targetKeys)
   const [existingKeys, setExistingKeys] = useState<string[]>(persisted.existingKeys)
   const [prices, setPrices] = useState<Record<string, number>>({})
-  const [icons, setIcons] = useState<Record<string, string>>({})
   const [divine, setDivine] = useState(1)
   useEffect(() => { persisted.code = code; persisted.category = category; persisted.ilvl = ilvl; persisted.rowTier = rowTier; persisted.targetKeys = targetKeys; persisted.existingKeys = existingKeys })
 
@@ -207,12 +181,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         const lg = meta.leagues.find((l) => l.value === league) ?? meta.leagues.find((l) => l.isCurrent)
         if (lg) setDivine(lg.divinePrice || 1)
         const map: Record<string, number> = {}
-        const ic: Record<string, string> = {}
         for (const cat of meta.currency) {
           const snap = await window.pot.prices.list(league, 'currency', cat.apiId)
-          for (const e of snap.entries) { map[e.name] = e.currentPrice; if (e.iconUrl) ic[e.name] = e.iconUrl }
+          for (const e of snap.entries) { map[e.name] = e.currentPrice }
         }
-        if (alive) { setPrices(map); setIcons(ic) }
+        if (alive) { setPrices(map) }
       } catch { /* 价格失败不阻断 */ }
     })()
     return () => { alive = false }
@@ -227,28 +200,9 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     }
     return out
   }, [targetKeys, famByKey, lang])
-  const result = useMemo(() => {
-    if (!pools || !targets.length || !feasibility?.legal) return null
-    return solveCraftRoutes({ state: startState, targets, pools }, { topN: 6, maxDepth: 8, beamWidth: 160 })
-  }, [pools, targets, startState, feasibility])
   const analysis = useMemo(() => (targets.length ? analyzeTargets(startState, targets) : null), [startState, targets])
   const satisfiedIds = new Set(analysis?.satisfied.map((s) => s.targetId))
 
-  const routeCost = (route: CraftRoute): { total: number; partial: boolean } => {
-    let total = 0; let partial = false
-    for (const k in route.currency) { const price = prices[k]; if (price == null) partial = true; else total += route.currency[k] * price }
-    return { total, partial }
-  }
-  const rankedRoutes = useMemo<CraftRoute[]>(() => {
-    if (!result) return []
-    return [...result.routes].sort((a, b) => {
-      const ca = routeCost(a), cb = routeCost(b)
-      if (ca.total > 0 && cb.total > 0 && Math.abs(ca.total - cb.total) > 1e-6) return ca.total - cb.total
-      return a.expectedTries - b.expectedTries
-    })
-  }, [result, prices])
-
-  const guaranteed = useMemo(() => (pools && targets.length && feasibility?.legal ? solveGuaranteedPlan({ state: startState, targets, pools }) : null), [pools, targets, startState, feasibility])
   // 全枚举状态图 MDP(craft-mdp):目标抽象后状态有限,求最小期望次数最优策略
   const mdp = useMemo(() => {
     if (!pools || !targets.length || !feasibility?.legal) return null
@@ -259,40 +213,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       return { plan: extractPlan(sol), tops: extractTopPlans(sol, 3) }
     } catch { return null }
   }, [pools, targets, startState, feasibility, prices])
-  const guaranteedCost = useMemo(() => {
-    if (!guaranteed) return { total: 0, partial: false, estimated: false }
-    let total = 0; let partial = false
-    for (const k in guaranteed.currency) { const pr = prices[k]; if (pr == null) partial = true; else total += guaranteed.currency[k] * pr }
-    // 估算步(完美崇高存疑 min_level→天文期望)成本不可信，不计入精确总价、只标"含估算"(§6.7)
-    const estimated = Object.keys(guaranteed.estimatedCurrency).length > 0
-    return { total, partial, estimated }
-  }, [guaranteed, prices])
-
-  const baseRecs = useMemo<{ owned: TargetAffixSpec[]; route: CraftRoute | null }[]>(() => {
-    if (!pools || !sel || !feasibility?.legal || targets.length < 2) return []
-    const freshRare: CraftItemState = { baseCode: sel.code, itemLevel: ilvl, rarity: 'rare', corrupted: false, prefix: [], suffix: [], sockets: [], craftedUsed: false, desecratedUsed: false }
-    const hardestFirst = [...targets].map((tg) => ({ tg, chance: evaluatePoolHit(pools.normal, freshRare, tg).chance })).sort((a, b) => a.chance - b.chance)
-    const recs: { owned: TargetAffixSpec[]; route: CraftRoute | null }[] = []
-    for (let k = 1; k <= Math.min(3, targets.length - 1); k++) {
-      const owned = hardestFirst.slice(0, k).map((x) => x.tg)
-      const existing = owned.map((tg) => { const info = famByKey.get(tg.targetId); return info ? makeExisting(info, tg.tier.tier ?? info.bestTier) : null }).filter((x): x is CraftAffixInstance => !!x)
-      const start = buildStart(sel.code, ilvl, existing)
-      const res = solveCraftRoutes({ state: start, targets, pools }, { topN: 3, maxDepth: 8, beamWidth: 140 })
-      recs.push({ owned, route: res.routes[0] ?? null })
-    }
-    return recs
-  }, [pools, sel, feasibility, targets, ilvl, famByKey]) // eslint-disable-line react-hooks/exhaustive-deps
-
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
   const resetSel = (): void => { setTargetKeys([]); setExistingKeys([]); setRowTier({}) }
   const pickClass = (c: string): void => { setCode(c); setCategory(null); resetSel() }
-  const importBase = (owned: TargetAffixSpec[]): void => {
-    setRowTier((m) => { const next = { ...m }; for (const o of owned) if (o.tier.tier != null) next[o.targetId] = o.tier.tier; return next })
-    setExistingKeys((ks) => { const s2 = new Set(ks); for (const o of owned) s2.add(o.targetId); return [...s2] })
-  }
-
   const renderAffix = (info: FamInfo): JSX.Element => {
     const isTarget = targetKeys.includes(info.key)
     const isExisting = existingKeys.includes(info.key)
@@ -423,65 +348,10 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                   <div className="cs2-illegal-head">{t('craftsim.illegalTitle', lang)}</div>
                   {(feasibility && !feasibility.legal ? feasibility.reasons : []).concat(exclusionReasons).map((r) => <div key={r} className="cs2-illegal-row">{r}</div>)}
                 </div>
-              ) : rankedRoutes.length === 0 ? (
+              ) : !mdp || mdp.plan.steps.length === 0 ? (
                 <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>
               ) : (
                 <>
-                  {guaranteed && guaranteed.steps.length > 0 && (
-                    <div className="cs2-manual">
-                      <div className="cs2-stable-head">
-                        <span className="cs2-stable-title">{t('craftsim.stablePlan', lang)}</span>
-                        <span className={`cs2-stable-cost${guaranteedCost.estimated ? ' has-est' : ''}`} title={guaranteedCost.estimated ? t('craftsim.costEstNote', lang) : ''}>{guaranteedCost.total > 0 ? formatPrice(guaranteedCost.total, divine) + (guaranteedCost.partial ? '+' : '') + (guaranteedCost.estimated ? ' ' + t('craftsim.costPlusEst', lang) : '') : (guaranteedCost.estimated ? t('craftsim.costEstOnly', lang) : '—')}</span>
-                      </div>
-                      <div className="cs2-prep">
-                        <div className="cs2-prep-title">{t('craftsim.manual.prepTitle', lang)}</div>
-                        <div className="cs2-prep-line"><b>{t('craftsim.manual.prepBase', lang)}</b> {labelOf(sel?.code ?? '')} · {t('craftsim.manual.prepLevel', lang)} ≥{ilvl}</div>
-                        {(() => {
-                          const fr = guaranteed.steps.filter((s) => s.method === 'fracture')
-                          return fr.length > 0 ? (
-                            <>
-                              <div className="cs2-prep-line cs2-prep-must"><b>{t('craftsim.manual.prepMustHave', lang)}</b> {fr.map((s) => s.targetLabel).join(' · ')}</div>
-                              <div className="cs2-prep-why">{t('craftsim.manual.prepWhy', lang)}</div>
-                            </>
-                          ) : <div className="cs2-prep-why">{t('craftsim.manual.prepBlank', lang)}</div>
-                        })()}
-                      </div>
-                      <div className="cs2-msteps">
-                        {guaranteed.steps.filter((s) => s.method !== 'fracture').map((s, i) => {
-                          const mkey = s.method === 'normal-essence' ? 'normalEssence' : s.method
-                          const odds = s.certain ? t('craftsim.certain', lang)
-                            : s.estimatedOdds ? t(s.expectedTries <= 10 ? 'craftsim.oddsMid' : s.expectedTries <= 50 ? 'craftsim.oddsHigh' : 'craftsim.oddsExtreme', lang)
-                            : t('craftsim.manual.tries', lang, { n: Math.max(1, Math.round(s.expectedTries)) })
-                          return (
-                            <div key={i} className={`cs2-mstep ${s.gen}`}>
-                              <div className="cs2-mstep-head">
-                                <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
-                                <i className={`cs2-step-side ${s.gen}`}>{t(s.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>
-                                <span className="cs2-mstep-title">{t(`craftsim.manual.title.${mkey}`, lang)} · {s.targetLabel}</span>
-                                <span className={`cs2-mstep-odds${s.certain ? ' certain' : ''}${s.estimatedOdds ? ' estimated' : ''}`} title={s.estimatedOdds ? t('craftsim.oddsEstimateNote', lang) : ''}>{odds}</span>
-                              </div>
-                              <div className="cs2-mstep-do">
-                                <b>{t('craftsim.manual.howto', lang)}：</b>
-                                {s.currencies.map((c) => icons[c] ? <img key={c} className="cs2-cur-icon" src={iconSrc(icons[c])} alt="" loading="lazy" /> : null)}
-                                <span className="cs2-mstep-cur">{s.currencies.map((c) => currencyName(c, lang)).join(' + ')}</span>
-                                <span className="cs2-mstep-tip">{t(`craftsim.manual.tip.${mkey}`, lang)}</span>
-                              </div>
-                              {s.method === 'exalt' && (
-                                <div className="cs2-mstep-fail"><b>{t('craftsim.manual.onFail', lang)}：</b>{t('craftsim.manual.fail.exalt', lang)}</div>
-                              )}
-                            </div>
-                          )
-                        })}
-                      </div>
-                      {guaranteed.notes.map((n) => <div key={n} className="cs2-warn">{n}</div>)}
-                      {guaranteed.buyAdvice && (
-                        <div className={`cs2-buyadvice ${guaranteed.buyAdvice.kind}`}>
-                          <span className="cs2-buyadvice-title">{t('craftsim.buyAdviceTitle', lang)}</span>
-                          <span className="cs2-buyadvice-reason">{guaranteed.buyAdvice.reason}</span>
-                        </div>
-                      )}
-                    </div>
-                  )}
                   {mdp && mdp.plan.steps.length > 0 && (
                     <div className="cs2-manual cs2-mdp">
                       <div className="cs2-stable-head">
@@ -507,56 +377,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                           ))}
                         </div>
                       )}
-                    </div>
-                  )}
-                  <div className="cs2-alt-head">{t('craftsim.altPlans', lang)}</div>
-                  <div className="cs2-plans">
-                    {rankedRoutes.map((r, i) => {
-                      const cost = routeCost(r)
-                      return (
-                        <div key={r.rank} className={`cs2-plan${i === 0 ? ' best' : ''}`} data-plan={r.rank}>
-                          <div className="cs2-plan-head">
-                            <span className="cs2-plan-rank">#{i + 1}</span>
-                            <span className="cs2-plan-name">{r.steps.map((s) => currencyName(s.action, lang)).filter((v, idx, arr) => v !== arr[idx - 1]).join(' → ')}</span>
-                            <span className="cs2-plan-rate">{cost.total > 0 ? formatPrice(cost.total, divine) + (cost.partial ? '+' : '') : '—'}</span>
-                          </div>
-                          <div className="cs2-plan-meta"><span>{t('craftsim.expectedTries', lang)} ≈ {r.expectedTries < 10 ? r.expectedTries.toFixed(1) : Math.round(r.expectedTries)}×</span></div>
-                          <div className="cs2-steps">
-                            {r.steps.map((s, j) => (
-                              <div key={j} className="cs2-step">
-                                <span className="cs2-step-n">{j + 1}</span>
-                                <span className="cs2-step-cur">
-                                  {icons[s.action] ? <img className="cs2-cur-icon" src={iconSrc(icons[s.action])} alt="" loading="lazy" /> : <span className="cs2-cur-dot" />}
-                                  <span className="cs2-step-act">{currencyName(s.action, lang)}</span>
-                                  {prices[s.action] != null && <span className="cs2-step-price">{formatPrice(prices[s.action], divine)}</span>}
-                                  <div className="cs2-tip cs2-cur-tip">
-                                    <div className="cs2-tip-title">{currencyName(s.action, lang)}{prices[s.action] != null ? ` · ${formatPrice(prices[s.action], divine)}` : ''}</div>
-                                    <div className="cs2-tip-desc">{currencyDesc(s.action, lang)}</div>
-                                  </div>
-                                </span>
-                                <span className="cs2-step-tgt">{modText(s.targetLabel, lang)}</span>
-                                <span className="cs2-step-pct">{(s.chance * 100).toFixed(s.chance < 0.01 ? 2 : 1)}%</span>
-                              </div>
-                            ))}
-                          </div>
-                        </div>
-                      )
-                    })}
-                  </div>
-                  <div className="cs2-note">{t('craftsim.methodNote', lang)}</div>
-                  {baseRecs.length > 0 && (
-                    <div className="cs2-baserec">
-                      <div className="cs2-baserec-head">{t('craftsim.baseRec', lang)}</div>
-                      {baseRecs.map((rec, i) => (
-                        <div key={i} className="cs2-baserec-row">
-                          <div className="cs2-baserec-line">
-                            <span className="cs2-baserec-own">{t('craftsim.baseOwn', lang)} {rec.owned.map((o) => `${o.label} T${o.tier.tier}`).join(' + ')}</span>
-                            <button type="button" className="btn small cs2-baserec-import" onClick={() => importBase(rec.owned)} data-action="import-base">{t('craftsim.importBase', lang)}</button>
-                          </div>
-                          <span className="cs2-baserec-craft">{t('craftsim.baseCraft', lang)} {rec.route ? (rec.route.steps.map((st) => currencyName(st.action, lang)).filter((v, idx, arr) => v !== arr[idx - 1]).join(' → ') || t('craftsim.allDone', lang)) : t('craftsim.allDone', lang)}</span>
-                        </div>
-                      ))}
-                      <div className="cs2-note">{t('craftsim.baseRecNote', lang)}</div>
                     </div>
                   )}
                 </>
