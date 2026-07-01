@@ -19,6 +19,12 @@
       "source": "poe2wiki MediaWiki API (action=query&prop=revisions, 官方 tooltip 原文)",
       "date": "2026-07-01",
       "note": "confidence=confirmed 者已与官方 tooltip(见条目 wiki_desc)核对一致;wiki_verified=no-wiki-page 者 wiki 无独立页(多为概览/聚合类),沿用原判,待 poe2db/游戏内核实。"
+    },
+    "poe2db_verified": {
+      "source": "poe2db.tw 台服官方详情页(繁体 tooltip + metadata_id)",
+      "date": "2026-07-01",
+      "fields": "name_tw / poe2db_metadata / poe2db_effect",
+      "note": "132 条主体通货已匹配 poe2db 官方详情;符文/魂核分类页结构特殊未纳入本轮;遗漏见 README。"
     }
   },
   "currencies": [
@@ -26,7 +32,7 @@
       "id": "gnawed-jawbone",
       "name_en": "Gnawed Jawbone",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "破碎的顎骨",
       "category": "bone",
       "subtype": "Gnawed",
       "deterministic": false,
@@ -57,13 +63,16 @@
       "since_version": "0.3.0",
       "notes": "GROUND_TRUTH对齐:jawbone=武器类目(含箭袋)，只按物品类目限定、不限词条类型。Gnawed因ilvl≤64无法roll出需ilvl65+的Lich专属词(Ulaman/Amanamu/Kurgal)。",
       "wiki_desc": "Desecrates a Rare Weapon or Quiver",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Gnawed_Jawbone",
+      "poe2db_metadata": "GnawedJawbone",
+      "poe2db_effect": "褻瀆一件稀有武器或箭袋"
     },
     {
       "id": "preserved-jawbone",
       "name_en": "Preserved Jawbone",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "保存良好的顎骨",
       "category": "bone",
       "subtype": "Preserved",
       "deterministic": false,
@@ -97,13 +106,16 @@
       "since_version": "0.3.0",
       "notes": "可搭配Lich系预兆(Sovereign/Liege/Black-Blooded)锁定Ulaman/Amanamu/Kurgal专属词(需ilvl65+)。",
       "wiki_desc": "Desecrates a Rare Weapon or Quiver",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Preserved_Jawbone",
+      "poe2db_metadata": "PreservedJawbone",
+      "poe2db_effect": "褻瀆一件稀有武器或箭袋"
     },
     {
       "id": "ancient-jawbone",
       "name_en": "Ancient Jawbone",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "古老的顎骨",
       "category": "bone",
       "subtype": "Ancient",
       "deterministic": false,
@@ -137,13 +149,16 @@
       "since_version": "0.3.0",
       "notes": "'保底 mod level≥40'是缩小池而非必成某词，仍从(普通+专属)混合池三选一。掉落等级约75+。",
       "wiki_desc": "Desecrates a Rare Weapon or Quiver",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Ancient_Jawbone",
+      "poe2db_metadata": "AncientJawbone",
+      "poe2db_effect": "褻瀆一件稀有武器或箭袋"
     },
     {
       "id": "gnawed-rib",
       "name_en": "Gnawed Rib",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "破碎的肋骨",
       "category": "bone",
       "subtype": "Gnawed",
       "deterministic": false,
@@ -172,13 +187,16 @@
       "since_version": "0.3.0",
       "notes": "rib=护甲类目。护甲的身甲/头盔/手套/鞋【无专属亵渎前缀】，故这些底材前缀方向无专属保底(见gaps)。Lich预兆对护甲无效。",
       "wiki_desc": "Desecrates a Rare Armour",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Gnawed_Rib",
+      "poe2db_metadata": "GnawedRibs",
+      "poe2db_effect": "褻瀆一件稀有護甲"
     },
     {
       "id": "preserved-rib",
       "name_en": "Preserved Rib",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "保存良好的肋骨",
       "category": "bone",
       "subtype": "Preserved",
       "deterministic": false,
@@ -208,13 +226,16 @@
       "since_version": "0.3.0",
       "notes": "Lich系Sovereign/Liege/Black-Blooded对护甲亵渎无效(仅武器/首饰货币生效)。",
       "wiki_desc": "Desecrates a Rare Armour",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Preserved_Rib",
+      "poe2db_metadata": "PreservedRibs",
+      "poe2db_effect": "褻瀆一件稀有護甲"
     },
     {
       "id": "ancient-rib",
       "name_en": "Ancient Rib",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "古老的肋骨",
       "category": "bone",
       "subtype": "Ancient",
       "deterministic": false,
@@ -243,13 +264,16 @@
       "since_version": "0.3.0",
       "notes": "",
       "wiki_desc": "Desecrates a Rare Armour",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Ancient_Rib",
+      "poe2db_metadata": "AncientRibs",
+      "poe2db_effect": "褻瀆一件稀有護甲"
     },
     {
       "id": "gnawed-collarbone",
       "name_en": "Gnawed Collarbone",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "破碎的鎖骨",
       "category": "bone",
       "subtype": "Gnawed",
       "deterministic": false,
@@ -280,13 +304,16 @@
       "since_version": "0.3.0",
       "notes": "collarbone=首饰类目(护身符/戒指/腰带)。",
       "wiki_desc": "Desecrates a Rare Amulet, Ring or Belt",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Gnawed_Collarbone",
+      "poe2db_metadata": "GnawedClavicle",
+      "poe2db_effect": "褻瀆一件稀有項鍊、戒指或腰帶"
     },
     {
       "id": "preserved-collarbone",
       "name_en": "Preserved Collarbone",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "保存良好的鎖骨",
       "category": "bone",
       "subtype": "Preserved",
       "deterministic": false,
@@ -320,13 +347,16 @@
       "since_version": "0.3.0",
       "notes": "首饰属'jewellery'，Lich系预兆生效;另有社区观察:腰带虽非严格jewellery但因用collarbone货币也能吃Lich预兆(按货币类型而非底材判定，likely)。",
       "wiki_desc": "Desecrates a Rare Amulet, Ring or Belt",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Preserved_Collarbone",
+      "poe2db_metadata": "PreservedCalvicle",
+      "poe2db_effect": "褻瀆一件稀有項鍊、戒指或腰帶"
     },
     {
       "id": "ancient-collarbone",
       "name_en": "Ancient Collarbone",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "古老的鎖骨",
       "category": "bone",
       "subtype": "Ancient",
       "deterministic": false,
@@ -360,13 +390,16 @@
       "since_version": "0.3.0",
       "notes": "",
       "wiki_desc": "Desecrates a Rare Amulet, Ring or Belt",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Ancient_Collarbone",
+      "poe2db_metadata": "AncientClavicle",
+      "poe2db_effect": "褻瀆一件稀有項鍊、戒指或腰帶"
     },
     {
       "id": "preserved-cranium",
       "name_en": "Preserved Cranium",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "保存良好的顱骨",
       "category": "bone",
       "subtype": "Preserved",
       "deterministic": false,
@@ -396,13 +429,16 @@
       "since_version": "0.3.0",
       "notes": "GROUND_TRUTH对齐:cranium=珠宝类目。有来源(mmopixel等)误称Cranium作用于头盔/护甲，已被多数来源(mobalytics/u4n/timesaver/GROUND_TRUTH)否定,应以珠宝为准。Lich系预兆(限武器/首饰货币)对珠宝无效。",
       "wiki_desc": "Desecrates a Rare Jewel",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Preserved_Cranium",
+      "poe2db_metadata": "PreservedCranium",
+      "poe2db_effect": "褻瀆一顆稀有珠寶"
     },
     {
       "id": "preserved-vertebrae",
       "name_en": "Preserved Vertebrae",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "保存良好的脊椎",
       "category": "bone",
       "subtype": "Preserved",
       "deterministic": false,
@@ -431,7 +467,10 @@
       "since_version": "0.3.0",
       "notes": "GROUND_TRUTH对齐:vertebrae=地图石类目。多个来源明确当前版本drop-disabled;需用户核实0.5.x是否已重新开放。Lich系预兆对地图石无效。",
       "wiki_desc": "Desecrates a Rare Waystone",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Preserved_Vertebrae",
+      "poe2db_metadata": "PreservedSpine",
+      "poe2db_effect": "褻瀆一顆稀有換界石"
     },
     {
       "id": "well-of-souls-reveal",
@@ -478,7 +517,7 @@
       "id": "omen-of-sinistral-necromancy",
       "name_en": "Omen of Sinistral Necromancy",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "左旋死靈術之兆",
       "category": "omen",
       "subtype": "定向-前缀",
       "deterministic": true,
@@ -512,13 +551,16 @@
       "since_version": "0.3.0",
       "notes": "对齐GROUND_TRUTH:Sinistral=左=前缀。作用于亵渎类通货(非混沌石)。",
       "wiki_desc": "While this item is active in your inventory your next Desecration attempt will add only prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Necromancy",
+      "poe2db_metadata": "OmenOnAbyssAddPrefixes",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次 褻瀆只會賦予前綴"
     },
     {
       "id": "omen-of-dextral-necromancy",
       "name_en": "Omen of Dextral Necromancy",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "右旋死靈術之兆",
       "category": "omen",
       "subtype": "定向-后缀",
       "deterministic": true,
@@ -552,13 +594,16 @@
       "since_version": "0.3.0",
       "notes": "对齐GROUND_TRUTH:Dextral=右=后缀。",
       "wiki_desc": "While this item is active in your inventory your next Desecration attempt will add only suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Necromancy",
+      "poe2db_metadata": "OmenOnAbyssAddSuffixes",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次 褻瀆只會賦予後綴"
     },
     {
       "id": "omen-of-the-sovereign",
       "name_en": "Omen of the Sovereign",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "領主之兆",
       "category": "omen",
       "subtype": "定向-Ulaman专属",
       "deterministic": true,
@@ -590,13 +635,16 @@
       "since_version": "0.3.0",
       "notes": "三大Lich系预兆之一。因ilvl65门槛,Gnawed档不可用。腰带虽非严格jewellery但用collarbone货币时社区观察可吃此预兆(likely)。",
       "wiki_desc": "While this item is active in your inventory your next Weapon or Jewellery Desecration attempt will guarantee a random Ulaman modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Sovereign",
+      "poe2db_metadata": "OmenOnAbyssGuarenteeLichTypeMod1",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次武器或飾品 褻瀆時必定會賦予一個隨機烏拉曼詞綴"
     },
     {
       "id": "omen-of-the-liege",
       "name_en": "Omen of the Liege",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "諸侯之兆",
       "category": "omen",
       "subtype": "定向-Amanamu专属",
       "deterministic": true,
@@ -628,13 +676,16 @@
       "since_version": "0.3.0",
       "notes": "Amanamu词多与召唤生物存活/尸体协同/混沌抗性相关。",
       "wiki_desc": "While this item is active in your inventory your next Weapon or Jewellery Desecration attempt will guarantee a random Amanamu modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Liege",
+      "poe2db_metadata": "OmenOnAbyssGuarenteeLichTypeMod2",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次武器或飾品 褻瀆時必定會賦予一個隨機阿姆那姆詞綴"
     },
     {
       "id": "omen-of-the-black-blooded",
       "name_en": "Omen of the Black-Blooded",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "黑血者之兆",
       "category": "omen",
       "subtype": "定向-Kurgal专属",
       "deterministic": true,
@@ -665,13 +716,16 @@
       ],
       "since_version": "0.3.0",
       "notes": "名称亦作Omen of the Blackblooded。Kurgal词多与黑暗/混沌/召唤协同相关。",
-      "wiki_verified": "no-wiki-page"
+      "wiki_verified": "no-wiki-page",
+      "poe2db_slug": "Omen_of_the_Blackblooded",
+      "poe2db_metadata": "OmenOnAbyssGuarenteeLichTypeMod3",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次武器或飾品 褻瀆時必定會賦予一個隨機柯戈詞綴"
     },
     {
       "id": "omen-of-abyssal-echoes",
       "name_en": "Omen of Abyssal Echoes",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "深淵迴響之兆",
       "category": "omen",
       "subtype": "重roll揭示",
       "deterministic": true,
@@ -703,13 +757,16 @@
       "since_version": "0.3.0",
       "notes": "作用于揭示环节(不是亵渎添加环节)，与Sovereign/Liege/Black-Blooded不同层。",
       "wiki_desc": "While this item is active in your inventory the next time you reveal Desecrated modifiers you can reroll the options once",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Abyssal_Echoes",
+      "poe2db_metadata": "OmenOnAbyssRerollOptions",
+      "poe2db_effect": "此物品在你的背包中生效時， 你下一次揭露褻瀆詞綴可重骰一次"
     },
     {
       "id": "omen-of-light",
       "name_en": "Omen of Light",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "光明之兆",
       "category": "omen",
       "subtype": "定向移除亵渎词",
       "deterministic": true,
@@ -744,7 +801,10 @@
       "since_version": "0.3.0",
       "notes": "需配湮灭石使用,本身不移除。亵渎词也可被混沌石/湮灭石随机移除,此预兆提供保底定向移除。",
       "wiki_desc": "While this item is active in your inventory your next Orb of Annulment will remove only Desecrated modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Light",
+      "poe2db_metadata": "OmenOnAnnulRemoveAbyssMod",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 無效石只會移除褻瀆詞綴"
     }
   ],
   "_verify": {

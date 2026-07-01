@@ -19,6 +19,12 @@
       "source": "poe2wiki MediaWiki API (action=query&prop=revisions, 官方 tooltip 原文)",
       "date": "2026-07-01",
       "note": "confidence=confirmed 者已与官方 tooltip(见条目 wiki_desc)核对一致;wiki_verified=no-wiki-page 者 wiki 无独立页(多为概览/聚合类),沿用原判,待 poe2db/游戏内核实。"
+    },
+    "poe2db_verified": {
+      "source": "poe2db.tw 台服官方详情页(繁体 tooltip + metadata_id)",
+      "date": "2026-07-01",
+      "fields": "name_tw / poe2db_metadata / poe2db_effect",
+      "note": "132 条主体通货已匹配 poe2db 官方详情;符文/魂核分类页结构特殊未纳入本轮;遗漏见 README。"
     }
   },
   "currencies": [
@@ -49,7 +55,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Upgrades a Normal item to a Magic item with 1 modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Orb_of_Transmutation",
+      "poe2db_metadata": "CurrencyUpgradeToMagic",
+      "poe2db_effect": "將一件普通物品升級成帶有 1 條詞綴的魔法物品"
     },
     {
       "id": "greater-orb-of-transmutation",
@@ -77,7 +86,10 @@
         "https://www.poe2wiki.net/wiki/Greater_Orb_of_Transmutation"
       ],
       "wiki_desc": "Upgrades a Normal item to a Magic item with 1 modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Greater_Orb_of_Transmutation",
+      "poe2db_metadata": "CurrencyUpgradeToMagic",
+      "poe2db_effect": "將一件普通物品升級成帶有 1 條詞綴的魔法物品"
     },
     {
       "id": "perfect-orb-of-transmutation",
@@ -105,7 +117,10 @@
         "https://www.poe2wiki.net/wiki/Perfect_Orb_of_Transmutation"
       ],
       "wiki_desc": "Upgrades a Normal item to a Magic item with 1 modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Perfect_Orb_of_Transmutation",
+      "poe2db_metadata": "CurrencyUpgradeToMagic",
+      "poe2db_effect": "將一件普通物品升級成帶有 1 條詞綴的魔法物品"
     },
     {
       "id": "orb-of-augmentation",
@@ -134,7 +149,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Augments a Magic item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Orb_of_Augmentation",
+      "poe2db_metadata": "CurrencyAddModToMagic",
+      "poe2db_effect": "強化魔法物品，加入一個新的隨機詞綴"
     },
     {
       "id": "greater-orb-of-augmentation",
@@ -162,7 +180,10 @@
         "https://www.poe2wiki.net/wiki/Greater_Orb_of_Augmentation"
       ],
       "wiki_desc": "Augments a Magic item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Greater_Orb_of_Augmentation",
+      "poe2db_metadata": "CurrencyAddModToMagic",
+      "poe2db_effect": "強化魔法物品，加入一個新的隨機詞綴"
     },
     {
       "id": "perfect-orb-of-augmentation",
@@ -191,7 +212,10 @@
         "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
       ],
       "wiki_desc": "Augments a Magic item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Perfect_Orb_of_Augmentation",
+      "poe2db_metadata": "CurrencyAddModToMagic",
+      "poe2db_effect": "強化魔法物品，加入一個新的隨機詞綴"
     },
     {
       "id": "regal-orb",
@@ -223,7 +247,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding 1 modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Regal_Orb",
+      "poe2db_metadata": "CurrencyUpgradeMagicToRare",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，並新增 1 條詞綴"
     },
     {
       "id": "greater-regal-orb",
@@ -251,7 +278,10 @@
         "https://www.poe2wiki.net/wiki/Greater_Regal_Orb"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding 1 modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Greater_Regal_Orb",
+      "poe2db_metadata": "CurrencyUpgradeMagicToRare",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，並新增 1 條詞綴"
     },
     {
       "id": "perfect-regal-orb",
@@ -279,7 +309,10 @@
         "https://www.poe2wiki.net/wiki/Perfect_Regal_Orb"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding 1 modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Perfect_Regal_Orb",
+      "poe2db_metadata": "CurrencyUpgradeMagicToRare",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，並新增 1 條詞綴"
     },
     {
       "id": "exalted-orb",
@@ -312,7 +345,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Augments a Rare item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Exalted_Orb",
+      "poe2db_metadata": "CurrencyAddModToRare",
+      "poe2db_effect": "為一件稀有物品新增一項隨機詞綴"
     },
     {
       "id": "greater-exalted-orb",
@@ -342,7 +378,10 @@
         "https://www.poe2wiki.net/wiki/Greater_Exalted_Orb"
       ],
       "wiki_desc": "Augments a Rare item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Greater_Exalted_Orb",
+      "poe2db_metadata": "CurrencyAddModToRare",
+      "poe2db_effect": "為一件稀有物品新增一項隨機詞綴"
     },
     {
       "id": "perfect-exalted-orb",
@@ -370,7 +409,10 @@
         "https://www.poe2wiki.net/wiki/Perfect_Exalted_Orb"
       ],
       "wiki_desc": "Augments a Rare item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Perfect_Exalted_Orb",
+      "poe2db_metadata": "CurrencyAddModToRare",
+      "poe2db_effect": "為一件稀有物品新增一項隨機詞綴"
     },
     {
       "id": "chaos-orb",
@@ -403,7 +445,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Chaos_Orb",
+      "poe2db_metadata": "CurrencyRerollRare",
+      "poe2db_effect": "移除一條隨機詞綴，並為一件稀有物品新增一項隨機詞綴"
     },
     {
       "id": "greater-chaos-orb",
@@ -433,7 +478,10 @@
         "https://www.poe2wiki.net/wiki/Greater_Chaos_Orb"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Greater_Chaos_Orb",
+      "poe2db_metadata": "CurrencyRerollRare",
+      "poe2db_effect": "移除一條隨機詞綴，並為一件稀有物品新增一項隨機詞綴"
     },
     {
       "id": "perfect-chaos-orb",
@@ -463,7 +511,10 @@
         "https://www.poe2wiki.net/wiki/Perfect_Chaos_Orb"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new random modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Perfect_Chaos_Orb",
+      "poe2db_metadata": "CurrencyRerollRare",
+      "poe2db_effect": "移除一條隨機詞綴，並為一件稀有物品新增一項隨機詞綴"
     },
     {
       "id": "divine-orb",
@@ -497,7 +548,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Randomises the numeric values of modifiers on an item",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Divine_Orb",
+      "poe2db_metadata": "CurrencyModValues",
+      "poe2db_effect": "重置一件物品上詞綴的數值"
     },
     {
       "id": "orb-of-annulment",
@@ -531,7 +585,10 @@
         "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
       ],
       "wiki_desc": "Removes a random modifier from an item",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Orb_of_Annulment",
+      "poe2db_metadata": "AnnullOrb",
+      "poe2db_effect": "從物品中隨機移除一個屬性"
     },
     {
       "id": "fracturing-orb",
@@ -563,7 +620,10 @@
         "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
       ],
       "wiki_desc": "Fracture a random modifier on a rare item with at least 4 modifiers, locking it in place.",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Fracturing_Orb",
+      "poe2db_metadata": "FracturingOrb",
+      "poe2db_effect": "至少有四個詞綴稀有物品上的一條隨機詞綴，並將它鎖定位置。"
     },
     {
       "id": "vaal-orb",
@@ -593,7 +653,10 @@
         "https://gamerant.com/path-of-exile-2-all-vaal-orb-outcomes-corruption-poe2/"
       ],
       "wiki_desc": "Modifies an item unpredictably and Corrupts it",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Vaal_Orb",
+      "poe2db_metadata": "CurrencyVaal",
+      "poe2db_effect": "機改造一件物品並使其汙染"
     },
     {
       "id": "orb-of-chance",
@@ -622,7 +685,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Unpredictably either upgrades a Normal item to Unique rarity or destroys it",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Orb_of_Chance",
+      "poe2db_metadata": "CurrencyUpgradeToUnique",
+      "poe2db_effect": "隨機將普通物品升級至傳奇稀有度，或摧毀它"
     },
     {
       "id": "orb-of-alchemy",
@@ -656,7 +722,10 @@
         "was_mechanic": "把普通(白)物品直接升级为稀有(黄)物品,并添加多条随机词缀(通常 4 条)。",
         "was_effect": "普通物品 → 稀有物品(约 +4 随机词)",
         "issue": "现有 mechanic/effect 把作用对象限定为仅普通(白)物品,且词条数写为'约4条(通常4)';官方明确指出可作用于 Normal 或 Magic 物品,且固定添加恰好 4 条随机词缀(非'约'/'通常')。"
-      }
+      },
+      "poe2db_slug": "Orb_of_Alchemy",
+      "poe2db_metadata": "CurrencyUpgradeToRare",
+      "poe2db_effect": "一件普通或魔法物品升級成帶有 4 條隨機詞綴的稀有物品"
     },
     {
       "id": "artificers-orb",
@@ -685,7 +754,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe2-currency-guide-patch-050-runes-of-aldur"
       ],
       "wiki_desc": "Adds an Augment Socket to a Martial Weapon, wand, staff or Armour",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Artificers_Orb",
+      "poe2db_metadata": "CurrencyAddEquipmentSocket",
+      "poe2db_effect": "加一個增幅插槽"
     },
     {
       "id": "blacksmiths-whetstone",
@@ -714,7 +786,10 @@
         "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
       ],
       "wiki_desc": "Improves the quality of a martial weapon",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Blacksmiths_Whetstone",
+      "poe2db_metadata": "CurrencyWeaponQuality",
+      "poe2db_effect": "軍用武器的品質"
     },
     {
       "id": "architects-orb",

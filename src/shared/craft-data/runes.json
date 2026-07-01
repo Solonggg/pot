@@ -22,6 +22,12 @@
       "source": "poe2wiki MediaWiki API (action=query&prop=revisions, 官方 tooltip 原文)",
       "date": "2026-07-01",
       "note": "confidence=confirmed 者已与官方 tooltip(见条目 wiki_desc)核对一致;wiki_verified=no-wiki-page 者 wiki 无独立页(多为概览/聚合类),沿用原判,待 poe2db/游戏内核实。"
+    },
+    "poe2db_verified": {
+      "source": "poe2db.tw 台服官方详情页(繁体 tooltip + metadata_id)",
+      "date": "2026-07-01",
+      "fields": "name_tw / poe2db_metadata / poe2db_effect",
+      "note": "132 条主体通货已匹配 poe2db 官方详情;符文/魂核分类页结构特殊未纳入本轮;遗漏见 README。"
     }
   },
   "currencies": [
@@ -1634,7 +1640,10 @@
         "https://www.poe2wiki.net/wiki/Catalyst"
       ],
       "wiki_desc": "Adds quality that enhances Life modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Flesh_Catalyst",
+      "poe2db_metadata": "BreachCatalystLife",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的生命詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-neural",
@@ -1663,7 +1672,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Mana modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Neural_Catalyst",
+      "poe2db_metadata": "BreachCatalystMana",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的魔力詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-carapace",
@@ -1692,7 +1704,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Armour, Evasion and Energy Shield modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Carapace_Catalyst",
+      "poe2db_metadata": "BreachCatalystDefences",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的護甲、閃避、和能量護盾詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-uul-netol",
@@ -1721,7 +1736,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Physical modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Uul-Netols_Catalyst",
+      "poe2db_metadata": "BreachCatalystPhysical",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的物理詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-xophs",
@@ -1750,7 +1768,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Fire modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Xophs_Catalyst",
+      "poe2db_metadata": "BreachCatalystFire",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的火焰詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-tuls",
@@ -1779,7 +1800,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Cold modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Tuls_Catalyst",
+      "poe2db_metadata": "BreachCatalystCold",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的冰冷詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-eshs",
@@ -1808,7 +1832,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Lightning modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Eshs_Catalyst",
+      "poe2db_metadata": "BreachCatalystLightning",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的閃電詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-chayulas",
@@ -1837,7 +1864,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Chaos modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Chayulas_Catalyst",
+      "poe2db_metadata": "BreachCatalystChaos",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的混沌詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-reaver",
@@ -1866,7 +1896,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Attack modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Reaver_Catalyst",
+      "poe2db_metadata": "BreachCatalystAttack",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的攻擊詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-sibilant",
@@ -1895,7 +1928,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Caster modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Sibilant_Catalyst",
+      "poe2db_metadata": "BreachCatalystCaster",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的法術詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-skittering",
@@ -1924,7 +1960,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Speed modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Skittering_Catalyst",
+      "poe2db_metadata": "BreachCatalystSpeed",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的速度詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-adaptive",
@@ -1953,7 +1992,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Attribute modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Adaptive_Catalyst",
+      "poe2db_metadata": "BreachCatalystAttribute",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的能力值詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-necrotic",
@@ -1982,7 +2024,10 @@
         "https://timesaver.gg/blog/poe2-catalysts-guide"
       ],
       "wiki_desc": "Adds quality that enhances Minion modifiers on a ring or amulet Replaces other quality types",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Necrotic_Catalyst",
+      "poe2db_metadata": "BreachCatalystNecrotic",
+      "poe2db_effect": "附加品質以增強戒指或項鍊上的召喚物詞綴 取代其他品質類型"
     },
     {
       "id": "catalyst-nephrite-jewel",

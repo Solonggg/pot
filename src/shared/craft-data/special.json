@@ -21,6 +21,12 @@
       "source": "poe2wiki MediaWiki API (action=query&prop=revisions, 官方 tooltip 原文)",
       "date": "2026-07-01",
       "note": "confidence=confirmed 者已与官方 tooltip(见条目 wiki_desc)核对一致;wiki_verified=no-wiki-page 者 wiki 无独立页(多为概览/聚合类),沿用原判,待 poe2db/游戏内核实。"
+    },
+    "poe2db_verified": {
+      "source": "poe2db.tw 台服官方详情页(繁体 tooltip + metadata_id)",
+      "date": "2026-07-01",
+      "fields": "name_tw / poe2db_metadata / poe2db_effect",
+      "note": "132 条主体通货已匹配 poe2db 官方详情;符文/魂核分类页结构特殊未纳入本轮;遗漏见 README。"
     }
   },
   "currencies": [
@@ -28,7 +34,7 @@
       "id": "hinekoras-lock",
       "name_en": "Hinekora's Lock",
       "name_cn": "",
-      "name_tw": "",
+      "name_tw": "悉妮蔻拉的髮絲",
       "category": "special",
       "subtype": "foreseeing / preview",
       "deterministic": false,
@@ -62,13 +68,16 @@
         "https://patchbot.io/games/path-of-exile-2/articles/455-051-hotfix-4"
       ],
       "wiki_desc": "Allows an item to foresee the result of the next Currency item used on it Modifying the item in any way removes the ability to foresee",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Hinekoras_Lock",
+      "poe2db_metadata": "HinekorasLock",
+      "poe2db_effect": "使一件物品可預覽下一次使用通貨的結果 以任何方式改變物品會移除預覽效果"
     },
     {
       "id": "blacksmiths-whetstone",
       "name_en": "Blacksmith's Whetstone",
       "name_cn": "打磨石",
-      "name_tw": "",
+      "name_tw": "磨刀石",
       "category": "quality",
       "subtype": "武器品质(近战/物理武器)",
       "deterministic": true,
@@ -95,13 +104,16 @@
         "https://gamerant.com/path-of-exile-2-increase-armor-quality-weapon-quality-poe2-blacksmith-whetstone-arcanist-etcher-armorer-scrap/"
       ],
       "wiki_desc": "Improves the quality of a martial weapon",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Blacksmiths_Whetstone",
+      "poe2db_metadata": "CurrencyWeaponQuality",
+      "poe2db_effect": "軍用武器的品質"
     },
     {
       "id": "armourers-scrap",
       "name_en": "Armourer's Scrap",
       "name_cn": "护甲片",
-      "name_tw": "",
+      "name_tw": "護甲片",
       "category": "quality",
       "subtype": "护甲品质",
       "deterministic": true,
@@ -129,13 +141,16 @@
         "https://www.mmojugg.com/news/poe2-item-quality-mastery-guide-2025.html"
       ],
       "wiki_desc": "Improves the quality of an armour",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Armourers_Scrap",
+      "poe2db_metadata": "CurrencyArmourQuality",
+      "poe2db_effect": "提升護甲的品質"
     },
     {
       "id": "arcanists-etcher",
       "name_en": "Arcanist's Etcher",
       "name_cn": "秘术蚀刻器",
-      "name_tw": "",
+      "name_tw": "奧術蝕刻師",
       "category": "quality",
       "subtype": "法术武器品质",
       "deterministic": true,
@@ -161,13 +176,16 @@
         "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
       ],
       "wiki_desc": "Improves the quality of a wand, staff or sceptre",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Arcanists_Etcher",
+      "poe2db_metadata": "CurrencyWeaponMagicQuality",
+      "poe2db_effect": "杖或權杖的品質"
     },
     {
       "id": "glassblowers-bauble",
       "name_en": "Glassblower's Bauble",
       "name_cn": "玻璃匠的小珠",
-      "name_tw": "",
+      "name_tw": "玻璃彈珠",
       "category": "quality",
       "subtype": "药剂品质",
       "deterministic": true,
@@ -192,7 +210,10 @@
         "https://www.mmojugg.com/news/poe2-item-quality-mastery-guide-2025.html"
       ],
       "wiki_desc": "Improves the quality of a flask",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Glassblowers_Bauble",
+      "poe2db_metadata": "CurrencyFlaskQuality",
+      "poe2db_effect": "提升藥劑的品質"
     },
     {
       "id": "catalyst",
@@ -270,7 +291,7 @@
       "id": "artificers-orb",
       "name_en": "Artificer's Orb",
       "name_cn": "工匠石",
-      "name_tw": "",
+      "name_tw": "巧匠石",
       "category": "special",
       "subtype": "加符文/魂核插槽",
       "deterministic": true,
@@ -297,13 +318,16 @@
         "https://game8.co/games/Path-of-Exile-2/archives/488769"
       ],
       "wiki_desc": "Adds an Augment Socket to a Martial Weapon, wand, staff or Armour",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Artificers_Orb",
+      "poe2db_metadata": "CurrencyAddEquipmentSocket",
+      "poe2db_effect": "加一個增幅插槽"
     },
     {
       "id": "vaal-orb-quality-nudge",
       "name_en": "Vaal Orb (quality-nudge outcome)",
       "name_cn": "瓦尔石(品质微调结果)",
-      "name_tw": "",
+      "name_tw": "瓦爾寶珠",
       "category": "special",
       "subtype": "腐化;法术武器/珠宝品质随机 ±",
       "deterministic": false,
@@ -329,7 +353,10 @@
         "https://maxroll.gg/poe2/resources/corruption-outcomes"
       ],
       "wiki_desc": "Modifies an item unpredictably and Corrupts it",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Vaal_Orb",
+      "poe2db_metadata": "CurrencyVaal",
+      "poe2db_effect": "機改造一件物品並使其汙染"
     },
     {
       "id": "idol-augment-type",
@@ -438,7 +465,10 @@
         "was_mechanic": "催化剂类品质通货,右键后左键点稀有/普通首饰(戒指/护身符)施加。作为 0.5.2 新增 Necrotic Catalyst(死灵催化剂)的精炼/升级变体,与基础 Necrotic 一样定向强化『Minion(随手/召唤物)』标签的词缀品质:每次施加按物品等级递增品质、上限 20%,以乘算方式放大匹配词缀数值(如『+召唤物技能等级』『召唤物增伤』)。精炼版为强化档,增益更高。仅从 Genesis Tree(创世之树,Breach 深渊 endgame)投入资源产出,不再从怪物掉落(0.5.2 起催化剂全部改为 Genesis Tree 获取)。",
         "was_effect": "给戒指/护身符上的 Minion 标签词缀增加最高 20% 品质,乘算放大其数值;精炼档增益高于基础 Necrotic Catalyst。",
         "issue": "现有 mechanic/effect 把作用对象写成首饰(戒指/护身符),但官方 tooltip 与 metadata_id(CurrencyJewelQualityMinion)明确作用于珠宝(jewel)。作用对象错误——jewel(珠宝)与 ring/amulet(首饰)是不同物品类型。此外 Necrotic Catalyst 强化 Minion 词缀,首饰上通常无 Minion 词缀,珠宝才是 Minion 词缀载体,进一步印证对象应为 jewel。"
-      }
+      },
+      "poe2db_slug": "Refined_Necrotic_Catalyst",
+      "poe2db_metadata": "JewelCatalystNecrotic",
+      "poe2db_effect": "附加品質以增強珠寶上的召喚物詞綴 取代其他品質類型"
     },
     {
       "id": "glassblowers-bauble-charm-tincture",
@@ -474,7 +504,10 @@
         "https://pathofexile2.wiki.fextralife.com/Glassblower's+Bauble"
       ],
       "wiki_desc": "Improves the quality of a flask",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Glassblowers_Bauble",
+      "poe2db_metadata": "CurrencyFlaskQuality",
+      "poe2db_effect": "提升藥劑的品質"
     },
     {
       "id": "gemcutters-prism",
@@ -504,7 +537,10 @@
         "https://boostmatch.gg/blog/poe-2/articles/poe-2-gemcutters-prism-farming-guide"
       ],
       "wiki_desc": "Improves the quality of a Skill Gem",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Gemcutters_Prism",
+      "poe2db_metadata": "CurrencyGemQuality",
+      "poe2db_effect": "技能寶石的品質"
     }
   ],
   "_verify": {

@@ -20,6 +20,12 @@
       "source": "poe2wiki MediaWiki API (action=query&prop=revisions, 官方 tooltip 原文)",
       "date": "2026-07-01",
       "note": "confidence=confirmed 者已与官方 tooltip(见条目 wiki_desc)核对一致;wiki_verified=no-wiki-page 者 wiki 无独立页(多为概览/聚合类),沿用原判,待 poe2db/游戏内核实。"
+    },
+    "poe2db_verified": {
+      "source": "poe2db.tw 台服官方详情页(繁体 tooltip + metadata_id)",
+      "date": "2026-07-01",
+      "fields": "name_tw / poe2db_metadata / poe2db_effect",
+      "note": "132 条主体通货已匹配 poe2db 官方详情;符文/魂核分类页结构特殊未纳入本轮;遗漏见 README。"
     }
   },
   "currencies": [
@@ -27,7 +33,7 @@
       "id": "omen-of-whittling",
       "name_en": "Omen of Whittling",
       "name_cn": "削切预兆",
-      "name_tw": "",
+      "name_tw": "削切之兆",
       "category": "omen",
       "subtype": "",
       "deterministic": false,
@@ -54,13 +60,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Chaos Orb will remove the lowest level modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Whittling",
+      "poe2db_metadata": "OmenOnChaosLowestLevelMod",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 混沌石會移除最低等級的詞綴"
     },
     {
       "id": "omen-of-sinistral-erasure",
       "name_en": "Omen of Sinistral Erasure",
       "name_cn": "左向抹除预兆",
-      "name_tw": "",
+      "name_tw": "左旋抺除之兆",
       "category": "omen",
       "subtype": "Sinistral/前缀",
       "deterministic": true,
@@ -86,13 +95,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Chaos Orb will remove only prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Erasure",
+      "poe2db_metadata": "OmenOnChaosPrefix",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 混沌石只會移除前綴"
     },
     {
       "id": "omen-of-dextral-erasure",
       "name_en": "Omen of Dextral Erasure",
       "name_cn": "右向抹除预兆",
-      "name_tw": "",
+      "name_tw": "右旋抺除之兆",
       "category": "omen",
       "subtype": "Dextral/后缀",
       "deterministic": true,
@@ -118,13 +130,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Chaos Orb will remove only suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Erasure",
+      "poe2db_metadata": "OmenOnChaosSuffix",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 混沌石只會移除後綴"
     },
     {
       "id": "omen-of-sinistral-exaltation",
       "name_en": "Omen of Sinistral Exaltation",
       "name_cn": "左向崇高预兆",
-      "name_tw": "",
+      "name_tw": "左旋提升之兆",
       "category": "omen",
       "subtype": "Sinistral/前缀",
       "deterministic": true,
@@ -150,13 +165,16 @@
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
       "wiki_desc": "While this item is active in your inventory your next Exalted Orb will add only prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Exaltation",
+      "poe2db_metadata": "OmenOnExaltAddPrefixes",
+      "poe2db_effect": "此物品在你的背包內啟動時，你的下一個 崇高石只會附加前綴"
     },
     {
       "id": "omen-of-dextral-exaltation",
       "name_en": "Omen of Dextral Exaltation",
       "name_cn": "右向崇高预兆",
-      "name_tw": "",
+      "name_tw": "右旋提升之兆",
       "category": "omen",
       "subtype": "Dextral/后缀",
       "deterministic": true,
@@ -182,13 +200,16 @@
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
       "wiki_desc": "While this item is active in your inventory your next Exalted Orb will add only suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Exaltation",
+      "poe2db_metadata": "OmenOnExaltAddSuffixes",
+      "poe2db_effect": "此物品在你的背包內啟動時，你的下一個 崇高石只會附加後綴"
     },
     {
       "id": "omen-of-greater-exaltation",
       "name_en": "Omen of Greater Exaltation",
       "name_cn": "强效崇高预兆",
-      "name_tw": "",
+      "name_tw": "大幅提升之兆",
       "category": "omen",
       "subtype": "Greater/双词",
       "deterministic": true,
@@ -213,13 +234,16 @@
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
       "wiki_desc": "While this item is active in your inventory your next Exalted Orb will add two random modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Greater_Exaltation",
+      "poe2db_metadata": "OmenOnExaltAddTwoMods",
+      "poe2db_effect": "此物品在你的背包內啟動時，你的下一個 崇高石會附加兩個隨機詞綴"
     },
     {
       "id": "omen-of-homogenising-exaltation",
       "name_en": "Omen of Homogenising Exaltation",
       "name_cn": "同化崇高预兆",
-      "name_tw": "",
+      "name_tw": "均勻喜悅之兆",
       "category": "omen",
       "subtype": "Homogenising/同 Tag",
       "deterministic": false,
@@ -246,13 +270,16 @@
         "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes"
       ],
       "wiki_desc": "While this item is active in your inventory your next Exalted Orb will add a Modifier of the same type as an existing Modifier on the Item",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Homogenising_Exaltation",
+      "poe2db_metadata": "OmenOnExaltAddExistingModType",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 崇高石會增加一個與該物品上現有的詞綴相同 種類的詞綴"
     },
     {
       "id": "omen-of-sinistral-annulment",
       "name_en": "Omen of Sinistral Annulment",
       "name_cn": "左向湮灭预兆",
-      "name_tw": "",
+      "name_tw": "左旋廢止之兆",
       "category": "omen",
       "subtype": "Sinistral/前缀",
       "deterministic": true,
@@ -278,13 +305,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Annulment will remove only prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Annulment",
+      "poe2db_metadata": "OmenOnAnnulRemovePrefixes",
+      "poe2db_effect": "此物品在你的背包內啟動時，你的下一個 無效石只會移除前綴。"
     },
     {
       "id": "omen-of-dextral-annulment",
       "name_en": "Omen of Dextral Annulment",
       "name_cn": "右向湮灭预兆",
-      "name_tw": "",
+      "name_tw": "右旋廢止之兆",
       "category": "omen",
       "subtype": "Dextral/后缀",
       "deterministic": true,
@@ -310,13 +340,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Annulment will remove only suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Annulment",
+      "poe2db_metadata": "OmenOnAnnulRemoveSuffixes",
+      "poe2db_effect": "此物品在你的背包內啟動時，你的下一個 無效石只會移除後綴。"
     },
     {
       "id": "omen-of-greater-annulment",
       "name_en": "Omen of Greater Annulment",
       "name_cn": "强效湮灭预兆",
-      "name_tw": "",
+      "name_tw": "大幅廢止之兆",
       "category": "omen",
       "subtype": "Greater/双词",
       "deterministic": true,
@@ -341,13 +374,16 @@
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Annulment will remove two modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Greater_Annulment",
+      "poe2db_metadata": "OmenOnAnnulRemoveTwoMods",
+      "poe2db_effect": "此物品在你的背包內啟動時，你的下一個 無效石會移除兩個詞綴"
     },
     {
       "id": "omen-of-sinistral-coronation",
       "name_en": "Omen of Sinistral Coronation",
       "name_cn": "左向加冕预兆",
-      "name_tw": "",
+      "name_tw": "左旋加冕之兆",
       "category": "omen",
       "subtype": "Sinistral/前缀",
       "deterministic": true,
@@ -372,13 +408,16 @@
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Regal Orb will add only prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Coronation",
+      "poe2db_metadata": "OmenOnRegalPrefix",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 富豪石只會附加前綴"
     },
     {
       "id": "omen-of-dextral-coronation",
       "name_en": "Omen of Dextral Coronation",
       "name_cn": "右向加冕预兆",
-      "name_tw": "",
+      "name_tw": "右旋加冕之兆",
       "category": "omen",
       "subtype": "Dextral/后缀",
       "deterministic": true,
@@ -403,13 +442,16 @@
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Regal Orb will add only suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Coronation",
+      "poe2db_metadata": "OmenOnRegalSuffix",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 富豪石只會附加後綴"
     },
     {
       "id": "omen-of-homogenising-coronation",
       "name_en": "Omen of Homogenising Coronation",
       "name_cn": "同化加冕预兆",
-      "name_tw": "",
+      "name_tw": "均勻加冕之兆",
       "category": "omen",
       "subtype": "Homogenising/同 Tag",
       "deterministic": false,
@@ -435,13 +477,16 @@
         "https://www.sportskeeda.com/mmo/path-exile-2-0-5-4-patch-notes"
       ],
       "wiki_desc": "While this item is active in your inventory your next Regal Orb will add a Modifier of the same type as an existing Modifier on the Item",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Homogenising_Coronation",
+      "poe2db_metadata": "OmenOnRegalAddExistingModType",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 富豪石會增加一個與該物品上現有的詞綴相同 種類的詞綴"
     },
     {
       "id": "omen-of-sinistral-alchemy",
       "name_en": "Omen of Sinistral Alchemy",
       "name_cn": "左向点金预兆",
-      "name_tw": "",
+      "name_tw": "左旋煉金之兆",
       "category": "omen",
       "subtype": "Sinistral/前缀",
       "deterministic": true,
@@ -466,13 +511,16 @@
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Alchemy will result in the maximum number of prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Alchemy",
+      "poe2db_metadata": "OmenOnAlchemyMaximumPrefixes",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 煉金石會造成最大數量的前綴"
     },
     {
       "id": "omen-of-dextral-alchemy",
       "name_en": "Omen of Dextral Alchemy",
       "name_cn": "右向点金预兆",
-      "name_tw": "",
+      "name_tw": "右旋煉金之兆",
       "category": "omen",
       "subtype": "Dextral/后缀",
       "deterministic": true,
@@ -497,13 +545,16 @@
         "https://odealo.com/articles/path-of-exile-2-list-of-omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Alchemy will result in the maximum number of suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Alchemy",
+      "poe2db_metadata": "OmenOnAlchemyMaximumSuffixes",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 煉金石會造成最大數量的後綴"
     },
     {
       "id": "omen-of-sinistral-crystallisation",
       "name_en": "Omen of Sinistral Crystallisation",
       "name_cn": "左向结晶预兆",
-      "name_tw": "",
+      "name_tw": "左旋結晶之兆",
       "category": "omen",
       "subtype": "Sinistral/前缀",
       "deterministic": true,
@@ -531,13 +582,16 @@
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
       "wiki_desc": "While this item is active in your inventory your next Perfect or Corrupted Essence will remove only Prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Crystallisation",
+      "poe2db_metadata": "OmenOnPerfectEssencePrefix",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 熔劑、完美或腐化精髓只會移除前綴"
     },
     {
       "id": "omen-of-dextral-crystallisation",
       "name_en": "Omen of Dextral Crystallisation",
       "name_cn": "右向结晶预兆",
-      "name_tw": "",
+      "name_tw": "右旋結晶之兆",
       "category": "omen",
       "subtype": "Dextral/后缀",
       "deterministic": true,
@@ -565,13 +619,16 @@
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
       "wiki_desc": "While this item is active in your inventory your next Perfect or Corrupted Essence will remove only Suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Crystallisation",
+      "poe2db_metadata": "OmenOnPerfectEssenceSuffix",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 熔劑、完美或腐化精髓只會移除後綴"
     },
     {
       "id": "omen-of-the-blessed",
       "name_en": "Omen of the Blessed",
       "name_cn": "受福预兆",
-      "name_tw": "",
+      "name_tw": "祝福之兆",
       "category": "omen",
       "subtype": "Divine/固有词",
       "deterministic": true,
@@ -597,13 +654,16 @@
         "https://mobalytics.gg/poe-2/guides/omen-crafting"
       ],
       "wiki_desc": "While this item is active in your inventory your next Divine Orb will only reroll Implicit Modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Blessed",
+      "poe2db_metadata": "OmenOnDivineRerollImplicits",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 神聖石只會重骰固定詞綴"
     },
     {
       "id": "omen-of-sanctification",
       "name_en": "Omen of Sanctification",
       "name_cn": "圣化预兆",
-      "name_tw": "",
+      "name_tw": "聖化之兆",
       "category": "omen",
       "subtype": "Divine/圣化",
       "deterministic": false,
@@ -628,13 +688,16 @@
         "https://www.poe2wiki.net/wiki/Omen_of_Sanctification"
       ],
       "wiki_desc": "While this item is active in your inventory your next Divine Orb used on a Rare item will Sanctify it",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sanctification",
+      "poe2db_metadata": "OmenOnDivineSanctify",
+      "poe2db_effect": "此物品在你的背包中生效時，你對稀有物品使用的下一個 神聖石會使其聖化"
     },
     {
       "id": "omen-of-corruption",
       "name_en": "Omen of Corruption",
       "name_cn": "腐化预兆",
-      "name_tw": "",
+      "name_tw": "腐化之兆",
       "category": "omen",
       "subtype": "Vaal/去 No-Change",
       "deterministic": false,
@@ -660,13 +723,16 @@
         "https://maxroll.gg/poe2/resources/corruption-outcomes"
       ],
       "wiki_desc": "While this item is active in your inventory your next Vaal Orb will always result in change",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Corruption",
+      "poe2db_metadata": "OmenOnVaalRemoveDoNothingOutcome",
+      "poe2db_effect": "此物品在你的背包裡啟動時，你的下一個 瓦爾寶珠必定造成改變"
     },
     {
       "id": "omen-of-chance",
       "name_en": "Omen of Chance",
       "name_cn": "机运预兆",
-      "name_tw": "",
+      "name_tw": "機會之兆",
       "category": "omen",
       "subtype": "Chance/防销毁",
       "deterministic": true,
@@ -692,13 +758,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Chance will not destroy the Item",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Chance",
+      "poe2db_metadata": "OmenOnChanceNotDestroy",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 機會石不會摧毀物品"
     },
     {
       "id": "omen-of-the-ancients",
       "name_en": "Omen of the Ancients",
       "name_cn": "远古预兆",
-      "name_tw": "",
+      "name_tw": "遠古之兆",
       "category": "omen",
       "subtype": "Chance/保底暗金",
       "deterministic": true,
@@ -723,13 +792,16 @@
         "https://www.mmojugg.com/item/poe2/2237/Omen-of-Chance"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Chance will upgrade the Item to a random Unique of the same Item Class",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Ancients",
+      "poe2db_metadata": "OmenOnChanceAncientOrb",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 機會石會將物品升級為一個相同物品種類的 隨機傳奇物品"
     },
     {
       "id": "omen-of-sinistral-necromancy",
       "name_en": "Omen of Sinistral Necromancy",
       "name_cn": "左向亡灵术预兆",
-      "name_tw": "",
+      "name_tw": "左旋死靈術之兆",
       "category": "omen",
       "subtype": "Sinistral/前缀",
       "deterministic": true,
@@ -755,13 +827,16 @@
         "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
       ],
       "wiki_desc": "While this item is active in your inventory your next Desecration attempt will add only prefix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Sinistral_Necromancy",
+      "poe2db_metadata": "OmenOnAbyssAddPrefixes",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次 褻瀆只會賦予前綴"
     },
     {
       "id": "omen-of-dextral-necromancy",
       "name_en": "Omen of Dextral Necromancy",
       "name_cn": "右向亡灵术预兆",
-      "name_tw": "",
+      "name_tw": "右旋死靈術之兆",
       "category": "omen",
       "subtype": "Dextral/后缀",
       "deterministic": true,
@@ -786,13 +861,16 @@
         "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
       ],
       "wiki_desc": "While this item is active in your inventory your next Desecration attempt will add only suffix modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Dextral_Necromancy",
+      "poe2db_metadata": "OmenOnAbyssAddSuffixes",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次 褻瀆只會賦予後綴"
     },
     {
       "id": "omen-of-the-sovereign",
       "name_en": "Omen of the Sovereign",
       "name_cn": "君主预兆",
-      "name_tw": "",
+      "name_tw": "領主之兆",
       "category": "omen",
       "subtype": "Ulaman/攻击池",
       "deterministic": true,
@@ -818,13 +896,16 @@
         "https://conquestcapped.com/guides/path-of-exile-2/poe-2-abyss-guide/"
       ],
       "wiki_desc": "While this item is active in your inventory your next Weapon or Jewellery Desecration attempt will guarantee a random Ulaman modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Sovereign",
+      "poe2db_metadata": "OmenOnAbyssGuarenteeLichTypeMod1",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次武器或飾品 褻瀆時必定會賦予一個隨機烏拉曼詞綴"
     },
     {
       "id": "omen-of-the-liege",
       "name_en": "Omen of the Liege",
       "name_cn": "领主预兆",
-      "name_tw": "",
+      "name_tw": "諸侯之兆",
       "category": "omen",
       "subtype": "Amanamu/防御池",
       "deterministic": true,
@@ -850,13 +931,16 @@
         "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
       ],
       "wiki_desc": "While this item is active in your inventory your next Weapon or Jewellery Desecration attempt will guarantee a random Amanamu modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Liege",
+      "poe2db_metadata": "OmenOnAbyssGuarenteeLichTypeMod2",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次武器或飾品 褻瀆時必定會賦予一個隨機阿姆那姆詞綴"
     },
     {
       "id": "omen-of-the-blackblooded",
       "name_en": "Omen of the Blackblooded",
       "name_cn": "黑血预兆",
-      "name_tw": "",
+      "name_tw": "黑血者之兆",
       "category": "omen",
       "subtype": "Kurgal/异常池",
       "deterministic": true,
@@ -882,13 +966,16 @@
         "https://vulkk.com/2025/09/05/path-of-exile-2-desecration-crafting-guide/"
       ],
       "wiki_desc": "While this item is active in your inventory your next Weapon or Jewellery Desecration attempt will guarantee a random Kurgal modifier",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Blackblooded",
+      "poe2db_metadata": "OmenOnAbyssGuarenteeLichTypeMod3",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次武器或飾品 褻瀆時必定會賦予一個隨機柯戈詞綴"
     },
     {
       "id": "omen-of-light",
       "name_en": "Omen of Light",
       "name_cn": "光明预兆",
-      "name_tw": "",
+      "name_tw": "光明之兆",
       "category": "omen",
       "subtype": "亵渎/定点湮灭",
       "deterministic": true,
@@ -915,13 +1002,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory your next Orb of Annulment will remove only Desecrated modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Light",
+      "poe2db_metadata": "OmenOnAnnulRemoveAbyssMod",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 無效石只會移除褻瀆詞綴"
     },
     {
       "id": "omen-of-putrefaction",
       "name_en": "Omen of Putrefaction",
       "name_cn": "腐坏预兆",
-      "name_tw": "",
+      "name_tw": "腐敗之兆",
       "category": "omen",
       "subtype": "亵渎/全替换+腐化",
       "deterministic": true,
@@ -947,13 +1037,16 @@
         "https://www.poe2wiki.net/wiki/Omen_of_Putrefaction"
       ],
       "wiki_desc": "While this item is active in your inventory your next Desecration attempt will replace all modifiers on the item creating an item with up to 6 Unrevealed modifiers and Corrupting the item",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Putrefaction",
+      "poe2db_metadata": "OmenOnAbyssVeilAllAndCorrupt",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一次 褻瀆必定會取代物品上的所有詞綴， 創造一個最多 6 個褻瀆詞綴的物品，並汙染該物品"
     },
     {
       "id": "omen-of-abyssal-echoes",
       "name_en": "Omen of Abyssal Echoes",
       "name_cn": "深渊回响预兆",
-      "name_tw": "",
+      "name_tw": "深淵迴響之兆",
       "category": "omen",
       "subtype": "亵渎/揭示重 roll",
       "deterministic": true,
@@ -979,7 +1072,10 @@
         "https://www.mmojugg.com/item/poe2/2237/Omen-of-Abyssal-Echoes"
       ],
       "wiki_desc": "While this item is active in your inventory the next time you reveal Desecrated modifiers you can reroll the options once",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Abyssal_Echoes",
+      "poe2db_metadata": "OmenOnAbyssRerollOptions",
+      "poe2db_effect": "此物品在你的背包中生效時， 你下一次揭露褻瀆詞綴可重骰一次"
     },
     {
       "id": "omen-of-desecration",
@@ -1015,7 +1111,7 @@
       "id": "omen-of-amelioration",
       "name_en": "Omen of Amelioration",
       "name_cn": "改善预兆",
-      "name_tw": "",
+      "name_tw": "改善之兆",
       "category": "omen",
       "subtype": "utility/死亡经验保护",
       "deterministic": true,
@@ -1038,13 +1134,16 @@
         "https://timesaver.gg/blog/poe2-omens-guide"
       ],
       "wiki_desc": "While this item is active in your inventory will prevent 75% of Experience loss when you die",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Amelioration",
+      "poe2db_metadata": "OmenOnDeathPreventExpLoss",
+      "poe2db_effect": "此物品在你的背包裡啟動時，在你死亡時 可預防 75% 的經驗值損失"
     },
     {
       "id": "omen-of-resurgence",
       "name_en": "Omen of Resurgence",
       "name_cn": "复苏预兆",
-      "name_tw": "",
+      "name_tw": "復興之兆",
       "category": "omen",
       "subtype": "utility/低血恢复",
       "deterministic": true,
@@ -1067,13 +1166,16 @@
         "https://timesaver.gg/blog/poe2-omens-guide"
       ],
       "wiki_desc": "While this item is active in your inventory fully recover your Life, Mana and Energy Shield when you reach Low Life",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Resurgence",
+      "poe2db_metadata": "OmenOnLowLifeFullyHeal",
+      "poe2db_effect": "此物品在你的背包裡啟動時， 在你達到貧血狀態時，就會完全恢復你的生命、魔力和能量護盾"
     },
     {
       "id": "omen-of-refreshment",
       "name_en": "Omen of Refreshment",
       "name_cn": "焕新预兆",
-      "name_tw": "",
+      "name_tw": "刷新之兆",
       "category": "omen",
       "subtype": "utility/低血回充能",
       "deterministic": true,
@@ -1096,13 +1198,16 @@
         "https://timesaver.gg/blog/poe2-omens-guide"
       ],
       "wiki_desc": "While this item is active in your inventory will fully recover your flask and charm charges when you reach Low Life",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Refreshment",
+      "poe2db_metadata": "OmenOnLowLifeRecoverCharges",
+      "poe2db_effect": "此物品在你的背包裡啟動時， 在你達到貧血狀態時，就會完全恢復你的藥劑和護符充能"
     },
     {
       "id": "omen-of-the-hunt",
       "name_en": "Omen of the Hunt",
       "name_cn": "狩猎预兆",
-      "name_tw": "",
+      "name_tw": "狩獵之兆",
       "category": "omen",
       "subtype": "utility/Azmeri 灵魂",
       "deterministic": true,
@@ -1124,13 +1229,16 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory the next Possessed monster you kill will release its Azmeri Spirit",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_the_Hunt",
+      "poe2db_metadata": "OmenTormentedMonsterReleased",
+      "poe2db_effect": "當這個物品在背包中生效時，你擊殺的下一個 受附身怪物會釋放阿茲莫里魂靈"
     },
     {
       "id": "omen-of-secret-compartments",
       "name_en": "Omen of Secret Compartments",
       "name_cn": "暗格预兆",
-      "name_tw": "",
+      "name_tw": "密室之兆",
       "category": "omen",
       "subtype": "utility/宝箱重开",
       "deterministic": true,
@@ -1152,7 +1260,10 @@
         "https://dadsofexile.com/omens"
       ],
       "wiki_desc": "While this item is active in your inventory the next Strongbox you click on will be reopenable",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Secret_Compartments",
+      "poe2db_metadata": "OmenStrongboxOpenableAgain",
+      "poe2db_effect": "當這個物品在背包中生效時，你點擊的下一個 保險箱可重新開啟"
     },
     {
       "id": "omen-of-chaotic-rarity",
@@ -1187,7 +1298,11 @@
         "https://timesaver.gg/blog/poe2-omens-guide"
       ],
       "wiki_desc": "While this item is active in your inventory your next Chaos Orb will replace all Modifiers on a Waystone with Modifiers that do not grant Item Rarity",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Chaotic_Rarity",
+      "poe2db_metadata": "OmenOnChaosMapItemRarity",
+      "poe2db_effect": "混沌稀有度之兆 - 流亡2編年史, Path of Exile Wiki tw",
+      "name_tw": "混沌稀有度之兆"
     },
     {
       "id": "omen-of-chaotic-quantity",
@@ -1222,7 +1337,11 @@
         "https://timesaver.gg/blog/poe2-omens-guide"
       ],
       "wiki_desc": "While this item is active in your inventory your next Chaos Orb will replace all Modifiers on a Waystone with Modifiers that do not grant Pack Size",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Chaotic_Quantity",
+      "poe2db_metadata": "OmenOnChaosMapPackSize",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 混沌石會以不賦予怪物群大小的詞綴 取代一個換界石上的全部詞綴",
+      "name_tw": "混沌數量之兆"
     },
     {
       "id": "omen-of-chaotic-monsters",
@@ -1257,7 +1376,11 @@
         "https://domistae.github.io/poe2-leveling/poe2_crafting_codex.html"
       ],
       "wiki_desc": "While this item is active in your inventory your next Chaos Orb will replace all Modifiers on a Waystone with Modifiers that do not grant Monster Rarity",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Omen_of_Chaotic_Monsters",
+      "poe2db_metadata": "OmenOnChaosMapMonsterRarity",
+      "poe2db_effect": "此物品在你的背包中生效時，你的下一個 混沌石會以不賦予稀有和魔法怪物的詞綴 取代一個換界石上的全部詞綴",
+      "name_tw": "混沌怪物之兆"
     },
     {
       "id": "altered-collarbone",
@@ -1294,7 +1417,10 @@
         "https://pathofexile2.wiki.fextralife.com/Genesis+Tree+Crafting+Guide"
       ],
       "wiki_desc": "Desecrates a Rare Amulet, Ring or Belt with a chance for otherworldly modifiers",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Altered_Collarbone",
+      "poe2db_metadata": "BreachDesecration",
+      "poe2db_effect": "褻瀆一件稀有項鍊、戒指或腰帶 有機率獲得異界詞綴"
     }
   ],
   "_verify": {

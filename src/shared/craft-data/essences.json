@@ -22,6 +22,12 @@
       "source": "poe2wiki MediaWiki API (action=query&prop=revisions, 官方 tooltip 原文)",
       "date": "2026-07-01",
       "note": "confidence=confirmed 者已与官方 tooltip(见条目 wiki_desc)核对一致;wiki_verified=no-wiki-page 者 wiki 无独立页(多为概览/聚合类),沿用原判,待 poe2db/游戏内核实。"
+    },
+    "poe2db_verified": {
+      "source": "poe2db.tw 台服官方详情页(繁体 tooltip + metadata_id)",
+      "date": "2026-07-01",
+      "fields": "name_tw / poe2db_metadata / poe2db_effect",
+      "note": "132 条主体通货已匹配 poe2db 官方详情;符文/魂核分类页结构特殊未纳入本轮;遗漏见 README。"
     }
   },
   "currencies": [
@@ -57,7 +63,10 @@
         "https://timesaver.gg/blog/poe2-0-5-crafting-guide",
         "https://mobalytics.gg/poe-2/guides/essences"
       ],
-      "wiki_verified": "no-wiki-page"
+      "wiki_verified": "no-wiki-page",
+      "poe2db_slug": "Essence",
+      "poe2db_metadata": "Essence",
+      "poe2db_effect": "被困在結晶腐化中的強大怪物。 解放這些怪物後可以將其擊敗，使其掉落可以用來修改裝備的精髓。 擁有精隨的怪物會根據其擁有的類型獲得一條額外詞綴。"
     },
     {
       "id": "essence-lesser-tier",
@@ -109,7 +118,10 @@
       "sources": [
         "https://poe2db.tw/us/Essence"
       ],
-      "wiki_verified": "no-wiki-page"
+      "wiki_verified": "no-wiki-page",
+      "poe2db_slug": "Essence",
+      "poe2db_metadata": "Essence",
+      "poe2db_effect": "被困在結晶腐化中的強大怪物。 解放這些怪物後可以將其擊敗，使其掉落可以用來修改裝備的精髓。 擁有精隨的怪物會根據其擁有的類型獲得一條額外詞綴。"
     },
     {
       "id": "essence-greater-tier",
@@ -198,7 +210,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Belt, Body Armour, Helmet or Shield: +(85-99) to maximum Life Amulet, Boots, Gloves or Ring: +(70-84) to maximum Life",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_the_Body",
+      "poe2db_metadata": "LifeEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-the-mind",
@@ -230,7 +245,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Belt, Boots, Gloves or Helmet: +(65-79) to maximum Mana Jewellery: +(80-89) to maximum Mana",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_the_Mind",
+      "poe2db_metadata": "ManaEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-enhancement",
@@ -259,13 +277,16 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Armour: (56-67)% increased Armour, Evasion and Energy Shield",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Enhancement",
+      "poe2db_metadata": "DefencesEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-battle",
       "name_en": "Essence of Battle (Physical)",
       "name_cn": "战斗精髓(物理)",
-      "name_tw": "戰鬥精華(物理)",
+      "name_tw": "戰鬥精華",
       "category": "essence",
       "deterministic": true,
       "rarity_pre": [
@@ -292,7 +313,10 @@
         "was_mechanic": "武器物理伤害系精髓(前缀)。Lesser/Normal/Greater 给武器加固定物理伤害区间(单手/双手不同)。Perfect 给『获得 15-20%(单手)/25-33%(双手)伤害转化为额外物理伤害』。前缀。",
         "was_effect": "武器加物理伤害;Perfect=15-33% 额外物理伤害转化(前缀)",
         "issue": "官方 tooltip 与 metadata_id(CurrencyEssenceAttack)显示此精髓保证词是『Martial Weapon: +(124-167) to Accuracy Rating』(命中值),而现有 mechanic/effect 写成『武器物理伤害系精髓,加固定物理伤害区间,Perfect=额外物理伤害转化』。物理伤害实际是 Essence of Abrasion(CurrencyEssencePhysical)的作用,此处把作用对象/词缀类型写错。"
-      }
+      },
+      "poe2db_slug": "Essence_of_Battle",
+      "poe2db_metadata": "AttackEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-flames",
@@ -320,7 +344,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier One Handed Melee Weapon or Bow: Adds (20-24) to (32-37) Fire Damage Two Handed Melee Weapon or Crossbow: Adds (30-37) to (45-56) Fire Damage",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Flames",
+      "poe2db_metadata": "FireEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-ice",
@@ -348,7 +375,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier One Handed Melee Weapon or Bow: Adds (17-20) to (26-32) Cold Damage Two Handed Melee Weapon or Crossbow: Adds (25-30) to (38-46) Cold Damage",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Ice",
+      "poe2db_metadata": "ColdEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-electricity",
@@ -376,7 +406,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier One Handed Melee Weapon or Bow: Adds (1-3) to (55-60) Lightning Damage Two Handed Melee Weapon or Crossbow: Adds (1-4) to (80-88) Lightning Damage",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Electricity",
+      "poe2db_metadata": "LightningEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-ruin",
@@ -405,7 +438,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Armour, Belt or Jewellery: +(8-11)% to Chaos Resistance",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Ruin",
+      "poe2db_metadata": "ChaosEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-the-infinite",
@@ -440,7 +476,10 @@
         "was_mechanic": "命中系精髓(后缀)。低-高阶给武器/手套/箭袋加『+命中值』。Perfect 给单手武器『+2 全攻击技能等级』/双手『+3』这一 Perfect 专属词。",
         "was_effect": "+命中值;Perfect 武器=+2/+3 全攻击技能等级",
         "issue": "官方 tooltip 与 metadata_id(CurrencyEssenceAttribute)显示此精髓保证词是『Equipment: +(17-20) to Strength, Dexterity or Intelligence』(全属性),而现有 mechanic/effect 写成『命中系精髓...+命中值,Perfect=+2/+3 全攻击技能等级』。命中值实际是 Essence of Battle(CurrencyEssenceAttack)。此处作用对象/词缀类型写反。"
-      }
+      },
+      "poe2db_slug": "Essence_of_the_Infinite",
+      "poe2db_metadata": "AttributeEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-sorcery",
@@ -471,7 +510,10 @@
         "https://mobalytics.gg/poe-2/guides/essences"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Focus or Wand: (55-64)% increased Spell Damage Staff: (109-128)% increased Spell Damage",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Sorcery",
+      "poe2db_metadata": "CasterEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-haste",
@@ -499,7 +541,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Melee Weapon: (17-19)% increased Attack Speed Bow or Crossbow: (11-13)% increased Attack Speed",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Haste",
+      "poe2db_metadata": "SpeedEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-alacrity",
@@ -529,7 +574,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Focus or Wand: (17-20)% increased Cast Speed Staff: (26-31)% increased Cast Speed",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Alacrity",
+      "poe2db_metadata": "SpeedCasterEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-fire-resistance",
@@ -559,7 +607,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Armour, Belt or Jewellery: +(21-25)% to Fire Resistance",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Insulation",
+      "poe2db_metadata": "FireResistanceEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-cold-resistance",
@@ -589,7 +640,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Armour, Belt or Jewellery: +(21-25)% to Cold Resistance",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Thawing",
+      "poe2db_metadata": "ColdResistanceEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-lightning-resistance",
@@ -619,7 +673,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Armour, Belt or Jewellery: +(21-25)% to Lightning Resistance",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Grounding",
+      "poe2db_metadata": "LightningResistanceEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-opulence",
@@ -648,7 +705,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Boots, Gloves, Helmet or Jewellery: (11-14)% increased Rarity of Items found",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Opulence",
+      "poe2db_metadata": "RarityResistanceEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-command",
@@ -676,7 +736,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Sceptre: Allies in your Presence deal (55-64)% increased Damage",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Command",
+      "poe2db_metadata": "AllyEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-seeking",
@@ -705,7 +768,10 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Martial Weapon: +(2.11-2.7)% to Critical Hit Chance Focus or Wand: (40-46)% increased Critical Hit Chance for Spells Staff: (60-69)% increased Critical Hit Chance for Spells",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Seeking",
+      "poe2db_metadata": "CriticalEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
     },
     {
       "id": "essence-of-hysteria",
@@ -738,7 +804,10 @@
         "https://www.poe2wiki.net/wiki/Essence"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new guaranteed modifier Helmet: +1 to Level of all Minion Skills Body Armour: (64-97) to (98-145) Physical Thorns damage Gloves: (25-29)% increased Critical Damage Bonus Boots: 30% increased Movement Speed Ring: (50-59)% increased Mana Regeneration Rate Amulet: (19-21)% of Damage taken Recouped as Life Belt: +(254-304) to Stun Threshold Shield: (20-24)% increased Block chance Quiver: (43-50)% increased Damage with Bow Skills Focus: (20-23)% increased Energy Shield Recharge Rate",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Hysteria",
+      "poe2db_metadata": "CorruptedEssenceHysteria",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴"
     },
     {
       "id": "essence-of-delirium",
@@ -771,7 +840,10 @@
         "https://mobalytics.gg/poe-2/guides/essences"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new guaranteed modifier Body Armour: Allocates a random Notable Passive Skill",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Delirium",
+      "poe2db_metadata": "CorruptedEssenceDelirium",
+      "poe2db_effect": "阿德爾的符文 v0.5"
     },
     {
       "id": "essence-of-horror",
@@ -805,7 +877,10 @@
         "https://mobalytics.gg/poe-2/guides/essences"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new guaranteed modifier Gloves or Boots: 60% increased effect of Socketed Augment Items",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Horror",
+      "poe2db_metadata": "CorruptedEssenceHorror",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴"
     },
     {
       "id": "essence-of-insanity",
@@ -838,7 +913,10 @@
         "https://mobalytics.gg/poe-2/guides/essences"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new guaranteed modifier Belt: On Corruption, Item gains two Enchantments",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Insanity",
+      "poe2db_metadata": "CorruptedEssenceInsanity",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴"
     },
     {
       "id": "essence-of-the-abyss",
@@ -872,7 +950,10 @@
         "https://mobalytics.gg/poe-2/guides/essences"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new guaranteed modifier Equipment: Mark of the Abyssal Lord",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_the_Abyss",
+      "poe2db_metadata": "AbyssalEssence",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴"
     },
     {
       "id": "essence-of-the-breach",
@@ -904,7 +985,10 @@
         "https://www.pathofexile.com/forum/view-thread/3961480"
       ],
       "wiki_desc": "Removes a random modifier and augments a Rare item with a new guaranteed modifier Jewellery: +20% to Maximum Quality",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_the_Breach",
+      "poe2db_metadata": "BreachEssence",
+      "poe2db_effect": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴"
     },
     {
       "id": "corrupted-essence-obtain-vaal",
@@ -970,7 +1054,11 @@
         "https://poe2db.tw/us/Essence"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier One Handed Melee Weapon or Bow: Adds (10-15) to (18-26) Physical Damage Two Handed Melee Weapon or Crossbow: Adds (14-21) to (25-37) Physical Damage",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Abrasion",
+      "poe2db_metadata": "PhysicalEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴",
+      "name_tw": "磨礪精髓"
     },
     {
       "id": "essence-of-thawing",
@@ -1000,7 +1088,11 @@
         "https://pathofexile2.wiki.fextralife.com/Essences"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Armour, Belt or Jewellery: +(21-25)% to Cold Resistance",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Thawing",
+      "poe2db_metadata": "ColdResistanceEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴",
+      "name_tw": "解凍精髓"
     },
     {
       "id": "essence-of-grounding",
@@ -1030,7 +1122,11 @@
         "https://pathofexile2.wiki.fextralife.com/Essences"
       ],
       "wiki_desc": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier Armour, Belt or Jewellery: +(21-25)% to Lightning Resistance",
-      "wiki_verified": "confirmed"
+      "wiki_verified": "confirmed",
+      "poe2db_slug": "Essence_of_Grounding",
+      "poe2db_metadata": "LightningResistanceEssence",
+      "poe2db_effect": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴",
+      "name_tw": "接地精髓"
     },
     {
       "id": "corrupted-essence-mechanic-overview",
