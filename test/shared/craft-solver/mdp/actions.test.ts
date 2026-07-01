@@ -54,18 +54,18 @@ describe('MDP 动作枚举(阶段②前半)', () => {
   it('完美精髓:rare + 有词 + 制造槽空 + 池覆盖目标', () => {
     const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })] })
     const ess: SolEssence[] = [{ statId: 'a', gen: 'suffix', essenceName: 'Perfect Essence of A', isPerfect: true, removes: true, family: 'A' }]
-    expect(kinds(s, t1, pools({ essence: ess }))).toContain('perfect-essence')
+    expect(kinds(s, t1, pools({ essence: ess }))).toContain('perfect-essence:suffix')
   })
 
   it('制造槽已用:无精髓', () => {
     const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })], craftedUsed: true })
     const ess: SolEssence[] = [{ statId: 'a', gen: 'suffix', essenceName: 'Perfect Essence of A', isPerfect: true, removes: true, family: 'A' }]
-    expect(kinds(s, t1, pools({ essence: ess }))).not.toContain('perfect-essence')
+    expect(kinds(s, t1, pools({ essence: ess }))).not.toContain('perfect-essence:suffix')
   })
 
   it('亵渎:rare + 亵渎槽空 + 有空槽 + 亵渎池覆盖', () => {
     const des: SolMod[] = [{ statId: 'a', family: 'A', gen: 'suffix', tier: 1, ilvl: 80, weight: 100 }]
-    expect(kinds(state({}), t1, pools({ desecrated: des }))).toContain('desecrate')
+    expect(kinds(state({}), t1, pools({ desecrated: des }))).toContain('desecrate:suffix')
   })
 
   it('goal(全命中)→ 无动作', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyAction, type MdpContext } from '@shared/craft-solver/mdp/transition'
-import { toAbstract, type AbstractState } from '@shared/craft-solver/mdp/state'
+import { toAbstract } from '@shared/craft-solver/mdp/state'
 import type { CraftAffixInstance, CraftItemState, CraftRoutePools, TargetAffixSpec, SolMod } from '@shared/craft-solver'
 
 let seq = 0
