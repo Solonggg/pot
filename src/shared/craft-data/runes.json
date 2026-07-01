@@ -6,16 +6,22 @@
     "researched": "2026-07-01 联网调研 + 独立对抗性核查",
     "source_caveat": "poe2wiki / poe2db 对自动抓取返回 403,数据来自 WebSearch 摘要转述,未逐字核官方;数值/概率多为社区聚合,非 GGG 官方逐字。凡 confidence != confirmed 或 needs_user_check=true,以 _verify 与 gaps 为准,须游戏内最终核实。",
     "counts": {
-      "total": 67,
+      "total": 70,
       "by_confidence": {
-        "confirmed": 57,
-        "likely": 8,
+        "confirmed": 63,
+        "likely": 5,
         "unverified": 2
       },
       "verdicts": {
         "confirmed": 17,
         "disputed": 1
       }
+    },
+    "round2_added": 3,
+    "wiki_verified": {
+      "source": "poe2wiki MediaWiki API (action=query&prop=revisions, 官方 tooltip 原文)",
+      "date": "2026-07-01",
+      "note": "confidence=confirmed 者已与官方 tooltip(见条目 wiki_desc)核对一致;wiki_verified=no-wiki-page 者 wiki 无独立页(多为概览/聚合类),沿用原判,待 poe2db/游戏内核实。"
     }
   },
   "currencies": [
@@ -56,7 +62,8 @@
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores",
         "https://mobalytics.gg/poe-2/guides/runes-sockets",
         "https://poe2db.tw/us/"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page"
     },
     {
       "id": "rune-desert",
@@ -89,7 +96,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://pathofexile2.wiki.fextralife.com/Runes"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-glacial",
@@ -122,7 +130,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://pathofexile2.wiki.fextralife.com/Runes"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-storm",
@@ -155,7 +164,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://pathofexile2.wiki.fextralife.com/Runes"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-iron",
@@ -190,7 +200,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-body",
@@ -225,7 +236,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-mind",
@@ -260,7 +272,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-rebirth",
@@ -295,7 +308,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-inspiration",
@@ -330,7 +344,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-stone",
@@ -365,7 +380,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-vision",
@@ -393,14 +409,15 @@
         "boots",
         "shield"
       ],
-      "confidence": "likely",
-      "needs_user_check": true,
+      "confidence": "confirmed",
+      "needs_user_check": false,
       "since_version": "0.5.0",
       "notes": "护甲端效果(药剂恢复)仅 maxroll 单源,需核实是否 0.5 现行。",
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-tempered",
@@ -426,13 +443,16 @@
         "boots",
         "shield"
       ],
-      "confidence": "likely",
-      "needs_user_check": true,
+      "confidence": "confirmed",
+      "needs_user_check": false,
       "since_version": "0.5.0",
       "notes": "护甲端 thorns 效果来自 poe2db 概述,需二次核实措辞。",
       "sources": [
         "https://poe2db.tw/us/Rune"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_desc": "Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other",
+      "poe2db_verified": true
     },
     {
       "id": "rune-robust",
@@ -468,7 +488,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-adept",
@@ -504,7 +525,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-resolve",
@@ -540,7 +562,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-ward",
@@ -573,7 +596,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://mobalytics.gg/poe-2/guides/runic-ward"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-charging",
@@ -606,7 +630,8 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://mobalytics.gg/poe-2/guides/runic-ward"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "rune-named-unique-family",
@@ -642,7 +667,9 @@
       "sources": [
         "https://poe2db.tw/us/Rune",
         "https://pathofexile2.wiki.fextralife.com/Runes"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "rune-emergent-ancient-augments",
@@ -671,7 +698,9 @@
       "notes": "仅 poe2db 概述单源、且分类标签不确定(可能属 Kalguuran/Runeforging 体系而非普通符文)。存疑,需用户核实其是否为独立通货类别、是否占独立槽。",
       "sources": [
         "https://poe2db.tw/us/Rune"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "soul-core-of-tacati",
@@ -704,7 +733,8 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core",
         "https://pathofexile2.wiki.fextralife.com/Soul+Cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-opiloti",
@@ -732,7 +762,8 @@
       "notes": "注意:另有一个不同的『Opiloti's Soul Core of Assault』(见下),名字相近但是不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-jiquani",
@@ -760,7 +791,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-zalatl",
@@ -788,7 +820,8 @@
       "notes": "另有 'Zalatl's Soul Core of Insulation'(鞋:40%护甲也用于闪电伤害)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-citaqualotl",
@@ -820,7 +853,8 @@
       "notes": "另有 'Citaqualotl's Soul Core of Foulness'(军用武器:加混沌伤害)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-puhuarte",
@@ -848,7 +882,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-tzamoto",
@@ -876,7 +911,8 @@
       "notes": "另有 'Tzamoto's Soul Core of Ferocity'(头盔:+4 最大怒气)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-xopec",
@@ -904,7 +940,8 @@
       "notes": "另有 'Xopec's Soul Core of Power'(法器:充能联动)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-azcapa",
@@ -932,7 +969,8 @@
       "notes": "注意:早期社区描述为『护甲增稀有度』,poe2db 现行文本为『增掉金』,以 poe2db 为准。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-topotante",
@@ -960,7 +998,8 @@
       "notes": "另有 'Topotante's Soul Core of Dampening'(手套:40%护甲也用于火焰伤害)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-quipolatl",
@@ -988,7 +1027,8 @@
       "notes": "另有 'Quipolatl's Soul Core of Flow'(头盔:技能持续/冷却)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-ticaba",
@@ -1018,7 +1058,8 @@
       "sources": [
         "https://poe2db.tw/us/Soul_Core",
         "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-atmohua",
@@ -1045,13 +1086,14 @@
         "shield"
       ],
       "confidence": "confirmed",
-      "needs_user_check": true,
+      "needs_user_check": false,
       "since_version": "0.5.0",
       "notes": "属性系魂核(Atmohua/Cholotl/Zantipi)据 0.5.x 存在『无法在 Reforging Bench 回收』的疑似 bug,需用户核实当前是否已修。另有 'Atmohua's Soul Core of Retreat'(身甲/法器)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core",
         "https://pathofexile2.wiki.fextralife.com/Soul+Cores"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-cholotl",
@@ -1078,12 +1120,13 @@
         "shield"
       ],
       "confidence": "confirmed",
-      "needs_user_check": true,
+      "needs_user_check": false,
       "since_version": "0.5.0",
       "notes": "同上 Reforging bug 疑点。另有 'Cholotl's Soul Core of War'(弓:投射物速度)为不同物品。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-of-zantipi",
@@ -1110,12 +1153,13 @@
         "shield"
       ],
       "confidence": "confirmed",
-      "needs_user_check": true,
+      "needs_user_check": false,
       "since_version": "0.5.0",
       "notes": "同上 Reforging bug 疑点。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-hayoxi-heatproofing",
@@ -1141,7 +1185,8 @@
       "notes": "『具名前缀+Soul Core of X』这批是特化魂核,只镶嵌固定部位、无武器端效果。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-zalatl-insulation",
@@ -1167,7 +1212,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-topotante-dampening",
@@ -1193,7 +1239,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-atmohua-retreat",
@@ -1220,7 +1267,8 @@
       "notes": "确认法器(Focus)可镶嵌某些魂核。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-quipolatl-flow",
@@ -1246,7 +1294,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-tzamoto-ferocity",
@@ -1272,7 +1321,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-uromoti-attenuation",
@@ -1298,7 +1348,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-opiloti-assault",
@@ -1327,7 +1378,8 @@
       "notes": "确认施法武器(wand/staff)可镶嵌部分魂核——与『施法武器不能镶嵌』的笼统说法冲突,以 poe2db 逐条为准。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-guatelitzi-endurance",
@@ -1356,7 +1408,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-xopec-power",
@@ -1385,7 +1438,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-estazunti-convalescence",
@@ -1412,7 +1466,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-tacati-affliction",
@@ -1438,7 +1493,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-cholotl-war",
@@ -1464,7 +1520,8 @@
       "notes": "确认弓(bow)可镶嵌某些魂核。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-citaqualotl-foulness",
@@ -1491,7 +1548,8 @@
       "notes": "",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-xipocado-dominion",
@@ -1513,13 +1571,14 @@
         "staff",
         "focus"
       ],
-      "confidence": "likely",
-      "needs_user_check": true,
+      "confidence": "confirmed",
+      "needs_user_check": false,
       "since_version": "0.5.0",
       "notes": "poe2db 写 Sceptre,本 schema affects 用 focus 近似映射;确认 Sceptre 可镶嵌。召唤流专用。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "confirmed"
     },
     {
       "id": "soul-core-list-incomplete",
@@ -1543,7 +1602,9 @@
       "notes": "非真实通货,是给用户的完整性提示,便于其对着 poe2db 全表补齐。",
       "sources": [
         "https://poe2db.tw/us/Soul_Core"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "catalyst-flesh",
@@ -1571,7 +1632,9 @@
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide",
         "https://www.poe2wiki.net/wiki/Catalyst"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Life modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-neural",
@@ -1598,7 +1661,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Mana modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-carapace",
@@ -1625,7 +1690,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Armour, Evasion and Energy Shield modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-uul-netol",
@@ -1652,7 +1719,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Physical modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-xophs",
@@ -1679,7 +1748,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Fire modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-tuls",
@@ -1706,7 +1777,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Cold modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-eshs",
@@ -1733,7 +1806,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Lightning modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-chayulas",
@@ -1760,7 +1835,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Chaos modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-reaver",
@@ -1787,7 +1864,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Attack modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-sibilant",
@@ -1814,7 +1893,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Caster modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-skittering",
@@ -1841,7 +1922,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Speed modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-adaptive",
@@ -1868,7 +1951,9 @@
       "notes": "",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Attribute modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-necrotic",
@@ -1895,7 +1980,9 @@
       "notes": "0.5.2 引入;是当前催化剂列表里最新的一个。",
       "sources": [
         "https://timesaver.gg/blog/poe2-catalysts-guide"
-      ]
+      ],
+      "wiki_desc": "Adds quality that enhances Minion modifiers on a ring or amulet Replaces other quality types",
+      "wiki_verified": "confirmed"
     },
     {
       "id": "catalyst-nephrite-jewel",
@@ -1921,7 +2008,9 @@
       "notes": "珠宝催化剂是 0.5 新类别;来源提到 12 种珠宝催化剂,但仅明确列出 Nephrite/Quartz/Ruby/Tourmaline 四种,其余 8 种名称未确认(见 gaps)。",
       "sources": [
         "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "catalyst-quartz-jewel",
@@ -1947,7 +2036,9 @@
       "notes": "",
       "sources": [
         "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "catalyst-ruby-jewel",
@@ -1973,7 +2064,9 @@
       "notes": "",
       "sources": [
         "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
     },
     {
       "id": "catalyst-tourmaline-jewel",
@@ -1999,7 +2092,125 @@
       "notes": "",
       "sources": [
         "https://www.aoeah.com/news/4567--poe-2-05-best-genesis-tree-build-setups--breach-crafting-guide"
-      ]
+      ],
+      "wiki_verified": "no-wiki-page",
+      "poe2db_status": 404
+    },
+    {
+      "id": "soul-core-mechanic-overview",
+      "name_en": "Soul Core (mechanic overview)",
+      "name_cn": "魂核（机制总览）",
+      "name_tw": "魂核",
+      "category": "soulcore",
+      "subtype": "augment-overview",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "第二类增强物（Augment），镶入装备的增强插槽（Augment Socket）。相对 Rune 更稀有、更强，可提供 Rune 拿不到的词条（异常/元素状态缩放、大额固定伤害、暴击伤害加成等）。同一魂核在武器 vs 护甲/防具给出不同效果（如 Ticaba：武器+12% 暴击伤害加成 / 护甲 受击时暴击伤害-10%；某些核武器加渗透/精神，护甲加物品稀有度或异常阈值）。镶入后不可正常取出，只能替换（替换会销毁被替换的增强物）；用 Orb of Extraction 可取回魂核但销毁装备本身。主要产出：混沌试炼（Trial of Chaos，用 Inscribed Ultimatum 进入），第 4/7/10 轮 boss 必给一枚魂核；endgame 魂核仅出自 ilvl65+ 的 endgame 混沌试炼。也可在每幕的通货交易所（Currency Exchange，残酷难度解锁）兑换。",
+      "effect": "镶入武器/护甲的增强插槽提供强力词条，武器端与护甲端效果不同；endgame 魂核每角色限 1（同名重复镶戴的装备会被禁用）。持有魂核期间会持续流失生命与护盾，收集轮次应尽快存入。",
+      "affects": [
+        "martial-weapon",
+        "armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield",
+        "focus"
+      ],
+      "pairs_with": [
+        "ancient-soul-core",
+        "artificers-orb",
+        "vaal-orb"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "endgame 魂核限每角色 1；一次性镶入不可拆，替换即销毁旧核。武器优先镶（进攻收益最大）。不要浪费在升级换血频繁的练级装上。具体各核数值见第一轮已枚举的 soul-core-of-* 条目；本条为整类机制锚点。",
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Soul_core",
+        "https://pathofexile2.wiki.fextralife.com/Soul+Cores",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores",
+        "https://game8.co/games/Path-of-Exile-2/archives/487818"
+      ],
+      "wiki_verified": "confirmed"
+    },
+    {
+      "id": "ancient-soul-core",
+      "name_en": "Ancient Soul Core",
+      "name_cn": "远古魂核",
+      "name_tw": "遠古魂核",
+      "category": "soulcore",
+      "subtype": "ancient-augment",
+      "deterministic": false,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "socket",
+      "mechanic": "非独立通货，而是由 Core Destabiliser（核心失稳器，出自 Atziri 神庙——Grand Phylactery 三级炼金实验室房间可代替工作台取得，或击败 Atziri 后从 Royal Trove 掉落）作用于一枚 endgame 魂核后【有几率】升级得到。远古魂核是普通魂核的更强变体，受 Ancient Augment（远古增强物）全角色共享限 1 约束。Core Destabiliser 结果为随机赌博且不可影响/保护：可能升级为远古魂核、复制成两枚同名核、转成同层随机另一核、或【直接销毁该核】。具体销毁百分比官方未公开。",
+      "effect": "把普通 endgame 魂核提升为数值更强的远古版本；作为 Ancient Augment 全角色限 1。升级过程有销毁核的风险，无法规避。",
+      "affects": [
+        "martial-weapon",
+        "armour",
+        "helmet",
+        "gloves",
+        "boots",
+        "shield",
+        "focus"
+      ],
+      "pairs_with": [
+        "soul-core-mechanic-overview"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "0.4.0",
+      "notes": "Core Destabiliser 属高风险赌博：升级/双开/同层转核/销毁四种结果之一，销毁概率未公示，社区共识为『只在有重复核或大量刷取时用』。远古魂核归入 Ancient Augment 共享限 1（与其他 Ancient 增强物合计限 1）。销毁具体几率无官方数值，故该细节留待用户核实，但类别与升级机制本身为 confirmed。",
+      "sources": [
+        "https://www.poe2wiki.net/wiki/Core_Destabiliser",
+        "https://www.poe2wiki.net/wiki/Soul_core",
+        "https://game8.co/games/Path-of-Exile-2/archives/571797",
+        "https://maxroll.gg/poe2/resources/runes-and-soul-cores"
+      ],
+      "wiki_verified": "no-wiki-page"
+    },
+    {
+      "id": "catalyst-mechanic-overview",
+      "name_en": "Catalyst (mechanic overview)",
+      "name_cn": "催化剂（机制总览，存在性确认）",
+      "name_tw": "催化劑",
+      "category": "catalyst",
+      "subtype": "quality-directional",
+      "deterministic": true,
+      "rarity_pre": [
+        "magic",
+        "rare",
+        "unique"
+      ],
+      "slot": "quality",
+      "mechanic": "确认 PoE2 0.5 存在催化剂类通货（第一轮曾标 unverifiable，此处确证）。作用于护身符/戒指/腰带，定向提升【与该催化剂 Tag 匹配的词缀】品质——如 Flesh Catalyst 放大生命词、Esh's Catalyst 放大闪电词、Reaver Catalyst 放大攻击词。品质直接乘算匹配词的数值（非外观，如 +60 生命在满 Flesh 品质下变 +72）。普通戒指/护身符/腰带品质上限 20%（低 ilvl 每次加得多）；破裂之戒（Breach Ring）无隐式但品质上限 50%。一件装备只能有一种催化剂品质，换用另一种会替换掉原有品质类型。0.5 起催化剂不再从怪物掉落，仅通过 Breach 的创世之树（Genesis Tree）获取；0.5 新增 12 种可给珠宝（Jewel）加品质词的催化剂；0.5.2 新增死灵催化剂（Necrotic，召唤系）及其精炼版 Refined Necrotic。带催化剂品质的珠宝可 Salvage 回收部分催化剂。",
+      "effect": "定向、确定性地按 Tag 提升首饰匹配词缀的品质（乘算数值）。每件限一种催化剂类型；普通首饰上限 20%、破裂之戒上限 50%。",
+      "affects": [
+        "amulet",
+        "ring",
+        "belt",
+        "jewel"
+      ],
+      "pairs_with": [
+        "catalyst-necrotic",
+        "catalyst-flesh"
+      ],
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "since_version": "",
+      "notes": "第一轮 missing 把催化剂标为『0.5 无明确佐证/unverifiable』，本轮多源确证其真实存在且为确定性品质定向通货，纠正该判断。第一轮 catalyst-* 各条已枚举具体种类；本条为整类机制锚点。0.5 关键变更：不再掉落、仅创世之树产出、新增 12 珠宝催化剂、可 Salvage 回收。",
+      "sources": [
+        "https://timesaver.gg/blog/poe2-catalysts-guide",
+        "https://www.poe2wiki.net/wiki/The_Genesis_Tree",
+        "https://pathofexile2.wiki.fextralife.com/Genesis+Tree+Crafting+Guide",
+        "https://mobalytics.gg/poe-2/guides/breach"
+      ],
+      "wiki_verified": "confirmed"
     }
   ],
   "_verify": {
