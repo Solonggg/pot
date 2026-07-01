@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest'
+import { toAbstract, abstractSignature, isGoal, slotUsage } from '@shared/craft-solver/mdp/state'
+import type { CraftAffixInstance, CraftItemState, TargetAffixSpec } from '@shared/craft-solver'
+
+let seq = 0
+const affix = (o: Partial<CraftAffixInstance>): CraftAffixInstance => ({
+  instanceId: `a${seq++}`, statId: 's', family: 'F', gen: 'suffix', tier: 1, ilvl: 80, weight: 100,
+  source: 'normal', fractured: false, crafted: false, corrupted: false, label: 'x', ...o,
+})
+const state = (o: Partial<CraftItemState>): CraftItemState => ({
+  baseCode: 'Ring', itemLevel: 82, rarity: 'rare', corrupted: false,
+  prefix: [], suffix: [], sockets: [], craftedUsed: false, desecratedUsed: false, ...o,
+})
+const T = (o: Partial<TargetAffixSpec>): TargetAffixSpec => ({
+  targetId: 't', statId: 's', family: 'F', gen: 'suffix', label: 'x',
+  tier: { mode: 'minimum', tier: 2 }, source: 'any', required: true, ...o,
+})
+
+describe('MDP 抽象状态(阶段①)', () => {
+  it('空稀有物:全 miss,填充 0,非吸收态', () => {
+    const a = toAbstract(state({}), [T({ targetId: 't1', statId: 'a', family: 'A' }), T({ targetId: 't2', statId: 'b', family: 'B' })])
+    expect(a.targetHits).toEqual(['miss', 'miss'])
+    expect(a.prefixFill + a.suffixFill).toBe(0)
+    expect(isGoal(a)).toBe(false)
+  })
+
+  it('命中一个后缀目标:该 hit,不计填充', () => {
+    const s = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 })] })
+    const a = toAbstract(s, [T({ targetId: 't1', statId: 'a', family: 'A' })])
+    expect(a.targetHits).toEqual(['hit'])
+    expect(a.suffixFill).toBe(0)
+    expect(isGoal(a)).toBe(true)
+  })
+
+  it('非目标词计为填充(按侧)', () => {
+    const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })], prefix: [affix({ statId: 'y', family: 'Y', gen: 'prefix' })] })
+    const a = toAbstract(s, [T({ targetId: 't1', statId: 'a', family: 'A' })])
+    expect(a.targetHits).toEqual(['miss'])
+    expect(a.suffixFill).toBe(1)
+    expect(a.prefixFill).toBe(1)
+  })
+
+  it('fractured 命中 → hit-fractured', () => {
+    const s = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1, fractured: true })] })
+    const a = toAbstract(s, [T({ targetId: 't1', statId: 'a', family: 'A' })])
+    expect(a.targetHits).toEqual(['hit-fractured'])
+    expect(isGoal(a)).toBe(true)
+  })
+
+  it('tier 不达标不算命中,计为填充(近似 A)', () => {
+    const s = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 5 })] })
+    const a = toAbstract(s, [T({ targetId: 't1', statId: 'a', family: 'A', tier: { mode: 'minimum', tier: 2 } })])
+    expect(a.targetHits).toEqual(['miss'])
+    expect(a.suffixFill).toBe(1)
+  })
+
+  it('等价状态(填充身份不同)→ 同签名(无损去重)', () => {
+    const tg = [T({ targetId: 't1', statId: 'a', family: 'A' })]
+    const s1 = state({ suffix: [affix({ statId: 'z1', family: 'Z1' })] })
+    const s2 = state({ suffix: [affix({ statId: 'z2', family: 'Z2' })] })
+    expect(abstractSignature(toAbstract(s1, tg))).toBe(abstractSignature(toAbstract(s2, tg)))
+  })
+
+  it('不同命中组合 → 不同签名', () => {
+    const tg = [T({ targetId: 't1', statId: 'a', family: 'A' }), T({ targetId: 't2', statId: 'b', family: 'B' })]
+    const s1 = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 })] })
+    const s2 = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 }), affix({ statId: 'b', family: 'B', tier: 1 })] })
+    expect(abstractSignature(toAbstract(s1, tg))).not.toBe(abstractSignature(toAbstract(s2, tg)))
+  })
+
+  it('slotUsage:命中目标 + 填充都占槽', () => {
+    const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'prefix' }), T({ targetId: 't2', statId: 'b', family: 'B', gen: 'suffix' })]
+    const s = state({
+      prefix: [affix({ statId: 'a', family: 'A', tier: 1, gen: 'prefix' }), affix({ statId: 'fill', family: 'FP', gen: 'prefix' })],
+      suffix: [affix({ statId: 'b', family: 'B', tier: 1 })],
+    })
+    const u = slotUsage(toAbstract(s, tg), tg)
+    expect(u.prefix).toBe(2) // 命中 a + 填充
+    expect(u.suffix).toBe(1) // 命中 b
+  })
+})

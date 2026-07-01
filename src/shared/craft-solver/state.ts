@@ -39,7 +39,7 @@ function sameTargetIdentity(affix: CraftAffixInstance, target: TargetAffixSpec):
   return affix.gen === target.gen && (affix.statId === target.statId || affix.family === target.family)
 }
 
-function targetSatisfiedBy(affix: CraftAffixInstance, target: TargetAffixSpec): boolean {
+export function targetSatisfiedBy(affix: CraftAffixInstance, target: TargetAffixSpec): boolean {
   return sameTargetIdentity(affix, target) && sourceMatches(affix, target) && tierMatches(affix.tier, target.tier)
 }
 
