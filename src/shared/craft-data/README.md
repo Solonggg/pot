@@ -46,14 +46,17 @@
 
 ## 条目字段(currencies[i])
 
-`id` / `name_en/cn/tw` / `category` / `subtype` / `deterministic` / `rarity_pre` / `slot` / `affects` / `pairs_with` / `mechanic` / `effect` / `confidence` / `needs_user_check` / `sources` / `notes`,加核对字段:
+结构化:`id` / `category` / `subtype` / `deterministic` / `rarity_pre` / `slot` / `affects` / `pairs_with` / `mechanic` / `effect` / `confidence` / `needs_user_check` / `sources` / `notes`。**双语与核对字段:**
 
 | 字段 | 含义 |
 |---|---|
-| `wiki_desc` / `wiki_verified` | poe2wiki 官方英文 tooltip / confirmed·diverge·no-wiki-page |
-| `poe2db_metadata` | poe2db 内部 ID(最权威锚,如 CurrencyRerollRare / AttackEssence) |
-| `poe2db_effect` | poe2db 官方**繁体** tooltip 原文 |
-| `_wiki_fix` | diverge 条目的原值与 issue(修正痕迹) |
+| `name_en` / `name_tw` / `name_cn` | 英文 / 繁体(poe2db 台服官方)/ **简体(opencc 繁转简 tw→cn)** |
+| `poe2db_effect_en` / `_tw` / `_cn` | poe2db 官方效果三语(英/繁/简,简体由繁转简) |
+| `wiki_desc` | poe2wiki 官方英文 tooltip(权威核对源) |
+| `poe2db_metadata` | poe2db 内部 ID(最权威跨版本锚,如 CurrencyRerollRare / AttackEssence) |
+| `wiki_verified` / `_wiki_fix` | 核对结论(confirmed·diverge·no-wiki-page)/ diverge 修正痕迹 |
+
+> **简体策略**:`name_cn` 与 `poe2db_effect_cn` 一律由繁体经 `opencc-js`(tw→cn)机械转换,不用社区译名,保证与繁体一致。
 
 ---
 
