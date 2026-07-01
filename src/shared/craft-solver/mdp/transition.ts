@@ -1,0 +1,138 @@
+/**
+ * 全枚举状态图 MDP —— 阶段②(后半):随机通货转移(方法论 §6)。
+ *
+ * 从抽象状态重建 pool 上下文:占用 family = 命中目标的 family(填充 family 近似忽略,§4.3-A);
+ * 加词动作按「Σ剩余目标权重/池」命中各剩余目标,余下为填充/退化分支,概率和 = 1(池非空时)。
+ * 覆盖:蜕变(transmute)/富豪(regal)/崇高(exalt,定向)/混沌(chaos,删1加1)/湮灭(annul,删1)。
+ * 宏边(精髓/亵渎)见 macro.ts;崇高高阶/完美变体缩池(minFloor)、削切(§7A)、发辫(§7.3)待后续。
+ * author: wangjie
+ */
+import type { AbstractState, TargetHit } from './state'
+import { abstractSignature } from './state'
+import type { MdpAction } from './actions'
+import type { CraftRoutePools, TargetAffixSpec } from '../types'
+import { tierMatches } from '../state'
+import type { SolMod } from '../index'
+
+export interface MdpContext {
+  targets: TargetAffixSpec[]
+  pools: CraftRoutePools
+  itemLevel: number
+}
+
+export interface Transition {
+  prob: number
+  next: AbstractState
+}
+
+// —— pool 重建 ——
+const occupiedFamilies = (s: AbstractState, ctx: MdpContext): Set<string> => {
+  const occ = new Set<string>()
+  s.targetHits.forEach((h, i) => { if (h !== 'miss') occ.add(ctx.targets[i].family) })
+  return occ
+}
+const sidePool = (mods: SolMod[], gen: 'prefix' | 'suffix', itemLevel: number, occ: Set<string>): SolMod[] =>
+  mods.filter((m) => m.gen === gen && (m.ilvl == null || m.ilvl <= itemLevel) && !occ.has(m.family))
+const weightOf = (pool: SolMod[]): number => pool.reduce((a, m) => a + m.weight, 0)
+const targetWeight = (pool: SolMod[], t: TargetAffixSpec): number =>
+  pool.filter((m) => (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
+
+// —— 状态变换 ——
+const withHit = (s: AbstractState, i: number, hit: TargetHit): AbstractState => {
+  const th = [...s.targetHits]; th[i] = hit; return { ...s, targetHits: th }
+}
+const withFill = (s: AbstractState, gen: 'prefix' | 'suffix'): AbstractState =>
+  gen === 'prefix' ? { ...s, prefixFill: s.prefixFill + 1 } : { ...s, suffixFill: s.suffixFill + 1 }
+const asRare = (s: AbstractState): AbstractState => ({ ...s, rarity: 'rare' })
+const asMagic = (s: AbstractState): AbstractState => ({ ...s, rarity: 'magic' })
+
+/** 合并同签名转移(概率相加) */
+export function mergeTransitions(ts: Transition[]): Transition[] {
+  const m = new Map<string, Transition>()
+  for (const t of ts) {
+    const k = abstractSignature(t.next)
+    const e = m.get(k)
+    if (e) e.prob += t.prob
+    else m.set(k, { prob: t.prob, next: t.next })
+  }
+  return [...m.values()]
+}
+
+/** 定向加一条词(某侧):命中该侧剩余目标 or 填充 */
+function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, transform: (x: AbstractState) => AbstractState = (x) => x, minFloor = 0): Transition[] {
+  const occ = occupiedFamilies(s, ctx)
+  let pool = sidePool(ctx.pools.normal, gen, ctx.itemLevel, occ)
+  if (minFloor > 0) pool = pool.filter((m) => (m.ilvl ?? 0) >= minFloor)
+  const total = weightOf(pool)
+  if (total <= 0) return []
+  const out: Transition[] = []
+  let hitSum = 0
+  ctx.targets.forEach((t, i) => {
+    if (t.gen !== gen || s.targetHits[i] !== 'miss') return
+    const w = targetWeight(pool, t)
+    if (w > 0) { const p = w / total; out.push({ prob: p, next: transform(withHit(s, i, 'hit')) }); hitSum += p }
+  })
+  const fillP = 1 - hitSum
+  if (fillP > 1e-9) out.push({ prob: fillP, next: transform(withFill(s, gen)) })
+  return out
+}
+
+/** 加一条词落在随机侧(蜕变/富豪):命中各剩余目标 or 按侧填充 */
+function addOneWordAnySide(s: AbstractState, ctx: MdpContext, transform: (x: AbstractState) => AbstractState): Transition[] {
+  const occ = occupiedFamilies(s, ctx)
+  const pP = sidePool(ctx.pools.normal, 'prefix', ctx.itemLevel, occ)
+  const pS = sidePool(ctx.pools.normal, 'suffix', ctx.itemLevel, occ)
+  const wP = weightOf(pP), wS = weightOf(pS)
+  const total = wP + wS
+  if (total <= 0) return []
+  const out: Transition[] = []
+  let hitWP = 0, hitWS = 0
+  ctx.targets.forEach((t, i) => {
+    if (s.targetHits[i] !== 'miss') return
+    const pool = t.gen === 'prefix' ? pP : pS
+    const w = targetWeight(pool, t)
+    if (w > 0) {
+      out.push({ prob: w / total, next: transform(withHit(s, i, 'hit')) })
+      if (t.gen === 'prefix') hitWP += w; else hitWS += w
+    }
+  })
+  const fillWP = wP - hitWP, fillWS = wS - hitWS
+  if (fillWP > 1e-9) out.push({ prob: fillWP / total, next: transform(withFill(s, 'prefix')) })
+  if (fillWS > 1e-9) out.push({ prob: fillWS / total, next: transform(withFill(s, 'suffix')) })
+  return out
+}
+
+/** 删一条词分布(fractured 命中受保护、不可删) */
+function deleteDistribution(s: AbstractState): { prob: number; afterDel: AbstractState }[] {
+  const hitIdx = s.targetHits.map((h, i) => (h === 'hit' ? i : -1)).filter((i) => i >= 0)
+  const N = s.prefixFill + s.suffixFill + hitIdx.length
+  if (N <= 0) return []
+  const out: { prob: number; afterDel: AbstractState }[] = []
+  if (s.prefixFill > 0) out.push({ prob: s.prefixFill / N, afterDel: { ...s, prefixFill: s.prefixFill - 1 } })
+  if (s.suffixFill > 0) out.push({ prob: s.suffixFill / N, afterDel: { ...s, suffixFill: s.suffixFill - 1 } })
+  for (const i of hitIdx) out.push({ prob: 1 / N, afterDel: withHit(s, i, 'miss') })
+  return out
+}
+
+/** 随机通货转移分发(宏边动作返回 [],由 macro.ts 处理) */
+export function applyAction(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
+  switch (action.kind) {
+    case 'transmute':
+      return mergeTransitions(addOneWordAnySide(s, ctx, asMagic))
+    case 'regal':
+      return mergeTransitions(addOneWordAnySide(s, ctx, asRare))
+    case 'augment':
+      return mergeTransitions(addOneWordAnySide(s, ctx, (x) => x))
+    case 'exalt':
+      return mergeTransitions(addOneWord(s, action.gen!, ctx))
+    case 'annul':
+      return mergeTransitions(deleteDistribution(s).map((d) => ({ prob: d.prob, next: d.afterDel })))
+    case 'chaos': {
+      const out: Transition[] = []
+      for (const d of deleteDistribution(s)) for (const a of addOneWordAnySide(d.afterDel, ctx, (x) => x)) out.push({ prob: d.prob * a.prob, next: a.next })
+      return mergeTransitions(out)
+    }
+    default:
+      return [] // essence / perfect-essence / desecrate → macro.ts
+  }
+}

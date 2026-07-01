@@ -53,7 +53,7 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
 
   if (s.rarity === 'normal') {
     acts.push({ kind: 'transmute', label: '蜕变石' })
-    acts.push({ kind: 'alchemy', label: '点金石' })
+    // 点金石(alchemy)一步加 4 词=多词联合分布,阶段② 先用 蜕变→富豪 链覆盖;alchemy 待后续
   } else if (s.rarity === 'magic') {
     if (total < 2) acts.push({ kind: 'augment', label: '增幅石' })
     acts.push({ kind: 'regal', label: '富豪石' })

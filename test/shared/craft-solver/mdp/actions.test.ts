@@ -23,8 +23,8 @@ const kinds = (s: CraftItemState, tg: TargetAffixSpec[], p: CraftRoutePools) => 
 describe('MDP 动作枚举(阶段②前半)', () => {
   const t1 = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })]
 
-  it('normal:蜕变 + 点金', () => {
-    expect(kinds(state({ rarity: 'normal' }), t1, pools())).toEqual(['alchemy', 'transmute'])
+  it('normal:蜕变(alchemy 阶段② 暂用 蜕变→富豪 链覆盖)', () => {
+    expect(kinds(state({ rarity: 'normal' }), t1, pools())).toEqual(['transmute'])
   })
 
   it('magic 单词:增幅 + 富豪', () => {
