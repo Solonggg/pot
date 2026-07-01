@@ -11,7 +11,7 @@ import {
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
 import {
-  analyzeTargets, craftFeasibility, evaluatePoolHit, solveCraftRoutes, solveGuaranteedPlan,
+  analyzeTargets, craftFeasibility, evaluatePoolHit, solveCraftRoutes, solveGuaranteedPlan, solveMdp, extractPlan,
   type CraftAffixInstance, type CraftItemState, type CraftRoute, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
@@ -249,6 +249,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   }, [result, prices])
 
   const guaranteed = useMemo(() => (pools && targets.length && feasibility?.legal ? solveGuaranteedPlan({ state: startState, targets, pools }) : null), [pools, targets, startState, feasibility])
+  // 全枚举状态图 MDP(craft-mdp):目标抽象后状态有限,求最小期望次数最优策略
+  const mdpPlan = useMemo(() => {
+    if (!pools || !targets.length || !feasibility?.legal) return null
+    try { return extractPlan(solveMdp({ state: startState, targets, pools })) } catch { return null }
+  }, [pools, targets, startState, feasibility])
   const guaranteedCost = useMemo(() => {
     if (!guaranteed) return { total: 0, partial: false, estimated: false }
     let total = 0; let partial = false
@@ -470,6 +475,26 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                           <span className="cs2-buyadvice-reason">{guaranteed.buyAdvice.reason}</span>
                         </div>
                       )}
+                    </div>
+                  )}
+                  {mdpPlan && mdpPlan.solvable && mdpPlan.steps.length > 0 && (
+                    <div className="cs2-manual cs2-mdp">
+                      <div className="cs2-stable-head">
+                        <span className="cs2-stable-title">{t('craftsim.mdpTitle', lang)}</span>
+                        <span className="cs2-stable-cost">≈{mdpPlan.expectedTotal < 1000 ? Math.round(mdpPlan.expectedTotal) : '999+'}×</span>
+                      </div>
+                      <div className="cs2-msteps">
+                        {mdpPlan.steps.map((s, i) => (
+                          <div key={i} className={`cs2-mstep ${s.action.gen ?? ''}`}>
+                            <div className="cs2-mstep-head">
+                              <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
+                              {s.action.gen && <i className={`cs2-step-side ${s.action.gen}`}>{t(s.action.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
+                              <span className="cs2-mstep-title">{s.action.label}</span>
+                              <span className={`cs2-mstep-odds${s.forwardProb >= 0.999 ? ' certain' : ''}`}>{s.forwardProb >= 0.999 ? t('craftsim.certain', lang) : `${Math.round(s.forwardProb * 100)}%`}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   )}
                   <div className="cs2-alt-head">{t('craftsim.altPlans', lang)}</div>

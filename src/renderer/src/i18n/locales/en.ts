@@ -356,6 +356,7 @@ const en: Record<string, string> = {
   'craftsim.guaranteedOnce': 'once',
   'craftsim.stableNote': 'Reliable approach: guarantee what you can (essence/desecrate), then cycle the rest with directional omens on a shrunken pool until it hits. Prefer this for valuable bases.',
   'craftsim.altPlans': 'Cheaper alternatives',
+  'craftsim.mdpTitle': 'Full-Enum Optimal (MDP)',
   'craftsim.tierCol': 'Tier',
   'craftsim.overLevel': 'Requires item level {lv} — exceeds base',
   'craftsim.reqLevel': 'Lvl',

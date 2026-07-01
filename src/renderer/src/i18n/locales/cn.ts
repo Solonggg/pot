@@ -358,6 +358,7 @@ const cn: Record<string, string> = {
   'craftsim.guaranteedOnce': '1 次',
   'craftsim.stableNote': '保底思路：能保证的用精髓/亵渎锁定，其余用定向预兆只在目标侧、从更小词缀池里重复 roll 直到命中（给足通货必成）。高价值底材优先用此方案。',
   'craftsim.altPlans': '省钱备选方案',
+  'craftsim.mdpTitle': '全枚举最优（MDP）',
   'craftsim.tierCol': 'T阶',
   'craftsim.overLevel': '需要物品等级 {lv}，超出当前基底',
   'craftsim.reqLevel': '等级',
