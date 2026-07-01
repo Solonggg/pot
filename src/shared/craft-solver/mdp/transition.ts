@@ -18,6 +18,8 @@ export interface MdpContext {
   targets: TargetAffixSpec[]
   pools: CraftRoutePools
   itemLevel: number
+  /** 同化预兆可用(戒指底材,§5.2) */
+  homogenisingOk?: boolean
 }
 
 export interface Transition {
@@ -30,6 +32,16 @@ const occupiedFamilies = (s: AbstractState, ctx: MdpContext): Set<string> => {
   const occ = new Set<string>()
   s.targetHits.forEach((h, i) => { if (h !== 'miss') occ.add(ctx.targets[i].family) })
   return occ
+}
+/** 同化锚点:已命中目标对应词的 tag 并集(§5.2;§4.3-A 忽略填充 tag) */
+const anchorTags = (s: AbstractState, ctx: MdpContext): Set<string> => {
+  const tags = new Set<string>()
+  s.targetHits.forEach((h, i) => {
+    if (h === 'miss') return
+    const t = ctx.targets[i]
+    for (const m of ctx.pools.normal) if (m.gen === t.gen && (m.statId === t.statId || m.family === t.family)) m.tags?.forEach((g) => tags.add(g))
+  })
+  return tags
 }
 const sidePool = (mods: SolMod[], gen: 'prefix' | 'suffix', itemLevel: number, occ: Set<string>): SolMod[] =>
   mods.filter((m) => m.gen === gen && (m.ilvl == null || m.ilvl <= itemLevel) && !occ.has(m.family))
@@ -59,12 +71,13 @@ export function mergeTransitions(ts: Transition[]): Transition[] {
 }
 
 /** 定向加一条词(某侧):命中该侧剩余目标 or 填充 */
-function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, transform: (x: AbstractState) => AbstractState = (x) => x, minFloor = 0): Transition[] {
+function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, transform: (x: AbstractState) => AbstractState = (x) => x, minFloor = 0, requireTags?: Set<string>): Transition[] {
   const use = slotUsage(s, ctx.targets)
   if ((gen === 'prefix' ? use.prefix : use.suffix) >= 3) return [] // 该侧槽满,无法加词
   const occ = occupiedFamilies(s, ctx)
   let pool = sidePool(ctx.pools.normal, gen, ctx.itemLevel, occ)
   if (minFloor > 0) pool = pool.filter((m) => (m.ilvl ?? 0) >= minFloor)
+  if (requireTags && requireTags.size) pool = pool.filter((m) => m.tags?.some((g) => requireTags.has(g))) // 同化:只加 tag 与锚点有交集的词
   const total = weightOf(pool)
   if (total <= 0) return []
   const out: Transition[] = []
@@ -81,10 +94,10 @@ function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext,
 }
 
 /** 强效崇高:同侧连加两词(链式;第二词无处落=槽满/池空则退化为一词)。§5.2 数量维度 */
-function addTwoWords(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, minFloor: number): Transition[] {
+function addTwoWords(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, minFloor: number, requireTags?: Set<string>): Transition[] {
   const out: Transition[] = []
-  for (const f of addOneWord(s, gen, ctx, (x) => x, minFloor)) {
-    const second = addOneWord(f.next, gen, ctx, (x) => x, minFloor)
+  for (const f of addOneWord(s, gen, ctx, (x) => x, minFloor, requireTags)) {
+    const second = addOneWord(f.next, gen, ctx, (x) => x, minFloor, requireTags)
     if (!second.length) out.push(f)
     else for (const g of second) out.push({ prob: f.prob * g.prob, next: g.next })
   }
@@ -140,10 +153,12 @@ export function applyAction(s: AbstractState, action: MdpAction, ctx: MdpContext
       return mergeTransitions(addOneWordAnySide(s, ctx, asRare))
     case 'augment':
       return mergeTransitions(addOneWordAnySide(s, ctx, (x) => x))
-    case 'exalt':
+    case 'exalt': {
+      const tags = action.homogenising ? anchorTags(s, ctx) : undefined
       return action.greater
-        ? addTwoWords(s, action.gen!, ctx, action.minFloor ?? 0)
-        : mergeTransitions(addOneWord(s, action.gen!, ctx, (x) => x, action.minFloor ?? 0))
+        ? addTwoWords(s, action.gen!, ctx, action.minFloor ?? 0, tags)
+        : mergeTransitions(addOneWord(s, action.gen!, ctx, (x) => x, action.minFloor ?? 0, tags))
+    }
     case 'annul':
       return mergeTransitions(deleteDistribution(s).map((d) => ({ prob: d.prob, next: d.afterDel })))
     case 'chaos': {

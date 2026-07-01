@@ -36,10 +36,10 @@ export interface MdpSolution {
 }
 
 /** 枚举可达状态图 + 价值迭代(§9) */
-export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number } = {}): MdpSolution {
+export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number; homogenisingOk?: boolean } = {}): MdpSolution {
   const costOf = opts.costOf ?? (() => 1) // 默认每动作 1 = 期望操作次数;传通货价 = 期望成本
   const maxIter = opts.maxIter ?? 5000
-  const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel }
+  const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel, homogenisingOk: opts.homogenisingOk }
   const start = toAbstract(input.state, input.targets)
   const startSig = abstractSignature(start)
 
@@ -56,7 +56,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     const sig = abstractSignature(s)
     if (isGoal(s)) { nodes.set(sig, { state: s, actions: [] }); continue }
     const node: Node = { state: s, actions: [] }
-    for (const action of enumerateActions(s, ctx.targets, ctx.pools)) {
+    for (const action of enumerateActions(s, ctx.targets, ctx.pools, ctx.homogenisingOk)) {
       const raw = transition(s, action, ctx).filter((t) => t.prob > 1e-12)
       if (!raw.length) continue
       node.actions.push({ action, trans: raw.map((t) => ({ prob: t.prob, nextSig: abstractSignature(t.next) })) })

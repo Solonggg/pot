@@ -208,11 +208,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     if (!pools || !targets.length || !feasibility?.legal) return null
     try {
       const costOf = (a: { kind: keyof typeof MDP_CURRENCY }) => prices[MDP_CURRENCY[a.kind]] ?? 1
-      const sol = solveMdp({ state: startState, targets, pools }, { costOf })
+      const sol = solveMdp({ state: startState, targets, pools }, { costOf, homogenisingOk: code === 'Ring' })
       if (!sol.solvable) return null
       return { plan: extractPlan(sol), tops: extractTopPlans(sol, 3) }
     } catch { return null }
-  }, [pools, targets, startState, feasibility, prices])
+  }, [pools, targets, startState, feasibility, prices, code])
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }

@@ -37,6 +37,8 @@ export interface MdpAction {
   minFloor?: number
   /** 强效崇高预兆(数量维度):一次加 2 词。与 gen(方向)、minFloor(变体)正交可叠加 */
   greater?: boolean
+  /** 同化预兆(同化维度):只加 tag 与现有词有交集的词(戒指专用)。正交可叠加 gen/minFloor/greater */
+  homogenising?: boolean
 }
 
 /** 稀有物前/后缀各 3 槽 */
@@ -53,7 +55,7 @@ const desecrateCoversTarget = (mods: SolMod[], t: TargetAffixSpec): boolean =>
 const socketCoversTarget = (socks: SolSocket[], t: TargetAffixSpec): boolean => socks.some((sk) => sk.statId === t.statId)
 
 /** 枚举抽象状态下的全部合法动作(§5;不含转移)。goal / 腐化 → 无动作(吸收态) */
-export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], pools: CraftRoutePools): MdpAction[] {
+export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], pools: CraftRoutePools, homogenisingOk = false): MdpAction[] {
   if (s.corrupted) return []
   const missing = targets.filter((_, i) => s.targetHits[i] === 'miss')
   if (missing.length === 0) return []
@@ -77,14 +79,22 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
     }
   } else {
     // rare
+    // 崇高石 = 预兆正交维度笛卡尔积(§5.2):方向 gen × 变体 minFloor × 数量 greater × 同化 homogenising
     for (const gen of ['prefix', 'suffix'] as const) {
       if (!openOn(gen) || !missGen.has(gen)) continue
-      acts.push({ kind: 'exalt', label: '崇高石', gen }) // 基础崇高(无缩池)
-      for (const v of EXALT_FLOORS) acts.push({ kind: 'exalt', label: v.name, gen, minFloor: v.floor }) // 高阶/完美变体缩池(§5.2 变体维度)
-      // 强效崇高预兆(§5.2 数量维度=2):一次加 2 词,正交叠加 gen/minFloor;需该侧 ≥2 空槽
-      if ((gen === 'prefix' ? use.prefix : use.suffix) <= 1) {
-        acts.push({ kind: 'exalt', label: '崇高石+盛大', gen, greater: true })
-        for (const v of EXALT_FLOORS) acts.push({ kind: 'exalt', label: v.name + '+盛大', gen, minFloor: v.floor, greater: true })
+      const usedSide = gen === 'prefix' ? use.prefix : use.suffix
+      const floors = [0, ...EXALT_FLOORS.map((v) => v.floor)] // 变体维度(基础/Greater/Perfect 缩池)
+      const counts = usedSide <= 1 ? [1, 2] : [1] // 数量维度(强效加 2 词需 ≥2 空槽)
+      const homos = homogenisingOk && s.targetHits.some((h) => h !== 'miss') ? [false, true] : [false] // 同化维度(戒指 + 有锚点)
+      for (const floor of floors) for (const count of counts) for (const homo of homos) {
+        acts.push({
+          kind: 'exalt',
+          label: '崇高石' + (floor ? '·高阶' : '') + (count === 2 ? '·盛大' : '') + (homo ? '·同化' : ''),
+          gen,
+          ...(floor ? { minFloor: floor } : {}),
+          ...(count === 2 ? { greater: true } : {}),
+          ...(homo ? { homogenising: true } : {}),
+        })
       }
     }
     if (total >= 1) acts.push({ kind: 'chaos', label: '混沌石' })

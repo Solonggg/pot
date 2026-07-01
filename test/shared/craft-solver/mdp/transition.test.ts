@@ -81,4 +81,16 @@ describe('MDP 转移(阶段②后半)', () => {
     expect(sum(ts)).toBeCloseTo(1)
     expect(ts.some((t) => t.next.targetHits[0] !== 'miss' && t.next.targetHits[1] !== 'miss')).toBe(true)
   })
+
+  it('同化崇高:锚点=已命中目标 tag,只加 tag 有交集的词(缩池提命中)(§5.2 同化维度)', () => {
+    const tg2 = [T({ targetId: 'a', statId: 'a', family: 'A', gen: 'suffix' }), T({ targetId: 'b', statId: 'b', family: 'B', gen: 'suffix' })]
+    // 已命中 a(tag[1]);同化池缩到 tag 含 1 → 排除 d(tag[9]),只剩 b(tag[1]) → 命中 b 概率 1
+    const s = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 })] })
+    const pool = [mod({ statId: 'a', family: 'A', weight: 100, tags: ['1'] }), mod({ statId: 'b', family: 'B', weight: 100, tags: ['1'] }), mod({ statId: 'd', family: 'D', weight: 800, tags: ['9'] })]
+    const ctx2 = { targets: tg2, itemLevel: 82, pools: pools({ normal: pool }), homogenisingOk: true }
+    const ts = applyAction(toAbstract(s, tg2), { kind: 'exalt', label: '崇高+同化', gen: 'suffix', homogenising: true }, ctx2)
+    const hitB = ts.find((t) => t.next.targetHits[1] === 'hit')
+    expect(hitB).toBeTruthy()
+    expect(hitB!.prob).toBeCloseTo(1) // d(tag9) 被同化过滤,只剩 b → 命中 b 概率 1(对比无同化 100/900)
+  })
 })
