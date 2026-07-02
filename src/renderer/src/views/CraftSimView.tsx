@@ -4,14 +4,14 @@
  * 护甲类基底按 力量/敏捷/智慧 属性类别筛选词缀池（避免护甲基底误出闪避/能量护盾）。
  * author: wangjie
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, familyTitle, currencyName, modText, type CraftClass, type CraftMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
 import {
-  analyzeTargets, craftFeasibility, solveMdp, extractTopPlans, mdpCostItems,
+  analyzeTargets, craftFeasibility, mdpCostItems,
   type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
@@ -215,24 +215,31 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const analysis = useMemo(() => (targets.length ? analyzeTargets(startState, targets) : null), [startState, targets])
   const satisfiedIds = new Set(analysis?.satisfied.map((s) => s.targetId))
 
-  // 全枚举状态图 MDP(craft-mdp):求解秒级、同步跑在渲染线程,改为按钮手动触发(选择变化即失效清空)
+  // 全枚举状态图 MDP(craft-mdp):按钮手动触发,求解跑在 Web Worker(复杂方案状态爆炸时不冻结主线程,可取消)
   const [mdp, setMdp] = useState<{ tops: MdpPlan[] } | 'unsolvable' | null>(null)
   const [computing, setComputing] = useState(false)
-  useEffect(() => { setMdp(null) }, [pools, targets, startState, feasibility])
+  const mdpWorker = useRef<Worker | null>(null)
+  const cancelMdp = (): void => { mdpWorker.current?.terminate(); mdpWorker.current = null; setComputing(false) }
+  // 选择变化即失效清空,并中止在途求解(旧结果对应旧输入)
+  useEffect(() => { setMdp(null); cancelMdp() }, [pools, targets, startState, feasibility])
+  useEffect(() => () => { mdpWorker.current?.terminate() }, [])
   const runMdp = (): void => {
     if (!pools || !targets.length || !feasibility?.legal || computing) return
     setComputing(true)
-    // 先渲染"计算中"再同步求解(solveMdp 会阻塞主线程数秒)
-    window.setTimeout(() => {
-      try {
-        // 成本 = Σ(具体通货实时价 × 期望数量):崇高变体/预兆/精髓名/骨头名分别计价(cost.ts),缺价回退 1E
-        const costOf = (a: MdpAction) => mdpCostItems(a, targets, pools, code ?? '').reduce((s, it) => s + (prices[it.currency] ?? 1) * it.count, 0)
-        // 同化预兆 0.5 起不限基底(poe2db:"add a Modifier of the same type as an existing Modifier",无戒指限制)
-        const sol = solveMdp({ state: startState, targets, pools }, { costOf, homogenisingOk: true })
-        const tops = sol.solvable ? extractTopPlans(sol, 3) : []
-        setMdp(tops.length ? { tops } : 'unsolvable')
-      } catch (e) { console.error('[craft-mdp] 求解异常', e); setMdp('unsolvable') } finally { setComputing(false) }
-    }, 30)
+    const w = new Worker(new URL('../workers/mdp.worker.ts', import.meta.url), { type: 'module' })
+    mdpWorker.current = w
+    const finish = (result: { tops: MdpPlan[] } | 'unsolvable'): void => {
+      w.terminate()
+      mdpWorker.current = null
+      setMdp(result)
+      setComputing(false)
+    }
+    w.onmessage = (ev: MessageEvent<{ tops: MdpPlan[] } | { error: string }>): void => {
+      if ('error' in ev.data) { console.error('[craft-mdp] 求解异常', ev.data.error); finish('unsolvable'); return }
+      finish(ev.data.tops.length ? { tops: ev.data.tops } : 'unsolvable')
+    }
+    w.onerror = (e): void => { console.error('[craft-mdp] worker 异常', e); finish('unsolvable') }
+    w.postMessage({ state: startState, targets, pools, prices, code: code ?? '' })
   }
   // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
   const actionTitle = (a: MdpAction): string => !pools ? '' : mdpCostItems(a, targets, pools, code ?? '')
@@ -376,8 +383,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
               ) : mdp === 'unsolvable' ? (
                 <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>
               ) : mdp === null ? (
-                <button type="button" className="cs2-compute-btn" disabled={computing} onClick={runMdp} data-action="compute-mdp">
-                  {computing ? t('craftsim.computing', lang) : t('craftsim.compute', lang)}
+                <button type="button" className="cs2-compute-btn" onClick={computing ? cancelMdp : runMdp} data-action="compute-mdp">
+                  {computing ? t('craftsim.computingCancel', lang) : t('craftsim.compute', lang)}
                 </button>
               ) : (
                 <>
@@ -401,8 +408,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                       </div>
                     </div>
                   ))}
-                  <button type="button" className="cs2-compute-btn cs2-recompute" disabled={computing} onClick={runMdp} data-action="compute-mdp">
-                    {computing ? t('craftsim.computing', lang) : t('craftsim.recompute', lang)}
+                  <button type="button" className="cs2-compute-btn cs2-recompute" onClick={computing ? cancelMdp : runMdp} data-action="compute-mdp">
+                    {computing ? t('craftsim.computingCancel', lang) : t('craftsim.recompute', lang)}
                   </button>
                 </>
               )}

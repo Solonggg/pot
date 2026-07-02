@@ -445,7 +445,7 @@ const cn: Record<string, string> = {
   'craftsim.autoPlan': '自动做装方案',
   'craftsim.weightNote': '概率与花费为估算：PoE2 官方未公开词缀权重，数值仅供相对参考',
   'craftsim.compute': '计算最优方案',
-  'craftsim.computing': '模拟计算中…',
+  'craftsim.computingCancel': '模拟计算中…点击取消',
   'craftsim.bestChance': '最高单次成功率',
   'craftsim.perTry': '单次成功率',
   'craftsim.attempts': '期望次数',

@@ -6,8 +6,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { CraftSimView } from '@/views/CraftSimView'
+import { solveMdp, extractTopPlans, mdpCostItems, type MdpAction } from '@shared/craft-solver'
+import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
 
 Element.prototype.scrollIntoView = vi.fn()
+// jsdom 无 Worker:stub 成同步跑真实求解逻辑(与 mdp.worker.ts 一致)、异步回消息的假 Worker
+class FakeMdpWorker {
+  onmessage: ((ev: { data: MdpWorkerResponse }) => void) | null = null
+  onerror: ((e: unknown) => void) | null = null
+  postMessage(req: MdpWorkerRequest): void {
+    const { state, targets, pools, prices, code } = req
+    const costOf = (a: MdpAction): number => mdpCostItems(a, targets, pools, code).reduce((s, it) => s + (prices[it.currency] ?? 1) * it.count, 0)
+    const sol = solveMdp({ state, targets, pools }, { costOf, homogenisingOk: true })
+    const tops = sol.solvable ? extractTopPlans(sol, 3) : []
+    setTimeout(() => this.onmessage?.({ data: { tops } }), 0)
+  }
+  terminate(): void {}
+}
+vi.stubGlobal('Worker', FakeMdpWorker)
 afterEach(cleanup)
 
 const pickBase = (c: HTMLElement, base: string): void => { fireEvent.click(c.querySelector(`.cs2-pick-btn[data-base="${base}"]`) as HTMLElement) }
@@ -72,7 +88,7 @@ describe('CraftSimView 选择 + 方案', () => {
     const btn = container.querySelector('[data-action="compute-mdp"]') as HTMLButtonElement
     expect(btn).toBeTruthy()
     fireEvent.click(btn)
-    await new Promise((r) => setTimeout(r, 800)) // 求解在 setTimeout 中同步跑
+    await new Promise((r) => setTimeout(r, 800)) // 求解在 Worker(测试为 stub)中跑,结果异步回传
     const plans = container.querySelectorAll('.cs2-mdp')
     expect(plans.length).toBeGreaterThanOrEqual(1) // Top N 完整方案(不同起手通货去重)
     expect(container.querySelectorAll('.cs2-mdp .cs2-mstep').length).toBeGreaterThanOrEqual(1)

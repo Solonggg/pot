@@ -443,7 +443,7 @@ const en: Record<string, string> = {
   'craftsim.autoPlan': 'Auto plans',
   'craftsim.weightNote': 'Odds & cost are estimates — PoE2 mod weights are not public; values are relative only',
   'craftsim.compute': 'Compute plans',
-  'craftsim.computing': 'Simulating…',
+  'craftsim.computingCancel': 'Simulating… click to cancel',
   'craftsim.bestChance': 'Best per-try',
   'craftsim.perTry': 'Per try',
   'craftsim.attempts': 'Avg tries',
