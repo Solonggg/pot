@@ -66,6 +66,21 @@ describe('MDP 操作手册(阶段⑤)', () => {
     expect(cost).toBeCloseTo(tries * 10)
   })
 
+  it('非前进最优步不截断手册:后缀满槽先湮灭腾位(不增命中)再崇高,手册展开两步', () => {
+    // 旧版 walkPolicy 遇"最优步无前进分支"(湮灭删词 hitCount 不变)即 break → 手册只剩 1 步;
+    // 修复后沿 V 最小后继继续,必须展开到真正命中目标的步骤
+    const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })]
+    const full = state({ suffix: [affix({ statId: 'z1', family: 'Z1' }), affix({ statId: 'z2', family: 'Z2' }), affix({ statId: 'z3', family: 'Z3' })] })
+    const input: CraftRouteInput = { state: full, targets: tg, pools: pools({ normal: [mod({ statId: 'a', family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 100 })] }) }
+    // 混沌天价、湮灭/崇高便宜 → 最优 = 湮灭腾位(非前进) + 崇高命中
+    const plan = extractPlan(solveMdp(input, { costOf: (a) => (a.kind === 'chaos' ? 1e6 : 1) }))
+    expect(plan.solvable).toBe(true)
+    expect(plan.steps[0].action.kind).toBe('annul')
+    expect(plan.steps[0].forwardProb).toBe(0) // 非前进步
+    expect(plan.steps.length).toBeGreaterThanOrEqual(2) // 不再 1 步截断
+    expect(plan.steps.some((s) => s.forwardProb > 0)).toBe(true) // 主线含真正逼近目标的步骤
+  })
+
   it('Top-N:不同首动作方案按期望成本升序,最优首动作=精髓必成', () => {
     const ess: SolEssence[] = [{ statId: 'a', family: 'A', gen: 'suffix', essenceName: 'Essence of A', isPerfect: false, removes: false }]
     const input: CraftRouteInput = { state: state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] }), targets: [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix', tier: { mode: 'any' } })], pools: pools({ essence: ess, normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 900 })] }) }

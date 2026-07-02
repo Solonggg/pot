@@ -59,6 +59,30 @@ describe('MDP 价值迭代(阶段④)', () => {
     expect(sol.states).toBeLessThan(100)
   })
 
+  it('闭式对拍:单目标 p=1/400 纯崇高重试 → V=399(几何期望,策略迭代精确解)', () => {
+    // 空 rare,动作=崇高后缀(基础/盛大):p=1/400。手算闭式:满槽态 V3=1/p=400(混沌自环折叠);
+    // V2=1+(1-p)·400=400;空槽两级可用盛大(一次两词):V0 = 1+(1-p)²·V2 = 1+0.99500625×400 = 399.0025。
+    const p400 = pools({ normal: [mod({ statId: 'a', family: 'A', weight: 1 }), mod({ statId: 'f', family: 'F', weight: 399 })] })
+    const sol = solveMdp({ state: state({}), targets: tg, pools: p400 })
+    expect(sol.converged).toBe(true)
+    expect(sol.value.get(sol.startSig)!).toBeCloseTo(399.0, 1)
+  })
+
+  it('未收敛保护:converged=false 时 solvable 必为 false(不产出假值假策略)', () => {
+    const input: CraftRouteInput = { state: state({}), targets: tg, pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 300 })] }) }
+    const sol = solveMdp(input, { maxIter: 0 }) // 0 轮策略迭代 → 必未收敛
+    expect(sol.converged).toBe(false)
+    expect(sol.solvable).toBe(false)
+  })
+
+  it('成本模式:costOf 差异化定价改变策略(崇高贵 → 改走混沌)', () => {
+    // 两动作都能命中:exalt(直接加)与 chaos(删+加)。exalt 定价 1000、chaos 定价 1 → 策略应选便宜的混沌
+    const pl = pools({ normal: [mod({ statId: 'a', family: 'A', weight: 100 }), mod({ statId: 'f', family: 'F', weight: 100 })] })
+    const st = state({ prefix: [affix({ statId: 'z', family: 'Z', gen: 'prefix' })] })
+    const cheapChaos = solveMdp({ state: st, targets: tg, pools: pl }, { costOf: (a) => (a.kind === 'chaos' ? 1 : 1000) })
+    expect(cheapChaos.policy.get(cheapChaos.startSig)?.kind).toBe('chaos')
+  })
+
   it('socket 目标(source=socket):符文镶嵌宏边可解、1 步必成', () => {
     const sk = [T({ targetId: 'sk', statId: 'rune1', family: 'R', gen: 'suffix', source: 'socket' })]
     const input: CraftRouteInput = { state: state({}), targets: sk, pools: pools({ socket: [{ statId: 'rune1', name: 'Rune' }] }) }

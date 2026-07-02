@@ -24,21 +24,19 @@ const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })]
 const ctx = (o: Partial<CraftRoutePools> = {}): MdpContext => ({ targets: tg, itemLevel: 82, pools: pools(o) })
 
 describe('MDP 宏边(阶段③)', () => {
-  it('精髓:magic→rare + 命中目标 + 占制造槽(prob=1)', () => {
+  it('精髓:magic→rare + 命中目标(prob=1;PoE2 无制造槽)', () => {
     const s = toAbstract(state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] }), tg)
     const ts = applyMacro(s, { kind: 'essence', label: '精髓', gen: 'suffix', targetId: 't1' }, ctx())
     expect(ts.length).toBe(1)
     expect(ts[0].prob).toBe(1)
     expect(ts[0].next.rarity).toBe('rare')
     expect(ts[0].next.targetHits[0]).toBe('hit')
-    expect(ts[0].next.craftedUsed).toBe(true)
   })
 
-  it('完美精髓:命中目标 + 占制造槽 + 移一填充', () => {
+  it('完美精髓:命中目标 + 移一填充(PoE2 无制造槽/次数限制)', () => {
     const s = toAbstract(state({ suffix: [affix({ statId: 'z', family: 'Z' })] }), tg) // 1 填充
     const ts = applyMacro(s, { kind: 'perfect-essence', label: '完美精髓', gen: 'suffix', targetId: 't1' }, ctx())
     expect(ts[0].next.targetHits[0]).toBe('hit')
-    expect(ts[0].next.craftedUsed).toBe(true)
     expect(ts[0].next.suffixFill).toBe(0)
   })
 

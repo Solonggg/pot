@@ -214,6 +214,36 @@ pipeline/build-craft/index.mjs           # 从 poe2db 抓词缀 → craft.json�
 
 ---
 
+## 附录 I：MDP 求解器四维审计 + 核心修复（2026-07-02，poe2db 逐条核实）
+
+> 注意：本文 §0–§3 的 beam/guaranteed 叙事已过时——UI 自 0a9946e 起只用 MDP（`src/shared/craft-solver/mdp/`），search/guaranteed/propagators 仍导出有测试但无 UI 消费者。
+
+### 修复 1（最关键）：求解算法从 VI 换成策略迭代 + 稀疏消元精确解（solve.ts 重写）
+- 实测旧 Value Iteration 在真实 poe2db 权重下**根本不收敛**（T1 目标 p~1e-3、重试环期望上万，V≈迭代数线性爬升，5000 轮截断后返回假值假策略且 solvable=true）。
+- 新解法：贪心策略 → (I-P_π)V=c 按最小度序稀疏高斯消元(GTH 式)精确解 → 策略稳定即最优。真实 Ring 池 6 目标 943ms 精确收敛（原 80s 不收敛）。improper 环 → V=∞ 级联；反向不可达 goal 的死状态提前钉 ∞。
+- 新增 `converged` 字段，未收敛时 `solvable` 必为 false（不再产出假方案）。
+
+### 修复 2：成本模型（新增 mdp/cost.ts）
+- 旧版 `costOf=prices[MDP_CURRENCY[kind]]??1` 三类系统性错误：崇高 4 个正交维度共享一个价（免费滥用完美崇高+定向+盛大+同化）；'Essence'/'Abyssal Bone' 泛名 poe2scout 查不到恒按 1E；亵渎按 1 次骨头计。
+- `mdpCostItems(action,targets,pools,baseCode)` → 具体通货×期望数量：崇高变体名 + 定向/盛大/同化预兆价、精髓用 essenceName、骨头按类目(Preserved Jawbone/Rib/Collarbone/Cranium)×期望揭示轮数(3选1几何期望)、完美精髓附结晶预兆、镶嵌附具体符文。UI 手册步骤同时显示完整通货组合(不再只写"崇高石")。
+
+### 修复 3：机制对齐 poe2db 0.5（逐条实页核实）
+- **删除"制造槽"**（AbstractState.craftedUsed）：PoE2 无此概念，精髓加普通词且无次数限制；普通精髓天然一次性(仅 magic→rare)。
+- **alchemy**：可用于 Normal 或 Magic；转移从"固定 2+2 纯填充"改为链式补到 4 词(每词可命中目标)。
+- **fracture**：随机锁全物品任一词(含填充=浪费分支,概率 fills/N)，不再只在已命中目标间随机。
+- **同化预兆不限戒指**（0.5 起），UI homogenisingOk 恒 true。
+- walkPolicy 修复"非前进最优步(湮灭/分裂/点金)即截断手册"的 bug。
+
+### 已知未修（按优先级，见本次审计报告）
+1. 数据管线：缺 Flails/Traps/Waystones/Tablets 类目；护甲属性变体权重压平(str_int=500 被存 1000)；管线静默丢数据无护栏；socketable 重复行；tags 用 pob-data 而非 poe2db fossil_no。
+2. socket 目标 UI 不可达（targets 恒 source:'any'，符文词缀选不了）。
+3. solveMdp 仍同步跑渲染线程（现 <1s 可忍，目标数多时建议挪 worker）。
+4. 亵渎宏边 prob=1 简化（成本已按期望轮数计，转移分叉未建模）；削切预兆/发辫(Hinekora's Lock)未建模（设计 §7A/§7.3）。
+5. craft-model catalog 仍未接入 MDP（声明式扩展目标未达成，加新通货要改 5 层 7 处）。
+6. 权重事实：poe2db 的 DropChance 本身就是社区逆向(Krakenbul/Prohibited Library)，且匕首/爪/剑/斧/珠宝全 DC=1、药剂/圣物全 0——这些类目期望不可信，UI 未提示。
+
+---
+
 ## 附录 H：保底方案 solveGuaranteedPlan v2（2026-06-29，做装样例集驱动 + 双子agent评审）
 
 ### 背景

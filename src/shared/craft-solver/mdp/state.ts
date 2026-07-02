@@ -17,9 +17,9 @@ export type TargetHit = 'miss' | 'hit' | 'hit-fractured'
 export interface AbstractState {
   rarity: 'normal' | 'magic' | 'rare'
   corrupted: boolean
-  /** 制造槽(精髓/完美精髓/合金 共享,全局 1) */
-  craftedUsed: boolean
-  /** 亵渎槽(遗骨揭示,全局 1) */
+  // 注:PoE2 无"制造槽"概念(poe2db 核实 2026-07):精髓加的是普通词缀、无次数限制,
+  // 普通精髓天然一次性(仅 magic→rare)、完美精髓可对 rare 反复使用 → 不进状态。
+  /** 亵渎槽(遗骨揭示,全局 1;Omen of Putrefaction 例外暂不建模) */
   desecratedUsed: boolean
   /** 分裂槽(分裂石锁定 1 条,全局 1) */
   fractureUsed: boolean
@@ -47,7 +47,6 @@ export function toAbstract(state: CraftItemState, targets: TargetAffixSpec[]): A
   return {
     rarity: state.rarity,
     corrupted: state.corrupted,
-    craftedUsed: state.craftedUsed,
     desecratedUsed: state.desecratedUsed,
     fractureUsed: all.some((a) => a.fractured),
     targetHits,
@@ -63,7 +62,6 @@ export function abstractSignature(s: AbstractState): string {
   return [
     s.rarity[0], // n/m/r
     s.corrupted ? 'V' : '-',
-    s.craftedUsed ? 'C' : '-',
     s.desecratedUsed ? 'D' : '-',
     s.fractureUsed ? 'X' : '-',
     s.targetHits.map((h) => HIT_CODE[h]).join(''),

@@ -48,7 +48,10 @@ function walkPolicy(sol: MdpSolution, fromSig: string, startOrder = 1): MdpPlanS
     const forward = entry.trans.filter((t) => hitCount(sol, t.nextSig) > cur)
     const forwardProb = forward.reduce((a, t) => a + t.prob, 0)
     steps.push({ order: order++, action, expectedTriesHere: sol.value.get(sig) ?? Infinity, forwardProb })
-    const nextT = [...forward].sort((a, b) => (sol.value.get(a.nextSig) ?? Infinity) - (sol.value.get(b.nextSig) ?? Infinity))[0]
+    // 主线后继:优先命中新目标的分支;非前进步(点金铺底/分裂/湮灭)无前进分支,沿 V 最小的非自环后继继续
+    const byV = (a: { nextSig: string }, b: { nextSig: string }): number => (sol.value.get(a.nextSig) ?? Infinity) - (sol.value.get(b.nextSig) ?? Infinity)
+    const candidates = forward.length ? forward : entry.trans.filter((t) => t.nextSig !== sig)
+    const nextT = [...candidates].sort(byV)[0]
     if (!nextT) break
     sig = nextT.nextSig
   }
@@ -70,7 +73,8 @@ export function extractTopPlans(sol: MdpSolution, n = 3): MdpPlan[] {
     const cur = hitCount(sol, sol.startSig)
     const forward = (entry?.trans ?? []).filter((t) => hitCount(sol, t.nextSig) > cur)
     const forwardProb = forward.reduce((a, t) => a + t.prob, 0)
-    const nextSig = [...forward].sort((a, b) => (sol.value.get(a.nextSig) ?? Infinity) - (sol.value.get(b.nextSig) ?? Infinity))[0]?.nextSig
+    const cands = forward.length ? forward : (entry?.trans ?? []).filter((t) => t.nextSig !== sol.startSig)
+    const nextSig = [...cands].sort((a, b) => (sol.value.get(a.nextSig) ?? Infinity) - (sol.value.get(b.nextSig) ?? Infinity))[0]?.nextSig
     const rest = nextSig ? walkPolicy(sol, nextSig, 2) : []
     return { solvable: true, expectedTotal: q, steps: [{ order: 1, action, expectedTriesHere: q, forwardProb }, ...rest] }
   })

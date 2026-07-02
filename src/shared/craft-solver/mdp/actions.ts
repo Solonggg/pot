@@ -74,9 +74,9 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
   } else if (s.rarity === 'magic') {
     if (total < 2) acts.push({ kind: 'augment', label: '增幅石' })
     acts.push({ kind: 'regal', label: '富豪石' })
-    if (!s.craftedUsed) {
-      for (const t of missing) if (essenceCoversTarget(pools.essence, t, false)) acts.push({ kind: 'essence', label: '精髓', gen: t.gen, targetId: t.targetId })
-    }
+    acts.push({ kind: 'alchemy', label: '点金石' }) // poe2db 0.5:点金可用于 Normal 或 Magic,补到 4 词
+    // PoE2 无制造槽/次数限制(poe2db 核实):普通精髓天然一次性(仅 magic→rare)
+    for (const t of missing) if (essenceCoversTarget(pools.essence, t, false)) acts.push({ kind: 'essence', label: '精髓', gen: t.gen, targetId: t.targetId })
   } else {
     // rare
     // 崇高石 = 预兆正交维度笛卡尔积(§5.2):方向 gen × 变体 minFloor × 数量 greater × 同化 homogenising
@@ -99,7 +99,7 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
     }
     if (total >= 1) acts.push({ kind: 'chaos', label: '混沌石' })
     if (total >= 1) acts.push({ kind: 'annul', label: '湮灭石' })
-    if (!s.craftedUsed && total >= 1) {
+    if (total >= 1) {
       for (const t of missing) if (essenceCoversTarget(pools.essence, t, true)) acts.push({ kind: 'perfect-essence', label: '完美精髓', gen: t.gen, targetId: t.targetId })
     }
     if (!s.desecratedUsed) {

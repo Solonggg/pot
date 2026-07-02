@@ -38,6 +38,7 @@ export { solveMdp, type MdpSolution } from './mdp/solve'
 export { extractPlan, extractTopPlans, type MdpPlan, type MdpPlanStep } from './mdp/plan'
 export { toAbstract, abstractSignature, isGoal, type AbstractState } from './mdp/state'
 export { enumerateActions, MDP_CURRENCY, type MdpAction, type MdpActionKind } from './mdp/actions'
+export { mdpCostItems, type MdpCostItem } from './mdp/cost'
 export { transition } from './mdp/step'
 export { type MdpContext, type Transition } from './mdp/transition'
 

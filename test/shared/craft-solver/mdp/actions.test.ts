@@ -27,14 +27,14 @@ describe('MDP 动作枚举(阶段②前半)', () => {
     expect(kinds(state({ rarity: 'normal' }), t1, pools())).toEqual(['alchemy', 'transmute'])
   })
 
-  it('magic 单词:增幅 + 富豪', () => {
+  it('magic 单词:增幅 + 富豪 + 点金(poe2db 0.5:点金可用于 magic)', () => {
     const s = state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] })
-    expect(kinds(s, t1, pools())).toEqual(['augment', 'regal'])
+    expect(kinds(s, t1, pools())).toEqual(['alchemy', 'augment', 'regal'])
   })
 
-  it('magic 双词:无增幅(槽满),仍富豪', () => {
+  it('magic 双词:无增幅(槽满),仍富豪 + 点金', () => {
     const s = state({ rarity: 'magic', prefix: [affix({ statId: 'y', family: 'Y', gen: 'prefix' })], suffix: [affix({ statId: 'z', family: 'Z' })] })
-    expect(kinds(s, t1, pools())).toEqual(['regal'])
+    expect(kinds(s, t1, pools())).toEqual(['alchemy', 'regal'])
   })
 
   it('rare 空物 + 后缀 miss:崇高只在有 miss 的后缀侧,无混沌/湮灭(无词)', () => {
@@ -51,16 +51,16 @@ describe('MDP 动作枚举(阶段②前半)', () => {
     expect(kinds(state({}), tp, pools())).toEqual(['exalt:prefix'])
   })
 
-  it('完美精髓:rare + 有词 + 制造槽空 + 池覆盖目标', () => {
+  it('完美精髓:rare + 有词 + 池覆盖目标', () => {
     const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })] })
     const ess: SolEssence[] = [{ statId: 'a', gen: 'suffix', essenceName: 'Perfect Essence of A', isPerfect: true, removes: true, family: 'A' }]
     expect(kinds(s, t1, pools({ essence: ess }))).toContain('perfect-essence:suffix')
   })
 
-  it('制造槽已用:无精髓', () => {
+  it('PoE2 无制造槽:CraftItemState.craftedUsed 不影响精髓可用性(poe2db 核实:精髓无次数限制)', () => {
     const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })], craftedUsed: true })
     const ess: SolEssence[] = [{ statId: 'a', gen: 'suffix', essenceName: 'Perfect Essence of A', isPerfect: true, removes: true, family: 'A' }]
-    expect(kinds(s, t1, pools({ essence: ess }))).not.toContain('perfect-essence:suffix')
+    expect(kinds(s, t1, pools({ essence: ess }))).toContain('perfect-essence:suffix')
   })
 
   it('亵渎:rare + 亵渎槽空 + 有空槽 + 亵渎池覆盖', () => {

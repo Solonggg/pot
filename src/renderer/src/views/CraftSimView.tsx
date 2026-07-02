@@ -11,8 +11,8 @@ import {
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
 import {
-  analyzeTargets, craftFeasibility, solveMdp, extractPlan, extractTopPlans, MDP_CURRENCY,
-  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
+  analyzeTargets, craftFeasibility, solveMdp, extractPlan, extractTopPlans, mdpCostItems,
+  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
 import { useAppStore } from '../store'
@@ -207,12 +207,18 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const mdp = useMemo(() => {
     if (!pools || !targets.length || !feasibility?.legal) return null
     try {
-      const costOf = (a: { kind: keyof typeof MDP_CURRENCY }) => prices[MDP_CURRENCY[a.kind]] ?? 1
-      const sol = solveMdp({ state: startState, targets, pools }, { costOf, homogenisingOk: code === 'Ring' })
+      // 成本 = Σ(具体通货实时价 × 期望数量):崇高变体/预兆/精髓名/骨头名分别计价(cost.ts),缺价回退 1E
+      const costOf = (a: MdpAction) => mdpCostItems(a, targets, pools, code ?? '').reduce((s, it) => s + (prices[it.currency] ?? 1) * it.count, 0)
+      // 同化预兆 0.5 起不限基底(poe2db:"add a Modifier of the same type as an existing Modifier",无戒指限制)
+      const sol = solveMdp({ state: startState, targets, pools }, { costOf, homogenisingOk: true })
       if (!sol.solvable) return null
       return { plan: extractPlan(sol), tops: extractTopPlans(sol, 3) }
     } catch { return null }
   }, [pools, targets, startState, feasibility, prices, code])
+  // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
+  const actionTitle = (a: MdpAction): string => !pools ? '' : mdpCostItems(a, targets, pools, code ?? '')
+    .map((it) => currencyName(it.currency, lang) + (it.count > 1.05 ? ` ×${it.count.toFixed(1)}` : ''))
+    .join(' + ')
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
@@ -364,7 +370,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                             <div className="cs2-mstep-head">
                               <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
                               {s.action.gen && <i className={`cs2-step-side ${s.action.gen}`}>{t(s.action.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
-                              <span className="cs2-mstep-title">{currencyName(MDP_CURRENCY[s.action.kind], lang)}</span>
+                              <span className="cs2-mstep-title">{actionTitle(s.action)}</span>
                               <span className={`cs2-mstep-odds${s.forwardProb >= 0.999 ? ' certain' : ''}`}>{s.forwardProb >= 0.999 ? t('craftsim.certain', lang) : `${Math.round(s.forwardProb * 100)}%`}</span>
                             </div>
                           </div>
@@ -373,7 +379,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                       {mdp.tops.length > 1 && (
                         <div className="cs2-mdp-alts">
                           {mdp.tops.slice(1, 3).map((tp, i) => (
-                            <span key={i} className="cs2-mdp-alt">{currencyName(MDP_CURRENCY[tp.steps[0].action.kind], lang)} → ≈{formatPrice(tp.expectedTotal, divine)}</span>
+                            <span key={i} className="cs2-mdp-alt">{actionTitle(tp.steps[0].action)} → ≈{formatPrice(tp.expectedTotal, divine)}</span>
                           ))}
                         </div>
                       )}

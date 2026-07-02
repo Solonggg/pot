@@ -167,14 +167,34 @@ export function applyAction(s: AbstractState, action: MdpAction, ctx: MdpContext
       return mergeTransitions(out)
     }
     case 'fracture': {
-      // 分裂石随机锁定一条已命中词 → hit-fractured(免疫后续删除),占分裂槽
+      // 分裂石随机锁定物品上任一词缀(poe2db:"Fracture a random modifier",不可定向):
+      // 锁中已命中目标 → hit-fractured(免疫后续删除);锁中填充 → 浪费一次(占分裂槽,
+      // 近似:被锁填充仍按可删词计,方向保守、不高估分裂收益)
       const hits = s.targetHits.map((h, i) => (h === 'hit' ? i : -1)).filter((i) => i >= 0)
-      if (!hits.length) return []
-      return hits.map((i) => ({ prob: 1 / hits.length, next: { ...withHit(s, i, 'hit-fractured'), fractureUsed: true } }))
+      const fills = s.prefixFill + s.suffixFill
+      const N = hits.length + fills
+      if (N <= 0) return []
+      const out: Transition[] = hits.map((i) => ({ prob: 1 / N, next: { ...withHit(s, i, 'hit-fractured'), fractureUsed: true } }))
+      if (fills > 0) out.push({ prob: fills / N, next: { ...s, fractureUsed: true } })
+      return out
     }
-    case 'alchemy':
-      // 点金石:normal→rare 一步铺 4 词(简化:2 前 2 后填充铺底,后续 chaos/exalt 换成目标)
-      return [{ prob: 1, next: { ...s, rarity: 'rare', prefixFill: s.prefixFill + 2, suffixFill: s.suffixFill + 2 } }]
+    case 'alchemy': {
+      // 点金石:Normal 或 Magic → rare 且补到共 4 词(poe2db 0.5)。链式逐词按池权重落侧,
+      // 每词都可能直接命中目标(旧实现"固定 2+2 纯填充"系统性低估点金价值)
+      const use0 = slotUsage(s, ctx.targets)
+      const need = Math.max(0, 4 - (use0.prefix + use0.suffix))
+      let cur: Transition[] = [{ prob: 1, next: asRare(s) }]
+      for (let k = 0; k < need; k++) {
+        const step: Transition[] = []
+        for (const t of cur) {
+          const added = addOneWordAnySide(t.next, ctx, (x) => x)
+          if (!added.length) { step.push(t); continue } // 两侧都无处落(池空/槽满)则保持
+          for (const a of added) step.push({ prob: t.prob * a.prob, next: a.next })
+        }
+        cur = mergeTransitions(step)
+      }
+      return cur
+    }
     default:
       return [] // essence / perfect-essence / desecrate → macro.ts
   }

@@ -27,11 +27,12 @@ const removeOneFill = (s: AbstractState): AbstractState =>
 export function applyMacro(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
   switch (action.kind) {
     case 'essence': {
-      const n = { ...setHitById(s, ctx, action.targetId), rarity: 'rare' as const, craftedUsed: true }
+      // PoE2 精髓加普通词缀、无次数限制(poe2db 核实):magic→rare,天然一次性,不占任何"槽"
+      const n = { ...setHitById(s, ctx, action.targetId), rarity: 'rare' as const }
       return [{ prob: 1, next: n }]
     }
     case 'perfect-essence': {
-      const n = { ...setHitById(removeOneFill(s), ctx, action.targetId), craftedUsed: true }
+      const n = setHitById(removeOneFill(s), ctx, action.targetId)
       return [{ prob: 1, next: n }]
     }
     case 'desecrate': {
