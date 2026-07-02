@@ -22,8 +22,9 @@ export type MdpWorkerResponse = { tops: MdpPlan[] } | { error: string }
 self.onmessage = (ev: MessageEvent<MdpWorkerRequest>): void => {
   const { state, targets, pools, prices, code } = ev.data
   try {
-    // 成本 = Σ(具体通货实时价 × 期望数量)：崇高变体/预兆/精髓名/骨头名分别计价(cost.ts)，缺价回退 1E
-    const costOf = (a: MdpAction): number => mdpCostItems(a, targets, pools, code).reduce((s, it) => s + (prices[it.currency] ?? 1) * it.count, 0)
+    // 成本 = Σ(具体通货实时价 × 期望数量)：崇高变体/预兆/精髓名/骨头名分别计价(cost.ts)，缺价回退 1E；
+    // 0 价(poe2scout 蜕变石等)钳到 0.01E 下限——零成本动作是求解数值隐患,也会让"无限刷 0 价通货"成为伪最优
+    const costOf = (a: MdpAction): number => mdpCostItems(a, targets, pools, code).reduce((s, it) => s + Math.max(prices[it.currency] ?? 1, 0.01) * it.count, 0)
     // 同化预兆 0.5 起不限基底(poe2db:"add a Modifier of the same type as an existing Modifier",无戒指限制)
     const sol = solveMdp({ state, targets, pools }, { costOf, homogenisingOk: true })
     const tops = sol.solvable ? extractTopPlans(sol, 3) : []
