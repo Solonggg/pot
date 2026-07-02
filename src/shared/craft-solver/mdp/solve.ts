@@ -15,7 +15,7 @@
 import { abstractSignature, isGoal, toAbstract, type AbstractState } from './state'
 import { enumerateActions, type MdpAction } from './actions'
 import { transition } from './step'
-import type { MdpContext } from './transition'
+import { lowThreshold, type MdpContext } from './transition'
 import type { CraftRouteInput } from '../types'
 
 interface Node {
@@ -45,10 +45,13 @@ export interface MdpSolution {
 
 /** 枚举可达状态图 + 策略迭代精确求解(§9) */
 export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number; homogenisingOk?: boolean } = {}): MdpSolution {
-  const costOf = opts.costOf ?? (() => 1) // 默认每动作 1 = 期望操作次数;传通货价 = 期望成本
+  // 默认成本 = 期望操作次数:普通动作 1;预知(lock)变体 = 期望预知轮数(每轮发丝+品质也是操作);
+  // 传 costOf(通货价) = 期望成本。lockTries 由 transition 在建图时回填,此处可读。
+  const costOf = opts.costOf ?? ((a: MdpAction) => (a.lock ? Math.max(1, a.lockTries ?? 1) : 1))
   const maxPi = Math.min(opts.maxIter ?? 100, 1000) // PI 轮数上限(策略稳定即停,典型 <10 轮)
-  const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel, homogenisingOk: opts.homogenisingOk }
-  const start = toAbstract(input.state, input.targets)
+  const lowThr = lowThreshold(input.targets, input.pools) // §7A 填充分层阈值(削切安全档)
+  const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel, homogenisingOk: opts.homogenisingOk, lowThr, aggCache: new Map() }
+  const start = toAbstract(input.state, input.targets, lowThr)
   const startSig = abstractSignature(start)
 
   // 1. BFS 枚举可达状态图
@@ -65,10 +68,21 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     const sig = abstractSignature(s)
     if (isGoal(s)) { nodes.set(sig, { state: s, actions: [] }); continue }
     const node: Node = { state: s, actions: [] }
+    // 支配剪除(无损):同一状态下转移分布完全相同的动作变体,只保留成本最低者——
+    // 分布相同、成本更高的变体(如缩池不生效的高阶崇高、tags 缺失时的同化)在任何策略下都不会最优。
+    const byTrans = new Map<string, number>()
     for (const action of enumerateActions(s, ctx.targets, ctx.pools, ctx.homogenisingOk)) {
       const raw = transition(s, action, ctx).filter((t) => t.prob > 1e-12)
       if (!raw.length) continue
-      node.actions.push({ action, cost: costOf(action), trans: raw.map((t) => ({ prob: t.prob, nextSig: abstractSignature(t.next) })) })
+      const entry = { action, cost: costOf(action), trans: raw.map((t) => ({ prob: t.prob, nextSig: abstractSignature(t.next) })) }
+      const key = entry.trans.map((t) => `${t.nextSig}~${t.prob.toPrecision(12)}`).sort().join(';')
+      const dupIdx = byTrans.get(key)
+      if (dupIdx != null) {
+        if (entry.cost < node.actions[dupIdx].cost) node.actions[dupIdx] = entry
+        continue
+      }
+      byTrans.set(key, node.actions.length)
+      node.actions.push(entry)
       transitions += raw.length
       for (const t of raw) {
         const ns = abstractSignature(t.next)
@@ -115,16 +129,27 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     if (selfP >= 1 - 1e-12) return Infinity // 纯自环,无进展
     return q / (1 - selfP)
   }
-  /** 当前 value 下每个 live 状态的贪心动作下标(无有限动作 = -1) */
-  const greedy = (): Int32Array => {
+  /**
+   * 当前 value 下每个 live 状态的贪心动作下标(无有限动作 = -1)。
+   * 粘性:大量变体动作 Q 值并列(如缩池不生效的高阶变体),浮点噪声会让 argmin 每轮翻转 → 策略永不稳定;
+   * 仅当新动作显著优于当前动作(相对差 > 1e-9)才切换,并列保持原选择。
+   */
+  const greedy = (prev?: Int32Array | null): Int32Array => {
     const choice = new Int32Array(live.length).fill(-1)
     for (let i = 0; i < live.length; i++) {
       const n = nodes.get(live[i])!
       let best = Infinity
+      let bestJ = -1
       for (let j = 0; j < n.actions.length; j++) {
         const q = qOf(live[i], n.actions[j].trans, n.actions[j].cost)
-        if (q < best) { best = q; choice[i] = j }
+        if (q < best) { best = q; bestJ = j }
       }
+      const keep = prev ? prev[i] : -1
+      if (keep >= 0 && keep < n.actions.length) {
+        const qKeep = qOf(live[i], n.actions[keep].trans, n.actions[keep].cost)
+        if (Number.isFinite(qKeep) && qKeep <= best * (1 + 1e-9) + 1e-12) { choice[i] = keep; continue }
+      }
+      choice[i] = bestJ
     }
     return choice
   }
@@ -236,7 +261,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
   let converged = false
   let prev: Int32Array | null = null
   for (let iter = 0; iter < maxPi; iter++) {
-    const choice = greedy()
+    const choice = greedy(prev)
     if (prev && choice.every((c, i) => c === prev![i])) { converged = true; break }
     evaluate(choice)
     prev = choice

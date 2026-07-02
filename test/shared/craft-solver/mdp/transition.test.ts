@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyAction, type MdpContext } from '@shared/craft-solver/mdp/transition'
-import { toAbstract } from '@shared/craft-solver/mdp/state'
+import { toAbstract, fillOf } from '@shared/craft-solver/mdp/state'
 import type { CraftAffixInstance, CraftItemState, CraftRoutePools, TargetAffixSpec, SolMod } from '@shared/craft-solver'
 
 let seq = 0
@@ -31,7 +31,7 @@ describe('MDP 转移(阶段②后半)', () => {
     const ts = applyAction(toAbstract(state({}), tg), { kind: 'exalt', label: '崇高石', gen: 'suffix' }, ctx(tg))
     expect(sum(ts)).toBeCloseTo(1)
     expect(ts.find((t) => t.next.targetHits[0] === 'hit')!.prob).toBeCloseTo(100 / 400)
-    expect(ts.find((t) => t.next.suffixFill === 1)!.prob).toBeCloseTo(300 / 400)
+    expect(ts.filter((t) => fillOf(t.next, 'suffix') === 1).reduce((a, t) => a + t.prob, 0)).toBeCloseTo(300 / 400) // 填充分低/高档两支,合计 300/400
   })
 
   it('崇高:命中后 family 占用,再加词分母去掉目标 family', () => {
@@ -40,7 +40,7 @@ describe('MDP 转移(阶段②后半)', () => {
     const ts = applyAction(s, { kind: 'exalt', label: '崇高石', gen: 'suffix' }, ctx(tg))
     // goal 已达成,该动作其实不会被枚举;但若强算:无 miss 目标 → 全填充
     expect(sum(ts)).toBeCloseTo(1)
-    expect(ts.every((t) => t.next.suffixFill >= 1)).toBe(true)
+    expect(ts.every((t) => fillOf(t.next, 'suffix') >= 1)).toBe(true)
   })
 
   it('蜕变:normal→magic 且加一条词', () => {
@@ -55,7 +55,7 @@ describe('MDP 转移(阶段②后半)', () => {
     const ts = applyAction(s, { kind: 'annul', label: '湮灭石' }, ctx(tg))
     expect(sum(ts)).toBeCloseTo(1)
     expect(ts.find((t) => t.next.targetHits[0] === 'miss')!.prob).toBeCloseTo(1 / 2) // 删命中目标
-    expect(ts.find((t) => t.next.suffixFill === 0 && t.next.targetHits[0] === 'hit')!.prob).toBeCloseTo(1 / 2) // 删填充
+    expect(ts.find((t) => fillOf(t.next, 'suffix') === 0 && t.next.targetHits[0] === 'hit')!.prob).toBeCloseTo(1 / 2) // 删填充
   })
 
   it('fractured 命中不被湮灭删', () => {

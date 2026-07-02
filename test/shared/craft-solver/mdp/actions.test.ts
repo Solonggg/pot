@@ -23,27 +23,40 @@ const kinds = (s: CraftItemState, tg: TargetAffixSpec[], p: CraftRoutePools) => 
 describe('MDP 动作枚举(阶段②前半)', () => {
   const t1 = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })]
 
-  it('normal:蜕变 + 点金', () => {
-    expect(kinds(state({ rarity: 'normal' }), t1, pools())).toEqual(['alchemy', 'transmute'])
+  it('normal:蜕变 + 点金(含定向变体),可镶瑟雷', () => {
+    const k = kinds(state({ rarity: 'normal' }), t1, pools())
+    expect(k).toEqual(expect.arrayContaining(['alchemy', 'alchemy:suffix', 'transmute', 'serle']))
+    expect(k).not.toContain('exalt:suffix') // rare 专属动作不出现在 normal
+    expect(k).not.toContain('chaos')
   })
 
-  it('magic 单词:增幅 + 富豪 + 点金(poe2db 0.5:点金可用于 magic)', () => {
+  it('magic 单词:增幅 + 富豪(含定向/变体) + 点金(poe2db 0.5:点金可用于 magic)', () => {
     const s = state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] })
-    expect(kinds(s, t1, pools())).toEqual(['alchemy', 'augment', 'regal'])
+    const k = kinds(s, t1, pools())
+    expect(k).toEqual(expect.arrayContaining(['alchemy', 'augment', 'regal', 'regal:suffix']))
+    expect(k).not.toContain('chaos')
   })
 
   it('magic 双词:无增幅(槽满),仍富豪 + 点金', () => {
     const s = state({ rarity: 'magic', prefix: [affix({ statId: 'y', family: 'Y', gen: 'prefix' })], suffix: [affix({ statId: 'z', family: 'Z' })] })
-    expect(kinds(s, t1, pools())).toEqual(['alchemy', 'regal'])
+    const k = kinds(s, t1, pools())
+    expect(k).toEqual(expect.arrayContaining(['alchemy', 'regal']))
+    expect(k).not.toContain('augment')
   })
 
   it('rare 空物 + 后缀 miss:崇高只在有 miss 的后缀侧,无混沌/湮灭(无词)', () => {
-    expect(kinds(state({}), t1, pools())).toEqual(['exalt:suffix'])
+    const k = kinds(state({}), t1, pools())
+    expect(k).toContain('exalt:suffix')
+    expect(k).not.toContain('exalt:prefix')
+    expect(k).not.toContain('chaos')
+    expect(k).not.toContain('annul')
   })
 
-  it('rare 有词 + 后缀 miss:崇高:suffix + 混沌 + 湮灭', () => {
+  it('rare 有词 + 后缀 miss:崇高:suffix + 混沌(含削切/抹除/预知变体) + 湮灭(含废止定向)', () => {
     const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })] })
-    expect(kinds(s, t1, pools())).toEqual(['annul', 'chaos', 'exalt:suffix'])
+    const k = kinds(s, t1, pools())
+    expect(k).toEqual(expect.arrayContaining(['annul', 'annul:suffix', 'chaos', 'exalt:suffix']))
+    expect(k).not.toContain('annul:prefix') // 前缀无词,废止定向前缀不合法
   })
 
   it('rare 前缀目标:崇高只在 prefix 侧', () => {
@@ -57,10 +70,12 @@ describe('MDP 动作枚举(阶段②前半)', () => {
     expect(kinds(s, t1, pools({ essence: ess }))).toContain('perfect-essence:suffix')
   })
 
-  it('PoE2 无制造槽:CraftItemState.craftedUsed 不影响精髓可用性(poe2db 核实:精髓无次数限制)', () => {
+  it('0.5 工艺上限:已有 1 条工艺词 → 无完美精髓,但可镶阿斯垂德(工艺+1)恢复', () => {
     const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })], craftedUsed: true })
     const ess: SolEssence[] = [{ statId: 'a', gen: 'suffix', essenceName: 'Perfect Essence of A', isPerfect: true, removes: true, family: 'A' }]
-    expect(kinds(s, t1, pools({ essence: ess }))).toContain('perfect-essence:suffix')
+    const k = kinds(s, t1, pools({ essence: ess }))
+    expect(k).not.toContain('perfect-essence:suffix') // 工艺上限 1 已用
+    expect(k).toContain('astrid') // 镶嵌后上限 2
   })
 
   it('亵渎:rare + 亵渎槽空 + 有空槽 + 亵渎池覆盖', () => {

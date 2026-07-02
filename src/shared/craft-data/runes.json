@@ -2470,6 +2470,57 @@
       ],
       "notes": "第一轮 missing 把催化剂标为『0.5 无明确佐证/unverifiable』，本轮多源确证其真实存在且为确定性品质定向通货，纠正该判断。第一轮 catalyst-* 各条已枚举具体种类；本条为整类机制锚点。0.5 关键变更：不再掉落、仅创世之树产出、新增 12 珠宝催化剂、可 Salvage 回收。",
       "poe2db_status": 404
+    },
+    {
+      "id": "serles-triumph",
+      "name_en": "Serle's Triumph",
+      "name_tw": "瑟雷的凱旋",
+      "name_cn": "瑟雷的凯旋",
+      "category": "rune",
+      "subtype": "warping / capacity",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "augment-socket",
+      "effect": "所有装备：允许后缀 +1（后缀上限 3→4）。每件限 1 颗；Socket-bound：一旦镶嵌无法取回或被替换。",
+      "poe2db_effect_en": "All Equipment: +1 Suffix Modifier allowed",
+      "poe2db_effect_tw": "所有裝備: 允許後綴 +1",
+      "poe2db_metadata": "RuneWarpingAdditionalSuffix",
+      "poe2db_slug": "Serles_Triumph",
+      "since_version": "0.5.0",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://poe2db.tw/us/Serles_Triumph"
+      ],
+      "notes": "0.5 全站仅此一颗改后缀容量的镶嵌物；不存在 +1 前缀版本（RuneWarping* 家族只有本条与 Astrid）。Limited to 1。"
+    },
+    {
+      "id": "astrids-creativity",
+      "name_en": "Astrid's Creativity",
+      "name_tw": "阿斯垂德的創造",
+      "name_cn": "阿斯垂德的创造",
+      "category": "rune",
+      "subtype": "warping / capacity",
+      "deterministic": true,
+      "rarity_pre": [
+        "any"
+      ],
+      "slot": "augment-socket",
+      "effect": "所有装备：可以有 1 个额外工艺词缀（工艺词缀上限 1→2；0.5 补丁规则：一件物品同时只能有 1 条工艺词缀，精髓保证词等计入）。每件限 1 颗；不可取回但可被其它增幅物品覆盖替换。",
+      "poe2db_effect_en": "All Equipment: Can have 1 additional Crafted Modifiers",
+      "poe2db_effect_tw": "所有裝備: 可以有 1 個額外工藝詞綴",
+      "poe2db_metadata": "RuneWarpingAdditionalCrafted",
+      "poe2db_slug": "Astrids_Creativity",
+      "since_version": "0.5.0",
+      "confidence": "confirmed",
+      "needs_user_check": false,
+      "sources": [
+        "https://poe2db.tw/us/Astrids_Creativity",
+        "https://maxroll.gg/poe2/news/0-5-0-patch-notes-return-of-the-ancients"
+      ],
+      "notes": "『允许的工艺+1』：crafted modifier 每件上限（非词缀总数、非孔数）。"
     }
   ],
   "_verify": {

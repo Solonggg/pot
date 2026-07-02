@@ -272,6 +272,7 @@ const tw: Record<string, string> = {
   'craftsim.group.accessory': '飾品',
   'craftsim.group.jewel': '珠寶',
   'craftsim.group.flask': '藥劑',
+  'craftsim.group.map': '換界石·碑牌',
   'craftsim.pickBase': '選擇基底類別…',
   'craftsim.pickBaseFirst': '先在上方選擇基底類別',
   'craftsim.ilvl': '物品等級',

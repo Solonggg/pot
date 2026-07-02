@@ -60,9 +60,20 @@ function filteredClass(cls: CraftClass, category: string | null): CraftClass {
 
 const essenceRoot = (name: string): string => name.replace(/^(Lesser|Greater|Perfect)\s+/i, '').trim()
 
-function solverPools(cls: CraftClass, weightsBase: string | null): CraftRoutePools {
-  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight, tags: tagFor(x.statId, x.family) }))
-  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight, tags: tagFor(x.statId, x.family) }))
+/**
+ * 类目是否有可信权重数据:craft-weights(社区分基底表)命中任意一条,或 craft.json 的 poe2db
+ * DropChance 存在真实分布(distinct>1)。匕首/爪/剑/斧/珠宝全 DC=1、药剂/护符/圣物全 0 属
+ * 占位无数据 → 求解按全部词缀等权重算,UI 不再显示权重数字(用户约定 2026-07-02)。
+ */
+function classHasWeightData(cls: CraftClass, weightsBase: string | null): boolean {
+  if (weightsBase && (['prefix', 'suffix'] as const).some((gen) => cls[gen].some((x) => weightFor(weightsBase, gen, x.textEn, x.tier) != null))) return true
+  return new Set([...cls.prefix, ...cls.suffix].map((x) => x.weight)).size > 1
+}
+
+function solverPools(cls: CraftClass, weightsBase: string | null, weighted: boolean): CraftRoutePools {
+  const w = (gen: Gen, x: CraftMod): number => (weighted ? weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight : 1)
+  const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: w(gen, x), tags: tagFor(x.statId, x.family) }))
+  const desec = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.desecrated.prefix : cls.desecrated.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: w(gen, x), tags: tagFor(x.statId, x.family), name: x.name }))
   const statFamily = new Map<string, string>()
   for (const x of [...cls.prefix, ...cls.suffix]) if (x.statId) statFamily.set(x.statId, x.family)
   const rootFamily = new Map<string, string>()
@@ -111,7 +122,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const needsCategory = !!rawSel && ARMOUR_CLASSES.has(rawSel.code)
   const sel = useMemo(() => (rawSel ? filteredClass(rawSel, category) : null), [rawSel, category])
   const weightsBase = useMemo(() => (rawSel ? weightsBaseFor(rawSel.code, category) : null), [rawSel, category])
-  const pools = useMemo(() => (sel ? solverPools(sel, weightsBase) : null), [sel, weightsBase])
+  const weighted = useMemo(() => (sel ? classHasWeightData(sel, weightsBase) : true), [sel, weightsBase])
+  const pools = useMemo(() => (sel ? solverPools(sel, weightsBase, weighted) : null), [sel, weightsBase, weighted])
   const ready = !!sel && (!needsCategory || !!category)
 
   const labelOf = (c: string): string => { const cl = craftClassByCode.get(c); return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c }
@@ -238,7 +250,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
-          <span className="cs2-aff-w">{weightFor(weightsBase, info.gen, info.mods[0].textEn, info.mods[0].tier) ?? info.mods[0].weight}{done ? ' ✓' : ''}</span>
+          <span className="cs2-aff-w">{weighted ? weightFor(weightsBase, info.gen, info.mods[0].textEn, info.mods[0].tier) ?? info.mods[0].weight : ''}{done ? ' ✓' : ''}</span>
           <div className="cs2-tip cs2-aff-tip">
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>

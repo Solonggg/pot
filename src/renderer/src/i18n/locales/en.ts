@@ -306,6 +306,7 @@ const en: Record<string, string> = {
   'craftsim.group.accessory': 'Jewellery',
   'craftsim.group.jewel': 'Jewel',
   'craftsim.group.flask': 'Flask',
+  'craftsim.group.map': 'Waystone / Tablet',
   'craftsim.pickBase': 'Pick a base class…',
   'craftsim.pickBaseFirst': 'Pick a base class above first',
   'craftsim.ilvl': 'Item level',

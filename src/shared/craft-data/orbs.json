@@ -512,7 +512,8 @@
       "sources": [
         "https://www.poe2wiki.net/wiki/Greater_Chaos_Orb"
       ],
-      "notes": "min mod level=35 仅约束新加的那条词,被删的词随机。"
+      "notes": "min mod level=35 仅约束新加的那条词,被删的词随机。",
+      "min_mod_level": 35
     },
     {
       "id": "perfect-chaos-orb",
@@ -547,7 +548,8 @@
       "sources": [
         "https://www.poe2wiki.net/wiki/Perfect_Chaos_Orb"
       ],
-      "notes": "min mod level=50。"
+      "notes": "min mod level=50。",
+      "min_mod_level": 50
     },
     {
       "id": "divine-orb",

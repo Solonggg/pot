@@ -30,3 +30,37 @@ export const OMEN_HAND: Record<Gen, string> = { prefix: '左', suffix: '右' }
 
 /** 同化预兆：崇高石只新增与现有词缀「同 tag」的词，缩小词池、提高命中(design §2.7) */
 export const OMEN_HOMOGENISING = omens.find((c) => c.name_en === 'Omen of Homogenising Exaltation')!.name_en
+
+// —— 2026-07 预兆全集接入（poe2db 逐条核实，三语名在 omens.json）——
+/** 混沌石删词定向（抹除）：只删指定一侧 */
+export const OMEN_ERASE: Record<Gen, string> = pair('Erasure')
+/** 湮灭定向（废止）：只删指定一侧 */
+export const OMEN_ANNUL: Record<Gen, string> = pair('Annulment')
+/** 富豪定向（加冕）：只加指定一侧 */
+export const OMEN_CROWN: Record<Gen, string> = pair('Coronation')
+/** 点金定向（炼金）：指定一侧词缀数拉满 */
+export const OMEN_ALCH: Record<Gen, string> = pair('Alchemy')
+/** 亵渎定向（死灵术）：亵渎只加指定一侧 */
+export const OMEN_NECRO: Record<Gen, string> = pair('Necromancy')
+/** 单个预兆名：从 omens.json 校验存在后导出（防数据漂移，名字以 craft-data 为单一事实来源） */
+const one = (name: string): string => {
+  const c = omens.find((x) => x.name_en === name)
+  if (!c) throw new Error(`craft-data omens 缺 ${name}`)
+  return c.name_en
+}
+/** 盛大提升之兆：崇高一次加 2 词 */
+export const OMEN_GREATER_EXALT = one('Omen of Greater Exaltation')
+/** 削切之兆：混沌石删除改为「删 modifier level 最低的词」 */
+export const OMEN_WHITTLE = one('Omen of Whittling')
+/** 大幅废止之兆：湮灭一次删 2 条 */
+export const OMEN_GREATER_ANNUL = one('Omen of Greater Annulment')
+/** 均匀加冕之兆：富豪只加与现有词同 tag 的词 */
+export const OMEN_HOMO_CROWN = one('Omen of Homogenising Coronation')
+/** 深渊回响之兆：亵渎揭示选项可重掷一次 */
+export const OMEN_ECHOES = one('Omen of Abyssal Echoes')
+/** 亵渎保证专属词预兆：Ulaman=领主 / Amanamu=诸侯 / Kurgal=黑血者（仅武器/饰品） */
+export const OMEN_LICH: Record<string, string> = {
+  "Ulaman's": one('Omen of the Sovereign'),
+  "Amanamu's": one('Omen of the Liege'),
+  "Kurgal's": one('Omen of the Blackblooded'),
+}

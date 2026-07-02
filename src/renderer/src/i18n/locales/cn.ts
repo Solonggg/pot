@@ -308,6 +308,7 @@ const cn: Record<string, string> = {
   'craftsim.group.accessory': '饰品',
   'craftsim.group.jewel': '珠宝',
   'craftsim.group.flask': '药剂',
+  'craftsim.group.map': '换界石·碑牌',
   'craftsim.pickBase': '选择基底类别…',
   'craftsim.pickBaseFirst': '先在上方选择基底类别',
   'craftsim.ilvl': '物品等级',

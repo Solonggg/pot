@@ -91,13 +91,14 @@ export const craftClassByCode = new Map(craftClasses.map((c) => [c.code, c]))
 
 /** 左栏类别分组（武器 / 副手 / 护甲 / 饰品）；顺序即展示顺序 */
 export const CRAFT_GROUPS: { group: string; codes: string[] }[] = [
-  { group: 'weapon1h', codes: ['Wand', 'Sceptre', 'Spear', 'Dagger', 'Claw', 'One Hand Sword', 'One Hand Mace', 'One Hand Axe'] },
+  { group: 'weapon1h', codes: ['Wand', 'Sceptre', 'Spear', 'Dagger', 'Claw', 'Flail', 'One Hand Sword', 'One Hand Mace', 'One Hand Axe'] },
   { group: 'weapon2h', codes: ['Bow', 'Crossbow', 'Staff', 'Warstaff', 'Two Hand Sword', 'Two Hand Mace', 'Two Hand Axe'] },
-  { group: 'offhand', codes: ['Quiver', 'Focus', 'Buckler', 'Shield'] },
+  { group: 'offhand', codes: ['Quiver', 'Focus', 'Buckler', 'Shield', 'TrapTool'] },
   { group: 'armour', codes: ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt'] },
   { group: 'accessory', codes: ['Amulet', 'Ring', 'Talisman', 'SanctumSpecialRelic'] },
   { group: 'jewel', codes: ['Jewel'] },
-  { group: 'flask', codes: ['LifeFlask', 'ManaFlask', 'UtilityFlask'] }
+  { group: 'flask', codes: ['LifeFlask', 'ManaFlask', 'UtilityFlask'] },
+  { group: 'map', codes: ['Waystone Low', 'Waystone Mid', 'Waystone Top', 'Breach Tablet', 'Expedition Tablet', 'Delirium Tablet', 'Ritual Tablet', 'Irradiated Tablet', 'Overseer Tablet', 'Abyss Tablet', 'Temple Tablet'] }
 ]
 
 /** stat id → 三语模板（family 标题用） */

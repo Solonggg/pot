@@ -59,13 +59,16 @@ describe('MDP 价值迭代(阶段④)', () => {
     expect(sol.states).toBeLessThan(100)
   })
 
-  it('闭式对拍:单目标 p=1/400 纯崇高重试 → V=399(几何期望,策略迭代精确解)', () => {
-    // 空 rare,动作=崇高后缀(基础/盛大):p=1/400。手算闭式:满槽态 V3=1/p=400(混沌自环折叠);
-    // V2=1+(1-p)·400=400;空槽两级可用盛大(一次两词):V0 = 1+(1-p)²·V2 = 1+0.99500625×400 = 399.0025。
+  it('闭式对拍:单目标 p=1/400 纯基础崇高/混沌重试 → V=400(几何期望,策略迭代精确解)', () => {
+    // 空 rare,成本把非基础变体(盛大/预知/定向/削切/瑟雷…)定为天价 → 只剩基础崇高+满槽基础混沌。
+    // 手算闭式:满槽 V3 = 1/p = 400(混沌重试自环折叠);V2 = 1+(1-p)·V3 = 400;同理 V1=V0=400。
     const p400 = pools({ normal: [mod({ statId: 'a', family: 'A', weight: 1 }), mod({ statId: 'f', family: 'F', weight: 399 })] })
-    const sol = solveMdp({ state: state({}), targets: tg, pools: p400 })
+    const basic = (a: { kind: string; greater?: boolean; lock?: boolean; minFloor?: number; homogenising?: boolean; removal?: string; gen?: string; annulCount?: number }): boolean =>
+      (a.kind === 'exalt' && !a.greater && !a.lock && !a.minFloor && !a.homogenising) ||
+      (a.kind === 'chaos' && !a.removal && !a.lock && !a.minFloor)
+    const sol = solveMdp({ state: state({}), targets: tg, pools: p400 }, { costOf: (a) => (basic(a) ? 1 : 1e9) })
     expect(sol.converged).toBe(true)
-    expect(sol.value.get(sol.startSig)!).toBeCloseTo(399.0, 1)
+    expect(sol.value.get(sol.startSig)!).toBeCloseTo(400.0, 1)
   })
 
   it('未收敛保护:converged=false 时 solvable 必为 false(不产出假值假策略)', () => {

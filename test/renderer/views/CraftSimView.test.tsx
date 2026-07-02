@@ -89,3 +89,17 @@ describe('CraftSimView 选择 + 方案', () => {
     expect(container.querySelectorAll('.cs2-tier-btn.over').length).toBeGreaterThan(0)
   })
 })
+
+describe('无权重数据类目(匕首等 poe2db 全占位)', () => {
+  it('匕首:权重列为空(等权重求解);法杖:仍显示权重数字', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Dagger') // craft.json 中 Dagger 全部 DropChance=1(poe2db 无数据占位)
+    const wDagger = (prefixRows(container)[0].querySelector('.cs2-aff-w') as HTMLElement).textContent
+    expect(wDagger).toBe('')
+    cleanup()
+    const { container: c2 } = render(<CraftSimView lang="cn" />)
+    pickBase(c2, 'Wand')
+    const wWand = (prefixRows(c2)[0].querySelector('.cs2-aff-w') as HTMLElement).textContent
+    expect(Number(wWand)).toBeGreaterThan(0)
+  })
+})

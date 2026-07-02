@@ -29,8 +29,24 @@ const BASES = [
   'Amulets', 'Rings', 'Belts',
   'Life_Flasks', 'Mana_Flasks', 'Charms', 'Relics', 'Talismans',
   // 珠宝词缀在具体基底页（同 ItemClass=Jewel，聚合去重）
-  'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Time-Lost_Emerald', 'Time-Lost_Sapphire', 'Time-Lost_Ruby', 'Time-Lost_Diamond'
+  'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Time-Lost_Emerald', 'Time-Lost_Sapphire', 'Time-Lost_Ruby', 'Time-Lost_Diamond',
+  // 2026-07 补全：连枷(0.3 新武器)/陷阱/换界石三档/碑牌八种
+  'Flails', 'Traps',
+  'Waystones_low_tier', 'Waystones_mid_tier', 'Waystones_top_tier',
+  'Breach_Tablet', 'Expedition_Tablet', 'Delirium_Tablet', 'Ritual_Tablet',
+  'Irradiated_Tablet', 'Overseer_Tablet', 'Abyss_Tablet', 'Temple_Tablet'
 ]
+
+/**
+ * slug → 强制类目代码：Waystone 三档共享 ItemClassesCode=Map、八种碑牌共享 TowerAugmentation，
+ * 按 proximity 聚合会把不同池错误合并（三档换界石/八种碑牌的池各不相同），改用页面级拆分。
+ */
+const CLS_OVERRIDE = {
+  Waystones_low_tier: 'Waystone Low', Waystones_mid_tier: 'Waystone Mid', Waystones_top_tier: 'Waystone Top',
+  Breach_Tablet: 'Breach Tablet', Expedition_Tablet: 'Expedition Tablet', Delirium_Tablet: 'Delirium Tablet',
+  Ritual_Tablet: 'Ritual Tablet', Irradiated_Tablet: 'Irradiated Tablet', Overseer_Tablet: 'Overseer Tablet',
+  Abyss_Tablet: 'Abyss Tablet', Temple_Tablet: 'Temple Tablet'
+}
 /** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双属性护甲） */
 const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int']
 
@@ -48,7 +64,13 @@ const CLASS_LABELS = {
   Amulet: ['项链', '項鍊'], Ring: ['戒指', '戒指'], Belt: ['腰带', '腰帶'],
   LifeFlask: ['生命药剂', '生命藥劑'], ManaFlask: ['魔力药剂', '魔力藥劑'],
   UtilityFlask: ['护符', '護符'], Jewel: ['珠宝', '珠寶'],
-  SanctumSpecialRelic: ['圣物', '聖物'], Talisman: ['护身符', '護身符']
+  SanctumSpecialRelic: ['圣物', '聖物'], Talisman: ['护身符', '護身符'],
+  Flail: ['链锤', '鏈錘'], TrapTool: ['陷阱', '陷阱'],
+  'Waystone Low': ['换界石·低阶', '換界石·低階'], 'Waystone Mid': ['换界石·中阶', '換界石·中階'], 'Waystone Top': ['换界石·高阶', '換界石·高階'],
+  'Breach Tablet': ['裂痕碑牌', '裂痕碑牌'], 'Expedition Tablet': ['探险碑牌', '探險碑牌'],
+  'Delirium Tablet': ['谵妄碑牌', '譫妄碑牌'], 'Ritual Tablet': ['祭祀碑牌', '祭祀碑牌'],
+  'Irradiated Tablet': ['辐照碑牌', '輻照碑牌'], 'Overseer Tablet': ['总督碑牌', '總督碑牌'],
+  'Abyss Tablet': ['深渊碑牌', '深淵碑牌'], 'Temple Tablet': ['神庙碑牌', '神廟碑牌']
 }
 
 const want = process.argv.slice(2)
@@ -157,9 +179,10 @@ const classBag = (cls) => {
 }
 
 /** 一块词缀按池类型归并到对应 bag（去重，tier 池同词缀取较大权重） */
-function ingest(blocks) {
+function ingest(blocks, forcedCls) {
   let hit = 0
-  for (const { cls, key, mods } of blocks) {
+  for (const { cls: pageCls, key, mods } of blocks) {
+    const cls = forcedCls ?? pageCls
     if (!cls) continue
     const bag = classBag(cls)
     if (key === 'normal' || key === 'desecrated') {
@@ -167,6 +190,7 @@ function ingest(blocks) {
       for (const m of mods) {
         const gen = m.ModGenerationTypeID
         if (gen !== '1' && gen !== '2') continue
+        if (!cleanStr(m.str || '')) continue // 过滤空文本内部 mod（如换界石 MapWildwoodWisp*）
         const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
         const ilvl = Number(m.Level) || 1
         const weight = Number(m.DropChance) || 0
@@ -218,6 +242,7 @@ function ingest(blocks) {
 }
 
 for (const base of targets) {
+  const forced = CLS_OVERRIDE[base]
   const first = await fetchPage(base)
   const firstBlocks = first ? extractAllPools(first) : []
   // 聚合页（无 normal 池）回退抓属性变体
@@ -225,9 +250,9 @@ for (const base of targets) {
   process.stdout.write(`抓取 ${base}${pages.length > 1 ? '（属性变体）' : ''} ... `)
   let hit = 0
   for (const v of pages) {
-    if (v === '') { hit += ingest(firstBlocks); continue }
+    if (v === '') { hit += ingest(firstBlocks, forced); continue }
     const html = await fetchPage(base + v)
-    if (html) hit += ingest(extractAllPools(html))
+    if (html) hit += ingest(extractAllPools(html), forced)
   }
   console.log(hit ? `OK (${hit} 块)` : '无词缀池')
 }
@@ -300,6 +325,30 @@ for (const [cls, bag] of byClass) {
     corrupted: corrupted.length,
     essence: essence.length, socketable: socketable.length
   }
+}
+
+// ---- 3. 护栏：与上次 report 对比，类目消失或 normal 条数跌幅>50% 视为抓取异常（FORCE=1 跳过）----
+const isSubset = want.length > 0
+const prevReport = existsSync(REPORT) ? JSON.parse(readFileSync(REPORT, 'utf8')) : null
+if (prevReport) {
+  const prev = prevReport
+  const errs = []
+  for (const [k, p] of Object.entries(prev.classes ?? {})) {
+    const cur = report.classes[k]
+    if (!cur) { if (!isSubset) errs.push(`${k}: 类目消失（上次 normal=${p.normal}）`); continue }
+    if (p.normal > 0 && cur.normal < p.normal * 0.5) errs.push(`${k}: normal ${p.normal} → ${cur.normal}，跌幅超 50%`)
+  }
+  if (errs.length && process.env.FORCE !== '1') {
+    console.error('❌ 数据护栏：疑似 poe2db 页面结构变化/抓取失败，拒绝写出产物（FORCE=1 可跳过）')
+    for (const e of errs) console.error('   - ' + e)
+    process.exit(1)
+  }
+}
+// 子集运行：合并既有产物的其余类目，避免覆盖丢失（历史事故：子集验证曾覆盖全量 craft.json）
+if (isSubset && existsSync(OUT_RES)) {
+  const old = JSON.parse(readFileSync(OUT_RES, 'utf8'))
+  for (const [k, v] of Object.entries(old.classes ?? {})) if (!classes[k]) { classes[k] = v; report.classes[k] = prevReport?.classes?.[k] ?? { merged: true } }
+  console.log(`子集运行：保留既有 ${Object.keys(old.classes ?? {}).length} 类目中未重抓的部分`)
 }
 
 const craft = { version, builtAt: report.builtAt, classes }

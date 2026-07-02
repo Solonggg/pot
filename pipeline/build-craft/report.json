@@ -1,7 +1,98 @@
 {
-  "version": "poe2-craft-2026-06-26",
-  "builtAt": "2026-06-26T03:40:07.687Z",
+  "version": "poe2-craft-2026-07-02",
+  "builtAt": "2026-07-02T03:04:19.559Z",
   "classes": {
+    "Flail": {
+      "normal": 158,
+      "desecrated": 6,
+      "corrupted": 13,
+      "essence": 37,
+      "socketable": 158
+    },
+    "TrapTool": {
+      "normal": 136,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 16
+    },
+    "Waystone Low": {
+      "normal": 34,
+      "desecrated": 19,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Waystone Mid": {
+      "normal": 26,
+      "desecrated": 19,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Waystone Top": {
+      "normal": 27,
+      "desecrated": 19,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Breach Tablet": {
+      "normal": 31,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Expedition Tablet": {
+      "normal": 32,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Delirium Tablet": {
+      "normal": 33,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Ritual Tablet": {
+      "normal": 33,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Irradiated Tablet": {
+      "normal": 24,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Overseer Tablet": {
+      "normal": 32,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Abyss Tablet": {
+      "normal": 33,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
+    "Temple Tablet": {
+      "normal": 31,
+      "desecrated": 0,
+      "corrupted": 0,
+      "essence": 0,
+      "socketable": 0
+    },
     "Wand": {
       "normal": 185,
       "desecrated": 13,
@@ -228,6 +319,6 @@
     }
   },
   "unmappedClasses": [],
-  "statLinked": 8793,
-  "statTotal": 10597
+  "statLinked": 598,
+  "statTotal": 917
 }

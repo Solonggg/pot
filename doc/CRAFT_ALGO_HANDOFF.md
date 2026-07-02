@@ -234,6 +234,20 @@ pipeline/build-craft/index.mjs           # 从 poe2db 抓词缀 → craft.json�
 - **同化预兆不限戒指**（0.5 起），UI homogenisingOk 恒 true。
 - walkPolicy 修复"非前进最优步(湮灭/分裂/点金)即截断手册"的 bug。
 
+### 第二轮（2026-07-02 下午，用户 5 项指令全部落地）
+1. **类目补全**：管线新增 Flails/Traps/Waystones×3/Tablets×8（13 类，poe2db 同构页；Waystone/Tablet 共享 ItemClassesCode 用 CLS_OVERRIDE 按页拆分）；管线加护栏（类目消失/条数跌幅>50% 拒绝写出 FORCE=1 跳过；子集运行合并既有产物不再覆盖丢类目）；UI 新分组「换界石·碑牌」三语。
+2. **镶嵌 +1 通货（poe2db 核实）**：Serle's Triumph 瑟雷的凯旋=+1 后缀上限（全装备限1、Socket-bound 不可取出，**不存在+1前缀版**）；Astrid's Creativity 阿斯垂德的创造=工艺词缀上限 1→2。⚠ **0.5 补丁恢复了"工艺词缀上限 1"**（"items can only have 1 crafted modifier at a time"，写在补丁注记而非物品页）→ 撤销上一轮"删制造槽"，改为 craftedCount/craftedCap 建模，精髓保证词计入。两符文均为 MDP 宏边动作（serle/astrid），求解器自行决定是否值得镶。
+3. **无权重类目降级**：craft-weights 未覆盖且 craft.json 权重无分布（匕首/爪/剑/斧/珠宝全 DC=1、药剂/护符/圣物全 0）→ UI 隐藏权重数字、求解按全词缀等权重（classHasWeightData/solverPools weighted）。
+4. **预兆全集 + 发丝 + 削切（poe2db 逐条核实，三语在 omens.json）**：
+   - 状态:填充按 ilvl 阈值分层(low=削切安全牺牲档/high=卡位,阈值=全目标最低需求 ilvl,lowThreshold);
+   - 混沌维度:removal{抹除定向/whittle 削切}×minFloor(Greater/Perfect Chaos 35/50)×lock;削切=低档随机删(安全)、低档耗尽退化为风险删除(可删中目标,红线);
+   - 湮灭:方向(废止)×数量(大幅=删2 链式);富豪:方向(加冕)×同化(均匀加冕);点金:方向(炼金=指定侧拉满);
+   - 亵渎:方向(死灵术)×回响(重掷,轮数 1/(1-(1-p₃)²));领主/诸侯/黑血者=专属词(name 前缀 Ulaman's/Amanamu's/Kurgal's)保证→轮数1,仅武器/饰品;
+   - **悉妮蔻拉的发丝(Hinekora's Lock,用户口中"辛格拉的发辫",tw 官方名"悉妮蔻拉的髮絲")**:lock 正交维度(exalt/chaos/fracture)——预知结果、只在前进分支才上通货、失败打品质重置;转移=前进分支归一,期望轮数回填 action.lockTries,成本=发丝×轮数+通货本体×1;
+   - 不建模并标注:Catalysing Exaltation(提升幅度数值未公开)、Omen of Light(抽象无非目标亵渎词)、Putrefaction(全洗+腐化终局)、Blessed/Sanctification(数值层)、Recombination(poe2db 无效果文本)。
+5. **求解器适配**:策略更新加粘性(变体 Q 值并列时浮点噪声导致策略震荡永不收敛→仅显著更优才切换);支配剪除(同转移分布成本更高的变体动作移除,无损,转移数 -60%);池聚合缓存(键=命中组合×侧×变体×同化,BFS 提速一倍)。真实 Ring 池 6 目标全维度 2.5s 精确收敛。
+6. **catalog 接入(部分)**:CHAOS_FLOORS 从 orbs.json min_mod_level 派生(Greater/Perfect Chaos 35/50 已补进数据);全部预兆名从 omens.json 校验派生(one()/pair());Serle/Astrid 三语已入 runes.json。动作枚举核心逻辑仍为代码(维度组合语义无法纯数据表达),完整 catalog 驱动仍在路线图。
+
 ### 已知未修（按优先级，见本次审计报告）
 1. 数据管线：缺 Flails/Traps/Waystones/Tablets 类目；护甲属性变体权重压平(str_int=500 被存 1000)；管线静默丢数据无护栏；socketable 重复行；tags 用 pob-data 而非 poe2db fossil_no。
 2. socket 目标 UI 不可达（targets 恒 source:'any'，符文词缀选不了）。

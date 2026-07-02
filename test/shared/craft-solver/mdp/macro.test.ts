@@ -37,7 +37,7 @@ describe('MDP 宏边(阶段③)', () => {
     const s = toAbstract(state({ suffix: [affix({ statId: 'z', family: 'Z' })] }), tg) // 1 填充
     const ts = applyMacro(s, { kind: 'perfect-essence', label: '完美精髓', gen: 'suffix', targetId: 't1' }, ctx())
     expect(ts[0].next.targetHits[0]).toBe('hit')
-    expect(ts[0].next.suffixFill).toBe(0)
+    expect(ts[0].next.suffixFillLow + ts[0].next.suffixFillHigh).toBe(0)
   })
 
   it('亵渎:命中目标 + 占亵渎槽', () => {

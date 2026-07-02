@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toAbstract, abstractSignature, isGoal, slotUsage } from '@shared/craft-solver/mdp/state'
+import { toAbstract, abstractSignature, isGoal, slotUsage, fillOf } from '@shared/craft-solver/mdp/state'
 import type { CraftAffixInstance, CraftItemState, TargetAffixSpec } from '@shared/craft-solver'
 
 let seq = 0
@@ -20,7 +20,7 @@ describe('MDP 抽象状态(阶段①)', () => {
   it('空稀有物:全 miss,填充 0,非吸收态', () => {
     const a = toAbstract(state({}), [T({ targetId: 't1', statId: 'a', family: 'A' }), T({ targetId: 't2', statId: 'b', family: 'B' })])
     expect(a.targetHits).toEqual(['miss', 'miss'])
-    expect(a.prefixFill + a.suffixFill).toBe(0)
+    expect(fillOf(a, 'prefix') + fillOf(a, 'suffix')).toBe(0)
     expect(isGoal(a)).toBe(false)
   })
 
@@ -28,7 +28,7 @@ describe('MDP 抽象状态(阶段①)', () => {
     const s = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 })] })
     const a = toAbstract(s, [T({ targetId: 't1', statId: 'a', family: 'A' })])
     expect(a.targetHits).toEqual(['hit'])
-    expect(a.suffixFill).toBe(0)
+    expect(fillOf(a, 'suffix')).toBe(0)
     expect(isGoal(a)).toBe(true)
   })
 
@@ -36,8 +36,8 @@ describe('MDP 抽象状态(阶段①)', () => {
     const s = state({ suffix: [affix({ statId: 'z', family: 'Z' })], prefix: [affix({ statId: 'y', family: 'Y', gen: 'prefix' })] })
     const a = toAbstract(s, [T({ targetId: 't1', statId: 'a', family: 'A' })])
     expect(a.targetHits).toEqual(['miss'])
-    expect(a.suffixFill).toBe(1)
-    expect(a.prefixFill).toBe(1)
+    expect(fillOf(a, 'suffix')).toBe(1)
+    expect(fillOf(a, 'prefix')).toBe(1)
   })
 
   it('fractured 命中 → hit-fractured', () => {
@@ -51,7 +51,7 @@ describe('MDP 抽象状态(阶段①)', () => {
     const s = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 5 })] })
     const a = toAbstract(s, [T({ targetId: 't1', statId: 'a', family: 'A', tier: { mode: 'minimum', tier: 2 } })])
     expect(a.targetHits).toEqual(['miss'])
-    expect(a.suffixFill).toBe(1)
+    expect(fillOf(a, 'suffix')).toBe(1)
   })
 
   it('等价状态(填充身份不同)→ 同签名(无损去重)', () => {

@@ -22,3 +22,9 @@ export const PERFECT_EXALT_MIN_LEVEL = EXALT_VARIANTS.find((v) => v.name === 'Pe
 export const EXALT_FLOORS: { name: string; floor: number }[] = EXALT_VARIANTS
   .filter((v) => v.minModLevel > 0)
   .map((v) => ({ name: v.name, floor: v.minModLevel }))
+
+/** 混沌石变体（Greater/Perfect Chaos Orb，min_mod_level 只约束加词；poe2db 核实 35/50），同源派生 */
+export const CHAOS_FLOORS: { name: string; floor: number }[] = (orbsData.currencies as Array<{ name_en: string; min_mod_level?: number }>)
+  .filter((c) => c.name_en.endsWith('Chaos Orb') && (c.min_mod_level ?? 0) > 0)
+  .map((c) => ({ name: c.name_en, floor: c.min_mod_level! }))
+  .sort((a, b) => a.floor - b.floor)

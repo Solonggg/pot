@@ -44,6 +44,6 @@ export { type MdpContext, type Transition } from './mdp/transition'
 
 export type Gen = 'prefix' | 'suffix'
 
-export interface SolMod { statId: string | null; family: string; gen: Gen; tier: number; ilvl: number; weight: number; tags?: string[] }
+export interface SolMod { statId: string | null; family: string; gen: Gen; tier: number; ilvl: number; weight: number; tags?: string[]; /** 词缀名(亵渎专属词识别 Ulaman's/Amanamu's/Kurgal's 用) */ name?: string }
 export interface SolEssence { statId: string | null; gen: Gen; essenceName: string; isPerfect: boolean; removes: boolean; family?: string | null }
 export interface SolSocket { statId: string | null; name: string }

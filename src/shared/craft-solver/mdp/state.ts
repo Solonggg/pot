@@ -5,8 +5,12 @@
  * 现有 stateSignature 区分每条具体词(statId/tier/source…)→ 状态爆炸,不能跑 MDP;
  * 抽象状态只保留「每个目标是否命中 + 各侧填充数 + 槽/稀有度」→ 状态压到目标命中组合级(§4.4)。
  *
- * 阶段①范围:目标向量 + 填充计数 + 元状态。填充的 ilvl 分层(削切手筋,§7A)预留、阶段后补。
- * 近似 A(§4.3):tier 不达标的同 family 词计为普通填充,不单独记「堵目标 family」。
+ * 填充按 ilvl 分层(§7A 削切手筋):低档 = ilvl < 全部目标的最低需求 ilvl(削切的安全牺牲位),
+ * 高档 = 可能与目标并列的卡位词。近似 A(§4.3):tier 不达标的同 family 词计为普通填充。
+ *
+ * 工艺词缀(0.5 补丁:"items can only have 1 crafted modifier at a time"):精髓保证词计入
+ * craftedCount,默认上限 1,镶嵌 Astrid's Creativity(阿斯垂德的创造)后为 2;
+ * Serle's Triumph(瑟雷的凯旋)使后缀上限 3→4。两者均 Limited to 1。
  * author: wangjie
  */
 import type { CraftAffixInstance, CraftItemState, TargetAffixSpec } from '../types'
@@ -17,41 +21,64 @@ export type TargetHit = 'miss' | 'hit' | 'hit-fractured'
 export interface AbstractState {
   rarity: 'normal' | 'magic' | 'rare'
   corrupted: boolean
-  // 注:PoE2 无"制造槽"概念(poe2db 核实 2026-07):精髓加的是普通词缀、无次数限制,
-  // 普通精髓天然一次性(仅 magic→rare)、完美精髓可对 rare 反复使用 → 不进状态。
+  /** 工艺词缀数(精髓保证词;0.5 上限 1,Astrid 后 2) */
+  craftedCount: number
+  /** Astrid's Creativity 已镶(工艺上限 +1) */
+  astridUsed: boolean
+  /** Serle's Triumph 已镶(后缀槽上限 +1) */
+  serleUsed: boolean
   /** 亵渎槽(遗骨揭示,全局 1;Omen of Putrefaction 例外暂不建模) */
   desecratedUsed: boolean
   /** 分裂槽(分裂石锁定 1 条,全局 1) */
   fractureUsed: boolean
   /** 每个目标的命中状态,与输入 targets 同序 */
   targetHits: TargetHit[]
-  /** 前缀填充(非目标)词数 */
-  prefixFill: number
-  /** 后缀填充(非目标)词数 */
-  suffixFill: number
+  /** 前缀填充:低档(ilvl < 目标最低需求,削切可安全牺牲) / 高档(卡位) */
+  prefixFillLow: number
+  prefixFillHigh: number
+  /** 后缀填充:低档 / 高档 */
+  suffixFillLow: number
+  suffixFillHigh: number
 }
 
 const isTargetWordOnSide = (affix: CraftAffixInstance, gen: 'prefix' | 'suffix', targets: TargetAffixSpec[]): boolean =>
   targets.some((t) => t.gen === gen && targetSatisfiedBy(affix, t))
 
-/** 具体状态 → 目标抽象状态(§4.2:目标向量 + 填充计数) */
-export function toAbstract(state: CraftItemState, targets: TargetAffixSpec[]): AbstractState {
+/**
+ * 具体状态 → 目标抽象状态(§4.2:目标向量 + 填充分层计数)。
+ * lowThr = 削切分层阈值(全部目标的最低需求 ilvl,由 ctx 预计算);
+ * 填充 ilvl 未知(null)按高档算(保守:不把未知词当安全牺牲位)。
+ */
+export function toAbstract(state: CraftItemState, targets: TargetAffixSpec[], lowThr = 0): AbstractState {
   const all = [...state.prefix, ...state.suffix, ...state.sockets]
   const targetHits: TargetHit[] = targets.map((t) => {
     const hit = all.find((a) => targetSatisfiedBy(a, t))
     if (!hit) return 'miss'
     return hit.fractured ? 'hit-fractured' : 'hit'
   })
-  const prefixFill = state.prefix.filter((a) => !isTargetWordOnSide(a, 'prefix', targets)).length
-  const suffixFill = state.suffix.filter((a) => !isTargetWordOnSide(a, 'suffix', targets)).length
+  let pLow = 0, pHigh = 0, sLow = 0, sHigh = 0
+  for (const gen of ['prefix', 'suffix'] as const) {
+    for (const a of state[gen]) {
+      if (isTargetWordOnSide(a, gen, targets)) continue
+      const low = a.ilvl != null && a.ilvl < lowThr
+      if (gen === 'prefix') low ? pLow++ : pHigh++
+      else low ? sLow++ : sHigh++
+    }
+  }
+  const crafted = all.filter((a) => a.crafted).length || (state.craftedUsed ? 1 : 0)
   return {
     rarity: state.rarity,
     corrupted: state.corrupted,
+    craftedCount: crafted,
+    astridUsed: false,
+    serleUsed: false,
     desecratedUsed: state.desecratedUsed,
     fractureUsed: all.some((a) => a.fractured),
     targetHits,
-    prefixFill,
-    suffixFill,
+    prefixFillLow: pLow,
+    prefixFillHigh: pHigh,
+    suffixFillLow: sLow,
+    suffixFillHigh: sHigh,
   }
 }
 
@@ -62,11 +89,12 @@ export function abstractSignature(s: AbstractState): string {
   return [
     s.rarity[0], // n/m/r
     s.corrupted ? 'V' : '-',
+    `C${s.craftedCount}${s.astridUsed ? 'a' : ''}${s.serleUsed ? 's' : ''}`,
     s.desecratedUsed ? 'D' : '-',
     s.fractureUsed ? 'X' : '-',
     s.targetHits.map((h) => HIT_CODE[h]).join(''),
-    `P${s.prefixFill}`,
-    `S${s.suffixFill}`,
+    `P${s.prefixFillLow}.${s.prefixFillHigh}`,
+    `S${s.suffixFillLow}.${s.suffixFillHigh}`,
   ].join('|')
 }
 
@@ -75,10 +103,21 @@ export function isGoal(s: AbstractState): boolean {
   return s.targetHits.every((h) => h !== 'miss')
 }
 
-/** 已占用的前/后缀槽数(命中目标 + 填充);稀有物上限 3/3 */
+/** 某侧填充总数(低档+高档) */
+export const fillOf = (s: AbstractState, gen: 'prefix' | 'suffix'): number =>
+  gen === 'prefix' ? s.prefixFillLow + s.prefixFillHigh : s.suffixFillLow + s.suffixFillHigh
+
+/** 该侧槽上限:前缀 3;后缀 3 + Serle's Triumph(+1) */
+export const sideCap = (s: AbstractState, gen: 'prefix' | 'suffix'): number =>
+  gen === 'suffix' && s.serleUsed ? 4 : 3
+
+/** 工艺词缀上限:默认 1,Astrid's Creativity 后 2 */
+export const craftedCap = (s: AbstractState): number => (s.astridUsed ? 2 : 1)
+
+/** 已占用的前/后缀槽数(命中目标 + 填充) */
 export function slotUsage(s: AbstractState, targets: TargetAffixSpec[]): { prefix: number; suffix: number } {
-  let prefix = s.prefixFill
-  let suffix = s.suffixFill
+  let prefix = fillOf(s, 'prefix')
+  let suffix = fillOf(s, 'suffix')
   s.targetHits.forEach((h, i) => {
     if (h === 'miss') return
     if (targets[i].source === 'socket') return // 符文/魂核孔不占前后缀槽
