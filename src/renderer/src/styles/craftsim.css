@@ -261,6 +261,17 @@
 .cs2-plan-steps { display: flex; flex-wrap: wrap; gap: 4px; }
 .cs2-plan-step { font-size: 10px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 2px; color: var(--fg-2); background: rgba(0,0,0,0.2); }
 .cs2-warn { color: var(--warn); font-size: 12px; padding: 8px 0; line-height: 1.5; }
+
+/* 手动触发 MDP 计算按钮（求解会同步阻塞数秒,不随选择自动跑） */
+.cs2-compute-btn {
+  width: 100%; padding: 10px 12px; margin: 8px 0; border-radius: 8px;
+  border: 1px solid var(--accent, #7aa2f7); background: transparent; color: var(--accent, #7aa2f7);
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
+}
+.cs2-compute-btn:hover:not(:disabled) { background: rgba(122, 162, 247, .12); }
+.cs2-compute-btn:disabled { opacity: .55; cursor: wait; }
+.cs2-recompute { margin-top: 4px; font-weight: 500; opacity: .85; }
+.cs2-mdp + .cs2-mdp { margin-top: 10px; }
 .cs2-note { margin-top: 10px; font-size: 10px; color: var(--faint); line-height: 1.5; }
 
 /* ===== 两栏：词缀选择 + 自动方案（精确求解）===== */

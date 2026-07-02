@@ -11,8 +11,8 @@ import {
 import { pick } from '../lexicon/labels'
 import type { DisplayLang } from '../lexicon/match'
 import {
-  analyzeTargets, craftFeasibility, solveMdp, extractPlan, extractTopPlans, mdpCostItems,
-  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
+  analyzeTargets, craftFeasibility, solveMdp, extractTopPlans, mdpCostItems,
+  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
 import { useAppStore } from '../store'
@@ -215,18 +215,25 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const analysis = useMemo(() => (targets.length ? analyzeTargets(startState, targets) : null), [startState, targets])
   const satisfiedIds = new Set(analysis?.satisfied.map((s) => s.targetId))
 
-  // 全枚举状态图 MDP(craft-mdp):目标抽象后状态有限,求最小期望次数最优策略
-  const mdp = useMemo(() => {
-    if (!pools || !targets.length || !feasibility?.legal) return null
-    try {
-      // 成本 = Σ(具体通货实时价 × 期望数量):崇高变体/预兆/精髓名/骨头名分别计价(cost.ts),缺价回退 1E
-      const costOf = (a: MdpAction) => mdpCostItems(a, targets, pools, code ?? '').reduce((s, it) => s + (prices[it.currency] ?? 1) * it.count, 0)
-      // 同化预兆 0.5 起不限基底(poe2db:"add a Modifier of the same type as an existing Modifier",无戒指限制)
-      const sol = solveMdp({ state: startState, targets, pools }, { costOf, homogenisingOk: true })
-      if (!sol.solvable) return null
-      return { plan: extractPlan(sol), tops: extractTopPlans(sol, 3) }
-    } catch { return null }
-  }, [pools, targets, startState, feasibility, prices, code])
+  // 全枚举状态图 MDP(craft-mdp):求解秒级、同步跑在渲染线程,改为按钮手动触发(选择变化即失效清空)
+  const [mdp, setMdp] = useState<{ tops: MdpPlan[] } | 'unsolvable' | null>(null)
+  const [computing, setComputing] = useState(false)
+  useEffect(() => { setMdp(null) }, [pools, targets, startState, feasibility])
+  const runMdp = (): void => {
+    if (!pools || !targets.length || !feasibility?.legal || computing) return
+    setComputing(true)
+    // 先渲染"计算中"再同步求解(solveMdp 会阻塞主线程数秒)
+    window.setTimeout(() => {
+      try {
+        // 成本 = Σ(具体通货实时价 × 期望数量):崇高变体/预兆/精髓名/骨头名分别计价(cost.ts),缺价回退 1E
+        const costOf = (a: MdpAction) => mdpCostItems(a, targets, pools, code ?? '').reduce((s, it) => s + (prices[it.currency] ?? 1) * it.count, 0)
+        // 同化预兆 0.5 起不限基底(poe2db:"add a Modifier of the same type as an existing Modifier",无戒指限制)
+        const sol = solveMdp({ state: startState, targets, pools }, { costOf, homogenisingOk: true })
+        const tops = sol.solvable ? extractTopPlans(sol, 3) : []
+        setMdp(tops.length ? { tops } : 'unsolvable')
+      } catch (e) { console.error('[craft-mdp] 求解异常', e); setMdp('unsolvable') } finally { setComputing(false) }
+    }, 30)
+  }
   // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
   const actionTitle = (a: MdpAction): string => !pools ? '' : mdpCostItems(a, targets, pools, code ?? '')
     .map((it) => currencyName(it.currency, lang) + (it.count > 1.05 ? ` ×${it.count.toFixed(1)}` : ''))
@@ -366,18 +373,22 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                   <div className="cs2-illegal-head">{t('craftsim.illegalTitle', lang)}</div>
                   {(feasibility && !feasibility.legal ? feasibility.reasons : []).concat(exclusionReasons).map((r) => <div key={r} className="cs2-illegal-row">{r}</div>)}
                 </div>
-              ) : !mdp || mdp.plan.steps.length === 0 ? (
+              ) : mdp === 'unsolvable' ? (
                 <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>
+              ) : mdp === null ? (
+                <button type="button" className="cs2-compute-btn" disabled={computing} onClick={runMdp} data-action="compute-mdp">
+                  {computing ? t('craftsim.computing', lang) : t('craftsim.compute', lang)}
+                </button>
               ) : (
                 <>
-                  {mdp && mdp.plan.steps.length > 0 && (
-                    <div className="cs2-manual cs2-mdp">
+                  {mdp.tops.map((tp, ti) => (
+                    <div key={ti} className={`cs2-manual cs2-mdp${ti === 0 ? ' best' : ''}`}>
                       <div className="cs2-stable-head">
-                        <span className="cs2-stable-title">{t('craftsim.mdpTitle', lang)}</span>
-                        <span className="cs2-stable-cost">{mdp.plan.expectedTotal > 0 ? '≈' + formatPrice(mdp.plan.expectedTotal, divine) : '—'}</span>
+                        <span className="cs2-stable-title">{ti === 0 ? t('craftsim.mdpTitle', lang) : t('craftsim.planN', lang, { n: ti + 1 })}</span>
+                        <span className="cs2-stable-cost">{tp.expectedTotal > 0 ? '≈' + formatPrice(tp.expectedTotal, divine) : '—'}</span>
                       </div>
                       <div className="cs2-msteps">
-                        {mdp.plan.steps.map((s, i) => (
+                        {tp.steps.map((s, i) => (
                           <div key={i} className={`cs2-mstep ${s.action.gen ?? ''}`}>
                             <div className="cs2-mstep-head">
                               <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
@@ -388,15 +399,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                           </div>
                         ))}
                       </div>
-                      {mdp.tops.length > 1 && (
-                        <div className="cs2-mdp-alts">
-                          {mdp.tops.slice(1, 3).map((tp, i) => (
-                            <span key={i} className="cs2-mdp-alt">{actionTitle(tp.steps[0].action)} → ≈{formatPrice(tp.expectedTotal, divine)}</span>
-                          ))}
-                        </div>
-                      )}
                     </div>
-                  )}
+                  ))}
+                  <button type="button" className="cs2-compute-btn cs2-recompute" disabled={computing} onClick={runMdp} data-action="compute-mdp">
+                    {computing ? t('craftsim.computing', lang) : t('craftsim.recompute', lang)}
+                  </button>
                 </>
               )}
             </>

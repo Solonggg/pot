@@ -432,6 +432,8 @@ const en: Record<string, string> = {
   'craftsim.expectedTries': 'Expected actions',
   'craftsim.stepHit': 'hit',
   'craftsim.methodNote': 'Odds and cost are computed exactly from craft.json mod weights (game-consistent); expected cost includes retries. Any legal combo is craftable — only method and cost differ; plans use omens/essence/fracture/desecrate where helpful.',
+  'craftsim.recompute': 'Recompute',
+  'craftsim.planN': 'Plan {n}',
   'craftsim.noRoute': 'No method found (possible data gap) — try relaxing tiers',
   'craftsim.pickAffix': 'Affixes',
   'craftsim.pickAffixHint': 'Click an affix to target it (defaults to T1); use the tier buttons to change; "Have" marks it as already on the base',

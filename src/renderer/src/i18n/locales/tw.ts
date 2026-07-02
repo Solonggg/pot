@@ -398,6 +398,8 @@ const tw: Record<string, string> = {
   'craftsim.expectedTries': '期望操作次數',
   'craftsim.stepHit': '命中',
   'craftsim.methodNote': '概率與消耗按 craft.json 真實詞綴權重精確推算（與遊戲一致）；期望消耗已計入失敗重試。合法組合一定能做，差別只在方式與花費；方案已盡量運用預兆/精髓/破裂/褻瀆。',
+  'craftsim.recompute': '重新計算',
+  'craftsim.planN': '方案 {n}',
   'craftsim.noRoute': '未找到方法（可能資料缺口）；可嘗試放寬 T 階',
   'craftsim.pickAffix': '可選詞綴',
   'craftsim.pickAffixHint': '點擊詞綴加為目標（默認 T1），再點 T 階按鈕改檔；「已有」標記底材當前已帶該詞綴',

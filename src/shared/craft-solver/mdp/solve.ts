@@ -265,7 +265,8 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     if (prev && choice.every((c, i) => c === prev![i])) { converged = true; break }
     evaluate(choice)
     prev = choice
-    if (process.env.MDP_DEBUG) console.log(`[mdp] pi=${iter} Vstart=${(value.get(startSig) ?? Infinity).toFixed(1)}`)
+    // 收敛诊断(node 测试环境专用;浏览器渲染进程无 process)
+    if (typeof process !== 'undefined' && process.env?.MDP_DEBUG) console.log(`[mdp] pi=${iter} Vstart=${(value.get(startSig) ?? Infinity).toFixed(1)}`)
   }
 
   const startV = value.get(startSig) ?? Infinity

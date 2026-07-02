@@ -65,10 +65,18 @@ export function extractPlan(sol: MdpSolution): MdpPlan {
   return { solvable: true, expectedTotal, steps: walkPolicy(sol, sol.startSig) }
 }
 
-/** Top-N 多方案:不同首动作起手的最优方案,按期望总量(成本/次数)升序 */
+/** Top-N 多方案:不同起手路线(首动作按通货种类去重,同通货的预兆/变体微调不算不同方案),按期望总量升序 */
 export function extractTopPlans(sol: MdpSolution, n = 3): MdpPlan[] {
   if (!sol.solvable) return []
-  return sol.startPlans.slice(0, n).map(({ action, q }) => {
+  const seen = new Set<string>()
+  const picks: typeof sol.startPlans = []
+  for (const p of sol.startPlans) {
+    if (seen.has(p.action.kind)) continue
+    seen.add(p.action.kind)
+    picks.push(p)
+    if (picks.length >= n) break
+  }
+  return picks.map(({ action, q }) => {
     const entry = sol.nodes.get(sol.startSig)?.actions.find((a) => a.action === action)
     const cur = hitCount(sol, sol.startSig)
     const forward = (entry?.trans ?? []).filter((t) => hitCount(sol, t.nextSig) > cur)

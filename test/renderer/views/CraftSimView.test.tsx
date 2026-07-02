@@ -64,11 +64,31 @@ describe('CraftSimView 选择 + 方案', () => {
     expect(container.querySelectorAll('.cs2-aff-col').length).toBe(2)
   })
 
-  it('选目标后出方案：MDP 块渲染', () => {
+  it('选目标后不自动计算(卡顿),点按钮手动触发 → 渲染 Top N 方案', async () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
     fireEvent.click(prefixRows(container)[0])
+    expect(container.querySelector('.cs2-mdp')).toBeNull() // 不再自动求解
+    const btn = container.querySelector('[data-action="compute-mdp"]') as HTMLButtonElement
+    expect(btn).toBeTruthy()
+    fireEvent.click(btn)
+    await new Promise((r) => setTimeout(r, 800)) // 求解在 setTimeout 中同步跑
+    const plans = container.querySelectorAll('.cs2-mdp')
+    expect(plans.length).toBeGreaterThanOrEqual(1) // Top N 完整方案(不同起手通货去重)
+    expect(container.querySelectorAll('.cs2-mdp .cs2-mstep').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('计算后再改选择 → 结果失效,重新出现计算按钮', async () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand')
+    const rows = prefixRows(container)
+    fireEvent.click(rows[0])
+    fireEvent.click(container.querySelector('[data-action="compute-mdp"]') as HTMLButtonElement)
+    await new Promise((r) => setTimeout(r, 800))
     expect(container.querySelector('.cs2-mdp')).toBeTruthy()
+    fireEvent.click(rows[0].querySelector('.cs2-tier-btn[data-tier="2"]') as HTMLElement) // 改 T 阶 → 失效
+    expect(container.querySelector('.cs2-mdp')).toBeNull()
+    expect(container.querySelector('[data-action="compute-mdp"]')).toBeTruthy()
   })
 
   it('超过 3 条同侧目标判为不可做', () => {
