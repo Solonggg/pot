@@ -91,7 +91,6 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     }
     nodes.set(sig, node)
   }
-
   // 2. 初值:goal=0;「反向不可达 goal」的状态 = ∞(死状态,期望成本无穷,提前钉死)
   const SOLVE_CAP = 1e7
   const value = new Map<string, number>()
@@ -132,7 +131,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
   /**
    * 当前 value 下每个 live 状态的贪心动作下标(无有限动作 = -1)。
    * 粘性:大量变体动作 Q 值并列(如缩池不生效的高阶变体),浮点噪声会让 argmin 每轮翻转 → 策略永不稳定;
-   * 仅当新动作显著优于当前动作(相对差 > 1e-9)才切换,并列保持原选择。
+   * 仅当新动作显著优于当前动作(相对差 > 1e-6)才切换,并列保持原选择。
    */
   const greedy = (prev?: Int32Array | null): Int32Array => {
     const choice = new Int32Array(live.length).fill(-1)
@@ -147,7 +146,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
       const keep = prev ? prev[i] : -1
       if (keep >= 0 && keep < n.actions.length) {
         const qKeep = qOf(live[i], n.actions[keep].trans, n.actions[keep].cost)
-        if (Number.isFinite(qKeep) && qKeep <= best * (1 + 1e-9) + 1e-12) { choice[i] = keep; continue }
+        if (Number.isFinite(qKeep) && qKeep <= best * (1 + 1e-6) + 1e-12) { choice[i] = keep; continue }
       }
       choice[i] = bestJ
     }

@@ -60,9 +60,14 @@ function walkPolicy(sol: MdpSolution, fromSig: string, startOrder = 1): MdpPlanS
 
 /** 全局最优一条主线手册 */
 export function extractPlan(sol: MdpSolution): MdpPlan {
-  const expectedTotal = sol.value.get(sol.startSig) ?? Infinity
+  return extractPlanFrom(sol, sol.startSig)
+}
+
+/** 从同一个已求解状态图里的任意起点提取主线手册 */
+export function extractPlanFrom(sol: MdpSolution, fromSig: string): MdpPlan {
+  const expectedTotal = sol.value.get(fromSig) ?? Infinity
   if (!sol.solvable) return { solvable: false, expectedTotal, steps: [] }
-  return { solvable: true, expectedTotal, steps: walkPolicy(sol, sol.startSig) }
+  return { solvable: Number.isFinite(expectedTotal), expectedTotal, steps: walkPolicy(sol, fromSig) }
 }
 
 /** Top-N 多方案:不同起手路线(首动作按通货种类去重,同通货的预兆/变体微调不算不同方案),按期望总量升序 */
