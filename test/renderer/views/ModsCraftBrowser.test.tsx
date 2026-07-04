@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /**
- * 词缀库「按基底做装」浏览：块标题去重（groupTitle）+ 前后缀两列 ilvl 过滤输入框交互。
- * 用 game.db 真实数据渲染，断言 Body Armour 的独立词缀块与 ilvl 过滤行为。
+ * 词缀库「按基底做装」浏览：块标题去重（groupTitle）+ 三语模糊搜索 + ilvl 区间过滤 + T 阶折叠。
+ * 用 game.db 真实数据渲染，断言 Body Armour 的独立词缀块与三项交互行为（设计 §14）。
  * author: wangjie
  */
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
@@ -18,89 +18,258 @@ Element.prototype.scrollIntoView = vi.fn()
 
 afterEach(cleanup)
 
-/** 渲染并进入 Body Armour（胸甲）基底 */
-function enterBodyArmour(): HTMLElement {
-  const { container } = render(<ModsCraftBrowser lang="cn" />)
-  // 侧栏「胸甲」按钮（mods-group-btn）进入
-  const btn = within(container.querySelector('.craft-classes') as HTMLElement).getByText('胸甲')
+/** 渲染并进入 Body Armour（胸甲）基底，返回容器 */
+function enterBodyArmour(lang: 'cn' | 'tw' | 'en' = 'cn'): HTMLElement {
+  const { container } = render(<ModsCraftBrowser lang={lang} />)
+  const label = lang === 'en' ? 'Body Armour' : '胸甲'
+  const btn = within(container.querySelector('.craft-classes') as HTMLElement).getByText(label)
   fireEvent.click(btn)
   return container as HTMLElement
 }
 
-describe('ModsCraftBrowser 块标题 + ilvl 过滤', () => {
+/** 取某列（0=前缀 1=后缀）；点击某块头展开/收起 */
+const col = (c: HTMLElement, i: number): HTMLElement => c.querySelectorAll('.craft-col')[i] as HTMLElement
+const blockByTitle = (scope: HTMLElement, title: string): HTMLElement =>
+  [...scope.querySelectorAll('.craft-fam')].find((b) => b.querySelector('.craft-fam-title')?.textContent === title) as HTMLElement
+const expandBlock = (block: HTMLElement): void => {
+  fireEvent.click(block.querySelector('.craft-fam-head') as HTMLElement)
+}
+
+describe('ModsCraftBrowser 块标题去重', () => {
   it('DefencesPercent 拆出的多块标题互不重复（groupTitle）', () => {
     const container = enterBodyArmour()
     const titles = [...container.querySelectorAll('.craft-fam-title')].map((el) => el.textContent ?? '')
-    // %护甲值 / %闪避值 / %能量护盾 / 各双防组合 —— 均为独立块，标题不同
     expect(titles).toContain('增加#%护甲值')
     expect(titles).toContain('增加#%闪避值')
     expect(titles).toContain('增加#%能量护盾')
-    // 无重复标题（groupByMod 后靠 groupTitle 去重）
-    expect(new Set(titles).size).toBe(titles.length)
+    expect(new Set(titles).size).toBe(titles.length) // 无重复标题
+  })
+})
+
+describe('T 阶默认折叠', () => {
+  it('默认全部折叠：块头可见但 tier 行不渲染', () => {
+    const container = enterBodyArmour()
+    expect(container.querySelectorAll('.craft-fam').length).toBeGreaterThan(0)
+    expect(container.querySelectorAll('.craft-tier-row').length).toBe(0) // 无展开块
   })
 
-  it('前缀列 ilvl 过滤：只保留 mod.ilvl ≤ 输入值的 tier 行', () => {
+  it('块头显示 tier 数 + ilvl 范围概要 iHi~iLo', () => {
     const container = enterBodyArmour()
-    const prefixCol = container.querySelectorAll('.craft-col')[0] as HTMLElement
-    // %增加护甲 块：T1 ilvl75 高、T43 ilvl2 低
-    expect(prefixCol.textContent).toContain('(101—110)% increased Armour') // T1 ilvl75
-    expect(prefixCol.textContent).toContain('(15—26)% increased Armour') // T43 ilvl2
-
-    // 输入 ilvl ≤ 40 → T1(75) 隐藏，低阶(≤40)保留
-    const input = prefixCol.querySelector('.craft-ilvl-filter') as HTMLInputElement
-    fireEvent.change(input, { target: { value: '40' } })
-    expect(prefixCol.textContent).not.toContain('(101—110)% increased Armour') // ilvl75 > 40 被过滤
-    expect(prefixCol.textContent).toContain('(15—26)% increased Armour') // ilvl2 ≤ 40 保留
-
-    // 清空 → 恢复不过滤
-    fireEvent.change(input, { target: { value: '' } })
-    expect(prefixCol.textContent).toContain('(101—110)% increased Armour')
+    const block = blockByTitle(col(container, 0), '增加#%护甲值') // T1 ilvl75 ~ T8 ilvl2，n=8
+    const meta = block.querySelector('.craft-fam-meta')?.textContent ?? ''
+    expect(meta).toContain('8 阶')
+    expect(meta).toContain('i75~i2')
   })
 
-  it('前缀列过滤不影响后缀列（两列独立）', () => {
+  it('点击块头展开单块，仅该块 tier 行出现；再点收起', () => {
     const container = enterBodyArmour()
-    const suffixCol = container.querySelectorAll('.craft-col')[1] as HTMLElement
-    const suffixBefore = suffixCol.textContent
-    const prefixInput = container.querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
-    fireEvent.change(prefixInput, { target: { value: '1' } })
-    // 后缀列内容不变
-    expect(suffixCol.textContent).toBe(suffixBefore)
+    const block = blockByTitle(col(container, 0), '增加#%护甲值')
+    expandBlock(block)
+    expect(block.querySelectorAll('.craft-tier-row').length).toBe(8) // 该块 8 阶
+    // 只有这一块展开，全列 tier 行数=8
+    expect(col(container, 0).querySelectorAll('.craft-tier-row').length).toBe(8)
+    expandBlock(block) // 收起
+    expect(block.querySelectorAll('.craft-tier-row').length).toBe(0)
   })
 
-  it('非法/负值输入按不过滤处理（回退 null）', () => {
+  it('列头「全部展开/收起」一键切换（列级）', () => {
     const container = enterBodyArmour()
-    const prefixCol = container.querySelectorAll('.craft-col')[0] as HTMLElement
-    const input = prefixCol.querySelector('.craft-ilvl-filter') as HTMLInputElement
-    // 负数
-    fireEvent.change(input, { target: { value: '-5' } })
-    expect(prefixCol.textContent).toContain('(101—110)% increased Armour')
-    // 非数字
-    fireEvent.change(input, { target: { value: 'abc' } })
-    expect(prefixCol.textContent).toContain('(101—110)% increased Armour')
+    const prefixCol = col(container, 0)
+    const nBlocks = prefixCol.querySelectorAll('.craft-fam').length
+    const btn = prefixCol.querySelector('.craft-toggle-all') as HTMLElement
+    expect(btn.textContent).toBe('全部展开')
+    fireEvent.click(btn) // 全部展开
+    expect(prefixCol.querySelectorAll('.craft-fam.open').length).toBe(nBlocks)
+    expect(btn.textContent).toBe('全部收起')
+    fireEvent.click(btn) // 全部收起
+    expect(prefixCol.querySelectorAll('.craft-fam.open').length).toBe(0)
+    expect(btn.textContent).toBe('全部展开')
   })
 
-  it('ilvl=0 时只保留 ilvl ≤ 0 的行（Body Armour 无，块全隐藏）', () => {
+  it('一键展开只作用于本列，另一列不受影响', () => {
     const container = enterBodyArmour()
-    const prefixCol = container.querySelectorAll('.craft-col')[0] as HTMLElement
-    const input = prefixCol.querySelector('.craft-ilvl-filter') as HTMLInputElement
-    fireEvent.change(input, { target: { value: '0' } })
-    // 最低 ilvl 为 1，0 过滤掉全部 → 该列无词缀块
+    const prefixBtn = col(container, 0).querySelector('.craft-toggle-all') as HTMLElement
+    fireEvent.click(prefixBtn)
+    expect(col(container, 0).querySelectorAll('.craft-fam.open').length).toBeGreaterThan(0)
+    expect(col(container, 1).querySelectorAll('.craft-fam.open').length).toBe(0) // 后缀列仍全折叠
+  })
+
+  it('切换基底重置为全折叠', () => {
+    const container = enterBodyArmour()
+    fireEvent.click(col(container, 0).querySelector('.craft-toggle-all') as HTMLElement) // 展开
+    expect(container.querySelectorAll('.craft-fam.open').length).toBeGreaterThan(0)
+    const gloves = within(container.querySelector('.craft-classes') as HTMLElement).queryByText('手套')
+    if (gloves) {
+      fireEvent.click(gloves)
+      expect(container.querySelectorAll('.craft-fam.open').length).toBe(0) // 重置折叠
+    }
+  })
+})
+
+describe('ilvl 区间过滤', () => {
+  const setRange = (scope: HTMLElement, min: string, max: string): void => {
+    const inputs = scope.querySelectorAll('.craft-ilvl-filter')
+    fireEvent.change(inputs[0], { target: { value: min } }) // min
+    fireEvent.change(inputs[1], { target: { value: max } }) // max
+  }
+
+  it('仅 max：只保留 ilvl ≤ max 的行，高阶块隐藏或行减少', () => {
+    const container = enterBodyArmour()
+    const prefixCol = col(container, 0)
+    setRange(prefixCol, '', '40')
+    // 增加#%护甲值：T1 ilvl75 被过滤，低阶仍在 → 块存在，展开后无 ilvl>40 行
+    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    expandBlock(block)
+    const ilvls = [...block.querySelectorAll('.craft-ilvl')].map((e) => Number((e.textContent ?? '').replace('i', '')))
+    expect(ilvls.length).toBeGreaterThan(0)
+    expect(Math.max(...ilvls)).toBeLessThanOrEqual(40)
+  })
+
+  it('仅 min：只保留 ilvl ≥ min 的行', () => {
+    const container = enterBodyArmour()
+    const prefixCol = col(container, 0)
+    setRange(prefixCol, '70', '')
+    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    expandBlock(block)
+    const ilvls = [...block.querySelectorAll('.craft-ilvl')].map((e) => Number((e.textContent ?? '').replace('i', '')))
+    expect(ilvls.length).toBeGreaterThan(0)
+    expect(Math.min(...ilvls)).toBeGreaterThanOrEqual(70)
+  })
+
+  it('min 与 max 同时：只保留区间内的行', () => {
+    const container = enterBodyArmour()
+    const prefixCol = col(container, 0)
+    setRange(prefixCol, '20', '60')
+    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    expandBlock(block)
+    const ilvls = [...block.querySelectorAll('.craft-ilvl')].map((e) => Number((e.textContent ?? '').replace('i', '')))
+    expect(ilvls.every((v) => v >= 20 && v <= 60)).toBe(true)
+  })
+
+  it('min>max 视为无效：不过滤（显示全部块）', () => {
+    const container = enterBodyArmour()
+    const prefixCol = col(container, 0)
+    const before = prefixCol.querySelectorAll('.craft-fam').length
+    setRange(prefixCol, '60', '20') // 无效区间
+    expect(prefixCol.querySelectorAll('.craft-fam').length).toBe(before) // 块数不变=不过滤
+    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    expandBlock(block)
+    expect(block.querySelectorAll('.craft-tier-row').length).toBe(8) // 全阶保留
+  })
+
+  it('空区间不过滤；非法/负值回退不过滤', () => {
+    const container = enterBodyArmour()
+    const prefixCol = col(container, 0)
+    const before = prefixCol.querySelectorAll('.craft-fam').length
+    setRange(prefixCol, 'abc', '-5')
+    expect(prefixCol.querySelectorAll('.craft-fam').length).toBe(before)
+  })
+
+  it('max=0 时 Body Armour 无 ilvl≤0 行 → 该列全部块隐藏', () => {
+    const container = enterBodyArmour()
+    const prefixCol = col(container, 0)
+    setRange(prefixCol, '', '0')
     expect(prefixCol.querySelectorAll('.craft-fam').length).toBe(0)
   })
 
-  it('切换基底类别重置 ilvl 过滤输入', () => {
+  it('两列区间独立：前缀过滤不影响后缀列', () => {
     const container = enterBodyArmour()
-    const input = container.querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
+    const suffixCol = col(container, 1)
+    const suffixBlocksBefore = suffixCol.querySelectorAll('.craft-fam').length
+    setRange(col(container, 0), '', '1')
+    expect(suffixCol.querySelectorAll('.craft-fam').length).toBe(suffixBlocksBefore)
+  })
+
+  it('切换基底重置两列 ilvl 输入', () => {
+    const container = enterBodyArmour()
+    const input = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
     fireEvent.change(input, { target: { value: '40' } })
     expect(input.value).toBe('40')
-    // 切到侧栏另一基底（手套 Gloves = 手套），再切回胸甲
-    const classes = container.querySelector('.craft-classes') as HTMLElement
-    const other = within(classes).queryByText('手套')
-    if (other) {
-      fireEvent.click(other)
-      const input2 = container.querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
-      expect(input2.value).toBe('') // 重置
+    const gloves = within(container.querySelector('.craft-classes') as HTMLElement).queryByText('手套')
+    if (gloves) {
+      fireEvent.click(gloves)
+      const input2 = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
+      expect(input2.value).toBe('')
     }
+  })
+})
+
+describe('三语模糊搜索', () => {
+  const search = (c: HTMLElement, q: string): void => {
+    fireEvent.change(c.querySelector('.craft-search') as HTMLElement, { target: { value: q } })
+  }
+
+  it('简中命中：搜「抗性」→ 后缀抗性块保留、护甲块隐藏', () => {
+    const container = enterBodyArmour('cn')
+    search(container, '抗性')
+    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles.some((t) => t.includes('抗性'))).toBe(true) // 冰冷/火焰/闪电/混沌抗性
+    expect(titles).not.toContain('增加#%护甲值') // 前缀护甲块被过滤
+  })
+
+  it('繁体命中：搜「閃電抗性」（繁体专属）', () => {
+    const container = enterBodyArmour('tw')
+    search(container, '閃電抗性')
+    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles).toContain('+#%閃電抗性')
+    expect(titles.length).toBe(1) // 仅闪电抗性块
+  })
+
+  it('英文命中：搜「resistance」→ 四抗块保留', () => {
+    const container = enterBodyArmour('en')
+    search(container, 'resistance')
+    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles).toContain('+#% to Cold Resistance')
+    expect(titles).toContain('+#% to Fire Resistance')
+    expect(titles).toContain('+#% to Lightning Resistance')
+  })
+
+  it('搜块标题文字亦命中（护甲）', () => {
+    const container = enterBodyArmour('cn')
+    search(container, '护甲值')
+    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles.some((t) => t.includes('护甲值'))).toBe(true)
+    expect(titles.some((t) => t.includes('抗性'))).toBe(false) // 抗性块不含护甲
+  })
+
+  it('无命中 → 无块渲染', () => {
+    const container = enterBodyArmour('cn')
+    search(container, 'zzznomatchzzz')
+    expect(container.querySelectorAll('.craft-fam').length).toBe(0)
+  })
+
+  it('清空搜索恢复全部块', () => {
+    const container = enterBodyArmour('cn')
+    const before = container.querySelectorAll('.craft-fam').length
+    search(container, '抗性')
+    expect(container.querySelectorAll('.craft-fam').length).toBeLessThan(before)
+    search(container, '')
+    expect(container.querySelectorAll('.craft-fam').length).toBe(before)
+  })
+
+  it('切换基底清空搜索', () => {
+    const container = enterBodyArmour('cn')
+    search(container, '抗性')
+    expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('抗性')
+    const gloves = within(container.querySelector('.craft-classes') as HTMLElement).queryByText('手套')
+    if (gloves) {
+      fireEvent.click(gloves)
+      expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('')
+    }
+  })
+
+  it('搜索 + ilvl 区间叠加：块隐藏正确（搜抗性且 max 卡掉高阶）', () => {
+    const container = enterBodyArmour('cn')
+    // 冰冷抗性块 ilvl 范围（含 T1 高阶）
+    search(container, '冰冷')
+    const suffixCol = col(container, 1)
+    let titles = [...suffixCol.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles).toEqual(['+#%冰冷抗性']) // 仅冰冷抗性块
+    // 叠加 max=0 → 无 ilvl≤0 行，块隐藏
+    const inputs = suffixCol.querySelectorAll('.craft-ilvl-filter')
+    fireEvent.change(inputs[1], { target: { value: '0' } })
+    titles = [...suffixCol.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles.length).toBe(0) // 搜索命中但 ilvl 过滤后 0 行 → 整块隐藏
   })
 })
 
@@ -108,24 +277,18 @@ describe('左栏分组顺序与标签（设计 §11）', () => {
   it('组标签按需求顺序渲染：单手武器→副手→双手武器→防具→饰品→珠宝→药剂→换界石·碑牌', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     const labels = [...container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual([
-      '单手武器', '副手', '双手武器', '防具', '饰品', '珠宝', '药剂', '换界石·碑牌'
-    ])
+    expect(labels).toEqual(['单手武器', '副手', '双手武器', '防具', '饰品', '珠宝', '药剂', '换界石·碑牌'])
   })
 
   it('繁体组标签正确（防具/換界石·碑牌）', () => {
     const { container } = render(<ModsCraftBrowser lang="tw" />)
     const labels = [...container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual([
-      '單手武器', '副手', '雙手武器', '防具', '飾品', '珠寶', '藥劑', '換界石·碑牌'
-    ])
+    expect(labels).toEqual(['單手武器', '副手', '雙手武器', '防具', '飾品', '珠寶', '藥劑', '換界石·碑牌'])
   })
 
   it('英文组标签语义翻译（Armour / Waystones & Tablets）', () => {
     const { container } = render(<ModsCraftBrowser lang="en" />)
     const labels = [...container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual([
-      '1H Weapons', 'Off-hand', '2H Weapons', 'Armour', 'Accessories', 'Jewels', 'Flasks', 'Waystones & Tablets'
-    ])
+    expect(labels).toEqual(['1H Weapons', 'Off-hand', '2H Weapons', 'Armour', 'Accessories', 'Jewels', 'Flasks', 'Waystones & Tablets'])
   })
 })

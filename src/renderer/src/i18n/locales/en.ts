@@ -287,7 +287,11 @@ const en: Record<string, string> = {
   'mods.affixCount': '{n} modifiers',
   'mods.ilvl': 'Item level',
   'mods.weight': 'Spawn weight',
-  'mods.ilvlFilter': 'ilvl ≤',
+  'mods.searchPlaceholder': 'Search mods (CN/TW/EN)',
+  'mods.ilvlMin': 'min',
+  'mods.ilvlMax': 'max',
+  'mods.expandAll': 'Expand all',
+  'mods.collapseAll': 'Collapse all',
 
   // —— Craft Solver CraftSimView ——
   'craftsim.manual': 'Manual',

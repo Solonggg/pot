@@ -289,7 +289,11 @@ const cn: Record<string, string> = {
   'mods.affixCount': '{n} 条词缀',
   'mods.ilvl': '物品等级',
   'mods.weight': '生成权重',
-  'mods.ilvlFilter': 'ilvl ≤',
+  'mods.searchPlaceholder': '搜索词缀（中/繁/英）',
+  'mods.ilvlMin': '最低',
+  'mods.ilvlMax': '最高',
+  'mods.expandAll': '全部展开',
+  'mods.collapseAll': '全部收起',
 
   // —— 模拟做装方案求解器 CraftSimView ——
   'craftsim.manual': '手动',

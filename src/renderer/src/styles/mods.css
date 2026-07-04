@@ -59,19 +59,28 @@
 .craft-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 .craft-head h4 { margin: 0; font: 600 16px var(--font-display); color: var(--gold-bright); letter-spacing: 0.04em; }
 .craft-head-meta { font: 11px var(--font-mono); color: var(--muted); }
+.craft-search { margin-left: auto; flex: 0 1 260px; align-self: center; padding: 4px 8px; font-size: 12px; }
 
 .craft-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-.craft-col-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.craft-col-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .craft-col-head { margin: 0; font: 600 13px var(--font-display); letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; }
 .craft-col-head.prefix { color: var(--rarity-magic, #8aa7ff); }
 .craft-col-head.suffix { color: var(--gold); }
 .craft-col-head i { font-style: normal; font: 10px var(--font-mono); color: var(--faint); }
-.craft-ilvl-filter { flex: none; width: 88px; padding: 3px 6px; font: 11px var(--font-mono); }
+.craft-col-ilvl { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.craft-ilvl-filter { flex: none; width: 56px; padding: 3px 6px; font: 11px var(--font-mono); }
+.craft-ilvl-sep { color: var(--faint); font: 10px var(--font-mono); }
+.craft-toggle-all { flex: none; padding: 3px 8px; font: 10px var(--font-mono); color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 3px; cursor: pointer; }
+.craft-toggle-all:hover { color: var(--fg); border-color: var(--gold); }
 
 .craft-fam { border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.2); margin-bottom: 8px; overflow: hidden; }
-.craft-fam-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; background: rgba(201, 163, 92, 0.06); border-bottom: 1px solid var(--border); }
+.craft-fam-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 9px; background: rgba(201, 163, 92, 0.06); border: none; border-bottom: 1px solid transparent; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+.craft-fam.open .craft-fam-head { border-bottom-color: var(--border); }
+.craft-fam-head:hover { background: rgba(201, 163, 92, 0.12); }
+.craft-fam-caret { flex: none; color: var(--faint); font-size: 10px; width: 10px; }
 .craft-fam-title { font-size: 12px; color: var(--fg); }
-.craft-fam-count { flex: none; font: 10px var(--font-mono); color: var(--faint); }
+.craft-fam-meta { flex: none; margin-left: auto; font: 10px var(--font-mono); color: var(--faint); }
+.craft-fam-ilvl-range { color: var(--muted); }
 .craft-tiers { display: grid; }
 .craft-tier-row { display: grid; grid-template-columns: 34px 38px 46px 1fr; align-items: center; gap: 6px; padding: 4px 9px; font-size: 12px; }
 .craft-tier-row:nth-child(even) { background: rgba(0, 0, 0, 0.15); }

@@ -1,41 +1,37 @@
 /**
  * 词缀库「按基底做装」浏览：类别 → 前缀/后缀 → 独立词缀块 → tier 表（Tn · ilvl · weight · 数值）
  * 数据来自 build-craft 管线 craft.json；块标题用 groupTitle（组内首条三语模板化，区分同家族多词缀）
- * 前后缀两列各带 ilvl 过滤输入框：只显示 mod.ilvl ≤ 输入值的 tier 行，块内实时过滤
+ * 交互三项（设计 §14）：
+ *   1. 三语模糊搜索：顶部搜索框在当前基底内过滤词缀块，匹配块标题 + 组内词缀三语文本（normalizeForMatch 归一）
+ *   2. ilvl 区间：前后缀两列各 min/max 两输入框独立控制；任一可空，min>max 视为无效不过滤
+ *   3. T 阶默认折叠：块默认只显标题行，点击块头展开单块；列头「全部展开/收起」一键切换
+ * 搜索/过滤/切基底均重置；块内 0 行则整块隐藏
  * author: wangjie
  */
 import { useMemo, useState } from 'react'
 import { pick } from '../../lexicon/labels'
 import { craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, type CraftMod } from '../../lexicon/craft'
-import type { DisplayLang } from '../../lexicon/match'
+import { normalizeForMatch, type DisplayLang } from '../../lexicon/match'
 import { t } from '../../i18n'
 
-/** ilvl 过滤：null=不过滤；否则只留 mod.ilvl ≤ maxIlvl 的行 */
-function FamilyBlock({ mods, lang, maxIlvl }: { mods: CraftMod[]; lang: DisplayLang; maxIlvl: number | null }): JSX.Element | null {
-  const title = groupTitle(mods, lang)
-  const rows = maxIlvl == null ? mods : mods.filter((m) => m.ilvl <= maxIlvl)
-  if (!rows.length) return null // 该块无满足 ilvl 的 tier，整块隐藏
-  return (
-    <div className="craft-fam">
-      <div className="craft-fam-head">
-        <span className="craft-fam-title">{title}</span>
-        <span className="craft-fam-count">{t('mods.tierCount', lang, { n: rows.length })}</span>
-      </div>
-      <div className="craft-tiers">
-        {rows.map((m) => (
-          <div key={m.tier + m.name} className="craft-tier-row">
-            <span className="craft-tier">T{m.tier}</span>
-            <span className="craft-ilvl" title={t('mods.ilvl', lang)}>i{m.ilvl}</span>
-            <span className="craft-weight" title={t('mods.weight', lang)}>{m.weight}</span>
-            <span className="craft-text">{m.textEn}</span>
-          </div>
-        ))}
-      </div>
-    </div>
-  )
+/** ilvl 区间：min/max 各可空；均为 null 时不过滤该端 */
+interface IlvlRange {
+  min: number | null
+  max: number | null
 }
 
-/** ilvl 过滤输入框：空串→null（不过滤）；解析为非负整数，负数/非法忽略回退 null */
+/**
+ * 解析 min/max 两输入框为区间。空串/非法/负数→该端 null（不过滤）。
+ * 两端均填且 min>max 时该区间视为无效——整体退化为不过滤（min=max=null）。
+ */
+function parseIlvlRange(minRaw: string, maxRaw: string): IlvlRange {
+  const min = parseIlvl(minRaw)
+  const max = parseIlvl(maxRaw)
+  if (min != null && max != null && min > max) return { min: null, max: null } // 无效区间：不过滤
+  return { min, max }
+}
+
+/** 单个 ilvl 输入解析：空串/非法/负数→null；否则向下取整非负整数 */
 function parseIlvl(raw: string): number | null {
   const s = raw.trim()
   if (!s) return null
@@ -44,23 +40,189 @@ function parseIlvl(raw: string): number | null {
   return Math.floor(n)
 }
 
+/** 按 ilvl 区间过滤词缀行；range 两端 null 即该端不限 */
+function filterByIlvl(mods: CraftMod[], range: IlvlRange): CraftMod[] {
+  const { min, max } = range
+  if (min == null && max == null) return mods
+  return mods.filter((m) => (min == null || m.ilvl >= min) && (max == null || m.ilvl <= max))
+}
+
+/**
+ * 块的搜索命中判定：query 已归一（空=不过滤，命中 true）。
+ * 匹配对象=块标题（当前语言 groupTitle）+ 组内每条词缀三语文本，任一 includes 即命中。
+ */
+function blockMatches(mods: CraftMod[], lang: DisplayLang, query: string): boolean {
+  if (!query) return true
+  if (normalizeForMatch(groupTitle(mods, lang)).includes(query)) return true
+  return mods.some(
+    (m) =>
+      normalizeForMatch(m.textEn).includes(query) ||
+      (m.textCn != null && normalizeForMatch(m.textCn).includes(query)) ||
+      (m.textTw != null && normalizeForMatch(m.textTw).includes(query))
+  )
+}
+
+/**
+ * 单个独立词缀块：默认折叠只显标题行（标题 + tier 数 + ilvl 范围概要 iHi~iLo）；
+ * open 时展开 tier 表。搜索/ilvl 过滤后 0 行则整块隐藏（返回 null）。
+ */
+function FamilyBlock({
+  mods,
+  lang,
+  range,
+  query,
+  open,
+  onToggle
+}: {
+  mods: CraftMod[]
+  lang: DisplayLang
+  range: IlvlRange
+  query: string
+  open: boolean
+  onToggle: () => void
+}): JSX.Element | null {
+  const rows = filterByIlvl(mods, range)
+  if (!rows.length) return null // ilvl 过滤后无行，整块隐藏
+  if (!blockMatches(rows, lang, query)) return null // 搜索未命中（对过滤后仍在的行判定），整块隐藏
+  const title = groupTitle(rows, lang)
+  const hi = rows[0].ilvl // 组内按 tier 升序，T1 ilvl 最高
+  const lo = rows[rows.length - 1].ilvl
+  return (
+    <div className={`craft-fam${open ? ' open' : ''}`}>
+      <button type="button" className="craft-fam-head" onClick={onToggle} aria-expanded={open}>
+        <span className="craft-fam-caret" aria-hidden>
+          {open ? '▾' : '▸'}
+        </span>
+        <span className="craft-fam-title">{title}</span>
+        <span className="craft-fam-meta">
+          {t('mods.tierCount', lang, { n: rows.length })}
+          <span className="craft-fam-ilvl-range">
+            {' '}
+            i{hi}~i{lo}
+          </span>
+        </span>
+      </button>
+      {open && (
+        <div className="craft-tiers">
+          {rows.map((m) => (
+            <div key={m.tier + m.name} className="craft-tier-row">
+              <span className="craft-tier">T{m.tier}</span>
+              <span className="craft-ilvl" title={t('mods.ilvl', lang)}>
+                i{m.ilvl}
+              </span>
+              <span className="craft-weight" title={t('mods.weight', lang)}>
+                {m.weight}
+              </span>
+              <span className="craft-text">{m.textEn}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 前缀/后缀单列：搜索/区间过滤 + 折叠状态自持（每列独立） */
+function CraftColumn({
+  head,
+  count,
+  headClass,
+  fams,
+  lang,
+  query
+}: {
+  head: string
+  count: number
+  headClass: 'prefix' | 'suffix'
+  fams: { key: string; mods: CraftMod[] }[]
+  lang: DisplayLang
+  query: string
+}): JSX.Element {
+  // 该列独立的 ilvl 区间与折叠态；切基底由父组件重挂载重置（见 key）
+  const [minRaw, setMinRaw] = useState('')
+  const [maxRaw, setMaxRaw] = useState('')
+  const [openKeys, setOpenKeys] = useState<Set<string>>(new Set()) // 展开的块 key 集合，默认空=全折叠
+  const range = parseIlvlRange(minRaw, maxRaw)
+
+  // 经搜索/区间过滤后实际会渲染的块 key（供「全部展开」精确覆盖可见块）
+  const visibleKeys = useMemo(
+    () => fams.filter((f) => filterByIlvl(f.mods, range).length > 0 && blockMatches(filterByIlvl(f.mods, range), lang, query)).map((f) => f.key),
+    [fams, range.min, range.max, query, lang]
+  )
+  const allExpanded = visibleKeys.length > 0 && visibleKeys.every((k) => openKeys.has(k))
+
+  const toggleAll = (): void => {
+    setOpenKeys(allExpanded ? new Set() : new Set(visibleKeys))
+  }
+  const toggleOne = (key: string): void => {
+    setOpenKeys((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  return (
+    <div className="craft-col">
+      <div className="craft-col-bar">
+        <h5 className={`craft-col-head ${headClass}`}>
+          {head}
+          <i>{count}</i>
+        </h5>
+        <div className="craft-col-ilvl">
+          <input
+            type="number"
+            min={0}
+            className="input craft-ilvl-filter"
+            placeholder={t('mods.ilvlMin', lang)}
+            value={minRaw}
+            onChange={(e) => setMinRaw(e.target.value)}
+            aria-label={t('mods.ilvlMin', lang)}
+          />
+          <span className="craft-ilvl-sep">~</span>
+          <input
+            type="number"
+            min={0}
+            className="input craft-ilvl-filter"
+            placeholder={t('mods.ilvlMax', lang)}
+            value={maxRaw}
+            onChange={(e) => setMaxRaw(e.target.value)}
+            aria-label={t('mods.ilvlMax', lang)}
+          />
+        </div>
+        <button type="button" className="craft-toggle-all" onClick={toggleAll}>
+          {t(allExpanded ? 'mods.collapseAll' : 'mods.expandAll', lang)}
+        </button>
+      </div>
+      {fams.map((f) => (
+        <FamilyBlock
+          key={f.key}
+          mods={f.mods}
+          lang={lang}
+          range={range}
+          query={query}
+          open={openKeys.has(f.key)}
+          onToggle={() => toggleOne(f.key)}
+        />
+      ))}
+    </div>
+  )
+}
+
 export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
   const [code, setCode] = useState<string | null>(null)
-  // 前/后缀两列各自独立的 ilvl 过滤输入（保留原始串，渲染时解析）
-  const [prefixIlvl, setPrefixIlvl] = useState('')
-  const [suffixIlvl, setSuffixIlvl] = useState('')
+  const [search, setSearch] = useState('') // 三语模糊搜索（当前基底内过滤）
   const sel = code ? craftClassByCode.get(code) ?? null : null
 
   const prefixFams = useMemo(() => (sel ? groupByMod(sel.prefix) : []), [sel])
   const suffixFams = useMemo(() => (sel ? groupByMod(sel.suffix) : []), [sel])
-  const prefixMax = parseIlvl(prefixIlvl)
-  const suffixMax = parseIlvl(suffixIlvl)
+  const query = normalizeForMatch(search) // 空串归一后仍为空=不过滤
 
-  /** 切换基底类别时重置两列 ilvl 过滤 */
+  /** 切换基底类别时清空搜索（列内 ilvl/折叠态由 CraftColumn 的 key 重挂载重置） */
   const pickCode = (c: string): void => {
     setCode(c)
-    setPrefixIlvl('')
-    setSuffixIlvl('')
+    setSearch('')
   }
 
   const classLabel = (c: string): string => {
@@ -80,7 +242,7 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
               {avail.map((c) => (
                 <button key={c} className={`mods-group-btn${code === c ? ' active' : ''}`} onClick={() => pickCode(c)}>
                   <span>{classLabel(c)}</span>
-                  <span className="mods-count">{(craftClassByCode.get(c)!.prefix.length + craftClassByCode.get(c)!.suffix.length)}</span>
+                  <span className="mods-count">{craftClassByCode.get(c)!.prefix.length + craftClassByCode.get(c)!.suffix.length}</span>
                 </button>
               ))}
             </div>
@@ -103,42 +265,34 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
             <div className="craft-head">
               <h4>{pick(lang, sel.label.en, sel.label.tw, sel.label.cn)}</h4>
               <span className="craft-head-meta">{t('mods.affixCount', lang, { n: sel.prefix.length + sel.suffix.length })}</span>
+              <input
+                type="search"
+                className="input craft-search"
+                placeholder={t('mods.searchPlaceholder', lang)}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                aria-label={t('mods.searchPlaceholder', lang)}
+              />
             </div>
             <div className="craft-cols">
-              <div className="craft-col">
-                <div className="craft-col-bar">
-                  <h5 className="craft-col-head prefix">{t('mods.prefix', lang)}<i>{sel.prefix.length}</i></h5>
-                  <input
-                    type="number"
-                    min={0}
-                    className="input craft-ilvl-filter"
-                    placeholder={t('mods.ilvlFilter', lang)}
-                    value={prefixIlvl}
-                    onChange={(e) => setPrefixIlvl(e.target.value)}
-                    aria-label={t('mods.ilvlFilter', lang)}
-                  />
-                </div>
-                {prefixFams.map((f) => (
-                  <FamilyBlock key={f.key} mods={f.mods} lang={lang} maxIlvl={prefixMax} />
-                ))}
-              </div>
-              <div className="craft-col">
-                <div className="craft-col-bar">
-                  <h5 className="craft-col-head suffix">{t('mods.suffix', lang)}<i>{sel.suffix.length}</i></h5>
-                  <input
-                    type="number"
-                    min={0}
-                    className="input craft-ilvl-filter"
-                    placeholder={t('mods.ilvlFilter', lang)}
-                    value={suffixIlvl}
-                    onChange={(e) => setSuffixIlvl(e.target.value)}
-                    aria-label={t('mods.ilvlFilter', lang)}
-                  />
-                </div>
-                {suffixFams.map((f) => (
-                  <FamilyBlock key={f.key} mods={f.mods} lang={lang} maxIlvl={suffixMax} />
-                ))}
-              </div>
+              <CraftColumn
+                key={`${code}-prefix`}
+                head={t('mods.prefix', lang)}
+                count={sel.prefix.length}
+                headClass="prefix"
+                fams={prefixFams}
+                lang={lang}
+                query={query}
+              />
+              <CraftColumn
+                key={`${code}-suffix`}
+                head={t('mods.suffix', lang)}
+                count={sel.suffix.length}
+                headClass="suffix"
+                fams={suffixFams}
+                lang={lang}
+                query={query}
+              />
             </div>
           </>
         )}
