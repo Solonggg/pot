@@ -3,7 +3,7 @@
 .sim-left { display: grid; gap: 12px; }
 
 .sim-setup { display: grid; grid-template-columns: 70px 1fr; gap: 8px 10px; align-items: center; }
-.sim-setup label { color: var(--muted); font-size: 12px; }
+.sim-setup label { color: var(--fg-2); font-size: 12px; }
 .sim-ilvl { width: 90px; }
 
 .sim-affix-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
@@ -417,7 +417,7 @@
 /* 标签列宽 100px 容纳 EN 最长 "Body Armour"（小型大写 11px）；与词缀库 .craft-base-group 统一 */
 .cs2-base-group { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; }
 /* 组标签样式与词缀库 .craft-group-label 统一（§25：两视图分类条同构） */
-.cs2-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--muted); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.cs2-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--fg-2); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .cs2-base-group .cs2-btn-grid { margin: 0; }
 
 /* 自动做装方案：前缀 / 后缀 分两块儿展示 */

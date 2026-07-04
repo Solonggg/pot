@@ -53,7 +53,7 @@
 /* 标签列宽 100px 容纳 EN 最长 "Body Armour"（小型大写 11px）；与做装 .cs2-base-group 统一 */
 .craft-base-group { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; }
 /* 组标签样式与做装 .cs2-group-label 统一（§25：两视图分类条同构） */
-.craft-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--muted); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.craft-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--fg-2); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .craft-base-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .craft-base-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .craft-base-btn:hover { border-color: var(--gold-line); color: var(--fg); }
