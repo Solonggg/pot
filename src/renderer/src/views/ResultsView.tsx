@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { currencyDisplay, itemRows } from '../lexicon'
 import { displayItemName, displayItemType } from '../lexicon/items'
 import { ItemCard, timeAgo } from '../components/ItemCard'
@@ -7,7 +6,7 @@ import type { DisplayLang } from '../lexicon/match'
 import type { SearchResult, TradeError, TradeItem } from '@shared/trade'
 import { t } from '../i18n'
 
-/** 搜索结果 master-detail：左紧凑列表 + 右 tooltip 详情卡 */
+/** 搜索结果：官方式 tooltip 网格——摘要条 + 完整 ItemCard 逐条排列，宽屏并排多列 */
 export function ResultsView({
   lang,
   result,
@@ -23,8 +22,6 @@ export function ResultsView({
   onToggleFavorite(item: TradeItem): void
   onBuy(item: TradeItem): void
 }): JSX.Element {
-  const [activeIdx, setActiveIdx] = useState(0)
-
   if (error) {
     return (
       <div style={{ padding: '14px 22px' }}>
@@ -42,31 +39,25 @@ export function ResultsView({
     return <div className="empty-note">{t('results.noMatch', lang)}</div>
   }
 
-  const active = result.items[Math.min(activeIdx, result.items.length - 1)]
-
   return (
-    <div className="result-layout">
-      <div className="result-list-panel">
-        <div className="rate-note">
-          <span>
-            {t('results.summary', lang, { total: result.total, fetched: result.items.length })}
-            {result.fromCache ? t('results.cached', lang) : ''}
-          </span>
-        </div>
-        <div className="result-rows">
-          {result.items.map((item, i) => (
-            <ResultRow key={item.id} lang={lang} item={item} active={i === activeIdx} onClick={() => setActiveIdx(i)} />
-          ))}
-        </div>
+    <div className="results-tooltip">
+      <div className="rate-note">
+        <span>
+          {t('results.summary', lang, { total: result.total, fetched: result.items.length })}
+          {result.fromCache ? t('results.cached', lang) : ''}
+        </span>
       </div>
-      <div className="item-detail-col">
-        <ItemCard
-          lang={lang}
-          item={active}
-          favored={favoredIds.has(active.id)}
-          onToggleFavorite={() => onToggleFavorite(active)}
-          onBuy={() => onBuy(active)}
-        />
+      <div className="result-grid">
+        {result.items.map((item) => (
+          <ItemCard
+            key={item.id}
+            lang={lang}
+            item={item}
+            favored={favoredIds.has(item.id)}
+            onToggleFavorite={() => onToggleFavorite(item)}
+            onBuy={() => onBuy(item)}
+          />
+        ))}
       </div>
     </div>
   )

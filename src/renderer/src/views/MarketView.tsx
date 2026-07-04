@@ -5,25 +5,21 @@ import { translateNameInput, translateTypeInput } from '../lexicon/items'
 import type { DisplayLang, StatRow } from '../lexicon/match'
 import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
 import { ItemInput } from './market/ItemInput'
-import { AffixBuilder, type AffixRow, type StatLogic } from './market/AffixBuilder'
+import { AffixBuilder, emptyGroup, emptyRow, type AffixRow, type StatGroup, type StatLogic } from './market/AffixBuilder'
 import { ResultsView } from './ResultsView'
 import { t } from '../i18n'
 
 /** 筛选分区显示名已移至 i18n：market.group.<gid>（与 game.db filter 表对照） */
 
 /**
- * 固定三列分配：每列 = 一个默认展开的低高度常用分区 + 一个默认折叠的长分区。
- * 展开分区字段数（type=4 / req=4 / trade=6）少，折叠分区字段数（misc=17 / equipment=14 / map=10）多，
- * 让三列初始高度均衡；分类位置固定，展开只影响本列、不跨列跳动。
+ * 左栏属性分区纵向堆叠顺序（对齐官方交易站左栏组序）：
+ * type_filters(物品类别与稀有度) → equipment_filters(装备属性) → req_filters(等级与属性需求)
+ * → map_filters(换界石与地图) → misc_filters(杂项) → trade_filters(交易筛选)
  */
-const COLUMN_GROUPS: string[][] = [
-  ['type_filters', 'misc_filters'],
-  ['req_filters', 'equipment_filters'],
-  ['trade_filters', 'map_filters']
-]
+const GROUP_ORDER = ['type_filters', 'equipment_filters', 'req_filters', 'map_filters', 'misc_filters', 'trade_filters']
 
-/** 默认展开的分区（每列首个常用低高度分区） */
-const DEFAULT_OPEN = ['type_filters', 'req_filters', 'trade_filters']
+/** 默认展开的分区（type/equipment/req/trade），map/misc 默认折叠 */
+const DEFAULT_OPEN = ['type_filters', 'equipment_filters', 'req_filters', 'trade_filters']
 
 interface FilterState {
   [filterId: string]: { option?: string; min?: string; max?: string }
@@ -61,12 +57,12 @@ export function MarketView({
 }): JSX.Element {
   // 卖家状态默认「即刻购买」(securable)，顶层 query.status 常驻字段
   const [filterState, setFilterState] = useState<FilterState>({ status: { option: 'securable' } })
-  const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
-  const [logic, setLogic] = useState<StatLogic>('and')
-  /** COUNT 逻辑的"至少命中"阈值（官方 count 须带 value.min，否则退化为无约束） */
-  const [countMin, setCountMin] = useState('1')
+  // 词缀条件组：多组构建器，初始一组（and + 一空行）
+  const [groups, setGroups] = useState<StatGroup[]>([emptyGroup()])
   const [itemName, setItemName] = useState('')
   const [baseType, setBaseType] = useState('')
+  // 隐藏筛选开关（对齐官方 Hide Filters）：收起时仅藏两大栏，顶行物品名等保留
+  const [filtersOpen, setFiltersOpen] = useState(true)
   // 中英标点差异（摘要/已选条件拼接用）
   const colon = lang === 'en' ? ': ' : '：'
   const sep = lang === 'en' ? ', ' : '，'
@@ -80,43 +76,43 @@ export function MarketView({
     const fs: FilterState = {}
     const st = (q['status'] as { option?: string } | undefined)?.option
     if (st) fs['status'] = { option: st }
-    const groups = (q['filters'] ?? {}) as Record<string, { filters?: Record<string, { option?: string; min?: number; max?: number }> }>
-    for (const g of Object.values(groups)) {
+    const filterGroups = (q['filters'] ?? {}) as Record<string, { filters?: Record<string, { option?: string; min?: number; max?: number }> }>
+    for (const g of Object.values(filterGroups)) {
       for (const [fid, v] of Object.entries(g.filters ?? {})) {
         if (v.option != null) fs[fid] = { option: String(v.option) }
         else fs[fid] = { min: v.min != null ? String(v.min) : '', max: v.max != null ? String(v.max) : '' }
       }
     }
     setFilterState(fs)
+    // stats 数组逐组还原（全量，不再只取 stats[0]）
     const stats = (q['stats'] ?? []) as { type?: string; value?: { min?: number }; filters?: { id: string; value?: { min?: number; max?: number } }[] }[]
-    const rows: AffixRow[] = []
-    for (const f of stats[0]?.filters ?? []) {
-      const row = statRows.find((r) => r[0] === f.id)
-      if (!row) continue
-      const display = (lang === 'cn' && row[4]) || (lang === 'tw' && row[3]) || row[2]
-      rows.push({ statId: f.id, type: row[1] as string, text: display as string, en: row[2], min: f.value?.min != null ? String(f.value.min) : '', max: f.value?.max != null ? String(f.value.max) : '' })
+    const restored: StatGroup[] = []
+    for (const s of stats) {
+      const rows: AffixRow[] = []
+      for (const f of s.filters ?? []) {
+        const row = statRows.find((r) => r[0] === f.id)
+        if (!row) continue
+        const display = (lang === 'cn' && row[4]) || (lang === 'tw' && row[3]) || row[2]
+        rows.push({ statId: f.id, type: row[1] as string, text: display as string, en: row[2], min: f.value?.min != null ? String(f.value.min) : '', max: f.value?.max != null ? String(f.value.max) : '' })
+      }
+      const logic: StatLogic = s.type === 'count' ? 'count' : s.type === 'not' ? 'not' : 'and'
+      restored.push({ logic, countMin: logic === 'count' && s.value?.min != null ? String(s.value.min) : '1', rows: rows.length ? rows : [emptyRow()] })
     }
-    setAffixes(rows.length ? rows : [{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
-    const logicType = stats[0]?.type
-    setLogic(logicType === 'count' ? 'count' : logicType === 'not' ? 'not' : 'and')
-    setCountMin(logicType === 'count' && stats[0]?.value?.min != null ? String(stats[0].value.min) : '1')
+    setGroups(restored.length ? restored : [emptyGroup()])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill?.nonce])
 
-  const groups = useMemo(() => {
+  const filterGroups = useMemo(() => {
     const map = new Map<string, FilterDef[]>()
     for (const f of lexicon.filters) {
       if (!map.has(f.group)) map.set(f.group, [])
       map.get(f.group)!.push(f)
     }
-    return [...map.entries()]
+    return map
   }, [])
 
   /** 卖家状态下拉定义（提到顶部常驻，不再随其它分区折叠） */
   const statusDef = useMemo(() => lexicon.filters.find((f) => f.group === 'status_filters'), [])
-
-  /** gid → 字段定义，供固定三列按 id 取用 */
-  const groupMap = useMemo(() => new Map(groups), [groups])
 
   const setField = (id: string, patch: Partial<FilterState[string]>): void =>
     setFilterState((s) => ({ ...s, [id]: { ...s[id], ...patch } }))
@@ -164,20 +160,28 @@ export function MarketView({
       if (!groupFilters[def.group]) groupFilters[def.group] = { filters: {} }
       groupFilters[def.group].filters[fid] = value
     }
-    const statFilters = affixes
-      .filter((a) => a.statId)
-      .map((a) => {
-        const value: Record<string, number> = {}
-        if (a.min) value['min'] = Number(a.min)
-        if (a.max) value['max'] = Number(a.max)
-        return { id: a.statId!, value, disabled: false }
+    // 每个词缀组独立下发；全空行的组不下发。官方 stat group：and 全中 / not 全不中 / count 至少命中 value.min 条
+    const statGroups = groups
+      .map((g) => {
+        const filters = g.rows
+          .filter((a) => a.statId)
+          .map((a) => {
+            const value: Record<string, number> = {}
+            if (a.min) value['min'] = Number(a.min)
+            if (a.max) value['max'] = Number(a.max)
+            return { id: a.statId!, value, disabled: false }
+          })
+        const out: Record<string, unknown> = { type: g.logic, filters }
+        if (g.logic === 'count') out['value'] = { min: Number(g.countMin) || 1 }
+        return { out, hasFilters: filters.length > 0 }
       })
-    // 官方 stat group：and 全中 / not 全不中 / count 至少命中 value.min 条（count 必须带 value）
-    const statGroup: Record<string, unknown> = { type: logic, filters: statFilters }
-    if (logic === 'count') statGroup['value'] = { min: Number(countMin) || 1 }
+      .filter((g) => g.hasFilters)
+      .map((g) => g.out)
+    // 官方契约允许空 filters：至少保证 stats 数组有一个空 and 组
+    const stats = statGroups.length ? statGroups : [{ type: 'and', filters: [] }]
     const query: Record<string, unknown> = {
       status: { option: filterState['status']?.option || 'securable' },
-      stats: [statGroup],
+      stats,
       filters: groupFilters
     }
     // 官方接口只认英文名：中文输入先经词库精确转换，未命中保留原文（由 App 入口校验给出明确提示）
@@ -186,26 +190,34 @@ export function MarketView({
     return { query, sort: { price: 'asc' } }
   }
 
-  /** 人读摘要（搜索历史展示用） */
+  /** 一组词缀的人读片段（逻辑前缀 + 词缀名与 min 拼接） */
+  const groupSummary = (g: StatGroup): string => {
+    const named = g.rows.filter((a) => a.statId)
+    if (!named.length) return ''
+    const prefix = g.logic === 'not' ? t('market.summaryExclude', lang) : g.logic === 'count' ? t('market.summaryCount', lang, { n: Number(g.countMin) || 1 }) : ''
+    return named.map((a) => prefix + a.text + (a.min ? ` ≥ ${a.min}` : '')).join(sep)
+  }
+
+  /** 人读摘要（搜索历史展示用）：逐组拼接，多组以「;」分隔 */
   const buildSummary = (): string => {
     const parts: string[] = []
     if (itemName.trim()) parts.push(itemName.trim())
     if (baseType.trim()) parts.push(baseType.trim())
     parts.push(...chips.map((c) => c.label))
-    const named = affixes.filter((a) => a.statId)
-    const prefix = logic === 'not' ? t('market.summaryExclude', lang) : logic === 'count' ? t('market.summaryCount', lang, { n: Number(countMin) || 1 }) : ''
-    for (const a of named) parts.push(prefix + a.text + (a.min ? ` ≥ ${a.min}` : ''))
+    const groupParts = groups.map(groupSummary).filter(Boolean)
+    if (groupParts.length) parts.push(groupParts.join('; '))
     return parts.join(sep) || t('market.noCondition', lang)
   }
 
-  const namedAffixes = affixes.filter((a) => a.statId)
-  const enabledCount = chips.length + namedAffixes.length
-  const affixSummary = namedAffixes.length
-    ? `${logic.toUpperCase()}${colon}${namedAffixes.map((a) => a.text + (a.min ? ` ≥ ${a.min}` : '')).join(sep)}`
+  const namedAffixCount = groups.reduce((n, g) => n + g.rows.filter((a) => a.statId).length, 0)
+  const enabledCount = chips.length + namedAffixCount
+  // 顶部 chip：逐组拼接，组间用「;」并标注逻辑前缀（复用 groupSummary）
+  const affixSummary = namedAffixCount
+    ? groups.map(groupSummary).filter(Boolean).join('; ')
     : ''
   const resetAll = (): void => {
     setFilterState({ status: { option: 'securable' } })
-    setAffixes([{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
+    setGroups([emptyGroup()])
     setItemName('')
     setBaseType('')
   }
@@ -246,6 +258,10 @@ export function MarketView({
           <span className="search-bar-hint">
             <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span>
           </span>
+          {/* 隐藏筛选开关（对齐官方 Hide Filters），置于重置按钮左侧 */}
+          <button className="btn ghost" onClick={() => setFiltersOpen((o) => !o)}>
+            {filtersOpen ? t('market.hideFilters', lang) : t('market.showFilters', lang)}
+          </button>
           <button className="btn ghost" onClick={resetAll}>
             {t('market.reset', lang)}
           </button>
@@ -255,7 +271,7 @@ export function MarketView({
         </div>
       </div>
 
-      {/* 条件区：三列瀑布，分区默认折叠（高频「物品类别与稀有度」默认展开） */}
+      {/* 条件区：顶行（物品名/基底/卖家状态）常驻；其下两大栏（左属性分区堆叠 / 右词缀多组），收起时仅藏两大栏 */}
       <div className="filters-pane">
         <div className="filters">
           <div className="base-row">
@@ -289,85 +305,82 @@ export function MarketView({
               />
             </div>
           </div>
-          {COLUMN_GROUPS.map((colIds, ci) => (
-            <div key={ci} className="filter-col">
-              {colIds.map((gid) => {
-                const defs = groupMap.get(gid)
-                if (!defs) return null
-                return (
-                  <details key={gid} className="filter-section" open={DEFAULT_OPEN.includes(gid)}>
-                    <summary>{t(`market.group.${gid}`, lang)}</summary>
-                    <div className="filter-body">
-                      {defs.map((def) => {
-                        // req_filters 分区所有 range-row 统一 has-zero 四列栅格（含等级行），使右缘对齐
-                        const inReq = gid === 'req_filters'
-                        // 仅力/敏/智渲染「0」快捷按钮；等级行渲染空占位补齐第四列
-                        const showZero = inReq && ATTR_REQ_IDS.has(def.id)
-                        return (
-                        <div key={def.id} className="field-row">
-                          <label>{pick(lang, def.en, def.tw, def.cn)}</label>
-                          {def.options ? (
-                            <Select
-                              className="select"
-                              value={filterState[def.id]?.option ?? ''}
-                              onChange={(v) => setField(def.id, { option: v || undefined })}
-                              options={[
-                                { value: '', label: t('market.any', lang) },
-                                // 官方选项里的空 id 原生「任何」与我们统一合成的「任意」重复（两者 value 均空串），过滤掉空 id 保留统一项
-                                ...def.options
-                                  .filter((o) => o.id !== '')
-                                  .map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) })),
-                              ]}
-                            />
-                          ) : (
-                            <div className={`range-row${inReq ? ' has-zero' : ''}`}>
-                              <input
-                                className="input"
-                                placeholder={t('market.min', lang)}
-                                value={filterState[def.id]?.min ?? ''}
-                                onChange={(e) => setField(def.id, { min: e.target.value })}
-                              />
-                              <span>—</span>
-                              <input
-                                className="input"
-                                placeholder={t('market.max', lang)}
-                                value={filterState[def.id]?.max ?? ''}
-                                onChange={(e) => setField(def.id, { max: e.target.value })}
-                              />
-                              {showZero ? (
-                                <button
-                                  type="button"
-                                  className={`quick-zero${filterState[def.id]?.max === '0' ? ' active' : ''}`}
-                                  title={t('market.quickZeroTip', lang)}
-                                  onClick={() => setField(def.id, { max: filterState[def.id]?.max === '0' ? '' : '0' })}
-                                >
-                                  0
-                                </button>
-                              ) : inReq ? (
-                                // 等级行占位：补齐第四列，使输入框右缘与力/敏/智行对齐
-                                <span aria-hidden="true" />
-                              ) : null}
+          {filtersOpen && (
+            <div className="filters-two-col">
+              {/* 左栏：六个属性分区纵向堆叠（官方组序） */}
+              <div className="filters-left">
+                {GROUP_ORDER.map((gid) => {
+                  const defs = filterGroups.get(gid)
+                  if (!defs) return null
+                  return (
+                    <details key={gid} className="filter-section" open={DEFAULT_OPEN.includes(gid)}>
+                      <summary>{t(`market.group.${gid}`, lang)}</summary>
+                      <div className="filter-body">
+                        {defs.map((def) => {
+                          // req_filters 分区所有 range-row 统一 has-zero 四列栅格（含等级行），使右缘对齐
+                          const inReq = gid === 'req_filters'
+                          // 仅力/敏/智渲染「0」快捷按钮；等级行渲染空占位补齐第四列
+                          const showZero = inReq && ATTR_REQ_IDS.has(def.id)
+                          return (
+                            <div key={def.id} className={`field-row${def.options ? ' full' : ''}`}>
+                              <label>{pick(lang, def.en, def.tw, def.cn)}</label>
+                              {def.options ? (
+                                <Select
+                                  className="select"
+                                  value={filterState[def.id]?.option ?? ''}
+                                  onChange={(v) => setField(def.id, { option: v || undefined })}
+                                  options={[
+                                    { value: '', label: t('market.any', lang) },
+                                    // 官方选项里的空 id 原生「任何」与我们统一合成的「任意」重复（两者 value 均空串），过滤掉空 id 保留统一项
+                                    ...def.options
+                                      .filter((o) => o.id !== '')
+                                      .map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) }))
+                                  ]}
+                                />
+                              ) : (
+                                <div className={`range-row${inReq ? ' has-zero' : ''}`}>
+                                  <input
+                                    className="input"
+                                    placeholder={t('market.min', lang)}
+                                    value={filterState[def.id]?.min ?? ''}
+                                    onChange={(e) => setField(def.id, { min: e.target.value })}
+                                  />
+                                  <span>—</span>
+                                  <input
+                                    className="input"
+                                    placeholder={t('market.max', lang)}
+                                    value={filterState[def.id]?.max ?? ''}
+                                    onChange={(e) => setField(def.id, { max: e.target.value })}
+                                  />
+                                  {showZero ? (
+                                    <button
+                                      type="button"
+                                      className={`quick-zero${filterState[def.id]?.max === '0' ? ' active' : ''}`}
+                                      title={t('market.quickZeroTip', lang)}
+                                      onClick={() => setField(def.id, { max: filterState[def.id]?.max === '0' ? '' : '0' })}
+                                    >
+                                      0
+                                    </button>
+                                  ) : inReq ? (
+                                    // 等级行占位：补齐第四列，使输入框右缘与力/敏/智行对齐
+                                    <span aria-hidden="true" />
+                                  ) : null}
+                                </div>
+                              )}
                             </div>
-                          )}
-                        </div>
-                        )
-                      })}
-                    </div>
-                  </details>
-                )
-              })}
+                          )
+                        })}
+                      </div>
+                    </details>
+                  )
+                })}
+              </div>
+              {/* 右栏：词缀条件多组构建器 */}
+              <div className="filters-right">
+                <AffixBuilder lang={lang} statRows={statRows} groups={groups} setGroups={setGroups} />
+              </div>
             </div>
-          ))}
-          <AffixBuilder
-            lang={lang}
-            statRows={statRows}
-            affixes={affixes}
-            setAffixes={setAffixes}
-            logic={logic}
-            setLogic={setLogic}
-            countMin={countMin}
-            setCountMin={setCountMin}
-          />
+          )}
         </div>
       </div>
 

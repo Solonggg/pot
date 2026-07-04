@@ -1,13 +1,20 @@
-/* 搜索结果 master-detail 与游戏 tooltip 详情卡（design-spec §5.3 结构契约） */
+/* 搜索结果 tooltip 网格与游戏 tooltip 详情卡（design-spec §5.3 结构契约） */
+/* 官方式：摘要条 + 完整 ItemCard 逐条网格排列，宽屏并排多列 */
+.results-tooltip { height: 100%; display: flex; flex-direction: column; min-height: 0; padding: 14px 22px 18px; }
+
+/* master-detail 布局（收藏视图 FavoritesView 仍在用；搜索结果已改 tooltip 网格） */
 .result-layout { height: 100%; display: grid; grid-template-columns: minmax(430px, 640px) 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
 .result-list-panel { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .result-rows { overflow: auto; min-height: 0; }
-.result-row.selectable { cursor: pointer; }
 .result-row.active { background: linear-gradient(90deg, rgba(172, 149, 99, 0.12), rgba(172, 149, 99, 0.03)); }
 .result-row.active::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--gold); box-shadow: 0 0 7px rgba(172, 149, 99, 0.6); }
+.item-detail-col { min-height: 0; overflow: auto; }
+.result-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(470px, 1fr)); gap: 14px; align-content: start; overflow: auto; min-height: 0; margin-top: 12px; }
+/* 网格内卡片撑满列宽，取消 520 上限（上限仅收藏/其他场景保留） */
+.result-grid .item-card { width: 100%; max-width: none; margin: 0; }
+.result-row.selectable { cursor: pointer; }
 .instant-tag { color: var(--success); font-size: 10px; letter-spacing: 0.06em; border: 1px solid rgba(111, 168, 119, 0.35); border-radius: 2px; padding: 0 4px; }
 
-.item-detail-col { min-height: 0; overflow: auto; }
 .item-card { max-width: 520px; margin: 0; width: 100%; border: 1px solid var(--gold-line); background: var(--tooltip-bg); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.8); }
 .item-card-head { padding: 13px 18px 11px; text-align: center; border-bottom: 1px solid #3a3010; }
 .item-card-head.rare { background: linear-gradient(180deg, rgba(255, 255, 119, 0.07), transparent); }
@@ -56,6 +63,6 @@
 .stale-note { padding: 9px 12px; border: 1px solid var(--warn); border-radius: 3px; color: var(--warn); font-size: 12px; background: rgba(192, 138, 62, 0.07); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .empty-note { padding: 40px 22px; text-align: center; color: var(--muted); font-size: 13px; }
 
-/* 市场页内联结果：撑满下方剩余分栏，复用 master-detail（不再整页跳转） */
-.market-results .result-layout { padding: 0; }
+/* 市场页内联结果：撑满下方剩余分栏（tooltip 网格，不再整页跳转） */
+.market-results .results-tooltip { padding: 0; }
 .market-results .empty-note { padding: 28px 22px; }

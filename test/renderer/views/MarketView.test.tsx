@@ -8,7 +8,7 @@ import { render, screen, cleanup, fireEvent, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { MarketView } from '@/views/MarketView'
-import { AffixBuilder, type AffixRow } from '@/views/market/AffixBuilder'
+import { AffixBuilder, emptyGroup, type StatGroup } from '@/views/market/AffixBuilder'
 import { groupLabel } from '@/lexicon'
 import type { StatRow } from '@/lexicon/match'
 import type { SearchPayload } from '@shared/trade'
@@ -85,17 +85,24 @@ describe('MarketView 查价控件交互', () => {
     expect(stats[0].filters[0].value?.min).toBe(50)
   })
 
-  it('逻辑下拉 NOT → stats[0].type=not', async () => {
+  it('组逻辑下拉 NOT → 该组有词缀时 stats[].type=not', async () => {
     const { onSearch, user } = renderView()
-    await user.click(screen.getByRole('combobox', { name: '条件逻辑' }))
+    // NOT/COUNT 组仅在含词缀时才下发，故先填一条词缀
+    const affixInput = screen.getByPlaceholderText(/输入词缀/)
+    await user.type(affixInput, 'increased physical damage')
+    await user.click(document.querySelector('.suggestions .suggestion') as HTMLElement)
+    await user.click(screen.getByRole('combobox', { name: '词缀组逻辑' }))
     await user.click(screen.getByRole('option', { name: 'NOT 排除' }))
     const p = await search(user, onSearch)
     expect((p.query['stats'] as { type: string }[])[0].type).toBe('not')
   })
 
-  it('逻辑下拉 COUNT → type=count 且带 value.min（修复无阈值退化）', async () => {
+  it('组逻辑下拉 COUNT → type=count 且带 value.min（修复无阈值退化）', async () => {
     const { onSearch, user } = renderView()
-    await user.click(screen.getByRole('combobox', { name: '条件逻辑' }))
+    const affixInput = screen.getByPlaceholderText(/输入词缀/)
+    await user.type(affixInput, 'increased physical damage')
+    await user.click(document.querySelector('.suggestions .suggestion') as HTMLElement)
+    await user.click(screen.getByRole('combobox', { name: '词缀组逻辑' }))
     await user.click(screen.getByRole('option', { name: 'COUNT 计数' }))
     // COUNT 出现阈值输入框，改为 2
     const minInput = screen.getByLabelText('至少命中条数')
@@ -105,6 +112,49 @@ describe('MarketView 查价控件交互', () => {
     const g = (p.query['stats'] as { type: string; value?: { min?: number } }[])[0]
     expect(g.type).toBe('count')
     expect(g.value?.min).toBe(2)
+  })
+
+  it('空条件搜索 → stats 数组仍有一个空 and 组（官方契约允许空 filters）', async () => {
+    const { onSearch, user } = renderView()
+    const p = await search(user, onSearch)
+    const stats = p.query['stats'] as { type: string; filters: unknown[] }[]
+    expect(stats).toHaveLength(1)
+    expect(stats[0].type).toBe('and')
+    expect(stats[0].filters).toHaveLength(0)
+  })
+
+  it('「+ 添加词缀组」增组 / 双组各带词缀 → payload.stats 两组', async () => {
+    const { onSearch, user } = renderView()
+    // 第一组填一条词缀
+    const firstInput = screen.getByPlaceholderText(/输入词缀/)
+    await user.type(firstInput, 'increased physical damage')
+    await user.click(document.querySelector('.suggestions .suggestion') as HTMLElement)
+    // 添加第二组（默认 and + 一空行）
+    await user.click(screen.getByText('+ 添加词缀组'))
+    const inputs = screen.getAllByPlaceholderText(/输入词缀/)
+    expect(inputs).toHaveLength(2)
+    // 第二组填一条词缀：用同步 fireEvent 聚焦+输入+点选，规避上一输入 blur 的 150ms 计时器竞态关掉浮层
+    const secondWrap = inputs[1].closest('.affix-input-wrap') as HTMLElement
+    fireEvent.focus(inputs[1])
+    fireEvent.change(inputs[1], { target: { value: 'increased physical damage' } })
+    fireEvent.mouseDown(secondWrap.querySelector('.suggestions .suggestion') as HTMLElement)
+    const p = await search(user, onSearch)
+    const stats = p.query['stats'] as { type: string; filters: unknown[] }[]
+    expect(stats).toHaveLength(2)
+    expect(stats[0].filters).toHaveLength(1)
+    expect(stats[1].filters).toHaveLength(1)
+  })
+
+  it('「删除词缀组」移除组：仅一组时不显示删除，两组时可删回一组', async () => {
+    const { user } = renderView()
+    // 初始一组，无删除组按钮
+    expect(screen.queryByLabelText('删除词缀组')).toBeNull()
+    await user.click(screen.getByText('+ 添加词缀组'))
+    const removeBtns = screen.getAllByLabelText('删除词缀组')
+    // 两组各有删除组按钮
+    expect(removeBtns.length).toBe(2)
+    await user.click(removeBtns[0])
+    expect(screen.queryByLabelText('删除词缀组')).toBeNull()
   })
 
   it('「+ 添加词缀」/「删除」按钮增删词缀行', async () => {
@@ -167,19 +217,8 @@ describe('AffixBuilder 行级类型过滤建议', () => {
   ]
 
   function Harness(): JSX.Element {
-    const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
-    return (
-      <AffixBuilder
-        lang="cn"
-        statRows={fakeRows}
-        affixes={affixes}
-        setAffixes={setAffixes}
-        logic="and"
-        setLogic={() => {}}
-        countMin="1"
-        setCountMin={() => {}}
-      />
-    )
+    const [groups, setGroups] = useState<StatGroup[]>([emptyGroup()])
+    return <AffixBuilder lang="cn" statRows={fakeRows} groups={groups} setGroups={setGroups} />
   }
 
   /** 打开某行的类型 Select 并选中给定 groupLabel 文案的选项（自绘 Select：先点 trigger 展开，再点 li 选项） */

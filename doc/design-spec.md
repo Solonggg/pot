@@ -150,13 +150,15 @@ min-width: 1120px；设计画布 1440×900
 
 | 视图 | 布局 | 关键尺寸 |
 |---|---|---|
-| 市场搜索 | 顶部搜索摘要条 + 条件区(固定三列) + 内联结果区 | 三列各 = 常用低高度分区(默认展开) + 长分区(默认折叠)；base-row 单行三列(1.2/1.2/0.8fr)，词缀构建器跨三列 |
-| 搜索结果 | master-detail：列表(minmax 430–560px) + tooltip 详情卡(1fr) | 详情卡 `max-width: 520px` 居中 |
+| 市场搜索 | 顶部搜索摘要条 + 条件区(顶行 + 两大栏) + 内联结果区 | 对齐官方交易站：顶行三列(物品名/基底/卖家状态)常驻；其下两大栏 grid `5fr / 4fr`：左栏六属性分区纵向堆叠(官方组序 type→equipment→req→map→misc→trade，默认展开 type/equipment/req/trade)，分区内 range 字段两个一行(1fr/1fr)、下拉字段占整行；右栏词缀多组构建器(每组独立 AND/NOT/COUNT + 组尾「+添加词缀」+ 底部「+添加词缀组」)。顶部操作区含「收起/展开筛选」toggle(仅藏两大栏，顶行保留)。`@media(max-width:1500px)` 回退单栏纵向堆叠 |
+| 搜索结果 | 官方式 tooltip 网格：摘要条 + `result-grid`(auto-fill minmax 470px, gap 14px) 逐条完整 ItemCard | 网格内卡片 `width:100%; max-width:none`；master-detail 已废弃(收藏视图仍沿用) |
 | 官方补丁 | master-detail：列表(360px) + 阅读器(1fr) | 阅读器正文 `max-width: 720px`，行高 1.8 |
 | 词库工作台 | 覆盖率条带 + tabs + 表格（单列纵向流） | 覆盖率条带 5 列 + 底部 3px 进度条 |
 | 账号与设置 | 两列卡片 grid | `minmax(380px,480px) + minmax(320px,1fr)` |
 
 ### 5.3 物品详情卡（tooltip）结构契约
+
+> 搜索结果区自 2026-07-05 起改为官方式 tooltip 网格（见 §5.2）：删除左列表+右单卡的 master-detail 与 activeIdx，改为 `result-grid` 逐条完整渲染本节 ItemCard，宽屏并排多列。以下卡内部结构契约不变；`ResultRow` 组件仍导出供收藏视图/Overlay 使用。
 
 渲染顺序固定（与游戏一致，禁调整）：
 
