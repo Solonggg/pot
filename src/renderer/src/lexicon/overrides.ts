@@ -1,5 +1,10 @@
 /**
  * 用户校准应用与状态分类（纯函数，供视图与单测共用）
+ *
+ * 校准打通（词缀打通设计 §3）：overrideKey 已按去前缀 (hash, textEn) 匹配——
+ * 对 explicit 变体的校准同步作用于 fractured/crafted 等全部前缀变体。
+ * 既有 override 文件可能残留同一词缀的多条前缀变体记录（旧版按完整 statId 去重），
+ * buildOverrideMap 对同键冲突取 updatedAt 最新，实现零迁移收敛。
  * author: wangjie
  */
 import { overrideKey, type LexiconOverride } from '@shared/lexicon'
@@ -8,7 +13,14 @@ import type { StatRow } from './match'
 export type RowState = 'missing' | 'calibrated' | 'conflict' | 'covered'
 
 export function buildOverrideMap(overrides: LexiconOverride[]): Map<string, LexiconOverride> {
-  return new Map(overrides.map((o) => [overrideKey(o.statId, o.textEn), o]))
+  const map = new Map<string, LexiconOverride>()
+  for (const o of overrides) {
+    const key = overrideKey(o.statId, o.textEn)
+    const prev = map.get(key)
+    // 同 (hash, textEn) 多条（历史文件跨前缀重复校准）：取 updatedAt 最新
+    if (!prev || o.updatedAt > prev.updatedAt) map.set(key, o)
+  }
+  return map
 }
 
 /** 把用户校准叠加到词库行（搜索建议与显示共用此结果） */

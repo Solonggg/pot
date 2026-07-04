@@ -1,9 +1,10 @@
 /**
  * game.db 健康检查（游戏数据 SQLite 化 · 设计 §4）——替代旧双副本 MD5 校验。
  * 校验项：
- *   1. 全部预期表存在且行数 > 0；
+ *   0. PRAGMA user_version = 2（Schema v2 去前缀归一）；
+ *   1. 全部预期表存在且行数 > 0；stat_base=4959 / stat_group_map=8054 精确对账；
  *   2. PRAGMA foreign_key_check 干净（无外键违规）；
- *   3. craft_mod text_cn 覆盖率 ≥ 95%（低于即失败，退出码 1）。
+ *   3. craft_mod text_cn 覆盖率阈值（低于即失败，退出码 1）。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
  */
@@ -16,11 +17,15 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DB_PATH = join(ROOT, 'resources/game.db')
 
 const EXPECTED_TABLES = [
-  'meta', 'stat_group', 'stat', 'stat_tag', 'item', 'currency', 'currency_alias',
+  'meta', 'stat_group', 'stat_base', 'stat_group_map', 'stat_tag', 'item', 'currency', 'currency_alias',
   'filter', 'filter_option', 'league',
   'craft_class', 'craft_mod', 'craft_essence', 'craft_socketable',
   'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag'
 ]
+// Schema v2 去前缀归一精确对账（词缀打通设计 §3 验收 2）：
+// stat_base = distinct(hash, text_en, translated) = 4959；stat_group_map = 旧 stat 全量 8054 行。
+const EXACT_COUNTS = { stat_base: 4959, stat_group_map: 8054 }
+const EXPECTED_USER_VERSION = 2
 // craft_mod text_cn 覆盖率下限（%）。
 // 设计 §4/验收假设 ≥95%，但金标等价核验证明预翻译与旧运行时 translateCraftText 逐字节相同，
 // 真实可译率即 93.04%（并非管线缺陷，而是官方模板对齐上限）。为保零漂移同时仍能拦截真实翻译回归，
@@ -37,14 +42,23 @@ if (!existsSync(DB_PATH)) {
 
 const db = new DatabaseSync(DB_PATH, { readOnly: true })
 
-// 1. 表存在且行数 > 0
+// 0. Schema 版本
+const uv = db.prepare('PRAGMA user_version').get().user_version
+if (uv === EXPECTED_USER_VERSION) console.log(`[check-data] ✓ user_version = ${uv}`)
+else fail(`user_version = ${uv}，预期 ${EXPECTED_USER_VERSION}`)
+
+// 1. 表存在且行数 > 0；stat_base / stat_group_map 精确对账
 const existing = new Set(
   db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name)
 )
 for (const t of EXPECTED_TABLES) {
   if (!existing.has(t)) { fail(`表缺失：${t}`); continue }
   const c = db.prepare(`SELECT COUNT(*) c FROM ${t}`).get().c
-  if (c > 0) console.log(`[check-data] ✓ ${t}: ${c} 行`)
+  const exact = EXACT_COUNTS[t]
+  if (exact !== undefined) {
+    if (c === exact) console.log(`[check-data] ✓ ${t}: ${c} 行（精确对账）`)
+    else fail(`表 ${t} 行数 ${c}，预期 ${exact}`)
+  } else if (c > 0) console.log(`[check-data] ✓ ${t}: ${c} 行`)
   else fail(`表 ${t} 行数为 0`)
 }
 

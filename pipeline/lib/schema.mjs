@@ -1,17 +1,25 @@
 /**
- * game.db 单库 Schema（游戏静态数据 SQLite 化 · 设计 §3）
- * 词库域 + 做装域全部表、索引、CHECK、WITHOUT ROWID、PRAGMA user_version=1。
+ * game.db 单库 Schema v2（词缀 stat 去前缀归一存储 · 设计 §3）
+ * 词库域 + 做装域全部表、索引、CHECK、WITHOUT ROWID、PRAGMA user_version=2。
  * build-lexicon 首次建库时执行 SCHEMA_SQL（含词库域）；build-craft 复用同库写做装域。
  *
- * 与设计 §3 的一处必要偏离：stat 主键改 (id, text_en) 复合键——
- * 官方源同一 stat id 存在多条显示文本变体（"...in this Area"/"...in Map" 等），
- * 单列 id 主键会丢弃 79 条变体（8054→7975），破坏行数对账与 searchStats 结果稳定性。
- * craft_mod.stat_id 为软引用（按 id 关联，不建 FK 到变体），故复合主键不影响关联。
+ * v2：旧 stat 表（8054 行 = 前缀.核心hash，三语全文按前缀冗余）拆为 stat_base + stat_group_map，
+ * 三语文本按核心 hash 只存一份；stat_tag 改挂 hash（tag 集跨前缀 100% 一致已实证）。
+ * craft_mod.stat_id 等保持完整前缀 id 软引用不变（craft 域零改动）。
+ *
+ * 与设计 §3 DDL 的两处必要偏离（数据事实所迫，否则金标逐字节还原与 stat_base=4959 对账均不可达）：
+ * 1. stat_base 主键增加 translated 0/1 维度——官方源同一 (hash, text_en) 同时存在
+ *    "有译文"与"无译文(NULL)"两种变体（1171 组，分属不同前缀），而 SQLite WITHOUT ROWID
+ *    主键列隐含 NOT NULL，PK (hash, text_en) 会把 4959 个 distinct(hash, 三语文本) 元组
+ *    折叠为 3788 行并丢失 null 变体归属；加 translated 后行数恰为 4959。
+ * 2. stat_group_map 增加 prefix 列——id 前缀与 group 字段是双射而非恒等
+ *    （rune 前缀 523 行的 group 字段为 augment），仅存 group_id 无法同时还原
+ *    原始 id 前缀与 group 字段两者。
  * author: wangjie
  */
 
 export const SCHEMA_SQL = `
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 
@@ -22,20 +30,34 @@ CREATE TABLE stat_group (
   name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
 ) WITHOUT ROWID;
 
--- 主键 (id, text_en)：同 stat id 多显示文本变体全保留（详见文件头注）
-CREATE TABLE stat (
-  id       TEXT NOT NULL,
-  group_id TEXT NOT NULL REFERENCES stat_group(id),
-  sort     INTEGER NOT NULL,
-  text_en  TEXT NOT NULL, text_cn TEXT, text_tw TEXT,
-  PRIMARY KEY (id, text_en)
-);
-CREATE INDEX idx_stat_group ON stat(group_id);
+-- 词缀本体：三语只存一份（translated 维度见文件头注偏离 1）
+CREATE TABLE stat_base (
+  hash       TEXT NOT NULL,          -- 去前缀核心 id（stat_363924732 / pseudo_total_…）
+  text_en    TEXT NOT NULL,
+  text_cn    TEXT, text_tw TEXT,     -- translated=0 时恒为 NULL
+  translated INTEGER NOT NULL CHECK (translated IN (0,1)),
+  sort       INTEGER NOT NULL,       -- 首次出现的官方序（重组排序辅助）
+  PRIMARY KEY (hash, text_en, translated)
+) WITHOUT ROWID;
 
+-- 前缀归属关系（皮包骨，保留全量成员保真；prefix 列见文件头注偏离 2）
+CREATE TABLE stat_group_map (
+  group_id   TEXT NOT NULL REFERENCES stat_group(id),
+  prefix     TEXT NOT NULL,          -- 原始 id 前缀（仅 rune 前缀 ≠ group_id=augment）
+  hash       TEXT NOT NULL,
+  text_en    TEXT NOT NULL,
+  translated INTEGER NOT NULL,
+  sort       INTEGER NOT NULL,       -- 官方 stats 数组原始序（重组顺序的唯一依据）
+  PRIMARY KEY (group_id, hash, text_en),
+  FOREIGN KEY (hash, text_en, translated) REFERENCES stat_base(hash, text_en, translated)
+) WITHOUT ROWID;
+CREATE INDEX idx_sgm_hash ON stat_group_map(hash, text_en);
+
+-- stat_tag 改挂核心 hash（跨前缀一致已实证）
 CREATE TABLE stat_tag (
-  stat_id TEXT NOT NULL,
-  tag     TEXT NOT NULL,
-  PRIMARY KEY (stat_id, tag)
+  hash TEXT NOT NULL,
+  tag  TEXT NOT NULL,
+  PRIMARY KEY (hash, tag)
 ) WITHOUT ROWID;
 CREATE INDEX idx_stat_tag_tag ON stat_tag(tag);
 
@@ -162,8 +184,9 @@ CREATE TABLE craft_tag (
 ) WITHOUT ROWID;
 `
 
-/** 做装域表名（build-craft 事务内先清空再重写，避免残留） */
+/** 做装域表名（build-craft 事务内先清空再重写，避免残留；子表在前 craft_class 殿后，FK 开启下删除不违约） */
 export const CRAFT_TABLES = [
-  'craft_class', 'craft_mod', 'craft_essence', 'craft_socketable',
-  'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag'
+  'craft_mod', 'craft_essence', 'craft_socketable',
+  'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag',
+  'craft_class'
 ]

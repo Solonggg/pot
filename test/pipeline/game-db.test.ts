@@ -1,6 +1,7 @@
 /**
- * game.db 持久单测（游戏数据 SQLite 化 · 第一阶段验收 3）
- * 用 node:sqlite 打开 resources/game.db，断言表齐全/行数>0、翻译覆盖率、
+ * game.db 持久单测（游戏数据 SQLite 化 · 第一阶段验收 3；Schema v2 去前缀归一对账）
+ * 用 node:sqlite 打开 resources/game.db，断言表齐全/行数>0、user_version=2、
+ * stat_base=4959 / stat_group_map=8054 / stat_tag=5467 精确对账、翻译覆盖率、
  * 已知词缀精确值、家族标题、currency_alias manual 覆盖。
  * author: wangjie
  */
@@ -17,13 +18,13 @@ afterAll(() => { db.close() })
 const count = (t: string): number => (db.prepare(`SELECT COUNT(*) c FROM ${t}`).get() as { c: number }).c
 
 const EXPECTED_TABLES = [
-  'meta', 'stat_group', 'stat', 'stat_tag', 'item', 'currency', 'currency_alias',
+  'meta', 'stat_group', 'stat_base', 'stat_group_map', 'stat_tag', 'item', 'currency', 'currency_alias',
   'filter', 'filter_option', 'league',
   'craft_class', 'craft_mod', 'craft_essence', 'craft_socketable',
   'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag'
 ]
 
-describe('game.db 结构与行数', () => {
+describe('game.db 结构与行数（Schema v2 去前缀归一）', () => {
   it('全部预期表存在且行数 > 0', () => {
     const existing = new Set(
       (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
@@ -34,8 +35,32 @@ describe('game.db 结构与行数', () => {
     }
   })
 
-  it('stat 保留全部 8054 行（含同 id 多文本变体）', () => {
-    expect(count('stat')).toBe(8054)
+  it('user_version = 2', () => {
+    const r = db.prepare('PRAGMA user_version').get() as { user_version: number }
+    expect(r.user_version).toBe(2)
+  })
+
+  it('stat_base = 4959（distinct(hash, text_en, translated) 三语只存一份）', () => {
+    expect(count('stat_base')).toBe(4959)
+  })
+
+  it('stat_group_map = 8054（旧 stat 表全量成员保真）', () => {
+    expect(count('stat_group_map')).toBe(8054)
+  })
+
+  it('stat_tag = 5467（挂核心 hash 去重后）', () => {
+    expect(count('stat_tag')).toBe(5467)
+  })
+
+  it('rune 前缀行保留 prefix 与 group_id 双字段（rune ↔ augment 双射非恒等）', () => {
+    const r = db
+      .prepare("SELECT COUNT(*) c FROM stat_group_map WHERE prefix='rune' AND group_id='augment'")
+      .get() as { c: number }
+    expect(r.c).toBe(523)
+    const mixed = db
+      .prepare("SELECT COUNT(*) c FROM stat_group_map WHERE prefix <> group_id AND prefix <> 'rune'")
+      .get() as { c: number }
+    expect(mixed.c).toBe(0)
   })
 
   it('外键完好（foreign_key_check 干净）', () => {

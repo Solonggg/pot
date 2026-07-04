@@ -59,3 +59,68 @@ describe('用户校准应用', () => {
     expect(effective[1][3]).toBeNull() // 缺失词条回到无繁中
   })
 })
+
+describe('校准跨前缀打通（去前缀 hash + textEn 匹配）', () => {
+  // 同一词缀（核心 hash 相同）在不同前缀组下的变体：explicit 有译文、fractured/crafted 原始缺失
+  const crossRows: StatRow[] = [
+    ['explicit.stat_9', 'explicit', '#% increased Armour', '增加#%護甲', '增加#%护甲'],
+    ['fractured.stat_9', 'fractured', '#% increased Armour', null, null],
+    ['crafted.stat_9', 'crafted', '#% increased Armour', null, null]
+  ]
+
+  it('对 explicit 变体校准 → 同 hash 的 fractured/crafted 行同步生效', () => {
+    const map = buildOverrideMap([
+      ov({
+        statId: 'explicit.stat_9',
+        textEn: '#% increased Armour',
+        tw: '增加#%護甲（校準）',
+        cn: '增加#%护甲（校准）'
+      })
+    ])
+    const effective = applyOverrides(crossRows, map)
+    expect(effective[0][3]).toBe('增加#%護甲（校準）')
+    expect(effective[1][3]).toBe('增加#%護甲（校準）') // fractured 打通
+    expect(effective[2][4]).toBe('增加#%护甲（校准）') // crafted 打通
+    // 行 id 与 group 原样保留
+    expect(effective[1][0]).toBe('fractured.stat_9')
+    expect(effective[1][1]).toBe('fractured')
+  })
+
+  it('classifyRow：fractured 变体因 explicit 校准同判 calibrated', () => {
+    const map = buildOverrideMap([
+      ov({ statId: 'explicit.stat_9', textEn: '#% increased Armour', baseTw: '增加#%護甲' })
+    ])
+    expect(classifyRow(crossRows[1], map)).toBe('calibrated')
+  })
+
+  it('同 hash 多条校准冲突取 updatedAt 最新（历史文件零迁移收敛）', () => {
+    const older = ov({
+      statId: 'explicit.stat_9',
+      textEn: '#% increased Armour',
+      tw: '舊校準',
+      updatedAt: '2026-06-01T00:00:00Z'
+    })
+    const newer = ov({
+      statId: 'fractured.stat_9',
+      textEn: '#% increased Armour',
+      tw: '新校準',
+      updatedAt: '2026-07-01T00:00:00Z'
+    })
+    // 入参顺序无关，胜出者恒为 updatedAt 最新
+    for (const list of [[older, newer], [newer, older]]) {
+      const map = buildOverrideMap(list)
+      const effective = applyOverrides(crossRows, map)
+      expect(effective[0][3]).toBe('新校準')
+      expect(effective[1][3]).toBe('新校準')
+    }
+  })
+
+  it('不同 hash 互不影响（仅 textEn 相同不打通）', () => {
+    const other: StatRow[] = [['explicit.stat_10', 'explicit', '#% increased Armour', null, null]]
+    const map = buildOverrideMap([
+      ov({ statId: 'explicit.stat_9', textEn: '#% increased Armour', tw: '校準' })
+    ])
+    const effective = applyOverrides(other, map)
+    expect(effective[0][3]).toBeNull()
+  })
+})

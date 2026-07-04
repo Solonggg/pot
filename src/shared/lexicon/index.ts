@@ -5,4 +5,4 @@
 export type { LexStatRow, DisplayLang } from './types'
 export { normalize, normalizeForMatch } from './normalize'
 export { searchStats, type StatSuggestion } from './match'
-export { overrideKey, type LexiconOverride } from './overrides'
+export { overrideKey, stripStatPrefix, type LexiconOverride } from './overrides'

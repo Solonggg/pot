@@ -16,11 +16,16 @@ import { loadCraftCurrencyNames } from '../lib/craft-currency-names.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB_PATH = resolve(ROOT, 'resources/game.db')
-const LEXICON_JSON = resolve(ROOT, 'src/renderer/src/assets/lexicon.json')
 const TERMS_PATH = resolve(ROOT, 'resources/terms.json')
 const REPORT_PATH = resolve(ROOT, 'pipeline/build-lexicon/report.json')
 
-const FROM_JSON = process.argv.includes('--from-json')
+// --from-json <path>：离线引导快照路径（assets/lexicon.json 已删除，快照由旧库导出）
+const fromJsonIdx = process.argv.indexOf('--from-json')
+const FROM_JSON = fromJsonIdx >= 0
+const FROM_JSON_PATH =
+  FROM_JSON && process.argv[fromJsonIdx + 1] && !process.argv[fromJsonIdx + 1].startsWith('-')
+    ? resolve(process.argv[fromJsonIdx + 1])
+    : null
 
 /** 建空库（rm 旧文件），返回 DatabaseSync 句柄 */
 function freshGameDb() {
@@ -29,17 +34,21 @@ function freshGameDb() {
   return new DatabaseSync(GAME_DB_PATH)
 }
 
-// ---- --from-json 引导模式：跳过网络，读现存 lexicon.json 喂同一 writer ----
+// ---- --from-json 引导模式：跳过网络，读 lexicon 快照 JSON 喂同一 writer ----
 if (FROM_JSON) {
   console.log('== pot 词库构建（--from-json 离线引导）==')
-  const lexiconObj = JSON.parse(readFileSync(LEXICON_JSON, 'utf8'))
+  if (!FROM_JSON_PATH || !existsSync(FROM_JSON_PATH)) {
+    console.error('❌ --from-json 需要跟一个 lexicon 快照 JSON 路径（lexicon.json 同形状对象）')
+    process.exit(1)
+  }
+  const lexiconObj = JSON.parse(readFileSync(FROM_JSON_PATH, 'utf8'))
   const craftCurrencyNames = loadCraftCurrencyNames()
   const db = freshGameDb()
   const stat = writeLexiconDb(db, lexiconObj, craftCurrencyNames)
   db.close()
   console.log(`词库版本: ${lexiconObj.version}`)
   console.log(
-    `stat_group ${stat.statGroups} / stat ${stat.stats} / stat_tag ${stat.statTags} / item ${stat.items} / ` +
+    `stat_group ${stat.statGroups} / stat_base ${stat.statBase} / stat_group_map ${stat.statGroupMap} / stat_tag ${stat.statTags} / item ${stat.items} / ` +
       `currency ${stat.currencies} / filter ${stat.filters} / filter_option ${stat.filterOptions} / league ${stat.leagues} / ` +
       `currency_alias ${stat.alias}`
   )

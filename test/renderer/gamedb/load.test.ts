@@ -28,6 +28,30 @@ describe('GameData 词库区块形状', () => {
     expect(data.lexicon.stats.length).toBe(8054)
   })
 
+  it('stats 重组行与改造前金标逐字节一致（首/末行 + 关键抽样）', () => {
+    const s = data.lexicon.stats
+    // 首行（多 tags）
+    expect(s[0]).toEqual([
+      'pseudo.pseudo_total_cold_resistance', 'pseudo', '+#% total to Cold Resistance',
+      '+#% 冰冷抗性', '+#% 冰冷抗性', ['cold', 'resistance']
+    ])
+    // 末行
+    expect(s[8053]).toEqual([
+      'skill.fireball', 'skill', 'Grants Skill: Level # Fireball',
+      '賦予技能: 等級 # 火球', '赋予技能: 等级 # 火球', ['fire']
+    ])
+    // rune 前缀行：id 前缀 rune 而 group=augment（stat_group_map.prefix 列还原）
+    expect(s[6484]).toEqual([
+      'rune.stat_2280525771', 'augment', 'Bonded: # to maximum Life',
+      '命定: #最大生命', '命定: #最大生命', ['life']
+    ])
+    // null 变体行：同 (hash, text_en) 他前缀有译文，本行原始即 NULL（translated 维度还原，不得串译）
+    expect(s[2118]).toEqual([
+      'explicit.stat_1879206848', 'explicit', '#% increased effect of Fully Broken Armour',
+      null, null, ['defences']
+    ])
+  })
+
   it('statGroups = 官方原 10 组（占位组已过滤）', () => {
     expect(data.lexicon.statGroups.length).toBe(10)
     expect(data.lexicon.statGroups.map((g) => g.id)).toEqual([

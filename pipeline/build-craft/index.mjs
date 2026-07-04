@@ -22,10 +22,24 @@ const EXCLUSIONS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-exclusions.
 const REPORT = resolve(ROOT, 'pipeline/build-craft/report.json')
 const POE2DB = 'https://poe2db.tw/us'
 
-const FROM_JSON = process.argv.includes('--from-json')
+// --from-json <path>：离线引导 craft 快照路径（assets/craft.json 已删除，快照由旧库导出）
+const fromJsonIdx = process.argv.indexOf('--from-json')
+const FROM_JSON = fromJsonIdx >= 0
+const FROM_JSON_PATH =
+  FROM_JSON && process.argv[fromJsonIdx + 1] && !process.argv[fromJsonIdx + 1].startsWith('-')
+    ? resolve(process.argv[fromJsonIdx + 1])
+    : null
+// --community <path>：社区数据快照（单 JSON {weights,tags,exclusions}）；缺省读 assets 三 JSON
+const communityIdx = process.argv.indexOf('--community')
+const COMMUNITY_PATH =
+  communityIdx >= 0 && process.argv[communityIdx + 1] ? resolve(process.argv[communityIdx + 1]) : null
 
-/** 读社区三 JSON（--from-json 与正常流程共用） */
+/** 读社区数据（--from-json 与正常流程共用）：快照单文件优先，否则 assets 三 JSON */
 function loadCommunity() {
+  if (COMMUNITY_PATH) {
+    const c = JSON.parse(readFileSync(COMMUNITY_PATH, 'utf8'))
+    return { weights: c.weights ?? {}, tags: c.tags ?? {}, exclusions: c.exclusions ?? [] }
+  }
   return {
     weights: JSON.parse(readFileSync(WEIGHTS_JSON, 'utf8')),
     tags: JSON.parse(readFileSync(TAGS_JSON, 'utf8')),
@@ -72,10 +86,14 @@ function persistCraft(craftObj) {
   )
 }
 
-// ---- --from-json 引导模式：读现存 craft.json + 三社区 JSON 喂同一 writer ----
+// ---- --from-json 引导模式：读 craft 快照 + 社区数据喂同一 writer ----
 if (FROM_JSON) {
   console.log('== 做装词缀库构建（--from-json 离线引导）==')
-  const craftObj = JSON.parse(readFileSync(CRAFT_JSON, 'utf8'))
+  if (!FROM_JSON_PATH || !existsSync(FROM_JSON_PATH)) {
+    console.error('❌ --from-json 需要跟一个 craft 快照 JSON 路径（craft.json 同形状对象）')
+    process.exit(1)
+  }
+  const craftObj = JSON.parse(readFileSync(FROM_JSON_PATH, 'utf8'))
   persistCraft(craftObj)
   process.exit(0)
 }
@@ -221,7 +239,9 @@ function normKey(s) {
   return s.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
-// ---- game.db stat 表 英文模板 → stat id（关联三语；lexicon 域已由 build-lexicon 落库）----
+// ---- game.db 英文模板 → stat id（关联三语；lexicon 域已由 build-lexicon 落库）----
+// Schema v2：stat_group_map 重组完整前缀 id（prefix || '.' || hash），ORDER BY sort
+// 复现旧 stat 表插入序，保证同 normKey 多候选时"先到先得"结果与 v1 一致。
 if (!existsSync(GAME_DB_PATH)) {
   console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-lexicon`)
   process.exit(1)
@@ -229,7 +249,9 @@ if (!existsSync(GAME_DB_PATH)) {
 const enToStat = new Map()
 {
   const dbo = new DatabaseSync(GAME_DB_PATH, { readOnly: true })
-  for (const r of dbo.prepare('SELECT id, text_en FROM stat').all()) {
+  for (const r of dbo
+    .prepare("SELECT prefix || '.' || hash AS id, text_en FROM stat_group_map ORDER BY sort")
+    .all()) {
     const k = normKey(r.text_en)
     if (k && !enToStat.has(k)) enToStat.set(k, r.id)
   }

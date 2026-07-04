@@ -84,9 +84,16 @@ function normWeightKey(s) {
  * @returns {object} 统计摘要（含翻译覆盖率）
  */
 export function writeCraftDb(db, craftObj, community) {
-  // 翻译器模板源：game.db stat 表 [text_en, text_tw, text_cn]
+  // 翻译器模板源（Schema v2）：stat_group_map JOIN stat_base 重组旧 stat 表全量行
+  // [text_en, text_tw, text_cn]，ORDER BY map.sort 复现 v1 插入序——createTranslator 内部
+  // 按 en 长度稳定排序，初始顺序决定同长度模板的胜出者，必须与 v1 逐位一致（翻译零漂移）。
   const templates = db
-    .prepare('SELECT text_en, text_tw, text_cn FROM stat')
+    .prepare(
+      `SELECT b.text_en AS text_en, b.text_tw AS text_tw, b.text_cn AS text_cn
+       FROM stat_group_map m
+       JOIN stat_base b ON b.hash = m.hash AND b.text_en = m.text_en AND b.translated = m.translated
+       ORDER BY m.sort`
+    )
     .all()
     .map((r) => [r.text_en, r.text_tw, r.text_cn])
   const translate = createTranslator(templates)

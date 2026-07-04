@@ -63,7 +63,7 @@ const EXTRA_CUR_MANUAL = {
 export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}) {
   db.exec(SCHEMA_SQL)
 
-  const stat = { statGroups: 0, stats: 0, statTags: 0, items: 0, currencies: 0, filters: 0, filterOptions: 0, leagues: 0, alias: 0 }
+  const stat = { statGroups: 0, statBase: 0, statGroupMap: 0, statTags: 0, items: 0, currencies: 0, filters: 0, filterOptions: 0, leagues: 0, alias: 0 }
 
   db.exec('BEGIN')
 
@@ -89,17 +89,31 @@ export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}) {
     }
   }
 
-  // ---- stat + stat_tag ----
-  const insStat = db.prepare('INSERT OR IGNORE INTO stat (id, group_id, sort, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?)')
-  const insTag = db.prepare('INSERT OR IGNORE INTO stat_tag (stat_id, tag) VALUES (?,?)')
+  // ---- stat_base + stat_group_map + stat_tag（写入前拆分归一，Schema v2）----
+  // 每行 id = 前缀.核心hash：剥前缀后三语文本按 (hash, text_en, translated) 只存一份（stat_base，
+  // INSERT OR IGNORE 去冗余；同键元组三语必同，已实证 0 冲突），前缀归属进 stat_group_map
+  // （全量 8054 行保真，sort=官方原始序，重组顺序唯一依据）；tag 挂核心 hash（跨前缀一致）。
+  const insBase = db.prepare(
+    'INSERT OR IGNORE INTO stat_base (hash, text_en, text_cn, text_tw, translated, sort) VALUES (?,?,?,?,?,?)'
+  )
+  const insMap = db.prepare(
+    'INSERT INTO stat_group_map (group_id, prefix, hash, text_en, translated, sort) VALUES (?,?,?,?,?,?)'
+  )
+  const insTag = db.prepare('INSERT OR IGNORE INTO stat_tag (hash, tag) VALUES (?,?)')
   ;(lexiconObj.stats ?? []).forEach((r, i) => {
     // r: [id, group, en, tw, cn, tags]
     const [id, group, en, tw, cn, tags] = r
-    insStat.run(id, group, i, en, cn ?? null, tw ?? null)
-    stat.stats++
+    const dot = id.indexOf('.')
+    const prefix = dot >= 0 ? id.slice(0, dot) : ''
+    const hash = dot >= 0 ? id.slice(dot + 1) : id
+    const translated = tw != null || cn != null ? 1 : 0
+    const info = insBase.run(hash, en, cn ?? null, tw ?? null, translated, i)
+    if (info.changes) stat.statBase++
+    insMap.run(group, prefix, hash, en, translated, i)
+    stat.statGroupMap++
     for (const t of tags ?? []) {
-      const info = insTag.run(id, t)
-      if (info.changes) stat.statTags++
+      const tinfo = insTag.run(hash, t)
+      if (tinfo.changes) stat.statTags++
     }
   })
 
@@ -166,7 +180,7 @@ export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}) {
   const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)')
   insMeta.run('lexicon_version', lexiconObj.version ?? '')
   insMeta.run('lexicon_built_at', new Date().toISOString())
-  insMeta.run('schema_note', 'stat PK=(id,text_en) 复合键；三语 *_en/_cn/_tw；详见 pipeline/lib/schema.mjs')
+  insMeta.run('schema_note', 'v2 去前缀归一：stat_base(hash,text_en,translated) + stat_group_map；三语 *_en/_cn/_tw；详见 pipeline/lib/schema.mjs')
 
   db.exec('COMMIT')
   return stat
