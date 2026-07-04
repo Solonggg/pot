@@ -338,12 +338,12 @@ describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers �
     ])
   })
 
-  it('英文组标签语义翻译（Body Armour / Relics / Tablets / Waystones）', () => {
+  it('英文组标签语义翻译（两视图统一为 craftGroup.* 共享键，取做装单数值）', () => {
     const { container } = render(<ModsCraftBrowser lang="en" />)
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
     expect(labels).toEqual([
-      '1H Weapons', '2H Weapons', 'Accessories', 'Belts', 'Gloves', 'Boots', 'Body Armour', 'Helmets',
-      'Off-hand', 'Jewels', 'Flasks', 'Relics', 'Tablets', 'Waystones'
+      '1H Weapon', '2H Weapon', 'Jewellery', 'Belts', 'Gloves', 'Boots', 'Body Armour', 'Helmets',
+      'Off-hand', 'Jewel', 'Flask', 'Relics', 'Tablets', 'Waystones'
     ])
   })
 

@@ -8,9 +8,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, type CraftClass, type CraftMod, type EssenceMod
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftClass, type CraftMod, type EssenceMod
 } from '../lexicon/craft'
-import { pick, tagLabel, TAG_LABELS } from '../lexicon/labels'
+import { tagLabel, TAG_LABELS } from '../lexicon/labels'
 import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import {
@@ -189,7 +189,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   // 变体平铺后点变体即同时定 code+category，无独立第二步：选中基底即就绪
   const ready = !!sel
 
-  const labelOf = (c: string): string => { const cl = craftClassByCode.get(c); return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c }
+  // 基底名统一走 classLabel 收口点（EN 驼峰拆词在此生效，两视图/折叠摘要/变体前缀同源）
+  const labelOf = (c: string): string => { const cl = craftClassByCode.get(c); return cl ? classLabel(cl, lang) : c }
   // 当前选中变体的显示名（分类条折叠摘要用）：基底名 + ·变体短名；折叠态无组上下文故保留基底名
   const selVariantLabel = useMemo((): JSX.Element => {
     if (!code) return <></>
@@ -400,7 +401,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                     const stripPrefix = groupStripsBasePrefix(codes)
                     return (
                       <div key={g.group} className="cs2-base-group">
-                        <span className="cs2-group-label">{t(`craftsim.group.${g.group}`, lang)}</span>
+                        <span className="cs2-group-label">{t(`craftGroup.${g.group}`, lang)}</span>
                         <div className="cs2-btn-grid">
                           {codes.flatMap((c) => variantsFor(c).map((v) => {
                             const active = code === c && category === v.category

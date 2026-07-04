@@ -73,7 +73,7 @@
 
 .sim-steps { display: grid; gap: 6px; }
 .sim-step { border: 1px solid var(--border); border-left-width: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
-.sim-step.m-prep { border-left-color: var(--text-dim); }
+.sim-step.m-prep { border-left-color: var(--faint); }
 .sim-step.m-essence { border-left-color: var(--gold); }
 .sim-step.m-desecrate { border-left-color: #9a6cc4; }
 .sim-step.m-socket { border-left-color: var(--success); }
@@ -265,13 +265,14 @@
 .cs2-plan-step { font-size: 10px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 2px; color: var(--fg-2); background: rgba(0,0,0,0.2); }
 .cs2-warn { color: var(--warn); font-size: 12px; padding: 8px 0; line-height: 1.5; }
 
-/* 手动触发 MDP 计算按钮（求解会同步阻塞数秒,不随选择自动跑） */
+/* 手动触发 MDP 计算按钮（求解会同步阻塞数秒,不随选择自动跑）。
+   原为幽灵 token var(--accent) 兜底蓝 #7aa2f7——违反金色纪律，改金色系 */
 .cs2-compute-btn {
-  width: 100%; padding: 10px 12px; margin: 8px 0; border-radius: 8px;
-  border: 1px solid var(--accent, #7aa2f7); background: transparent; color: var(--accent, #7aa2f7);
+  width: 100%; padding: 10px 12px; margin: 8px 0; border-radius: 4px;
+  border: 1px solid var(--gold); background: transparent; color: var(--gold-bright);
   font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
 }
-.cs2-compute-btn:hover:not(:disabled) { background: rgba(122, 162, 247, .12); }
+.cs2-compute-btn:hover:not(:disabled) { background: rgba(172, 149, 99, .12); }
 .cs2-compute-btn:disabled { opacity: .55; cursor: wait; }
 .cs2-recompute { margin-top: 4px; font-weight: 500; opacity: .85; }
 .cs2-mdp + .cs2-mdp { margin-top: 10px; }
@@ -411,9 +412,12 @@
 .cs2-aff.existing { border-left: 3px solid var(--rarity-magic); }
 
 /* 基底按分类成块（武器/副手/防具/饰品/珠宝/药剂），一眼分清 */
-.cs2-base-groups { display: flex; flex-direction: column; gap: 6px; }
-.cs2-base-group { display: grid; grid-template-columns: 40px 1fr; align-items: start; gap: 8px; }
-.cs2-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--text-dim); padding-top: 7px; text-align: right; }
+/* 展开态内容区留出右侧 96px，避免第一行长按钮被绝对定位的折叠角按钮（.cs2-collapse-corner）遮挡 */
+.cs2-base-groups { display: flex; flex-direction: column; gap: 6px; padding-right: 96px; }
+/* 标签列宽 100px 容纳 EN 最长 "Body Armour"（小型大写 11px）；与词缀库 .craft-base-group 统一 */
+.cs2-base-group { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; }
+/* 组标签样式与词缀库 .craft-group-label 统一（§25：两视图分类条同构） */
+.cs2-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--muted); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .cs2-base-group .cs2-btn-grid { margin: 0; }
 
 /* 自动做装方案：前缀 / 后缀 分两块儿展示 */
@@ -421,12 +425,12 @@
 .cs2-chip-group { border-left: 3px solid var(--border); padding-left: 8px; }
 .cs2-chip-group.prefix { border-left-color: var(--mod-blue); }
 .cs2-chip-group.suffix { border-left-color: var(--rarity-magic); }
-.cs2-chip-grouplabel { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-dim); margin-bottom: 3px; }
+.cs2-chip-grouplabel { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
 .cs2-chip-grouplabel i { font-style: normal; opacity: 0.6; }
 .cs2-chip-group .cs2-target-chips { margin: 0; }
 
 /* 保底步骤：前/后缀侧标 + 风险提示 */
-.cs2-step-side { font-style: normal; font-size: 10px; padding: 0 4px; border-radius: 2px; flex: none; color: var(--text-dim); border: 1px solid var(--border); }
+.cs2-step-side { font-style: normal; font-size: 10px; padding: 0 4px; border-radius: 2px; flex: none; color: var(--muted); border: 1px solid var(--border); }
 .cs2-step.prefix .cs2-step-side { color: var(--mod-blue); border-color: rgba(110,150,220,0.4); }
 .cs2-step.suffix .cs2-step-side { color: var(--rarity-magic); border-color: rgba(150,150,230,0.4); }
 .cs2-step-hint { font-style: normal; color: var(--danger); }
@@ -457,11 +461,8 @@
 .cs2-aff-tip .cs2-tip-w { font-style: normal; font: 10px var(--font-mono); color: var(--faint); text-align: right; }
 .cs2-aff-tip .cs2-tip-head em { color: var(--muted); font-size: 10px; font-style: normal; text-align: right; }
 
-/* 基底分组：分类标签与第一行基底水平对齐；标签列加宽容纳“单手武器”/“物品等级” */
-.cs2-base-group { grid-template-columns: 64px 1fr; align-items: start; }
 /* 物等行（cs2-base-groups 之外的独立 cs2-base-group）与基底组保持同等纵向间距 */
 .cs2-base-groups + .cs2-base-group { margin-top: 6px; }
-.cs2-group-label { padding-top: 0; min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 /* 必成方案通货 tips：多条通货分块 */
 .cs2-cur-block + .cs2-cur-block { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
 

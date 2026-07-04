@@ -105,6 +105,17 @@ export function initCraft(data: CraftData): void {
   ARMOUR_CODES = new Set(codesOf('bodyArmour', 'helmet', 'gloves', 'boots', 'belt', 'offhand'))
 }
 
+/**
+ * 基底类显示名（两视图分类条/折叠摘要/变体按钮前缀的唯一收口点）。
+ * game.db craft_class.name_en 存在无空格驼峰（LifeFlask/ManaFlask/UtilityFlask/TrapTool），
+ * 在渲染层对 en 标签做通用驼峰拆词（小写后接大写间插空格）；带连字符/空格者（Time-Lost Ruby）
+ * 与全大写（STR）均不受影响。cn/tw 直接取库值不拆词。不改 game.db 数据资产。
+ */
+export function classLabel(cls: CraftClass, lang: DisplayLang): string {
+  const label = pick(lang, cls.label.en, cls.label.tw, cls.label.cn)
+  return lang === 'en' ? label.replace(/([a-z])([A-Z])/g, '$1 $2') : label
+}
+
 /** family 显示名：override 表 → statId 查 statById → mods[0] 预翻译文本三级回退，纯查表 */
 export function familyTitle(mods: CraftMod[], lang: DisplayLang): string {
   const ov = mods[0] ? familyLabels[mods[0].family] : undefined

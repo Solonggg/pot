@@ -15,7 +15,9 @@ import {
   groupByFamily,
   groupTitle,
   modTemplate,
+  classLabel,
   craftClassByCode,
+  type CraftClass,
   type CraftMod
 } from '@/lexicon/craft'
 import { initRenderer } from '../../helpers/game-data'
@@ -189,5 +191,31 @@ describe('modTemplate / groupTitle（设计 §5 块标题去重）', () => {
     ]
     expect(modTemplate('')).toBe('')
     expect(groupTitle(empty, 'cn')).toBe('降低属性需求')
+  })
+})
+
+describe('classLabel：EN 驼峰拆词（收口点，两视图/折叠摘要/变体前缀同源）', () => {
+  // 用最小 stub 直接验证拆词逻辑（不依赖具体基底命中），en 才拆、cn/tw 直取
+  const mk = (en: string, cn = 'CN', tw = 'TW'): CraftClass => ({ label: { en, cn, tw } } as CraftClass)
+
+  it('LifeFlask → Life Flask（无空格驼峰在 en 拆开）', () => {
+    expect(classLabel(mk('LifeFlask'), 'en')).toBe('Life Flask')
+    expect(classLabel(mk('ManaFlask'), 'en')).toBe('Mana Flask')
+    expect(classLabel(mk('UtilityFlask'), 'en')).toBe('Utility Flask')
+    expect(classLabel(mk('TrapTool'), 'en')).toBe('Trap Tool')
+  })
+
+  it('带连字符/空格者不受影响（Time-Lost Ruby 原样）', () => {
+    expect(classLabel(mk('Time-Lost Ruby'), 'en')).toBe('Time-Lost Ruby')
+    expect(classLabel(mk('Body Armour'), 'en')).toBe('Body Armour')
+  })
+
+  it('全大写缩写不受影响（STR 原样）', () => {
+    expect(classLabel(mk('STR'), 'en')).toBe('STR')
+  })
+
+  it('cn/tw 直取库值不拆词', () => {
+    expect(classLabel(mk('LifeFlask', '生命药剂', '生命藥劑'), 'cn')).toBe('生命药剂')
+    expect(classLabel(mk('LifeFlask', '生命药剂', '生命藥劑'), 'tw')).toBe('生命藥劑')
   })
 })

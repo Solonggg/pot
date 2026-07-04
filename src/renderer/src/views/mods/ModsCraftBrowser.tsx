@@ -11,10 +11,9 @@
  * author: wangjie
  */
 import { useMemo, useState } from 'react'
-import { pick } from '../../lexicon/labels'
 import {
   craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, modText,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, type CraftMod
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftMod
 } from '../../lexicon/craft'
 import { normalizeForMatch, type DisplayLang } from '../../lexicon/match'
 import { t } from '../../i18n'
@@ -253,14 +252,15 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
     setSearch('')
   }
 
-  const classLabel = (c: string): string => {
+  // 基底名统一走 classLabel 收口点（EN 驼峰拆词在此生效，两视图/折叠摘要/变体前缀同源）
+  const labelOfClass = (c: string): string => {
     const cl = craftClassByCode.get(c)
-    return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c
+    return cl ? classLabel(cl, lang) : c
   }
   // 当前选中变体显示名（折叠摘要用）：基底名 + ·变体短名；折叠态无组上下文故保留基底名
   const selVariantLabel = ((): JSX.Element => {
     if (!code) return <></>
-    const base = classLabel(code)
+    const base = labelOfClass(code)
     const short = isArmourVariantClass(code) && category ? <>·<VariantShort category={category} lang={lang} /></> : null
     return <>{base}{short}</>
   })()
@@ -292,14 +292,14 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
               const stripPrefix = groupStripsBasePrefix(codes)
               return (
                 <div key={group} className="craft-base-group">
-                  <span className="craft-group-label">{t(`mods.craftGroup.${group}`, lang)}</span>
+                  <span className="craft-group-label">{t(`craftGroup.${group}`, lang)}</span>
                   <div className="craft-base-btns">
                     {avail.flatMap((c) => variantsFor(c).map((v) => {
                       const active = code === c && category === v.category
                       const showPrefix = !(stripPrefix && v.category)
                       return (
                         <button key={`${c}|${v.category ?? ''}`} type="button" className={`craft-base-btn${active ? ' active' : ''}${v.category ? ' craft-variant-btn' : ''}`} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
-                          {showPrefix && classLabel(c)}{v.category && (showPrefix ? <>·<VariantShort category={v.category} lang={lang} /></> : <VariantShort category={v.category} lang={lang} />)}
+                          {showPrefix && labelOfClass(c)}{v.category && (showPrefix ? <>·<VariantShort category={v.category} lang={lang} /></> : <VariantShort category={v.category} lang={lang} />)}
                         </button>
                       )
                     }))}
