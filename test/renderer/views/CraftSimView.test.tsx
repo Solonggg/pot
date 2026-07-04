@@ -10,7 +10,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react'
 import { CraftSimView, CurrencyChip } from '@/views/CraftSimView'
 import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
 import { solveMdp, extractTopPlans } from '@shared/craft-solver'
-import { essenceModsFor } from '@/lexicon/craft'
+import { essenceModsFor, weightsBaseFor, variantsFor } from '@/lexicon/craft'
 import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
 import { initRenderer } from '../../helpers/game-data'
 
@@ -36,6 +36,8 @@ vi.stubGlobal('Worker', FakeMdpWorker)
 afterEach(cleanup)
 
 const pickBase = (c: HTMLElement, base: string): void => { fireEvent.click(c.querySelector(`.cs2-pick-btn[data-base="${base}"]`) as HTMLElement) }
+// 点某基底某属性变体（§25 平铺；data-base=code, data-cat=变体）
+const pickVariant = (c: HTMLElement, base: string, cat: string): void => { fireEvent.click(c.querySelector(`.cs2-pick-btn[data-base="${base}"][data-cat="${cat}"]`) as HTMLElement) }
 const prefixRows = (c: HTMLElement): HTMLElement[] => Array.from(c.querySelectorAll('.cs2-aff-col:first-child .cs2-aff')) as HTMLElement[]
 
 describe('CraftSimView 选择 + 方案', () => {
@@ -109,8 +111,7 @@ describe('CraftSimView 选择 + 方案', () => {
 
   it('可选词缀标题用 groupTitle：无 statId 复合词缀标题为 # 模板，不含具体数值区间（设计 §18.1）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-    pickBase(container, 'Body Armour')
-    fireEvent.click(container.querySelector('.cs2-pick-btn[data-cat="str"]') as HTMLElement) // 力量类：含 DefencesPercent 复合词缀
+    pickVariant(container, 'Body Armour', 'str') // 力量变体：含 DefencesPercent 复合词缀
     const names = Array.from(container.querySelectorAll('.cs2-aff-name')).map((el) => el.textContent ?? '')
     // 复合护甲词缀（无 statId，护甲值+最大生命）以 # 模板呈现，不含任何具体数值
     const compound = names.find((n) => n.includes('护甲值') && n.includes('最大生命'))
@@ -123,12 +124,14 @@ describe('CraftSimView 选择 + 方案', () => {
     expect(names.every((n) => !/\(\d/.test(n))).toBe(true)
   })
 
-  it('护甲类基底需先选属性类别，选后才列出词缀', () => {
+  it('防具变体平铺：点变体按钮直接列词缀，无独立"属性类别"第二步与空态（设计 §25）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-    pickBase(container, 'Body Armour')
-    expect(container.querySelectorAll('.cs2-pick-btn[data-cat]').length).toBe(6)
-    expect(container.querySelector('.cs2-aff-col')).toBeNull() // 未选类别不列词缀
-    fireEvent.click(container.querySelector('.cs2-pick-btn[data-cat="str"]') as HTMLElement)
+    // 护甲有 7 变体按钮（str/dex/int/str_dex/str_int/dex_int/str_dex_int）
+    expect(container.querySelectorAll('.cs2-pick-btn[data-base="Body Armour"]').length).toBe(7)
+    // 无独立"类别"选择块空态（craftsim.pickCategoryFirst 已删）
+    expect(container.textContent).not.toContain('请选择属性类别')
+    // 点某一变体直接渲染两列词缀
+    pickVariant(container, 'Body Armour', 'str')
     expect(container.querySelectorAll('.cs2-aff-col').length).toBe(2)
   })
 
@@ -503,5 +506,67 @@ describe('§24 tip 列宽 + 统一风格 hover-tip', () => {
     expect(tip).toBeTruthy()
     expect(tip.classList.contains('cs2-tip')).toBe(true) // 同款深色面板浮层
     expect(tip.textContent).toBe('点击按此标签过滤')
+  })
+})
+
+// §25 防具属性变体平铺进分类条 + 基底选择区折叠
+describe('防具属性变体平铺（设计 §25）', () => {
+  it('分类条变体按钮数量与序：手套 6 / 护甲 7 / 盾牌 3（序同 poe2db）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    const cats = (code: string): (string | null)[] =>
+      [...container.querySelectorAll(`.cs2-pick-btn[data-base="${code}"]`)].map((b) => b.getAttribute('data-cat'))
+    expect(cats('Gloves')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'])
+    expect(cats('Body Armour')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'])
+    expect(cats('Shield')).toEqual(['str', 'str_dex', 'str_int'])
+    // 轻盾/法器/武器不变体：单按钮无 data-cat
+    expect(cats('Buckler')).toEqual([null])
+    expect(cats('Focus')).toEqual([null])
+    expect(cats('Wand')).toEqual([null])
+  })
+
+  it('点"手套·智"直接渲染两列词缀，权重基底=GLOVES (INT)，不出现纯护甲值词缀', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    const intBtn = container.querySelector('.cs2-pick-btn[data-base="Gloves"][data-cat="int"]') as HTMLElement
+    expect(intBtn.textContent).toBe('手套·智')
+    pickVariant(container, 'Gloves', 'int')
+    expect(container.querySelectorAll('.cs2-aff-col').length).toBe(2) // 直接出词缀两列，无第二步
+    // 权重基底断言：智慧变体 → GLOVES (INT)
+    expect(weightsBaseFor('Gloves', 'int')).toBe('GLOVES (INT)')
+    // 词缀池不含纯护甲值/闪避值（int 只允许 es 防御 stat）
+    const names = [...container.querySelectorAll('.cs2-aff-name')].map((e) => e.textContent ?? '')
+    expect(names.some((n) => n.includes('能量护盾'))).toBe(true)
+    expect(names).not.toContain('增加#%护甲值')
+    expect(names).not.toContain('增加#%闪避值')
+  })
+
+  it('str_dex_int（全属护甲）无社区权重基底：weightsBaseFor 返回 null（走 weighted=false）', () => {
+    // 实测 craft_weight 表无 STR/DEX/INT 变体，全属护甲按等权重
+    expect(weightsBaseFor('Body Armour', 'str_dex_int')).toBeNull()
+    expect(weightsBaseFor('Helmet', 'str_dex_int')).toBeNull()
+    // 六变体有权重基底
+    expect(weightsBaseFor('Body Armour', 'str')).toBe('BODY ARMOUR (STR)')
+    expect(weightsBaseFor('Body Armour', 'dex_int')).toBe('BODY ARMOUR (DEX/INT)')
+    // variantsFor 契约：护甲 7 变体末位为 str_dex_int
+    expect(variantsFor('Body Armour').map((v) => v.category)).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'])
+    expect(variantsFor('Wand')).toEqual([{ code: 'Wand', category: null, short: null }])
+  })
+
+  it('分类条折叠→摘要行（当前变体名 + 物等）→展开还原', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickVariant(container, 'Gloves', 'int') // 手套·智
+    fireEvent.click(container.querySelector('.cs2-pick-btn[data-ilvl="80"]') as HTMLElement) // 固定物等 80（避免 persisted 跨用例残留）
+    // 折叠
+    fireEvent.click(container.querySelector('[data-action="collapse-setup"]') as HTMLElement)
+    const summary = container.querySelector('[data-testid="setup-summary"]') as HTMLElement
+    expect(summary).toBeTruthy()
+    expect(summary.querySelector('.cs2-summary-base')?.textContent).toBe('手套·智')
+    expect(summary.querySelector('.cs2-summary-ilvl')?.textContent).toContain('80') // 物等
+    // 折叠态无分组按钮
+    expect(container.querySelector('.cs2-base-group')).toBeNull()
+    // 展开还原：仍选中手套·智，词缀两列在
+    fireEvent.click(container.querySelector('[data-action="expand-setup"]') as HTMLElement)
+    expect(container.querySelector('[data-testid="setup-summary"]')).toBeNull()
+    expect((container.querySelector('.cs2-pick-btn.active[data-base]') as HTMLElement).getAttribute('data-cat')).toBe('int')
+    expect(container.querySelectorAll('.cs2-aff-col').length).toBe(2)
   })
 })

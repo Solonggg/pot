@@ -298,6 +298,8 @@ const en: Record<string, string> = {
   'mods.ilvlMax': 'max',
   'mods.expandAll': 'Expand all',
   'mods.collapseAll': 'Collapse all',
+  'mods.collapseBases': 'Collapse',
+  'mods.expandBases': 'Expand',
 
   // —— Craft Solver CraftSimView ——
   'craftsim.manual': 'Manual',
@@ -372,8 +374,8 @@ const en: Record<string, string> = {
   'craftsim.clearTagFilter': 'Clear',
   'craftsim.tagFilterHint': 'Click to filter by this tag',
   'craftsim.valueRange': 'Range',
-  'craftsim.category': 'Category',
-  'craftsim.pickCategoryFirst': 'Pick an attribute category (armour bases differ by Str/Dex/Int)',
+  'craftsim.collapseSetup': 'Collapse',
+  'craftsim.expandSetup': 'Expand',
   'craftsim.importBase': 'Import',
   'craftsim.desc.transmute': 'Upgrades a Normal item to a Magic item with 1 modifier',
   'craftsim.desc.augment': 'Adds a modifier to a Magic item',

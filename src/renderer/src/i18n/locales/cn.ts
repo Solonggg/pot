@@ -300,6 +300,8 @@ const cn: Record<string, string> = {
   'mods.ilvlMax': '最高',
   'mods.expandAll': '全部展开',
   'mods.collapseAll': '全部收起',
+  'mods.collapseBases': '折叠',
+  'mods.expandBases': '展开',
 
   // —— 模拟做装方案求解器 CraftSimView ——
   'craftsim.manual': '手动',
@@ -374,8 +376,8 @@ const cn: Record<string, string> = {
   'craftsim.clearTagFilter': '清空',
   'craftsim.tagFilterHint': '点击按此标签过滤',
   'craftsim.valueRange': '数值范围',
-  'craftsim.category': '类别',
-  'craftsim.pickCategoryFirst': '请选择属性类别（护甲类基底按 力量/敏捷/智慧 区分可出词缀）',
+  'craftsim.collapseSetup': '折叠',
+  'craftsim.expandSetup': '展开',
   'craftsim.importBase': '带入',
   'craftsim.desc.transmute': '将一件普通物品升级为具有 1 个词缀的魔法物品',
   'craftsim.desc.augment': '为一件魔法物品新增一个词缀',

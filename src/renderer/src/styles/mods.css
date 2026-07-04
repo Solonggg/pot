@@ -48,13 +48,23 @@
 .craft-browser { display: flex; flex-direction: column; gap: 12px; padding: 10px 22px 18px; flex: 1; }
 
 /* 顶部分组选择器：参照做装 cs2 分组条，每组一行=组名标签 + 组内基底按钮横排 */
-.craft-base-groups { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.craft-base-groups { position: relative; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .craft-base-group { display: grid; grid-template-columns: 72px 1fr; align-items: start; gap: 10px; }
 .craft-group-label { font-size: 11px; color: var(--faint); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .craft-base-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .craft-base-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .craft-base-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .craft-base-btn.active { border-color: var(--gold); background: rgba(201, 163, 92, 0.18); color: var(--gold-bright); }
+/* 属性变体短名（力/敏/智…）：基底名后弱化附标 */
+.craft-variant-short { color: var(--faint); font-size: 10px; margin-left: 1px; }
+.craft-base-btn.active .craft-variant-short { color: var(--gold-bright); }
+/* 分类条折叠（设计 §25.3） */
+.craft-collapse-btn { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
+.craft-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }
+.craft-collapse-corner { position: absolute; top: 8px; right: 10px; z-index: 1; }
+.craft-setup-summary { display: flex; align-items: center; gap: 10px; }
+.craft-summary-base { color: var(--gold-bright); font-size: 12px; font-weight: 600; }
+.craft-setup-summary .craft-collapse-btn { margin-left: auto; }
 
 .craft-main { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 14px; min-height: 320px; }
 .craft-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }

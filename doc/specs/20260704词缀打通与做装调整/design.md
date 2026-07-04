@@ -421,3 +421,20 @@ Warstaff 后缀 Leech 系与 reduced Attribute Requirements 行 text_cn 非空�
 ### 验收
 
 重建 game.db 后 craft_class 45→58；既有类目 0 漂移；solver 真实用例与两视图（词缀库/模拟做装）分组断言更新；check:data + typecheck + 全量测试过基线（translator.test.ts 3 失败为 Windows 预存）。
+## 26. 防具属性变体平铺进分类条 + 基底选择区折叠
+
+### 事实
+
+- poe2db 索引把防具族按属性变体分列（手套/鞋子/头盔 6 变体、护甲 7 含 str_dex_int、盾牌 3：str/str_dex/str_int；轻盾/法器无变体）；我方现为"选基底→再选属性类别"两步（CraftSimView CATEGORIES + pickCategoryFirst），词缀库无变体维度。
+- 变体机制已存在：filterModsByCategory 按防御词缀过滤、weightsBaseFor(code, category) 选社区权重基底——只是交互藏在第二步。
+
+### 方案
+
+1. **变体平铺**（两视图同构）：防具族基底按钮按变体展开，每变体一枚（label=基底名·变体短名：力/敏/智/力敏/力智/敏智/全属，tw 同构，en STR/DEX/INT 组合）；点击=同时定 code+category，删除单独属性类别选择步骤与 pickCategoryFirst 空态。变体集合静态对齐 poe2db（护甲含 str_dex_int——weightsBaseFor 对该变体返回值让实现先实测 craft_weight 表 base 值域再定，无则按 weighted=false 处理并报告）。
+2. **共享下沉**：CATEGORIES 定义与 filterModsByCategory 从 CraftSimView 下沉 craft.ts 导出；词缀库 ModsCraftBrowser 同样按变体过滤防御词缀（其余类目行为不变）。
+3. **基底区折叠**：两视图分类条支持手动折叠/展开——折叠态显示摘要行（当前选中变体名，做装含物等）+ 展开按钮；状态组件内存续（做装沿用 persisted）；不自动折叠（改选频繁时可预期性优先）。
+4. i18n：变体短名与折叠/展开键三语。
+
+### 验收
+
+分类条渲染变体按钮（手套 6/护甲 7/盾牌 3，序同 poe2db）；点手套·智 直接出智慧系词缀池且权重基底=GLOVES (INT)；两步选择流程与空态删除；词缀库同构变体过滤；折叠态摘要行/展开还原（两视图）；RTL 断言 + 既有用例迁移；typecheck + 全量测试过基线。

@@ -18,20 +18,20 @@ Element.prototype.scrollIntoView = vi.fn()
 
 afterEach(cleanup)
 
-/** 顶部分组条内按可见文本点击某个基底按钮（限定 .craft-base-btn，避开与组名同字的组标签）。 */
-function clickBase(container: HTMLElement, label: string): HTMLElement | null {
-  const btn = [...container.querySelectorAll('.craft-base-btn')].find(
-    (b) => (b.textContent ?? '') === label
-  ) as HTMLElement | undefined
+/** 点某基底的某属性变体按钮（§25 平铺；data-base=code, data-cat=变体）；返回按钮 */
+function clickVariant(container: HTMLElement, code: string, cat: string): HTMLElement | null {
+  const btn = container.querySelector(`.craft-base-btn[data-base="${code}"][data-cat="${cat}"]`) as HTMLElement | null
   if (btn) fireEvent.click(btn)
-  return btn ?? null
+  return btn
 }
 
-/** 渲染并进入 Body Armour（§22 后 tw=胸甲/en=Body Armour 与所在组名同字，须限定基底按钮） */
+/**
+ * 渲染并进入 Body Armour 的「全属」变体（str_dex_int：护甲/闪避/能护三防均保留），
+ * 使 DefencesPercent 的护甲/闪避/能护三块及四抗都出现（旧两步流程改为变体平铺，§25）。
+ */
 function enterBodyArmour(lang: 'cn' | 'tw' | 'en' = 'cn'): HTMLElement {
   const { container } = render(<ModsCraftBrowser lang={lang} />)
-  const label = lang === 'en' ? 'Body Armour' : '胸甲'
-  clickBase(container as HTMLElement, label)
+  clickVariant(container as HTMLElement, 'Body Armour', 'str_dex_int')
   return container as HTMLElement
 }
 
@@ -134,9 +134,8 @@ describe('T 阶默认折叠', () => {
     const container = enterBodyArmour()
     fireEvent.click(col(container, 0).querySelector('.craft-toggle-all') as HTMLElement) // 展开
     expect(container.querySelectorAll('.craft-fam.open').length).toBeGreaterThan(0)
-    if (clickBase(container, '手套')) {
-      expect(container.querySelectorAll('.craft-fam.open').length).toBe(0) // 重置折叠
-    }
+    clickVariant(container, 'Gloves', 'str') // 切基底（变体按钮）
+    expect(container.querySelectorAll('.craft-fam.open').length).toBe(0) // 重置折叠
   })
 })
 
@@ -219,10 +218,9 @@ describe('ilvl 区间过滤', () => {
     const input = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
     fireEvent.change(input, { target: { value: '40' } })
     expect(input.value).toBe('40')
-    if (clickBase(container, '手套')) {
-      const input2 = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
-      expect(input2.value).toBe('')
-    }
+    clickVariant(container, 'Gloves', 'str') // 切基底（变体按钮）
+    const input2 = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
+    expect(input2.value).toBe('')
   })
 })
 
@@ -283,9 +281,8 @@ describe('三语模糊搜索', () => {
     const container = enterBodyArmour('cn')
     search(container, '抗性')
     expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('抗性')
-    if (clickBase(container, '手套')) {
-      expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('')
-    }
+    clickVariant(container, 'Gloves', 'str') // 切基底（变体按钮）
+    expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('')
   })
 
   it('搜索 + ilvl 区间叠加：块隐藏正确（搜抗性且 max 卡掉高阶）', () => {
@@ -365,5 +362,64 @@ describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers �
     expect(btnsOfGroup('遗物')).toEqual([
       '壶瓮遗物', '土罐遗物', '花瓶遗物', '封印遗物', '匣柜遗物', '挂毯遗物', '熏香遗物'
     ])
+  })
+})
+
+// §25 防具属性变体平铺进分类条 + 基底选择区折叠
+describe('防具属性变体平铺（设计 §25）', () => {
+  it('分类条变体按钮数量与序：手套 6 / 护甲 7 / 盾牌 3（序同 poe2db）', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    const cats = (code: string): string[] =>
+      [...container.querySelectorAll(`.craft-base-btn[data-base="${code}"]`)].map((b) => b.getAttribute('data-cat') ?? '')
+    expect(cats('Gloves')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'])
+    expect(cats('Body Armour')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'])
+    expect(cats('Shield')).toEqual(['str', 'str_dex', 'str_int'])
+    // 非防具族/轻盾/法器不变体：单按钮 data-cat 为空
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="Buckler"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="Focus"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="Wand"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
+  })
+
+  it('变体按钮显示基底名·短名（手套·力/敏/智…），点击即渲染两列', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    const intBtn = clickVariant(container, 'Gloves', 'int')!
+    expect(intBtn.textContent).toBe('手套·智')
+    expect(intBtn.classList.contains('active')).toBe(true)
+    expect(container.querySelectorAll('.craft-col').length).toBe(2)
+  })
+
+  it('变体过滤防御词缀：手套·智（int）只出能量护盾，不出纯护甲值/闪避值', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    clickVariant(container, 'Gloves', 'int') // 智慧变体：仅 es 防御 stat
+    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles.some((t) => t.includes('能量护盾'))).toBe(true)
+    expect(titles).not.toContain('增加#%护甲值') // 纯护甲值词缀被过滤
+    expect(titles).not.toContain('增加#%闪避值') // 纯闪避值词缀被过滤
+    // 切到力量变体：反之只出护甲值、不出能量护盾
+    clickVariant(container, 'Gloves', 'str')
+    const strTitles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(strTitles.some((t) => t.includes('护甲值'))).toBe(true)
+    expect(strTitles.some((t) => t.includes('能量护盾'))).toBe(false)
+  })
+})
+
+describe('分类条折叠/展开（设计 §25.3）', () => {
+  it('折叠→摘要行（当前变体名）→展开还原', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    clickVariant(container, 'Gloves', 'int') // 手套·智
+    // 折叠
+    fireEvent.click(container.querySelector('[data-action="collapse-setup"]') as HTMLElement)
+    const summary = container.querySelector('[data-testid="mods-setup-summary"]') as HTMLElement
+    expect(summary).toBeTruthy()
+    expect(summary.querySelector('.craft-summary-base')?.textContent).toBe('手套·智')
+    // 折叠态无分组按钮
+    expect(container.querySelector('.craft-base-group')).toBeNull()
+    // 展开还原
+    fireEvent.click(container.querySelector('[data-action="expand-setup"]') as HTMLElement)
+    expect(container.querySelector('[data-testid="mods-setup-summary"]')).toBeNull()
+    expect(container.querySelectorAll('.craft-base-group').length).toBeGreaterThan(0)
+    // 展开后仍保持手套·智 选中，词缀列仍在
+    expect((container.querySelector('.craft-base-btn.active') as HTMLElement).textContent).toBe('手套·智')
+    expect(container.querySelectorAll('.craft-col').length).toBe(2)
   })
 })

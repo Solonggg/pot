@@ -361,6 +361,19 @@
 .cs2-pick-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .cs2-pick-btn.active { border-color: var(--gold); background: rgba(201, 163, 92, 0.18); color: var(--gold-bright); }
 .cs2-setup-block .cs2-ilvl { width: 60px; }
+/* 属性变体短名（力/敏/智…）：基底名后弱化附标 */
+.cs2-variant-short { color: var(--text-dim); font-size: 10px; margin-left: 1px; }
+.cs2-pick-btn.active .cs2-variant-short { color: var(--gold-bright); }
+
+/* ===== 分类条折叠（设计 §25.3） ===== */
+.cs2-setup { position: relative; }
+.cs2-collapse-btn { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
+.cs2-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }
+.cs2-collapse-corner { position: absolute; top: 8px; right: 8px; z-index: 1; }
+.cs2-setup-summary { display: flex; align-items: center; gap: 10px; }
+.cs2-summary-base { color: var(--gold-bright); font-size: 12px; font-weight: 600; }
+.cs2-summary-ilvl { color: var(--muted); font-size: 11px; }
+.cs2-setup-summary .cs2-collapse-btn { margin-left: auto; }
 
 /* 整个词缀块可点击切换；按钮区域 stopPropagation 不触发 */
 .cs2-aff { cursor: pointer; }
