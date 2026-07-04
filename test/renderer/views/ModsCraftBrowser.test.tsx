@@ -350,7 +350,7 @@ describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers �
     ])
   })
 
-  it('珠宝/遗物组已拆为具体基底：8 珠宝 + 7 遗物按钮，简中名按组内顺序（设计 §24）', () => {
+  it('珠宝/遗物组已拆为具体基底：8 珠宝 + 7 遗物按钮，简中名按组内顺序（设计 §25）', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     // 按组标签文本定位组容器，再取该组内 .craft-base-btn 文本序列
     const btnsOfGroup = (groupLabel: string): string[] => {

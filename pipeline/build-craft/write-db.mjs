@@ -25,7 +25,7 @@ import { createManualFiller } from '../lib/manual-mod-translations.mjs'
  * CRAFT_GROUPS —— 对齐 poe2db /cn/Modifiers 与 /tw/Modifiers 索引页的 14 组行分组（设计 §22）。
  * 组序 = 索引页页面顺序；组内 code 序 = 页面内基底链接顺序。
  * 用于派生 craft_class.group_code 与组内 sort（运行时 craft.ts 由 craft_class 表反派生 CRAFT_GROUPS）。
- * 珠宝/遗物已按 poe2db Modifiers 索引页官方基底分列（珠宝 8、遗物 7，组内 code 序 = 索引页顺序，§24）。
+ * 珠宝/遗物已按 poe2db Modifiers 索引页官方基底分列（珠宝 8、遗物 7，组内 code 序 = 索引页顺序，§25）。
  * 归属说明：poe2db 将魔符(Talisman)/陷阱(TrapTool)归入双手武器组，随页归组；护甲/头盔/手套/鞋子各自成组；
  * 腰带独立成组；石板(碑牌)与引路石(换界石)各自成组。
  */
@@ -51,7 +51,7 @@ const CRAFT_GROUPS = [
  * 权威命名源：writeCraftDb 用此覆盖 craft_class.name_cn/tw，使抓取流与 --from-json 快照流命名一致
  * （快照携带的旧 label 一律以此为准重写；name_en 沿用 code）。poe2db 简繁不一致处如实保留。
  * 偏离：Body Armour 保留 胸甲（poe2db "护甲" 与所在组名同字会造成组内按钮与组头重名，胸甲 更可辨且与 tw 一致）；
- *       珠宝 8 基底 / 遗物 7 基底按 poe2db 索引页官方名分列（§24），聚合类目 Jewel/SanctumSpecialRelic 退场。
+ *       珠宝 8 基底 / 遗物 7 基底按 poe2db 索引页官方名分列（§25），聚合类目 Jewel/SanctumSpecialRelic 退场。
  * 石板系 cn 用官方"石板"、tw 用官方"碑牌"；引路石 cn=引路石·档位、tw=換界石·档位。
  */
 const CLASS_LABELS = {
