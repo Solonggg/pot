@@ -22,19 +22,59 @@ import { createTranslator } from '../lib/translate-stats.mjs'
 import { createManualFiller } from '../lib/manual-mod-translations.mjs'
 
 /**
- * CRAFT_GROUPS —— 从 src/renderer/src/lexicon/craft.ts 复制（本阶段不改 craft.ts）。
- * 左栏类别分组；顺序即展示顺序，用于派生 craft_class.group_code 与组内 sort。
+ * CRAFT_GROUPS —— 对齐 poe2db /cn/Modifiers 与 /tw/Modifiers 索引页的 14 组行分组（设计 §22）。
+ * 组序 = 索引页页面顺序；组内 code 序 = 页面内基底链接顺序。
+ * 用于派生 craft_class.group_code 与组内 sort（运行时 craft.ts 由 craft_class 表反派生 CRAFT_GROUPS）。
+ * 粒度限制（本批不拆池）：珠宝(Jewel)/遗物(SanctumSpecialRelic)为聚合类目，整类挂对应组，组内单按钮。
+ * 归属说明：poe2db 将魔符(Talisman)/陷阱(TrapTool)归入双手武器组，随页归组；护甲/头盔/手套/鞋子各自成组；
+ * 腰带独立成组；石板(碑牌)与引路石(换界石)各自成组。
  */
 const CRAFT_GROUPS = [
-  { group: 'weapon1h', codes: ['Wand', 'Sceptre', 'Spear', 'Dagger', 'Claw', 'Flail', 'One Hand Sword', 'One Hand Mace', 'One Hand Axe'] },
-  { group: 'offhand', codes: ['Quiver', 'Focus', 'Buckler', 'Shield', 'TrapTool'] },
-  { group: 'weapon2h', codes: ['Bow', 'Crossbow', 'Staff', 'Warstaff', 'Two Hand Sword', 'Two Hand Mace', 'Two Hand Axe'] },
-  { group: 'armour', codes: ['Helmet', 'Body Armour', 'Gloves', 'Boots', 'Belt'] },
-  { group: 'accessory', codes: ['Amulet', 'Ring', 'Talisman', 'SanctumSpecialRelic'] },
+  { group: 'weapon1h', codes: ['Claw', 'Dagger', 'Wand', 'One Hand Sword', 'One Hand Axe', 'One Hand Mace', 'Sceptre', 'Spear', 'Flail'] },
+  { group: 'weapon2h', codes: ['Bow', 'Staff', 'Two Hand Sword', 'Two Hand Axe', 'Two Hand Mace', 'Warstaff', 'Crossbow', 'TrapTool', 'Talisman'] },
+  { group: 'accessory', codes: ['Amulet', 'Ring'] },
+  { group: 'belt', codes: ['Belt'] },
+  { group: 'gloves', codes: ['Gloves'] },
+  { group: 'boots', codes: ['Boots'] },
+  { group: 'bodyArmour', codes: ['Body Armour'] },
+  { group: 'helmet', codes: ['Helmet'] },
+  { group: 'offhand', codes: ['Quiver', 'Shield', 'Buckler', 'Focus'] },
   { group: 'jewel', codes: ['Jewel'] },
   { group: 'flask', codes: ['LifeFlask', 'ManaFlask', 'UtilityFlask'] },
-  { group: 'map', codes: ['Waystone Low', 'Waystone Mid', 'Waystone Top', 'Breach Tablet', 'Expedition Tablet', 'Delirium Tablet', 'Ritual Tablet', 'Irradiated Tablet', 'Overseer Tablet', 'Abyss Tablet', 'Temple Tablet'] }
+  { group: 'relic', codes: ['SanctumSpecialRelic'] },
+  { group: 'tablet', codes: ['Breach Tablet', 'Expedition Tablet', 'Delirium Tablet', 'Ritual Tablet', 'Irradiated Tablet', 'Overseer Tablet', 'Abyss Tablet', 'Temple Tablet'] },
+  { group: 'waystone', codes: ['Waystone Low', 'Waystone Mid', 'Waystone Top'] }
 ]
+
+/**
+ * CLASS_LABELS —— ItemClassesCode → [简中, 繁中]（设计 §22，对齐 poe2db /cn/ 与 /tw/Modifiers 索引页官方名）。
+ * 权威命名源：writeCraftDb 用此覆盖 craft_class.name_cn/tw，使抓取流与 --from-json 快照流命名一致
+ * （快照携带的旧 label 一律以此为准重写；name_en 沿用 code）。poe2db 简繁不一致处如实保留。
+ * 偏离：Body Armour 保留 胸甲（poe2db "护甲" 与所在组名同字会造成组内按钮与组头重名，胸甲 更可辨且与 tw 一致）；
+ *       Jewel/SanctumSpecialRelic 聚合类目单按钮，沿用聚合名 珠宝/圣物（本批不拆池）。
+ * 石板系 cn 用官方"石板"、tw 用官方"碑牌"；引路石 cn=引路石·档位、tw=換界石·档位。
+ */
+const CLASS_LABELS = {
+  Wand: ['法杖', '法杖'], Bow: ['弓类', '弓'], Crossbow: ['战弩', '十字弓'],
+  Warstaff: ['节杖', '細杖'], Staff: ['长杖', '長杖'],
+  'One Hand Mace': ['单手锤', '單手錘'], 'Two Hand Mace': ['双手锤', '雙手錘'],
+  'One Hand Sword': ['单手剑', '單手劍'], 'Two Hand Sword': ['双手剑', '雙手劍'],
+  'One Hand Axe': ['单手斧', '單手斧'], 'Two Hand Axe': ['双手斧', '雙手斧'],
+  Dagger: ['匕首', '匕首'], Claw: ['爪类', '爪'],
+  Sceptre: ['权杖', '權杖'], Spear: ['战矛', '長矛'],
+  Buckler: ['轻盾', '輕盾'], Quiver: ['箭袋', '箭袋'], Focus: ['法器', '法器'], Shield: ['盾牌', '盾'],
+  Helmet: ['头盔', '頭部'], 'Body Armour': ['胸甲', '胸甲'], Gloves: ['手套', '手套'], Boots: ['鞋子', '鞋子'],
+  Amulet: ['项链', '項鍊'], Ring: ['戒指', '戒指'], Belt: ['腰带', '腰帶'],
+  LifeFlask: ['生命药剂', '生命藥劑'], ManaFlask: ['魔力药剂', '魔力藥劑'],
+  UtilityFlask: ['咒符', '護符'], Jewel: ['珠宝', '珠寶'],
+  SanctumSpecialRelic: ['圣物', '聖物'], Talisman: ['魔符', '魔符'],
+  Flail: ['连枷', '鏈錘'], TrapTool: ['陷阱', '陷阱'],
+  'Waystone Low': ['引路石·低阶', '換界石·低階'], 'Waystone Mid': ['引路石·中阶', '換界石·中階'], 'Waystone Top': ['引路石·高阶', '換界石·高階'],
+  'Breach Tablet': ['裂隙石板', '裂痕碑牌'], 'Expedition Tablet': ['先祖秘藏石板', '探險碑牌'],
+  'Delirium Tablet': ['惊悸迷雾石板', '譫妄碑牌'], 'Ritual Tablet': ['驱灵仪式石板', '祭祀碑牌'],
+  'Irradiated Tablet': ['能量辐照石板', '輻照碑牌'], 'Overseer Tablet': ['霸主石板', '總督碑牌'],
+  'Abyss Tablet': ['深渊石板', '深淵碑牌'], 'Temple Tablet': ['神庙石板', '神廟碑牌']
+}
 
 /**
  * FAMILY_LABEL_OVERRIDE —— 从 src/renderer/src/lexicon/craft.ts 复制（本阶段不改 craft.ts）。
@@ -171,7 +211,11 @@ export function writeCraftDb(db, craftObj, community) {
   const classes = craftObj.classes ?? {}
   for (const [code, c] of Object.entries(classes)) {
     const gi = grpIdx.get(code) ?? { group: 'other', sort: 9999 }
-    insClass.run(code, gi.group, gi.sort, c.label?.en ?? code, c.label?.cn ?? null, c.label?.tw ?? null)
+    // 名称权威源 = CLASS_LABELS（§22 对齐 poe2db）；覆盖快照/抓取携带的 label，保证两条构建流命名一致
+    const lbl = CLASS_LABELS[code]
+    const nameCn = lbl ? lbl[0] : c.label?.cn ?? null
+    const nameTw = lbl ? lbl[1] : c.label?.tw ?? null
+    insClass.run(code, gi.group, gi.sort, c.label?.en ?? code, nameCn, nameTw)
     st.classes++
   }
 
@@ -297,4 +341,4 @@ export function writeCraftDb(db, craftObj, community) {
   return st
 }
 
-export { CRAFT_GROUPS, FAMILY_LABEL_OVERRIDE, normWeightKey }
+export { CRAFT_GROUPS, CLASS_LABELS, FAMILY_LABEL_OVERRIDE, normWeightKey }

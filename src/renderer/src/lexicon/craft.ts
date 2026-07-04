@@ -96,15 +96,13 @@ export function initCraft(data: CraftData): void {
     if (base && !curEffectByBase.has(base)) curEffectByBase.set(base, eff)
   }
 
-  // WEAPON/ARMOUR 集合依赖 CRAFT_GROUPS，重算
-  WEAPON_CODES = new Set([
-    ...(CRAFT_GROUPS.find((g) => g.group === 'weapon1h')?.codes ?? []),
-    ...(CRAFT_GROUPS.find((g) => g.group === 'weapon2h')?.codes ?? [])
-  ])
-  ARMOUR_CODES = new Set([
-    ...(CRAFT_GROUPS.find((g) => g.group === 'armour')?.codes ?? []),
-    ...(CRAFT_GROUPS.find((g) => g.group === 'offhand')?.codes ?? [])
-  ])
+  // WEAPON/ARMOUR 集合依赖 CRAFT_GROUPS，重算（终调材料按此选磨刀石/护甲片）。
+  // §22 分组对齐 poe2db 后护甲拆为 bodyArmour/helmet/gloves/boots/belt 独立组，武器为 weapon1h/weapon2h，
+  // 副手(offhand)可镶护甲片。以组集合并集判定，避免硬编码单一 armour 组。
+  const codesOf = (...groups: string[]): string[] =>
+    groups.flatMap((g) => CRAFT_GROUPS.find((x) => x.group === g)?.codes ?? [])
+  WEAPON_CODES = new Set(codesOf('weapon1h', 'weapon2h'))
+  ARMOUR_CODES = new Set(codesOf('bodyArmour', 'helmet', 'gloves', 'boots', 'belt', 'offhand'))
 }
 
 /** family 显示名：override 表 → statId 查 statById → mods[0] 预翻译文本三级回退，纯查表 */

@@ -5,7 +5,7 @@
  * author: wangjie
  */
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
-import { render, cleanup, fireEvent, within } from '@testing-library/react'
+import { render, cleanup, fireEvent } from '@testing-library/react'
 import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
 import { initRenderer } from '../../helpers/game-data'
 
@@ -18,12 +18,20 @@ Element.prototype.scrollIntoView = vi.fn()
 
 afterEach(cleanup)
 
-/** 渲染并进入 Body Armour（胸甲）基底，返回容器（顶部分组条点击对应基底按钮） */
+/** 顶部分组条内按可见文本点击某个基底按钮（限定 .craft-base-btn，避开与组名同字的组标签）。 */
+function clickBase(container: HTMLElement, label: string): HTMLElement | null {
+  const btn = [...container.querySelectorAll('.craft-base-btn')].find(
+    (b) => (b.textContent ?? '') === label
+  ) as HTMLElement | undefined
+  if (btn) fireEvent.click(btn)
+  return btn ?? null
+}
+
+/** 渲染并进入 Body Armour（§22 后 tw=胸甲/en=Body Armour 与所在组名同字，须限定基底按钮） */
 function enterBodyArmour(lang: 'cn' | 'tw' | 'en' = 'cn'): HTMLElement {
   const { container } = render(<ModsCraftBrowser lang={lang} />)
   const label = lang === 'en' ? 'Body Armour' : '胸甲'
-  const btn = within(container.querySelector('.craft-base-groups') as HTMLElement).getByText(label)
-  fireEvent.click(btn)
+  clickBase(container as HTMLElement, label)
   return container as HTMLElement
 }
 
@@ -126,9 +134,7 @@ describe('T 阶默认折叠', () => {
     const container = enterBodyArmour()
     fireEvent.click(col(container, 0).querySelector('.craft-toggle-all') as HTMLElement) // 展开
     expect(container.querySelectorAll('.craft-fam.open').length).toBeGreaterThan(0)
-    const gloves = within(container.querySelector('.craft-base-groups') as HTMLElement).queryByText('手套')
-    if (gloves) {
-      fireEvent.click(gloves)
+    if (clickBase(container, '手套')) {
       expect(container.querySelectorAll('.craft-fam.open').length).toBe(0) // 重置折叠
     }
   })
@@ -213,9 +219,7 @@ describe('ilvl 区间过滤', () => {
     const input = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
     fireEvent.change(input, { target: { value: '40' } })
     expect(input.value).toBe('40')
-    const gloves = within(container.querySelector('.craft-base-groups') as HTMLElement).queryByText('手套')
-    if (gloves) {
-      fireEvent.click(gloves)
+    if (clickBase(container, '手套')) {
       const input2 = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
       expect(input2.value).toBe('')
     }
@@ -279,9 +283,7 @@ describe('三语模糊搜索', () => {
     const container = enterBodyArmour('cn')
     search(container, '抗性')
     expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('抗性')
-    const gloves = within(container.querySelector('.craft-base-groups') as HTMLElement).queryByText('手套')
-    if (gloves) {
-      fireEvent.click(gloves)
+    if (clickBase(container, '手套')) {
       expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('')
     }
   })
@@ -320,22 +322,31 @@ describe('分类交互重构（设计 §19.3）', () => {
   })
 })
 
-describe('顶部分组顺序与标签（设计 §11 / §19.3）', () => {
-  it('组标签按需求顺序渲染：单手武器→副手→双手武器→防具→饰品→珠宝→药剂→换界石·碑牌', () => {
+describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers 索引页 14 组）', () => {
+  it('组标签按 poe2db 索引页顺序渲染（14 组）', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual(['单手武器', '副手', '双手武器', '防具', '饰品', '珠宝', '药剂', '换界石·碑牌'])
+    expect(labels).toEqual([
+      '单手武器', '双手武器', '饰品', '腰带', '手套', '鞋子', '护甲', '头盔',
+      '副手', '珠宝', '药剂', '遗物', '石板', '引路石'
+    ])
   })
 
-  it('繁体组标签正确（防具/換界石·碑牌）', () => {
+  it('繁体组标签正确（胸甲/碑牌/換界石）', () => {
     const { container } = render(<ModsCraftBrowser lang="tw" />)
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual(['單手武器', '副手', '雙手武器', '防具', '飾品', '珠寶', '藥劑', '換界石·碑牌'])
+    expect(labels).toEqual([
+      '單手武器', '雙手武器', '飾品', '腰帶', '手套', '鞋子', '胸甲', '頭部',
+      '副手', '珠寶', '藥劑', '聖物', '碑牌', '換界石'
+    ])
   })
 
-  it('英文组标签语义翻译（Armour / Waystones & Tablets）', () => {
+  it('英文组标签语义翻译（Body Armour / Relics / Tablets / Waystones）', () => {
     const { container } = render(<ModsCraftBrowser lang="en" />)
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual(['1H Weapons', 'Off-hand', '2H Weapons', 'Armour', 'Accessories', 'Jewels', 'Flasks', 'Waystones & Tablets'])
+    expect(labels).toEqual([
+      '1H Weapons', '2H Weapons', 'Accessories', 'Belts', 'Gloves', 'Boots', 'Body Armour', 'Helmets',
+      'Off-hand', 'Jewels', 'Flasks', 'Relics', 'Tablets', 'Waystones'
+    ])
   })
 })
