@@ -434,7 +434,7 @@ const cn: Record<string, string> = {
   'craftsim.noRoute': '未找到方法（可能数据缺口）；可尝试放宽 T 阶',
   'craftsim.pickAffix': '可选词缀',
   'craftsim.pickAffixHint': '点击词缀加为目标（默认 T1），再点 T 阶按钮改档；「已有」标记底材当前已带该词缀',
-  'craftsim.existing': '底材词缀',
+  'craftsim.existing': '底材',
   'craftsim.targetsTitle': '已选目标',
   'craftsim.noTargets': '未选目标',
   'craftsim.autoPlan': '自动做装方案',

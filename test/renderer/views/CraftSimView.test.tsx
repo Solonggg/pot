@@ -60,15 +60,42 @@ describe('CraftSimView 选择 + 方案', () => {
     expect(row.className).not.toContain('target')
   })
 
-  it('点击 T 阶/已有 按钮不会误触发整行选择以外的行为；已有按钮文案为「底材词缀」', () => {
+  it('点击 T 阶/已有 按钮不会误触发整行选择以外的行为；已有按钮文案为「底材」', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
     const row = prefixRows(container)[0]
     const have = row.querySelector('.cs2-have-btn') as HTMLElement
-    expect(have.textContent).toBe('底材词缀')
+    expect(have.textContent).toBe('底材')
     fireEvent.click(have)
     expect(row.className).toContain('existing')
     expect(row.className).not.toContain('target') // 点已有不应同时设为目标
+  })
+
+  it('词缀卡显示语义标签 chips（只保留 TAG_LABELS 覆盖项），且随语言三语切换', () => {
+    // 火焰伤害词缀 tag 含 damage/elemental/fire/ailment（覆盖项），内部标记（unveiled_mod 等）隐藏
+    const findFireCard = (c: HTMLElement): HTMLElement | undefined =>
+      prefixRows(c).find((r) => /火焰伤害|火焰傷害|Fire Damage/.test(r.querySelector('.cs2-aff-name')?.textContent ?? ''))
+    const cn = render(<CraftSimView lang="cn" />)
+    pickBase(cn.container, 'Wand')
+    const cnCard = findFireCard(cn.container)!
+    const cnTags = Array.from(cnCard.querySelectorAll('.cs2-aff-tag')).map((e) => e.textContent)
+    expect(cnTags.length).toBeGreaterThan(0)
+    expect(cnTags.length).toBeLessThanOrEqual(4)
+    expect(cnTags).toContain('伤害')
+    expect(cnTags).toContain('火焰')
+    // 未映射的内部标记不出现（原文英文不泄漏到卡片）
+    expect(cnCard.querySelector('[data-tag="unveiled_mod"]')).toBeNull()
+    cleanup()
+    const tw = render(<CraftSimView lang="tw" />)
+    pickBase(tw.container, 'Wand')
+    const twTags = Array.from(findFireCard(tw.container)!.querySelectorAll('.cs2-aff-tag')).map((e) => e.textContent)
+    expect(twTags).toContain('傷害')
+    cleanup()
+    const en = render(<CraftSimView lang="en" />)
+    pickBase(en.container, 'Wand')
+    const enTags = Array.from(findFireCard(en.container)!.querySelectorAll('.cs2-aff-tag')).map((e) => e.textContent)
+    expect(enTags).toContain('Damage')
+    expect(enTags).toContain('Fire')
   })
 
   it('悬停词缀的 tip 有多行 T 阶数值', () => {

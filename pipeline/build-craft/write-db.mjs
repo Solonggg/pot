@@ -19,6 +19,7 @@
  */
 import { CRAFT_TABLES, statStreamSql } from '../lib/schema.mjs'
 import { createTranslator } from '../lib/translate-stats.mjs'
+import { createManualFiller } from '../lib/manual-mod-translations.mjs'
 
 /**
  * CRAFT_GROUPS —— 从 src/renderer/src/lexicon/craft.ts 复制（本阶段不改 craft.ts）。
@@ -141,7 +142,11 @@ export function writeCraftDb(db, craftObj, community) {
     .prepare(statStreamSql())
     .all()
     .map((r) => [r.text_en, r.text_tw, r.text_cn])
-  const translate = createTranslator(templates)
+  const rawTranslate = createTranslator(templates)
+  // 手工补充表回填器（设计 §21）：预翻译 miss 后按归一化模板补录官方缺口文案。
+  const manualFill = createManualFiller()
+  // 统一入口：先走预翻译，null 再走手工表；仍 null 落库 NULL。
+  const translate = (line, lang) => rawTranslate(line, lang) ?? manualFill(line, lang)
 
   // currency_alias 解析 essence 名
   const aliasRows = db.prepare('SELECT name_en, name_cn, name_tw FROM currency_alias').all()

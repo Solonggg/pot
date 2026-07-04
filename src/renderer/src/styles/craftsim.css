@@ -298,8 +298,12 @@
 .cs2-aff.target .cs2-aff-r1 .cs2-aff-name { color: var(--gold-bright); }
 .cs2-aff-r1 .cs2-aff-w { margin-left: auto; font: 10px var(--font-mono); color: var(--faint); flex: none; }
 .cs2-aff-r2 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px; }
-.cs2-aff-tiers { display: flex; gap: 3px; }
+.cs2-aff-tiers { display: flex; gap: 3px; flex: none; }
 .cs2-aff-tiers .cs2-tier-btn { min-width: 26px; }
+
+/* 词缀语义标签 chips（设计 §21）：弱化小 chips，不干扰主行；紧随「底材」按钮、把 T 阶按钮推到右侧 */
+.cs2-aff-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-right: auto; min-width: 0; }
+.cs2-aff-tag { font-size: 9px; line-height: 1.4; padding: 0 5px; border-radius: 8px; color: var(--faint); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); white-space: nowrap; }
 
 /* ===== 点击行设目标（无复选框）+ 悬停看各 T 阶数值 ===== */
 .cs2-aff-r1 { position: relative; display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; }

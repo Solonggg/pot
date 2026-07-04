@@ -11,7 +11,9 @@
  */
 
 const stripLocal = (s) => s.replace(/\s*[(（](?:Local|部分)[)）]$/, '')
-const valuePattern = String.raw`([+-]?\(?\d+(?:[–—-]\d+)?\)?)`
+// 数值捕获：支持整数与小数（含小数区间），如 (9—9.9)% —— 设计 §21 修复
+// 原 `\d+(?:[–—-]\d+)?` 不认小数，导致 Leech 系（Leeches (9—9.9)% …）失配。
+const valuePattern = String.raw`([+-]?\(?\d+(?:\.\d+)?(?:[–—-]\d+(?:\.\d+)?)?\)?)`
 
 /**
  * 构造翻译器。templates: 数组 of [textEn, textTw, textCn]（en 必填，tw/cn 至少一有）。

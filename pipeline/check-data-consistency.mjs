@@ -32,10 +32,10 @@ const IN_COL_COUNTS = {
 }
 const EXPECTED_USER_VERSION = 3
 // craft_mod text_cn 覆盖率下限（%）。
-// 设计 §4/验收假设 ≥95%，但金标等价核验证明预翻译与旧运行时 translateCraftText 逐字节相同，
-// 真实可译率即 93.04%（并非管线缺陷，而是官方模板对齐上限）。为保零漂移同时仍能拦截真实翻译回归，
-// 阈值取 92（略低于现值）。详见最终交付说明的偏离点。
-const CN_COVERAGE_MIN = 92
+// 设计 §21：预翻译小数正则修复（Leech 系）+ 手工补充表（reduced Attribute Requirements）
+// 后，真实可译率由 93.04% 升至 97.43%。阈值按新覆盖率上调、留 1% 余量取 96
+// （既拦截真实翻译回归，又容忍单次抓取的少量新增缺口）。详见交付说明。
+const CN_COVERAGE_MIN = 96
 
 let failed = false
 const fail = (msg) => { console.error(`[check-data] ✗ ${msg}`); failed = true }

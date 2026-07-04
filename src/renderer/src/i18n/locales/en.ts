@@ -432,7 +432,7 @@ const en: Record<string, string> = {
   'craftsim.noRoute': 'No method found (possible data gap) — try relaxing tiers',
   'craftsim.pickAffix': 'Affixes',
   'craftsim.pickAffixHint': 'Click an affix to target it (defaults to T1); use the tier buttons to change; "Have" marks it as already on the base',
-  'craftsim.existing': 'Base mod',
+  'craftsim.existing': 'Base',
   'craftsim.targetsTitle': 'Targets',
   'craftsim.noTargets': 'No targets',
   'craftsim.autoPlan': 'Auto plans',

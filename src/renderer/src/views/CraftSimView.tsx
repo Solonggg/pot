@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText, type CraftClass, type CraftMod, type EssenceMod
 } from '../lexicon/craft'
-import { pick } from '../lexicon/labels'
+import { pick, tagLabel, TAG_LABELS } from '../lexicon/labels'
 import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import {
@@ -224,6 +224,21 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const sufFams = useMemo(() => [...famByKey.values()].filter((f) => f.gen === 'suffix'), [famByKey])
   const tierOf = (info: FamInfo): number => rowTier[info.key] ?? info.bestTier
 
+  // 词缀标签 chips（设计 §21）：取该词缀 tag（真实 mod 的 statId 优先，family 兜底），
+  // 只保留 TAG_LABELS 已映射的语义标签——未映射的多为内部机制标记（unveiled_mod/kurgal_mod/
+  // *_abyss_* 等，英文原文对玩家无意义）或已被父标签覆盖的细分（physical_damage⊂physical+damage），
+  // 一律隐藏以保持三语一致与卡片整洁。去重后按出现序最多取 4 个。
+  const cardTags = (info: FamInfo): string[] => {
+    const raw = tagFor(info.mods[0]?.statId ?? null, info.family) ?? []
+    const out: string[] = []
+    for (const tg of raw) {
+      if (!(tg in TAG_LABELS)) continue
+      if (!out.includes(tg)) out.push(tg)
+      if (out.length >= 4) break
+    }
+    return out
+  }
+
   const makeExisting = (info: FamInfo, tier: number): CraftAffixInstance => {
     const mod = info.mods.find((x) => x.tier === tier) ?? info.mods[0]
     return { instanceId: `exist-${info.key}`, statId: info.statId, family: info.family, gen: info.gen, tier, ilvl: mod.ilvl, weight: mod.weight, source: 'normal', fractured: false, crafted: false, corrupted: false, label: mod.textEn }
@@ -315,6 +330,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         </div>
         <div className="cs2-aff-r2">
           <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
+          {(() => { const tags = cardTags(info); return tags.length ? (
+            <span className="cs2-aff-tags" data-testid="aff-tags">
+              {tags.map((tg) => <span key={tg} className="cs2-aff-tag" data-tag={tg}>{tagLabel(tg, lang)}</span>)}
+            </span>
+          ) : null })()}
           <div className="cs2-aff-tiers">
             {tiers.map((ti) => { const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
               <button key={ti} type="button" className={`cs2-tier-btn${isTarget && tierOf(info) === ti ? ' active' : ''}${overLevel(ti) ? ' over' : ''}${et ? ' ess' : ''}${dt ? ' des' : ''}`} data-tier={ti} onClick={(e) => { stop(e); selectTier(info, ti) }}>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</button>
