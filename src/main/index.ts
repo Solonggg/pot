@@ -6,7 +6,7 @@ import { registerFavoritesIpc } from './favorites'
 import { registerAtlasIpc } from './atlas'
 import { registerLexiconIpc } from './lexicon'
 import { registerPatchesIpc } from './patches'
-import { registerPricesIpc } from './prices'
+import { registerPricesIpc, sync as pricesSync } from './prices'
 import { registerSettingsIpc } from './settings'
 import { registerAuthIpc } from './auth'
 import { registerGameIpc } from './game'
@@ -91,7 +91,8 @@ app.whenReady().then(() => {
   registerLexiconIpc()
   registerPatchesIpc()
   registerPricesIpc()
-  registerSettingsIpc()
+  // 保存设置后重新调度物价同步：关闭自动同步即停 tick，重新开启即恢复（无需重启）
+  registerSettingsIpc(() => pricesSync.schedule())
   registerAuthIpc()
   registerGameIpc()
   registerGameDataIpc()
@@ -99,6 +100,8 @@ app.whenReady().then(() => {
   registerOverlay(tradeClient)
   // 启动即预热游戏数据单例（不 await，不阻塞窗口创建）
   ensureGameData().catch(() => {})
+  // 物价后台同步调度：读 settings，缺失/超 4h 立即异步同步 + 30min tick（autoSyncPrices=false 不调度）
+  pricesSync.schedule()
   const win = createMainWindow()
 
   ipcMain.on(IPC.windowAction, (_event, action: WindowAction) => {

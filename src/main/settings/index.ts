@@ -9,10 +9,16 @@ import { loadSettings, saveSettings } from './service'
 
 export { loadSettings } from './service'
 
-export function registerSettingsIpc(): void {
+/**
+ * @param onSaved 保存后回调（如物价自动同步开关变更 → 重新调度，闭环启用/停用）；
+ *   由 main 注入，避免 settings↔prices 模块循环依赖
+ */
+export function registerSettingsIpc(onSaved?: (s: AppSettings) => void): void {
   ipcMain.handle(IPC.settingsGet, () => loadSettings())
   ipcMain.handle(IPC.settingsSave, (_e, s: AppSettings) => {
     saveSettings(s)
-    return loadSettings()
+    const next = loadSettings()
+    onSaved?.(next)
+    return next
   })
 }

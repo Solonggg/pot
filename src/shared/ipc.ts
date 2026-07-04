@@ -26,6 +26,8 @@ export const IPC = {
   patchesTranslate: 'patches:translate',
   pricesMeta: 'prices:meta',
   pricesList: 'prices:list',
+  pricesSync: 'prices:sync',
+  pricesLeagueChanged: 'prices:league-changed',
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
   gameData: 'game:data',
@@ -87,6 +89,10 @@ export interface PotApi {
   prices: {
     meta(): Promise<{ leagues: PriceLeague[]; currency: PriceCategory[]; unique: PriceCategory[] }>
     list(league: string, kind: PriceKind, category: string): Promise<PriceSnapshot>
+    /** 手动触发一次全量后台同步（走同一单飞），完成后返回缓存的 syncedAt */
+    sync(league: string): Promise<{ syncedAt: string; league: string }>
+    /** 全局联盟变更：main 对新联盟触发一次后台同步（不等待结果） */
+    leagueChanged(league: string): void
   }
   settings: {
     get(): Promise<AppSettings>

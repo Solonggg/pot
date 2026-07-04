@@ -142,6 +142,10 @@ const en: Record<string, string> = {
   'settings.lang.translator': 'Announcement translator',
   'settings.translator.claude': 'Local claude CLI',
   'settings.translator.codex': 'Local codex CLI',
+  'settings.prices.title': 'Live Prices',
+  'settings.prices.desc': 'Periodically syncs the full poe2scout catalog for the current league in the background and caches it to disk, so the prices page works offline.',
+  'settings.prices.autoSync': 'Auto-sync prices in background',
+  'settings.prices.autoSyncHint': 'Syncs on cold start or when the last sync is over 4 hours old; when off, sync only manually.',
 
   // —— Lexicon workbench ——
   'lexicon.version': 'Built-in lexicon version',
@@ -189,11 +193,7 @@ const en: Record<string, string> = {
   'prices.kindUnique': 'Uniques',
   'prices.kindAria': 'Price type',
   'prices.categoryAria': 'Category',
-  'prices.leagueAria': 'League',
-  'prices.leagueCurrent': '{league} (current)',
   'prices.searchPlaceholder': 'Search by name…',
-  'prices.loading': 'Loading…',
-  'prices.refresh': 'Refresh',
   'prices.loadingList': 'Loading prices…',
   'prices.empty': 'No price data for this category.',
   'prices.th.name': 'Name',
@@ -202,7 +202,14 @@ const en: Record<string, string> = {
   'prices.th.vol24h': '24h vol',
   'prices.footCount': '{n} items · priced in Exalted (ex), large sums converted to Divine (div)',
   'prices.source': 'Data from poe2scout',
-  'prices.updatedAt': ' · updated {time}',
+  'prices.leagueFellBack': 'poe2scout has no prices for “{global}”; fell back to current league “{league}”.',
+  'prices.sync.now': 'Sync now',
+  'prices.sync.syncing': 'Syncing…',
+  'prices.sync.lastAt': ' · last synced {time}',
+  'prices.sync.justNow': 'just now',
+  'prices.sync.minutesAgo': '{n} min ago',
+  'prices.sync.hoursAgo': '{n} h ago',
+  'prices.sync.daysAgo': '{n} d ago',
 
   // —— Official patches ——
   'patches.empty': 'No patch data yet.',

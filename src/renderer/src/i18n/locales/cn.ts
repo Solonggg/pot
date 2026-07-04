@@ -144,6 +144,10 @@ const cn: Record<string, string> = {
   'settings.lang.translator': '公告翻译器',
   'settings.translator.claude': '本地 claude CLI',
   'settings.translator.codex': '本地 codex CLI',
+  'settings.prices.title': '实时物价',
+  'settings.prices.desc': '后台按当前联盟定时同步 poe2scout 全量行情并落盘缓存，物价页离线可读。',
+  'settings.prices.autoSync': '后台自动同步物价',
+  'settings.prices.autoSyncHint': '冷启动或距上次同步超过 4 小时时自动同步；关闭后仅手动同步。',
 
   // —— 词库工作台 LexiconView ——
   'lexicon.version': '内置词库版本',
@@ -191,11 +195,7 @@ const cn: Record<string, string> = {
   'prices.kindUnique': '暗金物品',
   'prices.kindAria': '行情类型',
   'prices.categoryAria': '分类',
-  'prices.leagueAria': '联盟',
-  'prices.leagueCurrent': '{league}（当前）',
   'prices.searchPlaceholder': '搜索名称…',
-  'prices.loading': '加载中…',
-  'prices.refresh': '刷新',
   'prices.loadingList': '加载行情中…',
   'prices.empty': '该分类暂无行情数据。',
   'prices.th.name': '名称',
@@ -204,7 +204,14 @@ const cn: Record<string, string> = {
   'prices.th.vol24h': '24h 成交',
   'prices.footCount': '{n} 项 · 价格以崇高石（ex）计，大额折算神圣石（div）',
   'prices.source': '数据来源 poe2scout',
-  'prices.updatedAt': ' · 更新于 {time}',
+  'prices.leagueFellBack': 'poe2scout 无「{global}」联盟行情，已回退至当前联盟「{league}」。',
+  'prices.sync.now': '立即同步',
+  'prices.sync.syncing': '同步中…',
+  'prices.sync.lastAt': ' · 上次同步 {time}',
+  'prices.sync.justNow': '刚刚',
+  'prices.sync.minutesAgo': '{n} 分钟前',
+  'prices.sync.hoursAgo': '{n} 小时前',
+  'prices.sync.daysAgo': '{n} 天前',
 
   // —— 官方补丁 PatchesView ——
   'patches.empty': '暂无补丁数据。',
