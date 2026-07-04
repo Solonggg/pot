@@ -12,7 +12,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js'
 import { writeLexiconDb } from './write-db.mjs'
-import { loadCraftCurrencyNames } from '../lib/craft-currency-names.mjs'
+import { loadCraftCurrencyNames, loadCraftCurrencyEffects } from '../lib/craft-currency-names.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB_PATH = resolve(ROOT, 'resources/game.db')
@@ -43,14 +43,15 @@ if (FROM_JSON) {
   }
   const lexiconObj = JSON.parse(readFileSync(FROM_JSON_PATH, 'utf8'))
   const craftCurrencyNames = loadCraftCurrencyNames()
+  const craftCurrencyEffects = loadCraftCurrencyEffects()
   const db = freshGameDb()
-  const stat = writeLexiconDb(db, lexiconObj, craftCurrencyNames)
+  const stat = writeLexiconDb(db, lexiconObj, craftCurrencyNames, craftCurrencyEffects)
   db.close()
   console.log(`词库版本: ${lexiconObj.version}`)
   console.log(
-    `stat_group ${stat.statGroups} / stat_base ${stat.statBase} / stat_group_map ${stat.statGroupMap} / stat_tag ${stat.statTags} / item ${stat.items} / ` +
+    `stat_group ${stat.statGroups} / stat_base ${stat.statBase} / stat_tag ${stat.statTags} / item ${stat.items} / ` +
       `currency ${stat.currencies} / filter ${stat.filters} / filter_option ${stat.filterOptions} / league ${stat.leagues} / ` +
-      `currency_alias ${stat.alias}`
+      `currency_alias ${stat.alias} / currency_effect ${stat.effects}`
   )
   console.log(`词库域已写入: ${GAME_DB_PATH}`)
   process.exit(0)
@@ -472,7 +473,8 @@ db.close() // 组装缓冲库释放
 {
   const gameDb = freshGameDb()
   const craftCurrencyNames = loadCraftCurrencyNames()
-  writeLexiconDb(gameDb, lexiconJson, craftCurrencyNames)
+  const craftCurrencyEffects = loadCraftCurrencyEffects()
+  writeLexiconDb(gameDb, lexiconJson, craftCurrencyNames, craftCurrencyEffects)
   gameDb.close()
 }
 

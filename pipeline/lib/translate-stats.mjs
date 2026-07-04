@@ -2,8 +2,8 @@
  * 构建期词缀预翻译（ESM）——从 renderer src/lexicon/craft.ts 的分桶优化版
  * translateCraftText 移植（含 wordBucket/signBucket/numBucket、templateStartRegex、
  * fillTemplate、stripLocal、valuePattern）。模板源为构造时传入的模板数组
- * （Schema v2：build-craft 由 stat_group_map JOIN stat_base 按 map.sort 重组出
- * 旧 stat 表全量 [text_en, text_tw, text_cn] 序列，保证与 v1 翻译行为逐位一致）。
+ * （Schema v3：build-craft 由 stat_base 布尔列按固定块序 statStreamSql 重组出
+ * 全量 [text_en, text_tw, text_cn] 序列，翻译零漂移由金标核验）。
  *
  * 对每条 craft 词缀 text_en 产出 text_cn/text_tw；不可译（无任何模板命中）返回 null → 落库 NULL。
  * 与运行时实现逐字对齐（金标等价测试保证 0 差异）。

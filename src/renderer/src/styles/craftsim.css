@@ -485,3 +485,22 @@
 .cs2-mstep-fail b { color: var(--danger); font-weight: 500; }
 .cs2-mdp-alts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
 .cs2-mdp-alt { font: 10px var(--font-mono); color: var(--faint); }
+
+/* ===== 方案步骤：通货 chip（图标 + 名字 ×n）+ 自定义 tooltip（游戏内表述）===== */
+/* 步骤标题改逐 chip 渲染：不再单行截断，允许换行排布多个通货 chip */
+.cs2-mstep-title { overflow: visible; text-overflow: clip; white-space: normal; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; }
+.cs2-cur-chips-item { display: inline-flex; align-items: center; gap: 4px; }
+.cs2-cur-plus { color: var(--faint); font-size: 11px; }
+.cs2-cur-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+.cs2-cur-chip-icon { width: 17px; height: 17px; object-fit: contain; flex: none; vertical-align: middle; }
+.cs2-cur-chip-name { color: var(--fg-2); font-weight: 600; }
+.cs2-cur-chip-x { font: 10px var(--font-mono); color: var(--gold-bright); }
+/* chip tooltip：上方弹出、防溢出（水平居中且限宽），纯 CSS，不用原生 title */
+.cs2-cur-chip-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); min-width: 160px; max-width: 300px; white-space: normal; }
+.cs2-cur-chip:not(.no-tip):hover .cs2-cur-chip-tip { display: block; }
+.cs2-cur-chip-tip .cs2-tip-title { white-space: normal; }
+.cs2-cur-chip-tip .cs2-tip-desc { display: block; margin-top: 3px; }
+/* 内嵌于词缀 tip 内的精髓 chip：仅图标+名字，不再嵌套 tooltip；名字随 tip 主题色 */
+.cs2-cur-chip.no-tip { gap: 3px; }
+.cs2-cur-chip.no-tip .cs2-cur-chip-icon { width: 14px; height: 14px; }
+.cs2-cur-chip.no-tip .cs2-cur-chip-name { color: inherit; font-weight: 500; }

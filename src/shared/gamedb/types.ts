@@ -110,6 +110,10 @@ export interface CraftClass {
 export type CraftFamilyLabels = Record<string, { cn: string; tw: string }>
 /** 通货英文名 → 三语（合并 lexicon/craft-data/manual） */
 export type CraftCurrencyAlias = Record<string, { cn: string | null; tw: string | null }>
+/** 通货英文名 → 游戏内表述三语（poe2db/poe2wiki tooltip 原文，来自 currency_effect 表） */
+export type CraftCurrencyEffects = Record<string, { en: string | null; cn: string | null; tw: string | null }>
+/** 通货英文名 → 官方图标相对路径（web.poecdn.com，来自 currency 表 image 列） */
+export type CraftCurrencyImages = Record<string, string>
 /** 真实权重：base → gen → tmplKey → [T1,T2,...] */
 export type CraftWeights = Record<string, Record<string, Record<string, number[]>>>
 /** 互斥组：归一化模板键的二维数组 */
@@ -129,6 +133,10 @@ export interface CraftData {
   tags: CraftTags
   familyLabels: CraftFamilyLabels
   currencyAlias: CraftCurrencyAlias
+  /** 通货英文名 → 游戏内表述三语（做装方案 tip 用） */
+  currencyEffects: CraftCurrencyEffects
+  /** 通货英文名 → 官方图标相对路径（做装方案通货图标用） */
+  currencyImages: CraftCurrencyImages
 }
 
 /** 运行时全量游戏数据（main 组装、IPC 传给 renderer） */

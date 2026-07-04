@@ -125,3 +125,86 @@ CREATE INDEX idx_stat_tag_tag ON stat_tag(tag);
 3. **§3 overrideKey 改在 shared 层剥前缀**（原定仅改 renderer 应用层）：LexiconView 直接以 overrideKey 查表，仅改应用层会造成视图态不一致；shared 收敛使全链路（应用/显示/main 存储去重）自洽，存储格式不变。
 4. **§4 闭式验收 ≈400 修正**：单位成本下最优策略利用双槽并行 q≈200，单槽几何路线 q=400（1/p 语义所指）；单测拆为"单槽几何=400"与"全局最优≤400"两条断言。
 5. `--from-json` 需显式带快照路径（assets JSON 已删）；顺带修复 CRAFT_TABLES 清空顺序在 FK 开启下的既有 bug。
+
+## 8. 做装方案通货图标 + 游戏内表述 tip
+
+### 事实
+
+- 图标：game.db `currency` 表 748 条带官方 `image`（web.poecdn.com 相对路径）；`pot-icon://` 协议（main/icons）已提供离线缓存，renderer 有 `iconSrc(url)` 工具。
+- 游戏内表述：`shared/craft-data` 六文件含 `poe2db_effect_en/tw/cn`（poe2wiki/poe2db 核对的官方 tooltip 原文），177/212 条三语齐全；官方 trade static 无描述字段，此为唯一本地来源。
+- 方案步骤渲染点：CraftSimView `actionTitle`（mdpCostItems → "通货×n" 纯文本，:222/:380）。
+
+### 方案
+
+**数据层**（游戏数据入库三语的既定原则）：
+- 新表 `currency_effect(name_en TEXT PRIMARY KEY, effect_en, effect_cn, effect_tw, source TEXT) WITHOUT ROWID`；管线从 craft-data 六文件 `poe2db_effect_*` 汇入（无 effect 的条目跳过）。
+- GameData 增加 `currencyEffects`（name_en→三语）与 `currencyImages`（name_en→image 路径，来自 currency 表）；loader 组装，craft.ts init 建索引。
+
+**匹配链**（`currencyMeta(nameEn)`）：图标精确匹配 name_en，miss 则不显示图标（优雅降级）；effect 精确匹配，miss 再按归一化基名（去 Lesser/Greater/Perfect 前缀与括号注记）二次匹配。以**发射域覆盖率报告**定归一化规则：遍历全部 craft_class 枚举 mdpCostItems 可能产出的通货名全集，报告 icon/effect 命中率并贴数字。
+
+**UI**（CraftSimView + craftsim css）：
+- 方案步骤行改为逐 cost item 渲染：`图标 + 当前语言通货名 ×n` 的 chip；hover（图标或名字）显示自定义 tooltip：通货名 + 游戏内表述（当前语言，en 回退）；无 effect 数据则只显示名字放大行。
+- tooltip 为纯 CSS/轻量组件（absolute 定位、上方弹出、防溢出），不用原生 title；图标经 `iconSrc('https://web.poecdn.com' + image)` 走 pot-icon 缓存。
+- 范围：Top-N 方案步骤行与方案内 essence/T 阶提示中的通货名；求解器与 worker 不动。
+
+### 验收
+
+1. 发射域覆盖率报告（icon / effect 命中率，贴数字与 miss 清单）。
+2. 单测：currencyMeta 匹配链（精确/归一化回退/miss 降级）；loader 新字段形状；步骤 chip 组件渲染（三语 tooltip 内容、无图标降级）。
+3. typecheck + 全量测试通过；check:data 含 currency_effect 行数>0。
+
+## 9. stat 归属布尔字段化（Schema v3：破裂/工艺等不再按行存归属）
+
+### 背景与现状核对（回应"到底落地了没有"）
+
+- **已打通**：词缀库 / 词库工作台 / 市场词缀运行时均消费 game.db 单源重组的同一份 lexicon.stats；文本三语在 stat_base 只存一份（4959 行）——v2 已落地。
+- **未彻底**：前缀归属仍按行存（stat_group_map 8054 行）。用户要求：可破裂/可工艺/是否固定等应为**词缀本体的布尔字段**，不做行级重复。
+
+### 事实（已实证）
+
+- 官方 stats 数组中 10 个前缀是**连续块**（sort 区间互不交叠），块顺序固定：pseudo→explicit→implicit→fractured→crafted→enchant→rune→desecrated→sanctum→skill。
+- 7 个组（implicit/fractured/crafted/enchant/rune/desecrated/sanctum）组内序 ≠ 首次出现序，且非文本/哈希字母序（官方策展序，无规则可推）。
+- `searchStats` 按自身评分稳定排序——组内底层序仅影响同分建议的并列顺序，无语义。
+- 前缀→组 label 映射除 rune→augment 外恒等。
+
+### Schema v3（`user_version = 3`）
+
+```sql
+CREATE TABLE stat_base (
+  hash TEXT NOT NULL, text_en TEXT NOT NULL, translated INTEGER NOT NULL,
+  text_cn TEXT, text_tw TEXT,
+  sort INTEGER NOT NULL,            -- 首次出现官方序（组内重建序）
+  in_pseudo INTEGER NOT NULL DEFAULT 0,   -- 伪属性
+  in_explicit INTEGER NOT NULL DEFAULT 0, -- 随机词缀
+  in_implicit INTEGER NOT NULL DEFAULT 0, -- 固定词缀
+  in_fractured INTEGER NOT NULL DEFAULT 0,-- 可破裂
+  in_crafted INTEGER NOT NULL DEFAULT 0,  -- 可工艺
+  in_enchant INTEGER NOT NULL DEFAULT 0,  -- 附魔
+  in_rune INTEGER NOT NULL DEFAULT 0,     -- 符文(组label=augment)
+  in_desecrated INTEGER NOT NULL DEFAULT 0,
+  in_sanctum INTEGER NOT NULL DEFAULT 0,
+  in_skill INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (hash, text_en, translated)
+) WITHOUT ROWID;
+-- stat_group_map 删除
+```
+
+- 重建规则：按固定块序遍历 10 前缀 → `WHERE in_<prefix>=1 ORDER BY sort` → id = `前缀.hash`（组 label 经 rune→augment 映射）。
+- **验收口径变化（明确偏离金标）**：每组成员集合与三语文本 0 差异；7 个策展序组的组内排列改为首次出现序——影响仅限搜索建议同分并列项顺序，如实记录不隐瞒。
+- 管线 write-db 由归属行透视为布尔列；loader 重建适配；check-data 对账改 stat_base=4959 + 各 in_* 列求和对齐组行数（36/3075/182/1173/1019/999/523/753/164/130）。
+
+## 10. craft_class 类目名与 poe2db 对齐
+
+事实：类目三语名来自管线手写 CLASS_LABELS，用户指出 Warstaff 现存「长棍/長棍」而 poe2db 为「节杖/節杖」，其余需全量核对。
+
+- 以 poe2db 为准全量审计 45 个 craft_class 的 cn/tw 名（poe2db.tw /cn/ 与 /tw/ 对应类目页标题；网络不可达的条目列明"未核实"不瞎改）。
+- 修正管线 CLASS_LABELS → 重建 game.db；产出「代码 | 旧名 | poe2db 名 | 是否修正」审计表入 report。
+- 验收：Warstaff=节杖/節杖；审计表全量列出；词缀库/做装左栏显示随 db 更新。
+
+## 11. 基底分类组排序与标签调整
+
+需求（用户指定顺序）：单手武器 → 副手 → 双手武器 → 防具 → 饰品 → 珠宝 → 药剂 → 换界石·碑牌。
+
+- 管线 CRAFT_GROUPS 数组重排（offhand 提到 weapon2h 前），craft_class 表随重建更新；运行时组展示顺序若另有常量同步。
+- i18n 组标签对齐用户措辞：armour「护甲」→「防具」，map →「换界石·碑牌」，weapon1h/weapon2h 确认为「单手武器/双手武器」（cn/tw/en 三份同步，tw 用对应繁体，en 语义翻译）。
+- 影响面：模拟做装与词缀库左栏共用该分组。验收：两处左栏顺序与标签与需求一致。

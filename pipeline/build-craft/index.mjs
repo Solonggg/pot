@@ -11,6 +11,7 @@ import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { writeCraftDb } from './write-db.mjs'
+import { statStreamSql } from '../lib/schema.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const CACHE_DIR = resolve(ROOT, 'pipeline/build-craft/cache')
@@ -134,7 +135,7 @@ const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int'
 /** ItemClassesCode → [简中, 繁中]（缺失回退英文 cls 原文，不丢数据） */
 const CLASS_LABELS = {
   Wand: ['法杖', '法杖'], Bow: ['弓', '弓'], Crossbow: ['弩', '弩'],
-  Warstaff: ['长棍', '長棍'], Staff: ['长杖', '長杖'],
+  Warstaff: ['节杖', '節杖'], Staff: ['长杖', '長杖'],
   'One Hand Mace': ['单手锤', '單手錘'], 'Two Hand Mace': ['双手锤', '雙手錘'],
   'One Hand Sword': ['单手剑', '單手劍'], 'Two Hand Sword': ['双手剑', '雙手劍'],
   'One Hand Axe': ['单手斧', '單手斧'], 'Two Hand Axe': ['双手斧', '雙手斧'],
@@ -240,8 +241,8 @@ function normKey(s) {
 }
 
 // ---- game.db 英文模板 → stat id（关联三语；lexicon 域已由 build-lexicon 落库）----
-// Schema v2：stat_group_map 重组完整前缀 id（prefix || '.' || hash），ORDER BY sort
-// 复现旧 stat 表插入序，保证同 normKey 多候选时"先到先得"结果与 v1 一致。
+// Schema v3：stat_base 布尔列按固定块序重组完整前缀 id（前缀.hash），块内 ORDER BY sort，
+// 同 normKey 多候选"先到先得"。块间序不变，仅 7 策展组组内序改为首次出现序（设计 §9 偏离）。
 if (!existsSync(GAME_DB_PATH)) {
   console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-lexicon`)
   process.exit(1)
@@ -249,9 +250,7 @@ if (!existsSync(GAME_DB_PATH)) {
 const enToStat = new Map()
 {
   const dbo = new DatabaseSync(GAME_DB_PATH, { readOnly: true })
-  for (const r of dbo
-    .prepare("SELECT prefix || '.' || hash AS id, text_en FROM stat_group_map ORDER BY sort")
-    .all()) {
+  for (const r of dbo.prepare(statStreamSql()).all()) {
     const k = normKey(r.text_en)
     if (k && !enToStat.has(k)) enToStat.set(k, r.id)
   }

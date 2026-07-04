@@ -131,6 +131,53 @@ describe('CraftSimView 选择 + 方案', () => {
   })
 })
 
+describe('方案步骤通货 chip + 游戏内表述 tooltip', () => {
+  const solveWandPlan = async (lang: 'cn' | 'en' | 'tw'): Promise<HTMLElement> => {
+    const { container } = render(<CraftSimView lang={lang} />)
+    pickBase(container, 'Wand')
+    fireEvent.click(prefixRows(container)[0])
+    fireEvent.click(container.querySelector('[data-action="compute-mdp"]') as HTMLButtonElement)
+    await new Promise((r) => setTimeout(r, 800))
+    return container
+  }
+
+  it('步骤标题渲染通货 chip：图标 + 名字（图标缺失时降级为纯名字）', async () => {
+    const container = await solveWandPlan('cn')
+    const chips = container.querySelectorAll('.cs2-mstep-title .cs2-cur-chip')
+    expect(chips.length).toBeGreaterThanOrEqual(1)
+    // 每个 chip 都有名字；图标视命中而定（缺失即无 img，降级不报错）
+    chips.forEach((chip) => {
+      expect(chip.querySelector('.cs2-cur-chip-name')?.textContent).toBeTruthy()
+    })
+    // 至少一个 chip 命中官方图标（Wand 起手基础通货必有图标）
+    expect(container.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-icon').length).toBeGreaterThanOrEqual(1)
+  })
+
+  it('chip tooltip 含游戏内表述行；三语切换名字随语言变化', async () => {
+    const cn = await solveWandPlan('cn')
+    // 至少一个 chip 的 tooltip 有游戏内表述（cs2-tip-desc）
+    const descs = cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-desc')
+    expect(descs.length).toBeGreaterThanOrEqual(1)
+    expect(Array.from(descs).some((d) => (d.textContent ?? '').includes('游戏内表述'))).toBe(true)
+    cleanup()
+    const en = await solveWandPlan('en')
+    const enDescs = en.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-desc')
+    expect(Array.from(enDescs).some((d) => (d.textContent ?? '').includes('In-game effect'))).toBe(true)
+  })
+
+  it('chip 名字按语言本地化（cn 中文 / en 英文）', async () => {
+    const cn = await solveWandPlan('cn')
+    const cnNames = Array.from(cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-name')).map((n) => n.textContent)
+    // 存在中文通货名（含 CJK 字符）
+    expect(cnNames.some((n) => /[一-鿿]/.test(n ?? ''))).toBe(true)
+    cleanup()
+    const en = await solveWandPlan('en')
+    const enNames = Array.from(en.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-name')).map((n) => n.textContent)
+    // 英文名不含 CJK
+    expect(enNames.every((n) => !/[一-鿿]/.test(n ?? ''))).toBe(true)
+  })
+})
+
 describe('无权重数据类目(匕首等 poe2db 全占位)', () => {
   it('匕首:权重列为空(等权重求解);法杖:仍显示权重数字', () => {
     const { container } = render(<CraftSimView lang="cn" />)

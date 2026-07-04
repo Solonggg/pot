@@ -1,25 +1,26 @@
 /**
- * game.db 单库 Schema v2（词缀 stat 去前缀归一存储 · 设计 §3）
- * 词库域 + 做装域全部表、索引、CHECK、WITHOUT ROWID、PRAGMA user_version=2。
+ * game.db 单库 Schema v3（词缀 stat 归属布尔字段化 · 设计 §9）
+ * 词库域 + 做装域全部表、索引、CHECK、WITHOUT ROWID、PRAGMA user_version=3。
  * build-lexicon 首次建库时执行 SCHEMA_SQL（含词库域）；build-craft 复用同库写做装域。
  *
- * v2：旧 stat 表（8054 行 = 前缀.核心hash，三语全文按前缀冗余）拆为 stat_base + stat_group_map，
- * 三语文本按核心 hash 只存一份；stat_tag 改挂 hash（tag 集跨前缀 100% 一致已实证）。
- * craft_mod.stat_id 等保持完整前缀 id 软引用不变（craft 域零改动）。
+ * v2→v3：前缀归属不再按行存（旧 stat_group_map 8054 行删除），改为 stat_base 上的
+ * 10 个 in_<prefix> 布尔列。同一 (hash,text_en,translated) 词缀被多前缀归属时合并为一行，
+ * 命中的前缀各置对应 in_* = 1。三语文本仍按核心 hash 只存一份（4959 行）；
+ * stat_tag 挂 hash（跨前缀一致已实证）。craft_mod.stat_id 等保持完整前缀 id 软引用不变。
  *
- * 与设计 §3 DDL 的两处必要偏离（数据事实所迫，否则金标逐字节还原与 stat_base=4959 对账均不可达）：
- * 1. stat_base 主键增加 translated 0/1 维度——官方源同一 (hash, text_en) 同时存在
- *    "有译文"与"无译文(NULL)"两种变体（1171 组，分属不同前缀），而 SQLite WITHOUT ROWID
- *    主键列隐含 NOT NULL，PK (hash, text_en) 会把 4959 个 distinct(hash, 三语文本) 元组
- *    折叠为 3788 行并丢失 null 变体归属；加 translated 后行数恰为 4959。
- * 2. stat_group_map 增加 prefix 列——id 前缀与 group 字段是双射而非恒等
- *    （rune 前缀 523 行的 group 字段为 augment），仅存 group_id 无法同时还原
- *    原始 id 前缀与 group 字段两者。
+ * 运行时 lexicon.stats 重建：固定块序 [pseudo,explicit,implicit,fractured,crafted,enchant,
+ * rune,desecrated,sanctum,skill] 逐前缀 WHERE in_<prefix>=1 ORDER BY sort，id=前缀.hash，
+ * 组 label 经 rune→augment 映射（其余恒等）。7 个策展序组（implicit/fractured/crafted/
+ * enchant/rune/desecrated/sanctum）组内排列由官方策展序变为首次出现序（sort）——
+ * 只影响搜索建议同分并列项顺序，无语义（设计 §9 已定案偏离，见验收核验脚本）。
+ *
+ * 与设计 §9 DDL 一致的必要维度：stat_base 主键含 translated 0/1——官方源同一 (hash,text_en)
+ * 同时存在"有译文"与"无译文(NULL)"两种变体，PK (hash,text_en) 会丢行；加 translated 后行数恰 4959。
  * author: wangjie
  */
 
 export const SCHEMA_SQL = `
-PRAGMA user_version = 2;
+PRAGMA user_version = 3;
 
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 
@@ -30,28 +31,26 @@ CREATE TABLE stat_group (
   name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
 ) WITHOUT ROWID;
 
--- 词缀本体：三语只存一份（translated 维度见文件头注偏离 1）
+-- 词缀本体：三语只存一份；前缀归属为布尔列（v3，见文件头注）。
+-- translated 维度：同一 (hash,text_en) 存在有译文/无译文两种变体，入主键保 4959 行不丢。
 CREATE TABLE stat_base (
   hash       TEXT NOT NULL,          -- 去前缀核心 id（stat_363924732 / pseudo_total_…）
   text_en    TEXT NOT NULL,
-  text_cn    TEXT, text_tw TEXT,     -- translated=0 时恒为 NULL
   translated INTEGER NOT NULL CHECK (translated IN (0,1)),
-  sort       INTEGER NOT NULL,       -- 首次出现的官方序（重组排序辅助）
+  text_cn    TEXT, text_tw TEXT,     -- translated=0 时恒为 NULL
+  sort       INTEGER NOT NULL,       -- 首次出现的官方序（组内重建序）
+  in_pseudo     INTEGER NOT NULL DEFAULT 0,   -- 伪属性
+  in_explicit   INTEGER NOT NULL DEFAULT 0,   -- 随机词缀
+  in_implicit   INTEGER NOT NULL DEFAULT 0,   -- 固定词缀
+  in_fractured  INTEGER NOT NULL DEFAULT 0,   -- 可破裂
+  in_crafted    INTEGER NOT NULL DEFAULT 0,   -- 可工艺
+  in_enchant    INTEGER NOT NULL DEFAULT 0,   -- 附魔
+  in_rune       INTEGER NOT NULL DEFAULT 0,   -- 符文（组 label=augment）
+  in_desecrated INTEGER NOT NULL DEFAULT 0,
+  in_sanctum    INTEGER NOT NULL DEFAULT 0,
+  in_skill      INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (hash, text_en, translated)
 ) WITHOUT ROWID;
-
--- 前缀归属关系（皮包骨，保留全量成员保真；prefix 列见文件头注偏离 2）
-CREATE TABLE stat_group_map (
-  group_id   TEXT NOT NULL REFERENCES stat_group(id),
-  prefix     TEXT NOT NULL,          -- 原始 id 前缀（仅 rune 前缀 ≠ group_id=augment）
-  hash       TEXT NOT NULL,
-  text_en    TEXT NOT NULL,
-  translated INTEGER NOT NULL,
-  sort       INTEGER NOT NULL,       -- 官方 stats 数组原始序（重组顺序的唯一依据）
-  PRIMARY KEY (group_id, hash, text_en),
-  FOREIGN KEY (hash, text_en, translated) REFERENCES stat_base(hash, text_en, translated)
-) WITHOUT ROWID;
-CREATE INDEX idx_sgm_hash ON stat_group_map(hash, text_en);
 
 -- stat_tag 改挂核心 hash（跨前缀一致已实证）
 CREATE TABLE stat_tag (
@@ -82,6 +81,16 @@ CREATE TABLE currency_alias (
   name_en TEXT PRIMARY KEY,
   name_cn TEXT, name_tw TEXT,
   source  TEXT NOT NULL
+) WITHOUT ROWID;
+
+-- 通货游戏内表述（poe2db/poe2wiki 官方 tooltip 原文，三语）
+-- 来源：src/shared/craft-data 六文件的 poe2db_effect_en/cn/tw；无 effect 的条目不入表
+CREATE TABLE currency_effect (
+  name_en   TEXT PRIMARY KEY,
+  effect_en TEXT,
+  effect_cn TEXT,
+  effect_tw TEXT,
+  source    TEXT NOT NULL
 ) WITHOUT ROWID;
 
 CREATE TABLE filter (
@@ -183,6 +192,36 @@ CREATE TABLE craft_tag (
   PRIMARY KEY (kind, key, tag)
 ) WITHOUT ROWID;
 `
+
+/**
+ * stat 前缀固定块序（官方 stats 数组连续块顺序，已实证 sort 区间互不交叠）。
+ * 前缀 → 组 label 映射除 rune→augment 外恒等。v3 重建 lexicon.stats 与管线 en→id/模板
+ * 关联流均按此块序逐前缀 WHERE in_<prefix>=1 ORDER BY sort 拼接，三方一致。
+ */
+export const STAT_PREFIX_ORDER = [
+  'pseudo', 'explicit', 'implicit', 'fractured', 'crafted',
+  'enchant', 'rune', 'desecrated', 'sanctum', 'skill'
+]
+/** 前缀 → 组 id（仅 rune→augment，其余恒等） */
+export const PREFIX_GROUP = { rune: 'augment' }
+const IN_COL = (p) => 'in_' + p
+
+/**
+ * v3 stat 有序流 SQL：按固定块序逐前缀 UNION ALL，每段 WHERE in_<prefix>=1 ORDER BY sort。
+ * 输出列：id(前缀.hash)、group_id、text_en、text_tw、text_cn、hash、translated。
+ * blockNo 保证块间顺序（pseudo=0…skill=9），块内 ORDER BY sort。
+ * @returns {string} 完整 SELECT SQL
+ */
+export function statStreamSql() {
+  const parts = STAT_PREFIX_ORDER.map((p, i) => {
+    const gid = PREFIX_GROUP[p] ?? p
+    return `SELECT ${i} AS block_no, sort,
+      '${p}' || '.' || hash AS id, '${gid}' AS group_id,
+      text_en, text_tw, text_cn, hash, translated
+    FROM stat_base WHERE ${IN_COL(p)} = 1`
+  })
+  return parts.join('\nUNION ALL\n') + '\nORDER BY block_no, sort'
+}
 
 /** 做装域表名（build-craft 事务内先清空再重写，避免残留；子表在前 craft_class 殿后，FK 开启下删除不违约） */
 export const CRAFT_TABLES = [

@@ -19,7 +19,9 @@ import type {
   CraftExclusions,
   CraftTags,
   CraftFamilyLabels,
-  CraftCurrencyAlias
+  CraftCurrencyAlias,
+  CraftCurrencyEffects,
+  CraftCurrencyImages
 } from '@shared/gamedb/types'
 
 
@@ -40,6 +42,14 @@ let craftTags: CraftTags = { byStat: {}, byFamily: {} }
 let familyLabels: CraftFamilyLabels = {}
 /** 通货英文名 → 三语（合并入库 currency_alias，含 lexicon 通货 + craft-data + 手工补充） */
 let curIdx: CraftCurrencyAlias = {}
+/** 通货英文名 → 游戏内表述三语（currency_effect） */
+let curEffects: CraftCurrencyEffects = {}
+/** 通货英文名 → 官方图标相对路径（currency 表） */
+let curImages: CraftCurrencyImages = {}
+/** 归一化基名 → 图标路径（去 Lesser/Greater/Perfect 前缀与括号注记后二次匹配用） */
+let curImageByBase = new Map<string, string>()
+/** 归一化基名 → effect 三语（effect 精确 miss 后按基名回退用） */
+let curEffectByBase = new Map<string, CraftCurrencyEffects[string]>()
 
 /** 注入做装数据（main 经 IPC 传入的 GameData.craft）；App 挂载前调用（须在 initLexicon 之后） */
 export function initCraft(data: CraftData): void {
@@ -70,6 +80,21 @@ export function initCraft(data: CraftData): void {
   familyLabels = data.familyLabels
   // 通货显示名统一查 alias 表（已合并 lexicon 通货 + craft-data + manual）
   curIdx = data.currencyAlias
+  // 通货图标/游戏内表述索引（做装方案 chip + tip）
+  curEffects = data.currencyEffects
+  curImages = data.currencyImages
+  // 归一化基名回退索引：把每个库内条目按基名建索引（含 base===en 者），使去档位/去括号后的
+  // 发射名（如 "Greater Essence of the Body" → "Essence of the Body"）能命中原始条目；先到先得。
+  curImageByBase = new Map()
+  for (const [en, image] of Object.entries(curImages)) {
+    const base = currencyBaseName(en)
+    if (base && !curImageByBase.has(base)) curImageByBase.set(base, image)
+  }
+  curEffectByBase = new Map()
+  for (const [en, eff] of Object.entries(curEffects)) {
+    const base = currencyBaseName(en)
+    if (base && !curEffectByBase.has(base)) curEffectByBase.set(base, eff)
+  }
 
   // WEAPON/ARMOUR 集合依赖 CRAFT_GROUPS，重算
   WEAPON_CODES = new Set([
@@ -213,6 +238,32 @@ export function currencyName(en: string, lang: DisplayLang, fallback = true): st
   const e = curIdx[en]
   if (!e) return fallback ? en : ''
   return lang === 'en' ? en : lang === 'tw' ? (e.tw ?? en) : (e.cn ?? en)
+}
+
+/**
+ * 归一化通货基名：去 Lesser/Greater/Perfect 档位前缀与括号注记，供 effect/图标二次回退匹配。
+ * 如 "Greater Essence of the Body" → "Essence of the Body"、"Fractured Base (with target mod)" → "Fractured Base"。
+ */
+export function currencyBaseName(en: string): string {
+  return en
+    .replace(/^(Lesser|Greater|Perfect|Advanced|Grand|Prime)\s+/i, '') // 档位/等级前缀
+    .replace(/\s*\([^)]*\)\s*$/, '') // 尾部括号注记
+    .trim()
+}
+
+/** 通货元信息：图标 URL（精确匹配，miss=undefined 优雅降级）+ 游戏内表述三语（精确→归一化基名回退，miss=null） */
+export interface CurrencyMeta {
+  /** web.poecdn.com 相对路径（精确命中 currency 表 image；归一化基名回退），miss=undefined 不显示图标 */
+  image?: string
+  /** 游戏内表述三语（effect 精确→基名回退），miss=null 只显名字 */
+  effect?: CraftCurrencyEffects[string]
+}
+
+/** 做装方案通货 chip 元信息：图标精确匹配、effect 精确→归一化基名回退 */
+export function currencyMeta(en: string): CurrencyMeta {
+  const image = curImages[en] ?? curImageByBase.get(currencyBaseName(en))
+  const effect = curEffects[en] ?? curEffectByBase.get(currencyBaseName(en))
+  return { image, effect }
 }
 
 // ---- 基底类别 → 做装标签（供 solver 终调按基底选磨刀石/护甲片/催化剂） ----

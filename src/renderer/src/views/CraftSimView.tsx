@@ -6,9 +6,10 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, familyTitle, currencyName, modText, type CraftClass, type CraftMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, familyTitle, currencyName, currencyMeta, modText, type CraftClass, type CraftMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
+import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import {
   analyzeTargets, craftFeasibility, mdpCostItems,
@@ -99,6 +100,35 @@ function buildStart(code: string, itemLevel: number, existing: CraftAffixInstanc
 }
 
 const ILVL_PRESETS = [70, 75, 80, 81, 82]
+
+const CDN = 'https://web.poecdn.com'
+
+/**
+ * 通货 chip：图标 + 当前语言通货名（×n 可选）；hover（图标或名字）弹自定义 tooltip
+ * （通货名 + 游戏内表述，当前语言 en 回退；无 effect 只显名字）。
+ * 图标精确匹配 currencyMeta，缺失优雅降级（不显示图标）；tooltip 纯 CSS，不用原生 title。
+ */
+function CurrencyChip({ en, count, lang, noTip }: { en: string; count?: number; lang: DisplayLang; noTip?: boolean }): JSX.Element {
+  const meta = currencyMeta(en)
+  const name = currencyName(en, lang)
+  const src = meta.image ? iconSrc(CDN + meta.image) : undefined
+  const eff = meta.effect
+  const effText = eff ? (lang === 'tw' ? eff.tw : lang === 'cn' ? eff.cn : eff.en) ?? eff.en : null
+  const showCount = count != null && count > 1.05
+  return (
+    <span className={`cs2-cur-chip${noTip ? ' no-tip' : ''}`}>
+      {src && <img className="cs2-cur-chip-icon" src={src} alt="" loading="lazy" />}
+      <span className="cs2-cur-chip-name">{name}</span>
+      {showCount && <span className="cs2-cur-chip-x">×{count!.toFixed(1)}</span>}
+      {!noTip && (
+        <span className="cs2-tip cs2-cur-chip-tip">
+          <span className="cs2-tip-title">{name}</span>
+          {effText && <span className="cs2-tip-desc">{t('craftsim.gameEffect', lang)}: {effText}</span>}
+        </span>
+      )}
+    </span>
+  )
+}
 
 // 模块级暂存：离开"模拟做装"再回来时保留已选基底/类别/物等/目标（组件卸载不丢）
 const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[] } =
@@ -219,9 +249,17 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     w.postMessage({ state: startState, targets, pools })
   }
   // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
-  const actionTitle = (a: MdpAction): string => !pools ? '' : mdpCostItems(a, targets, pools, code ?? '')
-    .map((it) => currencyName(it.currency, lang) + (it.count > 1.05 ? ` ×${it.count.toFixed(1)}` : ''))
-    .join(' + ')
+  // 逐 cost item 渲染 chip：图标 + 当前语言通货名 ×n，hover 弹自定义 tooltip（通货名 + 游戏内表述）
+  const actionChips = (a: MdpAction): JSX.Element => !pools ? <></> : (
+    <>
+      {mdpCostItems(a, targets, pools, code ?? '').map((it, i) => (
+        <span key={i} className="cs2-cur-chips-item">
+          {i > 0 && <span className="cs2-cur-plus">+</span>}
+          <CurrencyChip en={it.currency} count={it.count} lang={lang} />
+        </span>
+      ))}
+    </>
+  )
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
@@ -246,7 +284,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
             {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
-              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m, lang) : ''}{et ? ' · ' + currencyName(et, lang) : ''}</span></div>
+              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m, lang) : ''}{et && <> · <CurrencyChip en={et} lang={lang} noTip /></>}</span></div>
             ) })}
           </div>
         </div>
@@ -377,7 +415,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                             <div className="cs2-mstep-head">
                               <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
                               {s.action.gen && <i className={`cs2-step-side ${s.action.gen}`}>{t(s.action.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
-                              <span className="cs2-mstep-title">{actionTitle(s.action)}</span>
+                              <span className="cs2-mstep-title">{actionChips(s.action)}</span>
                               <span className={`cs2-mstep-odds${s.forwardProb >= 0.999 ? ' certain' : ''}`}>{s.forwardProb >= 0.999 ? t('craftsim.certain', lang) : `${Math.round(s.forwardProb * 100)}%`}</span>
                             </div>
                           </div>

@@ -58,12 +58,13 @@ const EXTRA_CUR_MANUAL = {
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {object} lexiconObj  lexicon.json 同形状对象
  * @param {Record<string,{cn:string,tw:string}>} craftCurrencyNames  craft-data currencyNames（source=craft-data）
+ * @param {Record<string,{en:string|null,cn:string|null,tw:string|null,source:string}>} craftCurrencyEffects  craft-data 通货游戏内表述
  * @returns {object} 统计摘要
  */
-export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}) {
+export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}, craftCurrencyEffects = {}) {
   db.exec(SCHEMA_SQL)
 
-  const stat = { statGroups: 0, statBase: 0, statGroupMap: 0, statTags: 0, items: 0, currencies: 0, filters: 0, filterOptions: 0, leagues: 0, alias: 0 }
+  const stat = { statGroups: 0, statBase: 0, statTags: 0, items: 0, currencies: 0, filters: 0, filterOptions: 0, leagues: 0, alias: 0, effects: 0 }
 
   db.exec('BEGIN')
 
@@ -89,28 +90,37 @@ export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}) {
     }
   }
 
-  // ---- stat_base + stat_group_map + stat_tag（写入前拆分归一，Schema v2）----
-  // 每行 id = 前缀.核心hash：剥前缀后三语文本按 (hash, text_en, translated) 只存一份（stat_base，
-  // INSERT OR IGNORE 去冗余；同键元组三语必同，已实证 0 冲突），前缀归属进 stat_group_map
-  // （全量 8054 行保真，sort=官方原始序，重组顺序唯一依据）；tag 挂核心 hash（跨前缀一致）。
+  // ---- stat_base（归属布尔列透视）+ stat_tag（Schema v3）----
+  // 每行 id = 前缀.核心hash：剥前缀后同 (hash, text_en, translated) 只存一份 stat_base 行，
+  // 命中的前缀置 in_<prefix>=1（多前缀归属合并到同一行）；sort=首次出现的官方序（组内重建序）；
+  // tag 挂核心 hash（跨前缀一致已实证）。旧 stat_group_map 逐前缀行已废除。
+  const IN_COLS = {
+    pseudo: 'in_pseudo', explicit: 'in_explicit', implicit: 'in_implicit', fractured: 'in_fractured',
+    crafted: 'in_crafted', enchant: 'in_enchant', rune: 'in_rune', desecrated: 'in_desecrated',
+    sanctum: 'in_sanctum', skill: 'in_skill'
+  }
   const insBase = db.prepare(
-    'INSERT OR IGNORE INTO stat_base (hash, text_en, text_cn, text_tw, translated, sort) VALUES (?,?,?,?,?,?)'
+    'INSERT OR IGNORE INTO stat_base (hash, text_en, translated, text_cn, text_tw, sort) VALUES (?,?,?,?,?,?)'
   )
-  const insMap = db.prepare(
-    'INSERT INTO stat_group_map (group_id, prefix, hash, text_en, translated, sort) VALUES (?,?,?,?,?,?)'
-  )
+  // 每前缀一条置位语句（UPDATE 对应 in_<prefix> 列）——前缀集固定，预编译复用
+  const setIn = {}
+  for (const [p, col] of Object.entries(IN_COLS)) {
+    setIn[p] = db.prepare(`UPDATE stat_base SET ${col}=1 WHERE hash=? AND text_en=? AND translated=?`)
+  }
   const insTag = db.prepare('INSERT OR IGNORE INTO stat_tag (hash, tag) VALUES (?,?)')
   ;(lexiconObj.stats ?? []).forEach((r, i) => {
-    // r: [id, group, en, tw, cn, tags]
-    const [id, group, en, tw, cn, tags] = r
+    // r: [id, group, en, tw, cn, tags]；id = 前缀.hash（无点=无前缀）
+    const [id, , en, tw, cn, tags] = r
     const dot = id.indexOf('.')
     const prefix = dot >= 0 ? id.slice(0, dot) : ''
     const hash = dot >= 0 ? id.slice(dot + 1) : id
     const translated = tw != null || cn != null ? 1 : 0
-    const info = insBase.run(hash, en, cn ?? null, tw ?? null, translated, i)
+    // 首次出现即建行（sort=i 记首次出现序）；重复出现仅置位归属列
+    const info = insBase.run(hash, en, translated, cn ?? null, tw ?? null, i)
     if (info.changes) stat.statBase++
-    insMap.run(group, prefix, hash, en, translated, i)
-    stat.statGroupMap++
+    const setter = setIn[prefix]
+    if (setter) setter.run(hash, en, translated)
+    else if (prefix) throw new Error(`未知 stat 前缀 "${prefix}"（id=${id}）——请补充 IN_COLS`)
     for (const t of tags ?? []) {
       const tinfo = insTag.run(hash, t)
       if (tinfo.changes) stat.statTags++
@@ -176,11 +186,18 @@ export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}) {
   }
   stat.alias = db.prepare('SELECT COUNT(*) c FROM currency_alias').get().c
 
+  // ---- currency_effect（craft-data 六文件 poe2db_effect_*，无 effect 条目已在 loader 跳过）----
+  const insEffect = db.prepare('INSERT OR IGNORE INTO currency_effect (name_en, effect_en, effect_cn, effect_tw, source) VALUES (?,?,?,?,?)')
+  for (const [en, v] of Object.entries(craftCurrencyEffects)) {
+    const info = insEffect.run(en, v.en ?? null, v.cn ?? null, v.tw ?? null, v.source ?? 'craft-data')
+    if (info.changes) stat.effects++
+  }
+
   // ---- meta ----
   const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)')
   insMeta.run('lexicon_version', lexiconObj.version ?? '')
   insMeta.run('lexicon_built_at', new Date().toISOString())
-  insMeta.run('schema_note', 'v2 去前缀归一：stat_base(hash,text_en,translated) + stat_group_map；三语 *_en/_cn/_tw；详见 pipeline/lib/schema.mjs')
+  insMeta.run('schema_note', 'v3 归属布尔字段化：stat_base(hash,text_en,translated) + in_<prefix> 布尔列；stat_group_map 已删除；三语 *_en/_cn/_tw；详见 pipeline/lib/schema.mjs')
 
   db.exec('COMMIT')
   return stat

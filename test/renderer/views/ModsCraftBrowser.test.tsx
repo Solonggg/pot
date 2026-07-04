@@ -103,3 +103,29 @@ describe('ModsCraftBrowser 块标题 + ilvl 过滤', () => {
     }
   })
 })
+
+describe('左栏分组顺序与标签（设计 §11）', () => {
+  it('组标签按需求顺序渲染：单手武器→副手→双手武器→防具→饰品→珠宝→药剂→换界石·碑牌', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    const labels = [...container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
+    expect(labels).toEqual([
+      '单手武器', '副手', '双手武器', '防具', '饰品', '珠宝', '药剂', '换界石·碑牌'
+    ])
+  })
+
+  it('繁体组标签正确（防具/換界石·碑牌）', () => {
+    const { container } = render(<ModsCraftBrowser lang="tw" />)
+    const labels = [...container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
+    expect(labels).toEqual([
+      '單手武器', '副手', '雙手武器', '防具', '飾品', '珠寶', '藥劑', '換界石·碑牌'
+    ])
+  })
+
+  it('英文组标签语义翻译（Armour / Waystones & Tablets）', () => {
+    const { container } = render(<ModsCraftBrowser lang="en" />)
+    const labels = [...container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
+    expect(labels).toEqual([
+      '1H Weapons', 'Off-hand', '2H Weapons', 'Armour', 'Accessories', 'Jewels', 'Flasks', 'Waystones & Tablets'
+    ])
+  })
+})

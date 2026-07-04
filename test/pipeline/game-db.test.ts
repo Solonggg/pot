@@ -1,7 +1,7 @@
 /**
- * game.db 持久单测（游戏数据 SQLite 化 · 第一阶段验收 3；Schema v2 去前缀归一对账）
- * 用 node:sqlite 打开 resources/game.db，断言表齐全/行数>0、user_version=2、
- * stat_base=4959 / stat_group_map=8054 / stat_tag=5467 精确对账、翻译覆盖率、
+ * game.db 持久单测（Schema v3 归属布尔字段化对账 · 设计 §9）
+ * 用 node:sqlite 打开 resources/game.db，断言表齐全/行数>0、user_version=3、
+ * stat_base=4959 / 各 in_* 求和对齐组行数（合计 8054） / stat_tag=5467 精确对账、翻译覆盖率、
  * 已知词缀精确值、家族标题、currency_alias manual 覆盖。
  * author: wangjie
  */
@@ -18,13 +18,20 @@ afterAll(() => { db.close() })
 const count = (t: string): number => (db.prepare(`SELECT COUNT(*) c FROM ${t}`).get() as { c: number }).c
 
 const EXPECTED_TABLES = [
-  'meta', 'stat_group', 'stat_base', 'stat_group_map', 'stat_tag', 'item', 'currency', 'currency_alias',
+  'meta', 'stat_group', 'stat_base', 'stat_tag', 'item', 'currency', 'currency_alias', 'currency_effect',
   'filter', 'filter_option', 'league',
   'craft_class', 'craft_mod', 'craft_essence', 'craft_socketable',
   'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag'
 ]
 
-describe('game.db 结构与行数（Schema v2 去前缀归一）', () => {
+// 各前缀归属布尔列求和 = 组行数（旧 stat_group_map 各组行数透视）
+const IN_COL_COUNTS: Record<string, number> = {
+  in_pseudo: 36, in_explicit: 3075, in_implicit: 182, in_fractured: 1173, in_crafted: 1019,
+  in_enchant: 999, in_rune: 523, in_desecrated: 753, in_sanctum: 164, in_skill: 130
+}
+const sumCol = (c: string): number => (db.prepare(`SELECT SUM(${c}) s FROM stat_base`).get() as { s: number }).s ?? 0
+
+describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
   it('全部预期表存在且行数 > 0', () => {
     const existing = new Set(
       (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
@@ -35,32 +42,38 @@ describe('game.db 结构与行数（Schema v2 去前缀归一）', () => {
     }
   })
 
-  it('user_version = 2', () => {
+  it('stat_group_map 表已删除', () => {
+    const existing = new Set(
+      (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
+    )
+    expect(existing.has('stat_group_map')).toBe(false)
+  })
+
+  it('user_version = 3', () => {
     const r = db.prepare('PRAGMA user_version').get() as { user_version: number }
-    expect(r.user_version).toBe(2)
+    expect(r.user_version).toBe(3)
   })
 
   it('stat_base = 4959（distinct(hash, text_en, translated) 三语只存一份）', () => {
     expect(count('stat_base')).toBe(4959)
   })
 
-  it('stat_group_map = 8054（旧 stat 表全量成员保真）', () => {
-    expect(count('stat_group_map')).toBe(8054)
+  it('各 in_<prefix> 列求和对齐组行数（合计 8054）', () => {
+    let sum = 0
+    for (const [col, exp] of Object.entries(IN_COL_COUNTS)) {
+      const v = sumCol(col)
+      expect(v, `${col} 求和`).toBe(exp)
+      sum += v
+    }
+    expect(sum, '全部 in_* 求和').toBe(8054)
   })
 
   it('stat_tag = 5467（挂核心 hash 去重后）', () => {
     expect(count('stat_tag')).toBe(5467)
   })
 
-  it('rune 前缀行保留 prefix 与 group_id 双字段（rune ↔ augment 双射非恒等）', () => {
-    const r = db
-      .prepare("SELECT COUNT(*) c FROM stat_group_map WHERE prefix='rune' AND group_id='augment'")
-      .get() as { c: number }
-    expect(r.c).toBe(523)
-    const mixed = db
-      .prepare("SELECT COUNT(*) c FROM stat_group_map WHERE prefix <> group_id AND prefix <> 'rune'")
-      .get() as { c: number }
-    expect(mixed.c).toBe(0)
+  it('rune 归属行组 label = augment（rune ↔ augment 双射非恒等，其余前缀恒等）', () => {
+    expect(sumCol('in_rune')).toBe(523)
   })
 
   it('外键完好（foreign_key_check 干净）', () => {

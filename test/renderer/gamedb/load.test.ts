@@ -28,27 +28,34 @@ describe('GameData 词库区块形状', () => {
     expect(data.lexicon.stats.length).toBe(8054)
   })
 
-  it('stats 重组行与改造前金标逐字节一致（首/末行 + 关键抽样）', () => {
+  it('稳定组（pseudo/explicit/skill）行与金标逐字节一致（v3 块内序不变）', () => {
     const s = data.lexicon.stats
-    // 首行（多 tags）
+    // 首行 pseudo（稳定组，位置不变）
     expect(s[0]).toEqual([
       'pseudo.pseudo_total_cold_resistance', 'pseudo', '+#% total to Cold Resistance',
       '+#% 冰冷抗性', '+#% 冰冷抗性', ['cold', 'resistance']
     ])
-    // 末行
+    // 末行 skill（稳定组，位置不变）
     expect(s[8053]).toEqual([
       'skill.fireball', 'skill', 'Grants Skill: Level # Fireball',
       '賦予技能: 等級 # 火球', '赋予技能: 等级 # 火球', ['fire']
     ])
-    // rune 前缀行：id 前缀 rune 而 group=augment（stat_group_map.prefix 列还原）
-    expect(s[6484]).toEqual([
-      'rune.stat_2280525771', 'augment', 'Bonded: # to maximum Life',
-      '命定: #最大生命', '命定: #最大生命', ['life']
-    ])
-    // null 变体行：同 (hash, text_en) 他前缀有译文，本行原始即 NULL（translated 维度还原，不得串译）
+    // null 变体行：explicit 稳定组，同 (hash, text_en) 他前缀有译文，本行原始即 NULL（translated 维度还原，不得串译）
     expect(s[2118]).toEqual([
       'explicit.stat_1879206848', 'explicit', '#% increased effect of Fully Broken Armour',
       null, null, ['defences']
+    ])
+  })
+
+  it('rune 归属行 group label = augment（前缀 rune → 组 augment 映射，集合保真）', () => {
+    // v3：策展组组内序改为首次出现序（设计 §9 偏离），故按成员集合而非位置断言。
+    const rune = data.lexicon.stats.filter((r) => r[0].startsWith('rune.'))
+    expect(rune.length).toBe(523)
+    expect(rune.every((r) => r[1] === 'augment')).toBe(true)
+    const bonded = rune.find((r) => r[0] === 'rune.stat_2280525771')
+    expect(bonded).toEqual([
+      'rune.stat_2280525771', 'augment', 'Bonded: # to maximum Life',
+      '命定: #最大生命', '命定: #最大生命', ['life']
     ])
   })
 
@@ -112,5 +119,29 @@ describe('GameData 做装区块形状', () => {
     expect(data.craft.exclusions.length).toBeGreaterThan(0)
     expect(Object.keys(data.craft.currencyAlias).length).toBeGreaterThan(0)
     expect(data.craft.familyLabels['LocalAttributeRequirements']).toEqual({ cn: '降低属性需求', tw: '降低屬性需求' })
+  })
+
+  it('currencyEffects 三语形状（poe2db 游戏内表述）', () => {
+    const eff = data.craft.currencyEffects
+    expect(Object.keys(eff).length).toBeGreaterThan(0)
+    // 每条为 { en, cn, tw }（可空）
+    const some = eff['Chaos Orb']
+    expect(some).toBeTruthy()
+    expect(some).toHaveProperty('en')
+    expect(some).toHaveProperty('cn')
+    expect(some).toHaveProperty('tw')
+    // 至少一条中文表述非空
+    expect(Object.values(eff).some((e) => e.cn)).toBe(true)
+  })
+
+  it('currencyImages 为 name_en → 相对图标路径', () => {
+    const img = data.craft.currencyImages
+    expect(Object.keys(img).length).toBeGreaterThan(0)
+    // 值为 web.poecdn.com 相对路径（以 / 开头，非全 URL）
+    const v = Object.values(img)[0]
+    expect(typeof v).toBe('string')
+    expect(v.startsWith('/')).toBe(true)
+    // 一个确定存在的通货有图标
+    expect(img['Exalted Orb']).toBeTruthy()
   })
 })

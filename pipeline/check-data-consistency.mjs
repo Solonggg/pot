@@ -1,8 +1,8 @@
 /**
- * game.db 健康检查（游戏数据 SQLite 化 · 设计 §4）——替代旧双副本 MD5 校验。
+ * game.db 健康检查（游戏数据 SQLite 化 · 设计 §4；v3 归属布尔字段化 · 设计 §9）——替代旧双副本 MD5 校验。
  * 校验项：
- *   0. PRAGMA user_version = 2（Schema v2 去前缀归一）；
- *   1. 全部预期表存在且行数 > 0；stat_base=4959 / stat_group_map=8054 精确对账；
+ *   0. PRAGMA user_version = 3（Schema v3 归属布尔字段化）；
+ *   1. 全部预期表存在且行数 > 0；stat_base=4959 精确对账；各 in_* 列求和对齐组行数（合计 8054）；
  *   2. PRAGMA foreign_key_check 干净（无外键违规）；
  *   3. craft_mod text_cn 覆盖率阈值（低于即失败，退出码 1）。
  * 任一失败以非零码中断（打包前 check:data）。
@@ -17,15 +17,20 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DB_PATH = join(ROOT, 'resources/game.db')
 
 const EXPECTED_TABLES = [
-  'meta', 'stat_group', 'stat_base', 'stat_group_map', 'stat_tag', 'item', 'currency', 'currency_alias',
+  'meta', 'stat_group', 'stat_base', 'stat_tag', 'item', 'currency', 'currency_alias', 'currency_effect',
   'filter', 'filter_option', 'league',
   'craft_class', 'craft_mod', 'craft_essence', 'craft_socketable',
   'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag'
 ]
-// Schema v2 去前缀归一精确对账（词缀打通设计 §3 验收 2）：
-// stat_base = distinct(hash, text_en, translated) = 4959；stat_group_map = 旧 stat 全量 8054 行。
-const EXACT_COUNTS = { stat_base: 4959, stat_group_map: 8054 }
-const EXPECTED_USER_VERSION = 2
+// Schema v3 归属布尔字段化精确对账（设计 §9 验收）：
+// stat_base = distinct(hash, text_en, translated) = 4959；各 in_<prefix> 列求和 = 组行数（合计 8054）。
+const EXACT_COUNTS = { stat_base: 4959 }
+// 各前缀归属布尔列求和须对齐组行数（旧 stat_group_map 各组 8054 行透视而来）
+const IN_COL_COUNTS = {
+  in_pseudo: 36, in_explicit: 3075, in_implicit: 182, in_fractured: 1173, in_crafted: 1019,
+  in_enchant: 999, in_rune: 523, in_desecrated: 753, in_sanctum: 164, in_skill: 130
+}
+const EXPECTED_USER_VERSION = 3
 // craft_mod text_cn 覆盖率下限（%）。
 // 设计 §4/验收假设 ≥95%，但金标等价核验证明预翻译与旧运行时 translateCraftText 逐字节相同，
 // 真实可译率即 93.04%（并非管线缺陷，而是官方模板对齐上限）。为保零漂移同时仍能拦截真实翻译回归，
@@ -47,7 +52,7 @@ const uv = db.prepare('PRAGMA user_version').get().user_version
 if (uv === EXPECTED_USER_VERSION) console.log(`[check-data] ✓ user_version = ${uv}`)
 else fail(`user_version = ${uv}，预期 ${EXPECTED_USER_VERSION}`)
 
-// 1. 表存在且行数 > 0；stat_base / stat_group_map 精确对账
+// 1. 表存在且行数 > 0；stat_base 精确对账（in_* 求和见 1.5）
 const existing = new Set(
   db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name)
 )
@@ -60,6 +65,19 @@ for (const t of EXPECTED_TABLES) {
     else fail(`表 ${t} 行数 ${c}，预期 ${exact}`)
   } else if (c > 0) console.log(`[check-data] ✓ ${t}: ${c} 行`)
   else fail(`表 ${t} 行数为 0`)
+}
+
+// 1.5 各 in_<prefix> 布尔列求和对齐组行数（合计须 = 8054）
+if (existing.has('stat_base')) {
+  let inSum = 0
+  for (const [col, exp] of Object.entries(IN_COL_COUNTS)) {
+    const v = db.prepare(`SELECT SUM(${col}) s FROM stat_base`).get().s ?? 0
+    inSum += v
+    if (v === exp) console.log(`[check-data] ✓ stat_base.${col} 求和 ${v}（组行数对齐）`)
+    else fail(`stat_base.${col} 求和 ${v}，预期 ${exp}`)
+  }
+  if (inSum === 8054) console.log(`[check-data] ✓ 全部 in_* 求和 ${inSum}（旧 stat 全量 8054 对齐）`)
+  else fail(`全部 in_* 求和 ${inSum}，预期 8054`)
 }
 
 // 2. 外键完好
