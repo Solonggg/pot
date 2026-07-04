@@ -413,6 +413,7 @@ const tw: Record<string, string> = {
   'craftsim.pickAffix': '可選詞綴',
   'craftsim.pickAffixHint': '點擊詞綴加為目標（默認 T1），再點 T 階按鈕改檔；「已有」標記底材當前已帶該詞綴',
   'craftsim.existing': '底材',
+  'craftsim.existingTip': '設為底材自帶詞綴',
   'craftsim.targetsTitle': '已選目標',
   'craftsim.noTargets': '未選目標',
   'craftsim.autoPlan': '自動做裝方案',

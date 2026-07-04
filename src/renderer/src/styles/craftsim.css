@@ -235,8 +235,11 @@
 .cs2-aff-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs2-aff-w { font: 10px var(--font-mono); color: var(--faint); }
 .cs2-aff-ctl { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 7px 6px 23px; }
-.cs2-have-btn { min-width: 30px; height: 20px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font-size: 10px; cursor: pointer; }
+.cs2-have-btn { min-width: 30px; height: 20px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font-size: 10px; cursor: pointer; transition: border-color .12s var(--ease), color .12s var(--ease), background .12s var(--ease); }
+/* 底材按钮 hover 态（设计 §24.2）：可感知交互，与激活蓝态区分（hover 走金线，激活走魔法蓝） */
+.cs2-have-btn:hover { border-color: var(--gold-line); color: var(--fg); background: rgba(201, 163, 92, 0.1); }
 .cs2-have-btn.active { border-color: rgba(138, 167, 255, 0.55); background: rgba(138, 167, 255, 0.14); color: var(--rarity-magic); }
+.cs2-have-btn.active:hover { border-color: rgba(138, 167, 255, 0.8); color: var(--rarity-magic); background: rgba(138, 167, 255, 0.2); }
 
 .cs2-target-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
 .cs2-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(201, 163, 92, 0.1); color: var(--fg); font-size: 11px; padding: 3px 6px; }
@@ -433,8 +436,10 @@
 .cs2-aff-tip .cs2-tip-row { align-items: center; }
 .cs2-aff-tip .cs2-tip-row span .cs2-cur-chip { vertical-align: middle; }
 .cs2-aff-tip .cs2-tip-row span .cs2-cur-chip-icon { vertical-align: middle; }
-/* 有权重数据的类目：tip 增加权重列（T阶 / 等级 / 权重 / 数值范围 四列），对齐 poe2db 弹窗 */
-.cs2-aff-tip.has-w .cs2-tip-row { grid-template-columns: 26px 30px 40px minmax(0, 1fr); }
+/* 有权重数据的类目：tip 增加权重列（T阶 / 等级 / 权重 / 数值范围 四列），对齐 poe2db 弹窗。
+   等级列 auto 内容宽左对齐紧凑、权重列 auto 内容宽右对齐紧随其后（列内不留空隙），
+   两列间仅 6px gap，肉眼「等级↔权重」逻辑相邻；数值范围列占满剩余（作者 wangjie）。 */
+.cs2-aff-tip.has-w .cs2-tip-row { grid-template-columns: 26px auto auto minmax(0, 1fr); column-gap: 6px; }
 .cs2-aff-tip .cs2-tip-w { font-style: normal; font: 10px var(--font-mono); color: var(--faint); text-align: right; }
 .cs2-aff-tip .cs2-tip-head em { color: var(--muted); font-size: 10px; font-style: normal; text-align: right; }
 
@@ -545,3 +550,13 @@
 .cs2-cur-chip.no-tip { gap: 3px; }
 .cs2-cur-chip.no-tip .cs2-cur-chip-icon { width: 14px; height: 14px; }
 .cs2-cur-chip.no-tip .cs2-cur-chip-name { color: inherit; font-weight: 500; }
+
+/* ===== 通用轻量 hover-tip（设计 §24.3）=====
+   .cs2-hint 包裹任意子元素，悬停在其上方弹出 .cs2-hint-tip 深色面板浮层（复用 .cs2-tip 基类）。
+   底材按钮与 tag chip 共用，替代原生 title；纯 CSS hover 显隐，不与游戏风格金框 tip（§17）冲突。 */
+.cs2-hint { position: relative; display: inline-flex; align-items: center; }
+/* 浮层：上方弹出、水平居中、限宽防溢出；短文案单行不换行，覆盖 .cs2-tip 的 min-width 大宽度 */
+.cs2-hint-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  min-width: 0; max-width: 220px; padding: 5px 8px; font-size: 11px; line-height: 1.4;
+  color: var(--fg-2); white-space: nowrap; pointer-events: none; }
+.cs2-hint:hover .cs2-hint-tip { display: block; }

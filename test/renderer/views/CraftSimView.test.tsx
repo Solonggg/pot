@@ -3,6 +3,8 @@
  * 模拟做装：按钮选基底/类别/物等；点击词条切换目标；护甲按属性类别筛词缀；精确权重方案。
  * author: wangjie
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { CraftSimView, CurrencyChip } from '@/views/CraftSimView'
@@ -440,5 +442,49 @@ describe('标签点击过滤（设计 §23.2）', () => {
     expect(container.querySelector('[data-testid="tag-filterbar"]')).toBeTruthy()
     pickBase(container, 'Sceptre')
     expect(container.querySelector('[data-testid="tag-filterbar"]')).toBeNull()
+  })
+})
+
+// §24 T阶tip列宽收紧 + 底材按钮/标签统一风格 hover-tip
+describe('§24 tip 列宽 + 统一风格 hover-tip', () => {
+  // jsdom 不加载外部样式表，直接读 craftsim.css 源文件断言列模板新值（收紧「等级↔权重」间距）
+  const css = readFileSync(resolve(process.cwd(), 'src/renderer/src/styles/craftsim.css'), 'utf-8')
+
+  it('有权重 tip 四列 grid 收紧为新列模板（等级/权重列 auto 内容宽紧邻、6px 间距）', () => {
+    // 旧值 `26px 30px 40px minmax(0, 1fr)`（等级左对齐+权重右对齐致间隔过宽）不应残留
+    expect(css).not.toMatch(/\.cs2-aff-tip\.has-w \.cs2-tip-row\s*\{[^}]*26px 30px 40px minmax\(0, 1fr\)/)
+    // 新值：等级/权重列改 auto 内容宽（左对齐紧凑 + 右对齐紧随），列间距收紧到 6px
+    const rule = css.match(/\.cs2-aff-tip\.has-w \.cs2-tip-row\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toContain('grid-template-columns: 26px auto auto minmax(0, 1fr)')
+    expect(rule).toContain('column-gap: 6px')
+  })
+
+  it('底材按钮：hover 态样式存在，且用统一 hover-tip 包裹，文案三语正确', () => {
+    // hover 态：.cs2-have-btn:hover 有样式规则（可感知交互）
+    expect(css).toMatch(/\.cs2-have-btn:hover\s*\{[^}]+\}/)
+    // 通用 hint-tip 结构存在（.cs2-hint 包裹 + .cs2-hint-tip 上方弹出浮层）
+    expect(css).toMatch(/\.cs2-hint-tip\s*\{[^}]*bottom: calc\(100% \+ 6px\)/)
+    for (const [lang, text] of [['cn', '设为底材自带词缀'], ['tw', '設為底材自帶詞綴'], ['en', "Mark as the base item's own mod"]] as const) {
+      cleanup()
+      const { container } = render(<CraftSimView lang={lang} />)
+      pickBase(container, 'Wand')
+      const wrap = (container.querySelector('.cs2-have-btn') as HTMLElement).closest('.cs2-hint') as HTMLElement
+      expect(wrap).toBeTruthy() // 底材按钮被 hint-tip 包裹
+      expect(wrap.querySelector('.cs2-hint-tip')?.textContent).toBe(text)
+    }
+  })
+
+  it('tag chip：移除原生 title，改用统一 hover-tip 浮层（文案 tagFilterHint）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand')
+    const chip = container.querySelector('.cs2-aff-tag') as HTMLElement
+    expect(chip).toBeTruthy()
+    expect(chip.getAttribute('title')).toBeNull() // 不再用原生 title
+    const wrap = chip.closest('.cs2-hint') as HTMLElement
+    expect(wrap).toBeTruthy()
+    const tip = wrap.querySelector('.cs2-hint-tip') as HTMLElement
+    expect(tip).toBeTruthy()
+    expect(tip.classList.contains('cs2-tip')).toBe(true) // 同款深色面板浮层
+    expect(tip.textContent).toBe('点击按此标签过滤')
   })
 })

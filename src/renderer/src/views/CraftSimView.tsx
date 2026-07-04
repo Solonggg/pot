@@ -120,6 +120,21 @@ const ILVL_PRESETS = [70, 75, 80, 81, 82]
 
 const CDN = 'https://web.poecdn.com'
 
+/**
+ * 通用轻量 hover-tip（设计 §24.3）：包裹任意子元素，悬停在其上方弹出 .cs2-tip 深色面板浮层。
+ * 纯 CSS hover 显隐（见 craftsim.css .cs2-hint / .cs2-hint-tip），替代原生 title——底材按钮、
+ * tag chip 共用。浮层 position:absolute 上方弹出、水平居中限宽防溢出，与游戏风格金框 tip（§17）无关。
+ * author: wangjie
+ */
+function HintTip({ tip, children }: { tip: string; children: React.ReactNode }): JSX.Element {
+  return (
+    <span className="cs2-hint">
+      {children}
+      <span className="cs2-tip cs2-hint-tip" role="tooltip">{tip}</span>
+    </span>
+  )
+}
+
 /** 精髓保证词缀文本：当前语言 textCn/textTw 回退 textEn */
 const essenceModText = (m: EssenceMod, lang: DisplayLang): string =>
   (lang === 'tw' ? m.textTw : lang === 'cn' ? m.textCn : null) ?? m.textEn
@@ -342,12 +357,16 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           </div>
         </div>
         <div className="cs2-aff-r2">
-          <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
+          <HintTip tip={t('craftsim.existingTip', lang)}>
+            <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
+          </HintTip>
           {(() => { const tags = cardTags(info); return tags.length ? (
             <span className="cs2-aff-tags" data-testid="aff-tags">
               {tags.map((tg) => (
-                <button key={tg} type="button" className={`cs2-aff-tag${tagFilter.has(tg) ? ' active' : ''}`} data-tag={tg}
-                  onClick={(e) => { stop(e); toggleTag(tg) }} title={t('craftsim.tagFilterHint', lang)}>{tagLabel(tg, lang)}</button>
+                <HintTip key={tg} tip={t('craftsim.tagFilterHint', lang)}>
+                  <button type="button" className={`cs2-aff-tag${tagFilter.has(tg) ? ' active' : ''}`} data-tag={tg}
+                    onClick={(e) => { stop(e); toggleTag(tg) }}>{tagLabel(tg, lang)}</button>
+                </HintTip>
               ))}
             </span>
           ) : null })()}

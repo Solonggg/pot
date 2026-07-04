@@ -369,3 +369,11 @@ Warstaff 后缀 Leech 系与 reduced Attribute Requirements 行 text_cn 非空�
 2. **标签点击过滤**：卡片 tag chip 可点击——点击将该 tag 加入过滤集合（可多选，AND 语义：词缀须含全部选中 tag）；前后缀两列同时过滤；列表上方显示激活的过滤 chips（点击移除/一键清空）；切基底重置。chips hover/选中态样式区分可点击性。
 
 验收：火伤（50~500 各阶不同）卡片无数字、#最大魔力（全阶 1000）显示 1000；点击"火焰"标签两列只余含 fire 词缀、再点"伤害"取交集、移除恢复；RTL 断言；typecheck + 全量测试过基线。
+
+## 24. T阶tip列宽 + 底材按钮/标签的统一风格tip
+
+1. **列宽**：`.cs2-aff-tip.has-w` 四列 grid 中"等级↔权重"间隔过宽（截图），收紧列宽/对齐（等级列左对齐紧凑、权重列右对齐紧随其后），数值范围列仍占剩余。
+2. **底材按钮交互**：`.cs2-have-btn` 增加 hover 态（可感知交互）；悬停显示 tip 文案"设为底材自带词缀"（i18n 新键三语：设为底材自带词缀/設為底材自帶詞綴/Mark as the base item's own mod）。
+3. **tip 风格统一**：底材按钮与 tag chip 的悬停提示统一用 app 通用 tip 样式（.cs2-tip 深色面板 hover 浮层模式，非原生 title、非游戏风格金框）；tag chip 现用原生 title（CraftSimView:350）替换之，文案沿用 craftsim.tagFilterHint。抽出可复用的小 tip 结构/类避免三处复制。
+
+验收：列宽视觉收紧（结构断言列模板值）；底材按钮 hover 有样式变化且 tip 文案三语正确；tag chip 无原生 title、悬停浮层同款样式；既有测试全绿；typecheck + 全量测试过基线。
