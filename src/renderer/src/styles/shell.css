@@ -31,13 +31,17 @@
   width: 20px;
   height: 20px;
   color: var(--gold);
-  filter: drop-shadow(0 0 4px rgba(201, 163, 92, 0.45));
+  filter: drop-shadow(0 0 4px rgba(172, 149, 99, 0.45));
 }
 .brand-name {
   font: 600 15px var(--font-display);
   letter-spacing: 0.12em;
-  color: var(--gold-bright);
-  text-shadow: 0 0 12px rgba(201, 163, 92, 0.3);
+  /* 官网签名渐变金字：clip 后填充透明，text-shadow 透出成辉光（官网同款叠法） */
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 12px rgba(185, 173, 133, 0.35);
 }
 .title-context {
   flex: 1;
@@ -108,12 +112,14 @@
   transition: filter 0.15s;
 }
 .nav-button:hover {
-  background: rgba(201, 163, 92, 0.05);
+  background: rgba(172, 149, 99, 0.05);
   color: var(--fg);
 }
 .nav-button.active {
   color: var(--gold-bright);
-  background: linear-gradient(90deg, rgba(201, 163, 92, 0.13), transparent 75%);
+  /* 官网 side-nav active 同款文字辉光 */
+  text-shadow: 0 0 4px var(--gold-glow);
+  background: linear-gradient(90deg, rgba(172, 149, 99, 0.13), transparent 75%);
 }
 .nav-button.active::before {
   content: '';
@@ -122,11 +128,12 @@
   top: 6px;
   bottom: 6px;
   width: 2px;
-  background: linear-gradient(180deg, transparent, var(--gold) 25%, var(--gold) 75%, transparent);
-  box-shadow: 0 0 8px rgba(201, 163, 92, 0.6);
+  /* 官网激活金线：两端渐隐、中心泛白（官网为横线 border-image，此处竖排等价） */
+  background: linear-gradient(180deg, transparent, var(--gold) 25%, #fff 50%, var(--gold) 75%, transparent);
+  box-shadow: 0 0 8px rgba(172, 149, 99, 0.6);
 }
 .nav-button.active svg {
-  filter: drop-shadow(0 0 5px rgba(201, 163, 92, 0.5));
+  filter: drop-shadow(0 0 5px rgba(172, 149, 99, 0.5));
 }
 .nav-count {
   margin-left: auto;
@@ -228,7 +235,7 @@
 }
 .lang-switch button.active {
   color: var(--gold-bright);
-  background: rgba(201, 163, 92, 0.1);
+  background: rgba(172, 149, 99, 0.1);
   box-shadow: inset 0 -2px 0 var(--gold-dim);
 }
 
@@ -260,8 +267,12 @@
   margin: 0;
   font: 600 22px/1.2 var(--font-display);
   letter-spacing: 0.06em;
-  color: var(--fg);
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+  /* 官网大标题款：渐变金 + 微辉光 */
+  background: var(--gold-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 7px rgba(185, 173, 133, 0.25);
 }
 .view-subtitle {
   margin-top: 5px;
@@ -293,7 +304,7 @@
   flex: none;
   background: var(--gold);
   transform: rotate(45deg);
-  box-shadow: 0 0 7px rgba(201, 163, 92, 0.55);
+  box-shadow: 0 0 7px rgba(172, 149, 99, 0.55);
 }
 
 /* ===== 状态条 ===== */

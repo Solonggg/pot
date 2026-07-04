@@ -13,15 +13,15 @@
 .lexicon-tabs button { min-height: 36px; border: 0; background: transparent; color: var(--muted); padding: 0 16px; position: relative; }
 .lexicon-tabs button:hover { color: var(--fg); }
 .lexicon-tabs button.active { color: var(--gold-bright); }
-.lexicon-tabs button.active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--gold); box-shadow: 0 0 6px rgba(201, 163, 92, 0.6); }
+.lexicon-tabs button.active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--gold); box-shadow: 0 0 6px rgba(172, 149, 99, 0.6); }
 .lexicon-filter { margin-left: auto; width: 260px; }
 .lexicon-note { color: var(--faint); font-size: 11px; padding: 0 4px; }
 .lexicon-table { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); overflow: hidden; }
 .lexicon-table table { width: 100%; border-collapse: collapse; }
-.lexicon-table th { height: 34px; padding: 0 11px; border-bottom: 1px solid var(--gold-line); background: rgba(201, 163, 92, 0.05); color: var(--muted); text-align: left; font-size: 11px; font-weight: 600; }
+.lexicon-table th { height: 34px; padding: 0 11px; border-bottom: 1px solid var(--gold-line); background: rgba(172, 149, 99, 0.05); color: var(--muted); text-align: left; font-size: 11px; font-weight: 600; }
 .lexicon-table td { padding: 10px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
 .lexicon-table tr:last-child td { border-bottom: 0; }
-.lexicon-table tbody tr:hover { background: rgba(201, 163, 92, 0.03); }
+.lexicon-table tbody tr:hover { background: rgba(172, 149, 99, 0.03); }
 .stable-id { color: var(--gold-dim); font: 10px var(--font-mono); word-break: break-all; }
 .source-en { color: var(--fg); font: 12px var(--font-mono); }
 .preview-cn { color: var(--fg-2); font-size: 12px; }
@@ -38,7 +38,7 @@
 .pager-jump { width: 56px; min-height: 26px; text-align: center; }
 
 /* 词缀分类徽标分层（设计 §19.1）：第一行归属徽标（官方分组）金色系，第二行词缀标签灰色弱化 */
-.type-tag { display: inline-block; border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 0 5px; font-size: 10px; letter-spacing: 0.04em; margin-right: 6px; vertical-align: 1px; background: rgba(201, 163, 92, 0.06); }
+.type-tag { display: inline-block; border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 0 5px; font-size: 10px; letter-spacing: 0.04em; margin-right: 6px; vertical-align: 1px; background: rgba(172, 149, 99, 0.06); }
 .cat-tags { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
 .cat-tags .type-tag { margin-right: 0; }
 /* 词缀标签行：灰色弱化、与归属徽标视觉区分明显 */

@@ -1,4 +1,15 @@
-/* 设计 token：与 doc/design-spec.md §2-4 一致，禁止散落硬编码颜色 */
+/* 设计 token：与 doc/design-spec.md §2-4 一致，禁止散落硬编码颜色
+   金色系/文字色 2026-07-05 起对齐官网 pathofexile2.com（Ancients 页）提取值 */
+
+/* Cinzel（OFL 许可）：官网 --font-titles 同款 Trajan 风衬线，latin 子集可变字重 400-900 */
+@font-face {
+  font-family: 'Cinzel';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('../assets/fonts/cinzel-latin.woff2') format('woff2');
+}
+
 :root {
   /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
   color-scheme: dark;
@@ -9,18 +20,21 @@
   --surface-2: #1d1810;
   --surface-hover: #241e14;
   --tooltip-bg: rgba(9, 7, 5, 0.94);
-  /* 金属金体系 */
-  --gold: #c9a35c;
-  --gold-bright: #ebcb8b;
-  --gold-dim: #8a6d3b;
+  /* 金属金体系（官网提取：沙金 #ac9563 / hover 亮金 #ffe08a / 暗金 #815f2d） */
+  --gold: #ac9563;
+  --gold-bright: #ffe08a;
+  --gold-dim: #815f2d;
   --gold-line: #4a3c22;
   --border: #332b1c;
   --border-soft: #241f14;
-  /* 文字 */
-  --fg: #e9dfc6;
-  --fg-2: #bfb295;
-  --muted: #847a63;
-  --faint: #5c5443;
+  /* 官网签名渐变金（标题/激活态文字用 background-clip: text）与辉光色 */
+  --gold-gradient: linear-gradient(180deg, #bcb641, #fff4b4 72%, #fff9d7);
+  --gold-glow: #b9ad85;
+  /* 文字（官网：正文羊皮纸 #f1e4c2 / 次级金 #b9ad85 / 弱灰橄榄 #67655c） */
+  --fg: #f1e4c2;
+  --fg-2: #b9ad85;
+  --muted: #67655c;
+  --faint: #4c4739;
   /* 功能色 */
   --success: #6fa877;
   --warn: #c08a3e;
@@ -31,7 +45,7 @@
   --rarity-rare: #ffff77;
   --rarity-unique: #af6025;
   --mod-blue: #8888ff;
-  --font-display: 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  --font-display: 'Cinzel', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   --font-body: -apple-system, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --ease: cubic-bezier(0.2, 0, 0, 1);
@@ -52,7 +66,7 @@ body {
   color: var(--fg);
   font: 13px/1.5 var(--font-body);
   background:
-    radial-gradient(1100px 500px at 50% -10%, rgba(201, 163, 92, 0.07), transparent 60%),
+    radial-gradient(1100px 500px at 50% -10%, rgba(172, 149, 99, 0.07), transparent 60%),
     radial-gradient(900px 600px at 85% 110%, rgba(120, 50, 30, 0.05), transparent 55%),
     var(--bg-deep);
 }
@@ -86,7 +100,7 @@ select,
   border-radius: 3px;
   padding: 4px 26px 4px 9px;
   background-color: rgba(0, 0, 0, 0.35);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23c9a35c' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ac9563' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 8px center;
   cursor: pointer;
@@ -171,7 +185,7 @@ select optgroup {
   white-space: nowrap;
 }
 .ui-select-pop li[data-active] {
-  background: rgba(201, 163, 92, 0.14);
+  background: rgba(172, 149, 99, 0.14);
   color: var(--fg);
 }
 .ui-select-pop li[aria-selected='true'] {
@@ -182,7 +196,7 @@ input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(201, 163, 92, 0.5);
+  box-shadow: 0 0 0 2px rgba(172, 149, 99, 0.5);
   position: relative;
   z-index: 2;
 }

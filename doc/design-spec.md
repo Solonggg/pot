@@ -32,23 +32,27 @@
 
 ### 2.2 金属金体系
 
+2026-07-05 起对齐官网 pathofexile2.com（Ancients 页）CSS 提取值。
+
 | Token | 值 | 用途 |
 |---|---|---|
-| `--gold` | `#C9A35C` | 主金：角饰线、选中光条、菱形 |
-| `--gold-bright` | `#EBCB8B` | 亮金：品牌名、面板标题、激活态文字 |
-| `--gold-dim` | `#8A6D3B` | 暗金：次级装饰、hover 边框 |
+| `--gold` | `#AC9563` | 主金（官网沙金）：角饰线、选中光条、菱形 |
+| `--gold-bright` | `#FFE08A` | 亮金（官网 hover 金）：激活态文字、hover 高亮 |
+| `--gold-dim` | `#815F2D` | 暗金（官网次级金）：次级装饰、hover 边框 |
 | `--gold-line` | `#4A3C22` | 金线边框（重要容器） |
 | `--border` | `#332B1C` | 普通边框 |
 | `--border-soft` | `#241F14` | 内部分隔线 |
+| `--gold-gradient` | `linear-gradient(180deg,#BCB641,#FFF4B4 72%,#FFF9D7)` | 官网签名渐变金：品牌名、视图标题（`background-clip: text`） |
+| `--gold-glow` | `#B9AD85` | 官网辉光色：激活态 `text-shadow` |
 
 ### 2.3 文字
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `--fg` | `#E9DFC6` | 主文字（暖白） |
-| `--fg-2` | `#BFB295` | 次级文字 |
-| `--muted` | `#847A63` | 辅助说明 |
-| `--faint` | `#5C5443` | 最弱（标签、占位符） |
+| `--fg` | `#F1E4C2` | 主文字（官网羊皮纸） |
+| `--fg-2` | `#B9AD85` | 次级文字（官网次级金） |
+| `--muted` | `#67655C` | 辅助说明（官网弱灰橄榄） |
+| `--faint` | `#4C4739` | 最弱（标签、占位符） |
 
 ### 2.4 功能色与领域色
 
@@ -67,11 +71,11 @@
 
 | 角色 | 栈 | 使用范围 |
 |---|---|---|
-| 显示衬线 `--font-display` | `Palatino, "Palatino Linotype", "Songti SC", "STSong", "SimSun", Georgia, serif` | 视图标题、面板标题、物品名、账号名、联盟选择器 |
+| 显示衬线 `--font-display` | `Cinzel, Palatino, "Palatino Linotype", "Songti SC", "STSong", "SimSun", Georgia, serif` | 视图标题、面板标题、物品名、账号名、联盟选择器 |
 | 正文无衬线 `--font-body` | 系统栈（`-apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei"`） | 一切正文、表单、按钮 |
 | 等宽 `--font-mono` | `"Cascadia Mono", "SFMono-Regular", Consolas` | 价格数字、stat ID、版本号、查询预览、徽标计数 |
 
-理由：游戏 Fontin 是衬线系，衬线标题是领域认知；正式版可评估嵌入开源衬线（如 Noto Serif SC 子集）替代系统宋体，Windows 下 SimSun 渲染质量差是已知风险。
+理由：官网标题字体即 Cinzel（`--font-titles`，Trajan 风），已内嵌 latin 可变字重子集（OFL 许可，25KB，`src/renderer/src/assets/fonts/cinzel-latin.woff2`）；Cinzel 无 CJK 字形，中文标题回退宋体衬线。官网正文 Fontin 亦无 CJK，本应用正文以中文为主故不引入。Windows 下 SimSun 渲染质量差是已知风险，正式版可评估 Noto Serif SC 子集。
 
 排版纪律：中文不使用 `text-transform: uppercase` 和大字距 `letter-spacing`（对中文无效或拉散）；标题字距 `.03em–.08em` 只用于衬线标题。
 
@@ -82,7 +86,7 @@
 ```css
 body {
   background:
-    radial-gradient(1100px 500px at 50% -10%, rgba(201,163,92,.07), transparent 60%),  /* 顶部金辉光 */
+    radial-gradient(1100px 500px at 50% -10%, rgba(172,149,99,.07), transparent 60%),  /* 顶部金辉光 */
     radial-gradient(900px 600px at 85% 110%, rgba(120,50,30,.05), transparent 55%),    /* 右下暗红 */
     var(--bg-deep);
 }
@@ -98,7 +102,7 @@ SVG `feTurbulence` data-uri，**必须** `position:fixed; pointer-events:none`�
 
 ### 4.4 菱形分隔（gem-divider / item-sep）
 
-`flex` 两侧渐隐 hairline + 中央 7px（卡内 5px）旋转 45° 金色方块，主分隔带 `box-shadow: 0 0 7px rgba(201,163,92,.55)` 辉光。用于：视图头底部、tooltip 卡内分区。
+`flex` 两侧渐隐 hairline + 中央 7px（卡内 5px）旋转 45° 金色方块，主分隔带 `box-shadow: 0 0 7px rgba(172,149,99,.55)` 辉光。用于：视图头底部、tooltip 卡内分区。
 
 ### 4.5 金属主按钮
 
@@ -112,11 +116,15 @@ text-shadow: 0 1px 0 rgba(255,240,200,.35);
 
 ### 4.6 选中光条（导航 / 列表行 / 补丁项通用）
 
-左缘 2px 金条 + 辉光 + 背景金色渐变：
+左缘 2px 金条（两端渐隐、中心泛白，官网激活线形制）+ 辉光 + 背景金色渐变：
 
 ```css
-.active::before { width: 2px; background: var(--gold); box-shadow: 0 0 7px rgba(201,163,92,.6); }
-.active { background: linear-gradient(90deg, rgba(201,163,92,.12), transparent 75%); }
+.active::before {
+  width: 2px;
+  background: linear-gradient(180deg, transparent, var(--gold) 25%, #fff 50%, var(--gold) 75%, transparent);
+  box-shadow: 0 0 7px rgba(172,149,99,.6);
+}
+.active { background: linear-gradient(90deg, rgba(172,149,99,.12), transparent 75%); text-shadow: 0 0 4px var(--gold-glow); }
 ```
 
 ### 4.7 货币图标
@@ -183,7 +191,7 @@ explicit 区：魔法蓝（--mod-blue），全量词缀不截断
 - 仅 `transform / opacity / background-color / border-color` 过渡，时长 ≤ 200ms
 - 无任何无限循环动画、无视差、无滚动劫持
 - `prefers-reduced-motion: reduce` 下全部过渡禁用（原型已含该 media query）
-- 焦点环：`box-shadow: 0 0 0 2px rgba(201,163,92,.5)`，全部可交互元素 `focus-visible` 必须可见
+- 焦点环：`box-shadow: 0 0 0 2px rgba(172,149,99,.5)`，全部可交互元素 `focus-visible` 必须可见
 
 ## 8. 多语言显示规则
 

@@ -3,8 +3,8 @@
 .result-list-panel { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .result-rows { overflow: auto; min-height: 0; }
 .result-row.selectable { cursor: pointer; }
-.result-row.active { background: linear-gradient(90deg, rgba(201, 163, 92, 0.12), rgba(201, 163, 92, 0.03)); }
-.result-row.active::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--gold); box-shadow: 0 0 7px rgba(201, 163, 92, 0.6); }
+.result-row.active { background: linear-gradient(90deg, rgba(172, 149, 99, 0.12), rgba(172, 149, 99, 0.03)); }
+.result-row.active::before { content: ''; position: absolute; left: 0; top: 4px; bottom: 4px; width: 2px; background: var(--gold); box-shadow: 0 0 7px rgba(172, 149, 99, 0.6); }
 .instant-tag { color: var(--success); font-size: 10px; letter-spacing: 0.06em; border: 1px solid rgba(111, 168, 119, 0.35); border-radius: 2px; padding: 0 4px; }
 
 .item-detail-col { min-height: 0; overflow: auto; }
@@ -49,7 +49,7 @@
 .fav-btn { width: 36px; height: 100%; min-height: 32px; display: grid; place-items: center; border: 1px solid var(--gold-line); border-radius: 3px; background: transparent; color: var(--muted); }
 .fav-btn:hover { color: var(--gold); border-color: var(--gold-dim); }
 .fav-btn.on { color: var(--gold); }
-.fav-btn.on svg { filter: drop-shadow(0 0 4px rgba(201, 163, 92, 0.6)); fill: var(--gold); }
+.fav-btn.on svg { filter: drop-shadow(0 0 4px rgba(172, 149, 99, 0.6)); fill: var(--gold); }
 .fav-btn svg { width: 17px; height: 17px; }
 
 /* 收藏视图 */

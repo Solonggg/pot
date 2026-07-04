@@ -21,7 +21,7 @@
 .drawer-head { height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--gold-line); flex: none; }
 .drawer-head strong { font: 600 16px var(--font-display); letter-spacing: 0.06em; color: var(--gold-bright); }
 .drawer-content { padding: 18px 16px; overflow: auto; display: grid; gap: 16px; }
-.handoff-notice { padding: 12px 13px; border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(201, 163, 92, 0.06); color: var(--fg-2); font-size: 12px; line-height: 1.6; }
+.handoff-notice { padding: 12px 13px; border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(172, 149, 99, 0.06); color: var(--fg-2); font-size: 12px; line-height: 1.6; }
 .handoff-notice strong { color: var(--gold-bright); }
 .handoff-grid { border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
 .handoff-row { min-height: 38px; display: grid; grid-template-columns: 116px 1fr; align-items: center; border-bottom: 1px solid var(--border-soft); }

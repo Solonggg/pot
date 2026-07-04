@@ -6,7 +6,7 @@
 .atlas-saved-head h4 { margin: 0; font: 600 14px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); }
 .atlas-saved-list { display: grid; gap: 6px; }
 .atlas-saved-item { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.25); overflow: hidden; }
-.atlas-saved-item.active { border-color: var(--gold-line); background: rgba(201, 163, 92, 0.08); }
+.atlas-saved-item.active { border-color: var(--gold-line); background: rgba(172, 149, 99, 0.08); }
 .atlas-saved-pick { flex: 1; display: flex; align-items: center; gap: 9px; border: 0; background: transparent; color: var(--fg-2); padding: 8px 10px; text-align: left; }
 .atlas-saved-pick:hover { color: var(--fg); }
 .atlas-kind-tag { flex: none; font-size: 10px; color: var(--gold); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 5px; }
