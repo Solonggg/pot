@@ -359,6 +359,8 @@ const cn: Record<string, string> = {
   'craftsim.overLevel': '需要物品等级 {lv}，超出当前基底',
   'craftsim.reqLevel': '等级',
   'craftsim.weightCol': '权重',
+  'craftsim.clearTagFilter': '清空',
+  'craftsim.tagFilterHint': '点击按此标签过滤',
   'craftsim.valueRange': '数值范围',
   'craftsim.category': '类别',
   'craftsim.pickCategoryFirst': '请选择属性类别（护甲类基底按 力量/敏捷/智慧 区分可出词缀）',

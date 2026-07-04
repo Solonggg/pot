@@ -314,51 +314,44 @@ describe('跨视图基底分组顺序一致（设计 §18.4）', () => {
 })
 
 describe('无权重数据类目(匕首等 poe2db 全占位)', () => {
-  it('匕首:权重列为空(等权重求解);法杖:仍显示权重数字', () => {
+  it('匕首:全部卡片权重列为空(等权重求解);法杖:至少一张卡片显示权重数字(全阶统一者)', () => {
+    // §23.1：全阶权重相同的词缀才显示数字；匕首为占位无数据 → 任何卡片都不显示
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Dagger') // craft.json 中 Dagger 全部 DropChance=1(poe2db 无数据占位)
-    const wDagger = (prefixRows(container)[0].querySelector('.cs2-aff-w') as HTMLElement).textContent
-    expect(wDagger).toBe('')
+    const dagW = prefixRows(container).map((r) => (r.querySelector('.cs2-aff-w') as HTMLElement).textContent ?? '')
+    expect(dagW.every((w) => w === '')).toBe(true)
     cleanup()
     const { container: c2 } = render(<CraftSimView lang="cn" />)
     pickBase(c2, 'Wand')
-    const wWand = (prefixRows(c2)[0].querySelector('.cs2-aff-w') as HTMLElement).textContent
-    expect(Number(wWand)).toBeGreaterThan(0)
+    // 法杖有真实权重数据：存在全阶统一权重的前缀（如 +#最大魔力）显示数字
+    const wandW = prefixRows(c2).map((r) => (r.querySelector('.cs2-aff-w') as HTMLElement).textContent ?? '')
+    expect(wandW.some((w) => Number(w) > 0)).toBe(true)
   })
 })
 
-// §20 做装词缀权重显示语义修正：卡片权重 = 当前物等下可掉 T 阶权重之和；tip 增加逐阶权重列
-describe('词缀权重按当前物等求和显示（设计 §20）', () => {
-  const setIlvl = (c: HTMLElement, v: number): void => {
-    fireEvent.change(c.querySelector('.cs2-ilvl') as HTMLInputElement, { target: { value: String(v) } })
-  }
+// §23.1 权重显示规则修订（推翻 §20 求和）：全阶权重相同→显示该值；有差异→卡片不显示数字；tip 逐阶权重列保留
+describe('词缀权重全阶统一显示（设计 §23.1）', () => {
   const affByName = (c: HTMLElement, col: 'prefix' | 'suffix', match: (n: string) => boolean): HTMLElement | undefined => {
     const sel = col === 'prefix' ? '.cs2-aff-col:first-child .cs2-aff' : '.cs2-aff-col:last-child .cs2-aff'
     return Array.from(c.querySelectorAll(sel)).find((el) => match((el.querySelector('.cs2-aff-name')?.textContent ?? ''))) as HTMLElement | undefined
   }
   const wText = (row: HTMLElement): string => (row.querySelector('.cs2-aff-w') as HTMLElement).textContent ?? ''
 
-  it('法杖前缀「增加#%火焰伤害」卡片权重随物等求和：@82=2550、@33=1900、@30=1500', () => {
+  it('法杖前缀「增加#%火焰伤害」各阶权重不同（50~500）→ 卡片不显示数字', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
-    setIlvl(container, 82) // 显式置 82（persisted 物等为模块级状态，可能被前序用例改动）
     const fire = affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!
     expect(fire).toBeTruthy()
-    // 火伤各阶 ilvl：T1=81 T2=70 T3=60 T4=46 T5=33 T6=16 T7=8 T8=2；权重 50/100/200/300/400/500/500/500
-    expect(wText(fire)).toBe('2550') // 82：8 阶全掉
-    setIlvl(container, 33) // T5(ilvl33) 恰可掉 → 400+500+500+500
-    expect(wText(affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!)).toBe('1900')
-    setIlvl(container, 30) // T5(ilvl33) 已掉出范围 → 仅 T6/T7/T8 = 500+500+500
-    expect(wText(affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!)).toBe('1500')
+    // 火伤 T1..T8 权重 = 50/100/200/300/400/500/500/500（存在差异）→ 卡片无权重数字
+    expect(wText(fire)).toBe('')
   })
 
-  it('法杖前缀「+#最大魔力」卡片权重 @ilvl82=11000（11 阶×1000）', () => {
+  it('法杖前缀「+#最大魔力」全阶权重相同（1000）→ 卡片显示 1000', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
-    setIlvl(container, 82)
     const mana = affByName(container, 'prefix', (n) => n === '+#最大魔力')! // 独立词缀，非「法术伤害+最大魔力」复合
     expect(mana).toBeTruthy()
-    expect(wText(mana)).toBe('11000')
+    expect(wText(mana)).toBe('1000')
   })
 
   it('tip 权重列表头存在，各阶权重逐阶显示（火伤 T1..T8 = 50/100/200/300/400/500/500/500）', () => {
@@ -381,5 +374,67 @@ describe('词缀权重按当前物等求和显示（设计 §20）', () => {
     expect(tip.className).not.toContain('has-w')
     expect(tip.querySelector('.cs2-tip-head em')).toBeNull() // 权重表头不渲染
     expect(tip.querySelector('.cs2-tip-w')).toBeNull() // 权重列不渲染
+  })
+})
+
+// §23.2 标签点击过滤：卡片 tag chip 可点击 → 加入过滤集合（多选 AND）；前后缀两列同时过滤；
+// 过滤条显示激活 chips（单击移除 / 清空）；切基底重置
+describe('标签点击过滤（设计 §23.2）', () => {
+  const rows = (c: HTMLElement, col: 'prefix' | 'suffix'): HTMLElement[] => {
+    const sel = col === 'prefix' ? '.cs2-aff-col:first-child .cs2-aff' : '.cs2-aff-col:last-child .cs2-aff'
+    return Array.from(c.querySelectorAll(sel)) as HTMLElement[]
+  }
+  const tagBtn = (c: HTMLElement, label: string): HTMLElement | undefined =>
+    Array.from(c.querySelectorAll('.cs2-aff-tag')).find((e) => e.textContent === label) as HTMLElement | undefined
+  const hasTag = (row: HTMLElement, label: string): boolean =>
+    Array.from(row.querySelectorAll('.cs2-aff-tag')).some((e) => e.textContent === label)
+
+  it('点击「火焰」标签 → 两列仅余含 fire 标签的词缀；再点「伤害」取交集；移除单个恢复；清空恢复全部；切基底重置', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand')
+    const beforePre = rows(container, 'prefix').length
+    const beforeSuf = rows(container, 'suffix').length
+    expect(container.querySelector('[data-testid="tag-filterbar"]')).toBeNull() // 无激活时过滤条不渲染
+
+    // 点火伤词缀卡片上的「火焰」chip → 过滤
+    const fireCard = rows(container, 'prefix').find((r) => /火焰伤害/.test(r.querySelector('.cs2-aff-name')?.textContent ?? ''))!
+    fireEvent.click(tagBtn(fireCard, '火焰') as HTMLElement)
+    // 点标签不应把该卡片设为目标（阻止冒泡）
+    expect(fireCard.className).not.toContain('target')
+    expect(container.querySelector('[data-testid="tag-filterbar"]')).toBeTruthy()
+    // 两列均只剩含「火焰」的词缀
+    const preFire = rows(container, 'prefix'); const sufFire = rows(container, 'suffix')
+    expect(preFire.length).toBeGreaterThan(0)
+    expect(preFire.length).toBeLessThan(beforePre)
+    expect(preFire.every((r) => hasTag(r, '火焰'))).toBe(true)
+    expect(sufFire.every((r) => hasTag(r, '火焰'))).toBe(true)
+
+    // 再点「伤害」→ 交集（AND）：留下的须同时含 火焰 与 伤害
+    const dmgBtn = tagBtn(container, '伤害')!
+    fireEvent.click(dmgBtn)
+    const preBoth = rows(container, 'prefix')
+    expect(preBoth.length).toBeGreaterThan(0)
+    expect(preBoth.length).toBeLessThanOrEqual(preFire.length)
+    expect(preBoth.every((r) => hasTag(r, '火焰') && hasTag(r, '伤害'))).toBe(true)
+    // 过滤条含两个激活 chip
+    expect(container.querySelectorAll('[data-testid="tag-filterbar"] .cs2-tag-filter').length).toBe(2)
+
+    // 移除「伤害」→ 恢复到仅「火焰」口径
+    const chipDmg = Array.from(container.querySelectorAll('.cs2-tag-filter')).find((e) => (e.textContent ?? '').includes('伤害'))!
+    fireEvent.click(chipDmg)
+    expect(rows(container, 'prefix').length).toBe(preFire.length)
+    expect(container.querySelectorAll('.cs2-tag-filter').length).toBe(1)
+
+    // 清空 → 恢复全部，过滤条消失
+    fireEvent.click(container.querySelector('[data-action="clear-tags"]') as HTMLElement)
+    expect(container.querySelector('[data-testid="tag-filterbar"]')).toBeNull()
+    expect(rows(container, 'prefix').length).toBe(beforePre)
+    expect(rows(container, 'suffix').length).toBe(beforeSuf)
+
+    // 再次激活后切基底 → 过滤集合重置
+    fireEvent.click(tagBtn(container, '火焰') as HTMLElement)
+    expect(container.querySelector('[data-testid="tag-filterbar"]')).toBeTruthy()
+    pickBase(container, 'Sceptre')
+    expect(container.querySelector('[data-testid="tag-filterbar"]')).toBeNull()
   })
 })

@@ -303,7 +303,19 @@
 
 /* 词缀语义标签 chips（设计 §21）：弱化小 chips，不干扰主行；紧随「底材」按钮、把 T 阶按钮推到右侧 */
 .cs2-aff-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-right: auto; min-width: 0; }
-.cs2-aff-tag { font-size: 9px; line-height: 1.4; padding: 0 5px; border-radius: 8px; color: var(--faint); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); white-space: nowrap; }
+/* 标签可点击过滤（设计 §23）：hover/激活态区分可点击性 */
+.cs2-aff-tag { font-size: 9px; line-height: 1.4; padding: 1px 5px; border-radius: 8px; color: var(--faint); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); white-space: nowrap; cursor: pointer; }
+.cs2-aff-tag:hover { color: var(--gold-bright); border-color: var(--gold-line); background: rgba(201, 163, 92, 0.12); }
+.cs2-aff-tag.active { color: var(--gold-bright); border-color: var(--gold); background: rgba(201, 163, 92, 0.2); }
+
+/* 标签过滤条：激活的过滤 chips + 清空按钮，位于前后缀两列上方 */
+.cs2-tag-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(201, 163, 92, 0.08); }
+.cs2-tag-filter { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; color: var(--gold-bright); background: rgba(201, 163, 92, 0.16); border: 1px solid var(--gold-line); cursor: pointer; }
+.cs2-tag-filter:hover { background: rgba(201, 163, 92, 0.26); }
+.cs2-tag-filter-x { font-size: 12px; line-height: 1; color: var(--muted); }
+.cs2-tag-filter:hover .cs2-tag-filter-x { color: var(--danger); }
+.cs2-tag-clear { margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--muted); background: none; border: 1px solid var(--border); cursor: pointer; }
+.cs2-tag-clear:hover { color: var(--fg); border-color: var(--border-soft); }
 
 /* ===== 点击行设目标（无复选框）+ 悬停看各 T 阶数值 ===== */
 .cs2-aff-r1 { position: relative; display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; }

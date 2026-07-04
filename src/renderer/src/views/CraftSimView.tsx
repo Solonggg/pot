@@ -71,13 +71,19 @@ function classHasWeightData(cls: CraftClass, weightsBase: string | null): boolea
 }
 
 /**
- * 单词缀在当前物等下的权重 = 当前 ilvl 能掉出的各 T 阶权重之和（poe2db 家族大数是整个互斥组合计，
- * 单词缀正确口径 = 各阶权重求和）。逐阶取 weightFor(真实社区权重) ?? m.weight(占位)；无可掉阶得 0。
+ * 全阶统一权重（设计 §23 定案，推翻 §20 求和）：取该词缀全部 T 阶的 weightFor(真实社区权重) ?? m.weight；
+ * 各阶权重全部相同 → 返回该权重值（卡片显示该数字）；存在差异 → 返回 null（卡片不显示数字，
+ * 逐阶差异到 T 阶 tip 权重列查看）。空池亦返回 null。
  */
-function affixWeightSum(base: string | null, gen: Gen, mods: CraftMod[], ilvl: number): number {
-  let sum = 0
-  for (const m of mods) if (m.ilvl <= ilvl) sum += weightFor(base, gen, m.textEn, m.tier) ?? m.weight
-  return sum
+function affixWeightUniform(base: string | null, gen: Gen, mods: CraftMod[]): number | null {
+  if (!mods.length) return null
+  let first: number | null = null
+  for (const m of mods) {
+    const w = weightFor(base, gen, m.textEn, m.tier) ?? m.weight
+    if (first === null) first = w
+    else if (w !== first) return null
+  }
+  return first
 }
 
 function solverPools(cls: CraftClass, weightsBase: string | null, weighted: boolean): CraftRoutePools {
@@ -166,6 +172,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [rowTier, setRowTier] = useState<Record<string, number>>(persisted.rowTier)
   const [targetKeys, setTargetKeys] = useState<string[]>(persisted.targetKeys)
   const [existingKeys, setExistingKeys] = useState<string[]>(persisted.existingKeys)
+  // 标签点击过滤（设计 §23）：多选 AND——词缀 cardTags 须含全部选中 tag 才显示；切基底重置
+  const [tagFilter, setTagFilter] = useState<Set<string>>(new Set())
   useEffect(() => { persisted.code = code; persisted.category = category; persisted.ilvl = ilvl; persisted.rowTier = rowTier; persisted.targetKeys = targetKeys; persisted.existingKeys = existingKeys })
 
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
@@ -238,6 +246,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     }
     return out
   }
+  // 点击卡片 tag chip：toggle 进/出过滤集合（阻止冒泡，不触发卡片选目标）
+  const toggleTag = (tg: string): void => setTagFilter((s) => { const n = new Set(s); n.has(tg) ? n.delete(tg) : n.add(tg); return n })
+  // AND 语义过滤：词缀 cardTags 须含全部选中 tag 才保留（激活集合为空时不过滤）
+  const passTagFilter = (info: FamInfo): boolean => { if (!tagFilter.size) return true; const tags = new Set(cardTags(info)); for (const tg of tagFilter) if (!tags.has(tg)) return false; return true }
+  const activeTags = [...tagFilter]
 
   const makeExisting = (info: FamInfo, tier: number): CraftAffixInstance => {
     const mod = info.mods.find((x) => x.tier === tier) ?? info.mods[0]
@@ -303,7 +316,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
-  const resetSel = (): void => { setTargetKeys([]); setExistingKeys([]); setRowTier({}) }
+  const resetSel = (): void => { setTargetKeys([]); setExistingKeys([]); setRowTier({}); setTagFilter(new Set()) }
   const pickClass = (c: string): void => { setCode(c); setCategory(null); resetSel() }
   const renderAffix = (info: FamInfo): JSX.Element => {
     const isTarget = targetKeys.includes(info.key)
@@ -319,7 +332,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
-          <span className="cs2-aff-w">{weighted ? affixWeightSum(weightsBase, info.gen, info.mods, ilvl) : ''}{done ? ' ✓' : ''}</span>
+          <span className="cs2-aff-w">{(() => { const w = weighted ? affixWeightUniform(weightsBase, info.gen, info.mods) : null; return w != null ? w : '' })()}{done ? ' ✓' : ''}</span>
           <div className={`cs2-tip cs2-aff-tip${weighted ? ' has-w' : ''}`}>
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i>{weighted && <em>{t('craftsim.weightCol', lang)}</em>}<span>{t('craftsim.valueRange', lang)}</span></div>
@@ -332,7 +345,10 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
           {(() => { const tags = cardTags(info); return tags.length ? (
             <span className="cs2-aff-tags" data-testid="aff-tags">
-              {tags.map((tg) => <span key={tg} className="cs2-aff-tag" data-tag={tg}>{tagLabel(tg, lang)}</span>)}
+              {tags.map((tg) => (
+                <button key={tg} type="button" className={`cs2-aff-tag${tagFilter.has(tg) ? ' active' : ''}`} data-tag={tg}
+                  onClick={(e) => { stop(e); toggleTag(tg) }} title={t('craftsim.tagFilterHint', lang)}>{tagLabel(tg, lang)}</button>
+              ))}
             </span>
           ) : null })()}
           <div className="cs2-aff-tiers">
@@ -392,20 +408,33 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         <div className="regex-panel cs2-affpanel">
           <h4>{t('craftsim.pickAffix', lang)}</h4>
           {!rawSel ? <div className="regex-empty">{t('craftsim.pickBaseFirst', lang)}</div>
-            : needsCategory && !category ? <div className="regex-empty">{t('craftsim.pickCategoryFirst', lang)}</div> : (
+            : needsCategory && !category ? <div className="regex-empty">{t('craftsim.pickCategoryFirst', lang)}</div> : (() => {
+              const prePre = preFams.filter(passTagFilter)
+              const sufPre = sufFams.filter(passTagFilter)
+              return (
               <>
+                {activeTags.length > 0 && (
+                  <div className="cs2-tag-filterbar" data-testid="tag-filterbar">
+                    {activeTags.map((tg) => (
+                      <button key={tg} type="button" className="cs2-tag-filter" data-tag={tg} onClick={() => toggleTag(tg)}>
+                        {tagLabel(tg, lang)}<span className="cs2-tag-filter-x">×</span>
+                      </button>
+                    ))}
+                    <button type="button" className="cs2-tag-clear" data-action="clear-tags" onClick={() => setTagFilter(new Set())}>{t('craftsim.clearTagFilter', lang)}</button>
+                  </div>
+                )}
                 <div className="cs2-aff-cols">
                   <div className="cs2-aff-col">
-                    <h5 className="craft-col-head prefix">{t('mods.prefix', lang)}<i>{preFams.length}</i></h5>
-                    <div className="cs2-aff-list">{preFams.map(renderAffix)}</div>
+                    <h5 className="craft-col-head prefix">{t('mods.prefix', lang)}<i>{prePre.length}</i></h5>
+                    <div className="cs2-aff-list">{prePre.map(renderAffix)}</div>
                   </div>
                   <div className="cs2-aff-col">
-                    <h5 className="craft-col-head suffix">{t('mods.suffix', lang)}<i>{sufFams.length}</i></h5>
-                    <div className="cs2-aff-list">{sufFams.map(renderAffix)}</div>
+                    <h5 className="craft-col-head suffix">{t('mods.suffix', lang)}<i>{sufPre.length}</i></h5>
+                    <div className="cs2-aff-list">{sufPre.map(renderAffix)}</div>
                   </div>
                 </div>
               </>
-            )}
+            ) })()}
         </div>
       </div>
 
