@@ -3,10 +3,11 @@
  * Windows: PowerShell AppActivate；macOS: osascript（调试用）
  * author: wangjie
  */
-import { ipcMain, clipboard } from 'electron'
+import { ipcMain, clipboard, dialog } from 'electron'
 import { exec } from 'child_process'
 import { IPC } from '@shared/ipc'
-import type { HandoffResult } from '@shared/auth'
+import type { HandoffResult, GamePathCandidate } from '@shared/auth'
+import { detectGamePaths, buildCandidateForPath } from './detect'
 
 function focusGame(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -28,5 +29,15 @@ export function registerGameIpc(): void {
     if (whisper) clipboard.writeText(whisper)
     const gameFocused = await focusGame()
     return { copied: !!whisper, gameFocused }
+  })
+
+  // 自动探测游戏安装路径候选
+  ipcMain.handle(IPC.gameDetectPath, (): Promise<GamePathCandidate[]> => detectGamePaths())
+
+  // 手动浏览选择游戏安装目录
+  ipcMain.handle(IPC.gameBrowsePath, async (): Promise<GamePathCandidate | null> => {
+    const res = await dialog.showOpenDialog({ properties: ['openDirectory'] })
+    if (res.canceled || res.filePaths.length === 0) return null
+    return buildCandidateForPath(res.filePaths[0])
   })
 }

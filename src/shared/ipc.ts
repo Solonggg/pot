@@ -32,6 +32,8 @@ export const IPC = {
   settingsSave: 'settings:save',
   gameData: 'game:data',
   gameHandoff: 'game:handoff',
+  gameDetectPath: 'game:detect-path',
+  gameBrowsePath: 'game:browse-path',
   overlayState: 'overlay:state',
   overlayHide: 'overlay:hide',
   historyList: 'history:list',
@@ -47,7 +49,7 @@ import type { FavoriteEntry } from './favorites'
 import type { AtlasStrategy } from './atlas'
 import type { LexiconOverride } from './lexicon'
 import type { PatchEntry } from './patches'
-import type { AppSettings, HandoffResult, AuthStatus } from './auth'
+import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from './auth'
 import type { HistoryEntry } from './history'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 import type { GameData } from './gamedb/types'
@@ -106,6 +108,10 @@ export interface PotApi {
   }
   game: {
     handoff(whisper: string | null): Promise<HandoffResult>
+    /** 自动探测游戏安装路径候选（Steam / 官方独立），非 win32 返回空数组 */
+    detectPath(): Promise<GamePathCandidate[]>
+    /** 弹目录选择框浏览游戏安装目录，取消返回 null，选中则按启发式分类并校验 exe */
+    browsePath(): Promise<GamePathCandidate | null>
   }
   overlay: {
     /** 注册状态监听，返回取消订阅函数（组件卸载时调用以防监听器泄漏） */

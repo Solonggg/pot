@@ -493,3 +493,25 @@ Warstaff 后缀 Leech 系与 reduced Attribute Requirements 行 text_cn 非空�
 - 无权重列（weighted=false）时列模板对应三列版本（沿用 has-w class 切换）。
 
 验收：截图场景四列跨行严格对齐、数字列右齐文字列左齐；表头与数据对位；有/无权重两形态；RTL 断言容器 display/列模板与行 contents；既有 tip 用例全绿；typecheck + 全量测试过基线。
+
+## 30. 游戏路径设置与客户端识别
+
+### 事实
+
+设置页原无游戏安装目录设置，后续汉化补丁（改客户端文本资源）/ 特效屏蔽（改客户端配置）均需先定位游戏安装目录。PoE2 有两种分发：Steam 版（AppID 2694490）与官方独立客户端（Grinding Gear Games）。AppSettings 经 `{...DEFAULTS, ...readJson}` 合并，新增字段对旧 settings.json 自动向后兼容。
+
+### 方案
+
+- **类型（src/shared/auth.ts）**：`GameClientKind = 'steam' | 'standalone' | 'unknown'`；`GamePathCandidate { path; client; exeFound }`；`AppSettings` 增 `gamePath: string`（''=未设置）、`gameClient: GameClientKind`。service.ts DEFAULTS 补 `gamePath:'', gameClient:'unknown'`。
+- **探测（src/main/game/detect.ts，纯解析函数与 I/O 分离）**，仅 win32 有效（darwin/linux 返回空数组）：
+  - Steam：读注册表 `HKCU\Software\Valve\Steam` 的 `SteamPath` → 解析 `<SteamPath>/steamapps/libraryfolders.vdf` 取全部库根（含 SteamPath 自身）→ 每库找 `steamapps/appmanifest_2694490.acf` → 解析 `installdir` → 拼 `<lib>/steamapps/common/<installdir>`，目录存在即候选 `{client:'steam'}`。
+  - 官方独立：注册表 `HKCU\Software\GrindingGearGames\Path of Exile 2` 的 `InstallLocation`（沿用 PoE1 惯例键）+ 默认目录 `%ProgramFiles(x86)%` / `%ProgramFiles%\Grinding Gear Games\Path of Exile 2`，目录存在即候选 `{client:'standalone'}`。
+  - 每候选校验 `PathOfExile.exe` 是否存在 → `exeFound`；候选按归一化路径去重（Steam 优先）。
+  - 导出纯函数：`parseLibraryFoldersVdf`、`parseAcfInstallDir`、`parseRegValue`、`classifyPathByHeuristic`（路径含 `steamapps` 段 → steam，否则 standalone，供手输/浏览分类用）、`buildCandidateForPath`。
+- **IPC（src/shared/ipc.ts + preload + src/main/game/index.ts）**：`gameDetectPath: 'game:detect-path'` 调 detectGamePaths；`gameBrowsePath: 'game:browse-path'` 用 `dialog.showOpenDialog({properties:['openDirectory']})`，取消返回 null，选中经 buildCandidateForPath 组装返回。
+- **UI（SettingsView.tsx 新卡「游戏客户端」，放实时物价卡后 + settings.css）**：路径 input（本地态，失焦按启发式分类保存）+「浏览…」+「自动识别」（0 候选提示手动选择；1 个直接保存；多候选保存首个并列出全部供点选）；状态行客户端徽标 + PathOfExile.exe 校验（✓/黄色 --warn）+ 当前路径（等宽、省略号截断）。样式复用现有 token（金色纪律，不引入新色）。i18n 三语补 `settings.game.*`。
+- **单测（test/main/game/detect.test.ts）**：仅测纯函数（vdf 多库+转义反斜杠、acf installdir、reg 输出、启发式分类正反例/大小写/正反斜杠），不测注册表 I/O。
+
+### 验收
+
+typecheck 过；全量测试除既有 3 个 translator Windows 路径失败外全绿（含新增 13 个 detect 用例）；旧 settings.json 无 gamePath/gameClient 时合并出默认值不报错；为汉化补丁 / 特效屏蔽提供 `AppSettings.gamePath` 定位基础。

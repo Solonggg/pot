@@ -7,12 +7,29 @@
 /** 公告翻译器：调用本地 CLI（claude -p / codex exec）翻译官方公告 */
 export type TranslatorTool = 'claude' | 'codex'
 
+/** 游戏客户端类型：steam=Steam 版 / standalone=官方独立客户端 / unknown=未识别 */
+export type GameClientKind = 'steam' | 'standalone' | 'unknown'
+
+/** 游戏路径探测候选 */
+export interface GamePathCandidate {
+  /** 游戏安装目录（含 PathOfExile.exe 的目录） */
+  path: string
+  /** 客户端类型 */
+  client: GameClientKind
+  /** 目录内是否找到 PathOfExile.exe */
+  exeFound: boolean
+}
+
 export interface AppSettings {
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
   translator: TranslatorTool
   /** 后台自动同步物价（默认 true）：冷启动/超 4h 自动全量同步 poe2scout 行情；关闭则仅手动同步 */
   autoSyncPrices: boolean
+  /** 游戏安装目录（''=未设置），供后续汉化补丁 / 特效屏蔽使用 */
+  gamePath: string
+  /** 游戏客户端类型（未设置时为 unknown） */
+  gameClient: GameClientKind
 }
 
 /** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */

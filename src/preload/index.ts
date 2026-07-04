@@ -49,7 +49,9 @@ const api: PotApi = {
     logout: () => ipcRenderer.invoke(IPC.authLogout)
   },
   game: {
-    handoff: (whisper: string | null) => ipcRenderer.invoke(IPC.gameHandoff, whisper)
+    handoff: (whisper: string | null) => ipcRenderer.invoke(IPC.gameHandoff, whisper),
+    detectPath: () => ipcRenderer.invoke(IPC.gameDetectPath),
+    browsePath: () => ipcRenderer.invoke(IPC.gameBrowsePath)
   },
   overlay: {
     onState: (cb) => {
