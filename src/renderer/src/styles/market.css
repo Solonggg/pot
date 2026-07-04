@@ -21,7 +21,7 @@
 .base-row .field-row { border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); padding: 8px 10px; margin: 0; }
 details.filter-section { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); transition: border-color 0.15s; }
 details.filter-section[open] { border-color: var(--gold-line); background: var(--surface-2); }
-.filter-section summary { min-height: 32px; list-style: none; display: flex; align-items: center; gap: 9px; padding: 0 12px; color: var(--fg-2); cursor: pointer; font-size: 13px; user-select: none; }
+.filter-section summary { min-height: 32px; list-style: none; display: flex; align-items: center; gap: 9px; padding: 0 12px; color: var(--fg-2); cursor: pointer; font: 600 13px var(--font-display); letter-spacing: 0.03em; user-select: none; }
 .filter-section summary::-webkit-details-marker { display: none; }
 .filter-section summary::before { content: ''; width: 6px; height: 6px; flex: none; border-right: 1.5px solid var(--gold-dim); border-bottom: 1.5px solid var(--gold-dim); transform: rotate(-45deg); transition: transform 0.15s; }
 .filter-section[open] summary::before { transform: rotate(45deg); border-color: var(--gold); }

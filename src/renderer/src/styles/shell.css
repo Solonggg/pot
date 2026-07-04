@@ -118,6 +118,7 @@
 .sidebar-label {
   padding: 18px 16px 8px;
   color: var(--faint);
+  font-family: var(--font-display);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -129,6 +130,8 @@
   border: 0;
   background: transparent;
   color: var(--fg-2);
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
   display: flex;
   align-items: center;
   gap: 11px;

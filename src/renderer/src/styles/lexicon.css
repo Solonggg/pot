@@ -10,7 +10,7 @@
 .coverage-bar { grid-column: 1 / -1; height: 3px; background: rgba(0, 0, 0, 0.45); position: relative; }
 .coverage-bar i { position: absolute; inset: 0; right: auto; background: linear-gradient(90deg, var(--gold-dim), var(--gold)); }
 .lexicon-tabs { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--border); }
-.lexicon-tabs button { min-height: 36px; border: 0; background: transparent; color: var(--muted); padding: 0 16px; position: relative; }
+.lexicon-tabs button { min-height: 36px; border: 0; background: transparent; color: var(--muted); padding: 0 16px; position: relative; font-family: var(--font-display); letter-spacing: 0.03em; }
 .lexicon-tabs button:hover { color: var(--fg); }
 .lexicon-tabs button.active { color: var(--gold-bright); }
 .lexicon-tabs button.active::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--gold); box-shadow: 0 0 6px rgba(172, 149, 99, 0.6); }
@@ -18,7 +18,7 @@
 .lexicon-note { color: var(--faint); font-size: 11px; padding: 0 4px; }
 .lexicon-table { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); overflow: hidden; }
 .lexicon-table table { width: 100%; border-collapse: collapse; }
-.lexicon-table th { height: 34px; padding: 0 11px; border-bottom: 1px solid var(--gold-line); background: rgba(172, 149, 99, 0.05); color: var(--muted); text-align: left; font-size: 11px; font-weight: 600; }
+.lexicon-table th { height: 34px; padding: 0 11px; border-bottom: 1px solid var(--gold-line); background: rgba(172, 149, 99, 0.05); color: var(--muted); text-align: left; font: 600 12px var(--font-display); letter-spacing: 0.03em; }
 .lexicon-table td { padding: 10px 11px; border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
 .lexicon-table tr:last-child td { border-bottom: 0; }
 .lexicon-table tbody tr:hover { background: rgba(172, 149, 99, 0.03); }

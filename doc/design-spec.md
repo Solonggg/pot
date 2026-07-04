@@ -71,11 +71,11 @@
 
 | 角色 | 栈 | 使用范围 |
 |---|---|---|
-| 显示衬线 `--font-display` | `Cinzel, Palatino, "Palatino Linotype", "Songti SC", "STSong", "SimSun", Georgia, serif` | 视图标题、面板标题、物品名、账号名、联盟选择器 |
+| 显示衬线 `--font-display` | `Cinzel, "Noto Serif SC Variable", Palatino, "Palatino Linotype", "Songti SC", "STSong", "SimSun", Georgia, serif` | 视图标题、面板标题、物品名、账号名、联盟选择器、分区标题（`.filter-section summary`）、侧栏分组标签/导航项、分组标签（做装/词缀）、tab（词缀库/词库/补丁）、表头标题（物价/词库） |
 | 正文无衬线 `--font-body` | 系统栈（`-apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei"`） | 一切正文、表单、按钮 |
 | 等宽 `--font-mono` | `"Cascadia Mono", "SFMono-Regular", Consolas` | 价格数字、stat ID、版本号、查询预览、徽标计数 |
 
-理由：官网标题字体即 Cinzel（`--font-titles`，Trajan 风），已内嵌 latin 可变字重子集（OFL 许可，25KB，`src/renderer/src/assets/fonts/cinzel-latin.woff2`）；Cinzel 无 CJK 字形，中文标题回退宋体衬线。官网正文 Fontin 亦无 CJK，本应用正文以中文为主故不引入。Windows 下 SimSun 渲染质量差是已知风险，正式版可评估 Noto Serif SC 子集。
+理由：官网标题字体即 Cinzel（`--font-titles`，Trajan 风），已内嵌 latin 可变字重子集（OFL 许可，25KB，`src/renderer/src/assets/fonts/cinzel-latin.woff2`），管拉丁字形。Cinzel 无 CJK 字形，故 CJK 标题交给内嵌的 Noto Serif SC Variable（`@fontsource-variable/noto-serif-sc`，OFL，101 个按 unicode-range 切片的 woff2 共约 5.7MB，Chromium 按需加载、file:// 下同样生效，在 `bootstrap.tsx` 样式 import 前引入，主窗口与 Overlay 通吃），官网对 CJK styled 文本用 Noto Serif JP 同族做法。这样 Windows 下摆脱 SimSun 无真粗体/渲染质量差的问题；系统衬线（Songti/STSong/SimSun）作最终回退。官网正文 Fontin 亦无 CJK，本应用正文以中文为主故不引入。
 
 排版纪律：中文不使用 `text-transform: uppercase` 和大字距 `letter-spacing`（对中文无效或拉散）；标题字距 `.03em–.08em` 只用于衬线标题。
 

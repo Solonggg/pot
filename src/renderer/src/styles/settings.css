@@ -44,3 +44,20 @@
 .account-state.on { color: var(--success); }
 .account-state .state-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
 .account-state.on .state-dot { background: var(--success); }
+
+/* 游戏客户端设置 */
+.game-path-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.game-path-input { min-width: 0; }
+.game-hint { color: var(--warn); font-size: 12px; }
+.game-candidates { display: grid; gap: 6px; }
+.game-candidates-label { color: var(--muted); font-size: 12px; }
+.game-candidate { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; text-align: left; padding: 7px 10px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.25); color: var(--fg-2); cursor: pointer; transition: border-color 0.12s; }
+.game-candidate:hover { border-color: var(--gold-dim); }
+.game-candidate.active { border-color: var(--gold-line); }
+.game-candidate-path { font-family: var(--font-mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.game-status { display: flex; align-items: center; gap: 10px; }
+.game-badge { display: inline-flex; align-items: center; padding: 2px 8px; border: 1px solid var(--gold-line); border-radius: 3px; font-size: 11px; color: var(--gold-bright); background: rgba(172, 149, 99, 0.06); white-space: nowrap; }
+.game-exe { font-size: 12px; }
+.game-exe.ok { color: var(--success); }
+.game-exe.warn { color: var(--warn); }
+.game-current-path { font-family: var(--font-mono); font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

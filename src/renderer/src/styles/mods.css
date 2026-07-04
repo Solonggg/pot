@@ -39,7 +39,7 @@
 /* —— 模式切换 tab —— */
 .mods-wrap { display: flex; flex-direction: column; min-height: calc(100% - 92px); }
 .mods-tabs { display: flex; gap: 4px; padding: 12px 22px 0; }
-.mods-tab-btn { border: 1px solid var(--border); border-bottom: 0; background: rgba(0, 0, 0, 0.25); color: var(--fg-2); padding: 7px 16px; border-radius: 3px 3px 0 0; font-size: 13px; }
+.mods-tab-btn { border: 1px solid var(--border); border-bottom: 0; background: rgba(0, 0, 0, 0.25); color: var(--fg-2); padding: 7px 16px; border-radius: 3px 3px 0 0; font: 600 13px var(--font-display); letter-spacing: 0.03em; }
 .mods-tab-btn:hover { color: var(--fg); }
 .mods-tab-btn.active { background: var(--surface); color: var(--gold-bright); border-color: var(--gold-line); }
 .mods-wrap > .mods-layout { padding-top: 8px; }
@@ -50,7 +50,7 @@
 /* 顶部分组选择器：参照做装 cs2 分组条，每组一行=组名标签 + 组内基底按钮横排 */
 .craft-base-groups { position: relative; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
 .craft-base-group { display: grid; grid-template-columns: 72px 1fr; align-items: start; gap: 10px; }
-.craft-group-label { font-size: 11px; color: var(--faint); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.craft-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--faint); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .craft-base-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .craft-base-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .craft-base-btn:hover { border-color: var(--gold-line); color: var(--fg); }

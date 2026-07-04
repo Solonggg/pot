@@ -14,7 +14,7 @@
 .patch-reader h2 { margin: 6px 0 10px; font: 600 26px/1.25 var(--font-display); letter-spacing: 0.04em; color: var(--fg); }
 .patch-meta { padding-bottom: 12px; color: var(--muted); font: 11px var(--font-mono); }
 .patch-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
-.patch-tabs button { min-height: 34px; border: 0; background: transparent; color: var(--muted); padding: 0 14px; position: relative; }
+.patch-tabs button { min-height: 34px; border: 0; background: transparent; color: var(--muted); padding: 0 14px; position: relative; font-family: var(--font-display); letter-spacing: 0.03em; }
 .patch-tabs button.active { color: var(--gold-bright); }
 .patch-tabs button.active::after { content: ''; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--gold); box-shadow: 0 0 6px rgba(172, 149, 99, 0.6); }
 .patch-tabs .pending-hint { margin-left: auto; align-self: center; color: var(--muted); font-size: 11px; }

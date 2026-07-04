@@ -71,8 +71,9 @@
   z-index: 1;
   background: var(--surface-2);
   color: var(--gold);
-  font: 600 11px var(--font-mono);
-  letter-spacing: 0.05em;
+  /* 表头标题层：换 display 衬线（数据格里的数字/价格仍走 --font-mono，见 .price-cur/.price-qty/.trend） */
+  font: 600 12px var(--font-display);
+  letter-spacing: 0.04em;
   text-align: left;
   padding: 9px 16px;
   border-bottom: 1px solid var(--border);

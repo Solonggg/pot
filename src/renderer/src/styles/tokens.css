@@ -45,7 +45,9 @@
   --rarity-rare: #ffff77;
   --rarity-unique: #af6025;
   --mod-blue: #8888ff;
-  --font-display: 'Cinzel', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
+  /* 显示衬线栈：Cinzel 管拉丁字形，Noto Serif SC Variable 管 CJK（内嵌可变字重，
+     Windows 摆脱 SimSun 无真粗体/渲染差的问题）；系统衬线为最终回退。 */
+  --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   --font-body: -apple-system, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --ease: cubic-bezier(0.2, 0, 0, 1);

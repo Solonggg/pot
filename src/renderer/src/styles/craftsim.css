@@ -367,7 +367,7 @@
 .cs2-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .cs2-collapse-corner { position: absolute; top: 8px; right: 8px; z-index: 1; }
 .cs2-setup-summary { display: flex; align-items: center; gap: 10px; }
-.cs2-summary-base { color: var(--gold-bright); font-size: 12px; font-weight: 600; }
+.cs2-summary-base { color: var(--gold-bright); font: 600 12px var(--font-display); letter-spacing: 0.03em; }
 .cs2-summary-ilvl { color: var(--muted); font-size: 11px; }
 .cs2-setup-summary .cs2-collapse-btn { margin-left: auto; }
 
@@ -413,7 +413,7 @@
 /* 基底按分类成块（武器/副手/防具/饰品/珠宝/药剂），一眼分清 */
 .cs2-base-groups { display: flex; flex-direction: column; gap: 6px; }
 .cs2-base-group { display: grid; grid-template-columns: 40px 1fr; align-items: start; gap: 8px; }
-.cs2-group-label { font-size: 11px; color: var(--text-dim); padding-top: 7px; text-align: right; }
+.cs2-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--text-dim); padding-top: 7px; text-align: right; }
 .cs2-base-group .cs2-btn-grid { margin: 0; }
 
 /* 自动做装方案：前缀 / 后缀 分两块儿展示 */
