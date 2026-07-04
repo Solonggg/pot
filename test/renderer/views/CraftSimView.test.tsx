@@ -279,7 +279,8 @@ describe('跨视图基底分组顺序一致（设计 §18.4）', () => {
     const simLabels = [...sim.container.querySelectorAll('.cs2-group-label')].map((el) => el.textContent ?? '')
     cleanup()
     const mods = render(<ModsCraftBrowser lang="cn" />)
-    const modsLabels = [...mods.container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
+    // 词缀库分类交互重构后组名标签类名 .mods-side-label → .craft-group-label（设计 §19.3）
+    const modsLabels = [...mods.container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
     expect(simLabels).toEqual(modsLabels) // 同源 CRAFT_GROUPS，两处渲染组序须一致
     expect(simLabels).toEqual(REQUIRED)
   })

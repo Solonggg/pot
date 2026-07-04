@@ -1,5 +1,7 @@
 /**
- * 词缀库「按基底做装」浏览：类别 → 前缀/后缀 → 独立词缀块 → tier 表（Tn · ilvl · weight · 数值）
+ * 词缀库「按基底做装」浏览：顶部横排分组选择器（组名 + 组内基底按钮，参照做装 cs2 分组条，
+ * 设计 §19.3）→ 前缀/后缀两列 → 独立词缀块 → tier 表（Tn · ilvl · weight · 数值）。
+ * 进页默认选中首个可用基底（firstAvailableCode，按分组序）。
  * 数据来自 build-craft 管线 craft.json；块标题用 groupTitle（组内首条三语模板化，区分同家族多词缀）
  * 交互三项（设计 §14）：
  *   1. 三语模糊搜索：顶部搜索框在当前基底内过滤词缀块，匹配块标题 + 组内词缀三语文本（normalizeForMatch 归一）
@@ -210,8 +212,16 @@ function CraftColumn({
   )
 }
 
+/** 首个可用基底：按 CRAFT_GROUPS 分组序取第一个 craftClassByCode 有数据的 code（进页默认选中） */
+function firstAvailableCode(): string | null {
+  for (const { codes } of CRAFT_GROUPS) {
+    for (const c of codes) if (craftClassByCode.has(c)) return c
+  }
+  return craftClasses[0]?.code ?? null
+}
+
 export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
-  const [code, setCode] = useState<string | null>(null)
+  const [code, setCode] = useState<string | null>(firstAvailableCode) // 默认选中首个可用基底
   const [search, setSearch] = useState('') // 三语模糊搜索（当前基底内过滤）
   const sel = code ? craftClassByCode.get(code) ?? null : null
 
@@ -232,35 +242,28 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
 
   return (
     <div className="craft-browser">
-      <aside className="craft-classes">
+      {/* 顶部横排分组选择器（设计 §19.3，样式参照做装 cs2 分组条）：每组一行=组名 + 组内基底按钮横排 */}
+      <div className="craft-base-groups">
         {CRAFT_GROUPS.map(({ group, codes }) => {
           const avail = codes.filter((c) => craftClassByCode.has(c))
           if (!avail.length) return null
           return (
-            <div key={group}>
-              <div className="mods-side-label">{t(`mods.craftGroup.${group}`, lang)}</div>
-              {avail.map((c) => (
-                <button key={c} className={`mods-group-btn${code === c ? ' active' : ''}`} onClick={() => pickCode(c)}>
-                  <span>{classLabel(c)}</span>
-                  <span className="mods-count">{craftClassByCode.get(c)!.prefix.length + craftClassByCode.get(c)!.suffix.length}</span>
-                </button>
-              ))}
+            <div key={group} className="craft-base-group">
+              <span className="craft-group-label">{t(`mods.craftGroup.${group}`, lang)}</span>
+              <div className="craft-base-btns">
+                {avail.map((c) => (
+                  <button key={c} type="button" className={`craft-base-btn${code === c ? ' active' : ''}`} onClick={() => pickCode(c)}>
+                    {classLabel(c)}
+                  </button>
+                ))}
+              </div>
             </div>
           )
         })}
-      </aside>
+      </div>
 
       <div className="craft-main">
-        {!sel ? (
-          <div className="craft-cards">
-            {craftClasses.map((c) => (
-              <button key={c.code} className="mods-card" onClick={() => pickCode(c.code)}>
-                <strong>{pick(lang, c.label.en, c.label.tw, c.label.cn)}</strong>
-                <span>{t('mods.affixCount', lang, { n: c.prefix.length + c.suffix.length })}</span>
-              </button>
-            ))}
-          </div>
-        ) : (
+        {sel && (
           <>
             <div className="craft-head">
               <h4>{pick(lang, sel.label.en, sel.label.tw, sel.label.cn)}</h4>

@@ -7,8 +7,9 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
 import { render, cleanup, fireEvent, within } from '@testing-library/react'
 import { LexiconView } from '@/views/LexiconView'
+import { CalibrationRow } from '@/views/lexicon/CalibrationRow'
 import { lexicon, dedupeStats } from '@/lexicon'
-import type { LexiconOverride } from '@shared/lexicon'
+import { stripStatPrefix, type LexiconOverride } from '@shared/lexicon'
 import { initRenderer } from '../../helpers/game-data'
 
 beforeAll(async () => {
@@ -175,6 +176,53 @@ describe('LexiconView 分页增强（首/末/跳转/钳制/非法）', () => {
     fireEvent.change(jump, { target: { value: 'abc' } })
     fireEvent.keyDown(jump, { key: 'Enter' })
     expect(readPager(container)[0]).toBe(before) // 页码未变
+  })
+})
+
+describe('CalibrationRow 徽标分层 + ID 去前缀（设计 §19.1/§19.2）', () => {
+  const noop = (): void => {}
+  /** 单独渲染一行到 table 容器，返回该 td */
+  function renderRow(entry: { hash: string; row: (typeof lexicon.stats)[number]; groups: string[] }): HTMLElement {
+    const { container } = render(
+      <table>
+        <tbody>
+          <CalibrationRow row={entry.row} groups={entry.groups} state="missing" override={undefined} onSave={noop} onRemove={noop} />
+        </tbody>
+      </table>
+    )
+    return container.querySelector('td') as HTMLElement
+  }
+
+  it('ID 单元格文本 = stripStatPrefix(代表行 id)（无 explicit. 等前缀）', () => {
+    const entry = dedupeStats(lexicon.stats).find((e) => e.row[0].includes('.')) // 带前缀的代表行
+    expect(entry).toBeTruthy()
+    const td = renderRow(entry!)
+    const idText = td.querySelector('.stable-id')?.textContent ?? ''
+    expect(idText).toBe(stripStatPrefix(entry!.row[0]))
+    expect(idText.includes('.')).toBe(false) // 前缀段（explicit. 等）已剥离
+  })
+
+  it('有词缀标签：归属徽标行(.cat-tags .type-tag) 与 标签行(.tag-tags .tag-label) 分行分色', () => {
+    const entry = dedupeStats(lexicon.stats).find((e) => (e.row[5] ?? []).some((t) => t !== 'other'))
+    expect(entry).toBeTruthy()
+    const td = renderRow(entry!)
+    // 第一行：归属徽标（金色系 type-tag），至少一个
+    expect(td.querySelectorAll('.cat-tags .type-tag').length).toBeGreaterThanOrEqual(1)
+    // 第二行：词缀标签（灰色弱化 tag-label），独立容器，至少一个
+    const tagRow = td.querySelector('.tag-tags')
+    expect(tagRow).toBeTruthy()
+    expect(tagRow!.querySelectorAll('.tag-label').length).toBeGreaterThanOrEqual(1)
+    // 分行：type-tag 不落在 tag-tags 内，tag-label 不落在 cat-tags 内
+    expect(td.querySelector('.cat-tags .tag-label')).toBeNull()
+    expect(td.querySelector('.tag-tags .type-tag')).toBeNull()
+  })
+
+  it('无词缀标签：不渲染标签行（.tag-tags 缺省），归属徽标行仍在', () => {
+    const entry = dedupeStats(lexicon.stats).find((e) => !(e.row[5] ?? []).some((t) => t !== 'other'))
+    expect(entry).toBeTruthy()
+    const td = renderRow(entry!)
+    expect(td.querySelector('.tag-tags')).toBeNull() // 无标签则第二行整块不渲染
+    expect(td.querySelectorAll('.cat-tags .type-tag').length).toBeGreaterThanOrEqual(1)
   })
 })
 

@@ -7,7 +7,7 @@ import * as OpenCC from 'opencc-js'
 import { lexicon, groupLabel, tagLabel } from '../../lexicon'
 import type { StatRow } from '../../lexicon/match'
 import type { RowState } from '../../lexicon/overrides'
-import type { LexiconOverride } from '@shared/lexicon'
+import { stripStatPrefix, type LexiconOverride } from '@shared/lexicon'
 import { useT } from '../../i18n'
 
 const tw2cn = OpenCC.Converter({ from: 'tw', to: 'cn' })
@@ -50,15 +50,26 @@ export function CalibrationRow({
   return (
     <tr>
       <td>
-        <span className="stable-id">{row[0]}</span>
+        {/* 显示去前缀 hash（stat_xxx / stat_a|stat_b）；保存/删除/查询仍用完整代表行 id row[0] */}
+        <span className="stable-id">{stripStatPrefix(row[0])}</span>
+        {/* 第一行：归属徽标（金色系 type-tag） */}
         <div className="cat-tags">
           {(groups ?? [row[1]]).map((g) => (
             <span key={g} className="type-tag">{groupLabel(g === 'augment' ? 'rune' : g, 'cn')}</span>
           ))}
-          {(row[5] ?? []).filter((t) => t !== 'other').slice(0, 3).map((t) => (
-            <span key={t} className="sem-tag">{tagLabel(t, 'cn')}</span>
-          ))}
         </div>
+        {/* 第二行：词缀标签（灰色弱化 tag-label）；无标签则整行不渲染 */}
+        {(() => {
+          const tags = (row[5] ?? []).filter((t) => t !== 'other').slice(0, 3)
+          if (!tags.length) return null
+          return (
+            <div className="tag-tags">
+              {tags.map((t) => (
+                <span key={t} className="tag-label">{tagLabel(t, 'cn')}</span>
+              ))}
+            </div>
+          )
+        })()}
       </td>
       <td>
         <span className="source-en">{row[2]}</span>
