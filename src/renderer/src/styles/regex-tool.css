@@ -1,5 +1,5 @@
 /* 正则工具（游戏内搜索高亮生成器） */
-.regex-layout { min-height: calc(100% - 92px); display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
+.regex-layout { min-height: 100%; display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
 .regex-left { display: grid; gap: 12px; }
 .regex-panel { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 14px; }
 .regex-panel h4 { margin: 0 0 10px; font: 600 14px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); }

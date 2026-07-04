@@ -1,5 +1,5 @@
 /* 账号与设置 + 购买抽屉（design-spec §5.2 / prototype v2） */
-.settings-layout { min-height: calc(100% - 92px); padding: 14px 22px 18px; display: grid; grid-template-columns: minmax(380px, 480px) minmax(320px, 1fr); gap: 14px; align-content: start; }
+.settings-layout { min-height: 100%; padding: 14px 22px 18px; display: grid; grid-template-columns: minmax(380px, 480px) minmax(320px, 1fr); gap: 14px; align-content: start; }
 .settings-card { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 18px; }
 .settings-card h3 { margin: 0 0 4px; font: 600 16px var(--font-display); letter-spacing: 0.04em; color: var(--fg); }
 .settings-card > p { margin: 0 0 15px; color: var(--muted); font-size: 12px; }

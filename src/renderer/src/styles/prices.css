@@ -1,6 +1,6 @@
 /* 实时物价视图：poe2scout 通货 / 暗金行情表 */
 .prices-layout {
-  height: calc(100% - 92px);
+  height: 100%;
   display: flex;
   flex-direction: column;
   padding: 14px 22px 12px;

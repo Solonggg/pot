@@ -1,5 +1,5 @@
 /* 异界策略：复用 regex-layout 两栏骨架，仅补策略存档与元信息行样式 */
-.atlas-layout { min-height: calc(100% - 92px); display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
+.atlas-layout { min-height: 100%; display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
 .atlas-left { display: grid; gap: 12px; }
 
 .atlas-saved-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
