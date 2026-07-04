@@ -495,11 +495,27 @@
 .cs2-cur-chip-icon { width: 17px; height: 17px; object-fit: contain; flex: none; vertical-align: middle; }
 .cs2-cur-chip-name { color: var(--fg-2); font-weight: 600; }
 .cs2-cur-chip-x { font: 10px var(--font-mono); color: var(--gold-bright); }
-/* chip tooltip：上方弹出、防溢出（水平居中且限宽），纯 CSS，不用原生 title */
-.cs2-cur-chip-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); min-width: 160px; max-width: 300px; white-space: normal; }
+/* chip tooltip：仿 PoE2 物品 tip（近黑底 + 细金边），上方弹出、防溢出（水平居中且限宽），纯 CSS */
+.cs2-cur-chip-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  min-width: 180px; max-width: 320px; white-space: normal; text-align: center;
+  padding: 0; border: 1px solid #3d3325; border-radius: 3px; background: rgba(0, 0, 0, 0.94);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7); overflow: hidden; }
 .cs2-cur-chip:not(.no-tip):hover .cs2-cur-chip-tip { display: block; }
-.cs2-cur-chip-tip .cs2-tip-title { white-space: normal; }
-.cs2-cur-chip-tip .cs2-tip-desc { display: block; margin-top: 3px; }
+/* 头部名称条：通货金、居中、深底带上下描边 */
+.cs2-cur-chip-tip .cs2-tip-head { display: block; padding: 5px 10px; font-size: 12px; font-weight: 600;
+  color: #aa9e82; text-align: center; background: rgba(0, 0, 0, 0.45);
+  border-top: 1px solid rgba(61, 51, 37, 0.7); border-bottom: 1px solid rgba(61, 51, 37, 0.7); }
+/* 金系渐变分隔线 */
+.cs2-cur-chip-tip .cs2-tip-sep { display: block; height: 1px; margin: 0;
+  background: linear-gradient(90deg, transparent, #3d3325 18%, #6b5a3c 50%, #3d3325 82%, transparent); }
+/* 通用表述正文：灰白、居中、多行 */
+.cs2-cur-chip-tip .cs2-tip-effect { display: block; padding: 6px 10px; font-size: 11px; line-height: 1.5;
+  color: #c8c8c8; text-align: center; }
+/* 精髓保证词缀行：魔法蓝，前带「前缀/后缀」小标 */
+.cs2-cur-chip-tip .cs2-tip-essmod { display: block; padding: 3px 10px; font-size: 11px; line-height: 1.45;
+  color: #8888ff; text-align: center; }
+.cs2-cur-chip-tip .cs2-tip-essmod:last-child { padding-bottom: 7px; }
+.cs2-cur-chip-tip .cs2-tip-essmod b { color: #6f6fbf; font-weight: 600; margin-right: 5px; }
 /* 内嵌于词缀 tip 内的精髓 chip：仅图标+名字，不再嵌套 tooltip；名字随 tip 主题色 */
 .cs2-cur-chip.no-tip { gap: 3px; }
 .cs2-cur-chip.no-tip .cs2-cur-chip-icon { width: 14px; height: 14px; }

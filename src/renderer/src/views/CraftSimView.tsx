@@ -6,7 +6,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, familyTitle, currencyName, currencyMeta, modText, type CraftClass, type CraftMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, familyTitle, currencyName, currencyMeta, essenceModsFor, modText, type CraftClass, type CraftMod, type EssenceMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import { iconSrc } from '../lib/icon'
@@ -103,17 +103,24 @@ const ILVL_PRESETS = [70, 75, 80, 81, 82]
 
 const CDN = 'https://web.poecdn.com'
 
+/** 精髓保证词缀文本：当前语言 textCn/textTw 回退 textEn */
+const essenceModText = (m: EssenceMod, lang: DisplayLang): string =>
+  (lang === 'tw' ? m.textTw : lang === 'cn' ? m.textCn : null) ?? m.textEn
+
 /**
- * 通货 chip：图标 + 当前语言通货名（×n 可选）；hover（图标或名字）弹自定义 tooltip
- * （通货名 + 游戏内表述，当前语言 en 回退；无 effect 只显名字）。
- * 图标精确匹配 currencyMeta，缺失优雅降级（不显示图标）；tooltip 纯 CSS，不用原生 title。
+ * 通货 chip：图标 + 当前语言通货名（×n 可选）；hover（图标或名字）弹仿游戏内 tooltip。
+ * tip 结构：头部名称条（通货金居中）→ 分隔线 → 通用表述（currency_effect 当前语言，灰白居中）
+ * → 精髓命中时逐条追加「前缀/后缀 + 该基底保证词缀文本」（魔法蓝，textCn/textTw 回退 textEn）。
+ * 无表述且非精髓时 tip 仅名称头部。图标精确匹配 currencyMeta，缺失优雅降级（不显示图标）。
  */
-function CurrencyChip({ en, count, lang, noTip }: { en: string; count?: number; lang: DisplayLang; noTip?: boolean }): JSX.Element {
+export function CurrencyChip({ en, count, lang, noTip, classCode }: { en: string; count?: number; lang: DisplayLang; noTip?: boolean; classCode?: string }): JSX.Element {
   const meta = currencyMeta(en)
   const name = currencyName(en, lang)
   const src = meta.image ? iconSrc(CDN + meta.image) : undefined
   const eff = meta.effect
   const effText = eff ? (lang === 'tw' ? eff.tw : lang === 'cn' ? eff.cn : eff.en) ?? eff.en : null
+  // 精髓命中：按当前基底与通货名（=精髓名）取具体保证词缀（同名前后缀两条都列）
+  const essMods = classCode ? essenceModsFor(classCode, en) : []
   const showCount = count != null && count > 1.05
   return (
     <span className={`cs2-cur-chip${noTip ? ' no-tip' : ''}`}>
@@ -122,8 +129,15 @@ function CurrencyChip({ en, count, lang, noTip }: { en: string; count?: number; 
       {showCount && <span className="cs2-cur-chip-x">×{count!.toFixed(1)}</span>}
       {!noTip && (
         <span className="cs2-tip cs2-cur-chip-tip">
-          <span className="cs2-tip-title">{name}</span>
-          {effText && <span className="cs2-tip-desc">{t('craftsim.gameEffect', lang)}: {effText}</span>}
+          <span className="cs2-tip-head">{name}</span>
+          {(effText || essMods.length > 0) && <span className="cs2-tip-sep" />}
+          {effText && <span className="cs2-tip-effect">{effText}</span>}
+          {essMods.map((m, i) => (
+            <span key={i} className="cs2-tip-essmod">
+              <b>{t(m.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</b>
+              <span>{essenceModText(m, lang)}</span>
+            </span>
+          ))}
         </span>
       )}
     </span>
@@ -255,7 +269,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       {mdpCostItems(a, targets, pools, code ?? '').map((it, i) => (
         <span key={i} className="cs2-cur-chips-item">
           {i > 0 && <span className="cs2-cur-plus">+</span>}
-          <CurrencyChip en={it.currency} count={it.count} lang={lang} />
+          <CurrencyChip en={it.currency} count={it.count} lang={lang} classCode={code ?? undefined} />
         </span>
       ))}
     </>

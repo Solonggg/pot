@@ -5,8 +5,9 @@
  */
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { CraftSimView } from '@/views/CraftSimView'
+import { CraftSimView, CurrencyChip } from '@/views/CraftSimView'
 import { solveMdp, extractTopPlans } from '@shared/craft-solver'
+import { essenceModsFor } from '@/lexicon/craft'
 import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
 import { initRenderer } from '../../helpers/game-data'
 
@@ -153,16 +154,17 @@ describe('方案步骤通货 chip + 游戏内表述 tooltip', () => {
     expect(container.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-icon').length).toBeGreaterThanOrEqual(1)
   })
 
-  it('chip tooltip 含游戏内表述行；三语切换名字随语言变化', async () => {
+  it('chip tooltip 仿游戏内样式：头部名称条 + 分隔线 + 通用表述行（当前语言）', async () => {
     const cn = await solveWandPlan('cn')
-    // 至少一个 chip 的 tooltip 有游戏内表述（cs2-tip-desc）
-    const descs = cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-desc')
-    expect(descs.length).toBeGreaterThanOrEqual(1)
-    expect(Array.from(descs).some((d) => (d.textContent ?? '').includes('游戏内表述'))).toBe(true)
-    cleanup()
-    const en = await solveWandPlan('en')
-    const enDescs = en.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-desc')
-    expect(Array.from(enDescs).some((d) => (d.textContent ?? '').includes('In-game effect'))).toBe(true)
+    // 头部名称条与金系分隔线：结构断言
+    const tips = cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip')
+    expect(tips.length).toBeGreaterThanOrEqual(1)
+    expect(cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-head').length).toBeGreaterThanOrEqual(1)
+    // 至少一个 chip 有通用表述行（有 effect 数据者），且非空
+    const effects = cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-effect')
+    expect(effects.length).toBeGreaterThanOrEqual(1)
+    expect(Array.from(effects).every((e) => (e.textContent ?? '').trim().length > 0)).toBe(true)
+    expect(cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-sep').length).toBeGreaterThanOrEqual(1)
   })
 
   it('chip 名字按语言本地化（cn 中文 / en 英文）', async () => {
@@ -175,6 +177,73 @@ describe('方案步骤通货 chip + 游戏内表述 tooltip', () => {
     const enNames = Array.from(en.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-name')).map((n) => n.textContent)
     // 英文名不含 CJK
     expect(enNames.every((n) => !/[一-鿿]/.test(n ?? ''))).toBe(true)
+  })
+})
+
+// §17 通货 tip 仿游戏内样式 + 精髓显示具体保证词缀
+describe('精髓 chip tip 显示该基底具体保证词缀', () => {
+  it('essenceModsFor：Flail 完美磨砺精髓返回该基底具体保证前缀词缀（三语齐全）', () => {
+    const mods = essenceModsFor('Flail', 'Perfect Essence of Abrasion')
+    expect(mods.length).toBe(1)
+    expect(mods[0].gen).toBe('prefix')
+    expect(mods[0].textCn).toBe('获得等同于伤害(15—20)%的额外物理伤害')
+    expect(mods[0].textEn).toBe('Gain (15—20)% of Damage as Extra Physical Damage')
+    expect(mods[0].textTw).toBe('獲得等同於傷害(15—20)%的額外物理傷害')
+    // 非精髓/无匹配 → 空数组
+    expect(essenceModsFor('Flail', 'Exalted Orb')).toHaveLength(0)
+    expect(essenceModsFor('Nope', 'Perfect Essence of Abrasion')).toHaveLength(0)
+  })
+
+  it('精髓 chip tip：追加「前缀/后缀 + 保证词缀」行，三语切换正确', () => {
+    // cn：前缀标 + 中文保证词缀
+    const cn = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="cn" classCode="Flail" />)
+    const cnRows = cn.container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod')
+    expect(cnRows.length).toBe(1)
+    expect(cnRows[0].querySelector('b')?.textContent).toBe('前缀')
+    expect(cnRows[0].querySelector('span')?.textContent).toBe('获得等同于伤害(15—20)%的额外物理伤害')
+    cleanup()
+    // tw：後綴标（此例为前綴）+ 繁体保证词缀
+    const tw = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="tw" classCode="Flail" />)
+    const twRow = tw.container.querySelector('.cs2-cur-chip-tip .cs2-tip-essmod')!
+    expect(twRow.querySelector('b')?.textContent).toBe('前綴')
+    expect(twRow.querySelector('span')?.textContent).toBe('獲得等同於傷害(15—20)%的額外物理傷害')
+    cleanup()
+    // en：Prefixes 标 + 英文保证词缀
+    const en = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="en" classCode="Flail" />)
+    const enRow = en.container.querySelector('.cs2-cur-chip-tip .cs2-tip-essmod')!
+    expect(enRow.querySelector('b')?.textContent).toBe('Prefixes')
+    expect(enRow.querySelector('span')?.textContent).toBe('Gain (15—20)% of Damage as Extra Physical Damage')
+  })
+
+  it('同名前后缀两条都列（如 Essence of the Abyss 前后缀各一）', () => {
+    const rows = essenceModsFor('Body Armour', 'Essence of the Abyss')
+    expect(rows.length).toBe(2)
+    const { container } = render(<CurrencyChip en="Essence of the Abyss" lang="cn" classCode="Body Armour" />)
+    expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(2)
+    const tags = Array.from(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod b')).map((b) => b.textContent).sort()
+    expect(tags).toEqual(['前缀', '后缀'])
+  })
+
+  it('非精髓 chip 结构不变：有 effect 则头部+分隔线+表述行，无 essmod 行', () => {
+    const { container } = render(<CurrencyChip en="Chaos Orb" lang="cn" classCode="Flail" />)
+    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-head')?.textContent).toBeTruthy()
+    expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(0)
+    // 有游戏内表述数据者显示表述行与分隔线；无则仅头部（见下一用例）
+    const effect = container.querySelector('.cs2-cur-chip-tip .cs2-tip-effect')
+    if (effect) {
+      expect((effect.textContent ?? '').trim().length).toBeGreaterThan(0)
+      expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-sep')).toBeTruthy()
+    }
+  })
+
+  it('无 effect 且非精髓：tip 仅名称头部（无分隔线/表述/词缀行）', () => {
+    // 构造一个库内无 effect、非精髓的通货名（不存在于 currency_effect / craft_essence）
+    const fake = '__no_such_currency_zzz__'
+    const { container } = render(<CurrencyChip en={fake} lang="cn" classCode="Flail" />)
+    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-head')?.textContent).toBe(fake)
+    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-sep')).toBeNull()
+    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-effect')).toBeNull()
+    expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(0)
   })
 })
 
