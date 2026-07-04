@@ -465,18 +465,70 @@ describe('标签点击过滤（设计 §23.2）', () => {
   })
 })
 
-// §24 T阶tip列宽收紧 + 底材按钮/标签统一风格 hover-tip
-describe('§24 tip 列宽 + 统一风格 hover-tip', () => {
-  // jsdom 不加载外部样式表，直接读 craftsim.css 源文件断言列模板新值（收紧「等级↔权重」间距）
+// §29 T阶 tip 表格化对齐（替换 §24 逐行独立 grid 的 auto 列宽错位方案）
+// + §24 底材按钮/标签统一风格 hover-tip（沿用）
+describe('§29 tip 表格化对齐 + §24 统一风格 hover-tip', () => {
+  // jsdom 不加载外部样式表，直接读 craftsim.css 源文件断言容器 grid 列模板与行 contents
   const css = readFileSync(resolve(process.cwd(), 'src/renderer/src/styles/craftsim.css'), 'utf-8')
 
-  it('有权重 tip 四列 grid 收紧为新列模板（等级/权重列 auto 内容宽紧邻、6px 间距）', () => {
-    // 旧值 `26px 30px 40px minmax(0, 1fr)`（等级左对齐+权重右对齐致间隔过宽）不应残留
-    expect(css).not.toMatch(/\.cs2-aff-tip\.has-w \.cs2-tip-row\s*\{[^}]*26px 30px 40px minmax\(0, 1fr\)/)
-    // 新值：等级/权重列改 auto 内容宽（左对齐紧凑 + 右对齐紧随），列间距收紧到 6px
-    const rule = css.match(/\.cs2-aff-tip\.has-w \.cs2-tip-row\s*\{([^}]*)\}/)?.[1] ?? ''
-    expect(rule).toContain('grid-template-columns: 26px auto auto minmax(0, 1fr)')
-    expect(rule).toContain('column-gap: 6px')
+  it('§29 tip 容器成单一 grid 表格，各行 display:contents 共享列轨道（替换旧逐行独立 grid）', () => {
+    // 旧方案：.cs2-tip-row 逐行独立 grid（26px auto auto minmax… / 26px 30px minmax… 等）—— 不应残留
+    expect(css).not.toMatch(/\.cs2-aff-tip(\.has-w)? \.cs2-tip-row\s*\{[^}]*grid-template-columns/)
+    // 行改 display:contents（不再生成独立 grid 盒），共享父容器列轨道
+    const rowRule = css.match(/^\.cs2-tip-row\s*\{([^}]*)\}/m)?.[1] ?? ''
+    expect(rowRule).toContain('display: contents')
+    // 容器 .cs2-aff-tip 成 grid：无权重形态三列（T阶 / 等级 / 数值范围）
+    // （.cs2-aff-tip 有多条规则，取含 grid-template-columns 的那块）
+    const contRule = css.match(/\.cs2-aff-tip\s*\{([^}]*grid-template-columns[^}]*)\}/)?.[1] ?? ''
+    expect(contRule).toContain('grid-template-columns: max-content max-content minmax(0, 1fr)')
+    expect(contRule).toContain('column-gap: 8px')
+    // hover 时以 display:grid 展开（非 block，否则 contents 行失去列轨道）
+    expect(css).toMatch(/\.cs2-aff:hover \.cs2-aff-tip\s*\{[^}]*display: grid/)
+    // has-w（weighted）追加权重列成四列，列间距收紧到 6px
+    const hasWRule = css.match(/\.cs2-aff-tip\.has-w\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(hasWRule).toContain('grid-template-columns: max-content max-content max-content minmax(0, 1fr)')
+    expect(hasWRule).toContain('column-gap: 6px')
+    // 标题行占满全部列
+    expect(css).toMatch(/\.cs2-aff-tip \.cs2-tip-title\s*\{[^}]*grid-column: 1 \/ -1/)
+    // 对齐规则：T阶列（文字）左对齐、等级列（数字）右对齐、权重列（数字）右对齐、数值范围列（文字）默认左对齐
+    expect(css).toMatch(/\.cs2-tip-row b\s*\{[^}]*text-align: left/)
+    expect(css).toMatch(/\.cs2-tip-row i\s*\{[^}]*text-align: right/)
+    expect(css).toMatch(/\.cs2-aff-tip \.cs2-tip-w\s*\{[^}]*text-align: right/)
+  })
+
+  it('§29 有权重形态：容器 has-w 四列、行 contents，权重列右齐类存在（RTL 结构断言）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand') // 法杖 weighted=true
+    const tip = prefixRows(container)[0].querySelector('.cs2-aff-tip') as HTMLElement
+    expect(tip).toBeTruthy()
+    expect(tip.className).toContain('has-w') // 四列形态
+    // 标题 + 表头行 + 数据行都在同一 tip 容器内（共享列轨道的前提：同父）
+    expect(tip.querySelector('.cs2-tip-title')).toBeTruthy()
+    expect(tip.querySelectorAll('.cs2-tip-row').length).toBeGreaterThan(1)
+    // 表头四列齐全：T阶(b) / 等级(i) / 权重(em) / 数值范围(span)
+    const head = tip.querySelector('.cs2-tip-row.cs2-tip-head') as HTMLElement
+    expect(head.querySelector('b')).toBeTruthy()
+    expect(head.querySelector('i')).toBeTruthy()
+    expect(head.querySelector('em')).toBeTruthy()
+    expect(head.querySelector('span')).toBeTruthy()
+    // 数据行权重单元格用右齐类 .cs2-tip-w、等级用 i（右齐）
+    const dataRow = tip.querySelector('.cs2-tip-row:not(.cs2-tip-head)') as HTMLElement
+    expect(dataRow.querySelector('.cs2-tip-w')).toBeTruthy()
+    expect(dataRow.querySelector('i')).toBeTruthy()
+  })
+
+  it('§29 无权重形态（匕首）：容器无 has-w（三列），无权重列 em/.cs2-tip-w', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Dagger') // weighted=false
+    const tip = prefixRows(container)[0].querySelector('.cs2-aff-tip') as HTMLElement
+    expect(tip.className).not.toContain('has-w') // 三列形态
+    expect(tip.querySelector('.cs2-tip-head em')).toBeNull()
+    expect(tip.querySelector('.cs2-tip-w')).toBeNull()
+    // 表头三列：T阶(b) / 等级(i) / 数值范围(span)
+    const head = tip.querySelector('.cs2-tip-row.cs2-tip-head') as HTMLElement
+    expect(head.querySelector('b')).toBeTruthy()
+    expect(head.querySelector('i')).toBeTruthy()
+    expect(head.querySelector('span')).toBeTruthy()
   })
 
   it('底材按钮：hover 态样式存在，且用统一 hover-tip 包裹，文案三语正确', () => {

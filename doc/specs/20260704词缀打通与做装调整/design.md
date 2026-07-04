@@ -446,3 +446,44 @@ Warstaff 后缀 Leech 系与 reduced Attribute Requirements 行 text_cn 非空�
 - 两视图同构；选中态高亮下三色仍可辨（选中底色与字色对比核对）。
 
 验收：手套行按钮=力/敏/智/力敏/力智/敏智（无"手套·"），护甲行含全属；副手行=箭袋/盾牌·力/盾牌·力敏/盾牌·力智/轻盾/法器；三色逐字渲染（RTL 断言 per-char span 类名）；选中态可辨；typecheck + 全量测试过基线。
+
+## 28. 实时物价改造：全局联盟/4小时后台同步/三语物品名
+
+### 事实（已盘点）
+
+- PricesView 自维护 league 状态与页内下拉，不消费全局 store.league；物品名仅显示 poe2scout 英文原文（Text/Name）；缓存纯内存 10 分钟 TTL，仅用户交互触发拉取，无落盘。
+- poe2scout API：Leagues（Value/IsCurrent/DivinePrice）、Categories（通货 16 类+暗金 7 类）、ByCategory 行情（Page=1 固定 250 条）；无三语。
+- main 无定时任务基础设施；userData 持久化有 readJson/writeJsonAtomic 惯例；设置项加字段改三处（shared/auth.ts + service DEFAULTS + SettingsView）。
+- 三语可匹配源：game.db currency_alias(name_en→cn/tw)、item 表（name_en 暗金名 / type_en 基底名 → 三语）。
+
+### 方案
+
+1. **联盟统一**：PricesView 删自身 league 状态与页内下拉，消费全局 store.league；与 poe2scout Leagues.Value 精确匹配，未命中回退 IsCurrent 联盟并显示提示。DivinePrice 换算随所选联盟 meta。
+2. **后台同步（main 新增 prices/sync.ts）**：
+   - 持久化 `userData/prices-cache.json`（writeJsonAtomic）：{ version, league, syncedAt, meta, data: { "kind|category": items[] } }——始终保留最新一份全量。
+   - 全量同步 = 当前全局联盟（settings.defaultLeague）下全部 kind×category（约 23 请求，串行 + 类间小延迟限流友好，单飞防并发）。
+   - 调度：app ready 读 syncedAt——缺失或距今 >4h → 立即后台异步同步；常驻 30min tick 检查 elapsed ≥ 4h 触发下一轮（间隔下限 4h）。设置 `autoSyncPrices: boolean`（默认 true）关闭则不调度。
+   - 全局联盟变更时对新联盟立即触发一次后台同步。
+   - renderer 读取链：pricesList 优先返回持久缓存（含 syncedAt 供 UI 显示"上次同步时间"）；缓存缺该分类时按需拉网络一次并并入缓存（首次/新分类兜底）。PricesView 增手动"立即同步"按钮（走同一单飞）。
+3. **三语物品名**：
+   - 匹配链（renderer 纯查表）：en 名 → currency_alias → item.name_en（暗金）/item.type_en（基底）→ miss 回退 en；暗金 baseType 同链翻译；搜索框按"显示名 + en"双匹配（normalizeForMatch）。
+   - **缺口入库**：实施时扫描 poe2scout 全量条目名产出 miss 清单；能从 game.db 既有表对齐的自动并入 currency_alias（source='poe2scout-map'）；真无源条目经 poe2db/官方名核实后入管线手工表，拿不准列"未收录清单"不编造；重建 game.db 报告命中率（改造前/后）。
+4. 设置 UI：SettingsView 加"后台自动同步物价"开关（三语文案）。
+
+### 验收
+
+页内联盟下拉消失、随左上角全局联盟联动；冷启动无缓存/超 4h 自动后台同步且 UI 可见上次同步时间；关自动同步后不再调度、手动同步可用；缓存落盘重启即读；三语名命中率报告（改造前 0%）与 miss 清单；名称/搜索随语言切换；RTL+main 单测；typecheck + 全量测试过基线。
+
+## 29. T阶 tip 表格化对齐
+
+### 事实
+
+§24 把行内列宽改 auto 后，因每个 .cs2-tip-row 是独立 grid 容器，auto 列宽逐行独立计算 → 跨行列不对齐（截图：等级/权重挤连、表头与数据错位）。
+
+### 方案
+
+- tip 容器整体成为单一 grid 表格：`.cs2-aff-tip` 设 `display:grid; grid-template-columns: max-content max-content max-content minmax(0,1fr)`；`.cs2-tip-row { display: contents }`——全部行共享列轨道，天然对齐；标题行 `grid-column: 1 / -1` 占满。
+- 对齐规则：T 阶列（文字）左对齐；等级/权重（纯数字）右对齐；数值范围（文字）左对齐；表头与数据同规则；列间距用容器 column-gap（8px 级）。
+- 无权重列（weighted=false）时列模板对应三列版本（沿用 has-w class 切换）。
+
+验收：截图场景四列跨行严格对齐、数字列右齐文字列左齐；表头与数据对位；有/无权重两形态；RTL 断言容器 display/列模板与行 contents；既有 tip 用例全绿；typecheck + 全量测试过基线。
