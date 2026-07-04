@@ -1,5 +1,5 @@
 /* 搜索结果 master-detail 与游戏 tooltip 详情卡（design-spec §5.3 结构契约） */
-.result-layout { height: calc(100% - 92px); display: grid; grid-template-columns: 408px 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
+.result-layout { height: 100%; display: grid; grid-template-columns: minmax(430px, 560px) 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
 .result-list-panel { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .result-rows { overflow: auto; min-height: 0; }
 .result-row.selectable { cursor: pointer; }
@@ -57,5 +57,5 @@
 .empty-note { padding: 40px 22px; text-align: center; color: var(--muted); font-size: 13px; }
 
 /* 市场页内联结果：撑满下方剩余分栏，复用 master-detail（不再整页跳转） */
-.market-results .result-layout { height: 100%; padding: 0; }
+.market-results .result-layout { padding: 0; }
 .market-results .empty-note { padding: 28px 22px; }

@@ -363,7 +363,7 @@
 .cs2-pick-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
 .cs2-setup-block .cs2-ilvl { width: 60px; }
 /* 属性变体短名（力/敏/智…）：纯文本随按钮色（§27 修订：三色逐字实测噪点大、破坏金色纪律，已撤销着色） */
-.cs2-variant-short { font-size: 11px; margin-left: 1px; font-weight: 600; }
+.cs2-variant-short { font-size: 11px; margin-left: 1px; }
 
 /* ===== 分类条折叠（设计 §25.3） ===== */
 .cs2-setup { position: relative; }

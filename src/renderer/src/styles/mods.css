@@ -56,7 +56,7 @@
 .craft-base-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .craft-base-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
 /* 属性变体短名（力/敏/智…）：纯文本随按钮色（§27 修订：三色逐字实测噪点大、破坏金色纪律，已撤销着色） */
-.craft-variant-short { font-size: 11px; margin-left: 1px; font-weight: 600; }
+.craft-variant-short { font-size: 11px; margin-left: 1px; }
 /* 分类条折叠（设计 §25.3） */
 .craft-collapse-btn { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .craft-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }

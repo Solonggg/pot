@@ -5,7 +5,7 @@
   min-width: 1120px;
   display: grid;
   grid-template-columns: 198px 1fr;
-  grid-template-rows: 42px 56px 1fr 26px;
+  grid-template-rows: 42px 1fr 26px;
 }
 
 /* ===== 标题栏 ===== */
@@ -43,15 +43,49 @@
   -webkit-text-fill-color: transparent;
   text-shadow: 0 0 12px rgba(185, 173, 133, 0.35);
 }
-.title-context {
+/* 联盟选择（迁入标题栏）：无边框透明触发器，衬线金字 */
+.titlebar-league {
+  -webkit-app-region: no-drag;
+  padding: 0 16px;
+}
+.titlebar-league .ui-select-trigger {
+  border: 0;
+  background-color: transparent;
+  min-height: 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--gold-bright);
+  font-family: var(--font-display);
+  letter-spacing: 0.03em;
+}
+.titlebar-league .ui-select-pop {
+  min-width: 170px;
+}
+/* 弹性空白：把语言切换推向右侧，保持可拖拽 */
+.titlebar-spacer {
   flex: 1;
-  padding-left: 16px;
+}
+/* 语言切换（迁入标题栏）：位于窗口控制钮左侧 */
+.lang-switch {
+  display: flex;
+  -webkit-app-region: no-drag;
+  height: 100%;
+}
+.lang-switch button {
+  min-width: 52px;
+  border: 0;
+  border-left: 1px solid var(--border-soft);
+  background: transparent;
   color: var(--muted);
   font-size: 12px;
 }
-.title-context strong {
-  color: var(--fg-2);
-  font-weight: 500;
+.lang-switch button:hover {
+  color: var(--fg);
+}
+.lang-switch button.active {
+  color: var(--gold-bright);
+  background: rgba(172, 149, 99, 0.1);
+  box-shadow: inset 0 -2px 0 var(--gold-dim);
 }
 .window-actions {
   height: 100%;
@@ -75,7 +109,7 @@
 
 /* ===== 侧边导航 ===== */
 .sidebar {
-  grid-row: 2 / 4;
+  grid-row: 2 / 3;
   border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
@@ -167,79 +201,14 @@
   flex: none;
 }
 
-/* ===== 全局栏 ===== */
-.globalbar {
-  grid-column: 2;
-  display: flex;
-  align-items: stretch;
-  border-bottom: 1px solid var(--border);
-  background: linear-gradient(180deg, #15110b, #110e09);
-}
-.global-item {
-  min-width: 150px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0 16px;
-  border-right: 1px solid var(--border-soft);
-}
-.global-item.grow {
-  flex: 1;
-  min-width: 260px;
-}
-.global-label {
-  color: var(--faint);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-.global-value {
-  color: var(--fg);
-  font-size: 12px;
-}
-.global-select {
-  min-width: 120px;
-}
-.global-select .ui-select-trigger {
-  border: 0;
-  background-color: transparent;
-  min-height: 0;
-  padding: 0;
-  font-size: 13px;
-  color: var(--gold-bright);
-  font-family: var(--font-display);
-  letter-spacing: 0.03em;
-}
-.global-select .ui-select-pop {
-  min-width: 170px;
-}
 .status-inline {
   display: flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
 }
-.lang-switch {
-  display: flex;
-  margin-left: auto;
-}
-.lang-switch button {
-  min-width: 58px;
-  border: 0;
-  border-left: 1px solid var(--border-soft);
-  background: transparent;
-  color: var(--muted);
-  font-size: 12px;
-}
-.lang-switch button:hover {
-  color: var(--fg);
-}
-.lang-switch button.active {
-  color: var(--gold-bright);
-  background: rgba(172, 149, 99, 0.1);
-  box-shadow: inset 0 -2px 0 var(--gold-dim);
-}
 
-/* ===== 主区与视图头 ===== */
+/* ===== 主区 ===== */
 .main {
   grid-column: 2;
   min-width: 0;
@@ -251,60 +220,8 @@
   width: 100%;
   height: 100%;
   overflow: auto;
-  /* 始终预留滚动条宽度：各视图宽度一致，菱形分隔线长度与水平中点不随滚动条增减跳动 */
+  /* 始终预留滚动条宽度：各视图宽度一致，内容水平中点不随滚动条增减跳动 */
   scrollbar-gutter: stable;
-}
-.view-head {
-  padding: 18px 22px 0;
-}
-.view-head-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-.view-title {
-  margin: 0;
-  font: 600 22px/1.2 var(--font-display);
-  letter-spacing: 0.06em;
-  /* 官网大标题款：渐变金 + 微辉光 */
-  background: var(--gold-gradient);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: 0 0 7px rgba(185, 173, 133, 0.25);
-}
-.view-subtitle {
-  margin-top: 5px;
-  color: var(--muted);
-  font-size: 12px;
-}
-.view-subtitle:empty { display: none; }
-.gem-divider {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 13px 0 0;
-}
-.gem-divider::before,
-.gem-divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-}
-.gem-divider::before {
-  background: linear-gradient(90deg, transparent, var(--gold-dim));
-}
-.gem-divider::after {
-  background: linear-gradient(90deg, var(--gold-dim), transparent);
-}
-.gem-divider i {
-  width: 7px;
-  height: 7px;
-  flex: none;
-  background: var(--gold);
-  transform: rotate(45deg);
-  box-shadow: 0 0 7px rgba(172, 149, 99, 0.55);
 }
 
 /* ===== 状态条 ===== */

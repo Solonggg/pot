@@ -1,5 +1,5 @@
 /* 市场搜索视图：迁移自 prototype v2，规格见 design-spec §5.2 */
-.market-page { height: calc(100% - 92px); min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; }
+.market-page { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; }
 /* 顶部操作条：搜索摘要 + 操作，独占整宽常驻 */
 .search-bar { flex: none; display: flex; align-items: stretch; gap: 14px; padding: 11px 14px; }
 .search-bar-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 7px; justify-content: center; }
@@ -17,8 +17,7 @@
 /* 固定三列 grid：分类位置固定，展开只影响本列、不再跨列瀑布重排 */
 .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: start; }
 .filter-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.base-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.base-row .field-row:first-child { grid-column: span 2; }
+.base-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1.2fr 0.8fr; gap: 8px; }
 .base-row .field-row { border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); padding: 8px 10px; margin: 0; }
 details.filter-section { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); transition: border-color 0.15s; }
 details.filter-section[open] { border-color: var(--gold-line); background: var(--surface-2); }
@@ -97,7 +96,7 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .result-list-col { margin: 14px 22px 18px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .rate-note { padding: 9px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; background: rgba(172, 149, 99, 0.04); }
 .rate-note strong { color: var(--gold); font-weight: 500; }
-.result-row { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; padding: 11px 13px; display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; text-align: left; position: relative; transition: background 0.12s; }
+.result-row { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; padding: 8px 12px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; text-align: left; position: relative; transition: background 0.12s; }
 .result-row:hover { background: rgba(172, 149, 99, 0.05); }
 .row-name { font: 600 14px var(--font-display); letter-spacing: 0.02em; }
 .row-name.rare { color: var(--rarity-rare); }

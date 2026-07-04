@@ -31,7 +31,7 @@ import './styles/mods.css'
 import './styles/atlas.css'
 import './styles/craftsim.css'
 
-/** 视图标题/副标题已移至 i18n：view.<key>.title / view.<key>.subtitle */
+/** 视图标题移至 i18n：view.<key>.title（侧栏导航用）；副标题与视图头已于 2026-07-05 移除 */
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   { group: 'trade', views: ['market', 'prices', 'history', 'favorites'] },
@@ -159,8 +159,24 @@ export default function App(): JSX.Element {
           <PotLogoMark className="brand-glyph" title="Pot logo" />
           <span className="brand-name">Pot</span>
         </div>
-        <div className="title-context">
-          <strong>{t(`view.${view}.title`, lang)}</strong> · {t('app.appName', lang)}
+        {/* 联盟选择：原全局栏迁入标题栏，无「联盟」标签文字 */}
+        <div className="titlebar-league">
+          <Select
+            ariaLabel={t('app.league', lang)}
+            value={league}
+            onChange={s.setLeague}
+            options={POE2_LEAGUES.map((l) => ({ value: l.id, label: l.text }))}
+          />
+        </div>
+        {/* 弹性空白同时承担窗口拖拽区，把语言切换推向右侧 */}
+        <div className="titlebar-spacer" />
+        {/* 语言切换：原全局栏迁入标题栏，位于窗口控制钮左侧 */}
+        <div className="lang-switch" aria-label={t('app.langSwitch', lang)}>
+          {LANGS.map((l) => (
+            <button key={l.id} className={lang === l.id ? 'active' : ''} onClick={() => s.setLang(l.id)}>
+              {l.label}
+            </button>
+          ))}
         </div>
         <div className="window-actions" aria-label={t('app.windowControls', lang)}>
           <button aria-label={t('app.min', lang)} onClick={() => window.pot.window.action('minimize')}>
@@ -204,47 +220,8 @@ export default function App(): JSX.Element {
         </div>
       </aside>
 
-      <div className="globalbar">
-        <div className="global-item">
-          <div>
-            <div className="global-label">{t('app.league', lang)}</div>
-            <Select
-              className="global-select"
-              ariaLabel={t('app.league', lang)}
-              value={league}
-              onChange={s.setLeague}
-              options={POE2_LEAGUES.map((l) => ({ value: l.id, label: l.text }))}
-            />
-          </div>
-        </div>
-        <div className="global-item grow" />
-        <div className="lang-switch" aria-label={t('app.langSwitch', lang)}>
-          {LANGS.map((l) => (
-            <button key={l.id} className={lang === l.id ? 'active' : ''} onClick={() => s.setLang(l.id)}>
-              {l.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
       <main className="main">
         <section className="view">
-          <div className="view-head">
-            <div className="view-head-row">
-              <div>
-                <h1 className="view-title">{t(`view.${view}.title`, lang)}</h1>
-                {/* 始终渲染副标题行（空时占位），保证各视图 view-head 等高、菱形分隔线不跳 */}
-                <div className="view-subtitle">
-                  {view === 'results' && result
-                    ? t('view.results.subtitleDynamic', lang, { league, total: result.total })
-                    : t(`view.${view}.subtitle`, lang) || ''}
-                </div>
-              </div>
-            </div>
-            <div className="gem-divider">
-              <i />
-            </div>
-          </div>
           {view === 'market' && (
             <MarketView
               lang={lang}

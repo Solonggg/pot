@@ -11,12 +11,19 @@ import { t } from '../i18n'
 
 /** 筛选分区显示名已移至 i18n：market.group.<gid>（与 game.db filter 表对照） */
 
-/** 固定三列分配：按展开后字段数均衡，分类位置固定，展开只影响本列、不跨列跳动 */
+/**
+ * 固定三列分配：每列 = 一个默认展开的低高度常用分区 + 一个默认折叠的长分区。
+ * 展开分区字段数（type=4 / req=4 / trade=6）少，折叠分区字段数（misc=17 / equipment=14 / map=10）多，
+ * 让三列初始高度均衡；分类位置固定，展开只影响本列、不跨列跳动。
+ */
 const COLUMN_GROUPS: string[][] = [
   ['type_filters', 'misc_filters'],
-  ['equipment_filters', 'req_filters'],
-  ['map_filters', 'trade_filters']
+  ['req_filters', 'equipment_filters'],
+  ['trade_filters', 'map_filters']
 ]
+
+/** 默认展开的分区（每列首个常用低高度分区） */
+const DEFAULT_OPEN = ['type_filters', 'req_filters', 'trade_filters']
 
 interface FilterState {
   [filterId: string]: { option?: string; min?: string; max?: string }
@@ -283,7 +290,7 @@ export function MarketView({
                 const defs = groupMap.get(gid)
                 if (!defs) return null
                 return (
-                  <details key={gid} className="filter-section" open={gid === 'type_filters'}>
+                  <details key={gid} className="filter-section" open={DEFAULT_OPEN.includes(gid)}>
                     <summary>{t(`market.group.${gid}`, lang)}</summary>
                     <div className="filter-body">
                       {defs.map((def) => (
