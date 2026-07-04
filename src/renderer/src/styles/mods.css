@@ -55,9 +55,13 @@
 .craft-base-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .craft-base-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .craft-base-btn.active { border-color: var(--gold); background: rgba(201, 163, 92, 0.18); color: var(--gold-bright); }
-/* 属性变体短名（力/敏/智…）：基底名后弱化附标 */
-.craft-variant-short { color: var(--faint); font-size: 10px; margin-left: 1px; }
-.craft-base-btn.active .craft-variant-short { color: var(--gold-bright); }
+/* 属性变体短名（力/敏/智…）：逐字三色（.attr-str/dex/int 色值定义在 craftsim.css，全局共享）。
+   去基底名前缀后短名放大到常规字号 */
+.craft-variant-short { font-size: 11px; margin-left: 1px; font-weight: 600; }
+/* 选中态底色偏金，三色进一步提亮保持可辨（与金底拉开对比） */
+.craft-base-btn.active .attr-str { color: #ff8a8a; }
+.craft-base-btn.active .attr-dex { color: #90e590; }
+.craft-base-btn.active .attr-int { color: #a6b8ff; }
 /* 分类条折叠（设计 §25.3） */
 .craft-collapse-btn { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .craft-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }

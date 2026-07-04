@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, type CraftClass, type CraftMod, type EssenceMod
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortSegs, groupStripsBasePrefix, type CraftClass, type CraftMod, type EssenceMod
 } from '../lexicon/craft'
 import { pick, tagLabel, TAG_LABELS } from '../lexicon/labels'
 import { iconSrc } from '../lib/icon'
@@ -162,9 +162,18 @@ export function CurrencyChip({ en, count, lang, noTip, classCode }: { en: string
 const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[]; collapsed: boolean } =
   { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [], collapsed: false }
 
-/** 变体短名（力/敏/智…）当前语言显示；非变体基底为空串 */
-const variantShort = (short: { cn: string; tw: string; en: string } | null, lang: DisplayLang): string =>
-  short ? (lang === 'en' ? short.en : lang === 'tw' ? short.tw : short.cn) : ''
+/** 变体短名逐字着色（§27：力=红/敏=绿/智=蓝，per-char span）；非变体（category=null）渲染 null */
+const VariantShort = ({ category, lang }: { category: string | null; lang: DisplayLang }): JSX.Element | null => {
+  const segs = variantShortSegs(category, lang)
+  if (!segs.length) return null
+  return (
+    <span className="cs2-variant-short">
+      {segs.map((s, i) => (
+        <span key={i} className={s.attr ? `attr-${s.attr}` : undefined}>{s.text}</span>
+      ))}
+    </span>
+  )
+}
 
 export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [code, setCode] = useState<string | null>(persisted.code)
@@ -188,14 +197,12 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const ready = !!sel
 
   const labelOf = (c: string): string => { const cl = craftClassByCode.get(c); return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c }
-  // 当前选中变体的显示名（分类条折叠摘要用）：基底名（防具族附 ·变体短名）
-  const selVariantLabel = useMemo(() => {
-    if (!code) return ''
+  // 当前选中变体的显示名（分类条折叠摘要用）：基底名 + ·变体短名（逐字着色）；折叠态无组上下文故保留基底名
+  const selVariantLabel = useMemo((): JSX.Element => {
+    if (!code) return <></>
     const base = labelOf(code)
-    if (!isArmourVariantClass(code) || !category) return base
-    const short = variantsFor(code).find((v) => v.category === category)?.short ?? null
-    const s = variantShort(short, lang)
-    return s ? `${base}·${s}` : base
+    const short = isArmourVariantClass(code) && category ? <>·<VariantShort category={category} lang={lang} /></> : null
+    return <>{base}{short}</>
   }, [code, category, lang])
 
   const famByKey = useMemo(() => {
@@ -398,16 +405,18 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                   {CRAFT_GROUPS.map((g) => {
                     const codes = g.codes.filter((c) => craftClassByCode.has(c))
                     if (!codes.length) return null
+                    // 单基底组（手套/护甲…）变体按钮去基底名前缀，只显着色短名；多基底组保留基底名（§27）
+                    const stripPrefix = groupStripsBasePrefix(codes)
                     return (
                       <div key={g.group} className="cs2-base-group">
                         <span className="cs2-group-label">{t(`craftsim.group.${g.group}`, lang)}</span>
                         <div className="cs2-btn-grid">
                           {codes.flatMap((c) => variantsFor(c).map((v) => {
                             const active = code === c && category === v.category
-                            const short = variantShort(v.short, lang)
+                            const showPrefix = !(stripPrefix && v.category)
                             return (
                               <button key={`${c}|${v.category ?? ''}`} type="button" className={`cs2-pick-btn${active ? ' active' : ''}${v.category ? ' cs2-variant-btn' : ''}`} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
-                                {labelOf(c)}{short && <span className="cs2-variant-short">·{short}</span>}
+                                {showPrefix && labelOf(c)}{v.category && (showPrefix ? <>·<VariantShort category={v.category} lang={lang} /></> : <VariantShort category={v.category} lang={lang} />)}
                               </button>
                             )
                           }))}
