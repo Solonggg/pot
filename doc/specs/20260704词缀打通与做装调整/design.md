@@ -339,6 +339,7 @@ CREATE TABLE stat_base (
 2. **管线修复**：translate-stats.mjs valuePattern 支持小数 `\d+(?:\.\d+)?(?:[–—-]\d+(?:\.\d+)?)?`；核对 fillTemplate/分桶不受影响。
 3. **手工补充表**：pipeline 新增 MANUAL_MOD_TRANSLATIONS（模板级：en 模板 → cn/tw），预翻译 miss 后按归一化模板查表回填；首批收录 reduced Attribute Requirements（属性需求降低 #%/屬性需求降低 #%）及本轮排查发现的其他高频缺口（如有），注明来源 poe2db。
 4. 重建 game.db；check-data 覆盖率阈值按新覆盖率上调（报告新数字）。
+5. **手工补充表第二批（2026-07-04 补录）**：对首批后剩余全部 49 个未翻译模板（169 行），抓取 poe2db us/cn/tw 三语基底页按池块+数组下标对齐（Level/DropChance/GenType 逐行校验）取官方文案，收录 47 模板/163 行（另附带补上 essence 1 行 + socketable 10 行同模板文本），全部通过金标回环校验（回填结果与 poe2db 原串逐字节相同）；两处已核实的源数据修正内联注明（繁体 Marked for Death 多一数值槽写死「1隻」、繁体 Unstable Breaches 尾部多一 `]` 判瑕疵去除）。未收录 2 模板/6 行：换界石 desecrated 池纯原始 stat key 文本，poe2db cn/tw 页亦未翻译，无官方文案可核实。覆盖率 97.43%→99.91%（6559/6565），check-data 阈值 96→98。
 
 ### 验收
 

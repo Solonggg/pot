@@ -33,9 +33,10 @@ const IN_COL_COUNTS = {
 const EXPECTED_USER_VERSION = 3
 // craft_mod text_cn 覆盖率下限（%）。
 // 设计 §21：预翻译小数正则修复（Leech 系）+ 手工补充表（reduced Attribute Requirements）
-// 后，真实可译率由 93.04% 升至 97.43%。阈值按新覆盖率上调、留 1% 余量取 96
-// （既拦截真实翻译回归，又容忍单次抓取的少量新增缺口）。详见交付说明。
-const CN_COVERAGE_MIN = 96
+// 后，真实可译率由 93.04% 升至 97.43%；第二批手工表（poe2db 三语页对齐补录 47 模板）
+// 后升至 99.91%（仅剩 6 行 poe2db cn/tw 页亦未翻译的原始 stat key 文本）。
+// 阈值按新覆盖率上调、留 1% 余量取 98（既拦截真实翻译回归，又容忍单次抓取的少量新增缺口）。
+const CN_COVERAGE_MIN = 98
 
 let failed = false
 const fail = (msg) => { console.error(`[check-data] ✗ ${msg}`); failed = true }
