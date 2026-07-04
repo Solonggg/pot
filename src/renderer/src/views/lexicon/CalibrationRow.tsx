@@ -14,12 +14,15 @@ const tw2cn = OpenCC.Converter({ from: 'tw', to: 'cn' })
 
 export function CalibrationRow({
   row,
+  groups,
   state,
   override,
   onSave,
   onRemove
 }: {
   row: StatRow
+  /** 归属组 id（按固定块序），逐个渲染为归属徽标；缺省时回退代表行单组 */
+  groups?: string[]
   state: RowState
   override: LexiconOverride | undefined
   onSave(entry: LexiconOverride): void
@@ -49,7 +52,9 @@ export function CalibrationRow({
       <td>
         <span className="stable-id">{row[0]}</span>
         <div className="cat-tags">
-          <span className="type-tag">{groupLabel(row[1], 'cn')}</span>
+          {(groups ?? [row[1]]).map((g) => (
+            <span key={g} className="type-tag">{groupLabel(g === 'augment' ? 'rune' : g, 'cn')}</span>
+          ))}
           {(row[5] ?? []).filter((t) => t !== 'other').slice(0, 3).map((t) => (
             <span key={t} className="sem-tag">{tagLabel(t, 'cn')}</span>
           ))}

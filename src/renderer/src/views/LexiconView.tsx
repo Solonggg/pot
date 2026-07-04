@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon, TAG_LABELS } from '../lexicon'
-import { normalizeForMatch, type StatRow } from '../lexicon/match'
+import { lexicon, TAG_LABELS, dedupeStats, groupLabel, GROUP_ORDER, type DedupedStat } from '../lexicon'
+import { normalizeForMatch } from '../lexicon/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../lexicon/overrides'
 import { overrideKey, type LexiconOverride } from '@shared/lexicon'
 import { CalibrationRow } from './lexicon/CalibrationRow'
@@ -10,6 +10,14 @@ import { useT } from '../i18n'
 const PAGE = 50
 
 type Tab = 'missing' | 'covered' | 'calibrated' | 'conflict'
+
+/**
+ * 归属组徽标显示名：lexicon.stats 行内的 rune 组 id 已被 loader 映射为 'augment'，
+ * 但 augment 分组 label 缺三语；实际可读三语在 'rune' 分组（增幅）。故显示时把 augment→rune。
+ */
+function groupBadge(gid: string, lang: 'cn' | 'tw' | 'en'): string {
+  return groupLabel(gid === 'augment' ? 'rune' : gid, lang)
+}
 
 /** 词库工作台：真实覆盖率统计 + 本地校准（design-spec 词库视图） */
 export function LexiconView({
@@ -30,37 +38,41 @@ export function LexiconView({
 
   const map = useMemo(() => buildOverrideMap(overrides), [overrides])
 
-  /** 真实统计（来自词库数据，禁硬编码） */
+  /** 按词缀本体去重的条目（约 3788 条；同 (去前缀 hash, text_en) 并为一条，含 translated 变体） */
+  const entries = useMemo(() => dedupeStats(lexicon.stats), [])
+
+  /** 真实统计（去重口径：每词缀一条，按代表行分类；禁硬编码） */
   const stat = useMemo(() => {
     let twCovered = 0
-    for (const r of lexicon.stats) if (r[3] !== null) twCovered++
-    const total = lexicon.stats.length
-    const states = lexicon.stats.map((r) => classifyRow(r, map))
+    for (const e of entries) if (e.row[3] !== null) twCovered++
+    const total = entries.length
+    const states = entries.map((e) => classifyRow(e.row, map))
     return {
       total,
       twCovered,
-      pct: ((twCovered / total) * 100).toFixed(1),
+      pct: total ? ((twCovered / total) * 100).toFixed(1) : '0.0',
       missing: states.filter((s) => s === 'missing').length,
       covered: states.filter((s) => s === 'covered').length,
       calibrated: states.filter((s) => s === 'calibrated').length,
       conflict: states.filter((s) => s === 'conflict').length
     }
-  }, [map])
+  }, [map, entries])
 
-  /** 当前 tab + 过滤的全量行（分页前） */
+  /** 当前 tab + 过滤的全量去重条目（分页前）；typeFilter 语义为「包含该归属」 */
   const allRows = useMemo(() => {
     const q = filter ? normalizeForMatch(filter) : ''
-    const out: { row: StatRow; state: RowState }[] = []
-    for (const row of lexicon.stats) {
+    const out: { entry: DedupedStat; state: RowState }[] = []
+    for (const entry of entries) {
+      const row = entry.row
       const state = classifyRow(row, map)
       if (state !== tab) continue
-      if (typeFilter && row[1] !== typeFilter) continue
+      if (typeFilter && !entry.groups.includes(typeFilter)) continue
       if (tagFilter && !(row[5] ?? []).includes(tagFilter)) continue
       if (q && !normalizeForMatch(row[2]).includes(q) && !(row[3] && normalizeForMatch(row[3]).includes(q))) continue
-      out.push({ row, state })
+      out.push({ entry, state })
     }
     return out
-  }, [tab, filter, map, typeFilter, tagFilter])
+  }, [tab, filter, map, typeFilter, tagFilter, entries])
 
   const pageCount = Math.max(1, Math.ceil(allRows.length / PAGE))
   const safePage = Math.min(page, pageCount - 1)
@@ -115,7 +127,7 @@ export function LexiconView({
             onChange={(v) => { setTypeFilter(v); setPage(0) }}
             options={[
               { value: '', label: t('lexicon.allTypes') },
-              ...lexicon.statGroups.map((g) => ({ value: g.id, label: g.cn ?? g.en })),
+              ...GROUP_ORDER.map((gid) => ({ value: gid, label: groupBadge(gid, 'cn') })),
             ]}
           />
           <Select
@@ -162,12 +174,13 @@ export function LexiconView({
                   </td>
                 </tr>
               )}
-              {rows.map(({ row, state }) => (
+              {rows.map(({ entry, state }) => (
                 <CalibrationRow
-                  key={row[0] + row[2]}
-                  row={row}
+                  key={entry.hash + entry.row[2]}
+                  row={entry.row}
+                  groups={entry.groups}
                   state={state}
-                  override={map.get(overrideKey(row[0], row[2]))}
+                  override={map.get(overrideKey(entry.row[0], entry.row[2]))}
                   onSave={onSave}
                   onRemove={onRemove}
                 />

@@ -208,3 +208,23 @@ CREATE TABLE stat_base (
 - 管线 CRAFT_GROUPS 数组重排（offhand 提到 weapon2h 前），craft_class 表随重建更新；运行时组展示顺序若另有常量同步。
 - i18n 组标签对齐用户措辞：armour「护甲」→「防具」，map →「换界石·碑牌」，weapon1h/weapon2h 确认为「单手武器/双手武器」（cn/tw/en 三份同步，tw 用对应繁体，en 语义翻译）。
 - 影响面：模拟做装与词缀库左栏共用该分组。验收：两处左栏顺序与标签与需求一致。
+
+## 12. 词库工作台按词缀本体去重展示（归属显示为徽标）
+
+### 事实
+
+- LexiconView 逐行渲染展开后的 lexicon.stats（8054 行）：同一词缀按前缀组重复出现 2~10 次（随机属性/破裂/固定属性…是组名，typeFilter 下拉）；校准已按 (hash, textEn) 跨前缀生效（§3/§9），但界面仍按行重复展示与重复统计。
+- 市场 AffixBuilder / 正则工具 / 图鉴 searchStats 消费展开行，交易查询需要具体前缀 id（如 fractured.stat_X 是真实搜索场景）——展开行是市场链路的必要形态。
+
+### 方案（纯 renderer 视图层，数据层/市场链路零改动）
+
+- 新增派生工具 `dedupeStats(rows)`（lexicon 模块纯函数）：按 (去前缀 hash, text_en) 聚合展开行 → `{ hash, row(代表行，取首个归属), groups: string[](按固定块序) }`，顺序按首次出现。约 4959 条。
+- LexiconView 改消费去重条目：每词缀一行，行内归属渲染为徽标组（复用 groupLabel 三语：随机属性/破裂/工艺/固定…）；typeFilter 语义改为"包含该归属"；missing/covered/calibrated/conflict 统计与分页按去重后口径。
+- 校准读写：CalibrationRow 的 statId 用代表行完整 id（保存格式不变）；应用/删除已按 hash 语义跨前缀生效，无需改动。
+- 市场兼容：searchStats / AffixBuilder / RegexTool / overlay 不动；用既有测试回归确认输出形状与行为不变。
+
+### 验收
+
+1. 工作台条目数从 8054 降至去重数（如实报告，应≈4959）；每行显示归属徽标；组筛选、四页签统计、分页在去重口径下正确。
+2. 校准一行 → 该词缀全部前缀变体状态同步（calibrated 页签与 classifyRow 一致）；删除同理。
+3. 市场/正则/图鉴相关既有测试全绿（searchStats 行为零变化）；typecheck + 全量测试通过。
