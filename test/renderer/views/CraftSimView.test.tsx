@@ -299,3 +299,60 @@ describe('无权重数据类目(匕首等 poe2db 全占位)', () => {
     expect(Number(wWand)).toBeGreaterThan(0)
   })
 })
+
+// §20 做装词缀权重显示语义修正：卡片权重 = 当前物等下可掉 T 阶权重之和；tip 增加逐阶权重列
+describe('词缀权重按当前物等求和显示（设计 §20）', () => {
+  const setIlvl = (c: HTMLElement, v: number): void => {
+    fireEvent.change(c.querySelector('.cs2-ilvl') as HTMLInputElement, { target: { value: String(v) } })
+  }
+  const affByName = (c: HTMLElement, col: 'prefix' | 'suffix', match: (n: string) => boolean): HTMLElement | undefined => {
+    const sel = col === 'prefix' ? '.cs2-aff-col:first-child .cs2-aff' : '.cs2-aff-col:last-child .cs2-aff'
+    return Array.from(c.querySelectorAll(sel)).find((el) => match((el.querySelector('.cs2-aff-name')?.textContent ?? ''))) as HTMLElement | undefined
+  }
+  const wText = (row: HTMLElement): string => (row.querySelector('.cs2-aff-w') as HTMLElement).textContent ?? ''
+
+  it('法杖前缀「增加#%火焰伤害」卡片权重随物等求和：@82=2550、@33=1900、@30=1500', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand')
+    setIlvl(container, 82) // 显式置 82（persisted 物等为模块级状态，可能被前序用例改动）
+    const fire = affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!
+    expect(fire).toBeTruthy()
+    // 火伤各阶 ilvl：T1=81 T2=70 T3=60 T4=46 T5=33 T6=16 T7=8 T8=2；权重 50/100/200/300/400/500/500/500
+    expect(wText(fire)).toBe('2550') // 82：8 阶全掉
+    setIlvl(container, 33) // T5(ilvl33) 恰可掉 → 400+500+500+500
+    expect(wText(affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!)).toBe('1900')
+    setIlvl(container, 30) // T5(ilvl33) 已掉出范围 → 仅 T6/T7/T8 = 500+500+500
+    expect(wText(affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!)).toBe('1500')
+  })
+
+  it('法杖前缀「+#最大魔力」卡片权重 @ilvl82=11000（11 阶×1000）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand')
+    setIlvl(container, 82)
+    const mana = affByName(container, 'prefix', (n) => n === '+#最大魔力')! // 独立词缀，非「法术伤害+最大魔力」复合
+    expect(mana).toBeTruthy()
+    expect(wText(mana)).toBe('11000')
+  })
+
+  it('tip 权重列表头存在，各阶权重逐阶显示（火伤 T1..T8 = 50/100/200/300/400/500/500/500）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Wand')
+    const fire = affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!
+    const tip = fire.querySelector('.cs2-aff-tip') as HTMLElement
+    expect(tip.className).toContain('has-w')
+    expect(tip.querySelector('.cs2-tip-head em')?.textContent).toBe('权重')
+    const ws = Array.from(tip.querySelectorAll('.cs2-tip-row:not(.cs2-tip-head) .cs2-tip-w')).map((e) => e.textContent)
+    expect(ws.slice(0, 8)).toEqual(['50', '100', '200', '300', '400', '500', '500', '500'])
+  })
+
+  it('weighted=false 类目（匕首）：卡片与 tip 权重列均不渲染', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Dagger')
+    const row = prefixRows(container)[0]
+    expect(wText(row)).toBe('') // 卡片权重不显示
+    const tip = row.querySelector('.cs2-aff-tip') as HTMLElement
+    expect(tip.className).not.toContain('has-w')
+    expect(tip.querySelector('.cs2-tip-head em')).toBeNull() // 权重表头不渲染
+    expect(tip.querySelector('.cs2-tip-w')).toBeNull() // 权重列不渲染
+  })
+})

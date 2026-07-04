@@ -356,6 +356,7 @@ const en: Record<string, string> = {
   'craftsim.tierCol': 'Tier',
   'craftsim.overLevel': 'Requires item level {lv} — exceeds base',
   'craftsim.reqLevel': 'Lvl',
+  'craftsim.weightCol': 'Weight',
   'craftsim.valueRange': 'Range',
   'craftsim.category': 'Category',
   'craftsim.pickCategoryFirst': 'Pick an attribute category (armour bases differ by Str/Dex/Int)',

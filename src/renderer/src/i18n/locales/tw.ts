@@ -322,6 +322,7 @@ const tw: Record<string, string> = {
   'craftsim.tierCol': 'T階',
   'craftsim.overLevel': '需要物品等級 {lv}，超出當前基底',
   'craftsim.reqLevel': '等級',
+  'craftsim.weightCol': '權重',
   'craftsim.valueRange': '數值範圍',
   'craftsim.category': '類別',
   'craftsim.pickCategoryFirst': '請選擇屬性類別（護甲類基底按 力量/敏捷/智慧 區分可出詞綴）',

@@ -417,6 +417,10 @@
 .cs2-aff-tip .cs2-tip-row { align-items: center; }
 .cs2-aff-tip .cs2-tip-row span .cs2-cur-chip { vertical-align: middle; }
 .cs2-aff-tip .cs2-tip-row span .cs2-cur-chip-icon { vertical-align: middle; }
+/* 有权重数据的类目：tip 增加权重列（T阶 / 等级 / 权重 / 数值范围 四列），对齐 poe2db 弹窗 */
+.cs2-aff-tip.has-w .cs2-tip-row { grid-template-columns: 26px 30px 40px minmax(0, 1fr); }
+.cs2-aff-tip .cs2-tip-w { font-style: normal; font: 10px var(--font-mono); color: var(--faint); text-align: right; }
+.cs2-aff-tip .cs2-tip-head em { color: var(--muted); font-size: 10px; font-style: normal; text-align: right; }
 
 /* 基底分组：分类标签与第一行基底水平对齐；标签列加宽容纳“单手武器” */
 .cs2-base-group { grid-template-columns: 64px 1fr; align-items: start; }

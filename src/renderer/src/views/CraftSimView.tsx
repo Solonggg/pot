@@ -70,6 +70,16 @@ function classHasWeightData(cls: CraftClass, weightsBase: string | null): boolea
   return new Set([...cls.prefix, ...cls.suffix].map((x) => x.weight)).size > 1
 }
 
+/**
+ * 单词缀在当前物等下的权重 = 当前 ilvl 能掉出的各 T 阶权重之和（poe2db 家族大数是整个互斥组合计，
+ * 单词缀正确口径 = 各阶权重求和）。逐阶取 weightFor(真实社区权重) ?? m.weight(占位)；无可掉阶得 0。
+ */
+function affixWeightSum(base: string | null, gen: Gen, mods: CraftMod[], ilvl: number): number {
+  let sum = 0
+  for (const m of mods) if (m.ilvl <= ilvl) sum += weightFor(base, gen, m.textEn, m.tier) ?? m.weight
+  return sum
+}
+
 function solverPools(cls: CraftClass, weightsBase: string | null, weighted: boolean): CraftRoutePools {
   const w = (gen: Gen, x: CraftMod): number => (weighted ? weightFor(weightsBase, gen, x.textEn, x.tier) ?? x.weight : 1)
   const norm = (gen: Gen): SolMod[] => (gen === 'prefix' ? cls.prefix : cls.suffix).map((x) => ({ statId: modKey(x), family: x.family, gen, tier: x.tier, ilvl: x.ilvl, weight: w(gen, x), tags: tagFor(x.statId, x.family) }))
@@ -294,12 +304,12 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
-          <span className="cs2-aff-w">{weighted ? weightFor(weightsBase, info.gen, info.mods[0].textEn, info.mods[0].tier) ?? info.mods[0].weight : ''}{done ? ' ✓' : ''}</span>
-          <div className="cs2-tip cs2-aff-tip">
+          <span className="cs2-aff-w">{weighted ? affixWeightSum(weightsBase, info.gen, info.mods, ilvl) : ''}{done ? ' ✓' : ''}</span>
+          <div className={`cs2-tip cs2-aff-tip${weighted ? ' has-w' : ''}`}>
             <div className="cs2-tip-title">{info.label}</div>
-            <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i><span>{t('craftsim.valueRange', lang)}</span></div>
+            <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i>{weighted && <em>{t('craftsim.weightCol', lang)}</em>}<span>{t('craftsim.valueRange', lang)}</span></div>
             {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
-              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i><span>{m ? modText(m, lang) : ''}{et && <> · <CurrencyChip en={et} lang={lang} noTip /></>}</span></div>
+              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i>{weighted && <em className="cs2-tip-w">{m ? weightFor(weightsBase, info.gen, m.textEn, m.tier) ?? m.weight : ''}</em>}<span>{m ? modText(m, lang) : ''}{et && <> · <CurrencyChip en={et} lang={lang} noTip /></>}</span></div>
             ) })}
           </div>
         </div>
