@@ -9,7 +9,7 @@ import { AffixBuilder, type AffixRow, type StatLogic } from './market/AffixBuild
 import { ResultsView } from './ResultsView'
 import { t } from '../i18n'
 
-/** 筛选分区显示名已移至 i18n：market.group.<gid>（与 lexicon.db filters_meta 对照） */
+/** 筛选分区显示名已移至 i18n：market.group.<gid>（与 game.db filter 表对照） */
 
 /** 固定三列分配：按展开后字段数均衡，分类位置固定，展开只影响本列、不跨列跳动 */
 const COLUMN_GROUPS: string[][] = [

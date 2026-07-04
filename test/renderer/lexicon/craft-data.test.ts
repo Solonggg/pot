@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeAll } from 'vitest'
 import { targetsConflict, weightsBaseFor, weightFor } from '../../../src/renderer/src/lexicon/craft'
+import { initRenderer } from '../../helpers/game-data'
+
+beforeAll(async () => {
+  await initRenderer()
+})
 
 describe('craft 互斥组（社区 exclusion_groups）', () => {
   it('力敏 / 力智 混合属性互斥', () => {

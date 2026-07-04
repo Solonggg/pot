@@ -1,0 +1,139 @@
+/**
+ * GameData 内存结构：sql.js 读 game.db 组装的运行时数据（词库域 + 做装域）。
+ * 词库六区块保持旧 lexicon.json 紧凑行形状（stats/items 紧凑行、statGroups/filters/currencies/leagues 对象），
+ * 消费方（searchStats / mods.ts / items.ts / overlay）零改动。
+ * craft 区块为 CraftClass[]（CraftMod 增 textCn/textTw）+ 社区数据 Map/Record。
+ * author: wangjie
+ */
+import type { LexStatRow } from '../lexicon'
+
+/** 词库区块类型（与旧 lexicon.json 各段等价） */
+export interface LexFilterOption {
+  id: string
+  en: string
+  tw: string | null
+  cn: string | null
+}
+export interface LexFilterDef {
+  group: string
+  id: string
+  en: string | null
+  tw: string | null
+  cn: string | null
+  options: LexFilterOption[] | null
+}
+export interface LexCurrencyDef {
+  id: string
+  en: string
+  tw: string | null
+  cn: string | null
+  image: string | null
+}
+export interface LexLeagueDef {
+  id: string
+  realm: string
+  text: string
+}
+export interface LexStatGroupDef {
+  id: string
+  en: string
+  tw: string | null
+  cn: string | null
+}
+
+/** items 紧凑行：[category, typeEn, nameEn, typeTw, typeCn, nameTw, nameCn, unique] */
+export type LexItemRow = (string | number | null)[]
+
+/** 词库区块（旧 lexicon 对象同形状） */
+export interface LexiconData {
+  version: string
+  statGroups: LexStatGroupDef[]
+  /** [id, group, en, tw, cn, tags] */
+  stats: LexStatRow[]
+  filters: LexFilterDef[]
+  currencies: LexCurrencyDef[]
+  items: LexItemRow[]
+  leagues: LexLeagueDef[]
+}
+
+/** 做装词缀（含构建期预翻译 textCn/textTw） */
+export interface CraftMod {
+  family: string
+  name: string
+  tier: number
+  ilvl: number
+  weight: number
+  /** 英文文本（含数值区间，如 "+(31—33) to Dexterity"） */
+  textEn: string
+  /** 构建期预翻译，不可译=null 运行时回退 en */
+  textCn: string | null
+  textTw: string | null
+  /** 关联 lexicon stat id，无匹配为 null */
+  statId: string | null
+}
+
+/** 精华条目：保证一个特定 mod */
+export interface EssenceMod {
+  gen: 'prefix' | 'suffix'
+  essenceName: string
+  textEn: string
+  textCn: string | null
+  textTw: string | null
+  statId: string | null
+  isPerfect: boolean
+  removes: boolean
+}
+
+/** 镶嵌 enchant（符文 / 魂晶） */
+export interface SocketMod {
+  name: string
+  textEn: string
+  textCn: string | null
+  textTw: string | null
+  statId: string | null
+}
+
+export interface CraftClass {
+  code: string
+  /** 组内展示序（craft_class.group_code + sort） */
+  group: string
+  label: { en: string; cn: string; tw: string }
+  prefix: CraftMod[]
+  suffix: CraftMod[]
+  desecrated: { prefix: CraftMod[]; suffix: CraftMod[] }
+  corrupted: CraftMod[]
+  essence: EssenceMod[]
+  socketable: SocketMod[]
+}
+
+/** 家族标题人工覆盖（family → cn/tw） */
+export type CraftFamilyLabels = Record<string, { cn: string; tw: string }>
+/** 通货英文名 → 三语（合并 lexicon/craft-data/manual） */
+export type CraftCurrencyAlias = Record<string, { cn: string | null; tw: string | null }>
+/** 真实权重：base → gen → tmplKey → [T1,T2,...] */
+export type CraftWeights = Record<string, Record<string, Record<string, number[]>>>
+/** 互斥组：归一化模板键的二维数组 */
+export type CraftExclusions = string[][]
+/** 词条 tag：byStat（trade hash）/ byFamily */
+export interface CraftTags {
+  byStat: Record<string, string[]>
+  byFamily: Record<string, string[]>
+}
+
+/** 做装区块 */
+export interface CraftData {
+  version: string
+  classes: CraftClass[]
+  weights: CraftWeights
+  exclusions: CraftExclusions
+  tags: CraftTags
+  familyLabels: CraftFamilyLabels
+  currencyAlias: CraftCurrencyAlias
+}
+
+/** 运行时全量游戏数据（main 组装、IPC 传给 renderer） */
+export interface GameData {
+  lexicon: LexiconData
+  craft: CraftData
+  meta: Record<string, string>
+}

@@ -1,11 +1,14 @@
 /**
  * 三语匹配验证：用真实词库数据（lexicon.json，G2 管线产物）
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import { searchStats, type StatRow } from '@/lexicon/match'
-import lexicon from '@/assets/lexicon.json'
+import { getLexicon } from '../../helpers/game-data'
 
-const rows = lexicon.stats as StatRow[]
+let rows: StatRow[]
+beforeAll(async () => {
+  rows = (await getLexicon()).stats as StatRow[]
+})
 
 describe('searchStats（真实词库 8000+ 条）', () => {
   it('简中、繁中、英文输入命中同一 stat id', () => {

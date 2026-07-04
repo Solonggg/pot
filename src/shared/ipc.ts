@@ -28,6 +28,7 @@ export const IPC = {
   pricesList: 'prices:list',
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
+  gameData: 'game:data',
   gameHandoff: 'game:handoff',
   overlayState: 'overlay:state',
   overlayHide: 'overlay:hide',
@@ -47,10 +48,13 @@ import type { PatchEntry } from './patches'
 import type { AppSettings, HandoffResult, AuthStatus } from './auth'
 import type { HistoryEntry } from './history'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
+import type { GameData } from './gamedb/types'
 
 /** preload 暴露给 renderer 的 API 形状 */
 export interface PotApi {
   platform: NodeJS.Platform
+  /** 引导序取全量游戏数据（词库 + 做装），main 单例组装 */
+  gameData(): Promise<GameData>
   window: {
     action(action: WindowAction): void
     isMaximized(): Promise<boolean>

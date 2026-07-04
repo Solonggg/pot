@@ -6,16 +6,79 @@
  * 用法：node pipeline/build-craft/index.mjs [类别名…]（省略=全量；如 Bows Wands 仅跑子集验证）
  * author: wangjie
  */
+import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { writeCraftDb } from './write-db.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const CACHE_DIR = resolve(ROOT, 'pipeline/build-craft/cache')
-const OUT_JSON = resolve(ROOT, 'src/renderer/src/assets/craft.json')
-const OUT_RES = resolve(ROOT, 'resources/craft.json')
+const GAME_DB_PATH = resolve(ROOT, 'resources/game.db')
+const CRAFT_JSON = resolve(ROOT, 'src/renderer/src/assets/craft.json')
+const WEIGHTS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-weights.json')
+const TAGS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-tags.json')
+const EXCLUSIONS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-exclusions.json')
 const REPORT = resolve(ROOT, 'pipeline/build-craft/report.json')
 const POE2DB = 'https://poe2db.tw/us'
+
+const FROM_JSON = process.argv.includes('--from-json')
+
+/** 读社区三 JSON（--from-json 与正常流程共用） */
+function loadCommunity() {
+  return {
+    weights: JSON.parse(readFileSync(WEIGHTS_JSON, 'utf8')),
+    tags: JSON.parse(readFileSync(TAGS_JSON, 'utf8')),
+    exclusions: JSON.parse(readFileSync(EXCLUSIONS_JSON, 'utf8'))
+  }
+}
+
+/** 写做装域 + 翻译覆盖率报告（--from-json 与正常流程共用） */
+function persistCraft(craftObj) {
+  if (!existsSync(GAME_DB_PATH)) {
+    console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-lexicon（craft 预翻译依赖 stat 表）`)
+    process.exit(1)
+  }
+  const db = new DatabaseSync(GAME_DB_PATH)
+  db.exec('PRAGMA foreign_keys = ON')
+  const st = writeCraftDb(db, craftObj, loadCommunity())
+  // 单独统计 craft_mod（normal/desecrated/corrupted）三语覆盖率（design §4 阈值对象）
+  const modRow = db
+    .prepare(
+      'SELECT COUNT(*) t, SUM(text_cn IS NOT NULL) cn, SUM(text_tw IS NOT NULL) tw FROM craft_mod'
+    )
+    .get()
+  db.close()
+  const modCnPct = modRow.t ? Number(((modRow.cn / modRow.t) * 100).toFixed(2)) : 0
+  const modTwPct = modRow.t ? Number(((modRow.tw / modRow.t) * 100).toFixed(2)) : 0
+  const rep = {
+    version: craftObj.version,
+    builtAt: craftObj.builtAt ?? new Date().toISOString(),
+    rows: { craft_class: st.classes, craft_mod: st.mod, craft_essence: st.essence, craft_socketable: st.socketable, craft_family_label: st.familyLabel, craft_weight: st.weight, craft_exclusion: st.exclusion, craft_tag: st.tag },
+    translation: {
+      all_text_total: st.modTotal, all_cn: st.modCn, all_tw: st.modTw, all_cn_pct: st.cnPct, all_tw_pct: st.twPct,
+      craft_mod_total: modRow.t, craft_mod_cn: modRow.cn, craft_mod_tw: modRow.tw, craft_mod_cn_pct: modCnPct, craft_mod_tw_pct: modTwPct
+    },
+    essence_name: { total: st.essName, resolved_via_alias: st.essNameResolved }
+  }
+  writeFileSync(REPORT, JSON.stringify(rep, null, 2))
+  console.log(
+    `做装域已写入 ${GAME_DB_PATH}\n` +
+      `  craft_class ${st.classes} / craft_mod ${st.mod} / craft_essence ${st.essence} / craft_socketable ${st.socketable}\n` +
+      `  craft_family_label ${st.familyLabel} / craft_weight ${st.weight} / craft_exclusion ${st.exclusion} / craft_tag ${st.tag}\n` +
+      `  翻译覆盖率 craft_mod: cn ${modCnPct}% (${modRow.cn}/${modRow.t}) / tw ${modTwPct}%\n` +
+      `  全部文本行: cn ${st.cnPct}% / tw ${st.twPct}%（含 essence/socketable）\n` +
+      `报告: ${REPORT}`
+  )
+}
+
+// ---- --from-json 引导模式：读现存 craft.json + 三社区 JSON 喂同一 writer ----
+if (FROM_JSON) {
+  console.log('== 做装词缀库构建（--from-json 离线引导）==')
+  const craftObj = JSON.parse(readFileSync(CRAFT_JSON, 'utf8'))
+  persistCraft(craftObj)
+  process.exit(0)
+}
 
 /**
  * 基础类别页名：武器类单页即 ItemClass 页含词缀池；护甲/盾等聚合页无池，
@@ -158,12 +221,19 @@ function normKey(s) {
   return s.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
-// ---- lexicon 英文模板 → stat id（关联三语） ----
-const lexicon = JSON.parse(readFileSync(resolve(ROOT, 'resources/lexicon.json'), 'utf8'))
+// ---- game.db stat 表 英文模板 → stat id（关联三语；lexicon 域已由 build-lexicon 落库）----
+if (!existsSync(GAME_DB_PATH)) {
+  console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-lexicon`)
+  process.exit(1)
+}
 const enToStat = new Map()
-for (const r of lexicon.stats) {
-  const k = normKey(r[2])
-  if (k && !enToStat.has(k)) enToStat.set(k, r[0]) // r[0]=stat id
+{
+  const dbo = new DatabaseSync(GAME_DB_PATH, { readOnly: true })
+  for (const r of dbo.prepare('SELECT id, text_en FROM stat').all()) {
+    const k = normKey(r.text_en)
+    if (k && !enToStat.has(k)) enToStat.set(k, r.id)
+  }
+  dbo.close()
 }
 
 console.log('== 做装词缀库构建 ==')
@@ -344,24 +414,20 @@ if (prevReport) {
     process.exit(1)
   }
 }
-// 子集运行：合并既有产物的其余类目，避免覆盖丢失（历史事故：子集验证曾覆盖全量 craft.json）
-if (isSubset && existsSync(OUT_RES)) {
-  const old = JSON.parse(readFileSync(OUT_RES, 'utf8'))
-  for (const [k, v] of Object.entries(old.classes ?? {})) if (!classes[k]) { classes[k] = v; report.classes[k] = prevReport?.classes?.[k] ?? { merged: true } }
+// 子集运行：合并既有 craft.json 的其余类目，避免覆盖丢失（历史事故：子集验证曾覆盖全量数据）
+if (isSubset && existsSync(CRAFT_JSON)) {
+  const old = JSON.parse(readFileSync(CRAFT_JSON, 'utf8'))
+  for (const [k, v] of Object.entries(old.classes ?? {})) if (!classes[k]) { classes[k] = v }
   console.log(`子集运行：保留既有 ${Object.keys(old.classes ?? {}).length} 类目中未重抓的部分`)
 }
 
-const craft = { version, builtAt: report.builtAt, classes }
-const str = JSON.stringify(craft)
-writeFileSync(OUT_JSON, str)
-writeFileSync(OUT_RES, str)
-writeFileSync(REPORT, JSON.stringify(report, null, 2))
-
 const linkPct = report.statTotal ? ((report.statLinked / report.statTotal) * 100).toFixed(1) : '0'
 console.log(`
-== 构建完成 ==
+== 抓取聚合完成 ==
 类别:     ${Object.keys(classes).length} 个
-词缀总数: ${report.statTotal}，关联 lexicon 三语 ${report.statLinked}（${linkPct}%）
-产物:     ${OUT_JSON}
-报告:     ${REPORT}
+词缀总数: ${report.statTotal}，关联 stat 三语 ${report.statLinked}（${linkPct}%）
 `)
+
+// ---- 4. 写 game.db 做装域（唯一持久产物；旧 craft.json 不再输出，现存文件保留）----
+const craft = { version, builtAt: report.builtAt, classes }
+persistCraft(craft)

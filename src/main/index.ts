@@ -10,6 +10,7 @@ import { registerPricesIpc } from './prices'
 import { registerSettingsIpc } from './settings'
 import { registerAuthIpc } from './auth'
 import { registerGameIpc } from './game'
+import { registerGameDataIpc, ensureGameData } from './gamedata'
 import { registerHistoryIpc } from './history'
 import { registerOverlay } from './overlay'
 import { registerIconScheme, registerIconProtocol } from './icons'
@@ -93,8 +94,11 @@ app.whenReady().then(() => {
   registerSettingsIpc()
   registerAuthIpc()
   registerGameIpc()
+  registerGameDataIpc()
   registerHistoryIpc()
   registerOverlay(tradeClient)
+  // 启动即预热游戏数据单例（不 await，不阻塞窗口创建）
+  ensureGameData().catch(() => {})
   const win = createMainWindow()
 
   ipcMain.on(IPC.windowAction, (_event, action: WindowAction) => {

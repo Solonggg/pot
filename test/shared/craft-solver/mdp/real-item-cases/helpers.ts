@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeAll } from 'vitest'
 import { solveMdp } from '@shared/craft-solver/mdp/solve'
 import { extractPlan } from '@shared/craft-solver/mdp/plan'
 import { isGoal, toAbstract } from '@shared/craft-solver/mdp/state'
 import { analyzeTargets } from '@shared/craft-solver/state'
 import type { CraftAffixInstance, CraftItemState, CraftRoutePools, SolEssence, SolMod, TargetAffixSpec } from '@shared/craft-solver'
-import craftJson from '@/assets/craft.json'
+import { getCraftJson } from '../../../../helpers/game-data'
 
 export type Gen = 'prefix' | 'suffix'
 type Row = [string, string, number, number, number, string, string | null]
@@ -15,7 +15,11 @@ interface CraftClassData {
   essence: [string, string, string, string | null, number, number][]
 }
 
-const classes = (craftJson as { classes: Record<string, CraftClassData> }).classes
+// game.db 读取器组装的 craft.json 同形状 classes（各 describe 的 beforeAll 内加载）
+let classes: Record<string, CraftClassData> = {}
+async function loadClasses(): Promise<void> {
+  classes = ((await getCraftJson()) as unknown as { classes: Record<string, CraftClassData> }).classes
+}
 
 const toMods = (rows: Row[], gen: Gen): SolMod[] =>
   rows.map((r) => ({ statId: r[6] ?? r[0], family: r[0], gen, tier: r[2], ilvl: r[3], weight: r[4] }))
@@ -76,6 +80,7 @@ const affixFromRow = (baseCode: string, row: Row, gen: Gen, index: number): Craf
 
 export function runRealFullAffixCase(baseCode: string, affixes: readonly AffixSpec[]): void {
   describe('MDP ' + baseCode + ' 真实满词缀物品', () => {
+    beforeAll(loadClasses)
     it('使用 3 前缀 + 3 后缀实际词缀，不含空词缀', () => {
       expect(affixes.filter((a) => a.gen === 'prefix')).toHaveLength(3)
       expect(affixes.filter((a) => a.gen === 'suffix')).toHaveLength(3)
@@ -124,6 +129,7 @@ export function runRealFullAffixCase(baseCode: string, affixes: readonly AffixSp
 
 export function runEmptyNormalPoolCase(baseCode: string): void {
   describe('MDP ' + baseCode + ' 无普通词缀库分类', () => {
+    beforeAll(loadClasses)
     it('没有普通前后缀词缀时不生成满词缀物品', () => {
       const cls = classFor(baseCode)
       expect(cls.prefix.filter((r) => r[4] > 0)).toHaveLength(0)

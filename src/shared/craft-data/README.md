@@ -3,7 +3,7 @@
 > 版本基准:**PoE2 0.5.x**。生成:2026-07-01。作者:wangjie。
 > 四轮完成:①联网调研 ②遗漏补全 ③**poe2wiki 官方核对** ④**poe2db 台服详情核对(metadata_id + 繁体名 + 繁体 tooltip)**。
 > 定位:做装模拟器的**通货机制单一事实来源**。每个通货最终对应全枚举状态图里的一个「动作生成器」(见 `doc/specs/20260701全枚举状态图求解器/design.md`)。
-> 存**通货机制**,不是词缀权重数值(那在 `src/renderer/src/assets/craft.json`)。
+> 存**通货机制**,不是词缀权重数值(那在 `resources/game.db` 做装域表,见 `doc/specs/20260704游戏数据SQLite化/design.md`)。
 
 ---
 

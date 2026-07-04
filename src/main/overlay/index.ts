@@ -7,26 +7,21 @@
 import { app, BrowserWindow, globalShortcut, clipboard, screen, ipcMain } from 'electron'
 import { exec } from 'child_process'
 import { join } from 'path'
-import { readFileSync } from 'fs'
 import { IPC } from '@shared/ipc'
 import { parseItemText } from '@shared/parser'
 import { buildItemQuery, type LexStatRow } from '@shared/parser/to-query'
+import { ensureGameData } from '../gamedata'
 import type { TradeClient } from '../trade/client'
 import { loadSettings } from '../settings'
 
 let overlayWin: BrowserWindow | null = null
-let lexStats: LexStatRow[] | null = null
 
-let defaultSeasonLeague = 'Standard'
-
-function loadLexStats(): LexStatRow[] {
-  if (!lexStats) {
-    const json = JSON.parse(readFileSync(join(app.getAppPath(), 'resources/lexicon.json'), 'utf8'))
-    lexStats = json.stats as LexStatRow[]
-    const leagues = (json.leagues ?? []) as { id: string; realm: string }[]
-    defaultSeasonLeague = leagues.find((l) => l.realm === 'poe2')?.id ?? 'Standard'
-  }
-  return lexStats!
+/** 从游戏数据单例取 overlay 查价所需：词缀模板行 + 默认赛季 league */
+async function loadLexStats(): Promise<{ stats: LexStatRow[]; defaultLeague: string }> {
+  const data = await ensureGameData()
+  const stats = data.lexicon.stats as unknown as LexStatRow[]
+  const defaultLeague = data.lexicon.leagues.find((l) => l.realm === 'poe2')?.id ?? 'Standard'
+  return { stats, defaultLeague }
 }
 
 function createOverlayWindow(): BrowserWindow {
@@ -137,7 +132,8 @@ async function runPriceCheck(trade: TradeClient): Promise<void> {
     send(IPC.overlayState, { phase: 'no-item' })
     return
   }
-  const q = buildItemQuery(item, loadLexStats())
+  const { stats, defaultLeague: defaultSeasonLeague } = await loadLexStats()
+  const q = buildItemQuery(item, stats)
   send(IPC.overlayState, {
     phase: 'searching',
     item: { name: item.name, baseType: item.baseType, rarity: item.rarity.toLowerCase() },

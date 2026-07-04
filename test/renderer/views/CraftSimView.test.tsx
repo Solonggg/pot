@@ -3,11 +3,16 @@
  * 模拟做装：按钮选基底/类别/物等；点击词条切换目标；护甲按属性类别筛词缀；精确权重方案。
  * author: wangjie
  */
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { CraftSimView } from '@/views/CraftSimView'
 import { solveMdp, extractTopPlans, mdpCostItems, type MdpAction } from '@shared/craft-solver'
 import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
+import { initRenderer } from '../../helpers/game-data'
+
+beforeAll(async () => {
+  await initRenderer()
+})
 
 Element.prototype.scrollIntoView = vi.fn()
 // jsdom 无 Worker:stub 成同步跑真实求解逻辑(与 mdp.worker.ts 一致)、异步回消息的假 Worker

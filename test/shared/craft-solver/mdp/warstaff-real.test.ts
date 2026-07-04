@@ -5,7 +5,7 @@ import { mdpCostItems } from '@shared/craft-solver/mdp/cost'
 import { abstractSignature, toAbstract } from '@shared/craft-solver/mdp/state'
 import { lowThreshold } from '@shared/craft-solver/mdp/transition'
 import type { CraftAffixInstance, CraftItemState, CraftRoutePools, SolEssence, SolMod, TargetAffixSpec } from '@shared/craft-solver'
-import craftJson from '@/assets/craft.json'
+import { getCraftJson } from '../../../helpers/game-data'
 
 type Row = [string, string, number, number, number, string, string | null]
 interface CraftClassData {
@@ -15,30 +15,12 @@ interface CraftClassData {
   essence: [string, string, string, string | null, number, number][]
 }
 
-const ws = (craftJson as { classes: Record<string, CraftClassData> }).classes.Warstaff
+// ws/pools/targets 依赖 game.db，延迟到 beforeAll 填充（下方 let/稳定数组引用，it.each 捕获引用后于运行时读取内容）
+let ws: CraftClassData
+const pools: CraftRoutePools = { normal: [], desecrated: [], essence: [], socket: [] }
 
 const toMods = (rows: Row[], gen: 'prefix' | 'suffix'): SolMod[] =>
   rows.map((r) => ({ statId: r[6] ?? r[0], family: r[0], gen, tier: r[2], ilvl: r[3], weight: r[4] }))
-
-const pools: CraftRoutePools = {
-  normal: [...toMods(ws.prefix, 'prefix'), ...toMods(ws.suffix, 'suffix')],
-  desecrated: [...toMods(ws.desecrated.prefix, 'prefix'), ...toMods(ws.desecrated.suffix, 'suffix')],
-  essence: ws.essence.map((e): SolEssence => ({
-    statId: e[3],
-    family: null,
-    gen: e[0] === 'p' ? 'prefix' : 'suffix',
-    essenceName: e[1],
-    isPerfect: e[4] === 1,
-    removes: e[5] === 1,
-  })),
-  socket: [],
-}
-
-const t1Row = (family: string, gen: 'prefix' | 'suffix', name: string): Row => {
-  const row = (gen === 'prefix' ? ws.prefix : ws.suffix).find((r) => r[0] === family && r[1] === name && r[2] === 1)
-  if (!row) throw new Error(`missing Warstaff T1 row: ${gen} ${name} ${family}`)
-  return row
-}
 
 const targetFromRow = (row: Row, gen: 'prefix' | 'suffix'): TargetAffixSpec => ({
   targetId: `${gen}|${row[1]}|${row[0]}`,
@@ -51,35 +33,45 @@ const targetFromRow = (row: Row, gen: 'prefix' | 'suffix'): TargetAffixSpec => (
   required: true,
 })
 
-const flaringPhysicalDamage = t1Row('PhysicalDamage', 'prefix', 'Flaring')
-const mercilessPhysicalPercent = t1Row('LocalPhysicalDamagePercent', 'prefix', 'Merciless')
-const dictatorsPhysicalPercentAccuracy = t1Row('LocalIncreasedPhysicalDamagePercentAndAccuracyRating', 'prefix', "Dictator's")
-const destructionCriticalMultiplier = t1Row('CriticalStrikeMultiplier', 'suffix', 'of Destruction')
-const unmakingCriticalChance = t1Row('CriticalStrikeChanceIncrease', 'suffix', 'of Unmaking')
-const warMeleeSkillLevel = t1Row('IncreaseSocketedGemLevel', 'suffix', 'of War')
+// 稳定引用（it.each 捕获），内容在 beforeAll 填充
+const prefixT1Targets: TargetAffixSpec[] = []
+const suffixT1Targets: TargetAffixSpec[] = []
+const targets: TargetAffixSpec[] = []
 
-// 前缀单侧真实组合：
-// Flaring: Adds (37—55) to (63—94) Physical Damage
-// Merciless: (170—179)% increased Physical Damage
-// Dictator's: (75—79)% increased Physical Damage+(175—200) to Accuracy Rating
-const prefixT1Targets: TargetAffixSpec[] = [
-  targetFromRow(flaringPhysicalDamage, 'prefix'),
-  targetFromRow(mercilessPhysicalPercent, 'prefix'),
-  targetFromRow(dictatorsPhysicalPercentAccuracy, 'prefix'),
-]
+beforeAll(async () => {
+  ws = ((await getCraftJson()) as unknown as { classes: Record<string, CraftClassData> }).classes.Warstaff
+  pools.normal = [...toMods(ws.prefix, 'prefix'), ...toMods(ws.suffix, 'suffix')]
+  pools.desecrated = [...toMods(ws.desecrated.prefix, 'prefix'), ...toMods(ws.desecrated.suffix, 'suffix')]
+  pools.essence = ws.essence.map((e): SolEssence => ({
+    statId: e[3],
+    family: null,
+    gen: e[0] === 'p' ? 'prefix' : 'suffix',
+    essenceName: e[1],
+    isPerfect: e[4] === 1,
+    removes: e[5] === 1,
+  }))
 
-// 后缀单侧真实组合：
-// of Destruction: +(23—25)% to Critical Damage Bonus
-// of Unmaking: +(4.41—5)% to Critical Hit Chance
-// of War: +5 to Level of all Melee Skills
-const suffixT1Targets: TargetAffixSpec[] = [
-  targetFromRow(destructionCriticalMultiplier, 'suffix'),
-  targetFromRow(unmakingCriticalChance, 'suffix'),
-  targetFromRow(warMeleeSkillLevel, 'suffix'),
-]
+  const t1Row = (family: string, gen: 'prefix' | 'suffix', name: string): Row => {
+    const row = (gen === 'prefix' ? ws.prefix : ws.suffix).find((r) => r[0] === family && r[1] === name && r[2] === 1)
+    if (!row) throw new Error(`missing Warstaff T1 row: ${gen} ${name} ${family}`)
+    return row
+  }
 
-// 全 6T1 真实组合 = 上面 3 前缀 + 3 后缀。
-const targets: TargetAffixSpec[] = [...prefixT1Targets, ...suffixT1Targets]
+  // 前缀单侧真实组合：Flaring / Merciless / Dictator's
+  prefixT1Targets.push(
+    targetFromRow(t1Row('PhysicalDamage', 'prefix', 'Flaring'), 'prefix'),
+    targetFromRow(t1Row('LocalPhysicalDamagePercent', 'prefix', 'Merciless'), 'prefix'),
+    targetFromRow(t1Row('LocalIncreasedPhysicalDamagePercentAndAccuracyRating', 'prefix', "Dictator's"), 'prefix')
+  )
+  // 后缀单侧真实组合：of Destruction / of Unmaking / of War
+  suffixT1Targets.push(
+    targetFromRow(t1Row('CriticalStrikeMultiplier', 'suffix', 'of Destruction'), 'suffix'),
+    targetFromRow(t1Row('CriticalStrikeChanceIncrease', 'suffix', 'of Unmaking'), 'suffix'),
+    targetFromRow(t1Row('IncreaseSocketedGemLevel', 'suffix', 'of War'), 'suffix')
+  )
+  // 全 6T1 真实组合 = 3 前缀 + 3 后缀
+  targets.push(...prefixT1Targets, ...suffixT1Targets)
+}, 60000)
 
 const blankState: CraftItemState = {
   baseCode: 'Warstaff',

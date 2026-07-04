@@ -1,7 +1,9 @@
 /**
- * 词库构建管线：官方 trade2 数据(en + zh-TW) → 合并 → OpenCC 简中 → resources/lexicon.db
+ * 词库构建管线：官方 trade2 数据(en + zh-TW) → 合并 → OpenCC 简中 → resources/game.db（词库域）
  * 产物随应用版本打包分发，用户侧零重复处理（implementation-plan D1/D3）
- * 用法：node pipeline/build-lexicon/index.mjs
+ * 用法：
+ *   node pipeline/build-lexicon/index.mjs              # 联网抓取官方数据后写库
+ *   node pipeline/build-lexicon/index.mjs --from-json  # 离线：读现存 assets/lexicon.json 直接写库（零漂移迁移）
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
@@ -9,11 +11,41 @@ import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js'
+import { writeLexiconDb } from './write-db.mjs'
+import { loadCraftCurrencyNames } from '../lib/craft-currency-names.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const DB_PATH = resolve(ROOT, 'resources/lexicon.db')
+const GAME_DB_PATH = resolve(ROOT, 'resources/game.db')
+const LEXICON_JSON = resolve(ROOT, 'src/renderer/src/assets/lexicon.json')
 const TERMS_PATH = resolve(ROOT, 'resources/terms.json')
 const REPORT_PATH = resolve(ROOT, 'pipeline/build-lexicon/report.json')
+
+const FROM_JSON = process.argv.includes('--from-json')
+
+/** 建空库（rm 旧文件），返回 DatabaseSync 句柄 */
+function freshGameDb() {
+  mkdirSync(dirname(GAME_DB_PATH), { recursive: true })
+  if (existsSync(GAME_DB_PATH)) rmSync(GAME_DB_PATH)
+  return new DatabaseSync(GAME_DB_PATH)
+}
+
+// ---- --from-json 引导模式：跳过网络，读现存 lexicon.json 喂同一 writer ----
+if (FROM_JSON) {
+  console.log('== pot 词库构建（--from-json 离线引导）==')
+  const lexiconObj = JSON.parse(readFileSync(LEXICON_JSON, 'utf8'))
+  const craftCurrencyNames = loadCraftCurrencyNames()
+  const db = freshGameDb()
+  const stat = writeLexiconDb(db, lexiconObj, craftCurrencyNames)
+  db.close()
+  console.log(`词库版本: ${lexiconObj.version}`)
+  console.log(
+    `stat_group ${stat.statGroups} / stat ${stat.stats} / stat_tag ${stat.statTags} / item ${stat.items} / ` +
+      `currency ${stat.currencies} / filter ${stat.filters} / filter_option ${stat.filterOptions} / league ${stat.leagues} / ` +
+      `currency_alias ${stat.alias}`
+  )
+  console.log(`词库域已写入: ${GAME_DB_PATH}`)
+  process.exit(0)
+}
 
 const UA = 'pot/0.1'
 const EN_BASE = 'https://www.pathofexile.com/api/trade2/data'
@@ -55,10 +87,8 @@ for (const ep of ENDPOINTS) {
   }
 }
 
-// ---- 2. 建库 ----
-mkdirSync(dirname(DB_PATH), { recursive: true })
-if (existsSync(DB_PATH)) rmSync(DB_PATH)
-const db = new DatabaseSync(DB_PATH)
+// ---- 2. 建装配缓冲库（内存态，仅作 fetch → lexiconJson 组装用；不再落盘旧 schema lexicon.db）----
+const db = new DatabaseSync(':memory:')
 db.exec(`
   CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
   -- 同一 stat id 存在多条显示文本变体（如 "...in this Area" / "...in Map"），
@@ -379,7 +409,6 @@ insMeta.run('stats_total', String(statTotal))
 insMeta.run('stats_tw_covered', String(statTwHit))
 insMeta.run('items_total', String(itemTotal))
 insMeta.run('items_aligned', String(itemAligned))
-db.close()
 
 // ---- 9. 术语对照表（供 build-patches 翻译 prompt 使用） ----
 const terms = []
@@ -403,37 +432,40 @@ const lexiconJson = {
   leagues: data.en_leagues.result.map((l) => ({ id: l.id, realm: l.realm, text: l.text }))
 }
 {
-  const dbo = new DatabaseSync(DB_PATH, { readOnly: true })
-  for (const r of dbo.prepare('SELECT id, type, text_en, text_tw, text_cn, tags FROM stats').all())
+  // 从内存装配库组装 lexiconJson（形状与 --from-json 读入的 lexicon.json 一致）
+  for (const r of db.prepare('SELECT id, type, text_en, text_tw, text_cn, tags FROM stats').all())
     lexiconJson.stats.push([r.id, r.type, r.text_en, r.text_tw, r.text_cn, JSON.parse(r.tags)])
-  for (const r of dbo.prepare('SELECT group_id, filter_id, title_en, title_tw, title_cn, options_json FROM filters_meta').all())
+  for (const r of db.prepare('SELECT group_id, filter_id, title_en, title_tw, title_cn, options_json FROM filters_meta').all())
     lexiconJson.filters.push({ group: r.group_id, id: r.filter_id, en: r.title_en, tw: r.title_tw, cn: r.title_cn, options: r.options_json ? JSON.parse(r.options_json) : null })
   // 标价可用任意静态组条目（符文/精华/催化剂/蒸馏情绪等），全量导出；Currency 组优先占 id
   const seenCur = new Set()
-  for (const r of dbo
+  for (const r of db
     .prepare("SELECT group_id, entry_id, text_en, text_tw, text_cn, image FROM static_meta ORDER BY CASE group_id WHEN 'Currency' THEN 0 ELSE 1 END")
     .all()) {
     if (seenCur.has(r.entry_id)) continue
     seenCur.add(r.entry_id)
     lexiconJson.currencies.push({ id: r.entry_id, en: r.text_en, tw: r.text_tw, cn: r.text_cn, image: r.image })
   }
-  for (const r of dbo.prepare('SELECT category, type_en, name_en, type_tw, type_cn, name_tw, name_cn, flags_json FROM items_meta').all())
+  for (const r of db.prepare('SELECT category, type_en, name_en, type_tw, type_cn, name_tw, name_cn, flags_json FROM items_meta').all())
     lexiconJson.items.push([
       r.category, r.type_en, r.name_en, r.type_tw, r.type_cn, r.name_tw, r.name_cn,
       r.flags_json && JSON.parse(r.flags_json).unique ? 1 : 0
     ])
-  dbo.close()
 }
-const lexJsonStr = JSON.stringify(lexiconJson)
-writeFileSync(resolve(ROOT, 'src/renderer/src/assets/lexicon.json'), lexJsonStr)
-writeFileSync(resolve(ROOT, 'resources/lexicon.json'), lexJsonStr) // main 进程（Overlay）同源数据
 
-// ---- 10. 报告 ----
+// ---- 10. 报告用缺失样本（组装库仍在，先取样再落 game.db）----
 const missingSample = []
-const dbr = new DatabaseSync(DB_PATH, { readOnly: true })
-for (const row of dbr.prepare('SELECT id, text_en FROM stats WHERE text_tw IS NULL LIMIT 10').all())
+for (const row of db.prepare('SELECT id, text_en FROM stats WHERE text_tw IS NULL LIMIT 10').all())
   missingSample.push(row)
-dbr.close()
+db.close() // 组装缓冲库释放
+
+// ---- 11. 写 resources/game.db 词库域（唯一持久产物；旧 lexicon.db/lexicon.json 不再输出）----
+{
+  const gameDb = freshGameDb()
+  const craftCurrencyNames = loadCraftCurrencyNames()
+  writeLexiconDb(gameDb, lexiconJson, craftCurrencyNames)
+  gameDb.close()
+}
 
 const report = {
   version,
@@ -461,6 +493,6 @@ console.log(`
 静态:   ${staticTotal} 条（货币/可换物，含官方图标路径）
 联盟:   ${report.leagues.join(', ')}
 术语表: ${terms.length} 条 → resources/terms.json
-词库:   ${DB_PATH}
+词库:   ${GAME_DB_PATH}（词库域）
 报告:   ${REPORT_PATH}
 `)

@@ -1,0 +1,13 @@
+/**
+ * 游戏数据注入入口（引导序）：main 经 IPC 传入 GameData → 依次注入词库与做装。
+ * 顺序要求：initLexicon 先于 initCraft（craft 的 statById 依赖 lexicon.stats）。
+ * author: wangjie
+ */
+import { initLexicon } from './data'
+import { initCraft } from './craft'
+import type { GameData } from '@shared/gamedb/types'
+
+export function initGameData(data: GameData): void {
+  initLexicon(data.lexicon)
+  initCraft(data.craft)
+}

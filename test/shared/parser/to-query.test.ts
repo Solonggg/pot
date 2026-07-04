@@ -1,14 +1,17 @@
 /**
  * 真实链路验证：EE2 真实样本 → 解析 → 真实词库匹配 → 查询构造
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import { parseItemText } from '@shared/parser/index'
 import { buildItemQuery, type LexStatRow } from '@shared/parser/to-query'
 import samples from '@shared/parser/samples.json'
-import lexiconJson from '@/assets/lexicon.json'
+import { getLexicon } from '../../helpers/game-data'
 
-// 真实词库（G2 管线产物）
-const lexicon = lexiconJson as unknown as { stats: LexStatRow[] }
+// 真实词库（game.db 读取器组装）
+let lexicon: { stats: LexStatRow[] }
+beforeAll(async () => {
+  lexicon = { stats: (await getLexicon()).stats as LexStatRow[] }
+})
 
 describe('ParsedItem → 查询构造（真实词库）', () => {
   it('RareItem 词缀匹配到官方 stat id（命中率 ≥ 60%）', () => {

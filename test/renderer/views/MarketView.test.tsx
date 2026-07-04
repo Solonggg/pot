@@ -3,15 +3,19 @@
  * 市场搜索（查价）控件级交互：选择框 / 输入框 / 按钮逐个驱动，断言 → 搜索 payload 正确
  * author: wangjie
  */
-import { describe, it, expect, vi, afterEach } from 'vitest'
+import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MarketView } from '@/views/MarketView'
-import lexiconJson from '@/assets/lexicon.json'
 import type { StatRow } from '@/lexicon/match'
 import type { SearchPayload } from '@shared/trade'
+import { initRenderer } from '../../helpers/game-data'
 
-const statRows = (lexiconJson as unknown as { stats: StatRow[] }).stats
+let statRows: StatRow[]
+beforeAll(async () => {
+  const data = await initRenderer()
+  statRows = data.lexicon.stats as StatRow[]
+})
 
 // jsdom 未实现 scrollIntoView（自绘 Select 打开时调用），polyfill 之
 Element.prototype.scrollIntoView = vi.fn()

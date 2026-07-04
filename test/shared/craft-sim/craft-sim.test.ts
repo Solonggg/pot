@@ -1,9 +1,14 @@
 /**
  * 做装蒙特卡洛模拟引擎：权重概率模型与成本折算
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import { simulate, estimateCost, CURRENCY, type SimMod, type SimInput } from '@shared/craft-sim'
-import craft from '@/assets/craft.json'
+import { getCraftJson } from '../../helpers/game-data'
+
+let craft: { classes: Record<string, { prefix: unknown[][]; suffix: unknown[][] }> }
+beforeAll(async () => {
+  craft = (await getCraftJson()) as unknown as typeof craft
+})
 
 /** 构造一个 family 的多 tier 词缀 */
 const fam = (family: string, weight: number, tiers = 1): SimMod[] =>

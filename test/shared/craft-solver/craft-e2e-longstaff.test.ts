@@ -3,23 +3,26 @@
  * 核查 markov 误删惩罚 / estimatedOdds 估算档 / buyAdvice / 风险序 多机制协同输出是否合理。
  * 目标取 craft.json 真实存在的 5 条 T1（物理3前缀 + 暴击2后缀），权重用 craft.json 占位值（数值精度属 C2 权重覆盖率，非本验证重点）。
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, beforeAll } from 'vitest'
 import { solveGuaranteedPlan, type CraftItemState, type CraftRoutePools, type SolMod, type SolEssence, type TargetAffixSpec } from '@shared/craft-solver'
-import craftJson from '../../../src/renderer/src/assets/craft.json'
+import { getCraftJson } from '../../helpers/game-data'
 
 type Row = [string, string, number, number, number, string, string | null]
 interface Cls { prefix: Row[]; suffix: Row[]; desecrated: { prefix: Row[]; suffix: Row[] }; essence: [string, string, string, string | null, number, number][] }
-const ws = (craftJson as unknown as { classes: Record<string, Cls> }).classes.Warstaff
 
 const toMods = (rows: Row[], gen: 'prefix' | 'suffix'): SolMod[] =>
   rows.map((r) => ({ statId: r[0], family: r[0], gen, tier: r[2], ilvl: r[3], weight: r[4] }))
 
-const pools: CraftRoutePools = {
-  normal: [...toMods(ws.prefix, 'prefix'), ...toMods(ws.suffix, 'suffix')],
-  desecrated: [...toMods(ws.desecrated.prefix, 'prefix'), ...toMods(ws.desecrated.suffix, 'suffix')],
-  essence: ws.essence.map((e): SolEssence => ({ statId: e[3], gen: e[0] === 'p' ? 'prefix' : 'suffix', essenceName: e[1], isPerfect: /^Perfect/.test(e[1]), removes: /^Perfect/.test(e[1]), family: null })),
-  socket: []
-}
+let pools: CraftRoutePools
+beforeAll(async () => {
+  const ws = ((await getCraftJson()) as unknown as { classes: Record<string, Cls> }).classes.Warstaff
+  pools = {
+    normal: [...toMods(ws.prefix, 'prefix'), ...toMods(ws.suffix, 'suffix')],
+    desecrated: [...toMods(ws.desecrated.prefix, 'prefix'), ...toMods(ws.desecrated.suffix, 'suffix')],
+    essence: ws.essence.map((e): SolEssence => ({ statId: e[3], gen: e[0] === 'p' ? 'prefix' : 'suffix', essenceName: e[1], isPerfect: /^Perfect/.test(e[1]), removes: /^Perfect/.test(e[1]), family: null })),
+    socket: []
+  }
+})
 
 const T = (statId: string, gen: 'prefix' | 'suffix'): TargetAffixSpec => ({
   targetId: `${gen}|${statId}`, statId, family: statId, gen, label: statId,
@@ -39,7 +42,10 @@ describe('C1 端到端：长杖真实数据 golden', () => {
     T('CriticalStrikeChanceIncrease', 'suffix'),
     T('CriticalStrikeMultiplier', 'suffix')
   ]
-  const plan = solveGuaranteedPlan({ state, targets, pools })
+  let plan: ReturnType<typeof solveGuaranteedPlan>
+  beforeAll(() => {
+    plan = solveGuaranteedPlan({ state, targets, pools })
+  })
 
   it('输出诊断（人工核查协同合理性）', () => {
     const lines = plan.steps.map((s) => `  [${s.method}] ${s.targetLabel}(${s.gen}) ×${s.expectedTries.toFixed(1)} certain=${s.certain} est=${!!s.estimatedOdds} conf=${s.confidence}`)

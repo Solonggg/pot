@@ -3,15 +3,18 @@
  * 注意：消耗真实官方配额并受限流约束；限流命中时该用例软跳过（不误报失败）
  * author: wangjie
  */
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeAll } from 'vitest'
 import { TradeClient } from '@main/trade/client'
 import type { SearchPayload, SearchResult, TradeError } from '@shared/trade'
-import lexiconJson from '@/assets/lexicon.json'
+import { getLexicon } from '../../helpers/game-data'
 
 type Row = [string, string, string, ...unknown[]]
-const stats = (lexiconJson as unknown as { stats: Row[] }).stats
 /** 取一个真实「+# 最大生命」explicit stat id（构造真实词缀条件） */
-const lifeStatId = stats.find((r) => r[1] === 'explicit' && /maximum Life/i.test(r[2]))?.[0] ?? 'explicit.stat_3299347043'
+let lifeStatId = 'explicit.stat_3299347043'
+beforeAll(async () => {
+  const stats = (await getLexicon()).stats as unknown as Row[]
+  lifeStatId = stats.find((r) => r[1] === 'explicit' && /maximum Life/i.test(r[2]))?.[0] ?? lifeStatId
+})
 
 const client = new TradeClient()
 
