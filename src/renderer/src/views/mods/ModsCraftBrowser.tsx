@@ -10,7 +10,7 @@
  */
 import { useMemo, useState } from 'react'
 import { pick } from '../../lexicon/labels'
-import { craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, type CraftMod } from '../../lexicon/craft'
+import { craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, modText, type CraftMod } from '../../lexicon/craft'
 import { normalizeForMatch, type DisplayLang } from '../../lexicon/match'
 import { t } from '../../i18n'
 
@@ -113,7 +113,7 @@ function FamilyBlock({
               <span className="craft-weight" title={t('mods.weight', lang)}>
                 {m.weight}
               </span>
-              <span className="craft-text">{m.textEn}</span>
+              <span className="craft-text">{modText(m, lang)}</span>
             </div>
           ))}
         </div>

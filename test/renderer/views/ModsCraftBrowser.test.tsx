@@ -46,6 +46,34 @@ describe('ModsCraftBrowser 块标题去重', () => {
   })
 })
 
+describe('T 阶详情三语（设计 §18.5：craft-text 用 modText）', () => {
+  // 展开「增加#%护甲值」块，取首行 craft-text，断言随语言切换为对应译文（textCn/textTw 回退 textEn）
+  // 护甲值块标题随语言：cn 简体「护」/ tw 繁体「護」/ en 英文
+  const armourTitle = { cn: '增加#%护甲值', tw: '增加#%護甲值', en: '#% increased Armour' } as const
+  const firstTierText = (lang: 'cn' | 'tw' | 'en'): string => {
+    const container = enterBodyArmour(lang)
+    const block = blockByTitle(col(container, 0), armourTitle[lang])
+    expandBlock(block)
+    return block.querySelector('.craft-tier-row .craft-text')?.textContent ?? ''
+  }
+
+  it('简中：T 阶行显示中文词条文本', () => {
+    const txt = firstTierText('cn')
+    expect(txt).toContain('护甲') // 中文
+    expect(/[a-zA-Z]/.test(txt)).toBe(false) // 非英文原文
+  })
+
+  it('繁体：T 阶行显示繁体词条文本', () => {
+    const txt = firstTierText('tw')
+    expect(txt).toContain('護甲') // 繁体「護」
+  })
+
+  it('英文：T 阶行显示英文词条文本', () => {
+    const txt = firstTierText('en')
+    expect(txt).toContain('Armour')
+  })
+})
+
 describe('T 阶默认折叠', () => {
   it('默认全部折叠：块头可见但 tier 行不渲染', () => {
     const container = enterBodyArmour()

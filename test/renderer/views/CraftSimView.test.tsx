@@ -6,6 +6,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { CraftSimView, CurrencyChip } from '@/views/CraftSimView'
+import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
 import { solveMdp, extractTopPlans } from '@shared/craft-solver'
 import { essenceModsFor } from '@/lexicon/craft'
 import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
@@ -75,6 +76,22 @@ describe('CraftSimView 选择 + 方案', () => {
     pickBase(container, 'Wand')
     const tip = prefixRows(container)[0].querySelector('.cs2-aff-tip') as HTMLElement
     expect(tip.querySelectorAll('.cs2-tip-row').length).toBeGreaterThan(0)
+  })
+
+  it('可选词缀标题用 groupTitle：无 statId 复合词缀标题为 # 模板，不含具体数值区间（设计 §18.1）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    pickBase(container, 'Body Armour')
+    fireEvent.click(container.querySelector('.cs2-pick-btn[data-cat="str"]') as HTMLElement) // 力量类：含 DefencesPercent 复合词缀
+    const names = Array.from(container.querySelectorAll('.cs2-aff-name')).map((el) => el.textContent ?? '')
+    // 复合护甲词缀（无 statId，护甲值+最大生命）以 # 模板呈现，不含任何具体数值
+    const compound = names.find((n) => n.includes('护甲值') && n.includes('最大生命'))
+    expect(compound).toBeTruthy()
+    expect(compound).toContain('#')
+    expect(/\d/.test(compound as string)).toBe(false) // 标题不暴露具体数值区间
+    // 纯护甲值块标题亦为模板（旧行为会回退首条文本带 (a—b)% 区间）
+    expect(names).toContain('增加#%护甲值')
+    // 全部可选词缀标题均不含具体数值区间（# 模板归一）
+    expect(names.every((n) => !/\(\d/.test(n))).toBe(true)
   })
 
   it('护甲类基底需先选属性类别，选后才列出词缀', () => {
@@ -244,6 +261,27 @@ describe('精髓 chip tip 显示该基底具体保证词缀', () => {
     expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-sep')).toBeNull()
     expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-effect')).toBeNull()
     expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(0)
+  })
+})
+
+// §18.4 跨视图基底分组顺序一致：两视图同源 CRAFT_GROUPS，渲染出的组序须一致且=需求序
+describe('跨视图基底分组顺序一致（设计 §18.4）', () => {
+  const REQUIRED = ['单手武器', '副手', '双手武器', '防具', '饰品', '珠宝', '药剂', '换界石·碑牌']
+
+  it('模拟做装基底分组顺序=需求序', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    const labels = [...container.querySelectorAll('.cs2-group-label')].map((el) => el.textContent ?? '')
+    expect(labels).toEqual(REQUIRED)
+  })
+
+  it('模拟做装与词缀库两视图渲染的基底分组顺序完全一致', () => {
+    const sim = render(<CraftSimView lang="cn" />)
+    const simLabels = [...sim.container.querySelectorAll('.cs2-group-label')].map((el) => el.textContent ?? '')
+    cleanup()
+    const mods = render(<ModsCraftBrowser lang="cn" />)
+    const modsLabels = [...mods.container.querySelectorAll('.mods-side-label')].map((el) => el.textContent ?? '')
+    expect(simLabels).toEqual(modsLabels) // 同源 CRAFT_GROUPS，两处渲染组序须一致
+    expect(simLabels).toEqual(REQUIRED)
   })
 })
 

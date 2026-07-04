@@ -1,12 +1,13 @@
 /**
  * 模拟做装：左侧按基底/类别列出可选词缀（点击词条切换目标，默认 T1，可标记底材词缀）；
+ * 词缀身份名统一用 groupTitle（组内首条三语文本 modTemplate 归一为 #，与词缀库一致；无 statId 复合词缀不再暴露具体数值区间）；
  * 右侧「自动做装方案」基于真实词缀权重的精确概率求解（happy-path 状态搜索，参考 pyoe2-craftpath）。
  * 护甲类基底按 力量/敏捷/智慧 属性类别筛选词缀池（避免护甲基底误出闪避/能量护盾）。
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, familyTitle, currencyName, currencyMeta, essenceModsFor, modText, type CraftClass, type CraftMod, type EssenceMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText, type CraftClass, type CraftMod, type EssenceMod
 } from '../lexicon/craft'
 import { pick } from '../lexicon/labels'
 import { iconSrc } from '../lib/icon'
@@ -196,7 +197,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     for (const gen of ['prefix', 'suffix'] as Gen[]) {
       for (const f of groupByMod(gen === 'prefix' ? sel.prefix : sel.suffix)) {
         const statId = f.statId ?? f.key
-        m.set(`${gen}|${f.key}`, { key: `${gen}|${f.key}`, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
+        m.set(`${gen}|${f.key}`, { key: `${gen}|${f.key}`, gen, family: f.family, statId, mods: f.mods, label: groupTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: desFam.has(f.family), desecOnly: false, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
       }
       // 亵渎独有词缀（普通池没有的）补进选择列表
       for (const f of groupByMod(gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix)) {
@@ -204,7 +205,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
         const key = `${gen}|${f.key}`
         const exist = m.get(key)
         if (exist) { exist.hasDesec = true; continue }
-        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: familyTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
+        m.set(key, { key, gen, family: f.family, statId, mods: f.mods, label: groupTitle(f.mods, lang), bestTier: tiersFor(f.mods)[0] ?? 1, hasEssence: hasEss(statId, f.family), hasDesec: true, desecOnly: true, essTier: essTierOf(statId, gen, f.mods), desTier: desTierOf(statId, f.family, gen, f.mods) })
       }
     }
     return m

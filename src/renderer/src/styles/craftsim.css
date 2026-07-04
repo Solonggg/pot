@@ -412,6 +412,11 @@
 /* 词缀 tip：框宽自适应内容，数值范围始终在边框内（超长才换行，不再溢出） */
 .cs2-aff-tip { width: max-content; max-width: 520px; }
 .cs2-aff-tip .cs2-tip-row span { white-space: normal; overflow-wrap: anywhere; }
+/* 精髓行「数值 · 精髓chip」水平对齐：整行三列改居中，chip 内联不换行；
+   chip 图标 vertical-align 归中，避免相对文本基线上浮错位 */
+.cs2-aff-tip .cs2-tip-row { align-items: center; }
+.cs2-aff-tip .cs2-tip-row span .cs2-cur-chip { vertical-align: middle; }
+.cs2-aff-tip .cs2-tip-row span .cs2-cur-chip-icon { vertical-align: middle; }
 
 /* 基底分组：分类标签与第一行基底水平对齐；标签列加宽容纳“单手武器” */
 .cs2-base-group { grid-template-columns: 64px 1fr; align-items: start; }
@@ -497,7 +502,7 @@
 .cs2-cur-chip-x { font: 10px var(--font-mono); color: var(--gold-bright); }
 /* chip tooltip：仿 PoE2 物品 tip（近黑底 + 细金边），上方弹出、防溢出（水平居中且限宽），纯 CSS */
 .cs2-cur-chip-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
-  min-width: 180px; max-width: 320px; white-space: normal; text-align: center;
+  min-width: 180px; max-width: 420px; white-space: normal; text-align: center;
   padding: 0; border: 1px solid #3d3325; border-radius: 3px; background: rgba(0, 0, 0, 0.94);
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7); overflow: hidden; }
 .cs2-cur-chip:not(.no-tip):hover .cs2-cur-chip-tip { display: block; }
