@@ -235,8 +235,11 @@
 .cs2-aff-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs2-aff-w { font: 10px var(--font-mono); color: var(--faint); }
 .cs2-aff-ctl { display: flex; flex-wrap: wrap; gap: 3px; padding: 0 7px 6px 23px; }
-.cs2-have-btn { min-width: 30px; height: 20px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font-size: 10px; cursor: pointer; }
+.cs2-have-btn { min-width: 30px; height: 20px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font-size: 10px; cursor: pointer; transition: border-color .12s var(--ease), color .12s var(--ease), background .12s var(--ease); }
+/* 底材按钮 hover 态（设计 §24.2）：可感知交互，与激活蓝态区分（hover 走金线，激活走魔法蓝） */
+.cs2-have-btn:hover { border-color: var(--gold-line); color: var(--fg); background: rgba(201, 163, 92, 0.1); }
 .cs2-have-btn.active { border-color: rgba(138, 167, 255, 0.55); background: rgba(138, 167, 255, 0.14); color: var(--rarity-magic); }
+.cs2-have-btn.active:hover { border-color: rgba(138, 167, 255, 0.8); color: var(--rarity-magic); background: rgba(138, 167, 255, 0.2); }
 
 .cs2-target-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
 .cs2-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(201, 163, 92, 0.1); color: var(--fg); font-size: 11px; padding: 3px 6px; }
@@ -303,7 +306,19 @@
 
 /* 词缀语义标签 chips（设计 §21）：弱化小 chips，不干扰主行；紧随「底材」按钮、把 T 阶按钮推到右侧 */
 .cs2-aff-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-right: auto; min-width: 0; }
-.cs2-aff-tag { font-size: 9px; line-height: 1.4; padding: 0 5px; border-radius: 8px; color: var(--faint); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); white-space: nowrap; }
+/* 标签可点击过滤（设计 §23）：hover/激活态区分可点击性 */
+.cs2-aff-tag { font-size: 9px; line-height: 1.4; padding: 1px 5px; border-radius: 8px; color: var(--faint); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border); white-space: nowrap; cursor: pointer; }
+.cs2-aff-tag:hover { color: var(--gold-bright); border-color: var(--gold-line); background: rgba(201, 163, 92, 0.12); }
+.cs2-aff-tag.active { color: var(--gold-bright); border-color: var(--gold); background: rgba(201, 163, 92, 0.2); }
+
+/* 标签过滤条：激活的过滤 chips + 清空按钮，位于前后缀两列上方 */
+.cs2-tag-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(201, 163, 92, 0.08); }
+.cs2-tag-filter { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; color: var(--gold-bright); background: rgba(201, 163, 92, 0.16); border: 1px solid var(--gold-line); cursor: pointer; }
+.cs2-tag-filter:hover { background: rgba(201, 163, 92, 0.26); }
+.cs2-tag-filter-x { font-size: 12px; line-height: 1; color: var(--muted); }
+.cs2-tag-filter:hover .cs2-tag-filter-x { color: var(--danger); }
+.cs2-tag-clear { margin-left: auto; font-size: 11px; padding: 2px 8px; border-radius: 4px; color: var(--muted); background: none; border: 1px solid var(--border); cursor: pointer; }
+.cs2-tag-clear:hover { color: var(--fg); border-color: var(--border-soft); }
 
 /* ===== 点击行设目标（无复选框）+ 悬停看各 T 阶数值 ===== */
 .cs2-aff-r1 { position: relative; display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; }
@@ -316,11 +331,12 @@
 .cs2-tip { position: absolute; z-index: 50; display: none; min-width: 180px; max-width: 320px; background: var(--tooltip-bg); border: 1px solid var(--gold-line); border-radius: 4px; padding: 7px 9px; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6); text-align: left; }
 .cs2-tip-title { font-size: 12px; color: var(--gold-bright); margin-bottom: 4px; white-space: nowrap; }
 .cs2-tip-desc { font-size: 11px; color: var(--fg-2); line-height: 1.5; }
-.cs2-tip-row { display: grid; grid-template-columns: 28px 1fr; gap: 8px; font-size: 11px; color: var(--mod-blue); line-height: 1.7; white-space: nowrap; }
+/* §29 T阶 tip 表格化：行不再是独立 grid（逐行 auto 列宽致跨行错位），改 display:contents
+   共享父 .cs2-aff-tip 的列轨道，天然对齐。行内单元格继承行语义类（ess/des）着色。 */
+.cs2-tip-row { display: contents; font-size: 11px; color: var(--mod-blue); }
 .cs2-tip-row b { color: var(--gold-bright); font: 10px var(--font-mono); }
-/* 词缀 tip 显示在右侧，避免遮挡第二行 T 阶按钮 */
+/* 词缀 tip 显示在右侧，避免遮挡第二行 T 阶按钮（hover 显示规则见 §29 表格化块，用 display:grid） */
 .cs2-aff-tip { left: calc(100% + 8px); top: 0; }
-.cs2-aff:hover .cs2-aff-tip { display: block; }
 
 /* ===== 方案步骤：通货图标 + 价格 + 悬停说明 ===== */
 .cs2-step-cur { position: relative; display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
@@ -346,20 +362,38 @@
 .cs2-pick-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .cs2-pick-btn.active { border-color: var(--gold); background: rgba(201, 163, 92, 0.18); color: var(--gold-bright); }
 .cs2-setup-block .cs2-ilvl { width: 60px; }
+/* 属性变体短名（力/敏/智…）：逐字三色（力=红/敏=绿/智=蓝，§27）。去基底名前缀后短名放大到常规字号 */
+.cs2-variant-short { font-size: 11px; margin-left: 1px; font-weight: 600; }
+/* 三色逐字：从 str #e05f5f / dex #6bbf6b / int #7b8ff0 系出发，在暗金底提亮以达对比度 */
+.attr-str { color: #f07070; }
+.attr-dex { color: #78d178; }
+.attr-int { color: #8aa0ff; }
+/* 选中态底色偏金，三色进一步提亮保持可辨（与金底拉开对比） */
+.cs2-pick-btn.active .attr-str { color: #ff8a8a; }
+.cs2-pick-btn.active .attr-dex { color: #90e590; }
+.cs2-pick-btn.active .attr-int { color: #a6b8ff; }
+
+/* ===== 分类条折叠（设计 §25.3） ===== */
+.cs2-setup { position: relative; }
+.cs2-collapse-btn { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
+.cs2-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }
+.cs2-collapse-corner { position: absolute; top: 8px; right: 8px; z-index: 1; }
+.cs2-setup-summary { display: flex; align-items: center; gap: 10px; }
+.cs2-summary-base { color: var(--gold-bright); font-size: 12px; font-weight: 600; }
+.cs2-summary-ilvl { color: var(--muted); font-size: 11px; }
+.cs2-setup-summary .cs2-collapse-btn { margin-left: auto; }
 
 /* 整个词缀块可点击切换；按钮区域 stopPropagation 不触发 */
 .cs2-aff { cursor: pointer; }
 /* tip：T 阶与数值范围一行对齐 */
 .cs2-aff-tip { max-width: none; }
-.cs2-tip-row { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: baseline; white-space: nowrap; }
 .cs2-tip-row b { text-align: left; }
 
 /* 推荐底材：一键带入 */
 .cs2-baserec-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .cs2-baserec-import { flex: none; }
 
-/* tip：T阶 · 最低等级 · 数值范围 三列对齐 */
-.cs2-tip-row { grid-template-columns: 26px 40px 1fr; }
+/* tip：等级列（纯数字）字体与右对齐；表头行文字弱化 */
 .cs2-tip-row i { font-style: normal; font: 10px var(--font-mono); color: var(--faint); text-align: right; }
 .cs2-tip-head b, .cs2-tip-head i, .cs2-tip-head span { color: var(--muted); font-size: 10px; }
 
@@ -368,9 +402,8 @@
 .cs2-tier-btn.over { border-color: rgba(168, 66, 60, 0.6); color: var(--danger); }
 .cs2-tier-btn.over.active { background: rgba(168, 66, 60, 0.28); color: var(--danger); border-color: var(--danger); }
 
-/* 加宽词缀选择区、收窄方案区空白；tip 的 T 阶列收窄 */
+/* 加宽词缀选择区、收窄方案区空白 */
 .cs2-layout-2 { grid-template-columns: minmax(560px, 1.8fr) minmax(300px, 1fr); }
-.cs2-tip-row { grid-template-columns: 32px 40px 1fr; }
 
 /* 必成方案：突出显示 */
 .cs2-stable { border: 1px solid var(--gold); border-radius: 5px; background: rgba(201, 163, 92, 0.08); padding: 9px 11px; margin-bottom: 12px; }
@@ -382,9 +415,6 @@
 .cs2-stable-cost.has-est { color: var(--warn); }
 .cs2-alt-head { font-size: 11px; color: var(--muted); margin: 4px 0 6px; }
 
-/* tip 三列收紧：T阶 / 等级 紧贴，数值范围占满；列宽贴合内容、左对齐避免大空隙 */
-.cs2-tip-row { grid-template-columns: 26px 30px minmax(0, 1fr); gap: 3px 8px; }
-.cs2-tip-row i { text-align: left; }
 
 /* 精华/亵渎来源徽标 */
 .cs2-aff-badge { font-size: 9px; line-height: 1.4; padding: 0 4px; border-radius: 2px; flex: none; }
@@ -413,16 +443,29 @@
 .cs2-step.suffix .cs2-step-side { color: var(--rarity-magic); border-color: rgba(150,150,230,0.4); }
 .cs2-step-hint { font-style: normal; color: var(--danger); }
 
-/* 词缀 tip：框宽自适应内容，数值范围始终在边框内（超长才换行，不再溢出） */
-.cs2-aff-tip { width: max-content; max-width: 520px; }
+/* §29 T阶 tip 表格化：整个 .cs2-aff-tip 成单一 grid 表格，各 .cs2-tip-row 用 display:contents
+   共享同一套列轨道 → 跨行严格对齐（替换 §24 逐行独立 grid 的 auto 列宽错位方案）。
+   无权重形态（weighted=false）三列：T阶 / 等级 / 数值范围；has-w 追加权重列成四列。
+   列宽 max-content 贴合内容、避免大空隙；列间距用容器 column-gap（8px 级）。
+   框宽自适应内容（width:max-content），数值范围列 minmax(0,1fr) 占满剩余、超长换行不溢出（作者 wangjie）。 */
+.cs2-aff-tip {
+  grid-template-columns: max-content max-content minmax(0, 1fr);
+  column-gap: 8px; row-gap: 0; align-items: center;
+  width: max-content; max-width: 520px;
+}
+/* 默认隐藏（继承 .cs2-tip 的 display:none），hover 时以 grid 展开——必须 grid 而非 block，
+   否则 .cs2-tip-row 的 display:contents 失去列轨道、跨行对齐失效 */
+.cs2-aff:hover .cs2-aff-tip { display: grid; }
+/* has-w：等级列后插入权重列，四列 max-content ×3 + 数值范围占满，列间距收紧到 6px */
+.cs2-aff-tip.has-w { grid-template-columns: max-content max-content max-content minmax(0, 1fr); column-gap: 6px; }
+/* 标题行与其它整行元素占满全部列 */
+.cs2-aff-tip .cs2-tip-title { grid-column: 1 / -1; }
+/* 数值范围列（文字）左对齐；超长换行不溢出边框 */
 .cs2-aff-tip .cs2-tip-row span { white-space: normal; overflow-wrap: anywhere; }
-/* 精髓行「数值 · 精髓chip」水平对齐：整行三列改居中，chip 内联不换行；
-   chip 图标 vertical-align 归中，避免相对文本基线上浮错位 */
-.cs2-aff-tip .cs2-tip-row { align-items: center; }
+/* 精髓行内联 chip：图标 vertical-align 归中，避免相对文本基线上浮错位 */
 .cs2-aff-tip .cs2-tip-row span .cs2-cur-chip { vertical-align: middle; }
 .cs2-aff-tip .cs2-tip-row span .cs2-cur-chip-icon { vertical-align: middle; }
-/* 有权重数据的类目：tip 增加权重列（T阶 / 等级 / 权重 / 数值范围 四列），对齐 poe2db 弹窗 */
-.cs2-aff-tip.has-w .cs2-tip-row { grid-template-columns: 26px 30px 40px minmax(0, 1fr); }
+/* 权重列（纯数字）右对齐、等宽字体 */
 .cs2-aff-tip .cs2-tip-w { font-style: normal; font: 10px var(--font-mono); color: var(--faint); text-align: right; }
 .cs2-aff-tip .cs2-tip-head em { color: var(--muted); font-size: 10px; font-style: normal; text-align: right; }
 
@@ -533,3 +576,13 @@
 .cs2-cur-chip.no-tip { gap: 3px; }
 .cs2-cur-chip.no-tip .cs2-cur-chip-icon { width: 14px; height: 14px; }
 .cs2-cur-chip.no-tip .cs2-cur-chip-name { color: inherit; font-weight: 500; }
+
+/* ===== 通用轻量 hover-tip（设计 §24.3）=====
+   .cs2-hint 包裹任意子元素，悬停在其上方弹出 .cs2-hint-tip 深色面板浮层（复用 .cs2-tip 基类）。
+   底材按钮与 tag chip 共用，替代原生 title；纯 CSS hover 显隐，不与游戏风格金框 tip（§17）冲突。 */
+.cs2-hint { position: relative; display: inline-flex; align-items: center; }
+/* 浮层：上方弹出、水平居中、限宽防溢出；短文案单行不换行，覆盖 .cs2-tip 的 min-width 大宽度 */
+.cs2-hint-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
+  min-width: 0; max-width: 220px; padding: 5px 8px; font-size: 11px; line-height: 1.4;
+  color: var(--fg-2); white-space: nowrap; pointer-events: none; }
+.cs2-hint:hover .cs2-hint-tip { display: block; }

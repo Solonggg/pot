@@ -42,6 +42,50 @@ export interface PriceSnapshot {
   fromCache: boolean
   /** 拉取时刻 ISO */
   fetchedAt: string
+  /** 全量同步时刻 ISO（持久缓存的 syncedAt，供 UI 显示"上次同步时间"；按需网络拉取时为空） */
+  syncedAt?: string
+}
+
+/** meta（联盟 + 分类），持久缓存内嵌一份供 UI 免二次请求 */
+export interface PriceMeta {
+  leagues: PriceLeague[]
+  currency: PriceCategory[]
+  unique: PriceCategory[]
+}
+
+/**
+ * 持久化物价缓存（userData/prices-cache.json）：始终保留最新一份全量。
+ * data 键为 `${kind}|${category}`，值为该分类行情条目（已按价格降序）。
+ */
+export interface PricesCache {
+  version: number
+  league: string
+  /** 全量同步完成时刻 ISO */
+  syncedAt: string
+  meta: PriceMeta
+  data: Record<string, PriceEntry[]>
+}
+
+/** prices-cache.json 当前结构版本（结构不兼容变更时递增，旧缓存视为缺失重新同步） */
+export const PRICES_CACHE_VERSION = 1
+
+/** 后台同步间隔下限：4 小时 */
+export const SYNC_INTERVAL_MS = 4 * 60 * 60 * 1000
+
+/** 缓存 data 的键：kind|category */
+export function cacheKey(kind: PriceKind, category: string): string {
+  return `${kind}|${category}`
+}
+
+/**
+ * 是否到达同步时机：缓存缺失（syncedAt 空/非法）或距今 ≥ intervalMs 即应同步。
+ * 纯函数，供 app ready 首判与 30min tick 复用。
+ */
+export function shouldSync(syncedAt: string | null | undefined, now: number, intervalMs = SYNC_INTERVAL_MS): boolean {
+  if (!syncedAt) return true
+  const t = Date.parse(syncedAt)
+  if (Number.isNaN(t)) return true
+  return now - t >= intervalMs
 }
 
 export type PricesErrorCode = 'NETWORK' | 'HTTP'

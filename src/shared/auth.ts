@@ -11,6 +11,8 @@ export interface AppSettings {
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
   translator: TranslatorTool
+  /** 后台自动同步物价（默认 true）：冷启动/超 4h 自动全量同步 poe2scout 行情；关闭则仅手动同步 */
+  autoSyncPrices: boolean
 }
 
 /** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */

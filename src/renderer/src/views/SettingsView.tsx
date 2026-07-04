@@ -125,6 +125,24 @@ export function SettingsView({
         </div>
       </section>
 
+      <section className="settings-card">
+        <h3>{t('settings.prices.title')}</h3>
+        <p>{t('settings.prices.desc')}</p>
+        <div className="setting-form">
+          <label className="toggle-row">
+            <input
+              type="checkbox"
+              checked={settings.autoSyncPrices}
+              onChange={(e) => onSaveSettings({ ...settings, autoSyncPrices: e.target.checked })}
+            />
+            <span className="toggle-label">
+              <strong>{t('settings.prices.autoSync')}</strong>
+              <span>{t('settings.prices.autoSyncHint')}</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
       <div className="disclaimer">This product isn&apos;t affiliated with or endorsed by Grinding Gear Games in any way.</div>
     </div>
   )

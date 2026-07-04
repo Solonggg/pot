@@ -146,3 +146,12 @@
 .prices-source {
   color: var(--faint);
 }
+.prices-notice {
+  margin: 0 4px 8px;
+  padding: 7px 11px;
+  border: 1px solid var(--gold-line);
+  border-radius: 3px;
+  background: rgba(201, 163, 92, 0.06);
+  color: var(--fg-2);
+  font-size: 12px;
+}

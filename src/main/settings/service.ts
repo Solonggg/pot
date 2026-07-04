@@ -8,7 +8,7 @@ import type { AppSettings } from '@shared/auth'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 
 const file = (): string => join(app.getPath('userData'), 'settings.json')
-const DEFAULTS: AppSettings = { defaultLeague: '', displayLang: 'cn', translator: 'claude' }
+const DEFAULTS: AppSettings = { defaultLeague: '', displayLang: 'cn', translator: 'claude', autoSyncPrices: true }
 
 export function loadSettings(): AppSettings {
   return { ...DEFAULTS, ...readJson<Partial<AppSettings>>(file(), {}) }

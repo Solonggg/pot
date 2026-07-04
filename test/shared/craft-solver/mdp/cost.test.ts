@@ -48,7 +48,7 @@ describe('MDP 动作成本分解(cost.ts)', () => {
   it('骨头部位映射:武器=Jawbone / 护甲=Rib / 珠宝=Cranium', () => {
     const a = mdpCostItems({ kind: 'desecrate', label: '', targetId: 't1' }, tg, pools(), 'Bow')[0]
     const b = mdpCostItems({ kind: 'desecrate', label: '', targetId: 't1' }, tg, pools(), 'Body Armour')[0]
-    const c = mdpCostItems({ kind: 'desecrate', label: '', targetId: 't1' }, tg, pools(), 'Jewel')[0]
+    const c = mdpCostItems({ kind: 'desecrate', label: '', targetId: 't1' }, tg, pools(), 'Diamond')[0]
     expect([a.currency, b.currency, c.currency]).toEqual(['Preserved Jawbone', 'Preserved Rib', 'Preserved Cranium'])
   })
 

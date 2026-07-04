@@ -110,13 +110,18 @@ export const useAppStore = create<AppState>((set, get) => ({
   patchesRefreshing: false,
   translatingId: null,
   translateError: null,
-  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn', translator: 'claude' },
+  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn', translator: 'claude', autoSyncPrices: true },
   buyItem: null,
   history: [],
   prefill: null,
 
   setView: (v) => set({ view: v }),
-  setLeague: (l) => set({ league: l }),
+  // 切换全局联盟：更新状态并通知 main 对新联盟触发一次后台同步（不等待）
+  setLeague: (l) => {
+    if (l === get().league) return
+    set({ league: l })
+    window.pot.prices.leagueChanged(l)
+  },
   // 切语言即时生效，并持久化到 settings.displayLang（下次启动记住）
   setLang: (l) => {
     set({ lang: l })

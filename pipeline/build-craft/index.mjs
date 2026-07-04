@@ -10,7 +10,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { writeCraftDb } from './write-db.mjs'
+import { writeCraftDb, CLASS_LABELS } from './write-db.mjs'
 import { statStreamSql } from '../lib/schema.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -109,9 +109,10 @@ const BASES = [
   'Bucklers', 'Quivers', 'Foci', 'Shields',
   'Helmets', 'Body_Armours', 'Gloves', 'Boots',
   'Amulets', 'Rings', 'Belts',
-  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Relics', 'Talismans',
-  // 珠宝词缀在具体基底页（同 ItemClass=Jewel，聚合去重）
+  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Talismans',
+  // 珠宝 8 基底 + 遗物 7 基底：按 poe2db 索引页官方基底分列，独立类目（CLS_OVERRIDE 页面级拆分，池各不相同）
   'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Time-Lost_Emerald', 'Time-Lost_Sapphire', 'Time-Lost_Ruby', 'Time-Lost_Diamond',
+  'Urn_Relic', 'Amphora_Relic', 'Vase_Relic', 'Seal_Relic', 'Coffer_Relic', 'Tapestry_Relic', 'Incense_Relic',
   // 2026-07 补全：连枷(0.3 新武器)/陷阱/换界石三档/碑牌八种
   'Flails', 'Traps',
   'Waystones_low_tier', 'Waystones_mid_tier', 'Waystones_top_tier',
@@ -122,40 +123,28 @@ const BASES = [
 /**
  * slug → 强制类目代码：Waystone 三档共享 ItemClassesCode=Map、八种碑牌共享 TowerAugmentation，
  * 按 proximity 聚合会把不同池错误合并（三档换界石/八种碑牌的池各不相同），改用页面级拆分。
+ * 珠宝 8 基底共享 ItemClassesCode=Jewel、遗物 7 基底共享 SanctumSpecialRelic，但各基底词缀池不同
+ * （失落系珠宝与普通珠宝差异大），同样按索引页基底页面级拆分为独立类目。
  */
 const CLS_OVERRIDE = {
   Waystones_low_tier: 'Waystone Low', Waystones_mid_tier: 'Waystone Mid', Waystones_top_tier: 'Waystone Top',
   Breach_Tablet: 'Breach Tablet', Expedition_Tablet: 'Expedition Tablet', Delirium_Tablet: 'Delirium Tablet',
   Ritual_Tablet: 'Ritual Tablet', Irradiated_Tablet: 'Irradiated Tablet', Overseer_Tablet: 'Overseer Tablet',
-  Abyss_Tablet: 'Abyss Tablet', Temple_Tablet: 'Temple Tablet'
+  Abyss_Tablet: 'Abyss Tablet', Temple_Tablet: 'Temple Tablet',
+  Ruby: 'Ruby', Emerald: 'Emerald', Sapphire: 'Sapphire', Diamond: 'Diamond',
+  'Time-Lost_Ruby': 'Time-Lost Ruby', 'Time-Lost_Emerald': 'Time-Lost Emerald',
+  'Time-Lost_Sapphire': 'Time-Lost Sapphire', 'Time-Lost_Diamond': 'Time-Lost Diamond',
+  Urn_Relic: 'Urn Relic', Amphora_Relic: 'Amphora Relic', Vase_Relic: 'Vase Relic', Seal_Relic: 'Seal Relic',
+  Coffer_Relic: 'Coffer Relic', Tapestry_Relic: 'Tapestry Relic', Incense_Relic: 'Incense Relic'
 }
 /** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双属性护甲） */
 const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int']
 
-/** ItemClassesCode → [简中, 繁中]（缺失回退英文 cls 原文，不丢数据） */
-const CLASS_LABELS = {
-  Wand: ['法杖', '法杖'], Bow: ['弓', '弓'], Crossbow: ['弩', '弩'],
-  Warstaff: ['节杖', '節杖'], Staff: ['长杖', '長杖'],
-  'One Hand Mace': ['单手锤', '單手錘'], 'Two Hand Mace': ['双手锤', '雙手錘'],
-  'One Hand Sword': ['单手剑', '單手劍'], 'Two Hand Sword': ['双手剑', '雙手劍'],
-  'One Hand Axe': ['单手斧', '單手斧'], 'Two Hand Axe': ['双手斧', '雙手斧'],
-  Dagger: ['匕首', '匕首'], Claw: ['爪', '爪'],
-  Sceptre: ['权杖', '權杖'], Spear: ['长矛', '長矛'],
-  Buckler: ['小圆盾', '小圓盾'], Quiver: ['箭袋', '箭袋'], Focus: ['法器', '法器'], Shield: ['盾', '盾'],
-  Helmet: ['头部', '頭部'], 'Body Armour': ['胸甲', '胸甲'], Gloves: ['手套', '手套'], Boots: ['鞋子', '鞋子'],
-  Amulet: ['项链', '項鍊'], Ring: ['戒指', '戒指'], Belt: ['腰带', '腰帶'],
-  LifeFlask: ['生命药剂', '生命藥劑'], ManaFlask: ['魔力药剂', '魔力藥劑'],
-  UtilityFlask: ['护符', '護符'], Jewel: ['珠宝', '珠寶'],
-  SanctumSpecialRelic: ['圣物', '聖物'], Talisman: ['护身符', '護身符'],
-  Flail: ['链锤', '鏈錘'], TrapTool: ['陷阱', '陷阱'],
-  'Waystone Low': ['换界石·低阶', '換界石·低階'], 'Waystone Mid': ['换界石·中阶', '換界石·中階'], 'Waystone Top': ['换界石·高阶', '換界石·高階'],
-  'Breach Tablet': ['裂痕碑牌', '裂痕碑牌'], 'Expedition Tablet': ['探险碑牌', '探險碑牌'],
-  'Delirium Tablet': ['谵妄碑牌', '譫妄碑牌'], 'Ritual Tablet': ['祭祀碑牌', '祭祀碑牌'],
-  'Irradiated Tablet': ['辐照碑牌', '輻照碑牌'], 'Overseer Tablet': ['总督碑牌', '總督碑牌'],
-  'Abyss Tablet': ['深渊碑牌', '深淵碑牌'], 'Temple Tablet': ['神庙碑牌', '神廟碑牌']
-}
+// CLASS_LABELS 权威定义已上移至 write-db.mjs（抓取流与 --from-json 快照流共用同一命名源，§22）。
 
-const want = process.argv.slice(2)
+// 子集类目 = 位置参数；须剔除 --from-json/--community 及其值（否则被误判为子集运行 → 目标为空 → 写出空做装域）
+const flagVals = new Set([fromJsonIdx, fromJsonIdx + 1, communityIdx, communityIdx + 1].filter((i) => i >= 2))
+const want = process.argv.slice(2).filter((a, i) => !flagVals.has(i + 2) && !a.startsWith('-'))
 const targets = want.length ? BASES.filter((b) => want.includes(b)) : BASES
 
 mkdirSync(CACHE_DIR, { recursive: true })

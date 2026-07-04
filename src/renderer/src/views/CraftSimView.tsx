@@ -7,7 +7,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText, type CraftClass, type CraftMod, type EssenceMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText,
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortSegs, groupStripsBasePrefix, type CraftClass, type CraftMod, type EssenceMod
 } from '../lexicon/craft'
 import { pick, tagLabel, TAG_LABELS } from '../lexicon/labels'
 import { iconSrc } from '../lib/icon'
@@ -18,26 +19,6 @@ import {
 } from '@shared/craft-solver'
 import { t } from '../i18n'
 
-const ARMOUR_CLASSES = new Set(['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler'])
-interface Category { id: string; label: { cn: string; tw: string; en: string }; def: string[] }
-const CATEGORIES: Category[] = [
-  { id: 'str', label: { cn: '力量', tw: '力量', en: 'Str' }, def: ['armour'] },
-  { id: 'dex', label: { cn: '敏捷', tw: '敏捷', en: 'Dex' }, def: ['evasion'] },
-  { id: 'int', label: { cn: '智慧', tw: '智慧', en: 'Int' }, def: ['es'] },
-  { id: 'str_dex', label: { cn: '力敏', tw: '力敏', en: 'Str/Dex' }, def: ['armour', 'evasion'] },
-  { id: 'str_int', label: { cn: '力智', tw: '力智', en: 'Str/Int' }, def: ['armour', 'es'] },
-  { id: 'dex_int', label: { cn: '敏智', tw: '敏智', en: 'Dex/Int' }, def: ['evasion', 'es'] }
-]
-function modDefenceStats(text: string): string[] {
-  const s: string[] = []
-  if (/Armour/.test(text)) s.push('armour')
-  if (/Evasion/.test(text)) s.push('evasion')
-  if (/Energy Shield/.test(text)) s.push('es')
-  return s
-}
-function filterModsByCategory(mods: CraftMod[], allowed: Set<string>): CraftMod[] {
-  return mods.filter((m) => { const ds = modDefenceStats(m.textEn); return ds.length === 0 || ds.every((d) => allowed.has(d)) })
-}
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
 function reTierMods(mods: CraftMod[]): CraftMod[] {
   const byKey = new Map<string, CraftMod[]>()
@@ -49,7 +30,8 @@ function reTierMods(mods: CraftMod[]): CraftMod[] {
   return out
 }
 function filteredClass(cls: CraftClass, category: string | null): CraftClass {
-  const allowed = (category && ARMOUR_CLASSES.has(cls.code)) ? new Set(CATEGORIES.find((c) => c.id === category)?.def ?? []) : null
+  // 防具族按选中变体的属性类别过滤防御词缀；其余类目 category 恒为 null（不过滤）
+  const allowed = isArmourVariantClass(cls.code) ? categoryDefSet(category) : null
   const f = (mods: CraftMod[]): CraftMod[] => reTierMods(allowed ? filterModsByCategory(mods, allowed) : mods)
   return {
     ...cls,
@@ -71,13 +53,19 @@ function classHasWeightData(cls: CraftClass, weightsBase: string | null): boolea
 }
 
 /**
- * 单词缀在当前物等下的权重 = 当前 ilvl 能掉出的各 T 阶权重之和（poe2db 家族大数是整个互斥组合计，
- * 单词缀正确口径 = 各阶权重求和）。逐阶取 weightFor(真实社区权重) ?? m.weight(占位)；无可掉阶得 0。
+ * 全阶统一权重（设计 §23 定案，推翻 §20 求和）：取该词缀全部 T 阶的 weightFor(真实社区权重) ?? m.weight；
+ * 各阶权重全部相同 → 返回该权重值（卡片显示该数字）；存在差异 → 返回 null（卡片不显示数字，
+ * 逐阶差异到 T 阶 tip 权重列查看）。空池亦返回 null。
  */
-function affixWeightSum(base: string | null, gen: Gen, mods: CraftMod[], ilvl: number): number {
-  let sum = 0
-  for (const m of mods) if (m.ilvl <= ilvl) sum += weightFor(base, gen, m.textEn, m.tier) ?? m.weight
-  return sum
+function affixWeightUniform(base: string | null, gen: Gen, mods: CraftMod[]): number | null {
+  if (!mods.length) return null
+  let first: number | null = null
+  for (const m of mods) {
+    const w = weightFor(base, gen, m.textEn, m.tier) ?? m.weight
+    if (first === null) first = w
+    else if (w !== first) return null
+  }
+  return first
 }
 
 function solverPools(cls: CraftClass, weightsBase: string | null, weighted: boolean): CraftRoutePools {
@@ -113,6 +101,21 @@ function buildStart(code: string, itemLevel: number, existing: CraftAffixInstanc
 const ILVL_PRESETS = [70, 75, 80, 81, 82]
 
 const CDN = 'https://web.poecdn.com'
+
+/**
+ * 通用轻量 hover-tip（设计 §24.3）：包裹任意子元素，悬停在其上方弹出 .cs2-tip 深色面板浮层。
+ * 纯 CSS hover 显隐（见 craftsim.css .cs2-hint / .cs2-hint-tip），替代原生 title——底材按钮、
+ * tag chip 共用。浮层 position:absolute 上方弹出、水平居中限宽防溢出，与游戏风格金框 tip（§17）无关。
+ * author: wangjie
+ */
+function HintTip({ tip, children }: { tip: string; children: React.ReactNode }): JSX.Element {
+  return (
+    <span className="cs2-hint">
+      {children}
+      <span className="cs2-tip cs2-hint-tip" role="tooltip">{tip}</span>
+    </span>
+  )
+}
 
 /** 精髓保证词缀文本：当前语言 textCn/textTw 回退 textEn */
 const essenceModText = (m: EssenceMod, lang: DisplayLang): string =>
@@ -155,9 +158,22 @@ export function CurrencyChip({ en, count, lang, noTip, classCode }: { en: string
   )
 }
 
-// 模块级暂存：离开"模拟做装"再回来时保留已选基底/类别/物等/目标（组件卸载不丢）
-const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[] } =
-  { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [] }
+// 模块级暂存：离开"模拟做装"再回来时保留已选基底/变体类别/物等/目标/分类条折叠态（组件卸载不丢）
+const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[]; collapsed: boolean } =
+  { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [], collapsed: false }
+
+/** 变体短名逐字着色（§27：力=红/敏=绿/智=蓝，per-char span）；非变体（category=null）渲染 null */
+const VariantShort = ({ category, lang }: { category: string | null; lang: DisplayLang }): JSX.Element | null => {
+  const segs = variantShortSegs(category, lang)
+  if (!segs.length) return null
+  return (
+    <span className="cs2-variant-short">
+      {segs.map((s, i) => (
+        <span key={i} className={s.attr ? `attr-${s.attr}` : undefined}>{s.text}</span>
+      ))}
+    </span>
+  )
+}
 
 export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [code, setCode] = useState<string | null>(persisted.code)
@@ -166,17 +182,28 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [rowTier, setRowTier] = useState<Record<string, number>>(persisted.rowTier)
   const [targetKeys, setTargetKeys] = useState<string[]>(persisted.targetKeys)
   const [existingKeys, setExistingKeys] = useState<string[]>(persisted.existingKeys)
-  useEffect(() => { persisted.code = code; persisted.category = category; persisted.ilvl = ilvl; persisted.rowTier = rowTier; persisted.targetKeys = targetKeys; persisted.existingKeys = existingKeys })
+  // 分类条折叠态（设计 §25.3）：手动折叠/展开，随 persisted 存续（不自动折叠）
+  const [collapsed, setCollapsed] = useState(persisted.collapsed)
+  // 标签点击过滤（设计 §23）：多选 AND——词缀 cardTags 须含全部选中 tag 才显示；切基底重置
+  const [tagFilter, setTagFilter] = useState<Set<string>>(new Set())
+  useEffect(() => { persisted.code = code; persisted.category = category; persisted.ilvl = ilvl; persisted.rowTier = rowTier; persisted.targetKeys = targetKeys; persisted.existingKeys = existingKeys; persisted.collapsed = collapsed })
 
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
-  const needsCategory = !!rawSel && ARMOUR_CLASSES.has(rawSel.code)
   const sel = useMemo(() => (rawSel ? filteredClass(rawSel, category) : null), [rawSel, category])
   const weightsBase = useMemo(() => (rawSel ? weightsBaseFor(rawSel.code, category) : null), [rawSel, category])
   const weighted = useMemo(() => (sel ? classHasWeightData(sel, weightsBase) : true), [sel, weightsBase])
   const pools = useMemo(() => (sel ? solverPools(sel, weightsBase, weighted) : null), [sel, weightsBase, weighted])
-  const ready = !!sel && (!needsCategory || !!category)
+  // 变体平铺后点变体即同时定 code+category，无独立第二步：选中基底即就绪
+  const ready = !!sel
 
   const labelOf = (c: string): string => { const cl = craftClassByCode.get(c); return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c }
+  // 当前选中变体的显示名（分类条折叠摘要用）：基底名 + ·变体短名（逐字着色）；折叠态无组上下文故保留基底名
+  const selVariantLabel = useMemo((): JSX.Element => {
+    if (!code) return <></>
+    const base = labelOf(code)
+    const short = isArmourVariantClass(code) && category ? <>·<VariantShort category={category} lang={lang} /></> : null
+    return <>{base}{short}</>
+  }, [code, category, lang])
 
   const famByKey = useMemo(() => {
     const m = new Map<string, FamInfo>()
@@ -238,6 +265,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     }
     return out
   }
+  // 点击卡片 tag chip：toggle 进/出过滤集合（阻止冒泡，不触发卡片选目标）
+  const toggleTag = (tg: string): void => setTagFilter((s) => { const n = new Set(s); n.has(tg) ? n.delete(tg) : n.add(tg); return n })
+  // AND 语义过滤：词缀 cardTags 须含全部选中 tag 才保留（激活集合为空时不过滤）
+  const passTagFilter = (info: FamInfo): boolean => { if (!tagFilter.size) return true; const tags = new Set(cardTags(info)); for (const tg of tagFilter) if (!tags.has(tg)) return false; return true }
+  const activeTags = [...tagFilter]
 
   const makeExisting = (info: FamInfo, tier: number): CraftAffixInstance => {
     const mod = info.mods.find((x) => x.tier === tier) ?? info.mods[0]
@@ -303,8 +335,9 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
-  const resetSel = (): void => { setTargetKeys([]); setExistingKeys([]); setRowTier({}) }
-  const pickClass = (c: string): void => { setCode(c); setCategory(null); resetSel() }
+  const resetSel = (): void => { setTargetKeys([]); setExistingKeys([]); setRowTier({}); setTagFilter(new Set()) }
+  // 点分类条变体按钮：同时定 code+category（防具族 category=变体属性；其余基底 null），并重置选择
+  const pickVariant = (c: string, cat: string | null): void => { setCode(c); setCategory(cat); resetSel() }
   const renderAffix = (info: FamInfo): JSX.Element => {
     const isTarget = targetKeys.includes(info.key)
     const isExisting = existingKeys.includes(info.key)
@@ -319,7 +352,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div key={info.key} className={`cs2-aff${isTarget ? ' target' : ''}${isExisting ? ' existing' : ''}${done ? ' done' : ''}${rowOver ? ' over' : ''}`} data-family={info.family} role="button" onClick={() => toggleTarget(info)} data-action="toggle-target">
         <div className="cs2-aff-r1">
           <span className="cs2-aff-name">{info.label}</span>
-          <span className="cs2-aff-w">{weighted ? affixWeightSum(weightsBase, info.gen, info.mods, ilvl) : ''}{done ? ' ✓' : ''}</span>
+          <span className="cs2-aff-w">{(() => { const w = weighted ? affixWeightUniform(weightsBase, info.gen, info.mods) : null; return w != null ? w : '' })()}{done ? ' ✓' : ''}</span>
           <div className={`cs2-tip cs2-aff-tip${weighted ? ' has-w' : ''}`}>
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i>{weighted && <em>{t('craftsim.weightCol', lang)}</em>}<span>{t('craftsim.valueRange', lang)}</span></div>
@@ -329,10 +362,17 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           </div>
         </div>
         <div className="cs2-aff-r2">
-          <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
+          <HintTip tip={t('craftsim.existingTip', lang)}>
+            <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
+          </HintTip>
           {(() => { const tags = cardTags(info); return tags.length ? (
             <span className="cs2-aff-tags" data-testid="aff-tags">
-              {tags.map((tg) => <span key={tg} className="cs2-aff-tag" data-tag={tg}>{tagLabel(tg, lang)}</span>)}
+              {tags.map((tg) => (
+                <HintTip key={tg} tip={t('craftsim.tagFilterHint', lang)}>
+                  <button type="button" className={`cs2-aff-tag${tagFilter.has(tg) ? ' active' : ''}`} data-tag={tg}
+                    onClick={(e) => { stop(e); toggleTag(tg) }}>{tagLabel(tg, lang)}</button>
+                </HintTip>
+              ))}
             </span>
           ) : null })()}
           <div className="cs2-aff-tiers">
@@ -348,64 +388,87 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   return (
     <div className="cs2-layout cs2-layout-2">
       <div className="cs2-pick">
-        <div className="regex-panel cs2-setup">
-          <div className="cs2-setup-block">
-            <label>{t('craftsim.base', lang)}</label>
-            <div className="cs2-base-groups">
-              {CRAFT_GROUPS.map((g) => {
-                const codes = g.codes.filter((c) => craftClassByCode.has(c))
-                if (!codes.length) return null
-                return (
-                  <div key={g.group} className="cs2-base-group">
-                    <span className="cs2-group-label">{t(`craftsim.group.${g.group}`, lang)}</span>
-                    <div className="cs2-btn-grid">
-                      {codes.map((c) => (
-                        <button key={c} type="button" className={`cs2-pick-btn${code === c ? ' active' : ''}`} onClick={() => pickClass(c)} data-base={c}>{labelOf(c)}</button>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })}
+        <div className={`regex-panel cs2-setup${collapsed ? ' collapsed' : ''}`}>
+          {collapsed ? (
+            // 折叠态：一行摘要（当前变体名 + 物等）+ 展开按钮
+            <div className="cs2-setup-summary" data-testid="setup-summary">
+              <span className="cs2-summary-base">{rawSel ? selVariantLabel : t('craftsim.pickBaseFirst', lang)}</span>
+              {rawSel && <span className="cs2-summary-ilvl">{t('craftsim.ilvl', lang)} {ilvl}</span>}
+              <button type="button" className="cs2-collapse-btn" data-action="expand-setup" aria-label={t('craftsim.expandSetup', lang)} onClick={() => setCollapsed(false)}>{t('craftsim.expandSetup', lang)}</button>
             </div>
-          </div>
-          {needsCategory && (
-            <div className="cs2-setup-block">
-              <label>{t('craftsim.category', lang)}</label>
-              <div className="cs2-btn-grid">
-                {CATEGORIES.map((cat) => (
-                  <button key={cat.id} type="button" className={`cs2-pick-btn${category === cat.id ? ' active' : ''}`} onClick={() => { setCategory(cat.id); resetSel() }} data-cat={cat.id}>{cat.label[lang === 'en' ? 'en' : lang === 'tw' ? 'tw' : 'cn']}</button>
-                ))}
+          ) : (
+            <>
+              <button type="button" className="cs2-collapse-btn cs2-collapse-corner" data-action="collapse-setup" aria-label={t('craftsim.collapseSetup', lang)} onClick={() => setCollapsed(true)}>{t('craftsim.collapseSetup', lang)}</button>
+              <div className="cs2-setup-block">
+                <label>{t('craftsim.base', lang)}</label>
+                <div className="cs2-base-groups">
+                  {CRAFT_GROUPS.map((g) => {
+                    const codes = g.codes.filter((c) => craftClassByCode.has(c))
+                    if (!codes.length) return null
+                    // 单基底组（手套/护甲…）变体按钮去基底名前缀，只显着色短名；多基底组保留基底名（§27）
+                    const stripPrefix = groupStripsBasePrefix(codes)
+                    return (
+                      <div key={g.group} className="cs2-base-group">
+                        <span className="cs2-group-label">{t(`craftsim.group.${g.group}`, lang)}</span>
+                        <div className="cs2-btn-grid">
+                          {codes.flatMap((c) => variantsFor(c).map((v) => {
+                            const active = code === c && category === v.category
+                            const showPrefix = !(stripPrefix && v.category)
+                            return (
+                              <button key={`${c}|${v.category ?? ''}`} type="button" className={`cs2-pick-btn${active ? ' active' : ''}${v.category ? ' cs2-variant-btn' : ''}`} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
+                                {showPrefix && labelOf(c)}{v.category && (showPrefix ? <>·<VariantShort category={v.category} lang={lang} /></> : <VariantShort category={v.category} lang={lang} />)}
+                              </button>
+                            )
+                          }))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
               </div>
-            </div>
+              <div className="cs2-setup-block">
+                <label>{t('craftsim.ilvl', lang)}</label>
+                <div className="cs2-btn-grid">
+                  {ILVL_PRESETS.map((L) => (
+                    <button key={L} type="button" className={`cs2-pick-btn${ilvl === L ? ' active' : ''}`} onClick={() => setIlvl(L)} data-ilvl={L}>{L}</button>
+                  ))}
+                  <input className="input cs2-ilvl" type="number" min={1} max={100} value={ilvl} onChange={(e) => setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} />
+                </div>
+              </div>
+            </>
           )}
-          <div className="cs2-setup-block">
-            <label>{t('craftsim.ilvl', lang)}</label>
-            <div className="cs2-btn-grid">
-              {ILVL_PRESETS.map((L) => (
-                <button key={L} type="button" className={`cs2-pick-btn${ilvl === L ? ' active' : ''}`} onClick={() => setIlvl(L)} data-ilvl={L}>{L}</button>
-              ))}
-              <input className="input cs2-ilvl" type="number" min={1} max={100} value={ilvl} onChange={(e) => setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} />
-            </div>
-          </div>
         </div>
 
         <div className="regex-panel cs2-affpanel">
           <h4>{t('craftsim.pickAffix', lang)}</h4>
           {!rawSel ? <div className="regex-empty">{t('craftsim.pickBaseFirst', lang)}</div>
-            : needsCategory && !category ? <div className="regex-empty">{t('craftsim.pickCategoryFirst', lang)}</div> : (
+            : (() => {
+              const prePre = preFams.filter(passTagFilter)
+              const sufPre = sufFams.filter(passTagFilter)
+              return (
               <>
+                {activeTags.length > 0 && (
+                  <div className="cs2-tag-filterbar" data-testid="tag-filterbar">
+                    {activeTags.map((tg) => (
+                      <button key={tg} type="button" className="cs2-tag-filter" data-tag={tg} onClick={() => toggleTag(tg)}>
+                        {tagLabel(tg, lang)}<span className="cs2-tag-filter-x">×</span>
+                      </button>
+                    ))}
+                    <button type="button" className="cs2-tag-clear" data-action="clear-tags" onClick={() => setTagFilter(new Set())}>{t('craftsim.clearTagFilter', lang)}</button>
+                  </div>
+                )}
                 <div className="cs2-aff-cols">
                   <div className="cs2-aff-col">
-                    <h5 className="craft-col-head prefix">{t('mods.prefix', lang)}<i>{preFams.length}</i></h5>
-                    <div className="cs2-aff-list">{preFams.map(renderAffix)}</div>
+                    <h5 className="craft-col-head prefix">{t('mods.prefix', lang)}<i>{prePre.length}</i></h5>
+                    <div className="cs2-aff-list">{prePre.map(renderAffix)}</div>
                   </div>
                   <div className="cs2-aff-col">
-                    <h5 className="craft-col-head suffix">{t('mods.suffix', lang)}<i>{sufFams.length}</i></h5>
-                    <div className="cs2-aff-list">{sufFams.map(renderAffix)}</div>
+                    <h5 className="craft-col-head suffix">{t('mods.suffix', lang)}<i>{sufPre.length}</i></h5>
+                    <div className="cs2-aff-list">{sufPre.map(renderAffix)}</div>
                   </div>
                 </div>
               </>
-            )}
+            ) })()}
         </div>
       </div>
 

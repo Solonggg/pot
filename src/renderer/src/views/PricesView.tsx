@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
 import { iconSrc } from '../lib/icon'
+import { useAppStore } from '../store'
 import { useT } from '../i18n'
+import { itemRows } from '../lexicon'
+import { displayPriceName, displayPriceBase, priceSearchMatches } from '../lib/price-name'
 import {
   formatPrice,
   trendPct,
@@ -31,21 +34,48 @@ function parseErr(err: unknown, fallback: string): string {
   return msg || fallback
 }
 
-/** 实时物价：poe2scout 通货 / 暗金行情，当前价 + 7 天趋势 */
+/**
+ * 全局联盟 → poe2scout 联盟解析（§28）：Value 精确匹配；未命中回退 IsCurrent 联盟并标记 fellBack。
+ * meta 未就绪返回空值。
+ */
+function resolveLeague(meta: Meta | null, globalLeague: string): { value: string; fellBack: boolean } {
+  if (!meta || meta.leagues.length === 0) return { value: '', fellBack: false }
+  const exact = meta.leagues.find((l) => l.value === globalLeague)
+  if (exact) return { value: exact.value, fellBack: false }
+  const current = meta.leagues.find((l) => l.isCurrent) ?? meta.leagues[0]
+  return { value: current.value, fellBack: true }
+}
+
+/** ISO 时刻 → 相对时间文案（刚刚 / N 分钟前 / N 小时前 / N 天前），t 取三语文案 */
+function relativeTime(iso: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
+  const ms = Date.now() - Date.parse(iso)
+  if (Number.isNaN(ms)) return ''
+  const min = Math.floor(ms / 60000)
+  if (min < 1) return t('prices.sync.justNow')
+  if (min < 60) return t('prices.sync.minutesAgo', { n: min })
+  const hr = Math.floor(min / 60)
+  if (hr < 24) return t('prices.sync.hoursAgo', { n: hr })
+  return t('prices.sync.daysAgo', { n: Math.floor(hr / 24) })
+}
+
+/** 实时物价：poe2scout 通货 / 暗金行情，当前价 + 7 天趋势；联盟随全局设置，三语物品名 */
 export function PricesView(): JSX.Element {
   const t = useT()
+  const lang = useAppStore((s) => s.lang)
+  const globalLeague = useAppStore((s) => s.league)
   const [meta, setMeta] = useState<Meta | null>(null)
-  const [league, setLeague] = useState('')
   const [kind, setKind] = useState<PriceKind>('currency')
   const [category, setCategory] = useState('')
   const [entries, setEntries] = useState<PriceEntry[]>([])
-  const [fetchedAt, setFetchedAt] = useState('')
+  const [syncedAt, setSyncedAt] = useState('')
   const [loading, setLoading] = useState(false)
+  const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [nonce, setNonce] = useState(0)
 
   const categories = kind === 'currency' ? meta?.currency ?? [] : meta?.unique ?? []
+  const { value: league, fellBack } = resolveLeague(meta, globalLeague)
   const divinePrice = meta?.leagues.find((l) => l.value === league)?.divinePrice ?? 0
 
   useEffect(() => {
@@ -53,8 +83,6 @@ export function PricesView(): JSX.Element {
       .meta()
       .then((m: Meta) => {
         setMeta(m)
-        const cur = m.leagues.find((l) => l.isCurrent) ?? m.leagues[0]
-        setLeague(cur?.value ?? '')
         setCategory(m.currency[0]?.apiId ?? '')
       })
       .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
@@ -64,7 +92,7 @@ export function PricesView(): JSX.Element {
   // 切换通货/暗金时，分类重置为该类第一个
   useEffect(() => {
     if (!meta) return
-    setCategory((categories[0]?.apiId ?? ''))
+    setCategory(categories[0]?.apiId ?? '')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind])
 
@@ -76,7 +104,7 @@ export function PricesView(): JSX.Element {
       .list(league, kind, category)
       .then((snap) => {
         setEntries(snap.entries)
-        setFetchedAt(snap.fetchedAt)
+        setSyncedAt(snap.syncedAt ?? snap.fetchedAt)
       })
       .catch((e) => {
         setError(parseErr(e, t('prices.loadFail')))
@@ -86,13 +114,31 @@ export function PricesView(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [league, kind, category, nonce])
 
-  const shown = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return entries
-    return entries.filter((e) => e.name.toLowerCase().includes(q) || e.baseType?.toLowerCase().includes(q))
-  }, [entries, search])
+  // 手动全量同步（走 main 单飞）：完成后刷新当前分类
+  const syncNow = (): void => {
+    if (!league || syncing) return
+    setSyncing(true)
+    setError('')
+    window.pot.prices
+      .sync(league)
+      .then(() => setNonce((n) => n + 1))
+      .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
+      .finally(() => setSyncing(false))
+  }
 
-  const fetchedLabel = fetchedAt ? new Date(fetchedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' }) : ''
+  /** 预翻译显示名/基底 + 归一化搜索匹配（依赖 entries/lang/search） */
+  const shown = useMemo(() => {
+    const list = entries.map((e) => ({
+      entry: e,
+      name: displayPriceName(itemRows, e.name, lang),
+      base: e.baseType ? displayPriceBase(itemRows, e.baseType, lang) : undefined
+    }))
+    const q = search.trim()
+    if (!q) return list
+    return list.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
+  }, [entries, lang, search])
+
+  const syncLabel = syncedAt ? relativeTime(syncedAt, t) : ''
 
   return (
     <div className="prices-layout">
@@ -112,13 +158,6 @@ export function PricesView(): JSX.Element {
           onChange={setCategory}
           options={categories.map((c) => ({ value: c.apiId, label: c.label }))}
         />
-        <Select
-          className="prices-select"
-          ariaLabel={t('prices.leagueAria')}
-          value={league}
-          onChange={setLeague}
-          options={(meta?.leagues ?? []).map((l) => ({ value: l.value, label: l.isCurrent ? t('prices.leagueCurrent', { league: l.value }) : l.value }))}
-        />
         <input
           className="prices-search"
           placeholder={t('prices.searchPlaceholder')}
@@ -126,10 +165,14 @@ export function PricesView(): JSX.Element {
           onChange={(e) => setSearch(e.target.value)}
         />
         <div className="prices-toolbar-grow" />
-        <button className="btn ghost" disabled={loading} onClick={() => setNonce((n) => n + 1)}>
-          {loading ? t('prices.loading') : t('prices.refresh')}
+        <button className="btn ghost" disabled={syncing} onClick={syncNow}>
+          {syncing ? t('prices.sync.syncing') : t('prices.sync.now')}
         </button>
       </div>
+
+      {fellBack && league && (
+        <div className="prices-notice">{t('prices.leagueFellBack', { global: globalLeague, league })}</div>
+      )}
 
       {error ? (
         <div className="empty-note">{error}</div>
@@ -149,15 +192,15 @@ export function PricesView(): JSX.Element {
               </tr>
             </thead>
             <tbody>
-              {shown.map((e) => {
+              {shown.map(({ entry: e, name, base }) => {
                 const tr = trendPct(e.history)
                 return (
                   <tr key={`${kind}-${e.id}`}>
                     <td className="price-name">
                       <img src={iconSrc(e.iconUrl)} alt="" loading="lazy" />
                       <span>
-                        {e.name}
-                        {e.baseType && <i className="price-base">{e.baseType}</i>}
+                        {name}
+                        {base && <i className="price-base">{base}</i>}
                       </span>
                     </td>
                     <td className="num price-cur">{formatPrice(e.currentPrice, divinePrice)}</td>
@@ -183,7 +226,8 @@ export function PricesView(): JSX.Element {
       <div className="prices-foot">
         {shown.length > 0 && <span>{t('prices.footCount', { n: shown.length })}</span>}
         <span className="prices-source">
-          {t('prices.source')}{fetchedLabel ? t('prices.updatedAt', { time: fetchedLabel }) : ''}
+          {t('prices.source')}
+          {syncLabel ? t('prices.sync.lastAt', { time: syncLabel }) : ''}
         </span>
       </div>
     </div>

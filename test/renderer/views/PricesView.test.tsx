@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+/**
+ * 实时物价视图（§28）：无页内联盟下拉、随全局联盟联动、三语名与搜索、上次同步时间、手动同步。
+ * 真实 game.db 注入词库（三语名走真实匹配链），window.pot.prices 桩化。
+ * author: wangjie
+ */
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { PricesView } from '@/views/PricesView'
+import { useAppStore } from '@/store'
+import { initRenderer } from '../../helpers/game-data'
+import type { PriceSnapshot } from '@shared/prices'
+
+Element.prototype.scrollIntoView = vi.fn()
+
+const META = {
+  leagues: [
+    { value: 'Runes of Aldur', isCurrent: true, divinePrice: 1000 },
+    { value: 'Standard', isCurrent: false, divinePrice: 500 }
+  ],
+  currency: [{ apiId: 'currency', label: '通货', kind: 'currency' as const }],
+  unique: [{ apiId: 'accessory', label: '饰品', kind: 'unique' as const }]
+}
+
+// 一条已知能三语命中的通货（Divine Orb=神圣石）+ 一条 miss（回退英文）
+function currencySnap(): PriceSnapshot {
+  return {
+    entries: [
+      { id: 'divine', name: 'Divine Orb', iconUrl: 'http://x/d.png', category: 'currency', currentPrice: 1000, quantity: 12, history: [900, 1000] },
+      { id: 'zzz', name: 'Totally Unknown Widget', iconUrl: 'http://x/z.png', category: 'currency', currentPrice: 5, quantity: null, history: [] }
+    ],
+    fromCache: true,
+    fetchedAt: '2026-07-05T10:00:00Z',
+    syncedAt: '2026-07-05T10:00:00Z'
+  }
+}
+
+let metaMock: ReturnType<typeof vi.fn>
+let listMock: ReturnType<typeof vi.fn>
+let syncMock: ReturnType<typeof vi.fn>
+let leagueChangedMock: ReturnType<typeof vi.fn>
+
+beforeAll(async () => {
+  await initRenderer()
+})
+
+const NOW = Date.parse('2026-07-05T12:00:00Z')
+
+beforeEach(() => {
+  // 仅固定 Date.now（相对时间稳定：syncedAt 10:00 → 现在 12:00 = 2 小时前），保留真实定时器供 async 轮询
+  vi.spyOn(Date, 'now').mockReturnValue(NOW)
+  metaMock = vi.fn(async () => META)
+  listMock = vi.fn(async () => currencySnap())
+  syncMock = vi.fn(async (league: string) => ({ syncedAt: '2026-07-05T12:00:00Z', league }))
+  leagueChangedMock = vi.fn()
+  ;(globalThis as unknown as { window: Window }).window ??= globalThis as unknown as Window
+  ;(window as unknown as { pot: unknown }).pot = {
+    prices: { meta: metaMock, list: listMock, sync: syncMock, leagueChanged: leagueChangedMock }
+  }
+  // 全局联盟置为当前联盟、语言简中
+  useAppStore.setState({ league: 'Runes of Aldur', lang: 'cn' })
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  cleanup()
+})
+
+/** 渲染并等首屏行情加载完成 */
+async function renderReady(): Promise<void> {
+  render(<PricesView />)
+  await vi.waitFor(() => expect(listMock).toHaveBeenCalled())
+  await vi.waitFor(() => expect(screen.queryByText('神圣石')).toBeTruthy())
+}
+
+describe('PricesView 联盟联动', () => {
+  it('无页内联盟下拉（仅分类一个 Select combobox），list 用全局联盟拉取', async () => {
+    await renderReady()
+    // 页内只有「分类」一个自绘 Select；无联盟下拉
+    const combos = screen.getAllByRole('combobox')
+    expect(combos.length).toBe(1)
+    // list 首参 = 全局联盟
+    expect(listMock).toHaveBeenCalledWith('Runes of Aldur', 'currency', 'currency')
+  })
+
+  it('全局联盟为 poe2scout 未收录联盟 → 回退当前联盟并显示提示', async () => {
+    useAppStore.setState({ league: 'No Such League' })
+    render(<PricesView />)
+    await vi.waitFor(() => expect(listMock).toHaveBeenCalled())
+    // 回退到 IsCurrent 联盟拉取
+    expect(listMock).toHaveBeenCalledWith('Runes of Aldur', 'currency', 'currency')
+    // 提示可见
+    await vi.waitFor(() => expect(screen.queryByText(/回退至当前联盟/)).toBeTruthy())
+  })
+})
+
+describe('PricesView 三语名与搜索', () => {
+  it('通货名走三语匹配链：Divine Orb → 神圣石；miss 回退英文', async () => {
+    await renderReady()
+    expect(screen.getByText('神圣石')).toBeTruthy()
+    expect(screen.getByText('Totally Unknown Widget')).toBeTruthy()
+  })
+
+  it('切换语言到 en：显示英文原名', async () => {
+    await renderReady()
+    useAppStore.setState({ lang: 'en' })
+    await vi.waitFor(() => expect(screen.queryByText('Divine Orb')).toBeTruthy())
+    expect(screen.queryByText('神圣石')).toBeNull()
+  })
+
+  it('搜索按显示名匹配（中文“神圣”只留 Divine Orb 行）', async () => {
+    await renderReady()
+    fireEvent.change(screen.getByPlaceholderText('搜索名称…'), { target: { value: '神圣' } })
+    await vi.waitFor(() => expect(screen.queryByText('Totally Unknown Widget')).toBeNull())
+    expect(screen.getByText('神圣石')).toBeTruthy()
+  })
+
+  it('搜索按英文原名匹配（en 关键词命中中文显示行）', async () => {
+    await renderReady()
+    fireEvent.change(screen.getByPlaceholderText('搜索名称…'), { target: { value: 'divine' } })
+    await vi.waitFor(() => expect(screen.queryByText('Totally Unknown Widget')).toBeNull())
+    expect(screen.getByText('神圣石')).toBeTruthy()
+  })
+})
+
+describe('PricesView 同步时间与手动同步', () => {
+  it('显示上次同步相对时间（syncedAt 10:00 vs 现在 12:00 → 2 小时前）', async () => {
+    await renderReady()
+    expect(screen.getByText(/上次同步 2 小时前/)).toBeTruthy()
+  })
+
+  it('点“立即同步”调用手动同步 IPC（用当前联盟）', async () => {
+    await renderReady()
+    fireEvent.click(screen.getByText('立即同步'))
+    await vi.waitFor(() => expect(syncMock).toHaveBeenCalledWith('Runes of Aldur'))
+  })
+})

@@ -34,15 +34,16 @@ const HINEKORA = "Hinekora's Lock"
 const BONE_ARMOUR = new Set(['Buckler', 'Focus', 'Shield', 'Helmet', 'Body Armour', 'Gloves', 'Boots'])
 const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt', 'Talisman'])
 const BONE_MAP = new Set(['Waystone Low', 'Waystone Mid', 'Waystone Top'])
+const BONE_JEWEL = new Set(['Ruby', 'Emerald', 'Sapphire', 'Diamond', 'Time-Lost Ruby', 'Time-Lost Emerald', 'Time-Lost Sapphire', 'Time-Lost Diamond'])
 const boneFor = (baseCode: string): string => {
   if (BONE_ARMOUR.has(baseCode)) return 'Preserved Rib'
   if (BONE_JEWELLERY.has(baseCode)) return 'Preserved Collarbone'
-  if (baseCode === 'Jewel') return 'Preserved Cranium'
+  if (BONE_JEWEL.has(baseCode)) return 'Preserved Cranium'
   if (BONE_MAP.has(baseCode)) return 'Preserved Vertebrae'
   return 'Preserved Jawbone' // 武器/箭袋
 }
 /** 领主系预兆(保证专属词)只对武器/饰品亵渎生效(poe2db 原文) */
-const lichOk = (baseCode: string): boolean => !BONE_ARMOUR.has(baseCode) && baseCode !== 'Jewel' && !BONE_MAP.has(baseCode)
+const lichOk = (baseCode: string): boolean => !BONE_ARMOUR.has(baseCode) && !BONE_JEWEL.has(baseCode) && !BONE_MAP.has(baseCode)
 
 const targetById = (targets: TargetAffixSpec[], id?: string): TargetAffixSpec | undefined => targets.find((t) => t.targetId === id)
 

@@ -7,6 +7,10 @@
 .privacy-row strong { display: block; font-size: 13px; color: var(--fg); }
 .privacy-row span { color: var(--muted); font-size: 12px; }
 .setting-form { display: grid; gap: 11px; }
+.toggle-row { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: start; cursor: pointer; }
+.toggle-row input[type='checkbox'] { margin-top: 2px; width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; }
+.toggle-label strong { display: block; font-size: 13px; color: var(--fg); }
+.toggle-label span { color: var(--muted); font-size: 12px; }
 .disclaimer { grid-column: 1 / -1; padding: 11px 14px; border: 1px solid var(--border-soft); border-radius: 3px; color: var(--faint); font-size: 11px; }
 
 /* 购买抽屉 */

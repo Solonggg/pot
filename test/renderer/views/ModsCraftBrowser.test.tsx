@@ -5,7 +5,7 @@
  * author: wangjie
  */
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
-import { render, cleanup, fireEvent, within } from '@testing-library/react'
+import { render, cleanup, fireEvent } from '@testing-library/react'
 import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
 import { initRenderer } from '../../helpers/game-data'
 
@@ -18,12 +18,20 @@ Element.prototype.scrollIntoView = vi.fn()
 
 afterEach(cleanup)
 
-/** 渲染并进入 Body Armour（胸甲）基底，返回容器（顶部分组条点击对应基底按钮） */
+/** 点某基底的某属性变体按钮（§25 平铺；data-base=code, data-cat=变体）；返回按钮 */
+function clickVariant(container: HTMLElement, code: string, cat: string): HTMLElement | null {
+  const btn = container.querySelector(`.craft-base-btn[data-base="${code}"][data-cat="${cat}"]`) as HTMLElement | null
+  if (btn) fireEvent.click(btn)
+  return btn
+}
+
+/**
+ * 渲染并进入 Body Armour 的「全属」变体（str_dex_int：护甲/闪避/能护三防均保留），
+ * 使 DefencesPercent 的护甲/闪避/能护三块及四抗都出现（旧两步流程改为变体平铺，§25）。
+ */
 function enterBodyArmour(lang: 'cn' | 'tw' | 'en' = 'cn'): HTMLElement {
   const { container } = render(<ModsCraftBrowser lang={lang} />)
-  const label = lang === 'en' ? 'Body Armour' : '胸甲'
-  const btn = within(container.querySelector('.craft-base-groups') as HTMLElement).getByText(label)
-  fireEvent.click(btn)
+  clickVariant(container as HTMLElement, 'Body Armour', 'str_dex_int')
   return container as HTMLElement
 }
 
@@ -126,11 +134,8 @@ describe('T 阶默认折叠', () => {
     const container = enterBodyArmour()
     fireEvent.click(col(container, 0).querySelector('.craft-toggle-all') as HTMLElement) // 展开
     expect(container.querySelectorAll('.craft-fam.open').length).toBeGreaterThan(0)
-    const gloves = within(container.querySelector('.craft-base-groups') as HTMLElement).queryByText('手套')
-    if (gloves) {
-      fireEvent.click(gloves)
-      expect(container.querySelectorAll('.craft-fam.open').length).toBe(0) // 重置折叠
-    }
+    clickVariant(container, 'Gloves', 'str') // 切基底（变体按钮）
+    expect(container.querySelectorAll('.craft-fam.open').length).toBe(0) // 重置折叠
   })
 })
 
@@ -213,12 +218,9 @@ describe('ilvl 区间过滤', () => {
     const input = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
     fireEvent.change(input, { target: { value: '40' } })
     expect(input.value).toBe('40')
-    const gloves = within(container.querySelector('.craft-base-groups') as HTMLElement).queryByText('手套')
-    if (gloves) {
-      fireEvent.click(gloves)
-      const input2 = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
-      expect(input2.value).toBe('')
-    }
+    clickVariant(container, 'Gloves', 'str') // 切基底（变体按钮）
+    const input2 = col(container, 0).querySelectorAll('.craft-ilvl-filter')[0] as HTMLInputElement
+    expect(input2.value).toBe('')
   })
 })
 
@@ -279,11 +281,8 @@ describe('三语模糊搜索', () => {
     const container = enterBodyArmour('cn')
     search(container, '抗性')
     expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('抗性')
-    const gloves = within(container.querySelector('.craft-base-groups') as HTMLElement).queryByText('手套')
-    if (gloves) {
-      fireEvent.click(gloves)
-      expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('')
-    }
+    clickVariant(container, 'Gloves', 'str') // 切基底（变体按钮）
+    expect((container.querySelector('.craft-search') as HTMLInputElement).value).toBe('')
   })
 
   it('搜索 + ilvl 区间叠加：块隐藏正确（搜抗性且 max 卡掉高阶）', () => {
@@ -320,22 +319,151 @@ describe('分类交互重构（设计 §19.3）', () => {
   })
 })
 
-describe('顶部分组顺序与标签（设计 §11 / §19.3）', () => {
-  it('组标签按需求顺序渲染：单手武器→副手→双手武器→防具→饰品→珠宝→药剂→换界石·碑牌', () => {
+describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers 索引页 14 组）', () => {
+  it('组标签按 poe2db 索引页顺序渲染（14 组）', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual(['单手武器', '副手', '双手武器', '防具', '饰品', '珠宝', '药剂', '换界石·碑牌'])
+    expect(labels).toEqual([
+      '单手武器', '双手武器', '饰品', '腰带', '手套', '鞋子', '护甲', '头盔',
+      '副手', '珠宝', '药剂', '遗物', '石板', '引路石'
+    ])
   })
 
-  it('繁体组标签正确（防具/換界石·碑牌）', () => {
+  it('繁体组标签正确（胸甲/碑牌/換界石）', () => {
     const { container } = render(<ModsCraftBrowser lang="tw" />)
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual(['單手武器', '副手', '雙手武器', '防具', '飾品', '珠寶', '藥劑', '換界石·碑牌'])
+    expect(labels).toEqual([
+      '單手武器', '雙手武器', '飾品', '腰帶', '手套', '鞋子', '胸甲', '頭部',
+      '副手', '珠寶', '藥劑', '聖物', '碑牌', '換界石'
+    ])
   })
 
-  it('英文组标签语义翻译（Armour / Waystones & Tablets）', () => {
+  it('英文组标签语义翻译（Body Armour / Relics / Tablets / Waystones）', () => {
     const { container } = render(<ModsCraftBrowser lang="en" />)
     const labels = [...container.querySelectorAll('.craft-group-label')].map((el) => el.textContent ?? '')
-    expect(labels).toEqual(['1H Weapons', 'Off-hand', '2H Weapons', 'Armour', 'Accessories', 'Jewels', 'Flasks', 'Waystones & Tablets'])
+    expect(labels).toEqual([
+      '1H Weapons', '2H Weapons', 'Accessories', 'Belts', 'Gloves', 'Boots', 'Body Armour', 'Helmets',
+      'Off-hand', 'Jewels', 'Flasks', 'Relics', 'Tablets', 'Waystones'
+    ])
+  })
+
+  it('珠宝/遗物组已拆为具体基底：8 珠宝 + 7 遗物按钮，简中名按组内顺序（设计 §25）', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    // 按组标签文本定位组容器，再取该组内 .craft-base-btn 文本序列
+    const btnsOfGroup = (groupLabel: string): string[] => {
+      const grp = [...container.querySelectorAll('.craft-base-group')].find(
+        (g) => g.querySelector('.craft-group-label')?.textContent === groupLabel
+      ) as HTMLElement | undefined
+      return [...(grp?.querySelectorAll('.craft-base-btn') ?? [])].map((b) => b.textContent ?? '')
+    }
+    expect(btnsOfGroup('珠宝')).toEqual([
+      '红玉', '翡翠', '蓝玉', '宝钻', '失落的红玉', '失落的翡翠', '失落的蓝玉', '失落的宝钻'
+    ])
+    expect(btnsOfGroup('遗物')).toEqual([
+      '壶瓮遗物', '土罐遗物', '花瓶遗物', '封印遗物', '匣柜遗物', '挂毯遗物', '熏香遗物'
+    ])
+  })
+})
+
+// §25 防具属性变体平铺进分类条 + 基底选择区折叠
+describe('防具属性变体平铺（设计 §25）', () => {
+  it('分类条变体按钮数量与序：手套 6 / 护甲 7 / 盾牌 3（序同 poe2db）', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    const cats = (code: string): string[] =>
+      [...container.querySelectorAll(`.craft-base-btn[data-base="${code}"]`)].map((b) => b.getAttribute('data-cat') ?? '')
+    expect(cats('Gloves')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'])
+    expect(cats('Body Armour')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'])
+    expect(cats('Shield')).toEqual(['str', 'str_dex', 'str_int'])
+    // 非防具族/轻盾/法器不变体：单按钮 data-cat 为空
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="Buckler"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="Focus"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="Wand"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
+  })
+
+  it('变体按钮去基底名前缀（§27），只显着色短名（力/敏/智…），点击即渲染两列', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    const intBtn = clickVariant(container, 'Gloves', 'int')!
+    // 手套为单基底组，去「手套·」前缀，只显短名「智」
+    expect(intBtn.textContent).toBe('智')
+    expect(intBtn.classList.contains('active')).toBe(true)
+    expect(container.querySelectorAll('.craft-col').length).toBe(2)
+    // 手套整行按钮文本序列
+    const texts = [...container.querySelectorAll('.craft-base-btn[data-base="Gloves"]')].map((b) => b.textContent ?? '')
+    expect(texts).toEqual(['力', '敏', '智', '力敏', '力智', '敏智'])
+  })
+
+  it('变体过滤防御词缀：手套·智（int）只出能量护盾，不出纯护甲值/闪避值', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    clickVariant(container, 'Gloves', 'int') // 智慧变体：仅 es 防御 stat
+    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles.some((t) => t.includes('能量护盾'))).toBe(true)
+    expect(titles).not.toContain('增加#%护甲值') // 纯护甲值词缀被过滤
+    expect(titles).not.toContain('增加#%闪避值') // 纯闪避值词缀被过滤
+    // 切到力量变体：反之只出护甲值、不出能量护盾
+    clickVariant(container, 'Gloves', 'str')
+    const strTitles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(strTitles.some((t) => t.includes('护甲值'))).toBe(true)
+    expect(strTitles.some((t) => t.includes('能量护盾'))).toBe(false)
+  })
+})
+
+describe('分类条折叠/展开（设计 §25.3）', () => {
+  it('折叠→摘要行（当前变体名）→展开还原', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    clickVariant(container, 'Gloves', 'int') // 手套·智
+    // 折叠
+    fireEvent.click(container.querySelector('[data-action="collapse-setup"]') as HTMLElement)
+    const summary = container.querySelector('[data-testid="mods-setup-summary"]') as HTMLElement
+    expect(summary).toBeTruthy()
+    expect(summary.querySelector('.craft-summary-base')?.textContent).toBe('手套·智')
+    // 折叠态无分组按钮
+    expect(container.querySelector('.craft-base-group')).toBeNull()
+    // 展开还原
+    fireEvent.click(container.querySelector('[data-action="expand-setup"]') as HTMLElement)
+    expect(container.querySelector('[data-testid="mods-setup-summary"]')).toBeNull()
+    expect(container.querySelectorAll('.craft-base-group').length).toBeGreaterThan(0)
+    // 展开后仍保持智慧变体选中（去前缀后按钮文本=智），词缀列仍在
+    expect((container.querySelector('.craft-base-btn.active') as HTMLElement).textContent).toBe('智')
+    expect(container.querySelectorAll('.craft-col').length).toBe(2)
+  })
+})
+
+// §27 变体按钮去基底名前缀 + 力敏智三色逐字标识
+describe('变体按钮去前缀 + 三色标识（设计 §27）', () => {
+  const grpBtnTexts = (c: HTMLElement, label: string): string[] => {
+    const grp = [...c.querySelectorAll('.craft-base-group')].find(
+      (g) => g.querySelector('.craft-group-label')?.textContent === label
+    ) as HTMLElement | undefined
+    return [...(grp?.querySelectorAll('.craft-base-btn') ?? [])].map((b) => b.textContent ?? '')
+  }
+  const shortSpans = (c: HTMLElement, base: string, cat: string): { text: string; cls: string }[] => {
+    const b = c.querySelector(`.craft-base-btn[data-base="${base}"][data-cat="${cat}"]`) as HTMLElement
+    return [...b.querySelectorAll('.craft-variant-short > span')].map((s) => ({ text: s.textContent ?? '', cls: s.className }))
+  }
+
+  it('护甲行含三色「力敏智」（全属）三字三色', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    const allBtn = container.querySelector('.craft-base-btn[data-base="Body Armour"][data-cat="str_dex_int"]') as HTMLElement
+    expect(allBtn.textContent).toBe('力敏智')
+    expect(shortSpans(container as HTMLElement, 'Body Armour', 'str_dex_int')).toEqual([
+      { text: '力', cls: 'attr-str' }, { text: '敏', cls: 'attr-dex' }, { text: '智', cls: 'attr-int' }
+    ])
+  })
+
+  it('副手盾牌（多基底组）保留「盾牌·」前缀；箭袋/轻盾/法器为纯基底名', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    expect(grpBtnTexts(container as HTMLElement, '副手')).toEqual([
+      '箭袋', '盾牌·力', '盾牌·力敏', '盾牌·力智', '轻盾', '法器'
+    ])
+    expect(shortSpans(container as HTMLElement, 'Shield', 'str')).toEqual([{ text: '力', cls: 'attr-str' }])
+  })
+
+  it('en：手套变体去前缀，STR/DEX/INT 三色逐字', () => {
+    const { container } = render(<ModsCraftBrowser lang="en" />)
+    const texts = [...container.querySelectorAll('.craft-base-btn[data-base="Gloves"]')].map((b) => b.textContent ?? '')
+    expect(texts).toEqual(['STR', 'DEX', 'INT', 'STR/DEX', 'STR/INT', 'DEX/INT'])
+    expect(shortSpans(container as HTMLElement, 'Gloves', 'str_dex')).toEqual([
+      { text: 'STR', cls: 'attr-str' }, { text: '/', cls: '' }, { text: 'DEX', cls: 'attr-dex' }
+    ])
   })
 })

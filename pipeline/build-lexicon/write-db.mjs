@@ -15,6 +15,7 @@
  * author: wangjie
  */
 import { SCHEMA_SQL } from '../lib/schema.mjs'
+import { POE2SCOUT_ALIASES } from '../lib/poe2scout-aliases.mjs'
 
 /**
  * EXTRA_CUR_MANUAL —— 从 src/renderer/src/lexicon/craft.ts 复制（本阶段不改 craft.ts）。
@@ -180,7 +181,11 @@ export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}, craftCur
   for (const [en, v] of Object.entries(craftCurrencyNames)) {
     upAlias.run(en, v.cn ?? null, v.tw ?? null, 'craft-data')
   }
-  // 来源 3：manual（最高优先级）
+  // 来源 3：poe2scout 命名映射（§28，实时物价三语；碑牌/基底裸名等与官方命名差异条目）
+  for (const [en, v] of Object.entries(POE2SCOUT_ALIASES)) {
+    upAlias.run(en, v.cn ?? null, v.tw ?? null, 'poe2scout-map')
+  }
+  // 来源 4：manual（最高优先级）
   for (const [en, v] of Object.entries(EXTRA_CUR_MANUAL)) {
     upAlias.run(en, v.cn, v.tw, 'manual')
   }

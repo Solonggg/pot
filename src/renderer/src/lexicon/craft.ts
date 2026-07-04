@@ -96,15 +96,13 @@ export function initCraft(data: CraftData): void {
     if (base && !curEffectByBase.has(base)) curEffectByBase.set(base, eff)
   }
 
-  // WEAPON/ARMOUR 集合依赖 CRAFT_GROUPS，重算
-  WEAPON_CODES = new Set([
-    ...(CRAFT_GROUPS.find((g) => g.group === 'weapon1h')?.codes ?? []),
-    ...(CRAFT_GROUPS.find((g) => g.group === 'weapon2h')?.codes ?? [])
-  ])
-  ARMOUR_CODES = new Set([
-    ...(CRAFT_GROUPS.find((g) => g.group === 'armour')?.codes ?? []),
-    ...(CRAFT_GROUPS.find((g) => g.group === 'offhand')?.codes ?? [])
-  ])
+  // WEAPON/ARMOUR 集合依赖 CRAFT_GROUPS，重算（终调材料按此选磨刀石/护甲片）。
+  // §22 分组对齐 poe2db 后护甲拆为 bodyArmour/helmet/gloves/boots/belt 独立组，武器为 weapon1h/weapon2h，
+  // 副手(offhand)可镶护甲片。以组集合并集判定，避免硬编码单一 armour 组。
+  const codesOf = (...groups: string[]): string[] =>
+    groups.flatMap((g) => CRAFT_GROUPS.find((x) => x.group === g)?.codes ?? [])
+  WEAPON_CODES = new Set(codesOf('weapon1h', 'weapon2h'))
+  ARMOUR_CODES = new Set(codesOf('bodyArmour', 'helmet', 'gloves', 'boots', 'belt', 'offhand'))
 }
 
 /** family 显示名：override 表 → statId 查 statById → mods[0] 预翻译文本三级回退，纯查表 */
@@ -171,22 +169,138 @@ function normWeightKey(s: string): string {
   p = p.replace(/\s+/g, ' ').trim().replace(/^[+ ]+/, '').trim()
   return p
 }
-const WEIGHT_CAT: Record<string, string> = { str: 'STR', dex: 'DEX', int: 'INT', str_dex: 'STR/DEX', str_int: 'STR/INT', dex_int: 'DEX/INT' }
+const WEIGHT_CAT: Record<string, string> = { str: 'STR', dex: 'DEX', int: 'INT', str_dex: 'STR/DEX', str_int: 'STR/INT', dex_int: 'DEX/INT', str_dex_int: 'STR/DEX/INT' }
 const WEIGHT_CLASS: Record<string, string> = {
   Boots: 'BOOTS', Helmet: 'HELMET', 'Body Armour': 'BODY ARMOUR', Gloves: 'GLOVES', Shield: 'SHIELD', Buckler: 'BUCKLER',
   Amulet: 'AMULET', Ring: 'RING', Belt: 'BELT', Talisman: 'TALISMAN',
   Bow: 'BOW', Crossbow: 'CROSSBOW', Quiver: 'QUIVER', Wand: 'WAND', Staff: 'STAFF', Warstaff: 'WARSTAFF',
   Sceptre: 'SCEPTRE', Spear: 'SPEAR', Focus: 'FOCUS', 'One Hand Mace': 'ONE HAND MACE', 'Two Hand Mace': 'TWO HAND MACE'
 }
-/** 物品类别+属性类别 → weights.csv 基底名（护甲/盾分属性变体；饰品/武器无属性）*/
+/**
+ * 物品类别+属性类别 → weights.csv 基底名（护甲/盾分属性变体；饰品/武器无属性）。
+ * 实测（2026-07-04）craft_weight.base 值域无 STR/DEX/INT 变体：Body Armour 仅 6 变体
+ * (STR/DEX/INT/STR/DEX/STR/INT/DEX/INT)，故 str_dex_int（全属护甲）在此返回 null →
+ * 该变体按 weighted=false 处理（等权重求解、卡片不显权重数字）。
+ */
 export function weightsBaseFor(code: string, category: string | null): string | null {
   const cls = WEIGHT_CLASS[code]; if (!cls) return null
-  if (cls === 'SHIELD') return `SHIELD (${category ? WEIGHT_CAT[category] : 'STR'})`
+  const cat = category ? WEIGHT_CAT[category] : null
+  // 盾牌仅 str/str_dex/str_int 三变体（对应 craft_weight 三行），无 category 时兜底 STR
+  if (cls === 'SHIELD') return `SHIELD (${cat ?? 'STR'})`
   if (cls === 'BOOTS' || cls === 'HELMET' || cls === 'BODY ARMOUR' || cls === 'GLOVES') {
-    return category ? `${cls} (${WEIGHT_CAT[category]})` : null
+    // str_dex_int（全属）与其余无 category 情形均无社区权重基底 → null
+    return cat && cat !== 'STR/DEX/INT' ? `${cls} (${cat})` : null
   }
   return cls
 }
+
+// ---- 防具属性变体（设计 §25：变体平铺进分类条，两视图同构） ----
+/** 属性类别定义（护甲族按 力/敏/智 及组合筛防御词缀池，选社区权重基底）；def=允许的防御 stat */
+export interface CraftCategory { id: string; label: { cn: string; tw: string; en: string }; def: string[] }
+export const CATEGORIES: CraftCategory[] = [
+  { id: 'str', label: { cn: '力', tw: '力', en: 'STR' }, def: ['armour'] },
+  { id: 'dex', label: { cn: '敏', tw: '敏', en: 'DEX' }, def: ['evasion'] },
+  { id: 'int', label: { cn: '智', tw: '智', en: 'INT' }, def: ['es'] },
+  { id: 'str_dex', label: { cn: '力敏', tw: '力敏', en: 'STR/DEX' }, def: ['armour', 'evasion'] },
+  { id: 'str_int', label: { cn: '力智', tw: '力智', en: 'STR/INT' }, def: ['armour', 'es'] },
+  { id: 'dex_int', label: { cn: '敏智', tw: '敏智', en: 'DEX/INT' }, def: ['evasion', 'es'] },
+  // 全属短名取三色逐字「力敏智」（§27：与力敏/力智…同规则更一致，不用中性「全属」二字）
+  { id: 'str_dex_int', label: { cn: '力敏智', tw: '力敏智', en: 'STR/DEX/INT' }, def: ['armour', 'evasion', 'es'] }
+]
+const CATEGORY_BY_ID = new Map(CATEGORIES.map((c) => [c.id, c]))
+
+/** 力敏智三属性单字形（三色逐字着色用）：cn/tw 单字，en 三字缩写；join 时 cn/tw 无分隔、en 用「/」 */
+const ATTR_GLYPH: Record<'str' | 'dex' | 'int', { cn: string; tw: string; en: string }> = {
+  str: { cn: '力', tw: '力', en: 'STR' },
+  dex: { cn: '敏', tw: '敏', en: 'DEX' },
+  int: { cn: '智', tw: '智', en: 'INT' }
+}
+
+/** 变体短名逐字着色段：attr=力/敏/智 对应 str/dex/int 色类，sep=分隔符（en 的「/」，中性） */
+export interface VariantSeg { text: string; attr: 'str' | 'dex' | 'int' | null }
+
+/**
+ * 变体属性类别 → 逐字着色段（§27：力=红/敏=绿/智=蓝，逐字 span）。
+ * 由 category id（str/dex/str_dex_int…）拆出属性序，按语言取单字形；en 各属性间插中性「/」段。
+ * 非防具变体（category=null）返回空数组（调用方直接用基底名，无短名）。
+ */
+export function variantShortSegs(category: string | null, lang: DisplayLang): VariantSeg[] {
+  if (!category) return []
+  const attrs = category.split('_') as ('str' | 'dex' | 'int')[]
+  const segs: VariantSeg[] = []
+  attrs.forEach((a, i) => {
+    if (!ATTR_GLYPH[a]) return
+    if (i > 0 && lang === 'en') segs.push({ text: '/', attr: null })
+    segs.push({ text: ATTR_GLYPH[a][lang], attr: a })
+  })
+  return segs
+}
+
+/**
+ * 组内是否仅一个基底类（§27：单基底组如手套/鞋子/护甲/头盔，组名已表意 → 变体按钮去基底名前缀，
+ * 只显变体短名；多基底同组如副手[箭袋/盾牌/轻盾/法器]保留基底名前缀避免歧义）。
+ * 数据驱动：按 CRAFT_GROUPS 组内 class 数判定，不硬编码 code 清单。
+ */
+export function groupStripsBasePrefix(codes: string[]): boolean {
+  return codes.length === 1
+}
+
+/**
+ * 各防具族变体的属性类别集合（序同 poe2db /Modifiers 索引页：str,dex,int,str_dex,str_int,dex_int,(str_dex_int)）。
+ * 手套/鞋子/头盔 6 变体；护甲另含 str_dex_int（全属）；盾牌仅 str/str_dex/str_int 三变体；
+ * 轻盾 Buckler、法器 Focus、箭袋 Quiver 等不变体（不在此表）。
+ */
+const ARMOUR_VARIANT_CATS: Record<string, string[]> = {
+  Gloves: ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'],
+  Boots: ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'],
+  Helmet: ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'],
+  'Body Armour': ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'],
+  Shield: ['str', 'str_dex', 'str_int']
+}
+
+/** 分类条上一枚基底/变体按钮：code 定基底，category 定属性变体（非变体基底为 null） */
+export interface CraftVariant { code: string; category: string | null; short: CraftCategory['label'] | null }
+
+/**
+ * 某基底展开为分类条按钮列表：防具族按属性变体展开为多枚，其余基底一枚（category=null）。
+ * 点击某枚同时设定 code+category（做装 filteredClass 按 category 过滤防御词缀 + 选权重基底；
+ * 词缀库同构过滤）。
+ */
+export function variantsFor(code: string): CraftVariant[] {
+  const cats = ARMOUR_VARIANT_CATS[code]
+  if (!cats) return [{ code, category: null, short: null }]
+  return cats.map((id) => ({ code, category: id, short: CATEGORY_BY_ID.get(id)!.label }))
+}
+
+/** 该基底是否为防具族（按属性变体展开）；决定分类条渲染多枚变体按钮 */
+export function isArmourVariantClass(code: string): boolean {
+  return code in ARMOUR_VARIANT_CATS
+}
+
+/** 词条涉及的防御 stat（armour/evasion/es）；无防御 stat 返回空数组（不受属性变体过滤） */
+export function modDefenceStats(textEn: string): string[] {
+  const s: string[] = []
+  if (/Armour/.test(textEn)) s.push('armour')
+  if (/Evasion/.test(textEn)) s.push('evasion')
+  if (/Energy Shield/.test(textEn)) s.push('es')
+  return s
+}
+
+/**
+ * 按属性变体过滤防御词缀：词条的防御 stat 须全部落在该变体允许集合内才保留；
+ * 无防御 stat 的词条（抗性/属性/生命…）恒保留。allowed 为 CATEGORIES.def 的集合。
+ */
+export function filterModsByCategory(mods: CraftMod[], allowed: Set<string>): CraftMod[] {
+  return mods.filter((m) => { const ds = modDefenceStats(m.textEn); return ds.length === 0 || ds.every((d) => allowed.has(d)) })
+}
+
+/** 变体属性类别 → 允许的防御 stat 集合（用于 filterModsByCategory）；未知 category 返回 null（不过滤） */
+export function categoryDefSet(category: string | null): Set<string> | null {
+  if (!category) return null
+  const c = CATEGORY_BY_ID.get(category)
+  return c ? new Set(c.def) : null
+}
+
 /**
  * 词缀互斥组（社区数据 exclusion_groups）：同组内不同词缀不能同时存在于一件物品。
  * 补充 family 之外的跨家族互斥（如 力敏/力智 混合属性、各技能等级、暴击变体…）。

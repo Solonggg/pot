@@ -33,9 +33,11 @@ export function normTemplate(s) {
  * 首批：#% reduced Attribute Requirements（官方词表无 reduced 变体，仅有 increased；
  * 游戏内文案见 poe2db，设计 §21 定案 cn/tw 均「属性需求降低 #%」繁体「屬性需求降低 #%」）。
  *
- * 第二批（2026-07-04，覆盖率 97.43%→99.91%）：对全部剩余未翻译模板，抓取 poe2db
- * us/cn/tw 三语基底页，按池块+数组下标对齐（Level/DropChance/GenType 逐行校验）取官方
- * 文案，共 47 模板/163 行；除下述两处已注明的源数据修正外，全部通过金标回环校验
+ * 第二批（2026-07-04，覆盖率 97.09%→99.92%，基数为珠宝/遗物拆基底后的 7376 行）：
+ * 对全部剩余未翻译模板，抓取 poe2db us/cn/tw 三语基底页，按池块+数组下标对齐
+ * （Level/DropChance/GenType 逐行校验）取官方文案，共 50 模板（含拆基底后新增的
+ * 3 个 Time-Lost Small/Notable Passive 组合模板）/craft_mod 209 行，附带 essence 1 行
+ * + socketable 10 行；除下述两处已注明的源数据修正外，全部通过金标回环校验
  * （模板回填 en 原文 == poe2db cn/tw 原串逐字节相同）。
  * 未收录 2 模板/6 行：换界石谵妄 desecrated 池纯原始 stat key 文本
  * （map map item drop chance +% final from map [#] 两变体），poe2db cn/tw 页同样
@@ -280,6 +282,21 @@ export const MANUAL_MOD_TRANSLATIONS = {
   "Notable Passive Skills in Radius also grant Charms gain # charges per Second": {
     cn: "范围内的核心天赋同时提供 咒符每秒获得 # 次充能",
     tw: "範圍內核心天賦也會賦予 護符每秒獲得#充能"
+  },
+  // poe2db Time-Lost_Emerald
+  "Small Passive Skills in Radius also grant #% chance to Daze on Hit": {
+    cn: "范围内的小型天赋同时提供 击中时有 #% 的几率使目标恍惚",
+    tw: "範圍內小型天賦也會賦予 擊中時有#%機率造成目眩"
+  },
+  // poe2db Time-Lost_Emerald
+  "Notable Passive Skills in Radius also grant #% reduced Slowing Potency of Debuffs on You": {
+    cn: "范围内的核心天赋同时提供 你受到的异常状态的减速强度降低 #%",
+    tw: "範圍內核心天賦也會賦予 減少#%你身上的減益效果緩速程度"
+  },
+  // poe2db Time-Lost_Ruby
+  "Small Passive Skills in Radius also grant #% chance for Attack Hits to apply Incision": {
+    cn: "范围内的小型天赋同时提供 攻击击中有 #% 的几率施加创口",
+    tw: "範圍內小型天賦也會賦予 攻擊擊中時，有#%機率施加切割"
   }
 }
 

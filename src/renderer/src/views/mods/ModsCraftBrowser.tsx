@@ -12,7 +12,10 @@
  */
 import { useMemo, useState } from 'react'
 import { pick } from '../../lexicon/labels'
-import { craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, modText, type CraftMod } from '../../lexicon/craft'
+import {
+  craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, modText,
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortSegs, groupStripsBasePrefix, type CraftMod
+} from '../../lexicon/craft'
 import { normalizeForMatch, type DisplayLang } from '../../lexicon/match'
 import { t } from '../../i18n'
 
@@ -212,26 +215,48 @@ function CraftColumn({
   )
 }
 
-/** 首个可用基底：按 CRAFT_GROUPS 分组序取第一个 craftClassByCode 有数据的 code（进页默认选中） */
-function firstAvailableCode(): string | null {
+/** 首个可用变体：按 CRAFT_GROUPS 分组序取第一个有数据基底的首个变体（进页默认选中，防具族=力变体） */
+function firstAvailableVariant(): { code: string; category: string | null } {
   for (const { codes } of CRAFT_GROUPS) {
-    for (const c of codes) if (craftClassByCode.has(c)) return c
+    for (const c of codes) if (craftClassByCode.has(c)) { const v = variantsFor(c)[0]; return { code: c, category: v.category } }
   }
-  return craftClasses[0]?.code ?? null
+  const c = craftClasses[0]?.code ?? null
+  return { code: c!, category: c ? variantsFor(c)[0].category : null }
+}
+
+/** 变体短名逐字着色（§27：力=红/敏=绿/智=蓝，per-char span）；非变体（category=null）渲染 null */
+const VariantShort = ({ category, lang }: { category: string | null; lang: DisplayLang }): JSX.Element | null => {
+  const segs = variantShortSegs(category, lang)
+  if (!segs.length) return null
+  return (
+    <span className="craft-variant-short">
+      {segs.map((s, i) => (
+        <span key={i} className={s.attr ? `attr-${s.attr}` : undefined}>{s.text}</span>
+      ))}
+    </span>
+  )
 }
 
 export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
-  const [code, setCode] = useState<string | null>(firstAvailableCode) // 默认选中首个可用基底
+  const init = firstAvailableVariant()
+  const [code, setCode] = useState<string | null>(init.code) // 默认选中首个可用基底
+  const [category, setCategory] = useState<string | null>(init.category) // 防具族选中的属性变体
   const [search, setSearch] = useState('') // 三语模糊搜索（当前基底内过滤）
-  const sel = code ? craftClassByCode.get(code) ?? null : null
+  const [collapsed, setCollapsed] = useState(false) // 分类条折叠态（设计 §25.3，组件内 state）
+  const rawSel = code ? craftClassByCode.get(code) ?? null : null
 
-  const prefixFams = useMemo(() => (sel ? groupByMod(sel.prefix) : []), [sel])
-  const suffixFams = useMemo(() => (sel ? groupByMod(sel.suffix) : []), [sel])
+  // 防具族按选中变体的属性类别过滤防御词缀（filterModsByCategory）；其余类目不过滤
+  const allowed = rawSel && isArmourVariantClass(rawSel.code) ? categoryDefSet(category) : null
+  const prefixMods = useMemo(() => (rawSel ? (allowed ? filterModsByCategory(rawSel.prefix, allowed) : rawSel.prefix) : []), [rawSel, category])
+  const suffixMods = useMemo(() => (rawSel ? (allowed ? filterModsByCategory(rawSel.suffix, allowed) : rawSel.suffix) : []), [rawSel, category])
+  const prefixFams = useMemo(() => groupByMod(prefixMods), [prefixMods])
+  const suffixFams = useMemo(() => groupByMod(suffixMods), [suffixMods])
   const query = normalizeForMatch(search) // 空串归一后仍为空=不过滤
 
-  /** 切换基底类别时清空搜索（列内 ilvl/折叠态由 CraftColumn 的 key 重挂载重置） */
-  const pickCode = (c: string): void => {
+  /** 点分类条变体按钮：同时定 code+category，清空搜索（列内 ilvl/折叠态由 CraftColumn 的 key 重挂载重置） */
+  const pickVariant = (c: string, cat: string | null): void => {
     setCode(c)
+    setCategory(cat)
     setSearch('')
   }
 
@@ -239,35 +264,66 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
     const cl = craftClassByCode.get(c)
     return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c
   }
+  // 当前选中变体显示名（折叠摘要用）：基底名 + ·变体短名（逐字着色）；折叠态无组上下文故保留基底名
+  const selVariantLabel = ((): JSX.Element => {
+    if (!code) return <></>
+    const base = classLabel(code)
+    const short = isArmourVariantClass(code) && category ? <>·<VariantShort category={category} lang={lang} /></> : null
+    return <>{base}{short}</>
+  })()
+
+  // 列 key 含 category：切变体也重挂载 CraftColumn（重置 ilvl/折叠）
+  const colKey = `${code}|${category ?? ''}`
 
   return (
     <div className="craft-browser">
-      {/* 顶部横排分组选择器（设计 §19.3，样式参照做装 cs2 分组条）：每组一行=组名 + 组内基底按钮横排 */}
-      <div className="craft-base-groups">
-        {CRAFT_GROUPS.map(({ group, codes }) => {
-          const avail = codes.filter((c) => craftClassByCode.has(c))
-          if (!avail.length) return null
-          return (
-            <div key={group} className="craft-base-group">
-              <span className="craft-group-label">{t(`mods.craftGroup.${group}`, lang)}</span>
-              <div className="craft-base-btns">
-                {avail.map((c) => (
-                  <button key={c} type="button" className={`craft-base-btn${code === c ? ' active' : ''}`} onClick={() => pickCode(c)}>
-                    {classLabel(c)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )
-        })}
+      {/* 顶部横排分组选择器（设计 §19.3/§25：防具族变体平铺）：每组一行=组名 + 组内变体按钮横排 */}
+      <div className={`craft-base-groups${collapsed ? ' collapsed' : ''}`}>
+        {collapsed ? (
+          // 折叠态：一行摘要（当前变体名）+ 展开按钮
+          <div className="craft-setup-summary" data-testid="mods-setup-summary">
+            <span className="craft-summary-base">{selVariantLabel}</span>
+            <button type="button" className="craft-collapse-btn" data-action="expand-setup" onClick={() => setCollapsed(false)}>
+              {t('mods.expandBases', lang)}
+            </button>
+          </div>
+        ) : (
+          <>
+            <button type="button" className="craft-collapse-btn craft-collapse-corner" data-action="collapse-setup" onClick={() => setCollapsed(true)}>
+              {t('mods.collapseBases', lang)}
+            </button>
+            {CRAFT_GROUPS.map(({ group, codes }) => {
+              const avail = codes.filter((c) => craftClassByCode.has(c))
+              if (!avail.length) return null
+              // 单基底组变体按钮去基底名前缀，只显着色短名；多基底组保留基底名（§27，按组内 class 数判定）
+              const stripPrefix = groupStripsBasePrefix(codes)
+              return (
+                <div key={group} className="craft-base-group">
+                  <span className="craft-group-label">{t(`mods.craftGroup.${group}`, lang)}</span>
+                  <div className="craft-base-btns">
+                    {avail.flatMap((c) => variantsFor(c).map((v) => {
+                      const active = code === c && category === v.category
+                      const showPrefix = !(stripPrefix && v.category)
+                      return (
+                        <button key={`${c}|${v.category ?? ''}`} type="button" className={`craft-base-btn${active ? ' active' : ''}${v.category ? ' craft-variant-btn' : ''}`} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
+                          {showPrefix && classLabel(c)}{v.category && (showPrefix ? <>·<VariantShort category={v.category} lang={lang} /></> : <VariantShort category={v.category} lang={lang} />)}
+                        </button>
+                      )
+                    }))}
+                  </div>
+                </div>
+              )
+            })}
+          </>
+        )}
       </div>
 
       <div className="craft-main">
-        {sel && (
+        {rawSel && (
           <>
             <div className="craft-head">
-              <h4>{pick(lang, sel.label.en, sel.label.tw, sel.label.cn)}</h4>
-              <span className="craft-head-meta">{t('mods.affixCount', lang, { n: sel.prefix.length + sel.suffix.length })}</span>
+              <h4>{selVariantLabel}</h4>
+              <span className="craft-head-meta">{t('mods.affixCount', lang, { n: prefixMods.length + suffixMods.length })}</span>
               <input
                 type="search"
                 className="input craft-search"
@@ -279,18 +335,18 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
             </div>
             <div className="craft-cols">
               <CraftColumn
-                key={`${code}-prefix`}
+                key={`${colKey}-prefix`}
                 head={t('mods.prefix', lang)}
-                count={sel.prefix.length}
+                count={prefixMods.length}
                 headClass="prefix"
                 fams={prefixFams}
                 lang={lang}
                 query={query}
               />
               <CraftColumn
-                key={`${code}-suffix`}
+                key={`${colKey}-suffix`}
                 head={t('mods.suffix', lang)}
-                count={sel.suffix.length}
+                count={suffixMods.length}
                 headClass="suffix"
                 fams={suffixFams}
                 lang={lang}

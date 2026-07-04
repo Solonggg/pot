@@ -339,8 +339,152 @@ CREATE TABLE stat_base (
 2. **管线修复**：translate-stats.mjs valuePattern 支持小数 `\d+(?:\.\d+)?(?:[–—-]\d+(?:\.\d+)?)?`；核对 fillTemplate/分桶不受影响。
 3. **手工补充表**：pipeline 新增 MANUAL_MOD_TRANSLATIONS（模板级：en 模板 → cn/tw），预翻译 miss 后按归一化模板查表回填；首批收录 reduced Attribute Requirements（属性需求降低 #%/屬性需求降低 #%）及本轮排查发现的其他高频缺口（如有），注明来源 poe2db。
 4. 重建 game.db；check-data 覆盖率阈值按新覆盖率上调（报告新数字）。
-5. **手工补充表第二批（2026-07-04 补录）**：对首批后剩余全部 49 个未翻译模板（169 行），抓取 poe2db us/cn/tw 三语基底页按池块+数组下标对齐（Level/DropChance/GenType 逐行校验）取官方文案，收录 47 模板/163 行（另附带补上 essence 1 行 + socketable 10 行同模板文本），全部通过金标回环校验（回填结果与 poe2db 原串逐字节相同）；两处已核实的源数据修正内联注明（繁体 Marked for Death 多一数值槽写死「1隻」、繁体 Unstable Breaches 尾部多一 `]` 判瑕疵去除）。未收录 2 模板/6 行：换界石 desecrated 池纯原始 stat key 文本，poe2db cn/tw 页亦未翻译，无官方文案可核实。覆盖率 97.43%→99.91%（6559/6565），check-data 阈值 96→98。
+5. **手工补充表第二批（2026-07-04 补录）**：对首批后剩余全部 49 个未翻译模板（169 行），抓取 poe2db us/cn/tw 三语基底页按池块+数组下标对齐（Level/DropChance/GenType 逐行校验）取官方文案，收录 50 模板/209 行——含珠宝/遗物拆基底（§25）后新增的 3 个 Time-Lost Small/Notable Passive 组合模板（另附带补上 essence 1 行 + socketable 10 行同模板文本），全部通过金标回环校验（回填结果与 poe2db 原串逐字节相同）；两处已核实的源数据修正内联注明（繁体 Marked for Death 多一数值槽写死「1隻」、繁体 Unstable Breaches 尾部多一 `]` 判瑕疵去除）。未收录 2 模板/6 行：换界石 desecrated 池纯原始 stat key 文本，poe2db cn/tw 页亦未翻译，无官方文案可核实。覆盖率（拆基底后基数 7376 行）97.09%→99.92%（7370/7376），check-data 阈值 96→98。
 
 ### 验收
 
 Warstaff 后缀 Leech 系与 reduced Attribute Requirements 行 text_cn 非空且文案正确；全库 text_cn 覆盖率新数字（应 >93.04%，报告提升量）；其余字段 0 漂移；卡片显示"底材"+标签 chips（RTL 三语断言）；typecheck + 全量测试过基线。
+
+## 22. 基底分类结构与命名对齐 poe2db Modifiers 索引页
+
+### 事实
+
+- 权威源确立：https://poe2db.tw/cn/Modifiers 与 /tw/Modifiers 索引页含完整官方分类（行分组）与本地化类名——推翻 §10"poe2db 标题不可靠"的结论（当时查的是详情页 title）。
+- 与现分组的关键差异：换界石官方名"引路石"；碑牌系为"石板"（裂隙/先祖秘藏/惊悸迷雾/驱灵仪式/能量辐照/霸主/深渊/神庙石板）；陷阱归双手武器；腰带独立成组；手套/鞋子/护甲/头盔各自成组（属性变体在组内）；副手=箭袋/盾牌/轻盾/法器；药剂含咒符；珠宝/遗物按具体基底分列。
+
+### 方案
+
+1. 抓取 /cn/Modifiers 与 /tw/Modifiers 索引页，按链接 slug ↔ 我方 class code 对齐，重写管线分组表（group_code/sort）与 CLASS_LABELS（cn/tw 用官方名，en 用 slug 语义名）；组集合以 poe2db 行为准（约 14 组），i18n 组名键三语重整。
+2. 粒度限制（本批不拆池）：珠宝/遗物我方为聚合类目，先整类挂入对应组（珠宝/遗物组内单按钮）；按基底拆分需管线重抓与池差异核实，列后续任务。
+3. 我方有而索引无明确归属的类目（如护身符/圣物），归最近组并在报告注明。换界石三档命名=官方基名+现档位后缀（引路石·低阶/中阶/高阶）。
+4. 重建 game.db；两视图（词缀库/模拟做装）分组自动随 craft_class 更新；组序断言测试同步。
+5. 网络不可达时：如实报告并终止该项，不凭截图猜测 slug 映射。
+
+### 验收
+
+分组行结构/组内顺序/类名与索引页一致（贴对照表：组 | poe2db 类名 | 我方 code | 处理）；引路石/石板系命名落库；两视图渲染断言更新；除 craft_class 与关联 i18n 外 0 漂移；typecheck + 全量测试过基线。
+
+## 23. 权重显示规则修订 + 标签点击过滤
+
+1. **权重显示（推翻 §20 求和方案，用户定案）**：同词缀全部 T 阶权重相同 → 显示该权重值；T 阶间权重不同 → 卡片不显示数字。T 阶 tip 的逐阶权重列保留（差异信息在此查看）。weighted=false 类目约定不变。§20 相关卡片测试重写。
+2. **标签点击过滤**：卡片 tag chip 可点击——点击将该 tag 加入过滤集合（可多选，AND 语义：词缀须含全部选中 tag）；前后缀两列同时过滤；列表上方显示激活的过滤 chips（点击移除/一键清空）；切基底重置。chips hover/选中态样式区分可点击性。
+
+验收：火伤（50~500 各阶不同）卡片无数字、#最大魔力（全阶 1000）显示 1000；点击"火焰"标签两列只余含 fire 词缀、再点"伤害"取交集、移除恢复；RTL 断言；typecheck + 全量测试过基线。
+
+## 24. T阶tip列宽 + 底材按钮/标签的统一风格tip
+
+1. **列宽**：`.cs2-aff-tip.has-w` 四列 grid 中"等级↔权重"间隔过宽（截图），收紧列宽/对齐（等级列左对齐紧凑、权重列右对齐紧随其后），数值范围列仍占剩余。
+2. **底材按钮交互**：`.cs2-have-btn` 增加 hover 态（可感知交互）；悬停显示 tip 文案"设为底材自带词缀"（i18n 新键三语：设为底材自带词缀/設為底材自帶詞綴/Mark as the base item's own mod）。
+3. **tip 风格统一**：底材按钮与 tag chip 的悬停提示统一用 app 通用 tip 样式（.cs2-tip 深色面板 hover 浮层模式，非原生 title、非游戏风格金框）；tag chip 现用原生 title（CraftSimView:350）替换之，文案沿用 craftsim.tagFilterHint。抽出可复用的小 tip 结构/类避免三处复制。
+
+验收：列宽视觉收紧（结构断言列模板值）；底材按钮 hover 有样式变化且 tip 文案三语正确；tag chip 无原生 title、悬停浮层同款样式；既有测试全绿；typecheck + 全量测试过基线。
+
+## 25. 珠宝/遗物按具体基底拆分（§22 后续任务落地）
+
+### 事实
+
+- poe2db /cn/Modifiers 与 /tw/Modifiers 索引页：珠宝行含 8 个具体基底、遗物行含 7 个具体基底分列（推翻 §22 步骤 2"本批不拆池"的粒度限制）。三语对照（组内顺序 = 索引页链接顺序）：
+
+  珠宝 8 基底
+
+  | slug | class code | cn | tw |
+  | --- | --- | --- | --- |
+  | Ruby | Ruby | 红玉 | 紅寶石 |
+  | Emerald | Emerald | 翡翠 | 綠寶石 |
+  | Sapphire | Sapphire | 蓝玉 | 藍寶石 |
+  | Diamond | Diamond | 宝钻 | 鑽石 |
+  | Time-Lost_Ruby | Time-Lost Ruby | 失落的红玉 | 時迭紅寶石 |
+  | Time-Lost_Emerald | Time-Lost Emerald | 失落的翡翠 | 時迭綠寶石 |
+  | Time-Lost_Sapphire | Time-Lost Sapphire | 失落的蓝玉 | 時迭藍寶石 |
+  | Time-Lost_Diamond | Time-Lost Diamond | 失落的宝钻 | 時迭鑽石 |
+
+  遗物 7 基底
+
+  | slug | class code | cn | tw |
+  | --- | --- | --- | --- |
+  | Urn_Relic | Urn Relic | 壶瓮遗物 | 古甕聖物 |
+  | Amphora_Relic | Amphora Relic | 土罐遗物 | 陶罐聖物 |
+  | Vase_Relic | Vase Relic | 花瓶遗物 | 器皿聖物 |
+  | Seal_Relic | Seal Relic | 封印遗物 | 草紙聖物 |
+  | Coffer_Relic | Coffer Relic | 匣柜遗物 | 寶箱聖物 |
+  | Tapestry_Relic | Tapestry Relic | 挂毯遗物 | 聖經聖物 |
+  | Incense_Relic | Incense Relic | 熏香遗物 | 香爐聖物 |
+
+- 各基底共享同一 ItemClassesCode（珠宝=Jewel、遗物=SanctumSpecialRelic），但词缀池不同：失落系珠宝与普通珠宝池差异大，遗物 7 基底池需重抓核实。简繁名差异大是 poe2db 官方如实呈现，沿用项目方针"简繁不一致处如实保留"。
+
+### 方案
+
+1. BASES 补 7 个遗物 slug（珠宝 8 slug 已在，删除聚合的 Relics）；CLS_OVERRIDE 补 15 条 slug→class code，做页面级拆分（同换界石三档/碑牌八种先例，各基底池互不聚合）。
+2. CLASS_LABELS/CRAFT_GROUPS 补 15 基底官方三语名：jewel 组 codes 由 [Jewel] 改为 8 珠宝 code、relic 组由 [SanctumSpecialRelic] 改为 7 遗物 code（组内序 = 索引页顺序）。
+3. cost.ts 珠宝骨料判定由 `baseCode === 'Jewel'` 改集合 BONE_JEWEL（8 珠宝 code），boneFor 与 lichOk 同步；遗物类不加集合走默认分支（遗物无亵渎池，实际不可达）。
+4. 聚合类目 Jewel/SanctumSpecialRelic 退场；重建 game.db，两视图分组随 craft_class 自动更新。
+
+### 验收
+
+重建 game.db 后 craft_class 45→58；既有类目 0 漂移；solver 真实用例与两视图（词缀库/模拟做装）分组断言更新；check:data + typecheck + 全量测试过基线（translator.test.ts 3 失败为 Windows 预存）。
+## 26. 防具属性变体平铺进分类条 + 基底选择区折叠
+
+### 事实
+
+- poe2db 索引把防具族按属性变体分列（手套/鞋子/头盔 6 变体、护甲 7 含 str_dex_int、盾牌 3：str/str_dex/str_int；轻盾/法器无变体）；我方现为"选基底→再选属性类别"两步（CraftSimView CATEGORIES + pickCategoryFirst），词缀库无变体维度。
+- 变体机制已存在：filterModsByCategory 按防御词缀过滤、weightsBaseFor(code, category) 选社区权重基底——只是交互藏在第二步。
+
+### 方案
+
+1. **变体平铺**（两视图同构）：防具族基底按钮按变体展开，每变体一枚（label=基底名·变体短名：力/敏/智/力敏/力智/敏智/全属，tw 同构，en STR/DEX/INT 组合）；点击=同时定 code+category，删除单独属性类别选择步骤与 pickCategoryFirst 空态。变体集合静态对齐 poe2db（护甲含 str_dex_int——weightsBaseFor 对该变体返回值让实现先实测 craft_weight 表 base 值域再定，无则按 weighted=false 处理并报告）。
+2. **共享下沉**：CATEGORIES 定义与 filterModsByCategory 从 CraftSimView 下沉 craft.ts 导出；词缀库 ModsCraftBrowser 同样按变体过滤防御词缀（其余类目行为不变）。
+3. **基底区折叠**：两视图分类条支持手动折叠/展开——折叠态显示摘要行（当前选中变体名，做装含物等）+ 展开按钮；状态组件内存续（做装沿用 persisted）；不自动折叠（改选频繁时可预期性优先）。
+4. i18n：变体短名与折叠/展开键三语。
+
+### 验收
+
+分类条渲染变体按钮（手套 6/护甲 7/盾牌 3，序同 poe2db）；点手套·智 直接出智慧系词缀池且权重基底=GLOVES (INT)；两步选择流程与空态删除；词缀库同构变体过滤；折叠态摘要行/展开还原（两视图）；RTL 断言 + 既有用例迁移；typecheck + 全量测试过基线。
+
+## 27. 变体按钮去基底名前缀 + 力敏智三色标识
+
+- 规则：**组内仅一个基底类的组**（手套/鞋子/护甲/头盔——组名已表意）变体按钮去掉基底名前缀，只显示变体短名（力/敏/智/力敏/力智/敏智/全属）；**多基底同组**（副手的盾牌）保留"盾牌·"前缀避免与箭袋/轻盾/法器歧义。
+- 着色：变体短名中 力=红、敏=绿、智=蓝，逐字着色（力敏=红字+绿字）；全属为三色三字或中性金——取三色逐字（力敏智同规则）更一致。色值参考官方三属性用色（PoE 力红/敏绿/智蓝惯例，如 str #e05f5f 系 / dex #6bbf6b 系 / int #7b8ff0 系，与 app 暗金底板对比度达标为准，实现可微调并报告最终色值）。
+- 两视图同构；选中态高亮下三色仍可辨（选中底色与字色对比核对）。
+
+验收：手套行按钮=力/敏/智/力敏/力智/敏智（无"手套·"），护甲行含全属；副手行=箭袋/盾牌·力/盾牌·力敏/盾牌·力智/轻盾/法器；三色逐字渲染（RTL 断言 per-char span 类名）；选中态可辨；typecheck + 全量测试过基线。
+
+## 28. 实时物价改造：全局联盟/4小时后台同步/三语物品名
+
+### 事实（已盘点）
+
+- PricesView 自维护 league 状态与页内下拉，不消费全局 store.league；物品名仅显示 poe2scout 英文原文（Text/Name）；缓存纯内存 10 分钟 TTL，仅用户交互触发拉取，无落盘。
+- poe2scout API：Leagues（Value/IsCurrent/DivinePrice）、Categories（通货 16 类+暗金 7 类）、ByCategory 行情（Page=1 固定 250 条）；无三语。
+- main 无定时任务基础设施；userData 持久化有 readJson/writeJsonAtomic 惯例；设置项加字段改三处（shared/auth.ts + service DEFAULTS + SettingsView）。
+- 三语可匹配源：game.db currency_alias(name_en→cn/tw)、item 表（name_en 暗金名 / type_en 基底名 → 三语）。
+
+### 方案
+
+1. **联盟统一**：PricesView 删自身 league 状态与页内下拉，消费全局 store.league；与 poe2scout Leagues.Value 精确匹配，未命中回退 IsCurrent 联盟并显示提示。DivinePrice 换算随所选联盟 meta。
+2. **后台同步（main 新增 prices/sync.ts）**：
+   - 持久化 `userData/prices-cache.json`（writeJsonAtomic）：{ version, league, syncedAt, meta, data: { "kind|category": items[] } }——始终保留最新一份全量。
+   - 全量同步 = 当前全局联盟（settings.defaultLeague）下全部 kind×category（约 23 请求，串行 + 类间小延迟限流友好，单飞防并发）。
+   - 调度：app ready 读 syncedAt——缺失或距今 >4h → 立即后台异步同步；常驻 30min tick 检查 elapsed ≥ 4h 触发下一轮（间隔下限 4h）。设置 `autoSyncPrices: boolean`（默认 true）关闭则不调度。
+   - 全局联盟变更时对新联盟立即触发一次后台同步。
+   - renderer 读取链：pricesList 优先返回持久缓存（含 syncedAt 供 UI 显示"上次同步时间"）；缓存缺该分类时按需拉网络一次并并入缓存（首次/新分类兜底）。PricesView 增手动"立即同步"按钮（走同一单飞）。
+3. **三语物品名**：
+   - 匹配链（renderer 纯查表）：en 名 → currency_alias → item.name_en（暗金）/item.type_en（基底）→ miss 回退 en；暗金 baseType 同链翻译；搜索框按"显示名 + en"双匹配（normalizeForMatch）。
+   - **缺口入库**：实施时扫描 poe2scout 全量条目名产出 miss 清单；能从 game.db 既有表对齐的自动并入 currency_alias（source='poe2scout-map'）；真无源条目经 poe2db/官方名核实后入管线手工表，拿不准列"未收录清单"不编造；重建 game.db 报告命中率（改造前/后）。
+4. 设置 UI：SettingsView 加"后台自动同步物价"开关（三语文案）。
+
+### 验收
+
+页内联盟下拉消失、随左上角全局联盟联动；冷启动无缓存/超 4h 自动后台同步且 UI 可见上次同步时间；关自动同步后不再调度、手动同步可用；缓存落盘重启即读；三语名命中率报告（改造前 0%）与 miss 清单；名称/搜索随语言切换；RTL+main 单测；typecheck + 全量测试过基线。
+
+## 29. T阶 tip 表格化对齐
+
+### 事实
+
+§24 把行内列宽改 auto 后，因每个 .cs2-tip-row 是独立 grid 容器，auto 列宽逐行独立计算 → 跨行列不对齐（截图：等级/权重挤连、表头与数据错位）。
+
+### 方案
+
+- tip 容器整体成为单一 grid 表格：`.cs2-aff-tip` 设 `display:grid; grid-template-columns: max-content max-content max-content minmax(0,1fr)`；`.cs2-tip-row { display: contents }`——全部行共享列轨道，天然对齐；标题行 `grid-column: 1 / -1` 占满。
+- 对齐规则：T 阶列（文字）左对齐；等级/权重（纯数字）右对齐；数值范围（文字）左对齐；表头与数据同规则；列间距用容器 column-gap（8px 级）。
+- 无权重列（weighted=false）时列模板对应三列版本（沿用 has-w class 切换）。
+
+验收：截图场景四列跨行严格对齐、数字列右齐文字列左齐；表头与数据对位；有/无权重两形态；RTL 断言容器 display/列模板与行 contents；既有 tip 用例全绿；typecheck + 全量测试过基线。
