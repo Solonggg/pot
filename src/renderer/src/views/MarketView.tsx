@@ -61,7 +61,7 @@ export function MarketView({
 }): JSX.Element {
   // 卖家状态默认「即刻购买」(securable)，顶层 query.status 常驻字段
   const [filterState, setFilterState] = useState<FilterState>({ status: { option: 'securable' } })
-  const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, text: '', en: '', min: '', max: '' }])
+  const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
   const [logic, setLogic] = useState<StatLogic>('and')
   /** COUNT 逻辑的"至少命中"阈值（官方 count 须带 value.min，否则退化为无约束） */
   const [countMin, setCountMin] = useState('1')
@@ -94,9 +94,9 @@ export function MarketView({
       const row = statRows.find((r) => r[0] === f.id)
       if (!row) continue
       const display = (lang === 'cn' && row[4]) || (lang === 'tw' && row[3]) || row[2]
-      rows.push({ statId: f.id, text: display as string, en: row[2], min: f.value?.min != null ? String(f.value.min) : '', max: f.value?.max != null ? String(f.value.max) : '' })
+      rows.push({ statId: f.id, type: row[1] as string, text: display as string, en: row[2], min: f.value?.min != null ? String(f.value.min) : '', max: f.value?.max != null ? String(f.value.max) : '' })
     }
-    setAffixes(rows.length ? rows : [{ statId: null, text: '', en: '', min: '', max: '' }])
+    setAffixes(rows.length ? rows : [{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
     const logicType = stats[0]?.type
     setLogic(logicType === 'count' ? 'count' : logicType === 'not' ? 'not' : 'and')
     setCountMin(logicType === 'count' && stats[0]?.value?.min != null ? String(stats[0].value.min) : '1')
@@ -205,7 +205,7 @@ export function MarketView({
     : ''
   const resetAll = (): void => {
     setFilterState({ status: { option: 'securable' } })
-    setAffixes([{ statId: null, text: '', en: '', min: '', max: '' }])
+    setAffixes([{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
     setItemName('')
     setBaseType('')
   }
@@ -299,7 +299,10 @@ export function MarketView({
                     <summary>{t(`market.group.${gid}`, lang)}</summary>
                     <div className="filter-body">
                       {defs.map((def) => {
-                        const hasZero = gid === 'req_filters' && ATTR_REQ_IDS.has(def.id)
+                        // req_filters 分区所有 range-row 统一 has-zero 四列栅格（含等级行），使右缘对齐
+                        const inReq = gid === 'req_filters'
+                        // 仅力/敏/智渲染「0」快捷按钮；等级行渲染空占位补齐第四列
+                        const showZero = inReq && ATTR_REQ_IDS.has(def.id)
                         return (
                         <div key={def.id} className="field-row">
                           <label>{pick(lang, def.en, def.tw, def.cn)}</label>
@@ -310,11 +313,14 @@ export function MarketView({
                               onChange={(v) => setField(def.id, { option: v || undefined })}
                               options={[
                                 { value: '', label: t('market.any', lang) },
-                                ...def.options.map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) })),
+                                // 官方选项里的空 id 原生「任何」与我们统一合成的「任意」重复（两者 value 均空串），过滤掉空 id 保留统一项
+                                ...def.options
+                                  .filter((o) => o.id !== '')
+                                  .map((o) => ({ value: o.id, label: pick(lang, o.en, o.tw, o.cn) })),
                               ]}
                             />
                           ) : (
-                            <div className={`range-row${hasZero ? ' has-zero' : ''}`}>
+                            <div className={`range-row${inReq ? ' has-zero' : ''}`}>
                               <input
                                 className="input"
                                 placeholder={t('market.min', lang)}
@@ -328,7 +334,7 @@ export function MarketView({
                                 value={filterState[def.id]?.max ?? ''}
                                 onChange={(e) => setField(def.id, { max: e.target.value })}
                               />
-                              {hasZero && (
+                              {showZero ? (
                                 <button
                                   type="button"
                                   className={`quick-zero${filterState[def.id]?.max === '0' ? ' active' : ''}`}
@@ -337,7 +343,10 @@ export function MarketView({
                                 >
                                   0
                                 </button>
-                              )}
+                              ) : inReq ? (
+                                // 等级行占位：补齐第四列，使输入框右缘与力/敏/智行对齐
+                                <span aria-hidden="true" />
+                              ) : null}
                             </div>
                           )}
                         </div>

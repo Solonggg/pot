@@ -104,6 +104,7 @@ const en: Record<string, string> = {
   'affix.add': '+ Add affix',
   'affix.logicAria': 'Condition logic',
   'affix.typeAll': 'All',
+  'affix.typeAria': 'Affix type',
 
   // —— Settings ——
   'settings.account.title': 'Official site login (optional)',

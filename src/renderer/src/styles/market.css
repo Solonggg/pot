@@ -54,7 +54,7 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .group-head select { height: 33px; border: 0; border-right: 1px solid var(--border-soft); border-radius: 0; background-color: rgba(172, 149, 99, 0.08); padding: 0 24px 0 8px; color: var(--gold-bright); font: 600 11px var(--font-mono); }
 .group-rule { padding: 0 10px; color: var(--muted); font-size: 12px; }
 .group-head .icon-btn { border: 0; margin-right: 4px; }
-.affix-row { display: grid; grid-template-columns: minmax(250px, 1fr) 96px 96px 28px; gap: 7px; padding: 8px 10px; align-items: center; }
+.affix-row { display: grid; grid-template-columns: 96px minmax(250px, 1fr) 96px 96px 28px; gap: 7px; padding: 8px 10px; align-items: center; }
 .affix-input-wrap { position: relative; }
 .suggestions { position: absolute; left: 0; right: 0; top: calc(100% + 3px); z-index: 8; border: 1px solid var(--gold-line); background: #14100a; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6); max-height: 280px; overflow: auto; }
 .suggestion { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; padding: 8px 10px; text-align: left; display: block; }
@@ -89,11 +89,6 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .chip { min-height: 24px; border: 1px solid var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.3); color: var(--fg-2); display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; font-size: 11px; }
 .chip button { border: 0; background: transparent; color: var(--faint); padding: 0; }
 .chip button:hover { color: var(--danger); }
-/* 词缀类型快捷标签：复用 .chip 形态但可点选筛选建议；active=金边金字（对齐既有 active 范式） */
-.affix-type-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 11px 0; }
-.affix-type-chip { border: 1px solid var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.3); color: var(--fg-2); padding: 3px 9px; font-size: 11px; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
-.affix-type-chip:hover { border-color: var(--gold-line); color: var(--fg); }
-.affix-type-chip.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
 .kbd { border: 1px solid var(--gold-line); border-bottom-width: 2px; border-radius: 3px; padding: 1px 5px; color: var(--fg-2); font: 10px var(--font-mono); background: rgba(0, 0, 0, 0.35); }
 .status-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
 .status-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }

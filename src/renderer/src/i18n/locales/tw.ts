@@ -92,6 +92,7 @@ const tw: Record<string, string> = {
   'affix.add': '+ 添加詞綴',
   'affix.logicAria': '條件邏輯',
   'affix.typeAll': '全部',
+  'affix.typeAria': '詞綴類型',
   'settings.account.title': '官方網站登錄（可選）',
   'settings.account.desc': '登錄解鎖需賬號的功能：weight 加權詞綴邏輯、更高的市場請求配額。登錄在官方頁面手動完成，僅會話 cookie 存本地。',
   'settings.account.loggedIn': '已登錄（使用你的賬號 cookie）',

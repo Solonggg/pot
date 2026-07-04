@@ -157,9 +157,9 @@ describe('MarketView 查价控件交互', () => {
   })
 })
 
-// 词缀条件组类型快捷标签（LexStatRow 形状 [id, type, en, tw, cn]，type=r[1]）
-describe('AffixBuilder 类型快捷标签过滤建议', () => {
-  // 造 3 行不同 type、共享检索词「damage」的假数据（cn/tw 均含「伤害」便于简中命中）
+// 词缀条件组行级类型（LexStatRow 形状 [id, type, en, tw, cn]，type=r[1]）：每行独立设类型过滤建议
+describe('AffixBuilder 行级类型过滤建议', () => {
+  // 造 3 行不同 type、共享检索词「伤害」的假数据（cn/tw 均含「伤害」便于简中命中）
   const fakeRows: StatRow[] = [
     ['explicit.1', 'explicit', 'increased physical damage', '增加物理伤害', '增加物理伤害'],
     ['pseudo.1', 'pseudo', 'increased spell damage', '增加法術傷害', '增加法术伤害'],
@@ -167,7 +167,7 @@ describe('AffixBuilder 类型快捷标签过滤建议', () => {
   ]
 
   function Harness(): JSX.Element {
-    const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, text: '', en: '', min: '', max: '' }])
+    const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, type: null, text: '', en: '', min: '', max: '' }])
     return (
       <AffixBuilder
         lang="cn"
@@ -182,18 +182,43 @@ describe('AffixBuilder 类型快捷标签过滤建议', () => {
     )
   }
 
-  it('未选类型：建议含全部 type；选中某类型 chip 后建议仅含该类型', async () => {
+  /** 打开某行的类型 Select 并选中给定 groupLabel 文案的选项（自绘 Select：先点 trigger 展开，再点 li 选项） */
+  async function pickRowType(user: ReturnType<typeof userEvent.setup>, row: HTMLElement, label: string): Promise<void> {
+    const trigger = row.querySelector('.ui-select-trigger') as HTMLElement
+    await user.click(trigger)
+    const opt = [...document.querySelectorAll('.ui-select-pop li')].find((li) => li.textContent === label) as HTMLElement
+    await user.click(opt)
+  }
+
+  it('行内选 fractured 类型后：该行建议仅含该类型，且类型 Select 显示所选类型', async () => {
     const user = userEvent.setup()
     render(<Harness />)
     const input = screen.getByPlaceholderText(/输入词缀/)
-    // 输入共享词，三条候选全命中
+    const row = input.closest('.affix-row') as HTMLElement
+    // 未选类型时输入共享词，三条候选全命中
     await user.type(input, '伤害')
     let sugg = [...document.querySelectorAll('.suggestions .suggestion-en')].map((e) => e.textContent)
     expect(sugg).toHaveLength(3)
-    // 点 fractured 类型 chip（chip 文案用 groupLabel 三语显示名，如简中「破裂」）
-    const chip = [...document.querySelectorAll('.affix-type-chip')].find((b) => b.textContent === groupLabel('fractured', 'cn')) as HTMLElement
-    await user.click(chip)
+    // 打开本行类型 Select 选「破裂」(fractured 的简中 groupLabel)，建议即时重算为仅该类型
+    await pickRowType(user, row, groupLabel('fractured', 'cn'))
     sugg = [...document.querySelectorAll('.suggestions .suggestion-en')].map((e) => e.textContent)
     expect(sugg).toEqual(['increased attack damage'])
+    // 该行类型 Select 触发按钮显示所选类型文案
+    const trigger = row.querySelector('.ui-select-trigger') as HTMLElement
+    expect(trigger.textContent).toContain(groupLabel('fractured', 'cn'))
+  })
+
+  it('选中建议后：该行类型 Select 同步为建议自带的类型', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const input = screen.getByPlaceholderText(/输入词缀/)
+    const row = input.closest('.affix-row') as HTMLElement
+    // 输入并选中一条 pseudo 类型建议
+    await user.type(input, '法术伤害')
+    const sugg = [...document.querySelectorAll('.suggestions .suggestion')].find((s) => s.textContent?.includes('increased spell damage')) as HTMLElement
+    await user.click(sugg)
+    // 选中后本行类型 Select 显示 pseudo 的显示名
+    const trigger = row.querySelector('.ui-select-trigger') as HTMLElement
+    expect(trigger.textContent).toContain(groupLabel('pseudo', 'cn'))
   })
 })

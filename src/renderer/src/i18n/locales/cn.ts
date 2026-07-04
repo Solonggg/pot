@@ -106,6 +106,7 @@ const cn: Record<string, string> = {
   'affix.add': '+ 添加词缀',
   'affix.logicAria': '条件逻辑',
   'affix.typeAll': '全部',
+  'affix.typeAria': '词缀类型',
 
   // —— 设置 SettingsView ——
   'settings.account.title': '官方网站登录（可选）',
