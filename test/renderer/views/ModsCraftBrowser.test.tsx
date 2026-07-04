@@ -428,26 +428,22 @@ describe('分类条折叠/展开（设计 §25.3）', () => {
   })
 })
 
-// §27 变体按钮去基底名前缀 + 力敏智三色逐字标识
-describe('变体按钮去前缀 + 三色标识（设计 §27）', () => {
+// §27 变体按钮去基底名前缀 + 短名纯文本（修订：撤销三色逐字着色）
+describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
   const grpBtnTexts = (c: HTMLElement, label: string): string[] => {
     const grp = [...c.querySelectorAll('.craft-base-group')].find(
       (g) => g.querySelector('.craft-group-label')?.textContent === label
     ) as HTMLElement | undefined
     return [...(grp?.querySelectorAll('.craft-base-btn') ?? [])].map((b) => b.textContent ?? '')
   }
-  const shortSpans = (c: HTMLElement, base: string, cat: string): { text: string; cls: string }[] => {
-    const b = c.querySelector(`.craft-base-btn[data-base="${base}"][data-cat="${cat}"]`) as HTMLElement
-    return [...b.querySelectorAll('.craft-variant-short > span')].map((s) => ({ text: s.textContent ?? '', cls: s.className }))
-  }
 
-  it('护甲行含三色「力敏智」（全属）三字三色', () => {
+  it('护甲行含「力敏智」（全属），短名为纯文本无着色 span', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     const allBtn = container.querySelector('.craft-base-btn[data-base="Body Armour"][data-cat="str_dex_int"]') as HTMLElement
     expect(allBtn.textContent).toBe('力敏智')
-    expect(shortSpans(container as HTMLElement, 'Body Armour', 'str_dex_int')).toEqual([
-      { text: '力', cls: 'attr-str' }, { text: '敏', cls: 'attr-dex' }, { text: '智', cls: 'attr-int' }
-    ])
+    const short = allBtn.querySelector('.craft-variant-short') as HTMLElement
+    expect(short.textContent).toBe('力敏智')
+    expect(short.querySelectorAll('span').length).toBe(0)
   })
 
   it('副手盾牌（多基底组）保留「盾牌·」前缀；箭袋/轻盾/法器为纯基底名', () => {
@@ -455,15 +451,11 @@ describe('变体按钮去前缀 + 三色标识（设计 §27）', () => {
     expect(grpBtnTexts(container as HTMLElement, '副手')).toEqual([
       '箭袋', '盾牌·力', '盾牌·力敏', '盾牌·力智', '轻盾', '法器'
     ])
-    expect(shortSpans(container as HTMLElement, 'Shield', 'str')).toEqual([{ text: '力', cls: 'attr-str' }])
   })
 
-  it('en：手套变体去前缀，STR/DEX/INT 三色逐字', () => {
+  it('en：手套变体去前缀，STR/DEX/INT 斜杠分隔', () => {
     const { container } = render(<ModsCraftBrowser lang="en" />)
     const texts = [...container.querySelectorAll('.craft-base-btn[data-base="Gloves"]')].map((b) => b.textContent ?? '')
     expect(texts).toEqual(['STR', 'DEX', 'INT', 'STR/DEX', 'STR/INT', 'DEX/INT'])
-    expect(shortSpans(container as HTMLElement, 'Gloves', 'str_dex')).toEqual([
-      { text: 'STR', cls: 'attr-str' }, { text: '/', cls: '' }, { text: 'DEX', cls: 'attr-dex' }
-    ])
   })
 })

@@ -10,7 +10,7 @@ import { cleanup, fireEvent, render } from '@testing-library/react'
 import { CraftSimView, CurrencyChip } from '@/views/CraftSimView'
 import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
 import { solveMdp, extractTopPlans } from '@shared/craft-solver'
-import { essenceModsFor, weightsBaseFor, variantsFor, variantShortSegs, groupStripsBasePrefix } from '@/lexicon/craft'
+import { essenceModsFor, weightsBaseFor, variantsFor, variantShortLabel, groupStripsBasePrefix } from '@/lexicon/craft'
 import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
 import { initRenderer } from '../../helpers/game-data'
 
@@ -624,13 +624,10 @@ describe('防具属性变体平铺（设计 §25）', () => {
   })
 })
 
-// §27 变体按钮去基底名前缀 + 力敏智三色逐字标识
-describe('变体按钮去前缀 + 三色标识（设计 §27）', () => {
-  // 组内某基底变体按钮的短名 span 文本序列（去前缀后）
+// §27 变体按钮去基底名前缀 + 短名纯文本（修订：撤销三色逐字着色）
+describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
   const btn = (c: HTMLElement, base: string, cat: string): HTMLElement =>
     c.querySelector(`.cs2-pick-btn[data-base="${base}"][data-cat="${cat}"]`) as HTMLElement
-  const shortSpans = (b: HTMLElement): { text: string; cls: string }[] =>
-    [...b.querySelectorAll('.cs2-variant-short > span')].map((s) => ({ text: s.textContent ?? '', cls: s.className }))
 
   it('groupStripsBasePrefix：单基底组去前缀，多基底组保留', () => {
     expect(groupStripsBasePrefix(['Gloves'])).toBe(true) // 手套组仅 1 基底
@@ -638,37 +635,29 @@ describe('变体按钮去前缀 + 三色标识（设计 §27）', () => {
     expect(groupStripsBasePrefix(['Quiver', 'Shield', 'Buckler', 'Focus'])).toBe(false) // 副手 4 基底
   })
 
-  it('variantShortSegs：逐字属性段（cn 单字 / en 缩写带中性斜杠）', () => {
-    expect(variantShortSegs('str', 'cn')).toEqual([{ text: '力', attr: 'str' }])
-    expect(variantShortSegs('str_dex', 'cn')).toEqual([{ text: '力', attr: 'str' }, { text: '敏', attr: 'dex' }])
-    // 全属为三色逐字「力敏智」（非中性「全属」二字）
-    expect(variantShortSegs('str_dex_int', 'cn')).toEqual([
-      { text: '力', attr: 'str' }, { text: '敏', attr: 'dex' }, { text: '智', attr: 'int' }
-    ])
-    // en：STR/DEX，斜杠为中性段
-    expect(variantShortSegs('str_dex', 'en')).toEqual([
-      { text: 'STR', attr: 'str' }, { text: '/', attr: null }, { text: 'DEX', attr: 'dex' }
-    ])
-    expect(variantShortSegs(null, 'cn')).toEqual([])
+  it('variantShortLabel：短名纯文本（cn 单字连写 / en 缩写斜杠分隔）', () => {
+    expect(variantShortLabel('str', 'cn')).toBe('力')
+    expect(variantShortLabel('str_dex', 'cn')).toBe('力敏')
+    // 全属为「力敏智」三字（非中性「全属」二字）
+    expect(variantShortLabel('str_dex_int', 'cn')).toBe('力敏智')
+    expect(variantShortLabel('str_dex', 'en')).toBe('STR/DEX')
+    expect(variantShortLabel(null, 'cn')).toBe('')
   })
 
   it('手套行（单基底组）：按钮文本=力/敏/智/力敏/力智/敏智，无「手套·」前缀', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     const texts = [...container.querySelectorAll('.cs2-pick-btn[data-base="Gloves"]')].map((b) => b.textContent ?? '')
     expect(texts).toEqual(['力', '敏', '智', '力敏', '力智', '敏智'])
-    // 逐字 span 着色类：力敏 = str 段 + dex 段
-    expect(shortSpans(btn(container as HTMLElement, 'Gloves', 'str_dex'))).toEqual([
-      { text: '力', cls: 'attr-str' }, { text: '敏', cls: 'attr-dex' }
-    ])
+    // 短名为纯文本（§27 修订：无逐字着色 span）
+    const short = btn(container as HTMLElement, 'Gloves', 'str_dex').querySelector('.cs2-variant-short') as HTMLElement
+    expect(short.textContent).toBe('力敏')
+    expect(short.querySelectorAll('span').length).toBe(0)
   })
 
-  it('护甲行含三色「力敏智」（全属，str_dex_int）三字三色', () => {
+  it('护甲行含「力敏智」（全属，str_dex_int）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     const allBtn = btn(container as HTMLElement, 'Body Armour', 'str_dex_int')
     expect(allBtn.textContent).toBe('力敏智') // 无前缀、无「全属」二字
-    expect(shortSpans(allBtn)).toEqual([
-      { text: '力', cls: 'attr-str' }, { text: '敏', cls: 'attr-dex' }, { text: '智', cls: 'attr-int' }
-    ])
   })
 
   it('副手盾牌（多基底组）保留「盾牌·」前缀；箭袋/轻盾/法器为纯基底名', () => {
@@ -678,25 +667,20 @@ describe('变体按钮去前缀 + 三色标识（设计 §27）', () => {
     ) as HTMLElement
     const texts = [...offhand.querySelectorAll('.cs2-pick-btn')].map((b) => b.textContent ?? '')
     expect(texts).toEqual(['箭袋', '盾牌·力', '盾牌·力敏', '盾牌·力智', '轻盾', '法器'])
-    // 盾牌·力 短名段仍着色（str）
-    expect(shortSpans(btn(offhand, 'Shield', 'str'))).toEqual([{ text: '力', cls: 'attr-str' }])
   })
 
-  it('en：手套变体去前缀，STR/DEX/INT 逐字三色，斜杠中性', () => {
+  it('en：手套变体去前缀，STR/DEX/INT 斜杠分隔', () => {
     const { container } = render(<CraftSimView lang="en" />)
     const texts = [...container.querySelectorAll('.cs2-pick-btn[data-base="Gloves"]')].map((b) => b.textContent ?? '')
     expect(texts).toEqual(['STR', 'DEX', 'INT', 'STR/DEX', 'STR/INT', 'DEX/INT'])
-    expect(shortSpans(btn(container as HTMLElement, 'Gloves', 'str_int'))).toEqual([
-      { text: 'STR', cls: 'attr-str' }, { text: '/', cls: '' }, { text: 'INT', cls: 'attr-int' }
-    ])
+    expect(btn(container as HTMLElement, 'Gloves', 'str_int').textContent).toBe('STR/INT')
   })
 
-  it('折叠摘要行同构：手套·智（保留基底名，短名着色）', () => {
+  it('折叠摘要行同构：手套·智（保留基底名）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickVariant(container as HTMLElement, 'Gloves', 'int')
     fireEvent.click(container.querySelector('[data-action="collapse-setup"]') as HTMLElement)
     const base = container.querySelector('.cs2-summary-base') as HTMLElement
     expect(base.textContent).toBe('手套·智') // 折叠态无组上下文，保留基底名
-    expect(base.querySelector('.cs2-variant-short > span.attr-int')?.textContent).toBe('智')
   })
 })

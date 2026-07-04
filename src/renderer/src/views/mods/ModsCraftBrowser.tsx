@@ -14,7 +14,7 @@ import { useMemo, useState } from 'react'
 import { pick } from '../../lexicon/labels'
 import {
   craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, modText,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortSegs, groupStripsBasePrefix, type CraftMod
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, type CraftMod
 } from '../../lexicon/craft'
 import { normalizeForMatch, type DisplayLang } from '../../lexicon/match'
 import { t } from '../../i18n'
@@ -224,17 +224,10 @@ function firstAvailableVariant(): { code: string; category: string | null } {
   return { code: c!, category: c ? variantsFor(c)[0].category : null }
 }
 
-/** 变体短名逐字着色（§27：力=红/敏=绿/智=蓝，per-char span）；非变体（category=null）渲染 null */
+/** 变体短名（§27 修订：纯文本无着色，字形本身表意）；非变体（category=null）渲染 null */
 const VariantShort = ({ category, lang }: { category: string | null; lang: DisplayLang }): JSX.Element | null => {
-  const segs = variantShortSegs(category, lang)
-  if (!segs.length) return null
-  return (
-    <span className="craft-variant-short">
-      {segs.map((s, i) => (
-        <span key={i} className={s.attr ? `attr-${s.attr}` : undefined}>{s.text}</span>
-      ))}
-    </span>
-  )
+  const label = variantShortLabel(category, lang)
+  return label ? <span className="craft-variant-short">{label}</span> : null
 }
 
 export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
@@ -264,7 +257,7 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
     const cl = craftClassByCode.get(c)
     return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c
   }
-  // 当前选中变体显示名（折叠摘要用）：基底名 + ·变体短名（逐字着色）；折叠态无组上下文故保留基底名
+  // 当前选中变体显示名（折叠摘要用）：基底名 + ·变体短名；折叠态无组上下文故保留基底名
   const selVariantLabel = ((): JSX.Element => {
     if (!code) return <></>
     const base = classLabel(code)
@@ -295,7 +288,7 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
             {CRAFT_GROUPS.map(({ group, codes }) => {
               const avail = codes.filter((c) => craftClassByCode.has(c))
               if (!avail.length) return null
-              // 单基底组变体按钮去基底名前缀，只显着色短名；多基底组保留基底名（§27，按组内 class 数判定）
+              // 单基底组变体按钮去基底名前缀，只显短名；多基底组保留基底名（§27，按组内 class 数判定）
               const stripPrefix = groupStripsBasePrefix(codes)
               return (
                 <div key={group} className="craft-base-group">

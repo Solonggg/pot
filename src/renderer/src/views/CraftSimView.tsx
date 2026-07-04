@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortSegs, groupStripsBasePrefix, type CraftClass, type CraftMod, type EssenceMod
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, type CraftClass, type CraftMod, type EssenceMod
 } from '../lexicon/craft'
 import { pick, tagLabel, TAG_LABELS } from '../lexicon/labels'
 import { iconSrc } from '../lib/icon'
@@ -162,17 +162,10 @@ export function CurrencyChip({ en, count, lang, noTip, classCode }: { en: string
 const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[]; collapsed: boolean } =
   { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [], collapsed: false }
 
-/** 变体短名逐字着色（§27：力=红/敏=绿/智=蓝，per-char span）；非变体（category=null）渲染 null */
+/** 变体短名（§27 修订：纯文本无着色，字形本身表意）；非变体（category=null）渲染 null */
 const VariantShort = ({ category, lang }: { category: string | null; lang: DisplayLang }): JSX.Element | null => {
-  const segs = variantShortSegs(category, lang)
-  if (!segs.length) return null
-  return (
-    <span className="cs2-variant-short">
-      {segs.map((s, i) => (
-        <span key={i} className={s.attr ? `attr-${s.attr}` : undefined}>{s.text}</span>
-      ))}
-    </span>
-  )
+  const label = variantShortLabel(category, lang)
+  return label ? <span className="cs2-variant-short">{label}</span> : null
 }
 
 export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
@@ -197,7 +190,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const ready = !!sel
 
   const labelOf = (c: string): string => { const cl = craftClassByCode.get(c); return cl ? pick(lang, cl.label.en, cl.label.tw, cl.label.cn) : c }
-  // 当前选中变体的显示名（分类条折叠摘要用）：基底名 + ·变体短名（逐字着色）；折叠态无组上下文故保留基底名
+  // 当前选中变体的显示名（分类条折叠摘要用）：基底名 + ·变体短名；折叠态无组上下文故保留基底名
   const selVariantLabel = useMemo((): JSX.Element => {
     if (!code) return <></>
     const base = labelOf(code)

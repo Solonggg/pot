@@ -362,16 +362,8 @@
 .cs2-pick-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .cs2-pick-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
 .cs2-setup-block .cs2-ilvl { width: 60px; }
-/* 属性变体短名（力/敏/智…）：逐字三色（力=红/敏=绿/智=蓝，§27）。去基底名前缀后短名放大到常规字号 */
+/* 属性变体短名（力/敏/智…）：纯文本随按钮色（§27 修订：三色逐字实测噪点大、破坏金色纪律，已撤销着色） */
 .cs2-variant-short { font-size: 11px; margin-left: 1px; font-weight: 600; }
-/* 三色逐字：从 str #e05f5f / dex #6bbf6b / int #7b8ff0 系出发，在暗金底提亮以达对比度 */
-.attr-str { color: #f07070; }
-.attr-dex { color: #78d178; }
-.attr-int { color: #8aa0ff; }
-/* 选中态底色偏金，三色进一步提亮保持可辨（与金底拉开对比） */
-.cs2-pick-btn.active .attr-str { color: #ff8a8a; }
-.cs2-pick-btn.active .attr-dex { color: #90e590; }
-.cs2-pick-btn.active .attr-int { color: #a6b8ff; }
 
 /* ===== 分类条折叠（设计 §25.3） ===== */
 .cs2-setup { position: relative; }

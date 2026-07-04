@@ -204,36 +204,27 @@ export const CATEGORIES: CraftCategory[] = [
   { id: 'str_dex', label: { cn: '力敏', tw: '力敏', en: 'STR/DEX' }, def: ['armour', 'evasion'] },
   { id: 'str_int', label: { cn: '力智', tw: '力智', en: 'STR/INT' }, def: ['armour', 'es'] },
   { id: 'dex_int', label: { cn: '敏智', tw: '敏智', en: 'DEX/INT' }, def: ['evasion', 'es'] },
-  // 全属短名取三色逐字「力敏智」（§27：与力敏/力智…同规则更一致，不用中性「全属」二字）
+  // 全属短名取「力敏智」三字（§27：与力敏/力智…同规则更一致，不用中性「全属」二字）
   { id: 'str_dex_int', label: { cn: '力敏智', tw: '力敏智', en: 'STR/DEX/INT' }, def: ['armour', 'evasion', 'es'] }
 ]
 const CATEGORY_BY_ID = new Map(CATEGORIES.map((c) => [c.id, c]))
 
-/** 力敏智三属性单字形（三色逐字着色用）：cn/tw 单字，en 三字缩写；join 时 cn/tw 无分隔、en 用「/」 */
+/** 力敏智三属性单字形：cn/tw 单字，en 三字缩写；join 时 cn/tw 无分隔、en 用「/」 */
 const ATTR_GLYPH: Record<'str' | 'dex' | 'int', { cn: string; tw: string; en: string }> = {
   str: { cn: '力', tw: '力', en: 'STR' },
   dex: { cn: '敏', tw: '敏', en: 'DEX' },
   int: { cn: '智', tw: '智', en: 'INT' }
 }
 
-/** 变体短名逐字着色段：attr=力/敏/智 对应 str/dex/int 色类，sep=分隔符（en 的「/」，中性） */
-export interface VariantSeg { text: string; attr: 'str' | 'dex' | 'int' | null }
-
 /**
- * 变体属性类别 → 逐字着色段（§27：力=红/敏=绿/智=蓝，逐字 span）。
- * 由 category id（str/dex/str_dex_int…）拆出属性序，按语言取单字形；en 各属性间插中性「/」段。
- * 非防具变体（category=null）返回空数组（调用方直接用基底名，无短名）。
+ * 变体属性类别 → 短名纯文本（§27 修订：实测三色逐字着色噪点大、与全局金色纪律冲突，撤销着色）。
+ * 由 category id（str/dex/str_dex_int…）拆出属性序，按语言取单字形拼接；en 各属性间以「/」分隔。
+ * 非防具变体（category=null）返回空串（调用方直接用基底名，无短名）。
  */
-export function variantShortSegs(category: string | null, lang: DisplayLang): VariantSeg[] {
-  if (!category) return []
-  const attrs = category.split('_') as ('str' | 'dex' | 'int')[]
-  const segs: VariantSeg[] = []
-  attrs.forEach((a, i) => {
-    if (!ATTR_GLYPH[a]) return
-    if (i > 0 && lang === 'en') segs.push({ text: '/', attr: null })
-    segs.push({ text: ATTR_GLYPH[a][lang], attr: a })
-  })
-  return segs
+export function variantShortLabel(category: string | null, lang: DisplayLang): string {
+  if (!category) return ''
+  const attrs = (category.split('_') as ('str' | 'dex' | 'int')[]).filter((a) => ATTR_GLYPH[a])
+  return attrs.map((a) => ATTR_GLYPH[a][lang]).join(lang === 'en' ? '/' : '')
 }
 
 /**
