@@ -369,3 +369,47 @@ Warstaff 后缀 Leech 系与 reduced Attribute Requirements 行 text_cn 非空�
 2. **标签点击过滤**：卡片 tag chip 可点击——点击将该 tag 加入过滤集合（可多选，AND 语义：词缀须含全部选中 tag）；前后缀两列同时过滤；列表上方显示激活的过滤 chips（点击移除/一键清空）；切基底重置。chips hover/选中态样式区分可点击性。
 
 验收：火伤（50~500 各阶不同）卡片无数字、#最大魔力（全阶 1000）显示 1000；点击"火焰"标签两列只余含 fire 词缀、再点"伤害"取交集、移除恢复；RTL 断言；typecheck + 全量测试过基线。
+
+## 24. 珠宝/遗物按具体基底拆分（§22 后续任务落地）
+
+### 事实
+
+- poe2db /cn/Modifiers 与 /tw/Modifiers 索引页：珠宝行含 8 个具体基底、遗物行含 7 个具体基底分列（推翻 §22 步骤 2"本批不拆池"的粒度限制）。三语对照（组内顺序 = 索引页链接顺序）：
+
+  珠宝 8 基底
+
+  | slug | class code | cn | tw |
+  | --- | --- | --- | --- |
+  | Ruby | Ruby | 红玉 | 紅寶石 |
+  | Emerald | Emerald | 翡翠 | 綠寶石 |
+  | Sapphire | Sapphire | 蓝玉 | 藍寶石 |
+  | Diamond | Diamond | 宝钻 | 鑽石 |
+  | Time-Lost_Ruby | Time-Lost Ruby | 失落的红玉 | 時迭紅寶石 |
+  | Time-Lost_Emerald | Time-Lost Emerald | 失落的翡翠 | 時迭綠寶石 |
+  | Time-Lost_Sapphire | Time-Lost Sapphire | 失落的蓝玉 | 時迭藍寶石 |
+  | Time-Lost_Diamond | Time-Lost Diamond | 失落的宝钻 | 時迭鑽石 |
+
+  遗物 7 基底
+
+  | slug | class code | cn | tw |
+  | --- | --- | --- | --- |
+  | Urn_Relic | Urn Relic | 壶瓮遗物 | 古甕聖物 |
+  | Amphora_Relic | Amphora Relic | 土罐遗物 | 陶罐聖物 |
+  | Vase_Relic | Vase Relic | 花瓶遗物 | 器皿聖物 |
+  | Seal_Relic | Seal Relic | 封印遗物 | 草紙聖物 |
+  | Coffer_Relic | Coffer Relic | 匣柜遗物 | 寶箱聖物 |
+  | Tapestry_Relic | Tapestry Relic | 挂毯遗物 | 聖經聖物 |
+  | Incense_Relic | Incense Relic | 熏香遗物 | 香爐聖物 |
+
+- 各基底共享同一 ItemClassesCode（珠宝=Jewel、遗物=SanctumSpecialRelic），但词缀池不同：失落系珠宝与普通珠宝池差异大，遗物 7 基底池需重抓核实。简繁名差异大是 poe2db 官方如实呈现，沿用项目方针"简繁不一致处如实保留"。
+
+### 方案
+
+1. BASES 补 7 个遗物 slug（珠宝 8 slug 已在，删除聚合的 Relics）；CLS_OVERRIDE 补 15 条 slug→class code，做页面级拆分（同换界石三档/碑牌八种先例，各基底池互不聚合）。
+2. CLASS_LABELS/CRAFT_GROUPS 补 15 基底官方三语名：jewel 组 codes 由 [Jewel] 改为 8 珠宝 code、relic 组由 [SanctumSpecialRelic] 改为 7 遗物 code（组内序 = 索引页顺序）。
+3. cost.ts 珠宝骨料判定由 `baseCode === 'Jewel'` 改集合 BONE_JEWEL（8 珠宝 code），boneFor 与 lichOk 同步；遗物类不加集合走默认分支（遗物无亵渎池，实际不可达）。
+4. 聚合类目 Jewel/SanctumSpecialRelic 退场；重建 game.db，两视图分组随 craft_class 自动更新。
+
+### 验收
+
+重建 game.db 后 craft_class 45→58；既有类目 0 漂移；solver 真实用例与两视图（词缀库/模拟做装）分组断言更新；check:data + typecheck + 全量测试过基线（translator.test.ts 3 失败为 Windows 预存）。

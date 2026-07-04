@@ -349,4 +349,21 @@ describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers �
       'Off-hand', 'Jewels', 'Flasks', 'Relics', 'Tablets', 'Waystones'
     ])
   })
+
+  it('珠宝/遗物组已拆为具体基底：8 珠宝 + 7 遗物按钮，简中名按组内顺序（设计 §24）', () => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    // 按组标签文本定位组容器，再取该组内 .craft-base-btn 文本序列
+    const btnsOfGroup = (groupLabel: string): string[] => {
+      const grp = [...container.querySelectorAll('.craft-base-group')].find(
+        (g) => g.querySelector('.craft-group-label')?.textContent === groupLabel
+      ) as HTMLElement | undefined
+      return [...(grp?.querySelectorAll('.craft-base-btn') ?? [])].map((b) => b.textContent ?? '')
+    }
+    expect(btnsOfGroup('珠宝')).toEqual([
+      '红玉', '翡翠', '蓝玉', '宝钻', '失落的红玉', '失落的翡翠', '失落的蓝玉', '失落的宝钻'
+    ])
+    expect(btnsOfGroup('遗物')).toEqual([
+      '壶瓮遗物', '土罐遗物', '花瓶遗物', '封印遗物', '匣柜遗物', '挂毯遗物', '熏香遗物'
+    ])
+  })
 })

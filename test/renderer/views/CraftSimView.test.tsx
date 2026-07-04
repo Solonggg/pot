@@ -315,6 +315,23 @@ describe('跨视图基底分组顺序一致（设计 §18.4 / §22）', () => {
     expect(simLabels).toEqual(modsLabels) // 同源 CRAFT_GROUPS，两处渲染组序须一致
     expect(simLabels).toEqual(REQUIRED)
   })
+
+  it('珠宝组渲染 8 个具体基底、遗物组 7 个，简中名按组内顺序（设计 §24）', () => {
+    const { container } = render(<CraftSimView lang="cn" />)
+    // 按组标签文本定位组容器，再取该组内 .cs2-pick-btn[data-base] 文本序列
+    const btnsOfGroup = (groupLabel: string): string[] => {
+      const grp = [...container.querySelectorAll('.cs2-base-group')].find(
+        (g) => g.querySelector('.cs2-group-label')?.textContent === groupLabel
+      ) as HTMLElement | undefined
+      return [...(grp?.querySelectorAll('.cs2-pick-btn[data-base]') ?? [])].map((b) => b.textContent ?? '')
+    }
+    expect(btnsOfGroup('珠宝')).toEqual([
+      '红玉', '翡翠', '蓝玉', '宝钻', '失落的红玉', '失落的翡翠', '失落的蓝玉', '失落的宝钻'
+    ])
+    expect(btnsOfGroup('遗物')).toEqual([
+      '壶瓮遗物', '土罐遗物', '花瓶遗物', '封印遗物', '匣柜遗物', '挂毯遗物', '熏香遗物'
+    ])
+  })
 })
 
 describe('无权重数据类目(匕首等 poe2db 全占位)', () => {

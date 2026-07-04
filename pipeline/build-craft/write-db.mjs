@@ -25,7 +25,7 @@ import { createManualFiller } from '../lib/manual-mod-translations.mjs'
  * CRAFT_GROUPS —— 对齐 poe2db /cn/Modifiers 与 /tw/Modifiers 索引页的 14 组行分组（设计 §22）。
  * 组序 = 索引页页面顺序；组内 code 序 = 页面内基底链接顺序。
  * 用于派生 craft_class.group_code 与组内 sort（运行时 craft.ts 由 craft_class 表反派生 CRAFT_GROUPS）。
- * 粒度限制（本批不拆池）：珠宝(Jewel)/遗物(SanctumSpecialRelic)为聚合类目，整类挂对应组，组内单按钮。
+ * 珠宝/遗物已按 poe2db Modifiers 索引页官方基底分列（珠宝 8、遗物 7，组内 code 序 = 索引页顺序，§24）。
  * 归属说明：poe2db 将魔符(Talisman)/陷阱(TrapTool)归入双手武器组，随页归组；护甲/头盔/手套/鞋子各自成组；
  * 腰带独立成组；石板(碑牌)与引路石(换界石)各自成组。
  */
@@ -39,9 +39,9 @@ const CRAFT_GROUPS = [
   { group: 'bodyArmour', codes: ['Body Armour'] },
   { group: 'helmet', codes: ['Helmet'] },
   { group: 'offhand', codes: ['Quiver', 'Shield', 'Buckler', 'Focus'] },
-  { group: 'jewel', codes: ['Jewel'] },
+  { group: 'jewel', codes: ['Ruby', 'Emerald', 'Sapphire', 'Diamond', 'Time-Lost Ruby', 'Time-Lost Emerald', 'Time-Lost Sapphire', 'Time-Lost Diamond'] },
   { group: 'flask', codes: ['LifeFlask', 'ManaFlask', 'UtilityFlask'] },
-  { group: 'relic', codes: ['SanctumSpecialRelic'] },
+  { group: 'relic', codes: ['Urn Relic', 'Amphora Relic', 'Vase Relic', 'Seal Relic', 'Coffer Relic', 'Tapestry Relic', 'Incense Relic'] },
   { group: 'tablet', codes: ['Breach Tablet', 'Expedition Tablet', 'Delirium Tablet', 'Ritual Tablet', 'Irradiated Tablet', 'Overseer Tablet', 'Abyss Tablet', 'Temple Tablet'] },
   { group: 'waystone', codes: ['Waystone Low', 'Waystone Mid', 'Waystone Top'] }
 ]
@@ -51,7 +51,7 @@ const CRAFT_GROUPS = [
  * 权威命名源：writeCraftDb 用此覆盖 craft_class.name_cn/tw，使抓取流与 --from-json 快照流命名一致
  * （快照携带的旧 label 一律以此为准重写；name_en 沿用 code）。poe2db 简繁不一致处如实保留。
  * 偏离：Body Armour 保留 胸甲（poe2db "护甲" 与所在组名同字会造成组内按钮与组头重名，胸甲 更可辨且与 tw 一致）；
- *       Jewel/SanctumSpecialRelic 聚合类目单按钮，沿用聚合名 珠宝/圣物（本批不拆池）。
+ *       珠宝 8 基底 / 遗物 7 基底按 poe2db 索引页官方名分列（§24），聚合类目 Jewel/SanctumSpecialRelic 退场。
  * 石板系 cn 用官方"石板"、tw 用官方"碑牌"；引路石 cn=引路石·档位、tw=換界石·档位。
  */
 const CLASS_LABELS = {
@@ -66,9 +66,14 @@ const CLASS_LABELS = {
   Helmet: ['头盔', '頭部'], 'Body Armour': ['胸甲', '胸甲'], Gloves: ['手套', '手套'], Boots: ['鞋子', '鞋子'],
   Amulet: ['项链', '項鍊'], Ring: ['戒指', '戒指'], Belt: ['腰带', '腰帶'],
   LifeFlask: ['生命药剂', '生命藥劑'], ManaFlask: ['魔力药剂', '魔力藥劑'],
-  UtilityFlask: ['咒符', '護符'], Jewel: ['珠宝', '珠寶'],
-  SanctumSpecialRelic: ['圣物', '聖物'], Talisman: ['魔符', '魔符'],
+  UtilityFlask: ['咒符', '護符'], Talisman: ['魔符', '魔符'],
   Flail: ['连枷', '鏈錘'], TrapTool: ['陷阱', '陷阱'],
+  Ruby: ['红玉', '紅寶石'], Emerald: ['翡翠', '綠寶石'], Sapphire: ['蓝玉', '藍寶石'], Diamond: ['宝钻', '鑽石'],
+  'Time-Lost Ruby': ['失落的红玉', '時迭紅寶石'], 'Time-Lost Emerald': ['失落的翡翠', '時迭綠寶石'],
+  'Time-Lost Sapphire': ['失落的蓝玉', '時迭藍寶石'], 'Time-Lost Diamond': ['失落的宝钻', '時迭鑽石'],
+  'Urn Relic': ['壶瓮遗物', '古甕聖物'], 'Amphora Relic': ['土罐遗物', '陶罐聖物'], 'Vase Relic': ['花瓶遗物', '器皿聖物'],
+  'Seal Relic': ['封印遗物', '草紙聖物'], 'Coffer Relic': ['匣柜遗物', '寶箱聖物'],
+  'Tapestry Relic': ['挂毯遗物', '聖經聖物'], 'Incense Relic': ['熏香遗物', '香爐聖物'],
   'Waystone Low': ['引路石·低阶', '換界石·低階'], 'Waystone Mid': ['引路石·中阶', '換界石·中階'], 'Waystone Top': ['引路石·高阶', '換界石·高階'],
   'Breach Tablet': ['裂隙石板', '裂痕碑牌'], 'Expedition Tablet': ['先祖秘藏石板', '探險碑牌'],
   'Delirium Tablet': ['惊悸迷雾石板', '譫妄碑牌'], 'Ritual Tablet': ['驱灵仪式石板', '祭祀碑牌'],

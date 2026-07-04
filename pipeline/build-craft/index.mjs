@@ -109,9 +109,10 @@ const BASES = [
   'Bucklers', 'Quivers', 'Foci', 'Shields',
   'Helmets', 'Body_Armours', 'Gloves', 'Boots',
   'Amulets', 'Rings', 'Belts',
-  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Relics', 'Talismans',
-  // 珠宝词缀在具体基底页（同 ItemClass=Jewel，聚合去重）
+  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Talismans',
+  // 珠宝 8 基底 + 遗物 7 基底：按 poe2db 索引页官方基底分列，独立类目（CLS_OVERRIDE 页面级拆分，池各不相同）
   'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Time-Lost_Emerald', 'Time-Lost_Sapphire', 'Time-Lost_Ruby', 'Time-Lost_Diamond',
+  'Urn_Relic', 'Amphora_Relic', 'Vase_Relic', 'Seal_Relic', 'Coffer_Relic', 'Tapestry_Relic', 'Incense_Relic',
   // 2026-07 补全：连枷(0.3 新武器)/陷阱/换界石三档/碑牌八种
   'Flails', 'Traps',
   'Waystones_low_tier', 'Waystones_mid_tier', 'Waystones_top_tier',
@@ -122,19 +123,28 @@ const BASES = [
 /**
  * slug → 强制类目代码：Waystone 三档共享 ItemClassesCode=Map、八种碑牌共享 TowerAugmentation，
  * 按 proximity 聚合会把不同池错误合并（三档换界石/八种碑牌的池各不相同），改用页面级拆分。
+ * 珠宝 8 基底共享 ItemClassesCode=Jewel、遗物 7 基底共享 SanctumSpecialRelic，但各基底词缀池不同
+ * （失落系珠宝与普通珠宝差异大），同样按索引页基底页面级拆分为独立类目。
  */
 const CLS_OVERRIDE = {
   Waystones_low_tier: 'Waystone Low', Waystones_mid_tier: 'Waystone Mid', Waystones_top_tier: 'Waystone Top',
   Breach_Tablet: 'Breach Tablet', Expedition_Tablet: 'Expedition Tablet', Delirium_Tablet: 'Delirium Tablet',
   Ritual_Tablet: 'Ritual Tablet', Irradiated_Tablet: 'Irradiated Tablet', Overseer_Tablet: 'Overseer Tablet',
-  Abyss_Tablet: 'Abyss Tablet', Temple_Tablet: 'Temple Tablet'
+  Abyss_Tablet: 'Abyss Tablet', Temple_Tablet: 'Temple Tablet',
+  Ruby: 'Ruby', Emerald: 'Emerald', Sapphire: 'Sapphire', Diamond: 'Diamond',
+  'Time-Lost_Ruby': 'Time-Lost Ruby', 'Time-Lost_Emerald': 'Time-Lost Emerald',
+  'Time-Lost_Sapphire': 'Time-Lost Sapphire', 'Time-Lost_Diamond': 'Time-Lost Diamond',
+  Urn_Relic: 'Urn Relic', Amphora_Relic: 'Amphora Relic', Vase_Relic: 'Vase Relic', Seal_Relic: 'Seal Relic',
+  Coffer_Relic: 'Coffer Relic', Tapestry_Relic: 'Tapestry Relic', Incense_Relic: 'Incense Relic'
 }
 /** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双属性护甲） */
 const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int']
 
 // CLASS_LABELS 权威定义已上移至 write-db.mjs（抓取流与 --from-json 快照流共用同一命名源，§22）。
 
-const want = process.argv.slice(2)
+// 子集类目 = 位置参数；须剔除 --from-json/--community 及其值（否则被误判为子集运行 → 目标为空 → 写出空做装域）
+const flagVals = new Set([fromJsonIdx, fromJsonIdx + 1, communityIdx, communityIdx + 1].filter((i) => i >= 2))
+const want = process.argv.slice(2).filter((a, i) => !flagVals.has(i + 2) && !a.startsWith('-'))
 const targets = want.length ? BASES.filter((b) => want.includes(b)) : BASES
 
 mkdirSync(CACHE_DIR, { recursive: true })
