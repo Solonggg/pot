@@ -14,6 +14,6 @@ runRealFullAffixCase("Abyss Tablet", [
   { gen: "prefix", family: "MapAdditionalChests", name: "Treasurer's", tier: 1 },
   { gen: "prefix", family: "MapAdditionalEssence", name: "Crystallised", tier: 1 },
   { gen: "suffix", family: "Abyss4AdditionalChance", name: "of Schisms", tier: 1 },
-  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 2 },
+  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 1 },
   { gen: "suffix", family: "AbyssAdditionalChance", name: "of Hollows", tier: 1 },
 ])

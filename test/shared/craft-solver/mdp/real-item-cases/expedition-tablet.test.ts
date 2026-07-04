@@ -14,6 +14,6 @@ runRealFullAffixCase("Expedition Tablet", [
   { gen: "prefix", family: "MapAdditionalChests", name: "Treasurer's", tier: 1 },
   { gen: "prefix", family: "MapAdditionalEssence", name: "Crystallised", tier: 1 },
   { gen: "suffix", family: "ExpeditionArtifactIncrease", name: "of Verisium", tier: 1 },
-  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 2 },
+  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 1 },
   { gen: "suffix", family: "ExpeditionExplosionPlacement", name: "of the Detonator", tier: 1 },
 ])

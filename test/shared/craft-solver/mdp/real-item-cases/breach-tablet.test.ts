@@ -14,6 +14,6 @@ runRealFullAffixCase("Breach Tablet", [
   { gen: "prefix", family: "MapAdditionalChests", name: "Treasurer's", tier: 1 },
   { gen: "prefix", family: "MapAdditionalEssence", name: "Crystallised", tier: 1 },
   { gen: "suffix", family: "BreachAdditionalRares", name: "of the Invasion", tier: 1 },
-  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 2 },
+  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 1 },
   { gen: "suffix", family: "BreachBossChance", name: "of the Commander", tier: 1 },
 ])

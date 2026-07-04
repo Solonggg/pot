@@ -11,9 +11,9 @@ import { runRealFullAffixCase } from './helpers'
 // - of the Wild: (2—4)% increased Skill Speed while Shapeshifted
 runRealFullAffixCase("Jewel", [
   { gen: "prefix", family: "AilmentEffect", name: "Acrimonious", tier: 1 },
-  { gen: "prefix", family: "AllDamage", name: "Necromantic", tier: 2 },
-  { gen: "prefix", family: "SpecificWeaponDamage", name: "Beating", tier: 3 },
+  { gen: "prefix", family: "AllDamage", name: "Necromantic", tier: 1 },
+  { gen: "prefix", family: "SpecificWeaponDamage", name: "Beating", tier: 1 },
   { gen: "suffix", family: "AilmentChance", name: "of Ailing", tier: 1 },
-  { gen: "suffix", family: "CriticalStrikeChanceIncrease", name: "of Annihilation", tier: 2 },
-  { gen: "suffix", family: "SpecificWeaponSpeed", name: "of the Wild", tier: 3 },
+  { gen: "suffix", family: "CriticalStrikeChanceIncrease", name: "of Annihilation", tier: 1 },
+  { gen: "suffix", family: "SpecificWeaponSpeed", name: "of the Wild", tier: 1 },
 ])

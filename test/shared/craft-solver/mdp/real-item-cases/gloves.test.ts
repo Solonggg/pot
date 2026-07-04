@@ -11,7 +11,7 @@ import { runRealFullAffixCase } from './helpers'
 // - of the Polar Bear: +(31—35)% to Cold Resistance
 runRealFullAffixCase("Gloves", [
   { gen: "prefix", family: "BaseLocalDefences", name: "Encased", tier: 1 },
-  { gen: "prefix", family: "BaseLocalDefencesAndLife", name: "Stag's", tier: 2 },
+  { gen: "prefix", family: "BaseLocalDefencesAndLife", name: "Stag's", tier: 1 },
   { gen: "prefix", family: "ColdDamage", name: "Glaciated", tier: 3 },
   { gen: "suffix", family: "ArmourAppliesToElementalDamage", name: "of Furring", tier: 1 },
   { gen: "suffix", family: "ChaosResistance", name: "of Exile", tier: 2 },

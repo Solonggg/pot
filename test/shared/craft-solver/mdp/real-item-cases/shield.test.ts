@@ -11,8 +11,8 @@ import { runRealFullAffixCase } from './helpers'
 // - of Expulsion: +(16—19)% to Chaos Resistance
 runRealFullAffixCase("Shield", [
   { gen: "prefix", family: "BaseLocalDefences", name: "Unmoving", tier: 1 },
-  { gen: "prefix", family: "DefencesPercent", name: "Victor's", tier: 2 },
-  { gen: "prefix", family: "DefencesPercentAndStunThreshold", name: "Sentinel's", tier: 3 },
+  { gen: "prefix", family: "DefencesPercent", name: "Victor's", tier: 1 },
+  { gen: "prefix", family: "DefencesPercentAndStunThreshold", name: "Sentinel's", tier: 1 },
   { gen: "suffix", family: "AllResistances", name: "of the Span", tier: 1 },
   { gen: "suffix", family: "ArmourAppliesToElementalDamage", name: "of Furring", tier: 2 },
   { gen: "suffix", family: "ChaosResistance", name: "of Expulsion", tier: 3 },

@@ -14,6 +14,6 @@ runRealFullAffixCase("Delirium Tablet", [
   { gen: "prefix", family: "MapAdditionalChests", name: "Treasurer's", tier: 1 },
   { gen: "prefix", family: "MapAdditionalEssence", name: "Crystallised", tier: 1 },
   { gen: "suffix", family: "DeliriumAdditionalShardsChance", name: "of Shattering", tier: 1 },
-  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 2 },
+  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 1 },
   { gen: "suffix", family: "DeliriumBossChance", name: "of Phobia", tier: 1 },
 ])

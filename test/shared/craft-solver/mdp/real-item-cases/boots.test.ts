@@ -11,8 +11,8 @@ import { runRealFullAffixCase } from './helpers'
 // - of the Polar Bear: +(31—35)% to Cold Resistance
 runRealFullAffixCase("Boots", [
   { gen: "prefix", family: "BaseLocalDefences", name: "Encased", tier: 1 },
-  { gen: "prefix", family: "DefencesPercent", name: "Mirage's", tier: 2 },
-  { gen: "prefix", family: "DefencesPercentAndStunThreshold", name: "Seraphim's", tier: 3 },
+  { gen: "prefix", family: "DefencesPercent", name: "Mirage's", tier: 1 },
+  { gen: "prefix", family: "DefencesPercentAndStunThreshold", name: "Seraphim's", tier: 1 },
   { gen: "suffix", family: "ArmourAppliesToElementalDamage", name: "of Furring", tier: 1 },
   { gen: "suffix", family: "ChaosResistance", name: "of Exile", tier: 2 },
   { gen: "suffix", family: "ColdResistance", name: "of the Polar Bear", tier: 3 },

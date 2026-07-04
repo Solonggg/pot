@@ -14,6 +14,6 @@ runRealFullAffixCase("Irradiated Tablet", [
   { gen: "prefix", family: "MapAdditionalChests", name: "Treasurer's", tier: 1 },
   { gen: "prefix", family: "MapAdditionalEssence", name: "Crystallised", tier: 1 },
   { gen: "suffix", family: "MapAdditionalStrongbox", name: "of Strongboxes", tier: 1 },
-  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 2 },
+  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 1 },
   { gen: "suffix", family: "MapAdditionalExile", name: "of the Exile", tier: 1 },
 ])

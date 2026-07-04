@@ -11,7 +11,7 @@ import { runRealFullAffixCase } from './helpers'
 // - of Pouring: (23—28)% increased Flask Charges gained
 runRealFullAffixCase("Belt", [
   { gen: "prefix", family: "BeltCharmDuration", name: "Revolutionary", tier: 1 },
-  { gen: "prefix", family: "BeltFlaskRecoveryRate", name: "Inspiring", tier: 2 },
+  { gen: "prefix", family: "BeltFlaskRecoveryRate", name: "Inspiring", tier: 1 },
   { gen: "prefix", family: "IncreasedLife", name: "Virile", tier: 3 },
   { gen: "suffix", family: "BeltCharmChargesGained", name: "of Abundance", tier: 1 },
   { gen: "suffix", family: "BeltCharmChargesUsed", name: "of Economy", tier: 2 },

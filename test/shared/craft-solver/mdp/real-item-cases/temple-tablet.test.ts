@@ -14,6 +14,6 @@ runRealFullAffixCase("Temple Tablet", [
   { gen: "prefix", family: "MapAdditionalChests", name: "Treasurer's", tier: 1 },
   { gen: "prefix", family: "MapAdditionalEssence", name: "Crystallised", tier: 1 },
   { gen: "suffix", family: "IncursionBossChance", name: "TowerIncursionBossChance", tier: 1 },
-  { gen: "suffix", family: "IncursionExtraPacks", name: "TowerIncursionExtraPacksChance", tier: 2 },
+  { gen: "suffix", family: "IncursionExtraPacks", name: "TowerIncursionExtraPacksChance", tier: 1 },
   { gen: "suffix", family: "IncursionPackSize", name: "TowerIncursionPackSize", tier: 1 },
 ])

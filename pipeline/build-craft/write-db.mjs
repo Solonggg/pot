@@ -82,6 +82,51 @@ function normWeightKey(s) {
 }
 
 /**
+ * 词缀身份键（与 craft.ts modKey 语义一致，复制保持同步）：区分"独立词缀"。
+ * poe2db 的 family 是互斥组（如 BaseLocalDefences 含纯护甲 / 护甲+闪避 / 护甲+能护 多条独立词缀），
+ * 不能当成同一条排 tier。优先用 statId；无 statId 的复合词缀用去数值的英文模板归一。
+ */
+function craftModKey(statId, textEn) {
+  if (statId) return statId
+  return 't:' + textEn.toLowerCase().replace(/[0-9]/g, '').replace(/[()[\]+%.,\-–—]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * 文本数值区间上界（同 ilvl 时的 tier 次序判据）：取文本内所有数值的最大值（区间 (a—b) 取 b）。
+ * 无数值返回 0。仅用于稳定同 ilvl 组内高低阶排序（高值靠前）。
+ */
+function numUpperBound(textEn) {
+  let max = -Infinity
+  for (const m of textEn.matchAll(/\d+(?:\.\d+)?/g)) {
+    const v = parseFloat(m[0])
+    if (v > max) max = v
+  }
+  return max === -Infinity ? 0 : max
+}
+
+/**
+ * 按独立词缀重算 tier（设计 §13）：入参为单一 (class_code, pool, gen) 的行数组
+ * （row=[family,name,tier,ilvl,weight,textEn,statId]）。按 modKey 分独立词缀组，组内
+ * ilvl 降序（同 ilvl 按数值区间上界降序，再同则保持原相对序）编 T1..Tn。快照携带的旧 tier 一律丢弃。
+ * 原地改写 row[2]；返回同一数组（保持插入序不变，仅 tier 列重算）。
+ */
+function recomputeTiers(rows) {
+  const groups = new Map()
+  rows.forEach((r, i) => {
+    const key = craftModKey(r[6] ?? null, r[5])
+    let g = groups.get(key)
+    if (!g) { g = []; groups.set(key, g) }
+    g.push({ r, i })
+  })
+  for (const g of groups.values()) {
+    // 稳定排序：ilvl 降序 → 数值上界降序 → 原相对序（i 升序）兜底
+    g.sort((a, b) => b.r[3] - a.r[3] || numUpperBound(b.r[5]) - numUpperBound(a.r[5]) || a.i - b.i)
+    g.forEach((x, t) => { x.r[2] = t + 1 })
+  }
+  return rows
+}
+
+/**
  * 写做装域全部表。db 已含词库域（stat 表可查）。事务内先清空做装域表再重写。
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {object} craftObj  craft.json 同形状对象
@@ -141,11 +186,13 @@ export function writeCraftDb(db, craftObj, community) {
     if (tw != null) st.modTw++
   }
   for (const [code, c] of Object.entries(classes)) {
-    for (const r of c.prefix ?? []) emitMod(code, 'normal', 'prefix', r)
-    for (const r of c.suffix ?? []) emitMod(code, 'normal', 'suffix', r)
-    for (const r of c.desecrated?.prefix ?? []) emitMod(code, 'desecrated', 'prefix', r)
-    for (const r of c.desecrated?.suffix ?? []) emitMod(code, 'desecrated', 'suffix', r)
-    for (const r of c.corrupted ?? []) emitMod(code, 'corrupted', 'implicit', r)
+    // 设计 §13：写库前按独立词缀（modKey）在 (class_code, pool, gen) 内重算 tier，
+    // 快照/抓取携带的旧 tier 一律丢弃。essence/socketable 无 tier 概念不动。
+    for (const r of recomputeTiers(c.prefix ?? [])) emitMod(code, 'normal', 'prefix', r)
+    for (const r of recomputeTiers(c.suffix ?? [])) emitMod(code, 'normal', 'suffix', r)
+    for (const r of recomputeTiers(c.desecrated?.prefix ?? [])) emitMod(code, 'desecrated', 'prefix', r)
+    for (const r of recomputeTiers(c.desecrated?.suffix ?? [])) emitMod(code, 'desecrated', 'suffix', r)
+    for (const r of recomputeTiers(c.corrupted ?? [])) emitMod(code, 'corrupted', 'implicit', r)
   }
 
   // ---- craft_essence ----
