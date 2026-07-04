@@ -61,10 +61,12 @@
 .craft-head-meta { font: 11px var(--font-mono); color: var(--muted); }
 
 .craft-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-.craft-col-head { margin: 0 0 8px; font: 600 13px var(--font-display); letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; }
+.craft-col-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
+.craft-col-head { margin: 0; font: 600 13px var(--font-display); letter-spacing: 0.05em; display: flex; align-items: center; gap: 6px; }
 .craft-col-head.prefix { color: var(--rarity-magic, #8aa7ff); }
 .craft-col-head.suffix { color: var(--gold); }
 .craft-col-head i { font-style: normal; font: 10px var(--font-mono); color: var(--faint); }
+.craft-ilvl-filter { flex: none; width: 88px; padding: 3px 6px; font: 11px var(--font-mono); }
 
 .craft-fam { border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.2); margin-bottom: 8px; overflow: hidden; }
 .craft-fam-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 9px; background: rgba(201, 163, 92, 0.06); border-bottom: 1px solid var(--border); }

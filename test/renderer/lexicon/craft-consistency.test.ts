@@ -12,6 +12,9 @@ import {
   targetsConflict,
   familyTitle,
   groupByMod,
+  groupByFamily,
+  groupTitle,
+  modTemplate,
   craftClassByCode,
   type CraftMod
 } from '@/lexicon/craft'
@@ -97,5 +100,94 @@ describe('familyTitle / groupByMod（纯查表）', () => {
     // 组间按首条 ilvl 降序
     const ilvls = groups.map((g) => g.mods[0].ilvl)
     expect([...ilvls].sort((a, b) => b - a)).toEqual(ilvls)
+  })
+
+  // 词缀库改用 groupByMod（设计 §2）：修 poe2db family 互斥组被误并为一条的 bug。
+  // Body Armour 的防御家族（DefencesPercent / BaseLocalDefences…）含多条独立词缀，
+  // groupByMod 必须把它们拆开——组数应严格多于 groupByFamily。
+  it('groupByMod 拆分互斥家族：Body Armour 组数 > groupByFamily 组数', () => {
+    const ba = craftClassByCode.get('Body Armour')!
+    const mods = [...ba.prefix, ...ba.suffix]
+    const famGroups = groupByFamily(mods)
+    const modGroups = groupByMod(mods)
+    // 事实：game.db 下 family=21 组、独立词缀=43 组（脚本对账）
+    expect(famGroups.length).toBe(21)
+    expect(modGroups.length).toBe(43)
+    expect(modGroups.length).toBeGreaterThan(famGroups.length)
+    // DefencesPercent 单一家族被 groupByFamily 并成 1 组
+    const defPct = famGroups.filter((g) => g.family === 'DefencesPercent')
+    expect(defPct.length).toBe(1)
+    // groupByMod 把该家族拆成多组独立词缀（%护甲 / %闪避 / %能护 / 各双防组合…）
+    const defPctMod = modGroups.filter((g) => g.family === 'DefencesPercent')
+    expect(defPctMod.length).toBeGreaterThan(1)
+  })
+
+  // 设计 §2 举例的 5 条防御词缀：各自成组，且 modKey 互不相同。
+  it('设计 §2 五例防御词缀各自成组且 modKey 唯一', () => {
+    const ba = craftClassByCode.get('Body Armour')!
+    const mods = [...ba.prefix, ...ba.suffix]
+    const groups = groupByMod(mods)
+    // 五条独立词缀的稳定 statId（modKey 即 statId）
+    const five = [
+      'explicit.stat_3321629045', // 增加#%护甲值和能量护盾
+      'explicit.stat_3489782002', // +#最大能量护盾
+      'explicit.stat_1999113824', // 增加#%闪避和能量护盾
+      'explicit.stat_2144192055', // +#闪避值
+      'explicit.stat_2106365538' // 增加#%闪避值
+    ]
+    // 5 例互不相同
+    expect(new Set(five).size).toBe(5)
+    // 每条各自成组（groupByMod 的 key === statId），且组内所有词条同 statId
+    for (const sid of five) {
+      const g = groups.find((x) => x.key === sid)
+      expect(g, `未找到独立词缀组 ${sid}`).toBeTruthy()
+      expect(g!.statId).toBe(sid)
+      expect(g!.mods.every((m) => m.statId === sid)).toBe(true)
+    }
+  })
+})
+
+describe('modTemplate / groupTitle（设计 §5 块标题去重）', () => {
+  it('modTemplate 把数值区间/单值归一为 #，保留文字结构', () => {
+    expect(modTemplate('(101—110)% increased Armour')).toBe('#% increased Armour')
+    // 前导 + 是文字结构一部分，保留；只归一数值
+    expect(modTemplate('+(262—300) to Evasion Rating')).toBe('+# to Evasion Rating')
+    expect(modTemplate('增加(101—110)%闪避和能量护盾')).toBe('增加#%闪避和能量护盾')
+    expect(modTemplate('')).toBe('')
+  })
+
+  // groupByMod 拆分后同 family 多块，groupTitle 用首条模板化标题区分，三语均不重复。
+  it('DefencesPercent 6 块 groupTitle 三语互不重复', () => {
+    const ba = craftClassByCode.get('Body Armour')!
+    const groups = groupByMod([...ba.prefix, ...ba.suffix]).filter((g) => g.family === 'DefencesPercent')
+    expect(groups.length).toBe(6)
+    for (const lang of ['en', 'cn', 'tw'] as const) {
+      const titles = groups.map((g) => groupTitle(g.mods, lang))
+      expect(titles.every((t2) => t2.length > 0)).toBe(true) // 无空标题
+      expect(new Set(titles).size).toBe(6) // 6 块标题互不相同
+    }
+  })
+
+  // 真实 override-拆分场景：FlaskRecoverySpeed 有 family override（恢复/持续时间），
+  // groupByMod 拆成 2 块 → familyTitle 会把两块显示成同一 override 名（重复）；groupTitle 用模板化区分。
+  it('override 家族拆分：familyTitle 重复 → groupTitle 区分（LifeFlask FlaskRecoverySpeed）', () => {
+    const flask = craftClassByCode.get('LifeFlask')!
+    const groups = groupByMod(flask.prefix).filter((g) => g.family === 'FlaskRecoverySpeed')
+    expect(groups.length).toBe(2)
+    // familyTitle：两块同名（override 命中），会重复
+    const fam = groups.map((g) => familyTitle(g.mods, 'cn'))
+    expect(new Set(fam).size).toBe(1)
+    // groupTitle：两块不同（模板化首条文本）
+    const gt = groups.map((g) => groupTitle(g.mods, 'cn'))
+    expect(new Set(gt).size).toBe(2)
+  })
+
+  it('groupTitle 模板化为空时回退 familyTitle', () => {
+    // 文本全为空 → 模板化空串 → 回退 familyTitle（family override 命中中文）
+    const empty: CraftMod[] = [
+      { family: 'LocalAttributeRequirements', name: '', tier: 1, ilvl: 1, weight: 1, textEn: '', textCn: '', textTw: '', statId: null }
+    ]
+    expect(modTemplate('')).toBe('')
+    expect(groupTitle(empty, 'cn')).toBe('降低属性需求')
   })
 })

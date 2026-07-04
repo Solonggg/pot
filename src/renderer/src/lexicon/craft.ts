@@ -101,6 +101,31 @@ export function modKey(m: { statId: string | null; textEn: string }): string {
   return 't:' + m.textEn.toLowerCase().replace(/[0-9]/g, '').replace(/[()[\]+%.,\-–—]/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
+/**
+ * 词条模板化：把具体数值（区间 (a–b) / 单值 / 正负 / 小数）归一成占位符 #，保留文字结构。
+ * 用于块标题区分同一互斥组内的不同独立词缀（groupByMod 后 family 级标题会重复），保留三语可读性。
+ */
+export function modTemplate(s: string): string {
+  if (!s) return ''
+  let p = s
+  // (a–b) / (a-b) 数值区间（含括号、正负号）→ #
+  p = p.replace(/\(?[+\-]?\d+(?:\.\d+)?\s*[–—-]\s*\d+(?:\.\d+)?\)?/g, '#')
+  // 余下独立数值 → #
+  p = p.replace(/[+\-]?\d+(?:\.\d+)?/g, '#')
+  // 相邻占位符合并
+  p = p.replace(/#(?:\s*#)+/g, '#')
+  return p.replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * 独立词缀块标题（词缀库做装浏览用）：groupByMod 后同 family 拆多块，family 级标题会重复。
+ * 优先用组内首条 mod 的三语文本模板化（数值 → #）以区分不同词缀；模板化为空则回退 familyTitle。
+ */
+export function groupTitle(mods: CraftMod[], lang: DisplayLang): string {
+  const tpl = modTemplate(modText(mods[0], lang))
+  return tpl || familyTitle(mods, lang)
+}
+
 /** 按"独立词缀"(modKey)分组：同一互斥组里的不同词缀各自成组（修正把多条算成一条的 bug）*/
 export function groupByMod(mods: CraftMod[]): { key: string; family: string; statId: string | null; mods: CraftMod[] }[] {
   const m = new Map<string, CraftMod[]>()

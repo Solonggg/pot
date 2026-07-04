@@ -14,8 +14,6 @@ import {
   analyzeTargets, craftFeasibility, mdpCostItems,
   type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
-import { formatPrice } from '@shared/prices'
-import { useAppStore } from '../store'
 import { t } from '../i18n'
 
 const ARMOUR_CLASSES = new Set(['Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler'])
@@ -107,15 +105,12 @@ const persisted: { code: string | null; category: string | null; ilvl: number; r
   { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [] }
 
 export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
-  const league = useAppStore((s) => s.league)
   const [code, setCode] = useState<string | null>(persisted.code)
   const [category, setCategory] = useState<string | null>(persisted.category)
   const [ilvl, setIlvl] = useState(persisted.ilvl)
   const [rowTier, setRowTier] = useState<Record<string, number>>(persisted.rowTier)
   const [targetKeys, setTargetKeys] = useState<string[]>(persisted.targetKeys)
   const [existingKeys, setExistingKeys] = useState<string[]>(persisted.existingKeys)
-  const [prices, setPrices] = useState<Record<string, number>>({})
-  const [divine, setDivine] = useState(1)
   useEffect(() => { persisted.code = code; persisted.category = category; persisted.ilvl = ilvl; persisted.rowTier = rowTier; persisted.targetKeys = targetKeys; persisted.existingKeys = existingKeys })
 
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
@@ -185,24 +180,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const existingAffixes = useMemo<CraftAffixInstance[]>(() => existingKeys.map((k) => { const info = famByKey.get(k); return info ? makeExisting(info, rowTier[k] ?? info.bestTier) : null }).filter((x): x is CraftAffixInstance => !!x), [existingKeys, famByKey, rowTier])
   const startState = useMemo(() => buildStart(sel?.code ?? '', ilvl, existingAffixes), [sel, ilvl, existingAffixes])
 
-  useEffect(() => {
-    let alive = true
-    ;(async () => {
-      try {
-        const meta = await window.pot.prices.meta()
-        const lg = meta.leagues.find((l) => l.value === league) ?? meta.leagues.find((l) => l.isCurrent)
-        if (lg) setDivine(lg.divinePrice || 1)
-        const map: Record<string, number> = {}
-        for (const cat of meta.currency) {
-          const snap = await window.pot.prices.list(league, 'currency', cat.apiId)
-          for (const e of snap.entries) { map[e.name] = e.currentPrice }
-        }
-        if (alive) { setPrices(map) }
-      } catch { /* 价格失败不阻断 */ }
-    })()
-    return () => { alive = false }
-  }, [league])
-
   const feasibility = useMemo(() => (pools && targets.length ? craftFeasibility(targets, pools, ilvl) : null), [pools, targets, ilvl])
   const exclusionReasons = useMemo(() => {
     const fams = targetKeys.map((k) => famByKey.get(k)).filter((x): x is FamInfo => !!x)
@@ -239,7 +216,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       finish(ev.data.tops.length ? { tops: ev.data.tops } : 'unsolvable')
     }
     w.onerror = (e): void => { console.error('[craft-mdp] worker 异常', e); finish('unsolvable') }
-    w.postMessage({ state: startState, targets, pools, prices, code: code ?? '' })
+    w.postMessage({ state: startState, targets, pools })
   }
   // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
   const actionTitle = (a: MdpAction): string => !pools ? '' : mdpCostItems(a, targets, pools, code ?? '')
@@ -392,7 +369,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                     <div key={ti} className={`cs2-manual cs2-mdp${ti === 0 ? ' best' : ''}`}>
                       <div className="cs2-stable-head">
                         <span className="cs2-stable-title">{ti === 0 ? t('craftsim.mdpTitle', lang) : t('craftsim.planN', lang, { n: ti + 1 })}</span>
-                        <span className="cs2-stable-cost">{tp.expectedTotal > 0 ? '≈' + formatPrice(tp.expectedTotal, divine) : '—'}</span>
+                        <span className="cs2-stable-cost">{tp.expectedTotal > 0 ? t('craftsim.expectedOps', lang, { n: tp.expectedTotal.toFixed(1) }) : '—'}</span>
                       </div>
                       <div className="cs2-msteps">
                         {tp.steps.map((s, i) => (
