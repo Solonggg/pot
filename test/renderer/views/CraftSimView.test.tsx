@@ -306,13 +306,14 @@ describe('跨视图基底分组顺序一致（设计 §18.4 / §22）', () => {
 
   it('模拟做装基底分组顺序=需求序', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-    const labels = [...container.querySelectorAll('.cs2-group-label')].map((el) => el.textContent ?? '')
+    // 物等行也是 cs2-base-group（同构），故基底分组标签须限定 cs2-base-groups 内取（排除物等行标签）
+    const labels = [...container.querySelectorAll('.cs2-base-groups .cs2-group-label')].map((el) => el.textContent ?? '')
     expect(labels).toEqual(REQUIRED)
   })
 
   it('模拟做装与词缀库两视图渲染的基底分组顺序完全一致', () => {
     const sim = render(<CraftSimView lang="cn" />)
-    const simLabels = [...sim.container.querySelectorAll('.cs2-group-label')].map((el) => el.textContent ?? '')
+    const simLabels = [...sim.container.querySelectorAll('.cs2-base-groups .cs2-group-label')].map((el) => el.textContent ?? '')
     cleanup()
     const mods = render(<ModsCraftBrowser lang="cn" />)
     // 词缀库分类交互重构后组名标签类名 .mods-side-label → .craft-group-label（设计 §19.3）

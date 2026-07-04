@@ -354,14 +354,10 @@
 .cs2-baserec-craft { font-size: 11px; color: var(--fg-2); }
 
 /* ===== 基底/类别/物等：按钮点选 ===== */
-.cs2-setup-block { display: grid; grid-template-columns: 64px 1fr; align-items: start; gap: 8px; }
-.cs2-setup-block + .cs2-setup-block { margin-top: 10px; }
-.cs2-setup-block > label { color: var(--muted); font-size: 12px; text-align: right; min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; }
 .cs2-btn-grid { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .cs2-pick-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .cs2-pick-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .cs2-pick-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
-.cs2-setup-block .cs2-ilvl { width: 60px; }
 /* 属性变体短名（力/敏/智…）：纯文本随按钮色（§27 修订：三色逐字实测噪点大、破坏金色纪律，已撤销着色） */
 .cs2-variant-short { font-size: 11px; margin-left: 1px; }
 
@@ -461,8 +457,10 @@
 .cs2-aff-tip .cs2-tip-w { font-style: normal; font: 10px var(--font-mono); color: var(--faint); text-align: right; }
 .cs2-aff-tip .cs2-tip-head em { color: var(--muted); font-size: 10px; font-style: normal; text-align: right; }
 
-/* 基底分组：分类标签与第一行基底水平对齐；标签列加宽容纳“单手武器” */
+/* 基底分组：分类标签与第一行基底水平对齐；标签列加宽容纳“单手武器”/“物品等级” */
 .cs2-base-group { grid-template-columns: 64px 1fr; align-items: start; }
+/* 物等行（cs2-base-groups 之外的独立 cs2-base-group）与基底组保持同等纵向间距 */
+.cs2-base-groups + .cs2-base-group { margin-top: 6px; }
 .cs2-group-label { padding-top: 0; min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 /* 必成方案通货 tips：多条通货分块 */
 .cs2-cur-block + .cs2-cur-block { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }

@@ -392,10 +392,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           ) : (
             <>
               <button type="button" className="cs2-collapse-btn cs2-collapse-corner" data-action="collapse-setup" aria-label={t('craftsim.collapseSetup', lang)} onClick={() => setCollapsed(true)}>{t('craftsim.collapseSetup', lang)}</button>
-              <div className="cs2-setup-block">
-                <label>{t('craftsim.base', lang)}</label>
-                <div className="cs2-base-groups">
-                  {CRAFT_GROUPS.map((g) => {
+              <div className="cs2-base-groups">
+                {CRAFT_GROUPS.map((g) => {
                     const codes = g.codes.filter((c) => craftClassByCode.has(c))
                     if (!codes.length) return null
                     // 单基底组（手套/护甲…）变体按钮去基底名前缀，只显着色短名；多基底组保留基底名（§27）
@@ -417,10 +415,10 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                       </div>
                     )
                   })}
-                </div>
               </div>
-              <div className="cs2-setup-block">
-                <label>{t('craftsim.ilvl', lang)}</label>
+              {/* 物等行与基底组同构：cs2-group-label 标签列 + cs2-btn-grid（放在 cs2-base-groups 之外，独立成行） */}
+              <div className="cs2-base-group">
+                <span className="cs2-group-label">{t('craftsim.ilvl', lang)}</span>
                 <div className="cs2-btn-grid">
                   {ILVL_PRESETS.map((L) => (
                     <button key={L} type="button" className={`cs2-pick-btn${ilvl === L ? ' active' : ''}`} onClick={() => setIlvl(L)} data-ilvl={L}>{L}</button>

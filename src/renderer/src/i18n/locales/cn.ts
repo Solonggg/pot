@@ -91,6 +91,7 @@ const cn: Record<string, string> = {
   'market.noCondition': '无条件搜索',
   'market.summaryExclude': '排除：',
   'market.summaryCount': '命中≥{n}：',
+  'market.quickZeroTip': '一键设最大为 0（免该属性需求）',
 
   // —— 词缀条件组 AffixBuilder ——
   'affix.title': '词缀条件组',
@@ -104,6 +105,7 @@ const cn: Record<string, string> = {
   'affix.remove': '删除词缀',
   'affix.add': '+ 添加词缀',
   'affix.logicAria': '条件逻辑',
+  'affix.typeAll': '全部',
 
   // —— 设置 SettingsView ——
   'settings.account.title': '官方网站登录（可选）',
@@ -300,7 +302,6 @@ const cn: Record<string, string> = {
   'craftsim.pastePlaceholder': '游戏内 Ctrl+C 复制物品，粘贴到这里自动识别基底 / 物品等级 / 已有词缀',
   'craftsim.parse': '解析',
   'craftsim.parseErr': '无法识别，请检查粘贴内容或改用手动',
-  'craftsim.base': '基底',
   'craftsim.group.weapon1h': '单手武器',
   'craftsim.group.weapon2h': '双手武器',
   'craftsim.group.accessory': '饰品',

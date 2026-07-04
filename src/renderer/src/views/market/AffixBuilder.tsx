@@ -40,9 +40,28 @@ export function AffixBuilder({
 }): JSX.Element {
   const [focusIdx, setFocusIdx] = useState(-1)
   const [suggestions, setSuggestions] = useState<StatSuggestion[]>([])
+  // 类型快捷标签当前选中值（null=全部，不过滤）；选中后建议候选行按 statRow 的 type 列（r[1]）预过滤
+  const [typeFilter, setTypeFilter] = useState<string | null>(null)
 
   const update = (i: number, patch: Partial<AffixRow>): void =>
     setAffixes(affixes.map((a, j) => (j === i ? { ...a, ...patch } : a)))
+
+  // 按当前 typeFilter 预过滤候选行后检索建议（onFocus / onChange / 切标签重算均走此函数）
+  const sug = (text: string): StatSuggestion[] => {
+    const rows = typeFilter ? statRows.filter((r) => r[1] === typeFilter) : statRows
+    return searchStats(rows, text, lang)
+  }
+  // 类型集合：从 statRows 提取 type 列并保持首现序（LexStatRow 形状 [id, type, en, tw, cn, tags]）
+  const types = [...new Set(statRows.map((r) => r[1]))]
+  // 切换类型标签：更新过滤，若当前有 focus 行的建议已展开则用其文本即时重算
+  const pickType = (tp: string | null): void => {
+    setTypeFilter(tp)
+    if (focusIdx >= 0) {
+      const text = affixes[focusIdx]?.text
+      const rows = tp ? statRows.filter((r) => r[1] === tp) : statRows
+      setSuggestions(text ? searchStats(rows, text, lang) : [])
+    }
+  }
 
   return (
     <div className="affix-builder">
@@ -78,6 +97,26 @@ export function AffixBuilder({
           )}
         </div>
       </div>
+      {/* 类型快捷标签：首个「全部」+ 数据驱动的类型集合（pseudo/explicit/fractured/enchant…），选中后建议仅含该类型 */}
+      <div className="affix-type-chips">
+        <button
+          type="button"
+          className={`affix-type-chip${typeFilter === null ? ' active' : ''}`}
+          onClick={() => pickType(null)}
+        >
+          {t('affix.typeAll', lang)}
+        </button>
+        {types.map((tp) => (
+          <button
+            key={tp}
+            type="button"
+            className={`affix-type-chip${typeFilter === tp ? ' active' : ''}`}
+            onClick={() => pickType(tp)}
+          >
+            {groupLabel(tp, lang)}
+          </button>
+        ))}
+      </div>
       <div className="affix-groups">
         <div className="affix-group">
           {affixes.map((a, i) => (
@@ -89,12 +128,12 @@ export function AffixBuilder({
                   value={a.text}
                   onFocus={() => {
                     setFocusIdx(i)
-                    if (a.text) setSuggestions(searchStats(statRows, a.text, lang))
+                    if (a.text) setSuggestions(sug(a.text))
                   }}
                   onBlur={() => window.setTimeout(() => setFocusIdx(-1), 150)}
                   onChange={(e) => {
                     update(i, { text: e.target.value, statId: null })
-                    setSuggestions(e.target.value ? searchStats(statRows, e.target.value, lang) : [])
+                    setSuggestions(e.target.value ? sug(e.target.value) : [])
                   }}
                 />
                 {focusIdx === i && suggestions.length > 0 && (

@@ -6,7 +6,10 @@
 import { describe, it, expect, vi, afterEach, beforeAll } from 'vitest'
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { MarketView } from '@/views/MarketView'
+import { AffixBuilder, type AffixRow } from '@/views/market/AffixBuilder'
+import { groupLabel } from '@/lexicon'
 import type { StatRow } from '@/lexicon/match'
 import type { SearchPayload } from '@shared/trade'
 import { initRenderer } from '../../helpers/game-data'
@@ -151,5 +154,46 @@ describe('MarketView 查价控件交互', () => {
     expect((screen.getByPlaceholderText(/基底\/宝石/) as HTMLInputElement).value).toBe('Composite Bow')
     fireEvent.click(screen.getByText('搜索市场'))
     expect((onSearch.mock.calls[0][0] as SearchPayload).query['type']).toBe('Composite Bow')
+  })
+})
+
+// 词缀条件组类型快捷标签（LexStatRow 形状 [id, type, en, tw, cn]，type=r[1]）
+describe('AffixBuilder 类型快捷标签过滤建议', () => {
+  // 造 3 行不同 type、共享检索词「damage」的假数据（cn/tw 均含「伤害」便于简中命中）
+  const fakeRows: StatRow[] = [
+    ['explicit.1', 'explicit', 'increased physical damage', '增加物理伤害', '增加物理伤害'],
+    ['pseudo.1', 'pseudo', 'increased spell damage', '增加法術傷害', '增加法术伤害'],
+    ['fractured.1', 'fractured', 'increased attack damage', '增加攻擊傷害', '增加攻击伤害']
+  ]
+
+  function Harness(): JSX.Element {
+    const [affixes, setAffixes] = useState<AffixRow[]>([{ statId: null, text: '', en: '', min: '', max: '' }])
+    return (
+      <AffixBuilder
+        lang="cn"
+        statRows={fakeRows}
+        affixes={affixes}
+        setAffixes={setAffixes}
+        logic="and"
+        setLogic={() => {}}
+        countMin="1"
+        setCountMin={() => {}}
+      />
+    )
+  }
+
+  it('未选类型：建议含全部 type；选中某类型 chip 后建议仅含该类型', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const input = screen.getByPlaceholderText(/输入词缀/)
+    // 输入共享词，三条候选全命中
+    await user.type(input, '伤害')
+    let sugg = [...document.querySelectorAll('.suggestions .suggestion-en')].map((e) => e.textContent)
+    expect(sugg).toHaveLength(3)
+    // 点 fractured 类型 chip（chip 文案用 groupLabel 三语显示名，如简中「破裂」）
+    const chip = [...document.querySelectorAll('.affix-type-chip')].find((b) => b.textContent === groupLabel('fractured', 'cn')) as HTMLElement
+    await user.click(chip)
+    sugg = [...document.querySelectorAll('.suggestions .suggestion-en')].map((e) => e.textContent)
+    expect(sugg).toEqual(['increased attack damage'])
   })
 })

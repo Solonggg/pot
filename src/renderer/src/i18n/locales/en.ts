@@ -89,6 +89,7 @@ const en: Record<string, string> = {
   'market.noCondition': 'No conditions',
   'market.summaryExclude': 'Exclude: ',
   'market.summaryCount': 'Hits ≥{n}: ',
+  'market.quickZeroTip': 'Set max to 0 (waive this attribute requirement)',
 
   // —— Affix conditions ——
   'affix.title': 'Affix Conditions',
@@ -102,6 +103,7 @@ const en: Record<string, string> = {
   'affix.remove': 'Remove affix',
   'affix.add': '+ Add affix',
   'affix.logicAria': 'Condition logic',
+  'affix.typeAll': 'All',
 
   // —— Settings ——
   'settings.account.title': 'Official site login (optional)',
@@ -298,7 +300,6 @@ const en: Record<string, string> = {
   'craftsim.pastePlaceholder': 'Ctrl+C an item in game and paste here to auto-detect base / item level / existing mods',
   'craftsim.parse': 'Parse',
   'craftsim.parseErr': 'Could not parse; check the pasted text or use Manual',
-  'craftsim.base': 'Base',
   'craftsim.group.weapon1h': '1H Weapon',
   'craftsim.group.weapon2h': '2H Weapon',
   'craftsim.group.accessory': 'Jewellery',

@@ -1,5 +1,5 @@
 /* 搜索结果 master-detail 与游戏 tooltip 详情卡（design-spec §5.3 结构契约） */
-.result-layout { height: 100%; display: grid; grid-template-columns: minmax(430px, 560px) 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
+.result-layout { height: 100%; display: grid; grid-template-columns: minmax(430px, 640px) 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
 .result-list-panel { display: flex; flex-direction: column; min-height: 0; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .result-rows { overflow: auto; min-height: 0; }
 .result-row.selectable { cursor: pointer; }
@@ -8,7 +8,7 @@
 .instant-tag { color: var(--success); font-size: 10px; letter-spacing: 0.06em; border: 1px solid rgba(111, 168, 119, 0.35); border-radius: 2px; padding: 0 4px; }
 
 .item-detail-col { min-height: 0; overflow: auto; }
-.item-card { max-width: 520px; margin: 0 auto; width: 100%; border: 1px solid var(--gold-line); background: var(--tooltip-bg); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.8); }
+.item-card { max-width: 520px; margin: 0; width: 100%; border: 1px solid var(--gold-line); background: var(--tooltip-bg); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.8); }
 .item-card-head { padding: 13px 18px 11px; text-align: center; border-bottom: 1px solid #3a3010; }
 .item-card-head.rare { background: linear-gradient(180deg, rgba(255, 255, 119, 0.07), transparent); }
 .item-card-head.magic { background: linear-gradient(180deg, rgba(136, 136, 255, 0.07), transparent); }

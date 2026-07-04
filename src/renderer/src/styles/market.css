@@ -17,7 +17,7 @@
 /* 固定三列 grid：分类位置固定，展开只影响本列、不再跨列瀑布重排 */
 .filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-items: start; }
 .filter-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.base-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1.2fr 1.2fr 0.8fr; gap: 8px; }
+.base-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .base-row .field-row { border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); padding: 8px 10px; margin: 0; }
 details.filter-section { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); transition: border-color 0.15s; }
 details.filter-section[open] { border-color: var(--gold-line); background: var(--surface-2); }
@@ -35,6 +35,12 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .input::placeholder { color: var(--faint); }
 .range-row { display: grid; grid-template-columns: 1fr 18px 1fr; gap: 5px; align-items: center; }
 .range-row span { color: var(--faint); text-align: center; }
+/* 属性需求行「0」快捷（免该属性需求）：range-row 追加 26px 列，toggle 金色 active。
+   逐属性而非一键三属性——官方 API 三属性同 0 是死查询（见 MarketView ATTR_REQ_IDS 注释） */
+.range-row.has-zero { grid-template-columns: 1fr 18px 1fr 26px; }
+.quick-zero { min-height: 28px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font: 600 11px var(--font-mono); cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.quick-zero:hover { border-color: var(--gold-line); color: var(--fg); }
+.quick-zero.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
 
 .affix-builder { grid-column: 1 / -1; border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); }
 .affix-head { min-height: 40px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
@@ -83,6 +89,11 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .chip { min-height: 24px; border: 1px solid var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.3); color: var(--fg-2); display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; font-size: 11px; }
 .chip button { border: 0; background: transparent; color: var(--faint); padding: 0; }
 .chip button:hover { color: var(--danger); }
+/* 词缀类型快捷标签：复用 .chip 形态但可点选筛选建议；active=金边金字（对齐既有 active 范式） */
+.affix-type-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 8px 11px 0; }
+.affix-type-chip { border: 1px solid var(--border); border-radius: 12px; background: rgba(0, 0, 0, 0.3); color: var(--fg-2); padding: 3px 9px; font-size: 11px; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.affix-type-chip:hover { border-color: var(--gold-line); color: var(--fg); }
+.affix-type-chip.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
 .kbd { border: 1px solid var(--gold-line); border-bottom-width: 2px; border-radius: 3px; padding: 1px 5px; color: var(--fg-2); font: 10px var(--font-mono); background: rgba(0, 0, 0, 0.35); }
 .status-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
 .status-label::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }

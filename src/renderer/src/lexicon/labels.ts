@@ -12,9 +12,10 @@ export function pick(lang: DisplayLang, en: string | null, tw: string | null, cn
   return en ?? tw ?? cn ?? ''
 }
 
-/** 一级分类（官方 scope 分组）显示名 */
+/** 一级分类（官方 scope 分组）显示名。
+   augment 是符文行的组 id（load.ts 前缀 rune→组 augment），stat_group 表有名字的组是 rune（增幅），别名回查 */
 export function groupLabel(typeId: string, lang: DisplayLang): string {
-  const g = lexicon.statGroups.find((x) => x.id === typeId)
+  const g = lexicon.statGroups.find((x) => x.id === typeId) ?? (typeId === 'augment' ? lexicon.statGroups.find((x) => x.id === 'rune') : undefined)
   if (!g) return typeId
   return pick(lang, g.en, g.tw, g.cn)
 }

@@ -121,6 +121,11 @@ export function MarketView({
   const setField = (id: string, patch: Partial<FilterState[string]>): void =>
     setFilterState((s) => ({ ...s, [id]: { ...s[id], ...patch } }))
 
+  /** 属性需求「0」快捷的适用字段（力/敏/智，不含等级）。实测官方 API：单/双属性 max=0 可正常命中
+     （缺失的单项按 0 处理），但三属性同时 0 是死查询（完全无属性需求的物品不被 req 过滤器命中，
+     全联盟 0 条）——故做成逐属性 toggle，玩家按流派自由组合（如堆智流 力0+敏0）。 */
+  const ATTR_REQ_IDS = new Set(['str', 'dex', 'int'])
+
   /** 已选条件摘要 chips */
   const chips = useMemo(() => {
     const out: { key: string; label: string }[] = []
@@ -293,7 +298,9 @@ export function MarketView({
                   <details key={gid} className="filter-section" open={DEFAULT_OPEN.includes(gid)}>
                     <summary>{t(`market.group.${gid}`, lang)}</summary>
                     <div className="filter-body">
-                      {defs.map((def) => (
+                      {defs.map((def) => {
+                        const hasZero = gid === 'req_filters' && ATTR_REQ_IDS.has(def.id)
+                        return (
                         <div key={def.id} className="field-row">
                           <label>{pick(lang, def.en, def.tw, def.cn)}</label>
                           {def.options ? (
@@ -307,7 +314,7 @@ export function MarketView({
                               ]}
                             />
                           ) : (
-                            <div className="range-row">
+                            <div className={`range-row${hasZero ? ' has-zero' : ''}`}>
                               <input
                                 className="input"
                                 placeholder={t('market.min', lang)}
@@ -321,10 +328,21 @@ export function MarketView({
                                 value={filterState[def.id]?.max ?? ''}
                                 onChange={(e) => setField(def.id, { max: e.target.value })}
                               />
+                              {hasZero && (
+                                <button
+                                  type="button"
+                                  className={`quick-zero${filterState[def.id]?.max === '0' ? ' active' : ''}`}
+                                  title={t('market.quickZeroTip', lang)}
+                                  onClick={() => setField(def.id, { max: filterState[def.id]?.max === '0' ? '' : '0' })}
+                                >
+                                  0
+                                </button>
+                              )}
                             </div>
                           )}
                         </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   </details>
                 )
