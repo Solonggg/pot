@@ -87,7 +87,9 @@ export function Select({
         onClick={() => setOpen((o) => !o)}
         onKeyDown={onKeyDown}
       >
-        {current?.label ?? ''}
+        <span className="ui-select-label">{current?.label ?? ''}</span>
+        {/* 明确的下拉视觉：真实 DOM caret（CSS 三角），与文本输入框区分 */}
+        <span className="ui-select-caret" aria-hidden="true" data-open={open || undefined} />
       </button>
       {open && (
         <ul ref={listRef} role="listbox" className="ui-select-pop">

@@ -114,9 +114,36 @@ select optgroup {
 .ui-select-trigger {
   width: 100%;
   text-align: left;
+  /* caret 用真实 DOM 元素，标签与 caret 分居两端；padding-right 让位给系统 background-image chevron 时的 26px 由 flex 布局取代 */
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 9px;
+  /* 覆盖全局 select 的 background-image chevron：自绘 Select 用 DOM caret，避免双箭头 */
+  background-image: none;
+}
+.ui-select-label {
+  flex: 1 1 auto;
+  min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* 下拉 caret：CSS 三角（不引图标库），金色，展开时翻转，与文本输入框明确区分 */
+.ui-select-caret {
+  flex: 0 0 auto;
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--gold-dim);
+  transition: transform 0.12s, border-top-color 0.12s;
+}
+.ui-select-trigger:hover .ui-select-caret {
+  border-top-color: var(--gold-bright);
+}
+.ui-select-caret[data-open] {
+  transform: rotate(180deg);
 }
 .ui-select-pop {
   position: absolute;

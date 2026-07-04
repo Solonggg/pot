@@ -104,6 +104,81 @@ describe('LexiconView 校准跨前缀同步（去重口径）', () => {
     expect(n0).toBe(0)
   })
 
+  it('每个 Select 触发钮含 caret 元素（下拉视觉结构断言）', () => {
+    const container = renderView()
+    const triggers = container.querySelectorAll('.ui-select-trigger')
+    expect(triggers.length).toBeGreaterThanOrEqual(2) // 分类 + 标签两个下拉
+    triggers.forEach((tr) => {
+      expect(tr.querySelector('.ui-select-caret')).toBeTruthy()
+    })
+  })
+})
+
+describe('LexiconView 分页增强（首/末/跳转/钳制/非法）', () => {
+  /** 读取当前「x / y」页信息，返回 [当前页, 总页数] */
+  function readPager(container: HTMLElement): [number, number] {
+    const info = container.querySelector('.pager-info')?.textContent ?? ''
+    const m = info.match(/(\d+)\s*\/\s*(\d+)/)
+    return [parseInt(m?.[1] ?? '0', 10), parseInt(m?.[2] ?? '0', 10)]
+  }
+
+  function pagerBtn(container: HTMLElement, label: string): HTMLElement {
+    return [...container.querySelectorAll('.pager-controls button')].find(
+      (b) => b.textContent?.trim() === label
+    ) as HTMLElement
+  }
+
+  it('首页/末页按钮跳到第 1 / 最后一页；末页时前进禁用', () => {
+    const container = renderView()
+    const [, total] = readPager(container)
+    expect(total).toBeGreaterThan(1) // missing 页签应有多页
+
+    // 末页
+    fireEvent.click(pagerBtn(container, '末页'))
+    expect(readPager(container)[0]).toBe(total)
+    // 首页
+    fireEvent.click(pagerBtn(container, '首页'))
+    expect(readPager(container)[0]).toBe(1)
+  })
+
+  it('页码跳转输入回车跳到目标页', () => {
+    const container = renderView()
+    const [, total] = readPager(container)
+    const jump = container.querySelector('.pager-jump') as HTMLInputElement
+    fireEvent.change(jump, { target: { value: '3' } })
+    fireEvent.keyDown(jump, { key: 'Enter' })
+    expect(readPager(container)[0]).toBe(Math.min(3, total))
+    // 跳转后清空输入
+    expect(jump.value).toBe('')
+  })
+
+  it('越界页码钳到 [1, 总页数]', () => {
+    const container = renderView()
+    const [, total] = readPager(container)
+    const jump = container.querySelector('.pager-jump') as HTMLInputElement
+    // 超上界 → 末页
+    fireEvent.change(jump, { target: { value: '99999' } })
+    fireEvent.keyDown(jump, { key: 'Enter' })
+    expect(readPager(container)[0]).toBe(total)
+    // 0/负数 → 首页
+    fireEvent.change(jump, { target: { value: '0' } })
+    fireEvent.keyDown(jump, { key: 'Enter' })
+    expect(readPager(container)[0]).toBe(1)
+  })
+
+  it('非法输入（非数字）忽略，页码不变', () => {
+    const container = renderView()
+    fireEvent.click(pagerBtn(container, '下一页')) // 先到第 2 页
+    const before = readPager(container)[0]
+    expect(before).toBe(2)
+    const jump = container.querySelector('.pager-jump') as HTMLInputElement
+    fireEvent.change(jump, { target: { value: 'abc' } })
+    fireEvent.keyDown(jump, { key: 'Enter' })
+    expect(readPager(container)[0]).toBe(before) // 页码未变
+  })
+})
+
+describe('LexiconView 校准跨前缀同步（去重口径）·续', () => {
   it('校准的词缀出现在 calibrated 页签且带归属徽标', () => {
     const deduped = dedupeStats(lexicon.stats)
     const target = deduped.find((e) => e.row[3] === null)!

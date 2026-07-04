@@ -35,6 +35,7 @@
 .lexicon-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 4px; }
 .pager-controls { display: flex; align-items: center; gap: 8px; }
 .pager-info { font: 12px var(--font-mono); color: var(--muted); min-width: 56px; text-align: center; }
+.pager-jump { width: 56px; min-height: 26px; text-align: center; }
 
 /* 词缀分类徽标：一级（官方分组）金色，二级（语义标签）灰 */
 .type-tag { display: inline-block; border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 0 5px; font-size: 10px; letter-spacing: 0.04em; margin-right: 6px; vertical-align: 1px; background: rgba(201, 163, 92, 0.06); }
