@@ -1,4 +1,11 @@
 /* 正则工具（游戏内搜索高亮生成器） */
+.regex-scene-wrap { min-height: 100%; display: flex; flex-direction: column; }
+/* 场景切换分类条（样式对齐做装模拟基底组分类条） */
+.regex-scenebar { display: flex; gap: 6px; padding: 14px 22px 0; }
+.regex-scene-btn { padding: 5px 14px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font: 600 12px var(--font-display); letter-spacing: 0.03em; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.regex-scene-btn:hover { border-color: var(--gold-line); color: var(--fg); }
+.regex-scene-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
+
 .regex-layout { min-height: 100%; display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
 .regex-left { display: grid; gap: 12px; }
 .regex-panel { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 14px; }
@@ -29,3 +36,41 @@
 .preview-line.hit { color: var(--rarity-rare); background: rgba(255, 255, 119, 0.07); border-left: 2px solid var(--rarity-rare); }
 .preview-excluded { margin-top: 8px; color: var(--danger); font-size: 12px; }
 .preview-ok { margin-top: 8px; color: var(--success); font-size: 12px; }
+
+/* —— 商店筛选结构化条件面板 —— */
+.regex-vendor .rv-group { margin-bottom: 12px; }
+.rv-label { display: block; font: 600 11px var(--font-display); letter-spacing: 0.03em; color: var(--fg-2); margin-bottom: 6px; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.rv-chip { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.rv-chip:hover { border-color: var(--gold-line); color: var(--fg); }
+.rv-chip.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
+.rv-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rv-num { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--fg-2); }
+.rv-num .input { min-height: 28px; }
+
+/* —— 字符预算条：分段占用可视化 —— */
+.regex-budget { margin-top: 10px; }
+.regex-budget-bar { display: flex; gap: 2px; height: 8px; border-radius: 3px; overflow: hidden; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); }
+.regex-budget-seg { display: block; min-width: 3px; background: var(--gold-dim); }
+.regex-budget-seg:nth-child(even) { background: var(--gold); }
+.regex-budget-bar.over .regex-budget-seg { background: var(--danger); }
+.regex-budget-bar.over .regex-budget-seg:nth-child(even) { background: #7e332f; }
+.regex-budget-free { display: block; background: transparent; }
+.regex-budget-tip { margin-top: 6px; font-size: 11px; color: var(--danger); }
+
+/* —— 保存为公式 —— */
+.regex-save-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.regex-save-row .input { min-height: 28px; }
+
+/* —— 我的公式列表 —— */
+.regex-presets-panel { margin: 14px 22px 18px; }
+.regex-preset-list { display: grid; gap: 8px; }
+.regex-preset-item { border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); padding: 9px 11px; }
+.regex-preset-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.regex-scene-tag { font: 600 10px var(--font-display); letter-spacing: 0.03em; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-line); color: var(--gold); }
+.regex-scene-tag.vendor { color: var(--gold-bright); border-color: var(--gold-dim); }
+.regex-preset-name { flex: 1 1 auto; color: var(--fg); font-size: 13px; }
+.regex-preset-len { font: 11px var(--font-mono); color: var(--muted); }
+.regex-preset-out { font: 11px/1.5 var(--font-mono); color: var(--fg-2); word-break: break-all; padding: 6px 8px; background: rgba(0, 0, 0, 0.35); border-radius: 3px; margin-bottom: 6px; max-height: 54px; overflow: auto; }
+.regex-preset-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.regex-preset-rename { width: 100%; }

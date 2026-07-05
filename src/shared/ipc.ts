@@ -18,6 +18,9 @@ export const IPC = {
   atlasList: 'atlas:list',
   atlasSave: 'atlas:save',
   atlasRemove: 'atlas:remove',
+  regexPresetsList: 'regexPresets:list',
+  regexPresetsSave: 'regexPresets:save',
+  regexPresetsRemove: 'regexPresets:remove',
   lexOverridesList: 'lex:overrides-list',
   lexOverrideSave: 'lex:override-save',
   lexOverrideRemove: 'lex:override-remove',
@@ -47,6 +50,7 @@ export const IPC = {
 import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
 import type { FavoriteEntry } from './favorites'
 import type { AtlasStrategy } from './atlas'
+import type { RegexPreset } from './regex-presets'
 import type { LexiconOverride } from './lexicon'
 import type { PatchEntry } from './patches'
 import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from './auth'
@@ -75,6 +79,11 @@ export interface PotApi {
   atlas: {
     list(): Promise<AtlasStrategy[]>
     save(entry: AtlasStrategy): Promise<AtlasStrategy>
+    remove(id: string): Promise<void>
+  }
+  regexPresets: {
+    list(): Promise<RegexPreset[]>
+    save(entry: RegexPreset): Promise<RegexPreset>
     remove(id: string): Promise<void>
   }
   lexicon: {

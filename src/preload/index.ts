@@ -23,6 +23,11 @@ const api: PotApi = {
     save: (entry) => ipcRenderer.invoke(IPC.atlasSave, entry),
     remove: (id: string) => ipcRenderer.invoke(IPC.atlasRemove, id)
   },
+  regexPresets: {
+    list: () => ipcRenderer.invoke(IPC.regexPresetsList),
+    save: (entry) => ipcRenderer.invoke(IPC.regexPresetsSave, entry),
+    remove: (id: string) => ipcRenderer.invoke(IPC.regexPresetsRemove, id)
+  },
   lexicon: {
     listOverrides: () => ipcRenderer.invoke(IPC.lexOverridesList),
     saveOverride: (entry) => ipcRenderer.invoke(IPC.lexOverrideSave, entry),

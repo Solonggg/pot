@@ -4,6 +4,7 @@ import { IPC, type WindowAction } from '@shared/ipc'
 import { registerTradeIpc } from './trade'
 import { registerFavoritesIpc } from './favorites'
 import { registerAtlasIpc } from './atlas'
+import { registerRegexPresetsIpc } from './regex-presets'
 import { registerLexiconIpc } from './lexicon'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
@@ -88,6 +89,7 @@ app.whenReady().then(() => {
   registerTradeIpc()
   registerFavoritesIpc()
   registerAtlasIpc()
+  registerRegexPresetsIpc()
   registerLexiconIpc()
   registerPatchesIpc()
   registerPricesIpc()
