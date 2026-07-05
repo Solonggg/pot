@@ -1,0 +1,18 @@
+{
+  "_comment": "裁剪自 poe-tool-dev/dat-schema schema.min.json v7（github.com/poe-tool-dev/dat-schema）。仅保留 T2 汉化需要的字符串标量列偏移。offset=行内字节偏移；rowLen 由解析器从真实文件推导（rowCount + 0xBB 分界位置），不信任社区 schema 的列宽求和——Mods 后段列宽社区 schema 有 24B 漂移，但 Id/Name 均在漂移点之前，已用真实 mods.datc64 逐行实测校准（见 datc64.ts 头注）。",
+  "schemaVersion": 7,
+  "tables": {
+    "mods": {
+      "stringColumns": [
+        { "name": "Id", "offset": 0, "localized": false },
+        { "name": "Name", "offset": 98, "localized": false }
+      ]
+    },
+    "baseitemtypes": {
+      "stringColumns": [
+        { "name": "Id", "offset": 0, "localized": false },
+        { "name": "Name", "offset": 32, "localized": true }
+      ]
+    }
+  }
+}

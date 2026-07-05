@@ -1,0 +1,172 @@
+/**
+ * PatchPlan 生成单测：mock sidecar 的 list/extract，验证选择器展开、保护过滤、去重、统计。
+ * author: wangjie
+ */
+import { readFileSync } from 'fs'
+import { describe, expect, it, vi, beforeEach } from 'vitest'
+import type { ExtractResult, ListResult } from '@main/gamefiles/types'
+import { encodeUtf16Bom, decodeUtf16 } from '@main/fx/transforms'
+
+// mock sidecar：list 返回预置文件表；extract 把请求的路径当作"已提取"，
+// 磁盘内容由内存表提供（materialize 会 readFileSync，故用真实临时文件承载）。
+const listMock = vi.fn<(dir: string, filter?: string) => Promise<ListResult>>()
+const extractMock = vi.fn<(dir: string, out: string, paths: string[]) => Promise<ExtractResult>>()
+vi.mock('@main/gamefiles/sidecar', () => ({
+  list: (...a: [string, string?]) => listMock(...a),
+  extract: (...a: [string, string, string[]]) => extractMock(...a)
+}))
+
+import { buildFxPlan } from '@main/fx/plan'
+import { mkdtempSync, writeFileSync, mkdirSync } from 'fs'
+import { tmpdir } from 'os'
+import { join } from 'path'
+
+/** 内存文件系统：路径 → 字节；extract 时按 basename 平铺写盘。 */
+let vfs: Record<string, Buffer>
+let workDir: string
+
+beforeEach(() => {
+  listMock.mockReset()
+  extractMock.mockReset()
+  vfs = {}
+  workDir = mkdtempSync(join(tmpdir(), 'pot-fx-test-'))
+
+  // extract：模拟真实 sidecar——以 basename 平铺写入 out 目录，返回 extracted 列表。
+  extractMock.mockImplementation(async (_dir, out, paths) => {
+    mkdirSync(out, { recursive: true })
+    const extracted: string[] = []
+    for (const p of paths) {
+      const bytes = vfs[p]
+      if (!bytes) continue
+      const base = p.split('/').pop() as string
+      const disk = join(out, base)
+      writeFileSync(disk, bytes)
+      extracted.push(disk)
+    }
+    return { ok: true, extracted, failures: [] }
+  })
+})
+
+function listResult(paths: string[]): ListResult {
+  return {
+    ok: true,
+    count: paths.length,
+    files: paths.map((p) => ({ path: p, size: (vfs[p]?.length ?? 0), bundle: 'B' }))
+  }
+}
+
+describe('buildFxPlan', () => {
+  it('particles 类：命中 .pet/.trl，保护前缀跳过，统计正确', async () => {
+    const clean = 'metadata/particles/fireball/a.pet'
+    const protectedP = 'metadata/particles/monster_effects/league_legion/rewardsystem/b.pet'
+    vfs[clean] = encodeUtf16Bom('particle data here')
+    vfs[protectedP] = encodeUtf16Bom('protected')
+    // 也放一个非目标 .ao，确认选择器不选它
+    vfs['metadata/particles/fireball/a.ao'] = encodeUtf16Bom('anim')
+
+    listMock.mockImplementation(async () =>
+      listResult([clean, protectedP, 'metadata/particles/fireball/a.ao'])
+    )
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: ['particles'],
+      skillDirs: [],
+      workDir
+    })
+
+    const stat = res.categoryStats[0]
+    expect(stat.matched).toBe(2) // 两个 .pet（.ao 不算命中）
+    expect(stat.protectedSkipped).toBe(1) // rewardsystem 被保护
+    expect(stat.changed).toBe(1) // 只有 clean 进 plan
+    expect(res.plan.replacements).toHaveLength(1)
+    expect(res.plan.replacements[0].path).toBe(clean)
+    // 置空产物 = BOM+"0"
+    const out = readFileSync(res.plan.replacements[0].srcFile)
+    expect([...out]).toEqual([0xff, 0xfe, 0x30, 0x00])
+  })
+
+  it('effects 类：真实剥块，无变化文件不进 plan', async () => {
+    // 有非白名单块 → 会变
+    const withParticle =
+      'version 3\nclient\n{\n\tClientAnimationController\n\t{\n\t}\n\tParticleEffects\n\t{\n\t\tx=1\n\t}\n}'
+    // 无 client 块 → 不变，不该进 plan
+    const noClient = 'version 3\nBaseAnimationEvents\n{\n}'
+    const p1 = 'metadata/effects/spells/fireball/a.ao'
+    const p2 = 'metadata/effects/spells/frost/b.ao'
+    vfs[p1] = encodeUtf16Bom(withParticle)
+    vfs[p2] = encodeUtf16Bom(noClient)
+    listMock.mockImplementation(async () => listResult([p1, p2]))
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: ['effects'],
+      skillDirs: [],
+      workDir
+    })
+
+    expect(res.categoryStats[0].matched).toBe(2)
+    expect(res.categoryStats[0].changed).toBe(1) // 只有 p1 变了
+    expect(res.plan.replacements.map((r) => r.path)).toEqual([p1])
+    const t = decodeUtf16(readFileSync(res.plan.replacements[0].srcFile))
+    expect(t).not.toContain('ParticleEffects')
+  })
+
+  it('去重：同一路径被多类命中只进一次 plan', async () => {
+    // allSounds 与 skillSounds 都会命中 spells 下的 .ao
+    const p = 'metadata/effects/spells/fireball/a.ao'
+    vfs[p] = encodeUtf16Bom(
+      'client\n{\n\tSoundEvents\n\t{\n\t\tx=1\n\t}\n}'
+    )
+    listMock.mockImplementation(async (_dir, filter) => {
+      // 两类的 filter 都能列到这个文件
+      if (filter === 'metadata/' || filter === 'metadata/effects/spells/') {
+        return listResult([p])
+      }
+      return listResult([])
+    })
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: ['allSounds', 'skillSounds'],
+      skillDirs: [],
+      workDir
+    })
+
+    // 两类都 matched=1，但 plan 只有 1 条替换（去重）
+    expect(res.plan.replacements).toHaveLength(1)
+    expect(res.totalReplacements).toBe(1)
+  })
+
+  it('技能定向：屏蔽某技能目录，按扩展名选变换器；开机场景跳过', async () => {
+    const ao = 'metadata/effects/spells/fireball/a.ao'
+    const pet = 'metadata/effects/spells/fireball/b.pet'
+    const epk = 'metadata/effects/spells/fireball/c.epk'
+    const startup = 'metadata/effects/spells/fireball/char_selection/d.pet'
+    vfs[ao] = encodeUtf16Bom('client\n{\n\tParticleEffects\n\t{\n\t\tx=1\n\t}\n}')
+    vfs[pet] = encodeUtf16Bom('pet data')
+    vfs[epk] = encodeUtf16Bom('epk data')
+    vfs[startup] = encodeUtf16Bom('startup')
+    listMock.mockImplementation(async () => listResult([ao, pet, epk, startup]))
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: [],
+      skillDirs: ['metadata/effects/spells/fireball'],
+      workDir
+    })
+
+    expect(res.skillStat.dirs).toBe(1)
+    expect(res.skillStat.protectedSkipped).toBe(1) // char_selection 跳过
+    const byPath = Object.fromEntries(
+      res.plan.replacements.map((r) => [r.path, readFileSync(r.srcFile)])
+    )
+    expect(byPath[startup]).toBeUndefined()
+    // .epk → 纯 BOM
+    expect([...byPath[epk]]).toEqual([0xff, 0xfe])
+    // .pet → BOM+"0"
+    expect([...byPath[pet]]).toEqual([0xff, 0xfe, 0x30, 0x00])
+    // .ao → 剥块（含 BOM，去掉 ParticleEffects）
+    expect(decodeUtf16(byPath[ao])).not.toContain('ParticleEffects')
+  })
+})

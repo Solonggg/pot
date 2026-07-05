@@ -1,0 +1,3461 @@
+[
+  {
+    "dir": "metadata/effects/spells/absolution_blast",
+    "nameEn": "absolution_blast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/abyssal_cry",
+    "nameEn": "abyssal_cry",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ambush",
+    "nameEn": "Ambush",
+    "nameTw": "伏擊",
+    "nameCn": "伏击",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ancestral_cry",
+    "nameEn": "Ancestral Cry",
+    "nameTw": "先祖戰吼",
+    "nameCn": "先祖战吼",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/animate_armour",
+    "nameEn": "animate_armour",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/arc",
+    "nameEn": "Arc",
+    "nameTw": "電弧",
+    "nameCn": "电弧",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/arc_02",
+    "nameEn": "arc_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/arc_03",
+    "nameEn": "arc_03",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/arc_purple",
+    "nameEn": "arc_purple",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/archon",
+    "nameEn": "archon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/arctic_breath_02",
+    "nameEn": "arctic_breath_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/arcticbreath",
+    "nameEn": "arcticbreath",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/arcticbreath_mercury",
+    "nameEn": "arcticbreath_mercury",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ascendancy_classes",
+    "nameEn": "ascendancy_classes",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ascension",
+    "nameEn": "ascension",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/assassin_pestilentstrike",
+    "nameEn": "assassin_pestilentstrike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/assassin_shadowthiefslash",
+    "nameEn": "assassin_shadowthiefslash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/assassin_spiritshroud",
+    "nameEn": "assassin_spiritshroud",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/attack_trails",
+    "nameEn": "attack_trails",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/aura_chilling",
+    "nameEn": "aura_chilling",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/aura_discipline",
+    "nameEn": "aura_discipline",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/aura_generic",
+    "nameEn": "aura_generic",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/aura_pride",
+    "nameEn": "aura_pride",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/aura_purity",
+    "nameEn": "aura_purity",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/banner",
+    "nameEn": "Defiance Banner",
+    "nameTw": "反抗之旗",
+    "nameCn": "抗争战旗",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/barrage",
+    "nameEn": "Barrage",
+    "nameTw": "彈幕",
+    "nameCn": "弹幕",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/barrage_02",
+    "nameEn": "barrage_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/barrage_mine",
+    "nameEn": "barrage_mine",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/base_arrow_attack",
+    "nameEn": "base_arrow_attack",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/base_arrow_surges",
+    "nameEn": "base_arrow_surges",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/base_wand_attack",
+    "nameEn": "base_wand_attack",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bear_trap",
+    "nameEn": "bear_trap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/berserk_axethrow",
+    "nameEn": "berserk_axethrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/berserk_bloodrage",
+    "nameEn": "berserk_bloodrage",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/black_hole",
+    "nameEn": "black_hole",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blade_flurry",
+    "nameEn": "blade_flurry",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bladeburst",
+    "nameEn": "bladeburst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blast_rain",
+    "nameEn": "blast_rain",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blight",
+    "nameEn": "blight",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_arrow",
+    "nameEn": "blood_arrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_liferemnants",
+    "nameEn": "blood_liferemnants",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_price_wand",
+    "nameEn": "blood_price_wand",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_rage",
+    "nameEn": "blood_rage",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/blood_reap",
+    "nameEn": "blood_reap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_sand_armour",
+    "nameEn": "blood_sand_armour",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_sand_stance",
+    "nameEn": "blood_sand_stance",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_sand_storm",
+    "nameEn": "blood_sand_storm",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_scythe",
+    "nameEn": "blood_scythe",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/blood_tendrils",
+    "nameEn": "blood_tendrils",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bloodspears",
+    "nameEn": "bloodspears",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bone_golem",
+    "nameEn": "bone_golem",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bone_lance",
+    "nameEn": "bone_lance",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bone_raisingwave",
+    "nameEn": "bone_raisingwave",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bone_ringwall_02",
+    "nameEn": "bone_ringwall_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bone_spearvolley",
+    "nameEn": "bone_spearvolley",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_barrage",
+    "nameEn": "Barrage",
+    "nameTw": "彈幕",
+    "nameCn": "弹幕",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bow_detonating_arrow",
+    "nameEn": "Detonating Arrow",
+    "nameTw": "爆破箭矢",
+    "nameCn": "爆破箭",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bow_electrocuting_rod",
+    "nameEn": "bow_electrocuting_rod",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_freezingsalvo",
+    "nameEn": "bow_freezingsalvo",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_gas_cloud_arrow",
+    "nameEn": "bow_gas_cloud_arrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_ice_shot",
+    "nameEn": "Ice Shot",
+    "nameTw": "冰霜射擊",
+    "nameCn": "冰霜射击",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bow_lightning_arrow",
+    "nameEn": "Lightning Arrow",
+    "nameTw": "閃電箭矢",
+    "nameCn": "闪电箭矢",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bow_lightning_rod_rain",
+    "nameEn": "bow_lightning_rod_rain",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_magnetic_salvo",
+    "nameEn": "Magnetic Salvo",
+    "nameTw": "電磁齊射",
+    "nameCn": "磁性齐射",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_poison_bloom",
+    "nameEn": "bow_poison_bloom",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_poison_burst",
+    "nameEn": "bow_poison_burst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_rain_of_arrows",
+    "nameEn": "Rain of Arrows",
+    "nameTw": "箭雨",
+    "nameCn": "箭雨",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bow_shocking_arrow",
+    "nameEn": "Galvanic Shards",
+    "nameTw": "電能碎片",
+    "nameCn": "电光散射",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_snipe",
+    "nameEn": "Snipe",
+    "nameTw": "狙擊",
+    "nameCn": "狙击",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bow_spiralvolley",
+    "nameEn": "bow_spiralvolley",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_tornado_shot",
+    "nameEn": "Tornado Shot",
+    "nameTw": "龍捲射擊",
+    "nameCn": "龙卷射击",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/bow_toxic_pustule",
+    "nameEn": "bow_toxic_pustule",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_toxicdomain",
+    "nameEn": "bow_toxicdomain",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/bow_trick_shot",
+    "nameEn": "bow_trick_shot",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/briarpatch_thorn",
+    "nameEn": "briarpatch_thorn",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/buff",
+    "nameEn": "buff",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/caltrop",
+    "nameEn": "caltrop",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/caustic_arrow_02",
+    "nameEn": "caustic_arrow_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/celestial_conviction",
+    "nameEn": "celestial_conviction",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chain_strike",
+    "nameEn": "chain_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaining_physical_projectile",
+    "nameEn": "chaining_physical_projectile",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/channeling_fx",
+    "nameEn": "channeling_fx",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/channelled_run_explosion",
+    "nameEn": "channelled_run_explosion",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_chaosbolt",
+    "nameEn": "chaos_chaosbolt",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_contagion",
+    "nameEn": "Contagion",
+    "nameTw": "瘟疫",
+    "nameCn": "瘟疫",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_dark_effigy",
+    "nameEn": "Dark Effigy",
+    "nameTw": "黑暗雕像",
+    "nameCn": "黑暗塑像",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_delirium_nova",
+    "nameEn": "chaos_delirium_nova",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_essencedrain",
+    "nameEn": "Essence Drain",
+    "nameTw": "靈魂吸取",
+    "nameCn": "精华吸取",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_explode",
+    "nameEn": "chaos_explode",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_forbidden_rite",
+    "nameEn": "chaos_forbidden_rite",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_hexblast",
+    "nameEn": "Hexblast",
+    "nameTw": "咒術枯萎",
+    "nameCn": "魔蛊爆炸",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_ritualofpower",
+    "nameEn": "chaos_ritualofpower",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chaos_soulrend",
+    "nameEn": "chaos_soulrend",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/chaosstorm",
+    "nameEn": "chaosstorm",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/charged_attack",
+    "nameEn": "charged_attack",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/charged_blast",
+    "nameEn": "charged_blast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/charged_dash",
+    "nameEn": "charged_dash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/charms",
+    "nameEn": "charms",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/chronomancer",
+    "nameEn": "chronomancer",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/circle_of_power",
+    "nameEn": "circle_of_power",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cleave_02",
+    "nameEn": "cleave_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cleave_new",
+    "nameEn": "cleave_new",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/cluster_burst",
+    "nameEn": "cluster_burst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cobra_lash",
+    "nameEn": "cobra_lash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/coiling_assault",
+    "nameEn": "coiling_assault",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_arcticarmour",
+    "nameEn": "cold_arcticarmour",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_comet",
+    "nameEn": "Comet",
+    "nameTw": "彗星",
+    "nameCn": "彗星落",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/cold_dash",
+    "nameEn": "cold_dash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_eye_of_winter",
+    "nameEn": "Eye of Winter",
+    "nameTw": "凜冬之眼",
+    "nameCn": "凛冬之眼",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/cold_freezing_shard",
+    "nameEn": "Ice Shards",
+    "nameTw": "寒冰碎片",
+    "nameCn": "冰屑",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_frost_bolt",
+    "nameEn": "Frostbolt",
+    "nameTw": "寒冰彈",
+    "nameCn": "寒冰弹",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/cold_frostbolt_basic",
+    "nameEn": "Frostbolt",
+    "nameTw": "寒冰彈",
+    "nameCn": "寒冰弹",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/cold_frostbomb",
+    "nameEn": "Frost Bomb",
+    "nameTw": "寒霜爆",
+    "nameCn": "寒霜爆",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/cold_frostdarts",
+    "nameEn": "cold_frostdarts",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_frostwall",
+    "nameEn": "Frost Wall",
+    "nameTw": "冰牆",
+    "nameCn": "冰墙",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_frozen_vortex",
+    "nameEn": "cold_frozen_vortex",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_herald_of_ice",
+    "nameEn": "Herald of Ice",
+    "nameTw": "冰霜之捷",
+    "nameCn": "寒冰之捷",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cold_icenova",
+    "nameEn": "Ice Nova",
+    "nameTw": "冰霜新星",
+    "nameCn": "冰霜新星",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/cold_snap_02",
+    "nameEn": "cold_snap_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/coldsnap",
+    "nameEn": "coldsnap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/conduit_sigil",
+    "nameEn": "conduit_sigil",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/contagion",
+    "nameEn": "Contagion",
+    "nameTw": "瘟疫",
+    "nameCn": "瘟疫",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/conv_strike",
+    "nameEn": "conv_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/convocation",
+    "nameEn": "convocation",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/corpse_eruption",
+    "nameEn": "corpse_eruption",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/corpse_teleport",
+    "nameEn": "corpse_teleport",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/corpse_walk",
+    "nameEn": "corpse_walk",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/corrosive_shroud",
+    "nameEn": "corrosive_shroud",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/corrupted_blood_stream",
+    "nameEn": "corrupted_blood_stream",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/counter_gem",
+    "nameEn": "counter_gem",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow",
+    "nameEn": "crossbow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_armour_piercing",
+    "nameEn": "crossbow_armour_piercing",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_ballistas",
+    "nameEn": "crossbow_ballistas",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_basic",
+    "nameEn": "crossbow_basic",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_cluster_grenade",
+    "nameEn": "crossbow_cluster_grenade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_emergencyreload",
+    "nameEn": "crossbow_emergencyreload",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_explosivegrenade",
+    "nameEn": "crossbow_explosivegrenade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_incendiary",
+    "nameEn": "crossbow_incendiary",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_oilgrenade",
+    "nameEn": "crossbow_oilgrenade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_permafrost",
+    "nameEn": "crossbow_permafrost",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_ripwire_ballista",
+    "nameEn": "crossbow_ripwire_ballista",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_shock_grenade",
+    "nameEn": "crossbow_shock_grenade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_stormblast",
+    "nameEn": "crossbow_stormblast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_stungrenade",
+    "nameEn": "crossbow_stungrenade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crossbow_toxic_grenade",
+    "nameEn": "crossbow_toxic_grenade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/crystal_bloom",
+    "nameEn": "crystal_bloom",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/curse_aura",
+    "nameEn": "curse_aura",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/curses",
+    "nameEn": "curses",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/curses_02",
+    "nameEn": "curses_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/cyclone",
+    "nameEn": "cyclone",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/dancing_daggers",
+    "nameEn": "dancing_daggers",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/dark_ritual",
+    "nameEn": "dark_ritual",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/deadeye_tailwind",
+    "nameEn": "deadeye_tailwind",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/deathwish",
+    "nameEn": "deathwish",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/debuff",
+    "nameEn": "debuff",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/debuff_fx",
+    "nameEn": "debuff_fx",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/default_attack",
+    "nameEn": "default_attack",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/desecrate",
+    "nameEn": "desecrate",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/detonate_dead_v2",
+    "nameEn": "Detonate Dead",
+    "nameTw": "屍體爆破",
+    "nameCn": "爆灵术",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/discharge",
+    "nameEn": "discharge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/discharge_03",
+    "nameEn": "discharge_03",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/disintegrate",
+    "nameEn": "disintegrate",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/divine_tempest",
+    "nameEn": "divine_tempest",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/dominating_blow",
+    "nameEn": "dominating_blow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/doryani_touch",
+    "nameEn": "doryani_touch",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/double_slash",
+    "nameEn": "double_slash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/double_strike_02",
+    "nameEn": "double_strike_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/doubleslash_gore",
+    "nameEn": "doubleslash_gore",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/doublestrike",
+    "nameEn": "doublestrike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_bearslam",
+    "nameEn": "druid_bearslam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_crystalrain",
+    "nameEn": "druid_crystalrain",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_maul",
+    "nameEn": "druid_maul",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_mountain_fury",
+    "nameEn": "druid_mountain_fury",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_primalavatar",
+    "nameEn": "druid_primalavatar",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_rampage",
+    "nameEn": "druid_rampage",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_shapeshifting",
+    "nameEn": "druid_shapeshifting",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_spell_totem",
+    "nameEn": "druid_spell_totem",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_tornado",
+    "nameEn": "druid_tornado",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_vines",
+    "nameEn": "druid_vines",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_volcano",
+    "nameEn": "druid_volcano",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_walkingcalamity",
+    "nameEn": "druid_walkingcalamity",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_wolfcompanion",
+    "nameEn": "druid_wolfcompanion",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/druid_wolfhowl",
+    "nameEn": "druid_wolfhowl",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/dualstrike",
+    "nameEn": "dualstrike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/dualstrike_02",
+    "nameEn": "dualstrike_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ele_resist_debuff",
+    "nameEn": "ele_resist_debuff",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/electrical_repulse",
+    "nameEn": "electrical_repulse",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/electrical_surge",
+    "nameEn": "electrical_surge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/elemental_burst",
+    "nameEn": "elemental_burst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/elemental_hit_new",
+    "nameEn": "elemental_hit_new",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/elemental_mortars",
+    "nameEn": "elemental_mortars",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/elemental_snap",
+    "nameEn": "elemental_snap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/elemental_strike",
+    "nameEn": "elemental_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/elementalbow_escapeshot",
+    "nameEn": "elementalbow_escapeshot",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ember",
+    "nameEn": "ember",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/emp_mine",
+    "nameEn": "emp_mine",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/enchantment_skills",
+    "nameEn": "enchantment_skills",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/enduranceslam",
+    "nameEn": "enduranceslam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ensnaring_shot",
+    "nameEn": "ensnaring_shot",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/environment_effects",
+    "nameEn": "environment_effects",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/envy",
+    "nameEn": "envy",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/events",
+    "nameEn": "events",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/executioner_support",
+    "nameEn": "executioner_support",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/exorcism",
+    "nameEn": "exorcism",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/explodingarrow",
+    "nameEn": "explodingarrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/explodingarrow_explosion",
+    "nameEn": "explodingarrow_explosion",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/explosivearrow_2",
+    "nameEn": "explosivearrow_2",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fade",
+    "nameEn": "fade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fairgraves_spectral_throw",
+    "nameEn": "fairgraves_spectral_throw",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/feast_of_flesh",
+    "nameEn": "feast_of_flesh",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fiery_wake",
+    "nameEn": "fiery_wake",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_blazingcluster",
+    "nameEn": "fire_blazingcluster",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_burningnova",
+    "nameEn": "fire_burningnova",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_fireball",
+    "nameEn": "Fireball",
+    "nameTw": "火球",
+    "nameCn": "火球",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/fire_firebolt_basic",
+    "nameEn": "fire_firebolt_basic",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_firestorm",
+    "nameEn": "Firestorm",
+    "nameTw": "烈炎風暴",
+    "nameCn": "烈炎风暴",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/fire_flame_blast",
+    "nameEn": "Flameblast",
+    "nameTw": "烈焰爆破",
+    "nameCn": "烈焰爆破",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_flame_wall",
+    "nameEn": "Flame Wall",
+    "nameTw": "烈焰之牆",
+    "nameCn": "烈焰之墙",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/fire_heraldofash",
+    "nameEn": "fire_heraldofash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_incinerate",
+    "nameEn": "Incinerate",
+    "nameTw": "燒毀",
+    "nameCn": "烧毁",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/fire_livingbomb",
+    "nameEn": "fire_livingbomb",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_mortar",
+    "nameEn": "fire_mortar",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_rolling_magma",
+    "nameEn": "Rolling Magma",
+    "nameTw": "熔岩翻騰",
+    "nameCn": "熔岩奔涌",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/fire_solar_orb",
+    "nameEn": "Solar Orb",
+    "nameTw": "日耀球",
+    "nameCn": "日曜球",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/fire_spear",
+    "nameEn": "fire_spear",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fire_volatile_dead",
+    "nameEn": "fire_volatile_dead",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/firearrow",
+    "nameEn": "firearrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/firearrow_02",
+    "nameEn": "firearrow_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fireball",
+    "nameEn": "Fireball",
+    "nameTw": "火球",
+    "nameCn": "火球",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/firebeam",
+    "nameEn": "firebeam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/firebeam_02",
+    "nameEn": "firebeam_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/firebomb",
+    "nameEn": "firebomb",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/firestorm",
+    "nameEn": "Firestorm",
+    "nameTw": "烈炎風暴",
+    "nameCn": "烈炎风暴",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/firestorm_mapboss",
+    "nameEn": "firestorm_mapboss",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/flame_dash",
+    "nameEn": "flame_dash",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/flame_wall",
+    "nameEn": "Flame Wall",
+    "nameTw": "烈焰之牆",
+    "nameCn": "烈焰之墙",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/flame_whip",
+    "nameEn": "flame_whip",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/flaming_wrath",
+    "nameEn": "flaming_wrath",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/flask_throw",
+    "nameEn": "flask_throw",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/flask_throw_poison",
+    "nameEn": "flask_throw_poison",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/flicker_strike_new",
+    "nameEn": "flicker_strike_new",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/flurry",
+    "nameEn": "flurry",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/focus_fire",
+    "nameEn": "focus_fire",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fortify",
+    "nameEn": "fortify",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/freezing_pulse",
+    "nameEn": "freezing_pulse",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frenzy_02",
+    "nameEn": "frenzy_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frost_blade",
+    "nameEn": "frost_blade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frost_bolt",
+    "nameEn": "frost_bolt",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frost_bomb",
+    "nameEn": "Frost Bomb",
+    "nameTw": "寒霜爆",
+    "nameCn": "寒霜爆",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/frostfury",
+    "nameEn": "frostfury",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frostwall",
+    "nameEn": "frostwall",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frozen_barrier",
+    "nameEn": "frozen_barrier",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frozen_spear",
+    "nameEn": "frozen_spear",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/frozen_sphere",
+    "nameEn": "frozen_sphere",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/fungal_terrain",
+    "nameEn": "fungal_terrain",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/general",
+    "nameEn": "general",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/general_fx",
+    "nameEn": "general_fx",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/generic_projectiles",
+    "nameEn": "generic_projectiles",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/glacial_cascade",
+    "nameEn": "Glacial Cascade",
+    "nameTw": "冰川之刺",
+    "nameCn": "冰川之刺",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/grd_zones",
+    "nameEn": "grd_zones",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/greybox",
+    "nameEn": "greybox",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ground_slam_02",
+    "nameEn": "ground_slam_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ground_slam_new",
+    "nameEn": "Boneshatter",
+    "nameTw": "碎骨",
+    "nameCn": "七伤破",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/ground_slam_vaal",
+    "nameEn": "ground_slam_vaal",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/harbinger_beams",
+    "nameEn": "harbinger_beams",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/hazard_placeholder",
+    "nameEn": "hazard_placeholder",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/heavy_strike_02",
+    "nameEn": "heavy_strike_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/herald",
+    "nameEn": "herald",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/herald_02",
+    "nameEn": "herald_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/herald_of_fire",
+    "nameEn": "herald_of_fire",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/hit_and_blood",
+    "nameEn": "hit_and_blood",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/holy_consecrate",
+    "nameEn": "holy_consecrate",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/holy_dominatingaura",
+    "nameEn": "holy_dominatingaura",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/holy_path",
+    "nameEn": "holy_path",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/hydro_catalyst",
+    "nameEn": "hydro_catalyst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ice_crash",
+    "nameEn": "ice_crash",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/ice_crash_02",
+    "nameEn": "ice_crash_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ice_spear",
+    "nameEn": "ice_spear",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/ice_storm",
+    "nameEn": "ice_storm",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/ice_strike",
+    "nameEn": "Ice Strike",
+    "nameTw": "霜星連擊",
+    "nameCn": "幽寒打",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ice_whip",
+    "nameEn": "ice_whip",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icearrow",
+    "nameEn": "icearrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icearrow_02",
+    "nameEn": "icearrow_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icearrow_shatter",
+    "nameEn": "icearrow_shatter",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icehammer",
+    "nameEn": "icehammer",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icehammer_explosion",
+    "nameEn": "icehammer_explosion",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icehammer_geo",
+    "nameEn": "icehammer_geo",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icenova",
+    "nameEn": "icenova",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icenova_02",
+    "nameEn": "icenova_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icespear_02",
+    "nameEn": "icespear_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/icetemplar_ringstatue",
+    "nameEn": "icetemplar_ringstatue",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/immmune",
+    "nameEn": "immmune",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/immortal_call",
+    "nameEn": "immortal_call",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/impale",
+    "nameEn": "Impale",
+    "nameTw": "穿刺",
+    "nameCn": "穿刺",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/impotence",
+    "nameEn": "impotence",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/incinerate_02",
+    "nameEn": "incinerate_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/incinerate_blue",
+    "nameEn": "incinerate_blue",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/incubator",
+    "nameEn": "incubator",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/infernal_blow",
+    "nameEn": "infernal_blow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/infernalist_demon",
+    "nameEn": "infernalist_demon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/infernalist_demonform",
+    "nameEn": "infernalist_demonform",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/inner_fire_player",
+    "nameEn": "inner_fire_player",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/inspiring_cry",
+    "nameEn": "inspiring_cry",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/intimidating_cry_v2",
+    "nameEn": "intimidating_cry_v2",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lacerate",
+    "nameEn": "lacerate",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lancing_steel_02",
+    "nameEn": "lancing_steel_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lancingsteel",
+    "nameEn": "lancingsteel",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lancingsteeltemple",
+    "nameEn": "lancingsteeltemple",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/leapslam",
+    "nameEn": "leapslam",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/level_up_02",
+    "nameEn": "level_up_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_arc",
+    "nameEn": "Arc",
+    "nameTw": "電弧",
+    "nameCn": "电弧",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_arrows",
+    "nameEn": "lightning_arrows",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_arrows_02",
+    "nameEn": "lightning_arrows_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_balllightning",
+    "nameEn": "Ball Lightning",
+    "nameTw": "天雷之珠",
+    "nameCn": "天雷之珠",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_blade",
+    "nameEn": "lightning_blade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_charged_dash",
+    "nameEn": "lightning_charged_dash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_cone",
+    "nameEn": "lightning_cone",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_energyremnants",
+    "nameEn": "lightning_energyremnants",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_enervating_nova",
+    "nameEn": "lightning_enervating_nova",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_explode_02",
+    "nameEn": "lightning_explode_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_galvanic_field",
+    "nameEn": "lightning_galvanic_field",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_herald_of_thunder",
+    "nameEn": "Herald of Thunder",
+    "nameTw": "閃電之捷",
+    "nameCn": "闪电之捷",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_lightning_conduit",
+    "nameEn": "Lightning Conduit",
+    "nameTw": "導雷",
+    "nameCn": "闪电通道",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_lightning_warp",
+    "nameEn": "Lightning Warp",
+    "nameTw": "閃電傳送",
+    "nameCn": "闪电传送",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_lightningbolt",
+    "nameEn": "lightning_lightningbolt",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_manatempest",
+    "nameEn": "lightning_manatempest",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_orb",
+    "nameEn": "Orb of Storms",
+    "nameTw": "風暴漩渦",
+    "nameCn": "风暴漩涡",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_orb_of_storms",
+    "nameEn": "Orb of Storms",
+    "nameTw": "風暴漩渦",
+    "nameCn": "风暴漩涡",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_sigil_of_power",
+    "nameEn": "lightning_sigil_of_power",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_spark",
+    "nameEn": "Spark",
+    "nameTw": "電球",
+    "nameCn": "电球",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_storm_call",
+    "nameEn": "lightning_storm_call",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_stormbolt_basic",
+    "nameEn": "lightning_stormbolt_basic",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_strike",
+    "nameEn": "lightning_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_strike_02",
+    "nameEn": "lightning_strike_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_tendrils",
+    "nameEn": "lightning_tendrils",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_tendrils_new",
+    "nameEn": "lightning_tendrils_new",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_touch",
+    "nameEn": "lightning_touch",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightning_warp_02",
+    "nameEn": "lightning_warp_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/lightningbow_wirearrow",
+    "nameEn": "lightningbow_wirearrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mace_perfect_strike",
+    "nameEn": "mace_perfect_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mamba_strike",
+    "nameEn": "mamba_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mana_void",
+    "nameEn": "mana_void",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/maneuver_mechanics",
+    "nameEn": "maneuver_mechanics",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mantra_criticalbuff",
+    "nameEn": "mantra_criticalbuff",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mantra_freezingword",
+    "nameEn": "mantra_freezingword",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/masterofelements_wardenelement",
+    "nameEn": "masterofelements_wardenelement",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/masters",
+    "nameEn": "masters",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/melee_trails",
+    "nameEn": "melee_trails",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mercenary_crossbow",
+    "nameEn": "mercenary_crossbow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/metagem_triggers",
+    "nameEn": "metagem_triggers",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/meteor_shower",
+    "nameEn": "meteor_shower",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mine_auras",
+    "nameEn": "mine_auras",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mines_detonation",
+    "nameEn": "mines_detonation",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mini_coldsnap",
+    "nameEn": "mini_coldsnap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/minion_command",
+    "nameEn": "minion_command",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/minion_command_brutewarcry",
+    "nameEn": "minion_command_brutewarcry",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/minion_command_icebind",
+    "nameEn": "minion_command_icebind",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/minion_command_icebomb",
+    "nameEn": "minion_command_icebomb",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/minion_command_rimeshield",
+    "nameEn": "minion_command_rimeshield",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/minion_raging_spirit",
+    "nameEn": "minion_raging_spirit",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mirage_archer",
+    "nameEn": "Mirage Archer",
+    "nameTw": "幻影射手",
+    "nameCn": "幻影射手",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mirage_strike",
+    "nameEn": "mirage_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mobile_misc",
+    "nameEn": "mobile_misc",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/molten_armour",
+    "nameEn": "molten_armour",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/molten_strike",
+    "nameEn": "molten_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_bell",
+    "nameEn": "monk_bell",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_chargeddash",
+    "nameEn": "monk_chargeddash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_chargedjab",
+    "nameEn": "monk_chargedjab",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_energyblades",
+    "nameEn": "monk_energyblades",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_flickerstrike",
+    "nameEn": "monk_flickerstrike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_freezingbackflip",
+    "nameEn": "monk_freezingbackflip",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_galestrike",
+    "nameEn": "monk_galestrike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_glacialcascade",
+    "nameEn": "monk_glacialcascade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_hand_of_chayula",
+    "nameEn": "monk_hand_of_chayula",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_iceambush",
+    "nameEn": "monk_iceambush",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_icespikefield",
+    "nameEn": "monk_icespikefield",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_killingpalm",
+    "nameEn": "monk_killingpalm",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_lightningstrike",
+    "nameEn": "monk_lightningstrike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_lingering_illusion",
+    "nameEn": "monk_lingering_illusion",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_quarterstaffcombo",
+    "nameEn": "monk_quarterstaffcombo",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_shatteringpalm",
+    "nameEn": "monk_shatteringpalm",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_shockingassault",
+    "nameEn": "monk_shockingassault",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_spectral_bells",
+    "nameEn": "monk_spectral_bells",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_stormwave",
+    "nameEn": "monk_stormwave",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_vaultingimpact",
+    "nameEn": "monk_vaultingimpact",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_whirlingassault",
+    "nameEn": "monk_whirlingassault",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/monk_windpalm",
+    "nameEn": "monk_windpalm",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mortar_totem",
+    "nameEn": "mortar_totem",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/mount_rhoa",
+    "nameEn": "mount_rhoa",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/necromancer_detonatedead",
+    "nameEn": "Detonate Dead",
+    "nameTw": "屍體爆破",
+    "nameCn": "爆灵术",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/necromancer_offerings",
+    "nameEn": "necromancer_offerings",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/necromancer_raisezombie",
+    "nameEn": "necromancer_raisezombie",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/necromancer_spectre",
+    "nameEn": "necromancer_spectre",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/nenet_arrow",
+    "nameEn": "nenet_arrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ninja_shotgun",
+    "nameEn": "ninja_shotgun",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ninja_shotgun_ebony",
+    "nameEn": "ninja_shotgun_ebony",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/npc",
+    "nameEn": "npc",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/offering",
+    "nameEn": "offering",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/offering_blood",
+    "nameEn": "offering_blood",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/offering_celestial",
+    "nameEn": "offering_celestial",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/offering_defensive",
+    "nameEn": "offering_defensive",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/offering_offensive",
+    "nameEn": "offering_offensive",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/offering_spirit",
+    "nameEn": "offering_spirit",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/oil_arrow",
+    "nameEn": "oil_arrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/orbs",
+    "nameEn": "orbs",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/pain_suppression",
+    "nameEn": "pain_suppression",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/party_effects",
+    "nameEn": "party_effects",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/phase_run",
+    "nameEn": "phase_run",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/player_auras",
+    "nameEn": "player_auras",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/player_buff_effects",
+    "nameEn": "player_buff_effects",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/player_portal",
+    "nameEn": "player_portal",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/player_resources",
+    "nameEn": "player_resources",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/poison_corpse_cloud",
+    "nameEn": "poison_corpse_cloud",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/poison_plague_bearer",
+    "nameEn": "poison_plague_bearer",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/portal",
+    "nameEn": "portal",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/portal_summon_boss",
+    "nameEn": "portal_summon_boss",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/power_siphon",
+    "nameEn": "power_siphon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/prismatic_rain",
+    "nameEn": "prismatic_rain",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/pulses",
+    "nameEn": "pulses",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/puncture_arrow",
+    "nameEn": "puncture_arrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/punisher",
+    "nameEn": "punisher",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/purge",
+    "nameEn": "purge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/quake_slam",
+    "nameEn": "quake_slam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rage_burst",
+    "nameEn": "rage_burst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rage_slash",
+    "nameEn": "rage_slash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rain_of_arrows",
+    "nameEn": "Rain of Arrows",
+    "nameTw": "箭雨",
+    "nameCn": "箭雨",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rain_of_arrows_anim",
+    "nameEn": "rain_of_arrows_anim",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rain_of_arrows_aoe",
+    "nameEn": "rain_of_arrows_aoe",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rain_of_blade_02",
+    "nameEn": "rain_of_blade_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rain_of_blades",
+    "nameEn": "Rain of Blades",
+    "nameTw": "刀刃之雨",
+    "nameCn": "刀刃之雨",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rain_of_spores",
+    "nameEn": "rain_of_spores",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/raise_skeleton_02",
+    "nameEn": "raise_skeleton_02",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/raise_skeleton_large",
+    "nameEn": "raise_skeleton_large",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/raise_specter",
+    "nameEn": "raise_specter",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/raise_specter_02",
+    "nameEn": "raise_specter_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/raisezombie",
+    "nameEn": "Raise Zombie",
+    "nameTw": "殭屍復甦",
+    "nameCn": "魔卫复苏",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/raisezombie_02",
+    "nameEn": "raisezombie_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rampage",
+    "nameEn": "Rampage",
+    "nameTw": "暴怒",
+    "nameCn": "横冲直撞",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ranger_frostescape",
+    "nameEn": "ranger_frostescape",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rare_kill",
+    "nameEn": "rare_kill",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reave",
+    "nameEn": "reave",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/refract",
+    "nameEn": "refract",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rendingsteel",
+    "nameEn": "rendingsteel",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_activationsurge",
+    "nameEn": "reservation_activationsurge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_alchemistboon",
+    "nameEn": "reservation_alchemistboon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_ammoretrieve",
+    "nameEn": "reservation_ammoretrieve",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_archmage",
+    "nameEn": "reservation_archmage",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_attrition",
+    "nameEn": "reservation_attrition",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_banners",
+    "nameEn": "reservation_banners",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_barkskin",
+    "nameEn": "reservation_barkskin",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_blink",
+    "nameEn": "reservation_blink",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_bloodrage",
+    "nameEn": "reservation_bloodrage",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_briarpatch",
+    "nameEn": "reservation_briarpatch",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_chargemastery",
+    "nameEn": "reservation_chargemastery",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_convalescence",
+    "nameEn": "reservation_convalescence",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_elementalconflux",
+    "nameEn": "reservation_elementalconflux",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_ghost_dance",
+    "nameEn": "reservation_ghost_dance",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_grimfeast",
+    "nameEn": "reservation_grimfeast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_herald_of_blood",
+    "nameEn": "reservation_herald_of_blood",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_heraldagony",
+    "nameEn": "reservation_heraldagony",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_invocations",
+    "nameEn": "reservation_invocations",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_lingering_mirage",
+    "nameEn": "reservation_lingering_mirage",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_locustswarm",
+    "nameEn": "reservation_locustswarm",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_manasustainedbarrier",
+    "nameEn": "reservation_manasustainedbarrier",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_scavengedplate",
+    "nameEn": "reservation_scavengedplate",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_timeofneed",
+    "nameEn": "reservation_timeofneed",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_wardingsteel",
+    "nameEn": "reservation_wardingsteel",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_wildbeast",
+    "nameEn": "reservation_wildbeast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/reservation_winddance",
+    "nameEn": "reservation_winddance",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ri_fire",
+    "nameEn": "ri_fire",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/ri_fire_white",
+    "nameEn": "ri_fire_white",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/runic_mortar",
+    "nameEn": "runic_mortar",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/rupturing_strike",
+    "nameEn": "rupturing_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sanctify",
+    "nameEn": "sanctify",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sand_explode",
+    "nameEn": "sand_explode",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sands_of_silk_blink",
+    "nameEn": "sands_of_silk_blink",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sandspitterprojectile",
+    "nameEn": "sandspitterprojectile",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sandstorm_swipe",
+    "nameEn": "sandstorm_swipe",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sceptre_wrath",
+    "nameEn": "sceptre_wrath",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/secret_blade",
+    "nameEn": "secret_blade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/serles_masterwork",
+    "nameEn": "serles_masterwork",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shadow_blades",
+    "nameEn": "shadow_blades",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shapers_presence",
+    "nameEn": "shapers_presence",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shapeshift",
+    "nameEn": "shapeshift",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shatter",
+    "nameEn": "shatter",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shattering_mine",
+    "nameEn": "shattering_mine",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shattering_steel_02",
+    "nameEn": "shattering_steel_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shattering_steel_temple",
+    "nameEn": "shattering_steel_temple",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_charge",
+    "nameEn": "Shield Charge",
+    "nameTw": "重盾衝鋒",
+    "nameCn": "重盾冲锋",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_charge_002",
+    "nameEn": "shield_charge_002",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_charge_003",
+    "nameEn": "shield_charge_003",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_igneous_shield",
+    "nameEn": "shield_igneous_shield",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_parry",
+    "nameEn": "shield_parry",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_shield_charge",
+    "nameEn": "shield_shield_charge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_shieldbash",
+    "nameEn": "shield_shieldbash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shield_waves",
+    "nameEn": "shield_waves",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shock_lightningbolt",
+    "nameEn": "shock_lightningbolt",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shock_nova",
+    "nameEn": "shock_nova",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/shock_nova_accurate",
+    "nameEn": "shock_nova_accurate",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shock_plasmacharge",
+    "nameEn": "shock_plasmacharge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shockwave_slam",
+    "nameEn": "shockwave_slam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shockwave_slam_02",
+    "nameEn": "shockwave_slam_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shockwave_slam_03",
+    "nameEn": "shockwave_slam_03",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shotgun_totem",
+    "nameEn": "shotgun_totem",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/shrapnel_shot",
+    "nameEn": "shrapnel_shot",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/siphon",
+    "nameEn": "siphon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/skeletal_chains",
+    "nameEn": "skeletal_chains",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/skill_charges",
+    "nameEn": "skill_charges",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/skill_infusion",
+    "nameEn": "skill_infusion",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/skitterbots_fx",
+    "nameEn": "skitterbots_fx",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/slam_channelslam",
+    "nameEn": "slam_channelslam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/slam_doubleslam",
+    "nameEn": "slam_doubleslam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/slam_leap",
+    "nameEn": "slam_leap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/slam_support",
+    "nameEn": "slam_support",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/slam_volcanicfissure",
+    "nameEn": "slam_volcanicfissure",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/slither",
+    "nameEn": "slither",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/smite",
+    "nameEn": "smite",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/snapping_adder",
+    "nameEn": "snapping_adder",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/snipe",
+    "nameEn": "Snipe",
+    "nameTw": "狙擊",
+    "nameCn": "狙击",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/soul_link",
+    "nameEn": "soul_link",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/soul_siphon",
+    "nameEn": "soul_siphon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/soul_siphon_shoot",
+    "nameEn": "soul_siphon_shoot",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_backstep",
+    "nameEn": "spear_backstep",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_blazinglance",
+    "nameEn": "spear_blazinglance",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_bloodhunt",
+    "nameEn": "spear_bloodhunt",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_dash",
+    "nameEn": "spear_dash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_discharge",
+    "nameEn": "spear_discharge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_disengage",
+    "nameEn": "spear_disengage",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_extract_elements",
+    "nameEn": "spear_extract_elements",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_firewake",
+    "nameEn": "spear_firewake",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_frenzystab",
+    "nameEn": "spear_frenzystab",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_frost_whirl",
+    "nameEn": "spear_frost_whirl",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_glaciallance",
+    "nameEn": "spear_glaciallance",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_guarded",
+    "nameEn": "spear_guarded",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_icespear",
+    "nameEn": "spear_icespear",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_infusion",
+    "nameEn": "spear_infusion",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_instilling_strike",
+    "nameEn": "spear_instilling_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_lightburst",
+    "nameEn": "spear_lightburst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_lightningspear",
+    "nameEn": "spear_lightningspear",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_mine",
+    "nameEn": "spear_mine",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_overchargedspear",
+    "nameEn": "spear_overchargedspear",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_perfectcombo",
+    "nameEn": "spear_perfectcombo",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_rapidassault",
+    "nameEn": "spear_rapidassault",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_serpentstrike",
+    "nameEn": "spear_serpentstrike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_shrapnel",
+    "nameEn": "spear_shrapnel",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_solarisspear",
+    "nameEn": "spear_solarisspear",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_spearfield",
+    "nameEn": "spear_spearfield",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_tamebeast",
+    "nameEn": "spear_tamebeast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_thunderousleap",
+    "nameEn": "spear_thunderousleap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_tornadoes",
+    "nameEn": "spear_tornadoes",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_wall",
+    "nameEn": "spear_wall",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_whirlingslash",
+    "nameEn": "spear_whirlingslash",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_whirlwind",
+    "nameEn": "spear_whirlwind",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_wind_spear",
+    "nameEn": "spear_wind_spear",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_wind_vortex",
+    "nameEn": "spear_wind_vortex",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spear_windstorm_lance",
+    "nameEn": "spear_windstorm_lance",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spectral_armour",
+    "nameEn": "spectral_armour",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spectral_hammer",
+    "nameEn": "spectral_hammer",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spectral_shield_throw",
+    "nameEn": "spectral_shield_throw",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spectral_spinning_weapon",
+    "nameEn": "spectral_spinning_weapon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spectral_weapon_throw",
+    "nameEn": "spectral_weapon_throw",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spell_surges",
+    "nameEn": "spell_surges",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spell_unleash",
+    "nameEn": "Unleash",
+    "nameTw": "釋放",
+    "nameCn": "释出",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spellslinger",
+    "nameEn": "spellslinger",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/spike_slam",
+    "nameEn": "spike_slam",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/split_arrow",
+    "nameEn": "split_arrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/split_arrow_02",
+    "nameEn": "split_arrow_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sprint",
+    "nameEn": "sprint",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/staff_darkpact",
+    "nameEn": "staff_darkpact",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/staff_feastofflesh",
+    "nameEn": "staff_feastofflesh",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/static_strike",
+    "nameEn": "static_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/static_strike_02",
+    "nameEn": "static_strike_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/static_tether",
+    "nameEn": "static_tether",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/status_ailments",
+    "nameEn": "status_ailments",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/steel_impact",
+    "nameEn": "steel_impact",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/steel_shard",
+    "nameEn": "steel_shard",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_barrier",
+    "nameEn": "storm_barrier",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_blade",
+    "nameEn": "storm_blade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_burst",
+    "nameEn": "storm_burst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_burst_new",
+    "nameEn": "storm_burst_new",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_call",
+    "nameEn": "storm_call",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_call_02",
+    "nameEn": "storm_call_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_call_atziri",
+    "nameEn": "storm_call_atziri",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/storm_cloud",
+    "nameEn": "storm_cloud",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/stygian_conviction",
+    "nameEn": "stygian_conviction",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/stygianbonegolem",
+    "nameEn": "stygianbonegolem",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/stygianpuncture",
+    "nameEn": "stygianpuncture",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/summon_phantasm_onkill",
+    "nameEn": "summon_phantasm_onkill",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/summon_relic",
+    "nameEn": "summon_relic",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/summon_spider_arakaalisfang",
+    "nameEn": "summon_spider_arakaalisfang",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/summoned_reaper",
+    "nameEn": "summoned_reaper",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sunprismblight",
+    "nameEn": "sunprismblight",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/supports",
+    "nameEn": "supports",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/surge",
+    "nameEn": "surge",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/surge_v02",
+    "nameEn": "surge_v02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/surge_v03",
+    "nameEn": "surge_v03",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sweep",
+    "nameEn": "sweep",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sweep_02",
+    "nameEn": "sweep_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sword_flameblade",
+    "nameEn": "sword_flameblade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/sword_plungingblade",
+    "nameEn": "sword_plungingblade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/target_ground",
+    "nameEn": "target_ground",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/teleshot",
+    "nameEn": "teleshot",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/tempest_shield",
+    "nameEn": "tempest_shield",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/tornado_shot",
+    "nameEn": "Tornado Shot",
+    "nameTw": "龍捲射擊",
+    "nameCn": "龙卷射击",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/tornado_shot_02",
+    "nameEn": "tornado_shot_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/tornado_shot_crystal",
+    "nameEn": "tornado_shot_crystal",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/tornado_spell",
+    "nameEn": "tornado_spell",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/totems",
+    "nameEn": "totems",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/towering_shadow",
+    "nameEn": "towering_shadow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/transcendency_classes",
+    "nameEn": "transcendency_classes",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/trap_02",
+    "nameEn": "trap_02",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/traps",
+    "nameEn": "traps",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/trauma_strike",
+    "nameEn": "trauma_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/triggered_volcanic_eruption",
+    "nameEn": "triggered_volcanic_eruption",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/unblockable_marker",
+    "nameEn": "unblockable_marker",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/undead_summon_skeletons",
+    "nameEn": "undead_summon_skeletons",
+    "common": true
+  },
+  {
+    "dir": "metadata/effects/spells/upgrade",
+    "nameEn": "upgrade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/vaal_skills",
+    "nameEn": "vaal_skills",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/vaal_venomgyre",
+    "nameEn": "vaal_venomgyre",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/vaalorbvoidsphere",
+    "nameEn": "vaalorbvoidsphere",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/vampiric_icon",
+    "nameEn": "vampiric_icon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/viper_strike",
+    "nameEn": "viper_strike",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/virulent_arrow",
+    "nameEn": "virulent_arrow",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/void_burst",
+    "nameEn": "void_burst",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/volatile_dead_chaos",
+    "nameEn": "volatile_dead_chaos",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/volley",
+    "nameEn": "volley",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wand_boneblast",
+    "nameEn": "wand_boneblast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wand_ember_bolt",
+    "nameEn": "wand_ember_bolt",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wand_manadrain",
+    "nameEn": "wand_manadrain",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wand_power_siphon",
+    "nameEn": "wand_power_siphon",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wand_wither",
+    "nameEn": "wand_wither",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warbanner",
+    "nameEn": "warbanner",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warcries",
+    "nameEn": "warcries",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warcry_ancestral",
+    "nameEn": "warcry_ancestral",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warcry_ferocious",
+    "nameEn": "warcry_ferocious",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warcry_infernal",
+    "nameEn": "warcry_infernal",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warcry_new",
+    "nameEn": "warcry_new",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warcry_seismic",
+    "nameEn": "warcry_seismic",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warcry_shielding",
+    "nameEn": "warcry_shielding",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_barricade",
+    "nameEn": "warrior_barricade",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_earthshatter",
+    "nameEn": "warrior_earthshatter",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_forgehammer",
+    "nameEn": "warrior_forgehammer",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_hammerfall",
+    "nameEn": "warrior_hammerfall",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_jaggedshockwave",
+    "nameEn": "warrior_jaggedshockwave",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_molten_blast",
+    "nameEn": "warrior_molten_blast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_shockwave_totem",
+    "nameEn": "warrior_shockwave_totem",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_stampede",
+    "nameEn": "warrior_stampede",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_totems",
+    "nameEn": "warrior_totems",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/warrior_volcanic_fissure",
+    "nameEn": "warrior_volcanic_fissure",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wave",
+    "nameEn": "wave",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/weapon_hit_fx",
+    "nameEn": "weapon_hit_fx",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/weapon_supports",
+    "nameEn": "weapon_supports",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/werewolf_crossclaws",
+    "nameEn": "werewolf_crossclaws",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/werewolf_frozenclaws",
+    "nameEn": "werewolf_frozenclaws",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/werewolf_icebreaker",
+    "nameEn": "werewolf_icebreaker",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/werewolf_lunarblessing",
+    "nameEn": "werewolf_lunarblessing",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/werewolf_warcry",
+    "nameEn": "werewolf_warcry",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/werewolf_wildleap",
+    "nameEn": "werewolf_wildleap",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/whirlwind",
+    "nameEn": "whirlwind",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/windwhip_cast",
+    "nameEn": "windwhip_cast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/witch_detonate_dead",
+    "nameEn": "witch_detonate_dead",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wither",
+    "nameEn": "wither",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wyvern_devour",
+    "nameEn": "wyvern_devour",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wyvern_electricspit",
+    "nameEn": "wyvern_electricspit",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wyvern_flamebreath",
+    "nameEn": "wyvern_flamebreath",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wyvern_wingblast",
+    "nameEn": "wyvern_wingblast",
+    "common": false
+  },
+  {
+    "dir": "metadata/effects/spells/wyvern_wingcleave",
+    "nameEn": "wyvern_wingcleave",
+    "common": false
+  }
+]
