@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Select } from '../components/Select'
 import { lexicon } from '../lexicon'
-import type { AppSettings, AuthStatus, GameClientKind, GamePathCandidate } from '@shared/auth'
+import type { AppSettings, AuthStatus, GameClientKind, GameClientLang, GamePathCandidate } from '@shared/auth'
 import { useT } from '../i18n'
 
 /** 官方网站登录卡：网页登录抓 cookie，解锁需登录的功能（weight 词缀逻辑、更高限流配额） */
@@ -183,6 +183,40 @@ function GameClientCard({
             </div>
           </>
         )}
+
+        {/* 默认联盟（原「语言与默认联盟」卡迁入，限 poe2 联盟） */}
+        <div className="field-row">
+          <label>{t('settings.game.defaultLeague')}</label>
+          <Select
+            className="select"
+            ariaLabel={t('settings.game.defaultLeague')}
+            value={settings.defaultLeague}
+            onChange={(v) => onSaveSettings({ ...settings, defaultLeague: v })}
+            options={lexicon.leagues.filter((l) => l.realm === 'poe2').map((l) => ({ value: l.id, label: l.text }))}
+          />
+        </div>
+        {/* 客户端语言：玩家游戏内使用的文本语言，供汉化补丁 / 特效模块定位语言数据目录；label 用语言原生名，不走 i18n */}
+        <div className="field-row">
+          <label>{t('settings.game.clientLang')}</label>
+          <Select
+            className="select"
+            ariaLabel={t('settings.game.clientLang')}
+            value={settings.clientLang}
+            onChange={(v) => onSaveSettings({ ...settings, clientLang: v as GameClientLang })}
+            options={[
+              { value: 'english', label: 'English' },
+              { value: 'french', label: 'Français' },
+              { value: 'german', label: 'Deutsch' },
+              { value: 'spanish', label: 'Español' },
+              { value: 'japanese', label: '日本語' },
+              { value: 'korean', label: '한국어' },
+              { value: 'portuguese', label: 'Português' },
+              { value: 'russian', label: 'Русский' },
+              { value: 'thai', label: 'ไทย' },
+              { value: 'traditional chinese', label: '繁體中文' },
+            ]}
+          />
+        </div>
       </div>
     </section>
   )
@@ -239,16 +273,6 @@ export function SettingsView({
             />
           </div>
           <div className="field-row">
-            <label>{t('settings.lang.defaultLeague')}</label>
-            <Select
-              className="select"
-              ariaLabel={t('settings.lang.defaultLeague')}
-              value={settings.defaultLeague}
-              onChange={(v) => onSaveSettings({ ...settings, defaultLeague: v })}
-              options={lexicon.leagues.filter((l) => l.realm === 'poe2').map((l) => ({ value: l.id, label: l.text }))}
-            />
-          </div>
-          <div className="field-row">
             <label>{t('settings.lang.translator')}</label>
             <Select
               className="select"
@@ -261,13 +285,7 @@ export function SettingsView({
               ]}
             />
           </div>
-        </div>
-      </section>
-
-      <section className="settings-card">
-        <h3>{t('settings.prices.title')}</h3>
-        <p>{t('settings.prices.desc')}</p>
-        <div className="setting-form">
+          {/* 后台自动同步物价（原独立「实时物价」卡迁入，放在公告翻译器之后） */}
           <label className="toggle-row">
             <input
               type="checkbox"

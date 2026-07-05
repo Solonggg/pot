@@ -10,6 +10,19 @@ export type TranslatorTool = 'claude' | 'codex'
 /** 游戏客户端类型：steam=Steam 版 / standalone=官方独立客户端 / unknown=未识别 */
 export type GameClientKind = 'steam' | 'standalone' | 'unknown'
 
+/** 游戏客户端文本语言（值用游戏数据目录风格的小写标识，供汉化补丁 / 特效模块定位语言数据目录，如 data/balance/traditional chinese/） */
+export type GameClientLang =
+  | 'english'
+  | 'french'
+  | 'german'
+  | 'spanish'
+  | 'japanese'
+  | 'korean'
+  | 'portuguese'
+  | 'russian'
+  | 'thai'
+  | 'traditional chinese'
+
 /** 游戏路径探测候选 */
 export interface GamePathCandidate {
   /** 游戏安装目录（含 PathOfExile.exe 的目录） */
@@ -30,6 +43,8 @@ export interface AppSettings {
   gamePath: string
   /** 游戏客户端类型（未设置时为 unknown） */
   gameClient: GameClientKind
+  /** 游戏客户端文本语言（游戏内选择的语言，供汉化补丁等定位语言数据目录），默认繁体中文 */
+  clientLang: GameClientLang
   /** 汉化三开关持久化（缺省视为全关，见 gamefiles 默认值） */
   l10nOptions?: import('./gamefiles').L10nOptions
   /** 特效开关集合持久化 */

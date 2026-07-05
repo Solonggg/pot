@@ -14,7 +14,8 @@ const DEFAULTS: AppSettings = {
   translator: 'claude',
   autoSyncPrices: true,
   gamePath: '',
-  gameClient: 'unknown'
+  gameClient: 'unknown',
+  clientLang: 'traditional chinese'
 }
 
 export function loadSettings(): AppSettings {
