@@ -262,12 +262,4 @@ body.darwin .brand-glyph { display: none; }
 .history-meta { margin-top: 3px; color: var(--faint); font-size: 11px; }
 .history-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 
-/* 预留模块占位 */
-.planned-layout { padding: 14px 22px 18px; max-width: 720px; }
-.planned-intro { color: var(--fg-2); font-size: 13px; line-height: 1.7; margin: 0 0 12px; }
-.planned-features { margin: 0 0 14px; padding-left: 4px; list-style: none; display: grid; gap: 7px; }
-.planned-features li { display: grid; grid-template-columns: 14px 1fr; gap: 8px; color: var(--fg-2); font-size: 13px; }
-.planned-features li::before { content: ''; width: 5px; height: 5px; margin-top: 7px; background: var(--gold-dim); transform: rotate(45deg); }
-.planned-risk { padding: 10px 12px; border: 1px solid var(--warn); border-radius: 3px; background: rgba(192, 138, 62, 0.07); color: var(--warn); font-size: 12px; line-height: 1.6; margin-bottom: 14px; }
-.planned-state { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
 .state-tag { border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 1px 7px; font-size: 11px; letter-spacing: 0.06em; }

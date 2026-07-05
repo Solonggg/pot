@@ -6,7 +6,8 @@ import { HistoryView } from './views/HistoryView'
 import { LexiconView } from './views/LexiconView'
 import { PatchesView } from './views/PatchesView'
 import { PricesView } from './views/PricesView'
-import { PlannedView } from './views/PlannedView'
+import { L10nView } from './views/L10nView'
+import { FxView } from './views/FxView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
 import { ModsView } from './views/ModsView'
@@ -30,6 +31,7 @@ import './styles/regex-tool.css'
 import './styles/mods.css'
 import './styles/atlas.css'
 import './styles/craftsim.css'
+import './styles/gamefiles.css'
 
 /** 视图标题移至 i18n：view.<key>.title（侧栏导航用）；副标题与视图头已于 2026-07-05 移除 */
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列） */
@@ -268,8 +270,8 @@ export default function App(): JSX.Element {
             />
           )}
           {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}
-          {view === 'l10n' && <PlannedView moduleKey="l10n" />}
-          {view === 'fx' && <PlannedView moduleKey="fx" />}
+          {view === 'l10n' && <L10nView settings={s.settings} onSaveSettings={s.saveSettings} />}
+          {view === 'fx' && <FxView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'lexicon' && <LexiconView overrides={s.overrides} onSave={s.saveOverride} onRemove={s.removeOverride} />}
         </section>
         <PurchaseDrawer lang={lang} item={s.buyItem} open={!!s.buyItem} onClose={() => s.setBuyItem(null)} />

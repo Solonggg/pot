@@ -1,0 +1,80 @@
+/**
+ * 汉化补丁 / 特效屏蔽两页共享的状态卡：
+ *   状态徽标（未应用 / 已应用@时间 / 游戏已更新）+ 游戏路径 + 外来补丁提示 + 游戏运行中警示。
+ * 纯展示组件：数据由父视图注入，无自身 IPC。
+ * 金色纪律：状态徽标不用饱和红绿蓝，游戏更新/运行中用暖橙 --warn，正常用金色边线。
+ * author: wangjie
+ */
+import type { GamePatchStatus } from '@shared/gamefiles'
+import { useT } from '../i18n'
+
+/** 本地时间显示（应用时间 ISO → 本地可读串）。 */
+function fmtTime(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  return d.toLocaleString()
+}
+
+export function GamePatchStatusCard({ status }: { status: GamePatchStatus | null }): JSX.Element {
+  const t = useT()
+
+  if (!status) {
+    return (
+      <section className="settings-card gp-status">
+        <div className="gp-status-line">{t('gamefiles.status.loading')}</div>
+      </section>
+    )
+  }
+
+  // 状态徽标文案 + 语气类名（gold=正常 / warn=需注意）。
+  const stateText =
+    status.state === 'patched'
+      ? t('gamefiles.state.patched')
+      : status.state === 'game-updated'
+        ? t('gamefiles.state.gameUpdated')
+        : t('gamefiles.state.unpatched')
+  const stateTone = status.state === 'game-updated' ? 'warn' : status.state === 'patched' ? 'on' : ''
+
+  return (
+    <section className="settings-card gp-status">
+      <div className="gp-status-head">
+        <span className={`gp-badge ${stateTone}`}>
+          <i className="state-dot" />
+          {stateText}
+        </span>
+        {status.state === 'patched' && status.appliedAt && (
+          <span className="gp-status-time">{t('gamefiles.status.appliedAt', { time: fmtTime(status.appliedAt) })}</span>
+        )}
+      </div>
+
+      {status.hasGamePath ? (
+        <div className="gp-status-path" title={status.gamePath}>
+          <span className="gp-status-label">{t('gamefiles.status.gamePath')}</span>
+          <span className="gp-status-value">{status.gamePath}</span>
+        </div>
+      ) : (
+        <div className="gp-status-warn">{t('gamefiles.status.noGamePath')}</div>
+      )}
+
+      {status.hasGamePath && (
+        <div className="gp-status-path">
+          <span className="gp-status-label">{t('gamefiles.status.indexHash')}</span>
+          <span className="gp-status-value mono">{status.indexHashShort || '—'}</span>
+        </div>
+      )}
+
+      {status.state === 'game-updated' && (
+        <div className="gp-status-warn">{t('gamefiles.status.gameUpdatedHint')}</div>
+      )}
+
+      {status.foreignPatch && (
+        <div className="gp-status-warn">
+          {t('gamefiles.status.foreignPatch')}
+          <span className="gp-status-foreign">{status.foreignPatchFiles.slice(0, 4).join(', ')}</span>
+        </div>
+      )}
+
+      {status.gameRunning && <div className="gp-status-warn strong">{t('gamefiles.status.gameRunning')}</div>}
+    </section>
+  )
+}

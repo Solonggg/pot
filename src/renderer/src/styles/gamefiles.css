@@ -1,0 +1,244 @@
+/* 汉化补丁 / 特效屏蔽两页样式。金色纪律：状态/开关文字不用饱和红绿蓝，警示用暖橙 --warn。 */
+
+.gp-layout {
+  min-height: 100%;
+  padding: 14px 22px 18px;
+  display: grid;
+  grid-template-columns: minmax(380px, 520px);
+  gap: 14px;
+  align-content: start;
+  justify-content: center;
+}
+.gp-layout.wide {
+  grid-template-columns: minmax(380px, 520px) minmax(360px, 1fr);
+  justify-content: stretch;
+}
+
+/* ---- 状态卡 ---- */
+.gp-status-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.gp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--gold-line);
+  border-radius: 2px;
+  color: var(--fg-2);
+  padding: 2px 9px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.gp-badge .state-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.gp-badge.on {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+}
+.gp-badge.on .state-dot {
+  background: var(--success);
+}
+.gp-badge.warn {
+  color: var(--warn);
+  border-color: var(--warn);
+}
+.gp-badge.warn .state-dot {
+  background: var(--warn);
+}
+.gp-status-time {
+  color: var(--muted);
+  font-size: 12px;
+}
+.gp-status-path {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 12px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+.gp-status-label {
+  color: var(--muted);
+  flex: 0 0 auto;
+}
+.gp-status-value {
+  color: var(--fg-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gp-status-value.mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+.gp-status-warn {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--warn);
+  line-height: 1.5;
+}
+.gp-status-warn.strong {
+  font-weight: 600;
+}
+.gp-status-foreign {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+  word-break: break-all;
+}
+.gp-status-line {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* ---- 开关组 ---- */
+.gp-toggles {
+  display: grid;
+  gap: 12px;
+}
+.gp-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.gp-card-head h3 {
+  margin: 0;
+  font: 600 16px var(--font-display);
+  letter-spacing: 0.04em;
+  color: var(--fg);
+}
+.btn.sm {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.gp-note {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  background: var(--surface-2);
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ---- 操作区 + 进度 ---- */
+.gp-actions {
+  margin-top: 14px;
+}
+.gp-buttons {
+  display: flex;
+  gap: 10px;
+}
+.gp-progress {
+  margin-top: 12px;
+}
+.gp-progress-stages {
+  display: flex;
+  gap: 6px;
+}
+.gp-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.gp-stage-dot {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.gp-stage.active .gp-stage-dot {
+  background: var(--gold-gradient);
+}
+.gp-stage.active .gp-stage-name {
+  color: var(--gold);
+}
+.gp-stage.done .gp-stage-dot {
+  background: var(--gold-dim);
+}
+.gp-stage.done .gp-stage-name {
+  color: var(--fg-2);
+}
+.gp-result {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.gp-result.warn {
+  color: var(--warn);
+}
+.gp-result.ok {
+  color: var(--fg-2);
+}
+
+/* ---- 技能定向屏蔽 ---- */
+.gp-skills-card .input {
+  width: 100%;
+  margin: 4px 0 10px;
+}
+.gp-skill-list {
+  max-height: 420px;
+  overflow-y: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+}
+.gp-skill-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--fg-2);
+}
+.gp-skill-item:last-child {
+  border-bottom: none;
+}
+.gp-skill-item:hover {
+  background: var(--surface-hover);
+}
+.gp-skill-item.on {
+  color: var(--fg);
+}
+.gp-skill-item input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.gp-skill-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gp-skill-tag {
+  flex: 0 0 auto;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  border: 1px solid var(--gold-line);
+  border-radius: 2px;
+  padding: 0 5px;
+}
+.gp-skill-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}

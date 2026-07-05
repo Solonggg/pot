@@ -70,6 +70,17 @@ const api: PotApi = {
     list: () => ipcRenderer.invoke(IPC.historyList),
     add: (entry) => ipcRenderer.invoke(IPC.historyAdd, entry),
     remove: (id: string) => ipcRenderer.invoke(IPC.historyRemove, id)
+  },
+  gamefiles: {
+    status: () => ipcRenderer.invoke(IPC.gamefilesStatus),
+    apply: (req) => ipcRenderer.invoke(IPC.gamefilesApply, req),
+    restore: () => ipcRenderer.invoke(IPC.gamefilesRestore),
+    fxSkills: () => ipcRenderer.invoke(IPC.gamefilesFxSkills),
+    onProgress: (cb) => {
+      const handler = (_e: unknown, ev: unknown): void => cb(ev as never)
+      ipcRenderer.on(IPC.gamefilesProgress, handler)
+      return () => ipcRenderer.removeListener(IPC.gamefilesProgress, handler)
+    }
   }
 }
 

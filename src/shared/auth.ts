@@ -30,6 +30,12 @@ export interface AppSettings {
   gamePath: string
   /** 游戏客户端类型（未设置时为 unknown） */
   gameClient: GameClientKind
+  /** 汉化三开关持久化（缺省视为全关，见 gamefiles 默认值） */
+  l10nOptions?: import('./gamefiles').L10nOptions
+  /** 特效开关集合持久化 */
+  fxOptions?: import('./gamefiles').FxOptions
+  /** 定向屏蔽技能目录持久化 */
+  fxSkills?: string[]
 }
 
 /** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */

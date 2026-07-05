@@ -45,7 +45,7 @@ export function deriveState(
 }
 
 /** 在备份根下找与当前游戏路径匹配、且 index 备份存在的最新备份目录。 */
-function findActiveBackup(
+export function findActiveBackup(
   userDataDir: string,
   gamePath: string
 ): { dir: string; meta: BackupMeta } | null {

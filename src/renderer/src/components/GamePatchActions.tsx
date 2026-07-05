@@ -1,0 +1,84 @@
+/**
+ * 汉化 / 特效两页共享的操作区：应用（四阶段进度条）+ 还原 + 结果/错误提示。
+ * 金色纪律：进度条用金色渐变，错误用暖橙 --warn（非饱和红）。
+ * author: wangjie
+ */
+import type { GamePatchResult, ProgressEvent, ProgressStage } from '@shared/gamefiles'
+import { useT } from '../i18n'
+
+/** 错误码 → i18n key。 */
+function errorKey(code: GamePatchResult['errorCode']): string {
+  switch (code) {
+    case 'game-running':
+      return 'gamefiles.error.gameRunning'
+    case 'no-game-path':
+      return 'gamefiles.error.noGamePath'
+    case 'nothing-to-apply':
+      return 'gamefiles.error.nothingToApply'
+    default:
+      return 'gamefiles.error.failed'
+  }
+}
+
+export function GamePatchActions({
+  disabled,
+  busy,
+  progress,
+  stages,
+  result,
+  canRestore,
+  onApply,
+  onRestore
+}: {
+  disabled: boolean
+  busy: boolean
+  progress: ProgressEvent | null
+  stages: ProgressStage[]
+  result: GamePatchResult | null
+  canRestore: boolean
+  onApply(): void
+  onRestore(): void
+}): JSX.Element {
+  const t = useT()
+  const activeIdx = progress ? stages.indexOf(progress.stage) : -1
+
+  return (
+    <div className="gp-actions">
+      <div className="gp-buttons">
+        <button className="btn primary" disabled={disabled} onClick={onApply}>
+          {busy ? t('gamefiles.applying') : t('gamefiles.apply')}
+        </button>
+        <button className="btn ghost" disabled={busy || !canRestore} onClick={onRestore}>
+          {t('gamefiles.restore')}
+        </button>
+      </div>
+
+      {progress && (
+        <div className="gp-progress" role="progressbar" aria-label={t('gamefiles.progress.label')}>
+          <div className="gp-progress-stages">
+            {stages.map((st, i) => (
+              <div
+                key={st}
+                className={`gp-stage ${i < activeIdx ? 'done' : i === activeIdx ? 'active' : ''}`}
+              >
+                <span className="gp-stage-dot" />
+                <span className="gp-stage-name">{t(`gamefiles.stage.${st}`)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {!busy && result && !result.ok && (
+        <div className="gp-result warn">{t(errorKey(result.errorCode))}</div>
+      )}
+      {!busy && result && result.ok && (
+        <div className="gp-result ok">
+          {result.replaced && result.replaced > 0
+            ? t('gamefiles.result.applied', { n: result.replaced })
+            : t('gamefiles.result.done')}
+        </div>
+      )}
+    </div>
+  )
+}

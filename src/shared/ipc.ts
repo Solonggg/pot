@@ -44,7 +44,12 @@ export const IPC = {
   historyRemove: 'history:remove',
   authLogin: 'auth:login',
   authStatus: 'auth:status',
-  authLogout: 'auth:logout'
+  authLogout: 'auth:logout',
+  gamefilesStatus: 'gamefiles:status',
+  gamefilesApply: 'gamefiles:apply',
+  gamefilesRestore: 'gamefiles:restore',
+  gamefilesFxSkills: 'gamefiles:fxSkills',
+  gamefilesProgress: 'gamefiles:progress'
 } as const
 
 import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
@@ -57,6 +62,13 @@ import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from '
 import type { HistoryEntry } from './history'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 import type { GameData } from './gamedb/types'
+import type {
+  ApplyRequest,
+  FxSkillEntry,
+  GamePatchResult,
+  GamePatchStatus,
+  ProgressEvent
+} from './gamefiles'
 
 /** preload 暴露给 renderer 的 API 形状 */
 export interface PotApi {
@@ -131,5 +143,16 @@ export interface PotApi {
     list(): Promise<HistoryEntry[]>
     add(entry: { league: string; payload: import('./trade').SearchPayload; summary: string }): Promise<HistoryEntry>
     remove(id: string): Promise<void>
+  }
+  /** 汉化补丁 + 特效屏蔽（一次写回；进度经 onProgress 推送） */
+  gamefiles: {
+    status(): Promise<GamePatchStatus>
+    /** 汉化 + 特效合并为一次写回 */
+    apply(req: ApplyRequest): Promise<GamePatchResult>
+    restore(): Promise<GamePatchResult>
+    /** 读 fx-skills.json（技能定向屏蔽列表） */
+    fxSkills(): Promise<FxSkillEntry[]>
+    /** 订阅应用进度（四阶段），返回取消订阅函数 */
+    onProgress(cb: (ev: ProgressEvent) => void): () => void
   }
 }
