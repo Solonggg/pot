@@ -1,0 +1,4 @@
+# 静态链接 CRT，产出无需 VC++ 运行库的独立 exe（ooz 为 C++，默认会拉 MSVCP140/VCRUNTIME140）。
+# author: wangjie
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

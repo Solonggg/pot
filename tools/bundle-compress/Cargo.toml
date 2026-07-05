@@ -1,0 +1,28 @@
+[package]
+name = "pot-bundle"
+version = "0.1.0"
+edition = "2021"
+authors = ["wangjie"]
+description = "PoE2 Bundles2 写回 sidecar：list / extract / apply（JSON in/out）"
+publish = false
+
+[[bin]]
+name = "pot-bundle"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0"
+byteorder = "1.5"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tempfile = "3"
+rayon = "1"
+
+[build-dependencies]
+cc = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
