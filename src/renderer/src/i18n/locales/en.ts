@@ -593,6 +593,22 @@ const en: Record<string, string> = {
   'atlas.outputEmpty': 'Add modifiers to generate',
   'atlas.save': 'Save strategy',
   'atlas.update': 'Update strategy',
+  // —— v2: eight-mechanic strategy page ——
+  'atlas.kind.relic': 'Relics',
+  'atlas.mechanicsLabel': 'Atlas mechanics',
+  'atlas.noData': 'Atlas strategy data not loaded — please restart the app.',
+  'atlas.presetsTitle': 'Recommended setups',
+  'atlas.applyToCustom': 'Apply to custom',
+  'atlas.genRegex': 'Generate filter regex',
+  'atlas.jumpMarket': 'Search market',
+  'atlas.unlinked': 'not linked',
+  'atlas.passivesTitle': 'Key passive nodes',
+  'atlas.community': 'community-curated',
+  'atlas.passive.must': 'Must',
+  'atlas.passive.good': 'Good',
+  'atlas.passive.avoid': 'Avoid',
+  'atlas.guideTitle': 'Mechanic guide',
+  'atlas.noTablet': 'This mechanic has no tablet/relic affixes — see the guide on the left.',
 
   // —— Planned modules ——
   'planned.title': 'Module roadmap',

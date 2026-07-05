@@ -17,7 +17,8 @@
     "dist:win": "npm run check:data && electron-vite build && electron-builder --win --x64 --dir && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/apply-win-icon.ps1",
     "dist": "npm run check:data && electron-vite build && electron-builder --mac --win",
     "pipeline:lexicon": "node pipeline/build-lexicon/index.mjs",
-    "pipeline:craft": "node pipeline/build-craft/index.mjs"
+    "pipeline:craft": "node pipeline/build-craft/index.mjs",
+    "pipeline:atlas": "node pipeline/build-atlas-strategies/index.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-serif-sc": "^5.2.10",

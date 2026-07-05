@@ -5,9 +5,11 @@
  */
 import { initLexicon } from './data'
 import { initCraft } from './craft'
+import { initAtlas } from './atlas'
 import type { GameData } from '@shared/gamedb/types'
 
 export function initGameData(data: GameData): void {
   initLexicon(data.lexicon)
   initCraft(data.craft)
+  initAtlas(data.atlas)
 }

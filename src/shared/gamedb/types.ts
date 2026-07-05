@@ -6,6 +6,7 @@
  * author: wangjie
  */
 import type { LexStatRow } from '../lexicon'
+import type { AtlasStrategyData } from '../atlas'
 
 /** 词库区块类型（与旧 lexicon.json 各段等价） */
 export interface LexFilterOption {
@@ -143,5 +144,7 @@ export interface CraftData {
 export interface GameData {
   lexicon: LexiconData
   craft: CraftData
+  /** 内置异界八机制策略数据（resources/atlas-strategies.json，随 GameData 一并加载） */
+  atlas: AtlasStrategyData
   meta: Record<string, string>
 }

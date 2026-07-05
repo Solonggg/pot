@@ -595,6 +595,22 @@ const cn: Record<string, string> = {
   'atlas.outputEmpty': '添加词缀后生成',
   'atlas.save': '保存策略',
   'atlas.update': '更新策略',
+  // —— v2：八机制策略页 ——
+  'atlas.kind.relic': '圣物',
+  'atlas.mechanicsLabel': '异界机制',
+  'atlas.noData': '异界策略数据未加载，请重启应用。',
+  'atlas.presetsTitle': '推荐组合',
+  'atlas.applyToCustom': '套用到自定义',
+  'atlas.genRegex': '生成过滤正则',
+  'atlas.jumpMarket': '跳市场搜索',
+  'atlas.unlinked': '未联动',
+  'atlas.passivesTitle': '天赋关键节点',
+  'atlas.community': '社区整理',
+  'atlas.passive.must': '必点',
+  'atlas.passive.good': '推荐',
+  'atlas.passive.avoid': '避雷',
+  'atlas.guideTitle': '机制攻略',
+  'atlas.noTablet': '该机制无石板/圣物词缀，见左侧攻略说明。',
 
   // —— 规划页 PlannedView ——
   'planned.title': '模块规划',

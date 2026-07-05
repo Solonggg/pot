@@ -1,0 +1,2170 @@
+{
+ "version": "0.5.x Return of the Ancients",
+ "sourceNote": {
+  "cn": "基于 0.5.x「上古回归」版本，词缀取自 poe2db 抓取快照，推荐组合与天赋为社区整理，不含具体数值区间。",
+  "tw": "基於 0.5.x「上古回歸」版本，詞綴取自 poe2db 抓取快照，推薦組合與天賦為社群整理，不含具體數值區間。",
+  "en": "Based on 0.5.x Return of the Ancients. Affixes from a poe2db snapshot; presets and passives are community-curated, without exact value ranges."
+ },
+ "mechanics": [
+  {
+   "key": "breach",
+   "nameEn": "Breach",
+   "name": {
+    "cn": "裂隙",
+    "tw": "裂痕",
+    "en": "Breach"
+   },
+   "overview": {
+    "cn": "堆裂隙密度与碎片产出，刷 Breach Splinter 合 Breachstone 打 Xesht，副产戒指项链。核心循环：石板保额外裂隙 + 密度 + 碎片量。",
+    "tw": "堆裂痕密度與碎片產出，刷裂痕碎片合裂痕石打 Xesht，副產戒指項鍊。核心循環：碑牌保額外裂痕 + 密度 + 碎片量。",
+    "en": "Stack Breach density and Splinter output; farm Splinters into Breachstones for Xesht, with rings/amulets as byproducts. Core loop: tablets for extra Breaches + density + Splinter quantity."
+   },
+   "affixPool": [
+    {
+     "en": "Map is inhabited by 1 additional Rogue Exile",
+     "tw": "地圖含有額外#個盜賊流亡者",
+     "statId": "explicit.stat_3550168289",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Monsters have (10-15)% increased Effectiveness",
+     "tw": "增加#%怪物的效用",
+     "statId": "explicit.stat_2065500219",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(25-35)% increased Gold found in Map",
+     "tw": "增加#%本區域中金幣的掉落量（金幣堆）",
+     "statId": "explicit.stat_1276056105",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(12-18)% increased Experience gain in Map",
+     "tw": "增加#%經驗獲得",
+     "statId": "explicit.stat_57434274",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains 1 additional Azmeri Spirit",
+     "tw": "區域含有#個額外阿茲莫里魂靈",
+     "statId": "explicit.stat_358129101",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (25-35)% increased number of Rare Monsters",
+     "tw": "增加#%地圖含有的稀有怪物數量",
+     "statId": "explicit.stat_3793155082",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(5-7)% increased Pack Size in Map",
+     "tw": "增加#%地圖內的怪物群大小",
+     "statId": "explicit.stat_2017682521",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Essence",
+     "tw": "區域含有1個額外精髓",
+     "statId": "explicit.stat_395808938",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(8-12)% increased Rarity of Items found in Map",
+     "tw": "增加#%地圖內找到的物品稀有度",
+     "statId": "explicit.stat_2306002879",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (15-20)% increased Monster Rarity",
+     "tw": "地圖增加#%怪物稀有度",
+     "statId": "explicit.stat_4142653832",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (30-40)% increased Magic Monsters",
+     "tw": "增加#%地圖含有的魔法怪物",
+     "statId": "explicit.stat_3873704640",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Summoning Circle",
+     "tw": "區域含有一個召喚法陣",
+     "statId": "explicit.stat_2839545956",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains (2-3) additional Rare Chests",
+     "tw": "區域含有1個額外稀有箱子",
+     "statId": "explicit.stat_231864447",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (1-2) additional random Modifiers",
+     "tw": "地圖有#個額外詞綴",
+     "statId": "explicit.stat_588512487",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Unstable Breaches in Map spawn (1-3) additional Rare Monsters when Stabilised",
+     "tw": null,
+     "statId": null,
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(5-20)% increased Effectiveness of Rare Breach Monsters in Map",
+     "tw": "增加#%地圖內稀有裂痕怪物的效用",
+     "statId": "explicit.stat_2895378479",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-40)% increased Quantity of Waystones found in Map",
+     "tw": "增加#%地圖內找到的換界石數量",
+     "statId": "explicit.stat_2777224821",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+     "tw": "增加#%區域中含有阿茲莫里魂靈的機率",
+     "statId": "explicit.stat_3815617979",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain a Summoning Circle",
+     "tw": "區域中有#%增加含有額外的召喚法陣的機率",
+     "statId": "explicit.stat_267210597",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Strongbox",
+     "tw": "具有地圖頭目的地區內含1個額外的保險箱",
+     "statId": "explicit.stat_3040603554",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Strongboxes",
+     "tw": "增加#%區域中含有保險箱的機率",
+     "statId": "explicit.stat_4279535856",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Wombgifts have (10-30)% chance to drop one Level higher in Map",
+     "tw": "地圖內有#%機率掉落高一等級的胎贈",
+     "statId": "explicit.stat_2889272422",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Breaches in Map have (5-15)% increased Pack Size",
+     "tw": "裂痕增加#%怪物密度",
+     "statId": "explicit.stat_1210760818",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Shrines",
+     "tw": "增加#%區域中含有神殿的機率",
+     "statId": "explicit.stat_689816330",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Shrine",
+     "tw": "區域含有1個額外神殿",
+     "statId": "explicit.stat_1468737867",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Essences",
+     "tw": "增加#%區域中含有精髓的機率",
+     "statId": "explicit.stat_1825943485",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Unique Monsters have 1 additional Rare Modifier",
+     "tw": "傳奇怪物會擁有#個額外的詞綴",
+     "statId": "explicit.stat_3371085671",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Rogue Exiles",
+     "tw": "增加#%區域中含有盜賊流亡者的機率",
+     "statId": "explicit.stat_1352729973",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Unstable Breaches in Map have (20-50)% increased chance to contain Vruun, Marshal of Xesht",
+     "tw": "增加#%地圖內的不穩定裂痕含有烈許的統領．弗倫的機率",
+     "statId": "explicit.stat_2433436306",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-60)% increased Quantity of Hiveblood found in Map",
+     "tw": "增加#%地圖內找到的巢裔之血數量",
+     "statId": "explicit.stat_2778285247",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-60)% increased Quantity of Wombgifts found in Map",
+     "tw": "增加#%地圖內找到的胎贈數量",
+     "statId": "explicit.stat_472809816",
+     "gen": "suffix",
+     "shared": false
+    }
+   ],
+   "presets": [
+    {
+     "key": "graduation",
+     "name": {
+      "cn": "毕业·裂隙密度",
+      "tw": "畢業·裂痕密度",
+      "en": "Endgame: Breach Density"
+     },
+     "affixes": [
+      "Unstable Breaches in Map spawn (1-3) additional Rare Monsters when Stabilised",
+      "(5-20)% increased Effectiveness of Rare Breach Monsters in Map",
+      "Breaches in Map have (5-15)% increased Pack Size",
+      "(8-12)% increased Rarity of Items found in Map"
+     ],
+     "rationale": {
+      "cn": "稳定裂隙额外稀有怪 + 裂隙怪效用 + 裂隙群量，叠通用稀有度前缀，密度流拉满合石。",
+      "tw": "穩定裂痕額外稀有怪 + 裂痕怪效用 + 裂痕群量，疊通用稀有度前綴，密度流拉滿合石。",
+      "en": "Extra Rares on stabilise + Breach monster effectiveness + Breach pack size, plus generic Rarity; max density for Breachstones."
+     }
+    },
+    {
+     "key": "budget",
+     "name": {
+      "cn": "性价比·裂隙起步",
+      "tw": "性價比·裂痕起步",
+      "en": "Budget: Breach Starter"
+     },
+     "affixes": [
+      "Unstable Breaches in Map spawn (1-3) additional Rare Monsters when Stabilised",
+      "(8-12)% increased Rarity of Items found in Map"
+     ],
+     "rationale": {
+      "cn": "只保裂隙额外稀有怪 + 通用稀有度，便宜好合，前期起步够用。",
+      "tw": "只保裂痕額外稀有怪 + 通用稀有度，便宜好合，前期起步夠用。",
+      "en": "Just extra Breach Rares + generic Rarity; cheap to roll, enough to start."
+     }
+    }
+   ],
+   "passives": [
+    {
+     "name": "Rising Pyre",
+     "priority": 1,
+     "tag": "must",
+     "desc": {
+      "cn": "裂隙密度 +40%，必点核心节点。",
+      "tw": "裂痕密度 +40%，必點核心節點。",
+      "en": "+40% Breach monster density; core must-pick."
+     }
+    },
+    {
+     "name": "Frantic Invasion",
+     "priority": 2,
+     "tag": "must",
+     "desc": {
+      "cn": "碎片掉落 +40%，直接放大产出。",
+      "tw": "碎片掉落 +40%，直接放大產出。",
+      "en": "+40% Splinters; directly scales output."
+     }
+    },
+    {
+     "name": "Crumbling Walls",
+     "priority": 3,
+     "tag": "good",
+     "desc": {
+      "cn": "单图最多可达 11 个裂隙，密度流首选。",
+      "tw": "單圖最多可達 11 道裂痕，密度流首選。",
+      "en": "Up to 11 Breaches per map; top pick for density."
+     }
+    },
+    {
+     "name": "Sustained Siege",
+     "priority": 4,
+     "tag": "good",
+     "desc": {
+      "cn": "延长裂隙开放时间，慢速清怪更友好。",
+      "tw": "延長裂痕開放時間，慢速清怪更友好。",
+      "en": "Breaches stay open longer; friendlier for slower clears."
+     }
+    },
+    {
+     "name": "Grasping Hands",
+     "priority": 5,
+     "tag": "avoid",
+     "desc": {
+      "cn": "0.5 后 Clasped Hand 贬值，收益低，避雷。",
+      "tw": "0.5 後緊握之手貶值，收益低，避雷。",
+      "en": "Clasped Hand devalued in 0.5; low value, skip."
+     }
+    }
+   ],
+   "baseType": "Breach Precursor Tablet",
+   "kind": "tablet",
+   "notes": {
+    "cn": "0.5 版本 Clasped Hand 掉落价值大跌，相关词缀（contain additional Clasped Hand）与节点收益走低。",
+    "tw": "0.5 版本緊握之手掉落價值大跌，相關詞綴（額外緊握之手）與節點收益走低。",
+    "en": "In 0.5 the Clasped Hand dropped sharply in value; the \"additional Clasped Hand\" affix and related nodes are now weak."
+   }
+  },
+  {
+   "key": "abyss",
+   "nameEn": "Abyss",
+   "name": {
+    "cn": "深渊",
+    "tw": "深淵",
+    "en": "Abyss"
+   },
+   "overview": {
+    "cn": "选派系深挖，堆坑分裂 + 深渊层几率，产通货 / Omen / 珠宝。0.5 开荒首推机制，回报稳。",
+    "tw": "選派系深挖，堆坑分裂 + 深淵層機率，產通貨 / Omen / 珠寶。0.5 開荒首推機制，回報穩。",
+    "en": "Pick a faction and dig deep; stack pit splitting + Abyssal Depths chance for currency, Omens, and jewels. A top 0.5 league-start mechanic with steady returns."
+   },
+   "affixPool": [
+    {
+     "en": "Map is inhabited by 1 additional Rogue Exile",
+     "tw": "地圖含有額外#個盜賊流亡者",
+     "statId": "explicit.stat_3550168289",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Monsters have (10-15)% increased Effectiveness",
+     "tw": "增加#%怪物的效用",
+     "statId": "explicit.stat_2065500219",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(25-35)% increased Gold found in Map",
+     "tw": "增加#%本區域中金幣的掉落量（金幣堆）",
+     "statId": "explicit.stat_1276056105",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(12-18)% increased Experience gain in Map",
+     "tw": "增加#%經驗獲得",
+     "statId": "explicit.stat_57434274",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains 1 additional Azmeri Spirit",
+     "tw": "區域含有#個額外阿茲莫里魂靈",
+     "statId": "explicit.stat_358129101",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (25-35)% increased number of Rare Monsters",
+     "tw": "增加#%地圖含有的稀有怪物數量",
+     "statId": "explicit.stat_3793155082",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(5-7)% increased Pack Size in Map",
+     "tw": "增加#%地圖內的怪物群大小",
+     "statId": "explicit.stat_2017682521",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Essence",
+     "tw": "區域含有1個額外精髓",
+     "statId": "explicit.stat_395808938",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(8-12)% increased Rarity of Items found in Map",
+     "tw": "增加#%地圖內找到的物品稀有度",
+     "statId": "explicit.stat_2306002879",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (15-20)% increased Monster Rarity",
+     "tw": "地圖增加#%怪物稀有度",
+     "statId": "explicit.stat_4142653832",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (30-40)% increased Magic Monsters",
+     "tw": "增加#%地圖含有的魔法怪物",
+     "statId": "explicit.stat_3873704640",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Summoning Circle",
+     "tw": "區域含有一個召喚法陣",
+     "statId": "explicit.stat_2839545956",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains (2-3) additional Rare Chests",
+     "tw": "區域含有1個額外稀有箱子",
+     "statId": "explicit.stat_231864447",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(1-2) additional Rare Monsters are spawned from Abysses in Map",
+     "tw": "深淵生成#隻額外稀有怪物",
+     "statId": "explicit.stat_243380454",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Abyss Pits in Map are twice as likely to have Rewards",
+     "tw": "區域中的深淵坑洞有兩倍機率含有獎勵",
+     "statId": "explicit.stat_4256531808",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Abysses in Map have (10-20)% increased chance to lead to an Abyssal Depths",
+     "tw": "區域中的深淵增加有#%機率前往無盡深淵",
+     "statId": "explicit.stat_2722831300",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(20-30)% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+     "tw": "地圖內的深淵怪物增加#%擁有深淵詞綴的機率",
+     "statId": "explicit.stat_2789248444",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Shrines",
+     "tw": "增加#%區域中含有神殿的機率",
+     "statId": "explicit.stat_689816330",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Shrine",
+     "tw": "區域含有1個額外神殿",
+     "statId": "explicit.stat_1468737867",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(20-30)% increased chance for Desecrated Currency from Abysses in Map",
+     "tw": "增加#%來自地圖內深淵的褻瀆通貨掉落機率",
+     "statId": "explicit.stat_1710200734",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Rogue Exiles",
+     "tw": "增加#%區域中含有盜賊流亡者的機率",
+     "statId": "explicit.stat_1352729973",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Abyss",
+     "tw": "區域中含有額外一道深淵",
+     "statId": "explicit.stat_1070816711",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (20-40)% chance to contain four additional Abysses",
+     "tw": "區域有#%機率包含4道額外深淵",
+     "statId": "explicit.stat_2890355696",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Strongbox",
+     "tw": "具有地圖頭目的地區內含1個額外的保險箱",
+     "statId": "explicit.stat_3040603554",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Strongboxes",
+     "tw": "增加#%區域中含有保險箱的機率",
+     "statId": "explicit.stat_4279535856",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Abyssal Monsters have (8-12)% increased Effectiveness for each closed Pit, up to 100%",
+     "tw": "每有一個已關閉的坑洞，增加#%深淵怪物效用，最多100%",
+     "statId": "explicit.stat_664606484",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-40)% increased Quantity of Waystones found in Map",
+     "tw": "增加#%地圖內找到的換界石數量",
+     "statId": "explicit.stat_2777224821",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Essences",
+     "tw": "增加#%區域中含有精髓的機率",
+     "statId": "explicit.stat_1825943485",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Unique Monsters have 1 additional Rare Modifier",
+     "tw": "傳奇怪物會擁有#個額外的詞綴",
+     "statId": "explicit.stat_3371085671",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+     "tw": "增加#%區域中含有阿茲莫里魂靈的機率",
+     "statId": "explicit.stat_3815617979",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain a Summoning Circle",
+     "tw": "區域中有#%增加含有額外的召喚法陣的機率",
+     "statId": "explicit.stat_267210597",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (1-2) additional random Modifiers",
+     "tw": "地圖有#個額外詞綴",
+     "statId": "explicit.stat_588512487",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Abysses in Map spawn (20-30)% increased Monsters",
+     "tw": "增加#%深淵生成的怪物數量",
+     "statId": "explicit.stat_944630113",
+     "gen": "suffix",
+     "shared": false
+    }
+   ],
+   "presets": [
+    {
+     "key": "graduation",
+     "name": {
+      "cn": "毕业·深渊层",
+      "tw": "畢業·深淵層",
+      "en": "Endgame: Depths"
+     },
+     "affixes": [
+      "Abysses in Map have (10-20)% increased chance to lead to an Abyssal Depths",
+      "Abyss Pits in Map are twice as likely to have Rewards",
+      "(1-2) additional Rare Monsters are spawned from Abysses in Map",
+      "(20-30)% increased chance for Abyssal monsters in Map to have Abyssal Modifiers"
+     ],
+     "rationale": {
+      "cn": "深渊层几率 + 坑奖励翻倍 + 额外稀有怪，直冲无尽深渊拿高价掉落。",
+      "tw": "深淵層機率 + 坑獎勵翻倍 + 額外稀有怪，直衝無盡深淵拿高價掉落。",
+      "en": "Depths chance + doubled pit rewards + extra Rares; push into Abyssal Depths for premium drops."
+     }
+    },
+    {
+     "key": "budget",
+     "name": {
+      "cn": "性价比·多坑",
+      "tw": "性價比·多坑",
+      "en": "Budget: More Pits"
+     },
+     "affixes": [
+      "Abysses in Map spawn (20-30)% increased Monsters",
+      "Abyss Pits in Map are twice as likely to have Rewards",
+      "(8-12)% increased Rarity of Items found in Map"
+     ],
+     "rationale": {
+      "cn": "堆坑内怪量 + 奖励翻倍，便宜稳定刷通货。",
+      "tw": "堆坑內怪量 + 獎勵翻倍，便宜穩定刷通貨。",
+      "en": "Pit monster count + doubled rewards; cheap and steady currency."
+     }
+    }
+   ],
+   "passives": [
+    {
+     "name": "Lord of the Pit",
+     "priority": 1,
+     "tag": "must",
+     "desc": {
+      "cn": "70% 几率坑洞分裂，深渊核心必点。",
+      "tw": "70% 機率坑洞分裂，深淵核心必點。",
+      "en": "70% chance for pits to split; core Abyss must-pick."
+     }
+    },
+    {
+     "name": "Heart of the Well",
+     "priority": 2,
+     "tag": "good",
+     "desc": {
+      "cn": "解锁钻石珠宝掉落，深渊专属收益。",
+      "tw": "解鎖鑽石珠寶掉落，深淵專屬收益。",
+      "en": "Unlocks diamond jewel drops; Abyss-exclusive reward."
+     }
+    },
+    {
+     "name": "Faction: Ulaman",
+     "priority": 3,
+     "tag": "good",
+     "desc": {
+      "cn": "派系乌拉曼：偏宝箱与通货，稳收益路线。",
+      "tw": "派系烏拉曼：偏寶箱與通貨，穩收益路線。",
+      "en": "Ulaman faction: chests and currency; the steady route."
+     }
+    },
+    {
+     "name": "Faction: Amanamu",
+     "priority": 4,
+     "tag": "good",
+     "desc": {
+      "cn": "派系阿曼阿姆：偏稀有怪与 Omen，博高价。",
+      "tw": "派系阿曼阿姆：偏稀有怪與 Omen，博高價。",
+      "en": "Amanamu faction: Rares and Omens; higher-variance value."
+     }
+    }
+   ],
+   "baseType": "Abyss Precursor Tablet",
+   "kind": "tablet",
+   "notes": {
+    "cn": "两派系子树互斥，按目标（通货 vs Omen/珠宝）二选一深挖，不要平摊。",
+    "tw": "兩派系子樹互斥，按目標（通貨 vs Omen/珠寶）二選一深挖，不要平攤。",
+    "en": "The two factions are mutually exclusive; commit to one (currency vs Omen/jewels) rather than splitting."
+   }
+  },
+  {
+   "key": "ritual",
+   "nameEn": "Ritual",
+   "name": {
+    "cn": "祭坛（仪式）",
+    "tw": "祭壇（儀式）",
+    "en": "Ritual"
+   },
+   "overview": {
+    "cn": "堆祭品 Tribute / 重掷次数刷高价 Omen（如 Omen of Whittling）；六图连锁触发 King 连锁掉 T0。用户口中的「祭坛」即此机制。",
+    "tw": "堆祭品 Tribute / 重擲次數刷高價 Omen（如剝除預兆）；六圖連鎖觸發王之連鎖掉 T0。使用者口中的「祭壇」即此機制。",
+    "en": "Stack Tribute / reroll count to farm high-value Omens (e.g. Omen of Whittling); the six-map chain triggers the King boss for T0 drops. This is the \"altar\" mechanic players refer to."
+   },
+   "affixPool": [
+    {
+     "en": "Map is inhabited by 1 additional Rogue Exile",
+     "tw": "地圖含有額外#個盜賊流亡者",
+     "statId": "explicit.stat_3550168289",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Monsters have (10-15)% increased Effectiveness",
+     "tw": "增加#%怪物的效用",
+     "statId": "explicit.stat_2065500219",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(25-35)% increased Gold found in Map",
+     "tw": "增加#%本區域中金幣的掉落量（金幣堆）",
+     "statId": "explicit.stat_1276056105",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(12-18)% increased Experience gain in Map",
+     "tw": "增加#%經驗獲得",
+     "statId": "explicit.stat_57434274",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains 1 additional Azmeri Spirit",
+     "tw": "區域含有#個額外阿茲莫里魂靈",
+     "statId": "explicit.stat_358129101",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (25-35)% increased number of Rare Monsters",
+     "tw": "增加#%地圖含有的稀有怪物數量",
+     "statId": "explicit.stat_3793155082",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(5-7)% increased Pack Size in Map",
+     "tw": "增加#%地圖內的怪物群大小",
+     "statId": "explicit.stat_2017682521",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Essence",
+     "tw": "區域含有1個額外精髓",
+     "statId": "explicit.stat_395808938",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(8-12)% increased Rarity of Items found in Map",
+     "tw": "增加#%地圖內找到的物品稀有度",
+     "statId": "explicit.stat_2306002879",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (15-20)% increased Monster Rarity",
+     "tw": "地圖增加#%怪物稀有度",
+     "statId": "explicit.stat_4142653832",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (30-40)% increased Magic Monsters",
+     "tw": "增加#%地圖含有的魔法怪物",
+     "statId": "explicit.stat_3873704640",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Summoning Circle",
+     "tw": "區域含有一個召喚法陣",
+     "statId": "explicit.stat_2839545956",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains (2-3) additional Rare Chests",
+     "tw": "區域含有1個額外稀有箱子",
+     "statId": "explicit.stat_231864447",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Favours Rerolled at Ritual Altars in Map have (3-6)% chance to cost no Tribute",
+     "tw": "在區域中祭祀神壇重骰恩惠時，增加#%不消耗貢禮的機率",
+     "statId": "explicit.stat_937291386",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Favours Deferred at Ritual Altars in Map reappear (25-40)% sooner",
+     "tw": "區域中祭祀神壇推遲的恩惠再次出現的速度加快#%",
+     "statId": "explicit.stat_28208665",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Shrines",
+     "tw": "增加#%區域中含有神殿的機率",
+     "statId": "explicit.stat_689816330",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Shrine",
+     "tw": "區域含有1個額外神殿",
+     "statId": "explicit.stat_1468737867",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Deferring Favours at Ritual Altars in Map costs (30-20)% reduced Tribute",
+     "tw": null,
+     "statId": null,
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Ritual Favours in Map have (35-70)% increased chance to be Omens",
+     "tw": "增加#%區域中祭祀恩惠含有徵兆的機率",
+     "statId": "explicit.stat_4219853180",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+     "tw": "增加#%區域中含有阿茲莫里魂靈的機率",
+     "statId": "explicit.stat_3815617979",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-40)% increased Quantity of Waystones found in Map",
+     "tw": "增加#%地圖內找到的換界石數量",
+     "statId": "explicit.stat_2777224821",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Monsters Sacrificed at Ritual Altars in Map grant (18-30)% increased Tribute",
+     "tw": "區域中被獻祭至祭祀神壇的怪物，增加#%貢禮",
+     "statId": "explicit.stat_159726667",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Strongbox",
+     "tw": "具有地圖頭目的地區內含1個額外的保險箱",
+     "statId": "explicit.stat_3040603554",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Strongboxes",
+     "tw": "增加#%區域中含有保險箱的機率",
+     "statId": "explicit.stat_4279535856",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Revived Monsters from Ritual Altars in Map have (35-70)% increased chance to be Magic",
+     "tw": "增加#%區域中祭祀神壇將怪物復甦為魔法怪物的機率",
+     "statId": "explicit.stat_1031644647",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Ritual Altars in Map allow rerolling Favours (1-3) additional times",
+     "tw": null,
+     "statId": null,
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Rogue Exiles",
+     "tw": "增加#%區域中含有盜賊流亡者的機率",
+     "statId": "explicit.stat_1352729973",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Essences",
+     "tw": "增加#%區域中含有精髓的機率",
+     "statId": "explicit.stat_1825943485",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Unique Monsters have 1 additional Rare Modifier",
+     "tw": "傳奇怪物會擁有#個額外的詞綴",
+     "statId": "explicit.stat_3371085671",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Rerolling Favours at Ritual Altars in Map costs (30-20)% reduced Tribute",
+     "tw": null,
+     "statId": null,
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Revived Monsters from Ritual Altars in Map have (25-40)% increased chance to be Rare",
+     "tw": "增加#%區域中祭祀神壇將怪物復甦為稀有怪物的機率",
+     "statId": "explicit.stat_3979184174",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain a Summoning Circle",
+     "tw": "區域中有#%增加含有額外的召喚法陣的機率",
+     "statId": "explicit.stat_267210597",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (1-2) additional random Modifiers",
+     "tw": "地圖有#個額外詞綴",
+     "statId": "explicit.stat_588512487",
+     "gen": "suffix",
+     "shared": false
+    }
+   ],
+   "presets": [
+    {
+     "key": "graduation",
+     "name": {
+      "cn": "毕业·预兆流",
+      "tw": "畢業·預兆流",
+      "en": "Endgame: Omens"
+     },
+     "affixes": [
+      "Ritual Favours in Map have (35-70)% increased chance to be Omens",
+      "Ritual Altars in Map allow rerolling Favours (1-3) additional times",
+      "Monsters Sacrificed at Ritual Altars in Map grant (18-30)% increased Tribute",
+      "Favours Rerolled at Ritual Altars in Map have (3-6)% chance to cost no Tribute"
+     ],
+     "rationale": {
+      "cn": "Omen 几率 + 额外重掷 + 祭品加成，刷崇高预兆等高价 Omen 的黄金组合。",
+      "tw": "Omen 機率 + 額外重擲 + 祭品加成，刷剝除預兆等高價 Omen 的黃金組合。",
+      "en": "Omen chance + extra reroll + Tribute gain; the go-to combo for farming high-value Omens."
+     }
+    },
+    {
+     "key": "budget",
+     "name": {
+      "cn": "性价比·多重掷",
+      "tw": "性價比·多重擲",
+      "en": "Budget: More Rerolls"
+     },
+     "affixes": [
+      "Ritual Altars in Map allow rerolling Favours (1-3) additional times",
+      "Deferring Favours at Ritual Altars in Map costs (30-20)% reduced Tribute",
+      "Ritual Favours in Map have (35-70)% increased chance to be Omens"
+     ],
+     "rationale": {
+      "cn": "额外重掷 + 降低重掷花费，便宜提高 Omen 命中。",
+      "tw": "額外重擲 + 降低重擲花費，便宜提高 Omen 命中。",
+      "en": "Extra reroll + cheaper rerolls; a cheap way to hit more Omens."
+     }
+    }
+   ],
+   "passives": [
+    {
+     "name": "He Approaches",
+     "priority": 1,
+     "tag": "must",
+     "desc": {
+      "cn": "仪式链起点，解锁 King 连锁，必点。",
+      "tw": "儀式鏈起點，解鎖王之連鎖，必點。",
+      "en": "Start of the Ritual chain; unlocks the King chain. Must-pick."
+     }
+    },
+    {
+     "name": "Ominous Portents",
+     "priority": 2,
+     "tag": "must",
+     "desc": {
+      "cn": "大幅提高 Omen 出现几率，预兆流核心。",
+      "tw": "大幅提高 Omen 出現機率，預兆流核心。",
+      "en": "Greatly raises Omen chance; core of the Omen route."
+     }
+    },
+    {
+     "name": "Spreading Darkness",
+     "priority": 3,
+     "tag": "good",
+     "desc": {
+      "cn": "扩大仪式范围与产出，链条中段。",
+      "tw": "擴大儀式範圍與產出，鏈條中段。",
+      "en": "Expands Ritual scope and output; mid-chain."
+     }
+    },
+    {
+     "name": "Reinvigorated Sacrifices",
+     "priority": 4,
+     "tag": "good",
+     "desc": {
+      "cn": "复活怪更易稀有，提高祭品价值。",
+      "tw": "復活怪更易稀有，提高祭品價值。",
+      "en": "Revived monsters more likely Rare; raises Tribute value."
+     }
+    }
+   ],
+   "baseType": "Ritual Precursor Tablet",
+   "kind": "tablet",
+   "notes": {
+    "cn": "0.5 Astrolabe / Head of the King 六图连锁 Boss 是本机制高价来源，注意攒图。",
+    "tw": "0.5 星盤 / 王之首六圖連鎖 Boss 是本機制高價來源，注意攢圖。",
+    "en": "0.5 Astrolabe / Head of the King six-map chain boss is the high-value source; save maps for it."
+   }
+  },
+  {
+   "key": "delirium",
+   "nameEn": "Delirium",
+   "name": {
+    "cn": "迷雾",
+    "tw": "迷霧",
+    "en": "Delirium"
+   },
+   "overview": {
+    "cn": "延雾 + 叠密度双吃，攒 Simulacrum Splinter 打模拟窟；与裂隙 / 深渊叠密度效果最佳，属中期策略。",
+    "tw": "延霧 + 疊密度雙吃，攢類像碎片打類像窟；與裂痕 / 深淵疊密度效果最佳，屬中期策略。",
+    "en": "Extend the fog and stack density together; hoard Simulacrum Splinters for Simulacrum. Best layered with Breach/Abyss density; a mid-game strategy."
+   },
+   "affixPool": [
+    {
+     "en": "Map is inhabited by 1 additional Rogue Exile",
+     "tw": "地圖含有額外#個盜賊流亡者",
+     "statId": "explicit.stat_3550168289",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Monsters have (10-15)% increased Effectiveness",
+     "tw": "增加#%怪物的效用",
+     "statId": "explicit.stat_2065500219",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(25-35)% increased Gold found in Map",
+     "tw": "增加#%本區域中金幣的掉落量（金幣堆）",
+     "statId": "explicit.stat_1276056105",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(12-18)% increased Experience gain in Map",
+     "tw": "增加#%經驗獲得",
+     "statId": "explicit.stat_57434274",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains 1 additional Azmeri Spirit",
+     "tw": "區域含有#個額外阿茲莫里魂靈",
+     "statId": "explicit.stat_358129101",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (25-35)% increased number of Rare Monsters",
+     "tw": "增加#%地圖含有的稀有怪物數量",
+     "statId": "explicit.stat_3793155082",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(5-7)% increased Pack Size in Map",
+     "tw": "增加#%地圖內的怪物群大小",
+     "statId": "explicit.stat_2017682521",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Essence",
+     "tw": "區域含有1個額外精髓",
+     "statId": "explicit.stat_395808938",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(8-12)% increased Rarity of Items found in Map",
+     "tw": "增加#%地圖內找到的物品稀有度",
+     "statId": "explicit.stat_2306002879",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (15-20)% increased Monster Rarity",
+     "tw": "地圖增加#%怪物稀有度",
+     "statId": "explicit.stat_4142653832",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (30-40)% increased Magic Monsters",
+     "tw": "增加#%地圖含有的魔法怪物",
+     "statId": "explicit.stat_3873704640",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Summoning Circle",
+     "tw": "區域含有一個召喚法陣",
+     "statId": "explicit.stat_2839545956",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains (2-3) additional Rare Chests",
+     "tw": "區域含有1個額外稀有箱子",
+     "statId": "explicit.stat_231864447",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Delirium Fog in Map lasts (6-12) additional seconds before dissipating",
+     "tw": "區域中譫妄之霧消散前額外持續#秒",
+     "statId": "explicit.stat_3226351972",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Delirium Fog in Map spawns (15-30)% increased Fracturing Mirrors",
+     "tw": "增加#%區域中譫妄之霧產生的破裂之鏡",
+     "statId": "explicit.stat_551040294",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Delirium Monsters in Map have (15-30)% increased Pack Size",
+     "tw": "增加#%區域中譫妄怪物的怪物群大小",
+     "statId": "explicit.stat_3465791711",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Delirium Fog in Map spawns (12-26)% increased MirrorShards",
+     "tw": "地圖中的譫妄迷霧增加#%裂鏡碎片的生成量",
+     "statId": "explicit.stat_900933517",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Delirium Encounters in Map are (15-30)% more likely to spawn Unique Bosses",
+     "tw": "區域中譫妄遭遇有#%更高可能性生成傳奇頭目",
+     "statId": "explicit.stat_3962960008",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Shrines",
+     "tw": "增加#%區域中含有神殿的機率",
+     "statId": "explicit.stat_689816330",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Shrine",
+     "tw": "區域含有1個額外神殿",
+     "statId": "explicit.stat_1468737867",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Delirium Fog in Map dissipates (30-20)% slower",
+     "tw": null,
+     "statId": null,
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Delirium in Map increases (15-30)% faster with distance from the mirror",
+     "tw": null,
+     "statId": "explicit.stat_1769611692",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (1-2) additional random Modifiers",
+     "tw": "地圖有#個額外詞綴",
+     "statId": "explicit.stat_588512487",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for (3-5) seconds",
+     "tw": null,
+     "statId": null,
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Strongbox",
+     "tw": "具有地圖頭目的地區內含1個額外的保險箱",
+     "statId": "explicit.stat_3040603554",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Strongboxes",
+     "tw": "增加#%區域中含有保險箱的機率",
+     "statId": "explicit.stat_4279535856",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-40)% increased Quantity of Waystones found in Map",
+     "tw": "增加#%地圖內找到的換界石數量",
+     "statId": "explicit.stat_2777224821",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Essences",
+     "tw": "增加#%區域中含有精髓的機率",
+     "statId": "explicit.stat_1825943485",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Unique Monsters have 1 additional Rare Modifier",
+     "tw": "傳奇怪物會擁有#個額外的詞綴",
+     "statId": "explicit.stat_3371085671",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain a Summoning Circle",
+     "tw": "區域中有#%增加含有額外的召喚法陣的機率",
+     "statId": "explicit.stat_267210597",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Rogue Exiles",
+     "tw": "增加#%區域中含有盜賊流亡者的機率",
+     "statId": "explicit.stat_1352729973",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+     "tw": "增加#%區域中含有阿茲莫里魂靈的機率",
+     "statId": "explicit.stat_3815617979",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(15-30)% increased Stack size of Simulacrum Splinters found in Map",
+     "tw": "增加#%區域中所發現幻像斷片的堆疊大小",
+     "statId": "explicit.stat_3836551197",
+     "gen": "suffix",
+     "shared": false
+    }
+   ],
+   "presets": [
+    {
+     "key": "graduation",
+     "name": {
+      "cn": "毕业·延雾产出",
+      "tw": "畢業·延霧產出",
+      "en": "Endgame: Fog & Rewards"
+     },
+     "affixes": [
+      "Delirium Fog in Map dissipates (30-20)% slower",
+      "Delirium Fog in Map lasts (6-12) additional seconds before dissipating",
+      "(15-30)% increased Stack size of Simulacrum Splinters found in Map",
+      "Delirium Encounters in Map are (15-30)% more likely to spawn Unique Bosses"
+     ],
+     "rationale": {
+      "cn": "雾消散减速 + 延长雾时长 + 碎片堆叠 + 更易出传奇 Boss，延长高层雾拉满产出。",
+      "tw": "霧消散減速 + 延長霧時長 + 碎片堆疊 + 更易出傳奇 Boss，延長高層霧拉滿產出。",
+      "en": "Slower dissipation + longer fog + Splinter stack + more Unique Bosses; extend high-tier fog to max output."
+     }
+    },
+    {
+     "key": "budget",
+     "name": {
+      "cn": "性价比·碎片",
+      "tw": "性價比·碎片",
+      "en": "Budget: Splinters"
+     },
+     "affixes": [
+      "(15-30)% increased Stack size of Simulacrum Splinters found in Map",
+      "Delirium Fog in Map spawns (15-30)% increased Fracturing Mirrors",
+      "(8-12)% increased Rarity of Items found in Map"
+     ],
+     "rationale": {
+      "cn": "碎片堆叠 + 碎裂镜子，专注攒模拟窟碎片。",
+      "tw": "碎片堆疊 + 碎裂鏡子，專注攢類像窟碎片。",
+      "en": "Splinter stack + Fracturing Mirrors; focus on hoarding Simulacrum Splinters."
+     }
+    }
+   ],
+   "passives": [
+    {
+     "name": "Is This About You or Me",
+     "priority": 1,
+     "tag": "must",
+     "desc": {
+      "cn": "解锁 Simulacrum Splinter 掉落，迷雾核心必点。",
+      "tw": "解鎖類像碎片掉落，迷霧核心必點。",
+      "en": "Unlocks Simulacrum Splinter drops; core Delirium must-pick."
+     }
+    },
+    {
+     "name": "Delirium Fog Dissipation -30%",
+     "priority": 2,
+     "tag": "must",
+     "desc": {
+      "cn": "雾消散减速 30%，直接延长收益窗口。",
+      "tw": "霧消散減速 30%，直接延長收益窗口。",
+      "en": "Fog dissipates 30% slower; extends the reward window."
+     }
+    },
+    {
+     "name": "Doubled Tablet Effect (Mirror zone)",
+     "priority": 3,
+     "tag": "good",
+     "desc": {
+      "cn": "大镜区内石板效果翻倍，配延雾极强。",
+      "tw": "大鏡區內碑牌效果翻倍，配延霧極強。",
+      "en": "Tablet effect doubled in the Mirror zone; very strong with fog extension."
+     }
+    }
+   ],
+   "baseType": "Delirium Precursor Tablet",
+   "kind": "tablet",
+   "notes": {
+    "cn": "迷雾更适合与其他密度机制（裂隙/深渊）叠加同图刷，单开性价比一般。",
+    "tw": "迷霧更適合與其他密度機制（裂痕/深淵）疊加同圖刷，單開性價比一般。",
+    "en": "Delirium shines when layered with other density mechanics (Breach/Abyss); running it alone is mediocre."
+   }
+  },
+  {
+   "key": "chaos-trial",
+   "nameEn": "Trial of Chaos",
+   "name": {
+    "cn": "混沌试炼",
+    "tw": "混沌試煉",
+    "en": "Trial of Chaos"
+   },
+   "overview": {
+    "cn": "无石板无圣物机制。入场券 Inscribed Ultimatum（终局 65+），只刷 10 轮本，选可规避的 Tribulation，收 Soul Core + 三 Fate 打 Trialmaster。",
+    "tw": "無碑牌無聖物機制。入場券銘刻的終極（終局 65+），只刷 10 輪本，選可規避的苦難，收魂核 + 三命運打試煉大師。",
+    "en": "No tablet, no relic. Entry via Inscribed Ultimatum (endgame 65+). Run only 10-round instances, pick avoidable Tribulations, collect Soul Cores + the three Fates to face the Trialmaster."
+   },
+   "affixPool": [],
+   "presets": [],
+   "passives": [],
+   "guide": [
+    {
+     "title": {
+      "cn": "入场与轮次",
+      "tw": "入場與輪次",
+      "en": "Entry & Rounds"
+     },
+     "body": {
+      "cn": "入场券为 Inscribed Ultimatum（终局 65+ 掉落）。有 4 / 7 / 10 轮三档，只刷 10 轮本回报最高。每轮结束三选一负面 Tribulation（28+ 种），优先选对自己 Build 无影响的。",
+      "tw": "入場券為銘刻的終極（終局 65+ 掉落）。有 4 / 7 / 10 輪三檔，只刷 10 輪本回報最高。每輪結束三選一負面苦難（28+ 種），優先選對自己 Build 無影響的。",
+      "en": "Entry is the Inscribed Ultimatum (drops at endgame 65+). Comes in 4 / 7 / 10 rounds; 10-round runs pay best. Each round ends with a 3-choice negative Tribulation (28+ types); pick the one that least affects your build."
+     }
+    },
+    {
+     "title": {
+      "cn": "奖励结构",
+      "tw": "獎勵結構",
+      "en": "Reward Structure"
+     },
+     "body": {
+      "cn": "Boss 轮掉落 Soul Core（15 种，用于做装/词缀）。10 轮 Boss 掉 Fate：Cowardly / Deadly / Victorious Fate 三件，集齐三件 + Trials: 10 券解锁 Trialmaster 挑战。",
+      "tw": "Boss 輪掉落魂核（15 種，用於做裝/詞綴）。10 輪 Boss 掉命運：懦弱 / 致命 / 勝利之命運三件，集齊三件 + Trials: 10 券解鎖試煉大師挑戰。",
+      "en": "Boss rounds drop Soul Cores (15 types, used for crafting). The 10-round boss drops Fates: Cowardly / Deadly / Victorious Fate. Collect all three + a Trials: 10 ticket to unlock the Trialmaster."
+     }
+    },
+    {
+     "title": {
+      "cn": "避坑提示",
+      "tw": "避坑提示",
+      "en": "Pitfalls"
+     },
+     "body": {
+      "cn": "注意：「Vaultkey」不存在——金/银/铜 Treasure Key 属于丝克玛试炼，不要混淆。混沌试炼靠入场券 + Fates 体系，无钥匙开箱。",
+      "tw": "注意：「Vaultkey」不存在——金/銀/銅寶藏鑰匙屬於絲克瑪試煉，不要混淆。混沌試煉靠入場券 + 命運體系，無鑰匙開箱。",
+      "en": "Note: there is no \"Vaultkey\" — gold/silver/bronze Treasure Keys belong to the Trial of the Sekhemas. Chaos runs on tickets + Fates, no key-opened chests."
+     }
+    }
+   ]
+  },
+  {
+   "key": "expedition",
+   "nameEn": "Expedition",
+   "name": {
+    "cn": "探险",
+    "tw": "探險",
+    "en": "Expedition"
+   },
+   "overview": {
+    "cn": "堆 Artifact / Logbook / Runic Marker 换币赌商店。0.5 改开放海洋 biome，机制刚改动，建议观望后再重投。",
+    "tw": "堆神器 / 航海日誌 / 符文標記換幣賭商店。0.5 改開放海洋 biome，機制剛改動，建議觀望後再重投。",
+    "en": "Stack Artifacts / Logbooks / Runic Markers to trade with vendors. 0.5 reworked it into an open-ocean biome; the mechanic just changed, so wait and see before over-investing."
+   },
+   "affixPool": [
+    {
+     "en": "Map is inhabited by 1 additional Rogue Exile",
+     "tw": "地圖含有額外#個盜賊流亡者",
+     "statId": "explicit.stat_3550168289",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Monsters have (10-15)% increased Effectiveness",
+     "tw": "增加#%怪物的效用",
+     "statId": "explicit.stat_2065500219",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(25-35)% increased Gold found in Map",
+     "tw": "增加#%本區域中金幣的掉落量（金幣堆）",
+     "statId": "explicit.stat_1276056105",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(12-18)% increased Experience gain in Map",
+     "tw": "增加#%經驗獲得",
+     "statId": "explicit.stat_57434274",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains 1 additional Azmeri Spirit",
+     "tw": "區域含有#個額外阿茲莫里魂靈",
+     "statId": "explicit.stat_358129101",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (25-35)% increased number of Rare Monsters",
+     "tw": "增加#%地圖含有的稀有怪物數量",
+     "statId": "explicit.stat_3793155082",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(5-7)% increased Pack Size in Map",
+     "tw": "增加#%地圖內的怪物群大小",
+     "statId": "explicit.stat_2017682521",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Essence",
+     "tw": "區域含有1個額外精髓",
+     "statId": "explicit.stat_395808938",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(8-12)% increased Rarity of Items found in Map",
+     "tw": "增加#%地圖內找到的物品稀有度",
+     "statId": "explicit.stat_2306002879",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (15-20)% increased Monster Rarity",
+     "tw": "地圖增加#%怪物稀有度",
+     "statId": "explicit.stat_4142653832",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (30-40)% increased Magic Monsters",
+     "tw": "增加#%地圖含有的魔法怪物",
+     "statId": "explicit.stat_3873704640",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Summoning Circle",
+     "tw": "區域含有一個召喚法陣",
+     "statId": "explicit.stat_2839545956",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains (2-3) additional Rare Chests",
+     "tw": "區域含有1個額外稀有箱子",
+     "statId": "explicit.stat_231864447",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(15-30)% increased quantity of Expedition Artifacts dropped by Monsters in Map",
+     "tw": "增加#%怪物掉落文物的數量",
+     "statId": "explicit.stat_4219583418",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains (15-30)% increased number of Runic Monster Markers",
+     "tw": "區域增加#%符文怪物印記的數量",
+     "statId": "explicit.stat_1640965354",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(15-30)% increased Expedition Explosive Placement Range in Map",
+     "tw": "#%增加包含的探險放置距離",
+     "statId": "explicit.stat_1539368271",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Shrines",
+     "tw": "增加#%區域中含有神殿的機率",
+     "statId": "explicit.stat_689816330",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Shrine",
+     "tw": "區域含有1個額外神殿",
+     "statId": "explicit.stat_1468737867",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(15-30)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+     "tw": "增加#%符文怪物掉落探險日誌的數量",
+     "statId": "explicit.stat_1083387327",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(12-18)% increased Effect of Expedition Remnants in Map",
+     "tw": "增加#%區域中的遺物效果",
+     "statId": "explicit.stat_3078574625",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (1-2) additional random Modifiers",
+     "tw": "地圖有#個額外詞綴",
+     "statId": "explicit.stat_588512487",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-40)% increased Quantity of Waystones found in Map",
+     "tw": "增加#%地圖內找到的換界石數量",
+     "statId": "explicit.stat_2777224821",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(15-30)% increased Expedition Explosive Radius in Map",
+     "tw": "#%增加包含的探險爆炸範圍",
+     "statId": "explicit.stat_3289828378",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Strongbox",
+     "tw": "具有地圖頭目的地區內含1個額外的保險箱",
+     "statId": "explicit.stat_3040603554",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Strongboxes",
+     "tw": "增加#%區域中含有保險箱的機率",
+     "statId": "explicit.stat_4279535856",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Expeditions in Map have +(1-2) Remnants",
+     "tw": null,
+     "statId": null,
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Essences",
+     "tw": "增加#%區域中含有精髓的機率",
+     "statId": "explicit.stat_1825943485",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Unique Monsters have 1 additional Rare Modifier",
+     "tw": "傳奇怪物會擁有#個額外的詞綴",
+     "statId": "explicit.stat_3371085671",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Rogue Exiles",
+     "tw": "增加#%區域中含有盜賊流亡者的機率",
+     "statId": "explicit.stat_1352729973",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain a Summoning Circle",
+     "tw": "區域中有#%增加含有額外的召喚法陣的機率",
+     "statId": "explicit.stat_267210597",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+     "tw": "增加#%區域中含有阿茲莫里魂靈的機率",
+     "statId": "explicit.stat_3815617979",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(25-40)% increased number of Rare Expedition Monsters in Map",
+     "tw": "增加#%區域中稀有探險怪物",
+     "statId": "explicit.stat_2694800111",
+     "gen": "suffix",
+     "shared": false
+    }
+   ],
+   "presets": [
+    {
+     "key": "graduation",
+     "name": {
+      "cn": "毕业·产出流",
+      "tw": "畢業·產出流",
+      "en": "Endgame: Output"
+     },
+     "affixes": [
+      "(15-30)% increased quantity of Expedition Artifacts dropped by Monsters in Map",
+      "(15-30)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+      "Map contains (15-30)% increased number of Runic Monster Markers",
+      "(12-18)% increased Effect of Expedition Remnants in Map"
+     ],
+     "rationale": {
+      "cn": "神器 + 日志 + 符文标记 + 稀有怪，最大化换币资源与日志产出。",
+      "tw": "神器 + 日誌 + 符文標記 + 稀有怪，最大化換幣資源與日誌產出。",
+      "en": "Artifacts + Logbooks + Runic Markers + Rares; maximize vendor currency and Logbook output."
+     }
+    },
+    {
+     "key": "budget",
+     "name": {
+      "cn": "性价比·神器",
+      "tw": "性價比·神器",
+      "en": "Budget: Artifacts"
+     },
+     "affixes": [
+      "(15-30)% increased quantity of Expedition Artifacts dropped by Monsters in Map",
+      "(12-18)% increased Effect of Expedition Remnants in Map",
+      "(8-12)% increased Rarity of Items found in Map"
+     ],
+     "rationale": {
+      "cn": "神器量 + 残片效果，便宜堆换币资源。",
+      "tw": "神器量 + 殘片效果，便宜堆換幣資源。",
+      "en": "Artifact quantity + Remnant effect; cheap vendor-currency farming."
+     }
+    }
+   ],
+   "passives": [
+    {
+     "name": "Expedition Sub-tree Core",
+     "priority": 1,
+     "tag": "good",
+     "desc": {
+      "cn": "0.5.4 探险有独立子树，优先点产出与残片效果节点。",
+      "tw": "0.5.4 探險有獨立子樹，優先點產出與殘片效果節點。",
+      "en": "0.5.4 gives Expedition its own sub-tree; prioritize output and Remnant-effect nodes."
+     }
+    }
+   ],
+   "baseType": "Expedition Precursor Tablet",
+   "kind": "tablet",
+   "notes": {
+    "cn": "0.5 探险改为开放海洋 biome，玩法与产出仍在变动，节点与词缀收益待版本稳定后复核。",
+    "tw": "0.5 探險改為開放海洋 biome，玩法與產出仍在變動，節點與詞綴收益待版本穩定後複核。",
+    "en": "Expedition became an open-ocean biome in 0.5; gameplay and output are still shifting — revisit node/affix value once the version stabilizes."
+   }
+  },
+  {
+   "key": "temple",
+   "nameEn": "Temple",
+   "name": {
+    "cn": "神庙（瓦尔）",
+    "tw": "神廟（瓦爾）",
+    "en": "Temple"
+   },
+   "overview": {
+    "cn": "石板保底信标（Vaal Beacon）进庙，堆信标怪群与额外遭遇，产腐化类奖励。0.5 由 Fate of the Vaal 转正为核心机制。用户口中的「神庙」即此。",
+    "tw": "碑牌保底烽塔（瓦爾烽塔）進廟，堆烽塔怪群與額外遭遇，產腐化類獎勵。0.5 由瓦爾之命運轉正為核心機制。使用者口中的「神廟」即此。",
+    "en": "Tablets guarantee Vaal Beacons into the Temple; stack beacon packs and extra encounters for corruption rewards. Promoted from Fate of the Vaal to a core mechanic in 0.5. This is the \"temple\" players refer to."
+   },
+   "affixPool": [
+    {
+     "en": "Map is inhabited by 1 additional Rogue Exile",
+     "tw": "地圖含有額外#個盜賊流亡者",
+     "statId": "explicit.stat_3550168289",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Monsters have (10-15)% increased Effectiveness",
+     "tw": "增加#%怪物的效用",
+     "statId": "explicit.stat_2065500219",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(25-35)% increased Gold found in Map",
+     "tw": "增加#%本區域中金幣的掉落量（金幣堆）",
+     "statId": "explicit.stat_1276056105",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(12-18)% increased Experience gain in Map",
+     "tw": "增加#%經驗獲得",
+     "statId": "explicit.stat_57434274",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains 1 additional Azmeri Spirit",
+     "tw": "區域含有#個額外阿茲莫里魂靈",
+     "statId": "explicit.stat_358129101",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (25-35)% increased number of Rare Monsters",
+     "tw": "增加#%地圖含有的稀有怪物數量",
+     "statId": "explicit.stat_3793155082",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(5-7)% increased Pack Size in Map",
+     "tw": "增加#%地圖內的怪物群大小",
+     "statId": "explicit.stat_2017682521",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Essence",
+     "tw": "區域含有1個額外精髓",
+     "statId": "explicit.stat_395808938",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(8-12)% increased Rarity of Items found in Map",
+     "tw": "增加#%地圖內找到的物品稀有度",
+     "statId": "explicit.stat_2306002879",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (15-20)% increased Monster Rarity",
+     "tw": "地圖增加#%怪物稀有度",
+     "statId": "explicit.stat_4142653832",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map has (30-40)% increased Magic Monsters",
+     "tw": "增加#%地圖含有的魔法怪物",
+     "statId": "explicit.stat_3873704640",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains an additional Summoning Circle",
+     "tw": "區域含有一個召喚法陣",
+     "statId": "explicit.stat_2839545956",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "Map contains (2-3) additional Rare Chests",
+     "tw": "區域含有1個額外稀有箱子",
+     "statId": "explicit.stat_231864447",
+     "gen": "prefix",
+     "shared": true
+    },
+    {
+     "en": "(25-50)% increased chance Vaal Beacons summon additional Monsters in Map",
+     "tw": "增加#%地圖內的瓦爾烽塔召喚額外怪物的機率",
+     "statId": "explicit.stat_632698321",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Rogue Exiles",
+     "tw": "增加#%區域中含有盜賊流亡者的機率",
+     "statId": "explicit.stat_1352729973",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "(10-30)% increased Pack Size for Monsters around Vaal Beacons in Map",
+     "tw": "增加#%地圖內瓦爾烽塔周遭的怪物群大小",
+     "statId": "explicit.stat_890040946",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-40)% increased Quantity of Waystones found in Map",
+     "tw": "增加#%地圖內找到的換界石數量",
+     "statId": "explicit.stat_2777224821",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-60)% increased chance Vaal Beacon Chests are Rare in Map",
+     "tw": "增加#%地圖內瓦爾烽塔的寶箱為稀有的機率",
+     "statId": "explicit.stat_2514439422",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Strongbox",
+     "tw": "具有地圖頭目的地區內含1個額外的保險箱",
+     "statId": "explicit.stat_3040603554",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Strongboxes",
+     "tw": "增加#%區域中含有保險箱的機率",
+     "statId": "explicit.stat_4279535856",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Unique Monsters have 1 additional Rare Modifier",
+     "tw": "傳奇怪物會擁有#個額外的詞綴",
+     "statId": "explicit.stat_3371085671",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "1 extra pack of Monsters around Vaal Beacons in Map",
+     "tw": "地圖內的瓦爾烽塔周遭擁有額外#群怪物",
+     "statId": "explicit.stat_3294218801",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(30-60)% chance for an extra packs of Monsters around Vaal Beacons in Map",
+     "tw": "有#%機率擁有一群額外怪物在地圖內的瓦爾烽塔周遭",
+     "statId": "explicit.stat_1359775981",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Shrines",
+     "tw": "增加#%區域中含有神殿的機率",
+     "statId": "explicit.stat_689816330",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map contains an additional Shrine",
+     "tw": "區域含有1個額外神殿",
+     "statId": "explicit.stat_1468737867",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Essences",
+     "tw": "增加#%區域中含有精髓的機率",
+     "statId": "explicit.stat_1825943485",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "(5-10)% chance to gain an additional Crystal from Vaal Beacons in Map",
+     "tw": "有#%機率從地圖內的瓦爾烽塔獲得額外一個額外水晶",
+     "statId": "explicit.stat_1940774881",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain a Summoning Circle",
+     "tw": "區域中有#%增加含有額外的召喚法陣的機率",
+     "statId": "explicit.stat_267210597",
+     "gen": "suffix",
+     "shared": true
+    },
+    {
+     "en": "Map has (70-100)% increased chance to contain Azmeri Spirits",
+     "tw": "增加#%區域中含有阿茲莫里魂靈的機率",
+     "statId": "explicit.stat_3815617979",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "Map has (1-2) additional random Modifiers",
+     "tw": "地圖有#個額外詞綴",
+     "statId": "explicit.stat_588512487",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "(10-25)% chance to add a Vaal Beacon Unique Monster to the Map",
+     "tw": "有#%機率為地圖新增一名瓦爾烽塔傳奇怪物",
+     "statId": "explicit.stat_3591307827",
+     "gen": "suffix",
+     "shared": false
+    }
+   ],
+   "presets": [
+    {
+     "key": "graduation",
+     "name": {
+      "cn": "毕业·信标怪群",
+      "tw": "畢業·烽塔怪群",
+      "en": "Endgame: Beacon Packs"
+     },
+     "affixes": [
+      "(10-30)% increased Pack Size for Monsters around Vaal Beacons in Map",
+      "1 extra pack of Monsters around Vaal Beacons in Map",
+      "(25-50)% increased chance Vaal Beacons summon additional Monsters in Map",
+      "(10-25)% chance to add a Vaal Beacon Unique Monster to the Map"
+     ],
+     "rationale": {
+      "cn": "信标怪群量 + 额外怪群 + 召唤额外怪 + 传奇怪，最大化神庙内遭遇密度与奖励。",
+      "tw": "烽塔怪群量 + 額外怪群 + 召喚額外怪 + 傳奇怪，最大化神廟內遭遇密度與獎勵。",
+      "en": "Beacon pack size + extra packs + summoned monsters + unique; maximize encounter density and rewards."
+     }
+    },
+    {
+     "key": "budget",
+     "name": {
+      "cn": "性价比·额外怪群",
+      "tw": "性價比·額外怪群",
+      "en": "Budget: Extra Packs"
+     },
+     "affixes": [
+      "1 extra pack of Monsters around Vaal Beacons in Map",
+      "(8-12)% increased Rarity of Items found in Map"
+     ],
+     "rationale": {
+      "cn": "额外信标怪群 + 通用稀有度，便宜提高神庙产出。",
+      "tw": "額外烽塔怪群 + 通用稀有度，便宜提高神廟產出。",
+      "en": "Extra beacon packs + generic Rarity; cheap way to raise Temple output."
+     }
+    }
+   ],
+   "passives": [
+    {
+     "name": "Vaal Temple Sub-tree Core",
+     "priority": 1,
+     "tag": "good",
+     "desc": {
+      "cn": "优先点信标怪群密度与额外遭遇节点，堆腐化奖励产出。",
+      "tw": "優先點烽塔怪群密度與額外遭遇節點，堆腐化獎勵產出。",
+      "en": "Prioritize beacon-pack density and extra-encounter nodes to stack corruption rewards."
+     }
+    }
+   ],
+   "baseType": "Temple Precursor Tablet",
+   "kind": "tablet",
+   "notes": {
+    "cn": "0.5 神庙转正后词缀体系以 Vaal Beacon 为核心，走 T3 房间路线优化，产腐化类奖励。",
+    "tw": "0.5 神廟轉正後詞綴體系以瓦爾烽塔為核心，走 T3 房間路線優化，產腐化類獎勵。",
+    "en": "After promotion in 0.5, Temple affixes center on Vaal Beacons; optimize the T3 room route for corruption rewards."
+   }
+  },
+  {
+   "key": "sekhema",
+   "nameEn": "Trial of the Sekhemas",
+   "name": {
+    "cn": "丝克玛试炼",
+    "tw": "絲克瑪試煉",
+    "en": "Trial of the Sekhemas"
+   },
+   "overview": {
+    "cn": "无石板，走圣物（Relic）词缀体系。入场券 Djinn Barya，堆荣誉抗 + 钥匙量速通，带挑战圣物博 Temporalis。毕业优先级：荣誉抗 75% > 最大荣誉 > 钥匙/圣物量 > 移速。",
+    "tw": "無碑牌，走聖物（Relic）詞綴體系。入場券 Djinn Barya，堆榮譽抗 + 鑰匙量速通，帶挑戰聖物博 Temporalis。畢業優先級：榮譽抗 75% > 最大榮譽 > 鑰匙/聖物量 > 移速。",
+    "en": "No tablet; uses the Relic affix system. Entry via Djinn Barya. Stack Honour Resistance + Key quantity for fast clears, bring a challenge relic to gamble for Temporalis. Priority: Honour Res 75% > Max Honour > Key/Relic quantity > Move Speed."
+   },
+   "affixPool": [
+    {
+     "en": "#% increased maximum Honour",
+     "tw": "增加#%最大榮譽",
+     "statId": "sanctum.stat_3970123360",
+     "gen": "prefix",
+     "shared": false
+    },
+    {
+     "en": "#% increased maximum Life",
+     "tw": "增加#%最大生命",
+     "statId": "explicit.stat_983749596",
+     "gen": "prefix",
+     "shared": false
+    },
+    {
+     "en": "#% increased Movement Speed",
+     "tw": "增加#%移動速度",
+     "statId": "explicit.stat_2250533757",
+     "gen": "prefix",
+     "shared": false
+    },
+    {
+     "en": "Rare Monsters take #% increased Damage",
+     "tw": "稀有怪物受到#%增加的傷害",
+     "statId": "sanctum.stat_408585189",
+     "gen": "prefix",
+     "shared": false
+    },
+    {
+     "en": "Bosses take #% increased Damage",
+     "tw": "首領受到#%增加的傷害",
+     "statId": "sanctum.stat_3226329527",
+     "gen": "prefix",
+     "shared": false
+    },
+    {
+     "en": "When you gain a Key #% chance to gain another",
+     "tw": "獲得鑰匙時，有#%機率額外獲得一把",
+     "statId": "sanctum.stat_3170238729",
+     "gen": "prefix",
+     "shared": false
+    },
+    {
+     "en": "#% to Honour Resistance",
+     "tw": "+#%榮譽抗性",
+     "statId": "sanctum.stat_2287831219",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "#% to Maximum Honour Resistance",
+     "tw": "+#%最大榮譽抗性",
+     "statId": "sanctum.stat_3096543632",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "#% increased quantity of Relics dropped by Monsters",
+     "tw": "增加#%怪物的聖物掉落量",
+     "statId": "sanctum.stat_1680962389",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "#% increased quantity of Keys dropped by Monsters",
+     "tw": "增加#%怪物的鑰匙掉落量",
+     "statId": "sanctum.stat_729354668",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "#% increased Merchant Prices",
+     "tw": "增加#%商人售價",
+     "statId": "sanctum.stat_3096446459",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "# metre to Dodge Roll distance",
+     "tw": "+#公尺翻滾距離",
+     "statId": "explicit.stat_258119672",
+     "gen": "suffix",
+     "shared": false
+    },
+    {
+     "en": "An additional Room is revealed on the Trial Map",
+     "tw": "試煉地圖上額外揭示一個房間",
+     "statId": "sanctum.stat_386901949",
+     "gen": "suffix",
+     "shared": false
+    }
+   ],
+   "presets": [
+    {
+     "key": "graduation",
+     "name": {
+      "cn": "毕业·荣誉速通",
+      "tw": "畢業·榮譽速通",
+      "en": "Endgame: Honour Rush"
+     },
+     "affixes": [
+      "#% to Honour Resistance",
+      "#% increased maximum Honour",
+      "#% increased quantity of Keys dropped by Monsters",
+      "When you gain a Key #% chance to gain another"
+     ],
+     "rationale": {
+      "cn": "荣誉抗顶 75% + 最大荣誉 + 钥匙量，最大化通关生存与开箱资源。",
+      "tw": "榮譽抗頂 75% + 最大榮譽 + 鑰匙量，最大化通關生存與開箱資源。",
+      "en": "Honour Res to 75% + max Honour + Key quantity; maximize survivability and chest resources."
+     }
+    },
+    {
+     "key": "farm",
+     "name": {
+      "cn": "刷圣物·量产",
+      "tw": "刷聖物·量產",
+      "en": "Farm: Relic Quantity"
+     },
+     "affixes": [
+      "#% to Honour Resistance",
+      "#% increased quantity of Relics dropped by Monsters",
+      "#% increased quantity of Keys dropped by Monsters"
+     ],
+     "rationale": {
+      "cn": "荣誉抗保命 + 圣物/钥匙量，专注量产圣物与开箱。",
+      "tw": "榮譽抗保命 + 聖物/鑰匙量，專注量產聖物與開箱。",
+      "en": "Honour Res for survival + Relic/Key quantity; focus on farming relics and chests."
+     }
+    }
+   ],
+   "passives": [],
+   "baseType": "Relic",
+   "kind": "relic",
+   "guide": [
+    {
+     "title": {
+      "cn": "入场与圣物槽",
+      "tw": "入場與聖物槽",
+      "en": "Entry & Relic Slots"
+     },
+     "body": {
+      "cn": "入场券为 Djinn Barya。圣物按槽位分级：2 格 Seal / Urn；3 格 Amphora / Tapestry；4 格 Incense / Vase / Coffer。槽位越多可出越高级词缀，大圣物优先。",
+      "tw": "入場券為 Djinn Barya。聖物按槽位分級：2 格 Seal / Urn；3 格 Amphora / Tapestry；4 格 Incense / Vase / Coffer。槽位越多可出越高級詞綴，大聖物優先。",
+      "en": "Entry is the Djinn Barya. Relics are tiered by slots: 2-slot Seal/Urn; 3-slot Amphora/Tapestry; 4-slot Incense/Vase/Coffer. More slots roll higher affixes — prefer big relics."
+     }
+    },
+    {
+     "title": {
+      "cn": "荣誉抗与词缀优先级",
+      "tw": "榮譽抗與詞綴優先級",
+      "en": "Honour Res & Affix Priority"
+     },
+     "body": {
+      "cn": "荣誉抗上限 75%（特定词缀可到 90%），是通关生存关键。毕业优先级：荣誉抗 75% > 最大荣誉 > 钥匙/圣物量 > 移速。",
+      "tw": "榮譽抗上限 75%（特定詞綴可到 90%），是通關生存關鍵。畢業優先級：榮譽抗 75% > 最大榮譽 > 鑰匙/聖物量 > 移速。",
+      "en": "Honour Resistance caps at 75% (specific affixes reach 90%) and is key to survival. Priority: Honour Res 75% > Max Honour > Key/Relic quantity > Move Speed."
+     }
+    },
+    {
+     "title": {
+      "cn": "奖励与挑战圣物",
+      "tw": "獎勵與挑戰聖物",
+      "en": "Rewards & Challenge Relics"
+     },
+     "body": {
+      "cn": "金 / 银 / 铜 Treasure Key 开箱（Time-Lost Jewels 等）。6 种挑战圣物对应 Zarokh 专属掉落（如 The Last Flame → Temporalis）。堆荣誉抗 + 钥匙量速通，带挑战圣物博 Temporalis。",
+      "tw": "金 / 銀 / 銅寶藏鑰匙開箱（Time-Lost Jewels 等）。6 種挑戰聖物對應 Zarokh 專屬掉落（如 The Last Flame → Temporalis）。堆榮譽抗 + 鑰匙量速通，帶挑戰聖物博 Temporalis。",
+      "en": "Gold/silver/bronze Treasure Keys open chests (Time-Lost Jewels, etc.). Six challenge relics map to Zarokh-exclusive drops (e.g. The Last Flame → Temporalis). Stack Honour Res + Key quantity, bring a challenge relic to gamble for Temporalis."
+     }
+    }
+   ],
+   "notes": {
+    "cn": "丝克玛试炼无石板，圣物词缀 statId 依赖词库文本匹配，部分圣物专属词缀词库可能未收录（跳市场时标「未联动」）。",
+    "tw": "絲克瑪試煉無碑牌，聖物詞綴 statId 依賴詞庫文本匹配，部分聖物專屬詞綴詞庫可能未收錄（跳市場時標「未聯動」）。",
+    "en": "No tablet here; relic affix statIds rely on lexicon text matching, and some relic-exclusive affixes may be absent (marked \"not linked\" when jumping to market)."
+   }
+  }
+ ]
+}

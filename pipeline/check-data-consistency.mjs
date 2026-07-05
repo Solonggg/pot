@@ -9,12 +9,13 @@
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DB_PATH = join(ROOT, 'resources/game.db')
+const ATLAS_PATH = join(ROOT, 'resources/atlas-strategies.json')
 
 const EXPECTED_TABLES = [
   'meta', 'stat_group', 'stat_base', 'stat_tag', 'item', 'currency', 'currency_alias', 'currency_effect',
@@ -99,6 +100,35 @@ if (existing.has('craft_mod')) {
 }
 
 db.close()
+
+// 4. 异界策略数据（resources/atlas-strategies.json）：8 机制齐全、有碑牌机制词缀非空、statId 回填率
+const EXPECTED_MECHANICS = ['breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema']
+// 无石板/无词缀机制（走攻略卡）
+const GUIDE_ONLY = new Set(['chaos-trial'])
+if (!existsSync(ATLAS_PATH)) {
+  fail(`找不到 ${ATLAS_PATH}；请先运行 node pipeline/build-atlas-strategies/index.mjs`)
+} else {
+  const atlas = JSON.parse(readFileSync(ATLAS_PATH, 'utf8'))
+  const keys = new Set((atlas.mechanics ?? []).map((m) => m.key))
+  for (const k of EXPECTED_MECHANICS) {
+    if (keys.has(k)) console.log(`[check-data] ✓ 异界机制 ${k} 存在`)
+    else fail(`异界策略缺机制：${k}`)
+  }
+  let totalAffix = 0
+  let totalStat = 0
+  for (const m of atlas.mechanics ?? []) {
+    totalAffix += m.affixPool.length
+    totalStat += m.affixPool.filter((a) => a.statId).length
+    // 有石板/圣物的机制（非攻略卡）词缀池须非空
+    if (!GUIDE_ONLY.has(m.key) && m.affixPool.length === 0) fail(`机制 ${m.key} 词缀池为空`)
+    // 有词缀就该有 statId 回填（避免全 null 的坏数据）
+    if (m.affixPool.length > 0 && m.affixPool.every((a) => !a.statId)) fail(`机制 ${m.key} 全部词缀 statId 为空`)
+  }
+  const pct = totalAffix ? (totalStat / totalAffix) * 100 : 0
+  const ATLAS_STAT_MIN = 60 // 设计验收：statId 回填率 ≥ 60%
+  if (pct >= ATLAS_STAT_MIN) console.log(`[check-data] ✓ 异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) ≥ ${ATLAS_STAT_MIN}%`)
+  else fail(`异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) 低于阈值 ${ATLAS_STAT_MIN}%`)
+}
 
 if (failed) { console.error('[check-data] 数据健康检查未通过'); process.exit(1) }
 console.log('[check-data] game.db 数据健康检查通过')

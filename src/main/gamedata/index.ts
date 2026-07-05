@@ -11,6 +11,7 @@ import initSqlJs from 'sql.js'
 import { IPC } from '@shared/ipc'
 import { loadGameData } from '@shared/gamedb/load'
 import type { GameData } from '@shared/gamedb/types'
+import type { AtlasStrategyData } from '@shared/atlas'
 
 let cache: Promise<GameData> | null = null
 
@@ -24,15 +25,18 @@ async function loadOnce(): Promise<GameData> {
   const base = app.getAppPath()
   const dbPath = join(base, 'resources/game.db')
   const wasmPath = join(base, 'resources/sql-wasm.wasm')
+  const atlasPath = join(base, 'resources/atlas-strategies.json')
   try {
     const wasmBinary = readFileSync(wasmPath)
     const SQL = await initSqlJs({ wasmBinary })
     const dbBytes = readFileSync(dbPath)
+    // 异界策略数据独立 JSON（构建期产出），随 GameData 一并加载
+    const atlas = JSON.parse(readFileSync(atlasPath, 'utf8')) as AtlasStrategyData
     const db = new SQL.Database(dbBytes)
     try {
-      const data = loadGameData(db)
+      const data = loadGameData(db, atlas)
       console.log(
-        `[gamedata] 加载完成：stats=${data.lexicon.stats.length} items=${data.lexicon.items.length} craftClasses=${data.craft.classes.length}`
+        `[gamedata] 加载完成：stats=${data.lexicon.stats.length} items=${data.lexicon.items.length} craftClasses=${data.craft.classes.length} atlas=${data.atlas.mechanics.length}机制`
       )
       return data
     } finally {

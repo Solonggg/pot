@@ -247,7 +247,13 @@ export default function App(): JSX.Element {
           {view === 'mods' && <ModsView lang={lang} />}
           {view === 'craftsim' && <CraftSimView lang={lang} />}
           {view === 'atlas' && (
-            <AtlasStrategyView lang={lang} strategies={s.strategies} onSave={s.saveStrategy} onRemove={s.removeStrategy} />
+            <AtlasStrategyView
+              lang={lang}
+              strategies={s.strategies}
+              onSave={s.saveStrategy}
+              onRemove={s.removeStrategy}
+              onJumpMarket={s.applyPrefill}
+            />
           )}
           {view === 'regex' && <RegexToolView lang={lang} />}
           {view === 'patches' && (

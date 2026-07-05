@@ -14,6 +14,7 @@ import { resolve } from 'node:path'
 import initSqlJs from 'sql.js'
 import { loadGameData } from '@shared/gamedb/load'
 import type { GameData, CraftClass } from '@shared/gamedb/types'
+import type { AtlasStrategyData } from '@shared/atlas'
 import { initLexicon } from '@/lexicon/data'
 import { initCraft } from '@/lexicon/craft'
 
@@ -28,8 +29,9 @@ export async function getGameData(): Promise<GameData> {
   const wasmBinary = readFileSync(resolve(RES, 'sql-wasm.wasm'))
   const SQL = await initSqlJs({ wasmBinary })
   const db = new SQL.Database(readFileSync(resolve(RES, 'game.db')))
+  const atlas = JSON.parse(readFileSync(resolve(RES, 'atlas-strategies.json'), 'utf8')) as AtlasStrategyData
   try {
-    cache = loadGameData(db)
+    cache = loadGameData(db, atlas)
   } finally {
     db.close()
   }
