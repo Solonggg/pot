@@ -675,9 +675,10 @@ const en: Record<string, string> = {
   'fxView.skills.invert': 'Invert',
   'fxView.skills.clear': 'Clear',
   'fxView.skills.filter.all': 'All',
-  'fxView.skills.filter.common': 'Common',
+  'fxView.skills.filter.fav': 'Favorites',
   'fxView.skills.filter.selected': 'Selected',
-  'fxView.skills.common': 'Common',
+  'fxView.skills.favAdd': 'Favorite',
+  'fxView.skills.favRemove': 'Unfavorite',
   'fxView.skills.empty': 'No matching skills.',
 
   // —— Overlay ——

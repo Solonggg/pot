@@ -51,6 +51,8 @@ export interface AppSettings {
   fxOptions?: import('./gamefiles').FxOptions
   /** 定向屏蔽技能目录持久化 */
   fxSkills?: string[]
+  /** 用户收藏的技能目录（dir 列表），供技能网格「收藏」筛选与星标高亮，与屏蔽选择互不影响 */
+  fxFavorites?: string[]
 }
 
 /** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */

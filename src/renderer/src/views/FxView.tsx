@@ -30,8 +30,8 @@ const CATEGORY_KEYS: FxCategoryKey[] = [
 /** 推荐档（安全项）：粒子 + MTX + 环境天气（对照 fx/categories RECOMMENDED_CATEGORIES）。 */
 const RECOMMENDED: FxCategoryKey[] = ['particles', 'mtx', 'env']
 
-/** 技能列表过滤模式：全部 / 仅常用 / 仅已选。 */
-type FilterMode = 'all' | 'common' | 'selected'
+/** 技能列表过滤模式：全部 / 仅收藏 / 仅已选。 */
+type FilterMode = 'all' | 'fav' | 'selected'
 
 /** 悬浮态：当前展示 tooltip 的目录 + 宝石详情 + 触发单元格矩形。 */
 type HoverState = { dir: string; detail: FxGemDetail; anchor: DOMRect }
@@ -59,6 +59,8 @@ export function FxView({
 
   const [cats, setCats] = useState<FxCategoryKey[]>(settings.fxOptions?.categories ?? [])
   const [skillDirs, setSkillDirs] = useState<string[]>(settings.fxSkills ?? [])
+  // 用户收藏的技能目录（本地态），初始化自设置，settings 变化时同步。
+  const [favs, setFavs] = useState<string[]>(settings.fxFavorites ?? [])
   const [skills, setSkills] = useState<FxSkillEntry[]>([])
   const [query, setQuery] = useState('')
   const [filterMode, setFilterMode] = useState<FilterMode>('all')
@@ -103,37 +105,54 @@ export function FxView({
   useEffect(() => {
     setSkillDirs(settings.fxSkills ?? [])
   }, [settings.fxSkills])
+  useEffect(() => {
+    setFavs(settings.fxFavorites ?? [])
+  }, [settings.fxFavorites])
 
-  const persist = (nextCats: FxCategoryKey[], nextDirs: string[]): void => {
-    onSaveSettings({ ...settings, fxOptions: { categories: nextCats }, fxSkills: nextDirs })
+  // 统一持久化：把当前分类/屏蔽/收藏一并写回，避免局部覆盖丢失其它字段。
+  const persist = (nextCats: FxCategoryKey[], nextDirs: string[], nextFavs: string[]): void => {
+    onSaveSettings({
+      ...settings,
+      fxOptions: { categories: nextCats },
+      fxSkills: nextDirs,
+      fxFavorites: nextFavs
+    })
   }
 
   const toggleCat = (k: FxCategoryKey): void => {
     const next = cats.includes(k) ? cats.filter((c) => c !== k) : [...cats, k]
     setCats(next)
-    persist(next, skillDirs)
+    persist(next, skillDirs, favs)
   }
 
   const applyRecommended = (): void => {
     setCats([...RECOMMENDED])
-    persist([...RECOMMENDED], skillDirs)
+    persist([...RECOMMENDED], skillDirs, favs)
   }
 
   const setDirs = (next: string[]): void => {
     setSkillDirs(next)
-    persist(cats, next)
+    persist(cats, next, favs)
   }
 
   const toggleSkill = (dir: string): void => {
     setDirs(skillDirs.includes(dir) ? skillDirs.filter((d) => d !== dir) : [...skillDirs, dir])
   }
 
-  // 搜索 + 分段过滤叠加；常用在前，组内按显示名（不把已选置顶，避免点击时项目跳位）。
+  // 切换收藏：立即写回，收藏与屏蔽选择互不影响。
+  const toggleFav = (dir: string): void => {
+    const next = favs.includes(dir) ? favs.filter((d) => d !== dir) : [...favs, dir]
+    setFavs(next)
+    persist(cats, skillDirs, next)
+  }
+
+  // 搜索 + 分段过滤叠加；纯按显示名排序（收藏不置顶，避免点星时单元格跳位，看收藏组用「收藏」chip）。
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     const selectedSet = new Set(skillDirs)
+    const favSet = new Set(favs)
     const match = (s: FxSkillEntry): boolean => {
-      if (filterMode === 'common' && !s.common) return false
+      if (filterMode === 'fav' && !favSet.has(s.dir)) return false
       if (filterMode === 'selected' && !selectedSet.has(s.dir)) return false
       return (
         !q ||
@@ -144,11 +163,8 @@ export function FxView({
       )
     }
     const list = skills.filter(match)
-    return list.sort((a, b) => {
-      if (a.common !== b.common) return a.common ? -1 : 1
-      return skillLabel(a, lang).localeCompare(skillLabel(b, lang))
-    })
-  }, [skills, query, filterMode, skillDirs, lang])
+    return list.sort((a, b) => skillLabel(a, lang).localeCompare(skillLabel(b, lang)))
+  }, [skills, query, filterMode, skillDirs, favs, lang])
 
   // 全选：把当前筛选可见项全部并入已选。
   const selectAllVisible = (): void => {
@@ -185,7 +201,7 @@ export function FxView({
     })
   }
 
-  const filterChips: FilterMode[] = ['all', 'common', 'selected']
+  const filterChips: FilterMode[] = ['all', 'fav', 'selected']
 
   return (
     <div className="fx-layout">
@@ -304,7 +320,19 @@ export function FxView({
                 <span className="fx-skill-icon fx-skill-icon-empty" />
               )}
               <span className="fx-skill-name">{skillLabel(s, lang)}</span>
-              {s.common && <span className="gp-skill-tag">{t('fxView.skills.common')}</span>}
+              {/* 星标在 label 内部，须阻止默认与冒泡，否则点击会连带勾选屏蔽框；补丁进行中仍可收藏。 */}
+              <button
+                type="button"
+                className={`fx-skill-fav${favs.includes(s.dir) ? ' on' : ''}`}
+                aria-label={t(favs.includes(s.dir) ? 'fxView.skills.favRemove' : 'fxView.skills.favAdd')}
+                onClick={(e) => {
+                  e.preventDefault()
+                  e.stopPropagation()
+                  toggleFav(s.dir)
+                }}
+              >
+                {favs.includes(s.dir) ? '★' : '☆'}
+              </button>
             </label>
           ))}
         </div>

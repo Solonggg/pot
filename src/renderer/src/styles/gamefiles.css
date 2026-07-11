@@ -285,14 +285,25 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.gp-skill-tag {
+/* 收藏星标：未收藏空心暗色，hover 转暗金；收藏态实心金色。 */
+.fx-skill-fav {
   flex: 0 0 auto;
-  font-size: 10px;
-  letter-spacing: 0.06em;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1;
+  color: var(--faint);
+  cursor: pointer;
+}
+.fx-skill-fav:hover {
+  color: var(--gold-dim);
+}
+.fx-skill-fav.on {
   color: var(--gold);
-  border: 1px solid var(--gold-line);
-  border-radius: 2px;
-  padding: 0 5px;
+}
+.fx-skill-fav.on:hover {
+  color: var(--gold);
 }
 .gp-skill-empty {
   grid-column: 1 / -1;

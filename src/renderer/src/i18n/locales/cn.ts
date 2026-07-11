@@ -677,9 +677,10 @@ const cn: Record<string, string> = {
   'fxView.skills.invert': '反选',
   'fxView.skills.clear': '清空',
   'fxView.skills.filter.all': '全部',
-  'fxView.skills.filter.common': '常用',
+  'fxView.skills.filter.fav': '收藏',
   'fxView.skills.filter.selected': '已选',
-  'fxView.skills.common': '常用',
+  'fxView.skills.favAdd': '收藏',
+  'fxView.skills.favRemove': '取消收藏',
   'fxView.skills.empty': '无匹配技能。',
 
   // —— Overlay 浮层 OverlayRoot ——
