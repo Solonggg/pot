@@ -1,58 +1,80 @@
 /**
- * poe2db 通货（Stackable Currency）列表页与详情页 popup 解析。
+ * poe2db 通货类物品列表页与详情页 popup 解析（多分类通用）。
  *
- * 列表页：https://poe2db.tw/{us|tw|cn}/Stackable_Currency
- *   每个通货两个锚点（图标 + 名称），取带文本的名称锚：
- *   <a class="item_currency StackableCurrency" ... href="<slug>"><img ... />显示名</a>
+ * 列表页：https://poe2db.tw/{us|tw|cn}/{Stackable_Currency|Soul_Core|Omen|Rune|Idol|…}
+ *   同一站点，不同分类页里物品锚点的稀有度 class 各异，但结构一致：
+ *     图标锚 <a class="<稀有度>" data-hover=… href="<slug>"><img …/></a>（无文本）
+ *     名称锚 <a class="<稀有度>" data-hover=… href="<slug>"><显示名></a>
+ *   稀有度 class 目前见到三类：
+ *     item_currency StackableCurrency（Stackable_Currency 页）
+ *     whiteitem <基底>（SoulCore / Omen / Rune / MapFragment / VaultKey …）
+ *     NormalItem（Ultimatum 修饰等，本管线未接入的页也可能出现）
+ *   仅取名称锚（</a> 前有非标签文本）得 slug→显示名；slug 归一去 /us|cn|tw 前缀。
  *
  * 详情页：https://poe2db.tw/{us|tw|cn}/{slug}
- *   页内首个 <div class="newItemPopup CurrencyPopup ..."> 与游戏内通货 tooltip 同构：
- *     div.itemName typeLine  → 名称
- *     div.property           → 属性行（"Stackable Currency" 类别行 + "Stack Size: 1 / 10"）
- *     div.separator          → 分隔线
- *     div.explicitMod        → 效果行（蓝）
- *     div.secDescrText       → 描述行（备用）
- *     div.default.fst-italic → 用法提示（斜体灰，可含换行 → 拆成多行 hint）
+ *   页内首个 <div class="newItemPopup (Currency|Normal)Popup …"> 与游戏内 tooltip 同构。
+ *   .content > .Stats 内按文档序出现下列叶子块（跨分类的并集）：
+ *     div.property     → 属性行（类别行 + "Stack Size: N / M"）
+ *     div.separator    → 分隔线
+ *     div.requirements → 需求行（Requires…；魂核/论文类有）
+ *     div.implicitMod  → 隐式效果（魂核 / 符文 / 神像 / 论文的主效果，蓝）
+ *     div.explicitMod  → 显式效果（预兆等的主效果，蓝）
+ *     div.bondedMod    → 绑定效果（符文/神像装甲侧的附加效果段，蓝）
+ *     div.secDescrText → 次级描述
+ *     div.FlavourText  → 传奇/风味文本（钥匙 / 碎片 / 论文，斜体，按 <br> 拆行）
+ *     div.default.fst-italic → 用法提示（斜体灰，按换行拆多行）
+ *   游戏内 tooltip 只显示堆叠数量属性行，故 property 仅保留含 "N / M" 的堆叠行，
+ *   类别行（Soul Core / Omen / Vault Keys …）丢弃；由此产生的多余分隔线归并。
+ *   各效果块（implicit/explicit/bonded）统一归为 mod 行（渲染同蓝色词缀风格），
+ *   段间 separator 保留以维持分组。
  *
- * 行模型与 fx-gem-details 一致：
- *   Line = { k:'prop'|'sep'|'mod'|'hint'|'desc', s?: Seg[] }
- *   Seg  = { t, hl?:1, u?:1 }
- * 游戏内 tooltip 只显示堆叠数量属性行，故 property 仅保留含 "N / M" 的堆叠行，
- * 类别行（Stackable Currency）丢弃；由此产生的多余分隔线一并归并。
+ * 行模型与宝石 / 暗金一致：
+ *   Line = { k:'prop'|'req'|'sep'|'mod'|'desc'|'hint'|'flavour', s?: Seg[] }
+ *   Seg  = { t, hl?:1, u?:1, v?:'aug'|'fire'|'cold'|'lightning'|'chaos' }
  * 逐段容错：popup / 名称解析不到返回 null，由调用方跳过并记入 report。
  *
  * author: wangjie
  */
 import { stripText, toSegs } from './html.mjs'
 
+/** slug 归一：去前导 / 与 us|cn|tw 语言前缀（不同页 href 或相对或含语言段）。 */
+function normSlug(raw) {
+  return raw.replace(/^\/+/, '').replace(/^(?:us|cn|tw)\//, '')
+}
+
 /**
- * 解析一张通货列表页 → Map<slug, 显示名>。
- * 名称锚点与图标锚点 class 相同，靠 </a> 前存在非标签文本区分。
+ * 解析一张通货类列表页 → Map<slug, 显示名>。
+ * 覆盖 item_currency / whiteitem <基底> / NormalItem 三类稀有度锚点；
+ * 图标锚（</a> 前是 <img> 无文本）自然被过滤，只留名称锚。
  * @param {string} html
  * @returns {Map<string, string>}
  */
 export function parseCurrencyList(html) {
   const map = new Map()
   const re =
-    /<a class="item_currency[^"]*"[^>]*href="([^"]+)">(?:<img[^>]*\/?>)?\s*([^<][\s\S]*?)<\/a>/g
+    /<a class="(?:item_currency[^"]*|whiteitem [A-Za-z0-9]+|NormalItem)"[^>]*href="([^"#\s]+)"[^>]*>(?:<img[^>]*\/?>)?\s*([^<][\s\S]*?)<\/a>/g
   let m
   while ((m = re.exec(html))) {
     const slug = m[1]
+    if (/^https?:/i.test(slug)) continue // 外链跳过
     const name = stripText(m[2])
-    if (!name) continue
-    if (!map.has(slug)) map.set(slug, name)
+    if (!name || /^\d/.test(name)) continue // 空名 / 纯数字（价格片段）跳过
+    const key = normSlug(slug)
+    if (key && !map.has(key)) map.set(key, name)
   }
   return map
 }
 
-// 按文档顺序识别 popup 内各叶子块的组合分词器（与 parse-detail 同套路）。
+// 按文档顺序识别 popup 内各叶子块的组合分词器（跨分类并集，与 parse-unique 同套路）。
 const TOKEN_RE = new RegExp(
   [
     '<div class="property">([\\s\\S]*?)<\\/div>', // 1 prop
     '<div class="separator"><\\/div>', // sep
-    '<div class="explicitMod">([\\s\\S]*?)<\\/div>', // 2 mod
-    '<div class="secDescrText">([\\s\\S]*?)<\\/div>', // 3 desc
-    '<div class="default fst-italic">([\\s\\S]*?)<\\/div>' // 4 hint
+    '<div class="requirements">([\\s\\S]*?)<\\/div>', // 2 req
+    '<div class="(?:implicitMod|explicitMod|bondedMod)">([\\s\\S]*?)<\\/div>', // 3 mod（隐式/显式/绑定统一）
+    '<div class="secDescrText">([\\s\\S]*?)<\\/div>', // 4 desc
+    '<div class="FlavourText">([\\s\\S]*?)<\\/div>', // 5 flavour
+    '<div class="default fst-italic">([\\s\\S]*?)<\\/div>' // 6 hint
   ].join('|'),
   'g'
 )
@@ -61,13 +83,13 @@ const TOKEN_RE = new RegExp(
 const STACK_RE = /(\d[\d,]*)\s*\/\s*(\d[\d,]*)/
 
 /**
- * 解析单语详情页首个 CurrencyPopup → { name, stackMax?, lines }；
+ * 解析单语详情页首个 CurrencyPopup / NormalPopup → { name, stackMax?, lines }；
  * 找不到 popup 或名称返回 null。
  * @param {string} html
  * @returns {null | {name:string, stackMax?:number, lines:object[]}}
  */
 export function parseCurrencyPopup(html) {
-  const popM = html.match(/newItemPopup\s+[Cc]urrencyPopup/)
+  const popM = html.match(/newItemPopup\s+(?:[Cc]urrency|Normal)Popup/)
   if (!popM) return null
   const start = popM.index
 
@@ -78,12 +100,12 @@ export function parseCurrencyPopup(html) {
   const name = stripText(nameM[1])
   if (!name) return null
 
-  // content 区域：<div class="content"> 到本 popup 的 itemboximage
+  // content 区域：<div class="content"> 到本 popup 的 itemboximage（或下一个 popup）
   const contentStart = html.indexOf('<div class="content"', start)
   if (contentStart < 0) return { name, lines: [] }
   let region = html.indexOf('itemboximage', contentStart)
   if (region < 0) {
-    const next = html.slice(start + 1).match(/newItemPopup\s+[Cc]urrencyPopup/)
+    const next = html.slice(start + 1).match(/newItemPopup\s+(?:[Cc]urrency|Normal)Popup/)
     region = next ? start + 1 + next.index : html.length
   }
   const body = html.slice(contentStart, region)
@@ -94,7 +116,7 @@ export function parseCurrencyPopup(html) {
   let m
   while ((m = TOKEN_RE.exec(body))) {
     if (m[1] !== undefined) {
-      // 属性行：仅保留堆叠数量行（游戏内 tooltip 只显示这一条属性）
+      // 属性行：仅保留堆叠数量行（游戏内 tooltip 只显示这一条属性），类别行丢弃
       const segs = toSegs(m[1])
       const plain = segs.map((s) => s.t).join('')
       const sm = plain.match(STACK_RE)
@@ -104,13 +126,22 @@ export function parseCurrencyPopup(html) {
       }
     } else if (m[2] !== undefined) {
       const s = toSegs(m[2])
-      if (s.length) lines.push({ k: 'mod', s })
+      if (s.length) lines.push({ k: 'req', s })
     } else if (m[3] !== undefined) {
       const s = toSegs(m[3])
-      if (s.length) lines.push({ k: 'desc', s })
+      if (s.length) lines.push({ k: 'mod', s })
     } else if (m[4] !== undefined) {
+      const s = toSegs(m[4])
+      if (s.length) lines.push({ k: 'desc', s })
+    } else if (m[5] !== undefined) {
+      // 传奇文本：源码以 <br> / 换行分行，对应游戏内多行斜体，逐行拆开
+      for (const part of m[5].split(/<br\s*\/?>|\r?\n/)) {
+        const t = stripText(part)
+        if (t) lines.push({ k: 'flavour', s: [{ t }] })
+      }
+    } else if (m[6] !== undefined) {
       // 用法提示：源码里以换行 / <br> 分行，对应游戏内多行斜体，逐行拆开
-      for (const part of m[4].split(/<br\s*\/?>|\r?\n/)) {
+      for (const part of m[6].split(/<br\s*\/?>|\r?\n/)) {
         const t = stripText(part)
         if (t) lines.push({ k: 'hint', s: [{ t }] })
       }

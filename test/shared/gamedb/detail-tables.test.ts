@@ -34,7 +34,7 @@ describe('game.db 游戏内容详情五表', () => {
   it('五表行数达阈值', () => {
     expect(Number(one('SELECT COUNT(*) FROM fx_skill'))).toBeGreaterThanOrEqual(600)
     expect(Number(one('SELECT COUNT(*) FROM fx_gem_detail'))).toBeGreaterThanOrEqual(100)
-    expect(Number(one('SELECT COUNT(*) FROM currency_detail'))).toBeGreaterThanOrEqual(200)
+    expect(Number(one('SELECT COUNT(*) FROM currency_detail'))).toBeGreaterThanOrEqual(594)
     expect(Number(one('SELECT COUNT(*) FROM unique_detail'))).toBeGreaterThanOrEqual(400)
     expect(Number(one('SELECT COUNT(*) FROM atlas_payload'))).toBe(1)
   })

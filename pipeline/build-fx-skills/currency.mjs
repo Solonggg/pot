@@ -1,9 +1,14 @@
 /**
- * 通货详情数据构建（poe2db 三语 Stackable_Currency）。
+ * 通货详情数据构建（poe2db 三语，多分类列表页并集）。
+ *
+ * 覆盖面：poe2scout 通货大类下 17 子分类里除 uncutgems / lineagesupportgems
+ * （二者是宝石不是通货，明确跳过）外的全部条目。poe2db 按物品性质分散在多张列表页，
+ * 逐页取 slug 并集去重后统一抓详情、解析 popup、按英文名入库。
  *
  * 流程：
- *   1) 抓三语列表页 → slug 集合 + 三语显示名；
- *   2) 抓每个 slug 的三语详情页，解析首个 CurrencyPopup；
+ *   1) 抓 LIST_PAGES 各分类列表页（仅 us，slug 跨语言一致）→ slug 并集；
+ *      叠加 EXTRA_SLUGS（无列表页收录、但有独立详情页的少量物品，如 boss 变体圣殿钥匙）；
+ *   2) 抓每个 slug 的三语详情页，解析首个 CurrencyPopup / NormalPopup；
  *   3) 写入 resources/game.db 的 currency_detail 表：
  *        (name_en PK, stack_max, tt_en/tt_cn/tt_tw)，tt_* 存该语言 { lines } 的 JSON。
  *      键 = 官方英文名（us popup 的 itemName，与 poe2scout 价格条目的 name 对齐）。
@@ -30,7 +35,41 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, 'resources/game.db')
 
 const LANGS = ['us', 'cn', 'tw']
-const LIST_URL = (lang) => `https://poe2db.tw/${lang}/Stackable_Currency`
+
+// poe2db 通货类列表页（覆盖 poe2scout 各子分类；slug 跨语言一致，只需抓 us 发现 slug）。
+// 说明各页主要贡献的 poe2scout 分类：
+//   Stackable_Currency 基础通货 + 精华 + 催化剂(breach) + 谵妄蒸馏液 + 深渊部分 + 探险部分 + 星耀矿石 + 瓦尔 + 穿越orb
+//   Soul_Core          魂核(ultimatum) + 论文(incursion)     Omen  预兆(ritual)
+//   Rune               符文(runes)                           Idol  神像(idol) + 部分 ritual 神像
+//   Abyss              深渊骨骼(abyss) 全量                   Map_Fragments 碎片(fragments)：邀请函/命运/拟像/boss碎
+//   Pinnacle_Keys      碎片(fragments)：危机/灾祸碎片 + 起源核  Vaal  瓦尔补漏(Vaal Siphoner 等)
+//   Breachstone        裂隙石(fragments 补漏)
+const LIST_PAGES = [
+  'Stackable_Currency',
+  'Soul_Core',
+  'Omen',
+  'Rune',
+  'Idol',
+  'Abyss',
+  'Map_Fragments',
+  'Pinnacle_Keys',
+  'Vaal',
+  'Breachstone'
+]
+// 无列表页收录、但有独立三语详情页的物品（poe2db 未把它们归入任一通货类列表页）。
+// 键为 slug，抓取后同样按 popup 英文名入库：
+//   前 4 为圣殿钥匙(vaultkeys)——列表仅列基底变体，boss 专属变体单独成页；
+//   后 2 为 poe2scout 归入 expedition/ritual、但 poe2db 分类页未收录的散件。
+const EXTRA_SLUGS = [
+  'Tangmazus_Reliquary_Key',
+  'Xeshts_Reliquary_Key',
+  'Ritualistic_Reliquary_Key',
+  'Twilight_Reliquary_Key',
+  'Expedition_Logbook',
+  'Raven-Touched_Shard'
+]
+
+const LIST_URL = (page) => `https://poe2db.tw/us/${page}`
 const DETAIL_URL = (lang, slug) => `https://poe2db.tw/${lang}/${slug}`
 
 /**
@@ -40,17 +79,45 @@ const DETAIL_URL = (lang, slug) => `https://poe2db.tw/${lang}/${slug}`
  * @returns {Promise<{report:object}>}
  */
 export async function buildCurrencyDetails({ log = console.log, db } = {}) {
-  // 1) 三语列表页 → slug + 三语显示名
-  log('抓取通货三语列表页 …')
-  const listMaps = {}
+  // 1) 多分类列表页（仅 us）→ slug 并集；叠加 EXTRA_SLUGS
+  log(`抓取通货列表页（${LIST_PAGES.length} 张）…`)
   let listCacheHits = 0
-  for (const lang of LANGS) {
-    const { text, cached } = await fetchText(LIST_URL(lang))
-    if (cached) listCacheHits++
-    listMaps[lang] = parseCurrencyList(text)
+  const perPage = {} // 各页 slug 数（report 用）
+  const slugSet = new Set()
+  const order = []
+  const addSlug = (slug) => {
+    if (!slugSet.has(slug)) {
+      slugSet.add(slug)
+      order.push(slug)
+    }
   }
-  const slugs = [...listMaps.us.keys()]
-  log(`通货总数: ${slugs.length}（列表页缓存命中 ${listCacheHits}/3）`)
+  for (const page of LIST_PAGES) {
+    let text
+    try {
+      const r = await fetchText(LIST_URL(page))
+      if (r.cached) listCacheHits++
+      text = r.text
+    } catch (e) {
+      log(`  列表页 ${page} 抓取失败：${e.message}`)
+      perPage[page] = 0
+      continue
+    }
+    const map = parseCurrencyList(text)
+    perPage[page] = map.size
+    for (const slug of map.keys()) addSlug(slug)
+  }
+  let extraAdded = 0
+  for (const slug of EXTRA_SLUGS) {
+    if (!slugSet.has(slug)) {
+      addSlug(slug)
+      extraAdded++
+    }
+  }
+  const slugs = order
+  log(
+    `通货 slug 并集: ${slugs.length}（列表页缓存命中 ${listCacheHits}/${LIST_PAGES.length}，` +
+      `额外 slug +${extraAdded}）`
+  )
 
   // 2) 逐通货抓三语详情页并解析 popup
   log(`抓取通货详情页并解析 tooltip（${slugs.length} 通货 × 3 语言）…`)
@@ -135,7 +202,10 @@ export async function buildCurrencyDetails({ log = console.log, db } = {}) {
     skipped,
     failCount: fails.length,
     fails,
-    fetch: { cacheHits, fetches, listCacheHits },
+    listPages: LIST_PAGES,
+    perPage,
+    extraSlugs: EXTRA_SLUGS.length,
+    fetch: { cacheHits, fetches, listCacheHits, listPages: LIST_PAGES.length },
     output: { currency_detail: `${written} 行` }
   }
   log(
