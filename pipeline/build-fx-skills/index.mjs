@@ -11,9 +11,12 @@
  *   5) 素材本地化：下载全部唯一 icon / hoverBg 到 resources/fx-assets/，
  *      JSON 的 icon / hoverBg 由 CDN URL 改写为本地文件名（运行时不再访问 poe2db）；
  *   6) 校验：断言两个 JSON 的每个 icon / hoverBg 均为纯文件名且对应文件存在非空；
- *   7) 产出：
+ *   7) 通货详情：三语 Stackable_Currency 列表 + 详情页 CurrencyPopup（currency.mjs，
+ *      可单独跑 node pipeline/build-fx-skills/currency.mjs）；
+ *   8) 产出：
  *        resources/fx-skills.json       —— 目录 → 宝石（含 gemId/icon/color/三语名）
  *        resources/fx-gem-details.json  —— gemId → 三语 tooltip
+ *        resources/currency-details.json —— 英文名 → 三语通货 tooltip（含 stackMax）
  *        resources/fx-assets/           —— 技能图标与悬浮底图（webp）
  *        pipeline/build-fx-skills/report.json —— 匹配率 / 解析成功率 / 素材统计 / 失败清单
  *
@@ -46,6 +49,7 @@ import { fetchBinary, fetchText, pool } from './http.mjs'
 import { parseGemList } from './parse-list.mjs'
 import { parseGemTooltip } from './parse-detail.mjs'
 import { buildUiAssets } from './ui-assets.mjs'
+import { buildCurrencyDetails } from './currency.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, 'resources/game.db')
@@ -531,6 +535,9 @@ async function main() {
     console.log(`✅ 素材校验通过：${vChecked} 个引用全部为本地文件且非空`)
   }
 
+  // 7) 通货详情（poe2db 三语 Stackable_Currency → currency-details.json）
+  const currency = await buildCurrencyDetails({ log: console.log })
+
   const matched = dirs.length - unmatched.length
   const detailTotal = gems.length * LANGS.length
   const detailOk = detailTotal - parseFail.length
@@ -579,11 +586,13 @@ async function main() {
       totalSize: `${(assetBytes / 1024 / 1024).toFixed(2)} MB`,
       ui: ui.stats
     },
+    currency: currency.report,
     validation,
     uiValidation: ui.validation,
     output: {
       'fx-skills.json': sizeKB(OUT_SKILLS),
       'fx-gem-details.json': sizeKB(OUT_DETAILS),
+      'currency-details.json': currency.report.output['currency-details.json'],
       'fx-assets/skill-icons/': `${iconStat.files} 文件 / ${kb(iconStat.bytes)}`,
       'fx-assets/hover-art/': `${hoverStat.files} 文件 / ${kb(hoverStat.bytes)}`,
       'fx-assets/ui/': `${uiStat.files} 文件 / ${kb(uiStat.bytes)}`
@@ -616,8 +625,13 @@ async function main() {
       ` / UI ${ui.validation.ok}/${ui.validation.checked}` +
       (ui.validation.bad ? `（${ui.validation.bad} 处失败）` : '')
   )
+  console.log(
+    `通货: ${currency.report.ok}/${currency.report.total}（跳过 ${currency.report.skipped}，` +
+      `容错记录 ${currency.report.failCount} 条）`
+  )
   console.log(`产出: ${OUT_SKILLS} (${report.output['fx-skills.json']})`)
   console.log(`产出: ${OUT_DETAILS} (${report.output['fx-gem-details.json']})`)
+  console.log(`产出: ${currency.outFile} (${report.output['currency-details.json']})`)
   console.log(`产出: ${ICON_DIR} (${report.output['fx-assets/skill-icons/']})`)
   console.log(`产出: ${HOVER_DIR} (${report.output['fx-assets/hover-art/']})`)
   console.log(`产出: ${UI_DIR} (${report.output['fx-assets/ui/']})`)

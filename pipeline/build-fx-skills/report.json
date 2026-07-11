@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-11T07:43:37.064Z",
+  "builtAt": "2026-07-11T08:49:44.394Z",
   "bundles2": "F:/Steam/steamapps/common/Path of Exile 2/Bundles2",
   "gems": {
     "total": 407,
@@ -145,6 +145,21 @@
       "manifestPath": "E:\\pot\\resources\\fx-assets\\ui\\manifest.json"
     }
   },
+  "currency": {
+    "total": 259,
+    "ok": 259,
+    "skipped": 0,
+    "failCount": 0,
+    "fails": [],
+    "fetch": {
+      "cacheHits": 777,
+      "fetches": 0,
+      "listCacheHits": 3
+    },
+    "output": {
+      "currency-details.json": "1212.6 KB"
+    }
+  },
   "validation": {
     "checked": 683,
     "ok": 683,
@@ -159,7 +174,8 @@
   },
   "output": {
     "fx-skills.json": "101.4 KB",
-    "fx-gem-details.json": "5421.1 KB",
+    "fx-gem-details.json": "7613.6 KB",
+    "currency-details.json": "1212.6 KB",
     "fx-assets/skill-icons/": "399 文件 / 734.0 KB",
     "fx-assets/hover-art/": "95 文件 / 5164.6 KB",
     "fx-assets/ui/": "29 文件 / 33.6 KB"
