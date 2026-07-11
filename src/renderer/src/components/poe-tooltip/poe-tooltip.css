@@ -227,8 +227,9 @@
 .poe-tt-title {
   box-sizing: border-box;
   height: 17px;
-  line-height: 15px;
-  padding: 0 6px;
+  /* 文字贴页签底边：上侧留 2px，行高压到剩余内容高，避免悬浮在页签中上部 */
+  line-height: 14px;
+  padding: 2px 6px 0;
   background: linear-gradient(#121a19, #050808);
   border: 1px solid #4d706d;
   border-bottom: 0;
