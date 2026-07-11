@@ -4,8 +4,41 @@ import { lexicon } from '../lexicon'
 import type { AppSettings, AuthStatus, GameClientKind, GameClientLang, GamePathCandidate } from '@shared/auth'
 import { useT } from '../i18n'
 
-/** 官方网站登录卡：网页登录抓 cookie，解锁需登录的功能（weight 词缀逻辑、更高限流配额） */
-function AccountCard(): JSX.Element {
+/** 金色纪律开关滑块（替代复选框）：轨道/滑块取 tokens.css 金色系 token，无饱和红绿蓝。
+ *  语义按钮 role="switch"，键盘可达；受控由 checked/onChange 驱动。 */
+function Switch({
+  checked,
+  onChange,
+  label,
+  hint
+}: {
+  checked: boolean
+  onChange(next: boolean): void
+  label: string
+  hint?: string
+}): JSX.Element {
+  return (
+    <div className="switch-row">
+      <span className="switch-text">
+        <strong>{label}</strong>
+        {hint && <span>{hint}</span>}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        className={`switch${checked ? ' on' : ''}`}
+        onClick={() => onChange(!checked)}
+      >
+        <span className="switch-thumb" />
+      </button>
+    </div>
+  )
+}
+
+/** 官方网站登录块（网页登录抓 cookie，解锁需登录的功能）：并入「游戏」卡，不再独立成卡 */
+function AccountLogin(): JSX.Element {
   const t = useT()
   const [status, setStatus] = useState<AuthStatus>({ loggedIn: false })
   const [busy, setBusy] = useState(false)
@@ -27,9 +60,11 @@ function AccountCard(): JSX.Element {
   }
 
   return (
-    <section className="settings-card">
-      <h3>{t('settings.account.title')}</h3>
-      <p>{t('settings.account.desc')}</p>
+    <div className="settings-sub">
+      <div className="settings-sub-head">
+        <strong>{t('settings.account.title')}</strong>
+        <span>{t('settings.account.desc')}</span>
+      </div>
       <div className="account-row">
         <span className={`account-state ${status.loggedIn ? 'on' : ''}`}>
           <i className="state-dot" />
@@ -45,7 +80,7 @@ function AccountCard(): JSX.Element {
           </button>
         )}
       </div>
-    </section>
+    </div>
   )
 }
 
@@ -56,8 +91,8 @@ function clientLabel(t: (k: string) => string, client: GameClientKind): string {
   return t('settings.game.clientUnknown')
 }
 
-/** 游戏客户端卡：安装路径 + 自动识别 Steam / 官方独立客户端（为汉化补丁 / 特效屏蔽铺路） */
-function GameClientCard({
+/** 卡片一「游戏」：安装目录（含自动识别）+ 默认联盟 + 客户端语言 + 官网市场登录 */
+function GameCard({
   settings,
   onSaveSettings
 }: {
@@ -128,7 +163,7 @@ function GameClientCard({
 
   return (
     <section className="settings-card">
-      <h3>{t('settings.game.title')}</h3>
+      <h3>{t('settings.section.game')}</h3>
       <p>{t('settings.game.desc')}</p>
       <div className="setting-form">
         <div className="game-path-row">
@@ -171,12 +206,8 @@ function GameClientCard({
           <>
             <div className="game-status">
               <span className="game-badge">{clientLabel(t, settings.gameClient)}</span>
-              {exeFound === true && (
-                <span className="game-exe ok">{t('settings.game.exeFound')}</span>
-              )}
-              {exeFound === false && (
-                <span className="game-exe warn">{t('settings.game.exeMissing')}</span>
-              )}
+              {exeFound === true && <span className="game-exe ok">{t('settings.game.exeFound')}</span>}
+              {exeFound === false && <span className="game-exe warn">{t('settings.game.exeMissing')}</span>}
             </div>
             <div className="game-current-path" title={settings.gamePath}>
               {settings.gamePath}
@@ -184,7 +215,7 @@ function GameClientCard({
           </>
         )}
 
-        {/* 默认联盟（原「语言与默认联盟」卡迁入，限 poe2 联盟） */}
+        {/* 默认联盟（限 poe2 联盟） */}
         <div className="field-row">
           <label>{t('settings.game.defaultLeague')}</label>
           <Select
@@ -213,17 +244,20 @@ function GameClientCard({
               { value: 'portuguese', label: 'Português' },
               { value: 'russian', label: 'Русский' },
               { value: 'thai', label: 'ไทย' },
-              { value: 'traditional chinese', label: '繁體中文' },
+              { value: 'traditional chinese', label: '繁體中文' }
             ]}
           />
         </div>
       </div>
+
+      {/* 官网市场登录整体移入本卡 */}
+      <AccountLogin />
     </section>
   )
 }
 
-/** 设置（design-spec §5.2） */
-export function SettingsView({
+/** 卡片二「APP 设置」：界面语言 + 公告翻译器 + 后台自动同步物价（Switch）+ 同步频率小时数 */
+function AppSettingsCard({
   settings,
   onSaveSettings
 }: {
@@ -231,77 +265,215 @@ export function SettingsView({
   onSaveSettings(s: AppSettings): void
 }): JSX.Element {
   const t = useT()
+  // 小时数本地输入态：失焦时钳制到 1-24 再保存（默认 3）
+  const [hoursInput, setHoursInput] = useState(String(settings.priceSyncHours))
+  useEffect(() => setHoursInput(String(settings.priceSyncHours)), [settings.priceSyncHours])
+
+  const commitHours = (): void => {
+    let n = Math.round(Number(hoursInput))
+    if (!Number.isFinite(n)) n = 3
+    n = Math.min(24, Math.max(1, n))
+    setHoursInput(String(n))
+    if (n !== settings.priceSyncHours) onSaveSettings({ ...settings, priceSyncHours: n })
+  }
+
+  return (
+    <section className="settings-card">
+      <h3>{t('settings.section.app')}</h3>
+      <div className="setting-form">
+        <div className="field-row">
+          <label>{t('settings.lang.uiLang')}</label>
+          <Select
+            className="select"
+            ariaLabel={t('settings.lang.uiLang')}
+            value={settings.displayLang}
+            onChange={(v) => onSaveSettings({ ...settings, displayLang: v as AppSettings['displayLang'] })}
+            options={[
+              { value: 'cn', label: '简体中文' },
+              { value: 'tw', label: '繁體中文' },
+              { value: 'en', label: 'English' }
+            ]}
+          />
+        </div>
+        <div className="field-row">
+          <label>{t('settings.lang.translator')}</label>
+          <Select
+            className="select"
+            ariaLabel={t('settings.lang.translator')}
+            value={settings.translator}
+            onChange={(v) => onSaveSettings({ ...settings, translator: v as AppSettings['translator'] })}
+            options={[
+              { value: 'claude', label: t('settings.translator.claude') },
+              { value: 'codex', label: t('settings.translator.codex') }
+            ]}
+          />
+        </div>
+        {/* 后台自动同步物价：Switch 滑块（金色纪律） */}
+        <Switch
+          checked={settings.autoSyncPrices}
+          onChange={(next) => onSaveSettings({ ...settings, autoSyncPrices: next })}
+          label={t('settings.prices.autoSync')}
+          hint={t('settings.prices.autoSyncHint')}
+        />
+        {/* 同步频率小时数（1-24，默认 3）：注入 PricesSync 的检查间隔。关闭自动同步时置灰不可编辑 */}
+        <div className={`field-row${settings.autoSyncPrices ? '' : ' disabled'}`}>
+          <label>{t('settings.app.syncHours')}</label>
+          <div className="sync-hours-field">
+            <input
+              className="input sync-hours-input"
+              type="number"
+              min={1}
+              max={24}
+              value={hoursInput}
+              disabled={!settings.autoSyncPrices}
+              aria-label={t('settings.app.syncHours')}
+              onChange={(e) => setHoursInput(e.target.value)}
+              onBlur={commitHours}
+            />
+            <span className="sync-hours-hint">{t('settings.app.syncHoursHint')}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** ISO 时刻 → 相对时间文案（复用 time.* 三语键）；空/非法返回 '' */
+function relativeTime(iso: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
+  const ms = Date.now() - Date.parse(iso)
+  if (Number.isNaN(ms)) return ''
+  const min = Math.floor(ms / 60000)
+  if (min < 1) return t('time.justNow')
+  if (min < 60) return t('time.minutesAgo', { n: min })
+  const hr = Math.floor(min / 60)
+  if (hr < 24) return t('time.hoursAgo', { n: hr })
+  return t('time.daysAgo', { n: Math.floor(hr / 24) })
+}
+
+/** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间与进行中状态。
+ *  当前可同步域：实时物价（poe2scout 全量，pricesSync）、官方补丁公告（patchesRefresh）。 */
+function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
+  const t = useT()
+  const [pricesAt, setPricesAt] = useState('')
+  const [patchesAt, setPatchesAt] = useState('')
+  // 当前正在同步的域 key（串行，同一时刻至多一个）；批量时逐域点亮
+  const [running, setRunning] = useState<string | null>(null)
+  const [allRunning, setAllRunning] = useState(false)
+
+  // 上次同步时刻：物价读持久缓存（不触发网络）；补丁无持久刷新时刻，仅本会话内更新
+  useEffect(() => {
+    window.pot.prices.syncStatus().then((s) => {
+      if (s.syncedAt) setPricesAt(s.syncedAt)
+    })
+  }, [])
+
+  const syncPrices = async (): Promise<void> => {
+    const r = await window.pot.prices.sync(settings.defaultLeague)
+    setPricesAt(r.syncedAt)
+  }
+  const syncPatches = async (): Promise<void> => {
+    await window.pot.patches.refresh()
+    setPatchesAt(new Date().toISOString())
+  }
+
+  const domains: { key: string; label: string; at: string; run: () => Promise<void> }[] = [
+    { key: 'prices', label: t('settings.sync.prices'), at: pricesAt, run: syncPrices },
+    { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches }
+  ]
+
+  const runOne = async (key: string, run: () => Promise<void>): Promise<void> => {
+    setRunning(key)
+    try {
+      await run()
+    } catch {
+      // 单域失败不阻塞其它；错误静默（网络波动时按钮复位即可重试）
+    } finally {
+      setRunning(null)
+    }
+  }
+
+  const runAll = async (): Promise<void> => {
+    setAllRunning(true)
+    for (const d of domains) {
+      setRunning(d.key)
+      try {
+        await d.run()
+      } catch {
+        // 逐域串行，单域失败继续下一域
+      }
+    }
+    setRunning(null)
+    setAllRunning(false)
+  }
+
+  const anyBusy = running != null || allRunning
+
+  return (
+    <section className="settings-card">
+      <div className="settings-card-head">
+        <h3>{t('settings.section.sync')}</h3>
+        <button className="btn primary" disabled={anyBusy} onClick={runAll}>
+          {allRunning ? t('settings.sync.allRunning') : t('settings.sync.all')}
+        </button>
+      </div>
+      <p>{t('settings.sync.desc')}</p>
+      <div className="sync-list">
+        {domains.map((d) => (
+          <div key={d.key} className="sync-row">
+            <span className="sync-name">{d.label}</span>
+            <span className="sync-time">
+              {d.at ? `${t('settings.sync.lastLabel')} ${relativeTime(d.at, t)}` : t('settings.sync.never')}
+            </span>
+            <button className="btn ghost" disabled={anyBusy} onClick={() => runOne(d.key, d.run)}>
+              {running === d.key ? t('settings.sync.syncing') : t('settings.sync.action')}
+            </button>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/** 卡片四「系统说明」：应用版本 + 数据来源 + 免责声明 */
+function SystemInfoCard(): JSX.Element {
+  const t = useT()
+  return (
+    <section className="settings-card">
+      <h3>{t('settings.section.system')}</h3>
+      <div className="privacy-list">
+        <div className="privacy-row">
+          <strong>{t('settings.system.version')}</strong>
+          <span>
+            {t('app.devBuild')} · v0.1.0
+          </span>
+        </div>
+        <div className="privacy-row">
+          <strong>{t('settings.system.sourcesTitle')}</strong>
+          <span>{t('settings.system.sourcesDesc')}</span>
+        </div>
+        <div className="privacy-row">
+          <strong>{t('settings.system.disclaimerTitle')}</strong>
+          <span>{t('settings.system.disclaimerDesc')}</span>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+/** 设置页：四块卡片（游戏 / APP 设置 / 数据同步 / 系统说明），单列卡片流 */
+export function SettingsView({
+  settings,
+  onSaveSettings
+}: {
+  settings: AppSettings
+  onSaveSettings(s: AppSettings): void
+}): JSX.Element {
   return (
     <div className="settings-layout">
-      <AccountCard />
-
-      <section className="settings-card">
-        <h3>{t('settings.privacy.title')}</h3>
-        <p>{t('settings.privacy.desc')}</p>
-        <div className="privacy-list">
-          <div className="privacy-row">
-            <strong>{t('settings.privacy.cookieTitle')}</strong>
-            <span>{t('settings.privacy.cookieDesc')}</span>
-          </div>
-          <div className="privacy-row">
-            <strong>{t('settings.privacy.rateTitle')}</strong>
-            <span>{t('settings.privacy.rateDesc')}</span>
-          </div>
-          <div className="privacy-row">
-            <strong>{t('settings.privacy.buyTitle')}</strong>
-            <span>{t('settings.privacy.buyDesc')}</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="settings-card">
-        <h3>{t('settings.lang.title')}</h3>
-        <div className="setting-form">
-          <div className="field-row">
-            <label>{t('settings.lang.uiLang')}</label>
-            <Select
-              className="select"
-              ariaLabel={t('settings.lang.uiLang')}
-              value={settings.displayLang}
-              onChange={(v) => onSaveSettings({ ...settings, displayLang: v as AppSettings['displayLang'] })}
-              options={[
-                { value: 'cn', label: '简体中文' },
-                { value: 'tw', label: '繁體中文' },
-                { value: 'en', label: 'English' },
-              ]}
-            />
-          </div>
-          <div className="field-row">
-            <label>{t('settings.lang.translator')}</label>
-            <Select
-              className="select"
-              ariaLabel={t('settings.lang.translator')}
-              value={settings.translator}
-              onChange={(v) => onSaveSettings({ ...settings, translator: v as AppSettings['translator'] })}
-              options={[
-                { value: 'claude', label: t('settings.translator.claude') },
-                { value: 'codex', label: t('settings.translator.codex') },
-              ]}
-            />
-          </div>
-          {/* 后台自动同步物价（原独立「实时物价」卡迁入，放在公告翻译器之后） */}
-          <label className="toggle-row">
-            <input
-              type="checkbox"
-              checked={settings.autoSyncPrices}
-              onChange={(e) => onSaveSettings({ ...settings, autoSyncPrices: e.target.checked })}
-            />
-            <span className="toggle-label">
-              <strong>{t('settings.prices.autoSync')}</strong>
-              <span>{t('settings.prices.autoSyncHint')}</span>
-            </span>
-          </label>
-        </div>
-      </section>
-
-      <GameClientCard settings={settings} onSaveSettings={onSaveSettings} />
-
-      <div className="disclaimer">This product isn&apos;t affiliated with or endorsed by Grinding Gear Games in any way.</div>
+      <GameCard settings={settings} onSaveSettings={onSaveSettings} />
+      <AppSettingsCard settings={settings} onSaveSettings={onSaveSettings} />
+      <DataSyncCard settings={settings} />
+      <SystemInfoCard />
     </div>
   )
 }
