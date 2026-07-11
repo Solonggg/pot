@@ -59,7 +59,7 @@ const en: Record<string, string> = {
   'view.regex.title': 'Regex Tool',
   'view.patches.title': 'Patches',
   'view.lexicon.title': 'Modifier Workshop',
-  'view.l10n.title': 'Localization Patch',
+  'view.l10n.title': 'Localization',
   'view.fx.title': 'Effect Filtering',
   'view.settings.title': 'Settings',
 

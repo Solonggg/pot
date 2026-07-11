@@ -61,7 +61,7 @@ const cn: Record<string, string> = {
   'view.regex.title': '正则工具',
   'view.patches.title': '补丁',
   'view.lexicon.title': '词缀工坊',
-  'view.l10n.title': '汉化补丁',
+  'view.l10n.title': '汉化',
   'view.fx.title': '特效屏蔽',
   'view.settings.title': '设置',
 

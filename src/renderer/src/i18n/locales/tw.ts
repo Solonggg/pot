@@ -51,7 +51,7 @@ const tw: Record<string, string> = {
   'view.regex.title': '正則工具',
   'view.patches.title': '補丁',
   'view.lexicon.title': '詞綴工坊',
-  'view.l10n.title': '漢化補丁',
+  'view.l10n.title': '漢化',
   'view.fx.title': '特效屏蔽',
   'view.settings.title': '設置',
   'market.group.type_filters': '物品類別與稀有度',
