@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-11T05:34:53.435Z",
+  "builtAt": "2026-07-11T06:18:15.590Z",
   "bundles2": "F:/Steam/steamapps/common/Path of Exile 2/Bundles2",
   "gems": {
     "total": 407,
@@ -14,18 +14,19 @@
   },
   "dirs": {
     "total": 667,
-    "matched": 124,
-    "matchRate": "18.6%",
-    "gemsCovered": 90,
+    "matched": 182,
+    "matchRate": "27.3%",
+    "gemsCovered": 138,
     "gemsTotal": 407,
     "via": {
       "direct": 28,
-      "strip": 88,
-      "alias": 6,
+      "strip": 110,
+      "alias": 38,
+      "flat": 4,
       "gamedb": 2
     },
     "commonCount": 52,
-    "unmatchedCount": 543,
+    "unmatchedCount": 485,
     "unmatchedSample": [
       "absolution_blast",
       "abyssal_cry",
@@ -58,10 +59,8 @@
       "blast_rain",
       "blight",
       "blood_arrow",
-      "blood_liferemnants",
       "blood_price_wand",
       "blood_rage",
-      "blood_reap",
       "blood_sand_armour",
       "blood_sand_stance",
       "blood_sand_storm",
@@ -73,11 +72,7 @@
       "bone_raisingwave",
       "bone_ringwall_02",
       "bone_spearvolley",
-      "bow_electrocuting_rod",
-      "bow_gas_cloud_arrow",
-      "bow_lightning_rod_rain",
       "bow_poison_bloom",
-      "bow_poison_burst",
       "bow_toxic_pustule",
       "bow_trick_shot",
       "briarpatch_thorn",
@@ -86,11 +81,17 @@
       "caustic_arrow_02",
       "celestial_conviction",
       "chain_strike",
-      "chaining_physical_projectile"
+      "chaining_physical_projectile",
+      "channeling_fx",
+      "channelled_run_explosion",
+      "chaos_delirium_nova",
+      "chaos_explode",
+      "chaos_forbidden_rite",
+      "chaos_ritualofpower"
     ]
   },
   "output": {
-    "fx-skills.json": "97.3 KB",
+    "fx-skills.json": "107.7 KB",
     "fx-gem-details.json": "5444.3 KB"
   }
 }

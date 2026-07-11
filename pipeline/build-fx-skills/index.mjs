@@ -51,16 +51,26 @@ const norm = (s) =>
     .replace(/[^a-z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '')
 
-/** 常见特效元素 / 类型前缀（剥离后再试匹配宝石名）。 */
+/** 压扁：在 norm 基础上再去掉所有下划线（coldsnap↔cold_snap、icestorm↔ice_storm 这类差异归一）。 */
+const flat = (s) => norm(s).replace(/_/g, '')
+
+/** 常见特效元素 / 类型 / 武器前缀（剥离后再试匹配宝石名）。 */
 const PREFIXES = [
   'bow_',
+  'crossbow_', // 十字弓：crossbow_incendiary→Incendiary Shot 等
   'cold_',
   'chaos_',
   'fire_',
   'lightning_',
+  'shock_', // 电系：shock_lightningbolt→Lightning Bolt
   'physical_',
   'melee_',
-  'spell_'
+  'spell_',
+  'spear_', // 长矛：spear_glaciallance→Glacial Lance 等（猎人系）
+  'wand_', // 法杖：wand_wither→Wither、wand_power_siphon→Power Siphon
+  'blood_', // 血系变体：blood_reap→Reap
+  'bone_',
+  'berserk_'
 ]
 
 /** 职业 / 升华前缀（特效目录常带施法职业名，剥离后再匹配）。 */
@@ -92,7 +102,8 @@ const CLASS_PREFIXES = [
   'amazon_',
   'lich_',
   'smith_',
-  'ritualist_'
+  'ritualist_',
+  'wyvern_' // 翼龙变身：wyvern_wingblast→Wing Blast、wyvern_flamebreath→Flame Breath
 ]
 
 /** 变体后缀（recolor / 序号 / 版本，剥离后再匹配同名宝石）。 */
@@ -222,13 +233,20 @@ async function main() {
   // slug/code/id 类键优先级高于显示名（显示名可能短且撞车，如 "Snap"）。
   const gemByCode = new Map()
   const gemByName = new Map()
+  // 压扁索引（去下划线后再比对）：code 类与显示名分开，且 code 类优先。
+  const gemByCodeFlat = new Map()
+  const gemByNameFlat = new Map()
   const addCode = (k, g) => {
-    k = norm(k)
-    if (k && !gemByCode.has(k)) gemByCode.set(k, g)
+    const n = norm(k)
+    if (n && !gemByCode.has(n)) gemByCode.set(n, g)
+    const f = flat(k)
+    if (f && !gemByCodeFlat.has(f)) gemByCodeFlat.set(f, g)
   }
   const addName = (k, g) => {
-    k = norm(k)
-    if (k && !gemByName.has(k)) gemByName.set(k, g)
+    const n = norm(k)
+    if (n && !gemByName.has(n)) gemByName.set(n, g)
+    const f = flat(k)
+    if (f && !gemByNameFlat.has(f)) gemByNameFlat.set(f, g)
   }
   for (const g of gems) {
     if (!g.nameEn) continue // 无名宝石不作匹配目标（补不了名）
@@ -238,6 +256,8 @@ async function main() {
     for (const nm of [g.nameEn, g.nameTw, g.nameCn]) if (nm) addName(nm, g)
   }
   const findGem = (key) => gemByCode.get(key) || gemByName.get(key)
+  // 压扁查证：code 类优先于显示名，避免短显示名撞车。
+  const findGemFlat = (key) => gemByCodeFlat.get(flat(key)) || gemByNameFlat.get(flat(key))
 
   // game.db 兜底索引
   const db = new DatabaseSync(GAME_DB, { readOnly: true })
@@ -283,6 +303,12 @@ async function main() {
       const dbHit = dbByNorm.get(norm(DIR_TO_GEM[n]))
       if (dbHit) return { db: dbHit, via: 'alias' }
     }
+    // 压扁匹配（最松一层，放在别名之后：去下划线后比对原名及各剥壳变体，
+    // 命中 icestorm↔ice_storm、glaciallance↔glacial_lance 这类差异）。
+    for (const v of dirVariants(n)) {
+      const hit = findGemFlat(v)
+      if (hit) return { gem: hit, via: 'flat' }
+    }
     // game.db 兜底
     const dbHit = dbByNorm.get(n)
     if (dbHit) return { db: dbHit, via: 'gamedb' }
@@ -291,7 +317,7 @@ async function main() {
 
   const skills = []
   const unmatched = []
-  const via = { direct: 0, strip: 0, alias: 0, gamedb: 0 }
+  const via = { direct: 0, strip: 0, alias: 0, flat: 0, gamedb: 0 }
   for (const dir of dirs) {
     const common = COMMON_DIRS.has(norm(dir))
     const hit = matchDir(dir)
@@ -373,7 +399,7 @@ async function main() {
   )
   console.log(`目录: ${dirs.length}，匹配 ${matched}，匹配率 ${report.dirs.matchRate}`)
   console.log(
-    `  direct ${via.direct} / strip ${via.strip} / alias ${via.alias} / gamedb ${via.gamedb}`
+    `  direct ${via.direct} / strip ${via.strip} / alias ${via.alias} / flat ${via.flat} / gamedb ${via.gamedb}`
   )
   console.log(`常用标注: ${report.dirs.commonCount}，未匹配: ${unmatched.length}`)
   console.log(`产出: ${OUT_SKILLS} (${report.output['fx-skills.json']})`)
