@@ -36,9 +36,6 @@
   background: linear-gradient(180deg, rgba(172, 149, 99, 0.18), rgba(172, 149, 99, 0.05));
   color: var(--gold-bright);
 }
-.prices-select {
-  min-width: 130px;
-}
 .prices-search {
   min-height: 28px;
   width: 180px;
@@ -50,6 +47,33 @@
 }
 .prices-search:hover {
   border-color: var(--gold-dim);
+}
+
+/* 横排分类条：细描边小按钮，允许换行（通货 17 分类约两行），参照词缀库 .craft-base-btn */
+.prices-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.prices-cat-btn {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.24);
+  color: var(--fg-2);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s, background 0.12s;
+}
+.prices-cat-btn:hover {
+  border-color: var(--gold-line);
+  color: var(--fg);
+}
+.prices-cat-btn.active {
+  border-color: var(--gold);
+  background: linear-gradient(180deg, rgba(172, 149, 99, 0.18), rgba(172, 149, 99, 0.05));
+  color: var(--gold-bright);
 }
 
 .prices-table-wrap {
@@ -150,13 +174,20 @@
 
 .prices-foot {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   padding: 9px 4px 0;
   color: var(--muted);
   font-size: 11px;
 }
+/* 左段计数：占位撑开两端，让分页控件居中 */
+.prices-foot-count {
+  flex: 1;
+}
 .prices-source {
+  flex: 1;
+  text-align: right;
   color: var(--faint);
 }
 .prices-notice {

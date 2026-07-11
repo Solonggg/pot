@@ -53,8 +53,9 @@ function createMainWindow(): BrowserWindow {
   if (SHOT_PATH) {
     // 静默截图：不 show，渲染完成后 capturePage 落盘并退出
     win.webContents.once('did-finish-load', async () => {
-      // 等字体与首帧；autosearch 模式额外等真实搜索返回
-      await new Promise((r) => setTimeout(r, process.env['POT_SHOT_VIEW'] === 'results' ? 6000 : 1800))
+      // 等字体与首帧；autosearch 模式额外等真实搜索返回；POT_SHOT_WAIT 可显式覆盖（慢数据源页用）
+      const wait = Number(process.env['POT_SHOT_WAIT']) || (process.env['POT_SHOT_VIEW'] === 'results' ? 6000 : 1800)
+      await new Promise((r) => setTimeout(r, wait))
       const image = await win.webContents.capturePage()
       const { writeFileSync } = await import('fs')
       writeFileSync(SHOT_PATH, image.toPNG())

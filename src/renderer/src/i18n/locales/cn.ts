@@ -56,6 +56,7 @@ const cn: Record<string, string> = {
   'view.history.title': '搜索历史',
   'view.favorites.title': '我的收藏',
   'view.mods.title': '词缀库',
+  'view.skills.title': '技能库',
   'view.craftsim.title': '模拟做装',
   'view.atlas.title': '异界策略',
   'view.regex.title': '正则工具',
@@ -167,18 +168,20 @@ const cn: Record<string, string> = {
   'lexicon.allTags': '全部标签',
   'lexicon.filterPlaceholder': '按英文或繁中过滤',
   'lexicon.readonlyNote': '内置词库只读，你的校准不会被应用升级覆盖。共 {n} 条。',
-  'lexicon.prevPage': '上一页',
-  'lexicon.nextPage': '下一页',
-  'lexicon.firstPage': '首页',
-  'lexicon.lastPage': '末页',
-  'lexicon.jumpPlaceholder': '页码',
-  'lexicon.jumpAria': '跳转到页码',
   'lexicon.th.id': '稳定词条 ID',
   'lexicon.th.en': '英文原文',
   'lexicon.th.tw': '繁中校准',
   'lexicon.th.cn': '简中预览',
   'lexicon.th.state': '状态',
   'lexicon.noMatch': '没有匹配的词条',
+
+  // —— 分页组件 Pager ——
+  'pager.first': '首页',
+  'pager.prev': '上一页',
+  'pager.next': '下一页',
+  'pager.last': '末页',
+  'pager.jumpPlaceholder': '页码',
+  'pager.jumpAria': '跳转到页码',
 
   // —— 校准行 CalibrationRow ——
   'calib.placeholder': '输入繁中译文',
@@ -215,6 +218,16 @@ const cn: Record<string, string> = {
   'prices.sync.minutesAgo': '{n} 分钟前',
   'prices.sync.hoursAgo': '{n} 小时前',
   'prices.sync.daysAgo': '{n} 天前',
+
+  // —— 技能库 SkillsView ——
+  'skills.searchPlaceholder': '搜索技能（中/繁/英）…',
+  'skills.stats': '显示 {shown}/{total}',
+  'skills.colorAria': '属性过滤',
+  'skills.color.all': '全部',
+  'skills.color.red': '力量',
+  'skills.color.green': '敏捷',
+  'skills.color.blue': '智慧',
+  'skills.empty': '无匹配技能。',
 
   // —— 官方补丁 PatchesView ——
   'patches.empty': '暂无补丁数据。',

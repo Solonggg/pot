@@ -1,0 +1,82 @@
+/* 技能库视图：单栏 + 多列自适应网格（图标 + 名称），悬浮弹游戏内宝石 tooltip */
+.skills-layout {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 22px 12px;
+  min-height: 0;
+}
+.skills-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.skills-search {
+  width: 240px;
+}
+.skills-color-filters {
+  display: flex;
+  gap: 6px;
+}
+/* 颜色 chip 复用全局 .chip 基座；active 走金色系（金色纪律：不给属性 chip 上红绿蓝） */
+.skills-color-filters .chip {
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
+}
+.skills-color-filters .chip[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+}
+.skills-stats {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.skills-grid {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 6px;
+  align-content: start;
+  padding-right: 2px;
+}
+.skills-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-soft);
+  border-radius: 3px;
+  background: var(--surface-2);
+  cursor: default;
+  font-size: 12px;
+  color: var(--fg-2);
+}
+.skills-cell:hover {
+  border-color: var(--gold-line);
+  color: var(--fg);
+}
+.skills-icon {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  border-radius: 2px;
+}
+.skills-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.skills-empty {
+  grid-column: 1 / -1;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}

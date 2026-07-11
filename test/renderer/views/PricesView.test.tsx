@@ -82,11 +82,12 @@ async function renderReady(): Promise<void> {
 }
 
 describe('PricesView 联盟联动', () => {
-  it('无页内联盟下拉（仅分类一个 Select combobox），list 用全局联盟拉取', async () => {
+  it('无页内联盟下拉（分类改横排按钮条，无 combobox），list 用全局联盟拉取', async () => {
     await renderReady()
-    // 页内只有「分类」一个自绘 Select；无联盟下拉
-    const combos = screen.getAllByRole('combobox')
-    expect(combos.length).toBe(1)
+    // 分类已由下拉改为横排按钮条：页内不再有任何 combobox（含联盟）
+    expect(screen.queryAllByRole('combobox').length).toBe(0)
+    // 分类条含「全部」按钮 + 本大类分类按钮（通货）
+    expect(screen.getByRole('button', { name: '全部' })).toBeTruthy()
     // list 首参 = 全局联盟
     expect(listMock).toHaveBeenCalledWith('Runes of Aldur', 'currency', 'currency')
   })

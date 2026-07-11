@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Select } from '../components/Select'
+import { Pager } from '../components/Pager'
 import { iconSrc } from '../lib/icon'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
@@ -31,6 +31,9 @@ import {
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
+
+/** 每页行数：合并「全部」时数百行不宜一次全渲染，分页切片。 */
+const PAGE = 50
 
 /** 悬浮态：当前行的价格条目 + 三语显示名/基底 + variant + 触发行矩形。 */
 type PriceHover = {
@@ -130,6 +133,7 @@ export function PricesView(): JSX.Element {
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(0)
   const [nonce, setNonce] = useState(0)
   // 行悬浮官方 tooltip 态 + 延时句柄（卸载/滚动/离开时清理）。
   const [hover, setHover] = useState<PriceHover | null>(null)
@@ -219,6 +223,15 @@ export function PricesView(): JSX.Element {
     return list.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
   }, [entries, lang, search])
 
+  // 过滤后分页：切换大类/分类/搜索/重取数据时 page 归 0，避免停在越界页
+  useEffect(() => {
+    setPage(0)
+  }, [kind, category, search, entries])
+
+  const pageCount = Math.max(1, Math.ceil(shown.length / PAGE))
+  const safePage = Math.min(page, pageCount - 1)
+  const paged = shown.slice(safePage * PAGE, safePage * PAGE + PAGE)
+
   // 卸载时清掉悬浮定时器，防止回调操作已卸载组件。
   useEffect(() => {
     return () => {
@@ -255,17 +268,6 @@ export function PricesView(): JSX.Element {
             {t('prices.kindUnique')}
           </button>
         </div>
-        <Select
-          className="prices-select"
-          ariaLabel={t('prices.categoryAria')}
-          value={category}
-          onChange={setCategory}
-          options={[
-            // 「全部」合并展示本大类所有分类，选具体分类即过滤
-            { value: '', label: t('prices.allCategories') },
-            ...categories.map((c) => ({ value: c.apiId, label: categoryLabel(kind, c.apiId, c.label) }))
-          ]}
-        />
         <input
           className="prices-search"
           placeholder={t('prices.searchPlaceholder')}
@@ -276,6 +278,27 @@ export function PricesView(): JSX.Element {
         <button className="btn ghost" disabled={syncing} onClick={syncNow}>
           {syncing ? t('prices.sync.syncing') : t('prices.sync.now')}
         </button>
+      </div>
+
+      {/* 横排分类条：首个「全部」合并展示本大类所有分类，选具体分类即过滤（允许换行） */}
+      <div className="prices-cats" role="toolbar" aria-label={t('prices.categoryAria')}>
+        <button
+          className={`prices-cat-btn${category === '' ? ' active' : ''}`}
+          aria-pressed={category === ''}
+          onClick={() => setCategory('')}
+        >
+          {t('prices.allCategories')}
+        </button>
+        {categories.map((c) => (
+          <button
+            key={c.apiId}
+            className={`prices-cat-btn${category === c.apiId ? ' active' : ''}`}
+            aria-pressed={category === c.apiId}
+            onClick={() => setCategory(c.apiId)}
+          >
+            {categoryLabel(kind, c.apiId, c.label)}
+          </button>
+        ))}
       </div>
 
       {fellBack && league && (
@@ -300,7 +323,7 @@ export function PricesView(): JSX.Element {
               </tr>
             </thead>
             <tbody>
-              {shown.map(({ entry: e, name, base }) => {
+              {paged.map(({ entry: e, name, base }) => {
                 const tr = trendPct(e.history)
                 return (
                   <tr
@@ -338,7 +361,10 @@ export function PricesView(): JSX.Element {
       )}
 
       <div className="prices-foot">
-        {shown.length > 0 && <span>{t('prices.footCount', { n: shown.length })}</span>}
+        <span className="prices-foot-count">
+          {shown.length > 0 ? t('prices.footCount', { n: shown.length }) : ''}
+        </span>
+        {shown.length > 0 && <Pager page={safePage} pageCount={pageCount} onPage={setPage} />}
         <span className="prices-source">
           {t('prices.source')}
           {syncLabel ? t('prices.sync.lastAt', { time: syncLabel }) : ''}

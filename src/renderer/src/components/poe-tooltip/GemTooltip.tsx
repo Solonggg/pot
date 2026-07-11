@@ -26,8 +26,8 @@ export function GemTooltip({
 }: {
   detail: FxGemDetail
   lang: DisplayLang
-  /** 特效目录，底部小字排查用。 */
-  dir: string
+  /** 特效目录，底部小字排查用；纯浏览场景（技能库）不传则不渲染底部。 */
+  dir?: string
   /** 触发单元格的视口矩形（getBoundingClientRect）。 */
   anchor: DOMRect
 }): JSX.Element {
@@ -73,7 +73,7 @@ export function GemTooltip({
       bgArt={detail.hoverBg}
       anchor={anchor}
       recalcKey={`${tt.name}|${lang}`}
-      footer={<div className="poe-tt-dir">{dir}</div>}
+      footer={dir ? <div className="poe-tt-dir">{dir}</div> : undefined}
     >
       {tt.lines.map(renderLine)}
     </PoeTooltipFrame>

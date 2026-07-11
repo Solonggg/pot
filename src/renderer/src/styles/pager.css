@@ -1,0 +1,4 @@
+/* 通用分页控件 Pager：词库 / 物价等多列表共用（.lexicon-pager 容器仍留 lexicon.css） */
+.pager-controls { display: flex; align-items: center; gap: 8px; }
+.pager-info { font: 12px var(--font-mono); color: var(--muted); min-width: 56px; text-align: center; }
+.pager-jump { width: 56px; min-height: 26px; text-align: center; }

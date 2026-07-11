@@ -54,6 +54,7 @@ const en: Record<string, string> = {
   'view.history.title': 'Search History',
   'view.favorites.title': 'My Favorites',
   'view.mods.title': 'Modifier Library',
+  'view.skills.title': 'Skill Library',
   'view.craftsim.title': 'Craft Simulator',
   'view.atlas.title': 'Atlas Strategy',
   'view.regex.title': 'Regex Tool',
@@ -165,18 +166,20 @@ const en: Record<string, string> = {
   'lexicon.allTags': 'All tags',
   'lexicon.filterPlaceholder': 'Filter by English or Traditional Chinese',
   'lexicon.readonlyNote': 'Built-in lexicon is read-only; your calibrations survive app upgrades. {n} total.',
-  'lexicon.prevPage': 'Prev',
-  'lexicon.nextPage': 'Next',
-  'lexicon.firstPage': 'First',
-  'lexicon.lastPage': 'Last',
-  'lexicon.jumpPlaceholder': 'Page',
-  'lexicon.jumpAria': 'Jump to page',
   'lexicon.th.id': 'Stable stat ID',
   'lexicon.th.en': 'English source',
   'lexicon.th.tw': 'TC calibration',
   'lexicon.th.cn': 'SC preview',
   'lexicon.th.state': 'State',
   'lexicon.noMatch': 'No matching entries',
+
+  // —— Pager component ——
+  'pager.first': 'First',
+  'pager.prev': 'Prev',
+  'pager.next': 'Next',
+  'pager.last': 'Last',
+  'pager.jumpPlaceholder': 'Page',
+  'pager.jumpAria': 'Jump to page',
 
   // —— Calibration row ——
   'calib.placeholder': 'Enter Traditional Chinese translation',
@@ -213,6 +216,16 @@ const en: Record<string, string> = {
   'prices.sync.minutesAgo': '{n} min ago',
   'prices.sync.hoursAgo': '{n} h ago',
   'prices.sync.daysAgo': '{n} d ago',
+
+  // —— Skill Library ——
+  'skills.searchPlaceholder': 'Search skills (CN/TW/EN)…',
+  'skills.stats': 'Showing {shown}/{total}',
+  'skills.colorAria': 'Attribute filter',
+  'skills.color.all': 'All',
+  'skills.color.red': 'Strength',
+  'skills.color.green': 'Dexterity',
+  'skills.color.blue': 'Intelligence',
+  'skills.empty': 'No matching skills.',
 
   // —— Official patches ——
   'patches.empty': 'No patch data yet.',

@@ -5,6 +5,7 @@ import { normalizeForMatch } from '../lexicon/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../lexicon/overrides'
 import { overrideKey, type LexiconOverride } from '@shared/lexicon'
 import { CalibrationRow } from './lexicon/CalibrationRow'
+import { Pager } from '../components/Pager'
 import { useT } from '../i18n'
 
 const PAGE = 50
@@ -33,7 +34,6 @@ export function LexiconView({
   const [tab, setTab] = useState<Tab>('missing')
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(0)
-  const [jumpInput, setJumpInput] = useState('') // 页码跳转输入（回车确认）
   const [typeFilter, setTypeFilter] = useState('')
   const [tagFilter, setTagFilter] = useState('')
 
@@ -150,31 +150,7 @@ export function LexiconView({
         </div>
         <div className="lexicon-pager">
           <span className="lexicon-note">{t('lexicon.readonlyNote', { n: allRows.length.toLocaleString() })}</span>
-          <span className="pager-controls">
-            <button className="btn small ghost" disabled={safePage === 0} onClick={() => setPage(0)}>{t('lexicon.firstPage')}</button>
-            <button className="btn small ghost" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>{t('lexicon.prevPage')}</button>
-            <span className="pager-info">{safePage + 1} / {pageCount}</span>
-            <button className="btn small ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>{t('lexicon.nextPage')}</button>
-            <button className="btn small ghost" disabled={safePage >= pageCount - 1} onClick={() => setPage(pageCount - 1)}>{t('lexicon.lastPage')}</button>
-            <input
-              className="input pager-jump"
-              type="text"
-              inputMode="numeric"
-              aria-label={t('lexicon.jumpAria')}
-              placeholder={t('lexicon.jumpPlaceholder')}
-              value={jumpInput}
-              onChange={(e) => setJumpInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter') return
-                const raw = jumpInput.trim()
-                // 非法输入（空/非纯数字）忽略；合法则钳到 [1, 总页数]
-                if (!/^\d+$/.test(raw)) return
-                const target = Math.min(pageCount, Math.max(1, parseInt(raw, 10)))
-                setPage(target - 1)
-                setJumpInput('')
-              }}
-            />
-          </span>
+          <Pager page={safePage} pageCount={pageCount} onPage={setPage} />
         </div>
         <div className="lexicon-table">
           <table>
