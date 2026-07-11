@@ -130,6 +130,20 @@ for (const t of DETAIL_TABLES) {
   }
 }
 
+// 4.1 fx_gem_detail.attr 值域校验（技能库属性分类）：非空且 ∈ {str,dex,int,spirit,none}。
+if (existing.has('fx_gem_detail')) {
+  const cols = db.prepare('PRAGMA table_info(fx_gem_detail)').all()
+  if (!cols.some((c) => c.name === 'attr')) {
+    fail('fx_gem_detail 缺 attr 列（请重跑 build-fx-skills 管线）')
+  } else {
+    const bad = db
+      .prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE attr IS NULL OR attr NOT IN ('str','dex','int','spirit','none')")
+      .get().n
+    if (bad === 0) console.log('[check-data] ✓ fx_gem_detail.attr 全部合法（str/dex/int/spirit/none）')
+    else fail(`fx_gem_detail.attr 非法值 ${bad} 行（应 ∈ str/dex/int/spirit/none 且非空）`)
+  }
+}
+
 // 5. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有碑牌机制词缀非空、statId 回填率
 const EXPECTED_MECHANICS = ['breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema']
 // 无石板/无词缀机制（走攻略卡）

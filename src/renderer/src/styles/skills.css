@@ -15,16 +15,16 @@
 .skills-search {
   width: 240px;
 }
-.skills-color-filters {
+.skills-attr-filters {
   display: flex;
   gap: 6px;
 }
-/* 颜色 chip 复用全局 .chip 基座；active 走金色系（金色纪律：不给属性 chip 上红绿蓝） */
-.skills-color-filters .chip {
+/* 属性 chip 复用全局 .chip 基座；active 走金色系（金色纪律：不给属性 chip 上红绿蓝） */
+.skills-attr-filters .chip {
   cursor: pointer;
   transition: border-color 0.12s, color 0.12s;
 }
-.skills-color-filters .chip[aria-pressed='true'] {
+.skills-attr-filters .chip[aria-pressed='true'] {
   color: var(--gold);
   border-color: var(--gold-dim);
 }

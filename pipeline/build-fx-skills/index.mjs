@@ -54,6 +54,8 @@ const SIDECAR = resolve(ROOT, 'resources/bin/pot-bundle.exe')
 
 const LANGS = ['us', 'cn', 'tw']
 const LIST_URL = (lang) => `https://poe2db.tw/${lang}/Skill_Gems`
+// 精神宝石列表页仅取 us（slug 跨语言一致），用于给宝石定 attr='spirit'。
+const SPIRIT_URL = 'https://poe2db.tw/us/Spirit_Gems'
 const DETAIL_URL = (lang, raw) => `https://poe2db.tw/${lang}/${raw}`
 
 const DEFAULT_BUNDLES2 =
@@ -192,8 +194,22 @@ async function main() {
     listHtml[lang === 'us' ? 'us' : lang] = text
     if (cached) listCacheHits++
   }
-  const gems = parseGemList({ us: listHtml.us, cn: listHtml.cn, tw: listHtml.tw })
-  console.log(`宝石总数: ${gems.length}（列表页缓存命中 ${listCacheHits}/3）`)
+  // 精神宝石列表页（仅 us）→ 供 attr 判定
+  const { text: spiritHtml, cached: spiritCached } = await fetchText(SPIRIT_URL)
+  const gems = parseGemList({
+    us: listHtml.us,
+    cn: listHtml.cn,
+    tw: listHtml.tw,
+    spiritHtml
+  })
+  const attrDist = gems.reduce((a, g) => ((a[g.attr] = (a[g.attr] || 0) + 1), a), {})
+  console.log(
+    `宝石总数: ${gems.length}（列表页缓存命中 ${listCacheHits}/3；精神页缓存 ${spiritCached ? '命中' : '新抓'}）`
+  )
+  console.log(
+    `  属性档: 力 ${attrDist.str || 0} / 敏 ${attrDist.dex || 0} / 智 ${attrDist.int || 0} / ` +
+      `精神 ${attrDist.spirit || 0} / 其他 ${attrDist.none || 0}`
+  )
 
   // 2) 三语详情页 → GemTooltip
   console.log(`抓取详情页并解析 tooltip（${gems.length} 宝石 × 3 语言）…`)
@@ -234,6 +250,7 @@ async function main() {
     const entry = {
       icon: g.icon,
       color: g.color,
+      attr: g.attr, // 属性档（str/dex/int/spirit/none）→ 写入 fx_gem_detail.attr，供技能库过滤
       en: strip(per.us)
     }
     if (hoverBg) entry.hoverBg = hoverBg

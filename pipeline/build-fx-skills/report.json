@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-11T10:23:28.619Z",
+  "builtAt": "2026-07-11T14:06:53.777Z",
   "bundles2": "F:/Steam/steamapps/common/Path of Exile 2/Bundles2",
   "gems": {
     "total": 407,
@@ -146,19 +146,47 @@
     }
   },
   "currency": {
-    "total": 259,
-    "ok": 259,
-    "written": 259,
+    "total": 749,
+    "ok": 749,
+    "written": 749,
     "skipped": 0,
     "failCount": 0,
     "fails": [],
+    "listPages": [
+      "Stackable_Currency",
+      "Soul_Core",
+      "Omen",
+      "Rune",
+      "Idol",
+      "Abyss",
+      "Map_Fragments",
+      "Pinnacle_Keys",
+      "Vaal",
+      "Breachstone",
+      "Lineage_Supports"
+    ],
+    "perPage": {
+      "Stackable_Currency": 259,
+      "Soul_Core": 35,
+      "Omen": 50,
+      "Rune": 221,
+      "Idol": 35,
+      "Abyss": 31,
+      "Map_Fragments": 18,
+      "Pinnacle_Keys": 10,
+      "Vaal": 5,
+      "Breachstone": 42,
+      "Lineage_Supports": 56
+    },
+    "extraSlugs": 30,
     "fetch": {
-      "cacheHits": 777,
+      "cacheHits": 2247,
       "fetches": 0,
-      "listCacheHits": 3
+      "listCacheHits": 11,
+      "listPages": 11
     },
     "output": {
-      "currency_detail": "259 行"
+      "currency_detail": "749 行"
     }
   },
   "unique": {
@@ -192,7 +220,7 @@
   "output": {
     "game.db#fx_skill": "667 行",
     "game.db#fx_gem_detail": "407 行",
-    "game.db#currency_detail": "259 行",
+    "game.db#currency_detail": "749 行",
     "game.db#unique_detail": "445 行",
     "fx-assets/skill-icons/": "399 文件 / 734.0 KB",
     "fx-assets/hover-art/": "95 文件 / 5164.6 KB",

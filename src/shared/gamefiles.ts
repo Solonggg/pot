@@ -152,13 +152,19 @@ export interface GemTooltip {
   lines: Line[]
 }
 
-/** 单个宝石详情：图标 + 悬浮艺术底图 + 主色 + 三语文案（en 必备，cn/tw 可缺省回退 en）。 */
+/** 单个宝石详情：图标 + 悬浮艺术底图 + 主色 + 属性档 + 三语文案（en 必备，cn/tw 可缺省回退 en）。 */
 export interface FxGemDetail {
   /** 宝石图标：本地素材文件名（resources/fx-assets/），经 pot-icon://r/ 加载。 */
   icon: string
   /** 悬浮时淡淡衬在右上的艺术图：本地素材文件名（resources/fx-assets/）。 */
   hoverBg?: string
+  /** 宝石主色（poe2db 主表锚点色）：仅供 tooltip 小图标底色，不参与过滤。 */
   color: 'red' | 'green' | 'blue'
+  /**
+   * 属性档（五档互斥，技能库过滤依据）：str 力量 / dex 敏捷 / int 智慧 /
+   * spirit 精神 / none 其他。来源 fx_gem_detail.attr（管线由 Summary 色表 + Spirit_Gems 页判定）。
+   */
+  attr: 'str' | 'dex' | 'int' | 'spirit' | 'none'
   en: GemTooltip
   cn?: GemTooltip
   tw?: GemTooltip

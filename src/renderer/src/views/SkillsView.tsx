@@ -14,8 +14,8 @@ import type { DisplayLang } from '../lexicon/match'
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
 
-/** 颜色（属性）过滤：全部 / 力量(red) / 敏捷(green) / 智慧(blue)。 */
-type ColorFilter = 'all' | 'red' | 'green' | 'blue'
+/** 属性过滤：全部 / 力量 / 敏捷 / 智慧 / 精神 / 其他（对应 fx_gem_detail.attr 五档）。 */
+type AttrFilter = 'all' | 'str' | 'dex' | 'int' | 'spirit' | 'none'
 
 /** 悬浮态：当前展示 tooltip 的宝石详情 + 触发卡片矩形。 */
 type HoverState = { detail: FxGemDetail; anchor: DOMRect }
@@ -36,7 +36,7 @@ export function SkillsView(): JSX.Element {
 
   const [gemDetails, setGemDetails] = useState<FxGemDetails>({})
   const [query, setQuery] = useState('')
-  const [colorFilter, setColorFilter] = useState<ColorFilter>('all')
+  const [attrFilter, setAttrFilter] = useState<AttrFilter>('all')
   const [hover, setHover] = useState<HoverState | null>(null)
   // 悬浮延时句柄（卸载时清理，防止定时器回调操作已卸载组件）。
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -61,11 +61,11 @@ export function SkillsView(): JSX.Element {
     return list.sort((a, b) => gemName(a.detail, lang).localeCompare(gemName(b.detail, lang)))
   }, [gemDetails, lang])
 
-  // 搜索（三语 name 任一命中）+ 颜色过滤叠加。
+  // 搜索（三语 name 任一命中）+ 属性档过滤叠加。
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return items.filter(({ detail }) => {
-      if (colorFilter !== 'all' && detail.color !== colorFilter) return false
+      if (attrFilter !== 'all' && detail.attr !== attrFilter) return false
       if (!q) return true
       return (
         detail.en.name.toLowerCase().includes(q) ||
@@ -73,7 +73,7 @@ export function SkillsView(): JSX.Element {
         (detail.tw?.name ?? '').toLowerCase().includes(q)
       )
     })
-  }, [items, query, colorFilter])
+  }, [items, query, attrFilter])
 
   // 进入卡片：延时 HOVER_DELAY 后弹 tooltip（anchor 取卡片矩形）。
   const onCellEnter = (detail: FxGemDetail, el: HTMLElement): void => {
@@ -88,7 +88,7 @@ export function SkillsView(): JSX.Element {
     setHover(null)
   }
 
-  const colorChips: ColorFilter[] = ['all', 'red', 'green', 'blue']
+  const attrChips: AttrFilter[] = ['all', 'str', 'dex', 'int', 'spirit', 'none']
 
   return (
     <div className="skills-layout">
@@ -101,15 +101,15 @@ export function SkillsView(): JSX.Element {
           aria-label={t('skills.searchPlaceholder')}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="skills-color-filters" role="group" aria-label={t('skills.colorAria')}>
-          {colorChips.map((c) => (
+        <div className="skills-attr-filters" role="group" aria-label={t('skills.attrAria')}>
+          {attrChips.map((c) => (
             <button
               key={c}
               className="chip"
-              aria-pressed={colorFilter === c}
-              onClick={() => setColorFilter(c)}
+              aria-pressed={attrFilter === c}
+              onClick={() => setAttrFilter(c)}
             >
-              {t(`skills.color.${c}`)}
+              {t(`skills.attr.${c}`)}
             </button>
           ))}
         </div>

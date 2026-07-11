@@ -16,6 +16,55 @@ import { stripText } from './html.mjs'
 
 const COLOR_MAP = { gem_red: 'red', gem_green: 'green', gem_blue: 'blue' }
 
+/** Summary 色表颜色 → 属性档（力/敏/智）。 */
+const COLOR_TO_ATTR = { red: 'str', green: 'dex', blue: 'int' }
+
+/**
+ * 解析 Skill_Gems us 页 Summary 区 4 张 `col-md-4` 颜色分组表 → raw-slug → 'red'|'green'|'blue' 映射。
+ *
+ * 页面结构：主 tab（#SkillGems）顶部有一组 `clearfix row no-gutters` 内含 4 个 `col-md-4` 表——
+ * 前三张分别是力量(gem_red)/敏捷(gem_green)/智慧(gem_blue)分组，第四张是无色（gemitem，怪物授予/
+ * 混合/变身等），无颜色锚点。按每张表内彩色锚点的 class 直接判色（不依赖表顺序，且天然忽略无色表）。
+ * 计数基准（本页快照）：red 31 / green 54 / blue 107 / 无色 221。
+ *
+ * @param {string} usHtml Skill_Gems us 页 HTML
+ * @returns {Map<string,'red'|'green'|'blue'>} raw-slug（href 末段，保留原始编码）→ 颜色
+ */
+export function parseSummaryColors(usHtml) {
+  const map = new Map()
+  // 按 col-md-4 切块，逐块内读彩色锚点；每块单一色系，gemitem（无色）锚点无 class 命中，自然跳过。
+  const blocks = usHtml.split(/col-md-4/).slice(1)
+  for (const p of blocks) {
+    const end = p.indexOf('</table>')
+    const tbl = end >= 0 ? p.slice(0, end) : p
+    const re = /<a class="(gem_red|gem_green|gem_blue)"[^>]*href="\/us\/([^"]+)"/g
+    let m
+    while ((m = re.exec(tbl))) {
+      const raw = m[2]
+      if (!map.has(raw)) map.set(raw, COLOR_MAP[m[1]])
+    }
+  }
+  return map
+}
+
+/**
+ * 解析 Spirit_Gems 列表页（仅 us；slug 跨语言一致）→ 精神宝石 raw-slug 集合。
+ * 结构同 Skill_Gems 主表（`<tr data-filters="...">` 行 + 首个 `href="/us/<slug>"`），
+ * 用 Set 去重后即精神宝石全量。计数基准（本页快照）：53。
+ *
+ * @param {string} usHtml Spirit_Gems us 页 HTML
+ * @returns {Set<string>} raw-slug 集合
+ */
+export function parseSpiritSlugs(usHtml) {
+  const set = new Set()
+  const blocks = usHtml.split(/<tr data-filters="/).slice(1)
+  for (const b of blocks) {
+    const m = b.match(/href="\/us\/([^"]+)"/)
+    if (m) set.add(m[1])
+  }
+  return set
+}
+
 /**
  * 解析一张列表页，返回 raw-href → {name, color, icon} 映射。
  * color / icon 仅 us 页可靠，tw/cn 页取 name 即可。
@@ -44,18 +93,35 @@ function parseOne(html) {
 }
 
 /**
- * 合并三语列表页。
- * @param {{us:string, tw:string, cn:string}} pages 三语列表页 HTML
- * @returns {Array<{raw:string, id:string, nameEn:string, nameTw?:string, nameCn?:string, color?:string, icon?:string}>}
+ * 合并三语列表页，并给每颗宝石定属性档 attr。
+ *
+ * attr（五档互斥，判定优先级）：
+ *   1) 命中 Spirit_Gems 页 → 'spirit'（精神宝石，与颜色交叉，优先）；
+ *   2) 否则命中 Summary 色表 → 'str'|'dex'|'int'（力/敏/智）；
+ *   3) 否则 'none'（无色：怪物授予技能、混合物、变身等）。
+ * color 字段（主表锚点色，可能缺）另存，仅供 tooltip 小图标底色，不参与过滤。
+ *
+ * @param {object} pages
+ * @param {string} pages.us Skill_Gems us 页 HTML（同时含 Summary 色表）
+ * @param {string} pages.tw Skill_Gems tw 页 HTML
+ * @param {string} pages.cn Skill_Gems cn 页 HTML
+ * @param {string} [pages.spiritHtml] Spirit_Gems us 页 HTML（缺省视作无精神宝石）
+ * @returns {Array<{raw:string, id:string, nameEn:string, nameTw?:string, nameCn?:string, color?:string, icon?:string, attr:'str'|'dex'|'int'|'spirit'|'none'}>}
  */
-export function parseGemList({ us, tw, cn }) {
+export function parseGemList({ us, tw, cn, spiritHtml }) {
   const usMap = parseOne(us)
   const twMap = parseOne(tw)
   const cnMap = parseOne(cn)
+  const summary = parseSummaryColors(us)
+  const spirit = spiritHtml ? parseSpiritSlugs(spiritHtml) : new Set()
 
   const gems = []
   for (const [raw, u] of usMap) {
     const id = decodeURIComponent(raw)
+    // 属性档判定：精神 > 色表 > 无色（键均为 raw-slug，与 Summary / Spirit 页锚点末段一致）。
+    let attr = 'none'
+    if (spirit.has(raw)) attr = 'spirit'
+    else if (summary.has(raw)) attr = COLOR_TO_ATTR[summary.get(raw)]
     gems.push({
       raw,
       id,
@@ -63,7 +129,8 @@ export function parseGemList({ us, tw, cn }) {
       nameTw: twMap.get(raw)?.name || undefined,
       nameCn: cnMap.get(raw)?.name || undefined,
       color: u.color,
-      icon: u.icon
+      icon: u.icon,
+      attr
     })
   }
   gems.sort((a, b) => a.id.localeCompare(b.id))

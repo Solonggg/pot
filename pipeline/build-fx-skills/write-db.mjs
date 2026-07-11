@@ -55,12 +55,13 @@ export function writeFxGemDetails(db, details) {
       gem_id   TEXT PRIMARY KEY,
       icon     TEXT,                 -- 本地素材文件名
       hover_bg TEXT,                 -- 悬浮艺术底图文件名
+      attr     TEXT NOT NULL DEFAULT 'none', -- 属性档 str/dex/int/spirit/none（力/敏/智/精神/其他），供技能库过滤
       tt_en    TEXT NOT NULL,        -- GemTooltip JSON（en 必填）
       tt_cn    TEXT, tt_tw TEXT      -- 缺省 NULL 运行时回退 en
     ) WITHOUT ROWID
   `)
   const ins = db.prepare(
-    'INSERT OR IGNORE INTO fx_gem_detail (gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?)'
+    'INSERT OR IGNORE INTO fx_gem_detail (gem_id, icon, hover_bg, attr, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?,?)'
   )
   let n = 0
   db.exec('BEGIN')
@@ -69,6 +70,7 @@ export function writeFxGemDetails(db, details) {
       gemId,
       d.icon ?? null,
       d.hoverBg ?? null,
+      d.attr ?? 'none',
       JSON.stringify(d.en),
       d.cn ? JSON.stringify(d.cn) : null,
       d.tw ? JSON.stringify(d.tw) : null
