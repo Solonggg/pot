@@ -15,7 +15,14 @@ function fmtTime(iso: string): string {
   return d.toLocaleString()
 }
 
-export function GamePatchStatusCard({ status }: { status: GamePatchStatus | null }): JSX.Element {
+export function GamePatchStatusCard({
+  status,
+  onIgnoreForeign
+}: {
+  status: GamePatchStatus | null
+  /** 忽略第三方补丁痕迹回调（由宿主视图接 IPC；组件保持无自身 IPC 约定）。 */
+  onIgnoreForeign?: (files: string[]) => void
+}): JSX.Element {
   const t = useT()
 
   if (!status) {
@@ -69,7 +76,18 @@ export function GamePatchStatusCard({ status }: { status: GamePatchStatus | null
 
       {status.foreignPatch && (
         <div className="gp-status-warn">
-          {t('gamefiles.status.foreignPatch')}
+          <span className="gp-status-foreign-head">
+            {t('gamefiles.status.foreignPatch')}
+            {onIgnoreForeign && (
+              <button
+                type="button"
+                className="gp-ignore-btn"
+                onClick={() => onIgnoreForeign(status.foreignPatchFiles)}
+              >
+                {t('gamefiles.status.foreignIgnore')}
+              </button>
+            )}
+          </span>
           <span className="gp-status-foreign">{status.foreignPatchFiles.slice(0, 4).join(', ')}</span>
         </div>
       )}

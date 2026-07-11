@@ -292,7 +292,7 @@ export function FxView({
         </section>
 
         {/* 游戏更新状态卡：贴右栏底部（margin-top:auto），大类屏蔽之下。 */}
-        <GamePatchStatusCard status={gp.status} />
+        <GamePatchStatusCard status={gp.status} onIgnoreForeign={(files) => void gp.ignoreForeign(files)} />
       </div>
 
       <section className="settings-card fx-skills-card">

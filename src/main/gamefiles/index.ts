@@ -96,26 +96,37 @@ async function readFxSkills(): Promise<FxSkillEntry[]> {
 
 /**
  * 读 game.db fx_gem_detail 表 → FxGemDetails（tt_* JSON 反序列化回 GemTooltip；缺文件返回空表）。
- * color 不入 fx_gem_detail 表（设计定稿字段），由 fx_skill.gem_id→color 反查回填（消费方未读该字段，
- * 无对应技能行时兜底 'blue'）。首查后模块级缓存。
+ * color 不入 fx_gem_detail 表（早期设计字段），由 fx_skill.gem_id→color 反查回填（仅供 tooltip 小图标底色，
+ * 无对应技能行时兜底 'blue'）。属性过滤已改走 attr 列。首查后模块级缓存。
+ *
+ * attr 容错：attr 列由「技能库属性分类」管线新增，旧库（管线未重跑）无此列——
+ * 先 PRAGMA 探测列存在与否，缺列或值空一律回退 'none'，避免旧库 SELECT 抛错；
+ * 待 build-fx-skills 管线重跑写库后自然生效。
  */
 async function readFxGemDetails(): Promise<FxGemDetails> {
   if (fxGemCache) return fxGemCache
   try {
     const db = await openGameDb()
     try {
-      // gem_id → color（取该宝石任一技能行的主色）
+      // gem_id → color（取该宝石任一技能行的主色，仅供 tooltip 小图标底色）
       const colorByGem = new Map<string, FxGemDetail['color']>()
       for (const r of dbRows(db, 'SELECT gem_id, color FROM fx_skill WHERE gem_id IS NOT NULL AND color IS NOT NULL')) {
         const gid = str(r[0])
         if (!colorByGem.has(gid)) colorByGem.set(gid, str(r[1]) as FxGemDetail['color'])
       }
+      // 探测 attr 列是否存在（旧库无此列，避免 SELECT 报错）
+      const hasAttr = dbRows(db, 'PRAGMA table_info(fx_gem_detail)').some((r) => str(r[1]) === 'attr')
+      const sql = hasAttr
+        ? 'SELECT gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw, attr FROM fx_gem_detail'
+        : 'SELECT gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw FROM fx_gem_detail'
       const out: FxGemDetails = {}
-      for (const r of dbRows(db, 'SELECT gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw FROM fx_gem_detail')) {
+      for (const r of dbRows(db, sql)) {
         const gemId = str(r[0])
+        const rawAttr = hasAttr ? str(r[6]) : ''
         const d: FxGemDetail = {
           icon: str(r[1]),
           color: colorByGem.get(gemId) ?? 'blue',
+          attr: (rawAttr || 'none') as FxGemDetail['attr'],
           en: JSON.parse(str(r[3]))
         }
         if (r[2] != null) d.hoverBg = str(r[2])
@@ -150,7 +161,7 @@ async function buildStatus(): Promise<GamePatchStatus> {
     }
   }
   const userDataDir = app.getPath('userData')
-  const s = await deriveStatus(userDataDir, gamePath)
+  const s = await deriveStatus(userDataDir, gamePath, settings.ignoredForeignPatches ?? [])
   return {
     state: s.state,
     foreignPatch: s.foreignPatch,
@@ -281,5 +292,16 @@ export function registerGamefilesIpc(): void {
   ipcMain.handle(
     IPC.gamefilesRestore,
     (e): Promise<GamePatchResult> => restorePatches(makeDeps(e.sender))
+  )
+
+  // 忽略第三方补丁痕迹：把传入文件名并入设置忽略集合（去重），返回差集刷新后的状态。
+  ipcMain.handle(
+    IPC.gamefilesIgnoreForeign,
+    (_e, files: string[]): Promise<GamePatchStatus> => {
+      const s = loadSettings()
+      const merged = new Set([...(s.ignoredForeignPatches ?? []), ...files])
+      saveSettings({ ...s, ignoredForeignPatches: [...merged] })
+      return buildStatus()
+    }
   )
 }

@@ -14,17 +14,50 @@ import {
 } from './backup'
 import type { BackupMeta, GameFilesStatus, PatchState } from './types'
 
-/** 外来补丁文件名前缀（本机实证：tiny-poe2smoother 与 LibGGPK3 词缀补丁）。 */
-const FOREIGN_PREFIXES = ['Tiny.', 'Tiny.V', 'LibGGPK3']
+/**
+ * 外来补丁文件名前缀（本机实证：tiny-poe2smoother 的 Tiny.* 与 LibGGPK3 词缀补丁）。
+ * 'Tiny.V' 曾在列，但被 'Tiny.' 完全覆盖（前缀匹配下属冗余），已移除。
+ */
+const FOREIGN_PREFIXES = ['Tiny.', 'LibGGPK3']
+
+/** 自建 bundle 默认名（与 types.ts PatchPlan / apply.ts 一致）。 */
+const OWN_BUNDLE_NAME = 'Pot'
 
 /**
  * 从 Bundles2 目录条目名判断是否存在外来补丁，返回命中的文件名。
  * 纯函数：入参为目录条目名列表。
+ * 显式排除自家自建包（目录名 <own> 或扁平 <own>*.bundle.bin）：当前 'Pot' 天然不命中
+ * FOREIGN_PREFIXES，此排除是防将来自建包改名撞前缀时误报的回归保护。
  */
-export function detectForeignPatches(entryNames: string[]): string[] {
-  return entryNames.filter((name) =>
-    FOREIGN_PREFIXES.some((p) => name.startsWith(p))
-  )
+export function detectForeignPatches(
+  entryNames: string[],
+  ownBundleName: string = OWN_BUNDLE_NAME
+): string[] {
+  return entryNames.filter((name) => {
+    if (name === ownBundleName || name.startsWith(`${ownBundleName}.`)) return false
+    return FOREIGN_PREFIXES.some((p) => name.startsWith(p))
+  })
+}
+
+/**
+ * 检测后再对已忽略文件名做差集，得到「仍需提示」的外来补丁文件（纯函数）。
+ * 忽略语义按文件名记忆：用户确认忽略的痕迹不再提示；未来新出现（未忽略过）的痕迹仍会命中。
+ */
+export function activeForeignPatches(
+  entryNames: string[],
+  ownBundleName: string,
+  ignored: string[]
+): string[] {
+  const ignoredSet = new Set(ignored)
+  return detectForeignPatches(entryNames, ownBundleName).filter((n) => !ignoredSet.has(n))
+}
+
+/**
+ * 规范化游戏路径用于备份匹配（Windows 语义）：反斜杠归一为正斜杠、去尾分隔符、统一小写。
+ * 修复路径写法差异（大小写 / 斜杠方向 / 尾斜杠）导致找不到备份而恒判 game-updated 的误报。
+ */
+export function normalizeGamePath(p: string): string {
+  return p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
 }
 
 /**
@@ -55,26 +88,33 @@ export function findActiveBackup(
   for (const name of readdirSync(root)) {
     const dir = `${root}/${name}`
     const meta = readBackupMeta(dir)
-    if (!meta || meta.gamePath !== gamePath) continue
+    if (!meta || normalizeGamePath(meta.gamePath) !== normalizeGamePath(gamePath)) continue
     if (!existsSync(`${dir}/_.index.bin`)) continue
     if (!best || meta.createdAt > best.meta.createdAt) best = { dir, meta }
   }
   return best
 }
 
-/** 综合推导当前 gamefiles 状态。 */
+/**
+ * 综合推导当前 gamefiles 状态。
+ * ignoredForeign：用户已忽略的外来补丁文件名集合（差集后为空则 foreignPatch=false）。
+ */
 export async function getStatus(
   userDataDir: string,
-  gamePath: string
+  gamePath: string,
+  ignoredForeign: string[] = []
 ): Promise<GameFilesStatus> {
-  const b2 = bundles2Dir(gamePath)
-  const entryNames = existsSync(b2) ? readdirSync(b2) : []
-  const foreignPatchFiles = detectForeignPatches(entryNames)
-
   const idx = indexPath(gamePath)
   const currentSha = existsSync(idx) ? sha256File(idx) : ''
   const active = findActiveBackup(userDataDir, gamePath)
   const state = deriveState(active?.meta ?? null, currentSha)
+
+  // 排除自家自建包时以本次备份记录的 bundleName 为准（无备份时回退默认 'Pot'）。
+  const b2 = bundles2Dir(gamePath)
+  const entryNames = existsSync(b2) ? readdirSync(b2) : []
+  const ownBundleName = active?.meta.bundleName ?? OWN_BUNDLE_NAME
+  const foreignPatchFiles = activeForeignPatches(entryNames, ownBundleName, ignoredForeign)
+
   const gameRunning = await isGameRunning()
 
   return {

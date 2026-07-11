@@ -59,6 +59,8 @@ export interface AppSettings {
   appliedFx?: import('./gamefiles').FxOptions
   /** 上次实际应用（写回游戏）时的定向屏蔽技能目录，与 UI 编辑态 fxSkills 分离；还原后清空 */
   appliedFxSkills?: string[]
+  /** 用户已忽略的第三方补丁痕迹文件名（状态卡「忽略」按钮写入）；差集后不再提示，新出现的痕迹仍会命中 */
+  ignoredForeignPatches?: string[]
 }
 
 /** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */

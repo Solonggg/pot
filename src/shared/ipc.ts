@@ -50,6 +50,7 @@ export const IPC = {
   gamefilesStatus: 'gamefiles:status',
   gamefilesApply: 'gamefiles:apply',
   gamefilesRestore: 'gamefiles:restore',
+  gamefilesIgnoreForeign: 'gamefiles:ignoreForeign',
   gamefilesFxSkills: 'gamefiles:fxSkills',
   gamefilesFxGemDetails: 'gamefiles:fxGemDetails',
   gamefilesProgress: 'gamefiles:progress'
@@ -160,6 +161,8 @@ export interface PotApi {
     /** 汉化 + 特效合并为一次写回 */
     apply(req: ApplyRequest): Promise<GamePatchResult>
     restore(): Promise<GamePatchResult>
+    /** 忽略指定第三方补丁痕迹文件名（记入设置），返回差集刷新后的状态 */
+    ignoreForeign(files: string[]): Promise<GamePatchStatus>
     /** 读 game.db fx_skill 表（技能定向屏蔽列表） */
     fxSkills(): Promise<FxSkillEntry[]>
     /** 读 game.db fx_gem_detail 表（宝石悬浮详情，供技能网格 tooltip 使用） */

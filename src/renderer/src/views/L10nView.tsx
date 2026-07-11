@@ -46,7 +46,7 @@ export function L10nView({
 
   return (
     <div className="gp-layout">
-      <GamePatchStatusCard status={gp.status} />
+      <GamePatchStatusCard status={gp.status} onIgnoreForeign={(files) => void gp.ignoreForeign(files)} />
 
       <section className="settings-card">
         <h3>{t('l10nView.toggles.title')}</h3>
