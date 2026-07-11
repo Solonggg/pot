@@ -412,8 +412,9 @@
 .cs2-aff.existing { border-left: 3px solid var(--rarity-magic); }
 
 /* 基底按分类成块（武器/副手/防具/饰品/珠宝/药剂），一眼分清 */
-/* 展开态内容区留出右侧 96px，避免第一行长按钮被绝对定位的折叠角按钮（.cs2-collapse-corner）遮挡 */
-.cs2-base-groups { display: flex; flex-direction: column; gap: 6px; padding-right: 96px; }
+.cs2-base-groups { display: flex; flex-direction: column; gap: 6px; }
+/* 折叠角按钮（.cs2-collapse-corner）只在顶部，故只让首组避让其 96px，避免整列右侧留出高而空的竖条 */
+.cs2-base-groups > :first-child { padding-right: 96px; }
 /* 标签列宽 100px 容纳 EN 最长 "Body Armour"（小型大写 11px）；与词缀库 .craft-base-group 统一 */
 .cs2-base-group { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; }
 /* 组标签样式与词缀库 .craft-group-label 统一（§25：两视图分类条同构） */

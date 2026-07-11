@@ -222,11 +222,13 @@ const cn: Record<string, string> = {
   // —— 技能库 SkillsView ——
   'skills.searchPlaceholder': '搜索技能（中/繁/英）…',
   'skills.stats': '显示 {shown}/{total}',
-  'skills.colorAria': '属性过滤',
-  'skills.color.all': '全部',
-  'skills.color.red': '力量',
-  'skills.color.green': '敏捷',
-  'skills.color.blue': '智慧',
+  'skills.attrAria': '属性过滤',
+  'skills.attr.all': '全部',
+  'skills.attr.str': '力量',
+  'skills.attr.dex': '敏捷',
+  'skills.attr.int': '智慧',
+  'skills.attr.spirit': '精神',
+  'skills.attr.none': '其他',
   'skills.empty': '无匹配技能。',
 
   // —— 官方补丁 PatchesView ——
@@ -458,6 +460,7 @@ const cn: Record<string, string> = {
   'gamefiles.status.noGamePath': '尚未设置游戏安装目录，请到「设置 · 游戏客户端」配置后再操作。',
   'gamefiles.status.gameUpdatedHint': '检测到游戏版本已更新，原补丁已失效，请重新应用。',
   'gamefiles.status.foreignPatch': '检测到第三方补丁痕迹，建议先在 Steam 校验游戏完整性获得干净基线：',
+  'gamefiles.status.foreignIgnore': '忽略',
   'gamefiles.status.gameRunning': '游戏正在运行，请先关闭游戏再应用或还原。',
   'gamefiles.apply': '应用',
   'gamefiles.applying': '正在应用…',

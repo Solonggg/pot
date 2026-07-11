@@ -82,7 +82,10 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 .btn { min-height: 32px; border: 1px solid var(--gold-line); border-radius: 3px; background: linear-gradient(180deg, #221c12, #181309); color: var(--fg-2); padding: 6px 13px; transition: border-color 0.12s, color 0.12s, background 0.12s; }
 .btn:hover { border-color: var(--gold-dim); color: var(--fg); background: linear-gradient(180deg, #2a2316, #1c160b); }
 .btn:active { transform: translateY(1px); }
-.btn.primary { background: linear-gradient(180deg, #ddb672, #b08646 52%, #946e35); border-color: #5e4a23; color: #1c1305; font-weight: 600; text-shadow: 0 1px 0 rgba(255, 240, 200, 0.35); box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5); }
+/* 主按钮：深色文字（--bg-deep）压在金色渐变上，全高度对比 ≥4.5:1（下缘抬到 --gold #ac9563，
+   最暗处为中段 #b08646 对深字仍 ≈6:1）。上/中段浅金 tokens 无贴近值，保留硬编码；
+   text-shadow 改深色描边，去掉原浅色高光晕染以免削弱深字可读性。 */
+.btn.primary { background: linear-gradient(180deg, #ddb672, #b08646 52%, var(--gold)); border-color: #5e4a23; color: var(--bg-deep); font-weight: 600; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5); }
 .btn.primary:hover { background: linear-gradient(180deg, #eac685, #be9251 52%, #a07a3c); }
 .btn.ghost { background: transparent; }
 .btn.small { min-height: 26px; padding: 3px 9px; font-size: 12px; }

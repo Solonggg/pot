@@ -48,8 +48,11 @@
 .craft-browser { display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; flex: 1; }
 
 /* 顶部分组选择器：参照做装 cs2 分组条，每组一行=组名标签 + 组内基底按钮横排 */
-/* 右侧 108px padding 两态共用：既为常驻折叠角按钮（.craft-collapse-corner）避让，也让折叠摘要与展开首行都不被遮挡 */
-.craft-base-groups { position: relative; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 10px 108px 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+.craft-base-groups { position: relative; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+/* 折叠角按钮（.craft-collapse-corner）只在顶部，故只让首行（折叠摘要 / 展开首组）避让其 108px，
+   避免整列右侧留出高而空的竖条 */
+.craft-base-groups > .craft-setup-summary,
+.craft-base-groups > .craft-base-group:first-of-type { padding-right: 108px; }
 /* 标签列宽 100px 容纳 EN 最长 "Body Armour"（小型大写 11px）；与做装 .cs2-base-group 统一 */
 .craft-base-group { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; }
 /* 组标签样式与做装 .cs2-group-label 统一（§25：两视图分类条同构） */
@@ -64,7 +67,7 @@
 .craft-collapse-btn { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .craft-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .craft-collapse-corner { position: absolute; top: 8px; right: 10px; z-index: 1; }
-/* 摘要行内不再放按钮；右侧避让由容器 .craft-base-groups 的 108px padding 两态共用 */
+/* 摘要行内不再放按钮；右侧 108px 避让由上方 :first-child 规则给（不占整列） */
 .craft-setup-summary { display: flex; align-items: center; gap: 10px; }
 .craft-summary-base { color: var(--gold-bright); font-size: 12px; font-weight: 600; }
 

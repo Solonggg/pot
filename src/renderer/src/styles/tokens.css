@@ -65,11 +65,13 @@
   /* 官网签名渐变金（标题/激活态文字用 background-clip: text）与辉光色 */
   --gold-gradient: linear-gradient(180deg, #bcb641, #fff4b4 72%, #fff9d7);
   --gold-glow: #b9ad85;
-  /* 文字（官网：正文羊皮纸 #f1e4c2 / 次级金 #b9ad85 / 弱灰橄榄 #67655c） */
+  /* 文字（官网：正文羊皮纸 #f1e4c2 / 次级金 #b9ad85）。
+     muted/faint 在暖灰褐同色相内提亮，保证 vs --surface(#17130d) 可读对比：
+     muted #8a847a ≈5.0:1（说明/hint 正文），faint #767065 ≈3.8:1（弱化 id/次要提示）。 */
   --fg: #f1e4c2;
   --fg-2: #b9ad85;
-  --muted: #67655c;
-  --faint: #4c4739;
+  --muted: #8a847a;
+  --faint: #767065;
   /* 功能色 */
   --success: #6fa877;
   --warn: #c08a3e;

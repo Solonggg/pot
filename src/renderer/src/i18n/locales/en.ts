@@ -220,11 +220,13 @@ const en: Record<string, string> = {
   // —— Skill Library ——
   'skills.searchPlaceholder': 'Search skills (CN/TW/EN)…',
   'skills.stats': 'Showing {shown}/{total}',
-  'skills.colorAria': 'Attribute filter',
-  'skills.color.all': 'All',
-  'skills.color.red': 'Strength',
-  'skills.color.green': 'Dexterity',
-  'skills.color.blue': 'Intelligence',
+  'skills.attrAria': 'Attribute filter',
+  'skills.attr.all': 'All',
+  'skills.attr.str': 'Strength',
+  'skills.attr.dex': 'Dexterity',
+  'skills.attr.int': 'Intelligence',
+  'skills.attr.spirit': 'Spirit',
+  'skills.attr.none': 'Other',
   'skills.empty': 'No matching skills.',
 
   // —— Official patches ——
@@ -456,6 +458,7 @@ const en: Record<string, string> = {
   'gamefiles.status.noGamePath': 'Game install directory not set. Configure it under Settings · Game client first.',
   'gamefiles.status.gameUpdatedHint': 'The game version changed; the previous patch is no longer valid. Re-apply to refresh.',
   'gamefiles.status.foreignPatch': 'Third-party patch traces detected. Verify game integrity on Steam for a clean baseline first:',
+  'gamefiles.status.foreignIgnore': 'Ignore',
   'gamefiles.status.gameRunning': 'The game is running. Close it before applying or restoring.',
   'gamefiles.apply': 'Apply',
   'gamefiles.applying': 'Applying…',

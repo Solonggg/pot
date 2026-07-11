@@ -195,7 +195,9 @@ export function PricesView(): JSX.Element {
           // 合并后统一按现价降序（各分类缓存本就降序，合并需重排）。
           const merged = oks.flatMap((r) => r.value.entries).sort((a, b) => b.currentPrice - a.currentPrice)
           setEntries(merged)
-          setSyncedAt(oks[0].value.syncedAt ?? oks[0].value.fetchedAt)
+          // 该标签只反映全量同步时刻：仅取 syncedAt，不回退 fetchedAt，
+          // 否则按需网络拉取的时刻会顶替全量同步时刻，导致底部时间频繁刷新。
+          setSyncedAt(oks[0].value.syncedAt ?? '')
         }
       })
       .finally(() => {
@@ -301,7 +303,7 @@ export function PricesView(): JSX.Element {
             aria-pressed={category === c.apiId}
             onClick={() => setCategory(c.apiId)}
           >
-            {categoryLabel(kind, c.apiId, c.label)}
+            {categoryLabel(kind, c.apiId, lang, c.label)}
           </button>
         ))}
       </div>
@@ -343,7 +345,7 @@ export function PricesView(): JSX.Element {
                         {base && <i className="price-base">{base}</i>}
                       </span>
                       {/* 「全部」合并视图下标注条目所属分类，便于扫读与区分同名项 */}
-                      {!category && <i className="price-cat">{categoryLabel(kind, e.category)}</i>}
+                      {!category && <i className="price-cat">{categoryLabel(kind, e.category, lang)}</i>}
                     </td>
                     <td className="num price-cur">{formatPrice(e.currentPrice, divinePrice)}</td>
                     <td className="num">

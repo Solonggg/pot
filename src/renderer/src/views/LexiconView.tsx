@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon, TAG_LABELS, dedupeStats, groupLabel, GROUP_ORDER, type DedupedStat } from '../lexicon'
+import { lexicon, TAG_LABELS, tagLabel, dedupeStats, groupLabel, GROUP_ORDER, type DedupedStat } from '../lexicon'
 import { normalizeForMatch } from '../lexicon/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../lexicon/overrides'
 import { overrideKey, type LexiconOverride } from '@shared/lexicon'
 import { CalibrationRow } from './lexicon/CalibrationRow'
 import { Pager } from '../components/Pager'
+import { useAppStore } from '../store'
 import { useT } from '../i18n'
 
 const PAGE = 50
@@ -31,6 +32,7 @@ export function LexiconView({
   onRemove(statId: string, textEn: string): void
 }): JSX.Element {
   const t = useT()
+  const lang = useAppStore((s) => s.lang)
   const [tab, setTab] = useState<Tab>('missing')
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(0)
@@ -128,7 +130,7 @@ export function LexiconView({
             onChange={(v) => { setTypeFilter(v); setPage(0) }}
             options={[
               { value: '', label: t('lexicon.allTypes') },
-              ...GROUP_ORDER.map((gid) => ({ value: gid, label: groupBadge(gid, 'cn') })),
+              ...GROUP_ORDER.map((gid) => ({ value: gid, label: groupBadge(gid, lang) })),
             ]}
           />
           <Select
@@ -138,7 +140,7 @@ export function LexiconView({
             onChange={(v) => { setTagFilter(v); setPage(0) }}
             options={[
               { value: '', label: t('lexicon.allTags') },
-              ...Object.keys(TAG_LABELS).map((t) => ({ value: t, label: TAG_LABELS[t].cn })),
+              ...Object.keys(TAG_LABELS).map((t) => ({ value: t, label: tagLabel(t, lang) })),
             ]}
           />
           <input

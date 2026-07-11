@@ -114,14 +114,16 @@ export class PricesClient {
     const cats = (await this.get(
       `/${REALM}/Leagues/${encodeURIComponent(current?.value ?? 'Standard')}/Items/Categories`
     )) as { CurrencyCategories?: { ApiId: string }[]; UniqueCategories?: { ApiId: string }[] }
+    // label 只作缓存兜底显示名：存英文（或 apiId），三语显示交由 renderer categoryLabel 按语言解析，
+    // 避免把某一语言烤进持久缓存 meta。
     const currency: PriceCategory[] = (cats.CurrencyCategories ?? []).map((c) => ({
       apiId: c.ApiId,
-      label: CURRENCY_CATEGORY_LABELS[c.ApiId] ?? c.ApiId,
+      label: CURRENCY_CATEGORY_LABELS[c.ApiId]?.en ?? c.ApiId,
       kind: 'currency'
     }))
     const unique: PriceCategory[] = (cats.UniqueCategories ?? []).map((c) => ({
       apiId: c.ApiId,
-      label: UNIQUE_CATEGORY_LABELS[c.ApiId] ?? c.ApiId,
+      label: UNIQUE_CATEGORY_LABELS[c.ApiId]?.en ?? c.ApiId,
       kind: 'unique'
     }))
     return { leagues, currency, unique }

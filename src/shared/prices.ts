@@ -4,6 +4,8 @@
  * author: wangjie
  */
 
+import type { DisplayLang } from './lexicon'
+
 export type PriceKind = 'currency' | 'unique'
 
 /** 一个可选品类（通货分类 / 暗金物品分类） */
@@ -94,45 +96,49 @@ export interface PricesError {
   message: string
 }
 
-/** 通货分类中文名（缺失回退原始 apiId）。
-    命名以分类实际内容的官方译名为准（对照 game.db currency 三语表核实）：
+/** 通货分类三语名（缺失回退缓存 label / apiId）。
+    简中以分类实际内容的官方译名为准（对照 game.db currency 三语表核实）：
     ultimatum 内容为魂核、vaultkeys 为「宝库钥匙」（官方物名）、incursion 为穿越机制假说、
-    verisium 为星耀矿石系锻材（poe2db 无 Verisium 独立中文类名，按主体内容命名）。 */
-export const CURRENCY_CATEGORY_LABELS: Record<string, string> = {
-  currency: '通货',
-  fragments: '碎片',
-  runes: '符文',
-  essences: '精华',
-  ultimatum: '魂核',
-  expedition: '探险',
-  ritual: '仪式',
-  vaultkeys: '宝库钥匙',
-  breach: '裂隙',
-  abyss: '深渊',
-  uncutgems: '未切割宝石',
-  lineagesupportgems: '血脉辅助宝石',
-  delirium: '谵妄',
-  incursion: '穿越',
-  idol: '神像',
-  verisium: '星耀矿石',
-  vaal: '瓦尔'
+    verisium 为星耀矿石系锻材（poe2db 无 Verisium 独立中文类名，按主体内容命名）。
+    繁中用游戏简繁对应词；英文用 poe2scout 官方分类词（ApiId 对应自然拼写）。 */
+export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; en: string }> = {
+  currency: { cn: '通货', tw: '通貨', en: 'Currency' },
+  fragments: { cn: '碎片', tw: '碎片', en: 'Fragments' },
+  runes: { cn: '符文', tw: '符文', en: 'Runes' },
+  essences: { cn: '精华', tw: '精華', en: 'Essences' },
+  ultimatum: { cn: '魂核', tw: '魂核', en: 'Ultimatum' },
+  expedition: { cn: '探险', tw: '探險', en: 'Expedition' },
+  ritual: { cn: '仪式', tw: '儀式', en: 'Ritual' },
+  vaultkeys: { cn: '宝库钥匙', tw: '寶庫鑰匙', en: 'Vault Keys' },
+  breach: { cn: '裂隙', tw: '裂隙', en: 'Breach' },
+  abyss: { cn: '深渊', tw: '深淵', en: 'Abyss' },
+  uncutgems: { cn: '未切割宝石', tw: '未切割寶石', en: 'Uncut Gems' },
+  lineagesupportgems: { cn: '血脉辅助宝石', tw: '血脈輔助寶石', en: 'Lineage Support Gems' },
+  delirium: { cn: '谵妄', tw: '譫妄', en: 'Delirium' },
+  incursion: { cn: '穿越', tw: '穿越', en: 'Incursion' },
+  idol: { cn: '神像', tw: '神像', en: 'Idol' },
+  verisium: { cn: '星耀矿石', tw: '星耀礦石', en: 'Verisium' },
+  vaal: { cn: '瓦尔', tw: '瓦爾', en: 'Vaal' }
 }
 
-/** 暗金分类中文名 */
-export const UNIQUE_CATEGORY_LABELS: Record<string, string> = {
-  accessory: '饰品',
-  armour: '护甲',
-  flask: '药剂',
-  jewel: '珠宝',
-  map: '地图',
-  weapon: '武器',
-  sanctum: '圣域'
+/** 暗金分类三语名 */
+export const UNIQUE_CATEGORY_LABELS: Record<string, { cn: string; tw: string; en: string }> = {
+  accessory: { cn: '饰品', tw: '飾品', en: 'Accessory' },
+  armour: { cn: '护甲', tw: '護甲', en: 'Armour' },
+  flask: { cn: '药剂', tw: '藥劑', en: 'Flask' },
+  jewel: { cn: '珠宝', tw: '珠寶', en: 'Jewel' },
+  map: { cn: '地图', tw: '地圖', en: 'Map' },
+  weapon: { cn: '武器', tw: '武器', en: 'Weapon' },
+  sanctum: { cn: '圣域', tw: '聖域', en: 'Sanctum' }
 }
 
-/** 分类显示名：优先本地映射（改名即时生效，不受缓存 meta 里旧 label 影响），退缓存 label，最后 apiId */
-export function categoryLabel(kind: PriceKind, apiId: string, cached?: string): string {
+/** 分类显示名：命中本地三语表取当前语言（改名即时生效，不受缓存 meta 里旧 label 影响），
+    未命中回退缓存 label，最后 apiId */
+export function categoryLabel(kind: PriceKind, apiId: string, lang: DisplayLang, cached?: string): string {
   const map = kind === 'currency' ? CURRENCY_CATEGORY_LABELS : UNIQUE_CATEGORY_LABELS
-  return map[apiId] ?? cached ?? apiId
+  const hit = map[apiId]
+  if (hit) return lang === 'en' ? hit.en : lang === 'tw' ? hit.tw : hit.cn
+  return cached ?? apiId
 }
 
 /** 数字精简：大额取整带千分位，小额留小数 */

@@ -8,6 +8,7 @@ import { lexicon, groupLabel, tagLabel } from '../../lexicon'
 import type { StatRow } from '../../lexicon/match'
 import type { RowState } from '../../lexicon/overrides'
 import { stripStatPrefix, type LexiconOverride } from '@shared/lexicon'
+import { useAppStore } from '../../store'
 import { useT } from '../../i18n'
 
 const tw2cn = OpenCC.Converter({ from: 'tw', to: 'cn' })
@@ -29,6 +30,7 @@ export function CalibrationRow({
   onRemove(statId: string, textEn: string): void
 }): JSX.Element {
   const t = useT()
+  const lang = useAppStore((s) => s.lang)
   const [tw, setTw] = useState(override?.tw ?? row[3] ?? '')
   const [edited, setEdited] = useState(false)
   const cnPreview = tw ? tw2cn(tw) : ''
@@ -55,7 +57,7 @@ export function CalibrationRow({
         {/* 第一行：归属徽标（金色系 type-tag） */}
         <div className="cat-tags">
           {(groups ?? [row[1]]).map((g) => (
-            <span key={g} className="type-tag">{groupLabel(g === 'augment' ? 'rune' : g, 'cn')}</span>
+            <span key={g} className="type-tag">{groupLabel(g === 'augment' ? 'rune' : g, lang)}</span>
           ))}
         </div>
         {/* 第二行：词缀标签（灰色弱化 tag-label）；无标签则整行不渲染 */}
@@ -65,7 +67,7 @@ export function CalibrationRow({
           return (
             <div className="tag-tags">
               {tags.map((t) => (
-                <span key={t} className="tag-label">{tagLabel(t, 'cn')}</span>
+                <span key={t} className="tag-label">{tagLabel(t, lang)}</span>
               ))}
             </div>
           )
