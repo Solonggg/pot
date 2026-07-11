@@ -43,7 +43,8 @@ const api: PotApi = {
     list: (league: string, kind, category: string) => ipcRenderer.invoke(IPC.pricesList, league, kind, category),
     sync: (league: string) => ipcRenderer.invoke(IPC.pricesSync, league),
     leagueChanged: (league: string) => ipcRenderer.send(IPC.pricesLeagueChanged, league),
-    currencyDetails: () => ipcRenderer.invoke(IPC.pricesCurrencyDetails)
+    currencyDetails: () => ipcRenderer.invoke(IPC.pricesCurrencyDetails),
+    uniqueDetails: () => ipcRenderer.invoke(IPC.pricesUniqueDetails)
   },
   settings: {
     get: () => ipcRenderer.invoke(IPC.settingsGet),

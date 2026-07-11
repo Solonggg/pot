@@ -60,8 +60,9 @@ beforeEach(() => {
       list: listMock,
       sync: syncMock,
       leagueChanged: leagueChangedMock,
-      // 通货详情表：桩化为空表（PricesView 挂载时拉一次，未命中回退现价视图）
-      currencyDetails: vi.fn(async () => ({}))
+      // 通货 / 暗金详情表：桩化为空表（PricesView 挂载时拉一次，未命中回退现价视图）
+      currencyDetails: vi.fn(async () => ({})),
+      uniqueDetails: vi.fn(async () => ({}))
     }
   }
   // 全局联盟置为当前联盟、语言简中

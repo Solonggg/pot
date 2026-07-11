@@ -10,7 +10,7 @@ import { app, ipcMain } from 'electron'
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { IPC } from '@shared/ipc'
-import type { CurrencyDetails } from '@shared/gamefiles'
+import type { CurrencyDetails, UniqueDetails } from '@shared/gamefiles'
 import { cacheKey, type PriceKind, type PriceSnapshot } from '@shared/prices'
 import { PricesClient } from './client'
 import { PricesSync, readCache, writeCache } from './sync'
@@ -27,6 +27,22 @@ function currencyDetailsPath(): string {
 function readCurrencyDetails(): CurrencyDetails {
   try {
     return JSON.parse(readFileSync(currencyDetailsPath(), 'utf8')) as CurrencyDetails
+  } catch {
+    return {}
+  }
+}
+
+/** unique-details.json 路径（区分开发 / 打包，与 currency-details.json 同规则）。 */
+function uniqueDetailsPath(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'unique-details.json')
+    : join(app.getAppPath(), 'resources', 'unique-details.json')
+}
+
+/** 读取 unique-details.json（容错：文件缺失/解析失败均返回空表，不影响物价列表）。 */
+function readUniqueDetails(): UniqueDetails {
+  try {
+    return JSON.parse(readFileSync(uniqueDetailsPath(), 'utf8')) as UniqueDetails
   } catch {
     return {}
   }
@@ -87,4 +103,5 @@ export function registerPricesIpc(): void {
     sync.onLeagueChanged(league)
   })
   ipcMain.handle(IPC.pricesCurrencyDetails, (): CurrencyDetails => readCurrencyDetails())
+  ipcMain.handle(IPC.pricesUniqueDetails, (): UniqueDetails => readUniqueDetails())
 }

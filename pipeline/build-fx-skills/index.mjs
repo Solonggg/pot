@@ -50,6 +50,7 @@ import { parseGemList } from './parse-list.mjs'
 import { parseGemTooltip } from './parse-detail.mjs'
 import { buildUiAssets } from './ui-assets.mjs'
 import { buildCurrencyDetails } from './currency.mjs'
+import { buildUniqueDetails } from './uniques.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, 'resources/game.db')
@@ -538,6 +539,9 @@ async function main() {
   // 7) 通货详情（poe2db 三语 Stackable_Currency → currency-details.json）
   const currency = await buildCurrencyDetails({ log: console.log })
 
+  // 7.1) 暗金详情（poe2db 三语 Unique_item → unique-details.json）
+  const unique = await buildUniqueDetails({ log: console.log })
+
   const matched = dirs.length - unmatched.length
   const detailTotal = gems.length * LANGS.length
   const detailOk = detailTotal - parseFail.length
@@ -587,12 +591,14 @@ async function main() {
       ui: ui.stats
     },
     currency: currency.report,
+    unique: unique.report,
     validation,
     uiValidation: ui.validation,
     output: {
       'fx-skills.json': sizeKB(OUT_SKILLS),
       'fx-gem-details.json': sizeKB(OUT_DETAILS),
       'currency-details.json': currency.report.output['currency-details.json'],
+      'unique-details.json': unique.report.output['unique-details.json'],
       'fx-assets/skill-icons/': `${iconStat.files} 文件 / ${kb(iconStat.bytes)}`,
       'fx-assets/hover-art/': `${hoverStat.files} 文件 / ${kb(hoverStat.bytes)}`,
       'fx-assets/ui/': `${uiStat.files} 文件 / ${kb(uiStat.bytes)}`
@@ -629,9 +635,14 @@ async function main() {
     `通货: ${currency.report.ok}/${currency.report.total}（跳过 ${currency.report.skipped}，` +
       `容错记录 ${currency.report.failCount} 条）`
   )
+  console.log(
+    `暗金: ${unique.report.ok}/${unique.report.total}（跳过 ${unique.report.skipped}，` +
+      `容错记录 ${unique.report.failCount} 条）`
+  )
   console.log(`产出: ${OUT_SKILLS} (${report.output['fx-skills.json']})`)
   console.log(`产出: ${OUT_DETAILS} (${report.output['fx-gem-details.json']})`)
   console.log(`产出: ${currency.outFile} (${report.output['currency-details.json']})`)
+  console.log(`产出: ${unique.outFile} (${report.output['unique-details.json']})`)
   console.log(`产出: ${ICON_DIR} (${report.output['fx-assets/skill-icons/']})`)
   console.log(`产出: ${HOVER_DIR} (${report.output['fx-assets/hover-art/']})`)
   console.log(`产出: ${UI_DIR} (${report.output['fx-assets/ui/']})`)

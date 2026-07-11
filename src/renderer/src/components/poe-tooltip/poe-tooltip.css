@@ -279,6 +279,17 @@
   padding: 0;
   text-shadow: none;
 }
+/* —— 暗金 tooltip 内容行（游戏内暗金观感：属性/需求灰底白值，词缀蓝，腐化红，flavour 棕斜体） —— */
+/* 属性 / 需求行：基色灰（属性名、类别行、需求文字），数值（hl 段）白；v-* 段各按显示类型着色。 */
+.poe-tt-surface--unique .poe-tt-prop,
+.poe-tt-surface--unique .poe-tt-req {
+  color: var(--poe-default);
+}
+.poe-tt-surface--unique .poe-tt-prop .hl,
+.poe-tt-surface--unique .poe-tt-req .hl {
+  color: var(--poe-value);
+}
+
 /* app 增强现价行：hint 之后的小字（灰标签 + 白值），与游戏原生内容区隔。 */
 .poe-tt-cur-price {
   margin-top: 4px;

@@ -8,7 +8,16 @@ import { displayPriceName, displayPriceBase, priceSearchMatches } from '../lib/p
 import { PoeTooltipFrame } from '../components/poe-tooltip/PoeTooltipFrame'
 import { PoeSeparator } from '../components/poe-tooltip/PoeTooltipSurface'
 import { LineSegs } from '../components/poe-tooltip/LineSegs'
-import type { CurrencyDetail, CurrencyDetails, CurrencyTooltip, Line } from '@shared/gamefiles'
+import type {
+  CurrencyDetail,
+  CurrencyDetails,
+  CurrencyTooltip,
+  UniqueDetail,
+  UniqueDetails,
+  UniqueTooltip,
+  Line
+} from '@shared/gamefiles'
+import type { PoeVariant } from '../components/poe-tooltip/PoeTooltipSurface'
 import type { DisplayLang } from '@shared/lexicon'
 import {
   formatPrice,
@@ -82,9 +91,19 @@ function pickCurrency(detail: CurrencyDetail, lang: DisplayLang): CurrencyToolti
   return detail.en
 }
 
-/** 通货 tooltip 单行渲染：sep 用通货分隔线图，其余按 k 套类名（复用 poe-tooltip.css）。 */
-function renderCurrencyLine(line: Line, i: number): JSX.Element {
-  if (line.k === 'sep') return <PoeSeparator variant="currency" key={i} />
+/** 按显示语言取暗金正文，缺省回退英文（en 必备）。 */
+function pickUnique(detail: UniqueDetail, lang: DisplayLang): UniqueTooltip {
+  if (lang === 'cn') return detail.cn ?? detail.en
+  if (lang === 'tw') return detail.tw ?? detail.en
+  return detail.en
+}
+
+/**
+ * 详情 tooltip 单行渲染（通货 / 暗金共用）：sep 用对应 variant 的分隔线图，
+ * 其余按 k 套类名（复用 poe-tooltip.css）。
+ */
+function renderDetailLine(line: Line, i: number, sepVariant: PoeVariant): JSX.Element {
+  if (line.k === 'sep') return <PoeSeparator variant={sepVariant} key={i} />
   return (
     <div className={`poe-tt-line poe-tt-${line.k}`} key={i}>
       <LineSegs line={line} />
@@ -100,6 +119,8 @@ export function PricesView(): JSX.Element {
   const [meta, setMeta] = useState<Meta | null>(null)
   // 通货悬浮详情表（挂载时拉一次；缺文件返回空表，未命中回退现价视图）。
   const [currencyDetails, setCurrencyDetails] = useState<CurrencyDetails>({})
+  // 暗金悬浮详情表（同上，供暗金页悬浮渲染游戏内 tooltip）。
+  const [uniqueDetails, setUniqueDetails] = useState<UniqueDetails>({})
   const [kind, setKind] = useState<PriceKind>('currency')
   const [category, setCategory] = useState('')
   const [entries, setEntries] = useState<PriceEntry[]>([])
@@ -125,8 +146,9 @@ export function PricesView(): JSX.Element {
         setCategory(m.currency[0]?.apiId ?? '')
       })
       .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
-    // 通货详情表：挂载拉一次，失败静默留空表（tooltip 回退现价视图）。
+    // 通货 / 暗金详情表：挂载并行拉一次，失败静默留空表（tooltip 回退现价视图）。
     window.pot.prices.currencyDetails().then(setCurrencyDetails).catch(() => {})
+    window.pot.prices.uniqueDetails().then(setUniqueDetails).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -314,13 +336,19 @@ export function PricesView(): JSX.Element {
 
       {hover &&
         (() => {
-          // 通货命中详情表 → 按 lines 渲染（去大图标，仿游戏内）；未命中 / 暗金 → 现价视图。
-          const curDetail =
-            hover.variant === 'currency' ? currencyDetails[hover.entry.name] : undefined
-          const curTt = curDetail ? pickCurrency(curDetail, lang) : undefined
-          // 现价行：命中详情时作 app 增强小字（hint 之后），否则沿用 property 风格。
+          // 命中详情表 → 按 lines 渲染（去大图标，仿游戏内）；未命中 → 现价大图兜底。
+          // 通货用通货详情表 + 通货分隔线；暗金用暗金详情表 + 暗金分隔线。
+          const tt: CurrencyTooltip | UniqueTooltip | undefined =
+            hover.variant === 'currency'
+              ? currencyDetails[hover.entry.name]
+                ? pickCurrency(currencyDetails[hover.entry.name], lang)
+                : undefined
+              : uniqueDetails[hover.entry.name]
+                ? pickUnique(uniqueDetails[hover.entry.name], lang)
+                : undefined
+          // 现价行：命中详情时作 app 增强小字（正文之后），否则沿用 property 风格。
           const priceRow = (
-            <div className={`poe-tt-line ${curTt ? 'poe-tt-cur-price' : 'poe-tt-eq-prop'}`}>
+            <div className={`poe-tt-line ${tt ? 'poe-tt-cur-price' : 'poe-tt-eq-prop'}`}>
               {t('prices.th.current')}
               {lang === 'en' ? ': ' : '：'}
               <b>{formatPrice(hover.entry.currentPrice, divinePrice)}</b>
@@ -334,11 +362,11 @@ export function PricesView(): JSX.Element {
                 hover.variant === 'unique' && hover.base ? [hover.name, hover.base] : [hover.name]
               }
               anchor={hover.anchor}
-              recalcKey={`${hover.variant}-${hover.entry.id}-${curTt ? 1 : 0}`}
+              recalcKey={`${hover.variant}-${hover.entry.id}-${tt ? 1 : 0}`}
             >
-              {curTt ? (
+              {tt ? (
                 <>
-                  {curTt.lines.map(renderCurrencyLine)}
+                  {tt.lines.map((line, i) => renderDetailLine(line, i, hover.variant))}
                   {priceRow}
                 </>
               ) : (

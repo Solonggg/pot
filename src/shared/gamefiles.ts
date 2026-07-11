@@ -99,21 +99,38 @@ export interface FxSkillEntry {
   color?: 'red' | 'green' | 'blue'
 }
 
-/** 宝石 tooltip 单行文本片段（hl=1 为高亮段，配色随行类型定）。 */
+/** 宝石 / 通货 / 暗金 tooltip 单行文本片段（hl=1 为高亮段，配色随行类型定）。 */
 export interface Seg {
   t: string
   hl?: 1
   /** 关键词段（=1 加下划线，颜色随文字）；可与 hl 共存，由管线标注。 */
   u?: 1
+  /** 属性值显示类型着色段（暗金逐值着色：被强化蓝 / 元素伤害四色）；可与 hl/u 并存。 */
+  v?: 'aug' | 'fire' | 'cold' | 'lightning' | 'chaos'
 }
 
-/** 宝石 tooltip 单行（k 决定该行的语义与配色，来源 poe2db 宝石页结构）。 */
+/** 宝石 / 通货 / 暗金 tooltip 单行（k 决定该行的语义与配色，来源 poe2db 物品页结构）。 */
 export interface Line {
   /**
-   * prop 属性 / req 需求 / sep 分隔线 / desc 技能描述 /
-   * title 分段标题 / mod 词缀数值 / qhead 品质标题 / hint 提示。
+   * 宝石：prop 属性 / req 需求 / sep 分隔线 / desc 技能描述 /
+   *   title 分段标题 / mod 词缀数值 / qhead 品质标题 / hint 提示。
+   * 暗金另增：implicit 隐式词缀 / explicit 显式词缀 / enchant 附魔 /
+   *   corrupted 腐化标记 / flavour 传奇文本。
    */
-  k: 'prop' | 'req' | 'sep' | 'desc' | 'title' | 'mod' | 'qhead' | 'hint'
+  k:
+    | 'prop'
+    | 'req'
+    | 'sep'
+    | 'desc'
+    | 'title'
+    | 'mod'
+    | 'qhead'
+    | 'hint'
+    | 'implicit'
+    | 'explicit'
+    | 'enchant'
+    | 'corrupted'
+    | 'flavour'
   s?: Seg[]
 }
 
@@ -156,3 +173,20 @@ export interface CurrencyDetail {
 
 /** currency-details.json 整表：英文通货名 nameEn → 通货详情。 */
 export type CurrencyDetails = Record<string, CurrencyDetail>
+
+/** 单语言暗金 tooltip 正文（仅逐行内容；名称/基底走头框，不重复）。 */
+export interface UniqueTooltip {
+  lines: Line[]
+}
+
+/** 单个暗金详情：可选基底名 + 三语正文（en 必备，cn/tw 可缺省回退 en）。 */
+export interface UniqueDetail {
+  /** 基底名（us 页 typeLine，如 Slim Mace；供头框第二行展示）。 */
+  base?: string
+  en: UniqueTooltip
+  cn?: UniqueTooltip
+  tw?: UniqueTooltip
+}
+
+/** unique-details.json 整表：英文暗金名 nameEn → 暗金详情。 */
+export type UniqueDetails = Record<string, UniqueDetail>
