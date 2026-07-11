@@ -258,8 +258,6 @@ export function FxView({
   return (
     <div className="fx-layout">
       <div className="fx-side">
-        <GamePatchStatusCard status={gp.status} />
-
         <section className="settings-card">
           <div className="gp-card-head">
             <h3>{t('fxView.categories.title')}</h3>
@@ -298,6 +296,9 @@ export function FxView({
             canRestore={gp.status?.state === 'patched' || gp.status?.state === 'game-updated'}
           />
         </section>
+
+        {/* 游戏更新状态卡：贴右栏底部（margin-top:auto），大类屏蔽之下。 */}
+        <GamePatchStatusCard status={gp.status} />
       </div>
 
       <section className="settings-card fx-skills-card">

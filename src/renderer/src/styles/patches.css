@@ -1,5 +1,6 @@
 /* 官方补丁视图（design-spec §5.2 + §9.3 原文/译文 tab） */
-.patch-layout { height: 100%; display: grid; grid-template-columns: 360px 1fr; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
+/* 双列约定：正文主体在左（1fr），版本列表窄栏在右（360px）。 */
+.patch-layout { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
 .patch-list { overflow: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .patch-item { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; padding: 14px 16px; color: var(--fg-2); text-align: left; position: relative; transition: background 0.12s; cursor: pointer; }
 .patch-item:hover { background: rgba(172, 149, 99, 0.05); }

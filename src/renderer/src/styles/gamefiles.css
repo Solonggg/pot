@@ -9,14 +9,19 @@
   align-content: start;
   justify-content: center;
 }
-/* 特效屏蔽两列布局：左窄栏（状态+大类）+ 右主体（技能网格占满视口高度内滚）。 */
+/* 特效屏蔽两列布局：左主体（技能网格，宽）+ 右窄栏（大类屏蔽 + 底部状态卡）。
+   全应用双列约定：主内容在左（1fr）、控制窄栏在右（固定档），方向保持一致。 */
 .fx-layout {
   height: 100%;
   padding: 14px 22px 18px;
   display: grid;
-  grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
   gap: 14px;
   align-items: stretch;
+}
+/* DOM 中侧栏在前（控件树聚合），视觉排到右列。 */
+.fx-layout > .fx-side {
+  order: 2;
 }
 .fx-side {
   display: flex;
@@ -24,6 +29,10 @@
   gap: 14px;
   min-height: 0;
   overflow-y: auto;
+}
+/* 游戏更新状态卡贴右栏底部（大类屏蔽之下）。 */
+.fx-side > .gp-status {
+  margin-top: auto;
 }
 
 /* ---- 状态卡 ---- */

@@ -42,18 +42,7 @@ export function PatchesView({
 
   return (
     <div className="patch-layout">
-      <div className="patch-list">
-        {patches.map((p, i) => (
-          <button key={p.threadId} className={`patch-item${i === activeIdx ? ' active' : ''}`} onClick={() => setActiveIdx(i)}>
-            <span className="patch-version">{p.version ?? '—'}</span>
-            <span className="patch-date">{p.date?.replace(/,.*$/, '') ?? ''}</span>
-            <h3>
-              {p.title}
-              {!p.htmlCn && <span className="patch-new-tag">{t('patches.original')}</span>}
-            </h3>
-          </button>
-        ))}
-      </div>
+      {/* 双列约定：正文主体在左（宽），版本列表窄栏在右。 */}
       <div className="patch-reader">
         <article>
           <span className="patch-version">PATH OF EXILE 2{active.version ? ` · ${active.version}` : ''}</span>
@@ -95,6 +84,18 @@ export function PatchesView({
             </button>
           </div>
         </article>
+      </div>
+      <div className="patch-list">
+        {patches.map((p, i) => (
+          <button key={p.threadId} className={`patch-item${i === activeIdx ? ' active' : ''}`} onClick={() => setActiveIdx(i)}>
+            <span className="patch-version">{p.version ?? '—'}</span>
+            <span className="patch-date">{p.date?.replace(/,.*$/, '') ?? ''}</span>
+            <h3>
+              {p.title}
+              {!p.htmlCn && <span className="patch-new-tag">{t('patches.original')}</span>}
+            </h3>
+          </button>
+        ))}
       </div>
     </div>
   )
