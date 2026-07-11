@@ -79,19 +79,21 @@ export function writeFxGemDetails(db, details) {
   return n
 }
 
-/** 通货详情表（原 currency-details.json 数据；nameEn → 堆叠上限 + 三语 tooltip JSON）。 */
+/** 通货详情表（nameEn → 堆叠上限 + 本地化名 + variant + 三语 tooltip JSON）。 */
 export function writeCurrencyDetails(db, details) {
   db.exec('DROP TABLE IF EXISTS currency_detail')
   db.exec(`
     CREATE TABLE currency_detail (
       name_en   TEXT PRIMARY KEY,
       stack_max INTEGER,
-      tt_en     TEXT NOT NULL,       -- { lines } JSON（en 必填）
+      name_cn   TEXT, name_tw TEXT,   -- poe2db cn/tw 页 itemName，供显示名链补全
+      variant   TEXT,                 -- 'gem'（血脉辅助宝石，头框走宝石条）；通货与未切割宝石为 NULL
+      tt_en     TEXT NOT NULL,        -- { lines, headTag? } JSON（en 必填）
       tt_cn     TEXT, tt_tw TEXT
     ) WITHOUT ROWID
   `)
   const ins = db.prepare(
-    'INSERT OR IGNORE INTO currency_detail (name_en, stack_max, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?)'
+    'INSERT OR IGNORE INTO currency_detail (name_en, stack_max, name_cn, name_tw, variant, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?,?,?)'
   )
   let n = 0
   db.exec('BEGIN')
@@ -99,6 +101,9 @@ export function writeCurrencyDetails(db, details) {
     const info = ins.run(
       nameEn,
       d.stackMax ?? null,
+      d.nameCn ?? null,
+      d.nameTw ?? null,
+      d.variant ?? null,
       JSON.stringify(d.en),
       d.cn ? JSON.stringify(d.cn) : null,
       d.tw ? JSON.stringify(d.tw) : null

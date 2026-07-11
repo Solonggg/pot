@@ -170,12 +170,20 @@ export type FxGemDetails = Record<string, FxGemDetail>
 /** 单语言通货 tooltip 正文（仅逐行内容；名称走 prices 三语，不重复）。 */
 export interface CurrencyTooltip {
   lines: Line[]
+  /** 头部副标签（血脉辅助宝石头框第二行，如「辅助」；仅 variant==='gem' 条目有）。 */
+  headTag?: string
 }
 
-/** 单个通货详情：可选堆叠上限 + 三语正文（en 必备，cn/tw 可缺省回退 en）。 */
+/** 单个通货详情：可选堆叠上限 + 本地化名 + variant + 三语正文（en 必备，cn/tw 可缺省回退 en）。 */
 export interface CurrencyDetail {
   /** 堆叠上限（管线产出；正文行已内嵌堆叠展示，此字段供备用）。 */
   stackMax?: number
+  /** poe2db 简中页显示名（供显示名链补全 poe2scout 别名缺失的条目）。 */
+  nameCn?: string
+  /** poe2db 繁中页显示名（同上）。 */
+  nameTw?: string
+  /** 条目形态：'gem' 为血脉辅助宝石（GemPopup，头框走宝石条）；通货与未切割宝石缺省。 */
+  variant?: 'gem'
   en: CurrencyTooltip
   cn?: CurrencyTooltip
   tw?: CurrencyTooltip

@@ -1,17 +1,22 @@
 /**
  * 通货详情数据构建（poe2db 三语，多分类列表页并集）。
  *
- * 覆盖面：poe2scout 通货大类下 17 子分类里除 uncutgems / lineagesupportgems
- * （二者是宝石不是通货，明确跳过）外的全部条目。poe2db 按物品性质分散在多张列表页，
- * 逐页取 slug 并集去重后统一抓详情、解析 popup、按英文名入库。
+ * 覆盖面：poe2scout 通货大类下 17 子分类的全部条目——含 uncutgems（未切割宝石，NormalPopup）
+ * 与 lineagesupportgems（血脉辅助宝石，GemPopup）两个宝石类。poe2db 按物品性质分散在多张
+ * 列表页，逐页取 slug 并集去重后统一抓详情、解析 popup / gem tooltip、按英文名入库。
  *
  * 流程：
  *   1) 抓 LIST_PAGES 各分类列表页（仅 us，slug 跨语言一致）→ slug 并集；
- *      叠加 EXTRA_SLUGS（无列表页收录、但有独立详情页的少量物品，如 boss 变体圣殿钥匙）；
- *   2) 抓每个 slug 的三语详情页，解析首个 CurrencyPopup / NormalPopup；
- *   3) 写入 resources/game.db 的 currency_detail 表：
- *        (name_en PK, stack_max, tt_en/tt_cn/tt_tw)，tt_* 存该语言 { lines } 的 JSON。
- *      键 = 官方英文名（us popup 的 itemName，与 poe2scout 价格条目的 name 对齐）。
+ *      叠加 EXTRA_SLUGS（无列表页收录、但有独立详情页的少量物品：boss 变体圣殿钥匙、
+ *      poe2scout 有价但列表页未收录的血脉/未切割等）；
+ *   2) 抓每个 slug 的三语详情页：先试 CurrencyPopup / NormalPopup，返回 null 再试 GemPopup
+ *      （血脉辅助宝石）；命中 gem 的条目标记 variant='gem'，各语言存 { lines, headTag? }；
+ *   3) 记录各语言本地化名（cn/tw 页 itemName）供显示名链补全（poe2scout 别名缺失时兜底）；
+ *   4) 写入 resources/game.db 的 currency_detail 表：
+ *        (name_en PK, stack_max, name_cn, name_tw, variant, tt_en/tt_cn/tt_tw)，
+ *        tt_* 存该语言 { lines, headTag? } 的 JSON。
+ *      键 = 官方英文名（us popup 的 itemName，与 poe2scout 价格条目的 name 对齐；
+ *      未切割条目 poe2scout 名带 " (Level N)" 后缀，键为 popup 基名，显示侧做后缀归一化）。
  *
  * 容错约定：
  *   - us 详情页抓取 / 解析失败 → 无法建键，整个通货跳过并记入 fail 清单；
@@ -29,6 +34,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fetchText, pool } from './http.mjs'
 import { parseCurrencyList, parseCurrencyPopup } from './parse-currency.mjs'
+import { parseGemTooltip } from './parse-detail.mjs'
 import { writeCurrencyDetails } from './write-db.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -44,6 +50,7 @@ const LANGS = ['us', 'cn', 'tw']
 //   Abyss              深渊骨骼(abyss) 全量                   Map_Fragments 碎片(fragments)：邀请函/命运/拟像/boss碎
 //   Pinnacle_Keys      碎片(fragments)：危机/灾祸碎片 + 起源核  Vaal  瓦尔补漏(Vaal Siphoner 等)
 //   Breachstone        裂隙石(fragments 补漏)
+//   Lineage_Supports   血脉辅助宝石(lineagesupportgems)——GemPopup 页，锚点 class 为 gem_<色>
 const LIST_PAGES = [
   'Stackable_Currency',
   'Soul_Core',
@@ -54,19 +61,48 @@ const LIST_PAGES = [
   'Map_Fragments',
   'Pinnacle_Keys',
   'Vaal',
-  'Breachstone'
+  'Breachstone',
+  'Lineage_Supports'
 ]
 // 无列表页收录、但有独立三语详情页的物品（poe2db 未把它们归入任一通货类列表页）。
 // 键为 slug，抓取后同样按 popup 英文名入库：
-//   前 4 为圣殿钥匙(vaultkeys)——列表仅列基底变体，boss 专属变体单独成页；
-//   后 2 为 poe2scout 归入 expedition/ritual、但 poe2db 分类页未收录的散件。
+//   圣殿钥匙(vaultkeys)——列表仅列基底变体，boss 专属变体单独成页；
+//   Expedition_Logbook / Raven-Touched_Shard 为 poe2scout 归入 expedition/ritual、
+//     但 poe2db 分类页未收录的散件；
+//   Uncut_*_Gem 三页为未切割宝石(uncutgems)——NormalPopup，poe2scout 名带 " (Level N)" 后缀；
+//   其余为血脉辅助宝石(lineagesupportgems)——poe2scout 有价、但 Lineage_Supports 列表页未收录，
+//     独立 GemPopup 详情页均存在（slug = 名字去撇号、空格转下划线）。
 const EXTRA_SLUGS = [
   'Tangmazus_Reliquary_Key',
   'Xeshts_Reliquary_Key',
   'Ritualistic_Reliquary_Key',
   'Twilight_Reliquary_Key',
   'Expedition_Logbook',
-  'Raven-Touched_Shard'
+  'Raven-Touched_Shard',
+  'Uncut_Skill_Gem',
+  'Uncut_Support_Gem',
+  'Uncut_Spirit_Gem',
+  'Her_Declaration',
+  'Seraphs_Heart',
+  'Voranas_Siege',
+  'Breachlords_Rift',
+  'Olroths_Conviction',
+  'Breachlords_Amalgam',
+  'Eshs_Prowess',
+  'Cathas_Brilliance',
+  'Medveds_Felling',
+  'Styrns_Mountain',
+  'Mórrigans_Insight',
+  'Uhtreds_Rite',
+  'Arbiters_Reach',
+  'Uhtreds_Constellation',
+  'Tuls_Avalanche',
+  'Styrns_Ferocity',
+  'Tricksters_Shard',
+  'Tangmazus_Thurible',
+  'Prototype_Seventeen',
+  'Vruuns_Aftermath',
+  'Olroths_Hubris'
 ]
 
 const LIST_URL = (page) => `https://poe2db.tw/us/${page}`
@@ -138,23 +174,42 @@ export async function buildCurrencyDetails({ log = console.log, db } = {}) {
         fails.push({ slug, lang, reason: `抓取失败: ${e.message}` })
         continue
       }
-      const tt = parseCurrencyPopup(text)
+      // 通货 popup 优先；失败再试宝石 tooltip（血脉辅助宝石为 GemPopup 页）。
+      let tt = parseCurrencyPopup(text)
+      let isGem = false
       if (!tt) {
-        fails.push({ slug, lang, reason: 'CurrencyPopup 解析失败' })
+        tt = parseGemTooltip(text)
+        isGem = true
+      }
+      if (!tt) {
+        fails.push({ slug, lang, reason: 'CurrencyPopup / GemPopup 解析失败' })
         continue
       }
-      per[lang] = tt
+      per[lang] = { ...tt, isGem }
     }
     if (!per.us) {
       fails.push({ slug, reason: '缺英文数据，整条跳过' })
       return
     }
-    const entry = { en: { lines: per.us.lines } }
-    // stackMax 以英文页为准，缺失时用其他语言兜底（三语数值一致）
-    const stackMax = per.us.stackMax ?? per.cn?.stackMax ?? per.tw?.stackMax
-    if (stackMax !== undefined) entry.stackMax = stackMax
-    if (per.cn) entry.cn = { lines: per.cn.lines }
-    if (per.tw) entry.tw = { lines: per.tw.lines }
+    const isGem = per.us.isGem
+    // 单语正文：{ lines }；宝石另存该语言 headTag（有才存）。
+    const body = (p) => {
+      const b = { lines: p.lines }
+      if (isGem && p.headTag) b.headTag = p.headTag
+      return b
+    }
+    const entry = { en: body(per.us) }
+    if (isGem) entry.variant = 'gem'
+    else {
+      // stackMax 以英文页为准，缺失时用其他语言兜底（三语数值一致；宝石无堆叠）
+      const stackMax = per.us.stackMax ?? per.cn?.stackMax ?? per.tw?.stackMax
+      if (stackMax !== undefined) entry.stackMax = stackMax
+    }
+    // 各语言本地化名（供显示名链补全 poe2scout 别名缺失的条目）
+    if (per.cn?.name) entry.nameCn = per.cn.name
+    if (per.tw?.name) entry.nameTw = per.tw.name
+    if (per.cn) entry.cn = body(per.cn)
+    if (per.tw) entry.tw = body(per.tw)
     rows.push({ slug, nameEn: per.us.name, entry })
   })
 
@@ -166,9 +221,12 @@ export async function buildCurrencyDetails({ log = console.log, db } = {}) {
       fails.push({ slug, reason: `nameEn 撞键（${nameEn}），保留先到者` })
       continue
     }
-    // 键序固定：stackMax → en → cn → tw
+    // 键序固定：stackMax → variant → nameCn → nameTw → en → cn → tw
     const ordered = {}
     if (entry.stackMax !== undefined) ordered.stackMax = entry.stackMax
+    if (entry.variant) ordered.variant = entry.variant
+    if (entry.nameCn) ordered.nameCn = entry.nameCn
+    if (entry.nameTw) ordered.nameTw = entry.nameTw
     ordered.en = entry.en
     if (entry.cn) ordered.cn = entry.cn
     if (entry.tw) ordered.tw = entry.tw

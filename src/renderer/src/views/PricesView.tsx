@@ -102,6 +102,11 @@ function pickUnique(detail: UniqueDetail, lang: DisplayLang): UniqueTooltip {
   return detail.en
 }
 
+/** 详情查找键归一化：去未切割宝石 poe2scout 名的 " (Level N)" 后缀，对齐 currency_detail popup 基名键。 */
+function detailKey(name: string): string {
+  return name.replace(/ \(Level \d+\)$/, '')
+}
+
 /**
  * 详情 tooltip 单行渲染（通货 / 暗金共用）：sep 用对应 variant 的分隔线图，
  * 其余按 k 套类名（复用 poe-tooltip.css）。
@@ -215,13 +220,13 @@ export function PricesView(): JSX.Element {
   const shown = useMemo(() => {
     const list = entries.map((e) => ({
       entry: e,
-      name: displayPriceName(itemRows, e.name, lang),
+      name: displayPriceName(itemRows, e.name, lang, currencyDetails),
       base: e.baseType ? displayPriceBase(itemRows, e.baseType, lang) : undefined
     }))
     const q = search.trim()
     if (!q) return list
     return list.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
-  }, [entries, lang, search])
+  }, [entries, lang, search, currencyDetails])
 
   // 过滤后分页：切换大类/分类/搜索/重取数据时 page 归 0，避免停在越界页
   useEffect(() => {
@@ -375,14 +380,21 @@ export function PricesView(): JSX.Element {
         (() => {
           // 命中详情表 → 按 lines 渲染（去大图标，仿游戏内）；未命中 → 现价大图兜底。
           // 通货用通货详情表 + 通货分隔线；暗金用暗金详情表 + 暗金分隔线。
+          // 通货键做后缀归一（未切割宝石 poe2scout 名带 " (Level N)"，详情键为基名）。
+          const curDetail =
+            hover.variant === 'currency' ? currencyDetails[detailKey(hover.entry.name)] : undefined
           const tt: CurrencyTooltip | UniqueTooltip | undefined =
             hover.variant === 'currency'
-              ? currencyDetails[hover.entry.name]
-                ? pickCurrency(currencyDetails[hover.entry.name], lang)
+              ? curDetail
+                ? pickCurrency(curDetail, lang)
                 : undefined
               : uniqueDetails[hover.entry.name]
                 ? pickUnique(uniqueDetails[hover.entry.name], lang)
                 : undefined
+          // 血脉辅助宝石：走宝石头框（图标 + 名称 + 类别副标签）。
+          const isGem = curDetail?.variant === 'gem'
+          const gemHeadTag = isGem ? (tt as CurrencyTooltip | undefined)?.headTag : undefined
+          const sepVariant: PoeVariant = isGem ? 'gem' : hover.variant
           // 现价行：命中详情时作 app 增强小字（正文之后），否则沿用 property 风格。
           const priceRow = (
             <div className={`poe-tt-line ${tt ? 'poe-tt-cur-price' : 'poe-tt-eq-prop'}`}>
@@ -393,17 +405,19 @@ export function PricesView(): JSX.Element {
           )
           return (
             <PoeTooltipFrame
-              variant={hover.variant}
-              // 通货单行头框；暗金有基底则 [名, 基底] 双行，否则单行。
+              variant={isGem ? 'gem' : hover.variant}
+              // 宝石/通货单行头框；暗金有基底则 [名, 基底] 双行，否则单行。
               nameLines={
                 hover.variant === 'unique' && hover.base ? [hover.name, hover.base] : [hover.name]
               }
+              headTag={gemHeadTag}
+              headIcon={isGem ? iconSrc(hover.entry.iconUrl) : undefined}
               anchor={hover.anchor}
               recalcKey={`${hover.variant}-${hover.entry.id}-${tt ? 1 : 0}`}
             >
               {tt ? (
                 <>
-                  {tt.lines.map((line, i) => renderDetailLine(line, i, hover.variant))}
+                  {tt.lines.map((line, i) => renderDetailLine(line, i, sepVariant))}
                   {priceRow}
                 </>
               ) : (

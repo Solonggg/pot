@@ -106,7 +106,7 @@ if (existing.has('craft_mod')) {
 const DETAIL_TABLES = [
   { name: 'fx_skill', min: 600, jsonCol: null },
   { name: 'fx_gem_detail', min: 100, jsonCol: 'tt_en' },
-  { name: 'currency_detail', min: 594, jsonCol: 'tt_en' }, // 多分类列表页并集产出 661 行，阈值留 10% 余量
+  { name: 'currency_detail', min: 674, jsonCol: 'tt_en' }, // 多分类列表页并集（含未切割/血脉宝石）产出 749 行，阈值留 10% 余量
   { name: 'unique_detail', min: 400, jsonCol: 'tt_en' },
   { name: 'atlas_payload', exact: 1, jsonCol: 'json' }
 ]

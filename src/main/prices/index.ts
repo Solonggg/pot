@@ -40,11 +40,17 @@ async function readCurrencyDetails(): Promise<CurrencyDetails> {
     const db = await openGameDb()
     try {
       const out: CurrencyDetails = {}
-      for (const r of dbRows(db, 'SELECT name_en, stack_max, tt_en, tt_cn, tt_tw FROM currency_detail')) {
-        const d: CurrencyDetail = { en: JSON.parse(str(r[2])) }
+      for (const r of dbRows(
+        db,
+        'SELECT name_en, stack_max, name_cn, name_tw, variant, tt_en, tt_cn, tt_tw FROM currency_detail'
+      )) {
+        const d: CurrencyDetail = { en: JSON.parse(str(r[5])) }
         if (r[1] != null) d.stackMax = Number(r[1])
-        if (r[3] != null) d.cn = JSON.parse(str(r[3]))
-        if (r[4] != null) d.tw = JSON.parse(str(r[4]))
+        if (r[2] != null) d.nameCn = str(r[2])
+        if (r[3] != null) d.nameTw = str(r[3])
+        if (r[4] != null) d.variant = str(r[4]) as CurrencyDetail['variant']
+        if (r[6] != null) d.cn = JSON.parse(str(r[6]))
+        if (r[7] != null) d.tw = JSON.parse(str(r[7]))
         out[str(r[0])] = d
       }
       currencyCache = out

@@ -5,10 +5,11 @@
  *   同一站点，不同分类页里物品锚点的稀有度 class 各异，但结构一致：
  *     图标锚 <a class="<稀有度>" data-hover=… href="<slug>"><img …/></a>（无文本）
  *     名称锚 <a class="<稀有度>" data-hover=… href="<slug>"><显示名></a>
- *   稀有度 class 目前见到三类：
+ *   稀有度 class 目前见到四类：
  *     item_currency StackableCurrency（Stackable_Currency 页）
  *     whiteitem <基底>（SoulCore / Omen / Rune / MapFragment / VaultKey …）
  *     NormalItem（Ultimatum 修饰等，本管线未接入的页也可能出现）
+ *     gem_<色> …（Lineage_Supports 页血脉辅助宝石，class 以 gem_green/gem_blue… 起头、后可跟他类）
  *   仅取名称锚（</a> 前有非标签文本）得 slug→显示名；slug 归一去 /us|cn|tw 前缀。
  *
  * 详情页：https://poe2db.tw/{us|tw|cn}/{slug}
@@ -44,7 +45,7 @@ function normSlug(raw) {
 
 /**
  * 解析一张通货类列表页 → Map<slug, 显示名>。
- * 覆盖 item_currency / whiteitem <基底> / NormalItem 三类稀有度锚点；
+ * 覆盖 item_currency / whiteitem <基底> / NormalItem / gem_<色> 四类稀有度锚点；
  * 图标锚（</a> 前是 <img> 无文本）自然被过滤，只留名称锚。
  * @param {string} html
  * @returns {Map<string, string>}
@@ -52,7 +53,7 @@ function normSlug(raw) {
 export function parseCurrencyList(html) {
   const map = new Map()
   const re =
-    /<a class="(?:item_currency[^"]*|whiteitem [A-Za-z0-9]+|NormalItem)"[^>]*href="([^"#\s]+)"[^>]*>(?:<img[^>]*\/?>)?\s*([^<][\s\S]*?)<\/a>/g
+    /<a class="(?:item_currency[^"]*|whiteitem [A-Za-z0-9]+|NormalItem|gem_[a-z]+[^"]*)"[^>]*href="([^"#\s]+)"[^>]*>(?:<img[^>]*\/?>)?\s*([^<][\s\S]*?)<\/a>/g
   let m
   while ((m = re.exec(html))) {
     const slug = m[1]
