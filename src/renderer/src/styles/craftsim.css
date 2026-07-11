@@ -367,10 +367,10 @@
 .cs2-collapse-btn { padding: 2px 8px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
 .cs2-collapse-btn:hover { border-color: var(--gold-line); color: var(--fg); }
 .cs2-collapse-corner { position: absolute; top: 8px; right: 8px; z-index: 1; }
-.cs2-setup-summary { display: flex; align-items: center; gap: 10px; }
+/* 摘要行右侧留出角按钮（.cs2-collapse-corner top/right:8）宽度，避免摘要文字与常驻角按钮重叠 */
+.cs2-setup-summary { display: flex; align-items: center; gap: 10px; padding-right: 84px; }
 .cs2-summary-base { color: var(--gold-bright); font: 600 12px var(--font-display); letter-spacing: 0.03em; }
 .cs2-summary-ilvl { color: var(--muted); font-size: 11px; }
-.cs2-setup-summary .cs2-collapse-btn { margin-left: auto; }
 
 /* 整个词缀块可点击切换；按钮区域 stopPropagation 不触发 */
 .cs2-aff { cursor: pointer; }

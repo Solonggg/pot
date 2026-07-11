@@ -272,19 +272,19 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
     <div className="craft-browser">
       {/* 顶部横排分组选择器（设计 §19.3/§25：防具族变体平铺）：每组一行=组名 + 组内变体按钮横排 */}
       <div className={`craft-base-groups${collapsed ? ' collapsed' : ''}`}>
+        {/* 折叠/展开角按钮两态常驻同一枚绝对定位元素（不跳位）；仅文字/data-action 随态切换 */}
+        <button type="button" className="craft-collapse-btn craft-collapse-corner"
+          data-action={collapsed ? 'expand-setup' : 'collapse-setup'}
+          onClick={() => setCollapsed(!collapsed)}>
+          {collapsed ? t('mods.expandBases', lang) : t('mods.collapseBases', lang)}
+        </button>
         {collapsed ? (
-          // 折叠态：一行摘要（当前变体名）+ 展开按钮
+          // 折叠态：一行摘要（当前变体名）；切换按钮为上方常驻角按钮
           <div className="craft-setup-summary" data-testid="mods-setup-summary">
             <span className="craft-summary-base">{selVariantLabel}</span>
-            <button type="button" className="craft-collapse-btn" data-action="expand-setup" onClick={() => setCollapsed(false)}>
-              {t('mods.expandBases', lang)}
-            </button>
           </div>
         ) : (
           <>
-            <button type="button" className="craft-collapse-btn craft-collapse-corner" data-action="collapse-setup" onClick={() => setCollapsed(true)}>
-              {t('mods.collapseBases', lang)}
-            </button>
             {CRAFT_GROUPS.map(({ group, codes }) => {
               const avail = codes.filter((c) => craftClassByCode.has(c))
               if (!avail.length) return null

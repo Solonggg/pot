@@ -383,16 +383,21 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     <div className="cs2-layout cs2-layout-2">
       <div className="cs2-pick">
         <div className={`regex-panel cs2-setup${collapsed ? ' collapsed' : ''}`}>
+          {/* 折叠/展开角按钮两态常驻同一枚绝对定位元素（不跳位）；仅文字/aria/data-action 随态切换 */}
+          <button type="button" className="cs2-collapse-btn cs2-collapse-corner"
+            data-action={collapsed ? 'expand-setup' : 'collapse-setup'}
+            aria-label={collapsed ? t('craftsim.expandSetup', lang) : t('craftsim.collapseSetup', lang)}
+            onClick={() => setCollapsed(!collapsed)}>
+            {collapsed ? t('craftsim.expandSetup', lang) : t('craftsim.collapseSetup', lang)}
+          </button>
           {collapsed ? (
-            // 折叠态：一行摘要（当前变体名 + 物等）+ 展开按钮
+            // 折叠态：一行摘要（当前变体名 + 物等）；切换按钮为上方常驻角按钮
             <div className="cs2-setup-summary" data-testid="setup-summary">
               <span className="cs2-summary-base">{rawSel ? selVariantLabel : t('craftsim.pickBaseFirst', lang)}</span>
               {rawSel && <span className="cs2-summary-ilvl">{t('craftsim.ilvl', lang)} {ilvl}</span>}
-              <button type="button" className="cs2-collapse-btn" data-action="expand-setup" aria-label={t('craftsim.expandSetup', lang)} onClick={() => setCollapsed(false)}>{t('craftsim.expandSetup', lang)}</button>
             </div>
           ) : (
             <>
-              <button type="button" className="cs2-collapse-btn cs2-collapse-corner" data-action="collapse-setup" aria-label={t('craftsim.collapseSetup', lang)} onClick={() => setCollapsed(true)}>{t('craftsim.collapseSetup', lang)}</button>
               <div className="cs2-base-groups">
                 {CRAFT_GROUPS.map((g) => {
                     const codes = g.codes.filter((c) => craftClassByCode.has(c))
