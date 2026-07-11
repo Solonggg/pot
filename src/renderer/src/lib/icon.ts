@@ -12,11 +12,14 @@ export function iconSrc(url: string | null | undefined): string | undefined {
 
 /**
  * 特效素材 src（随包分发的本地文件，走 pot-icon 的 r 分支）。
- * 入参为 fx-skills.json / fx-gem-details.json 里的本地文件名（resources/fx-assets/），
- * 空值返回 undefined；文件名 encodeURIComponent 后拼接，主进程解码取盘。
+ * 入参为 resources/fx-assets/ 下的相对路径：裸文件名或一级分类子目录
+ * （如 "skill-icons/xxx.webp"、"hover-art/yyy.webp"、"ui/zzz.webp"）。
+ * 按 '/' 分段 encodeURIComponent 后再用 '/' 连回，保留分隔符字面量、
+ * 与主进程 decodeURIComponent 校验往返一致；空值返回 undefined。
  * author: wangjie
  */
 export function fxAssetSrc(name?: string): string | undefined {
   if (!name) return undefined
-  return `pot-icon://r/${encodeURIComponent(name)}`
+  const encoded = name.split('/').map(encodeURIComponent).join('/')
+  return `pot-icon://r/${encoded}`
 }

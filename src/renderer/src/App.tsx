@@ -32,7 +32,7 @@ import './styles/mods.css'
 import './styles/atlas.css'
 import './styles/craftsim.css'
 import './styles/gamefiles.css'
-import './styles/gem-tooltip.css'
+import './components/poe-tooltip/poe-tooltip.css'
 
 /** 视图标题移至 i18n：view.<key>.title（侧栏导航用）；副标题与视图头已于 2026-07-05 移除 */
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列） */

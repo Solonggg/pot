@@ -34,6 +34,17 @@
   src: url('../assets/fonts/Fontin-Italic-Hinted.ttf') format('truetype');
 }
 
+/* Fontin SmallCaps（exljbris 免费许可，与项目内 Fontin 同源）：PoE2 游戏内 tooltip
+   名称行/词缀行专用小型大写字形（官方 web 版 fontin-smallcaps-webfont.woff 原件）；
+   拉丁子集，CJK 仍由 Noto Serif SC Variable 兜底。用于 --font-smallcaps。 */
+@font-face {
+  font-family: 'FontinSmallCaps';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/fontin-smallcaps-webfont.woff') format('woff');
+}
+
 :root {
   /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
   color-scheme: dark;
@@ -73,6 +84,8 @@
      正文 Fontin）；CJK 统一由内嵌 Noto Serif SC Variable 承接，摆脱 SimSun/雅黑渲染差异。 */
   --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
   --font-body: 'Fontin', 'Noto Serif SC Variable', 'Songti SC', 'SimSun', Georgia, serif;
+  /* PoE2 tooltip 名称/词缀专用小型大写栈；CJK 回退与正文栈一致（游戏简中同为宋体系衬线） */
+  --font-smallcaps: 'FontinSmallCaps', 'Noto Serif SC Variable', 'Songti SC', 'SimSun', Georgia, serif;
   /* 等宽栈无官网对应物（官网无 mono），保留系统等宽：数字/路径/ID 需要等宽对齐，Fontin 非等宽 */
   --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --ease: cubic-bezier(0.2, 0, 0, 1);

@@ -109,7 +109,8 @@ src/renderer/src/components/poe-tooltip/
 
 ### 2.2 资产与字体落地（全本地，随包分发）
 
-- 管线：`pipeline/build-fx-skills` 增 UI 资产清单（§1.2 固定清单，非爬取），下载入 `resources/fx-assets/`（加 `ui_` 前缀防撞名），复用既有缓存/Referer/校验机制；运行时经既有 `pot-icon://r/` 协议加载，零外网请求；
+- 管线：`pipeline/build-fx-skills` 增 UI 资产清单（§1.2 固定清单，非爬取），复用既有缓存/Referer/校验机制；运行时经既有 `pot-icon://r/` 协议加载（放行一级白名单子目录），零外网请求；
+- **素材分类分目录存储**（2026-07-11 用户要求）：`resources/fx-assets/skill-icons/`（技能图标）、`hover-art/`（宝石悬浮艺术图）、`ui/`（头框/分隔线切片 + manifest.json），根目录不留平铺文件；JSON 引用值为带分类前缀的相对路径（如 `skill-icons/toxicgrenade.webp`）；
 - 字体：`Fontin-SmallCaps` 入 `src/renderer/src/assets/fonts/`，tokens.css 注册 `--font-smallcaps`；
 - `electron-builder.yml` 的 `resources/**` 配置已覆盖，无需改动。
 

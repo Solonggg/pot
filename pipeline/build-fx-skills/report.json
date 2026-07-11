@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-11T06:51:59.627Z",
+  "builtAt": "2026-07-11T07:43:37.064Z",
   "bundles2": "F:/Steam/steamapps/common/Path of Exile 2/Bundles2",
   "gems": {
     "total": 407,
@@ -92,12 +92,58 @@
   },
   "assets": {
     "totalUrls": 494,
-    "downloaded": 46,
-    "skipped": 448,
+    "icons": 399,
+    "hovers": 95,
+    "downloaded": 0,
+    "skipped": 494,
     "failed": 0,
     "failSample": [],
-    "fileCount": 494,
-    "totalSize": "5.76 MB"
+    "flatRemoved": 0,
+    "byDir": {
+      "skill-icons": {
+        "files": 399,
+        "size": "734.0 KB"
+      },
+      "hover-art": {
+        "files": 95,
+        "size": "5164.6 KB"
+      },
+      "ui": {
+        "files": 29,
+        "size": "33.6 KB"
+      }
+    },
+    "fileCount": 523,
+    "totalSize": "5.79 MB",
+    "ui": {
+      "logicalGroups": 14,
+      "filesExpected": 30,
+      "filesOk": 29,
+      "filesMissing": 1,
+      "pruned": 0,
+      "perGroup": {
+        "ui_header_normal": "primary",
+        "ui_header_magic": "primary",
+        "ui_header_double_rare": "primary",
+        "ui_header_double_unique": "primary",
+        "ui_header_single_rare": "primary",
+        "ui_header_single_unique": "primary",
+        "ui_header_currency": "primary",
+        "ui_header_gem": "primary",
+        "ui_gemhover_title": "primary",
+        "ui_divider_gem_small": "fallback",
+        "ui_divider_gem_big": "missing",
+        "ui_sep_normal": "primary",
+        "ui_sep_currency": "primary",
+        "ui_sep_unique": "primary"
+      },
+      "missing": [
+        "ui_divider_gem_big"
+      ],
+      "fileCount": 29,
+      "totalSize": "33.6 KB",
+      "manifestPath": "E:\\pot\\resources\\fx-assets\\ui\\manifest.json"
+    }
   },
   "validation": {
     "checked": 683,
@@ -105,9 +151,17 @@
     "bad": 0,
     "errors": []
   },
+  "uiValidation": {
+    "checked": 29,
+    "ok": 29,
+    "bad": 0,
+    "errors": []
+  },
   "output": {
-    "fx-skills.json": "99.3 KB",
-    "fx-gem-details.json": "5415.4 KB",
-    "fx-assets/": "494 文件 / 5.76 MB"
+    "fx-skills.json": "101.4 KB",
+    "fx-gem-details.json": "5421.1 KB",
+    "fx-assets/skill-icons/": "399 文件 / 734.0 KB",
+    "fx-assets/hover-art/": "95 文件 / 5164.6 KB",
+    "fx-assets/ui/": "29 文件 / 33.6 KB"
   }
 }

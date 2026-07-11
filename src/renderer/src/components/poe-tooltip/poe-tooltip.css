@@ -1,0 +1,172 @@
+/*
+ * PoE2 tooltip 家族样式（PoeTooltipFrame + GemTooltip）：还原游戏内物品/宝石悬浮观感。
+ * 本文件范围内允许使用游戏原色（宝石青 / 词缀蓝 / 稀有度四色等），不受项目金色纪律约束——
+ * 用户明确要求 100% 还原游戏观感（先例：原 gem-tooltip.css）。纯展示、pointer-events:none。
+ * author: wangjie
+ */
+
+:root {
+  /* 稀有度/类别名色（游戏标准色，玩家肌肉记忆） */
+  --poe-normal: #c8c8c8;
+  --poe-magic: #8888ff;
+  --poe-rare: #ffff77;
+  --poe-unique: #af6025;
+  --poe-gem: #1ba29b;
+  --poe-currency: #aa9e82;
+  /* 语义色 */
+  --poe-value: #ffffff; /* property 高亮数值 */
+  --poe-default: #7f7f7f; /* 属性行基色 / hint */
+  --poe-gem-prop: #6e9a97; /* 宝石属性/需求（青灰，左对齐） */
+  --poe-gem-desc: #baad85; /* 宝石描述（米白斜体 + 黑描边） */
+  --poe-crafted: #b4b4ff;
+  --poe-corrupted: #d20000;
+  --poe-fractured: #a29162;
+  --poe-mutated: #ad3340;
+}
+
+/* 容器：跟随单元格 fixed 定位，右上淡淡衬艺术底图（背景样式经内联注入）。 */
+.poe-tt {
+  position: fixed;
+  z-index: 9999;
+  width: 440px;
+  pointer-events: none;
+  background-color: rgba(0, 0, 0, 0.95);
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: 80%;
+  border: 1px solid #3a3a3a;
+  border-radius: 0;
+  font-family: var(--font-smallcaps);
+  font-size: 13px;
+  line-height: 1.3;
+  color: var(--poe-default);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* 头框：三段切片/专属条背景由组件内联注入，此处定几何与对齐。 */
+.poe-tt-head {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.poe-tt-head-name {
+  font-size: 19px;
+}
+.poe-tt-head-tag {
+  font-size: 13px;
+}
+
+/* 单行头：34px 高、文字居中。 */
+.poe-tt-head--single {
+  height: 34px;
+  padding: 0 30px;
+  line-height: 24px;
+  align-items: center;
+  text-align: center;
+}
+
+/* 双行头：54px 高、文字居中；首行下压 5px、末行上收 5px（官网实测）。 */
+.poe-tt-head--double {
+  height: 54px;
+  padding: 0 45px;
+  line-height: 22px;
+  align-items: center;
+  text-align: center;
+}
+.poe-tt-head--double .poe-tt-head-name:first-child {
+  padding-top: 5px;
+}
+.poe-tt-head--double .poe-tt-head-name:last-child {
+  padding-bottom: 5px;
+}
+
+/* 宝石头：gemhover_title 条，54px 高、名字与类别行左对齐。 */
+.poe-tt-head--gem {
+  height: 54px;
+  padding: 0 12px;
+  line-height: 20px;
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* 内容区：默认居中（desc/mod/qhead/hint），property/requirements 单独左对齐。 */
+.poe-tt-body {
+  padding: 8px;
+  text-align: center;
+}
+.poe-tt-line {
+  min-height: 1px;
+}
+
+/* property 属性 / requirements 需求：青灰、左对齐；高亮段纯白数值。 */
+.poe-tt-prop,
+.poe-tt-req {
+  color: var(--poe-gem-prop);
+  text-align: left;
+}
+.poe-tt-prop .hl,
+.poe-tt-req .hl {
+  color: var(--poe-value);
+}
+
+/* desc 技能描述：米白斜体、FontinRegular（正文栈）、黑描边、两侧留边。 */
+.poe-tt-desc {
+  color: var(--poe-gem-desc);
+  font-family: var(--font-body);
+  font-style: italic;
+  padding: 0 30px;
+  text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
+}
+
+/* title 分段标题栏：整行小背景条，白字 small-caps。 */
+.poe-tt-title {
+  margin: 5px 0;
+  padding: 2px 0;
+  background: #202020;
+  color: var(--poe-value);
+  letter-spacing: 0.04em;
+}
+
+/* mod 词缀数值：蓝，高亮段同蓝。 */
+.poe-tt-mod {
+  color: var(--poe-magic);
+}
+.poe-tt-mod .hl {
+  color: var(--poe-magic);
+}
+
+/* qhead 品质标题：白色。 */
+.poe-tt-qhead {
+  color: var(--poe-value);
+}
+
+/* hint 提示：灰色斜体。 */
+.poe-tt-hint {
+  color: var(--poe-default);
+  font-style: italic;
+}
+
+/* 分隔线：高 8px、居中不平铺，具体图（gem 菱心/装备 seperator）由组件内联注入 background-image。
+   素材未就绪时为 8px 间隔（打包必带素材，此为开发期兜底）。 */
+.poe-tt-sep,
+.poe-tt-sep--gem,
+.poe-tt-sep--normal,
+.poe-tt-sep--currency,
+.poe-tt-sep--unique {
+  height: 8px;
+  margin: 1px 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+/* 底部 dir 排查行：暗灰等宽小字、左对齐，便于定位特效目录。 */
+.poe-tt-dir {
+  padding: 5px 12px 6px;
+  border-top: 1px solid #2a2a2a;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #555555;
+  word-break: break-all;
+}

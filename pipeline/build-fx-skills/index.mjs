@@ -30,13 +30,22 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync
+} from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DIR_TO_GEM, COMMON_DIRS } from './aliases.mjs'
 import { fetchBinary, fetchText, pool } from './http.mjs'
 import { parseGemList } from './parse-list.mjs'
 import { parseGemTooltip } from './parse-detail.mjs'
+import { buildUiAssets } from './ui-assets.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, 'resources/game.db')
@@ -163,6 +172,7 @@ function sidecarList(filter) {
 }
 
 const sizeKB = (p) => (statSync(p).size / 1024).toFixed(1) + ' KB'
+const kb = (bytes) => (bytes / 1024).toFixed(1) + ' KB'
 
 async function main() {
   console.log('== pot 技能特效数据管线（poe2db 三语） ==')
@@ -361,45 +371,61 @@ async function main() {
   }
   skills.sort((a, b) => a.dir.localeCompare(b.dir))
 
-  // 5) 素材本地化：下载全部 icon / hoverBg 到 fx-assets/，字段改写为本地文件名
-  if (!existsSync(ASSETS_DIR)) mkdirSync(ASSETS_DIR, { recursive: true })
-
-  // 5.1 收集全部唯一素材 URL（skills.icon + details.icon + details.hoverBg）
-  const assetUrls = new Set()
-  for (const s of skills) if (s.icon) assetUrls.add(s.icon)
-  for (const id in details) {
-    const d = details[id]
-    if (d.icon) assetUrls.add(d.icon)
-    if (d.hoverBg) assetUrls.add(d.hoverBg)
+  // 5) 素材本地化：按分类下载到子目录，字段改写为 "<分类>/<文件名>" 相对路径
+  //    skill-icons/ ← 技能图标（skills.icon + details.icon）
+  //    hover-art/   ← 宝石悬浮艺术图（details.hoverBg，gemhoverimage* 系列）
+  //    ui/          ← 头框 / 分隔线切片（buildUiAssets 负责）
+  const CAT_ICON = 'skill-icons'
+  const CAT_HOVER = 'hover-art'
+  const CAT_UI = 'ui'
+  const ICON_DIR = resolve(ASSETS_DIR, CAT_ICON)
+  const HOVER_DIR = resolve(ASSETS_DIR, CAT_HOVER)
+  const UI_DIR = resolve(ASSETS_DIR, CAT_UI)
+  for (const d of [ASSETS_DIR, ICON_DIR, HOVER_DIR, UI_DIR]) {
+    if (!existsSync(d)) mkdirSync(d, { recursive: true })
   }
 
-  // 5.2 URL → 本地文件名：basename 全小写；同名不同 URL 冲突时加 sha1 前 8 位前缀去重
-  const byBasename = new Map()
-  for (const u of assetUrls) {
-    const bn = u.split('/').pop().toLowerCase()
-    if (!byBasename.has(bn)) byBasename.set(bn, [])
-    byBasename.get(bn).push(u)
-  }
-  const urlToFile = new Map()
-  for (const [bn, us] of byBasename) {
-    if (us.length === 1) {
-      urlToFile.set(us[0], bn)
-    } else {
-      for (const u of us) {
-        const h = createHash('sha1').update(u).digest('hex').slice(0, 8)
-        urlToFile.set(u, `${h}_${bn}`)
+  // 5.1 分类收集唯一素材 URL
+  const iconUrls = new Set()
+  for (const s of skills) if (s.icon) iconUrls.add(s.icon)
+  for (const id in details) if (details[id].icon) iconUrls.add(details[id].icon)
+  const hoverUrls = new Set()
+  for (const id in details) if (details[id].hoverBg) hoverUrls.add(details[id].hoverBg)
+
+  // 5.2 URL → "<分类>/<basename>"（basename 全小写；分类内同名不同 URL 冲突加 sha1 前 8 位前缀）
+  const urlToRel = new Map()
+  const mapCategory = (urls, cat) => {
+    const byBasename = new Map()
+    for (const u of urls) {
+      const bn = u.split('/').pop().toLowerCase()
+      if (!byBasename.has(bn)) byBasename.set(bn, [])
+      byBasename.get(bn).push(u)
+    }
+    for (const [bn, us] of byBasename) {
+      if (us.length === 1) {
+        urlToRel.set(us[0], `${cat}/${bn}`)
+      } else {
+        for (const u of us) {
+          const h = createHash('sha1').update(u).digest('hex').slice(0, 8)
+          urlToRel.set(u, `${cat}/${h}_${bn}`)
+        }
       }
     }
   }
+  mapCategory(iconUrls, CAT_ICON)
+  mapCategory(hoverUrls, CAT_HOVER)
 
-  // 5.3 下载（幂等：目标已存在且非空则跳过）；失败重试用尽后剔除该 URL 的映射，字段回退省略
-  console.log(`本地化素材（${assetUrls.size} 个唯一 URL）…`)
+  // 5.3 下载（幂等：目标已存在且非空则跳过；磁盘缓存保证重跑零流量）
+  const allUrls = [...iconUrls, ...hoverUrls]
+  console.log(
+    `本地化素材（${iconUrls.size} icon + ${hoverUrls.size} hover = ${allUrls.length} 唯一 URL）…`
+  )
   let dlOk = 0
   let dlSkip = 0
   const dlFail = [] // {url, file, error}
-  await pool([...assetUrls], async (url) => {
-    const file = urlToFile.get(url)
-    const target = resolve(ASSETS_DIR, file)
+  await pool(allUrls, async (url) => {
+    const rel = urlToRel.get(url)
+    const target = resolve(ASSETS_DIR, rel)
     if (existsSync(target) && statSync(target).size > 0) {
       dlSkip++
       return
@@ -409,16 +435,16 @@ async function main() {
       writeFileSync(target, buffer)
       dlOk++
     } catch (e) {
-      dlFail.push({ url, file, error: e.message })
-      urlToFile.delete(url) // 无本地文件：该字段本轮回退为省略
+      dlFail.push({ url, file: rel, error: e.message })
+      urlToRel.delete(url) // 无本地文件：该字段本轮回退为省略
     }
   })
   console.log(`素材：下载 ${dlOk} / 跳过 ${dlSkip} / 失败 ${dlFail.length}`)
 
-  // 5.4 改写 JSON 字段：URL → 本地文件名；映射缺失（下载失败）则删字段
+  // 5.4 改写 JSON 字段：URL → "<分类>/<文件名>"；映射缺失（下载失败）则删字段
   const localize = (obj, key) => {
-    const f = urlToFile.get(obj[key])
-    if (f) obj[key] = f
+    const rel = urlToRel.get(obj[key])
+    if (rel) obj[key] = rel
     else delete obj[key]
   }
   for (const s of skills) if (s.icon) localize(s, 'icon')
@@ -428,16 +454,41 @@ async function main() {
     if (d.hoverBg) localize(d, 'hoverBg')
   }
 
-  // fx-assets 目录总体积与文件数
-  let assetBytes = 0
-  let assetFiles = 0
+  // 5.5 清理旧的平铺素材：删除 fx-assets 根下遗留的 .webp/.png（迁移前的扁平文件）；根下只留分类目录
+  let flatRemoved = 0
   for (const name of readdirSync(ASSETS_DIR)) {
-    const st = statSync(resolve(ASSETS_DIR, name))
-    if (st.isFile()) {
-      assetBytes += st.size
-      assetFiles++
+    const p = resolve(ASSETS_DIR, name)
+    if (statSync(p).isFile() && /\.(webp|png)$/i.test(name)) {
+      rmSync(p)
+      flatRemoved++
     }
   }
+  console.log(`清理根目录旧平铺素材 ${flatRemoved} 个`)
+
+  // 5.6 UI 头框 / 分隔线切片（在素材校验前）
+  const ui = await buildUiAssets({ assetsDir: UI_DIR, log: console.log })
+
+  // 分类目录体积与文件数统计（排除 manifest.json）
+  const dirStat = (dir) => {
+    let bytes = 0
+    let files = 0
+    if (existsSync(dir)) {
+      for (const name of readdirSync(dir)) {
+        if (name === 'manifest.json') continue
+        const st = statSync(resolve(dir, name))
+        if (st.isFile()) {
+          bytes += st.size
+          files++
+        }
+      }
+    }
+    return { files, bytes }
+  }
+  const iconStat = dirStat(ICON_DIR)
+  const hoverStat = dirStat(HOVER_DIR)
+  const uiStat = dirStat(UI_DIR)
+  const assetFiles = iconStat.files + hoverStat.files + uiStat.files
+  const assetBytes = iconStat.bytes + hoverStat.bytes + uiStat.bytes
 
   // 6) 写出
   writeFileSync(OUT_SKILLS, JSON.stringify(skills, null, 2) + '\n')
@@ -449,8 +500,9 @@ async function main() {
   let vChecked = 0
   const checkRef = (val, where) => {
     vChecked++
-    if (typeof val !== 'string' || val.includes('/') || val.includes(':')) {
-      vErrors.push(`${where}: 非文件名 → ${val}`)
+    // 字段值须形如 "<分类>/<文件名>"，分类 ∈ {skill-icons, hover-art}
+    if (typeof val !== 'string' || !/^(skill-icons|hover-art)\/[^/:]+$/.test(val)) {
+      vErrors.push(`${where}: 非法分类路径 → ${val}`)
       return
     }
     const p = resolve(ASSETS_DIR, val)
@@ -510,19 +562,31 @@ async function main() {
       unmatchedSample: unmatched.slice(0, 60)
     },
     assets: {
-      totalUrls: assetUrls.size,
+      totalUrls: allUrls.length,
+      icons: iconUrls.size,
+      hovers: hoverUrls.size,
       downloaded: dlOk,
       skipped: dlSkip,
       failed: dlFail.length,
       failSample: dlFail.slice(0, 20),
+      flatRemoved,
+      byDir: {
+        'skill-icons': { files: iconStat.files, size: kb(iconStat.bytes) },
+        'hover-art': { files: hoverStat.files, size: kb(hoverStat.bytes) },
+        ui: { files: uiStat.files, size: kb(uiStat.bytes) }
+      },
       fileCount: assetFiles,
-      totalSize: `${(assetBytes / 1024 / 1024).toFixed(2)} MB`
+      totalSize: `${(assetBytes / 1024 / 1024).toFixed(2)} MB`,
+      ui: ui.stats
     },
     validation,
+    uiValidation: ui.validation,
     output: {
       'fx-skills.json': sizeKB(OUT_SKILLS),
       'fx-gem-details.json': sizeKB(OUT_DETAILS),
-      'fx-assets/': `${assetFiles} 文件 / ${(assetBytes / 1024 / 1024).toFixed(2)} MB`
+      'fx-assets/skill-icons/': `${iconStat.files} 文件 / ${kb(iconStat.bytes)}`,
+      'fx-assets/hover-art/': `${hoverStat.files} 文件 / ${kb(hoverStat.bytes)}`,
+      'fx-assets/ui/': `${uiStat.files} 文件 / ${kb(uiStat.bytes)}`
     }
   }
   writeFileSync(REPORT, JSON.stringify(report, null, 2) + '\n')
@@ -538,16 +602,25 @@ async function main() {
   )
   console.log(`常用标注: ${report.dirs.commonCount}，未匹配: ${unmatched.length}`)
   console.log(
-    `素材: 唯一 ${assetUrls.size} / 下载 ${dlOk} / 跳过 ${dlSkip} / 失败 ${dlFail.length}` +
-      `；fx-assets ${assetFiles} 文件 ${(assetBytes / 1024 / 1024).toFixed(2)} MB`
+    `素材: 唯一 ${allUrls.length}（icon ${iconUrls.size} / hover ${hoverUrls.size}）` +
+      ` / 下载 ${dlOk} / 跳过 ${dlSkip} / 失败 ${dlFail.length}；清理旧平铺 ${flatRemoved}`
   )
   console.log(
-    `校验: ${validation.ok}/${validation.checked} 通过` +
-      (validation.bad ? `，${validation.bad} 处失败` : '')
+    `  分类目录: skill-icons ${iconStat.files} 文件 ${kb(iconStat.bytes)} / ` +
+      `hover-art ${hoverStat.files} 文件 ${kb(hoverStat.bytes)} / ` +
+      `ui ${uiStat.files} 文件 ${kb(uiStat.bytes)}`
+  )
+  console.log(
+    `校验: 素材 ${validation.ok}/${validation.checked}` +
+      (validation.bad ? `（${validation.bad} 处失败）` : '') +
+      ` / UI ${ui.validation.ok}/${ui.validation.checked}` +
+      (ui.validation.bad ? `（${ui.validation.bad} 处失败）` : '')
   )
   console.log(`产出: ${OUT_SKILLS} (${report.output['fx-skills.json']})`)
   console.log(`产出: ${OUT_DETAILS} (${report.output['fx-gem-details.json']})`)
-  console.log(`产出: ${ASSETS_DIR} (${report.output['fx-assets/']})`)
+  console.log(`产出: ${ICON_DIR} (${report.output['fx-assets/skill-icons/']})`)
+  console.log(`产出: ${HOVER_DIR} (${report.output['fx-assets/hover-art/']})`)
+  console.log(`产出: ${UI_DIR} (${report.output['fx-assets/ui/']})`)
   console.log(`报告: ${REPORT}`)
 }
 
