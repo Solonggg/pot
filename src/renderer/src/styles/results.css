@@ -26,7 +26,8 @@
 .trade-price .currency-icon { width: 22px; height: 22px; }
 .trade-price .gold-est { color: var(--faint); font: 11px var(--font-body); margin-left: 4px; }
 .trade-seller { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 12px; }
-.trade-seller b { color: var(--fg-2); font-weight: 500; }
+.trade-seller-name { color: var(--fg-2); font-weight: 500; }
+.trade-ilvl { color: var(--faint); font-size: 12px; }
 .trade-actions { display: grid; grid-template-columns: 36px 1fr 1.2fr; gap: 8px; }
 .listed-at { color: var(--faint); font-size: 11px; text-align: right; }
 .fav-btn { width: 36px; height: 100%; min-height: 32px; display: grid; place-items: center; border: 1px solid var(--gold-line); border-radius: 3px; background: transparent; color: var(--muted); }

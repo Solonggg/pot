@@ -20,11 +20,16 @@ export interface TradeItem {
   baseType: string
   rarity: 'normal' | 'magic' | 'rare' | 'unique'
   ilvl: number
-  /** 属性行（武器伤害/暴击/攻速等），(augmented) 标记保留 */
-  properties: { name: string; values: string[]; augmented: boolean }[]
+  /**
+   * 属性行（武器伤害/暴击/攻速等）。每个 value 为官方原始元组 [显示文本, 显示类型]，
+   * 类型决定值的颜色（0 白 / 1 被强化蓝 / 4 火 / 5 冰 / 6 电 / 7 混沌），渲染层逐值着色。
+   */
+  properties: { name: string; values: [string, number][] }[]
   requirements: { name: string; value: string }[]
   implicitMods: string[]
   explicitMods: string[]
+  /** 附魔词缀（enchant，官方 enchant 色 #b4b4ff） */
+  enchantMods: string[]
   runeMods: string[]
   /** 完整官方原始 item（收藏快照与 tooltip 渲染兜底） */
   raw: unknown

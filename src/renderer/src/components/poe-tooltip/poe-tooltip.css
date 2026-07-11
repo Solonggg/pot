@@ -14,7 +14,7 @@
   --poe-gem: #1ba29b;
   --poe-currency: #aa9e82;
   /* 语义色 */
-  --poe-value: #ffffff; /* property 高亮数值 */
+  --poe-value: #ffffff; /* property 默认/高亮数值（白） */
   --poe-default: #7f7f7f; /* 属性行基色 / hint */
   --poe-gem-prop: #6e9a97; /* 宝石属性/需求（青灰，左对齐） */
   --poe-gem-desc: #baad85; /* 宝石描述（米白斜体 + 黑描边） */
@@ -22,6 +22,11 @@
   --poe-corrupted: #d20000;
   --poe-fractured: #a29162;
   --poe-mutated: #ad3340;
+  /* 属性值「显示类型」逐值着色（官方/poe2db 标准，元素伤害四色） */
+  --poe-fire: #960000; /* 火焰伤害值 */
+  --poe-cold: #366492; /* 冰冷伤害值 */
+  --poe-lightning: #ffd700; /* 闪电伤害值 */
+  --poe-chaos: #d02090; /* 混沌伤害值 */
 }
 
 /* 悬浮容器（frame）：跟随单元格 fixed 定位、黑底 + 边框 + 阴影、440px 宽、不接收指针。
@@ -102,6 +107,7 @@
 }
 .poe-tt-line {
   min-height: 1px;
+  line-height: 1.35; /* 内容行行距（官方观感较现实现舒展） */
 }
 
 /* 宝石 property/requirements：青灰、左对齐；高亮段纯白数值（仅宝石 variant）。 */
@@ -116,21 +122,47 @@
 }
 
 /* —— 装备/通货内容行（居中，游戏原色）：normal/magic/rare/unique/currency 变体 —— */
-/* 属性 / 需求：基色灰，数值白，augmented（被强化）蓝。 */
+/* 属性 / 需求：基色灰（属性名、类别行、需求文字），数值按显示类型逐值着色。 */
 .poe-tt-eq-prop {
   color: var(--poe-default);
 }
-.poe-tt-eq-prop b {
-  color: var(--poe-value);
-  font-weight: 600;
+/* 属性值显示类型 → 色（无粗体，FontinSmallCaps 无粗体字重）。 */
+.v-def {
+  color: var(--poe-value); /* 0 默认 / 攻速等：白 */
 }
-.poe-tt-eq-prop b.aug {
-  color: var(--poe-magic);
+.v-aug {
+  color: var(--poe-magic); /* 1 被强化：蓝 */
+}
+.v-fire {
+  color: var(--poe-fire);
+}
+.v-cold {
+  color: var(--poe-cold);
+}
+.v-lightning {
+  color: var(--poe-lightning);
+}
+.v-chaos {
+  color: var(--poe-chaos);
 }
 /* implicit / explicit 词缀：蓝 #8888ff。 */
 .poe-tt-implicit,
 .poe-tt-explicit {
   color: var(--poe-magic);
+}
+/* 附魔授予技能：整行蓝 #8888ff，含内联技能图标。 */
+.poe-tt-grants {
+  color: var(--poe-magic);
+}
+.poe-tt-skill-icon {
+  height: 16px;
+  width: 16px;
+  vertical-align: -3px;
+  margin-right: 4px;
+}
+/* enchant 附魔词缀：官方 enchant 色 #b4b4ff。 */
+.poe-tt-enchant {
+  color: var(--poe-crafted);
 }
 /* rune / 工艺词缀：#b4b4ff。 */
 .poe-tt-rune {

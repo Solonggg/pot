@@ -57,7 +57,9 @@ function headBackground(
       backgroundSize: 'auto 100%'
     }
   }
-  // 三段切片：左右端点 no-repeat + 中段 repeat-x；端点显示宽双行 46px / 单行 29px（官网实测）。
+  // 三段切片：左右端点 no-repeat + 中段 repeat-x。端点官方规则 `top left/46px auto`（双行）
+  // / `29px auto`（单行）——横 46/29px、高按原图比例（非拉伸），故 backgroundSize 用 `Npx auto`；
+  // 中段 `auto 100%` 按容器高等比后横向平铺填满（官网实测）。
   const base = headBase(variant, kind)
   const l = uiAssetSrc(manifest, `${base}_left`)
   const m = uiAssetSrc(manifest, `${base}_middle`)
@@ -68,7 +70,7 @@ function headBackground(
     backgroundImage: `url(${l}), url(${r}), url(${m})`,
     backgroundPosition: 'left top, right top, center top',
     backgroundRepeat: 'no-repeat, no-repeat, repeat-x',
-    backgroundSize: `${end}px 100%, ${end}px 100%, auto 100%`
+    backgroundSize: `${end}px auto, ${end}px auto, auto 100%`
   }
 }
 
