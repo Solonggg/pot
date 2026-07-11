@@ -83,6 +83,10 @@ const TOKEN_RE = new RegExp(
 /** 属性行是否为堆叠数量行（含 "N / M" 数值对，如 Stack Size: 1 / 10）。 */
 const STACK_RE = /(\d[\d,]*)\s*\/\s*(\d[\d,]*)/
 
+// 「最低词缀等级」属性行（Ancient 遗骨保底 mod level≥40）：游戏内 tooltip 会显示这一条，
+// 锚在 data-keyword 属性上（跨语言稳定，us/cn/tw 三语页同结构，文本本地化各异），随堆叠行一并保留。
+const MIN_MOD_LEVEL_RE = /data-keyword="BetterCurrencyMinimumLevel"/
+
 /**
  * 解析单语详情页首个 CurrencyPopup / NormalPopup → { name, stackMax?, lines }；
  * 找不到 popup 或名称返回 null。
@@ -117,12 +121,14 @@ export function parseCurrencyPopup(html) {
   let m
   while ((m = TOKEN_RE.exec(body))) {
     if (m[1] !== undefined) {
-      // 属性行：仅保留堆叠数量行（游戏内 tooltip 只显示这一条属性），类别行丢弃
+      // 属性行：保留堆叠数量行与「最低词缀等级」行（游戏内 tooltip 显示这两条属性），类别行丢弃
       const segs = toSegs(m[1])
       const plain = segs.map((s) => s.t).join('')
       const sm = plain.match(STACK_RE)
       if (sm) {
         stackMax = parseInt(sm[2].replace(/,/g, ''), 10)
+        lines.push({ k: 'prop', s: segs })
+      } else if (MIN_MOD_LEVEL_RE.test(m[1])) {
         lines.push({ k: 'prop', s: segs })
       }
     } else if (m[2] !== undefined) {

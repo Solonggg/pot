@@ -74,8 +74,12 @@ const desecrateCoversTarget = (mods: SolMod[], t: TargetAffixSpec): boolean =>
 
 const socketCoversTarget = (socks: SolSocket[], t: TargetAffixSpec): boolean => socks.some((sk) => sk.statId === t.statId)
 
-/** 枚举抽象状态下的全部合法动作(§5;不含转移)。goal / 腐化 → 无动作(吸收态) */
-export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], pools: CraftRoutePools, homogenisingOk = false): MdpAction[] {
+/**
+ * 枚举抽象状态下的全部合法动作(§5;不含转移)。goal / 腐化 → 无动作(吸收态)。
+ * boneFloors = 该物品类目可用的遗骨档 min_mod_level（[0]=仅 Preserved / [0,40]=Preserved+Ancient），
+ * 由 solve 从 bonesForBase(baseCode) 派生传入（AbstractState 不含 baseCode）。
+ */
+export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], pools: CraftRoutePools, homogenisingOk = false, boneFloors: number[] = [0]): MdpAction[] {
   if (s.corrupted) return []
   const missing = targets.filter((_, i) => s.targetHits[i] === 'miss')
   if (missing.length === 0) return []
@@ -153,8 +157,17 @@ export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], p
       for (const t of missing) if (essenceCoversTarget(pools.essence, t, true)) acts.push({ kind: 'perfect-essence', label: '完美精髓', gen: t.gen, targetId: t.targetId })
     }
     if (!s.desecratedUsed) {
+      // 亵渎 = 档位(Preserved floor=0 / Ancient floor=40，保底 mod level≥40) × 重掷(回响) 维度
       for (const t of missing) if (openOn(t.gen) && desecrateCoversTarget(pools.desecrated, t)) {
-        for (const echoes of [false, true]) acts.push({ kind: 'desecrate', label: '遗骨亵渎' + (echoes ? '·回响' : ''), gen: t.gen, targetId: t.targetId, ...(echoes ? { echoes: true } : {}) })
+        for (const floor of boneFloors) for (const echoes of [false, true]) {
+          acts.push({
+            kind: 'desecrate',
+            label: '遗骨亵渎' + (floor ? '·古老' : '') + (echoes ? '·回响' : ''),
+            gen: t.gen, targetId: t.targetId,
+            ...(floor ? { minFloor: floor } : {}),
+            ...(echoes ? { echoes: true } : {}),
+          })
+        }
       }
     }
     // 分裂石锁定:≥4 词、有已命中(非裂界)目标、未分裂;lock 变体 = 预知只在锁中目标时才用

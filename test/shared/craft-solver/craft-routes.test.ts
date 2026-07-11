@@ -256,8 +256,10 @@ describe('craft route additional propagators', () => {
       }
     }, { topN: 3, maxDepth: 1 })
 
-    expect(result.routes[0].steps[0].action).toBe('Abyssal Bone')
-    // 揭示池含 normal(修复后 Well of Souls 揭示 normal+专属混合)→ 专属池命中被 normal 稀释，低于纯专属池的 0.875
+    // Body Armour=护甲 → Rib。normal 池 life 在 ilvl 60/70/80，mana 在 ilvl 1；Ancient 档(floor 40)
+    // 缩掉 ilvl<40 的 mana(400) 与低阶专属词，life T1 命中率反升 → Ancient Rib 作为更优档排 routes[0]。
+    expect(result.routes[0].steps[0].action).toBe('Ancient Rib')
+    // 揭示池含 normal(Well of Souls 揭示 normal+专属混合)+3选1 → 仍远低于纯专属池的 0.875
     expect(result.routes[0].successRate).toBeLessThan(0.875)
     expect(result.routes[0].successRate).toBeGreaterThan(0)
     expect(result.routes[0].warnings.some((warning) => warning.includes('近似'))).toBe(true)
@@ -339,7 +341,7 @@ describe('craft route additional propagators', () => {
     expect(hit.chance).toBeCloseTo(0.1)
   })
 
-  it('source:any 目标存在亵渎池时同时给出 Abyssal Bone 与崇高两种候选', () => {
+  it('source:any 目标存在亵渎池时同时给出遗骨亵渎与崇高两种候选', () => {
     const result = solveCraftRoutes({
       state: baseState(),
       targets: [target({ source: 'any', tier: { mode: 'minimum', tier: 1 } })],
@@ -357,8 +359,9 @@ describe('craft route additional propagators', () => {
       }
     }, { topN: 3, maxDepth: 1 })
 
-    // 两种候选都应生成；Life 在 normal 池权重碾压(1000/1001≈必中)→ 崇高期望~1次 < 亵渎揭示~1.14次，故崇高排前、亵渎作候选
-    expect(result.routes.some((route) => route.steps[0]?.action === 'Abyssal Bone')).toBe(true)
+    // 两种候选都应生成；池内全部 ilvl=1 → Ancient 档(floor 40)揭示池为空被剪掉，只留 Preserved Rib。
+    // Life 在 normal 池权重碾压(1000/1001≈必中)→ 崇高期望~1次 < 亵渎揭示~1.14次，故崇高排前、遗骨作候选
+    expect(result.routes.some((route) => route.steps[0]?.action === 'Preserved Rib')).toBe(true)
     expect(result.routes.some((route) => route.steps[0]?.action === 'Exalted Orb')).toBe(true)
   })
 })

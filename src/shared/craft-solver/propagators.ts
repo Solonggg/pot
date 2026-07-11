@@ -2,7 +2,7 @@ import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteSte
 import { analyzeTargets, makeUnknownAffix, tierMatches } from './state'
 import { evaluatePoolHit, revealHitChance } from './pool'
 import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND, OMEN_HOMOGENISING } from './omens'
-import { EXALT_FLOORS } from './catalog'
+import { EXALT_FLOORS, bonesForBase } from './catalog'
 
 interface CraftActionEdge {
   step: CraftRouteStep
@@ -231,6 +231,8 @@ function desecrateDecoyEdges(state: CraftItemState, input: CraftRouteInput): Cra
   const targetFamilies = new Set(input.targets.map((t) => t.family))
   const edges: CraftActionEdge[] = []
   const sides: ('prefix' | 'suffix')[] = ['prefix', 'suffix']
+  // 垫词只需一颗基础遗骨（Preserved 档，无 floor），按物品类目取具体骨名
+  const boneName = bonesForBase(state.baseCode)[0]?.name ?? 'Preserved Jawbone'
   for (const gen of sides) {
     if (!hasOpenSide(state, gen)) continue
     const decoy = input.pools.desecrated.find((m) => m.gen === gen && m.ilvl <= state.itemLevel && !occupied.has(m.family) && !targetFamilies.has(m.family))
@@ -247,7 +249,7 @@ function desecrateDecoyEdges(state: CraftItemState, input: CraftRouteInput): Cra
     }
     edges.push({
       step: {
-        action: 'Abyssal Bone', currencies: ['Abyssal Bone'], chance: 1, targetLabel: '—', formula: '1',
+        action: boneName, currencies: [boneName], chance: 1, targetLabel: '—', formula: '1',
         explanation: '亵渎补一条「不可分裂」的垫词凑满 4 条，下一步分裂石命中率从 1/4 提升到 1/3',
         warnings: ['垫词技巧：亵渎词缀不会被分裂石锁定，用作占位提升分裂成功率。']
       },
@@ -381,27 +383,39 @@ function desecrationEdges(state: CraftItemState, input: CraftRouteInput): CraftA
   if (state.rarity !== 'rare' || state.desecratedUsed) return []
   const analysis = analyzeTargets(state, input.targets)
   const edges: CraftActionEdge[] = []
+  // 按物品类目取可用遗骨档（Preserved floor=0 打头，Ancient floor=40 其后；珠宝/地图石仅 Preserved）
+  const bones = bonesForBase(state.baseCode)
 
   for (const target of analysis.missing) {
     if (target.source !== 'desecrated' && target.source !== 'any') continue
     if (!hasOpenSide(state, target.gen)) continue
-    // 亵渎揭示池 = normal + 专属(Well of Souls 揭示含 normal 词，非只专属)
-    const hit = evaluatePoolHit([...input.pools.normal, ...input.pools.desecrated], state, target)
-    if (hit.chance <= 0) continue
-    // 灵魂之井每次揭示 3 条候选玩家选 1 → 命中率 ≈ 1-(1-单抽)³，而非单抽（design §2.6）
-    const reveal = revealHitChance(hit.chance)
-    edges.push({
-      step: {
-        action: 'Abyssal Bone',
-        currencies: ['Abyssal Bone'],
-        chance: reveal,
-        targetLabel: target.label,
-        formula: `揭示3选1 ≈ 1-(1-${hit.targetWeight}/${hit.totalWeight})³`,
-        explanation: '遗骨亵渎在灵魂之井揭示3条候选玩家选1（命中率为社区逆向估算）',
-        warnings: ['亵渎权重为社区逆向估算，官方未公开；揭示算法按3选1近似，未建模骨头部位/Boss预兆。']
-      },
-      next: { ...addTargetAffix(state, target, 'desecrate', 'desecrated'), desecratedUsed: true }
-    })
+    // 逐档评估：Ancient 档保底 mod level≥40，把揭示池缩到 ilvl≥floor（剔除低阶普通词，提高高阶命中）
+    let baseChance = 0
+    for (const bone of bones) {
+      // 亵渎揭示池 = normal + 专属(Well of Souls 揭示含 normal 词，非只专属)，按档位 floor 缩池
+      const revealPool = [...input.pools.normal, ...input.pools.desecrated].filter((m) => m.ilvl >= bone.floor)
+      const hit = evaluatePoolHit(revealPool, state, target)
+      if (hit.chance <= 0) continue
+      // Ancient 档若不改变命中（该侧无低于 floor 的竞争词）→ 与 Preserved 等价，跳过避免重复候选
+      if (bone.floor > 0 && hit.chance <= baseChance + 1e-12) continue
+      if (bone.floor === 0) baseChance = hit.chance
+      // 灵魂之井每次揭示 3 条候选玩家选 1 → 命中率 ≈ 1-(1-单抽)³，而非单抽（design §2.6）
+      const reveal = revealHitChance(hit.chance)
+      edges.push({
+        step: {
+          action: bone.name,
+          currencies: [bone.name],
+          chance: reveal,
+          targetLabel: target.label,
+          formula: `揭示3选1 ≈ 1-(1-${hit.targetWeight}/${hit.totalWeight})³`,
+          explanation: bone.floor > 0
+            ? `古老遗骨保底词缀等级≥${bone.floor}，缩掉低阶词后在灵魂之井揭示3条候选玩家选1（命中率为社区逆向估算）`
+            : '遗骨亵渎在灵魂之井揭示3条候选玩家选1（命中率为社区逆向估算）',
+          warnings: ['亵渎权重为社区逆向估算，官方未公开；揭示算法按3选1近似，未建模 Boss 预兆。']
+        },
+        next: { ...addTargetAffix(state, target, 'desecrate', 'desecrated'), desecratedUsed: true }
+      })
+    }
   }
 
   return edges

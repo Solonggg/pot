@@ -122,6 +122,7 @@
       "name_cn": "古老的腭骨",
       "category": "bone",
       "subtype": "Ancient",
+      "min_mod_level": 40,
       "deterministic": false,
       "rarity_pre": [
         "rare"
@@ -246,6 +247,7 @@
       "name_cn": "古老的肋骨",
       "category": "bone",
       "subtype": "Ancient",
+      "min_mod_level": 40,
       "deterministic": false,
       "rarity_pre": [
         "rare"
@@ -370,6 +372,7 @@
       "name_cn": "古老的锁骨",
       "category": "bone",
       "subtype": "Ancient",
+      "min_mod_level": 40,
       "deterministic": false,
       "rarity_pre": [
         "rare"

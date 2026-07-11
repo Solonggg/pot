@@ -14,7 +14,7 @@ import { MDP_CURRENCY } from './actions'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
 import { tierMatches } from '../state'
 import { revealHitChance } from '../pool'
-import { CHAOS_FLOORS, EXALT_FLOORS } from '../catalog'
+import { CHAOS_FLOORS, EXALT_FLOORS, bonesForBase, boneLichOk } from '../catalog'
 import {
   OMEN_ALCH, OMEN_ANNUL, OMEN_CROWN, OMEN_CRYSTAL, OMEN_ECHOES, OMEN_ERASE, OMEN_EXALT,
   OMEN_GREATER_ANNUL, OMEN_GREATER_EXALT, OMEN_HOMO_CROWN, OMEN_HOMOGENISING, OMEN_LICH, OMEN_NECRO, OMEN_WHITTLE,
@@ -30,20 +30,17 @@ export interface MdpCostItem {
 /** 预知通货(悉妮蔻拉的发丝,poe2db: Hinekora's Lock) */
 const HINEKORA = "Hinekora's Lock"
 
-/** 骨头部位按物品类目(poe2db:jawbone=武器+箭袋 / rib=护甲 / collarbone=首饰;档位仅 Preserved 全类目可用) */
-const BONE_ARMOUR = new Set(['Buckler', 'Focus', 'Shield', 'Helmet', 'Body Armour', 'Gloves', 'Boots'])
-const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt', 'Talisman'])
-const BONE_MAP = new Set(['Waystone Low', 'Waystone Mid', 'Waystone Top'])
-const BONE_JEWEL = new Set(['Ruby', 'Emerald', 'Sapphire', 'Diamond', 'Time-Lost Ruby', 'Time-Lost Emerald', 'Time-Lost Sapphire', 'Time-Lost Diamond'])
-const boneFor = (baseCode: string): string => {
-  if (BONE_ARMOUR.has(baseCode)) return 'Preserved Rib'
-  if (BONE_JEWELLERY.has(baseCode)) return 'Preserved Collarbone'
-  if (BONE_JEWEL.has(baseCode)) return 'Preserved Cranium'
-  if (BONE_MAP.has(baseCode)) return 'Preserved Vertebrae'
-  return 'Preserved Jawbone' // 武器/箭袋
+/**
+ * 骨头部位按物品类目 + 档位选具体骨名（部位/档表在 catalog.bonesForBase，单一事实来源）。
+ * minFloor=40 → Ancient 档（保底 mod level≥40），否则 Preserved 档；珠宝/地图石只有 Preserved。
+ */
+const boneFor = (baseCode: string, minFloor = 0): string => {
+  const variants = bonesForBase(baseCode)
+  const v = variants.find((x) => x.floor === minFloor) ?? variants.find((x) => x.floor === 0) ?? variants[0]
+  return v?.name ?? 'Preserved Jawbone'
 }
 /** 领主系预兆(保证专属词)只对武器/饰品亵渎生效(poe2db 原文) */
-const lichOk = (baseCode: string): boolean => !BONE_ARMOUR.has(baseCode) && !BONE_JEWEL.has(baseCode) && !BONE_MAP.has(baseCode)
+const lichOk = (baseCode: string): boolean => boneLichOk(baseCode)
 
 const targetById = (targets: TargetAffixSpec[], id?: string): TargetAffixSpec | undefined => targets.find((t) => t.targetId === id)
 
@@ -52,9 +49,10 @@ const targetById = (targets: TargetAffixSpec[], id?: string): TargetAffixSpec | 
  * 亵渎期望揭示轮数:目标在该侧亵渎池的权重占比 → 3 选 1 至少一条命中 → 几何期望;
  * 回响之兆 = 选项可重掷一次(命中率 1-(1-p₃)²)。近似:揭示池构成官方未公开。
  */
-const desecrateReveals = (pools: CraftRoutePools, t: TargetAffixSpec | undefined, echoes: boolean): number => {
+const desecrateReveals = (pools: CraftRoutePools, t: TargetAffixSpec | undefined, echoes: boolean, minFloor = 0): number => {
   if (!t) return 1
-  const side = pools.desecrated.filter((m) => m.gen === t.gen)
+  // Ancient 档保底 mod level≥40：揭示池缩到 ilvl≥minFloor（对已达 ilvl 门槛的专属词无影响，剔除低阶竞争词才生效）
+  const side = pools.desecrated.filter((m) => m.gen === t.gen && m.ilvl >= minFloor)
   const total = side.reduce((a, m) => a + m.weight, 0)
   const tw = side.filter((m) => (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
   if (total <= 0 || tw <= 0) return 1
@@ -122,8 +120,8 @@ export function mdpCostItems(action: MdpAction, targets: TargetAffixSpec[], pool
       const t = targetById(targets, action.targetId)
       const lich = lichOk(baseCode) ? lichOmenFor(pools, t) : null
       // 领主系预兆保证 1 条对应巫妖专属词 → 揭示必含目标(专属词目标时轮数=1)
-      const reveals = lich ? 1 : desecrateReveals(pools, t, !!action.echoes)
-      const items: MdpCostItem[] = [{ currency: boneFor(baseCode), count: reveals }]
+      const reveals = lich ? 1 : desecrateReveals(pools, t, !!action.echoes, action.minFloor ?? 0)
+      const items: MdpCostItem[] = [{ currency: boneFor(baseCode, action.minFloor ?? 0), count: reveals }]
       if (t?.gen) items.push({ currency: OMEN_NECRO[t.gen], count: reveals }) // 死灵术定向:保证加到目标侧
       if (lich) items.push({ currency: lich, count: 1 })
       if (action.echoes && !lich) items.push({ currency: OMEN_ECHOES, count: reveals })

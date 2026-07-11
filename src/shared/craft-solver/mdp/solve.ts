@@ -16,6 +16,7 @@ import { abstractSignature, isGoal, toAbstract, type AbstractState } from './sta
 import { enumerateActions, type MdpAction } from './actions'
 import { transition } from './step'
 import { lowThreshold, type MdpContext } from './transition'
+import { bonesForBase } from '../catalog'
 import type { CraftRouteInput } from '../types'
 
 interface Node {
@@ -54,6 +55,8 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
   const costOf = opts.costOf ?? unitCostOf
   const maxPi = Math.min(opts.maxIter ?? 100, 1000) // PI 轮数上限(策略稳定即停,典型 <10 轮)
   const lowThr = lowThreshold(input.targets, input.pools) // §7A 填充分层阈值(削切安全档)
+  // 遗骨档 min_mod_level（[0]=仅 Preserved / [0,40]=含 Ancient）：按物品类目派生，供 desecrate 动作档位维度
+  const boneFloors = bonesForBase(input.state.baseCode).map((v) => v.floor)
   const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel, homogenisingOk: opts.homogenisingOk, lowThr, aggCache: new Map() }
   const start = toAbstract(input.state, input.targets, lowThr)
   const startSig = abstractSignature(start)
@@ -75,7 +78,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     // 支配剪除(无损):同一状态下转移分布完全相同的动作变体,只保留成本最低者——
     // 分布相同、成本更高的变体(如缩池不生效的高阶崇高、tags 缺失时的同化)在任何策略下都不会最优。
     const byTrans = new Map<string, number>()
-    for (const action of enumerateActions(s, ctx.targets, ctx.pools, ctx.homogenisingOk)) {
+    for (const action of enumerateActions(s, ctx.targets, ctx.pools, ctx.homogenisingOk, boneFloors)) {
       const raw = transition(s, action, ctx).filter((t) => t.prob > 1e-12)
       if (!raw.length) continue
       const entry = { action, cost: costOf(action), unitCost: unitCostOf(action), trans: raw.map((t) => ({ prob: t.prob, nextSig: abstractSignature(t.next) })) }

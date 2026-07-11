@@ -18,7 +18,7 @@ import type { SolEssence, SolSocket } from './index'
 import { evaluatePoolHit, revealHitChance } from './pool'
 import { expectedVisits, type MarkovStep } from './markov'
 import { OMEN_CRYSTAL, OMEN_EXALT, OMEN_HAND } from './omens'
-import { PERFECT_EXALT_MIN_LEVEL } from './catalog'
+import { PERFECT_EXALT_MIN_LEVEL, bonesForBase } from './catalog'
 
 export const GUARANTEE_CURRENCY = {
   exalt: 'Exalted Orb',
@@ -114,6 +114,8 @@ interface TInfo {
   /** 可作亵渎锚：结构专属词，或「无精髓 + 崇高命中率极低」的难词(亵渎揭示3选1+剥离循环必出，确定性优于分裂弃材)。
    *  易词(崇高几次就出)不动用稀缺亵渎槽——遗骨稀有+灵魂之井跑图，只锚真难关键词(毕业装思路) */
   desecViable: boolean
+  /** 该目标选用的具体遗骨名(Preserved/Ancient × 部位)：Ancient 档缩池更优时取 Ancient，供步骤/计价显示 */
+  boneName: string
 }
 
 function structurallyInPool(mods: { statId: string | null; family: string; gen: 'prefix' | 'suffix'; ilvl: number }[], t: TargetAffixSpec, itemLevel: number): boolean {
@@ -125,6 +127,8 @@ function structurallyInPool(mods: { statId: string | null; family: string; gen: 
 function buildInfo(input: CraftRouteInput): TInfo[] {
   const { state, targets, pools } = input
   const flooredPool = pools.normal.filter((m) => m.ilvl >= PERFECT_EXALT_MIN_LEVEL)
+  // 该物品类目可用遗骨档（Preserved floor=0 / Ancient floor=40，珠宝/地图石仅 Preserved）
+  const bones = bonesForBase(state.baseCode)
   return targets.map((t) => {
     const ctx = stateWithOthers(state, targets, t.targetId)
     // 目标要求 T1 → 用完美崇高 min_mod_level 缩池(分母含 ilvl≥50 的所有 tier)；any 目标用全池避免扭曲
@@ -133,7 +137,13 @@ function buildInfo(input: CraftRouteInput): TInfo[] {
     const ex = evaluatePoolHit(exaltPool, ctx, t)
     // 亵渎揭示池 = 该侧 normal 池 + 专属池：Well of Souls 揭示候选含 normal 词(权威机制 + 参考实现 desecration.py
     // _get_targeted_modifier 从全 normal 池抽，均证实)。这让亵渎成为任何 normal 难词的确定性锚(揭示3选1+剥离循环必出)。
-    const des = evaluatePoolHit([...pools.normal, ...pools.desecrated], ctx, t)
+    // 逐档取命中最优者：Ancient 保底 mod level≥40 缩掉低阶普通词，对高阶目标命中更高。
+    let des = evaluatePoolHit([...pools.normal, ...pools.desecrated].filter((m) => m.ilvl >= (bones[0]?.floor ?? 0)), ctx, t)
+    let boneName = bones[0]?.name ?? 'Preserved Jawbone'
+    for (const bone of bones.slice(1)) {
+      const h = evaluatePoolHit([...pools.normal, ...pools.desecrated].filter((m) => m.ilvl >= bone.floor), ctx, t)
+      if (h.chance > des.chance) { des = h; boneName = bone.name }
+    }
     // 结构性裸池判据（不带竞争状态），用于 desecOnly / fractureViable（评审 I2）
     const inNormalPool = structurallyInPool(pools.normal, t, state.itemLevel)
     const inDesecPool = structurallyInPool(pools.desecrated, t, state.itemLevel)
@@ -154,7 +164,7 @@ function buildInfo(input: CraftRouteInput): TInfo[] {
       t, wantTop, exCur: wantTop ? GUARANTEE_CURRENCY.perfectExalt : GUARANTEE_CURRENCY.exalt,
       p_ex: ex.chance, exW: ex.targetWeight, exT: ex.totalWeight,
       p_des: des.chance, desW: des.targetWeight, desT: des.totalWeight,
-      inNormalPool, perfectEss, normalEss, socket, desecOnly, fractureViable, desecViable
+      inNormalPool, perfectEss, normalEss, socket, desecOnly, fractureViable, desecViable, boneName
     }
   })
 }
@@ -310,7 +320,7 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     const tries = pReveal > 0 ? 1 / pReveal : 1
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'desecrate',
-      currencies: [C.bone, C.omenLight, C.annul], chancePerTry: pReveal, expectedTries: tries,
+      currencies: [x.boneName, C.omenLight, C.annul], chancePerTry: pReveal, expectedTries: tries,
       formula: `揭示3选1 ≈ 1-(1-${x.desW}/${x.desT})³`, certain: true, confidence: 'community',
       note: x.desecOnly
         ? '该词只能通过亵渎产出，必须占用亵渎槽。灵魂之井每次揭示3条候选玩家选1（命中率为社区逆向估算），配光明预兆+剥离石交替循环必成。'
@@ -369,7 +379,7 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     switch (s.method) {
       case 'fracture': s.currencies.forEach((c) => bump(c, t)); break
       case 'exalt': put(s.currencies[0], t); put(s.currencies[1], t); if (t > 1) put(C.annul, t - 1); break
-      case 'desecrate': bump(C.bone, t); bump(C.omenLight, Math.max(0, t - 1)); bump(C.annul, Math.max(0, t - 1)); break
+      case 'desecrate': bump(s.currencies[0], t); bump(C.omenLight, Math.max(0, t - 1)); bump(C.annul, Math.max(0, t - 1)); break
       case 'essence': bump(s.currencies[0], 1); bump(s.currencies[1], 1); break
       case 'normal-essence': case 'socket': bump(s.currencies[0], 1); break
     }
