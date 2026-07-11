@@ -53,12 +53,22 @@ export interface FxOptions {
   categories: FxCategoryKey[]
 }
 
-/** 应用参数：汉化 + 特效合并为一次写回。 */
+/** 应用域：一次「应用」只提交哪一页的开关（另一页沿用上次实际应用状态）。 */
+export type ApplyDomain = 'l10n' | 'fx'
+
+/**
+ * 应用参数：按域提交。物理上仍是一次全量写回（先还原基线再写，防 index 漂移），
+ * 但语义上一页点「应用」只带本页开关，另一页由 main 侧从「上次已应用」记录补齐。
+ */
 export interface ApplyRequest {
-  l10n: L10nOptions
-  fx: FxOptions
-  /** 定向屏蔽的技能目录（来自 fx-skills.json 的 dir）。 */
-  skillDirs: string[]
+  /** 本次提交的域。 */
+  domain: ApplyDomain
+  /** domain==='l10n' 时必填：汉化三开关。 */
+  l10n?: L10nOptions
+  /** domain==='fx' 时必填：特效大类开关。 */
+  fx?: FxOptions
+  /** domain==='fx' 时的定向屏蔽技能目录（来自 fx-skills.json 的 dir）。 */
+  skillDirs?: string[]
 }
 
 /** 进度阶段：提取 → 转换 → 打包 → 写回。 */

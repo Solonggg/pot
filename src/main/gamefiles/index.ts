@@ -29,7 +29,7 @@ import {
   stampPatchedHash
 } from './backup'
 import { findActiveBackup, getStatus as deriveStatus } from './status'
-import { applyPatches, restorePatches, type ApplyDeps } from './apply'
+import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions } from './apply'
 import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
 import { tw2s } from '../l10n/opencc'
@@ -180,13 +180,30 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       const active = findActiveBackup(userDataDir, gamePath)
       if (active) stampPatchedHash(active.dir, gamePath)
     },
-    persistOptions(req: ApplyRequest) {
+    getAppliedOptions(): EffectiveOptions {
+      const s = loadSettings()
+      return {
+        l10n: s.appliedL10n ?? { simplified: false, tierGold: false, priceInject: false },
+        fx: (s.appliedFx?.categories ?? []) as FxCategory[],
+        skillDirs: s.appliedFxSkills ?? []
+      }
+    },
+    persistApplied(effective: EffectiveOptions) {
+      // 记录「上次实际应用」的组合开关，与 UI 编辑态（l10nOptions/fxOptions/fxSkills）分离。
       saveSettings({
         ...loadSettings(),
-        l10nOptions: req.l10n,
-        fxOptions: req.fx,
-        fxSkills: req.skillDirs
+        appliedL10n: effective.l10n,
+        appliedFx: { categories: effective.fx },
+        appliedFxSkills: effective.skillDirs
       })
+    },
+    clearApplied() {
+      // 还原后清空「上次实际应用」记录（两页补丁均已撤销）。
+      const s = loadSettings()
+      delete s.appliedL10n
+      delete s.appliedFx
+      delete s.appliedFxSkills
+      saveSettings(s)
     },
     onProgress: push
   }

@@ -1,7 +1,7 @@
 /**
  * 特效屏蔽视图：左侧栏（状态卡 + 大类开关 + 推荐档 + 应用/还原），
  * 右侧主体为「技能定向屏蔽」大面积多列网格（搜索 + 分段过滤 + 批量操作）。
- * 应用与汉化共用同一 apply 通道，一次写回 l10n + fx + skillDirs。
+ * 应用只提交本页特效开关（domain='fx'）；汉化侧由 main 沿用上次实际应用状态，两页语义独立。
  * author: wangjie
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -239,12 +239,8 @@ export function FxView({
   const disabled = gp.busy || running || noPath
 
   const onApply = (): void => {
-    // 一次写回：本页特效开关 + 设置中已存的汉化开关一并提交。
-    void gp.apply({
-      l10n: settings.l10nOptions ?? { simplified: false, tierGold: false, priceInject: false },
-      fx: { categories: cats },
-      skillDirs
-    })
+    // 只提交本页特效开关；汉化侧由 main 沿用上次实际应用状态。
+    void gp.apply({ domain: 'fx', fx: { categories: cats }, skillDirs })
   }
 
   const filterChips: FilterMode[] = ['all', 'fav', 'selected']
@@ -283,7 +279,7 @@ export function FxView({
             ))}
           </div>
 
-          <div className="gp-note">{t('gamefiles.combinedWriteNote')}</div>
+          <div className="gp-note">{t('gamefiles.splitWriteNote')}</div>
 
           <GamePatchActions
             disabled={disabled}

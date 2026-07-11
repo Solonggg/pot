@@ -45,14 +45,20 @@ export interface AppSettings {
   gameClient: GameClientKind
   /** 游戏客户端文本语言（游戏内选择的语言，供汉化补丁等定位语言数据目录），默认繁体中文 */
   clientLang: GameClientLang
-  /** 汉化三开关持久化（缺省视为全关，见 gamefiles 默认值） */
+  /** 汉化三开关持久化（UI 编辑态，视图开关即改即存；缺省视为全关，见 gamefiles 默认值） */
   l10nOptions?: import('./gamefiles').L10nOptions
-  /** 特效开关集合持久化 */
+  /** 特效开关集合持久化（UI 编辑态，视图开关即改即存） */
   fxOptions?: import('./gamefiles').FxOptions
-  /** 定向屏蔽技能目录持久化 */
+  /** 定向屏蔽技能目录持久化（UI 编辑态） */
   fxSkills?: string[]
   /** 用户收藏的技能目录（dir 列表），供技能网格「收藏」筛选与星标高亮，与屏蔽选择互不影响 */
   fxFavorites?: string[]
+  /** 上次实际应用（写回游戏）时的汉化开关，与 UI 编辑态 l10nOptions 分离；还原后清空 */
+  appliedL10n?: import('./gamefiles').L10nOptions
+  /** 上次实际应用（写回游戏）时的特效开关，与 UI 编辑态 fxOptions 分离；还原后清空 */
+  appliedFx?: import('./gamefiles').FxOptions
+  /** 上次实际应用（写回游戏）时的定向屏蔽技能目录，与 UI 编辑态 fxSkills 分离；还原后清空 */
+  appliedFxSkills?: string[]
 }
 
 /** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */

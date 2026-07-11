@@ -621,7 +621,7 @@ const en: Record<string, string> = {
   'gamefiles.status.gameUpdatedHint': 'The game version changed; the previous patch is no longer valid. Re-apply to refresh.',
   'gamefiles.status.foreignPatch': 'Third-party patch traces detected. Verify game integrity on Steam for a clean baseline first:',
   'gamefiles.status.gameRunning': 'The game is running. Close it before applying or restoring.',
-  'gamefiles.combinedWriteNote': 'Localization and effects are written back together in one Apply; applying from either page recomputes the full patch from both pages’ current toggles.',
+  'gamefiles.splitWriteNote': "Apply only submits this page's toggles; the other page keeps its last-applied state. Restore reverts both.",
   'gamefiles.apply': 'Apply',
   'gamefiles.applying': 'Applying…',
   'gamefiles.restore': 'Restore official files',

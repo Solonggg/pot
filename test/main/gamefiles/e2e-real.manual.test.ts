@@ -64,13 +64,19 @@ describe.runIf(ENABLED)('T5 真实游戏端到端验收', () => {
       const before = await deps.getStatus()
       expect(before.gameRunning).toBe(false) // 游戏运行中不做 E2E
 
-      // --- 应用 ---
-      const res = await applyPatches(
+      // --- 应用（按域两次：先特效屏蔽火球，再汉化；第二次组合会沿用上次已应用的特效）---
+      const fxRes = await applyPatches(
         {
-          l10n: { simplified: true, tierGold: true, priceInject: true },
+          domain: 'fx',
           fx: { categories: [] },
           skillDirs: ['metadata/effects/spells/fireball', 'metadata/effects/spells/fire_fireball']
         },
+        deps
+      )
+      if (!fxRes.ok) console.error('FX APPLY FAILED:', JSON.stringify(fxRes))
+      expect(fxRes.ok).toBe(true)
+      const res = await applyPatches(
+        { domain: 'l10n', l10n: { simplified: true, tierGold: true, priceInject: true } },
         deps
       )
       if (!res.ok) console.error('APPLY FAILED:', JSON.stringify(res))

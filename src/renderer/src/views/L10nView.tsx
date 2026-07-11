@@ -1,6 +1,6 @@
 /**
  * 汉化补丁视图：状态卡 + 三开关（简中化 / T1 金色 / 通货物价注入）+ 应用（四阶段进度）+ 还原。
- * 应用为「汉化 + 特效一次写回」：本页提交时带上设置中已存的特效开关，避免相互覆盖。
+ * 应用只提交本页汉化开关（domain='l10n'）；特效侧由 main 沿用上次实际应用状态，两页语义独立。
  * author: wangjie
  */
 import { useEffect, useState } from 'react'
@@ -40,12 +40,8 @@ export function L10nView({
   const disabled = gp.busy || running || noPath
 
   const onApply = (): void => {
-    // 一次写回：本页三开关 + 设置中已存的特效开关一并提交。
-    void gp.apply({
-      l10n: opts,
-      fx: settings.fxOptions ?? { categories: [] },
-      skillDirs: settings.fxSkills ?? []
-    })
+    // 只提交本页汉化开关；特效侧由 main 沿用上次实际应用状态。
+    void gp.apply({ domain: 'l10n', l10n: opts })
   }
 
   return (
@@ -72,7 +68,7 @@ export function L10nView({
           ))}
         </div>
 
-        <div className="gp-note">{t('gamefiles.combinedWriteNote')}</div>
+        <div className="gp-note">{t('gamefiles.splitWriteNote')}</div>
 
         <GamePatchActions
           disabled={disabled}

@@ -583,7 +583,7 @@ const tw: Record<string, string> = {
   'gamefiles.status.gameUpdatedHint': '偵測到遊戲版本已更新，原補丁已失效，請重新應用。',
   'gamefiles.status.foreignPatch': '偵測到第三方補丁痕跡，建議先在 Steam 驗證遊戲完整性取得乾淨基線：',
   'gamefiles.status.gameRunning': '遊戲正在執行，請先關閉遊戲再應用或還原。',
-  'gamefiles.combinedWriteNote': '漢化與特效在同一次「應用」中一併寫回，任一頁點應用都會按兩頁目前開關重算全量補丁。',
+  'gamefiles.splitWriteNote': '套用僅提交本頁開關；另一頁保持上次套用的狀態。還原會一併撤銷兩頁補丁。',
   'gamefiles.apply': '應用',
   'gamefiles.applying': '正在應用…',
   'gamefiles.restore': '還原官方檔案',

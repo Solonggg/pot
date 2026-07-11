@@ -623,7 +623,7 @@ const cn: Record<string, string> = {
   'gamefiles.status.gameUpdatedHint': '检测到游戏版本已更新，原补丁已失效，请重新应用。',
   'gamefiles.status.foreignPatch': '检测到第三方补丁痕迹，建议先在 Steam 校验游戏完整性获得干净基线：',
   'gamefiles.status.gameRunning': '游戏正在运行，请先关闭游戏再应用或还原。',
-  'gamefiles.combinedWriteNote': '汉化与特效在同一次「应用」中一并写回，任一页点应用都会按两页当前开关重算全量补丁。',
+  'gamefiles.splitWriteNote': '应用仅提交本页开关；另一页保持上次应用的状态。还原会一并撤销两页补丁。',
   'gamefiles.apply': '应用',
   'gamefiles.applying': '正在应用…',
   'gamefiles.restore': '还原官方文件',
