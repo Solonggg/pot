@@ -10,6 +10,30 @@
   src: url('../assets/fonts/cinzel-latin.woff2') format('woff2');
 }
 
+/* Fontin（exljbris 免费许可）：官网正文/按钮同款（bodyFont 首选 FontinRegular），
+   也是 PoE 游戏内 UI 字体；仅覆盖拉丁字形，CJK 由 Noto Serif SC Variable 兜住 */
+@font-face {
+  font-family: 'Fontin';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/Fontin-Regular-Hinted.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Fontin';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/Fontin-Bold-Hinted.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Fontin';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/Fontin-Italic-Hinted.ttf') format('truetype');
+}
+
 :root {
   /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
   color-scheme: dark;
@@ -45,10 +69,11 @@
   --rarity-rare: #ffff77;
   --rarity-unique: #af6025;
   --mod-blue: #8888ff;
-  /* 显示衬线栈：Cinzel 管拉丁字形，Noto Serif SC Variable 管 CJK（内嵌可变字重，
-     Windows 摆脱 SimSun 无真粗体/渲染差的问题）；系统衬线为最终回退。 */
+  /* 字体栈全部以内嵌字体打头，系统字体仅作最终回退（对齐官网：标题 OptimusPrinceps≈Cinzel，
+     正文 Fontin）；CJK 统一由内嵌 Noto Serif SC Variable 承接，摆脱 SimSun/雅黑渲染差异。 */
   --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
-  --font-body: -apple-system, 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-body: 'Fontin', 'Noto Serif SC Variable', 'Songti SC', 'SimSun', Georgia, serif;
+  /* 等宽栈无官网对应物（官网无 mono），保留系统等宽：数字/路径/ID 需要等宽对齐，Fontin 非等宽 */
   --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --ease: cubic-bezier(0.2, 0, 0, 1);
 }
