@@ -4,16 +4,17 @@
  */
 import { readFileSync } from 'fs'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import type { ExtractResult, ListResult } from '@main/gamefiles/types'
+import type { ListResult } from '@main/gamefiles/types'
 import { encodeUtf16Bom, decodeUtf16 } from '@main/fx/transforms'
 
-// mock sidecar：list 返回预置文件表；extract 把请求的路径当作"已提取"，
+// mock sidecar：list 返回预置文件表；extractMapped 把请求的路径当作"已提取"，
 // 磁盘内容由内存表提供（materialize 会 readFileSync，故用真实临时文件承载）。
 const listMock = vi.fn<(dir: string, filter?: string) => Promise<ListResult>>()
-const extractMock = vi.fn<(dir: string, out: string, paths: string[]) => Promise<ExtractResult>>()
+const extractMappedMock =
+  vi.fn<(dir: string, work: string, paths: string[]) => Promise<Record<string, string>>>()
 vi.mock('@main/gamefiles/sidecar', () => ({
   list: (...a: [string, string?]) => listMock(...a),
-  extract: (...a: [string, string, string[]]) => extractMock(...a)
+  extractMapped: (...a: [string, string, string[]]) => extractMappedMock(...a)
 }))
 
 import { buildFxPlan } from '@main/fx/plan'
@@ -27,23 +28,25 @@ let workDir: string
 
 beforeEach(() => {
   listMock.mockReset()
-  extractMock.mockReset()
+  extractMappedMock.mockReset()
   vfs = {}
   workDir = mkdtempSync(join(tmpdir(), 'pot-fx-test-'))
 
-  // extract：模拟真实 sidecar——以 basename 平铺写入 out 目录，返回 extracted 列表。
-  extractMock.mockImplementation(async (_dir, out, paths) => {
-    mkdirSync(out, { recursive: true })
-    const extracted: string[] = []
-    for (const p of paths) {
+  // extractMapped：模拟真实实现——每路径写到独立子目录（避免同 basename 覆盖），
+  // 返回 { path → 磁盘绝对路径 } 的下标映射。缺失文件按真实契约会导致数量不符抛错，
+  // 但本测试的 vfs 覆盖所有 list 出的路径，故此处只映射存在的文件。
+  extractMappedMock.mockImplementation(async (_dir, work, paths) => {
+    const out: Record<string, string> = {}
+    paths.forEach((p, i) => {
       const bytes = vfs[p]
-      if (!bytes) continue
-      const base = p.split('/').pop() as string
-      const disk = join(out, base)
+      if (!bytes) return
+      const dir = join(work, String(i))
+      mkdirSync(dir, { recursive: true })
+      const disk = join(dir, p.split('/').pop() as string)
       writeFileSync(disk, bytes)
-      extracted.push(disk)
-    }
-    return { ok: true, extracted, failures: [] }
+      out[p] = disk
+    })
+    return out
   })
 })
 

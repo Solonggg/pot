@@ -17,7 +17,7 @@ import type {
   ProgressEvent
 } from '@shared/gamefiles'
 import { loadSettings, saveSettings } from '../settings/service'
-import { extract, list, apply as sidecarApply } from './sidecar'
+import { extractMapped, list, apply as sidecarApply } from './sidecar'
 import {
   bundles2Dir,
   createBackup as fsCreateBackup,
@@ -102,25 +102,9 @@ async function makeL10nIo(gamePath: string, workDir: string): Promise<PlanIO> {
     .filter((p) => p.endsWith('.csd'))
 
   return {
-    // extract 契约：sidecar 按 basename 平铺写盘，同批重名会互相覆盖。
-    // csd 全在 data/statdescriptions 下、basename 唯一（实测 589 个各异），
-    // 与 mods/base 的 basename 也不冲突，可一次提取后按 basename 反查。
-    async extract(paths) {
-      const res = await extract(b2, workDir, paths)
-      const diskByBase = new Map<string, string>()
-      for (const f of res.extracted) {
-        const n = f.replace(/\\/g, '/')
-        diskByBase.set(n.slice(n.lastIndexOf('/') + 1).toLowerCase(), f)
-      }
-      const out: Record<string, string> = {}
-      for (const p of paths) {
-        const norm = p.replace(/\\/g, '/').toLowerCase()
-        const base = norm.slice(norm.lastIndexOf('/') + 1)
-        const disk = diskByBase.get(base)
-        if (disk) out[p] = disk
-      }
-      return out
-    },
+    // 分块提取 + 按输入下标映射（见 sidecar.extractMapped）：
+    // 规避命令行超长（593 路径 ENAMETOOLONG），且正确区分 en/tw 同 basename 的路径。
+    extract: (paths) => extractMapped(b2, workDir, paths),
     readFile: (f) => readFileSync(f),
     writeTemp: (name, data) => {
       const file = join(workDir, `out_${name.replace(/[\\/:*?"<>|]/g, '_')}`)
@@ -137,8 +121,8 @@ async function makeL10nIo(gamePath: string, workDir: string): Promise<PlanIO> {
   }
 }
 
-/** 组装真实编排依赖。 */
-function makeDeps(sender: WebContents | null): ApplyDeps {
+/** 组装真实编排依赖（导出供 E2E 验收测试直接走生产装配）。 */
+export function makeDeps(sender: WebContents | null): ApplyDeps {
   const settings = loadSettings()
   const gamePath = settings.gamePath || ''
   const userDataDir = app.getPath('userData')

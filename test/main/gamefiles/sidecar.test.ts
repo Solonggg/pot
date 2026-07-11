@@ -19,7 +19,8 @@ vi.mock('fs', () => ({
   rmSync: vi.fn()
 }))
 
-import { list, extract, apply, SidecarError } from '@main/gamefiles/sidecar'
+import { join } from 'path'
+import { list, extract, extractMapped, apply, SidecarError } from '@main/gamefiles/sidecar'
 
 /** 让下一次 execFile 回调返回给定 stdout / err。 */
 function nextExec(stdout: string, err: Error | null = null, stderr = ''): void {
@@ -97,5 +98,84 @@ describe('sidecar JSON 协议解析', () => {
   it('输出非法 JSON 抛 SidecarError', async () => {
     nextExec('not json at all')
     await expect(list('F:/g/Bundles2')).rejects.toBeInstanceOf(SidecarError)
+  })
+})
+
+describe('extractMapped 分块提取 + 下标映射', () => {
+  /** 生成 n 个形如 data/p<i>.dat 的路径。 */
+  function genPaths(n: number): string[] {
+    return Array.from({ length: n }, (_, i) => `data/p${i}.dat`)
+  }
+
+  /** 让下一次 execFile 返回一批 extracted（磁盘路径 = out 目录 + basename，用 join 与实现一致）。 */
+  function nextExtract(outDir: string, paths: string[]): void {
+    const extracted = paths.map((p) => join(outDir, p.split('/').pop() as string))
+    nextExec(JSON.stringify({ ok: true, extracted, failures: [] }))
+  }
+
+  it('≤100 路径单块：一次 execFile，按下标映射', async () => {
+    const paths = genPaths(3)
+    nextExtract(join('C:/work', 'chunk_0'), paths)
+    const map = await extractMapped('F:/g/Bundles2', 'C:/work', paths)
+    expect(execFileMock).toHaveBeenCalledTimes(1)
+    expect(map).toEqual({
+      'data/p0.dat': join('C:/work', 'chunk_0', 'p0.dat'),
+      'data/p1.dat': join('C:/work', 'chunk_0', 'p1.dat'),
+      'data/p2.dat': join('C:/work', 'chunk_0', 'p2.dat')
+    })
+  })
+
+  it('>100 路径分块：每块 ≤100、块数正确、各块独立子目录', async () => {
+    const paths = genPaths(250) // 100 + 100 + 50 → 3 块
+    // 依次为 chunk_0 / chunk_1 / chunk_2 预置返回。
+    for (let c = 0, start = 0; start < paths.length; c++, start += 100) {
+      nextExtract(join('C:/work', `chunk_${c}`), paths.slice(start, start + 100))
+    }
+    const map = await extractMapped('F:/g/Bundles2', 'C:/work', paths)
+    expect(execFileMock).toHaveBeenCalledTimes(3)
+    // 每块 outDir 是独立子目录 chunk_N。
+    const call0Args = execFileMock.mock.calls[0][1] as string[]
+    const call1Args = execFileMock.mock.calls[1][1] as string[]
+    expect(call0Args[0]).toBe('extract')
+    expect(call0Args[2]).toBe(join('C:/work', 'chunk_0'))
+    expect(call1Args[2]).toBe(join('C:/work', 'chunk_1'))
+    // 每块路径数 ≤ 100（前两块 100，末块 50）。
+    expect((execFileMock.mock.calls[0][1] as string[]).slice(3)).toHaveLength(100)
+    expect((execFileMock.mock.calls[2][1] as string[]).slice(3)).toHaveLength(50)
+    // 全量映射齐全，下标对应正确。
+    expect(Object.keys(map)).toHaveLength(250)
+    expect(map['data/p0.dat']).toBe(join('C:/work', 'chunk_0', 'p0.dat'))
+    expect(map['data/p149.dat']).toBe(join('C:/work', 'chunk_1', 'p149.dat'))
+    expect(map['data/p249.dat']).toBe(join('C:/work', 'chunk_2', 'p249.dat'))
+  })
+
+  it('跨块同 basename 不覆盖：两块各含 mods.datc64 映射到不同磁盘文件', async () => {
+    // 构造 150 个路径，其中第 0 与第 100 basename 同为 mods.datc64（分属 en/tw 目录）。
+    const paths = genPaths(150)
+    paths[0] = 'data/balance/mods.datc64'
+    paths[100] = 'data/balance/traditional chinese/mods.datc64'
+    nextExtract(join('C:/work', 'chunk_0'), paths.slice(0, 100))
+    nextExtract(join('C:/work', 'chunk_1'), paths.slice(100, 150))
+    const map = await extractMapped('F:/g/Bundles2', 'C:/work', paths)
+    // en 在 chunk_0、tw 在 chunk_1，磁盘文件互不覆盖。
+    expect(map['data/balance/mods.datc64']).toBe(join('C:/work', 'chunk_0', 'mods.datc64'))
+    expect(map['data/balance/traditional chinese/mods.datc64']).toBe(
+      join('C:/work', 'chunk_1', 'mods.datc64')
+    )
+  })
+
+  it('extracted 数量与块内路径数不符 → 抛结构化 SidecarError', async () => {
+    const paths = genPaths(3)
+    // 只返回 2 个，触发断言失败。
+    nextExec(JSON.stringify({ ok: true, extracted: ['C:/o/a', 'C:/o/b'], failures: [] }))
+    await expect(extractMapped('F:/g/Bundles2', 'C:/work', paths)).rejects.toMatchObject({
+      name: 'SidecarError'
+    })
+  })
+
+  it('空路径：不调用 sidecar，返回空映射', async () => {
+    const map = await extractMapped('F:/g/Bundles2', 'C:/work', [])
+    expect(map).toEqual({})
+    expect(execFileMock).not.toHaveBeenCalled()
   })
 })

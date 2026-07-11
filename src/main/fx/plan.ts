@@ -4,7 +4,8 @@
  *
  * 大文件量控制（particles 可能上万文件）：
  *   - 变换在提取后逐文件流式做，不一次性把全部内容读进内存做批处理；
- *   - 提取分批（EXTRACT_BATCH），避免单次 sidecar 命令行 / 缓冲爆炸；
+ *   - 提取走 sidecar.extractMapped（每块 ≤100 路径、独立子目录、按下标映射），
+ *     规避单次命令行超长（ENAMETOOLONG）与跨块同名覆盖；
  *   - plan 返回统计（每类命中/保护跳过/实际改动数）供 UI 上报。
  *
  * 注意：本模块只生成 plan（写回由 patcher + sidecar.apply 负责，T4 接线）。
@@ -13,13 +14,11 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { extract, list } from '../gamefiles/sidecar'
+import { extractMapped, list } from '../gamefiles/sidecar'
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import { CATEGORY_RULES, normalizePath } from './categories'
 import type { CategoryRule, FxCategory } from './categories'
 
-/** 单类提取批大小：一次 extract 传的文件数上限（控命令行长度与内存）。 */
-const EXTRACT_BATCH = 500
 
 /** 单类统计。 */
 export interface CategoryStat {
@@ -68,52 +67,21 @@ function safeName(path: string, index: number): string {
   return `${index}_${path.replace(/[\\/:*?"<>|]/g, '_')}`
 }
 
-/** index 内路径的 basename（正斜杠、小写）。sidecar extract 以 basename 平铺写盘。 */
-function baseName(path: string): string {
-  const n = normalizePath(path)
-  const i = n.lastIndexOf('/')
-  return i < 0 ? n : n.slice(i + 1)
-}
-
-/**
- * 把 paths 拆成若干组，使每组内 basename 不重复。
- * 原因：sidecar extract 以 basename 平铺写入 outDir，同一次提取里若有重名会互相覆盖，
- * 无法映射回原路径；按 basename 去重分组后，每组提取到独立子目录即可 1:1 对应。
- */
-function splitByUniqueBasename(paths: string[]): string[][] {
-  const groups: string[][] = []
-  const seenInGroup: Set<string>[] = []
-  for (const p of paths) {
-    const b = baseName(p)
-    let placed = false
-    for (let g = 0; g < groups.length; g++) {
-      if (!seenInGroup[g].has(b) && groups[g].length < EXTRACT_BATCH) {
-        groups[g].push(p)
-        seenInGroup[g].add(b)
-        placed = true
-        break
-      }
-    }
-    if (!placed) {
-      groups.push([p])
-      seenInGroup.push(new Set([b]))
-    }
-  }
-  return groups
-}
-
 /**
  * 对一组「路径 → 变换器」目标执行：提取 → 逐文件变换 → 写临时文件 → 产出 Replacement。
- * 返回 [replacements, changed 数]。提取失败的文件跳过、不阻断。
- * 大文件量控制：按「组」分批提取（每组 basename 唯一、上限 EXTRACT_BATCH），
- * 每组写入独立子目录，逐文件读取-变换-写出，不一次性把全部内容读进内存。
+ * 返回 [replacements, changed 数]。
+ * 大文件量控制（particles 可能上万文件）：提取走 extractMapped——
+ *   分块（每块 ≤100）规避命令行超长（ENAMETOOLONG），每块独立子目录避免跨块同名覆盖，
+ *   按输入下标映射回原路径（不做 basename 反查，天然容忍同 basename）。
+ *   逐文件读取-变换-写出，不一次性把全部内容读进内存。
  */
 async function materialize(
   bundles2Dir: string,
   workDir: string,
   targets: { path: string; rule: CategoryRule }[],
   seen: Set<string>,
-  startIndex: number
+  startIndex: number,
+  rawDir: string
 ): Promise<{ reps: Replacement[]; changed: number; nextIndex: number }> {
   const reps: Replacement[] = []
   let changed = 0
@@ -124,26 +92,20 @@ async function materialize(
   for (const p of paths) seen.add(normalizePath(p))
   const ruleByPath = new Map(targets.map((t) => [normalizePath(t.path), t.rule]))
 
-  let groupIdx = 0
-  for (const group of splitByUniqueBasename(paths)) {
-    const groupDir = join(workDir, 'raw', String(groupIdx++))
-    const res = await extract(bundles2Dir, groupDir, group)
-    // 建 basename → 磁盘路径 映射（组内 basename 唯一，可安全按 basename 反查）。
-    const diskByBase = new Map<string, string>()
-    for (const f of res.extracted) diskByBase.set(baseName(f), f)
-    for (const path of group) {
-      const disk = diskByBase.get(baseName(path))
-      if (!disk) continue
-      const rule = ruleByPath.get(normalizePath(path))
-      if (!rule) continue
-      const before = readFileSync(disk)
-      const after = rule.transform(before, path)
-      if (Buffer.compare(before, after) === 0) continue
-      const out = join(workDir, safeName(path, idx++))
-      writeFileSync(out, after)
-      reps.push({ path, srcFile: out })
-      changed++
-    }
+  // rawDir：本次 materialize 专属的提取根目录（各类/技能互不相同，避免跨调用同名覆盖）。
+  const diskByPath = await extractMapped(bundles2Dir, join(workDir, 'raw', rawDir), paths)
+  for (const path of paths) {
+    const disk = diskByPath[path]
+    if (!disk) continue
+    const rule = ruleByPath.get(normalizePath(path))
+    if (!rule) continue
+    const before = readFileSync(disk)
+    const after = rule.transform(before, path)
+    if (Buffer.compare(before, after) === 0) continue
+    const out = join(workDir, safeName(path, idx++))
+    writeFileSync(out, after)
+    reps.push({ path, srcFile: out })
+    changed++
   }
   return { reps, changed, nextIndex: idx }
 }
@@ -229,7 +191,8 @@ export async function buildFxPlan(input: FxPlanInput): Promise<FxPlanResult> {
 
   for (const cat of input.categories) {
     const { targets, matched, protectedSkipped } = await expandCategory(input.bundles2Dir, cat)
-    const m = await materialize(input.bundles2Dir, workDir, targets, seen, idx)
+    // rawDir 用大类名，各类互不相同。
+    const m = await materialize(input.bundles2Dir, workDir, targets, seen, idx, `cat_${cat}`)
     idx = m.nextIndex
     reps.push(...m.reps)
     categoryStats.push({ category: cat, matched, protectedSkipped, changed: m.changed })
@@ -241,7 +204,8 @@ export async function buildFxPlan(input: FxPlanInput): Promise<FxPlanResult> {
     workDir,
     skillExpand.targets,
     seen,
-    idx
+    idx,
+    'skills'
   )
   idx = skillMat.nextIndex
   reps.push(...skillMat.reps)

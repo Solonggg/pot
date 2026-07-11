@@ -89,6 +89,49 @@ export async function extract(
   return parseJson<ExtractResult>(await exec(['extract', bundles2Dir, outDir, ...paths]))
 }
 
+/** extractMapped 单块路径上限：保守防命令行超长（Windows ~32KB）。 */
+const EXTRACT_CHUNK = 100
+
+/**
+ * 分块提取并按输入顺序下标映射回原路径：返回 { path → 磁盘绝对路径 }。
+ *
+ * 为什么必须按下标映射而非按 basename 反查：
+ *   L10N 里 en 与 tw 版本 basename 相同（如 mods.datc64 分别位于
+ *   data/balance/ 与 data/balance/traditional chinese/），basename 反查会互相覆盖。
+ *   sidecar 的 extracted[] 与输入 paths[] 严格同序（同块内 basename 冲突时会加 N_ 前缀，
+ *   但顺序不变），故按下标映射天然正确。
+ *
+ * 分块要点：
+ *   - 每块 ≤ EXTRACT_CHUNK 路径，规避 ENAMETOOLONG。
+ *   - 每块写入独立子目录（workDir/chunk_0、chunk_1…），避免跨块同名文件互相覆盖。
+ *   - 断言每块 extracted.length === 块内 paths.length；不等说明 sidecar 行为变化，抛结构化错误。
+ */
+export async function extractMapped(
+  bundles2Dir: string,
+  workDir: string,
+  paths: string[]
+): Promise<Record<string, string>> {
+  const out: Record<string, string> = {}
+  for (let start = 0, chunkIdx = 0; start < paths.length; start += EXTRACT_CHUNK, chunkIdx++) {
+    const chunk = paths.slice(start, start + EXTRACT_CHUNK)
+    const chunkDir = join(workDir, `chunk_${chunkIdx}`)
+    const res = await extract(bundles2Dir, chunkDir, chunk)
+    if (res.extracted.length !== chunk.length) {
+      throw new SidecarError(
+        `extract 返回数量不符：期望 ${chunk.length}，实得 ${res.extracted.length}` +
+          `（chunk_${chunkIdx}，失败 ${res.failures.length} 项）`,
+        0,
+        JSON.stringify(res.failures)
+      )
+    }
+    // 严格按输入下标映射（不做 basename 反查）。
+    chunk.forEach((p, i) => {
+      out[p] = res.extracted[i]
+    })
+  }
+  return out
+}
+
 /**
  * apply：按计划写回。plan 写入临时 JSON 文件后传给 sidecar（避免命令行长度限制）。
  * 临时文件用后即删。
