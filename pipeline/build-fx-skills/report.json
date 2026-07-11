@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-11T06:37:05.223Z",
+  "builtAt": "2026-07-11T06:51:59.627Z",
   "bundles2": "F:/Steam/steamapps/common/Path of Exile 2/Bundles2",
   "gems": {
     "total": 407,
@@ -90,8 +90,24 @@
       "chaos_ritualofpower"
     ]
   },
+  "assets": {
+    "totalUrls": 494,
+    "downloaded": 46,
+    "skipped": 448,
+    "failed": 0,
+    "failSample": [],
+    "fileCount": 494,
+    "totalSize": "5.76 MB"
+  },
+  "validation": {
+    "checked": 683,
+    "ok": 683,
+    "bad": 0,
+    "errors": []
+  },
   "output": {
-    "fx-skills.json": "107.9 KB",
-    "fx-gem-details.json": "5444.3 KB"
+    "fx-skills.json": "99.3 KB",
+    "fx-gem-details.json": "5415.4 KB",
+    "fx-assets/": "494 文件 / 5.76 MB"
   }
 }

@@ -8,10 +8,18 @@
  *      （排除 monsters_effects / ground_effects*）；
  *   4) 匹配：norm(目录) 直接命中 norm(slug|三语名) → PREFIXES 前缀剥离
  *      → aliases.mjs 别名 → game.db 兜底；
- *   5) 产出：
+ *   5) 素材本地化：下载全部唯一 icon / hoverBg 到 resources/fx-assets/，
+ *      JSON 的 icon / hoverBg 由 CDN URL 改写为本地文件名（运行时不再访问 poe2db）；
+ *   6) 校验：断言两个 JSON 的每个 icon / hoverBg 均为纯文件名且对应文件存在非空；
+ *   7) 产出：
  *        resources/fx-skills.json       —— 目录 → 宝石（含 gemId/icon/color/三语名）
  *        resources/fx-gem-details.json  —— gemId → 三语 tooltip
- *        pipeline/build-fx-skills/report.json —— 匹配率 / 解析成功率 / 体积 / 失败清单
+ *        resources/fx-assets/           —— 技能图标与悬浮底图（webp）
+ *        pipeline/build-fx-skills/report.json —— 匹配率 / 解析成功率 / 素材统计 / 失败清单
+ *
+ * 素材文件名契约（与应用侧同事共用，不可擅改）：
+ *   文件名 = CDN URL path 的 basename 全小写（如 rangerlightningarrow.webp）；
+ *   若不同 URL 撞同名 → <url sha1 前 8 位>_<basename>。
  *
  * 用法：
  *   node pipeline/build-fx-skills/index.mjs [Bundles2 目录]
@@ -20,12 +28,13 @@
  * author: wangjie
  */
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import { existsSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DIR_TO_GEM, COMMON_DIRS } from './aliases.mjs'
-import { fetchText, pool } from './http.mjs'
+import { fetchBinary, fetchText, pool } from './http.mjs'
 import { parseGemList } from './parse-list.mjs'
 import { parseGemTooltip } from './parse-detail.mjs'
 
@@ -33,6 +42,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, 'resources/game.db')
 const OUT_SKILLS = resolve(ROOT, 'resources/fx-skills.json')
 const OUT_DETAILS = resolve(ROOT, 'resources/fx-gem-details.json')
+const ASSETS_DIR = resolve(ROOT, 'resources/fx-assets')
 const REPORT = resolve(ROOT, 'pipeline/build-fx-skills/report.json')
 const SIDECAR = resolve(ROOT, 'resources/bin/pot-bundle.exe')
 
@@ -351,9 +361,123 @@ async function main() {
   }
   skills.sort((a, b) => a.dir.localeCompare(b.dir))
 
-  // 5) 写出
+  // 5) 素材本地化：下载全部 icon / hoverBg 到 fx-assets/，字段改写为本地文件名
+  if (!existsSync(ASSETS_DIR)) mkdirSync(ASSETS_DIR, { recursive: true })
+
+  // 5.1 收集全部唯一素材 URL（skills.icon + details.icon + details.hoverBg）
+  const assetUrls = new Set()
+  for (const s of skills) if (s.icon) assetUrls.add(s.icon)
+  for (const id in details) {
+    const d = details[id]
+    if (d.icon) assetUrls.add(d.icon)
+    if (d.hoverBg) assetUrls.add(d.hoverBg)
+  }
+
+  // 5.2 URL → 本地文件名：basename 全小写；同名不同 URL 冲突时加 sha1 前 8 位前缀去重
+  const byBasename = new Map()
+  for (const u of assetUrls) {
+    const bn = u.split('/').pop().toLowerCase()
+    if (!byBasename.has(bn)) byBasename.set(bn, [])
+    byBasename.get(bn).push(u)
+  }
+  const urlToFile = new Map()
+  for (const [bn, us] of byBasename) {
+    if (us.length === 1) {
+      urlToFile.set(us[0], bn)
+    } else {
+      for (const u of us) {
+        const h = createHash('sha1').update(u).digest('hex').slice(0, 8)
+        urlToFile.set(u, `${h}_${bn}`)
+      }
+    }
+  }
+
+  // 5.3 下载（幂等：目标已存在且非空则跳过）；失败重试用尽后剔除该 URL 的映射，字段回退省略
+  console.log(`本地化素材（${assetUrls.size} 个唯一 URL）…`)
+  let dlOk = 0
+  let dlSkip = 0
+  const dlFail = [] // {url, file, error}
+  await pool([...assetUrls], async (url) => {
+    const file = urlToFile.get(url)
+    const target = resolve(ASSETS_DIR, file)
+    if (existsSync(target) && statSync(target).size > 0) {
+      dlSkip++
+      return
+    }
+    try {
+      const { buffer } = await fetchBinary(url)
+      writeFileSync(target, buffer)
+      dlOk++
+    } catch (e) {
+      dlFail.push({ url, file, error: e.message })
+      urlToFile.delete(url) // 无本地文件：该字段本轮回退为省略
+    }
+  })
+  console.log(`素材：下载 ${dlOk} / 跳过 ${dlSkip} / 失败 ${dlFail.length}`)
+
+  // 5.4 改写 JSON 字段：URL → 本地文件名；映射缺失（下载失败）则删字段
+  const localize = (obj, key) => {
+    const f = urlToFile.get(obj[key])
+    if (f) obj[key] = f
+    else delete obj[key]
+  }
+  for (const s of skills) if (s.icon) localize(s, 'icon')
+  for (const id in details) {
+    const d = details[id]
+    if (d.icon) localize(d, 'icon')
+    if (d.hoverBg) localize(d, 'hoverBg')
+  }
+
+  // fx-assets 目录总体积与文件数
+  let assetBytes = 0
+  let assetFiles = 0
+  for (const name of readdirSync(ASSETS_DIR)) {
+    const st = statSync(resolve(ASSETS_DIR, name))
+    if (st.isFile()) {
+      assetBytes += st.size
+      assetFiles++
+    }
+  }
+
+  // 6) 写出
   writeFileSync(OUT_SKILLS, JSON.stringify(skills, null, 2) + '\n')
   writeFileSync(OUT_DETAILS, JSON.stringify(details, null, 2) + '\n')
+
+  // 6.1 校验：重读两个 JSON，断言每个 icon / hoverBg 均为纯文件名且文件存在非空
+  console.log('校验素材引用 …')
+  const vErrors = []
+  let vChecked = 0
+  const checkRef = (val, where) => {
+    vChecked++
+    if (typeof val !== 'string' || val.includes('/') || val.includes(':')) {
+      vErrors.push(`${where}: 非文件名 → ${val}`)
+      return
+    }
+    const p = resolve(ASSETS_DIR, val)
+    if (!existsSync(p) || statSync(p).size === 0) {
+      vErrors.push(`${where}: 文件缺失或为空 → ${val}`)
+    }
+  }
+  const chkSkills = JSON.parse(readFileSync(OUT_SKILLS, 'utf8'))
+  const chkDetails = JSON.parse(readFileSync(OUT_DETAILS, 'utf8'))
+  for (const s of chkSkills) if (s.icon) checkRef(s.icon, `skill ${s.dir}.icon`)
+  for (const id in chkDetails) {
+    const d = chkDetails[id]
+    if (d.icon) checkRef(d.icon, `gem ${id}.icon`)
+    if (d.hoverBg) checkRef(d.hoverBg, `gem ${id}.hoverBg`)
+  }
+  const validation = {
+    checked: vChecked,
+    ok: vChecked - vErrors.length,
+    bad: vErrors.length,
+    errors: vErrors.slice(0, 20)
+  }
+  if (vErrors.length) {
+    console.error(`❌ 素材校验失败 ${vErrors.length} 处：`)
+    for (const e of vErrors.slice(0, 20)) console.error('   ' + e)
+  } else {
+    console.log(`✅ 素材校验通过：${vChecked} 个引用全部为本地文件且非空`)
+  }
 
   const matched = dirs.length - unmatched.length
   const detailTotal = gems.length * LANGS.length
@@ -385,9 +509,20 @@ async function main() {
       unmatchedCount: unmatched.length,
       unmatchedSample: unmatched.slice(0, 60)
     },
+    assets: {
+      totalUrls: assetUrls.size,
+      downloaded: dlOk,
+      skipped: dlSkip,
+      failed: dlFail.length,
+      failSample: dlFail.slice(0, 20),
+      fileCount: assetFiles,
+      totalSize: `${(assetBytes / 1024 / 1024).toFixed(2)} MB`
+    },
+    validation,
     output: {
       'fx-skills.json': sizeKB(OUT_SKILLS),
-      'fx-gem-details.json': sizeKB(OUT_DETAILS)
+      'fx-gem-details.json': sizeKB(OUT_DETAILS),
+      'fx-assets/': `${assetFiles} 文件 / ${(assetBytes / 1024 / 1024).toFixed(2)} MB`
     }
   }
   writeFileSync(REPORT, JSON.stringify(report, null, 2) + '\n')
@@ -402,8 +537,17 @@ async function main() {
     `  direct ${via.direct} / strip ${via.strip} / alias ${via.alias} / flat ${via.flat} / gamedb ${via.gamedb}`
   )
   console.log(`常用标注: ${report.dirs.commonCount}，未匹配: ${unmatched.length}`)
+  console.log(
+    `素材: 唯一 ${assetUrls.size} / 下载 ${dlOk} / 跳过 ${dlSkip} / 失败 ${dlFail.length}` +
+      `；fx-assets ${assetFiles} 文件 ${(assetBytes / 1024 / 1024).toFixed(2)} MB`
+  )
+  console.log(
+    `校验: ${validation.ok}/${validation.checked} 通过` +
+      (validation.bad ? `，${validation.bad} 处失败` : '')
+  )
   console.log(`产出: ${OUT_SKILLS} (${report.output['fx-skills.json']})`)
   console.log(`产出: ${OUT_DETAILS} (${report.output['fx-gem-details.json']})`)
+  console.log(`产出: ${ASSETS_DIR} (${report.output['fx-assets/']})`)
   console.log(`报告: ${REPORT}`)
 }
 

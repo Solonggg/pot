@@ -93,7 +93,7 @@ export interface FxSkillEntry {
   common: boolean
   /** 关联宝石 id（poe2db 页面标识），用于取 fx-gem-details.json 详情。 */
   gemId?: string
-  /** 技能图标 URL（poe2db CDN 的 webp，如 https://cdn.poe2db.tw/...）。 */
+  /** 技能图标：本地素材文件名（resources/fx-assets/，全小写 webp），经 pot-icon://r/ 加载。 */
   icon?: string
   /** 宝石主色（poe2db 分类：红/绿/蓝对应力/敏/智）。 */
   color?: 'red' | 'green' | 'blue'
@@ -125,8 +125,9 @@ export interface GemTooltip {
 
 /** 单个宝石详情：图标 + 悬浮艺术底图 + 主色 + 三语文案（en 必备，cn/tw 可缺省回退 en）。 */
 export interface FxGemDetail {
+  /** 宝石图标：本地素材文件名（resources/fx-assets/），经 pot-icon://r/ 加载。 */
   icon: string
-  /** 悬浮时淡淡衬在右上的艺术图 URL（poe2db CDN）。 */
+  /** 悬浮时淡淡衬在右上的艺术图：本地素材文件名（resources/fx-assets/）。 */
   hoverBg?: string
   color: 'red' | 'green' | 'blue'
   en: GemTooltip

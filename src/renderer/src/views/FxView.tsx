@@ -13,7 +13,7 @@ import { GemTooltip } from '../components/GemTooltip'
 import { useGamePatch } from './useGamePatch'
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
-import { iconSrc } from '../lib/icon'
+import { fxAssetSrc } from '../lib/icon'
 
 /** 大类开关顺序（地面特效注明保留致命地板）。 */
 const CATEGORY_KEYS: FxCategoryKey[] = [
@@ -146,6 +146,9 @@ export function FxView({
     persist(cats, skillDirs, next)
   }
 
+  // 仅展示已对齐（有 gemId）的技能：未对齐目录暂不展示，数据仍完整保留在 fx-skills.json，不做删除。
+  const aligned = useMemo(() => skills.filter((s) => s.gemId), [skills])
+
   // 搜索 + 分段过滤叠加；纯按显示名排序（收藏不置顶，避免点星时单元格跳位，看收藏组用「收藏」chip）。
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -162,9 +165,9 @@ export function FxView({
         (s.nameTw ?? '').toLowerCase().includes(q)
       )
     }
-    const list = skills.filter(match)
+    const list = aligned.filter(match)
     return list.sort((a, b) => skillLabel(a, lang).localeCompare(skillLabel(b, lang)))
-  }, [skills, query, filterMode, skillDirs, favs, lang])
+  }, [aligned, query, filterMode, skillDirs, favs, lang])
 
   // 全选：把当前筛选可见项全部并入已选。
   const selectAllVisible = (): void => {
@@ -254,7 +257,7 @@ export function FxView({
           <span className="gp-status-line">
             {t('fxView.skills.stats', {
               shown: filtered.length,
-              total: skills.length,
+              total: aligned.length,
               n: skillDirs.length
             })}
           </span>
@@ -315,7 +318,7 @@ export function FxView({
                 onChange={() => toggleSkill(s.dir)}
               />
               {s.icon ? (
-                <img className="fx-skill-icon" src={iconSrc(s.icon)} alt="" loading="lazy" />
+                <img className="fx-skill-icon" src={fxAssetSrc(s.icon)} alt="" loading="lazy" />
               ) : (
                 <span className="fx-skill-icon fx-skill-icon-empty" />
               )}

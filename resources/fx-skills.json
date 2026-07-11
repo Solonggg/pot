@@ -23,7 +23,7 @@
     "nameCn": "先祖战吼",
     "common": false,
     "gemId": "Ancestral_Cry",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WarriorAncestralCry.webp",
+    "icon": "warriorancestralcry.webp",
     "color": "red"
   },
   {
@@ -38,7 +38,7 @@
     "nameCn": "电弧",
     "common": true,
     "gemId": "Arc",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressArc.webp",
+    "icon": "sorceressarc.webp",
     "color": "blue"
   },
   {
@@ -48,7 +48,7 @@
     "nameCn": "电弧",
     "common": false,
     "gemId": "Arc",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressArc.webp",
+    "icon": "sorceressarc.webp",
     "color": "blue"
   },
   {
@@ -58,7 +58,7 @@
     "nameCn": "电弧",
     "common": false,
     "gemId": "Arc",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressArc.webp",
+    "icon": "sorceressarc.webp",
     "color": "blue"
   },
   {
@@ -68,7 +68,7 @@
     "nameCn": "电弧",
     "common": false,
     "gemId": "Arc",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressArc.webp",
+    "icon": "sorceressarc.webp",
     "color": "blue"
   },
   {
@@ -153,7 +153,7 @@
     "nameCn": "抗争战旗",
     "common": true,
     "gemId": "Defiance_Banner",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DefianceBannerSkill.webp"
+    "icon": "defiancebannerskill.webp"
   },
   {
     "dir": "metadata/effects/spells/barrage",
@@ -162,7 +162,7 @@
     "nameCn": "弹幕",
     "common": true,
     "gemId": "Barrage",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerBarrageSkill.webp",
+    "icon": "rangerbarrageskill.webp",
     "color": "green"
   },
   {
@@ -172,7 +172,7 @@
     "nameCn": "弹幕",
     "common": false,
     "gemId": "Barrage",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerBarrageSkill.webp",
+    "icon": "rangerbarrageskill.webp",
     "color": "green"
   },
   {
@@ -247,7 +247,7 @@
     "nameCn": "生命残片",
     "common": false,
     "gemId": "Life_Remnants",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BloodChannel.webp"
+    "icon": "bloodchannel.webp"
   },
   {
     "dir": "metadata/effects/spells/blood_price_wand",
@@ -266,7 +266,7 @@
     "nameCn": "赤炼收割",
     "common": false,
     "gemId": "Reap",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ReapWeaponSkill.webp",
+    "icon": "reapweaponskill.webp",
     "color": "blue"
   },
   {
@@ -331,7 +331,7 @@
     "nameCn": "弹幕",
     "common": true,
     "gemId": "Barrage",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerBarrageSkill.webp",
+    "icon": "rangerbarrageskill.webp",
     "color": "green"
   },
   {
@@ -341,7 +341,7 @@
     "nameCn": "爆破箭",
     "common": true,
     "gemId": "Detonating_Arrow",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerDetonatingArrowSkill.webp",
+    "icon": "rangerdetonatingarrowskill.webp",
     "color": "green"
   },
   {
@@ -351,7 +351,7 @@
     "nameCn": "电殛箭",
     "common": false,
     "gemId": "Electrocuting_Arrow",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerElectrocutingRodSkill.webp",
+    "icon": "rangerelectrocutingrodskill.webp",
     "color": "green"
   },
   {
@@ -361,7 +361,7 @@
     "nameCn": "冻结齐射",
     "common": false,
     "gemId": "Freezing_Salvo",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerFreezingSalvoSkill.webp",
+    "icon": "rangerfreezingsalvoskill.webp",
     "color": "green"
   },
   {
@@ -371,7 +371,7 @@
     "nameCn": "瓦斯之箭",
     "common": false,
     "gemId": "Gas_Arrow",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerGasCloudSkill.webp",
+    "icon": "rangergascloudskill.webp",
     "color": "green"
   },
   {
@@ -381,7 +381,7 @@
     "nameCn": "冰霜射击",
     "common": true,
     "gemId": "Ice_Shot",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerIceShot.webp",
+    "icon": "rangericeshot.webp",
     "color": "green"
   },
   {
@@ -391,7 +391,7 @@
     "nameCn": "闪电箭矢",
     "common": true,
     "gemId": "Lightning_Arrow",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerLightningArrow.webp",
+    "icon": "rangerlightningarrow.webp",
     "color": "green"
   },
   {
@@ -401,7 +401,7 @@
     "nameCn": "引雷针",
     "common": false,
     "gemId": "Lightning_Rod",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerLightningRodRainSkill.webp",
+    "icon": "rangerlightningrodrainskill.webp",
     "color": "green"
   },
   {
@@ -411,7 +411,7 @@
     "nameCn": "磁性齐射",
     "common": false,
     "gemId": "Magnetic_Salvo",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerMagneticSalvo.webp",
+    "icon": "rangermagneticsalvo.webp",
     "color": "green"
   },
   {
@@ -426,7 +426,7 @@
     "nameCn": "毒爆箭",
     "common": false,
     "gemId": "Poisonburst_Arrow",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerPoisonBurstArrow.webp",
+    "icon": "rangerpoisonburstarrow.webp",
     "color": "green"
   },
   {
@@ -436,7 +436,7 @@
     "nameCn": "箭雨",
     "common": true,
     "gemId": "Rain_of_Arrows",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerRainOfArrowsSkill.webp",
+    "icon": "rangerrainofarrowsskill.webp",
     "color": "green"
   },
   {
@@ -446,7 +446,7 @@
     "nameCn": "电光散射",
     "common": false,
     "gemId": "Galvanic_Shards",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BurstShotStormblast.webp"
+    "icon": "burstshotstormblast.webp"
   },
   {
     "dir": "metadata/effects/spells/bow_snipe",
@@ -455,7 +455,7 @@
     "nameCn": "狙击",
     "common": true,
     "gemId": "Snipe",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerSnipeShotArrow.webp",
+    "icon": "rangersnipeshotarrow.webp",
     "color": "green"
   },
   {
@@ -465,7 +465,7 @@
     "nameCn": "螺旋齐射",
     "common": false,
     "gemId": "Spiral_Volley",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerSpiralVolleySkill.webp",
+    "icon": "rangerspiralvolleyskill.webp",
     "color": "green"
   },
   {
@@ -475,7 +475,7 @@
     "nameCn": "龙卷射击",
     "common": true,
     "gemId": "Tornado_Shot",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerTornadoShotSkill.webp",
+    "icon": "rangertornadoshotskill.webp",
     "color": "green"
   },
   {
@@ -490,7 +490,7 @@
     "nameCn": "毒性领域",
     "common": false,
     "gemId": "Toxic_Domain",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerToxicDomain.webp",
+    "icon": "rangertoxicdomain.webp",
     "color": "green"
   },
   {
@@ -550,7 +550,7 @@
     "nameCn": "混沌箭",
     "common": false,
     "gemId": "Chaos_Bolt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ChaosBoltWeaponSkill.webp",
+    "icon": "chaosboltweaponskill.webp",
     "color": "blue"
   },
   {
@@ -560,7 +560,7 @@
     "nameCn": "瘟疫",
     "common": true,
     "gemId": "Contagion",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchContagion.webp",
+    "icon": "witchcontagion.webp",
     "color": "blue"
   },
   {
@@ -570,7 +570,7 @@
     "nameCn": "黑暗塑像",
     "common": false,
     "gemId": "Dark_Effigy",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchDarkEffigy.webp",
+    "icon": "witchdarkeffigy.webp",
     "color": "blue"
   },
   {
@@ -585,7 +585,7 @@
     "nameCn": "精华吸取",
     "common": true,
     "gemId": "Essence_Drain",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchEssenceDrain.webp",
+    "icon": "witchessencedrain.webp",
     "color": "blue"
   },
   {
@@ -605,7 +605,7 @@
     "nameCn": "魔蛊爆炸",
     "common": true,
     "gemId": "Hexblast",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchHexBlast.webp",
+    "icon": "witchhexblast.webp",
     "color": "blue"
   },
   {
@@ -620,7 +620,7 @@
     "nameCn": "裂魂术",
     "common": true,
     "gemId": "Soulrend",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/Soulrend.webp",
+    "icon": "soulrend.webp",
     "color": "blue"
   },
   {
@@ -690,7 +690,7 @@
     "nameCn": "极地装甲",
     "common": false,
     "gemId": "Arctic_Armour",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressArcticArmour.webp",
+    "icon": "sorceressarcticarmour.webp",
     "color": "blue"
   },
   {
@@ -700,7 +700,7 @@
     "nameCn": "彗星落",
     "common": true,
     "gemId": "Comet",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressComet.webp",
+    "icon": "sorceresscomet.webp",
     "color": "blue"
   },
   {
@@ -715,7 +715,7 @@
     "nameCn": "凛冬之眼",
     "common": true,
     "gemId": "Eye_of_Winter",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressEyeofWinter.webp",
+    "icon": "sorceresseyeofwinter.webp",
     "color": "blue"
   },
   {
@@ -725,7 +725,7 @@
     "nameCn": "冰屑",
     "common": false,
     "gemId": "Ice_Shards",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RapidShotPermafrost.webp"
+    "icon": "rapidshotpermafrost.webp"
   },
   {
     "dir": "metadata/effects/spells/cold_frost_bolt",
@@ -734,7 +734,7 @@
     "nameCn": "寒冰弹",
     "common": true,
     "gemId": "Frostbolt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFrostbolt.webp",
+    "icon": "sorceressfrostbolt.webp",
     "color": "blue"
   },
   {
@@ -744,7 +744,7 @@
     "nameCn": "寒冰弹",
     "common": true,
     "gemId": "Frostbolt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFrostbolt.webp",
+    "icon": "sorceressfrostbolt.webp",
     "color": "blue"
   },
   {
@@ -754,7 +754,7 @@
     "nameCn": "寒霜爆",
     "common": true,
     "gemId": "Frost_Bomb",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFrostBomb.webp",
+    "icon": "sorceressfrostbomb.webp",
     "color": "blue"
   },
   {
@@ -764,7 +764,7 @@
     "nameCn": "冰霜飞镖",
     "common": false,
     "gemId": "Frost_Darts",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/FrostDartsSkillIcon.webp",
+    "icon": "frostdartsskillicon.webp",
     "color": "blue"
   },
   {
@@ -774,7 +774,7 @@
     "nameCn": "冰墙",
     "common": false,
     "gemId": "Frost_Wall",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFrostWall.webp",
+    "icon": "sorceressfrostwall.webp",
     "color": "blue"
   },
   {
@@ -789,7 +789,7 @@
     "nameCn": "寒冰之捷",
     "common": false,
     "gemId": "Herald_of_Ice",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HeraldOfIceSkill.webp"
+    "icon": "heraldoficeskill.webp"
   },
   {
     "dir": "metadata/effects/spells/cold_icenova",
@@ -798,7 +798,7 @@
     "nameCn": "冰霜新星",
     "common": true,
     "gemId": "Ice_Nova",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressIceNova.webp",
+    "icon": "sorceressicenova.webp",
     "color": "blue"
   },
   {
@@ -808,7 +808,7 @@
     "nameCn": "激变",
     "common": false,
     "gemId": "Snap",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressColdSnap.webp",
+    "icon": "sorceresscoldsnap.webp",
     "color": "blue"
   },
   {
@@ -828,7 +828,7 @@
     "nameCn": "瘟疫",
     "common": true,
     "gemId": "Contagion",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchContagion.webp",
+    "icon": "witchcontagion.webp",
     "color": "blue"
   },
   {
@@ -848,7 +848,7 @@
     "nameCn": "爆灵术",
     "common": false,
     "gemId": "Detonate_Dead",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchDetonateDead.webp",
+    "icon": "witchdetonatedead.webp",
     "color": "blue"
   },
   {
@@ -888,7 +888,7 @@
     "nameCn": "贯甲弹药",
     "common": false,
     "gemId": "Armour_Piercing_Rounds",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RapidShotPhysical.webp"
+    "icon": "rapidshotphysical.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_ballistas",
@@ -907,7 +907,7 @@
     "nameCn": "集束榴弹",
     "common": false,
     "gemId": "Cluster_Grenade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MercClusterGrenade.webp"
+    "icon": "mercclustergrenade.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_emergencyreload",
@@ -916,7 +916,7 @@
     "nameCn": "紧急装填",
     "common": false,
     "gemId": "Emergency_Reload",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MercEmergencyReload.webp"
+    "icon": "mercemergencyreload.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_explosivegrenade",
@@ -925,7 +925,7 @@
     "nameCn": "高爆榴弹",
     "common": false,
     "gemId": "Explosive_Grenade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ExplosiveGrenade.webp"
+    "icon": "explosivegrenade.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_incendiary",
@@ -934,7 +934,7 @@
     "nameCn": "燃烧射击",
     "common": false,
     "gemId": "Incendiary_Shot",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BurstShotIncendiary.webp"
+    "icon": "burstshotincendiary.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_oilgrenade",
@@ -943,7 +943,7 @@
     "nameCn": "黏油榴弹",
     "common": false,
     "gemId": "Oil_Grenade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/OilGrenade.webp"
+    "icon": "oilgrenade.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_permafrost",
@@ -952,7 +952,7 @@
     "nameCn": "永冻弩箭",
     "common": false,
     "gemId": "Permafrost_Bolts",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BurstShotPermafrost.webp"
+    "icon": "burstshotpermafrost.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_ripwire_ballista",
@@ -966,7 +966,7 @@
     "nameCn": "电涌榴弹",
     "common": false,
     "gemId": "Voltaic_Grenade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ShockGrenade.webp"
+    "icon": "shockgrenade.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_stormblast",
@@ -975,7 +975,7 @@
     "nameCn": "轰雷弩箭",
     "common": false,
     "gemId": "Stormblast_Bolts",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SiegeCascadeStormblast.webp"
+    "icon": "siegecascadestormblast.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_stungrenade",
@@ -984,7 +984,7 @@
     "nameCn": "闪光榴弹",
     "common": false,
     "gemId": "Flash_Grenade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/FlashbangGrenade.webp"
+    "icon": "flashbanggrenade.webp"
   },
   {
     "dir": "metadata/effects/spells/crossbow_toxic_grenade",
@@ -993,7 +993,7 @@
     "nameCn": "瓦斯榴弹",
     "common": false,
     "gemId": "Gas_Grenade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ToxicGrenade.webp"
+    "icon": "toxicgrenade.webp"
   },
   {
     "dir": "metadata/effects/spells/crystal_bloom",
@@ -1002,7 +1002,7 @@
     "nameCn": "午夜天顶",
     "common": false,
     "gemId": "Midnight_Zenith",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/NattblomSkillIcon.webp"
+    "icon": "nattblomskillicon.webp"
   },
   {
     "dir": "metadata/effects/spells/curse_aura",
@@ -1071,7 +1071,7 @@
     "nameCn": "爆灵术",
     "common": false,
     "gemId": "Detonate_Dead",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchDetonateDead.webp",
+    "icon": "witchdetonatedead.webp",
     "color": "blue"
   },
   {
@@ -1131,7 +1131,7 @@
     "nameCn": "重殴",
     "common": false,
     "gemId": "Maul",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidBearMaul.webp"
+    "icon": "druidbearmaul.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_crystalrain",
@@ -1145,7 +1145,7 @@
     "nameCn": "重殴",
     "common": false,
     "gemId": "Maul",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidBearMaul.webp"
+    "icon": "druidbearmaul.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_mountain_fury",
@@ -1154,7 +1154,7 @@
     "nameCn": "山岳之怒",
     "common": false,
     "gemId": "Fury_of_the_Mountain",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidFuryoftheMountain.webp"
+    "icon": "druidfuryofthemountain.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_primalavatar",
@@ -1168,7 +1168,7 @@
     "nameCn": "横冲直撞",
     "common": false,
     "gemId": "Rampage",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidBearRampage.webp"
+    "icon": "druidbearrampage.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_shapeshifting",
@@ -1182,7 +1182,7 @@
     "nameCn": "法术图腾",
     "common": false,
     "gemId": "Spell_Totem",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidSpellTotem.webp"
+    "icon": "druidspelltotem.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_tornado",
@@ -1191,7 +1191,7 @@
     "nameCn": "龙卷旋风",
     "common": false,
     "gemId": "Tornado",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidTornado.webp"
+    "icon": "druidtornado.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_vines",
@@ -1200,7 +1200,7 @@
     "nameCn": "鞭笞藤蔓",
     "common": false,
     "gemId": "Thrashing_Vines",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidAwakenedForest.webp"
+    "icon": "druidawakenedforest.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_volcano",
@@ -1209,7 +1209,7 @@
     "nameCn": "火山",
     "common": false,
     "gemId": "Volcano",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidVolcano.webp"
+    "icon": "druidvolcano.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_walkingcalamity",
@@ -1218,7 +1218,7 @@
     "nameCn": "灾厄行者",
     "common": false,
     "gemId": "Walking_Calamity",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidWalkingCalamity.webp"
+    "icon": "druidwalkingcalamity.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_wolfcompanion",
@@ -1227,7 +1227,7 @@
     "nameCn": "狼群",
     "common": false,
     "gemId": "Wolf_Pack",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidSummonWolf.webp"
+    "icon": "druidsummonwolf.webp"
   },
   {
     "dir": "metadata/effects/spells/druid_wolfhowl",
@@ -1236,7 +1236,7 @@
     "nameCn": "极地战嚎",
     "common": false,
     "gemId": "Arctic_Howl",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidTundraHunter.webp"
+    "icon": "druidtundrahunter.webp"
   },
   {
     "dir": "metadata/effects/spells/dualstrike",
@@ -1375,7 +1375,7 @@
     "nameCn": "血肉盛宴",
     "common": false,
     "gemId": "Feast_of_Flesh",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WeaponFeastofFlesh.webp",
+    "icon": "weaponfeastofflesh.webp",
     "color": "blue"
   },
   {
@@ -1400,7 +1400,7 @@
     "nameCn": "火球",
     "common": true,
     "gemId": "Fireball",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressGreaterFireball.webp",
+    "icon": "sorceressgreaterfireball.webp",
     "color": "blue"
   },
   {
@@ -1410,7 +1410,7 @@
     "nameCn": "火焰弹",
     "common": false,
     "gemId": "Firebolt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/FireballSkillStaff.webp",
+    "icon": "fireballskillstaff.webp",
     "color": "blue"
   },
   {
@@ -1420,7 +1420,7 @@
     "nameCn": "烈炎风暴",
     "common": true,
     "gemId": "Firestorm",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchFirestorm.webp",
+    "icon": "witchfirestorm.webp",
     "color": "blue"
   },
   {
@@ -1430,7 +1430,7 @@
     "nameCn": "烈焰爆破",
     "common": false,
     "gemId": "Flameblast",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFlameblast.webp",
+    "icon": "sorceressflameblast.webp",
     "color": "blue"
   },
   {
@@ -1440,7 +1440,7 @@
     "nameCn": "烈焰之墙",
     "common": true,
     "gemId": "Flame_Wall",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFlameWall.webp",
+    "icon": "sorceressflamewall.webp",
     "color": "blue"
   },
   {
@@ -1450,7 +1450,7 @@
     "nameCn": "灰烬之捷",
     "common": false,
     "gemId": "Herald_of_Ash",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HeraldOfAshSkill.webp",
+    "icon": "heraldofashskill.webp",
     "color": "red"
   },
   {
@@ -1460,7 +1460,7 @@
     "nameCn": "烧毁",
     "common": true,
     "gemId": "Incinerate",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressIncinerate.webp",
+    "icon": "sorceressincinerate.webp",
     "color": "blue"
   },
   {
@@ -1470,7 +1470,7 @@
     "nameCn": "活动炸弹",
     "common": false,
     "gemId": "Living_Bomb",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/LivingBombWeaponSkill.webp",
+    "icon": "livingbombweaponskill.webp",
     "color": "blue"
   },
   {
@@ -1485,7 +1485,7 @@
     "nameCn": "熔岩奔涌",
     "common": true,
     "gemId": "Rolling_Magma",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidRollingMagma.webp"
+    "icon": "druidrollingmagma.webp"
   },
   {
     "dir": "metadata/effects/spells/fire_solar_orb",
@@ -1494,7 +1494,7 @@
     "nameCn": "日曜球",
     "common": true,
     "gemId": "Solar_Orb",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressSolarOrb.webp",
+    "icon": "sorceresssolarorb.webp",
     "color": "blue"
   },
   {
@@ -1509,7 +1509,7 @@
     "nameCn": "灵体火球",
     "common": false,
     "gemId": "Volatile_Dead",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/VolatileDeadWeaponSkill.webp",
+    "icon": "volatiledeadweaponskill.webp",
     "color": "blue"
   },
   {
@@ -1529,7 +1529,7 @@
     "nameCn": "火球",
     "common": true,
     "gemId": "Fireball",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressGreaterFireball.webp",
+    "icon": "sorceressgreaterfireball.webp",
     "color": "blue"
   },
   {
@@ -1554,7 +1554,7 @@
     "nameCn": "烈炎风暴",
     "common": true,
     "gemId": "Firestorm",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchFirestorm.webp",
+    "icon": "witchfirestorm.webp",
     "color": "blue"
   },
   {
@@ -1574,7 +1574,7 @@
     "nameCn": "烈焰之墙",
     "common": true,
     "gemId": "Flame_Wall",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFlameWall.webp",
+    "icon": "sorceressflamewall.webp",
     "color": "blue"
   },
   {
@@ -1604,7 +1604,7 @@
     "nameCn": "闪现打击",
     "common": false,
     "gemId": "Flicker_Strike",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkFlickerStrikeTeleport.webp"
+    "icon": "monkflickerstriketeleport.webp"
   },
   {
     "dir": "metadata/effects/spells/flurry",
@@ -1643,7 +1643,7 @@
     "nameCn": "寒冰弹",
     "common": false,
     "gemId": "Frostbolt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFrostbolt.webp",
+    "icon": "sorceressfrostbolt.webp",
     "color": "blue"
   },
   {
@@ -1653,7 +1653,7 @@
     "nameCn": "寒霜爆",
     "common": true,
     "gemId": "Frost_Bomb",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFrostBomb.webp",
+    "icon": "sorceressfrostbomb.webp",
     "color": "blue"
   },
   {
@@ -1668,7 +1668,7 @@
     "nameCn": "冰墙",
     "common": false,
     "gemId": "Frost_Wall",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressFrostWall.webp",
+    "icon": "sorceressfrostwall.webp",
     "color": "blue"
   },
   {
@@ -1713,7 +1713,7 @@
     "nameCn": "冰川之刺",
     "common": true,
     "gemId": "Glacial_Cascade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkGlacialCascade.webp"
+    "icon": "monkglacialcascade.webp"
   },
   {
     "dir": "metadata/effects/spells/grd_zones",
@@ -1737,7 +1737,7 @@
     "nameCn": "七伤破",
     "common": true,
     "gemId": "Boneshatter",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteBoneshatter.webp",
+    "icon": "bruteboneshatter.webp",
     "color": "red"
   },
   {
@@ -1822,7 +1822,7 @@
     "nameCn": "冰风暴",
     "common": true,
     "gemId": "Icestorm",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/IceStormSkillStaff.webp",
+    "icon": "icestormskillstaff.webp",
     "color": "blue"
   },
   {
@@ -1832,7 +1832,7 @@
     "nameCn": "幽寒打",
     "common": false,
     "gemId": "Ice_Strike",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkComboAttack.webp"
+    "icon": "monkcomboattack.webp"
   },
   {
     "dir": "metadata/effects/spells/ice_whip",
@@ -1876,7 +1876,7 @@
     "nameCn": "冰霜新星",
     "common": false,
     "gemId": "Ice_Nova",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressIceNova.webp",
+    "icon": "sorceressicenova.webp",
     "color": "blue"
   },
   {
@@ -1886,7 +1886,7 @@
     "nameCn": "冰霜新星",
     "common": false,
     "gemId": "Ice_Nova",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressIceNova.webp",
+    "icon": "sorceressicenova.webp",
     "color": "blue"
   },
   {
@@ -1928,7 +1928,7 @@
     "nameCn": "烧毁",
     "common": false,
     "gemId": "Incinerate",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressIncinerate.webp",
+    "icon": "sorceressincinerate.webp",
     "color": "blue"
   },
   {
@@ -1958,7 +1958,7 @@
     "nameCn": "走火入魔",
     "common": false,
     "gemId": "Demon_Form",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchTransformDemon.webp"
+    "icon": "witchtransformdemon.webp"
   },
   {
     "dir": "metadata/effects/spells/inner_fire_player",
@@ -2002,7 +2002,7 @@
     "nameCn": "跃击",
     "common": true,
     "gemId": "Leap_Slam",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteLeapSlam.webp",
+    "icon": "bruteleapslam.webp",
     "color": "red"
   },
   {
@@ -2017,7 +2017,7 @@
     "nameCn": "电弧",
     "common": true,
     "gemId": "Arc",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressArc.webp",
+    "icon": "sorceressarc.webp",
     "color": "blue"
   },
   {
@@ -2037,7 +2037,7 @@
     "nameCn": "天雷之珠",
     "common": true,
     "gemId": "Ball_Lightning",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressBallLightning.webp",
+    "icon": "sorceressballlightning.webp",
     "color": "blue"
   },
   {
@@ -2067,7 +2067,7 @@
     "nameCn": "衰颓新星",
     "common": false,
     "gemId": "Enervating_Nova",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/EnervatingNovaWeaponSkill.webp",
+    "icon": "enervatingnovaweaponskill.webp",
     "color": "blue"
   },
   {
@@ -2082,7 +2082,7 @@
     "nameCn": "电流场",
     "common": false,
     "gemId": "Galvanic_Field",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/GalvanicFieldWeaponSkill.webp",
+    "icon": "galvanicfieldweaponskill.webp",
     "color": "blue"
   },
   {
@@ -2092,7 +2092,7 @@
     "nameCn": "闪电之捷",
     "common": false,
     "gemId": "Herald_of_Thunder",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HeraldOfThunderSkill.webp",
+    "icon": "heraldofthunderskill.webp",
     "color": "green"
   },
   {
@@ -2102,7 +2102,7 @@
     "nameCn": "闪电通道",
     "common": false,
     "gemId": "Lightning_Conduit",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressLightningConduit.webp",
+    "icon": "sorceresslightningconduit.webp",
     "color": "blue"
   },
   {
@@ -2112,7 +2112,7 @@
     "nameCn": "闪电传送",
     "common": false,
     "gemId": "Lightning_Warp",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressLightningWarp.webp",
+    "icon": "sorceresslightningwarp.webp",
     "color": "blue"
   },
   {
@@ -2122,7 +2122,7 @@
     "nameCn": "闪电",
     "common": false,
     "gemId": "Lightning_Bolt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/LightningBoltSkillStaff.webp",
+    "icon": "lightningboltskillstaff.webp",
     "color": "blue"
   },
   {
@@ -2132,7 +2132,7 @@
     "nameCn": "魔力风暴",
     "common": false,
     "gemId": "Mana_Tempest",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressManaTempest.webp",
+    "icon": "sorceressmanatempest.webp",
     "color": "blue"
   },
   {
@@ -2142,7 +2142,7 @@
     "nameCn": "风暴漩涡",
     "common": true,
     "gemId": "Orb_of_Storms",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressOrbOfStorms.webp",
+    "icon": "sorceressorbofstorms.webp",
     "color": "blue"
   },
   {
@@ -2152,7 +2152,7 @@
     "nameCn": "风暴漩涡",
     "common": true,
     "gemId": "Orb_of_Storms",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressOrbOfStorms.webp",
+    "icon": "sorceressorbofstorms.webp",
     "color": "blue"
   },
   {
@@ -2162,7 +2162,7 @@
     "nameCn": "威能法印",
     "common": false,
     "gemId": "Sigil_of_Power",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SigilofPowerWeaponSkill.webp",
+    "icon": "sigilofpowerweaponskill.webp",
     "color": "blue"
   },
   {
@@ -2172,7 +2172,7 @@
     "nameCn": "电球",
     "common": true,
     "gemId": "Spark",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressSpark.webp",
+    "icon": "sorceressspark.webp",
     "color": "blue"
   },
   {
@@ -2217,7 +2217,7 @@
     "nameCn": "闪电传送",
     "common": false,
     "gemId": "Lightning_Warp",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressLightningWarp.webp",
+    "icon": "sorceresslightningwarp.webp",
     "color": "blue"
   },
   {
@@ -2232,7 +2232,7 @@
     "nameCn": "完美一击",
     "common": false,
     "gemId": "Perfect_Strike",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BrutePerfectStrike.webp",
+    "icon": "bruteperfectstrike.webp",
     "color": "red"
   },
   {
@@ -2342,7 +2342,7 @@
     "nameCn": "幻影射手",
     "common": false,
     "gemId": "Mirage_Archer",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/LingeringMirageSkill.webp",
+    "icon": "lingeringmirageskill.webp",
     "color": "green"
   },
   {
@@ -2372,7 +2372,7 @@
     "nameCn": "风雷钟",
     "common": false,
     "gemId": "Tempest_Bell",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkTempestBell.webp"
+    "icon": "monktempestbell.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_chargeddash",
@@ -2396,7 +2396,7 @@
     "nameCn": "闪现打击",
     "common": false,
     "gemId": "Flicker_Strike",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkFlickerStrikeTeleport.webp"
+    "icon": "monkflickerstriketeleport.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_freezingbackflip",
@@ -2415,7 +2415,7 @@
     "nameCn": "冰川之刺",
     "common": false,
     "gemId": "Glacial_Cascade",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkGlacialCascade.webp"
+    "icon": "monkglacialcascade.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_hand_of_chayula",
@@ -2424,7 +2424,7 @@
     "nameCn": "夏乌拉之手",
     "common": false,
     "gemId": "Hand_of_Chayula",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkHandOfChayula.webp"
+    "icon": "monkhandofchayula.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_iceambush",
@@ -2443,7 +2443,7 @@
     "nameCn": "终结掌",
     "common": false,
     "gemId": "Killing_Palm",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkKillingPalm.webp"
+    "icon": "monkkillingpalm.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_lightningstrike",
@@ -2457,7 +2457,7 @@
     "nameCn": "徘徊幻影",
     "common": false,
     "gemId": "Lingering_Illusion",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkLingeringIllusion.webp"
+    "icon": "monklingeringillusion.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_quarterstaffcombo",
@@ -2471,7 +2471,7 @@
     "nameCn": "冰裂掌",
     "common": false,
     "gemId": "Shattering_Palm",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkShatteringPalm.webp"
+    "icon": "monkshatteringpalm.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_shockingassault",
@@ -2490,7 +2490,7 @@
     "nameCn": "移风岚",
     "common": false,
     "gemId": "Storm_Wave",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkStormWave.webp"
+    "icon": "monkstormwave.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_vaultingimpact",
@@ -2499,7 +2499,7 @@
     "nameCn": "跳跃撞击",
     "common": false,
     "gemId": "Vaulting_Impact",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkVaultingImpact.webp"
+    "icon": "monkvaultingimpact.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_whirlingassault",
@@ -2508,7 +2508,7 @@
     "nameCn": "旋风击",
     "common": false,
     "gemId": "Whirling_Assault",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/MonkWhirlingAssault.webp"
+    "icon": "monkwhirlingassault.webp"
   },
   {
     "dir": "metadata/effects/spells/monk_windpalm",
@@ -2532,7 +2532,7 @@
     "nameCn": "爆灵术",
     "common": true,
     "gemId": "Detonate_Dead",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchDetonateDead.webp",
+    "icon": "witchdetonatedead.webp",
     "color": "blue"
   },
   {
@@ -2547,7 +2547,7 @@
     "nameCn": "魔卫复苏",
     "common": false,
     "gemId": "Raise_Zombie",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchRaiseZombie.webp",
+    "icon": "witchraisezombie.webp",
     "color": "blue"
   },
   {
@@ -2677,7 +2677,7 @@
     "nameCn": "力量抽取",
     "common": false,
     "gemId": "Power_Siphon",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/PowerSiphonWeaponSkill.webp",
+    "icon": "powersiphonweaponskill.webp",
     "color": "blue"
   },
   {
@@ -2727,7 +2727,7 @@
     "nameCn": "箭雨",
     "common": false,
     "gemId": "Rain_of_Arrows",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerRainOfArrowsSkill.webp",
+    "icon": "rangerrainofarrowsskill.webp",
     "color": "green"
   },
   {
@@ -2752,7 +2752,7 @@
     "nameCn": "刀刃之雨",
     "common": false,
     "gemId": "Rain_of_Blades",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ExpeditionRainofBlades.webp"
+    "icon": "expeditionrainofblades.webp"
   },
   {
     "dir": "metadata/effects/spells/rain_of_spores",
@@ -2776,7 +2776,7 @@
     "nameCn": "束缚灵体",
     "common": false,
     "gemId": "Bind_Spectre",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchBindSpectre.webp",
+    "icon": "witchbindspectre.webp",
     "color": "blue"
   },
   {
@@ -2786,7 +2786,7 @@
     "nameCn": "束缚灵体",
     "common": false,
     "gemId": "Bind_Spectre",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchBindSpectre.webp",
+    "icon": "witchbindspectre.webp",
     "color": "blue"
   },
   {
@@ -2796,7 +2796,7 @@
     "nameCn": "魔卫复苏",
     "common": true,
     "gemId": "Raise_Zombie",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchRaiseZombie.webp",
+    "icon": "witchraisezombie.webp",
     "color": "blue"
   },
   {
@@ -2806,7 +2806,7 @@
     "nameCn": "魔卫复苏",
     "common": false,
     "gemId": "Raise_Zombie",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchRaiseZombie.webp",
+    "icon": "witchraisezombie.webp",
     "color": "blue"
   },
   {
@@ -2816,7 +2816,7 @@
     "nameCn": "横冲直撞",
     "common": false,
     "gemId": "Rampage",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidBearRampage.webp"
+    "icon": "druidbearrampage.webp"
   },
   {
     "dir": "metadata/effects/spells/ranger_frostescape",
@@ -3075,7 +3075,7 @@
     "nameCn": "重盾冲锋",
     "common": false,
     "gemId": "Shield_Charge",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteShieldCharge.webp",
+    "icon": "bruteshieldcharge.webp",
     "color": "red"
   },
   {
@@ -3085,7 +3085,7 @@
     "nameCn": "重盾冲锋",
     "common": false,
     "gemId": "Shield_Charge",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteShieldCharge.webp",
+    "icon": "bruteshieldcharge.webp",
     "color": "red"
   },
   {
@@ -3095,7 +3095,7 @@
     "nameCn": "重盾冲锋",
     "common": false,
     "gemId": "Shield_Charge",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteShieldCharge.webp",
+    "icon": "bruteshieldcharge.webp",
     "color": "red"
   },
   {
@@ -3130,7 +3130,7 @@
     "nameCn": "闪电",
     "common": false,
     "gemId": "Lightning_Bolt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/LightningBoltSkillStaff.webp",
+    "icon": "lightningboltskillstaff.webp",
     "color": "blue"
   },
   {
@@ -3245,7 +3245,7 @@
     "nameCn": "狙击",
     "common": false,
     "gemId": "Snipe",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerSnipeShotArrow.webp",
+    "icon": "rangersnipeshotarrow.webp",
     "color": "green"
   },
   {
@@ -3280,7 +3280,7 @@
     "nameCn": "猎血寻腥",
     "common": false,
     "gemId": "Blood_Hunt",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressBloodHuntSkillIcon.webp",
+    "icon": "huntressbloodhuntskillicon.webp",
     "color": "green"
   },
   {
@@ -3300,7 +3300,7 @@
     "nameCn": "退避三舍",
     "common": false,
     "gemId": "Disengage",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ImpaleSkillIcon.webp",
+    "icon": "impaleskillicon.webp",
     "color": "green"
   },
   {
@@ -3310,7 +3310,7 @@
     "nameCn": "汲取元素",
     "common": false,
     "gemId": "Siphon_Elements",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SiphonElements.webp",
+    "icon": "siphonelements.webp",
     "color": "blue"
   },
   {
@@ -3335,7 +3335,7 @@
     "nameCn": "冰川长枪",
     "common": false,
     "gemId": "Glacial_Lance",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressGlacialLance.webp",
+    "icon": "huntressglaciallance.webp",
     "color": "green"
   },
   {
@@ -3370,7 +3370,7 @@
     "nameCn": "闪电战矛",
     "common": false,
     "gemId": "Lightning_Spear",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressStormSpear.webp",
+    "icon": "huntressstormspear.webp",
     "color": "green"
   },
   {
@@ -3395,7 +3395,7 @@
     "nameCn": "极速进攻",
     "common": false,
     "gemId": "Rapid_Assault",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressRapidAssault.webp",
+    "icon": "huntressrapidassault.webp",
     "color": "green"
   },
   {
@@ -3415,7 +3415,7 @@
     "nameCn": "日耀之矛",
     "common": false,
     "gemId": "Spear_of_Solaris",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SolarisSpearSkillIcon.webp",
+    "icon": "solarisspearskillicon.webp",
     "color": "green"
   },
   {
@@ -3425,7 +3425,7 @@
     "nameCn": "枪林矛阵",
     "common": false,
     "gemId": "Spearfield",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressSpearField.webp",
+    "icon": "huntressspearfield.webp",
     "color": "green"
   },
   {
@@ -3435,7 +3435,7 @@
     "nameCn": "驯服野兽",
     "common": false,
     "gemId": "Tame_Beast",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressTameBeast.webp",
+    "icon": "huntresstamebeast.webp",
     "color": "green"
   },
   {
@@ -3445,7 +3445,7 @@
     "nameCn": "雷鸣飞跃",
     "common": false,
     "gemId": "Thunderous_Leap",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ThunderousLeapSkillIcon.webp",
+    "icon": "thunderousleapskillicon.webp",
     "color": "green"
   },
   {
@@ -3465,7 +3465,7 @@
     "nameCn": "回旋挥斩",
     "common": false,
     "gemId": "Whirling_Slash",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressWhirlingSlash.webp",
+    "icon": "huntresswhirlingslash.webp",
     "color": "green"
   },
   {
@@ -3475,7 +3475,7 @@
     "nameCn": "旋风投枪",
     "common": false,
     "gemId": "Whirlwind_Lance",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WindstormLanceSkillIcon.webp",
+    "icon": "windstormlanceskillicon.webp",
     "color": "green"
   },
   {
@@ -3495,7 +3495,7 @@
     "nameCn": "岚舞长枪",
     "common": false,
     "gemId": "Storm_Lance",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/HuntressOverchargedSpear.webp",
+    "icon": "huntressoverchargedspear.webp",
     "color": "green"
   },
   {
@@ -3535,7 +3535,7 @@
     "nameCn": "释出",
     "common": false,
     "gemId": "Unleash",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SorceressTemporalistUnleash.webp",
+    "icon": "sorceresstemporalistunleash.webp",
     "color": "blue"
   },
   {
@@ -3545,7 +3545,7 @@
     "nameCn": "法术节魔",
     "common": false,
     "gemId": "Spellslinger",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/SpellslingerWeaponSkill.webp",
+    "icon": "spellslingerweaponskill.webp",
     "color": "blue"
   },
   {
@@ -3750,7 +3750,7 @@
     "nameCn": "龙卷射击",
     "common": false,
     "gemId": "Tornado_Shot",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerTornadoShotSkill.webp",
+    "icon": "rangertornadoshotskill.webp",
     "color": "green"
   },
   {
@@ -3760,7 +3760,7 @@
     "nameCn": "龙卷射击",
     "common": false,
     "gemId": "Tornado_Shot",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerTornadoShotSkill.webp",
+    "icon": "rangertornadoshotskill.webp",
     "color": "green"
   },
   {
@@ -3770,7 +3770,7 @@
     "nameCn": "龙卷射击",
     "common": false,
     "gemId": "Tornado_Shot",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/RangerTornadoShotSkill.webp",
+    "icon": "rangertornadoshotskill.webp",
     "color": "green"
   },
   {
@@ -3780,7 +3780,7 @@
     "nameCn": "龙卷旋风",
     "common": false,
     "gemId": "Tornado",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidTornado.webp"
+    "icon": "druidtornado.webp"
   },
   {
     "dir": "metadata/effects/spells/totems",
@@ -3874,7 +3874,7 @@
     "nameCn": "灵体火球",
     "common": false,
     "gemId": "Volatile_Dead",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/VolatileDeadWeaponSkill.webp",
+    "icon": "volatiledeadweaponskill.webp",
     "color": "blue"
   },
   {
@@ -3889,7 +3889,7 @@
     "nameCn": "针刺爆发",
     "common": false,
     "gemId": "Bone_Blast",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BoneBlastWeaponSkill.webp",
+    "icon": "boneblastweaponskill.webp",
     "color": "blue"
   },
   {
@@ -3904,7 +3904,7 @@
     "nameCn": "魔力吸取",
     "common": false,
     "gemId": "Mana_Drain",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/ManaDrainWeaponSkill.webp",
+    "icon": "manadrainweaponskill.webp",
     "color": "blue"
   },
   {
@@ -3914,7 +3914,7 @@
     "nameCn": "力量抽取",
     "common": false,
     "gemId": "Power_Siphon",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/PowerSiphonWeaponSkill.webp",
+    "icon": "powersiphonweaponskill.webp",
     "color": "blue"
   },
   {
@@ -3924,7 +3924,7 @@
     "nameCn": "死亡凋零",
     "common": false,
     "gemId": "Wither",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/Wither.webp",
+    "icon": "wither.webp",
     "color": "blue"
   },
   {
@@ -3934,7 +3934,7 @@
     "nameCn": "战旗",
     "common": false,
     "gemId": "War_Banner",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WarBannerSkill.webp"
+    "icon": "warbannerskill.webp"
   },
   {
     "dir": "metadata/effects/spells/warcries",
@@ -3948,7 +3948,7 @@
     "nameCn": "先祖战吼",
     "common": false,
     "gemId": "Ancestral_Cry",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WarriorAncestralCry.webp",
+    "icon": "warriorancestralcry.webp",
     "color": "red"
   },
   {
@@ -3958,7 +3958,7 @@
     "nameCn": "凶蛮咆哮",
     "common": false,
     "gemId": "Ferocious_Roar",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidBearWarcry.webp"
+    "icon": "druidbearwarcry.webp"
   },
   {
     "dir": "metadata/effects/spells/warcry_infernal",
@@ -3967,7 +3967,7 @@
     "nameCn": "炽焰战吼",
     "common": false,
     "gemId": "Infernal_Cry",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteInfernalCry.webp",
+    "icon": "bruteinfernalcry.webp",
     "color": "red"
   },
   {
@@ -3982,7 +3982,7 @@
     "nameCn": "震地战吼",
     "common": false,
     "gemId": "Seismic_Cry",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteSeismicCry.webp",
+    "icon": "bruteseismiccry.webp",
     "color": "red"
   },
   {
@@ -4002,7 +4002,7 @@
     "nameCn": "尖刺战吼",
     "common": false,
     "gemId": "Earthshatter",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteEarthshatter.webp",
+    "icon": "bruteearthshatter.webp",
     "color": "red"
   },
   {
@@ -4012,7 +4012,7 @@
     "nameCn": "锻造之锤",
     "common": false,
     "gemId": "Forge_Hammer",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WarriorForgeHammer.webp",
+    "icon": "warriorforgehammer.webp",
     "color": "red"
   },
   {
@@ -4032,7 +4032,7 @@
     "nameCn": "熔岩爆裂",
     "common": false,
     "gemId": "Molten_Blast",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteMoltenBlast.webp",
+    "icon": "brutemoltenblast.webp",
     "color": "red"
   },
   {
@@ -4042,7 +4042,7 @@
     "nameCn": "震波图腾",
     "common": false,
     "gemId": "Shockwave_Totem",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteShockwaveTotem.webp",
+    "icon": "bruteshockwavetotem.webp",
     "color": "red"
   },
   {
@@ -4052,7 +4052,7 @@
     "nameCn": "奔踏",
     "common": false,
     "gemId": "Stampede",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteStampede.webp",
+    "icon": "brutestampede.webp",
     "color": "red"
   },
   {
@@ -4067,7 +4067,7 @@
     "nameCn": "火山裂缝",
     "common": false,
     "gemId": "Volcanic_Fissure",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/BruteVolcanicFissure.webp",
+    "icon": "brutevolcanicfissure.webp",
     "color": "red"
   },
   {
@@ -4092,7 +4092,7 @@
     "nameCn": "双爪劈击",
     "common": false,
     "gemId": "Cross_Slash",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidCrossSlash.webp"
+    "icon": "druidcrossslash.webp"
   },
   {
     "dir": "metadata/effects/spells/werewolf_frozenclaws",
@@ -4111,7 +4111,7 @@
     "nameCn": "月神赐福",
     "common": false,
     "gemId": "Lunar_Blessing",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidLunarBlessing.webp"
+    "icon": "druidlunarblessing.webp"
   },
   {
     "dir": "metadata/effects/spells/werewolf_warcry",
@@ -4140,7 +4140,7 @@
     "nameCn": "爆灵术",
     "common": false,
     "gemId": "Detonate_Dead",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/WitchDetonateDead.webp",
+    "icon": "witchdetonatedead.webp",
     "color": "blue"
   },
   {
@@ -4150,7 +4150,7 @@
     "nameCn": "死亡凋零",
     "common": false,
     "gemId": "Wither",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/Wither.webp",
+    "icon": "wither.webp",
     "color": "blue"
   },
   {
@@ -4160,7 +4160,7 @@
     "nameCn": "吞噬",
     "common": false,
     "gemId": "Devour",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidDevourShock.webp"
+    "icon": "druiddevourshock.webp"
   },
   {
     "dir": "metadata/effects/spells/wyvern_electricspit",
@@ -4174,7 +4174,7 @@
     "nameCn": "龙炎吐息",
     "common": false,
     "gemId": "Flame_Breath",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidFlameBreath.webp"
+    "icon": "druidflamebreath.webp"
   },
   {
     "dir": "metadata/effects/spells/wyvern_wingblast",
@@ -4183,7 +4183,7 @@
     "nameCn": "烈风吹袭",
     "common": false,
     "gemId": "Wing_Blast",
-    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/DruidWingBlast.webp"
+    "icon": "druidwingblast.webp"
   },
   {
     "dir": "metadata/effects/spells/wyvern_wingcleave",

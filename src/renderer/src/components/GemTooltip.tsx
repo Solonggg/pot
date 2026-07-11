@@ -7,7 +7,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { DisplayLang } from '../lexicon/match'
 import type { FxGemDetail, GemTooltip as GemTooltipData, Line } from '@shared/gamefiles'
-import { iconSrc } from '../lib/icon'
+import { fxAssetSrc } from '../lib/icon'
 
 /** tooltip 宽度（与 css .gem-tt 一致，用于定位计算）。 */
 const TT_WIDTH = 440
@@ -92,7 +92,7 @@ export function GemTooltip({
 
   const tt = pickTooltip(detail, lang)
   const bg = detail.hoverBg
-    ? { backgroundImage: `url(${iconSrc(detail.hoverBg)})` }
+    ? { backgroundImage: `url(${fxAssetSrc(detail.hoverBg)})` }
     : undefined
 
   return (
