@@ -6,6 +6,15 @@ import { iconSrc } from '../lib/icon'
 import { t } from '../i18n'
 import type { DisplayLang } from '../lexicon/match'
 import type { TradeItem } from '@shared/trade'
+import { PoeTooltipSurface, PoeSeparator, type PoeVariant } from './poe-tooltip/PoeTooltipSurface'
+
+/** 交易稀有度 → tooltip variant（其余值兜底 normal）。 */
+const RARITY_VARIANT: Record<TradeItem['rarity'], PoeVariant> = {
+  normal: 'normal',
+  magic: 'magic',
+  rare: 'rare',
+  unique: 'unique'
+}
 
 /** T 阶徽标（P=前缀 / S=后缀），无 tier 数据不渲染 */
 function TierTag({ tier, lang }: { tier: string | null; lang: DisplayLang }): JSX.Element | null {
@@ -55,6 +64,16 @@ export function ItemCard({
   const runes: ModLineDisplay[] = buildModDisplays(item.runeMods, 'rune', raw, lexicon.stats, lang)
   const dispName = item.name ? displayItemName(itemRows, item.name, lang) : ''
   const dispBase = displayItemType(itemRows, item.baseType, lang)
+  const variant = RARITY_VARIANT[item.rarity] ?? 'normal'
+  // 名行：有 name 且 ≠ baseType → [name, base] 双行（rare/unique 触发双行头框），否则单行。
+  const nameLines = item.name && item.name !== item.baseType ? [dispName, dispBase] : [dispName || dispBase]
+  // 已腐化：官方原始 item 的 corrupted 布尔（raw 存的是官方 item 对象）。
+  const corrupted = raw['corrupted'] === true
+  // 传奇 flavour 文本：官方 item.flavourText 为字符串数组，仅 unique 渲染（其余稀有度无此段）。
+  const flavour: string[] =
+    variant === 'unique' && Array.isArray(raw['flavourText'])
+      ? (raw['flavourText'] as unknown[]).map((x) => String(x)).filter((s) => s.trim().length > 0)
+      : []
   const statusText = t(
     item.listing.sellerStatus === 'online' ? 'item.online' : item.listing.sellerStatus === 'afk' ? 'item.afk' : 'item.offline',
     lang
@@ -69,35 +88,25 @@ export function ItemCard({
 
   return (
     <div className="item-card">
-      <div className={`item-card-head ${item.rarity}`}>
-        <div className="name">{dispName || dispBase}</div>
-        {item.name && item.name !== item.baseType && <div className="base">{dispBase}</div>}
-      </div>
-
-      {item.properties.length > 0 && (
-        <div className="item-block" style={{ paddingTop: 11 }}>
-          {item.properties.map((p, i) => (
-            <div key={i} className="item-prop">
-              {p.values.length === 0 ? (
-                propLabel(p.name, lang) // 类别行（如 Bow），无值不带冒号
-              ) : (
-                <>
-                  {p.name ? `${propLabel(p.name, lang)}：` : ''}
-                  <b className={p.augmented ? 'aug' : ''}>{p.values.join('，')}</b>
-                </>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {item.requirements.length > 0 && (
-        <>
-          <div className="item-sep">
-            <i />
+      {/* 物品区（头部至词缀区）：官方 tooltip 视觉壳，内容行全部居中，各块用 variant 官方分隔线。 */}
+      <PoeTooltipSurface variant={variant} nameLines={nameLines}>
+        {item.properties.map((p, i) => (
+          <div key={`p${i}`} className="poe-tt-line poe-tt-eq-prop">
+            {p.values.length === 0 ? (
+              propLabel(p.name, lang) // 类别行（如 Bow），无值不带冒号
+            ) : (
+              <>
+                {p.name ? `${propLabel(p.name, lang)}：` : ''}
+                <b className={p.augmented ? 'aug' : ''}>{p.values.join('，')}</b>
+              </>
+            )}
           </div>
-          <div className="item-block">
-            <div className="item-req">
+        ))}
+
+        {item.requirements.length > 0 && (
+          <>
+            <PoeSeparator variant={variant} />
+            <div className="poe-tt-line poe-tt-eq-prop">
               {t('item.requirements', lang)}{colon}
               {item.requirements.map((q, i) => (
                 <span key={i}>
@@ -106,50 +115,60 @@ export function ItemCard({
                 </span>
               ))}
             </div>
-            <div className="item-req">
+            <div className="poe-tt-line poe-tt-eq-prop">
               {t('item.ilvl', lang)}{colon}<b>{item.ilvl}</b>
             </div>
-          </div>
-        </>
-      )}
+          </>
+        )}
 
-      {item.implicitMods.length > 0 && (
-        <>
-          <div className="item-sep">
-            <i />
-          </div>
-          <div className="item-block">
+        {item.implicitMods.length > 0 && (
+          <>
+            <PoeSeparator variant={variant} />
             {implicits.map((mod, i) => (
-              <div key={i} className="mod-line implicit">
+              <div key={`i${i}`} className="poe-tt-line poe-tt-implicit">
                 {mod.text}
                 <TierTag tier={mod.tier} lang={lang} />
               </div>
             ))}
-          </div>
-        </>
-      )}
+          </>
+        )}
 
-      {(item.explicitMods.length > 0 || item.runeMods.length > 0) && (
-        <>
-          <div className="item-sep">
-            <i />
-          </div>
-          <div className="item-block">
+        {(item.explicitMods.length > 0 || item.runeMods.length > 0) && (
+          <>
+            <PoeSeparator variant={variant} />
             {runes.map((mod, i) => (
-              <div key={`r${i}`} className="mod-line rune">
+              <div key={`r${i}`} className="poe-tt-line poe-tt-rune">
                 {mod.text}
                 <TierTag tier={mod.tier} lang={lang} />
               </div>
             ))}
             {explicits.map((mod, i) => (
-              <div key={i} className="mod-line explicit">
+              <div key={`e${i}`} className="poe-tt-line poe-tt-explicit">
                 {mod.text}
                 <TierTag tier={mod.tier} lang={lang} />
               </div>
             ))}
-          </div>
-        </>
-      )}
+          </>
+        )}
+
+        {corrupted && (
+          <>
+            <PoeSeparator variant={variant} />
+            <div className="poe-tt-line poe-tt-corrupted">{t('item.corrupted', lang)}</div>
+          </>
+        )}
+
+        {flavour.length > 0 && (
+          <>
+            <PoeSeparator variant={variant} />
+            {flavour.map((ln, i) => (
+              <div key={`f${i}`} className="poe-tt-line poe-tt-flavour">
+                {ln}
+              </div>
+            ))}
+          </>
+        )}
+      </PoeTooltipSurface>
 
       <div className="item-card-foot">
         <div className="trade-row">

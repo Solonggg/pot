@@ -5,6 +5,7 @@ import { useAppStore } from '../store'
 import { useT } from '../i18n'
 import { itemRows } from '../lexicon'
 import { displayPriceName, displayPriceBase, priceSearchMatches } from '../lib/price-name'
+import { PoeTooltipFrame } from '../components/poe-tooltip/PoeTooltipFrame'
 import {
   formatPrice,
   trendPct,
@@ -13,6 +14,18 @@ import {
   type PriceLeague,
   type PriceKind
 } from '@shared/prices'
+
+/** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
+const HOVER_DELAY = 150
+
+/** 悬浮态：当前行的价格条目 + 三语显示名/基底 + variant + 触发行矩形。 */
+type PriceHover = {
+  entry: PriceEntry
+  name: string
+  base?: string
+  variant: 'currency' | 'unique'
+  anchor: DOMRect
+}
 
 interface Meta {
   leagues: PriceLeague[]
@@ -73,6 +86,9 @@ export function PricesView(): JSX.Element {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [nonce, setNonce] = useState(0)
+  // 行悬浮官方 tooltip 态 + 延时句柄（卸载/滚动/离开时清理）。
+  const [hover, setHover] = useState<PriceHover | null>(null)
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const categories = kind === 'currency' ? meta?.currency ?? [] : meta?.unique ?? []
   const { value: league, fellBack } = resolveLeague(meta, globalLeague)
@@ -151,6 +167,27 @@ export function PricesView(): JSX.Element {
     return list.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
   }, [entries, lang, search])
 
+  // 卸载时清掉悬浮定时器，防止回调操作已卸载组件。
+  useEffect(() => {
+    return () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    }
+  }, [])
+
+  // 进入行：延时 HOVER_DELAY 后显示官方 tooltip；variant 随当前大类（通货/暗金）。
+  const onRowEnter = (entry: PriceEntry, name: string, base: string | undefined, el: HTMLElement): void => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    const rect = el.getBoundingClientRect()
+    const variant = kind === 'currency' ? 'currency' : 'unique'
+    hoverTimer.current = setTimeout(() => setHover({ entry, name, base, variant, anchor: rect }), HOVER_DELAY)
+  }
+
+  // 离开行/滚动：取消待显示定时器并隐藏（滚动使锚点矩形失效）。
+  const onRowLeave = (): void => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    setHover(null)
+  }
+
   const syncLabel = syncedAt ? relativeTime(syncedAt, t) : ''
 
   return (
@@ -194,7 +231,7 @@ export function PricesView(): JSX.Element {
       ) : shown.length === 0 ? (
         <div className="empty-note">{t('prices.empty')}</div>
       ) : (
-        <div className="prices-table-wrap">
+        <div className="prices-table-wrap" onScroll={onRowLeave}>
           <table className="prices-table">
             <thead>
               <tr>
@@ -208,7 +245,11 @@ export function PricesView(): JSX.Element {
               {shown.map(({ entry: e, name, base }) => {
                 const tr = trendPct(e.history)
                 return (
-                  <tr key={`${kind}-${e.id}`}>
+                  <tr
+                    key={`${kind}-${e.id}`}
+                    onMouseEnter={(ev) => onRowEnter(e, name, base, ev.currentTarget)}
+                    onMouseLeave={onRowLeave}
+                  >
                     <td className="price-name">
                       <img src={iconSrc(e.iconUrl)} alt="" loading="lazy" />
                       <span>
@@ -243,6 +284,25 @@ export function PricesView(): JSX.Element {
           {syncLabel ? t('prices.sync.lastAt', { time: syncLabel }) : ''}
         </span>
       </div>
+
+      {hover && (
+        <PoeTooltipFrame
+          variant={hover.variant}
+          // 通货单行头框；暗金有基底则 [名, 基底] 双行，否则单行。
+          nameLines={hover.variant === 'unique' && hover.base ? [hover.name, hover.base] : [hover.name]}
+          anchor={hover.anchor}
+          recalcKey={`${hover.variant}-${hover.entry.id}`}
+        >
+          {/* 内容区数据当前有限：物品大图 + 现价行（property 风格：label 灰 + 值白）。 */}
+          <img className="poe-tt-cur-icon" src={iconSrc(hover.entry.iconUrl)} alt="" />
+          {/* TODO(管线): 通货效果/用途描述文本本地暂无，待 poe2db currency-details 管线补充后在此渲染描述行。 */}
+          <div className="poe-tt-line poe-tt-eq-prop">
+            {t('prices.th.current')}
+            {lang === 'en' ? ': ' : '：'}
+            <b>{formatPrice(hover.entry.currentPrice, divinePrice)}</b>
+          </div>
+        </PoeTooltipFrame>
+      )}
     </div>
   )
 }

@@ -24,6 +24,7 @@ const en: Record<string, string> = {
   'item.fav': 'Favorite',
   'item.unfav': 'Unfavorite',
   'item.listedAt': 'listed {time}',
+  'item.corrupted': 'Corrupted',
   'mod.prefixTier': 'Prefix T{n}',
   'mod.suffixTier': 'Suffix T{n}',
 

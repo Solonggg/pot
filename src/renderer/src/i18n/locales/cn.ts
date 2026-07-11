@@ -26,6 +26,7 @@ const cn: Record<string, string> = {
   'item.fav': '收藏',
   'item.unfav': '取消收藏',
   'item.listedAt': '{time}上架',
+  'item.corrupted': '已腐化',
   'mod.prefixTier': '前缀 T{n}',
   'mod.suffixTier': '后缀 T{n}',
 

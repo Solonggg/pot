@@ -22,6 +22,7 @@ const tw: Record<string, string> = {
   'item.fav': '收藏',
   'item.unfav': '取消收藏',
   'item.listedAt': '{time}上架',
+  'item.corrupted': '已腐化',
   'mod.prefixTier': '前綴 T{n}',
   'mod.suffixTier': '後綴 T{n}',
   'time.justNow': '剛剛',

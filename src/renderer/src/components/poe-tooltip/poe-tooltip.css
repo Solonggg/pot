@@ -24,23 +24,29 @@
   --poe-mutated: #ad3340;
 }
 
-/* 容器：跟随单元格 fixed 定位，右上淡淡衬艺术底图（背景样式经内联注入）。 */
+/* 悬浮容器（frame）：跟随单元格 fixed 定位、黑底 + 边框 + 阴影、440px 宽、不接收指针。
+   宝石/通货悬浮 tooltip 用它；ItemCard 物品区不经 frame，黑底/边框由 .item-card 提供。 */
 .poe-tt {
   position: fixed;
   z-index: 9999;
   width: 440px;
   pointer-events: none;
   background-color: rgba(0, 0, 0, 0.95);
+  border: 1px solid #3a3a3a;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+
+/* 视觉壳（surface）：头框 + 名行 + 内容区，参与常规布局；字体/基色在此定，黑底交外层容器。
+   右上淡淡衬艺术底图（宝石 hover 图）由组件内联注入 background-image。 */
+.poe-tt-surface {
+  width: 100%;
   background-repeat: no-repeat;
   background-position: right top;
   background-size: 80%;
-  border: 1px solid #3a3a3a;
-  border-radius: 0;
   font-family: var(--font-smallcaps);
   font-size: 13px;
   line-height: 1.3;
   color: var(--poe-default);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
 }
 
 /* 头框：三段切片/专属条背景由组件内联注入，此处定几何与对齐。 */
@@ -98,15 +104,54 @@
   min-height: 1px;
 }
 
-/* property 属性 / requirements 需求：青灰、左对齐；高亮段纯白数值。 */
-.poe-tt-prop,
-.poe-tt-req {
+/* 宝石 property/requirements：青灰、左对齐；高亮段纯白数值（仅宝石 variant）。 */
+.poe-tt-surface--gem .poe-tt-prop,
+.poe-tt-surface--gem .poe-tt-req {
   color: var(--poe-gem-prop);
   text-align: left;
 }
-.poe-tt-prop .hl,
-.poe-tt-req .hl {
+.poe-tt-surface--gem .poe-tt-prop .hl,
+.poe-tt-surface--gem .poe-tt-req .hl {
   color: var(--poe-value);
+}
+
+/* —— 装备/通货内容行（居中，游戏原色）：normal/magic/rare/unique/currency 变体 —— */
+/* 属性 / 需求：基色灰，数值白，augmented（被强化）蓝。 */
+.poe-tt-eq-prop {
+  color: var(--poe-default);
+}
+.poe-tt-eq-prop b {
+  color: var(--poe-value);
+  font-weight: 600;
+}
+.poe-tt-eq-prop b.aug {
+  color: var(--poe-magic);
+}
+/* implicit / explicit 词缀：蓝 #8888ff。 */
+.poe-tt-implicit,
+.poe-tt-explicit {
+  color: var(--poe-magic);
+}
+/* rune / 工艺词缀：#b4b4ff。 */
+.poe-tt-rune {
+  color: var(--poe-crafted);
+}
+/* 已腐化标记：红 #d20000。 */
+.poe-tt-corrupted {
+  color: var(--poe-corrupted);
+}
+/* 传奇 flavour 文本：#af6025 斜体居中。 */
+.poe-tt-flavour {
+  color: var(--poe-unique);
+  font-style: italic;
+}
+/* 通货/暗金 tooltip 大图标（居中）。 */
+.poe-tt-cur-icon {
+  display: block;
+  width: 48px;
+  height: 48px;
+  margin: 4px auto;
+  object-fit: contain;
 }
 
 /* desc 技能描述：米白斜体、FontinRegular（正文栈）、黑描边、两侧留边。 */
@@ -147,12 +192,9 @@
 }
 
 /* 分隔线：高 8px、居中不平铺，具体图（gem 菱心/装备 seperator）由组件内联注入 background-image。
+   variant 后缀类（--gem/--normal/--magic/--rare/--unique/--currency）不承载样式，仅供调试定位；
    素材未就绪时为 8px 间隔（打包必带素材，此为开发期兜底）。 */
-.poe-tt-sep,
-.poe-tt-sep--gem,
-.poe-tt-sep--normal,
-.poe-tt-sep--currency,
-.poe-tt-sep--unique {
+.poe-tt-sep {
   height: 8px;
   margin: 1px 0;
   background-position: center;
