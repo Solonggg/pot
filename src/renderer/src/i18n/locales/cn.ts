@@ -42,7 +42,6 @@ const cn: Record<string, string> = {
   'nav.group.strategy': '策略',
   'nav.group.news': '资讯',
   'nav.group.tools': '工具',
-  'app.serviceOk': '官方市场服务正常',
   'app.league': '联盟',
   'app.langSwitch': '显示语言',
   'app.min': '最小化',

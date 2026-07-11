@@ -216,10 +216,6 @@ export default function App(): JSX.Element {
             {NAV_ICONS['settings']}
             <span>{t('view.settings.title', lang)}</span>
           </button>
-          <div className="service-state">
-            <i className="state-dot" />
-            <span>{t('app.serviceOk', lang)}</span>
-          </div>
         </div>
       </aside>
 

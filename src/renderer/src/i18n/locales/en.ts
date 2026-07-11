@@ -40,7 +40,6 @@ const en: Record<string, string> = {
   'nav.group.strategy': 'Strategy',
   'nav.group.news': 'News',
   'nav.group.tools': 'Tools',
-  'app.serviceOk': 'Official market service OK',
   'app.league': 'League',
   'app.langSwitch': 'Display language',
   'app.min': 'Minimize',

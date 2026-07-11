@@ -188,13 +188,6 @@
   padding: 13px 14px;
   border-top: 1px solid var(--border-soft);
 }
-.service-state {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  color: var(--muted);
-  font-size: 11px;
-}
 .state-dot {
   width: 7px;
   height: 7px;
@@ -251,7 +244,6 @@ body.darwin .brand-glyph { display: none; }
 /* 设置入口在侧栏底部独立区 */
 .sidebar-foot { padding: 0 0 13px; }
 .sidebar-foot .nav-button { border-top: 1px solid var(--border-soft); }
-.sidebar-foot .service-state { padding: 13px 14px 0; }
 
 /* 搜索历史 */
 .history-list { padding: 14px 22px 18px; display: grid; gap: 8px; align-content: start; }

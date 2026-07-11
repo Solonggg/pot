@@ -34,7 +34,6 @@ const tw: Record<string, string> = {
   'nav.group.strategy': '策略',
   'nav.group.news': '資訊',
   'nav.group.tools': '工具',
-  'app.serviceOk': '官方市場服務正常',
   'app.league': '聯盟',
   'app.langSwitch': '顯示語言',
   'app.min': '最小化',
