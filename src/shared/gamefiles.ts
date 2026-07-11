@@ -67,7 +67,7 @@ export interface ApplyRequest {
   l10n?: L10nOptions
   /** domain==='fx' 时必填：特效大类开关。 */
   fx?: FxOptions
-  /** domain==='fx' 时的定向屏蔽技能目录（来自 fx-skills.json 的 dir）。 */
+  /** domain==='fx' 时的定向屏蔽技能目录（来自 game.db fx_skill 表的 dir）。 */
   skillDirs?: string[]
 }
 
@@ -92,7 +92,7 @@ export interface GamePatchResult {
   replaced?: number
 }
 
-/** fx-skills.json 单条（三语显示名 + 目录 + 常用标记）。 */
+/** game.db fx_skill 表单条（三语显示名 + 目录 + 常用标记）。 */
 export interface FxSkillEntry {
   /** index 内技能目录（如 metadata/effects/spells/arc）。 */
   dir: string
@@ -101,7 +101,7 @@ export interface FxSkillEntry {
   nameCn?: string
   /** 是否常用（置顶）。 */
   common: boolean
-  /** 关联宝石 id（poe2db 页面标识），用于取 fx-gem-details.json 详情。 */
+  /** 关联宝石 id（poe2db 页面标识），用于取 fx_gem_detail 表详情。 */
   gemId?: string
   /** 技能图标：本地素材文件名（resources/fx-assets/，全小写 webp），经 pot-icon://r/ 加载。 */
   icon?: string
@@ -164,7 +164,7 @@ export interface FxGemDetail {
   tw?: GemTooltip
 }
 
-/** fx-gem-details.json 整表：gemId → 宝石详情。 */
+/** game.db fx_gem_detail 表整表：gemId → 宝石详情。 */
 export type FxGemDetails = Record<string, FxGemDetail>
 
 /** 单语言通货 tooltip 正文（仅逐行内容；名称走 prices 三语，不重复）。 */
@@ -181,7 +181,7 @@ export interface CurrencyDetail {
   tw?: CurrencyTooltip
 }
 
-/** currency-details.json 整表：英文通货名 nameEn → 通货详情。 */
+/** game.db currency_detail 表整表：英文通货名 nameEn → 通货详情。 */
 export type CurrencyDetails = Record<string, CurrencyDetail>
 
 /** 单语言暗金 tooltip 正文（仅逐行内容；名称/基底走头框，不重复）。 */
@@ -198,5 +198,5 @@ export interface UniqueDetail {
   tw?: UniqueTooltip
 }
 
-/** unique-details.json 整表：英文暗金名 nameEn → 暗金详情。 */
+/** game.db unique_detail 表整表：英文暗金名 nameEn → 暗金详情。 */
 export type UniqueDetails = Record<string, UniqueDetail>

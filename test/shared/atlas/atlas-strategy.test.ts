@@ -1,25 +1,26 @@
 /**
  * 异界策略 v2 单测：
- *   1) 产出 resources/atlas-strategies.json 的 statId 回填匹配率 ≥ 60%（设计验收阈值），八机制齐全；
+ *   1) game.db atlas_payload 的 statId 回填匹配率 ≥ 60%（设计验收阈值），八机制齐全；
  *   2) buildAtlasQuery 构造 SearchPayload（statId 跳过、baseType type 限制）；
  *   3) 存档兼容——旧 AtlasStrategy（无 mechanic）仍合法、可加载。
  * author: wangjie
  */
-import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { describe, it, expect, beforeAll } from 'vitest'
 import { buildAtlasQuery } from '@shared/atlas-query'
 import type { AtlasStrategyData, AtlasStrategy, MechanicKey } from '@shared/atlas'
+import { getGameData } from '../../helpers/game-data'
 
-const DATA: AtlasStrategyData = JSON.parse(
-  readFileSync(resolve(__dirname, '../../../resources/atlas-strategies.json'), 'utf8')
-)
+// atlas 已迁入 game.db 的 atlas_payload 表：经读取器组装的 GameData.atlas 取用
+let DATA: AtlasStrategyData
+beforeAll(async () => {
+  DATA = (await getGameData()).atlas
+})
 
 const EXPECTED_MECHANICS: MechanicKey[] = [
   'breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema'
 ]
 
-describe('atlas-strategies.json 数据完整性', () => {
+describe('atlas_payload 数据完整性', () => {
   it('八机制齐全', () => {
     const keys = DATA.mechanics.map((m) => m.key)
     for (const k of EXPECTED_MECHANICS) expect(keys).toContain(k)

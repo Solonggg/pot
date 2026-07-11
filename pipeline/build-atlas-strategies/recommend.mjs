@@ -1,6 +1,6 @@
 /**
  * 异界八机制手工推荐配置（代码化维护，数据来自 doc/specs 异界机制调研 + 社区共识）。
- * 与 snapshot 词缀全表在 index.mjs 合并产出 resources/atlas-strategies.json。
+ * 与 snapshot 词缀全表在 index.mjs 合并产出 → game.db atlas_payload 单行。
  * 词缀引用（preset.affixes）用词缀英文原文（去数值区间的稳定片段），index.mjs 按规整化匹配回 affixPool。
  * 天赋节点名来自聚合站，UI 标注「社区整理」；数值区间一律不写死（沿用旧库表有过时风险）。
  * author: wangjie

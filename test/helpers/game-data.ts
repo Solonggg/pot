@@ -14,7 +14,6 @@ import { resolve } from 'node:path'
 import initSqlJs from 'sql.js'
 import { loadGameData } from '@shared/gamedb/load'
 import type { GameData, CraftClass } from '@shared/gamedb/types'
-import type { AtlasStrategyData } from '@shared/atlas'
 import { initLexicon } from '@/lexicon/data'
 import { initCraft } from '@/lexicon/craft'
 
@@ -23,15 +22,14 @@ const RES = resolve(__dirname, '../../resources')
 let cache: GameData | null = null
 let rendererInited = false
 
-/** 全量 GameData（首次同步加载后 memoize） */
+/** 全量 GameData（首次同步加载后 memoize；atlas 同库 atlas_payload 表由 loadGameData 读取） */
 export async function getGameData(): Promise<GameData> {
   if (cache) return cache
   const wasmBinary = readFileSync(resolve(RES, 'sql-wasm.wasm'))
   const SQL = await initSqlJs({ wasmBinary })
   const db = new SQL.Database(readFileSync(resolve(RES, 'game.db')))
-  const atlas = JSON.parse(readFileSync(resolve(RES, 'atlas-strategies.json'), 'utf8')) as AtlasStrategyData
   try {
-    cache = loadGameData(db, atlas)
+    cache = loadGameData(db)
   } finally {
     db.close()
   }

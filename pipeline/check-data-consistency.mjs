@@ -4,18 +4,20 @@
  *   0. PRAGMA user_version = 3（Schema v3 归属布尔字段化）；
  *   1. 全部预期表存在且行数 > 0；stat_base=4959 精确对账；各 in_* 列求和对齐组行数（合计 8054）；
  *   2. PRAGMA foreign_key_check 干净（无外键违规）；
- *   3. craft_mod text_cn 覆盖率阈值（低于即失败，退出码 1）。
+ *   3. craft_mod text_cn 覆盖率阈值（低于即失败，退出码 1）；
+ *   4. 游戏内容五表（fx_skill/fx_gem_detail/currency_detail/unique_detail/atlas_payload）
+ *      存在且行数达阈值，tt_en/json 列抽样 JSON.parse 通过；
+ *   5. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const DB_PATH = join(ROOT, 'resources/game.db')
-const ATLAS_PATH = join(ROOT, 'resources/atlas-strategies.json')
 
 const EXPECTED_TABLES = [
   'meta', 'stat_group', 'stat_base', 'stat_tag', 'item', 'currency', 'currency_alias', 'currency_effect',
@@ -99,16 +101,44 @@ if (existing.has('craft_mod')) {
   else fail(`craft_mod text_cn 覆盖率 ${pctStr}% (${row.cn}/${row.t}) 低于阈值 ${CN_COVERAGE_MIN}%`)
 }
 
-db.close()
+// 4. 游戏内容详情五表（fx-skills / fx-gem-details / currency-details / unique-details / atlas 迁入 game.db）：
+//    存在且行数达阈值；tt_en/json 列抽一行 JSON.parse 校验（结构可解析）。
+const DETAIL_TABLES = [
+  { name: 'fx_skill', min: 600, jsonCol: null },
+  { name: 'fx_gem_detail', min: 100, jsonCol: 'tt_en' },
+  { name: 'currency_detail', min: 200, jsonCol: 'tt_en' },
+  { name: 'unique_detail', min: 400, jsonCol: 'tt_en' },
+  { name: 'atlas_payload', exact: 1, jsonCol: 'json' }
+]
+for (const t of DETAIL_TABLES) {
+  if (!existing.has(t.name)) { fail(`表缺失：${t.name}（请运行 pipeline:atlas 与 build-fx-skills）`); continue }
+  const c = db.prepare(`SELECT COUNT(*) c FROM ${t.name}`).get().c
+  if (t.exact !== undefined) {
+    if (c === t.exact) console.log(`[check-data] ✓ ${t.name}: ${c} 行（精确对账）`)
+    else { fail(`表 ${t.name} 行数 ${c}，预期 ${t.exact}`); continue }
+  } else if (c >= t.min) console.log(`[check-data] ✓ ${t.name}: ${c} 行 ≥ ${t.min}`)
+  else { fail(`表 ${t.name} 行数 ${c} 低于阈值 ${t.min}`); continue }
+  // JSON 列抽查：取一行解析，失败即坏数据
+  if (t.jsonCol) {
+    const sample = db.prepare(`SELECT ${t.jsonCol} j FROM ${t.name} LIMIT 1`).get()
+    try {
+      JSON.parse(sample.j)
+      console.log(`[check-data] ✓ ${t.name}.${t.jsonCol} 抽样 JSON.parse 通过`)
+    } catch (e) {
+      fail(`${t.name}.${t.jsonCol} 抽样 JSON.parse 失败：${e.message}`)
+    }
+  }
+}
 
-// 4. 异界策略数据（resources/atlas-strategies.json）：8 机制齐全、有碑牌机制词缀非空、statId 回填率
+// 5. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有碑牌机制词缀非空、statId 回填率
 const EXPECTED_MECHANICS = ['breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema']
 // 无石板/无词缀机制（走攻略卡）
 const GUIDE_ONLY = new Set(['chaos-trial'])
-if (!existsSync(ATLAS_PATH)) {
-  fail(`找不到 ${ATLAS_PATH}；请先运行 node pipeline/build-atlas-strategies/index.mjs`)
+if (!existing.has('atlas_payload')) {
+  fail('找不到 atlas_payload 表；请先运行 node pipeline/build-atlas-strategies/index.mjs')
 } else {
-  const atlas = JSON.parse(readFileSync(ATLAS_PATH, 'utf8'))
+  const payloadRow = db.prepare("SELECT json FROM atlas_payload WHERE key='data'").get()
+  const atlas = payloadRow ? JSON.parse(payloadRow.json) : { mechanics: [] }
   const keys = new Set((atlas.mechanics ?? []).map((m) => m.key))
   for (const k of EXPECTED_MECHANICS) {
     if (keys.has(k)) console.log(`[check-data] ✓ 异界机制 ${k} 存在`)
@@ -129,6 +159,8 @@ if (!existsSync(ATLAS_PATH)) {
   if (pct >= ATLAS_STAT_MIN) console.log(`[check-data] ✓ 异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) ≥ ${ATLAS_STAT_MIN}%`)
   else fail(`异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) 低于阈值 ${ATLAS_STAT_MIN}%`)
 }
+
+db.close()
 
 if (failed) { console.error('[check-data] 数据健康检查未通过'); process.exit(1) }
 console.log('[check-data] game.db 数据健康检查通过')

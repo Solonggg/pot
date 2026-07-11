@@ -1,7 +1,7 @@
 /**
  * 异界策略：地图（换界石）/ 碑牌 / 圣物过滤策略存档类型 + 内置八机制策略数据契约
  * 一套自定义策略 = 想要高亮的词缀集合 + 排除词缀集合，可生成仓库过滤正则；本地 JSON 持久化
- * 内置策略数据（resources/atlas-strategies.json）= 八机制概览 + 词缀池 + 推荐组合 + 天赋节点，构建期产出
+ * 内置策略数据（game.db atlas_payload 单行）= 八机制概览 + 词缀池 + 推荐组合 + 天赋节点，构建期产出
  * author: wangjie
  */
 
@@ -51,7 +51,7 @@ export interface AtlasStrategy {
   updatedAt: string
 }
 
-// ============ 内置八机制策略数据（构建期产出 resources/atlas-strategies.json）============
+// ============ 内置八机制策略数据（构建期产出 → game.db atlas_payload）============
 
 /** 机制词缀池中的一条（石板/圣物可出词缀，含通用前缀） */
 export interface StrategyAffix {
@@ -112,7 +112,7 @@ export interface MechanicStrategy {
   notes?: Trilingual
 }
 
-/** resources/atlas-strategies.json 顶层结构 */
+/** AtlasStrategyData 顶层结构（存于 game.db atlas_payload.json） */
 export interface AtlasStrategyData {
   /** 版本基准（如 0.5.x Return of the Ancients） */
   version: string

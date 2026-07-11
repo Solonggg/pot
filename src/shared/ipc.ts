@@ -122,9 +122,9 @@ export interface PotApi {
     sync(league: string): Promise<{ syncedAt: string; league: string }>
     /** 全局联盟变更：main 对新联盟触发一次后台同步（不等待结果） */
     leagueChanged(league: string): void
-    /** 读 currency-details.json（通货悬浮详情表，供 PricesView tooltip 使用；缺文件返回空表） */
+    /** 读 game.db currency_detail 表（通货悬浮详情，供 PricesView tooltip 使用；缺数据返回空表） */
     currencyDetails(): Promise<CurrencyDetails>
-    /** 读 unique-details.json（暗金悬浮详情表，供 PricesView tooltip 使用；缺文件返回空表） */
+    /** 读 game.db unique_detail 表（暗金悬浮详情，供 PricesView tooltip 使用；缺数据返回空表） */
     uniqueDetails(): Promise<UniqueDetails>
   }
   settings: {
@@ -160,9 +160,9 @@ export interface PotApi {
     /** 汉化 + 特效合并为一次写回 */
     apply(req: ApplyRequest): Promise<GamePatchResult>
     restore(): Promise<GamePatchResult>
-    /** 读 fx-skills.json（技能定向屏蔽列表） */
+    /** 读 game.db fx_skill 表（技能定向屏蔽列表） */
     fxSkills(): Promise<FxSkillEntry[]>
-    /** 读 fx-gem-details.json（宝石悬浮详情表，供技能网格 tooltip 使用） */
+    /** 读 game.db fx_gem_detail 表（宝石悬浮详情，供技能网格 tooltip 使用） */
     fxGemDetails(): Promise<FxGemDetails>
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void

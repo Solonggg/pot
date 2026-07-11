@@ -11,12 +11,18 @@ import { join } from 'path'
 import { IPC } from '@shared/ipc'
 import type {
   ApplyRequest,
+  FxGemDetail,
   FxGemDetails,
   FxSkillEntry,
   GamePatchResult,
   GamePatchStatus,
   ProgressEvent
 } from '@shared/gamefiles'
+import { openGameDb } from '../gamedata/sqlite'
+import type { SqlJsDatabase } from '@shared/gamedb/load'
+
+/** sql.js 值类型（与 load.ts 内部一致，避免依赖缺失的 @types/sql.js）。 */
+type SqlValue = string | number | Uint8Array | null
 import { loadSettings, saveSettings } from '../settings/service'
 import { extractMapped, list, apply as sidecarApply } from './sidecar'
 import {
@@ -38,20 +44,6 @@ import { readCache as readPricesCache } from '../prices/sync'
 import { buildFxPlan } from '../fx/plan'
 import type { FxCategory } from '../fx/categories'
 
-/** fx-skills.json 路径（区分开发 / 打包）。 */
-function fxSkillsPath(): string {
-  return app.isPackaged
-    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'fx-skills.json')
-    : join(app.getAppPath(), 'resources', 'fx-skills.json')
-}
-
-/** fx-gem-details.json 路径（区分开发 / 打包，与 fxSkillsPath 同规则）。 */
-function fxGemDetailsPath(): string {
-  return app.isPackaged
-    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'fx-gem-details.json')
-    : join(app.getAppPath(), 'resources', 'fx-gem-details.json')
-}
-
 /** 术语表（打包 / 开发路径解析）。 */
 function resolveResource(rel: string): string {
   return app.isPackaged
@@ -59,19 +51,83 @@ function resolveResource(rel: string): string {
     : join(app.getAppPath(), rel)
 }
 
-/** 读取 fx-skills.json（容错：失败返回空表）。 */
-function readFxSkills(): FxSkillEntry[] {
+// game.db 读取结果模块级缓存（与旧 JSON 读取一致：首查后复用，避免重复开库）
+let fxSkillsCache: FxSkillEntry[] | null = null
+let fxGemCache: FxGemDetails | null = null
+
+/** exec 取首结果集行（无结果=空数组）。 */
+function dbRows(db: SqlJsDatabase, sql: string): SqlValue[][] {
+  const r = db.exec(sql)
+  return r.length ? r[0].values : []
+}
+const str = (v: SqlValue): string => (v == null ? '' : String(v))
+
+/**
+ * 读 game.db fx_skill 表 → FxSkillEntry[]（组装回旧 fx-skills.json 数组形状；缺列字段省略）。
+ * 容错：开库/查询失败返回空表（缺数据不阻塞补丁面板）。首查后模块级缓存。
+ */
+async function readFxSkills(): Promise<FxSkillEntry[]> {
+  if (fxSkillsCache) return fxSkillsCache
   try {
-    return JSON.parse(readFileSync(fxSkillsPath(), 'utf8')) as FxSkillEntry[]
+    const db = await openGameDb()
+    try {
+      const out: FxSkillEntry[] = []
+      for (const r of dbRows(
+        db,
+        'SELECT dir, name_en, name_tw, name_cn, common, gem_id, icon, color FROM fx_skill ORDER BY dir'
+      )) {
+        const e: FxSkillEntry = { dir: str(r[0]), nameEn: str(r[1]), common: Number(r[4]) === 1 }
+        if (r[2] != null) e.nameTw = str(r[2])
+        if (r[3] != null) e.nameCn = str(r[3])
+        if (r[5] != null) e.gemId = str(r[5])
+        if (r[6] != null) e.icon = str(r[6])
+        if (r[7] != null) e.color = str(r[7]) as FxSkillEntry['color']
+        out.push(e)
+      }
+      fxSkillsCache = out
+      return out
+    } finally {
+      db.close()
+    }
   } catch {
     return []
   }
 }
 
-/** 读取 fx-gem-details.json（容错：失败返回空表，缺文件不影响网格渲染）。 */
-function readFxGemDetails(): FxGemDetails {
+/**
+ * 读 game.db fx_gem_detail 表 → FxGemDetails（tt_* JSON 反序列化回 GemTooltip；缺文件返回空表）。
+ * color 不入 fx_gem_detail 表（设计定稿字段），由 fx_skill.gem_id→color 反查回填（消费方未读该字段，
+ * 无对应技能行时兜底 'blue'）。首查后模块级缓存。
+ */
+async function readFxGemDetails(): Promise<FxGemDetails> {
+  if (fxGemCache) return fxGemCache
   try {
-    return JSON.parse(readFileSync(fxGemDetailsPath(), 'utf8')) as FxGemDetails
+    const db = await openGameDb()
+    try {
+      // gem_id → color（取该宝石任一技能行的主色）
+      const colorByGem = new Map<string, FxGemDetail['color']>()
+      for (const r of dbRows(db, 'SELECT gem_id, color FROM fx_skill WHERE gem_id IS NOT NULL AND color IS NOT NULL')) {
+        const gid = str(r[0])
+        if (!colorByGem.has(gid)) colorByGem.set(gid, str(r[1]) as FxGemDetail['color'])
+      }
+      const out: FxGemDetails = {}
+      for (const r of dbRows(db, 'SELECT gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw FROM fx_gem_detail')) {
+        const gemId = str(r[0])
+        const d: FxGemDetail = {
+          icon: str(r[1]),
+          color: colorByGem.get(gemId) ?? 'blue',
+          en: JSON.parse(str(r[3]))
+        }
+        if (r[2] != null) d.hoverBg = str(r[2])
+        if (r[4] != null) d.cn = JSON.parse(str(r[4]))
+        if (r[5] != null) d.tw = JSON.parse(str(r[5]))
+        out[gemId] = d
+      }
+      fxGemCache = out
+      return out
+    } finally {
+      db.close()
+    }
   } catch {
     return {}
   }
@@ -213,9 +269,9 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
 export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesStatus, (): Promise<GamePatchStatus> => buildStatus())
 
-  ipcMain.handle(IPC.gamefilesFxSkills, (): FxSkillEntry[] => readFxSkills())
+  ipcMain.handle(IPC.gamefilesFxSkills, (): Promise<FxSkillEntry[]> => readFxSkills())
 
-  ipcMain.handle(IPC.gamefilesFxGemDetails, (): FxGemDetails => readFxGemDetails())
+  ipcMain.handle(IPC.gamefilesFxGemDetails, (): Promise<FxGemDetails> => readFxGemDetails())
 
   ipcMain.handle(
     IPC.gamefilesApply,

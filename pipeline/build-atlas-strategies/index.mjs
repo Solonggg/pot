@@ -1,5 +1,6 @@
 /**
- * 异界策略数据构建管线：snapshot 词缀全表 + 手工推荐配置（recommend.mjs）→ resources/atlas-strategies.json。
+ * 异界策略数据构建管线：snapshot 词缀全表 + 手工推荐配置（recommend.mjs）
+ *   → resources/game.db 的 atlas_payload 表（单行 key='data'，json 存整个 AtlasStrategyData）。
  * 用法：
  *   node pipeline/build-atlas-strategies/index.mjs             # 默认：从 snapshot JSON 构建（推荐）
  *   node pipeline/build-atlas-strategies/index.mjs --fetch     # 联网抓 poe2db（页面结构变动报错即止，保留占位）
@@ -8,18 +9,18 @@
  *   1) 石板词缀 snapshot.trade_id（形如 explicit.stat_XXX）与词库 stat id 同形，直接采用；
  *   2) trade_id 为 null 或圣物内联词缀，用 game.db stat_base 做 en 文本 → statId 精确 + 规整化匹配
  *      （去 (min-max) / 数值 / +、去括号后缀 → # 占位后比对）。
+ * atlas_payload 单行整体存取：AtlasStrategyData 深嵌套且被 loadGameData 一次性装入，拆表无查询收益。
  * 产物随应用打包，用户侧零处理。
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs'
+import { readFileSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { VERSION, SOURCE_NOTE, MECHANICS } from './recommend.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SNAPSHOT = resolve(ROOT, 'pipeline/build-atlas-strategies/snapshot/tablet_mods_bilingual.json')
-const OUT_PATH = resolve(ROOT, 'resources/atlas-strategies.json')
 const GAME_DB = resolve(ROOT, 'resources/game.db')
 
 const FETCH = process.argv.includes('--fetch')
@@ -167,8 +168,20 @@ for (const cfg of MECHANICS) {
 
 const data = { version: VERSION, sourceNote: SOURCE_NOTE, mechanics }
 
-mkdirSync(dirname(OUT_PATH), { recursive: true })
-writeFileSync(OUT_PATH, JSON.stringify(data, null, 1) + '\n', 'utf8')
+// ---- 写 game.db atlas_payload（单行整体存 AtlasStrategyData）----
+const outDb = new DatabaseSync(GAME_DB)
+try {
+  outDb.exec('DROP TABLE IF EXISTS atlas_payload')
+  outDb.exec(`
+    CREATE TABLE atlas_payload (
+      key  TEXT PRIMARY KEY CHECK(key='data'),  -- 恒为 'data'（单行约定）
+      json TEXT NOT NULL                        -- 整个 AtlasStrategyData 的 JSON 文本
+    ) WITHOUT ROWID
+  `)
+  outDb.prepare("INSERT INTO atlas_payload (key, json) VALUES ('data', ?)").run(JSON.stringify(data))
+} finally {
+  outDb.close()
+}
 
 const overallPct = totalAffix ? ((totalWithStat / totalAffix) * 100).toFixed(1) : '0'
 console.log(`\n合计：${mechanics.length} 机制，词缀 ${totalAffix}，回填 statId ${totalWithStat}（${overallPct}%）`)
@@ -176,4 +189,4 @@ if (warns.length) {
   console.log(`\n⚠️ ${warns.length} 条预设词缀未命中池：`)
   for (const w of warns) console.log('   ' + w)
 }
-console.log(`\n✓ 写出 ${OUT_PATH}`)
+console.log(`\n✓ 写入 ${GAME_DB}#atlas_payload（1 行）`)

@@ -54,7 +54,7 @@ export interface FxPlanInput {
   bundles2Dir: string
   /** 启用的大类集合。 */
   categories: FxCategory[]
-  /** 屏蔽的技能目录（形如 metadata/effects/spells/fireball，来自 fx-skills.json 的 dir）。 */
+  /** 屏蔽的技能目录（形如 metadata/effects/spells/fireball，来自 game.db fx_skill 表的 dir）。 */
   skillDirs: string[]
   /** 变换产物临时目录（默认自建临时目录）。 */
   workDir?: string

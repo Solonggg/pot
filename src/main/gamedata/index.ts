@@ -4,14 +4,11 @@
  * 加载失败保留清晰 main 日志；IPC game:data 返回 GameData。overlay 亦复用本单例。
  * author: wangjie
  */
-import { app, ipcMain } from 'electron'
-import { join } from 'path'
-import { readFileSync } from 'fs'
-import initSqlJs from 'sql.js'
+import { ipcMain } from 'electron'
 import { IPC } from '@shared/ipc'
 import { loadGameData } from '@shared/gamedb/load'
 import type { GameData } from '@shared/gamedb/types'
-import type { AtlasStrategyData } from '@shared/atlas'
+import { openGameDb } from './sqlite'
 
 let cache: Promise<GameData> | null = null
 
@@ -22,19 +19,11 @@ export function ensureGameData(): Promise<GameData> {
 }
 
 async function loadOnce(): Promise<GameData> {
-  const base = app.getAppPath()
-  const dbPath = join(base, 'resources/game.db')
-  const wasmPath = join(base, 'resources/sql-wasm.wasm')
-  const atlasPath = join(base, 'resources/atlas-strategies.json')
   try {
-    const wasmBinary = readFileSync(wasmPath)
-    const SQL = await initSqlJs({ wasmBinary })
-    const dbBytes = readFileSync(dbPath)
-    // 异界策略数据独立 JSON（构建期产出），随 GameData 一并加载
-    const atlas = JSON.parse(readFileSync(atlasPath, 'utf8')) as AtlasStrategyData
-    const db = new SQL.Database(dbBytes)
+    const db = await openGameDb()
     try {
-      const data = loadGameData(db, atlas)
+      // atlas 策略数据同库存于 atlas_payload 表，loadGameData 内部经 loadAtlas 一并读取
+      const data = loadGameData(db)
       console.log(
         `[gamedata] 加载完成：stats=${data.lexicon.stats.length} items=${data.lexicon.items.length} craftClasses=${data.craft.classes.length} atlas=${data.atlas.mechanics.length}机制`
       )

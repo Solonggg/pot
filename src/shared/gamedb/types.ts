@@ -144,7 +144,7 @@ export interface CraftData {
 export interface GameData {
   lexicon: LexiconData
   craft: CraftData
-  /** 内置异界八机制策略数据（resources/atlas-strategies.json，随 GameData 一并加载） */
+  /** 内置异界八机制策略数据（game.db atlas_payload 表，随 GameData 一并加载） */
   atlas: AtlasStrategyData
   meta: Record<string, string>
 }

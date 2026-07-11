@@ -1,0 +1,140 @@
+/**
+ * 游戏内容详情 writer：技能特效 / 宝石 / 通货 / 暗金四表 → game.db。
+ * 结构化键做列，嵌套 tooltip 对象（Line[] 等）序列化成 JSON 文本列（tt_*）。
+ * 每个 writer 独立 DROP TABLE IF EXISTS + CREATE + 事务批量 INSERT，可重复运行、
+ * 与 build-lexicon/build-craft 复用同一 resources/game.db（本管线在词库/做装域之后运行）。
+ *
+ * tt_* 列约定：存该语言 tooltip 对象的 JSON 文本
+ *   - fx_gem_detail.tt_*  = GemTooltip { name, headTag?, lines }
+ *   - currency_detail.tt_* / unique_detail.tt_* = { lines }
+ * 三语 en 必填，cn/tw 缺省为 NULL（运行时回退 en）。
+ * author: wangjie
+ */
+
+/** 技能特效表（原 fx-skills.json 数据；目录 → 三语名 + 常用标记 + 宝石关联 + 图标/主色）。 */
+export function writeFxSkills(db, skills) {
+  db.exec('DROP TABLE IF EXISTS fx_skill')
+  db.exec(`
+    CREATE TABLE fx_skill (
+      dir     TEXT PRIMARY KEY,          -- index 内技能目录（metadata/effects/spells/arc）
+      name_en TEXT NOT NULL,
+      name_tw TEXT, name_cn TEXT,
+      common  INTEGER NOT NULL DEFAULT 0, -- 是否常用（置顶）
+      gem_id  TEXT,                       -- 关联宝石 id（取 fx_gem_detail 详情）
+      icon    TEXT,                       -- 本地素材文件名（fx-assets/…）
+      color   TEXT                        -- 宝石主色 red/green/blue（力/敏/智）
+    ) WITHOUT ROWID
+  `)
+  const ins = db.prepare(
+    'INSERT OR IGNORE INTO fx_skill (dir, name_en, name_tw, name_cn, common, gem_id, icon, color) VALUES (?,?,?,?,?,?,?,?)'
+  )
+  let n = 0
+  db.exec('BEGIN')
+  for (const s of skills) {
+    const info = ins.run(
+      s.dir,
+      s.nameEn,
+      s.nameTw ?? null,
+      s.nameCn ?? null,
+      s.common ? 1 : 0,
+      s.gemId ?? null,
+      s.icon ?? null,
+      s.color ?? null
+    )
+    if (info.changes) n++
+  }
+  db.exec('COMMIT')
+  return n
+}
+
+/** 宝石详情表（原 fx-gem-details.json 数据；gemId → 图标/悬浮底图 + 三语 tooltip JSON）。 */
+export function writeFxGemDetails(db, details) {
+  db.exec('DROP TABLE IF EXISTS fx_gem_detail')
+  db.exec(`
+    CREATE TABLE fx_gem_detail (
+      gem_id   TEXT PRIMARY KEY,
+      icon     TEXT,                 -- 本地素材文件名
+      hover_bg TEXT,                 -- 悬浮艺术底图文件名
+      tt_en    TEXT NOT NULL,        -- GemTooltip JSON（en 必填）
+      tt_cn    TEXT, tt_tw TEXT      -- 缺省 NULL 运行时回退 en
+    ) WITHOUT ROWID
+  `)
+  const ins = db.prepare(
+    'INSERT OR IGNORE INTO fx_gem_detail (gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?)'
+  )
+  let n = 0
+  db.exec('BEGIN')
+  for (const [gemId, d] of Object.entries(details)) {
+    const info = ins.run(
+      gemId,
+      d.icon ?? null,
+      d.hoverBg ?? null,
+      JSON.stringify(d.en),
+      d.cn ? JSON.stringify(d.cn) : null,
+      d.tw ? JSON.stringify(d.tw) : null
+    )
+    if (info.changes) n++
+  }
+  db.exec('COMMIT')
+  return n
+}
+
+/** 通货详情表（原 currency-details.json 数据；nameEn → 堆叠上限 + 三语 tooltip JSON）。 */
+export function writeCurrencyDetails(db, details) {
+  db.exec('DROP TABLE IF EXISTS currency_detail')
+  db.exec(`
+    CREATE TABLE currency_detail (
+      name_en   TEXT PRIMARY KEY,
+      stack_max INTEGER,
+      tt_en     TEXT NOT NULL,       -- { lines } JSON（en 必填）
+      tt_cn     TEXT, tt_tw TEXT
+    ) WITHOUT ROWID
+  `)
+  const ins = db.prepare(
+    'INSERT OR IGNORE INTO currency_detail (name_en, stack_max, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?)'
+  )
+  let n = 0
+  db.exec('BEGIN')
+  for (const [nameEn, d] of Object.entries(details)) {
+    const info = ins.run(
+      nameEn,
+      d.stackMax ?? null,
+      JSON.stringify(d.en),
+      d.cn ? JSON.stringify(d.cn) : null,
+      d.tw ? JSON.stringify(d.tw) : null
+    )
+    if (info.changes) n++
+  }
+  db.exec('COMMIT')
+  return n
+}
+
+/** 暗金详情表（原 unique-details.json 数据；nameEn → 基底名 + 三语 tooltip JSON）。 */
+export function writeUniqueDetails(db, details) {
+  db.exec('DROP TABLE IF EXISTS unique_detail')
+  db.exec(`
+    CREATE TABLE unique_detail (
+      name_en TEXT PRIMARY KEY,
+      base_en TEXT,                  -- us 页基底名（供头框第二行）
+      tt_en   TEXT NOT NULL,         -- { lines } JSON（en 必填）
+      tt_cn   TEXT, tt_tw TEXT
+    ) WITHOUT ROWID
+  `)
+  const ins = db.prepare(
+    'INSERT OR IGNORE INTO unique_detail (name_en, base_en, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?)'
+  )
+  let n = 0
+  db.exec('BEGIN')
+  for (const [nameEn, d] of Object.entries(details)) {
+    const info = ins.run(
+      nameEn,
+      d.base ?? null,
+      JSON.stringify(d.en),
+      d.cn ? JSON.stringify(d.cn) : null,
+      d.tw ? JSON.stringify(d.tw) : null
+    )
+    if (info.changes) n++
+  }
+  db.exec('COMMIT')
+  return n
+}

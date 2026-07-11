@@ -170,7 +170,7 @@ export function FxView({
     }
   }
 
-  // 仅展示已对齐（有 gemId）的技能：未对齐目录暂不展示，数据仍完整保留在 fx-skills.json，不做删除。
+  // 仅展示已对齐（有 gemId）的技能：未对齐目录暂不展示，数据仍完整保留在 game.db fx_skill 表，不做删除。
   const aligned = useMemo(() => skills.filter((s) => s.gemId), [skills])
 
   // 按 gemId 聚合成技能组（保序）：rep 取组内 common===true 者，无则第一条（同组名称/图标一致）。

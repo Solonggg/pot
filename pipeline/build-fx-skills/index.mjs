@@ -13,11 +13,12 @@
  *   6) 校验：断言两个 JSON 的每个 icon / hoverBg 均为纯文件名且对应文件存在非空；
  *   7) 通货详情：三语 Stackable_Currency 列表 + 详情页 CurrencyPopup（currency.mjs，
  *      可单独跑 node pipeline/build-fx-skills/currency.mjs）；
- *   8) 产出：
- *        resources/fx-skills.json       —— 目录 → 宝石（含 gemId/icon/color/三语名）
- *        resources/fx-gem-details.json  —— gemId → 三语 tooltip
- *        resources/currency-details.json —— 英文名 → 三语通货 tooltip（含 stackMax）
- *        resources/fx-assets/           —— 技能图标与悬浮底图（webp）
+ *   8) 产出（游戏数据 SQLite 化：四表并入 resources/game.db，不再写 JSON）：
+ *        game.db#fx_skill        —— 目录 → 宝石（含 gemId/icon/color/三语名）
+ *        game.db#fx_gem_detail   —— gemId → 三语 tooltip（tt_* JSON）
+ *        game.db#currency_detail —— 英文名 → 三语通货 tooltip（含 stackMax）
+ *        game.db#unique_detail   —— 英文名 → 三语暗金 tooltip（含 base）
+ *        resources/fx-assets/    —— 技能图标与悬浮底图（webp）
  *        pipeline/build-fx-skills/report.json —— 匹配率 / 解析成功率 / 素材统计 / 失败清单
  *
  * 素材文件名契约（与应用侧同事共用，不可擅改）：
@@ -33,15 +34,7 @@
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync
-} from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DIR_TO_GEM, COMMON_DIRS } from './aliases.mjs'
@@ -51,11 +44,10 @@ import { parseGemTooltip } from './parse-detail.mjs'
 import { buildUiAssets } from './ui-assets.mjs'
 import { buildCurrencyDetails } from './currency.mjs'
 import { buildUniqueDetails } from './uniques.mjs'
+import { writeFxSkills, writeFxGemDetails } from './write-db.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, 'resources/game.db')
-const OUT_SKILLS = resolve(ROOT, 'resources/fx-skills.json')
-const OUT_DETAILS = resolve(ROOT, 'resources/fx-gem-details.json')
 const ASSETS_DIR = resolve(ROOT, 'resources/fx-assets')
 const REPORT = resolve(ROOT, 'pipeline/build-fx-skills/report.json')
 const SIDECAR = resolve(ROOT, 'resources/bin/pot-bundle.exe')
@@ -176,7 +168,6 @@ function sidecarList(filter) {
   return parsed.files
 }
 
-const sizeKB = (p) => (statSync(p).size / 1024).toFixed(1) + ' KB'
 const kb = (bytes) => (bytes / 1024).toFixed(1) + ' KB'
 
 async function main() {
@@ -495,11 +486,25 @@ async function main() {
   const assetFiles = iconStat.files + hoverStat.files + uiStat.files
   const assetBytes = iconStat.bytes + hoverStat.bytes + uiStat.bytes
 
-  // 6) 写出
-  writeFileSync(OUT_SKILLS, JSON.stringify(skills, null, 2) + '\n')
-  writeFileSync(OUT_DETAILS, JSON.stringify(details, null, 2) + '\n')
+  // 6) 写库（fx_skill + fx_gem_detail → game.db；同一 RW 句柄续写通货/暗金两表）
+  console.log('写入 game.db（fx_skill + fx_gem_detail + currency_detail + unique_detail）…')
+  const wdb = new DatabaseSync(GAME_DB)
+  let fxSkillRows, fxGemRows, currency, unique
+  try {
+    fxSkillRows = writeFxSkills(wdb, skills)
+    fxGemRows = writeFxGemDetails(wdb, details)
 
-  // 6.1 校验：重读两个 JSON，断言每个 icon / hoverBg 均为纯文件名且文件存在非空
+    // 7) 通货详情（poe2db 三语 Stackable_Currency → currency_detail 表，共用 db）
+    currency = await buildCurrencyDetails({ log: console.log, db: wdb })
+
+    // 7.1) 暗金详情（poe2db 三语 Unique_item → unique_detail 表，共用 db）
+    unique = await buildUniqueDetails({ log: console.log, db: wdb })
+  } finally {
+    wdb.close()
+  }
+  console.log(`写入 game.db fx_skill：${fxSkillRows} 行 / fx_gem_detail：${fxGemRows} 行`)
+
+  // 6.1 校验：内存数据断言每个 icon / hoverBg 均为纯分类文件名且文件存在非空
   console.log('校验素材引用 …')
   const vErrors = []
   let vChecked = 0
@@ -515,11 +520,9 @@ async function main() {
       vErrors.push(`${where}: 文件缺失或为空 → ${val}`)
     }
   }
-  const chkSkills = JSON.parse(readFileSync(OUT_SKILLS, 'utf8'))
-  const chkDetails = JSON.parse(readFileSync(OUT_DETAILS, 'utf8'))
-  for (const s of chkSkills) if (s.icon) checkRef(s.icon, `skill ${s.dir}.icon`)
-  for (const id in chkDetails) {
-    const d = chkDetails[id]
+  for (const s of skills) if (s.icon) checkRef(s.icon, `skill ${s.dir}.icon`)
+  for (const id in details) {
+    const d = details[id]
     if (d.icon) checkRef(d.icon, `gem ${id}.icon`)
     if (d.hoverBg) checkRef(d.hoverBg, `gem ${id}.hoverBg`)
   }
@@ -535,12 +538,6 @@ async function main() {
   } else {
     console.log(`✅ 素材校验通过：${vChecked} 个引用全部为本地文件且非空`)
   }
-
-  // 7) 通货详情（poe2db 三语 Stackable_Currency → currency-details.json）
-  const currency = await buildCurrencyDetails({ log: console.log })
-
-  // 7.1) 暗金详情（poe2db 三语 Unique_item → unique-details.json）
-  const unique = await buildUniqueDetails({ log: console.log })
 
   const matched = dirs.length - unmatched.length
   const detailTotal = gems.length * LANGS.length
@@ -595,10 +592,10 @@ async function main() {
     validation,
     uiValidation: ui.validation,
     output: {
-      'fx-skills.json': sizeKB(OUT_SKILLS),
-      'fx-gem-details.json': sizeKB(OUT_DETAILS),
-      'currency-details.json': currency.report.output['currency-details.json'],
-      'unique-details.json': unique.report.output['unique-details.json'],
+      'game.db#fx_skill': `${fxSkillRows} 行`,
+      'game.db#fx_gem_detail': `${fxGemRows} 行`,
+      'game.db#currency_detail': currency.report.output.currency_detail,
+      'game.db#unique_detail': unique.report.output.unique_detail,
       'fx-assets/skill-icons/': `${iconStat.files} 文件 / ${kb(iconStat.bytes)}`,
       'fx-assets/hover-art/': `${hoverStat.files} 文件 / ${kb(hoverStat.bytes)}`,
       'fx-assets/ui/': `${uiStat.files} 文件 / ${kb(uiStat.bytes)}`
@@ -639,10 +636,10 @@ async function main() {
     `暗金: ${unique.report.ok}/${unique.report.total}（跳过 ${unique.report.skipped}，` +
       `容错记录 ${unique.report.failCount} 条）`
   )
-  console.log(`产出: ${OUT_SKILLS} (${report.output['fx-skills.json']})`)
-  console.log(`产出: ${OUT_DETAILS} (${report.output['fx-gem-details.json']})`)
-  console.log(`产出: ${currency.outFile} (${report.output['currency-details.json']})`)
-  console.log(`产出: ${unique.outFile} (${report.output['unique-details.json']})`)
+  console.log(`产出: ${GAME_DB}#fx_skill (${report.output['game.db#fx_skill']})`)
+  console.log(`产出: ${GAME_DB}#fx_gem_detail (${report.output['game.db#fx_gem_detail']})`)
+  console.log(`产出: ${GAME_DB}#currency_detail (${report.output['game.db#currency_detail']})`)
+  console.log(`产出: ${GAME_DB}#unique_detail (${report.output['game.db#unique_detail']})`)
   console.log(`产出: ${ICON_DIR} (${report.output['fx-assets/skill-icons/']})`)
   console.log(`产出: ${HOVER_DIR} (${report.output['fx-assets/hover-art/']})`)
   console.log(`产出: ${UI_DIR} (${report.output['fx-assets/ui/']})`)

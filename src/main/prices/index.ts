@@ -6,43 +6,79 @@
  * 调度实例 sync 由 index.ts 在 app ready 后 schedule()。
  * author: wangjie
  */
-import { app, ipcMain } from 'electron'
-import { readFileSync } from 'fs'
-import { join } from 'path'
+import { ipcMain } from 'electron'
 import { IPC } from '@shared/ipc'
-import type { CurrencyDetails, UniqueDetails } from '@shared/gamefiles'
+import type { CurrencyDetail, CurrencyDetails, UniqueDetail, UniqueDetails } from '@shared/gamefiles'
 import { cacheKey, type PriceKind, type PriceSnapshot } from '@shared/prices'
 import { PricesClient } from './client'
 import { PricesSync, readCache, writeCache } from './sync'
 import { loadSettings } from '../settings'
+import { openGameDb } from '../gamedata/sqlite'
+import type { SqlJsDatabase } from '@shared/gamedb/load'
 
-/** currency-details.json 路径（区分开发 / 打包，与 fx-gem-details.json 同规则）。 */
-function currencyDetailsPath(): string {
-  return app.isPackaged
-    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'currency-details.json')
-    : join(app.getAppPath(), 'resources', 'currency-details.json')
+/** sql.js 值类型（避免依赖缺失的 @types/sql.js）。 */
+type SqlValue = string | number | Uint8Array | null
+
+// game.db 读取结果模块级缓存（与旧 JSON 读取一致：首查后复用）
+let currencyCache: CurrencyDetails | null = null
+let uniqueCache: UniqueDetails | null = null
+
+/** exec 取首结果集行（无结果=空数组）。 */
+function dbRows(db: SqlJsDatabase, sql: string): SqlValue[][] {
+  const r = db.exec(sql)
+  return r.length ? r[0].values : []
 }
+const str = (v: SqlValue): string => (v == null ? '' : String(v))
 
-/** 读取 currency-details.json（容错：文件缺失/解析失败均返回空表，不影响物价列表）。 */
-function readCurrencyDetails(): CurrencyDetails {
+/**
+ * 读 game.db currency_detail 表 → CurrencyDetails（tt_* JSON 反序列化回 { lines }；缺文件返回空表）。
+ * 首查后模块级缓存。
+ */
+async function readCurrencyDetails(): Promise<CurrencyDetails> {
+  if (currencyCache) return currencyCache
   try {
-    return JSON.parse(readFileSync(currencyDetailsPath(), 'utf8')) as CurrencyDetails
+    const db = await openGameDb()
+    try {
+      const out: CurrencyDetails = {}
+      for (const r of dbRows(db, 'SELECT name_en, stack_max, tt_en, tt_cn, tt_tw FROM currency_detail')) {
+        const d: CurrencyDetail = { en: JSON.parse(str(r[2])) }
+        if (r[1] != null) d.stackMax = Number(r[1])
+        if (r[3] != null) d.cn = JSON.parse(str(r[3]))
+        if (r[4] != null) d.tw = JSON.parse(str(r[4]))
+        out[str(r[0])] = d
+      }
+      currencyCache = out
+      return out
+    } finally {
+      db.close()
+    }
   } catch {
     return {}
   }
 }
 
-/** unique-details.json 路径（区分开发 / 打包，与 currency-details.json 同规则）。 */
-function uniqueDetailsPath(): string {
-  return app.isPackaged
-    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'unique-details.json')
-    : join(app.getAppPath(), 'resources', 'unique-details.json')
-}
-
-/** 读取 unique-details.json（容错：文件缺失/解析失败均返回空表，不影响物价列表）。 */
-function readUniqueDetails(): UniqueDetails {
+/**
+ * 读 game.db unique_detail 表 → UniqueDetails（tt_* JSON 反序列化回 { lines }；缺文件返回空表）。
+ * 首查后模块级缓存。
+ */
+async function readUniqueDetails(): Promise<UniqueDetails> {
+  if (uniqueCache) return uniqueCache
   try {
-    return JSON.parse(readFileSync(uniqueDetailsPath(), 'utf8')) as UniqueDetails
+    const db = await openGameDb()
+    try {
+      const out: UniqueDetails = {}
+      for (const r of dbRows(db, 'SELECT name_en, base_en, tt_en, tt_cn, tt_tw FROM unique_detail')) {
+        const d: UniqueDetail = { en: JSON.parse(str(r[2])) }
+        if (r[1] != null) d.base = str(r[1])
+        if (r[3] != null) d.cn = JSON.parse(str(r[3]))
+        if (r[4] != null) d.tw = JSON.parse(str(r[4]))
+        out[str(r[0])] = d
+      }
+      uniqueCache = out
+      return out
+    } finally {
+      db.close()
+    }
   } catch {
     return {}
   }
@@ -102,6 +138,6 @@ export function registerPricesIpc(): void {
   ipcMain.on(IPC.pricesLeagueChanged, (_e, league: string) => {
     sync.onLeagueChanged(league)
   })
-  ipcMain.handle(IPC.pricesCurrencyDetails, (): CurrencyDetails => readCurrencyDetails())
-  ipcMain.handle(IPC.pricesUniqueDetails, (): UniqueDetails => readUniqueDetails())
+  ipcMain.handle(IPC.pricesCurrencyDetails, (): Promise<CurrencyDetails> => readCurrencyDetails())
+  ipcMain.handle(IPC.pricesUniqueDetails, (): Promise<UniqueDetails> => readUniqueDetails())
 }
