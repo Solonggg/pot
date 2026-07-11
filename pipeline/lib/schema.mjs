@@ -19,11 +19,19 @@
  * author: wangjie
  */
 
-export const SCHEMA_SQL = `
+// 库头（PRAGMA + 跨域共享 meta 表）。运行时 lexicon 域重建不触 meta（做装/异界域共用）。
+const HEAD_DDL = `
 PRAGMA user_version = 3;
 
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
+`
 
+/**
+ * 词库域 DDL（官方 trade2 数据 11 张表，不含共享 meta）。
+ * 单独导出供运行时应用内同步（datasync lexicon 域）先 DROP 再重建这些表用——
+ * 与 SCHEMA_SQL 同一字符串来源，零漂移。
+ */
+export const LEXICON_DDL = `
 -- ============ 词库域（官方 trade2 数据） ============
 CREATE TABLE stat_group (
   id      TEXT PRIMARY KEY,
@@ -117,7 +125,10 @@ CREATE TABLE league (
   sort  INTEGER NOT NULL,
   text  TEXT NOT NULL
 ) WITHOUT ROWID;
+`
 
+// 做装域 DDL（poe2db + 社区数据）。
+const CRAFT_DDL = `
 -- ============ 做装域（poe2db + 社区数据） ============
 CREATE TABLE craft_class (
   code       TEXT PRIMARY KEY,
@@ -192,6 +203,18 @@ CREATE TABLE craft_tag (
   PRIMARY KEY (kind, key, tag)
 ) WITHOUT ROWID;
 `
+
+/**
+ * 单库 Schema v3 全量 DDL（库头 + 词库域 + 做装域）。build-lexicon 首建库执行；
+ * 由 HEAD_DDL + LEXICON_DDL + CRAFT_DDL 拼接，与拆分前逐字符一致（零漂移）。
+ */
+export const SCHEMA_SQL = HEAD_DDL + LEXICON_DDL + CRAFT_DDL
+
+/** 词库域表名（运行时同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。 */
+export const LEXICON_TABLES = [
+  'filter_option', 'filter', 'stat_tag', 'stat_base', 'stat_group',
+  'item', 'currency', 'currency_alias', 'currency_effect', 'league'
+]
 
 /**
  * stat 前缀固定块序（官方 stats 数组连续块顺序，已实证 sort 区间互不交叠）。

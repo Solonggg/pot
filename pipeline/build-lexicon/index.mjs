@@ -1,9 +1,12 @@
 /**
  * 词库构建管线：官方 trade2 数据(en + zh-TW) → 合并 → OpenCC 简中 → resources/game.db（词库域）
- * 产物随应用版本打包分发，用户侧零重复处理（implementation-plan D1/D3）
+ * 产物随应用版本打包分发，用户侧零重复处理（implementation-plan D1/D3）。
+ * 抓取（五端点）与「原始 JSON → lexiconJson」变换抽入 ../lib/lexicon-fetch.mjs 与 ../lib/lexicon-transform.mjs，
+ * 与运行时应用内同步（datasync lexicon 域）共用同一实现；本入口另附 poe2db 三语词典增强（运行时不含）。
  * 用法：
  *   node pipeline/build-lexicon/index.mjs              # 联网抓取官方数据后写库
- *   node pipeline/build-lexicon/index.mjs --from-json  # 离线：读现存 assets/lexicon.json 直接写库（零漂移迁移）
+ *   node pipeline/build-lexicon/index.mjs --from-json  # 离线：读现存 lexicon 快照 JSON 直接写库（零漂移迁移）
+ *   POT_LEXICON_DB=/tmp/x.db node pipeline/build-lexicon/index.mjs   # 重定向产物到临时路径（非破坏性验证）
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
@@ -12,12 +15,16 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js'
 import { writeLexiconDb } from './write-db.mjs'
+import { fetchLexiconEndpoints } from '../lib/lexicon-fetch.mjs'
+import { transformLexicon } from '../lib/lexicon-transform.mjs'
 import { loadCraftCurrencyNames, loadCraftCurrencyEffects } from '../lib/craft-currency-names.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
-const GAME_DB_PATH = resolve(ROOT, 'resources/game.db')
-const TERMS_PATH = resolve(ROOT, 'resources/terms.json')
-const REPORT_PATH = resolve(ROOT, 'pipeline/build-lexicon/report.json')
+// 产物路径默认写 resources/（打包分发）；POT_LEXICON_* 环境变量可重定向到临时路径，
+// 供非破坏性验证（不覆盖已含做装/异界域的 resources/game.db）。
+const GAME_DB_PATH = process.env.POT_LEXICON_DB ? resolve(process.env.POT_LEXICON_DB) : resolve(ROOT, 'resources/game.db')
+const TERMS_PATH = process.env.POT_LEXICON_TERMS ? resolve(process.env.POT_LEXICON_TERMS) : resolve(ROOT, 'resources/terms.json')
+const REPORT_PATH = process.env.POT_LEXICON_REPORT ? resolve(process.env.POT_LEXICON_REPORT) : resolve(ROOT, 'pipeline/build-lexicon/report.json')
 
 // --from-json <path>：离线引导快照路径（assets/lexicon.json 已删除，快照由旧库导出）
 const fromJsonIdx = process.argv.indexOf('--from-json')
@@ -57,187 +64,20 @@ if (FROM_JSON) {
   process.exit(0)
 }
 
-const UA = 'pot/0.1'
-const EN_BASE = 'https://www.pathofexile.com/api/trade2/data'
-const TW_BASE = 'https://pathofexile.tw/api/trade2/data'
-const ENDPOINTS = ['stats', 'items', 'filters', 'static', 'leagues']
-
 const tw2cn = OpenCC.Converter({ from: 'tw', to: 'cn' })
 /** 繁→简直译；空值透传 */
 const cn = (text) => (text == null ? null : tw2cn(text))
-
-async function fetchJson(url, retries = 3) {
-  for (let attempt = 1; attempt <= retries; attempt++) {
-    try {
-      const res = await fetch(url, { headers: { 'User-Agent': UA } })
-      if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`)
-      return await res.json()
-    } catch (err) {
-      if (attempt === retries) throw err
-      console.warn(`  重试 ${attempt}/${retries}: ${url} (${err.message})`)
-      await new Promise((r) => setTimeout(r, 2000 * attempt))
-    }
-  }
-}
 
 console.log('== pot 词库构建 ==')
 const version = `poe2-${new Date().toISOString().slice(0, 10)}`
 console.log(`词库版本: ${version}`)
 
-// ---- 1. 拉取真实官方数据 ----
-const data = {}
-for (const ep of ENDPOINTS) {
-  process.stdout.write(`拉取 en/${ep} ... `)
-  data[`en_${ep}`] = await fetchJson(`${EN_BASE}/${ep}`)
-  console.log('OK')
-  if (ep !== 'leagues') {
-    process.stdout.write(`拉取 tw/${ep} ... `)
-    data[`tw_${ep}`] = await fetchJson(`${TW_BASE}/${ep}`)
-    console.log('OK')
-  }
-}
+// ---- 1. 拉取官方 trade2 五端点（EN + TW）——共享抓取层 ----
+const raw = await fetchLexiconEndpoints({
+  onEndpoint: ({ ep, lang }) => console.log(`拉取 ${lang}/${ep} ... OK`)
+})
 
-// ---- 2. 建装配缓冲库（内存态，仅作 fetch → lexiconJson 组装用；不再落盘旧 schema lexicon.db）----
-const db = new DatabaseSync(':memory:')
-db.exec(`
-  CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-  -- 同一 stat id 存在多条显示文本变体（如 "...in this Area" / "...in Map"），
-  -- 官方查询只认 id，文本是显示层；故主键为 (id, text_en)，variant_index 记录变体序
-  CREATE TABLE stats (
-    id            TEXT NOT NULL,
-    variant_index INTEGER NOT NULL DEFAULT 0,
-    type          TEXT NOT NULL,
-    text_en       TEXT NOT NULL,
-    text_tw       TEXT,
-    text_cn       TEXT,
-    tags          TEXT NOT NULL DEFAULT '[]',
-    version       TEXT NOT NULL,
-    PRIMARY KEY (id, text_en)
-  );
-  CREATE TABLE stat_groups (
-    id      TEXT PRIMARY KEY,
-    sort    INTEGER NOT NULL,
-    text_en TEXT NOT NULL,
-    text_tw TEXT,
-    text_cn TEXT
-  );
-  CREATE INDEX idx_stats_type ON stats(type);
-  CREATE TABLE items_meta (
-    category    TEXT NOT NULL,
-    entry_index INTEGER NOT NULL,
-    type_en     TEXT NOT NULL,
-    name_en     TEXT,
-    type_tw     TEXT,
-    name_tw     TEXT,
-    type_cn     TEXT,
-    name_cn     TEXT,
-    flags_json  TEXT,
-    aligned     INTEGER NOT NULL DEFAULT 0,
-    PRIMARY KEY (category, entry_index)
-  );
-  CREATE TABLE filters_meta (
-    group_id     TEXT NOT NULL,
-    filter_id    TEXT PRIMARY KEY,
-    title_en     TEXT,
-    title_tw     TEXT,
-    title_cn     TEXT,
-    options_json TEXT
-  );
-  CREATE TABLE static_meta (
-    group_id TEXT NOT NULL,
-    entry_id TEXT NOT NULL,
-    text_en  TEXT NOT NULL,
-    text_tw  TEXT,
-    text_cn  TEXT,
-    image    TEXT,
-    PRIMARY KEY (group_id, entry_id)
-  );
-  CREATE TABLE leagues (
-    id    TEXT PRIMARY KEY,
-    realm TEXT NOT NULL,
-    text  TEXT NOT NULL
-  );
-`)
-
-// ---- 2.5 官方词缀分组 label（一级分类，官方双语数据） ----
-const twGroupLabel = new Map(data.tw_stats.result.map((g) => [g.id, g.label]))
-const statGroups = data.en_stats.result.map((g) => ({
-  id: g.id,
-  en: g.label ?? g.id,
-  tw: twGroupLabel.get(g.id) ?? null,
-  cn: cn(twGroupLabel.get(g.id) ?? null)
-}))
-
-// ---- 2.6 二级语义标签（对齐官方 Advanced Mod tags 体系，规则推断，一条词缀可多标签） ----
-const TAG_RULES = [
-  ['physical', /Physical/i],
-  ['fire', /Fire|Ignite|Burning/i],
-  ['cold', /Cold|Freeze|Chill/i],
-  ['lightning', /Lightning|Shock|Electrocute/i],
-  ['chaos', /Chaos|Poison|Wither/i],
-  ['elemental', /Elemental/i],
-  ['damage', /Damage/i],
-  ['attack', /Attack|Accuracy/i],
-  ['spell', /Spell|Cast/i],
-  ['life', /\bLife\b/i],
-  ['mana', /\bMana\b/i],
-  ['energy-shield', /Energy Shield/i],
-  ['defences', /Armour|Evasion|Block|Shield(?! Charge)/i],
-  ['resistance', /Resistance/i],
-  ['attribute', /Strength|Dexterity|Intelligence|Attributes/i],
-  ['speed', /Speed/i],
-  ['critical', /Critical/i],
-  ['minion', /Minion|Summon|Spectre|Skeleton/i],
-  ['projectile', /Projectile|Arrow|Bolt/i],
-  ['area', /Area of Effect|\bArea\b/i],
-  ['aura', /Aura|Presence/i],
-  ['curse', /Curse|Hex|Mark/i],
-  ['charge', /Charge|Frenzy|Endurance|Power/i],
-  ['ailment', /Ailment|Bleed|Stun|Daze/i],
-  ['flask', /Flask|Charm/i],
-  ['gem', /\bGem\b|Skill Level|Level of all/i],
-  ['drop', /Rarity of Items|Quantity of Items|Gold/i],
-  ['leech', /Leech|on Kill|on Hit/i],
-  ['regen', /Regenerat|Recover|Recoup/i],
-  ['waystone', /Waystone|Map|Pack Size|Magic Monsters|Rare Monsters/i]
-]
-function semanticTags(textEn) {
-  const tags = []
-  for (const [tag, re] of TAG_RULES) if (re.test(textEn)) tags.push(tag)
-  return tags.length ? tags : ['other']
-}
-
-// ---- 3. stats：按稳定 stat id 对齐；同 id 多文本变体按变体序号对齐 ----
-const twStatTexts = new Map() // id -> text[]（按出现顺序）
-for (const group of data.tw_stats.result)
-  for (const e of group.entries) {
-    if (!twStatTexts.has(e.id)) twStatTexts.set(e.id, [])
-    twStatTexts.get(e.id).push(e.text)
-  }
-
-const insGroup = db.prepare('INSERT INTO stat_groups VALUES (?,?,?,?,?)')
-db.exec('BEGIN')
-statGroups.forEach((g, i) => insGroup.run(g.id, i, g.en, g.tw, g.cn))
-db.exec('COMMIT')
-
-const insStat = db.prepare('INSERT OR IGNORE INTO stats VALUES (?,?,?,?,?,?,?,?)')
-let statTotal = 0
-let statTwHit = 0
-const variantCursor = new Map() // id -> 已写入的变体数
-db.exec('BEGIN')
-for (const group of data.en_stats.result) {
-  for (const e of group.entries) {
-    const vi = variantCursor.get(e.id) ?? 0
-    variantCursor.set(e.id, vi + 1)
-    const tw = twStatTexts.get(e.id)?.[vi] ?? twStatTexts.get(e.id)?.[0] ?? null
-    if (tw) statTwHit++
-    insStat.run(e.id, vi, e.type, e.text, tw, cn(tw), JSON.stringify(semanticTags(e.text)), version)
-    statTotal++
-  }
-}
-db.exec('COMMIT')
-
-// ---- 3.9 poe2db 三语物品名词典 ----
+// ---- 2. poe2db 三语物品名词典（管线专属增强；运行时同步不含此步，item cn 退化为 OpenCC 直译） ----
 // 官方 trade 双语 items 无稳定 ID（仅条数一致的分类能按 index 对齐，覆盖极低）；
 // poe2db 的 us/cn/tw 页面共享内部数据键（data-hover="?s=Data\..."），可精确配对；
 // 其 cn 是官方简中（腾讯版）翻译，质量高于 OpenCC 繁→简直译，故 cn 优先取 poe2db
@@ -325,151 +165,13 @@ for (const [key, text] of poe2db.us.plains) {
 }
 console.log(`poe2db 词典: 名称 ${dictName.size} 条 / 基底 ${dictType.size} 条`)
 
-// ---- 4. items：poe2db 词典按 EN 名精确配对（主）；条数一致分类 index 对齐（兜底） ----
-const twItemCats = new Map(data.tw_items.result.map((g) => [g.id, g.entries]))
-const insItem = db.prepare('INSERT INTO items_meta VALUES (?,?,?,?,?,?,?,?,?,?)')
-let itemTotal = 0
-let itemAligned = 0
-const unalignedCats = []
-db.exec('BEGIN')
-for (const group of data.en_items.result) {
-  const twEntries = twItemCats.get(group.id) ?? []
-  const canAlign = twEntries.length === group.entries.length
-  if (!canAlign) unalignedCats.push({ category: group.id, en: group.entries.length, tw: twEntries.length })
-  group.entries.forEach((e, i) => {
-    const twIdx = canAlign ? twEntries[i] : null
-    const dn = e.name ? dictName.get(e.name) : null
-    const dt = dictType.get(e.type)
-    const nameTw = dn?.tw ?? twIdx?.name ?? null
-    const nameCn = dn?.cn ?? cn(nameTw) // poe2db 官方简中优先，缺失时繁中 OpenCC 直译兜底
-    const typeTw = dt?.tw ?? twIdx?.type ?? null
-    const typeCn = dt?.cn ?? cn(typeTw)
-    // 对齐标准：可搜索字段有译文（传奇看名称，基底看类型）
-    if (e.name ? (nameCn || nameTw) : (typeCn || typeTw)) itemAligned++
-    insItem.run(
-      group.id, i, e.type, e.name ?? null,
-      typeTw, nameTw, typeCn, nameCn,
-      e.flags ? JSON.stringify(e.flags) : null,
-      (e.name ? (nameCn || nameTw) : (typeCn || typeTw)) ? 1 : 0
-    )
-    itemTotal++
-  })
-}
-db.exec('COMMIT')
+// ---- 3. 原始 JSON → lexiconJson + terms + 统计（共享纯变换，注入 poe2db 词典）----
+const { lexiconJson, terms, stats } = transformLexicon(raw, { cn, dictName, dictType, version })
 
-// ---- 5. filters：按 filter id 对齐，选项 en/tw/cn 三语合并进 options_json ----
-const twFilters = new Map()
-for (const group of data.tw_filters.result)
-  for (const f of group.filters) twFilters.set(f.id, f)
-
-const insFilter = db.prepare('INSERT INTO filters_meta VALUES (?,?,?,?,?,?)')
-let filterTotal = 0
-db.exec('BEGIN')
-for (const group of data.en_filters.result) {
-  for (const f of group.filters) {
-    const tw = twFilters.get(f.id)
-    let optionsJson = null
-    if (f.option?.options) {
-      const twOpts = new Map((tw?.option?.options ?? []).map((o) => [o.id, o.text]))
-      optionsJson = JSON.stringify(
-        f.option.options.map((o) => ({
-          id: o.id,
-          en: o.text,
-          tw: twOpts.get(o.id) ?? null,
-          cn: cn(twOpts.get(o.id) ?? null)
-        }))
-      )
-    }
-    insFilter.run(group.id, f.id, f.title ?? f.text ?? null, tw?.title ?? tw?.text ?? null, cn(tw?.title ?? tw?.text ?? null), optionsJson)
-    filterTotal++
-  }
-}
-db.exec('COMMIT')
-
-// ---- 6. static：按 entry id 对齐（货币等，含官方图标路径） ----
-const twStatic = new Map()
-for (const group of data.tw_static.result)
-  for (const e of group.entries) twStatic.set(`${group.id}/${e.id}`, e.text)
-
-const insStatic = db.prepare('INSERT INTO static_meta VALUES (?,?,?,?,?,?)')
-let staticTotal = 0
-db.exec('BEGIN')
-for (const group of data.en_static.result) {
-  for (const e of group.entries) {
-    if (e.id === 'sep') continue // UI 分隔符条目，非数据
-    const tw = twStatic.get(`${group.id}/${e.id}`) ?? null
-    insStatic.run(group.id, e.id, e.text, tw, cn(tw), e.image ?? null)
-    staticTotal++
-  }
-}
-db.exec('COMMIT')
-
-// ---- 7. leagues ----
-const insLeague = db.prepare('INSERT INTO leagues VALUES (?,?,?)')
-db.exec('BEGIN')
-for (const l of data.en_leagues.result) insLeague.run(l.id, l.realm, l.text)
-db.exec('COMMIT')
-
-// ---- 8. meta 与统计 ----
-const coverage = ((statTwHit / statTotal) * 100).toFixed(1)
-const insMeta = db.prepare('INSERT INTO meta VALUES (?,?)')
-insMeta.run('version', version)
-insMeta.run('built_at', new Date().toISOString())
-insMeta.run('stats_total', String(statTotal))
-insMeta.run('stats_tw_covered', String(statTwHit))
-insMeta.run('items_total', String(itemTotal))
-insMeta.run('items_aligned', String(itemAligned))
-
-// ---- 9. 术语对照表（供 build-patches 翻译 prompt 使用） ----
-const terms = []
-for (const group of data.en_static.result) {
-  for (const e of group.entries) {
-    const tw = twStatic.get(`${group.id}/${e.id}`)
-    if (tw) terms.push({ en: e.text, tw, cn: cn(tw) })
-  }
-}
-for (const l of data.en_leagues.result) terms.push({ en: l.text, tw: null, cn: null })
+// ---- 4. 术语对照表（供 build-patches 翻译 prompt 使用）----
 writeFileSync(TERMS_PATH, JSON.stringify({ version, terms }, null, 2))
 
-// ---- 9.5 renderer 用精简词库 JSON（避免运行时 native SQLite 依赖；user.db 才用 SQLite） ----
-const lexiconJson = {
-  version,
-  statGroups,
-  stats: [],
-  filters: [],
-  currencies: [],
-  items: [], // [category, type_en, name_en, type_tw, type_cn, name_tw, name_cn, unique(0/1)]
-  leagues: data.en_leagues.result.map((l) => ({ id: l.id, realm: l.realm, text: l.text }))
-}
-{
-  // 从内存装配库组装 lexiconJson（形状与 --from-json 读入的 lexicon.json 一致）
-  for (const r of db.prepare('SELECT id, type, text_en, text_tw, text_cn, tags FROM stats').all())
-    lexiconJson.stats.push([r.id, r.type, r.text_en, r.text_tw, r.text_cn, JSON.parse(r.tags)])
-  for (const r of db.prepare('SELECT group_id, filter_id, title_en, title_tw, title_cn, options_json FROM filters_meta').all())
-    lexiconJson.filters.push({ group: r.group_id, id: r.filter_id, en: r.title_en, tw: r.title_tw, cn: r.title_cn, options: r.options_json ? JSON.parse(r.options_json) : null })
-  // 标价可用任意静态组条目（符文/精华/催化剂/蒸馏情绪等），全量导出；Currency 组优先占 id
-  const seenCur = new Set()
-  for (const r of db
-    .prepare("SELECT group_id, entry_id, text_en, text_tw, text_cn, image FROM static_meta ORDER BY CASE group_id WHEN 'Currency' THEN 0 ELSE 1 END")
-    .all()) {
-    if (seenCur.has(r.entry_id)) continue
-    seenCur.add(r.entry_id)
-    lexiconJson.currencies.push({ id: r.entry_id, en: r.text_en, tw: r.text_tw, cn: r.text_cn, image: r.image })
-  }
-  for (const r of db.prepare('SELECT category, type_en, name_en, type_tw, type_cn, name_tw, name_cn, flags_json FROM items_meta').all())
-    lexiconJson.items.push([
-      r.category, r.type_en, r.name_en, r.type_tw, r.type_cn, r.name_tw, r.name_cn,
-      r.flags_json && JSON.parse(r.flags_json).unique ? 1 : 0
-    ])
-}
-
-// ---- 10. 报告用缺失样本（组装库仍在，先取样再落 game.db）----
-const missingSample = []
-for (const row of db.prepare('SELECT id, text_en FROM stats WHERE text_tw IS NULL LIMIT 10').all())
-  missingSample.push(row)
-db.close() // 组装缓冲库释放
-
-// ---- 11. 写 resources/game.db 词库域（唯一持久产物；旧 lexicon.db/lexicon.json 不再输出）----
+// ---- 5. 写 game.db 词库域（唯一持久产物；旧 lexicon.db/lexicon.json 不再输出）----
 {
   const gameDb = freshGameDb()
   const craftCurrencyNames = loadCraftCurrencyNames()
@@ -478,30 +180,37 @@ db.close() // 组装缓冲库释放
   gameDb.close()
 }
 
+// ---- 6. 报告 ----
+const coverage = ((stats.statTwHit / stats.statTotal) * 100).toFixed(1)
 const report = {
   version,
   built_at: new Date().toISOString(),
-  stats: { total: statTotal, tw_covered: statTwHit, tw_coverage_pct: Number(coverage), missing: statTotal - statTwHit },
-  items: {
-    total: itemTotal,
-    aligned: itemAligned,
-    poe2db_dict: { names: dictName.size, types: dictType.size },
-    unaligned_categories: unalignedCats
+  stats: {
+    total: stats.statTotal,
+    tw_covered: stats.statTwHit,
+    tw_coverage_pct: Number(coverage),
+    missing: stats.statTotal - stats.statTwHit
   },
-  filters: { total: filterTotal },
-  static: { total: staticTotal },
-  leagues: data.en_leagues.result.map((l) => l.id),
+  items: {
+    total: stats.itemTotal,
+    aligned: stats.itemAligned,
+    poe2db_dict: { names: dictName.size, types: dictType.size },
+    unaligned_categories: stats.unalignedCats
+  },
+  filters: { total: stats.filterTotal },
+  static: { total: stats.staticTotal },
+  leagues: stats.leagues,
   terms_exported: terms.length,
-  missing_tw_sample: missingSample
+  missing_tw_sample: stats.missingSample
 }
 writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2))
 
 console.log(`
 == 构建完成 ==
-词缀:   ${statTotal} 条，繁中覆盖 ${statTwHit}（${coverage}%），缺失 ${statTotal - statTwHit}
-物品:   ${itemTotal} 条，有译文 ${itemAligned}（${((itemAligned / itemTotal) * 100).toFixed(1)}%）；poe2db 词典 名称${dictName.size}/基底${dictType.size}
-筛选:   ${filterTotal} 个字段
-静态:   ${staticTotal} 条（货币/可换物，含官方图标路径）
+词缀:   ${stats.statTotal} 条，繁中覆盖 ${stats.statTwHit}（${coverage}%），缺失 ${stats.statTotal - stats.statTwHit}
+物品:   ${stats.itemTotal} 条，有译文 ${stats.itemAligned}（${((stats.itemAligned / stats.itemTotal) * 100).toFixed(1)}%）；poe2db 词典 名称${dictName.size}/基底${dictType.size}
+筛选:   ${stats.filterTotal} 个字段
+静态:   ${stats.staticTotal} 条（货币/可换物，含官方图标路径）
 联盟:   ${report.leagues.join(', ')}
 术语表: ${terms.length} 条 → resources/terms.json
 词库:   ${GAME_DB_PATH}（词库域）

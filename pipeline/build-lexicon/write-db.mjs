@@ -60,10 +60,13 @@ const EXTRA_CUR_MANUAL = {
  * @param {object} lexiconObj  lexicon.json 同形状对象
  * @param {Record<string,{cn:string,tw:string}>} craftCurrencyNames  craft-data currencyNames（source=craft-data）
  * @param {Record<string,{en:string|null,cn:string|null,tw:string|null,source:string}>} craftCurrencyEffects  craft-data 通货游戏内表述
+ * @param {{ createSchema?: boolean }} [opts]  createSchema=false 时跳过 SCHEMA_SQL（调用方已备好词库域表结构，
+ *   如运行时 datasync 已 DROP + LEXICON_DDL 重建）——避免在已含做装/异界域的实库上重复 CREATE 报错
  * @returns {object} 统计摘要
  */
-export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}, craftCurrencyEffects = {}) {
-  db.exec(SCHEMA_SQL)
+export function writeLexiconDb(db, lexiconObj, craftCurrencyNames = {}, craftCurrencyEffects = {}, opts = {}) {
+  const { createSchema = true } = opts
+  if (createSchema) db.exec(SCHEMA_SQL)
 
   const stat = { statGroups: 0, statBase: 0, statTags: 0, items: 0, currencies: 0, filters: 0, filterOptions: 0, leagues: 0, alias: 0, effects: 0 }
 
