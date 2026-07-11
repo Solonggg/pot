@@ -212,13 +212,22 @@
   text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
 }
 
-/* title 分段标题栏：整行小背景条，白字 small-caps。 */
+/* title 分段标题：官方 smart hover 页签样式——横向渐隐带上坐一枚圆顶页签。
+   规格取自 poe2db .gemTabs/.TitleBar 实测（20px 高/16px 字），按本卡 13px 字等比缩至 16px。 */
+.poe-tt-title-row {
+  display: flex;
+  justify-content: center;
+  height: 16px;
+  margin: 4px 0;
+  background: linear-gradient(90deg, rgba(30, 41, 41, 0), #1e2929, rgba(30, 41, 41, 0));
+}
 .poe-tt-title {
-  margin: 5px 0;
-  padding: 2px 0;
-  background: #202020;
-  color: var(--poe-value);
-  letter-spacing: 0.04em;
+  height: 16px;
+  line-height: 16px;
+  padding: 0 5px;
+  background: linear-gradient(#0f1515, #000000);
+  border-radius: 5px 5px 0 0;
+  color: var(--poe-gem-prop);
 }
 
 /* mod 词缀数值：蓝，高亮段同蓝。 */

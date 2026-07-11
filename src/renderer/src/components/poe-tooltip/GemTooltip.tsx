@@ -47,6 +47,16 @@ export function GemTooltip({
         />
       )
     }
+    // 分段标题：官方 smart hover 页签样式——横向渐隐带上坐一枚圆顶页签，需要双层结构。
+    if (line.k === 'title') {
+      return (
+        <div className="poe-tt-title-row" key={i}>
+          <div className="poe-tt-title">
+            <LineSegs line={line} />
+          </div>
+        </div>
+      )
+    }
     return (
       <div className={`poe-tt-line poe-tt-${line.k}`} key={i}>
         <LineSegs line={line} />
