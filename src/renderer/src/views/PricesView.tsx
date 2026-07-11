@@ -200,9 +200,11 @@ export function PricesView(): JSX.Element {
   }, [])
 
   // 进入行：延时 HOVER_DELAY 后显示官方 tooltip；variant 随当前大类（通货/暗金）。
+  // 锚点取名称文本（收缩到内容宽），不能用整行：行宽横贯全表，右侧定位放不下、
+  // 翻左又为负，最终被夹到视口右缘，卡片会出现在离物品很远的位置。
   const onRowEnter = (entry: PriceEntry, name: string, base: string | undefined, el: HTMLElement): void => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current)
-    const rect = el.getBoundingClientRect()
+    const rect = (el.querySelector('.price-name span') ?? el).getBoundingClientRect()
     const variant = kind === 'currency' ? 'currency' : 'unique'
     hoverTimer.current = setTimeout(() => setHover({ entry, name, base, variant, anchor: rect }), HOVER_DELAY)
   }
