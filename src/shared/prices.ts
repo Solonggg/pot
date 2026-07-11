@@ -94,23 +94,27 @@ export interface PricesError {
   message: string
 }
 
-/** 通货分类中文名（缺失回退原始 apiId） */
+/** 通货分类中文名（缺失回退原始 apiId）。
+    命名以分类实际内容的官方译名为准（对照 game.db currency 三语表核实）：
+    ultimatum 内容为魂核、vaultkeys 为「宝库钥匙」（官方物名）、incursion 为穿越机制假说、
+    verisium 为星耀矿石系锻材（poe2db 无 Verisium 独立中文类名，按主体内容命名）。 */
 export const CURRENCY_CATEGORY_LABELS: Record<string, string> = {
   currency: '通货',
   fragments: '碎片',
   runes: '符文',
   essences: '精华',
-  ultimatum: '终极',
+  ultimatum: '魂核',
   expedition: '探险',
   ritual: '仪式',
-  vaultkeys: '保险库钥匙',
+  vaultkeys: '宝库钥匙',
   breach: '裂隙',
   abyss: '深渊',
   uncutgems: '未切割宝石',
   lineagesupportgems: '血脉辅助宝石',
   delirium: '谵妄',
-  incursion: '万神殿',
+  incursion: '穿越',
   idol: '神像',
+  verisium: '星耀矿石',
   vaal: '瓦尔'
 }
 
@@ -123,6 +127,12 @@ export const UNIQUE_CATEGORY_LABELS: Record<string, string> = {
   map: '地图',
   weapon: '武器',
   sanctum: '圣域'
+}
+
+/** 分类显示名：优先本地映射（改名即时生效，不受缓存 meta 里旧 label 影响），退缓存 label，最后 apiId */
+export function categoryLabel(kind: PriceKind, apiId: string, cached?: string): string {
+  const map = kind === 'currency' ? CURRENCY_CATEGORY_LABELS : UNIQUE_CATEGORY_LABELS
+  return map[apiId] ?? cached ?? apiId
 }
 
 /** 数字精简：大额取整带千分位，小额留小数 */

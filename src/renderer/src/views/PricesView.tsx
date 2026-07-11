@@ -20,6 +20,7 @@ import type {
 import type { PoeVariant } from '../components/poe-tooltip/PoeTooltipSurface'
 import type { DisplayLang } from '@shared/lexicon'
 import {
+  categoryLabel,
   formatPrice,
   trendPct,
   type PriceCategory,
@@ -255,7 +256,7 @@ export function PricesView(): JSX.Element {
           ariaLabel={t('prices.categoryAria')}
           value={category}
           onChange={setCategory}
-          options={categories.map((c) => ({ value: c.apiId, label: c.label }))}
+          options={categories.map((c) => ({ value: c.apiId, label: categoryLabel(kind, c.apiId, c.label) }))}
         />
         <input
           className="prices-search"
