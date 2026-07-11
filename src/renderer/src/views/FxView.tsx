@@ -4,14 +4,16 @@
  * 应用与汉化共用同一 apply 通道，一次写回 l10n + fx + skillDirs。
  * author: wangjie
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
-import type { FxCategoryKey, FxSkillEntry } from '@shared/gamefiles'
+import type { FxCategoryKey, FxGemDetail, FxGemDetails, FxSkillEntry } from '@shared/gamefiles'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
+import { GemTooltip } from '../components/GemTooltip'
 import { useGamePatch } from './useGamePatch'
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
+import { iconSrc } from '../lib/icon'
 
 /** 大类开关顺序（地面特效注明保留致命地板）。 */
 const CATEGORY_KEYS: FxCategoryKey[] = [
@@ -30,6 +32,12 @@ const RECOMMENDED: FxCategoryKey[] = ['particles', 'mtx', 'env']
 
 /** 技能列表过滤模式：全部 / 仅常用 / 仅已选。 */
 type FilterMode = 'all' | 'common' | 'selected'
+
+/** 悬浮态：当前展示 tooltip 的目录 + 宝石详情 + 触发单元格矩形。 */
+type HoverState = { dir: string; detail: FxGemDetail; anchor: DOMRect }
+
+/** 悬浮显示延时（ms），避免快速划过时闪现。 */
+const HOVER_DELAY = 150
 
 /** 技能三语显示名（按当前显示语言优先，回退英文内部名）。 */
 function skillLabel(s: FxSkillEntry, lang: 'cn' | 'tw' | 'en'): string {
@@ -54,10 +62,40 @@ export function FxView({
   const [skills, setSkills] = useState<FxSkillEntry[]>([])
   const [query, setQuery] = useState('')
   const [filterMode, setFilterMode] = useState<FilterMode>('all')
+  const [gemDetails, setGemDetails] = useState<FxGemDetails>({})
+  const [hover, setHover] = useState<HoverState | null>(null)
+  // 悬浮延时句柄（卸载时清理，防止定时器回调操作已卸载组件）。
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
     window.pot.gamefiles.fxSkills().then(setSkills)
+    // 后台拉一次宝石详情表，缺失或失败均返回空表，不阻塞网格渲染。
+    window.pot.gamefiles.fxGemDetails().then(setGemDetails)
   }, [])
+
+  // 卸载时清掉悬浮定时器。
+  useEffect(() => {
+    return () => {
+      if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    }
+  }, [])
+
+  // 进入单元格：延时 HOVER_DELAY 后显示（仅当有 gemId 且详情存在）。
+  const onCellEnter = (s: FxSkillEntry, el: HTMLElement): void => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    const detail = s.gemId ? gemDetails[s.gemId] : undefined
+    if (!detail) return
+    const rect = el.getBoundingClientRect()
+    hoverTimer.current = setTimeout(() => {
+      setHover({ dir: s.dir, detail, anchor: rect })
+    }, HOVER_DELAY)
+  }
+
+  // 离开单元格：取消待显示定时器并隐藏。
+  const onCellLeave = (): void => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    setHover(null)
+  }
 
   useEffect(() => {
     setCats(settings.fxOptions?.categories ?? [])
@@ -244,13 +282,15 @@ export function FxView({
           ))}
         </div>
 
-        <div className="fx-skill-grid">
+        {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。 */}
+        <div className="fx-skill-grid" onScroll={onCellLeave}>
           {filtered.length === 0 && <div className="gp-skill-empty">{t('fxView.skills.empty')}</div>}
           {filtered.map((s) => (
             <label
               className={`fx-skill-cell${skillDirs.includes(s.dir) ? ' on' : ''}`}
               key={s.dir}
-              title={`${s.nameEn} · ${s.dir}`}
+              onMouseEnter={(e) => onCellEnter(s, e.currentTarget)}
+              onMouseLeave={onCellLeave}
             >
               <input
                 type="checkbox"
@@ -258,12 +298,21 @@ export function FxView({
                 disabled={gp.busy}
                 onChange={() => toggleSkill(s.dir)}
               />
+              {s.icon ? (
+                <img className="fx-skill-icon" src={iconSrc(s.icon)} alt="" loading="lazy" />
+              ) : (
+                <span className="fx-skill-icon fx-skill-icon-empty" />
+              )}
               <span className="fx-skill-name">{skillLabel(s, lang)}</span>
               {s.common && <span className="gp-skill-tag">{t('fxView.skills.common')}</span>}
             </label>
           ))}
         </div>
       </section>
+
+      {hover && (
+        <GemTooltip detail={hover.detail} lang={lang} dir={hover.dir} anchor={hover.anchor} />
+      )}
     </div>
   )
 }

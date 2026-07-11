@@ -76,6 +76,7 @@ const api: PotApi = {
     apply: (req) => ipcRenderer.invoke(IPC.gamefilesApply, req),
     restore: () => ipcRenderer.invoke(IPC.gamefilesRestore),
     fxSkills: () => ipcRenderer.invoke(IPC.gamefilesFxSkills),
+    fxGemDetails: () => ipcRenderer.invoke(IPC.gamefilesFxGemDetails),
     onProgress: (cb) => {
       const handler = (_e: unknown, ev: unknown): void => cb(ev as never)
       ipcRenderer.on(IPC.gamefilesProgress, handler)

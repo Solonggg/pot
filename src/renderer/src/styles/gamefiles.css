@@ -266,6 +266,19 @@
   accent-color: var(--gold);
   cursor: pointer;
 }
+.fx-skill-icon {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: 2px;
+}
+/* 无图标占位：同尺寸暗色方块，保持网格对齐。 */
+.fx-skill-icon-empty {
+  display: inline-block;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--border-soft);
+}
 .fx-skill-name {
   flex: 1;
   overflow: hidden;

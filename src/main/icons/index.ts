@@ -1,7 +1,8 @@
 /**
  * 图标本地缓存协议 pot-icon://
  * 官方 CDN 图标（货币 / 行情）首次访问时下载到 userData/icon-cache，之后离线读本地文件，
- * 渲染进程不再直接引用网络链接。仅白名单 web.poecdn.com，防协议被滥用拉取任意地址。
+ * 渲染进程不再直接引用网络链接。白名单 web.poecdn.com（货币/行情）与 cdn.poe2db.tw
+ * （技能/宝石图标），防协议被滥用拉取任意地址。
  * author: wangjie
  */
 import { app, protocol } from 'electron'
@@ -11,7 +12,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { fetchWithTimeout } from '../lib/http'
 
 export const ICON_SCHEME = 'pot-icon'
-const ALLOW = /^https:\/\/web\.poecdn\.com\//
+// 严格锚定 https + 主机名，两源分别为官方 CDN 与 poe2db 技能宝石图床。
+const ALLOW = /^https:\/\/(web\.poecdn\.com|cdn\.poe2db\.tw)\//
 
 const cacheDir = (): string => join(app.getPath('userData'), 'icon-cache')
 

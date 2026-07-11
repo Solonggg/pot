@@ -91,4 +91,48 @@ export interface FxSkillEntry {
   nameCn?: string
   /** 是否常用（置顶）。 */
   common: boolean
+  /** 关联宝石 id（poe2db 页面标识），用于取 fx-gem-details.json 详情。 */
+  gemId?: string
+  /** 技能图标 URL（poe2db CDN 的 webp，如 https://cdn.poe2db.tw/...）。 */
+  icon?: string
+  /** 宝石主色（poe2db 分类：红/绿/蓝对应力/敏/智）。 */
+  color?: 'red' | 'green' | 'blue'
 }
+
+/** 宝石 tooltip 单行文本片段（hl=1 为高亮段，配色随行类型定）。 */
+export interface Seg {
+  t: string
+  hl?: 1
+}
+
+/** 宝石 tooltip 单行（k 决定该行的语义与配色，来源 poe2db 宝石页结构）。 */
+export interface Line {
+  /**
+   * prop 属性 / req 需求 / sep 分隔线 / desc 技能描述 /
+   * title 分段标题 / mod 词缀数值 / qhead 品质标题 / hint 提示。
+   */
+  k: 'prop' | 'req' | 'sep' | 'desc' | 'title' | 'mod' | 'qhead' | 'hint'
+  s?: Seg[]
+}
+
+/** 单语言宝石 tooltip 正文（名称 + 主标签 + 逐行内容）。 */
+export interface GemTooltip {
+  name: string
+  /** 主标签行（如「法术，闪电，持续」）。 */
+  headTag?: string
+  lines: Line[]
+}
+
+/** 单个宝石详情：图标 + 悬浮艺术底图 + 主色 + 三语文案（en 必备，cn/tw 可缺省回退 en）。 */
+export interface FxGemDetail {
+  icon: string
+  /** 悬浮时淡淡衬在右上的艺术图 URL（poe2db CDN）。 */
+  hoverBg?: string
+  color: 'red' | 'green' | 'blue'
+  en: GemTooltip
+  cn?: GemTooltip
+  tw?: GemTooltip
+}
+
+/** fx-gem-details.json 整表：gemId → 宝石详情。 */
+export type FxGemDetails = Record<string, FxGemDetail>

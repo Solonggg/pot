@@ -11,6 +11,7 @@ import { join } from 'path'
 import { IPC } from '@shared/ipc'
 import type {
   ApplyRequest,
+  FxGemDetails,
   FxSkillEntry,
   GamePatchResult,
   GamePatchStatus,
@@ -44,6 +45,13 @@ function fxSkillsPath(): string {
     : join(app.getAppPath(), 'resources', 'fx-skills.json')
 }
 
+/** fx-gem-details.json 路径（区分开发 / 打包，与 fxSkillsPath 同规则）。 */
+function fxGemDetailsPath(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'fx-gem-details.json')
+    : join(app.getAppPath(), 'resources', 'fx-gem-details.json')
+}
+
 /** 术语表（打包 / 开发路径解析）。 */
 function resolveResource(rel: string): string {
   return app.isPackaged
@@ -57,6 +65,15 @@ function readFxSkills(): FxSkillEntry[] {
     return JSON.parse(readFileSync(fxSkillsPath(), 'utf8')) as FxSkillEntry[]
   } catch {
     return []
+  }
+}
+
+/** 读取 fx-gem-details.json（容错：失败返回空表，缺文件不影响网格渲染）。 */
+function readFxGemDetails(): FxGemDetails {
+  try {
+    return JSON.parse(readFileSync(fxGemDetailsPath(), 'utf8')) as FxGemDetails
+  } catch {
+    return {}
   }
 }
 
@@ -180,6 +197,8 @@ export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesStatus, (): Promise<GamePatchStatus> => buildStatus())
 
   ipcMain.handle(IPC.gamefilesFxSkills, (): FxSkillEntry[] => readFxSkills())
+
+  ipcMain.handle(IPC.gamefilesFxGemDetails, (): FxGemDetails => readFxGemDetails())
 
   ipcMain.handle(
     IPC.gamefilesApply,

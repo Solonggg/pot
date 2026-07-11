@@ -49,6 +49,7 @@ export const IPC = {
   gamefilesApply: 'gamefiles:apply',
   gamefilesRestore: 'gamefiles:restore',
   gamefilesFxSkills: 'gamefiles:fxSkills',
+  gamefilesFxGemDetails: 'gamefiles:fxGemDetails',
   gamefilesProgress: 'gamefiles:progress'
 } as const
 
@@ -64,6 +65,7 @@ import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './pri
 import type { GameData } from './gamedb/types'
 import type {
   ApplyRequest,
+  FxGemDetails,
   FxSkillEntry,
   GamePatchResult,
   GamePatchStatus,
@@ -152,6 +154,8 @@ export interface PotApi {
     restore(): Promise<GamePatchResult>
     /** 读 fx-skills.json（技能定向屏蔽列表） */
     fxSkills(): Promise<FxSkillEntry[]>
+    /** 读 fx-gem-details.json（宝石悬浮详情表，供技能网格 tooltip 使用） */
+    fxGemDetails(): Promise<FxGemDetails>
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void
   }
