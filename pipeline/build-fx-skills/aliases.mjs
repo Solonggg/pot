@@ -101,7 +101,10 @@ export const DIR_TO_GEM = {
   druid_vines: 'Thrashing Vines', // 德鲁伊藤蔓法术（Vine Arrow 为猎手弓技，排除）
   druid_wolfhowl: 'Arctic Howl', // howl 词根全库唯一（狼形态冰霜战吼）
   druid_wolfcompanion: 'Wolf Pack', // desc "summon a pack of Wolf Companions"；单体远古狼为 Azmerian Wolf
-  druid_bearslam: 'Maul' // 熊形态近战攻击，德系熊近战仅剩 Maul（Fury of the Mountain 已配 mountain_fury）
+  druid_bearslam: 'Maul', // 熊形态近战攻击，德系熊近战仅剩 Maul（Fury of the Mountain 已配 mountain_fury）
+  // 客户端对象定义反查（MiscellaneousObjects/FrostWall/MidnightStar.ot 的 animated_object
+  // 直指 crystal_bloom/CrystalBloom.ao；目录内 petalbuff/floatingpetals/rose 对应极地花瓣机制）
+  crystal_bloom: 'Midnight Zenith'
 }
 
 /**

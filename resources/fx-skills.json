@@ -997,8 +997,12 @@
   },
   {
     "dir": "metadata/effects/spells/crystal_bloom",
-    "nameEn": "crystal_bloom",
-    "common": false
+    "nameEn": "Midnight Zenith",
+    "nameTw": "午夜天頂",
+    "nameCn": "午夜天顶",
+    "common": false,
+    "gemId": "Midnight_Zenith",
+    "icon": "https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/NattblomSkillIcon.webp"
   },
   {
     "dir": "metadata/effects/spells/curse_aura",
