@@ -68,8 +68,6 @@ export function L10nView({
           ))}
         </div>
 
-        <div className="gp-note">{t('gamefiles.splitWriteNote')}</div>
-
         <GamePatchActions
           disabled={disabled}
           busy={gp.busy}

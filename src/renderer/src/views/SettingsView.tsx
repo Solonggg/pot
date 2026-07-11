@@ -256,7 +256,6 @@ export function SettingsView({
 
       <section className="settings-card">
         <h3>{t('settings.lang.title')}</h3>
-        <p>{t('settings.lang.desc')}</p>
         <div className="setting-form">
           <div className="field-row">
             <label>{t('settings.lang.uiLang')}</label>

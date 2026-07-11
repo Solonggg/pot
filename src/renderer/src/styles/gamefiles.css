@@ -141,17 +141,6 @@
   padding: 4px 10px;
   font-size: 12px;
 }
-.gp-note {
-  margin-top: 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--border-soft);
-  border-radius: 3px;
-  background: var(--surface-2);
-  color: var(--fg-2);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
 /* ---- 操作区 + 进度 ---- */
 .gp-actions {
   margin-top: 14px;
