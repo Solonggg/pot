@@ -285,6 +285,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 多目录角标：同名技能聚合出的 dir 数（×N），小字灰色，不引入饱和色。 */
+.fx-skill-multi {
+  flex: 0 0 auto;
+  margin-left: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
 /* 收藏星标：未收藏空心暗色，hover 转暗金；收藏态实心金色。 */
 .fx-skill-fav {
   flex: 0 0 auto;

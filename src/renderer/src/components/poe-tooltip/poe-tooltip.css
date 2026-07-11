@@ -303,4 +303,6 @@
   font-size: 11px;
   color: #555555;
   word-break: break-all;
+  /* 多目录换行显示（HoverState.dir 用 \n 拼接整组目录）。 */
+  white-space: pre-line;
 }

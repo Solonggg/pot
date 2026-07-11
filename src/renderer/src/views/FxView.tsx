@@ -33,8 +33,11 @@ const RECOMMENDED: FxCategoryKey[] = ['particles', 'mtx', 'env']
 /** 技能列表过滤模式：全部 / 仅收藏 / 仅已选。 */
 type FilterMode = 'all' | 'fav' | 'selected'
 
-/** 悬浮态：当前展示 tooltip 的目录 + 宝石详情 + 触发单元格矩形。 */
+/** 悬浮态：当前展示 tooltip 的目录（多目录换行拼接）+ 宝石详情 + 触发单元格矩形。 */
 type HoverState = { dir: string; detail: FxGemDetail; anchor: DOMRect }
+
+/** 技能组：同一 gemId 聚合出的一张卡片（一 gemId 可对应多个特效目录 dir）。 */
+type SkillGroup = { gemId: string; dirs: string[]; rep: FxSkillEntry }
 
 /** 悬浮显示延时（ms），避免快速划过时闪现。 */
 const HOVER_DELAY = 150
@@ -82,14 +85,14 @@ export function FxView({
     }
   }, [])
 
-  // 进入单元格：延时 HOVER_DELAY 后显示（仅当有 gemId 且详情存在）。
-  const onCellEnter = (s: FxSkillEntry, el: HTMLElement): void => {
+  // 进入单元格：延时 HOVER_DELAY 后显示（用组代表 rep.gemId 查详情，dir 拼全组目录换行展示）。
+  const onCellEnter = (g: SkillGroup, el: HTMLElement): void => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current)
-    const detail = s.gemId ? gemDetails[s.gemId] : undefined
+    const detail = g.rep.gemId ? gemDetails[g.rep.gemId] : undefined
     if (!detail) return
     const rect = el.getBoundingClientRect()
     hoverTimer.current = setTimeout(() => {
-      setHover({ dir: s.dir, detail, anchor: rect })
+      setHover({ dir: g.dirs.join('\n'), detail, anchor: rect })
     }, HOVER_DELAY)
   }
 
@@ -135,53 +138,93 @@ export function FxView({
     persist(cats, next, favs)
   }
 
-  const toggleSkill = (dir: string): void => {
-    setDirs(skillDirs.includes(dir) ? skillDirs.filter((d) => d !== dir) : [...skillDirs, dir])
-  }
-
-  // 切换收藏：立即写回，收藏与屏蔽选择互不影响。
-  const toggleFav = (dir: string): void => {
-    const next = favs.includes(dir) ? favs.filter((d) => d !== dir) : [...favs, dir]
+  // 统一写回收藏列表：收藏与屏蔽选择互不影响。
+  const setFavList = (next: string[]): void => {
     setFavs(next)
     persist(cats, skillDirs, next)
+  }
+
+  // 切换整组屏蔽：组内全部 dirs 已选中则一并移除，否则一并补齐（一次 setDirs）。
+  const toggleGroup = (g: SkillGroup): void => {
+    const selectedSet = new Set(skillDirs)
+    if (g.dirs.every((d) => selectedSet.has(d))) {
+      const drop = new Set(g.dirs)
+      setDirs(skillDirs.filter((d) => !drop.has(d)))
+    } else {
+      const merged = new Set(skillDirs)
+      for (const d of g.dirs) merged.add(d)
+      setDirs([...merged])
+    }
+  }
+
+  // 切换整组收藏：任一 dir 已收藏则移除全组，否则加入全组。
+  const toggleGroupFav = (g: SkillGroup): void => {
+    const favSet = new Set(favs)
+    if (g.dirs.some((d) => favSet.has(d))) {
+      const drop = new Set(g.dirs)
+      setFavList(favs.filter((d) => !drop.has(d)))
+    } else {
+      const merged = new Set(favs)
+      for (const d of g.dirs) merged.add(d)
+      setFavList([...merged])
+    }
   }
 
   // 仅展示已对齐（有 gemId）的技能：未对齐目录暂不展示，数据仍完整保留在 fx-skills.json，不做删除。
   const aligned = useMemo(() => skills.filter((s) => s.gemId), [skills])
 
-  // 搜索 + 分段过滤叠加；纯按显示名排序（收藏不置顶，避免点星时单元格跳位，看收藏组用「收藏」chip）。
+  // 按 gemId 聚合成技能组（保序）：rep 取组内 common===true 者，无则第一条（同组名称/图标一致）。
+  const grouped = useMemo(() => {
+    const map = new Map<string, SkillGroup>()
+    for (const s of aligned) {
+      const id = s.gemId as string
+      const g = map.get(id)
+      if (g) {
+        g.dirs.push(s.dir)
+        if (!g.rep.common && s.common) g.rep = s
+      } else {
+        map.set(id, { gemId: id, dirs: [s.dir], rep: s })
+      }
+    }
+    return [...map.values()]
+  }, [aligned])
+
+  // 搜索 + 分段过滤叠加（组级）；纯按显示名排序（收藏不置顶，避免点星时单元格跳位）。
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     const selectedSet = new Set(skillDirs)
     const favSet = new Set(favs)
-    const match = (s: FxSkillEntry): boolean => {
-      if (filterMode === 'fav' && !favSet.has(s.dir)) return false
-      if (filterMode === 'selected' && !selectedSet.has(s.dir)) return false
+    const match = (g: SkillGroup): boolean => {
+      // fav/selected 模式按「组内任一目录命中」判定：部分选中也归入「已选」，便于发现并补齐。
+      if (filterMode === 'fav' && !g.dirs.some((d) => favSet.has(d))) return false
+      if (filterMode === 'selected' && !g.dirs.some((d) => selectedSet.has(d))) return false
+      const rep = g.rep
       return (
         !q ||
-        s.dir.toLowerCase().includes(q) ||
-        s.nameEn.toLowerCase().includes(q) ||
-        (s.nameCn ?? '').toLowerCase().includes(q) ||
-        (s.nameTw ?? '').toLowerCase().includes(q)
+        rep.nameEn.toLowerCase().includes(q) ||
+        (rep.nameCn ?? '').toLowerCase().includes(q) ||
+        (rep.nameTw ?? '').toLowerCase().includes(q) ||
+        g.dirs.some((d) => d.toLowerCase().includes(q))
       )
     }
-    const list = aligned.filter(match)
-    return list.sort((a, b) => skillLabel(a, lang).localeCompare(skillLabel(b, lang)))
-  }, [aligned, query, filterMode, skillDirs, favs, lang])
+    const list = grouped.filter(match)
+    return list.sort((a, b) => skillLabel(a.rep, lang).localeCompare(skillLabel(b.rep, lang)))
+  }, [grouped, query, filterMode, skillDirs, favs, lang])
 
-  // 全选：把当前筛选可见项全部并入已选。
+  // 全选：把当前筛选可见组的所有 dirs 并入已选。
   const selectAllVisible = (): void => {
     const merged = new Set(skillDirs)
-    for (const s of filtered) merged.add(s.dir)
+    for (const g of filtered) for (const d of g.dirs) merged.add(d)
     setDirs([...merged])
   }
 
-  // 反选：仅对当前筛选可见项逐个取反，不影响不可见项。
+  // 反选（组级）：可见组内全选中则移除该组全部 dirs，否则补齐该组全部 dirs；不影响不可见组。
   const invertVisible = (): void => {
+    const selectedSet = new Set(skillDirs)
     const next = new Set(skillDirs)
-    for (const s of filtered) {
-      if (next.has(s.dir)) next.delete(s.dir)
-      else next.add(s.dir)
+    for (const g of filtered) {
+      if (g.dirs.every((d) => selectedSet.has(d))) for (const d of g.dirs) next.delete(d)
+      else for (const d of g.dirs) next.add(d)
     }
     setDirs([...next])
   }
@@ -205,6 +248,12 @@ export function FxView({
   }
 
   const filterChips: FilterMode[] = ['all', 'fav', 'selected']
+
+  // 渲染态集合：当前已屏蔽 / 已收藏目录（供勾选态、收藏态、角标判定复用）。
+  const selectedSet = new Set(skillDirs)
+  const favSet = new Set(favs)
+  // 已屏蔽技能组数：组内任一 dir 被选中即计入（部分选中也算「已屏蔽」）。
+  const blockedGroups = grouped.filter((g) => g.dirs.some((d) => selectedSet.has(d))).length
 
   return (
     <div className="fx-layout">
@@ -257,8 +306,8 @@ export function FxView({
           <span className="gp-status-line">
             {t('fxView.skills.stats', {
               shown: filtered.length,
-              total: aligned.length,
-              n: skillDirs.length
+              total: grouped.length,
+              n: blockedGroups
             })}
           </span>
         </div>
@@ -304,40 +353,48 @@ export function FxView({
         {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。 */}
         <div className="fx-skill-grid" onScroll={onCellLeave}>
           {filtered.length === 0 && <div className="gp-skill-empty">{t('fxView.skills.empty')}</div>}
-          {filtered.map((s) => (
-            <label
-              className={`fx-skill-cell${skillDirs.includes(s.dir) ? ' on' : ''}`}
-              key={s.dir}
-              onMouseEnter={(e) => onCellEnter(s, e.currentTarget)}
-              onMouseLeave={onCellLeave}
-            >
-              <input
-                type="checkbox"
-                checked={skillDirs.includes(s.dir)}
-                disabled={gp.busy}
-                onChange={() => toggleSkill(s.dir)}
-              />
-              {s.icon ? (
-                <img className="fx-skill-icon" src={fxAssetSrc(s.icon)} alt="" loading="lazy" />
-              ) : (
-                <span className="fx-skill-icon fx-skill-icon-empty" />
-              )}
-              <span className="fx-skill-name">{skillLabel(s, lang)}</span>
-              {/* 星标在 label 内部，须阻止默认与冒泡，否则点击会连带勾选屏蔽框；补丁进行中仍可收藏。 */}
-              <button
-                type="button"
-                className={`fx-skill-fav${favs.includes(s.dir) ? ' on' : ''}`}
-                aria-label={t(favs.includes(s.dir) ? 'fxView.skills.favRemove' : 'fxView.skills.favAdd')}
-                onClick={(e) => {
-                  e.preventDefault()
-                  e.stopPropagation()
-                  toggleFav(s.dir)
-                }}
+          {filtered.map((g) => {
+            const rep = g.rep
+            // 勾选态=组内 dirs 全部选中；收藏态=组内任一 dir 已收藏。
+            const checked = g.dirs.every((d) => selectedSet.has(d))
+            const fav = g.dirs.some((d) => favSet.has(d))
+            return (
+              <label
+                className={`fx-skill-cell${checked ? ' on' : ''}`}
+                key={g.gemId}
+                onMouseEnter={(e) => onCellEnter(g, e.currentTarget)}
+                onMouseLeave={onCellLeave}
               >
-                {favs.includes(s.dir) ? '★' : '☆'}
-              </button>
-            </label>
-          ))}
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  disabled={gp.busy}
+                  onChange={() => toggleGroup(g)}
+                />
+                {rep.icon ? (
+                  <img className="fx-skill-icon" src={fxAssetSrc(rep.icon)} alt="" loading="lazy" />
+                ) : (
+                  <span className="fx-skill-icon fx-skill-icon-empty" />
+                )}
+                <span className="fx-skill-name">{skillLabel(rep, lang)}</span>
+                {/* 多目录角标：同名技能聚合的 dir 数（×N），小字灰色不抢眼。 */}
+                {g.dirs.length > 1 && <span className="fx-skill-multi">×{g.dirs.length}</span>}
+                {/* 星标在 label 内部，须阻止默认与冒泡，否则点击会连带勾选屏蔽框；补丁进行中仍可收藏。 */}
+                <button
+                  type="button"
+                  className={`fx-skill-fav${fav ? ' on' : ''}`}
+                  aria-label={t(fav ? 'fxView.skills.favRemove' : 'fxView.skills.favAdd')}
+                  onClick={(e) => {
+                    e.preventDefault()
+                    e.stopPropagation()
+                    toggleGroupFav(g)
+                  }}
+                >
+                  {fav ? '★' : '☆'}
+                </button>
+              </label>
+            )
+          })}
         </div>
       </section>
 
