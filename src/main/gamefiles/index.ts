@@ -99,8 +99,8 @@ async function readFxSkills(): Promise<FxSkillEntry[]> {
  * color 不入 fx_gem_detail 表（早期设计字段），由 fx_skill.gem_id→color 反查回填（仅供 tooltip 小图标底色，
  * 无对应技能行时兜底 'blue'）。属性过滤已改走 attr 列。首查后模块级缓存。
  *
- * attr 容错：attr 列由「技能库属性分类」管线新增，旧库（管线未重跑）无此列——
- * 先 PRAGMA 探测列存在与否，缺列或值空一律回退 'none'，避免旧库 SELECT 抛错；
+ * attr / kind 容错：两列均由 build-fx-skills 管线增补，旧库可能无——
+ * 先 PRAGMA 探测列存在与否，缺列或值空回退 attr='none' / kind='active'，避免旧库 SELECT 抛错；
  * 待 build-fx-skills 管线重跑写库后自然生效。
  */
 async function readFxGemDetails(): Promise<FxGemDetails> {
@@ -114,19 +114,26 @@ async function readFxGemDetails(): Promise<FxGemDetails> {
         const gid = str(r[0])
         if (!colorByGem.has(gid)) colorByGem.set(gid, str(r[1]) as FxGemDetail['color'])
       }
-      // 探测 attr 列是否存在（旧库无此列，避免 SELECT 报错）
-      const hasAttr = dbRows(db, 'PRAGMA table_info(fx_gem_detail)').some((r) => str(r[1]) === 'attr')
-      const sql = hasAttr
-        ? 'SELECT gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw, attr FROM fx_gem_detail'
-        : 'SELECT gem_id, icon, hover_bg, tt_en, tt_cn, tt_tw FROM fx_gem_detail'
+      // 探测 attr / kind 列是否存在（旧库无此列，避免 SELECT 报错）
+      const gemCols = dbRows(db, 'PRAGMA table_info(fx_gem_detail)').map((r) => str(r[1]))
+      const hasAttr = gemCols.includes('attr')
+      const hasKind = gemCols.includes('kind')
+      const cols = ['gem_id', 'icon', 'hover_bg', 'tt_en', 'tt_cn', 'tt_tw']
+      if (hasAttr) cols.push('attr')
+      if (hasKind) cols.push('kind')
+      const sql = `SELECT ${cols.join(', ')} FROM fx_gem_detail`
+      const attrIdx = hasAttr ? cols.indexOf('attr') : -1
+      const kindIdx = hasKind ? cols.indexOf('kind') : -1
       const out: FxGemDetails = {}
       for (const r of dbRows(db, sql)) {
         const gemId = str(r[0])
-        const rawAttr = hasAttr ? str(r[6]) : ''
+        const rawAttr = attrIdx >= 0 ? str(r[attrIdx]) : ''
+        const rawKind = kindIdx >= 0 ? str(r[kindIdx]) : ''
         const d: FxGemDetail = {
           icon: str(r[1]),
           color: colorByGem.get(gemId) ?? 'blue',
           attr: (rawAttr || 'none') as FxGemDetail['attr'],
+          kind: (rawKind || 'active') as FxGemDetail['kind'],
           en: JSON.parse(str(r[3]))
         }
         if (r[2] != null) d.hoverBg = str(r[2])

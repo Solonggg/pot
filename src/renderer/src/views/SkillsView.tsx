@@ -1,5 +1,6 @@
 /**
- * 技能库视图：407 颗主动技能宝石的浏览器——多列网格（图标 + 名称），
+ * 技能库视图：主动技能 / 精神 / 辅助宝石的浏览器——多列网格（图标 + 名称），
+ * 类型（技能/辅助）+ 属性（力/敏/智/精神/其他）两组 chip 取交集过滤；
  * 悬浮弹出还原游戏内的宝石 tooltip（GemTooltip）。纯浏览，无勾选/收藏。
  * 数据源 window.pot.gamefiles.fxGemDetails()，与特效屏蔽页共用宝石详情表。author: wangjie
  */
@@ -16,6 +17,9 @@ const HOVER_DELAY = 150
 
 /** 属性过滤：全部 / 力量 / 敏捷 / 智慧 / 精神 / 其他（对应 fx_gem_detail.attr 五档）。 */
 type AttrFilter = 'all' | 'str' | 'dex' | 'int' | 'spirit' | 'none'
+
+/** 类型过滤：全部 / 技能（主动+精神） / 辅助（对应 fx_gem_detail.kind）。 */
+type KindFilter = 'all' | 'active' | 'support'
 
 /** 悬浮态：当前展示 tooltip 的宝石详情 + 触发卡片矩形。 */
 type HoverState = { detail: FxGemDetail; anchor: DOMRect }
@@ -37,6 +41,7 @@ export function SkillsView(): JSX.Element {
   const [gemDetails, setGemDetails] = useState<FxGemDetails>({})
   const [query, setQuery] = useState('')
   const [attrFilter, setAttrFilter] = useState<AttrFilter>('all')
+  const [kindFilter, setKindFilter] = useState<KindFilter>('all')
   const [hover, setHover] = useState<HoverState | null>(null)
   // 悬浮延时句柄（卸载时清理，防止定时器回调操作已卸载组件）。
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -61,10 +66,11 @@ export function SkillsView(): JSX.Element {
     return list.sort((a, b) => gemName(a.detail, lang).localeCompare(gemName(b.detail, lang)))
   }, [gemDetails, lang])
 
-  // 搜索（三语 name 任一命中）+ 属性档过滤叠加。
+  // 搜索（三语 name 任一命中）+ 类型档 + 属性档过滤取交集叠加。
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
     return items.filter(({ detail }) => {
+      if (kindFilter !== 'all' && detail.kind !== kindFilter) return false
       if (attrFilter !== 'all' && detail.attr !== attrFilter) return false
       if (!q) return true
       return (
@@ -73,7 +79,7 @@ export function SkillsView(): JSX.Element {
         (detail.tw?.name ?? '').toLowerCase().includes(q)
       )
     })
-  }, [items, query, attrFilter])
+  }, [items, query, attrFilter, kindFilter])
 
   // 进入卡片：延时 HOVER_DELAY 后弹 tooltip（anchor 取卡片矩形）。
   const onCellEnter = (detail: FxGemDetail, el: HTMLElement): void => {
@@ -89,6 +95,7 @@ export function SkillsView(): JSX.Element {
   }
 
   const attrChips: AttrFilter[] = ['all', 'str', 'dex', 'int', 'spirit', 'none']
+  const kindChips: KindFilter[] = ['all', 'active', 'support']
 
   return (
     <div className="skills-layout">
@@ -101,6 +108,18 @@ export function SkillsView(): JSX.Element {
           aria-label={t('skills.searchPlaceholder')}
           onChange={(e) => setQuery(e.target.value)}
         />
+        <div className="skills-kind-filters" role="group" aria-label={t('skills.kindAria')}>
+          {kindChips.map((c) => (
+            <button
+              key={c}
+              className="chip"
+              aria-pressed={kindFilter === c}
+              onClick={() => setKindFilter(c)}
+            >
+              {t(`skills.kind.${c}`)}
+            </button>
+          ))}
+        </div>
         <div className="skills-attr-filters" role="group" aria-label={t('skills.attrAria')}>
           {attrChips.map((c) => (
             <button

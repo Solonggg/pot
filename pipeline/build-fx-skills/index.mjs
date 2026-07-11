@@ -2,10 +2,12 @@
  * 技能特效数据管线（poe2db 三语宝石库 + sidecar 目录匹配）。
  *
  * 流程：
- *   1) 抓三语列表页（Skill_Gems）→ slug 集合 + 三语显示名 + 颜色 + 小图标；
+ *   1) 抓三语列表页（Skill_Gems + Support_Gems）→ slug 集合 + 三语显示名 + 颜色 + 小图标；
+ *      主动/精神宝石 kind='active'，辅助宝石 kind='support'（颜色即属性档）；
  *   2) 抓每个 slug 的三语详情页，解析首个 GemPopup → GemTooltip；
  *   3) sidecar list 枚举 metadata/effects/spells/ 下 667 个玩家技能目录
- *      （排除 monsters_effects / ground_effects*）；
+ *      （排除 monsters_effects / ground_effects*）；仅主动/精神宝石参与目录匹配，
+ *      辅助宝石无特效目录不入匹配；
  *   4) 匹配：norm(目录) 直接命中 norm(slug|三语名) → PREFIXES 前缀剥离
  *      → aliases.mjs 别名 → game.db 兜底；
  *   5) 素材本地化：下载全部唯一 icon / hoverBg 到 resources/fx-assets/，
@@ -27,7 +29,9 @@
  *
  * 用法：
  *   node pipeline/build-fx-skills/index.mjs [Bundles2 目录]
- *   （默认读 POT_BUNDLES2 或本机 Steam 路径；抓取结果缓存到 cache/，重跑免流量）
+ *   Bundles2 可选：显式提供（位置参数或 POT_BUNDLES2）时启用 sidecar 枚举并重写 fx_skill；
+ *   未提供则跳过 sidecar 与 fx_skill 重写（保留库中现有行），仅重建宝石/通货/暗金详情——
+ *   本机无游戏目录也能重跑宝石详情。抓取结果缓存到 cache/，重跑免流量。
  *
  * author: wangjie
  */
@@ -39,7 +43,7 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DIR_TO_GEM, COMMON_DIRS } from './aliases.mjs'
 import { fetchBinary, fetchText, pool } from './http.mjs'
-import { parseGemList } from './parse-list.mjs'
+import { parseGemList, parseSupportGemList } from './parse-list.mjs'
 import { parseGemTooltip } from './parse-detail.mjs'
 import { buildUiAssets } from './ui-assets.mjs'
 import { buildCurrencyDetails } from './currency.mjs'
@@ -56,11 +60,14 @@ const LANGS = ['us', 'cn', 'tw']
 const LIST_URL = (lang) => `https://poe2db.tw/${lang}/Skill_Gems`
 // 精神宝石列表页仅取 us（slug 跨语言一致），用于给宝石定 attr='spirit'。
 const SPIRIT_URL = 'https://poe2db.tw/us/Spirit_Gems'
+// 辅助宝石三语列表页（Support_Gems）→ kind='support' 宝石，颜色即属性档。
+const SUPPORT_URL = (lang) => `https://poe2db.tw/${lang}/Support_Gems`
 const DETAIL_URL = (lang, raw) => `https://poe2db.tw/${lang}/${raw}`
 
-const DEFAULT_BUNDLES2 =
-  process.env.POT_BUNDLES2 || 'F:/Steam/steamapps/common/Path of Exile 2/Bundles2'
-const bundles2 = process.argv[2] || DEFAULT_BUNDLES2
+// Bundles2 可选化：仅当显式提供（位置参数或 POT_BUNDLES2 环境变量）时才启用 sidecar 枚举
+// 特效目录重写 fx_skill；未提供则跳过 fx_skill，仅重建宝石/通货/暗金详情（本机无游戏目录也能重跑）。
+const bundles2 = process.argv[2] || process.env.POT_BUNDLES2 || ''
+const useSidecar = bundles2 !== ''
 
 /** 规范化：小写 + 非字母数字→下划线 + 去首尾下划线。 */
 const norm = (s) =>
@@ -174,15 +181,22 @@ const kb = (bytes) => (bytes / 1024).toFixed(1) + ' KB'
 
 async function main() {
   console.log('== pot 技能特效数据管线（poe2db 三语） ==')
-  for (const [label, p] of [
-    ['sidecar', SIDECAR],
-    ['game.db', GAME_DB],
-    ['Bundles2', bundles2]
-  ]) {
+  // game.db 恒需；sidecar/Bundles2 仅在启用目录枚举时校验存在。
+  const required = [['game.db', GAME_DB]]
+  if (useSidecar) required.push(['sidecar', SIDECAR], ['Bundles2', bundles2])
+  for (const [label, p] of required) {
     if (!existsSync(p)) {
       console.error(`❌ ${label} 不存在:`, p)
       process.exit(1)
     }
+  }
+  if (useSidecar) {
+    console.log(`Bundles2 目录已提供 → 启用 sidecar 特效目录枚举 + 重写 fx_skill：${bundles2}`)
+  } else {
+    console.log(
+      '未提供 Bundles2 目录（无位置参数且无 POT_BUNDLES2）→ 跳过 sidecar 枚举与 fx_skill 重写，' +
+        '保留库中现有 fx_skill 行，仅重建 fx_gem_detail / currency_detail / unique_detail。'
+    )
   }
 
   // 1) 三语列表页
@@ -196,15 +210,37 @@ async function main() {
   }
   // 精神宝石列表页（仅 us）→ 供 attr 判定
   const { text: spiritHtml, cached: spiritCached } = await fetchText(SPIRIT_URL)
-  const gems = parseGemList({
+  const activeGems = parseGemList({
     us: listHtml.us,
     cn: listHtml.cn,
     tw: listHtml.tw,
     spiritHtml
   })
+  for (const g of activeGems) g.kind = 'active' // 主动技能 + 精神宝石
+
+  // 辅助宝石三语列表页（Support_Gems）→ kind='support'，颜色即属性档
+  console.log('抓取三语辅助宝石列表页（Support_Gems）…')
+  const supportHtml = {}
+  let supportCacheHits = 0
+  for (const lang of LANGS) {
+    const { text, cached } = await fetchText(SUPPORT_URL(lang))
+    supportHtml[lang] = text
+    if (cached) supportCacheHits++
+  }
+  const supportGems = parseSupportGemList({
+    us: supportHtml.us,
+    cn: supportHtml.cn,
+    tw: supportHtml.tw
+  })
+  for (const g of supportGems) g.kind = 'support'
+
+  // 全量宝石（详情抓取与写库合并；匹配 fx_skill 目录只用 activeGems）
+  const gems = [...activeGems, ...supportGems]
   const attrDist = gems.reduce((a, g) => ((a[g.attr] = (a[g.attr] || 0) + 1), a), {})
   console.log(
-    `宝石总数: ${gems.length}（列表页缓存命中 ${listCacheHits}/3；精神页缓存 ${spiritCached ? '命中' : '新抓'}）`
+    `宝石总数: ${gems.length}（主动/精神 ${activeGems.length} + 辅助 ${supportGems.length}；` +
+      `列表页缓存命中 ${listCacheHits}/3；精神页缓存 ${spiritCached ? '命中' : '新抓'}；` +
+      `辅助列表缓存命中 ${supportCacheHits}/3）`
   )
   console.log(
     `  属性档: 力 ${attrDist.str || 0} / 敏 ${attrDist.dex || 0} / 智 ${attrDist.int || 0} / ` +
@@ -251,11 +287,15 @@ async function main() {
       icon: g.icon,
       color: g.color,
       attr: g.attr, // 属性档（str/dex/int/spirit/none）→ 写入 fx_gem_detail.attr，供技能库过滤
+      kind: g.kind, // 类别（active/support）→ 写入 fx_gem_detail.kind，供技能库过滤
       en: strip(per.us)
     }
     if (hoverBg) entry.hoverBg = hoverBg
     if (per.cn) entry.cn = strip(per.cn)
     if (per.tw) entry.tw = strip(per.tw)
+    // id 撞车（主动与辅助 slug 同名）时主动宝石优先，不被辅助覆盖。
+    const prev = details[g.id]
+    if (prev && prev.kind === 'active' && g.kind === 'support') return
     details[g.id] = entry
   })
   console.log(
@@ -281,7 +321,8 @@ async function main() {
     const f = flat(k)
     if (f && !gemByNameFlat.has(f)) gemByNameFlat.set(f, g)
   }
-  for (const g of gems) {
+  // 仅主动/精神宝石参与 fx_skill 目录匹配；辅助宝石无特效目录，不入匹配索引。
+  for (const g of activeGems) {
     if (!g.nameEn) continue // 无名宝石不作匹配目标（补不了名）
     addCode(g.id, g)
     if (g.code) addCode(g.code, g)
@@ -292,34 +333,43 @@ async function main() {
   // 压扁查证：code 类优先于显示名，避免短显示名撞车。
   const findGemFlat = (key) => gemByCodeFlat.get(flat(key)) || gemByNameFlat.get(flat(key))
 
-  // game.db 兜底索引
-  const db = new DatabaseSync(GAME_DB, { readOnly: true })
-  const dbGems = db
-    .prepare(
-      "SELECT type_en, type_cn, type_tw FROM item WHERE category='gem' AND type_en IS NOT NULL"
-    )
-    .all()
-  db.close()
-  const dbByNorm = new Map()
-  for (const g of dbGems) dbByNorm.set(norm(g.type_en), g)
+  // 匹配与 fx_skill 重写整块受 useSidecar 门控：未提供 Bundles2 时跳过，
+  // skills/dirs/unmatched/via 保持空/零，库中现有 fx_skill 行原样保留。
+  const skills = []
+  const dirs = []
+  const unmatched = []
+  const via = { direct: 0, strip: 0, alias: 0, flat: 0, gamedb: 0 }
+  let totalFiles = 0
+  if (useSidecar) {
+    // game.db 兜底索引
+    const db = new DatabaseSync(GAME_DB, { readOnly: true })
+    const dbGems = db
+      .prepare(
+        "SELECT type_en, type_cn, type_tw FROM item WHERE category='gem' AND type_en IS NOT NULL"
+      )
+      .all()
+    db.close()
+    const dbByNorm = new Map()
+    for (const g of dbGems) dbByNorm.set(norm(g.type_en), g)
 
-  // 3) sidecar 目录集合
-  console.log('列举 spells 目录 …')
-  const files = sidecarList('metadata/effects/spells/')
-  const dirSet = new Set()
-  for (const f of files) {
-    const m = f.path.match(/^metadata\/effects\/spells\/([^/]+)\//)
-    if (!m) continue
-    const d = m[1]
-    if (d === 'monsters_effects') continue
-    if (d.startsWith('ground_effects')) continue
-    dirSet.add(d)
-  }
-  const dirs = [...dirSet].sort()
-  console.log(`spells 玩家技能目录: ${dirs.length}（总文件 ${files.length}）`)
+    // 3) sidecar 目录集合
+    console.log('列举 spells 目录 …')
+    const files = sidecarList('metadata/effects/spells/')
+    totalFiles = files.length
+    const dirSet = new Set()
+    for (const f of files) {
+      const m = f.path.match(/^metadata\/effects\/spells\/([^/]+)\//)
+      if (!m) continue
+      const d = m[1]
+      if (d === 'monsters_effects') continue
+      if (d.startsWith('ground_effects')) continue
+      dirSet.add(d)
+    }
+    for (const d of [...dirSet].sort()) dirs.push(d)
+    console.log(`spells 玩家技能目录: ${dirs.length}（总文件 ${files.length}）`)
 
-  // 4) 匹配
-  function matchDir(dir) {
+    // 4) 匹配
+    const matchDir = (dir) => {
     const n = norm(dir)
     // 直接命中 poe2db（slug / code / id / 三语名）
     if (findGem(n)) return { gem: findGem(n), via: 'direct' }
@@ -342,47 +392,45 @@ async function main() {
       const hit = findGemFlat(v)
       if (hit) return { gem: hit, via: 'flat' }
     }
-    // game.db 兜底
-    const dbHit = dbByNorm.get(n)
-    if (dbHit) return { db: dbHit, via: 'gamedb' }
-    return null
-  }
-
-  const skills = []
-  const unmatched = []
-  const via = { direct: 0, strip: 0, alias: 0, flat: 0, gamedb: 0 }
-  for (const dir of dirs) {
-    const common = COMMON_DIRS.has(norm(dir))
-    const hit = matchDir(dir)
-    const base = { dir: `metadata/effects/spells/${dir}` }
-    if (hit && hit.gem) {
-      via[hit.via]++
-      const g = hit.gem
-      skills.push({
-        ...base,
-        nameEn: g.nameEn || dir,
-        nameTw: g.nameTw || undefined,
-        nameCn: g.nameCn || undefined,
-        common,
-        gemId: g.id,
-        icon: g.icon,
-        color: g.color
-      })
-    } else if (hit && hit.db) {
-      via[hit.via]++
-      skills.push({
-        ...base,
-        nameEn: hit.db.type_en,
-        nameTw: hit.db.type_tw || undefined,
-        nameCn: hit.db.type_cn || undefined,
-        common
-      })
-    } else {
-      unmatched.push(dir)
-      skills.push({ ...base, nameEn: dir, common })
+      // game.db 兜底
+      const dbHit = dbByNorm.get(n)
+      if (dbHit) return { db: dbHit, via: 'gamedb' }
+      return null
     }
+
+    for (const dir of dirs) {
+      const common = COMMON_DIRS.has(norm(dir))
+      const hit = matchDir(dir)
+      const base = { dir: `metadata/effects/spells/${dir}` }
+      if (hit && hit.gem) {
+        via[hit.via]++
+        const g = hit.gem
+        skills.push({
+          ...base,
+          nameEn: g.nameEn || dir,
+          nameTw: g.nameTw || undefined,
+          nameCn: g.nameCn || undefined,
+          common,
+          gemId: g.id,
+          icon: g.icon,
+          color: g.color
+        })
+      } else if (hit && hit.db) {
+        via[hit.via]++
+        skills.push({
+          ...base,
+          nameEn: hit.db.type_en,
+          nameTw: hit.db.type_tw || undefined,
+          nameCn: hit.db.type_cn || undefined,
+          common
+        })
+      } else {
+        unmatched.push(dir)
+        skills.push({ ...base, nameEn: dir, common })
+      }
+    }
+    skills.sort((a, b) => a.dir.localeCompare(b.dir))
   }
-  skills.sort((a, b) => a.dir.localeCompare(b.dir))
 
   // 5) 素材本地化：按分类下载到子目录，字段改写为 "<分类>/<文件名>" 相对路径
   //    skill-icons/ ← 技能图标（skills.icon + details.icon）
@@ -508,7 +556,17 @@ async function main() {
   const wdb = new DatabaseSync(GAME_DB)
   let fxSkillRows, fxGemRows, currency, unique
   try {
-    fxSkillRows = writeFxSkills(wdb, skills)
+    // useSidecar：重写 fx_skill；否则保留库中现有行，仅报告其行数。
+    if (useSidecar) {
+      fxSkillRows = writeFxSkills(wdb, skills)
+    } else {
+      try {
+        fxSkillRows = wdb.prepare('SELECT COUNT(*) c FROM fx_skill').get().c
+      } catch {
+        fxSkillRows = 0
+      }
+      console.log(`跳过 fx_skill 重写（保留现有 ${fxSkillRows} 行）`)
+    }
     fxGemRows = writeFxGemDetails(wdb, details)
 
     // 7) 通货详情（poe2db 三语 Stackable_Currency → currency_detail 表，共用 db）
@@ -559,12 +617,21 @@ async function main() {
   const matched = dirs.length - unmatched.length
   const detailTotal = gems.length * LANGS.length
   const detailOk = detailTotal - parseFail.length
+  // 详情 kind 分布（withDetails 中主动/精神 vs 辅助）
+  const kindDist = Object.values(details).reduce(
+    (a, d) => ((a[d.kind] = (a[d.kind] || 0) + 1), a),
+    {}
+  )
   const report = {
     builtAt: new Date().toISOString(),
-    bundles2,
+    bundles2: useSidecar ? bundles2 : '(未提供，跳过 fx_skill 重写)',
     gems: {
       total: gems.length,
+      active: activeGems.length,
+      support: supportGems.length,
       withDetails: Object.keys(details).length,
+      withDetailsActive: kindDist.active || 0,
+      withDetailsSupport: kindDist.support || 0,
       tooltipParse: {
         total: detailTotal,
         ok: detailOk,
@@ -574,9 +641,10 @@ async function main() {
       }
     },
     dirs: {
+      skipped: !useSidecar,
       total: dirs.length,
       matched,
-      matchRate: `${((matched / dirs.length) * 100).toFixed(1)}%`,
+      matchRate: dirs.length ? `${((matched / dirs.length) * 100).toFixed(1)}%` : 'n/a（跳过 sidecar）',
       // 注：spells/ 目录含大量非玩家宝石特效（怪物 / Boss / 光环 / 基础攻击 / UI），
       // 天然无法匹配到宝石，故按目录算的匹配率偏低属正常；宝石覆盖率更能反映补全程度。
       gemsCovered: new Set(skills.filter((s) => s.gemId).map((s) => s.gemId)).size,
@@ -621,7 +689,11 @@ async function main() {
   writeFileSync(REPORT, JSON.stringify(report, null, 2) + '\n')
 
   console.log('---- 统计 ----')
-  console.log(`宝石: ${gems.length}（含 details ${report.gems.withDetails}）`)
+  console.log(
+    `宝石: ${gems.length}（主动/精神 ${activeGems.length} + 辅助 ${supportGems.length}；` +
+      `含 details ${report.gems.withDetails}：active ${report.gems.withDetailsActive} / ` +
+      `support ${report.gems.withDetailsSupport}）`
+  )
   console.log(
     `tooltip 解析成功率: ${report.gems.tooltipParse.rate}（${detailOk}/${detailTotal}，失败 ${parseFail.length}）`
   )

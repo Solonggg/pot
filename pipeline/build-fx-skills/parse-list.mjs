@@ -136,3 +136,41 @@ export function parseGemList({ us, tw, cn, spiritHtml }) {
   gems.sort((a, b) => a.id.localeCompare(b.id))
   return gems
 }
+
+/**
+ * 合并三语辅助宝石列表页（Support_Gems）→ 辅助宝石数组。
+ *
+ * 与主动技能宝石不同，辅助宝石无 Summary 色表 / Spirit 判定：颜色即属性档，
+ * 直接取 us 行锚点色（gem_red/green/blue → str/dex/int），无色行归 none。
+ * 返回结构与 parseGemList 对齐（raw/id/三语名/color/icon/attr），供详情抓取与写库复用。
+ *
+ * @param {object} pages
+ * @param {string} pages.us Support_Gems us 页 HTML
+ * @param {string} pages.tw Support_Gems tw 页 HTML
+ * @param {string} pages.cn Support_Gems cn 页 HTML
+ * @returns {Array<{raw:string, id:string, nameEn:string, nameTw?:string, nameCn?:string, color?:string, icon?:string, attr:'str'|'dex'|'int'|'none'}>}
+ */
+export function parseSupportGemList({ us, tw, cn }) {
+  const usMap = parseOne(us)
+  const twMap = parseOne(tw)
+  const cnMap = parseOne(cn)
+
+  const gems = []
+  for (const [raw, u] of usMap) {
+    const id = decodeURIComponent(raw)
+    // 辅助宝石属性档 = 行锚点色；无色（gemitem）归 none。
+    const attr = u.color ? COLOR_TO_ATTR[u.color] : 'none'
+    gems.push({
+      raw,
+      id,
+      nameEn: u.name,
+      nameTw: twMap.get(raw)?.name || undefined,
+      nameCn: cnMap.get(raw)?.name || undefined,
+      color: u.color,
+      icon: u.icon,
+      attr
+    })
+  }
+  gems.sort((a, b) => a.id.localeCompare(b.id))
+  return gems
+}

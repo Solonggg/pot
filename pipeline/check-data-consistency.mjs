@@ -105,7 +105,7 @@ if (existing.has('craft_mod')) {
 //    存在且行数达阈值；tt_en/json 列抽一行 JSON.parse 校验（结构可解析）。
 const DETAIL_TABLES = [
   { name: 'fx_skill', min: 600, jsonCol: null },
-  { name: 'fx_gem_detail', min: 100, jsonCol: 'tt_en' },
+  { name: 'fx_gem_detail', min: 500, jsonCol: 'tt_en' }, // 主动+精神 ~407 + 辅助 ~557 → 约 960 行，阈值留余量
   { name: 'currency_detail', min: 674, jsonCol: 'tt_en' }, // 多分类列表页并集（含未切割/血脉宝石）产出 749 行，阈值留 10% 余量
   { name: 'unique_detail', min: 400, jsonCol: 'tt_en' },
   { name: 'atlas_payload', exact: 1, jsonCol: 'json' }
@@ -141,6 +141,25 @@ if (existing.has('fx_gem_detail')) {
       .get().n
     if (bad === 0) console.log('[check-data] ✓ fx_gem_detail.attr 全部合法（str/dex/int/spirit/none）')
     else fail(`fx_gem_detail.attr 非法值 ${bad} 行（应 ∈ str/dex/int/spirit/none 且非空）`)
+  }
+}
+
+// 4.2 fx_gem_detail.kind 值域校验（辅助宝石入库）：非空且 ∈ {active,support}，且 support 行数达阈值。
+//     support 阈值 ≥ 445 = poe2db Support_Gems 页 557 条的 8 折（防抓取残缺入库）。
+const SUPPORT_MIN = 445
+if (existing.has('fx_gem_detail')) {
+  const cols = db.prepare('PRAGMA table_info(fx_gem_detail)').all()
+  if (!cols.some((c) => c.name === 'kind')) {
+    fail('fx_gem_detail 缺 kind 列（请重跑 build-fx-skills 管线）')
+  } else {
+    const bad = db
+      .prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind IS NULL OR kind NOT IN ('active','support')")
+      .get().n
+    if (bad === 0) console.log('[check-data] ✓ fx_gem_detail.kind 全部合法（active/support）')
+    else fail(`fx_gem_detail.kind 非法值 ${bad} 行（应 ∈ active/support 且非空）`)
+    const sup = db.prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind='support'").get().n
+    if (sup >= SUPPORT_MIN) console.log(`[check-data] ✓ fx_gem_detail 辅助宝石 ${sup} 行 ≥ ${SUPPORT_MIN}`)
+    else fail(`fx_gem_detail 辅助宝石行数 ${sup} 低于阈值 ${SUPPORT_MIN}`)
   }
 }
 

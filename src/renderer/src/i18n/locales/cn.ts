@@ -253,6 +253,10 @@ const cn: Record<string, string> = {
   'skills.attr.int': '智慧',
   'skills.attr.spirit': '精神',
   'skills.attr.none': '其他',
+  'skills.kindAria': '类型过滤',
+  'skills.kind.all': '全部',
+  'skills.kind.active': '技能',
+  'skills.kind.support': '辅助',
   'skills.empty': '无匹配技能。',
 
   // —— 官方补丁 PatchesView ——
