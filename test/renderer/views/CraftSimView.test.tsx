@@ -230,35 +230,36 @@ describe('方案步骤通货 chip + 游戏内表述 tooltip', () => {
 })
 
 // §17 通货 tip 仿游戏内样式 + 精髓显示具体保证词缀
+// 样本原为 Flail/Dagger；2026-07-11 未开放分类隐藏后改用可见基底（战矛/生命药剂）
 describe('精髓 chip tip 显示该基底具体保证词缀', () => {
-  it('essenceModsFor：Flail 完美磨砺精髓返回该基底具体保证前缀词缀（三语齐全）', () => {
-    const mods = essenceModsFor('Flail', 'Perfect Essence of Abrasion')
+  it('essenceModsFor：Spear 完美磨砺精髓返回该基底具体保证前缀词缀（三语齐全）', () => {
+    const mods = essenceModsFor('Spear', 'Perfect Essence of Abrasion')
     expect(mods.length).toBe(1)
     expect(mods[0].gen).toBe('prefix')
     expect(mods[0].textCn).toBe('获得等同于伤害(15—20)%的额外物理伤害')
     expect(mods[0].textEn).toBe('Gain (15—20)% of Damage as Extra Physical Damage')
     expect(mods[0].textTw).toBe('獲得等同於傷害(15—20)%的額外物理傷害')
     // 非精髓/无匹配 → 空数组
-    expect(essenceModsFor('Flail', 'Exalted Orb')).toHaveLength(0)
+    expect(essenceModsFor('Spear', 'Exalted Orb')).toHaveLength(0)
     expect(essenceModsFor('Nope', 'Perfect Essence of Abrasion')).toHaveLength(0)
   })
 
   it('精髓 chip tip：追加「前缀/后缀 + 保证词缀」行，三语切换正确', () => {
     // cn：前缀标 + 中文保证词缀
-    const cn = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="cn" classCode="Flail" />)
+    const cn = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="cn" classCode="Spear" />)
     const cnRows = cn.container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod')
     expect(cnRows.length).toBe(1)
     expect(cnRows[0].querySelector('b')?.textContent).toBe('前缀')
     expect(cnRows[0].querySelector('span')?.textContent).toBe('获得等同于伤害(15—20)%的额外物理伤害')
     cleanup()
     // tw：後綴标（此例为前綴）+ 繁体保证词缀
-    const tw = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="tw" classCode="Flail" />)
+    const tw = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="tw" classCode="Spear" />)
     const twRow = tw.container.querySelector('.cs2-cur-chip-tip .cs2-tip-essmod')!
     expect(twRow.querySelector('b')?.textContent).toBe('前綴')
     expect(twRow.querySelector('span')?.textContent).toBe('獲得等同於傷害(15—20)%的額外物理傷害')
     cleanup()
     // en：Prefixes 标 + 英文保证词缀
-    const en = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="en" classCode="Flail" />)
+    const en = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="en" classCode="Spear" />)
     const enRow = en.container.querySelector('.cs2-cur-chip-tip .cs2-tip-essmod')!
     expect(enRow.querySelector('b')?.textContent).toBe('Prefixes')
     expect(enRow.querySelector('span')?.textContent).toBe('Gain (15—20)% of Damage as Extra Physical Damage')
@@ -274,7 +275,7 @@ describe('精髓 chip tip 显示该基底具体保证词缀', () => {
   })
 
   it('非精髓 chip 结构不变：有 effect 则头部+分隔线+表述行，无 essmod 行', () => {
-    const { container } = render(<CurrencyChip en="Chaos Orb" lang="cn" classCode="Flail" />)
+    const { container } = render(<CurrencyChip en="Chaos Orb" lang="cn" classCode="Spear" />)
     expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-head')?.textContent).toBeTruthy()
     expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(0)
     // 有游戏内表述数据者显示表述行与分隔线；无则仅头部（见下一用例）
@@ -288,7 +289,7 @@ describe('精髓 chip tip 显示该基底具体保证词缀', () => {
   it('无 effect 且非精髓：tip 仅名称头部（无分隔线/表述/词缀行）', () => {
     // 构造一个库内无 effect、非精髓的通货名（不存在于 currency_effect / craft_essence）
     const fake = '__no_such_currency_zzz__'
-    const { container } = render(<CurrencyChip en={fake} lang="cn" classCode="Flail" />)
+    const { container } = render(<CurrencyChip en={fake} lang="cn" classCode="Spear" />)
     expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-head')?.textContent).toBe(fake)
     expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-sep')).toBeNull()
     expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-effect')).toBeNull()
@@ -340,11 +341,11 @@ describe('跨视图基底分组顺序一致（设计 §18.4 / §22）', () => {
   })
 })
 
-describe('无权重数据类目(匕首等 poe2db 全占位)', () => {
-  it('匕首:全部卡片权重列为空(等权重求解);法杖:至少一张卡片显示权重数字(全阶统一者)', () => {
-    // §23.1：全阶权重相同的词缀才显示数字；匕首为占位无数据 → 任何卡片都不显示
+describe('无权重数据类目(生命药剂等 poe2db 全占位)', () => {
+  it('生命药剂:全部卡片权重列为空(等权重求解);法杖:至少一张卡片显示权重数字(全阶统一者)', () => {
+    // §23.1：全阶权重相同的词缀才显示数字；生命药剂为占位无数据 → 任何卡片都不显示
     const { container } = render(<CraftSimView lang="cn" />)
-    pickBase(container, 'Dagger') // craft.json 中 Dagger 全部 DropChance=1(poe2db 无数据占位)
+    pickBase(container, 'LifeFlask') // craft_mod 中 LifeFlask 权重全占位(distinct=1，poe2db 无数据)
     const dagW = prefixRows(container).map((r) => (r.querySelector('.cs2-aff-w') as HTMLElement).textContent ?? '')
     expect(dagW.every((w) => w === '')).toBe(true)
     cleanup()
@@ -392,9 +393,9 @@ describe('词缀权重全阶统一显示（设计 §23.1）', () => {
     expect(ws.slice(0, 8)).toEqual(['50', '100', '200', '300', '400', '500', '500', '500'])
   })
 
-  it('weighted=false 类目（匕首）：卡片与 tip 权重列均不渲染', () => {
+  it('weighted=false 类目（生命药剂）：卡片与 tip 权重列均不渲染', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-    pickBase(container, 'Dagger')
+    pickBase(container, 'LifeFlask')
     const row = prefixRows(container)[0]
     expect(wText(row)).toBe('') // 卡片权重不显示
     const tip = row.querySelector('.cs2-aff-tip') as HTMLElement
@@ -518,9 +519,9 @@ describe('§29 tip 表格化对齐 + §24 统一风格 hover-tip', () => {
     expect(dataRow.querySelector('i')).toBeTruthy()
   })
 
-  it('§29 无权重形态（匕首）：容器无 has-w（三列），无权重列 em/.cs2-tip-w', () => {
+  it('§29 无权重形态（生命药剂）：容器无 has-w（三列），无权重列 em/.cs2-tip-w', () => {
     const { container } = render(<CraftSimView lang="cn" />)
-    pickBase(container, 'Dagger') // weighted=false
+    pickBase(container, 'LifeFlask') // weighted=false
     const tip = prefixRows(container)[0].querySelector('.cs2-aff-tip') as HTMLElement
     expect(tip.className).not.toContain('has-w') // 三列形态
     expect(tip.querySelector('.cs2-tip-head em')).toBeNull()

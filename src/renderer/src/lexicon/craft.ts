@@ -51,9 +51,18 @@ let curImageByBase = new Map<string, string>()
 /** 归一化基名 → effect 三语（effect 精确 miss 后按基名回退用） */
 let curEffectByBase = new Map<string, CraftCurrencyEffects[string]>()
 
+/**
+ * 游戏尚未开放的装备分类（2026-07-11）：poe2db 有数据但游戏内未实装，展示层隐藏。
+ * 数据仍留在 game.db（craft_class/craft_mod 原样入库），开放后从清单移除即可恢复。
+ */
+const HIDDEN_CLASS_CODES = new Set([
+  'Claw', 'Dagger', 'One Hand Sword', 'One Hand Axe', 'Flail',
+  'Two Hand Sword', 'Two Hand Axe', 'TrapTool'
+])
+
 /** 注入做装数据（main 经 IPC 传入的 GameData.craft）；App 挂载前调用（须在 initLexicon 之后） */
 export function initCraft(data: CraftData): void {
-  craftClasses = data.classes
+  craftClasses = data.classes.filter((c) => !HIDDEN_CLASS_CODES.has(c.code))
   craftClassByCode = new Map(craftClasses.map((c) => [c.code, c]))
 
   // CRAFT_GROUPS：由 craft_class.group 派生（classes 已按 group_code+sort 排序，组内保序）
