@@ -212,20 +212,26 @@
   text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
 }
 
-/* title 分段标题：官方 smart hover 页签样式——横向渐隐带上坐一枚圆顶页签。
-   规格取自 poe2db .gemTabs/.TitleBar 实测（20px 高/16px 字），按本卡 13px 字等比缩至 16px。 */
+/* title 分段标题：官方 smart hover 页签样式——底部渐隐细线上坐一枚圆顶页签。
+   几何取自 poe2db .gemTabs/.TitleBar（20px 高/16px 字，按本卡 13px 字等比缩至 17px）；
+   配色对照游戏内截图校准：页签青灰描边（上/左/右，无下边）+ 暗青渐变底，线色暗于描边。 */
 .poe-tt-title-row {
   display: flex;
   justify-content: center;
-  height: 16px;
+  height: 17px;
   margin: 4px 0;
-  background: linear-gradient(90deg, rgba(30, 41, 41, 0), #1e2929, rgba(30, 41, 41, 0));
+  /* 两端渐隐的 1px 底线，页签坐于线上 */
+  background: linear-gradient(90deg, rgba(58, 84, 82, 0), #3a5452, rgba(58, 84, 82, 0)) bottom /
+    100% 1px no-repeat;
 }
 .poe-tt-title {
-  height: 16px;
-  line-height: 16px;
-  padding: 0 5px;
-  background: linear-gradient(#0f1515, #000000);
+  box-sizing: border-box;
+  height: 17px;
+  line-height: 15px;
+  padding: 0 6px;
+  background: linear-gradient(#121a19, #050808);
+  border: 1px solid #4d706d;
+  border-bottom: 0;
   border-radius: 5px 5px 0 0;
   color: var(--poe-gem-prop);
 }
