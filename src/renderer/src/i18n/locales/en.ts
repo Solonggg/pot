@@ -39,7 +39,7 @@ const en: Record<string, string> = {
   'nav.group.trade': 'Trade',
   'nav.group.craft': 'Crafting',
   'nav.group.strategy': 'Strategy',
-  'nav.group.news': 'News',
+  'nav.group.database': 'Database',
   'nav.group.tools': 'Tools',
   'app.league': 'League',
   'app.langSwitch': 'Display language',

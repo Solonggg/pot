@@ -38,9 +38,10 @@ import './components/poe-tooltip/poe-tooltip.css'
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   { group: 'trade', views: ['market', 'prices', 'history', 'favorites'] },
-  { group: 'craft', views: ['mods', 'craftsim'] },
+  { group: 'craft', views: ['craftsim'] },
   { group: 'strategy', views: ['atlas', 'regex'] },
-  { group: 'news', views: ['patches'] },
+  // 数据库：官方数据查询入口（词缀 / 官方补丁，后续技能 / 装备等亦归入此组）
+  { group: 'database', views: ['mods', 'patches'] },
   { group: 'tools', views: ['lexicon', 'l10n', 'fx'] }
 ]
 

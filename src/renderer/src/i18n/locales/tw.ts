@@ -33,7 +33,7 @@ const tw: Record<string, string> = {
   'nav.group.trade': '交易',
   'nav.group.craft': '打造',
   'nav.group.strategy': '策略',
-  'nav.group.news': '資訊',
+  'nav.group.database': '資料庫',
   'nav.group.tools': '工具',
   'app.league': '聯盟',
   'app.langSwitch': '顯示語言',
