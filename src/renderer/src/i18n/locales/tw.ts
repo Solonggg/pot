@@ -178,6 +178,7 @@ const tw: Record<string, string> = {
   'prices.kindUnique': '暗金物品',
   'prices.kindAria': '行情類型',
   'prices.categoryAria': '分類',
+  'prices.allCategories': '全部',
   'prices.searchPlaceholder': '搜索名稱…',
   'prices.loadingList': '加載行情中…',
   'prices.empty': '該分類暫無行情數據。',

@@ -115,6 +115,18 @@
   font-size: 11px;
   font-style: normal;
 }
+/* 「全部」合并视图的分类标签：名称右侧小字描边框，弱化不抢眼 */
+.price-cat {
+  flex: none;
+  margin-left: 2px;
+  padding: 0 5px;
+  border: 1px solid var(--border-soft);
+  border-radius: 2px;
+  color: var(--faint);
+  font-size: 10px;
+  font-style: normal;
+  line-height: 16px;
+}
 .price-cur {
   color: var(--gold-bright);
   font: 600 13px var(--font-mono);

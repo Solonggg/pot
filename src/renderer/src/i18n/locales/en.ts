@@ -198,6 +198,7 @@ const en: Record<string, string> = {
   'prices.kindUnique': 'Uniques',
   'prices.kindAria': 'Price type',
   'prices.categoryAria': 'Category',
+  'prices.allCategories': 'All',
   'prices.searchPlaceholder': 'Search by name…',
   'prices.loadingList': 'Loading prices…',
   'prices.empty': 'No price data for this category.',

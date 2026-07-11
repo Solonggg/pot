@@ -142,10 +142,7 @@ export function PricesView(): JSX.Element {
   useEffect(() => {
     window.pot.prices
       .meta()
-      .then((m: Meta) => {
-        setMeta(m)
-        setCategory(m.currency[0]?.apiId ?? '')
-      })
+      .then(setMeta)
       .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
     // 通货 / 暗金详情表：挂载并行拉一次，失败静默留空表（tooltip 回退现价视图）。
     window.pot.prices.currencyDetails().then(setCurrencyDetails).catch(() => {})
@@ -153,10 +150,10 @@ export function PricesView(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 切换通货/暗金时，分类重置为该类第一个；顺手清掉旧类目行，避免新页签下短暂显示旧数据
+  // 切换通货/暗金时，分类重置为「全部」；顺手清掉旧类目行，避免新页签下短暂显示旧数据
   useEffect(() => {
     if (!meta) return
-    setCategory(categories[0]?.apiId ?? '')
+    setCategory('')
     setEntries([])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind])
@@ -167,29 +164,36 @@ export function PricesView(): JSX.Element {
   const reqSeq = useRef(0)
 
   useEffect(() => {
-    if (!league || !category) return
+    if (!league || !meta) return
+    // category 为空 = 「全部」：并发取本大类全部分类后合并；否则单分类。
     // 大类刚切换、category 还是旧类目时跳过；等分类重置 effect 落地后再发正确请求
-    if (!categories.some((c) => c.apiId === category)) return
+    if (category && !categories.some((c) => c.apiId === category)) return
+    const targets = category ? [category] : categories.map((c) => c.apiId)
+    if (targets.length === 0) return
     const seq = ++reqSeq.current
     setLoading(true)
     setError('')
-    window.pot.prices
-      .list(league, kind, category)
-      .then((snap) => {
+    // allSettled 合并：个别分类失败不拖垮整页，仅全军覆没时报错。
+    Promise.allSettled(targets.map((c) => window.pot.prices.list(league, kind, c)))
+      .then((results) => {
         if (seq !== reqSeq.current) return
-        setEntries(snap.entries)
-        setSyncedAt(snap.syncedAt ?? snap.fetchedAt)
-      })
-      .catch((e) => {
-        if (seq !== reqSeq.current) return
-        setError(parseErr(e, t('prices.loadFail')))
-        setEntries([])
+        const oks = results.filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof window.pot.prices.list>>> => r.status === 'fulfilled')
+        if (oks.length === 0) {
+          const firstErr = results.find((r): r is PromiseRejectedResult => r.status === 'rejected')
+          setError(parseErr(firstErr?.reason, t('prices.loadFail')))
+          setEntries([])
+        } else {
+          // 合并后统一按现价降序（各分类缓存本就降序，合并需重排）。
+          const merged = oks.flatMap((r) => r.value.entries).sort((a, b) => b.currentPrice - a.currentPrice)
+          setEntries(merged)
+          setSyncedAt(oks[0].value.syncedAt ?? oks[0].value.fetchedAt)
+        }
       })
       .finally(() => {
         if (seq === reqSeq.current) setLoading(false)
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [league, kind, category, nonce])
+  }, [league, kind, category, nonce, meta])
 
   // 手动全量同步（走 main 单飞）：完成后刷新当前分类
   const syncNow = (): void => {
@@ -256,7 +260,11 @@ export function PricesView(): JSX.Element {
           ariaLabel={t('prices.categoryAria')}
           value={category}
           onChange={setCategory}
-          options={categories.map((c) => ({ value: c.apiId, label: categoryLabel(kind, c.apiId, c.label) }))}
+          options={[
+            // 「全部」合并展示本大类所有分类，选具体分类即过滤
+            { value: '', label: t('prices.allCategories') },
+            ...categories.map((c) => ({ value: c.apiId, label: categoryLabel(kind, c.apiId, c.label) }))
+          ]}
         />
         <input
           className="prices-search"
@@ -306,6 +314,8 @@ export function PricesView(): JSX.Element {
                         {name}
                         {base && <i className="price-base">{base}</i>}
                       </span>
+                      {/* 「全部」合并视图下标注条目所属分类，便于扫读与区分同名项 */}
+                      {!category && <i className="price-cat">{categoryLabel(kind, e.category)}</i>}
                     </td>
                     <td className="num price-cur">{formatPrice(e.currentPrice, divinePrice)}</td>
                     <td className="num">

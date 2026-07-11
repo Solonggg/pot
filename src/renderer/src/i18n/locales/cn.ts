@@ -200,6 +200,7 @@ const cn: Record<string, string> = {
   'prices.kindUnique': '暗金物品',
   'prices.kindAria': '行情类型',
   'prices.categoryAria': '分类',
+  'prices.allCategories': '全部',
   'prices.searchPlaceholder': '搜索名称…',
   'prices.loadingList': '加载行情中…',
   'prices.empty': '该分类暂无行情数据。',
