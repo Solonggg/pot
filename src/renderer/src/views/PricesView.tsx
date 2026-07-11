@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Select } from '../components/Select'
 import { iconSrc } from '../lib/icon'
 import { useAppStore } from '../store'
@@ -89,28 +89,41 @@ export function PricesView(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 切换通货/暗金时，分类重置为该类第一个
+  // 切换通货/暗金时，分类重置为该类第一个；顺手清掉旧类目行，避免新页签下短暂显示旧数据
   useEffect(() => {
     if (!meta) return
     setCategory(categories[0]?.apiId ?? '')
+    setEntries([])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind])
 
+  // 请求序号：只采纳最新一次请求的响应，过期响应（含错误）直接丢弃。
+  // 若无此保护，切换大类瞬间会先以「新 kind + 旧 category」发一次非法请求（缓存必 miss、
+  // 走网络慢返回），其晚到的空数据/错误会覆盖正确响应——即「来回切换列表加载不出」的根因。
+  const reqSeq = useRef(0)
+
   useEffect(() => {
     if (!league || !category) return
+    // 大类刚切换、category 还是旧类目时跳过；等分类重置 effect 落地后再发正确请求
+    if (!categories.some((c) => c.apiId === category)) return
+    const seq = ++reqSeq.current
     setLoading(true)
     setError('')
     window.pot.prices
       .list(league, kind, category)
       .then((snap) => {
+        if (seq !== reqSeq.current) return
         setEntries(snap.entries)
         setSyncedAt(snap.syncedAt ?? snap.fetchedAt)
       })
       .catch((e) => {
+        if (seq !== reqSeq.current) return
         setError(parseErr(e, t('prices.loadFail')))
         setEntries([])
       })
-      .finally(() => setLoading(false))
+      .finally(() => {
+        if (seq === reqSeq.current) setLoading(false)
+      })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [league, kind, category, nonce])
 
