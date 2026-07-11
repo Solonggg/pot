@@ -89,7 +89,7 @@ describe('PricesSync.syncAll', () => {
 
   it('全量拉取每个 kind×category 并落盘（含 syncedAt / league）', async () => {
     const { client, listCalls } = fakeClient()
-    const sync = new PricesSync(client, () => 'Runes of Aldur', () => true, 0)
+    const sync = new PricesSync(client, () => 'Runes of Aldur', () => true, () => SYNC_INTERVAL_MS, 0)
     const cache = await sync.syncAll()
     expect(listCalls).toEqual(['Runes of Aldur|currency|currency', 'Runes of Aldur|unique|accessory'])
     expect(cache.league).toBe('Runes of Aldur')
@@ -102,14 +102,14 @@ describe('PricesSync.syncAll', () => {
 
   it('联盟不在 poe2scout 联盟表 → 回退 IsCurrent 联盟', async () => {
     const { client } = fakeClient()
-    const sync = new PricesSync(client, () => '不存在的联盟', () => true, 0)
+    const sync = new PricesSync(client, () => '不存在的联盟', () => true, () => SYNC_INTERVAL_MS, 0)
     const cache = await sync.syncAll()
     expect(cache.league).toBe('Runes of Aldur') // IsCurrent 回退
   })
 
   it('单飞：并发调用复用同一在途 promise（meta 只拉一次）', async () => {
     const fc = fakeClient()
-    const sync = new PricesSync(fc.client, () => 'Standard', () => true, 0)
+    const sync = new PricesSync(fc.client, () => 'Standard', () => true, () => SYNC_INTERVAL_MS, 0)
     const [a, b] = await Promise.all([sync.syncAll(), sync.syncAll()])
     expect(a).toBe(b) // 同一 promise 结果
     expect(fc.metaCalls).toBe(1)
@@ -126,7 +126,7 @@ describe('PricesSync 调度', () => {
 
   it('autoSyncPrices=false → schedule 不触发同步、不建 tick', async () => {
     const fc = fakeClient()
-    const sync = new PricesSync(fc.client, () => 'Standard', () => false, 0)
+    const sync = new PricesSync(fc.client, () => 'Standard', () => false, () => SYNC_INTERVAL_MS, 0)
     sync.schedule()
     await new Promise((r) => setTimeout(r, 10))
     expect(fc.metaCalls).toBe(0)
@@ -135,7 +135,7 @@ describe('PricesSync 调度', () => {
 
   it('缺缓存且开启 → schedule 立即触发一次同步', async () => {
     const fc = fakeClient()
-    const sync = new PricesSync(fc.client, () => 'Standard', () => true, 0)
+    const sync = new PricesSync(fc.client, () => 'Standard', () => true, () => SYNC_INTERVAL_MS, 0)
     sync.schedule()
     // 首判 void 异步，等一拍
     await vi.waitFor(() => expect(fc.metaCalls).toBeGreaterThanOrEqual(1))
@@ -144,7 +144,7 @@ describe('PricesSync 调度', () => {
 
   it('onLeagueChanged：缓存已是该联盟且未过期 → 跳过', async () => {
     const fc = fakeClient()
-    const sync = new PricesSync(fc.client, () => 'Standard', () => true, 0)
+    const sync = new PricesSync(fc.client, () => 'Standard', () => true, () => SYNC_INTERVAL_MS, 0)
     await sync.syncAll('Standard') // 写入 league=Standard 的新缓存
     const before = fc.listCalls.length
     sync.onLeagueChanged('Standard')
@@ -154,7 +154,7 @@ describe('PricesSync 调度', () => {
 
   it('onLeagueChanged：新联盟 → 触发同步', async () => {
     const fc = fakeClient()
-    const sync = new PricesSync(fc.client, () => 'Standard', () => true, 0)
+    const sync = new PricesSync(fc.client, () => 'Standard', () => true, () => SYNC_INTERVAL_MS, 0)
     await sync.syncAll('Standard')
     const before = fc.listCalls.length
     sync.onLeagueChanged('Runes of Aldur')

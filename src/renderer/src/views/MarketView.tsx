@@ -63,6 +63,8 @@ export function MarketView({
   const [baseType, setBaseType] = useState('')
   // 隐藏筛选开关（对齐官方 Hide Filters）：收起时仅藏两大栏，顶行物品名等保留
   const [filtersOpen, setFiltersOpen] = useState(true)
+  // 整体折叠（本项目自研）：点「搜索」后把整个查询条件区收为一根摘要条（省纵向空间给结果），点「展开」恢复
+  const [collapsed, setCollapsed] = useState(false)
   // 中英标点差异（摘要/已选条件拼接用）
   const colon = lang === 'en' ? ': ' : '：'
   const sep = lang === 'en' ? ', ' : '，'
@@ -99,6 +101,8 @@ export function MarketView({
       restored.push({ logic, countMin: logic === 'count' && s.value?.min != null ? String(s.value.min) : '1', rows: rows.length ? rows : [emptyRow()] })
     }
     setGroups(restored.length ? restored : [emptyGroup()])
+    // 历史/收藏一键回填后展开条件区，便于查看与二次编辑
+    setCollapsed(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prefill?.nonce])
 
@@ -221,6 +225,11 @@ export function MarketView({
     setItemName('')
     setBaseType('')
   }
+  // 搜索：下发查询后整体折叠条件区为摘要条（结果就地展示于下方）；再次搜索前先「展开」编辑
+  const doSearch = (): void => {
+    onSearch(buildPayload(), buildSummary())
+    setCollapsed(true)
+  }
 
   return (
     <div className="market-page">
@@ -233,7 +242,12 @@ export function MarketView({
             <span className="enabled-count">{t('market.enabledCount', lang, { n: enabledCount })}</span>
           </div>
           <div className="chip-list">
-            {enabledCount === 0 && <span className="summary-value faint">{t('market.emptyHint', lang)}</span>}
+            {/* 折叠态额外把物品名/基底并入摘要（展开态它们已在下方输入框显式可见） */}
+            {collapsed && itemName.trim() && <span className="chip readonly">{itemName.trim()}</span>}
+            {collapsed && baseType.trim() && <span className="chip readonly">{baseType.trim()}</span>}
+            {enabledCount === 0 && !itemName.trim() && !baseType.trim() && (
+              <span className="summary-value faint">{t('market.emptyHint', lang)}</span>
+            )}
             {chips.map((c) => (
               <span key={c.key} className="chip">
                 {c.label}
@@ -255,23 +269,34 @@ export function MarketView({
           </div>
         </div>
         <div className="search-bar-actions">
-          <span className="search-bar-hint">
-            <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span>
-          </span>
-          {/* 隐藏筛选开关（对齐官方 Hide Filters），置于重置按钮左侧 */}
-          <button className="btn ghost" onClick={() => setFiltersOpen((o) => !o)}>
-            {filtersOpen ? t('market.hideFilters', lang) : t('market.showFilters', lang)}
-          </button>
-          <button className="btn ghost" onClick={resetAll}>
-            {t('market.reset', lang)}
-          </button>
-          <button className="btn primary" disabled={searching} onClick={() => onSearch(buildPayload(), buildSummary())}>
-            {searching ? t('market.searching', lang) : t('market.search', lang)}
-          </button>
+          {collapsed ? (
+            // 折叠态：仅一枚「展开」按钮，条件区已收为上方摘要
+            <button className="btn primary" onClick={() => setCollapsed(false)}>
+              {t('market.expandConditions', lang)}
+            </button>
+          ) : (
+            <>
+              <span className="search-bar-hint">
+                <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span>
+              </span>
+              {/* 隐藏筛选开关（对齐官方 Hide Filters），置于重置按钮左侧 */}
+              <button className="btn ghost" onClick={() => setFiltersOpen((o) => !o)}>
+                {filtersOpen ? t('market.hideFilters', lang) : t('market.showFilters', lang)}
+              </button>
+              <button className="btn ghost" onClick={resetAll}>
+                {t('market.reset', lang)}
+              </button>
+              <button className="btn primary" disabled={searching} onClick={doSearch}>
+                {searching ? t('market.searching', lang) : t('market.search', lang)}
+              </button>
+            </>
+          )}
         </div>
       </div>
 
-      {/* 条件区：顶行（物品名/基底/卖家状态）常驻；其下两大栏（左属性分区堆叠 / 右词缀多组），收起时仅藏两大栏 */}
+      {/* 条件区：顶行（物品名/基底/卖家状态）常驻；其下两大栏（左属性分区堆叠 / 右词缀多组），收起时仅藏两大栏。
+          折叠态（点搜后）整块隐藏，仅留上方摘要条 */}
+      {!collapsed && (
       <div className="filters-pane">
         <div className="filters">
           <div className="base-row">
@@ -383,6 +408,7 @@ export function MarketView({
           )}
         </div>
       </div>
+      )}
 
       {/* 结果区：搜索后就地展示，无需跳转；修改条件随时可见 */}
       <div className="market-results">

@@ -111,7 +111,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   patchesRefreshing: false,
   translatingId: null,
   translateError: null,
-  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn', translator: 'claude', autoSyncPrices: true, gamePath: '', gameClient: 'unknown', clientLang: 'traditional chinese' },
+  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn', translator: 'claude', autoSyncPrices: true, priceSyncHours: 3, gamePath: '', gameClient: 'unknown', clientLang: 'traditional chinese' },
   buyItem: null,
   history: [],
   prefill: null,

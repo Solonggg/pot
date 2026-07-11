@@ -36,8 +36,7 @@ const en: Record<string, string> = {
 
   // —— App frame ——
   'nav.group.trade': 'Trade',
-  'nav.group.craft': 'Crafting',
-  'nav.group.strategy': 'Strategy',
+  'nav.group.endgame': 'Endgame',
   'nav.group.database': 'Database',
   'nav.group.tools': 'Tools',
   'app.league': 'League',
@@ -53,16 +52,16 @@ const en: Record<string, string> = {
   'view.prices.title': 'Live Prices',
   'view.history.title': 'Search History',
   'view.favorites.title': 'My Favorites',
-  'view.mods.title': 'Modifier Library',
-  'view.skills.title': 'Skill Library',
+  'view.mods.title': 'Modifiers',
+  'view.skills.title': 'Skills',
   'view.craftsim.title': 'Craft Simulator',
   'view.atlas.title': 'Atlas Strategy',
   'view.regex.title': 'Regex Tool',
-  'view.patches.title': 'Official Patches',
-  'view.lexicon.title': 'Lexicon Workbench',
+  'view.patches.title': 'Patches',
+  'view.lexicon.title': 'Modifier Workshop',
   'view.l10n.title': 'Localization Patch',
   'view.fx.title': 'Effect Filtering',
-  'view.settings.title': 'Account & Settings',
+  'view.settings.title': 'Settings',
 
   // —— Market view ——
   'market.group.type_filters': 'Type & Rarity',
@@ -92,6 +91,7 @@ const en: Record<string, string> = {
   'market.quickZeroTip': 'Set max to 0 (waive this attribute requirement)',
   'market.hideFilters': 'Hide filters',
   'market.showFilters': 'Show filters',
+  'market.expandConditions': 'Expand conditions',
 
   // —— Affix conditions ——
   'affix.title': 'Affix Conditions',

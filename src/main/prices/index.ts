@@ -94,7 +94,9 @@ export const client = new PricesClient()
 export const sync = new PricesSync(
   client,
   () => loadSettings().defaultLeague,
-  () => loadSettings().autoSyncPrices
+  () => loadSettings().autoSyncPrices,
+  // 同步间隔 = 设置中的小时数 × 3600_000ms（可配置，默认 3h）
+  () => loadSettings().priceSyncHours * 3600_000
 )
 
 /**
@@ -140,6 +142,11 @@ export function registerPricesIpc(): void {
     } catch (err) {
       throw new Error('PRICES_ERR:' + JSON.stringify(err))
     }
+  })
+  // 只读上次全量同步时刻（读持久缓存，不触发网络）；无缓存返回 null
+  ipcMain.handle(IPC.pricesSyncStatus, () => {
+    const cache = readCache()
+    return { syncedAt: cache?.syncedAt ?? null, league: cache?.league ?? null }
   })
   ipcMain.on(IPC.pricesLeagueChanged, (_e, league: string) => {
     sync.onLeagueChanged(league)

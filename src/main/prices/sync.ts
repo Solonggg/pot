@@ -56,6 +56,8 @@ export class PricesSync {
     private readonly client: PricesClient,
     private readonly getLeague: () => string,
     private readonly isAutoEnabled: () => boolean,
+    /** 同步间隔（ms）：读 settings.priceSyncHours * 3600_000，可配置（默认 3h）；缺省回退 SYNC_INTERVAL_MS */
+    private readonly getIntervalMs: () => number = () => SYNC_INTERVAL_MS,
     /** 类间延迟，测试可注入 0 */
     private readonly categoryDelayMs: number = CATEGORY_DELAY_MS
   ) {}
@@ -116,14 +118,14 @@ export class PricesSync {
   schedule(): void {
     this.stop()
     if (!this.isAutoEnabled()) return
-    // 首判：缺失或超 4h 立即后台同步（不 await，不阻塞）
+    // 首判：缺失或超配置间隔立即后台同步（不 await，不阻塞）
     const cache = readCache()
-    if (shouldSync(cache?.syncedAt, Date.now())) void this.syncAll().catch(() => {})
-    // 常驻 tick：每 30min 检查 elapsed ≥ 4h
+    if (shouldSync(cache?.syncedAt, Date.now(), this.getIntervalMs())) void this.syncAll().catch(() => {})
+    // 常驻 tick：每 30min 检查 elapsed ≥ 配置间隔
     this.timer = setInterval(() => {
       if (!this.isAutoEnabled()) return
       const c = readCache()
-      if (shouldSync(c?.syncedAt, Date.now(), SYNC_INTERVAL_MS)) void this.syncAll().catch(() => {})
+      if (shouldSync(c?.syncedAt, Date.now(), this.getIntervalMs())) void this.syncAll().catch(() => {})
     }, TICK_MS)
     // 定时器不应阻止进程退出
     this.timer.unref?.()
@@ -134,7 +136,7 @@ export class PricesSync {
   onLeagueChanged(league: string): void {
     if (!this.isAutoEnabled()) return
     const cache = readCache()
-    if (cache?.league === league && !shouldSync(cache?.syncedAt, Date.now())) return
+    if (cache?.league === league && !shouldSync(cache?.syncedAt, Date.now(), this.getIntervalMs())) return
     void this.syncAll(league).catch(() => {})
   }
 

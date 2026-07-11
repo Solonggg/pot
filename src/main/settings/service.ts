@@ -13,6 +13,7 @@ const DEFAULTS: AppSettings = {
   displayLang: 'cn',
   translator: 'claude',
   autoSyncPrices: true,
+  priceSyncHours: 3,
   gamePath: '',
   gameClient: 'unknown',
   clientLang: 'traditional chinese'

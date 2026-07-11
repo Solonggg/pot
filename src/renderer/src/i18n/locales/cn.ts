@@ -38,8 +38,7 @@ const cn: Record<string, string> = {
 
   // —— 全局框架 ——
   'nav.group.trade': '交易',
-  'nav.group.craft': '打造',
-  'nav.group.strategy': '策略',
+  'nav.group.endgame': '终局',
   'nav.group.database': '数据库',
   'nav.group.tools': '工具',
   'app.league': '联盟',
@@ -55,16 +54,16 @@ const cn: Record<string, string> = {
   'view.prices.title': '实时物价',
   'view.history.title': '搜索历史',
   'view.favorites.title': '我的收藏',
-  'view.mods.title': '词缀库',
-  'view.skills.title': '技能库',
+  'view.mods.title': '词缀',
+  'view.skills.title': '技能',
   'view.craftsim.title': '模拟做装',
   'view.atlas.title': '异界策略',
   'view.regex.title': '正则工具',
-  'view.patches.title': '官方补丁',
-  'view.lexicon.title': '词库工作台',
+  'view.patches.title': '补丁',
+  'view.lexicon.title': '词缀工坊',
   'view.l10n.title': '汉化补丁',
   'view.fx.title': '特效屏蔽',
-  'view.settings.title': '账号与设置',
+  'view.settings.title': '设置',
 
   // —— 查价页 MarketView ——
   'market.group.type_filters': '物品类别与稀有度',
@@ -94,6 +93,7 @@ const cn: Record<string, string> = {
   'market.quickZeroTip': '一键设最大为 0（免该属性需求）',
   'market.hideFilters': '收起筛选',
   'market.showFilters': '展开筛选',
+  'market.expandConditions': '展开条件',
 
   // —— 词缀条件组 AffixBuilder ——
   'affix.title': '词缀条件组',

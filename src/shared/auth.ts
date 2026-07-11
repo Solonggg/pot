@@ -37,8 +37,10 @@ export interface AppSettings {
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
   translator: TranslatorTool
-  /** 后台自动同步物价（默认 true）：冷启动/超 4h 自动全量同步 poe2scout 行情；关闭则仅手动同步 */
+  /** 后台自动同步物价（默认 true）：冷启动/超同步间隔自动全量同步 poe2scout 行情；关闭则仅手动同步 */
   autoSyncPrices: boolean
+  /** 后台自动同步频率（小时，默认 3，范围 1-24）：距上次全量同步超过此时长即触发下一轮 */
+  priceSyncHours: number
   /** 游戏安装目录（''=未设置），供后续汉化补丁 / 特效屏蔽使用 */
   gamePath: string
   /** 游戏客户端类型（未设置时为 unknown） */

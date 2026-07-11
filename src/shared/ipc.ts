@@ -30,6 +30,7 @@ export const IPC = {
   pricesMeta: 'prices:meta',
   pricesList: 'prices:list',
   pricesSync: 'prices:sync',
+  pricesSyncStatus: 'prices:syncStatus',
   pricesLeagueChanged: 'prices:league-changed',
   pricesCurrencyDetails: 'prices:currencyDetails',
   pricesUniqueDetails: 'prices:uniqueDetails',
@@ -121,6 +122,8 @@ export interface PotApi {
     list(league: string, kind: PriceKind, category: string): Promise<PriceSnapshot>
     /** 手动触发一次全量后台同步（走同一单飞），完成后返回缓存的 syncedAt */
     sync(league: string): Promise<{ syncedAt: string; league: string }>
+    /** 读持久缓存的上次全量同步时刻（供设置页数据同步区显示；无缓存返回 null，不触发网络） */
+    syncStatus(): Promise<{ syncedAt: string | null; league: string | null }>
     /** 全局联盟变更：main 对新联盟触发一次后台同步（不等待结果） */
     leagueChanged(league: string): void
     /** 读 game.db currency_detail 表（通货悬浮详情，供 PricesView tooltip 使用；缺数据返回空表） */

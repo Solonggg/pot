@@ -38,14 +38,15 @@ import './styles/gamefiles.css'
 import './components/poe-tooltip/poe-tooltip.css'
 
 /** 视图标题移至 i18n：view.<key>.title（侧栏导航用）；副标题与视图头已于 2026-07-05 移除 */
-/** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列） */
+/** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列）
+ *  组序：交易 → 终局（做装/异界/正则）→ 工具 → 数据库（官方数据查询入口置于工具组后） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   { group: 'trade', views: ['market', 'prices', 'history', 'favorites'] },
-  { group: 'craft', views: ['craftsim'] },
-  { group: 'strategy', views: ['atlas', 'regex'] },
+  // 终局：合并原「打造」与「策略」两组——模拟做装 / 异界策略 / 正则工具
+  { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
+  { group: 'tools', views: ['lexicon', 'l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
-  { group: 'database', views: ['mods', 'skills', 'patches'] },
-  { group: 'tools', views: ['lexicon', 'l10n', 'fx'] }
+  { group: 'database', views: ['mods', 'skills', 'patches'] }
 ]
 
 /** 顶部显示语言切换（新增语言在此登记 + 加对应 locale 文件即可） */
