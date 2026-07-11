@@ -1,0 +1,934 @@
+{
+ ".item-property__progress-bar--red .item-popup__progress-bar-fill": {
+  "background-image": "url(/protected/image/item/popup/progress-bar-red-fill.png?v=1709582916256&key=bA1nWPf4tevHJw0gEIaEXA)"
+ },
+ ".item-property__progress-bar--vaal .item-popup__progress-bar-fill": {
+  "background-color": "#d20000",
+  "background-blend-mode": "multiply"
+ },
+ ".item-property__progress-bar--sentinel .item-popup__progress-bar-fill": {
+  "max-width": "206px",
+  "margin-top": "10px",
+  "background-image": "url(/protected/image/item/popup/progress-bar-sentinel-fill.png?v=1709582916256&key=PBkMc2N821JjM1l9gzWD_A)"
+ },
+ ".item-property__progress-bar--sentinel .item-popup__progress-bar-segments": {
+  "width": "100%"
+ },
+ ".item-property__progress-bar--sentinel .item-popup__progress-bar-segments i": {
+  "height": "13px",
+  "width": "4px",
+  "background-image": "url(/protected/image/item/popup/progress-bar-sentinel-notch.png?v=1709582916256&key=yeZ8WELk26e3Zo-pyj9r7A)"
+ },
+ ".item-popup--poe2 .item-mod--mutated": {
+  "color": "#ad3340"
+ },
+ ".gem-popup__content>.gem-popup__separator.item-popup__separator": {
+  "background": "url(/protected/image/item/popup2/gem-background/divider-big.png?v=1743034281392&key=04KQNzamywIYKVl1tDGgiQ) no-repeat ce"
+ },
+ ".gem-popup__content .item-popup__separator": {
+  "height": "8px",
+  "width": "100%",
+  "margin": "1px 0",
+  "background": "url(/protected/image/item/popup2/gem-background/divider-small.png?v=1743034281392&key=HIqkaim37kVgcGd-oeT2gA) no-repeat "
+ },
+ ".item-popup__header": {
+  "height": "34px",
+  "padding": "0 30px",
+  "min-width": "max-content",
+  "line-height": "24px",
+  "font-size": "19px",
+  "text-align": "center"
+ },
+ ".item-popup__header--normal,.item-popup__header--runic-normal": {
+  "color": "var(--colour-rarity-normal, rgb(200, 200, 200))"
+ },
+ ".item-popup__header--magic,.item-popup__header--runic-magic": {
+  "color": "var(--colour-rarity-magic, rgb(136, 136, 255))"
+ },
+ ".item-popup__header--rare,.item-popup__header--runic-rare": {
+  "color": "var(--colour-rarity-rare, rgb(255, 255, 119))"
+ },
+ ".item-popup__header--gem,.item-popup__header--subGem": {
+  "color": "var(--colour-rarity-gem, rgb(27, 162, 155))"
+ },
+ ".item-popup__header--currency": {
+  "background": "url(/protected/image/item/popup/header-currency-left.png?v=1709582916256&key=oeBVoVugHT2j8plEd7sTEA) top left no-repeat,"
+ },
+ ".item-popup__header--unique,.item-popup__header--runic-unique": {
+  "color": "var(--colour-rarity-unique, rgb(175, 96, 37))"
+ },
+ ".item-popup__header--quest": {
+  "background": "url(/protected/image/item/popup/header-quest-left.png?v=1709582916256&key=G_BKveTr-Bz886YEcd7uuQ) top left no-repeat,url"
+ },
+ ".item-popup__header--prophecy": {
+  "background": "url(/protected/image/item/popup/header-prophecy-left.png?v=1709582916256&key=JC7YOkiF3mS9nhjA-Biikw) top left no-repeat,"
+ },
+ ".item-popup__header--relic": {
+  "background": "url(/protected/image/item/popup/header-relic-left.png?v=1709582916256&key=kfzr3Cf-2NO1XJ2OrgRFfg) top left no-repeat,url"
+ },
+ ".item-popup__header--necropolis": {
+  "background": "url(/protected/image/item/popup/necropolis/header-necropolis-left.png?v=1710470813712&key=6uw1F434goQ7KwGjzzfItw) top le",
+  "margin": "0 -7px",
+  "padding": "0 7px",
+  "height": "45px"
+ },
+ ".item-popup__header--breach": {
+  "background": "url(/protected/image/item/popup/breach/header-breach-left.png?v=1760503699088&key=0E3q6VgkaNeaMC_lPzcjJw) top left no-re",
+  "margin": "0 -12px",
+  "padding": "0 12px",
+  "height": "34px",
+  "background-size": "auto 100%,auto 100%,auto 100%"
+ },
+ ".item-popup__header--supporter-foil:after": {
+  "width": "100%",
+  "height": "100%"
+ },
+ ".item-popup__header--amethyst:after": {
+  "background": "linear-gradient(180deg,#9739fda3,#f7b8ff)"
+ },
+ ".item-popup__header--verdant:after": {
+  "background": "linear-gradient(180deg,#6cff47a3,#045a52)"
+ },
+ ".item-popup__header--ruby:after": {
+  "background": "linear-gradient(180deg,#ff477ad4,#fdb6b6)"
+ },
+ ".item-popup__header--cobalt:after": {
+  "background": "linear-gradient(180deg,#47ffeea3,#2779f5d9)"
+ },
+ ".item-popup__header--sunset:after": {
+  "background": "linear-gradient(180deg,#ffbe47a3,#6d27f5a1)"
+ },
+ ".item-popup__header--aureate:after": {
+  "background": "linear-gradient(180deg,#ffea55c7,#f5a327d1)"
+ },
+ ".item-popup__header--g1:after": {
+  "background": "linear-gradient(180deg,#ff22aaa3,#fad4ff)"
+ },
+ ".item-popup__header--g2:after": {
+  "background": "linear-gradient(180deg,#a8050594,#5e5e5e36)"
+ },
+ ".item-popup__header--g3:after": {
+  "background": "linear-gradient(180deg,#346e00ab,#c17aff)"
+ },
+ ".item-popup__header--g4:after": {
+  "background": "linear-gradient(180deg,#fffb3aa3,#6a2f1df2)"
+ },
+ ".item-popup__header--g5:after": {
+  "background": "linear-gradient(180deg,#b8e9a9d6,#e53f55a1)"
+ },
+ ".item-popup__header--g6:after": {
+  "background": "linear-gradient(180deg,#53d6ffc7,#582a7ad1)"
+ },
+ ".item-popup__header--vaal,.item-popup__header--hybrid": {
+  "background": "none no-repeat center/contain"
+ },
+ ".item-popup__header--vaal": {
+  "background-image": "url(/protected/image/item/popup/vaal-title.png?v=1709582916256&key=vFmTmECcv9so6pXyNZv-RQ)"
+ },
+ ".item-popup__header--hybrid": {
+  "background-image": "url(/protected/image/item/popup/hybrid-title.png?v=1709582916256&key=nu0qDrILwqRuP7H7QIIrpQ)"
+ },
+ ".item-popup__header--double": {
+  "height": "54px",
+  "line-height": "22px",
+  "padding": "0 45px"
+ },
+ ".item-popup__header-line:first-of-type": {
+  "padding-top": "5px"
+ },
+ ".item-popup__header-line:last-of-type": {
+  "padding-bottom": "5px"
+ },
+ ".item-popup--necropolis .item-popup__header-line": {
+  "padding": "10px 0"
+ },
+ ".item-popup__symbol:after": {
+  "width": "26px",
+  "background": "none center no-repeat"
+ },
+ ".item-popup__symbol--shaper:after": {
+  "background-image": "url(/protected/image/item/popup/shaper-symbol.png?v=1709582916256&key=PQH0ATL4n268OngTnsQ0MQ)"
+ },
+ ".item-popup__symbol--elder:after": {
+  "background-image": "url(/protected/image/item/popup/elder-symbol.png?v=1709582916256&key=YS6Fsnxyuc8gpqfPz_mykw)"
+ },
+ ".item-popup__symbol--crusader:after": {
+  "background-image": "url(/protected/image/item/popup/crusader-symbol.png?v=1709582916256&key=dcLGV7cDJf-dulB8P_Q-yQ)"
+ },
+ ".item-popup__symbol--redeemer:after": {
+  "background-image": "url(/protected/image/item/popup/redeemer-symbol.png?v=1709582916256&key=nEc-TPctqwszY696cmlaZQ)"
+ },
+ ".item-popup__symbol--hunter:after": {
+  "background-image": "url(/protected/image/item/popup/hunter-symbol.png?v=1709582916256&key=x7-F-t4jlxzMd1eJOUSafA)"
+ },
+ ".item-popup__symbol--warlord:after": {
+  "background-image": "url(/protected/image/item/popup/warlord-symbol.png?v=1709582916256&key=76scs3jk3FrVGOLHdM5AuA)"
+ },
+ ".item-popup__symbol--veiled:after": {
+  "background-image": "url(/protected/image/item/popup/veiled-symbol.png?v=1709582916256&key=FQrrJgHpP4bo1Im-sOGTcA)"
+ },
+ ".item-popup__symbol--fractured:after": {
+  "background-image": "url(/protected/image/item/popup/fractured-symbol.png?v=1709582916256&key=fM_bl3SW2hozdEIw5vh4GA)"
+ },
+ ".item-popup__symbol--synthetic:after": {
+  "background-image": "url(/protected/image/item/popup/synthetic-symbol.png?v=1709582916256&key=CUVu3Zqxrzd1CwWcIH-6xg)"
+ },
+ ".item-popup__symbol--searing:after": {
+  "background-image": "url(/protected/image/item/popup/searing-symbol.png?v=1709582916256&key=iiOWJvWHj8-0bH0e28X7Xw)"
+ },
+ ".item-popup__symbol--tangled:after": {
+  "background-image": "url(/protected/image/item/popup/tangled-symbol.png?v=1709582916256&key=b-SVlhPy2jy-UJSTBaV2Cw)"
+ },
+ ".item-popup__symbol--replica:after": {
+  "background-image": "url(/protected/image/item/popup/experimented-symbol.png?v=1709582916256&key=dWh87tRCnnyVEMYjjf6RbQ)"
+ },
+ ".item-popup__symbol--memory:after": {
+  "background-image": "url(/protected/image/item/popup/memory-symbol.png?v=1747803259967&key=4CDrYIxVWDUKPLGXGOhO3g)"
+ },
+ ".item-popup__symbol--breach:after": {
+  "background-image": "url(/protected/image/item/popup/breach-symbol.png?v=1759709093664&key=R8ypjmI1TuM6RE_WWWHxiw)"
+ },
+ ".item-popup__header--normal": {
+  "background": "url(/protected/image/item/popup/header-normal-left.png?v=1709582916256&key=LCTuNK-HvMIA0Nuij8tZow) top left no-repeat,ur"
+ },
+ ".item-popup__header--normal.item-popup__header--ruthless": {
+  "margin": "-5px -15px",
+  "padding": "5px 15px",
+  "background": "url(/protected/image/item/popup/ruthless/header-normal-left.png?v=1709582916256&key=fkB21TD1zL458qKlKoWHgA) top left no-",
+  "background-origin": "border-box",
+  "height": "44px"
+ },
+ ".item-popup__header--magic": {
+  "background": "url(/protected/image/item/popup/header-magic-left.png?v=1709582916256&key=70xZDYjvxOk-Dy0ubVnmDQ) top left no-repeat,url"
+ },
+ ".item-popup__header--magic.item-popup__header--ruthless": {
+  "margin": "-5px -15px",
+  "padding": "5px 15px",
+  "background": "url(/protected/image/item/popup/ruthless/header-magic-left.png?v=1709582916256&key=HGmZtmM-sY5cwO1n_4evew) top left no-r",
+  "background-origin": "border-box",
+  "height": "44px"
+ },
+ ".item-popup__header--rare": {
+  "background": "url(/protected/image/item/popup/header-rare-left.png?v=1709582916256&key=KgDLjLOcAYP3e061vylrSg) top left no-repeat,url("
+ },
+ ".item-popup__header--rare.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup/header-double-rare-left.png?v=1709582916256&key=7fOI1NQk5oFidrmivWNAqw) top left no-repe"
+ },
+ ".item-popup__header--rare.item-popup__header--ruthless": {
+  "margin": "-5px -15px",
+  "padding": "5px 15px",
+  "background": "url(/protected/image/item/popup/ruthless/header-rare-left.png?v=1709582916256&key=C3xpdMDTWhoBSZztsWyA9w) top left no-re",
+  "background-origin": "border-box",
+  "height": "44px"
+ },
+ ".item-popup__header--rare.item-popup__header--ruthless.item-popup__header--double": {
+  "margin": "0 -18px",
+  "padding": "0 18px",
+  "background": "url(/protected/image/item/popup/ruthless/header-double-rare-left.png?v=1709582916256&key=9HewEVVNGirDohUJRxUK3w) top lef",
+  "background-origin": "border-box",
+  "height": "54px"
+ },
+ ".item-popup__header--unique": {
+  "background": "url(/protected/image/item/popup/header-unique-left.png?v=1709582916256&key=Io4Xtj7OPIZ2cINiEqrYBw) top left no-repeat,ur"
+ },
+ ".item-popup__header--unique.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup/header-double-unique-left.png?v=1709582916256&key=wWot3i-c3fi9mITi48Vl9g) top left no-re"
+ },
+ ".item-popup__header--unique.item-popup__header--ruthless": {
+  "margin": "-5px -15px",
+  "padding": "5px 15px",
+  "background": "url(/protected/image/item/popup/ruthless/header-unique-left.png?v=1709582916256&key=0iYrUEyjdOZMkuPcrH2XYw) top left no-",
+  "background-origin": "border-box",
+  "height": "44px"
+ },
+ ".item-popup__header--unique.item-popup__header--ruthless.item-popup__header--double": {
+  "margin": "0 -18px",
+  "padding": "0 18px",
+  "background": "url(/protected/image/item/popup/ruthless/header-double-unique-left.png?v=1709582916256&key=CyVbQKsxOsFjtpCda9FTfA) top l",
+  "background-origin": "border-box",
+  "height": "54px"
+ },
+ ".item-popup__header--relic.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup/header-double-relic-left.png?v=1709582916256&key=PUK6IFm3hE8Z44O7MkywBA) top left no-rep"
+ },
+ ".item-popup__header--supporter-foil": {
+  "background": "url(/protected/image/item/popup/header-supporter-foil-left.png?v=1709582916256&key=k32gMRMG6PWn_1p-Ix5sow) top left no-r"
+ },
+ ".item-popup__header--supporter-foil.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup/header-double-supporter-foil-left.png?v=1709582916256&key=Srs3vUIokkxoAutHkZ74gg) top le"
+ },
+ ".item-popup__header--gem": {
+  "background": "url(/protected/image/item/popup/header-gem-left.png?v=1709582916256&key=Msuu9QQfzbXDh3eQrPQwUA) top left no-repeat,url(/"
+ },
+ ".item-popup__header--gem.item-popup__header--ruthless": {
+  "margin": "-5px -15px",
+  "padding": "5px 15px",
+  "background": "url(/protected/image/item/popup/ruthless/header-gem-left.png?v=1709582916256&key=6bBoUH1M3H79j2gG66y9DQ) top left no-rep",
+  "background-origin": "border-box",
+  "height": "44px"
+ },
+ ".item-popup__header--currency.item-popup__header--ruthless": {
+  "margin": "-5px -15px",
+  "padding": "5px 15px",
+  "background": "url(/protected/image/item/popup/ruthless/header-currency-left.png?v=1709582916256&key=OL2AjLKaF0iNSQvi8msP2g) top left n",
+  "background-origin": "border-box",
+  "height": "44px"
+ },
+ ".item-popup--poe2 .item-popup__symbol--desecrated:after": {
+  "background-image": "url(/protected/image/item/popup2/desecrated-symbol.png?v=1754628199421&key=hgK5C6v-SqzlKR0q0MrYDg)",
+  "background-size": "contain"
+ },
+ ".item-popup--poe2 .item-popup__symbol--vaal:after": {
+  "background-image": "url(/protected/image/item/popup2/vaal-symbol.png?v=1764542264625&key=6qnhCPxsLIuTvtF8K_8R8A)",
+  "background-size": "contain"
+ },
+ ".item-popup--poe2 .item-popup__header--normal": {
+  "background": "url(/protected/image/item/popup2/header-normal-left.png?v=1709582916256&key=bRxHEyXQX_lD_K8cBxkp_A) top left/29px auto n"
+ },
+ ".item-popup--poe2 .item-popup__header--magic": {
+  "background": "url(/protected/image/item/popup2/header-magic-left.png?v=1709582916256&key=o3_dFKQzRKG62y6uHCs7jQ) top left/29px auto no"
+ },
+ ".item-popup--poe2 .item-popup__header--rare": {
+  "background": "url(/protected/image/item/popup2/header-rare-left.png?v=1709582916256&key=I3T2vXAWpNnedfwkMVK3ZA) top left/29px auto no-"
+ },
+ ".item-popup--poe2 .item-popup__header--rare.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup2/header-double-rare-left.png?v=1709582916256&key=GlFK9dDlo33Cw3Ak7P5MnA) top left/46px a"
+ },
+ ".item-popup--poe2 .item-popup__header--unique": {
+  "background": "url(/protected/image/item/popup2/header-unique-left.png?v=1709582916256&key=LfcfpM0Zj_hf2IAdg7W3ww) top left/29px auto n"
+ },
+ ".item-popup--poe2 .item-popup__header--unique.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup2/header-double-unique-left.png?v=1709582916256&key=qrl8M2m852PSVfYgs7nT9g) top left/46px"
+ },
+ ".item-popup--poe2 .item-popup__header--relic": {
+  "background": "url(/protected/image/item/popup2/header-relic-left.png?v=1742523473552&key=eLRRNZAOKrK5jF8Y2SF3Lw) top left/29px auto no"
+ },
+ ".item-popup--poe2 .item-popup__header--relic.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup2/header-double-relic-left.png?v=1742523473552&key=FYMGa7CrowT_fAWqcf3M-g) top left/46px "
+ },
+ ".item-popup--poe2 .item-popup__header--gem": {
+  "background": "url(/protected/image/item/popup2/header-gem-left.png?v=1709582916256&key=tsyUWDR5c5mkpo9XuTWrWw) top left/29px auto no-r"
+ },
+ ".item-popup--poe2 .item-popup__header--currency": {
+  "background": "url(/protected/image/item/popup2/header-currency-left.png?v=1709582916256&key=7qq3c91Y-hFlkX5KCFUn9A) top left/29px auto"
+ },
+ ".item-popup--poe2 .item-popup__header--quest": {
+  "background": "url(/protected/image/item/popup2/header-quest-left.png?v=1709582916256&key=-IVQFiGRGRIEN3ask5qJUg) top left/29px auto no"
+ },
+ ".item-popup--poe2 .item-popup__header--runic-normal": {
+  "background": "url(/protected/image/item/popup2/header-runic-normal-left.png?v=1777507982778&key=wyDKbvlQxYQSZbLnbeQSlA) top left/29px "
+ },
+ ".item-popup--poe2 .item-popup__header--runic-magic": {
+  "background": "url(/protected/image/item/popup2/header-runic-magic-left.png?v=1777507982778&key=hAVTb9XOLd43qSk9A66Cew) top left/29px a"
+ },
+ ".item-popup--poe2 .item-popup__header--runic-rare": {
+  "background": "url(/protected/image/item/popup2/header-runic-rare-left.png?v=1777507982778&key=yTs6E7z43PhylMGGPqYbIg) top left/29px au"
+ },
+ ".item-popup--poe2 .item-popup__header--runic-rare.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup2/header-double-runic-rare-left.png?v=1777507982778&key=JVw2kypI6Np55WG9asiK2A) top left/"
+ },
+ ".item-popup--poe2 .item-popup__header--runic-unique": {
+  "background": "url(/protected/image/item/popup2/header-runic-unique-left.png?v=1777507982778&key=uQmEmFotr2GEu30Kqh3G9A) top left/29px "
+ },
+ ".item-popup--poe2 .item-popup__header--runic-unique.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup2/header-double-runic-unique-left.png?v=1777507982778&key=Pn8wBLG515yxWwrxM_vw-A) top lef"
+ },
+ ".item-popup--poe2 .item-popup__header--runic-relic": {
+  "background": "url(/protected/image/item/popup2/header-runic-relic-left.png?v=1777507982778&key=pIHNgUBhiDYUir03lj9tGQ) top left/29px a"
+ },
+ ".item-popup--poe2 .item-popup__header--runic-relic.item-popup__header--double": {
+  "background": "url(/protected/image/item/popup2/header-double-runic-relic-left.png?v=1777507982778&key=cJKFmxuJ1cvghqUkY7HZHA) top left"
+ },
+ ".item-popup--poe2 .item-popup__header--sentinel": {
+  "background": "url(/protected/image/item/popup2/header-sentinel-left.png?v=1777507982778&key=6Mg2COvT2XXv4a4shVhY7w) top left/29px auto"
+ },
+ ".item-popup__scourged-text": {
+  "color": "var(--colour-scourged)"
+ },
+ ".item-popup__scourged-desc-text": {
+  "font-style": "italic",
+  "font-size": ".9em"
+ },
+ ".item-popup__scourged-desc-text .progress": {
+  "color": "var(--colour-value-default)",
+  "padding": "0"
+ },
+ ".item-popup__progress-bar--red": {
+  "background-image": "url(/protected/image/item/popup/progress-bar-red.png?v=1709582916256&key=qo2WiuZfNiqwkDJYdkXV-w)"
+ },
+ ".item-popup__progress-bar--red .item-popup__progress-bar-fill": {
+  "background-image": "url(/protected/image/item/popup/progress-bar-red-fill.png?v=1709582916256&key=bA1nWPf4tevHJw0gEIaEXA)"
+ },
+ ".item-popup__mod--ultimatum": {
+  "width": "39px",
+  "height": "39px"
+ },
+ ".item-popup__mod--ultimatum[type=BloodAltar]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "0px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=BuffsExpireFaster]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-39px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=CantLeaveArea]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "0px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=CertainMonsterMod]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-39px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=ChaoticTouch]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-78px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=ChokingMiasma]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-78px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=CorruptedBlood]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "0px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=CurseAilmentReflection]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-39px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=DeadlyMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-78px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=DebuffEncounter]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-117px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=DefeatAllWavesTime]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-117px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=DexterousMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-117px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=ElementalTotem]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "0px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=EncounterDaemonEffect]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-39px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=EnvironmentalHazards]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-78px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=EscalatingDamageTaken]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-117px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=EscalatingMonsterSpeed]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-156px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=Flamethrower]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-156px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=FrostInfection]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-156px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=GainCertainAmountRuin]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-156px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=HinderingFlasks]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "0px -156px"
+ },
+ ".item-popup__mod--ultimatum[type=LessCooldownRecovery]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-39px -156px"
+ },
+ ".item-popup__mod--ultimatum[type=LessenedReach]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-78px -156px"
+ },
+ ".item-popup__mod--ultimatum[type=LethalRareMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-117px -156px"
+ },
+ ".item-popup__mod--ultimatum[type=LightningDamagefromMana]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-156px -156px"
+ },
+ ".item-popup__mod--ultimatum[type=LimitedFlasks]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-195px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=LongerCooldowns]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-195px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=MonsterAppliesDebuff]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-195px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=MonsterAppliesRuin]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-195px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=MonstersMod]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-195px -156px"
+ },
+ ".item-popup__mod--ultimatum[type=OccasionalImpotence]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "0px -195px"
+ },
+ ".item-popup__mod--ultimatum[type=OverwhelmingMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-156px -195px"
+ },
+ ".item-popup__mod--ultimatum[type=PhysicalTotem]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-195px -195px"
+ },
+ ".item-popup__mod--ultimatum[type=PreciseMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-234px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=PrismaticMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-234px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=ReducedRecovery]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-234px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=ResistantMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-234px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=RestlessDead]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-234px -195px"
+ },
+ ".item-popup__mod--ultimatum[type=RestlessDeadRuin]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-234px -156px"
+ },
+ ".item-popup__mod--ultimatum[type=Revenant]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "0px -234px"
+ },
+ ".item-popup__mod--ultimatum[type=Sawblade]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-39px -234px"
+ },
+ ".item-popup__mod--ultimatum[type=ScatteredProjectiles]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-78px -234px"
+ },
+ ".item-popup__mod--ultimatum[type=SharedAuras]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-117px -234px"
+ },
+ ".item-popup__mod--ultimatum[type=ShieldingMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-156px -234px"
+ },
+ ".item-popup__mod--ultimatum[type=ShrunkenReach]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-195px -234px"
+ },
+ ".item-popup__mod--ultimatum[type=SiphonedCharges]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-234px -234px"
+ },
+ ".item-popup__mod--ultimatum[type=SiphoningMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-273px 0px"
+ },
+ ".item-popup__mod--ultimatum[type=StormcallerRunes]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-273px -39px"
+ },
+ ".item-popup__mod--ultimatum[type=UnluckyCrits]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-273px -78px"
+ },
+ ".item-popup__mod--ultimatum[type=UnstoppableMonsters]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-273px -117px"
+ },
+ ".item-popup__mod--ultimatum[type=VaalArena]": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-273px -156px"
+ },
+ ".item-popup__mod--ultimatum[tier=\"2\"]:after": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-39px -195px"
+ },
+ ".item-popup__mod--ultimatum[tier=\"3\"]:after": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-78px -195px"
+ },
+ ".item-popup__mod--ultimatum[tier=\"4\"]:after": {
+  "background": "url(/protected/image/gen/ultimatum.png?v=1782942823457&key=KjN5OeA8-zQW3r8LEpgXRA) no-repeat",
+  "background-position": "-117px -195px"
+ },
+ ".item-popup__ultimatum--double": {
+  "height": "58.5px"
+ },
+ ".item-popup__ultimatum--double .item-popup__mod--ultimatum:nth-child(odd)": {
+  "margin-left": "-19.5px",
+  "margin-right": "-19.5px"
+ },
+ ".item-popup__ultimatum--double .item-popup__mod--ultimatum:nth-child(2n)": {
+  "margin-bottom": "19.5px"
+ },
+ ".item-popup__ultimatum--double .item-popup__mod--ultimatum:first-child": {
+  "margin-left": "0"
+ },
+ ".item-popup__ultimatum--double .item-popup__mod--ultimatum:last-child": {
+  "margin-right": "0"
+ },
+ ".item-popup__mod--logbook .lc.area": {
+  "color": "var(--colour-value-default)"
+ },
+ ".item-popup__mod--logbook .lc.faction": {
+  "color": "var(--colour-default)"
+ },
+ ".item-popup__mod--logbook .lc.faction:before": {
+  "width": "18px",
+  "height": "18px",
+  "padding-right": "2px",
+  "line-height": "1em",
+  "background": "center/contain no-repeat #0000"
+ },
+ ".item-popup__mod--logbook .lc.faction[faction=Faction1]:before": {
+  "background": "url(/protected/image/gen/expedition.png?v=1782942822273&key=Wnk-NHi-ltu_ECiyCMMIsg) no-repeat",
+  "background-position": "0px 0px"
+ },
+ ".item-popup__mod--logbook .lc.faction[faction=Faction2]:before": {
+  "background": "url(/protected/image/gen/expedition.png?v=1782942822273&key=Wnk-NHi-ltu_ECiyCMMIsg) no-repeat",
+  "background-position": "-18px 0px"
+ },
+ ".item-popup__mod--logbook .lc.faction[faction=Faction3]:before": {
+  "background": "url(/protected/image/gen/expedition.png?v=1782942822273&key=Wnk-NHi-ltu_ECiyCMMIsg) no-repeat",
+  "background-position": "0px -18px"
+ },
+ ".item-popup__mod--logbook .lc.faction[faction=Faction4]:before": {
+  "background": "url(/protected/image/gen/expedition.png?v=1782942822273&key=Wnk-NHi-ltu_ECiyCMMIsg) no-repeat",
+  "background-position": "-18px -18px"
+ },
+ ".item-popup__incubated-text": {
+  "color": "var(--colour-crafted)"
+ },
+ ".item-popup--vaal .item-popup__incubated-text": {
+  "color": "#d20000"
+ },
+ ".item-popup__incubated-desc-text": {
+  "font-style": "italic",
+  "font-size": ".9em"
+ },
+ ".item-popup__progress": {
+  "color": "var(--colour-value-default)",
+  "padding": "0"
+ },
+ ".item-popup__mod--crucible": {
+  "color": "var(--colour-crucible-mod)"
+ },
+ ".item-popup": {
+  "width": "min-content",
+  "min-width": "min(400px,100vw)",
+  "background": "#000000f2",
+  "color": "var(--colour-default)",
+  "font-family": "var(--font-styled-caps)",
+  "font-size-adjust": ".54",
+  "font-weight": "400",
+  "font-style": "normal",
+  "line-height": "normal",
+  "text-align": "center"
+ },
+ ".item-popup__content": {
+  "padding": ".4em 0 .5em"
+ },
+ ".item-popup__content:empty,.item-popup__content:-moz-only-whitespace": {
+  "padding": "0"
+ },
+ ".item-popup .item-mod>.lc,.item-popup__property>.lc,.item-popup__flavour-text": {
+  "width": "max-content",
+  "max-width": "min(820px,90vw,100%)"
+ },
+ ".item-popup__separator": {
+  "height": "8px",
+  "margin": "1px 0"
+ },
+ ".item-popup--normal .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-normal.png?v=1709582916256&key=cmAWWUaOWJPiapkRFEyzoQ) center no-repeat"
+ },
+ ".item-popup--runic-normal .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-normal.png?v=1709582916256&key=cmAWWUaOWJPiapkRFEyzoQ) center no-repeat"
+ },
+ ".item-popup--magic .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-magic.png?v=1709582916256&key=WHdxxKesPGQwo-o2yd6V8Q) center no-repeat"
+ },
+ ".item-popup--runic-magic .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-magic.png?v=1709582916256&key=WHdxxKesPGQwo-o2yd6V8Q) center no-repeat"
+ },
+ ".item-popup--rare .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-rare.png?v=1709582916256&key=CSxkkdAMEQ9oW5h6DEQewQ) center no-repeat"
+ },
+ ".item-popup--runic-rare .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-rare.png?v=1709582916256&key=CSxkkdAMEQ9oW5h6DEQewQ) center no-repeat"
+ },
+ ".item-popup--unique .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-unique.png?v=1709582916256&key=KxJv36tBZx3tAvjfi8x4vQ) center no-repeat"
+ },
+ ".item-popup--runic-unique .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-unique.png?v=1709582916256&key=KxJv36tBZx3tAvjfi8x4vQ) center no-repeat"
+ },
+ ".item-popup--relic .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-relic.png?v=1709582916256&key=kvZ2ntgK4zSlu39PBUao6w) center no-repeat"
+ },
+ ".item-popup--runic-relic .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-relic.png?v=1709582916256&key=kvZ2ntgK4zSlu39PBUao6w) center no-repeat"
+ },
+ ".item-popup--gem .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-gem.png?v=1709582916256&key=lhgN3lj7TU9gOV1l2czPrg) center no-repeat"
+ },
+ ".item-popup--currency .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-currency.png?v=1709582916256&key=feE6C76OtwqGxm7MkTSRxw) center no-repeat"
+ },
+ ".item-popup--quest .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-quest.png?v=1709582916256&key=x2qLefiLJ9Fxh84jMHJ84Q) center no-repeat"
+ },
+ ".item-popup--prophecy .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-prophecy.png?v=1709582916256&key=UySAYNU_c_aPafA5TkrosQ) center no-repeat"
+ },
+ ".item-popup--supporter-foil .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/separator-supporter-foil.png?v=1709582916256&key=dk5E7weprEcODAHJpgGPtQ) center no-repea"
+ },
+ ".item-popup--necropolis .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/necropolis/separator-necropolis.png?v=1710470813712&key=23kqHXck6SA6-OQgc2J0eg) center n",
+  "height": "11px"
+ },
+ ".item-popup--breach .item-popup__separator": {
+  "background": "url(/protected/image/item/popup/breach/separator-breach.png?v=1760503699088&key=pfpborKneeeF7xP9q2Rhfg) center no-repeat",
+  "height": "13px"
+ },
+ ".item-popup__flavour-text": {
+  "font-style": "italic",
+  "color": "#af6025",
+  "margin": "0 auto"
+ },
+ ".item-popup__desc-text": {
+  "font-style": "italic"
+ },
+ ".item-popup__desc-text--foreseeing:before": {
+  "margin": "0 auto",
+  "text-align": "center",
+  "height": "35px",
+  "width": "56px",
+  "background": "url(/protected/image/item/popup/foresight.png?v=1709582916256&key=Lef8eETW43fyBwYaZ_f3SA) no-repeat center/contain"
+ },
+ ".item-popup__sec-desc-text": {
+  "padding": "0 1em"
+ },
+ ".item-popup--normal .item-popup__sec-desc-text,.item-popup--runic-normal .item-popup__sec-": {
+  "color": "var(--colour-rarity-normal)"
+ },
+ ".item-popup--magic .item-popup__sec-desc-text,.item-popup--runic-magic .item-popup__sec-de": {
+  "color": "var(--colour-rarity-magic)"
+ },
+ ".item-popup--rare .item-popup__sec-desc-text,.item-popup--runic-rare .item-popup__sec-desc": {
+  "color": "var(--colour-rarity-rare)"
+ },
+ ".item-popup--unique .item-popup__sec-desc-text,.item-popup--runic-unique .item-popup__sec-": {
+  "color": "var(--colour-rarity-unique)"
+ },
+ ".item-popup--relic .item-popup__sec-desc-text,.item-popup--runic-relic .item-popup__sec-de": {
+  "color": "var(--colour-rarity-relic)"
+ },
+ ".item-popup--gem .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-gem)"
+ },
+ ".item-popup--currency .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-currency)"
+ },
+ ".item-popup--quest .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-quest)"
+ },
+ ".item-popup--prophecy .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-prophecy)"
+ },
+ ".item-popup--supporter-foil .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-supporter-foil)"
+ },
+ ".item-popup--necropolis .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-necropolis)"
+ },
+ ".item-popup--breach .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-breach-gem)"
+ },
+ ".item-popup--sentinel .item-popup__sec-desc-text": {
+  "color": "var(--colour-rarity-sentinel)"
+ },
+ ".item-popup.item-popup--normal .lci": {
+  "border-color": "var(--colour-normal, rgb(200, 200, 200))"
+ },
+ ".item-popup.item-popup--rare .lci": {
+  "border-color": "var(--colour-rare, rgb(255, 255, 119))"
+ },
+ ".item-popup.item-popup--magic .lci": {
+  "border-color": "var(--colour-magic, rgb(136, 136, 255))"
+ },
+ ".item-popup.item-popup--gem .lci": {
+  "border-color": "var(--colour-gem, rgb(27, 162, 155))"
+ },
+ ".item-popup.item-popup--currency .lci": {
+  "border-color": "var(--colour-currency, rgb(170, 158, 130))"
+ },
+ ".item-popup.item-popup--unique .lci": {
+  "border-color": "var(--colour-unique, rgb(175, 96, 37))"
+ },
+ ".item-popup.item-popup--quest .lci": {
+  "border-color": "var(--colour-quest, rgb(74, 230, 58))"
+ },
+ ".item-popup .item-popup__property--skill": {
+  "color": "#88f"
+ },
+ ".item-popup .item-popup__property--skill .lci": {
+  "border-color": "#885721"
+ },
+ ".item-popup .lc": {
+  "padding": "0 10px"
+ },
+ ".item-popup .lci": {
+  "height": "1.4em",
+  "margin": "-10px 5px -10px 0"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc": {
+  "padding": "0",
+  "background": "#0000 center/auto 100%",
+  "color": "#0000"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.prefix01": {
+  "height": "29px",
+  "width": "160px",
+  "background-position": "-12480px",
+  "background-image": "url(/protected/image/gen/prefix2_01.png?v=1782942824629&key=OFQIecbLOE777cFxO7JATA)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.prefix02": {
+  "height": "29px",
+  "width": "160px",
+  "background-position": "-12480px",
+  "background-image": "url(/protected/image/gen/prefix2_02.png?v=1782942824637&key=N4oJr5UEGhzPs_z2hF3CmQ)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.prefix03": {
+  "height": "29px",
+  "width": "160px",
+  "background-position": "-12480px",
+  "background-image": "url(/protected/image/gen/prefix2_03.png?v=1782942824665&key=o-iRYQj7bciYd-05ypZLGQ)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.prefix04": {
+  "height": "29px",
+  "width": "240px",
+  "background-position": "-18720px",
+  "background-image": "url(/protected/image/gen/prefix2_04.png?v=1782942824741&key=tRUUeR7kyVZzmuK0rAu1eA)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.prefix05": {
+  "height": "29px",
+  "width": "240px",
+  "background-position": "-18720px",
+  "background-image": "url(/protected/image/gen/prefix2_05.png?v=1782942824769&key=-a5IpDVmd9o9jt1srwdjZQ)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.prefix06": {
+  "height": "29px",
+  "width": "240px",
+  "background-position": "-18720px",
+  "background-image": "url(/protected/image/gen/prefix2_06.png?v=1782942824753&key=UQxOXPrK4rPt93BO-_3wiw)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.suffix01": {
+  "height": "29px",
+  "width": "160px",
+  "background-position": "-12480px",
+  "background-image": "url(/protected/image/gen/suffix2_01.png?v=1782942824645&key=cVk-LIInVLMNK6_cXrnbGA)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.suffix02": {
+  "height": "29px",
+  "width": "160px",
+  "background-position": "-12480px",
+  "background-image": "url(/protected/image/gen/suffix2_02.png?v=1782942824657&key=4dPssAs0BySPELyZ5VpZzQ)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.suffix03": {
+  "height": "29px",
+  "width": "160px",
+  "background-position": "-12480px",
+  "background-image": "url(/protected/image/gen/suffix2_03.png?v=1782942824649&key=tGxwrS1KpEO8jNI4xY6RFQ)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.suffix04": {
+  "height": "29px",
+  "width": "240px",
+  "background-position": "-18720px",
+  "background-image": "url(/protected/image/gen/suffix2_04.png?v=1782942824733&key=n5PJiICUfGjsmEo3O0VahQ)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.suffix05": {
+  "height": "29px",
+  "width": "240px",
+  "background-position": "-18720px",
+  "background-image": "url(/protected/image/gen/suffix2_05.png?v=1782942824777&key=LvcxEVUMggLbGCmH2WCNsw)"
+ },
+ ".item-popup.item-popup--poe2 .item-mod--veiled .lc.suffix06": {
+  "height": "29px",
+  "width": "240px",
+  "background-position": "-18720px",
+  "background-image": "url(/protected/image/gen/suffix2_06.png?v=1782942824761&key=JGOa0jrtH3fTZ5HYM9tY2Q)"
+ },
+ ".item-popup--poe2 .item-popup__desecrated,:not(.item-popup__desecrated)>.item-mod--desecra": {
+  "border-image-width": "auto 140px"
+ },
+ ".item-popup--poe2 .item-popup__sockets": {
+  "margin": "0 auto",
+  "width": "fit-content"
+ },
+ ".item-popup--poe2 .item-popup__socket": {
+  "background": "url(/protected/image/item/popup2/socket.png?v=1733391800174&key=4FpK7CNQARaLzQ2u33OhBg) no-repeat center/contain",
+  "width": "36px",
+  "height": "36px"
+ },
+ ".item-popup__corpse-type": {
+  "width": "18px",
+  "height": "18px",
+  "padding-right": "2px",
+  "line-height": "1em",
+  "background": "center/contain no-repeat #0000"
+ },
+ ".item-popup__corpse-type--beast": {
+  "background": "url(/protected/image/gen/affliction.png?v=1782942822281&key=N2KEyEVr7a9qWnsLyHnXLg) no-repeat",
+  "background-position": "0px 0px"
+ },
+ ".item-popup__corpse-type--construct": {
+  "background": "url(/protected/image/gen/affliction.png?v=1782942822281&key=N2KEyEVr7a9qWnsLyHnXLg) no-repeat",
+  "background-position": "-18px 0px"
+ },
+ ".item-popup__corpse-type--demon": {
+  "background": "url(/protected/image/gen/affliction.png?v=1782942822281&key=N2KEyEVr7a9qWnsLyHnXLg) no-repeat",
+  "background-position": "0px -18px"
+ },
+ ".item-popup__corpse-type--eldritch": {
+  "background": "url(/protected/image/gen/affliction.png?v=1782942822281&key=N2KEyEVr7a9qWnsLyHnXLg) no-repeat",
+  "background-position": "-18px -18px"
+ },
+ ".item-popup__corpse-type--humanoid": {
+  "background": "url(/protected/image/gen/affliction.png?v=1782942822281&key=N2KEyEVr7a9qWnsLyHnXLg) no-repeat",
+  "background-position": "-36px 0px"
+ },
+ ".item-popup__corpse-type--undead": {
+  "background": "url(/protected/image/gen/affliction.png?v=1782942822281&key=N2KEyEVr7a9qWnsLyHnXLg) no-repeat",
+  "background-position": "-36px -18px"
+ }
+}

@@ -70,12 +70,14 @@
 - 宝石描述段 = Fontin Regular 斜体；
 - Fontin 系 exljbris 免费授权（项目已内嵌 Regular/Bold/Italic），补 **Fontin-SmallCaps.ttf** 即可；CJK 回退沿用 Noto Serif SC（游戏简中同为宋体系衬线）。
 
-### 1.5 几何规范
+### 1.5 几何与对齐规范（2026-07-11 官网 live DOM + 官方样式块实证修订，见 doc/research/official-item-popup-facts.json）
 
-- 容器：宽 440px（min 320），纯黑背景（`#000`，poe2db 用 black；游戏内为 ~93% 不透明黑），内容区 padding 8px，行高 1.3；
-- 头框高 54px；双行头框（rare/unique：名字行 + 基底行）与单行头框（normal/magic/gem/currency）两种；名字行字号约 19px，基底行约 16px，正文 13px；
-- 分隔线高 ~8px、上下 margin 1px，图片居中不平铺；
-- 宝石 tooltip：property 行左对齐 `#6e9a97`；desc 两侧 padding 30px；标题条用 `gemhovertitle.webp`（左对齐布局）。
+- 容器：背景 `rgba(0,0,0,0.95)`（官网实测）；宽度自适应内容（官网展示页 ~618px），本项目取 440px 基准；
+- 头框：**单行 34px / 双行 54px**；单行 padding 0 30px、双行 padding 0 45px；名字行 19px / line-height 22px（单行头 line-height 24px）；双行首行 padding-top 5px、末行 padding-bottom 5px；双行头两端切片显示宽 46px（`top left/46px auto`）；**头部文字居中**；
+- **对齐总则（定案）**：装备/通货 tooltip 头部与全部内容行**居中**（官网 `.item-popup__property` 计算值 text-align:center，FontinSmallCaps 16px `#7f7f7f`）；宝石 tooltip：property/requirements/标签行**左对齐**（`#6e9a97`），desc/词缀/品质区/hint **居中**（游戏内 smart hover 与 poe2db 规则一致）；
+- 分隔线：装备/通货用 `seperator-*` 系（高 8px、margin 1px 0、居中不平铺）；**宝石用官方专属 `popup2/gem-background/divider-{small,big}`**（small 高 8px 常规、big 用于大区块分隔）；
+- 宝石 desc 两侧 padding 30px；宝石标题条 `gemhovertitle.webp`（高 54px，左对齐布局）；
+- 补充色：mutated 词缀 `#ad3340`；官方资产 URL 带 key 保护 → 运行时一律用 poe2db 同名镜像（webp）。
 
 ### 1.6 现有 GemTooltip 与官方的差距（本次要消除的）
 
