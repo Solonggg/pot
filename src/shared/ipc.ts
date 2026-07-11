@@ -31,6 +31,7 @@ export const IPC = {
   pricesList: 'prices:list',
   pricesSync: 'prices:sync',
   pricesLeagueChanged: 'prices:league-changed',
+  pricesCurrencyDetails: 'prices:currencyDetails',
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
   gameData: 'game:data',
@@ -65,6 +66,7 @@ import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './pri
 import type { GameData } from './gamedb/types'
 import type {
   ApplyRequest,
+  CurrencyDetails,
   FxGemDetails,
   FxSkillEntry,
   GamePatchResult,
@@ -118,6 +120,8 @@ export interface PotApi {
     sync(league: string): Promise<{ syncedAt: string; league: string }>
     /** 全局联盟变更：main 对新联盟触发一次后台同步（不等待结果） */
     leagueChanged(league: string): void
+    /** 读 currency-details.json（通货悬浮详情表，供 PricesView tooltip 使用；缺文件返回空表） */
+    currencyDetails(): Promise<CurrencyDetails>
   }
   settings: {
     get(): Promise<AppSettings>

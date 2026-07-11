@@ -6,6 +6,10 @@ import { useT } from '../i18n'
 import { itemRows } from '../lexicon'
 import { displayPriceName, displayPriceBase, priceSearchMatches } from '../lib/price-name'
 import { PoeTooltipFrame } from '../components/poe-tooltip/PoeTooltipFrame'
+import { PoeSeparator } from '../components/poe-tooltip/PoeTooltipSurface'
+import { LineSegs } from '../components/poe-tooltip/LineSegs'
+import type { CurrencyDetail, CurrencyDetails, CurrencyTooltip, Line } from '@shared/gamefiles'
+import type { DisplayLang } from '@shared/lexicon'
 import {
   formatPrice,
   trendPct,
@@ -71,12 +75,31 @@ function relativeTime(iso: string, t: (key: string, vars?: Record<string, string
   return t('prices.sync.daysAgo', { n: Math.floor(hr / 24) })
 }
 
+/** 按显示语言取通货正文，缺省回退英文（en 必备）。 */
+function pickCurrency(detail: CurrencyDetail, lang: DisplayLang): CurrencyTooltip {
+  if (lang === 'cn') return detail.cn ?? detail.en
+  if (lang === 'tw') return detail.tw ?? detail.en
+  return detail.en
+}
+
+/** 通货 tooltip 单行渲染：sep 用通货分隔线图，其余按 k 套类名（复用 poe-tooltip.css）。 */
+function renderCurrencyLine(line: Line, i: number): JSX.Element {
+  if (line.k === 'sep') return <PoeSeparator variant="currency" key={i} />
+  return (
+    <div className={`poe-tt-line poe-tt-${line.k}`} key={i}>
+      <LineSegs line={line} />
+    </div>
+  )
+}
+
 /** 实时物价：poe2scout 通货 / 暗金行情，当前价 + 7 天趋势；联盟随全局设置，三语物品名 */
 export function PricesView(): JSX.Element {
   const t = useT()
   const lang = useAppStore((s) => s.lang)
   const globalLeague = useAppStore((s) => s.league)
   const [meta, setMeta] = useState<Meta | null>(null)
+  // 通货悬浮详情表（挂载时拉一次；缺文件返回空表，未命中回退现价视图）。
+  const [currencyDetails, setCurrencyDetails] = useState<CurrencyDetails>({})
   const [kind, setKind] = useState<PriceKind>('currency')
   const [category, setCategory] = useState('')
   const [entries, setEntries] = useState<PriceEntry[]>([])
@@ -102,6 +125,8 @@ export function PricesView(): JSX.Element {
         setCategory(m.currency[0]?.apiId ?? '')
       })
       .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
+    // 通货详情表：挂载拉一次，失败静默留空表（tooltip 回退现价视图）。
+    window.pot.prices.currencyDetails().then(setCurrencyDetails).catch(() => {})
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -285,24 +310,45 @@ export function PricesView(): JSX.Element {
         </span>
       </div>
 
-      {hover && (
-        <PoeTooltipFrame
-          variant={hover.variant}
-          // 通货单行头框；暗金有基底则 [名, 基底] 双行，否则单行。
-          nameLines={hover.variant === 'unique' && hover.base ? [hover.name, hover.base] : [hover.name]}
-          anchor={hover.anchor}
-          recalcKey={`${hover.variant}-${hover.entry.id}`}
-        >
-          {/* 内容区数据当前有限：物品大图 + 现价行（property 风格：label 灰 + 值白）。 */}
-          <img className="poe-tt-cur-icon" src={iconSrc(hover.entry.iconUrl)} alt="" />
-          {/* TODO(管线): 通货效果/用途描述文本本地暂无，待 poe2db currency-details 管线补充后在此渲染描述行。 */}
-          <div className="poe-tt-line poe-tt-eq-prop">
-            {t('prices.th.current')}
-            {lang === 'en' ? ': ' : '：'}
-            <b>{formatPrice(hover.entry.currentPrice, divinePrice)}</b>
-          </div>
-        </PoeTooltipFrame>
-      )}
+      {hover &&
+        (() => {
+          // 通货命中详情表 → 按 lines 渲染（去大图标，仿游戏内）；未命中 / 暗金 → 现价视图。
+          const curDetail =
+            hover.variant === 'currency' ? currencyDetails[hover.entry.name] : undefined
+          const curTt = curDetail ? pickCurrency(curDetail, lang) : undefined
+          // 现价行：命中详情时作 app 增强小字（hint 之后），否则沿用 property 风格。
+          const priceRow = (
+            <div className={`poe-tt-line ${curTt ? 'poe-tt-cur-price' : 'poe-tt-eq-prop'}`}>
+              {t('prices.th.current')}
+              {lang === 'en' ? ': ' : '：'}
+              <b>{formatPrice(hover.entry.currentPrice, divinePrice)}</b>
+            </div>
+          )
+          return (
+            <PoeTooltipFrame
+              variant={hover.variant}
+              // 通货单行头框；暗金有基底则 [名, 基底] 双行，否则单行。
+              nameLines={
+                hover.variant === 'unique' && hover.base ? [hover.name, hover.base] : [hover.name]
+              }
+              anchor={hover.anchor}
+              recalcKey={`${hover.variant}-${hover.entry.id}-${curTt ? 1 : 0}`}
+            >
+              {curTt ? (
+                <>
+                  {curTt.lines.map(renderCurrencyLine)}
+                  {priceRow}
+                </>
+              ) : (
+                <>
+                  {/* 无详情：物品大图 + 现价行（数据未命中时的兜底视图）。 */}
+                  <img className="poe-tt-cur-icon" src={iconSrc(hover.entry.iconUrl)} alt="" />
+                  {priceRow}
+                </>
+              )}
+            </PoeTooltipFrame>
+          )
+        })()}
     </div>
   )
 }

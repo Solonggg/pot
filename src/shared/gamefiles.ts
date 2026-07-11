@@ -103,6 +103,8 @@ export interface FxSkillEntry {
 export interface Seg {
   t: string
   hl?: 1
+  /** 关键词段（=1 加下划线，颜色随文字）；可与 hl 共存，由管线标注。 */
+  u?: 1
 }
 
 /** 宝石 tooltip 单行（k 决定该行的语义与配色，来源 poe2db 宝石页结构）。 */
@@ -137,3 +139,20 @@ export interface FxGemDetail {
 
 /** fx-gem-details.json 整表：gemId → 宝石详情。 */
 export type FxGemDetails = Record<string, FxGemDetail>
+
+/** 单语言通货 tooltip 正文（仅逐行内容；名称走 prices 三语，不重复）。 */
+export interface CurrencyTooltip {
+  lines: Line[]
+}
+
+/** 单个通货详情：可选堆叠上限 + 三语正文（en 必备，cn/tw 可缺省回退 en）。 */
+export interface CurrencyDetail {
+  /** 堆叠上限（管线产出；正文行已内嵌堆叠展示，此字段供备用）。 */
+  stackMax?: number
+  en: CurrencyTooltip
+  cn?: CurrencyTooltip
+  tw?: CurrencyTooltip
+}
+
+/** currency-details.json 整表：英文通货名 nameEn → 通货详情。 */
+export type CurrencyDetails = Record<string, CurrencyDetail>

@@ -6,12 +6,31 @@
  * 调度实例 sync 由 index.ts 在 app ready 后 schedule()。
  * author: wangjie
  */
-import { ipcMain } from 'electron'
+import { app, ipcMain } from 'electron'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import { IPC } from '@shared/ipc'
+import type { CurrencyDetails } from '@shared/gamefiles'
 import { cacheKey, type PriceKind, type PriceSnapshot } from '@shared/prices'
 import { PricesClient } from './client'
 import { PricesSync, readCache, writeCache } from './sync'
 import { loadSettings } from '../settings'
+
+/** currency-details.json 路径（区分开发 / 打包，与 fx-gem-details.json 同规则）。 */
+function currencyDetailsPath(): string {
+  return app.isPackaged
+    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'currency-details.json')
+    : join(app.getAppPath(), 'resources', 'currency-details.json')
+}
+
+/** 读取 currency-details.json（容错：文件缺失/解析失败均返回空表，不影响物价列表）。 */
+function readCurrencyDetails(): CurrencyDetails {
+  try {
+    return JSON.parse(readFileSync(currencyDetailsPath(), 'utf8')) as CurrencyDetails
+  } catch {
+    return {}
+  }
+}
 
 export const client = new PricesClient()
 export const sync = new PricesSync(
@@ -67,4 +86,5 @@ export function registerPricesIpc(): void {
   ipcMain.on(IPC.pricesLeagueChanged, (_e, league: string) => {
     sync.onLeagueChanged(league)
   })
+  ipcMain.handle(IPC.pricesCurrencyDetails, (): CurrencyDetails => readCurrencyDetails())
 }

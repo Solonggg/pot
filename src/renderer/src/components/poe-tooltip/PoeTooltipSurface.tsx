@@ -100,6 +100,8 @@ export interface PoeTooltipSurfaceProps {
   nameLines: string[]
   /** 头部副标签行（宝石类别「法术，闪电，持续」等），紧随名字。 */
   headTag?: string
+  /** 头部技能图标（仅 gem variant 用）：已解析的 pot-icon src；缺失时布局不塌。 */
+  headIcon?: string
   /** 右上淡淡衬的艺术底图：resources/fx-assets 相对路径（宝石 hoverBg）。 */
   bgArt?: string
   /** 底部附加行（如宝石 dir 排查行）。 */
@@ -115,6 +117,7 @@ export function PoeTooltipSurface({
   variant,
   nameLines,
   headTag,
+  headIcon,
   bgArt,
   footer,
   className,
@@ -137,12 +140,31 @@ export function PoeTooltipSurface({
       style={surfaceStyle}
     >
       <div className={`poe-tt-head poe-tt-head--${kind}`} style={headStyle}>
-        {nameLines.map((ln, i) => (
-          <div className="poe-tt-head-name" key={i}>
-            {ln}
-          </div>
-        ))}
-        {headTag && <div className="poe-tt-head-tag">{headTag}</div>}
+        {kind === 'gem' ? (
+          // 宝石头：横向布局——左端技能图标（可缺失），右侧名称/类别列纵向堆叠、左对齐。
+          <>
+            {headIcon && (
+              <img className="poe-tt-head-icon" src={headIcon} alt="" />
+            )}
+            <div className="poe-tt-head-text">
+              {nameLines.map((ln, i) => (
+                <div className="poe-tt-head-name" key={i}>
+                  {ln}
+                </div>
+              ))}
+              {headTag && <div className="poe-tt-head-tag">{headTag}</div>}
+            </div>
+          </>
+        ) : (
+          <>
+            {nameLines.map((ln, i) => (
+              <div className="poe-tt-head-name" key={i}>
+                {ln}
+              </div>
+            ))}
+            {headTag && <div className="poe-tt-head-tag">{headTag}</div>}
+          </>
+        )}
       </div>
       <div className="poe-tt-body">{children}</div>
       {footer}

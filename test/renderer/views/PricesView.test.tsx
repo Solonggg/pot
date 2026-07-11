@@ -55,7 +55,14 @@ beforeEach(() => {
   leagueChangedMock = vi.fn()
   ;(globalThis as unknown as { window: Window }).window ??= globalThis as unknown as Window
   ;(window as unknown as { pot: unknown }).pot = {
-    prices: { meta: metaMock, list: listMock, sync: syncMock, leagueChanged: leagueChangedMock }
+    prices: {
+      meta: metaMock,
+      list: listMock,
+      sync: syncMock,
+      leagueChanged: leagueChangedMock,
+      // 通货详情表：桩化为空表（PricesView 挂载时拉一次，未命中回退现价视图）
+      currencyDetails: vi.fn(async () => ({}))
+    }
   }
   // 全局联盟置为当前联盟、语言简中
   useAppStore.setState({ league: 'Runes of Aldur', lang: 'cn' })

@@ -91,13 +91,30 @@
   padding-bottom: 5px;
 }
 
-/* 宝石头：gemhover_title 条，54px 高、名字与类别行左对齐。 */
+/* 宝石头：gemhover_title 条，54px 高。横向布局——左端技能图标 + 右侧名称/类别纵向列，左对齐。 */
 .poe-tt-head--gem {
   height: 54px;
-  padding: 0 12px;
+  padding: 0 10px;
   line-height: 20px;
-  align-items: flex-start;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
   text-align: left;
+}
+/* 名称/类别列：纵向堆叠、垂直居中；无图标时顶到左 padding（不塌）。 */
+.poe-tt-head-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+/* 头部技能图标：40x40、1px 深色描边、居中、不参与压缩。 */
+.poe-tt-head-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #000000;
+  object-fit: contain;
 }
 
 /* 内容区：默认居中（desc/mod/qhead/hint），property/requirements 单独左对齐。 */
@@ -221,6 +238,40 @@
 .poe-tt-hint {
   color: var(--poe-default);
   font-style: italic;
+}
+
+/* 关键词下划线段：颜色随文字，细线、下移 2px（管线 Seg.u 标注，可与 hl 共存）。 */
+.poe-tt .u {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+/* —— 通货 tooltip 内容行（游戏内神圣石观感：堆叠行 → 蓝效果 → 斜体灰用法） —— */
+/* 堆叠数量等属性行：标签灰、数值（hl 段）白。 */
+.poe-tt-surface--currency .poe-tt-prop {
+  color: var(--poe-default);
+}
+.poe-tt-surface--currency .poe-tt-prop .hl {
+  color: var(--poe-value);
+}
+/* 用法/描述行：斜体灰（无宝石描述的米白描边）。 */
+.poe-tt-surface--currency .poe-tt-desc {
+  color: var(--poe-default);
+  font-family: var(--font-smallcaps);
+  font-style: italic;
+  padding: 0;
+  text-shadow: none;
+}
+/* app 增强现价行：hint 之后的小字（灰标签 + 白值），与游戏原生内容区隔。 */
+.poe-tt-cur-price {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--poe-default);
+}
+.poe-tt-cur-price b {
+  color: var(--poe-value);
+  font-weight: normal;
 }
 
 /* 分隔线：高 8px、居中不平铺，具体图（gem 菱心/装备 seperator）由组件内联注入 background-image。

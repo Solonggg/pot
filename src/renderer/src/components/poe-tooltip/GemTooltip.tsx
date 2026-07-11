@@ -6,7 +6,9 @@
  */
 import type { DisplayLang } from '../../lexicon/match'
 import type { FxGemDetail, GemTooltip as GemTooltipData, Line } from '@shared/gamefiles'
+import { fxAssetSrc } from '../../lib/icon'
 import { PoeTooltipFrame } from './PoeTooltipFrame'
+import { LineSegs } from './LineSegs'
 import { uiAssetSrc, useUiManifest } from './uiManifest'
 
 /** 按显示语言取对应文案，缺省回退英文（en 必备）。 */
@@ -14,23 +16,6 @@ function pickTooltip(detail: FxGemDetail, lang: DisplayLang): GemTooltipData {
   if (lang === 'cn') return detail.cn ?? detail.en
   if (lang === 'tw') return detail.tw ?? detail.en
   return detail.en
-}
-
-/** 单行片段：拼接文本，hl 段套 .hl（具体高亮色由行类型 css 决定）。 */
-function LineSegs({ line }: { line: Line }): JSX.Element {
-  return (
-    <>
-      {(line.s ?? []).map((seg, i) =>
-        seg.hl ? (
-          <span className="hl" key={i}>
-            {seg.t}
-          </span>
-        ) : (
-          <span key={i}>{seg.t}</span>
-        )
-      )}
-    </>
-  )
 }
 
 export function GemTooltip({
@@ -74,6 +59,7 @@ export function GemTooltip({
       variant="gem"
       nameLines={[tt.name]}
       headTag={tt.headTag}
+      headIcon={fxAssetSrc(detail.icon)}
       bgArt={detail.hoverBg}
       anchor={anchor}
       recalcKey={`${tt.name}|${lang}`}
