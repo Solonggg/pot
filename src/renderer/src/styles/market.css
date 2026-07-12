@@ -39,11 +39,9 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 /* 两栏密集布局下 label 列压窄，让 min/max 有足够宽度 */
 .filter-body .field-row { grid-template-columns: 72px 1fr; }
 .field-row label { color: var(--fg-2); font-size: 12px; }
-/* 输入框基类换 input-bg 九宫格皮（general 官网观感）；outset 0 避免密集处外扩裁切。
-   border-image 自带暗底纹，故背景透明；border-color hover 对 border-image 无效，保留 focus 换图。 */
-.input { box-sizing: border-box; width: 100%; min-height: 28px; border-style: solid; border-width: 0; border-image-source: url('pot-icon://r/ui-kit/input-bg.webp'); border-image-slice: 8 14 fill; border-image-width: 8px 14px; border-image-outset: 0; background: transparent; padding: 5px 10px; color: var(--fg); transition: color 0.12s; }
+.input { width: 100%; min-height: 28px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.35); padding: 5px 9px; color: var(--fg); transition: border-color 0.12s; }
 .select { width: 100%; }
-.input:focus { outline: none; border-image-source: url('pot-icon://r/ui-kit/input-bg-focus.webp'); }
+.input:hover, .select:hover { border-color: var(--gold-dim); }
 .input::placeholder { color: var(--faint); }
 .range-row { display: grid; grid-template-columns: 1fr 18px 1fr; gap: 5px; align-items: center; }
 .range-row span { color: var(--faint); text-align: center; }
@@ -81,23 +79,17 @@ details.filter-section[open] { border-color: var(--gold-line); background: var(-
 
 .icon-btn { width: 28px; height: 28px; display: inline-grid; place-items: center; border: 1px solid var(--border); border-radius: 3px; background: transparent; color: var(--muted); }
 .icon-btn:hover { color: var(--fg); border-color: var(--gold-dim); }
-/* 按钮基类换 general-button 三态九宫格皮；outset 0 避免密集工具栏外扩裁切。
-   primary/ghost 变体各自 opt-out 还原（见下），保留强调 / 幽灵语义。 */
-.btn { min-height: 32px; box-sizing: border-box; border-style: solid; border-width: 0; border-image-source: url('pot-icon://r/ui-kit/general-button.webp'); border-image-slice: 6 12 fill; border-image-width: 6px 12px; border-image-outset: 0; background: transparent; color: var(--gold-bright); padding: 6px 16px; font-family: var(--font-display); letter-spacing: 0.03em; transition: color 0.12s; }
-.btn:hover { border-image-source: url('pot-icon://r/ui-kit/general-button-hover.webp'); color: var(--fg); }
-.btn:active { border-image-source: url('pot-icon://r/ui-kit/general-button-active.webp'); color: #6f604a; transform: translateY(1px); }
+.btn { min-height: 32px; border: 1px solid var(--gold-line); border-radius: 3px; background: linear-gradient(180deg, #221c12, #181309); color: var(--fg-2); padding: 6px 13px; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.btn:hover { border-color: var(--gold-dim); color: var(--fg); background: linear-gradient(180deg, #2a2316, #1c160b); }
+.btn:active { transform: translateY(1px); }
 /* 主按钮：深色文字（--bg-deep）压在金色渐变上，全高度对比 ≥4.5:1（下缘抬到 --gold #ac9563，
    最暗处为中段 #b08646 对深字仍 ≈6:1）。上/中段浅金 tokens 无贴近值，保留硬编码；
    text-shadow 改深色描边，去掉原浅色高光晕染以免削弱深字可读性。 */
-/* 强调按钮 opt-out 九宫格皮：保留金色渐变实心（全高对比 ≥4.5:1）。 */
-.btn.primary { border-image: none; border: 1px solid #5e4a23; border-radius: 3px; background: linear-gradient(180deg, #ddb672, #b08646 52%, var(--gold)); color: var(--bg-deep); font-family: var(--font-body); font-weight: 600; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5); }
+.btn.primary { background: linear-gradient(180deg, #ddb672, #b08646 52%, var(--gold)); border-color: #5e4a23; color: var(--bg-deep); font-weight: 600; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25); box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5); }
 .btn.primary:hover { background: linear-gradient(180deg, #eac685, #be9251 52%, #a07a3c); }
-/* 幽灵按钮 opt-out：细金线 + 透明底，保留低调语义（用于次级/危险操作）。 */
-.btn.ghost { border-image: none; border: 1px solid var(--gold-line); border-radius: 3px; background: transparent; color: var(--fg-2); }
-.btn.ghost:hover { border-color: var(--gold-dim); color: var(--fg); }
-.btn.small { min-height: 26px; padding: 3px 12px; font-size: 12px; }
-.btn:disabled { filter: grayscale(60%); opacity: 0.6; cursor: not-allowed; }
-.btn.ghost:disabled, .btn.primary:disabled { filter: none; opacity: 0.45; }
+.btn.ghost { background: transparent; }
+.btn.small { min-height: 26px; padding: 3px 9px; font-size: 12px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* 角饰面板（顶部操作条复用） */
 .ornate { position: relative; border: 1px solid var(--gold-line); background: linear-gradient(180deg, rgba(172, 149, 99, 0.04), transparent 80px), var(--surface); }

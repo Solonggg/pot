@@ -124,11 +124,11 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 
 **缩放约定**：控件尺寸一律 rem，根字号即整体缩放锚点；九宫格 `border-image` 天然支持任意缩放。
 
-**全应用推广（换肤基类）**：`market.css` 的 `.btn` 基类改用 general-button 九宫格皮（outset 0 避免
-密集工具栏外扩裁切）；`.btn.primary`（金渐变强调）与 `.btn.ghost`（细金线幽灵）各自 `border-image:none`
-opt-out 保留语义。`.input` 基类换 input-bg 皮；`tokens.css` 的原生 `select` 与 `.ui-select-trigger`
-叠 select-bg 纹理（`background-size:100% 100%`，保留金色雪佛龙）。树页右栏点数头/下拉/搜索/重置钮全官方化
-（`tree.css` `.tree-controls`：黑底 + controls-decoration-top 花纹 + controls-background-bottom 底纹）。
+**使用范围（仅树页）**：全局基类换肤（`.btn`/`.input`/`select` 反皮）经用户实测**否决并已回滚**——
+密集表单场景下官网皮观感差；`market.css` `.btn`/`.input` 与 `tokens.css` select 保持原细金线样式，
+全应用推广不做。poe2-ui 套件当前仅树页右栏使用：点数头/下拉/搜索/重置钮官方化（`tree.css`
+`.tree-controls`：黑底 + controls-decoration-top 花纹 + controls-background-bottom 底纹）。
+其他视图欲引入须先实拍评审。
 
 **职业下拉修正**（`components/tree/classFilter.ts`）：payload.classes 12 项含 4 个 PoE1 遗留占位
 （Marauder/Duelist/Shadow/Templar，无 `background-<slug>` 底图）；下拉只列 8 个真 PoE2 职业（按

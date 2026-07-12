@@ -1,12 +1,14 @@
-# feat 20260712 · 官网 UI 控件套件 + 树页右栏官方化 + 全应用换肤
+# feat 20260712 · 官网 UI 控件套件 + 树页右栏官方化
 
 作者：wangjie
+
+> **范围修订（同日）**：全应用换肤（`.btn`/`.input`/select 基类反皮）经用户实测**否决已回滚**，
+> poe2-ui 套件仅在树页右栏使用；其他视图欲引入须先实拍评审。
 
 ## 目标
 
 app 整体 UI 更贴近 PoE2 游戏原味。照搬官网 pathofexile2.com skilltree 面板的按钮/下拉/输入框/
-面板装饰控件（配色与 tokens.css 逐值重合、字体 Cinzel/Fontin 均已内置），两个树视图右栏官方化，
-并把控件皮推广到全应用基类。
+面板装饰控件（配色与 tokens.css 逐值重合、字体 Cinzel/Fontin 均已内置），两个树视图右栏官方化。
 
 ## 素材来源与管线
 
@@ -36,8 +38,8 @@ controls-background-bottom-2x、controls-decoration-top-2x、controls-decoration
   重置换 `.poe2-btn`，面板加 controls-decoration-top 花纹 + controls-background-bottom 底纹。
 - **职业下拉修正**（`components/tree/classFilter.ts`）：只列 8 个真 PoE2 职业（`spriteAssets['background-<slug>']`
   存在判定），排除 4 个 PoE1 遗留占位（Marauder/Duelist/Shadow/Templar），value 保留原 classIndex，默认 Monk。
-- **全应用换肤**：`market.css` `.btn`→general-button 九宫格（outset 0；primary/ghost opt-out 保留语义）、
-  `.input`→input-bg 皮；`tokens.css` 原生 select 与 `.ui-select-trigger` 叠 select-bg 纹理。
+- **全应用换肤（已回滚）**：曾把 `market.css` `.btn`/`.input` 与 `tokens.css` select 换官网皮，
+  用户实测否决（密集表单场景观感差），已手工恢复原细金线样式；poe2-ui 套件仅树页右栏保留。
 
 ## 验收
 
