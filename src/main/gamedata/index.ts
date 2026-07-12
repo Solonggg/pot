@@ -18,6 +18,14 @@ export function ensureGameData(): Promise<GameData> {
   return cache
 }
 
+/**
+ * 失效 GameData 单例（运行时数据同步后调用）：下次 ensureGameData 重新从生效库加载。
+ * 注意：本函数仅清缓存，不重新加载——由后续 ensureGameData 触发。
+ */
+export function invalidateGameData(): void {
+  cache = null
+}
+
 async function loadOnce(): Promise<GameData> {
   try {
     const db = await openGameDb()

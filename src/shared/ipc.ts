@@ -54,8 +54,32 @@ export const IPC = {
   gamefilesIgnoreForeign: 'gamefiles:ignoreForeign',
   gamefilesFxSkills: 'gamefiles:fxSkills',
   gamefilesFxGemDetails: 'gamefiles:fxGemDetails',
-  gamefilesProgress: 'gamefiles:progress'
+  gamefilesProgress: 'gamefiles:progress',
+  datasyncRun: 'datasync:run',
+  datasyncStatus: 'datasync:status',
+  datasyncProgress: 'datasync:progress',
+  datasyncChanged: 'datasync:changed'
 } as const
+
+/** 运行时数据同步进度事件（本阶段 lexicon 域按端点/写入阶段推送）。 */
+export interface DataSyncProgress {
+  domain: string
+  phase: string
+  done?: number
+  total?: number
+}
+
+/** 单同步域状态记录（上次同步时刻 / 上次错误）。 */
+export interface DataSyncDomainStatus {
+  lastSyncAt: string
+  lastError?: string
+}
+
+/** datasync:run 结果。 */
+export interface DataSyncRunResult {
+  ok: boolean
+  error?: string
+}
 
 import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
 import type { FavoriteEntry } from './favorites'
@@ -172,5 +196,16 @@ export interface PotApi {
     fxGemDetails(): Promise<FxGemDetails>
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void
+  }
+  /** 应用内数据同步（第一阶段：词缀词库域；prices/patches 走各自既有通道） */
+  datasync: {
+    /** 执行指定域同步（本阶段支持 'lexicon'），resolve { ok, error? }；同一时刻仅一个任务，重复触发返回进行中错误 */
+    run(domain: string): Promise<DataSyncRunResult>
+    /** 读各域上次同步时刻 / 上次错误（不触发同步） */
+    status(): Promise<Record<string, DataSyncDomainStatus>>
+    /** 订阅同步进度，返回取消订阅函数 */
+    onProgress(cb: (ev: DataSyncProgress) => void): () => void
+    /** 订阅「同步完成、生效库已换新」通知（渲染层可据此按需刷新），返回取消订阅函数 */
+    onChanged(cb: (domain: string) => void): () => void
   }
 }

@@ -23,6 +23,12 @@ type SqlValue = string | number | Uint8Array | null
 let currencyCache: CurrencyDetails | null = null
 let uniqueCache: UniqueDetails | null = null
 
+/** 失效物价详情表缓存（运行时数据同步换库后调用）：下次读重新查生效库。 */
+export function invalidatePricesDetailCache(): void {
+  currencyCache = null
+  uniqueCache = null
+}
+
 /** exec 取首结果集行（无结果=空数组）。 */
 function dbRows(db: SqlJsDatabase, sql: string): SqlValue[][] {
   const r = db.exec(sql)

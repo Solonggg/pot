@@ -14,6 +14,7 @@ import { registerGameIpc } from './game'
 import { registerGameDataIpc, ensureGameData } from './gamedata'
 import { registerHistoryIpc } from './history'
 import { registerGamefilesIpc } from './gamefiles'
+import { registerDataSyncIpc } from './datasync'
 import { registerOverlay } from './overlay'
 import { registerIconScheme, registerIconProtocol } from './icons'
 import { client as tradeClient } from './trade'
@@ -102,6 +103,7 @@ app.whenReady().then(() => {
   registerGameDataIpc()
   registerHistoryIpc()
   registerGamefilesIpc()
+  registerDataSyncIpc()
   registerOverlay(tradeClient)
   // 启动即预热游戏数据单例（不 await，不阻塞窗口创建）
   ensureGameData().catch(() => {})

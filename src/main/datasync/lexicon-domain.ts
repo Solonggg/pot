@@ -1,0 +1,54 @@
+/**
+ * 词缀词库同步域（应用内数据同步 · 第一阶段）。
+ * 复用构建管线的抓取 + 变换纯模块（../../../pipeline/lib/*），运行时不含 poe2db 增强
+ * （item cn 退化为 OpenCC 直译，够词缀检索用；名称精修仍以打包库为准，随 App 更新）。
+ * 流程：fetch 五端点 → transform → withWritableDb 内 DROP lexicon 11 表 + 重建 DDL + 回灌 writeLexiconDb。
+ * 任一端点失败即整域中止（withWritableDb 未触发，磁盘副本不变）。
+ * author: wangjie
+ */
+import { fetchLexiconEndpoints } from '../../../pipeline/lib/lexicon-fetch.mjs'
+import { transformLexicon } from '../../../pipeline/lib/lexicon-transform.mjs'
+import { writeLexiconDb } from '../../../pipeline/build-lexicon/write-db.mjs'
+import { LEXICON_DDL, LEXICON_TABLES } from '../../../pipeline/lib/schema.mjs'
+import { CURRENCIES, currencyNames } from '@shared/craft-data'
+import { tw2s } from '../l10n/opencc'
+import { withWritableDb } from './db-writer'
+import type { DataSyncProgress } from '@shared/ipc'
+
+/** craft-data 通货游戏内表述（poe2db_effect_*）——镜像 pipeline/lib/craft-currency-names.mjs 的 loadCraftCurrencyEffects，
+ *  但读打包进 bundle 的 CURRENCIES（运行时无 fs 依赖）。无 effect 条目跳过。 */
+function craftCurrencyEffects(): Record<string, { en: string | null; cn: string | null; tw: string | null; source: string }> {
+  const out: Record<string, { en: string | null; cn: string | null; tw: string | null; source: string }> = {}
+  for (const c of CURRENCIES) {
+    if (!c.name_en) continue
+    const en = (c.poe2db_effect_en as string | undefined) ?? null
+    const cn = (c.poe2db_effect_cn as string | undefined) ?? null
+    const tw = (c.poe2db_effect_tw as string | undefined) ?? null
+    if (en == null && cn == null && tw == null) continue
+    out[c.name_en] = { en, cn, tw, source: (c.category as string | undefined) ?? 'craft-data' }
+  }
+  return out
+}
+
+/**
+ * 执行词库域同步。push 上报阶段进度（fetch 每端点一格 / write 一格）。
+ * @param push 进度回调（datasync 注册表注入，广播到全部窗口）
+ */
+export async function runLexiconSync(push: (ev: DataSyncProgress) => void): Promise<void> {
+  // 1. 抓取五端点（EN + TW），任一失败抛错整域中止
+  const raw = await fetchLexiconEndpoints({
+    onEndpoint: ({ done, total }) => push({ domain: 'lexicon', phase: 'fetch', done, total })
+  })
+
+  // 2. 原始 JSON → lexiconJson（运行时无 poe2db 词典，cn 走 OpenCC 繁→简）
+  const cn = tw2s()
+  const { lexiconJson } = transformLexicon(raw, { cn: (t: string | null) => (t == null ? null : cn(t)) })
+
+  // 3. 写库：DROP lexicon 11 表 → 重建 DDL → 回灌（createSchema:false，不触做装/异界域与共享 meta 表）
+  push({ domain: 'lexicon', phase: 'write' })
+  await withWritableDb((db) => {
+    for (const t of LEXICON_TABLES) db.exec(`DROP TABLE IF EXISTS ${t}`)
+    db.exec(LEXICON_DDL)
+    writeLexiconDb(db, lexiconJson, currencyNames, craftCurrencyEffects(), { createSchema: false })
+  })
+}

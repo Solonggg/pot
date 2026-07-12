@@ -55,6 +55,12 @@ function resolveResource(rel: string): string {
 let fxSkillsCache: FxSkillEntry[] | null = null
 let fxGemCache: FxGemDetails | null = null
 
+/** 失效 fx 详情表缓存（运行时数据同步换库后调用）：下次读重新查生效库。 */
+export function invalidateFxCache(): void {
+  fxSkillsCache = null
+  fxGemCache = null
+}
+
 /** exec 取首结果集行（无结果=空数组）。 */
 function dbRows(db: SqlJsDatabase, sql: string): SqlValue[][] {
   const r = db.exec(sql)

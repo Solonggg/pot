@@ -86,6 +86,20 @@ const api: PotApi = {
       ipcRenderer.on(IPC.gamefilesProgress, handler)
       return () => ipcRenderer.removeListener(IPC.gamefilesProgress, handler)
     }
+  },
+  datasync: {
+    run: (domain: string) => ipcRenderer.invoke(IPC.datasyncRun, domain),
+    status: () => ipcRenderer.invoke(IPC.datasyncStatus),
+    onProgress: (cb) => {
+      const handler = (_e: unknown, ev: unknown): void => cb(ev as never)
+      ipcRenderer.on(IPC.datasyncProgress, handler)
+      return () => ipcRenderer.removeListener(IPC.datasyncProgress, handler)
+    },
+    onChanged: (cb) => {
+      const handler = (_e: unknown, domain: unknown): void => cb(domain as string)
+      ipcRenderer.on(IPC.datasyncChanged, handler)
+      return () => ipcRenderer.removeListener(IPC.datasyncChanged, handler)
+    }
   }
 }
 
