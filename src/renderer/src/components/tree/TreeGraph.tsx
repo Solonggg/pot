@@ -82,6 +82,50 @@ interface HoverState {
   sy: number
 }
 
+/**
+ * 树 tooltip 容器内收敛定位（模式照搬 poe-tooltip/usePopupPosition：测实宽高 → 翻转 → 夹紧）。
+ * 与 usePopupPosition 差异：树 tip 宽度 min-content 可变、且相对 .tree-graph 容器 absolute（非视口 fixed），
+ * 故不直接复用——先按默认位（光标右下偏移）渲染，useLayoutEffect 测得真实 offsetWidth/Height 后：
+ * 右缘放不下翻到光标左侧、仍溢出贴右缘内收；下缘放不下翻到光标上方、仍溢出夹紧容器内。
+ */
+function useTreeTipPos(
+  hover: HoverState | null,
+  wrapRef: React.RefObject<HTMLDivElement>,
+  recalcKey: unknown
+): { ref: React.RefObject<HTMLDivElement>; pos: { left: number; top: number } } {
+  const GAP = 18
+  const MARGIN = 8
+  const ref = useRef<HTMLDivElement>(null)
+  const [pos, setPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
+  useLayoutEffect(() => {
+    if (!hover) return
+    const el = ref.current
+    const wrap = wrapRef.current
+    if (!el || !wrap) return
+    const cw = wrap.clientWidth
+    const ch = wrap.clientHeight
+    // 绝对定位 + width auto 在靠右缘时会被容器右边界压缩（shrink-to-fit），
+    // 先临时归零 left 量取自然宽高再定位（useLayoutEffect 在绘制前跑完，无闪烁）。
+    el.style.left = '0px'
+    el.style.top = '0px'
+    const nw = el.offsetWidth
+    const nh = el.offsetHeight
+    // 水平：优先光标右侧；放不下翻左；仍溢出贴右缘内收。
+    let left = hover.sx + GAP
+    if (left + nw + MARGIN > cw) left = hover.sx - GAP - nw
+    if (left < MARGIN) left = Math.max(MARGIN, cw - nw - MARGIN)
+    // 垂直：优先光标下方；放不下翻上；仍溢出夹紧容器内。
+    let top = hover.sy + GAP
+    if (top + nh + MARGIN > ch) top = hover.sy - GAP - nh
+    if (top < MARGIN) top = Math.max(MARGIN, Math.min(ch - nh - MARGIN, top))
+    // 归零量取后立即写回最终位（保险；随后 setPos 触发的重渲染会以相同值再写一次）。
+    el.style.left = left + 'px'
+    el.style.top = top + 'px'
+    setPos({ left, top })
+  }, [hover, wrapRef, recalcKey])
+  return { ref, pos }
+}
+
 export function TreeGraph({
   payload,
   lang,
@@ -429,6 +473,8 @@ export function TreeGraph({
   const plaque = hoverNode ? tooltipPlaqueType(hoverNode) : 'normal'
   const tipName = hoverNode ? triName(hoverNode.name, lang) || hoverNode.id || '' : ''
   const tipStats = hoverNode ? triStats(hoverNode.stats, lang) : []
+  // tooltip 容器内收敛定位（recalcKey=悬浮节点 id：内容变则重量）。
+  const tip = useTreeTipPos(hover, wrapRef, hover?.id)
 
   return (
     <div className="tree-graph" ref={wrapRef}>
@@ -443,17 +489,9 @@ export function TreeGraph({
       />
       {hoverNode && (tipName || tipStats.length > 0) && (
         <div
+          ref={tip.ref}
           className={`skill-popup skill-popup--${plaque}`}
-          style={(() => {
-            const cw = wrapRef.current?.clientWidth ?? 9999
-            const ch = wrapRef.current?.clientHeight ?? 9999
-            const tw = 300 // 估计牌宽（min-width 260 + 余量）用于翻转判定
-            // 右缘不够则翻到光标左侧；上下钳制在视口内。
-            const left =
-              hover!.sx + 18 + tw > cw ? Math.max(8, hover!.sx - 18 - tw) : hover!.sx + 18
-            const top = Math.max(8, Math.min(hover!.sy + 16, ch - 90))
-            return { left, top }
-          })()}
+          style={{ left: tip.pos.left, top: tip.pos.top }}
         >
           {tipName && (
             <div className="skill-popup__header">
