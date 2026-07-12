@@ -1,12 +1,8 @@
 /**
  * T1 词缀金色标记推导。
  *
- * 从**英文 Mods 表**推导每行 tier（参照 doc/specs/20260618官方词缀快照与T级搜索/design.md §5）：
- *   - 按梯度分组：分组键 = Domain + GenerationType + Families(家族 id 集合)。
- *     （spec 还含 stat 组合与适用标签；家族本身已按 stat 组合划分梯度——Strength1/2/3 同家族 147，
- *      故用家族 id 作为梯度键在 KISS 前提下足够；同键不同 stat 的极少数情况不影响“最高档金色”结论。）
- *   - 分组内按 Level（required level）降序，最高 Level = T1。
- *   - 仅对有名字（Name 非空）的可显示词缀参与；无名词缀（怪物/系统内部）不金色。
+ * 从英文 Mods 表按 Domain + GenerationType + Families + 有序 stat id 组合建立真实梯度，
+ * 仅多阶梯度的最高 Level 行作为 T1，并携带各 stat 的可掷 Min/Max 区间供 CSD 条件着色。
  *
  * 金色标记：对 T1 行的显示文本包 `<rgb(R,G,B)>{文本}`（P1 已实测游戏自带此语法，见报告）。
  * 颜色取游戏通货金 rgb(170,158,120)（符合项目金色纪律——落在游戏原生色板，不引入饱和三原色）。
@@ -16,7 +12,13 @@
  * author: wangjie
  */
 import type { DatTable, StringColumn } from './datc64'
-import { readColumn, readForeignRowArray, readInt32, readUint32 } from './datc64'
+import {
+  readColumn,
+  readForeignRowArray,
+  readForeignRowId,
+  readInt32,
+  readUint32
+} from './datc64'
 
 /** Mods 表内用于 tier 推导的列偏移（已实测校准，见 datc64.ts 头注）。 */
 export const MODS_COLS = {
@@ -27,7 +29,11 @@ export const MODS_COLS = {
   /** GenerationType (enumrow u32) 行内偏移。 */
   generationType: 106,
   /** Families (foreignrow array) 行内偏移。 */
-  families: 110
+  families: 110,
+  /** Stat1..4（foreignrow scalar）行内偏移。 */
+  stats: [30, 46, 62, 78],
+  /** Stat1Value..4Value（i32 interval：min/max）行内偏移。 */
+  statValues: [126, 134, 142, 150]
 } as const
 
 /** 游戏通货金（rgb），符合金色纪律。 */
@@ -45,38 +51,68 @@ function ladderKey(domain: number, gen: number, families: number[]): string {
   return `${domain}|${gen}|${[...families].sort((a, b) => a - b).join(',')}`
 }
 
+export interface T1StatRange {
+  row: number
+  statIds: string[]
+  ranges: { min: number; max: number }[]
+}
+
 /**
- * 从英文 Mods 表推导 T1 行号集合。
- * @param en 英文 Mods 表（DatTable）。
- * @param nameCol 英文 Name 列定义（用于判定“有名字”）。
- * @returns 判定为 T1 的行号集合。
+ * 从英文 Mods 表推导 T1 的 stat id 与取值区间。
+ * 梯度键显式包含有序 stat 组合，避免同 family 内不同属性梯度互相吞并。
  */
-export function deriveT1Rows(en: DatTable, nameCol: StringColumn): Set<number> {
+export function deriveT1StatRanges(
+  en: DatTable,
+  nameCol: StringColumn,
+  statIdByRow: ReadonlyMap<number, string>
+): T1StatRange[] {
   const names = readColumn(en, nameCol)
-  // 梯度键（Domain|Gen|families）→ { maxLevel, rows }。
-  const groups = new Map<string, { maxLevel: number; rows: { row: number; level: number }[] }>()
+  const groups = new Map<string, { maxLevel: number; rows: T1StatRange[]; levels: Set<number> }>()
 
   for (let row = 0; row < en.rowCount; row++) {
-    if (!names[row]) continue // 无名字不参与
+    if (!names[row]) continue
+    const statIds: string[] = []
+    const ranges: { min: number; max: number }[] = []
+    let invalid = false
+    for (let i = 0; i < MODS_COLS.stats.length; i++) {
+      const statRow = readForeignRowId(en, row, MODS_COLS.stats[i])
+      if (statRow === null) continue
+      const statId = statIdByRow.get(statRow)
+      if (!statId) {
+        invalid = true
+        break
+      }
+      statIds.push(statId)
+      ranges.push({
+        min: readInt32(en, row, MODS_COLS.statValues[i]),
+        max: readInt32(en, row, MODS_COLS.statValues[i] + 4)
+      })
+    }
+    if (invalid || statIds.length === 0) continue
+
     const domain = readUint32(en, row, MODS_COLS.domain)
     const gen = readUint32(en, row, MODS_COLS.generationType)
     const families = readForeignRowArray(en, row, MODS_COLS.families)
     const level = readInt32(en, row, MODS_COLS.level)
-    const key = ladderKey(domain, gen, families)
-    let g = groups.get(key)
-    if (!g) {
-      g = { maxLevel: level, rows: [] }
-      groups.set(key, g)
+    const key = `${ladderKey(domain, gen, families)}|${statIds.join(',')}`
+    const candidate: T1StatRange = { row, statIds, ranges }
+    const group = groups.get(key)
+    if (!group) {
+      groups.set(key, { maxLevel: level, rows: [candidate], levels: new Set([level]) })
+    } else if (level > group.maxLevel) {
+      group.levels.add(level)
+      group.maxLevel = level
+      group.rows = [candidate]
+    } else if (level === group.maxLevel) {
+      group.levels.add(level)
+      group.rows.push(candidate)
+    } else {
+      group.levels.add(level)
     }
-    g.rows.push({ row, level })
-    if (level > g.maxLevel) g.maxLevel = level
   }
 
-  const t1 = new Set<number>()
-  for (const g of groups.values()) {
-    for (const r of g.rows) {
-      if (r.level === g.maxLevel) t1.add(r.row) // 最高档（含并列）金色
-    }
-  }
-  return t1
+  return [...groups.values()]
+    .filter((group) => group.levels.size >= 2)
+    .flatMap((group) => group.rows)
+    .sort((a, b) => a.row - b.row)
 }

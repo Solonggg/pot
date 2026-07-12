@@ -116,6 +116,21 @@ export function readUint32(t: DatTable, row: number, colOffset: number): number 
 }
 
 /**
+ * 读取 foreignrow 标量列的 row id。foreignrow 固定宽 16B：u64 rowId + u64 tableId；
+ * 0xFE/0xFF 填充为 NULL。当前游戏表 row id 均在 u32 范围内，超出则按无效处理。
+ */
+export function readForeignRowId(t: DatTable, row: number, colOffset: number): number | null {
+  const at = t.fixedStart + row * t.rowLen + colOffset
+  const lo = t.buffer.readUInt32LE(at)
+  const hi = t.buffer.readUInt32LE(at + 4)
+  if ((lo === 0xfefefefe && hi === 0xfefefefe) || (lo === 0xffffffff && hi === 0xffffffff)) {
+    return null
+  }
+  if (hi !== 0) return null
+  return lo
+}
+
+/**
  * 读取 foreignrow 数组列的被引行 id 列表。
  * 数组头 = [u64 count][u64 varOffset]；元素为 foreignrow（16 字节：u64 rowId + u64 tableId）。
  * rowId=全 0xFF（NULL）忽略。

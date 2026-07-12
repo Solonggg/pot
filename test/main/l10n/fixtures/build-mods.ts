@@ -6,8 +6,17 @@
 import { MODS_COLS } from '../../../../src/main/l10n/tier-gold'
 
 const BOUNDARY = Buffer.from([0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb])
-/** 行宽取 >110+16 的安全值，覆盖 Families 数组头。 */
-const ROW_LEN = 140
+/** 行宽覆盖 Stat1..4、Families 与 Stat1Value..4Value。 */
+const ROW_LEN = 190
+const STAT_OFFSETS = [30, 46, 62, 78] as const
+const STAT_VALUE_OFFSETS = [126, 134, 142, 150] as const
+
+export interface ModStatRow {
+  /** Stats.datc64 的 row id。 */
+  id: number
+  min: number
+  max: number
+}
 
 export interface ModRow {
   name: string
@@ -15,6 +24,7 @@ export interface ModRow {
   domain: number
   gen: number
   families: number[]
+  stats?: ModStatRow[]
 }
 
 export function buildModsFixture(rows: ModRow[]): Buffer {
@@ -45,6 +55,10 @@ export function buildModsFixture(rows: ModRow[]): Buffer {
   for (let r = 0; r < n; r++) {
     const rowBase = 4 + r * ROW_LEN
     const row = rows[r]
+    // foreign row NULL 哨兵；避免未填写 stat 被误读为合法 Stats row 0。
+    for (const off of STAT_OFFSETS) {
+      fixed.fill(0xfe, rowBase + off, rowBase + off + 16)
+    }
     // Name @98
     writeU64(fixed, rowBase + 98, intern(row.name))
     // Level i32 @26
@@ -52,6 +66,12 @@ export function buildModsFixture(rows: ModRow[]): Buffer {
     // Domain / Gen enumrow u32
     fixed.writeUInt32LE(row.domain, rowBase + MODS_COLS.domain)
     fixed.writeUInt32LE(row.gen, rowBase + MODS_COLS.generationType)
+    // Stat1..4 foreign row（每列 16B，row id 写前 8B）。
+    ;(row.stats ?? []).slice(0, 4).forEach((stat, i) => {
+      writeU64(fixed, rowBase + STAT_OFFSETS[i], stat.id)
+      fixed.writeInt32LE(stat.min, rowBase + STAT_VALUE_OFFSETS[i])
+      fixed.writeInt32LE(stat.max, rowBase + STAT_VALUE_OFFSETS[i] + 4)
+    })
     // Families array @110：先在变长区放元素，再写头。
     const famChunk = Buffer.alloc(row.families.length * 16)
     row.families.forEach((fid, i) => writeU64(famChunk, i * 16, fid))

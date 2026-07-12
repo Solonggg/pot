@@ -15,6 +15,7 @@ import { join } from 'path'
 
 const GAME_PATH = 'F:\\Steam\\steamapps\\common\\Path of Exile 2'
 const REAL_PRICES = join(process.env.APPDATA ?? '', 'pot', 'prices-cache.json')
+const STAT_DESCRIPTIONS = 'data/statdescriptions/stat_descriptions.csd'
 const ENABLED = process.env.POT_E2E === '1' && existsSync(GAME_PATH) && existsSync(REAL_PRICES)
 
 /** 模拟 electron：userData 指向临时目录（隔离备份/缓存/设置），appPath 指向仓库根。 */
@@ -90,12 +91,12 @@ describe.runIf(ENABLED)('T5 真实游戏端到端验收', () => {
       expect(containsUtf16(base, '卡兰德的魔镜')).toBe(true) // 蘭→兰 鏡→镜
       expect(containsUtf16(base, 'D]')).toBe(true) // 至少一个 Divine 计价后缀
 
-      // --- 断言 2：繁中 mods 含 T1 金色 rgb 标记 ---
-      const modsDir = join(outDir, 'mods')
-      mkdirSync(modsDir, { recursive: true })
-      await extract(b2, modsDir, [L10N_PATHS.modsTw])
-      const mods = readFileSync(join(modsDir, 'mods.datc64'))
-      expect(containsUtf16(mods, '<rgb(170,158,120)>')).toBe(true)
+      // --- 断言 2：普通 tooltip 使用的 CSD 含 T1 金色 rgb 规则 ---
+      const csdDir = join(outDir, 'csd')
+      mkdirSync(csdDir, { recursive: true })
+      await extract(b2, csdDir, [STAT_DESCRIPTIONS])
+      const csd = readFileSync(join(csdDir, 'stat_descriptions.csd'))
+      expect(containsUtf16(csd, '<rgb(170,158,120)>')).toBe(true)
 
       // --- 断言 3：火球术目录粒子已置空（BOM+"0"）---
       const fireDir = join(outDir, 'fireball')

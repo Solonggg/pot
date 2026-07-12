@@ -5,12 +5,12 @@
  *   1. 提取（sidecar，外部完成）：英文 + 繁中 mods/baseitemtypes.datc64、繁中 csd。
  *   2. 变换：
  *      - 简中化：mods TW Name 列、baseitemtypes TW Name 列、csd 繁中段 → tw2s。
- *      - T1 金色：从英文 mods 表推导 T1 行 → 对这些行的（简中化后或繁中原）Name 包金标记。
+ *      - T1 金色：从英文 mods + stats 推导 T1 stat 区间 → 注入繁中 CSD 数值条件金色规则。
  *      - 物价注入：通货英文名→价格后缀，对 baseitemtypes 命中行的 Name 追加后缀。
  *   3. 写临时文件（改写后的 datc64 / csd）。
  *   4. 汇总 replacements（index 内路径 → 临时文件），组成 PatchPlan。
  *
- * 三开关任意组合可用：金色 / 物价可独立于简中化——此时作用在繁中原文上。
+ * 三开关任意组合可用：金色 / 物价可独立于简中化。
  * 若三开关全关或均无实际改动，返回空 replacements 的 plan（调用方据此不写回）。
  *
  * 本文件聚焦“对已加载的表做变换 → 产出替换后的 buffer”这一纯逻辑（buildTableEdits / applyPlan）。
@@ -22,9 +22,10 @@ import type { PricesCache } from '@shared/prices'
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { CellEdit, DatTable, StringColumn } from './datc64'
 import { parseDat, readColumn, rewriteCells } from './datc64'
-import { convertCsdBuffer, type TextTransform } from './csd'
+import { convertCsdBuffer, decodeCsd, encodeCsd, type TextTransform } from './csd'
+import { injectTierGoldText } from './csd-tier-gold'
 import { Converter } from './convert'
-import { deriveT1Rows, wrapGold } from './tier-gold'
+import { deriveT1StatRanges, type T1StatRange } from './tier-gold'
 import { buildPriceSuffixMap } from './price-inject'
 
 /** 三开关。 */
@@ -41,6 +42,7 @@ export interface L10nToggles {
 export const L10N_PATHS = {
   modsEn: 'data/balance/mods.datc64',
   modsTw: 'data/balance/traditional chinese/mods.datc64',
+  statsEn: 'data/balance/stats.datc64',
   baseEn: 'data/balance/baseitemtypes.datc64',
   baseTw: 'data/balance/traditional chinese/baseitemtypes.datc64'
 } as const
@@ -48,27 +50,21 @@ export const L10N_PATHS = {
 /**
  * 计算 Mods 繁中表的替换单元格集合。
  * @param twMods 繁中 Mods 表。
- * @param enMods 英文 Mods 表（推导 T1 用）；tierGold 关时可传 null。
- * @param nameCol Name 列定义（en/tw 同偏移）。
+ * @param nameCol Name 列定义。
  * @param conv 转换器；simplified 关时传 null（不转换）。
- * @param markGold 金色标记是否用 rgb 语法（P1）。
  */
 export function buildModsEdits(
   twMods: DatTable,
-  enMods: DatTable | null,
   nameCol: StringColumn,
   toggles: L10nToggles,
-  conv: Converter | null,
-  markGold: boolean
+  conv: Converter | null
 ): CellEdit[] {
   const twNames = readColumn(twMods, nameCol)
-  const t1 = toggles.tierGold && enMods ? deriveT1Rows(enMods, nameCol) : new Set<number>()
   const edits: CellEdit[] = []
   for (let row = 0; row < twMods.rowCount; row++) {
     const orig = twNames[row]
     if (!orig) continue
     let val = toggles.simplified && conv ? conv.convert(orig) : orig
-    if (toggles.tierGold && t1.has(row)) val = wrapGold(val, markGold)
     if (val !== orig) edits.push({ row, col: nameCol, newValue: val })
   }
   return edits
@@ -152,7 +148,8 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   if (needEnMods) paths.push(L10N_PATHS.modsEn)
   if (needBase) paths.push(L10N_PATHS.baseTw)
   if (needEnBase) paths.push(L10N_PATHS.baseEn)
-  if (toggles.simplified) paths.push(...io.csdPaths)
+  if (toggles.tierGold) paths.push(L10N_PATHS.statsEn)
+  if (toggles.simplified || toggles.tierGold) paths.push(...io.csdPaths)
 
   const extracted = await io.extract(paths)
 
@@ -162,13 +159,17 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   // ---- Mods ----
   const twMods = parseDat(io.readFile(extracted[L10N_PATHS.modsTw]))
   const enMods = needEnMods ? parseDat(io.readFile(extracted[L10N_PATHS.modsEn])) : null
+  let t1Ranges: T1StatRange[] = []
+  if (toggles.tierGold && enMods) {
+    const stats = parseDat(io.readFile(extracted[L10N_PATHS.statsEn]))
+    const statIds = readColumn(stats, { name: 'Id', offset: 0 })
+    t1Ranges = deriveT1StatRanges(enMods, nameColMods, new Map(statIds.map((id, row) => [row, id])))
+  }
   const modsEdits = buildModsEdits(
     twMods,
-    enMods,
     nameColMods,
     toggles,
-    toggles.simplified ? conv : null,
-    io.markGold
+    toggles.simplified ? conv : null
   )
   if (modsEdits.length > 0) {
     const out = rewriteCells(twMods, modsEdits)
@@ -197,14 +198,20 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     }
   }
 
-  // ---- csd（仅简中化）----
-  if (toggles.simplified) {
-    const transform = buildCsdTransform(conv)
+  // ---- csd（T1 数值条件金标 + 可选简中化）----
+  if (toggles.simplified || toggles.tierGold) {
+    const transform = toggles.simplified ? buildCsdTransform(conv) : null
     for (const p of io.csdPaths) {
       const src = extracted[p]
       if (!src) continue
-      const out = convertCsdBuffer(io.readFile(src), transform)
       const orig = io.readFile(src)
+      let out = orig
+      if (toggles.tierGold) {
+        const decoded = decodeCsd(out)
+        const injected = injectTierGoldText(decoded.text, t1Ranges, io.markGold)
+        out = encodeCsd(injected.text, decoded.hadBom)
+      }
+      if (transform) out = convertCsdBuffer(out, transform)
       if (out.equals(orig)) continue // 无繁中段可转 → 跳过
       const safe = p.replace(/[^a-z0-9]+/gi, '_')
       const file = io.writeTemp(`${safe}`, out)
