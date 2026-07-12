@@ -51,7 +51,7 @@ function resolveAssetFile(name: string): string | null {
 }
 
 /** 允许作为一级子目录的分类名（与 resources/fx-assets 结构一致）。 */
-const ASSET_DIRS = new Set(['skill-icons', 'hover-art', 'ui', 'item-icons'])
+const ASSET_DIRS = new Set(['skill-icons', 'hover-art', 'ui', 'item-icons', 'tree-icons', 'tree-sprites'])
 
 /**
  * 校验本地素材相对路径，防路径穿越：拒绝 `\` `:` `..`；

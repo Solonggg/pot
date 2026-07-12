@@ -101,6 +101,9 @@ const api: PotApi = {
       ipcRenderer.on(IPC.datasyncChanged, handler)
       return () => ipcRenderer.removeListener(IPC.datasyncChanged, handler)
     }
+  },
+  trees: {
+    payload: (tree) => ipcRenderer.invoke(IPC.treePayload, tree)
   }
 }
 

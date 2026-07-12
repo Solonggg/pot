@@ -14,6 +14,8 @@ import { ModsView } from './views/ModsView'
 import { SkillsView } from './views/SkillsView'
 import { ItemsView } from './views/ItemsView'
 import { CraftSimView } from './views/CraftSimView'
+import { PassiveTreeView } from './views/PassiveTreeView'
+import { AtlasTreeView } from './views/AtlasTreeView'
 import { AtlasStrategyView } from './views/AtlasStrategyView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
 import { PotLogoMark } from './components/PotLogo'
@@ -44,8 +46,8 @@ import './components/poe-tooltip/poe-tooltip.css'
  *  组序：交易 → 终局（做装/异界/正则）→ 工具 → 数据库（官方数据查询入口置于工具组后） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   { group: 'trade', views: ['market', 'prices', 'history', 'favorites'] },
-  // 终局：合并原「打造」与「策略」两组——模拟做装 / 异界策略 / 正则工具
-  { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
+  // 终局：技能树 / 异界技能树 / 模拟做装 / 异界策略 / 正则工具
+  { group: 'endgame', views: ['ptree', 'atlastree', 'craftsim', 'atlas', 'regex'] },
   { group: 'tools', views: ['lexicon', 'l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
   { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
@@ -98,6 +100,25 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
       <path d="M3 8l9 5 9-5M12 13v8" />
+    </svg>
+  ),
+  ptree: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <circle cx="12" cy="4" r="2" />
+      <circle cx="5" cy="14" r="2" />
+      <circle cx="19" cy="14" r="2" />
+      <circle cx="12" cy="20" r="1.6" />
+      <path d="M12 6v3M12 9 6.6 12.6M12 9l5.4 3.6M6.4 15.6 11 18.8M17.6 15.6 13 18.8" />
+    </svg>
+  ),
+  atlastree: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <circle cx="12" cy="12" r="1.6" />
+      <circle cx="5" cy="6" r="1.4" />
+      <circle cx="19" cy="7" r="1.4" />
+      <circle cx="6" cy="18" r="1.4" />
+      <circle cx="18" cy="17" r="1.4" />
+      <path d="M12 12 5 6M12 12l7-5M12 12l-6 6M12 12l6 5" />
     </svg>
   ),
   craftsim: (
@@ -265,6 +286,8 @@ export default function App(): JSX.Element {
           {view === 'mods' && <ModsView lang={lang} />}
           {view === 'skills' && <SkillsView />}
           {view === 'items' && <ItemsView />}
+          {view === 'ptree' && <PassiveTreeView lang={lang} />}
+          {view === 'atlastree' && <AtlasTreeView lang={lang} />}
           {view === 'craftsim' && <CraftSimView lang={lang} />}
           {view === 'atlas' && (
             <AtlasStrategyView

@@ -1,0 +1,179 @@
+/* 技能树 / 异界树视图样式。
+   树画布为游戏观感还原区（同 poe-tooltip.css 特例）：允许贴近官网原色（暗底金线）。
+   右窄栏控件走 tokens.css 金色纪律（不引入饱和红绿蓝）。 作者 wangjie */
+
+/* ---- 双列左宽右窄（对齐 .fx-layout）---- */
+.tree-layout {
+  height: 100%;
+  padding: 14px 22px 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
+  gap: 14px;
+  align-items: stretch;
+}
+.tree-layout > .tree-side {
+  order: 2;
+}
+.tree-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+}
+.tree-layout > .tree-graph {
+  order: 1;
+}
+
+/* ---- 画布（游戏观感区）---- */
+.tree-graph {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  border: 1px solid var(--gold-line, #4a3d22);
+  border-radius: 4px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 42%, #10121b 0%, #08070c 60%, #050409 100%);
+}
+.tree-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.tree-svg:active {
+  cursor: grabbing;
+}
+.tree-bg {
+  opacity: 0.5;
+}
+
+/* 连线：未选暗灰、已选亮金（宽度为树坐标单位，随缩放粗细变化，贴游戏观感）。 */
+.tconn {
+  fill: none;
+  stroke: #3a3730;
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.tconn-on {
+  fill: none;
+  stroke: #d9b45a;
+  stroke-width: 12;
+  stroke-linecap: round;
+}
+
+/* 节点图标 + 命中区。 */
+.tnode-icon {
+  cursor: pointer;
+}
+.tnode-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+/* 分配态环（normal/mastery 无边框帧时的兜底）。 */
+.tring-on {
+  fill: none;
+  stroke: #e8c86a;
+  stroke-width: 9;
+}
+.tring-can {
+  fill: none;
+  stroke: rgba(216, 180, 90, 0.4);
+  stroke-width: 6;
+  stroke-dasharray: 10 12;
+}
+
+/* 搜索命中金色描边圈（带发光）。 */
+.tsearch {
+  fill: none;
+  stroke: #ffdd88;
+  stroke-width: 8;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 6px rgba(255, 221, 136, 0.8));
+}
+
+/* ---- 悬浮 tooltip（深底金标题，贴官网观感）---- */
+.tree-tip {
+  position: absolute;
+  z-index: 20;
+  max-width: 340px;
+  pointer-events: none;
+  background: rgba(8, 8, 12, 0.96);
+  border: 1px solid var(--gold-line, #6a5426);
+  border-radius: 3px;
+  padding: 7px 10px 8px;
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6);
+}
+.tree-tip-name {
+  color: #e8c86a;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin-bottom: 4px;
+}
+.tree-tip-stat {
+  color: #b7c4d6;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+}
+
+/* ---- 右窄栏控件（金色纪律）---- */
+.tree-side .tree-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tree-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tree-field > label {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.03em;
+}
+.tree-points {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--fg-2, #cbb98a);
+}
+.tree-points b {
+  color: var(--gold, #e8c86a);
+  font-weight: 600;
+}
+.tree-points .over {
+  color: var(--warn, #e0913f);
+}
+.tree-summary {
+  min-height: 0;
+  max-height: 42vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.2);
+  padding: 8px 10px;
+}
+.tree-summary .tree-summary-line {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--fg-2, #c3cad6);
+  white-space: pre-wrap;
+}
+.tree-summary .tree-summary-empty {
+  font-size: 11px;
+  color: var(--muted);
+}
+.tree-hint {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
