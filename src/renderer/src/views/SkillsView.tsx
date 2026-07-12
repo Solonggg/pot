@@ -14,7 +14,7 @@ import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
-import { compareNumericName, parseGemTier } from '@shared/itemsort'
+import { compareNumericName, parseGemTier, parseGemTierStrict } from '@shared/itemsort'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
@@ -33,6 +33,12 @@ type HoverState = { detail: FxGemDetail; anchor: DOMRect }
 
 /** 一条技能：gemId + 宝石详情。 */
 type SkillItem = { gemId: string; detail: FxGemDetail }
+
+/**
+ * 一个网格分组：tier 模式（技能/辅助宝石，按解锁等阶）带 tier，attr 模式（血脉/元技能）带 attr。
+ * tier=Number.MAX_SAFE_INTEGER 为无解锁键的「其他」组。
+ */
+type SkillGroup = { key: string; rows: SkillItem[]; tier?: number; attr?: Exclude<AttrFilter, 'all'> }
 
 /** 宝石三语显示名（按当前显示语言优先，回退英文名）。 */
 function gemName(detail: FxGemDetail, lang: DisplayLang): string {
@@ -98,15 +104,34 @@ export function SkillsView(): JSX.Element {
     })
   }, [kindItems, query, attrFilter])
 
-  // 按属性档分组（固定组序 str/dex/int/spirit/none，空组自然略过），供网格分组标题渲染。
-  const groups = useMemo(
-    () =>
-      ATTR_GROUP_ORDER.map((attr) => ({
-        attr,
-        rows: filtered.filter(({ detail }) => detail.attr === attr)
-      })).filter((g) => g.rows.length > 0),
-    [filtered]
-  )
+  // 分组维度按分类切换：
+  // - 技能宝石(active)/辅助宝石(support)：按解锁等阶分组。组键用 parseGemTierStrict——只认显式
+  //   「Tier: N」属性行，仅有需求等级（如 Requires: Level 65）或两者皆无的宝石返回哨兵
+  //   MAX_SAFE_INTEGER 归「其他」组置尾（避免等级回退产生伪「第 65 阶」组）。
+  // - 血脉宝石(lineage)/元技能宝石(meta)：维持属性档分组（固定组序 str/dex/int/spirit/none）。
+  // 两模式组内均沿用 filtered 的既有序（parseGemTier 含等级回退升序 → 名称 numeric，
+  // 故「其他」组内部仍按需求等级升序、无等级的装备赋予技排组尾）。
+  const groupByTier = kindFilter === 'active' || kindFilter === 'support'
+  const groups = useMemo<SkillGroup[]>(() => {
+    if (groupByTier) {
+      const map = new Map<number, SkillItem[]>()
+      for (const it of filtered) {
+        const ti = parseGemTierStrict(it.detail.en.lines)
+        const arr = map.get(ti)
+        if (arr) arr.push(it)
+        else map.set(ti, [it])
+      }
+      // 升序遍历阶级键（哨兵 MAX_SAFE_INTEGER 天然排末 → 「其他」组置尾）
+      return [...map.keys()]
+        .sort((a, b) => a - b)
+        .map((ti) => ({ key: `tier-${ti}`, tier: ti, rows: map.get(ti)! }))
+    }
+    return ATTR_GROUP_ORDER.map((attr) => ({
+      key: attr,
+      attr,
+      rows: filtered.filter(({ detail }) => detail.attr === attr)
+    })).filter((g) => g.rows.length > 0)
+  }, [filtered, groupByTier])
 
   // 进入卡片：延时 HOVER_DELAY 后弹 tooltip（anchor 取卡片矩形）。
   const onCellEnter = (detail: FxGemDetail, el: HTMLElement): void => {
@@ -126,6 +151,7 @@ export function SkillsView(): JSX.Element {
 
   return (
     <div className="skills-layout">
+      {/* 工具栏第一行：搜索 + 四分类 seg 按钮 + 统计（对齐物品库两行结构） */}
       <div className="skills-toolbar">
         <input
           className="input skills-search"
@@ -147,30 +173,36 @@ export function SkillsView(): JSX.Element {
             </button>
           ))}
         </div>
-        <div className="skills-attr-filters" role="group" aria-label={t('skills.attrAria')}>
-          {attrChips.map((c) => (
-            <button
-              key={c}
-              className="chip"
-              aria-pressed={attrFilter === c}
-              onClick={() => setAttrFilter(c)}
-            >
-              {t(`skills.attr.${c}`)}
-            </button>
-          ))}
-        </div>
         <span className="skills-stats">
           {t('skills.stats', { shown: filtered.length, total: kindItems.length })}
         </span>
+      </div>
+
+      {/* 工具栏第二行：属性 chips（全部/力/敏/智/精神/其他），取交集过滤（不影响分组维度） */}
+      <div className="skills-attr-filters" role="group" aria-label={t('skills.attrAria')}>
+        {attrChips.map((c) => (
+          <button
+            key={c}
+            className="chip"
+            aria-pressed={attrFilter === c}
+            onClick={() => setAttrFilter(c)}
+          >
+            {t(`skills.attr.${c}`)}
+          </button>
+        ))}
       </div>
 
       {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。属性分组：每组先一整行金色标题（撑满），随后该组卡片。 */}
       <div className="skills-grid" onScroll={onCellLeave}>
         {filtered.length === 0 && <div className="skills-empty">{t('skills.empty')}</div>}
         {groups.map((g) => (
-          <Fragment key={g.attr}>
+          <Fragment key={g.key}>
             <div className="skills-group-title">
-              {t(`skills.attr.${g.attr}`)}
+              {g.tier != null
+                ? g.tier === Number.MAX_SAFE_INTEGER
+                  ? t('skills.attr.none')
+                  : t('skills.tier', { n: g.tier })
+                : t(`skills.attr.${g.attr}`)}
               <span className="skills-group-count">{g.rows.length}</span>
             </div>
             {g.rows.map(({ gemId, detail }) => (

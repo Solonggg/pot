@@ -66,6 +66,19 @@ export function compareNumericName(a: string, b: string): number {
  * 落入第 3 档，正好由 Tier 键接管排序。
  */
 export function parseGemTier(lines?: Line[]): number {
+  const tier = parseGemTierStrict(lines)
+  if (tier !== Number.MAX_SAFE_INTEGER) return tier
+  const req = parseReqLevel(lines)
+  return req > 0 ? req : Number.MAX_SAFE_INTEGER
+}
+
+/**
+ * 严格版宝石阶级：只认显式「Tier: N」prop 行，无则返回哨兵 Number.MAX_SAFE_INTEGER——
+ * 不做需求等级回退。供技能库等阶分组的组键用：仅有「Requires: Level 65」而无显式阶级的
+ * 宝石（阿兹里的呼唤、幻梦者的衷钟等）不再被等级回退当成伪「第 65 阶」组，一律归「其他」组置尾。
+ * 排序仍用 parseGemTier（含等级回退），故「其他」组内部保持需求等级升序。
+ */
+export function parseGemTierStrict(lines?: Line[]): number {
   if (lines) {
     for (const l of lines) {
       if (l.k !== 'prop' || !l.s) continue
@@ -73,6 +86,5 @@ export function parseGemTier(lines?: Line[]): number {
       if (m) return Number(m[1])
     }
   }
-  const req = parseReqLevel(lines)
-  return req > 0 ? req : Number.MAX_SAFE_INTEGER
+  return Number.MAX_SAFE_INTEGER
 }

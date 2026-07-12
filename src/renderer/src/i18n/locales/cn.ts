@@ -260,6 +260,7 @@ const cn: Record<string, string> = {
   'skills.attr.int': '智慧',
   'skills.attr.spirit': '精神',
   'skills.attr.none': '其他',
+  'skills.tier': '第 {n} 阶',
   'skills.kindAria': '类型过滤',
   'skills.kind.active': '技能宝石',
   'skills.kind.support': '辅助宝石',

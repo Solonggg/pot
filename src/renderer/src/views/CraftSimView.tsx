@@ -412,7 +412,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                             const active = code === c && category === v.category
                             const showPrefix = !(stripPrefix && v.category)
                             return (
-                              <button key={`${c}|${v.category ?? ''}`} type="button" className={`cs2-pick-btn${active ? ' active' : ''}${v.category ? ' cs2-variant-btn' : ''}`} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
+                              <button key={`${c}|${v.category ?? ''}`} type="button" className={`chip cs2-pick-btn${active ? ' active' : ''}${v.category ? ' cs2-variant-btn' : ''}`} aria-pressed={active} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
                                 {showPrefix && labelOf(c)}{v.category && (showPrefix ? <>·<VariantShort category={v.category} lang={lang} /></> : <VariantShort category={v.category} lang={lang} />)}
                               </button>
                             )
@@ -427,7 +427,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <span className="cs2-group-label">{t('craftsim.ilvl', lang)}</span>
                 <div className="cs2-btn-grid">
                   {ILVL_PRESETS.map((L) => (
-                    <button key={L} type="button" className={`cs2-pick-btn${ilvl === L ? ' active' : ''}`} onClick={() => setIlvl(L)} data-ilvl={L}>{L}</button>
+                    <button key={L} type="button" className={`chip cs2-pick-btn${ilvl === L ? ' active' : ''}`} aria-pressed={ilvl === L} onClick={() => setIlvl(L)} data-ilvl={L}>{L}</button>
                   ))}
                   <input className="input cs2-ilvl" type="number" min={1} max={100} value={ilvl} onChange={(e) => setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} />
                 </div>

@@ -258,6 +258,7 @@ const en: Record<string, string> = {
   'skills.attr.int': 'Intelligence',
   'skills.attr.spirit': 'Spirit',
   'skills.attr.none': 'Other',
+  'skills.tier': 'Tier {n}',
   'skills.kindAria': 'Type filter',
   'skills.kind.active': 'Skill Gems',
   'skills.kind.support': 'Support Gems',

@@ -314,9 +314,9 @@
 
 /* 标签过滤条：激活的过滤 chips + 清空按钮，位于前后缀两列上方 */
 .cs2-tag-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(172, 149, 99, 0.08); }
-/* 可删标签：度量对齐全局 .chip（圆角 --radius-pill / 字号 --fs-chip / 内边距 3px 9px），
+/* 可删标签：度量对齐全局 .chip（圆角 --radius-pill / 字号 --fs-chip / 内边距 2px 9px / line-height:1），
    保留激活金色观感 + × 删除交互（本类为已选过滤 chip，故用金底金字而非中性 chip 底） */
-.cs2-tag-filter { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-chip); padding: 3px 9px; border-radius: var(--radius-pill); color: var(--gold-bright); background: rgba(172, 149, 99, 0.16); border: 1px solid var(--gold-line); cursor: pointer; }
+.cs2-tag-filter { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-chip); line-height: 1; padding: 2px 9px; border-radius: var(--radius-pill); color: var(--gold-bright); background: rgba(172, 149, 99, 0.16); border: 1px solid var(--gold-line); cursor: pointer; }
 .cs2-tag-filter:hover { background: rgba(172, 149, 99, 0.26); }
 .cs2-tag-filter-x { font-size: 12px; line-height: 1; color: var(--muted); }
 .cs2-tag-filter:hover .cs2-tag-filter-x { color: var(--danger); }
@@ -358,9 +358,9 @@
 
 /* ===== 基底/类别/物等：按钮点选 ===== */
 .cs2-btn-grid { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.cs2-pick-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
-.cs2-pick-btn:hover { border-color: var(--gold-line); color: var(--fg); }
-.cs2-pick-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
+/* 基底/变体/物等按钮改用全局 .chip 小标签（controls.css），与词缀库 .craft-base-btn 统一——
+   模板类名为 `chip cs2-pick-btn`；圆角/内边距/激活态取 chip 基类（.active 与 aria-pressed 同走金色）。
+   本文件不再自造度量，cs2-pick-btn 仅作定位与测试钩子（data-base/data-cat/data-ilvl）。 */
 /* 属性变体短名（力/敏/智…）：纯文本随按钮色（§27 修订：三色逐字实测噪点大、破坏金色纪律，已撤销着色） */
 .cs2-variant-short { font-size: 11px; margin-left: 1px; }
 

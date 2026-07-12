@@ -11,6 +11,7 @@ import {
   classRank,
   compareNumericName,
   parseGemTier,
+  parseGemTierStrict,
   parseReqLevel
 } from '@shared/itemsort'
 
@@ -88,6 +89,26 @@ describe('parseGemTier', () => {
       .sort((a, b) => parseGemTier(a.lines) - parseGemTier(b.lines) || compareNumericName(a.name, b.name))
       .map((g) => g.name)
     expect(sorted).toEqual(['Alpha Tier3', 'Zeta Tier3', 'Mid Tier14', 'No Key Skill'])
+  })
+})
+
+describe('parseGemTierStrict（技能库分组键：只认显式 Tier，不做等级回退）', () => {
+  it('含 Tier 行 → N', () => {
+    expect(parseGemTierStrict([propLine('Tier: 14')])).toBe(14)
+    expect(parseGemTierStrict([propLine('Minion, AoE'), propLine('Tier: 5')])).toBe(5)
+  })
+
+  it('只有 Requires: Level（血脉/精神类）→ 哨兵，不产生伪阶级组（与 parseGemTier 回退行为区分）', () => {
+    const lines = [reqLine('Requires: Level 65')]
+    expect(parseGemTierStrict(lines)).toBe(Number.MAX_SAFE_INTEGER)
+    expect(parseGemTier(lines)).toBe(65) // 排序键仍回退到等级（「其他」组内按等级升序）
+  })
+
+  it('两者皆无（装备赋予技）/ lines 缺省 → 哨兵', () => {
+    expect(parseGemTierStrict([propLine('Level: (1–20)')])).toBe(Number.MAX_SAFE_INTEGER)
+    expect(parseGemTierStrict([])).toBe(Number.MAX_SAFE_INTEGER)
+    expect(parseGemTierStrict()).toBe(Number.MAX_SAFE_INTEGER)
+    expect(parseGemTierStrict(undefined)).toBe(Number.MAX_SAFE_INTEGER)
   })
 })
 

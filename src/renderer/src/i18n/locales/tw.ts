@@ -236,6 +236,7 @@ const tw: Record<string, string> = {
   'skills.attr.int': '智慧',
   'skills.attr.spirit': '精神',
   'skills.attr.none': '其他',
+  'skills.tier': '第 {n} 階',
   'skills.kindAria': '類型過濾',
   'skills.kind.active': '技能寶石',
   'skills.kind.support': '輔助寶石',
