@@ -7,6 +7,10 @@
  * 悬浮弹出还原游戏内 tooltip：基础物品走白装 ItemTooltip，传奇走暗金 UniqueHoverTooltip。
  * 数据源 window.pot.gamefiles.itemDetails()（item_detail 表）+ uniqueDetails()（unique_detail 表）。纯浏览。
  *
+ * 组内排序（规则见 @shared/itemsort）：基础物品分类桶内按需求等级升序 → 显示名（numeric 感知，修 Tier 序）；
+ * 传奇分组桶内先按基底类型（映射回 poe2db 分类）的扁平分类 rank → 同类型内需求等级升序 → 显示名 numeric。
+ * 搜索态结果同规则（分类/分组分桶由后续 FLAT 序 filter 完成，桶内序即命中数组序）。
+ *
  * 交互决定（写明）：搜索为全局搜（跨全部大组），与技能库「搜索仍受分类限制」不同——物品分类多达 50+，
  * 全局搜更实用；因此搜索态下大组按钮/子分类 chip 不参与过滤。点击大组/子分类会顺带清空搜索框（退出搜索、
  * 回到该分类浏览），保证两套交互互不打架。author: wangjie
@@ -14,6 +18,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { ItemDetail, ItemDetails, UniqueEntries, UniqueEntry } from '@shared/gamefiles'
 import { ITEM_CLASS_GROUPS, ITEM_GROUP_ORDER } from '@shared/items'
+import {
+  FLAT_ITEM_CLASSES,
+  classRank,
+  compareNumericName,
+  parseReqLevel
+} from '@shared/itemsort'
 import { ItemTooltip } from '../components/poe-tooltip/ItemTooltip'
 import { UniqueHoverTooltip, uniqueDisplayName } from '../components/poe-tooltip/UniqueHoverTooltip'
 import { useT } from '../i18n'
@@ -46,9 +56,6 @@ type HoverState =
 
 /** 一条物品：slug + 详情。 */
 type Item = { slug: string; detail: ItemDetail }
-
-/** 扁平分类序（组序 × 组内序），供搜索结果分组遍历。 */
-const FLAT_CLASSES: string[] = ITEM_GROUP_ORDER.flatMap((g) => ITEM_CLASS_GROUPS[g])
 
 /** 物品三语显示名（按当前显示语言优先，回退英文名）。 */
 function itemName(detail: ItemDetail, lang: DisplayLang): string {
@@ -105,6 +112,14 @@ export function ItemsView(): JSX.Element {
     [uniques]
   )
 
+  // 传奇基底名 → poe2db 分类 slug 映射（detail.en.name → detail.cls，覆盖全部基础物品）。
+  // 供传奇分组桶按基底类型排序：u.base 是英文基底名，查此表得其分类再取 classRank。
+  const baseClsByName = useMemo(() => {
+    const m = new Map<string, string>()
+    for (const { detail } of items) m.set(detail.en.name, detail.cls)
+    return m
+  }, [items])
+
   // 各分类计数（供子分类 chip 计数 + 决定空分类隐藏）。
   const countByCls = useMemo(() => {
     const m = new Map<string, number>()
@@ -119,7 +134,7 @@ export function ItemsView(): JSX.Element {
     return m
   }, [uniqueItems])
 
-  // 基础物品按分类分桶并按当前语言显示名排序（供整组「全部」分组渲染与单分类平铺）。
+  // 基础物品按分类分桶，桶内按需求等级升序 → 显示名 numeric（供整组「全部」分组渲染与单分类平铺）。
   const baseByCls = useMemo(() => {
     const m = new Map<string, Item[]>()
     for (const it of items) {
@@ -128,11 +143,15 @@ export function ItemsView(): JSX.Element {
       else m.set(it.detail.cls, [it])
     }
     for (const arr of m.values())
-      arr.sort((a, b) => itemName(a.detail, lang).localeCompare(itemName(b.detail, lang)))
+      arr.sort(
+        (a, b) =>
+          parseReqLevel(a.detail.en.lines) - parseReqLevel(b.detail.en.lines) ||
+          compareNumericName(itemName(a.detail, lang), itemName(b.detail, lang))
+      )
     return m
   }, [items, lang])
 
-  // 传奇按分组分桶并按当前语言显示名排序。
+  // 传奇按分组分桶，桶内先按基底类型（映射回分类）rank → 同类型内需求等级升序 → 显示名 numeric。
   const uniqueByGrp = useMemo(() => {
     const m = new Map<string, UniqueEntry[]>()
     for (const u of uniqueItems) {
@@ -141,9 +160,14 @@ export function ItemsView(): JSX.Element {
       else m.set(u.grp, [u])
     }
     for (const arr of m.values())
-      arr.sort((a, b) => uniqueDisplayName(a, lang).localeCompare(uniqueDisplayName(b, lang)))
+      arr.sort(
+        (a, b) =>
+          classRank(baseClsByName.get(a.base ?? '')) - classRank(baseClsByName.get(b.base ?? '')) ||
+          parseReqLevel(a.en.lines) - parseReqLevel(b.en.lines) ||
+          compareNumericName(uniqueDisplayName(a, lang), uniqueDisplayName(b, lang))
+      )
     return m
-  }, [uniqueItems, lang])
+  }, [uniqueItems, lang, baseClsByName])
 
   /** 某大组的总条数（决定大组按钮是否显示；空组不出按钮）。 */
   const groupCount = (group: string): number =>
@@ -196,24 +220,35 @@ export function ItemsView(): JSX.Element {
   // 搜索命中集（全局跨组）：基础物品 + 传奇，各按当前语言显示名排序。
   const searchBase = useMemo(() => {
     if (!searching) return []
+    // 与 baseByCls 同规则：等级升序 → 显示名 numeric（分类分桶由 searchBaseGroups 的 FLAT 序 filter 完成）。
     return items
       .filter(({ detail }) => hit(detail))
-      .sort((a, b) => itemName(a.detail, lang).localeCompare(itemName(b.detail, lang)))
+      .sort(
+        (a, b) =>
+          parseReqLevel(a.detail.en.lines) - parseReqLevel(b.detail.en.lines) ||
+          compareNumericName(itemName(a.detail, lang), itemName(b.detail, lang))
+      )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items, searching, q, lang])
 
   const searchUnique = useMemo(() => {
     if (!searching) return []
+    // 与 uniqueByGrp 同规则：基底类型 rank → 等级升序 → 显示名 numeric（grp 分桶由 searchUniqueGroups filter 完成）。
     return uniqueItems
       .filter(hitUnique)
-      .sort((a, b) => uniqueDisplayName(a, lang).localeCompare(uniqueDisplayName(b, lang)))
+      .sort(
+        (a, b) =>
+          classRank(baseClsByName.get(a.base ?? '')) - classRank(baseClsByName.get(b.base ?? '')) ||
+          parseReqLevel(a.en.lines) - parseReqLevel(b.en.lines) ||
+          compareNumericName(uniqueDisplayName(a, lang), uniqueDisplayName(b, lang))
+      )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uniqueItems, searching, q, lang])
+  }, [uniqueItems, searching, q, lang, baseClsByName])
 
   // 搜索结果按分类分组（基础物品扁平分类序 + 传奇四分组，空组略过），供网格分组标题渲染。
   const searchBaseGroups = useMemo(() => {
     if (!searching) return null
-    return FLAT_CLASSES.map((cls) => ({
+    return FLAT_ITEM_CLASSES.map((cls) => ({
       cls,
       rows: searchBase.filter(({ detail }) => detail.cls === cls)
     })).filter((g) => g.rows.length > 0)

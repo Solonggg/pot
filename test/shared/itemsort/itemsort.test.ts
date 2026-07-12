@@ -1,0 +1,122 @@
+/**
+ * 物品库组内排序纯函数单测：覆盖 parseReqLevel（单/多 seg req 行、无 req、无 Level、缺省）、
+ * classRank（组内序/跨组序/兜底）、compareNumericName（Tier numeric 修复 + 普通字母序），
+ * 及一组迷你传奇条目按视图同款比较器链的组合排序（不同基底 cls 分开、同 cls 内低级在前、同级按名）。
+ * author: wangjie
+ */
+import { describe, it, expect } from 'vitest'
+import type { Line, UniqueEntry } from '@shared/gamefiles'
+import {
+  FLAT_ITEM_CLASSES,
+  classRank,
+  compareNumericName,
+  parseReqLevel
+} from '@shared/itemsort'
+
+/** 造一条 req 行（各段文本按传入拼装）。 */
+const reqLine = (...segs: string[]): Line => ({ k: 'req', s: segs.map((t) => ({ t })) })
+
+describe('parseReqLevel', () => {
+  it('标准单 seg req 行取 Level', () => {
+    expect(parseReqLevel([reqLine('Requires: Level 33, 60 Dex')])).toBe(33)
+  })
+
+  it('多 seg 拆分的 req 行 join 后仍取到 Level', () => {
+    expect(parseReqLevel([reqLine('Requires: ', 'Level 33', ', 60 Dex')])).toBe(33)
+  })
+
+  it('无 req 行 → 0', () => {
+    const lines: Line[] = [{ k: 'prop', s: [{ t: 'Physical Damage: 10' }] }]
+    expect(parseReqLevel(lines)).toBe(0)
+  })
+
+  it('req 行无 Level 字样（仅属性需求）→ 0', () => {
+    expect(parseReqLevel([reqLine('Requires: 60 Dex')])).toBe(0)
+  })
+
+  it('lines 缺省 → 0', () => {
+    expect(parseReqLevel()).toBe(0)
+    expect(parseReqLevel(undefined)).toBe(0)
+  })
+
+  it('只取首个 req 行', () => {
+    expect(parseReqLevel([reqLine('Requires: Level 5'), reqLine('Requires: Level 99')])).toBe(5)
+  })
+})
+
+describe('classRank', () => {
+  it('武器组首位 Claws 为 0', () => {
+    expect(classRank('Claws')).toBe(0)
+  })
+
+  it('武器组内序：Daggers 排在 Claws 之后', () => {
+    expect(classRank('Daggers')).toBeGreaterThan(classRank('Claws'))
+  })
+
+  it('跨组序：Rings（jewellery）排在 Bows（weapon）之后', () => {
+    expect(classRank('Rings')).toBeGreaterThan(classRank('Bows'))
+  })
+
+  it('undefined 与未知 slug → 末位 FLAT_ITEM_CLASSES.length', () => {
+    expect(classRank(undefined)).toBe(FLAT_ITEM_CLASSES.length)
+    expect(classRank('Nonexistent_Class')).toBe(FLAT_ITEM_CLASSES.length)
+  })
+})
+
+describe('compareNumericName', () => {
+  it('numeric 感知：Tier 2 排在 Tier 10 之前', () => {
+    expect(compareNumericName('Waystone (Tier 2)', 'Waystone (Tier 10)')).toBeLessThan(0)
+  })
+
+  it('普通字母序', () => {
+    expect(compareNumericName('Apple', 'Banana')).toBeLessThan(0)
+    expect(compareNumericName('Banana', 'Apple')).toBeGreaterThan(0)
+    expect(compareNumericName('Same', 'Same')).toBe(0)
+  })
+})
+
+describe('传奇组内比较器链（视图同款）', () => {
+  /** 迷你传奇条目：只需 base / en.lines / nameEn，其余字段占位。 */
+  const mkUnique = (nameEn: string, base: string, level: number): UniqueEntry => ({
+    nameEn,
+    grp: 'weapon',
+    base,
+    en: { lines: level > 0 ? [reqLine(`Requires: Level ${level}, 10 Str`)] : [] }
+  })
+
+  /** 基底名 → 分类映射（模拟视图内 baseClsByName）。 */
+  const baseCls = new Map<string, string>([
+    ['Cruel Claw', 'Claws'],
+    ['Fine Claw', 'Claws'],
+    ['Sharp Dagger', 'Daggers'],
+    ['Long Bow', 'Bows']
+  ])
+
+  /** 与 ItemsView.uniqueByGrp 完全一致的比较器链。 */
+  const cmp = (a: UniqueEntry, b: UniqueEntry): number =>
+    classRank(baseCls.get(a.base ?? '')) - classRank(baseCls.get(b.base ?? '')) ||
+    parseReqLevel(a.en.lines) - parseReqLevel(b.en.lines) ||
+    compareNumericName(a.nameEn, b.nameEn)
+
+  it('按基底类型 rank 分开 → 同类型内低级在前 → 同级按名', () => {
+    const entries = [
+      mkUnique('Bow Legend', 'Long Bow', 20), // Bows（rank 大）
+      mkUnique('Zebra Claw', 'Fine Claw', 5), // Claws L5，同级但名靠后
+      mkUnique('Alpha Claw', 'Fine Claw', 5), // Claws L5，同级名靠前
+      mkUnique('High Claw', 'Cruel Claw', 40), // Claws L40
+      mkUnique('Dagger One', 'Sharp Dagger', 10) // Daggers
+    ]
+    const sorted = [...entries].sort(cmp).map((u) => u.nameEn)
+    // Claws（L5 Alpha < L5 Zebra < L40 High）→ Daggers → Bows
+    expect(sorted).toEqual(['Alpha Claw', 'Zebra Claw', 'High Claw', 'Dagger One', 'Bow Legend'])
+  })
+
+  it('base 未知（映射缺失）的条目排到最后', () => {
+    const entries = [
+      mkUnique('Unknown Base Item', 'Mystery Base', 99),
+      mkUnique('Known Claw', 'Fine Claw', 1)
+    ]
+    const sorted = [...entries].sort(cmp).map((u) => u.nameEn)
+    expect(sorted).toEqual(['Known Claw', 'Unknown Base Item'])
+  })
+})
