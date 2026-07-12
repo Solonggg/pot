@@ -77,12 +77,79 @@ describe('deriveT1StatRanges', () => {
 })
 
 describe('wrapGold', () => {
-  it('rgb 语法（P1 实测支持）', () => {
-    const { r, g, b } = GOLD_RGB
-    expect(wrapGold('魔镜', true)).toBe(`<rgb(${r},${g},${b})>{魔镜}`)
+  const { r, g, b } = GOLD_RGB
+  const OPEN = `<rgb(${r},${g},${b})>{`
+
+  /** 剥除所有 <rgb(...)>{...} 标记，还原原文本。 */
+  function stripGold(marked: string): string {
+    return marked.replace(/<rgb\(\d+,\d+,\d+\)>\{([^{}]*)\}/g, '$1')
+  }
+
+  /** 取出所有 <rgb(...)>{...} 标记体，供“体内无花括号”断言。 */
+  function markupBodies(marked: string): string[] {
+    return [...marked.matchAll(/<rgb\(\d+,\d+,\d+\)>\{([^{}]*)\}/g)].map((m) => m[1])
+  }
+
+  it('纯文本整段染色（行为不变）', () => {
+    expect(wrapGold('魔镜', true)).toBe(`${OPEN}魔镜}`)
   })
   it('降级星标', () => {
     expect(wrapGold('魔镜', false)).toBe('★魔镜')
+  })
+  it('中段占位符切段染色：附加{0}至{1}物理傷害', () => {
+    expect(wrapGold('附加{0}至{1}物理傷害', true)).toBe(
+      `${OPEN}附加}{0}${OPEN}至}{1}${OPEN}物理傷害}`
+    )
+  })
+  it('开头占位符 + 冒号格式：{0:+d}%暴擊率', () => {
+    expect(wrapGold('{0:+d}%暴擊率', true)).toBe(`{0:+d}${OPEN}%暴擊率}`)
+  })
+  it('末尾占位符不产出空标记：傷害{0}', () => {
+    expect(wrapGold('傷害{0}', true)).toBe(`${OPEN}傷害}{0}`)
+  })
+  it('连续占位符不产出空标记：{0}{1}', () => {
+    expect(wrapGold('{0}{1}', true)).toBe('{0}{1}')
+  })
+  it('纯占位符：{0}', () => {
+    expect(wrapGold('{0}', true)).toBe('{0}')
+  })
+  it('空文本不产出空标记', () => {
+    expect(wrapGold('', true)).toBe('')
+  })
+  it('方括号替换 token 保留在标记体内：[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', () => {
+    expect(wrapGold('[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', true)).toBe(
+      `${OPEN}[Attack|攻擊]附加}{0}${OPEN}至}{1}${OPEN}[Fire|火焰]傷害}`
+    )
+  })
+
+  it('性质：剥除标记后逐字等于原文本', () => {
+    for (const text of [
+      '魔镜',
+      '附加{0}至{1}物理傷害',
+      '{0:+d}%暴擊率',
+      '傷害{0}',
+      '{0}{1}',
+      '{0}',
+      '',
+      '[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害'
+    ]) {
+      expect(stripGold(wrapGold(text, true))).toBe(text)
+    }
+  })
+  it('性质：每个 rgb 标记体内不含花括号', () => {
+    for (const text of [
+      '附加{0}至{1}物理傷害',
+      '{0:+d}%暴擊率',
+      '傷害{0}',
+      '[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害'
+    ]) {
+      const marked = wrapGold(text, true)
+      for (const body of markupBodies(marked)) {
+        expect(body).not.toMatch(/[{}]/)
+      }
+      // 不残留空标记
+      expect(marked).not.toContain(`${OPEN}}`)
+    }
   })
 })
 

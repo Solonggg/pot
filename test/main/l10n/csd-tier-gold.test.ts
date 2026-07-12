@@ -28,7 +28,7 @@ describe('injectTierGoldText', () => {
 
     expect(result.injected).toBe(1)
     expect(result.text).toContain(
-      '\t2\r\n\t\t43|55 61|68 "<rgb(170,158,120)>{[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害}"\r\n' +
+      '\t2\r\n\t\t43|55 61|68 "<rgb(170,158,120)>{[Attack|攻擊]附加}{0}<rgb(170,158,120)>{至}{1}<rgb(170,158,120)>{[Fire|火焰]傷害}"\r\n' +
       '\t\t# # "[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"'
     )
     expect(result.text).not.toContain('<rgb(170,158,120)>{[Attack|攻击]')
@@ -52,7 +52,7 @@ describe('injectTierGoldText', () => {
       ''
     ].join('\n')
     const result = injectTierGoldText(content, [FIRE_T1], true)
-    expect(result.text).toContain('\t\t61|68 "<rgb(170,158,120)>{最大火焰{0}}"')
+    expect(result.text).toContain('\t\t61|68 "<rgb(170,158,120)>{最大火焰}{0}"')
   })
 
   it('重复 stat 按出现顺序消费各自区间', () => {
@@ -70,7 +70,7 @@ describe('injectTierGoldText', () => {
       ranges: [{ min: 10, max: 20 }, { min: 30, max: 40 }]
     }
     expect(injectTierGoldText(content, [candidate], true).text).toContain(
-      '\t\t10|20 30|40 "<rgb(170,158,120)>{区间{0}至{1}}"'
+      '\t\t10|20 30|40 "<rgb(170,158,120)>{区间}{0}<rgb(170,158,120)>{至}{1}"'
     )
   })
 

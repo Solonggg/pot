@@ -39,11 +39,37 @@ export const MODS_COLS = {
 /** 游戏通货金（rgb），符合金色纪律。 */
 export const GOLD_RGB = { r: 170, g: 158, b: 120 } as const
 
-/** 用 P1 实测语法给文本包金色标记。 */
+/** 匹配格式占位符：{0}、{1}、{0:+d}、{0} 中的 {0} 等，正文不含花括号。 */
+const PLACEHOLDER_RE = /\{[^{}]*\}/g
+
+/**
+ * 用 P1 实测语法给文本包金色标记。
+ *
+ * 游戏富文本标记 `<rgb(R,G,B)>{正文}` 的正文分隔符也是 `{}`，且解析器是朴素的
+ * “首 `{` 与其后第一个 `}` 配对”（不可嵌套、不感知占位符）。若把含格式占位符
+ * `{0}` `{0:+d}` 的整句直接包进标记体，占位符边界会被标记的 `}` 破坏，游戏内报
+ * STRING FORMAT ERROR。故 markGold 时按占位符切段染色：普通文本段各自入标记，
+ * 占位符段原样留在标记外。
+ *
+ * 不变式：
+ *   1. 每个 `<rgb(...)>` 标记体内不含任何 `{` 或 `}`；
+ *   2. 剥除所有 `<rgb(...)>{...}` 标记还原后逐字等于原文本；
+ *   3. 不产出空标记 `<rgb(...)>{}`（占位符开头/结尾、连续占位符、空文本均满足）。
+ */
 export function wrapGold(text: string, markGold: boolean): string {
   if (!markGold) return `★${text}` // 降级：纯文本星标
   const { r, g, b } = GOLD_RGB
-  return `<rgb(${r},${g},${b})>{${text}}`
+  const open = `<rgb(${r},${g},${b})>{`
+  let out = ''
+  let last = 0
+  PLACEHOLDER_RE.lastIndex = 0
+  for (let m = PLACEHOLDER_RE.exec(text); m !== null; m = PLACEHOLDER_RE.exec(text)) {
+    if (m.index > last) out += `${open}${text.slice(last, m.index)}}` // 占位符前的普通文本段染色
+    out += m[0] // 占位符原样留在标记外
+    last = m.index + m[0].length
+  }
+  if (last < text.length) out += `${open}${text.slice(last)}}` // 末尾普通文本段染色
+  return out
 }
 
 /** 分组键：Domain|Gen|排序后的家族 id。 */
