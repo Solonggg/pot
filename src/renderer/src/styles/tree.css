@@ -11,6 +11,10 @@
   gap: 14px;
   align-items: stretch;
 }
+/* 收起态：右栏不渲染，画布占满整行。 */
+.tree-layout--full {
+  grid-template-columns: minmax(0, 1fr);
+}
 .tree-layout > .tree-side {
   order: 2;
 }
@@ -21,8 +25,15 @@
   min-height: 0;
   overflow-y: auto;
 }
-.tree-layout > .tree-graph {
+.tree-layout > .tree-graph,
+.tree-layout > .tree-graph-slot {
   order: 1;
+}
+/* 画布槽：承载 TreeGraph（.tree-graph 高 100%）+ 绝对定位的收起切换钮。 */
+.tree-graph-slot {
+  position: relative;
+  min-height: 0;
+  height: 100%;
 }
 
 /* ---- 画布（游戏观感区）---- */
@@ -45,6 +56,21 @@
 }
 .tree-canvas:active {
   cursor: grabbing;
+}
+/* 收起/展开切换钮：app 风格小方钮（.btn.small），z-index 10 低于 skill-popup(20)。 */
+.tree-side-toggle {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 10;
+  width: 28px;
+  min-width: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
 }
 
 /* ---- 节点 tooltip：官方 SkillPopup 还原（renderer-spec §7，金色纪律例外：游戏原色区）----
@@ -141,27 +167,8 @@
   color: var(--muted);
   letter-spacing: 0.03em;
 }
-/* ---- 官方化控件面板（.tree-controls）：黑底 + 上花纹 + 底纹按钮区 ---- */
-.tree-controls {
-  position: relative;
-  gap: 12px;
-  padding-top: 24px;
-  border-color: var(--gold-line);
-  background: rgba(6, 5, 4, 0.92);
-}
-/* 顶部花纹：controls-decoration-top 2x 缩 50%（contain 自适配右栏宽度）。 */
-.tree-controls::before {
-  content: '';
-  position: absolute;
-  left: 10px;
-  right: 10px;
-  top: 4px;
-  height: 16px;
-  background: url('pot-icon://r/ui-kit/controls-decoration-top-2x.webp') center top / contain no-repeat;
-  pointer-events: none;
-}
 
-/* ---- 点数头（官方观感：标签 Cinzel 次金、数值大字右对齐）---- */
+/* ---- 点数头（app 风格：标签次金、数值适度层次，走 tokens 变量）---- */
 .tree-points-head {
   display: flex;
   flex-direction: column;
@@ -176,14 +183,12 @@
   gap: 12px;
 }
 .tree-point-label {
-  font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 12px;
   color: var(--fg-2);
   letter-spacing: 0.03em;
 }
 .tree-point-value {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 15px;
   line-height: 1;
   color: var(--fg);
 }
@@ -195,36 +200,10 @@
   color: var(--warn);
 }
 
-/* ---- 搜索框：官方 skilltree 搜索用 select-bg 皮肤 ---- */
-.tree-search {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 3rem;
-  padding: 0 1rem;
-  border: none;
-  border-radius: 0;
-  background: url('pot-icon://r/ui-kit/select-bg.webp') center / 100% 100% no-repeat;
-  color: var(--fg);
-  font-family: var(--font-body);
-  font-size: 1rem;
-}
-.tree-search::placeholder {
-  color: var(--faint);
-}
-.tree-search:focus {
-  outline: none;
-  color: var(--fg);
-}
-.tree-search:focus-visible {
-  box-shadow: 0 0 0 2px rgba(172, 149, 99, 0.5);
-}
-
-/* ---- 按钮区：controls-background-bottom 底纹 + 居中重置钮 ---- */
-.tree-controls-buttons {
+/* ---- 操作按钮区（app 风格，重置左对齐）---- */
+.tree-actions {
   display: flex;
-  justify-content: center;
-  padding: 12px 6px 6px;
-  background: url('pot-icon://r/ui-kit/controls-background-bottom-2x.webp') center bottom / contain no-repeat;
+  gap: 8px;
 }
 .tree-summary {
   min-height: 0;

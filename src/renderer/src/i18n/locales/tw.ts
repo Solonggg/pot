@@ -68,6 +68,8 @@ const tw: Record<string, string> = {
   'tree.statsSummary': '已選詞綴',
   'tree.none': '暫無',
   'tree.hint': '滾輪縮放，拖曳平移；點擊節點加點/取消，自動補最短路徑。',
+  'tree.sideCollapse': '收起面板',
+  'tree.sideExpand': '展開面板',
   'tree.loading': '載入樹資料…',
   'tree.empty': '暫無樹資料（請先執行資料同步）。',
   'market.group.type_filters': '物品類別與稀有度',

@@ -79,6 +79,8 @@ const cn: Record<string, string> = {
   'tree.statsSummary': '已选词缀',
   'tree.none': '暂无',
   'tree.hint': '滚轮缩放，拖拽平移；点击节点加点/取消，自动补最短路径。',
+  'tree.sideCollapse': '收起面板',
+  'tree.sideExpand': '展开面板',
   'tree.loading': '加载树数据…',
   'tree.empty': '暂无树数据（请先运行数据同步）。',
 

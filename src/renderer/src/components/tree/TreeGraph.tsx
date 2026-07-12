@@ -189,21 +189,35 @@ export function TreeGraph({
     () => baseHashes(model, { tree, classIndex, ascId }),
     [model, tree, classIndex, ascId]
   )
-  const isVisible = useMemo(() => {
-    return (id: string): boolean => {
-      const n = nodes[id]
-      if (!n) return false
-      if (n.kind === 'root') return false
-      if (n.ascendancy) return tree === 'passive' && n.ascendancy === ascId
-      return true
-    }
-  }, [nodes, tree, ascId])
-  const visibleIds = useMemo(() => Object.keys(nodes).filter(isVisible), [nodes, isVisible])
   const allocated = useMemo(() => {
     const s = new Set(base)
     for (const id of selected) s.add(id)
     return s
   }, [base, selected])
+  // 可见性（renderer-spec 实现要点）：
+  //  - root 恒隐；atlas 只隐 root（mastery 作节点保留旧行为）；
+  //  - passive：mastery（改由特效层单独绘制）与 mco（isMultipleChoiceOption，官网 skipPath）不作节点；
+  //    升华节点仅当前升华可见；unlock 隐藏路径——ascendancy 存在须 ===ascId，nodes 存在须全部已分配。
+  const isVisible = useMemo(() => {
+    return (id: string): boolean => {
+      const n = nodes[id]
+      if (!n || n.kind === 'root') return false
+      if (tree !== 'passive') return true
+      if (n.kind === 'mastery' || n.mco) return false
+      if (n.ascendancy && n.ascendancy !== ascId) return false
+      if (n.unlock) {
+        if (n.unlock.ascendancy && n.unlock.ascendancy !== ascId) return false
+        if (n.unlock.nodes && !n.unlock.nodes.every((p) => allocated.has(p))) return false
+      }
+      return true
+    }
+  }, [nodes, tree, ascId, allocated])
+  const visibleIds = useMemo(() => Object.keys(nodes).filter(isVisible), [nodes, isVisible])
+  // mastery 特效独立遍历列表（当前树全部 mastery 节点 id；atlas 亦含，无 masteryEffect/token 命中则不绘制）。
+  const masteryIds = useMemo(
+    () => Object.keys(nodes).filter((id) => nodes[id].kind === 'mastery'),
+    [nodes]
+  )
   const reachable = useMemo(() => reachableSet(model, allocated), [model, allocated])
   const hits = useMemo(() => {
     const q = (query ?? '').trim()
@@ -216,14 +230,48 @@ export function TreeGraph({
   // 中心图像场景字段（passive）。
   const centerFields = useMemo(() => {
     if (tree !== 'passive' || classIndex === undefined) return {}
-    const en = payload.classes[classIndex]?.name?.en
+    const cls = payload.classes[classIndex]
+    const en = cls?.name?.en
     return {
       showCenter: true,
       classArtAsset: classBgAsset,
       classArtFrame: classArtKey(en, ascArtIndex(ascId)) ?? undefined,
+      classArtOffsetX: cls?.artOffsetX,
+      classArtOffsetY: cls?.artOffsetY,
       classAngle: classHighlightAngle(en)
     }
   }, [tree, classIndex, ascId, payload, classBgAsset])
+
+  // 当前升华条目（renderer-spec §6.2）：供平移锚点 / flavour 文本。
+  const curAsc = useMemo(() => {
+    if (tree !== 'passive' || classIndex === undefined || !ascId) return undefined
+    return payload.classes[classIndex]?.ascendancies?.find((a) => a.id === ascId)
+  }, [tree, classIndex, ascId, payload])
+
+  // 升华子树世界平移（renderer-spec §6.2 实现要点）：把升华起点平移到 (-offsetX,-offsetY)，
+  // 整棵升华随之搬进中心圆盘。offset 缺省（旧库）→ dx=dy=0 回退原位。
+  const ascShift = useMemo(() => {
+    if (!ascId) return undefined
+    const ids = new Set<string>()
+    for (const [id, n] of Object.entries(nodes)) if (n.ascendancy === ascId) ids.add(id)
+    if (!ids.size) return undefined
+    let dx = 0
+    let dy = 0
+    const startId = model.ascStart.get(ascId)
+    const start = startId ? nodes[startId] : undefined
+    if (curAsc?.offsetX != null && curAsc.offsetY != null && start) {
+      dx = -curAsc.offsetX - start.x
+      dy = -curAsc.offsetY - start.y
+    }
+    return { ids, dx, dy }
+  }, [ascId, nodes, model, curAsc])
+
+  // 升华 flavour 文本场景字段。
+  const ascFlavour = useMemo(() => {
+    const f = curAsc?.flavour
+    if (!f?.text) return undefined
+    return { text: f.text, colour: f.colour, rect: f.rect }
+  }, [curAsc])
 
   // ---- 视口 ----
   const wrapRef = useRef<HTMLDivElement>(null)
@@ -305,6 +353,9 @@ export function TreeGraph({
         hits,
         isVisible,
         visibleIds,
+        masteryIds,
+        ascShift,
+        ascFlavour,
         hoverPath,
         ...centerFields,
         skillsSheet: sheets['skills'],
@@ -328,6 +379,9 @@ export function TreeGraph({
     hits,
     isVisible,
     visibleIds,
+    masteryIds,
+    ascShift,
+    ascFlavour,
     hoverPath,
     centerFields,
     classBgAsset,
@@ -379,8 +433,14 @@ export function TreeGraph({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tree, classIndex, model])
 
+  // 切升华：居中到升华子树平移后的位置。offset 存在 → 居中 (-offsetX,-offsetY)（中心圆盘内）；
+  // 缺省 → 回退居中升华起点原坐标（renderer-spec §6.2 实现要点）。
   useEffect(() => {
     if (tree !== 'passive' || !ascId) return
+    if (curAsc?.offsetX != null && curAsc.offsetY != null) {
+      centerOn(-curAsc.offsetX, -curAsc.offsetY, 0.3835)
+      return
+    }
     const sId = model.ascStart.get(ascId)
     const n = sId ? nodes[sId] : undefined
     if (n) centerOn(n.x, n.y, 0.3835)
@@ -433,7 +493,11 @@ export function TreeGraph({
     if (!d || d.moved) return
     const rect = canvasRef.current?.getBoundingClientRect()
     if (!rect) return
-    const id = pickNode(e.clientX - rect.left, e.clientY - rect.top, vpRef.current, { payload, visibleIds })
+    const id = pickNode(e.clientX - rect.left, e.clientY - rect.top, vpRef.current, {
+      payload,
+      visibleIds,
+      ascShift
+    })
     if (id) handleNodeClick(id)
   }
 
@@ -464,7 +528,7 @@ export function TreeGraph({
     if (!rect) return
     const lx = e.clientX - rect.left
     const ly = e.clientY - rect.top
-    const id = pickNode(lx, ly, vpRef.current, { payload, visibleIds })
+    const id = pickNode(lx, ly, vpRef.current, { payload, visibleIds, ascShift })
     if (id && nodes[id]) setHover({ id, sx: lx, sy: ly })
     else if (hover) setHover(null)
   }

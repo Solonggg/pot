@@ -12,7 +12,9 @@ import {
   removeBrokenHashes,
   reachableSet,
   isClickable,
-  isPassable
+  isPassable,
+  shouldSkipEdge,
+  connectKey
 } from '../../../src/renderer/src/components/tree/model'
 
 /** 合成链：s(classStart,idx0) - n1 - n2 - n3(notable)，n2 另挂 mastery m。 */
@@ -76,10 +78,10 @@ describe('tree model', () => {
     expect(baseHashes(model, { tree: 'passive', classIndex: 0 })).toEqual(new Set(['s']))
   })
 
-  it('可点 / 可通行判定', () => {
+  it('可点 / 可通行判定（mastery 官网不可点，renderer-spec §4/§8）', () => {
     const n = makePayload().nodes
     expect(isClickable(n.s)).toBe(false) // classStart 不可点
-    expect(isClickable(n.m)).toBe(true) // mastery 可作端点
+    expect(isClickable(n.m)).toBe(false) // mastery 不可点（官网不渲染图标/不可 hover）
     expect(isPassable(n.m)).toBe(false) // mastery 不可通行
     expect(isClickable(n.n3)).toBe(true)
     expect(isPassable(n.n2)).toBe(true)
@@ -91,9 +93,9 @@ describe('tree model', () => {
     expect(path[0]).toBe('n3') // target 在首
   })
 
-  it('mastery 可作端点：已连到 n2 后点 m 即单步', () => {
+  it('mastery 不可作路径终点：点 m 无路（不可点 → 最短路径空）', () => {
     const path = shortestPath(model, 'm', new Set(['s', 'n1', 'n2', 'n3']))
-    expect(path).toEqual(['m'])
+    expect(path).toEqual([])
   })
 
   it('断链清理：取消 n1 后 n2/n3 因断链被剔除', () => {
@@ -108,5 +110,41 @@ describe('tree model', () => {
 
   it('可达集：起点邻接的可点未分配节点', () => {
     expect(reachableSet(model, new Set(['s']))).toEqual(new Set(['n1']))
+  })
+
+  it('连线跳过规则不影响 inOut 拓扑（classStart 边不绘制但邻接完整）', () => {
+    // s(classStart)→n1：from 为 classStart → 绘制跳过；但 inOut 双向仍在。
+    expect(model.edgeGeom.has(connectKey('s', 'n1'))).toBe(false)
+    expect(model.inOut.get('s')).toContain('n1')
+    expect(model.inOut.get('n1')).toContain('s')
+    // n2→m：mastery 端不产生几何，但邻接仍在（供加点算法）。
+    expect(model.edgeGeom.has(connectKey('n2', 'm'))).toBe(false)
+    expect(model.inOut.get('n2')).toContain('m')
+    // 常规边 n1↔n2 / n2↔n3 有几何。
+    expect(model.edgeGeom.has(connectKey('n1', 'n2'))).toBe(true)
+    expect(model.edgeGeom.has(connectKey('n2', 'n3'))).toBe(true)
+  })
+})
+
+describe('shouldSkipEdge（renderer-spec §3.1）', () => {
+  const mk = (p: Partial<TreeNode> & Pick<TreeNode, 'kind'>): TreeNode => node(p)
+  it('from 为 classStart → 跳过', () => {
+    expect(shouldSkipEdge(mk({ kind: 'classStart' }), mk({ kind: 'normal' }))).toBe(true)
+  })
+  it('to 为 classStart / ascendancyStart → 跳过', () => {
+    expect(shouldSkipEdge(mk({ kind: 'normal' }), mk({ kind: 'classStart' }))).toBe(true)
+    expect(shouldSkipEdge(mk({ kind: 'normal' }), mk({ kind: 'ascendancyStart' }))).toBe(true)
+  })
+  it('to 为 blighted → 跳过', () => {
+    expect(shouldSkipEdge(mk({ kind: 'normal' }), mk({ kind: 'notable', blighted: true }))).toBe(true)
+  })
+  it('任一端 mco / hideConn → 跳过', () => {
+    expect(shouldSkipEdge(mk({ kind: 'normal', mco: true }), mk({ kind: 'normal' }))).toBe(true)
+    expect(shouldSkipEdge(mk({ kind: 'normal' }), mk({ kind: 'normal', mco: true }))).toBe(true)
+    expect(shouldSkipEdge(mk({ kind: 'normal', hideConn: true }), mk({ kind: 'normal' }))).toBe(true)
+    expect(shouldSkipEdge(mk({ kind: 'normal' }), mk({ kind: 'normal', hideConn: true }))).toBe(true)
+  })
+  it('常规两端 → 不跳过', () => {
+    expect(shouldSkipEdge(mk({ kind: 'normal' }), mk({ kind: 'notable' }))).toBe(false)
   })
 })

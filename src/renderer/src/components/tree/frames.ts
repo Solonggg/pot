@@ -66,6 +66,8 @@ export function frameKey(node: TreeNode, state: FrameState): string | null {
 
   if (node.kind === 'keystone') return `frame:KeystoneFrame${suf}`
   if (node.kind === 'jewel') return `frame:JewelFrame${suf}`
+  // 污秽 notable 专用边框帧（renderer-spec §4.2；frame 图集含 BlightedNotableFrame{态}）。
+  if (node.blighted && node.kind === 'notable') return `frame:BlightedNotableFrame${suf}`
   if (node.kind === 'notable')
     return asc ? `frame:AscendancyFrameNotable${suf2}` : `frame:NotableFrame${suf}`
   if (node.kind === 'normal') {
@@ -114,6 +116,24 @@ export function masteryEffectKey(iconPath: string | undefined, avail: string[]):
   }
   if (!best) return null
   return `masteryEffectActive:Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/Mastery${best}Pattern.png`
+}
+
+/**
+ * mastery 特效图集键解析（renderer-spec §8 + 实现要点 10）：
+ * 优先精确键 `masteryEffectActive:${node.masteryEffect}`（管线 368/368 全覆盖）——帧存在即用；
+ * 缺字段 / 帧不存在时回退 masteryEffectKey 主题词模糊匹配。均无命中返回 null（调用方不叠特效）。
+ * @param sheetHasKey 判定图集是否含该帧键（注入便于纯函数单测）。
+ */
+export function resolveMasteryEffectKey(
+  node: Pick<TreeNode, 'masteryEffect' | 'iconPath'>,
+  sheetHasKey: (key: string) => boolean,
+  avail: string[]
+): string | null {
+  if (node.masteryEffect) {
+    const exact = `masteryEffectActive:${node.masteryEffect}`
+    if (sheetHasKey(exact)) return exact
+  }
+  return masteryEffectKey(node.iconPath, avail)
 }
 
 /** 职业英文名 → 图集键前缀首字母大写形（Monk/Witch…）。 */

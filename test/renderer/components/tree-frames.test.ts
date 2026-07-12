@@ -9,6 +9,7 @@ import {
   backingKey,
   getNodeRadius,
   masteryEffectKey,
+  resolveMasteryEffectKey,
   classArtKey,
   ascArtIndex,
   classHighlightAngle,
@@ -72,6 +73,20 @@ describe('frames.frameKey', () => {
     expect(frameKey(n({ kind: 'root' }), 'un')).toBeNull()
   })
 
+  it('污秽 notable 走 BlightedNotableFrame（renderer-spec §4.2）', () => {
+    expect(frameKey(n({ kind: 'notable', blighted: true }), 'un')).toBe(
+      'frame:BlightedNotableFrameUnallocated'
+    )
+    expect(frameKey(n({ kind: 'notable', blighted: true }), 'can')).toBe(
+      'frame:BlightedNotableFrameCanAllocate'
+    )
+    expect(frameKey(n({ kind: 'notable', blighted: true }), 'alloc')).toBe(
+      'frame:BlightedNotableFrameAllocated'
+    )
+    // 污秽 jewel 不走 Blighted（图集仅 notable 系），回退 JewelFrame。
+    expect(frameKey(n({ kind: 'jewel', blighted: true }), 'un')).toBe('frame:JewelFrameUnallocated')
+  })
+
   it('Druid Oracle（Druid1）走 Oracle 系框', () => {
     expect(frameKey(n({ kind: 'notable', ascendancy: 'Druid1' }), 'un')).toBe(
       'frame:OracleFrameNotableUnallocated'
@@ -113,6 +128,35 @@ describe('frames.masteryEffectKey', () => {
   it('无命中 / 无 iconPath → null', () => {
     expect(masteryEffectKey('Art/2DArt/SkillIcons/passives/Unknownzzz.png', avail)).toBeNull()
     expect(masteryEffectKey(undefined, avail)).toBeNull()
+  })
+})
+
+describe('frames.resolveMasteryEffectKey（精确键优先 / 回退，renderer-spec §8）', () => {
+  const avail = ['Lightning', 'Poison']
+  const exact = 'Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern.png'
+  it('masteryEffect 精确键存在于图集 → 直接用', () => {
+    const key = resolveMasteryEffectKey(
+      { masteryEffect: exact, iconPath: 'Art/2DArt/SkillIcons/passives/MasteryPoison.png' },
+      (k) => k === `masteryEffectActive:${exact}`,
+      avail
+    )
+    expect(key).toBe(`masteryEffectActive:${exact}`)
+  })
+  it('精确键不在图集 → 回退 iconPath 模糊匹配', () => {
+    const key = resolveMasteryEffectKey(
+      { masteryEffect: exact, iconPath: 'Art/2DArt/SkillIcons/passives/MasteryPoison.png' },
+      () => false, // 图集无任何键
+      avail
+    )
+    expect(key).toContain('MasteryPoisonPattern.png')
+  })
+  it('无 masteryEffect 字段 → 走 iconPath 模糊匹配', () => {
+    const key = resolveMasteryEffectKey(
+      { iconPath: 'Art/2DArt/SkillIcons/passives/MasteryLightning.png' },
+      () => false,
+      avail
+    )
+    expect(key).toContain('MasteryLightningPattern.png')
   })
 })
 

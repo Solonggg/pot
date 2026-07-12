@@ -124,11 +124,17 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 
 **缩放约定**：控件尺寸一律 rem，根字号即整体缩放锚点；九宫格 `border-image` 天然支持任意缩放。
 
-**使用范围（仅树页）**：全局基类换肤（`.btn`/`.input`/`select` 反皮）经用户实测**否决并已回滚**——
-密集表单场景下官网皮观感差；`market.css` `.btn`/`.input` 与 `tokens.css` select 保持原细金线样式，
-全应用推广不做。poe2-ui 套件当前仅树页右栏使用：点数头/下拉/搜索/重置钮官方化（`tree.css`
-`.tree-controls`：黑底 + controls-decoration-top 花纹 + controls-background-bottom 底纹）。
-其他视图欲引入须先实拍评审。
+**使用范围（当前无页引用，2026-07-12 决策）**：官网皮肤先经全局基类换肤被否决回滚，后树页右栏
+官方化（`.tree-controls` 黑底花纹 + `.poe2-select` + `.poe2-btn` + `.tree-search` select-bg 皮）也经
+用户实测**否决**——树页右栏现回归 app 组件风格：右栏单卡 `.settings-card.tree-card`，职业/升华用
+默认 `.ui-select`（`components/Select.tsx` 不传 `poe2-select`）、搜索用 `.input`、重置用 `.btn`，点数头
+走 tokens 变量适度层次；并支持收起（`.tree-side-toggle` 切换钮定位画布右上角，`.tree-layout--full`
+单列占满）。官方化观感仅保留**画布**（暗底金线 + 群组/职业底图/纹理连线）与 **skill-popup tooltip**
+（`.skill-popup` 头牌九宫格素材，金色纪律例外区）。
+
+因此 `poe2-btn`/`poe2-select`/`poe2-select-label`/`poe2-input` 全仓已无任何页面引用；`poe2-ui.css`
+文件**予以保留**（仍在 `bootstrap.tsx` 全局 import，仅规则空转，`resources/fx-assets/ui-kit/` 素材与
+`pipeline/fetch-ui-assets` 亦保留），备后续游戏还原区复用；其他视图欲重新引入须先实拍评审。
 
 **职业下拉修正**（`components/tree/classFilter.ts`）：payload.classes 12 项含 4 个 PoE1 遗留占位
 （Marauder/Duelist/Shadow/Templar，无 `background-<slug>` 底图）；下拉只列 8 个真 PoE2 职业（按

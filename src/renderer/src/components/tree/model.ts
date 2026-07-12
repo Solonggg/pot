@@ -34,16 +34,40 @@ export function connectKey(a: string, b: string): string {
   return a < b ? `${a}|${b}` : `${b}|${a}`
 }
 
-/** 节点可点击：有 skill、非升华起点、非职业起点（root 无 skill 亦不可点）。 */
+/**
+ * 节点可点击：有 skill、非升华起点、非职业起点、非专精（root 无 skill 亦不可点）。
+ * 官网 mastery 不可点/不可 hover（renderer-spec §4/§8）——排除后连带 hover/点击/最短路径终点天然失效。
+ */
 export function isClickable(n: TreeNode | undefined): boolean {
   if (!n) return false
-  return !!n.skill && n.kind !== 'ascendancyStart' && n.classStartIndex === undefined
+  return (
+    !!n.skill &&
+    n.kind !== 'ascendancyStart' &&
+    n.kind !== 'mastery' &&
+    n.classStartIndex === undefined
+  )
 }
 
-/** 节点可通行（可作路径中转）：在可点击基础上再排除专精（mastery 只能作端点，不作通行）。 */
+/** 节点可通行（可作路径中转）：等同可点击（mastery 已在 isClickable 排除，保留语义显式）。 */
 export function isPassable(n: TreeNode | undefined): boolean {
   if (!n) return false
   return isClickable(n) && n.kind !== 'mastery'
+}
+
+/**
+ * 连线绘制跳过规则（renderer-spec §3.1，按数据单向 out 方向 from→to）：
+ *  - from 为职业起点（classStart）→ 跳过（起点视觉由中心圆盘承担，不画放射线）；
+ *  - to 为职业起点 / 升华起点 / 污秽（blighted）节点 → 跳过；
+ *  - 任一端为多选项（mco）或隐藏连线（hideConn）节点 → 跳过。
+ * 仅影响绘制几何（edgeGeom），不影响 inOut 邻接拓扑（加点算法仍从起点邻接出发）。
+ */
+export function shouldSkipEdge(from: TreeNode, to: TreeNode): boolean {
+  if (from.kind === 'classStart') return true
+  if (to.kind === 'classStart' || to.kind === 'ascendancyStart') return true
+  if (to.blighted) return true
+  if (from.mco || to.mco) return true
+  if (from.hideConn || to.hideConn) return true
+  return false
 }
 
 /**
@@ -95,16 +119,19 @@ export function buildModel(payload: TreePayload): TreeModel {
   for (const [id, node] of Object.entries(payload.nodes)) {
     for (const e of node.out) {
       const tid = e.id
-      if (!payload.nodes[tid]) continue
+      const to = payload.nodes[tid]
+      if (!to) continue
+      // 拓扑：inOut 无条件双向登记（加点算法依赖完整邻接，不受绘制跳过影响）。
       add(id, tid)
       add(tid, id)
       const key = connectKey(id, tid)
-      if (!edgeGeom.has(key)) {
-        const g = buildEdgeGeom(node, payload.nodes[tid], e.orbit, payload)
-        if (g) {
-          edgeGeom.set(key, g)
-          edgePair.set(key, [id, tid])
-        }
+      // 绘制几何：已由反向边登记则不重算；命中跳过规则的有向边不产生几何。
+      if (edgeGeom.has(key)) continue
+      if (shouldSkipEdge(node, to)) continue
+      const g = buildEdgeGeom(node, to, e.orbit, payload)
+      if (g) {
+        edgeGeom.set(key, g)
+        edgePair.set(key, [id, tid])
       }
     }
   }

@@ -77,6 +77,8 @@ const en: Record<string, string> = {
   'tree.statsSummary': 'Allocated Mods',
   'tree.none': 'None',
   'tree.hint': 'Scroll to zoom, drag to pan; click a node to allocate/deallocate (auto shortest path).',
+  'tree.sideCollapse': 'Collapse panel',
+  'tree.sideExpand': 'Expand panel',
   'tree.loading': 'Loading tree…',
   'tree.empty': 'No tree data (run data sync first).',
 

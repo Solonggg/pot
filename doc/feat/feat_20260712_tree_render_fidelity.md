@@ -133,3 +133,52 @@ AtlasTreeView 兼容：atlas 树无职业图、图集图标无键，走灰度回
 typecheck / 全量 vitest（876 passed，trade *.real 豁免）/ check:data 全绿；新增/改写单测
 `tree-frames.test.ts`(12) / `tree-sprites.test.ts`(classifyLine) / `tree-canvas.test.ts`（矢量线/搜索脉冲/hover 路径）。
 CDP 实拍：hover 路径预览 + notable tooltip（#88f 词缀）同框、搜索「暴击」金黄脉冲圆、atlas 树兼容不崩。
+
+---
+
+## 第三轮：官网 internal-api 权威数据并入 + 幽灵节点 / 升华树错位修复（2026-07-12）
+
+用户实测反馈三问题：① 树上出现官网没有的「幽灵节点」（如「投射物专精」）；② 切升华后升华树
+显示在原始数据坐标（树外围东侧），官网是显示在中心圆盘内；③ 右栏官方化皮肤退回 app 组件风格并可收起。
+
+### 根因（对照官网数据与渲染器实测）
+
+- 官网 `internal-api/content/game-passive-skill-tree` 与 poe2db 节点集合**完全一致**（5153=5153）——
+  幽灵不是数据多余，而是官网渲染器**选择性不画**：mastery 368 个只画 activeEffectImage 特效底纹、
+  不画节点图标（官方 skills 图集根本无 mastery 帧；pot 的 tree-icons 回退把它们画成了实体节点）；
+  `isMultipleChoiceOption` 15 个跳过；`unlockConstraint` 200 个（197 Druid1 隐藏路径 + 3 节点条件）按条件隐藏。
+- 升华定位：官网按升华元数据 `offsetX/offsetY` 把子树整体平移——**升华起点落到世界 `(-offsetX,-offsetY)`**
+  （Deadeye 实测 (15613,5472)→(1153.55,666)，恰在 Ranger 职业起点 (1275,736) 内侧、中心圆盘内），
+  poe2db 数据无此字段。
+
+### 落地
+
+1. **管线**（`pipeline/lib/trees.mjs`，提交 aee7c48）：passive 三语抓取后并入官网 JSON（fetchText 磁盘缓存、
+   失败优雅降级）——节点精确 x/y（官方渲染器对 12/16 等分轨道有专用角表，poe2db 均匀等分公式最大偏差 11 世界单位）、
+   `masteryEffect`（368/368 精确映射，替代模糊匹配）、`hideConn`/`mco`/`blighted`/`unlock` 标志、
+   升华 `offsetX/offsetY` + `flavour{text,colour,size,rect}` + `unused`（官方 name=null 或 [DNT）、
+   职业立绘 `artOffsetX/Y`。官网升华 offset 仅 25 条（4 个 PoE1 遗留职业官方为空壳升华），check-data 阈值 ≥20。
+2. **渲染**（components/tree/*）：isVisible 排除 mastery/mco/unlock 未满足；mastery 不可点（isClickable）、
+   特效独立遍历 masteryIds；升华子树平移 `ascShift`（节点/连线/搜索圈/hover/pickNode 全链路 + centerOn 目标改
+   `(-offsetX,-offsetY)`）；升华未点线纯黑 width10、已点线纯金 width12 无蓝紫叠层（§3.1/§3.2）；升华 flavour
+   文本（Cinzel 50、'#'+colour、(rect.x, rect.y*2)、按 rect.width 词级断行 `wrapText`）；职业立绘 offset
+   等比标定（× CLASS_ART_D/帧原生宽）；连线跳过规则 `shouldSkipEdge`（from=classStart / to∈classStart,ascStart /
+   to.blighted / mco / hideConn，只拦绘制几何不动 inOut 拓扑）；`BlightedNotableFrame{态}` 边框。
+3. **右栏**（views/*、tree.css、i18n、ui-design.md §7.1）：回归 app 组件风格（`.ui-select`/`.btn`），仅留
+   点数/职业/升华（过滤 `unused`）/重置 + 提示，删除搜索与词缀汇总；右栏可收起（`.tree-layout--full` +
+   画布右上角切换钮，z 低于 skill-popup）；atlas 页同步去皮肤 + 可收起（功能保留）。poe2-ui 套件全仓已无引用，
+   文件与素材保留备后续复用。
+
+### 验证
+
+typecheck / 全量 vitest 896 passed / check:data（新增 4 项官方合并校验）全绿。Electron 实机走查：
+游侠+锐眼——升华树扇形入中心圆盘、黑线、flavour 文本 (0,-1200) 淡紫、升华起点贴职业起点内侧，与官网截图一致；
+平移后节点点击加点成功（升华点数 1/8、金色升华线、升华头牌 tooltip）；主树无 mastery 幽灵节点；
+升华下拉无 [DNT] 占位（无/锐眼/追猎者）；右栏收起/展开正常。
+
+### 遗留假设
+
+- 职业立绘 offset 采用等比标定（×1.667）；Ranger 实测立绘轻微溢出中心圆缘（官网立绘本为偏置人物像，允许 overhang），
+  如后续对照官网截图觉得溢出过多，可下调 `CLASS_ART_D` 或改用原始世界偏移。
+- atlas 树 38 个 mastery 为无词缀无连线的内部占位（`AtlasGenericMastery*`），维持渲染旧行为、
+  仅随 isClickable 全局排除不可点；官网无 atlas 端点（404），atlas 不做官方合并。

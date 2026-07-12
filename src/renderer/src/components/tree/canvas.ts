@@ -10,7 +10,7 @@
 import type { TreeNode, TreePayload } from '@shared/trees'
 import type { TreeModel } from './model'
 import type { SpriteSheet } from './frames'
-import { frameKey, backingKey, getNodeRadius, masteryEffectKey } from './frames'
+import { frameKey, backingKey, getNodeRadius, resolveMasteryEffectKey } from './frames'
 import { lookupIconFrame, classifyLine } from './sprites'
 import { arcCenter } from './geom'
 import { fxAssetSrc } from '../../lib/icon'
@@ -23,10 +23,10 @@ const BG_TILE = 900
 const MAIN_CIRCLE_D = 3400
 /** 中心职业立绘世界直径（background-<class> 原生 1500，居中放大填充中心区）。 */
 const CLASS_ART_D = 2500
-/** 连线基础色 / 已加点金 / 升华白 / 蓝紫叠层 / 可加点暗琥珀。 */
+/** 连线基础灰（LINE_LAYER）/ 已加点金 / 升华未点纯黑 / 主树已加点蓝紫叠层。 */
 const C_BASE = 'rgb(65,65,64)'
 const C_ALLOC_GOLD = 'rgb(255,222,136)'
-const C_ALLOC_WHITE = 'rgb(255,255,255)'
+const C_ASC_BLACK = 'rgb(0,0,0)'
 const C_OVERLAY = 'rgba(50,50,255,0.6)'
 
 /** 惰性图片仓库：按 URL 缓存 HTMLImageElement，加载完成回调触发重绘。 */
@@ -116,6 +116,26 @@ export interface CanvasScene {
   hits: Set<string>
   isVisible: (id: string) => boolean
   visibleIds: string[]
+  /**
+   * mastery 特效独立遍历列表（当前树全部 mastery 节点 id）；缺省回退按 visibleIds 过滤 mastery。
+   * mastery 已从 visibleIds 排除（不画图标/框），特效由此列表单独绘制（renderer-spec §8）。
+   */
+  masteryIds?: string[]
+  /**
+   * 升华子树世界平移（renderer-spec §6.2）：ids=当前升华全部节点；dx/dy=平移量
+   * （= (-offsetX,-offsetY) - 升华起点原坐标）。命中该集合的节点/连线端点统一加此偏移，
+   * 把升华子树搬进中心圆盘区。offset 缺省时 dx=dy=0 回退原位。
+   */
+  ascShift?: { ids: Set<string>; dx: number; dy: number }
+  /**
+   * 升华 flavour 文本（renderer-spec §6.2）：选中升华时画于世界 (rect.x, rect.y*2)，
+   * Cinzel、fontSize 50 世界单位、fill='#'+colour、居中、按 rect.width 词级断行，z 在节点层之上。
+   */
+  ascFlavour?: {
+    text: string
+    colour?: string
+    rect?: { x: number; y: number; width: number; height: number }
+  }
   /** hover 最短路径（从已分配前沿到悬浮节点的新增节点序列）；空/undefined 不画预览。 */
   hoverPath?: string[]
   /** 是否绘制中心图像（passive 且选了职业时 true；atlas 恒 false）。 */
@@ -126,6 +146,12 @@ export interface CanvasScene {
   classArtFrame?: string
   /** 中心职业立绘图集 JSON（background-<class>.json）。 */
   classArtSheet?: SpriteSheet | null
+  /**
+   * 职业立绘世界偏移（renderer-spec §6.1 实现要点 7）：立绘中心 = (offset) × (CLASS_ART_D / 帧原生宽)
+   * 等比标定（CLASS_ART_D 是对原生宽的放大估值）。缺省 → 居中 (0,0)。
+   */
+  classArtOffsetX?: number
+  classArtOffsetY?: number
   /** MainCircleActive 旋转角（度，指向所选职业扇区）。 */
   classAngle?: number
   /** 官网图集 JSON（帧矩形）。 */
@@ -146,18 +172,20 @@ export function pickNode(
   sx: number,
   sy: number,
   vp: Viewport,
-  scene: Pick<CanvasScene, 'payload' | 'visibleIds'>
+  scene: Pick<CanvasScene, 'payload' | 'visibleIds' | 'ascShift'>
 ): string | null {
   const wx = (sx - vp.x) / vp.k
   const wy = (sy - vp.y) / vp.k
   const nodes = scene.payload.nodes
+  const shift = scene.ascShift
   let best: string | null = null
   let bestD = Infinity
   for (const id of scene.visibleIds) {
     const n = nodes[id]
     const rr = Math.max(getNodeRadius(n), 26)
-    const dx = n.x - wx
-    const dy = n.y - wy
+    const sh = shift && shift.ids.has(id)
+    const dx = (sh ? n.x + shift.dx : n.x) - wx
+    const dy = (sh ? n.y + shift.dy : n.y) - wy
     const d2 = dx * dx + dy * dy
     if (d2 <= rr * rr && d2 < bestD) {
       bestD = d2
@@ -283,6 +311,11 @@ export function drawTreeCanvas(
 
   const wr = worldRect(vp, size.w, size.h, 300)
 
+  // 升华平移 helper（renderer-spec §6.2）：命中 ascShift.ids 的节点/端点加偏移，把升华子树搬进中心圆盘。
+  const shift = scene.ascShift
+  const sxOf = (id: string, x: number): number => (shift && shift.ids.has(id) ? x + shift.dx : x)
+  const syOf = (id: string, y: number): number => (shift && shift.ids.has(id) ? y + shift.dy : y)
+
   // 1) 背景平铺（官网单张全幅 TilingSprite，此处沿用瓦片平铺；alpha 略降以贴合暗底容器）。
   const bgImg = store.get(spriteUrl(payload, 'background'))
   if (bgImg) {
@@ -302,11 +335,16 @@ export function drawTreeCanvas(
     const half = MAIN_CIRCLE_D / 2
     const inView = half >= wr.l && -half <= wr.r && half >= wr.t && -half <= wr.b
     if (inView) {
-      // 职业立绘（自身图集 background-<class>）
+      // 职业立绘（自身图集 background-<class>）；按 artOffset 等比标定偏移立绘中心（renderer-spec §6.1）。
       if (scene.classArtAsset && scene.classArtFrame && scene.classArtSheet) {
         const artImg = store.get(spriteUrl(payload, scene.classArtAsset))
         const fr = scene.classArtSheet.frames[scene.classArtFrame]?.frame
-        if (artImg && fr) drawFrameSized(ctx, artImg, fr, 0, 0, CLASS_ART_D, CLASS_ART_D)
+        if (artImg && fr) {
+          const s = CLASS_ART_D / (fr.w || CLASS_ART_D)
+          const ox = (scene.classArtOffsetX ?? 0) * s
+          const oy = (scene.classArtOffsetY ?? 0) * s
+          drawFrameSized(ctx, artImg, fr, ox, oy, CLASS_ART_D, CLASS_ART_D)
+        }
       }
       // MainCircleActive（旋转指向职业扇区）→ MainCircle（顶）
       const gbImg = store.get(spriteUrl(payload, 'group-background'))
@@ -317,50 +355,74 @@ export function drawTreeCanvas(
     }
   }
 
-  // 3) mastery 特效（MASTERY_LAYER，z 在连线之下）：所在组已激活则 alpha 1，否则 0.2；原生 ×1.35。
+  // 3) mastery 特效（MASTERY_LAYER，z 在连线之下）：独立遍历 masteryIds（mastery 已从 visibleIds 排除，
+  // 不画图标/框，只画此特效底纹）；组内 keystone/notable 已点 alpha 1，否则 0.2；原生 ×1.35。
   const masteryImg = store.get(spriteUrl(payload, 'mastery-effect-active'))
-  if (masteryImg && scene.masterySheet && scene.masteryTokens) {
-    for (const id of scene.visibleIds) {
+  const masterySheet = scene.masterySheet
+  if (masteryImg && masterySheet && scene.masteryTokens) {
+    const hasKey = (k: string): boolean => !!masterySheet.frames[k]
+    const masteryList =
+      scene.masteryIds ?? scene.visibleIds.filter((id) => nodes[id].kind === 'mastery')
+    for (const id of masteryList) {
       const n = nodes[id]
-      if (n.kind !== 'mastery' || !inRect(n.x, n.y, wr)) continue
-      const key = masteryEffectKey(n.iconPath, scene.masteryTokens)
+      if (!n || n.kind !== 'mastery') continue
+      const mx = sxOf(id, n.x)
+      const my = syOf(id, n.y)
+      if (!inRect(mx, my, wr)) continue
+      const key = resolveMasteryEffectKey(n, hasKey, scene.masteryTokens)
       if (!key) continue
-      const fr = scene.masterySheet.frames[key]?.frame
+      const fr = masterySheet.frames[key]?.frame
       if (!fr) continue
       const on = groupHasAllocated(model, payload, n.group, scene.allocated)
       ctx.globalAlpha = on ? 1 : 0.2
-      drawFrameSized(ctx, masteryImg, fr, n.x, n.y, fr.w * 1.35, fr.h * 1.35)
+      drawFrameSized(ctx, masteryImg, fr, mx, my, fr.w * 1.35, fr.h * 1.35)
     }
     ctx.globalAlpha = 1
   }
 
-  // 4) 连线（矢量描边）：先基础灰（LINE_LAYER），再可加点暗琥珀脉冲，再已加点金/白 + 蓝紫叠层。
+  // 4) 连线（矢量描边）：主树基础灰 / 升华未点纯黑（§3.1）/ 可加点暗琥珀脉冲 /
+  //    主树已加点金 + 蓝紫叠层 / 升华已加点纯金 width12 无叠层（§3.2 Dp.renderLinesBetweenAllocatedNodes）。
   const baseEdges: EdgeDrawGeom[] = []
+  const baseAscEdges: EdgeDrawGeom[] = []
   const canEdges: EdgeDrawGeom[] = []
-  const allocEdges: { g: EdgeDrawGeom; asc: boolean }[] = []
+  const allocEdges: EdgeDrawGeom[] = []
+  const allocAscEdges: EdgeDrawGeom[] = []
   for (const [key, g] of model.edgeGeom) {
     const pair = model.edgePair.get(key)
     if (!pair) continue
     if (!scene.isVisible(pair[0]) || !scene.isVisible(pair[1])) continue
-    if (!segVisible(g.ax, g.ay, g.bx, g.by, wr)) continue
+    // 端点平移（升华边两端同属一升华，同偏移；主树边不偏移）。
+    const ax = sxOf(pair[0], g.ax)
+    const ay = syOf(pair[0], g.ay)
+    const bx = sxOf(pair[1], g.bx)
+    const by = syOf(pair[1], g.by)
+    if (!segVisible(ax, ay, bx, by, wr)) continue
     const geom: EdgeDrawGeom = g.arc
-      ? { arc: true, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by, r: g.r, sweep: g.sweep }
-      : { arc: false, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by }
+      ? { arc: true, ax, ay, bx, by, r: g.r, sweep: g.sweep }
+      : { arc: false, ax, ay, bx, by }
+    const asc = !!nodes[pair[0]].ascendancy && !!nodes[pair[1]].ascendancy
     const aA = scene.allocated.has(pair[0])
     const bA = scene.allocated.has(pair[1])
     const cls = classifyLine(aA, bA, scene.reachable.has(pair[0]), scene.reachable.has(pair[1]))
-    if (cls === 'allocated') {
-      allocEdges.push({ g: geom, asc: !!nodes[pair[0]].ascendancy && !!nodes[pair[1]].ascendancy })
-    } else if (cls === 'canAllocate') canEdges.push(geom)
-    else baseEdges.push(geom)
+    if (cls === 'allocated') (asc ? allocAscEdges : allocEdges).push(geom)
+    else if (cls === 'canAllocate') canEdges.push(geom)
+    else (asc ? baseAscEdges : baseEdges).push(geom)
   }
-  // 基础灰
+  // 主树基础灰
   ctx.strokeStyle = C_BASE
   ctx.lineWidth = 10
   ctx.beginPath()
   for (const g of baseEdges) pathEdge(ctx, g)
   ctx.stroke()
-  // 可加点暗琥珀（脉冲 alpha）
+  // 升华未点纯黑（§3.1 ASCENDANCY_LINE_LAYER）
+  if (baseAscEdges.length) {
+    ctx.strokeStyle = C_ASC_BLACK
+    ctx.lineWidth = 10
+    ctx.beginPath()
+    for (const g of baseAscEdges) pathEdge(ctx, g)
+    ctx.stroke()
+  }
+  // 可加点暗琥珀（脉冲 alpha；主树 / 升华均维持）
   if (canEdges.length) {
     const pulse = 0.55 + 0.25 * (0.5 + 0.5 * Math.sin(t / 260))
     ctx.strokeStyle = `rgba(126,81,17,${pulse.toFixed(3)})`
@@ -369,25 +431,25 @@ export function drawTreeCanvas(
     for (const g of canEdges) pathEdge(ctx, g)
     ctx.stroke()
   }
-  // 已加点：金/白底描 + 蓝紫叠层
+  // 主树已加点：金底描 + 蓝紫叠层
   if (allocEdges.length) {
-    const gold = allocEdges.filter((e) => !e.asc)
-    const white = allocEdges.filter((e) => e.asc)
     ctx.lineWidth = 9
     ctx.strokeStyle = C_ALLOC_GOLD
     ctx.beginPath()
-    for (const e of gold) pathEdge(ctx, e.g)
+    for (const g of allocEdges) pathEdge(ctx, g)
     ctx.stroke()
-    if (white.length) {
-      ctx.strokeStyle = C_ALLOC_WHITE
-      ctx.beginPath()
-      for (const e of white) pathEdge(ctx, e.g)
-      ctx.stroke()
-    }
     ctx.lineWidth = 4
     ctx.strokeStyle = C_OVERLAY
     ctx.beginPath()
-    for (const e of allocEdges) pathEdge(ctx, e.g)
+    for (const g of allocEdges) pathEdge(ctx, g)
+    ctx.stroke()
+  }
+  // 升华已加点：纯金 width12，无蓝紫叠层（§3.2）
+  if (allocAscEdges.length) {
+    ctx.lineWidth = 12
+    ctx.strokeStyle = C_ALLOC_GOLD
+    ctx.beginPath()
+    for (const g of allocAscEdges) pathEdge(ctx, g)
     ctx.stroke()
   }
 
@@ -395,43 +457,50 @@ export function drawTreeCanvas(
   const skillsImg = store.get(spriteUrl(payload, 'skills'))
   const disabledImg = store.get(spriteUrl(payload, 'skills-disabled'))
   const frameImg = store.get(spriteUrl(payload, 'frame'))
-  const fallbackDark: TreeNode[] = []
+  const fallbackDark: { n: TreeNode; x: number; y: number }[] = []
   for (const id of scene.visibleIds) {
     const n = nodes[id]
-    if (!inRect(n.x, n.y, wr)) continue
+    const nx = sxOf(id, n.x)
+    const ny = syOf(id, n.y)
+    if (!inRect(nx, ny, wr)) continue
     const active = scene.allocated.has(id)
     // backing（升华）
-    if (frameImg && scene.frameSheet) drawFrame(ctx, frameImg, scene.frameSheet, backingKey(n), n.x, n.y)
+    if (frameImg && scene.frameSheet) drawFrame(ctx, frameImg, scene.frameSheet, backingKey(n), nx, ny)
     // 图标
     const sheet = active ? scene.skillsSheet : scene.disabledSheet
     const atlasImg = active ? skillsImg : disabledImg
     const hit = lookupIconFrame(n, sheet, active ? 'active' : 'inactive')
     if (hit && atlasImg) {
-      drawFrameSized(ctx, atlasImg, hit.frame, n.x, n.y, hit.frame.w * SPRITE_SCALE, hit.frame.h * SPRITE_SCALE)
+      drawFrameSized(ctx, atlasImg, hit.frame, nx, ny, hit.frame.w * SPRITE_SCALE, hit.frame.h * SPRITE_SCALE)
     } else if (n.icon) {
       const img = store.get(fxAssetSrc(`tree-icons/${n.icon}`))
       if (img) {
         if (active) {
           const d = Math.max(getNodeRadius(n) * 0.9, 30)
-          ctx.drawImage(img, n.x - d / 2, n.y - d / 2, d, d)
-        } else fallbackDark.push(n)
+          ctx.drawImage(img, nx - d / 2, ny - d / 2, d, d)
+        } else fallbackDark.push({ n, x: nx, y: ny })
       }
     }
     // 边框
     if (frameImg && scene.frameSheet) {
       const state = active ? 'alloc' : scene.reachable.has(id) ? 'can' : 'un'
-      drawFrame(ctx, frameImg, scene.frameSheet, frameKey(n, state), n.x, n.y)
+      drawFrame(ctx, frameImg, scene.frameSheet, frameKey(n, state), nx, ny)
     }
   }
   if (fallbackDark.length) {
     ctx.filter = 'grayscale(0.85) brightness(0.55)'
-    for (const n of fallbackDark) {
+    for (const { n, x, y } of fallbackDark) {
       const img = store.get(fxAssetSrc(`tree-icons/${n.icon}`))
       if (!img) continue
       const d = Math.max(getNodeRadius(n) * 0.9, 30)
-      ctx.drawImage(img, n.x - d / 2, n.y - d / 2, d, d)
+      ctx.drawImage(img, x - d / 2, y - d / 2, d, d)
     }
     ctx.filter = 'none'
+  }
+
+  // 5.5) 升华 flavour 文本（TEXT_LAYER，z 在节点之上；renderer-spec §6.2）。
+  if (scene.ascFlavour && scene.ascFlavour.text) {
+    drawFlavourText(ctx, scene.ascFlavour)
   }
 
   // 6) 搜索命中：金黄脉冲实心圆（renderer-spec §10），半径 getNodeRadius。
@@ -443,10 +512,12 @@ export function drawTreeCanvas(
     ctx.lineWidth = Math.max(2 / vp.k, 2)
     for (const id of scene.hits) {
       const n = nodes[id]
-      if (!inRect(n.x, n.y, wr)) continue
+      const hx = sxOf(id, n.x)
+      const hy = syOf(id, n.y)
+      if (!inRect(hx, hy, wr)) continue
       const r = Math.max(getNodeRadius(n), 40)
       ctx.beginPath()
-      ctx.arc(n.x, n.y, r, 0, Math.PI * 2)
+      ctx.arc(hx, hy, r, 0, Math.PI * 2)
       ctx.fill()
       ctx.stroke()
     }
@@ -454,8 +525,50 @@ export function drawTreeCanvas(
 
   // 7) hover 最短路径预览（renderer-spec §3.3）：蓝紫线 + 发光圈 + 点数标注。
   if (scene.hoverPath && scene.hoverPath.length) {
-    drawHoverPath(ctx, dpr, vp, scene, t)
+    drawHoverPath(ctx, dpr, vp, scene, t, sxOf, syOf)
   }
+}
+
+/**
+ * 升华 flavour 文本（renderer-spec §6.2）：在世界变换下绘于 (rect.x, rect.y*2)，
+ * Cinzel、fontSize 50 世界单位、fill='#'+colour、textAlign center、按 rect.width 词级断行、行高 1.2em。
+ */
+function drawFlavourText(
+  ctx: CanvasRenderingContext2D,
+  flavour: NonNullable<CanvasScene['ascFlavour']>
+): void {
+  const rect = flavour.rect
+  const fontSize = 50
+  const lineH = fontSize * 1.2
+  ctx.font = `${fontSize}px "Cinzel", serif`
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillStyle = flavour.colour ? `#${flavour.colour}` : '#f9e6ca'
+  const cx = rect?.x ?? 0
+  const cy = (rect?.y ?? 0) * 2
+  const maxW = rect?.width ?? 1000
+  const lines = wrapText(flavour.text, maxW, (s) => ctx.measureText(s).width)
+  const top = cy - ((lines.length - 1) * lineH) / 2
+  for (let i = 0; i < lines.length; i++) ctx.fillText(lines[i], cx, top + i * lineH)
+}
+
+/**
+ * 词级断行（纯函数便于单测）：按空白切词，逐词累加，超 maxWidth 则换行。
+ * @param measure 量测某串宽度（注入 ctx.measureText 或单测桩）。
+ */
+export function wrapText(text: string, maxWidth: number, measure: (s: string) => number): string[] {
+  const words = text.split(/\s+/).filter(Boolean)
+  const lines: string[] = []
+  let cur = ''
+  for (const w of words) {
+    const trial = cur ? `${cur} ${w}` : w
+    if (cur && measure(trial) > maxWidth) {
+      lines.push(cur)
+      cur = w
+    } else cur = trial
+  }
+  if (cur) lines.push(cur)
+  return lines
 }
 
 /** 由 frame 键在指定世界直径下绘制 group-background 帧（正方，居中 (0,0)，rot 度）。 */
@@ -504,27 +617,41 @@ function drawHoverPath(
   dpr: number,
   vp: Viewport,
   scene: CanvasScene,
-  t: number
+  t: number,
+  sxOf: (id: string, x: number) => number,
+  syOf: (id: string, y: number) => number
 ): void {
   const nodes = scene.payload.nodes
   const path = scene.hoverPath!
   const alpha = 0.55 + 0.35 * (0.5 + 0.5 * Math.sin(t / 240))
   const line = `rgba(50,50,255,${alpha.toFixed(3)})`
-  // 路径连线：沿相邻对取 edgeGeom（有则用其弧/直线，无则直连）。
+  // 路径连线：沿相邻对取 edgeGeom（有则用其弧/直线，无则直连）；端点经升华平移。
   ctx.strokeStyle = line
   ctx.lineWidth = Math.max(3 / vp.k, 3)
   ctx.beginPath()
   for (let i = 0; i + 1 < path.length; i++) {
-    const a = nodes[path[i]]
-    const b = nodes[path[i + 1]]
+    const ida = path[i]
+    const idb = path[i + 1]
+    const a = nodes[ida]
+    const b = nodes[idb]
     if (!a || !b) continue
-    const key = path[i] < path[i + 1] ? `${path[i]}|${path[i + 1]}` : `${path[i + 1]}|${path[i]}`
+    const key = ida < idb ? `${ida}|${idb}` : `${idb}|${ida}`
     const g = scene.model.edgeGeom.get(key)
-    if (g)
-      pathEdge(ctx, g.arc ? { arc: true, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by, r: g.r, sweep: g.sweep } : { arc: false, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by })
-    else {
-      ctx.moveTo(a.x, a.y)
-      ctx.lineTo(b.x, b.y)
+    if (g) {
+      // 保留 geom 存序端点（sweep 依赖端点顺序），整体加同一偏移（同升华边两端同偏移，故按 ida 取 delta 即可）。
+      const dx = sxOf(ida, 0)
+      const dy = syOf(ida, 0)
+      const ax = g.ax + dx
+      const ay = g.ay + dy
+      const bx = g.bx + dx
+      const by = g.by + dy
+      pathEdge(
+        ctx,
+        g.arc ? { arc: true, ax, ay, bx, by, r: g.r, sweep: g.sweep } : { arc: false, ax, ay, bx, by }
+      )
+    } else {
+      ctx.moveTo(sxOf(ida, a.x), syOf(ida, a.y))
+      ctx.lineTo(sxOf(idb, b.x), syOf(idb, b.y))
     }
   }
   ctx.stroke()
@@ -534,7 +661,7 @@ function drawHoverPath(
     if (!n) continue
     const r = Math.max(getNodeRadius(n), 40)
     ctx.beginPath()
-    ctx.arc(n.x, n.y, r, 0, Math.PI * 2)
+    ctx.arc(sxOf(id, n.x), syOf(id, n.y), r, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(180,180,255,0.35)'
     ctx.fill()
     ctx.lineWidth = Math.max(2 / vp.k, 2)
@@ -542,12 +669,13 @@ function drawHoverPath(
     ctx.stroke()
   }
   // 点数标注（屏幕空间，末节点=悬浮点）：需新加点数 = path.length。
-  const tail = nodes[path[path.length - 1]]
+  const tailId = path[path.length - 1]
+  const tail = nodes[tailId]
   if (tail) {
     ctx.save()
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    const sx = tail.x * vp.k + vp.x
-    const sy = tail.y * vp.k + vp.y
+    const sx = sxOf(tailId, tail.x) * vp.k + vp.x
+    const sy = syOf(tailId, tail.y) * vp.k + vp.y
     const r = Math.max(getNodeRadius(tail) * vp.k, 20)
     ctx.font = '600 15px "Cinzel", serif'
     ctx.textAlign = 'center'

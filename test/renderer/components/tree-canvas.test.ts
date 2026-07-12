@@ -11,6 +11,7 @@ import {
   createDrawScheduler,
   drawTreeCanvas,
   pickNode,
+  wrapText,
   type CanvasScene,
   type ImageStore
 } from '../../../src/renderer/src/components/tree/canvas'
@@ -36,8 +37,7 @@ function mockCtx(): { ctx: CanvasRenderingContext2D; calls: unknown[][] } {
     lineTo: rec('lineTo'),
     arc: rec('arc'),
     fill: rec('fill'),
-    fillText: rec('fillText'),
-    stroke: rec('stroke'),
+    measureText: (s: string): { width: number } => ({ width: s.length }),
     globalAlpha: 1,
     imageSmoothingQuality: 'low',
     lineCap: 'butt',
@@ -50,6 +50,13 @@ function mockCtx(): { ctx: CanvasRenderingContext2D; calls: unknown[][] } {
     strokeStyle: '',
     lineWidth: 0
   } as unknown as CanvasRenderingContext2D
+  // stroke/fillText 记录调用时的当前描边/填充态（供颜色/线宽断言）。
+  ctx.stroke = (): void => {
+    calls.push(['stroke', ctx.strokeStyle, ctx.lineWidth])
+  }
+  ctx.fillText = ((text: string): void => {
+    calls.push(['fillText', text, ctx.fillStyle])
+  }) as CanvasRenderingContext2D['fillText']
   return { ctx, calls }
 }
 
@@ -185,6 +192,161 @@ describe('drawTreeCanvas', () => {
     const { ctx, calls } = mockCtx()
     drawTreeCanvas(ctx, 1, { k: 0.5, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore(), 100)
     expect(calls.some((c) => c[0] === 'fillText')).toBe(true)
+  })
+})
+
+/** 升华树：AS(升华起点) → asc1(升华 notable)，同 Monk3。 */
+function makeAscPayload(): TreePayload {
+  return {
+    classes: [],
+    groups: { '0': { x: 0, y: 0, orbits: [0], nodes: ['AS', 'asc1'] } },
+    nodes: {
+      AS: {
+        skill: 100,
+        group: 0,
+        orbit: 0,
+        orbitIndex: 0,
+        x: 15000,
+        y: 5000,
+        kind: 'ascendancyStart',
+        ascendancy: 'Monk3',
+        out: [{ id: 'asc1', orbit: 0 }],
+        name: { en: 'AS' },
+        stats: { en: [] }
+      },
+      asc1: {
+        skill: 101,
+        group: 0,
+        orbit: 0,
+        orbitIndex: 0,
+        x: 15200,
+        y: 5000,
+        kind: 'notable',
+        ascendancy: 'Monk3',
+        out: [],
+        iconPath: PATH_A,
+        name: { en: 'Asc Notable' },
+        stats: { en: [] }
+      }
+    },
+    constants: { skillsPerOrbit: [1], orbitRadii: [0] },
+    points: { totalPoints: 100, ascendancyPoints: 8 },
+    jewelSlots: [],
+    min_x: 0,
+    min_y: 0,
+    max_x: 20000,
+    max_y: 20000,
+    imageZoomLevels: [],
+    spriteAssets: {
+      background: { json: 'background.json', image: 'background.webp' },
+      frame: { json: 'frame.json', image: 'frame.webp' },
+      skills: { json: 'skills.json', image: 'skills.webp' },
+      'skills-disabled': { json: 'skills-disabled.json', image: 'skills-disabled.webp' }
+    }
+  }
+}
+
+describe('drawTreeCanvas 升华（ascShift / 黑金连线，renderer-spec §3.1/§3.2/§6.2）', () => {
+  // dx/dy 把升华起点 (15000,5000) 搬到 (0,0)。
+  const shift = { ids: new Set(['AS', 'asc1']), dx: -15000, dy: -5000 }
+  const baseScene = (payload: TreePayload): CanvasScene => ({
+    payload,
+    model: buildModel(payload),
+    tree: 'passive',
+    allocated: new Set<string>(),
+    reachable: new Set<string>(),
+    hits: new Set<string>(),
+    isVisible: () => true,
+    visibleIds: ['AS', 'asc1'],
+    ascShift: shift,
+    frameSheet: sheet([
+      'frame:AscendancyStartNode',
+      'frame:AscendancyFrameNotableUnallocated',
+      'frame:AscendancyFrameNotableAllocated',
+      'frame:AscendancyFrameNotableBacking'
+    ])
+  })
+
+  it('升华未点连线为纯黑 width 10', () => {
+    const payload = makeAscPayload()
+    const scene = baseScene(payload)
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 1, { k: 0.3835, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore())
+    const strokes = calls.filter((c) => c[0] === 'stroke')
+    expect(strokes.some((c) => c[1] === 'rgb(0,0,0)' && c[2] === 10)).toBe(true)
+  })
+
+  it('升华已点连线为纯金 width 12（无蓝紫叠层）', () => {
+    const payload = makeAscPayload()
+    const scene = baseScene(payload)
+    scene.allocated = new Set(['AS', 'asc1'])
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 1, { k: 0.3835, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore())
+    const strokes = calls.filter((c) => c[0] === 'stroke')
+    expect(strokes.some((c) => c[1] === 'rgb(255,222,136)' && c[2] === 12)).toBe(true)
+    // 无蓝紫叠层（升华已点线不叠 rgba(50,50,255,...)）。
+    expect(strokes.some((c) => String(c[1]).includes('50,50,255'))).toBe(false)
+  })
+
+  it('ascShift 平移命中测试：节点在平移后的世界坐标可命中', () => {
+    const payload = makeAscPayload()
+    // AS 原 (15000,5000) 平移到 (0,0)；k=1,x=y=0 时屏幕点 (0,0) 命中 AS。
+    expect(pickNode(0, 0, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['AS', 'asc1'], ascShift: shift })).toBe('AS')
+    // 不带 ascShift 时 (0,0) 命中不到（真实坐标在 15000,5000）。
+    expect(pickNode(0, 0, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['AS', 'asc1'] })).toBeNull()
+  })
+
+  it('升华 flavour 文本绘制（fillText，颜色取 #colour）', () => {
+    const payload = makeAscPayload()
+    const scene = baseScene(payload)
+    scene.ascFlavour = {
+      text: 'A woman can change the world',
+      colour: 'cecdff',
+      rect: { x: 0, y: -600, width: 1000, height: 500 }
+    }
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 1, { k: 0.3835, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore())
+    const texts = calls.filter((c) => c[0] === 'fillText')
+    expect(texts.length).toBeGreaterThan(0)
+    expect(texts.every((c) => c[2] === '#cecdff')).toBe(true)
+  })
+})
+
+describe('drawTreeCanvas 职业立绘偏移（renderer-spec §6.1）', () => {
+  it('立绘中心按 artOffset × (CLASS_ART_D/帧原生宽) 等比偏移', () => {
+    const payload = makePayload()
+    payload.spriteAssets!['background-monk'] = { json: 'background-monk.json', image: 'background-monk.webp' }
+    const scene = makeScene(payload)
+    // 帧原生宽 = 2500 → 标定系数 = CLASS_ART_D(2500)/2500 = 1；offset 直接作为世界偏移。
+    scene.showCenter = true
+    scene.classArtAsset = 'background-monk'
+    scene.classArtFrame = 'classMonk:Class0'
+    scene.classArtSheet = sheet(['classMonk:Class0'], 2500)
+    scene.classArtOffsetX = 300
+    scene.classArtOffsetY = -200
+    const { ctx, calls } = mockCtx()
+    // 视口居中原点，保证中心圆盘在视野内。
+    drawTreeCanvas(ctx, 1, { k: 0.3835, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore())
+    // 立绘 drawImage 源矩形宽=2500（区别于节点/背景帧）；目标左上 = (offset - CLASS_ART_D/2)。
+    // drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh)：源宽 c[4]=2500 定位立绘调用。
+    const artDraw = calls.find((c) => c[0] === 'drawImage' && c[4] === 2500)
+    expect(artDraw).toBeTruthy()
+    expect(artDraw![6]).toBe(300 - 1250) // dest x = offsetX - CLASS_ART_D/2
+    expect(artDraw![7]).toBe(-200 - 1250) // dest y = offsetY - CLASS_ART_D/2
+  })
+})
+
+describe('wrapText（词级断行）', () => {
+  const measure = (s: string): number => s.length // 每字符宽 1
+  it('不超宽单行', () => {
+    expect(wrapText('a bc d', 100, measure)).toEqual(['a bc d'])
+  })
+  it('超宽按词断行', () => {
+    // maxWidth=5：'hello'(5) ok，加 ' world'(11)>5 → 换行。
+    expect(wrapText('hello world foo', 5, measure)).toEqual(['hello', 'world', 'foo'])
+  })
+  it('空串 → 空数组', () => {
+    expect(wrapText('   ', 10, measure)).toEqual([])
   })
 })
 
