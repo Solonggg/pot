@@ -25,8 +25,6 @@ export type ViewKey =
   | 'mods'
   | 'skills'
   | 'items'
-  | 'ptree'
-  | 'atlastree'
   | 'craftsim'
   | 'atlas'
   | 'regex'
@@ -36,7 +34,7 @@ export type ViewKey =
   | 'fx'
   | 'settings'
 
-export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'mods', 'skills', 'items', 'ptree', 'atlastree', 'craftsim', 'atlas', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
+export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
 
 /** 稳定序列化：递归按 key 排序，使字段顺序不同但内容相同的 payload 得到相同字符串（用于历史去重） */
 function stableStringify(value: unknown): string {

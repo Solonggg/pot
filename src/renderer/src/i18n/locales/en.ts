@@ -55,8 +55,6 @@ const en: Record<string, string> = {
   'view.mods.title': 'Modifiers',
   'view.skills.title': 'Skills',
   'view.items.title': 'Items',
-  'view.ptree.title': 'Passive Tree',
-  'view.atlastree.title': 'Atlas Tree',
   'view.craftsim.title': 'Craft Simulator',
   'view.atlas.title': 'Atlas Strategy',
   'view.regex.title': 'Regex Tool',
@@ -65,22 +63,6 @@ const en: Record<string, string> = {
   'view.l10n.title': 'Localization',
   'view.fx.title': 'Effect Filtering',
   'view.settings.title': 'Settings',
-
-  // —— Passive / Atlas Tree ——
-  'tree.class': 'Class',
-  'tree.ascendancy': 'Ascendancy',
-  'tree.ascNone': 'None',
-  'tree.points': 'Points',
-  'tree.ascPoints': 'Ascendancy',
-  'tree.searchPlaceholder': 'Search nodes (CN/TW/EN)…',
-  'tree.reset': 'Reset',
-  'tree.statsSummary': 'Allocated Mods',
-  'tree.none': 'None',
-  'tree.hint': 'Scroll to zoom, drag to pan; click a node to allocate/deallocate (auto shortest path).',
-  'tree.sideCollapse': 'Collapse panel',
-  'tree.sideExpand': 'Expand panel',
-  'tree.loading': 'Loading tree…',
-  'tree.empty': 'No tree data (run data sync first).',
 
   // —— Market view ——
   'market.group.type_filters': 'Type & Rarity',
@@ -174,7 +156,6 @@ const en: Record<string, string> = {
   'settings.sync.craft': 'Crafting data (poe2db)',
   'settings.sync.gamedetails': 'Skill / currency / unique details (poe2db)',
   'settings.sync.items': 'Item data (poe2db)',
-  'settings.sync.trees': 'Tree data (poe2db)',
   'settings.sync.atlasNote': 'Atlas strategy data is bundled and updates with each app release; no manual sync needed.',
   'settings.sync.failed': 'Sync failed',
   // —— About ——

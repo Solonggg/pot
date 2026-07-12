@@ -9,9 +9,8 @@ npm run dev            # electron-vite 开发
 npm run typecheck      # tsc 双工程（node + web），提交前必过
 npm test               # vitest 全量
 npm run check:data     # game.db 数据健康检查（表存在/行数阈值/JSON 列抽样）
-npm run pipeline:lexicon | pipeline:craft | pipeline:atlas | pipeline:items | pipeline:trees   # 数据管线（写 game.db）
+npm run pipeline:lexicon | pipeline:craft | pipeline:atlas | pipeline:items   # 数据管线（写 game.db）
 node pipeline/build-fx-skills/index.mjs                      # 特效/宝石/通货/暗金详情管线
-# pipeline:trees —— 天赋树/异界树双树三语数据（tree_payload 两行）+ 节点图标/官网图集（fx-assets/tree-icons、tree-sprites）
 ```
 
 既有测试基线：`test/main/trade/*.real.test.ts`（真实官方接口网络波动）允许失败，其余必须全绿。

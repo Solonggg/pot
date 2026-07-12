@@ -57,7 +57,7 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 | 组 `group` | 视图 `ViewKey` |
 |---|---|
 | `trade` 交易 | market 市场 / prices 物价 / history 历史 / favorites 收藏 |
-| `endgame` 终局 | ptree 技能树 / atlastree 异界技能树 / craftsim 模拟做装 / atlas 异界策略 / regex 正则工具 |
+| `endgame` 终局 | craftsim 模拟做装 / atlas 异界策略 / regex 正则工具 |
 | `tools` 工具 | lexicon 词库工作台 / l10n 汉化补丁 / fx 特效屏蔽 |
 | `database` 数据库 | mods 词缀库 / skills 技能 / items 物品 / patches 官方补丁 |
 
@@ -124,20 +124,11 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 
 **缩放约定**：控件尺寸一律 rem，根字号即整体缩放锚点；九宫格 `border-image` 天然支持任意缩放。
 
-**使用范围（当前无页引用，2026-07-12 决策）**：官网皮肤先经全局基类换肤被否决回滚，后树页右栏
-官方化（`.tree-controls` 黑底花纹 + `.poe2-select` + `.poe2-btn` + `.tree-search` select-bg 皮）也经
-用户实测**否决**——树页右栏现回归 app 组件风格：右栏单卡 `.settings-card.tree-card`，职业/升华用
-默认 `.ui-select`（`components/Select.tsx` 不传 `poe2-select`）、搜索用 `.input`、重置用 `.btn`，点数头
-走 tokens 变量适度层次；并支持收起（`.tree-side-toggle` 切换钮定位画布右上角，`.tree-layout--full`
-单列占满）。官方化观感仅保留**画布**（暗底金线 + 群组/职业底图/纹理连线）与 **skill-popup tooltip**
-（`.skill-popup` 头牌九宫格素材，金色纪律例外区）。
+**使用范围（当前无页引用，2026-07-12 决策）**：官网皮肤先经全局基类换肤被否决回滚，后又经
+用户实测**否决**全局官方化方向——各视图回归 app 组件风格。故该套件当前全仓无页面引用。
 
 因此 `poe2-btn`/`poe2-select`/`poe2-select-label`/`poe2-input` 全仓已无任何页面引用；`poe2-ui.css`
 文件**予以保留**（仍在 `bootstrap.tsx` 全局 import，仅规则空转，`resources/fx-assets/ui-kit/` 素材与
 `pipeline/fetch-ui-assets` 亦保留），备后续游戏还原区复用；其他视图欲重新引入须先实拍评审。
-
-**职业下拉修正**（`components/tree/classFilter.ts`）：payload.classes 12 项含 4 个 PoE1 遗留占位
-（Marauder/Duelist/Shadow/Templar，无 `background-<slug>` 底图）；下拉只列 8 个真 PoE2 职业（按
-`spriteAssets['background-<slug>']` 存在判定），value 保留原 classIndex，默认 Monk。
 </content>
 </invoke>

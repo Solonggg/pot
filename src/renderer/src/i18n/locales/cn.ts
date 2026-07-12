@@ -57,8 +57,6 @@ const cn: Record<string, string> = {
   'view.mods.title': '词缀',
   'view.skills.title': '技能',
   'view.items.title': '物品',
-  'view.ptree.title': '技能树',
-  'view.atlastree.title': '异界技能树',
   'view.craftsim.title': '模拟做装',
   'view.atlas.title': '异界策略',
   'view.regex.title': '正则工具',
@@ -67,22 +65,6 @@ const cn: Record<string, string> = {
   'view.l10n.title': '汉化',
   'view.fx.title': '特效屏蔽',
   'view.settings.title': '设置',
-
-  // —— 技能树 / 异界技能树 ——
-  'tree.class': '职业',
-  'tree.ascendancy': '升华',
-  'tree.ascNone': '无',
-  'tree.points': '已用点数',
-  'tree.ascPoints': '升华点数',
-  'tree.searchPlaceholder': '搜索节点（中/繁/英）…',
-  'tree.reset': '重置加点',
-  'tree.statsSummary': '已选词缀',
-  'tree.none': '暂无',
-  'tree.hint': '滚轮缩放，拖拽平移；点击节点加点/取消，自动补最短路径。',
-  'tree.sideCollapse': '收起面板',
-  'tree.sideExpand': '展开面板',
-  'tree.loading': '加载树数据…',
-  'tree.empty': '暂无树数据（请先运行数据同步）。',
 
   // —— 查价页 MarketView ——
   'market.group.type_filters': '物品类别与稀有度',
@@ -176,7 +158,6 @@ const cn: Record<string, string> = {
   'settings.sync.craft': '做装数据（poe2db）',
   'settings.sync.gamedetails': '技能/通货/暗金详情（poe2db）',
   'settings.sync.items': '物品图鉴（poe2db）',
-  'settings.sync.trees': '天赋树/异界树（poe2db）',
   'settings.sync.atlasNote': '异界策略数据随 App 版本内置更新，无需手动同步。',
   'settings.sync.failed': '同步失败',
   // —— 系统说明 ——

@@ -60,8 +60,7 @@ export const IPC = {
   datasyncRun: 'datasync:run',
   datasyncStatus: 'datasync:status',
   datasyncProgress: 'datasync:progress',
-  datasyncChanged: 'datasync:changed',
-  treePayload: 'tree:payload'
+  datasyncChanged: 'datasync:changed'
 } as const
 
 /** 运行时数据同步进度事件（lexicon 按端点/写入；craft 按类别页；gamedetails 按 gems/currency/unique/assets/write）。 */
@@ -94,7 +93,6 @@ import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from '
 import type { HistoryEntry } from './history'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 import type { GameData } from './gamedb/types'
-import type { TreeKind, TreePayload } from './trees'
 import type {
   ApplyRequest,
   CurrencyDetails,
@@ -217,10 +215,5 @@ export interface PotApi {
     onProgress(cb: (ev: DataSyncProgress) => void): () => void
     /** 订阅「同步完成、生效库已换新」通知（渲染层可据此按需刷新），返回取消订阅函数 */
     onChanged(cb: (domain: string) => void): () => void
-  }
-  /** 技能树 / 异界树读侧（读 game.db tree_payload 单行，缺数据返回 null） */
-  trees: {
-    /** 读单棵树 payload（'passive' | 'atlas'）；缺行/解析失败返回 null */
-    payload(tree: TreeKind): Promise<TreePayload | null>
   }
 }

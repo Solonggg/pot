@@ -4,6 +4,10 @@
 
 > **范围修订（同日）**：全应用换肤（`.btn`/`.input`/select 基类反皮）经用户实测**否决已回滚**，
 > poe2-ui 套件仅在树页右栏使用；其他视图欲引入须先实拍评审。
+>
+> **后续（本文档历史留存）**：天赋树/异界树渲染功能其后已整体删除，本文档中涉及树页右栏
+> 官方化、`classFilter` 职业下拉、树视图实拍的部分均已随之失效；poe2-ui 套件当前全仓无页面
+> 引用，仅保留素材与 `poe2-ui.css` 备后续游戏还原区复用（详见 `doc/standards/ui-design.md` §7.1）。
 
 ## 目标
 
@@ -46,4 +50,4 @@ controls-background-bottom-2x、controls-decoration-top-2x、controls-decoration
 - typecheck / npm test（839 通过，2 real 网络豁免）/ check:data 全过。
 - 新单测：`test/pipeline/ui-assets.test.ts`（landingName + 清单，8 例）、
   `test/renderer/components/tree-classfilter.test.ts`（8 职业过滤/默认 Monk，6 例）。
-- 实拍 ptree / atlastree / market / fx 四视图，按钮/下拉/输入框换肤生效，无布局爆裂。
+- 实拍 market / fx 及（当时尚存的）两个树视图，按钮/下拉/输入框换肤生效，无布局爆裂。
