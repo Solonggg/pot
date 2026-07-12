@@ -47,6 +47,11 @@ export function ItemsView(): JSX.Element {
   useEffect(() => {
     // 挂载拉一次物品详情表，缺失或失败均返回空表，不阻塞网格渲染。
     window.pot.gamefiles.itemDetails().then(setDetails).catch(() => {})
+    // datasync 换库后重拉（items 域同步落 userData/game.db 工作副本，主进程缓存已失效）。
+    const off = window.pot.datasync.onChanged(() => {
+      window.pot.gamefiles.itemDetails().then(setDetails).catch(() => {})
+    })
+    return off
   }, [])
 
   // 卸载时清掉悬浮定时器。

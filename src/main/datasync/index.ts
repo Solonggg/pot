@@ -12,15 +12,20 @@ import { readMeta, writeMeta } from '../gamedata/sqlite'
 import { invalidateGameData } from '../gamedata'
 import { invalidatePricesDetailCache } from '../prices'
 import { invalidateFxCache } from '../gamefiles'
+import { invalidateTreeCache } from '../trees'
 import { runLexiconSync } from './lexicon-domain'
 import { runCraftSync } from './craft-domain'
 import { runGameDetailsSync } from './gamedetails-domain'
+import { runItemsSync } from './items-domain'
+import { runTreesSync } from './trees-domain'
 
 /** 域注册表：domain key → 执行器（接收进度回调）。 */
 const DOMAINS: Record<string, (push: (ev: DataSyncProgress) => void) => Promise<void>> = {
   lexicon: runLexiconSync,
   craft: runCraftSync,
-  gamedetails: runGameDetailsSync
+  gamedetails: runGameDetailsSync,
+  items: runItemsSync,
+  trees: runTreesSync
 }
 
 /** 单飞：当前进行中的域 key（null 表示空闲）。 */
@@ -28,12 +33,14 @@ let inFlight: string | null = null
 
 /**
  * 失效全部依赖 game.db 的运行时缓存（同步换库后调用）：
- * GameData 单例 + 物价详情表缓存 + fx 详情表缓存。逐处 reset 函数统一在此调用。
+ * GameData 单例 + 物价详情表缓存 + fx 详情表缓存（含 itemCache）+ 树 payload 缓存。
+ * 逐处 reset 函数统一在此调用——任一域换库后所有 game.db 读缓存均需失效。
  */
 export function invalidateGameDb(): void {
   invalidateGameData()
   invalidatePricesDetailCache()
   invalidateFxCache()
+  invalidateTreeCache()
 }
 
 /** 广播进度到全部窗口。 */

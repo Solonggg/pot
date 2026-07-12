@@ -171,6 +171,8 @@ const en: Record<string, string> = {
   'settings.sync.lexicon': 'Affix lexicon (official trade2)',
   'settings.sync.craft': 'Crafting data (poe2db)',
   'settings.sync.gamedetails': 'Skill / currency / unique details (poe2db)',
+  'settings.sync.items': 'Item data (poe2db)',
+  'settings.sync.trees': 'Tree data (poe2db)',
   'settings.sync.atlasNote': 'Atlas strategy data is bundled and updates with each app release; no manual sync needed.',
   'settings.sync.failed': 'Sync failed',
   // —— About ——

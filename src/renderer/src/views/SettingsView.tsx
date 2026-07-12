@@ -383,7 +383,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     window.pot.datasync.status().then((st) => {
       const at: Record<string, string> = {}
       const err: Record<string, string> = {}
-      for (const key of ['lexicon', 'craft', 'gamedetails']) {
+      for (const key of ['lexicon', 'craft', 'gamedetails', 'items', 'trees']) {
         const rec = st[key]
         if (rec?.lastSyncAt) at[key] = rec.lastSyncAt
         if (rec?.lastError) err[key] = rec.lastError
@@ -418,6 +418,8 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     { key: 'lexicon', label: t('settings.sync.lexicon'), at: syncAt.lexicon ?? '', run: syncDatasync('lexicon') },
     { key: 'craft', label: t('settings.sync.craft'), at: syncAt.craft ?? '', run: syncDatasync('craft') },
     { key: 'gamedetails', label: t('settings.sync.gamedetails'), at: syncAt.gamedetails ?? '', run: syncDatasync('gamedetails') },
+    { key: 'items', label: t('settings.sync.items'), at: syncAt.items ?? '', run: syncDatasync('items') },
+    { key: 'trees', label: t('settings.sync.trees'), at: syncAt.trees ?? '', run: syncDatasync('trees') },
     { key: 'prices', label: t('settings.sync.prices'), at: pricesAt, run: syncPrices },
     { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches }
   ]

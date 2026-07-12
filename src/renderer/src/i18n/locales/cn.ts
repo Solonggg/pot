@@ -173,6 +173,8 @@ const cn: Record<string, string> = {
   'settings.sync.lexicon': '词缀词库（官方 trade2）',
   'settings.sync.craft': '做装数据（poe2db）',
   'settings.sync.gamedetails': '技能/通货/暗金详情（poe2db）',
+  'settings.sync.items': '物品图鉴（poe2db）',
+  'settings.sync.trees': '天赋树/异界树（poe2db）',
   'settings.sync.atlasNote': '异界策略数据随 App 版本内置更新，无需手动同步。',
   'settings.sync.failed': '同步失败',
   // —— 系统说明 ——
