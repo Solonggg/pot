@@ -1,0 +1,62 @@
+{
+  "general-button": {
+    "file": "general-button.webp",
+    "source": "/protected/image/poe2/common/buttons/general-button.webp?v=1728427760173&key=uOntD5oyv5_p_vXe98N-bg"
+  },
+  "general-button-hover": {
+    "file": "general-button-hover.webp",
+    "source": "/protected/image/poe2/common/buttons/general-button-hover.webp?v=1728427760173&key=AGyUQpD93AQmDYpWcpza_A"
+  },
+  "general-button-active": {
+    "file": "general-button-active.webp",
+    "source": "/protected/image/poe2/common/buttons/general-button-active.webp?v=1728427760173&key=iZagMxBtZ4nvtmtPFJ-3WA"
+  },
+  "select-bg": {
+    "file": "select-bg.webp",
+    "source": "/protected/image/armoury/skilltree/dropdown/select-bg.webp?v=1778038783327&key=hXzjYfNqgJiWQWfYx-bTZQ"
+  },
+  "select-box-selected": {
+    "file": "select-box-selected.webp",
+    "source": "/protected/image/poe2/common/select-box-selected.webp?v=1778040002563&key=QuK4FatNf4Vz_rXMZOg32A"
+  },
+  "select-box-trim": {
+    "file": "select-box-trim.webp",
+    "source": "/protected/image/poe2/common/select-box-trim.webp?v=1752716264301&key=hXEcO_uzAHWnJhbV2exrkw"
+  },
+  "input-bg": {
+    "file": "input-bg.webp",
+    "source": "/protected/image/poe2/common/input-bg.webp?v=1752465845364&key=Uyz7xRJcTWJy4EJfOPEJsA"
+  },
+  "input-bg-focus": {
+    "file": "input-bg-focus.webp",
+    "source": "/protected/image/poe2/common/input-bg-focus.webp?v=1752465845364&key=qIEXTH6IRwtX_YkYGH4lgQ"
+  },
+  "panel-top": {
+    "file": "panel-top.webp",
+    "source": "/protected/image/armoury/skilltree/panel-top.webp?v=1778038783327&key=YRt7gXJisIgJVtd0kzaPTA"
+  },
+  "panel-bottom": {
+    "file": "panel-bottom.webp",
+    "source": "/protected/image/armoury/skilltree/panel-bottom.webp?v=1778038783327&key=o3RC15i1pCJYglPynlgPIA"
+  },
+  "ascendancy-panel": {
+    "file": "ascendancy-panel.webp",
+    "source": "/protected/image/armoury/skilltree/ascendancy-panel.webp?v=1778038783327&key=q1oVNHBDDtf3Fww2ToNzwg"
+  },
+  "controls-background-bottom-2x": {
+    "file": "controls-background-bottom-2x.webp",
+    "source": "/protected/image/armoury/skilltree/controls-background-bottom-2x.webp?v=1728017880099&key=Eg0QfIJzuoSMASCftlRvRA"
+  },
+  "controls-decoration-top-2x": {
+    "file": "controls-decoration-top-2x.webp",
+    "source": "/protected/image/armoury/skilltree/controls-decoration-top-2x.webp?v=1728017880099&key=HCOuERt9qH_OF1Y4h26mGw"
+  },
+  "controls-decoration-bottom-2x": {
+    "file": "controls-decoration-bottom-2x.webp",
+    "source": "/protected/image/armoury/skilltree/controls-decoration-bottom-2x.webp?v=1727151245702&key=wICoPs54JJCXNz6F0WwUhw"
+  },
+  "title-bar": {
+    "file": "title-bar.webp",
+    "source": "/protected/image/armoury/skilltree/title-bar.webp?v=1727151245702&key=Pr3KHdRMCINL0EFFkBtBsQ"
+  }
+}

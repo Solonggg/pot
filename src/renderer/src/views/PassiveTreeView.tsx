@@ -11,12 +11,14 @@ import { TreeGraph } from '../components/tree/TreeGraph'
 import { useTreePayload } from '../components/tree/useTreePayload'
 import { aggregateStats } from '../components/tree/summary'
 import { triName } from '../components/tree/frames'
+import { poe2ClassOptions, defaultClassIndex } from '../components/tree/classFilter'
 import '../styles/tree.css'
 
 export function PassiveTreeView({ lang }: { lang: DisplayLang }): JSX.Element {
   const t = useT()
   const { payload, loading } = useTreePayload('passive')
-  const [classIndex, setClassIndex] = useState(0)
+  // null=未选（payload 就绪后回退默认 Monk）；用户选择后为原 classIndex。
+  const [classIndex, setClassIndex] = useState<number | null>(null)
   const [ascId, setAscId] = useState<string | undefined>(undefined)
   const [selected, setSelected] = useState<string[]>([])
   const [query, setQuery] = useState('')
@@ -56,8 +58,9 @@ export function PassiveTreeView({ lang }: { lang: DisplayLang }): JSX.Element {
     )
   }
 
-  const classes = payload.classes
-  const cls = classes[classIndex]
+  // 有效职业索引：用户未选时回退默认 Monk（保留原 classIndex，TreeGraph 起点按原索引取）。
+  const ci = classIndex ?? defaultClassIndex(payload)
+  const cls = payload.classes[ci]
   const totalMain = payload.points.totalPoints
   const totalAsc = payload.points.ascendancyPoints
 
@@ -72,7 +75,8 @@ export function PassiveTreeView({ lang }: { lang: DisplayLang }): JSX.Element {
     setAscId(v || undefined)
   }
 
-  const classOptions = classes.map((c, i) => ({ value: String(i), label: triName(c.name, lang) }))
+  // 只列 8 个 PoE2 职业（有对应底图者），排除 PoE1 遗留占位。
+  const classOptions = poe2ClassOptions(payload, lang)
   const ascOptions = [
     { value: '', label: t('tree.ascNone') },
     ...(cls?.ascendancies ?? []).map((a) => ({ value: a.id, label: triName(a.name, lang) }))
@@ -86,45 +90,51 @@ export function PassiveTreeView({ lang }: { lang: DisplayLang }): JSX.Element {
         tree="passive"
         selected={selected}
         onSelectedChange={setSelected}
-        classIndex={classIndex}
+        classIndex={ci}
         ascId={ascId}
         query={query}
       />
 
       <div className="tree-side">
-        <section className="settings-card tree-card">
-          <div className="tree-field">
-            <label>{t('tree.class')}</label>
-            <Select value={String(classIndex)} options={classOptions} onChange={onClassChange} ariaLabel={t('tree.class')} />
-          </div>
-          <div className="tree-field">
-            <label>{t('tree.ascendancy')}</label>
-            <Select value={ascId ?? ''} options={ascOptions} onChange={onAscChange} ariaLabel={t('tree.ascendancy')} />
-          </div>
-
-          <div className="tree-points">
-            <span>
-              {t('tree.points')} <b className={usedMain > totalMain ? 'over' : ''}>{usedMain}</b>/{totalMain}
-            </span>
-            <span>
-              {t('tree.ascPoints')} <b className={usedAsc > totalAsc ? 'over' : ''}>{usedAsc}</b>/{totalAsc}
-            </span>
+        <section className="settings-card tree-card tree-controls">
+          <div className="tree-points-head">
+            <div className="tree-point-row">
+              <span className="tree-point-label">{t('tree.points')}</span>
+              <span className="tree-point-value">
+                <b className={usedMain > totalMain ? 'over' : ''}>{usedMain}</b>/{totalMain}
+              </span>
+            </div>
+            <div className="tree-point-row">
+              <span className="tree-point-label">{t('tree.ascPoints')}</span>
+              <span className="tree-point-value">
+                <b className={usedAsc > totalAsc ? 'over' : ''}>{usedAsc}</b>/{totalAsc}
+              </span>
+            </div>
           </div>
 
           <div className="tree-field">
-            <input
-              className="input"
-              type="search"
-              value={query}
-              placeholder={t('tree.searchPlaceholder')}
-              aria-label={t('tree.searchPlaceholder')}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+            <label className="poe2-select-label">{t('tree.class')}</label>
+            <Select className="poe2-select" value={String(ci)} options={classOptions} onChange={onClassChange} ariaLabel={t('tree.class')} />
+          </div>
+          <div className="tree-field">
+            <label className="poe2-select-label">{t('tree.ascendancy')}</label>
+            <Select className="poe2-select" value={ascId ?? ''} options={ascOptions} onChange={onAscChange} ariaLabel={t('tree.ascendancy')} />
           </div>
 
-          <button className="btn ghost sm" disabled={selected.length === 0} onClick={() => setSelected([])}>
-            {t('tree.reset')}
-          </button>
+          <input
+            className="tree-search"
+            type="search"
+            value={query}
+            placeholder={t('tree.searchPlaceholder')}
+            aria-label={t('tree.searchPlaceholder')}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+
+          <div className="tree-controls-buttons">
+            <button className="poe2-btn" disabled={selected.length === 0} onClick={() => setSelected([])}>
+              {t('tree.reset')}
+            </button>
+          </div>
 
           <p className="tree-hint">{t('tree.hint')}</p>
         </section>

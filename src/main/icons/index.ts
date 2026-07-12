@@ -5,7 +5,7 @@
  *    之后离线读本地文件，渲染进程不再直接引用网络链接。白名单 web.poecdn.com（货币/行情）
  *    与 cdn.poe2db.tw（历史技能宝石图床），防协议被滥用拉取任意地址。
  *  - `r/<name>`：随包分发的本地特效素材（resources/fx-assets/）。name 为裸文件名或
- *    一级分类子目录路径 `<dir>/<file>`（dir ∈ {skill-icons, hover-art, ui, item-icons, unique-icons}）；直接读盘
+ *    一级分类子目录路径 `<dir>/<file>`（dir ∈ {skill-icons, hover-art, ui, ui-kit, item-icons, unique-icons, tree-icons, tree-sprites}）；直接读盘
  *    返回，不走网络。技能/宝石图标、UI 头框/分隔线素材均由此分支承载。
  * author: wangjie
  */
@@ -51,7 +51,7 @@ function resolveAssetFile(name: string): string | null {
 }
 
 /** 允许作为一级子目录的分类名（与 resources/fx-assets 结构一致）。 */
-const ASSET_DIRS = new Set(['skill-icons', 'hover-art', 'ui', 'item-icons', 'unique-icons', 'tree-icons', 'tree-sprites'])
+const ASSET_DIRS = new Set(['skill-icons', 'hover-art', 'ui', 'ui-kit', 'item-icons', 'unique-icons', 'tree-icons', 'tree-sprites'])
 
 /**
  * 校验本地素材相对路径，防路径穿越：拒绝 `\` `:` `..`；

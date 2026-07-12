@@ -57,10 +57,9 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 | 组 `group` | 视图 `ViewKey` |
 |---|---|
 | `trade` 交易 | market 市场 / prices 物价 / history 历史 / favorites 收藏 |
-| `craft` 打造 | craftsim 模拟做装 |
-| `strategy` 策略 | atlas 异界策略 / regex 正则工具 |
-| `database` 数据库 | mods 词缀库 / patches 官方补丁 |
+| `endgame` 终局 | ptree 技能树 / atlastree 异界技能树 / craftsim 模拟做装 / atlas 异界策略 / regex 正则工具 |
 | `tools` 工具 | lexicon 词库工作台 / l10n 汉化补丁 / fx 特效屏蔽 |
+| `database` 数据库 | mods 词缀库 / skills 技能 / items 物品 / patches 官方补丁 |
 
 导航图标为内联 SVG（`NAV_ICONS`），统一 `stroke="currentColor"`。
 
@@ -107,5 +106,32 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 - **settings-card / toggle-row**：设置卡与开关行沿用既有 token 与质感配方（见 settings.css / gamefiles.css）。
 - 词缀输入建议浮层固定双行：显示语言主行 + 英文原文 mono 副行——核实词条的安全网，不可省。
 - 稀有度着色、货币图标、tooltip 结构在结果卡/收藏/Overlay 一致复用。
+
+### 7.1 poe2-ui 官网控件套件（`styles/poe2-ui.css`）
+
+官网 pathofexile2.com skilltree 面板的按钮/下拉/输入框素材，经 `pipeline/fetch-ui-assets`
+（一次性抓取，`npm run pipeline:ui-assets`）落 `resources/fx-assets/ui-kit/` + `manifest.json`，
+运行时经 `pot-icon://r/ui-kit/<file>.webp` 协议加载（该子目录已入 pot-icon `ASSET_DIRS` 白名单，
+独立于 tooltip 的 `ui/` 目录，互不 prune）。CSS 直接写协议字面量 `url('pot-icon://r/ui-kit/...')`。
+
+- **`.poe2-btn`**：general-button 三态九宫格（`border-image` slice `6 12 fill` / width `6px 12px` /
+  outset `4px 8px 5px`），文字 `--gold-bright`（hover→`--fg`、active→`#6f604a`），`--font-display`。
+  官方按钮字体 Optimus Princeps Semibold pot 无内置，统一用 Cinzel（`--font-display`）**近似**。
+- **`.poe2-select`**：套在 `components/Select.tsx` 的 `.ui-select` 外（`<Select className="poe2-select">`）。
+  触发器 select-bg 皮肤高 3rem 透明无边框；菜单黑底 + `#6f604a` 边；选项 hover/选中 金字 + 上下金边 +
+  select-box-selected 花饰底 + 左侧 select-box-trim 花（`::before`）。
+- **`.poe2-input`**：input-bg 九宫格（slice `8 14 fill`），focus 换 input-bg-focus 图。
+
+**缩放约定**：控件尺寸一律 rem，根字号即整体缩放锚点；九宫格 `border-image` 天然支持任意缩放。
+
+**全应用推广（换肤基类）**：`market.css` 的 `.btn` 基类改用 general-button 九宫格皮（outset 0 避免
+密集工具栏外扩裁切）；`.btn.primary`（金渐变强调）与 `.btn.ghost`（细金线幽灵）各自 `border-image:none`
+opt-out 保留语义。`.input` 基类换 input-bg 皮；`tokens.css` 的原生 `select` 与 `.ui-select-trigger`
+叠 select-bg 纹理（`background-size:100% 100%`，保留金色雪佛龙）。树页右栏点数头/下拉/搜索/重置钮全官方化
+（`tree.css` `.tree-controls`：黑底 + controls-decoration-top 花纹 + controls-background-bottom 底纹）。
+
+**职业下拉修正**（`components/tree/classFilter.ts`）：payload.classes 12 项含 4 个 PoE1 遗留占位
+（Marauder/Duelist/Shadow/Templar，无 `background-<slug>` 底图）；下拉只列 8 个真 PoE2 职业（按
+`spriteAssets['background-<slug>']` 存在判定），value 保留原 classIndex，默认 Monk。
 </content>
 </invoke>

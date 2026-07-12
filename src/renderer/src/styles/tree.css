@@ -89,19 +89,90 @@
   color: var(--muted);
   letter-spacing: 0.03em;
 }
-.tree-points {
+/* ---- 官方化控件面板（.tree-controls）：黑底 + 上花纹 + 底纹按钮区 ---- */
+.tree-controls {
+  position: relative;
+  gap: 12px;
+  padding-top: 24px;
+  border-color: var(--gold-line);
+  background: rgba(6, 5, 4, 0.92);
+}
+/* 顶部花纹：controls-decoration-top 2x 缩 50%（contain 自适配右栏宽度）。 */
+.tree-controls::before {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 4px;
+  height: 16px;
+  background: url('pot-icon://r/ui-kit/controls-decoration-top-2x.webp') center top / contain no-repeat;
+  pointer-events: none;
+}
+
+/* ---- 点数头（官方观感：标签 Cinzel 次金、数值大字右对齐）---- */
+.tree-points-head {
   display: flex;
-  gap: 14px;
-  flex-wrap: wrap;
-  font-size: 12px;
-  color: var(--fg-2, #cbb98a);
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 2px 10px;
+  border-bottom: 1px solid var(--border);
 }
-.tree-points b {
-  color: var(--gold, #e8c86a);
-  font-weight: 600;
+.tree-point-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
 }
-.tree-points .over {
-  color: var(--warn, #e0913f);
+.tree-point-label {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--fg-2);
+  letter-spacing: 0.03em;
+}
+.tree-point-value {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--fg);
+}
+.tree-point-value b {
+  color: var(--fg);
+  font-weight: 700;
+}
+.tree-point-value b.over {
+  color: var(--warn);
+}
+
+/* ---- 搜索框：官方 skilltree 搜索用 select-bg 皮肤 ---- */
+.tree-search {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: none;
+  border-radius: 0;
+  background: url('pot-icon://r/ui-kit/select-bg.webp') center / 100% 100% no-repeat;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1rem;
+}
+.tree-search::placeholder {
+  color: var(--faint);
+}
+.tree-search:focus {
+  outline: none;
+  color: var(--fg);
+}
+.tree-search:focus-visible {
+  box-shadow: 0 0 0 2px rgba(172, 149, 99, 0.5);
+}
+
+/* ---- 按钮区：controls-background-bottom 底纹 + 居中重置钮 ---- */
+.tree-controls-buttons {
+  display: flex;
+  justify-content: center;
+  padding: 12px 6px 6px;
+  background: url('pot-icon://r/ui-kit/controls-background-bottom-2x.webp') center bottom / contain no-repeat;
 }
 .tree-summary {
   min-height: 0;

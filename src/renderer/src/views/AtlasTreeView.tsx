@@ -57,27 +57,30 @@ export function AtlasTreeView({ lang }: { lang: DisplayLang }): JSX.Element {
       />
 
       <div className="tree-side">
-        <section className="settings-card tree-card">
-          <div className="tree-points">
-            <span>
-              {t('tree.points')} <b className={selected.length > totalMain ? 'over' : ''}>{selected.length}</b>/{totalMain}
-            </span>
+        <section className="settings-card tree-card tree-controls">
+          <div className="tree-points-head">
+            <div className="tree-point-row">
+              <span className="tree-point-label">{t('tree.points')}</span>
+              <span className="tree-point-value">
+                <b className={selected.length > totalMain ? 'over' : ''}>{selected.length}</b>/{totalMain}
+              </span>
+            </div>
           </div>
 
-          <div className="tree-field">
-            <input
-              className="input"
-              type="search"
-              value={query}
-              placeholder={t('tree.searchPlaceholder')}
-              aria-label={t('tree.searchPlaceholder')}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </div>
+          <input
+            className="tree-search"
+            type="search"
+            value={query}
+            placeholder={t('tree.searchPlaceholder')}
+            aria-label={t('tree.searchPlaceholder')}
+            onChange={(e) => setQuery(e.target.value)}
+          />
 
-          <button className="btn ghost sm" disabled={selected.length === 0} onClick={() => setSelected([])}>
-            {t('tree.reset')}
-          </button>
+          <div className="tree-controls-buttons">
+            <button className="poe2-btn" disabled={selected.length === 0} onClick={() => setSelected([])}>
+              {t('tree.reset')}
+            </button>
+          </div>
 
           <p className="tree-hint">{t('tree.hint')}</p>
         </section>

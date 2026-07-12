@@ -20,7 +20,8 @@
     "pipeline:craft": "node pipeline/build-craft/index.mjs",
     "pipeline:atlas": "node pipeline/build-atlas-strategies/index.mjs",
     "pipeline:items": "node pipeline/build-items/index.mjs",
-    "pipeline:trees": "node pipeline/build-trees/index.mjs"
+    "pipeline:trees": "node pipeline/build-trees/index.mjs",
+    "pipeline:ui-assets": "node pipeline/fetch-ui-assets/index.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-serif-sc": "^5.2.10",
