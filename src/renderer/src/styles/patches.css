@@ -11,7 +11,7 @@
 .patch-item h3 { margin: 7px 0 0; color: var(--fg); font: 600 15px var(--font-display); letter-spacing: 0.03em; }
 .patch-new-tag { margin-left: 8px; color: var(--success); font-size: 10px; border: 1px solid rgba(111, 168, 119, 0.35); border-radius: 2px; padding: 0 4px; vertical-align: 2px; }
 .patch-reader { overflow: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 26px 44px 56px; }
-.patch-reader article { max-width: 720px; margin: 0 auto; }
+.patch-reader article { max-width: 820px; margin: 0 auto; }
 .patch-reader h2 { margin: 6px 0 10px; font: 600 26px/1.25 var(--font-display); letter-spacing: 0.04em; color: var(--fg); }
 .patch-meta { padding-bottom: 12px; color: var(--muted); font: 11px var(--font-mono); }
 .patch-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }

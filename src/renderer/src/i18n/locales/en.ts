@@ -369,6 +369,7 @@ const en: Record<string, string> = {
   'patches.viewOfficial': 'View official source',
   'patches.checking': 'Checking…',
   'patches.checkNew': 'Check for patches',
+  'patches.translated': 'CN',
 
   // —— My favorites ——
   'favorites.empty': 'No favorites yet. Star an item in the result detail to save a snapshot.',

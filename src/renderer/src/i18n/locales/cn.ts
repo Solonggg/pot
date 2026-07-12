@@ -371,6 +371,7 @@ const cn: Record<string, string> = {
   'patches.viewOfficial': '查看官方原文',
   'patches.checking': '检查中…',
   'patches.checkNew': '检查新补丁',
+  'patches.translated': '已译',
 
   // —— 我的收藏 FavoritesView ——
   'favorites.empty': '还没有收藏。在搜索结果的物品详情里点星标即可收藏快照。',

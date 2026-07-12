@@ -344,6 +344,7 @@ const tw: Record<string, string> = {
   'patches.viewOfficial': '查看官方原文',
   'patches.checking': '檢查中…',
   'patches.checkNew': '檢查新補丁',
+  'patches.translated': '已譯',
   'favorites.empty': '還沒有收藏。在搜索結果的物品詳情裡點星標即可收藏快照。',
   'favorites.count': '共 {n} 條收藏快照',
   'favorites.favoritedAt': '收藏於 {time}',

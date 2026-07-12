@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { PatchEntry } from '@shared/patches'
+import { stripLeadingTitle, type PatchEntry } from '@shared/patches'
 import type { TranslatorTool } from '@shared/auth'
 import { useT } from '../i18n'
 
@@ -73,8 +73,13 @@ export function PatchesView({
               ))}
             {translateError && translatingId === null && <span className="pending-hint">{translateError}</span>}
           </div>
-          {/* 正文来源：官方论坛首楼，经管线/服务白名单清洗 */}
-          <div className="patch-body" dangerouslySetInnerHTML={{ __html: showTab === 'cn' ? active.htmlCn! : active.htmlEn }} />
+          {/* 正文来源：官方论坛首楼，经管线/服务白名单清洗；渲染时剥掉与页头重复的开头标题行（兼容本地已缓存的旧译文） */}
+          <div
+            className="patch-body"
+            dangerouslySetInnerHTML={{
+              __html: stripLeadingTitle(showTab === 'cn' ? active.htmlCn! : active.htmlEn, active.title, active.version)
+            }}
+          />
           <div className="patch-actions">
             <button className="btn" onClick={() => window.open(active.url)}>
               {t('patches.viewOfficial')}
@@ -92,7 +97,8 @@ export function PatchesView({
             <span className="patch-date">{p.date?.replace(/,.*$/, '') ?? ''}</span>
             <h3>
               {p.title}
-              {!p.htmlCn && <span className="patch-new-tag">{t('patches.original')}</span>}
+              {/* 只给已翻译条目挂标签：绝大多数条目未翻译，反过来标记会整列噪音 */}
+              {p.htmlCn && <span className="patch-new-tag">{t('patches.translated')}</span>}
             </h3>
           </button>
         ))}

@@ -14,7 +14,7 @@ node pipeline/build-fx-skills/index.mjs                      # 特效/宝石/通
 # pipeline:trees —— 天赋树/异界树双树三语数据（tree_payload 两行）+ 节点图标/官网图集（fx-assets/tree-icons、tree-sprites）
 ```
 
-既有测试基线：`test/main/patches/translator.test.ts` 3 例（Windows PATH 分隔符）与 `test/main/trade/*.real.test.ts`（真实官方接口网络波动）允许失败，其余必须全绿。
+既有测试基线：`test/main/trade/*.real.test.ts`（真实官方接口网络波动）允许失败，其余必须全绿。
 
 ## 架构速览
 

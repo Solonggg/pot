@@ -7,19 +7,43 @@ import { homedir } from 'os'
 import { join, delimiter } from 'path'
 import type { TranslatorTool } from '@shared/auth'
 
-/** GUI 启动的 app 不继承 shell PATH（claude/codex 装在用户目录），补常见 CLI 安装路径 */
-const EXTRA_PATHS = [
-  join(homedir(), '.local/bin'),
-  join(homedir(), '.npm-global/bin'),
-  join(homedir(), '.bun/bin'),
-  '/usr/local/bin',
-  '/opt/homebrew/bin'
-]
+const IS_WIN = process.platform === 'win32'
+
+/**
+ * GUI 启动的 app 不继承 shell PATH（claude/codex 装在用户目录），补常见 CLI 安装路径。
+ * 按平台区分：Windows 上 npm 全局 CLI 是 %APPDATA%\npm 下的 .cmd，路径与类 Unix 完全不同。
+ */
+const EXTRA_PATHS = IS_WIN
+  ? [
+      // npm 全局（claude.cmd/codex.cmd 所在）
+      join(process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming'), 'npm'),
+      // 原生安装器
+      join(homedir(), '.local', 'bin'),
+      // bun
+      join(homedir(), '.bun', 'bin')
+    ]
+  : [
+      join(homedir(), '.local/bin'),
+      join(homedir(), '.npm-global/bin'),
+      join(homedir(), '.bun/bin'),
+      '/usr/local/bin',
+      '/opt/homebrew/bin'
+    ]
 
 /** 在基础 PATH 前并入常见 CLI 目录并去重 */
 export function extendedPath(base: string | undefined): string {
   const parts = [...EXTRA_PATHS, ...(base ? base.split(delimiter) : [])]
   return parts.filter((p, i) => p && parts.indexOf(p) === i).join(delimiter)
+}
+
+/**
+ * 返回覆写了 PATH 的环境变量副本。
+ * Windows 上环境变量键名通常是 `Path`（大小写不敏感），若直接写入 `PATH` 键会产生大小写
+ * 重复键（Node 传给子进程后行为未定义）。故先按大小写不敏感找出原键名，仅覆写该键，不新增键。
+ */
+export function withExtendedPath(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const key = Object.keys(env).find((k) => k.toLowerCase() === 'path') ?? 'PATH'
+  return { ...env, [key]: extendedPath(env[key]) }
 }
 
 const INSTRUCTION =
@@ -41,20 +65,26 @@ function cmdOf(tool: TranslatorTool): [string, string[]] {
 
 function run(cmd: string, args: string[], input: string): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      env: { ...process.env, PATH: extendedPath(process.env.PATH) }
-    })
+    // Windows 上 claude/codex 是 .cmd，只有经 cmd.exe 才能解析；shell 模式按 Node 建议传拼好的命令串
+    // （避免 DEP0190）。命令与参数均为静态字面量，无注入面；正文走 stdin 不进命令行。
+    const child = IS_WIN
+      ? spawn([cmd, ...args].join(' '), { stdio: ['pipe', 'pipe', 'pipe'], env: withExtendedPath(process.env), shell: true, windowsHide: true })
+      : spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], env: withExtendedPath(process.env) })
     let stdout = ''
     let stderr = ''
     child.stdout.on('data', (d) => (stdout += d))
     child.stderr.on('data', (d) => (stderr += d))
+    // spawn 失败后写 stdin 会触发未捕获的 EPIPE，拖垮主进程；显式吞掉
+    child.stdin.on('error', () => {})
     child.on('error', (e) => {
       const enoent = (e as NodeJS.ErrnoException).code === 'ENOENT'
       reject(new Error(enoent ? `未找到 ${cmd} 命令，请确认已安装并在 PATH 中` : `无法启动 ${cmd}：${e.message}`))
     })
     child.on('close', (code) => {
       if (code === 0 && stdout.trim()) resolve(stdout)
+      // shell 模式下命令缺失不触发 'error' 事件，而是退出码 1 + cmd.exe 的“不是内部或外部命令”报错
+      else if (code !== 0 && /not recognized as an internal or external command|不是内部或外部命令|无法将.*识别/i.test(stderr))
+        reject(new Error(`未找到 ${cmd} 命令，请确认已安装并在 PATH 中`))
       else reject(new Error(`${cmd} 退出码 ${code}${stderr ? `：${stderr.slice(0, 300)}` : ''}`))
     })
     child.stdin.write(input)
