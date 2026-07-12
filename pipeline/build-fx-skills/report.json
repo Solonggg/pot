@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-11T15:13:14.606Z",
+  "builtAt": "2026-07-12T01:27:26.439Z",
   "bundles2": "(未提供，跳过 fx_skill 重写)",
   "gems": {
     "total": 964,
@@ -7,7 +7,8 @@
     "support": 557,
     "withDetails": 963,
     "withDetailsActive": 407,
-    "withDetailsSupport": 556,
+    "withDetailsSupport": 480,
+    "withDetailsLineage": 76,
     "tooltipParse": {
       "total": 2892,
       "ok": 2892,
@@ -38,8 +39,8 @@
     "totalUrls": 893,
     "icons": 798,
     "hovers": 95,
-    "downloaded": 399,
-    "skipped": 494,
+    "downloaded": 0,
+    "skipped": 893,
     "failed": 0,
     "failSample": [],
     "flatRemoved": 0,

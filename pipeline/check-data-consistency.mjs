@@ -144,22 +144,28 @@ if (existing.has('fx_gem_detail')) {
   }
 }
 
-// 4.2 fx_gem_detail.kind 值域校验（辅助宝石入库）：非空且 ∈ {active,support}，且 support 行数达阈值。
-//     support 阈值 ≥ 445 = poe2db Support_Gems 页 557 条的 8 折（防抓取残缺入库）。
-const SUPPORT_MIN = 445
+// 4.2 fx_gem_detail.kind 值域校验（辅助/血脉宝石入库）：非空且 ∈ {active,support,lineage}，且 support/lineage 行数各达阈值。
+//     poe2db Support_Gems 页把血脉辅助宝石（Lineage_Supports）混排在普通辅助中，管线据 Lineage_Supports 页剥离为 kind='lineage'。
+//     阈值 = 各类真实行数的 8 折（防抓取残缺入库）；SUPPORT_MIN 对应剥离后普通辅助（实测 480×0.8），
+//     LINEAGE_MIN 对应血脉宝石（实测 76×0.8）。
+const SUPPORT_MIN = 384
+const LINEAGE_MIN = 60
 if (existing.has('fx_gem_detail')) {
   const cols = db.prepare('PRAGMA table_info(fx_gem_detail)').all()
   if (!cols.some((c) => c.name === 'kind')) {
     fail('fx_gem_detail 缺 kind 列（请重跑 build-fx-skills 管线）')
   } else {
     const bad = db
-      .prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind IS NULL OR kind NOT IN ('active','support')")
+      .prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind IS NULL OR kind NOT IN ('active','support','lineage')")
       .get().n
-    if (bad === 0) console.log('[check-data] ✓ fx_gem_detail.kind 全部合法（active/support）')
-    else fail(`fx_gem_detail.kind 非法值 ${bad} 行（应 ∈ active/support 且非空）`)
+    if (bad === 0) console.log('[check-data] ✓ fx_gem_detail.kind 全部合法（active/support/lineage）')
+    else fail(`fx_gem_detail.kind 非法值 ${bad} 行（应 ∈ active/support/lineage 且非空）`)
     const sup = db.prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind='support'").get().n
     if (sup >= SUPPORT_MIN) console.log(`[check-data] ✓ fx_gem_detail 辅助宝石 ${sup} 行 ≥ ${SUPPORT_MIN}`)
     else fail(`fx_gem_detail 辅助宝石行数 ${sup} 低于阈值 ${SUPPORT_MIN}`)
+    const lin = db.prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind='lineage'").get().n
+    if (lin >= LINEAGE_MIN) console.log(`[check-data] ✓ fx_gem_detail 血脉宝石 ${lin} 行 ≥ ${LINEAGE_MIN}`)
+    else fail(`fx_gem_detail 血脉宝石行数 ${lin} 低于阈值 ${LINEAGE_MIN}`)
   }
 }
 

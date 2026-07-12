@@ -257,9 +257,9 @@ const en: Record<string, string> = {
   'skills.attr.spirit': 'Spirit',
   'skills.attr.none': 'Other',
   'skills.kindAria': 'Type filter',
-  'skills.kind.all': 'All',
-  'skills.kind.active': 'Skill',
-  'skills.kind.support': 'Support',
+  'skills.kind.active': 'Skill Gems',
+  'skills.kind.support': 'Support Gems',
+  'skills.kind.lineage': 'Lineage Gems',
   'skills.empty': 'No matching skills.',
 
   // —— Official patches ——

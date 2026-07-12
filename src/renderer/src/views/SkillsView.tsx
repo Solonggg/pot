@@ -1,10 +1,12 @@
 /**
- * 技能库视图：主动技能 / 精神 / 辅助宝石的浏览器——多列网格（图标 + 名称），
- * 类型（技能/辅助）+ 属性（力/敏/智/精神/其他）两组 chip 取交集过滤；
+ * 技能库视图：宝石浏览器——多列网格（图标 + 名称）。
+ * 三分类互斥标签（技能宝石 / 辅助宝石 / 血脉宝石，对应 fx_gem_detail.kind 的 active/support/lineage，
+ * 默认技能宝石，无「全部」）+ 属性（力/敏/智/精神/其他）chip 取交集过滤；
+ * 网格内再按属性档分组（每组带金色小标题行 + 组内条数）。
  * 悬浮弹出还原游戏内的宝石 tooltip（GemTooltip）。纯浏览，无勾选/收藏。
  * 数据源 window.pot.gamefiles.fxGemDetails()，与特效屏蔽页共用宝石详情表。author: wangjie
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { FxGemDetail, FxGemDetails } from '@shared/gamefiles'
 import { GemTooltip } from '../components/poe-tooltip/GemTooltip'
 import { useT } from '../i18n'
@@ -18,8 +20,11 @@ const HOVER_DELAY = 150
 /** 属性过滤：全部 / 力量 / 敏捷 / 智慧 / 精神 / 其他（对应 fx_gem_detail.attr 五档）。 */
 type AttrFilter = 'all' | 'str' | 'dex' | 'int' | 'spirit' | 'none'
 
-/** 类型过滤：全部 / 技能（主动+精神） / 辅助（对应 fx_gem_detail.kind）。 */
-type KindFilter = 'all' | 'active' | 'support'
+/** 类型过滤（三分类互斥，无「全部」）：技能宝石（主动+精神） / 辅助宝石 / 血脉宝石（对应 fx_gem_detail.kind）。 */
+type KindFilter = 'active' | 'support' | 'lineage'
+
+/** 属性分组渲染顺序（力/敏/智/精神/其他）；空组不渲染。 */
+const ATTR_GROUP_ORDER: Exclude<AttrFilter, 'all'>[] = ['str', 'dex', 'int', 'spirit', 'none']
 
 /** 悬浮态：当前展示 tooltip 的宝石详情 + 触发卡片矩形。 */
 type HoverState = { detail: FxGemDetail; anchor: DOMRect }
@@ -41,7 +46,7 @@ export function SkillsView(): JSX.Element {
   const [gemDetails, setGemDetails] = useState<FxGemDetails>({})
   const [query, setQuery] = useState('')
   const [attrFilter, setAttrFilter] = useState<AttrFilter>('all')
-  const [kindFilter, setKindFilter] = useState<KindFilter>('all')
+  const [kindFilter, setKindFilter] = useState<KindFilter>('active')
   const [hover, setHover] = useState<HoverState | null>(null)
   // 悬浮延时句柄（卸载时清理，防止定时器回调操作已卸载组件）。
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -66,11 +71,16 @@ export function SkillsView(): JSX.Element {
     return list.sort((a, b) => gemName(a.detail, lang).localeCompare(gemName(b.detail, lang)))
   }, [gemDetails, lang])
 
-  // 搜索（三语 name 任一命中）+ 类型档 + 属性档过滤取交集叠加。
+  // 当前分类标签下的全部条目（仅按 kind 过滤，供 stats 的 total）。
+  const kindItems = useMemo(
+    () => items.filter(({ detail }) => detail.kind === kindFilter),
+    [items, kindFilter]
+  )
+
+  // 在分类标签基础上再叠加搜索（三语 name 任一命中）+ 属性档过滤取交集。
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return items.filter(({ detail }) => {
-      if (kindFilter !== 'all' && detail.kind !== kindFilter) return false
+    return kindItems.filter(({ detail }) => {
       if (attrFilter !== 'all' && detail.attr !== attrFilter) return false
       if (!q) return true
       return (
@@ -79,7 +89,17 @@ export function SkillsView(): JSX.Element {
         (detail.tw?.name ?? '').toLowerCase().includes(q)
       )
     })
-  }, [items, query, attrFilter, kindFilter])
+  }, [kindItems, query, attrFilter])
+
+  // 按属性档分组（固定组序 str/dex/int/spirit/none，空组自然略过），供网格分组标题渲染。
+  const groups = useMemo(
+    () =>
+      ATTR_GROUP_ORDER.map((attr) => ({
+        attr,
+        rows: filtered.filter(({ detail }) => detail.attr === attr)
+      })).filter((g) => g.rows.length > 0),
+    [filtered]
+  )
 
   // 进入卡片：延时 HOVER_DELAY 后弹 tooltip（anchor 取卡片矩形）。
   const onCellEnter = (detail: FxGemDetail, el: HTMLElement): void => {
@@ -95,7 +115,7 @@ export function SkillsView(): JSX.Element {
   }
 
   const attrChips: AttrFilter[] = ['all', 'str', 'dex', 'int', 'spirit', 'none']
-  const kindChips: KindFilter[] = ['all', 'active', 'support']
+  const kindChips: KindFilter[] = ['active', 'support', 'lineage']
 
   return (
     <div className="skills-layout">
@@ -133,23 +153,31 @@ export function SkillsView(): JSX.Element {
           ))}
         </div>
         <span className="skills-stats">
-          {t('skills.stats', { shown: filtered.length, total: items.length })}
+          {t('skills.stats', { shown: filtered.length, total: kindItems.length })}
         </span>
       </div>
 
-      {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。 */}
+      {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。属性分组：每组先一整行金色标题（撑满），随后该组卡片。 */}
       <div className="skills-grid" onScroll={onCellLeave}>
         {filtered.length === 0 && <div className="skills-empty">{t('skills.empty')}</div>}
-        {filtered.map(({ gemId, detail }) => (
-          <div
-            className="skills-cell"
-            key={gemId}
-            onMouseEnter={(e) => onCellEnter(detail, e.currentTarget)}
-            onMouseLeave={onCellLeave}
-          >
-            <img className="skills-icon" src={fxAssetSrc(detail.icon)} alt="" loading="lazy" />
-            <span className="skills-name">{gemName(detail, lang)}</span>
-          </div>
+        {groups.map((g) => (
+          <Fragment key={g.attr}>
+            <div className="skills-group-title">
+              {t(`skills.attr.${g.attr}`)}
+              <span className="skills-group-count">{g.rows.length}</span>
+            </div>
+            {g.rows.map(({ gemId, detail }) => (
+              <div
+                className="skills-cell"
+                key={gemId}
+                onMouseEnter={(e) => onCellEnter(detail, e.currentTarget)}
+                onMouseLeave={onCellLeave}
+              >
+                <img className="skills-icon" src={fxAssetSrc(detail.icon)} alt="" loading="lazy" />
+                <span className="skills-name">{gemName(detail, lang)}</span>
+              </div>
+            ))}
+          </Fragment>
         ))}
       </div>
 

@@ -48,20 +48,23 @@ export function parseSummaryColors(usHtml) {
 }
 
 /**
- * 解析 Spirit_Gems 列表页（仅 us；slug 跨语言一致）→ 精神宝石 raw-slug 集合。
- * 结构同 Skill_Gems 主表（`<tr data-filters="...">` 行 + 首个 `href="/us/<slug>"`），
- * 用 Set 去重后即精神宝石全量。计数基准（本页快照）：53。
+ * 解析 poe2db 宝石列表页 → 该页全部宝石 raw-slug 集合（去重）。slug 跨语言一致，仅取 us 页即可。
  *
- * @param {string} usHtml Spirit_Gems us 页 HTML
+ * 判定依据：页面内彩色/无色宝石锚点 `<a class="gem_red|gem_green|gem_blue|gemitem" ... href="/us/<slug>">`
+ * （每颗宝石通常有图标 + 名称两个同 slug 锚点，Set 天然去重）。此法对两种版式都成立——
+ * Spirit_Gems 的 `<tr data-filters="...">` 表格版式，与 Lineage_Supports 的 `row-cols` 卡片网格版式
+ * （无 data-filters 行），故两页共用。计数基准（本页快照）：Spirit_Gems 53 / Lineage_Supports 77。
+ *
+ * 用于两页：Spirit_Gems（精神宝石判定，attr='spirit'）与 Lineage_Supports（血脉宝石判定，kind='lineage'）。
+ *
+ * @param {string} usHtml 列表页 us 页 HTML
  * @returns {Set<string>} raw-slug 集合
  */
-export function parseSpiritSlugs(usHtml) {
+export function parseSlugSet(usHtml) {
   const set = new Set()
-  const blocks = usHtml.split(/<tr data-filters="/).slice(1)
-  for (const b of blocks) {
-    const m = b.match(/href="\/us\/([^"]+)"/)
-    if (m) set.add(m[1])
-  }
+  const re = /<a class="(?:gem_red|gem_green|gem_blue|gemitem)[^"]*"[^>]*href="\/us\/([^"]+)"/g
+  let m
+  while ((m = re.exec(usHtml))) set.add(m[1])
   return set
 }
 
@@ -113,7 +116,7 @@ export function parseGemList({ us, tw, cn, spiritHtml }) {
   const twMap = parseOne(tw)
   const cnMap = parseOne(cn)
   const summary = parseSummaryColors(us)
-  const spirit = spiritHtml ? parseSpiritSlugs(spiritHtml) : new Set()
+  const spirit = spiritHtml ? parseSlugSet(spiritHtml) : new Set()
 
   const gems = []
   for (const [raw, u] of usMap) {

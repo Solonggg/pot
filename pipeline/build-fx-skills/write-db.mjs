@@ -56,7 +56,7 @@ export function writeFxGemDetails(db, details) {
       icon     TEXT,                 -- 本地素材文件名
       hover_bg TEXT,                 -- 悬浮艺术底图文件名
       attr     TEXT NOT NULL DEFAULT 'none', -- 属性档 str/dex/int/spirit/none（力/敏/智/精神/其他），供技能库过滤
-      kind     TEXT NOT NULL DEFAULT 'active', -- 宝石类别 active/support（主动技能+精神宝石 / 辅助宝石），供技能库过滤
+      kind     TEXT NOT NULL DEFAULT 'active', -- 宝石类别 active/support/lineage（主动技能+精神宝石 / 辅助宝石 / 血脉辅助宝石），供技能库过滤
       tt_en    TEXT NOT NULL,        -- GemTooltip JSON（en 必填）
       tt_cn    TEXT, tt_tw TEXT      -- 缺省 NULL 运行时回退 en
     ) WITHOUT ROWID
