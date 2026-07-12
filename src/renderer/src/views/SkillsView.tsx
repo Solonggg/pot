@@ -3,7 +3,8 @@
  * 四分类互斥按钮（技能宝石 / 辅助宝石 / 血脉宝石 / 元技能宝石，对应 fx_gem_detail.kind 的
  * active/support/lineage/meta，默认技能宝石，无「全部」，分段按钮组醒目切换）+ 属性
  * （力/敏/智/精神/其他）chip 标签取交集过滤；
- * 网格内再按属性档分组（每组带金色小标题行 + 组内条数）。
+ * 网格内再分组（每组带金色小标题行 + 组内条数）：技能/辅助宝石按解锁等阶分组，桶内按
+ * 属性档（力→敏→智→精神→其他）聚类再按解锁等级/名称升序；血脉/元技能按属性档分组。
  * 悬浮弹出还原游戏内的宝石 tooltip（GemTooltip）。纯浏览，无勾选/收藏。
  * 数据源 window.pot.gamefiles.fxGemDetails()，与特效屏蔽页共用宝石详情表。author: wangjie
  */
@@ -14,7 +15,7 @@ import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
-import { compareNumericName, parseGemTier, parseGemTierStrict } from '@shared/itemsort'
+import { compareNumericName, gemAttrRank, parseGemTier, parseGemTierStrict } from '@shared/itemsort'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
@@ -108,9 +109,10 @@ export function SkillsView(): JSX.Element {
   // - 技能宝石(active)/辅助宝石(support)：按解锁等阶分组。组键用 parseGemTierStrict——只认显式
   //   「Tier: N」属性行，仅有需求等级（如 Requires: Level 65）或两者皆无的宝石返回哨兵
   //   MAX_SAFE_INTEGER 归「其他」组置尾（避免等级回退产生伪「第 65 阶」组）。
-  // - 血脉宝石(lineage)/元技能宝石(meta)：维持属性档分组（固定组序 str/dex/int/spirit/none）。
-  // 两模式组内均沿用 filtered 的既有序（parseGemTier 含等级回退升序 → 名称 numeric，
-  // 故「其他」组内部仍按需求等级升序、无等级的装备赋予技排组尾）。
+  //   等阶桶内用显式比较器重排：属性档聚类（力→敏→智→精神→其他，gemAttrRank）→
+  //   解锁阶级/需求等级升序（parseGemTier）→ 显示名 numeric（compareNumericName）。
+  // - 血脉宝石(lineage)/元技能宝石(meta)：维持属性档分组（固定组序 str/dex/int/spirit/none），
+  //   组内沿用 filtered 的既有序（parseGemTier 含等级回退升序 → 名称 numeric）。
   const groupByTier = kindFilter === 'active' || kindFilter === 'support'
   const groups = useMemo<SkillGroup[]>(() => {
     if (groupByTier) {
@@ -121,17 +123,27 @@ export function SkillsView(): JSX.Element {
         if (arr) arr.push(it)
         else map.set(ti, [it])
       }
-      // 升序遍历阶级键（哨兵 MAX_SAFE_INTEGER 天然排末 → 「其他」组置尾）
+      // 升序遍历阶级键（哨兵 MAX_SAFE_INTEGER 天然排末 → 「其他」组置尾）；
+      // 每桶内先按属性档聚类，再按解锁等级、名称升序（显式完整比较器，不依赖 sort 稳定性继承既有序）。
       return [...map.keys()]
         .sort((a, b) => a - b)
-        .map((ti) => ({ key: `tier-${ti}`, tier: ti, rows: map.get(ti)! }))
+        .map((ti) => ({
+          key: `tier-${ti}`,
+          tier: ti,
+          rows: map.get(ti)!.sort(
+            (a, b) =>
+              gemAttrRank(a.detail.attr) - gemAttrRank(b.detail.attr) ||
+              parseGemTier(a.detail.en.lines) - parseGemTier(b.detail.en.lines) ||
+              compareNumericName(gemName(a.detail, lang), gemName(b.detail, lang))
+          )
+        }))
     }
     return ATTR_GROUP_ORDER.map((attr) => ({
       key: attr,
       attr,
       rows: filtered.filter(({ detail }) => detail.attr === attr)
     })).filter((g) => g.rows.length > 0)
-  }, [filtered, groupByTier])
+  }, [filtered, groupByTier, lang])
 
   // 进入卡片：延时 HOVER_DELAY 后弹 tooltip（anchor 取卡片矩形）。
   const onCellEnter = (detail: FxGemDetail, el: HTMLElement): void => {

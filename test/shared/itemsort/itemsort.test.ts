@@ -8,8 +8,10 @@ import { describe, it, expect } from 'vitest'
 import type { Line, UniqueEntry } from '@shared/gamefiles'
 import {
   FLAT_ITEM_CLASSES,
+  GEM_ATTR_ORDER,
   classRank,
   compareNumericName,
+  gemAttrRank,
   parseGemTier,
   parseGemTierStrict,
   parseReqLevel
@@ -109,6 +111,46 @@ describe('parseGemTierStrict（技能库分组键：只认显式 Tier，不做�
     expect(parseGemTierStrict([])).toBe(Number.MAX_SAFE_INTEGER)
     expect(parseGemTierStrict()).toBe(Number.MAX_SAFE_INTEGER)
     expect(parseGemTierStrict(undefined)).toBe(Number.MAX_SAFE_INTEGER)
+  })
+})
+
+describe('gemAttrRank（技能库等阶组内属性档聚类序）', () => {
+  it('五档序：力 < 敏 < 智 < 精神 < 其他', () => {
+    expect(gemAttrRank('str')).toBeLessThan(gemAttrRank('dex'))
+    expect(gemAttrRank('dex')).toBeLessThan(gemAttrRank('int'))
+    expect(gemAttrRank('int')).toBeLessThan(gemAttrRank('spirit'))
+    expect(gemAttrRank('spirit')).toBeLessThan(gemAttrRank('none'))
+  })
+
+  it('各档取到 GEM_ATTR_ORDER 下标', () => {
+    expect(gemAttrRank('str')).toBe(0)
+    expect(gemAttrRank('none')).toBe(GEM_ATTR_ORDER.length - 1)
+  })
+
+  it('未收录属性值 → 末位 GEM_ATTR_ORDER.length', () => {
+    expect(gemAttrRank('unknown')).toBe(GEM_ATTR_ORDER.length)
+    expect(gemAttrRank('')).toBe(GEM_ATTR_ORDER.length)
+  })
+
+  it('组合小场景：同一等阶组内 属性档聚类 → 同属性内低级在前 → 同级按名', () => {
+    type Gem = { name: string; attr: string; lines: Line[] }
+    const gems: Gem[] = [
+      { name: 'Int Skill', attr: 'int', lines: [propLine('Tier: 5')] },
+      { name: 'Zeta Str', attr: 'str', lines: [reqLine('Requires: Level 12')] },
+      { name: 'Alpha Str', attr: 'str', lines: [reqLine('Requires: Level 12')] },
+      { name: 'High Str', attr: 'str', lines: [reqLine('Requires: Level 40')] },
+      { name: 'Dex Skill', attr: 'dex', lines: [propLine('Tier: 5')] }
+    ]
+    const sorted = [...gems]
+      .sort(
+        (a, b) =>
+          gemAttrRank(a.attr) - gemAttrRank(b.attr) ||
+          parseGemTier(a.lines) - parseGemTier(b.lines) ||
+          compareNumericName(a.name, b.name)
+      )
+      .map((g) => g.name)
+    // 力（L12 Alpha < L12 Zeta < L40 High）→ 敏 → 智
+    expect(sorted).toEqual(['Alpha Str', 'Zeta Str', 'High Str', 'Dex Skill', 'Int Skill'])
   })
 })
 

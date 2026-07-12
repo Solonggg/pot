@@ -9,8 +9,11 @@
  *
  * 需求等级来源：tooltip 的 req 行（k==='req'）文本里的「Level N」。1 级基底与通货/地图类无 req 行，视为 0 级。
  *
- * 技能库（SkillsView）组内排序：在各属性分组内按「解锁阶级/需求等级」升序 → 显示名 numeric，
- * 无解锁键的装备赋予技（Axe Slash、Bow Shot 等武器/装备内建技）排组尾。排序键见 parseGemTier。
+ * 技能库（SkillsView）组内排序：
+ * - 属性分组（血脉/元技能）内：按「解锁阶级/需求等级」升序 → 显示名 numeric，
+ *   无解锁键的装备赋予技（Axe Slash、Bow Shot 等武器/装备内建技）排组尾。排序键见 parseGemTier。
+ * - 等阶分组（技能/辅助宝石）内：先按属性档聚类（力→敏→智→精神→其他，见 gemAttrRank），
+ *   同属性内再按解锁阶级/需求等级升序 → 显示名 numeric。
  * author: wangjie
  */
 import type { Line } from './gamefiles'
@@ -87,4 +90,22 @@ export function parseGemTierStrict(lines?: Line[]): number {
     }
   }
   return Number.MAX_SAFE_INTEGER
+}
+
+/**
+ * 宝石属性档渲染/聚类序（力→敏→智→精神→其他），与技能库属性分组的组序一致。
+ * 对应 FxGemDetail['attr'] 的五档取值 'str' | 'dex' | 'int' | 'spirit' | 'none'。
+ */
+export const GEM_ATTR_ORDER = ['str', 'dex', 'int', 'spirit', 'none'] as const
+
+/** 属性 → 档序下标（模块级建一次，gemAttrRank 走 O(1) 查表）。 */
+const GEM_ATTR_RANK = new Map<string, number>(GEM_ATTR_ORDER.map((attr, i) => [attr, i]))
+
+/**
+ * 属性在 GEM_ATTR_ORDER 中的 rank（越小越靠前）。
+ * 未收录的属性值 → GEM_ATTR_ORDER.length，统一置尾。
+ */
+export function gemAttrRank(attr: string): number {
+  const r = GEM_ATTR_RANK.get(attr)
+  return r === undefined ? GEM_ATTR_ORDER.length : r
 }
