@@ -350,20 +350,29 @@ function relativeTime(iso: string, t: (key: string, vars?: Record<string, string
   return t('time.daysAgo', { n: Math.floor(hr / 24) })
 }
 
-/** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间与进行中状态。
- *  当前可同步域：实时物价（poe2scout 全量，pricesSync）、官方补丁公告（patchesRefresh）。 */
+/** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间、进行中状态与失败提示。
+ *  当前可同步域：实时物价（poe2scout 全量，pricesSync）、官方补丁公告（patchesRefresh）、
+ *  词缀词库（官方 trade2，datasync lexicon 域，落 userData/game.db 工作副本）。 */
 function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
   const t = useT()
   const [pricesAt, setPricesAt] = useState('')
   const [patchesAt, setPatchesAt] = useState('')
+  const [lexiconAt, setLexiconAt] = useState('')
+  // 各域上次失败文案（金色纪律：警示用 --warn 暖橙，不引入红色）；成功即清空
+  const [errors, setErrors] = useState<Record<string, string>>({})
   // 当前正在同步的域 key（串行，同一时刻至多一个）；批量时逐域点亮
   const [running, setRunning] = useState<string | null>(null)
   const [allRunning, setAllRunning] = useState(false)
 
-  // 上次同步时刻：物价读持久缓存（不触发网络）；补丁无持久刷新时刻，仅本会话内更新
+  // 上次同步时刻：物价读持久缓存（不触发网络）；词库读 datasync 状态；补丁无持久刷新时刻，仅本会话内更新
   useEffect(() => {
     window.pot.prices.syncStatus().then((s) => {
       if (s.syncedAt) setPricesAt(s.syncedAt)
+    })
+    window.pot.datasync.status().then((st) => {
+      const lex = st.lexicon
+      if (lex?.lastSyncAt) setLexiconAt(lex.lastSyncAt)
+      if (lex?.lastError) setErrors((e) => ({ ...e, lexicon: lex.lastError as string }))
     })
   }, [])
 
@@ -375,18 +384,27 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     await window.pot.patches.refresh()
     setPatchesAt(new Date().toISOString())
   }
+  // 词库域走 datasync 通道：run 返回 { ok, error }，失败抛错交 runOne 统一记录
+  const syncLexicon = async (): Promise<void> => {
+    const r = await window.pot.datasync.run('lexicon')
+    if (!r.ok) throw new Error(r.error || 'sync failed')
+    setLexiconAt(new Date().toISOString())
+  }
 
   const domains: { key: string; label: string; at: string; run: () => Promise<void> }[] = [
     { key: 'prices', label: t('settings.sync.prices'), at: pricesAt, run: syncPrices },
-    { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches }
+    { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches },
+    { key: 'lexicon', label: t('settings.sync.lexicon'), at: lexiconAt, run: syncLexicon }
   ]
 
   const runOne = async (key: string, run: () => Promise<void>): Promise<void> => {
     setRunning(key)
     try {
       await run()
-    } catch {
-      // 单域失败不阻塞其它；错误静默（网络波动时按钮复位即可重试）
+      setErrors((e) => ({ ...e, [key]: '' })) // 成功清除该域错误
+    } catch (err) {
+      // 单域失败不阻塞其它；错误不再静默，记入该域行内提示（网络波动时可重试）
+      setErrors((e) => ({ ...e, [key]: err instanceof Error ? err.message : String(err) }))
     } finally {
       setRunning(null)
     }
@@ -398,8 +416,9 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
       setRunning(d.key)
       try {
         await d.run()
-      } catch {
-        // 逐域串行，单域失败继续下一域
+        setErrors((e) => ({ ...e, [d.key]: '' }))
+      } catch (err) {
+        setErrors((e) => ({ ...e, [d.key]: err instanceof Error ? err.message : String(err) }))
       }
     }
     setRunning(null)
@@ -422,7 +441,15 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
           <div key={d.key} className="sync-row">
             <span className="sync-name">{d.label}</span>
             <span className="sync-time">
-              {d.at ? `${t('settings.sync.lastLabel')} ${relativeTime(d.at, t)}` : t('settings.sync.never')}
+              {errors[d.key] ? (
+                <span className="sync-error" title={errors[d.key]}>
+                  {t('settings.sync.failed')}
+                </span>
+              ) : d.at ? (
+                `${t('settings.sync.lastLabel')} ${relativeTime(d.at, t)}`
+              ) : (
+                t('settings.sync.never')
+              )}
             </span>
             <button className="btn ghost" disabled={anyBusy} onClick={() => runOne(d.key, d.run)}>
               {running === d.key ? t('settings.sync.syncing') : t('settings.sync.action')}

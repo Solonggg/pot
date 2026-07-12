@@ -137,6 +137,8 @@ const tw: Record<string, string> = {
   'settings.sync.lastLabel': '上次同步',
   'settings.sync.prices': '實時物價（poe2scout 全量）',
   'settings.sync.patches': '官方補丁公告',
+  'settings.sync.lexicon': '詞綴詞庫（官方 trade2）',
+  'settings.sync.failed': '同步失敗',
   // —— 系統說明 ——
   'settings.system.version': '應用版本',
   'settings.system.sourcesTitle': '資料來源',

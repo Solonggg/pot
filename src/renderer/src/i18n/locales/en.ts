@@ -151,6 +151,8 @@ const en: Record<string, string> = {
   'settings.sync.lastLabel': 'Last synced',
   'settings.sync.prices': 'Live prices (full poe2scout)',
   'settings.sync.patches': 'Official patch notes',
+  'settings.sync.lexicon': 'Affix lexicon (official trade2)',
+  'settings.sync.failed': 'Sync failed',
   // —— About ——
   'settings.system.version': 'App version',
   'settings.system.sourcesTitle': 'Data sources',

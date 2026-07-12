@@ -153,6 +153,8 @@ const cn: Record<string, string> = {
   'settings.sync.lastLabel': '上次同步',
   'settings.sync.prices': '实时物价（poe2scout 全量）',
   'settings.sync.patches': '官方补丁公告',
+  'settings.sync.lexicon': '词缀词库（官方 trade2）',
+  'settings.sync.failed': '同步失败',
   // —— 系统说明 ——
   'settings.system.version': '应用版本',
   'settings.system.sourcesTitle': '数据来源',
