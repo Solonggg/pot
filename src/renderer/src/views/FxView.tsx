@@ -240,10 +240,26 @@ export function FxView({
   const running = gp.status?.gameRunning ?? false
   const noPath = !(gp.status?.hasGamePath ?? false)
   const disabled = gp.busy || running || noPath
+  const canRestore = gp.status?.state === 'patched' || gp.status?.state === 'game-updated'
 
-  const onApply = (): void => {
-    // 只提交本页特效开关；汉化侧由 main 沿用上次实际应用状态。
-    void gp.apply({ domain: 'fx', fx: { categories: cats }, skillDirs })
+  // 进度/结果归属：记录本次操作由哪张卡发起（大类卡 'cats' / 技能卡 'skills'），
+  // 只把 gp.progress / gp.lastResult 传给发起卡，另一卡传 null；结束（busy→false）不清，让结果留在发起卡。
+  const [pendingAction, setPendingAction] = useState<'cats' | 'skills' | null>(null)
+
+  // 大类卡应用：只提交特效大类（domain='fx'，不动定向技能）；汉化/技能屏蔽由 main 沿用 applied。
+  const onApplyCats = (): void => {
+    setPendingAction('cats')
+    void gp.apply({ domain: 'fx', fx: { categories: cats } })
+  }
+  // 技能卡应用：只提交定向屏蔽技能（domain='fxSkills'，不动大类）；汉化/大类由 main 沿用 applied。
+  const onApplySkills = (): void => {
+    setPendingAction('skills')
+    void gp.apply({ domain: 'fxSkills', skillDirs })
+  }
+  // 还原为全局操作，结果归属大类卡（'cats'）。
+  const onRestore = (): void => {
+    setPendingAction('cats')
+    void gp.restore()
   }
 
   const filterChips: FilterMode[] = ['all', 'fav', 'selected']
@@ -285,12 +301,12 @@ export function FxView({
           <GamePatchActions
             disabled={disabled}
             busy={gp.busy}
-            progress={gp.progress}
+            progress={pendingAction === 'cats' ? gp.progress : null}
             stages={gp.stages}
-            result={gp.lastResult}
-            onApply={onApply}
-            onRestore={() => void gp.restore()}
-            canRestore={gp.status?.state === 'patched' || gp.status?.state === 'game-updated'}
+            result={pendingAction === 'cats' ? gp.lastResult : null}
+            onApply={onApplyCats}
+            onRestore={onRestore}
+            canRestore={canRestore}
           />
         </section>
 
@@ -394,6 +410,17 @@ export function FxView({
             )
           })}
         </div>
+
+        {/* 技能定向屏蔽的应用区（仅提交 skillDirs，不带全局还原）：进度/结果仅在本卡发起时显示。 */}
+        <GamePatchActions
+          disabled={disabled}
+          busy={gp.busy}
+          progress={pendingAction === 'skills' ? gp.progress : null}
+          stages={gp.stages}
+          result={pendingAction === 'skills' ? gp.lastResult : null}
+          onApply={onApplySkills}
+          canRestore={canRestore}
+        />
       </section>
 
       {hover && (

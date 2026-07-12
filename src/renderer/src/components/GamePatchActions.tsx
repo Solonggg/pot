@@ -37,7 +37,8 @@ export function GamePatchActions({
   result: GamePatchResult | null
   canRestore: boolean
   onApply(): void
-  onRestore(): void
+  /** 可选：传入才渲染「还原官方文件」按钮（还原为全局操作，仅在主操作卡挂载）。 */
+  onRestore?: () => void
 }): JSX.Element {
   const t = useT()
   const activeIdx = progress ? stages.indexOf(progress.stage) : -1
@@ -48,10 +49,14 @@ export function GamePatchActions({
         <button className="btn primary" disabled={disabled} onClick={onApply}>
           {busy ? t('gamefiles.applying') : t('gamefiles.apply')}
         </button>
-        <button className="btn ghost" disabled={busy || !canRestore} onClick={onRestore}>
-          {t('gamefiles.restore')}
-        </button>
+        {onRestore && (
+          <button className="btn ghost" disabled={busy || !canRestore} onClick={onRestore}>
+            {t('gamefiles.restore')}
+          </button>
+        )}
       </div>
+      {/* 还原是全局操作（撤销全部补丁，含汉化）——仅在渲染还原按钮时提示，muted 色遵金色纪律。 */}
+      {onRestore && <div className="gp-restore-hint">{t('gamefiles.restoreHint')}</div>}
 
       {progress && (
         <div className="gp-progress" role="progressbar" aria-label={t('gamefiles.progress.label')}>
@@ -80,9 +85,11 @@ export function GamePatchActions({
       )}
       {!busy && result && result.ok && (
         <div className="gp-result ok">
-          {result.replaced && result.replaced > 0
-            ? t('gamefiles.result.applied', { n: result.replaced })
-            : t('gamefiles.result.done')}
+          {result.restored
+            ? t('gamefiles.result.restored')
+            : result.replaced && result.replaced > 0
+              ? t('gamefiles.result.applied', { n: result.replaced })
+              : t('gamefiles.result.done')}
         </div>
       )}
     </div>

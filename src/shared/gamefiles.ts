@@ -53,21 +53,26 @@ export interface FxOptions {
   categories: FxCategoryKey[]
 }
 
-/** 应用域：一次「应用」只提交哪一页的开关（另一页沿用上次实际应用状态）。 */
-export type ApplyDomain = 'l10n' | 'fx'
+/**
+ * 应用域：一次「应用」只提交哪一域的开关（其余两域沿用上次实际应用状态）。
+ * - 'l10n'：汉化三开关；
+ * - 'fx'：特效大类开关（只带 fx.categories，不动定向技能）；
+ * - 'fxSkills'：定向屏蔽技能目录（只带 skillDirs，不动大类）。
+ */
+export type ApplyDomain = 'l10n' | 'fx' | 'fxSkills'
 
 /**
  * 应用参数：按域提交。物理上仍是一次全量写回（先还原基线再写，防 index 漂移），
- * 但语义上一页点「应用」只带本页开关，另一页由 main 侧从「上次已应用」记录补齐。
+ * 但语义上一域点「应用」只带本域开关，其余两域由 main 侧从「上次已应用」记录补齐。
  */
 export interface ApplyRequest {
   /** 本次提交的域。 */
   domain: ApplyDomain
   /** domain==='l10n' 时必填：汉化三开关。 */
   l10n?: L10nOptions
-  /** domain==='fx' 时必填：特效大类开关。 */
+  /** domain==='fx' 时必填：特效大类开关（仅大类，定向技能沿用 applied）。 */
   fx?: FxOptions
-  /** domain==='fx' 时的定向屏蔽技能目录（来自 game.db fx_skill 表的 dir）。 */
+  /** domain==='fxSkills' 时必填：定向屏蔽技能目录（来自 game.db fx_skill 表的 dir；仅技能，大类沿用 applied）。 */
   skillDirs?: string[]
 }
 
@@ -90,6 +95,8 @@ export interface GamePatchResult {
   errorMessage?: string
   /** 成功时写回的文件数（apply）。 */
   replaced?: number
+  /** 本次操作实际执行了还原到官方原始文件（某域全关点应用=撤销该域，若其它域也空则等价整体还原；或显式还原）。 */
+  restored?: boolean
 }
 
 /** game.db fx_skill 表单条（三语显示名 + 目录 + 常用标记）。 */

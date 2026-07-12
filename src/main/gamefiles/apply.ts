@@ -101,8 +101,10 @@ function anyFx(fx: FxCategory[], skillDirs: string[]): boolean {
 const L10N_ALL_OFF: L10nToggles = { simplified: false, tierGold: false, priceInject: false }
 
 /**
- * 组合两侧有效开关：请求 domain 侧取请求值，另一侧取「上次已应用」记录。
- * 汉化侧仅由 l10n 域决定；特效大类与定向技能同属 fx 域，一并从请求或 applied 取。
+ * 组合三域有效开关：请求 domain 侧取请求值，其余两域取「上次已应用」记录。
+ * - 'l10n' → 汉化取请求值，特效大类 / 定向技能沿用 applied；
+ * - 'fx' → 特效大类取请求值，汉化 / 定向技能沿用 applied（不动技能屏蔽）；
+ * - 'fxSkills' → 定向技能取请求值，汉化 / 特效大类沿用 applied（不动大类）。
  */
 function resolveEffective(req: ApplyRequest, applied: EffectiveOptions): EffectiveOptions {
   if (req.domain === 'l10n') {
@@ -112,9 +114,17 @@ function resolveEffective(req: ApplyRequest, applied: EffectiveOptions): Effecti
       skillDirs: applied.skillDirs
     }
   }
+  if (req.domain === 'fx') {
+    return {
+      l10n: applied.l10n,
+      fx: (req.fx?.categories ?? []) as FxCategory[],
+      skillDirs: applied.skillDirs
+    }
+  }
+  // 'fxSkills'
   return {
     l10n: applied.l10n,
-    fx: (req.fx?.categories ?? []) as FxCategory[],
+    fx: applied.fx,
     skillDirs: req.skillDirs ?? []
   }
 }
@@ -136,9 +146,18 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
     return { ok: false, errorCode: 'game-running' }
   }
 
-  // --- 组合有效开关：本页取请求值，另一页沿用上次已应用状态 ---
+  // --- 组合有效开关：本域取请求值，其余两域沿用上次已应用状态 ---
   const eff = resolveEffective(req, deps.getAppliedOptions())
   if (!anyL10n(eff.l10n) && !anyFx(eff.fx, eff.skillDirs)) {
+    // 三域全空：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
+    // 视为「某域开关全关再点应用=撤销该域」，其它域也空即等价整体还原 → 还原到官方原始 + 清记录。
+    // clearApplied 已清空「上次实际应用」记录，无需再 persistApplied。
+    if (deps.getBaselineIndexFile() !== null) {
+      deps.restoreToBaseline()
+      deps.clearApplied()
+      return { ok: true, restored: true }
+    }
+    // 真正无任何补丁在身且全空 → 无事可做。
     return { ok: false, errorCode: 'nothing-to-apply' }
   }
 
@@ -194,9 +213,9 @@ export async function restorePatches(deps: ApplyDeps): Promise<GamePatchResult> 
   }
   try {
     deps.restoreToBaseline()
-    // 还原撤销两页全部补丁，applied* 记录随之作废。
+    // 还原撤销全部补丁，applied* 记录随之作废。
     deps.clearApplied()
-    return { ok: true }
+    return { ok: true, restored: true }
   } catch (e) {
     return { ok: false, errorCode: 'failed', errorMessage: e instanceof Error ? e.message : String(e) }
   }

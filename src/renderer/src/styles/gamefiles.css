@@ -170,6 +170,13 @@
   display: flex;
   gap: 10px;
 }
+/* 还原按钮下方全局提示小字（muted，遵金色纪律）。 */
+.gp-restore-hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
 .gp-progress {
   margin-top: 12px;
 }

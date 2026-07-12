@@ -100,11 +100,16 @@ const REQ_L10N: ApplyRequest = {
   l10n: { simplified: true, tierGold: false, priceInject: false }
 }
 
-/** 仅特效域请求（粒子大类）。 */
+/** 仅特效大类域请求（粒子大类；不带 skillDirs）。 */
 const REQ_FX: ApplyRequest = {
   domain: 'fx',
-  fx: { categories: ['particles'] },
-  skillDirs: []
+  fx: { categories: ['particles'] }
+}
+
+/** 仅特效技能域请求（定向屏蔽一个技能目录；不带大类）。 */
+const REQ_FXSKILLS: ApplyRequest = {
+  domain: 'fxSkills',
+  skillDirs: ['metadata/effects/spells/arc']
 }
 
 describe('mergePlans', () => {
@@ -235,6 +240,46 @@ describe('applyPatches 编排', () => {
     expect(deps.buildL10nPlan).toHaveBeenCalledOnce()
   })
 
+  it('fx 大类域应用：沿用 applied 定向技能（不清技能屏蔽）', async () => {
+    // fx 域请求只带大类，applied 记录里有一个技能屏蔽目录 → fx plan 应仍带该技能目录。
+    const { deps, captured } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({
+        l10n: { simplified: false, tierGold: false, priceInject: false },
+        fx: [],
+        skillDirs: ['metadata/effects/spells/arc']
+      }))
+    })
+    await applyPatches(REQ_FX, deps)
+    expect(deps.buildFxPlan).toHaveBeenCalledOnce()
+    expect(deps.buildFxPlan).toHaveBeenCalledWith(
+      ['particles'],
+      ['metadata/effects/spells/arc'], // 沿用 applied 技能屏蔽，未被清空
+      null
+    )
+    // persist 记录里技能屏蔽保留。
+    expect(captured.applied?.skillDirs).toEqual(['metadata/effects/spells/arc'])
+  })
+
+  it('fxSkills 域应用：沿用 applied 大类（不动大类）', async () => {
+    // fxSkills 域请求只带技能，applied 记录里有 particles 大类 → fx plan 应仍带该大类。
+    const { deps, captured } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({
+        l10n: { simplified: false, tierGold: false, priceInject: false },
+        fx: ['particles'],
+        skillDirs: []
+      }))
+    })
+    await applyPatches(REQ_FXSKILLS, deps)
+    expect(deps.buildFxPlan).toHaveBeenCalledOnce()
+    expect(deps.buildFxPlan).toHaveBeenCalledWith(
+      ['particles'], // 沿用 applied 大类，未被清空
+      ['metadata/effects/spells/arc'],
+      null
+    )
+    expect(captured.applied?.fx).toEqual(['particles'])
+    expect(captured.applied?.skillDirs).toEqual(['metadata/effects/spells/arc'])
+  })
+
   it('仅汉化域、applied 特效全空：不调用 fx plan', async () => {
     const { deps } = makeDeps()
     await applyPatches(REQ_L10N, deps)
@@ -242,12 +287,9 @@ describe('applyPatches 编排', () => {
     expect(deps.buildFxPlan).not.toHaveBeenCalled()
   })
 
-  it('仅特效域（含技能）、applied 汉化全空：不调用 l10n plan', async () => {
+  it('仅特效技能域、applied 汉化全空：不调用 l10n plan', async () => {
     const { deps } = makeDeps()
-    await applyPatches(
-      { domain: 'fx', fx: { categories: [] }, skillDirs: ['metadata/effects/spells/arc'] },
-      deps
-    )
+    await applyPatches(REQ_FXSKILLS, deps)
     expect(deps.buildFxPlan).toHaveBeenCalledOnce()
     expect(deps.buildL10nPlan).not.toHaveBeenCalled()
   })
@@ -285,12 +327,36 @@ describe('applyPatches 编排', () => {
     expect(calls).toEqual([])
   })
 
-  it('组合后两侧全空 → nothing-to-apply', async () => {
-    // fx 域请求空特效，applied 汉化也全关 → 组合后全空。
+  it('三域全空 + 未打补丁（getBaselineIndexFile 为 null）→ nothing-to-apply', async () => {
+    // fx 域请求空大类，applied 三域全空，且无活跃备份 → 真正无事可做。
     const { deps } = makeDeps()
-    const res = await applyPatches({ domain: 'fx', fx: { categories: [] }, skillDirs: [] }, deps)
+    const res = await applyPatches({ domain: 'fx', fx: { categories: [] } }, deps)
     expect(res.ok).toBe(false)
     expect(res.errorCode).toBe('nothing-to-apply')
+    // 未触碰游戏文件、未清记录。
+    expect(deps.restoreToBaseline).not.toHaveBeenCalled()
+    expect(deps.clearApplied).not.toHaveBeenCalled()
+  })
+
+  it('三域全空 + 已打补丁（getBaselineIndexFile 非 null）→ restored:true，还原并清记录，不写回/不 persist', async () => {
+    // 某域开关全关再点应用=撤销该域；其它域也空 → 等价整体还原到官方原始。
+    const { deps, calls } = makeDeps({
+      getBaselineIndexFile: vi.fn(() => {
+        calls.push('baselineIndex')
+        return 'C:/ud/gamefiles-backup/abcd/_.index.bin' // 非 null=有活跃补丁
+      })
+    })
+    const res = await applyPatches({ domain: 'fxSkills', skillDirs: [] }, deps)
+    expect(res.ok).toBe(true)
+    expect(res.restored).toBe(true)
+    // 执行还原到官方原始 + 清空「上次实际应用」记录。
+    expect(deps.restoreToBaseline).toHaveBeenCalledOnce()
+    expect(deps.clearApplied).toHaveBeenCalledOnce()
+    // 不写回、不备份、不 persist（clearApplied 已清记录）。
+    expect(deps.writePlan).not.toHaveBeenCalled()
+    expect(deps.createBackup).not.toHaveBeenCalled()
+    expect(deps.persistApplied).not.toHaveBeenCalled()
+    expect(calls).not.toContain('persist')
   })
 
   it('开关开但两侧 plan 均空 → 成功但不写回、不戳基线，仍记录 applied', async () => {
@@ -321,10 +387,11 @@ describe('applyPatches 编排', () => {
 })
 
 describe('restorePatches', () => {
-  it('正常还原 → ok，先 restoreToBaseline 再清空 applied', async () => {
+  it('正常还原 → ok + restored:true，先 restoreToBaseline 再清空 applied', async () => {
     const { deps, calls } = makeDeps()
     const res = await restorePatches(deps)
     expect(res.ok).toBe(true)
+    expect(res.restored).toBe(true)
     expect(calls).toEqual(['restore', 'clearApplied'])
     expect(deps.clearApplied).toHaveBeenCalledOnce()
   })
