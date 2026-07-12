@@ -77,3 +77,59 @@ AtlasTreeView 兼容：atlas 树无职业图、图集图标无键，走灰度回
 - **连线纹理厚度 `CONN_THICK`、圆弧细分段长 `CONN_SEG`** 为观感估值，可运行时微调。
 - **圆弧连线用 LineConnector 分段贴图**（非官网 Orbit 环纹理）——观感为沿轨道的连续发光线，与官网同类；
   Orbit 环纹理（line.json Orbit1-9 三态）为后续更高保真的可选增强。
+
+---
+
+## 第二轮：按官网渲染器源码逆向规格书全面对齐（2026-07-12）
+
+权威依据 `doc/research/poe2-skilltree-ui/renderer-spec.md`（逆向官网 PixiJS 渲染器 bundle）。第一轮的
+纹理连线 / 硬编码直径 / 静态搜索圈方案与官网现状不符，本轮逐条重做。
+
+### 逐项落地
+
+1. **连线改矢量描边（推翻纹理）**：`canvas.ts` 删除 `drawTexturedPolyline` + line.json 取帧，改 Pixi 式
+   `beginPath + moveTo/lineTo`（直线）/ `arc`（圆弧，圆心由 `geom.arcCenter` 求）批量描边。三类：
+   基础灰 `rgb(65,65,64)` width 10；可加点暗琥珀 `rgba(126,81,17,α)` 脉冲；已加点金 `rgb(255,222,136)`/
+   升华白 `rgb(255,255,255)` + 蓝紫叠层 `rgba(50,50,255,.6)`。`sprites.classifyLine` 纯函数判类（替换 `lineState`）。
+2. **节点尺寸改图集帧原生像素**：废除 `ICON_D`/`FRAME_D`，图标/边框一律按图集帧 `w/h`×`SPRITE_SCALE(=1)` 居中绘制
+   （官网 1:1 落世界）；命中/搜索半径改用 `frames.getNodeRadius`（notable70/keystone109/mastery90/jewel70/
+   ascStart40/其它51）。`frames.frameKey` 重写：升华框仅两态（can 回退 Unallocated）、补
+   `AscendancyStartNode`/`AscendancyFrame*Backing`（`backingKey`，画于框下）/`Blighted*`/`Oracle*`（Druid1）。
+3. **搜索命中官方画法**：金黄脉冲实心圆 `rgba(255,213,47,α)`（fill 0.3↔0.6 / stroke 0.4↔0.7，period≈1000ms），
+   半径 `getNodeRadius`（替换旧金色描边圈）。
+4. **hover 最短路径预览**：悬浮未加点可达节点 → `shortestPath(model,id,allocated)` → 蓝紫线 width3 + 路径节点
+   发光圈（半透明蓝紫填充 + 白芯，单 canvas 用 source-over 近似官网 destination-out 挖洞，避免抹掉树本体）+
+   末节点点数标注（屏幕空间 Cinzel 文本）。移开即清。
+5. **tooltip 重做官方 DOM**：`.skill-popup` 黑底 `#000000bf` + 三段头牌（六类型 keystone/notable/normal/jewel/
+   ascendancy/oracle，`tooltipPlaqueType` 选牌）+ 词缀 `#88f`。头牌 PNG（18 张）经 `pipeline:ui-assets` 落
+   `resources/fx-assets/ui-kit/`，CSS 三段 background（left/right/middle repeat-x）。tooltip 属游戏原色豁免区。
+6. **中心图像**：`showCenter`（passive 选职业）→ 职业立绘 `class<Name>:Class<ascIdx>`（`classArtKey`+`ascArtIndex`，
+   居中 (0,0)）→ `MainCircleActive`（按 `classHighlightAngle` 旋转指向职业扇区）→ `MainCircle`（顶）。
+7. **mastery 特效**：`masteryEffectKey` 由 mastery 节点 iconPath 主题词模糊匹配 `mastery-effect-active` 图集键，
+   命中则原生 ×1.35 叠于图标下，组内已加点 α=1 否则 0.2；无映射（poe2db 无直接对应）则回退不叠。
+8. **缩放离散档**：`ZOOM_LEVELS=[0.06,0.1246,0.2109,0.2972,0.3835,0.5]`（官网 5 档 + 一档 0.06 总览增强），
+   滚轮按档步进（就近档 `nearestzoomindex`），保留鼠标锚点（优于官网中心锚点）。
+9. **jewel/jewel-radius**：官网仅 Druid Oracle 特殊用途（`jewelRadius:DruidOracleAscendancy3`），常规珠宝无半径圈——
+   按规格书跳过（pot 与官网一致不实现常规珠宝半径圈）。
+
+### 未确定项的假设（规格书「未确定项」+ 数据缺口）
+
+- **中心图像世界直径为标定估值**：`MAIN_CIRCLE_D=3400`/`CLASS_ART_D=2500`（图集原生 2000/1500，按职业起点环
+  ~1470 半径放大）。官网 sprite 名义 1:1 落世界，但 pot 世界坐标与官网 sprite 原生 px 的中心区标定存在
+  出入，实景目测取此值；如需更贴合再微调两常量。
+- **升华立绘变体索引**：由升华 id 末尾数字推得（Monk3→Class3）；witch 图集有 5 变体而升华仅 3，越界回退 Class0。
+- **可加点线脉冲仅在动画帧运转**：连续 rAF 循环仅在搜索命中或 hover 路径激活时启动（避免全树永久重绘）；
+  空闲时可加点线取脉冲中值静态呈现（官网 WebGL 常驻 ticker，pot 2D 折中）。
+- **hover 路径节点发光用 source-over 近似**：官网在独立 2D 覆盖层用 destination-out 挖洞回填；pot 单 canvas
+  改半透明蓝紫填充 + 白芯，避免挖洞抹掉树本体，观感为发光紫白圈（与官网同类）。
+- **mastery 特效映射为主题词模糊匹配**：poe2db 无 mastery 节点→特效图案键映射，按 iconPath 基名剥装饰词后
+  与 56 图案 token 最长子串命中；命中率非 100%，未命中的专精不叠特效（回退图标暗→亮）。
+- **背景平铺 alpha 0.85**（官网名义 1.0）：贴合 pot 暗底容器 radial-gradient，略降避免过亮。
+- **升华内部连线未取黑色**（规格书 §3.1 asc↔asc 为纯黑）：本轮升华内部线并入白色已加点/基础灰处理，未单列黑色。
+- **Chrome glowFilter 辉光未实现**（规格书 §3.1 连线 GlowFilter）：2D canvas 无等价低成本滤镜，省略。
+
+### 验证
+
+typecheck / 全量 vitest（876 passed，trade *.real 豁免）/ check:data 全绿；新增/改写单测
+`tree-frames.test.ts`(12) / `tree-sprites.test.ts`(classifyLine) / `tree-canvas.test.ts`（矢量线/搜索脉冲/hover 路径）。
+CDP 实拍：hover 路径预览 + notable tooltip（#88f 词缀）同框、搜索「暴击」金黄脉冲圆、atlas 树兼容不崩。

@@ -47,30 +47,82 @@
   cursor: grabbing;
 }
 
-/* ---- 悬浮 tooltip（深底金标题，贴官网观感）---- */
-.tree-tip {
+/* ---- 节点 tooltip：官方 SkillPopup 还原（renderer-spec §7，金色纪律例外：游戏原色区）----
+   黑底 #000000bf + 三段头牌（按节点类型）+ 蓝紫词缀 #88f。头牌左右角 no-repeat + 中段 repeat-x。 */
+.skill-popup {
   position: absolute;
   z-index: 20;
-  max-width: 340px;
   pointer-events: none;
-  background: rgba(8, 8, 12, 0.96);
-  border: 1px solid var(--gold-line, #6a5426);
-  border-radius: 3px;
-  padding: 7px 10px 8px;
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6);
+  width: min-content;
+  min-width: 260px;
+  max-width: min(400px, 92%);
+  background: #000000bf;
+  color: #7f7f7f;
+  font-family: var(--font-body);
+  text-align: left;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.65);
 }
-.tree-tip-name {
-  color: #e8c86a;
+.skill-popup__header {
+  padding: 0 30px;
+  min-height: 54px;
+  color: #f9e6ca;
+  text-align: center;
+  font-family: var(--font-display);
+  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-position: top left, top right, top center;
+}
+.skill-popup__header-line {
+  font-size: 20px;
+  line-height: 2.4em;
+  min-height: 54px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skill-popup__content {
+  padding: 0.75em 0.6em 0.9em;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.skill-popup__mod {
+  color: #88f;
   font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  margin-bottom: 4px;
+  line-height: 1.5;
+  padding: 0 10px;
+  white-space: pre-line;
 }
-.tree-tip-stat {
-  color: #b7c4d6;
-  font-size: 12px;
-  line-height: 1.45;
-  white-space: pre-wrap;
+
+/* 头牌三段素材（left / right / middle repeat-x），按类型切换。 */
+.skill-popup--keystone .skill-popup__header {
+  background-image: url('pot-icon://r/ui-kit/poe2-header-double-keystone-left.png'),
+    url('pot-icon://r/ui-kit/poe2-header-double-keystone-right.png'),
+    url('pot-icon://r/ui-kit/poe2-header-double-keystone-middle.png');
+}
+.skill-popup--notable .skill-popup__header {
+  background-image: url('pot-icon://r/ui-kit/poe2-header-double-notable-left.png'),
+    url('pot-icon://r/ui-kit/poe2-header-double-notable-right.png'),
+    url('pot-icon://r/ui-kit/poe2-header-double-notable-middle.png');
+}
+.skill-popup--normal .skill-popup__header {
+  background-image: url('pot-icon://r/ui-kit/poe2-header-normal-left.png'),
+    url('pot-icon://r/ui-kit/poe2-header-normal-right.png'),
+    url('pot-icon://r/ui-kit/poe2-header-normal-middle.png');
+}
+.skill-popup--jewel .skill-popup__header {
+  background-image: url('pot-icon://r/ui-kit/header-double-jewel-left.png'),
+    url('pot-icon://r/ui-kit/header-double-jewel-right.png'),
+    url('pot-icon://r/ui-kit/header-double-jewel-middle.png');
+}
+.skill-popup--ascendancy .skill-popup__header {
+  background-image: url('pot-icon://r/ui-kit/header-double-ascendancy-left.png'),
+    url('pot-icon://r/ui-kit/header-double-ascendancy-right.png'),
+    url('pot-icon://r/ui-kit/header-double-ascendancy-middle.png');
+}
+.skill-popup--oracle .skill-popup__header {
+  background-image: url('pot-icon://r/ui-kit/poe2-header-double-oracle-left.png'),
+    url('pot-icon://r/ui-kit/poe2-header-double-oracle-right.png'),
+    url('pot-icon://r/ui-kit/poe2-header-double-oracle-middle.png');
 }
 
 /* ---- 右窄栏控件（金色纪律）---- */

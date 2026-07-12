@@ -38,13 +38,19 @@ function cacheBinPath(url) {
   return resolve(CACHE_DIR, createHash('sha1').update(url).digest('hex') + '.bin')
 }
 
-/** webp 魔数校验（RIFF….WEBP），防把 403/HTML 错误页当图片落盘。 */
-function isWebp(buf) {
-  return (
+/** 图片魔数校验（webp RIFF….WEBP 或 png \x89PNG），防把 403/HTML 错误页当图片落盘。 */
+function isImage(buf) {
+  const webp =
     buf.length >= 12 &&
     buf.toString('ascii', 0, 4) === 'RIFF' &&
     buf.toString('ascii', 8, 12) === 'WEBP'
-  )
+  const png =
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47
+  return webp || png
 }
 
 /** 抓取单素材二进制（优先缓存），返回 Buffer；失败抛错。 */
@@ -95,8 +101,8 @@ async function main() {
     const url = HOST + asset.url
     try {
       const buf = await fetchBinary(url)
-      if (!isWebp(buf)) {
-        failures.push(`${asset.name}: 非 webp（可能签名失效返回错误页）→ ${url}`)
+      if (!isImage(buf)) {
+        failures.push(`${asset.name}: 非图片（可能签名失效返回错误页）→ ${url}`)
         continue
       }
       writeFileSync(resolve(OUT_DIR, file), buf)

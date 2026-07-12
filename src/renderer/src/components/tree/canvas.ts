@@ -1,32 +1,36 @@
 /**
- * 天赋树 canvas 底层渲染：背景平铺 → 群组底图 → 职业底图 → 纹理连线（line.json 三态贴图）
- * → 节点图标（skills / skills-disabled 图集裁剪，未命中回退 tree-icons 逐图 + 灰度暗态）。
- * 与上层 SVG 共用同一 world transform（translate+scale），平移/缩放 rAF 节流重绘、加点变化重绘。
- * 5153 节点 × ~1.1 万边：视口裁剪 + 圆弧按屏幕弧长自适应细分，单帧重绘可接受。SVG 层保留节点框 /
- * 命中区 / 搜索圈 / tooltip。 author: wangjie
+ * 天赋树 / 异界树 canvas 底层渲染（照 renderer-spec 逆向官网 PixiJS 渲染器，单 2D canvas 复刻）：
+ * 背景平铺 → 中心（职业立绘 / MainCircleActive 旋转 / MainCircle）→ mastery 特效 → 矢量连线
+ * （基础灰 / 可加点暗琥珀脉冲 / 已加点金-白 + 蓝紫叠层）→ 节点（backing/图标/边框，按图集帧原生像素）
+ * → 搜索脉冲金圆 → hover 最短路径预览（蓝紫线 + 发光圈 + 点数标注）。
+ * 连线用 Graphics 式矢量描边（moveTo/lineTo/arc），非 line.json 纹理。全部世界坐标，dpr 并入 transform。
+ * 命中/搜索半径用官网 getNodeRadius 世界值；边框/图标按图集帧原生 w/h 绘制（× SPRITE_SCALE 全局标定）。
+ * author: wangjie
  */
 import type { TreeNode, TreePayload } from '@shared/trees'
 import type { TreeModel } from './model'
 import type { SpriteSheet } from './frames'
-import { ICON_D, frameKey, frameDiameter } from './frames'
-import { lookupIconFrame, lineState, type LineState } from './sprites'
-import { tessellateArc, type Pt } from './geom'
+import { frameKey, backingKey, getNodeRadius, masteryEffectKey } from './frames'
+import { lookupIconFrame, classifyLine } from './sprites'
+import { arcCenter } from './geom'
 import { fxAssetSrc } from '../../lib/icon'
 
-/** 连线纹理世界厚度（line.json LineConnector 原生高 17，取略粗以贴观感）。 */
-const CONN_THICK = 22
-/** 圆弧细分目标段长（世界单位）——按屏幕弧长换算段数，兼顾平滑与开销。 */
-const CONN_SEG = 70
-/** 背景平铺瓦片边长（世界单位，沿用旧 SVG 值）。 */
+/** 图集帧原生像素 → 世界单位的全局标定系数（官网 sprite 直接按原生 px 落世界，1:1）。 */
+const SPRITE_SCALE = 1
+/** 背景平铺瓦片边长（世界单位）。 */
 const BG_TILE = 900
-/** 群组中心底图（MainCircle）世界直径——绘于树心 (0,0)，覆盖六职业起点环。 */
-const GROUP_BG_D = 3800
-/** 职业底图世界直径（绘于当前职业起点）。 */
-const CLASS_BG_D = 2600
+/** 中心 MainCircle / MainCircleActive 世界直径（group-background 原生 2000，按职业起点环 ~1470 半径标定放大）。 */
+const MAIN_CIRCLE_D = 3400
+/** 中心职业立绘世界直径（background-<class> 原生 1500，居中放大填充中心区）。 */
+const CLASS_ART_D = 2500
+/** 连线基础色 / 已加点金 / 升华白 / 蓝紫叠层 / 可加点暗琥珀。 */
+const C_BASE = 'rgb(65,65,64)'
+const C_ALLOC_GOLD = 'rgb(255,222,136)'
+const C_ALLOC_WHITE = 'rgb(255,255,255)'
+const C_OVERLAY = 'rgba(50,50,255,0.6)'
 
 /** 惰性图片仓库：按 URL 缓存 HTMLImageElement，加载完成回调触发重绘。 */
 export interface ImageStore {
-  /** 取已加载图片；未加载则发起加载并返回 null（加载完成后触发 onLoad）。 */
   get(url: string | undefined): HTMLImageElement | null
 }
 
@@ -41,7 +45,7 @@ export function createImageStore(onLoad: () => void): ImageStore {
       const img = new Image()
       cache.set(url, img)
       img.onload = onLoad
-      img.onerror = () => {} // 失败静默（回退路径处理缺图）
+      img.onerror = () => {}
       img.src = url
       return null
     }
@@ -54,9 +58,7 @@ export function createImageStore(onLoad: () => void): ImageStore {
  * 「已排帧」守卫将永久早退、canvas 一像素不画（实测致全黑）。抽为纯工厂便于回归单测。
  */
 export interface DrawScheduler {
-  /** 请求一次重绘（同帧内多次调用合并为一帧）。 */
   schedule(): void
-  /** 取消未执行的帧并复位（卸载清理用；取消后再 schedule 仍可正常排帧）。 */
   cancel(): void
 }
 
@@ -78,7 +80,7 @@ export function createDrawScheduler(
     cancel() {
       if (id != null) {
         caf(id)
-        id = null // 关键：复位，避免 StrictMode 双跑后守卫死锁
+        id = null
       }
     }
   }
@@ -91,33 +93,54 @@ export interface Viewport {
   y: number
 }
 
+/** 连线绘制几何（直线 / 圆弧端点参数）。 */
+type EdgeDrawGeom = {
+  arc: boolean
+  ax: number
+  ay: number
+  bx: number
+  by: number
+  r?: number
+  sweep?: 0 | 1
+}
+
 /** canvas 场景数据（TreeGraph 每帧传入）。 */
 export interface CanvasScene {
   payload: TreePayload
   model: TreeModel
   tree: 'passive' | 'atlas'
   allocated: Set<string>
-  /** 可分配（微亮）集合——决定节点框 can 态。 */
+  /** 可分配（微亮）集合——决定节点框 can 态与可加点连线。 */
   reachable: Set<string>
-  /** 搜索命中集合——绘金色描边圈。 */
+  /** 搜索命中集合——绘金黄脉冲圆。 */
   hits: Set<string>
   isVisible: (id: string) => boolean
   visibleIds: string[]
-  /** passive 当前职业起点节点（用于职业底图定位）；无则不画。 */
-  classStartNode?: TreeNode
-  /** 当前职业底图 spriteAssets 键（如 'background-monk'）；无对应底图则 undefined。 */
-  classBgAsset?: string
+  /** hover 最短路径（从已分配前沿到悬浮节点的新增节点序列）；空/undefined 不画预览。 */
+  hoverPath?: string[]
+  /** 是否绘制中心图像（passive 且选了职业时 true；atlas 恒 false）。 */
+  showCenter?: boolean
+  /** 中心职业立绘 spriteAssets 键（如 'background-monk'）。 */
+  classArtAsset?: string
+  /** 中心职业立绘图集帧键（如 'classMonk:Class0'）。 */
+  classArtFrame?: string
+  /** 中心职业立绘图集 JSON（background-<class>.json）。 */
+  classArtSheet?: SpriteSheet | null
+  /** MainCircleActive 旋转角（度，指向所选职业扇区）。 */
+  classAngle?: number
   /** 官网图集 JSON（帧矩形）。 */
-  lineSheet?: SpriteSheet | null
   skillsSheet?: SpriteSheet | null
   disabledSheet?: SpriteSheet | null
   groupBgSheet?: SpriteSheet | null
   frameSheet?: SpriteSheet | null
+  masterySheet?: SpriteSheet | null
+  /** mastery-effect-active 可用主题 token（供 masteryEffectKey 模糊匹配）。 */
+  masteryTokens?: string[]
 }
 
 /**
- * 命中测试：屏幕点（相对画布左上）→ 世界坐标 → 最近可见节点（在其图标半径内）。无命中返回 null。
- * 线性扫描可见集，点击/悬浮频次低，5153 节点亚毫秒。
+ * 命中测试：屏幕点（相对画布左上）→ 世界坐标 → 最近可见节点（在其命中半径内）。无命中返回 null。
+ * 命中半径用官网 getNodeRadius（下限 26 便于点小节点）。线性扫描可见集，5153 节点亚毫秒。
  */
 export function pickNode(
   sx: number,
@@ -132,7 +155,7 @@ export function pickNode(
   let bestD = Infinity
   for (const id of scene.visibleIds) {
     const n = nodes[id]
-    const rr = Math.max((ICON_D[n.kind] || 46) / 2, 26) // 命中半径下限，便于点小节点
+    const rr = Math.max(getNodeRadius(n), 26)
     const dx = n.x - wx
     const dy = n.y - wy
     const d2 = dx * dx + dy * dy
@@ -150,7 +173,6 @@ function spriteUrl(payload: TreePayload, asset: string | undefined): string | un
   return a ? fxAssetSrc(`tree-sprites/${a.image}`) : undefined
 }
 
-/** 世界视口矩形（屏幕四角逆变换），含 margin 便于裁剪。 */
 interface WorldRect {
   l: number
   t: number
@@ -168,7 +190,6 @@ function worldRect(vp: Viewport, w: number, h: number, margin: number): WorldRec
 function inRect(x: number, y: number, wr: WorldRect): boolean {
   return x >= wr.l && x <= wr.r && y >= wr.t && y <= wr.b
 }
-/** 线段/包围盒与视口相交（粗判：任一端点在内，或包围盒跨视口）。 */
 function segVisible(ax: number, ay: number, bx: number, by: number, wr: WorldRect): boolean {
   if (inRect(ax, ay, wr) || inRect(bx, by, wr)) return true
   const minx = Math.min(ax, bx)
@@ -178,33 +199,69 @@ function segVisible(ax: number, ay: number, bx: number, by: number, wr: WorldRec
   return maxx >= wr.l && minx <= wr.r && maxy >= wr.t && miny <= wr.b
 }
 
-/** 沿折线绘制连线纹理（每段一贴图，旋转贴合段向）。 */
-function drawTexturedPolyline(
+/** 把一条边（直线 / 圆弧）追加进当前 path（供批量描边）。 */
+function pathEdge(
+  ctx: CanvasRenderingContext2D,
+  g: { arc: boolean; ax: number; ay: number; bx: number; by: number; r?: number; sweep?: 0 | 1 }
+): void {
+  if (!g.arc || g.r == null || g.sweep == null) {
+    ctx.moveTo(g.ax, g.ay)
+    ctx.lineTo(g.bx, g.by)
+    return
+  }
+  const c = arcCenter(g.ax, g.ay, g.bx, g.by, g.r, 0, g.sweep)
+  if (!c) {
+    ctx.moveTo(g.ax, g.ay)
+    ctx.lineTo(g.bx, g.by)
+    return
+  }
+  ctx.moveTo(g.ax, g.ay)
+  ctx.arc(c.cx, c.cy, c.r, c.theta1, c.theta1 + c.dTheta, c.dTheta < 0)
+}
+
+/** 绘制一张图集帧（原生 px × SPRITE_SCALE，居中于世界坐标 cx,cy；rot 度可选）。 */
+function drawFrame(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
-  fx: number,
-  fy: number,
-  fw: number,
-  fh: number,
-  pts: Pt[]
-): void {
-  for (let i = 0; i + 1 < pts.length; i++) {
-    const a = pts[i]
-    const b = pts[i + 1]
-    const dx = b.x - a.x
-    const dy = b.y - a.y
-    const len = Math.hypot(dx, dy)
-    if (len < 0.01) continue
+  sheet: SpriteSheet | null | undefined,
+  key: string | null | undefined,
+  cx: number,
+  cy: number,
+  scale = SPRITE_SCALE,
+  rotDeg = 0
+): boolean {
+  if (!key || !sheet) return false
+  const f = sheet.frames[key]?.frame
+  if (!f) return false
+  const w = f.w * scale
+  const h = f.h * scale
+  if (rotDeg) {
     ctx.save()
-    ctx.translate(a.x, a.y)
-    ctx.rotate(Math.atan2(dy, dx))
-    ctx.drawImage(img, fx, fy, fw, fh, 0, -CONN_THICK / 2, len, CONN_THICK)
+    ctx.translate(cx, cy)
+    ctx.rotate((rotDeg * Math.PI) / 180)
+    ctx.drawImage(img, f.x, f.y, f.w, f.h, -w / 2, -h / 2, w, h)
     ctx.restore()
+  } else {
+    ctx.drawImage(img, f.x, f.y, f.w, f.h, cx - w / 2, cy - h / 2, w, h)
   }
+  return true
+}
+
+/** 绝对尺寸绘制一张图集帧（居中，w/h 世界单位；mastery 特效等固定倍率用）。 */
+function drawFrameSized(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  frame: { x: number; y: number; w: number; h: number },
+  cx: number,
+  cy: number,
+  w: number,
+  h: number
+): void {
+  ctx.drawImage(img, frame.x, frame.y, frame.w, frame.h, cx - w / 2, cy - h / 2, w, h)
 }
 
 /**
- * 主绘制入口。清屏 → 应用 world transform → 分层绘制。全部世界坐标，dpr 已并入 transform。
+ * 主绘制入口。清屏 → 应用 world transform → 分层绘制。t=动画时间(ms) 驱动脉冲；静态帧传 0。
  */
 export function drawTreeCanvas(
   ctx: CanvasRenderingContext2D,
@@ -212,22 +269,26 @@ export function drawTreeCanvas(
   vp: Viewport,
   size: { w: number; h: number },
   scene: CanvasScene,
-  store: ImageStore
+  store: ImageStore,
+  t = 0
 ): void {
   const { payload, model } = scene
+  const nodes = payload.nodes
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, size.w * dpr, size.h * dpr)
   ctx.setTransform(dpr * vp.k, 0, 0, dpr * vp.k, dpr * vp.x, dpr * vp.y)
   ctx.imageSmoothingQuality = 'high'
+  ctx.lineCap = 'round'
+  ctx.lineJoin = 'round'
 
-  const wr = worldRect(vp, size.w, size.h, 200)
+  const wr = worldRect(vp, size.w, size.h, 300)
 
-  // 1) 背景平铺
+  // 1) 背景平铺（官网单张全幅 TilingSprite，此处沿用瓦片平铺；alpha 略降以贴合暗底容器）。
   const bgImg = store.get(spriteUrl(payload, 'background'))
   if (bgImg) {
     const x0 = Math.floor(wr.l / BG_TILE) * BG_TILE
     const y0 = Math.floor(wr.t / BG_TILE) * BG_TILE
-    ctx.globalAlpha = 0.5
+    ctx.globalAlpha = 0.85
     for (let x = x0; x < wr.r; x += BG_TILE) {
       for (let y = y0; y < wr.b; y += BG_TILE) {
         ctx.drawImage(bgImg, x, y, BG_TILE, BG_TILE)
@@ -236,133 +297,268 @@ export function drawTreeCanvas(
     ctx.globalAlpha = 1
   }
 
-  // 2) 群组中心底图（MainCircle）：绘于树心 (0,0)，覆盖六职业起点环。整圈巨大，仅在其包围盒与视口
-  //    相交时绘（单次 drawImage，canvas 自裁剪）。
-  const groupBgImg = store.get(spriteUrl(payload, 'group-background'))
-  const mainFrame =
-    scene.groupBgSheet?.frames['startNode:MainCircle'] ??
-    scene.groupBgSheet?.frames['startNode:MainCircleActive']
-  const gr = GROUP_BG_D / 2
-  if (groupBgImg && mainFrame && gr >= wr.l && -gr <= wr.r && gr >= wr.t && -gr <= wr.b) {
-    const f = mainFrame.frame
-    ctx.globalAlpha = 0.9
-    ctx.drawImage(groupBgImg, f.x, f.y, f.w, f.h, -gr, -gr, GROUP_BG_D, GROUP_BG_D)
+  // 2) 中心图像（passive）：职业立绘（底）→ MainCircleActive（旋转）→ MainCircle（顶）。绘于树心 (0,0)。
+  if (scene.showCenter) {
+    const half = MAIN_CIRCLE_D / 2
+    const inView = half >= wr.l && -half <= wr.r && half >= wr.t && -half <= wr.b
+    if (inView) {
+      // 职业立绘（自身图集 background-<class>）
+      if (scene.classArtAsset && scene.classArtFrame && scene.classArtSheet) {
+        const artImg = store.get(spriteUrl(payload, scene.classArtAsset))
+        const fr = scene.classArtSheet.frames[scene.classArtFrame]?.frame
+        if (artImg && fr) drawFrameSized(ctx, artImg, fr, 0, 0, CLASS_ART_D, CLASS_ART_D)
+      }
+      // MainCircleActive（旋转指向职业扇区）→ MainCircle（顶）
+      const gbImg = store.get(spriteUrl(payload, 'group-background'))
+      if (gbImg && scene.groupBgSheet) {
+        drawFrameSizedByKey(ctx, gbImg, scene.groupBgSheet, 'startNode:MainCircleActive', MAIN_CIRCLE_D, scene.classAngle ?? 0)
+        drawFrameSizedByKey(ctx, gbImg, scene.groupBgSheet, 'startNode:MainCircle', MAIN_CIRCLE_D, 0)
+      }
+    }
+  }
+
+  // 3) mastery 特效（MASTERY_LAYER，z 在连线之下）：所在组已激活则 alpha 1，否则 0.2；原生 ×1.35。
+  const masteryImg = store.get(spriteUrl(payload, 'mastery-effect-active'))
+  if (masteryImg && scene.masterySheet && scene.masteryTokens) {
+    for (const id of scene.visibleIds) {
+      const n = nodes[id]
+      if (n.kind !== 'mastery' || !inRect(n.x, n.y, wr)) continue
+      const key = masteryEffectKey(n.iconPath, scene.masteryTokens)
+      if (!key) continue
+      const fr = scene.masterySheet.frames[key]?.frame
+      if (!fr) continue
+      const on = groupHasAllocated(model, payload, n.group, scene.allocated)
+      ctx.globalAlpha = on ? 1 : 0.2
+      drawFrameSized(ctx, masteryImg, fr, n.x, n.y, fr.w * 1.35, fr.h * 1.35)
+    }
     ctx.globalAlpha = 1
   }
 
-  // 3) 职业底图（passive 当前职业起点整图）
-  if (scene.tree === 'passive' && scene.classStartNode && scene.classBgAsset) {
-    const cImg = store.get(spriteUrl(payload, scene.classBgAsset))
-    if (cImg) {
-      const cx = scene.classStartNode.x
-      const cy = scene.classStartNode.y
-      ctx.drawImage(cImg, cx - CLASS_BG_D / 2, cy - CLASS_BG_D / 2, CLASS_BG_D, CLASS_BG_D)
+  // 4) 连线（矢量描边）：先基础灰（LINE_LAYER），再可加点暗琥珀脉冲，再已加点金/白 + 蓝紫叠层。
+  const baseEdges: EdgeDrawGeom[] = []
+  const canEdges: EdgeDrawGeom[] = []
+  const allocEdges: { g: EdgeDrawGeom; asc: boolean }[] = []
+  for (const [key, g] of model.edgeGeom) {
+    const pair = model.edgePair.get(key)
+    if (!pair) continue
+    if (!scene.isVisible(pair[0]) || !scene.isVisible(pair[1])) continue
+    if (!segVisible(g.ax, g.ay, g.bx, g.by, wr)) continue
+    const geom: EdgeDrawGeom = g.arc
+      ? { arc: true, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by, r: g.r, sweep: g.sweep }
+      : { arc: false, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by }
+    const aA = scene.allocated.has(pair[0])
+    const bA = scene.allocated.has(pair[1])
+    const cls = classifyLine(aA, bA, scene.reachable.has(pair[0]), scene.reachable.has(pair[1]))
+    if (cls === 'allocated') {
+      allocEdges.push({ g: geom, asc: !!nodes[pair[0]].ascendancy && !!nodes[pair[1]].ascendancy })
+    } else if (cls === 'canAllocate') canEdges.push(geom)
+    else baseEdges.push(geom)
+  }
+  // 基础灰
+  ctx.strokeStyle = C_BASE
+  ctx.lineWidth = 10
+  ctx.beginPath()
+  for (const g of baseEdges) pathEdge(ctx, g)
+  ctx.stroke()
+  // 可加点暗琥珀（脉冲 alpha）
+  if (canEdges.length) {
+    const pulse = 0.55 + 0.25 * (0.5 + 0.5 * Math.sin(t / 260))
+    ctx.strokeStyle = `rgba(126,81,17,${pulse.toFixed(3)})`
+    ctx.lineWidth = 10
+    ctx.beginPath()
+    for (const g of canEdges) pathEdge(ctx, g)
+    ctx.stroke()
+  }
+  // 已加点：金/白底描 + 蓝紫叠层
+  if (allocEdges.length) {
+    const gold = allocEdges.filter((e) => !e.asc)
+    const white = allocEdges.filter((e) => e.asc)
+    ctx.lineWidth = 9
+    ctx.strokeStyle = C_ALLOC_GOLD
+    ctx.beginPath()
+    for (const e of gold) pathEdge(ctx, e.g)
+    ctx.stroke()
+    if (white.length) {
+      ctx.strokeStyle = C_ALLOC_WHITE
+      ctx.beginPath()
+      for (const e of white) pathEdge(ctx, e.g)
+      ctx.stroke()
     }
+    ctx.lineWidth = 4
+    ctx.strokeStyle = C_OVERLAY
+    ctx.beginPath()
+    for (const e of allocEdges) pathEdge(ctx, e.g)
+    ctx.stroke()
   }
 
-  // 4) 纹理连线（三态：Normal → Intermediate → Active，后者覆前者）
-  const lineImg = store.get(spriteUrl(payload, 'line'))
-  const lineSheet = scene.lineSheet
-  if (lineImg && lineSheet) {
-    const connFrame = (st: LineState): { x: number; y: number; w: number; h: number } | undefined =>
-      lineSheet.frames[`line:LineConnector${st}`]?.frame
-    // 分桶：三态各收集可见边的折线点串，再按序绘制（保证 Active 在最上）。
-    const buckets: Record<LineState, Pt[][]> = { Normal: [], Intermediate: [], Active: [] }
-    const zoomSeg = CONN_SEG / Math.max(vp.k, 0.001) // 屏幕段长恒定：世界段长随缩放反比
-    for (const [key, g] of model.edgeGeom) {
-      const pair = model.edgePair.get(key)
-      if (!pair) continue
-      if (!scene.isVisible(pair[0]) || !scene.isVisible(pair[1])) continue
-      if (!segVisible(g.ax, g.ay, g.bx, g.by, wr)) continue
-      const st = lineState(scene.allocated.has(pair[0]), scene.allocated.has(pair[1]))
-      const pts = g.arc
-        ? tessellateArc(g.ax, g.ay, g.bx, g.by, g.r, 0, g.sweep, Math.min(zoomSeg, 600))
-        : [
-            { x: g.ax, y: g.ay },
-            { x: g.bx, y: g.by }
-          ]
-      buckets[st].push(pts)
-    }
-    for (const st of ['Normal', 'Intermediate', 'Active'] as LineState[]) {
-      const cf = connFrame(st)
-      if (!cf) continue
-      for (const pts of buckets[st]) drawTexturedPolyline(ctx, lineImg, cf.x, cf.y, cf.w, cf.h, pts)
-    }
-  }
-
-  // 5) 节点图标：图集裁剪优先（亮/暗态），回退 tree-icons（暗态灰度）。
+  // 5) 节点：backing（升华）→ 图标（图集亮/暗态，回退 tree-icons）→ 边框，皆按图集帧原生像素。
   const skillsImg = store.get(spriteUrl(payload, 'skills'))
   const disabledImg = store.get(spriteUrl(payload, 'skills-disabled'))
-  const nodes = payload.nodes
-  const fallbackDark: TreeNode[] = [] // 需灰度暗态的回退图标（批量末尾统一 filter）
-
+  const frameImg = store.get(spriteUrl(payload, 'frame'))
+  const fallbackDark: TreeNode[] = []
   for (const id of scene.visibleIds) {
     const n = nodes[id]
     if (!inRect(n.x, n.y, wr)) continue
-    const d = ICON_D[n.kind] || 46
     const active = scene.allocated.has(id)
-    // 图集裁剪
+    // backing（升华）
+    if (frameImg && scene.frameSheet) drawFrame(ctx, frameImg, scene.frameSheet, backingKey(n), n.x, n.y)
+    // 图标
     const sheet = active ? scene.skillsSheet : scene.disabledSheet
     const atlasImg = active ? skillsImg : disabledImg
     const hit = lookupIconFrame(n, sheet, active ? 'active' : 'inactive')
     if (hit && atlasImg) {
-      const f = hit.frame
-      ctx.drawImage(atlasImg, f.x, f.y, f.w, f.h, n.x - d / 2, n.y - d / 2, d, d)
-      continue
+      drawFrameSized(ctx, atlasImg, hit.frame, n.x, n.y, hit.frame.w * SPRITE_SCALE, hit.frame.h * SPRITE_SCALE)
+    } else if (n.icon) {
+      const img = store.get(fxAssetSrc(`tree-icons/${n.icon}`))
+      if (img) {
+        if (active) {
+          const d = Math.max(getNodeRadius(n) * 0.9, 30)
+          ctx.drawImage(img, n.x - d / 2, n.y - d / 2, d, d)
+        } else fallbackDark.push(n)
+      }
     }
-    // 回退 tree-icons 逐图
-    if (!n.icon) continue
-    const img = store.get(fxAssetSrc(`tree-icons/${n.icon}`))
-    if (!img) continue
-    if (active) {
-      ctx.drawImage(img, n.x - d / 2, n.y - d / 2, d, d)
-    } else {
-      fallbackDark.push(n) // 延后批量灰度
+    // 边框
+    if (frameImg && scene.frameSheet) {
+      const state = active ? 'alloc' : scene.reachable.has(id) ? 'can' : 'un'
+      drawFrame(ctx, frameImg, scene.frameSheet, frameKey(n, state), n.x, n.y)
     }
   }
-  // 回退暗态：统一设 filter 一次，减少状态切换开销。
   if (fallbackDark.length) {
     ctx.filter = 'grayscale(0.85) brightness(0.55)'
     for (const n of fallbackDark) {
-      const d = ICON_D[n.kind] || 46
       const img = store.get(fxAssetSrc(`tree-icons/${n.icon}`))
-      if (img) ctx.drawImage(img, n.x - d / 2, n.y - d / 2, d, d)
+      if (!img) continue
+      const d = Math.max(getNodeRadius(n) * 0.9, 30)
+      ctx.drawImage(img, n.x - d / 2, n.y - d / 2, d, d)
     }
     ctx.filter = 'none'
   }
 
-  // 6) 节点框（frame.json 三态：un/can/alloc）——绘于图标之上（框中心透明）。mastery 无框。
-  const frameImg = store.get(spriteUrl(payload, 'frame'))
-  const frameSheet = scene.frameSheet
-  if (frameImg && frameSheet) {
-    for (const id of scene.visibleIds) {
-      const n = nodes[id]
-      if (!inRect(n.x, n.y, wr)) continue
-      const state = scene.allocated.has(id) ? 'alloc' : scene.reachable.has(id) ? 'can' : 'un'
-      const key = frameKey(n, state)
-      if (!key) continue
-      const f = frameSheet.frames[key]?.frame
-      if (!f) continue
-      const d = frameDiameter(n)
-      ctx.drawImage(frameImg, f.x, f.y, f.w, f.h, n.x - d / 2, n.y - d / 2, d, d)
-    }
-  }
-
-  // 7) 搜索命中金色描边圈（带发光）。
+  // 6) 搜索命中：金黄脉冲实心圆（renderer-spec §10），半径 getNodeRadius。
   if (scene.hits.size) {
-    ctx.save()
-    ctx.strokeStyle = '#ffdd88'
-    ctx.lineWidth = 8
-    ctx.shadowColor = 'rgba(255,221,136,0.8)'
-    ctx.shadowBlur = 10
+    const fillA = 0.3 + 0.15 * (1 + Math.sin(t / 159))
+    const strokeA = 0.4 + 0.15 * (1 + Math.sin(t / 159))
+    ctx.fillStyle = `rgba(255,213,47,${fillA.toFixed(3)})`
+    ctx.strokeStyle = `rgba(255,213,47,${strokeA.toFixed(3)})`
+    ctx.lineWidth = Math.max(2 / vp.k, 2)
     for (const id of scene.hits) {
       const n = nodes[id]
       if (!inRect(n.x, n.y, wr)) continue
-      const r = (ICON_D[n.kind] || 46) / 2 + 14
+      const r = Math.max(getNodeRadius(n), 40)
       ctx.beginPath()
       ctx.arc(n.x, n.y, r, 0, Math.PI * 2)
+      ctx.fill()
       ctx.stroke()
     }
+  }
+
+  // 7) hover 最短路径预览（renderer-spec §3.3）：蓝紫线 + 发光圈 + 点数标注。
+  if (scene.hoverPath && scene.hoverPath.length) {
+    drawHoverPath(ctx, dpr, vp, scene, t)
+  }
+}
+
+/** 由 frame 键在指定世界直径下绘制 group-background 帧（正方，居中 (0,0)，rot 度）。 */
+function drawFrameSizedByKey(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  sheet: SpriteSheet,
+  key: string,
+  d: number,
+  rotDeg: number
+): void {
+  const f = sheet.frames[key]?.frame
+  if (!f) return
+  if (rotDeg) {
+    ctx.save()
+    ctx.translate(0, 0)
+    ctx.rotate((rotDeg * Math.PI) / 180)
+    ctx.drawImage(img, f.x, f.y, f.w, f.h, -d / 2, -d / 2, d, d)
+    ctx.restore()
+  } else {
+    ctx.drawImage(img, f.x, f.y, f.w, f.h, -d / 2, -d / 2, d, d)
+  }
+}
+
+/** 组内任一 mastery/keystone/notable 已加点（mastery 特效激活条件）。 */
+function groupHasAllocated(
+  _model: TreeModel,
+  payload: TreePayload,
+  group: number,
+  allocated: Set<string>
+): boolean {
+  for (const id of allocated) {
+    const n = payload.nodes[id]
+    if (n && n.group === group && (n.kind === 'mastery' || n.kind === 'keystone' || n.kind === 'notable'))
+      return true
+  }
+  return false
+}
+
+/**
+ * hover 最短路径预览：蓝紫描边路径线（world）+ 路径节点发光圈（半透明蓝紫填充 + 白芯，近似官网
+ * destination-out 挖洞效果，单 canvas 不用挖洞避免抹掉树本体）+ 首节点点数标注（屏幕空间文本）。
+ */
+function drawHoverPath(
+  ctx: CanvasRenderingContext2D,
+  dpr: number,
+  vp: Viewport,
+  scene: CanvasScene,
+  t: number
+): void {
+  const nodes = scene.payload.nodes
+  const path = scene.hoverPath!
+  const alpha = 0.55 + 0.35 * (0.5 + 0.5 * Math.sin(t / 240))
+  const line = `rgba(50,50,255,${alpha.toFixed(3)})`
+  // 路径连线：沿相邻对取 edgeGeom（有则用其弧/直线，无则直连）。
+  ctx.strokeStyle = line
+  ctx.lineWidth = Math.max(3 / vp.k, 3)
+  ctx.beginPath()
+  for (let i = 0; i + 1 < path.length; i++) {
+    const a = nodes[path[i]]
+    const b = nodes[path[i + 1]]
+    if (!a || !b) continue
+    const key = path[i] < path[i + 1] ? `${path[i]}|${path[i + 1]}` : `${path[i + 1]}|${path[i]}`
+    const g = scene.model.edgeGeom.get(key)
+    if (g)
+      pathEdge(ctx, g.arc ? { arc: true, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by, r: g.r, sweep: g.sweep } : { arc: false, ax: g.ax, ay: g.ay, bx: g.bx, by: g.by })
+    else {
+      ctx.moveTo(a.x, a.y)
+      ctx.lineTo(b.x, b.y)
+    }
+  }
+  ctx.stroke()
+  // 路径节点发光圈
+  for (const id of path) {
+    const n = nodes[id]
+    if (!n) continue
+    const r = Math.max(getNodeRadius(n), 40)
+    ctx.beginPath()
+    ctx.arc(n.x, n.y, r, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(180,180,255,0.35)'
+    ctx.fill()
+    ctx.lineWidth = Math.max(2 / vp.k, 2)
+    ctx.strokeStyle = line
+    ctx.stroke()
+  }
+  // 点数标注（屏幕空间，末节点=悬浮点）：需新加点数 = path.length。
+  const tail = nodes[path[path.length - 1]]
+  if (tail) {
+    ctx.save()
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const sx = tail.x * vp.k + vp.x
+    const sy = tail.y * vp.k + vp.y
+    const r = Math.max(getNodeRadius(tail) * vp.k, 20)
+    ctx.font = '600 15px "Cinzel", serif'
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    const label = String(path.length)
+    ctx.fillStyle = 'rgba(10,10,20,0.85)'
+    ctx.beginPath()
+    ctx.arc(sx, sy - r - 12, 12, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = 'rgba(150,150,255,1)'
+    ctx.fillText(label, sx, sy - r - 12)
     ctx.restore()
   }
 }

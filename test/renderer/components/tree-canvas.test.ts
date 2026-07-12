@@ -1,7 +1,7 @@
 /**
  * canvas 渲染管线单测（canvas.ts）：用 mock 2D ctx + mock 图片仓库驱动 drawTreeCanvas，
- * 验证世界 transform、纹理连线三态取帧、图标图集亮/暗态裁剪、节点框绘制、命中测试。
- * author: wangjie
+ * 验证世界 transform、矢量连线描边（stroke/beginPath）、图标图集亮/暗态裁剪、节点框绘制、命中测试、
+ * 搜索脉冲圆（fill+arc）。 author: wangjie
  */
 import { describe, it, expect } from 'vitest'
 import type { TreePayload } from '@shared/trees'
@@ -15,7 +15,7 @@ import {
   type ImageStore
 } from '../../../src/renderer/src/components/tree/canvas'
 
-/** 记录 drawImage 调用的 mock 2D 上下文。 */
+/** 记录调用的 mock 2D 上下文。 */
 function mockCtx(): { ctx: CanvasRenderingContext2D; calls: unknown[][] } {
   const calls: unknown[][] = []
   const rec =
@@ -32,15 +32,23 @@ function mockCtx(): { ctx: CanvasRenderingContext2D; calls: unknown[][] } {
     translate: rec('translate'),
     rotate: rec('rotate'),
     beginPath: rec('beginPath'),
+    moveTo: rec('moveTo'),
+    lineTo: rec('lineTo'),
     arc: rec('arc'),
+    fill: rec('fill'),
+    fillText: rec('fillText'),
     stroke: rec('stroke'),
     globalAlpha: 1,
     imageSmoothingQuality: 'low',
+    lineCap: 'butt',
+    lineJoin: 'miter',
     filter: 'none',
+    font: '',
+    textAlign: 'left',
+    textBaseline: 'alphabetic',
+    fillStyle: '',
     strokeStyle: '',
-    lineWidth: 0,
-    shadowColor: '',
-    shadowBlur: 0
+    lineWidth: 0
   } as unknown as CanvasRenderingContext2D
   return { ctx, calls }
 }
@@ -51,8 +59,8 @@ function fakeStore(): ImageStore {
   return { get: (url) => (url ? img : null) }
 }
 
-const sheet = (keys: string[]): SpriteSheet => ({
-  frames: Object.fromEntries(keys.map((k) => [k, { frame: { x: 0, y: 0, w: 8, h: 8 } }])),
+const sheet = (keys: string[], w = 8): SpriteSheet => ({
+  frames: Object.fromEntries(keys.map((k) => [k, { frame: { x: 0, y: 0, w, h: w } }])),
   meta: { image: 'x.webp', size: { w: 64, h: 64 } }
 })
 
@@ -105,7 +113,6 @@ function makePayload(): TreePayload {
       background: { json: 'background.json', image: 'background.webp' },
       'group-background': { json: 'group-background.json', image: 'group-background.webp' },
       frame: { json: 'frame.json', image: 'frame.webp' },
-      line: { json: 'line.json', image: 'line.webp' },
       skills: { json: 'skills.json', image: 'skills.webp' },
       'skills-disabled': { json: 'skills-disabled.json', image: 'skills-disabled.webp' }
     }
@@ -118,15 +125,13 @@ function makeScene(payload: TreePayload): CanvasScene {
     payload,
     model,
     tree: 'passive',
-    allocated: new Set(['A']), // A 已分配，B 未分配 → 连线 Intermediate
-    reachable: new Set(['B']),
+    allocated: new Set(['A']), // A 已分配、B 未分配 → 连线为 base（A 单端已分配但 B 不可达时 base）
+    reachable: new Set(['B']), // A→B 属可加点连线
     hits: new Set<string>(),
     isVisible: () => true,
     visibleIds: ['A', 'B'],
-    lineSheet: sheet(['line:LineConnectorNormal', 'line:LineConnectorActive', 'line:LineConnectorIntermediate']),
     skillsSheet: sheet([`normalActive:${PATH_A}`, `normalActive:${PATH_B}`]),
-    disabledSheet: sheet([`normalInactive:${PATH_A}`, `normalInactive:${PATH_B}`]),
-    groupBgSheet: sheet(['startNode:MainCircle']),
+    disabledSheet: sheet([`normalInactive:${PATH_A}`, `normalInactive:${PATH_B}`], 5),
     frameSheet: sheet(['frame:PSSkillFrame', 'frame:PSSkillFrameActive', 'frame:PSSkillFrameHighlighted'])
   }
 }
@@ -135,49 +140,58 @@ describe('drawTreeCanvas', () => {
   it('应用世界 transform（含 dpr）并清屏', () => {
     const { ctx, calls } = mockCtx()
     drawTreeCanvas(ctx, 2, { k: 0.5, x: 100, y: 50 }, { w: 800, h: 600 }, makeScene(makePayload()), fakeStore())
-    // setTransform(dpr*k,0,0,dpr*k,dpr*x,dpr*y) = (1,0,0,1,200,100)（e=200 定位世界 transform 那次）
     const st = calls.find((c) => c[0] === 'setTransform' && c[5] === 200)
     expect(st).toEqual(['setTransform', 1, 0, 0, 1, 200, 100])
     expect(calls.some((c) => c[0] === 'clearRect')).toBe(true)
   })
 
-  it('绘制纹理连线（旋转贴图）与节点图标、节点框', () => {
+  it('绘制矢量连线（beginPath+stroke）与节点图标、节点框', () => {
     const { ctx, calls } = mockCtx()
     drawTreeCanvas(ctx, 1, { k: 0.5, x: 400, y: 300 }, { w: 800, h: 600 }, makeScene(makePayload()), fakeStore())
     const draws = calls.filter((c) => c[0] === 'drawImage')
-    // 至少：背景瓦片 + 连线一段 + 两节点图标 + 两节点框（数量宽松，仅验证进入各分支）
-    expect(draws.length).toBeGreaterThan(4)
-    // 连线为旋转贴图：出现 rotate 调用
-    expect(calls.some((c) => c[0] === 'rotate')).toBe(true)
+    // 背景瓦片 + 两节点图标 + 两节点框（数量宽松）
+    expect(draws.length).toBeGreaterThan(3)
+    // 连线为矢量：出现 beginPath + stroke（可加点线含 moveTo/lineTo）
+    expect(calls.some((c) => c[0] === 'stroke')).toBe(true)
+    expect(calls.some((c) => c[0] === 'lineTo')).toBe(true)
   })
 
   it('已分配节点走 skills 亮态图集裁剪，未分配走 skills-disabled 暗态', () => {
-    // 用不同尺寸的帧区分亮/暗 sheet：亮态帧 w=8，暗态帧 w=5
     const payload = makePayload()
     const scene = makeScene(payload)
-    scene.disabledSheet = {
-      frames: {
-        [`normalInactive:${PATH_A}`]: { frame: { x: 0, y: 0, w: 5, h: 5 } },
-        [`normalInactive:${PATH_B}`]: { frame: { x: 0, y: 0, w: 5, h: 5 } }
-      },
-      meta: { image: 'x.webp', size: { w: 64, h: 64 } }
-    }
     const { ctx, calls } = mockCtx()
     drawTreeCanvas(ctx, 1, { k: 0.5, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore())
     const draws = calls.filter((c) => c[0] === 'drawImage')
     // drawImage(img, sx, sy, sw, sh, ...)：源矩形宽 sw = c[4]。亮态帧 w=8、暗态帧 w=5 各至少一次。
     const srcW = new Set(draws.map((c) => c[4]))
-    expect(srcW.has(8)).toBe(true) // 亮态帧
-    expect(srcW.has(5)).toBe(true) // 暗态帧
+    expect(srcW.has(8)).toBe(true) // 亮态帧（A 已分配）
+    expect(srcW.has(5)).toBe(true) // 暗态帧（B 未分配）
+  })
+
+  it('搜索命中绘金黄脉冲圆（fill + arc）', () => {
+    const payload = makePayload()
+    const scene = makeScene(payload)
+    scene.hits = new Set(['B'])
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 1, { k: 0.5, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore(), 100)
+    expect(calls.some((c) => c[0] === 'arc')).toBe(true)
+    expect(calls.some((c) => c[0] === 'fill')).toBe(true)
+  })
+
+  it('hover 路径预览绘蓝紫线 + 发光圈 + 点数标注（fillText）', () => {
+    const payload = makePayload()
+    const scene = makeScene(payload)
+    scene.hoverPath = ['A', 'B']
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 1, { k: 0.5, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore(), 100)
+    expect(calls.some((c) => c[0] === 'fillText')).toBe(true)
   })
 })
 
 describe('pickNode', () => {
   const payload = makePayload()
-  it('命中图标半径内的最近节点', () => {
-    // 世界(0,0)节点 A，vp k=1 x=0 y=0 → 屏幕(0,0) 命中 A
+  it('命中半径内的最近节点', () => {
     expect(pickNode(2, 2, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['A', 'B'] })).toBe('A')
-    // 屏幕(200,0) 命中 B（世界 200,0）
     expect(pickNode(200, 0, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['A', 'B'] })).toBe('B')
   })
   it('半径外返回 null', () => {
@@ -186,7 +200,6 @@ describe('pickNode', () => {
 })
 
 describe('createDrawScheduler（rAF 守卫回归）', () => {
-  /** 假 rAF：手动 flush；记录 cancel 调用。 */
   function fakeRaf(): {
     raf: (cb: () => void) => number
     caf: (id: number) => void
@@ -236,12 +249,11 @@ describe('createDrawScheduler（rAF 守卫回归）', () => {
     const f = fakeRaf()
     let draws = 0
     const s = createDrawScheduler(() => draws++, f.raf, f.caf)
-    // 模拟 StrictMode：首挂 schedule → cleanup cancel → 二次挂载 schedule
     s.schedule()
     s.cancel()
     expect(f.cancelled.length).toBe(1)
     expect(f.pending()).toBe(0)
-    s.schedule() // 修复前：守卫残留旧 id → 早退 → 永不绘制
+    s.schedule()
     expect(f.pending()).toBe(1)
     f.flush()
     expect(draws).toBe(1)

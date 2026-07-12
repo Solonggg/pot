@@ -1,13 +1,13 @@
 /**
  * 技能树 / 异界树渲染 + 模拟加点 + 视口交互（受控组件，两视图共用）。
- * 单 <canvas> 底层还原官网观感：背景平铺 → 群组底图 → 职业底图 → 纹理连线（line.json 三态）
- * → 节点图标（skills / skills-disabled 图集亮/暗态，回退 tree-icons + 灰度）→ 节点框（frame.json 三态）
- * → 搜索圈。命中测试用最近节点（pickNode），tooltip 走 DOM 层。平移/缩放 rAF 节流重绘，加点/搜索变化重绘。
+ * 单 <canvas> 底层照 renderer-spec 复刻官网观感：背景 → 中心（职业立绘/MainCircle）→ mastery 特效
+ * → 矢量连线（基础灰/可加点脉冲/已加点金-白+蓝紫）→ 节点（图集原生像素）→ 搜索脉冲 → hover 最短路径预览。
+ * 命中测试用最近节点（pickNode），tooltip 走官方化 DOM 层（黑底三段头牌 + 蓝紫词缀）。
  * 加点算法照搬 p2db（shortestPath / removeBrokenHashes / reachableSet），5153 节点点击亚毫秒。
- * author: wangjie
+ * 搜索脉冲 / 可加点线脉冲 / hover 路径动画由 rAF 连续帧驱动（仅激活时运转）。 author: wangjie
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { TreePayload, TreeNode } from '@shared/trees'
+import type { TreePayload } from '@shared/trees'
 import type { DisplayLang } from '../../lexicon/match'
 import {
   buildModel,
@@ -17,7 +17,16 @@ import {
   shortestPath,
   reachableSet
 } from './model'
-import { triName, triStats, matchesQuery, type SpriteSheet } from './frames'
+import {
+  triName,
+  triStats,
+  matchesQuery,
+  tooltipPlaqueType,
+  classArtKey,
+  ascArtIndex,
+  classHighlightAngle,
+  type SpriteSheet
+} from './frames'
 import { classBgSlug } from './sprites'
 import {
   createDrawScheduler,
@@ -35,23 +44,37 @@ export interface TreeGraphProps {
   payload: TreePayload
   lang: DisplayLang
   tree: 'passive' | 'atlas'
-  /** 已选节点 id（受控）。 */
   selected: string[]
   onSelectedChange: (next: string[]) => void
-  /** passive：当前职业索引。 */
   classIndex?: number
-  /** passive：当前升华 id（如 'Monk3'）；无升华为 undefined。 */
   ascId?: string
-  /** 搜索高亮（三语 name/stats 包含即命中）。 */
   query?: string
 }
 
-/** 缩放范围（山寨 imageZoomLevels 区间外扩，容纳「看全树」到「贴脸」）。 */
-const MIN_K = 0.02
-const MAX_K = 0.6
+/**
+ * 缩放离散档（renderer-spec §2：官网 zoomLevels [0.1246,0.2109,0.2972,0.3835,0.5]）。
+ * 增补一档 0.06「总览」便于桌面端看全树（官网无，pot 增强，见 feat 假设列表）。滚轮按档步进。
+ */
+const ZOOM_LEVELS = [0.06, 0.1246, 0.2109, 0.2972, 0.3835, 0.5]
+const MIN_K = ZOOM_LEVELS[0]
+const MAX_K = ZOOM_LEVELS[ZOOM_LEVELS.length - 1]
 
-/** 需加载的官网图集 JSON（帧矩形）清单——canvas 连线/图标/框/群组底图用。 */
-const SHEET_ASSETS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background'] as const
+/** 需加载的官网图集 JSON（帧矩形）清单。 */
+const SHEET_ASSETS = ['frame', 'skills', 'skills-disabled', 'group-background', 'mastery-effect-active'] as const
+
+/** 就近档：给定 k 取最接近的档索引。 */
+function nearestZoomIndex(k: number): number {
+  let bi = 0
+  let bd = Infinity
+  for (let i = 0; i < ZOOM_LEVELS.length; i++) {
+    const d = Math.abs(ZOOM_LEVELS[i] - k)
+    if (d < bd) {
+      bd = d
+      bi = i
+    }
+  }
+  return bi
+}
 
 interface HoverState {
   id: string
@@ -72,33 +95,50 @@ export function TreeGraph({
   const model = useMemo(() => buildModel(payload), [payload])
   const nodes = payload.nodes
 
-  // ---- 图集 JSON（帧矩形）加载 ----
+  // 当前职业底图资产键（passive）。
+  const classBgAsset = useMemo<string | undefined>(() => {
+    if (tree !== 'passive' || classIndex === undefined) return undefined
+    const slug = classBgSlug(payload.classes[classIndex]?.name?.en)
+    const asset = `background-${slug}`
+    return payload.spriteAssets?.[asset] ? asset : undefined
+  }, [tree, classIndex, payload])
+
+  // ---- 图集 JSON（帧矩形）加载（含当前职业立绘图集）----
   const [sheets, setSheets] = useState<Record<string, SpriteSheet>>({})
   useEffect(() => {
     let alive = true
-    const jobs: Promise<void>[] = []
     const acc: Record<string, SpriteSheet> = {}
-    for (const name of SHEET_ASSETS) {
+    const names = [...SHEET_ASSETS, ...(classBgAsset ? [classBgAsset] : [])]
+    const jobs = names.map((name) => {
       const json = payload.spriteAssets?.[name]?.json
-      if (!json) continue
+      if (!json) return Promise.resolve()
       const src = fxAssetSrc(`tree-sprites/${json}`)
-      if (!src) continue
-      jobs.push(
-        fetch(src)
-          .then((r) => r.json())
-          .then((j: SpriteSheet) => {
-            acc[name] = j
-          })
-          .catch(() => {})
-      )
-    }
+      if (!src) return Promise.resolve()
+      return fetch(src)
+        .then((r) => r.json())
+        .then((j: SpriteSheet) => {
+          acc[name] = j
+        })
+        .catch(() => {})
+    })
     void Promise.all(jobs).then(() => {
       if (alive) setSheets(acc)
     })
     return () => {
       alive = false
     }
-  }, [payload])
+  }, [payload, classBgAsset])
+
+  const masteryTokens = useMemo<string[]>(() => {
+    const sheet = sheets['mastery-effect-active']
+    if (!sheet) return []
+    const out: string[] = []
+    for (const k of Object.keys(sheet.frames)) {
+      const m = k.split('/').pop()
+      if (m) out.push(m.replace('Pattern.png', '').replace('Mastery', ''))
+    }
+    return out
+  }, [sheets])
 
   // ---- 加点算法状态 ----
   const base = useMemo(
@@ -129,54 +169,85 @@ export function TreeGraph({
     return out
   }, [query, visibleIds, nodes])
 
-  // 职业起点节点 + 职业底图资产键（passive）。
-  const classStartNode = useMemo<TreeNode | undefined>(() => {
-    if (tree !== 'passive' || classIndex === undefined) return undefined
-    const id = model.classStart.get(classIndex)
-    return id ? nodes[id] : undefined
-  }, [tree, classIndex, model, nodes])
-  const classBgAsset = useMemo<string | undefined>(() => {
-    if (tree !== 'passive' || classIndex === undefined) return undefined
-    const slug = classBgSlug(payload.classes[classIndex]?.name?.en)
-    const asset = `background-${slug}`
-    return payload.spriteAssets?.[asset] ? asset : undefined
-  }, [tree, classIndex, payload])
+  // 中心图像场景字段（passive）。
+  const centerFields = useMemo(() => {
+    if (tree !== 'passive' || classIndex === undefined) return {}
+    const en = payload.classes[classIndex]?.name?.en
+    return {
+      showCenter: true,
+      classArtAsset: classBgAsset,
+      classArtFrame: classArtKey(en, ascArtIndex(ascId)) ?? undefined,
+      classAngle: classHighlightAngle(en)
+    }
+  }, [tree, classIndex, ascId, payload, classBgAsset])
 
   // ---- 视口 ----
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ w: 1000, h: 700 })
-  const [vp, setVp] = useState<Viewport>({ k: 0.18, x: 0, y: 0 })
+  const [vp, setVp] = useState<Viewport>({ k: 0.2109, x: 0, y: 0 })
   const vpRef = useRef(vp)
   vpRef.current = vp
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
 
-  // ---- canvas 重绘调度（rAF 节流，createDrawScheduler：cancel 复位守卫，StrictMode 双跑安全）----
+  // ---- 悬浮 tooltip + hover 最短路径预览 ----
+  const [hover, setHover] = useState<HoverState | null>(null)
+  const hoverPath = useMemo<string[] | undefined>(() => {
+    if (!hover) return undefined
+    const n = nodes[hover.id]
+    if (!n || allocated.has(hover.id) || !isClickable(n)) return undefined
+    if (tree === 'passive' && n.ascendancy && n.ascendancy !== ascId) return undefined
+    const path = shortestPath(model, hover.id, allocated)
+    return path.length ? path : undefined
+  }, [hover, nodes, allocated, model, tree, ascId])
+
+  // ---- canvas 重绘调度（rAF 一次性 + 连续动画）----
   const sceneRef = useRef<{ vp: Viewport; size: { w: number; h: number }; scene: CanvasScene } | null>(
     null
   )
   const storeRef = useRef<ImageStore | null>(null)
 
-  const renderCanvas = useCallback((): void => {
-    const cv = canvasRef.current
-    const s = sceneRef.current
-    const store = storeRef.current
-    if (!cv || !s || !store) return
-    const ctx = cv.getContext('2d')
-    if (!ctx) return
-    drawTreeCanvas(ctx, dpr, s.vp, s.size, s.scene, store)
-  }, [dpr])
-
-  // 经 ref 转发最新 renderCanvas，调度器实例全生命周期唯一（cancel/schedule 状态自洽）。
+  const renderCanvas = useCallback(
+    (t: number): void => {
+      const cv = canvasRef.current
+      const s = sceneRef.current
+      const store = storeRef.current
+      if (!cv || !s || !store) return
+      const ctx = cv.getContext('2d')
+      if (!ctx) return
+      drawTreeCanvas(ctx, dpr, s.vp, s.size, s.scene, store, t)
+    },
+    [dpr]
+  )
   const renderRef = useRef(renderCanvas)
   renderRef.current = renderCanvas
   const schedulerRef = useRef<DrawScheduler | null>(null)
-  if (!schedulerRef.current) schedulerRef.current = createDrawScheduler(() => renderRef.current())
+  if (!schedulerRef.current)
+    schedulerRef.current = createDrawScheduler(() => renderRef.current(performance.now()))
   const scheduleDraw = useCallback((): void => schedulerRef.current?.schedule(), [])
 
   if (!storeRef.current) storeRef.current = createImageStore(() => scheduleDraw())
 
-  // 每次相关输入变化：刷新 sceneRef 并安排重绘。
+  // 连续动画：搜索命中或 hover 路径激活时逐帧重绘（脉冲动画）；否则静止（一次性 scheduleDraw）。
+  const animating = hits.size > 0 || !!hoverPath
+  const animRef = useRef<number | null>(null)
+  useEffect(() => {
+    if (!animating) return
+    let alive = true
+    const loop = (): void => {
+      if (!alive) return
+      renderRef.current(performance.now())
+      animRef.current = requestAnimationFrame(loop)
+    }
+    animRef.current = requestAnimationFrame(loop)
+    return () => {
+      alive = false
+      if (animRef.current != null) cancelAnimationFrame(animRef.current)
+      animRef.current = null
+    }
+  }, [animating])
+
+  // 每次相关输入变化：刷新 sceneRef 并安排一次重绘。
   useEffect(() => {
     sceneRef.current = {
       vp,
@@ -190,13 +261,15 @@ export function TreeGraph({
         hits,
         isVisible,
         visibleIds,
-        classStartNode,
-        classBgAsset,
-        lineSheet: sheets['line'],
+        hoverPath,
+        ...centerFields,
         skillsSheet: sheets['skills'],
         disabledSheet: sheets['skills-disabled'],
         groupBgSheet: sheets['group-background'],
-        frameSheet: sheets['frame']
+        frameSheet: sheets['frame'],
+        masterySheet: sheets['mastery-effect-active'],
+        classArtSheet: classBgAsset ? sheets[classBgAsset] : undefined,
+        masteryTokens
       }
     }
     scheduleDraw()
@@ -211,9 +284,11 @@ export function TreeGraph({
     hits,
     isVisible,
     visibleIds,
-    classStartNode,
+    hoverPath,
+    centerFields,
     classBgAsset,
     sheets,
+    masteryTokens,
     scheduleDraw
   ])
 
@@ -228,10 +303,8 @@ export function TreeGraph({
     scheduleDraw()
   }, [size, dpr, scheduleDraw])
 
-  // 卸载/StrictMode 双跑清理：cancel 内部会复位 id，二次挂载后 schedule 仍可正常排帧。
   useEffect(() => () => schedulerRef.current?.cancel(), [])
 
-  // 容器尺寸测量（首帧 + ResizeObserver）。
   useLayoutEffect(() => {
     const el = wrapRef.current
     if (!el) return
@@ -242,7 +315,6 @@ export function TreeGraph({
     return () => ro.disconnect()
   }, [])
 
-  /** 视口居中到某世界坐标（给定缩放）。 */
   const centerOn = (nx: number, ny: number, k: number): void => {
     const el = wrapRef.current
     const w = el?.clientWidth ?? size.w
@@ -253,26 +325,25 @@ export function TreeGraph({
   // 初始 / 切树 / 切职业：passive 居中职业起点，atlas 居中 root。
   useEffect(() => {
     if (tree === 'atlas') {
-      centerOn(0, 0, 0.22)
+      centerOn(0, 0, 0.2109)
       return
     }
     const startId = classIndex !== undefined ? model.classStart.get(classIndex) : undefined
     const n = startId ? nodes[startId] : undefined
-    if (n) centerOn(n.x, n.y, 0.16)
-    else centerOn(0, 0, 0.12)
+    if (n) centerOn(n.x, n.y, 0.2109)
+    else centerOn(0, 0, 0.1246)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tree, classIndex, model])
 
-  // 切升华：居中升华区。
   useEffect(() => {
     if (tree !== 'passive' || !ascId) return
     const sId = model.ascStart.get(ascId)
     const n = sId ? nodes[sId] : undefined
-    if (n) centerOn(n.x, n.y, 0.34)
+    if (n) centerOn(n.x, n.y, 0.3835)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ascId])
 
-  // 滚轮缩放（以鼠标为中心）；原生监听以便 preventDefault（React onWheel 为被动）。
+  // 滚轮缩放：按离散档步进（renderer-spec §2），以鼠标为中心。
   useEffect(() => {
     const el = canvasRef.current
     if (!el) return
@@ -282,8 +353,10 @@ export function TreeGraph({
       const mx = e.clientX - rect.left
       const my = e.clientY - rect.top
       const cur = vpRef.current
-      const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15
-      const nk = Math.min(MAX_K, Math.max(MIN_K, cur.k * factor))
+      const idx = nearestZoomIndex(cur.k)
+      const nextIdx = e.deltaY < 0 ? Math.min(ZOOM_LEVELS.length - 1, idx + 1) : Math.max(0, idx - 1)
+      const nk = Math.min(MAX_K, Math.max(MIN_K, ZOOM_LEVELS[nextIdx]))
+      if (nk === cur.k) return
       const wx = (mx - cur.x) / cur.k
       const wy = (my - cur.y) / cur.k
       setVp({ k: nk, x: mx - wx * nk, y: my - wy * nk })
@@ -320,7 +393,6 @@ export function TreeGraph({
     if (id) handleNodeClick(id)
   }
 
-  /** 点击节点：已选→取消并清断链；未选→最短路径补齐。base 节点不可切换。 */
   const handleNodeClick = (id: string): void => {
     const node = nodes[id]
     if (!isClickable(node)) return
@@ -339,8 +411,6 @@ export function TreeGraph({
     onSelectedChange([...sel])
   }
 
-  // ---- 悬浮 tooltip ----
-  const [hover, setHover] = useState<HoverState | null>(null)
   const onMouseMove = (e: React.MouseEvent): void => {
     if (drag.current?.moved) {
       if (hover) setHover(null)
@@ -348,12 +418,17 @@ export function TreeGraph({
     }
     const rect = canvasRef.current?.getBoundingClientRect()
     if (!rect) return
-    const id = pickNode(e.clientX - rect.left, e.clientY - rect.top, vpRef.current, { payload, visibleIds })
-    if (id && nodes[id]) setHover({ id, sx: e.clientX, sy: e.clientY })
+    const lx = e.clientX - rect.left
+    const ly = e.clientY - rect.top
+    const id = pickNode(lx, ly, vpRef.current, { payload, visibleIds })
+    if (id && nodes[id]) setHover({ id, sx: lx, sy: ly })
     else if (hover) setHover(null)
   }
 
   const hoverNode = hover ? nodes[hover.id] : null
+  const plaque = hoverNode ? tooltipPlaqueType(hoverNode) : 'normal'
+  const tipName = hoverNode ? triName(hoverNode.name, lang) || hoverNode.id || '' : ''
+  const tipStats = hoverNode ? triStats(hoverNode.stats, lang) : []
 
   return (
     <div className="tree-graph" ref={wrapRef}>
@@ -366,20 +441,34 @@ export function TreeGraph({
         onMouseMove={onMouseMove}
         onMouseLeave={() => setHover(null)}
       />
-      {hoverNode && (
+      {hoverNode && (tipName || tipStats.length > 0) && (
         <div
-          className="tree-tip"
-          style={{
-            left: Math.min(hover!.sx + 16, (wrapRef.current?.clientWidth ?? 9999) - 20),
-            top: hover!.sy + 14
-          }}
+          className={`skill-popup skill-popup--${plaque}`}
+          style={(() => {
+            const cw = wrapRef.current?.clientWidth ?? 9999
+            const ch = wrapRef.current?.clientHeight ?? 9999
+            const tw = 300 // 估计牌宽（min-width 260 + 余量）用于翻转判定
+            // 右缘不够则翻到光标左侧；上下钳制在视口内。
+            const left =
+              hover!.sx + 18 + tw > cw ? Math.max(8, hover!.sx - 18 - tw) : hover!.sx + 18
+            const top = Math.max(8, Math.min(hover!.sy + 16, ch - 90))
+            return { left, top }
+          })()}
         >
-          <div className="tree-tip-name">{triName(hoverNode.name, lang) || hoverNode.id || ''}</div>
-          {triStats(hoverNode.stats, lang).map((line, i) => (
-            <div key={i} className="tree-tip-stat">
-              {line}
+          {tipName && (
+            <div className="skill-popup__header">
+              <div className="skill-popup__header-line">{tipName}</div>
             </div>
-          ))}
+          )}
+          {tipStats.length > 0 && (
+            <div className="skill-popup__content">
+              {tipStats.map((line, i) => (
+                <div key={i} className="skill-popup__mod">
+                  {line}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </div>

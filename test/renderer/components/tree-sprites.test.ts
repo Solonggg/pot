@@ -1,5 +1,5 @@
 /**
- * 图集键映射 / 连线三态 / 职业底图 slug 单测（sprites.ts）。
+ * 图集键映射 / 连线分类 / 职业底图 slug 单测（sprites.ts）。
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
@@ -7,7 +7,7 @@ import type { TreeNode } from '@shared/trees'
 import type { SpriteSheet } from '../../../src/renderer/src/components/tree/frames'
 import {
   lookupIconFrame,
-  lineState,
+  classifyLine,
   classBgSlug
 } from '../../../src/renderer/src/components/tree/sprites'
 
@@ -39,7 +39,6 @@ describe('sprites.lookupIconFrame', () => {
 
   it('前缀兜底：kind 前缀缺失时回退遍历三前缀', () => {
     const s = sheet([`keystoneActive:${path}`])
-    // jewel 首选 normal，缺失后兜底遍历命中 keystone
     const hit = lookupIconFrame(node({ kind: 'jewel', iconPath: path }), s, 'active')
     expect(hit?.key).toBe(`keystoneActive:${path}`)
   })
@@ -51,12 +50,18 @@ describe('sprites.lookupIconFrame', () => {
   })
 })
 
-describe('sprites.lineState', () => {
-  it('双端已分配=Active，单端=Intermediate，皆无=Normal', () => {
-    expect(lineState(true, true)).toBe('Active')
-    expect(lineState(true, false)).toBe('Intermediate')
-    expect(lineState(false, true)).toBe('Intermediate')
-    expect(lineState(false, false)).toBe('Normal')
+describe('sprites.classifyLine', () => {
+  it('双端已分配 → allocated', () => {
+    expect(classifyLine(true, true, false, false)).toBe('allocated')
+  })
+  it('一端已分配、另一端可分配 → canAllocate', () => {
+    expect(classifyLine(true, false, false, true)).toBe('canAllocate')
+    expect(classifyLine(false, true, true, false)).toBe('canAllocate')
+  })
+  it('其它 → base', () => {
+    expect(classifyLine(false, false, false, false)).toBe('base')
+    expect(classifyLine(true, false, false, false)).toBe('base') // 单端已分配但对端不可达
+    expect(classifyLine(false, false, true, true)).toBe('base') // 两端可达但都未分配
   })
 })
 

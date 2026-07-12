@@ -58,5 +58,77 @@
   "title-bar": {
     "file": "title-bar.webp",
     "source": "/protected/image/armoury/skilltree/title-bar.webp?v=1727151245702&key=Pr3KHdRMCINL0EFFkBtBsQ"
+  },
+  "tip-keystone-left": {
+    "file": "poe2-header-double-keystone-left.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-keystone-left.png?v=1776741204881&key=TvHUPUgIIqg2pewOCA0oNA"
+  },
+  "tip-keystone-middle": {
+    "file": "poe2-header-double-keystone-middle.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-keystone-middle.png?v=1776741204881&key=dDpq39JD3Bd6QTizGZpBfA"
+  },
+  "tip-keystone-right": {
+    "file": "poe2-header-double-keystone-right.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-keystone-right.png?v=1776741204881&key=DyjgJ6CTILDCu2mOs9jMfA"
+  },
+  "tip-notable-left": {
+    "file": "poe2-header-double-notable-left.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-notable-left.png?v=1779400427029&key=EeSZOG33YmRk_GnaMPK58g"
+  },
+  "tip-notable-middle": {
+    "file": "poe2-header-double-notable-middle.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-notable-middle.png?v=1779400427029&key=tUk_6ko9QxVcd84kiASBRQ"
+  },
+  "tip-notable-right": {
+    "file": "poe2-header-double-notable-right.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-notable-right.png?v=1779400427029&key=Nm2xlY5fHRR7WxjOWgmDYQ"
+  },
+  "tip-normal-left": {
+    "file": "poe2-header-normal-left.png",
+    "source": "/protected/image/skill/popup/poe2-header-normal-left.png?v=1776818492493&key=_9Oq7nczxfCebP2y8gkaFQ"
+  },
+  "tip-normal-middle": {
+    "file": "poe2-header-normal-middle.png",
+    "source": "/protected/image/skill/popup/poe2-header-normal-middle.png?v=1776818492493&key=ublp880riWzlsbn2kj5vEw"
+  },
+  "tip-normal-right": {
+    "file": "poe2-header-normal-right.png",
+    "source": "/protected/image/skill/popup/poe2-header-normal-right.png?v=1776818492493&key=U8QtJNTTrB0TSruMBzYCmA"
+  },
+  "tip-jewel-left": {
+    "file": "header-double-jewel-left.png",
+    "source": "/protected/image/skill/popup/header-double-jewel-left.png?v=1709582916256&key=OoRHGFZ7_00ROnWCeQmcBQ"
+  },
+  "tip-jewel-middle": {
+    "file": "header-double-jewel-middle.png",
+    "source": "/protected/image/skill/popup/header-double-jewel-middle.png?v=1709582916256&key=kFRrt6K1Cexz3q1r_XXXGQ"
+  },
+  "tip-jewel-right": {
+    "file": "header-double-jewel-right.png",
+    "source": "/protected/image/skill/popup/header-double-jewel-right.png?v=1709582916256&key=LsfCnJlxXwSMeC-idUWXQg"
+  },
+  "tip-ascendancy-left": {
+    "file": "header-double-ascendancy-left.png",
+    "source": "/protected/image/skill/popup/header-double-ascendancy-left.png?v=1709582916256&key=L4eLw_IZNqTiGOXxpjpGkQ"
+  },
+  "tip-ascendancy-middle": {
+    "file": "header-double-ascendancy-middle.png",
+    "source": "/protected/image/skill/popup/header-double-ascendancy-middle.png?v=1709582916256&key=-_h-9bbRmyEzxT8mcgBf6w"
+  },
+  "tip-ascendancy-right": {
+    "file": "header-double-ascendancy-right.png",
+    "source": "/protected/image/skill/popup/header-double-ascendancy-right.png?v=1709582916256&key=TRMGuaepl_BS8VrZ8ROEGA"
+  },
+  "tip-oracle-left": {
+    "file": "poe2-header-double-oracle-left.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-oracle-left.png?v=1776741204881&key=eNWM-jO0kG4_FL-g1DrFog"
+  },
+  "tip-oracle-middle": {
+    "file": "poe2-header-double-oracle-middle.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-oracle-middle.png?v=1776741204881&key=T4ql7C6qR96tp7E5FfYj8Q"
+  },
+  "tip-oracle-right": {
+    "file": "poe2-header-double-oracle-right.png",
+    "source": "/protected/image/skill/popup/poe2-header-double-oracle-right.png?v=1776741204881&key=8RCegYHr7MGCCqZSJz-sxw"
   }
 }
