@@ -350,30 +350,52 @@ function relativeTime(iso: string, t: (key: string, vars?: Record<string, string
   return t('time.daysAgo', { n: Math.floor(hr / 24) })
 }
 
-/** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间、进行中状态与失败提示。
- *  当前可同步域：实时物价（poe2scout 全量，pricesSync）、官方补丁公告（patchesRefresh）、
- *  词缀词库（官方 trade2，datasync lexicon 域，落 userData/game.db 工作副本）。 */
+/** 单域同步进度（datasync:progress 通道推送）：done/total 或阶段文案。 */
+interface SyncProgress {
+  phase: string
+  done?: number
+  total?: number
+}
+
+/** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间、进行中进度与失败提示。
+ *  可同步域（全部同步串行序）：词缀词库 → 做装数据 → 技能/通货/暗金详情 → 实时物价 → 官方补丁公告。
+ *  词库/做装/详情走 datasync 通道（落 userData/game.db 工作副本）；物价/补丁走各自既有通道。
+ *  异界策略无网络管线，数据随 App 版本内置更新，不在此提供同步（见卡片描述）。 */
 function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
   const t = useT()
   const [pricesAt, setPricesAt] = useState('')
   const [patchesAt, setPatchesAt] = useState('')
-  const [lexiconAt, setLexiconAt] = useState('')
+  // datasync 三域上次同步时刻（读 datasync 状态）
+  const [syncAt, setSyncAt] = useState<Record<string, string>>({})
   // 各域上次失败文案（金色纪律：警示用 --warn 暖橙，不引入红色）；成功即清空
   const [errors, setErrors] = useState<Record<string, string>>({})
+  // 各域进行中进度（datasync:progress 推送；同步结束清空）
+  const [progress, setProgress] = useState<Record<string, SyncProgress>>({})
   // 当前正在同步的域 key（串行，同一时刻至多一个）；批量时逐域点亮
   const [running, setRunning] = useState<string | null>(null)
   const [allRunning, setAllRunning] = useState(false)
 
-  // 上次同步时刻：物价读持久缓存（不触发网络）；词库读 datasync 状态；补丁无持久刷新时刻，仅本会话内更新
+  // 上次同步时刻：物价读持久缓存（不触发网络）；datasync 三域读 datasync 状态；补丁仅本会话内更新
   useEffect(() => {
     window.pot.prices.syncStatus().then((s) => {
       if (s.syncedAt) setPricesAt(s.syncedAt)
     })
     window.pot.datasync.status().then((st) => {
-      const lex = st.lexicon
-      if (lex?.lastSyncAt) setLexiconAt(lex.lastSyncAt)
-      if (lex?.lastError) setErrors((e) => ({ ...e, lexicon: lex.lastError as string }))
+      const at: Record<string, string> = {}
+      const err: Record<string, string> = {}
+      for (const key of ['lexicon', 'craft', 'gamedetails']) {
+        const rec = st[key]
+        if (rec?.lastSyncAt) at[key] = rec.lastSyncAt
+        if (rec?.lastError) err[key] = rec.lastError
+      }
+      setSyncAt((s) => ({ ...s, ...at }))
+      setErrors((e) => ({ ...e, ...err }))
     })
+    // 订阅进度：仅记录当前进行中域的最新进度
+    const off = window.pot.datasync.onProgress((ev) => {
+      setProgress((p) => ({ ...p, [ev.domain]: { phase: ev.phase, done: ev.done, total: ev.total } }))
+    })
+    return off
   }, [])
 
   const syncPrices = async (): Promise<void> => {
@@ -384,21 +406,34 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     await window.pot.patches.refresh()
     setPatchesAt(new Date().toISOString())
   }
-  // 词库域走 datasync 通道：run 返回 { ok, error }，失败抛错交 runOne 统一记录
-  const syncLexicon = async (): Promise<void> => {
-    const r = await window.pot.datasync.run('lexicon')
+  // datasync 域通道：run 返回 { ok, error }，失败抛错交 runOne 统一记录；成功更新该域时刻
+  const syncDatasync = (key: string) => async (): Promise<void> => {
+    const r = await window.pot.datasync.run(key)
     if (!r.ok) throw new Error(r.error || 'sync failed')
-    setLexiconAt(new Date().toISOString())
+    setSyncAt((s) => ({ ...s, [key]: new Date().toISOString() }))
   }
 
+  // 全部同步串行序：词库 → 做装 → 详情 → 物价 → 补丁（新域插在游戏数据侧，物价/补丁殿后）
   const domains: { key: string; label: string; at: string; run: () => Promise<void> }[] = [
+    { key: 'lexicon', label: t('settings.sync.lexicon'), at: syncAt.lexicon ?? '', run: syncDatasync('lexicon') },
+    { key: 'craft', label: t('settings.sync.craft'), at: syncAt.craft ?? '', run: syncDatasync('craft') },
+    { key: 'gamedetails', label: t('settings.sync.gamedetails'), at: syncAt.gamedetails ?? '', run: syncDatasync('gamedetails') },
     { key: 'prices', label: t('settings.sync.prices'), at: pricesAt, run: syncPrices },
-    { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches },
-    { key: 'lexicon', label: t('settings.sync.lexicon'), at: lexiconAt, run: syncLexicon }
+    { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches }
   ]
+
+  /** 进行中域的进度文案：有 done/total 显示计数，否则回退「同步中…」。 */
+  const progressText = (key: string): string => {
+    const p = progress[key]
+    if (p && typeof p.done === 'number' && typeof p.total === 'number' && p.total > 0) {
+      return `${p.done}/${p.total}`
+    }
+    return t('settings.sync.syncing')
+  }
 
   const runOne = async (key: string, run: () => Promise<void>): Promise<void> => {
     setRunning(key)
+    setProgress((p) => ({ ...p, [key]: { phase: 'start' } }))
     try {
       await run()
       setErrors((e) => ({ ...e, [key]: '' })) // 成功清除该域错误
@@ -407,6 +442,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
       setErrors((e) => ({ ...e, [key]: err instanceof Error ? err.message : String(err) }))
     } finally {
       setRunning(null)
+      setProgress((p) => ({ ...p, [key]: { phase: 'done' } }))
     }
   }
 
@@ -414,6 +450,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     setAllRunning(true)
     for (const d of domains) {
       setRunning(d.key)
+      setProgress((p) => ({ ...p, [d.key]: { phase: 'start' } }))
       try {
         await d.run()
         setErrors((e) => ({ ...e, [d.key]: '' }))
@@ -441,7 +478,9 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
           <div key={d.key} className="sync-row">
             <span className="sync-name">{d.label}</span>
             <span className="sync-time">
-              {errors[d.key] ? (
+              {running === d.key ? (
+                <span className="sync-progress">{progressText(d.key)}</span>
+              ) : errors[d.key] ? (
                 <span className="sync-error" title={errors[d.key]}>
                   {t('settings.sync.failed')}
                 </span>
@@ -457,6 +496,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
           </div>
         ))}
       </div>
+      <p className="sync-note">{t('settings.sync.atlasNote')}</p>
     </section>
   )
 }

@@ -13,10 +13,14 @@ import { invalidateGameData } from '../gamedata'
 import { invalidatePricesDetailCache } from '../prices'
 import { invalidateFxCache } from '../gamefiles'
 import { runLexiconSync } from './lexicon-domain'
+import { runCraftSync } from './craft-domain'
+import { runGameDetailsSync } from './gamedetails-domain'
 
 /** 域注册表：domain key → 执行器（接收进度回调）。 */
 const DOMAINS: Record<string, (push: (ev: DataSyncProgress) => void) => Promise<void>> = {
-  lexicon: runLexiconSync
+  lexicon: runLexiconSync,
+  craft: runCraftSync,
+  gamedetails: runGameDetailsSync
 }
 
 /** 单飞：当前进行中的域 key（null 表示空闲）。 */

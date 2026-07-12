@@ -152,6 +152,9 @@ const en: Record<string, string> = {
   'settings.sync.prices': 'Live prices (full poe2scout)',
   'settings.sync.patches': 'Official patch notes',
   'settings.sync.lexicon': 'Affix lexicon (official trade2)',
+  'settings.sync.craft': 'Crafting data (poe2db)',
+  'settings.sync.gamedetails': 'Skill / currency / unique details (poe2db)',
+  'settings.sync.atlasNote': 'Atlas strategy data is bundled and updates with each app release; no manual sync needed.',
   'settings.sync.failed': 'Sync failed',
   // —— About ——
   'settings.system.version': 'App version',

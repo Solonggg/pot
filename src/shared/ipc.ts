@@ -61,7 +61,7 @@ export const IPC = {
   datasyncChanged: 'datasync:changed'
 } as const
 
-/** 运行时数据同步进度事件（本阶段 lexicon 域按端点/写入阶段推送）。 */
+/** 运行时数据同步进度事件（lexicon 按端点/写入；craft 按类别页；gamedetails 按 gems/currency/unique/assets/write）。 */
 export interface DataSyncProgress {
   domain: string
   phase: string
@@ -197,9 +197,9 @@ export interface PotApi {
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void
   }
-  /** 应用内数据同步（第一阶段：词缀词库域；prices/patches 走各自既有通道） */
+  /** 应用内数据同步（lexicon 词库 / craft 做装 / gamedetails 技能通货暗金详情；prices/patches 走各自既有通道） */
   datasync: {
-    /** 执行指定域同步（本阶段支持 'lexicon'），resolve { ok, error? }；同一时刻仅一个任务，重复触发返回进行中错误 */
+    /** 执行指定域同步（'lexicon' | 'craft' | 'gamedetails'），resolve { ok, error? }；同一时刻仅一个任务，重复触发返回进行中错误 */
     run(domain: string): Promise<DataSyncRunResult>
     /** 读各域上次同步时刻 / 上次错误（不触发同步） */
     status(): Promise<Record<string, DataSyncDomainStatus>>

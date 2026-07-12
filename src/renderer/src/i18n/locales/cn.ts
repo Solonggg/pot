@@ -154,6 +154,9 @@ const cn: Record<string, string> = {
   'settings.sync.prices': '实时物价（poe2scout 全量）',
   'settings.sync.patches': '官方补丁公告',
   'settings.sync.lexicon': '词缀词库（官方 trade2）',
+  'settings.sync.craft': '做装数据（poe2db）',
+  'settings.sync.gamedetails': '技能/通货/暗金详情（poe2db）',
+  'settings.sync.atlasNote': '异界策略数据随 App 版本内置更新，无需手动同步。',
   'settings.sync.failed': '同步失败',
   // —— 系统说明 ——
   'settings.system.version': '应用版本',

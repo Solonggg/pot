@@ -41,6 +41,10 @@
 .sync-time { color: var(--faint); font-size: 11px; white-space: nowrap; }
 /* 同步失败提示：金色纪律，警示用暖橙 --warn，不引入红色 */
 .sync-error { color: var(--warn); font-size: 11px; white-space: nowrap; cursor: help; }
+/* 进行中进度（done/total）：金色系文字，等宽数字防跳动 */
+.sync-progress { color: var(--gold); font-size: 11px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 异界策略内置更新说明：淡金脚注 */
+.sync-note { margin-top: 10px; color: var(--faint); font-size: 11px; }
 
 /* 购买抽屉 */
 .drawer-backdrop { display: none; position: absolute; inset: 0; z-index: 20; background: rgba(4, 3, 2, 0.66); backdrop-filter: blur(2px); }
