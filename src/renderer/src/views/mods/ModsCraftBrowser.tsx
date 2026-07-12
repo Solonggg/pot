@@ -298,7 +298,7 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
                       const active = code === c && category === v.category
                       const showPrefix = !(stripPrefix && v.category)
                       return (
-                        <button key={`${c}|${v.category ?? ''}`} type="button" className={`craft-base-btn${active ? ' active' : ''}${v.category ? ' craft-variant-btn' : ''}`} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
+                        <button key={`${c}|${v.category ?? ''}`} type="button" className={`chip craft-base-btn${active ? ' active' : ''}${v.category ? ' craft-variant-btn' : ''}`} aria-pressed={active} onClick={() => pickVariant(c, v.category)} data-base={c} data-cat={v.category ?? undefined}>
                           {showPrefix && labelOfClass(c)}{v.category && (showPrefix ? <>·<VariantShort category={v.category} lang={lang} /></> : <VariantShort category={v.category} lang={lang} />)}
                         </button>
                       )

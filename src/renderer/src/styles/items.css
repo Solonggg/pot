@@ -32,28 +32,7 @@
   padding-left: 10px;
   border-left: 1px solid var(--border);
 }
-/* 分段按钮：质感与技能库 .skills-kind-btn 一致——未选中暗面文字，hover 提亮，
-   选中态金色系底/边框/文字（金色纪律：不上红绿蓝） */
-.items-group-btn {
-  min-height: 30px;
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background: linear-gradient(180deg, #221c12, #181309);
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
-}
-.items-group-btn:hover {
-  border-color: var(--gold-line);
-  color: var(--fg);
-}
-.items-group-btn[aria-pressed='true'] {
-  border-color: var(--gold-dim);
-  color: var(--gold);
-  background: linear-gradient(180deg, #2a2316, #1c160b);
-}
+/* 大组分段按钮改用全局 .seg-btn（controls.css），本文件不再自造分段按钮样式 */
 
 /* 子分类 chip 行：横向 wrap，首位「全部」+ 各分类；复用全局 .chip 基座，选中走金色系 */
 .items-cls-row {
@@ -66,10 +45,7 @@
   cursor: pointer;
   transition: border-color 0.12s, color 0.12s;
 }
-.items-cls-row .chip[aria-pressed='true'] {
-  color: var(--gold);
-  border-color: var(--gold-dim);
-}
+/* chip 激活态（金色系）见全局 .chip[aria-pressed='true']（controls.css） */
 /* chip 内计数：淡色等宽小字，与选中金色文字并存 */
 .items-cls-count {
   color: var(--faint);

@@ -130,5 +130,40 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 因此 `poe2-btn`/`poe2-select`/`poe2-select-label`/`poe2-input` 全仓已无任何页面引用；`poe2-ui.css`
 文件**予以保留**（仍在 `bootstrap.tsx` 全局 import，仅规则空转，`resources/fx-assets/ui-kit/` 素材与
 `pipeline/fetch-ui-assets` 亦保留），备后续游戏还原区复用；其他视图欲重新引入须先实拍评审。
-</content>
-</invoke>
+
+### 7.2 搜索 / 过滤工具条（`styles/controls.css` 全局控件层）
+
+**动机（2026-07-12 用户反馈）**：10 个视图的过滤条曾分裂为 8 种流派——同类过滤逻辑每页一种风格，反复返工。
+遂抽全局控件层 `controls.css`（import 序在 `tokens.css` 之后、各视图样式之前，落 `App.tsx` 首条样式 import），
+把跨视图基类原样上提并改用尺寸 token。**新增控件先来这里查，禁止在各视图 CSS 里再造同类样式。**
+
+**尺寸 token（tokens.css `:root`）**：`--radius-ctl 3px`（输入框/按钮/分段按钮/tab 圆角）、
+`--radius-pill 12px`（chip 胶囊圆角）、`--control-h 28px`（输入框等控件最小高度）、
+`--seg-h 26px`（一级分段按钮高度，克制小于输入框）、`--fs-ctl 13px`（控件文字）、
+`--fs-chip 11px`（chip 文字，一级 seg-btn 用 12px）。控件层视觉参数一律引 token，不再散落硬编码。
+
+**层级原则（硬性，2026-07-12 二次裁决）**：
+
+- 同页过滤控件必须有清晰视觉层级——**主分类的视觉权重必须大于其下的细分/条件**；任何"子级比父级大"都是错的（本轮返工起因：上一轮把二级条件也升成大号分段按钮，层级颠倒被否决）。
+- **同类语义全 app 用同一控件**（同一种过滤逻辑不得每页一种风格）。
+- **密度与比例要和谐**：一级、二级、三级控件之间的大小对比要成体系，同页并置时观感平衡。
+
+**默认范式（从上述原则推导的推荐选型；可依据 UI/UX 审美判断偏离，偏离时须在评审里说明理由）**：
+
+| 层级 | 默认控件 | 典型场景 | 激活写法 |
+|---|---|---|---|
+| 页面级分区导航（切换整页内容） | **`.tabs` / `.tabs button`**（下划线） | 版本原文/译文、词库分类页、异界八机制、补丁 tab | 子 `button.active`（下划线 + 金字 + glow） |
+| 一级分类（页面主分类切换，单选） | **`.seg-btn`（可套 `.seg-group`）** 紧凑分段按钮（`--seg-h 26px`） | 物品库大组、技能库分类、物价通货/暗金物品 | `[aria-pressed='true']` 或 `.active`（金边金字 + 亮渐变） |
+| 二级分类（一级之下的细分/条件，单选或多选皆可）+ 可删标签 | **`.chip`（`.chip-list`）** 小标签（明显小于一级按钮） | 物品子分类、技能属性、物价分类条、词缀库基底、特效技能筛选、可删过滤标签 | `[aria-pressed='true']` 或 `.active`（金字金边，激活态已上提基类） |
+
+> 选型由 UI/UX 判断从层级原则推导，规范存在的目的是防止"每页一种风格"，**不是取代设计判断**。上表是默认起点，不是死条文；一级 > 二级的层级关系与"同类同控件"才是不可违背的硬性要求。
+
+- **搜索框统一用 `.input`**，标准宽 **240px**（物品/技能用 `{view}-search` 宽度类，物价用内联 `style`）；
+  原本 flex 撑满的（如特效页 `.fx-skill-toolbar .input`）保持 flex，不强改。
+- 其它基类：`.btn`（含 `.primary/.ghost/.small/.sm`）、`.select`、`.icon-btn`、`.field-row/.range-row/.quick-zero`、
+  `.filter-section`（`<details>` 手风琴）、`.suggestions/.suggestion`、`.ornate` 角饰面板——全部在 `controls.css`。
+- **组合类保留视图专属布局/钩子**：如词缀库基底按钮 `chip craft-base-btn`（chip 管观感，craft-base-btn 管分组/测试定位；二级降级后仍用 `.active` 作测试钩子）、
+  词库/补丁/异界 tab 用 `tabs {view}-tabs`（tabs 管观感，视图类管间距/换行/计数）。
+- **金色纪律不破**：选中态一律金色系（`--gold`/`--gold-bright` + 暗金渐变），不引入饱和红绿蓝。
+- 可删标签度量对齐 chip（圆角 `--radius-pill`、字号 `--fs-chip`）但保留自身激活观感的特例：做装 `.cs2-tag-filter`（已选过滤 chip 用金底金字 + × 删除）。
+

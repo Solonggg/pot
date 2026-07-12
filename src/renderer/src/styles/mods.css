@@ -58,9 +58,9 @@
 /* 组标签样式与做装 .cs2-group-label 统一（§25：两视图分类条同构） */
 .craft-group-label { font-family: var(--font-display); font-size: 11px; letter-spacing: 0.02em; color: var(--fg-2); min-height: 24px; display: inline-flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
 .craft-base-btns { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-.craft-base-btn { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; }
-.craft-base-btn:hover { border-color: var(--gold-line); color: var(--fg); }
-.craft-base-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
+/* 基底按钮（二级：一级页签下的细分基底，单选）改用全局 .chip 小标签（controls.css）——
+   模板类名为 `chip craft-base-btn`；圆角/内边距/激活态取 chip 基类（.active 与 aria-pressed 同走金色），
+   本文件仅留分组/折叠等专属布局，craft-base-btn 作定位与测试钩子。（2026-07-12 二次裁决降级） */
 /* 属性变体短名（力/敏/智…）：纯文本随按钮色（§27 修订：三色逐字实测噪点大、破坏金色纪律，已撤销着色） */
 .craft-variant-short { font-size: 11px; margin-left: 1px; }
 /* 分类条折叠（设计 §25.3） */

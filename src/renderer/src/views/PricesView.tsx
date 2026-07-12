@@ -267,16 +267,17 @@ export function PricesView(): JSX.Element {
   return (
     <div className="prices-layout">
       <div className="prices-toolbar">
-        <div className="kind-switch" role="tablist" aria-label={t('prices.kindAria')}>
-          <button role="tab" aria-selected={kind === 'currency'} className={kind === 'currency' ? 'active' : ''} onClick={() => setKind('currency')}>
+        <div className="seg-group" role="tablist" aria-label={t('prices.kindAria')}>
+          <button role="tab" aria-selected={kind === 'currency'} className={`seg-btn${kind === 'currency' ? ' active' : ''}`} onClick={() => setKind('currency')}>
             {t('prices.kindCurrency')}
           </button>
-          <button role="tab" aria-selected={kind === 'unique'} className={kind === 'unique' ? 'active' : ''} onClick={() => setKind('unique')}>
+          <button role="tab" aria-selected={kind === 'unique'} className={`seg-btn${kind === 'unique' ? ' active' : ''}`} onClick={() => setKind('unique')}>
             {t('prices.kindUnique')}
           </button>
         </div>
         <input
-          className="prices-search"
+          className="input"
+          style={{ width: 240 }}
           placeholder={t('prices.searchPlaceholder')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -287,10 +288,10 @@ export function PricesView(): JSX.Element {
         </button>
       </div>
 
-      {/* 横排分类条：首个「全部」合并展示本大类所有分类，选具体分类即过滤（允许换行） */}
+      {/* 横排分类条（二级，chip 小标签）：首个「全部」合并展示本大类所有分类，选具体分类即过滤（允许换行） */}
       <div className="prices-cats" role="toolbar" aria-label={t('prices.categoryAria')}>
         <button
-          className={`prices-cat-btn${category === '' ? ' active' : ''}`}
+          className="chip"
           aria-pressed={category === ''}
           onClick={() => setCategory('')}
         >
@@ -299,7 +300,7 @@ export function PricesView(): JSX.Element {
         {categories.map((c) => (
           <button
             key={c.apiId}
-            className={`prices-cat-btn${category === c.apiId ? ' active' : ''}`}
+            className="chip"
             aria-pressed={category === c.apiId}
             onClick={() => setCategory(c.apiId)}
           >

@@ -21,10 +21,9 @@
 
 /* —— v2：八机制页签 —— */
 .atlas-view { min-height: 100%; display: flex; flex-direction: column; }
-.atlas-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 14px 22px 0; }
-.atlas-tab { border: 1px solid var(--border); border-bottom: 0; border-radius: 3px 3px 0 0; background: rgba(0, 0, 0, 0.25); color: var(--fg-2); padding: 6px 13px; font-size: 13px; }
-.atlas-tab:hover { color: var(--fg); }
-.atlas-tab.active { border-color: var(--gold-line); background: rgba(172, 149, 99, 0.1); color: var(--gold-bright); }
+/* 机制页签改用全局下划线 .tabs（controls.css）——模板类名 `tabs atlas-tabs`；
+   废弃原文件夹样式（.atlas-tab），此处仅保留多页签换行 + 页面内边距布局覆盖 */
+.atlas-tabs { flex-wrap: wrap; gap: 4px; padding: 14px 22px 0; }
 .atlas-right { display: grid; gap: 12px; align-content: start; }
 
 /* —— 概览卡 —— */

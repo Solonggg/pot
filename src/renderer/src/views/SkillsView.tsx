@@ -139,7 +139,7 @@ export function SkillsView(): JSX.Element {
           {kindTabs.map((c) => (
             <button
               key={c}
-              className="skills-kind-btn"
+              className="seg-btn"
               aria-pressed={kindFilter === c}
               onClick={() => setKindFilter(c)}
             >

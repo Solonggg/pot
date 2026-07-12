@@ -314,7 +314,9 @@
 
 /* 标签过滤条：激活的过滤 chips + 清空按钮，位于前后缀两列上方 */
 .cs2-tag-filterbar { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-bottom: 8px; padding: 6px 8px; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(172, 149, 99, 0.08); }
-.cs2-tag-filter { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; padding: 2px 7px; border-radius: 10px; color: var(--gold-bright); background: rgba(172, 149, 99, 0.16); border: 1px solid var(--gold-line); cursor: pointer; }
+/* 可删标签：度量对齐全局 .chip（圆角 --radius-pill / 字号 --fs-chip / 内边距 3px 9px），
+   保留激活金色观感 + × 删除交互（本类为已选过滤 chip，故用金底金字而非中性 chip 底） */
+.cs2-tag-filter { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-chip); padding: 3px 9px; border-radius: var(--radius-pill); color: var(--gold-bright); background: rgba(172, 149, 99, 0.16); border: 1px solid var(--gold-line); cursor: pointer; }
 .cs2-tag-filter:hover { background: rgba(172, 149, 99, 0.26); }
 .cs2-tag-filter-x { font-size: 12px; line-height: 1; color: var(--muted); }
 .cs2-tag-filter:hover .cs2-tag-filter-x { color: var(--danger); }

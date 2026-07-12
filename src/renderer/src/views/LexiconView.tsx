@@ -110,7 +110,7 @@ export function LexiconView({
       </div>
 
       <div>
-        <div className="lexicon-tabs">
+        <div className="tabs lexicon-tabs">
           <button className={tab === 'missing' ? 'active' : ''} onClick={() => { setTab('missing'); setPage(0) }}>
             {t('lexicon.tab.missing')} {stat.missing.toLocaleString()}
           </button>

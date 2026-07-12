@@ -24,39 +24,15 @@
   cursor: pointer;
   transition: border-color 0.12s, color 0.12s;
 }
-.skills-attr-filters .chip[aria-pressed='true'] {
-  color: var(--gold);
-  border-color: var(--gold-dim);
-}
+/* chip 激活态（金色系）见全局 .chip[aria-pressed='true']（controls.css） */
 
-/* 分类分段按钮组：四分类互斥切换，比 chip 更醒目；与属性 chip 组之间留一道细分隔线 */
+/* 分类分段按钮组：四分类互斥切换，比 chip 更醒目；与属性 chip 组之间留一道细分隔线。
+   按钮本体改用全局 .seg-btn（controls.css），本文件仅留容器分隔线布局 */
 .skills-kind-tabs {
   display: flex;
   gap: 6px;
   padding-left: 10px;
   border-left: 1px solid var(--border);
-}
-/* 分段按钮：尺寸略大于 chip（padding 6/14、13px），质感参照全局 .btn 但更轻的暗底；
-   未选中暗面文字，hover 提亮，选中态金色系底/边框/文字（金色纪律：不上红绿蓝） */
-.skills-kind-btn {
-  min-height: 30px;
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background: linear-gradient(180deg, #221c12, #181309);
-  color: var(--muted);
-  font-size: 13px;
-  cursor: pointer;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
-}
-.skills-kind-btn:hover {
-  border-color: var(--gold-line);
-  color: var(--fg);
-}
-.skills-kind-btn[aria-pressed='true'] {
-  border-color: var(--gold-dim);
-  color: var(--gold);
-  background: linear-gradient(180deg, #2a2316, #1c160b);
 }
 .skills-stats {
   margin-left: auto;

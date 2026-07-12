@@ -161,10 +161,7 @@
   letter-spacing: 0.04em;
   color: var(--fg);
 }
-.btn.sm {
-  padding: 4px 10px;
-  font-size: 12px;
-}
+/* .btn.sm 已收编至全局 controls.css */
 /* ---- 操作区 + 进度 ---- */
 .gp-actions {
   margin-top: 14px;
@@ -247,10 +244,7 @@
   cursor: pointer;
   transition: border-color 0.12s, color 0.12s;
 }
-.fx-skill-filters .chip[aria-pressed='true'] {
-  color: var(--gold);
-  border-color: var(--gold-dim);
-}
+/* chip 激活态（金色系）见全局 .chip[aria-pressed='true']（controls.css） */
 .fx-skill-grid {
   flex: 1;
   min-height: 0;

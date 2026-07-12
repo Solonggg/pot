@@ -51,7 +51,7 @@ export function PatchesView({
             {active.date ?? ''}
             {active.author ? ` · ${active.author}` : ''}
           </div>
-          <div className="patch-tabs">
+          <div className="tabs patch-tabs">
             <button className={showTab === 'cn' ? 'active' : ''} disabled={!hasCn} onClick={() => setTab('cn')}>
               {t('patches.translation')}
             </button>

@@ -323,13 +323,13 @@ export function AtlasStrategyView({
   return (
     <div className="atlas-view">
       {/* 机制页签条 */}
-      <div className="atlas-tabs" role="tablist" aria-label={t('atlas.mechanicsLabel', lang)}>
+      <div className="tabs atlas-tabs" role="tablist" aria-label={t('atlas.mechanicsLabel', lang)}>
         {mechanics.map((m) => (
           <button
             key={m.key}
             role="tab"
             aria-selected={m.key === activeKey}
-            className={`atlas-tab${m.key === activeKey ? ' active' : ''}`}
+            className={m.key === activeKey ? 'active' : ''}
             onClick={() => switchMechanic(m.key)}
           >
             {tri(m.name, lang)}

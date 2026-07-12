@@ -91,6 +91,14 @@
   /* 等宽栈无官网对应物（官网无 mono），保留系统等宽：数字/路径/ID 需要等宽对齐，Fontin 非等宽 */
   --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
   --ease: cubic-bezier(0.2, 0, 0, 1);
+  /* 控件尺寸 token（2026-07-12 搜索/过滤工具条统一）：全 app 控件层走这几档，
+     视图 css 不再散落硬编码。语义见 doc/standards/ui-design.md「搜索/过滤工具条」章。 */
+  --radius-ctl: 3px; /* 输入框/按钮/分段按钮/tab 圆角 */
+  --radius-pill: 12px; /* chip 胶囊圆角 */
+  --control-h: 28px; /* 控件（输入框/图标钮/快捷零）最小高度 */
+  --seg-h: 26px; /* 一级分类分段按钮高度（2026-07-12 二次裁决：克制小于输入框，明显大于二级 chip） */
+  --fs-ctl: 13px; /* 控件文字 */
+  --fs-chip: 11px; /* chip 文字 */
 }
 
 * {

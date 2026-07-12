@@ -356,7 +356,7 @@ export function ItemsView(): JSX.Element {
           {visibleGroups.map((g) => (
             <button
               key={g}
-              className="items-group-btn"
+              className="seg-btn"
               aria-pressed={!searching && selectedGroup === g}
               onClick={() => selectGroup(g)}
             >
