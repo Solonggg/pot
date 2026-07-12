@@ -7,7 +7,9 @@
  *   3. craft_mod text_cn 覆盖率阈值（低于即失败，退出码 1）；
  *   4. 游戏内容五表（fx_skill/fx_gem_detail/currency_detail/unique_detail/atlas_payload）
  *      存在且行数达阈值，tt_en/json 列抽样 JSON.parse 通过；
- *   5. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%。
+ *   5. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%；
+ *   6. 天赋树/异界树（tree_payload 两行）JSON 可解析、passive nodes ≥ 4100 且 classes=12、
+ *      atlas nodes ≥ 459、两树全部节点均有数值 x/y。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
  */
@@ -214,6 +216,62 @@ if (!existing.has('atlas_payload')) {
   const ATLAS_STAT_MIN = 60 // 设计验收：statId 回填率 ≥ 60%
   if (pct >= ATLAS_STAT_MIN) console.log(`[check-data] ✓ 异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) ≥ ${ATLAS_STAT_MIN}%`)
   else fail(`异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) 低于阈值 ${ATLAS_STAT_MIN}%`)
+}
+
+// 6. 天赋树 / 异界树数据（game.db tree_payload 两行）：
+//    exact 2 行 + json 可解析；深检 passive nodes ≥ 4100（5153 的 8 折）、atlas nodes ≥ 459（574 的 8 折）、
+//    passive classes 长度 12、两树全部节点均有数值 x/y。
+const TREE_PASSIVE_NODES_MIN = 4100
+const TREE_ATLAS_NODES_MIN = 459
+const TREE_PASSIVE_CLASSES = 12
+if (!existing.has('tree_payload')) {
+  fail('找不到 tree_payload 表；请先运行 npm run pipeline:trees')
+} else {
+  const cnt = db.prepare('SELECT COUNT(*) c FROM tree_payload').get().c
+  if (cnt === 2) console.log('[check-data] ✓ tree_payload: 2 行（精确对账）')
+  else fail(`tree_payload 行数 ${cnt}，预期 2`)
+
+  const rows = db.prepare('SELECT tree, json FROM tree_payload').all()
+  const byTree = {}
+  for (const r of rows) {
+    try {
+      byTree[r.tree] = JSON.parse(r.json)
+      console.log(`[check-data] ✓ tree_payload[${r.tree}] JSON.parse 通过`)
+    } catch (e) {
+      fail(`tree_payload[${r.tree}] JSON.parse 失败：${e.message}`)
+    }
+  }
+
+  // 全部节点均有数值 x/y（预计算坐标缺失即坏数据）
+  const checkXY = (tree, payload) => {
+    if (!payload || !payload.nodes) return fail(`tree_payload[${tree}] 缺 nodes`)
+    let bad = 0
+    for (const id in payload.nodes) {
+      const n = payload.nodes[id]
+      if (typeof n.x !== 'number' || !Number.isFinite(n.x) || typeof n.y !== 'number' || !Number.isFinite(n.y)) bad++
+    }
+    if (bad === 0) console.log(`[check-data] ✓ tree_payload[${tree}] 全部节点均有数值 x/y`)
+    else fail(`tree_payload[${tree}] ${bad} 个节点缺数值 x/y`)
+  }
+
+  const passiveP = byTree.passive
+  if (passiveP) {
+    const pn = Object.keys(passiveP.nodes || {}).length
+    if (pn >= TREE_PASSIVE_NODES_MIN) console.log(`[check-data] ✓ tree_payload[passive] ${pn} 节点 ≥ ${TREE_PASSIVE_NODES_MIN}`)
+    else fail(`tree_payload[passive] 节点 ${pn} 低于阈值 ${TREE_PASSIVE_NODES_MIN}`)
+    const pc = (passiveP.classes || []).length
+    if (pc === TREE_PASSIVE_CLASSES) console.log(`[check-data] ✓ tree_payload[passive] classes 长度 ${pc}`)
+    else fail(`tree_payload[passive] classes 长度 ${pc}，预期 ${TREE_PASSIVE_CLASSES}`)
+    checkXY('passive', passiveP)
+  } else fail('tree_payload 缺 passive 行')
+
+  const atlasP = byTree.atlas
+  if (atlasP) {
+    const an = Object.keys(atlasP.nodes || {}).length
+    if (an >= TREE_ATLAS_NODES_MIN) console.log(`[check-data] ✓ tree_payload[atlas] ${an} 节点 ≥ ${TREE_ATLAS_NODES_MIN}`)
+    else fail(`tree_payload[atlas] 节点 ${an} 低于阈值 ${TREE_ATLAS_NODES_MIN}`)
+    checkXY('atlas', atlasP)
+  } else fail('tree_payload 缺 atlas 行')
 }
 
 db.close()
