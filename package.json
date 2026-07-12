@@ -18,7 +18,8 @@
     "dist": "npm run check:data && electron-vite build && electron-builder --mac --win",
     "pipeline:lexicon": "node pipeline/build-lexicon/index.mjs",
     "pipeline:craft": "node pipeline/build-craft/index.mjs",
-    "pipeline:atlas": "node pipeline/build-atlas-strategies/index.mjs"
+    "pipeline:atlas": "node pipeline/build-atlas-strategies/index.mjs",
+    "pipeline:items": "node pipeline/build-items/index.mjs"
   },
   "dependencies": {
     "@fontsource-variable/noto-serif-sc": "^5.2.10",

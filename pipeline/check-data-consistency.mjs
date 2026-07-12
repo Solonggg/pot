@@ -108,6 +108,7 @@ const DETAIL_TABLES = [
   { name: 'fx_gem_detail', min: 500, jsonCol: 'tt_en' }, // 主动+精神 ~407 + 辅助 ~557 → 约 960 行，阈值留余量
   { name: 'currency_detail', min: 674, jsonCol: 'tt_en' }, // 多分类列表页并集（含未切割/血脉宝石）产出 749 行，阈值留 10% 余量
   { name: 'unique_detail', min: 400, jsonCol: 'tt_en' },
+  { name: 'item_detail', min: 1960, jsonCol: 'tt_en' }, // 物品域各分类页「物品」标签页并集，实测 2450 行，阈值 = 8 折向下取整
   { name: 'atlas_payload', exact: 1, jsonCol: 'json' }
 ]
 for (const t of DETAIL_TABLES) {
@@ -167,6 +168,17 @@ if (existing.has('fx_gem_detail')) {
     if (lin >= LINEAGE_MIN) console.log(`[check-data] ✓ fx_gem_detail 血脉宝石 ${lin} 行 ≥ ${LINEAGE_MIN}`)
     else fail(`fx_gem_detail 血脉宝石行数 ${lin} 低于阈值 ${LINEAGE_MIN}`)
   }
+}
+
+// 4.3 item_detail.grp 值域校验（物品域 UI 大类分组）：非空且 ∈ 九个 group。
+const ITEM_GROUPS = ['weapon', 'offhand', 'armour', 'jewellery', 'flask', 'jewel', 'currency', 'map', 'other']
+if (existing.has('item_detail')) {
+  const inList = ITEM_GROUPS.map((g) => `'${g}'`).join(',')
+  const bad = db
+    .prepare(`SELECT COUNT(*) n FROM item_detail WHERE grp IS NULL OR grp NOT IN (${inList})`)
+    .get().n
+  if (bad === 0) console.log(`[check-data] ✓ item_detail.grp 全部合法（${ITEM_GROUPS.join('/')}）`)
+  else fail(`item_detail.grp 非法值 ${bad} 行（应 ∈ ${ITEM_GROUPS.join('/')} 且非空）`)
 }
 
 // 5. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有碑牌机制词缀非空、statId 回填率

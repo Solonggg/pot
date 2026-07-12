@@ -9,7 +9,7 @@ npm run dev            # electron-vite 开发
 npm run typecheck      # tsc 双工程（node + web），提交前必过
 npm test               # vitest 全量
 npm run check:data     # game.db 数据健康检查（表存在/行数阈值/JSON 列抽样）
-npm run pipeline:lexicon | pipeline:craft | pipeline:atlas   # 数据管线（写 game.db）
+npm run pipeline:lexicon | pipeline:craft | pipeline:atlas | pipeline:items   # 数据管线（写 game.db）
 node pipeline/build-fx-skills/index.mjs                      # 特效/宝石/通货/暗金详情管线
 ```
 
