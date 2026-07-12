@@ -1,21 +1,29 @@
 /**
- * 特效 PatchPlan 生成：{大类开关集合, 屏蔽技能 dir 列表} → sidecar list 展开命中文件
- * → 保护白名单过滤 → 提取 → 逐文件变换 → 临时文件 → Replacement[]。
+ * 特效 PatchPlan 生成：{大类开关集合, 屏蔽技能 dir 列表} → sidecar 一次 list 展开命中文件
+ * → TS 侧按各 rule.selects / 技能前缀分发 → 保护白名单过滤 → 一次提取 → 逐文件变换 → 临时文件 → Replacement[]。
  *
- * 大文件量控制（particles 可能上万文件）：
+ * 大文件量控制（particles + 声音 + 技能可达数万文件）：
+ *   - list 合并为一次调用（各启用大类 listFilter + 各技能 dir 前缀作 filter 数组），
+ *     一次进程即列全，返回后在 TS 侧按各规则前缀 + selects 分发（避免 26 次 list × ~6s）；
+ *   - 提取合并为一次 extractMapped（全部去重 targets 一次性提到 workDir/raw，
+ *     paths-file 单次调用、按下标映射，规避命令行超长与跨调用同名覆盖）；
  *   - 变换在提取后逐文件流式做，不一次性把全部内容读进内存做批处理；
- *   - 提取走 sidecar.extractMapped（每块 ≤100 路径、独立子目录、按下标映射），
- *     规避单次命令行超长（ENAMETOOLONG）与跨块同名覆盖；
+ *   - onProgress 在变换循环内节流增量推送（每 ~200 文件或每 5%，最后一定推 done=total）；
  *   - plan 返回统计（每类命中/保护跳过/实际改动数）供 UI 上报。
  *
- * 注意：本模块只生成 plan（写回由 patcher + sidecar.apply 负责，T4 接线）。
+ * 语义保持（与旧「逐类 list→materialize」实现等价）：
+ *   - matched：按各类 listFilter 前缀 + selects 计数（去重前，同一路径可被多类各计 matched 一次）；
+ *   - 全局 seen 去重：同一路径只进一次 plan，changed 归属「首个命中的桶」（大类顺序在前、技能在后）；
+ *   - 技能定向 isStartupProtectedOnly 只防开机崩溃，不套机制/致命地板白名单。
+ *
+ * 注意：本模块只生成 plan（写回由 patcher + sidecar.apply 负责）。
  * author: wangjie
  */
 import { mkdtempSync, readFileSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { extractMapped, list } from '../gamefiles/sidecar'
-import type { PatchPlan, Replacement } from '../gamefiles/types'
+import type { ListEntry, PatchPlan, Replacement } from '../gamefiles/types'
 import { CATEGORY_RULES, normalizePath } from './categories'
 import type { CategoryRule, FxCategory } from './categories'
 
@@ -60,6 +68,14 @@ export interface FxPlanInput {
   workDir?: string
   /** 自建 bundle 名，默认 "Pot"。 */
   bundleName?: string
+  /**
+   * 备份基线 index 文件绝对路径（透传 extractMapped 的 --index）。
+   * 「已 patched」态下现行 index 指向补丁内容，必须从此基线提原始字节，避免二次变换。
+   * null/缺省表示现行 index 即基线（不传 --index）。
+   */
+  indexFile?: string
+  /** 变换进度增量回调（节流后每 ~200 文件或每 5% 推一次，最后推 done=total）。 */
+  onProgress?: (done: number, total: number) => void
 }
 
 /** 磁盘安全文件名：把路径分隔符与非法字符替换为下划线。 */
@@ -67,92 +83,62 @@ function safeName(path: string, index: number): string {
   return `${index}_${path.replace(/[\\/:*?"<>|]/g, '_')}`
 }
 
-/**
- * 对一组「路径 → 变换器」目标执行：提取 → 逐文件变换 → 写临时文件 → 产出 Replacement。
- * 返回 [replacements, changed 数]。
- * 大文件量控制（particles 可能上万文件）：提取走 extractMapped——
- *   分块（每块 ≤100）规避命令行超长（ENAMETOOLONG），每块独立子目录避免跨块同名覆盖，
- *   按输入下标映射回原路径（不做 basename 反查，天然容忍同 basename）。
- *   逐文件读取-变换-写出，不一次性把全部内容读进内存。
- */
-async function materialize(
-  bundles2Dir: string,
-  workDir: string,
-  targets: { path: string; rule: CategoryRule }[],
-  seen: Set<string>,
-  startIndex: number,
-  rawDir: string
-): Promise<{ reps: Replacement[]; changed: number; nextIndex: number }> {
-  const reps: Replacement[] = []
-  let changed = 0
-  let idx = startIndex
+/** 单个 target：路径 + 变换规则 + 归属桶（决定 changed 计入哪一类/技能）。 */
+interface Target {
+  path: string
+  rule: CategoryRule
+  /** changed 归属：{kind:'cat', i:大类下标} 或 {kind:'skill'}。 */
+  owner: { kind: 'cat'; i: number } | { kind: 'skill' }
+}
 
-  // 去重：同一路径可能被多个类命中（如声音三档重叠），只处理一次。
-  const paths = targets.map((t) => t.path).filter((p) => !seen.has(normalizePath(p)))
-  for (const p of paths) seen.add(normalizePath(p))
-  const ruleByPath = new Map(targets.map((t) => [normalizePath(t.path), t.rule]))
-
-  // rawDir：本次 materialize 专属的提取根目录（各类/技能互不相同，避免跨调用同名覆盖）。
-  const diskByPath = await extractMapped(bundles2Dir, join(workDir, 'raw', rawDir), paths)
-  for (const path of paths) {
-    const disk = diskByPath[path]
-    if (!disk) continue
-    const rule = ruleByPath.get(normalizePath(path))
-    if (!rule) continue
-    const before = readFileSync(disk)
-    const after = rule.transform(before, path)
-    if (Buffer.compare(before, after) === 0) continue
-    const out = join(workDir, safeName(path, idx++))
-    writeFileSync(out, after)
-    reps.push({ path, srcFile: out })
-    changed++
-  }
-  return { reps, changed, nextIndex: idx }
+/** 单类分发结果。 */
+interface CatDist {
+  targets: Target[]
+  matched: number
+  protectedSkipped: number
 }
 
 /**
- * 展开一个大类的命中目标：sidecar list(filter) → 选择器过滤 → 保护过滤。
- * 返回 [目标列表, matched, protectedSkipped]。
+ * 从一次 list 的全量文件表中分发某大类的命中目标（等价旧 expandCategory 对 list(listFilter) 的处理）。
+ * 先按该类 listFilter 前缀收敛到旧 list 同等范围，再套 selects / isProtected。
  */
-async function expandCategory(
-  bundles2Dir: string,
-  cat: FxCategory
-): Promise<{ targets: { path: string; rule: CategoryRule }[]; matched: number; protectedSkipped: number }> {
+function distributeCategory(files: ListEntry[], cat: FxCategory, catIndex: number): CatDist {
   const rule = CATEGORY_RULES[cat]
-  const res = await list(bundles2Dir, rule.listFilter)
   let matched = 0
   let protectedSkipped = 0
-  const targets: { path: string; rule: CategoryRule }[] = []
-  for (const f of res.files) {
+  const targets: Target[] = []
+  for (const f of files) {
+    // 收敛到旧 list(rule.listFilter) 的范围：只看该类前缀下的文件（前缀含大小写/斜杠归一）。
+    if (!normalizePath(f.path).startsWith(rule.listFilter)) continue
     if (!rule.selects(f.path)) continue
     matched++
     if (rule.isProtected(f.path)) {
       protectedSkipped++
       continue
     }
-    targets.push({ path: f.path, rule })
+    targets.push({ path: f.path, rule, owner: { kind: 'cat', i: catIndex } })
   }
   return { targets, matched, protectedSkipped }
 }
 
 /**
- * 展开技能定向屏蔽：对每个技能 dir，list 其下 .ao/.aoc/.pet/.trl/.epk，按扩展名选变换器。
- * 剥块用技能特效规则（effects），.pet/.trl/.epk 用置空。保护白名单仍生效。
+ * 从一次 list 的全量文件表中分发技能定向屏蔽目标（等价旧 expandSkills 对每个 list(dir+'/') 的处理）。
+ * 对每个技能 dir，按其前缀收敛，再按扩展名选变换器；只保留开机场景保护。
  */
-async function expandSkills(
-  bundles2Dir: string,
+function distributeSkills(
+  files: ListEntry[],
   skillDirs: string[]
-): Promise<{ targets: { path: string; rule: CategoryRule }[]; matched: number; protectedSkipped: number }> {
+): { targets: Target[]; matched: number; protectedSkipped: number } {
   const effects = CATEGORY_RULES.effects
   const particles = CATEGORY_RULES.particles // .pet/.trl 置空
-  const mtx = CATEGORY_RULES.mtx // 复用其 .epk/.pet/.trl 逻辑
+  const mtx = CATEGORY_RULES.mtx // 复用其 .epk 逻辑
   let matched = 0
   let protectedSkipped = 0
-  const targets: { path: string; rule: CategoryRule }[] = []
+  const targets: Target[] = []
   for (const dir of skillDirs) {
-    const filter = dir.endsWith('/') ? dir : dir + '/'
-    const res = await list(bundles2Dir, filter)
-    for (const f of res.files) {
+    const prefix = normalizePath(dir.endsWith('/') ? dir : dir + '/')
+    for (const f of files) {
+      if (!normalizePath(f.path).startsWith(prefix)) continue
       const p = normalizePath(f.path)
       let rule: CategoryRule | null = null
       if (p.endsWith('.ao') || p.endsWith('.aoc')) rule = effects
@@ -166,7 +152,7 @@ async function expandSkills(
         protectedSkipped++
         continue
       }
-      targets.push({ path: f.path, rule })
+      targets.push({ path: f.path, rule, owner: { kind: 'skill' } })
     }
   }
   return { targets, matched, protectedSkipped }
@@ -178,42 +164,92 @@ function isStartupProtectedOnly(path: string): boolean {
   return n.includes('characterselection') || n.includes('char_selection')
 }
 
+/** 变换进度推送步长：每 ~200 文件或每 5%（取更密者），保证不淹没 IPC 又足够平滑。 */
+function progressStep(total: number): number {
+  return Math.max(1, Math.min(200, Math.ceil(total / 20)))
+}
+
 /**
  * 生成特效 PatchPlan。
- * 顺序：先大类、后技能；全局去重（同路径只进一次 plan）。
+ * 顺序：一次 list → TS 侧分发（大类在前、技能在后）→ 全局去重 → 一次提取 → 逐文件变换（节流进度）。
  */
 export async function buildFxPlan(input: FxPlanInput): Promise<FxPlanResult> {
   const workDir = input.workDir ?? mkdtempSync(join(tmpdir(), 'pot-fx-'))
-  const seen = new Set<string>()
-  const reps: Replacement[] = []
-  const categoryStats: CategoryStat[] = []
-  let idx = 0
 
-  for (const cat of input.categories) {
-    const { targets, matched, protectedSkipped } = await expandCategory(input.bundles2Dir, cat)
-    // rawDir 用大类名，各类互不相同。
-    const m = await materialize(input.bundles2Dir, workDir, targets, seen, idx, `cat_${cat}`)
-    idx = m.nextIndex
-    reps.push(...m.reps)
-    categoryStats.push({ category: cat, matched, protectedSkipped, changed: m.changed })
+  // ---- 1. 一次 list：合并各启用大类 listFilter + 各技能 dir 前缀 ----
+  const filters: string[] = []
+  for (const cat of input.categories) filters.push(CATEGORY_RULES[cat].listFilter)
+  for (const dir of input.skillDirs) filters.push(dir.endsWith('/') ? dir : dir + '/')
+  const files: ListEntry[] = filters.length
+    ? (await list(input.bundles2Dir, filters)).files
+    : []
+
+  // ---- 2. TS 侧分发：各大类 + 技能 ----
+  const catDists = input.categories.map((cat, i) => distributeCategory(files, cat, i))
+  const skillDist = distributeSkills(files, input.skillDirs)
+
+  // ---- 3. 全局去重（大类顺序在前、技能在后）：同路径只进一次 plan，changed 归属首个命中桶 ----
+  const ordered: Target[] = []
+  for (const d of catDists) ordered.push(...d.targets)
+  ordered.push(...skillDist.targets)
+  const seen = new Set<string>()
+  const deduped: Target[] = []
+  for (const t of ordered) {
+    const key = normalizePath(t.path)
+    if (seen.has(key)) continue
+    seen.add(key)
+    deduped.push(t)
   }
 
-  const skillExpand = await expandSkills(input.bundles2Dir, input.skillDirs)
-  const skillMat = await materialize(
+  // ---- 4. 一次提取全部去重 targets ----
+  const diskByPath = await extractMapped(
     input.bundles2Dir,
-    workDir,
-    skillExpand.targets,
-    seen,
-    idx,
-    'skills'
+    join(workDir, 'raw'),
+    deduped.map((t) => t.path),
+    input.indexFile
   )
-  idx = skillMat.nextIndex
-  reps.push(...skillMat.reps)
+
+  // ---- 5. 逐文件变换 + 节流进度 ----
+  const reps: Replacement[] = []
+  const catChanged = new Array(input.categories.length).fill(0) as number[]
+  let skillChanged = 0
+  let idx = 0
+  const total = deduped.length
+  const step = progressStep(total)
+  const onProgress = input.onProgress
+  for (let n = 0; n < deduped.length; n++) {
+    const t = deduped[n]
+    const disk = diskByPath[t.path]
+    if (disk) {
+      const before = readFileSync(disk)
+      const after = t.rule.transform(before, t.path)
+      if (Buffer.compare(before, after) !== 0) {
+        const out = join(workDir, safeName(t.path, idx++))
+        writeFileSync(out, after)
+        reps.push({ path: t.path, srcFile: out })
+        if (t.owner.kind === 'cat') catChanged[t.owner.i]++
+        else skillChanged++
+      }
+    }
+    if (onProgress && (n + 1 === total || (n + 1) % step === 0)) {
+      onProgress(n + 1, total)
+    }
+  }
+  // 空目标也推一条终态，让 UI 收尾（done=total=0）。
+  if (onProgress && total === 0) onProgress(0, 0)
+
+  // ---- 6. 统计 ----
+  const categoryStats: CategoryStat[] = input.categories.map((category, i) => ({
+    category,
+    matched: catDists[i].matched,
+    protectedSkipped: catDists[i].protectedSkipped,
+    changed: catChanged[i]
+  }))
   const skillStat: SkillStat = {
     dirs: input.skillDirs.length,
-    matched: skillExpand.matched,
-    protectedSkipped: skillExpand.protectedSkipped,
-    changed: skillMat.changed
+    matched: skillDist.matched,
+    protectedSkipped: skillDist.protectedSkipped,
+    changed: skillChanged
   }
 
   const plan: PatchPlan = {

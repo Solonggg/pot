@@ -15,6 +15,7 @@ vi.mock('child_process', () => ({
 vi.mock('fs', () => ({
   existsSync: () => true,
   mkdtempSync: () => 'C:/tmp/pot-plan-x',
+  mkdirSync: vi.fn(),
   writeFileSync: vi.fn(),
   rmSync: vi.fn()
 }))
@@ -45,6 +46,39 @@ describe('sidecar JSON 协议解析', () => {
     await list('F:/g/Bundles2', 'metadata/')
     const args = execFileMock.mock.calls[0][1] as string[]
     expect(args).toEqual(['list', 'F:/g/Bundles2', '--filter', 'metadata/'])
+  })
+
+  it('list 多前缀数组：重复 --filter 逐个透传', async () => {
+    nextExec('{"ok":true,"count":0,"files":[]}')
+    await list('F:/g/Bundles2', ['metadata/particles/', 'metadata/effects/spells/'])
+    const args = execFileMock.mock.calls[0][1] as string[]
+    expect(args).toEqual([
+      'list',
+      'F:/g/Bundles2',
+      '--filter',
+      'metadata/particles/',
+      '--filter',
+      'metadata/effects/spells/'
+    ])
+  })
+
+  it('extract 支持 --index 与 --paths-file 选项透传（顺序：--index 在前）', async () => {
+    nextExec('{"ok":true,"extracted":["C:/out/a"],"failures":[]}')
+    await extract('F:/g/Bundles2', 'C:/out', ['a'], {
+      indexFile: 'C:/bak/_.index.bin',
+      pathsFile: 'C:/tmp/paths.txt'
+    })
+    const args = execFileMock.mock.calls[0][1] as string[]
+    expect(args).toEqual([
+      'extract',
+      'F:/g/Bundles2',
+      'C:/out',
+      '--index',
+      'C:/bak/_.index.bin',
+      '--paths-file',
+      'C:/tmp/paths.txt',
+      'a'
+    ])
   })
 
   it('多行输出只取最后一行 JSON（容忍前置日志）', async () => {
@@ -101,7 +135,7 @@ describe('sidecar JSON 协议解析', () => {
   })
 })
 
-describe('extractMapped 分块提取 + 下标映射', () => {
+describe('extractMapped paths-file 单次提取 + 下标映射', () => {
   /** 生成 n 个形如 data/p<i>.dat 的路径。 */
   function genPaths(n: number): string[] {
     return Array.from({ length: n }, (_, i) => `data/p${i}.dat`)
@@ -113,58 +147,80 @@ describe('extractMapped 分块提取 + 下标映射', () => {
     nextExec(JSON.stringify({ ok: true, extracted, failures: [] }))
   }
 
-  it('≤100 路径单块：一次 execFile，按下标映射', async () => {
+  /** 读 writeFileSync mock 最后一次写入（paths 文件内容）。 */
+  async function lastWritten(): Promise<{ file: string; content: string }> {
+    const fs = await import('fs')
+    const calls = (fs.writeFileSync as unknown as { mock: { calls: unknown[][] } }).mock.calls
+    const last = calls[calls.length - 1]
+    return { file: last[0] as string, content: last[1] as string }
+  }
+
+  it('单次调用：全部路径写 paths 文件（LF 分隔），一次 execFile 带 --paths-file，按下标映射', async () => {
     const paths = genPaths(3)
-    nextExtract(join('C:/work', 'chunk_0'), paths)
+    nextExtract('C:/work', paths)
     const map = await extractMapped('F:/g/Bundles2', 'C:/work', paths)
     expect(execFileMock).toHaveBeenCalledTimes(1)
+    const args = execFileMock.mock.calls[0][1] as string[]
+    expect(args[0]).toBe('extract')
+    expect(args[2]).toBe('C:/work')
+    const pf = args.indexOf('--paths-file')
+    expect(pf).toBeGreaterThan(0)
+    // 无位置参数路径（全部走 paths 文件），且不带 --index。
+    expect(args).toHaveLength(5)
+    expect(args).not.toContain('--index')
+    // paths 文件内容：LF 分隔（无 CRLF），行序与输入一致。
+    const w = await lastWritten()
+    expect(w.file).toBe(args[pf + 1])
+    expect(w.content).toBe('data/p0.dat\ndata/p1.dat\ndata/p2.dat')
+    expect(w.content).not.toContain('\r')
     expect(map).toEqual({
-      'data/p0.dat': join('C:/work', 'chunk_0', 'p0.dat'),
-      'data/p1.dat': join('C:/work', 'chunk_0', 'p1.dat'),
-      'data/p2.dat': join('C:/work', 'chunk_0', 'p2.dat')
+      'data/p0.dat': join('C:/work', 'p0.dat'),
+      'data/p1.dat': join('C:/work', 'p1.dat'),
+      'data/p2.dat': join('C:/work', 'p2.dat')
     })
+    // 用后删除临时 paths 文件。
+    const fs = await import('fs')
+    const rmCalls = (fs.rmSync as unknown as { mock: { calls: unknown[][] } }).mock.calls
+    expect(rmCalls.some((c) => c[0] === w.file)).toBe(true)
   })
 
-  it('>100 路径分块：每块 ≤100、块数正确、各块独立子目录', async () => {
-    const paths = genPaths(250) // 100 + 100 + 50 → 3 块
-    // 依次为 chunk_0 / chunk_1 / chunk_2 预置返回。
-    for (let c = 0, start = 0; start < paths.length; c++, start += 100) {
-      nextExtract(join('C:/work', `chunk_${c}`), paths.slice(start, start + 100))
-    }
+  it('大批路径（250）仍是一次 execFile（不再 100/块分块）', async () => {
+    const paths = genPaths(250)
+    nextExtract('C:/work', paths)
     const map = await extractMapped('F:/g/Bundles2', 'C:/work', paths)
-    expect(execFileMock).toHaveBeenCalledTimes(3)
-    // 每块 outDir 是独立子目录 chunk_N。
-    const call0Args = execFileMock.mock.calls[0][1] as string[]
-    const call1Args = execFileMock.mock.calls[1][1] as string[]
-    expect(call0Args[0]).toBe('extract')
-    expect(call0Args[2]).toBe(join('C:/work', 'chunk_0'))
-    expect(call1Args[2]).toBe(join('C:/work', 'chunk_1'))
-    // 每块路径数 ≤ 100（前两块 100，末块 50）。
-    expect((execFileMock.mock.calls[0][1] as string[]).slice(3)).toHaveLength(100)
-    expect((execFileMock.mock.calls[2][1] as string[]).slice(3)).toHaveLength(50)
-    // 全量映射齐全，下标对应正确。
+    expect(execFileMock).toHaveBeenCalledTimes(1)
     expect(Object.keys(map)).toHaveLength(250)
-    expect(map['data/p0.dat']).toBe(join('C:/work', 'chunk_0', 'p0.dat'))
-    expect(map['data/p149.dat']).toBe(join('C:/work', 'chunk_1', 'p149.dat'))
-    expect(map['data/p249.dat']).toBe(join('C:/work', 'chunk_2', 'p249.dat'))
+    expect(map['data/p249.dat']).toBe(join('C:/work', 'p249.dat'))
   })
 
-  it('跨块同 basename 不覆盖：两块各含 mods.datc64 映射到不同磁盘文件', async () => {
-    // 构造 150 个路径，其中第 0 与第 100 basename 同为 mods.datc64（分属 en/tw 目录）。
-    const paths = genPaths(150)
-    paths[0] = 'data/balance/mods.datc64'
-    paths[100] = 'data/balance/traditional chinese/mods.datc64'
-    nextExtract(join('C:/work', 'chunk_0'), paths.slice(0, 100))
-    nextExtract(join('C:/work', 'chunk_1'), paths.slice(100, 150))
+  it('同 basename 不覆盖：extracted 按 sidecar 返回（N_ 前缀）严格下标映射', async () => {
+    // en 与 tw 的 mods.datc64 同 basename：sidecar 对冲突文件加 N_ 前缀但顺序不变。
+    const paths = ['data/balance/mods.datc64', 'data/balance/traditional chinese/mods.datc64']
+    nextExec(
+      JSON.stringify({
+        ok: true,
+        extracted: [join('C:/work', 'mods.datc64'), join('C:/work', '1_mods.datc64')],
+        failures: []
+      })
+    )
     const map = await extractMapped('F:/g/Bundles2', 'C:/work', paths)
-    // en 在 chunk_0、tw 在 chunk_1，磁盘文件互不覆盖。
-    expect(map['data/balance/mods.datc64']).toBe(join('C:/work', 'chunk_0', 'mods.datc64'))
+    expect(map['data/balance/mods.datc64']).toBe(join('C:/work', 'mods.datc64'))
     expect(map['data/balance/traditional chinese/mods.datc64']).toBe(
-      join('C:/work', 'chunk_1', 'mods.datc64')
+      join('C:/work', '1_mods.datc64')
     )
   })
 
-  it('extracted 数量与块内路径数不符 → 抛结构化 SidecarError', async () => {
+  it('indexFile 透传 --index（从备份基线 index 提原始内容）', async () => {
+    const paths = genPaths(2)
+    nextExtract('C:/work', paths)
+    await extractMapped('F:/g/Bundles2', 'C:/work', paths, 'C:/bak/_.index.bin')
+    const args = execFileMock.mock.calls[0][1] as string[]
+    const ix = args.indexOf('--index')
+    expect(ix).toBeGreaterThan(0)
+    expect(args[ix + 1]).toBe('C:/bak/_.index.bin')
+  })
+
+  it('extracted 数量与输入路径数不符 → 抛结构化 SidecarError', async () => {
     const paths = genPaths(3)
     // 只返回 2 个，触发断言失败。
     nextExec(JSON.stringify({ ok: true, extracted: ['C:/o/a', 'C:/o/b'], failures: [] }))

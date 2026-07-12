@@ -4,6 +4,7 @@
  * author: wangjie
  */
 import { existsSync, readdirSync } from 'fs'
+import { join } from 'path'
 import {
   backupRoot,
   bundles2Dir,
@@ -75,6 +76,17 @@ export function deriveState(
     return 'patched'
   }
   return 'game-updated'
+}
+
+/**
+ * 构建期提取应使用的基线 index 文件路径判定（纯函数）。
+ * - patched：现行 index 已指向补丁内容，必须从活跃备份的 _.index.bin 提原始字节 → 返回该绝对路径。
+ * - game-updated：旧备份 index 已过期（与现行游戏版本不符），严禁使用 → null（现行 index 即新基线）。
+ * - unpatched：无补丁，现行 index 就是基线 → null（不传 --index）。
+ */
+export function baselineIndexFileFor(state: PatchState, backupDir: string | null): string | null {
+  if (state === 'patched' && backupDir) return join(backupDir, '_.index.bin')
+  return null
 }
 
 /** 在备份根下找与当前游戏路径匹配、且 index 备份存在的最新备份目录。 */

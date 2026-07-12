@@ -1,5 +1,6 @@
 /**
- * 补丁编排单测：开关组合 → plan 合并、先还原后应用顺序、进度事件序列、
+ * 补丁编排单测：开关组合 → plan 合并、「先构建两侧 plan（零接触游戏文件）→ 写回短窗口
+ * （还原→备份→写回→戳基线）」顺序、进度事件序列、构建失败不触碰游戏文件、基线 index 透传、
  * 游戏运行中拒绝、无路径拒绝。全部依赖经 ApplyDeps 注入 mock，不触真实 sidecar/文件。
  * author: wangjie
  */
@@ -57,6 +58,10 @@ function makeDeps(over: Partial<ApplyDeps> = {}): {
     restoreToBaseline: vi.fn(() => {
       calls.push('restore')
     }),
+    getBaselineIndexFile: vi.fn(() => {
+      calls.push('baselineIndex')
+      return null
+    }),
     buildL10nPlan: vi.fn(async () => {
       calls.push('l10n')
       return { replacements: [rep('data/balance/traditional chinese/mods.datc64')] } as PatchPlan
@@ -113,7 +118,7 @@ describe('mergePlans', () => {
 })
 
 describe('applyPatches 编排', () => {
-  it('先还原基线，再生成两侧 plan，最后备份→写回→戳基线→记录 applied（顺序正确）', async () => {
+  it('先构建两侧 plan（取基线 index），后短窗口还原→备份→写回→戳基线→记录 applied（顺序正确）', async () => {
     // fx 域应用，applied 汉化开启 → 组合后两侧都有 plan。
     const { deps, calls } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
@@ -125,12 +130,53 @@ describe('applyPatches 编排', () => {
     const res = await applyPatches(REQ_FX, deps)
     expect(res.ok).toBe(true)
     expect(res.replaced).toBe(2) // 合并后 mods + particle
-    // restore 必须在两侧 plan 之前；backup 在 write 之前；stamp/persist 在 write 之后
-    expect(calls.indexOf('restore')).toBeLessThan(calls.indexOf('l10n'))
-    expect(calls.indexOf('restore')).toBeLessThan(calls.indexOf('fx'))
+    // 基线 index 判定必须在两侧 plan 构建前（此时现行 index 尚未被动过）；
+    // restore 必须在两侧 plan 就绪之后（构建期零接触游戏文件）；
+    // restore → backup → write → stamp 构成秒级写回短窗口。
+    expect(calls.indexOf('baselineIndex')).toBeLessThan(calls.indexOf('l10n'))
+    expect(calls.indexOf('l10n')).toBeLessThan(calls.indexOf('restore'))
+    expect(calls.indexOf('fx')).toBeLessThan(calls.indexOf('restore'))
+    expect(calls.indexOf('restore')).toBeLessThan(calls.indexOf('backup'))
     expect(calls.indexOf('backup')).toBeLessThan(calls.indexOf('write'))
     expect(calls.indexOf('write')).toBeLessThan(calls.indexOf('stamp'))
     expect(calls).toContain('persist')
+  })
+
+  it('构建期失败（buildFxPlan 抛错）→ failed，且从未触碰游戏文件（restore/backup/write 均未调用）', async () => {
+    const { deps, calls } = makeDeps({
+      buildFxPlan: vi.fn(async () => {
+        throw new Error('fx plan 构建失败')
+      })
+    })
+    const res = await applyPatches(REQ_FX, deps)
+    expect(res.ok).toBe(false)
+    expect(res.errorCode).toBe('failed')
+    expect(res.errorMessage).toContain('fx plan')
+    // 核心失败语义：构建期任何失败，游戏文件从未被动过。
+    expect(deps.restoreToBaseline).not.toHaveBeenCalled()
+    expect(deps.createBackup).not.toHaveBeenCalled()
+    expect(deps.writePlan).not.toHaveBeenCalled()
+    expect(deps.stampPatched).not.toHaveBeenCalled()
+    expect(calls).not.toContain('restore')
+    expect(calls).not.toContain('write')
+  })
+
+  it('基线 index 透传两侧 plan 构建（patched 态从备份基线提原始内容）', async () => {
+    const bak = 'C:/ud/gamefiles-backup/abcd/_.index.bin'
+    const { deps } = makeDeps({
+      getBaselineIndexFile: vi.fn(() => bak),
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({
+        l10n: { simplified: true, tierGold: false, priceInject: false },
+        fx: [],
+        skillDirs: []
+      }))
+    })
+    await applyPatches(REQ_FX, deps)
+    expect(deps.buildL10nPlan).toHaveBeenCalledWith(
+      { simplified: true, tierGold: false, priceInject: false },
+      bak
+    )
+    expect(deps.buildFxPlan).toHaveBeenCalledWith(['particles'], [], bak)
   })
 
   it('进度事件序列覆盖四阶段', async () => {
@@ -163,11 +209,10 @@ describe('applyPatches 编排', () => {
     })
     await applyPatches(REQ_FX, deps)
     expect(deps.buildL10nPlan).toHaveBeenCalledOnce()
-    expect(deps.buildL10nPlan).toHaveBeenCalledWith({
-      simplified: true,
-      tierGold: false,
-      priceInject: false
-    })
+    expect(deps.buildL10nPlan).toHaveBeenCalledWith(
+      { simplified: true, tierGold: false, priceInject: false },
+      null // 默认 mock 无备份基线 → 不传 --index
+    )
     expect(deps.buildFxPlan).toHaveBeenCalledOnce()
   })
 
@@ -182,7 +227,11 @@ describe('applyPatches 编排', () => {
     })
     await applyPatches(REQ_L10N, deps)
     expect(deps.buildFxPlan).toHaveBeenCalledOnce()
-    expect(deps.buildFxPlan).toHaveBeenCalledWith(['particles'], ['metadata/effects/spells/arc'])
+    expect(deps.buildFxPlan).toHaveBeenCalledWith(
+      ['particles'],
+      ['metadata/effects/spells/arc'],
+      null // 默认 mock 无备份基线 → 不传 --index
+    )
     expect(deps.buildL10nPlan).toHaveBeenCalledOnce()
   })
 
@@ -254,6 +303,7 @@ describe('applyPatches 编排', () => {
     expect(res.replaced).toBe(0)
     expect(calls).not.toContain('write')
     expect(calls).not.toContain('backup')
+    expect(calls).not.toContain('restore') // 空 plan：全程不触碰游戏文件
     expect(calls).toContain('persist') // applied 记录仍写入
   })
 

@@ -66,6 +66,12 @@ export function GamePatchActions({
               </div>
             ))}
           </div>
+          {/* 增量阶段（如 transform 数万文件）显示 N/M 小字，避免纯阶段点看似冻结。 */}
+          {progress.total > 1 && (
+            <div className="gp-progress-count">
+              {progress.done}/{progress.total}
+            </div>
+          )}
         </div>
       )}
 

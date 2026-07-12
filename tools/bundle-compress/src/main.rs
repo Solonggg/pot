@@ -6,7 +6,7 @@ mod bundle;
 mod ooz;
 
 use anyhow::{bail, Context, Result};
-use bundle::{BundleStore, IndexedPath};
+use bundle::{BundleFile, BundleStore, IndexedPath};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::io::Write;
@@ -106,15 +106,16 @@ fn run() -> Result<()> {
     }
 }
 
-/// list <bundles2Dir> [--filter <prefix>]
+/// list <bundles2Dir> [--filter <prefix>]...
+/// --filter 可重复出现，命中任一前缀即入选；不带 filter 为全量。
 fn cmd_list(args: &[String]) -> Result<()> {
     let mut dir: Option<String> = None;
-    let mut filter: Option<String> = None;
+    let mut filters: Vec<String> = Vec::new();
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--filter" => {
-                filter = Some(args.get(i + 1).cloned().context("--filter 缺少参数")?);
+                filters.push(args.get(i + 1).cloned().context("--filter 缺少参数")?);
                 i += 2;
             }
             v if dir.is_none() => {
@@ -129,12 +130,19 @@ fn cmd_list(args: &[String]) -> Result<()> {
     let mut index = store.open_index()?;
     let entries = bundle::indexed_paths(&mut index)?;
 
-    let filter_lc = filter.map(|f| f.replace('\\', "/").to_ascii_lowercase());
+    // 前缀统一规范化为小写正斜杠；空列表表示全量。
+    let filters_lc: Vec<String> = filters
+        .iter()
+        .map(|f| f.replace('\\', "/").to_ascii_lowercase())
+        .collect();
     let mut files: Vec<ListEntry> = entries
         .into_iter()
-        .filter(|e: &IndexedPath| match &filter_lc {
-            Some(pref) => e.path.replace('\\', "/").to_ascii_lowercase().starts_with(pref),
-            None => true,
+        .filter(|e: &IndexedPath| {
+            if filters_lc.is_empty() {
+                return true;
+            }
+            let p = e.path.replace('\\', "/").to_ascii_lowercase();
+            filters_lc.iter().any(|pref| p.starts_with(pref))
         })
         .map(|e| ListEntry {
             path: e.path,
@@ -152,43 +160,130 @@ fn cmd_list(args: &[String]) -> Result<()> {
     Ok(())
 }
 
-/// extract <bundles2Dir> <outDir> <path...>
+/// extract <bundles2Dir> <outDir> [--index <indexFile>] [--paths-file <file>]... [<path>...]
+/// 提取路径合并顺序：所有 --paths-file 行序在前、位置参数在后；
+/// extracted[] 严格按输入顺序输出（TS 侧按下标映射）。
+/// 内部按 bundle 分组，每个 bundle 只读盘+解压一次。
 fn cmd_extract(args: &[String]) -> Result<()> {
-    let dir = args.first().context("缺少 bundles2Dir")?;
-    let out_dir = args.get(1).context("缺少 outDir")?;
-    let paths = &args[2.min(args.len())..];
+    let mut dir: Option<String> = None;
+    let mut out_dir: Option<String> = None;
+    let mut index_override: Option<String> = None;
+    let mut file_paths: Vec<String> = Vec::new();
+    let mut pos_paths: Vec<String> = Vec::new();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--index" => {
+                index_override = Some(args.get(i + 1).cloned().context("--index 缺少参数")?);
+                i += 2;
+            }
+            "--paths-file" => {
+                let f = args.get(i + 1).context("--paths-file 缺少参数")?;
+                let content = fs::read_to_string(f)
+                    .with_context(|| format!("读取 paths-file 失败：{f}"))?;
+                file_paths.extend(parse_paths_file_content(&content));
+                i += 2;
+            }
+            v if dir.is_none() => {
+                dir = Some(v.to_string());
+                i += 1;
+            }
+            v if out_dir.is_none() => {
+                out_dir = Some(v.to_string());
+                i += 1;
+            }
+            v => {
+                pos_paths.push(v.to_string());
+                i += 1;
+            }
+        }
+    }
+    let dir = dir.context("缺少 bundles2Dir")?;
+    let out_dir = out_dir.context("缺少 outDir")?;
+
+    // 合并顺序：paths-file 行序在前、位置参数在后。
+    let mut paths = file_paths;
+    paths.extend(pos_paths);
     if paths.is_empty() {
         bail!("至少指定一个要提取的路径");
     }
-    let store = BundleStore::new(dir);
-    let index = store.open_index()?;
-    fs::create_dir_all(out_dir).with_context(|| format!("创建输出目录失败：{out_dir}"))?;
 
-    let mut extracted = Vec::new();
-    let mut failures = Vec::new();
-    for path in paths {
-        match store.read_file(&index, path) {
+    let mut store = BundleStore::new(&dir);
+    if let Some(idx) = &index_override {
+        store.set_index_path(idx);
+    }
+    let index = store.open_index()?;
+    fs::create_dir_all(&out_dir).with_context(|| format!("创建输出目录失败：{out_dir}"))?;
+
+    let n = paths.len();
+    // 逐输入下标解析 index 记录（找不到者 None）。
+    let resolved: Vec<Option<BundleFile>> =
+        paths.iter().map(|p| index.file_by_path(p).cloned()).collect();
+
+    // 结果按输入下标收集，最终按下标还原顺序。
+    let mut out_names: Vec<Option<String>> = vec![None; n];
+    let mut errs: Vec<Option<String>> = vec![None; n];
+    for (idx, file) in resolved.iter().enumerate() {
+        if file.is_none() {
+            // 保持既有错误文案格式。
+            errs[idx] = Some(format!("index 中找不到路径：{}", paths[idx]));
+        }
+    }
+
+    // 按 bundle 名分组（保留组内输入下标），每组只读盘+解压一次。
+    let group_items: Vec<(usize, String)> = resolved
+        .iter()
+        .enumerate()
+        .filter_map(|(idx, f)| f.as_ref().map(|file| (idx, file.bundle_name.clone())))
+        .collect();
+    for (bundle_name, idxs) in group_indices_by_key(group_items) {
+        match store.read_bundle(&bundle_name) {
             Ok(data) => {
-                // 输出文件名用路径的 basename，避免建深层目录；同名冲突时带序号。
-                let base = path.rsplit(['/', '\\']).next().unwrap_or(path);
-                let mut out_path = PathBuf::from(out_dir).join(base);
-                let mut n = 1;
-                while out_path.exists() {
-                    out_path = PathBuf::from(out_dir).join(format!("{n}_{base}"));
-                    n += 1;
+                for idx in idxs {
+                    let file = resolved[idx].as_ref().expect("已过滤为 Some");
+                    match bundle::slice_file(&data, file) {
+                        Ok(bytes) => {
+                            // 输出文件名用 basename，避免建深层目录；同名冲突时带 N_ 前缀探盘。
+                            let path = &paths[idx];
+                            let base = path.rsplit(['/', '\\']).next().unwrap_or(path);
+                            let mut out_path = PathBuf::from(&out_dir).join(base);
+                            let mut k = 1;
+                            while out_path.exists() {
+                                out_path = PathBuf::from(&out_dir).join(format!("{k}_{base}"));
+                                k += 1;
+                            }
+                            match fs::write(&out_path, &bytes) {
+                                Ok(()) => {
+                                    out_names[idx] = Some(out_path.to_string_lossy().into_owned())
+                                }
+                                Err(e) => errs[idx] = Some(format!("写出失败：{e}")),
+                            }
+                        }
+                        Err(e) => errs[idx] = Some(format!("{e:#}")),
+                    }
                 }
-                match fs::write(&out_path, &data) {
-                    Ok(()) => extracted.push(out_path.to_string_lossy().into_owned()),
-                    Err(e) => failures.push(Failure {
-                        path: path.clone(),
-                        error: format!("写出失败：{e}"),
-                    }),
+                // data 在此作用域结束时释放，保证一次只驻留当前 bundle 解压数据。
+            }
+            Err(e) => {
+                let msg = format!("{e:#}");
+                for idx in idxs {
+                    errs[idx] = Some(msg.clone());
                 }
             }
-            Err(e) => failures.push(Failure {
-                path: path.clone(),
-                error: format!("{e:#}"),
-            }),
+        }
+    }
+
+    // 按输入下标还原顺序：成功入 extracted，失败入 failures。
+    let mut extracted = Vec::new();
+    let mut failures = Vec::new();
+    for idx in 0..n {
+        if let Some(name) = &out_names[idx] {
+            extracted.push(name.clone());
+        } else if let Some(e) = &errs[idx] {
+            failures.push(Failure {
+                path: paths[idx].clone(),
+                error: e.clone(),
+            });
         }
     }
 
@@ -198,6 +293,38 @@ fn cmd_extract(args: &[String]) -> Result<()> {
         failures,
     });
     Ok(())
+}
+
+/// 解析 paths-file 文本：容忍 BOM、CRLF、空行；每行 trim 掉首尾空白（含 \r）后保留非空行。
+fn parse_paths_file_content(content: &str) -> Vec<String> {
+    let content = content.strip_prefix('\u{feff}').unwrap_or(content);
+    content
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
+/// 按 key 把带输入下标的条目分组，返回 (key, 组内下标列表)；组顺序为 key 首次出现顺序。
+fn group_indices_by_key<K: Eq + std::hash::Hash + Clone>(
+    items: Vec<(usize, K)>,
+) -> Vec<(K, Vec<usize>)> {
+    let mut order: Vec<K> = Vec::new();
+    let mut map: std::collections::HashMap<K, Vec<usize>> = std::collections::HashMap::new();
+    for (idx, key) in items {
+        if !map.contains_key(&key) {
+            order.push(key.clone());
+        }
+        map.entry(key).or_default().push(idx);
+    }
+    order
+        .into_iter()
+        .map(|k| {
+            let v = map.remove(&k).unwrap_or_default();
+            (k, v)
+        })
+        .collect()
 }
 
 /// apply <bundles2Dir> <planJson>
@@ -268,4 +395,48 @@ fn print_json<T: Serialize>(value: &T) {
     let _ = lock.write_all(json.as_bytes());
     let _ = lock.write_all(b"\n");
     let _ = lock.flush();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{group_indices_by_key, parse_paths_file_content};
+
+    #[test]
+    fn paths_file_容忍_bom_crlf_空行() {
+        let content = "\u{feff}a/b.pet\r\n\r\n  c/d.trl  \nlast\n";
+        let got = parse_paths_file_content(content);
+        assert_eq!(got, vec!["a/b.pet", "c/d.trl", "last"]);
+    }
+
+    #[test]
+    fn paths_file_全空返回空() {
+        assert!(parse_paths_file_content("\r\n   \n\n").is_empty());
+    }
+
+    #[test]
+    fn 分组按首次出现顺序且保留组内下标() {
+        // 输入下标 0..5，bundle 名交错，验证组顺序与组内下标。
+        let items = vec![
+            (0, "A".to_string()),
+            (1, "B".to_string()),
+            (2, "A".to_string()),
+            (3, "C".to_string()),
+            (4, "B".to_string()),
+        ];
+        let groups = group_indices_by_key(items);
+        assert_eq!(
+            groups,
+            vec![
+                ("A".to_string(), vec![0, 2]),
+                ("B".to_string(), vec![1, 4]),
+                ("C".to_string(), vec![3]),
+            ]
+        );
+    }
+
+    #[test]
+    fn 分组空输入() {
+        let groups = group_indices_by_key::<String>(vec![]);
+        assert!(groups.is_empty());
+    }
 }

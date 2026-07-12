@@ -4,12 +4,17 @@
  * 关键纪律（对照设计文档 §架构 / IPC）：
  *   - 语义拆分：一页点「应用」只提交本页开关（domain），另一页沿用「上次实际应用」记录
  *     （getAppliedOptions），组合后仍合并为一个 PatchPlan、一次 sidecar.apply 写回；
- *   - 每次应用「先还原到基线，再应用全量 plan」，避免多次应用叠加漂移；
+ *   - **先构建两侧 plan（零接触游戏文件），就绪后才在秒级短窗口内还原+写回**：
+ *     消除旧顺序（先还原→再耗时构建）留下的「已还原、未写回」裸奔窗口——特效 plan 构建
+ *     数万文件耗时若被用户中途退出，游戏文件将停在裸基线态（汉化被动撤销）。新顺序下
+ *     构建期任何失败/中断，游戏文件从未被动过；只有写回短窗口（秒级）失败才可能留在基线态。
+ *   - 构建期用「基线 index」提取原始内容：已 patched 态现行 index 指向补丁内容，
+ *     经 getBaselineIndexFile() 取活跃备份的 _.index.bin 提原始字节，避免二次变换；
  *   - 应用前检查：游戏进程运行 → 结构化拒绝；无 gamePath → 引导设置；
  *     组合后两侧全空 → nothing-to-apply；
- *   - 备份基线：首次应用备份原始 index（createBackup 复用首个干净基线），
- *     应用后 stampPatchedHash 串上 status.ts 的游戏更新检测；
- *   - 进度四阶段（extract/transform/pack/write）经注入的 onProgress 推送；
+ *   - 写回短窗口：restoreToBaseline() → createBackup（此刻 index 为基线）→ writePlan → stampPatched；
+ *   - 进度四阶段（extract/transform/pack/write）经注入的 onProgress 推送，
+ *     transform 期间由 fx onProgress 增量推 {stage:'transform', done, total}；
  *   - 成功应用后把「组合后的两侧有效开关」写入 applied*（persistApplied）；
  *     还原成功后清空 applied*（clearApplied）。
  *
@@ -44,10 +49,20 @@ export interface ApplyDeps {
   getStatus(): Promise<GamePatchStatus>
   /** 若已有备份则还原到基线（写回备份 index + 删自建 bundle）。无备份则 no-op。 */
   restoreToBaseline(): void
-  /** 生成汉化 plan（内部完成 extract→转换→写临时→组 plan）。 */
-  buildL10nPlan(toggles: L10nToggles): Promise<PatchPlan>
-  /** 生成特效 plan（内部完成 list→过滤→extract→变换→写临时→组 plan）。 */
-  buildFxPlan(categories: FxCategory[], skillDirs: string[]): Promise<PatchPlan>
+  /**
+   * 构建期提取应使用的基线 index 文件路径（同步判定，须在 restoreToBaseline 前调用）：
+   * - 已 patched：返回活跃备份的 _.index.bin 绝对路径（现行 index 已是补丁态，须从此提原始字节）；
+   * - not-applied / game-updated / 无备份：返回 null（现行 index 即基线，不传 --index）。
+   */
+  getBaselineIndexFile(): string | null
+  /** 生成汉化 plan（内部完成 extract→转换→写临时→组 plan）。indexFile 透传提取基线。 */
+  buildL10nPlan(toggles: L10nToggles, indexFile: string | null): Promise<PatchPlan>
+  /** 生成特效 plan（内部完成 list→过滤→extract→变换→写临时→组 plan）。indexFile 透传提取基线。 */
+  buildFxPlan(
+    categories: FxCategory[],
+    skillDirs: string[],
+    indexFile: string | null
+  ): Promise<PatchPlan>
   /** 把合并后的 plan 写回游戏（sidecar.apply），返回成功替换数。 */
   writePlan(plan: PatchPlan): Promise<number>
   /** 首次应用时备份原始 index（复用首个干净基线）。plan 内路径与 bundle 名入 meta。 */
@@ -106,7 +121,11 @@ function resolveEffective(req: ApplyRequest, applied: EffectiveOptions): Effecti
 
 /**
  * 应用补丁（按域提交，物理上一次全量写回）。
- * 顺序：校验 → 组合两侧有效开关 → 先还原基线 → 生成两侧 plan → 合并 → 写回 → 备份/戳基线 → 记录 applied*。
+ * 顺序：校验 → 组合两侧有效开关 → 【构建期·零接触游戏文件】取基线 index → 生成两侧 plan → 合并
+ *      → 【写回短窗口·秒级】还原基线 → 备份 → 写回 → 戳基线 → 记录 applied*。
+ *
+ * 失败语义：构建期任何失败/中断，游戏文件从未被动过（restoreToBaseline/createBackup/writePlan 均未调用）；
+ * 只有写回短窗口（秒级）失败才可能把游戏文件留在基线态。
  */
 export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<GamePatchResult> {
   // --- 应用前校验 ---
@@ -124,29 +143,33 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
   }
 
   try {
-    // --- 先还原到基线：避免在旧补丁之上叠加导致 index 漂移 ---
-    deps.restoreToBaseline()
+    // === 构建期（不触碰任何游戏文件） ===
+    // 取基线 index：须在 restoreToBaseline 前判定——已 patched 态现行 index 指向补丁内容，
+    // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（not-applied/game-updated 返回 null）。
+    const indexFile = deps.getBaselineIndexFile()
 
-    // --- 提取 + 转换（两侧 plan 内部各自完成 extract→变换→写临时） ---
+    // 提取 + 转换（两侧 plan 内部各自完成 extract→变换→写临时，全程只读游戏文件、不写）。
     deps.onProgress({ stage: 'extract', done: 0, total: 1 })
     const l10nPlan = anyL10n(eff.l10n)
-      ? await deps.buildL10nPlan(eff.l10n)
+      ? await deps.buildL10nPlan(eff.l10n, indexFile)
       : { replacements: [] as Replacement[] }
     deps.onProgress({ stage: 'transform', done: 0, total: 1 })
     const fxPlan = anyFx(eff.fx, eff.skillDirs)
-      ? await deps.buildFxPlan(eff.fx, eff.skillDirs)
+      ? await deps.buildFxPlan(eff.fx, eff.skillDirs, indexFile)
       : { replacements: [] as Replacement[] }
 
     const merged = mergePlans(l10nPlan, fxPlan)
     if (merged.replacements.length === 0) {
-      // 开关虽开但无实际改动（如全繁中已是简体 / 无命中文件）——按空处理，仍视为成功但不写回。
+      // 开关虽开但无实际改动（如全繁中已是简体 / 无命中文件）——按空处理，仍视为成功但不写回、不触碰游戏文件。
       deps.persistApplied(eff)
       return { ok: true, replaced: 0 }
     }
 
-    // --- 打包 + 写回 ---
+    // === 写回短窗口（秒级，此前从未改动游戏文件） ===
+    // 先还原到基线，令现行 index 回到干净基线，再在其上一次性写回全量 plan（避免叠加漂移）。
+    deps.restoreToBaseline()
     deps.onProgress({ stage: 'pack', done: 0, total: merged.replacements.length })
-    // 备份必须在写回前完成（此刻 index 仍是基线）。
+    // 备份必须在写回前完成（此刻 index 已是基线）。
     deps.createBackup(merged.replacements.map((r) => r.path), merged.bundleName ?? 'Pot')
     deps.onProgress({ stage: 'write', done: 0, total: merged.replacements.length })
     const replaced = await deps.writePlan(merged)

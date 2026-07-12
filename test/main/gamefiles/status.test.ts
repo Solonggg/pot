@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
+import { join } from 'path'
 import {
   activeForeignPatches,
+  baselineIndexFileFor,
   detectForeignPatches,
   deriveState,
   normalizeGamePath
@@ -92,5 +94,26 @@ describe('gamefiles 状态判定', () => {
 
   it('meta 缺应用后基线 → game-updated（无法确认已应用状态）', () => {
     expect(deriveState(meta(undefined), 'whatever')).toBe('game-updated')
+  })
+})
+
+describe('gamefiles 构建期基线 index 判定（baselineIndexFileFor）', () => {
+  const bakDir = 'C:/ud/gamefiles-backup/abcd1234'
+
+  it('patched → 返回活跃备份目录下 _.index.bin（现行 index 是补丁态，须从基线提原始内容）', () => {
+    expect(baselineIndexFileFor('patched', bakDir)).toBe(join(bakDir, '_.index.bin'))
+  })
+
+  it('game-updated → null（旧备份 index 已过期，严禁使用；现行 index 即新基线）', () => {
+    expect(baselineIndexFileFor('game-updated', bakDir)).toBeNull()
+  })
+
+  it('unpatched → null（现行 index 即基线，不传 --index）', () => {
+    expect(baselineIndexFileFor('unpatched', bakDir)).toBeNull()
+    expect(baselineIndexFileFor('unpatched', null)).toBeNull()
+  })
+
+  it('patched 但无备份目录（防御分支）→ null', () => {
+    expect(baselineIndexFileFor('patched', null)).toBeNull()
   })
 })

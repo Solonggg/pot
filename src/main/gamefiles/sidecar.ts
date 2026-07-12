@@ -5,7 +5,7 @@
  */
 import { execFile } from 'child_process'
 import { app } from 'electron'
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import type { ApplyResult, ExtractResult, ListResult, PatchPlan } from './types'
@@ -70,66 +70,101 @@ function parseJson<T>(stdout: string): T {
   }
 }
 
-/** list：列出 index 内文件路径（可按前缀过滤）。 */
-export async function list(bundles2Dir: string, filter?: string): Promise<ListResult> {
+/**
+ * list：列出 index 内文件路径（可按前缀过滤）。
+ * filter 支持单前缀或多前缀数组——数组时重复 --filter，命中任一前缀即入选（sidecar 语义）。
+ */
+export async function list(
+  bundles2Dir: string,
+  filter?: string | string[]
+): Promise<ListResult> {
   const args = ['list', bundles2Dir]
-  if (filter) args.push('--filter', filter)
+  const filters = filter == null ? [] : Array.isArray(filter) ? filter : [filter]
+  for (const f of filters) {
+    if (f) args.push('--filter', f)
+  }
   return parseJson<ListResult>(await exec(args))
 }
 
-/** extract：提取指定文件到 outDir。 */
+/** extract 可选项：--paths-file（大批路径走文本文件）与 --index（从指定 index 提原始内容）。 */
+export interface ExtractOptions {
+  /**
+   * 用指定 index 文件替代 <bundles2Dir>/_.index.bin 解析（数据 bundle 仍从 bundles2Dir 读）。
+   * 用于「已 patched」态从备份基线 index 提原始字节，避免二次变换已补丁内容。
+   */
+  indexFile?: string
+  /**
+   * UTF-8 文本，每行一路径（容忍 BOM/CRLF/空行）；替代命令行位置参数传大批路径，规避 ENAMETOOLONG。
+   * 合并顺序：paths-file 行序在前、位置参数在后。
+   */
+  pathsFile?: string
+}
+
+/** extract：提取指定文件到 outDir。支持 --paths-file 与 --index（向后兼容：opts 缺省即旧行为）。 */
 export async function extract(
   bundles2Dir: string,
   outDir: string,
-  paths: string[]
+  paths: string[],
+  opts: ExtractOptions = {}
 ): Promise<ExtractResult> {
-  if (paths.length === 0) {
+  if (paths.length === 0 && !opts.pathsFile) {
     return { ok: true, extracted: [], failures: [] }
   }
-  return parseJson<ExtractResult>(await exec(['extract', bundles2Dir, outDir, ...paths]))
+  const args = ['extract', bundles2Dir, outDir]
+  if (opts.indexFile) args.push('--index', opts.indexFile)
+  if (opts.pathsFile) args.push('--paths-file', opts.pathsFile)
+  args.push(...paths)
+  return parseJson<ExtractResult>(await exec(args))
 }
 
-/** extractMapped 单块路径上限：保守防命令行超长（Windows ~32KB）。 */
-const EXTRACT_CHUNK = 100
+/** extractMapped 临时 paths 文件序号（同进程多次调用不撞名）。 */
+let extractSeq = 0
 
 /**
- * 分块提取并按输入顺序下标映射回原路径：返回 { path → 磁盘绝对路径 }。
+ * 一次提取并按输入顺序下标映射回原路径：返回 { path → 磁盘绝对路径 }。
  *
  * 为什么必须按下标映射而非按 basename 反查：
  *   L10N 里 en 与 tw 版本 basename 相同（如 mods.datc64 分别位于
  *   data/balance/ 与 data/balance/traditional chinese/），basename 反查会互相覆盖。
- *   sidecar 的 extracted[] 与输入 paths[] 严格同序（同块内 basename 冲突时会加 N_ 前缀，
+ *   sidecar 的 extracted[] 与输入 paths[] 严格同序（同 basename 冲突时会加 N_ 前缀，
  *   但顺序不变），故按下标映射天然正确。
  *
- * 分块要点：
- *   - 每块 ≤ EXTRACT_CHUNK 路径，规避 ENAMETOOLONG。
- *   - 每块写入独立子目录（workDir/chunk_0、chunk_1…），避免跨块同名文件互相覆盖。
- *   - 断言每块 extracted.length === 块内 paths.length；不等说明 sidecar 行为变化，抛结构化错误。
+ * 提取要点（新 sidecar 已按 bundle 分组解压，单次调用即可）：
+ *   - 全部路径写入临时 paths 文件（LF 分隔、UTF-8 无 BOM），一次 --paths-file 提取到 workDir，
+ *     不再 100/块、不再 chunk 子目录（新接口无命令行长度约束）。
+ *   - indexFile 可选：透传 --index，从备份基线 index 提原始内容。
+ *   - 断言 extracted.length === paths.length；不等说明 sidecar 行为变化，抛结构化错误。
  */
 export async function extractMapped(
   bundles2Dir: string,
   workDir: string,
-  paths: string[]
+  paths: string[],
+  indexFile?: string
 ): Promise<Record<string, string>> {
   const out: Record<string, string> = {}
-  for (let start = 0, chunkIdx = 0; start < paths.length; start += EXTRACT_CHUNK, chunkIdx++) {
-    const chunk = paths.slice(start, start + EXTRACT_CHUNK)
-    const chunkDir = join(workDir, `chunk_${chunkIdx}`)
-    const res = await extract(bundles2Dir, chunkDir, chunk)
-    if (res.extracted.length !== chunk.length) {
+  if (paths.length === 0) return out
+  mkdirSync(workDir, { recursive: true })
+  const pathsFile = join(workDir, `paths_${process.pid}_${extractSeq++}.txt`)
+  // LF 分隔、UTF-8 无 BOM（writeFileSync 默认 utf8 即符合）。
+  writeFileSync(pathsFile, paths.join('\n'), 'utf8')
+  try {
+    const res = await extract(bundles2Dir, workDir, [], { pathsFile, indexFile })
+    if (res.extracted.length !== paths.length) {
       throw new SidecarError(
-        `extract 返回数量不符：期望 ${chunk.length}，实得 ${res.extracted.length}` +
-          `（chunk_${chunkIdx}，失败 ${res.failures.length} 项）`,
+        `extract 返回数量不符：期望 ${paths.length}，实得 ${res.extracted.length}` +
+          `（失败 ${res.failures.length} 项）`,
         0,
         JSON.stringify(res.failures)
       )
     }
     // 严格按输入下标映射（不做 basename 反查）。
-    chunk.forEach((p, i) => {
+    paths.forEach((p, i) => {
       out[p] = res.extracted[i]
     })
+    return out
+  } finally {
+    rmSync(pathsFile, { force: true })
   }
-  return out
 }
 
 /**

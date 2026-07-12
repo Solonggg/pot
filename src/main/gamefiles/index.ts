@@ -36,7 +36,12 @@ import {
   sha256File,
   stampPatchedHash
 } from './backup'
-import { findActiveBackup, getStatus as deriveStatus } from './status'
+import {
+  baselineIndexFileFor,
+  deriveState,
+  findActiveBackup,
+  getStatus as deriveStatus
+} from './status'
 import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions } from './apply'
 import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
@@ -316,21 +321,28 @@ async function buildStatus(): Promise<GamePatchStatus> {
   }
 }
 
-/** 构造 l10n PlanIO：sidecar extract + opencc + terms + prices + csd 路径发现。 */
-async function makeL10nIo(gamePath: string, workDir: string): Promise<PlanIO> {
+/**
+ * 构造 l10n PlanIO：sidecar extract + opencc + terms + prices + csd 路径发现。
+ * indexFile：构建期基线 index（已 patched 态传活跃备份 index，从其提原始字节；null 表示现行 index 即基线）。
+ */
+async function makeL10nIo(
+  gamePath: string,
+  workDir: string,
+  indexFile: string | null
+): Promise<PlanIO> {
   const b2 = bundles2Dir(gamePath)
   const indexHash = existsSync(indexPath(gamePath)) ? sha256File(indexPath(gamePath)) : ''
   const terms = loadTerms(termsPath(resolveResource))
-  // 简中化需全量繁中 csd：list 出 data/statdescriptions 下的 .csd。
+  // 简中化需全量繁中 csd：list 出 data/statdescriptions 下的 .csd（list 只枚举路径，与 indexFile 无关）。
   const csdRes = await list(b2, 'data/statdescriptions/')
   const csdPaths = csdRes.files
     .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
     .filter((p) => p.endsWith('.csd'))
 
   return {
-    // 分块提取 + 按输入下标映射（见 sidecar.extractMapped）：
-    // 规避命令行超长（593 路径 ENAMETOOLONG），且正确区分 en/tw 同 basename 的路径。
-    extract: (paths) => extractMapped(b2, workDir, paths),
+    // 一次提取 + 按输入下标映射（见 sidecar.extractMapped）：正确区分 en/tw 同 basename 的路径；
+    // indexFile 透传 --index，已 patched 态从备份基线提原始内容，避免二次变换。
+    extract: (paths) => extractMapped(b2, workDir, paths, indexFile ?? undefined),
     readFile: (f) => readFileSync(f),
     writeTemp: (name, data) => {
       const file = join(workDir, `out_${name.replace(/[\\/:*?"<>|]/g, '_')}`)
@@ -369,12 +381,33 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       const active = findActiveBackup(userDataDir, gamePath)
       if (active) restoreBackup(active.dir)
     },
-    async buildL10nPlan(toggles: L10nToggles): Promise<PatchPlan> {
-      const io = await makeL10nIo(gamePath, workDir)
+    getBaselineIndexFile(): string | null {
+      // 同步判定（须在 restoreToBaseline 前调用）：仅 patched 态返回活跃备份 index 绝对路径。
+      const active = findActiveBackup(userDataDir, gamePath)
+      if (!active) return null
+      const idx = indexPath(gamePath)
+      const currentSha = existsSync(idx) ? sha256File(idx) : ''
+      const state = deriveState(active.meta, currentSha)
+      return baselineIndexFileFor(state, active.dir)
+    },
+    async buildL10nPlan(toggles: L10nToggles, indexFile: string | null): Promise<PatchPlan> {
+      const io = await makeL10nIo(gamePath, workDir, indexFile)
       return generatePlan(toggles, io)
     },
-    async buildFxPlan(categories: FxCategory[], skillDirs: string[]): Promise<PatchPlan> {
-      const res = await buildFxPlan({ bundles2Dir: b2, categories, skillDirs, workDir })
+    async buildFxPlan(
+      categories: FxCategory[],
+      skillDirs: string[],
+      indexFile: string | null
+    ): Promise<PatchPlan> {
+      const res = await buildFxPlan({
+        bundles2Dir: b2,
+        categories,
+        skillDirs,
+        workDir,
+        indexFile: indexFile ?? undefined,
+        // fx 变换增量进度 → transform 阶段增量推送（plan → index.ts → renderer）。
+        onProgress: (done, total) => push({ stage: 'transform', done, total })
+      })
       return res.plan
     },
     async writePlan(plan: PatchPlan): Promise<number> {

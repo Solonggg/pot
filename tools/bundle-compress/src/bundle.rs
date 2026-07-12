@@ -88,6 +88,12 @@ impl BundleStore {
         }
     }
 
+    /// 覆盖 index 文件路径（数据 bundle 仍从 bundles_dir 读）。
+    /// 用途：游戏已打补丁时，用备份的基线 index 提取原始内容。
+    pub fn set_index_path(&mut self, index_path: impl Into<PathBuf>) {
+        self.index_path = index_path.into();
+    }
+
     /// 解析 index：读盘 → 解压 → parse。
     pub fn open_index(&self) -> Result<BundleIndex> {
         let bytes = fs::read(&self.index_path)
@@ -107,7 +113,8 @@ impl BundleStore {
         decompress_bundle(&bytes).with_context(|| format!("解压 bundle 失败：{}", p.display()))
     }
 
-    /// 读取单个文件内容。
+    /// 读取单个文件内容（保留为通用 API；extract 已改走按 bundle 分组的批量路径）。
+    #[allow(dead_code)]
     pub fn read_file(&self, index: &BundleIndex, path: &str) -> Result<Vec<u8>> {
         let file = index
             .file_by_path(path)

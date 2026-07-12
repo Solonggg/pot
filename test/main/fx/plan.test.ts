@@ -1,5 +1,6 @@
 /**
- * PatchPlan 生成单测：mock sidecar 的 list/extract，验证选择器展开、保护过滤、去重、统计。
+ * PatchPlan 生成单测：mock sidecar 的 list/extract，验证一次 list 合并 filter、
+ * TS 侧分发（选择器展开）、保护过滤、去重、统计、indexFile 透传与变换进度推送。
  * author: wangjie
  */
 import { readFileSync } from 'fs'
@@ -7,14 +8,16 @@ import { describe, expect, it, vi, beforeEach } from 'vitest'
 import type { ListResult } from '@main/gamefiles/types'
 import { encodeUtf16Bom, decodeUtf16 } from '@main/fx/transforms'
 
-// mock sidecar：list 返回预置文件表；extractMapped 把请求的路径当作"已提取"，
-// 磁盘内容由内存表提供（materialize 会 readFileSync，故用真实临时文件承载）。
-const listMock = vi.fn<(dir: string, filter?: string) => Promise<ListResult>>()
-const extractMappedMock =
-  vi.fn<(dir: string, work: string, paths: string[]) => Promise<Record<string, string>>>()
+// mock sidecar：list 返回预置文件表（新契约：filter 为前缀数组，一次调用列全，TS 侧分发）；
+// extractMapped 把请求的路径当作"已提取"，磁盘内容由内存表提供
+// （变换循环会 readFileSync，故用真实临时文件承载）。
+const listMock = vi.fn<(dir: string, filter?: string | string[]) => Promise<ListResult>>()
+const extractMappedMock = vi.fn<
+  (dir: string, work: string, paths: string[], indexFile?: string) => Promise<Record<string, string>>
+>()
 vi.mock('@main/gamefiles/sidecar', () => ({
-  list: (...a: [string, string?]) => listMock(...a),
-  extractMapped: (...a: [string, string, string[]]) => extractMappedMock(...a)
+  list: (...a: [string, (string | string[])?]) => listMock(...a),
+  extractMapped: (...a: [string, string, string[], string?]) => extractMappedMock(...a)
 }))
 
 import { buildFxPlan } from '@main/fx/plan'
@@ -115,19 +118,13 @@ describe('buildFxPlan', () => {
     expect(t).not.toContain('ParticleEffects')
   })
 
-  it('去重：同一路径被多类命中只进一次 plan', async () => {
+  it('去重：同一路径被多类命中只进一次 plan（一次 list 合并两类 filter）', async () => {
     // allSounds 与 skillSounds 都会命中 spells 下的 .ao
     const p = 'metadata/effects/spells/fireball/a.ao'
     vfs[p] = encodeUtf16Bom(
       'client\n{\n\tSoundEvents\n\t{\n\t\tx=1\n\t}\n}'
     )
-    listMock.mockImplementation(async (_dir, filter) => {
-      // 两类的 filter 都能列到这个文件
-      if (filter === 'metadata/' || filter === 'metadata/effects/spells/') {
-        return listResult([p])
-      }
-      return listResult([])
-    })
+    listMock.mockImplementation(async () => listResult([p]))
 
     const res = await buildFxPlan({
       bundles2Dir: 'F:/g/Bundles2',
@@ -136,9 +133,97 @@ describe('buildFxPlan', () => {
       workDir
     })
 
-    // 两类都 matched=1，但 plan 只有 1 条替换（去重）
+    // list 只调一次，filter 为两类 listFilter 合并数组。
+    expect(listMock).toHaveBeenCalledTimes(1)
+    expect(listMock).toHaveBeenCalledWith('F:/g/Bundles2', [
+      'metadata/',
+      'metadata/effects/spells/'
+    ])
+    // 两类都 matched=1，但 plan 只有 1 条替换（去重），提取也只有一次、一条路径。
+    expect(res.categoryStats[0].matched).toBe(1)
+    expect(res.categoryStats[1].matched).toBe(1)
     expect(res.plan.replacements).toHaveLength(1)
     expect(res.totalReplacements).toBe(1)
+    expect(extractMappedMock).toHaveBeenCalledTimes(1)
+    expect(extractMappedMock.mock.calls[0][2]).toEqual([p])
+  })
+
+  it('大类 + 技能合并为一次 list（filter = 各类 listFilter + 技能 dir/），提取聚合为一次', async () => {
+    const pet = 'metadata/particles/fireball/a.pet'
+    const skillAo = 'metadata/effects/spells/arc/b.ao'
+    vfs[pet] = encodeUtf16Bom('particle data')
+    vfs[skillAo] = encodeUtf16Bom('client\n{\n\tParticleEffects\n\t{\n\t\tx=1\n\t}\n}')
+    listMock.mockImplementation(async () => listResult([pet, skillAo]))
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: ['particles'],
+      skillDirs: ['metadata/effects/spells/arc'],
+      workDir
+    })
+
+    expect(listMock).toHaveBeenCalledTimes(1)
+    expect(listMock).toHaveBeenCalledWith('F:/g/Bundles2', [
+      'metadata/particles/',
+      'metadata/effects/spells/arc/'
+    ])
+    // 大类与技能 targets 聚合为一次提取。
+    expect(extractMappedMock).toHaveBeenCalledTimes(1)
+    expect(extractMappedMock.mock.calls[0][2]).toEqual([pet, skillAo])
+    expect(res.categoryStats[0].changed).toBe(1)
+    expect(res.skillStat.changed).toBe(1)
+  })
+
+  it('indexFile 透传 extractMapped（patched 态从备份基线提原始内容）', async () => {
+    const pet = 'metadata/particles/fireball/a.pet'
+    vfs[pet] = encodeUtf16Bom('particle data')
+    listMock.mockImplementation(async () => listResult([pet]))
+
+    await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: ['particles'],
+      skillDirs: [],
+      workDir,
+      indexFile: 'C:/bak/_.index.bin'
+    })
+
+    expect(extractMappedMock.mock.calls[0][3]).toBe('C:/bak/_.index.bin')
+  })
+
+  it('onProgress：变换循环节流推送，最后一定推 done=total', async () => {
+    // 7 个 .pet：step = max(1, min(200, ceil(7/20))) = 1 → 每文件推一次。
+    const paths = Array.from({ length: 7 }, (_, i) => `metadata/particles/x/p${i}.pet`)
+    for (const p of paths) vfs[p] = encodeUtf16Bom(`data ${p}`)
+    listMock.mockImplementation(async () => listResult(paths))
+    const events: [number, number][] = []
+
+    await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: ['particles'],
+      skillDirs: [],
+      workDir,
+      onProgress: (done, total) => events.push([done, total])
+    })
+
+    expect(events.length).toBeGreaterThan(0)
+    // 单调不减，最后一条 done === total === 7。
+    for (let i = 1; i < events.length; i++) {
+      expect(events[i][0]).toBeGreaterThanOrEqual(events[i - 1][0])
+    }
+    expect(events[events.length - 1]).toEqual([7, 7])
+  })
+
+  it('onProgress：空目标也推终态 (0,0) 让 UI 收尾', async () => {
+    listMock.mockImplementation(async () => listResult([]))
+    const events: [number, number][] = []
+    await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: ['particles'],
+      skillDirs: [],
+      workDir,
+      onProgress: (done, total) => events.push([done, total])
+    })
+    expect(events).toEqual([[0, 0]])
   })
 
   it('技能定向：屏蔽某技能目录，按扩展名选变换器；开机场景跳过', async () => {
