@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-12T03:26:18.287Z",
+  "builtAt": "2026-07-12T03:48:44.790Z",
   "bundles2": "(未提供，跳过 fx_skill 重写)",
   "gems": {
     "total": 964,
@@ -140,6 +140,12 @@
     "ok": 445,
     "written": 445,
     "skipped": 0,
+    "grpDist": {
+      "armour": 187,
+      "weapon": 83,
+      "other": 127,
+      "cultivated": 48
+    },
     "failCount": 0,
     "fails": [],
     "fetch": {
@@ -147,8 +153,16 @@
       "fetches": 0,
       "listCacheHits": 3
     },
+    "icons": {
+      "covered": 445,
+      "downloaded": 445,
+      "skipped": 0,
+      "failed": 0,
+      "failSample": []
+    },
     "output": {
-      "unique_detail": "445 行"
+      "unique_detail": "445 行",
+      "fx-assets/unique-icons/": "445 覆盖"
     }
   },
   "validation": {

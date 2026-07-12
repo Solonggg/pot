@@ -223,6 +223,32 @@ export interface UniqueDetail {
 export type UniqueDetails = Record<string, UniqueDetail>
 
 /**
+ * 物品页传奇网格用暗金条目：在 UniqueDetail 基础上带自身 nameEn 键 + 三语显示名 + 分组 + 本地图标 + 三语基底。
+ * 供 ItemsView 传奇分组渲染（图标 + 名称三语回退）与暗金 tooltip（[名, 基底] 头框）。
+ */
+export interface UniqueEntry {
+  /** 英文暗金名（unique_detail 主键）。 */
+  nameEn: string
+  /** 三语显示名（缺省回退英文名）。 */
+  nameCn?: string
+  nameTw?: string
+  /** 物品页分组：weapon/armour/other/cultivated（栽培为单值覆盖分类）。 */
+  grp: string
+  /** 本地图标相对名（fx-assets/unique-icons/…），经 pot-icon://r/ 加载；缺省省略。 */
+  icon?: string
+  /** 基底名（头框第二行）三语。 */
+  base?: string
+  baseCn?: string
+  baseTw?: string
+  en: UniqueTooltip
+  cn?: UniqueTooltip
+  tw?: UniqueTooltip
+}
+
+/** game.db unique_detail 表整表（物品页视角）：带 nameEn/分组/图标的暗金条目数组。 */
+export type UniqueEntries = UniqueEntry[]
+
+/**
  * 单个基础物品详情：poe2db 分类/UI 大组/本地图标 + 三语 tooltip（en 必备，cn/tw 可缺省回退 en）。
  * 三语正文复用宝石 GemTooltip 结构（name + lines；物品不用 headTag，留空即可），
  * lines 逐行 k/s 语义与渲染管线与宝石/暗金一致。字段风格对齐 FxGemDetail。

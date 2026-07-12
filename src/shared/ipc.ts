@@ -55,6 +55,7 @@ export const IPC = {
   gamefilesFxSkills: 'gamefiles:fxSkills',
   gamefilesFxGemDetails: 'gamefiles:fxGemDetails',
   gamefilesItemDetails: 'gamefiles:itemDetails',
+  gamefilesUniqueDetails: 'gamefiles:uniqueDetails',
   gamefilesProgress: 'gamefiles:progress',
   datasyncRun: 'datasync:run',
   datasyncStatus: 'datasync:status',
@@ -101,6 +102,7 @@ import type {
   FxGemDetails,
   FxSkillEntry,
   ItemDetails,
+  UniqueEntries,
   GamePatchResult,
   GamePatchStatus,
   ProgressEvent
@@ -200,6 +202,8 @@ export interface PotApi {
     fxGemDetails(): Promise<FxGemDetails>
     /** 读 game.db item_detail 表（基础物品详情，供物品网格 tooltip 使用） */
     itemDetails(): Promise<ItemDetails>
+    /** 读 game.db unique_detail 表（传奇详情，供物品页传奇分组网格 + 暗金 tooltip 使用） */
+    uniqueDetails(): Promise<UniqueEntries>
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void
   }

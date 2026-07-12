@@ -348,6 +348,13 @@ const en: Record<string, string> = {
   'items.cls.Vault_Keys': 'Vault Keys',
   'items.cls.Relics': 'Relics',
 
+  // —— Unique group (items page) ——
+  'items.group.unique': 'Unique',
+  'items.cls.unique_weapon': 'Unique Weapons',
+  'items.cls.unique_armour': 'Unique Armour',
+  'items.cls.unique_other': 'Unique Other',
+  'items.cls.unique_cultivated': 'Cultivated',
+
   // —— Official patches ——
   'patches.empty': 'No patch data yet.',
   'patches.refreshing': 'Refreshing…',

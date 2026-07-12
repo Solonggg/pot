@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-12T03:26:30.395Z",
+  "builtAt": "2026-07-12T03:49:06.612Z",
   "classes": 50,
   "groups": 9,
   "rows": 2450,
@@ -17,6 +17,17 @@
   "cnJoined": 2450,
   "twJoined": 2450,
   "crossClassDup": 42,
+  "backfill": {
+    "attempted": 67,
+    "filled": 63,
+    "stillEmpty": 4,
+    "failSample": [
+      "Golden_Greaves",
+      "Ring",
+      "Omen_of_Recombination",
+      "Garment"
+    ]
+  },
   "emptyClasses": [
     "Liquid_Emotions",
     "Misc_Map_Items"
@@ -340,8 +351,8 @@
     }
   ],
   "fetch": {
-    "listCacheHits": 147,
-    "listFetches": 0
+    "listCacheHits": 240,
+    "listFetches": 108
   },
   "assets": {
     "iconUrls": 1178,

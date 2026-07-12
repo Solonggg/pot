@@ -14,10 +14,14 @@ export interface BuildDetailsOptions {
 
 export interface BuildDetailsResult {
   details: Record<string, unknown>
+  /** 暗金图标 CDN URL 集合（调用方下载并把 details[*].icon 由 URL 改写为本地文件名）。 */
+  iconUrls: Set<string>
   report: {
     total: number
     ok: number
     skipped: number
+    grpDist: Record<string, number>
+    iconCount: number
     failCount: number
     fails: Array<Record<string, unknown>>
     fetch: { cacheHits: number; fetches: number; listCacheHits: number }

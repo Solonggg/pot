@@ -102,7 +102,7 @@ async function main() {
   })
   const { items, iconUrls, emptyClasses, fetchErrors, perClass, crossClassDup, cnJoined, twJoined } =
     result
-  const { listCacheHits, listFetches } = result
+  const { listCacheHits, listFetches, backfill } = result
   const rowCount = Object.keys(items).length
   console.log(
     `分类页：缓存命中 ${listCacheHits} / 新抓 ${listFetches}；入库物品 ${rowCount} 条`
@@ -198,6 +198,7 @@ async function main() {
     cnJoined,
     twJoined,
     crossClassDup,
+    backfill,
     emptyClasses,
     fetchErrors,
     perClass: perClass.sort((a, b) => b.count - a.count),
@@ -222,6 +223,7 @@ async function main() {
   console.log(`物品总行数: ${written}`)
   console.log(`分组分布: ${JSON.stringify(groupDist)}`)
   console.log(`三语补全: cn ${cnJoined} / tw ${twJoined}（跨类撞键 ${crossClassDup}）`)
+  console.log(`详情补抓: 待补 ${backfill.attempted} / 补全 ${backfill.filled} / 仍空 ${backfill.stillEmpty}`)
   console.log(`空分类: ${emptyClasses.length ? emptyClasses.join(', ') : '无'}`)
   console.log(
     `图标: 唯一 ${iconUrls.size} / 下载 ${dlOk} / 跳过 ${dlSkip} / 失败 ${dlFail.length}；` +

@@ -30,9 +30,11 @@
  * author: wangjie
  */
 import { stripText, toSegs } from '../build-fx-skills/html.mjs'
+import { parseCurrencyPopup } from '../build-fx-skills/parse-currency.mjs'
 
 const LANGS = ['us', 'cn', 'tw']
 const CLASS_URL = (lang, cls) => `https://poe2db.tw/${lang}/${cls}`
+const DETAIL_URL = (lang, slug) => `https://poe2db.tw/${lang}/${slug}`
 
 /**
  * UI 大类分组 → poe2db 分类 slug 列表（组值 group 入库，UI 直接用）。
@@ -197,6 +199,7 @@ export function parseItemPage(html) {
  *   fetchErrors:Array<{cls:string,lang:string,msg:string}>,
  *   perClass:Array<{cls:string,group:string,count:number,label?:string}>,
  *   crossClassDup:number, cnJoined:number, twJoined:number,
+ *   backfill:{attempted:number,filled:number,stillEmpty:number,failSample:string[]},
  *   listCacheHits:number, listFetches:number
  * }>}
  */
@@ -281,6 +284,48 @@ export async function buildItemDetails({ fetchText, pool, onProgress, log = () =
     if (count === 0) emptyClasses.push(cls)
   }
 
+  // 详情补抓：分类列表页卡片对部分物品（钥匙/遗物/试炼币/珠宝/内刻等）只出图标不出正文行，
+  // en.lines 为空。对这些逐个抓三语详情页（/us|cn|tw/<slug>）解析 popup（复用 parseCurrencyPopup，
+  // 兼容 NormalPopup/CurrencyPopup）补全 flavour/hint/mod 行。命中与否均容错，不中止整域。
+  // 通货重名物品即便补到正文，写库时仍走 currency_detail 单源置空（tt 更全），补抓对其无副作用。
+  const backfillSlugs = Object.keys(items).filter((s) => items[s].en.lines.length === 0)
+  const backfill = { attempted: backfillSlugs.length, filled: 0, stillEmpty: 0, failSample: [] }
+  await pool(backfillSlugs, async (slug) => {
+    const per = {}
+    for (const lang of LANGS) {
+      let text
+      try {
+        const r = await fetchText(DETAIL_URL(lang, slug))
+        r.cached ? listCacheHits++ : listFetches++
+        text = r.text
+      } catch (e) {
+        fetchErrors.push({ cls: items[slug].cls, lang, msg: `detail ${slug}: ${e.message}` })
+        continue
+      }
+      const tt = parseCurrencyPopup(text)
+      if (tt && tt.lines.length) per[lang] = tt
+    }
+    if (!per.us) {
+      backfill.stillEmpty++
+      if (backfill.failSample.length < 20) backfill.failSample.push(slug)
+      return
+    }
+    const it = items[slug]
+    it.en.lines = per.us.lines
+    if (per.cn) {
+      if (it.cn) it.cn.lines = per.cn.lines
+      else it.cn = { name: per.cn.name, lines: per.cn.lines }
+    }
+    if (per.tw) {
+      if (it.tw) it.tw.lines = per.tw.lines
+      else it.tw = { name: per.tw.name, lines: per.tw.lines }
+    }
+    backfill.filled++
+  })
+  log(
+    `详情补抓：待补 ${backfill.attempted}，补全 ${backfill.filled}，仍空 ${backfill.stillEmpty}`
+  )
+
   // 素材 URL 集合（仅 icon）
   const iconUrls = new Set()
   for (const slug in items) if (items[slug].icon) iconUrls.add(items[slug].icon)
@@ -299,6 +344,7 @@ export async function buildItemDetails({ fetchText, pool, onProgress, log = () =
     crossClassDup,
     cnJoined,
     twJoined,
+    backfill,
     listCacheHits,
     listFetches
   }

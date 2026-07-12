@@ -50,6 +50,71 @@ export function parseUniqueList(html) {
   return out
 }
 
+/** 卡头文本 → 分组键（英文 us 列表页四卡：武器/护甲/其他/栽培）。命中不到返回 null（忽略该头）。 */
+function grpFromHeader(label) {
+  if (/Cultivated/i.test(label)) return 'cultivated'
+  if (/Weapon/i.test(label)) return 'weapon'
+  if (/Armou?r/i.test(label)) return 'armour'
+  if (/Other/i.test(label)) return 'other'
+  return null
+}
+
+/**
+ * 解析 us 列表页 → [{slug, icon?, grp}]（首现序，slug 唯一）。
+ * 依英文卡头（Weapon/Armour/Other/Cultivated Unique）把图标锚划入四分组。
+ *
+ * 关键事实（2026-07 实测）：poe2db「栽培传奇 /48」卡里的 48 件与武器/护甲/其他三卡完全重叠
+ * （0 件是新 slug）——它们是既有暗金的联盟栽培变体，被同页重复列一次。故四卡 slug 并集仍是 445
+ * 件（非 493）。分组模型取单值：同一 slug 出现在多卡时，取「文档序最后一卡」为准；栽培卡在页面
+ * 最末，故这 48 件 grp 归为 'cultivated'（栽培作为独立机制分类，不再重复挂在其护甲/武器组下）。
+ * icon 取首个非空（各卡同图）。仅用于 us 页（英文头文本稳定）；cn/tw 页仅走 parseUniqueList 补 slug 并集。
+ * @param {string} html us 列表页 HTML
+ * @returns {{slug:string, icon?:string, grp:string}[]}
+ */
+export function parseUniqueListGrouped(html) {
+  // 1) 收集四卡头位置与分组键（按文档序）
+  const headers = []
+  const hdrRe = /card-header">([^<]*?)<\/h5>/g
+  let hm
+  while ((hm = hdrRe.exec(html))) {
+    const grp = grpFromHeader(hm[1])
+    if (grp) headers.push({ pos: hm.index, grp })
+  }
+  headers.sort((a, b) => a.pos - b.pos)
+  /** 给定锚点偏移，取其前最近卡头的分组键（无前置头则 'other' 兜底）。 */
+  const grpAt = (pos) => {
+    let g = 'other'
+    for (const h of headers) {
+      if (h.pos <= pos) g = h.grp
+      else break
+    }
+    return g
+  }
+
+  // 2) 图标锚：<a class="UniqueItems UniqueItem" … href="slug"><img … src="iconURL">。
+  //    按 slug 归并：grp 取最后一卡（栽培卡在末，覆盖生效），icon 取首个非空。
+  const bySlug = new Map()
+  const order = []
+  const re =
+    /<a class="UniqueItems UniqueItem"[^>]*href="([^"]+)"[^>]*>\s*<img[^>]+src="([^"]+)"/g
+  let m
+  while ((m = re.exec(html))) {
+    const slug = m[1].replace(/^\/+/, '').replace(/^(?:us|cn|tw)\//, '')
+    if (!slug) continue
+    const icon = m[2] && /^https?:\/\//.test(m[2]) ? m[2] : undefined
+    const grp = grpAt(m.index)
+    if (!bySlug.has(slug)) {
+      bySlug.set(slug, { slug, icon, grp })
+      order.push(slug)
+    } else {
+      const e = bySlug.get(slug)
+      if (!e.icon && icon) e.icon = icon
+      e.grp = grp // 文档序后卡覆盖（栽培卡在末位）
+    }
+  }
+  return order.map((s) => bySlug.get(s))
+}
+
 // 按文档顺序识别 popup Stats 内各叶子块的组合分词器（与 parse-currency 同套路）。
 const TOKEN_RE = new RegExp(
   [

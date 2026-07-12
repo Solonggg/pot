@@ -40,6 +40,8 @@ export interface BuildItemDetailsResult {
   crossClassDup: number
   cnJoined: number
   twJoined: number
+  /** 详情补抓统计（列表页零行物品逐详情页补 popup）。 */
+  backfill: { attempted: number; filled: number; stillEmpty: number; failSample: string[] }
   listCacheHits: number
   listFetches: number
 }

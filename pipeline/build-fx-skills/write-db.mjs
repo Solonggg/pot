@@ -118,26 +118,40 @@ export function writeCurrencyDetails(db, details) {
   return n
 }
 
-/** 暗金详情表（原 unique-details.json 数据；nameEn → 基底名 + 三语 tooltip JSON）。 */
+/**
+ * 暗金详情表（nameEn → 分组/图标 + 三语名/基底 + 三语 tooltip JSON）。
+ * grp ∈ {weapon,armour,other,cultivated}（物品页传奇分组）；icon 为本地素材文件名（unique-icons/…，缺省 NULL）；
+ * name_cn/name_tw 供物品页三语显示名回退；base_* 供头框第二行三语。
+ */
 export function writeUniqueDetails(db, details) {
   db.exec('DROP TABLE IF EXISTS unique_detail')
   db.exec(`
     CREATE TABLE unique_detail (
       name_en TEXT PRIMARY KEY,
+      name_cn TEXT, name_tw TEXT,    -- 三语显示名（物品页网格 + 头框第一行）
+      grp     TEXT NOT NULL,         -- 物品页分组 weapon/armour/other/cultivated（单值，栽培覆盖）
+      icon    TEXT,                  -- 本地素材文件名（fx-assets/unique-icons/…），缺省 NULL
       base_en TEXT,                  -- us 页基底名（供头框第二行）
+      base_cn TEXT, base_tw TEXT,    -- 三语基底名
       tt_en   TEXT NOT NULL,         -- { lines } JSON（en 必填）
       tt_cn   TEXT, tt_tw TEXT
     ) WITHOUT ROWID
   `)
   const ins = db.prepare(
-    'INSERT OR IGNORE INTO unique_detail (name_en, base_en, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?)'
+    'INSERT OR IGNORE INTO unique_detail (name_en, name_cn, name_tw, grp, icon, base_en, base_cn, base_tw, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
   )
   let n = 0
   db.exec('BEGIN')
   for (const [nameEn, d] of Object.entries(details)) {
     const info = ins.run(
       nameEn,
+      d.nameCn ?? null,
+      d.nameTw ?? null,
+      d.grp ?? 'other',
+      d.icon ?? null,
       d.base ?? null,
+      d.baseCn ?? null,
+      d.baseTw ?? null,
       JSON.stringify(d.en),
       d.cn ? JSON.stringify(d.cn) : null,
       d.tw ? JSON.stringify(d.tw) : null

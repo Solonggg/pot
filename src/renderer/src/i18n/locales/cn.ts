@@ -350,6 +350,13 @@ const cn: Record<string, string> = {
   'items.cls.Vault_Keys': '宝库钥匙',
   'items.cls.Relics': '遗物',
 
+  // —— 传奇分组（物品页） ——
+  'items.group.unique': '传奇',
+  'items.cls.unique_weapon': '传奇武器',
+  'items.cls.unique_armour': '传奇护甲',
+  'items.cls.unique_other': '传奇其他',
+  'items.cls.unique_cultivated': '栽培传奇',
+
   // —— 官方补丁 PatchesView ——
   'patches.empty': '暂无补丁数据。',
   'patches.refreshing': '刷新中…',

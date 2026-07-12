@@ -109,6 +109,9 @@ const DETAIL_TABLES = [
   { name: 'fx_skill', min: 600, jsonCol: null },
   { name: 'fx_gem_detail', min: 500, jsonCol: 'tt_en' }, // 主动+精神 ~407 + 辅助 ~557 → 约 960 行，阈值留余量
   { name: 'currency_detail', min: 674, jsonCol: 'tt_en' }, // 多分类列表页并集（含未切割/血脉宝石）产出 749 行，阈值留 10% 余量
+  // unique_detail：poe2db Unique_item 四卡 slug 并集。栽培卡 48 件与武器/护甲/其他三卡完全重叠（0 新 slug），
+  // 故四卡去重后 = 445 件（页面「/493」把 48 栽培重复计一次）。表按 name_en 主键，全量 = 445 行，
+  // 非 493。阈值取 493×0.8=394 与旧 400 中较大者 400（留抓取残缺容错）。
   { name: 'unique_detail', min: 400, jsonCol: 'tt_en' },
   { name: 'item_detail', min: 1960, jsonCol: null }, // 物品域各分类页并集，实测 2450 行，阈值 = 8 折向下取整；tt_en 可 NULL（通货单源），抽样/JOIN 校验见 4.4
   { name: 'atlas_payload', exact: 1, jsonCol: 'json' }
@@ -222,6 +225,63 @@ if (existing.has('item_detail') && existing.has('currency_detail')) {
   } else fail('item_detail 无 tt_en 非 NULL 行（疑似全部被置空，异常）')
 } else if (existing.has('item_detail')) {
   fail('item_detail 存在但 currency_detail 缺失，无法校验通货单源 JOIN（请先跑 build-fx-skills 管线）')
+}
+
+// 4.5 unique_detail.grp 值域 + 图标覆盖（数据修复批次 2）：
+//   - grp 非空且 ∈ {weapon,armour,other,cultivated}，且四值齐全（栽培分组必须落库）；
+//   - icon 覆盖率 ≥ 95%（poe2db 列表页每件传奇都带图标 CDN，个别下载失败容忍）。
+const UNIQUE_GRPS = ['weapon', 'armour', 'other', 'cultivated']
+const UNIQUE_ICON_MIN = 95
+if (existing.has('unique_detail')) {
+  const ucols = db.prepare('PRAGMA table_info(unique_detail)').all().map((c) => c.name)
+  if (!ucols.includes('grp')) {
+    fail('unique_detail 缺 grp 列（请重跑 build-fx-skills 管线）')
+  } else {
+    const inList = UNIQUE_GRPS.map((g) => `'${g}'`).join(',')
+    const bad = db
+      .prepare(`SELECT COUNT(*) n FROM unique_detail WHERE grp IS NULL OR grp NOT IN (${inList})`)
+      .get().n
+    if (bad === 0) console.log(`[check-data] ✓ unique_detail.grp 全部合法（${UNIQUE_GRPS.join('/')}）`)
+    else fail(`unique_detail.grp 非法值 ${bad} 行（应 ∈ ${UNIQUE_GRPS.join('/')} 且非空）`)
+    // 四分组齐全
+    const present = new Set(db.prepare('SELECT DISTINCT grp FROM unique_detail').all().map((r) => r.grp))
+    for (const g of UNIQUE_GRPS) {
+      if (present.has(g)) console.log(`[check-data] ✓ unique_detail 分组 ${g} 存在`)
+      else fail(`unique_detail 缺分组：${g}`)
+    }
+  }
+  if (!ucols.includes('icon')) {
+    fail('unique_detail 缺 icon 列（请重跑 build-fx-skills 管线）')
+  } else {
+    const row = db.prepare('SELECT COUNT(*) t, SUM(icon IS NOT NULL) c FROM unique_detail').get()
+    const pct = row.t ? (row.c / row.t) * 100 : 0
+    if (pct >= UNIQUE_ICON_MIN) console.log(`[check-data] ✓ unique_detail 图标覆盖率 ${pct.toFixed(1)}% (${row.c}/${row.t}) ≥ ${UNIQUE_ICON_MIN}%`)
+    else fail(`unique_detail 图标覆盖率 ${pct.toFixed(1)}% (${row.c}/${row.t}) 低于阈值 ${UNIQUE_ICON_MIN}%`)
+  }
+}
+
+// 4.6 item_detail 详情补抓效果（数据修复批次 2）：原「详情零行」重灾分类——
+//   Relics / Trial_Coins / Vault_Keys 的 tt_en 非 NULL 行（非通货单源）中 lines 为空占比 < 30%。
+//   poe2db 这些物品的正文（flavour/hint/mod）在逐详情页 popup 里，管线已逐个补抓；补抓后应显著改善。
+const HEAVY_ITEM_CLASSES = ['Relics', 'Trial_Coins', 'Vault_Keys']
+const HEAVY_ZERO_MAX = 30
+if (existing.has('item_detail')) {
+  for (const cls of HEAVY_ITEM_CLASSES) {
+    const row = db
+      .prepare(
+        `SELECT COUNT(*) t,
+                SUM(CASE WHEN json_array_length(json_extract(tt_en,'$.lines'))=0 THEN 1 ELSE 0 END) z
+         FROM item_detail WHERE cls=? AND tt_en IS NOT NULL`
+      )
+      .get(cls)
+    if (!row.t) {
+      console.log(`[check-data] · item_detail ${cls}：无自带详情行（全通货单源或空分类），跳过零行占比校验`)
+      continue
+    }
+    const pct = (row.z / row.t) * 100
+    if (pct < HEAVY_ZERO_MAX) console.log(`[check-data] ✓ item_detail ${cls} 零行占比 ${pct.toFixed(1)}% (${row.z}/${row.t}) < ${HEAVY_ZERO_MAX}%`)
+    else fail(`item_detail ${cls} 零行占比 ${pct.toFixed(1)}% (${row.z}/${row.t}) ≥ ${HEAVY_ZERO_MAX}%（详情补抓未生效？）`)
+  }
 }
 
 // 5. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有碑牌机制词缀非空、statId 回填率

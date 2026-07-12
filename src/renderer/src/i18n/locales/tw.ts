@@ -324,6 +324,13 @@ const tw: Record<string, string> = {
   'items.cls.Pinnacle_Keys': '巔峰鑰匙',
   'items.cls.Vault_Keys': '寶庫鑰匙',
   'items.cls.Relics': '遺物',
+
+  // —— 傳奇分組（物品頁） ——
+  'items.group.unique': '傳奇',
+  'items.cls.unique_weapon': '傳奇武器',
+  'items.cls.unique_armour': '傳奇護甲',
+  'items.cls.unique_other': '傳奇其他',
+  'items.cls.unique_cultivated': '栽培傳奇',
   'patches.empty': '暫無補丁數據。',
   'patches.refreshing': '刷新中…',
   'patches.fetchFromForum': '從官方論壇拉取',

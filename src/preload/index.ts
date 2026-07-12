@@ -82,6 +82,7 @@ const api: PotApi = {
     fxSkills: () => ipcRenderer.invoke(IPC.gamefilesFxSkills),
     fxGemDetails: () => ipcRenderer.invoke(IPC.gamefilesFxGemDetails),
     itemDetails: () => ipcRenderer.invoke(IPC.gamefilesItemDetails),
+    uniqueDetails: () => ipcRenderer.invoke(IPC.gamefilesUniqueDetails),
     onProgress: (cb) => {
       const handler = (_e: unknown, ev: unknown): void => cb(ev as never)
       ipcRenderer.on(IPC.gamefilesProgress, handler)

@@ -1,14 +1,16 @@
 /**
  * 物品库视图：基础物品浏览器——双列「左宽右窄」。
- * 右窄栏为分类树（九大组分节，组内分类条目带计数，单选高亮金色）；左宽列为工具栏（搜索 + 统计）
- * + 物品网格（图标 + 名称，多列自适应）。搜索为空显示选中分类；搜索非空跨全部分类全局搜（三语 name
- * 任一命中），结果按分类分组带金色标题行。悬浮弹出还原游戏内白装 tooltip（ItemTooltip）。
- * 数据源 window.pot.gamefiles.itemDetails()（game.db item_detail 表）。纯浏览，无勾选/收藏。author: wangjie
+ * 右窄栏为分类树（九大组分节 + 传奇分节，组内分类条目带计数，单选高亮金色）；左宽列为工具栏（搜索 + 统计）
+ * + 物品网格（图标 + 名称，多列自适应）。搜索为空显示选中分类；搜索非空跨全部分类 + 传奇全局搜（三语 name
+ * 任一命中），结果按分类分组带金色标题行。悬浮弹出还原游戏内 tooltip：基础物品走白装 ItemTooltip，
+ * 传奇走暗金 UniqueHoverTooltip（复用物价页暗金 tooltip 观感）。
+ * 数据源 window.pot.gamefiles.itemDetails()（item_detail 表）+ uniqueDetails()（unique_detail 表）。纯浏览。author: wangjie
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
-import type { ItemDetail, ItemDetails } from '@shared/gamefiles'
+import type { ItemDetail, ItemDetails, UniqueEntries, UniqueEntry } from '@shared/gamefiles'
 import { ITEM_CLASS_GROUPS, ITEM_GROUP_ORDER } from '@shared/items'
 import { ItemTooltip } from '../components/poe-tooltip/ItemTooltip'
+import { UniqueHoverTooltip, uniqueDisplayName } from '../components/poe-tooltip/UniqueHoverTooltip'
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
@@ -17,8 +19,17 @@ import type { DisplayLang } from '../lexicon/match'
 /** 悬浮显示延时（ms），避免快速划过时闪现（同技能库）。 */
 const HOVER_DELAY = 150
 
-/** 悬浮态：当前展示 tooltip 的物品详情 + 触发卡片矩形。 */
-type HoverState = { detail: ItemDetail; anchor: DOMRect }
+/** 传奇四分组（与 unique_detail.grp 值域一致，栽培为单值覆盖分类）；伪分类键为 `unique_<grp>`。 */
+const UNIQUE_GRPS = ['weapon', 'armour', 'other', 'cultivated'] as const
+/** 传奇伪分类键 → grp（如 'unique_weapon' → 'weapon'）；用于分类树选中与搜索分组标题。 */
+const uniqueClsKey = (grp: string): string => `unique_${grp}`
+/** 判断某分类键是否传奇伪分类。 */
+const isUniqueCls = (cls: string | null): boolean => !!cls && cls.startsWith('unique_')
+
+/** 悬浮态：基础物品或传奇 + 触发卡片矩形。 */
+type HoverState =
+  | { kind: 'item'; detail: ItemDetail; anchor: DOMRect }
+  | { kind: 'unique'; entry: UniqueEntry; anchor: DOMRect }
 
 /** 一条物品：slug + 详情。 */
 type Item = { slug: string; detail: ItemDetail }
@@ -38,6 +49,7 @@ export function ItemsView(): JSX.Element {
   const lang = useAppStore((s) => s.lang)
 
   const [details, setDetails] = useState<ItemDetails>({})
+  const [uniques, setUniques] = useState<UniqueEntries>([])
   const [query, setQuery] = useState('')
   const [selectedCls, setSelectedCls] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
@@ -45,12 +57,14 @@ export function ItemsView(): JSX.Element {
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    // 挂载拉一次物品详情表，缺失或失败均返回空表，不阻塞网格渲染。
-    window.pot.gamefiles.itemDetails().then(setDetails).catch(() => {})
-    // datasync 换库后重拉（items 域同步落 userData/game.db 工作副本，主进程缓存已失效）。
-    const off = window.pot.datasync.onChanged(() => {
+    // 挂载拉一次物品详情表 + 传奇详情表，缺失或失败均返回空，不阻塞网格渲染。
+    const load = (): void => {
       window.pot.gamefiles.itemDetails().then(setDetails).catch(() => {})
-    })
+      window.pot.gamefiles.uniqueDetails().then(setUniques).catch(() => {})
+    }
+    load()
+    // datasync 换库后重拉（items / gamedetails 域同步落 userData/game.db 工作副本，主进程缓存已失效）。
+    const off = window.pot.datasync.onChanged(() => load())
     return off
   }, [])
 
@@ -70,12 +84,25 @@ export function ItemsView(): JSX.Element {
     [details]
   )
 
+  // 传奇全量：同样剔除 [DNT]。
+  const uniqueItems = useMemo<UniqueEntry[]>(
+    () => uniques.filter((u) => !u.nameEn.startsWith('[DNT]')),
+    [uniques]
+  )
+
   // 各分类计数（供分类树条目 + 决定空分类隐藏）。
   const countByCls = useMemo(() => {
     const m = new Map<string, number>()
     for (const { detail } of items) m.set(detail.cls, (m.get(detail.cls) ?? 0) + 1)
     return m
   }, [items])
+
+  // 传奇各分组计数（供传奇分节条目 + 决定空分组隐藏）。
+  const uniqueCountByGrp = useMemo(() => {
+    const m = new Map<string, number>()
+    for (const u of uniqueItems) m.set(u.grp, (m.get(u.grp) ?? 0) + 1)
+    return m
+  }, [uniqueItems])
 
   // 分类树：按 ITEM_GROUP_ORDER 分节，组内仅保留有数据（count>0）的分类；空组自然略过。
   const tree = useMemo(
@@ -87,6 +114,12 @@ export function ItemsView(): JSX.Element {
     [countByCls]
   )
 
+  // 传奇分节：四分组仅保留有数据的。
+  const uniqueTree = useMemo(
+    () => UNIQUE_GRPS.filter((grp) => (uniqueCountByGrp.get(grp) ?? 0) > 0),
+    [uniqueCountByGrp]
+  )
+
   // 默认选中：首个有数据的分类（扁平序，通常 weapon 组 Claws）。数据到位后一次性落定。
   useEffect(() => {
     if (selectedCls != null || items.length === 0) return
@@ -96,27 +129,51 @@ export function ItemsView(): JSX.Element {
 
   const q = query.trim().toLowerCase()
   const searching = q.length > 0
+  const uniqueSel = isUniqueCls(selectedCls)
 
-  /** 三语 name 任一命中查询。 */
+  /** 三语 name 任一命中查询（基础物品）。 */
   const hit = (detail: ItemDetail): boolean =>
     detail.en.name.toLowerCase().includes(q) ||
     (detail.cn?.name ?? '').toLowerCase().includes(q) ||
     (detail.tw?.name ?? '').toLowerCase().includes(q)
 
-  // 搜索池：搜索时为全部条目，否则为选中分类条目（供统计 total）。
+  /** 三语 name 任一命中查询（传奇）。 */
+  const hitUnique = (u: UniqueEntry): boolean =>
+    u.nameEn.toLowerCase().includes(q) ||
+    (u.nameCn ?? '').toLowerCase().includes(q) ||
+    (u.nameTw ?? '').toLowerCase().includes(q)
+
+  // 基础物品搜索池：搜索时为全部，否则为选中分类（传奇分类选中时基础物品池为空）。
   const pool = useMemo(
-    () => (searching ? items : items.filter(({ detail }) => detail.cls === selectedCls)),
-    [items, searching, selectedCls]
+    () =>
+      searching
+        ? items
+        : uniqueSel
+          ? []
+          : items.filter(({ detail }) => detail.cls === selectedCls),
+    [items, searching, uniqueSel, selectedCls]
   )
 
-  // 命中集：搜索时过滤，否则即选中分类全量。按当前语言显示名 localeCompare 排序。
+  // 基础物品命中集：搜索时过滤，否则即选中分类全量。按当前语言显示名 localeCompare 排序。
   const filtered = useMemo(() => {
     const list = searching ? pool.filter(({ detail }) => hit(detail)) : pool
     return [...list].sort((a, b) => itemName(a.detail, lang).localeCompare(itemName(b.detail, lang)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pool, searching, q, lang])
 
-  // 搜索结果按分类分组（扁平分类序，空组略过），供网格分组标题渲染；非搜索态为单组无标题。
+  // 传奇命中集：搜索时全量过滤，否则选中传奇分组（非传奇分类时为空）。
+  const uniqueFiltered = useMemo(() => {
+    const grp = uniqueSel ? (selectedCls as string).slice('unique_'.length) : null
+    const list = searching
+      ? uniqueItems.filter(hitUnique)
+      : grp
+        ? uniqueItems.filter((u) => u.grp === grp)
+        : []
+    return [...list].sort((a, b) => uniqueDisplayName(a, lang).localeCompare(uniqueDisplayName(b, lang)))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uniqueItems, searching, uniqueSel, selectedCls, q, lang])
+
+  // 搜索结果按分类分组（基础物品扁平分类序 + 传奇四分组，空组略过），供网格分组标题渲染。
   const groups = useMemo(() => {
     if (!searching) return null
     return FLAT_CLASSES.map((cls) => ({
@@ -125,11 +182,30 @@ export function ItemsView(): JSX.Element {
     })).filter((g) => g.rows.length > 0)
   }, [searching, filtered])
 
-  // 进入卡片：延时 HOVER_DELAY 后弹 tooltip（anchor 取卡片矩形）。
-  const onCellEnter = (detail: ItemDetail, el: HTMLElement): void => {
+  const uniqueGroups = useMemo(() => {
+    if (!searching) return null
+    return UNIQUE_GRPS.map((grp) => ({
+      grp,
+      rows: uniqueFiltered.filter((u) => u.grp === grp)
+    })).filter((g) => g.rows.length > 0)
+  }, [searching, uniqueFiltered])
+
+  // 统计总数（非搜索态区分基础物品池 / 传奇池）与命中数。
+  const shownCount = searching ? filtered.length + uniqueFiltered.length : uniqueSel ? uniqueFiltered.length : filtered.length
+  const totalCount = searching ? items.length + uniqueItems.length : uniqueSel ? uniqueFiltered.length : pool.length
+
+  // 进入基础物品卡：延时 HOVER_DELAY 后弹 ItemTooltip（anchor 取卡片矩形）。
+  const onItemEnter = (detail: ItemDetail, el: HTMLElement): void => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current)
     const rect = el.getBoundingClientRect()
-    hoverTimer.current = setTimeout(() => setHover({ detail, anchor: rect }), HOVER_DELAY)
+    hoverTimer.current = setTimeout(() => setHover({ kind: 'item', detail, anchor: rect }), HOVER_DELAY)
+  }
+
+  // 进入传奇卡：延时后弹 UniqueHoverTooltip。
+  const onUniqueEnter = (entry: UniqueEntry, el: HTMLElement): void => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current)
+    const rect = el.getBoundingClientRect()
+    hoverTimer.current = setTimeout(() => setHover({ kind: 'unique', entry, anchor: rect }), HOVER_DELAY)
   }
 
   // 离开卡片/网格滚动：取消待显示定时器并隐藏（滚动使锚点矩形失效）。
@@ -138,12 +214,12 @@ export function ItemsView(): JSX.Element {
     setHover(null)
   }
 
-  /** 单张物品卡。 */
+  /** 单张基础物品卡。 */
   const cell = ({ slug, detail }: Item): JSX.Element => (
     <div
       className="items-cell"
       key={slug}
-      onMouseEnter={(e) => onCellEnter(detail, e.currentTarget)}
+      onMouseEnter={(e) => onItemEnter(detail, e.currentTarget)}
       onMouseLeave={onCellLeave}
     >
       {detail.icon && (
@@ -152,6 +228,21 @@ export function ItemsView(): JSX.Element {
       <span className="items-name">{itemName(detail, lang)}</span>
     </div>
   )
+
+  /** 单张传奇卡（金色名，与游戏内暗金色一致由 CSS 处理；此处只渲染结构）。 */
+  const uniqueCell = (u: UniqueEntry): JSX.Element => (
+    <div
+      className="items-cell items-cell--unique"
+      key={u.nameEn}
+      onMouseEnter={(e) => onUniqueEnter(u, e.currentTarget)}
+      onMouseLeave={onCellLeave}
+    >
+      {u.icon && <img className="items-icon" src={fxAssetSrc(u.icon)} alt="" loading="lazy" />}
+      <span className="items-name">{uniqueDisplayName(u, lang)}</span>
+    </div>
+  )
+
+  const gridEmpty = shownCount === 0
 
   return (
     <div className="items-layout">
@@ -166,15 +257,16 @@ export function ItemsView(): JSX.Element {
             onChange={(e) => setQuery(e.target.value)}
           />
           <span className="items-stats">
-            {t('items.stats', { shown: filtered.length, total: pool.length })}
+            {t('items.stats', { shown: shownCount, total: totalCount })}
           </span>
         </div>
 
-        {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。搜索态按分类分组（金色标题行），否则单组平铺。 */}
+        {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。搜索态按分类/传奇分组（金色标题行），否则单组平铺。 */}
         <div className="items-grid" onScroll={onCellLeave}>
-          {filtered.length === 0 && <div className="items-empty">{t('items.empty')}</div>}
-          {groups
-            ? groups.map((g) => (
+          {gridEmpty && <div className="items-empty">{t('items.empty')}</div>}
+          {searching ? (
+            <>
+              {groups?.map((g) => (
                 <Fragment key={g.cls}>
                   <div className="items-group-title">
                     {t(`items.cls.${g.cls}`)}
@@ -182,12 +274,26 @@ export function ItemsView(): JSX.Element {
                   </div>
                   {g.rows.map(cell)}
                 </Fragment>
-              ))
-            : filtered.map(cell)}
+              ))}
+              {uniqueGroups?.map((g) => (
+                <Fragment key={`u-${g.grp}`}>
+                  <div className="items-group-title">
+                    {t(`items.cls.${uniqueClsKey(g.grp)}`)}
+                    <span className="items-group-count">{g.rows.length}</span>
+                  </div>
+                  {g.rows.map(uniqueCell)}
+                </Fragment>
+              ))}
+            </>
+          ) : uniqueSel ? (
+            uniqueFiltered.map(uniqueCell)
+          ) : (
+            filtered.map(cell)
+          )}
         </div>
       </div>
 
-      {/* 右窄栏：分类树。九大组各一节，组内分类条目带计数，单选高亮金色。窄栏自身滚动。 */}
+      {/* 右窄栏：分类树。九大组各一节 + 传奇一节，组内分类条目带计数，单选高亮金色。窄栏自身滚动。 */}
       <aside className="items-tree">
         {tree.map((sec) => (
           <div className="items-tree-group" key={sec.group}>
@@ -208,9 +314,36 @@ export function ItemsView(): JSX.Element {
             ))}
           </div>
         ))}
+        {uniqueTree.length > 0 && (
+          <div className="items-tree-group" key="unique">
+            <div className="items-tree-title">{t('items.group.unique')}</div>
+            {uniqueTree.map((grp) => {
+              const cls = uniqueClsKey(grp)
+              return (
+                <button
+                  key={cls}
+                  className="items-tree-item"
+                  aria-pressed={!searching && selectedCls === cls}
+                  onClick={() => {
+                    setSelectedCls(cls)
+                    setQuery('')
+                  }}
+                >
+                  <span className="items-tree-name">{t(`items.cls.${cls}`)}</span>
+                  <span className="items-tree-count">{uniqueCountByGrp.get(grp) ?? 0}</span>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </aside>
 
-      {hover && <ItemTooltip detail={hover.detail} lang={lang} anchor={hover.anchor} />}
+      {hover &&
+        (hover.kind === 'item' ? (
+          <ItemTooltip detail={hover.detail} lang={lang} anchor={hover.anchor} />
+        ) : (
+          <UniqueHoverTooltip entry={hover.entry} lang={lang} anchor={hover.anchor} />
+        ))}
     </div>
   )
 }

@@ -12,6 +12,7 @@
  * author: wangjie
  */
 import { app } from 'electron'
+import { createHash } from 'crypto'
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import { pool } from '../../../pipeline/lib/pool.mjs'
@@ -95,6 +96,31 @@ function assetExists(rel: string): boolean {
   return false
 }
 
+/**
+ * 暗金图标 URL 集合 → "unique-icons/<文件名>" 映射（basename 全小写；同名不同 URL 撞名加 sha1 前 8 位前缀）。
+ * 与 pipeline/build-fx-skills/uniques.mjs mapUniqueIcons 逻辑一致（素材文件名契约零漂移）。
+ */
+function mapUniqueIcons(urls: Iterable<string>): Map<string, string> {
+  const byBn = new Map<string, string[]>()
+  for (const u of urls) {
+    const bn = (u.split('/').pop() ?? '').toLowerCase()
+    if (!byBn.has(bn)) byBn.set(bn, [])
+    byBn.get(bn)!.push(u)
+  }
+  const urlToRel = new Map<string, string>()
+  for (const [bn, us] of byBn) {
+    if (us.length === 1) {
+      urlToRel.set(us[0], `unique-icons/${bn}`)
+    } else {
+      for (const u of us) {
+        const h = createHash('sha1').update(u).digest('hex').slice(0, 8)
+        urlToRel.set(u, `unique-icons/${h}_${bn}`)
+      }
+    }
+  }
+  return urlToRel
+}
+
 /** 校验解析失败率；超阈值或零产出即抛错（整域中止，磁盘副本不变）。 */
 function assertFailRate(label: string, ok: number, failCount: number, attempts: number): void {
   if (ok === 0) throw new Error(`${label}：零产出，疑似 poe2db 结构变化或网络故障，整域中止`)
@@ -154,12 +180,16 @@ export async function runGameDetailsSync(push: (ev: DataSyncProgress) => void): 
   })
   assertFailRate('暗金详情', unique.report.ok, unique.report.failCount, unique.report.total * LANGS3)
 
-  // 4) 素材双根本地化：新宝石图标 / 悬浮底图下载到 userData/fx-assets/{skill-icons,hover-art}
+  // 4) 素材双根本地化：新宝石图标 / 悬浮底图下载到 userData/fx-assets/{skill-icons,hover-art}，
+  //    暗金图标下载到 userData/fx-assets/unique-icons。已存在于任一根的不重复下载。
   push({ domain: 'gamedetails', phase: 'assets' })
   const urlToRel = mapAssetUrls(gem.iconUrls, gem.hoverUrls)
+  const uniqueUrlToRel = mapUniqueIcons(unique.iconUrls as Set<string>)
   const failedUrls = new Set<string>()
-  await pool([...urlToRel.keys()], async (url) => {
-    const rel = urlToRel.get(url) as string
+  const allAssetUrls = [...urlToRel.keys(), ...uniqueUrlToRel.keys()]
+  const relOf = (url: string): string | undefined => urlToRel.get(url) ?? uniqueUrlToRel.get(url)
+  await pool(allAssetUrls, async (url) => {
+    const rel = relOf(url) as string
     if (assetExists(rel)) return // 两根任一已有非空文件即跳过，不重复下载
     const buf = await fetchBinary(url)
     if (!buf) {
@@ -175,7 +205,7 @@ export async function runGameDetailsSync(push: (ev: DataSyncProgress) => void): 
   const localize = (obj: Record<string, unknown>, key: string): void => {
     const url = obj[key] as string | undefined
     if (!url) return
-    const rel = urlToRel.get(url)
+    const rel = relOf(url)
     if (rel && !failedUrls.has(url)) obj[key] = rel
     else delete obj[key]
   }
@@ -183,6 +213,9 @@ export async function runGameDetailsSync(push: (ev: DataSyncProgress) => void): 
     const d = gem.details[id] as Record<string, unknown>
     localize(d, 'icon')
     localize(d, 'hoverBg')
+  }
+  for (const name in unique.details) {
+    localize(unique.details[name] as Record<string, unknown>, 'icon')
   }
 
   // 5) 写库：DROP+重建 fx_gem_detail / currency_detail / unique_detail（fx_skill 不动，保留现有行）

@@ -15,6 +15,7 @@ import type {
   FxGemDetails,
   FxSkillEntry,
   ItemDetails,
+  UniqueEntries,
   GamePatchResult,
   GamePatchStatus,
   ProgressEvent
@@ -56,12 +57,14 @@ function resolveResource(rel: string): string {
 let fxSkillsCache: FxSkillEntry[] | null = null
 let fxGemCache: FxGemDetails | null = null
 let itemCache: ItemDetails | null = null
+let uniqueCache: UniqueEntries | null = null
 
 /** 失效 fx 详情表缓存（运行时数据同步换库后调用）：下次读重新查生效库。 */
 export function invalidateFxCache(): void {
   fxSkillsCache = null
   fxGemCache = null
   itemCache = null
+  uniqueCache = null
 }
 
 /** exec 取首结果集行（无结果=空数组）。 */
@@ -222,6 +225,49 @@ async function readItemDetails(): Promise<ItemDetails> {
   }
 }
 
+/**
+ * 读 game.db unique_detail 表 → UniqueEntries（供物品页传奇分组网格 + 暗金 tooltip）。
+ * 与 readItemDetails 同缓存/容错策略：首查后模块级缓存，开库/查询失败返回空数组。
+ * 旧库无 grp/icon/name_* 列时探测缺列即返回空（待 build-fx-skills 重跑写库后生效）。
+ */
+async function readUniqueEntries(): Promise<UniqueEntries> {
+  if (uniqueCache) return uniqueCache
+  try {
+    const db = await openGameDb()
+    try {
+      const cols = dbRows(db, 'PRAGMA table_info(unique_detail)').map((r) => str(r[1]))
+      if (!cols.includes('grp')) return [] // 旧 schema：待管线重跑
+      const out: UniqueEntries = []
+      for (const r of dbRows(
+        db,
+        `SELECT name_en, name_cn, name_tw, grp, icon, base_en, base_cn, base_tw, tt_en, tt_cn, tt_tw
+         FROM unique_detail`
+      )) {
+        const e: UniqueEntries[number] = {
+          nameEn: str(r[0]),
+          grp: str(r[3]),
+          en: JSON.parse(str(r[8]))
+        }
+        if (r[1] != null) e.nameCn = str(r[1])
+        if (r[2] != null) e.nameTw = str(r[2])
+        if (r[4] != null) e.icon = str(r[4])
+        if (r[5] != null) e.base = str(r[5])
+        if (r[6] != null) e.baseCn = str(r[6])
+        if (r[7] != null) e.baseTw = str(r[7])
+        if (r[9] != null) e.cn = JSON.parse(str(r[9]))
+        if (r[10] != null) e.tw = JSON.parse(str(r[10]))
+        out.push(e)
+      }
+      uniqueCache = out
+      return out
+    } finally {
+      db.close()
+    }
+  } catch {
+    return []
+  }
+}
+
 /** 综合状态：引擎 getStatus + 是否有 gamePath / 备份时间等 UI 附加字段。 */
 async function buildStatus(): Promise<GamePatchStatus> {
   const settings = loadSettings()
@@ -363,6 +409,8 @@ export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesFxGemDetails, (): Promise<FxGemDetails> => readFxGemDetails())
 
   ipcMain.handle(IPC.gamefilesItemDetails, (): Promise<ItemDetails> => readItemDetails())
+
+  ipcMain.handle(IPC.gamefilesUniqueDetails, (): Promise<UniqueEntries> => readUniqueEntries())
 
   ipcMain.handle(
     IPC.gamefilesApply,
