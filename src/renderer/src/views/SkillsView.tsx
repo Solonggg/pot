@@ -1,7 +1,8 @@
 /**
  * 技能库视图：宝石浏览器——多列网格（图标 + 名称）。
- * 三分类互斥标签（技能宝石 / 辅助宝石 / 血脉宝石，对应 fx_gem_detail.kind 的 active/support/lineage，
- * 默认技能宝石，无「全部」）+ 属性（力/敏/智/精神/其他）chip 取交集过滤；
+ * 四分类互斥按钮（技能宝石 / 辅助宝石 / 血脉宝石 / 元技能宝石，对应 fx_gem_detail.kind 的
+ * active/support/lineage/meta，默认技能宝石，无「全部」，分段按钮组醒目切换）+ 属性
+ * （力/敏/智/精神/其他）chip 标签取交集过滤；
  * 网格内再按属性档分组（每组带金色小标题行 + 组内条数）。
  * 悬浮弹出还原游戏内的宝石 tooltip（GemTooltip）。纯浏览，无勾选/收藏。
  * 数据源 window.pot.gamefiles.fxGemDetails()，与特效屏蔽页共用宝石详情表。author: wangjie
@@ -20,8 +21,8 @@ const HOVER_DELAY = 150
 /** 属性过滤：全部 / 力量 / 敏捷 / 智慧 / 精神 / 其他（对应 fx_gem_detail.attr 五档）。 */
 type AttrFilter = 'all' | 'str' | 'dex' | 'int' | 'spirit' | 'none'
 
-/** 类型过滤（三分类互斥，无「全部」）：技能宝石（主动+精神） / 辅助宝石 / 血脉宝石（对应 fx_gem_detail.kind）。 */
-type KindFilter = 'active' | 'support' | 'lineage'
+/** 类型过滤（四分类互斥，无「全部」）：技能宝石（主动+精神） / 辅助宝石 / 血脉宝石 / 元技能宝石（对应 fx_gem_detail.kind）。 */
+type KindFilter = 'active' | 'support' | 'lineage' | 'meta'
 
 /** 属性分组渲染顺序（力/敏/智/精神/其他）；空组不渲染。 */
 const ATTR_GROUP_ORDER: Exclude<AttrFilter, 'all'>[] = ['str', 'dex', 'int', 'spirit', 'none']
@@ -115,7 +116,7 @@ export function SkillsView(): JSX.Element {
   }
 
   const attrChips: AttrFilter[] = ['all', 'str', 'dex', 'int', 'spirit', 'none']
-  const kindChips: KindFilter[] = ['active', 'support', 'lineage']
+  const kindTabs: KindFilter[] = ['active', 'support', 'lineage', 'meta']
 
   return (
     <div className="skills-layout">
@@ -128,11 +129,11 @@ export function SkillsView(): JSX.Element {
           aria-label={t('skills.searchPlaceholder')}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="skills-kind-filters" role="group" aria-label={t('skills.kindAria')}>
-          {kindChips.map((c) => (
+        <div className="skills-kind-tabs" role="group" aria-label={t('skills.kindAria')}>
+          {kindTabs.map((c) => (
             <button
               key={c}
-              className="chip"
+              className="skills-kind-btn"
               aria-pressed={kindFilter === c}
               onClick={() => setKindFilter(c)}
             >

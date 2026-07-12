@@ -145,28 +145,33 @@ if (existing.has('fx_gem_detail')) {
   }
 }
 
-// 4.2 fx_gem_detail.kind 值域校验（辅助/血脉宝石入库）：非空且 ∈ {active,support,lineage}，且 support/lineage 行数各达阈值。
-//     poe2db Support_Gems 页把血脉辅助宝石（Lineage_Supports）混排在普通辅助中，管线据 Lineage_Supports 页剥离为 kind='lineage'。
+// 4.2 fx_gem_detail.kind 值域校验（辅助/血脉/元技能宝石入库）：非空且 ∈ {active,support,lineage,meta}，且 support/lineage/meta 行数各达阈值。
+//     poe2db Support_Gems 页把血脉辅助宝石（Lineage_Supports）混排在普通辅助中，管线据 Lineage_Supports 页剥离为 kind='lineage'；
+//     Skill_Gems 页把元技能宝石（Meta_Skill_Gem，触发/图腾载体等）混排在普通主动中，管线据 Meta_Skill_Gem 页剥离为 kind='meta'。
 //     阈值 = 各类真实行数的 8 折（防抓取残缺入库）；SUPPORT_MIN 对应剥离后普通辅助（实测 480×0.8），
-//     LINEAGE_MIN 对应血脉宝石（实测 76×0.8）。
+//     LINEAGE_MIN 对应血脉宝石（实测 76×0.8），META_MIN 对应元技能宝石（实测 29×0.8）。
 const SUPPORT_MIN = 384
 const LINEAGE_MIN = 60
+const META_MIN = 23
 if (existing.has('fx_gem_detail')) {
   const cols = db.prepare('PRAGMA table_info(fx_gem_detail)').all()
   if (!cols.some((c) => c.name === 'kind')) {
     fail('fx_gem_detail 缺 kind 列（请重跑 build-fx-skills 管线）')
   } else {
     const bad = db
-      .prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind IS NULL OR kind NOT IN ('active','support','lineage')")
+      .prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind IS NULL OR kind NOT IN ('active','support','lineage','meta')")
       .get().n
-    if (bad === 0) console.log('[check-data] ✓ fx_gem_detail.kind 全部合法（active/support/lineage）')
-    else fail(`fx_gem_detail.kind 非法值 ${bad} 行（应 ∈ active/support/lineage 且非空）`)
+    if (bad === 0) console.log('[check-data] ✓ fx_gem_detail.kind 全部合法（active/support/lineage/meta）')
+    else fail(`fx_gem_detail.kind 非法值 ${bad} 行（应 ∈ active/support/lineage/meta 且非空）`)
     const sup = db.prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind='support'").get().n
     if (sup >= SUPPORT_MIN) console.log(`[check-data] ✓ fx_gem_detail 辅助宝石 ${sup} 行 ≥ ${SUPPORT_MIN}`)
     else fail(`fx_gem_detail 辅助宝石行数 ${sup} 低于阈值 ${SUPPORT_MIN}`)
     const lin = db.prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind='lineage'").get().n
     if (lin >= LINEAGE_MIN) console.log(`[check-data] ✓ fx_gem_detail 血脉宝石 ${lin} 行 ≥ ${LINEAGE_MIN}`)
     else fail(`fx_gem_detail 血脉宝石行数 ${lin} 低于阈值 ${LINEAGE_MIN}`)
+    const met = db.prepare("SELECT COUNT(*) n FROM fx_gem_detail WHERE kind='meta'").get().n
+    if (met >= META_MIN) console.log(`[check-data] ✓ fx_gem_detail 元技能宝石 ${met} 行 ≥ ${META_MIN}`)
+    else fail(`fx_gem_detail 元技能宝石行数 ${met} 低于阈值 ${META_MIN}`)
   }
 }
 

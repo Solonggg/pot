@@ -263,6 +263,7 @@ const cn: Record<string, string> = {
   'skills.kind.active': '技能宝石',
   'skills.kind.support': '辅助宝石',
   'skills.kind.lineage': '血脉宝石',
+  'skills.kind.meta': '元技能宝石',
   'skills.empty': '无匹配技能。',
 
   // —— 物品库 ——

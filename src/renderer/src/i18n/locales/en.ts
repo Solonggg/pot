@@ -261,6 +261,7 @@ const en: Record<string, string> = {
   'skills.kind.active': 'Skill Gems',
   'skills.kind.support': 'Support Gems',
   'skills.kind.lineage': 'Lineage Gems',
+  'skills.kind.meta': 'Meta Gems',
   'skills.empty': 'No matching skills.',
 
   // —— Item library ——

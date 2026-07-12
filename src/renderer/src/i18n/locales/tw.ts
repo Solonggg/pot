@@ -239,6 +239,7 @@ const tw: Record<string, string> = {
   'skills.kind.active': '技能寶石',
   'skills.kind.support': '輔助寶石',
   'skills.kind.lineage': '血脈寶石',
+  'skills.kind.meta': '元技能寶石',
   'skills.empty': '無匹配技能。',
 
   // —— 物品庫 ——

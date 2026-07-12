@@ -1,14 +1,15 @@
 {
-  "builtAt": "2026-07-12T01:27:26.439Z",
+  "builtAt": "2026-07-12T02:14:02.106Z",
   "bundles2": "(未提供，跳过 fx_skill 重写)",
   "gems": {
     "total": 964,
     "active": 407,
     "support": 557,
     "withDetails": 963,
-    "withDetailsActive": 407,
+    "withDetailsActive": 378,
     "withDetailsSupport": 480,
     "withDetailsLineage": 76,
+    "withDetailsMeta": 29,
     "tooltipParse": {
       "total": 2892,
       "ok": 2892,

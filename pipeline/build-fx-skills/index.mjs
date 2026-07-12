@@ -523,6 +523,7 @@ async function main() {
       withDetailsActive: kindDist.active || 0,
       withDetailsSupport: kindDist.support || 0,
       withDetailsLineage: kindDist.lineage || 0,
+      withDetailsMeta: kindDist.meta || 0,
       tooltipParse: {
         total: detailTotal,
         ok: detailOk,
@@ -583,7 +584,8 @@ async function main() {
   console.log(
     `宝石: ${gems.length}（主动/精神 ${activeGems.length} + 辅助 ${supportGems.length}；` +
       `含 details ${report.gems.withDetails}：active ${report.gems.withDetailsActive} / ` +
-      `support ${report.gems.withDetailsSupport} / lineage ${report.gems.withDetailsLineage}）`
+      `support ${report.gems.withDetailsSupport} / lineage ${report.gems.withDetailsLineage} / ` +
+      `meta ${report.gems.withDetailsMeta}）`
   )
   console.log(
     `tooltip 解析成功率: ${report.gems.tooltipParse.rate}（${detailOk}/${detailTotal}，失败 ${parseFail.length}）`

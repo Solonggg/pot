@@ -5,7 +5,7 @@
  *
  * 产出 details[gemId] = { icon?, hoverBg?, color?, attr, kind, en, cn?, tw? }，其中 en/cn/tw =
  * { name, lines, headTag? }（GemTooltip 去 hoverBg 后的精简）；attr∈str/dex/int/spirit/none，
- * kind∈active/support/lineage。与 write-db.mjs 的 writeFxGemDetails 入参形状一致（tt_* JSON 由 writer 序列化）。
+ * kind∈active/support/lineage/meta。与 write-db.mjs 的 writeFxGemDetails 入参形状一致（tt_* JSON 由 writer 序列化）。
  * icon/hoverBg 在本模块仍为 CDN URL，素材本地化（下载+改写为文件名）由调用方各自处理（管线→resources，
  * 运行时→userData）。fx_skill 目录匹配不在此（需 sidecar），由管线入口另做。
  * author: wangjie
@@ -20,6 +20,9 @@ const SUPPORT_URL = (lang) => `https://poe2db.tw/${lang}/Support_Gems`
 // 血脉辅助宝石（暗金级专属辅助）列表页——Support_Gems 页把它们混排在普通辅助中，需据此剥离为 kind='lineage'。
 // 该 URL 已被 fx-currency 管线抓过，http.mjs 磁盘缓存命中，近零流量。
 const LINEAGE_URL = 'https://poe2db.tw/us/Lineage_Supports'
+// 元技能宝石（触发/图腾载体等，如 Cast_on_Freeze、Spell_Totem、Blasphemy、Mirage_Archer）列表页——
+// Skill_Gems 页把它们混排在普通主动宝石中，需据此剥离为 kind='meta'。
+const META_URL = 'https://poe2db.tw/us/Meta_Skill_Gem'
 const DETAIL_URL = (lang, raw) => `https://poe2db.tw/${lang}/${raw}`
 
 /** 详情页属性表取值（<td>key</td><td>value</td>）。 */
@@ -36,8 +39,9 @@ const attrOf = (html, key) => html.match(new RegExp(`<td>${key}</td><td>([^<]+)<
  *   iconUrls:Set<string>, hoverUrls:Set<string>,
  *   parseFail:Array<{id:string,lang:string}>,
  *   listCacheHits:number, spiritCached:boolean, supportCacheHits:number,
- *   lineageCached:boolean, detailCacheHits:number, detailFetches:number
- * }>}  lineageCached：Lineage_Supports 页是否磁盘缓存命中（血脉宝石剥离用）
+ *   lineageCached:boolean, metaCached:boolean, detailCacheHits:number, detailFetches:number
+ * }>}  lineageCached：Lineage_Supports 页是否磁盘缓存命中（血脉宝石剥离用）；
+ *      metaCached：Meta_Skill_Gem 页是否磁盘缓存命中（元技能宝石剥离用）
  */
 export async function buildGemDetails({ fetchText, pool, onProgress }) {
   // 1) 三语列表页（Skill_Gems）
@@ -51,7 +55,10 @@ export async function buildGemDetails({ fetchText, pool, onProgress }) {
   // 精神宝石列表页（仅 us）→ 供 attr 判定
   const { text: spiritHtml, cached: spiritCached } = await fetchText(SPIRIT_URL)
   const activeGems = parseGemList({ us: listHtml.us, cn: listHtml.cn, tw: listHtml.tw, spiritHtml })
-  for (const g of activeGems) g.kind = 'active' // 主动技能 + 精神宝石
+  // 元技能宝石列表页（仅 us）→ raw-slug 集合，从 Skill_Gems 主动宝石混排中剥离 kind='meta'，其余仍为 'active'。
+  const { text: metaHtml, cached: metaCached } = await fetchText(META_URL)
+  const metaSlugs = parseSlugSet(metaHtml)
+  for (const g of activeGems) g.kind = metaSlugs.has(g.raw) ? 'meta' : 'active' // 元技能宝石 / 主动技能+精神宝石
 
   // 辅助宝石三语列表页（Support_Gems）→ kind='support'，颜色即属性档
   const supportHtml = {}
@@ -117,9 +124,11 @@ export async function buildGemDetails({ fetchText, pool, onProgress }) {
     if (hoverBg) entry.hoverBg = hoverBg
     if (per.cn) entry.cn = strip(per.cn)
     if (per.tw) entry.tw = strip(per.tw)
-    // id 撞车（主动与辅助/血脉 slug 同名）时主动宝石优先，不被辅助/血脉覆盖。
+    // id 撞车（主动/元技能 与 辅助/血脉 slug 同名）时主动侧（active/meta，来自 Skill_Gems）优先，
+    // 不被辅助侧（support/lineage，来自 Support_Gems）覆盖。
+    const activeSide = (k) => k === 'active' || k === 'meta'
     const prev = details[g.id]
-    if (prev && prev.kind === 'active' && g.kind !== 'active') return tick()
+    if (prev && activeSide(prev.kind) && !activeSide(g.kind)) return tick()
     details[g.id] = entry
     tick()
   })
@@ -142,6 +151,7 @@ export async function buildGemDetails({ fetchText, pool, onProgress }) {
     spiritCached,
     supportCacheHits,
     lineageCached,
+    metaCached,
     detailCacheHits,
     detailFetches
   }

@@ -167,10 +167,11 @@ export interface FxGemDetail {
   attr: 'str' | 'dex' | 'int' | 'spirit' | 'none'
   /**
    * 宝石类别（技能库过滤依据）：active 主动技能/精神宝石 / support 辅助宝石 /
-   * lineage 血脉辅助宝石（poe2db Lineage_Supports 页判定，Support_Gems 页混排需剥离）。
-   * 来源 fx_gem_detail.kind（管线由列表页来源区分：Skill_Gems/Spirit_Gems→active，Support_Gems→support/lineage）。
+   * lineage 血脉辅助宝石（poe2db Lineage_Supports 页判定，Support_Gems 页混排需剥离）/
+   * meta 元技能宝石（触发/图腾载体等，poe2db Meta_Skill_Gem 页判定，Skill_Gems 页混排需剥离）。
+   * 来源 fx_gem_detail.kind（管线由列表页来源区分：Skill_Gems/Spirit_Gems→active/meta，Support_Gems→support/lineage）。
    */
-  kind: 'active' | 'support' | 'lineage'
+  kind: 'active' | 'support' | 'lineage' | 'meta'
   en: GemTooltip
   cn?: GemTooltip
   tw?: GemTooltip
