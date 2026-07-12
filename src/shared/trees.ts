@@ -64,6 +64,22 @@ export interface TreeNode {
   classStartIndex?: number | number[]
   name: TriName
   stats: TriStats
+  /**
+   * 官网 mastery 专精激活特效贴图路径（来源：官网 internal-api activeEffectImage，
+   * 如 Art/2DArt/UIImages/InGame/PassiveMastery/.../MasteryLightningPattern.png）。仅 mastery 节点有。
+   */
+  masteryEffect?: string
+  /** 官网 hideConnection：连线隐藏标志（渲染端据此不画该节点的部分连线）。 */
+  hideConn?: true
+  /** 官网 isMultipleChoiceOption：多选升华选项节点（同一 multipleChoiceParent 下互斥）。 */
+  mco?: true
+  /** 官网 isBlighted：污秽（Blight）节点。 */
+  blighted?: true
+  /**
+   * 官网 unlockConstraint 归一：解锁约束（来源：官网 internal-api unlockConstraint）。
+   * ascendancy 为升华归属；nodes 为需先分配的前置节点键（数字 id 已转字符串）。
+   */
+  unlock?: { ascendancy?: string; nodes?: string[] }
 }
 
 /** 节点组（group.x/y 为组心；orbits 为该组占用的轨道号）。 */
@@ -78,6 +94,24 @@ export interface TreeGroup {
 export interface TreeAscendancy {
   id: string
   name: TriName
+  /**
+   * 官网升华树平移锚点（来源：官网 internal-api offsetX/offsetY，如 Ranger1 (-1153.55,-666)）。
+   * 渲染端据此把升华子树平移到画布对应位置，修「升华树错位」。
+   */
+  offsetX?: number
+  offsetY?: number
+  /** 废弃升华（官方 name===null 或 poe2db en 名含 [DNT，如 Ranger2/Druid3）；渲染端应隐藏。 */
+  unused?: true
+  /**
+   * 官网升华 flavour 文本块（来源：官网 internal-api flavourText 系）。
+   * colour 为不带 # 的 hex 串（如 'cecdff'）原样存；rect 为文本框布局。
+   */
+  flavour?: {
+    text: string
+    colour?: string
+    size?: number
+    rect?: { x: number; y: number; width: number; height: number }
+  }
 }
 
 /** 职业（atlas 树为空数组）。 */
@@ -87,6 +121,12 @@ export interface TreeClass {
   base_dex: number
   base_int: number
   ascendancies: TreeAscendancy[]
+  /**
+   * 官网职业立绘偏移（来源：官网 internal-api image_offset_x/y，如 Ranger (-536,-281.92)）。
+   * 渲染端据此定位职业起点区的立绘。
+   */
+  artOffsetX?: number
+  artOffsetY?: number
 }
 
 /** 布局常量（轨道半径 / 每轨道节点数）。 */

@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-12T05:31:21.106Z",
+  "builtAt": "2026-07-12T09:57:26.118Z",
   "version": "4.5",
   "versionSource": "poe2db 渲染脚本 poe2version（https://cdn.poe2db.tw/js/passive-skill-tree.8480b3564b870fbc.js）",
   "passive": {
@@ -10,7 +10,16 @@
     "cnStatsCoverage": 4517,
     "withStats": 4517,
     "cnMiss": 0,
-    "twMiss": 0
+    "twMiss": 0,
+    "officialMerged": true,
+    "xyFromOfficial": 5152,
+    "masteryEffectCoverage": 368,
+    "mcoCoverage": 15,
+    "blightedCoverage": 22,
+    "hideConnCoverage": 12,
+    "unlockCoverage": 200,
+    "ascOffsetCoverage": 25,
+    "ascUnusedCoverage": 14
   },
   "atlas": {
     "nodes": 574,

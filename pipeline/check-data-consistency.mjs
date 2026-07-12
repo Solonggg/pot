@@ -10,7 +10,8 @@
  *   5. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%；
  *   6. 天赋树/异界树（tree_payload 两行）JSON 可解析、passive nodes ≥ 4100 且 classes=12、
  *      atlas nodes ≥ 459、两树全部节点均有数值 x/y、图集清单齐（含 skills/skills-disabled/
- *      mastery-effect-active）、passive iconPath 覆盖 ≥ 4500。
+ *      mastery-effect-active）、passive iconPath 覆盖 ≥ 4500；官网权威合并字段（passive）：
+ *      mastery masteryEffect 覆盖 ≥ 300、带 offsetX/offsetY 升华 ≥ 20（官网实测 25）、unused 升华 ≥ 2、mco 节点 ≥ 10。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
  */
@@ -370,6 +371,41 @@ if (!existing.has('tree_payload')) {
     if (withPath >= TREE_PASSIVE_ICONPATH_MIN) console.log(`[check-data] ✓ tree_payload[${tree}] iconPath 覆盖 ${withPath} ≥ ${TREE_PASSIVE_ICONPATH_MIN}`)
     else fail(`tree_payload[${tree}] iconPath 覆盖 ${withPath} 低于阈值 ${TREE_PASSIVE_ICONPATH_MIN}`)
   }
+  // 官网权威合并（passive）：mastery 专精特效贴图 / mco 多选选项节点 / 升华平移锚点 / 废弃升华。
+  // 阈值取官网实测值的保守下限：masteryEffect 368、mco 15、unused 14（下限 2）。
+  // 升华 offset：官网 internal-api 仅现役 8 职业（Witch/Ranger/Warrior/Sorceress/Huntress/Mercenary/
+  //   Monk/Druid）带升华子树，共 25 条（含 Witch3b、含 name===null 的 Ranger2/Druid3，官方均带 offset）；
+  //   4 个 PoE1 遗留职业（Marauder/Duelist/Shadow/Templar）在官网为空壳、无升华，故 poe2db 那 12 条
+  //   [DNT-UNUSED] 升华无官方 offset（正确不计）。实测 25，阈值取 20 留余量。
+  const TREE_MASTERY_EFFECT_MIN = 300
+  const TREE_MCO_MIN = 10
+  const TREE_ASC_OFFSET_MIN = 20
+  const TREE_ASC_UNUSED_MIN = 2
+  const checkOfficialMerge = (payload) => {
+    let masteryEffect = 0
+    let mco = 0
+    for (const id in payload.nodes) {
+      const n = payload.nodes[id]
+      if (n.masteryEffect) masteryEffect++
+      if (n.mco) mco++
+    }
+    let ascOffset = 0
+    let ascUnused = 0
+    for (const cl of payload.classes || []) {
+      for (const a of cl.ascendancies || []) {
+        if (typeof a.offsetX === 'number' && typeof a.offsetY === 'number') ascOffset++
+        if (a.unused) ascUnused++
+      }
+    }
+    if (masteryEffect >= TREE_MASTERY_EFFECT_MIN) console.log(`[check-data] ✓ tree_payload[passive] mastery masteryEffect 覆盖 ${masteryEffect} ≥ ${TREE_MASTERY_EFFECT_MIN}`)
+    else fail(`tree_payload[passive] mastery masteryEffect 覆盖 ${masteryEffect} 低于阈值 ${TREE_MASTERY_EFFECT_MIN}（官网合并失败？）`)
+    if (mco >= TREE_MCO_MIN) console.log(`[check-data] ✓ tree_payload[passive] mco 节点 ${mco} ≥ ${TREE_MCO_MIN}`)
+    else fail(`tree_payload[passive] mco 节点 ${mco} 低于阈值 ${TREE_MCO_MIN}`)
+    if (ascOffset >= TREE_ASC_OFFSET_MIN) console.log(`[check-data] ✓ tree_payload[passive] 带 offsetX/offsetY 升华 ${ascOffset} ≥ ${TREE_ASC_OFFSET_MIN}`)
+    else fail(`tree_payload[passive] 带 offsetX/offsetY 升华 ${ascOffset} 低于阈值 ${TREE_ASC_OFFSET_MIN}`)
+    if (ascUnused >= TREE_ASC_UNUSED_MIN) console.log(`[check-data] ✓ tree_payload[passive] unused 升华 ${ascUnused} ≥ ${TREE_ASC_UNUSED_MIN}`)
+    else fail(`tree_payload[passive] unused 升华 ${ascUnused} 低于阈值 ${TREE_ASC_UNUSED_MIN}`)
+  }
 
   const passiveP = byTree.passive
   if (passiveP) {
@@ -382,6 +418,7 @@ if (!existing.has('tree_payload')) {
     checkXY('passive', passiveP)
     checkSprites('passive', passiveP)
     checkIconPath('passive', passiveP)
+    checkOfficialMerge(passiveP)
   } else fail('tree_payload 缺 passive 行')
 
   const atlasP = byTree.atlas

@@ -115,6 +115,13 @@ async function main() {
   console.log(
     `atlas: ${stats.atlas.nodes} 节点 / ${stats.atlas.groups} 组；cn 名覆盖 ${stats.atlas.cnNameCoverage}`
   )
+  console.log(
+    `官网合并(passive): ${stats.passive.officialMerged ? '已合并' : '降级 official=null'}；` +
+      `x/y覆盖 ${stats.passive.xyFromOfficial} · masteryEffect ${stats.passive.masteryEffectCoverage} · ` +
+      `mco ${stats.passive.mcoCoverage} · blighted ${stats.passive.blightedCoverage} · ` +
+      `hideConn ${stats.passive.hideConnCoverage} · unlock ${stats.passive.unlockCoverage} · ` +
+      `升华offset ${stats.passive.ascOffsetCoverage} · unused ${stats.passive.ascUnusedCoverage}`
+  )
   if (stats.passive.cnMiss || stats.passive.twMiss || stats.atlas.cnMiss || stats.atlas.twMiss) {
     console.log(
       `  三语键差异：passive cn缺${stats.passive.cnMiss}/tw缺${stats.passive.twMiss}，` +
@@ -236,7 +243,17 @@ async function main() {
       cnStatsCoverage: stats.passive.cnStatsCoverage,
       withStats: stats.passive.withStats,
       cnMiss: stats.passive.cnMiss,
-      twMiss: stats.passive.twMiss
+      twMiss: stats.passive.twMiss,
+      // 官网 internal-api 权威合并统计（official=null 时全为 0/false）
+      officialMerged: stats.passive.officialMerged,
+      xyFromOfficial: stats.passive.xyFromOfficial,
+      masteryEffectCoverage: stats.passive.masteryEffectCoverage,
+      mcoCoverage: stats.passive.mcoCoverage,
+      blightedCoverage: stats.passive.blightedCoverage,
+      hideConnCoverage: stats.passive.hideConnCoverage,
+      unlockCoverage: stats.passive.unlockCoverage,
+      ascOffsetCoverage: stats.passive.ascOffsetCoverage,
+      ascUnusedCoverage: stats.passive.ascUnusedCoverage
     },
     atlas: {
       nodes: stats.atlas.nodes,

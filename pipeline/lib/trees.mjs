@@ -13,6 +13,16 @@
  *   - 三语 name/stats 按节点键（= String(skill)，三语文件键完全一致）对齐合并，cn/tw 缺失则省略、读侧回退 en。
  * icon 在本模块仍为 poe2db CDN URL；素材本地化（下载 + 改写为本地文件名）与 spriteAssets 由调用方处理。
  *
+ * 官网权威合并（2026-07-12 起，仅 passive 树）：poe2db 树格式缺渲染端修「幽灵节点」/「升华树错位」
+ *   所需的若干字段，故 passive 三语抓完后再抓官网 internal-api 端点
+ *   `https://pathofexile2.com/internal-api/content/game-passive-skill-tree`
+ *   （匿名 GET，结构 {context:{data:{nodes,classes,...}}}；节点键与 poe2db 完全一致），
+ *   将其独有字段并入合并结果：节点 x/y 精确坐标（覆盖预计算值）、mastery 专精特效贴图
+ *   activeEffectImage、hideConnection / isMultipleChoiceOption / isBlighted 布尔标志、
+ *   unlockConstraint 解锁约束；职业立绘偏移 image_offset_x/y、升华树平移锚点 offsetX/offsetY、
+ *   升华 flavourText 及废弃升华（官方 name===null 或 poe2db en 名含 [DNT]）。
+ *   官网抓取失败一律优雅降级（official=null，行为回退旧版），不中断构建。atlas 树无对应端点，不合并。
+ *
  * 版本号来源（2026-07-12 实测）：poe2db 树页 HTML 引用 passive-skill-tree.<hash>.js 渲染脚本，
  *   脚本内 `new PassiveSkillTree({poe2version:"4.5",...})` 常量即当前树版本；数据端点
  *   `https://poe2db.tw/data/${target}/${version}/data_${lang}.json?5`（target=passive-skill-tree|atlas-skill-tree）。
@@ -36,6 +46,9 @@ const DEFAULT_VERSION = '4.5'
 const VERSION_CANDIDATES = ['4.5', '4.6', '4.7', '4.8', '4.9', '5.0', '4.4']
 const DATA_URL = (target, version, lang) =>
   `https://poe2db.tw/data/${target}/${version}/data_${lang}.json?5`
+// 官网权威 passive 树端点（匿名 GET，结构 {context:{data:{...}}}）。仅 passive 有此端点，atlas 无（404）。
+const OFFICIAL_PASSIVE_URL =
+  'https://pathofexile2.com/internal-api/content/game-passive-skill-tree'
 
 /**
  * 轨道角度表（抄 poe2db 树渲染 JS getOrbitAngles）：返回 orbit → 弧度角数组。
@@ -122,6 +135,20 @@ function normalizeOut(node) {
   return [...map.values()]
 }
 
+/**
+ * 官网 unlockConstraint 归一：`{ ascendancy?, nodes? }`。nodes 数字 id 转字符串（与节点键同域）。
+ * 两字段皆空则返回 null（不落 entry.unlock）。
+ * @param {{ascendancy?:string, nodes?:number[]}|undefined} uc
+ * @returns {{ascendancy?:string, nodes?:string[]}|null}
+ */
+function normalizeUnlock(uc) {
+  if (!uc || typeof uc !== 'object') return null
+  const out = {}
+  if (uc.ascendancy) out.ascendancy = uc.ascendancy
+  if (Array.isArray(uc.nodes) && uc.nodes.length) out.nodes = uc.nodes.map(String)
+  return out.ascendancy || out.nodes ? out : null
+}
+
 /** 语言化字段收集：仅在存在且非空时附 cn/tw（读侧回退 en）。 */
 function triName(en, cn, tw) {
   const o = { en: en ?? '' }
@@ -137,34 +164,82 @@ function triStats(en, cn, tw) {
 }
 
 /**
- * 三语 classes 合并（atlas 无 classes → 空数组）。丢弃升华 flavourText（passive 里是 [DNT] 占位）。
+ * 三语 classes 合并（atlas 无 classes → 空数组）。official 存在时并入官网权威字段：
+ *   职业按 en 名匹配 → artOffsetX/artOffsetY（立绘偏移 image_offset_x/y）；
+ *   升华按 id 匹配 → offsetX/offsetY（升华树平移锚点）、flavour（flavourText 系）、
+ *   unused（官方 name===null 或 poe2db en 名含 '[DNT'）。官方多出的 id（无 poe2db 对应）忽略。
+ * @param {object} us
+ * @param {object} cn
+ * @param {object} tw
+ * @param {object|null} [official]  官网 {classes:[{name,image_offset_x,image_offset_y,ascendancies:[...]}]}
  */
-function mergeClasses(us, cn, tw) {
+function mergeClasses(us, cn, tw, official = null) {
   const list = us.classes || []
+  // 官网索引：class en 名 → class；ascendancy id → ascendancy（跨全部职业扁平化）。
+  const offClassByName = new Map()
+  const offAscById = new Map()
+  if (official?.classes) {
+    for (const oc of official.classes) {
+      if (oc?.name != null) offClassByName.set(oc.name, oc)
+      for (const oa of oc.ascendancies || []) offAscById.set(oa.id, oa)
+    }
+  }
   return list.map((uc, i) => {
     const cc = cn.classes?.[i]
     const tc = tw.classes?.[i]
-    return {
+    const oc = offClassByName.get(uc.name)
+    const entry = {
       name: triName(uc.name, cc?.name, tc?.name),
       base_str: uc.base_str,
       base_dex: uc.base_dex,
       base_int: uc.base_int,
-      ascendancies: (uc.ascendancies || []).map((ua, j) => ({
-        id: ua.id,
-        name: triName(ua.name, cc?.ascendancies?.[j]?.name, tc?.ascendancies?.[j]?.name)
-      }))
+      ascendancies: (uc.ascendancies || []).map((ua, j) => {
+        const asc = {
+          id: ua.id,
+          name: triName(ua.name, cc?.ascendancies?.[j]?.name, tc?.ascendancies?.[j]?.name)
+        }
+        const oa = offAscById.get(ua.id)
+        if (oa) {
+          if (typeof oa.offsetX === 'number') asc.offsetX = oa.offsetX
+          if (typeof oa.offsetY === 'number') asc.offsetY = oa.offsetY
+          if (oa.flavourText) {
+            const flavour = { text: oa.flavourText }
+            if (oa.flavourTextColour) flavour.colour = oa.flavourTextColour // 原样 hex 串（不带 #）
+            if (typeof oa.flavourTextSize === 'number') flavour.size = oa.flavourTextSize
+            if (oa.flavourTextRect) flavour.rect = oa.flavourTextRect
+            asc.flavour = flavour
+          }
+        }
+        // 废弃升华：官方 name===null，或 poe2db en 名含 [DNT（[DNT-UNUSED] 占位）。
+        if ((oa && oa.name === null) || (typeof ua.name === 'string' && ua.name.includes('[DNT'))) {
+          asc.unused = true
+        }
+        return asc
+      })
     }
+    if (oc) {
+      if (typeof oc.image_offset_x === 'number') entry.artOffsetX = oc.image_offset_x
+      if (typeof oc.image_offset_y === 'number') entry.artOffsetY = oc.image_offset_y
+    }
+    return entry
   })
 }
 
 /**
  * 合并单棵树三语 → TreePayload。三语节点键完全一致（= String(skill)），按 us 键遍历，cn/tw 缺则统计。
+ * official（仅 passive）存在时按同键并入官网权威字段：x/y 精确坐标覆盖预计算值、masteryEffect
+ * （activeEffectImage）、hideConn/mco/blighted 布尔标志、unlock（unlockConstraint 归一）。
+ * @param {object} us
+ * @param {object} cn
+ * @param {object} tw
+ * @param {object|null} [official]  官网 {nodes:{...},classes:[...]}；null 时行为与旧版一致
  * @returns {{payload:object, iconUrls:Set<string>, stats:object}}
  */
-function mergeTree(us, cn, tw) {
+function mergeTree(us, cn, tw, official = null) {
   const { constants } = us
   const orbitAngles = getOrbitAngles(constants.skillsPerOrbit)
   const orbitRadii = constants.orbitRadii
+  const offNodes = official?.nodes ?? null
 
   const iconUrls = new Set()
   const nodes = {}
@@ -173,6 +248,13 @@ function mergeTree(us, cn, tw) {
   let cnNameCov = 0
   let cnStatsCov = 0
   let withStats = 0
+  // 官网合并覆盖计数（写入 stats 供 build 报告）
+  let xyFromOfficial = 0
+  let masteryEffectCov = 0
+  let mcoCov = 0
+  let blightedCov = 0
+  let hideConnCov = 0
+  let unlockCov = 0
 
   for (const key of Object.keys(us.nodes)) {
     const u = us.nodes[key]
@@ -182,7 +264,15 @@ function mergeTree(us, cn, tw) {
     if (!t) twMiss++
 
     const group = us.groups[u.group] || { x: 0, y: 0 }
-    const { x, y } = nodeXY(u, group, orbitAngles, orbitRadii)
+    let { x, y } = nodeXY(u, group, orbitAngles, orbitRadii)
+
+    // 官网权威节点（按同键）：x/y 精确坐标优先覆盖预计算值（Math.round 与现有一致）。
+    const o = offNodes ? offNodes[key] : null
+    if (o && typeof o.x === 'number' && typeof o.y === 'number') {
+      x = Math.round(o.x)
+      y = Math.round(o.y)
+      xyFromOfficial++
+    }
 
     const entry = {
       skill: u.skill,
@@ -193,6 +283,30 @@ function mergeTree(us, cn, tw) {
       y,
       kind: key === 'root' ? 'root' : nodeKind(u),
       out: normalizeOut(u)
+    }
+    // 官网独有字段并入（渲染端修「幽灵节点」/「升华树错位」所需）
+    if (o) {
+      if (o.activeEffectImage) {
+        entry.masteryEffect = o.activeEffectImage
+        masteryEffectCov++
+      }
+      if (o.hideConnection) {
+        entry.hideConn = true
+        hideConnCov++
+      }
+      if (o.isMultipleChoiceOption) {
+        entry.mco = true
+        mcoCov++
+      }
+      if (o.isBlighted) {
+        entry.blighted = true
+        blightedCov++
+      }
+      const unlock = normalizeUnlock(o.unlockConstraint)
+      if (unlock) {
+        entry.unlock = unlock
+        unlockCov++
+      }
     }
     if (u.id) entry.id = u.id
     if (u.icon) {
@@ -217,7 +331,7 @@ function mergeTree(us, cn, tw) {
   }
 
   const payload = {
-    classes: mergeClasses(us, cn, tw),
+    classes: mergeClasses(us, cn, tw, official),
     groups: us.groups,
     nodes,
     constants,
@@ -231,6 +345,16 @@ function mergeTree(us, cn, tw) {
     spriteAssets: null // 由入口填充：图集名 → {json, image} 本地文件名
   }
 
+  // 升华官网字段覆盖统计（供 build 报告）
+  let ascOffset = 0
+  let ascUnused = 0
+  for (const cl of payload.classes) {
+    for (const a of cl.ascendancies || []) {
+      if (typeof a.offsetX === 'number' && typeof a.offsetY === 'number') ascOffset++
+      if (a.unused) ascUnused++
+    }
+  }
+
   const stats = {
     nodes: Object.keys(nodes).length,
     groups: Object.keys(us.groups).length,
@@ -239,7 +363,17 @@ function mergeTree(us, cn, tw) {
     twMiss,
     withStats,
     cnNameCoverage: cnNameCov,
-    cnStatsCoverage: cnStatsCov
+    cnStatsCoverage: cnStatsCov,
+    // 官网权威合并统计（official=null 时全为 0 / false）
+    officialMerged: !!offNodes,
+    xyFromOfficial,
+    masteryEffectCoverage: masteryEffectCov,
+    mcoCoverage: mcoCov,
+    blightedCoverage: blightedCov,
+    hideConnCoverage: hideConnCov,
+    unlockCoverage: unlockCov,
+    ascOffsetCoverage: ascOffset,
+    ascUnusedCoverage: ascUnused
   }
   return { payload, iconUrls, stats }
 }
@@ -325,8 +459,17 @@ export async function buildTrees({ fetchText, onProgress }) {
     tick(`atlas ${lang}`)
   }
 
-  // 3) 合并
-  const passive = mergeTree(passiveRaw.us, passiveRaw.cn, passiveRaw.tw)
+  // 2.5) 官网权威 passive 树（仅 passive；抓取/解析失败一律降级为 null，不中断构建）
+  let official = null
+  try {
+    const { text } = await fetchText(OFFICIAL_PASSIVE_URL)
+    official = JSON.parse(text)?.context?.data ?? null
+  } catch {
+    official = null
+  }
+
+  // 3) 合并（passive 并入官网权威字段；atlas 无对应端点，不合并）
+  const passive = mergeTree(passiveRaw.us, passiveRaw.cn, passiveRaw.tw, official)
   const atlas = mergeTree(atlasRaw.us, atlasRaw.cn, atlasRaw.tw)
 
   // 4) 图标 URL 合集（两树去重；入口下载并回写本地文件名）
