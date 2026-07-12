@@ -78,77 +78,55 @@ describe('deriveT1StatRanges', () => {
 
 describe('wrapGold', () => {
   const { r, g, b } = GOLD_RGB
-  const OPEN = `<rgb(${r},${g},${b})>{`
+  const TAG = `<rgb(${r},${g},${b})>`
+  /** csd 双花括号整句包裹产物：<rgb(...)>{{原文}}，占位符原样留体内。 */
+  const gold = (text: string): string => `${TAG}{{${text}}}`
 
-  /** 剥除所有 <rgb(...)>{...} 标记，还原原文本。 */
-  function stripGold(marked: string): string {
-    return marked.replace(/<rgb\(\d+,\d+,\d+\)>\{([^{}]*)\}/g, '$1')
-  }
-
-  /** 取出所有 <rgb(...)>{...} 标记体，供“体内无花括号”断言。 */
-  function markupBodies(marked: string): string[] {
-    return [...marked.matchAll(/<rgb\(\d+,\d+,\d+\)>\{([^{}]*)\}/g)].map((m) => m[1])
-  }
-
-  it('纯文本整段染色（行为不变）', () => {
-    expect(wrapGold('魔镜', true)).toBe(`${OPEN}魔镜}`)
+  it('纯文本整句双花括号包裹', () => {
+    expect(wrapGold('魔镜', true)).toBe(gold('魔镜'))
   })
   it('降级星标', () => {
     expect(wrapGold('魔镜', false)).toBe('★魔镜')
   })
-  it('中段占位符切段染色：附加{0}至{1}物理傷害', () => {
-    expect(wrapGold('附加{0}至{1}物理傷害', true)).toBe(
-      `${OPEN}附加}{0}${OPEN}至}{1}${OPEN}物理傷害}`
-    )
+  it('含占位符整句包裹，占位符原样留体内：附加{0}至{1}物理傷害', () => {
+    expect(wrapGold('附加{0}至{1}物理傷害', true)).toBe(gold('附加{0}至{1}物理傷害'))
+    // 关键：不切段，不再产出 <rgb(...)>{附加}{0}... 这种把 {附加} 当占位符的坏产物
+    expect(wrapGold('附加{0}至{1}物理傷害', true)).not.toContain('}{0}')
   })
-  it('开头占位符 + 冒号格式：{0:+d}%暴擊率', () => {
-    expect(wrapGold('{0:+d}%暴擊率', true)).toBe(`{0:+d}${OPEN}%暴擊率}`)
+  it('冒号格式占位符原样留体内：{0:+d}%暴擊率', () => {
+    expect(wrapGold('{0:+d}%暴擊率', true)).toBe(gold('{0:+d}%暴擊率'))
   })
-  it('末尾占位符不产出空标记：傷害{0}', () => {
-    expect(wrapGold('傷害{0}', true)).toBe(`${OPEN}傷害}{0}`)
+  it('占位符结尾产出 {0}}} 三连括号（原生样本边界安全）：傷害{0}', () => {
+    expect(wrapGold('傷害{0}', true)).toBe(`${TAG}{{傷害{0}}}`)
+    expect(wrapGold('傷害{0}', true).endsWith('{0}}}')).toBe(true)
   })
-  it('连续占位符不产出空标记：{0}{1}', () => {
-    expect(wrapGold('{0}{1}', true)).toBe('{0}{1}')
+  it('用户报错真实行整句包裹：獲得等同{0}%閃避值的偏斜值', () => {
+    expect(wrapGold('獲得等同{0}%閃避值的偏斜值', true)).toBe(gold('獲得等同{0}%閃避值的偏斜值'))
   })
-  it('纯占位符：{0}', () => {
-    expect(wrapGold('{0}', true)).toBe('{0}')
+  it('无占位符行整句包裹：額外火焰傷害', () => {
+    expect(wrapGold('額外火焰傷害', true)).toBe(gold('額外火焰傷害'))
   })
-  it('空文本不产出空标记', () => {
-    expect(wrapGold('', true)).toBe('')
-  })
-  it('方括号替换 token 保留在标记体内：[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', () => {
+  it('方括号替换 token 原样留体内：[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', () => {
     expect(wrapGold('[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', true)).toBe(
-      `${OPEN}[Attack|攻擊]附加}{0}${OPEN}至}{1}${OPEN}[Fire|火焰]傷害}`
+      gold('[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害')
     )
   })
 
-  it('性质：剥除标记后逐字等于原文本', () => {
+  it('性质：双花括号整句包裹，剥壳后逐字等于原文本', () => {
+    const head = `${TAG}{{`
     for (const text of [
       '魔镜',
       '附加{0}至{1}物理傷害',
       '{0:+d}%暴擊率',
       '傷害{0}',
-      '{0}{1}',
-      '{0}',
-      '',
-      '[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害'
-    ]) {
-      expect(stripGold(wrapGold(text, true))).toBe(text)
-    }
-  })
-  it('性质：每个 rgb 标记体内不含花括号', () => {
-    for (const text of [
-      '附加{0}至{1}物理傷害',
-      '{0:+d}%暴擊率',
-      '傷害{0}',
+      '獲得等同{0}%閃避值的偏斜值',
+      '額外火焰傷害',
       '[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害'
     ]) {
       const marked = wrapGold(text, true)
-      for (const body of markupBodies(marked)) {
-        expect(body).not.toMatch(/[{}]/)
-      }
-      // 不残留空标记
-      expect(marked).not.toContain(`${OPEN}}`)
+      expect(marked.startsWith(head)).toBe(true)
+      expect(marked.endsWith('}}')).toBe(true)
+      expect(marked.slice(head.length, -2)).toBe(text) // 剥壳还原
     }
   })
 })
