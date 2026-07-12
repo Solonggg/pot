@@ -110,7 +110,7 @@ const DETAIL_TABLES = [
   { name: 'fx_gem_detail', min: 500, jsonCol: 'tt_en' }, // 主动+精神 ~407 + 辅助 ~557 → 约 960 行，阈值留余量
   { name: 'currency_detail', min: 674, jsonCol: 'tt_en' }, // 多分类列表页并集（含未切割/血脉宝石）产出 749 行，阈值留 10% 余量
   { name: 'unique_detail', min: 400, jsonCol: 'tt_en' },
-  { name: 'item_detail', min: 1960, jsonCol: 'tt_en' }, // 物品域各分类页「物品」标签页并集，实测 2450 行，阈值 = 8 折向下取整
+  { name: 'item_detail', min: 1960, jsonCol: null }, // 物品域各分类页并集，实测 2450 行，阈值 = 8 折向下取整；tt_en 可 NULL（通货单源），抽样/JOIN 校验见 4.4
   { name: 'atlas_payload', exact: 1, jsonCol: 'json' }
 ]
 for (const t of DETAIL_TABLES) {
@@ -186,6 +186,42 @@ if (existing.has('item_detail')) {
     .get().n
   if (bad === 0) console.log(`[check-data] ✓ item_detail.grp 全部合法（${ITEM_GROUPS.join('/')}）`)
   else fail(`item_detail.grp 非法值 ${bad} 行（应 ∈ ${ITEM_GROUPS.join('/')} 且非空）`)
+}
+
+// 4.4 item_detail 通货详情单源统一校验（数据修复批次 1）：
+//   - name_en 列非空（供与 currency_detail JOIN）；
+//   - tt_en 允许 NULL（通货重名行置空走单源），但 tt_en IS NULL 的行必须能按 name_en 在 currency_detail 命中
+//     （LEFT JOIN 断链数 = 0，否则读侧 COALESCE 后仍无详情）；
+//   - tt_en 非 NULL 抽样 JSON.parse 通过（替代原 DETAIL_TABLES 通用抽样，避开可能命中的 NULL 行）。
+if (existing.has('item_detail') && existing.has('currency_detail')) {
+  const nameNull = db.prepare('SELECT COUNT(*) n FROM item_detail WHERE name_en IS NULL').get().n
+  if (nameNull === 0) console.log('[check-data] ✓ item_detail.name_en 全部非空')
+  else fail(`item_detail.name_en 为空 ${nameNull} 行（应始终写入英文名供单源 JOIN）`)
+
+  const broken = db
+    .prepare(
+      `SELECT COUNT(*) n FROM item_detail i
+       LEFT JOIN currency_detail c ON c.name_en = i.name_en
+       WHERE i.tt_en IS NULL AND c.tt_en IS NULL`
+    )
+    .get().n
+  if (broken === 0) console.log('[check-data] ✓ item_detail 通货单源 JOIN 无断链（tt_en 置空行均命中 currency_detail）')
+  else fail(`item_detail 通货单源 JOIN 断链 ${broken} 行（tt_en 置空但 currency_detail 无对应 name_en）`)
+
+  const blanked = db.prepare('SELECT COUNT(*) n FROM item_detail WHERE tt_en IS NULL').get().n
+  console.log(`[check-data] · item_detail 通货单源置空 ${blanked} 行（读侧 JOIN currency_detail 取全量详情）`)
+
+  const sample = db.prepare('SELECT tt_en j FROM item_detail WHERE tt_en IS NOT NULL LIMIT 1').get()
+  if (sample) {
+    try {
+      JSON.parse(sample.j)
+      console.log('[check-data] ✓ item_detail.tt_en 抽样 JSON.parse 通过（非 NULL 行）')
+    } catch (e) {
+      fail(`item_detail.tt_en 抽样 JSON.parse 失败：${e.message}`)
+    }
+  } else fail('item_detail 无 tt_en 非 NULL 行（疑似全部被置空，异常）')
+} else if (existing.has('item_detail')) {
+  fail('item_detail 存在但 currency_detail 缺失，无法校验通货单源 JOIN（请先跑 build-fx-skills 管线）')
 }
 
 // 5. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有碑牌机制词缀非空、statId 回填率

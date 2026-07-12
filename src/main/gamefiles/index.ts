@@ -164,6 +164,11 @@ async function readFxGemDetails(): Promise<FxGemDetails> {
  * 读 game.db item_detail 表 → ItemDetails（tt_* JSON 反序列化回 GemTooltip 结构；缺文件/表返回空表）。
  * 与 readFxGemDetails 同缓存/容错策略：首查后模块级缓存，开库或查询失败返回空表不阻塞网格渲染。
  * cls/grp 直接取列；icon 缺省省略；tt_cn/tt_tw 为 NULL 时不设 cn/tw（运行时回退 en）。
+ *
+ * 通货详情单源统一：item_detail 与 currency_detail 按 name_en 重名的物品行 tt_* 已在写库时置 NULL，
+ * 本读侧 LEFT JOIN currency_detail 后 COALESCE 取 currency 侧全量详情（逐详情页 hover 抓取，比卡片更全），
+ * 从而物品页与实时物价页的通货 tooltip 是数据库同一行数据。currency_detail 正文形状为 { lines, headTag? }
+ * （无 name），需用 currency 的 name_en/name_cn/name_tw 补出 GemTooltip.name；item_detail 自身 tt 已含 name。
  */
 async function readItemDetails(): Promise<ItemDetails> {
   if (itemCache) return itemCache
@@ -171,16 +176,40 @@ async function readItemDetails(): Promise<ItemDetails> {
     const db = await openGameDb()
     try {
       const out: ItemDetails = {}
-      for (const r of dbRows(db, 'SELECT slug, cls, grp, icon, tt_en, tt_cn, tt_tw FROM item_detail')) {
+      // 组装 currency 侧正文为 GemTooltip：{ lines, headTag? } + 注入 name（名缺省回退英文名）。
+      const fromCurrency = (ttJson: string, name: string): unknown => {
+        const t = JSON.parse(ttJson) as { lines: unknown; headTag?: unknown }
+        const g: Record<string, unknown> = { name, lines: t.lines }
+        if (t.headTag != null) g.headTag = t.headTag
+        return g
+      }
+      for (const r of dbRows(
+        db,
+        `SELECT i.slug, i.cls, i.grp, i.icon, i.name_en,
+                i.tt_en, i.tt_cn, i.tt_tw,
+                c.tt_en, c.tt_cn, c.tt_tw, c.name_cn, c.name_tw
+         FROM item_detail i
+         LEFT JOIN currency_detail c ON c.name_en = i.name_en`
+      )) {
         const slug = str(r[0])
-        const d: ItemDetails[string] = {
-          cls: str(r[1]),
-          grp: str(r[2]),
-          en: JSON.parse(str(r[4]))
+        const nameEn = str(r[4])
+        const cls = str(r[1])
+        const grp = str(r[2])
+        let d: ItemDetails[string]
+        if (r[5] != null) {
+          // 本表有自带详情（普通物品）：直接反序列化，行为不变。
+          d = { cls, grp, en: JSON.parse(str(r[5])) }
+          if (r[6] != null) d.cn = JSON.parse(str(r[6]))
+          if (r[7] != null) d.tw = JSON.parse(str(r[7]))
+        } else if (r[8] != null) {
+          // 通货单源行（tt_* 置空）：从 currency_detail 取全量详情，注入三语显示名。
+          d = { cls, grp, en: fromCurrency(str(r[8]), nameEn) as ItemDetails[string]['en'] }
+          if (r[9] != null) d.cn = fromCurrency(str(r[9]), r[11] != null ? str(r[11]) : nameEn) as ItemDetails[string]['cn']
+          if (r[10] != null) d.tw = fromCurrency(str(r[10]), r[12] != null ? str(r[12]) : nameEn) as ItemDetails[string]['tw']
+        } else {
+          continue // COALESCE 后仍无详情（断链坏数据）：容错跳过，不进结果集。
         }
         if (r[3] != null) d.icon = str(r[3])
-        if (r[5] != null) d.cn = JSON.parse(str(r[5]))
-        if (r[6] != null) d.tw = JSON.parse(str(r[6]))
         out[slug] = d
       }
       itemCache = out

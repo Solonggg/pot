@@ -11,15 +11,22 @@
  * author: wangjie
  */
 
-/** 解码常见 HTML 实体（含数字实体）。 */
+/**
+ * 解码常见 HTML 实体（含数字实体）。
+ * 字面实体大小写不敏感（poe2db 源可能混大小写变体，一并解码，避免字面残留）；数字实体已大小写兼容。
+ * nbsp 容忍缺失分号：poe2db 详情页词缀空行处产出的是 `<div>&nbsp</div>`（无分号，浏览器宽松解析仍当空格），
+ *   实测缓存 312 处均为无分号变体、仅 1 处带分号；`&nbsp;|&nbsp\b` 两式覆盖两种写法，
+ *   `\b` 词边界防吞掉紧随其后的字母（如 `&nbspx` 不误解）。其余实体源数据均带分号，保持要求分号。
+ * 保持既有替换顺序（不重排）。
+ */
 export function decodeEntities(s) {
   return s
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;|&apos;/g, "'")
+    .replace(/&nbsp;|&nbsp\b/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/&#0?39;|&apos;/gi, "'")
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-fA-F]+);/g, (_, n) => String.fromCodePoint(parseInt(n, 16)))
 }

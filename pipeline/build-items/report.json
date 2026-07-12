@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-12T01:53:53.429Z",
+  "builtAt": "2026-07-12T03:26:30.395Z",
   "classes": 50,
   "groups": 9,
   "rows": 2450,
@@ -340,13 +340,13 @@
     }
   ],
   "fetch": {
-    "listCacheHits": 71,
-    "listFetches": 76
+    "listCacheHits": 147,
+    "listFetches": 0
   },
   "assets": {
     "iconUrls": 1178,
-    "downloaded": 1178,
-    "skipped": 0,
+    "downloaded": 0,
+    "skipped": 1178,
     "failed": 0,
     "failSample": [],
     "dir": {
