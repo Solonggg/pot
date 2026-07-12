@@ -13,7 +13,7 @@ import { registerAuthIpc } from './auth'
 import { registerGameIpc } from './game'
 import { registerGameDataIpc, ensureGameData } from './gamedata'
 import { registerHistoryIpc } from './history'
-import { registerGamefilesIpc } from './gamefiles'
+import { registerGamefilesIpc, warmFxCache } from './gamefiles'
 import { registerDataSyncIpc } from './datasync'
 import { registerOverlay } from './overlay'
 import { registerIconScheme, registerIconProtocol } from './icons'
@@ -106,6 +106,8 @@ app.whenReady().then(() => {
   registerGameDataIpc()
   registerHistoryIpc()
   registerGamefilesIpc()
+  // 空闲预热 fx 缓存：用户首开特效屏蔽/技能库前主缓存已就绪，省掉首开两次全量开库
+  warmFxCache()
   registerDataSyncIpc()
   registerOverlay(tradeClient)
   // 启动即预热游戏数据单例（不 await，不阻塞窗口创建）

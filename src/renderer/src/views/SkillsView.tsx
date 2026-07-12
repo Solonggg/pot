@@ -14,6 +14,7 @@ import { GemTooltip } from '../components/poe-tooltip/GemTooltip'
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
+import { getFxGemDetails, peekFxGemDetails } from '../lib/gamedataCache'
 import type { DisplayLang } from '../lexicon/match'
 import { compareNumericName, gemAttrRank, parseGemTier, parseGemTierStrict } from '@shared/itemsort'
 
@@ -52,7 +53,8 @@ export function SkillsView(): JSX.Element {
   const t = useT()
   const lang = useAppStore((s) => s.lang)
 
-  const [gemDetails, setGemDetails] = useState<FxGemDetails>({})
+  // 初始值同步取模块缓存已解析值：缓存命中时首帧即完整网格，消除空白首帧。
+  const [gemDetails, setGemDetails] = useState<FxGemDetails>(() => peekFxGemDetails() ?? {})
   const [query, setQuery] = useState('')
   const [attrFilter, setAttrFilter] = useState<AttrFilter>('all')
   const [kindFilter, setKindFilter] = useState<KindFilter>('active')
@@ -61,8 +63,8 @@ export function SkillsView(): JSX.Element {
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    // 挂载拉一次宝石详情表，缺失或失败均返回空表，不阻塞网格渲染。
-    window.pot.gamefiles.fxGemDetails().then(setGemDetails).catch(() => {})
+    // 走模块级缓存：首挂发 IPC，后续复用；缺失或失败均返回空表，不阻塞网格渲染。
+    getFxGemDetails().then(setGemDetails).catch(() => {})
   }, [])
 
   // 卸载时清掉悬浮定时器。

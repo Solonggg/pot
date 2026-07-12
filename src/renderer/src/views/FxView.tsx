@@ -14,6 +14,7 @@ import { useGamePatch } from './useGamePatch'
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
+import { getFxSkills, getFxGemDetails, peekFxSkills, peekFxGemDetails } from '../lib/gamedataCache'
 
 /** 大类开关顺序（地面特效注明保留致命地板）。 */
 const CATEGORY_KEYS: FxCategoryKey[] = [
@@ -64,18 +65,20 @@ export function FxView({
   const [skillDirs, setSkillDirs] = useState<string[]>(settings.fxSkills ?? [])
   // 用户收藏的技能目录（本地态），初始化自设置，settings 变化时同步。
   const [favs, setFavs] = useState<string[]>(settings.fxFavorites ?? [])
-  const [skills, setSkills] = useState<FxSkillEntry[]>([])
+  // 初始值同步取模块缓存已解析值：缓存命中时首帧即完整网格，消除空白首帧。
+  const [skills, setSkills] = useState<FxSkillEntry[]>(() => peekFxSkills() ?? [])
   const [query, setQuery] = useState('')
   const [filterMode, setFilterMode] = useState<FilterMode>('all')
-  const [gemDetails, setGemDetails] = useState<FxGemDetails>({})
+  const [gemDetails, setGemDetails] = useState<FxGemDetails>(() => peekFxGemDetails() ?? {})
   const [hover, setHover] = useState<HoverState | null>(null)
   // 悬浮延时句柄（卸载时清理，防止定时器回调操作已卸载组件）。
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    window.pot.gamefiles.fxSkills().then(setSkills)
+    // 走模块级缓存：首挂发 IPC，后续复用；命中时 promise 立即 resolve、setState 同引用 React 自动 bail out。
+    getFxSkills().then(setSkills)
     // 后台拉一次宝石详情表，缺失或失败均返回空表，不阻塞网格渲染。
-    window.pot.gamefiles.fxGemDetails().then(setGemDetails)
+    getFxGemDetails().then(setGemDetails)
   }, [])
 
   // 卸载时清掉悬浮定时器。

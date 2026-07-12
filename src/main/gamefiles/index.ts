@@ -67,6 +67,24 @@ export function invalidateFxCache(): void {
   uniqueCache = null
 }
 
+/**
+ * 启动预热 fx 缓存：空闲延时后顺序读一次技能特效表与宝石详情表，把模块级缓存填好，
+ * 用户首开「特效屏蔽」/「技能库」前主缓存已就绪，省掉首开时两次全量开库（22MB → sql.js）。
+ * setTimeout .unref() 不阻塞进程退出；异常吞掉——预热失败不影响功能，下次按需读会再开库。
+ */
+export function warmFxCache(): void {
+  setTimeout(() => {
+    void (async () => {
+      try {
+        await readFxSkills()
+        await readFxGemDetails()
+      } catch {
+        // 预热失败静默：不影响功能，首开时按需读兜底。
+      }
+    })()
+  }, 2500).unref()
+}
+
 /** exec 取首结果集行（无结果=空数组）。 */
 function dbRows(db: SqlJsDatabase, sql: string): SqlValue[][] {
   const r = db.exec(sql)
