@@ -527,7 +527,7 @@ function SystemInfoCard(): JSX.Element {
   )
 }
 
-/** 设置页：四块卡片（游戏 / APP 设置 / 数据同步 / 系统说明），单列卡片流 */
+/** 设置页：双列「左宽右窄」——左列主内容三卡（游戏 / APP 设置 / 数据同步），右窄栏系统说明 */
 export function SettingsView({
   settings,
   onSaveSettings
@@ -537,10 +537,14 @@ export function SettingsView({
 }): JSX.Element {
   return (
     <div className="settings-layout">
-      <GameCard settings={settings} onSaveSettings={onSaveSettings} />
-      <AppSettingsCard settings={settings} onSaveSettings={onSaveSettings} />
-      <DataSyncCard settings={settings} />
-      <SystemInfoCard />
+      <div className="settings-main">
+        <GameCard settings={settings} onSaveSettings={onSaveSettings} />
+        <AppSettingsCard settings={settings} onSaveSettings={onSaveSettings} />
+        <DataSyncCard settings={settings} />
+      </div>
+      <aside className="settings-side">
+        <SystemInfoCard />
+      </aside>
     </div>
   )
 }
