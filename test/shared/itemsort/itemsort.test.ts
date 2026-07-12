@@ -10,11 +10,15 @@ import {
   FLAT_ITEM_CLASSES,
   classRank,
   compareNumericName,
+  parseGemTier,
   parseReqLevel
 } from '@shared/itemsort'
 
 /** 造一条 req 行（各段文本按传入拼装）。 */
 const reqLine = (...segs: string[]): Line => ({ k: 'req', s: segs.map((t) => ({ t })) })
+
+/** 造一条 prop 行（各段文本按传入拼装）。 */
+const propLine = (...segs: string[]): Line => ({ k: 'prop', s: segs.map((t) => ({ t })) })
 
 describe('parseReqLevel', () => {
   it('标准单 seg req 行取 Level', () => {
@@ -41,6 +45,49 @@ describe('parseReqLevel', () => {
 
   it('只取首个 req 行', () => {
     expect(parseReqLevel([reqLine('Requires: Level 5'), reqLine('Requires: Level 99')])).toBe(5)
+  })
+})
+
+describe('parseGemTier', () => {
+  it('prop 行 Tier: 14 → 14', () => {
+    expect(parseGemTier([propLine('Tier: 14')])).toBe(14)
+  })
+
+  it('Tier 行非首行也能找到（先来一行普通 prop）', () => {
+    expect(parseGemTier([propLine('Minion, AoE'), propLine('Tier: 5')])).toBe(5)
+  })
+
+  it('无 Tier 但 req 具体等级（血脉宝石）→ 该等级', () => {
+    expect(parseGemTier([reqLine('Requires: Level 65')])).toBe(65)
+  })
+
+  it('无 Tier 且 req 为区间文本 → MAX_SAFE_INTEGER（区间不可解析，落无键档）', () => {
+    expect(parseGemTier([reqLine('Requires: Level (1–90), (4–157) Int')])).toBe(
+      Number.MAX_SAFE_INTEGER
+    )
+  })
+
+  it('prop 行 Level: (1–20) 不被误认成 Tier → MAX_SAFE_INTEGER', () => {
+    expect(parseGemTier([propLine('Level: (1–20)')])).toBe(Number.MAX_SAFE_INTEGER)
+  })
+
+  it('lines 缺省 → MAX_SAFE_INTEGER', () => {
+    expect(parseGemTier()).toBe(Number.MAX_SAFE_INTEGER)
+    expect(parseGemTier(undefined)).toBe(Number.MAX_SAFE_INTEGER)
+  })
+
+  it('组合小场景：Tier 3 < Tier 14 < 无键，同 Tier 按名', () => {
+    type Gem = { name: string; lines: Line[] }
+    const gems: Gem[] = [
+      { name: 'No Key Skill', lines: [reqLine('Requires: Level (1–90), (4–157) Int')] },
+      { name: 'Zeta Tier3', lines: [propLine('Tier: 3')] },
+      { name: 'Alpha Tier3', lines: [propLine('Tier: 3')] },
+      { name: 'Mid Tier14', lines: [propLine('Tier: 14')] }
+    ]
+    const sorted = [...gems]
+      .sort((a, b) => parseGemTier(a.lines) - parseGemTier(b.lines) || compareNumericName(a.name, b.name))
+      .map((g) => g.name)
+    expect(sorted).toEqual(['Alpha Tier3', 'Zeta Tier3', 'Mid Tier14', 'No Key Skill'])
   })
 })
 

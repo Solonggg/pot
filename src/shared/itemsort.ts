@@ -8,6 +8,9 @@
  * - 名称一律走 numeric 感知比较，修复 Waystone (Tier 2) 排在 (Tier 10) 之后的问题。
  *
  * 需求等级来源：tooltip 的 req 行（k==='req'）文本里的「Level N」。1 级基底与通货/地图类无 req 行，视为 0 级。
+ *
+ * 技能库（SkillsView）组内排序：在各属性分组内按「解锁阶级/需求等级」升序 → 显示名 numeric，
+ * 无解锁键的装备赋予技（Axe Slash、Bow Shot 等武器/装备内建技）排组尾。排序键见 parseGemTier。
  * author: wangjie
  */
 import type { Line } from './gamefiles'
@@ -48,4 +51,28 @@ export function classRank(cls: string | undefined): number {
  */
 export function compareNumericName(a: string, b: string): number {
   return a.localeCompare(b, undefined, { numeric: true })
+}
+
+/**
+ * 宝石排序键：技能库属性分组内按此升序排列，越小越靠前。三级回退——
+ * 1. 首个 k==='prop' 且 join 后文本以「Tier: N」开头的行 → 返回 N（宝石解锁阶级，
+ *    support/active/meta 多数带此键；行首锚定 /^Tier: (\d+)/ 以区分同为 prop 的「Level: (1–20)」等级区间行）；
+ * 2. 否则 parseReqLevel(lines) > 0（血脉宝石 req 为具体「Requires: Level 65」，及少量有具体等级的 active/support）→ 返回该等级；
+ * 3. 否则 Number.MAX_SAFE_INTEGER（既无 Tier 又无可解析等级 = 武器/装备赋予技，排组尾）。
+ *
+ * 注意末档语义与 parseReqLevel 相反：parseReqLevel 缺省取 0（排最前），这里缺省取 MAX（排最后）——
+ * 因为无解锁键的装备赋予技不属于可成长的宝石序列，置尾更贴合玩家浏览预期。
+ * 主动/元技能的 req 行是区间文本「Requires: Level (1–90), ...」，parseReqLevel 的 /Level (\d+)/ 不命中区间返回 0，
+ * 落入第 3 档，正好由 Tier 键接管排序。
+ */
+export function parseGemTier(lines?: Line[]): number {
+  if (lines) {
+    for (const l of lines) {
+      if (l.k !== 'prop' || !l.s) continue
+      const m = l.s.map((seg) => seg.t).join('').match(/^Tier: (\d+)/)
+      if (m) return Number(m[1])
+    }
+  }
+  const req = parseReqLevel(lines)
+  return req > 0 ? req : Number.MAX_SAFE_INTEGER
 }

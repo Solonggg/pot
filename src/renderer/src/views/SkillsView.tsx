@@ -14,6 +14,7 @@ import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
+import { compareNumericName, parseGemTier } from '@shared/itemsort'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
@@ -64,12 +65,17 @@ export function SkillsView(): JSX.Element {
     }
   }, [])
 
-  // 全量条目：剔除 [DNT] 内部测试宝石（poe2db 带出的未发布数据），按当前语言显示名 localeCompare 排序。
+  // 全量条目：剔除 [DNT] 内部测试宝石（poe2db 带出的未发布数据）。
+  // 排序（属性分组内继承此序）：按解锁阶级/需求等级升序 → 显示名 numeric，无解锁键的装备赋予技排组尾。
   const items = useMemo<SkillItem[]>(() => {
     const list = Object.entries(gemDetails)
       .map(([gemId, detail]) => ({ gemId, detail }))
       .filter(({ detail }) => !detail.en.name.startsWith('[DNT]'))
-    return list.sort((a, b) => gemName(a.detail, lang).localeCompare(gemName(b.detail, lang)))
+    return list.sort(
+      (a, b) =>
+        parseGemTier(a.detail.en.lines) - parseGemTier(b.detail.en.lines) ||
+        compareNumericName(gemName(a.detail, lang), gemName(b.detail, lang))
+    )
   }, [gemDetails, lang])
 
   // 当前分类标签下的全部条目（仅按 kind 过滤，供 stats 的 total）。
