@@ -7,7 +7,7 @@
   grid-template-columns: minmax(380px, 520px);
   gap: 14px;
   align-content: start;
-  justify-content: center;
+  justify-content: start;
 }
 /* 特效屏蔽两列布局：左主体（技能网格，宽）+ 右窄栏（大类屏蔽 + 底部状态卡）。
    全应用双列约定：主内容在左（1fr）、控制窄栏在右（固定档），方向保持一致。 */
