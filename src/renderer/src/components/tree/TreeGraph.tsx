@@ -1,15 +1,14 @@
 /**
- * 技能树 / 异界树 SVG 渲染 + 模拟加点 + 视口交互（受控组件，两视图共用）。
- * 分层：背景平铺 → 连线（暗/亮）→ 图标 → 边框帧 → 分配态叠加（帧/金环/可达微亮/搜索描边）。
- * 静态层（背景/连线/图标/未分配帧）随 payload+可见性记忆化，加点仅重算体量很小的叠加层，
- * 5153 节点一次渲染、点击亚毫秒（BFS O(V+E)）。树画布为游戏观感还原区，允许贴近官网原色。
- * 渲染/交互算法照搬 p2db 树渲染器（setDefs/drawLines/nodeClick/shortestPath/removeBrokenHashes）。
+ * 技能树 / 异界树渲染 + 模拟加点 + 视口交互（受控组件，两视图共用）。
+ * 单 <canvas> 底层还原官网观感：背景平铺 → 群组底图 → 职业底图 → 纹理连线（line.json 三态）
+ * → 节点图标（skills / skills-disabled 图集亮/暗态，回退 tree-icons + 灰度）→ 节点框（frame.json 三态）
+ * → 搜索圈。命中测试用最近节点（pickNode），tooltip 走 DOM 层。平移/缩放 rAF 节流重绘，加点/搜索变化重绘。
+ * 加点算法照搬 p2db（shortestPath / removeBrokenHashes / reachableSet），5153 节点点击亚毫秒。
  * author: wangjie
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { TreePayload } from '@shared/trees'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import type { TreePayload, TreeNode } from '@shared/trees'
 import type { DisplayLang } from '../../lexicon/match'
-import { fxAssetSrc } from '../../lib/icon'
 import {
   buildModel,
   baseHashes,
@@ -18,17 +17,17 @@ import {
   shortestPath,
   reachableSet
 } from './model'
+import { triName, triStats, matchesQuery, type SpriteSheet } from './frames'
+import { classBgSlug } from './sprites'
 import {
-  ALL_FRAME_KEYS,
-  frameKey,
-  frameDiameter,
-  ICON_D,
-  RING_D,
-  triName,
-  triStats,
-  matchesQuery,
-  type SpriteSheet
-} from './frames'
+  createImageStore,
+  drawTreeCanvas,
+  pickNode,
+  type CanvasScene,
+  type ImageStore,
+  type Viewport
+} from './canvas'
+import { fxAssetSrc } from '../../lib/icon'
 
 export interface TreeGraphProps {
   payload: TreePayload
@@ -48,19 +47,10 @@ export interface TreeGraphProps {
 /** 缩放范围（山寨 imageZoomLevels 区间外扩，容纳「看全树」到「贴脸」）。 */
 const MIN_K = 0.02
 const MAX_K = 0.6
-/** 背景平铺瓦片边长（树坐标单位）。 */
-const BG_TILE = 900
 
-/** symbol id 安全化（帧键含冒号）。 */
-const symId = (key: string): string => 'trf_' + key.replace(/[^a-z0-9]/gi, '_')
+/** 需加载的官网图集 JSON（帧矩形）清单——canvas 连线/图标/框/群组底图用。 */
+const SHEET_ASSETS = ['frame', 'line', 'skills', 'skills-disabled', 'group-background'] as const
 
-interface Viewport {
-  k: number
-  x: number
-  y: number
-}
-
-/** 悬浮态：节点 id + 屏幕坐标。 */
 interface HoverState {
   id: string
   sx: number
@@ -80,55 +70,39 @@ export function TreeGraph({
   const model = useMemo(() => buildModel(payload), [payload])
   const nodes = payload.nodes
 
-  const [frameSheet, setFrameSheet] = useState<SpriteSheet | null>(null)
-  const [bgSheet, setBgSheet] = useState<SpriteSheet | null>(null)
-
-  const frameImg = payload.spriteAssets?.['frame']?.image
-  const bgImg = payload.spriteAssets?.['background']?.image
-
-  // 拉取需要的雪碧图 JSON（帧矩形 + 背景尺寸）；失败静默（帧退化为无边框）。
+  // ---- 图集 JSON（帧矩形）加载 ----
+  const [sheets, setSheets] = useState<Record<string, SpriteSheet>>({})
   useEffect(() => {
     let alive = true
     const jobs: Promise<void>[] = []
-    const frameJson = payload.spriteAssets?.['frame']?.json
-    const bgJson = payload.spriteAssets?.['background']?.json
-    if (frameJson) {
-      const src = fxAssetSrc(`tree-sprites/${frameJson}`)
-      if (src)
-        jobs.push(
-          fetch(src)
-            .then((r) => r.json())
-            .then((j: SpriteSheet) => {
-              if (alive) setFrameSheet(j)
-            })
-            .catch(() => {})
-        )
+    const acc: Record<string, SpriteSheet> = {}
+    for (const name of SHEET_ASSETS) {
+      const json = payload.spriteAssets?.[name]?.json
+      if (!json) continue
+      const src = fxAssetSrc(`tree-sprites/${json}`)
+      if (!src) continue
+      jobs.push(
+        fetch(src)
+          .then((r) => r.json())
+          .then((j: SpriteSheet) => {
+            acc[name] = j
+          })
+          .catch(() => {})
+      )
     }
-    if (bgJson) {
-      const src = fxAssetSrc(`tree-sprites/${bgJson}`)
-      if (src)
-        jobs.push(
-          fetch(src)
-            .then((r) => r.json())
-            .then((j: SpriteSheet) => {
-              if (alive) setBgSheet(j)
-            })
-            .catch(() => {})
-        )
-    }
-    void Promise.all(jobs)
+    void Promise.all(jobs).then(() => {
+      if (alive) setSheets(acc)
+    })
     return () => {
       alive = false
     }
   }, [payload])
 
-  // 基础常驻集合（职业起点 + 升华起点 / atlas root 邻居）。
+  // ---- 加点算法状态 ----
   const base = useMemo(
     () => baseHashes(model, { tree, classIndex, ascId }),
     [model, tree, classIndex, ascId]
   )
-
-  // 可见性：passive 只显当前升华的升华节点（未选升华则全部隐藏），其余全显；atlas 全显。
   const isVisible = useMemo(() => {
     return (id: string): boolean => {
       const n = nodes[id]
@@ -138,9 +112,7 @@ export function TreeGraph({
       return true
     }
   }, [nodes, tree, ascId])
-
   const visibleIds = useMemo(() => Object.keys(nodes).filter(isVisible), [nodes, isVisible])
-
   const allocated = useMemo(() => {
     const s = new Set(base)
     for (const id of selected) s.add(id)
@@ -155,13 +127,113 @@ export function TreeGraph({
     return out
   }, [query, visibleIds, nodes])
 
+  // 职业起点节点 + 职业底图资产键（passive）。
+  const classStartNode = useMemo<TreeNode | undefined>(() => {
+    if (tree !== 'passive' || classIndex === undefined) return undefined
+    const id = model.classStart.get(classIndex)
+    return id ? nodes[id] : undefined
+  }, [tree, classIndex, model, nodes])
+  const classBgAsset = useMemo<string | undefined>(() => {
+    if (tree !== 'passive' || classIndex === undefined) return undefined
+    const slug = classBgSlug(payload.classes[classIndex]?.name?.en)
+    const asset = `background-${slug}`
+    return payload.spriteAssets?.[asset] ? asset : undefined
+  }, [tree, classIndex, payload])
+
   // ---- 视口 ----
   const wrapRef = useRef<HTMLDivElement>(null)
-  const svgRef = useRef<SVGSVGElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
   const [size, setSize] = useState({ w: 1000, h: 700 })
   const [vp, setVp] = useState<Viewport>({ k: 0.18, x: 0, y: 0 })
   const vpRef = useRef(vp)
   vpRef.current = vp
+  const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
+
+  // ---- canvas 重绘调度（rAF 节流）----
+  const rafRef = useRef<number | undefined>(undefined)
+  const sceneRef = useRef<{ vp: Viewport; size: { w: number; h: number }; scene: CanvasScene } | null>(
+    null
+  )
+  const storeRef = useRef<ImageStore | null>(null)
+
+  const renderCanvas = useCallback((): void => {
+    const cv = canvasRef.current
+    const s = sceneRef.current
+    const store = storeRef.current
+    if (!cv || !s || !store) return
+    const ctx = cv.getContext('2d')
+    if (!ctx) return
+    drawTreeCanvas(ctx, dpr, s.vp, s.size, s.scene, store)
+  }, [dpr])
+
+  const scheduleDraw = useCallback((): void => {
+    if (rafRef.current != null) return
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = undefined
+      renderCanvas()
+    })
+  }, [renderCanvas])
+
+  if (!storeRef.current) storeRef.current = createImageStore(() => scheduleDraw())
+
+  // 每次相关输入变化：刷新 sceneRef 并安排重绘。
+  useEffect(() => {
+    sceneRef.current = {
+      vp,
+      size,
+      scene: {
+        payload,
+        model,
+        tree,
+        allocated,
+        reachable,
+        hits,
+        isVisible,
+        visibleIds,
+        classStartNode,
+        classBgAsset,
+        lineSheet: sheets['line'],
+        skillsSheet: sheets['skills'],
+        disabledSheet: sheets['skills-disabled'],
+        groupBgSheet: sheets['group-background'],
+        frameSheet: sheets['frame']
+      }
+    }
+    scheduleDraw()
+  }, [
+    vp,
+    size,
+    payload,
+    model,
+    tree,
+    allocated,
+    reachable,
+    hits,
+    isVisible,
+    visibleIds,
+    classStartNode,
+    classBgAsset,
+    sheets,
+    scheduleDraw
+  ])
+
+  // canvas 像素尺寸（含 dpr）随容器/dpr 变化。
+  useEffect(() => {
+    const cv = canvasRef.current
+    if (!cv) return
+    cv.width = Math.max(1, Math.round(size.w * dpr))
+    cv.height = Math.max(1, Math.round(size.h * dpr))
+    cv.style.width = size.w + 'px'
+    cv.style.height = size.h + 'px'
+    scheduleDraw()
+  }, [size, dpr, scheduleDraw])
+
+  useEffect(
+    () => () => {
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
+    },
+    []
+  )
 
   // 容器尺寸测量（首帧 + ResizeObserver）。
   useLayoutEffect(() => {
@@ -174,7 +246,7 @@ export function TreeGraph({
     return () => ro.disconnect()
   }, [])
 
-  /** 视口居中到某节点（给定缩放）。 */
+  /** 视口居中到某世界坐标（给定缩放）。 */
   const centerOn = (nx: number, ny: number, k: number): void => {
     const el = wrapRef.current
     const w = el?.clientWidth ?? size.w
@@ -206,7 +278,7 @@ export function TreeGraph({
 
   // 滚轮缩放（以鼠标为中心）；原生监听以便 preventDefault（React onWheel 为被动）。
   useEffect(() => {
-    const el = svgRef.current
+    const el = canvasRef.current
     if (!el) return
     const onWheel = (e: WheelEvent): void => {
       e.preventDefault()
@@ -224,12 +296,12 @@ export function TreeGraph({
     return () => el.removeEventListener('wheel', onWheel)
   }, [])
 
-  // ---- 拖拽平移 + 点击加点（区分：位移超阈值判定为拖拽，否则视作点击）----
+  // ---- 拖拽平移 + 点击加点 ----
   const drag = useRef<{ down: boolean; moved: boolean; px: number; py: number } | null>(null)
 
   const onPointerDown = (e: React.PointerEvent): void => {
     drag.current = { down: true, moved: false, px: e.clientX, py: e.clientY }
-    ;(e.currentTarget as SVGSVGElement).setPointerCapture?.(e.pointerId)
+    ;(e.currentTarget as HTMLCanvasElement).setPointerCapture?.(e.pointerId)
   }
   const onPointerMove = (e: React.PointerEvent): void => {
     const d = drag.current
@@ -246,7 +318,9 @@ export function TreeGraph({
     const d = drag.current
     drag.current = null
     if (!d || d.moved) return
-    const id = (e.target as Element)?.getAttribute?.('data-node-id')
+    const rect = canvasRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const id = pickNode(e.clientX - rect.left, e.clientY - rect.top, vpRef.current, { payload, visibleIds })
     if (id) handleNodeClick(id)
   }
 
@@ -276,200 +350,26 @@ export function TreeGraph({
       if (hover) setHover(null)
       return
     }
-    const id = (e.target as Element)?.getAttribute?.('data-node-id')
+    const rect = canvasRef.current?.getBoundingClientRect()
+    if (!rect) return
+    const id = pickNode(e.clientX - rect.left, e.clientY - rect.top, vpRef.current, { payload, visibleIds })
     if (id && nodes[id]) setHover({ id, sx: e.clientX, sy: e.clientY })
     else if (hover) setHover(null)
   }
-
-  // ---- 静态层（背景/连线/图标/未分配帧），随 payload+可见性记忆化 ----
-  const frameSrc = frameImg ? fxAssetSrc(`tree-sprites/${frameImg}`) : undefined
-  const bgSrc = bgImg ? fxAssetSrc(`tree-sprites/${bgImg}`) : undefined
-
-  const connections = useMemo(() => {
-    const els: JSX.Element[] = []
-    for (const [key, d] of model.edgePath) {
-      const pair = model.edgePair.get(key)
-      if (!pair) continue
-      if (!isVisible(pair[0]) || !isVisible(pair[1])) continue
-      els.push(<path key={key} d={d} className="tconn" />)
-    }
-    return els
-  }, [model, isVisible])
-
-  const icons = useMemo(() => {
-    const els: JSX.Element[] = []
-    for (const id of visibleIds) {
-      const n = nodes[id]
-      const d = ICON_D[n.kind] || 46
-      if (n.icon) {
-        const src = fxAssetSrc(`tree-icons/${n.icon}`)
-        els.push(
-          <image
-            key={id}
-            data-node-id={id}
-            className="tnode-icon"
-            href={src}
-            x={n.x - d / 2}
-            y={n.y - d / 2}
-            width={d}
-            height={d}
-          />
-        )
-      } else {
-        // 无图标节点仍需命中区（透明圆）。
-        els.push(
-          <circle key={id} data-node-id={id} className="tnode-hit" cx={n.x} cy={n.y} r={d / 2} />
-        )
-      }
-    }
-    return els
-  }, [visibleIds, nodes])
-
-  const baseFrames = useMemo(() => {
-    if (!frameSheet) return null
-    const els: JSX.Element[] = []
-    for (const id of visibleIds) {
-      const n = nodes[id]
-      const key = frameKey(n, 'un')
-      if (!key || !frameSheet.frames[key]) continue
-      const d = frameDiameter(n)
-      els.push(
-        <use
-          key={id}
-          href={`#${symId(key)}`}
-          x={n.x - d / 2}
-          y={n.y - d / 2}
-          width={d}
-          height={d}
-        />
-      )
-    }
-    return els
-  }, [visibleIds, nodes, frameSheet])
-
-  // ---- 叠加层（加点态，体量小）----
-  const allocEdges = useMemo(() => {
-    const els: JSX.Element[] = []
-    for (const [key, d] of model.edgePath) {
-      const pair = model.edgePair.get(key)
-      if (!pair) continue
-      if (allocated.has(pair[0]) && allocated.has(pair[1])) {
-        els.push(<path key={key} d={d} className="tconn-on" />)
-      }
-    }
-    return els
-  }, [model, allocated])
-
-  const allocFrames = useMemo(() => {
-    const els: JSX.Element[] = []
-    const emit = (id: string, state: 'alloc' | 'can'): void => {
-      const n = nodes[id]
-      const key = frameKey(n, state)
-      if (key && frameSheet?.frames[key]) {
-        const d = frameDiameter(n)
-        els.push(
-          <use
-            key={`${state}-${id}`}
-            href={`#${symId(key)}`}
-            x={n.x - d / 2}
-            y={n.y - d / 2}
-            width={d}
-            height={d}
-          />
-        )
-      } else {
-        // 无帧类（normal/mastery）用金环 / 微亮环。
-        const r = (RING_D[n.kind] || RING_D.normal) / 2
-        els.push(
-          <circle
-            key={`${state}-${id}`}
-            className={state === 'alloc' ? 'tring-on' : 'tring-can'}
-            cx={n.x}
-            cy={n.y}
-            r={r}
-          />
-        )
-      }
-    }
-    for (const id of reachable) if (isVisible(id)) emit(id, 'can')
-    for (const id of allocated) if (isVisible(id)) emit(id, 'alloc')
-    return els
-  }, [allocated, reachable, nodes, frameSheet, isVisible])
-
-  const searchRings = useMemo(() => {
-    if (!hits.size) return null
-    const els: JSX.Element[] = []
-    for (const id of hits) {
-      const n = nodes[id]
-      const r = (ICON_D[n.kind] || 46) / 2 + 14
-      els.push(<circle key={id} className="tsearch" cx={n.x} cy={n.y} r={r} />)
-    }
-    return els
-  }, [hits, nodes])
-
-  const bgW = payload.max_x - payload.min_x
-  const bgH = payload.max_y - payload.min_y
 
   const hoverNode = hover ? nodes[hover.id] : null
 
   return (
     <div className="tree-graph" ref={wrapRef}>
-      <svg
-        ref={svgRef}
-        className="tree-svg"
-        width="100%"
-        height="100%"
+      <canvas
+        ref={canvasRef}
+        className="tree-canvas"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onMouseMove={onMouseMove}
         onMouseLeave={() => setHover(null)}
-      >
-        <defs>
-          {bgSrc && bgSheet && (
-            <pattern id="treeBg" patternUnits="userSpaceOnUse" width={BG_TILE} height={BG_TILE}>
-              <image href={bgSrc} x={0} y={0} width={BG_TILE} height={BG_TILE} />
-            </pattern>
-          )}
-          {frameSheet &&
-            frameSrc &&
-            ALL_FRAME_KEYS.map((key) => {
-              const f = frameSheet.frames[key]
-              if (!f) return null
-              const { x, y, w, h } = f.frame
-              return (
-                <symbol key={key} id={symId(key)} viewBox={`${x} ${y} ${w} ${h}`}>
-                  <image
-                    href={frameSrc}
-                    x={0}
-                    y={0}
-                    width={frameSheet.meta.size.w}
-                    height={frameSheet.meta.size.h}
-                  />
-                </symbol>
-              )
-            })}
-        </defs>
-        <g transform={`translate(${vp.x} ${vp.y}) scale(${vp.k})`}>
-          {bgSrc && bgSheet && (
-            <rect
-              className="tree-bg"
-              x={payload.min_x}
-              y={payload.min_y}
-              width={bgW}
-              height={bgH}
-              fill="url(#treeBg)"
-            />
-          )}
-          <g className="tree-conn-layer">{connections}</g>
-          <g className="tree-conn-on-layer">{allocEdges}</g>
-          <g className="tree-search-layer">{searchRings}</g>
-          <g className="tree-frame-layer">{baseFrames}</g>
-          <g className="tree-alloc-layer">{allocFrames}</g>
-          <g className="tree-icon-layer">{icons}</g>
-        </g>
-      </svg>
-
+      />
       {hoverNode && (
         <div
           className="tree-tip"

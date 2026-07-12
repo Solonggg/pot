@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-12T02:29:28.230Z",
+  "builtAt": "2026-07-12T05:31:21.106Z",
   "version": "4.5",
   "versionSource": "poe2db 渲染脚本 poe2version（https://cdn.poe2db.tw/js/passive-skill-tree.8480b3564b870fbc.js）",
   "passive": {
@@ -24,15 +24,15 @@
   },
   "icons": {
     "unique": 701,
-    "downloaded": 701,
-    "skipped": 0,
+    "downloaded": 0,
+    "skipped": 701,
     "failed": 0,
     "failSample": []
   },
   "sprites": {
-    "requested": 14,
-    "jsonOk": 14,
-    "imageOk": 14,
+    "requested": 17,
+    "jsonOk": 17,
+    "imageOk": 17,
     "failed": 0,
     "failSample": [],
     "assets": {
@@ -51,6 +51,18 @@
       "line": {
         "json": "line.json",
         "image": "line.webp"
+      },
+      "skills": {
+        "json": "skills.json",
+        "image": "skills.webp"
+      },
+      "skills-disabled": {
+        "json": "skills-disabled.json",
+        "image": "skills-disabled.webp"
+      },
+      "mastery-effect-active": {
+        "json": "mastery-effect-active.json",
+        "image": "mastery-effect-active.webp"
       },
       "jewel": {
         "json": "jewel.json",
@@ -97,6 +109,6 @@
   "output": {
     "game.db#tree_payload": "2 行",
     "fx-assets/tree-icons/": "701 文件 / 2972.1 KB",
-    "fx-assets/tree-sprites/": "28 文件 / 4575.0 KB"
+    "fx-assets/tree-sprites/": "34 文件 / 6074.2 KB"
   }
 }

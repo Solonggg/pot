@@ -28,13 +28,17 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const CAT_ICON = 'tree-icons'
 const CAT_SPRITE = 'tree-sprites'
 
-// 官网 poecdn 渲染图集（与 build-trees/index.mjs 一致）：底图 / 组底 / 头框 / 连线 / 珠宝 / 珠宝半径 + 8 职业底图。
+// 官网 poecdn 渲染图集（与 build-trees/index.mjs 一致）：底图 / 组底 / 头框 / 连线
+// + 技能图集三态（skills / skills-disabled / mastery-effect-active） / 珠宝 / 珠宝半径 + 8 职业底图。
 const SPRITE_BASE = 'https://web.poecdn.com/image/passive-skill/poe2'
 const SPRITE_NAMES = [
   'background',
   'group-background',
   'frame',
   'line',
+  'skills',
+  'skills-disabled',
+  'mastery-effect-active',
   'jewel',
   'jewel-radius',
   'background-witch',

@@ -6,7 +6,15 @@
  */
 import type { TreeNode, TreePayload } from '@shared/trees'
 
-/** 预处理模型：无向邻接 + 职业/升华起点索引 + 连线路径缓存。 */
+/**
+ * 连线几何原语（canvas 纹理连线用）：直线或圆弧。圆弧用 SVG 端点参数（r + sweep，largeArc 恒 0），
+ * 由 geom.tessellateArc 细分为折线点串。edgeOrbit≠0 与同组同轨两类弧统一为此原语。
+ */
+export type EdgeGeom =
+  | { arc: false; ax: number; ay: number; bx: number; by: number }
+  | { arc: true; ax: number; ay: number; bx: number; by: number; r: number; sweep: 0 | 1 }
+
+/** 预处理模型：无向邻接 + 职业/升华起点索引 + 连线几何缓存。 */
 export interface TreeModel {
   payload: TreePayload
   /** 无向邻接（out ∪ 反向 out，去重）。 */
@@ -15,9 +23,9 @@ export interface TreeModel {
   classStart: Map<number, string>
   /** 升华 id（如 'Monk3'）→ 升华起点节点 id。 */
   ascStart: Map<string, string>
-  /** 连线：sortedPairKey → SVG path d（同组同轨弧线 / 直线，照搬 drawLines）。 */
-  edgePath: Map<string, string>
-  /** 连线端点对（用于叠加层判定已选连线）：key → [a,b]。 */
+  /** 连线：sortedPairKey → 几何原语（直线 / 圆弧）。 */
+  edgeGeom: Map<string, EdgeGeom>
+  /** 连线端点对（用于判定连线三态）：key → [a,b]。 */
   edgePair: Map<string, [string, string]>
 }
 
@@ -39,13 +47,18 @@ export function isPassable(n: TreeNode | undefined): boolean {
 }
 
 /**
- * 连线路径（照搬 p2db drawLines 的分支）：
+ * 连线几何（照搬 p2db drawLines 的分支）：
  *  - 同组同轨 → 沿轨道弧线，扫掠方向由 orbitIndex 差决定；
  *  - edge.orbit≠0 且 orbitRadii[abs] 存在 → 弧线，方向由 orbit 正负；
  *  - 否则直线。
- * 跨升华边界 / 目标为专精 / 缺坐标的连线跳过（返回 null）。
+ * 跨升华边界 / 端点为专精 / 缺坐标的连线跳过（返回 null）。
  */
-function buildEdgePath(a: TreeNode, b: TreeNode, edgeOrbit: number, payload: TreePayload): string | null {
+function buildEdgeGeom(
+  a: TreeNode,
+  b: TreeNode,
+  edgeOrbit: number,
+  payload: TreePayload
+): EdgeGeom | null {
   if (a.ascendancy !== b.ascendancy) return null
   if (b.kind === 'mastery' || a.kind === 'mastery') return null
   const { orbitRadii, skillsPerOrbit } = payload.constants
@@ -53,19 +66,19 @@ function buildEdgePath(a: TreeNode, b: TreeNode, edgeOrbit: number, payload: Tre
     const r = orbitRadii[a.orbit]
     const count = skillsPerOrbit[a.orbit]
     if (r && count) {
-      const diff = ((a.orbitIndex - b.orbitIndex + count) % count)
-      const sweep = count / 2 < diff ? 1 : 0
-      return `M ${a.x} ${a.y} A ${r} ${r} 0 0 ${sweep} ${b.x} ${b.y}`
+      const diff = (a.orbitIndex - b.orbitIndex + count) % count
+      const sweep: 0 | 1 = count / 2 < diff ? 1 : 0
+      return { arc: true, ax: a.x, ay: a.y, bx: b.x, by: b.y, r, sweep }
     }
   }
   if (edgeOrbit !== 0) {
     const r = orbitRadii[Math.abs(edgeOrbit)]
     if (r) {
-      const sweep = edgeOrbit > 0 ? 0 : 1
-      return `M ${a.x} ${a.y} A ${r} ${r} 0 0 ${sweep} ${b.x} ${b.y}`
+      const sweep: 0 | 1 = edgeOrbit > 0 ? 0 : 1
+      return { arc: true, ax: a.x, ay: a.y, bx: b.x, by: b.y, r, sweep }
     }
   }
-  return `M ${a.x} ${a.y} L ${b.x} ${b.y}`
+  return { arc: false, ax: a.x, ay: a.y, bx: b.x, by: b.y }
 }
 
 /** 组装模型（一次性，随 payload 记忆化）。 */
@@ -76,7 +89,7 @@ export function buildModel(payload: TreePayload): TreeModel {
     if (!arr) inOut.set(from, (arr = []))
     if (!arr.includes(to)) arr.push(to)
   }
-  const edgePath = new Map<string, string>()
+  const edgeGeom = new Map<string, EdgeGeom>()
   const edgePair = new Map<string, [string, string]>()
 
   for (const [id, node] of Object.entries(payload.nodes)) {
@@ -86,10 +99,10 @@ export function buildModel(payload: TreePayload): TreeModel {
       add(id, tid)
       add(tid, id)
       const key = connectKey(id, tid)
-      if (!edgePath.has(key)) {
-        const d = buildEdgePath(node, payload.nodes[tid], e.orbit, payload)
-        if (d) {
-          edgePath.set(key, d)
+      if (!edgeGeom.has(key)) {
+        const g = buildEdgeGeom(node, payload.nodes[tid], e.orbit, payload)
+        if (g) {
+          edgeGeom.set(key, g)
           edgePair.set(key, [id, tid])
         }
       }
@@ -106,7 +119,7 @@ export function buildModel(payload: TreePayload): TreeModel {
     if (node.kind === 'ascendancyStart' && node.ascendancy) ascStart.set(node.ascendancy, id)
   }
 
-  return { payload, inOut, classStart, ascStart, edgePath, edgePair }
+  return { payload, inOut, classStart, ascStart, edgeGeom, edgePair }
 }
 
 /**

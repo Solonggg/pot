@@ -1,0 +1,7 @@
+.poe2-button-ornate.toggle-filter-button{display:inherit;margin:var(--space-xl) auto 0;font-size:var(--font-size-lg)}
+
+@media(min-width:890px){.poe2-button-ornate.toggle-filter-button{display:none}
+
+.mtx-list__filter.poe-checkbox{display:flex}
+
+.poe2-ticket-form .poe-input{max-width:40rem;margin:0 auto var(--space-lg);width:100%}

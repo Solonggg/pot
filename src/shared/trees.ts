@@ -52,6 +52,12 @@ export interface TreeNode {
   id?: string
   /** 节点图标本地文件名（tree-icons/ 下）。 */
   icon?: string
+  /**
+   * 官网 skills/skills-disabled 图集键的美术路径（形如 Art/2DArt/SkillIcons/passives/Foo.png）。
+   * 渲染端拼 `<类别>Active:` / `<类别>Inactive:` 前缀在图集 frames 里查裁剪区，命中即用图集
+   * 亮/暗态贴图（passive 主树 normal/notable/keystone 覆盖 ~93%），未命中回退 tree-icons 逐图 + 滤镜暗态。
+   */
+  iconPath?: string
   /** 升华归属（如 'Monk3'）；仅升华区节点有此字段。 */
   ascendancy?: string
   /** 职业起点索引（单值或多职业共用起点数组）。 */

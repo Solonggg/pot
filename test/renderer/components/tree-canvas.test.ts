@@ -1,0 +1,185 @@
+/**
+ * canvas 渲染管线单测（canvas.ts）：用 mock 2D ctx + mock 图片仓库驱动 drawTreeCanvas，
+ * 验证世界 transform、纹理连线三态取帧、图标图集亮/暗态裁剪、节点框绘制、命中测试。
+ * author: wangjie
+ */
+import { describe, it, expect } from 'vitest'
+import type { TreePayload } from '@shared/trees'
+import { buildModel } from '../../../src/renderer/src/components/tree/model'
+import type { SpriteSheet } from '../../../src/renderer/src/components/tree/frames'
+import {
+  drawTreeCanvas,
+  pickNode,
+  type CanvasScene,
+  type ImageStore
+} from '../../../src/renderer/src/components/tree/canvas'
+
+/** 记录 drawImage 调用的 mock 2D 上下文。 */
+function mockCtx(): { ctx: CanvasRenderingContext2D; calls: unknown[][] } {
+  const calls: unknown[][] = []
+  const rec =
+    (name: string) =>
+    (...args: unknown[]): void => {
+      calls.push([name, ...args])
+    }
+  const ctx = {
+    setTransform: rec('setTransform'),
+    clearRect: rec('clearRect'),
+    drawImage: rec('drawImage'),
+    save: rec('save'),
+    restore: rec('restore'),
+    translate: rec('translate'),
+    rotate: rec('rotate'),
+    beginPath: rec('beginPath'),
+    arc: rec('arc'),
+    stroke: rec('stroke'),
+    globalAlpha: 1,
+    imageSmoothingQuality: 'low',
+    filter: 'none',
+    strokeStyle: '',
+    lineWidth: 0,
+    shadowColor: '',
+    shadowBlur: 0
+  } as unknown as CanvasRenderingContext2D
+  return { ctx, calls }
+}
+
+/** 任意 URL 均返回同一 fake 图片的仓库（保证 drawImage 分支进入）。 */
+function fakeStore(): ImageStore {
+  const img = { complete: true, naturalWidth: 1 } as unknown as HTMLImageElement
+  return { get: (url) => (url ? img : null) }
+}
+
+const sheet = (keys: string[]): SpriteSheet => ({
+  frames: Object.fromEntries(keys.map((k) => [k, { frame: { x: 0, y: 0, w: 8, h: 8 } }])),
+  meta: { image: 'x.webp', size: { w: 64, h: 64 } }
+})
+
+const PATH_A = 'Art/2DArt/SkillIcons/passives/A.png'
+const PATH_B = 'Art/2DArt/SkillIcons/passives/B.png'
+
+function makePayload(): TreePayload {
+  return {
+    classes: [],
+    groups: { '0': { x: 0, y: 0, orbits: [0], nodes: ['A', 'B'] } },
+    nodes: {
+      A: {
+        skill: 1,
+        group: 0,
+        orbit: 0,
+        orbitIndex: 0,
+        x: 0,
+        y: 0,
+        kind: 'normal',
+        out: [{ id: 'B', orbit: 0 }],
+        icon: 'a.webp',
+        iconPath: PATH_A,
+        name: { en: 'A' },
+        stats: { en: [] }
+      },
+      B: {
+        skill: 2,
+        group: 0,
+        orbit: 0,
+        orbitIndex: 0,
+        x: 200,
+        y: 0,
+        kind: 'normal',
+        out: [],
+        icon: 'b.webp',
+        iconPath: PATH_B,
+        name: { en: 'B' },
+        stats: { en: [] }
+      }
+    },
+    constants: { skillsPerOrbit: [1], orbitRadii: [0] },
+    points: { totalPoints: 100, ascendancyPoints: 8 },
+    jewelSlots: [],
+    min_x: -500,
+    min_y: -500,
+    max_x: 500,
+    max_y: 500,
+    imageZoomLevels: [],
+    spriteAssets: {
+      background: { json: 'background.json', image: 'background.webp' },
+      'group-background': { json: 'group-background.json', image: 'group-background.webp' },
+      frame: { json: 'frame.json', image: 'frame.webp' },
+      line: { json: 'line.json', image: 'line.webp' },
+      skills: { json: 'skills.json', image: 'skills.webp' },
+      'skills-disabled': { json: 'skills-disabled.json', image: 'skills-disabled.webp' }
+    }
+  }
+}
+
+function makeScene(payload: TreePayload): CanvasScene {
+  const model = buildModel(payload)
+  return {
+    payload,
+    model,
+    tree: 'passive',
+    allocated: new Set(['A']), // A 已分配，B 未分配 → 连线 Intermediate
+    reachable: new Set(['B']),
+    hits: new Set<string>(),
+    isVisible: () => true,
+    visibleIds: ['A', 'B'],
+    lineSheet: sheet(['line:LineConnectorNormal', 'line:LineConnectorActive', 'line:LineConnectorIntermediate']),
+    skillsSheet: sheet([`normalActive:${PATH_A}`, `normalActive:${PATH_B}`]),
+    disabledSheet: sheet([`normalInactive:${PATH_A}`, `normalInactive:${PATH_B}`]),
+    groupBgSheet: sheet(['startNode:MainCircle']),
+    frameSheet: sheet(['frame:PSSkillFrame', 'frame:PSSkillFrameActive', 'frame:PSSkillFrameHighlighted'])
+  }
+}
+
+describe('drawTreeCanvas', () => {
+  it('应用世界 transform（含 dpr）并清屏', () => {
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 2, { k: 0.5, x: 100, y: 50 }, { w: 800, h: 600 }, makeScene(makePayload()), fakeStore())
+    // setTransform(dpr*k,0,0,dpr*k,dpr*x,dpr*y) = (1,0,0,1,200,100)（e=200 定位世界 transform 那次）
+    const st = calls.find((c) => c[0] === 'setTransform' && c[5] === 200)
+    expect(st).toEqual(['setTransform', 1, 0, 0, 1, 200, 100])
+    expect(calls.some((c) => c[0] === 'clearRect')).toBe(true)
+  })
+
+  it('绘制纹理连线（旋转贴图）与节点图标、节点框', () => {
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 1, { k: 0.5, x: 400, y: 300 }, { w: 800, h: 600 }, makeScene(makePayload()), fakeStore())
+    const draws = calls.filter((c) => c[0] === 'drawImage')
+    // 至少：背景瓦片 + 连线一段 + 两节点图标 + 两节点框（数量宽松，仅验证进入各分支）
+    expect(draws.length).toBeGreaterThan(4)
+    // 连线为旋转贴图：出现 rotate 调用
+    expect(calls.some((c) => c[0] === 'rotate')).toBe(true)
+  })
+
+  it('已分配节点走 skills 亮态图集裁剪，未分配走 skills-disabled 暗态', () => {
+    // 用不同尺寸的帧区分亮/暗 sheet：亮态帧 w=8，暗态帧 w=5
+    const payload = makePayload()
+    const scene = makeScene(payload)
+    scene.disabledSheet = {
+      frames: {
+        [`normalInactive:${PATH_A}`]: { frame: { x: 0, y: 0, w: 5, h: 5 } },
+        [`normalInactive:${PATH_B}`]: { frame: { x: 0, y: 0, w: 5, h: 5 } }
+      },
+      meta: { image: 'x.webp', size: { w: 64, h: 64 } }
+    }
+    const { ctx, calls } = mockCtx()
+    drawTreeCanvas(ctx, 1, { k: 0.5, x: 400, y: 300 }, { w: 800, h: 600 }, scene, fakeStore())
+    const draws = calls.filter((c) => c[0] === 'drawImage')
+    // drawImage(img, sx, sy, sw, sh, ...)：源矩形宽 sw = c[4]。亮态帧 w=8、暗态帧 w=5 各至少一次。
+    const srcW = new Set(draws.map((c) => c[4]))
+    expect(srcW.has(8)).toBe(true) // 亮态帧
+    expect(srcW.has(5)).toBe(true) // 暗态帧
+  })
+})
+
+describe('pickNode', () => {
+  const payload = makePayload()
+  it('命中图标半径内的最近节点', () => {
+    // 世界(0,0)节点 A，vp k=1 x=0 y=0 → 屏幕(0,0) 命中 A
+    expect(pickNode(2, 2, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['A', 'B'] })).toBe('A')
+    // 屏幕(200,0) 命中 B（世界 200,0）
+    expect(pickNode(200, 0, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['A', 'B'] })).toBe('B')
+  })
+  it('半径外返回 null', () => {
+    expect(pickNode(1000, 1000, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['A', 'B'] })).toBeNull()
+  })
+})

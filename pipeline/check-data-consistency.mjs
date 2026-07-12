@@ -9,7 +9,8 @@
  *      存在且行数达阈值，tt_en/json 列抽样 JSON.parse 通过；
  *   5. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%；
  *   6. 天赋树/异界树（tree_payload 两行）JSON 可解析、passive nodes ≥ 4100 且 classes=12、
- *      atlas nodes ≥ 459、两树全部节点均有数值 x/y。
+ *      atlas nodes ≥ 459、两树全部节点均有数值 x/y、图集清单齐（含 skills/skills-disabled/
+ *      mastery-effect-active）、passive iconPath 覆盖 ≥ 4500。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
  */
@@ -350,6 +351,26 @@ if (!existing.has('tree_payload')) {
     else fail(`tree_payload[${tree}] ${bad} 个节点缺数值 x/y`)
   }
 
+  // 官网渲染图集清单（还原官网观感所需）：连线 / 节点框 / 技能亮暗态 / 专精特效 / 群组底图 均须在册。
+  const REQUIRED_SPRITES = [
+    'background', 'group-background', 'frame', 'line',
+    'skills', 'skills-disabled', 'mastery-effect-active'
+  ]
+  const checkSprites = (tree, payload) => {
+    const sa = payload?.spriteAssets || {}
+    const miss = REQUIRED_SPRITES.filter((k) => !sa[k] || !sa[k].json || !sa[k].image)
+    if (miss.length === 0) console.log(`[check-data] ✓ tree_payload[${tree}] 图集清单齐（含 skills/skills-disabled/mastery-effect-active）`)
+    else fail(`tree_payload[${tree}] 图集清单缺：${miss.join(', ')}`)
+  }
+  // passive 图标图集键（iconPath）覆盖率：normal/notable/keystone 应绝大多数命中（mastery/atlas 树除外）。
+  const TREE_PASSIVE_ICONPATH_MIN = 4500
+  const checkIconPath = (tree, payload) => {
+    let withPath = 0
+    for (const id in payload.nodes) if (payload.nodes[id].iconPath) withPath++
+    if (withPath >= TREE_PASSIVE_ICONPATH_MIN) console.log(`[check-data] ✓ tree_payload[${tree}] iconPath 覆盖 ${withPath} ≥ ${TREE_PASSIVE_ICONPATH_MIN}`)
+    else fail(`tree_payload[${tree}] iconPath 覆盖 ${withPath} 低于阈值 ${TREE_PASSIVE_ICONPATH_MIN}`)
+  }
+
   const passiveP = byTree.passive
   if (passiveP) {
     const pn = Object.keys(passiveP.nodes || {}).length
@@ -359,6 +380,8 @@ if (!existing.has('tree_payload')) {
     if (pc === TREE_PASSIVE_CLASSES) console.log(`[check-data] ✓ tree_payload[passive] classes 长度 ${pc}`)
     else fail(`tree_payload[passive] classes 长度 ${pc}，预期 ${TREE_PASSIVE_CLASSES}`)
     checkXY('passive', passiveP)
+    checkSprites('passive', passiveP)
+    checkIconPath('passive', passiveP)
   } else fail('tree_payload 缺 passive 行')
 
   const atlasP = byTree.atlas
@@ -367,6 +390,7 @@ if (!existing.has('tree_payload')) {
     if (an >= TREE_ATLAS_NODES_MIN) console.log(`[check-data] ✓ tree_payload[atlas] ${an} 节点 ≥ ${TREE_ATLAS_NODES_MIN}`)
     else fail(`tree_payload[atlas] 节点 ${an} 低于阈值 ${TREE_ATLAS_NODES_MIN}`)
     checkXY('atlas', atlasP)
+    checkSprites('atlas', atlasP)
   } else fail('tree_payload 缺 atlas 行')
 }
 

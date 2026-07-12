@@ -37,14 +37,19 @@ const ICON_DIR = resolve(ASSETS_DIR, 'tree-icons')
 const SPRITE_DIR = resolve(ASSETS_DIR, 'tree-sprites')
 const REPORT = resolve(ROOT, 'pipeline/build-trees/report.json')
 
-// 官网 poecdn 渲染图集（100% 还原官网观感用）。skills/skills-disabled/mastery-* 四个不取
-// （节点图标走逐图 tree-icons 方案）；仅取底图 / 组底 / 头框 / 连线 / 珠宝 / 珠宝半径 + 8 张职业底图。
+// 官网 poecdn 渲染图集（100% 还原官网观感用）。底图 / 组底 / 头框 / 连线 / 珠宝 / 珠宝半径
+// + 技能图集三态（skills 亮态 · skills-disabled 暗态 · mastery-effect-active 专精激活特效）
+// + 8 张职业底图。skills/skills-disabled/mastery-effect-active 当前均为标准单 zoom {frames,meta}
+// 格式（与其余图集一致），沿用同一下载 / meta.image 改写逻辑，无需多 zoom 裁剪。
 const SPRITE_BASE = 'https://web.poecdn.com/image/passive-skill/poe2'
 const SPRITE_NAMES = [
   'background',
   'group-background',
   'frame',
   'line',
+  'skills',
+  'skills-disabled',
+  'mastery-effect-active',
   'jewel',
   'jewel-radius',
   'background-witch',

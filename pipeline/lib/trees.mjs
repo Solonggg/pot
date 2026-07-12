@@ -76,6 +76,23 @@ function nodeXY(node, group, orbitAngles, orbitRadii) {
   }
 }
 
+/**
+ * 由节点图标 CDN URL 反推官网 skills/skills-disabled 图集键的美术路径部分。
+ * 图集键形如 `normalActive:Art/2DArt/SkillIcons/passives/LightningDamagenode.png`——
+ * 冒号后即游戏内美术路径（相对 `/image/`），扩展名统一 .png（图集键恒用 .png，节点 URL 为 .webp）。
+ * 保留原始大小写与子目录（图集键区分大小写）。取不到（非 /image/ 前缀）返回 null。
+ * @param {string} url  形如 https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/....webp
+ * @returns {string|null}  形如 Art/2DArt/SkillIcons/....png
+ */
+function spriteIconPath(url) {
+  if (typeof url !== 'string') return null
+  const i = url.indexOf('/image/')
+  if (i < 0) return null
+  const rel = url.slice(i + 7).split('?')[0]
+  if (!rel) return null
+  return rel.replace(/\.(webp|png|jpg|jpeg)$/i, '.png')
+}
+
 /** 节点类别归一（字段来自 GGG 树格式布尔标志 + classStartIndex）。优先级：具体 → 一般。 */
 function nodeKind(n) {
   if (n.classStartIndex !== undefined) return 'classStart'
@@ -181,6 +198,10 @@ function mergeTree(us, cn, tw) {
     if (u.icon) {
       entry.icon = u.icon // 入口改写为本地文件名
       iconUrls.add(u.icon)
+      // 官网 skills/skills-disabled 图集键的美术路径（渲染端拼 <类别>Active/Inactive: 前缀查裁剪区）。
+      // 此处 u.icon 仍为原始 CDN URL（本地化在入口 rewriteIcons 之后进行），路径信息尚全。
+      const sp = spriteIconPath(u.icon)
+      if (sp) entry.iconPath = sp
     }
     if (u.ascendancyName) entry.ascendancy = u.ascendancyName
     if (u.classStartIndex !== undefined) entry.classStartIndex = u.classStartIndex

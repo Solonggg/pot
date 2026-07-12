@@ -1,0 +1,43 @@
+.poe2-button-general,.poe2-button-gold,.poe2-button-ornate,.poe2-button-crimson{font-family:inherit;background:none;border:none;padding:0;color:currentColor}
+
+.poe2-button-general,.poe2-button-gold,.poe2-button-ornate,.poe2-button-crimson{display:inline-flex;justify-content:center;align-items:center;text-decoration:none;cursor:pointer}
+
+.poe2-button-general{min-height:2.25rem;padding:0 1.5rem;margin:4px 8px 5px;border-image-source:url(/protected/image/poe2/common/buttons/general-button.webp?v=1728427760173&key=uOntD5oyv5_p_vXe98N-bg);border-image-slice:6 12 fill;border-image-width:6px 12px;border-image-outset:4px 8px 5px;color:#ffe08a}
+
+.poe2-button-general[disabled],.poe2-button-general--disabled{filter:grayscale(60%);cursor:not-allowed}
+
+.poe2-button-general:hover:not([disabled]):not(.poe2-button-general--disabled){border-image-source:url(/protected/image/poe2/common/buttons/general-button-hover.webp?v=1728427760173&key=AGyUQpD93AQmDYpWcpza_A);color:#f1e4c2}
+
+.poe2-button-general:active:not([disabled]):not(.poe2-button-general--disabled){color:#6f604a;border-image-source:url(/protected/image/poe2/common/buttons/general-button-active.webp?v=1728427760173&key=iZagMxBtZ4nvtmtPFJ-3WA)}
+
+.poe2-button-general__text{font-size:1.25rem;font-weight:lighter;font-family:var(--font-family-optimus-semibold),serif}
+
+.poe2-button-gold{box-sizing:border-box;position:relative;padding:4px 2rem 0;margin:1rem 3rem;border-image-source:url(/protected/image/poe2/common/buttons/gold-button.webp?v=1728427760173&key=CYBUXn9piy9z6AeMK9iwuQ);border-image-slice:5 10 5 fill;border-image-width:5 10 5;border-image-outset:10px 40px 12px;min-height:40px}
+
+.poe2-button-gold :before{content:"";position:absolute;height:calc(100% + 42px);top:-20px;left:-40px;width:calc(100% + 80px);display:block;background-image:url(/protected/image/poe2/common/buttons/gold-button-notches.webp?v=1728427760173&key=p-MEEVfm71bUOQo2vonyHA);background-position:center;background-repeat:no-repeat;background-size:auto 100%}
+
+.poe2-button-gold:hover{filter:brightness(1.2)}
+
+.poe2-button-gold__text{font-family:var(--font-family-optimus-semibold),serif;background:linear-gradient(180deg,#0e1018,#36424e);font-size:2rem;line-height:1.2;background-size:100% 2.4rem;background-position:bottom 0 left 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:rgba(0,0,0,0);-webkit-text-stroke:.5px rgba(0,0,0,.8)}
+
+.poe2-button-ornate{min-height:3.5rem;padding:0 2rem;margin:var(--space-md) var(--space-lg);text-align:center;border-image-source:url(/protected/image/poe2/common/buttons/ornate-button.webp?v=1728427760173&key=baISc0RkXmdR2NiZ8TRJag);border-image-slice:24 fill;border-image-width:24px;border-image-outset:18px 18px 17px;color:#fff}
+
+.poe2-button-ornate[disabled],.poe2-button-ornate--disabled{filter:grayscale(100%);cursor:not-allowed}
+
+.poe2-button-ornate:hover:not([disabled]):not(.poe2-button-ornate--disabled){border-image-source:url(/protected/image/poe2/common/buttons/ornate-button-hover.webp?v=1728427760173&key=uFBbgIiFlMBTf_edSg0iaQ)}
+
+.poe2-button-ornate:active:not([disabled]):not(.poe2-button-ornate--disabled){border-image-source:url(/protected/image/poe2/common/buttons/ornate-button-active.webp?v=1728427760173&key=4eXT_dEejPOg9GnU27-fEw);color:#6f604a}
+
+.poe2-button-ornate:focus{outline:none}
+
+.poe2-button-ornate__text{line-height:1;font-weight:700;font-family:var(--font-titles),serif}
+
+.poe2-button-crimson{box-sizing:border-box;position:relative;padding:4px 2rem;margin:2rem auto;border-image-source:url(/protected/image/poe2/common/buttons/early-access-button.webp?v=1731928027079&key=tJRbkyRI4ha2FsgeoB4fWw);border-image-slice:5 10 5 fill;border-image-width:5 10 5;border-image-outset:10px 40px 20px;min-height:40px}
+
+.poe2-button-crimson__container{position:relative;display:flex}
+
+.poe2-button-crimson__underlay{display:block;position:absolute;height:140px;top:50%;left:50%;transform:translateY(-50%) translate(-50%);width:120%;background-image:url(/protected/image/poe2/common/buttons/early-access-button-underlay.webp?v=1731928027079&key=-BI-xevR3ck4AMbi9LDUpQ);background-size:100% 100%;pointer-events:none;max-width:min(900px,100vw)}
+
+.poe2-button-crimson:hover{filter:brightness(1.2)}
+
+.poe2-button-crimson__text{display:flex;align-items:center;gap:.4rem;font-family:var(--font-titles),serif;font-weight:500;background:linear-gradient(180deg,#bcb641,#fff4b4 72.17%,#fff);font-size:2rem;line-height:1.2;background-size:100% 2.4rem;background-position:bottom 0 left 0;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:rgba(0,0,0,0);-webkit-text-stroke:.2px rgba(255,244,180,.8);paint-order:stroke fill}

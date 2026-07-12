@@ -1,0 +1,55 @@
+.poe-input__input{color-scheme:dark;width:100%;box-sizing:border-box;font-family:var(--font-default)}
+
+.poe-input__input:-webkit-autofill{-webkit-transition:background-color 600000s 0s,color 600000s 0s;transition:background-color 600000s 0s,color 600000s 0s}
+
+.poe-input__input{outline:none;background-color:var(--color-background-3);border:1px solid var(--color-background-1);color:var(--color-text);box-shadow:inset 0 0 1px #28334133,inset 0 1px 1px #2833411a,inset 0 2px 2px #2833411a}
+
+.poe-input__input:focus{box-shadow:0 0 2px 1px color-mix(in srgb,var(--color-text-primary) 40%,transparent),0 0 0 2px var(--color-background-1),inset 0 0 1px #28334133,inset 0 1px 1px #2833411a,inset 0 2px 2px #2833411a}
+
+.poe-input--errored .poe-input__input{border-color:var(--color-danger-dark);background-color:color-mix(in srgb,var(--color-background-3) 90%,var(--color-danger-dark))}
+
+.poe-input--errored .poe-input__input:focus{box-shadow:0 0 2px 1px var(--color-danger-dark),0 0 0 2px var(--color-background-1),inset 0 0 1px #28334133,inset 0 1px 1px #2833411a,inset 0 2px 2px #2833411a}
+
+.poe-input--disabled .poe-input__input{opacity:.6;cursor:not-allowed}
+
+.poe-input__label{box-sizing:border-box;position:absolute;top:calc(var(--base-y-padding, .8em) + .7em);left:0;cursor:text;font-size:inherit;font-family:var(--font-labels);padding:var(--base-y-padding, .8em) var(--base-x-padding, .6em);line-height:1.2;transition:transform .15s;transform-origin:var(--base-x-padding, .6em) var(--base-y-padding, .8em);transform:translateY(-50%);color:var(--color-text)}
+
+.poe-input--has-text-prefix .poe-input__label:not(.poe-input--labelless),.poe-input--has-value .poe-input__label:not(.poe-input--labelless),.poe-input--has-placeholder .poe-input__label:not(.poe-input--labelless),.poe-input__input:focus+.poe-input__label:not(.poe-input--labelless){transform:translateY(calc(-1 * var(--base-y-padding, .8em) - 1.2em)) scale(.8)}
+
+.poe-input{display:flex;align-items:center;position:relative;outline:none;--base-y-padding: .8em;--base-x-padding: .6em}
+
+.poe-input--theme-poe2{--base-x-padding: .9em;--base-y-padding: 1em}
+
+.poe-input__input{font-size:inherit;color:var(--color-text-primary);padding:calc(var(--base-y-padding, .8em)*1.5) var(--base-x-padding, .6em) calc(var(--base-y-padding, .8em)*.66);align-self:stretch}
+
+.poe-input--labelless .poe-input__input{padding:var(--base-y-padding, .8em) var(--base-x-padding, .6em)}
+
+.poe-input--has-suffix .poe-input__input{padding-right:calc(var(--space-md) + var(--space-lg) + var(--v36dc0732))}
+
+.poe-input--has-element-prefix .poe-input__input{padding-left:var(--v9679bc74)}
+
+.poe-input--has-text-prefix .poe-input__input{padding-left:calc(var(--v9679bc74) - .6em + var(--space-xs))}
+
+.poe-input--theme-poe2 .poe-input__input{color:#b9ad85;-o-border-image:url(/protected/image/poe2/common/input-bg.webp?v=1752465845364&key=Uyz7xRJcTWJy4EJfOPEJsA);border-image:url(/protected/image/poe2/common/input-bg.webp?v=1752465845364&key=Uyz7xRJcTWJy4EJfOPEJsA);border-image-slice:8 14 fill;border-image-width:8px 14px;border-image-outset:4px;background:#0000}
+
+.poe-input--theme-poe2 .poe-input__input:focus{-o-border-image:url(/protected/image/poe2/common/input-bg-focus.webp?v=1752465845364&key=qIEXTH6IRwtX_YkYGH4lgQ);border-image:url(/protected/image/poe2/common/input-bg-focus.webp?v=1752465845364&key=qIEXTH6IRwtX_YkYGH4lgQ);border-image-slice:8 14 fill;border-image-width:8px 14px;border-image-outset:4px}
+
+.poe-input--has-element-prefix .poe-input__label{margin-left:calc(var(--v9679bc74) - .6em)}
+
+.poe-input--theme-poe2 .poe-input__label{color:#ffe08a}
+
+.poe-input__icon{color:var(--color-text)}
+
+.poe-input__spinner{font-size:.5rem}
+
+.poe-input__clear{background-color:#0000;border-width:0;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;line-height:inherit;padding:.3em;color:var(--color-text-primary);cursor:pointer}
+
+.poe-input__prefix{position:absolute;color:var(--color-text-muted)}
+
+.poe-input--has-text-prefix .poe-input__prefix{padding:calc(var(--base-y-padding, .8em)*1.5) var(--base-x-padding, .6em) calc(var(--base-y-padding, .8em)*.66)}
+
+.poe-input--labelless.poe-input--has-text-prefix .poe-input__prefix{padding:var(--base-y-padding, .8em) var(--base-x-padding, .6em)}
+
+.poe-input__suffix{position:absolute;right:var(--space-lg);gap:var(--space-md);display:flex;align-items:center}
+
+.poe-input__max-length{position:absolute;right:5px;top:5px;font-size:.6rem}

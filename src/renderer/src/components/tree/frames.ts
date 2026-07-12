@@ -32,6 +32,12 @@ const FRAME_KEYS: Record<string, Record<FrameState, string>> = {
     can: 'frame:JewelFrameCanAllocate',
     alloc: 'frame:JewelFrameAllocated'
   },
+  // 普通节点小圆框（frame.json PSSkillFrame 系列）：未分配无态、可分配高亮、已分配激活。
+  normal: {
+    un: 'frame:PSSkillFrame',
+    can: 'frame:PSSkillFrameHighlighted',
+    alloc: 'frame:PSSkillFrameActive'
+  },
   ascNotable: {
     un: 'frame:AscendancyFrameNotableUnallocated',
     can: 'frame:AscendancyFrameNotableCanAllocate',
@@ -44,16 +50,12 @@ const FRAME_KEYS: Record<string, Record<FrameState, string>> = {
   }
 }
 
-/** 全部会用到的帧键（供预建 symbol defs 用）。 */
-export const ALL_FRAME_KEYS: string[] = Array.from(
-  new Set(Object.values(FRAME_KEYS).flatMap((m) => [m.un, m.can, m.alloc]))
-)
-
-/** 帧边框直径（树坐标单位，按 p2db 半径观感山寨）。normal 无帧（用金环叠加）。 */
+/** 帧边框直径（树坐标单位，按 p2db 半径观感山寨）。 */
 export const FRAME_D: Record<string, number> = {
   keystone: 210,
   notable: 120,
   jewel: 108,
+  normal: 62,
   ascNotable: 120,
   ascNormal: 78
 }
@@ -70,19 +72,16 @@ export const ICON_D: Record<TreeNode['kind'], number> = {
   root: 0
 }
 
-/** 分配态节点的金环直径（normal / 无帧类兜底）。 */
-export const RING_D: Record<string, number> = { normal: 58, mastery: 100 }
-
 /**
- * 取某节点在给定分配态下的帧类别键（keystone/notable/jewel/ascNotable/ascNormal），
- * normal（非升华）返回 null（改用金环叠加）。
+ * 取某节点在给定分配态下的帧类别键（keystone/notable/jewel/normal/ascNotable/ascNormal）。
+ * mastery（及 root/classStart/ascendancyStart）无框，返回 null。
  */
 export function frameCategory(node: TreeNode): keyof typeof FRAME_KEYS | null {
   const asc = !!node.ascendancy
   if (node.kind === 'keystone') return 'keystone'
   if (node.kind === 'jewel') return 'jewel'
   if (node.kind === 'notable') return asc ? 'ascNotable' : 'notable'
-  if (node.kind === 'normal') return asc ? 'ascNormal' : null
+  if (node.kind === 'normal') return asc ? 'ascNormal' : 'normal'
   return null
 }
 

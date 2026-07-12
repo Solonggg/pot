@@ -26,7 +26,7 @@ function makeTree(lang: 'us' | 'cn' | 'tw'): unknown {
     stats,
     out: ['51'],
     isNotable: true,
-    icon: 'https://cdn/icon50.webp'
+    icon: 'https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Foo.webp'
   }
   return {
     constants: { skillsPerOrbit: [1], orbitRadii: [0] },
@@ -73,7 +73,11 @@ describe('buildTrees transform 形状', () => {
     expect(n.x).toBe(0)
     expect(n.y).toBe(0)
     // 图标 URL 收集（本模块内仍为 CDN URL，本地化由调用方处理）
-    expect(n.icon).toBe('https://cdn/icon50.webp')
-    expect(res.iconUrls.has('https://cdn/icon50.webp')).toBe(true)
+    expect(n.icon).toBe('https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Foo.webp')
+    expect(res.iconUrls.has('https://cdn.poe2db.tw/image/Art/2DArt/SkillIcons/passives/Foo.webp')).toBe(true)
+    // 图集键美术路径：/image/ 后的相对路径、扩展名归一 .png（供渲染端拼 <类别>Active/Inactive:）
+    expect((res.passive.nodes['50'] as { iconPath?: string }).iconPath).toBe(
+      'Art/2DArt/SkillIcons/passives/Foo.png'
+    )
   })
 })
