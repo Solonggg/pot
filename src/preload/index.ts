@@ -81,6 +81,7 @@ const api: PotApi = {
     ignoreForeign: (files) => ipcRenderer.invoke(IPC.gamefilesIgnoreForeign, files),
     fxSkills: () => ipcRenderer.invoke(IPC.gamefilesFxSkills),
     fxGemDetails: () => ipcRenderer.invoke(IPC.gamefilesFxGemDetails),
+    itemDetails: () => ipcRenderer.invoke(IPC.gamefilesItemDetails),
     onProgress: (cb) => {
       const handler = (_e: unknown, ev: unknown): void => cb(ev as never)
       ipcRenderer.on(IPC.gamefilesProgress, handler)

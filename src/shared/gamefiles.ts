@@ -220,3 +220,23 @@ export interface UniqueDetail {
 
 /** game.db unique_detail 表整表：英文暗金名 nameEn → 暗金详情。 */
 export type UniqueDetails = Record<string, UniqueDetail>
+
+/**
+ * 单个基础物品详情：poe2db 分类/UI 大组/本地图标 + 三语 tooltip（en 必备，cn/tw 可缺省回退 en）。
+ * 三语正文复用宝石 GemTooltip 结构（name + lines；物品不用 headTag，留空即可），
+ * lines 逐行 k/s 语义与渲染管线与宝石/暗金一致。字段风格对齐 FxGemDetail。
+ */
+export interface ItemDetail {
+  /** poe2db 分类 slug（如 'Claws' / 'Rings' / 'Body_Armours'）。 */
+  cls: string
+  /** UI 九大组（weapon/offhand/armour/jewellery/flask/jewel/currency/map/other）。 */
+  grp: string
+  /** 物品图标：本地素材相对名（fx-assets/item-icons/…），经 pot-icon://r/ 加载；缺省省略。 */
+  icon?: string
+  en: GemTooltip
+  cn?: GemTooltip
+  tw?: GemTooltip
+}
+
+/** game.db item_detail 表整表：slug → 基础物品详情。 */
+export type ItemDetails = Record<string, ItemDetail>

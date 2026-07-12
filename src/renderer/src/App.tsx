@@ -12,6 +12,7 @@ import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
 import { ModsView } from './views/ModsView'
 import { SkillsView } from './views/SkillsView'
+import { ItemsView } from './views/ItemsView'
 import { CraftSimView } from './views/CraftSimView'
 import { AtlasStrategyView } from './views/AtlasStrategyView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
@@ -29,6 +30,7 @@ import './styles/pager.css'
 import './styles/patches.css'
 import './styles/prices.css'
 import './styles/skills.css'
+import './styles/items.css'
 import './styles/settings.css'
 import './styles/regex-tool.css'
 import './styles/mods.css'
@@ -46,7 +48,7 @@ const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
   { group: 'tools', views: ['lexicon', 'l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
-  { group: 'database', views: ['mods', 'skills', 'patches'] }
+  { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
 ]
 
 /** 顶部显示语言切换（新增语言在此登记 + 加对应 locale 文件即可） */
@@ -90,6 +92,12 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M7 3h10l4 6-9 12L3 9z" />
       <path d="M3 9h18M7 3l5 6 5-6M12 9v12" />
+    </svg>
+  ),
+  items: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M21 8 12 3 3 8v8l9 5 9-5z" />
+      <path d="M3 8l9 5 9-5M12 13v8" />
     </svg>
   ),
   craftsim: (
@@ -256,6 +264,7 @@ export default function App(): JSX.Element {
           {view === 'prices' && <PricesView />}
           {view === 'mods' && <ModsView lang={lang} />}
           {view === 'skills' && <SkillsView />}
+          {view === 'items' && <ItemsView />}
           {view === 'craftsim' && <CraftSimView lang={lang} />}
           {view === 'atlas' && (
             <AtlasStrategyView

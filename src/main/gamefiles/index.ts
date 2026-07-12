@@ -14,6 +14,7 @@ import type {
   FxGemDetail,
   FxGemDetails,
   FxSkillEntry,
+  ItemDetails,
   GamePatchResult,
   GamePatchStatus,
   ProgressEvent
@@ -54,11 +55,13 @@ function resolveResource(rel: string): string {
 // game.db 读取结果模块级缓存（与旧 JSON 读取一致：首查后复用，避免重复开库）
 let fxSkillsCache: FxSkillEntry[] | null = null
 let fxGemCache: FxGemDetails | null = null
+let itemCache: ItemDetails | null = null
 
 /** 失效 fx 详情表缓存（运行时数据同步换库后调用）：下次读重新查生效库。 */
 export function invalidateFxCache(): void {
   fxSkillsCache = null
   fxGemCache = null
+  itemCache = null
 }
 
 /** exec 取首结果集行（无结果=空数组）。 */
@@ -148,6 +151,39 @@ async function readFxGemDetails(): Promise<FxGemDetails> {
         out[gemId] = d
       }
       fxGemCache = out
+      return out
+    } finally {
+      db.close()
+    }
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * 读 game.db item_detail 表 → ItemDetails（tt_* JSON 反序列化回 GemTooltip 结构；缺文件/表返回空表）。
+ * 与 readFxGemDetails 同缓存/容错策略：首查后模块级缓存，开库或查询失败返回空表不阻塞网格渲染。
+ * cls/grp 直接取列；icon 缺省省略；tt_cn/tt_tw 为 NULL 时不设 cn/tw（运行时回退 en）。
+ */
+async function readItemDetails(): Promise<ItemDetails> {
+  if (itemCache) return itemCache
+  try {
+    const db = await openGameDb()
+    try {
+      const out: ItemDetails = {}
+      for (const r of dbRows(db, 'SELECT slug, cls, grp, icon, tt_en, tt_cn, tt_tw FROM item_detail')) {
+        const slug = str(r[0])
+        const d: ItemDetails[string] = {
+          cls: str(r[1]),
+          grp: str(r[2]),
+          en: JSON.parse(str(r[4]))
+        }
+        if (r[3] != null) d.icon = str(r[3])
+        if (r[5] != null) d.cn = JSON.parse(str(r[5]))
+        if (r[6] != null) d.tw = JSON.parse(str(r[6]))
+        out[slug] = d
+      }
+      itemCache = out
       return out
     } finally {
       db.close()
@@ -296,6 +332,8 @@ export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesFxSkills, (): Promise<FxSkillEntry[]> => readFxSkills())
 
   ipcMain.handle(IPC.gamefilesFxGemDetails, (): Promise<FxGemDetails> => readFxGemDetails())
+
+  ipcMain.handle(IPC.gamefilesItemDetails, (): Promise<ItemDetails> => readItemDetails())
 
   ipcMain.handle(
     IPC.gamefilesApply,
