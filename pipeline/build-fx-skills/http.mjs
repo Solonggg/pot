@@ -14,6 +14,10 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { pool } from '../lib/pool.mjs'
+
+// pool 已上移至 ../lib/pool.mjs（与 datasync gamedetails 运行时域共用）；此处 re-export 保持既有导入点不变。
+export { pool }
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const CACHE_DIR = resolve(HERE, 'cache')
@@ -24,7 +28,6 @@ const UA =
 
 const TIMEOUT_MS = 30_000
 const RETRIES = 2
-const CONCURRENCY = 6
 
 if (!existsSync(CACHE_DIR)) mkdirSync(CACHE_DIR, { recursive: true })
 
@@ -118,27 +121,4 @@ export async function fetchBinary(url) {
     }
   }
   throw new Error(`抓取失败 ${url}: ${lastErr && lastErr.message}`)
-}
-
-/**
- * 并发跑一批任务（上限 CONCURRENCY）。
- * @param {T[]} items
- * @param {(item:T, idx:number)=>Promise<R>} worker
- * @returns {Promise<R[]>}
- * @template T,R
- */
-export async function pool(items, worker) {
-  const results = new Array(items.length)
-  let next = 0
-  async function run() {
-    while (true) {
-      const i = next++
-      if (i >= items.length) return
-      results[i] = await worker(items[i], i)
-    }
-  }
-  const runners = []
-  for (let k = 0; k < Math.min(CONCURRENCY, items.length); k++) runners.push(run())
-  await Promise.all(runners)
-  return results
 }

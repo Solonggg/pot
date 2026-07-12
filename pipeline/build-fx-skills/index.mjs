@@ -36,15 +36,14 @@
  * author: wangjie
  */
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DIR_TO_GEM, COMMON_DIRS } from './aliases.mjs'
 import { fetchBinary, fetchText, pool } from './http.mjs'
-import { parseGemList, parseSupportGemList } from './parse-list.mjs'
-import { parseGemTooltip } from './parse-detail.mjs'
+import { buildGemDetails } from '../lib/fx-gems.mjs'
+import { mapAssetUrls } from '../lib/fx-assets.mjs'
 import { buildUiAssets } from './ui-assets.mjs'
 import { buildCurrencyDetails } from './currency.mjs'
 import { buildUniqueDetails } from './uniques.mjs'
@@ -56,13 +55,9 @@ const ASSETS_DIR = resolve(ROOT, 'resources/fx-assets')
 const REPORT = resolve(ROOT, 'pipeline/build-fx-skills/report.json')
 const SIDECAR = resolve(ROOT, 'resources/bin/pot-bundle.exe')
 
+// 列表 / 详情 URL 与列表解析 + 逐宝石详情组装已上移至 ../lib/fx-gems.mjs（与 datasync 运行时域共用）。
+// LANGS 仍在本入口用于报告统计（detailTotal = gems.length * LANGS.length）。
 const LANGS = ['us', 'cn', 'tw']
-const LIST_URL = (lang) => `https://poe2db.tw/${lang}/Skill_Gems`
-// 精神宝石列表页仅取 us（slug 跨语言一致），用于给宝石定 attr='spirit'。
-const SPIRIT_URL = 'https://poe2db.tw/us/Spirit_Gems'
-// 辅助宝石三语列表页（Support_Gems）→ kind='support' 宝石，颜色即属性档。
-const SUPPORT_URL = (lang) => `https://poe2db.tw/${lang}/Support_Gems`
-const DETAIL_URL = (lang, raw) => `https://poe2db.tw/${lang}/${raw}`
 
 // Bundles2 可选化：仅当显式提供（位置参数或 POT_BUNDLES2 环境变量）时才启用 sidecar 枚举
 // 特效目录重写 fx_skill；未提供则跳过 fx_skill，仅重建宝石/通货/暗金详情（本机无游戏目录也能重跑）。
@@ -199,43 +194,12 @@ async function main() {
     )
   }
 
-  // 1) 三语列表页
-  console.log('抓取三语列表页 …')
-  const listHtml = {}
-  let listCacheHits = 0
-  for (const lang of LANGS) {
-    const { text, cached } = await fetchText(LIST_URL(lang))
-    listHtml[lang === 'us' ? 'us' : lang] = text
-    if (cached) listCacheHits++
-  }
-  // 精神宝石列表页（仅 us）→ 供 attr 判定
-  const { text: spiritHtml, cached: spiritCached } = await fetchText(SPIRIT_URL)
-  const activeGems = parseGemList({
-    us: listHtml.us,
-    cn: listHtml.cn,
-    tw: listHtml.tw,
-    spiritHtml
-  })
-  for (const g of activeGems) g.kind = 'active' // 主动技能 + 精神宝石
-
-  // 辅助宝石三语列表页（Support_Gems）→ kind='support'，颜色即属性档
-  console.log('抓取三语辅助宝石列表页（Support_Gems）…')
-  const supportHtml = {}
-  let supportCacheHits = 0
-  for (const lang of LANGS) {
-    const { text, cached } = await fetchText(SUPPORT_URL(lang))
-    supportHtml[lang] = text
-    if (cached) supportCacheHits++
-  }
-  const supportGems = parseSupportGemList({
-    us: supportHtml.us,
-    cn: supportHtml.cn,
-    tw: supportHtml.tw
-  })
-  for (const g of supportGems) g.kind = 'support'
-
-  // 全量宝石（详情抓取与写库合并；匹配 fx_skill 目录只用 activeGems）
-  const gems = [...activeGems, ...supportGems]
+  // 1-2) 三语列表 + 逐宝石三语详情 → details（共享 ../lib/fx-gems.mjs，与 datasync gamedetails
+  //       运行时域共用同一实现；此处注入 http.mjs 磁盘缓存 fetchText/pool，行为逐字等价）。
+  console.log('抓取三语列表页 + 详情页并解析 tooltip …')
+  const gemResult = await buildGemDetails({ fetchText, pool })
+  const { gems, activeGems, supportGems, details, parseFail } = gemResult
+  const { listCacheHits, spiritCached, supportCacheHits, detailCacheHits, detailFetches } = gemResult
   const attrDist = gems.reduce((a, g) => ((a[g.attr] = (a[g.attr] || 0) + 1), a), {})
   console.log(
     `宝石总数: ${gems.length}（主动/精神 ${activeGems.length} + 辅助 ${supportGems.length}；` +
@@ -246,58 +210,6 @@ async function main() {
     `  属性档: 力 ${attrDist.str || 0} / 敏 ${attrDist.dex || 0} / 智 ${attrDist.int || 0} / ` +
       `精神 ${attrDist.spirit || 0} / 其他 ${attrDist.none || 0}`
   )
-
-  // 2) 三语详情页 → GemTooltip
-  console.log(`抓取详情页并解析 tooltip（${gems.length} 宝石 × 3 语言）…`)
-  const details = {}
-  const parseFail = [] // {id, lang}
-  let detailCacheHits = 0
-  let detailFetches = 0
-
-  const attr = (html, key) =>
-    html.match(new RegExp(`<td>${key}</td><td>([^<]+)</td>`))?.[1]?.trim()
-
-  await pool(gems, async (g) => {
-    const per = {}
-    for (const lang of LANGS) {
-      const { text, cached } = await fetchText(DETAIL_URL(lang, g.raw))
-      cached ? detailCacheHits++ : detailFetches++
-      if (lang === 'us') {
-        // 详情页属性表：ActiveSkillsCode（如 lightning_arrow）与 Id（如 LightningArrow）
-        // 是最贴近特效目录命名的键，供匹配用。
-        g.code = attr(text, 'ActiveSkillsCode')
-        g.skillId = attr(text, 'Id')
-      }
-      const tt = parseGemTooltip(text)
-      if (!tt) {
-        parseFail.push({ id: g.id, lang })
-        continue
-      }
-      per[lang] = tt
-    }
-    if (!per.us) return // 英文解析失败：无法建 details，跳过（名称仍走列表刷新）
-    const hoverBg = per.us.hoverBg || per.cn?.hoverBg || per.tw?.hoverBg
-    const strip = (tt) => {
-      if (!tt) return undefined
-      const o = { name: tt.name, lines: tt.lines }
-      if (tt.headTag) o.headTag = tt.headTag
-      return o
-    }
-    const entry = {
-      icon: g.icon,
-      color: g.color,
-      attr: g.attr, // 属性档（str/dex/int/spirit/none）→ 写入 fx_gem_detail.attr，供技能库过滤
-      kind: g.kind, // 类别（active/support）→ 写入 fx_gem_detail.kind，供技能库过滤
-      en: strip(per.us)
-    }
-    if (hoverBg) entry.hoverBg = hoverBg
-    if (per.cn) entry.cn = strip(per.cn)
-    if (per.tw) entry.tw = strip(per.tw)
-    // id 撞车（主动与辅助 slug 同名）时主动宝石优先，不被辅助覆盖。
-    const prev = details[g.id]
-    if (prev && prev.kind === 'active' && g.kind === 'support') return
-    details[g.id] = entry
-  })
   console.log(
     `详情页：缓存命中 ${detailCacheHits} / 新抓 ${detailFetches}；解析失败 ${parseFail.length} 次`
   )
@@ -446,35 +358,13 @@ async function main() {
     if (!existsSync(d)) mkdirSync(d, { recursive: true })
   }
 
-  // 5.1 分类收集唯一素材 URL
-  const iconUrls = new Set()
+  // 5.1 分类收集唯一素材 URL：details 内 icon/hoverBg（gemResult）∪ matched skills 的 icon
+  const iconUrls = new Set(gemResult.iconUrls)
   for (const s of skills) if (s.icon) iconUrls.add(s.icon)
-  for (const id in details) if (details[id].icon) iconUrls.add(details[id].icon)
-  const hoverUrls = new Set()
-  for (const id in details) if (details[id].hoverBg) hoverUrls.add(details[id].hoverBg)
+  const hoverUrls = gemResult.hoverUrls
 
-  // 5.2 URL → "<分类>/<basename>"（basename 全小写；分类内同名不同 URL 冲突加 sha1 前 8 位前缀）
-  const urlToRel = new Map()
-  const mapCategory = (urls, cat) => {
-    const byBasename = new Map()
-    for (const u of urls) {
-      const bn = u.split('/').pop().toLowerCase()
-      if (!byBasename.has(bn)) byBasename.set(bn, [])
-      byBasename.get(bn).push(u)
-    }
-    for (const [bn, us] of byBasename) {
-      if (us.length === 1) {
-        urlToRel.set(us[0], `${cat}/${bn}`)
-      } else {
-        for (const u of us) {
-          const h = createHash('sha1').update(u).digest('hex').slice(0, 8)
-          urlToRel.set(u, `${cat}/${h}_${bn}`)
-        }
-      }
-    }
-  }
-  mapCategory(iconUrls, CAT_ICON)
-  mapCategory(hoverUrls, CAT_HOVER)
+  // 5.2 URL → "<分类>/<basename>"（共享 ../lib/fx-assets.mjs：basename 全小写，同名不同 URL 撞名加 sha1 前缀）
+  const urlToRel = mapAssetUrls(iconUrls, hoverUrls)
 
   // 5.3 下载（幂等：目标已存在且非空则跳过；磁盘缓存保证重跑零流量）
   const allUrls = [...iconUrls, ...hoverUrls]

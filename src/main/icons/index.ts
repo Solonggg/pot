@@ -22,7 +22,7 @@ const ALLOW = /^https:\/\/(web\.poecdn\.com|cdn\.poe2db\.tw)\//
 const cacheDir = (): string => join(app.getPath('userData'), 'icon-cache')
 
 /**
- * 特效素材目录（区分开发 / 打包，与 gamefiles/index.ts 的双路径规则一致）。
+ * 特效素材打包目录（区分开发 / 打包，与 gamefiles/index.ts 的双路径规则一致）。
  * electron-builder.yml 已有 `files: resources/**` + `asarUnpack: resources/**`，
  * 素材随包落到 app.asar.unpacked/resources/fx-assets，无需额外配置。
  */
@@ -30,6 +30,24 @@ function fxAssetsDir(): string {
   return app.isPackaged
     ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'fx-assets')
     : join(app.getAppPath(), 'resources', 'fx-assets')
+}
+
+/**
+ * 运行时同步（datasync gamedetails 域）下载的新素材根（userData/fx-assets）。
+ * 读侧双根：userData 优先→打包 resources 回退，使同步补入的新宝石图标/悬浮底图即时生效，
+ * 打包库随 App 更新时旧素材仍可回退。
+ */
+function userFxAssetsDir(): string {
+  return join(app.getPath('userData'), 'fx-assets')
+}
+
+/** 解析素材相对路径到实际文件：userData 优先，其次打包 resources；均无则返回 null。 */
+function resolveAssetFile(name: string): string | null {
+  const userFile = join(userFxAssetsDir(), name)
+  if (existsSync(userFile)) return userFile
+  const bundledFile = join(fxAssetsDir(), name)
+  if (existsSync(bundledFile)) return bundledFile
+  return null
 }
 
 /** 允许作为一级子目录的分类名（与 resources/fx-assets 结构一致）。 */
@@ -66,8 +84,8 @@ function handleLocalAsset(request: Request): Response {
   const enc = request.url.replace(new RegExp(`^${ICON_SCHEME}://r/`), '')
   const name = decodeURIComponent(enc)
   if (!safeAssetName(name)) return new Response('forbidden', { status: 403 })
-  const file = join(fxAssetsDir(), name)
-  if (!existsSync(file)) return new Response('not found', { status: 404 })
+  const file = resolveAssetFile(name) // userData 优先→打包 resources 回退
+  if (!file) return new Response('not found', { status: 404 })
   return new Response(readFileSync(file), {
     headers: { 'content-type': assetContentType(name), 'cache-control': 'max-age=31536000' }
   })
