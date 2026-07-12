@@ -286,6 +286,9 @@ const en: Record<string, string> = {
   'items.searchPlaceholder': 'Search items (CN/TW/EN)…',
   'items.stats': 'Showing {shown}/{total}',
   'items.empty': 'No matching items.',
+  'items.all': 'All',
+  'items.groupAria': 'Group filter',
+  'items.clsAria': 'Category filter',
   // Nine groups
   'items.group.weapon': 'Weapons',
   'items.group.offhand': 'Off-hand',

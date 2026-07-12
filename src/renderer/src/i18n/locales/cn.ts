@@ -288,6 +288,9 @@ const cn: Record<string, string> = {
   'items.searchPlaceholder': '搜索物品（中/繁/英）…',
   'items.stats': '显示 {shown}/{total}',
   'items.empty': '无匹配物品。',
+  'items.all': '全部',
+  'items.groupAria': '大组过滤',
+  'items.clsAria': '分类过滤',
   // 九大组
   'items.group.weapon': '武器',
   'items.group.offhand': '副手',

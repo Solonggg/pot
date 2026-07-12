@@ -263,6 +263,9 @@ const tw: Record<string, string> = {
   'items.searchPlaceholder': '搜尋物品（中/繁/英）…',
   'items.stats': '顯示 {shown}/{total}',
   'items.empty': '無匹配物品。',
+  'items.all': '全部',
+  'items.groupAria': '大組過濾',
+  'items.clsAria': '分類過濾',
   // 九大組
   'items.group.weapon': '武器',
   'items.group.offhand': '副手',

@@ -1,10 +1,15 @@
 /**
- * 物品库视图：基础物品浏览器——双列「左宽右窄」。
- * 右窄栏为分类树（九大组分节 + 传奇分节，组内分类条目带计数，单选高亮金色）；左宽列为工具栏（搜索 + 统计）
- * + 物品网格（图标 + 名称，多列自适应）。搜索为空显示选中分类；搜索非空跨全部分类 + 传奇全局搜（三语 name
- * 任一命中），结果按分类分组带金色标题行。悬浮弹出还原游戏内 tooltip：基础物品走白装 ItemTooltip，
- * 传奇走暗金 UniqueHoverTooltip（复用物价页暗金 tooltip 观感）。
- * 数据源 window.pot.gamefiles.itemDetails()（item_detail 表）+ uniqueDetails()（unique_detail 表）。纯浏览。author: wangjie
+ * 物品库视图：单栏——工具栏（搜索 + 十个大组分段按钮 + 统计）+ 子分类 chip 行 + 物品网格。
+ * 交互与技能库统一：第一行十个大组分段按钮（九物品组 + 传奇，复用 items.group.* / items.group.unique），
+ * 第二行为当前大组的子分类 chip（首位「全部」+ 各分类带计数，金色选中）。默认大组 weapon、子分类「全部」，
+ * 切大组时子分类重置为「全部」。子分类「全部」= 整组按分类分组标题展示；选单个分类 = 平铺无标题。
+ * 搜索非空时跨全部大组全局搜（决定见下），三语 name 任一命中，结果按分类分组标题展示。
+ * 悬浮弹出还原游戏内 tooltip：基础物品走白装 ItemTooltip，传奇走暗金 UniqueHoverTooltip。
+ * 数据源 window.pot.gamefiles.itemDetails()（item_detail 表）+ uniqueDetails()（unique_detail 表）。纯浏览。
+ *
+ * 交互决定（写明）：搜索为全局搜（跨全部大组），与技能库「搜索仍受分类限制」不同——物品分类多达 50+，
+ * 全局搜更实用；因此搜索态下大组按钮/子分类 chip 不参与过滤。点击大组/子分类会顺带清空搜索框（退出搜索、
+ * 回到该分类浏览），保证两套交互互不打架。author: wangjie
  */
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { ItemDetail, ItemDetails, UniqueEntries, UniqueEntry } from '@shared/gamefiles'
@@ -19,12 +24,20 @@ import type { DisplayLang } from '../lexicon/match'
 /** 悬浮显示延时（ms），避免快速划过时闪现（同技能库）。 */
 const HOVER_DELAY = 150
 
+/** 传奇伪大组键（大组分段按钮的第十项，与九物品组并列）。 */
+const UNIQUE_GROUP = 'unique'
+
+/** 十个大组顺序（分段按钮渲染序）：九物品组 + 传奇。 */
+const GROUP_ORDER: string[] = [...ITEM_GROUP_ORDER, UNIQUE_GROUP]
+
 /** 传奇四分组（与 unique_detail.grp 值域一致，栽培为单值覆盖分类）；伪分类键为 `unique_<grp>`。 */
 const UNIQUE_GRPS = ['weapon', 'armour', 'other', 'cultivated'] as const
-/** 传奇伪分类键 → grp（如 'unique_weapon' → 'weapon'）；用于分类树选中与搜索分组标题。 */
+/** 传奇伪分类键 → grp（如 'unique_weapon' → 'weapon'）；用于子分类 chip 与搜索分组标题。 */
 const uniqueClsKey = (grp: string): string => `unique_${grp}`
 /** 判断某分类键是否传奇伪分类。 */
-const isUniqueCls = (cls: string | null): boolean => !!cls && cls.startsWith('unique_')
+const isUniqueCls = (cls: string): boolean => cls.startsWith('unique_')
+/** 传奇伪分类键 → grp（去前缀）。 */
+const uniqueClsGrp = (cls: string): string => cls.slice('unique_'.length)
 
 /** 悬浮态：基础物品或传奇 + 触发卡片矩形。 */
 type HoverState =
@@ -34,7 +47,7 @@ type HoverState =
 /** 一条物品：slug + 详情。 */
 type Item = { slug: string; detail: ItemDetail }
 
-/** 扁平分类序（组序 × 组内序），供默认选中与搜索结果分组遍历。 */
+/** 扁平分类序（组序 × 组内序），供搜索结果分组遍历。 */
 const FLAT_CLASSES: string[] = ITEM_GROUP_ORDER.flatMap((g) => ITEM_CLASS_GROUPS[g])
 
 /** 物品三语显示名（按当前显示语言优先，回退英文名）。 */
@@ -51,6 +64,8 @@ export function ItemsView(): JSX.Element {
   const [details, setDetails] = useState<ItemDetails>({})
   const [uniques, setUniques] = useState<UniqueEntries>([])
   const [query, setQuery] = useState('')
+  // 当前大组（GROUP_ORDER 之一，默认 weapon）与子分类（null = 该组「全部」；非空为具体分类/传奇伪分类）。
+  const [selectedGroup, setSelectedGroup] = useState<string>('weapon')
   const [selectedCls, setSelectedCls] = useState<string | null>(null)
   const [hover, setHover] = useState<HoverState | null>(null)
   // 悬浮延时句柄（卸载时清理，防止定时器回调操作已卸载组件）。
@@ -90,46 +105,81 @@ export function ItemsView(): JSX.Element {
     [uniques]
   )
 
-  // 各分类计数（供分类树条目 + 决定空分类隐藏）。
+  // 各分类计数（供子分类 chip 计数 + 决定空分类隐藏）。
   const countByCls = useMemo(() => {
     const m = new Map<string, number>()
     for (const { detail } of items) m.set(detail.cls, (m.get(detail.cls) ?? 0) + 1)
     return m
   }, [items])
 
-  // 传奇各分组计数（供传奇分节条目 + 决定空分组隐藏）。
+  // 传奇各分组计数（供传奇子分类 chip 计数 + 决定空分组隐藏）。
   const uniqueCountByGrp = useMemo(() => {
     const m = new Map<string, number>()
     for (const u of uniqueItems) m.set(u.grp, (m.get(u.grp) ?? 0) + 1)
     return m
   }, [uniqueItems])
 
-  // 分类树：按 ITEM_GROUP_ORDER 分节，组内仅保留有数据（count>0）的分类；空组自然略过。
-  const tree = useMemo(
-    () =>
-      ITEM_GROUP_ORDER.map((group) => ({
-        group,
-        classes: ITEM_CLASS_GROUPS[group].filter((cls) => (countByCls.get(cls) ?? 0) > 0)
-      })).filter((sec) => sec.classes.length > 0),
-    [countByCls]
+  // 基础物品按分类分桶并按当前语言显示名排序（供整组「全部」分组渲染与单分类平铺）。
+  const baseByCls = useMemo(() => {
+    const m = new Map<string, Item[]>()
+    for (const it of items) {
+      const arr = m.get(it.detail.cls)
+      if (arr) arr.push(it)
+      else m.set(it.detail.cls, [it])
+    }
+    for (const arr of m.values())
+      arr.sort((a, b) => itemName(a.detail, lang).localeCompare(itemName(b.detail, lang)))
+    return m
+  }, [items, lang])
+
+  // 传奇按分组分桶并按当前语言显示名排序。
+  const uniqueByGrp = useMemo(() => {
+    const m = new Map<string, UniqueEntry[]>()
+    for (const u of uniqueItems) {
+      const arr = m.get(u.grp)
+      if (arr) arr.push(u)
+      else m.set(u.grp, [u])
+    }
+    for (const arr of m.values())
+      arr.sort((a, b) => uniqueDisplayName(a, lang).localeCompare(uniqueDisplayName(b, lang)))
+    return m
+  }, [uniqueItems, lang])
+
+  /** 某大组的总条数（决定大组按钮是否显示；空组不出按钮）。 */
+  const groupCount = (group: string): number =>
+    group === UNIQUE_GROUP
+      ? uniqueItems.length
+      : ITEM_CLASS_GROUPS[group].reduce((s, cls) => s + (countByCls.get(cls) ?? 0), 0)
+
+  /** 某子分类（含传奇伪分类）的条数。 */
+  const clsCount = (cls: string): number =>
+    isUniqueCls(cls) ? (uniqueCountByGrp.get(uniqueClsGrp(cls)) ?? 0) : (countByCls.get(cls) ?? 0)
+
+  // 可见大组：仅保留有数据的（十个中通常全有，空组自动略过）。
+  const visibleGroups = useMemo(
+    () => GROUP_ORDER.filter((g) => groupCount(g) > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [countByCls, uniqueItems]
   )
 
-  // 传奇分节：四分组仅保留有数据的。
-  const uniqueTree = useMemo(
-    () => UNIQUE_GRPS.filter((grp) => (uniqueCountByGrp.get(grp) ?? 0) > 0),
-    [uniqueCountByGrp]
-  )
-
-  // 默认选中：首个有数据的分类（扁平序，通常 weapon 组 Claws）。数据到位后一次性落定。
+  // 数据到位后若当前大组无数据（异常态），落到首个可见大组。
   useEffect(() => {
-    if (selectedCls != null || items.length === 0) return
-    const first = FLAT_CLASSES.find((cls) => (countByCls.get(cls) ?? 0) > 0)
-    if (first) setSelectedCls(first)
-  }, [items, countByCls, selectedCls])
+    if (visibleGroups.length === 0) return
+    if (!visibleGroups.includes(selectedGroup)) {
+      setSelectedGroup(visibleGroups[0])
+      setSelectedCls(null)
+    }
+  }, [visibleGroups, selectedGroup])
+
+  // 当前大组的子分类列表（仅有数据的）：传奇组为四伪分类，普通组为组内分类。
+  const subClasses = useMemo(() => {
+    if (selectedGroup === UNIQUE_GROUP)
+      return UNIQUE_GRPS.filter((grp) => (uniqueCountByGrp.get(grp) ?? 0) > 0).map(uniqueClsKey)
+    return ITEM_CLASS_GROUPS[selectedGroup].filter((cls) => (countByCls.get(cls) ?? 0) > 0)
+  }, [selectedGroup, countByCls, uniqueCountByGrp])
 
   const q = query.trim().toLowerCase()
   const searching = q.length > 0
-  const uniqueSel = isUniqueCls(selectedCls)
 
   /** 三语 name 任一命中查询（基础物品）。 */
   const hit = (detail: ItemDetail): boolean =>
@@ -143,56 +193,45 @@ export function ItemsView(): JSX.Element {
     (u.nameCn ?? '').toLowerCase().includes(q) ||
     (u.nameTw ?? '').toLowerCase().includes(q)
 
-  // 基础物品搜索池：搜索时为全部，否则为选中分类（传奇分类选中时基础物品池为空）。
-  const pool = useMemo(
-    () =>
-      searching
-        ? items
-        : uniqueSel
-          ? []
-          : items.filter(({ detail }) => detail.cls === selectedCls),
-    [items, searching, uniqueSel, selectedCls]
-  )
-
-  // 基础物品命中集：搜索时过滤，否则即选中分类全量。按当前语言显示名 localeCompare 排序。
-  const filtered = useMemo(() => {
-    const list = searching ? pool.filter(({ detail }) => hit(detail)) : pool
-    return [...list].sort((a, b) => itemName(a.detail, lang).localeCompare(itemName(b.detail, lang)))
+  // 搜索命中集（全局跨组）：基础物品 + 传奇，各按当前语言显示名排序。
+  const searchBase = useMemo(() => {
+    if (!searching) return []
+    return items
+      .filter(({ detail }) => hit(detail))
+      .sort((a, b) => itemName(a.detail, lang).localeCompare(itemName(b.detail, lang)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pool, searching, q, lang])
+  }, [items, searching, q, lang])
 
-  // 传奇命中集：搜索时全量过滤，否则选中传奇分组（非传奇分类时为空）。
-  const uniqueFiltered = useMemo(() => {
-    const grp = uniqueSel ? (selectedCls as string).slice('unique_'.length) : null
-    const list = searching
-      ? uniqueItems.filter(hitUnique)
-      : grp
-        ? uniqueItems.filter((u) => u.grp === grp)
-        : []
-    return [...list].sort((a, b) => uniqueDisplayName(a, lang).localeCompare(uniqueDisplayName(b, lang)))
+  const searchUnique = useMemo(() => {
+    if (!searching) return []
+    return uniqueItems
+      .filter(hitUnique)
+      .sort((a, b) => uniqueDisplayName(a, lang).localeCompare(uniqueDisplayName(b, lang)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uniqueItems, searching, uniqueSel, selectedCls, q, lang])
+  }, [uniqueItems, searching, q, lang])
 
   // 搜索结果按分类分组（基础物品扁平分类序 + 传奇四分组，空组略过），供网格分组标题渲染。
-  const groups = useMemo(() => {
+  const searchBaseGroups = useMemo(() => {
     if (!searching) return null
     return FLAT_CLASSES.map((cls) => ({
       cls,
-      rows: filtered.filter(({ detail }) => detail.cls === cls)
+      rows: searchBase.filter(({ detail }) => detail.cls === cls)
     })).filter((g) => g.rows.length > 0)
-  }, [searching, filtered])
+  }, [searching, searchBase])
 
-  const uniqueGroups = useMemo(() => {
+  const searchUniqueGroups = useMemo(() => {
     if (!searching) return null
     return UNIQUE_GRPS.map((grp) => ({
       grp,
-      rows: uniqueFiltered.filter((u) => u.grp === grp)
+      rows: searchUnique.filter((u) => u.grp === grp)
     })).filter((g) => g.rows.length > 0)
-  }, [searching, uniqueFiltered])
+  }, [searching, searchUnique])
 
-  // 统计总数（非搜索态区分基础物品池 / 传奇池）与命中数。
-  const shownCount = searching ? filtered.length + uniqueFiltered.length : uniqueSel ? uniqueFiltered.length : filtered.length
-  const totalCount = searching ? items.length + uniqueItems.length : uniqueSel ? uniqueFiltered.length : pool.length
+  // 统计显示数/总数。搜索态：命中 / 全库；浏览态：当前大组或单分类的条数（无额外过滤，显示=总数）。
+  const browseCount =
+    selectedCls != null ? clsCount(selectedCls) : groupCount(selectedGroup)
+  const shownCount = searching ? searchBase.length + searchUnique.length : browseCount
+  const totalCount = searching ? items.length + uniqueItems.length : browseCount
 
   // 进入基础物品卡：延时 HOVER_DELAY 后弹 ItemTooltip（anchor 取卡片矩形）。
   const onItemEnter = (detail: ItemDetail, el: HTMLElement): void => {
@@ -212,6 +251,19 @@ export function ItemsView(): JSX.Element {
   const onCellLeave = (): void => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current)
     setHover(null)
+  }
+
+  // 切大组：重置子分类为「全部」并清空搜索（回到该组浏览）。
+  const selectGroup = (group: string): void => {
+    setSelectedGroup(group)
+    setSelectedCls(null)
+    setQuery('')
+  }
+
+  // 选子分类（null = 全部）并清空搜索。
+  const selectCls = (cls: string | null): void => {
+    setSelectedCls(cls)
+    setQuery('')
   }
 
   /** 单张基础物品卡。 */
@@ -242,101 +294,120 @@ export function ItemsView(): JSX.Element {
     </div>
   )
 
+  /** 分组标题行（金色 + 计数）。 */
+  const groupTitle = (labelKey: string, count: number, key: string): JSX.Element => (
+    <div className="items-group-title" key={key}>
+      {t(labelKey)}
+      <span className="items-group-count">{count}</span>
+    </div>
+  )
+
   const gridEmpty = shownCount === 0
+  const isUniqueGroup = selectedGroup === UNIQUE_GROUP
 
   return (
     <div className="items-layout">
-      <div className="items-main">
-        <div className="items-toolbar">
-          <input
-            className="input items-search"
-            type="search"
-            value={query}
-            placeholder={t('items.searchPlaceholder')}
-            aria-label={t('items.searchPlaceholder')}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <span className="items-stats">
-            {t('items.stats', { shown: shownCount, total: totalCount })}
-          </span>
+      {/* 工具栏第一行：搜索 + 十个大组分段按钮 + 显示统计（空间不足时整体 flex wrap） */}
+      <div className="items-toolbar">
+        <input
+          className="input items-search"
+          type="search"
+          value={query}
+          placeholder={t('items.searchPlaceholder')}
+          aria-label={t('items.searchPlaceholder')}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <div className="items-group-tabs" role="group" aria-label={t('items.groupAria')}>
+          {visibleGroups.map((g) => (
+            <button
+              key={g}
+              className="items-group-btn"
+              aria-pressed={!searching && selectedGroup === g}
+              onClick={() => selectGroup(g)}
+            >
+              {t(g === UNIQUE_GROUP ? 'items.group.unique' : `items.group.${g}`)}
+            </button>
+          ))}
         </div>
-
-        {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。搜索态按分类/传奇分组（金色标题行），否则单组平铺。 */}
-        <div className="items-grid" onScroll={onCellLeave}>
-          {gridEmpty && <div className="items-empty">{t('items.empty')}</div>}
-          {searching ? (
-            <>
-              {groups?.map((g) => (
-                <Fragment key={g.cls}>
-                  <div className="items-group-title">
-                    {t(`items.cls.${g.cls}`)}
-                    <span className="items-group-count">{g.rows.length}</span>
-                  </div>
-                  {g.rows.map(cell)}
-                </Fragment>
-              ))}
-              {uniqueGroups?.map((g) => (
-                <Fragment key={`u-${g.grp}`}>
-                  <div className="items-group-title">
-                    {t(`items.cls.${uniqueClsKey(g.grp)}`)}
-                    <span className="items-group-count">{g.rows.length}</span>
-                  </div>
-                  {g.rows.map(uniqueCell)}
-                </Fragment>
-              ))}
-            </>
-          ) : uniqueSel ? (
-            uniqueFiltered.map(uniqueCell)
-          ) : (
-            filtered.map(cell)
-          )}
-        </div>
+        <span className="items-stats">
+          {t('items.stats', { shown: shownCount, total: totalCount })}
+        </span>
       </div>
 
-      {/* 右窄栏：分类树。九大组各一节 + 传奇一节，组内分类条目带计数，单选高亮金色。窄栏自身滚动。 */}
-      <aside className="items-tree">
-        {tree.map((sec) => (
-          <div className="items-tree-group" key={sec.group}>
-            <div className="items-tree-title">{t(`items.group.${sec.group}`)}</div>
-            {sec.classes.map((cls) => (
-              <button
-                key={cls}
-                className="items-tree-item"
-                aria-pressed={!searching && selectedCls === cls}
-                onClick={() => {
-                  setSelectedCls(cls)
-                  setQuery('')
-                }}
-              >
-                <span className="items-tree-name">{t(`items.cls.${cls}`)}</span>
-                <span className="items-tree-count">{countByCls.get(cls) ?? 0}</span>
-              </button>
-            ))}
-          </div>
+      {/* 工具栏第二行：当前大组的子分类 chip 行——首位「全部」+ 各分类（带计数，金色选中） */}
+      <div className="items-cls-row" role="group" aria-label={t('items.clsAria')}>
+        <button
+          className="chip"
+          aria-pressed={!searching && selectedCls === null}
+          onClick={() => selectCls(null)}
+        >
+          {t('items.all')}
+        </button>
+        {subClasses.map((cls) => (
+          <button
+            key={cls}
+            className="chip"
+            aria-pressed={!searching && selectedCls === cls}
+            onClick={() => selectCls(cls)}
+          >
+            {t(`items.cls.${cls}`)}
+            <span className="items-cls-count">{clsCount(cls)}</span>
+          </button>
         ))}
-        {uniqueTree.length > 0 && (
-          <div className="items-tree-group" key="unique">
-            <div className="items-tree-title">{t('items.group.unique')}</div>
-            {uniqueTree.map((grp) => {
-              const cls = uniqueClsKey(grp)
-              return (
-                <button
-                  key={cls}
-                  className="items-tree-item"
-                  aria-pressed={!searching && selectedCls === cls}
-                  onClick={() => {
-                    setSelectedCls(cls)
-                    setQuery('')
-                  }}
-                >
-                  <span className="items-tree-name">{t(`items.cls.${cls}`)}</span>
-                  <span className="items-tree-count">{uniqueCountByGrp.get(grp) ?? 0}</span>
-                </button>
-              )
-            })}
-          </div>
+      </div>
+
+      {/* 网格滚动会使悬浮锚点矩形失效，滚动即隐藏 tooltip。
+          搜索态：跨组全局搜，按分类/传奇分组（金色标题行）；
+          浏览态「全部」：按分类分组标题展示；浏览态单分类：平铺无标题。 */}
+      <div className="items-grid" onScroll={onCellLeave}>
+        {gridEmpty && <div className="items-empty">{t('items.empty')}</div>}
+        {searching ? (
+          <>
+            {searchBaseGroups?.map((g) => (
+              <Fragment key={g.cls}>
+                {groupTitle(`items.cls.${g.cls}`, g.rows.length, `t-${g.cls}`)}
+                {g.rows.map(cell)}
+              </Fragment>
+            ))}
+            {searchUniqueGroups?.map((g) => (
+              <Fragment key={`u-${g.grp}`}>
+                {groupTitle(`items.cls.${uniqueClsKey(g.grp)}`, g.rows.length, `ut-${g.grp}`)}
+                {g.rows.map(uniqueCell)}
+              </Fragment>
+            ))}
+          </>
+        ) : selectedCls != null ? (
+          // 单分类平铺（无标题）
+          isUniqueCls(selectedCls) ? (
+            (uniqueByGrp.get(uniqueClsGrp(selectedCls)) ?? []).map(uniqueCell)
+          ) : (
+            (baseByCls.get(selectedCls) ?? []).map(cell)
+          )
+        ) : isUniqueGroup ? (
+          // 传奇组「全部」：按四分组标题展示
+          subClasses.map((cls) => {
+            const grp = uniqueClsGrp(cls)
+            const rows = uniqueByGrp.get(grp) ?? []
+            return (
+              <Fragment key={cls}>
+                {groupTitle(`items.cls.${cls}`, rows.length, `g-${cls}`)}
+                {rows.map(uniqueCell)}
+              </Fragment>
+            )
+          })
+        ) : (
+          // 普通组「全部」：按分类标题展示
+          subClasses.map((cls) => {
+            const rows = baseByCls.get(cls) ?? []
+            return (
+              <Fragment key={cls}>
+                {groupTitle(`items.cls.${cls}`, rows.length, `g-${cls}`)}
+                {rows.map(cell)}
+              </Fragment>
+            )
+          })
         )}
-      </aside>
+      </div>
 
       {hover &&
         (hover.kind === 'item' ? (

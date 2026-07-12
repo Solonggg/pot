@@ -1,25 +1,19 @@
-/* 物品库视图：双列「左宽右窄」——左工具栏+自适应网格，右分类树窄栏（各自独立滚动） */
+/* 物品库视图：单栏——工具栏（搜索 + 大组分段按钮 + 统计）+ 子分类 chip 行 + 多列自适应网格 */
 .items-layout {
   height: 100%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 260px);
-  gap: 14px;
+  display: flex;
+  flex-direction: column;
   padding: 14px 22px 12px;
   min-height: 0;
 }
 
-/* 左宽列：工具栏 + 网格，纵向填满 */
-.items-main {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-}
+/* 工具栏第一行：搜索 + 大组分段按钮 + 统计；空间不足整体换行 */
 .items-toolbar {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  margin-bottom: 8px;
 }
 .items-search {
   width: 240px;
@@ -28,6 +22,61 @@
   margin-left: auto;
   color: var(--faint);
   font-size: 12px;
+}
+
+/* 大组分段按钮组：十个大组互斥切换，与搜索框之间留一道细分隔线；按钮多时组内换行 */
+.items-group-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 10px;
+  border-left: 1px solid var(--border);
+}
+/* 分段按钮：质感与技能库 .skills-kind-btn 一致——未选中暗面文字，hover 提亮，
+   选中态金色系底/边框/文字（金色纪律：不上红绿蓝） */
+.items-group-btn {
+  min-height: 30px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #221c12, #181309);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s, background 0.12s;
+}
+.items-group-btn:hover {
+  border-color: var(--gold-line);
+  color: var(--fg);
+}
+.items-group-btn[aria-pressed='true'] {
+  border-color: var(--gold-dim);
+  color: var(--gold);
+  background: linear-gradient(180deg, #2a2316, #1c160b);
+}
+
+/* 子分类 chip 行：横向 wrap，首位「全部」+ 各分类；复用全局 .chip 基座，选中走金色系 */
+.items-cls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.items-cls-row .chip {
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
+}
+.items-cls-row .chip[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: var(--gold-dim);
+}
+/* chip 内计数：淡色等宽小字，与选中金色文字并存 */
+.items-cls-count {
+  color: var(--faint);
+  font: 10px var(--font-mono);
+}
+.items-cls-row .chip[aria-pressed='true'] .items-cls-count {
+  color: var(--gold-dim);
 }
 
 .items-grid {
@@ -77,7 +126,7 @@
   font-size: 12px;
 }
 
-/* 搜索结果分类分组标题行：撑满整行，金色小标题 + 底部细线 */
+/* 分类分组标题行：撑满整行，金色小标题 + 底部细线（搜索态与浏览态「全部」共用） */
 .items-group-title {
   grid-column: 1 / -1;
   margin-top: 8px;
@@ -94,57 +143,4 @@
   margin-left: 7px;
   color: var(--faint);
   font: 11px var(--font-mono);
-}
-
-/* 右窄栏：分类树，自身滚动 */
-.items-tree {
-  min-height: 0;
-  overflow-y: auto;
-  border-left: 1px solid var(--border);
-  padding-left: 12px;
-  padding-right: 2px;
-}
-.items-tree-group {
-  margin-bottom: 10px;
-}
-/* 组标题：金色小字（金色纪律：不上红绿蓝） */
-.items-tree-title {
-  padding: 4px 2px 5px;
-  color: var(--gold);
-  font: 600 11px var(--font-display);
-  letter-spacing: 0.06em;
-}
-/* 分类条目：整行按钮，名称左、计数右；active 走金色系高亮 */
-.items-tree-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  width: 100%;
-  padding: 5px 8px;
-  border: 1px solid transparent;
-  border-radius: 3px;
-  background: none;
-  cursor: pointer;
-  font-size: 12px;
-  color: var(--fg-2);
-  text-align: left;
-  transition: border-color 0.12s, color 0.12s, background 0.12s;
-}
-.items-tree-item:hover {
-  color: var(--fg);
-  border-color: var(--border-soft);
-}
-.items-tree-item[aria-pressed='true'] {
-  color: var(--gold);
-  border-color: var(--gold-dim);
-  background: var(--surface-2);
-}
-.items-tree-count {
-  flex: 0 0 auto;
-  color: var(--faint);
-  font: 11px var(--font-mono);
-}
-.items-tree-item[aria-pressed='true'] .items-tree-count {
-  color: var(--gold-dim);
 }
