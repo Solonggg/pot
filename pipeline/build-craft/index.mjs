@@ -10,8 +10,9 @@ import { DatabaseSync } from 'node:sqlite'
 import { mkdirSync, writeFileSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { writeCraftDb, CLASS_LABELS } from './write-db.mjs'
+import { writeCraftDb } from './write-db.mjs'
 import { statStreamSql } from '../lib/schema.mjs'
+import { BASES, CLS_OVERRIDE, aggregateCraftClasses, normKey } from '../lib/craft-scrape.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const CACHE_DIR = resolve(ROOT, 'pipeline/build-craft/cache')
@@ -99,48 +100,9 @@ if (FROM_JSON) {
   process.exit(0)
 }
 
-/**
- * 基础类别页名：武器类单页即 ItemClass 页含词缀池；护甲/盾等聚合页无池，
- * 自动回退抓属性变体页（_str/_dex/_int/...），按 ItemClassesCode 聚合去重。
- */
-const BASES = [
-  'Wands', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'One_Hand_Maces', 'Two_Hand_Maces',
-  'Sceptres', 'Spears', 'Daggers', 'Claws', 'One_Hand_Swords', 'Two_Hand_Swords', 'One_Hand_Axes', 'Two_Hand_Axes',
-  'Bucklers', 'Quivers', 'Foci', 'Shields',
-  'Helmets', 'Body_Armours', 'Gloves', 'Boots',
-  'Amulets', 'Rings', 'Belts',
-  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Talismans',
-  // 珠宝 8 基底 + 遗物 7 基底：按 poe2db 索引页官方基底分列，独立类目（CLS_OVERRIDE 页面级拆分，池各不相同）
-  'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Time-Lost_Emerald', 'Time-Lost_Sapphire', 'Time-Lost_Ruby', 'Time-Lost_Diamond',
-  'Urn_Relic', 'Amphora_Relic', 'Vase_Relic', 'Seal_Relic', 'Coffer_Relic', 'Tapestry_Relic', 'Incense_Relic',
-  // 2026-07 补全：连枷(0.3 新武器)/陷阱/换界石三档/碑牌八种
-  'Flails', 'Traps',
-  'Waystones_low_tier', 'Waystones_mid_tier', 'Waystones_top_tier',
-  'Breach_Tablet', 'Expedition_Tablet', 'Delirium_Tablet', 'Ritual_Tablet',
-  'Irradiated_Tablet', 'Overseer_Tablet', 'Abyss_Tablet', 'Temple_Tablet'
-]
-
-/**
- * slug → 强制类目代码：Waystone 三档共享 ItemClassesCode=Map、八种碑牌共享 TowerAugmentation，
- * 按 proximity 聚合会把不同池错误合并（三档换界石/八种碑牌的池各不相同），改用页面级拆分。
- * 珠宝 8 基底共享 ItemClassesCode=Jewel、遗物 7 基底共享 SanctumSpecialRelic，但各基底词缀池不同
- * （失落系珠宝与普通珠宝差异大），同样按索引页基底页面级拆分为独立类目。
- */
-const CLS_OVERRIDE = {
-  Waystones_low_tier: 'Waystone Low', Waystones_mid_tier: 'Waystone Mid', Waystones_top_tier: 'Waystone Top',
-  Breach_Tablet: 'Breach Tablet', Expedition_Tablet: 'Expedition Tablet', Delirium_Tablet: 'Delirium Tablet',
-  Ritual_Tablet: 'Ritual Tablet', Irradiated_Tablet: 'Irradiated Tablet', Overseer_Tablet: 'Overseer Tablet',
-  Abyss_Tablet: 'Abyss Tablet', Temple_Tablet: 'Temple Tablet',
-  Ruby: 'Ruby', Emerald: 'Emerald', Sapphire: 'Sapphire', Diamond: 'Diamond',
-  'Time-Lost_Ruby': 'Time-Lost Ruby', 'Time-Lost_Emerald': 'Time-Lost Emerald',
-  'Time-Lost_Sapphire': 'Time-Lost Sapphire', 'Time-Lost_Diamond': 'Time-Lost Diamond',
-  Urn_Relic: 'Urn Relic', Amphora_Relic: 'Amphora Relic', Vase_Relic: 'Vase Relic', Seal_Relic: 'Seal Relic',
-  Coffer_Relic: 'Coffer Relic', Tapestry_Relic: 'Tapestry Relic', Incense_Relic: 'Incense Relic'
-}
-/** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双属性护甲） */
-const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int']
-
-// CLASS_LABELS 权威定义已上移至 write-db.mjs（抓取流与 --from-json 快照流共用同一命名源，§22）。
+// BASES / CLS_OVERRIDE / VARIANTS 与抓取+解析+聚合（extractAllPools/cleanStr/normKey/tier 推导）
+// 已上移至 ../lib/craft-scrape.mjs——抓取流与 datasync craft 运行时域共用同一实现（照 build-lexicon 先例）。
+// CLASS_LABELS 权威定义在 write-db.mjs（抓取流与 --from-json 快照流共用同一命名源，§22）。
 
 // 子集类目 = 位置参数；须剔除 --from-json/--community 及其值（否则被误判为子集运行 → 目标为空 → 写出空做装域）
 const flagVals = new Set([fromJsonIdx, fromJsonIdx + 1, communityIdx, communityIdx + 1].filter((i) => i >= 2))
@@ -166,69 +128,6 @@ async function fetchPage(page) {
   return null
 }
 
-/** 从 start 处的 '[' 起做方括号状态机匹配，返回完整数组源串（正确跳过字符串内括号） */
-function extractArray(s, start) {
-  const j = s.indexOf('[', start)
-  let depth = 0, instr = false, esc = false
-  for (let p = j; p < s.length; p++) {
-    const c = s[p]
-    if (esc) { esc = false; continue }
-    if (c === '\\') { esc = true; continue }
-    if (c === '"') { instr = !instr; continue }
-    if (instr) continue
-    if (c === '[') depth++
-    else if (c === ']') { if (--depth === 0) return s.slice(j, p + 1) }
-  }
-  return null
-}
-
-/**
- * 做装途径对应的词缀池：
- * normal=基础通货RNG / desecrated=墓园 / corrupted=瓦尔（三者有 tier）
- * essence+perfect_essence=精华保证mod / socketable+bonded=符文魂晶镶嵌（无 tier）
- */
-const ALL_POOLS = ['normal', 'desecrated', 'corrupted', 'essence', 'perfect_essence', 'socketable', 'bonded']
-
-/** 提取页面内全部词缀池块，每块带 ItemClassesCode 与池类型 */
-function extractAllPools(html) {
-  const blocks = []
-  for (const key of ALL_POOLS) {
-    let idx = 0
-    for (;;) {
-      // 带前引号精确匹配："essence":[{ 不会误命中 "perfect_essence":[{
-      const nk = html.indexOf(`"${key}":[{`, idx)
-      if (nk < 0) break
-      idx = nk + key.length + 4
-      const arr = extractArray(html, nk)
-      if (!arr) continue
-      let mods
-      try { mods = JSON.parse(arr) } catch { continue }
-      if (!mods.length) continue
-      let cls = '', best = Infinity
-      for (const m of html.matchAll(/"ItemClassesCode":"([^"]*)"/g)) {
-        const d = Math.abs(m.index - nk)
-        if (d < best) { best = d; cls = m[1] }
-      }
-      blocks.push({ cls, key, mods })
-    }
-  }
-  return blocks
-}
-
-/** HTML 词缀文本 → 纯文本（保留数值区间，去标签与实体） */
-function cleanStr(s) {
-  return s
-    .replace(/<span class="ndash">—<\/span>/g, '—')
-    .replace(/<[^>]+>/g, '')
-    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'")
-    .replace(/\s+/g, ' ').trim()
-}
-
-/** 关联键：仅留小写字母与空格（消去数值/符号/#），en 模板与 poe2db 文本对齐 */
-function normKey(s) {
-  return s.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim()
-}
-
 // ---- game.db 英文模板 → stat id（关联三语；lexicon 域已由 build-lexicon 落库）----
 // Schema v3：stat_base 布尔列按固定块序重组完整前缀 id（前缀.hash），块内 ORDER BY sort，
 // 同 normKey 多候选"先到先得"。块间序不变，仅 7 策展组组内序改为首次出现序（设计 §9 偏离）。
@@ -250,162 +149,21 @@ console.log('== 做装词缀库构建 ==')
 const version = `poe2-craft-${new Date().toISOString().slice(0, 10)}`
 const report = { version, builtAt: new Date().toISOString(), classes: {}, unmappedClasses: [], statLinked: 0, statTotal: 0 }
 
-// ---- 1. 抓取 + 按 ItemClassesCode × 池类型 聚合（跨属性变体页合并）----
-/** cls -> { normal/desecrated/corrupted/essence/socketable: Map(dedupKey -> raw) } */
-const byClass = new Map()
-const classBag = (cls) => {
-  if (!byClass.has(cls)) byClass.set(cls, { normal: new Map(), desecrated: new Map(), corrupted: new Map(), essence: new Map(), socketable: new Map() })
-  return byClass.get(cls)
-}
-
-/** 一块词缀按池类型归并到对应 bag（去重，tier 池同词缀取较大权重） */
-function ingest(blocks, forcedCls) {
-  let hit = 0
-  for (const { cls: pageCls, key, mods } of blocks) {
-    const cls = forcedCls ?? pageCls
-    if (!cls) continue
-    const bag = classBag(cls)
-    if (key === 'normal' || key === 'desecrated') {
-      const map = bag[key]
-      for (const m of mods) {
-        const gen = m.ModGenerationTypeID
-        if (gen !== '1' && gen !== '2') continue
-        if (!cleanStr(m.str || '')) continue // 过滤空文本内部 mod（如换界石 MapWildwoodWisp*）
-        const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
-        const ilvl = Number(m.Level) || 1
-        const weight = Number(m.DropChance) || 0
-        const dk = `${gen}|${fam}|${m.Name}|${ilvl}`
-        const prev = map.get(dk)
-        if (prev) { if (weight > prev.weight) prev.weight = weight; continue }
-        map.set(dk, { gen, fam, name: cleanStr(m.Name || ''), ilvl, weight, textEn: cleanStr(m.str || '') })
-      }
-    } else if (key === 'corrupted') {
-      // 瓦尔腐化 = corrupted implicit（gen=5，不分前后缀）
-      const map = bag.corrupted
-      for (const m of mods) {
-        const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
-        const ilvl = Number(m.Level) || 1
-        const weight = Number(m.DropChance) || 0
-        const textEn = cleanStr(m.str || '')
-        if (!textEn) continue
-        const dk = `${fam}|${m.Name}|${ilvl}`
-        const prev = map.get(dk)
-        if (prev) { if (weight > prev.weight) prev.weight = weight; continue }
-        map.set(dk, { fam, name: cleanStr(m.Name || ''), ilvl, weight, textEn })
-      }
-    } else if (key === 'essence' || key === 'perfect_essence') {
-      const map = bag.essence
-      for (const m of mods) {
-        const gen = m.ModGenerationTypeID
-        if (gen !== '1' && gen !== '2') continue
-        const essenceName = cleanStr(m.Name || '')
-        const textEn = cleanStr(m.str || '')
-        if (!textEn) continue
-        const isPerfect = key === 'perfect_essence' || m.IsPerfect === '1' || m.IsPerfect === 1 ? 1 : 0
-        const removes = m.Removes === true || m.Removes === 'true' ? 1 : 0
-        const dk = `${isPerfect}|${gen}|${essenceName}|${textEn}`
-        if (!map.has(dk)) map.set(dk, { gen, essenceName, textEn, isPerfect, removes })
-      }
-    } else if (key === 'socketable' || key === 'bonded') {
-      const map = bag.socketable
-      for (const m of mods) {
-        const name = cleanStr(m.Name || '')
-        const textEn = cleanStr(m.str || '')
-        if (!textEn) continue
-        const dk = `${name}|${textEn}`
-        if (!map.has(dk)) map.set(dk, { name, textEn })
-      }
-    }
-    hit++
-  }
-  return hit
-}
-
-for (const base of targets) {
-  const forced = CLS_OVERRIDE[base]
-  const first = await fetchPage(base)
-  const firstBlocks = first ? extractAllPools(first) : []
-  // 聚合页（无 normal 池）回退抓属性变体
-  const pages = firstBlocks.some((b) => b.key === 'normal') ? [''] : VARIANTS.filter((v) => v)
-  process.stdout.write(`抓取 ${base}${pages.length > 1 ? '（属性变体）' : ''} ... `)
-  let hit = 0
-  for (const v of pages) {
-    if (v === '') { hit += ingest(firstBlocks, forced); continue }
-    const html = await fetchPage(base + v)
-    if (html) hit += ingest(extractAllPools(html), forced)
-  }
-  console.log(hit ? `OK (${hit} 块)` : '无词缀池')
-}
-
-// ---- 2. 每类别：tier 推导 + 三语关联 + 各池落紧凑数组 ----
+// ---- 1-2. 抓取 + 按 ItemClassesCode × 池类型聚合 + tier 推导 + 三语 stat 关联 ----
+// 抓取/解析/聚合逻辑在 ../lib/craft-scrape.mjs（与 datasync craft 运行时域共用）；本入口注入
+// 磁盘缓存 fetchPage 与打包库 stat 流 statId，行为与拆分前逐字等价（emit/tier 排序全保留）。
 const statId = (textEn) => enToStat.get(normKey(textEn)) ?? null
-const countLink = (id) => { report.statTotal++; if (id) report.statLinked++ }
-
-/** tier 池（normal/desecrated/corrupted）→ {prefix,suffix}，行 [family,name,tier,ilvl,weight,textEn,statId] */
-function emitTierPool(map) {
-  const rows = [...map.values()]
-  const fams = new Map()
-  for (const r of rows) {
-    const k = `${r.gen}|${r.fam}`
-    if (!fams.has(k)) fams.set(k, [])
-    fams.get(k).push(r)
-  }
-  for (const lst of fams.values()) {
-    lst.sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight)
-    lst.forEach((r, i) => (r.tier = i + 1))
-  }
-  const prefix = [], suffix = []
-  for (const r of rows) {
-    const id = statId(r.textEn)
-    countLink(id)
-    ;(r.gen === '1' ? prefix : suffix).push([r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id])
-  }
-  const order = (a, b) => a[0].localeCompare(b[0]) || a[2] - b[2]
-  prefix.sort(order); suffix.sort(order)
-  return { prefix, suffix }
-}
-
-/** 不分前后缀的 tier 池（corrupted implicit）→ flat 行 [family,name,tier,ilvl,weight,textEn,statId] */
-function emitFlatPool(map) {
-  const rows = [...map.values()]
-  const fams = new Map()
-  for (const r of rows) {
-    if (!fams.has(r.fam)) fams.set(r.fam, [])
-    fams.get(r.fam).push(r)
-  }
-  for (const lst of fams.values()) {
-    lst.sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight)
-    lst.forEach((r, i) => (r.tier = i + 1))
-  }
-  return rows.map((r) => { const id = statId(r.textEn); countLink(id); return [r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id] })
-    .sort((a, b) => a[0].localeCompare(b[0]) || a[2] - b[2])
-}
-
-const classes = {}
-for (const [cls, bag] of byClass) {
-  const normal = emitTierPool(bag.normal)
-  const desecrated = emitTierPool(bag.desecrated)
-  const corrupted = emitFlatPool(bag.corrupted)
-  // 精华：[gen(p/s), essenceName, textEn, statId, isPerfect, removes]
-  const essence = [...bag.essence.values()].map((e) => { const id = statId(e.textEn); countLink(id); return [e.gen === '1' ? 'p' : 's', e.essenceName, e.textEn, id, e.isPerfect, e.removes] })
-  // 镶嵌：[name, textEn, statId]
-  const socketable = [...bag.socketable.values()].map((s) => { const id = statId(s.textEn); countLink(id); return [s.name, s.textEn, id] })
-
-  const label = CLASS_LABELS[cls]
-  if (!label) report.unmappedClasses.push(cls)
-  classes[cls] = {
-    label: { en: cls, cn: label?.[0] ?? cls, tw: label?.[1] ?? cls },
-    // prefix/suffix 保持 normal 池，兼容词缀库与旧版模拟
-    prefix: normal.prefix, suffix: normal.suffix,
-    desecrated, corrupted, essence, socketable
-  }
-  report.classes[cls] = {
-    normal: normal.prefix.length + normal.suffix.length,
-    desecrated: desecrated.prefix.length + desecrated.suffix.length,
-    corrupted: corrupted.length,
-    essence: essence.length, socketable: socketable.length
-  }
-}
+const agg = await aggregateCraftClasses({
+  targets,
+  fetchPage,
+  statId,
+  log: (msg) => console.log(msg)
+})
+const classes = agg.classes
+report.classes = agg.classCounts
+report.unmappedClasses = agg.unmappedClasses
+report.statTotal = agg.statTotal
+report.statLinked = agg.statLinked
 
 // ---- 3. 护栏：与上次 report 对比，类目消失或 normal 条数跌幅>50% 视为抓取异常（FORCE=1 跳过）----
 const isSubset = want.length > 0

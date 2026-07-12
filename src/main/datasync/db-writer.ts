@@ -22,10 +22,12 @@ import {
   type RawSqlJsStatement
 } from '../gamedata/sqlite'
 
-/** node:sqlite DatabaseSync.prepare(...) 返回值的写侧子集（run/get）。 */
+/** node:sqlite DatabaseSync.prepare(...) 返回值的写侧子集（run/get/all）。 */
 export interface WriterStatement {
   run(...params: unknown[]): { changes: number }
   get(...params: unknown[]): Record<string, unknown> | undefined
+  /** 读回全部结果行（做装 writer 的 stat 流 / alias 批量读用）。 */
+  all(...params: unknown[]): Record<string, unknown>[]
 }
 
 /** node:sqlite DatabaseSync 的写侧子集（exec + prepare），由 sql.js 适配实现。 */
@@ -57,6 +59,15 @@ class StmtAdapter implements WriterStatement {
     this.st.reset()
     return row
   }
+
+  all(...params: unknown[]): Record<string, unknown>[] {
+    this.st.reset()
+    this.st.bind(params)
+    const out: Record<string, unknown>[] = []
+    while (this.st.step()) out.push(this.st.getAsObject())
+    this.st.reset()
+    return out
+  }
 }
 
 /** Database 适配：exec 透传，prepare 包成 StmtAdapter。持有已开语句以便统一释放。 */
@@ -87,6 +98,11 @@ class DbAdapter implements WriterDb {
   }
 }
 
+/** 在一个已开的 sql.js 原始库上构造 node:sqlite 写侧适配（供 withWritableDb 与单测复用）。 */
+export function createWriterDb(raw: RawSqlJsDatabase): WriterDb & { freeAll(): void } {
+  return new DbAdapter(raw)
+}
+
 /** 原子写字节（tmp + rename），避免半截文件。 */
 function writeBytesAtomic(file: string, bytes: Uint8Array): void {
   mkdirSync(dirname(file), { recursive: true })
@@ -104,7 +120,7 @@ function writeBytesAtomic(file: string, bytes: Uint8Array): void {
 export async function withWritableDb(mutator: (db: WriterDb) => void | Promise<void>): Promise<void> {
   const bytes = readFileSync(resolveEffectiveDbPath())
   const raw = await openWritableSqlJs(bytes)
-  const adapter = new DbAdapter(raw)
+  const adapter = createWriterDb(raw)
   let exported: Uint8Array
   try {
     await mutator(adapter)

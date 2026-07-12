@@ -1,0 +1,299 @@
+/**
+ * 做装词缀库抓取 + 解析 + 聚合（poe2db 各基底类别页）——纯逻辑层，无 node:sqlite / 固定磁盘缓存依赖，
+ * 供构建管线（node，pipeline/build-craft/index.mjs）与运行时应用内同步（Electron 主进程，datasync craft 域）
+ * 共用同一实现（照 build-lexicon 的 lexicon-fetch/lexicon-transform 抽取先例）。
+ *
+ * 页抓取（fetchPage）与英文模板→stat id 解析（statId）由调用方注入：
+ *   - 管线：fetchPage 走 pipeline/build-craft/cache 磁盘缓存；statId 读打包 game.db 的 stat 流；
+ *   - 运行时：fetchPage 走 userData 缓存（或直连）；statId 读当前生效库的 stat 流。
+ * 由此保证两条构建流的抓取/解析/tier 推导/关联零漂移。
+ * author: wangjie
+ */
+import { CLASS_LABELS } from '../build-craft/write-db.mjs'
+
+/**
+ * 基础类别页名：武器类单页即 ItemClass 页含词缀池；护甲/盾等聚合页无池，
+ * 自动回退抓属性变体页（_str/_dex/_int/...），按 ItemClassesCode 聚合去重。
+ */
+export const BASES = [
+  'Wands', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'One_Hand_Maces', 'Two_Hand_Maces',
+  'Sceptres', 'Spears', 'Daggers', 'Claws', 'One_Hand_Swords', 'Two_Hand_Swords', 'One_Hand_Axes', 'Two_Hand_Axes',
+  'Bucklers', 'Quivers', 'Foci', 'Shields',
+  'Helmets', 'Body_Armours', 'Gloves', 'Boots',
+  'Amulets', 'Rings', 'Belts',
+  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Talismans',
+  // 珠宝 8 基底 + 遗物 7 基底：按 poe2db 索引页官方基底分列，独立类目（CLS_OVERRIDE 页面级拆分，池各不相同）
+  'Emerald', 'Sapphire', 'Ruby', 'Diamond', 'Time-Lost_Emerald', 'Time-Lost_Sapphire', 'Time-Lost_Ruby', 'Time-Lost_Diamond',
+  'Urn_Relic', 'Amphora_Relic', 'Vase_Relic', 'Seal_Relic', 'Coffer_Relic', 'Tapestry_Relic', 'Incense_Relic',
+  // 2026-07 补全：连枷(0.3 新武器)/陷阱/换界石三档/碑牌八种
+  'Flails', 'Traps',
+  'Waystones_low_tier', 'Waystones_mid_tier', 'Waystones_top_tier',
+  'Breach_Tablet', 'Expedition_Tablet', 'Delirium_Tablet', 'Ritual_Tablet',
+  'Irradiated_Tablet', 'Overseer_Tablet', 'Abyss_Tablet', 'Temple_Tablet'
+]
+
+/**
+ * slug → 强制类目代码：Waystone 三档共享 ItemClassesCode=Map、八种碑牌共享 TowerAugmentation，
+ * 按 proximity 聚合会把不同池错误合并（三档换界石/八种碑牌的池各不相同），改用页面级拆分。
+ * 珠宝 8 基底 / 遗物 7 基底共享 ItemClassesCode（Jewel / SanctumSpecialRelic），但各基底词缀池不同，
+ * 同样按索引页基底页面级拆分为独立类目。
+ */
+export const CLS_OVERRIDE = {
+  Waystones_low_tier: 'Waystone Low', Waystones_mid_tier: 'Waystone Mid', Waystones_top_tier: 'Waystone Top',
+  Breach_Tablet: 'Breach Tablet', Expedition_Tablet: 'Expedition Tablet', Delirium_Tablet: 'Delirium Tablet',
+  Ritual_Tablet: 'Ritual Tablet', Irradiated_Tablet: 'Irradiated Tablet', Overseer_Tablet: 'Overseer Tablet',
+  Abyss_Tablet: 'Abyss Tablet', Temple_Tablet: 'Temple Tablet',
+  Ruby: 'Ruby', Emerald: 'Emerald', Sapphire: 'Sapphire', Diamond: 'Diamond',
+  'Time-Lost_Ruby': 'Time-Lost Ruby', 'Time-Lost_Emerald': 'Time-Lost Emerald',
+  'Time-Lost_Sapphire': 'Time-Lost Sapphire', 'Time-Lost_Diamond': 'Time-Lost Diamond',
+  Urn_Relic: 'Urn Relic', Amphora_Relic: 'Amphora Relic', Vase_Relic: 'Vase Relic', Seal_Relic: 'Seal Relic',
+  Coffer_Relic: 'Coffer Relic', Tapestry_Relic: 'Tapestry Relic', Incense_Relic: 'Incense Relic'
+}
+
+/** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双属性护甲） */
+export const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int']
+
+/**
+ * 做装途径对应的词缀池：
+ * normal=基础通货RNG / desecrated=墓园 / corrupted=瓦尔（三者有 tier）
+ * essence+perfect_essence=精华保证mod / socketable+bonded=符文魂晶镶嵌（无 tier）
+ */
+const ALL_POOLS = ['normal', 'desecrated', 'corrupted', 'essence', 'perfect_essence', 'socketable', 'bonded']
+
+/** 从 start 处的 '[' 起做方括号状态机匹配，返回完整数组源串（正确跳过字符串内括号） */
+function extractArray(s, start) {
+  const j = s.indexOf('[', start)
+  let depth = 0, instr = false, esc = false
+  for (let p = j; p < s.length; p++) {
+    const c = s[p]
+    if (esc) { esc = false; continue }
+    if (c === '\\') { esc = true; continue }
+    if (c === '"') { instr = !instr; continue }
+    if (instr) continue
+    if (c === '[') depth++
+    else if (c === ']') { if (--depth === 0) return s.slice(j, p + 1) }
+  }
+  return null
+}
+
+/** 提取页面内全部词缀池块，每块带 ItemClassesCode 与池类型 */
+export function extractAllPools(html) {
+  const blocks = []
+  for (const key of ALL_POOLS) {
+    let idx = 0
+    for (;;) {
+      // 带前引号精确匹配："essence":[{ 不会误命中 "perfect_essence":[{
+      const nk = html.indexOf(`"${key}":[{`, idx)
+      if (nk < 0) break
+      idx = nk + key.length + 4
+      const arr = extractArray(html, nk)
+      if (!arr) continue
+      let mods
+      try { mods = JSON.parse(arr) } catch { continue }
+      if (!mods.length) continue
+      let cls = '', best = Infinity
+      for (const m of html.matchAll(/"ItemClassesCode":"([^"]*)"/g)) {
+        const d = Math.abs(m.index - nk)
+        if (d < best) { best = d; cls = m[1] }
+      }
+      blocks.push({ cls, key, mods })
+    }
+  }
+  return blocks
+}
+
+/** HTML 词缀文本 → 纯文本（保留数值区间，去标签与实体） */
+export function cleanStr(s) {
+  return s
+    .replace(/<span class="ndash">—<\/span>/g, '—')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'")
+    .replace(/\s+/g, ' ').trim()
+}
+
+/** 关联键：仅留小写字母与空格（消去数值/符号/#），en 模板与 poe2db 文本对齐 */
+export function normKey(s) {
+  return s.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * 抓取 targets 各类别页 → 按 ItemClassesCode × 池类型聚合 → tier 推导 + 三语 stat 关联 →
+ * 产出 classes 对象（craft.json 同形状）与统计。纯聚合逻辑，网络/缓存/stat 源由调用方注入。
+ *
+ * @param {object} opts
+ * @param {string[]} opts.targets   要抓取的类别页名（子集或 BASES 全量）
+ * @param {(page:string)=>Promise<string|null>} opts.fetchPage  抓单页 HTML；404/缺页返回 null，网络失败应抛错
+ * @param {(textEn:string)=>(string|null)} opts.statId  英文模板 → stat id（已含 normKey 处理由调用方决定）
+ * @param {(info:{done:number,total:number,base:string})=>void} [opts.onPage]  每类别页完成回调（进度）
+ * @param {(msg:string)=>void} [opts.log]  可选日志
+ * @returns {Promise<{classes:object, classCounts:Record<string,object>, statTotal:number, statLinked:number, unmappedClasses:string[]}>}
+ */
+export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage, log }) {
+  const noop = () => {}
+  const say = log ?? noop
+
+  // ---- 1. 抓取 + 按 ItemClassesCode × 池类型 聚合（跨属性变体页合并）----
+  /** cls -> { normal/desecrated/corrupted/essence/socketable: Map(dedupKey -> raw) } */
+  const byClass = new Map()
+  const classBag = (cls) => {
+    if (!byClass.has(cls)) byClass.set(cls, { normal: new Map(), desecrated: new Map(), corrupted: new Map(), essence: new Map(), socketable: new Map() })
+    return byClass.get(cls)
+  }
+
+  /** 一块词缀按池类型归并到对应 bag（去重，tier 池同词缀取较大权重） */
+  const ingest = (blocks, forcedCls) => {
+    let hit = 0
+    for (const { cls: pageCls, key, mods } of blocks) {
+      const cls = forcedCls ?? pageCls
+      if (!cls) continue
+      const bag = classBag(cls)
+      if (key === 'normal' || key === 'desecrated') {
+        const map = bag[key]
+        for (const m of mods) {
+          const gen = m.ModGenerationTypeID
+          if (gen !== '1' && gen !== '2') continue
+          if (!cleanStr(m.str || '')) continue // 过滤空文本内部 mod（如换界石 MapWildwoodWisp*）
+          const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
+          const ilvl = Number(m.Level) || 1
+          const weight = Number(m.DropChance) || 0
+          const dk = `${gen}|${fam}|${m.Name}|${ilvl}`
+          const prev = map.get(dk)
+          if (prev) { if (weight > prev.weight) prev.weight = weight; continue }
+          map.set(dk, { gen, fam, name: cleanStr(m.Name || ''), ilvl, weight, textEn: cleanStr(m.str || '') })
+        }
+      } else if (key === 'corrupted') {
+        // 瓦尔腐化 = corrupted implicit（gen=5，不分前后缀）
+        const map = bag.corrupted
+        for (const m of mods) {
+          const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
+          const ilvl = Number(m.Level) || 1
+          const weight = Number(m.DropChance) || 0
+          const textEn = cleanStr(m.str || '')
+          if (!textEn) continue
+          const dk = `${fam}|${m.Name}|${ilvl}`
+          const prev = map.get(dk)
+          if (prev) { if (weight > prev.weight) prev.weight = weight; continue }
+          map.set(dk, { fam, name: cleanStr(m.Name || ''), ilvl, weight, textEn })
+        }
+      } else if (key === 'essence' || key === 'perfect_essence') {
+        const map = bag.essence
+        for (const m of mods) {
+          const gen = m.ModGenerationTypeID
+          if (gen !== '1' && gen !== '2') continue
+          const essenceName = cleanStr(m.Name || '')
+          const textEn = cleanStr(m.str || '')
+          if (!textEn) continue
+          const isPerfect = key === 'perfect_essence' || m.IsPerfect === '1' || m.IsPerfect === 1 ? 1 : 0
+          const removes = m.Removes === true || m.Removes === 'true' ? 1 : 0
+          const dk = `${isPerfect}|${gen}|${essenceName}|${textEn}`
+          if (!map.has(dk)) map.set(dk, { gen, essenceName, textEn, isPerfect, removes })
+        }
+      } else if (key === 'socketable' || key === 'bonded') {
+        const map = bag.socketable
+        for (const m of mods) {
+          const name = cleanStr(m.Name || '')
+          const textEn = cleanStr(m.str || '')
+          if (!textEn) continue
+          const dk = `${name}|${textEn}`
+          if (!map.has(dk)) map.set(dk, { name, textEn })
+        }
+      }
+      hit++
+    }
+    return hit
+  }
+
+  const total = targets.length
+  let done = 0
+  for (const base of targets) {
+    const forced = CLS_OVERRIDE[base]
+    const first = await fetchPage(base)
+    const firstBlocks = first ? extractAllPools(first) : []
+    // 聚合页（无 normal 池）回退抓属性变体
+    const pages = firstBlocks.some((b) => b.key === 'normal') ? [''] : VARIANTS.filter((v) => v)
+    let hit = 0
+    for (const v of pages) {
+      if (v === '') { hit += ingest(firstBlocks, forced); continue }
+      const html = await fetchPage(base + v)
+      if (html) hit += ingest(extractAllPools(html), forced)
+    }
+    say(`抓取 ${base}${pages.length > 1 ? '（属性变体）' : ''} ... ${hit ? `OK (${hit} 块)` : '无词缀池'}`)
+    done++
+    onPage?.({ done, total, base })
+  }
+
+  // ---- 2. 每类别：tier 推导 + 三语关联 + 各池落紧凑数组 ----
+  let statTotal = 0
+  let statLinked = 0
+  const countLink = (id) => { statTotal++; if (id) statLinked++ }
+
+  /** tier 池（normal/desecrated/corrupted）→ {prefix,suffix}，行 [family,name,tier,ilvl,weight,textEn,statId] */
+  const emitTierPool = (map) => {
+    const rowsArr = [...map.values()]
+    const fams = new Map()
+    for (const r of rowsArr) {
+      const k = `${r.gen}|${r.fam}`
+      if (!fams.has(k)) fams.set(k, [])
+      fams.get(k).push(r)
+    }
+    for (const lst of fams.values()) {
+      lst.sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight)
+      lst.forEach((r, i) => (r.tier = i + 1))
+    }
+    const prefix = [], suffix = []
+    for (const r of rowsArr) {
+      const id = statId(r.textEn)
+      countLink(id)
+      ;(r.gen === '1' ? prefix : suffix).push([r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id])
+    }
+    const order = (a, b) => a[0].localeCompare(b[0]) || a[2] - b[2]
+    prefix.sort(order); suffix.sort(order)
+    return { prefix, suffix }
+  }
+
+  /** 不分前后缀的 tier 池（corrupted implicit）→ flat 行 [family,name,tier,ilvl,weight,textEn,statId] */
+  const emitFlatPool = (map) => {
+    const rowsArr = [...map.values()]
+    const fams = new Map()
+    for (const r of rowsArr) {
+      if (!fams.has(r.fam)) fams.set(r.fam, [])
+      fams.get(r.fam).push(r)
+    }
+    for (const lst of fams.values()) {
+      lst.sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight)
+      lst.forEach((r, i) => (r.tier = i + 1))
+    }
+    return rowsArr.map((r) => { const id = statId(r.textEn); countLink(id); return [r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id] })
+      .sort((a, b) => a[0].localeCompare(b[0]) || a[2] - b[2])
+  }
+
+  const classes = {}
+  const classCounts = {}
+  const unmappedClasses = []
+  for (const [cls, bag] of byClass) {
+    const normal = emitTierPool(bag.normal)
+    const desecrated = emitTierPool(bag.desecrated)
+    const corrupted = emitFlatPool(bag.corrupted)
+    // 精华：[gen(p/s), essenceName, textEn, statId, isPerfect, removes]
+    const essence = [...bag.essence.values()].map((e) => { const id = statId(e.textEn); countLink(id); return [e.gen === '1' ? 'p' : 's', e.essenceName, e.textEn, id, e.isPerfect, e.removes] })
+    // 镶嵌：[name, textEn, statId]
+    const socketable = [...bag.socketable.values()].map((s) => { const id = statId(s.textEn); countLink(id); return [s.name, s.textEn, id] })
+
+    const label = CLASS_LABELS[cls]
+    if (!label) unmappedClasses.push(cls)
+    classes[cls] = {
+      label: { en: cls, cn: label?.[0] ?? cls, tw: label?.[1] ?? cls },
+      // prefix/suffix 保持 normal 池，兼容词缀库与旧版模拟
+      prefix: normal.prefix, suffix: normal.suffix,
+      desecrated, corrupted, essence, socketable
+    }
+    classCounts[cls] = {
+      normal: normal.prefix.length + normal.suffix.length,
+      desecrated: desecrated.prefix.length + desecrated.suffix.length,
+      corrupted: corrupted.length,
+      essence: essence.length, socketable: socketable.length
+    }
+  }
+
+  return { classes, classCounts, statTotal, statLinked, unmappedClasses }
+}
