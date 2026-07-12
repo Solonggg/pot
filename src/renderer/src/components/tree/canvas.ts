@@ -200,15 +200,17 @@ export function drawTreeCanvas(
     ctx.globalAlpha = 1
   }
 
-  // 2) 群组中心底图（MainCircle）：绘于树心，覆盖六职业起点环。
+  // 2) 群组中心底图（MainCircle）：绘于树心 (0,0)，覆盖六职业起点环。整圈巨大，仅在其包围盒与视口
+  //    相交时绘（单次 drawImage，canvas 自裁剪）。
   const groupBgImg = store.get(spriteUrl(payload, 'group-background'))
   const mainFrame =
     scene.groupBgSheet?.frames['startNode:MainCircle'] ??
     scene.groupBgSheet?.frames['startNode:MainCircleActive']
-  if (groupBgImg && mainFrame && inRect(0, 0, wr)) {
+  const gr = GROUP_BG_D / 2
+  if (groupBgImg && mainFrame && gr >= wr.l && -gr <= wr.r && gr >= wr.t && -gr <= wr.b) {
     const f = mainFrame.frame
     ctx.globalAlpha = 0.9
-    ctx.drawImage(groupBgImg, f.x, f.y, f.w, f.h, -GROUP_BG_D / 2, -GROUP_BG_D / 2, GROUP_BG_D, GROUP_BG_D)
+    ctx.drawImage(groupBgImg, f.x, f.y, f.w, f.h, -gr, -gr, GROUP_BG_D, GROUP_BG_D)
     ctx.globalAlpha = 1
   }
 
