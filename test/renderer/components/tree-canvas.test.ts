@@ -8,6 +8,7 @@ import type { TreePayload } from '@shared/trees'
 import { buildModel } from '../../../src/renderer/src/components/tree/model'
 import type { SpriteSheet } from '../../../src/renderer/src/components/tree/frames'
 import {
+  createDrawScheduler,
   drawTreeCanvas,
   pickNode,
   type CanvasScene,
@@ -181,5 +182,75 @@ describe('pickNode', () => {
   })
   it('半径外返回 null', () => {
     expect(pickNode(1000, 1000, { k: 1, x: 0, y: 0 }, { payload, visibleIds: ['A', 'B'] })).toBeNull()
+  })
+})
+
+describe('createDrawScheduler（rAF 守卫回归）', () => {
+  /** 假 rAF：手动 flush；记录 cancel 调用。 */
+  function fakeRaf(): {
+    raf: (cb: () => void) => number
+    caf: (id: number) => void
+    flush: () => void
+    pending: () => number
+    cancelled: number[]
+  } {
+    let nextId = 1
+    const cbs = new Map<number, () => void>()
+    const cancelled: number[] = []
+    return {
+      raf: (cb) => {
+        const id = nextId++
+        cbs.set(id, cb)
+        return id
+      },
+      caf: (id) => {
+        cbs.delete(id)
+        cancelled.push(id)
+      },
+      flush: () => {
+        const run = [...cbs.values()]
+        cbs.clear()
+        for (const cb of run) cb()
+      },
+      pending: () => cbs.size,
+      cancelled
+    }
+  }
+
+  it('同帧多次 schedule 合并为一帧，flush 后可再排', () => {
+    const f = fakeRaf()
+    let draws = 0
+    const s = createDrawScheduler(() => draws++, f.raf, f.caf)
+    s.schedule()
+    s.schedule()
+    s.schedule()
+    expect(f.pending()).toBe(1)
+    f.flush()
+    expect(draws).toBe(1)
+    s.schedule()
+    f.flush()
+    expect(draws).toBe(2)
+  })
+
+  it('cancel 后守卫复位：再 schedule 仍能排帧并绘制（StrictMode 双跑致全黑回归）', () => {
+    const f = fakeRaf()
+    let draws = 0
+    const s = createDrawScheduler(() => draws++, f.raf, f.caf)
+    // 模拟 StrictMode：首挂 schedule → cleanup cancel → 二次挂载 schedule
+    s.schedule()
+    s.cancel()
+    expect(f.cancelled.length).toBe(1)
+    expect(f.pending()).toBe(0)
+    s.schedule() // 修复前：守卫残留旧 id → 早退 → 永不绘制
+    expect(f.pending()).toBe(1)
+    f.flush()
+    expect(draws).toBe(1)
+  })
+
+  it('空 cancel（无排帧）安全、不误 cancel', () => {
+    const f = fakeRaf()
+    const s = createDrawScheduler(() => {}, f.raf, f.caf)
+    s.cancel()
+    expect(f.cancelled.length).toBe(0)
   })
 })

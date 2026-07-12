@@ -48,7 +48,10 @@ function createMainWindow(): BrowserWindow {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
       nodeIntegration: false,
-      sandbox: false
+      sandbox: false,
+      // 静默截图窗口 show:false 时 Chromium 后台节流会冻结 rAF——canvas 视图（技能树等）
+      // 一帧不画导致 capturePage 全黑；仅 shot 模式关节流，正常运行保持默认节流。
+      backgroundThrottling: SHOT_PATH ? false : true
     }
   })
 

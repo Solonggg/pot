@@ -20,10 +20,12 @@ import {
 import { triName, triStats, matchesQuery, type SpriteSheet } from './frames'
 import { classBgSlug } from './sprites'
 import {
+  createDrawScheduler,
   createImageStore,
   drawTreeCanvas,
   pickNode,
   type CanvasScene,
+  type DrawScheduler,
   type ImageStore,
   type Viewport
 } from './canvas'
@@ -149,8 +151,7 @@ export function TreeGraph({
   vpRef.current = vp
   const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1
 
-  // ---- canvas 重绘调度（rAF 节流）----
-  const rafRef = useRef<number | undefined>(undefined)
+  // ---- canvas 重绘调度（rAF 节流，createDrawScheduler：cancel 复位守卫，StrictMode 双跑安全）----
   const sceneRef = useRef<{ vp: Viewport; size: { w: number; h: number }; scene: CanvasScene } | null>(
     null
   )
@@ -166,13 +167,12 @@ export function TreeGraph({
     drawTreeCanvas(ctx, dpr, s.vp, s.size, s.scene, store)
   }, [dpr])
 
-  const scheduleDraw = useCallback((): void => {
-    if (rafRef.current != null) return
-    rafRef.current = requestAnimationFrame(() => {
-      rafRef.current = undefined
-      renderCanvas()
-    })
-  }, [renderCanvas])
+  // 经 ref 转发最新 renderCanvas，调度器实例全生命周期唯一（cancel/schedule 状态自洽）。
+  const renderRef = useRef(renderCanvas)
+  renderRef.current = renderCanvas
+  const schedulerRef = useRef<DrawScheduler | null>(null)
+  if (!schedulerRef.current) schedulerRef.current = createDrawScheduler(() => renderRef.current())
+  const scheduleDraw = useCallback((): void => schedulerRef.current?.schedule(), [])
 
   if (!storeRef.current) storeRef.current = createImageStore(() => scheduleDraw())
 
@@ -228,12 +228,8 @@ export function TreeGraph({
     scheduleDraw()
   }, [size, dpr, scheduleDraw])
 
-  useEffect(
-    () => () => {
-      if (rafRef.current != null) cancelAnimationFrame(rafRef.current)
-    },
-    []
-  )
+  // 卸载/StrictMode 双跑清理：cancel 内部会复位 id，二次挂载后 schedule 仍可正常排帧。
+  useEffect(() => () => schedulerRef.current?.cancel(), [])
 
   // 容器尺寸测量（首帧 + ResizeObserver）。
   useLayoutEffect(() => {

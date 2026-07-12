@@ -48,6 +48,42 @@ export function createImageStore(onLoad: () => void): ImageStore {
   }
 }
 
+/**
+ * rAF 单帧重绘调度器：schedule 合并同帧多次请求；cancel 后**必须复位内部 id**——
+ * React 18 StrictMode（dev）effect 双跑会 cancel 掉首挂排的帧，若只 cancel 不复位，
+ * 「已排帧」守卫将永久早退、canvas 一像素不画（实测致全黑）。抽为纯工厂便于回归单测。
+ */
+export interface DrawScheduler {
+  /** 请求一次重绘（同帧内多次调用合并为一帧）。 */
+  schedule(): void
+  /** 取消未执行的帧并复位（卸载清理用；取消后再 schedule 仍可正常排帧）。 */
+  cancel(): void
+}
+
+/** 创建调度器。raf/caf 可注入（单测用假实现），默认浏览器全局。 */
+export function createDrawScheduler(
+  draw: () => void,
+  raf: (cb: () => void) => number = (cb) => requestAnimationFrame(cb),
+  caf: (id: number) => void = (id) => cancelAnimationFrame(id)
+): DrawScheduler {
+  let id: number | null = null
+  return {
+    schedule() {
+      if (id != null) return
+      id = raf(() => {
+        id = null
+        draw()
+      })
+    },
+    cancel() {
+      if (id != null) {
+        caf(id)
+        id = null // 关键：复位，避免 StrictMode 双跑后守卫死锁
+      }
+    }
+  }
+}
+
 /** 当前视口（world transform）。 */
 export interface Viewport {
   k: number
