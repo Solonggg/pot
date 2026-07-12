@@ -11,13 +11,18 @@
 }
 
 /* Fontin（exljbris 免费许可）：官网正文/按钮同款（bodyFont 首选 FontinRegular），
-   也是 PoE 游戏内 UI 字体；仅覆盖拉丁字形，CJK 由 Noto Serif SC Variable 兜住 */
+   也是 PoE 游戏内 UI 字体；仅覆盖拉丁字形，CJK 由 Noto Serif SC Variable 兜住。
+   三面统一 ascent/descent-override 重标定基线：原生 hhea（87.9%/26.8%）基线过低，
+   致 Noto 兜底的中文在小控件（22px chip 等）内偏高约 1px；覆写后中文归中、拉丁收敛
+   ±0.5px，和保持 1.147em 不变故无布局位移（2026-07-12 实测定稿） */
 @font-face {
   font-family: 'Fontin';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
   src: url('../assets/fonts/Fontin-Regular-Hinted.ttf') format('truetype');
+  ascent-override: 98.3%;
+  descent-override: 16.5%;
 }
 @font-face {
   font-family: 'Fontin';
@@ -25,6 +30,8 @@
   font-weight: 700;
   font-display: swap;
   src: url('../assets/fonts/Fontin-Bold-Hinted.ttf') format('truetype');
+  ascent-override: 98.3%;
+  descent-override: 16.5%;
 }
 @font-face {
   font-family: 'Fontin';
@@ -32,6 +39,8 @@
   font-weight: 400;
   font-display: swap;
   src: url('../assets/fonts/Fontin-Italic-Hinted.ttf') format('truetype');
+  ascent-override: 98.3%;
+  descent-override: 16.5%;
 }
 
 /* Fontin SmallCaps（exljbris 免费许可，与项目内 Fontin 同源）：PoE2 游戏内 tooltip
