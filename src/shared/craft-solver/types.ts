@@ -1,5 +1,4 @@
 import type { Gen, SolEssence, SolMod, SolSocket } from './index'
-import type { Rarity } from '../craft-model'
 
 export type TargetTierMode = 'any' | 'minimum' | 'exact'
 
@@ -29,7 +28,7 @@ export interface CraftAffixInstance {
 export interface CraftItemState {
   baseCode: string
   itemLevel: number
-  rarity: Extract<Rarity, 'normal' | 'magic' | 'rare'>
+  rarity: 'normal' | 'magic' | 'rare'
   corrupted: boolean
   prefix: CraftAffixInstance[]
   suffix: CraftAffixInstance[]

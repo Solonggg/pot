@@ -15,7 +15,7 @@ import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../lexicon/match'
 import {
   analyzeTargets, craftFeasibility, mdpCostItems, craftCurrencyRows,
-  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
+  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type StructuredEffect, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
 import { useAppStore } from '../store'
@@ -40,6 +40,36 @@ const DISABLE_OPTIONS: string[] = [
   'Fracturing Orb', "Serle's Triumph", "Astrid's Creativity",
 ]
 const DISABLE_KEY = 'craftsim.disabled'
+
+// 结构化效果 → 一行小字(删/加/占槽);文案在视图层拼、遵守金色纪律(仅取文字系颜色)。
+// 具体条目与数值由物品类型词缀池在求解期决定,这里只表述池过滤器语义。
+const EFX_SIDE: Record<DisplayLang, Record<string, string>> = {
+  cn: { prefix: '前缀', suffix: '后缀', random: '随机', both: '双侧', whittle: '最低档' },
+  tw: { prefix: '前綴', suffix: '後綴', random: '隨機', both: '雙側', whittle: '最低檔' },
+  en: { prefix: 'prefix', suffix: 'suffix', random: 'random', both: 'both', whittle: 'lowest' },
+}
+const EFX_SLOT: Record<DisplayLang, Record<string, string>> = {
+  cn: { crafted: '占工艺槽', desecrated: '占亵渎槽', fracture: '裂界锁定', socket: '镶嵌', capSuffix: '后缀上限+1', capCrafted: '工艺上限+1' },
+  tw: { crafted: '占工藝槽', desecrated: '占褻瀆槽', fracture: '裂界鎖定', socket: '鑲嵌', capSuffix: '後綴上限+1', capCrafted: '工藝上限+1' },
+  en: { crafted: 'crafted slot', desecrated: 'desecrated slot', fracture: 'fractured', socket: 'socket', capSuffix: '+1 suffix cap', capCrafted: '+1 crafted cap' },
+}
+function effectText(eff: StructuredEffect | undefined, lang: DisplayLang): string {
+  if (!eff) return ''
+  const side = EFX_SIDE[lang]
+  const parts: string[] = []
+  if (eff.setRarity) parts.push(lang === 'en' ? `to ${eff.setRarity}` : `转为${eff.setRarity === 'magic' ? (lang === 'tw' ? '魔法' : '魔法') : '稀有'}`)
+  if (eff.removed) parts.push(lang === 'en' ? `remove ${eff.removed.count} ${side[eff.removed.side]}` : `删${eff.removed.count}条${side[eff.removed.side]}词`)
+  if (eff.added) {
+    const q: string[] = []
+    if (eff.added.minFloor) q.push(lang === 'en' ? `ilvl≥${eff.added.minFloor}` : `≥ilvl${eff.added.minFloor}池`)
+    if (eff.added.homogenising) q.push(lang === 'en' ? 'same-tag' : '同tag')
+    if (eff.added.guaranteedTargetId) q.push(lang === 'en' ? 'guaranteed' : '保证命中')
+    const tail = q.length ? `(${q.join('/')})` : ''
+    parts.push((lang === 'en' ? `add ${eff.added.count} ${side[eff.added.side]}` : `加${eff.added.count}条${side[eff.added.side]}词`) + tail)
+  }
+  if (eff.slots?.length) for (const sl of eff.slots) parts.push(EFX_SLOT[lang][sl] ?? sl)
+  return parts.join(' · ')
+}
 
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
 function reTierMods(mods: CraftMod[]): CraftMod[] {
@@ -570,16 +600,20 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                         <span className="cs2-stable-cost">{tp.expectedTotal > 0 ? (mdp.priced ? formatPrice(tp.expectedTotal, mdp.divine) : t('craftsim.expectedOps', lang, { n: tp.expectedTotal.toFixed(1) })) : '—'}</span>
                       </div>
                       <div className="cs2-msteps">
-                        {tp.steps.map((s, i) => (
-                          <div key={i} className={`cs2-mstep ${s.action.gen ?? ''}`}>
-                            <div className="cs2-mstep-head">
-                              <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
-                              {s.action.gen && <i className={`cs2-step-side ${s.action.gen}`}>{t(s.action.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
-                              <span className="cs2-mstep-title">{actionChips(s.action)}</span>
-                              <span className={`cs2-mstep-odds${s.forwardProb >= 0.999 ? ' certain' : ''}`}>{s.forwardProb >= 0.999 ? t('craftsim.certain', lang) : `${Math.round(s.forwardProb * 100)}%`}</span>
+                        {tp.steps.map((s, i) => {
+                          const efx = effectText(s.effect, lang)
+                          return (
+                            <div key={i} className={`cs2-mstep ${s.action.gen ?? ''}`}>
+                              <div className="cs2-mstep-head">
+                                <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
+                                {s.action.gen && <i className={`cs2-step-side ${s.action.gen}`}>{t(s.action.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
+                                <span className="cs2-mstep-title">{actionChips(s.action)}</span>
+                                <span className={`cs2-mstep-odds${s.forwardProb >= 0.999 ? ' certain' : ''}`}>{s.forwardProb >= 0.999 ? t('craftsim.certain', lang) : `${Math.round(s.forwardProb * 100)}%`}</span>
+                              </div>
+                              {efx && <div className="cs2-mstep-effect">{efx}</div>}
                             </div>
-                          </div>
-                        ))}
+                          )
+                        })}
                       </div>
                     </div>
                   ))}

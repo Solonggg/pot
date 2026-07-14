@@ -8,7 +8,8 @@
 import { lexicon } from './data'
 import { pick } from './labels'
 import type { DisplayLang } from './match'
-import type { ItemTag } from '@shared/craft-model'
+/** 物品做装标签(按基底类别门控终调通货:磨刀石/护甲片/催化剂),classTags 派生 */
+type ItemTag = 'weapon' | 'armour' | 'jewellery' | 'jewel' | 'flask'
 import type {
   CraftData,
   CraftClass,

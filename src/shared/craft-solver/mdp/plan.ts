@@ -8,6 +8,8 @@
  */
 import type { MdpSolution, Node } from './solve'
 import type { MdpAction } from './actions'
+import type { StructuredEffect } from './behaviors/types'
+import { REGISTRY } from './behaviors/registry'
 
 export interface MdpPlanStep {
   order: number
@@ -16,7 +18,12 @@ export interface MdpPlanStep {
   expectedTriesHere: number
   /** 该动作「前进」(命中新目标)的概率;<1 表示会有失败重试 */
   forwardProb: number
+  /** 结构化效果(删/加/占槽),由 behavior.effect 填充,供 UI 渲染效果小字 */
+  effect: StructuredEffect
 }
+
+/** 动作的结构化效果(behavior 声明) */
+const effectOf = (a: MdpAction): StructuredEffect => REGISTRY[a.kind].effect(a)
 
 export interface MdpPlan {
   solvable: boolean
@@ -55,7 +62,7 @@ function walkPolicy(sol: MdpSolution, fromId: number, startOrder = 1): MdpPlanSt
     const cur = hitCount(sol, id)
     const forward = trans.filter((t) => hitCount(sol, t.nx) > cur)
     const forwardProb = forward.reduce((a, t) => a + t.prob, 0)
-    steps.push({ order: order++, action, expectedTriesHere: sol.value[id], forwardProb })
+    steps.push({ order: order++, action, expectedTriesHere: sol.value[id], forwardProb, effect: effectOf(action) })
     // 主线后继:优先命中新目标的分支;非前进步(点金铺底/分裂/湮灭)无前进分支,沿 V 最小的非自环后继继续
     const candidates = forward.length ? forward : trans.filter((t) => t.nx !== id)
     const nextT = [...candidates].sort((a, b) => sol.value[a.nx] - sol.value[b.nx])[0]
@@ -100,6 +107,6 @@ export function extractTopPlans(sol: MdpSolution, n = 3): MdpPlan[] {
     const cands = forward.length ? forward : trans.filter((t) => t.nx !== sol.startId)
     const nextId = [...cands].sort((a, b) => sol.value[a.nx] - sol.value[b.nx])[0]?.nx
     const rest = nextId != null ? walkPolicy(sol, nextId, 2) : []
-    return { solvable: true, expectedTotal: q, steps: [{ order: 1, action, expectedTriesHere: q, forwardProb }, ...rest] }
+    return { solvable: true, expectedTotal: q, steps: [{ order: 1, action, expectedTriesHere: q, forwardProb, effect: effectOf(action) }, ...rest] }
   })
 }

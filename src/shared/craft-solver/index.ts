@@ -40,6 +40,7 @@ export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type Guar
 // 全枚举状态图 MDP(craft-mdp):方法论 doc/specs/20260701全枚举状态图求解器
 export { solveMdp, type MdpSolution, type Node as MdpNode } from './mdp/solve'
 export { extractPlan, extractTopPlans, type MdpPlan, type MdpPlanStep } from './mdp/plan'
+export type { StructuredEffect } from './mdp/behaviors/types'
 export { toAbstract, abstractSignature, packState, isGoal, type AbstractState } from './mdp/state'
 export { enumerateActions, MDP_CURRENCY, type MdpAction, type MdpActionKind } from './mdp/actions'
 export { mdpCostItems, type MdpCostItem } from './mdp/cost'
