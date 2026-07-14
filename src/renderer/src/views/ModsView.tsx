@@ -4,7 +4,7 @@
  * author: wangjie
  */
 import { ModsCraftBrowser } from './mods/ModsCraftBrowser'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 
 export function ModsView({ lang }: { lang: DisplayLang }): JSX.Element {
   return (

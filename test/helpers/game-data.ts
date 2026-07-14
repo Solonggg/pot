@@ -1,12 +1,12 @@
 /**
  * 测试用游戏数据加载器（进程内 memoize）：sql.js 读 resources/game.db（wasmBinary 从 resources 读）
- * → loadGameData → initLexicon/initCraft，供全部迁移测试复用（替代旧 @/assets/*.json 直接 import）。
+ * → loadGameData → initModifier/initCraft，供全部迁移测试复用（替代旧 @/assets/*.json 直接 import）。
  *
  * 暴露：
  *   getGameData()  → 全量 GameData（读取器组装）
- *   getLexicon()   → 词库对象（等价旧 lexicon.json）
+ *   getModifier()   → 词库对象（等价旧 modifier.json）
  *   getCraftJson() → 旧 craft.json 同形状 { classes: { <code>: { prefix:Row[], ... } } }，供 solver 测试消费
- *   initRenderer() → 注入 initLexicon/initCraft（渲染层测试渲染组件/调 craft 模块前调用）
+ *   initRenderer() → 注入 initModifier/initCraft（渲染层测试渲染组件/调 craft 模块前调用）
  * author: wangjie
  */
 import { readFileSync } from 'node:fs'
@@ -14,8 +14,8 @@ import { resolve } from 'node:path'
 import initSqlJs from 'sql.js'
 import { loadGameData } from '@shared/gamedb/load'
 import type { GameData, CraftClass } from '@shared/gamedb/types'
-import { initLexicon } from '@/lexicon/data'
-import { initCraft } from '@/lexicon/craft'
+import { initModifier } from '@/modifier/data'
+import { initCraft } from '@/modifier/craft'
 
 const RES = resolve(__dirname, '../../resources')
 
@@ -36,9 +36,9 @@ export async function getGameData(): Promise<GameData> {
   return cache
 }
 
-/** 词库对象（等价旧 lexicon.json 各段） */
-export async function getLexicon(): Promise<GameData['lexicon']> {
-  return (await getGameData()).lexicon
+/** 词库对象（等价旧 modifier.json 各段） */
+export async function getModifier(): Promise<GameData['modifier']> {
+  return (await getGameData()).modifier
 }
 
 /** 旧 craft.json 同形状：classes map + 紧凑行数组（供 mdp / e2e solver 测试） */
@@ -83,11 +83,11 @@ export async function getCraftJson(): Promise<{ version: string; classes: Record
   return { version: craft.version, classes }
 }
 
-/** 注入 renderer lexicon/craft 模块（渲染组件或调 craft 模块函数前调用一次） */
+/** 注入 renderer modifier/craft 模块（渲染组件或调 craft 模块函数前调用一次） */
 export async function initRenderer(): Promise<GameData> {
   const data = await getGameData()
   if (!rendererInited) {
-    initLexicon(data.lexicon)
+    initModifier(data.modifier)
     initCraft(data.craft)
     rendererInited = true
   }

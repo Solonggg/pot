@@ -34,7 +34,7 @@ prototype/
 - [x] 设计规格与实现方案文档
 - [x] 需求细节对齐（2026-06-12：数据管线随版本分发、补丁全文+翻译、物品收藏进 MVP、购买保底方案、**Overlay 快捷键查价进 MVP（剪贴板方案）**）
 - [x] G1 项目脚手架（electron-vite + 无边框窗口 + tokens 迁移 + macOS DMG 打包验证；Windows nsis 留 G11 实机验证）
-- [x] G2 词库构建管线（真实数据：8,047 词缀 / 繁中 69.0% / 56 筛选字段 / 748 静态条目 / 768 条术语表；产物 resources/lexicon.db 2.6MB）
+- [x] G2 词库构建管线（真实数据：8,047 词缀 / 繁中 69.0% / 56 筛选字段 / 748 静态条目 / 768 条术语表；产物 resources/modifier.db 2.6MB）
 - [x] G3 Trade API 适配层（动态限流器 + 5min 缓存 + 错误码；6/6 测试通过，含真实 search+fetch 集成验证）
 - [x] G4 市场搜索视图（词库 JSON + 三语匹配 <50ms + 官方 7 组 56 字段动态构建器 + 词缀建议浮层 + 真实搜索链路；验收走查留 G11 统一过）
 - [x] G5 结果 master-detail + 收藏（tooltip 契约卡 + 官方 markup 清洗 + 收藏 JSON 存储/IPC/视图；真实搜索截图验证通过。偏离记录：user.db SQLite → JSON 文件存储，数据量小免 native 依赖）
@@ -73,7 +73,7 @@ LLM_API_KEY=sk-xxx [LLM_BASE_URL=...] [LLM_MODEL=...] node pipeline/build-patche
 npm run dev               # 启动开发窗口
 npm run typecheck         # 类型检查（main/renderer 双 tsconfig）
 npm test                  # 测试（注意：client.real.test.ts 消耗真实官方配额）
-npm run pipeline:lexicon  # 重建词库（真实官方数据）
+npm run pipeline:modifier  # 重建词库（真实官方数据）
 npm run dist:mac          # macOS 免签打包（--dir，仅出 .app 目录）
 npm run dist:win          # Windows 免签打包（--dir，仅出未打包目录）
 npm run dist              # 双平台正式打包（mac dmg + win nsis）

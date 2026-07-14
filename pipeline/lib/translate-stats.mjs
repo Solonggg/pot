@@ -1,5 +1,5 @@
 /**
- * 构建期词缀预翻译（ESM）——从 renderer src/lexicon/craft.ts 的分桶优化版
+ * 构建期词缀预翻译（ESM）——从 renderer src/modifier/craft.ts 的分桶优化版
  * translateCraftText 移植（含 wordBucket/signBucket/numBucket、templateStartRegex、
  * fillTemplate、stripLocal、valuePattern）。模板源为构造时传入的模板数组
  * （Schema v3：build-craft 由 stat_base 布尔列按固定块序 statStreamSql 重组出

@@ -15,7 +15,7 @@ import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
 import { getFxGemDetails, peekFxGemDetails } from '../lib/gamedataCache'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 import { compareNumericName, gemAttrRank, parseGemTier, parseGemTierStrict } from '@shared/itemsort'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */

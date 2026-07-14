@@ -9,15 +9,15 @@ import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { MarketView } from '@/views/MarketView'
 import { AffixBuilder, emptyGroup, type StatGroup } from '@/views/market/AffixBuilder'
-import { groupLabel } from '@/lexicon'
-import type { StatRow } from '@/lexicon/match'
+import { groupLabel } from '@/modifier'
+import type { StatRow } from '@/modifier/match'
 import type { SearchPayload } from '@shared/trade'
 import { initRenderer } from '../../helpers/game-data'
 
 let statRows: StatRow[]
 beforeAll(async () => {
   const data = await initRenderer()
-  statRows = data.lexicon.stats as StatRow[]
+  statRows = data.modifier.stats as StatRow[]
 })
 
 // jsdom 未实现 scrollIntoView（自绘 Select 打开时调用），polyfill 之
@@ -207,7 +207,7 @@ describe('MarketView 查价控件交互', () => {
   })
 })
 
-// 词缀条件组行级类型（LexStatRow 形状 [id, type, en, tw, cn]，type=r[1]）：每行独立设类型过滤建议
+// 词缀条件组行级类型（ModStatRow 形状 [id, type, en, tw, cn]，type=r[1]）：每行独立设类型过滤建议
 describe('AffixBuilder 行级类型过滤建议', () => {
   // 造 3 行不同 type、共享检索词「伤害」的假数据（cn/tw 均含「伤害」便于简中命中）
   const fakeRows: StatRow[] = [

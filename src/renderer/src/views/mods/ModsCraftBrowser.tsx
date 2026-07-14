@@ -14,8 +14,8 @@ import { useMemo, useState } from 'react'
 import {
   craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, modText,
   variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftMod
-} from '../../lexicon/craft'
-import { normalizeForMatch, type DisplayLang } from '../../lexicon/match'
+} from '../../modifier/craft'
+import { normalizeForMatch, type DisplayLang } from '../../modifier/match'
 import { t } from '../../i18n'
 
 /** ilvl 区间：min/max 各可空；均为 null 时不过滤该端 */

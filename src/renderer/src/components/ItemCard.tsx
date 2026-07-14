@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { currencyDisplay, lexicon, itemRows, propLabel } from '../lexicon'
-import { displayItemName, displayItemType } from '../lexicon/items'
-import { buildModDisplays, type ModLineDisplay } from '../lexicon/mods'
+import { currencyDisplay, modifier, itemRows, propLabel } from '../modifier'
+import { displayItemName, displayItemType } from '../modifier/items'
+import { buildModDisplays, type ModLineDisplay } from '../modifier/mods'
 import { iconSrc } from '../lib/icon'
 import { t } from '../i18n'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 import type { TradeItem } from '@shared/trade'
 import { PoeTooltipSurface, PoeSeparator, type PoeVariant } from './poe-tooltip/PoeTooltipSurface'
 
@@ -131,11 +131,11 @@ export function ItemCard({
   const colon = lang === 'en' ? ': ' : '：'
   const cur = item.listing.price ? currencyDisplay(item.listing.price.currency, lang) : null
   const raw = (item.raw ?? {}) as Record<string, unknown>
-  const implicits: ModLineDisplay[] = buildModDisplays(item.implicitMods, 'implicit', raw, lexicon.stats, lang)
-  const explicits: ModLineDisplay[] = buildModDisplays(item.explicitMods, 'explicit', raw, lexicon.stats, lang)
-  const runes: ModLineDisplay[] = buildModDisplays(item.runeMods, 'rune', raw, lexicon.stats, lang)
+  const implicits: ModLineDisplay[] = buildModDisplays(item.implicitMods, 'implicit', raw, modifier.stats, lang)
+  const explicits: ModLineDisplay[] = buildModDisplays(item.explicitMods, 'explicit', raw, modifier.stats, lang)
+  const runes: ModLineDisplay[] = buildModDisplays(item.runeMods, 'rune', raw, modifier.stats, lang)
   // 旧收藏快照可能无 enchantMods 字段，兜底空数组
-  const enchants: ModLineDisplay[] = buildModDisplays(item.enchantMods ?? [], 'enchant', raw, lexicon.stats, lang)
+  const enchants: ModLineDisplay[] = buildModDisplays(item.enchantMods ?? [], 'enchant', raw, modifier.stats, lang)
   // 附魔授予技能行（官方 grantedSkills，缺失则不渲染；文案为官方原文，词库翻译后续另议）
   const grantedSkills = parseGrantedSkills(raw)
   // 需求行分隔符：英文用 ", "，中文用全角逗号，贴合官方观感

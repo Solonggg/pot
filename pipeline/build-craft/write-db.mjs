@@ -82,7 +82,7 @@ const CLASS_LABELS = {
 }
 
 /**
- * FAMILY_LABEL_OVERRIDE —— 从 src/renderer/src/lexicon/craft.ts 复制（本阶段不改 craft.ts）。
+ * FAMILY_LABEL_OVERRIDE —— 从 src/renderer/src/modifier/craft.ts 复制（本阶段不改 craft.ts）。
  * 家族标题人工覆盖，写入 craft_family_label。
  */
 const FAMILY_LABEL_OVERRIDE = {

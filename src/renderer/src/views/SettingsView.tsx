@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon } from '../lexicon'
+import { modifier } from '../modifier'
 import type { AppSettings, AuthStatus, GameClientKind, GameClientLang, GamePathCandidate } from '@shared/auth'
 import { useT } from '../i18n'
 
@@ -223,7 +223,7 @@ function GameCard({
             ariaLabel={t('settings.game.defaultLeague')}
             value={settings.defaultLeague}
             onChange={(v) => onSaveSettings({ ...settings, defaultLeague: v })}
-            options={lexicon.leagues.filter((l) => l.realm === 'poe2').map((l) => ({ value: l.id, label: l.text }))}
+            options={modifier.leagues.filter((l) => l.realm === 'poe2').map((l) => ({ value: l.id, label: l.text }))}
           />
         </div>
         {/* 客户端语言：玩家游戏内使用的文本语言，供汉化补丁 / 特效模块定位语言数据目录；label 用语言原生名，不走 i18n */}
@@ -383,7 +383,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     window.pot.datasync.status().then((st) => {
       const at: Record<string, string> = {}
       const err: Record<string, string> = {}
-      for (const key of ['lexicon', 'craft', 'gamedetails', 'items']) {
+      for (const key of ['modifier', 'craft', 'gamedetails', 'items']) {
         const rec = st[key]
         if (rec?.lastSyncAt) at[key] = rec.lastSyncAt
         if (rec?.lastError) err[key] = rec.lastError
@@ -415,7 +415,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
 
   // 全部同步串行序：词库 → 做装 → 详情 → 物价 → 补丁（新域插在游戏数据侧，物价/补丁殿后）
   const domains: { key: string; label: string; at: string; run: () => Promise<void> }[] = [
-    { key: 'lexicon', label: t('settings.sync.lexicon'), at: syncAt.lexicon ?? '', run: syncDatasync('lexicon') },
+    { key: 'modifier', label: t('settings.sync.modifier'), at: syncAt.modifier ?? '', run: syncDatasync('modifier') },
     { key: 'craft', label: t('settings.sync.craft'), at: syncAt.craft ?? '', run: syncDatasync('craft') },
     { key: 'gamedetails', label: t('settings.sync.gamedetails'), at: syncAt.gamedetails ?? '', run: syncDatasync('gamedetails') },
     { key: 'items', label: t('settings.sync.items'), at: syncAt.items ?? '', run: syncDatasync('items') },

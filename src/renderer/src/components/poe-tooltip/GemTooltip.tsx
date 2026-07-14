@@ -4,7 +4,7 @@
  * property/requirements 左对齐青灰，desc 居中米白斜体带描边，mod/qhead/hint 居中，
  * 分隔线用官方 gem 专属菱心图。定位/头框/字体由 Frame 统一处理。author: wangjie
  */
-import type { DisplayLang } from '../../lexicon/match'
+import type { DisplayLang } from '../../modifier/match'
 import type { FxGemDetail, GemTooltip as GemTooltipData, Line } from '@shared/gamefiles'
 import { fxAssetSrc } from '../../lib/icon'
 import { PoeTooltipFrame } from './PoeTooltipFrame'

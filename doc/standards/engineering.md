@@ -10,7 +10,7 @@
 src/
 ├── main/        # Electron 主进程（Node）
 ├── preload/     # index.ts：contextBridge 白名单，类型从 shared 导入
-├── renderer/    # React 视图（views/ + components/ + styles/ + lexicon/ + i18n/ + store.ts）
+├── renderer/    # React 视图（views/ + components/ + styles/ + modifier/ + i18n/ + store.ts）
 └── shared/      # 跨进程类型与纯函数（无 Electron/React 依赖）
 pipeline/        # 构建期数据管线（node:sqlite 写 resources/game.db）
 resources/       # game.db + JSON 白名单 + fx-assets + bin/pot-bundle.exe
@@ -20,7 +20,7 @@ doc/             # standards（现行规范）+ specs（历史档案）+ feat（
 
 - **IPC 契约唯一来源 `src/shared/ipc.ts`**：通道名集中于 `IPC` 常量对象，禁止散落字符串；请求/响应类型定义在 shared，main 与 preload 共用。
 - `src/main/` 按域分子目录：`trade/`（官方 trade2 API + 限流 + 缓存）、`gamedata/`（game.db 加载 sql.js → 组装 GameData → IPC）、`gamefiles/`（补丁应用编排）、`l10n/`（汉化）、`fx/`（特效）、`prices/`（poe2scout）、`overlay/`、`auth/`、`favorites/`、`atlas/`、`history/`、`patches/`、`regex-presets/`、`settings/`、`icons/`、`game/`。
-- `src/shared/` 纯函数分层不可破：`craft-solver/`（含 `mdp/` 当前求解内核）、`craft-data/`、`craft-model/`、`craft-sim/`、`gamedb/`（game.db 读侧组装）、`lexicon/`、`regex-tool/`、`parser/`（物品文本解析）。求解器无 I/O，被 Web Worker 参数链消费。
+- `src/shared/` 纯函数分层不可破：`craft-solver/`（含 `mdp/` 当前求解内核）、`craft-data/`、`craft-model/`、`craft-sim/`、`gamedb/`（game.db 读侧组装）、`modifier/`、`regex-tool/`、`parser/`（物品文本解析）。求解器无 I/O，被 Web Worker 参数链消费。
 - `src/renderer/src/components/poe-tooltip/` 是游戏内 tooltip 100% 还原族（见 ui-design.md §6）。
 
 ## 2. 命令与测试基线

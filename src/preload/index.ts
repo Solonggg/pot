@@ -28,10 +28,10 @@ const api: PotApi = {
     save: (entry) => ipcRenderer.invoke(IPC.regexPresetsSave, entry),
     remove: (id: string) => ipcRenderer.invoke(IPC.regexPresetsRemove, id)
   },
-  lexicon: {
-    listOverrides: () => ipcRenderer.invoke(IPC.lexOverridesList),
-    saveOverride: (entry) => ipcRenderer.invoke(IPC.lexOverrideSave, entry),
-    removeOverride: (statId: string, textEn: string) => ipcRenderer.invoke(IPC.lexOverrideRemove, statId, textEn)
+  modifier: {
+    listOverrides: () => ipcRenderer.invoke(IPC.modOverridesList),
+    saveOverride: (entry) => ipcRenderer.invoke(IPC.modOverrideSave, entry),
+    removeOverride: (statId: string, textEn: string) => ipcRenderer.invoke(IPC.modOverrideRemove, statId, textEn)
   },
   patches: {
     list: () => ipcRenderer.invoke(IPC.patchesList),

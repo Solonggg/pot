@@ -45,7 +45,7 @@ let failed = false
 const fail = (msg) => { console.error(`[check-data] ✗ ${msg}`); failed = true }
 
 if (!existsSync(DB_PATH)) {
-  console.error(`[check-data] ✗ 找不到 ${DB_PATH}；请先运行 pipeline:lexicon 与 pipeline:craft`)
+  console.error(`[check-data] ✗ 找不到 ${DB_PATH}；请先运行 pipeline:modifier 与 pipeline:craft`)
   process.exit(1)
 }
 

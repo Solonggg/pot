@@ -4,7 +4,7 @@
  * 头框第一行取三语显示名（缺省回退英文名），有基底则第二行三语基底（触发暗金双行头）。纯展示。
  * author: wangjie
  */
-import type { DisplayLang } from '../../lexicon/match'
+import type { DisplayLang } from '../../modifier/match'
 import type { Line, UniqueEntry, UniqueTooltip } from '@shared/gamefiles'
 import { PoeTooltipFrame } from './PoeTooltipFrame'
 import { PoeSeparator } from './PoeTooltipSurface'

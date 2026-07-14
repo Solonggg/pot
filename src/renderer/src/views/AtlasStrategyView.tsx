@@ -7,9 +7,9 @@
  */
 import { useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon, groupLabel } from '../lexicon'
-import { atlasData } from '../lexicon/atlas'
-import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../lexicon/match'
+import { modifier, groupLabel } from '../modifier'
+import { atlasData } from '../modifier/atlas'
+import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../modifier/match'
 import { buildSearchString, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
 import { buildAtlasQuery } from '@shared/atlas-query'
 import type { SearchPayload } from '@shared/trade'
@@ -20,7 +20,7 @@ import { t } from '../i18n'
 type ClientLang = 'en' | 'tw'
 
 /** 换界石词缀池（tag 含 waystone）——自定义组合语料并入此池 */
-const WAYSTONE_POOL: StatRow[] = lexicon.stats.filter((r) => (r[5] ?? []).includes('waystone'))
+const WAYSTONE_POOL: StatRow[] = modifier.stats.filter((r) => (r[5] ?? []).includes('waystone'))
 
 const newId = (): string => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 

@@ -483,7 +483,7 @@ export const MECHANICS = [
     notes: {
       cn: '丝克玛试炼无石板，圣物词缀 statId 依赖词库文本匹配，部分圣物专属词缀词库可能未收录（跳市场时标「未联动」）。',
       tw: '絲克瑪試煉無碑牌，聖物詞綴 statId 依賴詞庫文本匹配，部分聖物專屬詞綴詞庫可能未收錄（跳市場時標「未聯動」）。',
-      en: 'No tablet here; relic affix statIds rely on lexicon text matching, and some relic-exclusive affixes may be absent (marked "not linked" when jumping to market).'
+      en: 'No tablet here; relic affix statIds rely on modifier text matching, and some relic-exclusive affixes may be absent (marked "not linked" when jumping to market).'
     }
   }
 ]

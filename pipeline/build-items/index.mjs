@@ -80,7 +80,7 @@ function dirStat(dir) {
 async function main() {
   console.log('== pot 物品域数据管线（poe2db 三语） ==')
   if (!existsSync(GAME_DB)) {
-    console.error('❌ game.db 不存在:', GAME_DB, '\n请先运行 pipeline:lexicon 与 pipeline:craft 建库')
+    console.error('❌ game.db 不存在:', GAME_DB, '\n请先运行 pipeline:modifier 与 pipeline:craft 建库')
     process.exit(1)
   }
   const totalClasses = Object.values(CLASS_GROUPS).reduce((a, l) => a + l.length, 0)

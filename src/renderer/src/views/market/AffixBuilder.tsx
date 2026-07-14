@@ -5,8 +5,8 @@
  */
 import { useState } from 'react'
 import { Select } from '../../components/Select'
-import { groupLabel } from '../../lexicon'
-import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../../lexicon/match'
+import { groupLabel } from '../../modifier'
+import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../../modifier/match'
 import { t } from '../../i18n'
 
 export interface AffixRow {
@@ -67,7 +67,7 @@ export function AffixBuilder({
     const rows = tp ? statRows.filter((r) => r[1] === tp) : statRows
     return searchStats(rows, text, lang)
   }
-  // 类型集合：从 statRows 提取 type 列并保持首现序（LexStatRow 形状 [id, type, en, tw, cn, tags]）
+  // 类型集合：从 statRows 提取 type 列并保持首现序（ModStatRow 形状 [id, type, en, tw, cn, tags]）
   const types = [...new Set(statRows.map((r) => r[1]))]
   // 类型 Select 的 options：首个「全部」（value '' ↔ null）+ 数据驱动类型集合
   const typeOptions = [

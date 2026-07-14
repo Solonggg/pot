@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon, itemRows, pick, type FilterDef } from '../lexicon'
-import { translateNameInput, translateTypeInput } from '../lexicon/items'
-import type { DisplayLang, StatRow } from '../lexicon/match'
+import { modifier, itemRows, pick, type FilterDef } from '../modifier'
+import { translateNameInput, translateTypeInput } from '../modifier/items'
+import type { DisplayLang, StatRow } from '../modifier/match'
 import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
 import { ItemInput } from './market/ItemInput'
 import { AffixBuilder, emptyGroup, emptyRow, type AffixRow, type StatGroup, type StatLogic } from './market/AffixBuilder'
@@ -108,7 +108,7 @@ export function MarketView({
 
   const filterGroups = useMemo(() => {
     const map = new Map<string, FilterDef[]>()
-    for (const f of lexicon.filters) {
+    for (const f of modifier.filters) {
       if (!map.has(f.group)) map.set(f.group, [])
       map.get(f.group)!.push(f)
     }
@@ -116,7 +116,7 @@ export function MarketView({
   }, [])
 
   /** 卖家状态下拉定义（提到顶部常驻，不再随其它分区折叠） */
-  const statusDef = useMemo(() => lexicon.filters.find((f) => f.group === 'status_filters'), [])
+  const statusDef = useMemo(() => modifier.filters.find((f) => f.group === 'status_filters'), [])
 
   const setField = (id: string, patch: Partial<FilterState[string]>): void =>
     setFilterState((s) => ({ ...s, [id]: { ...s[id], ...patch } }))
@@ -130,7 +130,7 @@ export function MarketView({
   const chips = useMemo(() => {
     const out: { key: string; label: string }[] = []
     for (const [fid, v] of Object.entries(filterState)) {
-      const def = lexicon.filters.find((f) => f.id === fid)
+      const def = modifier.filters.find((f) => f.id === fid)
       if (!def) continue
       // 卖家状态在顶部下拉常驻可见，不计入已选条件摘要
       if (def.group === 'status_filters') continue
@@ -148,7 +148,7 @@ export function MarketView({
   const buildPayload = (): SearchPayload => {
     const groupFilters: Record<string, { filters: Record<string, unknown> }> = {}
     for (const [fid, v] of Object.entries(filterState)) {
-      const def = lexicon.filters.find((f) => f.id === fid)
+      const def = modifier.filters.find((f) => f.id === fid)
       if (!def) continue
       // 官方契约：status 是 query.status 顶层字段，不属于 filters 组（发进去会 400 Unknown filter group）
       if (def.group === 'status_filters') continue

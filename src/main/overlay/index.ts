@@ -9,7 +9,7 @@ import { exec } from 'child_process'
 import { join } from 'path'
 import { IPC } from '@shared/ipc'
 import { parseItemText } from '@shared/parser'
-import { buildItemQuery, type LexStatRow } from '@shared/parser/to-query'
+import { buildItemQuery, type ModStatRow } from '@shared/parser/to-query'
 import { ensureGameData } from '../gamedata'
 import type { TradeClient } from '../trade/client'
 import { loadSettings } from '../settings'
@@ -17,10 +17,10 @@ import { loadSettings } from '../settings'
 let overlayWin: BrowserWindow | null = null
 
 /** 从游戏数据单例取 overlay 查价所需：词缀模板行 + 默认赛季 league */
-async function loadLexStats(): Promise<{ stats: LexStatRow[]; defaultLeague: string }> {
+async function loadModStats(): Promise<{ stats: ModStatRow[]; defaultLeague: string }> {
   const data = await ensureGameData()
-  const stats = data.lexicon.stats as unknown as LexStatRow[]
-  const defaultLeague = data.lexicon.leagues.find((l) => l.realm === 'poe2')?.id ?? 'Standard'
+  const stats = data.modifier.stats as unknown as ModStatRow[]
+  const defaultLeague = data.modifier.leagues.find((l) => l.realm === 'poe2')?.id ?? 'Standard'
   return { stats, defaultLeague }
 }
 
@@ -132,7 +132,7 @@ async function runPriceCheck(trade: TradeClient): Promise<void> {
     send(IPC.overlayState, { phase: 'no-item' })
     return
   }
-  const { stats, defaultLeague: defaultSeasonLeague } = await loadLexStats()
+  const { stats, defaultLeague: defaultSeasonLeague } = await loadModStats()
   const q = buildItemQuery(item, stats)
   send(IPC.overlayState, {
     phase: 'searching',

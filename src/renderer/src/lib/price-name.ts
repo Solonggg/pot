@@ -15,10 +15,10 @@
  * author: wangjie
  */
 import type { CurrencyDetails } from '@shared/gamefiles'
-import type { DisplayLang } from '../lexicon/match'
-import { normalizeForMatch } from '../lexicon/match'
-import { currencyName } from '../lexicon/craft'
-import { displayItemName, displayItemType, type ItemRow } from '../lexicon/items'
+import type { DisplayLang } from '../modifier/match'
+import { normalizeForMatch } from '../modifier/match'
+import { currencyName } from '../modifier/craft'
+import { displayItemName, displayItemType, type ItemRow } from '../modifier/items'
 
 /**
  * 单条英文名 → 译名（无后缀归一化）；全链 miss 返回空串（供上层决定回退）。

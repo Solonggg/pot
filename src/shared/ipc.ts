@@ -21,9 +21,9 @@ export const IPC = {
   regexPresetsList: 'regexPresets:list',
   regexPresetsSave: 'regexPresets:save',
   regexPresetsRemove: 'regexPresets:remove',
-  lexOverridesList: 'lex:overrides-list',
-  lexOverrideSave: 'lex:override-save',
-  lexOverrideRemove: 'lex:override-remove',
+  modOverridesList: 'mod:overrides-list',
+  modOverrideSave: 'mod:override-save',
+  modOverrideRemove: 'mod:override-remove',
   patchesList: 'patches:list',
   patchesRefresh: 'patches:refresh',
   patchesTranslate: 'patches:translate',
@@ -63,7 +63,7 @@ export const IPC = {
   datasyncChanged: 'datasync:changed'
 } as const
 
-/** 运行时数据同步进度事件（lexicon 按端点/写入；craft 按类别页；gamedetails 按 gems/currency/unique/assets/write）。 */
+/** 运行时数据同步进度事件（modifier 按端点/写入；craft 按类别页；gamedetails 按 gems/currency/unique/assets/write）。 */
 export interface DataSyncProgress {
   domain: string
   phase: string
@@ -87,7 +87,7 @@ import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from '
 import type { FavoriteEntry } from './favorites'
 import type { AtlasStrategy } from './atlas'
 import type { RegexPreset } from './regex-presets'
-import type { LexiconOverride } from './lexicon'
+import type { ModifierOverride } from './modifier'
 import type { PatchEntry } from './patches'
 import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from './auth'
 import type { HistoryEntry } from './history'
@@ -134,9 +134,9 @@ export interface PotApi {
     save(entry: RegexPreset): Promise<RegexPreset>
     remove(id: string): Promise<void>
   }
-  lexicon: {
-    listOverrides(): Promise<LexiconOverride[]>
-    saveOverride(entry: LexiconOverride): Promise<void>
+  modifier: {
+    listOverrides(): Promise<ModifierOverride[]>
+    saveOverride(entry: ModifierOverride): Promise<void>
     removeOverride(statId: string, textEn: string): Promise<void>
   }
   patches: {
@@ -205,9 +205,9 @@ export interface PotApi {
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void
   }
-  /** 应用内数据同步（lexicon 词库 / craft 做装 / gamedetails 技能通货暗金详情；prices/patches 走各自既有通道） */
+  /** 应用内数据同步（modifier 词库 / craft 做装 / gamedetails 技能通货暗金详情；prices/patches 走各自既有通道） */
   datasync: {
-    /** 执行指定域同步（'lexicon' | 'craft' | 'gamedetails'），resolve { ok, error? }；同一时刻仅一个任务，重复触发返回进行中错误 */
+    /** 执行指定域同步（'modifier' | 'craft' | 'gamedetails'），resolve { ok, error? }；同一时刻仅一个任务，重复触发返回进行中错误 */
     run(domain: string): Promise<DataSyncRunResult>
     /** 读各域上次同步时刻 / 上次错误（不触发同步） */
     status(): Promise<Record<string, DataSyncDomainStatus>>

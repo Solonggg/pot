@@ -119,7 +119,7 @@ src/renderer/src/components/poe-tooltip/
 | 类型 | 数据源 | 适配 |
 |---|---|---|
 | 装备 | trade API 结果（MarketView/ResultsView 已有完整分段：properties/requirements/implicit/explicit/corrupted/sockets…，ItemCard 在消费） | adapter → 行模型；名称/基底/稀有度已有 |
-| 通货 | prices entry + lexicon 三语名 | 阶段一只做头框+名称+价格上下文；flavour/用途描述可在阶段三由 poe2db 管线补 `currency-details` 数据 |
+| 通货 | prices entry + modifier 三语名 | 阶段一只做头框+名称+价格上下文；flavour/用途描述可在阶段三由 poe2db 管线补 `currency-details` 数据 |
 | 宝石 | `fx-gem-details.json`（不变） | 仅渲染层换装 |
 
 ### 2.4 校准流程（验收标准）

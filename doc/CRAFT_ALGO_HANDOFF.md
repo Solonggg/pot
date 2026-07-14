@@ -56,7 +56,7 @@ src/shared/craft-solver/        # 纯函数求解层（无 React 依赖，可单
   guaranteed.ts   # solveGuaranteedPlan()：保底/确定性规划（精髓+亵渎+定向预兆循环），概率优先
   index.ts        # 统一导出 + SolMod/SolEssence/SolSocket 等接口
 
-src/renderer/src/lexicon/craft.ts   # 读 craft.json → CraftClass[]；familyTitle()/currencyName()/modText() 三语；
+src/renderer/src/modifier/craft.ts   # 读 craft.json → CraftClass[]；familyTitle()/currencyName()/modText() 三语；
                                     # CRAFT_GROUPS（基底分组）、classTags()、family 翻译 override
 src/renderer/src/views/CraftSimView.tsx  # 唯一 UI：基底/类别/物等按钮、词缀选择、保底方案 + 省钱备选 + 推荐底材
 src/renderer/src/assets/craft.json       # 词缀数据（见 §4）
@@ -108,7 +108,7 @@ pipeline/build-craft/index.mjs           # 从 poe2db 抓词缀 → craft.json�
       desecrated:{prefix:RawRow[], suffix:RawRow[]},
       corrupted: RawRow[], essence: RawEss[], socketable: RawSoc[]
   } } }
-  RawRow = [family, name, tier, ilvl, weight, textEn, statId]   # statId 关联 lexicon 取三语
+  RawRow = [family, name, tier, ilvl, weight, textEn, statId]   # statId 关联 modifier 取三语
   RawEss = [gen('p'/'s'), essenceName, textEn, statId, isPerfect(0/1), removes(0/1)]
   ```
 - **关键坑 1（已修）：合并 family 导致 T 阶错。** 管线抓了护甲的 str/dex/int 变体但**合并去重**成一个池，
@@ -129,7 +129,7 @@ pipeline/build-craft/index.mjs           # 从 poe2db 抓词缀 → craft.json�
 - 词缀行：整块点击切换"目标"（无勾选框无圈）；第二行左=「底材词缀」开关、右=T1-T4 按钮（只展示 T1-T4，低阶仍入概率池）；
   悬停弹 tip 显示**各 T 阶 · 等级 · 数值范围**；超出当前物等的 T 阶/词缀**红色标记**。
 - 右栏：①「最稳·保底方案」②「省钱备选方案」（含通货图标 + 实时物价 + 悬停作用说明）③「推荐底材」（买已带难做词缀的低价底材，可一键「带入」为底材词缀）④ 不可做则给原因。
-- 三语：`t('craftsim.*')`；通货名 `currencyName()` 优先用 lexicon 官方译名；词缀文本 `modText()` 按模板翻译，
+- 三语：`t('craftsim.*')`；通货名 `currencyName()` 优先用 modifier 官方译名；词缀文本 `modText()` 按模板翻译，
   18 个无模板的 family 用 `FAMILY_LABEL_OVERRIDE` 兜底（已 0 个全英文）。
 
 ---

@@ -1,11 +1,11 @@
 /**
  * 渲染引导序（游戏数据 SQLite 化 · 设计 §5.3）：
  * await window.pot.gameData() → initGameData(data) → 动态 import bootstrap 再挂载。
- * App/store 顶层消费 lexicon.leagues 的时序由「数据就绪后才 import 挂载模块」保证。
+ * App/store 顶层消费 modifier.leagues 的时序由「数据就绪后才 import 挂载模块」保证。
  * IPC 失败渲染可见错误文案而非白屏。
  * author: wangjie
  */
-import { initGameData } from './lexicon/init'
+import { initGameData } from './modifier/init'
 
 async function main(): Promise<void> {
   try {

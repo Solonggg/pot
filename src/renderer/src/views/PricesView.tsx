@@ -3,7 +3,7 @@ import { Pager } from '../components/Pager'
 import { iconSrc } from '../lib/icon'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
-import { itemRows } from '../lexicon'
+import { itemRows } from '../modifier'
 import { displayPriceName, displayPriceBase, priceSearchMatches } from '../lib/price-name'
 import { PoeTooltipFrame } from '../components/poe-tooltip/PoeTooltipFrame'
 import { PoeSeparator } from '../components/poe-tooltip/PoeTooltipSurface'
@@ -18,7 +18,7 @@ import type {
   Line
 } from '@shared/gamefiles'
 import type { PoeVariant } from '../components/poe-tooltip/PoeTooltipSurface'
-import type { DisplayLang } from '@shared/lexicon'
+import type { DisplayLang } from '@shared/modifier'
 import {
   categoryLabel,
   formatPrice,

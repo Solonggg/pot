@@ -3,9 +3,9 @@
  * author: wangjie
  */
 import { useState } from 'react'
-import { itemRows } from '../../lexicon'
-import { searchItems, type ItemSuggestion } from '../../lexicon/items'
-import type { DisplayLang } from '../../lexicon/match'
+import { itemRows } from '../../modifier'
+import { searchItems, type ItemSuggestion } from '../../modifier/items'
+import type { DisplayLang } from '../../modifier/match'
 
 export function ItemInput({
   field,

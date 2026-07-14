@@ -90,6 +90,6 @@
 ## 与现有代码的关系 & 后续接入
 
 - 现有 `craft-model/catalog.ts`(18 条)+ `craft-solver/omens.ts`(4 预兆)是本数据集的**旧子集**。
-- **已接入(B+A,2026-07-01)**:`craft-solver/catalog.ts`(崇高缩池阈值)与 `omens.ts`(定向预兆方向)已改为**从 craft-data 派生**(读 `min_mod_level` / `direction` 字段),引擎行为不变、测试全绿;`lexicon/craft.ts` 通货显示名接入 craft-data **官方双语**(覆盖手写旧译,如 Whittling「磨损预兆」→「削切之兆」)。
+- **已接入(B+A,2026-07-01)**:`craft-solver/catalog.ts`(崇高缩池阈值)与 `omens.ts`(定向预兆方向)已改为**从 craft-data 派生**(读 `min_mod_level` / `direction` 字段),引擎行为不变、测试全绿;`modifier/craft.ts` 通货显示名接入 craft-data **官方双语**(覆盖手写旧译,如 Whittling「磨损预兆」→「削切之兆」)。
 - **待接入(C,可选)**:propagators 按 `pre/effect/slot` 全数据驱动派生动作(全枚举 MDP 方法论);`poe2db_metadata` 作跨版本稳定锚。
 - **抓取/核对脚本全在 `.sources/`(已 gitignore)**,可复跑:`fetch-wiki.mjs`(wiki 原文)、`fetch-poe2db-details.mjs`(台服详情)、`match-poe2db.mjs`(匹配补全)、`apply-verify.mjs`(应用核对)。

@@ -29,7 +29,7 @@ import { UniqueHoverTooltip, uniqueDisplayName } from '../components/poe-tooltip
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同技能库）。 */
 const HOVER_DELAY = 150

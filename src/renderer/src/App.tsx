@@ -3,7 +3,7 @@ import { MarketView } from './views/MarketView'
 import { ResultsView } from './views/ResultsView'
 import { FavoritesView } from './views/FavoritesView'
 import { HistoryView } from './views/HistoryView'
-import { LexiconView } from './views/LexiconView'
+import { ModifierWorkbenchView } from './views/ModifierWorkbenchView'
 import { PatchesView } from './views/PatchesView'
 import { PricesView } from './views/PricesView'
 import { L10nView } from './views/L10nView'
@@ -18,15 +18,15 @@ import { AtlasStrategyView } from './views/AtlasStrategyView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
 import { PotLogoMark } from './components/PotLogo'
 import { Select } from './components/Select'
-import { lexicon } from './lexicon'
-import { applyOverrides, buildOverrideMap } from './lexicon/overrides'
+import { modifier } from './modifier'
+import { applyOverrides, buildOverrideMap } from './modifier/overrides'
 import { useAppStore, type ViewKey } from './store'
-import type { DisplayLang } from './lexicon/match'
+import type { DisplayLang } from './modifier/match'
 import { t } from './i18n'
 import './styles/controls.css'
 import './styles/market.css'
 import './styles/results.css'
-import './styles/lexicon.css'
+import './styles/modifier.css'
 import './styles/pager.css'
 import './styles/patches.css'
 import './styles/prices.css'
@@ -47,7 +47,7 @@ const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   { group: 'trade', views: ['market', 'prices', 'history', 'favorites'] },
   // 终局：模拟做装 / 异界策略 / 正则工具
   { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
-  { group: 'tools', views: ['lexicon', 'l10n', 'fx'] },
+  { group: 'tools', views: ['modifier', 'l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
   { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
 ]
@@ -125,7 +125,7 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
       <path d="M9 10h6M9 14h6M9 18h4" />
     </svg>
   ),
-  lexicon: (
+  modifier: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4zM20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z" />
     </svg>
@@ -149,7 +149,7 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
   )
 }
 
-const POE2_LEAGUES = lexicon.leagues.filter((l) => l.realm === 'poe2')
+const POE2_LEAGUES = modifier.leagues.filter((l) => l.realm === 'poe2')
 
 export default function App(): JSX.Element {
   const s = useAppStore()
@@ -157,7 +157,7 @@ export default function App(): JSX.Element {
 
   const favoredIds = useMemo(() => new Set(s.favorites.map((f) => f.item.id)), [s.favorites])
   /** 校准叠加后的词库（搜索建议即时生效） */
-  const effectiveStats = useMemo(() => applyOverrides(lexicon.stats, buildOverrideMap(s.overrides)), [s.overrides])
+  const effectiveStats = useMemo(() => applyOverrides(modifier.stats, buildOverrideMap(s.overrides)), [s.overrides])
 
   useEffect(() => {
     s.init()
@@ -291,7 +291,7 @@ export default function App(): JSX.Element {
           {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'l10n' && <L10nView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'fx' && <FxView settings={s.settings} onSaveSettings={s.saveSettings} />}
-          {view === 'lexicon' && <LexiconView overrides={s.overrides} onSave={s.saveOverride} onRemove={s.removeOverride} />}
+          {view === 'modifier' && <ModifierWorkbenchView overrides={s.overrides} onSave={s.saveOverride} onRemove={s.removeOverride} />}
         </section>
         <PurchaseDrawer lang={lang} item={s.buyItem} open={!!s.buyItem} onClose={() => s.setBuyItem(null)} />
       </main>

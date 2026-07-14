@@ -2,7 +2,7 @@
  * 做装词缀库构建管线：poe2db 各基底类别页 → 词缀池（normal）→ 推导 tier → craft.json
  * 每条 normal 词缀含 Name / str(文本+数值区间) / Level(ilvl) / ModFamilyList(互斥家族)
  * / ModGenerationTypeID(1前缀/2后缀) / DropChance(spawn 权重)；tier = 同 family 按 ilvl 降序序号。
- * 英文模板回查 resources/lexicon.json 关联 stat id，运行时由 id 取 cn/tw（craft.json 不冗余三语）。
+ * 英文模板回查 resources/modifier.json 关联 stat id，运行时由 id 取 cn/tw（craft.json 不冗余三语）。
  * 用法：node pipeline/build-craft/index.mjs [类别名…]（省略=全量；如 Bows Wands 仅跑子集验证）
  * author: wangjie
  */
@@ -52,7 +52,7 @@ function loadCommunity() {
 /** 写做装域 + 翻译覆盖率报告（--from-json 与正常流程共用） */
 function persistCraft(craftObj) {
   if (!existsSync(GAME_DB_PATH)) {
-    console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-lexicon（craft 预翻译依赖 stat 表）`)
+    console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-modifier（craft 预翻译依赖 stat 表）`)
     process.exit(1)
   }
   const db = new DatabaseSync(GAME_DB_PATH)
@@ -101,7 +101,7 @@ if (FROM_JSON) {
 }
 
 // BASES / CLS_OVERRIDE / VARIANTS 与抓取+解析+聚合（extractAllPools/cleanStr/normKey/tier 推导）
-// 已上移至 ../lib/craft-scrape.mjs——抓取流与 datasync craft 运行时域共用同一实现（照 build-lexicon 先例）。
+// 已上移至 ../lib/craft-scrape.mjs——抓取流与 datasync craft 运行时域共用同一实现（照 build-modifier 先例）。
 // CLASS_LABELS 权威定义在 write-db.mjs（抓取流与 --from-json 快照流共用同一命名源，§22）。
 
 // 子集类目 = 位置参数；须剔除 --from-json/--community 及其值（否则被误判为子集运行 → 目标为空 → 写出空做装域）
@@ -128,11 +128,11 @@ async function fetchPage(page) {
   return null
 }
 
-// ---- game.db 英文模板 → stat id（关联三语；lexicon 域已由 build-lexicon 落库）----
+// ---- game.db 英文模板 → stat id（关联三语；modifier 域已由 build-modifier 落库）----
 // Schema v3：stat_base 布尔列按固定块序重组完整前缀 id（前缀.hash），块内 ORDER BY sort，
 // 同 normKey 多候选"先到先得"。块间序不变，仅 7 策展组组内序改为首次出现序（设计 §9 偏离）。
 if (!existsSync(GAME_DB_PATH)) {
-  console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-lexicon`)
+  console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-modifier`)
   process.exit(1)
 }
 const enToStat = new Map()

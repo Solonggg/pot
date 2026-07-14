@@ -38,7 +38,7 @@ if (!existsSync(SNAPSHOT)) {
   process.exit(1)
 }
 if (!existsSync(GAME_DB)) {
-  console.error(`❌ 找不到 ${GAME_DB}；请先运行 pipeline:lexicon`)
+  console.error(`❌ 找不到 ${GAME_DB}；请先运行 pipeline:modifier`)
   process.exit(1)
 }
 

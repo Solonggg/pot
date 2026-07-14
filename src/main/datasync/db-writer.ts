@@ -4,7 +4,7 @@
  * 读当前生效库字节 → 内存改表 → db.export() → 原子写 userData/game.db（工作副本）。
  *
  * DbWriter 适配器把 sql.js 的 Statement/Database 包成 node:sqlite DatabaseSync 的写侧子集
- * （exec / prepare().run() / prepare().get()），使 pipeline 的 writeLexiconDb.mjs（为 node:sqlite 写）
+ * （exec / prepare().run() / prepare().get()），使 pipeline 的 writeModifierDb.mjs（为 node:sqlite 写）
  * 无改动直接跑在运行时。
  * author: wangjie
  */

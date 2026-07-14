@@ -397,7 +397,7 @@ UI 层需要展示词缀文本、T 阶、图标、价格、已选状态、警告
 - exclusion group
 - market price
 
-propagator 只查 provider，不直接读 `craft.json` 或 UI lexicon。
+propagator 只查 provider，不直接读 `craft.json` 或 UI modifier。
 
 ### 通货分成两套接口
 

@@ -9,10 +9,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText,
   variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftClass, type CraftMod, type EssenceMod
-} from '../lexicon/craft'
-import { tagLabel, TAG_LABELS } from '../lexicon/labels'
+} from '../modifier/craft'
+import { tagLabel, TAG_LABELS } from '../modifier/labels'
 import { iconSrc } from '../lib/icon'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 import {
   analyzeTargets, craftFeasibility, mdpCostItems, craftCurrencyRows,
   type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type StructuredEffect, type TargetAffixSpec

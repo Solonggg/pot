@@ -62,8 +62,8 @@ CREATE INDEX idx_stat_tag_tag ON stat_tag(tag);
 
 ### 加载器与运行时
 
-- `loadGameData`：`stat_group_map JOIN stat_base（+ hash 聚合 tags）ORDER BY map.sort` 重组 lexicon.stats 行 `[group_id || '.' || hash, group_id, en, tw, cn, tags]`——**与改造前 8054 行逐字节一致**（金标验收），全部消费方（searchStats / mods.ts / overlay / 市场 AffixBuilder）零改动。
-- **校准打通**：renderer 侧 override 应用逻辑改按 `(去前缀 hash, textEn)` 匹配——同一词缀校准一次，explicit/fractured/crafted 等全部前缀变体同时生效。既有用户 override 文件（完整 statId 键）零迁移：应用时剥前缀即可；同 hash 多条冲突取 updatedAt 最新。LexiconView 保存格式不变。
+- `loadGameData`：`stat_group_map JOIN stat_base（+ hash 聚合 tags）ORDER BY map.sort` 重组 modifier.stats 行 `[group_id || '.' || hash, group_id, en, tw, cn, tags]`——**与改造前 8054 行逐字节一致**（金标验收），全部消费方（searchStats / mods.ts / overlay / 市场 AffixBuilder）零改动。
+- **校准打通**：renderer 侧 override 应用逻辑改按 `(去前缀 hash, textEn)` 匹配——同一词缀校准一次，explicit/fractured/crafted 等全部前缀变体同时生效。既有用户 override 文件（完整 statId 键）零迁移：应用时剥前缀即可；同 hash 多条冲突取 updatedAt 最新。ModifierWorkbenchView 保存格式不变。
 - 管线：`write-db.mjs` 写入前做拆分归一；`translate-stats.mjs` 模板源查询改新表；check-data 表清单与阈值同步（stat_base=4959、stat_group_map=8054 对账）。
 
 ### 验收
@@ -122,7 +122,7 @@ CREATE INDEX idx_stat_tag_tag ON stat_tag(tag);
 
 1. **§3 stat_base 主键增加 `translated` 0/1 维度**：同 (hash, text_en) 存在有译文/无译文两种变体 1171 组，设计 PK 会丢行破坏金标；加此维度后行数恰为 4959（与 §3 事实行口径一致）。
 2. **§3 stat_group_map 增加 `prefix` 列**：rune 前缀 523 行的 group 是 augment（前缀↔组是双射非恒等），设计的 `group_id||'.'||hash` 还原公式对这些行会出错，改为存前缀列。
-3. **§3 overrideKey 改在 shared 层剥前缀**（原定仅改 renderer 应用层）：LexiconView 直接以 overrideKey 查表，仅改应用层会造成视图态不一致；shared 收敛使全链路（应用/显示/main 存储去重）自洽，存储格式不变。
+3. **§3 overrideKey 改在 shared 层剥前缀**（原定仅改 renderer 应用层）：ModifierWorkbenchView 直接以 overrideKey 查表，仅改应用层会造成视图态不一致；shared 收敛使全链路（应用/显示/main 存储去重）自洽，存储格式不变。
 4. **§4 闭式验收 ≈400 修正**：单位成本下最优策略利用双槽并行 q≈200，单槽几何路线 q=400（1/p 语义所指）；单测拆为"单槽几何=400"与"全局最优≤400"两条断言。
 5. `--from-json` 需显式带快照路径（assets JSON 已删）；顺带修复 CRAFT_TABLES 清空顺序在 FK 开启下的既有 bug。
 
@@ -157,7 +157,7 @@ CREATE INDEX idx_stat_tag_tag ON stat_tag(tag);
 
 ### 背景与现状核对（回应"到底落地了没有"）
 
-- **已打通**：词缀库 / 词库工作台 / 市场词缀运行时均消费 game.db 单源重组的同一份 lexicon.stats；文本三语在 stat_base 只存一份（4959 行）——v2 已落地。
+- **已打通**：词缀库 / 词库工作台 / 市场词缀运行时均消费 game.db 单源重组的同一份 modifier.stats；文本三语在 stat_base 只存一份（4959 行）——v2 已落地。
 - **未彻底**：前缀归属仍按行存（stat_group_map 8054 行）。用户要求：可破裂/可工艺/是否固定等应为**词缀本体的布尔字段**，不做行级重复。
 
 ### 事实（已实证）
@@ -213,13 +213,13 @@ CREATE TABLE stat_base (
 
 ### 事实
 
-- LexiconView 逐行渲染展开后的 lexicon.stats（8054 行）：同一词缀按前缀组重复出现 2~10 次（随机属性/破裂/固定属性…是组名，typeFilter 下拉）；校准已按 (hash, textEn) 跨前缀生效（§3/§9），但界面仍按行重复展示与重复统计。
+- ModifierWorkbenchView 逐行渲染展开后的 modifier.stats（8054 行）：同一词缀按前缀组重复出现 2~10 次（随机属性/破裂/固定属性…是组名，typeFilter 下拉）；校准已按 (hash, textEn) 跨前缀生效（§3/§9），但界面仍按行重复展示与重复统计。
 - 市场 AffixBuilder / 正则工具 / 图鉴 searchStats 消费展开行，交易查询需要具体前缀 id（如 fractured.stat_X 是真实搜索场景）——展开行是市场链路的必要形态。
 
 ### 方案（纯 renderer 视图层，数据层/市场链路零改动）
 
-- 新增派生工具 `dedupeStats(rows)`（lexicon 模块纯函数）：按 (去前缀 hash, text_en) 聚合展开行 → `{ hash, row(代表行，取首个归属), groups: string[](按固定块序) }`，顺序按首次出现。约 4959 条。
-- LexiconView 改消费去重条目：每词缀一行，行内归属渲染为徽标组（复用 groupLabel 三语：随机属性/破裂/工艺/固定…）；typeFilter 语义改为"包含该归属"；missing/covered/calibrated/conflict 统计与分页按去重后口径。
+- 新增派生工具 `dedupeStats(rows)`（modifier 模块纯函数）：按 (去前缀 hash, text_en) 聚合展开行 → `{ hash, row(代表行，取首个归属), groups: string[](按固定块序) }`，顺序按首次出现。约 4959 条。
+- ModifierWorkbenchView 改消费去重条目：每词缀一行，行内归属渲染为徽标组（复用 groupLabel 三语：随机属性/破裂/工艺/固定…）；typeFilter 语义改为"包含该归属"；missing/covered/calibrated/conflict 统计与分页按去重后口径。
 - 校准读写：CalibrationRow 的 statId 用代表行完整 id（保存格式不变）；应用/删除已按 hash 语义跨前缀生效，无需改动。
 - 市场兼容：searchStats / AffixBuilder / RegexTool / overlay 不动；用既有测试回归确认输出形状与行为不变。
 
@@ -330,8 +330,8 @@ CREATE TABLE stat_base (
 
 - 做装词缀卡"底材词缀"徽标文案冗长；卡片未显示词缀标签（冰冷/闪电/伤害…，craft_tag 数据已入库，tagFor 可查）。
 - 纯英文词缀两类根因（非显示 bug）：
-  a) **预翻译数值正则不认小数**：valuePattern `\d+(?:[–—-]\d+)?` 无 `\.`，`Leeches (9—9.9)%…` 失配——lexicon 实有模板"以#%物理伤害偷取生命"（管线 bug，Leech 系 ~84 行）；
-  b) **官方词表缺口**：`#% reduced Attribute Requirements`（120+ 行）lexicon 无源模板（游戏内文案=属性需求降低 #%）。
+  a) **预翻译数值正则不认小数**：valuePattern `\d+(?:[–—-]\d+)?` 无 `\.`，`Leeches (9—9.9)%…` 失配——modifier 实有模板"以#%物理伤害偷取生命"（管线 bug，Leech 系 ~84 行）；
+  b) **官方词表缺口**：`#% reduced Attribute Requirements`（120+ 行）modifier 无源模板（游戏内文案=属性需求降低 #%）。
 
 ### 方案
 

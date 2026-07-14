@@ -15,7 +15,7 @@ beforeAll(async () => {
 
 describe('GameData 词库区块形状', () => {
   it('六区块行数均 > 0', () => {
-    const l = data.lexicon
+    const l = data.modifier
     expect(l.stats.length).toBeGreaterThan(0)
     expect(l.items.length).toBeGreaterThan(0)
     expect(l.statGroups.length).toBeGreaterThan(0)
@@ -25,11 +25,11 @@ describe('GameData 词库区块形状', () => {
   })
 
   it('stats 保留全部 8054 行（含同 id 多文本变体）', () => {
-    expect(data.lexicon.stats.length).toBe(8054)
+    expect(data.modifier.stats.length).toBe(8054)
   })
 
   it('稳定组（pseudo/explicit/skill）行与金标逐字节一致（v3 块内序不变）', () => {
-    const s = data.lexicon.stats
+    const s = data.modifier.stats
     // 首行 pseudo（稳定组，位置不变）
     expect(s[0]).toEqual([
       'pseudo.pseudo_total_cold_resistance', 'pseudo', '+#% total to Cold Resistance',
@@ -49,7 +49,7 @@ describe('GameData 词库区块形状', () => {
 
   it('rune 归属行 group label = augment（前缀 rune → 组 augment 映射，集合保真）', () => {
     // v3：策展组组内序改为首次出现序（设计 §9 偏离），故按成员集合而非位置断言。
-    const rune = data.lexicon.stats.filter((r) => r[0].startsWith('rune.'))
+    const rune = data.modifier.stats.filter((r) => r[0].startsWith('rune.'))
     expect(rune.length).toBe(523)
     expect(rune.every((r) => r[1] === 'augment')).toBe(true)
     const bonded = rune.find((r) => r[0] === 'rune.stat_2280525771')
@@ -60,14 +60,14 @@ describe('GameData 词库区块形状', () => {
   })
 
   it('statGroups = 官方原 10 组（占位组已过滤）', () => {
-    expect(data.lexicon.statGroups.length).toBe(10)
-    expect(data.lexicon.statGroups.map((g) => g.id)).toEqual([
+    expect(data.modifier.statGroups.length).toBe(10)
+    expect(data.modifier.statGroups.map((g) => g.id)).toEqual([
       'pseudo', 'explicit', 'implicit', 'fractured', 'crafted', 'enchant', 'rune', 'desecrated', 'sanctum', 'skill'
     ])
   })
 
   it('StatRow 为六元组 [id, group, en, tw, cn, tags]', () => {
-    const r = data.lexicon.stats[0]
+    const r = data.modifier.stats[0]
     expect(r.length).toBe(6)
     expect(typeof r[0]).toBe('string') // id
     expect(typeof r[1]).toBe('string') // group
@@ -76,7 +76,7 @@ describe('GameData 词库区块形状', () => {
   })
 
   it('items 为 8 列紧凑行 [category, typeEn, nameEn, typeTw, typeCn, nameTw, nameCn, unique]', () => {
-    const r = data.lexicon.items[0]
+    const r = data.modifier.items[0]
     expect(r.length).toBe(8)
     expect(typeof r[0]).toBe('string') // category
     expect(typeof r[1]).toBe('string') // typeEn
@@ -84,7 +84,7 @@ describe('GameData 词库区块形状', () => {
   })
 
   it('leagues 含 poe2 realm 赛季', () => {
-    expect(data.lexicon.leagues.some((l) => l.realm === 'poe2')).toBe(true)
+    expect(data.modifier.leagues.some((l) => l.realm === 'poe2')).toBe(true)
   })
 })
 

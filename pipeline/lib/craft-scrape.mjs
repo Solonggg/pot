@@ -1,7 +1,7 @@
 /**
  * 做装词缀库抓取 + 解析 + 聚合（poe2db 各基底类别页）——纯逻辑层，无 node:sqlite / 固定磁盘缓存依赖，
  * 供构建管线（node，pipeline/build-craft/index.mjs）与运行时应用内同步（Electron 主进程，datasync craft 域）
- * 共用同一实现（照 build-lexicon 的 lexicon-fetch/lexicon-transform 抽取先例）。
+ * 共用同一实现（照 build-modifier 的 modifier-fetch/modifier-transform 抽取先例）。
  *
  * 页抓取（fetchPage）与英文模板→stat id 解析（statId）由调用方注入：
  *   - 管线：fetchPage 走 pipeline/build-craft/cache 磁盘缓存；statId 读打包 game.db 的 stat 流；

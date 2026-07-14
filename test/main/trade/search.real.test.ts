@@ -6,13 +6,13 @@
 import { describe, it, expect, beforeAll } from 'vitest'
 import { TradeClient } from '@main/trade/client'
 import type { SearchPayload, SearchResult, TradeError } from '@shared/trade'
-import { getLexicon } from '../../helpers/game-data'
+import { getModifier } from '../../helpers/game-data'
 
 type Row = [string, string, string, ...unknown[]]
 /** 取一个真实「+# 最大生命」explicit stat id（构造真实词缀条件） */
 let lifeStatId = 'explicit.stat_3299347043'
 beforeAll(async () => {
-  const stats = (await getLexicon()).stats as unknown as Row[]
+  const stats = (await getModifier()).stats as unknown as Row[]
   lifeStatId = stats.find((r) => r[1] === 'explicit' && /maximum Life/i.test(r[2]))?.[0] ?? lifeStatId
 })
 

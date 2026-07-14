@@ -3,8 +3,8 @@
  * author: wangjie
  */
 import { useMemo, useState } from 'react'
-import { lexicon, groupLabel } from '../../lexicon'
-import { searchStats, type DisplayLang, type StatSuggestion } from '../../lexicon/match'
+import { modifier, groupLabel } from '../../modifier'
+import { searchStats, type DisplayLang, type StatSuggestion } from '../../modifier/match'
 
 export function AffixPicker({
   lang,
@@ -17,7 +17,7 @@ export function AffixPicker({
 }): JSX.Element {
   const [text, setText] = useState('')
   const [focus, setFocus] = useState(false)
-  const suggestions = useMemo(() => (text ? searchStats(lexicon.stats, text, lang, 8) : []), [text, lang])
+  const suggestions = useMemo(() => (text ? searchStats(modifier.stats, text, lang, 8) : []), [text, lang])
 
   return (
     <div className="affix-input-wrap" style={{ marginBottom: 10 }}>

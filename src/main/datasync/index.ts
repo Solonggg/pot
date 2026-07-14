@@ -1,6 +1,6 @@
 /**
  * 应用内数据同步 · IPC 接线与域注册表（第一阶段）。
- * - 域注册表：本阶段仅 lexicon（prices/patches 走各自既有通道，不并入此处）；
+ * - 域注册表：本阶段仅 modifier（prices/patches 走各自既有通道，不并入此处）；
  * - 单飞：同一时刻至多一个同步任务，重复触发返回进行中错误；
  * - 进度：datasync:progress 广播全部窗口（照 gamefiles onProgress 先例）；
  * - 成功后：失效游戏数据相关缓存（invalidateGameDb）+ 广播 datasync:changed（渲染层按需刷新）。
@@ -12,14 +12,14 @@ import { readMeta, writeMeta } from '../gamedata/sqlite'
 import { invalidateGameData } from '../gamedata'
 import { invalidatePricesDetailCache } from '../prices'
 import { invalidateFxCache } from '../gamefiles'
-import { runLexiconSync } from './lexicon-domain'
+import { runModifierSync } from './modifier-domain'
 import { runCraftSync } from './craft-domain'
 import { runGameDetailsSync } from './gamedetails-domain'
 import { runItemsSync } from './items-domain'
 
 /** 域注册表：domain key → 执行器（接收进度回调）。 */
 const DOMAINS: Record<string, (push: (ev: DataSyncProgress) => void) => Promise<void>> = {
-  lexicon: runLexiconSync,
+  modifier: runModifierSync,
   craft: runCraftSync,
   gamedetails: runGameDetailsSync,
   items: runItemsSync

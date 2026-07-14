@@ -4,7 +4,7 @@
  * author: wangjie
  */
 import { useAppStore } from '../store'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 import cn from './locales/cn'
 import tw from './locales/tw'
 import en from './locales/en'

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { lexicon } from '../lexicon'
-import type { DisplayLang, StatSuggestion } from '../lexicon/match'
+import { modifier } from '../modifier'
+import type { DisplayLang, StatSuggestion } from '../modifier/match'
 import { buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
 import {
   buildVendorRegex,
@@ -53,7 +53,7 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const corpus = useMemo(() => {
     const col = clientLang === 'en' ? 2 : 3
     const out: string[] = []
-    for (const r of lexicon.stats) {
+    for (const r of modifier.stats) {
       const txt = r[col] as string | null
       if (txt) out.push(txt)
     }
@@ -98,7 +98,7 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   /** 建议项 → 客户端语言文本（tw 客户端但词缀无繁中时回退英文并提示） */
   const pickText = (s: StatSuggestion): string | null => {
-    const row = lexicon.stats.find((r) => r[0] === s.id && r[2] === s.en)
+    const row = modifier.stats.find((r) => r[0] === s.id && r[2] === s.en)
     if (!row) return null
     return clientLang === 'en' ? row[2] : (row[3] ?? null)
   }

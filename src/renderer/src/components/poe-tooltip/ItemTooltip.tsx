@@ -4,7 +4,7 @@
  * PoeSeparator（normal 切片），title 双层页签，其余行 LineSegs（prop/req/implicit/explicit/enchant/
  * corrupted/desc/flavour 与宝石/暗金共用同一管线）。定位/头框/字体由 Frame 统一处理。author: wangjie
  */
-import type { DisplayLang } from '../../lexicon/match'
+import type { DisplayLang } from '../../modifier/match'
 import type { GemTooltip as ItemTooltipData, ItemDetail, Line } from '@shared/gamefiles'
 import { PoeTooltipFrame } from './PoeTooltipFrame'
 import { PoeSeparator } from './PoeTooltipSurface'

@@ -58,7 +58,7 @@ UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 path
 |---|---|
 | `trade` 交易 | market 市场 / prices 物价 / history 历史 / favorites 收藏 |
 | `endgame` 终局 | craftsim 模拟做装 / atlas 异界策略 / regex 正则工具 |
-| `tools` 工具 | lexicon 词库工作台 / l10n 汉化补丁 / fx 特效屏蔽 |
+| `tools` 工具 | modifier 词库工作台 / l10n 汉化补丁 / fx 特效屏蔽 |
 | `database` 数据库 | mods 词缀库 / skills 技能 / items 物品 / patches 官方补丁 |
 
 导航图标为内联 SVG（`NAV_ICONS`），统一 `stroke="currentColor"`。

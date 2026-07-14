@@ -3,21 +3,21 @@
  */
 import { describe, it, expect, beforeAll } from 'vitest'
 import { parseItemText } from '@shared/parser/index'
-import { buildItemQuery, type LexStatRow } from '@shared/parser/to-query'
+import { buildItemQuery, type ModStatRow } from '@shared/parser/to-query'
 import samples from '@shared/parser/samples.json'
-import { getLexicon } from '../../helpers/game-data'
+import { getModifier } from '../../helpers/game-data'
 
 // 真实词库（game.db 读取器组装）
-let lexicon: { stats: LexStatRow[] }
+let modifier: { stats: ModStatRow[] }
 beforeAll(async () => {
-  lexicon = { stats: (await getLexicon()).stats as LexStatRow[] }
+  modifier = { stats: (await getModifier()).stats as ModStatRow[] }
 })
 
 describe('ParsedItem → 查询构造（真实词库）', () => {
   it('RareItem 词缀匹配到官方 stat id（命中率 ≥ 60%）', () => {
     const s = (samples as { name: string; text: string }[]).find((x) => x.name === 'RareItem')!
     const item = parseItemText(s.text)!
-    const q = buildItemQuery(item, lexicon.stats)
+    const q = buildItemQuery(item, modifier.stats)
     expect(q.total).toBeGreaterThan(3)
     expect(q.matched / q.total).toBeGreaterThanOrEqual(0.6)
     // payload 结构合法
@@ -36,7 +36,7 @@ describe('ParsedItem → 查询构造（真实词库）', () => {
       if (!s) continue
       const item = parseItemText(s.text)
       if (!item) continue
-      const q = buildItemQuery(item, lexicon.stats)
+      const q = buildItemQuery(item, modifier.stats)
       matched += q.matched
       total += q.total
     }

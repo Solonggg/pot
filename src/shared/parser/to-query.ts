@@ -4,10 +4,10 @@
  * author: wangjie
  */
 import type { ParsedItem, ParsedMod } from './index'
-import type { LexStatRow } from '../lexicon'
+import type { ModStatRow } from '../modifier'
 
-// 词库行类型权威定义在 shared/lexicon；此处再导出，兼容既有 import 路径
-export type { LexStatRow }
+// 词库行类型权威定义在 shared/modifier；此处再导出，兼容既有 import 路径
+export type { ModStatRow }
 
 const SCOPE_TO_TYPE: Record<ParsedMod['scope'], string> = {
   implicit: 'implicit',
@@ -19,7 +19,7 @@ const SCOPE_TO_TYPE: Record<ParsedMod['scope'], string> = {
 }
 
 /** 单条词缀匹配 stat id；带 +# / # 容差 */
-export function matchModToStat(mod: ParsedMod, rows: LexStatRow[]): string | null {
+export function matchModToStat(mod: ParsedMod, rows: ModStatRow[]): string | null {
   const type = SCOPE_TO_TYPE[mod.scope]
   const candidates = [mod.template, mod.template.replace(/^\+#/, '#'), '+' + mod.template]
   for (const row of rows) {
@@ -42,7 +42,7 @@ export interface ItemQueryResult {
 }
 
 /** 构造默认查价 payload：基底 + 稀有度 + 已命中词缀（数值取 min=实际值的 80%，查同档及更优） */
-export function buildItemQuery(item: ParsedItem, rows: LexStatRow[]): ItemQueryResult {
+export function buildItemQuery(item: ParsedItem, rows: ModStatRow[]): ItemQueryResult {
   const filters: Record<string, unknown>[] = []
   const unmatched: string[] = []
   for (const mod of item.mods) {

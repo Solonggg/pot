@@ -3,15 +3,15 @@
  */
 import { describe, it, expect, beforeAll } from 'vitest'
 import { bestToken, buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool/index'
-import { getLexicon } from '../../helpers/game-data'
+import { getModifier } from '../../helpers/game-data'
 
 type StatRow = [string, string, string, string | null, string | null]
 
 // 英文客户端语料：全部 explicit 词缀显示文本
 let corpusEn: string[]
 beforeAll(async () => {
-  const lexicon = (await getLexicon()) as unknown as { stats: StatRow[] }
-  corpusEn = lexicon.stats.filter((r) => r[1] === 'explicit').map((r) => r[2])
+  const modifier = (await getModifier()) as unknown as { stats: StatRow[] }
+  corpusEn = modifier.stats.filter((r) => r[1] === 'explicit').map((r) => r[2])
 })
 
 describe('shortestUniqueToken（真实词库 explicit 语料）', () => {

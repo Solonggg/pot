@@ -141,7 +141,7 @@ behaviors 对 `../actions`、`../transition` 均为 type-only import。
 
 `src/shared/craft-model/`(catalog.ts + index.ts 的 canApply/apply 引擎)在产品链路零消费。处理:
 - `Rarity` 唯一消费点 `craft-solver/types.ts` 内联为 `'normal' | 'magic' | 'rare'`(去 `Extract`);
-- `ItemTag` 唯一消费点 `renderer/lexicon/craft.ts` 内联本地 `type ItemTag`;
+- `ItemTag` 唯一消费点 `renderer/modifier/craft.ts` 内联本地 `type ItemTag`;
 - 删除 `src/shared/craft-model/` 与 `test/shared/craft-model/`,全仓 grep 确认无代码残留
   (`pipeline/build-craft/data/craft-currency/README.md` 有一处历史性 prose 提及,非 import,保留)。
 

@@ -25,10 +25,10 @@
 | better-sqlite3 | ✗ 原生依赖，win/mac 双平台 rebuild 复杂度，项目既有原则是避免 |
 | **sql.js（WASM，选定）** | ✓ 纯 JS+WASM 零构建风险；只读一次性 bulk load 场景性能完全够 |
 
-- **管线（写侧）**：继续用开发机 `node:sqlite`（build-lexicon 已在用），写 `resources/game.db`。
+- **管线（写侧）**：继续用开发机 `node:sqlite`（build-modifier 已在用），写 `resources/game.db`。
 - **应用（读侧）**：main 进程启动即发起 `ensureGameData(): Promise<GameData>`（memoize 单例）：sql.js 读 `resources/game.db` → 全量组装 `GameData` 内存结构 → `db.close()` 释放。
-  - renderer：`main.tsx` 引导序 `await window.api.gameData()` → `initGameData(payload)` → **动态 import App 再挂载**（解决 App.tsx/store.ts 模块顶层就消费 lexicon.leagues 的时序问题）。
-  - overlay（main 内）：改用同一 `ensureGameData()`，删除 `readFileSync(resources/lexicon.json)`。
+  - renderer：`main.tsx` 引导序 `await window.api.gameData()` → `initGameData(payload)` → **动态 import App 再挂载**（解决 App.tsx/store.ts 模块顶层就消费 modifier.leagues 的时序问题）。
+  - overlay（main 内）：改用同一 `ensureGameData()`，删除 `readFileSync(resources/modifier.json)`。
 - `sql-wasm.wasm` 随 `resources/` 分发（electron-builder 已有 `resources/**` + asarUnpack，零打包配置改动）；main 以 `wasmBinary: readFileSync(...)` 初始化，不走网络。
 - 纯读逻辑放 `src/shared/gamedb/`（输入 db 字节 + SQL 实例，输出 GameData），Electron 相关的文件定位放 main；vitest 与 main 复用同一读取器。
 
@@ -39,7 +39,7 @@
 ```sql
 PRAGMA user_version = 1;
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
--- keys: lexicon_version / lexicon_built_at / craft_version / craft_built_at / schema_note
+-- keys: modifier_version / modifier_built_at / craft_version / craft_built_at / schema_note
 
 -- ============ 词库域（官方 trade2 数据） ============
 CREATE TABLE stat_group (        -- 词缀属性组（分类级1）
@@ -80,10 +80,10 @@ CREATE TABLE currency (          -- 官方 static 通货主表
   image   TEXT
 ) WITHOUT ROWID;
 
-CREATE TABLE currency_alias (    -- 扩展表：英文名→三语（合并 lexicon 通货 + craft-data currencyNames + 手工补充）
+CREATE TABLE currency_alias (    -- 扩展表：英文名→三语（合并 modifier 通货 + craft-data currencyNames + 手工补充）
   name_en TEXT PRIMARY KEY,
   name_cn TEXT, name_tw TEXT,
-  source  TEXT NOT NULL          -- lexicon / craft-data / manual（冲突优先级 manual > craft-data > lexicon）
+  source  TEXT NOT NULL          -- modifier / craft-data / manual（冲突优先级 manual > craft-data > modifier）
 ) WITHOUT ROWID;
 
 CREATE TABLE filter (            -- 交易筛选器主表
@@ -189,34 +189,34 @@ CREATE TABLE craft_tag (
 
 ## 4. 管线改造
 
-- **build-lexicon**：删除现三路输出（assets/lexicon.json、resources/lexicon.json、旧 schema lexicon.db、terms.json 保留原逻辑不动）。改为：建/重建 `resources/game.db` 词库域表并写入；`currency_alias` 在此合并三来源（manual 优先级最高）。
+- **build-modifier**：删除现三路输出（assets/modifier.json、resources/modifier.json、旧 schema modifier.db、terms.json 保留原逻辑不动）。改为：建/重建 `resources/game.db` 词库域表并写入；`currency_alias` 在此合并三来源（manual 优先级最高）。
 - **build-craft**：打开 game.db，事务内清空并重写做装域表。**预翻译**：把 renderer 现有分桶版 `translateCraftText`（含 templateStartRegex/fillTemplate/stripLocal）移植为 `pipeline/lib/translate-stats.mjs`，模板源改为查 game.db `stat` 表；对全部 craft_mod/essence/socketable 的 text_en 产出 text_cn/text_tw（不可译=NULL）。`FAMILY_LABEL_OVERRIDE` 常量迁移至 build-craft，写入 `craft_family_label`。report.json 增加翻译覆盖率统计。
 - **check-data-consistency.mjs**：双副本 MD5 校验失去对象，改为 game.db 健康检查：表存在且行数>0、外键完好（PRAGMA foreign_key_check）、craft_mod 三语覆盖率阈值（cn 覆盖 ≥95%，低于即失败——当前实测运行时可译率高于此）。
-- npm scripts 不变（pipeline:lexicon / pipeline:craft / check:data）。执行顺序约定：lexicon 先于 craft（craft 预翻译依赖 stat 表）。
+- npm scripts 不变（pipeline:modifier / pipeline:craft / check:data）。执行顺序约定：modifier 先于 craft（craft 预翻译依赖 stat 表）。
 
 ## 5. 运行时改造
 
 ### 5.1 shared 读取器（新增 `src/shared/gamedb/`）
 
-- `types.ts`：`GameData = { lexicon: {...现 lexicon 六区块同形状}, craft: {...}, meta: {...} }`。lexicon 区块**保持现有紧凑行形状**（stats 行 `[id, group, en, tw, cn, tags]`、items 8 列行），从表数据重组——`searchStats`、`mods.ts`、`items.ts`、overlay 全部零改动。
+- `types.ts`：`GameData = { modifier: {...现 modifier 六区块同形状}, craft: {...}, meta: {...} }`。modifier 区块**保持现有紧凑行形状**（stats 行 `[id, group, en, tw, cn, tags]`、items 8 列行），从表数据重组——`searchStats`、`mods.ts`、`items.ts`、overlay 全部零改动。
 - `load.ts`：`loadGameData(db: SqlJsDatabase): GameData` 纯函数；craft 区块组装为 `CraftClass[]`（CraftMod 增加 `textCn/textTw` 字段）+ weights/exclusions/tags/familyLabels/currencyAlias 各 Map/Record。
 
 ### 5.2 main 进程
 
 - 新增 `src/main/gamedata/index.ts`：`ensureGameData()` memoize 单例；app 启动即触发（不阻塞窗口创建）；IPC `game:data` 返回 GameData（@shared/ipc 增加常量）。
-- overlay `loadLexStats()` 改为 `await ensureGameData()` 取 stats/leagues，删除 readFileSync。
+- overlay `loadModStats()` 改为 `await ensureGameData()` 取 stats/leagues，删除 readFileSync。
 
 ### 5.3 renderer
 
 - `main.tsx` 改引导序：`const data = await window.api.gameData(); initGameData(data); const { bootstrap } = await import('./bootstrap'); bootstrap()`——App 及其 import 链（store.ts 顶层 LATEST_LEAGUE 等）在数据就绪后才求值。
-- `lexicon/data.ts`：`export let lexicon` + `initLexicon(data)`；`itemRows` 同步改 init 内赋值（ESM live binding，消费方 import 语句零改动）。
-- `lexicon/craft.ts`：模块顶层派生（craftClasses/craftClassByCode/statById/curIdx…）全部移入 `initCraft(data)`；**删除 translateCraftText 及分桶索引**；`modText(m, lang)` 改签名为取 `m.textCn/m.textTw` 回退 en（改 CraftSimView 两处调用点）；`familyTitle` 改为 override 表（来自 db）→ statId 查表 → `mods[0].textCn/tw` 三级回退，纯查表零计算；`currencyName` 改查 db 来的 alias 表（craft.ts 里 EXTRA_CUR_MANUAL 常量与 `import { currencyNames } from '@shared/craft-data'` 删除，数据已在管线合并入库）。
+- `modifier/data.ts`：`export let modifier` + `initModifier(data)`；`itemRows` 同步改 init 内赋值（ESM live binding，消费方 import 语句零改动）。
+- `modifier/craft.ts`：模块顶层派生（craftClasses/craftClassByCode/statById/curIdx…）全部移入 `initCraft(data)`；**删除 translateCraftText 及分桶索引**；`modText(m, lang)` 改签名为取 `m.textCn/m.textTw` 回退 en（改 CraftSimView 两处调用点）；`familyTitle` 改为 override 表（来自 db）→ statId 查表 → `mods[0].textCn/tw` 三级回退，纯查表零计算；`currencyName` 改查 db 来的 alias 表（craft.ts 里 EXTRA_CUR_MANUAL 常量与 `import { currencyNames } from '@shared/craft-data'` 删除，数据已在管线合并入库）。
 - 删除 `src/renderer/src/assets/` 5 个 JSON 与相关 import。
 
 ### 5.4 打包与分发
 
 - `resources/game.db` + `resources/sql-wasm.wasm`（npm postinstall 或管线从 node_modules/sql.js/dist 拷贝，进 git 由管线产物管理策略与现 JSON 一致）。electron-builder.yml 无需改动。
-- 删除 `resources/lexicon.json`、`resources/craft.json`、旧 `resources/lexicon.db`。
+- 删除 `resources/modifier.json`、`resources/craft.json`、旧 `resources/modifier.db`。
 
 ## 6. 测试设计
 

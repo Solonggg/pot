@@ -4,17 +4,17 @@
  * author: wangjie
  */
 import { create } from 'zustand'
-import { lexicon } from './lexicon'
-import type { DisplayLang } from './lexicon/match'
+import { modifier } from './modifier'
+import type { DisplayLang } from './modifier/match'
 import { hasCjkText } from '@shared/trade'
 import type { SearchPayload, SearchResult, TradeError, TradeItem } from '@shared/trade'
 import type { FavoriteEntry } from '@shared/favorites'
 import type { AtlasStrategy } from '@shared/atlas'
-import type { LexiconOverride } from '@shared/lexicon'
+import type { ModifierOverride } from '@shared/modifier'
 import type { PatchEntry } from '@shared/patches'
 import type { AppSettings } from '@shared/auth'
 import type { HistoryEntry } from '@shared/history'
-import { buildItemQuery, tradeItemToParsed, type LexStatRow } from '@shared/parser/to-query'
+import { buildItemQuery, tradeItemToParsed, type ModStatRow } from '@shared/parser/to-query'
 
 export type ViewKey =
   | 'market'
@@ -29,12 +29,12 @@ export type ViewKey =
   | 'atlas'
   | 'regex'
   | 'patches'
-  | 'lexicon'
+  | 'modifier'
   | 'l10n'
   | 'fx'
   | 'settings'
 
-export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'lexicon', 'l10n', 'fx', 'settings']
+export const VIEW_KEYS: ViewKey[] = ['market', 'results', 'prices', 'history', 'favorites', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'modifier', 'l10n', 'fx', 'settings']
 
 /** 稳定序列化：递归按 key 排序，使字段顺序不同但内容相同的 payload 得到相同字符串（用于历史去重） */
 function stableStringify(value: unknown): string {
@@ -44,7 +44,7 @@ function stableStringify(value: unknown): string {
   return `{${Object.keys(obj).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`
 }
 
-const POE2_LEAGUES = lexicon.leagues.filter((l) => l.realm === 'poe2')
+const POE2_LEAGUES = modifier.leagues.filter((l) => l.realm === 'poe2')
 /** 最新赛季联盟：词库 leagues 中第一个 poe2 联盟即当前挑战赛季（默认查价 + 默认设置都用它） */
 export const LATEST_LEAGUE = POE2_LEAGUES[0]?.id ?? 'Standard'
 
@@ -67,7 +67,7 @@ interface AppState {
   tradeError: TradeError | null
   favorites: FavoriteEntry[]
   strategies: AtlasStrategy[]
-  overrides: LexiconOverride[]
+  overrides: ModifierOverride[]
   patches: PatchEntry[]
   patchesRefreshing: boolean
   /** 正在翻译的公告 threadId（null 表示无）；翻译失败信息 */
@@ -93,7 +93,7 @@ interface AppState {
   removeHistory: (id: string) => Promise<void>
   refreshPatches: () => Promise<void>
   translatePatch: (threadId: string) => Promise<void>
-  saveOverride: (entry: LexiconOverride) => Promise<void>
+  saveOverride: (entry: ModifierOverride) => Promise<void>
   removeOverride: (statId: string, textEn: string) => Promise<void>
   saveSettings: (next: AppSettings) => Promise<void>
 }
@@ -134,7 +134,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   init: () => {
     window.pot.favorites.list().then((favorites) => set({ favorites }))
     window.pot.atlas.list().then((strategies) => set({ strategies }))
-    window.pot.lexicon.listOverrides().then((overrides) => set({ overrides }))
+    window.pot.modifier.listOverrides().then((overrides) => set({ overrides }))
     window.pot.patches.list().then((patches) => set({ patches }))
     // 默认联盟：未设置过则回退最新赛季，并同步给查价页 league（重启后已存的默认联盟也生效）
     window.pot.settings.get().then((s) => {
@@ -162,7 +162,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   applyPrefill: (payload) => set({ prefill: { payload, nonce: Date.now() }, view: 'market' }),
 
   copyFavoriteToSearch: (item) => {
-    const q = buildItemQuery(tradeItemToParsed(item), lexicon.stats as unknown as LexStatRow[])
+    const q = buildItemQuery(tradeItemToParsed(item), modifier.stats as unknown as ModStatRow[])
     get().applyPrefill(q.payload)
   },
 
@@ -264,7 +264,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   saveOverride: async (entry) => {
-    await window.pot.lexicon.saveOverride(entry)
+    await window.pot.modifier.saveOverride(entry)
     set((s) => {
       const rest = s.overrides.filter((o) => !(o.statId === entry.statId && o.textEn === entry.textEn))
       return { overrides: [...rest, entry] }
@@ -272,7 +272,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   },
 
   removeOverride: async (statId, textEn) => {
-    await window.pot.lexicon.removeOverride(statId, textEn)
+    await window.pot.modifier.removeOverride(statId, textEn)
     set((s) => ({ overrides: s.overrides.filter((o) => !(o.statId === statId && o.textEn === textEn)) }))
   },
 

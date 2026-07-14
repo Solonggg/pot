@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ItemCard, timeAgo } from '../components/ItemCard'
 import { ResultRow } from './ResultsView'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 import type { FavoriteEntry } from '@shared/favorites'
 import { t } from '../i18n'
 

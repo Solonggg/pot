@@ -1,6 +1,6 @@
 /**
  * 通用分页控件：首页/上一页/页码信息/下一页/末页 + 页码跳转输入。
- * 从 LexiconView 抽出，供词库与物价等多列表复用；跳转输入自持内部态（回车确认，
+ * 从 ModifierWorkbenchView 抽出，供词库与物价等多列表复用；跳转输入自持内部态（回车确认，
  * 非纯数字忽略，钳到 [1, pageCount]，跳转后清空）。author: wangjie
  */
 import { useState } from 'react'

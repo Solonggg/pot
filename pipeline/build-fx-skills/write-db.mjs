@@ -2,7 +2,7 @@
  * 游戏内容详情 writer：技能特效 / 宝石 / 通货 / 暗金四表 → game.db。
  * 结构化键做列，嵌套 tooltip 对象（Line[] 等）序列化成 JSON 文本列（tt_*）。
  * 每个 writer 独立 DROP TABLE IF EXISTS + CREATE + 事务批量 INSERT，可重复运行、
- * 与 build-lexicon/build-craft 复用同一 resources/game.db（本管线在词库/做装域之后运行）。
+ * 与 build-modifier/build-craft 复用同一 resources/game.db（本管线在词库/做装域之后运行）。
  *
  * tt_* 列约定：存该语言 tooltip 对象的 JSON 文本
  *   - fx_gem_detail.tt_*  = GemTooltip { name, headTag?, lines }

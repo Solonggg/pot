@@ -1,6 +1,6 @@
 /**
  * 从 pipeline/build-craft/data/craft-currency 的 6 个 JSON 派生 currencyNames（管线侧 ESM 版）——
- * 供 writeLexiconDb 的 currency_alias craft-data 来源使用（构建期读源 JSON）。
+ * 供 writeModifierDb 的 currency_alias craft-data 来源使用（构建期读源 JSON）。
  * author: wangjie
  */
 import { readFileSync } from 'node:fs'

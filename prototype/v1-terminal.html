@@ -239,7 +239,7 @@
     .patch-reader p, .patch-reader li { color: var(--fg-2); line-height: 1.7; }
     .patch-reader ul { padding-left: 20px; }
 
-    .lexicon-layout { min-height: calc(100% - 58px); padding: 12px; }
+    .modifier-layout { min-height: calc(100% - 58px); padding: 12px; }
     .coverage-strip { display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); border: 1px solid var(--border); background: var(--surface); }
     .coverage-cell { min-height: 58px; padding: 9px 12px; border-right: 1px solid var(--border); display: grid; align-content: center; gap: 3px; }
     .coverage-cell:last-child { border-right: 0; }
@@ -247,12 +247,12 @@
     .coverage-cell strong { font: 600 var(--text-lg) var(--font-mono); }
     .coverage-cell .good { color: var(--success); }
     .coverage-cell .warn { color: var(--warn); }
-    .lexicon-tabs { margin-top: 10px; display: flex; border-bottom: 1px solid var(--border); }
-    .lexicon-tabs button { min-height: 34px; border: 0; border-right: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 0 14px; }
-    .lexicon-tabs button.active { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
-    .lexicon-note { margin-left: auto; align-self: center; color: var(--muted); font-size: var(--text-xs); }
-    .lexicon-table { border: 1px solid var(--border); border-top: 0; }
-    .lexicon-table input { min-width: 220px; }
+    .modifier-tabs { margin-top: 10px; display: flex; border-bottom: 1px solid var(--border); }
+    .modifier-tabs button { min-height: 34px; border: 0; border-right: 1px solid var(--border); background: var(--surface); color: var(--muted); padding: 0 14px; }
+    .modifier-tabs button.active { color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+    .modifier-note { margin-left: auto; align-self: center; color: var(--muted); font-size: var(--text-xs); }
+    .modifier-table { border: 1px solid var(--border); border-top: 0; }
+    .modifier-table input { min-width: 220px; }
     .stable-id { color: var(--meta); font: 10px var(--font-mono); }
     .source-en { color: var(--fg); font-family: var(--font-mono); }
     .preview-cn { color: var(--fg-2); }
@@ -332,8 +332,8 @@
         <button class="nav-button" data-nav="patches" onclick="switchView('patches')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg><span data-i18n="patches">官方补丁</span><span class="nav-count">3</span>
         </button>
-        <button class="nav-button" data-nav="lexicon" onclick="switchView('lexicon')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4zM20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg><span data-i18n="lexicon">词库工作台</span><span class="nav-count">2491</span>
+        <button class="nav-button" data-nav="modifier" onclick="switchView('modifier')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4zM20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z"/></svg><span data-i18n="modifier">词库工作台</span><span class="nav-count">2491</span>
         </button>
         <button class="nav-button" data-nav="settings" onclick="switchView('settings')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"/></svg><span data-i18n="settings">账号与设置</span>
@@ -479,12 +479,12 @@
         </div>
       </section>
 
-      <section class="view" data-view="lexicon">
-        <div class="view-head"><div><h1 class="view-title" data-i18n="lexicon">词库工作台</h1><div class="view-subtitle">本地多语言词缀库，你的校准不会因应用更新丢失</div></div><button class="btn" onclick="showToast('已检查本地词库：当前为最新版本')">检查更新</button></div>
-        <div class="lexicon-layout">
+      <section class="view" data-view="modifier">
+        <div class="view-head"><div><h1 class="view-title" data-i18n="modifier">词库工作台</h1><div class="view-subtitle">本地多语言词缀库，你的校准不会因应用更新丢失</div></div><button class="btn" onclick="showToast('已检查本地词库：当前为最新版本')">检查更新</button></div>
+        <div class="modifier-layout">
           <div class="coverage-strip"><div class="coverage-cell"><span>内置词库版本</span><strong>poe2-2026.06.1</strong></div><div class="coverage-cell"><span>English</span><strong class="good">8,034 条</strong></div><div class="coverage-cell"><span>繁中覆盖率</span><strong class="warn">69.0%</strong></div><div class="coverage-cell"><span>简中（繁中直译）</span><strong class="warn">69.0%</strong></div><div class="coverage-cell"><span>缺失繁中</span><strong>2,491</strong></div></div>
-          <div class="lexicon-tabs"><button class="active" onclick="filterLexicon(this,'missing')">缺失 2,491</button><button onclick="filterLexicon(this,'calibrated')">已校准 37</button><button onclick="filterLexicon(this,'conflict')">冲突 3</button><span class="lexicon-note">内置词库只读，你的校准不会被应用升级覆盖</span></div>
-          <div class="lexicon-table"><table>
+          <div class="modifier-tabs"><button class="active" onclick="filterModifier(this,'missing')">缺失 2,491</button><button onclick="filterModifier(this,'calibrated')">已校准 37</button><button onclick="filterModifier(this,'conflict')">冲突 3</button><span class="modifier-note">内置词库只读，你的校准不会被应用升级覆盖</span></div>
+          <div class="modifier-table"><table>
             <thead><tr><th style="width:16%">稳定词条 ID</th><th style="width:26%">英文原文</th><th style="width:24%">繁中手工输入</th><th>简中预览</th><th style="width:11%">保存状态</th></tr></thead>
             <tbody>
               <tr data-lex="missing"><td><span class="stable-id">explicit.stat_40211</span></td><td><span class="source-en">Gain #% of Damage as Extra Cold Damage</span></td><td><input class="input calibration" placeholder="输入繁中译文" oninput="markEdited(this)"></td><td><span class="preview-cn">获得等同于伤害 #% 的额外冰霜伤害</span></td><td><button class="btn small" onclick="saveCalibration(this)">保存</button><div class="save-state">未校准</div></td></tr>
@@ -522,11 +522,11 @@
   </div>
 
   <script>
-    const viewTitles = { market: '市场搜索', results: '搜索结果', patches: '官方补丁', lexicon: '词库工作台', settings: '账号与设置' };
+    const viewTitles = { market: '市场搜索', results: '搜索结果', patches: '官方补丁', modifier: '词库工作台', settings: '账号与设置' };
     const translations = {
-      'zh-CN': { market: '市场搜索', results: '搜索结果', patches: '官方补丁', lexicon: '词库工作台', settings: '账号与设置', physical: '增加物理伤害', added: '附加物理伤害', speed: '总计攻击速度', resistance: '总计元素抗性' },
-      'zh-TW': { market: '市集搜尋', results: '搜尋結果', patches: '官方更新', lexicon: '詞庫工作台', settings: '帳號與設定', physical: '增加物理傷害', added: '附加物理傷害', speed: '總計攻擊速度', resistance: '總計元素抗性' },
-      en: { market: 'Market Search', results: 'Search Results', patches: 'Official Patches', lexicon: 'Lexicon Workbench', settings: 'Account & Settings', physical: 'Increased Physical Damage', added: 'Added Physical Damage', speed: 'Total Attack Speed', resistance: 'Total Elemental Resistance' }
+      'zh-CN': { market: '市场搜索', results: '搜索结果', patches: '官方补丁', modifier: '词库工作台', settings: '账号与设置', physical: '增加物理伤害', added: '附加物理伤害', speed: '总计攻击速度', resistance: '总计元素抗性' },
+      'zh-TW': { market: '市集搜尋', results: '搜尋結果', patches: '官方更新', modifier: '詞庫工作台', settings: '帳號與設定', physical: '增加物理傷害', added: '附加物理傷害', speed: '總計攻擊速度', resistance: '總計元素抗性' },
+      en: { market: 'Market Search', results: 'Search Results', patches: 'Official Patches', modifier: 'Modifier Workbench', settings: 'Account & Settings', physical: 'Increased Physical Damage', added: 'Added Physical Damage', speed: 'Total Attack Speed', resistance: 'Total Elemental Resistance' }
     };
     let currentLanguage = 'zh-CN';
     let toastTimer;
@@ -642,8 +642,8 @@
       document.getElementById('patch-article').innerHTML = `<span class="patch-version">PATH OF EXILE 2 · ${patch.version}</span><h2>${patch.title}</h2><div class="patch-meta">发布日期 ${patch.date}</div><h3>${patch.section}</h3><ul>${patch.points.map((point) => `<li>${point}</li>`).join('')}</ul><button class="btn" onclick="showToast('原型中不打开外部链接')">查看官方原文</button>`;
     }
 
-    function filterLexicon(button, filter) {
-      document.querySelectorAll('.lexicon-tabs button').forEach((item) => item.classList.remove('active'));
+    function filterModifier(button, filter) {
+      document.querySelectorAll('.modifier-tabs button').forEach((item) => item.classList.remove('active'));
       button.classList.add('active');
       document.querySelectorAll('[data-lex]').forEach((row) => { row.hidden = row.dataset.lex !== filter; });
     }

@@ -5,7 +5,7 @@ import { registerTradeIpc } from './trade'
 import { registerFavoritesIpc } from './favorites'
 import { registerAtlasIpc } from './atlas'
 import { registerRegexPresetsIpc } from './regex-presets'
-import { registerLexiconIpc } from './lexicon'
+import { registerModifierIpc } from './modifier'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
 import { registerSettingsIpc } from './settings'
@@ -96,7 +96,7 @@ app.whenReady().then(() => {
   registerFavoritesIpc()
   registerAtlasIpc()
   registerRegexPresetsIpc()
-  registerLexiconIpc()
+  registerModifierIpc()
   registerPatchesIpc()
   registerPricesIpc()
   // 保存设置后重新调度物价同步：关闭自动同步即停 tick，重新开启即恢复（无需重启）

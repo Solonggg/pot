@@ -1,41 +1,41 @@
 /**
  * GameData 内存结构：sql.js 读 game.db 组装的运行时数据（词库域 + 做装域）。
- * 词库六区块保持旧 lexicon.json 紧凑行形状（stats/items 紧凑行、statGroups/filters/currencies/leagues 对象），
+ * 词库六区块保持旧 modifier.json 紧凑行形状（stats/items 紧凑行、statGroups/filters/currencies/leagues 对象），
  * 消费方（searchStats / mods.ts / items.ts / overlay）零改动。
  * craft 区块为 CraftClass[]（CraftMod 增 textCn/textTw）+ 社区数据 Map/Record。
  * author: wangjie
  */
-import type { LexStatRow } from '../lexicon'
+import type { ModStatRow } from '../modifier'
 import type { AtlasStrategyData } from '../atlas'
 
-/** 词库区块类型（与旧 lexicon.json 各段等价） */
-export interface LexFilterOption {
+/** 词库区块类型（与旧 modifier.json 各段等价） */
+export interface ModFilterOption {
   id: string
   en: string
   tw: string | null
   cn: string | null
 }
-export interface LexFilterDef {
+export interface ModFilterDef {
   group: string
   id: string
   en: string | null
   tw: string | null
   cn: string | null
-  options: LexFilterOption[] | null
+  options: ModFilterOption[] | null
 }
-export interface LexCurrencyDef {
+export interface ModCurrencyDef {
   id: string
   en: string
   tw: string | null
   cn: string | null
   image: string | null
 }
-export interface LexLeagueDef {
+export interface ModLeagueDef {
   id: string
   realm: string
   text: string
 }
-export interface LexStatGroupDef {
+export interface ModStatGroupDef {
   id: string
   en: string
   tw: string | null
@@ -43,18 +43,18 @@ export interface LexStatGroupDef {
 }
 
 /** items 紧凑行：[category, typeEn, nameEn, typeTw, typeCn, nameTw, nameCn, unique] */
-export type LexItemRow = (string | number | null)[]
+export type ModItemRow = (string | number | null)[]
 
-/** 词库区块（旧 lexicon 对象同形状） */
-export interface LexiconData {
+/** 词库区块（旧 modifier 对象同形状） */
+export interface ModifierData {
   version: string
-  statGroups: LexStatGroupDef[]
+  statGroups: ModStatGroupDef[]
   /** [id, group, en, tw, cn, tags] */
-  stats: LexStatRow[]
-  filters: LexFilterDef[]
-  currencies: LexCurrencyDef[]
-  items: LexItemRow[]
-  leagues: LexLeagueDef[]
+  stats: ModStatRow[]
+  filters: ModFilterDef[]
+  currencies: ModCurrencyDef[]
+  items: ModItemRow[]
+  leagues: ModLeagueDef[]
 }
 
 /** 做装词缀（含构建期预翻译 textCn/textTw） */
@@ -69,7 +69,7 @@ export interface CraftMod {
   /** 构建期预翻译，不可译=null 运行时回退 en */
   textCn: string | null
   textTw: string | null
-  /** 关联 lexicon stat id，无匹配为 null */
+  /** 关联 modifier stat id，无匹配为 null */
   statId: string | null
 }
 
@@ -109,7 +109,7 @@ export interface CraftClass {
 
 /** 家族标题人工覆盖（family → cn/tw） */
 export type CraftFamilyLabels = Record<string, { cn: string; tw: string }>
-/** 通货英文名 → 三语（合并 lexicon/craft-data/manual） */
+/** 通货英文名 → 三语（合并 modifier/craft-data/manual） */
 export type CraftCurrencyAlias = Record<string, { cn: string | null; tw: string | null }>
 /** 通货英文名 → 游戏内表述三语（poe2db/poe2wiki tooltip 原文，来自 currency_effect 表） */
 export type CraftCurrencyEffects = Record<string, { en: string | null; cn: string | null; tw: string | null }>
@@ -166,7 +166,7 @@ export interface CraftData {
 
 /** 运行时全量游戏数据（main 组装、IPC 传给 renderer） */
 export interface GameData {
-  lexicon: LexiconData
+  modifier: ModifierData
   craft: CraftData
   /** 做装通货机制参数（game.db craft_currency 表）；renderer/worker 注入 craft-solver */
   craftCurrencies: CraftCurrencyRow[]

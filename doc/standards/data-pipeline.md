@@ -10,7 +10,7 @@
 
 **JSON 白名单**（非内容数据，可留 JSON）：
 
-- `resources/terms.json`——翻译术语覆盖表（build-lexicon 消费）。
+- `resources/terms.json`——翻译术语覆盖表（build-modifier 消费）。
 - `resources/patches.json`——补丁公告缓存。
 - `resources/fx-assets/ui/manifest.json`——UI 切片素材清单。
 - `resources/dat-schema-slim.json`——datc64 解析 schema（l10n/gamefiles 用）。
@@ -19,7 +19,7 @@
 
 ## 2. game.db 表清单（Schema v3）
 
-sql.js 读侧组装为 `GameData`（`src/shared/gamedb/types.ts`：词库域 `LexiconData` + 做装域 `CraftData` + 异界 `AtlasStrategyData` + meta）。三语列惯例 `*_en`（必填）/ `*_cn` / `*_tw`（可空，运行时回退 en）。
+sql.js 读侧组装为 `GameData`（`src/shared/gamedb/types.ts`：词库域 `ModifierData` + 做装域 `CraftData` + 异界 `AtlasStrategyData` + meta）。三语列惯例 `*_en`（必填）/ `*_cn` / `*_tw`（可空，运行时回退 en）。
 
 | 表 | 行量级 | 职责 / 关键列 |
 |---|---|---|
@@ -29,7 +29,7 @@ sql.js 读侧组装为 `GameData`（`src/shared/gamedb/types.ts`：词库域 `Le
 | `stat_tag` | 5467 | 词缀 tag（hash→tag） |
 | `item` | 3815 | 物品基底（category/is_unique/type_*/name_*） |
 | `currency` | 748 | 通货（id/sort/name_*/image 官方图标相对路径） |
-| `currency_alias` | 808 | 通货英文名→三语（lexicon/craft-data/manual 合并） |
+| `currency_alias` | 808 | 通货英文名→三语（modifier/craft-data/manual 合并） |
 | `currency_effect` | 181 | 通货英文名→游戏内表述三语（poe2db/wiki 原文） |
 | `currency_detail` | 661 | 通货 tooltip 三语正文（tt_* JSON + stack_max），覆盖 poe2scout 非宝石全部子分类 |
 | `filter` | 56 | 官方结构化筛选字段（group_id/id/sort/name_*） |
@@ -54,7 +54,7 @@ sql.js 读侧组装为 `GameData`（`src/shared/gamedb/types.ts`：词库域 `Le
 
 | 管线 | 命令 | 职责 |
 |---|---|---|
-| build-lexicon | `npm run pipeline:lexicon` | 官方 trade2 数据（en + zh-TW）→ 合并 → OpenCC 简中 → game.db 词库域（stat_*/item/currency*/filter*/league） |
+| build-modifier | `npm run pipeline:modifier` | 官方 trade2 数据（en + zh-TW）→ 合并 → OpenCC 简中 → game.db 词库域（stat_*/item/currency*/filter*/league） |
 | build-craft | `npm run pipeline:craft` | poe2db 抓做装词缀 + 社区权重/互斥/tag → game.db 做装域（craft_*）。见 §4 |
 | build-atlas-strategies | `npm run pipeline:atlas` | poe2db 双语抓 8 类石板/圣物词缀 + `recommend.mjs` 推荐配置合并 → atlas_payload |
 | build-fx-skills | `node pipeline/build-fx-skills/index.mjs` | poe2db 三语宝石库 + sidecar 目录匹配 → fx_skill/fx_gem_detail/currency_detail/unique_detail + `resources/fx-assets/`（技能图标/悬浮图/UI 切片）|

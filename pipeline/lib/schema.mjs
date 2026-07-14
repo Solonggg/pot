@@ -1,14 +1,14 @@
 /**
  * game.db 单库 Schema v3（词缀 stat 归属布尔字段化 · 设计 §9）
  * 词库域 + 做装域全部表、索引、CHECK、WITHOUT ROWID、PRAGMA user_version=3。
- * build-lexicon 首次建库时执行 SCHEMA_SQL（含词库域）；build-craft 复用同库写做装域。
+ * build-modifier 首次建库时执行 SCHEMA_SQL（含词库域）；build-craft 复用同库写做装域。
  *
  * v2→v3：前缀归属不再按行存（旧 stat_group_map 8054 行删除），改为 stat_base 上的
  * 10 个 in_<prefix> 布尔列。同一 (hash,text_en,translated) 词缀被多前缀归属时合并为一行，
  * 命中的前缀各置对应 in_* = 1。三语文本仍按核心 hash 只存一份（4959 行）；
  * stat_tag 挂 hash（跨前缀一致已实证）。craft_mod.stat_id 等保持完整前缀 id 软引用不变。
  *
- * 运行时 lexicon.stats 重建：固定块序 [pseudo,explicit,implicit,fractured,crafted,enchant,
+ * 运行时 modifier.stats 重建：固定块序 [pseudo,explicit,implicit,fractured,crafted,enchant,
  * rune,desecrated,sanctum,skill] 逐前缀 WHERE in_<prefix>=1 ORDER BY sort，id=前缀.hash，
  * 组 label 经 rune→augment 映射（其余恒等）。7 个策展序组（implicit/fractured/crafted/
  * enchant/rune/desecrated/sanctum）组内排列由官方策展序变为首次出现序（sort）——
@@ -19,7 +19,7 @@
  * author: wangjie
  */
 
-// 库头（PRAGMA + 跨域共享 meta 表）。运行时 lexicon 域重建不触 meta（做装/异界域共用）。
+// 库头（PRAGMA + 跨域共享 meta 表）。运行时 modifier 域重建不触 meta（做装/异界域共用）。
 const HEAD_DDL = `
 PRAGMA user_version = 3;
 
@@ -28,10 +28,10 @@ CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 
 /**
  * 词库域 DDL（官方 trade2 数据 11 张表，不含共享 meta）。
- * 单独导出供运行时应用内同步（datasync lexicon 域）先 DROP 再重建这些表用——
+ * 单独导出供运行时应用内同步（datasync modifier 域）先 DROP 再重建这些表用——
  * 与 SCHEMA_SQL 同一字符串来源，零漂移。
  */
-export const LEXICON_DDL = `
+export const MODIFIER_DDL = `
 -- ============ 词库域（官方 trade2 数据） ============
 CREATE TABLE stat_group (
   id      TEXT PRIMARY KEY,
@@ -205,20 +205,20 @@ CREATE TABLE craft_tag (
 `
 
 /**
- * 单库 Schema v3 全量 DDL（库头 + 词库域 + 做装域）。build-lexicon 首建库执行；
- * 由 HEAD_DDL + LEXICON_DDL + CRAFT_DDL 拼接，与拆分前逐字符一致（零漂移）。
+ * 单库 Schema v3 全量 DDL（库头 + 词库域 + 做装域）。build-modifier 首建库执行；
+ * 由 HEAD_DDL + MODIFIER_DDL + CRAFT_DDL 拼接，与拆分前逐字符一致（零漂移）。
  */
-export const SCHEMA_SQL = HEAD_DDL + LEXICON_DDL + CRAFT_DDL
+export const SCHEMA_SQL = HEAD_DDL + MODIFIER_DDL + CRAFT_DDL
 
 /** 词库域表名（运行时同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。 */
-export const LEXICON_TABLES = [
+export const MODIFIER_TABLES = [
   'filter_option', 'filter', 'stat_tag', 'stat_base', 'stat_group',
   'item', 'currency', 'currency_alias', 'currency_effect', 'league'
 ]
 
 /**
  * stat 前缀固定块序（官方 stats 数组连续块顺序，已实证 sort 区间互不交叠）。
- * 前缀 → 组 label 映射除 rune→augment 外恒等。v3 重建 lexicon.stats 与管线 en→id/模板
+ * 前缀 → 组 label 映射除 rune→augment 外恒等。v3 重建 modifier.stats 与管线 en→id/模板
  * 关联流均按此块序逐前缀 WHERE in_<prefix>=1 ORDER BY sort 拼接，三方一致。
  */
 export const STAT_PREFIX_ORDER = [

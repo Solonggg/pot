@@ -1,8 +1,8 @@
-import { currencyDisplay, itemRows } from '../lexicon'
-import { displayItemName, displayItemType } from '../lexicon/items'
+import { currencyDisplay, itemRows } from '../modifier'
+import { displayItemName, displayItemType } from '../modifier/items'
 import { ItemCard, timeAgo } from '../components/ItemCard'
 import { iconSrc } from '../lib/icon'
-import type { DisplayLang } from '../lexicon/match'
+import type { DisplayLang } from '../modifier/match'
 import type { SearchResult, TradeError, TradeItem } from '@shared/trade'
 import { t } from '../i18n'
 

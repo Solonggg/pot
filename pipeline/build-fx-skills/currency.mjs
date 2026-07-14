@@ -35,7 +35,7 @@ export async function buildCurrencyDetails({ log = console.log, db } = {}) {
   const ownDb = !db
   if (ownDb) {
     if (!existsSync(GAME_DB)) {
-      throw new Error(`找不到 ${GAME_DB}；请先运行 pipeline:lexicon 建库`)
+      throw new Error(`找不到 ${GAME_DB}；请先运行 pipeline:modifier 建库`)
     }
     db = new DatabaseSync(GAME_DB)
   }

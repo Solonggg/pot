@@ -16,7 +16,7 @@
     "dist:mac": "npm run check:data && electron-vite build && electron-builder --mac --dir",
     "dist:win": "npm run check:data && electron-vite build && electron-builder --win --x64 --dir && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/apply-win-icon.ps1",
     "dist": "npm run check:data && electron-vite build && electron-builder --mac --win",
-    "pipeline:lexicon": "node pipeline/build-lexicon/index.mjs",
+    "pipeline:modifier": "node pipeline/build-modifier/index.mjs",
     "pipeline:craft": "node pipeline/build-craft/index.mjs",
     "pipeline:craft-currency": "node pipeline/build-craft/write-currency.mjs",
     "pipeline:atlas": "node pipeline/build-atlas-strategies/index.mjs",

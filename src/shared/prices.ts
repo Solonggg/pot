@@ -4,7 +4,7 @@
  * author: wangjie
  */
 
-import type { DisplayLang } from './lexicon'
+import type { DisplayLang } from './modifier'
 
 export type PriceKind = 'currency' | 'unique'
 
