@@ -522,6 +522,12 @@ const cn: Record<string, string> = {
   'craftsim.weightNote': '概率与花费为估算：PoE2 官方未公开词缀权重，数值仅供相对参考',
   'craftsim.compute': '计算最优方案',
   'craftsim.computingCancel': '模拟计算中…点击取消',
+  'craftsim.disableTitle': '禁用通货/预兆',
+  'craftsim.disableCount': '已禁 {n}',
+  'craftsim.disableClear': '全部启用',
+  'craftsim.priceOff': '未获取物价，按操作次数优化',
+  'craftsim.priceOn': '成本按实时物价（崇高石）估算',
+  'craftsim.pricePartial': '成本按实时物价估算（{n} 项通货缺价，按 1 崇高石兜底）',
 
   // —— 异界策略 AtlasStrategyView ——
   'atlas.untitled': '未命名策略',

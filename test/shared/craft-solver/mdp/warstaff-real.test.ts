@@ -182,3 +182,51 @@ describe('MDP Warstaff 82 级 6T1 极限用例', () => {
     expect(Number.isFinite(plan.expectedTotal)).toBe(true)
   })
 })
+
+// 真实量级价格表：主要通货给近似真实价，跨 4 个数量级（蜕变 0.01 ~ Perfect 300 ~ 发丝 1500 崇高石）。
+// 两阶段 warm-start（solve.ts）必须让此规模在合理时限内收敛（历史无 warm-start 曾达 24min）。
+const REAL_PRICES: Record<string, number> = {
+  'Orb of Transmutation': 0.01, 'Orb of Augmentation': 0.05, 'Regal Orb': 0.3, 'Orb of Alchemy': 0.2,
+  'Exalted Orb': 1, 'Greater Exalted Orb': 15, 'Perfect Exalted Orb': 300,
+  'Chaos Orb': 0.5, 'Greater Chaos Orb': 8, 'Perfect Chaos Orb': 120,
+  'Orb of Annulment': 3, 'Fracturing Orb': 25, "Hinekora's Lock": 1500,
+  "Serle's Triumph": 40, "Astrid's Creativity": 40,
+  'Omen of Sinistral Exaltation': 20, 'Omen of Dextral Exaltation': 20, 'Omen of Greater Exaltation': 120,
+  'Omen of Homogenising Exaltation': 200, 'Omen of Sinistral Erasure': 10, 'Omen of Dextral Erasure': 10,
+  'Omen of Whittling': 60, 'Omen of Sinistral Annulment': 15, 'Omen of Dextral Annulment': 15,
+  'Omen of Greater Annulment': 80, 'Omen of Sinistral Coronation': 12, 'Omen of Dextral Coronation': 12,
+  'Omen of Homogenising Coronation': 150, 'Omen of Sinistral Alchemy': 8, 'Omen of Dextral Alchemy': 8,
+  'Omen of Sinistral Necromancy': 30, 'Omen of Dextral Necromancy': 30, 'Omen of Abyssal Echoes': 90,
+  'Omen of Sinistral Crystallisation': 25, 'Omen of Dextral Crystallisation': 25,
+  'Omen of the Sovereign': 200, 'Omen of the Liege': 500, 'Omen of the Blackblooded': 300,
+}
+// 类目化兜底：精髓 ~2、遗骨 ~0.5、其余按 1 崇高石（缺价兜底），确保跨数量级真实价
+const realPriceFor = (name: string): number => {
+  if (name in REAL_PRICES) return REAL_PRICES[name]
+  if (name.includes('Essence')) return 2
+  if (/(Jawbone|Rib|Collarbone|Cranium|Vertebrae|Finger)/.test(name)) return 0.5
+  return 1
+}
+const solveReal = (state: CraftItemState, caseTargets: TargetAffixSpec[]) => solveMdp(
+  { state, targets: caseTargets, pools },
+  { costOf: (a) => mdpCostItems(a, caseTargets, pools, 'Warstaff').reduce((s, it) => s + it.count * realPriceFor(it.currency), 0), homogenisingOk: true },
+)
+
+describe('MDP Warstaff 82 级 6T1 真实量级价格性能用例', () => {
+  it('真实价格表(跨 4 数量级)下 6T1 可解、收敛，warm-start 时限内完成', () => {
+    const t0 = Date.now()
+    const sol = solveReal(blankState, targets)
+    const ms = Date.now() - t0
+    // 实测(本机 2026-07): evalMs≈50s、states≈16.4k、V0≈166627 崇高石；断言给宽松上限 180s
+    console.log(`[warstaff-real-price] evalMs=${ms} states=${sol.states} V0=${(sol.value.get(sol.startSig) ?? Infinity).toFixed(2)}`)
+    expect(sol.truncated).toBe(false)
+    expect(sol.converged).toBe(true)
+    expect(sol.solvable).toBe(true)
+    const plan = extractPlan(sol)
+    expect(plan.solvable).toBe(true)
+    expect(plan.steps.length).toBeGreaterThan(0)
+    expect(Number.isFinite(plan.expectedTotal)).toBe(true)
+    expect(plan.expectedTotal).toBeGreaterThan(0)
+    expect(ms).toBeLessThan(180000)
+  }, 200000)
+})

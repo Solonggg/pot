@@ -580,3 +580,31 @@
   min-width: 0; max-width: 220px; padding: 5px 8px; font-size: 11px; line-height: 1.4;
   color: var(--fg-2); white-space: nowrap; pointer-events: none; }
 .cs2-hint:hover .cs2-hint-tip { display: block; }
+
+/* ===== 成本口径提示（有无实时物价）===== */
+.cs2-pricenote { font-size: 10px; color: var(--faint); margin: 2px 0 8px; line-height: 1.45; }
+
+/* ===== 禁用通货/预兆 折叠区（右列控制栏）===== */
+.cs2-disable-head {
+  width: 100%; display: flex; align-items: center; gap: 7px; padding: 4px 2px;
+  border: none; background: transparent; color: var(--fg-2); font-size: 12px; font-weight: 600;
+  cursor: pointer; text-align: left;
+}
+.cs2-disable-head:hover { color: var(--fg); }
+.cs2-disable-caret { color: var(--gold-dim); font-size: 10px; width: 10px; }
+.cs2-disable-title { flex: 1 1 auto; }
+.cs2-disable-count { font-size: 10px; font-weight: 500; color: var(--gold-bright); }
+.cs2-disable-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; margin-top: 8px; }
+.cs2-disable-item {
+  display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted);
+  cursor: pointer; line-height: 1.3;
+}
+.cs2-disable-item:hover { color: var(--fg-2); }
+.cs2-disable-item.on { color: var(--gold-bright); }
+.cs2-disable-item input { accent-color: var(--gold); width: 12px; height: 12px; flex: none; cursor: pointer; }
+.cs2-disable-clear {
+  grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 2px 8px;
+  border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24);
+  color: var(--fg-2); font-size: 10px; cursor: pointer;
+}
+.cs2-disable-clear:hover { border-color: var(--gold-line); color: var(--fg); }

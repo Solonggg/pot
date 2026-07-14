@@ -520,6 +520,12 @@ const en: Record<string, string> = {
   'craftsim.weightNote': 'Odds & cost are estimates — PoE2 mod weights are not public; values are relative only',
   'craftsim.compute': 'Compute plans',
   'craftsim.computingCancel': 'Simulating… click to cancel',
+  'craftsim.disableTitle': 'Disable currency / omens',
+  'craftsim.disableCount': '{n} off',
+  'craftsim.disableClear': 'Enable all',
+  'craftsim.priceOff': 'No live prices — optimised by action count',
+  'craftsim.priceOn': 'Cost estimated from live prices (Exalted)',
+  'craftsim.pricePartial': 'Cost from live prices ({n} currencies unpriced, fell back to 1 Exalted)',
 
   // —— Atlas Strategy AtlasStrategyView ——
   'atlas.untitled': 'Untitled strategy',

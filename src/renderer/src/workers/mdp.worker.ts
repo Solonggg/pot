@@ -1,30 +1,44 @@
 /**
  * MDP 求解 Web Worker：solveMdp 状态爆炸时耗时数秒到数十秒，放独立线程避免冻结渲染主线程。
  * extractTopPlans 依赖 action 引用相等（plan.ts 里 a.action === action），必须与求解同线程执行，只回传纯数据 tops。
- * 不传 costOf：单位成本模式(unitCostOf)——目标是最小化期望操作次数，即「按成功概率优先」(几何重试期望次数 = 1/p)；
- * 价值估算的真实通货计价能力保留在 solveMdp(opts.costOf)，后续重启接线即恢复。
+ * 价格接线：Request 带 prices（通货英文名→崇高石计价）时构建 costOf（mdpCostItems × 单价，缺价兜底 1），
+ * 求解按崇高石期望成本最优、tops.expectedTotal 即期望成本；不带 prices 则退回单位成本模式（最小化期望操作次数）。
+ * disabled（通货/预兆英文名清单）透传 solveMdp 剔除对应动作。缺价通货名随响应回传 missingPrices 供 UI 提示。
  * author: wangjie
  */
 import {
-  solveMdp, extractTopPlans,
-  type CraftItemState, type CraftRoutePools, type MdpPlan, type TargetAffixSpec
+  solveMdp, extractTopPlans, mdpCostItems,
+  type CraftItemState, type CraftRoutePools, type MdpAction, type MdpPlan, type TargetAffixSpec
 } from '@shared/craft-solver'
 
 export interface MdpWorkerRequest {
   state: CraftItemState
   targets: TargetAffixSpec[]
   pools: CraftRoutePools
+  /** 通货英文名→崇高石计价；有则求解按真实成本最优，无则单位成本 */
+  prices?: Record<string, number>
+  /** 禁用的通货/预兆英文名清单 */
+  disabled?: string[]
 }
 
-export type MdpWorkerResponse = { tops: MdpPlan[] } | { error: string }
+export type MdpWorkerResponse = { tops: MdpPlan[]; missingPrices: string[] } | { error: string }
 
 self.onmessage = (ev: MessageEvent<MdpWorkerRequest>): void => {
-  const { state, targets, pools } = ev.data
+  const { state, targets, pools, prices, disabled } = ev.data
   try {
+    // 缺价通货收集（求解全程只在 costOf 命中的动作上累积；缺价按 1 ex 兜底）
+    const missing = new Set<string>()
+    const costOf = prices
+      ? (a: MdpAction): number => mdpCostItems(a, targets, pools, state.baseCode).reduce((s, it) => {
+          const p = prices[it.currency]
+          if (p == null) missing.add(it.currency)
+          return s + it.count * (p ?? 1)
+        }, 0)
+      : undefined
     // 同化预兆 0.5 起不限基底(poe2db:"add a Modifier of the same type as an existing Modifier",无戒指限制)
-    const sol = solveMdp({ state, targets, pools }, { homogenisingOk: true })
+    const sol = solveMdp({ state, targets, pools }, { homogenisingOk: true, costOf, disabled })
     const tops = sol.solvable ? extractTopPlans(sol, 3) : []
-    self.postMessage({ tops } satisfies MdpWorkerResponse)
+    self.postMessage({ tops, missingPrices: [...missing] } satisfies MdpWorkerResponse)
   } catch (e) {
     self.postMessage({ error: String(e) } satisfies MdpWorkerResponse)
   }

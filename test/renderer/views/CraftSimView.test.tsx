@@ -9,7 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
 import { CraftSimView, CurrencyChip } from '@/views/CraftSimView'
 import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
-import { solveMdp, extractTopPlans } from '@shared/craft-solver'
+import { solveMdp, extractTopPlans, mdpCostItems } from '@shared/craft-solver'
 import { essenceModsFor, weightsBaseFor, variantsFor, variantShortLabel, groupStripsBasePrefix } from '@/lexicon/craft'
 import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
 import { initRenderer } from '../../helpers/game-data'
@@ -20,15 +20,23 @@ beforeAll(async () => {
 
 Element.prototype.scrollIntoView = vi.fn()
 // jsdom 无 Worker:stub 成同步跑真实求解逻辑(与 mdp.worker.ts 一致)、异步回消息的假 Worker
-// 单位成本模式(无 costOf)：期望操作次数最小化 = 按成功概率优先，与 worker 一致
+// 有 prices 则按崇高石成本(costOf)求解并收集缺价，无则单位成本(期望操作次数)；disabled 透传剔除动作
 class FakeMdpWorker {
   onmessage: ((ev: { data: MdpWorkerResponse }) => void) | null = null
   onerror: ((e: unknown) => void) | null = null
   postMessage(req: MdpWorkerRequest): void {
-    const { state, targets, pools } = req
-    const sol = solveMdp({ state, targets, pools }, { homogenisingOk: true })
+    const { state, targets, pools, prices, disabled } = req
+    const missing = new Set<string>()
+    const costOf = prices
+      ? (a: Parameters<typeof mdpCostItems>[0]): number => mdpCostItems(a, targets, pools, state.baseCode).reduce((s, it) => {
+          const p = prices[it.currency]
+          if (p == null) missing.add(it.currency)
+          return s + it.count * (p ?? 1)
+        }, 0)
+      : undefined
+    const sol = solveMdp({ state, targets, pools }, { homogenisingOk: true, costOf, disabled })
     const tops = sol.solvable ? extractTopPlans(sol, 3) : []
-    setTimeout(() => this.onmessage?.({ data: { tops } }), 0)
+    setTimeout(() => this.onmessage?.({ data: { tops, missingPrices: [...missing] } }), 0)
   }
   terminate(): void {}
 }

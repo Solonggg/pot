@@ -17,7 +17,29 @@ import {
   analyzeTargets, craftFeasibility, mdpCostItems,
   type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
+import { formatPrice } from '@shared/prices'
+import { useAppStore } from '../store'
 import { t } from '../i18n'
+
+/**
+ * 可禁用的通货/预兆（英文名为准，与 mdpCostItems 产出一致；显示中文名走 currencyName）。
+ * 默认全启用；勾选即从求解动作图中剔除命中该通货的全部动作。清单静态定义、覆盖主要可禁项。
+ */
+const DISABLE_OPTIONS: string[] = [
+  "Hinekora's Lock",
+  'Omen of Sinistral Exaltation', 'Omen of Dextral Exaltation',
+  'Omen of Greater Exaltation', 'Omen of Homogenising Exaltation',
+  'Omen of Sinistral Erasure', 'Omen of Dextral Erasure', 'Omen of Whittling',
+  'Omen of Sinistral Annulment', 'Omen of Dextral Annulment', 'Omen of Greater Annulment',
+  'Omen of Sinistral Coronation', 'Omen of Dextral Coronation', 'Omen of Homogenising Coronation',
+  'Omen of Sinistral Alchemy', 'Omen of Dextral Alchemy',
+  'Omen of Sinistral Necromancy', 'Omen of Dextral Necromancy',
+  'Omen of Abyssal Echoes',
+  'Greater Exalted Orb', 'Perfect Exalted Orb',
+  'Greater Chaos Orb', 'Perfect Chaos Orb',
+  'Fracturing Orb', "Serle's Triumph", "Astrid's Creativity",
+]
+const DISABLE_KEY = 'craftsim.disabled'
 
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
 function reTierMods(mods: CraftMod[]): CraftMod[] {
@@ -288,31 +310,59 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const analysis = useMemo(() => (targets.length ? analyzeTargets(startState, targets) : null), [startState, targets])
   const satisfiedIds = new Set(analysis?.satisfied.map((s) => s.targetId))
 
+  // 禁用通货/预兆:默认全启用,选择持久化 localStorage;勾选变化即失效在途方案并透传 worker
+  const [disabled, setDisabled] = useState<Set<string>>(() => {
+    try { const raw = localStorage.getItem(DISABLE_KEY); return new Set(raw ? (JSON.parse(raw) as string[]) : []) } catch { return new Set() }
+  })
+  const [disableOpen, setDisableOpen] = useState(false)
+  useEffect(() => { try { localStorage.setItem(DISABLE_KEY, JSON.stringify([...disabled])) } catch { /* localStorage 不可用时忽略 */ } }, [disabled])
+  const toggleDisabled = (en: string): void => setDisabled((s) => { const n = new Set(s); n.has(en) ? n.delete(en) : n.add(en); return n })
+
+  // 实时物价(崇高石计):模块内 useRef 缓存,4h 同步间隔内数据不变,不每次求解重复全量拉取
+  const league = useAppStore((s) => s.league)
+  const pricesRef = useRef<{ map: Record<string, number>; divine: number } | null>(null)
+  const loadPrices = async (): Promise<{ map: Record<string, number>; divine: number } | null> => {
+    if (pricesRef.current) return pricesRef.current
+    try {
+      const meta = await window.pot.prices.meta()
+      const lg = meta.leagues.find((l) => l.value === league) ?? meta.leagues.find((l) => l.isCurrent) ?? meta.leagues[0]
+      if (!lg) return null
+      const results = await Promise.allSettled(meta.currency.map((c) => window.pot.prices.list(lg.value, 'currency', c.apiId)))
+      const map: Record<string, number> = {}
+      for (const r of results) if (r.status === 'fulfilled') for (const e of r.value.entries) if (e.name && e.currentPrice > 0) map[e.name] = e.currentPrice
+      if (!Object.keys(map).length) return null
+      pricesRef.current = { map, divine: lg.divinePrice }
+      return pricesRef.current
+    } catch { return null }
+  }
+
   // 全枚举状态图 MDP(craft-mdp):按钮手动触发,求解跑在 Web Worker(复杂方案状态爆炸时不冻结主线程,可取消)
-  const [mdp, setMdp] = useState<{ tops: MdpPlan[] } | 'unsolvable' | null>(null)
+  // priced=有实时物价(expectedTotal 为崇高石期望成本);无价则单位成本(期望操作次数)。missing=缺价通货
+  const [mdp, setMdp] = useState<{ tops: MdpPlan[]; priced: boolean; divine: number; missing: string[] } | 'unsolvable' | null>(null)
   const [computing, setComputing] = useState(false)
   const mdpWorker = useRef<Worker | null>(null)
   const cancelMdp = (): void => { mdpWorker.current?.terminate(); mdpWorker.current = null; setComputing(false) }
-  // 选择变化即失效清空,并中止在途求解(旧结果对应旧输入)
-  useEffect(() => { setMdp(null); cancelMdp() }, [pools, targets, startState, feasibility])
+  // 选择/禁用变化即失效清空,并中止在途求解(旧结果对应旧输入)
+  useEffect(() => { setMdp(null); cancelMdp() }, [pools, targets, startState, feasibility, disabled])
   useEffect(() => () => { mdpWorker.current?.terminate() }, [])
-  const runMdp = (): void => {
+  const runMdp = async (): Promise<void> => {
     if (!pools || !targets.length || !feasibility?.legal || computing) return
     setComputing(true)
+    const priceData = await loadPrices()
     const w = new Worker(new URL('../workers/mdp.worker.ts', import.meta.url), { type: 'module' })
     mdpWorker.current = w
-    const finish = (result: { tops: MdpPlan[] } | 'unsolvable'): void => {
+    const finish = (result: { tops: MdpPlan[]; priced: boolean; divine: number; missing: string[] } | 'unsolvable'): void => {
       w.terminate()
       mdpWorker.current = null
       setMdp(result)
       setComputing(false)
     }
-    w.onmessage = (ev: MessageEvent<{ tops: MdpPlan[] } | { error: string }>): void => {
+    w.onmessage = (ev: MessageEvent<{ tops: MdpPlan[]; missingPrices: string[] } | { error: string }>): void => {
       if ('error' in ev.data) { console.error('[craft-mdp] 求解异常', ev.data.error); finish('unsolvable'); return }
-      finish(ev.data.tops.length ? { tops: ev.data.tops } : 'unsolvable')
+      finish(ev.data.tops.length ? { tops: ev.data.tops, priced: !!priceData, divine: priceData?.divine ?? 0, missing: ev.data.missingPrices } : 'unsolvable')
     }
     w.onerror = (e): void => { console.error('[craft-mdp] worker 异常', e); finish('unsolvable') }
-    w.postMessage({ state: startState, targets, pools })
+    w.postMessage({ state: startState, targets, pools, prices: priceData?.map, disabled: [...disabled] })
   }
   // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
   // 逐 cost item 渲染 chip：图标 + 当前语言通货名 ×n，hover 弹自定义 tooltip（通货名 + 游戏内表述）
@@ -508,11 +558,16 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </button>
               ) : (
                 <>
+                  <div className="cs2-pricenote">
+                    {mdp.priced
+                      ? (mdp.missing.length ? t('craftsim.pricePartial', lang, { n: mdp.missing.length }) : t('craftsim.priceOn', lang))
+                      : t('craftsim.priceOff', lang)}
+                  </div>
                   {mdp.tops.map((tp, ti) => (
                     <div key={ti} className={`cs2-manual cs2-mdp${ti === 0 ? ' best' : ''}`}>
                       <div className="cs2-stable-head">
                         <span className="cs2-stable-title">{ti === 0 ? t('craftsim.mdpTitle', lang) : t('craftsim.planN', lang, { n: ti + 1 })}</span>
-                        <span className="cs2-stable-cost">{tp.expectedTotal > 0 ? t('craftsim.expectedOps', lang, { n: tp.expectedTotal.toFixed(1) }) : '—'}</span>
+                        <span className="cs2-stable-cost">{tp.expectedTotal > 0 ? (mdp.priced ? formatPrice(tp.expectedTotal, mdp.divine) : t('craftsim.expectedOps', lang, { n: tp.expectedTotal.toFixed(1) })) : '—'}</span>
                       </div>
                       <div className="cs2-msteps">
                         {tp.steps.map((s, i) => (
@@ -534,6 +589,27 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </>
               )}
             </>
+          )}
+        </div>
+
+        <div className="regex-panel cs2-disable-panel">
+          <button type="button" className="cs2-disable-head" aria-expanded={disableOpen} onClick={() => setDisableOpen(!disableOpen)} data-action="toggle-disable">
+            <span className="cs2-disable-caret">{disableOpen ? '▾' : '▸'}</span>
+            <span className="cs2-disable-title">{t('craftsim.disableTitle', lang)}</span>
+            {disabled.size > 0 && <span className="cs2-disable-count">{t('craftsim.disableCount', lang, { n: disabled.size })}</span>}
+          </button>
+          {disableOpen && (
+            <div className="cs2-disable-list" data-testid="disable-list">
+              {DISABLE_OPTIONS.map((en) => (
+                <label key={en} className={`cs2-disable-item${disabled.has(en) ? ' on' : ''}`}>
+                  <input type="checkbox" checked={disabled.has(en)} onChange={() => toggleDisabled(en)} data-currency={en} />
+                  <span>{currencyName(en, lang)}</span>
+                </label>
+              ))}
+              {disabled.size > 0 && (
+                <button type="button" className="cs2-disable-clear" onClick={() => setDisabled(new Set())} data-action="clear-disable">{t('craftsim.disableClear', lang)}</button>
+              )}
+            </div>
           )}
         </div>
       </div>

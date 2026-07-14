@@ -14,6 +14,7 @@
  */
 import { abstractSignature, isGoal, toAbstract, type AbstractState } from './state'
 import { enumerateActions, type MdpAction } from './actions'
+import { mdpCostItems } from './cost'
 import { transition } from './step'
 import { lowThreshold, type MdpContext } from './transition'
 import { bonesForBase } from '../catalog'
@@ -48,7 +49,7 @@ export interface MdpSolution {
 }
 
 /** 枚举可达状态图 + 策略迭代精确求解(§9) */
-export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number; homogenisingOk?: boolean } = {}): MdpSolution {
+export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number; homogenisingOk?: boolean; disabled?: string[] } = {}): MdpSolution {
   // 默认成本 = 期望操作次数:普通动作 1;预知(lock)变体 = 期望预知轮数(每轮发丝+品质也是操作);
   // 传 costOf(通货价) = 期望成本。lockTries 由 transition 在建图时回填,此处可读。
   const unitCostOf = (a: MdpAction): number => (a.lock ? Math.max(1, a.lockTries ?? 1) : 1)
@@ -60,6 +61,8 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
   const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel, homogenisingOk: opts.homogenisingOk, lowThr, aggCache: new Map() }
   const start = toAbstract(input.state, input.targets, lowThr)
   const startSig = abstractSignature(start)
+  // 禁用通货/预兆:动作的成本清单(mdpCostItems 为唯一事实来源)命中任一禁用英文名 → 整体剔除
+  const disabledSet = new Set(opts.disabled ?? [])
 
   // 1. BFS 枚举可达状态图
   const nodes = new Map<string, Node>()
@@ -81,6 +84,8 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     for (const action of enumerateActions(s, ctx.targets, ctx.pools, ctx.homogenisingOk, boneFloors)) {
       const raw = transition(s, action, ctx).filter((t) => t.prob > 1e-12)
       if (!raw.length) continue
+      // 禁用剔除(在支配去重之前):lockTries 已由 transition 回填,mdpCostItems 拿到准确期望轮数
+      if (disabledSet.size && mdpCostItems(action, ctx.targets, ctx.pools, input.state.baseCode).some((it) => disabledSet.has(it.currency))) continue
       const entry = { action, cost: costOf(action), unitCost: unitCostOf(action), trans: raw.map((t) => ({ prob: t.prob, nextSig: abstractSignature(t.next) })) }
       const key = entry.trans.map((t) => `${t.nextSig}~${t.prob.toPrecision(12)}`).sort().join(';')
       const dupIdx = byTrans.get(key)
