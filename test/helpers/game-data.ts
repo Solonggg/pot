@@ -41,7 +41,7 @@ export async function getLexicon(): Promise<GameData['lexicon']> {
   return (await getGameData()).lexicon
 }
 
-/** 旧 craft.json 同形状：classes map + 紧凑行数组（供 craft-sim / mdp / e2e solver 测试） */
+/** 旧 craft.json 同形状：classes map + 紧凑行数组（供 mdp / e2e solver 测试） */
 type Row = [string, string, number, number, number, string, string | null]
 type EssRow = [string, string, string, string | null, number, number]
 type SocRow = [string, string, string | null]

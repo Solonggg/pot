@@ -11,7 +11,7 @@
  *
  * 预兆方向：Sinistral=左手=前缀(prefix)，Dextral=右手=后缀(suffix)。
  * 神圣石(0.5)：在词缀数值范围内均匀重 roll，不动 tier/词缀种类。
- * author: wangjie（v2 by craft-sim algo pass）
+ * author: wangjie（v2 算法评审自早期蒙特卡洛引擎 craft-sim，该引擎已移除）
  */
 import type { CraftItemState, CraftRouteInput, TargetAffixSpec } from './types'
 import type { SolEssence, SolSocket } from './index'

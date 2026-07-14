@@ -190,7 +190,7 @@ function fillMods(prefix: number, suffix: number, maxP: number, maxS: number, n:
 
 /**
  * 应用通货，返回新状态（不可变）。
- * 这是「期望/合法路径」上的状态转移，不做 RNG 抽样（成本/概率由 craft-sim 负责）。
+ * 这是「期望/合法路径」上的状态转移，不做 RNG 抽样（成本/概率由 craft-solver 负责）。
  * 调用前应先 canApply 校验。
  */
 export function apply(state: ItemState, cur: Currency): ItemState {
