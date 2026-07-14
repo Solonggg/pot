@@ -1,5 +1,6 @@
 /**
- * 里程碑 A · 库内重组参照实现：旧库 26 表 → 新库 23 表（design.md §5 DDL / §10 对齐规则）。
+ * 里程碑 A · 库内重组参照实现：旧库 26 表 → 新库 26 表（design.md §5 DDL / §10 对齐规则；
+ * §9.6 修正 3：trade/通货 4 张查找表保留不物品化，item 脊柱经 item_ref 桥接身份）。
  * 只读 resources/game.db，写 /tmp/game-new.db（每次先删重建，幂等），产出 align-report.json + stdout 摘要。
  * 运行：node pipeline/build-item-graph/rebuild.mjs
  * author: wangjie
@@ -20,7 +21,7 @@ const REPORT = join(HERE, 'align-report.json')
 
 const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '')
 
-// ---- 新库 23 表 DDL（物品域 11 / 词缀域 7 / 交易镜像 3 / 单行 2） ----
+// ---- 新库 26 表 DDL（物品域 9 / 词缀与做装 solver 域 8 / 交易通货查找域 7 / 单行 2） ----
 const NEW_SCHEMA = `
 CREATE TABLE item_class (
   code TEXT PRIMARY KEY, group_code TEXT NOT NULL, sort INTEGER NOT NULL,
@@ -43,12 +44,6 @@ CREATE TABLE item_ref (
   PRIMARY KEY (source, ext_key)
 ) WITHOUT ROWID;
 
-CREATE TABLE item_alias (
-  item_id INTEGER NOT NULL REFERENCES item(id),
-  alias TEXT NOT NULL, lang TEXT NOT NULL, source TEXT NOT NULL,
-  PRIMARY KEY (item_id, alias, lang)
-);
-
 CREATE TABLE item_base_detail (
   item_id INTEGER PRIMARY KEY REFERENCES item(id),
   tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
@@ -66,7 +61,6 @@ CREATE TABLE item_gem_detail (
 CREATE TABLE item_currency_detail (
   item_id INTEGER PRIMARY KEY REFERENCES item(id),
   stack_max INTEGER, variant TEXT,
-  effect_en TEXT, effect_cn TEXT, effect_tw TEXT,
   tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
 );
 CREATE TABLE item_currency_effect (
@@ -143,6 +137,23 @@ CREATE TABLE currency_craft (
   category TEXT NOT NULL, subtype TEXT, deterministic INTEGER,
   rarity_pre TEXT, slot TEXT, min_mod_level INTEGER,
   direction TEXT, since_version TEXT, confidence TEXT
+) WITHOUT ROWID;
+
+CREATE TABLE trade_item (
+  id INTEGER PRIMARY KEY,
+  category TEXT NOT NULL, is_unique INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL,
+  type_en TEXT NOT NULL, type_cn TEXT, type_tw TEXT,
+  name_en TEXT, name_cn TEXT, name_tw TEXT
+);
+CREATE TABLE currency (
+  id TEXT PRIMARY KEY, sort INTEGER NOT NULL,
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT, image TEXT
+) WITHOUT ROWID;
+CREATE TABLE currency_alias (
+  name_en TEXT PRIMARY KEY, name_cn TEXT, name_tw TEXT, source TEXT NOT NULL
+) WITHOUT ROWID;
+CREATE TABLE currency_effect (
+  name_en TEXT PRIMARY KEY, effect_en TEXT, effect_cn TEXT, effect_tw TEXT, source TEXT NOT NULL
 ) WITHOUT ROWID;
 
 CREATE TABLE filter (
@@ -230,10 +241,9 @@ function main() {
     const it = itemOf('currency', r.type_en)
     put(it, 'name_en', r.type_en, 1); put(it, 'name_cn', r.type_cn, 1); put(it, 'name_tw', r.type_tw, 1)
   }
-  for (const r of old.prepare('SELECT id,name_en,name_cn,name_tw,image FROM currency').all()) {
+  for (const r of old.prepare('SELECT id,name_en,name_cn,name_tw FROM currency').all()) {
     const it = itemOf('currency', r.name_en)
     put(it, 'name_en', r.name_en, 1); put(it, 'name_cn', r.name_cn, 1); put(it, 'name_tw', r.name_tw, 1)
-    put(it, 'icon', r.image, 1)
     refs.push({ source: 'trade2-currency', ext_key: r.id, kind: 'currency', rawName: r.name_en })
   }
   for (const r of old.prepare('SELECT name_en,name_cn,name_tw FROM currency_detail').all()) {
@@ -318,16 +328,6 @@ function main() {
     if (id != null) insRef.run(r.source, r.ext_key, id)
   }
 
-  // ---------- item_alias ← currency_alias ----------
-  const insAlias = db.prepare('INSERT OR IGNORE INTO item_alias VALUES (?,?,?,?)')
-  let aliasMiss = 0
-  for (const r of old.prepare('SELECT name_en,name_cn,name_tw,source FROM currency_alias').all()) {
-    const id = idOf('currency', r.name_en)
-    if (id == null) { aliasMiss++; continue }
-    if (r.name_cn) insAlias.run(id, r.name_cn, 'cn', r.source)
-    if (r.name_tw) insAlias.run(id, r.name_tw, 'tw', r.source)
-  }
-
   // ---------- detail 子表 ----------
   const insBase = db.prepare('INSERT INTO item_base_detail VALUES (?,?,?,?)')
   let baseNullTt = 0
@@ -352,15 +352,9 @@ function main() {
     insGem.run(idOf('gem', nm), r.attr, r.kind, colorByGem.get(norm(nm)) ?? null, r.hover_bg, r.tt_en, r.tt_cn, r.tt_tw)
   }
 
-  const effByNorm = new Map()
-  for (const r of old.prepare('SELECT name_en,effect_en,effect_cn,effect_tw FROM currency_effect').all()) {
-    effByNorm.set(norm(r.name_en), r)
-  }
-  const insCur = db.prepare('INSERT INTO item_currency_detail VALUES (?,?,?,?,?,?,?,?,?)')
+  const insCur = db.prepare('INSERT INTO item_currency_detail VALUES (?,?,?,?,?,?)')
   for (const r of old.prepare('SELECT name_en,stack_max,variant,tt_en,tt_cn,tt_tw FROM currency_detail').all()) {
-    const eff = effByNorm.get(norm(r.name_en))
-    insCur.run(idOf('currency', r.name_en), r.stack_max, r.variant,
-      eff?.effect_en ?? null, eff?.effect_cn ?? null, eff?.effect_tw ?? null, r.tt_en, r.tt_cn, r.tt_tw)
+    insCur.run(idOf('currency', r.name_en), r.stack_max, r.variant, r.tt_en, r.tt_cn, r.tt_tw)
   }
 
   // ---------- currency_craft ← craft_currency（solver 单一事实源，全 204 行原样搬，item_id 仅软连接） ----------
@@ -435,12 +429,16 @@ function main() {
     insWeight.run(r.base, r.gen, r.tmpl_key, r.tier, r.weight)
   }
 
-  // ---------- 交易镜像 + 单行 原样照搬 ----------
-  const copy = (table, cols) => {
+  // ---------- 交易/通货查找域 + 交易镜像 + 单行 原样照搬（§9.6 修正 3：不并入 item 脊柱） ----------
+  const copy = (table, cols, fromTable = table) => {
     const ph = cols.map(() => '?').join(',')
     const ins = db.prepare(`INSERT INTO ${table} (${cols.join(',')}) VALUES (${ph})`)
-    for (const r of old.prepare(`SELECT ${cols.join(',')} FROM ${table}`).all()) ins.run(...cols.map((c) => r[c]))
+    for (const r of old.prepare(`SELECT ${cols.join(',')} FROM ${fromTable}`).all()) ins.run(...cols.map((c) => r[c]))
   }
+  copy('trade_item', ['id', 'category', 'is_unique', 'sort', 'type_en', 'type_cn', 'type_tw', 'name_en', 'name_cn', 'name_tw'], 'item')
+  copy('currency', ['id', 'sort', 'name_en', 'name_cn', 'name_tw', 'image'])
+  copy('currency_alias', ['name_en', 'name_cn', 'name_tw', 'source'])
+  copy('currency_effect', ['name_en', 'effect_en', 'effect_cn', 'effect_tw', 'source'])
   copy('filter', ['group_id', 'id', 'sort', 'name_en', 'name_cn', 'name_tw'])
   copy('filter_option', ['group_id', 'filter_id', 'option_id', 'sort', 'name_en', 'name_cn', 'name_tw'])
   copy('league', ['id', 'realm', 'sort', 'text'])
@@ -453,12 +451,12 @@ function main() {
   let pass = true
   const check = (label, ok, extra = '') => { if (!ok) pass = false; lines.push(`${ok ? 'PASS' : 'FAIL'} ${label}${extra ? ' — ' + extra : ''}`) }
 
-  const NEW_TABLES = ['item_class', 'item', 'item_ref', 'item_alias', 'item_base_detail', 'item_unique_detail', 'item_gem_detail', 'item_currency_detail', 'item_currency_effect', 'item_skill_effect', 'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag', 'modifier_exclusion', 'modifier_weight', 'currency_craft', 'filter', 'filter_option', 'league', 'atlas_payload', 'meta']
+  const NEW_TABLES = ['item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail', 'item_currency_detail', 'item_currency_effect', 'item_skill_effect', 'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag', 'modifier_exclusion', 'modifier_weight', 'currency_craft', 'trade_item', 'currency', 'currency_alias', 'currency_effect', 'filter', 'filter_option', 'league', 'atlas_payload', 'meta']
 
   lines.push('==== 表行数对账 ====')
   const rowCounts = {}
   for (const t of NEW_TABLES) { rowCounts[t] = cnt(t); lines.push(`  ${t.padEnd(22)} ${rowCounts[t]}`) }
-  check(`23 表全部建成`, NEW_TABLES.length === 23 && NEW_TABLES.every((t) => rowCounts[t] != null))
+  check(`26 表全部建成`, NEW_TABLES.length === 26 && NEW_TABLES.every((t) => rowCounts[t] != null))
 
   lines.push('==== item_ref 各来源行数（= 各来源 distinct ext_key，无遗漏） ====')
   const qold = (sql) => old.prepare(sql).get().n
@@ -488,6 +486,10 @@ function main() {
   check(`item_unique_detail=${rowCounts.item_unique_detail}`, rowCounts.item_unique_detail === 445)
   check(`item_gem_detail=${rowCounts.item_gem_detail}`, rowCounts.item_gem_detail === 963)
   check(`currency_craft=${rowCounts.currency_craft}`, rowCounts.currency_craft === 204)
+  check(`trade_item=${rowCounts.trade_item}`, rowCounts.trade_item === qold('SELECT count(*) n FROM item'))
+  check(`currency=${rowCounts.currency}`, rowCounts.currency === 748)
+  check(`currency_alias=${rowCounts.currency_alias}`, rowCounts.currency_alias === 808)
+  check(`currency_effect=${rowCounts.currency_effect}`, rowCounts.currency_effect === 181)
 
   lines.push('==== 零悬空检查（必须全 0） ====')
   const dang = [
@@ -503,7 +505,6 @@ function main() {
     ['item_gem_detail.item_id', 'SELECT count(*) n FROM item_gem_detail WHERE item_id NOT IN (SELECT id FROM item)'],
     ['item_currency_detail.item_id', 'SELECT count(*) n FROM item_currency_detail WHERE item_id NOT IN (SELECT id FROM item)'],
     ['currency_craft.item_id', 'SELECT count(*) n FROM currency_craft WHERE item_id IS NOT NULL AND item_id NOT IN (SELECT id FROM item)'],
-    ['item_alias.item_id', 'SELECT count(*) n FROM item_alias WHERE item_id NOT IN (SELECT id FROM item)'],
     ['item_skill_effect.item_id', 'SELECT count(*) n FROM item_skill_effect WHERE item_id IS NOT NULL AND item_id NOT IN (SELECT id FROM item)'],
   ]
   for (const [label, sql] of dang) { const n = db.prepare(sql).get().n; check(`零悬空 ${label}=${n}`, n === 0) }
@@ -518,7 +519,6 @@ function main() {
   report.unmappedClass = unmapped
   report.uniqueClassFallback = uniqueFallback
   report.baseDetailNullTtSkipped = baseNullTt
-  report.currencyAliasMiss = aliasMiss
   report.currencyCraftItemHit = { hit: craftHit, total: rowCounts.currency_craft }
   report.essenceSocketableMiss = { essence: effMiss.essence.length, socketable: effMiss.socketable.length }
   writeFileSync(REPORT, JSON.stringify(report, null, 2))
@@ -528,7 +528,6 @@ function main() {
   lines.push(`  unmappedClass（class 兜底 Currency） ${unmapped.length} 项`)
   lines.push(`  unique class 兜底 'Unique'（base 找不到） ${uniqueFallback} 项`)
   lines.push(`  item_base_detail 跳过（tt_en 空） ${baseNullTt} 行`)
-  lines.push(`  currency_alias 对不上 item ${aliasMiss} 行`)
   lines.push(`  currency_craft 全 ${rowCounts.currency_craft} 行入库，item_id 软连接命中 ${craftHit}/${rowCounts.currency_craft}`)
   lines.push(`  essence 漏 ${effMiss.essence.length} / socketable 漏 ${effMiss.socketable.length}`)
 

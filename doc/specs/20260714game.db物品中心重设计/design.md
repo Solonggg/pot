@@ -31,6 +31,7 @@
 | craft_essence + craft_socketable | 合并为一张 `item_currency_effect`（kind 区分 essence/socketable） |
 | modifier_weight 对齐 | 原样改名，**不加 item FK**（实测 base 是 53 个权重原型标签非物品名，见 §9.5） |
 | craft_currency 归属 | **不物品化**，改名 `currency_craft` 保留 id 主键 + 全 204 行 + nullable item_id 软连接（solver 单一事实源，41 行为机制条目，见 §9.5） |
+| trade/通货查找表 | trade2 `item`(→`trade_item`)/`currency`/`currency_alias`/`currency_effect` **不并入 item 脊柱**，保留为查找域表（同 solver 领域原则，见 §9.6 修正 3） |
 | stat_tag + craft_tag | 合并为 `modifier_tag`（source 区分 trade2/community） |
 | craft_family_label | 升格为 `modifier_family` 全量维度表（497 行，name_cn/tw 可空） |
 | modifier_exclusion | 保留独立小表，不折入 tag（省表不省复杂度） |
@@ -50,7 +51,7 @@
 
 ## 5. 目标模型（23 表）
 
-### 5.1 物品域（10 表）
+### 5.1 物品域（9 表）
 
 ```sql
 -- 分类脊柱：现 craft_class 升格为全库物品分类主数据
@@ -82,14 +83,7 @@ CREATE TABLE item_ref (
 ) WITHOUT ROWID;
 -- 管线写入期做实体对齐（name_en 归一 + 人工别名兜底表），check:data 校验 0 悬空；读侧不再猜名字。
 
--- 别名（现 currency_alias 泛化）
-CREATE TABLE item_alias (
-  item_id INTEGER NOT NULL REFERENCES item(id),
-  alias   TEXT NOT NULL,
-  lang    TEXT NOT NULL,                -- en/cn/tw
-  source  TEXT NOT NULL,
-  PRIMARY KEY (item_id, alias, lang)
-);
+-- （现 currency_alias 不并入 item：它是 name_en→cn/tw 查找字典含非物品键，见 §9.6 修正 3，保留为查找域表）
 
 -- 1:1 子表（Class Table Inheritance），tt_* 为 tooltip JSON 快照列
 CREATE TABLE item_base_detail (          -- 现 item_detail（去掉与通货重名的 NULL 补丁行约定）
@@ -108,13 +102,13 @@ CREATE TABLE item_gem_detail (           -- 现 fx_gem_detail + fx_skill.color �
   hover_bg TEXT,
   tt_en    TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
 );
-CREATE TABLE item_currency_detail (      -- 现 currency_detail + currency_effect 并入
+CREATE TABLE item_currency_detail (      -- 现 currency_detail（poe2db 通货详情，供物品详情视图）
   item_id   INTEGER PRIMARY KEY REFERENCES item(id),
   stack_max INTEGER,
   variant   TEXT,                        -- 'gem'（血脉辅助宝石头框走宝石条）
-  effect_en TEXT, effect_cn TEXT, effect_tw TEXT,   -- 通货用途说明（原 currency_effect 表）
   tt_en     TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
 );
+-- 注：currency_effect（通货用途三语，GameData.craft.currencyEffects）不并入此表，保留为查找域表（§9.6 修正 3）
 -- （现 craft_currency 不在物品域：它是 solver 单一事实源，行粒度≠物品粒度，见 §5.2 currency_craft）
 
 -- 现 craft_essence(884) + craft_socketable(4065) 合并：物品 × 装备类别 → 授予词缀效果
@@ -231,9 +225,17 @@ CREATE TABLE currency_craft (
 ) WITHOUT ROWID;
 ```
 
-### 5.3 交易镜像（3 表，原样不动）
+### 5.3 交易 / 通货查找域（7 表，原样保留，仅 trade2 `item`→`trade_item` 改名避与脊柱冲突）
 
-`league / filter / filter_option`——纯 trade2 API 镜像，与物品/词缀无关。
+trade/通货域的扁平查找字典，有 trade 专属维度（粗类 category、trade 排序、官方 CDN 图标、非物品键），与 solver 领域表同构——保持领域粒度、不并入 item 脊柱（§9.6 修正 3）。item 脊柱经 item_ref 桥接同一物品身份。
+
+- `trade_item`（现 trade2 `item` 表改名）——trade2 搜索列表：category(10 粗类)/type_en/name_en/三语/is_unique/sort。喂 `GameData.modifier.items`。
+- `currency`——trade2 通货列表：id/name_en/三语/image(官方 CDN)/sort。喂 `GameData.modifier.currencies` + `currencyImages`。
+- `currency_alias`——name_en→cn/tw 显示别名字典（含 modifier 回灌的非物品键）。喂 `GameData.craft.currencyAlias`。
+- `currency_effect`——name_en→游戏内用途三语。喂 `GameData.craft.currencyEffects`。
+- `league / filter / filter_option`——纯 trade2 API 镜像。
+
+item 脊柱经 `item_ref(source='trade2-item', ext_key=type_en)` 等桥接这些表的物品身份；trade_item/currency 的物品同时进 item 脊柱（供 detail/modifier 挂接），但扁平搜索/查找维度留在本域表。
 
 ### 5.4 单行（2 表，原样不动）
 
@@ -259,13 +261,15 @@ modifier_exclusion.tmpl_key / modifier_weight.tmpl_key ⇢ 归一化模板文本
 | 现表（行数） | 去向 |
 |---|---|
 | craft_class (58) | item_class（升格全库主数据） |
-| item (3815) | item（kind=base/unique 拆分）+ item_ref('trade2') |
+| item (3815, trade2) | 物品身份进 item 脊柱（kind=base/unique/gem/currency）+ item_ref；扁平搜索表改名 `trade_item` 保留（见下） |
 | item_detail (2450) | item_base_detail + item_ref('poe2db')；重名 NULL 补丁行约定消亡 |
 | unique_detail (445) | item(kind=unique) + item_unique_detail |
-| currency (748) | item(kind=currency) + item_ref('trade2-currency') |
-| currency_detail (749) | item_currency_detail |
-| currency_effect (181) | 并入 item_currency_detail.effect_* |
-| currency_alias (808) | item_alias |
+| currency (748) | 通货身份进 item 脊柱 + item_ref('trade2-currency')；扁平列表表保留（见下） |
+| currency_detail (749) | item_currency_detail（poe2db 详情，去 effect_*） |
+| currency_effect (181) | 保留为查找域表（§9.6 修正 3），喂 currencyEffects |
+| currency_alias (808) | 保留为查找域表（§9.6 修正 3），喂 currencyAlias |
+| item (3815, trade2 搜索) | 改名 trade_item 保留（§9.6 修正 3），喂 modifier.items |
+| currency (748, trade2) | 保留（§9.6 修正 3），喂 modifier.currencies + currencyImages |
 | craft_currency (204) | currency_craft（保留 id 主键 + 全 204 行 + nullable item_id 软连接；solver 单一事实源） |
 | fx_gem_detail (963) | item(kind=gem) + item_gem_detail + item_ref('gamefile') |
 | fx_skill (667) | item_skill_effect（color 上移 item_gem_detail） |
@@ -282,7 +286,7 @@ modifier_exclusion.tmpl_key / modifier_weight.tmpl_key ⇢ 归一化模板文本
 
 **阶段 0（前置）**：备份现库；按既有纪律导出社区快照 `{weights,tags,exclusions}` 单 JSON。
 
-**阶段 1 · 立物品脊柱**：新增 item / item_ref / item_alias / 各 detail 子表 / currency_craft / item_currency_effect / item_skill_effect；四条管线写入端做实体对齐（name_en 归一 + 人工别名兜底表）；旧表暂留双写。
+**阶段 1 · 立物品脊柱**：新增 item / item_ref / 各 detail 子表 / currency_craft / item_currency_effect / item_skill_effect；trade_item/currency/currency_alias/currency_effect 保留为查找域表；四条管线写入端做实体对齐（name_en 归一 + 人工别名兜底表）；旧表暂留双写。
 → 验收：check:data 校验 item_ref 悬空=0；行数对账（3815/2450/445/749/963/667/884+4065 全覆盖）；typecheck + vitest 基线全绿。
 
 **阶段 2 · 立词缀脊柱**：craft_mod→modifier（stat 拆列）、家族维度、tag 合并、stat_* 改名；读侧（词缀工坊 / 做装 / 市场）切 item_id / 新表名。
@@ -340,6 +344,17 @@ trade2 `item` 表 `is_unique=1` 的行是「一行两名」：`type_en` = 基底
 2. **craft_currency 是 solver 单一事实源，行粒度 ≠ 物品粒度**：`initCraftCurrencies(rows)` 消费全部 204 行派生 CHAOS_FLOORS/EXALT_FLOORS/OMEN 常量，`omens.ts` 硬校验特定行存在（缺则抛错）。204 行中 41 行为机制条目（`Catalyst (mechanic overview)` / `Essence (tier structure)` / `Well of Souls (Reveal ritual)`），非通货物品。若强制 item_id 主键则丢行、solver 崩、craft-mdp 对拍必挂。故保留独立表 id(TEXT) 主键 + 全 204 行 + nullable item_id 软连接。
 
 **原则**：solver 领域表（currency_craft / modifier_weight / modifier_exclusion / community 侧 modifier_tag）保持领域主键与行结构，与物品/词缀的连接是**增量 nullable 软连接**，不是主键级归并。物品化只作用于真正的物品身份数据（item + detail + modifier + stat）。
+
+### 9.6 修正 3：trade/通货查找表保留不物品化（等价性 oracle 驱动）
+
+里程碑 A 后建等价性对拍 `pipeline/build-item-graph/equiv-check.mjs`（复刻 load.ts 从旧库/新库各组装 GameData 深度对比），确立里程碑 C 验收标尺：**loadGameData(新库) 逐位等于 loadGameData(旧库)**。结果：
+
+- **全 MATCH（零风险切换）**：modifier.statGroups(10)/stats(8054)/filters(56)/leagues(4)；craft.classes(58)/weights/exclusions(39)/tags.byStat(572)/byFamily(700)/familyLabels(18)/craftCurrencies(204)；atlas/meta。含最敏感 8054 行 stats（modifier_tag source='trade2' 过滤重建正确）与 essence/socketable 经 item_currency_effect 反查无损。→ **solver / 词缀工坊 / 交易 stat 搜索从 schema 变更零风险**。
+- **缺口全集中在 trade2 物品/通货查找维度**：modifier.items 缺 trade2 粗类 category(10 值)/原始 sort；modifier.currencies/currencyImages 的官方 CDN 图标被 poe2db webp 覆盖 + 顺序错位；currencyAlias 缺 53 键 / currencyEffects 缺 20 键（强绑 item 后机制条目/无 detail 通货丢失）。
+
+**决策（用户拍板）**：这 4 张表本质是 trade/通货域扁平查找字典，与 solver 领域表同构——**保留为查找域表，不并入 item 脊柱**。5 个缺口块随之逐位还原、零风险、零重建逻辑。item 脊柱 + item_ref 仍统一物品身份。代价：表数不降（~26），但重构价值本在 item_ref 脊柱把 detail 层 name_en 软连接升级为真实 item.id FK + item_class 给 modifier 真实 class FK + modifier 目录/细化，非减表。
+
+**表结构调整**：删 item_alias（currency_alias 承担）；item_currency_detail 去 effect_*（currency_effect 承担）；trade2 `item` 改名 `trade_item` 避与脊柱 `item` 冲突；currency/currency_alias/currency_effect 原样保留。
 
 ## 10. 执行策略修订：库内重组先行验证，再回填上游
 
