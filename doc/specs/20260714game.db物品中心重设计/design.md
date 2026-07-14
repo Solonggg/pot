@@ -86,12 +86,21 @@ CREATE TABLE item_ref (
 -- （现 currency_alias 不并入 item：它是 name_en→cn/tw 查找字典含非物品键，见 §9.6 修正 3，保留为查找域表）
 
 -- 1:1 子表（Class Table Inheritance），tt_* 为 tooltip JSON 快照列
-CREATE TABLE item_base_detail (          -- 现 item_detail（去掉与通货重名的 NULL 补丁行约定）
+-- 修正 4：保留 poe2db 目录维度 slug/cls/grp/icon（物品库 ItemsView 按 cls 分组、slug 作键、grp 分暗金），
+-- 内容数据无损入库。item_base_detail 覆盖全部 poe2db 目录物品（base+通货），通货行 tt_* 可空经 item_currency_detail 补。
+CREATE TABLE item_base_detail (          -- 现 item_detail（+item_id FK；slug/cls/grp/icon 原样保留）
   item_id INTEGER PRIMARY KEY REFERENCES item(id),
-  tt_en   TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
+  slug    TEXT NOT NULL,                 -- poe2db href 末段（ItemsView React key / Map 键）
+  cls     TEXT NOT NULL,                 -- poe2db 分类 slug（Body_Armours / Essence / Omen…，ItemsView 分组）
+  grp     TEXT NOT NULL,                 -- poe2db 大类分组
+  icon    TEXT,
+  tt_en   TEXT, tt_cn TEXT, tt_tw TEXT   -- 通货单源行 tt_* 可空，读侧 JOIN item_currency_detail 取
 );
-CREATE TABLE item_unique_detail (        -- 现 unique_detail
+CREATE TABLE item_unique_detail (        -- 现 unique_detail（+item_id FK；grp/base_*/icon 原样保留）
   item_id INTEGER PRIMARY KEY REFERENCES item(id),
+  grp     TEXT NOT NULL,                 -- weapon/armour/other/cultivated（栽培覆盖，ItemsView 暗金分组）
+  base_en TEXT, base_cn TEXT, base_tw TEXT,
+  icon    TEXT,
   tt_en   TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
 );
 CREATE TABLE item_gem_detail (           -- 现 fx_gem_detail + fx_skill.color 上移
@@ -355,6 +364,18 @@ trade2 `item` 表 `is_unique=1` 的行是「一行两名」：`type_en` = 基底
 **决策（用户拍板）**：这 4 张表本质是 trade/通货域扁平查找字典，与 solver 领域表同构——**保留为查找域表，不并入 item 脊柱**。5 个缺口块随之逐位还原、零风险、零重建逻辑。item 脊柱 + item_ref 仍统一物品身份。代价：表数不降（~26），但重构价值本在 item_ref 脊柱把 detail 层 name_en 软连接升级为真实 item.id FK + item_class 给 modifier 真实 class FK + modifier 目录/细化，非减表。
 
 **表结构调整**：删 item_alias（currency_alias 承担）；item_currency_detail 去 effect_*（currency_effect 承担）；trade2 `item` 改名 `trade_item` 避与脊柱 `item` 冲突；currency/currency_alias/currency_effect 原样保留。
+
+### 9.7 修正 4：detail 表保留 poe2db 目录维度（里程碑 C 读侧核验驱动）
+
+里程碑 C 读侧核验发现 equiv-check **只对拍 GameData（modifier/craft/atlas/meta），从未覆盖 detail 视图读侧**。物品库 `ItemsView` 消费：
+- `readItemDetails` 按 poe2db `cls`（base 41 slug + 通货 7 子类 Augment/Essence/Omen/Catalysts/Splinter/Stackable_Currency/Incubators）分组、`slug` 作 React key/Map 键；
+- `readUniqueEntries` 按 `grp`（weapon/armour/other/**cultivated**，栽培 48 个）分组。
+
+原 §5 把 item_base_detail/item_unique_detail 极简为仅 tt_*，**丢了 cls/slug/grp/icon** → 通货 7 子类塌缩为 class_code='Currency'、暗金 cultivated 分组消失、slug 键丢失，物品库视图静默损坏（非崩溃，数据缺失，回归难察）。
+
+**决策（方案 A，同修正 1/2/3 原则 + 项目「内容数据无损入 game.db」纪律）**：detail 表**原样保留 poe2db 目录列**（item_base_detail: slug/cls/grp/icon 覆盖全部 poe2db 目录物品含通货；item_unique_detail: grp/base_*/icon），仅加 item_id FK。item_base_detail↔item_currency_detail 经 item_id JOIN 取通货单源 tt（替代旧 name_en JOIN，语义不变）。GameData 不受影响（equiv 仍全 MATCH），新增 detail-equiv 核验 readItemDetails/readUniqueEntries 重建。
+
+**教训**：等价性 oracle 必须覆盖**所有**读侧消费面（GameData + detail 视图 + 物价 + 特效），不能只对拍 GameData。里程碑 C 补 detail-equiv 核验。
 
 ## 10. 执行策略修订：库内重组先行验证，再回填上游
 

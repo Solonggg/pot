@@ -1,0 +1,98 @@
+/**
+ * 里程碑 C 补充核验（detail-equiv，走真实生产代码）：驱动 registerGamefilesIpc / registerPricesIpc
+ * 注册的真实 IPC handler（readItemDetails/readUniqueEntries/readFxSkills/readFxGemDetails/
+ * readCurrencyDetails/readUniqueDetails），对 /tmp/game-new.db（物品中心新 schema 参照库）取数，
+ * 断言关键不变量与 pipeline/build-item-graph/detail-equiv.mjs（旧库+旧读侧 vs 新库+新读侧的逐字段
+ * 对拍脚本，已验证全 MATCH）一致：物品总数、通货 7 子类计数、传奇 cultivated 分组计数、golden 抽样。
+ *
+ * electron 桩到临时目录：resources/game.db = 仓库新 schema 库拷贝，userData 为空目录（走打包库路径，
+ * 不生成运行时同步副本）。author: wangjie
+ */
+import { describe, it, expect, vi } from 'vitest'
+import { existsSync, mkdtempSync, mkdirSync, copyFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const NEW_DB = join(process.cwd(), 'resources/game.db')
+const RUN = existsSync(NEW_DB)
+const describeIf = RUN ? describe : describe.skip
+
+const handlers = new Map<string, () => unknown>()
+let IPC!: typeof import('@shared/ipc')['IPC']
+
+// vi.mock 需在模块顶层无条件调用才能被正确提升；APP_ROOT/USER_DATA 恒创建（!RUN 时整组测试跳过，
+// 这两个空临时目录不会被使用，代价可忽略）。
+const APP_ROOT = mkdtempSync(join(tmpdir(), 'pot-detail-app-'))
+const USER_DATA = mkdtempSync(join(tmpdir(), 'pot-detail-user-'))
+
+vi.mock('electron', () => ({
+  app: {
+    isPackaged: false,
+    getAppPath: () => APP_ROOT,
+    getPath: (k: string) => (k === 'userData' ? USER_DATA : tmpdir())
+  },
+  ipcMain: {
+    handle: (channel: string, fn: () => unknown) => handlers.set(channel, fn),
+    on: () => undefined
+  }
+}))
+
+if (RUN) {
+  mkdirSync(join(APP_ROOT, 'resources'), { recursive: true })
+  copyFileSync(join(process.cwd(), 'resources/sql-wasm.wasm'), join(APP_ROOT, 'resources/sql-wasm.wasm'))
+  copyFileSync(NEW_DB, join(APP_ROOT, 'resources/game.db'))
+
+  IPC = (await import('@shared/ipc')).IPC
+  const { registerGamefilesIpc } = await import('@main/gamefiles/index')
+  const { registerPricesIpc } = await import('@main/prices/index')
+  registerGamefilesIpc()
+  registerPricesIpc()
+}
+
+const call = <T>(channel: string): Promise<T> => (handlers.get(channel) as () => Promise<T>)()
+
+describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schema 库，走真实 IPC handler）', () => {
+  it('readItemDetails：物品总数 2450，含 slug 键与通货 7 子类', async () => {
+    const details = await call<Record<string, { cls: string; grp: string; en: { name: string } }>>(
+      IPC.gamefilesItemDetails
+    )
+    const keys = Object.keys(details)
+    expect(keys.length).toBe(2450)
+    const currencyCls = new Set([
+      'Augment', 'Essence', 'Omen', 'Catalysts', 'Splinter', 'Stackable_Currency', 'Incubators'
+    ])
+    const currencyCount = keys.filter((k) => currencyCls.has(details[k].cls)).length
+    expect(currencyCount).toBe(605)
+    // golden：跨域重名行（地图碎片类 base 物品，展示内容单源取自通货详情页，design.md §9.7）
+    expect(details['An_Audience_with_the_King'].en.name).toBe('An Audience with the King')
+    expect((details['An_Audience_with_the_King'] as unknown as { cn: { name: string } }).cn.name).toBe('谒王之约')
+  })
+
+  it('readUniqueEntries：445 条，cultivated 分组 48 条', async () => {
+    const entries = await call<{ nameEn: string; grp: string }[]>(IPC.gamefilesUniqueDetails)
+    expect(entries.length).toBe(445)
+    expect(entries.filter((e) => e.grp === 'cultivated').length).toBe(48)
+  })
+
+  it('readFxSkills：667 条，gem_id 还原下划线形式，181 条带 gemId，128 条带 color', async () => {
+    const skills = await call<{ dir: string; gemId?: string; color?: string }[]>(IPC.gamefilesFxSkills)
+    expect(skills.length).toBe(667)
+    expect(skills.filter((s) => s.gemId != null).length).toBe(181)
+    expect(skills.filter((s) => s.color != null).length).toBe(128)
+  })
+
+  it('readFxGemDetails：963 条', async () => {
+    const gems = await call<Record<string, { icon: string }>>(IPC.gamefilesFxGemDetails)
+    expect(Object.keys(gems).length).toBe(963)
+  })
+
+  it('readCurrencyDetails：749 条', async () => {
+    const currencies = await call<Record<string, { en: unknown }>>(IPC.pricesCurrencyDetails)
+    expect(Object.keys(currencies).length).toBe(749)
+  })
+
+  it('readUniqueDetails：445 条', async () => {
+    const uniques = await call<Record<string, { en: unknown }>>(IPC.pricesUniqueDetails)
+    expect(Object.keys(uniques).length).toBe(445)
+  })
+})

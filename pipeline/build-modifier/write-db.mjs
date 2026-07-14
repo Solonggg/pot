@@ -16,6 +16,8 @@
  */
 import { SCHEMA_SQL } from '../lib/schema.mjs'
 import { POE2SCOUT_ALIASES } from '../lib/poe2scout-aliases.mjs'
+import { itemId } from '../lib/item-id.mjs'
+import { COARSE_CLASSES, TRADE2_CAT_TO_COARSE } from '../build-item-graph/class-map.mjs'
 
 /**
  * EXTRA_CUR_MANUAL —— 从 src/renderer/src/modifier/craft.ts 复制（本阶段不改 craft.ts）。
@@ -72,11 +74,16 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftC
 
   db.exec('BEGIN')
 
-  // ---- stat_group ----
+  // ---- item_class（粗类：Gem/Currency/Charm/... 8 类）：trade2 脊柱片的 class_code FK 兜底。
+  // 58 装备类由 build-craft 写入（INSERT OR IGNORE 跨域共享，先到不覆盖）。datasync 单域重跑时已存在→忽略。
+  const insClass = db.prepare('INSERT OR IGNORE INTO item_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
+  for (const cc of COARSE_CLASSES) insClass.run(cc.code, cc.group_code, cc.sort, cc.name_en, cc.name_cn, cc.name_tw)
+
+  // ---- modifier_stat_group ----
   // 源数据现实：statGroups（官方分组 label）与 stats 的 group/type 字段并非完全同集
   // （如 label 有 'rune' 无 stat 引用，stats 用 'augment' 却无对应 label 行）。
   // 为保 FK 干净且不丢任何 stat：先写 statGroups，再补齐被 stats 引用但缺失的分组（name_en=id 占位）。
-  const insGroup = db.prepare('INSERT OR IGNORE INTO stat_group (id, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?)')
+  const insGroup = db.prepare('INSERT OR IGNORE INTO modifier_stat_group (id, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?)')
   const declaredGroups = new Set()
   ;(modifierObj.statGroups ?? []).forEach((g, i) => {
     insGroup.run(g.id, i, g.en, g.cn ?? null, g.tw ?? null)
@@ -104,14 +111,16 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftC
     sanctum: 'in_sanctum', skill: 'in_skill'
   }
   const insBase = db.prepare(
-    'INSERT OR IGNORE INTO stat_base (hash, text_en, translated, text_cn, text_tw, sort) VALUES (?,?,?,?,?,?)'
+    'INSERT OR IGNORE INTO modifier_stat (hash, text_en, translated, text_cn, text_tw, sort) VALUES (?,?,?,?,?,?)'
   )
   // 每前缀一条置位语句（UPDATE 对应 in_<prefix> 列）——前缀集固定，预编译复用
   const setIn = {}
   for (const [p, col] of Object.entries(IN_COLS)) {
-    setIn[p] = db.prepare(`UPDATE stat_base SET ${col}=1 WHERE hash=? AND text_en=? AND translated=?`)
+    setIn[p] = db.prepare(`UPDATE modifier_stat SET ${col}=1 WHERE hash=? AND text_en=? AND translated=?`)
   }
-  const insTag = db.prepare('INSERT OR IGNORE INTO stat_tag (hash, tag) VALUES (?,?)')
+  // modifier_tag 与 community 共表，只重建 trade2 行（datasync 单域重跑不丢 community）。
+  db.exec("DELETE FROM modifier_tag WHERE source='trade2'")
+  const insTag = db.prepare("INSERT OR IGNORE INTO modifier_tag (kind, key, tag, source) VALUES ('stat',?,?,'trade2')")
   ;(modifierObj.stats ?? []).forEach((r, i) => {
     // r: [id, group, en, tw, cn, tags]；id = 前缀.hash（无点=无前缀）
     const [id, , en, tw, cn, tags] = r
@@ -131,22 +140,49 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftC
     }
   })
 
-  // ---- item ----
+  // ---- trade_item（现 trade2 item 改名，扁平搜索查找表；喂 GameData.modifier.items）----
   const insItem = db.prepare(
-    'INSERT INTO item (id, category, is_unique, sort, type_en, type_cn, type_tw, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?,?,?,?,?)'
+    'INSERT INTO trade_item (id, category, is_unique, sort, type_en, type_cn, type_tw, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?,?,?,?,?)'
   )
+  // ---- item 脊柱片（trade2 实体）：base/gem/currency/unique UPSERT item + item_ref（INSERT OR IGNORE 收敛）----
+  // class_code 为 provisional：gem→Gem，currency/unique→粗类，base→trade2 category 粗映射兜底（Currency 为底）；
+  // poe2db 权威细类由 build-items 经 ON CONFLICT 修正（equiv 不校验 item.class_code，仅需 FK 有效）。
+  const insSpine = db.prepare(
+    'INSERT OR IGNORE INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+  )
+  const insRef = db.prepare('INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES (?,?,?)')
+  const spine = (kind, cls, name, nameCn, nameTw, baseEn, baseCn, baseTw) => {
+    const id = itemId(kind, name)
+    insSpine.run(id, kind, cls, name, nameCn ?? null, nameTw ?? null, baseEn ?? null, baseCn ?? null, baseTw ?? null, null, id)
+    return id
+  }
   ;(modifierObj.items ?? []).forEach((r, i) => {
     // r: [category, typeEn, nameEn, typeTw, typeCn, nameTw, nameCn, unique]
     const [category, typeEn, nameEn, typeTw, typeCn, nameTw, nameCn, uniq] = r
     insItem.run(i, category, uniq === 1 ? 1 : 0, i, typeEn, typeCn ?? null, typeTw ?? null, nameEn ?? null, nameCn ?? null, nameTw ?? null)
     stat.items++
+    if (uniq === 1) {
+      const id = spine('unique', 'Unique', nameEn, nameCn, nameTw, typeEn, typeCn, typeTw)
+      insRef.run('trade2-unique', nameEn, id)
+    } else if (category === 'gem') {
+      const id = spine('gem', 'Gem', typeEn, typeCn, typeTw)
+      insRef.run('trade2-item', typeEn, id)
+    } else if (category === 'currency') {
+      spine('currency', 'Currency', typeEn, typeCn, typeTw) // trade2 item(currency) 无 item_ref（同 rebuild）
+    } else {
+      const id = spine('base', TRADE2_CAT_TO_COARSE[category] ?? 'Currency', typeEn, typeCn, typeTw)
+      insRef.run('trade2-item', typeEn, id)
+    }
   })
 
-  // ---- currency ----
+  // ---- currency（trade2 通货扁平列表；喂 GameData.modifier.currencies + currencyImages）----
   const insCur = db.prepare('INSERT OR IGNORE INTO currency (id, sort, name_en, name_cn, name_tw, image) VALUES (?,?,?,?,?,?)')
   ;(modifierObj.currencies ?? []).forEach((c, i) => {
     insCur.run(c.id, i, c.en, c.cn ?? null, c.tw ?? null, c.image ?? null)
     stat.currencies++
+    // 通货身份进 item 脊柱 + item_ref('trade2-currency', currency.id)
+    const id = spine('currency', 'Currency', c.en, c.cn, c.tw)
+    insRef.run('trade2-currency', c.id, id)
   })
 
   // ---- filter + filter_option ----
@@ -205,7 +241,7 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftC
   const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)')
   insMeta.run('modifier_version', modifierObj.version ?? '')
   insMeta.run('modifier_built_at', new Date().toISOString())
-  insMeta.run('schema_note', 'v3 归属布尔字段化：stat_base(hash,text_en,translated) + in_<prefix> 布尔列；stat_group_map 已删除；三语 *_en/_cn/_tw；详见 pipeline/lib/schema.mjs')
+  insMeta.run('schema_note', 'v4 物品中心 26 表：item 脊柱(itemId hash) + modifier_stat/modifier_tag(source) + trade_item；详见 pipeline/lib/schema.mjs 与 doc/specs/20260714game.db物品中心重设计')
 
   db.exec('COMMIT')
   return stat

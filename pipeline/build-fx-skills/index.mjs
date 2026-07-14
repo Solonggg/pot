@@ -257,7 +257,7 @@ async function main() {
     const db = new DatabaseSync(GAME_DB, { readOnly: true })
     const dbGems = db
       .prepare(
-        "SELECT type_en, type_cn, type_tw FROM item WHERE category='gem' AND type_en IS NOT NULL"
+        "SELECT type_en, type_cn, type_tw FROM trade_item WHERE category='gem' AND type_en IS NOT NULL"
       )
       .all()
     db.close()
@@ -444,25 +444,45 @@ async function main() {
   // 6) 写库（fx_skill + fx_gem_detail → game.db；同一 RW 句柄续写通货/暗金两表）
   console.log('写入 game.db（fx_skill + fx_gem_detail + currency_detail + unique_detail）…')
   const wdb = new DatabaseSync(GAME_DB)
+  wdb.exec('PRAGMA foreign_keys = ON')
   let fxSkillRows, fxGemRows, currency, unique
   try {
-    // useSidecar：重写 fx_skill；否则保留库中现有行，仅报告其行数。
+    // color 上移 item_gem_detail：优先取 skills 的 gemId→color；无 skills（未提供 Bundles2）时
+    // 从现库 item_gem_detail 保留既有 color，避免重建丢色。
+    const colorByGem = {}
+    for (const s of skills) if (s.gemId && s.color && !(s.gemId in colorByGem)) colorByGem[s.gemId] = s.color
+    if (!Object.keys(colorByGem).length) {
+      try {
+        for (const r of wdb
+          .prepare(
+            "SELECT r.ext_key g, d.color c FROM item_gem_detail d JOIN item_ref r ON r.item_id=d.item_id AND r.source='poe2db-gem' WHERE d.color IS NOT NULL"
+          )
+          .all())
+          colorByGem[r.g] = r.c
+      } catch {
+        /* 库未建 item_gem_detail（首建库）：无既有 color 可保留 */
+      }
+    }
+
+    // 顺序契约：宝石详情先写（建 item(kind=gem) 脊柱）→ 技能特效后写（item_id 经宝石存在性挂接，不违 FK）。
+    fxGemRows = writeFxGemDetails(wdb, details, colorByGem)
+
+    // useSidecar：重写 item_skill_effect；否则保留库中现有行，仅报告其行数。
     if (useSidecar) {
       fxSkillRows = writeFxSkills(wdb, skills)
     } else {
       try {
-        fxSkillRows = wdb.prepare('SELECT COUNT(*) c FROM fx_skill').get().c
+        fxSkillRows = wdb.prepare('SELECT COUNT(*) c FROM item_skill_effect').get().c
       } catch {
         fxSkillRows = 0
       }
-      console.log(`跳过 fx_skill 重写（保留现有 ${fxSkillRows} 行）`)
+      console.log(`跳过 item_skill_effect 重写（保留现有 ${fxSkillRows} 行）`)
     }
-    fxGemRows = writeFxGemDetails(wdb, details)
 
-    // 7) 通货详情（poe2db 三语 Stackable_Currency → currency_detail 表，共用 db）
+    // 7) 通货详情（poe2db 三语 Stackable_Currency → item_currency_detail 表，共用 db）
     currency = await buildCurrencyDetails({ log: console.log, db: wdb })
 
-    // 7.1) 暗金详情（poe2db 三语 Unique_item → unique_detail 表，共用 db）
+    // 7.1) 暗金详情（poe2db 三语 Unique_item → item_unique_detail 表，共用 db）
     unique = await buildUniqueDetails({ log: console.log, db: wdb })
   } finally {
     wdb.close()

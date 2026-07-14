@@ -1,5 +1,5 @@
 /**
- * 测试用游戏数据加载器（进程内 memoize）：sql.js 读 resources/game.db（wasmBinary 从 resources 读）
+ * 测试用游戏数据加载器（进程内 memoize）：sql.js 读 game.db（wasmBinary 从 resources 读）
  * → loadGameData → initModifier/initCraft，供全部迁移测试复用（替代旧 @/assets/*.json 直接 import）。
  *
  * 暴露：

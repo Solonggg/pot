@@ -1,9 +1,11 @@
 /**
- * 做装通货机制参数增量入库（craft_currency 单表）。
+ * 做装通货机制参数增量入库（currency_craft 单表）。
  *
  * ⚠️ 独立增量步骤，不并入 pipeline:craft 主命令：只对 resources/game.db 做
- *   DROP TABLE IF EXISTS craft_currency + CREATE + INSERT 这一张表，其余表（craft_weight/
- *   craft_exclusion/craft_tag 等社区快照）零接触——避免误触发全量重建丢社区数据。
+ *   DROP TABLE IF EXISTS currency_craft + CREATE + INSERT 这一张表，其余表（modifier_weight/
+ *   modifier_exclusion/modifier_tag 等社区快照）零接触——避免误触发全量重建丢社区数据。
+ * item_id 软连接（nullable）：能对上 item 脊柱通货物品的挂上，机制条目为 NULL（solver 单一事实源，
+ * 行粒度≠物品粒度，见设计 §5.2/§9.5）。POT_CRAFT_DB 可重定向到临时库做非破坏性验证。
  *
  * 源：pipeline/build-craft/data/craft-currency 六 JSON（orbs/essences/omens/bones/runes/special）。
  * 只取 solver/机制相关列（id/name/category/subtype/deterministic/rarity_pre/slot/min_mod_level/
@@ -20,16 +22,19 @@ import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { itemId } from '../lib/item-id.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = resolve(HERE, 'data/craft-currency')
-const DB_PATH = resolve(HERE, '../../resources/game.db')
+const DB_PATH = process.env.POT_CRAFT_DB ? resolve(process.env.POT_CRAFT_DB) : resolve(HERE, '../../resources/game.db')
 const FILES = ['orbs', 'essences', 'omens', 'bones', 'runes', 'special']
 
+// 与 pipeline/lib/schema.mjs 的 currency_craft 定义一致（零漂移）：id 主键 + nullable item_id 软连接。
 const CREATE_SQL = `
-CREATE TABLE craft_currency (
+CREATE TABLE currency_craft (
   id            TEXT PRIMARY KEY,
-  name_en       TEXT NOT NULL UNIQUE,
+  item_id       INTEGER REFERENCES item(id),
+  name_en       TEXT NOT NULL,
   name_cn       TEXT,
   name_tw       TEXT,
   category      TEXT NOT NULL,
@@ -79,23 +84,33 @@ function loadRows() {
 const rows = loadRows()
 const db = new DatabaseSync(DB_PATH)
 try {
-  db.exec('DROP TABLE IF EXISTS craft_currency')
+  db.exec('PRAGMA foreign_keys = ON')
+  db.exec('DROP TABLE IF EXISTS currency_craft')
   db.exec(CREATE_SQL)
+  // item_id 软连接：itemId('currency', name) 命中已存在 item 脊柱通货物品才挂，否则 NULL（机制条目/未收录通货）。
+  const hasItem = db.prepare('SELECT 1 FROM item WHERE id=?')
+  const linkItemId = (nameEn) => {
+    const id = itemId('currency', nameEn)
+    return hasItem.get(id) ? id : null
+  }
   const ins = db.prepare(
-    `INSERT INTO craft_currency
-       (id, name_en, name_cn, name_tw, category, subtype, deterministic, rarity_pre, slot, min_mod_level, direction, since_version, confidence)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`
+    `INSERT INTO currency_craft
+       (id, item_id, name_en, name_cn, name_tw, category, subtype, deterministic, rarity_pre, slot, min_mod_level, direction, since_version, confidence)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
   )
   db.exec('BEGIN')
+  let linked = 0
   for (const r of rows) {
+    const iid = linkItemId(r.name_en)
+    if (iid != null) linked++
     ins.run(
-      r.id, r.name_en, r.name_cn, r.name_tw, r.category, r.subtype,
+      r.id, iid, r.name_en, r.name_cn, r.name_tw, r.category, r.subtype,
       r.deterministic, r.rarity_pre, r.slot, r.min_mod_level, r.direction, r.since_version, r.confidence
     )
   }
   db.exec('COMMIT')
-  const n = db.prepare('SELECT COUNT(*) c FROM craft_currency').get().c
-  console.log(`[craft-currency] ✓ 写入 craft_currency ${n} 行（源 ${rows.length}，去重后）`)
+  const n = db.prepare('SELECT COUNT(*) c FROM currency_craft').get().c
+  console.log(`[craft-currency] ✓ 写入 currency_craft ${n} 行（源 ${rows.length}，去重后）；item_id 软连接命中 ${linked}`)
 } finally {
   db.close()
 }

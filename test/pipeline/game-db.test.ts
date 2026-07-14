@@ -1,8 +1,8 @@
 /**
- * game.db 持久单测（Schema v3 归属布尔字段化对账 · 设计 §9）
- * 用 node:sqlite 打开 resources/game.db，断言表齐全/行数>0、user_version=3、
- * stat_base=4959 / 各 in_* 求和对齐组行数（合计 8054） / stat_tag=5467 精确对账、翻译覆盖率、
- * 已知词缀精确值、家族标题、currency_alias manual 覆盖。
+ * game.db 持久单测（Schema v4 物品中心重设计对账 · 设计 §5）
+ * 用 node:sqlite 打开 resources/game.db，断言 26 表齐全/行数>0、user_version=4、
+ * modifier_stat=4959 / 各 in_* 求和对齐组行数（合计 8054） / modifier_tag(source='trade2')=5467 精确对账、
+ * 翻译覆盖率、已知词缀精确值、家族标题、currency_alias manual 覆盖。
  * author: wangjie
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
@@ -18,10 +18,16 @@ afterAll(() => { db.close() })
 const count = (t: string): number => (db.prepare(`SELECT COUNT(*) c FROM ${t}`).get() as { c: number }).c
 
 const EXPECTED_TABLES = [
-  'meta', 'stat_group', 'stat_base', 'stat_tag', 'item', 'currency', 'currency_alias', 'currency_effect',
-  'filter', 'filter_option', 'league',
-  'craft_class', 'craft_mod', 'craft_essence', 'craft_socketable',
-  'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag'
+  // 物品脊柱 9
+  'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
+  'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
+  // 词缀 + 做装 solver 8
+  'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
+  'modifier_exclusion', 'modifier_weight', 'currency_craft',
+  // trade / 通货查找 7
+  'trade_item', 'currency', 'currency_alias', 'currency_effect', 'filter', 'filter_option', 'league',
+  // 单行 2
+  'atlas_payload', 'meta'
 ]
 
 // 各前缀归属布尔列求和 = 组行数（旧 stat_group_map 各组行数透视）
@@ -29,7 +35,7 @@ const IN_COL_COUNTS: Record<string, number> = {
   in_pseudo: 36, in_explicit: 3075, in_implicit: 182, in_fractured: 1173, in_crafted: 1019,
   in_enchant: 999, in_rune: 523, in_desecrated: 753, in_sanctum: 164, in_skill: 130
 }
-const sumCol = (c: string): number => (db.prepare(`SELECT SUM(${c}) s FROM stat_base`).get() as { s: number }).s ?? 0
+const sumCol = (c: string): number => (db.prepare(`SELECT SUM(${c}) s FROM modifier_stat`).get() as { s: number }).s ?? 0
 
 describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
   it('全部预期表存在且行数 > 0', () => {
@@ -49,13 +55,13 @@ describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
     expect(existing.has('stat_group_map')).toBe(false)
   })
 
-  it('user_version = 3', () => {
+  it('user_version = 4', () => {
     const r = db.prepare('PRAGMA user_version').get() as { user_version: number }
-    expect(r.user_version).toBe(3)
+    expect(r.user_version).toBe(4)
   })
 
-  it('stat_base = 4959（distinct(hash, text_en, translated) 三语只存一份）', () => {
-    expect(count('stat_base')).toBe(4959)
+  it('modifier_stat = 4959（distinct(hash, text_en, translated) 三语只存一份）', () => {
+    expect(count('modifier_stat')).toBe(4959)
   })
 
   it('各 in_<prefix> 列求和对齐组行数（合计 8054）', () => {
@@ -68,8 +74,8 @@ describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
     expect(sum, '全部 in_* 求和').toBe(8054)
   })
 
-  it('stat_tag = 5467（挂核心 hash 去重后）', () => {
-    expect(count('stat_tag')).toBe(5467)
+  it("modifier_tag(source='trade2') = 5467（挂核心 hash 去重后，交易站来源）", () => {
+    expect((db.prepare("SELECT COUNT(*) c FROM modifier_tag WHERE source='trade2'").get() as { c: number }).c).toBe(5467)
   })
 
   it('rune 归属行组 label = augment（rune ↔ augment 双射非恒等，其余前缀恒等）', () => {
@@ -82,9 +88,9 @@ describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
   })
 })
 
-describe('craft_mod 翻译覆盖率', () => {
+describe('modifier 翻译覆盖率', () => {
   it('text_cn 覆盖率 ≥ 92%（金标核验证明与旧运行时逐字节相同，真实上限 ~93%）', () => {
-    const row = db.prepare('SELECT COUNT(*) t, SUM(text_cn IS NOT NULL) cn FROM craft_mod').get() as { t: number; cn: number }
+    const row = db.prepare('SELECT COUNT(*) t, SUM(text_cn IS NOT NULL) cn FROM modifier').get() as { t: number; cn: number }
     const pct = (row.cn / row.t) * 100
     expect(pct).toBeGreaterThanOrEqual(92)
   })
@@ -93,29 +99,29 @@ describe('craft_mod 翻译覆盖率', () => {
 describe('已知词缀精确翻译值', () => {
   it('Ring 池 +(31—33) to Dexterity → +(31—33)点敏捷', () => {
     const r = db
-      .prepare("SELECT text_cn FROM craft_mod WHERE class_code='Ring' AND text_en='+(31—33) to Dexterity' LIMIT 1")
+      .prepare("SELECT text_cn FROM modifier WHERE class_code='Ring' AND text_en='+(31—33) to Dexterity' LIMIT 1")
       .get() as { text_cn: string } | undefined
     expect(r?.text_cn).toBe('+(31—33)点敏捷')
   })
 
   it('Waystone Low 池存在且含已译词缀', () => {
-    const total = (db.prepare("SELECT COUNT(*) c FROM craft_mod WHERE class_code='Waystone Low'").get() as { c: number }).c
-    const cn = (db.prepare("SELECT COUNT(*) c FROM craft_mod WHERE class_code='Waystone Low' AND text_cn IS NOT NULL").get() as { c: number }).c
+    const total = (db.prepare("SELECT COUNT(*) c FROM modifier WHERE class_code='Waystone Low'").get() as { c: number }).c
+    const cn = (db.prepare("SELECT COUNT(*) c FROM modifier WHERE class_code='Waystone Low' AND text_cn IS NOT NULL").get() as { c: number }).c
     expect(total).toBeGreaterThan(0)
     expect(cn).toBeGreaterThan(0)
   })
 
   it('某敏捷词缀翻译数值区间原样保留', () => {
     const r = db
-      .prepare("SELECT text_en, text_cn FROM craft_mod WHERE text_en='+(28—30) to Dexterity' AND text_cn IS NOT NULL LIMIT 1")
+      .prepare("SELECT text_en, text_cn FROM modifier WHERE text_en='+(28—30) to Dexterity' AND text_cn IS NOT NULL LIMIT 1")
       .get() as { text_en: string; text_cn: string } | undefined
     expect(r?.text_cn).toBe('+(28—30)点敏捷')
   })
 })
 
-describe('craft_family_label 与 currency_alias', () => {
+describe('modifier_family 与 currency_alias', () => {
   it('LocalAttributeRequirements = 降低属性需求 / 降低屬性需求', () => {
-    const r = db.prepare("SELECT name_cn, name_tw FROM craft_family_label WHERE family='LocalAttributeRequirements'").get() as
+    const r = db.prepare("SELECT name_cn, name_tw FROM modifier_family WHERE family='LocalAttributeRequirements'").get() as
       | { name_cn: string; name_tw: string }
       | undefined
     expect(r?.name_cn).toBe('降低属性需求')

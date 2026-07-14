@@ -170,7 +170,7 @@ export async function runItemsSync(push: (ev: DataSyncProgress) => void): Promis
     else delete it.icon
   }
 
-  // 3) 写库：DROP+重建 item_detail 回灌
+  // 3) 写库：重建 item_base_detail + UPSERT item 脊柱(base/currency) + item_ref('poe2db-item') 回灌
   push({ domain: 'items', phase: 'write' })
   await withWritableDb((db) => {
     writeItemDetails(db, items)

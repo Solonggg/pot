@@ -1,74 +1,78 @@
 /**
- * 物品域详情 writer：item_detail 表 → game.db。与 build-fx-skills/write-db.mjs 同风格
- * （DROP + CREATE + 事务批量 INSERT，可重复运行，复用同一 resources/game.db）。
+ * 物品域详情 writer（v4 物品中心）：poe2db 各分类页物品 → item 脊柱(base/currency) + item_ref('poe2db-item')
+ * + item_base_detail（覆盖全部 poe2db 目录物品，含通货；设计 §9.7 修正 4：保留 slug/cls/grp/icon 目录维度）。
  *
- * 结构化键做列（slug/cls/grp/icon/name_en），三语 tooltip 对象（{name, lines}）序列化成 JSON 文本列 tt_*。
- * name_en（= tt.en.name）始终写入，供与 currency_detail 单源 JOIN；icon 为本地素材文件名（缺省 NULL）。
- * 列名用 grp 而非保留字 group。
- *
- * 通货详情单源统一：item_detail 与 currency_detail 按英文名重名的行，本表只承担图鉴目录角色
- * （slug/cls/grp/icon/name_en），tt_* 一律置 NULL；读侧 LEFT JOIN currency_detail 取全量通货详情
- * （currency_detail 逐详情页 hover 抓取，比 item_detail 卡片行更全）。避免同一份通货详情存两份且物品侧更浅。
- * 若同库缺 currency_detail（未先跑 build-fx-skills 管线），则回退全量写入 tt 并 console.warn 提示。
- * 因此 tt_en 放开 NOT NULL 约束（置空行为 NULL）。
+ * 与旧 item_detail 的区别：
+ *   - 结构化目录列 slug/cls/grp/icon 无损保留在 item_base_detail（ItemsView 按 cls 分组、slug 作键）；
+ *   - name_* 不再冗余存本表，经 item_id JOIN item 取；
+ *   - 通货行（grp='currency'）tt_* 置 NULL，读侧 JOIN item_currency_detail 取单源 tt（替代旧 name_en JOIN 语义不变）；
+ *   - 物品身份进 item 脊柱（id=itemId hash），class_code 以 poe2db cls 为权威（ON CONFLICT 覆盖 modifier 兜底粗类）。
  * author: wangjie
  */
+import { itemId } from '../lib/item-id.mjs'
+import {
+  POE2DB_CLS_TO_CLASS, GENERIC_CLS, GENERIC_CLS_NAME_FALLBACK, POE2DB_CLS_TO_COARSE
+} from '../build-item-graph/class-map.mjs'
 
 /**
- * 写入 item_detail 表（slug → 分类/分组/图标 + 英文名 + 三语 tooltip JSON；通货重名行 tt_* 置 NULL 走单源）。
+ * 写入 item 脊柱片（base/currency）+ item_ref('poe2db-item') + item_base_detail。
+ * db 已含 SCHEMA_SQL 全表与 item_class（build-modifier/build-craft 先跑）。可重复运行（幂等）。
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {Record<string,{cls:string,group:string,icon?:string,en:{name:string},cn?:object,tw?:object}>} items
- * @returns {number} 实际写入行数
+ * @returns {number} item_base_detail 写入行数
  */
 export function writeItemDetails(db, items) {
-  db.exec('DROP TABLE IF EXISTS item_detail')
-  db.exec(`
-    CREATE TABLE item_detail (
-      slug    TEXT PRIMARY KEY,        -- poe2db href 末段（跨语言一致，如 Crude_Claw）
-      cls     TEXT NOT NULL,           -- poe2db 分类 slug（如 Claws / Rings / Body_Armours）
-      grp     TEXT NOT NULL,           -- UI 大类分组（weapon/offhand/armour/jewellery/flask/jewel/currency/map/other）
-      icon    TEXT,                    -- 本地素材文件名（fx-assets/item-icons/…），缺省 NULL
-      name_en TEXT NOT NULL,           -- 英文名（= tt.en.name）；始终写入，供与 currency_detail 单源 JOIN
-      tt_en   TEXT,                    -- { name, lines } JSON；通货重名行置 NULL（读侧 JOIN currency_detail 取单源）
-      tt_cn   TEXT, tt_tw TEXT         -- 缺省 NULL 运行时回退 en
-    ) WITHOUT ROWID
-  `)
-  // 单源统一：读同库 currency_detail 英文名集合；命中集合的物品行 tt_* 置 NULL（只作图鉴目录），
-  // 由读侧 LEFT JOIN currency_detail 取全量通货详情。缺表则跳过统一、全量写入并告警。
-  const currencyNames = new Set()
-  const hasCurrency = db
-    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='currency_detail'")
-    .get()
-  if (hasCurrency) {
-    for (const row of db.prepare('SELECT name_en FROM currency_detail').all()) currencyNames.add(row.name_en)
-  } else {
-    console.warn(
-      '[build-items] 同库缺 currency_detail 表（请先跑 build-fx-skills 管线）：通货详情单源统一跳过，item_detail 全量写入 tt_*'
-    )
-  }
-  const ins = db.prepare(
-    'INSERT OR IGNORE INTO item_detail (slug, cls, grp, icon, name_en, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?,?,?)'
+  db.exec('DELETE FROM item_base_detail')
+
+  // craft_class 58 细类码（item_class 剔除粗类）——base class_code 名匹配用（同 rebuild.mjs resolveBase）。
+  const COARSE = new Set(['Gem', 'Currency', 'Charm', 'Map Fragment', 'Vault Key', 'Jewel', 'Unique', 'Wombgift'])
+  const craftClassCodes = new Set(
+    db.prepare('SELECT code FROM item_class').all().map((r) => r.code).filter((c) => !COARSE.has(c))
   )
+  // poe2db cls → class_code（权威细类 > 泛类名匹配 > 非装备粗类；映射不到落 Currency 兜底，同 rebuild.mjs）。
+  const resolveBase = (cls, nameEn) => {
+    if (POE2DB_CLS_TO_CLASS[cls]) return POE2DB_CLS_TO_CLASS[cls]
+    if (GENERIC_CLS.has(cls)) {
+      if (craftClassCodes.has(nameEn)) return nameEn
+      if (GENERIC_CLS_NAME_FALLBACK[nameEn]) return GENERIC_CLS_NAME_FALLBACK[nameEn]
+      return null
+    }
+    if (POE2DB_CLS_TO_COARSE[cls]) return POE2DB_CLS_TO_COARSE[cls]
+    return null
+  }
+
+  // item 脊柱 UPSERT：poe2db class_code 权威（ON CONFLICT 覆盖 modifier 兜底粗类）+ 补 icon。
+  const upItem = db.prepare(
+    `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET class_code=excluded.class_code, icon=COALESCE(excluded.icon, item.icon)`
+  )
+  const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-item', ?, ?)")
+  const insBase = db.prepare(
+    'INSERT OR IGNORE INTO item_base_detail (item_id, slug, cls, grp, icon, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?,?,?)'
+  )
+
   let n = 0
-  let blanked = 0
+  let currencyBlanked = 0
   db.exec('BEGIN')
   for (const [slug, d] of Object.entries(items)) {
     const nameEn = d.en.name
-    const single = currencyNames.has(nameEn) // 通货重名：tt_* 置 NULL 走单源
-    if (single) blanked++
-    const info = ins.run(
-      slug,
-      d.cls,
-      d.group,
-      d.icon ?? null,
-      nameEn,
-      single ? null : JSON.stringify(d.en),
-      single ? null : d.cn ? JSON.stringify(d.cn) : null,
-      single ? null : d.tw ? JSON.stringify(d.tw) : null
-    )
+    const isCurrency = d.group === 'currency'
+    const kind = isCurrency ? 'currency' : 'base'
+    const classCode = isCurrency ? 'Currency' : resolveBase(d.cls, nameEn) ?? 'Currency'
+    const id = itemId(kind, nameEn)
+    const icon = d.icon ?? null
+    upItem.run(id, kind, classCode, nameEn, null, null, null, null, null, icon, id)
+    if (!isCurrency) insRef.run(slug, id)
+    // 通货行 tt_* 置 NULL（读侧 JOIN item_currency_detail 取单源）；base 行存 tooltip JSON。
+    const ttEn = isCurrency ? null : JSON.stringify(d.en)
+    const ttCn = isCurrency ? null : d.cn ? JSON.stringify(d.cn) : null
+    const ttTw = isCurrency ? null : d.tw ? JSON.stringify(d.tw) : null
+    if (isCurrency) currencyBlanked++
+    const info = insBase.run(id, slug, d.cls, d.group, icon, ttEn, ttCn, ttTw)
     if (info.changes) n++
   }
   db.exec('COMMIT')
-  console.log(`[build-items] item_detail 写入 ${n} 行（通货重名单源置空 ${blanked} 行）`)
+  console.log(`[build-items] item_base_detail 写入 ${n} 行（通货行 tt_* 置空 ${currencyBlanked}，读侧 JOIN item_currency_detail 取单源）`)
   return n
 }

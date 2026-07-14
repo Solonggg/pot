@@ -218,10 +218,18 @@ export async function runGameDetailsSync(push: (ev: DataSyncProgress) => void): 
     localize(unique.details[name] as Record<string, unknown>, 'icon')
   }
 
-  // 5) 写库：DROP+重建 fx_gem_detail / currency_detail / unique_detail（fx_skill 不动，保留现有行）
+  // 5) 写库：重建 item_gem_detail / item_currency_detail / item_unique_detail（item_skill_effect 不动，保留现有行）。
+  // color 从现库 item_gem_detail 保留（gemId→color 经 item_ref('poe2db-gem') 反查），避免重建丢宝石主色（运行时无 sidecar skills 来源）。
   push({ domain: 'gamedetails', phase: 'write' })
   await withWritableDb((db) => {
-    writeFxGemDetails(db, gem.details)
+    const colorByGem: Record<string, string> = {}
+    for (const r of db
+      .prepare(
+        "SELECT r.ext_key g, d.color c FROM item_gem_detail d JOIN item_ref r ON r.item_id=d.item_id AND r.source='poe2db-gem' WHERE d.color IS NOT NULL"
+      )
+      .all())
+      colorByGem[String(r.g)] = String(r.c)
+    writeFxGemDetails(db, gem.details, colorByGem)
     writeCurrencyDetails(db, currency.details)
     writeUniqueDetails(db, unique.details)
   })

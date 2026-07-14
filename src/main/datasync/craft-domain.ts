@@ -4,9 +4,9 @@
  * （../../../pipeline/build-craft/write-db.mjs），运行时形态等价于管线 `--community` 跑法：
  *   1. 读当前生效库：stat 流（英文模板→id）+ 导出社区三表 {weights,exclusions,tags}；
  *   2. poe2db 各类别页重抓（不落磁盘缓存，取最新数据；礼貌限速 + 单页失败重试）→ 聚合 classes；
- *   3. withWritableDb 内 writeCraftDb 清空做装域 8 表并重写，社区三表由第 1 步导出的快照回灌——
- *      craft_weight/craft_exclusion/craft_tag 数据只活在 game.db 里（assets 三 JSON 已删），
- *      绝不能丢，故先导出再合并回写。
+ *   3. withWritableDb 内 writeCraftDb 清空做装 solver 域并重写，社区三表由第 1 步导出的快照回灌——
+ *      modifier_weight/modifier_exclusion/modifier_tag(source='community') 数据只活在 game.db 里
+ *      （assets 三 JSON 已删），绝不能丢，故先导出再合并回写。
  * 任一类别页网络失败即整域中止（withWritableDb 未触发，磁盘副本不变）；404 属正常缺页跳过。
  * author: wangjie
  */
@@ -29,8 +29,8 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 
 /**
  * 从当前生效库导出社区三表快照（等价管线 --community 输入形状）。
- * craft_weight → { base:{ gen:{ tmplKey:[T1,T2,...] } } }；craft_exclusion → string[][]；
- * craft_tag → { byStat, byFamily }。与 shared/gamedb/load.ts 的 loadCraft 展开逻辑一致（零漂移）。
+ * modifier_weight → { base:{ gen:{ tmplKey:[T1,T2,...] } } }；modifier_exclusion → string[][]；
+ * modifier_tag(source='community') → { byStat, byFamily }。与 shared/gamedb/load.ts 的 loadCraft 展开逻辑一致（零漂移）。
  * 纯函数，供单测直接驱动。
  */
 export function exportCraftCommunity(db: SqlJsReadDb): CraftCommunity {
@@ -41,9 +41,9 @@ export function exportCraftCommunity(db: SqlJsReadDb): CraftCommunity {
   const s = (v: SqlValue): string => (v == null ? '' : String(v))
   const num = (v: SqlValue): number => (v == null ? 0 : Number(v))
 
-  // craft_weight
+  // modifier_weight（v4：原 craft_weight 改名，社区快照原样保留）
   const weights: CraftCommunity['weights'] = {}
-  for (const r of rows('SELECT base, gen, tmpl_key, tier, weight FROM craft_weight ORDER BY base, gen, tmpl_key, tier')) {
+  for (const r of rows('SELECT base, gen, tmpl_key, tier, weight FROM modifier_weight ORDER BY base, gen, tmpl_key, tier')) {
     const base = s(r[0])
     const gen = s(r[1])
     const key = s(r[2])
@@ -55,9 +55,9 @@ export function exportCraftCommunity(db: SqlJsReadDb): CraftCommunity {
     arr[tier - 1] = w
   }
 
-  // craft_exclusion → string[][]（按 group_no 升序）
+  // modifier_exclusion → string[][]（按 group_no 升序）
   const exclMap = new Map<number, string[]>()
-  for (const r of rows('SELECT group_no, tmpl_key FROM craft_exclusion ORDER BY group_no')) {
+  for (const r of rows('SELECT group_no, tmpl_key FROM modifier_exclusion ORDER BY group_no')) {
     const gno = num(r[0])
     const list = exclMap.get(gno)
     if (list) list.push(s(r[1]))
@@ -65,11 +65,14 @@ export function exportCraftCommunity(db: SqlJsReadDb): CraftCommunity {
   }
   const exclusions = [...exclMap.keys()].sort((a, b) => a - b).map((k) => exclMap.get(k) as string[])
 
-  // craft_tag → { byStat, byFamily }
+  // modifier_tag（source='community'）→ { byStat, byFamily }。
+  // 键格式还原：writeCraftDb 对 kind=stat 的纯数字键加了 'stat_' 前缀，导出时剥回原 bare 数字键（与 writeCraftDb 回填对称，零漂移）。
   const tags: { byStat: Record<string, string[]>; byFamily: Record<string, string[]> } = { byStat: {}, byFamily: {} }
-  for (const r of rows('SELECT kind, key, tag FROM craft_tag')) {
-    const bucket = s(r[0]) === 'stat' ? tags.byStat : tags.byFamily
-    const key = s(r[1])
+  for (const r of rows("SELECT kind, key, tag FROM modifier_tag WHERE source='community'")) {
+    const kind = s(r[0])
+    let key = s(r[1])
+    if (kind === 'stat' && /^stat_\d+$/.test(key)) key = key.slice(5)
+    const bucket = kind === 'stat' ? tags.byStat : tags.byFamily
     ;(bucket[key] ??= []).push(s(r[2]))
   }
 

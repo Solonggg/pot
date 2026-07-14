@@ -20,6 +20,8 @@
 import { CRAFT_TABLES, statStreamSql } from '../lib/schema.mjs'
 import { createTranslator } from '../lib/translate-stats.mjs'
 import { createManualFiller } from '../lib/manual-mod-translations.mjs'
+import { itemId } from '../lib/item-id.mjs'
+import { COARSE_CLASSES } from '../build-item-graph/class-map.mjs'
 
 /**
  * CRAFT_GROUPS —— 对齐 poe2db /cn/Modifiers 与 /tw/Modifiers 索引页的 14 组行分组（设计 §22）。
@@ -206,13 +208,27 @@ export function writeCraftDb(db, craftObj, community) {
     essName: 0, essNameResolved: 0
   }
 
+  // 物品脊柱共享写入器（v4）：essence/socketable 的镶嵌名/精髓名先成为 currency item（脊柱片），
+  // item_currency_effect.item_id 硬连接指回。id 由 itemId 确定性 hash——与 build-modifier 已插入的
+  // trade2 通货物品收敛到同一行（INSERT OR IGNORE，既有不覆盖）。
+  const insItem = db.prepare(
+    'INSERT OR IGNORE INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+  )
+  const upsertCurrency = (name) => {
+    const id = itemId('currency', name)
+    insItem.run(id, 'currency', 'Currency', name, null, null, null, null, null, null, id)
+    return id
+  }
+
   db.exec('BEGIN')
 
-  // 清空做装域（重复运行幂等）
+  // 清空做装 solver 域（重复运行幂等）：CRAFT_TABLES 子表在前父表殿后，FK 开启下删除不违约。
   for (const t of CRAFT_TABLES) db.exec(`DELETE FROM ${t}`)
+  // modifier_tag 与 trade2 共表，只清 community 行（trade2 行由 modifier writer 维护）。
+  db.exec("DELETE FROM modifier_tag WHERE source='community'")
 
-  // ---- craft_class ----
-  const insClass = db.prepare('INSERT INTO craft_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
+  // ---- item_class（升格全库物品分类主数据）：58 装备类 + 8 粗类（INSERT OR IGNORE，跨域共享不清空）----
+  const insClass = db.prepare('INSERT OR IGNORE INTO item_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
   const classes = craftObj.classes ?? {}
   for (const [code, c] of Object.entries(classes)) {
     const gi = grpIdx.get(code) ?? { group: 'other', sort: 9999 }
@@ -223,17 +239,39 @@ export function writeCraftDb(db, craftObj, community) {
     insClass.run(code, gi.group, gi.sort, c.label?.en ?? code, nameCn, nameTw)
     st.classes++
   }
+  for (const cc of COARSE_CLASSES) insClass.run(cc.code, cc.group_code, cc.sort, cc.name_en, cc.name_cn, cc.name_tw)
 
-  // ---- craft_mod（normal / desecrated / corrupted 三池统一）----
+  // ---- modifier_family（全量维度：所有 mod 行去重 family + FAMILY_LABEL_OVERRIDE 标签）----
+  // FK：modifier.family 引用本表，须先建。
+  const families = new Set()
+  for (const c of Object.values(classes)) {
+    for (const arr of [c.prefix, c.suffix, c.desecrated?.prefix, c.desecrated?.suffix, c.corrupted]) {
+      for (const r of arr ?? []) families.add(r[0])
+    }
+  }
+  const insFam = db.prepare('INSERT OR IGNORE INTO modifier_family (family, name_cn, name_tw) VALUES (?,?,?)')
+  for (const family of families) {
+    const l = FAMILY_LABEL_OVERRIDE[family]
+    const info = insFam.run(family, l?.cn ?? null, l?.tw ?? null)
+    if (info.changes) st.familyLabel++
+  }
+
+  // ---- modifier（现 craft_mod：normal/desecrated/corrupted 三池统一；stat_id 拆 stat_scope+stat_hash）----
   const insMod = db.prepare(
-    'INSERT INTO craft_mod (class_code, pool, gen, family, name, tier, ilvl, weight, stat_id, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)'
+    'INSERT INTO modifier (class_code, pool, gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
   )
+  const splitStat = (statId) => {
+    if (statId == null) return [null, null]
+    const i = statId.indexOf('.')
+    return i < 0 ? [null, statId] : [statId.slice(0, i), statId.slice(i + 1)]
+  }
   const emitMod = (code, pool, gen, row) => {
     // row = [family, name, tier, ilvl, weight, textEn, statId]
     const [family, name, tier, ilvl, weight, textEn, statId] = row
     const cn = translate(textEn, 'cn')
     const tw = translate(textEn, 'tw')
-    insMod.run(code, pool, gen, family, name, tier, ilvl, weight, statId ?? null, textEn, cn, tw)
+    const [scope, hash] = splitStat(statId ?? null)
+    insMod.run(code, pool, gen, family, name, tier, ilvl, weight, scope, hash, textEn, cn, tw)
     st.mod++
     st.modTotal++
     if (cn != null) st.modCn++
@@ -249,9 +287,10 @@ export function writeCraftDb(db, craftObj, community) {
     for (const r of recomputeTiers(c.corrupted ?? [])) emitMod(code, 'corrupted', 'implicit', r)
   }
 
-  // ---- craft_essence ----
-  const insEss = db.prepare(
-    'INSERT INTO craft_essence (class_code, gen, name_en, name_cn, name_tw, is_perfect, removes, stat_id, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?,?,?,?,?,?)'
+  // ---- item_currency_effect（现 craft_essence + craft_socketable 合并；essence 全类先、socketable 全类后，
+  //      与 rebuild.mjs 的 effId 序一致——保读侧按 id 重建 essence/socketable 序无损）----
+  const insEff = db.prepare(
+    'INSERT INTO item_currency_effect (item_id, class_code, kind, gen, is_perfect, removes, stat_id, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?,?,?,?,?)'
   )
   for (const [code, c] of Object.entries(classes)) {
     for (const e of c.essence ?? []) {
@@ -263,29 +302,22 @@ export function writeCraftDb(db, craftObj, community) {
       if (a && (a.cn != null || a.tw != null)) st.essNameResolved++
       const cn = translate(textEn, 'cn')
       const tw = translate(textEn, 'tw')
-      insEss.run(
-        code, gen, essenceName, a?.cn ?? null, a?.tw ?? null,
-        isPerfect ? 1 : 0, removes ? 1 : 0, statId ?? null, textEn, cn, tw
-      )
+      const iid = upsertCurrency(essenceName)
+      insEff.run(iid, code, 'essence', gen, isPerfect ? 1 : 0, removes ? 1 : 0, statId ?? null, textEn, cn, tw)
       st.essence++
       st.modTotal++
       if (cn != null) st.modCn++
       if (tw != null) st.modTw++
     }
   }
-
-  // ---- craft_socketable ----
-  const insSoc = db.prepare(
-    'INSERT INTO craft_socketable (class_code, name_en, name_cn, name_tw, stat_id, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?,?,?)'
-  )
   for (const [code, c] of Object.entries(classes)) {
     for (const s of c.socketable ?? []) {
       // s = [name, textEn, statId]；镶嵌名（符文/魂晶）经 alias 解析（多数查不到→NULL）
       const [name, textEn, statId] = s
-      const a = alias.get(name)
       const cn = translate(textEn, 'cn')
       const tw = translate(textEn, 'tw')
-      insSoc.run(code, name, a?.cn ?? null, a?.tw ?? null, statId ?? null, textEn, cn, tw)
+      const iid = upsertCurrency(name)
+      insEff.run(iid, code, 'socketable', null, 0, 0, statId ?? null, textEn, cn, tw)
       st.socketable++
       st.modTotal++
       if (cn != null) st.modCn++
@@ -293,15 +325,8 @@ export function writeCraftDb(db, craftObj, community) {
     }
   }
 
-  // ---- craft_family_label ----
-  const insLabel = db.prepare('INSERT INTO craft_family_label (family, name_cn, name_tw) VALUES (?,?,?)')
-  for (const [family, v] of Object.entries(FAMILY_LABEL_OVERRIDE)) {
-    insLabel.run(family, v.cn, v.tw)
-    st.familyLabel++
-  }
-
-  // ---- craft_weight（{ base:{ gen:{ tmplKey:[w1,w2,...] } } } → 展开）----
-  const insW = db.prepare('INSERT OR IGNORE INTO craft_weight (base, gen, tmpl_key, tier, weight) VALUES (?,?,?,?,?)')
+  // ---- modifier_weight（{ base:{ gen:{ tmplKey:[w1,w2,...] } } } → 展开；社区快照原样保留）----
+  const insW = db.prepare('INSERT OR IGNORE INTO modifier_weight (base, gen, tmpl_key, tier, weight) VALUES (?,?,?,?,?)')
   const weights = community.weights ?? {}
   for (const [base, byGen] of Object.entries(weights)) {
     for (const [gen, byKey] of Object.entries(byGen)) {
@@ -314,8 +339,8 @@ export function writeCraftDb(db, craftObj, community) {
     }
   }
 
-  // ---- craft_exclusion（string[][] → (group_no, tmpl_key)）----
-  const insEx = db.prepare('INSERT OR IGNORE INTO craft_exclusion (group_no, tmpl_key) VALUES (?,?)')
+  // ---- modifier_exclusion（string[][] → (group_no, tmpl_key)）----
+  const insEx = db.prepare('INSERT OR IGNORE INTO modifier_exclusion (group_no, tmpl_key) VALUES (?,?)')
   const exclusions = community.exclusions ?? []
   exclusions.forEach((grp, gno) => {
     for (const key of grp) {
@@ -324,11 +349,13 @@ export function writeCraftDb(db, craftObj, community) {
     }
   })
 
-  // ---- craft_tag（byStat/byFamily → kind/key/tag；跳过 _meta）----
-  const insTag = db.prepare('INSERT OR IGNORE INTO craft_tag (kind, key, tag) VALUES (?,?,?)')
+  // ---- modifier_tag（社区侧：byStat/byFamily → kind/key/tag，source='community'）----
+  // 键格式统一（与 rebuild.mjs 一致）：kind=stat 且 key 为纯数字时加 'stat_' 前缀（对齐 modifier_stat.hash 格式）。
+  const insTag = db.prepare("INSERT OR IGNORE INTO modifier_tag (kind, key, tag, source) VALUES (?,?,?,'community')")
   const tags = community.tags ?? {}
   for (const [key, arr] of Object.entries(tags.byStat ?? {})) {
-    for (const tag of arr) { const info = insTag.run('stat', key, tag); if (info.changes) st.tag++ }
+    const k = /^\d+$/.test(key) ? 'stat_' + key : key
+    for (const tag of arr) { const info = insTag.run('stat', k, tag); if (info.changes) st.tag++ }
   }
   for (const [key, arr] of Object.entries(tags.byFamily ?? {})) {
     for (const tag of arr) { const info = insTag.run('family', key, tag); if (info.changes) st.tag++ }

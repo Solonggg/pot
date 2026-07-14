@@ -98,7 +98,9 @@ function dbRows(db: SqlJsDatabase, sql: string): SqlValue[][] {
 const str = (v: SqlValue): string => (v == null ? '' : String(v))
 
 /**
- * 读 game.db fx_skill 表 → FxSkillEntry[]（组装回旧 fx-skills.json 数组形状；缺列字段省略）。
+ * 读 game.db item_skill_effect 表（原 fx_skill）→ FxSkillEntry[]（组装回旧 fx-skills.json 数组形状；缺列字段省略）。
+ * gem_id 经 item_id LEFT JOIN item_ref(source='poe2db-gem') 反查取回原下划线形式（如 'Abiding_Hex'）；
+ * color 由物品中心 schema 上移至 item_gem_detail，经同一 item_id LEFT JOIN 取回（原 fx_skill.color 列已废）。
  * 容错：开库/查询失败返回空表（缺数据不阻塞补丁面板）。首查后模块级缓存。
  */
 async function readFxSkills(): Promise<FxSkillEntry[]> {
@@ -109,7 +111,11 @@ async function readFxSkills(): Promise<FxSkillEntry[]> {
       const out: FxSkillEntry[] = []
       for (const r of dbRows(
         db,
-        'SELECT dir, name_en, name_tw, name_cn, common, gem_id, icon, color FROM fx_skill ORDER BY dir'
+        `SELECT s.dir, s.name_en, s.name_tw, s.name_cn, s.common, r.ext_key, s.icon, g.color
+         FROM item_skill_effect s
+         LEFT JOIN item_ref r ON r.item_id = s.item_id AND r.source = 'poe2db-gem'
+         LEFT JOIN item_gem_detail g ON g.item_id = s.item_id
+         ORDER BY s.dir`
       )) {
         const e: FxSkillEntry = { dir: str(r[0]), nameEn: str(r[1]), common: Number(r[4]) === 1 }
         if (r[2] != null) e.nameTw = str(r[2])
@@ -130,50 +136,35 @@ async function readFxSkills(): Promise<FxSkillEntry[]> {
 }
 
 /**
- * 读 game.db fx_gem_detail 表 → FxGemDetails（tt_* JSON 反序列化回 GemTooltip；缺文件返回空表）。
- * color 不入 fx_gem_detail 表（早期设计字段），由 fx_skill.gem_id→color 反查回填（仅供 tooltip 小图标底色，
- * 无对应技能行时兜底 'blue'）。属性过滤已改走 attr 列。首查后模块级缓存。
- *
- * attr / kind 容错：两列均由 build-fx-skills 管线增补，旧库可能无——
- * 先 PRAGMA 探测列存在与否，缺列或值空回退 attr='none' / kind='active'，避免旧库 SELECT 抛错；
- * 待 build-fx-skills 管线重跑写库后自然生效。
+ * 读 game.db item_gem_detail 表（原 fx_gem_detail + fx_skill.color 上移）→ FxGemDetails
+ * （tt_* JSON 反序列化回 GemTooltip；缺文件返回空表）。gem_id 经 item_id JOIN item_ref(source='poe2db-gem')
+ * 反查取回原下划线形式；icon 已随物品中心 schema 上移至 item.icon（物品脊柱），经同一 item_id 取；
+ * color/attr/gem_kind 新库固定非空列，直取无需容错兜底。首查后模块级缓存。
  */
 async function readFxGemDetails(): Promise<FxGemDetails> {
   if (fxGemCache) return fxGemCache
   try {
     const db = await openGameDb()
     try {
-      // gem_id → color（取该宝石任一技能行的主色，仅供 tooltip 小图标底色）
-      const colorByGem = new Map<string, FxGemDetail['color']>()
-      for (const r of dbRows(db, 'SELECT gem_id, color FROM fx_skill WHERE gem_id IS NOT NULL AND color IS NOT NULL')) {
-        const gid = str(r[0])
-        if (!colorByGem.has(gid)) colorByGem.set(gid, str(r[1]) as FxGemDetail['color'])
-      }
-      // 探测 attr / kind 列是否存在（旧库无此列，避免 SELECT 报错）
-      const gemCols = dbRows(db, 'PRAGMA table_info(fx_gem_detail)').map((r) => str(r[1]))
-      const hasAttr = gemCols.includes('attr')
-      const hasKind = gemCols.includes('kind')
-      const cols = ['gem_id', 'icon', 'hover_bg', 'tt_en', 'tt_cn', 'tt_tw']
-      if (hasAttr) cols.push('attr')
-      if (hasKind) cols.push('kind')
-      const sql = `SELECT ${cols.join(', ')} FROM fx_gem_detail`
-      const attrIdx = hasAttr ? cols.indexOf('attr') : -1
-      const kindIdx = hasKind ? cols.indexOf('kind') : -1
       const out: FxGemDetails = {}
-      for (const r of dbRows(db, sql)) {
+      for (const r of dbRows(
+        db,
+        `SELECT r.ext_key, i.icon, g.color, g.attr, g.gem_kind, g.hover_bg, g.tt_en, g.tt_cn, g.tt_tw
+         FROM item_gem_detail g
+         JOIN item i ON i.id = g.item_id
+         JOIN item_ref r ON r.item_id = g.item_id AND r.source = 'poe2db-gem'`
+      )) {
         const gemId = str(r[0])
-        const rawAttr = attrIdx >= 0 ? str(r[attrIdx]) : ''
-        const rawKind = kindIdx >= 0 ? str(r[kindIdx]) : ''
         const d: FxGemDetail = {
           icon: str(r[1]),
-          color: colorByGem.get(gemId) ?? 'blue',
-          attr: (rawAttr || 'none') as FxGemDetail['attr'],
-          kind: (rawKind || 'active') as FxGemDetail['kind'],
-          en: JSON.parse(str(r[3]))
+          color: (r[2] != null ? str(r[2]) : 'blue') as FxGemDetail['color'],
+          attr: str(r[3]) as FxGemDetail['attr'],
+          kind: str(r[4]) as FxGemDetail['kind'],
+          en: JSON.parse(str(r[6]))
         }
-        if (r[2] != null) d.hoverBg = str(r[2])
-        if (r[4] != null) d.cn = JSON.parse(str(r[4]))
-        if (r[5] != null) d.tw = JSON.parse(str(r[5]))
+        if (r[5] != null) d.hoverBg = str(r[5])
+        if (r[7] != null) d.cn = JSON.parse(str(r[7]))
+        if (r[8] != null) d.tw = JSON.parse(str(r[8]))
         out[gemId] = d
       }
       fxGemCache = out
@@ -187,14 +178,16 @@ async function readFxGemDetails(): Promise<FxGemDetails> {
 }
 
 /**
- * 读 game.db item_detail 表 → ItemDetails（tt_* JSON 反序列化回 GemTooltip 结构；缺文件/表返回空表）。
+ * 读 game.db item_base_detail 表（原 item_detail，+item_id FK，slug/cls/grp/icon 原样保留，design.md §9.7
+ * 修正 4）→ ItemDetails（tt_* JSON 反序列化回 GemTooltip 结构；缺文件/表返回空表）。
  * 与 readFxGemDetails 同缓存/容错策略：首查后模块级缓存，开库或查询失败返回空表不阻塞网格渲染。
  * cls/grp 直接取列；icon 缺省省略；tt_cn/tt_tw 为 NULL 时不设 cn/tw（运行时回退 en）。
  *
- * 通货详情单源统一：item_detail 与 currency_detail 按 name_en 重名的物品行 tt_* 已在写库时置 NULL，
- * 本读侧 LEFT JOIN currency_detail 后 COALESCE 取 currency 侧全量详情（逐详情页 hover 抓取，比卡片更全），
- * 从而物品页与实时物价页的通货 tooltip 是数据库同一行数据。currency_detail 正文形状为 { lines, headTag? }
- * （无 name），需用 currency 的 name_en/name_cn/name_tw 补出 GemTooltip.name；item_detail 自身 tt 已含 name。
+ * 通货详情单源统一：item_base_detail 与通货目录页同名的行 tt_* 已在写库时置 NULL（poe2db 编目既有事实，
+ * 地图碎片/石板/密藏钥匙类物品与通货详情页同名，详情内容单源来自通货页）。本读侧按 name_en 找同名
+ * kind='currency' 物品 ci，LEFT JOIN item_currency_detail 取其全量详情（逐详情页 hover 抓取，比卡片更全），
+ * 从而物品页与实时物价页的通货 tooltip 是数据库同一行数据。item_currency_detail 正文形状为 { lines, headTag? }
+ * （无 name），需用 ci 的 name_cn/name_tw 补出 GemTooltip.name；item_base_detail 自身 tt 已含 name。
  */
 async function readItemDetails(): Promise<ItemDetails> {
   if (itemCache) return itemCache
@@ -211,11 +204,13 @@ async function readItemDetails(): Promise<ItemDetails> {
       }
       for (const r of dbRows(
         db,
-        `SELECT i.slug, i.cls, i.grp, i.icon, i.name_en,
-                i.tt_en, i.tt_cn, i.tt_tw,
-                c.tt_en, c.tt_cn, c.tt_tw, c.name_cn, c.name_tw
-         FROM item_detail i
-         LEFT JOIN currency_detail c ON c.name_en = i.name_en`
+        `SELECT b.slug, b.cls, b.grp, b.icon, i.name_en,
+                b.tt_en, b.tt_cn, b.tt_tw,
+                c.tt_en, c.tt_cn, c.tt_tw, ci.name_cn, ci.name_tw
+         FROM item_base_detail b
+         JOIN item i ON i.id = b.item_id
+         LEFT JOIN item ci ON ci.name_en = i.name_en AND ci.kind = 'currency'
+         LEFT JOIN item_currency_detail c ON c.item_id = ci.id`
       )) {
         const slug = str(r[0])
         const nameEn = str(r[4])
@@ -228,7 +223,7 @@ async function readItemDetails(): Promise<ItemDetails> {
           if (r[6] != null) d.cn = JSON.parse(str(r[6]))
           if (r[7] != null) d.tw = JSON.parse(str(r[7]))
         } else if (r[8] != null) {
-          // 通货单源行（tt_* 置空）：从 currency_detail 取全量详情，注入三语显示名。
+          // 通货单源行（tt_* 置空）：从 item_currency_detail 取全量详情，注入三语显示名。
           d = { cls, grp, en: fromCurrency(str(r[8]), nameEn) as ItemDetails[string]['en'] }
           if (r[9] != null) d.cn = fromCurrency(str(r[9]), r[11] != null ? str(r[11]) : nameEn) as ItemDetails[string]['cn']
           if (r[10] != null) d.tw = fromCurrency(str(r[10]), r[12] != null ? str(r[12]) : nameEn) as ItemDetails[string]['tw']
@@ -249,22 +244,21 @@ async function readItemDetails(): Promise<ItemDetails> {
 }
 
 /**
- * 读 game.db unique_detail 表 → UniqueEntries（供物品页传奇分组网格 + 暗金 tooltip）。
+ * 读 game.db item_unique_detail 表（原 unique_detail，+item_id FK，grp/base 系列/icon 原样保留，design.md §9.7
+ * 修正 4）→ UniqueEntries（供物品页传奇分组网格 + 暗金 tooltip）。
  * 与 readItemDetails 同缓存/容错策略：首查后模块级缓存，开库/查询失败返回空数组。
- * 旧库无 grp/icon/name_* 列时探测缺列即返回空（待 build-fx-skills 重跑写库后生效）。
  */
 async function readUniqueEntries(): Promise<UniqueEntries> {
   if (uniqueCache) return uniqueCache
   try {
     const db = await openGameDb()
     try {
-      const cols = dbRows(db, 'PRAGMA table_info(unique_detail)').map((r) => str(r[1]))
-      if (!cols.includes('grp')) return [] // 旧 schema：待管线重跑
       const out: UniqueEntries = []
       for (const r of dbRows(
         db,
-        `SELECT name_en, name_cn, name_tw, grp, icon, base_en, base_cn, base_tw, tt_en, tt_cn, tt_tw
-         FROM unique_detail`
+        `SELECT i.name_en, i.name_cn, i.name_tw, u.grp, u.icon, u.base_en, u.base_cn, u.base_tw, u.tt_en, u.tt_cn, u.tt_tw
+         FROM item_unique_detail u
+         JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
       )) {
         const e: UniqueEntries[number] = {
           nameEn: str(r[0]),

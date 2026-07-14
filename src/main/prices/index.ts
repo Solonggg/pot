@@ -37,8 +37,8 @@ function dbRows(db: SqlJsDatabase, sql: string): SqlValue[][] {
 const str = (v: SqlValue): string => (v == null ? '' : String(v))
 
 /**
- * 读 game.db currency_detail 表 → CurrencyDetails（tt_* JSON 反序列化回 { lines }；缺文件返回空表）。
- * 首查后模块级缓存。
+ * 读 game.db item_currency_detail 表（原 currency_detail，经 item_id JOIN item 取显示名）→ CurrencyDetails
+ * （tt_* JSON 反序列化回 { lines }；缺文件返回空表）。首查后模块级缓存。
  */
 async function readCurrencyDetails(): Promise<CurrencyDetails> {
   if (currencyCache) return currencyCache
@@ -48,7 +48,8 @@ async function readCurrencyDetails(): Promise<CurrencyDetails> {
       const out: CurrencyDetails = {}
       for (const r of dbRows(
         db,
-        'SELECT name_en, stack_max, name_cn, name_tw, variant, tt_en, tt_cn, tt_tw FROM currency_detail'
+        `SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw
+         FROM item_currency_detail d JOIN item i ON i.id = d.item_id`
       )) {
         const d: CurrencyDetail = { en: JSON.parse(str(r[5])) }
         if (r[1] != null) d.stackMax = Number(r[1])
@@ -70,8 +71,8 @@ async function readCurrencyDetails(): Promise<CurrencyDetails> {
 }
 
 /**
- * 读 game.db unique_detail 表 → UniqueDetails（tt_* JSON 反序列化回 { lines }；缺文件返回空表）。
- * 首查后模块级缓存。
+ * 读 game.db item_unique_detail 表（原 unique_detail，经 item_id JOIN item 取显示名）→ UniqueDetails
+ * （tt_* JSON 反序列化回 { lines }；缺文件返回空表）。首查后模块级缓存。
  */
 async function readUniqueDetails(): Promise<UniqueDetails> {
   if (uniqueCache) return uniqueCache
@@ -79,7 +80,11 @@ async function readUniqueDetails(): Promise<UniqueDetails> {
     const db = await openGameDb()
     try {
       const out: UniqueDetails = {}
-      for (const r of dbRows(db, 'SELECT name_en, base_en, tt_en, tt_cn, tt_tw FROM unique_detail')) {
+      for (const r of dbRows(
+        db,
+        `SELECT i.name_en, u.base_en, u.tt_en, u.tt_cn, u.tt_tw
+         FROM item_unique_detail u JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
+      )) {
         const d: UniqueDetail = { en: JSON.parse(str(r[2])) }
         if (r[1] != null) d.base = str(r[1])
         if (r[3] != null) d.cn = JSON.parse(str(r[3]))

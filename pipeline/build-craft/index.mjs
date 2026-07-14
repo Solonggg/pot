@@ -16,7 +16,8 @@ import { BASES, CLS_OVERRIDE, aggregateCraftClasses, normKey } from '../lib/craf
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const CACHE_DIR = resolve(ROOT, 'pipeline/build-craft/cache')
-const GAME_DB_PATH = resolve(ROOT, 'resources/game.db')
+// 产物默认写 resources/game.db；POT_CRAFT_DB 可重定向到临时路径做非破坏性验证（不覆盖已含各域的实库）。
+const GAME_DB_PATH = process.env.POT_CRAFT_DB ? resolve(process.env.POT_CRAFT_DB) : resolve(ROOT, 'resources/game.db')
 const CRAFT_JSON = resolve(ROOT, 'src/renderer/src/assets/craft.json')
 const WEIGHTS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-weights.json')
 const TAGS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-tags.json')
@@ -58,10 +59,10 @@ function persistCraft(craftObj) {
   const db = new DatabaseSync(GAME_DB_PATH)
   db.exec('PRAGMA foreign_keys = ON')
   const st = writeCraftDb(db, craftObj, loadCommunity())
-  // 单独统计 craft_mod（normal/desecrated/corrupted）三语覆盖率（design §4 阈值对象）
+  // 单独统计 modifier（normal/desecrated/corrupted）三语覆盖率（design §4 阈值对象）
   const modRow = db
     .prepare(
-      'SELECT COUNT(*) t, SUM(text_cn IS NOT NULL) cn, SUM(text_tw IS NOT NULL) tw FROM craft_mod'
+      'SELECT COUNT(*) t, SUM(text_cn IS NOT NULL) cn, SUM(text_tw IS NOT NULL) tw FROM modifier'
     )
     .get()
   db.close()
@@ -70,7 +71,7 @@ function persistCraft(craftObj) {
   const rep = {
     version: craftObj.version,
     builtAt: craftObj.builtAt ?? new Date().toISOString(),
-    rows: { craft_class: st.classes, craft_mod: st.mod, craft_essence: st.essence, craft_socketable: st.socketable, craft_family_label: st.familyLabel, craft_weight: st.weight, craft_exclusion: st.exclusion, craft_tag: st.tag },
+    rows: { item_class: st.classes, modifier: st.mod, essence: st.essence, socketable: st.socketable, modifier_family: st.familyLabel, modifier_weight: st.weight, modifier_exclusion: st.exclusion, modifier_tag: st.tag },
     translation: {
       all_text_total: st.modTotal, all_cn: st.modCn, all_tw: st.modTw, all_cn_pct: st.cnPct, all_tw_pct: st.twPct,
       craft_mod_total: modRow.t, craft_mod_cn: modRow.cn, craft_mod_tw: modRow.tw, craft_mod_cn_pct: modCnPct, craft_mod_tw_pct: modTwPct

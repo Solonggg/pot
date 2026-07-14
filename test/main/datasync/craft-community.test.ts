@@ -43,21 +43,22 @@ async function seedDb(): Promise<RawDb> {
     ['Ring', 'suffix', '+# TO MAXIMUM LIFE', 1, 50],
     ['Ring', 'suffix', '+# TO MAXIMUM LIFE', 2, 40]
   ]
-  for (const r of w) db.run('INSERT INTO craft_weight (base,gen,tmpl_key,tier,weight) VALUES (?,?,?,?,?)', r)
-  // craft_exclusion：两组 [A,B] / [C] → 3 行
+  for (const r of w) db.run('INSERT INTO modifier_weight (base,gen,tmpl_key,tier,weight) VALUES (?,?,?,?,?)', r)
+  // modifier_exclusion：两组 [A,B] / [C] → 3 行
   const ex = [
     [0, 'A'],
     [0, 'B'],
     [1, 'C']
   ]
-  for (const r of ex) db.run('INSERT INTO craft_exclusion (group_no,tmpl_key) VALUES (?,?)', r)
-  // craft_tag：byStat stat_1→fire / byFamily FamZ→[a,b] → 3 行
+  for (const r of ex) db.run('INSERT INTO modifier_exclusion (group_no,tmpl_key) VALUES (?,?)', r)
+  // modifier_tag(source='community')：byStat stat_1→fire / byFamily FamZ→[a,b] → 3 行
+  // （stat 数字键在库内存 'stat_' 前缀形态，导出剥回 bare 数字，与 writeCraftDb 回填对称）
   const tg = [
     ['stat', 'stat_1', 'fire'],
     ['family', 'FamZ', 'a'],
     ['family', 'FamZ', 'b']
   ]
-  for (const r of tg) db.run('INSERT INTO craft_tag (kind,key,tag) VALUES (?,?,?)', r)
+  for (const r of tg) db.run("INSERT INTO modifier_tag (kind,key,tag,source) VALUES (?,?,?,'community')", r)
   return db
 }
 
@@ -67,9 +68,9 @@ const count = (db: RawDb, table: string): number =>
 describe('exportCraftCommunity + writeCraftDb 往返', () => {
   it('导出社区三表 → 清空做装域重写 → 行数不丢', async () => {
     const db = await seedDb()
-    expect(count(db, 'craft_weight')).toBe(5)
-    expect(count(db, 'craft_exclusion')).toBe(3)
-    expect(count(db, 'craft_tag')).toBe(3)
+    expect(count(db, 'modifier_weight')).toBe(5)
+    expect(count(db, 'modifier_exclusion')).toBe(3)
+    expect(count(db, 'modifier_tag')).toBe(3)
 
     // 1) 导出（写回前捕获，等价管线 --community 输入）
     const community = exportCraftCommunity(db)
@@ -77,17 +78,18 @@ describe('exportCraftCommunity + writeCraftDb 往返', () => {
     expect(community.weights['Wand']['prefix']['#% INCREASED SPELL DAMAGE']).toEqual([100, 80, 60])
     expect(community.weights['Ring']['suffix']['+# TO MAXIMUM LIFE']).toEqual([50, 40])
     expect(community.exclusions).toEqual([['A', 'B'], ['C']])
-    expect(community.tags.byStat).toEqual({ stat_1: ['fire'] })
+    // stat 数字键导出剥回 bare 形态（库内存 'stat_1'）
+    expect(community.tags.byStat).toEqual({ '1': ['fire'] })
     expect(community.tags.byFamily).toEqual({ FamZ: ['a', 'b'] })
 
-    // 2) 清空做装域并回写（classes 空 → 0 mod；三表由 community 回灌）
+    // 2) 清空做装 solver 域并回写（classes 空 → 0 mod；三表由 community 回灌，stat 键重加 'stat_' 前缀）
     const writer = createWriterDb(db as never)
     writeCraftDb(writer, { version: 'test', classes: {} }, community)
 
     // 3) 三表行数与源库一字不差（未丢）
-    expect(count(db, 'craft_weight')).toBe(5)
-    expect(count(db, 'craft_exclusion')).toBe(3)
-    expect(count(db, 'craft_tag')).toBe(3)
+    expect(count(db, 'modifier_weight')).toBe(5)
+    expect(count(db, 'modifier_exclusion')).toBe(3)
+    expect(count(db, 'modifier_tag')).toBe(3)
     db.close()
   })
 

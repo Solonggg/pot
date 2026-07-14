@@ -7,6 +7,10 @@ export interface FxWritableDb {
 }
 
 export declare function writeFxSkills(db: FxWritableDb, skills: unknown[]): number
-export declare function writeFxGemDetails(db: FxWritableDb, details: Record<string, unknown>): number
+export declare function writeFxGemDetails(
+  db: FxWritableDb,
+  details: Record<string, unknown>,
+  colorByGem?: Record<string, string>
+): number
 export declare function writeCurrencyDetails(db: FxWritableDb, details: Record<string, unknown>): number
 export declare function writeUniqueDetails(db: FxWritableDb, details: Record<string, unknown>): number

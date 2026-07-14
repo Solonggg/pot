@@ -13,6 +13,7 @@ import {
   COARSE_CLASSES, POE2DB_CLS_TO_CLASS, GENERIC_CLS, GENERIC_CLS_NAME_FALLBACK,
   POE2DB_CLS_TO_COARSE, TRADE2_CAT_TO_COARSE,
 } from './class-map.mjs'
+import { itemId } from '../lib/item-id.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const OLD_DB = join(HERE, '../../resources/game.db')
@@ -23,6 +24,7 @@ const norm = (s) => (s || '').toLowerCase().replace(/[^a-z0-9]+/g, '')
 
 // ---- 新库 26 表 DDL（物品域 9 / 词缀与做装 solver 域 8 / 交易通货查找域 7 / 单行 2） ----
 const NEW_SCHEMA = `
+PRAGMA user_version = 4;
 CREATE TABLE item_class (
   code TEXT PRIMARY KEY, group_code TEXT NOT NULL, sort INTEGER NOT NULL,
   name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
@@ -46,10 +48,12 @@ CREATE TABLE item_ref (
 
 CREATE TABLE item_base_detail (
   item_id INTEGER PRIMARY KEY REFERENCES item(id),
-  tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
+  slug TEXT NOT NULL, cls TEXT NOT NULL, grp TEXT NOT NULL, icon TEXT,
+  tt_en TEXT, tt_cn TEXT, tt_tw TEXT
 );
 CREATE TABLE item_unique_detail (
   item_id INTEGER PRIMARY KEY REFERENCES item(id),
+  grp TEXT NOT NULL, base_en TEXT, base_cn TEXT, base_tw TEXT, icon TEXT,
   tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
 );
 CREATE TABLE item_gem_detail (
@@ -309,15 +313,16 @@ function main() {
     else { it.class_code = 'Unique'; uniqueFallback++ }
   }
 
-  // ---------- 分配 id（按 kind,name_en 稳定排序，0 起） ----------
+  // ---------- 分配 id（itemId(kind,name_en) 确定性 hash，与里程碑 B 管线 writer/datasync 同算法，
+  // 保证单表增量同步 INSERT OR IGNORE 收敛到同一脊柱；sort 另存展示序，按 kind,name_en 稳定排序 0 起） ----------
   const all = [...items.values()].sort((a, b) =>
     a.kind < b.kind ? -1 : a.kind > b.kind ? 1 : a.name_en < b.name_en ? -1 : a.name_en > b.name_en ? 1 : 0)
-  all.forEach((it, i) => { it.id = i })
+  all.forEach((it, i) => { it.id = itemId(it.kind, it.name_en); it.sort = i })
 
   const insItem = db.prepare('INSERT INTO item (id,kind,class_code,name_en,name_cn,name_tw,base_type_en,base_type_cn,base_type_tw,icon,sort) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
   for (const it of all) {
     insItem.run(it.id, it.kind, it.class_code, it.name_en, it.name_cn ?? null, it.name_tw ?? null,
-      it.base_type_en ?? null, it.base_type_cn ?? null, it.base_type_tw ?? null, it.icon ?? null, it.id)
+      it.base_type_en ?? null, it.base_type_cn ?? null, it.base_type_tw ?? null, it.icon ?? null, it.sort)
   }
   const idOf = (kind, rawName) => items.get(kind + '\0' + norm(rawName))?.id ?? null
 
@@ -329,16 +334,20 @@ function main() {
   }
 
   // ---------- detail 子表 ----------
-  const insBase = db.prepare('INSERT INTO item_base_detail VALUES (?,?,?,?)')
+  // item_base_detail：修正 4，覆盖全部 poe2db item_detail 行（含 grp='currency' 通货行，不再按 grp 剔除），
+  // slug/cls/grp/icon 原样保留（ItemsView 分组/键依赖）；item_id 按 grp 分流到 base/currency 两种 kind；
+  // 通货行 tt_en 本就为 NULL（旧库「重名行置 NULL，读侧 JOIN currency_detail 取单源」约定），列已放开可空。
+  const insBase = db.prepare('INSERT INTO item_base_detail VALUES (?,?,?,?,?,?,?,?)')
   let baseNullTt = 0
-  for (const r of old.prepare("SELECT name_en,tt_en,tt_cn,tt_tw FROM item_detail WHERE grp!='currency'").all()) {
-    if (r.tt_en == null) { baseNullTt++; continue }
-    insBase.run(idOf('base', r.name_en), r.tt_en, r.tt_cn, r.tt_tw)
+  for (const r of old.prepare('SELECT slug,cls,grp,icon,name_en,tt_en,tt_cn,tt_tw FROM item_detail').all()) {
+    if (r.tt_en == null) baseNullTt++
+    const kind = r.grp === 'currency' ? 'currency' : 'base'
+    insBase.run(idOf(kind, r.name_en), r.slug, r.cls, r.grp, r.icon, r.tt_en, r.tt_cn, r.tt_tw)
   }
 
-  const insUniq = db.prepare('INSERT INTO item_unique_detail VALUES (?,?,?,?)')
-  for (const r of old.prepare('SELECT name_en,tt_en,tt_cn,tt_tw FROM unique_detail').all()) {
-    insUniq.run(idOf('unique', r.name_en), r.tt_en, r.tt_cn, r.tt_tw)
+  const insUniq = db.prepare('INSERT INTO item_unique_detail VALUES (?,?,?,?,?,?,?,?,?)')
+  for (const r of old.prepare('SELECT name_en,grp,base_en,base_cn,base_tw,icon,tt_en,tt_cn,tt_tw FROM unique_detail').all()) {
+    insUniq.run(idOf('unique', r.name_en), r.grp, r.base_en, r.base_cn, r.base_tw, r.icon, r.tt_en, r.tt_cn, r.tt_tw)
   }
 
   // gem color 由 fx_skill 上移（同 gem 多行 color 一致，取任一 red/green/blue）
@@ -481,8 +490,8 @@ function main() {
   check(`modifier_weight=${rowCounts.modifier_weight}`, rowCounts.modifier_weight === 7745)
   check(`modifier_exclusion=${rowCounts.modifier_exclusion}`, rowCounts.modifier_exclusion === 102)
   check(`modifier_family=${rowCounts.modifier_family}`, rowCounts.modifier_family === 497)
-  const baseDetailExp = old.prepare("SELECT count(*) n FROM item_detail WHERE grp!='currency' AND tt_en IS NOT NULL").get().n
-  check(`item_base_detail=${rowCounts.item_base_detail}`, rowCounts.item_base_detail === baseDetailExp, `期望 ${baseDetailExp}（1845 中 ${baseNullTt} 行 tt_en 为空跳过）`)
+  const baseDetailExp = old.prepare('SELECT count(*) n FROM item_detail').get().n
+  check(`item_base_detail=${rowCounts.item_base_detail}`, rowCounts.item_base_detail === baseDetailExp, `期望 ${baseDetailExp}（含 tt_en 为空的通货行 ${baseNullTt} 条，不再跳过）`)
   check(`item_unique_detail=${rowCounts.item_unique_detail}`, rowCounts.item_unique_detail === 445)
   check(`item_gem_detail=${rowCounts.item_gem_detail}`, rowCounts.item_gem_detail === 963)
   check(`currency_craft=${rowCounts.currency_craft}`, rowCounts.currency_craft === 204)
@@ -518,7 +527,7 @@ function main() {
   report.itemRefBySource = refExpect
   report.unmappedClass = unmapped
   report.uniqueClassFallback = uniqueFallback
-  report.baseDetailNullTtSkipped = baseNullTt
+  report.baseDetailNullTt = baseNullTt
   report.currencyCraftItemHit = { hit: craftHit, total: rowCounts.currency_craft }
   report.essenceSocketableMiss = { essence: effMiss.essence.length, socketable: effMiss.socketable.length }
   writeFileSync(REPORT, JSON.stringify(report, null, 2))
@@ -527,7 +536,7 @@ function main() {
   lines.push(`  物品总数 ${report.itemTotal}  按 kind ${JSON.stringify(itemsByKind)}`)
   lines.push(`  unmappedClass（class 兜底 Currency） ${unmapped.length} 项`)
   lines.push(`  unique class 兜底 'Unique'（base 找不到） ${uniqueFallback} 项`)
-  lines.push(`  item_base_detail 跳过（tt_en 空） ${baseNullTt} 行`)
+  lines.push(`  item_base_detail 全量入库（含通货行），其中 tt_en 为空 ${baseNullTt} 行`)
   lines.push(`  currency_craft 全 ${rowCounts.currency_craft} 行入库，item_id 软连接命中 ${craftHit}/${rowCounts.currency_craft}`)
   lines.push(`  essence 漏 ${effMiss.essence.length} / socketable 漏 ${effMiss.socketable.length}`)
 

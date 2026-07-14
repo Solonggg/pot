@@ -1,225 +1,235 @@
 /**
- * game.db 单库 Schema v3（词缀 stat 归属布尔字段化 · 设计 §9）
- * 词库域 + 做装域全部表、索引、CHECK、WITHOUT ROWID、PRAGMA user_version=3。
- * build-modifier 首次建库时执行 SCHEMA_SQL（含词库域）；build-craft 复用同库写做装域。
+ * game.db 单库 Schema v4（以物品为中心的 26 表重设计 · 设计 doc/specs/20260714game.db物品中心重设计）
+ * 表定义逐字对齐 pipeline/build-item-graph/rebuild.mjs 的 NEW_SCHEMA（里程碑 A 已全硬验收的真相源）。
  *
- * v2→v3：前缀归属不再按行存（旧 stat_group_map 8054 行删除），改为 stat_base 上的
- * 10 个 in_<prefix> 布尔列。同一 (hash,text_en,translated) 词缀被多前缀归属时合并为一行，
- * 命中的前缀各置对应 in_* = 1。三语文本仍按核心 hash 只存一份（4959 行）；
- * stat_tag 挂 hash（跨前缀一致已实证）。craft_mod.stat_id 等保持完整前缀 id 软引用不变。
+ * 26 表 = 物品脊柱(9) + 词缀与做装 solver(8) + 交易/通货查找(7) + 单行(2)。
+ * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 26 表），
+ * build-craft/build-items/build-fx-skills 复用同库 UPSERT 各自脊柱片与域表。
  *
- * 运行时 modifier.stats 重建：固定块序 [pseudo,explicit,implicit,fractured,crafted,enchant,
- * rune,desecrated,sanctum,skill] 逐前缀 WHERE in_<prefix>=1 ORDER BY sort，id=前缀.hash，
- * 组 label 经 rune→augment 映射（其余恒等）。7 个策展序组（implicit/fractured/crafted/
- * enchant/rune/desecrated/sanctum）组内排列由官方策展序变为首次出现序（sort）——
- * 只影响搜索建议同分并列项顺序，无语义（设计 §9 已定案偏离，见验收核验脚本）。
+ * 跨 writer 物品脊柱收敛：item.id 由 pipeline/lib/item-id.mjs 的 itemId(kind,name) 确定性 hash 派生，
+ * 各 writer 独立算 id 后 INSERT OR IGNORE INTO item——任一 writer / datasync 单域跑都能独立 UPSERT
+ * 自己那片脊柱，无需全局重建。
  *
- * 与设计 §9 DDL 一致的必要维度：stat_base 主键含 translated 0/1——官方源同一 (hash,text_en)
- * 同时存在"有译文"与"无译文(NULL)"两种变体，PK (hash,text_en) 会丢行；加 translated 后行数恰 4959。
+ * v3→v4：词库域 stat_group/stat_base/stat_tag/item → modifier_stat_group/modifier_stat/modifier_tag/trade_item；
+ * 做装域 craft_* → modifier/modifier_family/modifier_weight/modifier_exclusion/currency_craft +
+ * item_currency_effect（essence+socketable 合并）；新增 item 脊柱 9 表。详见设计 §5。
+ *
+ * 运行时 modifier.stats 重建：固定块序 [pseudo,explicit,implicit,fractured,crafted,enchant,rune,
+ * desecrated,sanctum,skill] 逐前缀 WHERE in_<prefix>=1 ORDER BY sort，id=前缀.hash，rune→augment。
  * author: wangjie
  */
 
-// 库头（PRAGMA + 跨域共享 meta 表）。运行时 modifier 域重建不触 meta（做装/异界域共用）。
+// 库头：PRAGMA。meta/atlas_payload 单行表在 SINGLE_DDL。
 const HEAD_DDL = `
-PRAGMA user_version = 3;
+PRAGMA user_version = 4;
+`
 
+/**
+ * 物品脊柱域（9 表）。item_class 为全库物品分类主数据；item 为规范物品脊柱（跨来源 name_en 归并，
+ * id 稳定 hash）；item_ref 消灭 name_en 软连接；1:1 detail 子表 tt_* 存 tooltip JSON 快照。
+ * 各 writer 建库时随 SCHEMA_SQL 创建一次，datasync 单域同步不 DROP（被跨域 FK 引用）。
+ */
+const ITEM_DDL = `
+CREATE TABLE item_class (
+  code TEXT PRIMARY KEY, group_code TEXT NOT NULL, sort INTEGER NOT NULL,
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
+) WITHOUT ROWID;
+
+CREATE TABLE item (
+  id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('base','unique','currency','gem','socketable')),
+  class_code TEXT NOT NULL REFERENCES item_class(code),
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
+  base_type_en TEXT, base_type_cn TEXT, base_type_tw TEXT,
+  icon TEXT, sort INTEGER NOT NULL,
+  UNIQUE (kind, name_en)
+);
+
+CREATE TABLE item_ref (
+  source TEXT NOT NULL, ext_key TEXT NOT NULL,
+  item_id INTEGER NOT NULL REFERENCES item(id),
+  PRIMARY KEY (source, ext_key)
+) WITHOUT ROWID;
+
+-- 修正 4（设计 §9.7）：detail 表原样保留 poe2db 目录维度（slug/cls/grp/icon），物品库 ItemsView
+-- 按 cls 分组、slug 作键、grp 分暗金。item_base_detail 覆盖全部 poe2db 目录物品（base+通货，含旧
+-- item_detail grp='currency' 行），通货行 tt_* 可空，读侧 JOIN item_currency_detail 取单源 tt。
+CREATE TABLE item_base_detail (
+  item_id INTEGER PRIMARY KEY REFERENCES item(id),
+  slug TEXT NOT NULL, cls TEXT NOT NULL, grp TEXT NOT NULL, icon TEXT,
+  tt_en TEXT, tt_cn TEXT, tt_tw TEXT
+);
+CREATE TABLE item_unique_detail (
+  item_id INTEGER PRIMARY KEY REFERENCES item(id),
+  grp TEXT NOT NULL, base_en TEXT, base_cn TEXT, base_tw TEXT, icon TEXT,
+  tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
+);
+CREATE TABLE item_gem_detail (
+  item_id INTEGER PRIMARY KEY REFERENCES item(id),
+  attr TEXT NOT NULL DEFAULT 'none', gem_kind TEXT NOT NULL DEFAULT 'active',
+  color TEXT, hover_bg TEXT,
+  tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
+);
+CREATE TABLE item_currency_detail (
+  item_id INTEGER PRIMARY KEY REFERENCES item(id),
+  stack_max INTEGER, variant TEXT,
+  tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
+);
+CREATE TABLE item_currency_effect (
+  id INTEGER PRIMARY KEY,
+  item_id INTEGER NOT NULL REFERENCES item(id),
+  class_code TEXT NOT NULL REFERENCES item_class(code),
+  kind TEXT NOT NULL CHECK (kind IN ('essence','socketable')),
+  gen TEXT CHECK (gen IN ('prefix','suffix')),
+  is_perfect INTEGER NOT NULL DEFAULT 0, removes INTEGER NOT NULL DEFAULT 0,
+  stat_id TEXT, text_en TEXT NOT NULL, text_cn TEXT, text_tw TEXT
+);
+
+CREATE TABLE item_skill_effect (
+  dir TEXT PRIMARY KEY,
+  item_id INTEGER REFERENCES item(id),
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
+  common INTEGER NOT NULL DEFAULT 0, icon TEXT
+) WITHOUT ROWID;
+`
+
+/** 词缀 stat 目录域（modifier_stat_group / modifier_stat）——modifier writer 拥有，datasync modifier 域 DROP 重建。 */
+const STAT_DDL = `
+CREATE TABLE modifier_stat_group (
+  id TEXT PRIMARY KEY, sort INTEGER NOT NULL,
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
+) WITHOUT ROWID;
+
+CREATE TABLE modifier_stat (
+  hash TEXT NOT NULL, text_en TEXT NOT NULL,
+  translated INTEGER NOT NULL CHECK (translated IN (0,1)),
+  text_cn TEXT, text_tw TEXT, sort INTEGER NOT NULL,
+  in_pseudo INTEGER NOT NULL DEFAULT 0, in_explicit INTEGER NOT NULL DEFAULT 0,
+  in_implicit INTEGER NOT NULL DEFAULT 0, in_fractured INTEGER NOT NULL DEFAULT 0,
+  in_crafted INTEGER NOT NULL DEFAULT 0, in_enchant INTEGER NOT NULL DEFAULT 0,
+  in_rune INTEGER NOT NULL DEFAULT 0, in_desecrated INTEGER NOT NULL DEFAULT 0,
+  in_sanctum INTEGER NOT NULL DEFAULT 0, in_skill INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (hash, text_en, translated)
+) WITHOUT ROWID;
+`
+
+/**
+ * modifier_tag（trade2 stat_tag + community craft_tag 合并，source 区分）——两 writer 共写、
+ * 各自只清自己 source 的行（datasync 不整表 DROP，避免丢另一 source）。故独立于 STAT_DDL/CRAFT_DDL。
+ */
+const MODIFIER_TAG_DDL = `
+CREATE TABLE modifier_tag (
+  kind TEXT NOT NULL CHECK (kind IN ('stat','family')),
+  key TEXT NOT NULL, tag TEXT NOT NULL,
+  source TEXT NOT NULL CHECK (source IN ('trade2','community')),
+  PRIMARY KEY (kind, key, tag, source)
+) WITHOUT ROWID;
+`
+
+/** 做装 solver 域（modifier_family / modifier / modifier_exclusion / modifier_weight / currency_craft）——craft writer 拥有。 */
+const CRAFT_SOLVER_DDL = `
+CREATE TABLE modifier_family (
+  family TEXT PRIMARY KEY, name_cn TEXT, name_tw TEXT
+) WITHOUT ROWID;
+
+CREATE TABLE modifier (
+  id INTEGER PRIMARY KEY,
+  class_code TEXT NOT NULL REFERENCES item_class(code),
+  pool TEXT NOT NULL CHECK (pool IN ('normal','desecrated','corrupted')),
+  gen TEXT NOT NULL CHECK (gen IN ('prefix','suffix','implicit')),
+  family TEXT NOT NULL REFERENCES modifier_family(family),
+  name TEXT NOT NULL, tier INTEGER NOT NULL, ilvl INTEGER NOT NULL, weight INTEGER NOT NULL,
+  stat_scope TEXT, stat_hash TEXT,
+  text_en TEXT NOT NULL, text_cn TEXT, text_tw TEXT
+);
+
+CREATE TABLE modifier_exclusion (
+  group_no INTEGER NOT NULL, tmpl_key TEXT NOT NULL,
+  PRIMARY KEY (group_no, tmpl_key)
+) WITHOUT ROWID;
+
+CREATE TABLE modifier_weight (
+  base TEXT NOT NULL, gen TEXT NOT NULL, tmpl_key TEXT NOT NULL,
+  tier INTEGER NOT NULL, weight INTEGER NOT NULL,
+  PRIMARY KEY (base, gen, tmpl_key, tier)
+) WITHOUT ROWID;
+
+CREATE TABLE currency_craft (
+  id TEXT PRIMARY KEY,
+  item_id INTEGER REFERENCES item(id),
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
+  category TEXT NOT NULL, subtype TEXT, deterministic INTEGER,
+  rarity_pre TEXT, slot TEXT, min_mod_level INTEGER,
+  direction TEXT, since_version TEXT, confidence TEXT
+) WITHOUT ROWID;
+`
+
+/**
+ * 交易 / 通货查找域（7 表，扁平字典，不并入 item 脊柱；设计 §9.6 修正 3）——modifier writer 拥有，
+ * datasync modifier 域 DROP 重建。trade_item = 旧 trade2 item 改名（避与脊柱 item 冲突）。
+ */
+const TRADE_DDL = `
+CREATE TABLE trade_item (
+  id INTEGER PRIMARY KEY,
+  category TEXT NOT NULL, is_unique INTEGER NOT NULL DEFAULT 0, sort INTEGER NOT NULL,
+  type_en TEXT NOT NULL, type_cn TEXT, type_tw TEXT,
+  name_en TEXT, name_cn TEXT, name_tw TEXT
+);
+CREATE TABLE currency (
+  id TEXT PRIMARY KEY, sort INTEGER NOT NULL,
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT, image TEXT
+) WITHOUT ROWID;
+CREATE TABLE currency_alias (
+  name_en TEXT PRIMARY KEY, name_cn TEXT, name_tw TEXT, source TEXT NOT NULL
+) WITHOUT ROWID;
+CREATE TABLE currency_effect (
+  name_en TEXT PRIMARY KEY, effect_en TEXT, effect_cn TEXT, effect_tw TEXT, source TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE filter (
+  group_id TEXT NOT NULL, id TEXT NOT NULL, sort INTEGER NOT NULL,
+  name_en TEXT, name_cn TEXT, name_tw TEXT,
+  PRIMARY KEY (group_id, id)
+) WITHOUT ROWID;
+CREATE TABLE filter_option (
+  group_id TEXT NOT NULL, filter_id TEXT NOT NULL, option_id TEXT, sort INTEGER NOT NULL,
+  name_en TEXT, name_cn TEXT, name_tw TEXT,
+  FOREIGN KEY (group_id, filter_id) REFERENCES filter(group_id, id)
+);
+CREATE TABLE league (
+  id TEXT PRIMARY KEY, realm TEXT NOT NULL, sort INTEGER NOT NULL, text TEXT NOT NULL
+) WITHOUT ROWID;
+`
+
+/** 单行域（atlas_payload / meta）。 */
+const SINGLE_DDL = `
+CREATE TABLE atlas_payload (
+  key TEXT PRIMARY KEY CHECK(key='data'), json TEXT NOT NULL
+) WITHOUT ROWID;
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 `
 
 /**
- * 词库域 DDL（官方 trade2 数据 11 张表，不含共享 meta）。
- * 单独导出供运行时应用内同步（datasync modifier 域）先 DROP 再重建这些表用——
- * 与 SCHEMA_SQL 同一字符串来源，零漂移。
+ * 词库域 DDL（datasync modifier 域先 DROP MODIFIER_TABLES 再重建这些表用）：stat 目录 + 交易/通货查找。
+ * modifier_tag 与 item 脊柱不在此（跨 source/跨域共享，datasync 不整表 DROP）。与 SCHEMA_SQL 同一字符串来源，零漂移。
  */
-export const MODIFIER_DDL = `
--- ============ 词库域（官方 trade2 数据） ============
-CREATE TABLE stat_group (
-  id      TEXT PRIMARY KEY,
-  sort    INTEGER NOT NULL,
-  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
-) WITHOUT ROWID;
+export const MODIFIER_DDL = STAT_DDL + TRADE_DDL
 
--- 词缀本体：三语只存一份；前缀归属为布尔列（v3，见文件头注）。
--- translated 维度：同一 (hash,text_en) 存在有译文/无译文两种变体，入主键保 4959 行不丢。
-CREATE TABLE stat_base (
-  hash       TEXT NOT NULL,          -- 去前缀核心 id（stat_363924732 / pseudo_total_…）
-  text_en    TEXT NOT NULL,
-  translated INTEGER NOT NULL CHECK (translated IN (0,1)),
-  text_cn    TEXT, text_tw TEXT,     -- translated=0 时恒为 NULL
-  sort       INTEGER NOT NULL,       -- 首次出现的官方序（组内重建序）
-  in_pseudo     INTEGER NOT NULL DEFAULT 0,   -- 伪属性
-  in_explicit   INTEGER NOT NULL DEFAULT 0,   -- 随机词缀
-  in_implicit   INTEGER NOT NULL DEFAULT 0,   -- 固定词缀
-  in_fractured  INTEGER NOT NULL DEFAULT 0,   -- 可破裂
-  in_crafted    INTEGER NOT NULL DEFAULT 0,   -- 可工艺
-  in_enchant    INTEGER NOT NULL DEFAULT 0,   -- 附魔
-  in_rune       INTEGER NOT NULL DEFAULT 0,   -- 符文（组 label=augment）
-  in_desecrated INTEGER NOT NULL DEFAULT 0,
-  in_sanctum    INTEGER NOT NULL DEFAULT 0,
-  in_skill      INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY (hash, text_en, translated)
-) WITHOUT ROWID;
-
--- stat_tag 改挂核心 hash（跨前缀一致已实证）
-CREATE TABLE stat_tag (
-  hash TEXT NOT NULL,
-  tag  TEXT NOT NULL,
-  PRIMARY KEY (hash, tag)
-) WITHOUT ROWID;
-CREATE INDEX idx_stat_tag_tag ON stat_tag(tag);
-
-CREATE TABLE item (
-  id        INTEGER PRIMARY KEY,
-  category  TEXT NOT NULL,
-  is_unique INTEGER NOT NULL DEFAULT 0,
-  sort      INTEGER NOT NULL,
-  type_en   TEXT NOT NULL, type_cn TEXT, type_tw TEXT,
-  name_en   TEXT, name_cn TEXT, name_tw TEXT
-);
-CREATE INDEX idx_item_category ON item(category);
-
-CREATE TABLE currency (
-  id      TEXT PRIMARY KEY,
-  sort    INTEGER NOT NULL,
-  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
-  image   TEXT
-) WITHOUT ROWID;
-
-CREATE TABLE currency_alias (
-  name_en TEXT PRIMARY KEY,
-  name_cn TEXT, name_tw TEXT,
-  source  TEXT NOT NULL
-) WITHOUT ROWID;
-
--- 通货游戏内表述（poe2db/poe2wiki 官方 tooltip 原文，三语）
--- 来源：pipeline/build-craft/data/craft-currency 六文件的 poe2db_effect_en/cn/tw；无 effect 的条目不入表
-CREATE TABLE currency_effect (
-  name_en   TEXT PRIMARY KEY,
-  effect_en TEXT,
-  effect_cn TEXT,
-  effect_tw TEXT,
-  source    TEXT NOT NULL
-) WITHOUT ROWID;
-
-CREATE TABLE filter (
-  group_id TEXT NOT NULL,
-  id       TEXT NOT NULL,
-  sort     INTEGER NOT NULL,
-  name_en  TEXT, name_cn TEXT, name_tw TEXT,
-  PRIMARY KEY (group_id, id)
-) WITHOUT ROWID;
-
-CREATE TABLE filter_option (
-  group_id  TEXT NOT NULL,
-  filter_id TEXT NOT NULL,
-  option_id TEXT,
-  sort      INTEGER NOT NULL,
-  name_en   TEXT, name_cn TEXT, name_tw TEXT,
-  FOREIGN KEY (group_id, filter_id) REFERENCES filter(group_id, id)
-);
-CREATE INDEX idx_filter_option ON filter_option(group_id, filter_id);
-
-CREATE TABLE league (
-  id    TEXT PRIMARY KEY,
-  realm TEXT NOT NULL,
-  sort  INTEGER NOT NULL,
-  text  TEXT NOT NULL
-) WITHOUT ROWID;
-`
-
-// 做装域 DDL（poe2db + 社区数据）。
-const CRAFT_DDL = `
--- ============ 做装域（poe2db + 社区数据） ============
-CREATE TABLE craft_class (
-  code       TEXT PRIMARY KEY,
-  group_code TEXT NOT NULL,
-  sort       INTEGER NOT NULL,
-  name_en    TEXT NOT NULL, name_cn TEXT, name_tw TEXT
-) WITHOUT ROWID;
-
-CREATE TABLE craft_mod (
-  id         INTEGER PRIMARY KEY,
-  class_code TEXT NOT NULL REFERENCES craft_class(code),
-  pool       TEXT NOT NULL CHECK (pool IN ('normal','desecrated','corrupted')),
-  gen        TEXT NOT NULL CHECK (gen IN ('prefix','suffix','implicit')),
-  family     TEXT NOT NULL,
-  name       TEXT NOT NULL,
-  tier       INTEGER NOT NULL,
-  ilvl       INTEGER NOT NULL,
-  weight     INTEGER NOT NULL,
-  stat_id    TEXT,
-  text_en    TEXT NOT NULL,
-  text_cn    TEXT, text_tw TEXT
-);
-CREATE INDEX idx_craft_mod_class ON craft_mod(class_code, pool, gen);
-CREATE INDEX idx_craft_mod_family ON craft_mod(class_code, family);
-
-CREATE TABLE craft_essence (
-  id          INTEGER PRIMARY KEY,
-  class_code  TEXT NOT NULL REFERENCES craft_class(code),
-  gen         TEXT NOT NULL CHECK (gen IN ('prefix','suffix')),
-  name_en     TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
-  is_perfect  INTEGER NOT NULL DEFAULT 0,
-  removes     INTEGER NOT NULL DEFAULT 0,
-  stat_id     TEXT,
-  text_en     TEXT NOT NULL, text_cn TEXT, text_tw TEXT
-);
-CREATE INDEX idx_craft_essence ON craft_essence(class_code);
-
-CREATE TABLE craft_socketable (
-  id         INTEGER PRIMARY KEY,
-  class_code TEXT NOT NULL REFERENCES craft_class(code),
-  name_en    TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
-  stat_id    TEXT,
-  text_en    TEXT NOT NULL, text_cn TEXT, text_tw TEXT
-);
-CREATE INDEX idx_craft_socketable ON craft_socketable(class_code);
-
-CREATE TABLE craft_family_label (
-  family  TEXT PRIMARY KEY,
-  name_cn TEXT NOT NULL, name_tw TEXT NOT NULL
-) WITHOUT ROWID;
-
-CREATE TABLE craft_weight (
-  base     TEXT NOT NULL,
-  gen      TEXT NOT NULL,
-  tmpl_key TEXT NOT NULL,
-  tier     INTEGER NOT NULL,
-  weight   INTEGER NOT NULL,
-  PRIMARY KEY (base, gen, tmpl_key, tier)
-) WITHOUT ROWID;
-
-CREATE TABLE craft_exclusion (
-  group_no INTEGER NOT NULL,
-  tmpl_key TEXT NOT NULL,
-  PRIMARY KEY (group_no, tmpl_key)
-) WITHOUT ROWID;
-CREATE INDEX idx_excl_key ON craft_exclusion(tmpl_key);
-
-CREATE TABLE craft_tag (
-  kind TEXT NOT NULL CHECK (kind IN ('stat','family')),
-  key  TEXT NOT NULL,
-  tag  TEXT NOT NULL,
-  PRIMARY KEY (kind, key, tag)
-) WITHOUT ROWID;
-`
+/** 单库 Schema v4 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 单行）。build-modifier 首建库执行。 */
+export const SCHEMA_SQL = HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + SINGLE_DDL
 
 /**
- * 单库 Schema v3 全量 DDL（库头 + 词库域 + 做装域）。build-modifier 首建库执行；
- * 由 HEAD_DDL + MODIFIER_DDL + CRAFT_DDL 拼接，与拆分前逐字符一致（零漂移）。
+ * 词库域表名（datasync modifier 同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。
+ * 不含 modifier_tag（source 区分，只删 trade2 行）与 item 脊柱（跨域 FK 引用，不 DROP）。
  */
-export const SCHEMA_SQL = HEAD_DDL + MODIFIER_DDL + CRAFT_DDL
-
-/** 词库域表名（运行时同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。 */
 export const MODIFIER_TABLES = [
-  'filter_option', 'filter', 'stat_tag', 'stat_base', 'stat_group',
-  'item', 'currency', 'currency_alias', 'currency_effect', 'league'
+  'filter_option', 'filter', 'modifier_stat', 'modifier_stat_group',
+  'trade_item', 'currency', 'currency_alias', 'currency_effect', 'league'
 ]
 
 /**
  * stat 前缀固定块序（官方 stats 数组连续块顺序，已实证 sort 区间互不交叠）。
- * 前缀 → 组 label 映射除 rune→augment 外恒等。v3 重建 modifier.stats 与管线 en→id/模板
- * 关联流均按此块序逐前缀 WHERE in_<prefix>=1 ORDER BY sort 拼接，三方一致。
+ * 前缀 → 组 label 映射除 rune→augment 外恒等。
  */
 export const STAT_PREFIX_ORDER = [
   'pseudo', 'explicit', 'implicit', 'fractured', 'crafted',
@@ -230,9 +240,8 @@ export const PREFIX_GROUP = { rune: 'augment' }
 const IN_COL = (p) => 'in_' + p
 
 /**
- * v3 stat 有序流 SQL：按固定块序逐前缀 UNION ALL，每段 WHERE in_<prefix>=1 ORDER BY sort。
- * 输出列：id(前缀.hash)、group_id、text_en、text_tw、text_cn、hash、translated。
- * blockNo 保证块间顺序（pseudo=0…skill=9），块内 ORDER BY sort。
+ * v4 stat 有序流 SQL：按固定块序逐前缀 UNION ALL，每段 WHERE in_<prefix>=1 ORDER BY sort。
+ * 表名 modifier_stat（原 stat_base）。输出列：id(前缀.hash)、group_id、text_en、text_tw、text_cn、hash、translated。
  * @returns {string} 完整 SELECT SQL
  */
 export function statStreamSql() {
@@ -241,14 +250,19 @@ export function statStreamSql() {
     return `SELECT ${i} AS block_no, sort,
       '${p}' || '.' || hash AS id, '${gid}' AS group_id,
       text_en, text_tw, text_cn, hash, translated
-    FROM stat_base WHERE ${IN_COL(p)} = 1`
+    FROM modifier_stat WHERE ${IN_COL(p)} = 1`
   })
   return parts.join('\nUNION ALL\n') + '\nORDER BY block_no, sort'
 }
 
-/** 做装域表名（build-craft 事务内先清空再重写，避免残留；子表在前 craft_class 殿后，FK 开启下删除不违约） */
+/**
+ * 做装域 writer 清空表名（build-craft 事务内先清空再重写，避免残留）。
+ * 均为 craft writer 独占且无跨域 FK 被引用的表；子表在前、父表殿后（modifier→modifier_family），FK 开启下删除不违约。
+ * item_class（跨域共享）与 modifier_tag（source 区分）不在此，由 writeCraftDb 内以 INSERT OR IGNORE /
+ * DELETE WHERE source='community' 单独处理。currency_craft 由独立命令 pipeline:craft-currency
+ * （write-currency.mjs）拥有，writeCraftDb 零接触（避免误清 solver 单一事实源）。
+ */
 export const CRAFT_TABLES = [
-  'craft_mod', 'craft_essence', 'craft_socketable',
-  'craft_family_label', 'craft_weight', 'craft_exclusion', 'craft_tag',
-  'craft_class'
+  'modifier', 'item_currency_effect',
+  'modifier_exclusion', 'modifier_weight', 'modifier_family'
 ]

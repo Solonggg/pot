@@ -1,8 +1,8 @@
 /**
  * 游戏内容详情五表读取器单测：sql.js 打开真实 resources/game.db，
- * 断言 fx_skill / fx_gem_detail / currency_detail / unique_detail / atlas_payload
- * 行数阈值 + 一条抽样（tt_en 可解析出 lines 数组、Detonate Dead 四目录）。
- * 迁移前这些数据分散在 5 个 resources/*.json，现统一并入 game.db。
+ * 断言 item_skill_effect / item_gem_detail / item_currency_detail / item_unique_detail / atlas_payload
+ * 行数阈值 + 一条抽样（tt_en 可解析出 lines 数组、Detonate Dead 四目录经 item_ref 反查）。
+ * 物品中心重设计后详情表并入 item 脊柱（item_id 关联），gem_id 经 item_ref(source='poe2db-gem') 还原。
  * author: wangjie
  */
 import { describe, it, expect, beforeAll } from 'vitest'
@@ -32,26 +32,32 @@ function one(sql: string): SqlValue {
 
 describe('game.db 游戏内容详情五表', () => {
   it('五表行数达阈值', () => {
-    expect(Number(one('SELECT COUNT(*) FROM fx_skill'))).toBeGreaterThanOrEqual(600)
-    expect(Number(one('SELECT COUNT(*) FROM fx_gem_detail'))).toBeGreaterThanOrEqual(100)
-    expect(Number(one('SELECT COUNT(*) FROM currency_detail'))).toBeGreaterThanOrEqual(594)
-    expect(Number(one('SELECT COUNT(*) FROM unique_detail'))).toBeGreaterThanOrEqual(400)
+    expect(Number(one('SELECT COUNT(*) FROM item_skill_effect'))).toBeGreaterThanOrEqual(600)
+    expect(Number(one('SELECT COUNT(*) FROM item_gem_detail'))).toBeGreaterThanOrEqual(100)
+    expect(Number(one('SELECT COUNT(*) FROM item_currency_detail'))).toBeGreaterThanOrEqual(594)
+    expect(Number(one('SELECT COUNT(*) FROM item_unique_detail'))).toBeGreaterThanOrEqual(400)
     expect(Number(one('SELECT COUNT(*) FROM atlas_payload'))).toBe(1)
   })
 
-  it('fx_skill：Detonate Dead 关联 4 个目录', () => {
-    expect(Number(one("SELECT COUNT(*) FROM fx_skill WHERE gem_id = 'Detonate_Dead'"))).toBe(4)
+  it('item_skill_effect：Detonate Dead 关联 4 个目录（经 item_ref 反查 gem_id）', () => {
+    expect(
+      Number(
+        one(
+          "SELECT COUNT(*) FROM item_skill_effect s JOIN item_ref r ON r.item_id = s.item_id AND r.source = 'poe2db-gem' WHERE r.ext_key = 'Detonate_Dead'"
+        )
+      )
+    ).toBe(4)
   })
 
-  it('currency_detail：抽一条 tt_en 可解析出 lines 数组', () => {
-    const tt = one('SELECT tt_en FROM currency_detail LIMIT 1')
+  it('item_currency_detail：抽一条 tt_en 可解析出 lines 数组', () => {
+    const tt = one('SELECT tt_en FROM item_currency_detail WHERE tt_en IS NOT NULL LIMIT 1')
     const obj = JSON.parse(String(tt))
     expect(Array.isArray(obj.lines)).toBe(true)
     expect(obj.lines.length).toBeGreaterThan(0)
   })
 
-  it('unique_detail：抽一条 tt_en 可解析出 lines 数组', () => {
-    const tt = one('SELECT tt_en FROM unique_detail LIMIT 1')
+  it('item_unique_detail：抽一条 tt_en 可解析出 lines 数组', () => {
+    const tt = one('SELECT tt_en FROM item_unique_detail LIMIT 1')
     const obj = JSON.parse(String(tt))
     expect(Array.isArray(obj.lines)).toBe(true)
     expect(obj.lines.length).toBeGreaterThan(0)
