@@ -18,6 +18,7 @@
     "dist": "npm run check:data && electron-vite build && electron-builder --mac --win",
     "pipeline:lexicon": "node pipeline/build-lexicon/index.mjs",
     "pipeline:craft": "node pipeline/build-craft/index.mjs",
+    "pipeline:craft-currency": "node pipeline/build-craft/write-currency.mjs",
     "pipeline:atlas": "node pipeline/build-atlas-strategies/index.mjs",
     "pipeline:items": "node pipeline/build-items/index.mjs",
     "pipeline:ui-assets": "node pipeline/fetch-ui-assets/index.mjs"

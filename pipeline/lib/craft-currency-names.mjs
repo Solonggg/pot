@@ -1,14 +1,13 @@
 /**
- * 从 src/shared/craft-data 的 6 个 JSON 派生 currencyNames（管线侧 ESM 版）——
- * 等价于 src/shared/craft-data/index.ts 的 currencyNames 导出，供 writeLexiconDb 的
- * currency_alias craft-data 来源使用（本阶段不改 craft-data，只读其 JSON）。
+ * 从 pipeline/build-craft/data/craft-currency 的 6 个 JSON 派生 currencyNames（管线侧 ESM 版）——
+ * 供 writeLexiconDb 的 currency_alias craft-data 来源使用（构建期读源 JSON）。
  * author: wangjie
  */
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const CRAFT_DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../../src/shared/craft-data')
+const CRAFT_DATA_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../build-craft/data/craft-currency')
 
 const CRAFT_DATA_FILES = ['orbs', 'essences', 'omens', 'bones', 'runes', 'special']
 

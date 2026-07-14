@@ -125,6 +125,30 @@ export interface CraftTags {
   byFamily: Record<string, string[]>
 }
 
+/**
+ * 做装通货机制参数行（game.db craft_currency 表，列一一对应）。
+ * solver（catalog/omens）唯一数据源：注入后派生崇高/混沌缩池、遗骨变体、定向预兆等。
+ * effect/图标等文本域不在此表（由 currency_effect/currency 表承载）。
+ */
+export interface CraftCurrencyRow {
+  id: string
+  name_en: string
+  name_cn: string | null
+  name_tw: string | null
+  category: string
+  subtype: string | null
+  /** 是否确定性效果（1/0/NULL=源缺省） */
+  deterministic: boolean | null
+  /** 适用稀有度枚举（normal/magic/rare/unique/any），NULL=不限 */
+  rarity_pre: string[] | null
+  slot: string | null
+  min_mod_level: number | null
+  /** 定向预兆方向：prefix/suffix/homogenising，NULL=非定向 */
+  direction: string | null
+  since_version: string | null
+  confidence: string | null
+}
+
 /** 做装区块 */
 export interface CraftData {
   version: string
@@ -144,6 +168,8 @@ export interface CraftData {
 export interface GameData {
   lexicon: LexiconData
   craft: CraftData
+  /** 做装通货机制参数（game.db craft_currency 表）；renderer/worker 注入 craft-solver */
+  craftCurrencies: CraftCurrencyRow[]
   /** 内置异界八机制策略数据（game.db atlas_payload 表，随 GameData 一并加载） */
   atlas: AtlasStrategyData
   meta: Record<string, string>

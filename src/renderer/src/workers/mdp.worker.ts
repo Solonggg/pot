@@ -7,14 +7,16 @@
  * author: wangjie
  */
 import {
-  solveMdp, extractTopPlans, mdpCostItems,
-  type CraftItemState, type CraftRoutePools, type MdpAction, type MdpPlan, type TargetAffixSpec
+  solveMdp, extractTopPlans, mdpCostItems, initCraftCurrencies,
+  type CraftCurrencyRow, type CraftItemState, type CraftRoutePools, type MdpAction, type MdpPlan, type TargetAffixSpec
 } from '@shared/craft-solver'
 
 export interface MdpWorkerRequest {
   state: CraftItemState
   targets: TargetAffixSpec[]
   pools: CraftRoutePools
+  /** game.db craft_currency 全部行：worker 独立线程，求解前 init solver（无状态残留） */
+  rows: CraftCurrencyRow[]
   /** 通货英文名→崇高石计价；有则求解按真实成本最优，无则单位成本 */
   prices?: Record<string, number>
   /** 禁用的通货/预兆英文名清单 */
@@ -24,8 +26,9 @@ export interface MdpWorkerRequest {
 export type MdpWorkerResponse = { tops: MdpPlan[]; missingPrices: string[] } | { error: string }
 
 self.onmessage = (ev: MessageEvent<MdpWorkerRequest>): void => {
-  const { state, targets, pools, prices, disabled } = ev.data
+  const { state, targets, pools, rows, prices, disabled } = ev.data
   try {
+    initCraftCurrencies(rows) // 独立线程：求解前注入 craft_currency（catalog/omens 派生依赖）
     // 缺价通货收集（求解全程只在 costOf 命中的动作上累积；缺价按 1 ex 兜底）
     const missing = new Set<string>()
     const costOf = prices

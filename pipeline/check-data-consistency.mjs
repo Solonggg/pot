@@ -282,6 +282,32 @@ if (existing.has('item_detail')) {
   }
 }
 
+// 4.7 craft_currency 做装通货机制参数（pipeline:craft-currency 单表增量入库）：
+//   存在、行数 ≥ 200（去重后 204）；rarity_pre 拆逗号后 ∈ {normal,magic,rare,unique,any}；
+//   direction ∈ {prefix,suffix,homogenising} 或 NULL。（源数据实测含 any 与 homogenising，见 write-currency.mjs）
+const RARITY_ALLOWED = new Set(['normal', 'magic', 'rare', 'unique', 'any'])
+const DIRECTION_ALLOWED = new Set(['prefix', 'suffix', 'homogenising'])
+if (!existing.has('craft_currency')) {
+  fail('找不到 craft_currency 表；请运行 npm run pipeline:craft-currency')
+} else {
+  const c = db.prepare('SELECT COUNT(*) c FROM craft_currency').get().c
+  if (c >= 200) console.log(`[check-data] ✓ craft_currency: ${c} 行 ≥ 200`)
+  else fail(`craft_currency 行数 ${c} 低于阈值 200`)
+
+  const badRarity = db
+    .prepare('SELECT rarity_pre FROM craft_currency WHERE rarity_pre IS NOT NULL')
+    .all()
+    .filter((r) => r.rarity_pre.split(',').some((v) => !RARITY_ALLOWED.has(v)))
+  if (badRarity.length === 0) console.log(`[check-data] ✓ craft_currency.rarity_pre 全部合法（∈ ${[...RARITY_ALLOWED].join('/')}）`)
+  else fail(`craft_currency.rarity_pre 非法值 ${badRarity.length} 行（如 ${badRarity[0].rarity_pre}）`)
+
+  const badDir = db
+    .prepare('SELECT COUNT(*) n FROM craft_currency WHERE direction IS NOT NULL AND direction NOT IN (?,?,?)')
+    .get('prefix', 'suffix', 'homogenising').n
+  if (badDir === 0) console.log(`[check-data] ✓ craft_currency.direction 全部合法（∈ ${[...DIRECTION_ALLOWED].join('/')} 或 NULL）`)
+  else fail(`craft_currency.direction 非法值 ${badDir} 行（应 ∈ ${[...DIRECTION_ALLOWED].join('/')} 或 NULL）`)
+}
+
 // 5. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有碑牌机制词缀非空、statId 回填率
 const EXPECTED_MECHANICS = ['breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema']
 // 无石板/无词缀机制（走攻略卡）

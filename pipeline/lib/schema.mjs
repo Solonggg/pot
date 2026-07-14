@@ -92,7 +92,7 @@ CREATE TABLE currency_alias (
 ) WITHOUT ROWID;
 
 -- 通货游戏内表述（poe2db/poe2wiki 官方 tooltip 原文，三语）
--- 来源：src/shared/craft-data 六文件的 poe2db_effect_en/cn/tw；无 effect 的条目不入表
+-- 来源：pipeline/build-craft/data/craft-currency 六文件的 poe2db_effect_en/cn/tw；无 effect 的条目不入表
 CREATE TABLE currency_effect (
   name_en   TEXT PRIMARY KEY,
   effect_en TEXT,

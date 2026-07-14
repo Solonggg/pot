@@ -31,9 +31,10 @@ export const GUARANTEE_CURRENCY = {
   fracture: 'Fracturing Orb',
   fracturedBase: 'Fractured Base (with target mod)',
   omenLight: 'Omen of Light',
-  // 方向映射统一来自 ./omens（Sinistral=前缀, Dextral=后缀），避免与 propagators 漂移
-  omenExalt: OMEN_EXALT,
-  omenCrystal: OMEN_CRYSTAL
+  // 方向映射统一来自 ./omens（Sinistral=前缀, Dextral=后缀），避免与 propagators 漂移。
+  // getter 惰性读 live-binding：OMEN_* 由 initCraftCurrencies 注入后才有值，不能在此求值期快照。
+  get omenExalt(): Record<'prefix' | 'suffix', string> { return OMEN_EXALT },
+  get omenCrystal(): Record<'prefix' | 'suffix', string> { return OMEN_CRYSTAL }
 }
 
 /** 分裂锚启用阈值：仅当崇高单次命中率低于此值（拼概率代价大）才考虑用分裂锁定 */

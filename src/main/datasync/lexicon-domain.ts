@@ -10,22 +10,30 @@ import { fetchLexiconEndpoints } from '../../../pipeline/lib/lexicon-fetch.mjs'
 import { transformLexicon } from '../../../pipeline/lib/lexicon-transform.mjs'
 import { writeLexiconDb } from '../../../pipeline/build-lexicon/write-db.mjs'
 import { LEXICON_DDL, LEXICON_TABLES } from '../../../pipeline/lib/schema.mjs'
-import { CURRENCIES, currencyNames } from '@shared/craft-data'
 import { tw2s } from '../l10n/opencc'
-import { withWritableDb } from './db-writer'
+import { withWritableDb, type WriterDb } from './db-writer'
 import type { DataSyncProgress } from '@shared/ipc'
 
-/** craft-data 通货游戏内表述（poe2db_effect_*）——镜像 pipeline/lib/craft-currency-names.mjs 的 loadCraftCurrencyEffects，
- *  但读打包进 bundle 的 CURRENCIES（运行时无 fs 依赖）。无 effect 条目跳过。 */
-function craftCurrencyEffects(): Record<string, { en: string | null; cn: string | null; tw: string | null; source: string }> {
+/** DROP 前从库快照 craft-data 源的通货名（currency_alias source='craft-data'）——供 writeLexiconDb 回灌。
+ *  craft-data 现为构建期数据，运行时唯一来源即打包库；重建时原样保留（manual/poe2scout 由 writeLexiconDb 硬编码补齐）。 */
+function snapshotCraftNames(db: WriterDb): Record<string, { cn: string; tw: string }> {
+  const out: Record<string, { cn: string; tw: string }> = {}
+  for (const r of db.prepare("SELECT name_en, name_cn, name_tw FROM currency_alias WHERE source='craft-data'").all()) {
+    out[String(r.name_en)] = { cn: (r.name_cn as string | null) ?? String(r.name_en), tw: (r.name_tw as string | null) ?? String(r.name_en) }
+  }
+  return out
+}
+
+/** DROP 前从库快照通货游戏内表述（currency_effect 表整表，全部 craft-data 源）——供 writeLexiconDb 回灌。 */
+function snapshotCraftEffects(db: WriterDb): Record<string, { en: string | null; cn: string | null; tw: string | null; source: string }> {
   const out: Record<string, { en: string | null; cn: string | null; tw: string | null; source: string }> = {}
-  for (const c of CURRENCIES) {
-    if (!c.name_en) continue
-    const en = (c.poe2db_effect_en as string | undefined) ?? null
-    const cn = (c.poe2db_effect_cn as string | undefined) ?? null
-    const tw = (c.poe2db_effect_tw as string | undefined) ?? null
-    if (en == null && cn == null && tw == null) continue
-    out[c.name_en] = { en, cn, tw, source: (c.category as string | undefined) ?? 'craft-data' }
+  for (const r of db.prepare('SELECT name_en, effect_en, effect_cn, effect_tw, source FROM currency_effect').all()) {
+    out[String(r.name_en)] = {
+      en: (r.effect_en as string | null) ?? null,
+      cn: (r.effect_cn as string | null) ?? null,
+      tw: (r.effect_tw as string | null) ?? null,
+      source: (r.source as string | null) ?? 'craft-data'
+    }
   }
   return out
 }
@@ -44,11 +52,14 @@ export async function runLexiconSync(push: (ev: DataSyncProgress) => void): Prom
   const cn = tw2s()
   const { lexiconJson } = transformLexicon(raw, { cn: (t: string | null) => (t == null ? null : cn(t)) })
 
-  // 3. 写库：DROP lexicon 11 表 → 重建 DDL → 回灌（createSchema:false，不触做装/异界域与共享 meta 表）
+  // 3. 写库：先快照 craft-data 源通货名/表述（DROP 前从现库读，运行时唯一来源即打包库）→
+  //    DROP lexicon 11 表 → 重建 DDL → 回灌（createSchema:false，不触做装/异界域与共享 meta 表）
   push({ domain: 'lexicon', phase: 'write' })
   await withWritableDb((db) => {
+    const craftNames = snapshotCraftNames(db)
+    const craftEffects = snapshotCraftEffects(db)
     for (const t of LEXICON_TABLES) db.exec(`DROP TABLE IF EXISTS ${t}`)
     db.exec(LEXICON_DDL)
-    writeLexiconDb(db, lexiconJson, currencyNames, craftCurrencyEffects(), { createSchema: false })
+    writeLexiconDb(db, lexiconJson, craftNames, craftEffects, { createSchema: false })
   })
 }
