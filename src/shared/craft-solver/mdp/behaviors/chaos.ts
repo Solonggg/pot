@@ -8,7 +8,7 @@ import type { MdpAction } from '../actions'
 import type { MdpContext, Transition } from '../transition'
 import type { CurrencyBehavior, EnumerateCtx, MdpCostItem } from './types'
 import { addOneWordAnySide, deleteDistribution, lockItems, mergeTransitions, whittleDelete } from './shared'
-import { CHAOS_FLOORS, EXALT_FLOORS } from '../../catalog'
+import { CHAOS_FLOORS } from '../../catalog'
 import { OMEN_ERASE, OMEN_WHITTLE } from '../../omens'
 
 export const chaos: CurrencyBehavior = {
@@ -18,7 +18,7 @@ export const chaos: CurrencyBehavior = {
     const acts: MdpAction[] = []
     for (const removal of [undefined, 'prefix', 'suffix', 'whittle'] as const) {
       if ((removal === 'prefix' || removal === 'suffix') && (removal === 'prefix' ? ctx.use.prefix : ctx.use.suffix) === 0) continue // 定向删除侧无词
-      for (const floor of [0, ...EXALT_FLOORS.map((v) => v.floor)]) for (const lock of [false, true]) {
+      for (const floor of [0, ...CHAOS_FLOORS.map((v) => v.floor)]) for (const lock of [false, true]) {
         acts.push({
           kind: 'chaos',
           label: '混沌石' + (removal === 'whittle' ? '·削切' : removal ? '·抹除' : '') + (floor ? '·高阶' : '') + (lock ? '·预知' : ''),
@@ -35,7 +35,7 @@ export const chaos: CurrencyBehavior = {
     const dels = action.removal === 'whittle' ? whittleDelete(s, ctx) : deleteDistribution(s, ctx, action.removal === 'prefix' || action.removal === 'suffix' ? action.removal : undefined)
     const out: Transition[] = []
     for (const d of dels) {
-      const adds = mergeTransitions(addOneWordAnySide(d.afterDel, ctx, (x) => x))
+      const adds = mergeTransitions(addOneWordAnySide(d.afterDel, ctx, (x) => x, action.minFloor ?? 0))
       if (!adds.length) { out.push({ prob: d.prob, next: d.afterDel }); continue }
       for (const a of adds) out.push({ prob: d.prob * a.prob, next: a.next })
     }

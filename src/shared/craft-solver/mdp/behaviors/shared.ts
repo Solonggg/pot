@@ -133,12 +133,12 @@ export function addTwoWords(s: AbstractState, gen: 'prefix' | 'suffix', ctx: Mdp
 }
 
 /** 加一条词落在随机侧(蜕变/富豪/增幅):命中各剩余目标 or 按侧+档位填充 */
-export function addOneWordAnySide(s: AbstractState, ctx: MdpContext, transform: (x: AbstractState) => AbstractState, homo = false): Transition[] {
+export function addOneWordAnySide(s: AbstractState, ctx: MdpContext, transform: (x: AbstractState) => AbstractState, minFloor = 0, homo = false): Transition[] {
   const use = slotUsage(s, ctx.targets)
   // 加词只落有空槽的侧(§4:槽满侧不再落词,否则填充无界、状态爆炸)
   const empty: PoolAgg = { total: 0, targetW: [], fillLow: 0, fillHigh: 0 }
-  const aP = use.prefix < sideCap(s, 'prefix') ? poolAgg(s, 'prefix', ctx, 0, homo) : empty
-  const aS = use.suffix < sideCap(s, 'suffix') ? poolAgg(s, 'suffix', ctx, 0, homo) : empty
+  const aP = use.prefix < sideCap(s, 'prefix') ? poolAgg(s, 'prefix', ctx, minFloor, homo) : empty
+  const aS = use.suffix < sideCap(s, 'suffix') ? poolAgg(s, 'suffix', ctx, minFloor, homo) : empty
   const total = aP.total + aS.total
   if (total <= 0) return []
   const out: Transition[] = []

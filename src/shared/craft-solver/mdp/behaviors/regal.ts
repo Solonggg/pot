@@ -24,7 +24,7 @@ export const regal: CurrencyBehavior = {
     return acts
   },
   transitions(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
-    return mergeTransitions(action.gen ? addOneWord(s, action.gen, ctx, asRare, 0, !!action.homogenising) : addOneWordAnySide(s, ctx, asRare, !!action.homogenising))
+    return mergeTransitions(action.gen ? addOneWord(s, action.gen, ctx, asRare, 0, !!action.homogenising) : addOneWordAnySide(s, ctx, asRare, 0, !!action.homogenising))
   },
   costItems(action: MdpAction): MdpCostItem[] {
     const items: MdpCostItem[] = [{ currency: 'Regal Orb', count: 1 }]
