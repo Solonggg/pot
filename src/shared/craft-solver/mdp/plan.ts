@@ -3,9 +3,10 @@
  * walkPolicy 从任意状态沿最优策略 π 展开主线;extractPlan 给全局最优一条,
  * extractTopPlans 给「不同首动作起手」的多条方案、按期望成本(或次数)升序对比(用户诉求:枚举方案对比成本)。
  * 顺序是 MDP 输出、不是输入(§1.3)。
+ * 内部全走数字 id(fromSig 经 idOf 转 id 一次),对外 MdpPlan/MdpPlanStep 结构不变。
  * author: wangjie
  */
-import type { MdpSolution } from './solve'
+import type { MdpSolution, Node } from './solve'
 import type { MdpAction } from './actions'
 
 export interface MdpPlanStep {
@@ -24,36 +25,42 @@ export interface MdpPlan {
   steps: MdpPlanStep[]
 }
 
-const hitCount = (sol: MdpSolution, sig: string): number => {
-  const n = sol.nodes.get(sig)
+const hitCount = (sol: MdpSolution, id: number): number => {
+  const n = sol.nodes[id]
   return n ? n.state.targetHits.filter((h) => h !== 'miss').length : 0
 }
 
-/** 从 fromSig 沿最优策略展开主线步骤(前进到命中更多目标的后继) */
-function walkPolicy(sol: MdpSolution, fromSig: string, startOrder = 1): MdpPlanStep[] {
+/** 从 CSR 取某状态第 actIdx 个动作的转移列表 */
+const transOf = (node: Node, actIdx: number): { nx: number; prob: number }[] => {
+  const out: { nx: number; prob: number }[] = []
+  for (let k = node.transStart[actIdx]; k < node.transStart[actIdx + 1]; k++) out.push({ nx: node.nexts[k], prob: node.probs[k] })
+  return out
+}
+
+/** 从 fromId 沿最优策略展开主线步骤(前进到命中更多目标的后继) */
+function walkPolicy(sol: MdpSolution, fromId: number, startOrder = 1): MdpPlanStep[] {
   const steps: MdpPlanStep[] = []
-  const visited = new Set<string>()
-  let sig = fromSig
+  const visited = new Set<number>()
+  let id = fromId
   let order = startOrder
   while (true) {
-    const node = sol.nodes.get(sig)
+    const node = sol.nodes[id]
     if (!node || node.actions.length === 0) break
-    if (visited.has(sig)) break
-    visited.add(sig)
-    const action = sol.policy.get(sig)
-    if (!action) break
-    const entry = node.actions.find((a) => a.action === action)
-    if (!entry) break
-    const cur = hitCount(sol, sig)
-    const forward = entry.trans.filter((t) => hitCount(sol, t.nextSig) > cur)
+    if (visited.has(id)) break
+    visited.add(id)
+    const actIdx = sol.policy[id]
+    if (actIdx < 0) break
+    const action = node.actions[actIdx].action
+    const trans = transOf(node, actIdx)
+    const cur = hitCount(sol, id)
+    const forward = trans.filter((t) => hitCount(sol, t.nx) > cur)
     const forwardProb = forward.reduce((a, t) => a + t.prob, 0)
-    steps.push({ order: order++, action, expectedTriesHere: sol.value.get(sig) ?? Infinity, forwardProb })
+    steps.push({ order: order++, action, expectedTriesHere: sol.value[id], forwardProb })
     // 主线后继:优先命中新目标的分支;非前进步(点金铺底/分裂/湮灭)无前进分支,沿 V 最小的非自环后继继续
-    const byV = (a: { nextSig: string }, b: { nextSig: string }): number => (sol.value.get(a.nextSig) ?? Infinity) - (sol.value.get(b.nextSig) ?? Infinity)
-    const candidates = forward.length ? forward : entry.trans.filter((t) => t.nextSig !== sig)
-    const nextT = [...candidates].sort(byV)[0]
+    const candidates = forward.length ? forward : trans.filter((t) => t.nx !== id)
+    const nextT = [...candidates].sort((a, b) => sol.value[a.nx] - sol.value[b.nx])[0]
     if (!nextT) break
-    sig = nextT.nextSig
+    id = nextT.nx
   }
   return steps
 }
@@ -63,11 +70,13 @@ export function extractPlan(sol: MdpSolution): MdpPlan {
   return extractPlanFrom(sol, sol.startSig)
 }
 
-/** 从同一个已求解状态图里的任意起点提取主线手册 */
+/** 从同一个已求解状态图里的任意起点(签名)提取主线手册 */
 export function extractPlanFrom(sol: MdpSolution, fromSig: string): MdpPlan {
-  const expectedTotal = sol.value.get(fromSig) ?? Infinity
+  const fromId = sol.idOf.get(fromSig)
+  if (fromId == null) return { solvable: false, expectedTotal: Infinity, steps: [] }
+  const expectedTotal = sol.value[fromId]
   if (!sol.solvable) return { solvable: false, expectedTotal, steps: [] }
-  return { solvable: Number.isFinite(expectedTotal), expectedTotal, steps: walkPolicy(sol, fromSig) }
+  return { solvable: Number.isFinite(expectedTotal), expectedTotal, steps: walkPolicy(sol, fromId) }
 }
 
 /** Top-N 多方案:不同起手路线(首动作按通货种类去重,同通货的预兆/变体微调不算不同方案),按期望总量升序 */
@@ -81,14 +90,16 @@ export function extractTopPlans(sol: MdpSolution, n = 3): MdpPlan[] {
     picks.push(p)
     if (picks.length >= n) break
   }
+  const startNode = sol.nodes[sol.startId]
+  const cur = hitCount(sol, sol.startId)
   return picks.map(({ action, q }) => {
-    const entry = sol.nodes.get(sol.startSig)?.actions.find((a) => a.action === action)
-    const cur = hitCount(sol, sol.startSig)
-    const forward = (entry?.trans ?? []).filter((t) => hitCount(sol, t.nextSig) > cur)
+    const actIdx = startNode ? startNode.actions.findIndex((a) => a.action === action) : -1
+    const trans = startNode && actIdx >= 0 ? transOf(startNode, actIdx) : []
+    const forward = trans.filter((t) => hitCount(sol, t.nx) > cur)
     const forwardProb = forward.reduce((a, t) => a + t.prob, 0)
-    const cands = forward.length ? forward : (entry?.trans ?? []).filter((t) => t.nextSig !== sol.startSig)
-    const nextSig = [...cands].sort((a, b) => (sol.value.get(a.nextSig) ?? Infinity) - (sol.value.get(b.nextSig) ?? Infinity))[0]?.nextSig
-    const rest = nextSig ? walkPolicy(sol, nextSig, 2) : []
+    const cands = forward.length ? forward : trans.filter((t) => t.nx !== sol.startId)
+    const nextId = [...cands].sort((a, b) => sol.value[a.nx] - sol.value[b.nx])[0]?.nx
+    const rest = nextId != null ? walkPolicy(sol, nextId, 2) : []
     return { solvable: true, expectedTotal: q, steps: [{ order: 1, action, expectedTriesHere: q, forwardProb }, ...rest] }
   })
 }

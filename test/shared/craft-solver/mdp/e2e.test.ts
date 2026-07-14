@@ -41,7 +41,7 @@ describe('MDP e2e 压测(阶段⑥)', () => {
     expect(plan.steps.length).toBeGreaterThanOrEqual(3) // 强效崇高一步命中 2 词,主线步数可少于目标数
     expect(plan.expectedTotal).toBeGreaterThan(5)
     // eslint-disable-next-line no-console
-    console.log(`e2e 5目标: states=${sol.states} transitions=${sol.transitions} V=${sol.value.get(sol.startSig)?.toFixed(1)} steps=${plan.steps.length}`)
+    console.log(`e2e 5目标: states=${sol.states} transitions=${sol.transitions} V=${sol.value[sol.startId].toFixed(1)} steps=${plan.steps.length}`)
   })
 
   it('精髓锚 2 目标 + 崇高 1 目标:优先精髓必成锚(V 更低)', () => {

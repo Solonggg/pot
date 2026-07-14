@@ -10,9 +10,12 @@
  *    每行 2~6 个非零),按最小度序稀疏消元精确解;策略稳定(两轮 argmin 不变)即全局最优。
  *    这是无损精确解,不是近似,不是剪枝。
  * 3. 输出每状态的 V(最小期望成本)与最优动作 π。converged=false 时 V/π 不可信,solvable 必为 false。
+ *
+ * 内存表示(无损):状态用 packState 打包成数字 id(取代 ~50 字符签名),转移按节点 CSR 扁平化
+ * (transStart/probs/nexts 三条 TypedArray),避免数百万小对象+重复字符串;算法语义与签名版完全一致。
  * author: wangjie
  */
-import { abstractSignature, isGoal, toAbstract, type AbstractState } from './state'
+import { abstractSignature, isGoal, packState, toAbstract, type AbstractState } from './state'
 import { enumerateActions, type MdpAction } from './actions'
 import { mdpCostItems } from './cost'
 import { transition } from './step'
@@ -20,22 +23,34 @@ import { lowThreshold, type MdpContext } from './transition'
 import { bonesForBase } from '../catalog'
 import type { CraftRouteInput } from '../types'
 
-interface Node {
+export interface Node {
   state: AbstractState
   /**
    * cost 在建图时算一次(与迭代无关),避免求解每轮×每动作重复调 costOf(UI 传入的组合计价不便宜)。
    * unitCost = 期望操作次数(默认成本),供两阶段 warm-start 的预热阶段使用。
    */
-  actions: { action: MdpAction; cost: number; unitCost: number; trans: { prob: number; nextSig: string }[] }[]
+  actions: { action: MdpAction; cost: number; unitCost: number }[]
+  /** CSR 偏移,长度 actions.length+1;第 i 个动作的转移是 [transStart[i], transStart[i+1]) */
+  transStart: Int32Array
+  /** 转移概率(与 nexts 同索引) */
+  probs: Float64Array
+  /** 后继状态 id(与 probs 同索引) */
+  nexts: Int32Array
 }
 
 export interface MdpSolution {
+  startId: number
   startSig: string
-  /** 每状态最小期望成本(V);起点 = 整件装备的期望总成本 */
-  value: Map<string, number>
-  /** 每状态最优动作 π */
-  policy: Map<string, MdpAction>
-  nodes: Map<string, Node>
+  /** id → 抽象签名(等价状态同签名;供调试/plan 外部引用) */
+  sigs: string[]
+  /** 签名 → id(plan.ts 用 fromSig 转 id 一次后全走 id) */
+  idOf: Map<string, number>
+  /** 每状态最小期望成本(V),id 索引;起点 = 整件装备的期望总成本 */
+  value: Float64Array
+  /** 每状态最优动作下标(node.actions 内),id 索引,-1 = 无 */
+  policy: Int32Array
+  /** id → 节点 */
+  nodes: Node[]
   states: number
   transitions: number
   /** BFS 是否因超状态上限被截断(§6 规模保护;正常不应触发) */
@@ -47,6 +62,10 @@ export interface MdpSolution {
   /** 起点是否可达目标(V 有限且未截断) */
   solvable: boolean
 }
+
+const EMPTY_I32 = new Int32Array(0)
+const EMPTY_F64 = new Float64Array(0)
+const ZERO_START = new Int32Array([0])
 
 /** 枚举可达状态图 + 策略迭代精确求解(§9) */
 export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number; homogenisingOk?: boolean; disabled?: string[] } = {}): MdpSolution {
@@ -64,20 +83,42 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
   // 禁用通货/预兆:动作的成本清单(mdpCostItems 为唯一事实来源)命中任一禁用英文名 → 整体剔除
   const disabledSet = new Set(opts.disabled ?? [])
 
-  // 1. BFS 枚举可达状态图
-  const nodes = new Map<string, Node>()
-  const seen = new Set([startSig])
-  const queue: AbstractState[] = [start]
+  // 1. BFS 枚举可达状态图。状态数字化:packState 打包 → id;statesArr/sigs 按 id 索引
+  const internMap = new Map<number, number>() // packed → id
+  const idOf = new Map<string, number>() // sig → id(公共 API)
+  const statesArr: AbstractState[] = []
+  const sigs: string[] = []
+  const queue: number[] = []
+  const intern = (st: AbstractState): number => {
+    const key = packState(st)
+    const hit = internMap.get(key)
+    if (hit != null) return hit
+    const id = statesArr.length
+    internMap.set(key, id)
+    const sig = abstractSignature(st)
+    statesArr.push(st)
+    sigs.push(sig)
+    idOf.set(sig, id)
+    queue.push(id)
+    return id
+  }
+  const startId = intern(start)
+
+  const nodes: Node[] = []
   let qHead = 0
   let transitions = 0
+  let created = 0
   const STATE_CAP = 200000 // §6 规模保护:超限说明抽象不足(不应触发)
   let truncated = false
   while (qHead < queue.length) {
-    if (nodes.size > STATE_CAP) { truncated = true; break }
-    const s = queue[qHead++]
-    const sig = abstractSignature(s)
-    if (isGoal(s)) { nodes.set(sig, { state: s, actions: [] }); continue }
-    const node: Node = { state: s, actions: [] }
+    if (statesArr.length > STATE_CAP) { truncated = true; break }
+    const id = queue[qHead++]
+    const s = statesArr[id]
+    if (isGoal(s)) { nodes[id] = { state: s, actions: [], transStart: ZERO_START, probs: EMPTY_F64, nexts: EMPTY_I32 }; created++; continue }
+    const actions: { action: MdpAction; cost: number; unitCost: number }[] = []
+    const transStart: number[] = [0]
+    const probs: number[] = []
+    const nexts: number[] = []
     // 支配剪除(无损):同一状态下转移分布完全相同的动作变体,只保留成本最低者——
     // 分布相同、成本更高的变体(如缩池不生效的高阶崇高、tags 缺失时的同化)在任何策略下都不会最优。
     const byTrans = new Map<string, number>()
@@ -86,56 +127,77 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
       if (!raw.length) continue
       // 禁用剔除(在支配去重之前):lockTries 已由 transition 回填,mdpCostItems 拿到准确期望轮数
       if (disabledSet.size && mdpCostItems(action, ctx.targets, ctx.pools, input.state.baseCode).some((it) => disabledSet.has(it.currency))) continue
-      const entry = { action, cost: costOf(action), unitCost: unitCostOf(action), trans: raw.map((t) => ({ prob: t.prob, nextSig: abstractSignature(t.next) })) }
-      const key = entry.trans.map((t) => `${t.nextSig}~${t.prob.toPrecision(12)}`).sort().join(';')
+      const localNexts = raw.map((t) => intern(t.next))
+      const localProbs = raw.map((t) => t.prob)
+      // 支配去重键改用数字 id(短串,精确去重,不哈希以免碰撞)
+      const key = localNexts.map((n, k) => `${n}~${localProbs[k].toPrecision(12)}`).sort().join(';')
+      const cost = costOf(action)
       const dupIdx = byTrans.get(key)
       if (dupIdx != null) {
-        if (entry.cost < node.actions[dupIdx].cost) node.actions[dupIdx] = entry
+        // 分布相同(键相等含转移条数相同),更便宜则替换动作及其 CSR 分片(分布等价,直接覆写同长分片)
+        if (cost < actions[dupIdx].cost) {
+          actions[dupIdx] = { action, cost, unitCost: unitCostOf(action) }
+          const off = transStart[dupIdx]
+          for (let k = 0; k < localNexts.length; k++) { nexts[off + k] = localNexts[k]; probs[off + k] = localProbs[k] }
+        }
         continue
       }
-      byTrans.set(key, node.actions.length)
-      node.actions.push(entry)
+      byTrans.set(key, actions.length)
+      actions.push({ action, cost, unitCost: unitCostOf(action) })
+      for (let k = 0; k < localNexts.length; k++) { nexts.push(localNexts[k]); probs.push(localProbs[k]) }
+      transStart.push(nexts.length)
       transitions += raw.length
-      for (const t of raw) {
-        const ns = abstractSignature(t.next)
-        if (!seen.has(ns)) { seen.add(ns); queue.push(t.next) }
-      }
     }
-    nodes.set(sig, node)
+    nodes[id] = { state: s, actions, transStart: Int32Array.from(transStart), probs: Float64Array.from(probs), nexts: Int32Array.from(nexts) }
+    created++
   }
+  const total = statesArr.length
+
   // 2. 初值:goal=0;「反向不可达 goal」的状态 = ∞(死状态,期望成本无穷,提前钉死)
   const SOLVE_CAP = 1e7
-  const value = new Map<string, number>()
-  const revAdj = new Map<string, string[]>()
-  for (const [sig, n] of nodes) {
-    for (const a of n.actions) for (const t of a.trans) {
-      const arr = revAdj.get(t.nextSig)
-      if (arr) arr.push(sig)
-      else revAdj.set(t.nextSig, [sig])
+  const value = new Float64Array(total)
+  const revAdj: (number[] | undefined)[] = new Array(total)
+  for (let id = 0; id < nodes.length; id++) {
+    const n = nodes[id]
+    if (!n) continue
+    for (const to of n.nexts) {
+      const arr = revAdj[to]
+      if (arr) arr.push(id)
+      else revAdj[to] = [id]
     }
   }
-  const canReachGoal = new Set<string>()
+  const canReachGoal = new Uint8Array(total)
   {
-    const bq: string[] = []
-    for (const [sig, n] of nodes) if (isGoal(n.state)) { canReachGoal.add(sig); bq.push(sig) }
+    const bq: number[] = []
+    for (let id = 0; id < nodes.length; id++) { const n = nodes[id]; if (n && isGoal(n.state)) { canReachGoal[id] = 1; bq.push(id) } }
     let h = 0
     while (h < bq.length) {
-      for (const from of revAdj.get(bq[h++]) ?? []) if (!canReachGoal.has(from)) { canReachGoal.add(from); bq.push(from) }
+      for (const from of revAdj[bq[h++]] ?? []) if (!canReachGoal[from]) { canReachGoal[from] = 1; bq.push(from) }
     }
   }
-  for (const [sig, n] of nodes) value.set(sig, isGoal(n.state) ? 0 : n.actions.length === 0 || !canReachGoal.has(sig) ? Infinity : 0)
+  const resetValue = (): void => {
+    for (let id = 0; id < total; id++) {
+      const n = nodes[id]
+      value[id] = n && isGoal(n.state) ? 0 : !n || n.actions.length === 0 || !canReachGoal[id] ? Infinity : 0
+    }
+  }
+  resetValue()
 
   // 3. 策略迭代
-  const live = [...nodes.entries()].filter(([sig, n]) => n.actions.length > 0 && canReachGoal.has(sig)).map(([sig]) => sig)
-  const liveIdx = new Map(live.map((s, i) => [s, i]))
-  const policy = new Map<string, MdpAction>()
+  const live: number[] = []
+  for (let id = 0; id < nodes.length; id++) { const n = nodes[id]; if (n && n.actions.length > 0 && canReachGoal[id]) live.push(id) }
+  const liveIdx = new Int32Array(total).fill(-1)
+  for (let i = 0; i < live.length; i++) liveIdx[live[i]] = i
+  const policy = new Int32Array(total).fill(-1)
   /** 动作 Q 值(自环闭式折叠):Q = (c + Σ_{s'≠s} p·V(s')) / (1 - p_self) */
-  const qOf = (sig: string, trans: { prob: number; nextSig: string }[], cost: number): number => {
+  const qOf = (id: number, actIdx: number, cost: number): number => {
+    const n = nodes[id]!
     let selfP = 0
     let q = cost
-    for (const t of trans) {
-      if (t.nextSig === sig) selfP += t.prob
-      else q += t.prob * (value.get(t.nextSig) ?? Infinity)
+    for (let k = n.transStart[actIdx]; k < n.transStart[actIdx + 1]; k++) {
+      const nx = n.nexts[k]
+      if (nx === id) selfP += n.probs[k]
+      else q += n.probs[k] * value[nx]
     }
     if (selfP >= 1 - 1e-12) return Infinity // 纯自环,无进展
     return q / (1 - selfP)
@@ -153,16 +215,17 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
   const greedy = (prev?: Int32Array | null): Int32Array => {
     const choice = new Int32Array(live.length).fill(-1)
     for (let i = 0; i < live.length; i++) {
-      const n = nodes.get(live[i])!
+      const id = live[i]
+      const n = nodes[id]!
       let best = Infinity
       let bestJ = -1
       for (let j = 0; j < n.actions.length; j++) {
-        const q = qOf(live[i], n.actions[j].trans, costSel(n.actions[j]))
+        const q = qOf(id, j, costSel(n.actions[j]))
         if (q < best) { best = q; bestJ = j }
       }
       const keep = prev ? prev[i] : -1
       if (keep >= 0 && keep < n.actions.length) {
-        const qKeep = qOf(live[i], n.actions[keep].trans, costSel(n.actions[keep]))
+        const qKeep = qOf(id, keep, costSel(n.actions[keep]))
         if (Number.isFinite(qKeep) && qKeep <= best * (1 + 1e-6) + 1e-12) { choice[i] = keep; continue }
       }
       choice[i] = bestJ
@@ -185,13 +248,14 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     for (let i = 0; i < m; i++) {
       const j = choice[i]
       if (j < 0) continue // 无动作 → V=∞
-      const entry = nodes.get(live[i])!.actions[j]
+      const n = nodes[live[i]]!
+      const entry = n.actions[j]
       const row: Row = { coef: new Map(), b: costSel(entry) }
-      const trans = entry.trans
-      for (const t of trans) {
-        const li = liveIdx.get(t.nextSig)
-        if (li != null) row.coef.set(li, (row.coef.get(li) ?? 0) + t.prob)
-        else row.b += t.prob * (value.get(t.nextSig) ?? Infinity) // 非 live:goal=0 / 死态=∞(∞ 沿 b 传播)
+      for (let k = n.transStart[j]; k < n.transStart[j + 1]; k++) {
+        const nx = n.nexts[k]
+        const li = liveIdx[nx]
+        if (li >= 0) row.coef.set(li, (row.coef.get(li) ?? 0) + n.probs[k])
+        else row.b += n.probs[k] * value[nx] // 非 live:goal=0 / 死态=∞(∞ 沿 b 传播)
       }
       rows[i] = row
     }
@@ -270,7 +334,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
         const pos = new Map<number, number>()
         for (let i = 0; i < n; i++) pos.set(ids[i], i)
         const v = new Float64Array(n)
-        for (let i = 0; i < n; i++) { const pv = value.get(live[ids[i]]); v[i] = pv != null && Number.isFinite(pv) ? pv : 0 }
+        for (let i = 0; i < n; i++) { const pv = value[live[ids[i]]]; v[i] = Number.isFinite(pv) ? pv : 0 }
         const bs = new Float64Array(n)
         const selfF = new Float64Array(n)
         const rowIdx: Int32Array[] = new Array(n)
@@ -379,7 +443,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     for (let i = 0; i < m; i++) {
       const v = rows[i] && Number.isFinite(out[i]) ? Math.max(0, out[i]) : Infinity
       if (!Number.isFinite(v)) allFinite = false
-      value.set(live[i], v)
+      value[live[i]] = v
     }
     return allFinite
   }
@@ -402,7 +466,7 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     if (!useUnit) return true
     useUnit = false
     prevV = null
-    for (const [sig, n] of nodes) value.set(sig, isGoal(n.state) ? 0 : n.actions.length === 0 || !canReachGoal.has(sig) ? Infinity : 0)
+    resetValue()
     if (prev) evaluate(prev)
     return false
   }
@@ -416,12 +480,12 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
     evaluate(choice)
     prev = choice
     // 收敛诊断(node 测试环境专用;浏览器渲染进程无 process)
-    if (typeof process !== 'undefined' && process.env?.MDP_DEBUG) console.log(`[mdp] pi=${iter}${useUnit ? ' warm' : ''} Vstart=${(value.get(startSig) ?? Infinity).toFixed(1)} evalMs=${Date.now() - tEval} maxComp=${lastMaxComp}`)
+    if (typeof process !== 'undefined' && process.env?.MDP_DEBUG) console.log(`[mdp] pi=${iter}${useUnit ? ' warm' : ''} Vstart=${value[startId].toFixed(1)} evalMs=${Date.now() - tEval} maxComp=${lastMaxComp}`)
     if (prevV) {
       let maxRel = 0
       for (let i = 0; i < live.length; i++) {
         const a = prevV[i]
-        const b = value.get(live[i]) ?? Infinity
+        const b = value[live[i]]
         if (a === b) continue
         if (!Number.isFinite(a) || !Number.isFinite(b)) { maxRel = Infinity; break }
         const d = Math.abs(b - a) / Math.max(1, Math.abs(a))
@@ -432,23 +496,23 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
         continue
       }
     }
-    prevV = live.map((s) => value.get(s) ?? Infinity)
+    prevV = live.map((id) => value[id])
   }
 
-  const startV = value.get(startSig) ?? Infinity
+  const startV = value[startId]
   // 状态图里根本没有 goal 状态(某目标无任何动作可命中,如缺 socket 池)→ 直接不可解
-  const reachesGoal = [...nodes.values()].some((n) => isGoal(n.state))
-  const startNode = nodes.get(startSig)
+  const reachesGoal = nodes.some((n) => n && isGoal(n.state))
+  const startNode = nodes[startId]
   const startPlans = startNode
     ? startNode.actions
-        .map(({ action, cost, trans }) => ({ action, q: qOf(startSig, trans, cost) }))
+        .map((e, j) => ({ action: e.action, q: qOf(startId, j, e.cost) }))
         .filter((x) => Number.isFinite(x.q))
         .sort((a, b) => a.q - b.q)
     : []
   // 最终 policy = 收敛 value 下的贪心
   {
     const choice = greedy()
-    for (let i = 0; i < live.length; i++) if (choice[i] >= 0) policy.set(live[i], nodes.get(live[i])!.actions[choice[i]].action)
+    for (let i = 0; i < live.length; i++) if (choice[i] >= 0) policy[live[i]] = choice[i]
   }
-  return { startSig, value, policy, nodes, states: nodes.size, transitions, truncated, converged, startPlans, solvable: reachesGoal && startV < SOLVE_CAP && !truncated && converged }
+  return { startId, startSig, sigs, idOf, value, policy, nodes, states: created, transitions, truncated, converged, startPlans, solvable: reachesGoal && startV < SOLVE_CAP && !truncated && converged }
 }

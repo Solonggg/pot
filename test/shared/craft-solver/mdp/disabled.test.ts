@@ -28,7 +28,7 @@ const pools = (o: Partial<CraftRoutePools> = {}): CraftRoutePools => ({ normal: 
 // 全图所有动作用到的通货英文名集合（mdpCostItems 汇总）
 const graphCurrencies = (sol: MdpSolution, targets: TargetAffixSpec[], pool: CraftRoutePools, base: string): Set<string> => {
   const set = new Set<string>()
-  for (const n of sol.nodes.values()) for (const a of n.actions) for (const it of mdpCostItems(a.action, targets, pool, base)) set.add(it.currency)
+  for (const n of sol.nodes) if (n) for (const a of n.actions) for (const it of mdpCostItems(a.action, targets, pool, base)) set.add(it.currency)
   return set
 }
 
@@ -43,7 +43,7 @@ describe('MDP 禁用通货/预兆(opts.disabled)', () => {
     expect(graphCurrencies(base, tg, p, 'Ring').has("Hinekora's Lock")).toBe(true)
     // 禁用后全图无发丝，且无任何 action.lock
     expect(graphCurrencies(off, tg, p, 'Ring').has("Hinekora's Lock")).toBe(false)
-    for (const n of off.nodes.values()) for (const a of n.actions) expect(a.action.lock ?? false).toBe(false)
+    for (const n of off.nodes) if (n) for (const a of n.actions) expect(a.action.lock ?? false).toBe(false)
     expect(off.solvable).toBe(true) // 剔除发丝后仍可解（普通崇高/混沌重摇）
   })
 
@@ -60,8 +60,8 @@ describe('MDP 禁用通货/预兆(opts.disabled)', () => {
     const p = pools({ normal: [mod({ statId: 'b', family: 'B', gen: 'prefix', weight: 100 }), mod({ statId: 'fill', family: 'FILL', gen: 'prefix', weight: 100 })] })
     const base = solveMdp({ state: st, targets: tg, pools: p })
     const off = solveMdp({ state: st, targets: tg, pools: p }, { disabled: ['Fracturing Orb'] })
-    expect([...base.nodes.values()].some((n) => n.actions.some((a) => a.action.kind === 'fracture'))).toBe(true)
-    expect([...off.nodes.values()].some((n) => n.actions.some((a) => a.action.kind === 'fracture'))).toBe(false)
+    expect(base.nodes.some((n) => n && n.actions.some((a) => a.action.kind === 'fracture'))).toBe(true)
+    expect(off.nodes.some((n) => n && n.actions.some((a) => a.action.kind === 'fracture'))).toBe(false)
     expect(graphCurrencies(off, tg, p, 'Ring').has('Fracturing Orb')).toBe(false)
   })
 
@@ -71,7 +71,7 @@ describe('MDP 禁用通货/预兆(opts.disabled)', () => {
     const p = pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 300 })] })
     const base = solveMdp({ state: state({}), targets: tg, pools: p })
     const off = solveMdp({ state: state({}), targets: tg, pools: p }, { disabled: ['Fracturing Orb'] })
-    expect(off.value.get(off.startSig)!).toBeCloseTo(base.value.get(base.startSig)!, 9)
+    expect(off.value[off.startId]).toBeCloseTo(base.value[base.startId], 9)
     expect(off.states).toBe(base.states)
   })
 })

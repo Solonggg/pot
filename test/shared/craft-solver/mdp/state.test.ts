@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toAbstract, abstractSignature, isGoal, slotUsage, fillOf } from '@shared/craft-solver/mdp/state'
+import { toAbstract, abstractSignature, packState, isGoal, slotUsage, fillOf, type AbstractState } from '@shared/craft-solver/mdp/state'
 import type { CraftAffixInstance, CraftItemState, TargetAffixSpec } from '@shared/craft-solver'
 
 let seq = 0
@@ -66,6 +66,43 @@ describe('MDP 抽象状态(阶段①)', () => {
     const s1 = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 })] })
     const s2 = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 }), affix({ statId: 'b', family: 'B', tier: 1 })] })
     expect(abstractSignature(toAbstract(s1, tg))).not.toBe(abstractSignature(toAbstract(s2, tg)))
+  })
+
+  it('packState 与 abstractSignature 同一划分:pack 相等 ⟺ 签名相等(无损去重键)', () => {
+    const HITS: AbstractState['targetHits'][number][] = ['miss', 'hit', 'hit-fractured']
+    const rnd = (mulberry: () => number, n: number): number => Math.floor(mulberry() * n)
+    // 确定性伪随机(mulberry32),构造一批随机抽象状态两两比对
+    let seed = 0x9e3779b9
+    const rng = (): number => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+    const gen = (nTargets: number): AbstractState => ({
+      rarity: (['normal', 'magic', 'rare'] as const)[rnd(rng, 3)],
+      corrupted: rng() < 0.5,
+      craftedCount: rnd(rng, 3),
+      astridUsed: rng() < 0.5,
+      serleUsed: rng() < 0.5,
+      desecratedUsed: rng() < 0.5,
+      fractureUsed: rng() < 0.5,
+      targetHits: Array.from({ length: nTargets }, () => HITS[rnd(rng, 3)]),
+      prefixFillLow: rnd(rng, 4),
+      prefixFillHigh: rnd(rng, 4),
+      suffixFillLow: rnd(rng, 4),
+      suffixFillHigh: rnd(rng, 4),
+    })
+    // 固定目标数(同一 solve 内 targets 定长),每档随机 200 个两两比对
+    for (const nT of [1, 3, 6, 12]) {
+      const samples = Array.from({ length: 200 }, () => gen(nT))
+      for (let i = 0; i < samples.length; i++) for (let j = i; j < samples.length; j++) {
+        const packEq = packState(samples[i]) === packState(samples[j])
+        const sigEq = abstractSignature(samples[i]) === abstractSignature(samples[j])
+        expect(packEq).toBe(sigEq)
+      }
+    }
+  })
+
+  it('packState:12 目标封顶,超限抛错', () => {
+    const s = toAbstract(state({}), Array.from({ length: 13 }, (_, i) => T({ targetId: `t${i}`, family: `F${i}` })))
+    expect(() => packState(s)).toThrow(/12/)
+    expect(Number.isSafeInteger(packState(toAbstract(state({}), Array.from({ length: 12 }, (_, i) => T({ targetId: `t${i}`, family: `F${i}` })))))).toBe(true)
   })
 
   it('slotUsage:命中目标 + 填充都占槽', () => {

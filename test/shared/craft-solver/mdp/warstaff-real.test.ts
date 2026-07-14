@@ -152,6 +152,9 @@ describe('MDP Warstaff 82 级 6T1 极限用例', () => {
 
   beforeAll(() => {
     solution = solve(blankState)
+    // 建图内存基准（求解后、extract 前）：无损表示层改造前后对比 heapUsed，验证数字化建图后内存显著下降
+    const mb = (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1)
+    console.log(`[warstaff-6T1] states=${solution.states} transitions=${solution.transitions} heapUsedMB=${mb}`)
   }, 60000)
 
   it('空白长棍:6 个全 T1 目标能跑出完整方案', () => {
@@ -218,7 +221,9 @@ describe('MDP Warstaff 82 级 6T1 真实量级价格性能用例', () => {
     const sol = solveReal(blankState, targets)
     const ms = Date.now() - t0
     // 实测(本机 2026-07): evalMs≈50s、states≈16.4k、V0≈166627 崇高石；断言给宽松上限 180s
-    console.log(`[warstaff-real-price] evalMs=${ms} states=${sol.states} V0=${(sol.value.get(sol.startSig) ?? Infinity).toFixed(2)}`)
+    // heapUsedMB：建图内存基准，无损表示层改造后应显著下降
+    const heapMB = (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1)
+    console.log(`[warstaff-real-price] evalMs=${ms} states=${sol.states} heapUsedMB=${heapMB} V0=${sol.value[sol.startId].toFixed(2)}`)
     expect(sol.truncated).toBe(false)
     expect(sol.converged).toBe(true)
     expect(sol.solvable).toBe(true)

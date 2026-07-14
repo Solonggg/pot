@@ -132,15 +132,14 @@ describe('镶嵌+1(Serle/Astrid)与工艺上限', () => {
     const sol = solveMdp({ state: st, targets: tg2, pools: p }, { costOf: (a) => (a.kind === 'chaos' || a.kind === 'annul' ? 1e9 : 1) })
     expect(sol.solvable).toBe(true)
     // 最优路径必经 serle(扩容后 exalt 命中 b)
-    let sig = sol.startSig
+    let id = sol.startId
     const kindsOnPath: string[] = []
     for (let i = 0; i < 5; i++) {
-      const act = sol.policy.get(sig)
-      if (!act) break
-      kindsOnPath.push(act.kind)
-      const node = sol.nodes.get(sig)!
-      const entry = node.actions.find((x) => x.action === act)!
-      sig = entry.trans[0].nextSig
+      const node = sol.nodes[id]
+      const actIdx = node ? sol.policy[id] : -1
+      if (!node || actIdx < 0) break
+      kindsOnPath.push(node.actions[actIdx].action.kind)
+      id = node.nexts[node.transStart[actIdx]] // entry.trans[0] 的后继
     }
     expect(kindsOnPath).toContain('serle')
   })

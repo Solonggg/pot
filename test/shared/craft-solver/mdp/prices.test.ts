@@ -4,9 +4,15 @@
  * author: wangjie
  */
 import { describe, expect, it } from 'vitest'
-import { solveMdp } from '@shared/craft-solver/mdp/solve'
+import { solveMdp, type MdpSolution } from '@shared/craft-solver/mdp/solve'
 import { mdpCostItems } from '@shared/craft-solver/mdp/cost'
 import type { MdpAction } from '@shared/craft-solver/mdp/actions'
+
+// 起点最优动作 kind(policy 为 id→动作下标)
+const startKind = (sol: MdpSolution): string | undefined => {
+  const j = sol.policy[sol.startId]
+  return j >= 0 ? sol.nodes[sol.startId].actions[j].action.kind : undefined
+}
 import type { CraftAffixInstance, CraftItemState, CraftRoutePools, TargetAffixSpec, SolMod, SolEssence } from '@shared/craft-solver'
 
 let seq = 0
@@ -42,11 +48,11 @@ describe('MDP 价格接线(worker costOf 公式)', () => {
   it('精髓便宜 → 走 1 步精髓；精髓天价 → 弃精髓改走其它通货', () => {
     const cheapEss = solveMdp({ state: st, targets: tg, pools: pool },
       { costOf: costFrom({ 'Essence of A': 0.5, 'Regal Orb': 5, 'Exalted Orb': 5 }, tg, pool, 'Ring') })
-    expect(cheapEss.policy.get(cheapEss.startSig)?.kind).toBe('essence')
+    expect(startKind(cheapEss)).toBe('essence')
 
     const dearEss = solveMdp({ state: st, targets: tg, pools: pool },
       { costOf: costFrom({ 'Essence of A': 5000, 'Regal Orb': 0.1, 'Exalted Orb': 0.1 }, tg, pool, 'Ring') })
-    expect(dearEss.policy.get(dearEss.startSig)?.kind).not.toBe('essence')
+    expect(startKind(dearEss)).not.toBe('essence')
     expect(dearEss.solvable).toBe(true)
   })
 

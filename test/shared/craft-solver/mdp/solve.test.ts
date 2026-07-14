@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { solveMdp } from '@shared/craft-solver/mdp/solve'
+import { solveMdp, type MdpSolution } from '@shared/craft-solver/mdp/solve'
 import { extractPlan } from '@shared/craft-solver/mdp/plan'
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRoutePools, TargetAffixSpec, SolMod, SolEssence } from '@shared/craft-solver'
+
+// 起点最优动作 kind(policy 为 id→动作下标)
+const startKind = (sol: MdpSolution): string | undefined => {
+  const j = sol.policy[sol.startId]
+  return j >= 0 ? sol.nodes[sol.startId].actions[j].action.kind : undefined
+}
 
 let seq = 0
 const affix = (o: Partial<CraftAffixInstance>): CraftAffixInstance => ({
@@ -26,30 +32,31 @@ describe('MDP 价值迭代(阶段④)', () => {
     const input: CraftRouteInput = { state: state({}), targets: tg, pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 300 })] }) }
     const sol = solveMdp(input)
     expect(sol.solvable).toBe(true)
-    const v = sol.value.get(sol.startSig)!
+    const v = sol.value[sol.startId]
     expect(v).toBeGreaterThan(0)
     expect(v).toBeLessThan(30)
-    expect(sol.policy.get(sol.startSig)?.kind).toBe('exalt')
+    expect(startKind(sol)).toBe('exalt')
   })
 
   it('命中率越高,期望步数越少(0.5 命中 < 0.25 命中)', () => {
     const easy: CraftRouteInput = { state: state({}), targets: tg, pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 100 })] }) }
     const hard: CraftRouteInput = { state: state({}), targets: tg, pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 900 })] }) }
-    expect(solveMdp(easy).value.get(solveMdp(easy).startSig)!).toBeLessThan(solveMdp(hard).value.get(solveMdp(hard).startSig)!)
+    const e = solveMdp(easy), h = solveMdp(hard)
+    expect(e.value[e.startId]).toBeLessThan(h.value[h.startId])
   })
 
   it('有精髓覆盖:1 步必成,策略选精髓(magic 起点)', () => {
     const ess: SolEssence[] = [{ statId: 'a', family: 'A', gen: 'suffix', essenceName: 'Essence of A', isPerfect: false, removes: false }]
     const input: CraftRouteInput = { state: state({ rarity: 'magic', suffix: [affix({ statId: 'z', family: 'Z' })] }), targets: [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix', tier: { mode: 'any' } })], pools: pools({ essence: ess, normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 900 })] }) }
     const sol = solveMdp(input)
-    expect(sol.value.get(sol.startSig)).toBeCloseTo(1)
-    expect(sol.policy.get(sol.startSig)?.kind).toBe('essence')
+    expect(sol.value[sol.startId]).toBeCloseTo(1)
+    expect(startKind(sol)).toBe('essence')
   })
 
   it('已达成:起点即 goal,期望步数 0', () => {
     const input: CraftRouteInput = { state: state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1 })] }), targets: tg, pools: pools({ normal: [mod({ family: 'A' })] }) }
     const sol = solveMdp(input)
-    expect(sol.value.get(sol.startSig)).toBe(0)
+    expect(sol.value[sol.startId]).toBe(0)
   })
 
   it('状态图有限且规模可控(单目标 < 100 状态)', () => {
@@ -68,7 +75,7 @@ describe('MDP 价值迭代(阶段④)', () => {
       (a.kind === 'chaos' && !a.removal && !a.lock && !a.minFloor)
     const sol = solveMdp({ state: state({}), targets: tg, pools: p400 }, { costOf: (a) => (basic(a) ? 1 : 1e9) })
     expect(sol.converged).toBe(true)
-    expect(sol.value.get(sol.startSig)!).toBeCloseTo(400.0, 1)
+    expect(sol.value[sol.startId]).toBeCloseTo(400.0, 1)
   })
 
   it('未收敛保护:converged=false 时 solvable 必为 false(不产出假值假策略)', () => {
@@ -83,7 +90,7 @@ describe('MDP 价值迭代(阶段④)', () => {
     const pl = pools({ normal: [mod({ statId: 'a', family: 'A', weight: 100 }), mod({ statId: 'f', family: 'F', weight: 100 })] })
     const st = state({ prefix: [affix({ statId: 'z', family: 'Z', gen: 'prefix' })] })
     const cheapChaos = solveMdp({ state: st, targets: tg, pools: pl }, { costOf: (a) => (a.kind === 'chaos' ? 1 : 1000) })
-    expect(cheapChaos.policy.get(cheapChaos.startSig)?.kind).toBe('chaos')
+    expect(startKind(cheapChaos)).toBe('chaos')
   })
 
   it('socket 目标(source=socket):符文镶嵌宏边可解、1 步必成', () => {

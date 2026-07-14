@@ -84,6 +84,32 @@ export function toAbstract(state: CraftItemState, targets: TargetAffixSpec[], lo
 
 const HIT_CODE: Record<TargetHit, string> = { miss: '0', hit: '1', 'hit-fractured': 'F' }
 
+const HIT_NUM: Record<TargetHit, number> = { miss: 0, hit: 1, 'hit-fractured': 2 }
+const RARITY_NUM: Record<AbstractState['rarity'], number> = { normal: 0, magic: 1, rare: 2 }
+
+/**
+ * 抽象状态 → 53-bit 安全整数(混合进制打包,等价状态同值/异状态异值,供 BFS 去重取代长签名字符串)。
+ * 各字段依进制乘加组合:值恒小于其进制 → 混合进制数是双射 → 打包唯一(与 abstractSignature 同一划分)。
+ * 超 32 位不能用位运算符,故用乘加;字段进制乘积 ≈ 3·2·4·2·2·2·2·3^12·8^4 ≈ 2^40 < 2^53。
+ * targets 每目标进制 3(miss/hit/fractured),UI 实际最多 6 目标;>12 位宽不足直接抛错。
+ */
+export function packState(s: AbstractState): number {
+  if (s.targetHits.length > 12) throw new Error(`packState: targetHits ${s.targetHits.length} 超过 12 目标上限`)
+  let acc = RARITY_NUM[s.rarity]
+  acc = acc * 2 + (s.corrupted ? 1 : 0)
+  acc = acc * 4 + s.craftedCount
+  acc = acc * 2 + (s.astridUsed ? 1 : 0)
+  acc = acc * 2 + (s.serleUsed ? 1 : 0)
+  acc = acc * 2 + (s.desecratedUsed ? 1 : 0)
+  acc = acc * 2 + (s.fractureUsed ? 1 : 0)
+  for (const h of s.targetHits) acc = acc * 3 + HIT_NUM[h]
+  acc = acc * 8 + s.prefixFillLow
+  acc = acc * 8 + s.prefixFillHigh
+  acc = acc * 8 + s.suffixFillLow
+  acc = acc * 8 + s.suffixFillHigh
+  return acc
+}
+
 /** 抽象状态 → 可哈希签名(等价状态同签名,供去重;§3 无损处理) */
 export function abstractSignature(s: AbstractState): string {
   return [

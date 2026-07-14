@@ -64,7 +64,7 @@ describe('mdp.worker 单位成本模式(无 prices)', () => {
 
     // 求解目标是最小化期望次数(成功概率优先)：整体最优会利用开放双槽并行+混沌重摇，比单槽几何 400 更省。
     // 期望次数语义校验：全局最优有限、> 0 且不超过纯几何 400(不会比单槽几何路线更差)。
-    const v0 = sol.value.get(sol.startSig)!
+    const v0 = sol.value[sol.startId]
     expect(Number.isFinite(v0)).toBe(true)
     expect(v0).toBeGreaterThan(0)
     expect(v0).toBeLessThanOrEqual(400.0 + 1e-6)
