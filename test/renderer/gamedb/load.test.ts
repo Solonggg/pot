@@ -114,7 +114,7 @@ describe('GameData 做装区块形状', () => {
     expect(ws!.prefix.length + ws!.suffix.length).toBeGreaterThan(0)
   })
 
-  it('社区数据/别名/家族标题均已载入', () => {
+  it('权重/互斥/别名/家族标题均已载入', () => {
     expect(Object.keys(data.craft.weights).length).toBeGreaterThan(0)
     expect(data.craft.exclusions.length).toBeGreaterThan(0)
     expect(Object.keys(data.craft.currencyAlias).length).toBeGreaterThan(0)

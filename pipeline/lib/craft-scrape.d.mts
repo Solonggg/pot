@@ -22,6 +22,10 @@ export interface AggregateCraftResult {
   statTotal: number
   statLinked: number
   unmappedClasses: string[]
+  /** 词条 tag（poe2db 逐条 fossil_no 聚合）：byFamily=family(join'+')→tag 并集；byStat=bare 数字 hash→tag 并集。 */
+  tags: { byStat: Record<string, string[]>; byFamily: Record<string, string[]> }
+  /** 真实权重（poe2db 变体页维度 DropChance）：{ 变体基底: { gen: { 归一化模板: [T1w,T2w,...] } } }。 */
+  weights: Record<string, Record<string, Record<string, number[]>>>
 }
 
 export declare function aggregateCraftClasses(opts: AggregateCraftOptions): Promise<AggregateCraftResult>

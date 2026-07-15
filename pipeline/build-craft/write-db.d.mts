@@ -10,8 +10,8 @@ export interface CraftWritableDb {
   }
 }
 
-/** 社区数据（craft_weight/exclusion/tag 三表源）：等价管线 --community 快照。 */
-export interface CraftCommunity {
+/** 附加数据（modifier_weight/exclusion/tag 三表源）：weights/tags=craft-scrape 聚合 poe2db；exclusions=本地互斥知识。 */
+export interface CraftAux {
   weights: Record<string, Record<string, Record<string, number[]>>>
   exclusions: string[][]
   tags: { byStat?: Record<string, string[]>; byFamily?: Record<string, string[]> }
@@ -38,10 +38,11 @@ export interface WriteCraftStat {
 export declare function writeCraftDb(
   db: CraftWritableDb,
   craftObj: { version?: string; builtAt?: string; classes?: Record<string, unknown> },
-  community: CraftCommunity
+  aux: CraftAux
 ): WriteCraftStat
 
 export declare const CRAFT_GROUPS: Array<{ group: string; codes: string[] }>
 export declare const CLASS_LABELS: Record<string, [string, string]>
 export declare const FAMILY_LABEL_OVERRIDE: Record<string, { cn: string; tw: string }>
 export declare function normWeightKey(s: string): string
+export declare function numUpperBound(textEn: string): number

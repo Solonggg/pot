@@ -61,8 +61,8 @@ export interface GuaranteedStep {
   formula: string
   /** 是否确定性必成（精髓 / 渎灵循环 / 镶嵌）；分裂/崇高为拼概率 */
   certain: boolean
-  /** 数据/机制可信度：real=机制被测试钉死且用真实权重；community=社区逆向估算(如亵渎揭示)；heuristic=启发式 */
-  confidence: 'real' | 'community' | 'heuristic'
+  /** 数据/机制可信度：real=机制被测试钉死且用真实权重；derived=公式推导估算(如亵渎揭示 3 选 1)；heuristic=启发式 */
+  confidence: 'real' | 'derived' | 'heuristic'
   /** 概率数值存疑（如完美崇高 min_mod_level 50/75 未定，§5/§6.7）→ UI 不展示绝对期望，只给相对难度+估算标签 */
   estimatedOdds?: boolean
   note?: string
@@ -323,7 +323,7 @@ export function solveGuaranteedPlan(input: CraftRouteInput): GuaranteedPlan {
     steps.push({
       targetId: x.t.targetId, targetLabel: x.t.label, gen: x.t.gen, method: 'desecrate',
       currencies: [x.boneName, C.omenLight, C.annul], chancePerTry: pReveal, expectedTries: tries,
-      formula: `揭示3选1 ≈ 1-(1-${x.desW}/${x.desT})³`, certain: true, confidence: 'community',
+      formula: `揭示3选1 ≈ 1-(1-${x.desW}/${x.desT})³`, certain: true, confidence: 'derived',
       note: x.desecOnly
         ? '该词只能通过亵渎产出，必须占用亵渎槽。灵魂之井每次揭示3条候选玩家选1（命中率为社区逆向估算），配光明预兆+剥离石交替循环必成。'
         : '灵魂之井每次揭示3条候选玩家选1（命中率为社区逆向估算，官方未公开揭示算法），配光明预兆+剥离石只移除渎灵词，循环必出指定渎灵词。'

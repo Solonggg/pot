@@ -14,7 +14,8 @@
  * essence.name 经 currency_alias 解析（查不到=NULL）。
  * craft_class.group_code/sort 来自 CRAFT_GROUPS；craft_mod.pool/gen 按 design §3 枚举。
  * FAMILY_LABEL_OVERRIDE 写入 craft_family_label。
- * 社区数据 weights/exclusions/tags 三 JSON 展开入库。
+ * 附加数据 aux {weights,tags,exclusions} 展开入库：weights/tags 由 craft-scrape 聚合 poe2db 逐条
+ * DropChance/fossil_no 产出（tag 落 source='poe2db'）；exclusions 为本地维护的游戏互斥机制知识。
  * author: wangjie
  */
 import { CRAFT_TABLES, statStreamSql } from '../lib/schema.mjs'
@@ -141,9 +142,9 @@ function craftModKey(statId, textEn) {
 
 /**
  * 文本数值区间上界（同 ilvl 时的 tier 次序判据）：取文本内所有数值的最大值（区间 (a—b) 取 b）。
- * 无数值返回 0。仅用于稳定同 ilvl 组内高低阶排序（高值靠前）。
+ * 无数值返回 0。仅用于稳定同 ilvl 组内高低阶排序（高值靠前）；craft-scrape 权重数组构造同款排序复用。
  */
-function numUpperBound(textEn) {
+export function numUpperBound(textEn) {
   let max = -Infinity
   for (const m of textEn.matchAll(/\d+(?:\.\d+)?/g)) {
     const v = parseFloat(m[0])
@@ -178,10 +179,10 @@ function recomputeTiers(rows) {
  * 写做装域全部表。db 已含词库域（stat 表可查）。事务内先清空做装域表再重写。
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {object} craftObj  craft.json 同形状对象
- * @param {object} community { weights, exclusions, tags }  三 JSON 内容
+ * @param {object} aux { weights, exclusions, tags }  weights/tags=craft-scrape 聚合（poe2db）；exclusions=本地互斥知识
  * @returns {object} 统计摘要（含翻译覆盖率）
  */
-export function writeCraftDb(db, craftObj, community) {
+export function writeCraftDb(db, craftObj, aux) {
   // 翻译器模板源（Schema v3）：stat_base 布尔列按固定块序重组全量行 [text_en, text_tw, text_cn]，
   // 块内 ORDER BY sort——createTranslator 内部按 en 长度稳定排序，初始顺序决定同长度模板胜出者。
   // 块间序不变，仅 7 策展组组内序改为首次出现序（设计 §9 偏离；craft 翻译零漂移由金标核验）。
@@ -227,8 +228,8 @@ export function writeCraftDb(db, craftObj, community) {
 
   // 清空做装 solver 域（重复运行幂等）：CRAFT_TABLES 子表在前父表殿后，FK 开启下删除不违约。
   for (const t of CRAFT_TABLES) db.exec(`DELETE FROM ${t}`)
-  // modifier_tag 与 trade2 共表，只清 community 行（trade2 行由 modifier writer 维护）。
-  db.exec("DELETE FROM modifier_tag WHERE source='community'")
+  // modifier_tag 与 trade2 共表，只清 poe2db 行（trade2 行由 modifier writer 维护）。
+  db.exec("DELETE FROM modifier_tag WHERE source='poe2db'")
 
   // ---- item_class（升格全库物品分类主数据）：58 装备类 + 8 粗类（INSERT OR IGNORE，跨域共享不清空）----
   const insClass = db.prepare('INSERT OR IGNORE INTO item_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
@@ -328,9 +329,9 @@ export function writeCraftDb(db, craftObj, community) {
     }
   }
 
-  // ---- modifier_weight（{ base:{ gen:{ tmplKey:[w1,w2,...] } } } → 展开；社区快照原样保留）----
+  // ---- modifier_weight（{ base:{ gen:{ tmplKey:[w1,w2,...] } } } → 展开；craft-scrape 聚合 poe2db 变体页维度）----
   const insW = db.prepare('INSERT OR IGNORE INTO modifier_weight (base, gen, tmpl_key, tier, weight) VALUES (?,?,?,?,?)')
-  const weights = community.weights ?? {}
+  const weights = aux.weights ?? {}
   for (const [base, byGen] of Object.entries(weights)) {
     for (const [gen, byKey] of Object.entries(byGen)) {
       for (const [tmplKey, arr] of Object.entries(byKey)) {
@@ -342,9 +343,9 @@ export function writeCraftDb(db, craftObj, community) {
     }
   }
 
-  // ---- modifier_exclusion（string[][] → (group_no, tmpl_key)）----
+  // ---- modifier_exclusion（string[][] → (group_no, tmpl_key)；本地维护的游戏互斥机制知识）----
   const insEx = db.prepare('INSERT OR IGNORE INTO modifier_exclusion (group_no, tmpl_key) VALUES (?,?)')
-  const exclusions = community.exclusions ?? []
+  const exclusions = aux.exclusions ?? []
   exclusions.forEach((grp, gno) => {
     for (const key of grp) {
       const info = insEx.run(gno, key)
@@ -352,10 +353,10 @@ export function writeCraftDb(db, craftObj, community) {
     }
   })
 
-  // ---- modifier_tag（社区侧：byStat/byFamily → kind/key/tag，source='community'）----
+  // ---- modifier_tag（poe2db 侧：byStat/byFamily → kind/key/tag，source='poe2db'）----
   // 键格式统一（与 rebuild.mjs 一致）：kind=stat 且 key 为纯数字时加 'stat_' 前缀（对齐 modifier_stat.hash 格式）。
-  const insTag = db.prepare("INSERT OR IGNORE INTO modifier_tag (kind, key, tag, source) VALUES (?,?,?,'community')")
-  const tags = community.tags ?? {}
+  const insTag = db.prepare("INSERT OR IGNORE INTO modifier_tag (kind, key, tag, source) VALUES (?,?,?,'poe2db')")
+  const tags = aux.tags ?? {}
   for (const [key, arr] of Object.entries(tags.byStat ?? {})) {
     const k = /^\d+$/.test(key) ? 'stat_' + key : key
     for (const tag of arr) { const info = insTag.run('stat', k, tag); if (info.changes) st.tag++ }

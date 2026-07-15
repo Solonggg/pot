@@ -9,7 +9,7 @@
  * 由此保证两条构建流的抓取/解析/tier 推导/关联零漂移。
  * author: wangjie
  */
-import { CLASS_LABELS } from '../build-craft/write-db.mjs'
+import { CLASS_LABELS, normWeightKey, numUpperBound } from '../build-craft/write-db.mjs'
 
 /**
  * 基础类别页名：武器类单页即 ItemClass 页含词缀池；护甲/盾等聚合页无池，
@@ -50,8 +50,8 @@ export const CLS_OVERRIDE = {
   Coffer_Relic: 'Coffer Relic', Tapestry_Relic: 'Tapestry Relic', Incense_Relic: 'Incense Relic'
 }
 
-/** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双属性护甲） */
-export const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int']
+/** 属性变体后缀（基础页无词缀池时尝试，覆盖 str/dex/int 单双三属性护甲；仅胸甲有全属页，其余 404 正常跳过） */
+export const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_dex_int', '_str_dex_int']
 
 /**
  * 做装途径对应的词缀池：
@@ -126,7 +126,7 @@ export function normKey(s) {
  * @param {(textEn:string)=>(string|null)} opts.statId  英文模板 → stat id（已含 normKey 处理由调用方决定）
  * @param {(info:{done:number,total:number,base:string})=>void} [opts.onPage]  每类别页完成回调（进度）
  * @param {(msg:string)=>void} [opts.log]  可选日志
- * @returns {Promise<{classes:object, classCounts:Record<string,object>, statTotal:number, statLinked:number, unmappedClasses:string[]}>}
+ * @returns {Promise<{classes:object, classCounts:Record<string,object>, statTotal:number, statLinked:number, unmappedClasses:string[], tags:{byStat:Record<string,string[]>, byFamily:Record<string,string[]>}, weights:object}>}
  */
 export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage, log }) {
   const noop = () => {}
@@ -140,26 +140,68 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
     return byClass.get(cls)
   }
 
-  /** 一块词缀按池类型归并到对应 bag（去重，tier 池同词缀取较大权重） */
-  const ingest = (blocks, forcedCls) => {
+  // 词条 tag（poe2db 逐条 fossil_no 机器码，与游戏 mod tag 词表一致）：
+  //   famTags：family(join'+') → tag 并集（跨池跨页，byFamily 兜底层——互斥 family 跨伤害系时并集偏宽，可接受）；
+  //   statTags：stat hash → 行级 fossil_no 并集（byStat 精确层——WeaponDamageTypePrefix 等共用 family
+  //   下火/冰/雷/混沌各行 tag 不同，必须按行积累，不能用 family 并集摊宽）。
+  const famTags = new Map()
+  const statTags = new Map()
+  const addTags = (fam, m, textEn) => {
+    const list = m.fossil_no
+    if (!Array.isArray(list) || !list.length) return
+    let set = famTags.get(fam)
+    if (!set) { set = new Set(); famTags.set(fam, set) }
+    for (const t of list) if (typeof t === 'string' && t) set.add(t)
+    const id = statId(textEn)
+    if (typeof id !== 'string' || !id.startsWith('explicit.stat_')) return
+    const hash = id.slice('explicit.stat_'.length)
+    let ss = statTags.get(hash)
+    if (!ss) { ss = new Set(); statTags.set(hash, ss) }
+    for (const t of list) if (typeof t === 'string' && t) ss.add(t)
+  }
+
+  // 真实权重（poe2db 逐条 DropChance）保留属性变体页维度：同一词缀在单属/混合属基底权重不同
+  // （如 # to Dexterity 纯敏胸甲 1000 / 敏智胸甲 500），跨页 dedup 取 max 会抹掉该粒度，故独立收集。
+  // 键 = 变体基底名（cls 大写 + 变体括注，与 renderer weightsBaseFor 命名一致）× gen。
+  const wRows = new Map()
+  const addWeightRow = (wBase, m) => {
+    const gen = m.ModGenerationTypeID
+    if (gen !== '1' && gen !== '2') return
+    const textEn = cleanStr(m.str || '')
+    if (!textEn) return
+    const genName = gen === '1' ? 'prefix' : 'suffix'
+    const ilvl = Number(m.Level) || 1
+    const k = wBase + '\u0000' + genName
+    let map = wRows.get(k)
+    if (!map) { map = new Map(); wRows.set(k, map) }
+    const dk = `${m.Name}|${ilvl}|${textEn}`
+    if (!map.has(dk)) map.set(dk, { ilvl, weight: Number(m.DropChance) || 0, textEn })
+  }
+
+  /** 一块词缀按池类型归并到对应 bag（去重，tier 池同词缀取较大权重）；variant 为属性变体后缀（权重基底命名用） */
+  const ingest = (blocks, forcedCls, variant = '') => {
     let hit = 0
     for (const { cls: pageCls, key, mods } of blocks) {
       const cls = forcedCls ?? pageCls
       if (!cls) continue
       const bag = classBag(cls)
+      const wBase = cls.toUpperCase() + (variant ? ` (${variant.slice(1).split('_').map((s) => s.toUpperCase()).join('/')})` : '')
       if (key === 'normal' || key === 'desecrated') {
         const map = bag[key]
         for (const m of mods) {
           const gen = m.ModGenerationTypeID
           if (gen !== '1' && gen !== '2') continue
-          if (!cleanStr(m.str || '')) continue // 过滤空文本内部 mod（如换界石 MapWildwoodWisp*）
+          const textEn = cleanStr(m.str || '')
+          if (!textEn) continue // 过滤空文本内部 mod（如换界石 MapWildwoodWisp*）
           const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
+          addTags(fam, m, textEn)
+          if (key === 'normal') addWeightRow(wBase, m)
           const ilvl = Number(m.Level) || 1
           const weight = Number(m.DropChance) || 0
           const dk = `${gen}|${fam}|${m.Name}|${ilvl}`
           const prev = map.get(dk)
           if (prev) { if (weight > prev.weight) prev.weight = weight; continue }
-          map.set(dk, { gen, fam, name: cleanStr(m.Name || ''), ilvl, weight, textEn: cleanStr(m.str || '') })
+          map.set(dk, { gen, fam, name: cleanStr(m.Name || ''), ilvl, weight, textEn })
         }
       } else if (key === 'corrupted') {
         // 瓦尔腐化 = corrupted implicit（gen=5，不分前后缀）
@@ -170,6 +212,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
           const weight = Number(m.DropChance) || 0
           const textEn = cleanStr(m.str || '')
           if (!textEn) continue
+          addTags(fam, m, textEn)
           const dk = `${fam}|${m.Name}|${ilvl}`
           const prev = map.get(dk)
           if (prev) { if (weight > prev.weight) prev.weight = weight; continue }
@@ -215,7 +258,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
     for (const v of pages) {
       if (v === '') { hit += ingest(firstBlocks, forced); continue }
       const html = await fetchPage(base + v)
-      if (html) hit += ingest(extractAllPools(html), forced)
+      if (html) hit += ingest(extractAllPools(html), forced, v)
     }
     say(`抓取 ${base}${pages.length > 1 ? '（属性变体）' : ''} ... ${hit ? `OK (${hit} 块)` : '无词缀池'}`)
     done++
@@ -267,6 +310,27 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
       .sort((a, b) => a[0].localeCompare(b[0]) || a[2] - b[2])
   }
 
+  // ---- 2a. 权重结构（modifier_weight 同形状）：{ 变体基底: { gen: { 归一化模板: [T1w,T2w,...] } } }
+  // 组内序与 write-db recomputeTiers 一致（ilvl 降序 → 数值上界降序），保证 weightFor(tier) 对位。
+  const weights = {}
+  for (const [k, map] of wRows) {
+    const i = k.indexOf('\u0000')
+    const wBase = k.slice(0, i)
+    const genName = k.slice(i + 1)
+    const byTmpl = new Map()
+    for (const r of map.values()) {
+      const tk = normWeightKey(r.textEn)
+      if (!byTmpl.has(tk)) byTmpl.set(tk, [])
+      byTmpl.get(tk).push(r)
+    }
+    for (const [tk, lst] of byTmpl) {
+      lst.sort((a, b) => b.ilvl - a.ilvl || numUpperBound(b.textEn) - numUpperBound(a.textEn))
+      const byGen = (weights[wBase] ??= {})
+      const byKey = (byGen[genName] ??= {})
+      byKey[tk] = lst.map((r) => r.weight)
+    }
+  }
+
   const classes = {}
   const classCounts = {}
   const unmappedClasses = []
@@ -295,5 +359,12 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
     }
   }
 
-  return { classes, classCounts, statTotal, statLinked, unmappedClasses }
+  // ---- 2b. tag 结构（modifier_tag source='poe2db' 源）：byFamily=family 并集兜底层；
+  // byStat=行级 fossil_no 精确层（键为 bare 数字 hash），聚合期已按行积累。
+  const byFamily = {}
+  for (const [fam, set] of famTags) byFamily[fam] = [...set].sort()
+  const byStat = {}
+  for (const [hash, set] of statTags) byStat[hash] = [...set].sort()
+
+  return { classes, classCounts, statTotal, statLinked, unmappedClasses, tags: { byStat, byFamily }, weights }
 }

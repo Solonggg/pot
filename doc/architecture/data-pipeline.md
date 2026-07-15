@@ -13,7 +13,7 @@
 
 ```mermaid
 flowchart LR
-  E["官方与社区数据源"] --> P["pipeline/ 构建管线"]
+  E["官方客户端 / trade2 / poe2db / poe2scout"] --> P["pipeline/ 构建管线"]
   P --> DB["resources/game.db"]
   DB --> M["main / sql.js"]
   M --> L["shared/gamedb/load.ts"]
@@ -63,10 +63,10 @@ flowchart LR
 | `modifier_stat_group` | 11 | 交易站词缀组 |
 | `modifier_stat` | 4959 | 词缀搜索目录 |
 | `modifier_family` | 497 | 可打造词缀家族 |
-| `modifier` | 7376 | 可打造词缀的 class、tier、ilvl 和权重展开 |
-| `modifier_tag` | 9805 | trade2 与社区 tag |
-| `modifier_exclusion` | 102 | 互斥规则 |
-| `modifier_weight` | 7745 | 社区基底权重 |
+| `modifier` | 7378 | 可打造词缀的 class、tier、ilvl 和权重展开 |
+| `modifier_tag` | 7960 | trade2 与 poe2db 两来源 tag（poe2db 侧=词缀页逐条 `fossil_no` 聚合） |
+| `modifier_exclusion` | 102 | 跨 family 互斥组（本地维护的机制知识，`pipeline/lib/data/craft-exclusions-local.json`） |
+| `modifier_weight` | 9383 | 变体基底权重（poe2db 属性变体页逐条 `DropChance`，保留单属/混合属粒度） |
 
 做装通货机制参数（崇高/混沌变体阈值、遗骨变体、预兆名）为 `src/shared/craft-solver/{catalog,omens}.ts`
 代码常量，不入库（v5：原 `currency_craft` 表删除）。
@@ -87,7 +87,7 @@ feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency
 | 命令 | 主要职责 |
 |---|---|
 | `npm run pipeline:modifier` | trade2 词缀、筛选、通货和三语数据 |
-| `npm run pipeline:craft` | poe2db 做装词缀、通货机制和社区权重 |
+| `npm run pipeline:craft` | poe2db 做装词缀、tag、变体权重与物品效果 |
 | `npm run pipeline:atlas` | 异界机制、石板、圣物和推荐配置 |
 | `npm run pipeline:items` | 物品目录与详情 |
 | `node pipeline/build-fx-skills/index.mjs` | 宝石、特效、通货/暗金详情和本地 UI 素材 |

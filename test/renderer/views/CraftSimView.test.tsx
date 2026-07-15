@@ -602,10 +602,8 @@ describe('防具属性变体平铺（设计 §25）', () => {
     expect(names).not.toContain('增加#%闪避值')
   })
 
-  it('str_dex_int（全属护甲）无社区权重基底：weightsBaseFor 返回 null（走 weighted=false）', () => {
-    // 实测 craft_weight 表无 STR/DEX/INT 变体，全属护甲按等权重
-    expect(weightsBaseFor('Body Armour', 'str_dex_int')).toBeNull()
-    expect(weightsBaseFor('Helmet', 'str_dex_int')).toBeNull()
+  it('str_dex_int（全属护甲）v5 换源后有权重基底（poe2db 有 Body_Armours_str_dex_int 变体页）', () => {
+    expect(weightsBaseFor('Body Armour', 'str_dex_int')).toBe('BODY ARMOUR (STR/DEX/INT)')
     // 六变体有权重基底
     expect(weightsBaseFor('Body Armour', 'str')).toBe('BODY ARMOUR (STR)')
     expect(weightsBaseFor('Body Armour', 'dex_int')).toBe('BODY ARMOUR (DEX/INT)')

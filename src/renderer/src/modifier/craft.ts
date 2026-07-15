@@ -179,9 +179,10 @@ export function groupByMod(mods: CraftMod[]): { key: string; family: string; sta
 }
 
 /**
- * 真实权重（社区逆向，来源 POE2-PathOfCrafting / Craft of Exile / Prohibited Library）。
- * craftWeights: { 基底名: { prefix|suffix: { 归一化词条模板: [T1权重, T2, ...] } } }。
- * 与 poe2db 词缀按"基底+模板+T阶"对齐；未命中回退占位权重。
+ * 真实权重（v5 换源：poe2db 词缀页逐条 DropChance，保留属性变体页维度——
+ * 同一词缀在单属/混合属基底权重不同，如 # to Dexterity 纯敏胸甲 1000 / 敏智胸甲 500）。
+ * craftWeights: { 变体基底名: { prefix|suffix: { 归一化词条模板: [T1权重, T2, ...] } } }。
+ * 与词缀行按"基底+模板+T阶"对齐；未命中回退行级 weight（跨变体 max）。
  */
 function normWeightKey(s: string): string {
   let p = s.toUpperCase()
@@ -198,19 +199,17 @@ const WEIGHT_CLASS: Record<string, string> = {
   Sceptre: 'SCEPTRE', Spear: 'SPEAR', Focus: 'FOCUS', 'One Hand Mace': 'ONE HAND MACE', 'Two Hand Mace': 'TWO HAND MACE'
 }
 /**
- * 物品类别+属性类别 → weights.csv 基底名（护甲/盾分属性变体；饰品/武器无属性）。
- * 实测（2026-07-04）craft_weight.base 值域无 STR/DEX/INT 变体：Body Armour 仅 6 变体
- * (STR/DEX/INT/STR/DEX/STR/INT/DEX/INT)，故 str_dex_int（全属护甲）在此返回 null →
- * 该变体按 weighted=false 处理（等权重求解、卡片不显权重数字）。
+ * 物品类别+属性类别 → modifier_weight 基底名（护甲/盾分属性变体；饰品/武器无属性）。
+ * v5 换源后基底名 = poe2db 变体页命名（cls 大写 + 变体括注）；全属胸甲页 Body_Armours_str_dex_int
+ * 在 poe2db 存在，STR/DEX/INT 变体不再返回 null（旧社区数据缺此变体的限制已随换源解除）。
  */
 export function weightsBaseFor(code: string, category: string | null): string | null {
   const cls = WEIGHT_CLASS[code]; if (!cls) return null
   const cat = category ? WEIGHT_CAT[category] : null
-  // 盾牌仅 str/str_dex/str_int 三变体（对应 craft_weight 三行），无 category 时兜底 STR
+  // 盾牌仅 str/str_dex/str_int 三变体（对应 modifier_weight 三基底），无 category 时兜底 STR
   if (cls === 'SHIELD') return `SHIELD (${cat ?? 'STR'})`
   if (cls === 'BOOTS' || cls === 'HELMET' || cls === 'BODY ARMOUR' || cls === 'GLOVES') {
-    // str_dex_int（全属）与其余无 category 情形均无社区权重基底 → null
-    return cat && cat !== 'STR/DEX/INT' ? `${cls} (${cat})` : null
+    return cat ? `${cls} (${cat})` : null
   }
   return cls
 }

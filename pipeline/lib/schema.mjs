@@ -121,14 +121,15 @@ CREATE TABLE modifier_stat (
 `
 
 /**
- * modifier_tag（trade2 stat_tag + community craft_tag 合并，source 区分）——两 writer 共写、
+ * modifier_tag（trade2 stat_tag + poe2db craft tag 合并，source 区分）——两 writer 共写、
  * 各自只清自己 source 的行（datasync 不整表 DROP，避免丢另一 source）。故独立于 STAT_DDL/CRAFT_DDL。
+ * poe2db 侧由 craft-scrape 聚合词缀页逐条 fossil_no 产出（v5：原社区快照 source='community' 换源退役）。
  */
 const MODIFIER_TAG_DDL = `
 CREATE TABLE modifier_tag (
   kind TEXT NOT NULL CHECK (kind IN ('stat','family')),
   key TEXT NOT NULL, tag TEXT NOT NULL,
-  source TEXT NOT NULL CHECK (source IN ('trade2','community')),
+  source TEXT NOT NULL CHECK (source IN ('trade2','poe2db')),
   PRIMARY KEY (kind, key, tag, source)
 ) WITHOUT ROWID;
 `
@@ -258,7 +259,7 @@ export function statStreamSql() {
  * 做装域 writer 清空表名（build-craft 事务内先清空再重写，避免残留）。
  * 均为 craft writer 独占且无跨域 FK 被引用的表；子表在前、父表殿后（modifier→modifier_family），FK 开启下删除不违约。
  * item_class（跨域共享）与 modifier_tag（source 区分）不在此，由 writeCraftDb 内以 INSERT OR IGNORE /
- * DELETE WHERE source='community' 单独处理。做装通货机制参数（原 currency_craft 表）已代码化为
+ * DELETE WHERE source='poe2db' 单独处理。做装通货机制参数（原 currency_craft 表）已代码化为
  * craft-solver catalog/omens 常量，不再入库。
  */
 export const CRAFT_TABLES = [

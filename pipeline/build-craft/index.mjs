@@ -19,9 +19,7 @@ const CACHE_DIR = resolve(ROOT, 'pipeline/build-craft/cache')
 // 产物默认写 resources/game.db；POT_CRAFT_DB 可重定向到临时路径做非破坏性验证（不覆盖已含各域的实库）。
 const GAME_DB_PATH = process.env.POT_CRAFT_DB ? resolve(process.env.POT_CRAFT_DB) : resolve(ROOT, 'resources/game.db')
 const CRAFT_JSON = resolve(ROOT, 'src/renderer/src/assets/craft.json')
-const WEIGHTS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-weights.json')
-const TAGS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-tags.json')
-const EXCLUSIONS_JSON = resolve(ROOT, 'src/renderer/src/assets/craft-exclusions.json')
+const EXCLUSIONS_JSON = resolve(ROOT, 'pipeline/lib/data/craft-exclusions-local.json')
 const REPORT = resolve(ROOT, 'pipeline/build-craft/report.json')
 const POE2DB = 'https://poe2db.tw/us'
 
@@ -32,33 +30,44 @@ const FROM_JSON_PATH =
   FROM_JSON && process.argv[fromJsonIdx + 1] && !process.argv[fromJsonIdx + 1].startsWith('-')
     ? resolve(process.argv[fromJsonIdx + 1])
     : null
-// --community <path>：社区数据快照（单 JSON {weights,tags,exclusions}）；缺省读 assets 三 JSON
+// --community <path>：附加数据快照（单 JSON {weights,tags,exclusions}，旧库导出）；仅 --from-json 引导流需要
 const communityIdx = process.argv.indexOf('--community')
 const COMMUNITY_PATH =
   communityIdx >= 0 && process.argv[communityIdx + 1] ? resolve(process.argv[communityIdx + 1]) : null
 
-/** 读社区数据（--from-json 与正常流程共用）：快照单文件优先，否则 assets 三 JSON */
-function loadCommunity() {
-  if (COMMUNITY_PATH) {
-    const c = JSON.parse(readFileSync(COMMUNITY_PATH, 'utf8'))
-    return { weights: c.weights ?? {}, tags: c.tags ?? {}, exclusions: c.exclusions ?? [] }
+/** 本地维护的游戏互斥机制知识（跨 family 互斥组，如 +所有技能等级 × +近战技能等级；人工核对游戏内规则维护） */
+const loadExclusions = () => JSON.parse(readFileSync(EXCLUSIONS_JSON, 'utf8'))
+
+/**
+ * 从现库导出既有 weights/tags（子集运行合并兜底用，writeCraftDb 全清重写不致丢未重抓类目的数据）。
+ * 形状与 craft-scrape 聚合产出一致；tags 只导 poe2db 行（stat 键剥 'stat_' 前缀还原 bare hash）。
+ */
+function exportExistingAux(db) {
+  const weights = {}
+  for (const r of db.prepare('SELECT base, gen, tmpl_key, tier, weight FROM modifier_weight ORDER BY base, gen, tmpl_key, tier').all()) {
+    const byGen = (weights[r.base] ??= {})
+    const byKey = (byGen[r.gen] ??= {})
+    ;(byKey[r.tmpl_key] ??= [])[r.tier - 1] = r.weight
   }
-  return {
-    weights: JSON.parse(readFileSync(WEIGHTS_JSON, 'utf8')),
-    tags: JSON.parse(readFileSync(TAGS_JSON, 'utf8')),
-    exclusions: JSON.parse(readFileSync(EXCLUSIONS_JSON, 'utf8'))
+  const tags = { byStat: {}, byFamily: {} }
+  for (const r of db.prepare("SELECT kind, key, tag FROM modifier_tag WHERE source='poe2db'").all()) {
+    let key = r.key
+    if (r.kind === 'stat' && /^stat_\d+$/.test(key)) key = key.slice(5)
+    const bucket = r.kind === 'stat' ? tags.byStat : tags.byFamily
+    ;(bucket[key] ??= []).push(r.tag)
   }
+  return { weights, tags }
 }
 
 /** 写做装域 + 翻译覆盖率报告（--from-json 与正常流程共用） */
-function persistCraft(craftObj) {
+function persistCraft(craftObj, aux) {
   if (!existsSync(GAME_DB_PATH)) {
     console.error(`❌ 找不到 ${GAME_DB_PATH}；请先运行 build-modifier（craft 预翻译依赖 stat 表）`)
     process.exit(1)
   }
   const db = new DatabaseSync(GAME_DB_PATH)
   db.exec('PRAGMA foreign_keys = ON')
-  const st = writeCraftDb(db, craftObj, loadCommunity())
+  const st = writeCraftDb(db, craftObj, aux)
   // 单独统计 modifier（normal/desecrated/corrupted）三语覆盖率（design §4 阈值对象）
   const modRow = db
     .prepare(
@@ -89,7 +98,7 @@ function persistCraft(craftObj) {
   )
 }
 
-// ---- --from-json 引导模式：读 craft 快照 + 社区数据喂同一 writer ----
+// ---- --from-json 引导模式：读 craft 快照 + 附加数据快照喂同一 writer ----
 if (FROM_JSON) {
   console.log('== 做装词缀库构建（--from-json 离线引导）==')
   if (!FROM_JSON_PATH || !existsSync(FROM_JSON_PATH)) {
@@ -97,7 +106,10 @@ if (FROM_JSON) {
     process.exit(1)
   }
   const craftObj = JSON.parse(readFileSync(FROM_JSON_PATH, 'utf8'))
-  persistCraft(craftObj)
+  // weights/tags 由 --community 快照（旧库导出）提供；无快照时为空（引导流兜底，正常抓取流会重灌）
+  const snap = COMMUNITY_PATH ? JSON.parse(readFileSync(COMMUNITY_PATH, 'utf8')) : {}
+  if (!COMMUNITY_PATH) console.warn('⚠ 无 --community 快照：weights/tags 落空，需再跑一次正常抓取流补齐')
+  persistCraft(craftObj, { weights: snap.weights ?? {}, tags: snap.tags ?? {}, exclusions: snap.exclusions ?? loadExclusions() })
   process.exit(0)
 }
 
@@ -190,6 +202,18 @@ if (isSubset && existsSync(CRAFT_JSON)) {
   console.log(`子集运行：保留既有 ${Object.keys(old.classes ?? {}).length} 类目中未重抓的部分`)
 }
 
+// 附加数据：weights/tags 用本次聚合产出；子集运行时以现库既有数据兜底合并（聚合结果优先），
+// 否则 writeCraftDb 全清重写会丢未重抓类目的 weight/tag。exclusions 恒为本地维护 JSON。
+const aux = { weights: agg.weights, tags: agg.tags, exclusions: loadExclusions() }
+if (isSubset && existsSync(GAME_DB_PATH)) {
+  const rdb = new DatabaseSync(GAME_DB_PATH, { readOnly: true })
+  const prev = exportExistingAux(rdb)
+  rdb.close()
+  for (const [base, byGen] of Object.entries(prev.weights)) if (!aux.weights[base]) aux.weights[base] = byGen
+  for (const [k, v] of Object.entries(prev.tags.byStat)) if (!aux.tags.byStat[k]) aux.tags.byStat[k] = v
+  for (const [k, v] of Object.entries(prev.tags.byFamily)) if (!aux.tags.byFamily[k]) aux.tags.byFamily[k] = v
+}
+
 const linkPct = report.statTotal ? ((report.statLinked / report.statTotal) * 100).toFixed(1) : '0'
 console.log(`
 == 抓取聚合完成 ==
@@ -199,4 +223,4 @@ console.log(`
 
 // ---- 4. 写 game.db 做装域（唯一持久产物；旧 craft.json 不再输出，现存文件保留）----
 const craft = { version, builtAt: report.builtAt, classes }
-persistCraft(craft)
+persistCraft(craft, aux)

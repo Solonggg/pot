@@ -116,7 +116,7 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, opts =
   for (const [p, col] of Object.entries(IN_COLS)) {
     setIn[p] = db.prepare(`UPDATE modifier_stat SET ${col}=1 WHERE hash=? AND text_en=? AND translated=?`)
   }
-  // modifier_tag 与 community 共表，只重建 trade2 行（datasync 单域重跑不丢 community）。
+  // modifier_tag 与 poe2db 侧共表，只重建 trade2 行（datasync 单域重跑不丢 poe2db 行）。
   db.exec("DELETE FROM modifier_tag WHERE source='trade2'")
   const insTag = db.prepare("INSERT OR IGNORE INTO modifier_tag (kind, key, tag, source) VALUES ('stat',?,?,'trade2')")
   ;(modifierObj.stats ?? []).forEach((r, i) => {

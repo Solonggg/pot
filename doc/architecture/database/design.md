@@ -14,7 +14,7 @@
 ## 关键原则
 
 - **物品身份统一**：跨来源物品通过稳定 `item.id` 和 `item_ref` 连接。
-- **领域粒度不强并**：交易查找、做装通货机制和社区权重保留自己的主键与行结构。
+- **领域粒度不强并**：交易查找、做装词缀和基底权重保留自己的主键与行结构。
 - **跨管线可收敛**：`item.id` 由 `pipeline/lib/item-id.mjs` 根据 `kind + name_en` 确定性派生，各 writer 可以独立 UPSERT 同一物品。
 - **详情保留来源维度**：poe2db 的 `slug`、`cls`、`grp`、图标和 tooltip 快照保留在详情子表，避免视图分组信息丢失。
 - **游戏内容入库**：三语名称、tooltip、词缀、通货效果和异界策略进入 SQLite，不以散装 JSON 替代关系模型。
@@ -63,9 +63,9 @@ flowchart LR
 | `modifier_stat` | 可搜索词缀全集；复合主键保留同 hash 多文本粒度 |
 | `modifier_family` | 可打造词缀家族 |
 | `modifier` | 可打造子集的 class、pool、前后缀、tier、ilvl 和 weight |
-| `modifier_tag` | trade2 与 community 两来源 tag，同表用 `source` 隔离 |
-| `modifier_exclusion` | 社区互斥规则 |
-| `modifier_weight` | 基底权重原型，不把 `base` 强制解释成具体物品 |
+| `modifier_tag` | trade2 与 poe2db 两来源 tag，同表用 `source` 隔离；poe2db 侧由词缀页逐条 `fossil_no` 聚合（stat 键行级精确、family 键并集兜底） |
+| `modifier_exclusion` | 跨 family 互斥组——本地维护的游戏机制知识（`pipeline/lib/data/craft-exclusions-local.json`），poe2db `ModFamilyList` 表达不了 |
+| `modifier_weight` | 变体基底权重（poe2db 属性变体页逐条 `DropChance`），不把 `base` 强制解释成具体物品 |
 
 做装通货机制参数（崇高/混沌变体缩池阈值、遗骨变体、定向预兆名）不入库：行为规则本就手写在
 `src/shared/craft-solver/mdp/behaviors/`，配套变体参数是代码常量（`catalog.ts` / `omens.ts`，注释标注
@@ -93,7 +93,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 | 数据域 | 主要 writer | 更新规则 |
 |---|---|---|
 | 词库与交易查找 | `pipeline/build-modifier/` | 重建自己拥有的 stat、trade 和 filter 表；item 的 `market_*` 列按「清列→回灌」对账；只更新 `modifier_tag.source='trade2'` |
-| 做装 | `pipeline/build-craft/` | 更新 modifier、family、weight、exclusion 和物品效果；只更新 community tag |
+| 做装 | `pipeline/build-craft/` | 更新 modifier、family、weight、exclusion 和物品效果；只更新 `modifier_tag.source='poe2db'` |
 | 物品 | `pipeline/build-items/` | UPSERT 物品脊柱与基础详情 |
 | 宝石与详情 | `pipeline/build-fx-skills/` | UPSERT 宝石、特效、通货和暗金详情 |
 | 异界 | `pipeline/build-atlas-strategies/` | 更新 `atlas_payload` |
@@ -117,6 +117,17 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 4. 更新 `pipeline/check-data-consistency.mjs` 的表清单、值域、阈值和关系检查。
 5. 更新数据库测试与本文的关系图、表分区。
 6. 运行 `npm run typecheck && npm test && npm run check:data`。
+
+## 已否决的重构方向
+
+- **trade_item 并入 item**（2026-07-15，M4a）：562 个 currency 类目行与 currencies feed 双写冲突、
+  187 个同名跨 kind 桥接歧义、trade2 与 poe2db 译名再度分叉——trade_item 的行本质是"trade2 可搜索
+  条目"（与物品多对一带歧义），保留独立表 + `item_ref` 桥接。
+- **modifier 三层范式化**（modifier_group → family(模板层) → detail(+值段子表)，2026-07-15，M5b）：
+  模板+值段拆分对 en/cn 各自 100% 可逆，但 en/cn 值段错位 30 行（中文把"two additional"译作"2个"
+  等），模板层共享值段无法还原三语；按语言各存值段则复杂度翻倍。去重比仅 3.1:1（7378→2347），
+  全部消费端吃平铺行，tag/stat 关联已由 `modifier_tag`/`stat_hash` 规范化——范式化无行为收益，
+  保留平铺 `modifier` 表。
 
 ## 历史设计
 

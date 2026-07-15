@@ -65,7 +65,9 @@ describe('targetsConflict（互斥组）', () => {
 
 describe('tagFor（词条分类 tag）', () => {
   it('按 family 兜底命中已知 tag', () => {
-    const t = tagFor(null, 'AddedColdDamagePerFrenzyCharge')
+    // v5 换源：tag 来自 poe2db 词缀页池内 fossil_no，只覆盖可打造 family
+    //（旧社区快照的传奇珠宝/解封专属 family 不在池内，也不参与做装模拟）
+    const t = tagFor(null, 'ColdResistance')
     expect(t).toBeTruthy()
     expect(t).toContain('cold')
   })
@@ -112,9 +114,10 @@ describe('familyTitle / groupByMod（纯查表）', () => {
     const mods = [...ba.prefix, ...ba.suffix]
     const famGroups = groupByFamily(mods)
     const modGroups = groupByMod(mods)
-    // 事实：game.db 下 family=21 组、独立词缀=43 组（脚本对账）
+    // 事实：game.db 下 family=21 组、独立词缀=44 组（脚本对账；v5 全属胸甲页并入后
+    // DefencesPercent 增三防混合词缀一组，43→44）
     expect(famGroups.length).toBe(21)
-    expect(modGroups.length).toBe(43)
+    expect(modGroups.length).toBe(44)
     expect(modGroups.length).toBeGreaterThan(famGroups.length)
     // DefencesPercent 单一家族被 groupByFamily 并成 1 组
     const defPct = famGroups.filter((g) => g.family === 'DefencesPercent')
@@ -159,14 +162,15 @@ describe('modTemplate / groupTitle（设计 §5 块标题去重）', () => {
   })
 
   // groupByMod 拆分后同 family 多块，groupTitle 用首条模板化标题区分，三语均不重复。
-  it('DefencesPercent 6 块 groupTitle 三语互不重复', () => {
+  it('DefencesPercent 7 块 groupTitle 三语互不重复', () => {
+    // v5 全属胸甲页并入后含三防混合（护甲+闪避+能盾）词缀，6→7 块
     const ba = craftClassByCode.get('Body Armour')!
     const groups = groupByMod([...ba.prefix, ...ba.suffix]).filter((g) => g.family === 'DefencesPercent')
-    expect(groups.length).toBe(6)
+    expect(groups.length).toBe(7)
     for (const lang of ['en', 'cn', 'tw'] as const) {
       const titles = groups.map((g) => groupTitle(g.mods, lang))
       expect(titles.every((t2) => t2.length > 0)).toBe(true) // 无空标题
-      expect(new Set(titles).size).toBe(6) // 6 块标题互不相同
+      expect(new Set(titles).size).toBe(7) // 7 块标题互不相同
     }
   })
 
