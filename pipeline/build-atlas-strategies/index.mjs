@@ -7,7 +7,7 @@
  *
  * statId 回填：
  *   1) 石板词缀 snapshot.trade_id（形如 explicit.stat_XXX）与词库 stat id 同形，直接采用；
- *   2) trade_id 为 null 或圣物内联词缀，用 game.db stat_base 做 en 文本 → statId 精确 + 规整化匹配
+ *   2) trade_id 为 null 或圣物内联词缀，用 game.db modifier_stat 做 en 文本 → statId 精确 + 规整化匹配
  *      （去 (min-max) / 数值 / +、去括号后缀 → # 占位后比对）。
  * atlas_payload 单行整体存取：AtlasStrategyData 深嵌套且被 loadGameData 一次性装入，拆表无查询收益。
  * 产物随应用打包，用户侧零处理。
@@ -18,6 +18,7 @@ import { readFileSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { VERSION, SOURCE_NOTE, MECHANICS } from './recommend.mjs'
+import { ATLAS_PAYLOAD_DDL } from '../lib/schema.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const SNAPSHOT = resolve(ROOT, 'pipeline/build-atlas-strategies/snapshot/tablet_mods_bilingual.json')
@@ -44,7 +45,7 @@ if (!existsSync(GAME_DB)) {
 
 const snapshot = JSON.parse(readFileSync(SNAPSHOT, 'utf8'))
 
-// ---- game.db stat_base：en 文本 → statId（explicit 优先）索引，供回填兜底 ----
+// ---- game.db modifier_stat：en 文本 → statId（explicit 优先）索引，供回填兜底 ----
 const db = new DatabaseSync(GAME_DB, { readOnly: true })
 /** 规整化词缀英文文本：去数值区间/数值/正负号/括号后缀，压空白 → 便于稳定匹配 */
 function normalize(text) {
@@ -60,7 +61,7 @@ function normalize(text) {
 // 逐前缀构建 normalized(text_en) → statId 索引（explicit 覆盖优先，其后 implicit/enchant 兜底）
 const normToStat = new Map()
 for (const prefix of ['explicit', 'sanctum', 'implicit', 'enchant', 'rune', 'crafted']) {
-  const rows = db.prepare(`SELECT hash, text_en FROM stat_base WHERE in_${prefix} = 1`).all()
+  const rows = db.prepare(`SELECT hash, text_en FROM modifier_stat WHERE in_${prefix} = 1`).all()
   for (const r of rows) {
     const key = normalize(String(r.text_en))
     if (!key) continue
@@ -171,14 +172,11 @@ const data = { version: VERSION, sourceNote: SOURCE_NOTE, mechanics }
 // ---- 写 game.db atlas_payload（单行整体存 AtlasStrategyData）----
 const outDb = new DatabaseSync(GAME_DB)
 try {
+  outDb.exec('BEGIN')
   outDb.exec('DROP TABLE IF EXISTS atlas_payload')
-  outDb.exec(`
-    CREATE TABLE atlas_payload (
-      key  TEXT PRIMARY KEY CHECK(key='data'),  -- 恒为 'data'（单行约定）
-      json TEXT NOT NULL                        -- 整个 AtlasStrategyData 的 JSON 文本
-    ) WITHOUT ROWID
-  `)
+  outDb.exec(ATLAS_PAYLOAD_DDL)
   outDb.prepare("INSERT INTO atlas_payload (key, json) VALUES ('data', ?)").run(JSON.stringify(data))
+  outDb.exec('COMMIT')
 } finally {
   outDb.close()
 }

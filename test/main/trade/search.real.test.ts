@@ -1,6 +1,7 @@
 /**
  * 查价端到端真实验证：多分类 × 多条件，真实打官方接口
- * 注意：消耗真实官方配额并受限流约束；限流命中时该用例软跳过（不误报失败）
+ * 注意：消耗真实官方配额并受限流约束；限流命中时该用例软跳过（不误报失败）。
+ * 默认从 npm test 排除；手动运行：POT_REAL_NET=1 npx vitest run test/main/trade/search.real.test.ts
  * author: wangjie
  */
 import { describe, it, expect, beforeAll } from 'vitest'
@@ -61,7 +62,9 @@ function assertSnapshot(res: SearchResult): void {
   }
 }
 
-describe('查价 多分类 × 多条件（真实接口）', () => {
+const ENABLED = process.env.POT_REAL_NET === '1'
+
+describe.runIf(ENABLED)('查价 多分类 × 多条件（真实接口）', () => {
   it('多分类基础查询：弓 / 法杖 / 护甲胸甲均返回结果且字段完整', async () => {
     const categories = ['weapon.bow', 'weapon.wand', 'armour.chest']
     let verified = 0

@@ -1,3 +1,7 @@
+/**
+ * ⚠️ 非生产路径：旧枚举栈的通货转移边构造，仅存量测试引用、作机制对拍参考保留（详见 search.ts 头注）。
+ * 已知与 MDP 栈分叉：chaosEdges 未引入 CHAOS_FLOORS 高阶混沌变体（MDP 侧已修，本栈不再回填）。
+ */
 import type { CraftAffixInstance, CraftItemState, CraftRouteInput, CraftRouteStep, TargetAffixSpec } from './types'
 import { analyzeTargets, makeUnknownAffix, tierMatches } from './state'
 import { evaluatePoolHit, revealHitChance } from './pool'

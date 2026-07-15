@@ -1,11 +1,14 @@
 /**
  * 真实环境集成验证（未登录直连官方）：一次 search + fetch 完整链路
- * 注意：本文件每次运行真实消耗官方配额，CI 中应跳过高频执行
+ * 注意：本文件每次运行真实消耗官方配额，默认从 npm test 排除；
+ * 手动运行：POT_REAL_NET=1 npx vitest run test/main/trade/client.real.test.ts
  */
 import { describe, it, expect } from 'vitest'
 import { TradeClient } from '@main/trade/client'
 
-describe('TradeClient 真实请求', () => {
+const ENABLED = process.env.POT_REAL_NET === '1'
+
+describe.runIf(ENABLED)('TradeClient 真实请求', () => {
   it('search + fetch 完整链路返回真实物品，二次调用命中缓存', async () => {
     const client = new TradeClient()
     // 最简单真实查询：Standard 联盟在线弓类

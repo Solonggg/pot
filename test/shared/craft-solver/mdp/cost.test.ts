@@ -45,6 +45,17 @@ describe('MDP 动作成本分解(cost.ts)', () => {
     expect(item.count).toBeCloseTo(1 / (1 - Math.pow(2 / 3, 3)), 3)
   })
 
+  it('亵渎揭示池 = normal+专属并集:normal 竞争词摊薄命中率,期望轮数高于只按专属池计', () => {
+    // 专属池占比 1/3;并入 normal 竞争词(权重 3)后占比 1/6 → 期望轮数从 ≈1.42 升到 1/(1-(5/6)^3)≈2.36。
+    // 回归锚:修复前 desecrateReveals 只用 pools.desecrated,normal 竞争词被无视 → 遗骨/预兆成本系统性低估
+    const p = pools({
+      desecrated: [mod({ statId: 'a', family: 'A', weight: 1 }), mod({ statId: 'd2', family: 'D2', weight: 1 }), mod({ statId: 'd3', family: 'D3', weight: 1 })],
+      normal: [mod({ statId: 'n1', family: 'N1', weight: 3 })],
+    })
+    const [item] = mdpCostItems({ kind: 'desecrate', label: '', gen: 'suffix', targetId: 't1' }, tg, p, 'Ring')
+    expect(item.count).toBeCloseTo(1 / (1 - Math.pow(5 / 6, 3)), 3)
+  })
+
   it('骨头部位映射:武器=Jawbone / 护甲=Rib / 珠宝=Cranium', () => {
     const a = mdpCostItems({ kind: 'desecrate', label: '', targetId: 't1' }, tg, pools(), 'Bow')[0]
     const b = mdpCostItems({ kind: 'desecrate', label: '', targetId: 't1' }, tg, pools(), 'Body Armour')[0]

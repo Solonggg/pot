@@ -21,7 +21,8 @@ const pools = (o: Partial<CraftRoutePools> = {}): CraftRoutePools => ({ normal: 
 
 describe('MDP 操作手册(阶段⑤)', () => {
   it('单后缀目标:1 步(崇高),期望总次数 = V(start)', () => {
-    const input: CraftRouteInput = { state: state({}), targets: [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })], pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 300 })] }) }
+    // source:'normal'——聚焦崇高基础行为(亵渎揭示池并入 normal 后,'any' 目标单位成本下被亵渎锚支配)
+    const input: CraftRouteInput = { state: state({}), targets: [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix', source: 'normal' })], pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 300 })] }) }
     const plan = extractPlan(solveMdp(input))
     expect(plan.solvable).toBe(true)
     expect(plan.steps.length).toBe(1)

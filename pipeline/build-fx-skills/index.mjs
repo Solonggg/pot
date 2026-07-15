@@ -484,6 +484,12 @@ async function main() {
 
     // 7.1) 暗金详情（poe2db 三语 Unique_item → item_unique_detail 表，共用 db）
     unique = await buildUniqueDetails({ log: console.log, db: wdb })
+  } catch (e) {
+    // 四段写入各自独立提交（宝石→技能→通货→暗金），中途失败时库停在「部分已更新」中间态，
+    // 无自动回滚——明确提示复位方式，避免半新半旧的库被误当完整产物提交。
+    console.error('❌ 写库中途失败，resources/game.db 可能已处于部分更新状态（前序段已提交）。')
+    console.error('   请执行 git checkout -- resources/game.db 复位后重跑本管线。')
+    throw e
   } finally {
     wdb.close()
   }

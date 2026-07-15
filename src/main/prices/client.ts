@@ -145,6 +145,8 @@ export class PricesClient {
       .sort((a, b) => b.currentPrice - a.currentPrice)
 
     const snapshot: PriceSnapshot = { entries, fromCache: false, fetchedAt: new Date().toISOString() }
+    // 写入前顺带逐出过期条目：联盟×分类组合数有限但长会话下仍无回收路径
+    for (const [k, v] of this.cache) if (Date.now() - v.ts >= CACHE_TTL_MS) this.cache.delete(k)
     this.cache.set(key, { ts: Date.now(), snapshot })
     return snapshot
   }

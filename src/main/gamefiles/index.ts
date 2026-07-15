@@ -5,7 +5,7 @@
  * author: wangjie
  */
 import { app, ipcMain, type WebContents } from 'electron'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { IPC } from '@shared/ipc'
@@ -371,6 +371,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   return {
     userDataDir,
     gamePath,
+    workDir,
     isGameRunning,
     getStatus: buildStatus,
     restoreToBaseline() {
@@ -447,6 +448,29 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   }
 }
 
+/**
+ * apply/restore 互斥单飞：两者都直接改写游戏安装目录（备份→写回 _.index.bin），
+ * 并发交错会导致写回互相覆盖甚至索引损坏，进行中一律拒绝新请求。
+ * 结束后清理本次编排的临时工作目录（提取/变换产物可达数万文件）。
+ */
+let patchOpInFlight = false
+async function runPatchOp(
+  op: (deps: ApplyDeps) => Promise<GamePatchResult>,
+  sender: WebContents | null
+): Promise<GamePatchResult> {
+  if (patchOpInFlight) {
+    return { ok: false, errorCode: 'failed', errorMessage: '已有补丁操作进行中，请等待其完成' }
+  }
+  patchOpInFlight = true
+  const deps = makeDeps(sender)
+  try {
+    return await op(deps)
+  } finally {
+    patchOpInFlight = false
+    if (deps.workDir) rmSync(deps.workDir, { recursive: true, force: true })
+  }
+}
+
 /** 注册游戏文件补丁 IPC。 */
 export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesStatus, (): Promise<GamePatchStatus> => buildStatus())
@@ -461,12 +485,13 @@ export function registerGamefilesIpc(): void {
 
   ipcMain.handle(
     IPC.gamefilesApply,
-    (e, req: ApplyRequest): Promise<GamePatchResult> => applyPatches(req, makeDeps(e.sender))
+    (e, req: ApplyRequest): Promise<GamePatchResult> =>
+      runPatchOp((deps) => applyPatches(req, deps), e.sender)
   )
 
   ipcMain.handle(
     IPC.gamefilesRestore,
-    (e): Promise<GamePatchResult> => restorePatches(makeDeps(e.sender))
+    (e): Promise<GamePatchResult> => runPatchOp((deps) => restorePatches(deps), e.sender)
   )
 
   // 忽略第三方补丁痕迹：把传入文件名并入设置忽略集合（去重），返回差集刷新后的状态。

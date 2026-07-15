@@ -10,7 +10,7 @@ import { join } from 'path'
 import { readFileSync } from 'fs'
 import { stripLeadingTitle, type PatchEntry } from '@shared/patches'
 import type { TranslatorTool } from '@shared/auth'
-import { parseList, parseThread, sortByCreatedDesc } from './parse'
+import { parseList, parseThread, sanitize, sortByCreatedDesc } from './parse'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 import { translateHtml } from './translator'
 
@@ -81,8 +81,9 @@ export function merged(): PatchEntry[] {
 export async function translate(threadId: string, tool: TranslatorTool): Promise<PatchEntry> {
   const entry = merged().find((p) => p.threadId === threadId)
   if (!entry) throw new Error('未找到该公告')
-  // 送翻前剥掉正文自带的重复标题行（与页头大标题重复），译文不再带重复标题
-  const htmlCn = await translateHtml(stripLeadingTitle(entry.htmlEn, entry.title, entry.version), tool)
+  // 送翻前剥掉正文自带的重复标题行（与页头大标题重复），译文不再带重复标题；
+  // 译文出自本地 LLM CLI（内容受论坛原文影响，可被提示注入夹带标签），与英文原文同过白名单清洗后才落盘/返回
+  const htmlCn = sanitize(await translateHtml(stripLeadingTitle(entry.htmlEn, entry.title, entry.version), tool))
   if (!htmlCn) throw new Error('翻译结果为空')
   const trans = loadTranslations()
   trans[threadId] = htmlCn

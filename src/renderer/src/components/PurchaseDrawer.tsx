@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { currencyDisplay } from '../modifier'
 import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../modifier/match'
@@ -19,6 +19,9 @@ export function PurchaseDrawer({
   onClose(): void
 }): JSX.Element | null {
   const [result, setResult] = useState<HandoffResult | null>(null)
+  // 组件常驻挂载（App 全程渲染），换物品必须清掉上一件的交接结果，避免误导用户跳过复制耳语步骤
+  const itemId = item?.id ?? null
+  useEffect(() => setResult(null), [itemId])
   if (!item) return null
   const cur = item.listing.price ? currencyDisplay(item.listing.price.currency, lang) : null
 

@@ -1,4 +1,6 @@
 /**
+ * ⚠️ 非生产路径：旧必成方案求解，仅存量测试引用、作机制对拍参考保留（详见 search.ts 头注）。
+ *
  * 必成（确定性优先）做装方案 v2：高价值底材应尽量 100% 做出毕业装，不盲目拼概率。
  * 决策模型（当前契约由 test/shared/craft-solver/craft-guaranteed-v2.test.ts 固化）：
  *  - 锚定方式：socket 镶嵌 / 完美精髓 / 普通精髓(蓝→金,仅不限T阶) / 亵渎 / 分裂锁定 / 崇高RNG。
@@ -32,7 +34,6 @@ export const GUARANTEE_CURRENCY = {
   fracturedBase: 'Fractured Base (with target mod)',
   omenLight: 'Omen of Light',
   // 方向映射统一来自 ./omens（Sinistral=前缀, Dextral=后缀），避免与 propagators 漂移。
-  // getter 惰性读 live-binding：OMEN_* 由 initCraftCurrencies 注入后才有值，不能在此求值期快照。
   get omenExalt(): Record<'prefix' | 'suffix', string> { return OMEN_EXALT },
   get omenCrystal(): Record<'prefix' | 'suffix', string> { return OMEN_CRYSTAL }
 }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
 import { modifier } from '../modifier'
 import type { DisplayLang, StatSuggestion } from '../modifier/match'
-import { buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
+import { assembleParts, buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
 import {
   buildVendorRegex,
   composeSearchString,
@@ -71,20 +71,15 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     [scene, vendor]
   )
 
-  // 最终片段列表 = vendor 结构化片段 + 词缀高亮组 + 排除项（复用 buildSearchString 的分段）
-  const affixParts = useMemo(() => {
-    const parts: string[] = []
-    const hiTokens = affixResult.tokens.filter((tk) => tk.token).map((tk) => tk.token!)
-    if (hiTokens.length) {
-      const joined = hiTokens.join('|')
-      parts.push(/\s/.test(joined) || hiTokens.length > 1 ? `"${joined}"` : joined)
-    }
-    for (const e of affixResult.excludeTokens) {
-      if (!e.token) continue
-      parts.push(/\s/.test(e.token) ? `"!${e.token}"` : `!${e.token}`)
-    }
-    return parts
-  }, [affixResult])
+  // 最终片段列表 = vendor 结构化片段 + 词缀高亮组 + 排除项（quoting 规则复用 shared 的 assembleParts）
+  const affixParts = useMemo(
+    () =>
+      assembleParts(
+        affixResult.tokens.filter((tk) => tk.token).map((tk) => tk.token!),
+        affixResult.excludeTokens.filter((e) => e.token).map((e) => e.token!)
+      ),
+    [affixResult]
+  )
 
   const compose = useMemo(
     () => composeSearchString([...vendorFragments, ...affixParts]),

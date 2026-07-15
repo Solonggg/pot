@@ -121,11 +121,14 @@ async function listWithCache(league: string, kind: PriceKind, category: string):
   }
   // 缓存缺失/联盟不符/缺该分类：网络拉一次
   const snap = await client.list(league, kind, category)
-  // 命中同联盟缓存则并入该键（保留全量最新一份），落盘
+  // 命中同联盟缓存则并入该键（保留全量最新一份），落盘。
+  // 写前重读合并：并发拉不同分类时各自持独立快照，直接整份覆盖会丢掉对方刚写入的键
   if (cache && cache.league === league) {
-    cache.data[key] = snap.entries
-    writeCache(cache)
-    return { ...snap, syncedAt: cache.syncedAt }
+    const latest = readCache()
+    const base = latest && latest.league === league ? latest : cache
+    base.data[key] = snap.entries
+    writeCache(base)
+    return { ...snap, syncedAt: base.syncedAt }
   }
   return snap
 }

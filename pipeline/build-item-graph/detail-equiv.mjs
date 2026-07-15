@@ -1,4 +1,6 @@
 /**
+ * ⚠️ 已完成迁移的一次性脚本，不可对现行库再运行（前提「resources/game.db 为旧 schema」已失效，详见 rebuild.mjs 头注）。
+ *
  * 里程碑 C 补充核验（doc/archive/designs/20260714-game-db-redesign.md §9.7 修正 4）：
  * equiv-check.mjs 只对拍 GameData，未覆盖 detail 视图读侧。
  * 本脚本对拍 readItemDetails / readUniqueEntries（src/main/gamefiles/index.ts）的重建结果：

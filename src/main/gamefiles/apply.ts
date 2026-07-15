@@ -77,6 +77,8 @@ export interface ApplyDeps {
   clearApplied(): void
   /** 进度推送。 */
   onProgress: OnProgress
+  /** 本次编排的临时工作目录（提取源 + 转换产物；由调用方在操作结束后清理）。 */
+  workDir?: string
 }
 
 /** 合并两个 plan 的 replacements（同路径去重，后者覆盖前者——本流程无重叠，仅防御）。 */

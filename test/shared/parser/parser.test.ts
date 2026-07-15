@@ -6,13 +6,13 @@ import { parseItemText } from '@shared/parser/index'
 import samples from '@shared/parser/samples.json'
 
 describe('parseItemText（真实样本回归）', () => {
-  it('全部样本可解析不崩溃', () => {
-    let parsed = 0
-    for (const s of samples as { name: string; text: string }[]) {
-      const item = parseItemText(s.text)
-      if (item) parsed++
-    }
-    expect(parsed).toBeGreaterThanOrEqual(23) // 25 条中允许 Gem/特殊类暂不支持
+  it('全部样本可解析不崩溃（逐条显式断言，失败时报出具体样本名）', () => {
+    // 曾用聚合计数 parsed>=23：一条回归 + 一条巧合新增可解析会互相抵消保持绿灯，掩盖真实回归。
+    // 实测当前 25 条全部可解析，改为逐条断言；未来新增确实不支持的样本时在此显式豁免（带原因）。
+    const unparsed = (samples as { name: string; text: string }[])
+      .filter((s) => !parseItemText(s.text))
+      .map((s) => s.name)
+    expect(unparsed).toEqual([])
   })
 
   it('RareItem：完整解析弓（名称/基底/属性/需求/词缀）', () => {

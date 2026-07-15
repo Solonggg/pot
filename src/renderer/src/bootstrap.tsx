@@ -3,8 +3,9 @@
  * 保证 App / OverlayRoot 及其 import 链（store.ts 顶层 LATEST_LEAGUE 等）在数据就绪后才求值。
  * author: wangjie
  */
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import ReactDOM from 'react-dom/client'
+import { initGameData } from './modifier/init'
 // Noto Serif SC 可变字体：为 --font-display 提供内嵌 CJK 衬线字形（官网对 CJK styled 文本用
 // Noto Serif JP 同族做法）。101 个按 unicode-range 切片的 woff2，Chromium 按需加载，
 // file:// 下同样生效；主窗口与 Overlay 均经由 bootstrap 挂载，故此一处 import 两窗口通吃。
@@ -18,10 +19,33 @@ import './styles/results.css'
 import './styles/market.css'
 import './styles/overlay.css'
 
+/**
+ * 数据代根组件：datasync 换库后重拉全量 GameData → initGameData → key 重挂载整树。
+ * modifier/craftClassByCode 等是模块级可变导出，已挂载组件的 useMemo(..., []) 会锁死旧引用，
+ * 重挂载是让全部视图一致读到新库数据（无需重启）的最小正确做法；同步为用户显式触发的低频事件，
+ * 重挂载成本可接受（视图选择等持久状态在 zustand store / main 设置里，不随组件树丢失）。
+ */
+function Root({ isOverlay }: { isOverlay: boolean }): JSX.Element {
+  const [dataEpoch, setDataEpoch] = useState(0)
+  useEffect(
+    () =>
+      window.pot.datasync.onChanged(() => {
+        void window.pot.gameData().then((data) => {
+          initGameData(data)
+          setDataEpoch((n) => n + 1)
+        })
+      }),
+    []
+  )
+  return isOverlay ? <OverlayRoot key={dataEpoch} /> : <App key={dataEpoch} />
+}
+
 export function bootstrap(): void {
   // ?overlay=1 → Overlay 浮层窗口入口；否则主应用
   const isOverlay = new URLSearchParams(window.location.search).get('overlay') === '1'
   ReactDOM.createRoot(document.getElementById('root')!).render(
-    <React.StrictMode>{isOverlay ? <OverlayRoot /> : <App />}</React.StrictMode>
+    <React.StrictMode>
+      <Root isOverlay={isOverlay} />
+    </React.StrictMode>
   )
 }

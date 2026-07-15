@@ -14,15 +14,20 @@ import type { SolEssence, SolMod, SolSocket } from '../../index'
 import type { MdpCostItem } from './types'
 
 // —— 动作合法性:池覆盖判定(actions.ts 搬移) ——
+// 各判定都含目标 source 门槛(对齐 state.ts sourceMatches 与 poolAgg 的普通加词语义):
+// 通货产出的词缀 source 固定(精髓=essence/亵渎=desecrated/镶嵌=socket),只可满足同 source 或 'any' 目标。
 export const essenceCoversTarget = (essences: SolEssence[], t: TargetAffixSpec, perfect: boolean): boolean =>
+  (t.source === 'any' || t.source === 'essence') &&
   // 普通精髓(蓝→金)只保证「出现」、不保 T 阶,仅当目标不限 T(tier.mode==='any')才算保证;完美精髓保顶阶
   (perfect || t.tier.mode === 'any') &&
   essences.some((e) => e.isPerfect === perfect && e.gen === t.gen && (e.statId === t.statId || e.family === t.family))
 
 export const desecrateCoversTarget = (mods: SolMod[], t: TargetAffixSpec): boolean =>
+  (t.source === 'any' || t.source === 'desecrated') &&
   mods.some((m) => m.gen === t.gen && (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier))
 
-export const socketCoversTarget = (socks: SolSocket[], t: TargetAffixSpec): boolean => socks.some((sk) => sk.statId === t.statId)
+export const socketCoversTarget = (socks: SolSocket[], t: TargetAffixSpec): boolean =>
+  (t.source === 'any' || t.source === 'socket') && socks.some((sk) => sk.statId === t.statId)
 
 // —— pool 重建(transition.ts 搬移) ——
 const occupiedFamilies = (s: AbstractState, ctx: MdpContext): Set<string> => {
@@ -191,9 +196,12 @@ export function whittleDelete(s: AbstractState, ctx: MdpContext): DelBranch[] {
   return deleteDistribution(s, ctx) // k=0:风险删除(可能删中目标)
 }
 
-/** 分裂石:随机锁定物品上任一词缀(poe2db:"Fracture a random modifier",不可定向) */
-export function fractureBranches(s: AbstractState): Transition[] {
-  const hits = s.targetHits.map((h, i) => (h === 'hit' ? i : -1)).filter((i) => i >= 0)
+/**
+ * 分裂石:随机锁定物品上任一词缀(poe2db:"Fracture a random modifier",不可定向)。
+ * socket 来源的命中(符文/魂核)不是显式词缀、物理上不可被分裂,排除出候选与分母(对齐 deleteDistribution)。
+ */
+export function fractureBranches(s: AbstractState, targets: TargetAffixSpec[]): Transition[] {
+  const hits = s.targetHits.map((h, i) => (h === 'hit' ? i : -1)).filter((i) => i >= 0 && targets[i].source !== 'socket')
   const fills = fillOf(s, 'prefix') + fillOf(s, 'suffix')
   const N = hits.length + fills
   if (N <= 0) return []

@@ -26,7 +26,9 @@ const mod = (o: Partial<SolMod>): SolMod => ({ statId: 'a', family: 'A', gen: 's
 const pools = (o: Partial<CraftRoutePools> = {}): CraftRoutePools => ({ normal: [], desecrated: [], essence: [], socket: [], ...o })
 
 describe('MDP 价值迭代(阶段④)', () => {
-  const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })]
+  // source:'normal' = 只由普通加词命中(排除亵渎必成锚等替代路线,单测聚焦崇高/混沌基础行为;
+  // 亵渎揭示池并入 normal 后,'any' 目标在单位成本下会被亵渎锚支配)
+  const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix', source: 'normal' })]
 
   it('单后缀目标:求出有限期望步数,首步崇高该侧', () => {
     const input: CraftRouteInput = { state: state({}), targets: tg, pools: pools({ normal: [mod({ family: 'A', weight: 100 }), mod({ statId: 'fill', family: 'FILL', weight: 300 })] }) }

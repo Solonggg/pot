@@ -1,4 +1,6 @@
 /**
+ * ⚠️ 已完成迁移的一次性脚本，不可对现行库再运行（前提「resources/game.db 为旧 schema」已失效，详见 rebuild.mjs 头注）。
+ *
  * 里程碑 C 只读诊断：对拍 loadGameData(旧库 resources/game.db) 与「按 design.md 从新库 /tmp/game-new.db 重组」，
  * 验证新 26 表（§9.6 修正 3：trade/通货 4 张查找表保留不物品化）能否无损重建 GameData，验收门槛为全部块 MATCH。
  * 纯诊断，不修改任何现有代码/schema；只产出 equiv-report.json + stdout 摘要。

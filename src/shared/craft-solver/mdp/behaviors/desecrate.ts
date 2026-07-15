@@ -28,13 +28,16 @@ const boneFor = (baseCode: string, minFloor = 0): string => {
 const lichOk = (baseCode: string): boolean => boneLichOk(baseCode)
 
 /**
- * 亵渎期望揭示轮数:目标在该侧亵渎池的权重占比 → 3 选 1 至少一条命中 → 几何期望;
- * 回响之兆 = 选项可重掷一次(命中率 1-(1-p₃)²)。近似:揭示池构成官方未公开。
+ * 亵渎期望揭示轮数:目标在该侧揭示池的权重占比 → 3 选 1 至少一条命中 → 几何期望;
+ * 回响之兆 = 选项可重掷一次(命中率 1-(1-p₃)²)。
+ * 揭示池 = normal + 专属并集：Well of Souls 揭示候选含 normal 词(权威机制 + 参考实现
+ * desecration.py 从全 normal 池抽,均证实,与 propagators/guaranteed/transition.lowThreshold 同源),
+ * 只用专属池会漏掉 normal 竞争词、系统性高估命中率→低估遗骨/预兆成本。
  */
 const desecrateReveals = (pools: CraftRoutePools, t: TargetAffixSpec | undefined, echoes: boolean, minFloor = 0): number => {
   if (!t) return 1
   // Ancient 档保底 mod level≥40：揭示池缩到 ilvl≥minFloor（对已达 ilvl 门槛的专属词无影响，剔除低阶竞争词才生效）
-  const side = pools.desecrated.filter((m) => m.gen === t.gen && m.ilvl >= minFloor)
+  const side = [...pools.normal, ...pools.desecrated].filter((m) => m.gen === t.gen && m.ilvl >= minFloor)
   const total = side.reduce((a, m) => a + m.weight, 0)
   const tw = side.filter((m) => (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
   if (total <= 0 || tw <= 0) return 1
@@ -58,7 +61,8 @@ export const desecrate: CurrencyBehavior = {
     if (s.rarity !== 'rare' || s.desecratedUsed) return []
     const acts: MdpAction[] = []
     const openOn = (gen: 'prefix' | 'suffix'): boolean => (gen === 'prefix' ? ctx.openPrefix : ctx.openSuffix)
-    for (const t of ctx.missing) if (openOn(t.gen) && desecrateCoversTarget(ctx.pools.desecrated, t)) {
+    // 覆盖判定同用 normal+专属并集：normal 池难词同样能被 Well of Souls 揭示到（合法亵渎锚路线，不漏枚举）
+    for (const t of ctx.missing) if (openOn(t.gen) && desecrateCoversTarget([...ctx.pools.normal, ...ctx.pools.desecrated], t)) {
       for (const floor of ctx.boneFloors) for (const echoes of [false, true]) {
         acts.push({
           kind: 'desecrate',

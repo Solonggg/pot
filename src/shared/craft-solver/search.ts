@@ -1,3 +1,9 @@
+/**
+ * ⚠️ 非生产路径：旧候选路线 beam-search 求解栈（search/propagators/guaranteed），
+ * 产品已全面切换 MDP 求解器（mdp/，见 doc/architecture/crafting-solver.md），本栈仅存量测试引用、
+ * 作机制对拍参考保留。机制修正（如高阶混沌 min_mod_level）不再回填本栈——禁止业务代码新增引用。
+ * author: wangjie
+ */
 import type {
   CraftItemState,
   CraftRoute,

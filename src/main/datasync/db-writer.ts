@@ -121,6 +121,8 @@ export async function withWritableDb(mutator: (db: WriterDb) => void | Promise<v
   const bytes = readFileSync(resolveEffectiveDbPath())
   const raw = await openWritableSqlJs(bytes)
   const adapter = createWriterDb(raw)
+  // 统一开外键约束：SQLite 默认关闭，四个同步域共此入口，悬空 FK 必须在写入时报错而非静默入库
+  adapter.exec('PRAGMA foreign_keys = ON')
   let exported: Uint8Array
   try {
     await mutator(adapter)

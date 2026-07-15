@@ -84,6 +84,21 @@ export interface RegexBuildResult {
   excludeTokens: { text: string; token: string | null; collisions: string[] }[]
 }
 
+/**
+ * 高亮 token 组 + 排除 token → 游戏搜索片段列表。
+ * 「含空格/多 token 加引号、排除项前缀 !」规则的唯一实现：buildSearchString 与
+ * RegexToolView 的片段合并（vendor 场景）共用，禁止在视图层复制该 quoting 规则。
+ */
+export function assembleParts(hiTokens: string[], excludeTokens: string[]): string[] {
+  const parts: string[] = []
+  if (hiTokens.length) {
+    const joined = hiTokens.join('|')
+    parts.push(/\s/.test(joined) || hiTokens.length > 1 ? `"${joined}"` : joined)
+  }
+  for (const t of excludeTokens) parts.push(/\s/.test(t) ? `"!${t}"` : `!${t}`)
+  return parts
+}
+
 /** 组装游戏搜索串：高亮组 "a|b|c" + 每个排除项 "!x"；含空格的 token 加引号 */
 export function buildSearchString(highlights: string[], excludes: string[], corpus: Corpus): RegexBuildResult {
   const hiSet = new Set(highlights)
@@ -96,16 +111,10 @@ export function buildSearchString(highlights: string[], excludes: string[], corp
     return { text, token: r?.token ?? null, collisions: r?.collisions ?? [] }
   })
 
-  const parts: string[] = []
-  const hiTokens = tokens.filter((t) => t.token).map((t) => t.token!)
-  if (hiTokens.length) {
-    const joined = hiTokens.join('|')
-    parts.push(/\s/.test(joined) || hiTokens.length > 1 ? `"${joined}"` : joined)
-  }
-  for (const e of excludeTokens) {
-    if (!e.token) continue
-    parts.push(/\s/.test(e.token) ? `"!${e.token}"` : `!${e.token}`)
-  }
+  const parts = assembleParts(
+    tokens.filter((t) => t.token).map((t) => t.token!),
+    excludeTokens.filter((e) => e.token).map((e) => e.token!)
+  )
   const output = parts.join(' ')
   return { output, length: output.length, overLimit: output.length > GAME_SEARCH_LIMIT, tokens, excludeTokens }
 }

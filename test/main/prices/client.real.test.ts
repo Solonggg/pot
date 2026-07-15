@@ -1,12 +1,14 @@
 /**
  * 联网验证（默认从 npm test 排除，手动指定文件运行）：
- *   npx vitest run test/main/prices/client.real.test.ts
+ *   POT_REAL_NET=1 npx vitest run test/main/prices/client.real.test.ts
  * 验证 poe2scout 真实端点 + 映射端到端可用
  */
 import { describe, it, expect } from 'vitest'
 import { PricesClient } from '@main/prices/client'
 
-describe('poe2scout 真实端点', () => {
+const ENABLED = process.env.POT_REAL_NET === '1'
+
+describe.runIf(ENABLED)('poe2scout 真实端点', () => {
   const client = new PricesClient()
 
   it('meta：联盟与分类', { timeout: 30000 }, async () => {

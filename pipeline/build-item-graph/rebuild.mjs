@@ -1,4 +1,8 @@
 /**
+ * ⚠️ 已完成迁移的一次性脚本，不可对现行库再运行：本脚本假设 resources/game.db 为「旧 26 表 schema」，
+ * 迁移已随 commit 131b075 落地后现行库即新 schema（stat_base 等旧表名已不存在），再跑必然报错。
+ * 仅作里程碑 A 参照实现归档；class-map.mjs 是本目录唯一仍被生产管线引用的活模块。
+ *
  * 里程碑 A · 库内重组参照实现：旧库 26 表 → 新库 26 表
  * （doc/archive/designs/20260714-game-db-redesign.md §5 DDL / §10 对齐规则；
  * §9.6 修正 3：trade/通货 4 张查找表保留不物品化，item 脊柱经 item_ref 桥接身份）。

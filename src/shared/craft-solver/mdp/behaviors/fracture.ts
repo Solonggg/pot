@@ -16,8 +16,8 @@ export const fracture: CurrencyBehavior = {
     if (s.fractureUsed || ctx.total < 4 || !s.targetHits.some((h) => h === 'hit')) return []
     return [false, true].map((lock) => ({ kind: 'fracture' as const, label: '分裂石' + (lock ? '·预知' : ''), ...(lock ? { lock: true } : {}) }))
   },
-  transitions(s: AbstractState, _a: MdpAction, _ctx: MdpContext): Transition[] {
-    return fractureBranches(s)
+  transitions(s: AbstractState, _a: MdpAction, ctx: MdpContext): Transition[] {
+    return fractureBranches(s, ctx.targets)
   },
   costItems(action: MdpAction): MdpCostItem[] {
     return [{ currency: 'Fracturing Orb', count: 1 }, ...lockItems(action)]
