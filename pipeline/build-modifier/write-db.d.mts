@@ -21,14 +21,12 @@ export interface WriteModifierStat {
   filterOptions: number
   leagues: number
   alias: number
-  effects: number
 }
 
 export declare function writeModifierDb(
   db: WritableDbLike,
   modifierObj: ModifierJson,
   craftCurrencyNames?: Record<string, { cn: string; tw: string }>,
-  craftCurrencyEffects?: Record<string, { en: string | null; cn: string | null; tw: string | null; source: string }>,
   opts?: { createSchema?: boolean }
 ): WriteModifierStat
 

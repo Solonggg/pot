@@ -30,9 +30,9 @@ const EXPECTED_TABLES = [
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
   'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
-  'modifier_exclusion', 'modifier_weight', 'currency_craft',
-  'trade_item', 'currency', 'currency_alias', 'currency_effect',
-  'filter', 'filter_option', 'league', 'atlas_payload', 'meta'
+  'modifier_exclusion', 'modifier_weight',
+  'trade_item', 'item_term',
+  'market_filter', 'market_filter_option', 'league', 'atlas_payload', 'meta'
 ]
 // modifier_stat 结构性粒度不变（hash, text_en, translated）精确对账（原 stat_base=4959）。
 const EXACT_COUNTS = { modifier_stat: 4959, item_unique_detail: 445, item_gem_detail: 963, atlas_payload: 1 }
@@ -45,7 +45,7 @@ const IN_COL_COUNTS = {
 const CN_COVERAGE_MIN = 98
 // 内容体量阈值（原五表迁移，行数语义不变，表改名不改阈值）：min = 实测行数 8 折向下取整留抓取残缺容错。
 const MIN_COUNTS = {
-  item_skill_effect: 600, item_currency_detail: 674, item_base_detail: 1960, currency_craft: 200
+  item_skill_effect: 600, item_currency_detail: 674, item_base_detail: 1960
 }
 
 let failed = false
@@ -256,24 +256,7 @@ if (existing.has('item_base_detail')) {
   }
 }
 
-// 5. currency_craft 做装通货机制参数（原 craft_currency 改名，solver 单一事实源）：
-//   rarity_pre 拆逗号后 ∈ {normal,magic,rare,unique,any}；direction ∈ {prefix,suffix,homogenising} 或 NULL。
-const RARITY_ALLOWED = new Set(['normal', 'magic', 'rare', 'unique', 'any'])
-const DIRECTION_ALLOWED = new Set(['prefix', 'suffix', 'homogenising'])
-if (existing.has('currency_craft')) {
-  const badRarity = db
-    .prepare('SELECT rarity_pre FROM currency_craft WHERE rarity_pre IS NOT NULL')
-    .all()
-    .filter((r) => r.rarity_pre.split(',').some((v) => !RARITY_ALLOWED.has(v)))
-  if (badRarity.length === 0) console.log(`[check-data] ✓ currency_craft.rarity_pre 全部合法（∈ ${[...RARITY_ALLOWED].join('/')}）`)
-  else fail(`currency_craft.rarity_pre 非法值 ${badRarity.length} 行（如 ${badRarity[0].rarity_pre}）`)
-
-  const badDir = db
-    .prepare('SELECT COUNT(*) n FROM currency_craft WHERE direction IS NOT NULL AND direction NOT IN (?,?,?)')
-    .get('prefix', 'suffix', 'homogenising').n
-  if (badDir === 0) console.log(`[check-data] ✓ currency_craft.direction 全部合法（∈ ${[...DIRECTION_ALLOWED].join('/')} 或 NULL）`)
-  else fail(`currency_craft.direction 非法值 ${badDir} 行（应 ∈ ${[...DIRECTION_ALLOWED].join('/')} 或 NULL）`)
-}
+// 5.（已移除）做装通货机制参数已代码化为 craft-solver catalog/omens 常量，不再入库校验。
 
 // 6. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有石板机制词缀非空、statId 回填率
 const EXPECTED_MECHANICS = ['breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema']

@@ -37,12 +37,14 @@ describe('currencyMeta 匹配链', () => {
     expect(m.effect!.cn).toBeTruthy() // 中文表述非空
   })
 
-  it('effect 归一化基名回退（Greater Essence of the Body → Essence of the Body）', () => {
+  it('effect 档位变体精确命中自身条目（tt 派生后 Greater 档有独立数值，不再回退基础档）', () => {
     const m = currencyMeta('Greater Essence of the Body')
-    // 该档位变体在 currency_effect 无独立条目，须经基名回退命中基础精髓表述
+    // currencyEffects 由 item_currency_detail.tt 派生后，档位变体本身就是物品、有自己的表述；
+    // 断言其与基础档不同（Greater 数值段更高），钉住「精确命中优先于基名回退」的匹配链语义
     const exact = currencyMeta('Essence of the Body')
     expect(m.effect).toBeTruthy()
-    expect(m.effect!.en).toBe(exact.effect!.en)
+    expect(exact.effect).toBeTruthy()
+    expect(m.effect!.en).not.toBe(exact.effect!.en)
   })
 
   it('图标精确命中（Greater 变体有独立图标）', () => {

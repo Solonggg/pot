@@ -1,6 +1,11 @@
 # game.db 当前设计
 
-> 状态：现行。作者：wangjie。Schema 版本：v4，26 张业务表。
+> 状态：现行。作者：wangjie。Schema 版本：v5，23 张业务表。
+>
+> v5 变更（2026-07-15）：做装通货机制参数代码化（`currency_craft` 删除，参数为 `src/shared/craft-solver/{catalog,omens}.ts` 常量）；
+> 通货游戏内表述由 `item_currency_detail.tt` JSON 的 mod 行派生（`currency_effect` 删除）；
+> trade2 通货并入 item 脊柱 `market_*` 镜像列 + `item_term` 译名词典（`currency`、`currency_alias` 删除）；
+> `filter`/`filter_option` 更名 `market_filter`/`market_filter_option`。
 
 ## 设计目标
 
@@ -18,16 +23,16 @@
 
 ```mermaid
 flowchart LR
-  C["item_class"] --> I["item"]
+  C["item_class"] --> I["item<br/>(含 market_* 镜像列)"]
   R["外部来源键"] --> IR["item_ref"] --> I
   I --> D["item_*_detail"]
   I --> CE["item_currency_effect"]
-  I -. nullable .-> CC["currency_craft"]
+  TERM["item_term 译名词典"] -. 读侧覆盖 feed 名 .-> I
   C --> M["modifier"]
   MS["modifier_stat"] -. stat_hash .-> M
   MF["modifier_family"] --> M
   MT["modifier_tag"] -. source/key .-> MS
-  T["trade_item / currency / filter"] -. item_ref 桥接 .-> I
+  T["trade_item / market_filter"] -. item_ref 桥接 .-> I
 ```
 
 建表 SQL 的唯一事实源是 `pipeline/lib/schema.mjs`；上图只表达主要关系，不替代 DDL。
@@ -39,7 +44,7 @@ flowchart LR
 | 表 | 关键职责 |
 |---|---|
 | `item_class` | 全库物品分类主数据 |
-| `item` | 规范物品；kind 为 `base`、`unique`、`currency`、`gem` 或 `socketable` |
+| `item` | 规范物品；kind 为 `base`、`unique`、`currency`、`gem` 或 `socketable`。`market_*` 列为 trade2 官方镜像（API 通货标识 / 官方排序 / trade2 官方译名 / CDN 图标），与 poe2db 系 `name_cn/tw` 是两套并存的官方译名体系 |
 | `item_ref` | `source + ext_key` 到 `item.id` 的硬连接 |
 | `item_base_detail` | 基础物品与 poe2db 目录维度 |
 | `item_unique_detail` | 暗金详情 |
@@ -61,15 +66,22 @@ flowchart LR
 | `modifier_tag` | trade2 与 community 两来源 tag，同表用 `source` 隔离 |
 | `modifier_exclusion` | 社区互斥规则 |
 | `modifier_weight` | 基底权重原型，不把 `base` 强制解释成具体物品 |
-| `currency_craft` | 做装通货机制单一事实源；允许机制说明行的 `item_id` 为空 |
+
+做装通货机制参数（崇高/混沌变体缩池阈值、遗骨变体、定向预兆名）不入库：行为规则本就手写在
+`src/shared/craft-solver/mdp/behaviors/`，配套变体参数是代码常量（`catalog.ts` / `omens.ts`，注释标注
+poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，拆两处只会产生漂移窗口（原 `currency_craft` 表删除）。
 
 `modifier.stat_hash` 逻辑连接 `modifier_stat.hash`。后者不是单列唯一键，因此这里不声明错误的一对一外键。
 
 ### 交易与查找域
 
-`trade_item`、`currency`、`currency_alias`、`currency_effect`、`filter`、`filter_option` 和 `league` 保留 trade2 搜索、排序、显示和官方图标需要的扁平维度。
+`trade_item`、`item_term`、`market_filter`、`market_filter_option` 和 `league` 保留 trade2 搜索与显示需要的扁平维度。
 
-这些表不与 `item` 物理合并；对应物品身份通过 `item_ref` 连接。这样既统一身份，又不丢交易 API 的原始粒度。
+- trade2 通货已并入 item 脊柱 `market_*` 列（原 `currency` 表删除）；`GameData.modifier.currencies` 由该列派生。
+- 通货名三语 = feed 名（`item.market_name_*`）打底 + `item_term` 词典覆盖（本地习惯译名/物价站差异名），
+  与旧 `currency_alias` 四来源优先级逐键等值（原表删除）。
+- 通货游戏内表述由 `item_currency_detail.tt` JSON 的 mod 行派生（原 `currency_effect` 表删除，tt 覆盖面 749 物品更全）。
+- `trade_item`（trade2 items 端点镜像，喂搜索建议）保留独立表；物品身份经 `item_ref` 连接。
 
 ### 单行域
 
@@ -80,9 +92,8 @@ flowchart LR
 
 | 数据域 | 主要 writer | 更新规则 |
 |---|---|---|
-| 词库与交易查找 | `pipeline/build-modifier/` | 重建自己拥有的 stat、trade 和 filter 表；只更新 `modifier_tag.source='trade2'` |
+| 词库与交易查找 | `pipeline/build-modifier/` | 重建自己拥有的 stat、trade 和 filter 表；item 的 `market_*` 列按「清列→回灌」对账；只更新 `modifier_tag.source='trade2'` |
 | 做装 | `pipeline/build-craft/` | 更新 modifier、family、weight、exclusion 和物品效果；只更新 community tag |
-| 做装通货 | `pipeline/build-craft/write-currency.mjs` | 独立维护 `currency_craft`，避免普通做装重建误清机制表 |
 | 物品 | `pipeline/build-items/` | UPSERT 物品脊柱与基础详情 |
 | 宝石与详情 | `pipeline/build-fx-skills/` | UPSERT 宝石、特效、通货和暗金详情 |
 | 异界 | `pipeline/build-atlas-strategies/` | 更新 `atlas_payload` |

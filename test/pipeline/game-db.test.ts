@@ -2,7 +2,7 @@
  * game.db 持久单测（Schema v4 物品中心重设计对账 · 设计 §5）
  * 用 node:sqlite 打开 resources/game.db，断言 26 表齐全/行数>0、user_version=4、
  * modifier_stat=4959 / 各 in_* 求和对齐组行数（合计 8054） / modifier_tag(source='trade2')=5467 精确对账、
- * 翻译覆盖率、已知词缀精确值、家族标题、currency_alias manual 覆盖。
+ * 翻译覆盖率、已知词缀精确值、家族标题、item_term 本地词典覆盖。
  * author: wangjie
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
@@ -23,9 +23,9 @@ const EXPECTED_TABLES = [
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
   // 词缀 + 做装 solver 8
   'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
-  'modifier_exclusion', 'modifier_weight', 'currency_craft',
+  'modifier_exclusion', 'modifier_weight',
   // trade / 通货查找 7
-  'trade_item', 'currency', 'currency_alias', 'currency_effect', 'filter', 'filter_option', 'league',
+  'trade_item', 'item_term', 'market_filter', 'market_filter_option', 'league',
   // 单行 2
   'atlas_payload', 'meta'
 ]
@@ -119,7 +119,7 @@ describe('已知词缀精确翻译值', () => {
   })
 })
 
-describe('modifier_family 与 currency_alias', () => {
+describe('modifier_family 与 item_term 译名词典', () => {
   it('LocalAttributeRequirements = 降低属性需求 / 降低屬性需求', () => {
     const r = db.prepare("SELECT name_cn, name_tw FROM modifier_family WHERE family='LocalAttributeRequirements'").get() as
       | { name_cn: string; name_tw: string }
@@ -128,11 +128,11 @@ describe('modifier_family 与 currency_alias', () => {
     expect(r?.name_tw).toBe('降低屬性需求')
   })
 
-  it("currency_alias 'Exalted Orb' → 崇高石 且 manual 覆盖生效", () => {
-    const r = db.prepare("SELECT name_cn, source FROM currency_alias WHERE name_en='Exalted Orb'").get() as
-      | { name_cn: string; source: string }
+  it("item_term 'Exalted Orb' → 崇高石（本地词典覆盖 trade2 feed 名）", () => {
+    const r = db.prepare("SELECT term_cn, source FROM item_term WHERE term_en='Exalted Orb'").get() as
+      | { term_cn: string; source: string }
       | undefined
-    expect(r?.name_cn).toBe('崇高石')
-    expect(r?.source).toBe('manual')
+    expect(r?.term_cn).toBe('崇高石')
+    expect(r?.source).toBe('local')
   })
 })

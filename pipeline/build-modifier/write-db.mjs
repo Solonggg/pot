@@ -1,5 +1,5 @@
 /**
- * 词库域 writer：最终 modifier 对象 → game.db 词库域全部表 + currency_alias。
+ * 词库域 writer：最终 modifier 对象 → game.db 词库域全部表 + item 脊柱 market_* 镜像列 + item_term 词典。
  * 供 build-modifier 正常抓取流程与 --from-json 引导流程共用同一写库路径（零数据漂移）。
  *
  * 入参 modifierObj 为 renderer 现用 modifier.json 同形状：
@@ -8,10 +8,9 @@
  *     currencies:[{id,en,tw,cn,image}], items:[[cat,typeEn,nameEn,typeTw,typeCn,nameTw,nameCn,unique]],
  *     leagues:[{id,realm,text}] }
  *
- * currency_alias 三来源合并（优先级 manual > craft-data > modifier）：
- *   modifier 通货 currencies（source=modifier）
- *   + craft-data currencyNames（source=craft-data）
- *   + manual 手工补充（source=manual，即 craft.ts 中 EXTRA_CUR_MANUAL 常量的复制）
+ * 通货名两层存储（v5 物品中心化）：
+ *   trade2 feed 原文三语 → item.market_name_cn/tw（官方交易站译名体系）
+ *   本地词典/站点差异名 → item_term（source=local/poe2scout，读侧覆盖 feed 名；manual 常量优先级最高）
  * author: wangjie
  */
 import { SCHEMA_SQL } from '../lib/schema.mjs'
@@ -21,7 +20,7 @@ import { COARSE_CLASSES, TRADE2_CAT_TO_COARSE } from '../build-item-graph/class-
 
 /**
  * EXTRA_CUR_MANUAL —— 从 src/renderer/src/modifier/craft.ts 复制（本阶段不改 craft.ts）。
- * modifier 静态通货缺失的亡骨/机制名/泛称等手工补充，currency_alias 中优先级最高。
+ * modifier 静态通货缺失的亡骨/机制名/泛称等手工补充，item_term 词典中优先级最高。
  */
 const EXTRA_CUR_MANUAL = {
   'Abyssal Bone': { cn: '亡骨', tw: '亡骨' },
@@ -57,20 +56,19 @@ const EXTRA_CUR_MANUAL = {
 }
 
 /**
- * 建库并写入词库域全部表 + currency_alias。db 为空库（调用方已 rm 旧文件）。
+ * 建库并写入词库域全部表 + item market_* 镜像列 + item_term 词典。db 为空库（调用方已 rm 旧文件）。
  * @param {import('node:sqlite').DatabaseSync} db
  * @param {object} modifierObj  modifier.json 同形状对象
  * @param {Record<string,{cn:string,tw:string}>} craftCurrencyNames  craft-data currencyNames（source=craft-data）
- * @param {Record<string,{en:string|null,cn:string|null,tw:string|null,source:string}>} craftCurrencyEffects  craft-data 通货游戏内表述
  * @param {{ createSchema?: boolean }} [opts]  createSchema=false 时跳过 SCHEMA_SQL（调用方已备好词库域表结构，
  *   如运行时 datasync 已 DROP + MODIFIER_DDL 重建）——避免在已含做装/异界域的实库上重复 CREATE 报错
  * @returns {object} 统计摘要
  */
-export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftCurrencyEffects = {}, opts = {}) {
+export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, opts = {}) {
   const { createSchema = true } = opts
   if (createSchema) db.exec(SCHEMA_SQL)
 
-  const stat = { statGroups: 0, statBase: 0, statTags: 0, items: 0, currencies: 0, filters: 0, filterOptions: 0, leagues: 0, alias: 0, effects: 0 }
+  const stat = { statGroups: 0, statBase: 0, statTags: 0, items: 0, currencies: 0, filters: 0, filterOptions: 0, leagues: 0, alias: 0 }
 
   db.exec('BEGIN')
 
@@ -175,20 +173,24 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftC
     }
   })
 
-  // ---- currency（trade2 通货扁平列表；喂 GameData.modifier.currencies + currencyImages）----
-  const insCur = db.prepare('INSERT OR IGNORE INTO currency (id, sort, name_en, name_cn, name_tw, image) VALUES (?,?,?,?,?,?)')
+  // ---- trade2 通货 → item 脊柱 market_* 镜像列（v5 物品中心化，原 currency 表并入）----
+  // 对账语义：先整列清空（墓碑——官方下架的通货不残留旧 market 值），再按 feed 逐行回灌；
+  // 脊柱行不存在时新建（INSERT OR IGNORE 与既有 poe2db 行收敛），market_name_* 存 feed 原文三语。
+  db.exec('UPDATE item SET market_id=NULL, market_sort=NULL, market_name_cn=NULL, market_name_tw=NULL, market_image=NULL WHERE market_id IS NOT NULL')
+  const upMarket = db.prepare(
+    "UPDATE item SET market_id=?, market_sort=?, market_name_cn=?, market_name_tw=?, market_image=? WHERE kind='currency' AND name_en=?"
+  )
   ;(modifierObj.currencies ?? []).forEach((c, i) => {
-    insCur.run(c.id, i, c.en, c.cn ?? null, c.tw ?? null, c.image ?? null)
-    stat.currencies++
-    // 通货身份进 item 脊柱 + item_ref('trade2-currency', currency.id)
     const id = spine('currency', 'Currency', c.en, c.cn, c.tw)
+    upMarket.run(c.id, i, c.cn ?? null, c.tw ?? null, c.image ?? null, c.en)
+    stat.currencies++
     insRef.run('trade2-currency', c.id, id)
   })
 
-  // ---- filter + filter_option ----
-  const insFilter = db.prepare('INSERT OR IGNORE INTO filter (group_id, id, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
+  // ---- market_filter + market_filter_option ----
+  const insFilter = db.prepare('INSERT OR IGNORE INTO market_filter (group_id, id, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
   const insOpt = db.prepare(
-    'INSERT INTO filter_option (group_id, filter_id, option_id, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?,?)'
+    'INSERT INTO market_filter_option (group_id, filter_id, option_id, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?,?)'
   )
   ;(modifierObj.filters ?? []).forEach((f, i) => {
     insFilter.run(f.group, f.id, i, f.en ?? null, f.cn ?? null, f.tw ?? null)
@@ -206,36 +208,22 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftC
     stat.leagues++
   })
 
-  // ---- currency_alias（三来源合并，manual > craft-data > modifier）----
-  // 先低优先级写入，再高优先级覆盖（UPSERT 覆盖名与 source）。
-  const upAlias = db.prepare(
-    `INSERT INTO currency_alias (name_en, name_cn, name_tw, source) VALUES (?,?,?,?)
-     ON CONFLICT(name_en) DO UPDATE SET name_cn=excluded.name_cn, name_tw=excluded.name_tw, source=excluded.source`
+  // ---- item_term（非 trade2 来源译名词典：本地词典 + 物价站差异名；读侧覆盖 feed 名）----
+  // 优先级沿旧 currency_alias 语义（manual > poe2scout-map > craft-data），后写覆盖先写。
+  const upTerm = db.prepare(
+    `INSERT INTO item_term (term_en, term_cn, term_tw, source) VALUES (?,?,?,?)
+     ON CONFLICT(term_en) DO UPDATE SET term_cn=excluded.term_cn, term_tw=excluded.term_tw, source=excluded.source`
   )
-  // 来源 1：modifier 通货（en → cn/tw）
-  for (const c of modifierObj.currencies ?? []) {
-    if (c.en) upAlias.run(c.en, c.cn ?? null, c.tw ?? null, 'modifier')
-  }
-  // 来源 2：craft-data currencyNames
   for (const [en, v] of Object.entries(craftCurrencyNames)) {
-    upAlias.run(en, v.cn ?? null, v.tw ?? null, 'craft-data')
+    upTerm.run(en, v.cn ?? null, v.tw ?? null, 'local')
   }
-  // 来源 3：poe2scout 命名映射（§28，实时物价三语；碑牌/基底裸名等与官方命名差异条目）
   for (const [en, v] of Object.entries(POE2SCOUT_ALIASES)) {
-    upAlias.run(en, v.cn ?? null, v.tw ?? null, 'poe2scout-map')
+    upTerm.run(en, v.cn ?? null, v.tw ?? null, 'poe2scout')
   }
-  // 来源 4：manual（最高优先级）
   for (const [en, v] of Object.entries(EXTRA_CUR_MANUAL)) {
-    upAlias.run(en, v.cn, v.tw, 'manual')
+    upTerm.run(en, v.cn, v.tw, 'local')
   }
-  stat.alias = db.prepare('SELECT COUNT(*) c FROM currency_alias').get().c
-
-  // ---- currency_effect（craft-data 六文件 poe2db_effect_*，无 effect 条目已在 loader 跳过）----
-  const insEffect = db.prepare('INSERT OR IGNORE INTO currency_effect (name_en, effect_en, effect_cn, effect_tw, source) VALUES (?,?,?,?,?)')
-  for (const [en, v] of Object.entries(craftCurrencyEffects)) {
-    const info = insEffect.run(en, v.en ?? null, v.cn ?? null, v.tw ?? null, v.source ?? 'craft-data')
-    if (info.changes) stat.effects++
-  }
+  stat.alias = db.prepare('SELECT COUNT(*) c FROM item_term').get().c
 
   // ---- meta ----
   const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)')

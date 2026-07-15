@@ -67,11 +67,15 @@ flowchart LR
 | `modifier_tag` | 9805 | trade2 与社区 tag |
 | `modifier_exclusion` | 102 | 互斥规则 |
 | `modifier_weight` | 7745 | 社区基底权重 |
-| `currency_craft` | 204 | 做装通货机制单一事实源 |
+
+做装通货机制参数（崇高/混沌变体阈值、遗骨变体、预兆名）为 `src/shared/craft-solver/{catalog,omens}.ts`
+代码常量，不入库（v5：原 `currency_craft` 表删除）。
 
 ### 交易与查找域
 
-`trade_item`、`currency`、`currency_alias`、`currency_effect`、`filter`、`filter_option`、`league` 保持交易与显示所需的原始粒度，不强行并入物品脊柱。
+`trade_item`、`item_term`、`market_filter`、`market_filter_option`、`league` 保持交易与显示所需的原始粒度。
+trade2 通货并入 item 脊柱 `market_*` 镜像列（原 `currency`/`currency_alias` 表删除，通货名三语 =
+feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency_detail.tt` 派生（原 `currency_effect` 表删除）。
 
 ### 单行域
 
@@ -112,13 +116,12 @@ flowchart LR
 
 `npm run check:data` 由 `pipeline/check-data-consistency.mjs` 执行，至少覆盖：
 
-- 26 张预期表存在且非空，关键表行数或下限满足要求。
+- 23 张预期表存在且非空，关键表行数或下限满足要求。
 - `modifier_stat` 的归属布尔列与历史总量对账。
 - `PRAGMA foreign_key_check` 无违规。
 - 词缀简中覆盖率达到阈值。
 - tooltip 和策略 JSON 可解析，物品/宝石分组值域合法。
 - 通货详情单源 JOIN 不断链，暗金图标覆盖率满足阈值。
-- `currency_craft` 的稀有度和方向值域合法。
 - 异界八机制齐全且 statId 回填率满足阈值。
 
 修改 schema、表名、内容阈值或 JSON 结构时，必须同步更新健康检查和相应测试。

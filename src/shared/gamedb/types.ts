@@ -111,7 +111,7 @@ export interface CraftClass {
 export type CraftFamilyLabels = Record<string, { cn: string; tw: string }>
 /** 通货英文名 → 三语（合并 modifier/craft-data/manual） */
 export type CraftCurrencyAlias = Record<string, { cn: string | null; tw: string | null }>
-/** 通货英文名 → 游戏内表述三语（poe2db/poe2wiki tooltip 原文，来自 currency_effect 表） */
+/** 通货英文名 → 游戏内表述三语（item_currency_detail.tt JSON 的 mod 行派生，poe2db 游戏内 tooltip 原文） */
 export type CraftCurrencyEffects = Record<string, { en: string | null; cn: string | null; tw: string | null }>
 /** 通货英文名 → 官方图标相对路径（web.poecdn.com，来自 currency 表 image 列） */
 export type CraftCurrencyImages = Record<string, string>
@@ -123,30 +123,6 @@ export type CraftExclusions = string[][]
 export interface CraftTags {
   byStat: Record<string, string[]>
   byFamily: Record<string, string[]>
-}
-
-/**
- * 做装通货机制参数行（game.db craft_currency 表，列一一对应）。
- * solver（catalog/omens）唯一数据源：注入后派生崇高/混沌缩池、遗骨变体、定向预兆等。
- * effect/图标等文本域不在此表（由 currency_effect/currency 表承载）。
- */
-export interface CraftCurrencyRow {
-  id: string
-  name_en: string
-  name_cn: string | null
-  name_tw: string | null
-  category: string
-  subtype: string | null
-  /** 是否确定性效果（1/0/NULL=源缺省） */
-  deterministic: boolean | null
-  /** 适用稀有度枚举（normal/magic/rare/unique/any），NULL=不限 */
-  rarity_pre: string[] | null
-  slot: string | null
-  min_mod_level: number | null
-  /** 定向预兆方向：prefix/suffix/homogenising，NULL=非定向 */
-  direction: string | null
-  since_version: string | null
-  confidence: string | null
 }
 
 /** 做装区块 */
@@ -168,8 +144,6 @@ export interface CraftData {
 export interface GameData {
   modifier: ModifierData
   craft: CraftData
-  /** 做装通货机制参数（game.db craft_currency 表）；renderer/worker 注入 craft-solver */
-  craftCurrencies: CraftCurrencyRow[]
   /** 内置异界八机制策略数据（game.db atlas_payload 表，随 GameData 一并加载） */
   atlas: AtlasStrategyData
   meta: Record<string, string>

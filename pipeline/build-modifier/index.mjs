@@ -17,7 +17,7 @@ import * as OpenCC from 'opencc-js'
 import { writeModifierDb } from './write-db.mjs'
 import { fetchModifierEndpoints } from '../lib/modifier-fetch.mjs'
 import { transformModifier } from '../lib/modifier-transform.mjs'
-import { loadCraftCurrencyNames, loadCraftCurrencyEffects } from '../lib/craft-currency-names.mjs'
+import { loadCraftCurrencyNames } from '../lib/craft-currency-names.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 // 产物路径默认写 resources/（打包分发）；POT_MODIFIER_* 环境变量可重定向到临时路径，
@@ -50,15 +50,14 @@ if (FROM_JSON) {
   }
   const modifierObj = JSON.parse(readFileSync(FROM_JSON_PATH, 'utf8'))
   const craftCurrencyNames = loadCraftCurrencyNames()
-  const craftCurrencyEffects = loadCraftCurrencyEffects()
   const db = freshGameDb()
-  const stat = writeModifierDb(db, modifierObj, craftCurrencyNames, craftCurrencyEffects)
+  const stat = writeModifierDb(db, modifierObj, craftCurrencyNames)
   db.close()
   console.log(`词库版本: ${modifierObj.version}`)
   console.log(
     `stat_group ${stat.statGroups} / stat_base ${stat.statBase} / stat_tag ${stat.statTags} / item ${stat.items} / ` +
       `currency ${stat.currencies} / filter ${stat.filters} / filter_option ${stat.filterOptions} / league ${stat.leagues} / ` +
-      `currency_alias ${stat.alias} / currency_effect ${stat.effects}`
+      `currency_alias ${stat.alias}`
   )
   console.log(`词库域已写入: ${GAME_DB_PATH}`)
   process.exit(0)
@@ -175,8 +174,7 @@ writeFileSync(TERMS_PATH, JSON.stringify({ version, terms }, null, 2))
 {
   const gameDb = freshGameDb()
   const craftCurrencyNames = loadCraftCurrencyNames()
-  const craftCurrencyEffects = loadCraftCurrencyEffects()
-  writeModifierDb(gameDb, modifierJson, craftCurrencyNames, craftCurrencyEffects)
+  writeModifierDb(gameDb, modifierJson, craftCurrencyNames)
   gameDb.close()
 }
 

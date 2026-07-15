@@ -11,7 +11,7 @@
  * 自己那片脊柱，无需全局重建。
  *
  * v3→v4：词库域 stat_group/stat_base/stat_tag/item → modifier_stat_group/modifier_stat/modifier_tag/trade_item；
- * 做装域 craft_* → modifier/modifier_family/modifier_weight/modifier_exclusion/currency_craft +
+ * 做装域 craft_* → modifier/modifier_family/modifier_weight/modifier_exclusion +
  * item_currency_effect（essence+socketable 合并）；新增 item 脊柱 9 表。详见设计 §5。
  *
  * 运行时 modifier.stats 重建：固定块序 [pseudo,explicit,implicit,fractured,crafted,enchant,rune,
@@ -42,6 +42,13 @@ CREATE TABLE item (
   name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
   base_type_en TEXT, base_type_cn TEXT, base_type_tw TEXT,
   icon TEXT, sort INTEGER NOT NULL,
+  -- trade2 官方镜像列（原 currency 表并入；datasync 词库域按「清列→回灌」对账维护）：
+  -- market_id=官方交易 API 通货标识；market_sort=官方通货排序；market_image=官方 CDN 图标相对路径；
+  -- market_name_cn/tw=trade2 官方译名（与 poe2db 系 name_cn/tw 是两套并存的官方译名体系，不可互相覆盖）
+  market_id TEXT,
+  market_sort INTEGER,
+  market_name_cn TEXT, market_name_tw TEXT,
+  market_image TEXT,
   UNIQUE (kind, name_en)
 );
 
@@ -126,7 +133,7 @@ CREATE TABLE modifier_tag (
 ) WITHOUT ROWID;
 `
 
-/** 做装 solver 域（modifier_family / modifier / modifier_exclusion / modifier_weight / currency_craft）——craft writer 拥有。 */
+/** 做装 solver 域（modifier_family / modifier / modifier_exclusion / modifier_weight）——craft writer 拥有。 */
 const CRAFT_SOLVER_DDL = `
 CREATE TABLE modifier_family (
   family TEXT PRIMARY KEY, name_cn TEXT, name_tw TEXT
@@ -153,20 +160,14 @@ CREATE TABLE modifier_weight (
   tier INTEGER NOT NULL, weight INTEGER NOT NULL,
   PRIMARY KEY (base, gen, tmpl_key, tier)
 ) WITHOUT ROWID;
-
-CREATE TABLE currency_craft (
-  id TEXT PRIMARY KEY,
-  item_id INTEGER REFERENCES item(id),
-  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
-  category TEXT NOT NULL, subtype TEXT, deterministic INTEGER,
-  rarity_pre TEXT, slot TEXT, min_mod_level INTEGER,
-  direction TEXT, since_version TEXT, confidence TEXT
-) WITHOUT ROWID;
 `
 
 /**
- * 交易 / 通货查找域（7 表，扁平字典，不并入 item 脊柱；设计 §9.6 修正 3）——modifier writer 拥有，
- * datasync modifier 域 DROP 重建。trade_item = 旧 trade2 item 改名（避与脊柱 item 冲突）。
+ * 交易 / 市场查找域——modifier writer 拥有，datasync 词库域 DROP 重建（item 脊柱例外：只清 market_* 列回灌）。
+ * v5 物品中心化：原 currency 表并入 item（market_* 列）；原 currency_alias 拆为 item.market_name_cn/tw
+ * （在库物品的 trade2 官方译名）+ item_term（无宿主物品的泛称/站点名字典）；
+ * 通货游戏内表述由 item_currency_detail.tt JSON 的 mod 行派生（原 currency_effect 表删除）。
+ * trade_item = trade2 items 端点镜像（类型/基底名录，喂搜索建议），保留独立表。
  */
 const TRADE_DDL = `
 CREATE TABLE trade_item (
@@ -175,37 +176,35 @@ CREATE TABLE trade_item (
   type_en TEXT NOT NULL, type_cn TEXT, type_tw TEXT,
   name_en TEXT, name_cn TEXT, name_tw TEXT
 );
-CREATE TABLE currency (
-  id TEXT PRIMARY KEY, sort INTEGER NOT NULL,
-  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT, image TEXT
+CREATE TABLE item_term (
+  term_en TEXT PRIMARY KEY, term_cn TEXT, term_tw TEXT,
+  -- local=本地词典（泛称/习惯译名，如 Catalyst=催化剂）；poe2scout=物价站差异名（如 Abyss Precursor Tablet）
+  source TEXT NOT NULL CHECK (source IN ('local', 'poe2scout'))
 ) WITHOUT ROWID;
-CREATE TABLE currency_alias (
-  name_en TEXT PRIMARY KEY, name_cn TEXT, name_tw TEXT, source TEXT NOT NULL
-) WITHOUT ROWID;
-CREATE TABLE currency_effect (
-  name_en TEXT PRIMARY KEY, effect_en TEXT, effect_cn TEXT, effect_tw TEXT, source TEXT NOT NULL
-) WITHOUT ROWID;
-
-CREATE TABLE filter (
+CREATE TABLE market_filter (
   group_id TEXT NOT NULL, id TEXT NOT NULL, sort INTEGER NOT NULL,
   name_en TEXT, name_cn TEXT, name_tw TEXT,
   PRIMARY KEY (group_id, id)
 ) WITHOUT ROWID;
-CREATE TABLE filter_option (
+CREATE TABLE market_filter_option (
   group_id TEXT NOT NULL, filter_id TEXT NOT NULL, option_id TEXT, sort INTEGER NOT NULL,
   name_en TEXT, name_cn TEXT, name_tw TEXT,
-  FOREIGN KEY (group_id, filter_id) REFERENCES filter(group_id, id)
+  FOREIGN KEY (group_id, filter_id) REFERENCES market_filter(group_id, id)
 );
 CREATE TABLE league (
   id TEXT PRIMARY KEY, realm TEXT NOT NULL, sort INTEGER NOT NULL, text TEXT NOT NULL
 ) WITHOUT ROWID;
 `
 
-/** 单行域（atlas_payload / meta）。 */
-const SINGLE_DDL = `
+/** atlas_payload 单行表 DDL（build-atlas-strategies 重建时复用，禁止内联复制）。 */
+export const ATLAS_PAYLOAD_DDL = `
 CREATE TABLE atlas_payload (
   key TEXT PRIMARY KEY CHECK(key='data'), json TEXT NOT NULL
 ) WITHOUT ROWID;
+`
+
+/** 单行域（atlas_payload / meta）。 */
+const SINGLE_DDL = ATLAS_PAYLOAD_DDL + `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 `
 
@@ -223,8 +222,8 @@ export const SCHEMA_SQL = HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CR
  * 不含 modifier_tag（source 区分，只删 trade2 行）与 item 脊柱（跨域 FK 引用，不 DROP）。
  */
 export const MODIFIER_TABLES = [
-  'filter_option', 'filter', 'modifier_stat', 'modifier_stat_group',
-  'trade_item', 'currency', 'currency_alias', 'currency_effect', 'league'
+  'market_filter_option', 'market_filter', 'modifier_stat', 'modifier_stat_group',
+  'trade_item', 'item_term', 'league'
 ]
 
 /**
@@ -259,8 +258,8 @@ export function statStreamSql() {
  * 做装域 writer 清空表名（build-craft 事务内先清空再重写，避免残留）。
  * 均为 craft writer 独占且无跨域 FK 被引用的表；子表在前、父表殿后（modifier→modifier_family），FK 开启下删除不违约。
  * item_class（跨域共享）与 modifier_tag（source 区分）不在此，由 writeCraftDb 内以 INSERT OR IGNORE /
- * DELETE WHERE source='community' 单独处理。currency_craft 由独立命令 pipeline:craft-currency
- * （write-currency.mjs）拥有，writeCraftDb 零接触（避免误清 solver 单一事实源）。
+ * DELETE WHERE source='community' 单独处理。做装通货机制参数（原 currency_craft 表）已代码化为
+ * craft-solver catalog/omens 常量，不再入库。
  */
 export const CRAFT_TABLES = [
   'modifier', 'item_currency_effect',

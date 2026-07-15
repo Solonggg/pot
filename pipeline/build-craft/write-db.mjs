@@ -195,9 +195,12 @@ export function writeCraftDb(db, craftObj, community) {
   // 统一入口：先走预翻译，null 再走手工表；仍 null 落库 NULL。
   const translate = (line, lang) => rawTranslate(line, lang) ?? manualFill(line, lang)
 
-  // currency_alias 解析 essence 名
-  const aliasRows = db.prepare('SELECT name_en, name_cn, name_tw FROM currency_alias').all()
-  const alias = new Map(aliasRows.map((r) => [r.name_en, { cn: r.name_cn, tw: r.name_tw }]))
+  // essence 名三语解析：feed 名（item.market_name_*）打底 + item_term 覆盖（与 load.ts currencyAlias 派生同序）
+  const alias = new Map()
+  for (const r of db.prepare('SELECT name_en, market_name_cn, market_name_tw FROM item WHERE market_id IS NOT NULL').all())
+    alias.set(r.name_en, { cn: r.market_name_cn, tw: r.market_name_tw })
+  for (const r of db.prepare('SELECT term_en, term_cn, term_tw FROM item_term').all())
+    alias.set(r.term_en, { cn: r.term_cn, tw: r.term_tw })
 
   const grpIdx = classGroupIndex()
 
