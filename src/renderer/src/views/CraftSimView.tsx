@@ -14,7 +14,7 @@ import { tagLabel, TAG_LABELS } from '../modifier/labels'
 import { iconSrc } from '../lib/icon'
 import type { DisplayLang } from '../modifier/match'
 import {
-  analyzeTargets, craftFeasibility, mdpCostItems, craftCurrencyRows,
+  analyzeTargets, craftFeasibility, mdpCostItems,
   type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type StructuredEffect, type TargetAffixSpec
 } from '@shared/craft-solver'
 import { formatPrice } from '@shared/prices'
@@ -371,19 +371,34 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [mdp, setMdp] = useState<{ tops: MdpPlan[]; priced: boolean; divine: number; missing: string[] } | 'unsolvable' | null>(null)
   const [computing, setComputing] = useState(false)
   const mdpWorker = useRef<Worker | null>(null)
-  const cancelMdp = (): void => { mdpWorker.current?.terminate(); mdpWorker.current = null; setComputing(false) }
+  // 求解代 token + 重入 ref：取消/失效自增 token，在途调用（含 loadPrices 等待期，此时 worker 尚未创建、
+  // terminate 打不断）落地前校验；computingRef 防同帧双击读到同一份陈旧 computing 双跑两个 worker
+  const mdpRun = useRef(0)
+  const computingRef = useRef(false)
+  const cancelMdp = (): void => {
+    mdpRun.current++
+    mdpWorker.current?.terminate()
+    mdpWorker.current = null
+    computingRef.current = false
+    setComputing(false)
+  }
   // 选择/禁用变化即失效清空,并中止在途求解(旧结果对应旧输入)
   useEffect(() => { setMdp(null); cancelMdp() }, [pools, targets, startState, feasibility, disabled])
   useEffect(() => () => { mdpWorker.current?.terminate() }, [])
   const runMdp = async (): Promise<void> => {
-    if (!pools || !targets.length || !feasibility?.legal || computing) return
+    if (!pools || !targets.length || !feasibility?.legal || computingRef.current) return
+    computingRef.current = true
     setComputing(true)
+    const run = mdpRun.current
     const priceData = await loadPrices()
+    if (run !== mdpRun.current) return // 价格加载期间已被取消/输入失效，不再起 worker
     const w = new Worker(new URL('../workers/mdp.worker.ts', import.meta.url), { type: 'module' })
     mdpWorker.current = w
     const finish = (result: { tops: MdpPlan[]; priced: boolean; divine: number; missing: string[] } | 'unsolvable'): void => {
       w.terminate()
+      if (run !== mdpRun.current) return // 过期结果不落地（当前求解已被取消，状态由 cancelMdp 复位）
       mdpWorker.current = null
+      computingRef.current = false
       setMdp(result)
       setComputing(false)
     }
@@ -392,7 +407,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       finish(ev.data.tops.length ? { tops: ev.data.tops, priced: !!priceData, divine: priceData?.divine ?? 0, missing: ev.data.missingPrices } : 'unsolvable')
     }
     w.onerror = (e): void => { console.error('[craft-mdp] worker 异常', e); finish('unsolvable') }
-    w.postMessage({ state: startState, targets, pools, rows: craftCurrencyRows(), prices: priceData?.map, disabled: [...disabled] })
+    w.postMessage({ state: startState, targets, pools, prices: priceData?.map, disabled: [...disabled] })
   }
   // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
   // 逐 cost item 渲染 chip：图标 + 当前语言通货名 ×n，hover 弹自定义 tooltip（通货名 + 游戏内表述）

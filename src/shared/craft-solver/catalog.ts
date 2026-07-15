@@ -1,29 +1,36 @@
 /**
- * 声明式货币 catalog（design §6.1）：崇高石变体的缩池阈值从 game.db craft_currency 的
- * `min_mod_level` 列派生（单一事实来源，与 poe2wiki/poe2db 官方核对数据一致），
- * propagators/guaranteed 读取而非各自硬编码（消除重复魔数）。
- * 数据经 initCraftCurrencies(rows) 注入后由 initCatalog 算出；未 init 访问导出常量即抛错。
+ * 声明式货币 catalog（design §6.1）：崇高/混沌变体缩池阈值与遗骨变体的机制参数常量。
+ * 行为规则在 behaviors/*.ts 手写，本文件是与之配套的变体参数——机制参数随代码走
+ * （参数变化必然伴随机制改版发版），不再经 game.db 表注入。
+ * 出处纪律：每个常量必须注明 poe2db / poe2wiki / 官方客户端来源。
  * author: wangjie
  */
-import type { CraftCurrencyRow } from '@shared/gamedb/types'
-import { uninitProxy } from './uninit'
 
 export interface ExaltVariant { name: string; minModLevel: number }
 
 /**
  * 崇高石变体的 min_mod_level（高阶池下限：只在 required_ilvl ≥ 此值的高阶词缀池新增）。
- * 来源：craft_currency 崇高变体的 min_mod_level（Exalted=0 / Greater=35 / Perfect=50，poe2wiki 确证）。
+ * 出处：poe2wiki 确证 Exalted=0 / Greater=35 / Perfect=50。
  */
-export let EXALT_VARIANTS: ExaltVariant[] = uninitProxy<ExaltVariant[]>('EXALT_VARIANTS')
+export const EXALT_VARIANTS: ExaltVariant[] = [
+  { name: 'Exalted Orb', minModLevel: 0 },
+  { name: 'Greater Exalted Orb', minModLevel: 35 },
+  { name: 'Perfect Exalted Orb', minModLevel: 50 }
+]
 
 /** 完美崇高 min_mod_level（= EXALT_VARIANTS 中 Perfect 变体），guaranteed 缩池用 */
-export let PERFECT_EXALT_MIN_LEVEL = 0
+export const PERFECT_EXALT_MIN_LEVEL = 50
 
 /** 带 floor 的高阶崇高变体（供 propagators 缩池），排除基础 Exalted（minModLevel=0 不缩池） */
-export let EXALT_FLOORS: { name: string; floor: number }[] = uninitProxy<{ name: string; floor: number }[]>('EXALT_FLOORS')
+export const EXALT_FLOORS: { name: string; floor: number }[] = EXALT_VARIANTS
+  .filter((v) => v.minModLevel > 0)
+  .map((v) => ({ name: v.name, floor: v.minModLevel }))
 
-/** 混沌石变体（Greater/Perfect Chaos Orb，min_mod_level 只约束加词；poe2db 核实 35/50），同源派生 */
-export let CHAOS_FLOORS: { name: string; floor: number }[] = uninitProxy<{ name: string; floor: number }[]>('CHAOS_FLOORS')
+/** 混沌石变体（min_mod_level 只约束加词侧）。出处：poe2db 核实 Greater=35 / Perfect=50。 */
+export const CHAOS_FLOORS: { name: string; floor: number }[] = [
+  { name: 'Greater Chaos Orb', floor: 35 },
+  { name: 'Perfect Chaos Orb', floor: 50 }
+]
 
 // —— 深渊遗骨（亵渎）缩池 ——
 // Ancient 档遗骨保底「最低词缀等级 40」(poe2db property `data-keyword="BetterCurrencyMinimumLevel"`=40)：
@@ -56,36 +63,27 @@ export function boneLichOk(baseCode: string): boolean {
 
 export interface BoneVariant { name: string; part: BonePart; subtype: string; floor: number }
 
-const bonePartByName = (nameEn: string): BonePart | null =>
-  /Jawbone$/.test(nameEn) ? 'jawbone'
-    : /Rib$/.test(nameEn) ? 'rib'
-      : /Collarbone$/.test(nameEn) ? 'collarbone'
-        : /Cranium$/.test(nameEn) ? 'cranium'
-          : /Vertebrae$/.test(nameEn) ? 'vertebrae' : null
+/**
+ * 深渊遗骨变体全表（部位 × Gnawed/Preserved/Ancient 档）。
+ * 出处：poe2db 通货页；Ancient 档 floor=40 来自 poe2db `data-keyword="BetterCurrencyMinimumLevel"`=40，
+ * Gnawed/Preserved 无保底（floor=0）。珠宝(Cranium)/地图石(Vertebrae) 只有 Preserved。
+ */
+export const BONE_VARIANTS: BoneVariant[] = [
+  { name: 'Gnawed Jawbone', part: 'jawbone', subtype: 'Gnawed', floor: 0 },
+  { name: 'Gnawed Rib', part: 'rib', subtype: 'Gnawed', floor: 0 },
+  { name: 'Gnawed Collarbone', part: 'collarbone', subtype: 'Gnawed', floor: 0 },
+  { name: 'Preserved Jawbone', part: 'jawbone', subtype: 'Preserved', floor: 0 },
+  { name: 'Preserved Rib', part: 'rib', subtype: 'Preserved', floor: 0 },
+  { name: 'Preserved Collarbone', part: 'collarbone', subtype: 'Preserved', floor: 0 },
+  { name: 'Preserved Cranium', part: 'cranium', subtype: 'Preserved', floor: 0 },
+  { name: 'Preserved Vertebrae', part: 'vertebrae', subtype: 'Preserved', floor: 0 },
+  { name: 'Ancient Jawbone', part: 'jawbone', subtype: 'Ancient', floor: 40 },
+  { name: 'Ancient Rib', part: 'rib', subtype: 'Ancient', floor: 40 },
+  { name: 'Ancient Collarbone', part: 'collarbone', subtype: 'Ancient', floor: 40 }
+]
 
-/** craft_currency 全部 bone 条目 → 变体（min_mod_level 缺省 0；部位由 name_en 后缀判定），单一事实来源 */
-export let BONE_VARIANTS: BoneVariant[] = uninitProxy<BoneVariant[]>('BONE_VARIANTS')
-
-/** 带 floor 的遗骨变体（Ancient 档，min_mod_level>0），与 EXALT_FLOORS/CHAOS_FLOORS 并列 */
-export let BONE_FLOORS: BoneVariant[] = uninitProxy<BoneVariant[]>('BONE_FLOORS')
-
-/** 由 initCraftCurrencies 调用：从 craft_currency 行算出崇高/混沌缩池与遗骨变体。 */
-export function initCatalog(rows: CraftCurrencyRow[]): void {
-  EXALT_VARIANTS = rows
-    .filter((c) => c.name_en.endsWith('Exalted Orb'))
-    .map((c) => ({ name: c.name_en, minModLevel: c.min_mod_level ?? 0 }))
-    .sort((a, b) => a.minModLevel - b.minModLevel)
-  PERFECT_EXALT_MIN_LEVEL = EXALT_VARIANTS.find((v) => v.name === 'Perfect Exalted Orb')!.minModLevel
-  EXALT_FLOORS = EXALT_VARIANTS.filter((v) => v.minModLevel > 0).map((v) => ({ name: v.name, floor: v.minModLevel }))
-  CHAOS_FLOORS = rows
-    .filter((c) => c.name_en.endsWith('Chaos Orb') && (c.min_mod_level ?? 0) > 0)
-    .map((c) => ({ name: c.name_en, floor: c.min_mod_level! }))
-    .sort((a, b) => a.floor - b.floor)
-  BONE_VARIANTS = rows
-    .filter((c) => c.category === 'bone' && bonePartByName(c.name_en) != null)
-    .map((c) => ({ name: c.name_en, part: bonePartByName(c.name_en)!, subtype: c.subtype ?? '', floor: c.min_mod_level ?? 0 }))
-  BONE_FLOORS = BONE_VARIANTS.filter((v) => v.floor > 0)
-}
+/** 带 floor 的遗骨变体（Ancient 档），与 EXALT_FLOORS/CHAOS_FLOORS 并列 */
+export const BONE_FLOORS: BoneVariant[] = BONE_VARIANTS.filter((v) => v.floor > 0)
 
 /**
  * 某物品类目下做装模拟可用的遗骨变体，按 floor 升序（Preserved floor=0 打头，Ancient floor=40 其后）。

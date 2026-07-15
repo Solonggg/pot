@@ -29,11 +29,8 @@ export type {
 export { propagateCraftActions } from './propagators'
 export { expectedVisits, type MarkovStep } from './markov'
 export { OMEN_HOMOGENISING } from './omens'
+// 机制参数（崇高/混沌缩池、遗骨变体、预兆名）为代码常量（catalog/omens），随行为代码走，无需注入
 export { EXALT_VARIANTS, EXALT_FLOORS, PERFECT_EXALT_MIN_LEVEL, BONE_VARIANTS, BONE_FLOORS, bonesForBase, bonePartFor, boneLichOk, type BonePart, type BoneVariant } from './catalog'
-// craft_currency 注入入口（game.db → solver 唯一数据源）：main 无 solver 调用不 init，
-// renderer 引导序 init 一次，mdp.worker 每次求解前用 Request.rows init。
-export { initCraftCurrencies, craftCurrencyRows } from './currencies'
-export type { CraftCurrencyRow } from '@shared/gamedb/types'
 export { solveCraftRoutes } from './search'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
 export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type GuaranteedStep, type GuaranteeMethod, type BuyAdvice } from './guaranteed'

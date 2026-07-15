@@ -6,13 +6,10 @@
 import { initModifier } from './data'
 import { initCraft } from './craft'
 import { initAtlas } from './atlas'
-import { initCraftCurrencies } from '@shared/craft-solver'
 import type { GameData } from '@shared/gamedb/types'
 
 export function initGameData(data: GameData): void {
   initModifier(data.modifier)
   initCraft(data.craft)
-  // 做装通货机制参数注入 solver（主线程 craftFeasibility/mdpCostItems 直接调用；worker 另行 init）
-  initCraftCurrencies(data.craftCurrencies)
   initAtlas(data.atlas)
 }

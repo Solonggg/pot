@@ -1,0 +1,837 @@
+{
+  "_comment": "本地维护的通货名三语词典（原 craft-data 快照与 manual 补录合并导出；内容为官方通货的中文/繁中习惯译名，属本地词典非外部数据源）。修改后跑 pipeline:modifier 生效。",
+  "names": {
+    "Abyssal Bone": {
+      "cn": "亡骨",
+      "tw": "亡骨"
+    },
+    "Adaptive Catalyst": {
+      "cn": "适应催化剂",
+      "tw": "適應催化劑"
+    },
+    "Adept Rune": {
+      "cn": "熟练符文",
+      "tw": "熟練符文"
+    },
+    "Altered Collarbone": {
+      "cn": "异化锁骨",
+      "tw": "異化鎖骨"
+    },
+    "Ancient Collarbone": {
+      "cn": "古老的锁骨",
+      "tw": "古老的鎖骨"
+    },
+    "Ancient Jawbone": {
+      "cn": "古老的腭骨",
+      "tw": "古老的顎骨"
+    },
+    "Ancient Rib": {
+      "cn": "古老的肋骨",
+      "tw": "古老的肋骨"
+    },
+    "Ancient Soul Core": {
+      "cn": "远古魂核",
+      "tw": "遠古魂核"
+    },
+    "Arcanist's Etcher": {
+      "cn": "奥术蚀刻师",
+      "tw": "奧術蝕刻師"
+    },
+    "Architect's Orb": {
+      "cn": "建筑师宝珠",
+      "tw": "建築師寶珠"
+    },
+    "Armourer's Scrap": {
+      "cn": "护甲片",
+      "tw": "護甲片"
+    },
+    "Artificer's Orb": {
+      "cn": "巧匠石",
+      "tw": "巧匠石"
+    },
+    "Astrid's Creativity": {
+      "cn": "阿斯垂德的创造",
+      "tw": "阿斯垂德的創造"
+    },
+    "Atmohua's Soul Core of Retreat": {
+      "cn": "阿特莫华的撤退魂核",
+      "tw": "阿特莫華的撤退魂核"
+    },
+    "Blacksmith's Whetstone": {
+      "cn": "磨刀石",
+      "tw": "磨刀石"
+    },
+    "Body Rune": {
+      "cn": "躯体符文",
+      "tw": "軀體符文"
+    },
+    "Carapace Catalyst": {
+      "cn": "甲壳催化剂",
+      "tw": "甲殼催化劑"
+    },
+    "Catalyst": {
+      "cn": "催化剂",
+      "tw": "催化劑"
+    },
+    "Catalyst (mechanic overview)": {
+      "cn": "催化剂",
+      "tw": "催化劑"
+    },
+    "Celestial Alloy": {
+      "cn": "星界合金",
+      "tw": "星界合金"
+    },
+    "Chaos Orb": {
+      "cn": "混沌石",
+      "tw": "混沌石"
+    },
+    "Charging Rune": {
+      "cn": "充能符文",
+      "tw": "充能符文"
+    },
+    "Chayula's Catalyst": {
+      "cn": "查尤拉催化剂",
+      "tw": "查尤拉催化劑"
+    },
+    "Cholotl's Soul Core of War": {
+      "cn": "乔洛特尔的战争魂核",
+      "tw": "喬洛特爾的戰爭魂核"
+    },
+    "Citaqualotl's Soul Core of Foulness": {
+      "cn": "西塔夸洛特的污秽魂核",
+      "tw": "西塔夸洛特的污穢魂核"
+    },
+    "Corrupted Essence (mechanic overview)": {
+      "cn": "腐化精髓(通用机制)",
+      "tw": "Corrupted Essence (mechanic overview)"
+    },
+    "Corrupted Essences (obtaining via Vaal Orb)": {
+      "cn": "腐化精华(瓦尔石获取)",
+      "tw": "腐化精華(瓦爾石獲取)"
+    },
+    "Desert Rune": {
+      "cn": "沙漠符文",
+      "tw": "沙漠符文"
+    },
+    "Divine Orb": {
+      "cn": "神圣石",
+      "tw": "神聖石"
+    },
+    "Emergent / Ancient Augments (rune-like)": {
+      "cn": "涌现/远古增强物",
+      "tw": "湧現/遠古增強物"
+    },
+    "Esh's Catalyst": {
+      "cn": "艾许催化剂",
+      "tw": "艾許催化劑"
+    },
+    "Essence": {
+      "cn": "精华",
+      "tw": "精華"
+    },
+    "Essence (Normal tier)": {
+      "cn": "普通精华",
+      "tw": "普通精華"
+    },
+    "Essence (mechanic overview)": {
+      "cn": "精华",
+      "tw": "精華"
+    },
+    "Essence of Abrasion": {
+      "cn": "磨砺精髓",
+      "tw": "磨礪精髓"
+    },
+    "Essence of Alacrity (Cast Speed)": {
+      "cn": "敏捷精华(施法速度)",
+      "tw": "敏捷精華(施法速度)"
+    },
+    "Essence of Battle (Physical)": {
+      "cn": "战斗精华",
+      "tw": "戰鬥精華"
+    },
+    "Essence of Command (Minion/Ally)": {
+      "cn": "统御精华(随从/盟友)",
+      "tw": "統御精華(隨從/盟友)"
+    },
+    "Essence of Delirium": {
+      "cn": "谵妄精华",
+      "tw": "譫妄精華"
+    },
+    "Essence of Electricity (Lightning)": {
+      "cn": "雷电精华(电)",
+      "tw": "雷電精華(電)"
+    },
+    "Essence of Enhancement": {
+      "cn": "强化精华",
+      "tw": "強化精華"
+    },
+    "Essence of Flames (Fire)": {
+      "cn": "烈焰精华(火)",
+      "tw": "烈焰精華(火)"
+    },
+    "Essence of Grounding": {
+      "cn": "接地精髓",
+      "tw": "接地精髓"
+    },
+    "Essence of Grounding (Lightning Resistance)": {
+      "cn": "闪电抗性精华",
+      "tw": "閃電抗性精華"
+    },
+    "Essence of Haste (Attack Speed)": {
+      "cn": "急速精华(攻击速度)",
+      "tw": "急速精華(攻擊速度)"
+    },
+    "Essence of Horror": {
+      "cn": "恐惧精华",
+      "tw": "恐懼精華"
+    },
+    "Essence of Hysteria": {
+      "cn": "癔症精华",
+      "tw": "癔症精華"
+    },
+    "Essence of Ice (Cold)": {
+      "cn": "寒冰精华(冰)",
+      "tw": "寒冰精華(冰)"
+    },
+    "Essence of Insanity": {
+      "cn": "疯狂精华",
+      "tw": "瘋狂精華"
+    },
+    "Essence of Insulation (Fire Resistance)": {
+      "cn": "火焰抗性精华",
+      "tw": "火焰抗性精華"
+    },
+    "Essence of Opulence (Rarity)": {
+      "cn": "富饶精华(物品稀有度)",
+      "tw": "富饒精華(物品稀有度)"
+    },
+    "Essence of Ruin (Chaos Resistance)": {
+      "cn": "毁灭精华(混沌抗性)",
+      "tw": "毀滅精華(混沌抗性)"
+    },
+    "Essence of Seeking (Critical)": {
+      "cn": "追猎精华(暴击)",
+      "tw": "追獵精華(暴擊)"
+    },
+    "Essence of Sorcery (Spell Damage)": {
+      "cn": "咒法精华(法术伤害)",
+      "tw": "咒法精華(法術傷害)"
+    },
+    "Essence of Thawing": {
+      "cn": "解冻精髓",
+      "tw": "解凍精髓"
+    },
+    "Essence of Thawing (Cold Resistance)": {
+      "cn": "冰霜抗性精华",
+      "tw": "冰霜抗性精華"
+    },
+    "Essence of the Abyss": {
+      "cn": "深渊精华",
+      "tw": "深淵精華"
+    },
+    "Essence of the Body": {
+      "cn": "肉身精华",
+      "tw": "肉身精華"
+    },
+    "Essence of the Breach": {
+      "cn": "裂隙精华",
+      "tw": "裂隙精華"
+    },
+    "Essence of the Infinite (Accuracy)": {
+      "cn": "无尽精华(命中)",
+      "tw": "無盡精華(命中)"
+    },
+    "Essence of the Mind": {
+      "cn": "心智精华",
+      "tw": "心智精華"
+    },
+    "Estazunti's Soul Core of Convalescence": {
+      "cn": "埃斯塔尊提的康复魂核",
+      "tw": "埃斯塔尊提的康復魂核"
+    },
+    "Exalted Orb": {
+      "cn": "崇高石",
+      "tw": "崇高石"
+    },
+    "Flesh Catalyst": {
+      "cn": "血肉催化剂",
+      "tw": "血肉催化劑"
+    },
+    "Fractured Base (with target mod)": {
+      "cn": "已带该词的分裂底材(买/自roll)",
+      "tw": "已帶該詞的分裂底材(買/自roll)"
+    },
+    "Fracturing Orb": {
+      "cn": "分裂石",
+      "tw": "分裂石"
+    },
+    "Gemcutter's Prism": {
+      "cn": "宝石匠的棱镜",
+      "tw": "寶石匠的稜鏡"
+    },
+    "Glacial Rune": {
+      "cn": "冰川符文",
+      "tw": "冰川符文"
+    },
+    "Glassblower's Bauble": {
+      "cn": "玻璃弹珠",
+      "tw": "玻璃彈珠"
+    },
+    "Glassblower's Bauble (charm/tincture quality)": {
+      "cn": "玻璃匠的小珠(护符/酊剂品质)",
+      "tw": "玻璃匠的小珠(護符/酊劑品質)"
+    },
+    "Gnawed Collarbone": {
+      "cn": "破碎的锁骨",
+      "tw": "破碎的鎖骨"
+    },
+    "Gnawed Jawbone": {
+      "cn": "破碎的腭骨",
+      "tw": "破碎的顎骨"
+    },
+    "Gnawed Rib": {
+      "cn": "破碎的肋骨",
+      "tw": "破碎的肋骨"
+    },
+    "Greater Chaos Orb": {
+      "cn": "高阶混沌石",
+      "tw": "高階混沌石"
+    },
+    "Greater Essence (tier)": {
+      "cn": "高阶精华",
+      "tw": "高階精華"
+    },
+    "Greater Exalted Orb": {
+      "cn": "高阶崇高石",
+      "tw": "高階崇高石"
+    },
+    "Greater Orb of Augmentation": {
+      "cn": "高阶增幅石",
+      "tw": "高階增幅石"
+    },
+    "Greater Orb of Transmutation": {
+      "cn": "高阶蜕变石",
+      "tw": "高階蛻變石"
+    },
+    "Greater Regal Orb": {
+      "cn": "高阶富豪石",
+      "tw": "高階富豪石"
+    },
+    "Guatelitzi's Soul Core of Endurance": {
+      "cn": "瓜特利齐的坚忍魂核",
+      "tw": "瓜特利齊的堅忍魂核"
+    },
+    "Hayoxi's Soul Core of Heatproofing": {
+      "cn": "哈约西的隔热魂核",
+      "tw": "哈約西的隔熱魂核"
+    },
+    "Hinekora's Lock": {
+      "cn": "悉妮蔻拉的发丝",
+      "tw": "悉妮蔻拉的髮絲"
+    },
+    "Idol (Augment)": {
+      "cn": "神像",
+      "tw": "神像"
+    },
+    "Inspiration Rune": {
+      "cn": "灵感符文",
+      "tw": "靈感符文"
+    },
+    "Iron Rune": {
+      "cn": "铁符文",
+      "tw": "鐵符文"
+    },
+    "Lesser Essence (tier)": {
+      "cn": "次级精华",
+      "tw": "次級精華"
+    },
+    "Mind Rune": {
+      "cn": "心智符文",
+      "tw": "心智符文"
+    },
+    "Named Unique Runes (0.5 Runes of Aldur)": {
+      "cn": "具名传奇符文",
+      "tw": "具名傳奇符文"
+    },
+    "Necrotic Catalyst": {
+      "cn": "死灵催化剂",
+      "tw": "死靈催化劑"
+    },
+    "Nephrite Catalyst (Jewel)": {
+      "cn": "软玉催化剂(珠宝)",
+      "tw": "軟玉催化劑(珠寶)"
+    },
+    "Neural Catalyst": {
+      "cn": "神经催化剂",
+      "tw": "神經催化劑"
+    },
+    "Omen of Abyssal Echoes": {
+      "cn": "深渊回响之兆",
+      "tw": "深淵迴響之兆"
+    },
+    "Omen of Amelioration": {
+      "cn": "改善之兆",
+      "tw": "改善之兆"
+    },
+    "Omen of Chance": {
+      "cn": "机会之兆",
+      "tw": "機會之兆"
+    },
+    "Omen of Chaotic Monsters": {
+      "cn": "混沌怪物之兆",
+      "tw": "混沌怪物之兆"
+    },
+    "Omen of Chaotic Quantity": {
+      "cn": "混沌数量之兆",
+      "tw": "混沌數量之兆"
+    },
+    "Omen of Chaotic Rarity": {
+      "cn": "混沌稀有度之兆",
+      "tw": "混沌稀有度之兆"
+    },
+    "Omen of Corruption": {
+      "cn": "腐化之兆",
+      "tw": "腐化之兆"
+    },
+    "Omen of Desecration": {
+      "cn": "亵渎预兆",
+      "tw": "Omen of Desecration"
+    },
+    "Omen of Dextral Alchemy": {
+      "cn": "右旋炼金之兆",
+      "tw": "右旋煉金之兆"
+    },
+    "Omen of Dextral Annulment": {
+      "cn": "右手无效预兆",
+      "tw": "右手無效預兆"
+    },
+    "Omen of Dextral Coronation": {
+      "cn": "右旋加冕之兆",
+      "tw": "右旋加冕之兆"
+    },
+    "Omen of Dextral Crystallisation": {
+      "cn": "右手结晶预兆",
+      "tw": "右手結晶預兆"
+    },
+    "Omen of Dextral Erasure": {
+      "cn": "右手抹除预兆",
+      "tw": "右手抹除預兆"
+    },
+    "Omen of Dextral Exaltation": {
+      "cn": "右手崇高预兆",
+      "tw": "右手崇高預兆"
+    },
+    "Omen of Dextral Necromancy": {
+      "cn": "右旋死灵术之兆",
+      "tw": "右旋死靈術之兆"
+    },
+    "Omen of Greater Annulment": {
+      "cn": "大幅废止之兆",
+      "tw": "大幅廢止之兆"
+    },
+    "Omen of Greater Exaltation": {
+      "cn": "盛大崇高预兆",
+      "tw": "盛大崇高預兆"
+    },
+    "Omen of Homogenising Coronation": {
+      "cn": "均匀加冕之兆",
+      "tw": "均勻加冕之兆"
+    },
+    "Omen of Homogenising Exaltation": {
+      "cn": "同化崇高预兆",
+      "tw": "同化崇高預兆"
+    },
+    "Omen of Light": {
+      "cn": "光明之兆",
+      "tw": "光明之兆"
+    },
+    "Omen of Putrefaction": {
+      "cn": "腐败之兆",
+      "tw": "腐敗之兆"
+    },
+    "Omen of Recombination": {
+      "cn": "重组之兆",
+      "tw": "重組之兆"
+    },
+    "Omen of Refreshment": {
+      "cn": "刷新之兆",
+      "tw": "刷新之兆"
+    },
+    "Omen of Resurgence": {
+      "cn": "复兴之兆",
+      "tw": "復興之兆"
+    },
+    "Omen of Sanctification": {
+      "cn": "圣化之兆",
+      "tw": "聖化之兆"
+    },
+    "Omen of Secret Compartments": {
+      "cn": "密室之兆",
+      "tw": "密室之兆"
+    },
+    "Omen of Sinistral Alchemy": {
+      "cn": "左旋炼金之兆",
+      "tw": "左旋煉金之兆"
+    },
+    "Omen of Sinistral Annulment": {
+      "cn": "左手无效预兆",
+      "tw": "左手無效預兆"
+    },
+    "Omen of Sinistral Coronation": {
+      "cn": "左旋加冕之兆",
+      "tw": "左旋加冕之兆"
+    },
+    "Omen of Sinistral Crystallisation": {
+      "cn": "左手结晶预兆",
+      "tw": "左手結晶預兆"
+    },
+    "Omen of Sinistral Erasure": {
+      "cn": "左手抹除预兆",
+      "tw": "左手抹除預兆"
+    },
+    "Omen of Sinistral Exaltation": {
+      "cn": "左手崇高预兆",
+      "tw": "左手崇高預兆"
+    },
+    "Omen of Sinistral Necromancy": {
+      "cn": "左旋死灵术之兆",
+      "tw": "左旋死靈術之兆"
+    },
+    "Omen of Whittling": {
+      "cn": "磨损预兆",
+      "tw": "磨損預兆"
+    },
+    "Omen of the Ancients": {
+      "cn": "远古之兆",
+      "tw": "遠古之兆"
+    },
+    "Omen of the Black-Blooded": {
+      "cn": "黑血者之兆",
+      "tw": "黑血者之兆"
+    },
+    "Omen of the Blackblooded": {
+      "cn": "黑血者之兆",
+      "tw": "黑血者之兆"
+    },
+    "Omen of the Blessed": {
+      "cn": "祝福之兆",
+      "tw": "祝福之兆"
+    },
+    "Omen of the Hunt": {
+      "cn": "狩猎之兆",
+      "tw": "狩獵之兆"
+    },
+    "Omen of the Liege": {
+      "cn": "诸侯之兆",
+      "tw": "諸侯之兆"
+    },
+    "Omen of the Sovereign": {
+      "cn": "领主之兆",
+      "tw": "領主之兆"
+    },
+    "Opiloti's Soul Core of Assault": {
+      "cn": "奥皮洛提的突袭魂核",
+      "tw": "奧皮洛提的突襲魂核"
+    },
+    "Orb of Alchemy": {
+      "cn": "点金石",
+      "tw": "點金石"
+    },
+    "Orb of Annulment": {
+      "cn": "无效石",
+      "tw": "無效石"
+    },
+    "Orb of Augmentation": {
+      "cn": "增幅石",
+      "tw": "增幅石"
+    },
+    "Orb of Chance": {
+      "cn": "机会石",
+      "tw": "機會石"
+    },
+    "Orb of Sacrifice": {
+      "cn": "献祭宝珠",
+      "tw": "獻祭寶珠"
+    },
+    "Orb of Transmutation": {
+      "cn": "蜕变石",
+      "tw": "蛻變石"
+    },
+    "Perfect Chaos Orb": {
+      "cn": "完美混沌石",
+      "tw": "完美混沌石"
+    },
+    "Perfect Essence": {
+      "cn": "完美精华",
+      "tw": "完美精華"
+    },
+    "Perfect Essence (tier)": {
+      "cn": "完美精华",
+      "tw": "完美精華"
+    },
+    "Perfect Exalted Orb": {
+      "cn": "完美崇高石",
+      "tw": "完美崇高石"
+    },
+    "Perfect Orb of Augmentation": {
+      "cn": "完美增幅石",
+      "tw": "完美增幅石"
+    },
+    "Perfect Orb of Transmutation": {
+      "cn": "完美蜕变石",
+      "tw": "完美蛻變石"
+    },
+    "Perfect Regal Orb": {
+      "cn": "完美富豪石",
+      "tw": "完美富豪石"
+    },
+    "Preserved Collarbone": {
+      "cn": "保存良好的锁骨",
+      "tw": "保存良好的鎖骨"
+    },
+    "Preserved Cranium": {
+      "cn": "保存良好的颅骨",
+      "tw": "保存良好的顱骨"
+    },
+    "Preserved Jawbone": {
+      "cn": "保存良好的腭骨",
+      "tw": "保存良好的顎骨"
+    },
+    "Preserved Rib": {
+      "cn": "保存良好的肋骨",
+      "tw": "保存良好的肋骨"
+    },
+    "Preserved Vertebrae": {
+      "cn": "保存良好的脊椎",
+      "tw": "保存良好的脊椎"
+    },
+    "Quartz Catalyst (Jewel)": {
+      "cn": "石英催化剂(珠宝)",
+      "tw": "石英催化劑(珠寶)"
+    },
+    "Quipolatl's Soul Core of Flow": {
+      "cn": "奎波拉特的流转魂核",
+      "tw": "奎波拉特的流轉魂核"
+    },
+    "Reaver Catalyst": {
+      "cn": "掠夺者催化剂",
+      "tw": "掠奪者催化劑"
+    },
+    "Rebirth Rune": {
+      "cn": "重生符文",
+      "tw": "重生符文"
+    },
+    "Refined Necrotic Catalyst": {
+      "cn": "精炼死灵催化剂",
+      "tw": "精煉死靈催化劑"
+    },
+    "Regal Orb": {
+      "cn": "富豪石",
+      "tw": "富豪石"
+    },
+    "Resolve Rune": {
+      "cn": "决心符文",
+      "tw": "決心符文"
+    },
+    "Robust Rune": {
+      "cn": "强壮符文",
+      "tw": "強壯符文"
+    },
+    "Ruby Catalyst (Jewel)": {
+      "cn": "红宝石催化剂(珠宝)",
+      "tw": "紅寶石催化劑(珠寶)"
+    },
+    "Runeforging / Remnant (crafting system)": {
+      "cn": "符文锻造 / 残迹",
+      "tw": "符文鍛造 / 殘跡"
+    },
+    "Serle's Triumph": {
+      "cn": "瑟雷的凯旋",
+      "tw": "瑟雷的凱旋"
+    },
+    "Sibilant Catalyst": {
+      "cn": "嘶响催化剂",
+      "tw": "嘶響催化劑"
+    },
+    "Skittering Catalyst": {
+      "cn": "疾走催化剂",
+      "tw": "疾走催化劑"
+    },
+    "Socket (Augment Slot) — general mechanic": {
+      "cn": "镶嵌槽",
+      "tw": "鑲嵌槽"
+    },
+    "Soul Core (mechanic overview)": {
+      "cn": "魂核",
+      "tw": "魂核"
+    },
+    "Soul Core of Atmohua": {
+      "cn": "阿特莫华魂核",
+      "tw": "阿特莫華魂核"
+    },
+    "Soul Core of Azcapa": {
+      "cn": "阿兹卡帕魂核",
+      "tw": "阿茲卡帕魂核"
+    },
+    "Soul Core of Cholotl": {
+      "cn": "乔洛特尔魂核",
+      "tw": "喬洛特爾魂核"
+    },
+    "Soul Core of Citaqualotl": {
+      "cn": "西塔夸洛特魂核",
+      "tw": "西塔夸洛特魂核"
+    },
+    "Soul Core of Jiquani": {
+      "cn": "吉夸尼魂核",
+      "tw": "吉夸尼魂核"
+    },
+    "Soul Core of Opiloti": {
+      "cn": "奥皮洛提魂核",
+      "tw": "奧皮洛提魂核"
+    },
+    "Soul Core of Puhuarte": {
+      "cn": "普华尔特魂核",
+      "tw": "普華爾特魂核"
+    },
+    "Soul Core of Quipolatl": {
+      "cn": "奎波拉特魂核",
+      "tw": "奎波拉特魂核"
+    },
+    "Soul Core of Tacati": {
+      "cn": "塔卡提魂核",
+      "tw": "塔卡提魂核"
+    },
+    "Soul Core of Ticaba": {
+      "cn": "提卡巴魂核",
+      "tw": "提卡巴魂核"
+    },
+    "Soul Core of Topotante": {
+      "cn": "托波坦特魂核",
+      "tw": "托波坦特魂核"
+    },
+    "Soul Core of Tzamoto": {
+      "cn": "扎莫托魂核",
+      "tw": "扎莫托魂核"
+    },
+    "Soul Core of Xopec": {
+      "cn": "索佩克魂核",
+      "tw": "索佩克魂核"
+    },
+    "Soul Core of Zalatl": {
+      "cn": "扎拉特尔魂核",
+      "tw": "扎拉特爾魂核"
+    },
+    "Soul Core of Zantipi": {
+      "cn": "赞蒂皮魂核",
+      "tw": "贊蒂皮魂核"
+    },
+    "Soul Cores — remaining/unfetched entries": {
+      "cn": "魂核——未完整抓取的剩余条目",
+      "tw": "魂核——未完整抓取的剩餘條目"
+    },
+    "Sovereign Alloy": {
+      "cn": "君主合金",
+      "tw": "君主合金"
+    },
+    "Stone Rune": {
+      "cn": "石之符文",
+      "tw": "石之符文"
+    },
+    "Storm Rune": {
+      "cn": "风暴符文",
+      "tw": "風暴符文"
+    },
+    "Tacati's Soul Core of Affliction": {
+      "cn": "塔卡提的折磨魂核",
+      "tw": "塔卡提的折磨魂核"
+    },
+    "Tempered Rune": {
+      "cn": "淬炼符文",
+      "tw": "淬煉符文"
+    },
+    "The Runebinder's Alloy": {
+      "cn": "符文缚者的合金",
+      "tw": "符文縛者的合金"
+    },
+    "The Runefather's Alloy": {
+      "cn": "符文之父的合金",
+      "tw": "符文之父的合金"
+    },
+    "Topotante's Soul Core of Dampening": {
+      "cn": "托波坦特的减震魂核",
+      "tw": "托波坦特的減震魂核"
+    },
+    "Tourmaline Catalyst (Jewel)": {
+      "cn": "碧玺催化剂(珠宝)",
+      "tw": "碧璽催化劑(珠寶)"
+    },
+    "Transcendent Alloy": {
+      "cn": "超凡合金",
+      "tw": "超凡合金"
+    },
+    "Tul's Catalyst": {
+      "cn": "图尔催化剂",
+      "tw": "圖爾催化劑"
+    },
+    "Tzamoto's Soul Core of Ferocity": {
+      "cn": "扎莫托的凶暴魂核",
+      "tw": "扎莫托的兇暴魂核"
+    },
+    "Uromoti's Soul Core of Attenuation": {
+      "cn": "乌罗莫提的衰减魂核",
+      "tw": "烏羅莫提的衰減魂核"
+    },
+    "Uul-Netol's Catalyst": {
+      "cn": "乌尔·奈托尔催化剂",
+      "tw": "烏爾·奈托爾催化劑"
+    },
+    "Vaal Arcanist's Infuser": {
+      "cn": "瓦尔奥术师的灌注器",
+      "tw": "瓦爾奧術師的灌注器"
+    },
+    "Vaal Blacksmith's Infuser": {
+      "cn": "瓦尔铁匠的灌注器",
+      "tw": "瓦爾鐵匠的灌注器"
+    },
+    "Vaal Catalysing Infuser": {
+      "cn": "瓦尔催化灌注器",
+      "tw": "瓦爾催化灌注器"
+    },
+    "Vaal Orb": {
+      "cn": "瓦尔宝珠",
+      "tw": "瓦爾寶珠"
+    },
+    "Vaal Orb (quality-nudge outcome)": {
+      "cn": "瓦尔宝珠",
+      "tw": "瓦爾寶珠"
+    },
+    "Vision Rune": {
+      "cn": "视界符文",
+      "tw": "視界符文"
+    },
+    "Ward Rune": {
+      "cn": "守护符文",
+      "tw": "守護符文"
+    },
+    "Well of Souls (Reveal ritual)": {
+      "cn": "灵魂之井(揭示)",
+      "tw": "Well of Souls (Reveal ritual)"
+    },
+    "Xipocado's Soul Core of Dominion": {
+      "cn": "希波卡多的统御魂核",
+      "tw": "希波卡多的統御魂核"
+    },
+    "Xopec's Soul Core of Power": {
+      "cn": "索佩克的能量魂核",
+      "tw": "索佩克的能量魂核"
+    },
+    "Xoph's Catalyst": {
+      "cn": "佐夫催化剂",
+      "tw": "佐夫催化劑"
+    },
+    "Zalatl's Soul Core of Insulation": {
+      "cn": "扎拉特尔的绝缘魂核",
+      "tw": "扎拉特爾的絕緣魂核"
+    }
+  }
+}
