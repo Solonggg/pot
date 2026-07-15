@@ -111,7 +111,7 @@ export function timeAgo(iso: string, lang: DisplayLang = 'cn'): string {
 }
 
 /**
- * 游戏 tooltip 风格详情卡（design-spec §5.3 结构契约，渲染顺序禁调整）：
+ * 游戏 tooltip 风格详情卡（结构契约见 doc/standards/ui-design.md，渲染顺序禁调整）：
  * 头部 → 属性 → 需求 → implicit → explicit/rune → 交易区
  */
 export function ItemCard({

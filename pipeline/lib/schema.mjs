@@ -1,5 +1,5 @@
 /**
- * game.db 单库 Schema v4（以物品为中心的 26 表重设计 · 设计 doc/specs/20260714game.db物品中心重设计）
+ * game.db 单库 Schema v4（以物品为中心的 26 表重设计 · 见 doc/architecture/database/design.md）
  * 表定义逐字对齐 pipeline/build-item-graph/rebuild.mjs 的 NEW_SCHEMA（里程碑 A 已全硬验收的真相源）。
  *
  * 26 表 = 物品脊柱(9) + 词缀与做装 solver(8) + 交易/通货查找(7) + 单行(2)。

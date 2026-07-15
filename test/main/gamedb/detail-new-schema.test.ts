@@ -63,7 +63,7 @@ describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schem
     ])
     const currencyCount = keys.filter((k) => currencyCls.has(details[k].cls)).length
     expect(currencyCount).toBe(605)
-    // golden：跨域重名行（地图碎片类 base 物品，展示内容单源取自通货详情页，design.md §9.7）
+    // golden：跨域重名行（地图碎片类 base 物品，展示内容单源取自通货详情页，归档数据库设计 §9.7）
     expect(details['An_Audience_with_the_King'].en.name).toBe('An Audience with the King')
     expect((details['An_Audience_with_the_King'] as unknown as { cn: { name: string } }).cn.name).toBe('谒王之约')
   })

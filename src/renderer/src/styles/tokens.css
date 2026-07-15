@@ -1,4 +1,4 @@
-/* 设计 token：与 doc/design-spec.md §2-4 一致，禁止散落硬编码颜色
+/* 设计 token：现行规范见 doc/standards/ui-design.md，禁止散落硬编码颜色
    金色系/文字色 2026-07-05 起对齐官网 pathofexile2.com（Ancients 页）提取值 */
 
 /* Cinzel（OFL 许可）：官网 --font-titles 同款 Trajan 风衬线，latin 子集可变字重 400-900 */

@@ -1,5 +1,5 @@
 /**
- * 全枚举状态图 MDP —— 阶段①:目标抽象状态(方法论 doc/specs/20260701全枚举状态图求解器 §4)。
+ * 全枚举状态图 MDP —— 目标抽象状态（见 doc/architecture/crafting-solver.md）。
  *
  * 把具体 CraftItemState 投影成「目标向量 + 填充计数」抽象签名:
  * 现有 stateSignature 区分每条具体词(statId/tier/source…)→ 状态爆炸,不能跑 MDP;

@@ -1,5 +1,5 @@
 /**
- * 物品收藏快照类型（implementation-plan D8）
+ * 物品收藏快照类型
  * author: wangjie
  */
 import type { TradeItem } from './trade'

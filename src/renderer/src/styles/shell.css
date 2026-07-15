@@ -1,4 +1,4 @@
-/* 应用骨架：迁移自 prototype/index.html v2（视觉真值），布局规格见 design-spec §5.1 */
+/* 应用骨架：布局规格见 doc/standards/ui-design.md */
 .app-shell {
   width: 100vw;
   height: 100vh;

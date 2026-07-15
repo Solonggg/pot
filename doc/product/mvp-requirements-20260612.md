@@ -1,5 +1,7 @@
 # Pot 产品需求文档（MVP）
 
+> 历史状态：2026-06-12 的 MVP 基线，用于范围追溯；当前功能和架构入口见 `doc/product/README.md`。
+>
 > 整理自 2026-06-11 ~ 2026-06-12 需求探索会话，所有范围均已与产品负责人确认。
 
 ## 1. 产品定位
@@ -99,7 +101,7 @@ PoE2（Path of Exile 2）桌面端工具应用，核心解决两个问题：
   - 历史补丁的翻译由**开发者侧数据管线**预生成（LLM + 自建词库术语对照表，保证译文用词与市集搜索一致），随版本打包，已处理数据不重复处理。
   - 发版后新出的补丁：客户端增量抓取，先展示原文 + 外链，译文随下次版本数据包补齐。
 - 数据源：官方论坛 [Early Access Patch Notes 版块](https://www.pathofexile.com/forum/view-forum/2212)（服务端渲染 HTML，可解析）。
-- 版权注意：完整转载+翻译未获 GGG 授权，个人自用阶段风险低；**公开发布前必须取得书面确认**（风险登记见 implementation-plan §5）。
+- 版权注意：完整转载+翻译未获 GGG 授权，个人自用阶段风险低；**公开发布前必须取得书面确认**（现行风险入口见 `doc/research/platform-and-policy.md`）。
 
 ## 3.9 预留模块（2026-06-12 确认入口预留，功能后续版本开放）
 
@@ -133,4 +135,4 @@ PoE2（Path of Exile 2）桌面端工具应用，核心解决两个问题：
 
 - 应用须显著声明：*This product isn't affiliated with or endorsed by Grinding Gear Games in any way.*
 - 遵循"一次用户操作对应一次查询"原则，不做后台自动请求。
-- `/api/trade2` 属于未文档化接口（详见 `doc/research.md` 政策风险一节），正式发布前建议向 GGG 申请书面许可。
+- `/api/trade2` 属于未文档化接口（详见 `doc/research/platform-and-policy.md` 政策风险一节），正式发布前建议向 GGG 申请书面许可。

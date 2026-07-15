@@ -1,0 +1,121 @@
+# game.db 当前设计
+
+> 状态：现行。作者：wangjie。Schema 版本：v4，26 张业务表。
+
+## 设计目标
+
+`resources/game.db` 以规范物品 `item` 为身份脊柱，同时保留交易、做装和显示查找表各自的领域粒度。目标不是减少表数，而是消除详情数据依赖 `name_en` 猜测连接的问题，并保证各数据管线可以独立更新自己的数据域。
+
+## 关键原则
+
+- **物品身份统一**：跨来源物品通过稳定 `item.id` 和 `item_ref` 连接。
+- **领域粒度不强并**：交易查找、做装通货机制和社区权重保留自己的主键与行结构。
+- **跨管线可收敛**：`item.id` 由 `pipeline/lib/item-id.mjs` 根据 `kind + name_en` 确定性派生，各 writer 可以独立 UPSERT 同一物品。
+- **详情保留来源维度**：poe2db 的 `slug`、`cls`、`grp`、图标和 tooltip 快照保留在详情子表，避免视图分组信息丢失。
+- **游戏内容入库**：三语名称、tooltip、词缀、通货效果和异界策略进入 SQLite，不以散装 JSON 替代关系模型。
+
+## 关系总览
+
+```mermaid
+flowchart LR
+  C["item_class"] --> I["item"]
+  R["外部来源键"] --> IR["item_ref"] --> I
+  I --> D["item_*_detail"]
+  I --> CE["item_currency_effect"]
+  I -. nullable .-> CC["currency_craft"]
+  C --> M["modifier"]
+  MS["modifier_stat"] -. stat_hash .-> M
+  MF["modifier_family"] --> M
+  MT["modifier_tag"] -. source/key .-> MS
+  T["trade_item / currency / filter"] -. item_ref 桥接 .-> I
+```
+
+建表 SQL 的唯一事实源是 `pipeline/lib/schema.mjs`；上图只表达主要关系，不替代 DDL。
+
+## 表分区
+
+### 物品脊柱域
+
+| 表 | 关键职责 |
+|---|---|
+| `item_class` | 全库物品分类主数据 |
+| `item` | 规范物品；kind 为 `base`、`unique`、`currency`、`gem` 或 `socketable` |
+| `item_ref` | `source + ext_key` 到 `item.id` 的硬连接 |
+| `item_base_detail` | 基础物品与 poe2db 目录维度 |
+| `item_unique_detail` | 暗金详情 |
+| `item_gem_detail` | 宝石详情、属性、类型和 hover 资源 |
+| `item_currency_detail` | 通货 tooltip 与堆叠信息 |
+| `item_currency_effect` | 精髓/镶嵌物对具体物品类别的词缀效果 |
+| `item_skill_effect` | 游戏特效目录，允许不关联宝石 |
+
+`item_ref` 表示来源并集，不要求每个物品同时出现在所有来源。检查目标是引用不悬空，而不是来源齐全。
+
+### 词缀与做装域
+
+| 表 | 关键职责 |
+|---|---|
+| `modifier_stat_group` | trade2 词缀组 |
+| `modifier_stat` | 可搜索词缀全集；复合主键保留同 hash 多文本粒度 |
+| `modifier_family` | 可打造词缀家族 |
+| `modifier` | 可打造子集的 class、pool、前后缀、tier、ilvl 和 weight |
+| `modifier_tag` | trade2 与 community 两来源 tag，同表用 `source` 隔离 |
+| `modifier_exclusion` | 社区互斥规则 |
+| `modifier_weight` | 基底权重原型，不把 `base` 强制解释成具体物品 |
+| `currency_craft` | 做装通货机制单一事实源；允许机制说明行的 `item_id` 为空 |
+
+`modifier.stat_hash` 逻辑连接 `modifier_stat.hash`。后者不是单列唯一键，因此这里不声明错误的一对一外键。
+
+### 交易与查找域
+
+`trade_item`、`currency`、`currency_alias`、`currency_effect`、`filter`、`filter_option` 和 `league` 保留 trade2 搜索、排序、显示和官方图标需要的扁平维度。
+
+这些表不与 `item` 物理合并；对应物品身份通过 `item_ref` 连接。这样既统一身份，又不丢交易 API 的原始粒度。
+
+### 单行域
+
+- `atlas_payload`：完整异界策略 JSON，主键固定为 `data`。
+- `meta`：各来源版本与构建时间。
+
+## 写入所有权
+
+| 数据域 | 主要 writer | 更新规则 |
+|---|---|---|
+| 词库与交易查找 | `pipeline/build-modifier/` | 重建自己拥有的 stat、trade 和 filter 表；只更新 `modifier_tag.source='trade2'` |
+| 做装 | `pipeline/build-craft/` | 更新 modifier、family、weight、exclusion 和物品效果；只更新 community tag |
+| 做装通货 | `pipeline/build-craft/write-currency.mjs` | 独立维护 `currency_craft`，避免普通做装重建误清机制表 |
+| 物品 | `pipeline/build-items/` | UPSERT 物品脊柱与基础详情 |
+| 宝石与详情 | `pipeline/build-fx-skills/` | UPSERT 宝石、特效、通货和暗金详情 |
+| 异界 | `pipeline/build-atlas-strategies/` | 更新 `atlas_payload` |
+
+跨 writer 的 `item_class`、`item`、`item_ref` 和 `modifier_tag` 不能由单域同步整表删除。
+
+## 读取边界
+
+- `src/main/gamedata/` 打开数据库并管理缓存。
+- `src/shared/gamedb/load.ts` 把表数据组装为 `GameData`，保持无 I/O 的纯读取逻辑。
+- renderer 启动时通过 IPC 获取 `GameData`，不直接执行 SQL。
+- 详情类 IPC 读取同一个数据库，并在 datasync 换库后统一失效缓存。
+
+## Schema 变更要求
+
+任何 schema 变更必须同时完成：
+
+1. 修改 `pipeline/lib/schema.mjs` 和相关 writer。
+2. 更新 `src/shared/gamedb/load.ts`、类型和详情读取器。
+3. 更新 datasync 域的 DROP/重建所有权，避免误删跨域表。
+4. 更新 `pipeline/check-data-consistency.mjs` 的表清单、值域、阈值和关系检查。
+5. 更新数据库测试与本文的关系图、表分区。
+6. 运行 `npm run typecheck && npm test && npm run check:data`。
+
+## 历史设计
+
+[2026-07-14 物品中心重设计定稿与修正记录](../../archive/designs/20260714-game-db-redesign.md)解释了为什么从早期 23 表设想回到 26 表、为什么保留 trade 和 solver 领域表，以及详情表维度如何在读侧核验中被补回。它用于决策追溯，不作为当前 schema 清单。
+
+## 参考
+
+- `pipeline/lib/schema.mjs`
+- `pipeline/lib/item-id.mjs`
+- `pipeline/check-data-consistency.mjs`
+- `src/shared/gamedb/load.ts`
+- `src/shared/gamedb/types.ts`
+- `resources/game.db`

@@ -1,6 +1,6 @@
-# game.db 以物品为中心的重设计（v2 定稿）
+# game.db 以物品为中心的重设计（历史定稿与修正记录）
 
-> 状态：设计定稿，已经用户评审确认；未动任何代码。
+> 归档状态：方案已经完成落地并继续修正为当前 Schema v4；本文保留早期 23 表设想、评审和迁移依据，现行结构见 `doc/architecture/database/design.md`。
 > 作者：wangjie
 > 日期：2026-07-14
 > 范围：resources/game.db 全库 schema 重组（26 表 → 23 表），四条数据管线写入端、读侧（src/main/gamedata、src/shared/gamedb、datasync、check:data）随迁。本次只改 schema 与数据组织，不新增视图功能。

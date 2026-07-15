@@ -1,5 +1,5 @@
 /**
- * ParsedItem → 官方搜索条件（implementation-plan §2.6 "转入主窗口/Overlay 查价"）
+ * ParsedItem → 官方搜索条件（供主窗口与 Overlay 查价）
  * 词缀模板与官方 trade stats 文本同构（# 占位），按 scope 前缀精确匹配
  * author: wangjie
  */

@@ -37,7 +37,7 @@ export type { CraftCurrencyRow } from '@shared/gamedb/types'
 export { solveCraftRoutes } from './search'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
 export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type GuaranteedStep, type GuaranteeMethod, type BuyAdvice } from './guaranteed'
-// 全枚举状态图 MDP(craft-mdp):方法论 doc/specs/20260701全枚举状态图求解器
+// 全枚举状态图 MDP：当前架构见 doc/architecture/crafting-solver.md
 export { solveMdp, type MdpSolution, type Node as MdpNode } from './mdp/solve'
 export { extractPlan, extractTopPlans, type MdpPlan, type MdpPlanStep } from './mdp/plan'
 export type { StructuredEffect } from './mdp/behaviors/types'

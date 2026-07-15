@@ -2,7 +2,7 @@
  * 官网 UI 控件套件素材清单（纯数据 + 纯函数）。
  *
  * 素材来源：pathofexile2.com skilltree 面板公开 CSS chunk 中出现的带签名
- * protected/image URL（见 doc/research/poe2-skilltree-ui/protected-urls.txt）。
+ * protected/image URL（见 doc/research/evidence/poe2-skilltree-ui/protected-urls.txt）。
  * 主机统一 https://web.poecdn.com（匿名可下载；`key=` 签名换版会失效，届时按
  * README「重扫方法」重新扫 CSS 取新 key）。
  *

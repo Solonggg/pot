@@ -21,7 +21,7 @@ function groupBadge(gid: string, lang: 'cn' | 'tw' | 'en'): string {
   return groupLabel(gid === 'augment' ? 'rune' : gid, lang)
 }
 
-/** 词库工作台：真实覆盖率统计 + 本地校准（design-spec 词库视图） */
+/** 词库工作台：真实覆盖率统计 + 本地校准，界面规范见 doc/standards/ui-design.md */
 export function ModifierWorkbenchView({
   overrides,
   onSave,

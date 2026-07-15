@@ -1,5 +1,5 @@
 /**
- * 补丁数据管线（implementation-plan §2.3 轨道一）：
+ * 补丁数据构建管线：
  * 抓官方论坛历史补丁 → 解析首楼 → LLM 翻译（术语表约束，无 API key 则跳过）→ resources/patches.json
  * 增量执行：已入库帖子跳过抓取与翻译（产物即状态，不重复处理）
  * 环境变量：LLM_API_KEY / LLM_BASE_URL（OpenAI 兼容）/ LLM_MODEL

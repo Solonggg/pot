@@ -1,0 +1,55 @@
+# Pot 系统架构
+
+## 用途
+
+本文说明当前运行时边界和主要数据流。细节分别进入数据、数据库和做装求解器文档。
+
+## 运行时边界
+
+```mermaid
+flowchart LR
+  R["Renderer\nReact 视图"] -->|"window.pot"| P["Preload\ncontextBridge"]
+  P -->|"类型化 IPC"| M["Main\nElectron 与 I/O"]
+  M --> D["resources/game.db"]
+  M --> U["userData"]
+  M --> N["Trade / 物价 / 补丁数据源"]
+  R --> S["Shared\n类型与纯函数"]
+  M --> S
+  B["Pipeline\n构建期与同步写入"] --> D
+```
+
+- `src/main/`：窗口、网络、文件系统、数据库加载、补丁应用和持久化。
+- `src/preload/index.ts`：只通过 `contextBridge` 暴露 `PotApi`，不放业务逻辑。
+- `src/renderer/src/`：React 视图、状态、组件与样式，不直接访问 Node API。
+- `src/shared/`：IPC 类型、领域类型和纯函数；不能依赖 Electron 或 React。
+- `pipeline/`：构建期数据抓取、归一化和 `game.db` 写入。
+
+IPC 通道与 renderer 可见 API 的唯一类型来源是 `src/shared/ipc.ts`。新增跨进程能力时，先定义共享契约，再接 main 和 preload，禁止散落通道字符串。
+
+## 启动数据流
+
+1. main 注册 IPC 和自定义图标协议，并预热游戏数据。
+2. renderer 调用 `window.pot.gameData()` 获取 `GameData`。
+3. `src/renderer/src/main.tsx` 调用 `initGameData()` 后再动态加载界面，避免模块顶层读取未初始化数据。
+4. 后续数据同步由 `datasync` 域写入新库并切换生效，renderer 通过事件按需刷新。
+
+## 持久化边界
+
+- 游戏内容：`resources/game.db`，由管线写、main 读。
+- 公告缓存、术语和素材清单：仅限数据管线文档列出的 JSON 白名单。
+- 用户数据：Electron `userData` 下的设置、收藏、历史、校准和自定义策略。
+- 游戏补丁：通过 sidecar 构造独立 Pot bundle，不直接覆写官方 bundle 内容。
+
+## 专题设计
+
+- [数据与管线](data-pipeline.md)
+- [数据库设计](database/design.md)
+- [做装求解器](crafting-solver.md)
+
+## 参考
+
+- `src/main/index.ts`
+- `src/preload/index.ts`
+- `src/shared/ipc.ts`
+- `src/renderer/src/main.tsx`
+- `src/shared/gamedb/load.ts`

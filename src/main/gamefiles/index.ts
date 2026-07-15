@@ -178,7 +178,8 @@ async function readFxGemDetails(): Promise<FxGemDetails> {
 }
 
 /**
- * 读 game.db item_base_detail 表（原 item_detail，+item_id FK，slug/cls/grp/icon 原样保留，design.md §9.7
+ * 读 game.db item_base_detail 表（原 item_detail，+item_id FK，slug/cls/grp/icon 原样保留，
+ * doc/archive/designs/20260714-game-db-redesign.md §9.7
  * 修正 4）→ ItemDetails（tt_* JSON 反序列化回 GemTooltip 结构；缺文件/表返回空表）。
  * 与 readFxGemDetails 同缓存/容错策略：首查后模块级缓存，开库或查询失败返回空表不阻塞网格渲染。
  * cls/grp 直接取列；icon 缺省省略；tt_cn/tt_tw 为 NULL 时不设 cn/tw（运行时回退 en）。
@@ -244,7 +245,8 @@ async function readItemDetails(): Promise<ItemDetails> {
 }
 
 /**
- * 读 game.db item_unique_detail 表（原 unique_detail，+item_id FK，grp/base 系列/icon 原样保留，design.md §9.7
+ * 读 game.db item_unique_detail 表（原 unique_detail，+item_id FK，grp/base 系列/icon 原样保留，
+ * doc/archive/designs/20260714-game-db-redesign.md §9.7
  * 修正 4）→ UniqueEntries（供物品页传奇分组网格 + 暗金 tooltip）。
  * 与 readItemDetails 同缓存/容错策略：首查后模块级缓存，开库/查询失败返回空数组。
  */

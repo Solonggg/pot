@@ -241,7 +241,7 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, craftC
   const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)')
   insMeta.run('modifier_version', modifierObj.version ?? '')
   insMeta.run('modifier_built_at', new Date().toISOString())
-  insMeta.run('schema_note', 'v4 物品中心 26 表：item 脊柱(itemId hash) + modifier_stat/modifier_tag(source) + trade_item；详见 pipeline/lib/schema.mjs 与 doc/specs/20260714game.db物品中心重设计')
+  insMeta.run('schema_note', 'v4 物品中心 26 表：item 脊柱(itemId hash) + modifier_stat/modifier_tag(source) + trade_item；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md')
 
   db.exec('COMMIT')
   return stat

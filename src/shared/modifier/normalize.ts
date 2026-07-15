@@ -1,5 +1,5 @@
 /**
- * 词库文本归一化（implementation-plan §2.2 匹配链）
+ * 词库文本归一化
  * 纯函数，零依赖，main / renderer / 单测共用，确保匹配规则唯一不漂移
  * author: wangjie
  */

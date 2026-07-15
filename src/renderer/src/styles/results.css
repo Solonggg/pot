@@ -1,4 +1,4 @@
-/* 搜索结果 tooltip 网格与游戏 tooltip 详情卡（design-spec §5.3 结构契约） */
+/* 搜索结果 tooltip 网格与游戏 tooltip 详情卡（见 doc/standards/ui-design.md） */
 /* 官方式：摘要条 + 完整 ItemCard 逐条网格排列，宽屏并排多列 */
 .results-tooltip { height: 100%; display: flex; flex-direction: column; min-height: 0; padding: 14px 22px 18px; }
 

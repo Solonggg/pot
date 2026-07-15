@@ -1,5 +1,5 @@
 /**
- * PoE2 物品文本解析器（implementation-plan §2.6）：
+ * PoE2 物品文本解析器：
  * 游戏 Ctrl+C 剪贴板文本 → 结构化 ParsedItem
  * 纯函数、零依赖；兼容 Advanced Mod Descriptions（{...} 行）与 roll 范围 n(a-b)
  * author: wangjie

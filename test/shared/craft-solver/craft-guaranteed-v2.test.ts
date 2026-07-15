@@ -1,6 +1,6 @@
 /**
  * golden 用例：把 5 个经典 case 的「决策结构」固化为回归测试（不依赖精确成本）。
- * 对应 doc/specs/做装样例集/candidate-cases.md + 决策模型 v2.1（两轮子agent评审后）。
+ * 早期案例见 doc/archive/requirements/20260630-crafting-candidate-cases.md；当前契约以本测试为准。
  */
 import { describe, expect, it } from 'vitest'
 import {

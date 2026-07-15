@@ -1,4 +1,4 @@
-/* 官方补丁视图（design-spec §5.2 + §9.3 原文/译文 tab） */
+/* 官方补丁视图：主从布局 + 原文/译文 tab，见 doc/standards/ui-design.md */
 /* 双列约定：正文主体在左（1fr），版本列表窄栏在右（360px）。 */
 .patch-layout { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
 .patch-list { overflow: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }

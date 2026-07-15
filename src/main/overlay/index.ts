@@ -1,5 +1,5 @@
 /**
- * Overlay 快捷键查价（implementation-plan §2.6 / D10）：
+ * Overlay 快捷键查价：
  * 全局快捷键 → 模拟 Ctrl+C（零 native：win32 PowerShell SendKeys / darwin 读现有剪贴板）
  * → 解析 → 词库匹配 → 真实查价（共用限流器）→ Overlay 浮层展示
  * author: wangjie

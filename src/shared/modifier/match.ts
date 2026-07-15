@@ -1,5 +1,5 @@
 /**
- * 词缀三语模糊匹配（implementation-plan §2.2 匹配链）：
+ * 词缀三语模糊匹配：
  * 输入归一化 → cn/tw/en 文本前缀+包含匹配 → 按匹配位置与长度排序 → 限 8 条
  * 纯函数，零依赖，renderer 搜索建议与单测共用
  * author: wangjie

@@ -6,7 +6,7 @@ import type { TradeItem } from '@shared/trade'
 import type { HandoffResult } from '@shared/auth'
 import { t } from '../i18n'
 
-/** 购买交接抽屉（保底方案，design-spec 抽屉规格）：复制定位信息 + 聚焦游戏窗口 + 步骤指引 */
+/** 购买交接抽屉：复制定位信息 + 聚焦游戏窗口 + 步骤指引，见 doc/standards/ui-design.md */
 export function PurchaseDrawer({
   lang,
   item,

@@ -1,5 +1,5 @@
 /**
- * 购买交接保底方案（implementation-plan D6）：复制定位信息 + 聚焦游戏窗口
+ * 购买交接：复制定位信息 + 聚焦游戏窗口
  * Windows: PowerShell AppActivate；macOS: osascript（调试用）
  * author: wangjie
  */

@@ -1,4 +1,4 @@
-/* 市场搜索视图：迁移自 prototype v2，规格见 design-spec §5.2。
+/* 市场搜索视图：规格见 doc/standards/ui-design.md。
    跨视图控件基类（.input/.select/.btn/.chip/.icon-btn/.field-row/.range-row/.quick-zero/
    .filter-section/.suggestions/.ornate）已上提 controls.css，本文件仅留市场专属样式。 */
 .market-page { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 14px 22px 18px; }

@@ -5,7 +5,7 @@ import type { DisplayLang } from '../modifier/match'
 import type { FavoriteEntry } from '@shared/favorites'
 import { t } from '../i18n'
 
-/** 我的收藏：物品快照 master-detail，失效标注（design-spec §9.1） */
+/** 我的收藏：物品快照主从视图与失效标注，遵守 doc/standards/ui-design.md */
 export function FavoritesView({
   lang,
   favorites,

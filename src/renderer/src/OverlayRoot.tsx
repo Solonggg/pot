@@ -16,7 +16,7 @@ interface OverlayState {
   error?: TradeError
 }
 
-/** Overlay 查价浮层（design-spec §9.2）：摘要条 + tooltip 结果卡 + 价格梯队 */
+/** Overlay 查价浮层：摘要条 + tooltip 结果卡 + 价格梯队，见 doc/standards/ui-design.md */
 export function OverlayRoot(): JSX.Element {
   const lang = useAppStore((s) => s.lang)
   const [state, setState] = useState<OverlayState>({ phase: 'reading' })

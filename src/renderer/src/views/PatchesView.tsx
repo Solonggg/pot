@@ -3,7 +3,7 @@ import { stripLeadingTitle, type PatchEntry } from '@shared/patches'
 import type { TranslatorTool } from '@shared/auth'
 import { useT } from '../i18n'
 
-/** 官方补丁：master-detail + 原文/译文 tab（design-spec §9.3） */
+/** 官方补丁：主从视图 + 原文/译文 tab，见 doc/standards/ui-design.md */
 export function PatchesView({
   patches,
   refreshing,

@@ -1,6 +1,6 @@
 body.overlay-mode { background: transparent; }
 body.overlay-mode::after { display: none; }
-/* Overlay 浮层（design-spec §9.2）：透明窗口内单卡布局，深底保证游戏画面上可读 */
+/* Overlay 浮层：透明窗口内单卡布局，深底保证游戏画面上可读；见 doc/standards/ui-design.md */
 .overlay-shell { display: flex; flex-direction: column; height: 100vh; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(7, 5, 4, 0.96); box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7); overflow: hidden; }
 .overlay-bar { height: 40px; padding: 0 6px 0 13px; display: flex; align-items: center; gap: 9px; border-bottom: 1px solid var(--gold-line); flex: none; }
 .overlay-item-name { font: 600 14px var(--font-display); letter-spacing: 0.03em; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

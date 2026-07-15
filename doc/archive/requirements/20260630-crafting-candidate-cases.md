@@ -1,9 +1,11 @@
 # 候选 case（草稿 v2 · 经典配方版 · 待你红笔批改）
 
+> 归档状态：未定稿的早期评审输入；当前做装行为以 `test/shared/craft-solver/` 中的真实物品测试为准。
+>
 > 版本基准：**PoE2 0.5.x「Return of the Ancients / Runes of Aldur」**（当前线上 0.5.4）。
 > 修订：v1 误用了 PoE1「每件堆生命」习惯。本版按 0.5 各装备位**实际常做的经典配方**重写，
 > 目标改为灵魂 / 能量护盾 / 技能等级 / 抗性 / 属性 / 移速 等真正会去 roll 的词缀。
-> 来源：① 你的 `crafting-reference.md`（下称参考§x）；② 0.5 社区指南搜索片段（mobalytics / timesaver / poecurrency / u4gm，外部正文抓取失败，仅取片段交叉验证）。
+> 来源：① `doc/research/crafting/mechanics-0.5.md`（下称参考§x）；② 0.5 社区指南搜索片段（mobalytics / timesaver / poecurrency / u4gm，外部正文抓取失败，仅取片段交叉验证）。
 > 置信度：🟢 机制有背书 / 🟡 我的合理推断 / 🔴 我在猜、必须你定。**🔴 集中在成本、精确步序、"错误做法"。**
 
 ---

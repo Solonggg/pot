@@ -33,5 +33,5 @@
 
 - [x] 用真实 Mods/Stats/CSD 只读生成计划，确认产生金色 CSD 规则且目标火伤描述命中。
 - [x] 运行相关 main/gamefiles 测试与 `npm run typecheck`。
-- [x] 更新 `doc/feat/feat_20260705_l10n_fx.md`，记录旧实现无效、修复结构与剩余游戏内截图验收。
+- [x] 更新 `doc/requirements/completed/20260705-localization-effects.md`，记录旧实现无效、修复结构与剩余游戏内截图验收。
 - [x] 检查 `git diff`，确保没有覆盖用户现有数据同步改动。

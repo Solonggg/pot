@@ -1,5 +1,5 @@
 /**
- * 官方 Trade API 动态限流器（implementation-plan §2.1）
+ * 官方 Trade API 动态限流器
  * 规则全部来自响应头，禁止硬编码限流数字；本地滑动窗口 + 服务端 State 校正
  * author: wangjie
  */
@@ -13,7 +13,7 @@ interface Rule {
 
 /** 服务端窗口额外缓冲（秒），吸收时钟偏差 */
 const WINDOW_BUFFER_S = 2
-/** 估算等待超过该值直接拒绝，不排队（implementation-plan §2.1） */
+/** 估算等待超过该值直接拒绝，不排队 */
 export const MAX_WAIT_MS = 1500
 /** 无任何响应头信息前的保守间隔 */
 const COLD_START_INTERVAL_MS = 5000

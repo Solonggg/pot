@@ -1,5 +1,5 @@
 /**
- * 补丁数据操作（implementation-plan §2.3 轨道二）：
+ * 补丁运行时数据操作：
  * 打包数据（resources/patches.json）+ 运行时增量抓新帖（userData 缓存，原文先行）
  * 解析用正则（结构已实测确认；Electron main 避免引入 cheerio→undici→node:sqlite 依赖链）
  * 论坛 HTML 结构变更时与 pipeline/build-patches 两处同改

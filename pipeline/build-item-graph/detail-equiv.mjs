@@ -1,5 +1,6 @@
 /**
- * 里程碑 C 补充核验（design.md §9.7 修正 4）：equiv-check.mjs 只对拍 GameData，未覆盖 detail 视图读侧。
+ * 里程碑 C 补充核验（doc/archive/designs/20260714-game-db-redesign.md §9.7 修正 4）：
+ * equiv-check.mjs 只对拍 GameData，未覆盖 detail 视图读侧。
  * 本脚本对拍 readItemDetails / readUniqueEntries（src/main/gamefiles/index.ts）的重建结果：
  * 旧 = 旧库 resources/game.db + 现行 name_en 软连接读侧；新 = /tmp/game-new.db + item_id 硬连接读侧（修正 4 后 SQL）。
  * 验收：按 slug 分组、cls 值（含通货 7 子类）、grp（含 cultivated 48）逐项 MATCH。

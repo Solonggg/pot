@@ -28,7 +28,7 @@
 - 修改 `src/main/l10n/plan.ts`：提取 Stats/CSD，组合金色与简中转换。
 - 修改 `test/main/l10n/fixtures/build-mods.ts`：支持 stat foreign row 与区间 fixture。
 - 新增/修改 `test/main/l10n/*`：覆盖 RED/GREEN、计划产物与回归。
-- 更新 `doc/feat/feat_20260705_l10n_fx.md`：记录根因与修正后的实现/验收状态。
+- 更新 `doc/requirements/completed/20260705-localization-effects.md`：记录根因与修正后的实现/验收状态。
 
 ## 非目标
 

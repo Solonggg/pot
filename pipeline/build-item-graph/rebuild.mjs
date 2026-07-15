@@ -1,5 +1,6 @@
 /**
- * 里程碑 A · 库内重组参照实现：旧库 26 表 → 新库 26 表（design.md §5 DDL / §10 对齐规则；
+ * 里程碑 A · 库内重组参照实现：旧库 26 表 → 新库 26 表
+ * （doc/archive/designs/20260714-game-db-redesign.md §5 DDL / §10 对齐规则；
  * §9.6 修正 3：trade/通货 4 张查找表保留不物品化，item 脊柱经 item_ref 桥接身份）。
  * 只读 resources/game.db，写 /tmp/game-new.db（每次先删重建，幂等），产出 align-report.json + stdout 摘要。
  * 运行：node pipeline/build-item-graph/rebuild.mjs

@@ -136,7 +136,7 @@ function loadOld(db) {
   return { modifier, craft, craftCurrencies, atlas, meta }
 }
 
-// ============ 新库组装（按 design.md §6 迁移映射尽力重组同形状） ============
+// ============ 新库组装（按 doc/archive/designs/20260714-game-db-redesign.md §6 迁移映射重组同形状） ============
 function loadNew(db) {
   const meta = {}
   for (const r of db.prepare('SELECT key, value FROM meta').all()) meta[s(r.key)] = s(r.value)

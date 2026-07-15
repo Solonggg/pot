@@ -1,8 +1,8 @@
 /**
  * PoE2 tooltip UI 资产切片本地化模块（头框 / 分隔线）。
  *
- * 背景见 doc/feat/feat_20260711_poe_tooltip_fidelity.md 与
- * doc/research/official-item-popup-facts.json：tooltip 100% 还原需要游戏原版
+ * 背景见 doc/requirements/completed/20260711-poe-tooltip-fidelity.md 与
+ * doc/research/evidence/tooltip/official-item-popup-facts.json：tooltip 100% 还原需要游戏原版
  * UI 切片（头框三段、分隔线、宝石标题条），poe2db 再托管了这些原图。
  *
  * 流程：

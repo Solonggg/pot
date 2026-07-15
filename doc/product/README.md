@@ -1,0 +1,33 @@
+# Pot 产品概览
+
+Pot 是面向 Path of Exile 2 玩家的桌面工具箱，使用 Electron、React 和 TypeScript 实现。产品重点是把交易、物品与词缀数据、做装决策和本地游戏工具集中到一个高密度桌面界面中。
+
+## 当前功能域
+
+| 导航域 | 功能 |
+|---|---|
+| 交易 | 市场搜索、实时物价、历史、收藏 |
+| 终局 | 模拟做装、异界策略、正则工具 |
+| 工具 | 词库工作台、汉化补丁、特效屏蔽 |
+| 数据库 | 词缀库、技能、物品、官方补丁 |
+| 全局 | 简中/繁中/英文、联盟选择、设置、Overlay 查价 |
+
+导航与功能入口的当前事实源是 `src/renderer/src/App.tsx` 中的 `NAV_GROUPS` 和 `ViewKey`。
+
+## 产品边界
+
+- 桌面端优先，主窗口最低尺寸由 `src/main/index.ts` 定义为 1120×720。
+- 游戏内容数据随应用分发并集中存入 `resources/game.db`；用户设置和收藏等写入 Electron `userData`。
+- 外部交易功能经 main 进程访问，renderer 不直接持有 Node 能力或网络实现。
+- 游戏内补丁遵守“先恢复基线、合并计划、一次写回”的安全边界，具体见工程规范。
+
+## 历史产品基线
+
+[2026-06-12 MVP 需求](mvp-requirements-20260612.md)记录早期范围和当时的合规判断。它用于追溯，不代表当前功能清单或技术实现。
+
+## 参考
+
+- `src/renderer/src/App.tsx`
+- `src/shared/ipc.ts`
+- `src/main/index.ts`
+- `doc/standards/engineering.md`

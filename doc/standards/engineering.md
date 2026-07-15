@@ -1,65 +1,96 @@
-# 工程规范
+# Pot 工程规范
 
-作者：wangjie
+> 状态：现行。作者：wangjie。技术栈：Electron、React、TypeScript、SQLite。
 
-> pot 目录边界、命令与测试基线、提交纪律、补丁应用架构不变式、调研来源边界。技术栈：Electron（electron-vite）+ React + TypeScript。
+## 目录与进程边界
 
-## 1. 目录结构与进程边界
-
-```
+```text
 src/
-├── main/        # Electron 主进程（Node）
-├── preload/     # index.ts：contextBridge 白名单，类型从 shared 导入
-├── renderer/    # React 视图（views/ + components/ + styles/ + modifier/ + i18n/ + store.ts）
-└── shared/      # 跨进程类型与纯函数（无 Electron/React 依赖）
-pipeline/        # 构建期数据管线（node:sqlite 写 resources/game.db）
-resources/       # game.db + JSON 白名单 + fx-assets + bin/pot-bundle.exe
-test/            # main / preload... 对应 shared/renderer/main/pipeline
-doc/             # standards（现行规范）+ specs（历史档案）+ feat（特性笔记）
+├── main/        Electron 主进程：窗口、网络、文件、数据库和持久化
+├── preload/     contextBridge 白名单
+├── renderer/    React 视图、状态、组件和样式
+└── shared/      跨进程类型与纯函数，不依赖 Electron 或 React
+pipeline/        构建期与同步数据管线
+resources/       game.db、白名单 JSON、图像与 sidecar
+test/            对应 main、preload、renderer、shared 和 pipeline
+doc/             规范、架构、产品、需求、调研与历史归档
 ```
 
-- **IPC 契约唯一来源 `src/shared/ipc.ts`**：通道名集中于 `IPC` 常量对象，禁止散落字符串；请求/响应类型定义在 shared，main 与 preload 共用。
-- `src/main/` 按域分子目录：`trade/`（官方 trade2 API + 限流 + 缓存）、`gamedata/`（game.db 加载 sql.js → 组装 GameData → IPC）、`gamefiles/`（补丁应用编排）、`l10n/`（汉化）、`fx/`（特效）、`prices/`（poe2scout）、`overlay/`、`auth/`、`favorites/`、`atlas/`、`history/`、`patches/`、`regex-presets/`、`settings/`、`icons/`、`game/`。
-- `src/shared/` 纯函数分层不可破：`craft-solver/`（含 `mdp/` 当前求解内核）、`craft-data/`、`craft-model/`、`craft-sim/`、`gamedb/`（game.db 读侧组装）、`modifier/`、`regex-tool/`、`parser/`（物品文本解析）。求解器无 I/O，被 Web Worker 参数链消费。
-- `src/renderer/src/components/poe-tooltip/` 是游戏内 tooltip 100% 还原族（见 ui-design.md §6）。
+硬性边界：
 
-## 2. 命令与测试基线
+- IPC 通道和 renderer 可见 API 的唯一类型来源是 `src/shared/ipc.ts`。
+- preload 只做 `contextBridge` 映射，不承载领域逻辑。
+- renderer 不直接使用 Node、文件系统或数据库驱动。
+- shared 保持纯函数和共享类型，不引入 Electron、React 或运行时 I/O。
+- main 按业务域注册 IPC；通道名禁止以字符串散落在业务文件中。
+
+完整数据流见 `doc/architecture/README.md`。
+
+## 数据边界
+
+- 游戏内容数据写入 `resources/game.db`，管线用 `node:sqlite` 写，main 使用 sql.js 读取。
+- 新增内容表必须同步更新 `pipeline/check-data-consistency.mjs`。
+- JSON 只用于明确白名单中的配置、公告、素材清单和用户数据；不得为绕开 schema 临时增加内容 JSON。
+- `GameData` 的组装入口是 `src/shared/gamedb/load.ts`，类型入口是 `src/shared/gamedb/types.ts`。
+
+数据库和管线细则见 `doc/architecture/data-pipeline.md` 与 `doc/architecture/database/design.md`。
+
+## UI 边界
+
+- 界面改动遵守 `doc/standards/ui-design.md`。
+- 设计变量来自 `styles/tokens.css`，跨页面控件来自 `styles/controls.css` 和 `components/`。
+- 视图 CSS 只负责页面布局和领域表现，不重复定义基础按钮、输入、tab、分段按钮和 chip。
+- UI 改动必须通过截图核验，不能用 DOM 文本或 jsdom 代替视觉验证。
+
+## 游戏补丁不变式
+
+`resources/bin/pot-bundle.exe` 负责 Bundles2 读写。汉化与特效应用必须保持：
+
+1. 应用前恢复到已保存的基线 index。
+2. l10n 与 fx 分别生成计划，合并为一个 `PatchPlan` 后一次写回。
+3. 修改内容进入独立 `Bundles2/Pot/N` bundle，不直接覆写官方 bundle。
+4. 备份按 index hash 存入 `userData/gamefiles-backup/`；恢复后应与备份字节一致。
+5. 检测到游戏更新、文件锁或未知外部补丁时停止危险写入并给出恢复提示。
+6. UI 编辑态与上次实际应用记录分离；任一侧重新应用时按实际记录重算完整计划。
+
+## 调研来源边界
+
+- 官网指 `pathofexile2.com`，交易站指 `pathofexile.com/trade2`，不得混称。
+- 交易、查价和交易筛选以 trade2 为准。
+- 游戏整体视觉、技能、通货和 tooltip 以游戏内截图、官网与 poe2db 交叉核验。
+- `/api/trade2` 属未公开稳定契约，适配层必须保持可替换；合规风险见 `doc/research/platform-and-policy.md`。
+
+## 验证命令
 
 ```bash
-npm run dev            # electron-vite 开发
-npm run typecheck      # tsc 双工程（tsconfig.node.json + tsconfig.web.json），提交前必过
-npm test               # vitest run 全量
-npm run check:data     # game.db 数据健康检查（见 data-pipeline.md §5）
-npm run dist:win       # check:data + build + electron-builder --win + 写 exe 图标
+npm run typecheck      # node 与 web 两套 TypeScript 工程
+npm test               # Vitest 全量测试
+npm run check:data     # game.db schema、行数、外键、覆盖率与 JSON 内容检查
+npm run build          # electron-vite 生产构建
 ```
 
-**既有测试基线**（允许失败，其余必须全绿）：
+视觉改动在完成 build 后使用：
 
-- `test/main/patches/translator.test.ts` 3 例——Windows PATH 分隔符环境差异。
-- `test/main/trade/*.real.test.ts`（`client.real` / `search.real`）——真实官方接口网络波动。
+```bash
+POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron ./out/main/index.js
+```
 
-## 3. 提交纪律
+`POT_SHOT_VIEW=results` 会发起真实 trade2 请求；其他常用视图读取本地数据。真实接口测试受网络和官方限流影响，失败时必须区分环境问题与代码回归，不能直接忽略。
 
-- 每批改动验收通过（typecheck / test / check:data 达基线）后**直接 commit + push main，不询问**。
-- 提交信息 `type(scope): 中文说明`（Conventional Commits）。
-- **不标注 AI 生成**；需作者标注用 `wangjie`。
-- 本机 22 端口被阻断，默认推送失败时用 443：`GIT_SSH_COMMAND="ssh -o Hostname=ssh.github.com -p 443" git push`。
-- 分工：主循环模型负责设计/方案定稿/验收/编排；实际编码与单测派 `Agent(model:'opus')` 子代理，附完整设计与验收标准，完成后主循环独立复核。
+## 变更纪律
 
-## 4. 补丁应用架构不变式（gamefiles / l10n / fx）
+- 只修改需求涉及的文件，不顺手重构相邻模块。
+- 修复缺陷时保留能复现问题的测试；重构前后保持外部行为和既有断言一致。
+- 数据 schema、IPC 和公共类型变更必须同时更新读写两端、测试与现行架构文档。
+- 文档移动或删除后全仓搜索旧路径，保证没有悬空引用。
+- 作者标注统一使用 `wangjie`。
 
-自研 Rust sidecar `resources/bin/pot-bundle.exe`（vendored ooz 静态编译，JSON CLI 契约 list/extract/apply）操作 Bundles2 自建包 + 改写 `_.index.bin`，**官方文件零改动**。不变式：
+## 参考
 
-1. **先还原基线再写**：应用前先还原到备份 index，双 plan（l10n + fx）合并为一个 PatchPlan 一次写回，避免 index 反复重写互相覆盖。
-2. **sidecar 隔离**：所有改动文件打进单一 `Bundles2/Pot/N` 子目录 bundle，与外来补丁（Tiny.*/LibGGPK3/）隔离；原始 `_.index.bin` 备份到 `userData/gamefiles-backup/<indexHash>/`；还原 = 写回备份 index + 删 Pot bundle（字节级等于备份）。
-3. **备份 / 游戏更新检测**：应用前校验游戏进程未运行（文件锁）、index hash 与上次一致（不一致=游戏更新，提示重打）、检测外来补丁时提示先 Steam 校验获干净基线（不强制）。
-4. **应用按域拆分**：本页只提交本页开关，另一侧由 main 沿用上次实际应用记录 `appliedL10n` / `appliedFx` / `appliedFxSkills`（`src/shared/auth.ts` AppSettings，与 UI 编辑态字段分离）。任一侧"应用"都重算全量 plan。
-5. 汉化 T1 金色落 per-mod 粒度（Mods.datc64）；价格注入只能启动前（文件锁）；透雾/小地图信息优势补丁不做。
-
-## 5. 调研来源边界
-
-- **官网** = pathofexile2.com；**交易站** = pathofexile.com/trade2，二者不可混称。
-- 交易/查价功能查 trade2；装备 tooltip 样式可查 trade2。
-- 技能/通货/整体视觉以官网、游戏内截图与 **poe2db** 为准（poe2db 再托管游戏原版 UI 资产，等价官方资产；官网受保护 PNG 仅作像素级视觉仲裁，不做运行时资产）。
-- `/api/trade2` 属未文档化接口（灰色区），适配层隔离可替换；正式发布前的政策与版权风险见 `doc/research.md`。
-</content>
+- `src/shared/ipc.ts`
+- `src/preload/index.ts`
+- `src/main/index.ts`
+- `src/shared/gamedb/load.ts`
+- `pipeline/check-data-consistency.mjs`
+- `doc/architecture/README.md`
+- `doc/standards/ui-design.md`

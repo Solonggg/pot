@@ -70,7 +70,7 @@
 - 宝石描述段 = Fontin Regular 斜体；
 - Fontin 系 exljbris 免费授权（项目已内嵌 Regular/Bold/Italic），补 **Fontin-SmallCaps.ttf** 即可；CJK 回退沿用 Noto Serif SC（游戏简中同为宋体系衬线）。
 
-### 1.5 几何与对齐规范（2026-07-11 官网 live DOM + 官方样式块实证修订，见 doc/research/official-item-popup-facts.json）
+### 1.5 几何与对齐规范（2026-07-11 官网 live DOM + 官方样式块实证修订，见 `doc/research/evidence/tooltip/official-item-popup-facts.json`）
 
 - 容器：背景 `rgba(0,0,0,0.95)`（官网实测）；宽度自适应内容（官网展示页 ~618px），本项目取 440px 基准；
 - 头框：**单行 34px / 双行 54px**；单行 padding 0 30px、双行 padding 0 45px；名字行 19px / line-height 22px（单行头 line-height 24px）；双行首行 padding-top 5px、末行 padding-bottom 5px；双行头两端切片显示宽 46px（`top left/46px auto`）；**头部文字居中**；

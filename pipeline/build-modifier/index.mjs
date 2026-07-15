@@ -1,6 +1,6 @@
 /**
  * 词库构建管线：官方 trade2 数据(en + zh-TW) → 合并 → OpenCC 简中 → resources/game.db（词库域）
- * 产物随应用版本打包分发，用户侧零重复处理（implementation-plan D1/D3）。
+ * 产物随应用版本打包分发，用户侧零重复处理。
  * 抓取（五端点）与「原始 JSON → modifierJson」变换抽入 ../lib/modifier-fetch.mjs 与 ../lib/modifier-transform.mjs，
  * 与运行时应用内同步（datasync modifier 域）共用同一实现；本入口另附 poe2db 三语词典增强（运行时不含）。
  * 用法：

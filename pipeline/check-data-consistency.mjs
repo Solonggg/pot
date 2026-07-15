@@ -1,5 +1,6 @@
 /**
- * game.db 健康检查（物品中心新 26 表 schema · design.md §5/§9.7）——替代旧双副本 MD5 校验。
+ * game.db 健康检查（物品中心 26 表 schema · 现行设计 doc/architecture/database/design.md；
+ * 迁移依据 doc/archive/designs/20260714-game-db-redesign.md §5/§9.7）——替代旧双副本 MD5 校验。
  * 表清单/结构以 pipeline/build-item-graph/rebuild.mjs 的硬验收项为蓝本（里程碑 C 读侧切换随迁）。
  * 校验项：
  *   1. 26 张表存在且行数 > 0；modifier_stat=4959 精确对账；各 in_* 列求和对齐组行数（合计 8054）；
@@ -160,7 +161,7 @@ if (existing.has('item_gem_detail')) {
   else fail(`item_gem_detail 元技能宝石行数 ${met} 低于阈值 ${META_MIN}`)
 }
 
-// 4.3 item_base_detail.grp 值域校验（物品域 UI 大类分组，design.md §9.7 修正 4 原样保留）：非空且 ∈ 九个 group。
+// 4.3 item_base_detail.grp 值域校验（归档设计 §9.7 修正 4 原样保留）：非空且 ∈ 九个 group。
 const ITEM_GROUPS = ['weapon', 'offhand', 'armour', 'jewellery', 'flask', 'jewel', 'currency', 'map', 'other']
 if (existing.has('item_base_detail')) {
   const inList = ITEM_GROUPS.map((g) => `'${g}'`).join(',')
@@ -171,7 +172,7 @@ if (existing.has('item_base_detail')) {
   else fail(`item_base_detail.grp 非法值 ${bad} 行（应 ∈ ${ITEM_GROUPS.join('/')} 且非空）`)
 }
 
-// 4.4 item_base_detail 通货详情单源统一校验（design.md §9.7 修正 4，同 gamefiles 读侧 JOIN 语义）：
+// 4.4 item_base_detail 通货详情单源统一校验（归档设计 §9.7 修正 4，同 gamefiles 读侧 JOIN 语义）：
 //   - slug 列非空（React key/Map 键）；
 //   - tt_en 允许 NULL（通货单源/跨域重名行置空走单源），但置空行必须能按「本物品若自身即 currency 则直连，
 //     否则按 name_en 找同名 currency 物品」在 item_currency_detail 命中（断链数 = 0，否则读侧仍无详情）；
@@ -209,7 +210,7 @@ if (existing.has('item_base_detail') && existing.has('item_currency_detail')) {
   fail('item_base_detail 存在但 item_currency_detail 缺失，无法校验通货单源 JOIN')
 }
 
-// 4.5 item_unique_detail.grp 值域 + 图标覆盖（design.md §9.7 修正 4 原样保留）：
+// 4.5 item_unique_detail.grp 值域 + 图标覆盖（归档设计 §9.7 修正 4 原样保留）：
 //   - grp 非空且 ∈ {weapon,armour,other,cultivated}，且四值齐全（栽培分组必须落库）；
 //   - icon 覆盖率 ≥ 95%。
 const UNIQUE_GRPS = ['weapon', 'armour', 'other', 'cultivated']

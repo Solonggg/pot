@@ -1,169 +1,193 @@
-# UI 设计规范
+# Pot UI 设计规范
 
-作者：wangjie
+> 状态：现行。作者：wangjie。适用范围：主窗口、Overlay 和后续新增视图。
 
-> pot 前端现行视觉与交互规范。续接开发的界面改动以本文为准；取值一律以 `src/renderer/src/styles/tokens.css` 与各视图 CSS 实况为准，本文若与代码冲突以代码为准并回来订正。
+本文定义界面改动必须保持的视觉语言、布局、组件语义和验收标准。运行时取值的唯一事实源是 `src/renderer/src/styles/tokens.css`；本文与代码冲突时，以代码和视觉验证结果为准，并同步修正文档。
 
-## 1. 设计原则
+## 设计原则
 
-1. 参照物是 PoE2 游戏 UI，不是金融终端：暖黑基底、金属边框、衬线标题、tooltip 黑卡彩字。视觉决策先问"游戏玩家是否秒懂"。
-2. 氛围不牺牲密度：暗黑奇幻是皮肤，信息密度是骨架，装饰不得降低单屏信息量。
-3. 稀有度色、货币图标、tooltip 结构是玩家肌肉记忆，不柔化、不再设计。
-4. 去 AI 味：演示/版本/视口等元信息不进 UI；中点 `·` 每行最多 1 个；禁装饰性编号；不向用户解释实现细节。
+- **PoE2 语境**：暖黑基底、金属金、衬线字和游戏 tooltip 结构服务于玩家认知，不套通用 SaaS 皮肤。
+- **信息密度优先**：暗黑奇幻是视觉语言，不以大留白、巨型标题或装饰动画牺牲单屏信息量。
+- **语义一致**：同一种操作使用同一个组件；新页面先组合现有 tokens、控件和布局，不复制一套局部样式。
+- **玩家肌肉记忆优先**：稀有度色、通货图标、物品 tooltip 结构不重新解释或柔化。
+- **状态完整**：交互控件必须覆盖与其行为相关的 hover、active、focus-visible、disabled、loading、empty 和 error 状态。
 
-## 2. 金色纪律（硬性）
+## 视觉可信来源
 
-UI 文字颜色一律取 tokens.css 金色系 / 文字系（已对齐官网 pathofexile2.com Ancients 页提取值），**不引入饱和红绿蓝**。例外仅两处：
-
-- **稀有度四色**（游戏肌肉记忆）：`--rarity-normal #c8c8c8`、`--rarity-magic #8888ff`、`--rarity-rare #ffff77`、`--rarity-unique #af6025`。
-- **poe-tooltip 还原区**：`poe-tooltip.css`（含旧 `gem-tooltip.css` 先例）为游戏内观感 100% 还原区，域内豁免金色纪律，允许游戏原色（见 §6）。
-
-### 2.1 色彩 Token（tokens.css `:root` 现值）
-
-基底：`--bg-deep #0a0806`、`--bg #100d09`、`--surface #17130d`、`--surface-2 #1d1810`、`--surface-hover #241e14`、`--tooltip-bg rgba(9,7,5,.94)`。
-
-金属金：`--gold #ac9563`（主金/角饰/选中光条）、`--gold-bright #ffe08a`（激活/hover 高亮）、`--gold-dim #815f2d`（次级装饰/hover 边框）、`--gold-line #4a3c22`（金线边框）、`--border #332b1c`、`--border-soft #241f14`、`--gold-gradient linear-gradient(180deg,#bcb641,#fff4b4 72%,#fff9d7)`（标题/激活态文字 `background-clip:text`）、`--gold-glow #b9ad85`（激活 `text-shadow`）。
-
-文字：`--fg #f1e4c2`（主文字/羊皮纸）、`--fg-2 #b9ad85`（次级；**操作性标签必读文本必须用此级**）、`--muted #67655c`（仅提示性 hint/计数/meta，禁用于必读标签）、`--faint #4c4739`（占位符/装饰角标）。
-
-功能色：`--success #6fa877`、`--warn #c08a3e`、`--danger #a8423c`。领域色：`--mod-blue #8888ff`（explicit 词缀）。
-
-### 2.2 质感配方（tokens.css / shell.css 现行）
-
-- 背景：顶部金辉光 + 右下暗红双径向渐变叠 `--bg-deep`（tokens.css `body`）。
-- 噪点层：`body:not(.no-grain)::after`，SVG `feTurbulence` data-uri，`position:fixed; pointer-events:none; opacity:.35`，矩阵 alpha `.04`；Overlay 窗口挂 `body.no-grain` 禁用（游戏内 GPU 敏感）。
-- 焦点环：`box-shadow:0 0 0 2px rgba(172,149,99,.5)`，全部可交互元素 `focus-visible` 必须可见（tokens.css 已全局声明）。
-- 动效纪律：仅 `transform/opacity/background-color/border-color` 过渡，≤200ms；无无限循环动画、无视差；`prefers-reduced-motion:reduce` 下全部过渡禁用（tokens.css 尾部 media query）。
-
-## 3. 字体栈（tokens.css `@font-face` + 变量）
-
-| 变量 | 栈 | 用途 |
+| 优先级 | 来源 | 用途 |
 |---|---|---|
-| `--font-display` | `Cinzel, "Noto Serif SC Variable", Palatino, …, serif` | 视图/面板标题、物品名、分区标题、侧栏分组与导航项 |
-| `--font-body` | `Fontin, "Noto Serif SC Variable", Songti SC, …, serif` | 正文、表单、按钮（对齐官网 Fontin 正文） |
-| `--font-smallcaps` | `FontinSmallCaps, "Noto Serif SC Variable", …, serif` | **仅 poe-tooltip 名称行/词缀行**（游戏内 tooltip 小型大写字形） |
-| `--font-mono` | `"Cascadia Mono", "SFMono-Regular", Consolas, monospace` | 价格数字、stat ID、路径/ID、版本号 |
+| 1 | 游戏内截图与原始 UI 资产 | tooltip、稀有度、物品和通货表现 |
+| 2 | `pathofexile2.com` | 官网整体视觉和技能树控件事实 |
+| 3 | `pathofexile.com/trade2` | 交易与装备 tooltip 交互参考 |
+| 4 | poe2db | 游戏数据、三语内容和原始资产镜像 |
 
-内嵌字体文件在 `src/renderer/src/assets/fonts/`：`cinzel-latin.woff2`（OFL）、`Fontin-{Regular,Bold,Italic}-Hinted.ttf`（exljbris）、`fontin-smallcaps-webfont.woff`（exljbris）。拉丁字形由 Cinzel/Fontin 承接，CJK 统一由内嵌 Noto Serif SC Variable 兜底（摆脱 SimSun/雅黑渲染差异），系统衬线作最终回退。
+官网和交易站是两个不同来源，不得混称。原始调研证据在 `doc/research/evidence/`。
 
-排版纪律：中文不用 `text-transform:uppercase` 与大 `letter-spacing`；标题字距 `.03em–.08em` 只用于衬线标题。
+## Design Tokens
 
-## 4. 应用骨架与导航（App.tsx / shell.css）
+功能代码和视图 CSS 应引用语义变量，禁止另起一套主题变量。只有无法复用且具有明确新语义的值，才可以进入 `tokens.css`。
 
-- 骨架：左侧栏 + 主区；标题栏含品牌区（`PotLogoMark`）+ 联盟选择 + 弹性拖拽空白 + 三语切换 + 窗口控制（`-webkit-app-region:drag`，交互控件 no-drag）。全局栏与视图头已于 2026-07-05 移除，纵向空间让给内容。
-- 显示语言三语：简中 `cn` / 繁中 `tw` / English `en`（`LANGS` 登记，新增语言在此加一项 + 对应 locale 文件）。
-- **导航分组**（App.tsx `NAV_GROUPS`，组标题 i18n `nav.group.*`；设置在底部独立区不入分组）：
+### 颜色
 
-| 组 `group` | 视图 `ViewKey` |
+| 语义 | Token | 当前值 |
+|---|---|---|
+| 页面最深背景 | `--bg-deep` | `#0a0806` |
+| 页面背景 | `--bg` | `#100d09` |
+| 一级表面 | `--surface` | `#17130d` |
+| 二级表面 | `--surface-2` | `#1d1810` |
+| 悬停表面 | `--surface-hover` | `#241e14` |
+| 主金色 | `--gold` | `#ac9563` |
+| 高亮金色 | `--gold-bright` | `#ffe08a` |
+| 弱化金色 | `--gold-dim` | `#815f2d` |
+| 金色边线 | `--gold-line` | `#4a3c22` |
+| 默认边框 | `--border` | `#332b1c` |
+| 主文字 | `--fg` | `#f1e4c2` |
+| 次级文字 | `--fg-2` | `#b9ad85` |
+| 提示文字 | `--muted` | `#8a847a` |
+| 最弱文字 | `--faint` | `#767065` |
+| 成功、警告、危险 | `--success` / `--warn` / `--danger` | `#6fa877` / `#c08a3e` / `#a8423c` |
+
+颜色纪律：
+
+- 普通界面文字、边框和选中态只使用上述暖黑、文字和金色体系，不新增饱和红绿蓝作为装饰色。
+- `--success`、`--warn`、`--danger` 只表达状态，不承担品牌强调。
+- 稀有度色是领域语义：`--rarity-normal`、`--rarity-magic`、`--rarity-rare`、`--rarity-unique`，禁止挪作普通 UI 配色。
+- `components/poe-tooltip/poe-tooltip.css` 是游戏还原域，可使用 `--poe-*` 原色，不受普通界面金色纪律限制。
+
+### 字体
+
+| Token | 用途 |
 |---|---|
-| `trade` 交易 | market 市场 / prices 物价 / history 历史 / favorites 收藏 |
-| `endgame` 终局 | craftsim 模拟做装 / atlas 异界策略 / regex 正则工具 |
-| `tools` 工具 | modifier 词库工作台 / l10n 汉化补丁 / fx 特效屏蔽 |
-| `database` 数据库 | mods 词缀库 / skills 技能 / items 物品 / patches 官方补丁 |
+| `--font-display` | 页面分区、面板标题、导航和物品名称 |
+| `--font-body` | 正文、按钮和表单 |
+| `--font-smallcaps` | 仅用于 poe-tooltip 名称行和词缀行 |
+| `--font-mono` | 价格、ID、路径、版本号和对齐数字 |
 
-导航图标为内联 SVG（`NAV_ICONS`），统一 `stroke="currentColor"`。
+拉丁字形使用项目内嵌的 Cinzel、Fontin 与 Fontin SmallCaps，中文由 Noto Serif SC Variable 兜底。中文正文不得使用 `text-transform: uppercase`；大字距仅用于短标题和导航标签。
 
-## 5. 双列布局纪律（硬性）
+### 控件尺寸
 
-主内容在左（`minmax(0,1fr)`）、控制/列表窄栏在右（固定档），统一**左宽右窄**。参考 `.fx-layout`（gamefiles.css）与 patch/atlas 各视图布局。表单折叠区用原生 `<details>`：收起箭头朝下、展开时 border 变金线、背景 `--surface-2`、summary 右侧 `section-tag` 仅在有已选值时显示金 mono 摘要。
+| Token | 语义 |
+|---|---|
+| `--radius-ctl: 3px` | 输入、按钮、tab 和面板控件圆角 |
+| `--radius-pill: 12px` | chip 圆角 |
+| `--control-h: 28px` | 输入框和图标按钮基础高度 |
+| `--seg-h: 26px` | 一级分类分段按钮高度 |
+| `--fs-ctl: 13px` | 控件正文 |
+| `--fs-chip: 11px` | 二级标签 |
 
-## 6. poe-tooltip 家族（游戏内 tooltip 100% 还原）
+新增间距优先复用相邻同类组件的现行尺寸。项目尚未建立完整 spacing token，不要仅为一次页面改动扩充抽象；当同一新间距在三个以上独立场景稳定复用时，再提升为全局 token。
 
-组件位于 `src/renderer/src/components/poe-tooltip/`，样式 `poe-tooltip.css`（金色纪律豁免区，全部游戏原色落 `--poe-*` token）。
+## 应用骨架
 
-### 6.1 组件与 variant
+当前产品是桌面端，不以移动端断点为目标：
 
-- `PoeTooltipSurface.tsx` / `PoeTooltipFrame.tsx`：440px 黑底容器 + variant 头框（三段切片，左右 `no-repeat` + 中段 `repeat-x`）+ variant 分隔线。
-- `PoeVariant = 'normal' | 'magic' | 'rare' | 'unique' | 'gem' | 'currency'`：决定头框切片组、分隔线图、名字颜色。
-- 头框 `HeadKind = 'gem' | 'single' | 'double'`：单行 34px / 双行 54px；双行按是否有基底行选择资产。
-- `GemTooltip.tsx`（宝石）、`LineSegs.tsx`（行/段渲染）、`usePopupPosition.ts`（悬浮定位）、`uiManifest.ts`（UI 切片清单加载）。
+- 主窗口最低尺寸 1120×720，默认 1440×900。
+- `shell.css` 定义 198px 侧栏、42px 标题栏和主内容滚动区。
+- 标题栏依次放置品牌、联盟、拖拽空白、语言切换和窗口按钮。
+- 主导航按交易、终局、工具、数据库分组；设置固定在侧栏底部。
+- `.view` 是页面滚动边界，页面内部不得再让整个窗口出现第二套主滚动条。
 
-### 6.2 行模型 Line / Seg 与 CSS 类对照（`src/shared/gamefiles.ts`）
+新增全局功能入口先判断是否属于已有导航域；不要为了单一功能新增一级导航组。
 
-`Line.k`（行语义，决定配色/对齐）：`prop`（属性，宝石左对齐 `#6e9a97`；装备/通货居中 `#7f7f7f`）/ `req`（需求）/ `sep`（分隔线）/ `desc`（描述，斜体 `#baad85`）/ `title`（分段标题）/ `mod`（词缀数值）/ `qhead`（品质标题）/ `hint`（提示）；暗金另增 `implicit` / `explicit` / `enchant` / `corrupted` / `flavour`。
+## 页面布局
 
-`Seg`（行内片段，`LineSegs` 逐段渲染，可并存）：
+页面优先复用以下模式：
 
-| 字段 | 语义 | CSS 类 |
+| 模式 | 用途 | 规则 |
 |---|---|---|
-| `t` | 文本 | — |
-| `hl:1` | 高亮段（数值白 `#ffffff` 等，配色随行类型） | `.hl` |
-| `u:1` | 关键词段（下划线，颜色随文字） | `.u` |
-| `v:'aug'\|'fire'\|'cold'\|'lightning'\|'chaos'` | 属性值逐值着色（被强化蓝 / 元素伤害四色） | `.v-<value>` |
+| 单列工具页 | 设置、简单列表 | 页面统一内边距，内容区自身滚动 |
+| 主从视图 | 搜索结果、收藏、补丁 | 左侧主列表或内容，右侧详情；选中状态必须清晰 |
+| 双列工作区 | 做装、汉化、特效 | 左宽右窄；主内容 `minmax(0, 1fr)`，控制栏固定档 |
+| 工具栏 + 内容 | 物品、技能、词缀、物价 | 工具栏可换行，内容区承担剩余高度 |
+| Drawer / Popover | 购买交接、选择和建议 | 不遮挡关闭入口，焦点与 Esc 行为明确 |
 
-对齐总则：装备/通货 tooltip 头部与全部内容行居中；宝石 tooltip property/requirements/标签行左对齐、desc/词缀/品质/hint 居中。颜色规范全表见 `doc/feat/feat_20260711_poe_tooltip_fidelity.md` §1.3，几何/对齐事实源见 `doc/research/official-item-popup-facts.json`。
+双列页面统一左宽右窄。视图专属 CSS 只负责布局组合和领域表现，不重新定义 `.btn`、`.input`、`.tabs`、`.seg-btn`、`.chip` 等基础控件。
 
-### 6.3 UI 切片素材（poe2db CDN → 本地）
+## 组件层级
 
-头框/分隔线切片为游戏原版 UI 资产，经 `pipeline/build-fx-skills`（复用缓存 + Referer 绕防盗链）一次拉取入库，运行时经 `pot-icon://r/` 协议加载，零外网请求。
+### 基础控件
 
-- 分目录存储：`resources/fx-assets/skill-icons/`（技能图标）、`hover-art/`（宝石悬浮艺术图）、`ui/`（头框/分隔线切片 + `manifest.json`）。JSON 引用值带分类前缀（如 `skill-icons/toxicgrenade.webp`）。
-- `ui/manifest.json`：逻辑名 → 裸文件名映射，`uiManifest.ts` 模块级缓存；缺素材时 header 无背景但布局不塌。
+事实源是 `styles/controls.css` 和 `components/`：
 
-## 7. 组件惯例
+- `.input`、`.select`、`Select.tsx`
+- `.btn` 及 `.primary`、`.ghost`、`.small`、`.sm`
+- `.icon-btn`
+- `.tabs`、`.seg-btn`、`.chip`
+- `.field-row`、`.range-row`、`.filter-section`
+- `Pager.tsx`
 
-- **Select**（`components/Select.tsx` + tokens.css `.ui-select*`）：自绘下拉与原生 `<select>` 同貌（金色雪佛龙 caret、暗色弹层、`.suggestions` 同视觉）。原生 `select` 全局统一金色箭头，各视图只用 `background-color` 微调底色（`background` 简写会冲掉箭头图）。
-- **settings-card / toggle-row**：设置卡与开关行沿用既有 token 与质感配方（见 settings.css / gamefiles.css）。
-- 词缀输入建议浮层固定双行：显示语言主行 + 英文原文 mono 副行——核实词条的安全网，不可省。
-- 稀有度着色、货币图标、tooltip 结构在结果卡/收藏/Overlay 一致复用。
+禁止在视图 CSS 中复制同类控件。确需扩展时，先判断是基础组件的新语义，还是仅当前页面的布局钩子。
 
-### 7.1 poe2-ui 官网控件套件（`styles/poe2-ui.css`）
+### 导航和过滤层级
 
-官网 pathofexile2.com skilltree 面板的按钮/下拉/输入框素材，经 `pipeline/fetch-ui-assets`
-（一次性抓取，`npm run pipeline:ui-assets`）落 `resources/fx-assets/ui-kit/` + `manifest.json`，
-运行时经 `pot-icon://r/ui-kit/<file>.webp` 协议加载（该子目录已入 pot-icon `ASSET_DIRS` 白名单，
-独立于 tooltip 的 `ui/` 目录，互不 prune）。CSS 直接写协议字面量 `url('pot-icon://r/ui-kit/...')`。
+| 层级 | 组件 | 示例 |
+|---|---|---|
+| 页面级分区 | `.tabs` | 原文/译文、词库分区、补丁 tab |
+| 一级分类 | `.seg-btn` | 物品大类、技能分类、物价类型 |
+| 二级条件或可删标签 | `.chip` | 子分类、属性、基底和已选条件 |
 
-- **`.poe2-btn`**：general-button 三态九宫格（`border-image` slice `6 12 fill` / width `6px 12px` /
-  outset `4px 8px 5px`），文字 `--gold-bright`（hover→`--fg`、active→`#6f604a`），`--font-display`。
-  官方按钮字体 Optimus Princeps Semibold pot 无内置，统一用 Cinzel（`--font-display`）**近似**。
-- **`.poe2-select`**：套在 `components/Select.tsx` 的 `.ui-select` 外（`<Select className="poe2-select">`）。
-  触发器 select-bg 皮肤高 3rem 透明无边框；菜单黑底 + `#6f604a` 边；选项 hover/选中 金字 + 上下金边 +
-  select-box-selected 花饰底 + 左侧 select-box-trim 花（`::before`）。
-- **`.poe2-input`**：input-bg 九宫格（slice `8 14 fill`），focus 换 input-bg-focus 图。
+同页出现时必须保持 `.tabs` > `.seg-btn` > `.chip` 的视觉层级，不能让子级比父级更大或更醒目。
 
-**缩放约定**：控件尺寸一律 rem，根字号即整体缩放锚点；九宫格 `border-image` 天然支持任意缩放。
+### 领域组件
 
-**使用范围（当前无页引用，2026-07-12 决策）**：官网皮肤先经全局基类换肤被否决回滚，后又经
-用户实测**否决**全局官方化方向——各视图回归 app 组件风格。故该套件当前全仓无页面引用。
+- `PoeTooltipSurface` / `PoeTooltipFrame`：物品、宝石和通货 tooltip 外壳。
+- `ItemCard`：交易结果、收藏和 Overlay 共用的物品详情。
+- `GamePatchStatusCard` / `GamePatchActions`：汉化与特效页的补丁状态和操作。
+- `PurchaseDrawer`：购买交接流程。
 
-因此 `poe2-btn`/`poe2-select`/`poe2-select-label`/`poe2-input` 全仓已无任何页面引用；`poe2-ui.css`
-文件**予以保留**（仍在 `bootstrap.tsx` 全局 import，仅规则空转，`resources/fx-assets/ui-kit/` 素材与
-`pipeline/fetch-ui-assets` 亦保留），备后续游戏还原区复用；其他视图欲重新引入须先实拍评审。
+领域组件可以使用领域色和特殊结构，但不得反向改变全局控件语义。
 
-### 7.2 搜索 / 过滤工具条（`styles/controls.css` 全局控件层）
+### 暂停使用的官网控件皮肤
 
-**动机（2026-07-12 用户反馈）**：10 个视图的过滤条曾分裂为 8 种流派——同类过滤逻辑每页一种风格，反复返工。
-遂抽全局控件层 `controls.css`（import 序在 `tokens.css` 之后、各视图样式之前，落 `App.tsx` 首条样式 import），
-把跨视图基类原样上提并改用尺寸 token。**新增控件先来这里查，禁止在各视图 CSS 里再造同类样式。**
+`styles/poe2-ui.css` 和 `resources/fx-assets/ui-kit/` 是保留的实验素材，目前没有页面应默认使用 `.poe2-btn`、`.poe2-select` 或 `.poe2-input`。重新引入前必须基于实际页面截图单独评审，不能全局换肤。
 
-**尺寸 token（tokens.css `:root`）**：`--radius-ctl 3px`（输入框/按钮/分段按钮/tab 圆角）、
-`--radius-pill 12px`（chip 胶囊圆角）、`--control-h 28px`（输入框等控件最小高度）、
-`--seg-h 26px`（一级分段按钮高度，克制小于输入框）、`--fs-ctl 13px`（控件文字）、
-`--fs-chip 11px`（chip 文字，一级 seg-btn 用 12px）。控件层视觉参数一律引 token，不再散落硬编码。
+## 交互与内容状态
 
-**层级原则（硬性，2026-07-12 二次裁决）**：
+- 可点击元素必须有 hover 和按下反馈；键盘操作必须有 `focus-visible`。
+- disabled 同时禁止操作并降低视觉权重，不能只改颜色。
+- 异步主操作显示进行中状态并防止重复提交；错误信息放在操作上下文附近。
+- 列表和数据面板必须区分加载、空数据、筛选无结果和请求失败。
+- 删除、覆盖和应用游戏补丁等高风险动作必须明确结果与恢复路径。
+- 图标使用现有 SVG 或资源图标，不使用表情符号代替功能图标。
+- 文案面向玩家，不展示实现模型、内部版本或调试信息。
 
-- 同页过滤控件必须有清晰视觉层级——**主分类的视觉权重必须大于其下的细分/条件**；任何"子级比父级大"都是错的（本轮返工起因：上一轮把二级条件也升成大号分段按钮，层级颠倒被否决）。
-- **同类语义全 app 用同一控件**（同一种过滤逻辑不得每页一种风格）。
-- **密度与比例要和谐**：一级、二级、三级控件之间的大小对比要成体系，同页并置时观感平衡。
+## 动效与可访问性
 
-**默认范式（从上述原则推导的推荐选型；可依据 UI/UX 审美判断偏离，偏离时须在评审里说明理由）**：
+- 动效只用于状态变化，通常在 120–200ms 内；避免无限循环、视差和大面积位移动画。
+- `prefers-reduced-motion: reduce` 下关闭非必要过渡。
+- 主文字、操作标签和焦点环必须在当前表面上清晰可见；`--faint` 只用于非关键元信息。
+- 图标按钮必须提供 `aria-label`；tab、选择和可切换按钮使用正确的 `role`、`aria-selected` 或 `aria-pressed`。
+- 简中、繁中和英文都要验证截断、换行和控件宽度，不能只按中文长度设计。
 
-| 层级 | 默认控件 | 典型场景 | 激活写法 |
-|---|---|---|---|
-| 页面级分区导航（切换整页内容） | **`.tabs` / `.tabs button`**（下划线） | 版本原文/译文、词库分类页、异界八机制、补丁 tab | 子 `button.active`（下划线 + 金字 + glow） |
-| 一级分类（页面主分类切换，单选） | **`.seg-btn`（可套 `.seg-group`）** 紧凑分段按钮（`--seg-h 26px`） | 物品库大组、技能库分类、物价通货/暗金物品 | `[aria-pressed='true']` 或 `.active`（金边金字 + 亮渐变） |
-| 二级分类（一级之下的细分/条件，单选或多选皆可）+ 可删标签 | **`.chip`（`.chip-list`）** 小标签（明显小于一级按钮） | 物品子分类、技能属性、物价分类条、词缀库基底、特效技能筛选、可删过滤标签 | `[aria-pressed='true']` 或 `.active`（金字金边，激活态已上提基类） |
+## 新功能执行流程
 
-> 选型由 UI/UX 判断从层级原则推导，规范存在的目的是防止"每页一种风格"，**不是取代设计判断**。上表是默认起点，不是死条文；一级 > 二级的层级关系与"同类同控件"才是不可违背的硬性要求。
+1. 从现有页面模式中选择布局，不先创建新视觉语言。
+2. 从 `tokens.css`、`controls.css` 和 `components/` 组合界面。
+3. 页面特殊样式留在视图 CSS；只有稳定复用的语义才上提全局。
+4. 补齐交互、加载、空、错误和禁用状态。
+5. 运行类型检查和相关测试，再用 `POT_SHOT` 在目标视图截图核验。
 
-- **搜索框统一用 `.input`**，标准宽 **240px**（物品/技能用 `{view}-search` 宽度类，物价用内联 `style`）；
-  原本 flex 撑满的（如特效页 `.fx-skill-toolbar .input`）保持 flex，不强改。
-- 其它基类：`.btn`（含 `.primary/.ghost/.small/.sm`）、`.select`、`.icon-btn`、`.field-row/.range-row/.quick-zero`、
-  `.filter-section`（`<details>` 手风琴）、`.suggestions/.suggestion`、`.ornate` 角饰面板——全部在 `controls.css`。
-- **组合类保留视图专属布局/钩子**：如词缀库基底按钮 `chip craft-base-btn`（chip 管观感，craft-base-btn 管分组/测试定位；二级降级后仍用 `.active` 作测试钩子）、
-  词库/补丁/异界 tab 用 `tabs {view}-tabs`（tabs 管观感，视图类管间距/换行/计数）。
-- **金色纪律不破**：选中态一律金色系（`--gold`/`--gold-bright` + 暗金渐变），不引入饱和红绿蓝。
-- 可删标签度量对齐 chip（圆角 `--radius-pill`、字号 `--fs-chip`）但保留自身激活观感的特例：做装 `.cs2-tag-filter`（已选过滤 chip 用金底金字 + × 删除）。
+## UI 验收清单
+
+- [ ] 没有新增可被现有 token 替代的颜色或全局控件样式。
+- [ ] 页面在 1120×720 最小窗口和 1440×900 默认窗口下不溢出、不遮挡。
+- [ ] 简中、繁中、英文的关键控件不截断重要信息。
+- [ ] 主操作、危险操作、禁用、加载、空和错误状态清楚。
+- [ ] 键盘焦点可见，图标按钮有可访问名称。
+- [ ] Overlay 不启用噪点层，主窗口的滚动边界稳定。
+- [ ] tooltip 使用对应 variant、行模型和领域色，没有被普通 UI 颜色覆盖。
+- [ ] `npm run typecheck`、相关测试和 `POT_SHOT` 视觉核验通过。
+
+## 参考
+
+- `src/renderer/src/styles/tokens.css`
+- `src/renderer/src/styles/shell.css`
+- `src/renderer/src/styles/controls.css`
+- `src/renderer/src/components/`
+- `src/renderer/src/components/poe-tooltip/`
+- `src/renderer/src/App.tsx`
+- `src/main/index.ts`
+- `doc/research/evidence/tooltip/official-item-popup-facts.json`
+- `doc/research/evidence/poe2-skilltree-ui/`
 

@@ -1,6 +1,6 @@
 /**
  * 收藏数据操作：userData/favorites.json（原子读写）
- * 数据量小（千级以内），JSON 文件替代 SQLite（偏离 implementation-plan user.db，已记录）
+ * 数据量小（千级以内），使用 userData JSON 原子读写
  * author: wangjie
  */
 import { app } from 'electron'

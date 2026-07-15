@@ -70,7 +70,7 @@ export interface AuthStatus {
   loggedIn: boolean
 }
 
-/** 购买交接结果（保底方案，implementation-plan D6） */
+/** 购买交接结果：复制定位信息并聚焦游戏窗口 */
 export interface HandoffResult {
   /** 定位信息是否已写入剪贴板 */
   copied: boolean

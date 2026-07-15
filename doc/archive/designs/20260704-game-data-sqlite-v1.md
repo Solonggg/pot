@@ -1,5 +1,7 @@
 # 游戏数据 SQLite 化设计
 
+> 归档状态：Schema v1 方案，已被 `doc/architecture/database/design.md` 的 Schema v4 替代。
+
 日期：2026-07-04　设计：wangjie
 
 ## 1. 需求与约束
