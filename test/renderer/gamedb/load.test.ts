@@ -134,13 +134,15 @@ describe('GameData 做装区块形状', () => {
     expect(Object.values(eff).some((e) => e.cn)).toBe(true)
   })
 
-  it('currencyImages 为 name_en → 相对图标路径', () => {
+  it('currencyImages 为 name_en → 相对图标路径（poe2db 本地优先、官方 CDN 回退双源）', () => {
     const img = data.craft.currencyImages
     expect(Object.keys(img).length).toBeGreaterThan(0)
-    // 值为 web.poecdn.com 相对路径（以 / 开头，非全 URL）
-    const v = Object.values(img)[0]
-    expect(typeof v).toBe('string')
-    expect(v.startsWith('/')).toBe(true)
+    // 值为 poe2db 本地相对路径（item-icons/）或官方 CDN 相对路径（/ 开头），均非完整 URL
+    for (const v of Object.values(img).slice(0, 50)) {
+      expect(typeof v).toBe('string')
+      expect(v.startsWith('item-icons/') || v.startsWith('/')).toBe(true)
+      expect(v.startsWith('http')).toBe(false)
+    }
     // 一个确定存在的通货有图标
     expect(img['Exalted Orb']).toBeTruthy()
   })

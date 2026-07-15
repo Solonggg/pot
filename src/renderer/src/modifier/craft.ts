@@ -45,7 +45,7 @@ let familyLabels: CraftFamilyLabels = {}
 let curIdx: CraftCurrencyAlias = {}
 /** 通货英文名 → 游戏内表述三语（currency_effect） */
 let curEffects: CraftCurrencyEffects = {}
-/** 通货英文名 → 官方图标相对路径（currency 表） */
+/** 通货英文名 → 图标相对路径（poe2db 本地优先、官方 CDN 回退，渲染经 currencyIconSrc 转换） */
 let curImages: CraftCurrencyImages = {}
 /** 归一化基名 → 图标路径（去 Lesser/Greater/Perfect 前缀与括号注记后二次匹配用） */
 let curImageByBase = new Map<string, string>()

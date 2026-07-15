@@ -113,7 +113,7 @@ export type CraftFamilyLabels = Record<string, { cn: string; tw: string }>
 export type CraftCurrencyAlias = Record<string, { cn: string | null; tw: string | null }>
 /** 通货英文名 → 游戏内表述三语（item_currency_detail.tt JSON 的 mod 行派生，poe2db 游戏内 tooltip 原文） */
 export type CraftCurrencyEffects = Record<string, { en: string | null; cn: string | null; tw: string | null }>
-/** 通货英文名 → 官方图标相对路径（web.poecdn.com，来自 currency 表 image 列） */
+/** 通货英文名 → 图标相对路径（poe2db 本地 icon 优先、官方 CDN market_image 回退） */
 export type CraftCurrencyImages = Record<string, string>
 /** 真实权重：base → gen → tmplKey → [T1,T2,...] */
 export type CraftWeights = Record<string, Record<string, Record<string, number[]>>>
@@ -136,7 +136,7 @@ export interface CraftData {
   currencyAlias: CraftCurrencyAlias
   /** 通货英文名 → 游戏内表述三语（做装方案 tip 用） */
   currencyEffects: CraftCurrencyEffects
-  /** 通货英文名 → 官方图标相对路径（做装方案通货图标用） */
+  /** 通货英文名 → 图标相对路径（poe2db 优先/CDN 回退；做装方案通货图标用） */
   currencyImages: CraftCurrencyImages
 }
 

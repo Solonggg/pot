@@ -4,6 +4,7 @@
  */
 import type { DisplayLang } from './match'
 import { modifier } from './data'
+import { currencyIconSrc } from '../lib/icon'
 
 /** 取多语言文本，回退链 cn→tw→en */
 export function pick(lang: DisplayLang, en: string | null, tw: string | null, cn: string | null): string {
@@ -113,10 +114,9 @@ export function propLabel(name: string, lang: DisplayLang): string {
   return name
 }
 
-/** 货币 id → 显示名与官方图标 URL（官方 CDN 相对路径） */
-const CURRENCY_CDN = 'https://web.poecdn.com'
+/** 货币 id → 显示名与图标 src（poe2db 本地优先、官方 CDN 回退，经 currencyIconSrc 统一转换） */
 export function currencyDisplay(id: string, lang: DisplayLang): { text: string; image: string | null } {
   const c = modifier.currencies.find((x) => x.id === id)
   if (!c) return { text: id, image: null }
-  return { text: pick(lang, c.en, c.tw, c.cn), image: c.image ? CURRENCY_CDN + c.image : null }
+  return { text: pick(lang, c.en, c.tw, c.cn), image: currencyIconSrc(c.image) ?? null }
 }

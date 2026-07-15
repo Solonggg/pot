@@ -11,7 +11,7 @@ import {
   variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftClass, type CraftMod, type EssenceMod
 } from '../modifier/craft'
 import { tagLabel, TAG_LABELS } from '../modifier/labels'
-import { iconSrc } from '../lib/icon'
+import { currencyIconSrc } from '../lib/icon'
 import type { DisplayLang } from '../modifier/match'
 import {
   analyzeTargets, craftFeasibility, mdpCostItems,
@@ -152,8 +152,6 @@ function buildStart(code: string, itemLevel: number, existing: CraftAffixInstanc
 
 const ILVL_PRESETS = [70, 75, 80, 81, 82]
 
-const CDN = 'https://web.poecdn.com'
-
 /**
  * 通用轻量 hover-tip（设计 §24.3）：包裹任意子元素，悬停在其上方弹出 .cs2-tip 深色面板浮层。
  * 纯 CSS hover 显隐（见 craftsim.css .cs2-hint / .cs2-hint-tip），替代原生 title——底材按钮、
@@ -182,7 +180,7 @@ const essenceModText = (m: EssenceMod, lang: DisplayLang): string =>
 export function CurrencyChip({ en, count, lang, noTip, classCode }: { en: string; count?: number; lang: DisplayLang; noTip?: boolean; classCode?: string }): JSX.Element {
   const meta = currencyMeta(en)
   const name = currencyName(en, lang)
-  const src = meta.image ? iconSrc(CDN + meta.image) : undefined
+  const src = currencyIconSrc(meta.image)
   const eff = meta.effect
   const effText = eff ? (lang === 'tw' ? eff.tw : lang === 'cn' ? eff.cn : eff.en) ?? eff.en : null
   // 精髓命中：按当前基底与通货名（=精髓名）取具体保证词缀（同名前后缀两条都列）

@@ -11,6 +11,17 @@ export function iconSrc(url: string | null | undefined): string | undefined {
 }
 
 /**
+ * 通货图标 src：poe2db 优先、官方 CDN 回退的双源路径统一入口。
+ * 入参为 GameData 的通货 image 值——'item-icons/xxx.webp'（poe2db 本地，随包分发）或
+ * '/gen/image/...'（官方 CDN 相对路径，poe2db 无图的 177 个碎片/裂片类回退源）。
+ */
+export function currencyIconSrc(path: string | null | undefined): string | undefined {
+  if (!path) return undefined
+  if (path.startsWith('/')) return iconSrc('https://web.poecdn.com' + path)
+  return fxAssetSrc(path)
+}
+
+/**
  * 特效素材 src（随包分发的本地文件，走 pot-icon 的 r 分支）。
  * 入参为 resources/fx-assets/ 下的相对路径：裸文件名或一级分类子目录
  * （如 "skill-icons/xxx.webp"、"hover-art/yyy.webp"、"ui/zzz.webp"）。

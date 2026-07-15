@@ -32,7 +32,8 @@ describe('currencyMeta 匹配链', () => {
   it('精确命中：图标 + 游戏内表述均在（Chaos Orb）', () => {
     const m = currencyMeta('Chaos Orb')
     expect(m.image).toBeTruthy()
-    expect(m.image!.startsWith('/')).toBe(true) // web.poecdn.com 相对路径
+    // 图标双源：poe2db 本地 icon 优先（item-icons/ 相对路径），官方 CDN 回退（/ 开头）
+    expect(m.image!.startsWith('item-icons/') || m.image!.startsWith('/')).toBe(true)
     expect(m.effect).toBeTruthy()
     expect(m.effect!.cn).toBeTruthy() // 中文表述非空
   })
