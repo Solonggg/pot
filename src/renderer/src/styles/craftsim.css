@@ -495,3 +495,58 @@
   color: var(--fg-2); font-size: 10px; cursor: pointer;
 }
 .cs2-disable-clear:hover { border-color: var(--gold-line); color: var(--fg); }
+
+/* ===== 过程详解单轨图（cs2-rail，方案可视化 P0；四色语义见 CraftExplainRail 注释） =====
+   主轨/站点/回退车道画在绝对定位 SVG overlay（左 34px 让位），阶段卡沿列排布。
+   颜色全走 token：轨=gold-line、站点=gold、推进=success、原地=faint、转入=gold-dim、回退=danger。 */
+.cs2-rail { position: relative; padding-left: 34px; display: flex; flex-direction: column; gap: 8px; }
+.cs2-rail-overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+.cs2-rail-card {
+  border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.22);
+  padding: 8px 10px; cursor: pointer; transition: border-color 0.12s var(--ease);
+}
+.cs2-rail-card:hover { border-color: var(--gold-line); }
+.cs2-rail-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cs2-rail-stage-n { font: 10px var(--font-mono); color: var(--gold); border: 1px solid var(--gold-line); border-radius: 2px; padding: 0 4px; flex: none; }
+.cs2-rail-chips { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; min-width: 0; }
+.cs2-rail-uses { font-size: 11px; color: var(--muted); flex: none; }
+.cs2-rail-cost { margin-left: auto; font: 11px var(--font-mono); color: var(--fg-2); flex: none; }
+.cs2-rail-bar { display: flex; height: 7px; border-radius: 2px; overflow: hidden; background: rgba(0, 0, 0, 0.3); margin: 7px 0 5px; }
+.cs2-rail-bar i { display: block; height: 100%; }
+.cs2-rail-bar .fwd { background: var(--success); }
+.cs2-rail-bar .stay { background: var(--faint); }
+.cs2-rail-bar .lat { background: var(--gold-dim); }
+.cs2-rail-bar .back { background: var(--danger); }
+.cs2-rail-out { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 10.5px; }
+.cs2-rail-out .fwd { color: var(--success); }
+.cs2-rail-out .stay { color: var(--muted); }
+.cs2-rail-out .lat { color: var(--gold); }
+.cs2-rail-out .back { color: var(--danger); }
+.cs2-rail-detail { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border-soft); display: grid; gap: 5px; }
+.cs2-rail-effect { font-size: 10.5px; color: var(--fg-2); }
+.cs2-rail-hitlabel { font-size: 10px; color: var(--faint); }
+.cs2-rail-hits { display: flex; flex-wrap: wrap; gap: 4px; }
+.cs2-rail-hit { font-size: 10px; padding: 1px 6px; border-radius: var(--radius-pill); border: 1px solid var(--border); color: var(--muted); }
+.cs2-rail-hit.on { color: var(--success); border-color: rgba(111, 168, 119, 0.5); }
+.cs2-rail-goal {
+  display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
+  border: 1px solid rgba(111, 168, 119, 0.5); border-radius: 4px; background: rgba(111, 168, 119, 0.08); padding: 8px 10px;
+}
+.cs2-rail-goal-title { font-size: 12px; color: var(--success); flex: none; }
+.cs2-rail-bill { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 10.5px; color: var(--muted); align-items: center; }
+.cs2-rail-legend { font-size: 10px; color: var(--faint); }
+/* rail 阶段卡侧标沿用做装领域色（前缀粉/后缀蓝，与列头、步骤侧标同语义） */
+.cs2-rail-head .cs2-step-side.prefix { color: var(--craft-prefix); border-color: var(--craft-prefix-line); background: var(--craft-prefix-bg); }
+.cs2-rail-head .cs2-step-side.suffix { color: var(--craft-suffix); border-color: var(--craft-suffix-line); background: var(--craft-suffix-bg); }
+/* P1 阶段卡展开候选词缀清单（三列：名称 / 可出T阶 / 权重占比）+ 回退车道 hover 联动 */
+.cs2-rail-pool { display: grid; gap: 2px; }
+.cs2-rail-pool-row { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; column-gap: 8px; align-items: baseline; font-size: 10.5px; color: var(--fg-2); }
+.cs2-rail-pool-row.prefix .cs2-rail-pool-name { color: var(--craft-prefix); }
+.cs2-rail-pool-row.suffix .cs2-rail-pool-name { color: var(--craft-suffix); }
+.cs2-rail-pool-row.guaranteed .cs2-rail-pool-name { color: var(--success); }
+.cs2-rail-pool-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs2-rail-pool-tiers { font: 10px var(--font-mono); color: var(--faint); }
+.cs2-rail-pool-share { font: 10px var(--font-mono); color: var(--muted); text-align: right; min-width: 38px; }
+.cs2-rail-pool-more { font-size: 10px; color: var(--faint); }
+.cs2-rail-card.back-hl { border-color: var(--danger); }
+.cs2-rail-overlay path { transition: opacity 0.12s var(--ease), stroke-width 0.12s var(--ease); }

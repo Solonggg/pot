@@ -7,8 +7,8 @@
  * author: wangjie
  */
 import {
-  solveMdp, extractTopPlans, mdpCostItems,
-  type CraftItemState, type CraftRoutePools, type MdpAction, type MdpPlan, type TargetAffixSpec
+  solveMdp, extractTopPlans, extractExplain, mdpCostItems,
+  type CraftItemState, type CraftRoutePools, type MdpAction, type MdpExplain, type MdpPlan, type TargetAffixSpec
 } from '@shared/craft-solver'
 
 export interface MdpWorkerRequest {
@@ -21,7 +21,7 @@ export interface MdpWorkerRequest {
   disabled?: string[]
 }
 
-export type MdpWorkerResponse = { tops: MdpPlan[]; missingPrices: string[] } | { error: string }
+export type MdpWorkerResponse = { tops: MdpPlan[]; missingPrices: string[]; explain: MdpExplain | null } | { error: string }
 
 self.onmessage = (ev: MessageEvent<MdpWorkerRequest>): void => {
   const { state, targets, pools, prices, disabled } = ev.data
@@ -38,7 +38,9 @@ self.onmessage = (ev: MessageEvent<MdpWorkerRequest>): void => {
     // 同化预兆 0.5 起不限基底(poe2db:"add a Modifier of the same type as an existing Modifier",无戒指限制)
     const sol = solveMdp({ state, targets, pools }, { homogenisingOk: true, costOf, disabled })
     const tops = sol.solvable ? extractTopPlans(sol, 3) : []
-    self.postMessage({ tops, missingPrices: [...missing] } satisfies MdpWorkerResponse)
+    // 过程详解(阶段聚合):action 引用不出线程,costItems 在此闭包内展开为纯数据
+    const explain = extractExplain(sol, (a: MdpAction) => mdpCostItems(a, targets, pools, state.baseCode))
+    self.postMessage({ tops, missingPrices: [...missing], explain } satisfies MdpWorkerResponse)
   } catch (e) {
     self.postMessage({ error: String(e) } satisfies MdpWorkerResponse)
   }

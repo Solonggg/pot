@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { CraftSimView, CurrencyChip } from '@/views/CraftSimView'
+import { CraftSimView, CraftExplainRail, CurrencyChip } from '@/views/CraftSimView'
 import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
-import { solveMdp, extractTopPlans, mdpCostItems } from '@shared/craft-solver'
+import { solveMdp, extractTopPlans, extractExplain, mdpCostItems, type MdpExplain, type TargetAffixSpec } from '@shared/craft-solver'
 import { essenceModsFor, weightsBaseFor, variantsFor, variantShortLabel, groupStripsBasePrefix } from '@/modifier/craft'
 import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
 import { initRenderer } from '../../helpers/game-data'
@@ -36,7 +36,8 @@ class FakeMdpWorker {
       : undefined
     const sol = solveMdp({ state, targets, pools }, { homogenisingOk: true, costOf, disabled })
     const tops = sol.solvable ? extractTopPlans(sol, 3) : []
-    setTimeout(() => this.onmessage?.({ data: { tops, missingPrices: [...missing] } }), 0)
+    const explain = extractExplain(sol, (a) => mdpCostItems(a, targets, pools, state.baseCode))
+    setTimeout(() => this.onmessage?.({ data: { tops, missingPrices: [...missing], explain } }), 0)
   }
   terminate(): void {}
 }
@@ -155,6 +156,16 @@ describe('CraftSimView 选择 + 方案', () => {
     const plans = container.querySelectorAll('.cs2-mdp')
     expect(plans.length).toBeGreaterThanOrEqual(1) // Top N 完整方案(不同起手通货去重)
     expect(container.querySelectorAll('.cs2-mdp .cs2-mstep').length).toBeGreaterThanOrEqual(1)
+    // 过程详解单轨图：阶段卡 + 完成卡 + 结果分布条随方案一起渲染
+    const rail = container.querySelector('[data-testid="explain-rail"]') as HTMLElement
+    expect(rail).toBeTruthy()
+    const cards = rail.querySelectorAll('[data-rail-card]')
+    expect(cards.length).toBeGreaterThanOrEqual(1)
+    expect(rail.querySelector('[data-rail-goal]')).toBeTruthy()
+    expect(rail.querySelectorAll('.cs2-rail-bar').length).toBe(cards.length)
+    // 点阶段卡展开：命中率 chips 数量 = 目标数(此处 1)
+    fireEvent.click(cards[0])
+    expect(rail.querySelectorAll('.cs2-rail-hit').length).toBe(1)
   })
 
   it('计算后再改选择 → 结果失效,重新出现计算按钮', async () => {
@@ -234,6 +245,75 @@ describe('方案步骤通货 chip + 游戏内表述 tooltip', () => {
     const enNames = Array.from(en.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-name')).map((n) => n.textContent)
     // 英文名不含 CJK
     expect(enNames.every((n) => !/[一-鿿]/.test(n ?? ''))).toBe(true)
+  })
+})
+
+// P1 过程详解单轨图组件级：伪造 explain 数据验证回退车道、hover 联动高亮与候选词缀清单
+describe('CraftExplainRail 车道联动 + 候选清单（P1）', () => {
+  const target: TargetAffixSpec = {
+    targetId: 'tg1', statId: 's1', family: 'F1', gen: 'prefix', label: '增加#%火焰伤害',
+    tier: { mode: 'minimum', tier: 1 }, source: 'any', required: true,
+  }
+  const fakeExplain: MdpExplain = {
+    expectedTotal: 10, costSum: 10,
+    bill: [{ currency: 'Chaos Orb', count: 8 }],
+    stages: [
+      {
+        kind: 'alchemy', gen: null, costItems: [{ currency: 'Orb of Alchemy', count: 1 }],
+        effect: { setRarity: 'rare', added: { side: 'both', count: 4 } },
+        uses: 1, cost: 0.2, meanHits: 0, targetHitRates: [0],
+        outcome: { forward: 0.1, stay: 0, lateral: 0.9, backward: 0 },
+        forwardTo: [{ to: 1, prob: 0.1 }], lateralTo: [{ to: 1, prob: 0.9 }], backwardTo: [],
+      },
+      {
+        kind: 'chaos', gen: null, costItems: [{ currency: 'Chaos Orb', count: 1 }],
+        effect: { removed: { side: 'random', count: 1 }, added: { side: 'random', count: 1 } },
+        uses: 8, cost: 9.8, meanHits: 0.4, targetHitRates: [0.4],
+        outcome: { forward: 0.2, stay: 0.6, lateral: 0, backward: 0.2 },
+        forwardTo: [{ to: -1, prob: 0.2 }], lateralTo: [], backwardTo: [{ to: 0, prob: 0.2 }],
+      },
+    ],
+  }
+  const stubPool = { guaranteed: null, groups: [{ key: 'prefix|f', label: '增加#%火焰伤害', gen: 'prefix' as const, share: 0.62, tiers: [1, 2, 3] }] }
+
+  it('回退链接画左侧红色虚线车道；hover 回退徽标 → 车道加粗、目标阶段卡高亮', () => {
+    const { container } = render(
+      <CraftExplainRail explain={fakeExplain} targets={[target]} lang="cn" priced={false} divine={0} classCode="Wand" candidatesFor={() => stubPool} />
+    )
+    const lanes = container.querySelectorAll('.cs2-rail-overlay path[stroke-dasharray]')
+    expect(lanes.length).toBe(1) // 阶段2 → 阶段1 一条回退车道
+    const badge = container.querySelector('.cs2-rail-out .back') as HTMLElement
+    expect(badge).toBeTruthy()
+    const cards = container.querySelectorAll('[data-rail-card]')
+    expect(cards[0].className).not.toContain('back-hl')
+    fireEvent.mouseEnter(badge)
+    expect(cards[0].className).toContain('back-hl') // 回退目标 = 阶段1
+    expect((container.querySelector('.cs2-rail-overlay path[stroke-dasharray]') as SVGPathElement).getAttribute('stroke-width')).toBe('2.4')
+    fireEvent.mouseLeave(badge)
+    expect(cards[0].className).not.toContain('back-hl')
+  })
+
+  it('展开阶段卡渲染候选词缀清单（名称/T阶/占比）；guaranteed 效果显示保证词', () => {
+    const { container } = render(
+      <CraftExplainRail explain={fakeExplain} targets={[target]} lang="cn" priced={false} divine={0} classCode="Wand" candidatesFor={() => stubPool} />
+    )
+    fireEvent.click(container.querySelectorAll('[data-rail-card]')[0])
+    const pool = container.querySelector('[data-testid="rail-pool"]') as HTMLElement
+    expect(pool).toBeTruthy()
+    const row = pool.querySelector('.cs2-rail-pool-row') as HTMLElement
+    expect(row.querySelector('.cs2-rail-pool-name')?.textContent).toBe('增加#%火焰伤害')
+    expect(row.querySelector('.cs2-rail-pool-tiers')?.textContent).toBe('T1–T3')
+    expect(row.querySelector('.cs2-rail-pool-share')?.textContent).toBe('62%')
+    cleanup()
+    // guaranteed:候选区显示保证词名 + 「保证命中」
+    const g = render(
+      <CraftExplainRail explain={fakeExplain} targets={[target]} lang="cn" priced={false} divine={0} classCode="Wand"
+        candidatesFor={() => ({ guaranteed: '增加#%火焰伤害', groups: [] })} />
+    )
+    fireEvent.click(g.container.querySelectorAll('[data-rail-card]')[0])
+    const grow = g.container.querySelector('.cs2-rail-pool-row.guaranteed') as HTMLElement
+    expect(grow).toBeTruthy()
+    expect(grow.querySelector('.cs2-rail-pool-share')?.textContent).toBe('保证命中')
   })
 })
 
