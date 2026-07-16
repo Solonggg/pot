@@ -1,9 +1,9 @@
 /**
- * game.db 健康检查（物品中心 26 表 schema · 现行设计 doc/architecture/database/design.md；
+ * game.db 健康检查（现行逻辑结构 v5、23 表；PRAGMA user_version=4；设计见 doc/architecture/database/design.md；
  * 迁移依据 doc/archive/designs/20260714-game-db-redesign.md §5/§9.7）——替代旧双副本 MD5 校验。
- * 表清单/结构以 pipeline/build-item-graph/rebuild.mjs 的硬验收项为蓝本（里程碑 C 读侧切换随迁）。
+ * 表清单/结构以 pipeline/lib/schema.mjs 为准（硬验收项源自迁移期 rebuild 脚本，脚本已随迁移完成删除）。
  * 校验项：
- *   1. 26 张表存在且行数 > 0；modifier_stat=4959 精确对账；各 in_* 列求和对齐组行数（合计 8054）；
+ *   1. 23 张表存在且行数 > 0；modifier_stat=4959 精确对账；各 in_* 列求和对齐组行数（合计 8054）；
  *   2. PRAGMA foreign_key_check 干净（无外键违规，覆盖 item 脊柱 + item_ref + 各 detail 子表 + modifier 域）；
  *   3. modifier.text_cn 覆盖率阈值（低于即失败，退出码 1）；
  *   4. 物品域详情表（item_skill_effect/item_gem_detail/item_currency_detail/item_unique_detail/
@@ -11,8 +11,7 @@
  *      item_gem_detail.attr/gem_kind 值域、item_base_detail.grp 值域、item_base_detail 通货单源
  *      JOIN 无断链（经 item_id/name_en 双路径，同 gamefiles 读侧 §9.7 修正 4）、item_unique_detail.grp
  *      四分组齐全 + 图标覆盖率；
- *   5. currency_craft 做装通货机制参数值域；
- *   6. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%。
+ *   5. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
  */
@@ -25,7 +24,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // POT_CHECK_DATA_DB：仅供本地/里程碑 C 验证对 /tmp/game-new.db 等参照库跑通此脚本，默认恒为仓库库。
 const DB_PATH = process.env.POT_CHECK_DATA_DB || join(ROOT, 'resources/game.db')
 
-// 物品中心新 26 表（物品域 9 / 词缀与做装 solver 域 8 / 交易通货查找域 7 / 单行 2），existence+非空核心校验。
+// 现行 23 表（物品域 9 / 词缀与做装域 7 / 交易与查找域 5 / 单行 2），existence+非空核心校验。
 const EXPECTED_TABLES = [
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',

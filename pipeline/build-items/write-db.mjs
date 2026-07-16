@@ -24,12 +24,12 @@ import {
 export function writeItemDetails(db, items) {
   db.exec('DELETE FROM item_base_detail')
 
-  // craft_class 58 细类码（item_class 剔除粗类）——base class_code 名匹配用（同 rebuild.mjs resolveBase）。
+  // craft_class 58 细类码（item_class 剔除粗类）——base class_code 名匹配用（同 迁移期 rebuild 脚本 resolveBase）。
   const COARSE = new Set(['Gem', 'Currency', 'Charm', 'Map Fragment', 'Vault Key', 'Jewel', 'Unique', 'Wombgift'])
   const craftClassCodes = new Set(
     db.prepare('SELECT code FROM item_class').all().map((r) => r.code).filter((c) => !COARSE.has(c))
   )
-  // poe2db cls → class_code（权威细类 > 泛类名匹配 > 非装备粗类；映射不到落 Currency 兜底，同 rebuild.mjs）。
+  // poe2db cls → class_code（权威细类 > 泛类名匹配 > 非装备粗类；映射不到落 Currency 兜底，同 迁移期 rebuild 脚本）。
   const resolveBase = (cls, nameEn) => {
     if (POE2DB_CLS_TO_CLASS[cls]) return POE2DB_CLS_TO_CLASS[cls]
     if (GENERIC_CLS.has(cls)) {

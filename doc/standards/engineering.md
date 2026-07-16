@@ -72,7 +72,7 @@ npm run build          # electron-vite 生产构建
 视觉改动在完成 build 后使用：
 
 ```bash
-POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron ./out/main/index.js
+POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 ```
 
 `POT_SHOT_VIEW=results` 会发起真实 trade2 请求；其他常用视图读取本地数据。真实接口测试受网络和官方限流影响，失败时必须区分环境问题与代码回归，不能直接忽略。

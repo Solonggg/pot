@@ -1,9 +1,10 @@
 /**
- * game.db 单库 Schema v4（以物品为中心的 26 表重设计 · 见 doc/architecture/database/design.md）
- * 表定义逐字对齐 pipeline/build-item-graph/rebuild.mjs 的 NEW_SCHEMA（里程碑 A 已全硬验收的真相源）。
+ * game.db 单库 Schema（PRAGMA user_version=4；现行逻辑结构 v5、23 表 · 见 doc/architecture/database/design.md）
+ * 表定义源自 v4 一次性重建迁移的 NEW_SCHEMA（迁移脚本已随迁移完成删除，过程见
+ * doc/archive/designs/20260714-game-db-redesign.md），现以本文件为真相源。
  *
- * 26 表 = 物品脊柱(9) + 词缀与做装 solver(8) + 交易/通货查找(7) + 单行(2)。
- * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 26 表），
+ * 23 表 = 物品脊柱(9) + 词缀与做装(7) + 交易与查找(5) + 单行(2)。
+ * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 23 表），
  * build-craft/build-items/build-fx-skills 复用同库 UPSERT 各自脊柱片与域表。
  *
  * 跨 writer 物品脊柱收敛：item.id 由 pipeline/lib/item-id.mjs 的 itemId(kind,name) 确定性 hash 派生，

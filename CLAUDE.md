@@ -14,7 +14,7 @@ npm run typecheck
 npm test
 npm run check:data
 npm run build
-POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron ./out/main/index.js
+POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 ```
 
 `POT_SHOT_VIEW=results` 会发起真实 trade2 请求；其他常用视图读取本地数据。

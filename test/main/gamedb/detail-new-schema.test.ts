@@ -2,8 +2,8 @@
  * 里程碑 C 补充核验（detail-equiv，走真实生产代码）：驱动 registerGamefilesIpc / registerPricesIpc
  * 注册的真实 IPC handler（readItemDetails/readUniqueEntries/readFxSkills/readFxGemDetails/
  * readCurrencyDetails/readUniqueDetails），对 /tmp/game-new.db（物品中心新 schema 参照库）取数，
- * 断言关键不变量与 pipeline/build-item-graph/detail-equiv.mjs（旧库+旧读侧 vs 新库+新读侧的逐字段
- * 对拍脚本，已验证全 MATCH）一致：物品总数、通货 7 子类计数、传奇 cultivated 分组计数、golden 抽样。
+ * 断言关键不变量与迁移期 detail-equiv 对拍脚本（旧库+旧读侧 vs 新库+新读侧逐字段对拍，已验证
+ * 全 MATCH，脚本已随迁移完成删除）一致：物品总数、通货 7 子类计数、传奇 cultivated 分组计数、golden 抽样。
  *
  * electron 桩到临时目录：resources/game.db = 仓库新 schema 库拷贝，userData 为空目录（走打包库路径，
  * 不生成运行时同步副本）。author: wangjie

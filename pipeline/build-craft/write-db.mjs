@@ -292,7 +292,7 @@ export function writeCraftDb(db, craftObj, aux) {
   }
 
   // ---- item_currency_effect（现 craft_essence + craft_socketable 合并；essence 全类先、socketable 全类后，
-  //      与 rebuild.mjs 的 effId 序一致——保读侧按 id 重建 essence/socketable 序无损）----
+  //      与 迁移期 rebuild 脚本 的 effId 序一致——保读侧按 id 重建 essence/socketable 序无损）----
   const insEff = db.prepare(
     'INSERT INTO item_currency_effect (item_id, class_code, kind, gen, is_perfect, removes, stat_id, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?,?,?,?,?)'
   )
@@ -354,7 +354,7 @@ export function writeCraftDb(db, craftObj, aux) {
   })
 
   // ---- modifier_tag（poe2db 侧：byStat/byFamily → kind/key/tag，source='poe2db'）----
-  // 键格式统一（与 rebuild.mjs 一致）：kind=stat 且 key 为纯数字时加 'stat_' 前缀（对齐 modifier_stat.hash 格式）。
+  // 键格式统一（与 迁移期 rebuild 脚本 一致）：kind=stat 且 key 为纯数字时加 'stat_' 前缀（对齐 modifier_stat.hash 格式）。
   const insTag = db.prepare("INSERT OR IGNORE INTO modifier_tag (kind, key, tag, source) VALUES (?,?,?,'poe2db')")
   const tags = aux.tags ?? {}
   for (const [key, arr] of Object.entries(tags.byStat ?? {})) {

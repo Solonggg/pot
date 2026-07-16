@@ -52,7 +52,7 @@ export function writeFxSkills(db, skills) {
   let n = 0
   db.exec('BEGIN')
   for (const s of skills) {
-    // gemId → 宝石 item（gemId 下划线转空格取名）；命中已存在脊柱物品才挂，否则 NULL（同 rebuild.mjs idOf 语义）。
+    // gemId → 宝石 item（gemId 下划线转空格取名）；命中已存在脊柱物品才挂，否则 NULL（同 迁移期 rebuild 脚本 idOf 语义）。
     let itemIdVal = null
     if (s.gemId) {
       const cand = itemId('gem', String(s.gemId).replace(/_/g, ' '))

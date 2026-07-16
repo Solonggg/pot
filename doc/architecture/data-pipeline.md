@@ -38,9 +38,9 @@ flowchart LR
 
 新增例外必须说明为什么不属于游戏内容、谁负责更新以及生命周期；不能只因为写 JSON 更方便而绕过 schema。
 
-## Schema v4 分区
+## Schema v5 分区
 
-当前数据库共有 26 张业务表，详细字段和关系见[数据库设计](database/design.md)，精确 DDL 见 `pipeline/lib/schema.mjs`。以下行数是 2026-07-15 仓库库的实查快照，重跑管线后允许变化。
+当前数据库共有 23 张业务表，详细字段和关系见[数据库设计](database/design.md)，精确 DDL 见 `pipeline/lib/schema.mjs`。以下行数是 2026-07-15 仓库库的实查快照，重跑管线后允许变化。
 
 ### 物品域
 
