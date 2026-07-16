@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { solveMdp } from '@shared/craft-solver/mdp/solve'
 import { extractPlan, extractPlanFrom, extractTopPlans } from '@shared/craft-solver/mdp/plan'
+import { extractExplain } from '@shared/craft-solver/mdp/explain'
 import { mdpCostItems } from '@shared/craft-solver/mdp/cost'
 import { abstractSignature, toAbstract } from '@shared/craft-solver/mdp/state'
 import { lowThreshold } from '@shared/craft-solver/mdp/transition'
@@ -175,6 +176,19 @@ describe('MDP Warstaff 82 级 6T1 极限用例', () => {
     expect(plan.steps.length).toBeGreaterThan(0)
     expect(Number.isFinite(plan.expectedTotal)).toBe(true)
   })
+
+  it('过程详解:6T1 阶段聚合恒等式 Σ阶段花费 ≈ V0(<1%),结果分布概率和=1', () => {
+    const ex = extractExplain(solution, (a) => mdpCostItems(a, targets, pools, 'Warstaff'))!
+    expect(ex).toBeTruthy()
+    expect(ex.stages.length).toBeGreaterThan(1)
+    expect(Math.abs(ex.costSum - ex.expectedTotal) / ex.expectedTotal).toBeLessThan(0.01)
+    for (const st of ex.stages) {
+      const { forward, stay, lateral, backward } = st.outcome
+      expect(forward + stay + lateral + backward).toBeCloseTo(1, 6)
+      expect(st.targetHitRates).toHaveLength(6)
+    }
+    expect(ex.stages.some((st) => st.forwardTo.some((l) => l.to === -1))).toBe(true)
+  }, 60000)
 
   it.each([1, 2, 3, 4])('底材已有 %i 条目标词缀:变体能跑出完整方案', (existingCount) => {
     const plan = extractPlanFrom(solution, variantSig(stateWithExisting(existingCount)))

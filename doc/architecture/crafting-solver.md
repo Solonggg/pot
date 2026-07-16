@@ -22,7 +22,8 @@ src/shared/craft-solver/
     ├── cost.ts                        通货成本项
     ├── step.ts                        单步状态转移
     ├── solve.ts                       状态图构建与策略求解
-    └── plan.ts                        策略转用户可读方案
+    ├── plan.ts                        策略转用户可读方案
+    └── explain.ts                     过程详解:期望到访 μ + 阶段聚合
 ```
 
 `src/shared/craft-solver/index.ts` 是公共 API 出口。新代码不要跨层读取内部实现，除非对应模块已经明确导出。
@@ -44,8 +45,9 @@ flowchart LR
 3. 有价格时，`mdpCostItems` 把动作拆成“通货 × 期望数量”，求解目标是期望价格；无价格时退回期望操作次数。
 4. `solveMdp` 构建可达状态图并求策略。
 5. `extractTopPlans` 按不同首动作输出最多三条方案，步骤中携带结构化效果。
+6. `extractExplain` 在最优策略诱导子图上解期望到访次数 μ，按（动作种类×定向侧×通货组合）聚合成阶段序列（结果分布、期望轮数与花费、通货账单），呈现全部概率质量而非最幸运主线；恒等式 Σ阶段花费 = V(start) 是自校验。UI 侧由 `CraftExplainRail` 渲染为单轨阶段图。
 
-`extractTopPlans` 依赖求解过程中的动作引用，因此必须和 `solveMdp` 在同一线程执行，worker 只回传纯数据方案。
+`extractTopPlans` 与 `extractExplain` 依赖求解过程中的动作引用，因此必须和 `solveMdp` 在同一线程执行，worker 只回传纯数据方案。
 
 ## 状态与动作
 

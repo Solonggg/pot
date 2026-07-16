@@ -37,6 +37,7 @@ export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type Guar
 // 全枚举状态图 MDP：当前架构见 doc/architecture/crafting-solver.md
 export { solveMdp, type MdpSolution, type Node as MdpNode } from './mdp/solve'
 export { extractPlan, extractTopPlans, type MdpPlan, type MdpPlanStep } from './mdp/plan'
+export { extractExplain, type MdpExplain, type ExplainStage, type ExplainLink } from './mdp/explain'
 export type { StructuredEffect } from './mdp/behaviors/types'
 export { toAbstract, abstractSignature, packState, isGoal, type AbstractState } from './mdp/state'
 export { enumerateActions, MDP_CURRENCY, type MdpAction, type MdpActionKind } from './mdp/actions'
