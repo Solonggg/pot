@@ -44,6 +44,18 @@ function stableStringify(value: unknown): string {
   return `{${Object.keys(obj).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(obj[k])}`).join(',')}}`
 }
 
+/** main 侧以 TRADE_ERR:{json} 形式抛出结构化 TradeError；解析失败退化为 NETWORK */
+function parseTradeError(err: unknown): TradeError {
+  const msg = (err as Error).message ?? ''
+  const idx = msg.indexOf('TRADE_ERR:')
+  try {
+    if (idx >= 0) return JSON.parse(msg.slice(idx + 'TRADE_ERR:'.length)) as TradeError
+  } catch {
+    // fallthrough
+  }
+  return { code: 'NETWORK', message: msg || '未知错误' }
+}
+
 const POE2_LEAGUES = modifier.leagues.filter((l) => l.realm === 'poe2')
 /** 最新赛季联盟：词库 leagues 中第一个 poe2 联盟即当前挑战赛季（默认查价 + 默认设置都用它） */
 export const LATEST_LEAGUE = POE2_LEAGUES[0]?.id ?? 'Standard'
@@ -63,6 +75,8 @@ interface AppState {
   lang: DisplayLang
   league: string
   searching: boolean
+  /** 「加载更多」进行中（追加取回，不清空已有结果） */
+  loadingMore: boolean
   result: SearchResult | null
   tradeError: TradeError | null
   favorites: FavoriteEntry[]
@@ -84,6 +98,7 @@ interface AppState {
   setBuyItem: (item: TradeItem | null) => void
   init: () => void
   runSearch: (payload: SearchPayload, summary?: string) => Promise<void>
+  fetchMoreResults: () => Promise<void>
   applyPrefill: (payload: SearchPayload) => void
   copyFavoriteToSearch: (item: TradeItem) => void
   toggleFavorite: (item: TradeItem) => Promise<void>
@@ -103,6 +118,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   lang: initialLang,
   league: LATEST_LEAGUE,
   searching: false,
+  loadingMore: false,
   result: null,
   tradeError: null,
   favorites: [],
@@ -217,18 +233,29 @@ export const useAppStore = create<AppState>((set, get) => ({
         }))
       }
     } catch (err) {
-      // main 侧以 TRADE_ERR:{json} 形式抛出结构化 TradeError
-      const msg = (err as Error).message ?? ''
-      const idx = msg.indexOf('TRADE_ERR:')
-      let parsed: TradeError
-      try {
-        parsed = idx >= 0 ? (JSON.parse(msg.slice(idx + 'TRADE_ERR:'.length)) as TradeError) : { code: 'NETWORK', message: msg || '未知错误' }
-      } catch {
-        parsed = { code: 'NETWORK', message: msg || '未知错误' }
-      }
-      set({ tradeError: parsed })
+      set({ tradeError: parseTradeError(err) })
     } finally {
       set({ searching: false })
+    }
+  },
+
+  fetchMoreResults: async () => {
+    const { result, loadingMore } = get()
+    if (!result || loadingMore) return
+    const nextIds = result.resultIds.slice(result.items.length, result.items.length + 20)
+    if (nextIds.length === 0) return
+    set({ loadingMore: true, tradeError: null })
+    try {
+      const more = await window.pot.trade.fetchMore(result.queryId, nextIds)
+      // 追加时可能已发起新搜索：仅在仍是同一 query 时合并
+      const cur = get().result
+      if (cur && cur.queryId === result.queryId) {
+        set({ result: { ...cur, items: [...cur.items, ...more] } })
+      }
+    } catch (err) {
+      set({ tradeError: parseTradeError(err) })
+    } finally {
+      set({ loadingMore: false })
     }
   },
 

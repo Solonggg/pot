@@ -17,11 +17,14 @@ function fmtTime(iso: string): string {
 
 export function GamePatchStatusCard({
   status,
-  onIgnoreForeign
+  onIgnoreForeign,
+  onGoSettings
 }: {
   status: GamePatchStatus | null
   /** 忽略第三方补丁痕迹回调（由宿主视图接 IPC；组件保持无自身 IPC 约定）。 */
   onIgnoreForeign?: (files: string[]) => void
+  /** 未设置游戏目录时的「前往设置」跳转（由宿主视图接 store）。 */
+  onGoSettings?: () => void
 }): JSX.Element {
   const t = useT()
 
@@ -60,7 +63,14 @@ export function GamePatchStatusCard({
           <span className="gp-status-value">{status.gamePath}</span>
         </div>
       ) : (
-        <div className="gp-status-warn">{t('gamefiles.status.noGamePath')}</div>
+        <div className="gp-status-warn">
+          {t('gamefiles.status.noGamePath')}
+          {onGoSettings && (
+            <button type="button" className="btn small gp-goto-settings" onClick={onGoSettings}>
+              {t('gamefiles.status.goSettings')}
+            </button>
+          )}
+        </div>
       )}
 
       {status.hasGamePath && (

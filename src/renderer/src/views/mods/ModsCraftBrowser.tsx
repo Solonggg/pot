@@ -210,6 +210,7 @@ function CraftColumn({
           onToggle={() => toggleOne(f.key)}
         />
       ))}
+      {visibleKeys.length === 0 && <div className="craft-col-empty">{t('mods.noMatch', lang)}</div>}
     </div>
   )
 }

@@ -9,6 +9,9 @@ const en: Record<string, string> = {
   'results.summary': '{total} total · {fetched} fetched',
   'results.cached': ' (cached)',
   'results.retryAfter': ' (retry in ~{sec}s)',
+  'results.loadMore': 'Load more',
+  'results.loadingMore': 'Fetching…',
+  'results.fetchCap': 'The official API returns at most {cap} results per search — narrow the filters for more.',
 
   // —— Item card / row ——
   'item.online': 'Online',
@@ -348,8 +351,8 @@ const en: Record<string, string> = {
   'patches.fetchFromForum': 'Fetch from official forum',
   'patches.original': 'Original',
   'patches.translation': 'Translation',
-  'patches.translating': 'Translating ({tool})…',
-  'patches.translateWith': 'Translate with {tool}',
+  'patches.translating': 'Translating…',
+  'patches.translateWith': 'AI Translate',
   'patches.viewOfficial': 'View official source',
   'patches.checking': 'Checking…',
   'patches.checkNew': 'Check for patches',
@@ -357,6 +360,7 @@ const en: Record<string, string> = {
 
   // —— My favorites ——
   'favorites.empty': 'No favorites yet. Star an item in the result detail to save a snapshot.',
+  'favorites.goSearch': 'Go to Market Search',
   'favorites.count': '{n} favorite snapshots',
   'favorites.favoritedAt': 'saved {time}',
   'favorites.staleNote': 'Saved {time} ({league}); price & availability may have changed.',
@@ -486,6 +490,7 @@ const en: Record<string, string> = {
   'mods.ilvlMin': 'min',
   'mods.ilvlMax': 'max',
   'mods.expandAll': 'Expand all',
+  'mods.noMatch': 'No matching modifiers — loosen the search or item level range.',
   'mods.collapseAll': 'Collapse all',
   'mods.collapseBases': 'Collapse',
   'mods.expandBases': 'Expand',
@@ -575,7 +580,8 @@ const en: Record<string, string> = {
   'gamefiles.status.appliedAt': 'Last applied {time}',
   'gamefiles.status.gamePath': 'Game path',
   'gamefiles.status.indexHash': 'Version baseline',
-  'gamefiles.status.noGamePath': 'Game install directory not set. Configure it under Settings · Game client first.',
+  'gamefiles.status.noGamePath': 'Game install directory not set — configure it to apply patches.',
+  'gamefiles.status.goSettings': 'Open Settings',
   'gamefiles.status.gameUpdatedHint': 'The game version changed; the previous patch is no longer valid. Re-apply to refresh.',
   'gamefiles.status.foreignPatch': 'Third-party patch traces detected. Verify game integrity on Steam for a clean baseline first:',
   'gamefiles.status.foreignIgnore': 'Ignore',

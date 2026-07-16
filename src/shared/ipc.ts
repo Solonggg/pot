@@ -11,6 +11,7 @@ export const IPC = {
   windowAction: 'window:action',
   windowIsMaximized: 'window:is-maximized',
   tradeSearch: 'trade:search',
+  tradeFetchMore: 'trade:fetch-more',
   tradeRateSnapshot: 'trade:rate-snapshot',
   favList: 'fav:list',
   favAdd: 'fav:add',
@@ -117,6 +118,8 @@ export interface PotApi {
   }
   trade: {
     search(league: string, payload: SearchPayload): Promise<SearchResult>
+    /** 「加载更多」：对既有 queryId 续取一批结果 id（≤10/请求），不重新 search */
+    fetchMore(queryId: string, ids: string[]): Promise<TradeItem[]>
     rateSnapshot(): Promise<{ search: RateLimitSnapshot; fetch: RateLimitSnapshot }>
   }
   favorites: {

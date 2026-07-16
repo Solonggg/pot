@@ -1,114 +1,3 @@
-/* 模拟做装：左设置+目标，右模拟结果（复用 regex-panel / regex-output-panel） */
-.sim-layout { min-height: 100%; display: grid; grid-template-columns: minmax(560px, 1fr) 360px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
-.sim-left { display: grid; gap: 12px; }
-
-.sim-setup { display: grid; grid-template-columns: 70px 1fr; gap: 8px 10px; align-items: center; }
-.sim-setup label { color: var(--fg-2); font-size: 12px; }
-.sim-ilvl { width: 90px; }
-
-.sim-affix-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-.sim-fam-list { display: grid; gap: 3px; max-height: 420px; overflow: auto; }
-.sim-fam { display: grid; gap: 5px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.2); color: var(--fg-2); padding: 5px 8px; text-align: left; }
-.sim-fam:hover { border-color: var(--border-soft); color: var(--fg); }
-.sim-fam.on { border-color: var(--gold-line); background: rgba(172, 149, 99, 0.12); color: var(--gold-bright); }
-.sim-fam-main { display: grid; grid-template-columns: 18px 1fr auto; align-items: center; gap: 6px; min-width: 0; }
-.sim-fam-check { color: var(--gold-bright); font-size: 11px; text-align: center; }
-.sim-fam-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-fam-meta { font: 10px var(--font-mono); color: var(--faint); flex: none; }
-.sim-fam-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; padding-left: 24px; color: var(--faint); font-size: 10px; }
-.sim-tier-btn, .sim-existing-btn { min-width: 28px; height: 22px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font: 10px var(--font-mono); }
-.sim-tier-btn:hover, .sim-existing-btn:hover { border-color: var(--border-soft); color: var(--fg); }
-.sim-tier-btn.active { border-color: var(--gold-line); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
-.sim-existing-btn.active { border-color: rgba(138, 167, 255, 0.55); background: rgba(138, 167, 255, 0.14); color: var(--rarity-magic, #8aa7ff); }
-
-.sim-result { position: sticky; top: 0; }
-.sim-stat { display: flex; align-items: baseline; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-.sim-stat b { color: var(--gold-bright); font: 600 18px var(--font-mono); }
-
-.sim-cur-table { display: grid; gap: 2px; }
-.sim-cur-head, .sim-cur-row { display: grid; grid-template-columns: 1fr 56px 70px; gap: 6px; align-items: center; }
-.sim-cur-head { color: var(--faint); font-size: 10px; letter-spacing: 0.04em; padding: 0 0 4px; }
-.sim-cur-head span:not(:first-child), .sim-cur-row span:not(:first-child) { text-align: right; font: 11px var(--font-mono); }
-.sim-cur-row { padding: 3px 0; font-size: 12px; color: var(--fg-2); }
-.sim-cur-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-noprice { color: var(--faint); }
-
-.sim-total { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--gold-line); }
-.sim-total b { color: var(--gold-bright); font: 600 16px var(--font-mono); }
-.sim-warn { color: var(--warn); font-size: 11px; }
-.sim-note { margin-top: 10px; color: var(--faint); font-size: 10px; line-height: 1.5; }
-
-/* —— 物品输入：模式切换 + 粘贴 + 已占位 —— */
-.sim-modes { display: flex; gap: 4px; margin-bottom: 10px; }
-.sim-paste { display: grid; gap: 6px; margin-bottom: 10px; }
-.sim-paste-ta { width: 100%; min-height: 96px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.35); color: var(--fg); padding: 8px; font: 11px/1.5 var(--font-mono); resize: vertical; }
-.sim-used { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.sim-used .input { width: 48px; }
-.sim-fam.occupied { opacity: 0.6; }
-.sim-fam.occupied .sim-fam-check { color: var(--rarity-magic, #8aa7ff); }
-.sim-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-.sim-panel-head h4 { margin: 0; }
-.sim-target-list { display: grid; gap: 6px; }
-.sim-target-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.18); padding: 7px 8px; }
-.sim-target-name { color: var(--fg); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-tier-mode { height: 28px; font-size: 11px; }
-.sim-tier-input { width: 64px; height: 28px; }
-.sim-existing-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.sim-existing-list span { border: 1px solid rgba(168, 66, 60, 0.45); border-radius: 3px; background: rgba(168, 66, 60, 0.12); color: var(--warn); padding: 3px 6px; font-size: 11px; }
-
-/* —— 方案分析结果 —— */
-.sim-verdict { padding: 8px 10px; border-radius: 3px; background: rgba(168, 66, 60, 0.12); border: 1px solid rgba(168, 66, 60, 0.4); color: var(--fg); font-size: 13px; margin-bottom: 12px; }
-.sim-verdict.must { background: rgba(111, 168, 119, 0.14); border-color: rgba(111, 168, 119, 0.5); color: var(--success); font-weight: 600; }
-
-.sim-section-head { font-size: 11px; color: var(--gold-bright); font-weight: 600; letter-spacing: 0.04em; margin: 12px 0 6px; padding-top: 10px; border-top: 1px solid var(--border); }
-.sim-section-head:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
-
-/* —— 有序操作步骤 —— */
-.sim-candidates { display: grid; gap: 5px; }
-.sim-candidate { display: grid; grid-template-columns: 34px minmax(0, 1fr) 58px 30px; align-items: center; gap: 6px; border: 1px solid var(--border); border-left: 3px solid var(--warn); border-radius: 3px; background: rgba(0, 0, 0, 0.18); padding: 6px 8px; font-size: 11px; }
-.sim-candidate.best { border-left-color: var(--gold); background: rgba(172, 149, 99, 0.1); }
-.sim-candidate-rank { color: var(--gold-bright); font: 600 11px var(--font-mono); }
-.sim-candidate-title { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-candidate-rate, .sim-candidate-steps { color: var(--muted); font: 11px var(--font-mono); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-.sim-steps { display: grid; gap: 6px; }
-.sim-step { border: 1px solid var(--border); border-left-width: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.2); overflow: hidden; }
-.sim-step.m-prep { border-left-color: var(--faint); }
-.sim-step.m-essence { border-left-color: var(--gold); }
-.sim-step.m-desecrate { border-left-color: #9a6cc4; }
-.sim-step.m-socket { border-left-color: var(--success); }
-.sim-step.m-rng { border-left-color: var(--warn); }
-.sim-step.m-final { border-left-color: #5b9bd5; }
-.sim-step-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; background: rgba(0, 0, 0, 0.2); }
-.sim-step-num { flex: none; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(172, 149, 99, 0.2); color: var(--gold-bright); font: 600 11px var(--font-mono); }
-.sim-step-tag { flex: none; font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 1px 5px; }
-.sim-step-target { flex: 1; font-size: 12px; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-step-determ { flex: none; color: var(--success); font-size: 12px; }
-.sim-step-body { display: flex; align-items: center; justify-content: space-between; padding: 5px 9px; border-top: 1px solid rgba(255, 255, 255, 0.04); }
-.sim-step-action { font: 12px var(--font-mono); color: var(--gold); }
-.sim-step-qty { font: 11px var(--font-mono); color: var(--muted); }
-.sim-step-note { padding: 4px 9px 6px; font-size: 10px; color: var(--faint); line-height: 1.4; border-top: 1px solid rgba(255, 255, 255, 0.03); }
-.sim-step-formula { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 8px; align-items: center; padding: 5px 9px 7px; border-top: 1px solid rgba(255, 255, 255, 0.03); font-size: 10px; color: var(--muted); }
-.sim-step-formula code { color: var(--gold-bright); font: 11px var(--font-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-blocked-list { display: grid; gap: 5px; }
-.sim-blocked-list div { border: 1px solid rgba(168, 66, 60, 0.42); border-radius: 3px; background: rgba(168, 66, 60, 0.12); color: var(--warn); padding: 6px 8px; font-size: 11px; line-height: 1.45; }
-
-.sim-assign { display: grid; gap: 4px; margin-bottom: 12px; }
-.sim-assign-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 8px; align-items: center; border: 1px solid var(--border); border-left-width: 3px; border-radius: 3px; background: rgba(0, 0, 0, 0.2); padding: 5px 8px; font-size: 12px; }
-.sim-assign-row.m-essence { border-left-color: var(--gold); }
-.sim-assign-row.m-desecrate { border-left-color: #9a6cc4; }
-.sim-assign-row.m-socket { border-left-color: var(--success); }
-.sim-assign-row.m-rng { border-left-color: var(--warn); }
-.sim-assign-tag { font-size: 10px; color: var(--muted); }
-.sim-assign-name { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sim-assign-detail { font: 10px var(--font-mono); color: var(--faint); text-align: right; }
-
-.sim-prereq { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
-.sim-prereq-head { font-size: 11px; color: var(--gold-bright); margin-bottom: 4px; }
-.sim-prereq-row { font-size: 11px; color: var(--fg-2); line-height: 1.5; margin-bottom: 3px; }
-
-@media (max-width: 1100px) { .sim-affix-cols { grid-template-columns: 1fr; } }
-
 /* ===== 交互式模拟做装 v2 ===== */
 .cs2-layout { min-height: 100%; display: grid; grid-template-columns: minmax(440px, 1.15fr) minmax(300px, 360px) 304px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
 .cs2-pick, .cs2-plancol, .cs2-result { display: grid; gap: 12px; align-content: start; }
@@ -151,10 +40,10 @@
 .cs2-affix-tier { font: 10px var(--font-mono); color: var(--gold-bright); border: 1px solid var(--gold-line); border-radius: 2px; padding: 0 3px; flex: none; }
 .cs2-affix-text { flex: 1; }
 .cs2-affix-tag { font-size: 9px; padding: 0 4px; border-radius: 2px; flex: none; }
-.cs2-affix-tag.fractured { color: #caa15a; border: 1px solid #6b5a2f; }
-.cs2-affix-tag.desecrated { color: #b18cd6; border: 1px solid #5b3d77; }
-.cs2-affix-tag.essence { color: #7fb88f; border: 1px solid #3d6b4a; }
-.cs2-affix-tag.crafted { color: var(--mod-blue); border: 1px solid #3a3f6b; }
+.cs2-affix-tag.fractured { color: var(--affix-fracture); border: 1px solid var(--affix-fracture-line); }
+.cs2-affix-tag.desecrated { color: var(--affix-desecrate); border: 1px solid var(--affix-desecrate-line); }
+.cs2-affix-tag.essence { color: var(--affix-essence); border: 1px solid var(--affix-essence-line); }
+.cs2-affix-tag.crafted { color: var(--mod-blue); border: 1px solid var(--affix-crafted-line); }
 .cs2-card-sep { height: 1px; background: var(--border); margin: 5px 0; }
 .cs2-card-blank { padding: 20px 12px; text-align: center; color: var(--faint); font-size: 12px; }
 .cs2-card-corrupt { text-align: center; color: var(--danger); font-size: 12px; padding: 6px; border-top: 1px solid var(--border); background: rgba(168, 66, 60, 0.1); }
@@ -168,7 +57,7 @@
 .cs2-evt.k-remove { color: var(--danger); }
 .cs2-evt.k-rarity { color: var(--gold-bright); }
 .cs2-evt.k-corrupt { color: var(--danger); }
-.cs2-evt.k-fracture { color: #caa15a; }
+.cs2-evt.k-fracture { color: var(--affix-fracture); }
 
 .cs2-target-add { display: grid; grid-template-columns: 86px 1fr auto; gap: 6px; margin-bottom: 8px; }
 .cs2-targets { display: grid; gap: 6px; }
@@ -238,8 +127,8 @@
 .cs2-have-btn { min-width: 30px; height: 20px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.24); color: var(--muted); font-size: 10px; cursor: pointer; transition: border-color .12s var(--ease), color .12s var(--ease), background .12s var(--ease); }
 /* 底材按钮 hover 态（设计 §24.2）：可感知交互，与激活蓝态区分（hover 走金线，激活走魔法蓝） */
 .cs2-have-btn:hover { border-color: var(--gold-line); color: var(--fg); background: rgba(172, 149, 99, 0.1); }
-.cs2-have-btn.active { border-color: rgba(138, 167, 255, 0.55); background: rgba(138, 167, 255, 0.14); color: var(--rarity-magic); }
-.cs2-have-btn.active:hover { border-color: rgba(138, 167, 255, 0.8); color: var(--rarity-magic); background: rgba(138, 167, 255, 0.2); }
+.cs2-have-btn.active { border-color: rgba(136, 136, 255, 0.55); background: rgba(136, 136, 255, 0.14); color: var(--rarity-magic); }
+.cs2-have-btn.active:hover { border-color: rgba(136, 136, 255, 0.8); color: var(--rarity-magic); background: rgba(136, 136, 255, 0.2); }
 
 .cs2-target-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
 .cs2-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(172, 149, 99, 0.1); color: var(--fg); font-size: 11px; padding: 3px 6px; }
@@ -297,7 +186,7 @@
 .cs2-aff { padding: 5px 8px; }
 .cs2-aff.done { border-left: 3px solid var(--success); }
 .cs2-aff-r1 { display: flex; align-items: center; gap: 7px; cursor: pointer; margin: 0; }
-.cs2-aff-cb { width: 14px; height: 14px; accent-color: var(--gold); cursor: pointer; flex: none; margin: 0; }
+.cs2-aff-cb { width: 14px; height: 14px; cursor: pointer; flex: none; margin: 0; }
 .cs2-aff-r1 .cs2-aff-name { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs2-aff.target .cs2-aff-r1 .cs2-aff-name { color: var(--gold-bright); }
 .cs2-aff-r1 .cs2-aff-w { margin-left: auto; font: 10px var(--font-mono); color: var(--faint); flex: none; }
@@ -409,8 +298,8 @@
 
 /* 精华/亵渎来源徽标 */
 .cs2-aff-badge { font-size: 9px; line-height: 1.4; padding: 0 4px; border-radius: 2px; flex: none; }
-.cs2-aff-badge.ess { color: #7fb88f; border: 1px solid #3d6b4a; }
-.cs2-aff-badge.des { color: #b18cd6; border: 1px solid #5b3d77; }
+.cs2-aff-badge.ess { color: var(--affix-essence); border: 1px solid var(--affix-essence-line); }
+.cs2-aff-badge.des { color: var(--affix-desecrate); border: 1px solid var(--affix-desecrate-line); }
 .cs2-aff.existing { border-left: 3px solid var(--rarity-magic); }
 
 /* 基底按分类成块（武器/副手/防具/饰品/珠宝/药剂），一眼分清 */
@@ -432,10 +321,8 @@
 .cs2-chip-grouplabel i { font-style: normal; opacity: 0.6; }
 .cs2-chip-group .cs2-target-chips { margin: 0; }
 
-/* 保底步骤：前/后缀侧标 + 风险提示 */
+/* 保底步骤：前/后缀侧标 + 风险提示（侧标配色由下方「前缀=紫/后缀=青」统一段接管） */
 .cs2-step-side { font-style: normal; font-size: 10px; padding: 0 4px; border-radius: 2px; flex: none; color: var(--muted); border: 1px solid var(--border); }
-.cs2-step.prefix .cs2-step-side { color: var(--mod-blue); border-color: rgba(110,150,220,0.4); }
-.cs2-step.suffix .cs2-step-side { color: var(--rarity-magic); border-color: rgba(150,150,230,0.4); }
 .cs2-step-hint { font-style: normal; color: var(--danger); }
 
 /* §29 T阶 tip 表格化：整个 .cs2-aff-tip 成单一 grid 表格，各 .cs2-tip-row 用 display:contents
@@ -469,42 +356,39 @@
 /* 必成方案通货 tips：多条通货分块 */
 .cs2-cur-block + .cs2-cur-block { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--border); }
 
-/* 精华可固定做出的 T 阶：绿色标记“精T#” */
-/* 精华=青(官方精华主题色)，渎灵=绿(官方亵渎主题色) */
-:root { --ess-accent: #3bc4d4; --des-accent: #79b14d; }
-.cs2-tier-btn.ess:not(.over) { border-color: #2b7d87; color: var(--ess-accent); }
-.cs2-tier-btn.ess.active:not(.over) { background: rgba(59, 196, 212, 0.2); color: #76dbe8; border-color: var(--ess-accent); }
-.cs2-tier-btn.des:not(.over) { border-color: #4d6f32; color: var(--des-accent); }
-.cs2-tier-btn.des.active:not(.over) { background: rgba(121, 177, 77, 0.2); color: #9bd06d; border-color: var(--des-accent); }
-.cs2-tip-row.ess b { color: var(--ess-accent); }
-.cs2-tip-row.des b { color: var(--des-accent); }
+/* 精华可固定做出的 T 阶：精华=青、渎灵=绿（官方主题色），token 定义见 tokens.css 做装领域色段 */
+.cs2-tier-btn.ess:not(.over) { border-color: var(--craft-ess-line); color: var(--craft-ess); }
+.cs2-tier-btn.ess.active:not(.over) { background: var(--craft-ess-bg); color: var(--craft-ess-bright); border-color: var(--craft-ess); }
+.cs2-tier-btn.des:not(.over) { border-color: var(--craft-des-line); color: var(--craft-des); }
+.cs2-tier-btn.des.active:not(.over) { background: var(--craft-des-bg); color: var(--craft-des-bright); border-color: var(--craft-des); }
+.cs2-tip-row.ess b { color: var(--craft-ess); }
+.cs2-tip-row.des b { color: var(--craft-des); }
 
-/* 必成步骤标记为绿色“必成” */
+/* 必成步骤标记为绿色“必成”（状态语义走全局 --success，不复用精华徽标绿） */
 .cs2-step-pct { white-space: nowrap; }
-.cs2-step-pct.certain { color: #7fb88f; }
+.cs2-step-pct.certain { color: var(--success); }
 /* 估算难度档(完美崇高 min_level 存疑)：不展示绝对期望，斜体暖色提示「仅相对难度」 */
 .cs2-step-pct.estimated { color: var(--warn); font-style: italic; font-size: 10px; }
 
 /* 步骤可信度来源标签：community=社区逆向估算(亵渎)，用亵渎绿提示「非精确」 */
-.cs2-step-conf { font-style: normal; font-size: 9px; color: var(--des-accent); opacity: 0.85; white-space: nowrap; }
+.cs2-step-conf { font-style: normal; font-size: 9px; color: var(--craft-des); opacity: 0.85; white-space: nowrap; }
 
 /* 「该买别做」启发式提示块：与必成方案区分，用暖橙警示色，不混入步骤 */
 .cs2-buyadvice { display: flex; flex-direction: column; gap: 3px; margin-top: 9px; padding: 8px 10px; border: 1px solid rgba(214, 162, 92, 0.45); border-left: 3px solid var(--gold); border-radius: 3px; background: rgba(172, 149, 99, 0.08); }
 .cs2-buyadvice-title { font-size: 12px; font-weight: 600; color: var(--gold-bright); }
 .cs2-buyadvice-reason { font-size: 11px; line-height: 1.5; color: var(--fg-2); }
 
-/* 前缀=紫 / 后缀=青：统一前后缀强调配色（列头、目标分组标签、必成步骤侧标、词条） */
-:root { --prefix-accent: #e87aa6; --suffix-accent: #5b93e0; }
-.cs2-aff-col .craft-col-head.prefix { color: var(--prefix-accent); }
-.cs2-aff-col .craft-col-head.suffix { color: var(--suffix-accent); }
-.cs2-chip-group.prefix { border-left-color: var(--prefix-accent); }
-.cs2-chip-group.suffix { border-left-color: var(--suffix-accent); }
-.cs2-chip-group.prefix .cs2-chip-grouplabel { color: var(--prefix-accent); }
-.cs2-chip-group.suffix .cs2-chip-grouplabel { color: var(--suffix-accent); }
-.cs2-chip.prefix { border-color: rgba(232, 122, 166, 0.5); background: rgba(232, 122, 166, 0.1); }
-.cs2-chip.suffix { border-color: rgba(91, 147, 224, 0.5); background: rgba(91, 147, 224, 0.1); }
-.cs2-step.prefix .cs2-step-side { color: var(--prefix-accent); border-color: rgba(232, 122, 166, 0.55); background: rgba(232, 122, 166, 0.1); }
-.cs2-step.suffix .cs2-step-side { color: var(--suffix-accent); border-color: rgba(91, 147, 224, 0.55); background: rgba(91, 147, 224, 0.1); }
+/* 前缀=紫 / 后缀=青：统一前后缀强调配色（列头、目标分组标签、必成步骤侧标、词条），token 见 tokens.css */
+.cs2-aff-col .craft-col-head.prefix { color: var(--craft-prefix); }
+.cs2-aff-col .craft-col-head.suffix { color: var(--craft-suffix); }
+.cs2-chip-group.prefix { border-left-color: var(--craft-prefix); }
+.cs2-chip-group.suffix { border-left-color: var(--craft-suffix); }
+.cs2-chip-group.prefix .cs2-chip-grouplabel { color: var(--craft-prefix); }
+.cs2-chip-group.suffix .cs2-chip-grouplabel { color: var(--craft-suffix); }
+.cs2-chip.prefix { border-color: var(--craft-prefix-line); background: var(--craft-prefix-bg); }
+.cs2-chip.suffix { border-color: var(--craft-suffix-line); background: var(--craft-suffix-bg); }
+.cs2-step.prefix .cs2-step-side { color: var(--craft-prefix); border-color: var(--craft-prefix-line); background: var(--craft-prefix-bg); }
+.cs2-step.suffix .cs2-step-side { color: var(--craft-suffix); border-color: var(--craft-suffix-line); background: var(--craft-suffix-bg); }
 
 /* 概率为估算的诚实提示 */
 .cs2-weightnote { font-size: 10px; color: var(--faint); margin: -2px 0 8px; line-height: 1.4; }
@@ -519,13 +403,13 @@
 .cs2-prep-why { font-size: 10px; color: var(--faint); line-height: 1.5; margin-top: 3px; }
 .cs2-msteps { display: grid; gap: 7px; }
 .cs2-mstep { border: 1px solid var(--border); border-left: 2px solid var(--border); border-radius: 4px; padding: 6px 9px; background: rgba(0, 0, 0, 0.18); }
-.cs2-mstep.prefix { border-left-color: var(--prefix-accent); }
-.cs2-mstep.suffix { border-left-color: var(--suffix-accent); }
+.cs2-mstep.prefix { border-left-color: var(--craft-prefix); }
+.cs2-mstep.suffix { border-left-color: var(--craft-suffix); }
 .cs2-mstep-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
 .cs2-mstep-n { font: 600 11px var(--font-mono); color: var(--gold-bright); white-space: nowrap; }
 .cs2-mstep-title { font-size: 12px; font-weight: 600; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs2-mstep-odds { margin-left: auto; font: 10px var(--font-mono); color: var(--success); white-space: nowrap; }
-.cs2-mstep-odds.certain { color: #7fb88f; }
+.cs2-mstep-odds.certain { color: var(--success); }
 .cs2-mstep-odds.estimated { color: var(--warn); font-style: italic; }
 .cs2-mstep-effect { font-size: 10px; color: var(--faint); line-height: 1.5; padding-left: 2px; }
 .cs2-mstep-do { font-size: 11px; color: var(--fg-2); line-height: 1.6; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
@@ -546,7 +430,9 @@
 .cs2-cur-chip-icon { width: 17px; height: 17px; object-fit: contain; flex: none; vertical-align: middle; }
 .cs2-cur-chip-name { color: var(--fg-2); font-weight: 600; }
 .cs2-cur-chip-x { font: 10px var(--font-mono); color: var(--gold-bright); }
-/* chip tooltip：仿 PoE2 物品 tip（近黑底 + 细金边），上方弹出、防溢出（水平居中且限宽），纯 CSS */
+/* chip tooltip：仿 PoE2 物品 tip（近黑底 + 细金边），上方弹出、防溢出（水平居中且限宽），纯 CSS。
+   本块为游戏 tooltip 还原域（同 poe-tooltip.css 豁免）：通用色引 --poe-*，
+   仅还原专属的边线暗金 #3d3325/#6b5a3c 与 essmod 暗蓝 #6f6fbf 保留字面值。 */
 .cs2-cur-chip-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
   min-width: 180px; max-width: 420px; white-space: normal; text-align: center;
   padding: 0; border: 1px solid #3d3325; border-radius: 3px; background: rgba(0, 0, 0, 0.94);
@@ -554,17 +440,17 @@
 .cs2-cur-chip:not(.no-tip):hover .cs2-cur-chip-tip { display: block; }
 /* 头部名称条：通货金、居中、深底带上下描边 */
 .cs2-cur-chip-tip .cs2-tip-head { display: block; padding: 5px 10px; font-size: 12px; font-weight: 600;
-  color: #aa9e82; text-align: center; background: rgba(0, 0, 0, 0.45);
+  color: var(--poe-currency); text-align: center; background: rgba(0, 0, 0, 0.45);
   border-top: 1px solid rgba(61, 51, 37, 0.7); border-bottom: 1px solid rgba(61, 51, 37, 0.7); }
 /* 金系渐变分隔线 */
 .cs2-cur-chip-tip .cs2-tip-sep { display: block; height: 1px; margin: 0;
   background: linear-gradient(90deg, transparent, #3d3325 18%, #6b5a3c 50%, #3d3325 82%, transparent); }
 /* 通用表述正文：灰白、居中、多行 */
 .cs2-cur-chip-tip .cs2-tip-effect { display: block; padding: 6px 10px; font-size: 11px; line-height: 1.5;
-  color: #c8c8c8; text-align: center; }
+  color: var(--poe-normal); text-align: center; }
 /* 精髓保证词缀行：魔法蓝，前带「前缀/后缀」小标 */
 .cs2-cur-chip-tip .cs2-tip-essmod { display: block; padding: 3px 10px; font-size: 11px; line-height: 1.45;
-  color: #8888ff; text-align: center; }
+  color: var(--poe-magic); text-align: center; }
 .cs2-cur-chip-tip .cs2-tip-essmod:last-child { padding-bottom: 7px; }
 .cs2-cur-chip-tip .cs2-tip-essmod b { color: #6f6fbf; font-weight: 600; margin-right: 5px; }
 /* 内嵌于词缀 tip 内的精髓 chip：仅图标+名字，不再嵌套 tooltip；名字随 tip 主题色 */
@@ -602,7 +488,7 @@
 }
 .cs2-disable-item:hover { color: var(--fg-2); }
 .cs2-disable-item.on { color: var(--gold-bright); }
-.cs2-disable-item input { accent-color: var(--gold); width: 12px; height: 12px; flex: none; cursor: pointer; }
+.cs2-disable-item input { width: 12px; height: 12px; flex: none; cursor: pointer; }
 .cs2-disable-clear {
   grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 2px 8px;
   border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24);

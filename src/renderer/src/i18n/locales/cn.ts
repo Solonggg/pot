@@ -11,6 +11,9 @@ const cn: Record<string, string> = {
   'results.summary': '共 {total} 条，已取回 {fetched} 条',
   'results.cached': '（缓存）',
   'results.retryAfter': '（约 {sec} 秒后可重试）',
+  'results.loadMore': '加载更多',
+  'results.loadingMore': '取回中…',
+  'results.fetchCap': '官方单次查询最多返回 {cap} 条，如需更多请缩小筛选范围',
 
   // —— 物品卡 / 行 ——
   'item.online': '在线',
@@ -350,8 +353,8 @@ const cn: Record<string, string> = {
   'patches.fetchFromForum': '从官方论坛拉取',
   'patches.original': '原文',
   'patches.translation': '译文',
-  'patches.translating': '翻译中（{tool}）…',
-  'patches.translateWith': '用 {tool} 翻译',
+  'patches.translating': 'AI 翻译中…',
+  'patches.translateWith': 'AI 翻译',
   'patches.viewOfficial': '查看官方原文',
   'patches.checking': '检查中…',
   'patches.checkNew': '检查新补丁',
@@ -359,6 +362,7 @@ const cn: Record<string, string> = {
 
   // —— 我的收藏 FavoritesView ——
   'favorites.empty': '还没有收藏。在搜索结果的物品详情里点星标即可收藏快照。',
+  'favorites.goSearch': '去市场搜索',
   'favorites.count': '共 {n} 条收藏快照',
   'favorites.favoritedAt': '收藏于 {time}',
   'favorites.staleNote': '收藏于 {time}（{league}），价格与在售状态可能已变化。',
@@ -488,6 +492,7 @@ const cn: Record<string, string> = {
   'mods.ilvlMin': '最低',
   'mods.ilvlMax': '最高',
   'mods.expandAll': '全部展开',
+  'mods.noMatch': '没有匹配的词缀，试着放宽搜索或等级区间。',
   'mods.collapseAll': '全部收起',
   'mods.collapseBases': '折叠',
   'mods.expandBases': '展开',
@@ -577,7 +582,8 @@ const cn: Record<string, string> = {
   'gamefiles.status.appliedAt': '上次应用 {time}',
   'gamefiles.status.gamePath': '游戏路径',
   'gamefiles.status.indexHash': '版本基线',
-  'gamefiles.status.noGamePath': '尚未设置游戏安装目录，请到「设置 · 游戏客户端」配置后再操作。',
+  'gamefiles.status.noGamePath': '尚未设置游戏安装目录，配置后即可应用补丁。',
+  'gamefiles.status.goSettings': '前往设置',
   'gamefiles.status.gameUpdatedHint': '检测到游戏版本已更新，原补丁已失效，请重新应用。',
   'gamefiles.status.foreignPatch': '检测到第三方补丁痕迹，建议先在 Steam 校验游戏完整性获得干净基线：',
   'gamefiles.status.foreignIgnore': '忽略',

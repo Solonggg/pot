@@ -91,6 +91,30 @@
   --rarity-rare: #ffff77;
   --rarity-unique: #af6025;
   --mod-blue: #8888ff;
+  /* 做装领域色（craftsim 专用语义，禁止挪作普通 UI 配色）。
+     前缀/后缀强调贯穿列头、目标分组、步骤侧标；精华=青、渎灵=绿为 UI 强调
+     （T 阶按钮、可信度标），来源徽标（badge/tag）还原游戏内词缀标签观感。 */
+  --craft-prefix: #e87aa6;
+  --craft-prefix-line: rgba(232, 122, 166, 0.55);
+  --craft-prefix-bg: rgba(232, 122, 166, 0.1);
+  --craft-suffix: #5b93e0;
+  --craft-suffix-line: rgba(91, 147, 224, 0.55);
+  --craft-suffix-bg: rgba(91, 147, 224, 0.1);
+  --craft-ess: #3bc4d4;
+  --craft-ess-bright: #76dbe8;
+  --craft-ess-line: #2b7d87;
+  --craft-ess-bg: rgba(59, 196, 212, 0.2);
+  --craft-des: #79b14d;
+  --craft-des-bright: #9bd06d;
+  --craft-des-line: #4d6f32;
+  --craft-des-bg: rgba(121, 177, 77, 0.2);
+  --affix-fracture: #caa15a;
+  --affix-fracture-line: #6b5a2f;
+  --affix-desecrate: #b18cd6;
+  --affix-desecrate-line: #5b3d77;
+  --affix-essence: #7fb88f;
+  --affix-essence-line: #3d6b4a;
+  --affix-crafted-line: #3a3f6b;
   /* 字体栈全部以内嵌字体打头，系统字体仅作最终回退（对齐官网：标题 OptimusPrinceps≈Cinzel，
      正文 Fontin）；CJK 统一由内嵌 Noto Serif SC Variable 承接，摆脱 SimSun/雅黑渲染差异。 */
   --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
@@ -253,7 +277,10 @@ select optgroup {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
-summary:focus-visible {
+textarea:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px rgba(172, 149, 99, 0.5);
   position: relative;

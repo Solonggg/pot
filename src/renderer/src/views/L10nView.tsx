@@ -9,6 +9,7 @@ import type { L10nOptions } from '@shared/gamefiles'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
 import { useGamePatch } from './useGamePatch'
+import { useAppStore } from '../store'
 import { useT } from '../i18n'
 
 const DEFAULT_L10N: L10nOptions = { simplified: false, tierGold: false, priceInject: false }
@@ -46,7 +47,11 @@ export function L10nView({
 
   return (
     <div className="gp-layout">
-      <GamePatchStatusCard status={gp.status} onIgnoreForeign={(files) => void gp.ignoreForeign(files)} />
+      <GamePatchStatusCard
+        status={gp.status}
+        onIgnoreForeign={(files) => void gp.ignoreForeign(files)}
+        onGoSettings={() => useAppStore.getState().setView('settings')}
+      />
 
       <section className="settings-card">
         <h3>{t('l10nView.toggles.title')}</h3>

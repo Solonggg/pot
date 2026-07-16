@@ -251,12 +251,14 @@ export default function App(): JSX.Element {
               result={result}
               tradeError={s.tradeError}
               favoredIds={favoredIds}
+              loadingMore={s.loadingMore}
+              onLoadMore={s.fetchMoreResults}
               onToggleFavorite={s.toggleFavorite}
               onBuy={s.setBuyItem}
             />
           )}
           {view === 'results' && (
-            <ResultsView lang={lang} result={result} error={s.tradeError} favoredIds={favoredIds} onToggleFavorite={s.toggleFavorite} onBuy={s.setBuyItem} />
+            <ResultsView lang={lang} result={result} error={s.tradeError} favoredIds={favoredIds} loadingMore={s.loadingMore} onLoadMore={s.fetchMoreResults} onToggleFavorite={s.toggleFavorite} onBuy={s.setBuyItem} />
           )}
           {view === 'history' && <HistoryView entries={s.history} onApply={(e) => s.applyPrefill(e.payload)} onRemove={s.removeHistory} />}
           {view === 'favorites' && (
@@ -285,7 +287,6 @@ export default function App(): JSX.Element {
               onTranslate={s.translatePatch}
               translatingId={s.translatingId}
               translateError={s.translateError}
-              translator={s.settings.translator}
             />
           )}
           {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}

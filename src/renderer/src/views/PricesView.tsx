@@ -316,7 +316,18 @@ export function PricesView(): JSX.Element {
       {error ? (
         <div className="empty-note">{error}</div>
       ) : loading && shown.length === 0 ? (
-        <div className="empty-note">{t('prices.loadingList')}</div>
+        /* 骨架屏：按最终表格行形占位，避免加载完成后布局跳动；静态灰块（项目纪律不用循环动画） */
+        <div className="prices-table-wrap prices-skeleton" aria-label={t('prices.loadingList')}>
+          {Array.from({ length: 10 }, (_, i) => (
+            <div className="prices-skel-row" key={i}>
+              <span className="skel skel-icon" />
+              <span className="skel skel-name" />
+              <span className="skel skel-num" />
+              <span className="skel skel-num" />
+              <span className="skel skel-num short" />
+            </div>
+          ))}
+        </div>
       ) : shown.length === 0 ? (
         <div className="empty-note">{t('prices.empty')}</div>
       ) : (

@@ -39,6 +39,12 @@
 /* 收藏视图 */
 .stale-note { padding: 9px 12px; border: 1px solid var(--warn); border-radius: 3px; color: var(--warn); font-size: 12px; background: rgba(192, 138, 62, 0.07); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .empty-note { padding: 40px 22px; text-align: center; color: var(--muted); font-size: 13px; }
+.empty-note p { margin: 0 0 12px; }
+
+/* 加载更多：结果网格底部居中，显式点击取回下一批 */
+.results-more { display: flex; justify-content: center; padding: 14px 0 6px; }
+.results-more .btn { min-width: 160px; }
+.results-cap-note { color: var(--faint); font-size: 12px; }
 
 /* 市场页内联结果：撑满下方剩余分栏（tooltip 网格，不再整页跳转） */
 .market-results .results-tooltip { padding: 0; }

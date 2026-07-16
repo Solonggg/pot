@@ -46,6 +46,8 @@ export interface SearchResult {
   queryId: string
   total: number
   items: TradeItem[]
+  /** 本次 search 官方返回的全部结果 id（上限约 100），「加载更多」按批 fetch 其余 id */
+  resultIds: string[]
   /** 命中本地缓存时为 true（未消耗官方配额） */
   fromCache: boolean
 }

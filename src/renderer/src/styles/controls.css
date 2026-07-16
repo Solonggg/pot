@@ -8,6 +8,12 @@
    视觉层级硬性要求：同页出现时一级按钮 > 二级标签，大小对比必须和谐。
    author: wangjie */
 
+/* ---- 复选框 ---- */
+/* 全局基线：勾选走金色，杜绝系统默认蓝破坏金色纪律。各视图只允许调整尺寸，不再各自声明 accent-color */
+input[type='checkbox'] {
+  accent-color: var(--gold);
+}
+
 /* ---- 文本输入 / 下拉 ---- */
 .input {
   width: 100%;

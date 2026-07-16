@@ -311,7 +311,11 @@ export function FxView({
         </section>
 
         {/* 游戏更新状态卡：贴右栏底部（margin-top:auto），大类屏蔽之下。 */}
-        <GamePatchStatusCard status={gp.status} onIgnoreForeign={(files) => void gp.ignoreForeign(files)} />
+        <GamePatchStatusCard
+          status={gp.status}
+          onIgnoreForeign={(files) => void gp.ignoreForeign(files)}
+          onGoSettings={() => useAppStore.getState().setView('settings')}
+        />
       </div>
 
       <section className="settings-card fx-skills-card">
@@ -404,7 +408,10 @@ export function FxView({
                     toggleGroupFav(g)
                   }}
                 >
-                  {fav ? '★' : '☆'}
+                  {/* 与 ItemCard 收藏星标同款 SVG 路径，统一星标图标语言 */}
+                  <svg viewBox="0 0 24 24" fill={fav ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                    <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.5l6.3-.8z" />
+                  </svg>
                 </button>
               </label>
             )

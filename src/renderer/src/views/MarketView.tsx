@@ -38,6 +38,8 @@ export function MarketView({
   result = null,
   tradeError = null,
   favoredIds = EMPTY_FAVORED,
+  loadingMore = false,
+  onLoadMore = noop,
   onToggleFavorite = noop,
   onBuy = noop
 }: {
@@ -52,6 +54,8 @@ export function MarketView({
   result?: SearchResult | null
   tradeError?: TradeError | null
   favoredIds?: Set<string>
+  loadingMore?: boolean
+  onLoadMore?(): void
   onToggleFavorite?(item: TradeItem): void
   onBuy?(item: TradeItem): void
 }): JSX.Element {
@@ -417,6 +421,8 @@ export function MarketView({
           result={result}
           error={tradeError}
           favoredIds={favoredIds}
+          loadingMore={loadingMore}
+          onLoadMore={onLoadMore}
           onToggleFavorite={onToggleFavorite}
           onBuy={onBuy}
         />

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ItemCard, timeAgo } from '../components/ItemCard'
 import { ResultRow } from './ResultsView'
+import { useAppStore } from '../store'
 import type { DisplayLang } from '../modifier/match'
 import type { FavoriteEntry } from '@shared/favorites'
 import { t } from '../i18n'
@@ -21,7 +22,14 @@ export function FavoritesView({
   const [activeIdx, setActiveIdx] = useState(0)
 
   if (favorites.length === 0) {
-    return <div className="empty-note">{t('favorites.empty', lang)}</div>
+    return (
+      <div className="empty-note">
+        <p>{t('favorites.empty', lang)}</p>
+        <button className="btn" onClick={() => useAppStore.getState().setView('market')}>
+          {t('favorites.goSearch', lang)}
+        </button>
+      </div>
+    )
   }
 
   const active = favorites[Math.min(activeIdx, favorites.length - 1)]

@@ -52,6 +52,7 @@
 - 普通界面文字、边框和选中态只使用上述暖黑、文字和金色体系，不新增饱和红绿蓝作为装饰色。
 - `--success`、`--warn`、`--danger` 只表达状态，不承担品牌强调。
 - 稀有度色是领域语义：`--rarity-normal`、`--rarity-magic`、`--rarity-rare`、`--rarity-unique`，禁止挪作普通 UI 配色。
+- 做装领域色同为领域语义（定义见 `tokens.css` 做装段）：`--craft-prefix` / `--craft-suffix`（前后缀强调）、`--craft-ess` / `--craft-des` 系（精华青 / 渎灵绿 UI 强调）、`--affix-fracture` / `--affix-desecrate` / `--affix-essence` 系（词缀来源徽标还原色），禁止挪作普通 UI 配色。
 - `components/poe-tooltip/poe-tooltip.css` 是游戏还原域，可使用 `--poe-*` 原色，不受普通界面金色纪律限制。
 
 ### 字体

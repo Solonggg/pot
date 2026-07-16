@@ -104,6 +104,11 @@
   color: var(--warn);
   line-height: 1.5;
 }
+/* 未设目录提示的行动入口：紧随提示文字，行动优先于让用户自己找路 */
+.gp-goto-settings {
+  margin-left: 8px;
+  vertical-align: baseline;
+}
 .gp-status-warn.strong {
   font-weight: 600;
 }
@@ -293,7 +298,6 @@
   flex: 0 0 auto;
   width: 14px;
   height: 14px;
-  accent-color: var(--gold);
   cursor: pointer;
 }
 .fx-skill-icon {
@@ -325,13 +329,18 @@
 /* 收藏星标：未收藏空心暗色，hover 转暗金；收藏态实心金色。 */
 .fx-skill-fav {
   flex: 0 0 auto;
+  display: grid;
+  place-items: center;
   padding: 0 2px;
   border: 0;
   background: transparent;
-  font-size: 15px;
   line-height: 1;
   color: var(--faint);
   cursor: pointer;
+}
+.fx-skill-fav svg {
+  width: 14px;
+  height: 14px;
 }
 .fx-skill-fav:hover {
   color: var(--gold-dim);

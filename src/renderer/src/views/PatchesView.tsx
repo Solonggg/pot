@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { stripLeadingTitle, type PatchEntry } from '@shared/patches'
-import type { TranslatorTool } from '@shared/auth'
 import { useT } from '../i18n'
 
 /** 官方补丁：主从视图 + 原文/译文 tab，见 doc/standards/ui-design.md */
@@ -10,8 +9,7 @@ export function PatchesView({
   onRefresh,
   onTranslate,
   translatingId,
-  translateError,
-  translator
+  translateError
 }: {
   patches: PatchEntry[]
   refreshing: boolean
@@ -19,7 +17,6 @@ export function PatchesView({
   onTranslate(threadId: string): void
   translatingId: string | null
   translateError: string | null
-  translator: TranslatorTool
 }): JSX.Element {
   const t = useT()
   const [activeIdx, setActiveIdx] = useState(0)
@@ -60,7 +57,7 @@ export function PatchesView({
             </button>
             {!hasCn &&
               (translatingId === active.threadId ? (
-                <span className="pending-hint">{t('patches.translating', { tool: translator })}</span>
+                <span className="pending-hint">{t('patches.translating')}</span>
               ) : (
                 <button
                   className="btn small ghost"
@@ -68,7 +65,7 @@ export function PatchesView({
                   disabled={!!translatingId}
                   onClick={() => onTranslate(active.threadId)}
                 >
-                  {t('patches.translateWith', { tool: translator })}
+                  {t('patches.translateWith')}
                 </button>
               ))}
             {translateError && translatingId === null && <span className="pending-hint">{translateError}</span>}

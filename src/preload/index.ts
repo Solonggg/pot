@@ -11,6 +11,7 @@ const api: PotApi = {
   },
   trade: {
     search: (league: string, payload: SearchPayload) => ipcRenderer.invoke(IPC.tradeSearch, league, payload),
+    fetchMore: (queryId: string, ids: string[]) => ipcRenderer.invoke(IPC.tradeFetchMore, queryId, ids),
     rateSnapshot: () => ipcRenderer.invoke(IPC.tradeRateSnapshot)
   },
   favorites: {

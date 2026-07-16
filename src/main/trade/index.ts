@@ -19,6 +19,13 @@ export function registerTradeIpc(): void {
       throw new Error('TRADE_ERR:' + JSON.stringify(err))
     }
   })
+  ipcMain.handle(IPC.tradeFetchMore, async (_e, queryId: string, ids: string[]) => {
+    try {
+      return await client.fetchMore(queryId, ids)
+    } catch (err) {
+      throw new Error('TRADE_ERR:' + JSON.stringify(err))
+    }
+  })
   ipcMain.handle(IPC.tradeRateSnapshot, () => ({
     search: client.searchLimiter.snapshot(),
     fetch: client.fetchLimiter.snapshot()

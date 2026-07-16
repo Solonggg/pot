@@ -12,6 +12,8 @@ export function ResultsView({
   result,
   error,
   favoredIds,
+  loadingMore,
+  onLoadMore,
   onToggleFavorite,
   onBuy
 }: {
@@ -19,6 +21,8 @@ export function ResultsView({
   result: SearchResult | null
   error: TradeError | null
   favoredIds: Set<string>
+  loadingMore: boolean
+  onLoadMore(): void
   onToggleFavorite(item: TradeItem): void
   onBuy(item: TradeItem): void
 }): JSX.Element {
@@ -58,6 +62,18 @@ export function ResultsView({
             onBuy={() => onBuy(item)}
           />
         ))}
+      </div>
+      {/* 显式点击加载（不做无限滚动）：每次多消耗官方 fetch 配额，由用户主动决定 */}
+      <div className="results-more">
+        {result.items.length < result.resultIds.length ? (
+          <button className="btn" disabled={loadingMore} onClick={onLoadMore}>
+            {loadingMore ? t('results.loadingMore', lang) : t('results.loadMore', lang)}
+          </button>
+        ) : (
+          result.total > result.resultIds.length && (
+            <span className="results-cap-note">{t('results.fetchCap', lang, { cap: result.resultIds.length })}</span>
+          )
+        )}
       </div>
     </div>
   )
