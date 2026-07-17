@@ -7,6 +7,7 @@ import type { AbstractState } from '../state'
 import type { MdpAction } from '../actions'
 import type { MdpContext, Transition } from '../transition'
 import type { CurrencyBehavior, EnumerateCtx, MdpCostItem } from './types'
+import { packState } from '../state'
 import { addOneWordAnySide, deleteDistribution, lockItems, mergeTransitions, whittleDelete } from './shared'
 import { CHAOS_FLOORS } from '../../catalog'
 import { OMEN_ERASE, OMEN_WHITTLE } from '../../omens'
@@ -33,9 +34,17 @@ export const chaos: CurrencyBehavior = {
   transitions(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
     // 删除维度:随机 / 抹除定向 / 削切(删最低档);变体 minFloor 只约束加词
     const dels = action.removal === 'whittle' ? whittleDelete(s, ctx) : deleteDistribution(s, ctx, action.removal === 'prefix' || action.removal === 'suffix' ? action.removal : undefined)
+    const floor = action.minFloor ?? 0
+    const cache = ctx.chaosAddCache
     const out: Transition[] = []
     for (const d of dels) {
-      const adds = mergeTransitions(addOneWordAnySide(d.afterDel, ctx, (x) => x, action.minFloor ?? 0))
+      // 加词分布只依赖(删除后状态, minFloor);不同删除变体的分支重叠,同状态内缓存复用
+      const key = packState(d.afterDel) * 64 + floor
+      let adds = cache?.get(key)
+      if (!adds) {
+        adds = mergeTransitions(addOneWordAnySide(d.afterDel, ctx, (x) => x, floor))
+        cache?.set(key, adds)
+      }
       if (!adds.length) { out.push({ prob: d.prob, next: d.afterDel }); continue }
       for (const a of adds) out.push({ prob: d.prob * a.prob, next: a.next })
     }

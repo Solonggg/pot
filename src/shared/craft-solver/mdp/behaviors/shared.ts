@@ -5,7 +5,7 @@
  * author: wangjie
  */
 import type { AbstractState, TargetHit } from '../state'
-import { abstractSignature, fillOf, sideCap, slotUsage } from '../state'
+import { fillOf, packState, sideCap, slotUsage } from '../state'
 import type { MdpAction, MdpActionKind } from '../actions'
 import type { MdpContext, PoolAgg, Transition } from '../transition'
 import type { TargetAffixSpec } from '../../types'
@@ -52,8 +52,27 @@ const targetWeight = (pool: SolMod[], t: TargetAffixSpec): number =>
   pool.filter((m) => (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
 
 // —— 状态变换(transition.ts 搬移) ——
+/** 单态克隆(显式字面量):spread+计算属性走 V8 慢路径,建图克隆是千万次级热点 */
+const cloneState = (s: AbstractState): AbstractState => ({
+  rarity: s.rarity,
+  corrupted: s.corrupted,
+  craftedCount: s.craftedCount,
+  astridUsed: s.astridUsed,
+  serleUsed: s.serleUsed,
+  desecratedUsed: s.desecratedUsed,
+  fractureUsed: s.fractureUsed,
+  targetHits: s.targetHits,
+  prefixFillLow: s.prefixFillLow,
+  prefixFillHigh: s.prefixFillHigh,
+  suffixFillLow: s.suffixFillLow,
+  suffixFillHigh: s.suffixFillHigh,
+})
 export const withHit = (s: AbstractState, i: number, hit: TargetHit): AbstractState => {
-  const th = [...s.targetHits]; th[i] = hit; return { ...s, targetHits: th }
+  const c = cloneState(s)
+  const th = s.targetHits.slice()
+  th[i] = hit
+  c.targetHits = th
+  return c
 }
 type FillTier = 'low' | 'high'
 const FILL_KEY: Record<'prefix' | 'suffix', Record<FillTier, 'prefixFillLow' | 'prefixFillHigh' | 'suffixFillLow' | 'suffixFillHigh'>> = {
@@ -61,21 +80,27 @@ const FILL_KEY: Record<'prefix' | 'suffix', Record<FillTier, 'prefixFillLow' | '
   suffix: { low: 'suffixFillLow', high: 'suffixFillHigh' },
 }
 const withFill = (s: AbstractState, gen: 'prefix' | 'suffix', tier: FillTier): AbstractState => {
-  const k = FILL_KEY[gen][tier]
-  return { ...s, [k]: s[k] + 1 }
+  const c = cloneState(s)
+  if (gen === 'prefix') { if (tier === 'low') c.prefixFillLow++; else c.prefixFillHigh++ }
+  else if (tier === 'low') c.suffixFillLow++
+  else c.suffixFillHigh++
+  return c
 }
 const dropFill = (s: AbstractState, gen: 'prefix' | 'suffix', tier: FillTier): AbstractState => {
-  const k = FILL_KEY[gen][tier]
-  return { ...s, [k]: s[k] - 1 }
+  const c = cloneState(s)
+  if (gen === 'prefix') { if (tier === 'low') c.prefixFillLow--; else c.prefixFillHigh-- }
+  else if (tier === 'low') c.suffixFillLow--
+  else c.suffixFillHigh--
+  return c
 }
-export const asRare = (s: AbstractState): AbstractState => ({ ...s, rarity: 'rare' })
-export const asMagic = (s: AbstractState): AbstractState => ({ ...s, rarity: 'magic' })
+export const asRare = (s: AbstractState): AbstractState => { const c = cloneState(s); c.rarity = 'rare'; return c }
+export const asMagic = (s: AbstractState): AbstractState => { const c = cloneState(s); c.rarity = 'magic'; return c }
 
-/** 合并同签名转移(概率相加) */
+/** 合并等价状态转移(概率相加;packState 数字键,签名字符串不进建图热路径) */
 export function mergeTransitions(ts: Transition[]): Transition[] {
-  const m = new Map<string, Transition>()
+  const m = new Map<number, Transition>()
   for (const t of ts) {
-    const k = abstractSignature(t.next)
+    const k = packState(t.next)
     const e = m.get(k)
     if (e) e.prob += t.prob
     else m.set(k, { prob: t.prob, next: t.next })
@@ -83,9 +108,14 @@ export function mergeTransitions(ts: Transition[]): Transition[] {
   return [...m.values()]
 }
 
+const HIT_N: Record<TargetHit, number> = { miss: 0, hit: 1, 'hit-fractured': 2 }
+
 /** 池聚合(带缓存):命中组合决定 family 占用与"目标词"集合,同键全局只扫一次池 */
 function poolAgg(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, minFloor: number, homo: boolean): PoolAgg {
-  const key = `${s.targetHits.join('')}|${gen}|${minFloor}|${homo ? 1 : 0}`
+  // 数字键(热路径,避免每次 join 长字符串):命中组合按 3 进制 + 侧/遗骨档/同化混合进制
+  let key = 0
+  for (const h of s.targetHits) key = key * 3 + HIT_N[h]
+  key = ((key * 2 + (gen === 'prefix' ? 0 : 1)) * 256 + minFloor) * 2 + (homo ? 1 : 0)
   const cached = ctx.aggCache?.get(key)
   if (cached) return cached
   const occ = occupiedFamilies(s, ctx)

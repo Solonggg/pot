@@ -201,7 +201,8 @@ describe('MDP Warstaff 82 级 6T1 极限用例', () => {
 })
 
 // 真实量级价格表：主要通货给近似真实价，跨 4 个数量级（蜕变 0.01 ~ Perfect 300 ~ 发丝 1500 崇高石）。
-// 两阶段 warm-start（solve.ts）必须让此规模在合理时限内收敛（历史无 warm-start 曾达 24min）。
+// 乐观策略迭代 + 精确认证（solve.ts）必须让此规模在时限内收敛（历史：纯 PI 无预热曾达 24min，
+// 两阶段 warm-start 后 112s，OPI+分级块求解+建图扁平化后 ~9.5s）。
 const REAL_PRICES: Record<string, number> = {
   'Orb of Transmutation': 0.01, 'Orb of Augmentation': 0.05, 'Regal Orb': 0.3, 'Orb of Alchemy': 0.2,
   'Exalted Orb': 1, 'Greater Exalted Orb': 15, 'Perfect Exalted Orb': 300,
@@ -230,22 +231,25 @@ const solveReal = (state: CraftItemState, caseTargets: TargetAffixSpec[]) => sol
 )
 
 describe('MDP Warstaff 82 级 6T1 真实量级价格性能用例', () => {
-  it('真实价格表(跨 4 数量级)下 6T1 可解、收敛，warm-start 时限内完成', () => {
+  it('真实价格表(跨 4 数量级)下 6T1 可解、收敛，时限内完成且 V0 锚定', () => {
     const t0 = Date.now()
     const sol = solveReal(blankState, targets)
     const ms = Date.now() - t0
-    // 实测(本机 2026-07): evalMs≈50s、states≈16.4k、V0≈166627 崇高石；断言给宽松上限 180s
-    // heapUsedMB：建图内存基准，无损表示层改造后应显著下降
+    // 实测(本机 2026-07): evalMs≈9.5s、states≈32.7k、V0=40680.80 崇高石;断言给 ~1.6× 余量 15s
+    // (性能目标 5s 未达,剩余路径见任务记录:behaviors 打包数字化 + 认证/贪心经济性)
     const heapMB = (process.memoryUsage().heapUsed / 1024 / 1024).toFixed(1)
     console.log(`[warstaff-real-price] evalMs=${ms} states=${sol.states} heapUsedMB=${heapMB} V0=${sol.value[sol.startId].toFixed(2)}`)
     expect(sol.truncated).toBe(false)
     expect(sol.converged).toBe(true)
     expect(sol.solvable).toBe(true)
+    // V0 回归锚:重构不得改变期望成本(判据 b 容差内 ±1e-6 相对波动)
+    expect(sol.value[sol.startId]).toBeGreaterThan(40680.8 * (1 - 1e-5))
+    expect(sol.value[sol.startId]).toBeLessThan(40680.8 * (1 + 1e-5))
     const plan = extractPlan(sol)
     expect(plan.solvable).toBe(true)
     expect(plan.steps.length).toBeGreaterThan(0)
     expect(Number.isFinite(plan.expectedTotal)).toBe(true)
     expect(plan.expectedTotal).toBeGreaterThan(0)
-    expect(ms).toBeLessThan(180000)
-  }, 200000)
+    expect(ms).toBeLessThan(15000)
+  }, 60000)
 })
