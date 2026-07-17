@@ -34,3 +34,7 @@ POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 - 单域数据同步不能整表删除跨域共享的 `item`、`item_ref`、`item_class` 或 `modifier_tag`。
 - UI 变更必须通过 `POT_SHOT` 视觉核验，DOM 文本不能替代截图。
 - 数据库结构以 `pipeline/lib/schema.mjs` 为准，现行设计见 `doc/architecture/database/design.md`。
+
+## Git 交付
+
+- 每次完成修改并通过相关验证后，提交全部本次确认过的改动并推送到 `main`。
