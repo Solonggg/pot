@@ -62,6 +62,10 @@ const api: PotApi = {
     detectPath: () => ipcRenderer.invoke(IPC.gameDetectPath),
     browsePath: () => ipcRenderer.invoke(IPC.gameBrowsePath)
   },
+  regexQuick: {
+    copy: (text: string) => ipcRenderer.send(IPC.regexQuickCopy, text),
+    hide: () => ipcRenderer.send(IPC.regexQuickHide)
+  },
   overlay: {
     onState: (cb) => {
       const handler = (_e: unknown, state: unknown): void => cb(state)

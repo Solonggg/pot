@@ -126,6 +126,13 @@ export function classLabel(cls: CraftClass, lang: DisplayLang): string {
   return lang === 'en' ? label.replace(/([a-z])([A-Z])/g, '$1 $2') : label
 }
 
+/** family 键 → 人工中文/繁中标签（无覆盖或英文语言返回 null，调用方回退原键；正则工具池分组用） */
+export function familyLabel(family: string, lang: DisplayLang): string | null {
+  const ov = familyLabels[family]
+  if (ov && lang !== 'en') return lang === 'tw' ? ov.tw : ov.cn
+  return null
+}
+
 /** family 显示名：override 表 → statId 查 statById → mods[0] 预翻译文本三级回退，纯查表 */
 export function familyTitle(mods: CraftMod[], lang: DisplayLang): string {
   const ov = mods[0] ? familyLabels[mods[0].family] : undefined

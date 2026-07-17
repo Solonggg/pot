@@ -16,6 +16,7 @@ import { registerHistoryIpc } from './history'
 import { registerGamefilesIpc, warmFxCache } from './gamefiles'
 import { registerDataSyncIpc } from './datasync'
 import { registerOverlay } from './overlay'
+import { registerRegexQuick, rescheduleRegexQuick } from './regex-quick'
 import { registerIconScheme, registerIconProtocol } from './icons'
 import { client as tradeClient } from './trade'
 
@@ -78,9 +79,10 @@ function createMainWindow(): BrowserWindow {
 
   const shotView = process.env['POT_SHOT_VIEW']
   const shotLang = process.env['POT_SHOT_LANG']
-  // results 截图自动执行一次默认真实搜索（消耗一次官方配额）；POT_SHOT_LANG 验证多语言显示
+  // results 截图自动执行一次默认真实搜索（消耗一次官方配额）；POT_SHOT_LANG 验证多语言显示；
+  // POT_SHOT_ARGS 原样附加（如 &rscene=waystone / &quick=regex，供视图深链截取交互态）
   const query = shotView
-    ? `?view=${shotView}${shotView === 'results' ? '&autosearch=1' : ''}${shotLang ? `&lang=${shotLang}` : ''}`
+    ? `?view=${shotView}${shotView === 'results' ? '&autosearch=1' : ''}${shotLang ? `&lang=${shotLang}` : ''}${process.env['POT_SHOT_ARGS'] ?? ''}`
     : ''
   if (process.env['ELECTRON_RENDERER_URL']) {
     win.loadURL(process.env['ELECTRON_RENDERER_URL'] + query)
@@ -99,8 +101,11 @@ app.whenReady().then(() => {
   registerModifierIpc()
   registerPatchesIpc()
   registerPricesIpc()
-  // 保存设置后重新调度物价同步：关闭自动同步即停 tick，重新开启即恢复（无需重启）
-  registerSettingsIpc(() => pricesSync.schedule())
+  // 保存设置后重新调度物价同步与速取热键：改设置即生效（无需重启）
+  registerSettingsIpc(() => {
+    pricesSync.schedule()
+    rescheduleRegexQuick()
+  })
   registerAuthIpc()
   registerGameIpc()
   registerGameDataIpc()
@@ -110,6 +115,7 @@ app.whenReady().then(() => {
   warmFxCache()
   registerDataSyncIpc()
   registerOverlay(tradeClient)
+  registerRegexQuick()
   // 启动即预热游戏数据单例（不 await，不阻塞窗口创建）
   ensureGameData().catch(() => {})
   // 物价后台同步调度：读 settings，缺失/超 4h 立即异步同步 + 30min tick（autoSyncPrices=false 不调度）

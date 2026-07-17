@@ -29,5 +29,12 @@ mac:
   target:
     - dmg
   category: public.app-category.utilities
+  # asar.unpacked 里全是数据文件（webp/db 等），由 bundle 外层签名的 resource seal 覆盖，
+  # 无需逐个 codesign（2588 个文件逐个签会耗时数小时）
+  signIgnore:
+    - "app\\.asar\\.unpacked/resources/"
+  # 未配公证，禁用 Apple 时间戳服务器请求（国内访问 timestamp.apple.com 极慢，
+  # 单文件签名可拖到数分钟）；若日后要 notarize 需移除此项
+  timestamp: none
 electronDownload:
   mirror: https://npmmirror.com/mirrors/electron/

@@ -43,6 +43,8 @@ export const IPC = {
   gameBrowsePath: 'game:browse-path',
   overlayState: 'overlay:state',
   overlayHide: 'overlay:hide',
+  regexQuickHide: 'regexQuick:hide',
+  regexQuickCopy: 'regexQuick:copy',
   historyList: 'history:list',
   historyAdd: 'history:add',
   historyRemove: 'history:remove',
@@ -182,6 +184,11 @@ export interface PotApi {
   overlay: {
     /** 注册状态监听，返回取消订阅函数（组件卸载时调用以防监听器泄漏） */
     onState(cb: (state: unknown) => void): () => void
+    hide(): void
+  }
+  /** 正则速取浮层：复制走 main 侧 clipboard（浮层未聚焦时 navigator.clipboard 不可用） */
+  regexQuick: {
+    copy(text: string): void
     hide(): void
   }
   history: {

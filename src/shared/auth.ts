@@ -10,6 +10,9 @@ export type TranslatorTool = 'claude' | 'codex'
 /** 游戏客户端类型：steam=Steam 版 / standalone=官方独立客户端 / unknown=未识别 */
 export type GameClientKind = 'steam' | 'standalone' | 'unknown'
 
+/** 正则速取浮层默认热键（settings.regexQuickHotkey 缺省值；''=禁用） */
+export const REGEX_QUICK_HOTKEY_DEFAULT = 'CommandOrControl+Shift+F'
+
 /** 游戏客户端文本语言（值用游戏数据目录风格的小写标识，供汉化补丁 / 特效模块定位语言数据目录，如 data/balance/traditional chinese/） */
 export type GameClientLang =
   | 'english'
@@ -47,6 +50,8 @@ export interface AppSettings {
   gameClient: GameClientKind
   /** 游戏客户端文本语言（游戏内选择的语言，供汉化补丁等定位语言数据目录），默认繁体中文 */
   clientLang: GameClientLang
+  /** 正则速取浮层全局热键（Electron accelerator；''=禁用；缺省 = REGEX_QUICK_HOTKEY_DEFAULT） */
+  regexQuickHotkey?: string
   /** 汉化三开关持久化（UI 编辑态，视图开关即改即存；缺省视为全关，见 gamefiles 默认值） */
   l10nOptions?: import('./gamefiles').L10nOptions
   /** 特效开关集合持久化（UI 编辑态，视图开关即改即存） */

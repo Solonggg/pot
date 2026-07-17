@@ -36,7 +36,7 @@ function twoDigitMin(n: number): string {
   const d0 = str[0]
   const d1 = str[1]
   // 十位相同则个位 ≥d1；十位更大则任意个位；再或任意三位数
-  if (d1 === '0') return `([${d0}-9].|\\d\\d\\d)`
+  if (d1 === '0') return d0 === '9' ? `(9.|\\d\\d\\d)` : `([${d0}-9].|\\d\\d\\d)`
   if (d0 === '9') return `(${d0}[${d1}-9]|\\d\\d\\d)`
   return `(${d0}[${d1}-9]|[${Number(d0) + 1}-9].|\\d\\d\\d)`
 }

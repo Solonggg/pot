@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Select } from '../components/Select'
 import { modifier } from '../modifier'
+import { craftClasses, classLabel } from '../modifier/craft'
 import type { DisplayLang, StatSuggestion } from '../modifier/match'
-import { assembleParts, buildSearchString, previewMatch, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
+import { GAME_SEARCH_LIMIT } from '@shared/regex-tool'
+import { compileGroups, previewGroups, type ConditionGroup } from '@shared/regex-tool/groups'
+import { buildScenePool, poolCorpus, POOL_CLASS_CODES } from '@shared/regex-tool/pool'
 import {
   buildVendorRegex,
   composeSearchString,
@@ -11,35 +13,61 @@ import {
   type VendorFilters,
   type VendorRarity
 } from '@shared/regex-tool/vendor'
-import type { RegexPreset, RegexScene } from '@shared/regex-presets'
+import { buildWaystoneRegex, type WaystoneFilters } from '@shared/regex-tool/waystone'
+import { buildTabletRegex, type TabletFilters } from '@shared/regex-tool/tablet'
+import { BUILTIN_FAVORITES, type BuiltinFavorite } from '@shared/regex-tool/builtin-favorites'
+import type { RegexPreset, RegexScene, RegexClientLang } from '@shared/regex-presets'
 import { AffixPicker } from './regex/AffixPicker'
+import { PoolAffixPicker } from './regex/PoolAffixPicker'
+import { GroupEditor } from './regex/GroupEditor'
+import { useAppStore } from '../store'
 import { t } from '../i18n'
 
-/** 游戏客户端语言（决定语料与生成文本；PoE2 客户端仅英文/繁中） */
-type ClientLang = 'en' | 'tw'
+/** UI 顶部标签：五个编辑场景 + 收藏页 */
+type SceneTab = RegexScene | 'favorites'
 
-/** UI 顶部标签：两个可保存场景 + 公式列表页 */
-type SceneTab = RegexScene | 'presets'
-
+const EDIT_SCENES: RegexScene[] = ['general', 'vendor', 'waystone', 'tablet', 'relic']
 const RARITIES: VendorRarity[] = ['normal', 'magic', 'rare']
 
 const newId = (): string => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
+/** 设置页客户端语言 → 正则语料语言（PoE2 文本仅英文/繁中可生成，其余回退英文） */
+function toRegexClientLang(clientLang: string): RegexClientLang {
+  return clientLang === 'traditional chinese' ? 'tw' : 'en'
+}
+
 /**
- * 正则工具 v2：三场景（通用词缀 / 商店筛选 / 我的公式）为游戏内搜索框生成最短高亮正则。
- * 通用词缀场景与 v1 完全一致（无回归）；商店场景叠加结构化条件；公式场景增删改载入。
- * 参照社区工具 poe2.re 思路，词缀数据来自自建词库（支持三语检索）。
+ * 正则工具 v3（需求 doc/requirements/20260716-regex-v3.md）：
+ * 五场景（通用/商店/换界石/石板/遗物）共用词缀条件组编辑器（组间=且/组内=或/排除=非），
+ * 换界石/石板叠加结构化条件（token 移植自 poe2.re 0.5 已验证片段），
+ * 收藏页 = 内置收藏（0.5 调研清单，只读）+ 我的收藏（增删改载入）。
+ * 客户端语言读设置页 settings.clientLang，工具内不切换。
  * author: wangjie
  */
 export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
-  const [scene, setScene] = useState<SceneTab>('general')
-  const [clientLang, setClientLang] = useState<ClientLang>('en')
-  const [highlights, setHighlights] = useState<string[]>([])
-  const [excludes, setExcludes] = useState<string[]>([])
+  const settings = useAppStore((s) => s.settings)
+  const clientLang = toRegexClientLang(settings.clientLang)
+
+  // 深链参数（POT_SHOT 截图核验 / 外部跳转）：?rscene=场景 初始定位，?rload=内置收藏 key 载入其状态
+  const [scene, setScene] = useState<SceneTab>(() => {
+    const sc = new URLSearchParams(window.location.search).get('rscene')
+    return sc && ([...EDIT_SCENES, 'favorites'] as string[]).includes(sc) ? (sc as SceneTab) : 'general'
+  })
+  // 条件组按场景各自持有（切场景不串词缀池）
+  const [groupsByScene, setGroupsByScene] = useState<Record<RegexScene, ConditionGroup[]>>({
+    general: [],
+    vendor: [],
+    waystone: [],
+    tablet: [],
+    relic: []
+  })
   const [vendor, setVendor] = useState<VendorFilters>({})
+  const [waystone, setWaystone] = useState<WaystoneFilters>({ roundTo10: true })
+  const [tablet, setTablet] = useState<TabletFilters>({})
+  const [relicCats, setRelicCats] = useState<string[]>([])
   const [copied, setCopied] = useState(false)
   const [previewText, setPreviewText] = useState('')
-  // 公式存档
+  // 收藏（我的）
   const [presets, setPresets] = useState<RegexPreset[]>([])
   const [saveName, setSaveName] = useState('')
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -49,8 +77,20 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     window.pot.regexPresets.list().then(setPresets)
   }, [])
 
-  /** 语料：客户端语言下全部词缀显示文本（tw 缺失的词缀不在 tw 客户端出现） */
-  const corpus = useMemo(() => {
+  // 深链 ?rload=内置 key：settings 异步就绪会改变 clientLang，跟随重载保证词缀文本与语料同语言（幂等覆盖）
+  useEffect(() => {
+    const key = new URLSearchParams(window.location.search).get('rload')
+    const builtin = key && BUILTIN_FAVORITES.find((f) => f.key === key)
+    if (builtin) loadBuiltin(builtin)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- loadBuiltin 每渲染新建，仅需随语言变化重载
+  }, [clientLang])
+
+  const editScene: RegexScene = scene === 'favorites' ? 'general' : scene
+  const groups = groupsByScene[editScene]
+  const setGroups = (gs: ConditionGroup[]): void => setGroupsByScene((m) => ({ ...m, [editScene]: gs }))
+
+  // —— 场景语料与词缀池 ——
+  const tradeCorpus = useMemo(() => {
     const col = clientLang === 'en' ? 2 : 3
     const out: string[] = []
     for (const r of modifier.stats) {
@@ -60,58 +100,59 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     return out
   }, [clientLang])
 
-  const affixResult = useMemo(
-    () => buildSearchString(highlights, excludes, corpus),
-    [highlights, excludes, corpus]
-  )
+  const pool = useMemo(() => {
+    if (editScene === 'waystone') return buildScenePool(craftClasses, 'waystone')
+    if (editScene === 'tablet') return buildScenePool(craftClasses, 'tablet', tablet.types)
+    if (editScene === 'relic') return buildScenePool(craftClasses, 'relic', relicCats)
+    return null
+  }, [editScene, tablet.types, relicCats])
 
-  // vendor 结构化片段（仅 vendor 场景生效），加引号后与词缀串组成完整片段列表
-  const vendorFragments = useMemo(
-    () => (scene === 'vendor' ? buildVendorRegex(vendor).map(quoteVendorFragment) : []),
-    [scene, vendor]
-  )
+  const corpus = useMemo(() => (pool ? poolCorpus(pool, clientLang) : tradeCorpus), [pool, clientLang, tradeCorpus])
 
-  // 最终片段列表 = vendor 结构化片段 + 词缀高亮组 + 排除项（quoting 规则复用 shared 的 assembleParts）
-  const affixParts = useMemo(
-    () =>
-      assembleParts(
-        affixResult.tokens.filter((tk) => tk.token).map((tk) => tk.token!),
-        affixResult.excludeTokens.filter((e) => e.token).map((e) => e.token!)
-      ),
-    [affixResult]
-  )
+  // 池场景数值取整开关跟 waystone.roundTo10（其余场景不取整）
+  const roundTo10 = editScene === 'waystone' ? (waystone.roundTo10 ?? false) : false
+
+  // —— 编译：结构化片段 + 条件组片段 → 总串 ——
+  // 结构化 token（poe2.re 片段）基于英文物品行；繁中客户端不产出（需求风险预案：繁中首期仅词缀条件组），
+  // 但类型/类别的语料收窄不受影响。
+  const structuralOk = clientLang === 'en'
+  const structuralFragments = useMemo(() => {
+    if (!structuralOk) return []
+    if (scene === 'vendor') return buildVendorRegex(vendor).map(quoteVendorFragment)
+    if (scene === 'waystone') return buildWaystoneRegex(waystone).map(quoteVendorFragment)
+    if (scene === 'tablet') return buildTabletRegex(tablet).map(quoteVendorFragment)
+    return []
+  }, [structuralOk, scene, vendor, waystone, tablet])
+
+  /** 繁中客户端下结构化面板的降级标注 */
+  const enOnlyNote = structuralOk ? null : <div className="regex-enonly">{t('regex.enOnly', lang)}</div>
+
+  const groupResult = useMemo(() => compileGroups(groups, corpus, roundTo10), [groups, corpus, roundTo10])
 
   const compose = useMemo(
-    () => composeSearchString([...vendorFragments, ...affixParts]),
-    [vendorFragments, affixParts]
+    () => composeSearchString([...structuralFragments, ...groupResult.fragments]),
+    [structuralFragments, groupResult]
   )
 
   const preview = useMemo(
-    () => (previewText.trim() ? previewMatch(previewText, highlights, excludes, corpus) : null),
-    [previewText, highlights, excludes, corpus]
+    () => (previewText.trim() ? previewGroups(previewText, groups, corpus, roundTo10) : null),
+    [previewText, groups, corpus, roundTo10]
   )
 
-  /** 建议项 → 客户端语言文本（tw 客户端但词缀无繁中时回退英文并提示） */
+  /** 词库建议项 → 客户端语言文本（tw 客户端无此词缀文本则不可加入） */
   const pickText = (s: StatSuggestion): string | null => {
     const row = modifier.stats.find((r) => r[0] === s.id && r[2] === s.en)
     if (!row) return null
     return clientLang === 'en' ? row[2] : (row[3] ?? null)
   }
 
-  const addTo = (group: 'hi' | 'ex') => (s: StatSuggestion) => {
-    const text = pickText(s)
-    if (!text) return // 繁中客户端无此词缀文本
-    if (group === 'hi' && !highlights.includes(text)) setHighlights([...highlights, text])
-    if (group === 'ex' && !excludes.includes(text)) setExcludes([...excludes, text])
-  }
-
-  const copy = async (): Promise<void> => {
-    await navigator.clipboard.writeText(compose.output)
+  const copy = async (text: string): Promise<void> => {
+    await navigator.clipboard.writeText(text)
     setCopied(true)
     window.setTimeout(() => setCopied(false), 1400)
   }
 
-  // —— vendor 条件操作 ——
+  // —— vendor 条件操作（沿用 v2）——
   const toggleCategory = (key: string): void =>
     setVendor((v) => {
       const cur = new Set(v.categories ?? [])
@@ -140,18 +181,51 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
       return { ...v, itemLevel: empty ? undefined : cur }
     })
 
-  // —— 公式存档操作 ——
+  // —— waystone 条件操作 ——
+  const setWsNum = (field: 'quantity' | 'rarity' | 'packSize' | 'dropChance' | 'magicMonsters' | 'rareMonsters', raw: string): void =>
+    setWaystone((w) => {
+      const n = Number(raw)
+      return { ...w, [field]: !raw || isNaN(n) || n <= 0 ? undefined : n }
+    })
+  const setWsRange = (field: 'tier' | 'revives', which: 'min' | 'max', raw: string): void =>
+    setWaystone((w) => {
+      const n = Number(raw)
+      const cur = { ...(w[field] ?? {}) }
+      if (raw === '' || isNaN(n) || n < 0) delete cur[which]
+      else cur[which] = n
+      const empty = cur.min == null && cur.max == null
+      return { ...w, [field]: empty ? undefined : cur }
+    })
+  const toggleWsRarity = (r: VendorRarity): void =>
+    setWaystone((w) => {
+      const cur = new Set(w.itemRarity ?? [])
+      cur.has(r) ? cur.delete(r) : cur.add(r)
+      return { ...w, itemRarity: [...cur] }
+    })
+
+  const toggleTabletType = (code: string): void =>
+    setTablet((f) => {
+      const cur = new Set(f.types ?? [])
+      cur.has(code) ? cur.delete(code) : cur.add(code)
+      return { ...f, types: [...cur] }
+    })
+  const toggleRelicCat = (code: string): void =>
+    setRelicCats((cs) => (cs.includes(code) ? cs.filter((c) => c !== code) : [...cs, code]))
+
+  // —— 收藏操作 ——
   const doSave = async (): Promise<void> => {
-    if (scene === 'presets') return // 公式列表页无保存入口，防御
+    if (scene === 'favorites') return
     const now = Date.now()
     const entry: RegexPreset = {
       id: newId(),
       name: saveName.trim() || t('regex.preset.untitled', lang),
       scene,
       clientLang,
-      highlights,
-      excludes,
+      groups: groupsByScene[scene],
       vendor: scene === 'vendor' ? vendor : undefined,
+      waystone: scene === 'waystone' ? waystone : undefined,
+      tablet: scene === 'tablet' ? tablet : undefined,
+      relicCategories: scene === 'relic' && relicCats.length ? relicCats : undefined,
       output: compose.output,
       createdAt: now,
       updatedAt: now
@@ -163,10 +237,66 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   const loadPreset = (p: RegexPreset): void => {
     setScene(p.scene)
-    setClientLang(p.clientLang)
-    setHighlights(p.highlights)
-    setExcludes(p.excludes)
-    setVendor(p.vendor ?? {})
+    setGroupsByScene((m) => ({ ...m, [p.scene]: p.groups }))
+    if (p.vendor) setVendor(p.vendor)
+    if (p.waystone) setWaystone(p.waystone)
+    if (p.tablet) setTablet(p.tablet)
+    if (p.relicCategories) setRelicCats(p.relicCategories)
+  }
+
+  /** 内置收藏词缀为英文模板；繁中客户端载入时按池/词库映射为繁中文本（缺译保留英文，token 会退化，风险已记） */
+  const translateBuiltinGroups = (f: BuiltinFavorite): ConditionGroup[] => {
+    const gs = f.state?.groups ?? []
+    if (clientLang === 'en' || gs.length === 0) return gs
+    let enToTw: Map<string, string | null>
+    if (f.scene === 'waystone' || f.scene === 'tablet' || f.scene === 'relic') {
+      const scenePool = buildScenePool(
+        craftClasses,
+        f.scene,
+        f.scene === 'tablet' ? f.state?.tablet?.types : f.scene === 'relic' ? f.state?.relicCategories : undefined
+      )
+      enToTw = new Map(scenePool.map((a) => [a.linesEn[0], a.linesTw[0] ?? null]))
+    } else {
+      enToTw = new Map()
+      for (const r of modifier.stats) if (!enToTw.has(r[2] as string)) enToTw.set(r[2] as string, r[3] as string | null)
+    }
+    return gs.map((g) => ({
+      ...g,
+      affixes: g.affixes.map((a) => {
+        const tw = enToTw.get(a.text)
+        return tw ? { ...a, text: tw } : a
+      })
+    }))
+  }
+
+  const loadBuiltin = (f: BuiltinFavorite): void => {
+    if (!f.state) return
+    setScene(f.scene)
+    setGroupsByScene((m) => ({ ...m, [f.scene]: translateBuiltinGroups(f) }))
+    if (f.state.vendor) setVendor(f.state.vendor)
+    if (f.state.waystone) setWaystone({ roundTo10: true, ...f.state.waystone })
+    if (f.state.tablet) setTablet(f.state.tablet)
+    if (f.state.relicCategories) setRelicCats(f.state.relicCategories)
+  }
+
+  const saveBuiltinAsMine = async (f: BuiltinFavorite): Promise<void> => {
+    const now = Date.now()
+    const entry: RegexPreset = {
+      id: newId(),
+      name: f.name[lang] ?? f.name.cn,
+      scene: f.scene,
+      clientLang: 'en',
+      groups: f.state?.groups ?? [],
+      vendor: f.state?.vendor,
+      waystone: f.state?.waystone,
+      tablet: f.state?.tablet,
+      relicCategories: f.state?.relicCategories,
+      output: f.output,
+      createdAt: now,
+      updatedAt: now
+    }
+    const saved = await window.pot.regexPresets.save(entry)
+    setPresets((ps) => [saved, ...ps])
   }
 
   const removePreset = async (id: string): Promise<void> => {
@@ -182,125 +312,103 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     setRenamingId(null)
   }
 
-  const copyPreset = async (p: RegexPreset): Promise<void> => {
-    await navigator.clipboard.writeText(p.output)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1400)
-  }
-
-  // 词缀高亮/排除面板（通用与商店场景共用）
-  const affixPanels = (
-    <>
-      <div className="regex-panel">
-        <h4>{t('regex.highlightTitle', lang)}</h4>
-        <div className="hint">{t('regex.highlightHint', lang)}</div>
-        <AffixPicker lang={lang} onPick={addTo('hi')} placeholder={t('regex.highlightPlaceholder', lang)} />
-        <div className="group-chip-list">
-          {highlights.length === 0 && <span className="regex-empty">{t('regex.empty', lang)}</span>}
-          {affixResult.tokens.map((tk) => (
-            <span key={tk.text} className="regex-chip">
-              {tk.text}
-              {tk.token && <span className="tk">{tk.token}</span>}
-              {tk.collisions.length > 0 && (
-                <span
-                  className="collide"
-                  title={`${t('regex.collisionTitle', lang)}\n${tk.collisions.slice(0, 8).join('\n')}${tk.collisions.length > 8 ? '\n…' : ''}`}
-                >
-                  +{tk.collisions.length}
-                </span>
-              )}
-              <button onClick={() => setHighlights(highlights.filter((x) => x !== tk.text))}>×</button>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="regex-panel">
-        <h4>{t('regex.excludeTitle', lang)}</h4>
-        <div className="hint">{t('regex.excludeHint', lang)}</div>
-        <AffixPicker lang={lang} onPick={addTo('ex')} placeholder={t('regex.excludePlaceholder', lang)} />
-        <div className="group-chip-list">
-          {excludes.length === 0 && <span className="regex-empty">{t('regex.empty', lang)}</span>}
-          {affixResult.excludeTokens.map((tk) => (
-            <span key={tk.text} className="regex-chip exclude">
-              {tk.text}
-              {tk.token && <span className="tk">!{tk.token}</span>}
-              <button onClick={() => setExcludes(excludes.filter((x) => x !== tk.text))}>×</button>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <div className="regex-panel regex-preview">
-        <h4>{t('regex.previewTitle', lang)}</h4>
-        <div className="hint">{t('regex.previewHint', lang)}</div>
-        <textarea value={previewText} onChange={(e) => setPreviewText(e.target.value)} placeholder={t('regex.previewPlaceholder', lang)} />
-        {preview && (
-          <>
-            <div className="preview-lines">
-              {preview.lines.map((l, i) => (
-                <div key={i} className={`preview-line${l.hit ? ' hit' : ''}`}>
-                  {l.text}
-                </div>
-              ))}
-            </div>
-            {preview.excluded ? (
-              <div className="preview-excluded">{t('regex.previewExcluded', lang)}</div>
-            ) : preview.lines.some((l) => l.hit) ? (
-              <div className="preview-ok">{t('regex.previewOk', lang)}</div>
-            ) : null}
-          </>
-        )}
-      </div>
-    </>
+  // —— 条件组编辑器（场景注入选择器）——
+  const groupPanel = (
+    <div className="regex-panel">
+      <h4>{t('regex.group.title', lang)}</h4>
+      <div className="hint">{t('regex.group.hint', lang)}</div>
+      <GroupEditor
+        lang={lang}
+        groups={groups}
+        onChange={setGroups}
+        corpus={corpus}
+        roundTo10={roundTo10}
+        renderPicker={(onPick) =>
+          pool ? (
+            <PoolAffixPicker
+              lang={lang}
+              clientLang={clientLang}
+              pool={pool}
+              placeholder={t('regex.group.searchPool', lang)}
+              onPick={onPick}
+            />
+          ) : (
+            <AffixPicker
+              lang={lang}
+              placeholder={t('regex.group.searchTrade', lang)}
+              onPick={(s) => {
+                const text = pickText(s)
+                if (text) onPick(text)
+              }}
+            />
+          )
+        }
+      />
+    </div>
   )
 
-  // 商店结构化条件面板
+  const previewPanel = (
+    <div className="regex-panel regex-preview">
+      <h4>{t('regex.previewTitle', lang)}</h4>
+      <div className="hint">{t('regex.previewHint', lang)}</div>
+      <textarea value={previewText} onChange={(e) => setPreviewText(e.target.value)} placeholder={t('regex.previewPlaceholder', lang)} />
+      {preview && (
+        <>
+          <div className="preview-lines">
+            {preview.lines.map((l, i) => (
+              <div key={i} className={`preview-line${l.hit ? ' hit' : ''}${l.excluded ? ' excl' : ''}`}>
+                {l.text}
+              </div>
+            ))}
+          </div>
+          {preview.excluded ? (
+            <div className="preview-excluded">
+              {t('regex.preview.groupSummary', lang, { hit: preview.includeHit, total: preview.includeTotal })}
+              {t('regex.previewExcluded', lang)}
+            </div>
+          ) : preview.includeTotal > 0 ? (
+            <div className={preview.includeHit >= preview.includeTotal ? 'preview-ok' : 'preview-partial'}>
+              {t('regex.preview.groupSummary', lang, { hit: preview.includeHit, total: preview.includeTotal })}
+              {preview.includeHit >= preview.includeTotal ? t('regex.previewOk', lang) : t('regex.preview.partial', lang)}
+            </div>
+          ) : null}
+        </>
+      )}
+    </div>
+  )
+
+  // —— 各场景结构化条件面板 ——
   const vendorPanel = (
     <div className="regex-panel regex-vendor">
       <h4>{t('regex.vendor.title', lang)}</h4>
       <div className="hint">{t('regex.vendor.hint', lang)}</div>
-
+      {enOnlyNote}
       <div className="rv-group">
         <span className="rv-label">{t('regex.vendor.category', lang)}</span>
         <div className="rv-chips">
           {VENDOR_CATEGORIES.map((c) => {
             const on = (vendor.categories ?? []).includes(c.key)
             return (
-              <button
-                key={c.key}
-                type="button"
-                className={`rv-chip${on ? ' active' : ''}`}
-                onClick={() => toggleCategory(c.key)}
-                data-cat={c.key}
-              >
+              <button key={c.key} type="button" className={`rv-chip${on ? ' active' : ''}`} onClick={() => toggleCategory(c.key)} data-cat={c.key}>
                 {t(`regex.vendor.cat.${c.key}`, lang)}
               </button>
             )
           })}
         </div>
       </div>
-
       <div className="rv-group">
         <span className="rv-label">{t('regex.vendor.rarity', lang)}</span>
         <div className="rv-chips">
           {RARITIES.map((r) => {
             const on = (vendor.rarity ?? []).includes(r)
             return (
-              <button
-                key={r}
-                type="button"
-                className={`rv-chip${on ? ' active' : ''}`}
-                onClick={() => toggleRarity(r)}
-                data-rarity={r}
-              >
+              <button key={r} type="button" className={`rv-chip${on ? ' active' : ''}`} onClick={() => toggleRarity(r)} data-rarity={r}>
                 {t(`regex.vendor.rarity.${r}`, lang)}
               </button>
             )
           })}
         </div>
       </div>
-
       <div className="rv-nums">
         <label className="rv-num">
           <span>{t('regex.vendor.quality', lang)}</span>
@@ -322,11 +430,239 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     </div>
   )
 
+  const WS_NUM_FIELDS = [
+    ['quantity', waystone.quantity],
+    ['rarity', waystone.rarity],
+    ['packSize', waystone.packSize],
+    ['dropChance', waystone.dropChance],
+    ['magicMonsters', waystone.magicMonsters],
+    ['rareMonsters', waystone.rareMonsters]
+  ] as const
+
+  const waystonePanel = (
+    <>
+      <div className="regex-panel regex-vendor">
+        <h4>{t('regex.ws.title', lang)}</h4>
+        <div className="hint">{t('regex.ws.hint', lang)}</div>
+        {enOnlyNote}
+        <div className="rv-nums rv-nums-3">
+          {WS_NUM_FIELDS.map(([field, value]) => (
+            <label key={field} className="rv-num">
+              <span>{t(`regex.ws.${field}`, lang)}</span>
+              <input className="input" type="number" min={0} max={999} value={value ?? ''} onChange={(e) => setWsNum(field, e.target.value)} data-ws={field} />
+            </label>
+          ))}
+        </div>
+        <label className="rv-round10">
+          <input
+            type="checkbox"
+            checked={waystone.roundTo10 ?? false}
+            onChange={(e) => setWaystone((w) => ({ ...w, roundTo10: e.target.checked }))}
+          />
+          {t('regex.ws.round10', lang)}
+        </label>
+      </div>
+      <div className="regex-panel regex-vendor">
+        <h4>{t('regex.ws.base', lang)}</h4>
+        <div className="rv-group">
+          <span className="rv-label">{t('regex.ws.tier', lang)}</span>
+          <div className="rv-range">
+            <input className="input" type="number" min={1} max={16} value={waystone.tier?.min ?? ''} onChange={(e) => setWsRange('tier', 'min', e.target.value)} data-ws="tierMin" />
+            <span className="rv-range-sep">—</span>
+            <input className="input" type="number" min={1} max={16} value={waystone.tier?.max ?? ''} onChange={(e) => setWsRange('tier', 'max', e.target.value)} data-ws="tierMax" />
+          </div>
+        </div>
+        <div className="rv-group">
+          <span className="rv-label">
+            {t('regex.ws.revives', lang)}
+            <span className="rv-label-hint">{t('regex.ws.revivesHint', lang)}</span>
+          </span>
+          <div className="rv-range">
+            <input className="input" type="number" min={0} max={6} value={waystone.revives?.min ?? ''} onChange={(e) => setWsRange('revives', 'min', e.target.value)} data-ws="revivesMin" />
+            <span className="rv-range-sep">—</span>
+            <input className="input" type="number" min={0} max={6} value={waystone.revives?.max ?? ''} onChange={(e) => setWsRange('revives', 'max', e.target.value)} data-ws="revivesMax" />
+          </div>
+        </div>
+        <div className="rv-group">
+          <span className="rv-label">{t('regex.vendor.rarity', lang)}</span>
+          <div className="rv-chips">
+            {RARITIES.map((r) => {
+              const on = (waystone.itemRarity ?? []).includes(r)
+              return (
+                <button key={r} type="button" className={`rv-chip${on ? ' active' : ''}`} onClick={() => toggleWsRarity(r)}>
+                  {t(`regex.vendor.rarity.${r}`, lang)}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <div className="rv-group">
+          <span className="rv-label">{t('regex.ws.corrupted', lang)}</span>
+          <div className="rv-chips">
+            {([
+              [undefined, 'regex.ws.corrAny'],
+              [false, 'regex.ws.corrNo'],
+              [true, 'regex.ws.corrYes']
+            ] as const).map(([val, key]) => (
+              <button
+                key={key}
+                type="button"
+                className={`rv-chip${waystone.corrupted === val ? ' active' : ''}`}
+                onClick={() => setWaystone((w) => ({ ...w, corrupted: val }))}
+              >
+                {t(key, lang)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  )
+
+  const tabletClasses = craftClasses.filter((c) => POOL_CLASS_CODES.tablet.includes(c.code))
+  const relicClasses = craftClasses.filter((c) => POOL_CLASS_CODES.relic.includes(c.code))
+
+  const tabletPanel = (
+    <div className="regex-panel regex-vendor">
+      <h4>{t('regex.tb.title', lang)}</h4>
+      <div className="hint">{t('regex.tb.hint', lang)}</div>
+      {enOnlyNote}
+      <div className="rv-group">
+        <span className="rv-label">{t('regex.tb.types', lang)}</span>
+        <div className="rv-chips">
+          {tabletClasses.map((c) => {
+            const on = (tablet.types ?? []).includes(c.code)
+            return (
+              <button key={c.code} type="button" className={`rv-chip${on ? ' active' : ''}`} onClick={() => toggleTabletType(c.code)} data-tablet={c.code}>
+                {classLabel(c, lang)}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <label className="rv-num rv-uses">
+        <span>{t('regex.tb.uses', lang)}</span>
+        <input
+          className="input"
+          type="number"
+          min={0}
+          max={18}
+          value={tablet.usesRemaining ?? ''}
+          onChange={(e) => {
+            const n = Number(e.target.value)
+            setTablet((f) => ({ ...f, usesRemaining: !e.target.value || isNaN(n) || n <= 0 ? undefined : n }))
+          }}
+        />
+      </label>
+    </div>
+  )
+
+  const relicPanel = (
+    <div className="regex-panel regex-vendor">
+      <h4>{t('regex.rl.title', lang)}</h4>
+      <div className="hint">{t('regex.rl.hint', lang)}</div>
+      <div className="rv-chips">
+        <button type="button" className={`rv-chip${relicCats.length === 0 ? ' active' : ''}`} onClick={() => setRelicCats([])}>
+          {t('regex.rl.all', lang)}
+        </button>
+        {relicClasses.map((c) => {
+          const on = relicCats.includes(c.code)
+          return (
+            <button key={c.code} type="button" className={`rv-chip${on ? ' active' : ''}`} onClick={() => toggleRelicCat(c.code)} data-relic={c.code}>
+              {classLabel(c, lang)}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  // —— 收藏页 ——
+  const favoritesPanel = (
+    <div className="regex-presets-panel regex-panel">
+      <div className="fav-group-title">
+        {t('regex.fav.builtin', lang)}
+        <span className="fav-count">{BUILTIN_FAVORITES.length}</span>
+        <span className="fav-note">{t('regex.fav.builtinNote', lang)}</span>
+      </div>
+      <div className="regex-preset-list">
+        {BUILTIN_FAVORITES.map((f) => (
+          <div key={f.key} className="regex-preset-item" data-builtin={f.key}>
+            <div className="regex-preset-head">
+              <span className="builtin-tag">{t('regex.fav.builtinTag', lang)}</span>
+              <span className={`regex-scene-tag ${f.scene}`}>{t(`regex.scene.${f.scene}`, lang)}</span>
+              <span className="regex-preset-name">{f.name[lang] ?? f.name.cn}</span>
+              <span className="regex-preset-len">{f.output.length}</span>
+            </div>
+            <div className="regex-preset-desc">
+              {f.desc[lang] ?? f.desc.cn} · {t('regex.fav.source', lang)}：{f.source}
+            </div>
+            <div className="regex-preset-out">{f.output}</div>
+            <div className="regex-preset-actions">
+              <button className="btn small primary" onClick={() => copy(f.output)}>
+                {copied ? t('item.copied', lang) : t('regex.copy', lang)}
+              </button>
+              {f.state ? (
+                <button className="btn small" onClick={() => loadBuiltin(f)}>
+                  {t('regex.fav.loadEdit', lang)}
+                </button>
+              ) : (
+                <span className="fav-copy-only">{t('regex.fav.copyOnly', lang)}</span>
+              )}
+              <button className="btn small" onClick={() => saveBuiltinAsMine(f)}>
+                {t('regex.fav.saveAsMine', lang)}
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="fav-group-title fav-mine">
+        {t('regex.fav.mine', lang)}
+        <span className="fav-count">{presets.length}</span>
+      </div>
+      {presets.length === 0 && <div className="regex-empty">{t('regex.preset.empty', lang)}</div>}
+      <div className="regex-preset-list">
+        {presets.map((p) => (
+          <div key={p.id} className="regex-preset-item">
+            {renamingId === p.id ? (
+              <input
+                className="input regex-preset-rename"
+                value={renameText}
+                autoFocus
+                onChange={(e) => setRenameText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') commitRename(p)
+                  if (e.key === 'Escape') setRenamingId(null)
+                }}
+                onBlur={() => commitRename(p)}
+              />
+            ) : (
+              <>
+                <div className="regex-preset-head">
+                  <span className={`regex-scene-tag ${p.scene}`}>{t(`regex.scene.${p.scene}`, lang)}</span>
+                  <span className="regex-preset-name">{p.name}</span>
+                  <span className="regex-preset-len">{p.output.length}</span>
+                </div>
+                <div className="regex-preset-out">{p.output || t('regex.outputEmpty', lang)}</div>
+                <div className="regex-preset-actions">
+                  <button className="btn small" onClick={() => loadPreset(p)}>{t('regex.preset.load', lang)}</button>
+                  <button className="btn small" onClick={() => copy(p.output)}>{t('regex.copy', lang)}</button>
+                  <button className="btn small" onClick={() => { setRenamingId(p.id); setRenameText(p.name) }}>{t('regex.preset.rename', lang)}</button>
+                  <button className="btn small" onClick={() => removePreset(p.id)}>{t('regex.preset.delete', lang)}</button>
+                </div>
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+
   return (
     <div className="regex-scene-wrap">
-      {/* 场景切换分类条（样式参考做装模拟基底组分类条） */}
       <div className="regex-scenebar">
-        {(['general', 'vendor', 'presets'] as const).map((sc) => (
+        {([...EDIT_SCENES, 'favorites'] as SceneTab[]).map((sc) => (
           <button
             key={sc}
             type="button"
@@ -339,91 +675,37 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
         ))}
       </div>
 
-      {scene === 'presets' ? (
-        <div className="regex-presets-panel regex-panel">
-          <h4>{t('regex.preset.title', lang)}</h4>
-          {presets.length === 0 && <div className="regex-empty">{t('regex.preset.empty', lang)}</div>}
-          <div className="regex-preset-list">
-            {presets.map((p) => (
-              <div key={p.id} className="regex-preset-item">
-                {renamingId === p.id ? (
-                  <input
-                    className="input regex-preset-rename"
-                    value={renameText}
-                    autoFocus
-                    onChange={(e) => setRenameText(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') commitRename(p)
-                      if (e.key === 'Escape') setRenamingId(null)
-                    }}
-                    onBlur={() => commitRename(p)}
-                  />
-                ) : (
-                  <>
-                    <div className="regex-preset-head">
-                      <span className={`regex-scene-tag ${p.scene}`}>{t(`regex.scene.${p.scene}`, lang)}</span>
-                      <span className="regex-preset-name">{p.name}</span>
-                      <span className="regex-preset-len">{p.output.length}</span>
-                    </div>
-                    <div className="regex-preset-out">{p.output || t('regex.outputEmpty', lang)}</div>
-                    <div className="regex-preset-actions">
-                      <button className="btn small" onClick={() => loadPreset(p)}>{t('regex.preset.load', lang)}</button>
-                      <button className="btn small" onClick={() => copyPreset(p)}>{t('regex.copy', lang)}</button>
-                      <button className="btn small" onClick={() => { setRenamingId(p.id); setRenameText(p.name) }}>{t('regex.preset.rename', lang)}</button>
-                      <button className="btn small" onClick={() => removePreset(p.id)}>{t('regex.preset.delete', lang)}</button>
-                    </div>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
+      {scene === 'favorites' ? (
+        favoritesPanel
       ) : (
         <div className="regex-layout">
           <div className="regex-left">
             {scene === 'vendor' && vendorPanel}
-            {affixPanels}
+            {scene === 'waystone' && waystonePanel}
+            {scene === 'tablet' && tabletPanel}
+            {scene === 'relic' && relicPanel}
+            {groupPanel}
+            {previewPanel}
           </div>
 
           <aside className="regex-panel regex-output-panel ornate">
             <span className="corner" />
             <h4>{t('regex.outputTitle', lang)}</h4>
-            <div className="regex-add-row" style={{ gridTemplateColumns: '90px 1fr', marginBottom: 10 }}>
-              <label style={{ alignSelf: 'center', color: 'var(--muted)', fontSize: 12 }}>{t('regex.clientLang', lang)}</label>
-              <Select
-                className="select"
-                ariaLabel={t('regex.clientLang', lang)}
-                value={clientLang}
-                onChange={(v) => setClientLang(v as ClientLang)}
-                options={[
-                  { value: 'en', label: t('regex.clientEn', lang) },
-                  { value: 'tw', label: t('regex.clientTw', lang) }
-                ]}
-              />
-            </div>
+            <div className="regex-client-note">{t('regex.clientNote', lang, { lang: t(clientLang === 'en' ? 'regex.clientEn' : 'regex.clientTw', lang) })}</div>
             <div className={`regex-output${compose.output ? '' : ' empty'}`}>{compose.output || t('regex.outputEmpty', lang)}</div>
 
-            {/* 字符预算条：分段着色显示每片段占用，超限标红 + 提示占用最大片段 */}
             {compose.usages.length > 0 && (
               <div className="regex-budget">
                 <div className={`regex-budget-bar${compose.overLimit ? ' over' : ''}`}>
                   {compose.usages.map((u, i) => (
-                    <span
-                      key={i}
-                      className="regex-budget-seg"
-                      style={{ flexGrow: u.length }}
-                      title={`${u.fragment} · ${u.length}`}
-                      data-seg={i}
-                    />
+                    <span key={i} className="regex-budget-seg" style={{ flexGrow: u.length }} title={`${u.fragment} · ${u.length}`} data-seg={i} />
                   ))}
                   {!compose.overLimit && compose.length < GAME_SEARCH_LIMIT && (
                     <span className="regex-budget-free" style={{ flexGrow: GAME_SEARCH_LIMIT - compose.length }} />
                   )}
                 </div>
                 {compose.overLimit && compose.largest && (
-                  <div className="regex-budget-tip">
-                    {t('regex.budget.overTip', lang, { frag: compose.largest.fragment, n: compose.largest.length })}
-                  </div>
+                  <div className="regex-budget-tip">{t('regex.budget.overTip', lang, { frag: compose.largest.fragment, n: compose.largest.length })}</div>
                 )}
               </div>
             )}
@@ -433,12 +715,11 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <b>{compose.length}</b> / {GAME_SEARCH_LIMIT}
                 {compose.overLimit ? t('regex.overLimit', lang) : ''}
               </span>
-              <button className="btn primary small" disabled={!compose.output} onClick={copy}>
+              <button className="btn primary small" disabled={!compose.output} onClick={() => copy(compose.output)}>
                 {copied ? t('item.copied', lang) : t('regex.copy', lang)}
               </button>
             </div>
 
-            {/* 保存为公式 */}
             <div className="regex-save-row">
               <input
                 className="input"
@@ -448,7 +729,7 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
                 onKeyDown={(e) => { if (e.key === 'Enter' && compose.output) doSave() }}
               />
               <button className="btn small" disabled={!compose.output} onClick={doSave}>
-                {t('regex.preset.save', lang)}
+                {t('regex.fav.save', lang)}
               </button>
             </div>
           </aside>

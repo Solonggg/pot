@@ -70,8 +70,8 @@ function categoryToken(keys: string[] | undefined): string | null {
   return abbrs.length === 1 ? `s: ${abbrs[0]}` : `s: (${abbrs.join('|')})`
 }
 
-/** 稀有度片段：`y: n`（单）或 `y: (n|m)`（多选）；全选或空 = 不筛返回 null */
-function rarityToken(rarity: VendorRarity[] | undefined): string | null {
+/** 稀有度片段：`y: n`（单）或 `y: (n|m)`（多选）；全选或空 = 不筛返回 null（换界石场景复用） */
+export function rarityToken(rarity: VendorRarity[] | undefined): string | null {
   if (!rarity || rarity.length === 0 || rarity.length >= 3) return null
   const codes = rarity.map((r) => RARITY_CODE[r])
   return codes.length === 1 ? `y: ${codes[0]}` : `y: (${codes.join('|')})`

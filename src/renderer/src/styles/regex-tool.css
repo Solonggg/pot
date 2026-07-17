@@ -74,3 +74,71 @@
 .regex-preset-out { font: 11px/1.5 var(--font-mono); color: var(--fg-2); word-break: break-all; padding: 6px 8px; background: rgba(0, 0, 0, 0.35); border-radius: 3px; margin-bottom: 6px; max-height: 54px; overflow: auto; }
 .regex-preset-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .regex-preset-rename { width: 100%; }
+
+/* —— v3 词缀条件组编辑器 —— */
+.regex-groups { display: grid; gap: 10px; }
+.cg-card { border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(0, 0, 0, 0.22); }
+.cg-card.exclude { border-color: rgba(168, 66, 60, 0.5); }
+.cg-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px dashed var(--border); }
+.cg-kind { font: 600 10px var(--font-display); letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--gold); color: var(--gold-bright); background: rgba(172, 149, 99, 0.14); white-space: nowrap; }
+.cg-card.exclude .cg-kind { border-color: var(--danger); color: #d98a85; background: rgba(168, 66, 60, 0.14); }
+.cg-title { font-size: 12px; color: var(--fg-2); }
+.cg-token { margin-left: auto; font: 11px var(--font-mono); color: var(--gold); background: rgba(0, 0, 0, 0.35); border-radius: 2px; padding: 2px 7px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-card.exclude .cg-token { color: #d98a85; }
+.cg-del { border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 13px; padding: 0 2px; }
+.cg-del:hover { color: var(--danger); }
+.cg-body { padding: 9px 10px; }
+.cg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; align-items: center; }
+.cg-or-sep { color: var(--faint); font-size: 10px; margin-right: 4px; }
+.chip-num { display: inline-flex; align-items: center; gap: 2px; font: 11px var(--font-mono); color: var(--gold-bright); background: rgba(172, 149, 99, 0.12); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 5px; }
+.chip-num input { width: 34px; border: 0; background: transparent; color: var(--gold-bright); font: 11px var(--font-mono); text-align: right; outline: none; }
+.cg-add { margin-top: 8px; }
+.cg-actions { display: flex; gap: 8px; }
+.cg-logic { padding: 8px 10px; border: 1px dashed var(--border); border-radius: 3px; font-size: 12px; color: var(--fg-2); line-height: 1.7; }
+.cg-and { color: var(--gold-bright); font-weight: 600; }
+.cg-not { color: var(--danger); font-weight: 600; }
+
+/* 池选择器（搜索 + family 下拉） */
+.regex-pool-picker-row { display: grid; grid-template-columns: 1fr 150px; gap: 6px; }
+.regex-pool-picker .suggestion.disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* 换界石/石板结构化面板补充 */
+.rv-nums-3 { grid-template-columns: repeat(3, 1fr); }
+.rv-round10 { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); color: var(--fg-2); font-size: 12px; }
+.rv-round10 input { accent-color: var(--gold); }
+.rv-range { display: flex; align-items: center; gap: 8px; }
+.rv-range .input { width: 72px; min-height: 28px; }
+.rv-range-sep { color: var(--faint); }
+.rv-label-hint { color: var(--faint); font-weight: 400; margin-left: 8px; }
+.rv-uses { max-width: 180px; margin-top: 4px; }
+
+/* 输出面板客户端语言提示 */
+.regex-client-note { color: var(--faint); font-size: 11px; margin: -4px 0 8px; }
+
+/* 预览：排除行与部分命中 */
+.preview-line.excl { color: var(--danger); text-decoration: line-through; opacity: 0.8; }
+.preview-partial { margin-top: 8px; color: var(--warn); font-size: 12px; }
+
+/* —— 收藏页 —— */
+.fav-group-title { display: flex; align-items: center; gap: 10px; font: 600 13px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); margin-bottom: 8px; }
+.fav-group-title.fav-mine { margin-top: 16px; }
+.fav-count { color: var(--muted); font: 11px var(--font-mono); }
+.fav-note { color: var(--faint); font-size: 11px; font-weight: 400; font-family: var(--font-body); }
+.builtin-tag { font-size: 10px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-dim); color: var(--gold-bright); background: rgba(172, 149, 99, 0.12); white-space: nowrap; }
+.regex-preset-desc { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+.fav-copy-only { color: var(--faint); font-size: 11px; align-self: center; }
+
+/* —— 速取浮层（?quick=regex 独立小窗）—— */
+.regex-quick-root { display: flex; flex-direction: column; max-height: 100vh; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(10, 8, 6, 0.97); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7); overflow: hidden; }
+.regex-quick-root .quick-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.regex-quick-root .quick-head b { font: 600 13px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); flex: 1; }
+.regex-quick-root .quick-hint { color: var(--faint); font-size: 10px; }
+.regex-quick-root .quick-list { overflow: auto; }
+.regex-quick-root .quick-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid rgba(51, 43, 28, 0.5); background: transparent; color: var(--fg); cursor: pointer; text-align: left; }
+.regex-quick-root .quick-item:hover { background: var(--surface-hover); }
+.regex-quick-root .quick-item .nm { flex: 1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.regex-quick-root .quick-item .len { font: 10px var(--font-mono); color: var(--faint); }
+.regex-quick-root .quick-empty { padding: 16px; color: var(--faint); font-size: 12px; text-align: center; }
+
+/* 繁中客户端下结构化面板降级标注 */
+.regex-enonly { color: var(--warn); font-size: 11px; margin: -4px 0 10px; }

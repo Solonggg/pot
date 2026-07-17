@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>正则工具 v3 原型 — 条件组模型（换界石/石板/遗物 + 收藏 + 速取）</title>
+<style>
+/* ==== tokens（与 src/renderer/src/styles/tokens.css 对齐）==== */
+:root {
+  --bg-deep: #0a0806; --bg: #100d09;
+  --surface: #17130d; --surface-2: #1d1810; --surface-hover: #241e14;
+  --gold: #ac9563; --gold-bright: #ffe08a; --gold-dim: #815f2d; --gold-line: #4a3c22;
+  --border: #332b1c;
+  --fg: #f1e4c2; --fg-2: #b9ad85; --muted: #8a847a; --faint: #767065;
+  --success: #6fa877; --warn: #c08a3e; --danger: #a8423c;
+  --rarity-rare: #ffff77;
+  --font-display: Cinzel, 'Noto Serif SC', Georgia, serif;
+  --font-body: Fontin, 'Noto Serif SC', Georgia, serif;
+  --font-mono: 'SF Mono', Consolas, Menlo, monospace;
+  --radius-ctl: 3px; --control-h: 28px; --fs-ctl: 13px; --fs-chip: 11px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.5 var(--font-body); min-width: 1120px; }
+
+.proto-note { background: #1a1206; border-bottom: 1px solid var(--gold-line); color: var(--warn); font-size: 12px; padding: 6px 22px; }
+.proto-note b { color: var(--gold-bright); }
+
+/* ==== 基础控件 ==== */
+.btn { display: inline-flex; align-items: center; gap: 6px; height: var(--control-h); padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: rgba(0,0,0,.24); color: var(--fg-2); font: 600 12px var(--font-body); cursor: pointer; transition: .12s; }
+.btn:hover { border-color: var(--gold-line); color: var(--fg); background: var(--surface-hover); }
+.btn.primary { border-color: var(--gold); color: var(--gold-bright); background: rgba(172,149,99,.18); }
+.btn.small { height: 22px; padding: 0 8px; font-size: 11px; }
+.btn.danger:hover { border-color: var(--danger); color: var(--danger); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.input, .select { height: var(--control-h); padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-ctl); background: rgba(0,0,0,.3); color: var(--fg); font: var(--fs-ctl) var(--font-body); }
+.input:focus { outline: none; border-color: var(--gold); }
+.input.num { width: 64px; font-family: var(--font-mono); text-align: right; }
+.select { appearance: auto; }
+
+.view { padding-bottom: 40px; }
+.view-title { padding: 16px 22px 0; font: 600 17px var(--font-display); letter-spacing: .06em; color: var(--gold-bright); }
+.view-sub { padding: 2px 22px 0; color: var(--muted); font-size: 12px; }
+
+.regex-scenebar { display: flex; gap: 6px; padding: 14px 22px 0; flex-wrap: wrap; }
+.regex-scene-btn { padding: 5px 14px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0,0,0,.24); color: var(--fg-2); font: 600 12px var(--font-display); letter-spacing: .03em; cursor: pointer; transition: .12s; }
+.regex-scene-btn:hover { border-color: var(--gold-line); color: var(--fg); }
+.regex-scene-btn.active { border-color: var(--gold); background: rgba(172,149,99,.18); color: var(--gold-bright); }
+
+.regex-layout { display: grid; grid-template-columns: minmax(560px,1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
+.regex-left { display: grid; gap: 12px; }
+.regex-panel { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 14px; }
+.regex-panel h4 { margin: 0 0 10px; font: 600 14px var(--font-display); letter-spacing: .05em; color: var(--gold-bright); }
+.regex-panel .hint { color: var(--faint); font-size: 11px; margin: -6px 0 10px; }
+
+/* 数值阈值组（属性行） */
+.rv-nums { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px 14px; }
+.rv-num { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--fg-2); }
+.rv-num .row { display: flex; align-items: center; gap: 6px; }
+.rv-num .unit { color: var(--faint); font-size: 11px; }
+.opt-row { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); color: var(--fg-2); font-size: 12px; }
+.opt-row input[type=checkbox] { accent-color: var(--gold); }
+.opt-row .save { color: var(--success); font-size: 11px; }
+
+.rv-group { margin-bottom: 12px; }
+.rv-group:last-child { margin-bottom: 0; }
+.rv-label { display: flex; align-items: center; gap: 8px; font: 600 11px var(--font-display); letter-spacing: .03em; color: var(--fg-2); margin-bottom: 6px; }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.rv-chip { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0,0,0,.24); color: var(--fg-2); font-size: 11px; cursor: pointer; transition: .12s; }
+.rv-chip:hover { border-color: var(--gold-line); color: var(--fg); }
+.rv-chip.active { border-color: var(--gold); background: rgba(172,149,99,.18); color: var(--gold-bright); }
+
+/* ==== 条件组编辑器（核心新交互）==== */
+.cg-list { display: grid; gap: 10px; }
+.cg-card { border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(0,0,0,.22); }
+.cg-card.exclude { border-color: rgba(168,66,60,.5); }
+.cg-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px dashed var(--border); }
+.cg-kind { font: 600 10px var(--font-display); letter-spacing: .04em; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--gold); color: var(--gold-bright); background: rgba(172,149,99,.14); white-space: nowrap; }
+.cg-card.exclude .cg-kind { border-color: var(--danger); color: #d98a85; background: rgba(168,66,60,.14); }
+.cg-title { font-size: 12px; color: var(--fg-2); }
+.cg-title b { color: var(--fg); font-weight: 600; }
+.cg-token { margin-left: auto; font: 11px var(--font-mono); color: var(--gold); background: rgba(0,0,0,.35); border-radius: 2px; padding: 2px 7px; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-card.exclude .cg-token { color: #d98a85; }
+.cg-del { border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 13px; padding: 0 2px; }
+.cg-del:hover { color: var(--danger); }
+.cg-body { padding: 9px 10px; }
+.cg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+.cg-or { color: var(--faint); font-size: 10px; align-self: center; }
+.regex-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0,0,0,.3); padding: 4px 9px; font-size: 12px; color: var(--fg-2); }
+.regex-chip .tk { color: var(--gold); font: 11px var(--font-mono); }
+.regex-chip .collide { color: var(--warn); font-size: 10px; border: 1px solid rgba(192,138,62,.4); border-radius: 2px; padding: 0 4px; cursor: help; }
+.regex-chip .x { border: 0; background: transparent; color: var(--faint); padding: 0; cursor: pointer; font-size: 12px; }
+.regex-chip .x:hover { color: var(--danger); }
+.chip-num { display: inline-flex; align-items: center; gap: 3px; font: 11px var(--font-mono); color: var(--gold-bright); background: rgba(172,149,99,.12); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 5px; }
+.chip-num input { width: 34px; border: 0; background: transparent; color: var(--gold-bright); font: 11px var(--font-mono); text-align: right; outline: none; }
+/* 组内添加行：搜索 + family 浏览 + 数值 */
+.cg-add { display: grid; grid-template-columns: 1fr 150px auto; gap: 6px; margin-top: 8px; }
+.cg-add .btn { white-space: nowrap; }
+.cg-actions { display: flex; gap: 8px; margin-top: 10px; }
+.cg-logic { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--border); border-radius: 3px; font-size: 12px; color: var(--fg-2); line-height: 1.7; }
+.cg-logic .and { color: var(--gold-bright); font-weight: 600; padding: 0 2px; }
+.cg-logic .or { color: var(--muted); padding: 0 1px; }
+.cg-logic .not { color: var(--danger); font-weight: 600; }
+
+/* 词缀选择建议弹层（静态示意） */
+.picker-pop { margin-top: 8px; border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.picker-head { display: flex; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--border); font-size: 11px; color: var(--muted); align-items: center; }
+.picker-row { display: flex; align-items: center; gap: 8px; padding: 6px 9px; font-size: 12px; cursor: pointer; border-bottom: 1px solid rgba(51,43,28,.4); }
+.picker-row:hover { background: var(--surface-hover); }
+.picker-row .fam { font-size: 10px; color: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 0 5px; white-space: nowrap; }
+.picker-row .txt { flex: 1; color: var(--fg); }
+.picker-row .tiers { font: 10px var(--font-mono); color: var(--faint); }
+
+/* ==== 输出面板 ==== */
+.regex-output-panel { position: sticky; top: 12px; }
+.regex-output { border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(0,0,0,.45); padding: 12px; font: 13px/1.6 var(--font-mono); color: var(--fg); word-break: break-all; min-height: 64px; user-select: all; }
+.regex-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; }
+.regex-count { font: 12px var(--font-mono); color: var(--muted); }
+.regex-count b { color: var(--fg); }
+.regex-budget-bar { display: flex; gap: 2px; height: 8px; border-radius: 3px; overflow: hidden; background: rgba(0,0,0,.4); border: 1px solid var(--border); margin-top: 10px; }
+.regex-budget-seg { display: block; min-width: 3px; background: var(--gold-dim); }
+.regex-budget-seg:nth-child(even) { background: var(--gold); }
+.regex-budget-free { display: block; background: transparent; }
+.regex-actions { display: flex; gap: 6px; margin-top: 10px; }
+.regex-save-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.preview-lines { margin-top: 9px; display: grid; gap: 2px; }
+.preview-line { padding: 2px 8px; font: 12px/1.5 var(--font-mono); color: var(--muted); border-radius: 2px; }
+.preview-line.hit { color: var(--rarity-rare); background: rgba(255,255,119,.07); border-left: 2px solid var(--rarity-rare); }
+.preview-line.excl { color: var(--danger); text-decoration: line-through; opacity: .8; }
+.preview-ok { margin-top: 8px; color: var(--success); font-size: 12px; }
+
+/* ==== 收藏 ==== */
+.fav-wrap { padding: 14px 22px 18px; display: grid; gap: 14px; max-width: 980px; }
+.fav-group-title { display: flex; align-items: center; gap: 10px; font: 600 13px var(--font-display); letter-spacing: .05em; color: var(--gold-bright); }
+.fav-group-title .n { color: var(--muted); font: 11px var(--font-mono); }
+.regex-preset-list { display: grid; gap: 8px; }
+.regex-preset-item { border: 1px solid var(--border); border-radius: 4px; background: rgba(0,0,0,.24); padding: 9px 11px; }
+.regex-preset-item:hover { border-color: var(--gold-line); }
+.regex-preset-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.regex-scene-tag { font: 600 10px var(--font-display); letter-spacing: .03em; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-line); color: var(--gold); white-space: nowrap; }
+.builtin-tag { font-size: 10px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-dim); color: var(--gold-bright); background: rgba(172,149,99,.12); white-space: nowrap; }
+.regex-preset-name { flex: 1 1 auto; color: var(--fg); font-size: 13px; }
+.regex-preset-desc { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
+.regex-preset-len { font: 11px var(--font-mono); color: var(--muted); }
+.regex-preset-out { font: 11px/1.5 var(--font-mono); color: var(--fg-2); word-break: break-all; padding: 6px 8px; background: rgba(0,0,0,.35); border-radius: 3px; margin-bottom: 6px; }
+.regex-preset-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ==== 速取面板 ==== */
+.quick-demo { padding: 14px 22px; }
+.quick-panel { width: 380px; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(10,8,6,.97); box-shadow: 0 8px 40px rgba(0,0,0,.7); overflow: hidden; }
+.quick-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.quick-head b { font: 600 13px var(--font-display); letter-spacing: .05em; color: var(--gold-bright); flex: 1; }
+.quick-head kbd { font: 10px var(--font-mono); color: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 1px 5px; }
+.quick-list { max-height: 380px; overflow: auto; }
+.quick-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; cursor: pointer; border-bottom: 1px solid rgba(51,43,28,.5); }
+.quick-item:hover { background: var(--surface-hover); }
+.quick-item .nm { flex: 1; font-size: 12px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.quick-item .len { font: 10px var(--font-mono); color: var(--faint); }
+.quick-item.copied { background: rgba(111,168,119,.1); }
+.quick-item.copied .nm::after { content: ' ✓ 已复制'; color: var(--success); font-size: 11px; }
+.quick-foot { padding: 7px 12px; color: var(--faint); font-size: 10px; border-top: 1px solid var(--border); background: var(--surface); }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="proto-note"><b>原型稿 v2</b> · 正则工具 v3（需求：doc/requirements/20260716-regex-v3.md）· 核心变更：<b>条件组模型</b>（组间=且 / 组内=或 / 排除组=非），词缀可按 family 检索并自填数值阈值 · 属性阈值/避雷/内置收藏 token 来自 0.5 调研（doc/research/game/regex-community-presets-0.5.md），其余词缀 token 为示意</div>
+
+<div class="view">
+  <div class="view-title">正则工具</div>
+  <div class="view-sub">生成游戏内 Ctrl+F 搜索串 · 上限 250 字符 · 引号组之间=且，组内 | =或，! =排除</div>
+
+  <div class="regex-scenebar" id="scenebar">
+    <button class="regex-scene-btn" data-scene="general">通用词缀</button>
+    <button class="regex-scene-btn" data-scene="vendor">商店筛选</button>
+    <button class="regex-scene-btn active" data-scene="waystone">换界石</button>
+    <button class="regex-scene-btn" data-scene="tablet">石板</button>
+    <button class="regex-scene-btn" data-scene="relic">遗物</button>
+    <button class="regex-scene-btn" data-scene="fav">收藏</button>
+    <button class="regex-scene-btn" data-scene="quick" style="margin-left:auto; border-style:dashed;">⌗ 速取面板（Overlay 演示）</button>
+  </div>
+
+  <!-- ============ 场景：换界石 ============ -->
+  <section id="scene-waystone" class="scene">
+    <div class="regex-layout">
+      <div class="regex-left">
+
+        <div class="regex-panel">
+          <h4>属性阈值</h4>
+          <div class="hint">匹配换界石属性行（物品数量/稀有度等汇总行）；留空 = 不限制</div>
+          <div class="rv-nums">
+            <label class="rv-num">物品数量 ≥<span class="row"><input class="input num" value="80"><span class="unit">%</span></span></label>
+            <label class="rv-num">物品稀有度 ≥<span class="row"><input class="input num" placeholder="—"><span class="unit">%</span></span></label>
+            <label class="rv-num">怪群规模 ≥<span class="row"><input class="input num" placeholder="—"><span class="unit">%</span></span></label>
+            <label class="rv-num">换界石掉落几率 ≥<span class="row"><input class="input num" placeholder="—"><span class="unit">%</span></span></label>
+            <label class="rv-num">魔法怪物 ≥<span class="row"><input class="input num" placeholder="—"><span class="unit">%</span></span></label>
+            <label class="rv-num">稀有怪物 ≥<span class="row"><input class="input num" placeholder="—"><span class="unit">%</span></span></label>
+          </div>
+          <div class="opt-row">
+            <label><input type="checkbox" checked> 阈值向下取整到 10</label>
+            <span class="save">省 18 字符</span>
+          </div>
+        </div>
+
+        <div class="regex-panel">
+          <h4>基础条件</h4>
+          <div class="rv-group">
+            <span class="rv-label">阶级区间</span>
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+              <input class="input num" value="15"> <span style="color:var(--faint)">—</span> <input class="input num" value="16">
+            </span>
+          </div>
+          <div class="rv-group">
+            <span class="rv-label">稀有度</span>
+            <div class="rv-chips">
+              <button class="rv-chip active">稀有</button>
+              <button class="rv-chip">魔法</button>
+              <button class="rv-chip">普通</button>
+            </div>
+          </div>
+          <div class="rv-group">
+            <span class="rv-label">腐化</span>
+            <div class="rv-chips">
+              <button class="rv-chip active">不限</button>
+              <button class="rv-chip">仅未腐化</button>
+              <button class="rv-chip">仅腐化</button>
+            </div>
+          </div>
+          <div class="rv-group">
+            <span class="rv-label">复活次数区间 <span style="color:var(--faint); font-weight:400;">（0—0 = 六词缀满词图，游戏内唯一可行筛法）</span></span>
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+              <input class="input num" placeholder="—"> <span style="color:var(--faint)">—</span> <input class="input num" placeholder="—">
+            </span>
+          </div>
+        </div>
+
+        <!-- ===== 核心：词缀条件组 ===== -->
+        <div class="regex-panel">
+          <h4>词缀条件组</h4>
+          <div class="hint">组与组之间是"且"（都要满足）；一组内多个词缀是"或"（任一命中）；排除组命中即淘汰。每个词缀可填数值下限。</div>
+
+          <div class="cg-list">
+
+            <!-- 组1：包含（或）+ 数值 -->
+            <div class="cg-card">
+              <div class="cg-head">
+                <span class="cg-kind">包含</span>
+                <span class="cg-title">组 1 · 组内任一命中</span>
+                <span class="cg-token">"pack.*([3-9].)|rarity"</span>
+                <button class="cg-del" title="删除组">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">增加 #% 怪物集群规模
+                    <span class="chip-num">≥ <input value="30">%</span>
+                    <span class="tk">pack.*([3-9].)</span>
+                    <button class="x">✕</button>
+                  </span>
+                  <span class="cg-or">或</span>
+                  <span class="regex-chip">该区域物品稀有度提高 #%
+                    <span class="tk">rarity</span>
+                    <span class="collide" title="同池碰撞 1 条：地图老板物品稀有度">1</span>
+                    <button class="x">✕</button>
+                  </span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索词缀（中/繁/英）…">
+                  <select class="select">
+                    <option>全部 family</option>
+                    <option selected>怪物集群 / 数量</option>
+                    <option>物品掉落</option>
+                    <option>怪物增伤</option>
+                    <option>玩家减益</option>
+                    <option>元素地面</option>
+                  </select>
+                  <button class="btn small" disabled>加入本组</button>
+                </div>
+                <!-- 选择建议弹层（静态示意：family 检索 + 数值可填） -->
+                <div class="picker-pop">
+                  <div class="picker-head">family「怪物集群 / 数量」 · 5 条 · 选中后可填数值下限</div>
+                  <div class="picker-row"><span class="fam">集群规模</span><span class="txt">增加 #% 怪物集群规模</span><span class="tiers">T1-T4 · 9~25%</span></div>
+                  <div class="picker-row"><span class="fam">魔法怪</span><span class="txt">#% 更多魔法怪物</span><span class="tiers">T1-T3</span></div>
+                  <div class="picker-row"><span class="fam">稀有怪</span><span class="txt">#% 更多稀有怪物</span><span class="tiers">T1-T3</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 组2：包含（单词缀 = 纯"且"条件） -->
+            <div class="cg-card">
+              <div class="cg-head">
+                <span class="cg-kind">包含</span>
+                <span class="cg-title">组 2 · 组内任一命中</span>
+                <span class="cg-token">"agic monst"</span>
+                <button class="cg-del" title="删除组">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">#% 更多魔法怪物
+                    <span class="tk">agic monst</span>
+                    <button class="x">✕</button>
+                  </span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索词缀加入本组（或）…">
+                  <select class="select"><option>全部 family</option></select>
+                  <button class="btn small" disabled>加入本组</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 组3：排除（token = poe2.re 0.5 已验证片段） -->
+            <div class="cg-card exclude">
+              <div class="cg-head">
+                <span class="cg-kind">排除</span>
+                <span class="cg-title">排除组 · 任一命中即淘汰</span>
+                <span class="cg-token">"!less r|trates|% ma"</span>
+                <button class="cg-del" title="删除组">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">玩家的生命与能量护盾回复速度降低 <span class="tk">less r</span><button class="x">✕</button></span>
+                  <span class="cg-or">或</span>
+                  <span class="regex-chip">怪物伤害穿透 #% 元素抗性 <span class="tk">trates</span><button class="x">✕</button></span>
+                  <span class="cg-or">或</span>
+                  <span class="regex-chip">-#% 玩家最大抗性 <span class="tk">% ma</span><button class="x">✕</button></span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索词缀加入排除…">
+                  <select class="select"><option>全部 family</option><option selected>玩家减益</option></select>
+                  <button class="btn small">常用避雷一键加入</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cg-actions">
+            <button class="btn small">＋ 包含组（且）</button>
+            <button class="btn small">＋ 排除组（非）</button>
+          </div>
+
+          <div class="cg-logic">
+            逻辑：（集群规模≥30% <span class="or">或</span> 稀有度提高） <span class="and">且</span> （更多魔法怪物） <span class="and">且</span> <span class="not">非</span>（少恢复 <span class="or">或</span> 时空锁链 <span class="or">或</span> 减最大抗性） <span class="and">且</span> 数量≥80% <span class="and">且</span> T15-16
+          </div>
+        </div>
+      </div>
+
+      <!-- 右栏输出（sticky） -->
+      <div class="regex-output-panel">
+        <div class="regex-panel">
+          <h4>生成结果</h4>
+          <div class="regex-output">"m q.*([8-9].|\d..)%" "er 1[5-6]\)" "pack.*([3-9].)|rarity" "agic monst" "!less r|trates|% ma"</div>
+          <div class="regex-meta">
+            <span class="regex-count"><b>101</b> / 250</span>
+            <span style="font-size:11px; color:var(--muted)">5 个引号组</span>
+          </div>
+          <div class="regex-budget-bar">
+            <span class="regex-budget-seg" style="flex:21" title='数量≥80 · 21 字符'></span>
+            <span class="regex-budget-seg" style="flex:13" title='T15-16 · 13 字符'></span>
+            <span class="regex-budget-seg" style="flex:24" title='组1 · 24 字符'></span>
+            <span class="regex-budget-seg" style="flex:12" title='组2 · 12 字符'></span>
+            <span class="regex-budget-seg" style="flex:21" title='排除组 · 21 字符'></span>
+            <span class="regex-budget-free" style="flex:159"></span>
+          </div>
+          <div class="regex-actions">
+            <button class="btn primary">复制</button>
+            <button class="btn">重置</button>
+          </div>
+          <div class="regex-save-row">
+            <input class="input" placeholder="收藏名称，如：T15 三高安全串">
+            <button class="btn">☆ 收藏</button>
+          </div>
+        </div>
+
+        <div class="regex-panel" style="margin-top:12px;">
+          <h4>粘贴物品文本预览</h4>
+          <div class="hint">游戏内 Ctrl+C 换界石后粘贴，逐组验证命中/排除</div>
+          <div class="preview-lines">
+            <div class="preview-line hit">Waystone Item Quantity: +86% (augmented)</div>
+            <div class="preview-line hit">Waystone Tier: 15</div>
+            <div class="preview-line hit">34% increased Pack Size</div>
+            <div class="preview-line hit">28% more Magic Monsters</div>
+            <div class="preview-line">Monsters deal 18% of Damage as Extra Fire</div>
+            <div class="preview-line excl">Players have 40% less Recovery Rate of Life…</div>
+          </div>
+          <div class="preview-ok">4/4 包含组命中 · 1 排除组命中 → 该石不合格，重洗</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 场景：石板 ============ -->
+  <section id="scene-tablet" class="scene hidden">
+    <div class="regex-layout">
+      <div class="regex-left">
+        <div class="regex-panel">
+          <h4>石板类型</h4>
+          <div class="rv-chips">
+            <button class="rv-chip active">能量辐照</button>
+            <button class="rv-chip">驱灵仪式</button>
+            <button class="rv-chip">惊悸迷雾</button>
+            <button class="rv-chip">裂隙</button>
+            <button class="rv-chip">深渊</button>
+            <button class="rv-chip">神庙</button>
+            <button class="rv-chip">霸主</button>
+            <button class="rv-chip">先祖秘藏</button>
+          </div>
+        </div>
+        <div class="regex-panel">
+          <h4>基础条件</h4>
+          <div class="rv-group">
+            <span class="rv-label">剩余使用次数 ≥</span>
+            <input class="input num" value="4">
+          </div>
+          <div class="opt-row"><label><input type="checkbox" checked> 阈值向下取整到 10</label></div>
+        </div>
+        <div class="regex-panel">
+          <h4>词缀条件组</h4>
+          <div class="hint">与换界石同一套编辑器，语料 = 已选石板类型词缀池</div>
+          <div class="cg-list">
+            <div class="cg-card">
+              <div class="cg-head">
+                <span class="cg-kind">包含</span>
+                <span class="cg-title">组 1 · 组内任一命中</span>
+                <span class="cg-token">"quant.*([2-9].)|pack"</span>
+                <button class="cg-del">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">地图物品数量提高 #%
+                    <span class="chip-num">≥ <input value="20">%</span>
+                    <span class="tk">quant.*([2-9].)</span>
+                    <button class="x">✕</button>
+                  </span>
+                  <span class="cg-or">或</span>
+                  <span class="regex-chip">地图怪群规模提高 #% <span class="tk">pack</span><button class="x">✕</button></span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索该类型石板词缀…">
+                  <select class="select"><option>全部 family</option></select>
+                  <button class="btn small" disabled>加入本组</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cg-actions">
+            <button class="btn small">＋ 包含组（且）</button>
+            <button class="btn small">＋ 排除组（非）</button>
+          </div>
+        </div>
+      </div>
+      <div class="regex-output-panel">
+        <div class="regex-panel">
+          <h4>生成结果</h4>
+          <div class="regex-output">"irrad" "us.*: [4-9]" "quant.*([2-9].)|pack"</div>
+          <div class="regex-meta"><span class="regex-count"><b>48</b> / 250</span><span style="font-size:11px;color:var(--muted)">3 个引号组</span></div>
+          <div class="regex-budget-bar">
+            <span class="regex-budget-seg" style="flex:7"></span>
+            <span class="regex-budget-seg" style="flex:13"></span>
+            <span class="regex-budget-seg" style="flex:22"></span>
+            <span class="regex-budget-free" style="flex:202"></span>
+          </div>
+          <div class="regex-actions"><button class="btn primary">复制</button><button class="btn">重置</button></div>
+          <div class="regex-save-row"><input class="input" placeholder="收藏名称"><button class="btn">☆ 收藏</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 场景：遗物 ============ -->
+  <section id="scene-relic" class="scene hidden">
+    <div class="regex-layout">
+      <div class="regex-left">
+        <div class="regex-panel">
+          <h4>遗物类别</h4>
+          <div class="hint">类别决定词缀语料池；不选 = 全部遗物词缀</div>
+          <div class="rv-chips">
+            <button class="rv-chip">不限</button>
+            <button class="rv-chip active">壶瓮</button>
+            <button class="rv-chip">土罐</button>
+            <button class="rv-chip">熏香</button>
+            <button class="rv-chip">匣柜</button>
+            <button class="rv-chip">封印</button>
+            <button class="rv-chip">挂毯</button>
+            <button class="rv-chip">花瓶</button>
+          </div>
+        </div>
+        <div class="regex-panel">
+          <h4>词缀条件组</h4>
+          <div class="cg-list">
+            <div class="cg-card">
+              <div class="cg-head">
+                <span class="cg-kind">包含</span>
+                <span class="cg-title">组 1 · 组内任一命中</span>
+                <span class="cg-token">"relics|merch"</span>
+                <button class="cg-del">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">试炼圣器掉落数量提高 #% <span class="tk">relics</span><button class="x">✕</button></span>
+                  <span class="cg-or">或</span>
+                  <span class="regex-chip">商人提供的选项 +# <span class="tk">merch</span><button class="x">✕</button></span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索遗物词缀…">
+                  <select class="select"><option>全部 family</option></select>
+                  <button class="btn small" disabled>加入本组</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cg-actions">
+            <button class="btn small">＋ 包含组（且）</button>
+            <button class="btn small">＋ 排除组（非）</button>
+          </div>
+        </div>
+      </div>
+      <div class="regex-output-panel">
+        <div class="regex-panel">
+          <h4>生成结果</h4>
+          <div class="regex-output">"relics|merch"</div>
+          <div class="regex-meta"><span class="regex-count"><b>14</b> / 250</span><span style="font-size:11px;color:var(--muted)">1 个引号组</span></div>
+          <div class="regex-budget-bar">
+            <span class="regex-budget-seg" style="flex:14"></span>
+            <span class="regex-budget-free" style="flex:236"></span>
+          </div>
+          <div class="regex-actions"><button class="btn primary">复制</button><button class="btn">重置</button></div>
+          <div class="regex-save-row"><input class="input" placeholder="收藏名称"><button class="btn">☆ 收藏</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 通用词缀（同一套条件组编辑器，全量语料）============ -->
+  <section id="scene-general" class="scene hidden">
+    <div class="regex-layout">
+      <div class="regex-left">
+        <div class="regex-panel">
+          <h4>词缀条件组</h4>
+          <div class="hint">全量词缀语料（三语检索 + family 浏览）；组间=且，组内=或，排除组=非；带 # 的词缀可填数值下限</div>
+          <div class="cg-list">
+            <div class="cg-card">
+              <div class="cg-head">
+                <span class="cg-kind">包含</span>
+                <span class="cg-title">组 1 · 组内任一命中</span>
+                <span class="cg-token">"vement.*([3-9].)"</span>
+                <button class="cg-del">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">#% 移动速度加快
+                    <span class="chip-num">≥ <input value="30">%</span>
+                    <span class="tk">vement.*([3-9].)</span>
+                    <button class="x">✕</button>
+                  </span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索词缀（中/繁/英）…">
+                  <select class="select">
+                    <option>全部 family</option>
+                    <option selected>移动速度</option>
+                    <option>元素抗性</option>
+                    <option>技能等级</option>
+                    <option>生命 / 魔力</option>
+                  </select>
+                  <button class="btn small" disabled>加入本组</button>
+                </div>
+              </div>
+            </div>
+            <div class="cg-card">
+              <div class="cg-head">
+                <span class="cg-kind">包含</span>
+                <span class="cg-title">组 2 · 组内任一命中</span>
+                <span class="cg-token">"fire res|cold res"</span>
+                <button class="cg-del">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">+#% 火焰抗性 <span class="tk">fire res</span><button class="x">✕</button></span>
+                  <span class="cg-or">或</span>
+                  <span class="regex-chip">+#% 冰冷抗性 <span class="tk">cold res</span><button class="x">✕</button></span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索词缀加入本组…">
+                  <select class="select"><option>全部 family</option><option selected>元素抗性</option></select>
+                  <button class="btn small" disabled>加入本组</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cg-actions">
+            <button class="btn small">＋ 包含组（且）</button>
+            <button class="btn small">＋ 排除组（非）</button>
+          </div>
+          <div class="cg-logic">逻辑：（移速≥30%） <span class="and">且</span> （火抗 <span class="or">或</span> 冰抗）——例：仓库找洗移速鞋底子</div>
+        </div>
+      </div>
+      <div class="regex-output-panel">
+        <div class="regex-panel">
+          <h4>生成结果</h4>
+          <div class="regex-output">"vement.*([3-9].)" "fire res|cold res"</div>
+          <div class="regex-meta"><span class="regex-count"><b>41</b> / 250</span><span style="font-size:11px;color:var(--muted)">2 个引号组</span></div>
+          <div class="regex-budget-bar">
+            <span class="regex-budget-seg" style="flex:20"></span>
+            <span class="regex-budget-seg" style="flex:21"></span>
+            <span class="regex-budget-free" style="flex:209"></span>
+          </div>
+          <div class="regex-actions"><button class="btn primary">复制</button><button class="btn">重置</button></div>
+          <div class="regex-save-row"><input class="input" placeholder="收藏名称"><button class="btn">☆ 收藏</button></div>
+        </div>
+        <div class="regex-panel" style="margin-top:12px;">
+          <h4>粘贴物品文本预览</h4>
+          <div class="preview-lines">
+            <div class="preview-line hit">35% increased Movement Speed</div>
+            <div class="preview-line hit">+38% to Fire Resistance</div>
+            <div class="preview-line">+52 to maximum Life</div>
+          </div>
+          <div class="preview-ok">2/2 包含组命中 → 该物品符合</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 商店（结构化条件 + 同一套条件组）============ -->
+  <section id="scene-vendor" class="scene hidden">
+    <div class="regex-layout">
+      <div class="regex-left">
+        <div class="regex-panel">
+          <h4>结构化条件</h4>
+          <div class="rv-group">
+            <span class="rv-label">物品类别</span>
+            <div class="rv-chips">
+              <button class="rv-chip active">鞋子</button>
+              <button class="rv-chip">手套</button>
+              <button class="rv-chip">头盔</button>
+              <button class="rv-chip">胸甲</button>
+              <button class="rv-chip">法杖</button>
+              <button class="rv-chip">长杖</button>
+              <button class="rv-chip">戒指</button>
+              <button class="rv-chip">项链</button>
+            </div>
+          </div>
+          <div class="rv-nums" style="grid-template-columns: repeat(4,1fr);">
+            <label class="rv-num">品质 ≥<span class="row"><input class="input num" placeholder="—"><span class="unit">%</span></span></label>
+            <label class="rv-num">插槽 ≥<span class="row"><input class="input num" value="3"></span></label>
+            <label class="rv-num">物等 ≥<span class="row"><input class="input num" placeholder="—"></span></label>
+            <label class="rv-num">物等 ≤<span class="row"><input class="input num" placeholder="—"></span></label>
+          </div>
+        </div>
+        <div class="regex-panel">
+          <h4>词缀条件组</h4>
+          <div class="hint">同一套编辑器；商店场景语料 = 装备词缀池</div>
+          <div class="cg-list">
+            <div class="cg-card">
+              <div class="cg-head">
+                <span class="cg-kind">包含</span>
+                <span class="cg-title">组 1 · 组内任一命中</span>
+                <span class="cg-token">"vement.*(2[5-9]|[3-9].)"</span>
+                <button class="cg-del">✕</button>
+              </div>
+              <div class="cg-body">
+                <div class="cg-chips">
+                  <span class="regex-chip">#% 移动速度加快
+                    <span class="chip-num">≥ <input value="25">%</span>
+                    <span class="tk">vement.*(2[5-9]|[3-9].)</span>
+                    <button class="x">✕</button>
+                  </span>
+                </div>
+                <div class="cg-add">
+                  <input class="input" placeholder="搜索词缀…">
+                  <select class="select"><option>全部 family</option><option selected>移动速度</option></select>
+                  <button class="btn small" disabled>加入本组</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="cg-actions">
+            <button class="btn small">＋ 包含组（且）</button>
+            <button class="btn small">＋ 排除组（非）</button>
+          </div>
+        </div>
+      </div>
+      <div class="regex-output-panel">
+        <div class="regex-panel">
+          <h4>生成结果</h4>
+          <div class="regex-output">"boots" "s: [3-9]" "vement.*(2[5-9]|[3-9].)"</div>
+          <div class="regex-meta"><span class="regex-count"><b>50</b> / 250</span><span style="font-size:11px;color:var(--muted)">3 个引号组</span></div>
+          <div class="regex-budget-bar">
+            <span class="regex-budget-seg" style="flex:7"></span>
+            <span class="regex-budget-seg" style="flex:11"></span>
+            <span class="regex-budget-seg" style="flex:26"></span>
+            <span class="regex-budget-free" style="flex:206"></span>
+          </div>
+          <div class="regex-actions"><button class="btn primary">复制</button><button class="btn">重置</button></div>
+          <div class="regex-save-row"><input class="input" placeholder="收藏名称"><button class="btn">☆ 收藏</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 收藏 ============ -->
+  <section id="scene-fav" class="scene hidden">
+    <div class="fav-wrap">
+      <div style="color:var(--muted); font-size:12px;">内置清单来源：0.5「Return of the Ancients」社区实战调研（doc/research/game/regex-community-presets-0.5.md），共 12 条，此处展示前 8 条。</div>
+      <div>
+        <div class="fav-group-title">内置收藏 <span class="n">12 · v0.5</span> <span style="color:var(--faint); font-size:11px; font-weight:400; font-family:var(--font-body)">随游戏版本复核更新 · 只读，可另存为我的收藏后修改</span></div>
+        <div class="regex-preset-list" style="margin-top:8px;">
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">换界石</span>
+              <span class="regex-preset-name">通用避雷（回复/抗性/暴击/快怪）</span>
+              <span class="regex-preset-len">33 字符</span>
+            </div>
+            <div class="regex-preset-desc">非（少回复 或 元素穿透 或 -最大抗性 或 暴击 或 快怪）· 出处：poe2.re 0.5 数据</div>
+            <div class="regex-preset-out">"!less r|trates|% ma|ance$|k, c"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">换界石</span>
+              <span class="regex-preset-name">六词缀满词图</span>
+              <span class="regex-preset-len">7 字符</span>
+            </div>
+            <div class="regex-preset-desc">复活次数=0（游戏内无法直接数词缀，这是唯一代理指标）· 出处：poe2.re issue #210 + 官方论坛</div>
+            <div class="regex-preset-out">"le: 0"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">换界石</span>
+              <span class="regex-preset-name">双收益起步（数量/稀有度 ≥30%）</span>
+              <span class="regex-preset-len">43 字符</span>
+            </div>
+            <div class="regex-preset-desc">数量≥30% 或 稀有度≥30% · 出处：poe2.re 属性行范式 + Maxroll 阈值</div>
+            <div class="regex-preset-out">"m q.*([3-9].|\d..)%|m rar.*([3-9].|\d..)%"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">换界石</span>
+              <span class="regex-preset-name">石板流掉率（≥90%）</span>
+              <span class="regex-preset-len">18 字符</span>
+            </div>
+            <div class="regex-preset-desc">换界石掉落几率≥90% · 出处：poe2.re 范式 + IGGM 0.5 石板 Farm 指南</div>
+            <div class="regex-preset-out">"p c.*(9.|\d..)%"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">石板</span>
+              <span class="regex-preset-name">Ritual 神板（重掷/Omen）</span>
+              <span class="regex-preset-len">13 字符</span>
+            </div>
+            <div class="regex-preset-desc">额外重掷次数 或 Omen 几率——0.5 市场单缀约 17D · 出处：poe2.re 数据 + IGGM/timesaver</div>
+            <div class="regex-preset-out">"allo|l fa"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">石板</span>
+              <span class="regex-preset-name">通用乘区留板判断</span>
+              <span class="regex-preset-len">28 字符</span>
+            </div>
+            <div class="regex-preset-desc">Effectiveness 或 地图稀有度 或 稀有怪数 或 随机词缀，任一命中就别扔 · 出处：poe2.re 数据 + mmoexp 定价逻辑</div>
+            <div class="regex-preset-out">"eness$|ms f|f rare m|ndo"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">商店</span>
+              <span class="regex-preset-name">练级万金油（物理/通用）</span>
+              <span class="regex-preset-len">38 字符</span>
+            </div>
+            <div class="regex-preset-desc">插槽 或 移速 或 物伤 或 附加伤 或 +投射等级 或 攻速 · 出处：Maxroll LA 0.5.4 指南（2026-06-26）</div>
+            <div class="regex-preset-out">"ts: S|\d+% i.+mov|d Ph|ds .+Da|ll P|k Sp"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="builtin-tag">内置</span>
+              <span class="regex-scene-tag">商店</span>
+              <span class="regex-preset-name">移速鞋速查</span>
+              <span class="regex-preset-len">24 字符</span>
+            </div>
+            <div class="regex-preset-desc">鞋类 且 任意移速 · 出处：poe2.re vendor 积木</div>
+            <div class="regex-preset-out">"s: boo" "\d+% i.+mov"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">另存为我的</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="fav-group-title">我的收藏 <span class="n">1</span></div>
+        <div class="regex-preset-list" style="margin-top:8px;">
+          <div class="regex-preset-item">
+            <div class="regex-preset-head">
+              <span class="regex-scene-tag">换界石</span>
+              <span class="regex-preset-name">T15 集群+魔法怪安全串</span>
+              <span class="regex-preset-len">101 字符 · 更新于 07-16</span>
+            </div>
+            <div class="regex-preset-out">"m q.*([8-9].|\d..)%" "er 1[5-6]\)" "pack.*([3-9].)|rarity" "agic monst" "!less r|trates|% ma"</div>
+            <div class="regex-preset-actions">
+              <button class="btn small primary">复制</button>
+              <button class="btn small">载入编辑</button>
+              <button class="btn small">重命名</button>
+              <button class="btn small danger">删除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 速取面板（Overlay）============ -->
+  <section id="scene-quick" class="scene hidden">
+    <div class="quick-demo">
+      <div class="view-sub" style="padding:0 0 12px;">全局热键（默认 Ctrl+Shift+F，设置可改）在游戏上方呼出置顶浮层；单击写入剪贴板并自动隐藏，游戏内 Ctrl+F + Ctrl+V 即用。失焦自动隐藏。</div>
+      <div class="quick-panel">
+        <div class="quick-head"><b>正则速取</b><kbd>Ctrl+Shift+F</kbd><kbd>Esc 关闭</kbd></div>
+        <div class="quick-list">
+          <div class="quick-item copied"><span class="regex-scene-tag">换界石</span><span class="nm">T15 集群+魔法怪安全串</span><span class="len">101</span></div>
+          <div class="quick-item"><span class="builtin-tag">内置</span><span class="nm">通用避雷（回复/抗性/暴击/快怪）</span><span class="len">33</span></div>
+          <div class="quick-item"><span class="builtin-tag">内置</span><span class="nm">六词缀满词图</span><span class="len">7</span></div>
+          <div class="quick-item"><span class="builtin-tag">内置</span><span class="nm">双收益起步（数量/稀有度 ≥30%）</span><span class="len">43</span></div>
+          <div class="quick-item"><span class="builtin-tag">内置</span><span class="nm">Ritual 神板（重掷/Omen）</span><span class="len">13</span></div>
+          <div class="quick-item"><span class="builtin-tag">内置</span><span class="nm">练级万金油（物理/通用）</span><span class="len">38</span></div>
+        </div>
+        <div class="quick-foot">按最近使用排序 · 点击即复制到剪贴板</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+document.getElementById('scenebar').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-scene]');
+  if (!btn) return;
+  document.querySelectorAll('#scenebar .regex-scene-btn').forEach(b => b.classList.toggle('active', b === btn));
+  document.querySelectorAll('.scene').forEach(s => s.classList.toggle('hidden', s.id !== 'scene-' + btn.dataset.scene));
+});
+document.body.addEventListener('click', (e) => {
+  const chip = e.target.closest('.rv-chip');
+  if (chip) chip.classList.toggle('active');
+});
+</script>
+</body>
+</html>

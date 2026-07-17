@@ -12,6 +12,7 @@ import { initGameData } from './modifier/init'
 import '@fontsource-variable/noto-serif-sc'
 import App from './App'
 import { OverlayRoot } from './OverlayRoot'
+import { RegexQuickRoot } from './RegexQuickRoot'
 import './styles/tokens.css'
 import './styles/poe2-ui.css'
 import './styles/shell.css'
@@ -25,7 +26,7 @@ import './styles/overlay.css'
  * 重挂载是让全部视图一致读到新库数据（无需重启）的最小正确做法；同步为用户显式触发的低频事件，
  * 重挂载成本可接受（视图选择等持久状态在 zustand store / main 设置里，不随组件树丢失）。
  */
-function Root({ isOverlay }: { isOverlay: boolean }): JSX.Element {
+function Root({ mode }: { mode: 'app' | 'overlay' | 'regexQuick' }): JSX.Element {
   const [dataEpoch, setDataEpoch] = useState(0)
   useEffect(
     () =>
@@ -37,15 +38,18 @@ function Root({ isOverlay }: { isOverlay: boolean }): JSX.Element {
       }),
     []
   )
-  return isOverlay ? <OverlayRoot key={dataEpoch} /> : <App key={dataEpoch} />
+  if (mode === 'overlay') return <OverlayRoot key={dataEpoch} />
+  if (mode === 'regexQuick') return <RegexQuickRoot key={dataEpoch} />
+  return <App key={dataEpoch} />
 }
 
 export function bootstrap(): void {
-  // ?overlay=1 → Overlay 浮层窗口入口；否则主应用
-  const isOverlay = new URLSearchParams(window.location.search).get('overlay') === '1'
+  // ?overlay=1 → Overlay 查价浮层；?quick=regex → 正则速取浮层；否则主应用
+  const params = new URLSearchParams(window.location.search)
+  const mode = params.get('overlay') === '1' ? 'overlay' : params.get('quick') === 'regex' ? 'regexQuick' : 'app'
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <React.StrictMode>
-      <Root isOverlay={isOverlay} />
+      <Root mode={mode} />
     </React.StrictMode>
   )
 }
