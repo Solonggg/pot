@@ -306,7 +306,7 @@ function readFxDims(): FxDimsResult {
 /**
  * 主动扫描并重建维度缓存（设置页「特效分类」触发；用户主动路径，可阻塞）。
  * 基线判定复用 getBaselineIndexFile 同源逻辑：已 patched 态用活跃备份基线 index 提取与判 sha
- * （否则会扫到被剥过的文件而漏判维度）；not-applied/game-updated 态用现行 index。
+ * （否则会扫到被剥过的文件而漏判维度）；非 patched 态用现行 index。
  * 无 gamePath → error='no-game-path'；扫描前记旧 sha，扫描后 updated=旧缓存缺失或 sha 变更；
  * 异常 → ok:false + error 信息。
  */
@@ -343,7 +343,6 @@ async function buildStatus(): Promise<GamePatchStatus> {
       foreignPatch: false,
       foreignPatchFiles: [],
       gameRunning: await isGameRunning(),
-      indexHashShort: '',
       hasGamePath: false,
       gamePath: '',
       appliedAt: null
@@ -356,7 +355,6 @@ async function buildStatus(): Promise<GamePatchStatus> {
     foreignPatch: s.foreignPatch,
     foreignPatchFiles: s.foreignPatchFiles,
     gameRunning: s.gameRunning,
-    indexHashShort: s.indexHashShort,
     hasGamePath: true,
     gamePath,
     appliedAt: s.backup?.createdAt ?? null
@@ -447,8 +445,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       }
     },
     async restoreToBaseline() {
-      // 安全还原：仅 patched 态写回备份 index；game-updated 态旧备份已与现行 bundle 失配，
-      // 写回会让游戏无法启动（2026-07-18 实际事故），此态只清自建 bundle、现行 index 即新基线。
+      // 安全还原：仅 patched 态写回备份 index；备份失配（如游戏更新）时旧备份已与现行 bundle 不配对，
+      // 写回会让游戏无法启动（2026-07-18 实际事故），此时只清自建 bundle、现行 index 即新基线。
       await restoreToBaselineSafe(userDataDir, gamePath)
     },
     async getBaselineIndexFile(): Promise<string | null> {

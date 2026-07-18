@@ -99,12 +99,12 @@ describe('gamefiles 状态判定', () => {
     expect(deriveState(meta('cafef00d'), 'cafef00d')).toBe('patched')
   })
 
-  it('当前 hash != 应用后基线 → game-updated', () => {
-    expect(deriveState(meta('cafef00d'), 'other')).toBe('game-updated')
+  it('当前 hash != 应用后基线（如游戏更新冲掉补丁）→ unpatched（现行 index 即新基线）', () => {
+    expect(deriveState(meta('cafef00d'), 'other')).toBe('unpatched')
   })
 
-  it('meta 缺应用后基线 → game-updated（无法确认已应用状态）', () => {
-    expect(deriveState(meta(undefined), 'whatever')).toBe('game-updated')
+  it('meta 缺应用后基线（无法确认已应用状态）→ unpatched', () => {
+    expect(deriveState(meta(undefined), 'whatever')).toBe('unpatched')
   })
 })
 
@@ -113,10 +113,6 @@ describe('gamefiles 构建期基线 index 判定（baselineIndexFileFor）', () 
 
   it('patched → 返回活跃备份目录下 _.index.bin（现行 index 是补丁态，须从基线提原始内容）', () => {
     expect(baselineIndexFileFor('patched', bakDir)).toBe(join(bakDir, '_.index.bin'))
-  })
-
-  it('game-updated → null（旧备份 index 已过期，严禁使用；现行 index 即新基线）', () => {
-    expect(baselineIndexFileFor('game-updated', bakDir)).toBeNull()
   })
 
   it('unpatched → null（现行 index 即基线，不传 --index）', () => {
@@ -179,7 +175,7 @@ describe('gamefiles 安全还原（restoreToBaselineSafe）', () => {
     expect(existsSync(f.potDir)).toBe(false)
   })
 
-  it('game-updated 态（hash 不符）→ 严禁写回过期备份 index，只清自建包（2026-07-18 事故回归）', async () => {
+  it('备份失配（hash 不符）→ 严禁写回过期备份 index，只清自建包（2026-07-18 事故回归）', async () => {
     const f = setup({ patchedSha: () => 'stale-patched-sha' })
     expect(await restoreToBaselineSafe(f.userData, f.gamePath)).toBe('cleaned')
     // 现行 index 必须原样保留（写回旧备份会让 index 与更新后的 bundle 失配、游戏无法启动）。
@@ -187,7 +183,7 @@ describe('gamefiles 安全还原（restoreToBaselineSafe）', () => {
     expect(existsSync(f.potDir)).toBe(false)
   })
 
-  it('meta 缺 patchedIndexSha256（等价 game-updated）→ 只清自建包', async () => {
+  it('meta 缺 patchedIndexSha256（等价失配）→ 只清自建包', async () => {
     const f = setup({ patchedSha: () => undefined })
     expect(await restoreToBaselineSafe(f.userData, f.gamePath)).toBe('cleaned')
     expect(readFileSync(f.idx, 'utf8')).toBe('CURRENT-INDEX')

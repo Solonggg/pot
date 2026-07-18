@@ -8,7 +8,7 @@
  *     TrailsEffects→trails、Lights→lights、ScreenShake→shake、SoundEvents/SoundParams→sounds、EffectPack→epk）。
  *
  * 提取纪律：已 patched 态必须透传活跃备份的基线 index（由调用方注入 indexFile/indexSha），
- * 否则会扫到被剥过的文件而漏判维度；not-applied/game-updated 态用现行 index（indexFile=null）。
+ * 否则会扫到被剥过的文件而漏判维度；非 patched 态用现行 index（indexFile=null）。
  * author: wangjie
  */
 import { mkdtempSync, readFileSync, rmSync } from 'fs'

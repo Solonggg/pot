@@ -83,7 +83,7 @@ export function L10nView({
           result={gp.lastResult}
           onApply={onApply}
           onRestore={() => void gp.restore()}
-          canRestore={gp.status?.state === 'patched' || gp.status?.state === 'game-updated'}
+          canRestore={gp.status?.state === 'patched'}
         />
       </section>
     </div>

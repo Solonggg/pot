@@ -432,7 +432,7 @@ export function FxView({
   const running = gp.status?.gameRunning ?? false
   const noPath = !(gp.status?.hasGamePath ?? false)
   const disabled = gp.busy || running || noPath
-  const canRestore = gp.status?.state === 'patched' || gp.status?.state === 'game-updated'
+  const canRestore = gp.status?.state === 'patched'
 
   // 技能卡应用：构造 skillDims（每个已选 dir 取 custom ?? 全局），整表随 domain='fxSkills' 提交；
   // 不对可用维度做交集（plan 对不存在的文件/块天然 no-op）。

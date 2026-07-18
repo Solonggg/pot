@@ -1,8 +1,8 @@
 /**
  * 汉化补丁 / 特效屏蔽两页共享的状态卡：
- *   状态徽标（未应用 / 已应用@时间 / 游戏已更新）+ 游戏路径 + 外来补丁提示 + 游戏运行中警示。
+ *   状态徽标（未应用 / 已应用@时间）+ 游戏路径 + 外来补丁提示 + 游戏运行中警示。
  * 纯展示组件：数据由父视图注入，无自身 IPC。
- * 金色纪律：状态徽标不用饱和红绿蓝，游戏更新/运行中用暖橙 --warn，正常用金色边线。
+ * 金色纪律：状态徽标不用饱和红绿蓝，运行中警示用暖橙 --warn，正常用金色边线。
  * author: wangjie
  */
 import type { GamePatchStatus } from '@shared/gamefiles'
@@ -53,14 +53,10 @@ export function GamePatchStatusCard({
     )
   }
 
-  // 状态徽标文案 + 语气类名（gold=正常 / warn=需注意）。
+  // 状态徽标文案 + 语气类名（on=已应用 / 默认=未应用）。
   const stateText =
-    status.state === 'patched'
-      ? t('gamefiles.state.patched')
-      : status.state === 'game-updated'
-        ? t('gamefiles.state.gameUpdated')
-        : t('gamefiles.state.unpatched')
-  const stateTone = status.state === 'game-updated' ? 'warn' : status.state === 'patched' ? 'on' : ''
+    status.state === 'patched' ? t('gamefiles.state.patched') : t('gamefiles.state.unpatched')
+  const stateTone = status.state === 'patched' ? 'on' : ''
 
   return (
     <section className="settings-card gp-status">
@@ -88,17 +84,6 @@ export function GamePatchStatusCard({
             </button>
           )}
         </div>
-      )}
-
-      {status.hasGamePath && (
-        <div className="gp-status-path">
-          <span className="gp-status-label">{t('gamefiles.status.indexHash')}</span>
-          <span className="gp-status-value mono">{status.indexHashShort || '—'}</span>
-        </div>
-      )}
-
-      {status.state === 'game-updated' && (
-        <div className="gp-status-warn">{t('gamefiles.status.gameUpdatedHint')}</div>
       )}
 
       {status.foreignPatch && (

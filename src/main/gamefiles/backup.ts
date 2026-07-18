@@ -27,7 +27,7 @@ export function sha256File(file: string): string {
 
 /**
  * 规范化游戏路径用于备份匹配（Windows 语义）：反斜杠归一为正斜杠、去尾分隔符、统一小写。
- * 修复路径写法差异（大小写 / 斜杠方向 / 尾斜杠）导致找不到备份而恒判 game-updated 的误报。
+ * 修复路径写法差异（大小写 / 斜杠方向 / 尾斜杠）导致找不到备份而误判基线失配的问题。
  * 定义在本模块（status.ts re-export 保持既有导入不破）：backupDirFor 需要它，而 status 已依赖 backup。
  */
 export function normalizeGamePath(p: string): string {

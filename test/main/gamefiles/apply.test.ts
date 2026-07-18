@@ -25,7 +25,6 @@ function status(over: Partial<GamePatchStatus> = {}): GamePatchStatus {
     foreignPatch: false,
     foreignPatchFiles: [],
     gameRunning: false,
-    indexHashShort: 'abc',
     hasGamePath: true,
     gamePath: 'F:/game',
     appliedAt: null,

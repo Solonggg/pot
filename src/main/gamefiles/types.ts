@@ -79,7 +79,7 @@ export interface BackupMeta {
   gamePath: string
   /** 备份的（应用前）index 文件 sha256（全量）——同时是备份目录名来源。 */
   indexSha256: string
-  /** 应用后（写回补丁后）的 index sha256；用于游戏更新检测。应用完成后回填。 */
+  /** 应用后（写回补丁后）的 index sha256；用于自补丁识别（现行 index 是否仍是本工具产物）。应用完成后回填。 */
   patchedIndexSha256?: string
   /** 本次补丁涉及的 index 内文件路径清单（便于追溯）。 */
   files: string[]
@@ -93,12 +93,10 @@ export interface BackupMeta {
 
 /** 当前补丁状态。 */
 export type PatchState =
-  /** 未应用（无备份）。 */
+  /** 未应用（无备份，或备份已与现行 index 失配——如游戏更新冲掉补丁——现行 index 即基线）。 */
   | 'unpatched'
   /** 已应用（有备份且 index 未再被外部改动）。 */
   | 'patched'
-  /** 游戏已更新（当前 index hash 与备份记录的“应用后”基线不一致）。 */
-  | 'game-updated'
 
 /** 状态推导结果。 */
 export interface GameFilesStatus {
@@ -109,8 +107,6 @@ export interface GameFilesStatus {
   foreignPatchFiles: string[]
   /** 游戏进程是否在运行（运行中禁止写操作）。 */
   gameRunning: boolean
-  /** 当前 _.index.bin 的 sha256（前 16 位，作基线标识）。 */
-  indexHashShort: string
   /** 关联的备份目录（若已应用）。 */
   backupDir?: string
   /** 备份元数据（若已应用）。 */

@@ -54,14 +54,14 @@ export interface ApplyDeps {
    * 无补丁 / 非 ggpk 布局 / 校验不通过则 no-op。抛错不吞：由调用方 catch 转 failed+errorMessage。
    */
   healSelfPatch(): Promise<void>
-  /** 综合状态（未应用/已应用/游戏已更新 + 外来补丁 + 运行中 + 基线 hash + 备份时间）。 */
+  /** 综合状态（未应用/已应用 + 外来补丁 + 运行中 + 备份时间）。 */
   getStatus(): Promise<GamePatchStatus>
   /** 若已有备份则还原到基线（写回备份 index + 删自建 bundle）。无备份则 no-op。 */
   restoreToBaseline(): Promise<void>
   /**
    * 构建期提取应使用的基线 index 文件路径（须在 restoreToBaseline 前调用）：
    * - 已 patched：返回活跃备份的 _.index.bin 绝对路径（现行 index 已是补丁态，须从此提原始字节）；
-   * - not-applied / game-updated / 无备份：返回 null（现行 index 即基线，不传 --index）。
+   * - 未应用 / 无备份 / 备份失配：返回 null（现行 index 即基线，不传 --index）。
    * async：ggpk 模式判定当前 index sha 需经 sidecar，故整体异步。
    */
   getBaselineIndexFile(): Promise<string | null>
@@ -78,7 +78,7 @@ export interface ApplyDeps {
   writePlan(plan: PatchPlan): Promise<number>
   /** 首次应用时备份原始 index（复用首个干净基线）。plan 内路径与 bundle 名入 meta。 */
   createBackup(paths: string[], bundleName: string): Promise<void>
-  /** 应用完成后回填「应用后」index hash（ggpk 模式一并归档 ggpkMeta），供游戏更新检测。 */
+  /** 应用完成后回填「应用后」index hash（ggpk 模式一并归档 ggpkMeta），供自补丁识别。 */
   stampPatched(): Promise<void>
   /** 读取「上次实际应用」的两侧开关（从 applied* 读，缺省全关 / 空）。 */
   getAppliedOptions(): EffectiveOptions
@@ -185,7 +185,7 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
 
     // === 构建期（不触碰任何游戏文件） ===
     // 取基线 index：须在 restoreToBaseline 前判定——已 patched 态现行 index 指向补丁内容，
-    // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（not-applied/game-updated 返回 null）。
+    // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（非 patched 态返回 null）。
     const indexFile = await deps.getBaselineIndexFile()
 
     // 提取 + 转换（两侧 plan 内部各自完成 extract→变换→写临时，全程只读游戏文件、不写）。
@@ -213,7 +213,7 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
     await deps.createBackup(merged.replacements.map((r) => r.path), merged.bundleName ?? 'Pot')
     deps.onProgress({ stage: 'write', done: 0, total: merged.replacements.length })
     const replaced = await deps.writePlan(merged)
-    // 写回后回填「应用后」hash，供后续游戏更新检测。
+    // 写回后回填「应用后」hash，供后续自补丁识别。
     await deps.stampPatched()
     deps.onProgress({ stage: 'write', done: merged.replacements.length, total: merged.replacements.length })
 

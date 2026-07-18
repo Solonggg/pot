@@ -5,7 +5,7 @@
  */
 
 /** 补丁状态（与 main/gamefiles/types.ts 的 PatchState 同义，此处为 renderer 可见副本）。 */
-export type GamePatchState = 'unpatched' | 'patched' | 'game-updated'
+export type GamePatchState = 'unpatched' | 'patched'
 
 /** 状态查询结果（renderer 状态卡直接消费）。 */
 export interface GamePatchStatus {
@@ -16,8 +16,6 @@ export interface GamePatchStatus {
   foreignPatchFiles: string[]
   /** 游戏进程是否在运行（运行中禁止写操作）。 */
   gameRunning: boolean
-  /** 当前 index hash（前 16 位，作基线标识）。 */
-  indexHashShort: string
   /** 是否已配置游戏路径。 */
   hasGamePath: boolean
   /** 已配置的游戏路径（未配置为 ''）。 */

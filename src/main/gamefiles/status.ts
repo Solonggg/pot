@@ -1,5 +1,5 @@
 /**
- * 补丁状态推导：未应用 / 已应用 / 游戏已更新 + 外来补丁检测 + 游戏运行检测。
+ * 补丁状态推导：未应用 / 已应用 + 外来补丁检测 + 游戏运行检测。
  * 纯推导逻辑（foreign 检测、state 判定）与文件系统 IO 分离，便于单测。
  * author: wangjie
  */
@@ -65,7 +65,9 @@ export function activeForeignPatches(
  * 状态判定（纯函数）。
  * - 无 meta → unpatched
  * - meta 有 patchedIndexSha256 且与当前 index hash 一致 → patched
- * - 否则（当前 index 与“应用后”基线不符，或缺基线）→ game-updated
+ * - 否则（当前 index 与“应用后”基线不符，如游戏更新冲掉补丁）→ unpatched：
+ *   现行 index 即新基线，应用=直接覆盖，不对用户暴露“游戏已更新”概念。
+ *   此判定仍是安全关键：它决定基线字节从哪儿提、还原能否写回备份 index。
  */
 export function deriveState(
   meta: BackupMeta | null,
@@ -75,14 +77,14 @@ export function deriveState(
   if (meta.patchedIndexSha256 && meta.patchedIndexSha256 === currentIndexSha256) {
     return 'patched'
   }
-  return 'game-updated'
+  return 'unpatched'
 }
 
 /**
  * 构建期提取应使用的基线 index 文件路径判定（纯函数）。
  * - patched：现行 index 已指向补丁内容，必须从活跃备份的 _.index.bin 提原始字节 → 返回该绝对路径。
- * - game-updated：旧备份 index 已过期（与现行游戏版本不符），严禁使用 → null（现行 index 即新基线）。
- * - unpatched：无补丁，现行 index 就是基线 → null（不传 --index）。
+ * - unpatched（含备份失配的过期备份场景）：现行 index 就是基线 → null（不传 --index）；
+ *   过期备份 index 与现行游戏数据不配对，严禁使用。
  */
 export function baselineIndexFileFor(state: PatchState, backupDir: string | null): string | null {
   if (state === 'patched' && backupDir) return join(backupDir, '_.index.bin')
@@ -91,9 +93,9 @@ export function baselineIndexFileFor(state: PatchState, backupDir: string | null
 
 /**
  * 还原到基线的安全执行：**只有 patched 态才允许写回备份 index**。
- * game-updated 态的旧备份 index 与现行数据 bundle 已不再配对（游戏更新重写了 bundle 布局），
- * 写回会产生偏移错乱的索引、游戏无法启动——此态下现行 index 就是新基线，只清自建 bundle。
- * unpatched / 无备份则 no-op。返回执行结果供调用方记录。
+ * 备份失配（hash 不符，如游戏更新重写了 bundle 布局）时旧备份 index 与现行数据已不配对，
+ * 写回会产生偏移错乱的索引、游戏无法启动（2026-07-18 实际事故）——此时现行 index 就是新基线，
+ * 只清自建 bundle。无备份则 no-op。返回执行结果供调用方记录。
  */
 export async function restoreToBaselineSafe(
   userDataDir: string,
@@ -138,7 +140,7 @@ export async function getStatus(
   gamePath: string,
   ignoredForeign: string[] = []
 ): Promise<GameFilesStatus> {
-  // sha 读取失败（如 sidecar 异常）降级为 ''：状态卡仍可渲染（hash 显示 —，state 按无基线推导），
+  // sha 读取失败（如 sidecar 异常）降级为 ''：状态卡仍可渲染（state 按无基线推导），
   // 不让整个状态查询 reject——否则 UI 会停死在「正在读取补丁状态…」。
   let currentSha = ''
   try {
@@ -164,7 +166,6 @@ export async function getStatus(
     foreignPatch: foreignPatchFiles.length > 0,
     foreignPatchFiles,
     gameRunning,
-    indexHashShort: currentSha.slice(0, 16),
     backupDir: active?.dir,
     backup: active?.meta
   }
