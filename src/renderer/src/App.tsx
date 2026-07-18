@@ -16,7 +16,6 @@ import { ItemsView } from './views/ItemsView'
 import { CraftSimView } from './views/CraftSimView'
 import { AtlasStrategyView } from './views/AtlasStrategyView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
-import { PotLogoMark } from './components/PotLogo'
 import { Select } from './components/Select'
 import { modifier } from './modifier'
 import { applyOverrides, buildOverrideMap } from './modifier/overrides'
@@ -179,7 +178,6 @@ export default function App(): JSX.Element {
     <div className="app-shell">
       <header className="titlebar">
         <div className="brand-mark">
-          <PotLogoMark className="brand-glyph" title="Pot logo" />
           <span className="brand-name">Pot</span>
         </div>
         {/* 联盟选择：原全局栏迁入标题栏，无「联盟」标签文字 */}

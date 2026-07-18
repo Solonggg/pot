@@ -23,15 +23,8 @@
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
   padding: 0 16px;
   border-right: 1px solid var(--border);
-}
-.brand-glyph {
-  width: 20px;
-  height: 20px;
-  color: var(--gold);
-  filter: drop-shadow(0 0 4px rgba(172, 149, 99, 0.45));
 }
 .brand-name {
   font: 600 15px var(--font-display);
@@ -239,7 +232,6 @@
 
 /* macOS 红绿灯避让（hiddenInset 红绿灯占左上 ~70px） */
 body.darwin .brand-mark { padding-left: 84px; }
-body.darwin .brand-glyph { display: none; }
 
 /* 设置入口在侧栏底部独立区：底边不留 padding，按钮贴住状态栏分界线 */
 .sidebar-foot { padding: 0; }
