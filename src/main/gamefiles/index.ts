@@ -5,7 +5,7 @@
  * author: wangjie
  */
 import { app, ipcMain, type WebContents } from 'electron'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { IPC } from '@shared/ipc'
@@ -29,11 +29,13 @@ import type { SqlJsDatabase } from '@shared/gamedb/load'
 /** sql.js 值类型（与 load.ts 内部一致，避免依赖缺失的 @types/sql.js）。 */
 type SqlValue = string | number | Uint8Array | null
 import { loadSettings, saveSettings } from '../settings/service'
-import { extractMapped, list, apply as sidecarApply } from './sidecar'
+import { extractMapped, healGgpk, list, apply as sidecarApply } from './sidecar'
 import {
+  backupRoot,
   createBackup as fsCreateBackup,
   currentIndexSha,
   isGameRunning,
+  readBackupMeta,
   resolveStorage,
   stampPatchedHash
 } from './backup'
@@ -42,6 +44,7 @@ import {
   deriveState,
   findActiveBackup,
   getStatus as deriveStatus,
+  normalizeGamePath,
   restoreToBaselineSafe
 } from './status'
 import type { GgpkMeta } from './types'
@@ -419,6 +422,27 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     workDir,
     isGameRunning,
     getStatus: buildStatus,
+    async healSelfPatch() {
+      // 仅 ggpk 布局执行；gamePath 为空直接返回。
+      if (!gamePath) return
+      if (resolveStorage(gamePath).kind !== 'ggpk') return
+      // 记自愈前现行 index sha（假基线场景下即污染 index 的 sha，也是假备份记录的 indexSha256）。
+      const preSha = await currentIndexSha(gamePath)
+      const { healed } = await healGgpk(root)
+      if (!healed) return
+      // 自愈已把容器翻回官方原始：删除指向污染假基线（preSha）的备份目录，
+      // 避免下次把污染 index 当基线。路径归一化匹配（同 findActiveBackup 语义）。
+      if (!existsSync(backupRoot(userDataDir))) return
+      const target = normalizeGamePath(gamePath)
+      for (const name of readdirSync(backupRoot(userDataDir))) {
+        const dir = join(backupRoot(userDataDir), name)
+        const meta = readBackupMeta(dir)
+        if (!meta) continue
+        if (normalizeGamePath(meta.gamePath) === target && meta.indexSha256 === preSha) {
+          rmSync(dir, { recursive: true, force: true })
+        }
+      }
+    },
     async restoreToBaseline() {
       // 安全还原：仅 patched 态写回备份 index；game-updated 态旧备份已与现行 bundle 失配，
       // 写回会让游戏无法启动（2026-07-18 实际事故），此态只清自建 bundle、现行 index 即新基线。

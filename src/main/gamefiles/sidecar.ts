@@ -233,6 +233,18 @@ export async function readIndex(
 }
 
 /**
+ * heal-ggpk：检测「自补丁物理在 Content.ggpk 容器内、但外部备份记录失联」的假基线态并自愈
+ * （翻回指针 + 截断补丁尾部，回到官方原始）。bundle 默认 Pot（不透传）。
+ * 无补丁 / 任一校验不通过均返回 healed:false，绝不写文件；仅 ggpk 容器有意义。
+ */
+export async function healGgpk(root: string): Promise<{ healed: boolean }> {
+  const res = parseJson<{ ok: boolean; healed: boolean; reason?: string }>(
+    await exec(['heal-ggpk', root])
+  )
+  return { healed: res.healed }
+}
+
+/**
  * restore-ggpk：翻回 Content.ggpk 的 Bundles2 指针并条件截断补丁尾部。幂等。
  * meta 为 camelCase GgpkMeta，此处转 snake_case 写临时 JSON 传给 sidecar。
  */

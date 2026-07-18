@@ -251,6 +251,259 @@ pub fn restore_ggpk_backup(path: &Path, meta: GgpkBackupMeta) -> Result<()> {
     Ok(())
 }
 
+/// heal-ggpk 自愈结果：无补丁 / 未自愈（带原因）/ 已自愈。
+/// 对应 CLI JSON：NoPatch→{healed:false}；NotHealed(r)→{healed:false,reason:r}；Healed→{healed:true}。
+pub enum HealOutcome {
+    /// 容器内无自建补丁（Bundles2 无 `<bundle>.bundle.bin` 条目），不动文件。
+    NoPatch,
+    /// 检测到疑似补丁但校验不通过，绝不写文件；reason 为简述。
+    NotHealed(String),
+    /// 校验全通过并已翻回指针 + 截断补丁尾部（回到官方原始）。
+    Healed,
+}
+
+/// detect_self_patch 的内部产物：无补丁 / 未自愈（原因）/ 校验通过待还原（携还原 meta）。
+enum HealPlan {
+    NoPatch,
+    NotHealed(String),
+    Ready(GgpkBackupMeta),
+}
+
+/// 自愈「自补丁物理在容器内、但外部备份记录失联」的假基线事故。
+///
+/// 背景（2026-07-18 事故）：本应用曾把补丁写入 Content.ggpk（尾部追加
+/// [FILE `_.index.bin`][FILE `<bundle>.bundle.bin`][PDIR Bundles2] 并翻父指针），
+/// 但 userData 备份记录丢失/未盖 patched 戳，导致应用把「已污染的现行 index」当基线，
+/// 下次 apply 撞名失败。此函数不依赖任何外部 meta，仅凭容器自身结构识别该补丁并还原。
+///
+/// 流程见函数体注释：只在结构与指纹全部吻合时才动文件；任一步不满足一律 no-op。
+/// mmap 在还原（截断）前必须释放——Windows 下映射未释放截断会报错 1224，
+/// 故先在独立作用域内完成全部只读检测、drop 归档，再调 restore_ggpk_backup。
+pub fn heal_self_patch(path: &Path, bundle_name: &str) -> Result<HealOutcome> {
+    let plan = {
+        let archive = GgpkArchive::from_file(path)?;
+        detect_self_patch(&archive, bundle_name)?
+        // archive（mmap）在此作用域结束时释放，随后才允许截断文件。
+    };
+    match plan {
+        HealPlan::NoPatch => Ok(HealOutcome::NoPatch),
+        HealPlan::NotHealed(reason) => Ok(HealOutcome::NotHealed(reason)),
+        HealPlan::Ready(meta) => {
+            restore_ggpk_backup(path, meta)?;
+            Ok(HealOutcome::Healed)
+        }
+    }
+}
+
+/// 只读检测：判定容器是否处于「自补丁在身、记录失联」态，并算出还原 meta。绝不写文件。
+fn detect_self_patch(ggpk: &GgpkArchive, bundle_name: &str) -> Result<HealPlan> {
+    let custom_file = format!("{bundle_name}.bundle.bin");
+
+    // (1) 定位当前 Bundles2 PDIR（带父指针位置，供翻指针）。
+    let current = match ggpk_find_pdir(ggpk, "Bundles2")? {
+        Some(p) => p,
+        None => return Ok(HealPlan::NotHealed("容器内找不到 Bundles2 目录".into())),
+    };
+    let bundles2_offset_pos = match current.parent_offset_pos {
+        Some(pos) => pos,
+        None => return Ok(HealPlan::NotHealed("Bundles2 无父指针".into())),
+    };
+    // 无自建 bundle 条目 → 无补丁，不动文件。
+    if !current
+        .entries
+        .iter()
+        .any(|e| e.name.eq_ignore_ascii_case(&custom_file))
+    {
+        return Ok(HealPlan::NoPatch);
+    }
+
+    // (2) 校验追加签名：_.index.bin 条目 offset = S。
+    let index_entry = match current
+        .entries
+        .iter()
+        .find(|e| e.name.eq_ignore_ascii_case("_.index.bin"))
+    {
+        Some(e) => e,
+        None => return Ok(HealPlan::NotHealed("Bundles2 缺 _.index.bin 条目".into())),
+    };
+    let s = index_entry.offset;
+
+    // S 处必须是 FILE 记录名 `_.index.bin`。
+    let (index_size, tag) = read_record_size_tag(ggpk, s)?;
+    if tag != "FILE" {
+        return Ok(HealPlan::NotHealed(format!("S 处不是 FILE 记录（{tag}）")));
+    }
+    if !ggpk_record_name(ggpk, s)?.eq_ignore_ascii_case("_.index.bin") {
+        return Ok(HealPlan::NotHealed("S 处 FILE 名不是 _.index.bin".into()));
+    }
+
+    // 其记录尾紧邻处必须是 FILE `<bundle>.bundle.bin`。
+    let custom_off = s + index_size;
+    let (custom_size, tag) = read_record_size_tag(ggpk, custom_off)?;
+    if tag != "FILE" {
+        return Ok(HealPlan::NotHealed(format!(
+            "index 记录尾处不是 FILE 记录（{tag}）"
+        )));
+    }
+    if !ggpk_record_name(ggpk, custom_off)?.eq_ignore_ascii_case(&custom_file) {
+        return Ok(HealPlan::NotHealed(format!(
+            "index 记录尾处 FILE 名不是 {custom_file}"
+        )));
+    }
+
+    // 再紧邻处必须是 PDIR `Bundles2` 且 offset == 当前 Bundles2 offset。
+    let pdir_off = custom_off + custom_size;
+    let (pdir_size, tag) = read_record_size_tag(ggpk, pdir_off)?;
+    if tag != "PDIR" {
+        return Ok(HealPlan::NotHealed(format!(
+            "自建 bundle 记录尾处不是 PDIR 记录（{tag}）"
+        )));
+    }
+    if !ggpk_record_name(ggpk, pdir_off)?.eq_ignore_ascii_case("Bundles2") {
+        return Ok(HealPlan::NotHealed("追加处 PDIR 名不是 Bundles2".into()));
+    }
+    if pdir_off != current.offset {
+        return Ok(HealPlan::NotHealed(
+            "追加 Bundles2 PDIR 位置与当前 Bundles2 offset 不符".into(),
+        ));
+    }
+    // appended_end = 该 PDIR 记录尾。
+    let appended_end = pdir_off + pdir_size;
+
+    // (3) 顺序遍历容器记录，收集 offset < S 的孤儿 Bundles2 PDIR 候选。
+    let candidates = scan_orphan_bundles2(ggpk, s)?;
+    if candidates.len() != 1 {
+        return Ok(HealPlan::NotHealed(format!(
+            "孤儿 Bundles2 候选数为 {}，需恰一个",
+            candidates.len()
+        )));
+    }
+    let orphan = &candidates[0];
+
+    // 指纹校验：候选条目 == 当前条目去掉 `<bundle>.bundle.bin` 后、
+    // 除 `_.index.bin`(offset 必不同)外逐项 name_hash 与 offset 完全一致。
+    if let Err(reason) = fingerprint_match(&current, orphan, &custom_file) {
+        return Ok(HealPlan::NotHealed(reason));
+    }
+
+    // (5) 全部通过 → 构造还原 meta。
+    Ok(HealPlan::Ready(GgpkBackupMeta {
+        bundles2_offset_pos,
+        original_bundles2_offset: orphan.offset,
+        appended_start: s,
+        appended_end,
+    }))
+}
+
+/// 读某 offset 处记录的 (记录长度, tag)。记录长度含自身 4 字节（与 ggpk_find_* 一致）。
+fn read_record_size_tag(ggpk: &GgpkArchive, offset: u64) -> Result<(u64, String)> {
+    let bytes = ggpk.as_bytes();
+    let start = usize::try_from(offset)?;
+    if start + 8 > bytes.len() {
+        bail!("GGPK 记录 offset {offset} 越过容器边界");
+    }
+    let size = u32::from_le_bytes(bytes[start..start + 4].try_into().expect("已校验长度")) as u64;
+    let tag = String::from_utf8(bytes[start + 4..start + 8].to_vec()).context("GGPK 记录 tag 非 UTF-8")?;
+    Ok((size, tag))
+}
+
+/// 顺序遍历容器（u32 长度 + 4 字节 tag 跳跃），收集名为 `Bundles2` 且 offset < s 的 PDIR。
+/// 记录数约 10 万级，mmap 只触碰访问页，秒级完成。
+fn scan_orphan_bundles2(ggpk: &GgpkArchive, s: u64) -> Result<Vec<GgpkPdirRecord>> {
+    let len = ggpk.as_bytes().len() as u64;
+    let mut offset = 0u64;
+    let mut out = Vec::new();
+    while offset + 8 <= len {
+        let (size, tag) = read_record_size_tag(ggpk, offset)?;
+        if size < 8 {
+            bail!("GGPK 记录长度非法 {size} @ offset {offset}");
+        }
+        if tag == "PDIR" && offset < s && ggpk_record_name(ggpk, offset)? == "Bundles2" {
+            out.push(parse_pdir_at(ggpk, offset)?);
+        }
+        offset += size;
+    }
+    Ok(out)
+}
+
+/// 解析某 offset 处的 PDIR 记录（含各条目 name_hash / offset / name）。parent_offset_pos 置 None。
+fn parse_pdir_at(ggpk: &GgpkArchive, offset: u64) -> Result<GgpkPdirRecord> {
+    let mut cursor = Cursor::new(ggpk.as_bytes());
+    cursor.set_position(offset);
+    let _record_size = cursor.read_u32::<LittleEndian>()?;
+    let tag = read_ggpk_record_tag(&mut cursor)?;
+    if tag != "PDIR" {
+        bail!("offset {offset} 处不是 PDIR 记录（{tag}）");
+    }
+    let _name_length = cursor.read_u32::<LittleEndian>()?;
+    let entries_len = cursor.read_u32::<LittleEndian>()?;
+    let mut digest = [0u8; 32];
+    cursor.read_exact(&mut digest)?;
+    let name = read_ggpk_string(&mut cursor, ggpk.use_utf32())?;
+    let entries_start = cursor.position();
+    let mut entries = Vec::with_capacity(entries_len as usize);
+    for i in 0..entries_len {
+        let entry_pos = entries_start + u64::from(i) * 12;
+        let mut entry = Cursor::new(ggpk.as_bytes());
+        entry.set_position(entry_pos);
+        let name_hash = entry.read_u32::<LittleEndian>()?;
+        let child_offset = entry.read_u64::<LittleEndian>()?;
+        let child_name = ggpk_record_name(ggpk, child_offset)?;
+        entries.push(GgpkPdirEntry {
+            name: child_name,
+            name_hash,
+            offset: child_offset,
+        });
+    }
+    Ok(GgpkPdirRecord {
+        name,
+        offset,
+        digest,
+        entries,
+        parent_offset_pos: None,
+    })
+}
+
+/// 指纹校验（纯逻辑，Err(简述) 表示不匹配）。
+/// 当前去掉 `<bundle>.bundle.bin` 后应与孤儿逐项对齐——`_.index.bin` name_hash 相同但 offset 必不同
+/// （一个指向追加 index、一个指向原始 index），其余条目 name_hash 与 offset 均须完全一致。
+/// 两侧先按 (name_hash, 小写名) 规范排序再逐项比对，不依赖存储顺序（真实容器本已按 name_hash 有序）。
+fn fingerprint_match(
+    current: &GgpkPdirRecord,
+    orphan: &GgpkPdirRecord,
+    custom_file: &str,
+) -> std::result::Result<(), String> {
+    let mut cur: Vec<&GgpkPdirEntry> = current
+        .entries
+        .iter()
+        .filter(|e| !e.name.eq_ignore_ascii_case(custom_file))
+        .collect();
+    let mut orp: Vec<&GgpkPdirEntry> = orphan.entries.iter().collect();
+    if cur.len() != orp.len() {
+        return Err(format!(
+            "条目数不符：当前去自建包后 {} vs 孤儿 {}",
+            cur.len(),
+            orp.len()
+        ));
+    }
+    let key = |e: &GgpkPdirEntry| (e.name_hash, e.name.to_lowercase());
+    cur.sort_by(|a, b| key(a).cmp(&key(b)));
+    orp.sort_by(|a, b| key(a).cmp(&key(b)));
+    for (c, o) in cur.iter().zip(orp.iter()) {
+        if c.name_hash != o.name_hash {
+            return Err("条目 name_hash 集合不一致".into());
+        }
+        if c.name.eq_ignore_ascii_case("_.index.bin") {
+            if c.offset == o.offset {
+                return Err("_.index.bin offset 未变，不像自补丁".into());
+            }
+        } else if c.offset != o.offset {
+            return Err(format!("条目 offset 不一致：{}", c.name));
+        }
+    }
+    Ok(())
+}
+
 // ---- 以下为 tiny ggpk.rs 的记录遍历 / 构造 / 哈希，逐条对应 ----
 
 fn ggpk_find_file(ggpk: &GgpkArchive, wanted: &str) -> Result<Option<GgpkFileSpan>> {

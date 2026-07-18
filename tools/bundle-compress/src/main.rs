@@ -12,7 +12,7 @@ mod ooz;
 
 use anyhow::{bail, Context, Result};
 use bundle::{decompress_bundle, BundleFile, BundleIndex, BundleStore, IndexedPath};
-use ggpk::{restore_ggpk_backup, GgpkBackupMeta, GgpkStore};
+use ggpk::{heal_self_patch, restore_ggpk_backup, GgpkBackupMeta, GgpkStore, HealOutcome};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::fmt::Write as _;
@@ -150,6 +150,15 @@ struct OkResult {
     ok: bool,
 }
 
+/// heal-ggpk 命令输出：healed 为是否执行了自愈；reason 仅未自愈且有原因时给出。
+#[derive(Debug, Serialize)]
+struct HealResult {
+    ok: bool,
+    healed: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    reason: Option<String>,
+}
+
 #[derive(Debug, Serialize)]
 struct Failure {
     path: String,
@@ -188,7 +197,8 @@ fn run() -> Result<()> {
         "apply" => cmd_apply(&args[1..]),
         "index" => cmd_index(&args[1..]),
         "restore-ggpk" => cmd_restore_ggpk(&args[1..]),
-        "" => bail!("缺少子命令：list | extract | apply | index | restore-ggpk"),
+        "heal-ggpk" => cmd_heal_ggpk(&args[1..]),
+        "" => bail!("缺少子命令：list | extract | apply | index | restore-ggpk | heal-ggpk"),
         other => bail!("未知子命令：{other}"),
     }
 }
@@ -580,6 +590,52 @@ fn cmd_restore_ggpk(args: &[String]) -> Result<()> {
     Ok(())
 }
 
+/// heal-ggpk <root> [--bundle <name>]：检测「自补丁物理在容器内、但外部备份记录失联」
+/// 的假基线态并自愈（翻回指针 + 截断补丁尾部，回到官方原始）。bundle 默认 Pot。
+/// 仅 Content.ggpk 容器有意义；任一校验不通过一律不写文件。
+/// 输出：{ok, healed, reason?}。
+fn cmd_heal_ggpk(args: &[String]) -> Result<()> {
+    let mut root: Option<String> = None;
+    let mut bundle = default_bundle_name();
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--bundle" => {
+                bundle = args.get(i + 1).cloned().context("--bundle 缺少参数")?;
+                i += 2;
+            }
+            v if root.is_none() => {
+                root = Some(v.to_string());
+                i += 1;
+            }
+            v => bail!("多余参数：{v}"),
+        }
+    }
+    let root = root.context("缺少 root")?;
+    if !is_ggpk_root(&root) {
+        bail!("heal-ggpk 仅支持 Content.ggpk 容器：{root}");
+    }
+    let result = match heal_self_patch(Path::new(&root), &bundle)? {
+        HealOutcome::NoPatch => HealResult {
+            ok: true,
+            healed: false,
+            reason: None,
+        },
+        HealOutcome::NotHealed(reason) => HealResult {
+            ok: true,
+            healed: false,
+            reason: Some(reason),
+        },
+        HealOutcome::Healed => HealResult {
+            ok: true,
+            healed: true,
+            reason: None,
+        },
+    };
+    print_json(&result);
+    Ok(())
+}
+
 /// 把结构体序列化为 JSON 并写 stdout（UTF-8 无 BOM，末尾换行）。
 fn print_json<T: Serialize>(value: &T) {
     let json = serde_json::to_string(value).unwrap_or_else(|e| {
@@ -694,6 +750,83 @@ mod tests {
 
         // 幂等：再次还原（指针已是 original、长度已复原）仍 ok。
         restore_ggpk_backup(Path::new(&root), meta).unwrap();
+        assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
+    }
+
+    #[test]
+    fn heal_ggpk_restores_self_patch_byte_identical() {
+        // 造小容器 → apply_ggpk 打补丁 → 不给 meta 直接 heal → 容器与打补丁前字节级一致。
+        let temp = tempfile::tempdir().unwrap();
+        let content = temp.path().join("Content.ggpk");
+        let file_path = "data/foo.txt";
+        let orig = b"ORIGINAL-FILE-CONTENT".as_slice();
+
+        let base_bundle = bundle::pack_uncompressed_bundle(orig).unwrap();
+        let index_uncompressed =
+            build_index_uncompressed(file_path, orig.len() as u32, orig.len() as u32);
+        let index_bundle = bundle::pack_uncompressed_bundle(&index_uncompressed).unwrap();
+        write_test_ggpk_files(
+            &content,
+            "Bundles2",
+            &[
+                ("_.index.bin", index_bundle.as_slice()),
+                ("Base.bundle.bin", base_bundle.as_slice()),
+            ],
+        );
+        let original_bytes = std::fs::read(&content).unwrap();
+        let root = content.to_string_lossy().to_string();
+
+        let src_file = temp.path().join("new.txt");
+        std::fs::write(&src_file, b"NEW-REPLACED-CONTENT-1234").unwrap();
+        let plan = PatchPlan {
+            replacements: vec![Replacement {
+                path: file_path.to_string(),
+                src_file: src_file.to_string_lossy().to_string(),
+            }],
+            bundle_name: "Pot".to_string(),
+        };
+        let result = apply_ggpk(&root, &plan).unwrap();
+        assert!(result.ok);
+        // 关键：丢弃 apply 返回的 ggpk_meta，仅凭容器自身结构自愈（模拟备份记录失联）。
+        drop(result);
+
+        let outcome =
+            crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
+        if let crate::ggpk::HealOutcome::NotHealed(ref r) = outcome {
+            panic!("期望 Healed，实得 NotHealed：{r}");
+        }
+        assert!(matches!(outcome, crate::ggpk::HealOutcome::Healed));
+        // 自愈后与打补丁前字节级一致。
+        assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
+
+        // 再次 heal：补丁已消失 → NoPatch，文件不变。
+        let again =
+            crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
+        assert!(matches!(again, crate::ggpk::HealOutcome::NoPatch));
+        assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
+    }
+
+    #[test]
+    fn heal_ggpk_no_patch_leaves_file_unchanged() {
+        // 未打补丁的容器 → heal → NoPatch 且文件字节不变。
+        let temp = tempfile::tempdir().unwrap();
+        let content = temp.path().join("Content.ggpk");
+        let index_bundle = bundle::pack_uncompressed_bundle(b"whatever-index").unwrap();
+        let base_bundle = bundle::pack_uncompressed_bundle(b"base-data").unwrap();
+        write_test_ggpk_files(
+            &content,
+            "Bundles2",
+            &[
+                ("_.index.bin", index_bundle.as_slice()),
+                ("Base.bundle.bin", base_bundle.as_slice()),
+            ],
+        );
+        let original_bytes = std::fs::read(&content).unwrap();
+        let root = content.to_string_lossy().to_string();
+
+        let outcome =
+            crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
+        assert!(matches!(outcome, crate::ggpk::HealOutcome::NoPatch));
         assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
     }
 

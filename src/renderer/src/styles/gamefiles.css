@@ -234,6 +234,14 @@
 .gp-result.ok {
   color: var(--fg-2);
 }
+/* 失败详情：main 侧生成的中文原始错误信息，muted 小字，遵金色纪律（不引入饱和红）。 */
+.gp-result-detail {
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  word-break: break-word;
+}
 
 /* ---- 技能定向屏蔽（主体：工具栏 + 分段过滤 + 多列网格） ---- */
 .fx-skills-card {

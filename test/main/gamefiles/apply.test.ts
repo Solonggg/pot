@@ -56,6 +56,9 @@ function makeDeps(over: Partial<ApplyDeps> = {}): {
     gamePath: 'F:/game',
     isGameRunning: vi.fn(async () => false),
     getStatus: vi.fn(async () => status()),
+    healSelfPatch: vi.fn(async () => {
+      calls.push('heal')
+    }),
     restoreToBaseline: vi.fn(async () => {
       calls.push('restore')
     }),
@@ -147,6 +150,40 @@ describe('applyPatches 编排', () => {
     expect(calls.indexOf('backup')).toBeLessThan(calls.indexOf('write'))
     expect(calls.indexOf('write')).toBeLessThan(calls.indexOf('stamp'))
     expect(calls).toContain('persist')
+  })
+
+  it('healSelfPatch 在基线判定 / plan 构建 / 还原之前调用（应用前自愈优先）', async () => {
+    const { deps, calls } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({
+        l10n: { simplified: true, tierGold: false, priceInject: false },
+        fx: [],
+        skillDirs: [],
+        skillDims: {}
+      }))
+    })
+    await applyPatches(REQ_FX, deps)
+    expect(deps.healSelfPatch).toHaveBeenCalledOnce()
+    // heal 必须最先执行：早于基线判定、两侧 plan 构建、还原。
+    expect(calls.indexOf('heal')).toBe(0)
+    expect(calls.indexOf('heal')).toBeLessThan(calls.indexOf('baselineIndex'))
+    expect(calls.indexOf('heal')).toBeLessThan(calls.indexOf('l10n'))
+    expect(calls.indexOf('heal')).toBeLessThan(calls.indexOf('fx'))
+    expect(calls.indexOf('heal')).toBeLessThan(calls.indexOf('restore'))
+  })
+
+  it('healSelfPatch 抛错 → failed 结构化错误（错误不被吞）', async () => {
+    const { deps } = makeDeps({
+      healSelfPatch: vi.fn(async () => {
+        throw new Error('自愈截断失败')
+      })
+    })
+    const res = await applyPatches(REQ_FX, deps)
+    expect(res.ok).toBe(false)
+    expect(res.errorCode).toBe('failed')
+    expect(res.errorMessage).toContain('自愈')
+    // 自愈失败即中止，后续步骤均未触碰。
+    expect(deps.restoreToBaseline).not.toHaveBeenCalled()
+    expect(deps.writePlan).not.toHaveBeenCalled()
   })
 
   it('构建期失败（buildFxPlan 抛错）→ failed，且从未触碰游戏文件（restore/backup/write 均未调用）', async () => {
@@ -438,13 +475,28 @@ describe('applyPatches 编排', () => {
 })
 
 describe('restorePatches', () => {
-  it('正常还原 → ok + restored:true，先 restoreToBaseline 再清空 applied', async () => {
+  it('正常还原 → ok + restored:true，先自愈 → 再 restoreToBaseline → 清空 applied', async () => {
     const { deps, calls } = makeDeps()
     const res = await restorePatches(deps)
     expect(res.ok).toBe(true)
     expect(res.restored).toBe(true)
-    expect(calls).toEqual(['restore', 'clearApplied'])
+    expect(calls).toEqual(['heal', 'restore', 'clearApplied'])
+    expect(deps.healSelfPatch).toHaveBeenCalledOnce()
     expect(deps.clearApplied).toHaveBeenCalledOnce()
+  })
+
+  it('还原前自愈抛错 → failed，不还原/不清记录', async () => {
+    const { deps } = makeDeps({
+      healSelfPatch: vi.fn(async () => {
+        throw new Error('自愈失败')
+      })
+    })
+    const res = await restorePatches(deps)
+    expect(res.ok).toBe(false)
+    expect(res.errorCode).toBe('failed')
+    expect(res.errorMessage).toContain('自愈')
+    expect(deps.restoreToBaseline).not.toHaveBeenCalled()
+    expect(deps.clearApplied).not.toHaveBeenCalled()
   })
 
   it('游戏运行中拒绝还原', async () => {

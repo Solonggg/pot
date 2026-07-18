@@ -81,7 +81,11 @@ export function GamePatchActions({
       )}
 
       {!busy && result && !result.ok && (
-        <div className="gp-result warn">{t(errorKey(result.errorCode))}</div>
+        <>
+          <div className="gp-result warn">{t(errorKey(result.errorCode))}</div>
+          {/* 透出 main 侧生成的中文原始错误信息（仅存在时），muted 小字辅助定位真实故障。 */}
+          {result.errorMessage && <div className="gp-result-detail">{result.errorMessage}</div>}
+        </>
       )}
       {!busy && result && result.ok && (
         <div className="gp-result ok">

@@ -47,6 +47,13 @@ export interface ApplyDeps {
   gamePath: string
   /** 游戏进程是否在运行。 */
   isGameRunning(): Promise<boolean>
+  /**
+   * 应用/还原前自愈：修复「自补丁物理存在于 Content.ggpk 容器内，但 userData 备份记录失联」
+   * 的假基线事故——此时现行 index 已是补丁态却无备份可溯，若直接续做会把污染态当基线并撞名失败。
+   * 检测到该情形则翻回容器指针 + 截断补丁尾部（回到官方原始），并清掉指向污染 index 的假备份；
+   * 无补丁 / 非 ggpk 布局 / 校验不通过则 no-op。抛错不吞：由调用方 catch 转 failed+errorMessage。
+   */
+  healSelfPatch(): Promise<void>
   /** 综合状态（未应用/已应用/游戏已更新 + 外来补丁 + 运行中 + 基线 hash + 备份时间）。 */
   getStatus(): Promise<GamePatchStatus>
   /** 若已有备份则还原到基线（写回备份 index + 删自建 bundle）。无备份则 no-op。 */
@@ -155,22 +162,27 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
     return { ok: false, errorCode: 'game-running' }
   }
 
-  // --- 组合有效开关：本域取请求值，其余两域沿用上次已应用状态 ---
-  const eff = resolveEffective(req, deps.getAppliedOptions())
-  if (!anyL10n(eff.l10n) && !anyFx(eff.fx, eff.skillDirs)) {
-    // 三域全空：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
-    // 视为「某域开关全关再点应用=撤销该域」，其它域也空即等价整体还原 → 还原到官方原始 + 清记录。
-    // clearApplied 已清空「上次实际应用」记录，无需再 persistApplied。
-    if ((await deps.getBaselineIndexFile()) !== null) {
-      await deps.restoreToBaseline()
-      deps.clearApplied()
-      return { ok: true, restored: true }
-    }
-    // 真正无任何补丁在身且全空 → 无事可做。
-    return { ok: false, errorCode: 'nothing-to-apply' }
-  }
-
   try {
+    // === 应用前自愈（须最先执行） ===
+    // 修复「自补丁在容器内、但备份记录失联」的假基线事故，令后续读取 applied 开关 / 判定基线 index /
+    // 构建 plan / 还原时面对的都是干净基线。抛错不吞：走本 try 的 catch 返回 failed+errorMessage。
+    await deps.healSelfPatch()
+
+    // --- 组合有效开关：本域取请求值，其余两域沿用上次已应用状态 ---
+    const eff = resolveEffective(req, deps.getAppliedOptions())
+    if (!anyL10n(eff.l10n) && !anyFx(eff.fx, eff.skillDirs)) {
+      // 三域全空：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
+      // 视为「某域开关全关再点应用=撤销该域」，其它域也空即等价整体还原 → 还原到官方原始 + 清记录。
+      // clearApplied 已清空「上次实际应用」记录，无需再 persistApplied。
+      if ((await deps.getBaselineIndexFile()) !== null) {
+        await deps.restoreToBaseline()
+        deps.clearApplied()
+        return { ok: true, restored: true }
+      }
+      // 真正无任何补丁在身且全空 → 无事可做。
+      return { ok: false, errorCode: 'nothing-to-apply' }
+    }
+
     // === 构建期（不触碰任何游戏文件） ===
     // 取基线 index：须在 restoreToBaseline 前判定——已 patched 态现行 index 指向补丁内容，
     // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（not-applied/game-updated 返回 null）。
@@ -221,6 +233,8 @@ export async function restorePatches(deps: ApplyDeps): Promise<GamePatchResult> 
     return { ok: false, errorCode: 'game-running' }
   }
   try {
+    // 还原前自愈：若容器处于「自补丁在身、备份记录失联」态，先归位再走常规还原（详见 healSelfPatch 注释）。
+    await deps.healSelfPatch()
     await deps.restoreToBaseline()
     // 还原撤销全部补丁，applied* 记录随之作废。
     deps.clearApplied()
