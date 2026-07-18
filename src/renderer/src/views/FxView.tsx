@@ -1,6 +1,6 @@
 /**
- * 特效屏蔽视图：左列为「技能定向屏蔽」大面积多列网格（搜索 + 分段过滤 + 批量操作 + 应用/还原），
- * 右列为「屏蔽维度」全局开关卡 + 底部状态卡。
+ * 特效屏蔽视图：左列为「技能定向屏蔽」大面积多列网格（搜索 + 分段过滤 + 批量操作），
+ * 右列为「屏蔽维度」全局开关卡（含应用/还原操作区）+ 底部状态卡。
  * 屏蔽维度：全局维度作用于全部已勾选技能；单个技能可在其卡片齿轮里自定义覆盖
  * （有自定义即完全按自定义，不再看全局）。每技能弹层只渲染该技能实际存在的维度（来自运行时扫描）。
  * 应用只提交本页定向屏蔽（domain='fxSkills'）；汉化/大类由 main 沿用上次实际应用状态。
@@ -490,6 +490,18 @@ export function FxView({
               </label>
             ))}
           </div>
+
+          {/* 应用区（提交 skillDirs + skillDims，并带全局还原）：随屏蔽维度卡放右栏。 */}
+          <GamePatchActions
+            disabled={disabled}
+            busy={gp.busy}
+            progress={gp.progress}
+            stages={gp.stages}
+            result={gp.lastResult}
+            onApply={onApplySkills}
+            onRestore={onRestore}
+            canRestore={canRestore}
+          />
         </section>
 
         {/* 游戏更新状态卡：贴右栏底部（margin-top:auto），屏蔽维度之下。 */}
@@ -623,17 +635,6 @@ export function FxView({
           })}
         </div>
 
-        {/* 技能定向屏蔽的应用区（提交 skillDirs + skillDims，并带全局还原）。 */}
-        <GamePatchActions
-          disabled={disabled}
-          busy={gp.busy}
-          progress={gp.progress}
-          stages={gp.stages}
-          result={gp.lastResult}
-          onApply={onApplySkills}
-          onRestore={onRestore}
-          canRestore={canRestore}
-        />
       </section>
 
       {hover && !pop && (
