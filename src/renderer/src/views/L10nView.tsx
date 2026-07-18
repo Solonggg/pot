@@ -1,5 +1,5 @@
 /**
- * 汉化补丁视图：状态卡 + 三开关（简中化 / T1 青色 / 物价注入）+ 应用（四阶段进度）+ 还原。
+ * 汉化补丁视图：汉化选项主卡（三开关 + 应用/还原）在上，状态卡紧跟其后。
  * 应用只提交本页汉化开关（domain='l10n'）；特效侧由 main 沿用上次实际应用状态，两页语义独立。
  * author: wangjie
  */
@@ -47,13 +47,6 @@ export function L10nView({
 
   return (
     <div className="gp-layout">
-      <GamePatchStatusCard
-        status={gp.status}
-        statusError={gp.statusError}
-        onRetry={() => void gp.refresh()}
-        onGoSettings={() => useAppStore.getState().setView('settings')}
-      />
-
       <section className="settings-card">
         <h3>{t('l10nView.toggles.title')}</h3>
         <p>{t('l10nView.toggles.desc')}</p>
@@ -85,6 +78,14 @@ export function L10nView({
           canRestore={gp.status?.state === 'patched'}
         />
       </section>
+
+      {/* 状态卡紧跟应用区之后（与特效页右栏顺序一致）。 */}
+      <GamePatchStatusCard
+        status={gp.status}
+        statusError={gp.statusError}
+        onRetry={() => void gp.refresh()}
+        onGoSettings={() => useAppStore.getState().setView('settings')}
+      />
     </div>
   )
 }
