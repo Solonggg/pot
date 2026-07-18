@@ -28,6 +28,7 @@ function status(over: Partial<GamePatchStatus> = {}): GamePatchStatus {
     hasGamePath: true,
     gamePath: 'F:/game',
     appliedAt: null,
+    opLog: [],
     ...over
   }
 }

@@ -147,6 +147,46 @@
   color: var(--muted);
   font-size: 12px;
 }
+/* ---- 操作日志（状态卡内，最近若干条，新在前）---- */
+.gp-oplog {
+  margin-top: 10px;
+  border-top: 1px solid var(--border-soft);
+  padding-top: 8px;
+}
+.gp-oplog-title {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.gp-oplog ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.gp-oplog li {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--fg-2);
+  overflow: hidden;
+}
+/* 失败条目暖橙提示（金色纪律：不引入饱和红）。 */
+.gp-oplog li.warn {
+  color: var(--warn);
+}
+.gp-oplog-time {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.gp-oplog-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* ---- 开关组 ---- */
 .gp-toggles {

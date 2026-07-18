@@ -15,6 +15,8 @@ function errorKey(code: GamePatchResult['errorCode']): string {
       return 'gamefiles.error.noGamePath'
     case 'nothing-to-apply':
       return 'gamefiles.error.nothingToApply'
+    case 'op-in-flight':
+      return 'gamefiles.error.opInFlight'
     default:
       return 'gamefiles.error.failed'
   }

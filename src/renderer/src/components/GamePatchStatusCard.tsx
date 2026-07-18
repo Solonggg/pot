@@ -1,11 +1,12 @@
 /**
  * 汉化补丁 / 特效屏蔽两页共享的状态卡：
- *   状态徽标（未应用 / 已应用@时间）+ 游戏路径 + 外来补丁提示 + 游戏运行中警示。
+ *   状态徽标（未应用 / 已应用@时间）+ 游戏路径 + 操作日志（最近若干条，含上次操作时间）
+ *   + 外来补丁提示 + 游戏运行中警示。
  * 纯展示组件：数据由父视图注入，无自身 IPC。
- * 金色纪律：状态徽标不用饱和红绿蓝，运行中警示用暖橙 --warn，正常用金色边线。
+ * 金色纪律：状态徽标不用饱和红绿蓝，运行中警示/失败条目用暖橙 --warn，正常用金色边线。
  * author: wangjie
  */
-import type { GamePatchStatus } from '@shared/gamefiles'
+import type { GamePatchOpEntry, GamePatchStatus } from '@shared/gamefiles'
 import { useT } from '../i18n'
 
 /** 本地时间显示（应用时间 ISO → 本地可读串）。 */
@@ -13,6 +14,31 @@ function fmtTime(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
   return d.toLocaleString()
+}
+
+/** 日志行时间：短格式（月/日 时:分），列表密度优先。 */
+function fmtTimeShort(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return iso
+  const p = (n: number): string => String(n).padStart(2, '0')
+  return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
+/** 单条操作日志 → 精简文案：操作（·域）+ 结果。 */
+function opText(e: GamePatchOpEntry, t: ReturnType<typeof useT>): string {
+  // 还原（显式还原，或某域全关点应用触发的等价还原）统一显示为「还原」。
+  const action =
+    e.op === 'restore' || e.restored
+      ? t('gamefiles.oplog.restore')
+      : e.domain
+        ? `${t('gamefiles.oplog.apply')}·${t(`gamefiles.oplog.domain.${e.domain}`)}`
+        : t('gamefiles.oplog.apply')
+  const outcome = !e.ok
+    ? `${t('gamefiles.oplog.failed')}（${e.error ?? ''}）`
+    : e.replaced && e.replaced > 0
+      ? t('gamefiles.oplog.files', { n: e.replaced })
+      : t('gamefiles.oplog.done')
+  return `${action} · ${outcome}`
 }
 
 export function GamePatchStatusCard({
@@ -83,6 +109,20 @@ export function GamePatchStatusCard({
               {t('gamefiles.status.goSettings')}
             </button>
           )}
+        </div>
+      )}
+
+      {status.opLog.length > 0 && (
+        <div className="gp-oplog">
+          <div className="gp-oplog-title">{t('gamefiles.oplog.title')}</div>
+          <ul>
+            {status.opLog.slice(0, 5).map((e) => (
+              <li key={e.ts} className={e.ok ? '' : 'warn'} title={e.error}>
+                <span className="gp-oplog-time">{fmtTimeShort(e.ts)}</span>
+                <span className="gp-oplog-text">{opText(e, t)}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 

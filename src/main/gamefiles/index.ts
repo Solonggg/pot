@@ -48,6 +48,7 @@ import {
   restoreToBaselineSafe
 } from './status'
 import type { GgpkMeta } from './types'
+import { appendOpLog, buildOpEntry, readOpLog } from './oplog'
 import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions } from './apply'
 import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
@@ -337,6 +338,7 @@ async function syncFxDims(): Promise<FxDimsSyncResult> {
 async function buildStatus(): Promise<GamePatchStatus> {
   const settings = loadSettings()
   const gamePath = settings.gamePath || ''
+  const userDataDir = app.getPath('userData')
   if (!gamePath) {
     return {
       state: 'unpatched',
@@ -345,10 +347,10 @@ async function buildStatus(): Promise<GamePatchStatus> {
       gameRunning: await isGameRunning(),
       hasGamePath: false,
       gamePath: '',
-      appliedAt: null
+      appliedAt: null,
+      opLog: readOpLog(userDataDir)
     }
   }
-  const userDataDir = app.getPath('userData')
   const s = await deriveStatus(userDataDir, gamePath, settings.ignoredForeignPatches ?? [])
   return {
     state: s.state,
@@ -357,7 +359,8 @@ async function buildStatus(): Promise<GamePatchStatus> {
     gameRunning: s.gameRunning,
     hasGamePath: true,
     gamePath,
-    appliedAt: s.backup?.createdAt ?? null
+    appliedAt: s.backup?.createdAt ?? null,
+    opLog: readOpLog(userDataDir)
   }
 }
 
@@ -538,7 +541,7 @@ async function runPatchOp(
   sender: WebContents | null
 ): Promise<GamePatchResult> {
   if (patchOpInFlight) {
-    return { ok: false, errorCode: 'failed', errorMessage: '已有补丁操作进行中，请等待其完成' }
+    return { ok: false, errorCode: 'op-in-flight', errorMessage: '已有补丁操作进行中，请等待其完成' }
   }
   patchOpInFlight = true
   const deps = makeDeps(sender)
@@ -568,14 +571,27 @@ export function registerGamefilesIpc(): void {
 
   ipcMain.handle(
     IPC.gamefilesApply,
-    (e, req: ApplyRequest): Promise<GamePatchResult> =>
-      runPatchOp((deps) => applyPatches(req, deps), e.sender)
+    async (e, req: ApplyRequest): Promise<GamePatchResult> => {
+      const res = await runPatchOp((deps) => applyPatches(req, deps), e.sender)
+      // 记操作日志（前置拒绝 buildOpEntry 返回 null 不记）；日志失败不影响操作结果。
+      try {
+        appendOpLog(app.getPath('userData'), buildOpEntry('apply', res, new Date().toISOString(), req.domain))
+      } catch (err) {
+        console.error('[gamefiles] 写操作日志失败：', err)
+      }
+      return res
+    }
   )
 
-  ipcMain.handle(
-    IPC.gamefilesRestore,
-    (e): Promise<GamePatchResult> => runPatchOp((deps) => restorePatches(deps), e.sender)
-  )
+  ipcMain.handle(IPC.gamefilesRestore, async (e): Promise<GamePatchResult> => {
+    const res = await runPatchOp((deps) => restorePatches(deps), e.sender)
+    try {
+      appendOpLog(app.getPath('userData'), buildOpEntry('restore', res, new Date().toISOString()))
+    } catch (err) {
+      console.error('[gamefiles] 写操作日志失败：', err)
+    }
+    return res
+  })
 
   // 忽略第三方补丁痕迹：把传入文件名并入设置忽略集合（去重），返回差集刷新后的状态。
   ipcMain.handle(

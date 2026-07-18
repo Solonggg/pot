@@ -7,6 +7,25 @@
 /** 补丁状态（与 main/gamefiles/types.ts 的 PatchState 同义，此处为 renderer 可见副本）。 */
 export type GamePatchState = 'unpatched' | 'patched'
 
+/**
+ * 单条补丁操作日志（精简）：只记实际触碰游戏文件的 apply / restore。
+ * 新在前；main 侧落 userData/gamefiles-oplog.json，随状态查询带给 renderer。
+ */
+export interface GamePatchOpEntry {
+  /** 操作时刻（ISO）。 */
+  ts: string
+  op: 'apply' | 'restore'
+  ok: boolean
+  /** apply 时的提交域（还原无此字段）。 */
+  domain?: ApplyDomain
+  /** 成功写回的文件数（apply 成功时有）。 */
+  replaced?: number
+  /** 本次操作实际执行了还原（显式还原，或某域全关点应用触发的等价还原）。 */
+  restored?: boolean
+  /** 失败摘要：错误码 + 截断的原始信息。 */
+  error?: string
+}
+
 /** 状态查询结果（renderer 状态卡直接消费）。 */
 export interface GamePatchStatus {
   state: GamePatchState
@@ -22,15 +41,17 @@ export interface GamePatchStatus {
   gamePath: string
   /** 上次应用时间（ISO，来自备份 meta.createdAt）；未应用为 null。 */
   appliedAt: string | null
+  /** 补丁操作日志（新在前，最多 20 条；含应用/还原的时间与精简结果）。 */
+  opLog: GamePatchOpEntry[]
 }
 
 /** 汉化三开关。 */
 export interface L10nOptions {
   /** 简中化（繁→简全文本）。 */
   simplified: boolean
-  /** T1 词缀金色。 */
+  /** T1 词缀青色。 */
   tierGold: boolean
-  /** 通货物价注入。 */
+  /** 物价注入（通货 + 暗金）。 */
   priceInject: boolean
 }
 
@@ -127,8 +148,8 @@ export interface ProgressEvent {
 /** 结构化操作结果（apply / restore 共用）。 */
 export interface GamePatchResult {
   ok: boolean
-  /** 失败时的错误码，供 UI 出定制提示。 */
-  errorCode?: 'game-running' | 'no-game-path' | 'nothing-to-apply' | 'failed'
+  /** 失败时的错误码，供 UI 出定制提示。op-in-flight=已有补丁操作进行中（并发拒绝）。 */
+  errorCode?: 'game-running' | 'no-game-path' | 'nothing-to-apply' | 'op-in-flight' | 'failed'
   /** 失败时的原始错误信息（调试）。 */
   errorMessage?: string
   /** 成功时写回的文件数（apply）。 */
