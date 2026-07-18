@@ -22,10 +22,13 @@
 import { mkdtempSync, readFileSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
+import type { FxDim } from '@shared/gamefiles'
+import { DEFAULT_FX_DIMS } from '@shared/gamefiles'
 import { extractMapped, list } from '../gamefiles/sidecar'
 import type { ListEntry, PatchPlan, Replacement } from '../gamefiles/types'
 import { CATEGORY_RULES, normalizePath } from './categories'
-import type { CategoryRule, FxCategory } from './categories'
+import type { FxCategory, Transform } from './categories'
+import { aoStripDims, epkEmpty, petTrlEmpty } from './transforms'
 
 
 /** 单类统计。 */
@@ -64,6 +67,11 @@ export interface FxPlanInput {
   categories: FxCategory[]
   /** 屏蔽的技能目录（形如 metadata/effects/spells/fireball，来自 game.db fx_skill 表的 dir）。 */
   skillDirs: string[]
+  /**
+   * 每技能自定义屏蔽维度（key 与 skillDirs 同形）。缺条目的 dir 走 DEFAULT_FX_DIMS。
+   * 有自定义即完全按自定义维度：只对包含对应维度的扩展名/块生成目标。
+   */
+  skillDims?: Record<string, FxDim[]>
   /** 变换产物临时目录（默认自建临时目录）。 */
   workDir?: string
   /** 自建 bundle 名，默认 "Pot"。 */
@@ -83,10 +91,10 @@ function safeName(path: string, index: number): string {
   return `${index}_${path.replace(/[\\/:*?"<>|]/g, '_')}`
 }
 
-/** 单个 target：路径 + 变换规则 + 归属桶（决定 changed 计入哪一类/技能）。 */
+/** 单个 target：路径 + 变换函数 + 归属桶（决定 changed 计入哪一类/技能）。 */
 interface Target {
   path: string
-  rule: CategoryRule
+  transform: Transform
   /** changed 归属：{kind:'cat', i:大类下标} 或 {kind:'skill'}。 */
   owner: { kind: 'cat'; i: number } | { kind: 'skill' }
 }
@@ -116,43 +124,59 @@ function distributeCategory(files: ListEntry[], cat: FxCategory, catIndex: numbe
       protectedSkipped++
       continue
     }
-    targets.push({ path: f.path, rule, owner: { kind: 'cat', i: catIndex } })
+    targets.push({ path: f.path, transform: rule.transform, owner: { kind: 'cat', i: catIndex } })
   }
   return { targets, matched, protectedSkipped }
 }
 
+/** 技能 dir 归一为查表键：去尾斜杠 + 规范化（skillDims key 与 skillDirs 同源，稳妥起见归一比对）。 */
+function dirKey(dir: string): string {
+  return normalizePath(dir.replace(/\/+$/, ''))
+}
+
 /**
  * 从一次 list 的全量文件表中分发技能定向屏蔽目标（等价旧 expandSkills 对每个 list(dir+'/') 的处理）。
- * 对每个技能 dir，按其前缀收敛，再按扩展名选变换器；只保留开机场景保护。
+ * 每个 dir 取 dims = skillDims?.[dir] ?? DEFAULT_FX_DIMS：
+ *   - .pet 仅当含 particles、.trl 仅当含 trails、.epk 仅当含 epk 时入选（沿用 petTrlEmpty/epkEmpty）；
+ *   - .ao/.aoc 当 dims 非空时入选，变换 aoStripDims(bytes, dims)；
+ *   - dims 为空数组 → 该 dir 不产生任何目标。
+ * 只保留开机场景保护（防角色选择界面崩溃），不套用机制/致命地板白名单。
  */
 function distributeSkills(
   files: ListEntry[],
-  skillDirs: string[]
+  skillDirs: string[],
+  skillDims?: Record<string, FxDim[]>
 ): { targets: Target[]; matched: number; protectedSkipped: number } {
-  const effects = CATEGORY_RULES.effects
-  const particles = CATEGORY_RULES.particles // .pet/.trl 置空
-  const mtx = CATEGORY_RULES.mtx // 复用其 .epk 逻辑
+  const dimsByDir = new Map<string, FxDim[]>()
+  if (skillDims) for (const [k, v] of Object.entries(skillDims)) dimsByDir.set(dirKey(k), v)
   let matched = 0
   let protectedSkipped = 0
   const targets: Target[] = []
   for (const dir of skillDirs) {
+    const dims = dimsByDir.get(dirKey(dir)) ?? [...DEFAULT_FX_DIMS]
+    if (dims.length === 0) continue // 空维度：该 dir 全不屏蔽。
+    const dimSet = new Set(dims)
     const prefix = normalizePath(dir.endsWith('/') ? dir : dir + '/')
     for (const f of files) {
-      if (!normalizePath(f.path).startsWith(prefix)) continue
       const p = normalizePath(f.path)
-      let rule: CategoryRule | null = null
-      if (p.endsWith('.ao') || p.endsWith('.aoc')) rule = effects
-      else if (p.endsWith('.epk')) rule = mtx // .epk 纯 BOM
-      else if (p.endsWith('.pet') || p.endsWith('.trl')) rule = particles // BOM+"0"
-      if (!rule) continue
+      if (!p.startsWith(prefix)) continue
+      let transform: Transform | null = null
+      if (p.endsWith('.ao') || p.endsWith('.aoc')) {
+        transform = (bytes) => aoStripDims(bytes, dims)
+      } else if (p.endsWith('.epk')) {
+        if (dimSet.has('epk')) transform = () => epkEmpty()
+      } else if (p.endsWith('.pet')) {
+        if (dimSet.has('particles')) transform = () => petTrlEmpty()
+      } else if (p.endsWith('.trl')) {
+        if (dimSet.has('trails')) transform = () => petTrlEmpty()
+      }
+      if (!transform) continue
       matched++
-      // 技能定向屏蔽：用户明确选中该技能即意图屏蔽其全部自身特效，
-      // 故只保留开机场景保护（防角色选择界面崩溃），不套用机制/致命地板白名单。
       if (isStartupProtectedOnly(f.path)) {
         protectedSkipped++
         continue
       }
-      targets.push({ path: f.path, rule, owner: { kind: 'skill' } })
+      targets.push({ path: f.path, transform, owner: { kind: 'skill' } })
     }
   }
   return { targets, matched, protectedSkipped }
@@ -186,7 +210,7 @@ export async function buildFxPlan(input: FxPlanInput): Promise<FxPlanResult> {
 
   // ---- 2. TS 侧分发：各大类 + 技能 ----
   const catDists = input.categories.map((cat, i) => distributeCategory(files, cat, i))
-  const skillDist = distributeSkills(files, input.skillDirs)
+  const skillDist = distributeSkills(files, input.skillDirs, input.skillDims)
 
   // ---- 3. 全局去重（大类顺序在前、技能在后）：同路径只进一次 plan，changed 归属首个命中桶 ----
   const ordered: Target[] = []
@@ -222,7 +246,7 @@ export async function buildFxPlan(input: FxPlanInput): Promise<FxPlanResult> {
     const disk = diskByPath[t.path]
     if (disk) {
       const before = readFileSync(disk)
-      const after = t.rule.transform(before, t.path)
+      const after = t.transform(before, t.path)
       if (Buffer.compare(before, after) !== 0) {
         const out = join(workDir, safeName(t.path, idx++))
         writeFileSync(out, after)

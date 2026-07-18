@@ -358,3 +358,92 @@
   color: var(--muted);
   font-size: 12px;
 }
+
+/* 自定义维度徽标：克制小字 + 金色描边（参考 fx-skill-multi 的克制程度）。 */
+.fx-skill-custom {
+  flex: 0 0 auto;
+  margin-left: 2px;
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--muted);
+  border: 1px solid var(--gold-line);
+  border-radius: 2px;
+}
+/* 齿轮按钮：默认 faint，hover 暗金；有自定义时常显金色。类比 fx-skill-fav。 */
+.fx-skill-gear {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  line-height: 1;
+  color: var(--faint);
+  cursor: pointer;
+}
+.fx-skill-gear svg {
+  width: 14px;
+  height: 14px;
+}
+.fx-skill-gear:hover {
+  color: var(--gold-dim);
+}
+.fx-skill-gear.on {
+  color: var(--gold);
+}
+.fx-skill-gear:focus-visible {
+  outline: 1px solid var(--gold-dim);
+  outline-offset: 1px;
+}
+
+/* ---- 维度弹层（fixed 定位，可交互） ---- */
+.fx-dims-pop {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--gold-line);
+  border-radius: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.fx-dims-pop-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: 0.02em;
+}
+.fx-dims-follow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--fg-2);
+  cursor: pointer;
+}
+.fx-dims-follow input[type='checkbox'] {
+  width: 14px;
+  height: 14px;
+  cursor: pointer;
+}
+.fx-dims-scanning {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.fx-dims-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fx-dims-chips .chip {
+  cursor: pointer;
+  transition: border-color 0.12s, color 0.12s;
+}
+.fx-dims-chips .chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

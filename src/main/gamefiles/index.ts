@@ -11,6 +11,8 @@ import { join } from 'path'
 import { IPC } from '@shared/ipc'
 import type {
   ApplyRequest,
+  FxDim,
+  FxDimsResult,
   FxGemDetail,
   FxGemDetails,
   FxSkillEntry,
@@ -49,6 +51,7 @@ import { tw2s } from '../l10n/opencc'
 import { loadTerms, termsPath } from '../l10n/convert'
 import { readCache as readPricesCache } from '../prices/sync'
 import { buildFxPlan } from '../fx/plan'
+import { scanFxDims } from '../fx/dims'
 import type { FxCategory } from '../fx/categories'
 
 /** 术语表（打包 / 开发路径解析）。 */
@@ -287,6 +290,32 @@ async function readUniqueEntries(): Promise<UniqueEntries> {
   }
 }
 
+/**
+ * 扫描每个技能目录实际存在的屏蔽维度（供 renderer 弹层只渲染真实存在的维度）。
+ * 基线判定复用 getBaselineIndexFile 同源逻辑：已 patched 态用活跃备份基线 index 提取与判 sha
+ * （否则会扫到被剥过的文件而漏判维度）；not-applied/game-updated 态用现行 index。
+ * 无 gamePath 或扫描失败（sidecar/文件异常）→ 返回空表，renderer 容错为「无维度」。
+ */
+async function buildFxDims(): Promise<FxDimsResult> {
+  const settings = loadSettings()
+  const gamePath = settings.gamePath || ''
+  if (!gamePath) return { indexSha: '', dims: {} }
+  try {
+    const userDataDir = app.getPath('userData')
+    const b2 = bundles2Dir(gamePath)
+    const idx = indexPath(gamePath)
+    const currentSha = existsSync(idx) ? sha256File(idx) : ''
+    const active = findActiveBackup(userDataDir, gamePath)
+    const state = deriveState(active?.meta ?? null, currentSha)
+    const baselineFile = baselineIndexFileFor(state, active?.dir ?? null)
+    // patched 态基线 sha = 活跃备份记录的原始 index sha256；否则用现行 index sha。
+    const indexSha = state === 'patched' && active ? active.meta.indexSha256 : currentSha
+    return await scanFxDims({ bundles2Dir: b2, userDataDir, indexFile: baselineFile, indexSha })
+  } catch {
+    return { indexSha: '', dims: {} }
+  }
+}
+
 /** 综合状态：引擎 getStatus + 是否有 gamePath / 备份时间等 UI 附加字段。 */
 async function buildStatus(): Promise<GamePatchStatus> {
   const settings = loadSettings()
@@ -394,12 +423,14 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     async buildFxPlan(
       categories: FxCategory[],
       skillDirs: string[],
+      skillDims: Record<string, FxDim[]>,
       indexFile: string | null
     ): Promise<PatchPlan> {
       const res = await buildFxPlan({
         bundles2Dir: b2,
         categories,
         skillDirs,
+        skillDims,
         workDir,
         indexFile: indexFile ?? undefined,
         // fx 变换增量进度 → transform 阶段增量推送（plan → index.ts → renderer）。
@@ -424,7 +455,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       return {
         l10n: s.appliedL10n ?? { simplified: false, tierGold: false, priceInject: false },
         fx: (s.appliedFx?.categories ?? []) as FxCategory[],
-        skillDirs: s.appliedFxSkills ?? []
+        skillDirs: s.appliedFxSkills ?? [],
+        skillDims: s.appliedFxSkillDims ?? {}
       }
     },
     persistApplied(effective: EffectiveOptions) {
@@ -433,7 +465,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         ...loadSettings(),
         appliedL10n: effective.l10n,
         appliedFx: { categories: effective.fx },
-        appliedFxSkills: effective.skillDirs
+        appliedFxSkills: effective.skillDirs,
+        appliedFxSkillDims: effective.skillDims
       })
     },
     clearApplied() {
@@ -442,6 +475,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       delete s.appliedL10n
       delete s.appliedFx
       delete s.appliedFxSkills
+      delete s.appliedFxSkillDims
       saveSettings(s)
     },
     onProgress: push
@@ -476,6 +510,8 @@ export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesStatus, (): Promise<GamePatchStatus> => buildStatus())
 
   ipcMain.handle(IPC.gamefilesFxSkills, (): Promise<FxSkillEntry[]> => readFxSkills())
+
+  ipcMain.handle(IPC.gamefilesFxDims, (): Promise<FxDimsResult> => buildFxDims())
 
   ipcMain.handle(IPC.gamefilesFxGemDetails, (): Promise<FxGemDetails> => readFxGemDetails())
 

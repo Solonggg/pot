@@ -5,6 +5,7 @@
 import { app } from 'electron'
 import { join } from 'path'
 import type { AppSettings } from '@shared/auth'
+import { DEFAULT_FX_DIMS } from '@shared/gamefiles'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 
 const file = (): string => join(app.getPath('userData'), 'settings.json')
@@ -16,7 +17,10 @@ const DEFAULTS: AppSettings = {
   priceSyncHours: 3,
   gamePath: '',
   gameClient: 'unknown',
-  clientLang: 'traditional chinese'
+  clientLang: 'traditional chinese',
+  // 全局屏蔽维度缺省 = 全部视觉维度开、声音关；每技能自定义维度缺省空。
+  fxDims: [...DEFAULT_FX_DIMS],
+  fxSkillDims: {}
 }
 
 export function loadSettings(): AppSettings {

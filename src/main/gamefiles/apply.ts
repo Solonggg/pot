@@ -22,7 +22,7 @@
  * 便于单测覆盖「域组合→plan 合并、先还原后应用顺序、进度序列、拒绝分支」。
  * author: wangjie
  */
-import type { ApplyRequest, GamePatchResult, GamePatchStatus, ProgressEvent } from '@shared/gamefiles'
+import type { ApplyRequest, FxDim, GamePatchResult, GamePatchStatus, ProgressEvent } from '@shared/gamefiles'
 import type { PatchPlan, Replacement } from './types'
 import type { L10nToggles } from '../l10n/plan'
 import type { FxCategory } from '../fx/categories'
@@ -32,6 +32,8 @@ export interface EffectiveOptions {
   l10n: L10nToggles
   fx: FxCategory[]
   skillDirs: string[]
+  /** 每技能自定义屏蔽维度（key 与 skillDirs 同形）；缺条目走 DEFAULT_FX_DIMS。 */
+  skillDims: Record<string, FxDim[]>
 }
 
 /** 进度回调（推送给 renderer）。 */
@@ -61,6 +63,7 @@ export interface ApplyDeps {
   buildFxPlan(
     categories: FxCategory[],
     skillDirs: string[],
+    skillDims: Record<string, FxDim[]>,
     indexFile: string | null
   ): Promise<PatchPlan>
   /** 把合并后的 plan 写回游戏（sidecar.apply），返回成功替换数。 */
@@ -113,21 +116,24 @@ function resolveEffective(req: ApplyRequest, applied: EffectiveOptions): Effecti
     return {
       l10n: req.l10n ?? L10N_ALL_OFF,
       fx: applied.fx,
-      skillDirs: applied.skillDirs
+      skillDirs: applied.skillDirs,
+      skillDims: applied.skillDims
     }
   }
   if (req.domain === 'fx') {
     return {
       l10n: applied.l10n,
       fx: (req.fx?.categories ?? []) as FxCategory[],
-      skillDirs: applied.skillDirs
+      skillDirs: applied.skillDirs,
+      skillDims: applied.skillDims
     }
   }
   // 'fxSkills'
   return {
     l10n: applied.l10n,
     fx: applied.fx,
-    skillDirs: req.skillDirs ?? []
+    skillDirs: req.skillDirs ?? [],
+    skillDims: req.skillDims ?? {}
   }
 }
 
@@ -176,7 +182,7 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
       : { replacements: [] as Replacement[] }
     deps.onProgress({ stage: 'transform', done: 0, total: 1 })
     const fxPlan = anyFx(eff.fx, eff.skillDirs)
-      ? await deps.buildFxPlan(eff.fx, eff.skillDirs, indexFile)
+      ? await deps.buildFxPlan(eff.fx, eff.skillDirs, eff.skillDims, indexFile)
       : { replacements: [] as Replacement[] }
 
     const merged = mergePlans(l10nPlan, fxPlan)

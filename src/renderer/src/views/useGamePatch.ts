@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type {
   ApplyRequest,
+  FxDimsResult,
   GamePatchResult,
   GamePatchStatus,
   ProgressEvent,
@@ -27,6 +28,8 @@ export interface UseGamePatch {
   restore(): Promise<void>
   /** 忽略传入的第三方补丁痕迹文件名（写入设置），完成后以返回状态直接刷新状态卡。 */
   ignoreForeign(files: string[]): Promise<void>
+  /** 扫描每个技能目录实际存在的屏蔽维度（带 index sha256 缓存）。 */
+  fxDims(): Promise<FxDimsResult>
   /** 阶段序（进度条分段展示用）。 */
   stages: ProgressStage[]
 }
@@ -95,5 +98,18 @@ export function useGamePatch(): UseGamePatch {
     if (mounted.current) setStatus(s)
   }, [])
 
-  return { status, refresh, busy, progress, lastResult, apply, restore, ignoreForeign, stages: STAGES }
+  const fxDims = useCallback(() => window.pot.gamefiles.fxDims(), [])
+
+  return {
+    status,
+    refresh,
+    busy,
+    progress,
+    lastResult,
+    apply,
+    restore,
+    ignoreForeign,
+    fxDims,
+    stages: STAGES
+  }
 }

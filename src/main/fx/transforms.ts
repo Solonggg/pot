@@ -10,6 +10,7 @@
  *
  * author: wangjie
  */
+import type { FxDim } from '@shared/gamefiles'
 
 /** UTF-16 LE BOM（FF FE）。 */
 const BOM: readonly number[] = [0xff, 0xfe]
@@ -283,6 +284,73 @@ export function soundsEmpty(bytes: Buffer): Buffer {
     return bytes
   }
   return encodeUtf16Bom(emptyNamedBlocks(text, SOUND_EMPTY_BLOCKS))
+}
+
+// ---- 维度化屏蔽（每技能自定义维度 → .ao/.aoc 块清空） ----
+
+/**
+ * 维度 → .ao/.aoc 内需清空的块名（风力扰动/贴花归入粒子维度）。
+ * 反向映射（块名→维度）由维度扫描 dims.ts 复用本表构建。
+ */
+export const FX_DIM_BLOCKS: Record<FxDim, readonly string[]> = {
+  particles: ['ParticleEffects', 'WindEvents', 'DecalEvents'],
+  trails: ['TrailsEffects'],
+  lights: ['Lights'],
+  shake: ['ScreenShake'],
+  sounds: ['SoundEvents', 'SoundParams'],
+  epk: ['EffectPack']
+}
+
+/** 五个视觉维度（不含声音）：全选时等价旧「整体剥 client 块」。 */
+const VISUAL_DIMS: readonly FxDim[] = ['particles', 'trails', 'lights', 'shake', 'epk']
+
+/**
+ * 按维度集合屏蔽 .ao/.aoc：
+ * - 解码失败（奇数长度/异常）原样返回（同 soundsEmpty 语义）。
+ * - 含全部五个视觉维度 → 走 stripClientBlocks(EFFECT_KEEP_BLOCKS)（与旧整体屏蔽逐字节一致），
+ *   若还含 sounds 则再 emptyNamedBlocks(SOUND_EMPTY_BLOCKS)；
+ * - 否则（部分维度）→ emptyNamedBlocks(所选维度映射块名的并集)。
+ */
+export function aoStripDims(bytes: Buffer, dims: readonly FxDim[]): Buffer {
+  if (bytes.length % 2 !== 0) return bytes
+  let text: string
+  try {
+    text = decodeUtf16(bytes)
+  } catch {
+    return bytes
+  }
+  const set = new Set(dims)
+  const fullVisual = VISUAL_DIMS.every((d) => set.has(d))
+  if (fullVisual) {
+    let out = stripClientBlocks(text, EFFECT_KEEP_BLOCKS)
+    if (set.has('sounds')) out = emptyNamedBlocks(out, SOUND_EMPTY_BLOCKS)
+    return encodeUtf16Bom(out)
+  }
+  // 部分维度：清空所选维度对应块体的并集。
+  const blocks: string[] = []
+  for (const d of dims) blocks.push(...FX_DIM_BLOCKS[d])
+  return encodeUtf16Bom(emptyNamedBlocks(text, blocks))
+}
+
+/**
+ * 扫描全文（任意嵌套深度，含 client 内），收集「块体非空白」的块名集合。
+ * 供维度扫描判定某技能目录实际存在哪些维度（空块体如 `Lights {}` 不计）。
+ * 复用 findNextSubBlock/findMatchingBrace，字符串/注释/方括号内的花括号不干扰。
+ */
+export function collectNonEmptyBlocks(text: string): Set<string> {
+  const out = new Set<string>()
+  let pos = 0
+  for (;;) {
+    const found = findNextSubBlock(text, pos)
+    if (!found) break
+    const [, name, open] = found
+    const close = findMatchingBrace(text, open)
+    if (close === null) break
+    if (text.slice(open + 1, close).trim() !== '') out.add(name)
+    // 下探块体：pos=open+1 令下一轮从块内起找，遍历任意嵌套深度。
+    pos = open + 1
+  }
+  return out
 }
 
 // ---- .env 环境天气 ----

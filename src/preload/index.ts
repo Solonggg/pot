@@ -85,6 +85,7 @@ const api: PotApi = {
     restore: () => ipcRenderer.invoke(IPC.gamefilesRestore),
     ignoreForeign: (files) => ipcRenderer.invoke(IPC.gamefilesIgnoreForeign, files),
     fxSkills: () => ipcRenderer.invoke(IPC.gamefilesFxSkills),
+    fxDims: () => ipcRenderer.invoke(IPC.gamefilesFxDims),
     fxGemDetails: () => ipcRenderer.invoke(IPC.gamefilesFxGemDetails),
     itemDetails: () => ipcRenderer.invoke(IPC.gamefilesItemDetails),
     uniqueDetails: () => ipcRenderer.invoke(IPC.gamefilesUniqueDetails),

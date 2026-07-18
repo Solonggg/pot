@@ -13,7 +13,7 @@ import {
   type EffectiveOptions
 } from '@main/gamefiles/apply'
 import type { PatchPlan, Replacement } from '@main/gamefiles/types'
-import type { ApplyRequest, GamePatchStatus, ProgressEvent } from '@shared/gamefiles'
+import type { ApplyRequest, FxDim, GamePatchStatus, ProgressEvent } from '@shared/gamefiles'
 
 function rep(path: string): Replacement {
   return { path, srcFile: `/tmp/${path.replace(/\//g, '_')}` }
@@ -37,7 +37,8 @@ function status(over: Partial<GamePatchStatus> = {}): GamePatchStatus {
 const APPLIED_NONE: EffectiveOptions = {
   l10n: { simplified: false, tierGold: false, priceInject: false },
   fx: [],
-  skillDirs: []
+  skillDirs: [],
+  skillDims: {}
 }
 
 /** 记录调用顺序的桩依赖工厂。captured.applied 保存 persistApplied 最后收到的组合开关。 */
@@ -129,7 +130,8 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: true, tierGold: false, priceInject: false },
         fx: [],
-        skillDirs: []
+        skillDirs: [],
+        skillDims: {}
       }))
     })
     const res = await applyPatches(REQ_FX, deps)
@@ -173,7 +175,8 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: true, tierGold: false, priceInject: false },
         fx: [],
-        skillDirs: []
+        skillDirs: [],
+        skillDims: {}
       }))
     })
     await applyPatches(REQ_FX, deps)
@@ -181,7 +184,7 @@ describe('applyPatches 编排', () => {
       { simplified: true, tierGold: false, priceInject: false },
       bak
     )
-    expect(deps.buildFxPlan).toHaveBeenCalledWith(['particles'], [], bak)
+    expect(deps.buildFxPlan).toHaveBeenCalledWith(['particles'], [], {}, bak)
   })
 
   it('进度事件序列覆盖四阶段', async () => {
@@ -189,7 +192,8 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: true, tierGold: false, priceInject: false },
         fx: [],
-        skillDirs: []
+        skillDirs: [],
+        skillDims: {}
       }))
     })
     await applyPatches(REQ_FX, deps)
@@ -209,7 +213,8 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: true, tierGold: false, priceInject: false },
         fx: [],
-        skillDirs: []
+        skillDirs: [],
+        skillDims: {}
       }))
     })
     await applyPatches(REQ_FX, deps)
@@ -227,7 +232,8 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: false, tierGold: false, priceInject: false },
         fx: ['particles'],
-        skillDirs: ['metadata/effects/spells/arc']
+        skillDirs: ['metadata/effects/spells/arc'],
+        skillDims: {}
       }))
     })
     await applyPatches(REQ_L10N, deps)
@@ -235,6 +241,7 @@ describe('applyPatches 编排', () => {
     expect(deps.buildFxPlan).toHaveBeenCalledWith(
       ['particles'],
       ['metadata/effects/spells/arc'],
+      {},
       null // 默认 mock 无备份基线 → 不传 --index
     )
     expect(deps.buildL10nPlan).toHaveBeenCalledOnce()
@@ -246,7 +253,8 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: false, tierGold: false, priceInject: false },
         fx: [],
-        skillDirs: ['metadata/effects/spells/arc']
+        skillDirs: ['metadata/effects/spells/arc'],
+        skillDims: {}
       }))
     })
     await applyPatches(REQ_FX, deps)
@@ -254,6 +262,7 @@ describe('applyPatches 编排', () => {
     expect(deps.buildFxPlan).toHaveBeenCalledWith(
       ['particles'],
       ['metadata/effects/spells/arc'], // 沿用 applied 技能屏蔽，未被清空
+      {},
       null
     )
     // persist 记录里技能屏蔽保留。
@@ -266,7 +275,8 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: false, tierGold: false, priceInject: false },
         fx: ['particles'],
-        skillDirs: []
+        skillDirs: [],
+        skillDims: {}
       }))
     })
     await applyPatches(REQ_FXSKILLS, deps)
@@ -274,10 +284,49 @@ describe('applyPatches 编排', () => {
     expect(deps.buildFxPlan).toHaveBeenCalledWith(
       ['particles'], // 沿用 applied 大类，未被清空
       ['metadata/effects/spells/arc'],
+      {},
       null
     )
     expect(captured.applied?.fx).toEqual(['particles'])
     expect(captured.applied?.skillDirs).toEqual(['metadata/effects/spells/arc'])
+  })
+
+  it('fxSkills 域应用：req.skillDims 透传 buildFxPlan 并写入 applied', async () => {
+    // 定向技能域带自定义维度 → 应原样传给 buildFxPlan（第 3 参）并进 persist 记录。
+    const dims: Record<string, FxDim[]> = {
+      'metadata/effects/spells/arc': ['particles', 'sounds']
+    }
+    const { deps, captured } = makeDeps()
+    await applyPatches(
+      { domain: 'fxSkills', skillDirs: ['metadata/effects/spells/arc'], skillDims: dims },
+      deps
+    )
+    expect(deps.buildFxPlan).toHaveBeenCalledWith(
+      [], // applied 大类全空
+      ['metadata/effects/spells/arc'],
+      dims,
+      null
+    )
+    expect(captured.applied?.skillDims).toEqual(dims)
+  })
+
+  it('l10n 域应用：沿用 applied 的 skillDims（不动自定义维度）', async () => {
+    const dims: Record<string, FxDim[]> = { 'metadata/effects/spells/arc': ['trails'] }
+    const { deps } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({
+        l10n: { simplified: false, tierGold: false, priceInject: false },
+        fx: [],
+        skillDirs: ['metadata/effects/spells/arc'],
+        skillDims: dims
+      }))
+    })
+    await applyPatches(REQ_L10N, deps)
+    expect(deps.buildFxPlan).toHaveBeenCalledWith(
+      [],
+      ['metadata/effects/spells/arc'],
+      dims, // 沿用 applied 自定义维度
+      null
+    )
   })
 
   it('仅汉化域、applied 特效全空：不调用 fx plan', async () => {
@@ -300,14 +349,16 @@ describe('applyPatches 编排', () => {
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: true, tierGold: false, priceInject: false },
         fx: [],
-        skillDirs: []
+        skillDirs: [],
+        skillDims: {}
       }))
     })
     await applyPatches(REQ_FX, deps)
     expect(captured.applied).toEqual({
       l10n: { simplified: true, tierGold: false, priceInject: false },
       fx: ['particles'],
-      skillDirs: []
+      skillDirs: [],
+      skillDims: {}
     })
   })
 

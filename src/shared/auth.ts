@@ -58,6 +58,10 @@ export interface AppSettings {
   fxOptions?: import('./gamefiles').FxOptions
   /** 定向屏蔽技能目录持久化（UI 编辑态） */
   fxSkills?: string[]
+  /** 全局屏蔽维度（UI 编辑态）：作用于全部已勾选技能；缺省视为 DEFAULT_FX_DIMS */
+  fxDims?: import('./gamefiles').FxDim[]
+  /** 每技能自定义屏蔽维度（UI 编辑态）：key 为技能目录，有条目即完全按自定义覆盖全局；缺省 {} */
+  fxSkillDims?: Record<string, import('./gamefiles').FxDim[]>
   /** 用户收藏的技能目录（dir 列表），供技能网格「收藏」筛选与星标高亮，与屏蔽选择互不影响 */
   fxFavorites?: string[]
   /** 上次实际应用（写回游戏）时的汉化开关，与 UI 编辑态 l10nOptions 分离；还原后清空 */
@@ -66,6 +70,8 @@ export interface AppSettings {
   appliedFx?: import('./gamefiles').FxOptions
   /** 上次实际应用（写回游戏）时的定向屏蔽技能目录，与 UI 编辑态 fxSkills 分离；还原后清空 */
   appliedFxSkills?: string[]
+  /** 上次实际应用（写回游戏）时的每技能自定义屏蔽维度，与 UI 编辑态 fxSkillDims 分离；还原后清空 */
+  appliedFxSkillDims?: Record<string, import('./gamefiles').FxDim[]>
   /** 用户已忽略的第三方补丁痕迹文件名（状态卡「忽略」按钮写入）；差集后不再提示，新出现的痕迹仍会命中 */
   ignoredForeignPatches?: string[]
 }

@@ -54,6 +54,26 @@ export interface FxOptions {
 }
 
 /**
+ * 技能屏蔽维度：勾选某技能后按维度粒度屏蔽其特效。
+ * particles 粒子（含风力扰动/贴花）/ trails 轨迹 / lights 灯光 / shake 屏幕震动 /
+ * sounds 声音 / epk 特效包。
+ */
+export type FxDim = 'particles' | 'trails' | 'lights' | 'shake' | 'sounds' | 'epk'
+
+/** 默认全局维度：全部视觉维度开、声音关（与旧「整体屏蔽保留声音」行为一致）。 */
+export const DEFAULT_FX_DIMS: readonly FxDim[] = ['particles', 'trails', 'lights', 'shake', 'epk']
+
+/**
+ * 维度扫描结果：每个玩家技能目录（metadata/effects/spells/<dir>）实际存在的维度。
+ * indexSha 为扫描所依据的基线 index sha256（缓存失效键；游戏更新自动重扫）。
+ */
+export interface FxDimsResult {
+  indexSha: string
+  /** key 为技能目录（同 skillDirs 形），value 为该目录存在的维度（固定顺序）。 */
+  dims: Record<string, FxDim[]>
+}
+
+/**
  * 应用域：一次「应用」只提交哪一域的开关（其余两域沿用上次实际应用状态）。
  * - 'l10n'：汉化三开关；
  * - 'fx'：特效大类开关（只带 fx.categories，不动定向技能）；
@@ -74,6 +94,11 @@ export interface ApplyRequest {
   fx?: FxOptions
   /** domain==='fxSkills' 时必填：定向屏蔽技能目录（来自 game.db fx_skill 表的 dir；仅技能，大类沿用 applied）。 */
   skillDirs?: string[]
+  /**
+   * domain==='fxSkills' 时可选：每技能自定义屏蔽维度（key 为技能目录，与 skillDirs 同形）。
+   * 有自定义条目的 dir 完全按自定义维度屏蔽；缺条目的 dir 走 DEFAULT_FX_DIMS（或全局维度，由 renderer 组装）。
+   */
+  skillDims?: Record<string, FxDim[]>
 }
 
 /** 进度阶段：提取 → 转换 → 打包 → 写回。 */

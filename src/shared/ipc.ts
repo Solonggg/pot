@@ -56,6 +56,7 @@ export const IPC = {
   gamefilesRestore: 'gamefiles:restore',
   gamefilesIgnoreForeign: 'gamefiles:ignoreForeign',
   gamefilesFxSkills: 'gamefiles:fxSkills',
+  gamefilesFxDims: 'gamefiles:fxDims',
   gamefilesFxGemDetails: 'gamefiles:fxGemDetails',
   gamefilesItemDetails: 'gamefiles:itemDetails',
   gamefilesUniqueDetails: 'gamefiles:uniqueDetails',
@@ -100,6 +101,7 @@ import type {
   ApplyRequest,
   CurrencyDetails,
   UniqueDetails,
+  FxDimsResult,
   FxGemDetails,
   FxSkillEntry,
   ItemDetails,
@@ -206,6 +208,8 @@ export interface PotApi {
     ignoreForeign(files: string[]): Promise<GamePatchStatus>
     /** 读 game.db fx_skill 表（技能定向屏蔽列表） */
     fxSkills(): Promise<FxSkillEntry[]>
+    /** 扫描每个技能目录实际存在的屏蔽维度（带 index sha256 磁盘缓存，游戏更新自动重扫） */
+    fxDims(): Promise<FxDimsResult>
     /** 读 game.db fx_gem_detail 表（宝石悬浮详情，供技能网格 tooltip 使用） */
     fxGemDetails(): Promise<FxGemDetails>
     /** 读 game.db item_detail 表（基础物品详情，供物品网格 tooltip 使用） */

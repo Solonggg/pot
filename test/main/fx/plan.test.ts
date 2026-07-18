@@ -226,6 +226,89 @@ describe('buildFxPlan', () => {
     expect(events).toEqual([[0, 0]])
   })
 
+  it('skillDims：trails 关时 .trl 不入选，particles 开时 .pet 入选', async () => {
+    const dir = 'metadata/effects/spells/arc'
+    const pet = `${dir}/a.pet`
+    const trl = `${dir}/b.trl`
+    vfs[pet] = encodeUtf16Bom('pet')
+    vfs[trl] = encodeUtf16Bom('trl')
+    listMock.mockImplementation(async () => listResult([pet, trl]))
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: [],
+      skillDirs: [dir],
+      skillDims: { [dir]: ['particles'] }, // 仅 particles：.trl 不选
+      workDir
+    })
+
+    const paths = res.plan.replacements.map((r) => r.path)
+    expect(paths).toContain(pet)
+    expect(paths).not.toContain(trl)
+  })
+
+  it('skillDims：空维度数组 → 该目录零目标', async () => {
+    const dir = 'metadata/effects/spells/arc'
+    const pet = `${dir}/a.pet`
+    const ao = `${dir}/c.ao`
+    vfs[pet] = encodeUtf16Bom('pet')
+    vfs[ao] = encodeUtf16Bom('client\n{\n\tParticleEffects\n\t{\n\t\tx=1\n\t}\n}')
+    listMock.mockImplementation(async () => listResult([pet, ao]))
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: [],
+      skillDirs: [dir],
+      skillDims: { [dir]: [] }, // 空维度：无目标
+      workDir
+    })
+
+    expect(res.plan.replacements).toHaveLength(0)
+    expect(res.skillStat.changed).toBe(0)
+  })
+
+  it('skillDims：缺省条目走 DEFAULT_FX_DIMS（全视觉→.ao 剥 client 块）', async () => {
+    const dir = 'metadata/effects/spells/arc'
+    const ao = `${dir}/c.ao`
+    vfs[ao] = encodeUtf16Bom(
+      'client\n{\n\tClientAnimationController\n\t{\n\t\tk=1\n\t}\n\tParticleEffects\n\t{\n\t\tx=1\n\t}\n}'
+    )
+    listMock.mockImplementation(async () => listResult([ao]))
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: [],
+      skillDirs: [dir], // 无 skillDims → DEFAULT_FX_DIMS（含全部视觉维度）
+      workDir
+    })
+
+    const t = decodeUtf16(readFileSync(res.plan.replacements[0].srcFile))
+    // 全视觉维度 → 剥 client 非白名单块：ParticleEffects 整块删除，白名单块保留。
+    expect(t).not.toContain('ParticleEffects')
+    expect(t).toContain('ClientAnimationController')
+  })
+
+  it('skillDims：部分维度 .ao 按 aoStripDims 只清对应块体', async () => {
+    const dir = 'metadata/effects/spells/arc'
+    const ao = `${dir}/c.ao`
+    vfs[ao] = encodeUtf16Bom(
+      'client\n{\n\tParticleEffects\n\t{\n\t\tx=1\n\t}\n\tLights\n\t{\n\t\ty=1\n\t}\n}'
+    )
+    listMock.mockImplementation(async () => listResult([ao]))
+
+    const res = await buildFxPlan({
+      bundles2Dir: 'F:/g/Bundles2',
+      categories: [],
+      skillDirs: [dir],
+      skillDims: { [dir]: ['particles'] }, // 仅 particles：清 ParticleEffects 块体，Lights 保留
+      workDir
+    })
+
+    const t = decodeUtf16(readFileSync(res.plan.replacements[0].srcFile))
+    expect(t).toContain('ParticleEffects {}')
+    expect(t).toContain('y=1') // Lights 块体保留
+  })
+
   it('技能定向：屏蔽某技能目录，按扩展名选变换器；开机场景跳过', async () => {
     const ao = 'metadata/effects/spells/fireball/a.ao'
     const pet = 'metadata/effects/spells/fireball/b.pet'
