@@ -25,14 +25,60 @@ export function sha256File(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex')
 }
 
+/**
+ * 规范化游戏路径用于备份匹配（Windows 语义）：反斜杠归一为正斜杠、去尾分隔符、统一小写。
+ * 修复路径写法差异（大小写 / 斜杠方向 / 尾斜杠）导致找不到备份而恒判 game-updated 的误报。
+ * 定义在本模块（status.ts re-export 保持既有导入不破）：backupDirFor 需要它，而 status 已依赖 backup。
+ */
+export function normalizeGamePath(p: string): string {
+  return p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
+}
+
 /** 备份根目录。传入 userData 路径以便测试注入。 */
 export function backupRoot(userDataDir: string): string {
   return join(userDataDir, 'gamefiles-backup')
 }
 
-/** 由 index sha256 推导备份子目录（取前 16 位）。 */
-export function backupDirFor(userDataDir: string, indexSha256: string): string {
+/**
+ * 由 index sha256 + 游戏路径推导备份子目录：`<sha 前16位>-<归一化路径 sha256 前8位>`。
+ * 目录键必须带路径指纹：同机 Steam(loose) 与独立客户端(ggpk) 同版本时官方基线 index sha 完全相同，
+ * 仅按 sha 命名会撞目录——后应用的一方误复用先应用方的 meta（gamePath 不符），导致
+ * findActiveBackup 恒 miss、patched 戳静默丢失，制造「补丁在身、记录失联」污染态（2026-07-18 实测）。
+ */
+export function backupDirFor(userDataDir: string, indexSha256: string, gamePath: string): string {
+  const pathHash = createHash('sha256')
+    .update(normalizeGamePath(gamePath))
+    .digest('hex')
+    .slice(0, 8)
+  return join(backupRoot(userDataDir), `${indexSha256.slice(0, 16)}-${pathHash}`)
+}
+
+/** 旧版目录键（仅 sha 前 16 位，无路径指纹）。仅作复用候选，新建一律走 backupDirFor。 */
+function legacyBackupDirFor(userDataDir: string, indexSha256: string): string {
   return join(backupRoot(userDataDir), indexSha256.slice(0, 16))
+}
+
+/**
+ * 找可复用的既有备份：依次查 [新键目录, 旧 sha-only 目录]，仅当 meta.json 与 _.index.bin
+ * 均存在且 meta.gamePath 归一化后与当前 gamePath 一致才复用（防同 sha 跨安装误复用）。
+ * 旧 sha-only 目录不删不迁移：findActiveBackup 按 meta 内容扫描，目录命名不影响兼容。
+ */
+function findReusableBackup(
+  userDataDir: string,
+  indexSha256: string,
+  gamePath: string
+): { dir: string; meta: BackupMeta } | null {
+  const candidates = [
+    backupDirFor(userDataDir, indexSha256, gamePath),
+    legacyBackupDirFor(userDataDir, indexSha256)
+  ]
+  for (const dir of candidates) {
+    if (!existsSync(join(dir, 'meta.json')) || !existsSync(join(dir, '_.index.bin'))) continue
+    const meta = readBackupMeta(dir)
+    if (!meta) continue
+    if (normalizeGamePath(meta.gamePath) === normalizeGamePath(gamePath)) return { dir, meta }
+  }
+  return null
 }
 
 /** 游戏根 → Bundles2 目录。 */
@@ -88,14 +134,13 @@ export async function createBackup(
 ): Promise<{ dir: string; meta: BackupMeta }> {
   const st = resolveStorage(gamePath)
   if (st.kind === 'ggpk') {
-    // 先取基线 sha 定备份目录，再据是否已存在决定是否 --out 落字节。
+    // 先取基线 sha 定备份目录，再据是否已有「同 sha 且同 gamePath」备份决定复用或新建。
     const sha = (await readIndex(st.root)).sha256
-    const dir = backupDirFor(userDataDir, sha)
+    const reusable = findReusableBackup(userDataDir, sha, gamePath)
+    if (reusable) return reusable
+    const dir = backupDirFor(userDataDir, sha, gamePath)
     const metaFile = join(dir, 'meta.json')
     const indexBak = join(dir, '_.index.bin')
-    if (existsSync(metaFile) && existsSync(indexBak)) {
-      return { dir, meta: JSON.parse(readFileSync(metaFile, 'utf8')) as BackupMeta }
-    }
     mkdirSync(dir, { recursive: true })
     await readIndex(st.root, indexBak) // 把容器内基线 index 字节原子写到备份目录。
     const meta: BackupMeta = {
@@ -116,14 +161,12 @@ export async function createBackup(
     throw new Error(`找不到 _.index.bin：${idx}`)
   }
   const sha = sha256File(idx)
-  const dir = backupDirFor(userDataDir, sha)
+  // 已有「同 sha 且同 gamePath」基线备份则复用（不覆盖首个干净基线）；同 sha 异路径不复用。
+  const reusable = findReusableBackup(userDataDir, sha, gamePath)
+  if (reusable) return reusable
+  const dir = backupDirFor(userDataDir, sha, gamePath)
   const metaFile = join(dir, 'meta.json')
   const indexBak = join(dir, '_.index.bin')
-
-  if (existsSync(metaFile) && existsSync(indexBak)) {
-    // 已有同一基线备份，复用。
-    return { dir, meta: JSON.parse(readFileSync(metaFile, 'utf8')) as BackupMeta }
-  }
 
   mkdirSync(dir, { recursive: true })
   copyFileSync(idx, indexBak)

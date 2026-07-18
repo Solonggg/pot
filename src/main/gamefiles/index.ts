@@ -411,6 +411,9 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   const workDir = mkdtempSync(join(tmpdir(), 'pot-apply-'))
   // ggpk 模式：writePlan 拿到的还原元数据，供 stampPatched 写进 meta.json（loose 模式恒为 undefined）。
   let lastGgpkMeta: GgpkMeta | undefined
+  // 本次编排 createBackup 实际落盘/复用的备份目录：stampPatched 优先直用，
+  // 避免再经 findActiveBackup 扫描（若扫描 miss 会静默丢 patched 戳，制造记录失联污染态）。
+  let lastBackupDir: string | undefined
 
   const push = (ev: ProgressEvent): void => {
     if (sender && !sender.isDestroyed()) sender.send(IPC.gamefilesProgress, ev)
@@ -486,11 +489,13 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       return res.replaced
     },
     async createBackup(paths, bundleName) {
-      await fsCreateBackup(userDataDir, gamePath, paths, bundleName)
+      const { dir } = await fsCreateBackup(userDataDir, gamePath, paths, bundleName)
+      lastBackupDir = dir
     },
     async stampPatched() {
-      const active = findActiveBackup(userDataDir, gamePath)
-      if (active) await stampPatchedHash(active.dir, gamePath, lastGgpkMeta)
+      // 优先用本次 createBackup 返回的目录（确定无歧义）；无值（异常路径）回退 findActiveBackup。
+      const dir = lastBackupDir ?? findActiveBackup(userDataDir, gamePath)?.dir
+      if (dir) await stampPatchedHash(dir, gamePath, lastGgpkMeta)
     },
     getAppliedOptions(): EffectiveOptions {
       const s = loadSettings()

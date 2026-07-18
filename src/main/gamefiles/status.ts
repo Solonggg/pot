@@ -10,11 +10,15 @@ import {
   bundles2Dir,
   currentIndexSha,
   isGameRunning,
+  normalizeGamePath,
   readBackupMeta,
   removeCustomBundle,
   resolveStorage,
   restoreBackup
 } from './backup'
+
+// 定义已迁至 backup.ts（backupDirFor 需要路径指纹）；此处 re-export 保持既有导入方不破。
+export { normalizeGamePath }
 import type { BackupMeta, GameFilesStatus, PatchState } from './types'
 
 /**
@@ -55,14 +59,6 @@ export function activeForeignPatches(
 ): string[] {
   const ignoredSet = new Set(ignored)
   return detectForeignPatches(entryNames, ownBundleName).filter((n) => !ignoredSet.has(n))
-}
-
-/**
- * 规范化游戏路径用于备份匹配（Windows 语义）：反斜杠归一为正斜杠、去尾分隔符、统一小写。
- * 修复路径写法差异（大小写 / 斜杠方向 / 尾斜杠）导致找不到备份而恒判 game-updated 的误报。
- */
-export function normalizeGamePath(p: string): string {
-  return p.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()
 }
 
 /**
