@@ -102,7 +102,7 @@ export function mergePlans(a: PatchPlan, b: PatchPlan, bundleName = 'Pot'): Patc
 
 /** 汉化开关是否有任一启用。 */
 function anyL10n(l10n: L10nToggles): boolean {
-  return l10n.simplified || l10n.tierGold || l10n.priceInject
+  return l10n.simplified || l10n.tierGold || !!l10n.tierGold2 || l10n.priceInject
 }
 
 /** 特效开关是否有任一启用（含定向技能）。 */
@@ -111,7 +111,7 @@ function anyFx(fx: FxCategory[], skillDirs: string[]): boolean {
 }
 
 /** 汉化全关默认值（domain==='l10n' 但未带 l10n 时的兜底）。 */
-const L10N_ALL_OFF: L10nToggles = { simplified: false, tierGold: false, priceInject: false }
+const L10N_ALL_OFF: L10nToggles = { simplified: false, tierGold: false, tierGold2: false, priceInject: false }
 
 /**
  * 组合三域有效开关：请求 domain 侧取请求值，其余两域取「上次已应用」记录。

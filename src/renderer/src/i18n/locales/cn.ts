@@ -704,7 +704,9 @@ const cn: Record<string, string> = {
   'l10nView.toggle.simplified.title': '简中化',
   'l10nView.toggle.simplified.hint': '繁体文本转为简体，本地转换，无需联网。',
   'l10nView.toggle.tierGold.title': '标记 T1 词缀',
-  'l10nView.toggle.tierGold.hint': 'T1 词缀行首标青色圆点 ●、T2 标 ●●，不覆盖工艺/亵渎等词缀原色。',
+  'l10nView.toggle.tierGold.hint': 'T1 词缀行首标青色圆点 ●，不覆盖工艺/亵渎等词缀原色。',
+  'l10nView.toggle.tierGold2.title': '标记 T2 词缀',
+  'l10nView.toggle.tierGold2.hint': 'T2 词缀行首标两个青色圆点 ●●，不覆盖工艺/亵渎等词缀原色。',
   'l10nView.toggle.priceInject.title': '显示物品物价',
   'l10nView.toggle.priceInject.hint': '通货与暗金名后追加实时价格（如「神圣石 1.0D」），每次应用时刷新。',
 

@@ -662,7 +662,9 @@ const tw: Record<string, string> = {
   'l10nView.toggle.simplified.title': '簡中化',
   'l10nView.toggle.simplified.hint': '繁體文本轉為簡體，本地轉換，無需連網。',
   'l10nView.toggle.tierGold.title': '標記 T1 詞綴',
-  'l10nView.toggle.tierGold.hint': 'T1 詞綴行首標青色圓點 ●、T2 標 ●●，不覆蓋工藝/褻瀆等詞綴原色。',
+  'l10nView.toggle.tierGold.hint': 'T1 詞綴行首標青色圓點 ●，不覆蓋工藝/褻瀆等詞綴原色。',
+  'l10nView.toggle.tierGold2.title': '標記 T2 詞綴',
+  'l10nView.toggle.tierGold2.hint': 'T2 詞綴行首標兩個青色圓點 ●●，不覆蓋工藝/褻瀆等詞綴原色。',
   'l10nView.toggle.priceInject.title': '顯示物品物價',
   'l10nView.toggle.priceInject.hint': '通貨與暗金名後追加即時價格（如「神聖石 1.0D」），每次應用時刷新。',
 

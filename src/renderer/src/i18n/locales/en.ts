@@ -702,7 +702,9 @@ const en: Record<string, string> = {
   'l10nView.toggle.simplified.title': 'Simplified Chinese',
   'l10nView.toggle.simplified.hint': 'Convert Traditional text to Simplified, locally, no network.',
   'l10nView.toggle.tierGold.title': 'Mark T1 affixes',
-  'l10nView.toggle.tierGold.hint': 'Prefix T1 affix lines with a cyan ● dot and T2 with ●●; crafted/desecrated colors stay intact.',
+  'l10nView.toggle.tierGold.hint': 'Prefix T1 affix lines with a cyan ● dot; crafted/desecrated colors stay intact.',
+  'l10nView.toggle.tierGold2.title': 'Mark T2 affixes',
+  'l10nView.toggle.tierGold2.hint': 'Prefix T2 affix lines with two cyan dots ●●; crafted/desecrated colors stay intact.',
   'l10nView.toggle.priceInject.title': 'Item prices',
   'l10nView.toggle.priceInject.hint': 'Append live prices to currency and unique names (e.g. “Divine Orb 1.0D”); refreshed on each apply.',
 

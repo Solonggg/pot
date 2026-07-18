@@ -1,5 +1,5 @@
 /**
- * 汉化补丁视图：汉化选项主卡（三开关 + 应用/还原）在上，状态卡紧跟其后。
+ * 汉化补丁视图：汉化选项主卡（简中化 / T1 标记 / T2 标记 / 物价 + 应用/还原）在上，状态卡紧跟其后。
  * 应用只提交本页汉化开关（domain='l10n'）；特效侧由 main 沿用上次实际应用状态，两页语义独立。
  * author: wangjie
  */
@@ -12,7 +12,7 @@ import { useGamePatch } from './useGamePatch'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
 
-const DEFAULT_L10N: L10nOptions = { simplified: false, tierGold: false, priceInject: false }
+const DEFAULT_L10N: L10nOptions = { simplified: false, tierGold: false, tierGold2: false, priceInject: false }
 
 export function L10nView({
   settings,
@@ -51,11 +51,11 @@ export function L10nView({
         <h3>{t('l10nView.toggles.title')}</h3>
         <p>{t('l10nView.toggles.desc')}</p>
         <div className="gp-toggles">
-          {(['simplified', 'tierGold', 'priceInject'] as const).map((k) => (
+          {(['simplified', 'tierGold', 'tierGold2', 'priceInject'] as const).map((k) => (
             <label className="toggle-row" key={k}>
               <input
                 type="checkbox"
-                checked={opts[k]}
+                checked={opts[k] ?? false}
                 disabled={gp.busy}
                 onChange={(e) => setOpt(k, e.target.checked)}
               />

@@ -41,12 +41,14 @@ export interface GamePatchStatus {
   opLog: GamePatchOpEntry[]
 }
 
-/** 汉化三开关。 */
+/** 汉化开关。 */
 export interface L10nOptions {
   /** 简中化（繁→简全文本）。 */
   simplified: boolean
-  /** T1 词缀青色。 */
+  /** 标记 T1 词缀（行首青色 ●）。 */
   tierGold: boolean
+  /** 标记 T2 词缀（行首青色 ●●）。可选：旧持久化记录缺省视为关。 */
+  tierGold2?: boolean
   /** 物价注入（通货 + 暗金）。 */
   priceInject: boolean
 }

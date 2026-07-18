@@ -222,6 +222,20 @@ describe('generatePlan 组合', () => {
     expect(names[1]).toBe('其他字') // 无价条目不动
   })
 
+  it('仅 T2 标记 → csd 只注入 ●● 规则、无 ● 规则', async () => {
+    const io = memIO()
+    const plan = await generatePlan(
+      { simplified: false, tierGold: false, tierGold2: true, priceInject: false },
+      io
+    )
+    const paths = plan.replacements.map((r) => r.path)
+    expect(paths).toEqual([CSD_PATH])
+    const csdRep = plan.replacements.find((r) => r.path === CSD_PATH)!
+    const text = decodeCsd(io.readFile(csdRep.srcFile)).text
+    expect(text).toContain('30|42 45|60 "<rgb(64,226,180)>{{●●}} 攻擊附加{0}至{1}火焰傷害"')
+    expect(text).not.toContain('{{●}} ')
+  })
+
   it('仅金色 → 只改 CSD，不改 Mods.Name', async () => {
     const plan = await generatePlan(
       { simplified: false, tierGold: true, priceInject: false },

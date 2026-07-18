@@ -29,12 +29,14 @@ import { Converter } from './convert'
 import { deriveTierStatRanges, type TierStatRange } from './tier-gold'
 import { buildPriceSuffixMap, buildUniquePriceSuffixMap } from './price-inject'
 
-/** 三开关。 */
+/** 汉化开关。 */
 export interface L10nToggles {
   /** 简中化（繁→简全文本）。 */
   simplified: boolean
-  /** T1 词缀金色。 */
+  /** 标记 T1 词缀（行首青色 ●）。 */
   tierGold: boolean
+  /** 标记 T2 词缀（行首青色 ●●）。可选：缺省视为关（兼容旧持久化与既有调用点）。 */
+  tierGold2?: boolean
   /** 物价注入（通货 + 暗金，凡有实时物价的物品名后追加价格）。 */
   priceInject: boolean
 }
@@ -136,15 +138,17 @@ export interface PlanIO {
  */
 export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<PatchPlan> {
   const replacements: Replacement[] = []
-  if (!toggles.simplified && !toggles.tierGold && !toggles.priceInject) {
+  // T1/T2 标记共用推导与注入管线，任一开即需 mods/stats/csd。
+  const markTiers = toggles.tierGold || !!toggles.tierGold2
+  if (!toggles.simplified && !markTiers && !toggles.priceInject) {
     return { replacements }
   }
 
   const conv = new Converter(io.opencc, io.terms)
 
-  // 需要提取的表：繁中 mods 恒需；英文 mods 仅 tierGold；
+  // 需要提取的表：繁中 mods 恒需；英文 mods 仅 T1/T2 标记；
   // base/words 繁中在简中化或物价时需要；英文侧仅 priceInject（按英文名匹配）。
-  const needEnMods = toggles.tierGold
+  const needEnMods = markTiers
   const needBase = toggles.simplified || toggles.priceInject
   const needEnBase = toggles.priceInject
 
@@ -152,8 +156,8 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   if (needEnMods) paths.push(L10N_PATHS.modsEn)
   if (needBase) paths.push(L10N_PATHS.baseTw, L10N_PATHS.wordsTw)
   if (needEnBase) paths.push(L10N_PATHS.baseEn, L10N_PATHS.wordsEn)
-  if (toggles.tierGold) paths.push(L10N_PATHS.statsEn)
-  if (toggles.simplified || toggles.tierGold) paths.push(...io.csdPaths)
+  if (markTiers) paths.push(L10N_PATHS.statsEn)
+  if (toggles.simplified || markTiers) paths.push(...io.csdPaths)
 
   const extracted = await io.extract(paths)
 
@@ -165,10 +169,12 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   const twMods = parseDat(io.readFile(extracted[L10N_PATHS.modsTw]))
   const enMods = needEnMods ? parseDat(io.readFile(extracted[L10N_PATHS.modsEn])) : null
   let t1Ranges: TierStatRange[] = []
-  if (toggles.tierGold && enMods) {
+  if (markTiers && enMods) {
     const stats = parseDat(io.readFile(extracted[L10N_PATHS.statsEn]))
     const statIds = readColumn(stats, { name: 'Id', offset: 0 })
+    // 按开关裁剪阶级：只开 T1 → 仅 tier 1；只开 T2 → 仅 tier 2。
     t1Ranges = deriveTierStatRanges(enMods, nameColMods, new Map(statIds.map((id, row) => [row, id])))
+      .filter((r) => (r.tier === 1 ? toggles.tierGold : !!toggles.tierGold2))
   }
   const modsEdits = buildModsEdits(
     twMods,
@@ -229,15 +235,15 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     }
   }
 
-  // ---- csd（T1 数值条件金标 + 可选简中化）----
-  if (toggles.simplified || toggles.tierGold) {
+  // ---- csd（T1/T2 数值条件标记 + 可选简中化）----
+  if (toggles.simplified || markTiers) {
     const transform = toggles.simplified ? buildCsdTransform(conv) : null
     for (const p of io.csdPaths) {
       const src = extracted[p]
       if (!src) continue
       const orig = io.readFile(src)
       let out = orig
-      if (toggles.tierGold) {
+      if (markTiers) {
         const decoded = decodeCsd(out)
         const injected = injectTierGoldText(decoded.text, t1Ranges, io.markGold)
         out = encodeCsd(injected.text, decoded.hadBom)
