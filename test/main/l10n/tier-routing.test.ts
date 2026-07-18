@@ -4,9 +4,11 @@ import { encodeCsd, decodeCsd } from '../../../src/main/l10n/csd'
 import { injectTierGoldText } from '../../../src/main/l10n/csd-tier-gold'
 import {
   buildTierRoutes,
+  parseItTemplate,
   qualityAwareCandidates,
   rewriteItemTierRoutes,
-  routeAdvancedCsd
+  routeAdvancedCsd,
+  type ItTemplateInfo
 } from '../../../src/main/l10n/tier-routing'
 import type { TierStatRange } from '../../../src/main/l10n/tier-gold'
 import { buildModsFixture } from './fixtures/build-mods'
@@ -41,6 +43,21 @@ function foreignArray(append: (data: Buffer) => number, values: number[]): { cou
   const data = Buffer.alloc(values.length * 16)
   values.forEach((value, i) => u64(data, i * 16, value))
   return { count: values.length, offset: append(data) }
+}
+
+/** 最小 tags 表：行号即 tag row id。 */
+function buildTagsTable(names: string[]): Buffer {
+  return buildTable(16, names.map((name) => (fixed, base, append) => {
+    u64(fixed, base, text(append, name))
+  }))
+}
+
+/** 有 Mods 组件的最小继承链：parent → Metadata/Items/Item。 */
+function chainWithMods(parentKey: string, tagNames: string[] = []): Map<string, ItTemplateInfo> {
+  return new Map([
+    [parentKey, { extendsPath: 'Metadata/Items/Item', tagNames, components: new Set(['Mods']) }],
+    ['metadata/items/item', { extendsPath: null, tagNames: [], components: new Set(['Base']) }]
+  ])
 }
 
 describe('装备分类路由', () => {
@@ -82,7 +99,9 @@ describe('装备分类路由', () => {
       itemClasses: parseDat(itemClasses),
       armourTypes: parseDat(armourTypes),
       mods: parseDat(mods),
-      statIdByRow: new Map([[0, 'local_evasion_and_energy_shield_+%']])
+      statIdByRow: new Map([[0, 'local_evasion_and_energy_shield_+%']]),
+      tags: parseDat(buildTagsTable(['default'])),
+      itTemplates: chainWithMods('metadata/items/armours/gloves/abstractgloves')
     })
     expect(routes).toHaveLength(2)
     expect(routes.every((route) => route.classId === 'Gloves' && route.armourSubtype === 'dex_int')).toBe(true)
@@ -92,6 +111,102 @@ describe('装备分类路由', () => {
     expect(wraps.candidates.map((c) => [c.row, c.tier])).toEqual([[1, 1], [2, 2]])
     expect(normal.itemPath).toMatch(/^metadata\/items\/pot\/tier_gloves_dex_int_[a-f0-9]{12}\.it$/)
     expect(normal.itemReference).toMatch(/^Metadata\/Items\/Pot\/Tier_gloves_dex_int_/)
+  })
+
+  it('基底 tag 集合并继承链 tag：dat Tags 为空也能按链上 tag 命中词缀池', () => {
+    const itemClasses = buildTable(150, [
+      (fixed, base, append) => u64(fixed, base, text(append, 'Ring'))
+    ])
+    const baseItems = buildTable(360, [
+      (fixed, base, append) => {
+        u64(fixed, base, text(append, 'Metadata/Items/Rings/Ring1'))
+        u64(fixed, base + 8, 0)
+        u64(fixed, base + 40, text(append, 'Metadata/Items/Rings/AbstractRing'))
+        u64(fixed, base + 104, 0) // dat Tags 空（真实 FourRing1 即如此）
+        u64(fixed, base + 112, 0)
+      }
+    ])
+    const armourTypes = buildTable(40, [])
+    const mods = buildModsFixture([
+      { id: 'Res2', name: 'High', level: 50, domain: 1, gen: 2, families: [1], stats: [{ id: 0, min: 30, max: 35 }], spawnWeights: [{ tag: 1, weight: 100 }, { tag: 0, weight: 0 }] },
+      { id: 'Res1', name: 'Low', level: 10, domain: 1, gen: 2, families: [1], stats: [{ id: 0, min: 10, max: 20 }], spawnWeights: [{ tag: 1, weight: 100 }, { tag: 0, weight: 0 }] }
+    ])
+    const routes = buildTierRoutes({
+      baseItems: parseDat(baseItems),
+      itemClasses: parseDat(itemClasses),
+      armourTypes: parseDat(armourTypes),
+      mods: parseDat(mods),
+      statIdByRow: new Map([[0, 'base_fire_damage_resistance_%']]),
+      tags: parseDat(buildTagsTable(['default', 'ring'])),
+      itTemplates: chainWithMods('metadata/items/rings/abstractring', ['ring'])
+    })
+    expect(routes).toHaveLength(1)
+    expect(routes[0].classId).toBe('Ring')
+    expect(routes[0].candidates.map((c) => [c.row, c.tier])).toEqual([[0, 1], [1, 2]])
+  })
+
+  it('继承链无 Mods 组件的基底不路由（HiddenItems 赌博基底启动崩溃回归）', () => {
+    const itemClasses = buildTable(150, [
+      (fixed, base, append) => u64(fixed, base, text(append, 'HiddenItems'))
+    ])
+    const baseItems = buildTable(360, [
+      (fixed, base, append) => {
+        u64(fixed, base, text(append, 'Metadata/Items/Belts/FourBeltGamble'))
+        u64(fixed, base + 8, 0)
+        u64(fixed, base + 40, text(append, 'Metadata/Items/Item'))
+        const tags = foreignArray(append, [10])
+        u64(fixed, base + 104, tags.count)
+        u64(fixed, base + 112, tags.offset)
+      }
+    ])
+    const armourTypes = buildTable(40, [])
+    const mods = buildModsFixture([
+      { id: 'Res2', name: 'High', level: 50, domain: 1, gen: 2, families: [1], stats: [{ id: 0, min: 30, max: 35 }], spawnWeights: [{ tag: 10, weight: 100 }] }
+    ])
+    const routes = buildTierRoutes({
+      baseItems: parseDat(baseItems),
+      itemClasses: parseDat(itemClasses),
+      armourTypes: parseDat(armourTypes),
+      mods: parseDat(mods),
+      statIdByRow: new Map([[0, 'base_fire_damage_resistance_%']]),
+      tags: parseDat(buildTagsTable(['default'])),
+      // Metadata/Items/Item 链上只有 Base/client，无 Mods。
+      itTemplates: new Map([
+        ['metadata/items/item', { extendsPath: null, tagNames: ['default'], components: new Set(['Base', 'client']) }]
+      ])
+    })
+    expect(routes).toHaveLength(0)
+  })
+
+  it('parseItTemplate 解析 extends / Base tag / 顶层组件（嵌套块不计顶层）', () => {
+    const info = parseItTemplate([
+      'version 3',
+      'abstract',
+      'extends "Metadata/Items/Item"',
+      '',
+      'Base',
+      '{',
+      '\ttag = "amulet"',
+      '\ttag = "jewellery"',
+      '\tx_size = 1',
+      '}',
+      '',
+      'Mods',
+      '{',
+      '\tinventory_type = "Amulet"',
+      '}',
+      '',
+      'client',
+      '{',
+      '\tRenderItem',
+      '\t{',
+      '\t}',
+      '}'
+    ].join('\r\n'))
+    expect(info.extendsPath).toBe('Metadata/Items/Item')
+    expect(info.tagNames).toEqual(['amulet', 'jewellery'])
+    expect([...info.components].sort()).toEqual(['Base', 'Mods', 'client'])
+    expect(parseItTemplate('version 3\nabstract\nextends "nothing"\n').extendsPath).toBeNull()
   })
 
   it('物品 .it 同时路由普通与详情描述列表并保留 BOM', () => {

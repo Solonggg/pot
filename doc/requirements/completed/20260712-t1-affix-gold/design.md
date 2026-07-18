@@ -8,7 +8,7 @@
 
 ## 数据流
 
-1. 解析当前客户端 `BaseItemTypes/ItemClasses/ArmourTypes`，取得基底 Id、装备类型、护甲属性组合、原始 `InheritsFrom` 与 tag 集。
+1. 解析当前客户端 `BaseItemTypes/ItemClasses/ArmourTypes/Tags`，取得基底 Id、装备类型、护甲属性组合与原始 `InheritsFrom`；同时提取 `metadata/items` 全部官方 `.it` 并解析继承链。基底 tag 集 = dat `Tags` 列 ∪ 继承链上 `Base { tag = "..." }` 声明（只用 dat 列会漏 `armour`/`ring`/`default` 等链上 tag，戒指等 dat 列为空的装备会完全失去路由，2026-07-19 实证）。
 2. 解析 `Mods/Stats`，按 domain、generation、family、stat 组合与词缀 Id 词干建立独立梯度。
 3. 对每个基底按 SpawnWeight 的首个命中 tag 过滤可出现词缀，再在过滤后的池内编号 T1、T2、T3+。
 4. 以“装备类型 + 护甲子型 + 原始父模板 + 完整候选池”为签名合并相同路由。
@@ -25,7 +25,7 @@
 - 只写入实际新增 T1/T2 条件的 description 块；
 - advanced 路由继续 include 独立的基础值覆盖 CSD。
 
-真实客户端当前生成 124 条路由、496 个新增逻辑文件，总大小约 27.36 MiB。
+真实客户端当前生成 133 条路由、532 个新增逻辑文件，总大小约 39.4 MiB。
 
 ## 写回与恢复
 
@@ -36,6 +36,9 @@
 
 ## 安全策略
 
+- 继承链上没有 `Mods` 组件的基底一律不路由：路由 `.it` 附加 `Mods` 会触发引擎
+  「Dependency LocalStats of Mods not satisfied」启动崩溃（`Four*Gamble` 赌博 HiddenItems
+  基底实证，2026-07-19 游戏日志）。链上任何 `.it` 缺失同样视为不可路由，宁缺勿错。
 - 精华、魂灵影响等特殊来源不进入普通掉落梯度。
 - 只复制能覆盖目标区间的原显示分支，保留引号前限制 token。
 - 不同阶范围重叠时做逐维矩形相减；无法安全表达则跳过。

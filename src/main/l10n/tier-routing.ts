@@ -40,6 +40,46 @@ export type ArmourSubtype =
   | 'str_dex_int'
   | 'ward'
 
+/** 从 .it 模板文本解析出的路由推导所需最小信息。 */
+export interface ItTemplateInfo {
+  /** extends 目标（原始大小写、不带 .it）；根模板（extends "nothing"）为 null。 */
+  extendsPath: string | null
+  /** Base 组件内的 tag 声明。引擎的基底 tag 集 = dat Tags 列 ∪ 继承链上全部 tag 声明，
+      只用 dat 列会漏掉 armour/ring/default 等链上 tag，导致词缀池残缺（2026-07-19 实证）。 */
+  tagNames: string[]
+  /** 顶层组件名（Base/Mods/LocalStats/client...）。 */
+  components: ReadonlySet<string>
+}
+
+/** 解析 .it 模板文本（已解码为字符串）。 */
+export function parseItTemplate(text: string): ItTemplateInfo {
+  const extendsMatch = /extends\s+"([^"]+)"/.exec(text)
+  const extendsPath = extendsMatch && extendsMatch[1] !== 'nothing' ? extendsMatch[1] : null
+  const tagNames: string[] = []
+  const components = new Set<string>()
+  let depth = 0
+  let pendingName: string | null = null
+  let currentTop: string | null = null
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim()
+    if (line.startsWith('{')) {
+      if (depth === 0 && pendingName) {
+        components.add(pendingName)
+        currentTop = pendingName
+      }
+    } else if (depth === 0 && /^\w+$/.test(line)) {
+      pendingName = line
+    } else if (depth === 1 && currentTop === 'Base') {
+      const tag = /^tag\s*=\s*"([^"]+)"/.exec(line)
+      if (tag) tagNames.push(tag[1])
+    }
+    if (line !== '' && !/^\w+$/.test(line)) pendingName = null
+    depth += (raw.match(/\{/g) ?? []).length - (raw.match(/\}/g) ?? []).length
+    if (depth === 0) currentTop = null
+  }
+  return { extendsPath, tagNames, components }
+}
+
 export interface TierRoute {
   id: string
   classId: string
@@ -62,6 +102,18 @@ export interface TierRouteInput {
   armourTypes: DatTable
   mods: DatTable
   statIdByRow: ReadonlyMap<number, string>
+  /** data/balance/tags.datc64：把 .it 链上的 tag 名映射为 SpawnWeight 判定用的 tag 行号。 */
+  tags: DatTable
+  /** 小写、去 .it 后缀的 metadata 路径 → 模板；提取失败的路径不入 map（其链视为不完整）。 */
+  itTemplates: ReadonlyMap<string, ItTemplateInfo>
+}
+
+interface ChainInfo {
+  /** 继承链上是否已有 Mods 组件。没有则不可路由：路由 .it 附加 Mods 会触发引擎
+      「Dependency LocalStats of Mods not satisfied」启动崩溃（HiddenItems 赌博基底，2026-07-19 实证）。 */
+  hasMods: boolean
+  /** 链上 tag 声明解析出的 tags.datc64 行号。 */
+  tagRows: number[]
 }
 
 function armourSubtypes(table: DatTable): Map<number, ArmourSubtype> {
@@ -125,6 +177,38 @@ export function buildTierRoutes(input: TierRouteInput): TierRoute[] {
     { name: 'Name', offset: 98 },
     input.statIdByRow
   )
+  const tagIds = readColumn(input.tags, { name: 'Id', offset: 0 })
+  const tagRowByName = new Map(tagIds.map((id, tagRow) => [id, tagRow]))
+  // parentPath → 链信息；链上任何模板缺失即 null（不可路由，宁缺勿错）。
+  const chainCache = new Map<string, ChainInfo | null>()
+  const resolveChain = (parentPath: string): ChainInfo | null => {
+    const cached = chainCache.get(parentPath)
+    if (cached !== undefined) return cached
+    const tagRows: number[] = []
+    let hasMods = false
+    let complete = true
+    const seen = new Set<string>()
+    let cursor: string | null = parentPath
+    while (cursor) {
+      const key: string = cursor.toLowerCase()
+      if (seen.has(key)) break
+      seen.add(key)
+      const template = input.itTemplates.get(key)
+      if (!template) {
+        complete = false
+        break
+      }
+      if (template.components.has('Mods')) hasMods = true
+      for (const name of template.tagNames) {
+        const tagRow = tagRowByName.get(name)
+        if (tagRow !== undefined) tagRows.push(tagRow)
+      }
+      cursor = template.extendsPath
+    }
+    const info = complete ? { hasMods, tagRows } : null
+    chainCache.set(parentPath, info)
+    return info
+  }
   const bySignature = new Map<string, TierRoute>()
 
   for (let row = 0; row < input.baseItems.rowCount; row++) {
@@ -136,7 +220,9 @@ export function buildTierRoutes(input: TierRouteInput): TierRoute[] {
     if (classRow === null) continue
     const classId = classIds[classRow]
     if (!classId) continue
-    const tags = new Set(readForeignRowArray(input.baseItems, row, 104))
+    const chain = resolveChain(parentPath)
+    if (!chain?.hasMods) continue
+    const tags = new Set([...readForeignRowArray(input.baseItems, row, 104), ...chain.tagRows])
     if (tags.size === 0) continue
     const candidates = deriveTierStatRangesFromRows(modRows, tags)
     if (candidates.length === 0 || !candidates.some((c) => c.tier <= 2)) continue

@@ -39,7 +39,7 @@ vi.mock('electron', () => ({
   }
 }))
 
-import { extractMapped } from '@main/gamefiles/sidecar'
+import { extractMapped, list } from '@main/gamefiles/sidecar'
 import { generatePlan, type PlanIO, L10N_PATHS } from '@main/l10n/plan'
 
 const CSD_PATHS = [
@@ -51,6 +51,10 @@ afterAll(() => rmSync(WORK, { recursive: true, force: true }))
 
 describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
   it('真实装备表生成分类 CSD 与 .it 路由，并覆盖截图案例', async () => {
+    const itPaths = (await list(BUNDLES2, 'metadata/items/')).files
+      .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
+      .filter((p) => p.endsWith('.it') && !p.startsWith('metadata/items/pot/'))
+    expect(itPaths.length).toBeGreaterThan(100)
     const disk = new Map<string, Buffer>()
     const io: PlanIO = {
       extract: (paths) => extractMapped(
@@ -73,7 +77,8 @@ describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
       terms: [],
       markGold: true,
       csdPaths: CSD_PATHS,
-      routeTiersByBase: true
+      routeTiersByBase: true,
+      itPaths
     }
 
     const plan = await generatePlan(
@@ -124,6 +129,15 @@ describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
         return values[index] >= Number(lo) && values[index] <= Number(hi)
       })
     }
+
+    // 反空洞断言：首饰与武器必须真的生成路由（此前 tag 集残缺时 ring/warstaff 为 0 条，
+    // 下方「不误标」断言全部空洞通过）；赌博 HiddenItems 链无 Mods，必须为 0 条（启动崩溃回归）。
+    expect(byClass('ring').length).toBeGreaterThan(0)
+    expect(byClass('amulet').length).toBeGreaterThan(0)
+    expect(byClass('belt').length).toBeGreaterThan(0)
+    expect(byClass('warstaff').length).toBeGreaterThan(0)
+    expect(byClass('hiddenitem').length).toBe(0)
+    expect((plan.additions ?? []).some((r) => r.path.includes('hiddenitem'))).toBe(false)
 
     const glove = byClass('gloves')
     expect(glove.some((text) => text.includes('80|91 "<rgb(64,226,180)>{{··}}'))).toBe(true)

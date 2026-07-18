@@ -378,6 +378,12 @@ async function makeL10nIo(
   const csdPaths = csdRes.files
     .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
     .filter((p) => p.endsWith('.csd') && !p.startsWith('data/statdescriptions/pot/'))
+  // 路由推导需解析 metadata/items 全部官方 .it 继承链（list 只枚举官方目录块，天然不含 pot 自建路径）。
+  const itPaths = markTiers
+    ? (await list(root, 'metadata/items/')).files
+        .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
+        .filter((p) => p.endsWith('.it') && !p.startsWith('metadata/items/pot/'))
+    : []
   return {
     // 一次提取 + 按输入下标映射（见 sidecar.extractMapped）：正确区分 en/tw 同 basename 的路径；
     // indexFile 透传 --index，已 patched 态从备份基线提原始内容，避免二次变换。
@@ -395,7 +401,8 @@ async function makeL10nIo(
     terms,
     markGold: true, // P1 结论：rgb 语法可用。
     csdPaths,
-    routeTiersByBase: markTiers
+    routeTiersByBase: markTiers,
+    itPaths
   }
 }
 

@@ -30,11 +30,13 @@ import { deriveTierStatRanges, type TierStatRange } from './tier-gold'
 import {
   buildTierRouteItem,
   buildTierRoutes,
+  parseItTemplate,
   qualityAwareCandidates,
   routeAdvancedBaseCsdPath,
   routeAdvancedCsd,
   routeCsdPath,
-  TIER_ROUTE_PATHS
+  TIER_ROUTE_PATHS,
+  type ItTemplateInfo
 } from './tier-routing'
 import { buildPriceSuffixMap, buildUniquePriceSuffixMap } from './price-inject'
 
@@ -57,6 +59,7 @@ export const L10N_PATHS = {
   statsEn: 'data/balance/stats.datc64',
   itemClassesEn: 'data/balance/itemclasses.datc64',
   armourTypesEn: 'data/balance/armourtypes.datc64',
+  tagsEn: 'data/balance/tags.datc64',
   baseEn: 'data/balance/baseitemtypes.datc64',
   baseTw: 'data/balance/traditional chinese/baseitemtypes.datc64',
   /** 暗金显示名所在表（Text 列，2026-07-18 真实数据探针校准：rowLen 64，offset 48）。 */
@@ -144,6 +147,8 @@ export interface PlanIO {
   csdPaths: string[]
   /** 生产环境按 BaseItemTypes.InheritsFrom 生成装备分类路由。 */
   routeTiersByBase?: boolean
+  /** metadata/items 下全部官方 .it 路径（小写）；路由推导解析继承链的 tag 与组件。 */
+  itPaths?: string[]
 }
 
 /**
@@ -178,7 +183,7 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
       L10N_PATHS.itemClassesEn,
       L10N_PATHS.armourTypesEn
     )
-    if (routeTiersByBase) paths.push(L10N_PATHS.baseTw)
+    if (routeTiersByBase) paths.push(L10N_PATHS.baseTw, L10N_PATHS.tagsEn, ...(io.itPaths ?? []))
   }
   if (toggles.simplified || markTiers) paths.push(...io.csdPaths)
 
@@ -265,12 +270,25 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
 
   // ---- 分类 T1/T2：当前客户端表 → 具体基底词缀池 → 新 CSD + .it 路由 ----
   if (routeTiersByBase && enMods) {
+    // 继承链模板：基底 tag 集与「链上是否已有 Mods 组件」都来自 .it，缺一不可
+    //（tag 只用 dat 列会漏 armour/ring/default 等；链无 Mods 硬塞会启动崩溃）。
+    const itTemplates = new Map<string, ItTemplateInfo>()
+    for (const itPath of io.itPaths ?? []) {
+      const src = extracted[itPath]
+      if (!src) continue
+      itTemplates.set(
+        itPath.replace(/\.it$/, ''),
+        parseItTemplate(decodeCsd(io.readFile(src)).text)
+      )
+    }
     const routes = buildTierRoutes({
       baseItems: parseDat(io.readFile(extracted[L10N_PATHS.baseEn])),
       itemClasses: parseDat(io.readFile(extracted[L10N_PATHS.itemClassesEn])),
       armourTypes: parseDat(io.readFile(extracted[L10N_PATHS.armourTypesEn])),
       mods: enMods,
-      statIdByRow
+      statIdByRow,
+      tags: parseDat(io.readFile(extracted[L10N_PATHS.tagsEn])),
+      itTemplates
     })
     if (routes.length === 0) throw new Error('当前客户端未生成任何 T1/T2 装备路由')
     const baseOrig = io.readFile(extracted[TIER_ROUTE_PATHS.baseCsd])
