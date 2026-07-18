@@ -210,8 +210,8 @@ impl BundleIndex {
         if self.paths.is_some() {
             return Ok(self.paths.as_ref().unwrap());
         }
-        let directory_bytes =
-            decompress_bundle(&self.directory_bytes_compressed).context("index 目录数据解压失败")?;
+        let directory_bytes = decompress_bundle(&self.directory_bytes_compressed)
+            .context("index 目录数据解压失败")?;
         let paths = build_paths_from_directories(&directory_bytes, &self.directories)?;
         self.paths = Some(paths);
         Ok(self.paths.as_ref().unwrap())
@@ -269,6 +269,46 @@ impl BundleIndex {
         Ok(())
     }
 
+    /// 向文件表新增一个逻辑路径记录。目录压缩块保持原样：运行时按路径 hash 查文件，
+    /// list 仍只枚举官方目录块；新增文件由补丁计划持有路径，不依赖 list 反查。
+    fn insert_file_record(
+        &mut self,
+        path: &str,
+        bundle_index: u32,
+        offset: u32,
+        size: u32,
+    ) -> Result<()> {
+        let hash = self.name_hash(path);
+        if self.files.contains_key(&hash) {
+            bail!("index 中已存在新增路径：{path}");
+        }
+        let bundle_name = self.bundle_name(bundle_index)?.to_string();
+        let record_pos = self.file_count_pos + 4 + self.file_order.len() * 20;
+        let mut record = Vec::with_capacity(20);
+        record.write_u64::<LittleEndian>(hash)?;
+        record.write_u32::<LittleEndian>(bundle_index)?;
+        record.write_u32::<LittleEndian>(offset)?;
+        record.write_u32::<LittleEndian>(size)?;
+        self.raw_decompressed
+            .splice(record_pos..record_pos, record.iter().copied());
+        self.file_order.push(hash);
+        self.files.insert(
+            hash,
+            BundleFile {
+                hash,
+                bundle_index,
+                bundle_name,
+                offset,
+                size,
+                record_pos,
+            },
+        );
+        let mut writer =
+            Cursor::new(&mut self.raw_decompressed[self.file_count_pos..self.file_count_pos + 4]);
+        writer.write_u32::<LittleEndian>(u32::try_from(self.file_order.len())?)?;
+        Ok(())
+    }
+
     /// 新建一个自建 bundle 记录（名字 `{prefix}{ordinal}`，插入到文件表前），返回其 index。
     /// loose 模式用（自建包走 `{prefix}/{ordinal}` 子目录形，如 `Pot/0`）。
     pub fn create_custom_bundle(&mut self, name_prefix: &str) -> Result<u32> {
@@ -296,8 +336,10 @@ impl BundleIndex {
         let size_pos = self.file_count_pos + record.len();
         record.write_u32::<LittleEndian>(0)?;
 
-        self.raw_decompressed
-            .splice(self.file_count_pos..self.file_count_pos, record.iter().copied());
+        self.raw_decompressed.splice(
+            self.file_count_pos..self.file_count_pos,
+            record.iter().copied(),
+        );
         let delta = record.len();
         self.file_count_pos += delta;
         for file in self.files.values_mut() {
@@ -315,15 +357,20 @@ impl BundleIndex {
 
     /// 纯内存：把一组替换打进 `custom_bundle_index` 指向的自建 bundle，改写 index 记录，
     /// 返回（自建 bundle 打包字节, 重新打包后的 index 字节）。loose 与 ggpk 共用；不做任何磁盘 IO。
-    pub fn build_replacement_bytes(
+    /// 纯内存构建替换 + 新增文件。新增路径按 hash 排序，保证产物稳定。
+    pub fn build_patch_bytes(
         &mut self,
         custom_bundle_index: u32,
         replacements: &[(BundleFile, Vec<u8>)],
+        additions: &[(String, Vec<u8>)],
     ) -> Result<(Vec<u8>, Vec<u8>)> {
         // 按 index 内文件顺序排序写入，保证确定性输出。
         let mut edits = replacements.to_vec();
         let order = self.file_order_map();
         edits.sort_by_key(|(f, _)| order.get(&f.hash).copied().unwrap_or(usize::MAX));
+
+        let mut new_files = additions.to_vec();
+        new_files.sort_by_key(|(path, _)| self.name_hash(path));
 
         let mut custom_data = Vec::new();
         for (file, replacement) in &edits {
@@ -334,6 +381,16 @@ impl BundleIndex {
                 custom_bundle_index,
                 u32::try_from(new_offset)?,
                 u32::try_from(replacement.len())?,
+            )?;
+        }
+        for (path, data) in &new_files {
+            let new_offset = custom_data.len();
+            custom_data.extend_from_slice(data);
+            self.insert_file_record(
+                path,
+                custom_bundle_index,
+                u32::try_from(new_offset)?,
+                u32::try_from(data.len())?,
             )?;
         }
         self.update_bundle_size(custom_bundle_index, u32::try_from(custom_data.len())?)?;
@@ -356,11 +413,13 @@ pub fn apply_replacements(
     index: &mut BundleIndex,
     bundle_name_prefix: &str,
     replacements: &[(BundleFile, Vec<u8>)],
+    additions: &[(String, Vec<u8>)],
 ) -> Result<PathBuf> {
     let custom_bundle_index = index.create_custom_bundle(bundle_name_prefix)?;
     let custom_bundle_name = index.bundle_name(custom_bundle_index)?.to_string();
 
-    let (out, index_bytes) = index.build_replacement_bytes(custom_bundle_index, replacements)?;
+    let (out, index_bytes) =
+        index.build_patch_bytes(custom_bundle_index, replacements, additions)?;
 
     let custom_path = store.bundle_path(&custom_bundle_name);
     if let Some(parent) = custom_path.parent() {

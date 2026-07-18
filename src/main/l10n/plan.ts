@@ -24,9 +24,18 @@ import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { CellEdit, DatTable, StringColumn } from './datc64'
 import { parseDat, readColumn, rewriteCells } from './datc64'
 import { convertCsdBuffer, decodeCsd, encodeCsd, type TextTransform } from './csd'
-import { injectTierGoldText } from './csd-tier-gold'
+import { buildTierGoldOverrideText, injectTierGoldText } from './csd-tier-gold'
 import { Converter } from './convert'
 import { deriveTierStatRanges, type TierStatRange } from './tier-gold'
+import {
+  buildTierRouteItem,
+  buildTierRoutes,
+  qualityAwareCandidates,
+  routeAdvancedBaseCsdPath,
+  routeAdvancedCsd,
+  routeCsdPath,
+  TIER_ROUTE_PATHS
+} from './tier-routing'
 import { buildPriceSuffixMap, buildUniquePriceSuffixMap } from './price-inject'
 
 /** 汉化开关。 */
@@ -46,6 +55,8 @@ export const L10N_PATHS = {
   modsEn: 'data/balance/mods.datc64',
   modsTw: 'data/balance/traditional chinese/mods.datc64',
   statsEn: 'data/balance/stats.datc64',
+  itemClassesEn: 'data/balance/itemclasses.datc64',
+  armourTypesEn: 'data/balance/armourtypes.datc64',
   baseEn: 'data/balance/baseitemtypes.datc64',
   baseTw: 'data/balance/traditional chinese/baseitemtypes.datc64',
   /** 暗金显示名所在表（Text 列，2026-07-18 真实数据探针校准：rowLen 64，offset 48）。 */
@@ -131,6 +142,8 @@ export interface PlanIO {
   markGold: boolean
   /** csd 待处理路径清单（简中化时全量繁中 csd）。 */
   csdPaths: string[]
+  /** 生产环境按 BaseItemTypes.InheritsFrom 生成装备分类路由。 */
+  routeTiersByBase?: boolean
 }
 
 /**
@@ -138,6 +151,7 @@ export interface PlanIO {
  */
 export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<PatchPlan> {
   const replacements: Replacement[] = []
+  const planAdditions: Replacement[] = []
   // T1/T2 标记共用推导与注入管线，任一开即需 mods/stats/csd。
   const markTiers = toggles.tierGold || !!toggles.tierGold2
   if (!toggles.simplified && !markTiers && !toggles.priceInject) {
@@ -145,6 +159,7 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   }
 
   const conv = new Converter(io.opencc, io.terms)
+  const routeTiersByBase = markTiers && !!io.routeTiersByBase
 
   // 需要提取的表：繁中 mods 恒需；英文 mods 仅 T1/T2 标记；
   // base/words 繁中在简中化或物价时需要；英文侧仅 priceInject（按英文名匹配）。
@@ -156,10 +171,18 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   if (needEnMods) paths.push(L10N_PATHS.modsEn)
   if (needBase) paths.push(L10N_PATHS.baseTw, L10N_PATHS.wordsTw)
   if (needEnBase) paths.push(L10N_PATHS.baseEn, L10N_PATHS.wordsEn)
-  if (markTiers) paths.push(L10N_PATHS.statsEn)
+  if (markTiers) {
+    paths.push(
+      L10N_PATHS.statsEn,
+      L10N_PATHS.baseEn,
+      L10N_PATHS.itemClassesEn,
+      L10N_PATHS.armourTypesEn
+    )
+    if (routeTiersByBase) paths.push(L10N_PATHS.baseTw)
+  }
   if (toggles.simplified || markTiers) paths.push(...io.csdPaths)
 
-  const extracted = await io.extract(paths)
+  const extracted = await io.extract([...new Set(paths)])
 
   const nameColMods: StringColumn = { name: 'Name', offset: 98 }
   const nameColBase: StringColumn = { name: 'Name', offset: 32, localized: true }
@@ -168,13 +191,14 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   // ---- Mods ----
   const twMods = parseDat(io.readFile(extracted[L10N_PATHS.modsTw]))
   const enMods = needEnMods ? parseDat(io.readFile(extracted[L10N_PATHS.modsEn])) : null
-  let t1Ranges: TierStatRange[] = []
+  let tierRanges: TierStatRange[] = []
+  let statIdByRow = new Map<number, string>()
   if (markTiers && enMods) {
     const stats = parseDat(io.readFile(extracted[L10N_PATHS.statsEn]))
     const statIds = readColumn(stats, { name: 'Id', offset: 0 })
-    // 按开关裁剪阶级：只开 T1 → 仅 tier 1；只开 T2 → 仅 tier 2。
-    t1Ranges = deriveTierStatRanges(enMods, nameColMods, new Map(statIds.map((id, row) => [row, id])))
-      .filter((r) => (r.tier === 1 ? toggles.tierGold : !!toggles.tierGold2))
+    statIdByRow = new Map(statIds.map((id, row) => [row, id]))
+    // 无 .it 路径仅供旧合成测试降级；生产始终走下方分类路由。
+    if (!routeTiersByBase) tierRanges = deriveTierStatRanges(enMods, nameColMods, statIdByRow)
   }
   const modsEdits = buildModsEdits(
     twMods,
@@ -235,7 +259,100 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     }
   }
 
-  // ---- csd（T1/T2 数值条件标记 + 可选简中化）----
+  const enabledTiers = new Set<number>()
+  if (toggles.tierGold) enabledTiers.add(1)
+  if (toggles.tierGold2) enabledTiers.add(2)
+
+  // ---- 分类 T1/T2：当前客户端表 → 具体基底词缀池 → 新 CSD + .it 路由 ----
+  if (routeTiersByBase && enMods) {
+    const routes = buildTierRoutes({
+      baseItems: parseDat(io.readFile(extracted[L10N_PATHS.baseEn])),
+      itemClasses: parseDat(io.readFile(extracted[L10N_PATHS.itemClassesEn])),
+      armourTypes: parseDat(io.readFile(extracted[L10N_PATHS.armourTypesEn])),
+      mods: enMods,
+      statIdByRow
+    })
+    if (routes.length === 0) throw new Error('当前客户端未生成任何 T1/T2 装备路由')
+    const baseOrig = io.readFile(extracted[TIER_ROUTE_PATHS.baseCsd])
+    const advancedOrig = io.readFile(extracted[TIER_ROUTE_PATHS.advancedCsd])
+    const baseDecoded = decodeCsd(baseOrig)
+    const advancedDecoded = decodeCsd(advancedOrig)
+    const transform = toggles.simplified ? buildCsdTransform(conv) : null
+
+    for (const route of routes) {
+      const normalPath = routeCsdPath(route.id, false)
+      const advancedBasePath = routeAdvancedBaseCsdPath(route.id)
+      const advancedPath = routeCsdPath(route.id, true)
+
+      const normalInjected = buildTierGoldOverrideText(
+        baseDecoded.text,
+        qualityAwareCandidates(route.classId, route.candidates),
+        io.markGold,
+        enabledTiers
+      )
+      const advancedBaseInjected = buildTierGoldOverrideText(
+        baseDecoded.text,
+        route.candidates,
+        io.markGold,
+        enabledTiers
+      )
+      let normalOut = encodeCsd(normalInjected.text, baseDecoded.hadBom)
+      let advancedBaseOut = encodeCsd(advancedBaseInjected.text, baseDecoded.hadBom)
+      let advancedOut = encodeCsd(
+        routeAdvancedCsd(advancedDecoded.text, advancedBasePath),
+        advancedDecoded.hadBom
+      )
+      if (transform) {
+        normalOut = convertCsdBuffer(normalOut, transform)
+        advancedBaseOut = convertCsdBuffer(advancedBaseOut, transform)
+        advancedOut = convertCsdBuffer(advancedOut, transform)
+      }
+      const generatedFiles = [
+        {
+          path: route.itemPath,
+          data: buildTierRouteItem(route.parentPath, normalPath, advancedPath)
+        },
+        { path: normalPath, data: normalOut },
+        { path: advancedBasePath, data: advancedBaseOut },
+        { path: advancedPath, data: advancedOut }
+      ]
+      for (const addition of generatedFiles) {
+        planAdditions.push({
+          path: addition.path,
+          srcFile: io.writeTemp(addition.path.replace(/[^a-z0-9]+/gi, '_'), addition.data)
+        })
+      }
+    }
+
+    // 具体基底没有各自的 .it；把 InheritsFrom 指向上面新增的分类模板。
+    // 英文主表与繁中本地化表都改，避免语言表覆盖非本地化列。
+    const routeByBaseId = new Map<string, string>()
+    for (const route of routes) {
+      for (const baseId of route.baseIds) routeByBaseId.set(baseId, route.itemReference)
+    }
+    const rewriteInheritance = (path: string, tempName: string): void => {
+      const existingIndex = replacements.findIndex((replacement) => replacement.path === path)
+      const sourceFile = existingIndex >= 0 ? replacements[existingIndex].srcFile : extracted[path]
+      const table = parseDat(io.readFile(sourceFile))
+      const ids = readColumn(table, { name: 'Id', offset: 0 })
+      const inheritsCol: StringColumn = { name: 'InheritsFrom', offset: 40 }
+      const edits: CellEdit[] = []
+      for (let row = 0; row < ids.length; row++) {
+        const itemReference = routeByBaseId.get(ids[row])
+        if (itemReference) edits.push({ row, col: inheritsCol, newValue: itemReference })
+      }
+      if (edits.length !== routeByBaseId.size) {
+        throw new Error(`${path} 的装备基底行与英文主表不一致`)
+      }
+      const srcFile = io.writeTemp(tempName, rewriteCells(table, edits))
+      if (existingIndex >= 0) replacements[existingIndex] = { path, srcFile }
+      else replacements.push({ path, srcFile })
+    }
+    rewriteInheritance(L10N_PATHS.baseEn, 'baseitemtypes.tier.en.datc64')
+    rewriteInheritance(L10N_PATHS.baseTw, 'baseitemtypes.tier.tw.datc64')
+  }
+
+  // ---- 原 CSD（简中化；无路由的旧合成测试才做全局 T1/T2 注入）----
   if (toggles.simplified || markTiers) {
     const transform = toggles.simplified ? buildCsdTransform(conv) : null
     for (const p of io.csdPaths) {
@@ -243,9 +360,9 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
       if (!src) continue
       const orig = io.readFile(src)
       let out = orig
-      if (markTiers) {
+      if (markTiers && !routeTiersByBase) {
         const decoded = decodeCsd(out)
-        const injected = injectTierGoldText(decoded.text, t1Ranges, io.markGold)
+        const injected = injectTierGoldText(decoded.text, tierRanges, io.markGold, enabledTiers)
         out = encodeCsd(injected.text, decoded.hadBom)
       }
       if (transform) out = convertCsdBuffer(out, transform)
@@ -256,5 +373,5 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     }
   }
 
-  return { replacements }
+  return { replacements, additions: planAdditions }
 }

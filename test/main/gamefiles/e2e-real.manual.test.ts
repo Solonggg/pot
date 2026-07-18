@@ -15,7 +15,6 @@ import { join } from 'path'
 
 const GAME_PATH = 'F:\\Steam\\steamapps\\common\\Path of Exile 2'
 const REAL_PRICES = join(process.env.APPDATA ?? '', 'pot', 'prices-cache.json')
-const STAT_DESCRIPTIONS = 'data/statdescriptions/stat_descriptions.csd'
 const ENABLED = process.env.POT_E2E === '1' && existsSync(GAME_PATH) && existsSync(REAL_PRICES)
 
 /** 模拟 electron：userData 指向临时目录（隔离备份/缓存/设置），appPath 指向仓库根。 */
@@ -35,6 +34,7 @@ import { extract, list } from '@main/gamefiles/sidecar'
 import { backupRoot, indexPath, sha256File } from '@main/gamefiles/backup'
 import { readBackupMeta } from '@main/gamefiles/backup'
 import { L10N_PATHS } from '@main/l10n/plan'
+import { parseDat, readColumn } from '@main/l10n/datc64'
 
 /** Buffer 内查找 UTF-16LE 编码的子串。 */
 function containsUtf16(buf: Buffer, text: string): boolean {
@@ -91,11 +91,26 @@ describe.runIf(ENABLED)('T5 真实游戏端到端验收', () => {
       expect(containsUtf16(base, '卡兰德的魔镜')).toBe(true) // 蘭→兰 鏡→镜
       expect(containsUtf16(base, 'D]')).toBe(true) // 至少一个 Divine 计价后缀
 
-      // --- 断言 2：普通 tooltip 使用的 CSD 含 T1 金色 rgb 规则 ---
+      // --- 断言 2：BaseItemTypes → 新增分类 .it → 差异 CSD 可按路径 hash 读取 ---
+      const routeRef = readColumn(parseDat(base), { name: 'InheritsFrom', offset: 40 })
+        .find((value) => value.startsWith('Metadata/Items/Pot/Tier_'))
+      expect(routeRef).toBeDefined()
+      const routeItemPath = `${routeRef!.toLowerCase()}.it`
+      const routeDir = join(outDir, 'tier-route')
+      mkdirSync(routeDir, { recursive: true })
+      await extract(b2, routeDir, [routeItemPath])
+      const routeItemName = routeItemPath.slice(routeItemPath.lastIndexOf('/') + 1)
+      const routeItem = readFileSync(join(routeDir, routeItemName))
+      const routeItemText = routeItem.subarray(2).toString('utf16le')
+      const csdMatch = /stat_description_list\s*=\s*"Data\/StatDescriptions\/(pot\/[^\"]+)"/i
+        .exec(routeItemText)
+      expect(csdMatch).not.toBeNull()
+      const csdPath = `data/statdescriptions/${csdMatch![1]}`.toLowerCase()
       const csdDir = join(outDir, 'csd')
       mkdirSync(csdDir, { recursive: true })
-      await extract(b2, csdDir, [STAT_DESCRIPTIONS])
-      const csd = readFileSync(join(csdDir, 'stat_descriptions.csd'))
+      await extract(b2, csdDir, [csdPath])
+      const csdName = csdPath.slice(csdPath.lastIndexOf('/') + 1)
+      const csd = readFileSync(join(csdDir, csdName))
       expect(containsUtf16(csd, '<rgb(64,226,180)>')).toBe(true)
 
       // --- 断言 3：火球术目录粒子已置空（BOM+"0"）---

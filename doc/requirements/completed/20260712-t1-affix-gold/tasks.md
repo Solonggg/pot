@@ -1,37 +1,32 @@
-# T1 词缀金色修复实现计划
+# T1/T2 词缀游戏内标记实现记录
 
-> **给执行者：** 在当前会话内按 TDD 逐项执行；每轮先见到失败测试，再写最小实现。完成后先验证和评审，不直接提交 Git。
+## 当前客户端路由
 
-**目标：** 将 T1 高亮从不可见的 `Mods.Name` 改为普通 tooltip 实际使用的 CSD 数值属性行。
+- [x] 从 `BaseItemTypes.InheritsFrom` 确认具体基底共享抽象 `.it`，废弃按 Id 猜文件的方案。
+- [x] 加入 ItemClasses、ArmourTypes、BaseItemTypes tag 与 Mods SpawnWeight 解析。
+- [x] 按装备类型、护甲子型、原父模板和实际可出现词缀池生成稳定路由。
+- [x] 新增分类 `.it`，同时改写英文与繁中 BaseItemTypes 继承引用。
 
-**架构：** 从 Mods + Stats 推导 T1 stat 数值区间，再把具体条件规则注入 Traditional Chinese CSD。现有简中化作为注入后的第二阶段转换。
+## 判阶与渲染
 
-**技术栈：** TypeScript、Vitest、PoE2 datc64、UTF-16LE CSD DSL。
+- [x] 支持 T1/T2 独立开关与 `·`/`··` 小点。
+- [x] 复合词缀只标首 stat 行，多数值范围逐维判断。
+- [x] 不同阶重叠范围用 N 维矩形裁剪。
+- [x] 普通首饰生成 0～20 品质最终值规则，详情保留基础值规则。
+- [x] 用 include + description 覆盖生成差异 CSD，将真实计划从约 7.55 GB 降至约 27.36 MiB。
 
-### 任务 1：T1 stat 区间推导
+## Sidecar 与事务
 
-- [x] 扩展 Mods fixture，写入 Stat1..4 foreign row 与 StatValue interval。
-- [x] 写失败测试：相同 family 的不同 stat 梯度各自拥有 T1。
-- [x] 实现 Stats row id 映射、区间读取与按 stat 组合分组。
-- [x] 运行 `npx vitest run test/main/l10n/tier-gold.test.ts` 确认通过。
+- [x] PatchPlan、TS sidecar、应用合并与进度统计支持 additions。
+- [x] Rust loose/ggpk 写回支持新增 index 文件记录。
+- [x] Rust 测试验证新增文件可按路径读取，ggpk 恢复后与原容器字节一致。
+- [x] 发布版 `resources/bin/pot-bundle.exe` 已重建并与 release 产物哈希一致。
 
-### 任务 2：CSD 金色条件注入
+## 验收
 
-- [x] 写失败测试：火伤 T1 `43..68` 生成金色条件，T2 不匹配。
-- [x] 实现 description/语言规则解析、条件覆盖判断、规则复制和去重。
-- [x] 覆盖多 stat、既有范围规则、无繁中段和复杂分支跳过。
-- [x] 运行新增 CSD 测试确认通过。
-
-### 任务 3：接入 PatchPlan
-
-- [x] 写失败测试：只开 tierGold 时 plan 替换 CSD，不改 Mods Name。
-- [x] 修改提取清单，加入 Stats 与 tierGold 所需 CSD。
-- [x] 按“注入金色→可选繁转简”顺序生成 CSD 产物。
-- [x] 运行 `npx vitest run test/main/l10n` 确认通过。
-
-### 任务 4：真实数据只读验证与文档
-
-- [x] 用真实 Mods/Stats/CSD 只读生成计划，确认产生金色 CSD 规则且目标火伤描述命中。
-- [x] 运行相关 main/gamefiles 测试与 `npm run typecheck`。
-- [x] 更新 `doc/requirements/completed/20260705-localization-effects.md`，记录旧实现无效、修复结构与剩余游戏内截图验收。
-- [x] 检查 `git diff`，确保没有覆盖用户现有数据同步改动。
+- [x] TypeScript 类型检查通过。
+- [x] T1/T2、CSD、路由、计划与 gamefiles 相关测试通过。
+- [x] 当前客户端备份基线只读验收通过：裹手、胸甲、细杖、戒指火抗、闪电品质与继承闭环均有断言。
+- [x] 使用应用自身事务流程在本机 Steam 客户端重打成功，并从生效 index 反向提取分类 `.it`/CSD，确认新增路径与 `·`/`··` 规则可读。
+- [x] 真实计划大小设置 64 MiB 回归上限。
+- [ ] 最终游戏进程内视觉截图由实际应用后人工确认小点的字号与垂直居中观感。

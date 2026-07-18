@@ -82,6 +82,9 @@ fn sha256_hex(bytes: &[u8]) -> String {
 #[derive(Debug, Deserialize)]
 struct PatchPlan {
     replacements: Vec<Replacement>,
+    /// index 中原本不存在、随自建 bundle 新增的逻辑文件。
+    #[serde(default)]
+    additions: Vec<Replacement>,
     /// 自建 bundle 名（不含 .bundle.bin）；默认 "Pot"。
     #[serde(default = "default_bundle_name")]
     bundle_name: String,
@@ -276,8 +279,8 @@ fn cmd_extract(args: &[String]) -> Result<()> {
             }
             "--paths-file" => {
                 let f = args.get(i + 1).context("--paths-file 缺少参数")?;
-                let content = fs::read_to_string(f)
-                    .with_context(|| format!("读取 paths-file 失败：{f}"))?;
+                let content =
+                    fs::read_to_string(f).with_context(|| format!("读取 paths-file 失败：{f}"))?;
                 file_paths.extend(parse_paths_file_content(&content));
                 i += 2;
             }
@@ -317,8 +320,10 @@ fn cmd_extract(args: &[String]) -> Result<()> {
 
     let n = paths.len();
     // 逐输入下标解析 index 记录（找不到者 None）。
-    let resolved: Vec<Option<BundleFile>> =
-        paths.iter().map(|p| index.file_by_path(p).cloned()).collect();
+    let resolved: Vec<Option<BundleFile>> = paths
+        .iter()
+        .map(|p| index.file_by_path(p).cloned())
+        .collect();
 
     // 结果按输入下标收集，最终按下标还原顺序。
     let mut out_names: Vec<Option<String>> = vec![None; n];
@@ -456,6 +461,32 @@ fn collect_edits(
     (edits, failures)
 }
 
+/// 收集新增项：路径必须尚不存在，避免把调用方分类错误静默当成覆盖。
+fn collect_additions(
+    index: &BundleIndex,
+    additions: &[Replacement],
+) -> (Vec<(String, Vec<u8>)>, Vec<Failure>) {
+    let mut out = Vec::new();
+    let mut failures = Vec::new();
+    for r in additions {
+        if index.file_by_path(&r.path).is_some() {
+            failures.push(Failure {
+                path: r.path.clone(),
+                error: "新增路径已存在于 index".into(),
+            });
+            continue;
+        }
+        match fs::read(&r.src_file) {
+            Ok(data) => out.push((r.path.clone(), data)),
+            Err(e) => failures.push(Failure {
+                path: r.path.clone(),
+                error: format!("读取新增源文件 {} 失败：{e}", r.src_file),
+            }),
+        }
+    }
+    (out, failures)
+}
+
 /// apply <root> <planJson>：loose 现行为不动；ggpk 内存构建补丁后向容器尾部追加。
 fn cmd_apply(args: &[String]) -> Result<()> {
     let dir = args.first().context("缺少 root")?;
@@ -475,9 +506,11 @@ fn cmd_apply(args: &[String]) -> Result<()> {
 fn cmd_apply_loose(dir: &str, plan: &PatchPlan) -> Result<()> {
     let store = BundleStore::new(dir);
     let mut index = store.open_index()?;
-    let (edits, failures) = collect_edits(&index, &plan.replacements);
+    let (edits, mut failures) = collect_edits(&index, &plan.replacements);
+    let (additions, addition_failures) = collect_additions(&index, &plan.additions);
+    failures.extend(addition_failures);
 
-    if edits.is_empty() {
+    if edits.is_empty() && additions.is_empty() {
         print_json(&ApplyResult {
             ok: false,
             replaced: 0,
@@ -490,11 +523,11 @@ fn cmd_apply_loose(dir: &str, plan: &PatchPlan) -> Result<()> {
 
     // 自建 bundle 前缀：`{bundle_name}/`（走独立子目录，避免与外来 LibGGPK3/Tiny 混淆）。
     let prefix = format!("{}/", plan.bundle_name);
-    let bundle_file = bundle::apply_replacements(&store, &mut index, &prefix, &edits)?;
+    let bundle_file = bundle::apply_replacements(&store, &mut index, &prefix, &edits, &additions)?;
 
     print_json(&ApplyResult {
         ok: failures.is_empty(),
-        replaced: edits.len(),
+        replaced: edits.len() + additions.len(),
         bundle_file: bundle_file.to_string_lossy().into_owned(),
         failures,
         ggpk_meta: None,
@@ -514,9 +547,11 @@ fn cmd_apply_ggpk(dir: &str, plan: &PatchPlan) -> Result<()> {
 fn apply_ggpk(dir: &str, plan: &PatchPlan) -> Result<ApplyResult> {
     let store = GgpkStore::open(Path::new(dir))?;
     let mut index = BundleIndex::parse(decompress_bundle(&store.read_index_bytes()?)?)?;
-    let (edits, failures) = collect_edits(&index, &plan.replacements);
+    let (edits, mut failures) = collect_edits(&index, &plan.replacements);
+    let (additions, addition_failures) = collect_additions(&index, &plan.additions);
+    failures.extend(addition_failures);
 
-    if edits.is_empty() {
+    if edits.is_empty() && additions.is_empty() {
         return Ok(ApplyResult {
             ok: false,
             replaced: 0,
@@ -529,7 +564,8 @@ fn apply_ggpk(dir: &str, plan: &PatchPlan) -> Result<ApplyResult> {
     // ggpk 自建包必须扁平：index 中 bundle 记录名为 `Pot`、容器内文件 `Pot.bundle.bin`。
     let custom_index = index.insert_bundle_record(plan.bundle_name.clone())?;
     let custom_name = index.bundle_name(custom_index)?.to_string();
-    let (custom_bundle, patched_index) = index.build_replacement_bytes(custom_index, &edits)?;
+    let (custom_bundle, patched_index) =
+        index.build_patch_bytes(custom_index, &edits, &additions)?;
 
     let patch = store.prepare_patch(&custom_name, &custom_bundle, &patched_index)?;
     let meta = patch.backup;
@@ -537,7 +573,7 @@ fn apply_ggpk(dir: &str, plan: &PatchPlan) -> Result<ApplyResult> {
 
     Ok(ApplyResult {
         ok: failures.is_empty(),
-        replaced: edits.len(),
+        replaced: edits.len() + additions.len(),
         bundle_file: format!("{dir}::Bundles2/{custom_name}.bundle.bin"),
         failures,
         ggpk_meta: Some(meta),
@@ -638,9 +674,8 @@ fn cmd_heal_ggpk(args: &[String]) -> Result<()> {
 
 /// 把结构体序列化为 JSON 并写 stdout（UTF-8 无 BOM，末尾换行）。
 fn print_json<T: Serialize>(value: &T) {
-    let json = serde_json::to_string(value).unwrap_or_else(|e| {
-        format!("{{\"ok\":false,\"error\":\"JSON 序列化失败：{e}\"}}")
-    });
+    let json = serde_json::to_string(value)
+        .unwrap_or_else(|e| format!("{{\"ok\":false,\"error\":\"JSON 序列化失败：{e}\"}}"));
     let stdout = std::io::stdout();
     let mut lock = stdout.lock();
     let _ = lock.write_all(json.as_bytes());
@@ -676,16 +711,61 @@ mod tests {
         out.extend_from_slice(b"Base");
         out.write_u32::<LittleEndian>(base_size).unwrap(); // Base 未压缩大小
         out.write_u32::<LittleEndian>(1).unwrap(); // file_count
-        out.write_u64::<LittleEndian>(fnv1a_bundle_hash(file_path)).unwrap();
+        out.write_u64::<LittleEndian>(fnv1a_bundle_hash(file_path))
+            .unwrap();
         out.write_u32::<LittleEndian>(0).unwrap(); // bundle_index
         out.write_u32::<LittleEndian>(0).unwrap(); // offset
         out.write_u32::<LittleEndian>(file_size).unwrap(); // size
         out.write_u32::<LittleEndian>(1).unwrap(); // directory_count
-        out.write_u64::<LittleEndian>(0x07E4_7507_B4A9_2E53).unwrap(); // Fnv1A 标志
+        out.write_u64::<LittleEndian>(0x07E4_7507_B4A9_2E53)
+            .unwrap(); // Fnv1A 标志
         out.write_u32::<LittleEndian>(0).unwrap(); // offset
         out.write_u32::<LittleEndian>(0).unwrap(); // size
         out.write_u32::<LittleEndian>(0).unwrap(); // recursive_size
         out
+    }
+
+    #[test]
+    fn loose_apply_replaces_and_adds_hash_addressable_files() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let file_path = "data/foo.txt";
+        let addition_path = "metadata/items/pot/tier_test.it";
+        let orig = b"ORIGINAL-FILE-CONTENT";
+        let replacement = b"REPLACED".to_vec();
+        let addition = b"TIER-ROUTE".to_vec();
+        std::fs::write(
+            root.join("Base.bundle.bin"),
+            bundle::pack_uncompressed_bundle(orig).unwrap(),
+        )
+        .unwrap();
+        std::fs::write(
+            root.join("_.index.bin"),
+            bundle::pack_uncompressed_bundle(&build_index_uncompressed(
+                file_path,
+                orig.len() as u32,
+                orig.len() as u32,
+            ))
+            .unwrap(),
+        )
+        .unwrap();
+
+        let store = BundleStore::new(root);
+        let mut index = store.open_index().unwrap();
+        let original_file = index.file_by_path(file_path).cloned().unwrap();
+        let custom = bundle::apply_replacements(
+            &store,
+            &mut index,
+            "Pot/",
+            &[(original_file, replacement.clone())],
+            &[(addition_path.to_string(), addition.clone())],
+        )
+        .unwrap();
+        assert!(custom.ends_with("Pot/0.bundle.bin"));
+
+        let patched = store.open_index().unwrap();
+        assert_eq!(store.read_file(&patched, file_path).unwrap(), replacement);
+        assert_eq!(store.read_file(&patched, addition_path).unwrap(), addition);
     }
 
     #[test]
@@ -717,6 +797,10 @@ mod tests {
         let src_file = temp.path().join("new.txt");
         let new_content = b"NEW-REPLACED-CONTENT-1234";
         std::fs::write(&src_file, new_content).unwrap();
+        let addition_path = "metadata/items/pot/tier_test.it";
+        let addition_file = temp.path().join("tier_test.it");
+        let addition_content = b"VERSION-3-TIER-ROUTE";
+        std::fs::write(&addition_file, addition_content).unwrap();
 
         // apply（ggpk 模式）。
         let plan = PatchPlan {
@@ -724,20 +808,36 @@ mod tests {
                 path: file_path.to_string(),
                 src_file: src_file.to_string_lossy().to_string(),
             }],
+            additions: vec![Replacement {
+                path: addition_path.to_string(),
+                src_file: addition_file.to_string_lossy().to_string(),
+            }],
             bundle_name: "Pot".to_string(),
         };
         let result = apply_ggpk(&root, &plan).unwrap();
         assert!(result.ok);
-        assert_eq!(result.replaced, 1);
+        assert_eq!(result.replaced, 2);
         let meta = result.ggpk_meta.expect("ggpk 模式应带 ggpk_meta");
 
         // 验证替换生效：重开容器 → foo.txt 指向 Pot → 读回 = 新内容。
         let src = Source::open(&root).unwrap();
         let index = src.open_index().unwrap();
-        let file = index.file_by_path(file_path).cloned().expect("foo.txt 应存在");
+        let file = index
+            .file_by_path(file_path)
+            .cloned()
+            .expect("foo.txt 应存在");
+        let added = index
+            .file_by_path(addition_path)
+            .cloned()
+            .expect("新增的分类模板应能按路径哈希读取");
         assert_eq!(file.bundle_name, "Pot");
+        assert_eq!(added.bundle_name, "Pot");
         let pot_bundle = src.read_bundle("Pot").unwrap();
         assert_eq!(bundle::slice_file(&pot_bundle, &file).unwrap(), new_content);
+        assert_eq!(
+            bundle::slice_file(&pot_bundle, &added).unwrap(),
+            addition_content
+        );
         // 容器已变长（追加了补丁）。
         assert!(std::fs::metadata(&content).unwrap().len() > original_bytes.len() as u64);
         // Windows 下 mmap 映射未释放时禁止截断文件（error 1224）；生产环境各命令独立进程天然隔离，
@@ -783,6 +883,7 @@ mod tests {
                 path: file_path.to_string(),
                 src_file: src_file.to_string_lossy().to_string(),
             }],
+            additions: vec![],
             bundle_name: "Pot".to_string(),
         };
         let result = apply_ggpk(&root, &plan).unwrap();
@@ -790,8 +891,7 @@ mod tests {
         // 关键：丢弃 apply 返回的 ggpk_meta，仅凭容器自身结构自愈（模拟备份记录失联）。
         drop(result);
 
-        let outcome =
-            crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
+        let outcome = crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
         if let crate::ggpk::HealOutcome::NotHealed(ref r) = outcome {
             panic!("期望 Healed，实得 NotHealed：{r}");
         }
@@ -800,8 +900,7 @@ mod tests {
         assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
 
         // 再次 heal：补丁已消失 → NoPatch，文件不变。
-        let again =
-            crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
+        let again = crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
         assert!(matches!(again, crate::ggpk::HealOutcome::NoPatch));
         assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
     }
@@ -824,8 +923,7 @@ mod tests {
         let original_bytes = std::fs::read(&content).unwrap();
         let root = content.to_string_lossy().to_string();
 
-        let outcome =
-            crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
+        let outcome = crate::ggpk::heal_self_patch(std::path::Path::new(&root), "Pot").unwrap();
         assert!(matches!(outcome, crate::ggpk::HealOutcome::NoPatch));
         assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
     }

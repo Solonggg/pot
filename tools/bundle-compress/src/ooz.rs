@@ -27,14 +27,8 @@ pub const COMPRESS_LEVEL: c_int = 1;
 pub fn decompress(src: &[u8], dst_size: usize) -> Result<Vec<u8>> {
     // 预留 64 字节 overrun 余量，ooz 解码可能越界写少量字节。
     let mut out = vec![0u8; dst_size + 64];
-    let wrote = unsafe {
-        Ooz_Decompress(
-            src.as_ptr(),
-            src.len() as u32,
-            out.as_mut_ptr(),
-            dst_size,
-        )
-    };
+    let wrote =
+        unsafe { Ooz_Decompress(src.as_ptr(), src.len() as u32, out.as_mut_ptr(), dst_size) };
     if wrote < 0 {
         bail!("ooz 解压失败，返回码 {wrote}");
     }

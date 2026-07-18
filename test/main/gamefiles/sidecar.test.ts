@@ -115,7 +115,8 @@ describe('sidecar JSON 协议解析', () => {
     const planJson = JSON.parse(written[written.length - 1][1] as string)
     expect(planJson).toEqual({
       bundle_name: 'Pot',
-      replacements: [{ path: 'data/x.datc64', src_file: 'C:/src/x' }]
+      replacements: [{ path: 'data/x.datc64', src_file: 'C:/src/x' }],
+      additions: []
     })
   })
 

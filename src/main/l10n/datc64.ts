@@ -151,6 +151,20 @@ export function readForeignRowArray(t: DatTable, row: number, colOffset: number)
   return ids
 }
 
+/** 读取 i32 数组列。数组头同 foreignrow 数组：[u64 count][u64 varOffset]。 */
+export function readInt32Array(t: DatTable, row: number, colOffset: number): number[] {
+  const cnt = readCellOffset(t, row, colOffset)
+  const varOff = readCellOffset(t, row, colOffset + 8)
+  const base = t.varBase + varOff
+  const out: number[] = []
+  for (let k = 0; k < cnt; k++) {
+    const at = base + k * 4
+    if (at + 4 > t.buffer.length) break
+    out.push(t.buffer.readInt32LE(at))
+  }
+  return out
+}
+
 /** 单条替换：把 (row, col) 单元格的字符串改为 newValue。 */
 export interface CellEdit {
   row: number

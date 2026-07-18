@@ -6,6 +6,8 @@
 
 状态：T1 引擎已交付（2026-07-05，探针 P0 通过）；T2-T5 进行中
 
+> **2026-07-19 T1/T2 分类路由修正**：全局 CSD 区间会被裹手专属词缀、单双手变体和首饰品质污染。现按当前客户端 BaseItemTypes tag + Mods SpawnWeight 构建具体基底词缀池，通过改写 `BaseItemTypes.InheritsFrom` 路由到新增分类 `.it`/差异 CSD；护甲区分属性子型，复合词缀逐维判断且只标一行，普通首饰按品质最终值保守消歧。标记改为 T1 `·`、T2 `··`，不使用剪贴板、OCR 或 overlay。完整设计见 [T1/T2 词缀游戏内标记设计](20260712-t1-affix-gold/design.md)。
+
 > **2026-07-12 T1 金色修正**：旧实现把颜色标记写入 `Mods.datc64.Name`，补丁字节虽成功写回，但普通物品 tooltip 的数值属性行由 `data/statdescriptions/*.csd` 渲染，游戏内无可见效果。现改为从英文 Mods + Stats 按独立 stat 组合推导多阶梯度 T1 及 Min/Max 区间，再向 Traditional Chinese CSD 注入更具体的金色数值条件规则；只读真实客户端验证已通过，游戏内重新应用后的截图验收仍待执行。
 
 > **T1 实施修正**（实测结论，覆盖下文原设计）：

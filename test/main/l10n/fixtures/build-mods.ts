@@ -7,7 +7,7 @@ import { MODS_COLS } from '../../../../src/main/l10n/tier-gold'
 
 const BOUNDARY = Buffer.from([0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb])
 /** 行宽覆盖 Stat1..4、Families 与 Stat1Value..4Value。 */
-const ROW_LEN = 190
+const ROW_LEN = 677
 const STAT_OFFSETS = [30, 46, 62, 78] as const
 const STAT_VALUE_OFFSETS = [126, 134, 142, 150] as const
 
@@ -27,6 +27,8 @@ export interface ModRow {
   gen: number
   families: number[]
   stats?: ModStatRow[]
+  /** Mods.SpawnWeight_Tags / SpawnWeight_Values 平行数组。 */
+  spawnWeights?: { tag: number; weight: number }[]
 }
 
 export function buildModsFixture(rows: ModRow[]): Buffer {
@@ -84,6 +86,23 @@ export function buildModsFixture(rows: ModRow[]): Buffer {
     cursor += famChunk.length
     writeU64(fixed, rowBase + MODS_COLS.families, row.families.length) // count
     writeU64(fixed, rowBase + MODS_COLS.families + 8, famOff) // varOffset
+
+    const spawn = row.spawnWeights ?? []
+    const tagChunk = Buffer.alloc(spawn.length * 16)
+    spawn.forEach((entry, i) => writeU64(tagChunk, i * 16, entry.tag))
+    const tagOff = cursor
+    varChunks.push(tagChunk)
+    cursor += tagChunk.length
+    writeU64(fixed, rowBase + MODS_COLS.spawnWeightTags, spawn.length)
+    writeU64(fixed, rowBase + MODS_COLS.spawnWeightTags + 8, tagOff)
+
+    const weightChunk = Buffer.alloc(spawn.length * 4)
+    spawn.forEach((entry, i) => weightChunk.writeInt32LE(entry.weight, i * 4))
+    const weightOff = cursor
+    varChunks.push(weightChunk)
+    cursor += weightChunk.length
+    writeU64(fixed, rowBase + MODS_COLS.spawnWeightValues, spawn.length)
+    writeU64(fixed, rowBase + MODS_COLS.spawnWeightValues + 8, weightOff)
   }
 
   return Buffer.concat([fixed, BOUNDARY, ...varChunks])

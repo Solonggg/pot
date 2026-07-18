@@ -92,12 +92,20 @@ export interface ApplyDeps {
   workDir?: string
 }
 
-/** 合并两个 plan 的 replacements（同路径去重，后者覆盖前者——本流程无重叠，仅防御）。 */
+/** 合并两个 plan 的替换与新增文件（同路径后者覆盖；新增与替换同路径视为新增）。 */
 export function mergePlans(a: PatchPlan, b: PatchPlan, bundleName = 'Pot'): PatchPlan {
   const byPath = new Map<string, Replacement>()
   for (const r of a.replacements) byPath.set(r.path, r)
   for (const r of b.replacements) byPath.set(r.path, r)
-  return { replacements: [...byPath.values()], bundleName }
+  const additions = new Map<string, Replacement>()
+  for (const r of a.additions ?? []) additions.set(r.path, r)
+  for (const r of b.additions ?? []) additions.set(r.path, r)
+  for (const path of additions.keys()) byPath.delete(path)
+  return { replacements: [...byPath.values()], additions: [...additions.values()], bundleName }
+}
+
+function planEntries(plan: PatchPlan): Replacement[] {
+  return [...plan.replacements, ...(plan.additions ?? [])]
 }
 
 /** 汉化开关是否有任一启用。 */
@@ -199,7 +207,8 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
       : { replacements: [] as Replacement[] }
 
     const merged = mergePlans(l10nPlan, fxPlan)
-    if (merged.replacements.length === 0) {
+    const entries = planEntries(merged)
+    if (entries.length === 0) {
       // 开关虽开但无实际改动（如全繁中已是简体 / 无命中文件）——按空处理，仍视为成功但不写回、不触碰游戏文件。
       deps.persistApplied(eff)
       return { ok: true, replaced: 0 }
@@ -208,14 +217,14 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
     // === 写回短窗口（秒级，此前从未改动游戏文件） ===
     // 先还原到基线，令现行 index 回到干净基线，再在其上一次性写回全量 plan（避免叠加漂移）。
     await deps.restoreToBaseline()
-    deps.onProgress({ stage: 'pack', done: 0, total: merged.replacements.length })
+    deps.onProgress({ stage: 'pack', done: 0, total: entries.length })
     // 备份必须在写回前完成（此刻 index 已是基线）。
-    await deps.createBackup(merged.replacements.map((r) => r.path), merged.bundleName ?? 'Pot')
-    deps.onProgress({ stage: 'write', done: 0, total: merged.replacements.length })
+    await deps.createBackup(entries.map((r) => r.path), merged.bundleName ?? 'Pot')
+    deps.onProgress({ stage: 'write', done: 0, total: entries.length })
     const replaced = await deps.writePlan(merged)
     // 写回后回填「应用后」hash，供后续自补丁识别。
     await deps.stampPatched()
-    deps.onProgress({ stage: 'write', done: merged.replacements.length, total: merged.replacements.length })
+    deps.onProgress({ stage: 'write', done: entries.length, total: entries.length })
 
     deps.persistApplied(eff)
     return { ok: true, replaced }

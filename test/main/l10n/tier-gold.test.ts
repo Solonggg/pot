@@ -108,6 +108,7 @@ describe('deriveTierStatRanges', () => {
       { id: 'StunAvoidance4', name: 'of Relentlessness', level: 1, domain: 1, gen: 2, families: [5], stats: [{ id: 100, min: 20, max: 22 }] }
     ])
     expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'stun_avoid']]))).toEqual([
+      { row: 0, tier: 3, statIds: ['stun_avoid'], ranges: [{ min: 11, max: 13 }] },
       { row: 1, tier: 2, statIds: ['stun_avoid'], ranges: [{ min: 14, max: 16 }] },
       { row: 2, tier: 1, statIds: ['stun_avoid'], ranges: [{ min: 20, max: 22 }] }
     ])
@@ -140,7 +141,7 @@ describe('deriveTierStatRanges', () => {
     ])
   })
 
-  it('单阶家族区间盖住其他家族低阶 roll 时不标（污染防护）', () => {
+  it('全部阶与单阶家族都返回，重叠由具体装备 CSD 注入阶段精确裁剪', () => {
     const buf = buildModsFixture([
       // 掉落梯度：T2 8..11 / T1 20..23
       { id: 'ChaosResist2', name: 'of Banishment', level: 30, domain: 1, gen: 2, families: [3], stats: [{ id: 100, min: 8, max: 11 }] },
@@ -150,23 +151,34 @@ describe('deriveTierStatRanges', () => {
     ])
     expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'base_chaos_damage_resistance_%']]))).toEqual([
       { row: 0, tier: 2, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 8, max: 11 }] },
-      { row: 1, tier: 1, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 20, max: 23 }] }
+      { row: 1, tier: 1, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 20, max: 23 }] },
+      { row: 2, tier: 1, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 3, max: 41 }] }
     ])
+  })
+
+  it('传入具体基底 tags 后按 SpawnWeight 首个命中项排阶', () => {
+    const buf = buildModsFixture([
+      { id: 'Pool1', name: 'High', level: 80, domain: 1, gen: 1, families: [1], stats: [{ id: 100, min: 90, max: 100 }], spawnWeights: [{ tag: 10, weight: 0 }, { tag: 20, weight: 100 }] },
+      { id: 'Pool2', name: 'Mid', level: 60, domain: 1, gen: 1, families: [1], stats: [{ id: 100, min: 80, max: 89 }], spawnWeights: [{ tag: 10, weight: 100 }, { tag: 20, weight: 100 }] },
+      { id: 'Pool3', name: 'Low', level: 40, domain: 1, gen: 1, families: [1], stats: [{ id: 100, min: 70, max: 79 }], spawnWeights: [{ tag: 10, weight: 100 }, { tag: 20, weight: 100 }] }
+    ])
+    const ranges = deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'defence']]), new Set([10]))
+    expect(ranges.map((r) => [r.row, r.tier])).toEqual([[1, 1], [2, 2]])
   })
 })
 
 describe('wrapGold', () => {
   const { r, g, b } = GOLD_RGB
   const TAG = `<rgb(${r},${g},${b})>`
-  /** 行首青色圆点记号：<rgb(...)>{{●}} 原文（正文体外原样，保持引擎来源色）。 */
-  const HEAD = `${TAG}{{●}} `
+  /** 行首青色小点记号：<rgb(...)>{{·}} 原文（正文体外原样，保持引擎来源色）。 */
+  const HEAD = `${TAG}{{·}} `
   const marked = (text: string): string => `${HEAD}${text}`
 
   it('纯文本行首加记号', () => {
     expect(wrapGold('魔镜', true)).toBe(marked('魔镜'))
   })
   it('降级纯文本记号', () => {
-    expect(wrapGold('魔镜', false)).toBe('●魔镜')
+    expect(wrapGold('魔镜', false)).toBe('·魔镜')
   })
   it('含占位符正文原样跟在体外：附加{0}至{1}物理傷害', () => {
     expect(wrapGold('附加{0}至{1}物理傷害', true)).toBe(marked('附加{0}至{1}物理傷害'))
@@ -211,7 +223,9 @@ describe('MODS_COLS 常量', () => {
       generationType: 106,
       families: 110,
       stats: [30, 46, 62, 78],
-      statValues: [126, 134, 142, 150]
+      statValues: [126, 134, 142, 150],
+      spawnWeightTags: 158,
+      spawnWeightValues: 661
     })
   })
 })

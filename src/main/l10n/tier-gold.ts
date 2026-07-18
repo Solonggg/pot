@@ -1,5 +1,5 @@
 /**
- * T1 词缀金色标记推导。
+ * T1/T2 词缀游戏内标记推导。
  *
  * 从英文 Mods 表按 Domain + GenerationType + Families + 有序 stat id 组合 + Id 词干建立真实梯度，
  * 取每个梯度的最高阶行（Level 最高，同 Level 按数值幅度最高）作为 T1，
@@ -16,12 +16,12 @@
  * Malicious 等）也视为 T1，但仅当其区间不与任何其他家族的非 T1 行区间相交
  * （防宽区间特殊词缀把别家低阶 roll 染青，如 of the Soul 混沌抗 3..41 盖住整条抗性梯度）。
  *
- * T1 标记（csd 描述行语法，见下）：在 T1 行**行首前置**青色圆点记号
- * `<rgb(R,G,B)>{{●}} `（双花括号体只包住 "●"，正文不动）。
+ * T1/T2 标记（csd 描述行语法，见下）：在目标行**行首前置**青色小圆点记号
+ * `<rgb(R,G,B)>{{·}} `（T2 为 `{{··}}`；双花括号体只包住记号，正文不动）。
  * 2026-07-18 用户反馈整行包色会覆盖游戏引擎按词缀来源给的行色（工艺 #b4b4ff、
  * 亵渎紫等）——CSD 规则无法区分词缀来源，同描述行各来源共用，故正文必须保持
- * 引擎原色，T1 辨识靠行首记号（方案 A + ● 字形，用户确认）。
- * ● 取自 Big5/GBK 常用集，游戏繁中字体必然收录，无缺字风险。
+ * 引擎原色，辨识靠行首记号。字形从 ● 改为小号居中点 ·（U+00B7，用户反馈 ● 过大）；
+ * 取自 Big5/GBK 常用集，游戏繁中字体收录，无缺字风险。
  *
  * 两条汉化管线的 markup 花括号语法不同，务必区分（已用备份基线原生数据取证）：
  *   - mods.datc64 的 Name 列 = 纯显示文本，**不过格式化器**，用**单花括号**
@@ -35,7 +35,7 @@
  *   （更早的整行包裹实现 `<rgb(...)>{{整句}}` 语法正确但覆盖来源色，已按方案 A 改为
  *    行首记号；再早的按 `{0}` 切段单花括号染色会触发 STRING FORMAT ERROR，均废弃。）
  *
- * 降级（探针 P1 若无样本）：markGold=false 时改用纯文本前缀 "●"，见 wrapGold。
+ * 降级（探针 P1 若无样本）：markGold=false 时改用纯文本前缀 "·"，见 wrapGold。
  *
  * author: wangjie
  */
@@ -44,6 +44,7 @@ import {
   readColumn,
   readForeignRowArray,
   readForeignRowId,
+  readInt32Array,
   readInt32,
   readUint32
 } from './datc64'
@@ -61,7 +62,10 @@ export const MODS_COLS = {
   /** Stat1..4（foreignrow scalar）行内偏移。 */
   stats: [30, 46, 62, 78],
   /** Stat1Value..4Value（i32 interval：min/max）行内偏移。 */
-  statValues: [126, 134, 142, 150]
+  statValues: [126, 134, 142, 150],
+  /** 出现权重标签与权重值（平行数组；首个命中装备 tag 的值决定能否出现）。 */
+  spawnWeightTags: 158,
+  spawnWeightValues: 661
 } as const
 
 /**
@@ -81,18 +85,19 @@ export const GOLD_RGB = { r: 64, g: 226, b: 180 } as const
 const GOLD_OPEN = `<rgb(${GOLD_RGB.r},${GOLD_RGB.g},${GOLD_RGB.b})>`
 
 /**
- * 给 csd 描述行文本加阶级行首记号：T1 = ●，T2 = ●●。
+ * 给 csd 描述行文本加阶级行首记号：T1 = ·，T2 = ··。
  *
- * 产出 `<rgb(64,226,180)>{{●}} 原文`（T2 为 `{{●●}}`）：双花括号体只含记号（青色），
+ * 产出 `<rgb(64,226,180)>{{·}} 原文`（T2 为 `{{··}}`）：双花括号体只含记号（青色），
  * 正文跟在体外、一字不动 → 正文颜色仍由游戏引擎按词缀来源决定（普通蓝 / 工艺
  * #b4b4ff / 亵渎紫），不被覆盖。占位符 `{0}`/`{1}` 在体外原样保留，格式化器照常展开。
  * 行首 markup 与原生样本形态一致（`<enchanted>{{...` 等 1778 行均为行首开体）。
+ * 记号用小号居中点 ·（U+00B7）：用户反馈 ● 过大且观感压正文。
  *
  * 不整行包裹：整句 `<rgb(...)>{{原文}}` 会把工艺/亵渎等来源色整行染青（用户实测反馈），
  * 已废弃；更早的按占位符切段单花括号染色会触发 STRING FORMAT ERROR，同废弃。
  */
-export function wrapGold(text: string, markGold: boolean, tier: 1 | 2 = 1): string {
-  const dots = '●'.repeat(tier)
+export function wrapGold(text: string, markGold: boolean, tier: number = 1): string {
+  const dots = '·'.repeat(tier)
   if (!markGold) return `${dots}${text}` // 降级：纯文本记号
   return `${GOLD_OPEN}{{${dots}}} ${text}` // 青色行首记号，正文保持引擎来源色
 }
@@ -116,22 +121,31 @@ function idStem(id: string): string {
 }
 
 /**
- * 特殊来源词干黑名单：精华（Essence*，自身 1..7 成梯）与魂灵之影（SoulInfluence）专属词缀
- * 不参与 T1 标色——它们的"T1 区间"普遍压在掉落梯度 T1/T2 之上，注入会把掉落 T2 roll
- * 误染成 T1（真实数据实证：FireResistanceEssence7 区间覆盖 of Magma 36..40）。
+ * 特殊来源词干黑名单：以下词缀系整体排除（既不作候选，也不进排他冲突索引）：
+ *   - 精华（Essence*，自身 1..7 成梯）与魂灵之影（SoulInfluence）：其区间普遍压在
+ *     掉落梯度 T1/T2 之上（FireResistanceEssence7 覆盖 of Magma 36..40）；
+ * 裹手不再排除：新的装备 tag 路由会把 HandWraps 专属池与普通手套分开推导。
  */
 const SPECIAL_STEM = /essence|soulinfluence/i
 
 export interface TierStatRange {
   row: number
-  /** 1=最高阶（记号 ●），2=次高阶（记号 ●●）。 */
-  tier: 1 | 2
+  /** 梯度内阶序（1=最高阶）。标记只作用于 1/2（记号 · / ··），更低阶行仅参与排他判定。 */
+  tier: number
   statIds: string[]
   ranges: { min: number; max: number }[]
 }
 
 /** 兼容别名（旧名）。 */
 export type T1StatRange = TierStatRange
+
+export interface TierSourceRow extends Omit<TierStatRange, 'tier'> {
+  level: number
+  magnitude: number
+  groupKey: string
+  spawnWeightTags: number[]
+  spawnWeightValues: number[]
+}
 
 /** 阶内排序用数值幅度：各 stat 区间绝对值的最大者（负值词缀越负越高阶，取 abs）。 */
 function magnitudeOf(ranges: { min: number; max: number }[]): number {
@@ -140,30 +154,26 @@ function magnitudeOf(ranges: { min: number; max: number }[]): number {
   return m
 }
 
-/**
- * 从英文 Mods 表推导 T1/T2 的 stat id 与取值区间。
- * 梯度键显式包含有序 stat 组合与 Id 词干，避免同 family 内不同属性梯度互相吞并、
- * 特殊来源（精华等）劫持 maxLevel、以及单双手变体互相顶替。
- * 阶序 = 按 (Level, 数值幅度) 降序的去重名次：第 1 名 T1、第 2 名 T2；同名次并列取全部。
- * 单阶家族只有 T1；多阶梯度 T1/T2 都产出。
- */
-export function deriveTierStatRanges(
+/** 首个命中的 BaseItemTypes tag 决定出现权重；无命中即该基底不能出现此词缀。 */
+export function canSpawnOn(row: TierSourceRow, baseTagRows: ReadonlySet<number>): boolean {
+  const count = Math.min(row.spawnWeightTags.length, row.spawnWeightValues.length)
+  for (let i = 0; i < count; i++) {
+    if (baseTagRows.has(row.spawnWeightTags[i])) return row.spawnWeightValues[i] > 0
+  }
+  return false
+}
+
+export function parseTierSourceRows(
   en: DatTable,
   nameCol: StringColumn,
   statIdByRow: ReadonlyMap<number, string>
-): TierStatRange[] {
+): TierSourceRow[] {
   const names = readColumn(en, nameCol)
   const ids = readColumn(en, { name: 'Id', offset: 0 })
-  interface Row extends Omit<TierStatRange, 'tier'> {
-    level: number
-    magnitude: number
-  }
-  const groups = new Map<string, Row[]>()
+  const out: TierSourceRow[] = []
 
   for (let row = 0; row < en.rowCount; row++) {
-    // 占位名 'TBD' 是未定稿数据，不参与梯度。
     if (!names[row] || names[row] === 'TBD') continue
-    // 域过滤前置：非装备域（怪物/药剂/异界等）的区间会污染共享的 csd 描述行判定。
     const domain = readUint32(en, row, MODS_COLS.domain)
     const gen = readUint32(en, row, MODS_COLS.generationType)
     if (!ITEM_DOMAINS.has(domain) || !ITEM_GENS.has(gen)) continue
@@ -190,63 +200,62 @@ export function deriveTierStatRanges(
     if (SPECIAL_STEM.test(stem)) continue
     const families = readForeignRowArray(en, row, MODS_COLS.families)
     const level = readInt32(en, row, MODS_COLS.level)
-    const key = `${domain}|${gen}|${[...families].sort((a, b) => a - b).join(',')}|${statIds.join(',')}|${stem}`
-    const list = groups.get(key) ?? []
-    list.push({ row, statIds, ranges, level, magnitude: magnitudeOf(ranges) })
-    groups.set(key, list)
-  }
-
-  // 按 (Level, 幅度) 降序做去重名次分层：ranked[0]=T1 行、ranked[1]=T2 行（同名次并列同层）。
-  const rankTiers = (rows: Row[]): Row[][] => {
-    const sorted = [...rows].sort((a, b) => b.level - a.level || b.magnitude - a.magnitude)
-    const tiers: Row[][] = []
-    for (const r of sorted) {
-      const last = tiers[tiers.length - 1]
-      if (last && last[0].level === r.level && last[0].magnitude === r.magnitude) last.push(r)
-      else tiers.push([r])
-    }
-    return tiers
-  }
-  const groupTiers = new Map<string, Row[][]>()
-  for (const [key, rows] of groups) groupTiers.set(key, rankTiers(rows))
-
-  // 污染索引：全部「非 T1 行」的 stat → 归一化区间列表（含 T2 行——对单阶候选保持
-  // 与仅标 T1 时相同的保守口径）。供单阶候选检查：其区间若与任何其他家族的低阶
-  // roll 区间相交，注入会把对方低阶染上记号。
-  const nonT1ByStat = new Map<string, { min: number; max: number }[]>()
-  for (const [key, rows] of groups) {
-    const t1 = new Set(groupTiers.get(key)![0])
-    for (const r of rows) {
-      if (t1.has(r)) continue
-      for (let i = 0; i < r.statIds.length; i++) {
-        const list = nonT1ByStat.get(r.statIds[i]) ?? []
-        const g = r.ranges[i]
-        list.push({ min: Math.min(g.min, g.max), max: Math.max(g.min, g.max) })
-        nonT1ByStat.set(r.statIds[i], list)
-      }
-    }
-  }
-
-  const out: TierStatRange[] = []
-  for (const [key, rows] of groups) {
-    const tiers = groupTiers.get(key)!
-    if (rows.length >= 2) {
-      // 多阶梯度：T1/T2 直接采纳（跨部位同 stat 区间重叠是既有的 CSD 粒度非目标）。
-      for (const r of tiers[0]) out.push({ row: r.row, tier: 1, statIds: r.statIds, ranges: r.ranges })
-      for (const r of tiers[1] ?? []) out.push({ row: r.row, tier: 2, statIds: r.statIds, ranges: r.ranges })
-      continue
-    }
-    // 单阶家族（游戏详情页同样显示阶层 1，应标色——深渊亵渎/星耀等大多在此），
-    // 但仅当区间与任何其他家族的非 T1 行不相交，避免宽区间一次性特殊词缀
-    // （如 of the Soul 混沌抗 3..41）把别家整条梯度染上记号。单阶无 T2。
-    const r = tiers[0][0]
-    const polluted = r.statIds.some((sid, i) => {
-      const g = r.ranges[i]
-      const lo = Math.min(g.min, g.max)
-      const hi = Math.max(g.min, g.max)
-      return (nonT1ByStat.get(sid) ?? []).some((o) => lo <= o.max && o.min <= hi)
+    out.push({
+      row,
+      statIds,
+      ranges,
+      level,
+      magnitude: magnitudeOf(ranges),
+      groupKey: `${domain}|${gen}|${[...families].sort((a, b) => a - b).join(',')}|${statIds.join(',')}|${stem}`,
+      spawnWeightTags: readForeignRowArray(en, row, MODS_COLS.spawnWeightTags),
+      spawnWeightValues: readInt32Array(en, row, MODS_COLS.spawnWeightValues)
     })
-    if (!polluted) out.push({ row: r.row, tier: 1, statIds: r.statIds, ranges: r.ranges })
+  }
+  return out
+}
+
+/**
+ * 从英文 Mods 表推导全部梯度行的阶序与取值区间（供注入侧标记 + 全局排他判定）。
+ * 梯度键显式包含有序 stat 组合与 Id 词干，避免同 family 内不同属性梯度互相吞并、
+ * 特殊来源（精华等）劫持 maxLevel、以及单双手变体互相顶替。
+ * 阶序 = 梯度内按 (Level, 数值幅度) 降序的去重名次（1=最高阶，同名次并列同阶）。
+ * 返回**全部**行（含 tier 3+）：低阶行不标记，但注入侧需要它们做跨梯度排他裁剪
+ * （数值区间被不同阶行覆盖的部分不标，宁缺勿错——修复"单手 T1 区间盖住双手 T3 roll"类误标）。
+ */
+export function deriveTierStatRanges(
+  en: DatTable,
+  nameCol: StringColumn,
+  statIdByRow: ReadonlyMap<number, string>,
+  /** 具体基底的 Tags row id；传入后只在该基底实际可出现的 Mods 内排阶。 */
+  baseTagRows?: ReadonlySet<number>
+): TierStatRange[] {
+  return deriveTierStatRangesFromRows(parseTierSourceRows(en, nameCol, statIdByRow), baseTagRows)
+}
+
+/** 从已解析 Mods 行推导阶序；批量构建装备路由时避免为每个基底重复解析整张表。 */
+export function deriveTierStatRangesFromRows(
+  sources: readonly TierSourceRow[],
+  baseTagRows?: ReadonlySet<number>
+): TierStatRange[] {
+  const groups = new Map<string, TierSourceRow[]>()
+  for (const source of sources) {
+    if (baseTagRows && !canSpawnOn(source, baseTagRows)) continue
+    const list = groups.get(source.groupKey) ?? []
+    list.push(source)
+    groups.set(source.groupKey, list)
+  }
+
+  // 按 (Level, 幅度) 降序做去重名次分层并展开为带阶序的行列表（1=最高阶）。
+  const out: TierStatRange[] = []
+  for (const rows of groups.values()) {
+    const sorted = [...rows].sort((a, b) => b.level - a.level || b.magnitude - a.magnitude)
+    let tier = 0
+    let prev: TierSourceRow | null = null
+    for (const r of sorted) {
+      if (!prev || prev.level !== r.level || prev.magnitude !== r.magnitude) tier++
+      prev = r
+      out.push({ row: r.row, tier, statIds: r.statIds, ranges: r.ranges })
+    }
   }
   return out.sort((a, b) => a.row - b.row)
 }

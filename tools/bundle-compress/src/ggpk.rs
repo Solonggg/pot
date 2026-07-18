@@ -150,11 +150,13 @@ impl GgpkStore {
         }
 
         let appended_start = fs::metadata(&self.path)?.len();
-        let index_record =
-            ggpk_file_record("_.index.bin", index_bytes, self.archive.use_utf32())?;
+        let index_record = ggpk_file_record("_.index.bin", index_bytes, self.archive.use_utf32())?;
         let custom_file_name = format!("{custom_bundle_name}.bundle.bin");
-        let custom_record =
-            ggpk_file_record(&custom_file_name, custom_bundle_bytes, self.archive.use_utf32())?;
+        let custom_record = ggpk_file_record(
+            &custom_file_name,
+            custom_bundle_bytes,
+            self.archive.use_utf32(),
+        )?;
         let index_offset = appended_start;
         let custom_offset = index_offset + u64::try_from(index_record.len())?;
         let new_bundles2_offset = custom_offset + u64::try_from(custom_record.len())?;
@@ -403,7 +405,8 @@ fn read_record_size_tag(ggpk: &GgpkArchive, offset: u64) -> Result<(u64, String)
         bail!("GGPK 记录 offset {offset} 越过容器边界");
     }
     let size = u32::from_le_bytes(bytes[start..start + 4].try_into().expect("已校验长度")) as u64;
-    let tag = String::from_utf8(bytes[start + 4..start + 8].to_vec()).context("GGPK 记录 tag 非 UTF-8")?;
+    let tag = String::from_utf8(bytes[start + 4..start + 8].to_vec())
+        .context("GGPK 记录 tag 非 UTF-8")?;
     Ok((size, tag))
 }
 
@@ -742,7 +745,9 @@ fn join_ggpk_path(base: &str, name: &str) -> String {
 fn ggpk_file_record(name: &str, data: &[u8], utf32: bool) -> Result<Vec<u8>> {
     let name_bytes = ggpk_name_bytes(name, utf32);
     let mut out = Vec::new();
-    out.write_u32::<LittleEndian>(u32::try_from(4 + 4 + 4 + 32 + name_bytes.len() + data.len())?)?;
+    out.write_u32::<LittleEndian>(u32::try_from(
+        4 + 4 + 4 + 32 + name_bytes.len() + data.len(),
+    )?)?;
     out.extend_from_slice(b"FILE");
     out.write_u32::<LittleEndian>(ggpk_name_units(name)?)?;
     out.extend_from_slice(&[0; 32]);
@@ -905,12 +910,15 @@ pub(crate) mod fixtures {
         out.write_u32::<LittleEndian>(pdir_record_size(name, children.len()) as u32)
             .unwrap();
         out.extend_from_slice(b"PDIR");
-        out.write_u32::<LittleEndian>((name.len() + 1) as u32).unwrap();
-        out.write_u32::<LittleEndian>(children.len() as u32).unwrap();
+        out.write_u32::<LittleEndian>((name.len() + 1) as u32)
+            .unwrap();
+        out.write_u32::<LittleEndian>(children.len() as u32)
+            .unwrap();
         out.extend_from_slice(&[0; 32]);
         out.extend_from_slice(&utf16_nul_bytes(name));
         for (child_name, offset) in children {
-            out.write_u32::<LittleEndian>(ggpk_name_hash(child_name)).unwrap();
+            out.write_u32::<LittleEndian>(ggpk_name_hash(child_name))
+                .unwrap();
             out.write_u64::<LittleEndian>(*offset).unwrap();
         }
     }
@@ -921,7 +929,8 @@ pub(crate) mod fixtures {
         out.write_u32::<LittleEndian>((4 + 4 + 4 + 32 + name_bytes.len() + data.len()) as u32)
             .unwrap();
         out.extend_from_slice(b"FILE");
-        out.write_u32::<LittleEndian>((name.len() + 1) as u32).unwrap();
+        out.write_u32::<LittleEndian>((name.len() + 1) as u32)
+            .unwrap();
         out.extend_from_slice(&[0; 32]);
         out.extend_from_slice(&name_bytes);
         out.extend_from_slice(data);
@@ -956,7 +965,9 @@ mod tests {
         let ggpk = GgpkArchive::from_file(&content).unwrap();
 
         // find file 命中数据区。
-        let span = ggpk_find_file(&ggpk, "Bundles2/_.index.bin").unwrap().unwrap();
+        let span = ggpk_find_file(&ggpk, "Bundles2/_.index.bin")
+            .unwrap()
+            .unwrap();
         assert_eq!(&ggpk.as_bytes()[span.begin..span.begin + span.len], b"idx");
 
         // find pdir 命中 Bundles2；parent_offset_pos 指向其父（根 PDIR 条目表）中存放本 PDIR offset 的位置。
@@ -975,6 +986,8 @@ mod tests {
         let content = temp.path().join("Content.ggpk");
         write_test_ggpk(&content, "Bundles2/_.index.bin", b"idx");
         let ggpk = GgpkArchive::from_file(&content).unwrap();
-        assert!(ggpk_find_file(&ggpk, "Bundles2/nope.bin").unwrap().is_none());
+        assert!(ggpk_find_file(&ggpk, "Bundles2/nope.bin")
+            .unwrap()
+            .is_none());
     }
 }

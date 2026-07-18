@@ -15,6 +15,8 @@ export interface Replacement {
 /** 应用补丁计划：一次写回把这批文件打进单一自建 bundle。 */
 export interface PatchPlan {
   replacements: Replacement[]
+  /** index 中原本不存在、需要随自建 bundle 新增的逻辑文件。 */
+  additions?: Replacement[]
   /** 自建 bundle 名（不含 .bundle.bin），默认 "Pot"。 */
   bundleName?: string
 }

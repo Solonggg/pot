@@ -202,7 +202,8 @@ export async function apply(root: string, plan: PatchPlan): Promise<ApplyResult>
     // sidecar 端字段为 snake_case（src_file / bundle_name），此处按其协议序列化。
     const payload = {
       bundle_name: plan.bundleName ?? 'Pot',
-      replacements: plan.replacements.map((r) => ({ path: r.path, src_file: r.srcFile }))
+      replacements: plan.replacements.map((r) => ({ path: r.path, src_file: r.srcFile })),
+      additions: (plan.additions ?? []).map((r) => ({ path: r.path, src_file: r.srcFile }))
     }
     writeFileSync(planFile, JSON.stringify(payload), 'utf8')
     const raw = parseJson<RawApplyResult>(await exec(['apply', root, planFile]))

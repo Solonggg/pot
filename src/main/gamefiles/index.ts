@@ -367,7 +367,8 @@ async function buildStatus(): Promise<GamePatchStatus> {
 async function makeL10nIo(
   gamePath: string,
   workDir: string,
-  indexFile: string | null
+  indexFile: string | null,
+  markTiers: boolean
 ): Promise<PlanIO> {
   const root = resolveStorage(gamePath).root
   const indexHash = await currentIndexSha(gamePath)
@@ -376,8 +377,7 @@ async function makeL10nIo(
   const csdRes = await list(root, 'data/statdescriptions/')
   const csdPaths = csdRes.files
     .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
-    .filter((p) => p.endsWith('.csd'))
-
+    .filter((p) => p.endsWith('.csd') && !p.startsWith('data/statdescriptions/pot/'))
   return {
     // 一次提取 + 按输入下标映射（见 sidecar.extractMapped）：正确区分 en/tw 同 basename 的路径；
     // indexFile 透传 --index，已 patched 态从备份基线提原始内容，避免二次变换。
@@ -394,7 +394,8 @@ async function makeL10nIo(
     opencc: tw2s(),
     terms,
     markGold: true, // P1 结论：rgb 语法可用。
-    csdPaths
+    csdPaths,
+    routeTiersByBase: markTiers
   }
 }
 
@@ -457,7 +458,12 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       return baselineIndexFileFor(state, active.dir)
     },
     async buildL10nPlan(toggles: L10nToggles, indexFile: string | null): Promise<PatchPlan> {
-      const io = await makeL10nIo(gamePath, workDir, indexFile)
+      const io = await makeL10nIo(
+        gamePath,
+        workDir,
+        indexFile,
+        toggles.tierGold || !!toggles.tierGold2
+      )
       return generatePlan(toggles, io)
     },
     async buildFxPlan(
