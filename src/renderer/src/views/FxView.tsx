@@ -197,7 +197,20 @@ export function FxView({
   // 初始值同步取模块缓存已解析值：缓存命中时首帧即完整网格，消除空白首帧。
   const [skills, setSkills] = useState<FxSkillEntry[]>(() => peekFxSkills() ?? [])
   const [query, setQuery] = useState('')
-  const [filterMode, setFilterMode] = useState<FilterMode>('all')
+  // 默认选中「收藏」（用户高频路径）；无任何收藏时回退「全部」，避免首开空网格。
+  const [filterMode, setFilterMode] = useState<FilterMode>(() =>
+    (settings.fxFavorites ?? []).length > 0 ? 'fav' : 'all'
+  )
+  // settings 异步就绪补一次默认：初始渲染时 fxFavorites 可能尚未加载（空数组）导致回退 'all'，
+  // 就绪后若用户还没手动切过过滤，则应用收藏默认；只应用一次。
+  const filterTouched = useRef(false)
+  const favDefaultDone = useRef((settings.fxFavorites ?? []).length > 0)
+  useEffect(() => {
+    if (favDefaultDone.current || filterTouched.current) return
+    if ((settings.fxFavorites ?? []).length === 0) return
+    favDefaultDone.current = true
+    setFilterMode('fav')
+  }, [settings.fxFavorites])
   const [gemDetails, setGemDetails] = useState<FxGemDetails>(() => peekFxGemDetails() ?? {})
   const [hover, setHover] = useState<HoverState | null>(null)
   // 维度缓存结果（null=未就绪；缓存空 indexSha==='' 表示未同步过，弹层显示未同步提示）。
@@ -444,7 +457,8 @@ export function FxView({
     setPop(null)
   }
 
-  const filterChips: FilterMode[] = ['all', 'fav', 'selected']
+  // 收藏放首位（默认选中项与视觉顺序一致）。
+  const filterChips: FilterMode[] = ['fav', 'all', 'selected']
 
   // 渲染态集合：当前已屏蔽 / 已收藏目录（供勾选态、收藏态、角标判定复用）。
   const selectedSet = new Set(skillDirs)
@@ -531,7 +545,10 @@ export function FxView({
               key={m}
               className="chip"
               aria-pressed={filterMode === m}
-              onClick={() => setFilterMode(m)}
+              onClick={() => {
+                filterTouched.current = true
+                setFilterMode(m)
+              }}
             >
               {t(`fxView.skills.filter.${m}`)}
             </button>

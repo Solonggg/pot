@@ -71,13 +71,23 @@ function rangeToken(min: number, max: number): string {
   return lo === hi ? String(lo) : `${lo}|${hi}`
 }
 
+/**
+ * 计算 candidate 对某描述行的条件序列。
+ * - mod 提供的 stat → 精确区间 token；
+ * - 描述行含 mod 未提供的 stat（多为标志位/联动位，如武器 local 描述的第二 stat）→ null
+ *   （放行位：注入时继承 base 规则该位的原条件）。旧实现遇缺失 stat 直接放弃整条，导致
+ *   Merciless（武器物理%）、of Splintering（+投射物）等多 stat 描述的装备词缀整体漏标
+ *   （2026-07-18 真实数据探针实证）。主 stat 的区间条件仍精确，低阶 roll 不会因放行位误染。
+ * - 描述与 mod 完全无交集（全放行）无判定意义 → 返回 null。
+ */
 function candidateConditions(
   descriptionStats: string[],
   candidate: T1StatRange
-): { tokens: string[]; ranges: { min: number; max: number }[] } | null {
-  const tokens: string[] = []
-  const ranges: { min: number; max: number }[] = []
+): { tokens: (string | null)[]; ranges: ({ min: number; max: number } | null)[] } | null {
+  const tokens: (string | null)[] = []
+  const ranges: ({ min: number; max: number } | null)[] = []
   const consumed = new Map<string, number>()
+  let matchedAny = false
   for (const stat of descriptionStats) {
     const occurrence = consumed.get(stat) ?? 0
     let index = -1
@@ -89,7 +99,12 @@ function candidateConditions(
       }
       seen++
     }
-    if (index < 0 || !candidate.ranges[index]) return null
+    if (index < 0 || !candidate.ranges[index]) {
+      tokens.push(null)
+      ranges.push(null)
+      continue
+    }
+    matchedAny = true
     consumed.set(stat, occurrence + 1)
     const range = candidate.ranges[index]
     const min = Math.min(range.min, range.max)
@@ -97,7 +112,7 @@ function candidateConditions(
     tokens.push(rangeToken(min, max))
     ranges.push({ min, max })
   }
-  return { tokens, ranges }
+  return matchedAny ? { tokens, ranges } : null
 }
 
 /** 注入金色规则；不匹配或无法安全复用原文模板时保持原文。 */
@@ -149,7 +164,19 @@ export function injectTierGoldText(
     for (const candidate of candidates) {
       const condition = candidateConditions(descriptionStats, candidate)
       if (!condition) continue
-      const key = condition.tokens.join(' ')
+
+      // 选 base：非放行位须覆盖 T1 区间；放行位不作约束（注入行继承其原条件）。
+      const base = originalRules.find((rule) =>
+        !rule.text.includes('<rgb(') && rule.conditions.every((token, i) => {
+          const range = condition.ranges[i]
+          return range === null || coversRange(token, range.min, range.max)
+        })
+      )
+      if (!base) continue
+
+      // 放行位继承 base 原条件，与原规则形状一致。
+      const finalTokens = condition.tokens.map((t, i) => t ?? base.conditions[i])
+      const key = finalTokens.join(' ')
       if (seen.has(key)) continue
       seen.add(key)
 
@@ -158,12 +185,6 @@ export function injectTierGoldText(
       )
       if (alreadyPresent) continue
 
-      const base = originalRules.find((rule) =>
-        !rule.text.includes('<rgb(') && rule.conditions.every((token, i) =>
-          coversRange(token, condition.ranges[i].min, condition.ranges[i].max)
-        )
-      )
-      if (!base) continue
       const line = `${base.indent}${key} "${wrapGold(base.text, markGold)}"${base.suffix}`
       additions.push(withOriginalCr(lines[ruleStart], line))
     }

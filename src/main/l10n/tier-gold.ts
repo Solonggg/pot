@@ -49,8 +49,13 @@ export const MODS_COLS = {
   statValues: [126, 134, 142, 150]
 } as const
 
-/** 游戏通货金（rgb），符合金色纪律。 */
-export const GOLD_RGB = { r: 170, g: 158, b: 120 } as const
+/**
+ * T1 高亮色：薄荷青 rgb(64,226,180)。
+ * 2026-07-18 用户确认不复用游戏已有词条颜色（原用通货金 170,158,120 与游戏原生金色难区分），
+ * 换成游戏色板中不存在的独立颜色——与稀有度（蓝/黄/金/橙）、元素（火红/冰蓝/电黄）、
+ * 混沌绿均可肉眼区分。属游戏内文本域，不受应用 UI 金色纪律约束。
+ */
+export const GOLD_RGB = { r: 64, g: 226, b: 180 } as const
 
 /**
  * 金色 markup 开标签 `<rgb(R,G,B)>`（不含花括号体）。
@@ -76,6 +81,18 @@ export function wrapGold(text: string, markGold: boolean): string {
   return `${GOLD_OPEN}{{${text}}}` // 双花括号整句包裹，占位符原样留体内
 }
 
+/**
+ * 参与 T1 推导的 Domain 白名单（2026-07-18 真实 mods 表逐域取样实证）：
+ *   1=装备前后缀（主体）、10/13=珠宝系、28=深渊系词缀。
+ * 排除的大头：3=药剂/护符（其 stat 与装备复用度高——如药剂移速 30-30 会把 30% 移速鞋
+ * 错标成 T1）、6/23/24/25 等怪物与异界机制域、8=工艺台。csd 描述行按 stat 全局共享，
+ * 非装备域的"T1 区间"注入会直接污染装备行判定，必须在源头过滤。
+ */
+const ITEM_DOMAINS: ReadonlySet<number> = new Set([1, 10, 13, 28])
+
+/** 参与 T1 推导的 GenerationType：1=前缀、2=后缀（隐式/腐化/附魔等不入梯度）。 */
+const ITEM_GENS: ReadonlySet<number> = new Set([1, 2])
+
 /** 分组键：Domain|Gen|排序后的家族 id。 */
 function ladderKey(domain: number, gen: number, families: number[]): string {
   return `${domain}|${gen}|${[...families].sort((a, b) => a - b).join(',')}`
@@ -100,7 +117,12 @@ export function deriveT1StatRanges(
   const groups = new Map<string, { maxLevel: number; rows: T1StatRange[]; levels: Set<number> }>()
 
   for (let row = 0; row < en.rowCount; row++) {
-    if (!names[row]) continue
+    // 占位名 'TBD' 是未定稿数据，不参与梯度。
+    if (!names[row] || names[row] === 'TBD') continue
+    // 域过滤前置：非装备域（怪物/药剂/异界等）的区间会污染共享的 csd 描述行判定。
+    const domain = readUint32(en, row, MODS_COLS.domain)
+    const gen = readUint32(en, row, MODS_COLS.generationType)
+    if (!ITEM_DOMAINS.has(domain) || !ITEM_GENS.has(gen)) continue
     const statIds: string[] = []
     const ranges: { min: number; max: number }[] = []
     let invalid = false
@@ -120,8 +142,6 @@ export function deriveT1StatRanges(
     }
     if (invalid || statIds.length === 0) continue
 
-    const domain = readUint32(en, row, MODS_COLS.domain)
-    const gen = readUint32(en, row, MODS_COLS.generationType)
     const families = readForeignRowArray(en, row, MODS_COLS.families)
     const level = readInt32(en, row, MODS_COLS.level)
     const key = `${ladderKey(domain, gen, families)}|${statIds.join(',')}`

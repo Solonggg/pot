@@ -96,7 +96,7 @@ describe.runIf(ENABLED)('T5 真实游戏端到端验收', () => {
       mkdirSync(csdDir, { recursive: true })
       await extract(b2, csdDir, [STAT_DESCRIPTIONS])
       const csd = readFileSync(join(csdDir, 'stat_descriptions.csd'))
-      expect(containsUtf16(csd, '<rgb(170,158,120)>')).toBe(true)
+      expect(containsUtf16(csd, '<rgb(64,226,180)>')).toBe(true)
 
       // --- 断言 3：火球术目录粒子已置空（BOM+"0"）---
       const fireDir = join(outDir, 'fireball')
