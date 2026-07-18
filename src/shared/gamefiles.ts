@@ -71,6 +71,21 @@ export interface FxDimsResult {
   indexSha: string
   /** key 为技能目录（同 skillDirs 形），value 为该目录存在的维度（固定顺序）。 */
   dims: Record<string, FxDim[]>
+  /** 缓存构建时刻（ISO）；仅缓存命中 / 主动扫描后有值，供设置页显示上次同步时刻。 */
+  builtAt?: string
+}
+
+/**
+ * 特效分类主动同步结果（设置页「数据同步」触发）：
+ * ok 是否成功；updated 是否较上次缓存有变（首次或 index sha 变更）；
+ * dirs 扫出的技能目录数；builtAt 本次构建时刻；error 失败原因码 / 信息。
+ */
+export interface FxDimsSyncResult {
+  ok: boolean
+  updated: boolean
+  dirs: number
+  builtAt?: string
+  error?: string
 }
 
 /**

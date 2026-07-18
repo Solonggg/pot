@@ -380,6 +380,8 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
   const t = useT()
   const [pricesAt, setPricesAt] = useState('')
   const [patchesAt, setPatchesAt] = useState('')
+  // 特效分类上次同步时刻（读只读维度缓存 builtAt，无扫描开销）
+  const [fxdimsAt, setFxdimsAt] = useState('')
   // datasync 三域上次同步时刻（读 datasync 状态）
   const [syncAt, setSyncAt] = useState<Record<string, string>>({})
   // 各域上次失败文案（金色纪律：警示用 --warn 暖橙，不引入红色）；成功即清空
@@ -406,6 +408,10 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
       setSyncAt((s) => ({ ...s, ...at }))
       setErrors((e) => ({ ...e, ...err }))
     })
+    // 特效分类上次同步时刻：只读维度缓存（绝不哈希、绝不扫描），取 builtAt
+    window.pot.gamefiles.fxDims().then((r) => {
+      if (r.builtAt) setFxdimsAt(r.builtAt)
+    })
     // 订阅进度：仅记录当前进行中域的最新进度
     const off = window.pot.datasync.onProgress((ev) => {
       setProgress((p) => ({ ...p, [ev.domain]: { phase: ev.phase, done: ev.done, total: ev.total } }))
@@ -427,6 +433,12 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     if (!r.ok) throw new Error(r.error || 'sync failed')
     setSyncAt((s) => ({ ...s, [key]: new Date().toISOString() }))
   }
+  // 特效分类：主动扫描重建维度缓存（用户主动路径）；失败抛错交 runOne 统一记录，成功记 builtAt
+  const syncFxDims = async (): Promise<void> => {
+    const r = await window.pot.gamefiles.fxDimsSync()
+    if (!r.ok) throw new Error(r.error || 'sync failed')
+    setFxdimsAt(r.builtAt ?? new Date().toISOString())
+  }
 
   // 全部同步串行序：词库 → 做装 → 详情 → 物价 → 补丁（新域插在游戏数据侧，物价/补丁殿后）
   const domains: { key: string; label: string; at: string; run: () => Promise<void> }[] = [
@@ -434,6 +446,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     { key: 'craft', label: t('settings.sync.craft'), at: syncAt.craft ?? '', run: syncDatasync('craft') },
     { key: 'gamedetails', label: t('settings.sync.gamedetails'), at: syncAt.gamedetails ?? '', run: syncDatasync('gamedetails') },
     { key: 'items', label: t('settings.sync.items'), at: syncAt.items ?? '', run: syncDatasync('items') },
+    { key: 'fxdims', label: t('settings.sync.fxdims'), at: fxdimsAt, run: syncFxDims },
     { key: 'prices', label: t('settings.sync.prices'), at: pricesAt, run: syncPrices },
     { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches }
   ]

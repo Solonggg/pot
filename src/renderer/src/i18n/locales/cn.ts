@@ -161,6 +161,7 @@ const cn: Record<string, string> = {
   'settings.sync.craft': '做装数据（poe2db）',
   'settings.sync.gamedetails': '技能/通货/暗金详情（poe2db）',
   'settings.sync.items': '物品图鉴（poe2db）',
+  'settings.sync.fxdims': '特效分类',
   'settings.sync.atlasNote': '异界策略数据随 App 版本内置更新，无需手动同步。',
   'settings.sync.failed': '同步失败',
   // —— 系统说明 ——
@@ -717,7 +718,8 @@ const cn: Record<string, string> = {
   'fxView.dims.sounds.hint': '技能音效（默认保留）。',
   'fxView.dims.follow': '跟随全局',
   'fxView.dims.customBadge': '自定义',
-  'fxView.dims.scanning': '正在扫描技能特效构成…',
+  'fxView.dims.notSynced': '尚未同步特效分类，请先在设置页同步。',
+  'fxView.dims.goSync': '前往设置',
   'fxView.dims.gearLabel': '自定义屏蔽维度',
   'fxView.dims.popTitle': '{name} · 屏蔽维度',
   'fxView.skills.title': '技能定向屏蔽',

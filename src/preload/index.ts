@@ -86,6 +86,7 @@ const api: PotApi = {
     ignoreForeign: (files) => ipcRenderer.invoke(IPC.gamefilesIgnoreForeign, files),
     fxSkills: () => ipcRenderer.invoke(IPC.gamefilesFxSkills),
     fxDims: () => ipcRenderer.invoke(IPC.gamefilesFxDims),
+    fxDimsSync: () => ipcRenderer.invoke(IPC.gamefilesFxDimsSync),
     fxGemDetails: () => ipcRenderer.invoke(IPC.gamefilesFxGemDetails),
     itemDetails: () => ipcRenderer.invoke(IPC.gamefilesItemDetails),
     uniqueDetails: () => ipcRenderer.invoke(IPC.gamefilesUniqueDetails),

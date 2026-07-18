@@ -3,8 +3,11 @@
  * 覆盖扩展名维度与块体维度并集、排除 monsters_effects/ground_effects*、路径归一、固定维度顺序。
  * author: wangjie
  */
-import { describe, expect, it } from 'vitest'
-import { computeDimsTable } from '@main/fx/dims'
+import { mkdtempSync, rmSync, writeFileSync } from 'fs'
+import { tmpdir } from 'os'
+import { join } from 'path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { computeDimsTable, loadFxDimsCache } from '@main/fx/dims'
 
 describe('computeDimsTable', () => {
   it('扩展名维度 + 块体维度取并集，按固定顺序输出', () => {
@@ -62,5 +65,51 @@ describe('computeDimsTable', () => {
     const files = ['metadata/effects/spells/loose.pet']
     const dims = computeDimsTable(files, {})
     expect(Object.keys(dims)).toEqual([])
+  })
+})
+
+describe('loadFxDimsCache（只读缓存，绝不哈希扫描）', () => {
+  let dir: string
+  const cachePath = (): string => join(dir, 'fx-dims-cache.json')
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'pot-fxdims-test-'))
+  })
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true })
+  })
+
+  it('有效缓存：返回 indexSha / dims / builtAt', () => {
+    writeFileSync(
+      cachePath(),
+      JSON.stringify({
+        version: 1,
+        indexSha: 'abc123',
+        builtAt: '2026-07-18T00:00:00.000Z',
+        dims: { 'metadata/effects/spells/arc': ['particles'] }
+      })
+    )
+    expect(loadFxDimsCache(dir)).toEqual({
+      indexSha: 'abc123',
+      dims: { 'metadata/effects/spells/arc': ['particles'] },
+      builtAt: '2026-07-18T00:00:00.000Z'
+    })
+  })
+
+  it('文件缺失：返回 null', () => {
+    expect(loadFxDimsCache(dir)).toBeNull()
+  })
+
+  it('JSON 损坏：返回 null', () => {
+    writeFileSync(cachePath(), '{ not valid json')
+    expect(loadFxDimsCache(dir)).toBeNull()
+  })
+
+  it('版本不符：返回 null', () => {
+    writeFileSync(
+      cachePath(),
+      JSON.stringify({ version: 99, indexSha: 'abc', builtAt: 'x', dims: {} })
+    )
+    expect(loadFxDimsCache(dir)).toBeNull()
   })
 })

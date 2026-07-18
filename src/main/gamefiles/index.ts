@@ -13,6 +13,7 @@ import type {
   ApplyRequest,
   FxDim,
   FxDimsResult,
+  FxDimsSyncResult,
   FxGemDetail,
   FxGemDetails,
   FxSkillEntry,
@@ -51,7 +52,7 @@ import { tw2s } from '../l10n/opencc'
 import { loadTerms, termsPath } from '../l10n/convert'
 import { readCache as readPricesCache } from '../prices/sync'
 import { buildFxPlan } from '../fx/plan'
-import { scanFxDims } from '../fx/dims'
+import { loadFxDimsCache, scanFxDims } from '../fx/dims'
 import type { FxCategory } from '../fx/categories'
 
 /** 术语表（打包 / 开发路径解析）。 */
@@ -291,15 +292,25 @@ async function readUniqueEntries(): Promise<UniqueEntries> {
 }
 
 /**
- * 扫描每个技能目录实际存在的屏蔽维度（供 renderer 弹层只渲染真实存在的维度）。
+ * 只读维度缓存（供特效页瞬时渲染 + 设置页读上次同步时刻）：绝不哈希、绝不扫描。
+ * 无缓存（含从未同步过）→ 返回空表，renderer 容错为「未同步」。
+ */
+function readFxDims(): FxDimsResult {
+  const userDataDir = app.getPath('userData')
+  return loadFxDimsCache(userDataDir) ?? { indexSha: '', dims: {} }
+}
+
+/**
+ * 主动扫描并重建维度缓存（设置页「特效分类」触发；用户主动路径，可阻塞）。
  * 基线判定复用 getBaselineIndexFile 同源逻辑：已 patched 态用活跃备份基线 index 提取与判 sha
  * （否则会扫到被剥过的文件而漏判维度）；not-applied/game-updated 态用现行 index。
- * 无 gamePath 或扫描失败（sidecar/文件异常）→ 返回空表，renderer 容错为「无维度」。
+ * 无 gamePath → error='no-game-path'；扫描前记旧 sha，扫描后 updated=旧缓存缺失或 sha 变更；
+ * 异常 → ok:false + error 信息。
  */
-async function buildFxDims(): Promise<FxDimsResult> {
+async function syncFxDims(): Promise<FxDimsSyncResult> {
   const settings = loadSettings()
   const gamePath = settings.gamePath || ''
-  if (!gamePath) return { indexSha: '', dims: {} }
+  if (!gamePath) return { ok: false, updated: false, dirs: 0, error: 'no-game-path' }
   try {
     const userDataDir = app.getPath('userData')
     const b2 = bundles2Dir(gamePath)
@@ -310,9 +321,13 @@ async function buildFxDims(): Promise<FxDimsResult> {
     const baselineFile = baselineIndexFileFor(state, active?.dir ?? null)
     // patched 态基线 sha = 活跃备份记录的原始 index sha256；否则用现行 index sha。
     const indexSha = state === 'patched' && active ? active.meta.indexSha256 : currentSha
-    return await scanFxDims({ bundles2Dir: b2, userDataDir, indexFile: baselineFile, indexSha })
-  } catch {
-    return { indexSha: '', dims: {} }
+    // 扫描前先读旧缓存判定是否有变（首次或 sha 变更 → updated）。
+    const prev = loadFxDimsCache(userDataDir)
+    const res = await scanFxDims({ bundles2Dir: b2, userDataDir, indexFile: baselineFile, indexSha })
+    const updated = !prev || prev.indexSha !== res.indexSha
+    return { ok: true, updated, dirs: Object.keys(res.dims).length, builtAt: res.builtAt }
+  } catch (e) {
+    return { ok: false, updated: false, dirs: 0, error: e instanceof Error ? e.message : String(e) }
   }
 }
 
@@ -512,7 +527,9 @@ export function registerGamefilesIpc(): void {
 
   ipcMain.handle(IPC.gamefilesFxSkills, (): Promise<FxSkillEntry[]> => readFxSkills())
 
-  ipcMain.handle(IPC.gamefilesFxDims, (): Promise<FxDimsResult> => buildFxDims())
+  ipcMain.handle(IPC.gamefilesFxDims, (): FxDimsResult => readFxDims())
+
+  ipcMain.handle(IPC.gamefilesFxDimsSync, (): Promise<FxDimsSyncResult> => syncFxDims())
 
   ipcMain.handle(IPC.gamefilesFxGemDetails, (): Promise<FxGemDetails> => readFxGemDetails())
 

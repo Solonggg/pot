@@ -159,6 +159,7 @@ const en: Record<string, string> = {
   'settings.sync.craft': 'Crafting data (poe2db)',
   'settings.sync.gamedetails': 'Skill / currency / unique details (poe2db)',
   'settings.sync.items': 'Item data (poe2db)',
+  'settings.sync.fxdims': 'FX Categories',
   'settings.sync.atlasNote': 'Atlas strategy data is bundled and updates with each app release; no manual sync needed.',
   'settings.sync.failed': 'Sync failed',
   // —— About ——
@@ -715,7 +716,8 @@ const en: Record<string, string> = {
   'fxView.dims.sounds.hint': 'Skill sound effects (kept by default).',
   'fxView.dims.follow': 'Follow global',
   'fxView.dims.customBadge': 'Custom',
-  'fxView.dims.scanning': 'Scanning skill effect composition…',
+  'fxView.dims.notSynced': 'FX categories not synced yet; sync them on the Settings page first.',
+  'fxView.dims.goSync': 'Go to Settings',
   'fxView.dims.gearLabel': 'Customize blocking dimensions',
   'fxView.dims.popTitle': '{name} · Blocking dimensions',
   'fxView.skills.title': 'Per-skill blocking',

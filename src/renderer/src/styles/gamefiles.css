@@ -429,7 +429,11 @@
   height: 14px;
   cursor: pointer;
 }
-.fx-dims-scanning {
+.fx-dims-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
   font-size: 11px;
   color: var(--muted);
   line-height: 1.5;

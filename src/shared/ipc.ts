@@ -57,6 +57,7 @@ export const IPC = {
   gamefilesIgnoreForeign: 'gamefiles:ignoreForeign',
   gamefilesFxSkills: 'gamefiles:fxSkills',
   gamefilesFxDims: 'gamefiles:fxDims',
+  gamefilesFxDimsSync: 'gamefiles:fxDimsSync',
   gamefilesFxGemDetails: 'gamefiles:fxGemDetails',
   gamefilesItemDetails: 'gamefiles:itemDetails',
   gamefilesUniqueDetails: 'gamefiles:uniqueDetails',
@@ -102,6 +103,7 @@ import type {
   CurrencyDetails,
   UniqueDetails,
   FxDimsResult,
+  FxDimsSyncResult,
   FxGemDetails,
   FxSkillEntry,
   ItemDetails,
@@ -208,8 +210,10 @@ export interface PotApi {
     ignoreForeign(files: string[]): Promise<GamePatchStatus>
     /** 读 game.db fx_skill 表（技能定向屏蔽列表） */
     fxSkills(): Promise<FxSkillEntry[]>
-    /** 扫描每个技能目录实际存在的屏蔽维度（带 index sha256 磁盘缓存，游戏更新自动重扫） */
+    /** 只读本地维度缓存（绝不哈希、绝不扫描；无缓存返回空表），供特效页瞬时渲染与设置页读上次同步时刻 */
     fxDims(): Promise<FxDimsResult>
+    /** 主动扫描并重建维度缓存（设置页「特效分类」触发；无 gamePath 返回 error='no-game-path'） */
+    fxDimsSync(): Promise<FxDimsSyncResult>
     /** 读 game.db fx_gem_detail 表（宝石悬浮详情，供技能网格 tooltip 使用） */
     fxGemDetails(): Promise<FxGemDetails>
     /** 读 game.db item_detail 表（基础物品详情，供物品网格 tooltip 使用） */

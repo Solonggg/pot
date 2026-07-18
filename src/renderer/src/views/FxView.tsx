@@ -60,7 +60,8 @@ function GearIcon(): JSX.Element {
 /**
  * 维度弹层：fixed 定位于齿轮矩形下方。跟随全局勾选时 chips 禁用（视觉降权）；
  * 取消跟随以全局维度为初值生成自定义条目，chips 可点；重新跟随删除自定义条目。
- * 关闭：点击弹层外、Esc（网格滚动由父层 onScroll 关闭）。只渲染该组实际存在的维度。
+ * 关闭：点击弹层外、Esc（网格滚动由父层 onScroll 关闭）。只渲染该组实际存在的维度；
+ * 未同步过特效分类时改为提示去设置页同步。
  */
 function FxDimsPopover({
   group,
@@ -105,12 +106,14 @@ function FxDimsPopover({
   const following = customKey === undefined
   const effective = following ? globalDims : customDims[customKey as string]
 
-  // 该组实际存在的维度并集（扫描未就绪时为空，显示扫描中态）。
+  // 该组实际存在的维度并集（未同步时为空，显示未同步提示）。
   const avail = new Set<FxDim>()
   if (dimsResult) {
     for (const d of group.dirs) for (const dim of dimsResult.dims[d] ?? []) avail.add(dim)
   }
   const availOrdered = DIM_ORDER.filter((d) => avail.has(d))
+  // 未同步过特效分类（无缓存 / 缓存空）：提示去设置页同步，不渲染 chips。
+  const notSynced = dimsResult === null || dimsResult.indexSha === ''
 
   const toggleFollow = (): void => {
     onWrite(group, following ? [...globalDims] : null)
@@ -140,8 +143,20 @@ function FxDimsPopover({
         <input type="checkbox" checked={following} onChange={toggleFollow} />
         <span>{t('fxView.dims.follow')}</span>
       </label>
-      {dimsResult === null ? (
-        <div className="fx-dims-scanning">{t('fxView.dims.scanning')}</div>
+      {notSynced ? (
+        <div className="fx-dims-notice">
+          <span>{t('fxView.dims.notSynced')}</span>
+          <button
+            type="button"
+            className="btn ghost sm"
+            onClick={() => {
+              useAppStore.getState().setView('settings')
+              onClose()
+            }}
+          >
+            {t('fxView.dims.goSync')}
+          </button>
+        </div>
       ) : (
         <div className="fx-dims-chips">
           {availOrdered.map((dim) => (
@@ -185,7 +200,7 @@ export function FxView({
   const [filterMode, setFilterMode] = useState<FilterMode>('all')
   const [gemDetails, setGemDetails] = useState<FxGemDetails>(() => peekFxGemDetails() ?? {})
   const [hover, setHover] = useState<HoverState | null>(null)
-  // 维度扫描结果（null=未就绪，弹层显示扫描中态）。
+  // 维度缓存结果（null=未就绪；缓存空 indexSha==='' 表示未同步过，弹层显示未同步提示）。
   const [dimsResult, setDimsResult] = useState<FxDimsResult | null>(null)
   // 维度弹层态（null=未打开）。
   const [pop, setPop] = useState<PopState | null>(null)
@@ -197,7 +212,7 @@ export function FxView({
     getFxSkills().then(setSkills)
     // 后台拉一次宝石详情表，缺失或失败均返回空表，不阻塞网格渲染。
     getFxGemDetails().then(setGemDetails)
-    // 扫描每个技能目录的可用维度（异步，未就绪期间弹层显示扫描中态）。
+    // 只读维度缓存（瞬时，不哈希不扫描）；未同步过时弹层提示去设置页同步。
     gp.fxDims().then(setDimsResult)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

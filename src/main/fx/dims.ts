@@ -48,6 +48,16 @@ function cacheFile(userDataDir: string): string {
 }
 
 /**
+ * 只读维度缓存：版本匹配才有效，返回 { indexSha, dims, builtAt }；
+ * 缺失 / 损坏 / 版本不符返回 null。不做任何哈希与扫描（打开特效页走此路，零阻塞）。
+ */
+export function loadFxDimsCache(userDataDir: string): FxDimsResult | null {
+  const cache = readJson<DimsCache | null>(cacheFile(userDataDir), null)
+  if (!cache || cache.version !== CACHE_VERSION) return null
+  return { indexSha: cache.indexSha, dims: cache.dims, builtAt: cache.builtAt }
+}
+
+/**
  * 判定某路径所属的玩家技能组 key（首级子目录），不在范围返回 null。
  * 排除 monsters_effects 与 ground_effects*（怪物/地面特效不属玩家技能定向屏蔽）；
  * 直接落在 spells/ 下（无子目录）的文件不成组，返回 null。
@@ -129,7 +139,7 @@ let inflight: Promise<FxDimsResult> | null = null
 export async function scanFxDims(input: ScanFxDimsInput): Promise<FxDimsResult> {
   const cache = readJson<DimsCache | null>(cacheFile(input.userDataDir), null)
   if (cache && cache.version === CACHE_VERSION && cache.indexSha === input.indexSha && input.indexSha) {
-    return { indexSha: cache.indexSha, dims: cache.dims }
+    return { indexSha: cache.indexSha, dims: cache.dims, builtAt: cache.builtAt }
   }
   if (inflight) return inflight
   inflight = rebuild(input).finally(() => {
@@ -172,12 +182,13 @@ async function rebuild(input: ScanFxDimsInput): Promise<FxDimsResult> {
   }
 
   const dims = computeDimsTable(files, blockSets)
+  const builtAt = new Date().toISOString()
   const cache: DimsCache = {
     version: CACHE_VERSION,
     indexSha: input.indexSha,
-    builtAt: new Date().toISOString(),
+    builtAt,
     dims
   }
   writeJsonAtomic(cacheFile(input.userDataDir), cache)
-  return { indexSha: input.indexSha, dims }
+  return { indexSha: input.indexSha, dims, builtAt }
 }
