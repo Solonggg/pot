@@ -11,6 +11,8 @@ import {
   indexPath,
   isGameRunning,
   readBackupMeta,
+  removeCustomBundle,
+  restoreBackup,
   sha256File
 } from './backup'
 import type { BackupMeta, GameFilesStatus, PatchState } from './types'
@@ -87,6 +89,29 @@ export function deriveState(
 export function baselineIndexFileFor(state: PatchState, backupDir: string | null): string | null {
   if (state === 'patched' && backupDir) return join(backupDir, '_.index.bin')
   return null
+}
+
+/**
+ * 还原到基线的安全执行：**只有 patched 态才允许写回备份 index**。
+ * game-updated 态的旧备份 index 与现行数据 bundle 已不再配对（游戏更新重写了 bundle 布局），
+ * 写回会产生偏移错乱的索引、游戏无法启动——此态下现行 index 就是新基线，只清自建 bundle。
+ * unpatched / 无备份则 no-op。返回执行结果供调用方记录。
+ */
+export function restoreToBaselineSafe(
+  userDataDir: string,
+  gamePath: string
+): 'restored' | 'cleaned' | 'noop' {
+  const active = findActiveBackup(userDataDir, gamePath)
+  if (!active) return 'noop'
+  const idx = indexPath(gamePath)
+  const currentSha = existsSync(idx) ? sha256File(idx) : ''
+  const state = deriveState(active.meta, currentSha)
+  if (state === 'patched') {
+    restoreBackup(active.dir)
+    return 'restored'
+  }
+  removeCustomBundle(bundles2Dir(gamePath), active.meta.bundleName)
+  return 'cleaned'
 }
 
 /** 在备份根下找与当前游戏路径匹配、且 index 备份存在的最新备份目录。 */

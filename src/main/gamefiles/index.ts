@@ -34,7 +34,6 @@ import {
   createBackup as fsCreateBackup,
   indexPath,
   isGameRunning,
-  restoreBackup,
   sha256File,
   stampPatchedHash
 } from './backup'
@@ -42,7 +41,8 @@ import {
   baselineIndexFileFor,
   deriveState,
   findActiveBackup,
-  getStatus as deriveStatus
+  getStatus as deriveStatus,
+  restoreToBaselineSafe
 } from './status'
 import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions } from './apply'
 import type { PatchPlan } from './types'
@@ -404,8 +404,9 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     isGameRunning,
     getStatus: buildStatus,
     restoreToBaseline() {
-      const active = findActiveBackup(userDataDir, gamePath)
-      if (active) restoreBackup(active.dir)
+      // 安全还原：仅 patched 态写回备份 index；game-updated 态旧备份已与现行 bundle 失配，
+      // 写回会让游戏无法启动（2026-07-18 实际事故），此态只清自建 bundle、现行 index 即新基线。
+      restoreToBaselineSafe(userDataDir, gamePath)
     },
     getBaselineIndexFile(): string | null {
       // 同步判定（须在 restoreToBaseline 前调用）：仅 patched 态返回活跃备份 index 绝对路径。
