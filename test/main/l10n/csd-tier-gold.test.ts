@@ -76,6 +76,29 @@ describe('injectTierGoldText', () => {
     )
   })
 
+  it('多分支描述对每个覆盖分支各注入一条（放行位继承各分支原条件）', () => {
+    // 武器物理% 描述带 no_physical 标志位：分支 0（正常武器）与分支 1（无物理武器）。
+    // 旧实现只克隆首条分支 → 注入行放行位恒 '1'，正常武器（值 0）永远匹配不上。
+    const content = [
+      'description',
+      '\t2 local_physical_damage_+% local_weapon_no_physical_damage',
+      '\tlang "Traditional Chinese"',
+      '\t2',
+      '\t\t# 1 "無物理{0}%"',
+      '\t\t# 0 "物理提高{0}%"',
+      ''
+    ].join('\n')
+    const merciless: T1StatRange = {
+      row: 12,
+      statIds: ['local_physical_damage_+%'],
+      ranges: [{ min: 170, max: 179 }]
+    }
+    const result = injectTierGoldText(content, [merciless], true)
+    expect(result.injected).toBe(2)
+    expect(result.text).toContain('\t\t170|179 1 "<rgb(64,226,180)>{{無物理{0}%}}"')
+    expect(result.text).toContain('\t\t170|179 0 "<rgb(64,226,180)>{{物理提高{0}%}}"')
+  })
+
   it('相同条件去重，重复执行保持幂等', () => {
     const first = injectTierGoldText(FIRE_CSD, [FIRE_T1, FIRE_T1], true)
     const second = injectTierGoldText(first.text, [FIRE_T1], true)

@@ -1,5 +1,7 @@
 /**
- * 物价注入：通货英文名 → prices 缓存价格 → 拼进 BaseItemTypes 显示名。
+ * 物价注入：物品英文名 → prices 缓存价格 → 拼进游戏表显示名。
+ *   - 通货（kind='currency'）→ BaseItemTypes.Name；
+ *   - 暗金（kind='unique'）→ Words.Text（暗金显示名所在表，2026-07-18 真实数据探针校准）。
  *
  * 价格来源：userData/prices-cache.json（现有结构 PricesCache，见 @shared/prices）。
  *   - currentPrice 以崇高石(Exalted)计；league.divinePrice = 1 Divine 折合多少 Exalted。
@@ -32,12 +34,12 @@ export function formatPrice(priceInExalted: number, divinePrice: number): string
   return `${Math.round(priceInExalted)}E`
 }
 
-/** 从缓存取全部通货条目（合并各 currency 分类；同名取价格更高者以防重复）。 */
-export function currencyEntries(cache: PricesCache): PriceEntry[] {
+/** 从缓存取某 kind 的全部条目（合并各分类；同名取价格更高者以防重复，
+    如 Grand Spectrum 多变体取最高价）。 */
+function entriesOf(cache: PricesCache, kind: 'currency' | 'unique'): PriceEntry[] {
   const out = new Map<string, PriceEntry>()
-  for (const cat of cache.meta.currency) {
-    const key = cacheKey('currency', cat.apiId)
-    const list = cache.data[key]
+  for (const cat of cache.meta[kind]) {
+    const list = cache.data[cacheKey(kind, cat.apiId)]
     if (!list) continue
     for (const e of list) {
       const prev = out.get(e.name)
@@ -45,6 +47,16 @@ export function currencyEntries(cache: PricesCache): PriceEntry[] {
     }
   }
   return [...out.values()]
+}
+
+/** 从缓存取全部通货条目（合并各 currency 分类；同名取价格更高者以防重复）。 */
+export function currencyEntries(cache: PricesCache): PriceEntry[] {
+  return entriesOf(cache, 'currency')
+}
+
+/** 从缓存取全部暗金条目（合并各 unique 分类；同名取价格更高者）。 */
+export function uniqueEntries(cache: PricesCache): PriceEntry[] {
+  return entriesOf(cache, 'unique')
 }
 
 /** 当前联盟的 divinePrice（1 Divine = N Exalted）；缺失回退 1（则 div 恒 <1 走 E 分支）。 */
@@ -56,16 +68,28 @@ export function divinePriceOf(cache: PricesCache): number {
   return lg && lg.divinePrice > 0 ? lg.divinePrice : 1
 }
 
+function toSuffixMap(cache: PricesCache, entries: PriceEntry[]): Map<string, string> {
+  const divine = divinePriceOf(cache)
+  const map = new Map<string, string>()
+  for (const e of entries) {
+    const suffix = formatPrice(e.currentPrice, divine)
+    if (suffix) map.set(e.name, suffix)
+  }
+  return map
+}
+
 /**
  * 生成 { 通货英文名 → 价格后缀 } 映射（仅含有效价格）。
  * 供 plan：对 BaseItemTypes 中英文名命中的行，把显示名改为 `显示名 + 后缀`。
  */
 export function buildPriceSuffixMap(cache: PricesCache): Map<string, string> {
-  const divine = divinePriceOf(cache)
-  const map = new Map<string, string>()
-  for (const e of currencyEntries(cache)) {
-    const suffix = formatPrice(e.currentPrice, divine)
-    if (suffix) map.set(e.name, suffix)
-  }
-  return map
+  return toSuffixMap(cache, currencyEntries(cache))
+}
+
+/**
+ * 生成 { 暗金英文名 → 价格后缀 } 映射（仅含有效价格）。
+ * 供 plan：对 Words 中英文名命中的行，把显示名改为 `显示名 + 后缀`。
+ */
+export function buildUniquePriceSuffixMap(cache: PricesCache): Map<string, string> {
+  return toSuffixMap(cache, uniqueEntries(cache))
 }

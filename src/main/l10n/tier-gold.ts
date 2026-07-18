@@ -1,8 +1,20 @@
 /**
  * T1 词缀金色标记推导。
  *
- * 从英文 Mods 表按 Domain + GenerationType + Families + 有序 stat id 组合建立真实梯度，
- * 仅多阶梯度的最高 Level 行作为 T1，并携带各 stat 的可掷 Min/Max 区间供 CSD 条件着色。
+ * 从英文 Mods 表按 Domain + GenerationType + Families + 有序 stat id 组合 + Id 词干建立真实梯度，
+ * 取每个梯度的最高阶行（Level 最高，同 Level 按数值幅度最高）作为 T1，
+ * 并携带各 stat 的可掷 Min/Max 区间供 CSD 条件着色。
+ *
+ * Id 词干（去尾部数字/下划线）参与分组的原因（2026-07-18 真实数据探针实证）：
+ *   - 精华/魂灵等特殊来源行（SpellAddedFireDamageEssence7、SoulInfluence*）与掉落梯度同
+ *     Domain/Gen/Families/stats，且 Level 常更高，会劫持 maxLevel 使真 T1（如 Cremating）漏标；
+ *     词干不同 → 自然分离，另以 SPECIAL_STEM 黑名单整体排除（其区间普遍压在掉落 T1/T2 上）。
+ *   - 单双手法杖变体（SpellAddedFireDamage9 / SpellAddedFireDamageTwoHand9）同键不同区间，
+ *     词干分离后各自独立取 T1，两个变体都能标色。
+ * 同 Level 平阶梯度（如晕眩回避 4 阶全为 Level 1）按首 stat 数值幅度取最高阶。
+ * 单阶家族（游戏详情页同样显示阶层 1：深渊亵渎 Amanamu's/of Kurgal、星耀 of the Stars、
+ * Malicious 等）也视为 T1，但仅当其区间不与任何其他家族的非 T1 行区间相交
+ * （防宽区间特殊词缀把别家低阶 roll 染青，如 of the Soul 混沌抗 3..41 盖住整条抗性梯度）。
  *
  * 金色标记（csd 描述行语法，见下）：对 T1 行的显示文本整句包
  * `<rgb(R,G,B)>{{文本}}`（双花括号体）。颜色取游戏通货金 rgb(170,158,120)
@@ -93,10 +105,18 @@ const ITEM_DOMAINS: ReadonlySet<number> = new Set([1, 10, 13, 28])
 /** 参与 T1 推导的 GenerationType：1=前缀、2=后缀（隐式/腐化/附魔等不入梯度）。 */
 const ITEM_GENS: ReadonlySet<number> = new Set([1, 2])
 
-/** 分组键：Domain|Gen|排序后的家族 id。 */
-function ladderKey(domain: number, gen: number, families: number[]): string {
-  return `${domain}|${gen}|${[...families].sort((a, b) => a - b).join(',')}`
+/** 梯度 Id 词干：去掉尾部数字/下划线。同梯度各阶共享词干（IncreasedLife1..13）；
+    精华/魂灵等特殊来源与单双手变体词干不同，自然分离成独立梯度。 */
+function idStem(id: string): string {
+  return id.replace(/[_0-9]+$/, '')
 }
+
+/**
+ * 特殊来源词干黑名单：精华（Essence*，自身 1..7 成梯）与魂灵之影（SoulInfluence）专属词缀
+ * 不参与 T1 标色——它们的"T1 区间"普遍压在掉落梯度 T1/T2 之上，注入会把掉落 T2 roll
+ * 误染成 T1（真实数据实证：FireResistanceEssence7 区间覆盖 of Magma 36..40）。
+ */
+const SPECIAL_STEM = /essence|soulinfluence/i
 
 export interface T1StatRange {
   row: number
@@ -104,9 +124,18 @@ export interface T1StatRange {
   ranges: { min: number; max: number }[]
 }
 
+/** 阶内排序用数值幅度：各 stat 区间绝对值的最大者（负值词缀越负越高阶，取 abs）。 */
+function magnitudeOf(ranges: { min: number; max: number }[]): number {
+  let m = 0
+  for (const r of ranges) m = Math.max(m, Math.abs(r.min), Math.abs(r.max))
+  return m
+}
+
 /**
  * 从英文 Mods 表推导 T1 的 stat id 与取值区间。
- * 梯度键显式包含有序 stat 组合，避免同 family 内不同属性梯度互相吞并。
+ * 梯度键显式包含有序 stat 组合与 Id 词干，避免同 family 内不同属性梯度互相吞并、
+ * 特殊来源（精华等）劫持 maxLevel、以及单双手变体互相顶替。
+ * T1 = 梯度内 Level 最高者；同 Level 取数值幅度最高者；(Level, 幅度) 双平取全部。
  */
 export function deriveT1StatRanges(
   en: DatTable,
@@ -114,7 +143,12 @@ export function deriveT1StatRanges(
   statIdByRow: ReadonlyMap<number, string>
 ): T1StatRange[] {
   const names = readColumn(en, nameCol)
-  const groups = new Map<string, { maxLevel: number; rows: T1StatRange[]; levels: Set<number> }>()
+  const ids = readColumn(en, { name: 'Id', offset: 0 })
+  interface Row extends T1StatRange {
+    level: number
+    magnitude: number
+  }
+  const groups = new Map<string, Row[]>()
 
   for (let row = 0; row < en.rowCount; row++) {
     // 占位名 'TBD' 是未定稿数据，不参与梯度。
@@ -142,27 +176,64 @@ export function deriveT1StatRanges(
     }
     if (invalid || statIds.length === 0) continue
 
+    const stem = idStem(ids[row])
+    if (SPECIAL_STEM.test(stem)) continue
     const families = readForeignRowArray(en, row, MODS_COLS.families)
     const level = readInt32(en, row, MODS_COLS.level)
-    const key = `${ladderKey(domain, gen, families)}|${statIds.join(',')}`
-    const candidate: T1StatRange = { row, statIds, ranges }
-    const group = groups.get(key)
-    if (!group) {
-      groups.set(key, { maxLevel: level, rows: [candidate], levels: new Set([level]) })
-    } else if (level > group.maxLevel) {
-      group.levels.add(level)
-      group.maxLevel = level
-      group.rows = [candidate]
-    } else if (level === group.maxLevel) {
-      group.levels.add(level)
-      group.rows.push(candidate)
-    } else {
-      group.levels.add(level)
+    const key = `${domain}|${gen}|${[...families].sort((a, b) => a - b).join(',')}|${statIds.join(',')}|${stem}`
+    const list = groups.get(key) ?? []
+    list.push({ row, statIds, ranges, level, magnitude: magnitudeOf(ranges) })
+    groups.set(key, list)
+  }
+
+  // 先定各梯度的 T1 行（Level 最高，同 Level 取幅度最高，双平取全部）。
+  const groupT1 = new Map<string, Row[]>()
+  for (const [key, rows] of groups) {
+    let best = rows[0]
+    for (const r of rows) {
+      if (r.level > best.level || (r.level === best.level && r.magnitude > best.magnitude)) best = r
+    }
+    groupT1.set(
+      key,
+      rows.filter((r) => r.level === best.level && r.magnitude === best.magnitude)
+    )
+  }
+
+  // 污染索引：全部「非 T1 行」的 stat → 归一化区间列表。
+  // 供单阶候选检查：其区间若与任何其他家族的低阶 roll 区间相交，注入会把对方低阶染青。
+  const nonT1ByStat = new Map<string, { min: number; max: number }[]>()
+  for (const [key, rows] of groups) {
+    const t1 = new Set(groupT1.get(key))
+    for (const r of rows) {
+      if (t1.has(r)) continue
+      for (let i = 0; i < r.statIds.length; i++) {
+        const list = nonT1ByStat.get(r.statIds[i]) ?? []
+        const g = r.ranges[i]
+        list.push({ min: Math.min(g.min, g.max), max: Math.max(g.min, g.max) })
+        nonT1ByStat.set(r.statIds[i], list)
+      }
     }
   }
 
-  return [...groups.values()]
-    .filter((group) => group.levels.size >= 2)
-    .flatMap((group) => group.rows)
-    .sort((a, b) => a.row - b.row)
+  const out: T1StatRange[] = []
+  for (const [key, rows] of groups) {
+    const t1Rows = groupT1.get(key)!
+    if (rows.length >= 2) {
+      // 多阶梯度：T1 直接采纳（跨部位同 stat 区间重叠是既有的 CSD 粒度非目标）。
+      for (const r of t1Rows) out.push({ row: r.row, statIds: r.statIds, ranges: r.ranges })
+      continue
+    }
+    // 单阶家族（游戏详情页同样显示阶层 1，应标色——深渊亵渎/星耀等大多在此），
+    // 但仅当区间与任何其他家族的非 T1 行不相交，避免宽区间一次性特殊词缀
+    // （如 of the Soul 混沌抗 3..41）把别家整条梯度染青。
+    const r = t1Rows[0]
+    const polluted = r.statIds.some((sid, i) => {
+      const g = r.ranges[i]
+      const lo = Math.min(g.min, g.max)
+      const hi = Math.max(g.min, g.max)
+      return (nonT1ByStat.get(sid) ?? []).some((o) => lo <= o.max && o.min <= hi)
+    })
+    if (!polluted) out.push({ row: r.row, statIds: r.statIds, ranges: r.ranges })
+  }
+  return out.sort((a, b) => a.row - b.row)
 }

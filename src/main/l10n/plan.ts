@@ -6,7 +6,8 @@
  *   2. 变换：
  *      - 简中化：mods TW Name 列、baseitemtypes TW Name 列、csd 繁中段 → tw2s。
  *      - T1 金色：从英文 mods + stats 推导 T1 stat 区间 → 注入繁中 CSD 数值条件金色规则。
- *      - 物价注入：通货英文名→价格后缀，对 baseitemtypes 命中行的 Name 追加后缀。
+ *      - 物价注入：物品英文名→价格后缀；通货命中 baseitemtypes.Name、
+ *        暗金命中 words.Text（暗金显示名表），各自追加后缀。
  *   3. 写临时文件（改写后的 datc64 / csd）。
  *   4. 汇总 replacements（index 内路径 → 临时文件），组成 PatchPlan。
  *
@@ -26,7 +27,7 @@ import { convertCsdBuffer, decodeCsd, encodeCsd, type TextTransform } from './cs
 import { injectTierGoldText } from './csd-tier-gold'
 import { Converter } from './convert'
 import { deriveT1StatRanges, type T1StatRange } from './tier-gold'
-import { buildPriceSuffixMap } from './price-inject'
+import { buildPriceSuffixMap, buildUniquePriceSuffixMap } from './price-inject'
 
 /** 三开关。 */
 export interface L10nToggles {
@@ -34,7 +35,7 @@ export interface L10nToggles {
   simplified: boolean
   /** T1 词缀金色。 */
   tierGold: boolean
-  /** 物价注入。 */
+  /** 物价注入（通货 + 暗金，凡有实时物价的物品名后追加价格）。 */
   priceInject: boolean
 }
 
@@ -44,7 +45,10 @@ export const L10N_PATHS = {
   modsTw: 'data/balance/traditional chinese/mods.datc64',
   statsEn: 'data/balance/stats.datc64',
   baseEn: 'data/balance/baseitemtypes.datc64',
-  baseTw: 'data/balance/traditional chinese/baseitemtypes.datc64'
+  baseTw: 'data/balance/traditional chinese/baseitemtypes.datc64',
+  /** 暗金显示名所在表（Text 列，2026-07-18 真实数据探针校准：rowLen 64，offset 48）。 */
+  wordsEn: 'data/balance/words.datc64',
+  wordsTw: 'data/balance/traditional chinese/words.datc64'
 } as const
 
 /**
@@ -71,23 +75,22 @@ export function buildModsEdits(
 }
 
 /**
- * 计算 BaseItemTypes 繁中表的替换单元格集合。
+ * 计算名称表（BaseItemTypes / Words）繁中侧的替换单元格集合。
  * 物价注入：英文名命中价格后缀 → 追加到（简中化后或繁中原）显示名。
- * @param enNames 英文 Name 列全量（用于按英文名匹配价格）。
+ * @param enNames 英文名列全量（用于按英文名匹配价格）；priceInject 关或无价可注时传空数组。
+ * @param priceMap 英文名 → 价格后缀；通货用 buildPriceSuffixMap、暗金用 buildUniquePriceSuffixMap。
  */
-export function buildBaseEdits(
-  twBase: DatTable,
+export function buildNameEdits(
+  twTable: DatTable,
   enNames: string[],
   nameCol: StringColumn,
   toggles: L10nToggles,
   conv: Converter | null,
-  priceCache: PricesCache | null
+  priceMap: ReadonlyMap<string, string>
 ): CellEdit[] {
-  const twNames = readColumn(twBase, nameCol)
-  const priceMap =
-    toggles.priceInject && priceCache ? buildPriceSuffixMap(priceCache) : new Map<string, string>()
+  const twNames = readColumn(twTable, nameCol)
   const edits: CellEdit[] = []
-  for (let row = 0; row < twBase.rowCount; row++) {
+  for (let row = 0; row < twTable.rowCount; row++) {
     const orig = twNames[row]
     if (!orig) continue
     let val = toggles.simplified && conv ? conv.convert(orig) : orig
@@ -139,15 +142,16 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
 
   const conv = new Converter(io.opencc, io.terms)
 
-  // 需要提取的表：繁中 mods/base 恒需；英文 mods 仅 tierGold；英文 base 仅 priceInject（按英文名匹配）。
+  // 需要提取的表：繁中 mods 恒需；英文 mods 仅 tierGold；
+  // base/words 繁中在简中化或物价时需要；英文侧仅 priceInject（按英文名匹配）。
   const needEnMods = toggles.tierGold
   const needBase = toggles.simplified || toggles.priceInject
   const needEnBase = toggles.priceInject
 
   const paths: string[] = [L10N_PATHS.modsTw]
   if (needEnMods) paths.push(L10N_PATHS.modsEn)
-  if (needBase) paths.push(L10N_PATHS.baseTw)
-  if (needEnBase) paths.push(L10N_PATHS.baseEn)
+  if (needBase) paths.push(L10N_PATHS.baseTw, L10N_PATHS.wordsTw)
+  if (needEnBase) paths.push(L10N_PATHS.baseEn, L10N_PATHS.wordsEn)
   if (toggles.tierGold) paths.push(L10N_PATHS.statsEn)
   if (toggles.simplified || toggles.tierGold) paths.push(...io.csdPaths)
 
@@ -155,6 +159,7 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
 
   const nameColMods: StringColumn = { name: 'Name', offset: 98 }
   const nameColBase: StringColumn = { name: 'Name', offset: 32, localized: true }
+  const nameColWords: StringColumn = { name: 'Text', offset: 48, localized: true }
 
   // ---- Mods ----
   const twMods = parseDat(io.readFile(extracted[L10N_PATHS.modsTw]))
@@ -177,24 +182,50 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     replacements.push({ path: L10N_PATHS.modsTw, srcFile: file })
   }
 
-  // ---- BaseItemTypes ----
+  // ---- BaseItemTypes（通货价）与 Words（暗金价）----
   if (needBase) {
-    const twBase = parseDat(io.readFile(extracted[L10N_PATHS.baseTw]))
-    const enNames = needEnBase
-      ? readColumn(parseDat(io.readFile(extracted[L10N_PATHS.baseEn])), nameColBase)
-      : []
-    const baseEdits = buildBaseEdits(
-      twBase,
-      enNames,
-      nameColBase,
-      toggles,
-      toggles.simplified ? conv : null,
-      needEnBase ? io.priceCache : null
-    )
-    if (baseEdits.length > 0) {
-      const out = rewriteCells(twBase, baseEdits)
-      const file = io.writeTemp('baseitemtypes.tw.datc64', out)
-      replacements.push({ path: L10N_PATHS.baseTw, srcFile: file })
+    const nameTables: {
+      twPath: string
+      enPath: string
+      col: StringColumn
+      tempName: string
+      suffixMap: (cache: PricesCache) => Map<string, string>
+    }[] = [
+      {
+        twPath: L10N_PATHS.baseTw,
+        enPath: L10N_PATHS.baseEn,
+        col: nameColBase,
+        tempName: 'baseitemtypes.tw.datc64',
+        suffixMap: buildPriceSuffixMap
+      },
+      {
+        twPath: L10N_PATHS.wordsTw,
+        enPath: L10N_PATHS.wordsEn,
+        col: nameColWords,
+        tempName: 'words.tw.datc64',
+        suffixMap: buildUniquePriceSuffixMap
+      }
+    ]
+    for (const t of nameTables) {
+      const tw = parseDat(io.readFile(extracted[t.twPath]))
+      const enNames = needEnBase
+        ? readColumn(parseDat(io.readFile(extracted[t.enPath])), t.col)
+        : []
+      const priceMap =
+        toggles.priceInject && io.priceCache ? t.suffixMap(io.priceCache) : new Map<string, string>()
+      const edits = buildNameEdits(
+        tw,
+        enNames,
+        t.col,
+        toggles,
+        toggles.simplified ? conv : null,
+        priceMap
+      )
+      if (edits.length > 0) {
+        const out = rewriteCells(tw, edits)
+        const file = io.writeTemp(t.tempName, out)
+        replacements.push({ path: t.twPath, srcFile: file })
+      }
     }
   }
 

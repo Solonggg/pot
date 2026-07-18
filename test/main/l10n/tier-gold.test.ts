@@ -65,14 +65,74 @@ describe('deriveT1StatRanges', () => {
     expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'known']]))).toEqual([])
   })
 
-  it('单例 mod 不视为可判阶梯度', () => {
+  it('精华等特殊来源行（Id 词干不同）不劫持掉落梯度的 T1', () => {
     const buf = buildModsFixture([
       {
-        name: 'Unique-only effect', level: 80, domain: 1, gen: 1, families: [9],
-        stats: [{ id: 100, min: 20, max: 20 }]
+        id: 'SpellAddedFireDamage8', name: 'Flaming T2', level: 60, domain: 1, gen: 1, families: [7],
+        stats: [{ id: 100, min: 40, max: 50 }]
+      },
+      {
+        id: 'SpellAddedFireDamage9', name: 'Cremating', level: 74, domain: 1, gen: 1, families: [7],
+        stats: [{ id: 100, min: 53, max: 66 }]
+      },
+      {
+        // 精华专属行 Level 更高，但词干不同 → 独立单行梯度，被 ≥2 行过滤器排除
+        id: 'SpellAddedFireDamageEssence7', name: 'Essences', level: 80, domain: 1, gen: 1, families: [7],
+        stats: [{ id: 100, min: 70, max: 80 }]
       }
     ])
-    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'single_stat']]))).toEqual([])
+    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'spell_fire']]))).toEqual([
+      { row: 1, statIds: ['spell_fire'], ranges: [{ min: 53, max: 66 }] }
+    ])
+  })
+
+  it('同 Level 平阶梯度按数值幅度取最高阶（晕眩回避型数据）', () => {
+    const buf = buildModsFixture([
+      { id: 'StunAvoidance1', name: 'of Composure', level: 1, domain: 1, gen: 2, families: [5], stats: [{ id: 100, min: 11, max: 13 }] },
+      { id: 'StunAvoidance2', name: 'of Surefootedness', level: 1, domain: 1, gen: 2, families: [5], stats: [{ id: 100, min: 14, max: 16 }] },
+      { id: 'StunAvoidance4', name: 'of Relentlessness', level: 1, domain: 1, gen: 2, families: [5], stats: [{ id: 100, min: 20, max: 22 }] }
+    ])
+    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'stun_avoid']]))).toEqual([
+      { row: 2, statIds: ['stun_avoid'], ranges: [{ min: 20, max: 22 }] }
+    ])
+  })
+
+  it('单双手变体词干各自独立取 T1，互不顶替', () => {
+    const buf = buildModsFixture([
+      { id: 'SpellAddedColdDamage8', name: '1H T2', level: 60, domain: 1, gen: 1, families: [7], stats: [{ id: 100, min: 30, max: 40 }] },
+      { id: 'SpellAddedColdDamage9', name: '1H T1', level: 74, domain: 1, gen: 1, families: [7], stats: [{ id: 100, min: 44, max: 54 }] },
+      { id: 'SpellAddedColdDamageTwoHand8', name: '2H T2', level: 60, domain: 1, gen: 1, families: [7], stats: [{ id: 100, min: 45, max: 60 }] },
+      { id: 'SpellAddedColdDamageTwoHand9', name: '2H T1', level: 74, domain: 1, gen: 1, families: [7], stats: [{ id: 100, min: 66, max: 82 }] }
+    ])
+    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'spell_cold']]))).toEqual([
+      { row: 1, statIds: ['spell_cold'], ranges: [{ min: 44, max: 54 }] },
+      { row: 3, statIds: ['spell_cold'], ranges: [{ min: 66, max: 82 }] }
+    ])
+  })
+
+  it('单阶家族在无区间冲突时也标 T1（游戏详情页同样显示阶层 1）', () => {
+    const buf = buildModsFixture([
+      {
+        id: 'AbyssModExposureEffect', name: 'of Kurgal', level: 65, domain: 28, gen: 2, families: [9],
+        stats: [{ id: 100, min: 10, max: 15 }]
+      }
+    ])
+    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'exposure_effect_+%']]))).toEqual([
+      { row: 0, statIds: ['exposure_effect_+%'], ranges: [{ min: 10, max: 15 }] }
+    ])
+  })
+
+  it('单阶家族区间盖住其他家族低阶 roll 时不标（污染防护）', () => {
+    const buf = buildModsFixture([
+      // 掉落梯度：T2 8..11 / T1 20..23
+      { id: 'ChaosResist2', name: 'of Banishment', level: 30, domain: 1, gen: 2, families: [3], stats: [{ id: 100, min: 8, max: 11 }] },
+      { id: 'ChaosResist5', name: 'of Exile', level: 68, domain: 1, gen: 2, families: [3], stats: [{ id: 100, min: 20, max: 23 }] },
+      // 单阶宽区间特殊词缀 3..41 盖住掉落 T2 → 不得作为 T1 注入
+      { id: 'ConvertedSoulHybridResistance1', name: 'of the Soul', level: 65, domain: 1, gen: 2, families: [4], stats: [{ id: 100, min: 3, max: 41 }] }
+    ])
+    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'base_chaos_damage_resistance_%']]))).toEqual([
+      { row: 1, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 20, max: 23 }] }
+    ])
   })
 })
 

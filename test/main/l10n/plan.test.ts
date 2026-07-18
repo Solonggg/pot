@@ -1,5 +1,5 @@
 /**
- * PatchPlan 三开关组合逻辑单测（纯变换 buildModsEdits / buildBaseEdits + generatePlan 组合）。
+ * PatchPlan 三开关组合逻辑单测（纯变换 buildModsEdits / buildNameEdits + generatePlan 组合）。
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
@@ -8,11 +8,12 @@ import { parseDat, readColumn, rewriteCells, type StringColumn } from '../../../
 import { Converter } from '../../../src/main/l10n/convert'
 import {
   buildModsEdits,
-  buildBaseEdits,
+  buildNameEdits,
   generatePlan,
   type PlanIO,
   L10N_PATHS
 } from '../../../src/main/l10n/plan'
+import { buildPriceSuffixMap } from '../../../src/main/l10n/price-inject'
 import { buildModsFixture } from './fixtures/build-mods'
 import { buildDat } from './fixtures/build-dat'
 import { decodeCsd, encodeCsd } from '../../../src/main/l10n/csd'
@@ -75,42 +76,45 @@ function priceCache(): PricesCache {
     meta: {
       leagues: [{ value: 'S', isCurrent: true, divinePrice: 100 }],
       currency: [{ apiId: 'currency', label: '', kind: 'currency' }],
-      unique: []
+      unique: [{ apiId: 'accessory', label: '', kind: 'unique' }]
     },
     data: {
       'currency|currency': [
         { id: '', name: 'Chaos Orb', iconUrl: '', category: 'currency', currentPrice: 30, quantity: null, history: [] }
+      ],
+      'unique|accessory': [
+        { id: '', name: 'Temporalis', baseType: 'Silk Robe', iconUrl: '', category: 'accessory', currentPrice: 2000, quantity: null, history: [] }
       ]
     }
   }
 }
 
-describe('buildBaseEdits', () => {
+describe('buildNameEdits', () => {
   const twBase = () =>
     parseDat(buildDat(2, 40, [{ offset: 32, values: ['混沌石', '其他'] }]))
   const enNames = ['Chaos Orb', 'Other']
 
   it('仅物价注入（不简中）：命中英文名追加后缀', () => {
-    const edits = buildBaseEdits(
+    const edits = buildNameEdits(
       twBase(),
       enNames,
       BASE_NAME,
       { simplified: false, tierGold: false, priceInject: true },
       null,
-      priceCache()
+      buildPriceSuffixMap(priceCache())
     )
     expect(edits).toHaveLength(1)
     expect(edits[0].newValue).toBe('混沌石 30E')
   })
 
   it('简中 + 物价：先转简再追加后缀', () => {
-    const edits = buildBaseEdits(
+    const edits = buildNameEdits(
       twBase(),
       enNames,
       BASE_NAME,
       { simplified: true, tierGold: false, priceInject: true },
       new Converter((s) => s, []),
-      priceCache()
+      buildPriceSuffixMap(priceCache())
     )
     expect(edits[0].newValue).toBe('混沌石 30E')
   })
@@ -154,7 +158,9 @@ describe('generatePlan 组合', () => {
       [CSD_PATH]: csd,
       // 含繁体“獲”以便简中化产生实际改动（fakeOpencc: 獲→获）。
       [L10N_PATHS.baseTw]: buildDat(1, 40, [{ offset: 32, values: ['獲得之石'] }]),
-      [L10N_PATHS.baseEn]: buildDat(1, 40, [{ offset: 32, values: ['Chaos Orb'] }])
+      [L10N_PATHS.baseEn]: buildDat(1, 40, [{ offset: 32, values: ['Chaos Orb'] }]),
+      [L10N_PATHS.wordsTw]: buildDat(2, 56, [{ offset: 48, values: ['時空之影', '其他字'] }]),
+      [L10N_PATHS.wordsEn]: buildDat(2, 56, [{ offset: 48, values: ['Temporalis', 'Other Word'] }])
     }
     const disk = new Map<string, Buffer>()
     return {
@@ -202,13 +208,18 @@ describe('generatePlan 组合', () => {
     expect(paths).toContain(L10N_PATHS.baseTw)
   })
 
-  it('仅物价 → 只改 base', async () => {
+  it('仅物价 → 改 base（通货价）+ words（暗金价）', async () => {
+    const io = memIO()
     const plan = await generatePlan(
       { simplified: false, tierGold: false, priceInject: true },
-      memIO()
+      io
     )
     const paths = plan.replacements.map((r) => r.path)
-    expect(paths).toEqual([L10N_PATHS.baseTw])
+    expect(paths).toEqual([L10N_PATHS.baseTw, L10N_PATHS.wordsTw])
+    const wordsRep = plan.replacements.find((r) => r.path === L10N_PATHS.wordsTw)!
+    const names = readColumn(parseDat(io.readFile(wordsRep.srcFile)), { name: 'Text', offset: 48 })
+    expect(names[0]).toBe('時空之影 20D') // 2000 exalted / divine 100 = 20 Divine
+    expect(names[1]).toBe('其他字') // 无价条目不动
   })
 
   it('仅金色 → 只改 CSD，不改 Mods.Name', async () => {

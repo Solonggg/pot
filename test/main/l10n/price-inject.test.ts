@@ -7,8 +7,10 @@ import type { PricesCache } from '../../../src/shared/prices'
 import {
   formatPrice,
   buildPriceSuffixMap,
+  buildUniquePriceSuffixMap,
   divinePriceOf,
-  currencyEntries
+  currencyEntries,
+  uniqueEntries
 } from '../../../src/main/l10n/price-inject'
 
 describe('formatPrice', () => {
@@ -43,7 +45,10 @@ function fakeCache(): PricesCache {
         { apiId: 'currency', label: '通货', kind: 'currency' },
         { apiId: 'fragments', label: '碎片', kind: 'currency' }
       ],
-      unique: []
+      unique: [
+        { apiId: 'accessory', label: '饰品', kind: 'unique' },
+        { apiId: 'jewel', label: '珠宝', kind: 'unique' }
+      ]
     },
     data: {
       'currency|currency': [
@@ -51,7 +56,10 @@ function fakeCache(): PricesCache {
         entry('Chaos Orb', 30),
         entry('Mirror of Kalandra', 635600)
       ],
-      'currency|fragments': [entry('Some Fragment', 5)]
+      'currency|fragments': [entry('Some Fragment', 5)],
+      'unique|accessory': [entry('Headhunter', 45000)],
+      // 同名多变体（Grand Spectrum）取最高价
+      'unique|jewel': [entry('Grand Spectrum', 200), entry('Grand Spectrum', 900)]
     }
   }
 }
@@ -91,5 +99,19 @@ describe('buildPriceSuffixMap', () => {
     expect(m.get('Divine Orb')).toBe('1.0D')
     expect(m.get('Chaos Orb')).toBe('30E') // 30/100 <1 → E
     expect(m.get('Some Fragment')).toBe('5E')
+    expect(m.get('Headhunter')).toBeUndefined() // 暗金不进通货映射
+  })
+})
+
+describe('uniqueEntries / buildUniquePriceSuffixMap', () => {
+  it('合并 unique 分类，同名取最高价', () => {
+    const names = uniqueEntries(fakeCache()).map((e) => e.name).sort()
+    expect(names).toEqual(['Grand Spectrum', 'Headhunter'])
+  })
+  it('暗金英文名 → 价格后缀', () => {
+    const m = buildUniquePriceSuffixMap(fakeCache())
+    expect(m.get('Headhunter')).toBe('450D')
+    expect(m.get('Grand Spectrum')).toBe('9.0D') // 900/100，多变体取最高
+    expect(m.get('Chaos Orb')).toBeUndefined() // 通货不进暗金映射
   })
 })

@@ -19,6 +19,8 @@ export interface ModStatRow {
 }
 
 export interface ModRow {
+  /** Mods.Id（offset 0）。缺省 Mod{行号+1}——各行共享词干 'Mod'，不影响旧用例分组。 */
+  id?: string
   name: string
   level: number
   domain: number
@@ -59,6 +61,8 @@ export function buildModsFixture(rows: ModRow[]): Buffer {
     for (const off of STAT_OFFSETS) {
       fixed.fill(0xfe, rowBase + off, rowBase + off + 16)
     }
+    // Id @0
+    writeU64(fixed, rowBase, intern(row.id ?? `Mod${r + 1}`))
     // Name @98
     writeU64(fixed, rowBase + 98, intern(row.name))
     // Level i32 @26

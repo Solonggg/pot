@@ -166,27 +166,30 @@ export function injectTierGoldText(
       if (!condition) continue
 
       // 选 base：非放行位须覆盖 T1 区间；放行位不作约束（注入行继承其原条件）。
-      const base = originalRules.find((rule) =>
+      // 必须对**每个**覆盖分支各注入一条：多分支描述（如武器物理% 的
+      // local_weapon_no_physical_damage 标志位分支）若只取首条，注入行会继承错误分支的
+      // 放行位条件，真实物品永远匹配不上（Merciless/Dictator's 漏标实证，2026-07-18）。
+      const bases = originalRules.filter((rule) =>
         !rule.text.includes('<rgb(') && rule.conditions.every((token, i) => {
           const range = condition.ranges[i]
           return range === null || coversRange(token, range.min, range.max)
         })
       )
-      if (!base) continue
+      for (const base of bases) {
+        // 放行位继承 base 原条件，与原规则形状一致。
+        const finalTokens = condition.tokens.map((t, i) => t ?? base.conditions[i])
+        const key = finalTokens.join(' ')
+        if (seen.has(key)) continue
+        seen.add(key)
 
-      // 放行位继承 base 原条件，与原规则形状一致。
-      const finalTokens = condition.tokens.map((t, i) => t ?? base.conditions[i])
-      const key = finalTokens.join(' ')
-      if (seen.has(key)) continue
-      seen.add(key)
+        const alreadyPresent = originalRules.some((rule) =>
+          rule.conditions.join(' ') === key && rule.text.includes('<rgb(')
+        )
+        if (alreadyPresent) continue
 
-      const alreadyPresent = originalRules.some((rule) =>
-        rule.conditions.join(' ') === key && rule.text.includes('<rgb(')
-      )
-      if (alreadyPresent) continue
-
-      const line = `${base.indent}${key} "${wrapGold(base.text, markGold)}"${base.suffix}`
-      additions.push(withOriginalCr(lines[ruleStart], line))
+        const line = `${base.indent}${key} "${wrapGold(base.text, markGold)}"${base.suffix}`
+        additions.push(withOriginalCr(lines[ruleStart], line))
+      }
     }
     if (additions.length === 0) continue
 
