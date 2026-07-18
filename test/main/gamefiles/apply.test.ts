@@ -472,6 +472,82 @@ describe('applyPatches 编排', () => {
   })
 })
 
+/** 两侧都已应用的记录（按域还原用）。 */
+const APPLIED_BOTH: EffectiveOptions = {
+  l10n: { simplified: true, tierGold: true, priceInject: false },
+  fx: ['particles'] as EffectiveOptions['fx'],
+  skillDirs: ['metadata/effects/spells/arc'],
+  skillDims: { 'metadata/effects/spells/arc': ['particles'] as FxDim[] }
+}
+
+describe('restorePatches 按域还原', () => {
+  it('还原汉化域：只重建特效 plan 写回，汉化不入计划，restored+replaced 标记按域', async () => {
+    const { deps, calls, captured } = makeDeps({ getAppliedOptions: vi.fn(() => APPLIED_BOTH) })
+    const res = await restorePatches(deps, 'l10n')
+    expect(res.ok).toBe(true)
+    expect(res.restored).toBe(true)
+    expect(res.replaced).toBe(1)
+    // 只构建特效 plan；写回短窗口完整执行；persist 记录「汉化全关 + 特效保留」。
+    expect(deps.buildL10nPlan).not.toHaveBeenCalled()
+    expect(deps.buildFxPlan).toHaveBeenCalledOnce()
+    expect(calls).toEqual(['heal', 'baselineIndex', 'fx', 'restore', 'backup', 'write', 'stamp', 'persist'])
+    expect(captured.applied?.l10n.simplified).toBe(false)
+    expect(captured.applied?.fx).toEqual(['particles'])
+    expect(captured.applied?.skillDirs).toEqual(['metadata/effects/spells/arc'])
+    expect(deps.clearApplied).not.toHaveBeenCalled()
+  })
+
+  it('还原特效域：大类与定向技能一并撤销，只重建汉化 plan', async () => {
+    const { deps, captured } = makeDeps({ getAppliedOptions: vi.fn(() => APPLIED_BOTH) })
+    const res = await restorePatches(deps, 'fx')
+    expect(res.ok).toBe(true)
+    expect(res.restored).toBe(true)
+    expect(deps.buildFxPlan).not.toHaveBeenCalled()
+    expect(deps.buildL10nPlan).toHaveBeenCalledOnce()
+    expect(captured.applied?.fx).toEqual([])
+    expect(captured.applied?.skillDirs).toEqual([])
+    expect(captured.applied?.l10n.simplified).toBe(true)
+  })
+
+  it('按域还原但另一页本就为空 → 等价整体还原（回基线 + 清记录，不构建不写回）', async () => {
+    const appliedL10nOnly: EffectiveOptions = { ...APPLIED_NONE, l10n: { simplified: true, tierGold: false, priceInject: false } }
+    const { deps, calls } = makeDeps({ getAppliedOptions: vi.fn(() => appliedL10nOnly) })
+    const res = await restorePatches(deps, 'l10n')
+    expect(res.ok).toBe(true)
+    expect(res.restored).toBe(true)
+    expect(res.replaced).toBeUndefined()
+    expect(deps.buildL10nPlan).not.toHaveBeenCalled()
+    expect(deps.buildFxPlan).not.toHaveBeenCalled()
+    expect(calls).toEqual(['heal', 'restore', 'clearApplied'])
+  })
+
+  it('按域还原、剩余域 plan 为空 → 回基线 + 清记录（不留污染态）', async () => {
+    const { deps, calls } = makeDeps({
+      getAppliedOptions: vi.fn(() => APPLIED_BOTH),
+      buildFxPlan: vi.fn(async () => ({ replacements: [] as Replacement[] }))
+    })
+    const res = await restorePatches(deps, 'l10n')
+    expect(res.ok).toBe(true)
+    expect(res.restored).toBe(true)
+    expect(calls).toEqual(['heal', 'baselineIndex', 'restore', 'clearApplied'])
+  })
+
+  it('按域还原构建期抛错 → failed，游戏文件未被触碰', async () => {
+    const { deps } = makeDeps({
+      getAppliedOptions: vi.fn(() => APPLIED_BOTH),
+      buildFxPlan: vi.fn(async () => {
+        throw new Error('构建失败')
+      })
+    })
+    const res = await restorePatches(deps, 'l10n')
+    expect(res.ok).toBe(false)
+    expect(res.errorCode).toBe('failed')
+    expect(deps.restoreToBaseline).not.toHaveBeenCalled()
+    expect(deps.writePlan).not.toHaveBeenCalled()
+    expect(deps.clearApplied).not.toHaveBeenCalled()
+  })
+})
+
 describe('restorePatches', () => {
   it('正常还原 → ok + restored:true，先自愈 → 再 restoreToBaseline → 清空 applied', async () => {
     const { deps, calls } = makeDeps()

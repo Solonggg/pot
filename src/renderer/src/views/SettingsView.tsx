@@ -1,41 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Select } from '../components/Select'
+import { Switch } from '../components/Switch'
 import { modifier } from '../modifier'
 import { REGEX_QUICK_HOTKEY_DEFAULT, type AppSettings, type AuthStatus, type GameClientKind, type GameClientLang, type GamePathCandidate } from '@shared/auth'
 import { useT } from '../i18n'
-
-/** 金色纪律开关滑块（替代复选框）：轨道/滑块取 tokens.css 金色系 token，无饱和红绿蓝。
- *  语义按钮 role="switch"，键盘可达；受控由 checked/onChange 驱动。 */
-function Switch({
-  checked,
-  onChange,
-  label,
-  hint
-}: {
-  checked: boolean
-  onChange(next: boolean): void
-  label: string
-  hint?: string
-}): JSX.Element {
-  return (
-    <div className="switch-row">
-      <span className="switch-text">
-        <strong>{label}</strong>
-        {hint && <span>{hint}</span>}
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={checked}
-        aria-label={label}
-        className={`switch${checked ? ' on' : ''}`}
-        onClick={() => onChange(!checked)}
-      >
-        <span className="switch-thumb" />
-      </button>
-    </div>
-  )
-}
 
 /** 官方网站登录块（网页登录抓 cookie，解锁需登录的功能）：并入「游戏」卡，不再独立成卡 */
 function AccountLogin(): JSX.Element {

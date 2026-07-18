@@ -116,6 +116,7 @@
 - `.icon-btn`
 - `.tabs`、`.seg-btn`、`.chip`
 - `.field-row`、`.range-row`、`.filter-section`
+- `.switch`、`Switch.tsx`（布尔选项统一用开关滑块；`type="checkbox"` 只用于列表/网格的多选勾选，如特效页技能网格）
 - `Pager.tsx`
 
 禁止在视图 CSS 中复制同类控件。确需扩展时，先判断是基础组件的新语义，还是仅当前页面的布局钩子。

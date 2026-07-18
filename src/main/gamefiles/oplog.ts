@@ -41,7 +41,8 @@ export function buildOpEntry(
 ): GamePatchOpEntry | null {
   if (!result.ok && result.errorCode && PRECHECK_CODES.has(result.errorCode)) return null
   const entry: GamePatchOpEntry = { ts, op, ok: result.ok }
-  if (op === 'apply' && domain) entry.domain = domain
+  // apply 与按域还原都记 domain（整体还原无 domain）。
+  if (domain) entry.domain = domain
   if (result.restored) entry.restored = true
   if (result.ok && typeof result.replaced === 'number') entry.replaced = result.replaced
   if (!result.ok) {

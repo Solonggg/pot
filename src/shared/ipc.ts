@@ -204,7 +204,8 @@ export interface PotApi {
     status(): Promise<GamePatchStatus>
     /** 汉化 + 特效合并为一次写回 */
     apply(req: ApplyRequest): Promise<GamePatchResult>
-    restore(): Promise<GamePatchResult>
+    /** 还原：传 domain 只撤该域（另一页补丁重建保留）；缺省整体还原到官方原始。 */
+    restore(domain?: 'l10n' | 'fx'): Promise<GamePatchResult>
     /** 读 game.db fx_skill 表（技能定向屏蔽列表） */
     fxSkills(): Promise<FxSkillEntry[]>
     /** 只读本地维度缓存（绝不哈希、绝不扫描；无缓存返回空表），供特效页瞬时渲染与设置页读上次同步时刻 */

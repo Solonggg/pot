@@ -16,7 +16,8 @@
  *   - 进度四阶段（extract/transform/pack/write）经注入的 onProgress 推送，
  *     transform 期间由 fx onProgress 增量推 {stage:'transform', done, total}；
  *   - 成功应用后把「组合后的两侧有效开关」写入 applied*（persistApplied）；
- *     还原成功后清空 applied*（clearApplied）。
+ *   - 还原按域进行（restorePatches domain）：只撤本域，另一页已应用补丁重建写回、互不影响；
+ *     整体还原（缺省域）或剩余域全空时才回官方原始并清空 applied*（clearApplied）。
  *
  * 纯编排逻辑与真实 IO（sidecar / electron / 文件系统）经 ApplyDeps 注入解耦，
  * 便于单测覆盖「域组合→plan 合并、先还原后应用顺序、进度序列、拒绝分支」。
@@ -153,6 +154,40 @@ function resolveEffective(req: ApplyRequest, applied: EffectiveOptions): Effecti
   }
 }
 
+/** 构建期（不触碰任何游戏文件）：按有效开关生成两侧 plan 并合并。 */
+async function buildMergedPlan(eff: EffectiveOptions, deps: ApplyDeps): Promise<PatchPlan> {
+  // 取基线 index：须在 restoreToBaseline 前判定——已 patched 态现行 index 指向补丁内容，
+  // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（非 patched 态返回 null）。
+  const indexFile = await deps.getBaselineIndexFile()
+
+  // 提取 + 转换（两侧 plan 内部各自完成 extract→变换→写临时，全程只读游戏文件、不写）。
+  deps.onProgress({ stage: 'extract', done: 0, total: 1 })
+  const l10nPlan = anyL10n(eff.l10n)
+    ? await deps.buildL10nPlan(eff.l10n, indexFile)
+    : { replacements: [] as Replacement[] }
+  deps.onProgress({ stage: 'transform', done: 0, total: 1 })
+  const fxPlan = anyFx(eff.fx, eff.skillDirs)
+    ? await deps.buildFxPlan(eff.fx, eff.skillDirs, eff.skillDims, indexFile)
+    : { replacements: [] as Replacement[] }
+
+  return mergePlans(l10nPlan, fxPlan)
+}
+
+/** 写回短窗口（秒级）：还原基线 → 备份 → 写回 → 戳基线。返回实际替换数。 */
+async function writeWindow(merged: PatchPlan, entries: Replacement[], deps: ApplyDeps): Promise<number> {
+  // 先还原到基线，令现行 index 回到干净基线，再在其上一次性写回全量 plan（避免叠加漂移）。
+  await deps.restoreToBaseline()
+  deps.onProgress({ stage: 'pack', done: 0, total: entries.length })
+  // 备份必须在写回前完成（此刻 index 已是基线）。
+  await deps.createBackup(entries.map((r) => r.path), merged.bundleName ?? 'Pot')
+  deps.onProgress({ stage: 'write', done: 0, total: entries.length })
+  const replaced = await deps.writePlan(merged)
+  // 写回后回填「应用后」hash，供后续自补丁识别。
+  await deps.stampPatched()
+  deps.onProgress({ stage: 'write', done: entries.length, total: entries.length })
+  return replaced
+}
+
 /**
  * 应用补丁（按域提交，物理上一次全量写回）。
  * 顺序：校验 → 组合两侧有效开关 → 【构建期·零接触游戏文件】取基线 index → 生成两侧 plan → 合并
@@ -191,22 +226,7 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
       return { ok: false, errorCode: 'nothing-to-apply' }
     }
 
-    // === 构建期（不触碰任何游戏文件） ===
-    // 取基线 index：须在 restoreToBaseline 前判定——已 patched 态现行 index 指向补丁内容，
-    // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（非 patched 态返回 null）。
-    const indexFile = await deps.getBaselineIndexFile()
-
-    // 提取 + 转换（两侧 plan 内部各自完成 extract→变换→写临时，全程只读游戏文件、不写）。
-    deps.onProgress({ stage: 'extract', done: 0, total: 1 })
-    const l10nPlan = anyL10n(eff.l10n)
-      ? await deps.buildL10nPlan(eff.l10n, indexFile)
-      : { replacements: [] as Replacement[] }
-    deps.onProgress({ stage: 'transform', done: 0, total: 1 })
-    const fxPlan = anyFx(eff.fx, eff.skillDirs)
-      ? await deps.buildFxPlan(eff.fx, eff.skillDirs, eff.skillDims, indexFile)
-      : { replacements: [] as Replacement[] }
-
-    const merged = mergePlans(l10nPlan, fxPlan)
+    const merged = await buildMergedPlan(eff, deps)
     const entries = planEntries(merged)
     if (entries.length === 0) {
       // 开关虽开但无实际改动（如全繁中已是简体 / 无命中文件）——按空处理，仍视为成功但不写回、不触碰游戏文件。
@@ -214,18 +234,7 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
       return { ok: true, replaced: 0 }
     }
 
-    // === 写回短窗口（秒级，此前从未改动游戏文件） ===
-    // 先还原到基线，令现行 index 回到干净基线，再在其上一次性写回全量 plan（避免叠加漂移）。
-    await deps.restoreToBaseline()
-    deps.onProgress({ stage: 'pack', done: 0, total: entries.length })
-    // 备份必须在写回前完成（此刻 index 已是基线）。
-    await deps.createBackup(entries.map((r) => r.path), merged.bundleName ?? 'Pot')
-    deps.onProgress({ stage: 'write', done: 0, total: entries.length })
-    const replaced = await deps.writePlan(merged)
-    // 写回后回填「应用后」hash，供后续自补丁识别。
-    await deps.stampPatched()
-    deps.onProgress({ stage: 'write', done: entries.length, total: entries.length })
-
+    const replaced = await writeWindow(merged, entries, deps)
     deps.persistApplied(eff)
     return { ok: true, replaced }
   } catch (e) {
@@ -233,8 +242,14 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
   }
 }
 
-/** 还原到官方原始文件。 */
-export async function restorePatches(deps: ApplyDeps): Promise<GamePatchResult> {
+/** 还原域：'l10n'=只撤汉化；'fx'=只撤特效（大类 + 定向技能）；缺省=整体还原到官方原始。 */
+export type RestoreDomain = 'l10n' | 'fx'
+
+/**
+ * 还原补丁。按域还原时只撤销本域：另一页仍有已应用补丁则按「本域全关」重建剩余计划并
+ * 一次写回（另一页不受影响）；另一页本就为空则等价整体还原。整体还原（缺省）撤销全部补丁。
+ */
+export async function restorePatches(deps: ApplyDeps, domain?: RestoreDomain): Promise<GamePatchResult> {
   if (!deps.gamePath) {
     return { ok: false, errorCode: 'no-game-path' }
   }
@@ -244,8 +259,30 @@ export async function restorePatches(deps: ApplyDeps): Promise<GamePatchResult> 
   try {
     // 还原前自愈：若容器处于「自补丁在身、备份记录失联」态，先归位再走常规还原（详见 healSelfPatch 注释）。
     await deps.healSelfPatch()
+
+    if (domain) {
+      const applied = deps.getAppliedOptions()
+      const eff: EffectiveOptions =
+        domain === 'l10n'
+          ? { l10n: L10N_ALL_OFF, fx: applied.fx, skillDirs: applied.skillDirs, skillDims: applied.skillDims }
+          : { l10n: applied.l10n, fx: [], skillDirs: [], skillDims: {} }
+      if (anyL10n(eff.l10n) || anyFx(eff.fx, eff.skillDirs)) {
+        const merged = await buildMergedPlan(eff, deps)
+        const entries = planEntries(merged)
+        if (entries.length > 0) {
+          // 剩余域重建写回：本域补丁消失，另一页保持原样。replaced>0 标记「按域还原」，
+          // UI 据此提示「本页补丁已撤销、其余保留」而非「还原到官方原始」。
+          const replaced = await writeWindow(merged, entries, deps)
+          deps.persistApplied(eff)
+          return { ok: true, restored: true, replaced }
+        }
+        // 剩余域开关虽开但无实际改动 → 最终状态就是基线，走整体还原。
+      }
+      // 另一页本就为空（或无实际改动）：按域还原等价整体还原。
+    }
+
     await deps.restoreToBaseline()
-    // 还原撤销全部补丁，applied* 记录随之作废。
+    // 还原到官方原始，applied* 记录随之作废。
     deps.clearApplied()
     return { ok: true, restored: true }
   } catch (e) {

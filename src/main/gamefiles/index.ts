@@ -49,7 +49,7 @@ import {
 } from './status'
 import type { GgpkMeta } from './types'
 import { appendOpLog, buildOpEntry, readOpLog } from './oplog'
-import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions } from './apply'
+import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions, type RestoreDomain } from './apply'
 import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
 import { tw2s } from '../l10n/opencc'
@@ -592,10 +592,10 @@ export function registerGamefilesIpc(): void {
     }
   )
 
-  ipcMain.handle(IPC.gamefilesRestore, async (e): Promise<GamePatchResult> => {
-    const res = await runPatchOp((deps) => restorePatches(deps), e.sender)
+  ipcMain.handle(IPC.gamefilesRestore, async (e, domain?: RestoreDomain): Promise<GamePatchResult> => {
+    const res = await runPatchOp((deps) => restorePatches(deps, domain), e.sender)
     try {
-      appendOpLog(app.getPath('userData'), buildOpEntry('restore', res, new Date().toISOString()))
+      appendOpLog(app.getPath('userData'), buildOpEntry('restore', res, new Date().toISOString(), domain))
     } catch (err) {
       console.error('[gamefiles] 写操作日志失败：', err)
     }

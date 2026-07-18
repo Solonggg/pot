@@ -12,6 +12,7 @@ import type { FxDim, FxDimsResult, FxGemDetail, FxGemDetails, FxSkillEntry } fro
 import { DEFAULT_FX_DIMS } from '@shared/gamefiles'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
+import { Switch } from '../components/Switch'
 import { GemTooltip } from '../components/poe-tooltip/GemTooltip'
 import { useGamePatch } from './useGamePatch'
 import { useT } from '../i18n'
@@ -139,10 +140,9 @@ function FxDimsPopover({
       style={{ left, top, width: W }}
     >
       <div className="fx-dims-pop-title">{t('fxView.dims.popTitle', { name })}</div>
-      <label className="fx-dims-follow">
-        <input type="checkbox" checked={following} onChange={toggleFollow} />
-        <span>{t('fxView.dims.follow')}</span>
-      </label>
+      <div className="fx-dims-follow">
+        <Switch checked={following} onChange={toggleFollow} label={t('fxView.dims.follow')} />
+      </div>
       {notSynced ? (
         <div className="fx-dims-notice">
           <span>{t('fxView.dims.notSynced')}</span>
@@ -441,9 +441,9 @@ export function FxView({
     for (const d of skillDirs) skillDims[d] = customDims[d] ?? globalDims
     void gp.apply({ domain: 'fxSkills', skillDirs, skillDims })
   }
-  // 还原为全局操作（撤销全部补丁，含汉化）。
+  // 按域还原：只撤特效补丁（大类 + 定向技能），汉化保留。
   const onRestore = (): void => {
-    void gp.restore()
+    void gp.restore('fx')
   }
 
   // 打开维度弹层：阻断勾选/冒泡，清掉悬浮，记录锚点。
@@ -476,22 +476,18 @@ export function FxView({
           <p>{t('fxView.dims.desc')}</p>
           <div className="gp-toggles">
             {DIM_ROWS.map((d) => (
-              <label className="toggle-row" key={d}>
-                <input
-                  type="checkbox"
-                  checked={globalDims.includes(d)}
-                  disabled={gp.busy}
-                  onChange={() => toggleGlobalDim(d)}
-                />
-                <span className="toggle-label">
-                  <strong>{t(`fxView.dims.${d}`)}</strong>
-                  <span>{t(`fxView.dims.${d}.hint`)}</span>
-                </span>
-              </label>
+              <Switch
+                key={d}
+                checked={globalDims.includes(d)}
+                disabled={gp.busy}
+                onChange={() => toggleGlobalDim(d)}
+                label={t(`fxView.dims.${d}`)}
+                hint={t(`fxView.dims.${d}.hint`)}
+              />
             ))}
           </div>
 
-          {/* 应用区（提交 skillDirs + skillDims，并带全局还原）：随屏蔽维度卡放右栏。 */}
+          {/* 应用区（提交 skillDirs + skillDims，还原只撤特效域）：随屏蔽维度卡放右栏。 */}
           <GamePatchActions
             disabled={disabled}
             busy={gp.busy}
@@ -501,6 +497,7 @@ export function FxView({
             onApply={onApplySkills}
             onRestore={onRestore}
             canRestore={canRestore}
+            restoreHint={t('fxView.restoreHint')}
           />
         </section>
 

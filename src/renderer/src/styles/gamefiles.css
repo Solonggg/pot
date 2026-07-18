@@ -430,18 +430,11 @@
   color: var(--fg);
   letter-spacing: 0.02em;
 }
-.fx-dims-follow {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* 弹层内「跟随全局」开关（复用全局 .switch）：标题字号压小与弹层一致。 */
+.fx-dims-follow .switch-text strong {
   font-size: 12px;
+  font-weight: 400;
   color: var(--fg-2);
-  cursor: pointer;
-}
-.fx-dims-follow input[type='checkbox'] {
-  width: 14px;
-  height: 14px;
-  cursor: pointer;
 }
 .fx-dims-notice {
   display: flex;

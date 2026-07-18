@@ -27,7 +27,8 @@ export interface UseGamePatch {
   /** 上次操作结果（用于出错误提示）；null 表示尚无。 */
   lastResult: GamePatchResult | null
   apply(req: ApplyRequest): Promise<void>
-  restore(): Promise<void>
+  /** 按域还原：只撤本页补丁，另一页保留；缺省整体还原。按域还原会重建剩余计划，展示进度。 */
+  restore(domain?: 'l10n' | 'fx'): Promise<void>
   /** 只读本地维度缓存（瞬时，不哈希不扫描；未同步过返回空表）。 */
   fxDims(): Promise<FxDimsResult>
   /** 阶段序（进度条分段展示用）。 */
@@ -90,17 +91,23 @@ export function useGamePatch(): UseGamePatch {
     [refresh]
   )
 
-  const restore = useCallback(async () => {
-    setBusy(true)
-    setLastResult(null)
-    try {
-      const res = await window.pot.gamefiles.restore()
-      if (mounted.current) setLastResult(res)
-      await refresh()
-    } finally {
-      if (mounted.current) setBusy(false)
-    }
-  }, [refresh])
+  const restore = useCallback(
+    async (domain?: 'l10n' | 'fx') => {
+      setBusy(true)
+      setLastResult(null)
+      try {
+        const res = await window.pot.gamefiles.restore(domain)
+        if (mounted.current) setLastResult(res)
+        await refresh()
+      } finally {
+        if (mounted.current) {
+          setBusy(false)
+          setProgress(null)
+        }
+      }
+    },
+    [refresh]
+  )
 
   const fxDims = useCallback(() => window.pot.gamefiles.fxDims(), [])
 

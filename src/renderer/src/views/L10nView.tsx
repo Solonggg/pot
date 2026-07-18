@@ -1,6 +1,6 @@
 /**
  * 汉化补丁视图：汉化选项主卡（简中化 / T1 标记 / T2 标记 / 物价 + 应用/还原）在上，状态卡紧跟其后。
- * 应用只提交本页汉化开关（domain='l10n'）；特效侧由 main 沿用上次实际应用状态，两页语义独立。
+ * 应用与还原都只作用本页汉化域（domain='l10n'）；特效侧由 main 沿用上次实际应用状态，两页互不影响。
  * author: wangjie
  */
 import { useEffect, useState } from 'react'
@@ -8,6 +8,7 @@ import type { AppSettings } from '@shared/auth'
 import type { L10nOptions } from '@shared/gamefiles'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
+import { Switch } from '../components/Switch'
 import { useGamePatch } from './useGamePatch'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
@@ -52,18 +53,15 @@ export function L10nView({
         <p>{t('l10nView.toggles.desc')}</p>
         <div className="gp-toggles">
           {(['simplified', 'tierGold', 'tierGold2', 'priceInject'] as const).map((k) => (
-            <label className="toggle-row" key={k}>
-              <input
-                type="checkbox"
-                checked={opts[k] ?? false}
-                disabled={gp.busy}
-                onChange={(e) => setOpt(k, e.target.checked)}
-              />
-              <span className="toggle-label">
-                <strong>{t(`l10nView.toggle.${k}.title`)}</strong>
-                <span>{t(`l10nView.toggle.${k}.hint`)}</span>
-              </span>
-            </label>
+            <Switch
+              key={k}
+              checked={opts[k] ?? false}
+              disabled={gp.busy}
+              onChange={(v) => setOpt(k, v)}
+              label={t(`l10nView.toggle.${k}.title`)}
+              // 仅简中化保留说明小字，其余标题自明（用户指定精简文案）。
+              hint={k === 'simplified' ? t('l10nView.toggle.simplified.hint') : undefined}
+            />
           ))}
         </div>
 
@@ -74,8 +72,9 @@ export function L10nView({
           stages={gp.stages}
           result={gp.lastResult}
           onApply={onApply}
-          onRestore={() => void gp.restore()}
+          onRestore={() => void gp.restore('l10n')}
           canRestore={gp.status?.state === 'patched'}
+          restoreHint={t('l10nView.restoreHint')}
         />
       </section>
 
