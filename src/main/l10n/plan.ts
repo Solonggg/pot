@@ -26,7 +26,7 @@ import { parseDat, readColumn, rewriteCells } from './datc64'
 import { convertCsdBuffer, decodeCsd, encodeCsd, type TextTransform } from './csd'
 import { injectTierGoldText } from './csd-tier-gold'
 import { Converter } from './convert'
-import { deriveT1StatRanges, type T1StatRange } from './tier-gold'
+import { deriveTierStatRanges, type TierStatRange } from './tier-gold'
 import { buildPriceSuffixMap, buildUniquePriceSuffixMap } from './price-inject'
 
 /** 三开关。 */
@@ -164,11 +164,11 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   // ---- Mods ----
   const twMods = parseDat(io.readFile(extracted[L10N_PATHS.modsTw]))
   const enMods = needEnMods ? parseDat(io.readFile(extracted[L10N_PATHS.modsEn])) : null
-  let t1Ranges: T1StatRange[] = []
+  let t1Ranges: TierStatRange[] = []
   if (toggles.tierGold && enMods) {
     const stats = parseDat(io.readFile(extracted[L10N_PATHS.statsEn]))
     const statIds = readColumn(stats, { name: 'Id', offset: 0 })
-    t1Ranges = deriveT1StatRanges(enMods, nameColMods, new Map(statIds.map((id, row) => [row, id])))
+    t1Ranges = deriveTierStatRanges(enMods, nameColMods, new Map(statIds.map((id, row) => [row, id])))
   }
   const modsEdits = buildModsEdits(
     twMods,

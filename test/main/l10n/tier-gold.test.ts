@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import { parseDat, type StringColumn } from '../../../src/main/l10n/datc64'
 import {
-  deriveT1StatRanges,
+  deriveTierStatRanges,
   wrapGold,
   GOLD_RGB,
   MODS_COLS
@@ -14,8 +14,8 @@ import { buildModsFixture } from './fixtures/build-mods'
 
 const NAME: StringColumn = { name: 'Name', offset: 98 }
 
-describe('deriveT1StatRanges', () => {
-  it('同 family 内不同 stat 组合分别按独立梯度取 T1', () => {
+describe('deriveTierStatRanges', () => {
+  it('同 family 内不同 stat 组合分别按独立梯度取 T1/T2', () => {
     const buf = buildModsFixture([
       {
         name: 'Flame T2', level: 50, domain: 1, gen: 1, families: [10],
@@ -35,7 +35,7 @@ describe('deriveT1StatRanges', () => {
       }
     ])
 
-    const ranges = deriveT1StatRanges(parseDat(buf), NAME, new Map([
+    const ranges = deriveTierStatRanges(parseDat(buf), NAME, new Map([
       [100, 'attack_minimum_added_fire_damage'],
       [101, 'attack_maximum_added_fire_damage'],
       [200, 'attack_minimum_added_lightning_damage'],
@@ -44,12 +44,26 @@ describe('deriveT1StatRanges', () => {
 
     expect(ranges).toEqual([
       {
+        row: 0,
+        tier: 2,
+        statIds: ['attack_minimum_added_fire_damage', 'attack_maximum_added_fire_damage'],
+        ranges: [{ min: 30, max: 42 }, { min: 45, max: 60 }]
+      },
+      {
         row: 1,
+        tier: 1,
         statIds: ['attack_minimum_added_fire_damage', 'attack_maximum_added_fire_damage'],
         ranges: [{ min: 43, max: 55 }, { min: 61, max: 68 }]
       },
       {
+        row: 2,
+        tier: 2,
+        statIds: ['attack_minimum_added_lightning_damage', 'attack_maximum_added_lightning_damage'],
+        ranges: [{ min: 3, max: 10 }, { min: 30, max: 50 }]
+      },
+      {
         row: 3,
+        tier: 1,
         statIds: ['attack_minimum_added_lightning_damage', 'attack_maximum_added_lightning_damage'],
         ranges: [{ min: 4, max: 12 }, { min: 51, max: 108 }]
       }
@@ -62,7 +76,7 @@ describe('deriveT1StatRanges', () => {
       { name: 'Unknown', level: 80, domain: 1, gen: 1, families: [2], stats: [{ id: 999, min: 1, max: 2 }] },
       { name: '', level: 70, domain: 1, gen: 1, families: [3], stats: [{ id: 100, min: 1, max: 2 }] }
     ])
-    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'known']]))).toEqual([])
+    expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'known']]))).toEqual([])
   })
 
   it('精华等特殊来源行（Id 词干不同）不劫持掉落梯度的 T1', () => {
@@ -81,8 +95,9 @@ describe('deriveT1StatRanges', () => {
         stats: [{ id: 100, min: 70, max: 80 }]
       }
     ])
-    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'spell_fire']]))).toEqual([
-      { row: 1, statIds: ['spell_fire'], ranges: [{ min: 53, max: 66 }] }
+    expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'spell_fire']]))).toEqual([
+      { row: 0, tier: 2, statIds: ['spell_fire'], ranges: [{ min: 40, max: 50 }] },
+      { row: 1, tier: 1, statIds: ['spell_fire'], ranges: [{ min: 53, max: 66 }] }
     ])
   })
 
@@ -92,8 +107,9 @@ describe('deriveT1StatRanges', () => {
       { id: 'StunAvoidance2', name: 'of Surefootedness', level: 1, domain: 1, gen: 2, families: [5], stats: [{ id: 100, min: 14, max: 16 }] },
       { id: 'StunAvoidance4', name: 'of Relentlessness', level: 1, domain: 1, gen: 2, families: [5], stats: [{ id: 100, min: 20, max: 22 }] }
     ])
-    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'stun_avoid']]))).toEqual([
-      { row: 2, statIds: ['stun_avoid'], ranges: [{ min: 20, max: 22 }] }
+    expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'stun_avoid']]))).toEqual([
+      { row: 1, tier: 2, statIds: ['stun_avoid'], ranges: [{ min: 14, max: 16 }] },
+      { row: 2, tier: 1, statIds: ['stun_avoid'], ranges: [{ min: 20, max: 22 }] }
     ])
   })
 
@@ -104,9 +120,11 @@ describe('deriveT1StatRanges', () => {
       { id: 'SpellAddedColdDamageTwoHand8', name: '2H T2', level: 60, domain: 1, gen: 1, families: [7], stats: [{ id: 100, min: 45, max: 60 }] },
       { id: 'SpellAddedColdDamageTwoHand9', name: '2H T1', level: 74, domain: 1, gen: 1, families: [7], stats: [{ id: 100, min: 66, max: 82 }] }
     ])
-    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'spell_cold']]))).toEqual([
-      { row: 1, statIds: ['spell_cold'], ranges: [{ min: 44, max: 54 }] },
-      { row: 3, statIds: ['spell_cold'], ranges: [{ min: 66, max: 82 }] }
+    expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'spell_cold']]))).toEqual([
+      { row: 0, tier: 2, statIds: ['spell_cold'], ranges: [{ min: 30, max: 40 }] },
+      { row: 1, tier: 1, statIds: ['spell_cold'], ranges: [{ min: 44, max: 54 }] },
+      { row: 2, tier: 2, statIds: ['spell_cold'], ranges: [{ min: 45, max: 60 }] },
+      { row: 3, tier: 1, statIds: ['spell_cold'], ranges: [{ min: 66, max: 82 }] }
     ])
   })
 
@@ -117,8 +135,8 @@ describe('deriveT1StatRanges', () => {
         stats: [{ id: 100, min: 10, max: 15 }]
       }
     ])
-    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'exposure_effect_+%']]))).toEqual([
-      { row: 0, statIds: ['exposure_effect_+%'], ranges: [{ min: 10, max: 15 }] }
+    expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'exposure_effect_+%']]))).toEqual([
+      { row: 0, tier: 1, statIds: ['exposure_effect_+%'], ranges: [{ min: 10, max: 15 }] }
     ])
   })
 
@@ -130,8 +148,9 @@ describe('deriveT1StatRanges', () => {
       // 单阶宽区间特殊词缀 3..41 盖住掉落 T2 → 不得作为 T1 注入
       { id: 'ConvertedSoulHybridResistance1', name: 'of the Soul', level: 65, domain: 1, gen: 2, families: [4], stats: [{ id: 100, min: 3, max: 41 }] }
     ])
-    expect(deriveT1StatRanges(parseDat(buf), NAME, new Map([[100, 'base_chaos_damage_resistance_%']]))).toEqual([
-      { row: 1, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 20, max: 23 }] }
+    expect(deriveTierStatRanges(parseDat(buf), NAME, new Map([[100, 'base_chaos_damage_resistance_%']]))).toEqual([
+      { row: 0, tier: 2, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 8, max: 11 }] },
+      { row: 1, tier: 1, statIds: ['base_chaos_damage_resistance_%'], ranges: [{ min: 20, max: 23 }] }
     ])
   })
 })

@@ -20,7 +20,7 @@ vi.mock('electron', () => ({
 
 import { extractMapped } from '@main/gamefiles/sidecar'
 import { parseDat, readColumn, readForeignRowArray, readForeignRowId, readInt32, readUint32 } from '@main/l10n/datc64'
-import { deriveT1StatRanges, MODS_COLS } from '@main/l10n/tier-gold'
+import { deriveTierStatRanges, MODS_COLS } from '@main/l10n/tier-gold'
 import { injectTierGoldText } from '@main/l10n/csd-tier-gold'
 import { decodeCsd } from '@main/l10n/csd'
 
@@ -191,7 +191,7 @@ describe.runIf(ENABLED)('T1 漏标诊断 2', () => {
     }
 
     const statIdByRow2 = statIdByRow
-    const t1 = deriveT1StatRanges(en, { name: 'Name', offset: 98 }, statIdByRow2)
+    const t1 = deriveTierStatRanges(en, { name: 'Name', offset: 98 }, statIdByRow2)
     const baseline = stripInjected(decodeCsd(readFileSync(extracted[CSD_PATH])).text)
     if (baseline.includes('<rgb(64,226,180)>')) throw new Error('strip 未净')
     const fresh = injectTierGoldText(baseline, t1, true)
@@ -283,9 +283,10 @@ describe.runIf(ENABLED)('T1 漏标诊断 2', () => {
             )
         }
       }
-      // 低阶误染：非最高行的 max roll 染了色
+      // 低阶误染：非最高与次高行的 max roll 染了色（T2 现为有意标记，不计误染）
+      const secondLevel = [...levels].sort((a, b) => b - a)[1]
       for (const r of rows) {
-        if (r.level === maxLevel) continue
+        if (r.level === maxLevel || r.level === secondLevel) continue
         const st = colorState(r)
         if (st !== 'none' && st !== 'nodesc') {
           falsePos++

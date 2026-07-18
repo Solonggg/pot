@@ -81,19 +81,20 @@ export const GOLD_RGB = { r: 64, g: 226, b: 180 } as const
 const GOLD_OPEN = `<rgb(${GOLD_RGB.r},${GOLD_RGB.g},${GOLD_RGB.b})>`
 
 /**
- * 给 csd 描述行文本加 T1 行首记号。
+ * 给 csd 描述行文本加阶级行首记号：T1 = ●，T2 = ●●。
  *
- * 产出 `<rgb(64,226,180)>{{●}} 原文`：双花括号体只含记号 "●"（青色），正文跟在体外、
- * 一字不动 → 正文颜色仍由游戏引擎按词缀来源决定（普通蓝 / 工艺 #b4b4ff / 亵渎紫），
- * 不被覆盖。占位符 `{0}`/`{1}` 在体外原样保留，格式化器照常展开。
+ * 产出 `<rgb(64,226,180)>{{●}} 原文`（T2 为 `{{●●}}`）：双花括号体只含记号（青色），
+ * 正文跟在体外、一字不动 → 正文颜色仍由游戏引擎按词缀来源决定（普通蓝 / 工艺
+ * #b4b4ff / 亵渎紫），不被覆盖。占位符 `{0}`/`{1}` 在体外原样保留，格式化器照常展开。
  * 行首 markup 与原生样本形态一致（`<enchanted>{{...` 等 1778 行均为行首开体）。
  *
  * 不整行包裹：整句 `<rgb(...)>{{原文}}` 会把工艺/亵渎等来源色整行染青（用户实测反馈），
  * 已废弃；更早的按占位符切段单花括号染色会触发 STRING FORMAT ERROR，同废弃。
  */
-export function wrapGold(text: string, markGold: boolean): string {
-  if (!markGold) return `●${text}` // 降级：纯文本记号
-  return `${GOLD_OPEN}{{●}} ${text}` // 青色行首记号，正文保持引擎来源色
+export function wrapGold(text: string, markGold: boolean, tier: 1 | 2 = 1): string {
+  const dots = '●'.repeat(tier)
+  if (!markGold) return `${dots}${text}` // 降级：纯文本记号
+  return `${GOLD_OPEN}{{${dots}}} ${text}` // 青色行首记号，正文保持引擎来源色
 }
 
 /**
@@ -121,11 +122,16 @@ function idStem(id: string): string {
  */
 const SPECIAL_STEM = /essence|soulinfluence/i
 
-export interface T1StatRange {
+export interface TierStatRange {
   row: number
+  /** 1=最高阶（记号 ●），2=次高阶（记号 ●●）。 */
+  tier: 1 | 2
   statIds: string[]
   ranges: { min: number; max: number }[]
 }
+
+/** 兼容别名（旧名）。 */
+export type T1StatRange = TierStatRange
 
 /** 阶内排序用数值幅度：各 stat 区间绝对值的最大者（负值词缀越负越高阶，取 abs）。 */
 function magnitudeOf(ranges: { min: number; max: number }[]): number {
@@ -135,19 +141,20 @@ function magnitudeOf(ranges: { min: number; max: number }[]): number {
 }
 
 /**
- * 从英文 Mods 表推导 T1 的 stat id 与取值区间。
+ * 从英文 Mods 表推导 T1/T2 的 stat id 与取值区间。
  * 梯度键显式包含有序 stat 组合与 Id 词干，避免同 family 内不同属性梯度互相吞并、
  * 特殊来源（精华等）劫持 maxLevel、以及单双手变体互相顶替。
- * T1 = 梯度内 Level 最高者；同 Level 取数值幅度最高者；(Level, 幅度) 双平取全部。
+ * 阶序 = 按 (Level, 数值幅度) 降序的去重名次：第 1 名 T1、第 2 名 T2；同名次并列取全部。
+ * 单阶家族只有 T1；多阶梯度 T1/T2 都产出。
  */
-export function deriveT1StatRanges(
+export function deriveTierStatRanges(
   en: DatTable,
   nameCol: StringColumn,
   statIdByRow: ReadonlyMap<number, string>
-): T1StatRange[] {
+): TierStatRange[] {
   const names = readColumn(en, nameCol)
   const ids = readColumn(en, { name: 'Id', offset: 0 })
-  interface Row extends T1StatRange {
+  interface Row extends Omit<TierStatRange, 'tier'> {
     level: number
     magnitude: number
   }
@@ -189,24 +196,26 @@ export function deriveT1StatRanges(
     groups.set(key, list)
   }
 
-  // 先定各梯度的 T1 行（Level 最高，同 Level 取幅度最高，双平取全部）。
-  const groupT1 = new Map<string, Row[]>()
-  for (const [key, rows] of groups) {
-    let best = rows[0]
-    for (const r of rows) {
-      if (r.level > best.level || (r.level === best.level && r.magnitude > best.magnitude)) best = r
+  // 按 (Level, 幅度) 降序做去重名次分层：ranked[0]=T1 行、ranked[1]=T2 行（同名次并列同层）。
+  const rankTiers = (rows: Row[]): Row[][] => {
+    const sorted = [...rows].sort((a, b) => b.level - a.level || b.magnitude - a.magnitude)
+    const tiers: Row[][] = []
+    for (const r of sorted) {
+      const last = tiers[tiers.length - 1]
+      if (last && last[0].level === r.level && last[0].magnitude === r.magnitude) last.push(r)
+      else tiers.push([r])
     }
-    groupT1.set(
-      key,
-      rows.filter((r) => r.level === best.level && r.magnitude === best.magnitude)
-    )
+    return tiers
   }
+  const groupTiers = new Map<string, Row[][]>()
+  for (const [key, rows] of groups) groupTiers.set(key, rankTiers(rows))
 
-  // 污染索引：全部「非 T1 行」的 stat → 归一化区间列表。
-  // 供单阶候选检查：其区间若与任何其他家族的低阶 roll 区间相交，注入会把对方低阶染青。
+  // 污染索引：全部「非 T1 行」的 stat → 归一化区间列表（含 T2 行——对单阶候选保持
+  // 与仅标 T1 时相同的保守口径）。供单阶候选检查：其区间若与任何其他家族的低阶
+  // roll 区间相交，注入会把对方低阶染上记号。
   const nonT1ByStat = new Map<string, { min: number; max: number }[]>()
   for (const [key, rows] of groups) {
-    const t1 = new Set(groupT1.get(key))
+    const t1 = new Set(groupTiers.get(key)![0])
     for (const r of rows) {
       if (t1.has(r)) continue
       for (let i = 0; i < r.statIds.length; i++) {
@@ -218,25 +227,26 @@ export function deriveT1StatRanges(
     }
   }
 
-  const out: T1StatRange[] = []
+  const out: TierStatRange[] = []
   for (const [key, rows] of groups) {
-    const t1Rows = groupT1.get(key)!
+    const tiers = groupTiers.get(key)!
     if (rows.length >= 2) {
-      // 多阶梯度：T1 直接采纳（跨部位同 stat 区间重叠是既有的 CSD 粒度非目标）。
-      for (const r of t1Rows) out.push({ row: r.row, statIds: r.statIds, ranges: r.ranges })
+      // 多阶梯度：T1/T2 直接采纳（跨部位同 stat 区间重叠是既有的 CSD 粒度非目标）。
+      for (const r of tiers[0]) out.push({ row: r.row, tier: 1, statIds: r.statIds, ranges: r.ranges })
+      for (const r of tiers[1] ?? []) out.push({ row: r.row, tier: 2, statIds: r.statIds, ranges: r.ranges })
       continue
     }
     // 单阶家族（游戏详情页同样显示阶层 1，应标色——深渊亵渎/星耀等大多在此），
     // 但仅当区间与任何其他家族的非 T1 行不相交，避免宽区间一次性特殊词缀
-    // （如 of the Soul 混沌抗 3..41）把别家整条梯度染青。
-    const r = t1Rows[0]
+    // （如 of the Soul 混沌抗 3..41）把别家整条梯度染上记号。单阶无 T2。
+    const r = tiers[0][0]
     const polluted = r.statIds.some((sid, i) => {
       const g = r.ranges[i]
       const lo = Math.min(g.min, g.max)
       const hi = Math.max(g.min, g.max)
       return (nonT1ByStat.get(sid) ?? []).some((o) => lo <= o.max && o.min <= hi)
     })
-    if (!polluted) out.push({ row: r.row, statIds: r.statIds, ranges: r.ranges })
+    if (!polluted) out.push({ row: r.row, tier: 1, statIds: r.statIds, ranges: r.ranges })
   }
   return out.sort((a, b) => a.row - b.row)
 }

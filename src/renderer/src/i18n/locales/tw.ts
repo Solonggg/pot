@@ -663,8 +663,8 @@ const tw: Record<string, string> = {
   'l10nView.toggles.desc': '未開簡中化時，青色與物價作用在繁中原文上。',
   'l10nView.toggle.simplified.title': '簡中化',
   'l10nView.toggle.simplified.hint': '將繁體文本轉為簡體（本地預轉換，無需連網）。',
-  'l10nView.toggle.tierGold.title': 'T1 詞綴青色',
-  'l10nView.toggle.tierGold.hint': 'T1 階詞綴行首標青色圓點 ●，不覆蓋工藝/褻瀆等詞綴原色。',
+  'l10nView.toggle.tierGold.title': 'T1/T2 詞綴標記',
+  'l10nView.toggle.tierGold.hint': 'T1 詞綴行首標青色圓點 ●、T2 標 ●●，不覆蓋工藝/褻瀆等詞綴原色。',
   'l10nView.toggle.priceInject.title': '顯示物品物價',
   'l10nView.toggle.priceInject.hint': '凡有即時物價的物品（通貨與暗金）名後追加價格（如「神聖石 1.0D」），價格隨每次應用刷新。',
 

@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { injectTierGoldText } from '../../../src/main/l10n/csd-tier-gold'
-import type { T1StatRange } from '../../../src/main/l10n/tier-gold'
+import type { TierStatRange } from '../../../src/main/l10n/tier-gold'
 
-const FIRE_T1: T1StatRange = {
+const FIRE_T1: TierStatRange = {
   row: 10,
+  tier: 1,
   statIds: ['attack_minimum_added_fire_damage', 'attack_maximum_added_fire_damage'],
   ranges: [{ min: 43, max: 55 }, { min: 61, max: 68 }]
+}
+
+const FIRE_T2: TierStatRange = {
+  row: 9,
+  tier: 2,
+  statIds: ['attack_minimum_added_fire_damage', 'attack_maximum_added_fire_damage'],
+  ranges: [{ min: 30, max: 42 }, { min: 45, max: 60 }]
 }
 
 const FIRE_CSD = [
@@ -65,8 +73,9 @@ describe('injectTierGoldText', () => {
       '\t\t# # "区间{0}至{1}"',
       ''
     ].join('\n')
-    const candidate: T1StatRange = {
+    const candidate: TierStatRange = {
       row: 11,
+      tier: 1,
       statIds: ['repeated_stat', 'repeated_stat'],
       ranges: [{ min: 10, max: 20 }, { min: 30, max: 40 }]
     }
@@ -87,8 +96,9 @@ describe('injectTierGoldText', () => {
       '\t\t# 0 "物理提高{0}%"',
       ''
     ].join('\n')
-    const merciless: T1StatRange = {
+    const merciless: TierStatRange = {
       row: 12,
+      tier: 1,
       statIds: ['local_physical_damage_+%'],
       ranges: [{ min: 170, max: 179 }]
     }
@@ -96,6 +106,17 @@ describe('injectTierGoldText', () => {
     expect(result.injected).toBe(2)
     expect(result.text).toContain('\t\t170|179 1 "<rgb(64,226,180)>{{●}} 無物理{0}%"')
     expect(result.text).toContain('\t\t170|179 0 "<rgb(64,226,180)>{{●}} 物理提高{0}%"')
+  })
+
+  it('T2 注入 ●● 记号，且 T1 规则排在 T2 之前（首条命中优先）', () => {
+    // 故意乱序传入（T2 在前），验证注入内部按 tier 排序
+    const result = injectTierGoldText(FIRE_CSD, [FIRE_T2, FIRE_T1], true)
+    expect(result.injected).toBe(2)
+    const t1Line = '\t\t43|55 61|68 "<rgb(64,226,180)>{{●}} [Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"'
+    const t2Line = '\t\t30|42 45|60 "<rgb(64,226,180)>{{●●}} [Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"'
+    expect(result.text).toContain(t1Line)
+    expect(result.text).toContain(t2Line)
+    expect(result.text.indexOf(t1Line)).toBeLessThan(result.text.indexOf(t2Line))
   })
 
   it('相同条件去重，重复执行保持幂等', () => {

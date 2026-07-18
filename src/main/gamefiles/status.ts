@@ -1,6 +1,6 @@
 /**
- * 补丁状态推导：未应用 / 已应用 + 外来补丁检测 + 游戏运行检测。
- * 纯推导逻辑（foreign 检测、state 判定）与文件系统 IO 分离，便于单测。
+ * 补丁状态推导：未应用 / 已应用 + 游戏运行检测。
+ * 纯推导逻辑（state 判定）与文件系统 IO 分离，便于单测。
  * author: wangjie
  */
 import { existsSync, readdirSync } from 'fs'
@@ -13,53 +13,12 @@ import {
   normalizeGamePath,
   readBackupMeta,
   removeCustomBundle,
-  resolveStorage,
   restoreBackup
 } from './backup'
 
 // 定义已迁至 backup.ts（backupDirFor 需要路径指纹）；此处 re-export 保持既有导入方不破。
 export { normalizeGamePath }
 import type { BackupMeta, GameFilesStatus, PatchState } from './types'
-
-/**
- * 外来补丁文件名前缀（本机实证）。
- * - 'Tiny.' 曾在列，但 Steam 官方 depot 自带 `Tiny.V*.bundle.bin`（游戏更新会重写），会误报官方文件；
- *   tiny-poe2smoother 实际自建包名为 `TinyPoe2Smoother`（对照参考源码 store.rs::remove_legacy_overlay_files），改用之。
- * - 'LibGGPK3'：A大词缀补丁（LibGGPK3 工具链）痕迹。
- */
-const FOREIGN_PREFIXES = ['TinyPoe2Smoother', 'LibGGPK3']
-
-/** 自建 bundle 默认名（与 types.ts PatchPlan / apply.ts 一致）。 */
-const OWN_BUNDLE_NAME = 'Pot'
-
-/**
- * 从 Bundles2 目录条目名判断是否存在外来补丁，返回命中的文件名。
- * 纯函数：入参为目录条目名列表。
- * 显式排除自家自建包（目录名 <own> 或扁平 <own>*.bundle.bin）：当前 'Pot' 天然不命中
- * FOREIGN_PREFIXES，此排除是防将来自建包改名撞前缀时误报的回归保护。
- */
-export function detectForeignPatches(
-  entryNames: string[],
-  ownBundleName: string = OWN_BUNDLE_NAME
-): string[] {
-  return entryNames.filter((name) => {
-    if (name === ownBundleName || name.startsWith(`${ownBundleName}.`)) return false
-    return FOREIGN_PREFIXES.some((p) => name.startsWith(p))
-  })
-}
-
-/**
- * 检测后再对已忽略文件名做差集，得到「仍需提示」的外来补丁文件（纯函数）。
- * 忽略语义按文件名记忆：用户确认忽略的痕迹不再提示；未来新出现（未忽略过）的痕迹仍会命中。
- */
-export function activeForeignPatches(
-  entryNames: string[],
-  ownBundleName: string,
-  ignored: string[]
-): string[] {
-  const ignoredSet = new Set(ignored)
-  return detectForeignPatches(entryNames, ownBundleName).filter((n) => !ignoredSet.has(n))
-}
 
 /**
  * 状态判定（纯函数）。

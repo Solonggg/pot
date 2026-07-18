@@ -4,7 +4,7 @@
  * （正文保持引擎来源色，见 tier-gold.ts wrapGold）。
  * author: wangjie
  */
-import type { T1StatRange } from './tier-gold'
+import type { TierStatRange } from './tier-gold'
 import { wrapGold } from './tier-gold'
 
 export interface TierGoldInjectResult {
@@ -83,7 +83,7 @@ function rangeToken(min: number, max: number): string {
  */
 function candidateConditions(
   descriptionStats: string[],
-  candidate: T1StatRange
+  candidate: TierStatRange
 ): { tokens: (string | null)[]; ranges: ({ min: number; max: number } | null)[] } | null {
   const tokens: (string | null)[] = []
   const ranges: ({ min: number; max: number } | null)[] = []
@@ -116,13 +116,17 @@ function candidateConditions(
   return matchedAny ? { tokens, ranges } : null
 }
 
-/** 注入 T1 记号规则；不匹配或无法安全复用原文模板时保持原文。 */
+/**
+ * 注入 T1/T2 记号规则；不匹配或无法安全复用原文模板时保持原文。
+ * T1 规则排在 T2 规则之前（首条命中优先）：跨梯度区间重叠时更高阶的判定获胜。
+ */
 export function injectTierGoldText(
   content: string,
-  candidates: readonly T1StatRange[],
+  candidates: readonly TierStatRange[],
   markGold: boolean
 ): TierGoldInjectResult {
   if (candidates.length === 0) return { text: content, injected: 0 }
+  const ordered = [...candidates].sort((a, b) => a.tier - b.tier || a.row - b.row)
   const lines = content.split('\n')
   const descriptions: number[] = []
   for (let i = 0; i < lines.length; i++) {
@@ -162,7 +166,7 @@ export function injectTierGoldText(
 
     const additions: string[] = []
     const seen = new Set<string>()
-    for (const candidate of candidates) {
+    for (const candidate of ordered) {
       const condition = candidateConditions(descriptionStats, candidate)
       if (!condition) continue
 
@@ -188,7 +192,7 @@ export function injectTierGoldText(
         )
         if (alreadyPresent) continue
 
-        const line = `${base.indent}${key} "${wrapGold(base.text, markGold)}"${base.suffix}`
+        const line = `${base.indent}${key} "${wrapGold(base.text, markGold, candidate.tier)}"${base.suffix}`
         additions.push(withOriginalCr(lines[ruleStart], line))
       }
     }
