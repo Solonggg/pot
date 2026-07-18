@@ -101,10 +101,6 @@ export type PatchState =
 /** 状态推导结果。 */
 export interface GameFilesStatus {
   state: PatchState
-  /** 是否检测到外来补丁（Tiny* / LibGGPK3 等）。 */
-  foreignPatch: boolean
-  /** 外来补丁文件名样本（用于 UI 提示）。 */
-  foreignPatchFiles: string[]
   /** 游戏进程是否在运行（运行中禁止写操作）。 */
   gameRunning: boolean
   /** 关联的备份目录（若已应用）。 */

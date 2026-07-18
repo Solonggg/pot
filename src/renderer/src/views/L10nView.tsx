@@ -51,7 +51,6 @@ export function L10nView({
         status={gp.status}
         statusError={gp.statusError}
         onRetry={() => void gp.refresh()}
-        onIgnoreForeign={(files) => void gp.ignoreForeign(files)}
         onGoSettings={() => useAppStore.getState().setView('settings')}
       />
 

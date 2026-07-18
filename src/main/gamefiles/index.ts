@@ -342,8 +342,6 @@ async function buildStatus(): Promise<GamePatchStatus> {
   if (!gamePath) {
     return {
       state: 'unpatched',
-      foreignPatch: false,
-      foreignPatchFiles: [],
       gameRunning: await isGameRunning(),
       hasGamePath: false,
       gamePath: '',
@@ -351,11 +349,9 @@ async function buildStatus(): Promise<GamePatchStatus> {
       opLog: readOpLog(userDataDir)
     }
   }
-  const s = await deriveStatus(userDataDir, gamePath, settings.ignoredForeignPatches ?? [])
+  const s = await deriveStatus(userDataDir, gamePath)
   return {
     state: s.state,
-    foreignPatch: s.foreignPatch,
-    foreignPatchFiles: s.foreignPatchFiles,
     gameRunning: s.gameRunning,
     hasGamePath: true,
     gamePath,
@@ -592,15 +588,4 @@ export function registerGamefilesIpc(): void {
     }
     return res
   })
-
-  // 忽略第三方补丁痕迹：把传入文件名并入设置忽略集合（去重），返回差集刷新后的状态。
-  ipcMain.handle(
-    IPC.gamefilesIgnoreForeign,
-    (_e, files: string[]): Promise<GamePatchStatus> => {
-      const s = loadSettings()
-      const merged = new Set([...(s.ignoredForeignPatches ?? []), ...files])
-      saveSettings({ ...s, ignoredForeignPatches: [...merged] })
-      return buildStatus()
-    }
-  )
 }

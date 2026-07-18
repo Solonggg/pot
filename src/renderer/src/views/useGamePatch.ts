@@ -28,8 +28,6 @@ export interface UseGamePatch {
   lastResult: GamePatchResult | null
   apply(req: ApplyRequest): Promise<void>
   restore(): Promise<void>
-  /** 忽略传入的第三方补丁痕迹文件名（写入设置），完成后以返回状态直接刷新状态卡。 */
-  ignoreForeign(files: string[]): Promise<void>
   /** 只读本地维度缓存（瞬时，不哈希不扫描；未同步过返回空表）。 */
   fxDims(): Promise<FxDimsResult>
   /** 阶段序（进度条分段展示用）。 */
@@ -104,12 +102,6 @@ export function useGamePatch(): UseGamePatch {
     }
   }, [refresh])
 
-  const ignoreForeign = useCallback(async (files: string[]) => {
-    if (files.length === 0) return
-    const s = await window.pot.gamefiles.ignoreForeign(files)
-    if (mounted.current) setStatus(s)
-  }, [])
-
   const fxDims = useCallback(() => window.pot.gamefiles.fxDims(), [])
 
   return {
@@ -121,7 +113,6 @@ export function useGamePatch(): UseGamePatch {
     lastResult,
     apply,
     restore,
-    ignoreForeign,
     fxDims,
     stages: STAGES
   }

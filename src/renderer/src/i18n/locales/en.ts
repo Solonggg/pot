@@ -668,8 +668,6 @@ const en: Record<string, string> = {
   'gamefiles.status.gamePath': 'Game path',
   'gamefiles.status.noGamePath': 'Game install directory not set — configure it to apply patches.',
   'gamefiles.status.goSettings': 'Open Settings',
-  'gamefiles.status.foreignPatch': 'Third-party patch traces detected. Verify game integrity on Steam for a clean baseline first:',
-  'gamefiles.status.foreignIgnore': 'Ignore',
   'gamefiles.status.gameRunning': 'The game is running. Close it before applying or restoring.',
   'gamefiles.oplog.title': 'Operation log',
   'gamefiles.oplog.apply': 'Apply',

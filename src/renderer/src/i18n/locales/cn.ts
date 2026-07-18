@@ -670,8 +670,6 @@ const cn: Record<string, string> = {
   'gamefiles.status.gamePath': '游戏路径',
   'gamefiles.status.noGamePath': '尚未设置游戏安装目录，配置后即可应用补丁。',
   'gamefiles.status.goSettings': '前往设置',
-  'gamefiles.status.foreignPatch': '检测到第三方补丁痕迹，建议先在 Steam 校验游戏完整性获得干净基线：',
-  'gamefiles.status.foreignIgnore': '忽略',
   'gamefiles.status.gameRunning': '游戏正在运行，请先关闭游戏再应用或还原。',
   'gamefiles.oplog.title': '操作日志',
   'gamefiles.oplog.apply': '应用',

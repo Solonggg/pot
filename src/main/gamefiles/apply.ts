@@ -54,7 +54,7 @@ export interface ApplyDeps {
    * 无补丁 / 非 ggpk 布局 / 校验不通过则 no-op。抛错不吞：由调用方 catch 转 failed+errorMessage。
    */
   healSelfPatch(): Promise<void>
-  /** 综合状态（未应用/已应用 + 外来补丁 + 运行中 + 备份时间）。 */
+  /** 综合状态（未应用/已应用 + 运行中 + 备份时间）。 */
   getStatus(): Promise<GamePatchStatus>
   /** 若已有备份则还原到基线（写回备份 index + 删自建 bundle）。无备份则 no-op。 */
   restoreToBaseline(): Promise<void>

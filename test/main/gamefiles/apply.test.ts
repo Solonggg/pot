@@ -22,8 +22,6 @@ function rep(path: string): Replacement {
 function status(over: Partial<GamePatchStatus> = {}): GamePatchStatus {
   return {
     state: 'unpatched',
-    foreignPatch: false,
-    foreignPatchFiles: [],
     gameRunning: false,
     hasGamePath: true,
     gamePath: 'F:/game',

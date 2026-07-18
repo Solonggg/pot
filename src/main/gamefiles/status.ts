@@ -90,15 +90,8 @@ export function findActiveBackup(
   return best
 }
 
-/**
- * 综合推导当前 gamefiles 状态。
- * ignoredForeign：用户已忽略的外来补丁文件名集合（差集后为空则 foreignPatch=false）。
- */
-export async function getStatus(
-  userDataDir: string,
-  gamePath: string,
-  ignoredForeign: string[] = []
-): Promise<GameFilesStatus> {
+/** 综合推导当前 gamefiles 状态。 */
+export async function getStatus(userDataDir: string, gamePath: string): Promise<GameFilesStatus> {
   // sha 读取失败（如 sidecar 异常）降级为 ''：状态卡仍可渲染（state 按无基线推导），
   // 不让整个状态查询 reject——否则 UI 会停死在「正在读取补丁状态…」。
   let currentSha = ''
@@ -109,21 +102,10 @@ export async function getStatus(
   }
   const active = findActiveBackup(userDataDir, gamePath)
   const state = deriveState(active?.meta ?? null, currentSha)
-
-  // ggpk 模式 foreignPatchFiles 恒为 []（目录条目检测对容器无意义）；loose 才读 Bundles2 目录条目。
-  const st = resolveStorage(gamePath)
-  const b2 = bundles2Dir(gamePath)
-  const entryNames = st.kind === 'loose' && existsSync(b2) ? readdirSync(b2) : []
-  // 排除自家自建包时以本次备份记录的 bundleName 为准（无备份时回退默认 'Pot'）。
-  const ownBundleName = active?.meta.bundleName ?? OWN_BUNDLE_NAME
-  const foreignPatchFiles = activeForeignPatches(entryNames, ownBundleName, ignoredForeign)
-
   const gameRunning = await isGameRunning()
 
   return {
     state,
-    foreignPatch: foreignPatchFiles.length > 0,
-    foreignPatchFiles,
     gameRunning,
     backupDir: active?.dir,
     backup: active?.meta

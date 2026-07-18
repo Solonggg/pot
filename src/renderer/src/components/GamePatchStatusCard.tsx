@@ -1,7 +1,7 @@
 /**
  * 汉化补丁 / 特效屏蔽两页共享的状态卡：
  *   状态徽标（未应用 / 已应用@时间）+ 游戏路径 + 操作日志（最近若干条，含上次操作时间）
- *   + 外来补丁提示 + 游戏运行中警示。
+ *   + 游戏运行中警示。
  * 纯展示组件：数据由父视图注入，无自身 IPC。
  * 金色纪律：状态徽标不用饱和红绿蓝，运行中警示/失败条目用暖橙 --warn，正常用金色边线。
  * author: wangjie
@@ -45,7 +45,6 @@ export function GamePatchStatusCard({
   status,
   statusError,
   onRetry,
-  onIgnoreForeign,
   onGoSettings
 }: {
   status: GamePatchStatus | null
@@ -53,8 +52,6 @@ export function GamePatchStatusCard({
   statusError?: boolean
   /** 失败态的重试回调（宿主视图接 gp.refresh）。 */
   onRetry?: () => void
-  /** 忽略第三方补丁痕迹回调（由宿主视图接 IPC；组件保持无自身 IPC 约定）。 */
-  onIgnoreForeign?: (files: string[]) => void
   /** 未设置游戏目录时的「前往设置」跳转（由宿主视图接 store）。 */
   onGoSettings?: () => void
 }): JSX.Element {
@@ -123,24 +120,6 @@ export function GamePatchStatusCard({
               </li>
             ))}
           </ul>
-        </div>
-      )}
-
-      {status.foreignPatch && (
-        <div className="gp-status-warn">
-          <span className="gp-status-foreign-head">
-            {t('gamefiles.status.foreignPatch')}
-            {onIgnoreForeign && (
-              <button
-                type="button"
-                className="gp-ignore-btn"
-                onClick={() => onIgnoreForeign(status.foreignPatchFiles)}
-              >
-                {t('gamefiles.status.foreignIgnore')}
-              </button>
-            )}
-          </span>
-          <span className="gp-status-foreign">{status.foreignPatchFiles.slice(0, 4).join(', ')}</span>
         </div>
       )}
 

@@ -628,8 +628,6 @@ const tw: Record<string, string> = {
   'gamefiles.status.gamePath': '遊戲路徑',
   'gamefiles.status.noGamePath': '尚未設定遊戲安裝目錄，設定後即可套用補丁。',
   'gamefiles.status.goSettings': '前往設定',
-  'gamefiles.status.foreignPatch': '偵測到第三方補丁痕跡，建議先在 Steam 驗證遊戲完整性取得乾淨基線：',
-  'gamefiles.status.foreignIgnore': '忽略',
   'gamefiles.status.gameRunning': '遊戲正在執行，請先關閉遊戲再應用或還原。',
   'gamefiles.oplog.title': '操作日誌',
   'gamefiles.oplog.apply': '應用',

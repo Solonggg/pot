@@ -29,10 +29,6 @@ export interface GamePatchOpEntry {
 /** 状态查询结果（renderer 状态卡直接消费）。 */
 export interface GamePatchStatus {
   state: GamePatchState
-  /** 是否检测到外来补丁（Tiny* / LibGGPK3）。 */
-  foreignPatch: boolean
-  /** 外来补丁文件名样本。 */
-  foreignPatchFiles: string[]
   /** 游戏进程是否在运行（运行中禁止写操作）。 */
   gameRunning: boolean
   /** 是否已配置游戏路径。 */

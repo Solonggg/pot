@@ -3,72 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'os'
 import { join } from 'path'
 import {
-  activeForeignPatches,
   baselineIndexFileFor,
-  detectForeignPatches,
   deriveState,
   normalizeGamePath,
   restoreToBaselineSafe
 } from '@main/gamefiles/status'
 import { sha256File } from '@main/gamefiles/backup'
 import type { BackupMeta } from '@main/gamefiles/types'
-
-describe('gamefiles 外来补丁检测', () => {
-  it('识别 TinyPoe2Smoother* 与 LibGGPK3 前缀，忽略官方 Tiny.V* 与原生 bundle 与自建包', () => {
-    // Steam 官方 depot 自带 Tiny.V*.bundle.bin，不得误报；tiny-poe2smoother 自建包名为 TinyPoe2Smoother。
-    const entries = [
-      '_.index.bin',
-      'Shared.bundle.bin',
-      'Tiny.V0.bundle.bin',
-      'Tiny.VA.2.bundle.bin',
-      'TinyPoe2Smoother',
-      'TinyPoe2Smoother.old.bundle.bin',
-      'LibGGPK3',
-      'Folders',
-      'Pot'
-    ]
-    const hits = detectForeignPatches(entries)
-    expect(hits).toEqual(['TinyPoe2Smoother', 'TinyPoe2Smoother.old.bundle.bin', 'LibGGPK3'])
-  })
-
-  it('无外来补丁时返回空（官方 Tiny.V* 不算外来）', () => {
-    expect(
-      detectForeignPatches(['_.index.bin', 'Shared.bundle.bin', 'Tiny.V3.bundle.bin', 'Folders'])
-    ).toEqual([])
-  })
-
-  it('显式排除自家自建包（防将来改名撞前缀误报）', () => {
-    // 假设自建包改名为 'TinyPoe2Smoother'（撞前缀边界）：自身目录 / 扁平 bundle 均不应命中。
-    const entries = ['TinyPoe2Smoother', 'TinyPoe2Smoother.0.bundle.bin', 'LibGGPK3']
-    const hits = detectForeignPatches(entries, 'TinyPoe2Smoother')
-    expect(hits).toEqual(['LibGGPK3'])
-  })
-})
-
-describe('gamefiles 忽略差集', () => {
-  const entries = ['TinyPoe2Smoother', 'TinyPoe2Smoother.old.bundle.bin', 'LibGGPK3', 'Pot']
-
-  it('已忽略文件名从命中集合中剔除', () => {
-    const left = activeForeignPatches(entries, 'Pot', ['TinyPoe2Smoother', 'LibGGPK3'])
-    expect(left).toEqual(['TinyPoe2Smoother.old.bundle.bin'])
-  })
-
-  it('全部忽略后返回空（状态卡不再提示）', () => {
-    const left = activeForeignPatches(entries, 'Pot', [
-      'TinyPoe2Smoother',
-      'TinyPoe2Smoother.old.bundle.bin',
-      'LibGGPK3'
-    ])
-    expect(left).toEqual([])
-  })
-
-  it('未忽略过的新痕迹仍会命中', () => {
-    const left = activeForeignPatches(['TinyPoe2Smoother.NEW.bundle.bin'], 'Pot', [
-      'TinyPoe2Smoother.old.bundle.bin'
-    ])
-    expect(left).toEqual(['TinyPoe2Smoother.NEW.bundle.bin'])
-  })
-})
 
 describe('gamefiles 游戏路径规范化', () => {
   it('大小写 / 斜杠方向 / 尾斜杠差异归一后相等', () => {
