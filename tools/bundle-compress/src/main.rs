@@ -228,26 +228,19 @@ fn cmd_list(args: &[String]) -> Result<()> {
     let dir = dir.context("缺少 root")?;
     let src = Source::open(&dir)?;
     let mut index = src.open_index()?;
-    let entries = bundle::indexed_paths(&mut index)?;
 
-    // 前缀统一规范化为小写正斜杠；空列表表示全量。
+    // 前缀统一规范化为小写正斜杠；空列表表示全量。过滤下推到路径枚举层（零分配前缀匹配）。
     let filters_lc: Vec<String> = filters
         .iter()
         .map(|f| f.replace('\\', "/").to_ascii_lowercase())
         .collect();
+    let entries = bundle::indexed_paths_filtered(&mut index, &filters_lc)?;
     let mut files: Vec<ListEntry> = entries
         .into_iter()
-        .filter(|e: &IndexedPath| {
-            if filters_lc.is_empty() {
-                return true;
-            }
-            let p = e.path.replace('\\', "/").to_ascii_lowercase();
-            filters_lc.iter().any(|pref| p.starts_with(pref))
-        })
-        .map(|e| ListEntry {
+        .map(|e: IndexedPath| ListEntry {
             path: e.path,
             size: e.file.size,
-            bundle: e.file.bundle_name,
+            bundle: e.file.bundle_name.to_string(),
         })
         .collect();
     files.sort_by(|a, b| a.path.cmp(&b.path));
@@ -335,45 +328,75 @@ fn cmd_extract(args: &[String]) -> Result<()> {
         }
     }
 
-    // 按 bundle 名分组（保留组内输入下标），每组只读盘+解压一次。
-    let group_items: Vec<(usize, String)> = resolved
+    // 预分配输出文件名（输入顺序稳定：basename + 冲突 N_ 前缀；内存去重 + 探盘避让既有文件）。
+    let mut assigned: Vec<Option<PathBuf>> = vec![None; n];
+    {
+        let mut used: std::collections::HashSet<PathBuf> = std::collections::HashSet::new();
+        for idx in 0..n {
+            if resolved[idx].is_none() {
+                continue;
+            }
+            let path = &paths[idx];
+            let base = path.rsplit(['/', '\\']).next().unwrap_or(path);
+            let mut out_path = PathBuf::from(&out_dir).join(base);
+            let mut k = 1;
+            while used.contains(&out_path) || out_path.exists() {
+                out_path = PathBuf::from(&out_dir).join(format!("{k}_{base}"));
+                k += 1;
+            }
+            used.insert(out_path.clone());
+            assigned[idx] = Some(out_path);
+        }
+    }
+
+    // 按 bundle 名分组（保留组内输入下标），每组只读盘+解压一次；组间并行
+    // （读盘/解压/切片/写出互不依赖；逐文件创建受实时防护扫描拖累，并行显著摊薄）。
+    let group_items: Vec<(usize, std::sync::Arc<str>)> = resolved
         .iter()
         .enumerate()
         .filter_map(|(idx, f)| f.as_ref().map(|file| (idx, file.bundle_name.clone())))
         .collect();
-    for (bundle_name, idxs) in group_indices_by_key(group_items) {
-        match src.read_bundle(&bundle_name) {
-            Ok(data) => {
-                for idx in idxs {
-                    let file = resolved[idx].as_ref().expect("已过滤为 Some");
-                    match bundle::slice_file(&data, file) {
-                        Ok(bytes) => {
-                            // 输出文件名用 basename，避免建深层目录；同名冲突时带 N_ 前缀探盘。
-                            let path = &paths[idx];
-                            let base = path.rsplit(['/', '\\']).next().unwrap_or(path);
-                            let mut out_path = PathBuf::from(&out_dir).join(base);
-                            let mut k = 1;
-                            while out_path.exists() {
-                                out_path = PathBuf::from(&out_dir).join(format!("{k}_{base}"));
-                                k += 1;
-                            }
-                            match fs::write(&out_path, &bytes) {
-                                Ok(()) => {
-                                    out_names[idx] = Some(out_path.to_string_lossy().into_owned())
+    let groups = group_indices_by_key(group_items);
+    let group_results: Vec<Vec<(usize, Result<String, String>)>> = {
+        use rayon::prelude::*;
+        groups
+            .par_iter()
+            .map(|(bundle_name, idxs)| {
+                let mut out: Vec<(usize, Result<String, String>)> = Vec::with_capacity(idxs.len());
+                match src.read_bundle(bundle_name) {
+                    Ok(data) => {
+                        for &idx in idxs {
+                            let file = resolved[idx].as_ref().expect("已过滤为 Some");
+                            let result = match bundle::slice_file(&data, file) {
+                                Ok(bytes) => {
+                                    let out_path = assigned[idx].as_ref().expect("已预分配");
+                                    match fs::write(out_path, &bytes) {
+                                        Ok(()) => Ok(out_path.to_string_lossy().into_owned()),
+                                        Err(e) => Err(format!("写出失败：{e}")),
+                                    }
                                 }
-                                Err(e) => errs[idx] = Some(format!("写出失败：{e}")),
-                            }
+                                Err(e) => Err(format!("{e:#}")),
+                            };
+                            out.push((idx, result));
                         }
-                        Err(e) => errs[idx] = Some(format!("{e:#}")),
+                        // data 在此作用域结束时释放，保证组内只驻留当前 bundle 解压数据。
+                    }
+                    Err(e) => {
+                        let msg = format!("{e:#}");
+                        for &idx in idxs {
+                            out.push((idx, Err(msg.clone())));
+                        }
                     }
                 }
-                // data 在此作用域结束时释放，保证一次只驻留当前 bundle 解压数据。
-            }
-            Err(e) => {
-                let msg = format!("{e:#}");
-                for idx in idxs {
-                    errs[idx] = Some(msg.clone());
-                }
+                out
+            })
+            .collect()
+    };
+    for group in group_results {
+        for (idx, result) in group {
+            match result {
+                Ok(name) => out_names[idx] = Some(name),
+                Err(e) => errs[idx] = Some(e),
             }
         }
     }
@@ -433,29 +456,37 @@ fn group_indices_by_key<K: Eq + std::hash::Hash + Clone>(
 }
 
 /// 收集替换项：定位 index 中的 file record + 读磁盘源文件。loose 与 ggpk 共用。
+/// 源文件并行读取：数百个临时文件逐个打开受实时防护逐一扫描拖累（实测 3.4s → 并行后亚秒）。
 fn collect_edits(
     index: &BundleIndex,
     replacements: &[Replacement],
 ) -> (Vec<(BundleFile, Vec<u8>)>, Vec<Failure>) {
+    use rayon::prelude::*;
     let mut edits = Vec::new();
     let mut failures = Vec::new();
-    for r in replacements {
-        let file = match index.file_by_path(&r.path) {
-            Some(f) => f.clone(),
-            None => {
-                failures.push(Failure {
+    let results: Vec<Result<(BundleFile, Vec<u8>), Failure>> = replacements
+        .par_iter()
+        .map(|r| {
+            let file = index
+                .file_by_path(&r.path)
+                .cloned()
+                .ok_or_else(|| Failure {
                     path: r.path.clone(),
                     error: "index 中找不到该路径".into(),
-                });
-                continue;
+                })?;
+            match fs::read(&r.src_file) {
+                Ok(data) => Ok((file, data)),
+                Err(e) => Err(Failure {
+                    path: r.path.clone(),
+                    error: format!("读取源文件 {} 失败：{e}", r.src_file),
+                }),
             }
-        };
-        match fs::read(&r.src_file) {
-            Ok(data) => edits.push((file, data)),
-            Err(e) => failures.push(Failure {
-                path: r.path.clone(),
-                error: format!("读取源文件 {} 失败：{e}", r.src_file),
-            }),
+        })
+        .collect();
+    for result in results {
+        match result {
+            Ok(edit) => edits.push(edit),
+            Err(failure) => failures.push(failure),
         }
     }
     (edits, failures)
@@ -466,22 +497,31 @@ fn collect_additions(
     index: &BundleIndex,
     additions: &[Replacement],
 ) -> (Vec<(String, Vec<u8>)>, Vec<Failure>) {
+    use rayon::prelude::*;
     let mut out = Vec::new();
     let mut failures = Vec::new();
-    for r in additions {
-        if index.file_by_path(&r.path).is_some() {
-            failures.push(Failure {
-                path: r.path.clone(),
-                error: "新增路径已存在于 index".into(),
-            });
-            continue;
-        }
-        match fs::read(&r.src_file) {
-            Ok(data) => out.push((r.path.clone(), data)),
-            Err(e) => failures.push(Failure {
-                path: r.path.clone(),
-                error: format!("读取新增源文件 {} 失败：{e}", r.src_file),
-            }),
+    let results: Vec<Result<(String, Vec<u8>), Failure>> = additions
+        .par_iter()
+        .map(|r| {
+            if index.file_by_path(&r.path).is_some() {
+                return Err(Failure {
+                    path: r.path.clone(),
+                    error: "新增路径已存在于 index".into(),
+                });
+            }
+            match fs::read(&r.src_file) {
+                Ok(data) => Ok((r.path.clone(), data)),
+                Err(e) => Err(Failure {
+                    path: r.path.clone(),
+                    error: format!("读取新增源文件 {} 失败：{e}", r.src_file),
+                }),
+            }
+        })
+        .collect();
+    for result in results {
+        match result {
+            Ok(item) => out.push(item),
+            Err(failure) => failures.push(failure),
         }
     }
     (out, failures)
@@ -504,11 +544,20 @@ fn cmd_apply(args: &[String]) -> Result<()> {
 
 /// loose 写回：新内容进单一自建 bundle（`{bundle_name}/0` 子目录形），原子替换 index。
 fn cmd_apply_loose(dir: &str, plan: &PatchPlan) -> Result<()> {
+    let timing = std::env::var("POT_TIMING").is_ok();
+    let t0 = std::time::Instant::now();
     let store = BundleStore::new(dir);
     let mut index = store.open_index()?;
+    if timing {
+        crate::timing_log!("[timing] open_index {:?}", t0.elapsed());
+    }
+    let t1 = std::time::Instant::now();
     let (edits, mut failures) = collect_edits(&index, &plan.replacements);
     let (additions, addition_failures) = collect_additions(&index, &plan.additions);
     failures.extend(addition_failures);
+    if timing {
+        crate::timing_log!("[timing] collect {:?}", t1.elapsed());
+    }
 
     if edits.is_empty() && additions.is_empty() {
         print_json(&ApplyResult {
@@ -523,7 +572,11 @@ fn cmd_apply_loose(dir: &str, plan: &PatchPlan) -> Result<()> {
 
     // 自建 bundle 前缀：`{bundle_name}/`（走独立子目录，避免与外来 LibGGPK3/Tiny 混淆）。
     let prefix = format!("{}/", plan.bundle_name);
+    let t2 = std::time::Instant::now();
     let bundle_file = bundle::apply_replacements(&store, &mut index, &prefix, &edits, &additions)?;
+    if timing {
+        crate::timing_log!("[timing] apply_replacements {:?}", t2.elapsed());
+    }
 
     print_json(&ApplyResult {
         ok: failures.is_empty(),
@@ -830,8 +883,8 @@ mod tests {
             .file_by_path(addition_path)
             .cloned()
             .expect("新增的分类模板应能按路径哈希读取");
-        assert_eq!(file.bundle_name, "Pot");
-        assert_eq!(added.bundle_name, "Pot");
+        assert_eq!(&*file.bundle_name, "Pot");
+        assert_eq!(&*added.bundle_name, "Pot");
         let pot_bundle = src.read_bundle("Pot").unwrap();
         assert_eq!(bundle::slice_file(&pot_bundle, &file).unwrap(), new_content);
         assert_eq!(

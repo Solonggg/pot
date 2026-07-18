@@ -25,6 +25,7 @@ import { join } from 'path'
 import type { FxDim } from '@shared/gamefiles'
 import { DEFAULT_FX_DIMS } from '@shared/gamefiles'
 import { extractMapped, list } from '../gamefiles/sidecar'
+import { cachedList } from '../gamefiles/list-cache'
 import type { ListEntry, PatchPlan, Replacement } from '../gamefiles/types'
 import { CATEGORY_RULES, normalizePath } from './categories'
 import type { FxCategory, Transform } from './categories'
@@ -84,6 +85,8 @@ export interface FxPlanInput {
   indexFile?: string
   /** 变换进度增量回调（节流后每 ~200 文件或每 5% 推一次，最后推 done=total）。 */
   onProgress?: (done: number, total: number) => void
+  /** 传入即启用按 index sha 的 list 缓存（见 gamefiles/list-cache）；缺省直连 sidecar list。 */
+  listCache?: { indexSha: string; userDataDir: string }
 }
 
 /** 磁盘安全文件名：把路径分隔符与非法字符替换为下划线。 */
@@ -204,9 +207,11 @@ export async function buildFxPlan(input: FxPlanInput): Promise<FxPlanResult> {
   const filters: string[] = []
   for (const cat of input.categories) filters.push(CATEGORY_RULES[cat].listFilter)
   for (const dir of input.skillDirs) filters.push(dir.endsWith('/') ? dir : dir + '/')
-  const files: ListEntry[] = filters.length
-    ? (await list(input.bundles2Dir, filters)).files
-    : []
+  const files: ListEntry[] = !filters.length
+    ? []
+    : input.listCache
+      ? await cachedList(input.bundles2Dir, filters, input.listCache.indexSha, input.listCache.userDataDir)
+      : (await list(input.bundles2Dir, filters)).files
 
   // ---- 2. TS 侧分发：各大类 + 技能 ----
   const catDists = input.categories.map((cat, i) => distributeCategory(files, cat, i))

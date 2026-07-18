@@ -10,6 +10,7 @@ use std::collections::HashMap;
 use std::convert::TryFrom;
 use std::fs;
 use std::io::{Cursor, Read, Write};
+use std::sync::Arc;
 use std::path::{Path, PathBuf};
 
 /// bundle 未压缩 chunk 大小（256KB，与游戏一致）。
@@ -24,7 +25,8 @@ const OODLE_MERMAID_COMPRESSOR: u32 = 9;
 pub struct BundleFile {
     pub hash: u64,
     pub bundle_index: u32,
-    pub bundle_name: String,
+    /// 所在 bundle 名（Arc 共享：index 有 420 万条记录，逐条 String 分配实测拖慢 parse）。
+    pub bundle_name: Arc<str>,
     pub offset: u32,
     pub size: u32,
     record_pos: usize,
@@ -139,6 +141,7 @@ impl BundleIndex {
 
         let file_count_pos = usize::try_from(cursor.position())?;
         let file_count = cursor.read_u32::<LittleEndian>()? as usize;
+        let shared_names: Vec<Arc<str>> = bundles.iter().map(|b| Arc::from(b.name.as_str())).collect();
         let mut files = HashMap::with_capacity(file_count);
         let mut file_order = Vec::with_capacity(file_count);
         for _ in 0..file_count {
@@ -147,10 +150,9 @@ impl BundleIndex {
             let bundle_index = cursor.read_u32::<LittleEndian>()?;
             let offset = cursor.read_u32::<LittleEndian>()?;
             let size = cursor.read_u32::<LittleEndian>()?;
-            let bundle_name = bundles
+            let bundle_name = shared_names
                 .get(bundle_index as usize)
                 .ok_or_else(|| anyhow!("文件引用了无效 bundle index {bundle_index}"))?
-                .name
                 .clone();
             file_order.push(hash);
             files.insert(
@@ -241,12 +243,13 @@ impl BundleIndex {
         file.bundle_index = bundle_index;
         file.offset = offset;
         file.size = size;
-        file.bundle_name = self
-            .bundles
-            .get(bundle_index as usize)
-            .ok_or_else(|| anyhow!("无效 bundle index {bundle_index}"))?
-            .name
-            .clone();
+        file.bundle_name = Arc::from(
+            self.bundles
+                .get(bundle_index as usize)
+                .ok_or_else(|| anyhow!("无效 bundle index {bundle_index}"))?
+                .name
+                .as_str(),
+        );
 
         let pos = file.record_pos + 8; // 跳过 8 字节 hash
         let mut writer = Cursor::new(&mut self.raw_decompressed[pos..pos + 12]);
@@ -269,40 +272,42 @@ impl BundleIndex {
         Ok(())
     }
 
-    /// 向文件表新增一个逻辑路径记录。目录压缩块保持原样：运行时按路径 hash 查文件，
-    /// list 仍只枚举官方目录块；新增文件由补丁计划持有路径，不依赖 list 反查。
-    fn insert_file_record(
-        &mut self,
-        path: &str,
-        bundle_index: u32,
-        offset: u32,
-        size: u32,
-    ) -> Result<()> {
-        let hash = self.name_hash(path);
-        if self.files.contains_key(&hash) {
-            bail!("index 中已存在新增路径：{path}");
+    /// 向文件表批量新增逻辑路径记录（一次 splice：文件表尾部之后是目录区等 ~40MB 字节，
+    /// 逐条插入会把尾部搬移 N 次，数百条即数十 GB memmove，实测拖慢写回数秒）。
+    /// 目录压缩块保持原样：运行时按路径 hash 查文件，list 仍只枚举官方目录块；
+    /// 新增文件由补丁计划持有路径，不依赖 list 反查。
+    fn insert_file_records(&mut self, records: &[(String, u32, u32, u32)]) -> Result<()> {
+        if records.is_empty() {
+            return Ok(());
         }
-        let bundle_name = self.bundle_name(bundle_index)?.to_string();
-        let record_pos = self.file_count_pos + 4 + self.file_order.len() * 20;
-        let mut record = Vec::with_capacity(20);
-        record.write_u64::<LittleEndian>(hash)?;
-        record.write_u32::<LittleEndian>(bundle_index)?;
-        record.write_u32::<LittleEndian>(offset)?;
-        record.write_u32::<LittleEndian>(size)?;
-        self.raw_decompressed
-            .splice(record_pos..record_pos, record.iter().copied());
-        self.file_order.push(hash);
-        self.files.insert(
-            hash,
-            BundleFile {
+        let insert_pos = self.file_count_pos + 4 + self.file_order.len() * 20;
+        let mut blob: Vec<u8> = Vec::with_capacity(records.len() * 20);
+        for (path, bundle_index, offset, size) in records {
+            let hash = self.name_hash(path);
+            if self.files.contains_key(&hash) {
+                bail!("index 中已存在新增路径：{path}");
+            }
+            let bundle_name: Arc<str> = Arc::from(self.bundle_name(*bundle_index)?);
+            let record_pos = insert_pos + blob.len();
+            blob.write_u64::<LittleEndian>(hash)?;
+            blob.write_u32::<LittleEndian>(*bundle_index)?;
+            blob.write_u32::<LittleEndian>(*offset)?;
+            blob.write_u32::<LittleEndian>(*size)?;
+            self.file_order.push(hash);
+            self.files.insert(
                 hash,
-                bundle_index,
-                bundle_name,
-                offset,
-                size,
-                record_pos,
-            },
-        );
+                BundleFile {
+                    hash,
+                    bundle_index: *bundle_index,
+                    bundle_name,
+                    offset: *offset,
+                    size: *size,
+                    record_pos,
+                },
+            );
+        }
+        self.raw_decompressed
+            .splice(insert_pos..insert_pos, blob.into_iter());
         let mut writer =
             Cursor::new(&mut self.raw_decompressed[self.file_count_pos..self.file_count_pos + 4]);
         writer.write_u32::<LittleEndian>(u32::try_from(self.file_order.len())?)?;
@@ -383,16 +388,18 @@ impl BundleIndex {
                 u32::try_from(replacement.len())?,
             )?;
         }
+        let mut new_records: Vec<(String, u32, u32, u32)> = Vec::with_capacity(new_files.len());
         for (path, data) in &new_files {
             let new_offset = custom_data.len();
             custom_data.extend_from_slice(data);
-            self.insert_file_record(
-                path,
+            new_records.push((
+                path.clone(),
                 custom_bundle_index,
                 u32::try_from(new_offset)?,
                 u32::try_from(data.len())?,
-            )?;
+            ));
         }
+        self.insert_file_records(&new_records)?;
         self.update_bundle_size(custom_bundle_index, u32::try_from(custom_data.len())?)?;
 
         let custom_bundle = pack_uncompressed_bundle(&custom_data)?;
@@ -415,22 +422,31 @@ pub fn apply_replacements(
     replacements: &[(BundleFile, Vec<u8>)],
     additions: &[(String, Vec<u8>)],
 ) -> Result<PathBuf> {
+    let timing = std::env::var("POT_TIMING").is_ok();
     let custom_bundle_index = index.create_custom_bundle(bundle_name_prefix)?;
     let custom_bundle_name = index.bundle_name(custom_bundle_index)?.to_string();
 
+    let t0 = std::time::Instant::now();
     let (out, index_bytes) =
         index.build_patch_bytes(custom_bundle_index, replacements, additions)?;
+    if timing {
+        crate::timing_log!("[timing] build_patch_bytes {:?}", t0.elapsed());
+    }
 
     let custom_path = store.bundle_path(&custom_bundle_name);
     if let Some(parent) = custom_path.parent() {
         fs::create_dir_all(parent)?;
     }
     // 先写自建 bundle，再原子替换 index；index 写失败则回滚删除自建 bundle。
+    let t1 = std::time::Instant::now();
     atomic_write(&custom_path, &out)
         .with_context(|| format!("写入自建 bundle 失败：{}", custom_path.display()))?;
     if let Err(e) = atomic_write(&store.index_path, &index_bytes) {
         let _ = fs::remove_file(&custom_path);
         return Err(e.context("替换 index 失败；已清理自建 bundle"));
+    }
+    if timing {
+        crate::timing_log!("[timing] write {:?}", t1.elapsed());
     }
     Ok(custom_path)
 }
@@ -656,13 +672,42 @@ pub fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(())
 }
 
-/// 供 list 输出用：构建全部 (path, file) 条目。
-pub fn indexed_paths(index: &mut BundleIndex) -> Result<Vec<IndexedPath>> {
+/// 大小写不敏感 + 斜杠归一的前缀匹配（不做任何分配：420 万条路径逐条 to_lowercase 实测数秒）。
+fn matches_prefix_normalized(path: &str, prefix_lc: &str) -> bool {
+    let p = path.as_bytes();
+    let f = prefix_lc.as_bytes();
+    if p.len() < f.len() {
+        return false;
+    }
+    for i in 0..f.len() {
+        let mut c = p[i];
+        if c == b'\\' {
+            c = b'/';
+        }
+        if c.to_ascii_lowercase() != f[i] {
+            return false;
+        }
+    }
+    true
+}
+
+/// 供 list 输出用：构建 (path, file) 条目。
+/// filters_lc 非空时只保留命中任一前缀的路径——先做零分配前缀匹配再查 hash 表，
+/// 避免为全量 420 万条路径做哈希与克隆（窄前缀 list 实测 5.4s → 秒级）。
+pub fn indexed_paths_filtered(
+    index: &mut BundleIndex,
+    filters_lc: &[String],
+) -> Result<Vec<IndexedPath>> {
     index.ensure_paths_built()?;
     let hash_mode = index.hash_mode;
     let files = &index.files;
     let mut result = Vec::new();
     for path in index.paths.as_ref().expect("paths built") {
+        if !filters_lc.is_empty()
+            && !filters_lc.iter().any(|pref| matches_prefix_normalized(path, pref))
+        {
+            continue;
+        }
         if let Some(file) = files.get(&hash_path(hash_mode, path)).cloned() {
             result.push(IndexedPath {
                 path: path.clone(),
@@ -671,4 +716,24 @@ pub fn indexed_paths(index: &mut BundleIndex) -> Result<Vec<IndexedPath>> {
         }
     }
     Ok(result)
+}
+
+
+
+/// POT_TIMING 诊断输出：stderr 一份；若 POT_TIMING 值是可写路径则同时追加到该文件
+/// （sidecar 由主进程捕获 stderr，落盘便于外部读取）。
+#[macro_export]
+macro_rules! timing_log {
+    ($($arg:tt)*) => {{
+        let line = format!($($arg)*);
+        eprintln!("{line}");
+        if let Ok(path) = std::env::var("POT_TIMING") {
+            if path.len() > 1 {
+                use std::io::Write as _;
+                if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(&path) {
+                    let _ = writeln!(f, "{line}");
+                }
+            }
+        }
+    }};
 }

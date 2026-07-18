@@ -24,7 +24,7 @@ import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { CellEdit, DatTable, StringColumn } from './datc64'
 import { parseDat, readColumn, rewriteCells } from './datc64'
 import { convertCsdBuffer, decodeCsd, encodeCsd, type TextTransform } from './csd'
-import { buildTierGoldOverrideText, injectTierGoldText } from './csd-tier-mark'
+import { buildTierGoldOverrideText, injectTierGoldText, prepareTierCsd } from './csd-tier-mark'
 import { Converter } from './convert'
 import { deriveTierStatRanges, type TierStatRange } from './tier-mark'
 import {
@@ -295,6 +295,8 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     const advancedOrig = io.readFile(extracted[TIER_ROUTE_PATHS.advancedCsd])
     const baseDecoded = decodeCsd(baseOrig)
     const advancedDecoded = decodeCsd(advancedOrig)
+    // 基础 CSD 预解析一次，全部路由复用（每路由两份覆盖，旧全文扫描 ≈ 60s → 秒级）。
+    const basePrepared = prepareTierCsd(baseDecoded.text)
     const transform = toggles.simplified ? buildCsdTransform(conv) : null
 
     for (const route of routes) {
@@ -303,13 +305,13 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
       const advancedPath = routeCsdPath(route.id, true)
 
       const normalInjected = buildTierGoldOverrideText(
-        baseDecoded.text,
+        basePrepared,
         qualityAwareCandidates(route.classId, route.candidates),
         io.markGold,
         enabledTiers
       )
       const advancedBaseInjected = buildTierGoldOverrideText(
-        baseDecoded.text,
+        basePrepared,
         route.candidates,
         io.markGold,
         enabledTiers

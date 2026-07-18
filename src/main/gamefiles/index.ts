@@ -29,7 +29,8 @@ import type { SqlJsDatabase } from '@shared/gamedb/load'
 /** sql.js 值类型（与 load.ts 内部一致，避免依赖缺失的 @types/sql.js）。 */
 type SqlValue = string | number | Uint8Array | null
 import { loadSettings, saveSettings } from '../settings/service'
-import { extractMapped, healGgpk, list, apply as sidecarApply } from './sidecar'
+import { extractMapped, healGgpk, apply as sidecarApply } from './sidecar'
+import { cachedList } from './list-cache'
 import {
   backupRoot,
   createBackup as fsCreateBackup,
@@ -373,16 +374,22 @@ async function makeL10nIo(
   const root = resolveStorage(gamePath).root
   const indexHash = await currentIndexSha(gamePath)
   const terms = loadTerms(termsPath(resolveResource))
-  // 简中化需全量繁中 csd：list 出 data/statdescriptions 下的 .csd（list 只枚举路径，与 indexFile 无关）。
-  const csdRes = await list(root, 'data/statdescriptions/')
-  const csdPaths = csdRes.files
-    .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
-    .filter((p) => p.endsWith('.csd') && !p.startsWith('data/statdescriptions/pot/'))
-  // 路由推导需解析 metadata/items 全部官方 .it 继承链（list 只枚举官方目录块，天然不含 pot 自建路径）。
+  // 简中化需全量繁中 csd；路由推导需 metadata/items 全部官方 .it 继承链。
+  // 两个前缀合并为一次 cachedList（list 只枚举官方目录块，天然不含 pot 自建路径；
+  // 重复应用时按 index sha 直接命中缓存，省去 ~5s/次 的全量路径重建）。
+  const listed = (
+    await cachedList(
+      root,
+      ['data/statdescriptions/', ...(markTiers ? ['metadata/items/'] : [])],
+      indexHash,
+      app.getPath('userData')
+    )
+  ).map((f) => f.path.replace(/\\/g, '/').toLowerCase())
+  const csdPaths = listed.filter(
+    (p) => p.startsWith('data/statdescriptions/') && p.endsWith('.csd') && !p.startsWith('data/statdescriptions/pot/')
+  )
   const itPaths = markTiers
-    ? (await list(root, 'metadata/items/')).files
-        .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
-        .filter((p) => p.endsWith('.it') && !p.startsWith('metadata/items/pot/'))
+    ? listed.filter((p) => p.startsWith('metadata/items/') && p.endsWith('.it') && !p.startsWith('metadata/items/pot/'))
     : []
   return {
     // 一次提取 + 按输入下标映射（见 sidecar.extractMapped）：正确区分 en/tw 同 basename 的路径；
@@ -487,7 +494,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         workDir,
         indexFile: indexFile ?? undefined,
         // fx 变换增量进度 → transform 阶段增量推送（plan → index.ts → renderer）。
-        onProgress: (done, total) => push({ stage: 'transform', done, total })
+        onProgress: (done, total) => push({ stage: 'transform', done, total }),
+        listCache: { indexSha: await currentIndexSha(gamePath), userDataDir }
       })
       return res.plan
     },

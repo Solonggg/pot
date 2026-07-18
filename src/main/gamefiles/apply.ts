@@ -161,14 +161,20 @@ async function buildMergedPlan(eff: EffectiveOptions, deps: ApplyDeps): Promise<
   const indexFile = await deps.getBaselineIndexFile()
 
   // 提取 + 转换（两侧 plan 内部各自完成 extract→变换→写临时，全程只读游戏文件、不写）。
+  // 两侧相互独立（sidecar 各自成进程、临时目录不重叠），并行构建缩短总时长；
+  // 进度：先推 extract 起点，fx 变换的增量事件照常穿插推送。
   deps.onProgress({ stage: 'extract', done: 0, total: 1 })
-  const l10nPlan = anyL10n(eff.l10n)
-    ? await deps.buildL10nPlan(eff.l10n, indexFile)
-    : { replacements: [] as Replacement[] }
-  deps.onProgress({ stage: 'transform', done: 0, total: 1 })
-  const fxPlan = anyFx(eff.fx, eff.skillDirs)
-    ? await deps.buildFxPlan(eff.fx, eff.skillDirs, eff.skillDims, indexFile)
-    : { replacements: [] as Replacement[] }
+  const [l10nPlan, fxPlan] = await Promise.all([
+    anyL10n(eff.l10n)
+      ? deps.buildL10nPlan(eff.l10n, indexFile)
+      : Promise.resolve({ replacements: [] as Replacement[] }),
+    anyFx(eff.fx, eff.skillDirs)
+      ? (async () => {
+          deps.onProgress({ stage: 'transform', done: 0, total: 1 })
+          return deps.buildFxPlan(eff.fx, eff.skillDirs, eff.skillDims, indexFile)
+        })()
+      : Promise.resolve({ replacements: [] as Replacement[] })
+  ])
 
   return mergePlans(l10nPlan, fxPlan)
 }

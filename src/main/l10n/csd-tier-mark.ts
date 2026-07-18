@@ -11,6 +11,11 @@
  *   2. 单行标记：每个词缀只在含其首 stat 的描述行注入（复合词缀三行只标一行）。
  *   3. 路由先消歧：物品类别、护甲子型与 SpawnWeight 在进入 CSD 前已由 BaseItemTypes 路由确定；
  *      首饰普通 tooltip 展开品质后的可能范围，最终数值仍有歧义时同样宁可不标。
+ *
+ * 性能结构（2026-07-19 实测驱动）：路由方案要对同一份基础 CSD 生成上百份差异覆盖，
+ * 旧实现每份覆盖都全文扫描（133 路由 × 2 次 × 数万行 ≈ 60s）。现改为 prepareTierCsd
+ * 一次性解析 description 块并建立 stat → 块 索引；每份覆盖只处理候选首 stat 命中的块，
+ * 块内排他裁剪的候选条件也按块缓存。输出与旧实现逐字节一致（真实产物比对验证）。
  * author: wangjie
  */
 import type { TierStatRange } from './tier-mark'
@@ -19,42 +24,6 @@ import { wrapGold } from './tier-mark'
 export interface TierGoldInjectResult {
   text: string
   injected: number
-}
-
-/**
- * 生成只包含被改写 description 的覆盖 CSD。游戏原生 advanced CSD 也是
- * `include 基础 CSD + 重复 description 覆盖`，分类路由沿用同一机制，避免复制整份大文件。
- */
-export function buildTierGoldOverrideText(
-  content: string,
-  candidates: readonly TierStatRange[],
-  markGold: boolean,
-  enabledTiers: ReadonlySet<number>,
-  includePath = 'Data/StatDescriptions/stat_descriptions.csd'
-): TierGoldInjectResult {
-  const injected = injectTierGoldText(content, candidates, markGold, enabledTiers)
-  const blocks = (text: string): string[] => {
-    const lines = text.split('\n')
-    const starts: number[] = []
-    for (let i = 0; i < lines.length; i++) {
-      if (/^description\b/.test(withoutCr(lines[i]))) starts.push(i)
-    }
-    return starts.map((start, index) => lines
-      .slice(start, index + 1 < starts.length ? starts[index + 1] : lines.length)
-      .join('\n'))
-  }
-  const originalBlocks = blocks(content)
-  const injectedBlocks = blocks(injected.text)
-  if (originalBlocks.length !== injectedBlocks.length) {
-    throw new Error('T1/T2 CSD 覆盖块数量异常')
-  }
-  const changed = injectedBlocks.filter((block, index) => block !== originalBlocks[index])
-  const newline = content.includes('\r\n') ? '\r\n' : '\n'
-  const normalized = changed.map((block) => block.replace(/\r?\n/g, newline).replace(/\s+$/, ''))
-  return {
-    text: [`include "${includePath}"`, '', ...normalized].join(newline) + newline,
-    injected: injected.injected
-  }
 }
 
 interface RuleLine {
@@ -196,31 +165,52 @@ function candidateConditions(
   return matchedAny ? { tokens, ranges } : null
 }
 
-/**
- * 注入 T1/T2 记号规则；不匹配或无法安全复用原文模板时保持原文。
- * T1 规则排在 T2 规则之前（首条命中优先）：跨梯度区间重叠时更高阶的判定获胜。
- */
-export function injectTierGoldText(
-  content: string,
-  candidates: readonly TierStatRange[],
-  markGold: boolean,
-  enabledTiers: ReadonlySet<number> = new Set([1, 2])
-): TierGoldInjectResult {
-  if (candidates.length === 0) return { text: content, injected: 0 }
-  const ordered = [...candidates].sort((a, b) => a.tier - b.tier || a.row - b.row)
-  const lines = content.split('\n')
-  const descriptions: number[] = []
-  for (let i = 0; i < lines.length; i++) {
-    if (/^description\b/.test(withoutCr(lines[i]))) descriptions.push(i)
-  }
+/** 预解析出的单个 description 块。originalRules=null 的块不可注入（结构不合注入前置条件）。 */
+interface PreparedBlock {
+  /** description 行下标。 */
+  start: number
+  /** 块结束（下一 description 行或文件末尾，开区间）。 */
+  end: number
+  stats: string[] | null
+  countLine: number
+  originalCount: number
+  originalRules: RuleLine[] | null
+}
 
-  let injected = 0
-  for (let d = descriptions.length - 1; d >= 0; d--) {
-    const start = descriptions[d]
-    const end = d + 1 < descriptions.length ? descriptions[d + 1] : lines.length
+/** 预解析结果：行数组 + description 块 + stat → 可注入块下标索引。 */
+export interface PreparedCsd {
+  newline: string
+  lines: string[]
+  blocks: PreparedBlock[]
+  blocksByStat: ReadonlyMap<string, number[]>
+}
+
+/** 一次性解析 CSD 文本；同一份基础 CSD 生成多份覆盖时复用，避免重复全文扫描。 */
+export function prepareTierCsd(content: string): PreparedCsd {
+  const newline = content.includes('\r\n') ? '\r\n' : '\n'
+  const lines = content.split('\n')
+  const starts: number[] = []
+  for (let i = 0; i < lines.length; i++) {
+    if (/^description\b/.test(withoutCr(lines[i]))) starts.push(i)
+  }
+  const blocks: PreparedBlock[] = []
+  const blocksByStat = new Map<string, number[]>()
+  for (let d = 0; d < starts.length; d++) {
+    const start = starts[d]
+    const end = d + 1 < starts.length ? starts[d + 1] : lines.length
+    const block: PreparedBlock = {
+      start,
+      end,
+      stats: null,
+      countLine: -1,
+      originalCount: 0,
+      originalRules: null
+    }
+    blocks.push(block)
     if (start + 1 >= end) continue
-    const descriptionStats = parseDescriptionStats(lines[start + 1])
-    if (!descriptionStats) continue
+    const stats = parseDescriptionStats(lines[start + 1])
+    if (!stats) continue
+    block.stats = stats
 
     let langLine = -1
     for (let i = start + 2; i < end; i++) {
@@ -237,91 +227,216 @@ export function injectTierGoldText(
     const originalCount = Number(withoutCr(lines[countLine]).trim())
     if (!Number.isInteger(originalCount) || originalCount < 1) continue
     const ruleStart = countLine + 1
-    const ruleEnd = ruleStart + originalCount
-    if (ruleEnd > end) continue
+    if (ruleStart + originalCount > end) continue
 
-    const originalRules = lines.slice(ruleStart, ruleEnd)
-      .map((line) => parseRule(line, descriptionStats.length))
+    const originalRules = lines.slice(ruleStart, ruleStart + originalCount)
+      .map((line) => parseRule(line, stats.length))
       .filter((rule): rule is RuleLine => rule !== null)
     if (originalRules.length !== originalCount) continue
 
-    const additions: string[] = []
-    const seen = new Set<string>()
-    for (const candidate of ordered) {
-      if (candidate.tier > 2 || !enabledTiers.has(candidate.tier)) continue
-      // 复合词缀只在其首 stat 所在的描述行打一次点；其余行仍保持原文。
-      if (!descriptionStats.includes(candidate.statIds[0])) continue
-      const condition = candidateConditions(descriptionStats, candidate)
-      if (!condition) continue
-
-      const finiteDims = condition.ranges
-        .map((range, index) => ({ range, index }))
-        .filter((entry): entry is { range: NumericRange; index: number } => entry.range !== null)
-      if (finiteDims.length === 0) continue
-      let pieces: NumericRange[][] = [finiteDims.map((entry) => entry.range)]
-
-      // 同一路由中不同阶若能产生相同最终数值，CSD 无法识别来源；精确减去重叠矩形，宁缺勿错。
-      for (const conflict of ordered) {
-        if (conflict.row === candidate.row || conflict.tier === candidate.tier) continue
-        const other = candidateConditions(descriptionStats, conflict)
-        if (!other) continue
-        const cut: NumericRange[] = []
-        let comparable = true
-        for (const dim of finiteDims) {
-          const range = other.ranges[dim.index]
-          if (!range) {
-            comparable = false
-            break
-          }
-          cut.push(range)
-        }
-        if (!comparable) continue
-        pieces = pieces.flatMap((piece) => subtractRectangle(piece, cut))
-        if (pieces.length === 0) break
-      }
-      if (pieces.length === 0) continue
-
-      // 选 base：非放行位须覆盖候选区间；放行位不作约束（注入行继承其原条件）。
-      // 必须对**每个**覆盖分支各注入一条：多分支描述（如武器物理% 的
-      // local_weapon_no_physical_damage 标志位分支）若只取首条，注入行会继承错误分支的
-      // 放行位条件，真实物品永远匹配不上（Merciless/Dictator's 漏标实证，2026-07-18）。
-      for (const piece of pieces) {
-        const pieceRanges = new Map(finiteDims.map((dim, i) => [dim.index, piece[i]]))
-        const bases = originalRules.filter((rule) =>
-          !rule.text.includes('<rgb(') && rule.conditions.every((token, i) => {
-            const range = pieceRanges.get(i)
-            return !range || coversRange(token, range.min, range.max)
-          })
-        )
-        for (const base of bases) {
-          const finalTokens = condition.tokens.map((token, i) => {
-            const range = pieceRanges.get(i)
-            return range ? rangeToken(range.min, range.max) : (token ?? base.conditions[i])
-          })
-          const key = `${finalTokens.join(' ')}\u0000${base.prefixTail}`
-          if (seen.has(key)) continue
-          seen.add(key)
-
-          const alreadyPresent = originalRules.some((rule) =>
-            rule.conditions.join(' ') === finalTokens.join(' ') &&
-            rule.prefixTail === base.prefixTail &&
-            rule.text.includes('<rgb(')
-          )
-          if (alreadyPresent) continue
-
-          const prefixTail = base.prefixTail ? ` ${base.prefixTail}` : ''
-          const line = `${base.indent}${finalTokens.join(' ')}${prefixTail} "${wrapGold(base.text, markGold, candidate.tier)}"${base.suffix}`
-          additions.push(withOriginalCr(lines[ruleStart], line))
-        }
-      }
+    block.countLine = countLine
+    block.originalCount = originalCount
+    block.originalRules = originalRules
+    for (const stat of new Set(stats)) {
+      const list = blocksByStat.get(stat) ?? []
+      list.push(blocks.length - 1)
+      blocksByStat.set(stat, list)
     }
-    if (additions.length === 0) continue
+  }
+  return { newline, lines, blocks, blocksByStat }
+}
 
-    const countIndent = /^\s*/.exec(withoutCr(lines[countLine]))?.[0] ?? ''
-    lines[countLine] = withOriginalCr(lines[countLine], `${countIndent}${originalCount + additions.length}`)
-    lines.splice(ruleStart, 0, ...additions)
-    injected += additions.length
+/**
+ * 计算某块的注入行（不修改 prepared）。候选须已按 (tier, row) 升序：
+ * T1 规则排在 T2 之前（首条命中优先），跨梯度区间重叠时更高阶的判定获胜。
+ */
+function blockAdditions(
+  prep: PreparedCsd,
+  block: PreparedBlock,
+  ordered: readonly TierStatRange[],
+  markGold: boolean,
+  enabledTiers: ReadonlySet<number>
+): string[] {
+  const stats = block.stats
+  const originalRules = block.originalRules
+  if (!stats || !originalRules) return []
+  const ruleStart = block.countLine + 1
+
+  // 条件缓存：排他裁剪要为每个候选重算所有其它候选的条件，块内只算一次。
+  const conditionCache = new Map<TierStatRange, ReturnType<typeof candidateConditions>>()
+  const conditionsOf = (candidate: TierStatRange): ReturnType<typeof candidateConditions> => {
+    let value = conditionCache.get(candidate)
+    if (value === undefined) {
+      value = candidateConditions(stats, candidate)
+      conditionCache.set(candidate, value)
+    }
+    return value
   }
 
-  return { text: lines.join('\n'), injected }
+  const additions: string[] = []
+  const seen = new Set<string>()
+  for (const candidate of ordered) {
+    if (candidate.tier > 2 || !enabledTiers.has(candidate.tier)) continue
+    // 复合词缀只在其首 stat 所在的描述行打一次点；其余行仍保持原文。
+    if (!stats.includes(candidate.statIds[0])) continue
+    const condition = conditionsOf(candidate)
+    if (!condition) continue
+
+    const finiteDims = condition.ranges
+      .map((range, index) => ({ range, index }))
+      .filter((entry): entry is { range: NumericRange; index: number } => entry.range !== null)
+    if (finiteDims.length === 0) continue
+    let pieces: NumericRange[][] = [finiteDims.map((entry) => entry.range)]
+
+    // 同一路由中不同阶若能产生相同最终数值，CSD 无法识别来源；精确减去重叠矩形，宁缺勿错。
+    for (const conflict of ordered) {
+      if (conflict.row === candidate.row || conflict.tier === candidate.tier) continue
+      const other = conditionsOf(conflict)
+      if (!other) continue
+      const cut: NumericRange[] = []
+      let comparable = true
+      for (const dim of finiteDims) {
+        const range = other.ranges[dim.index]
+        if (!range) {
+          comparable = false
+          break
+        }
+        cut.push(range)
+      }
+      if (!comparable) continue
+      pieces = pieces.flatMap((piece) => subtractRectangle(piece, cut))
+      if (pieces.length === 0) break
+    }
+    if (pieces.length === 0) continue
+
+    // 选 base：非放行位须覆盖候选区间；放行位不作约束（注入行继承其原条件）。
+    // 必须对**每个**覆盖分支各注入一条：多分支描述（如武器物理% 的
+    // local_weapon_no_physical_damage 标志位分支）若只取首条，注入行会继承错误分支的
+    // 放行位条件，真实物品永远匹配不上（Merciless/Dictator's 漏标实证，2026-07-18）。
+    for (const piece of pieces) {
+      const pieceRanges = new Map(finiteDims.map((dim, i) => [dim.index, piece[i]]))
+      const bases = originalRules.filter((rule) =>
+        !rule.text.includes('<rgb(') && rule.conditions.every((token, i) => {
+          const range = pieceRanges.get(i)
+          return !range || coversRange(token, range.min, range.max)
+        })
+      )
+      for (const base of bases) {
+        const finalTokens = condition.tokens.map((token, i) => {
+          const range = pieceRanges.get(i)
+          return range ? rangeToken(range.min, range.max) : (token ?? base.conditions[i])
+        })
+        const key = `${finalTokens.join(' ')}\u0000${base.prefixTail}`
+        if (seen.has(key)) continue
+        seen.add(key)
+
+        const alreadyPresent = originalRules.some((rule) =>
+          rule.conditions.join(' ') === finalTokens.join(' ') &&
+          rule.prefixTail === base.prefixTail &&
+          rule.text.includes('<rgb(')
+        )
+        if (alreadyPresent) continue
+
+        const prefixTail = base.prefixTail ? ` ${base.prefixTail}` : ''
+        const line = `${base.indent}${finalTokens.join(' ')}${prefixTail} "${wrapGold(base.text, markGold, candidate.tier)}"${base.suffix}`
+        additions.push(withOriginalCr(prep.lines[ruleStart], line))
+      }
+    }
+  }
+  return additions
+}
+
+/** 组装注入后的块行序列：count 行更新为原数+注入数，注入行插在原规则之前。 */
+function assembleBlockLines(prep: PreparedCsd, block: PreparedBlock, additions: string[]): string[] {
+  const { lines } = prep
+  const countLine = block.countLine
+  const countIndent = /^\s*/.exec(withoutCr(lines[countLine]))?.[0] ?? ''
+  const newCount = withOriginalCr(lines[countLine], `${countIndent}${block.originalCount + additions.length}`)
+  return [
+    ...lines.slice(block.start, countLine),
+    newCount,
+    ...additions,
+    ...lines.slice(countLine + 1, block.end)
+  ]
+}
+
+/** 候选首 stat 命中的可注入块下标（升序去重）。 */
+function relevantBlocks(prep: PreparedCsd, ordered: readonly TierStatRange[]): number[] {
+  const hit = new Set<number>()
+  for (const candidate of ordered) {
+    if (candidate.tier > 2) continue
+    for (const index of prep.blocksByStat.get(candidate.statIds[0]) ?? []) hit.add(index)
+  }
+  return [...hit].sort((a, b) => a - b)
+}
+
+function orderCandidates(candidates: readonly TierStatRange[]): TierStatRange[] {
+  return [...candidates].sort((a, b) => a.tier - b.tier || a.row - b.row)
+}
+
+/**
+ * 生成只包含被改写 description 的覆盖 CSD。游戏原生 advanced CSD 也是
+ * `include 基础 CSD + 重复 description 覆盖`，分类路由沿用同一机制，避免复制整份大文件。
+ * source 传 PreparedCsd 时复用预解析（批量路由场景必用）。
+ */
+export function buildTierGoldOverrideText(
+  source: string | PreparedCsd,
+  candidates: readonly TierStatRange[],
+  markGold: boolean,
+  enabledTiers: ReadonlySet<number>,
+  includePath = 'Data/StatDescriptions/stat_descriptions.csd'
+): TierGoldInjectResult {
+  const prep = typeof source === 'string' ? prepareTierCsd(source) : source
+  const ordered = orderCandidates(candidates)
+  const changed: string[] = []
+  let injected = 0
+  for (const index of relevantBlocks(prep, ordered)) {
+    const block = prep.blocks[index]
+    const additions = blockAdditions(prep, block, ordered, markGold, enabledTiers)
+    if (additions.length === 0) continue
+    injected += additions.length
+    changed.push(
+      assembleBlockLines(prep, block, additions)
+        .map(withoutCr)
+        .join(prep.newline)
+        .replace(/\s+$/, '')
+    )
+  }
+  return {
+    text: [`include "${includePath}"`, '', ...changed].join(prep.newline) + prep.newline,
+    injected
+  }
+}
+
+/**
+ * 整文注入 T1/T2 记号规则（无路由的旧合成路径 / 单测用）；不匹配或无法安全复用原文模板时保持原文。
+ */
+export function injectTierGoldText(
+  content: string,
+  candidates: readonly TierStatRange[],
+  markGold: boolean,
+  enabledTiers: ReadonlySet<number> = new Set([1, 2])
+): TierGoldInjectResult {
+  if (candidates.length === 0) return { text: content, injected: 0 }
+  const prep = prepareTierCsd(content)
+  const ordered = orderCandidates(candidates)
+  const additionsByBlock = new Map<number, string[]>()
+  let injected = 0
+  for (const index of relevantBlocks(prep, ordered)) {
+    const additions = blockAdditions(prep, prep.blocks[index], ordered, markGold, enabledTiers)
+    if (additions.length === 0) continue
+    additionsByBlock.set(index, additions)
+    injected += additions.length
+  }
+  if (injected === 0) return { text: content, injected: 0 }
+
+  const firstBlockStart = prep.blocks.length > 0 ? prep.blocks[0].start : prep.lines.length
+  const out: string[] = prep.lines.slice(0, firstBlockStart)
+  for (let i = 0; i < prep.blocks.length; i++) {
+    const block = prep.blocks[i]
+    const additions = additionsByBlock.get(i)
+    if (additions) out.push(...assembleBlockLines(prep, block, additions))
+    else out.push(...prep.lines.slice(block.start, block.end))
+  }
+  return { text: out.join('\n'), injected }
 }
