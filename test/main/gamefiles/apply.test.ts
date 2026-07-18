@@ -56,10 +56,10 @@ function makeDeps(over: Partial<ApplyDeps> = {}): {
     gamePath: 'F:/game',
     isGameRunning: vi.fn(async () => false),
     getStatus: vi.fn(async () => status()),
-    restoreToBaseline: vi.fn(() => {
+    restoreToBaseline: vi.fn(async () => {
       calls.push('restore')
     }),
-    getBaselineIndexFile: vi.fn(() => {
+    getBaselineIndexFile: vi.fn(async () => {
       calls.push('baselineIndex')
       return null
     }),
@@ -75,10 +75,10 @@ function makeDeps(over: Partial<ApplyDeps> = {}): {
       calls.push('write')
       return plan.replacements.length
     }),
-    createBackup: vi.fn(() => {
+    createBackup: vi.fn(async () => {
       calls.push('backup')
     }),
-    stampPatched: vi.fn(() => {
+    stampPatched: vi.fn(async () => {
       calls.push('stamp')
     }),
     getAppliedOptions: vi.fn(() => APPLIED_NONE),
@@ -171,7 +171,7 @@ describe('applyPatches 编排', () => {
   it('基线 index 透传两侧 plan 构建（patched 态从备份基线提原始内容）', async () => {
     const bak = 'C:/ud/gamefiles-backup/abcd/_.index.bin'
     const { deps } = makeDeps({
-      getBaselineIndexFile: vi.fn(() => bak),
+      getBaselineIndexFile: vi.fn(async () => bak),
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
         l10n: { simplified: true, tierGold: false, priceInject: false },
         fx: [],
@@ -392,7 +392,7 @@ describe('applyPatches 编排', () => {
   it('三域全空 + 已打补丁（getBaselineIndexFile 非 null）→ restored:true，还原并清记录，不写回/不 persist', async () => {
     // 某域开关全关再点应用=撤销该域；其它域也空 → 等价整体还原到官方原始。
     const { deps, calls } = makeDeps({
-      getBaselineIndexFile: vi.fn(() => {
+      getBaselineIndexFile: vi.fn(async () => {
         calls.push('baselineIndex')
         return 'C:/ud/gamefiles-backup/abcd/_.index.bin' // 非 null=有活跃补丁
       })

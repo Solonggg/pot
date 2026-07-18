@@ -121,7 +121,8 @@ export function computeDimsTable(
 
 /** 扫描入参。 */
 export interface ScanFxDimsInput {
-  bundles2Dir: string
+  /** sidecar root：loose 的 Bundles2 目录或 ggpk 的 Content.ggpk 路径（透传，扫描器不感知布局）。 */
+  root: string
   userDataDir: string
   /** 基线 index 文件路径（patched 态传活跃备份 index；否则 null，用现行 index）。 */
   indexFile: string | null
@@ -150,7 +151,7 @@ export async function scanFxDims(input: ScanFxDimsInput): Promise<FxDimsResult> 
 
 /** 重建：list 全量 → 提取 .ao/.aoc（透传基线 index）→ 收集非空块 → 纯映射 → 原子写缓存。 */
 async function rebuild(input: ScanFxDimsInput): Promise<FxDimsResult> {
-  const listRes = await list(input.bundles2Dir, [SPELLS_PREFIX])
+  const listRes = await list(input.root, [SPELLS_PREFIX])
   const files = listRes.files.map((f) => f.path)
   // 仅提取在范围内技能组的 .ao/.aoc（排除 monsters_effects/ground_effects*，省去海量怪物文件提取）。
   const aoPaths = files.filter((p) => isAoc(p) && groupKeyOf(p) !== null)
@@ -160,7 +161,7 @@ async function rebuild(input: ScanFxDimsInput): Promise<FxDimsResult> {
     const tmp = mkdtempSync(join(tmpdir(), 'pot-fxdims-'))
     try {
       const diskByPath = await extractMapped(
-        input.bundles2Dir,
+        input.root,
         tmp,
         aoPaths,
         input.indexFile ?? undefined

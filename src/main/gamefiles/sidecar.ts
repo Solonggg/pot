@@ -8,7 +8,7 @@ import { app } from 'electron'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import type { ApplyResult, ExtractResult, ListResult, PatchPlan } from './types'
+import type { ApplyResult, ExtractResult, GgpkMeta, ListResult, PatchPlan } from './types'
 
 /** sidecar 调用错误：带 stderr 与退出码，便于上层区分“执行失败”与“协议解析失败”。 */
 export class SidecarError extends Error {
@@ -72,13 +72,11 @@ function parseJson<T>(stdout: string): T {
 
 /**
  * list：列出 index 内文件路径（可按前缀过滤）。
+ * root：loose 的 Bundles2 目录或 ggpk 的 Content.ggpk 绝对路径（sidecar root 多态）。
  * filter 支持单前缀或多前缀数组——数组时重复 --filter，命中任一前缀即入选（sidecar 语义）。
  */
-export async function list(
-  bundles2Dir: string,
-  filter?: string | string[]
-): Promise<ListResult> {
-  const args = ['list', bundles2Dir]
+export async function list(root: string, filter?: string | string[]): Promise<ListResult> {
+  const args = ['list', root]
   const filters = filter == null ? [] : Array.isArray(filter) ? filter : [filter]
   for (const f of filters) {
     if (f) args.push('--filter', f)
@@ -102,7 +100,7 @@ export interface ExtractOptions {
 
 /** extract：提取指定文件到 outDir。支持 --paths-file 与 --index（向后兼容：opts 缺省即旧行为）。 */
 export async function extract(
-  bundles2Dir: string,
+  root: string,
   outDir: string,
   paths: string[],
   opts: ExtractOptions = {}
@@ -110,7 +108,7 @@ export async function extract(
   if (paths.length === 0 && !opts.pathsFile) {
     return { ok: true, extracted: [], failures: [] }
   }
-  const args = ['extract', bundles2Dir, outDir]
+  const args = ['extract', root, outDir]
   if (opts.indexFile) args.push('--index', opts.indexFile)
   if (opts.pathsFile) args.push('--paths-file', opts.pathsFile)
   args.push(...paths)
@@ -136,7 +134,7 @@ let extractSeq = 0
  *   - 断言 extracted.length === paths.length；不等说明 sidecar 行为变化，抛结构化错误。
  */
 export async function extractMapped(
-  bundles2Dir: string,
+  root: string,
   workDir: string,
   paths: string[],
   indexFile?: string
@@ -148,7 +146,7 @@ export async function extractMapped(
   // LF 分隔、UTF-8 无 BOM（writeFileSync 默认 utf8 即符合）。
   writeFileSync(pathsFile, paths.join('\n'), 'utf8')
   try {
-    const res = await extract(bundles2Dir, workDir, [], { pathsFile, indexFile })
+    const res = await extract(root, workDir, [], { pathsFile, indexFile })
     if (res.extracted.length !== paths.length) {
       throw new SidecarError(
         `extract 返回数量不符：期望 ${paths.length}，实得 ${res.extracted.length}` +
@@ -167,11 +165,37 @@ export async function extractMapped(
   }
 }
 
+/** sidecar apply 的原始 JSON 形状（ggpk_meta 为 snake_case，边界转 camelCase）。 */
+interface RawApplyResult {
+  ok: boolean
+  replaced: number
+  bundleFile: string
+  failures: ApplyResult['failures']
+  ggpk_meta?: {
+    bundles2_offset_pos: number
+    original_bundles2_offset: number
+    appended_start: number
+    appended_end: number
+  }
+}
+
+/** sidecar snake_case ggpk_meta → TS camelCase GgpkMeta。 */
+function toGgpkMeta(raw: RawApplyResult['ggpk_meta']): GgpkMeta | undefined {
+  if (!raw) return undefined
+  return {
+    bundles2OffsetPos: raw.bundles2_offset_pos,
+    originalBundles2Offset: raw.original_bundles2_offset,
+    appendedStart: raw.appended_start,
+    appendedEnd: raw.appended_end
+  }
+}
+
 /**
  * apply：按计划写回。plan 写入临时 JSON 文件后传给 sidecar（避免命令行长度限制）。
- * 临时文件用后即删。
+ * 临时文件用后即删。root 为 loose Bundles2 目录或 ggpk Content.ggpk 路径；
+ * ggpk 模式返回 ggpkMeta（还原元数据）。
  */
-export async function apply(bundles2Dir: string, plan: PatchPlan): Promise<ApplyResult> {
+export async function apply(root: string, plan: PatchPlan): Promise<ApplyResult> {
   const dir = mkdtempSync(join(tmpdir(), 'pot-plan-'))
   const planFile = join(dir, 'plan.json')
   try {
@@ -181,7 +205,49 @@ export async function apply(bundles2Dir: string, plan: PatchPlan): Promise<Apply
       replacements: plan.replacements.map((r) => ({ path: r.path, src_file: r.srcFile }))
     }
     writeFileSync(planFile, JSON.stringify(payload), 'utf8')
-    return parseJson<ApplyResult>(await exec(['apply', bundles2Dir, planFile]))
+    const raw = parseJson<RawApplyResult>(await exec(['apply', root, planFile]))
+    return {
+      ok: raw.ok,
+      replaced: raw.replaced,
+      bundleFile: raw.bundleFile,
+      failures: raw.failures,
+      ggpkMeta: toGgpkMeta(raw.ggpk_meta)
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+
+/**
+ * index：读当前生效的原始（压缩）index 字节，返回 {sha256, size}。
+ * outFile 存在时原子写字节到该文件（用于把 ggpk 容器内基线 index 落到备份目录）。两种布局通用。
+ */
+export async function readIndex(
+  root: string,
+  outFile?: string
+): Promise<{ sha256: string; size: number }> {
+  const args = ['index', root]
+  if (outFile) args.push('--out', outFile)
+  const res = parseJson<{ ok: boolean; sha256: string; size: number }>(await exec(args))
+  return { sha256: res.sha256, size: res.size }
+}
+
+/**
+ * restore-ggpk：翻回 Content.ggpk 的 Bundles2 指针并条件截断补丁尾部。幂等。
+ * meta 为 camelCase GgpkMeta，此处转 snake_case 写临时 JSON 传给 sidecar。
+ */
+export async function restoreGgpk(root: string, meta: GgpkMeta): Promise<void> {
+  const dir = mkdtempSync(join(tmpdir(), 'pot-ggpk-'))
+  const metaFile = join(dir, 'meta.json')
+  try {
+    const payload = {
+      bundles2_offset_pos: meta.bundles2OffsetPos,
+      original_bundles2_offset: meta.originalBundles2Offset,
+      appended_start: meta.appendedStart,
+      appended_end: meta.appendedEnd
+    }
+    writeFileSync(metaFile, JSON.stringify(payload), 'utf8')
+    parseJson<{ ok: boolean }>(await exec(['restore-ggpk', root, metaFile]))
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

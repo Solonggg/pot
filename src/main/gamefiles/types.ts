@@ -48,14 +48,27 @@ export interface ExtractResult {
   failures: SidecarFailure[]
 }
 
+/**
+ * GGPK 补丁还原元数据（仅 4 个偏移量）。字段为 camelCase；与 sidecar 的 snake_case
+ * ggpk_meta 在 sidecar.ts 边界转换。u64 偏移量均在 JS 安全整数范围内（容器体量远小于 2^53 字节）。
+ */
+export interface GgpkMeta {
+  bundles2OffsetPos: number
+  originalBundles2Offset: number
+  appendedStart: number
+  appendedEnd: number
+}
+
 /** sidecar apply 结果。 */
 export interface ApplyResult {
   ok: boolean
   /** 成功替换的文件数。 */
   replaced: number
-  /** 写入的自建 bundle 文件绝对路径。 */
+  /** 写入的自建 bundle 文件路径（loose 为磁盘绝对路径；ggpk 为容器内虚拟路径）。 */
   bundleFile: string
   failures: SidecarFailure[]
+  /** ggpk 模式的还原元数据（loose 模式无此字段）。 */
+  ggpkMeta?: GgpkMeta
 }
 
 /** 备份元数据（存于每个备份目录内的 meta.json）。 */
@@ -72,6 +85,10 @@ export interface BackupMeta {
   files: string[]
   /** 自建 bundle 名（还原时据此删除对应 bundle 目录/文件）。 */
   bundleName: string
+  /** 存储布局：'loose' Steam 松散目录 / 'ggpk' 官方独立客户端 Content.ggpk。旧 meta 无此字段=loose。 */
+  storage?: 'loose' | 'ggpk'
+  /** ggpk 补丁还原元数据（仅 storage==='ggpk' 有；apply 成功后由 stamp 一并写入）。 */
+  ggpkMeta?: GgpkMeta
 }
 
 /** 当前补丁状态。 */

@@ -14,52 +14,59 @@ import { sha256File } from '@main/gamefiles/backup'
 import type { BackupMeta } from '@main/gamefiles/types'
 
 describe('gamefiles 外来补丁检测', () => {
-  it('识别 Tiny.* 与 LibGGPK3 前缀，忽略原生 bundle 与自建包', () => {
+  it('识别 TinyPoe2Smoother* 与 LibGGPK3 前缀，忽略官方 Tiny.V* 与原生 bundle 与自建包', () => {
+    // Steam 官方 depot 自带 Tiny.V*.bundle.bin，不得误报；tiny-poe2smoother 自建包名为 TinyPoe2Smoother。
     const entries = [
       '_.index.bin',
       'Shared.bundle.bin',
       'Tiny.V0.bundle.bin',
       'Tiny.VA.2.bundle.bin',
+      'TinyPoe2Smoother',
+      'TinyPoe2Smoother.old.bundle.bin',
       'LibGGPK3',
       'Folders',
       'Pot'
     ]
     const hits = detectForeignPatches(entries)
-    expect(hits).toEqual(['Tiny.V0.bundle.bin', 'Tiny.VA.2.bundle.bin', 'LibGGPK3'])
+    expect(hits).toEqual(['TinyPoe2Smoother', 'TinyPoe2Smoother.old.bundle.bin', 'LibGGPK3'])
   })
 
-  it('无外来补丁时返回空', () => {
-    expect(detectForeignPatches(['_.index.bin', 'Shared.bundle.bin', 'Folders'])).toEqual([])
+  it('无外来补丁时返回空（官方 Tiny.V* 不算外来）', () => {
+    expect(
+      detectForeignPatches(['_.index.bin', 'Shared.bundle.bin', 'Tiny.V3.bundle.bin', 'Folders'])
+    ).toEqual([])
   })
 
   it('显式排除自家自建包（防将来改名撞前缀误报）', () => {
-    // 假设自建包改名为 'Tiny'（撞 'Tiny.' 前缀边界）：自身目录 / 扁平 bundle 均不应命中。
-    const entries = ['Tiny', 'Tiny.0.bundle.bin', 'Tiny.V9.bundle.bin', 'LibGGPK3']
-    const hits = detectForeignPatches(entries, 'Tiny')
+    // 假设自建包改名为 'TinyPoe2Smoother'（撞前缀边界）：自身目录 / 扁平 bundle 均不应命中。
+    const entries = ['TinyPoe2Smoother', 'TinyPoe2Smoother.0.bundle.bin', 'LibGGPK3']
+    const hits = detectForeignPatches(entries, 'TinyPoe2Smoother')
     expect(hits).toEqual(['LibGGPK3'])
   })
 })
 
 describe('gamefiles 忽略差集', () => {
-  const entries = ['Tiny.V0.bundle.bin', 'Tiny.VA.2.bundle.bin', 'LibGGPK3', 'Pot']
+  const entries = ['TinyPoe2Smoother', 'TinyPoe2Smoother.old.bundle.bin', 'LibGGPK3', 'Pot']
 
   it('已忽略文件名从命中集合中剔除', () => {
-    const left = activeForeignPatches(entries, 'Pot', ['Tiny.V0.bundle.bin', 'LibGGPK3'])
-    expect(left).toEqual(['Tiny.VA.2.bundle.bin'])
+    const left = activeForeignPatches(entries, 'Pot', ['TinyPoe2Smoother', 'LibGGPK3'])
+    expect(left).toEqual(['TinyPoe2Smoother.old.bundle.bin'])
   })
 
   it('全部忽略后返回空（状态卡不再提示）', () => {
     const left = activeForeignPatches(entries, 'Pot', [
-      'Tiny.V0.bundle.bin',
-      'Tiny.VA.2.bundle.bin',
+      'TinyPoe2Smoother',
+      'TinyPoe2Smoother.old.bundle.bin',
       'LibGGPK3'
     ])
     expect(left).toEqual([])
   })
 
   it('未忽略过的新痕迹仍会命中', () => {
-    const left = activeForeignPatches(['Tiny.NEW.bundle.bin'], 'Pot', ['Tiny.V0.bundle.bin'])
-    expect(left).toEqual(['Tiny.NEW.bundle.bin'])
+    const left = activeForeignPatches(['TinyPoe2Smoother.NEW.bundle.bin'], 'Pot', [
+      'TinyPoe2Smoother.old.bundle.bin'
+    ])
+    expect(left).toEqual(['TinyPoe2Smoother.NEW.bundle.bin'])
   })
 })
 
@@ -165,30 +172,30 @@ describe('gamefiles 安全还原（restoreToBaselineSafe）', () => {
     return { userData, gamePath, idx, potDir, bakIndexContent }
   }
 
-  it('patched 态（应用后 hash 与现行一致）→ 写回备份 index 并删自建包', () => {
+  it('patched 态（应用后 hash 与现行一致）→ 写回备份 index 并删自建包', async () => {
     const f = setup({ patchedSha: (cur) => cur })
-    expect(restoreToBaselineSafe(f.userData, f.gamePath)).toBe('restored')
+    expect(await restoreToBaselineSafe(f.userData, f.gamePath)).toBe('restored')
     expect(readFileSync(f.idx, 'utf8')).toBe(f.bakIndexContent)
     expect(existsSync(f.potDir)).toBe(false)
   })
 
-  it('game-updated 态（hash 不符）→ 严禁写回过期备份 index，只清自建包（2026-07-18 事故回归）', () => {
+  it('game-updated 态（hash 不符）→ 严禁写回过期备份 index，只清自建包（2026-07-18 事故回归）', async () => {
     const f = setup({ patchedSha: () => 'stale-patched-sha' })
-    expect(restoreToBaselineSafe(f.userData, f.gamePath)).toBe('cleaned')
+    expect(await restoreToBaselineSafe(f.userData, f.gamePath)).toBe('cleaned')
     // 现行 index 必须原样保留（写回旧备份会让 index 与更新后的 bundle 失配、游戏无法启动）。
     expect(readFileSync(f.idx, 'utf8')).toBe('CURRENT-INDEX')
     expect(existsSync(f.potDir)).toBe(false)
   })
 
-  it('meta 缺 patchedIndexSha256（等价 game-updated）→ 只清自建包', () => {
+  it('meta 缺 patchedIndexSha256（等价 game-updated）→ 只清自建包', async () => {
     const f = setup({ patchedSha: () => undefined })
-    expect(restoreToBaselineSafe(f.userData, f.gamePath)).toBe('cleaned')
+    expect(await restoreToBaselineSafe(f.userData, f.gamePath)).toBe('cleaned')
     expect(readFileSync(f.idx, 'utf8')).toBe('CURRENT-INDEX')
   })
 
-  it('无备份 → noop（不动任何游戏文件）', () => {
+  it('无备份 → noop（不动任何游戏文件）', async () => {
     const f = setup({ withBackup: false })
-    expect(restoreToBaselineSafe(f.userData, f.gamePath)).toBe('noop')
+    expect(await restoreToBaselineSafe(f.userData, f.gamePath)).toBe('noop')
     expect(readFileSync(f.idx, 'utf8')).toBe('CURRENT-INDEX')
     expect(existsSync(f.potDir)).toBe(true)
   })

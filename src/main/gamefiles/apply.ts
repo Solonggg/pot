@@ -50,13 +50,14 @@ export interface ApplyDeps {
   /** 综合状态（未应用/已应用/游戏已更新 + 外来补丁 + 运行中 + 基线 hash + 备份时间）。 */
   getStatus(): Promise<GamePatchStatus>
   /** 若已有备份则还原到基线（写回备份 index + 删自建 bundle）。无备份则 no-op。 */
-  restoreToBaseline(): void
+  restoreToBaseline(): Promise<void>
   /**
-   * 构建期提取应使用的基线 index 文件路径（同步判定，须在 restoreToBaseline 前调用）：
+   * 构建期提取应使用的基线 index 文件路径（须在 restoreToBaseline 前调用）：
    * - 已 patched：返回活跃备份的 _.index.bin 绝对路径（现行 index 已是补丁态，须从此提原始字节）；
    * - not-applied / game-updated / 无备份：返回 null（现行 index 即基线，不传 --index）。
+   * async：ggpk 模式判定当前 index sha 需经 sidecar，故整体异步。
    */
-  getBaselineIndexFile(): string | null
+  getBaselineIndexFile(): Promise<string | null>
   /** 生成汉化 plan（内部完成 extract→转换→写临时→组 plan）。indexFile 透传提取基线。 */
   buildL10nPlan(toggles: L10nToggles, indexFile: string | null): Promise<PatchPlan>
   /** 生成特效 plan（内部完成 list→过滤→extract→变换→写临时→组 plan）。indexFile 透传提取基线。 */
@@ -69,9 +70,9 @@ export interface ApplyDeps {
   /** 把合并后的 plan 写回游戏（sidecar.apply），返回成功替换数。 */
   writePlan(plan: PatchPlan): Promise<number>
   /** 首次应用时备份原始 index（复用首个干净基线）。plan 内路径与 bundle 名入 meta。 */
-  createBackup(paths: string[], bundleName: string): void
-  /** 应用完成后回填「应用后」index hash，供游戏更新检测。 */
-  stampPatched(): void
+  createBackup(paths: string[], bundleName: string): Promise<void>
+  /** 应用完成后回填「应用后」index hash（ggpk 模式一并归档 ggpkMeta），供游戏更新检测。 */
+  stampPatched(): Promise<void>
   /** 读取「上次实际应用」的两侧开关（从 applied* 读，缺省全关 / 空）。 */
   getAppliedOptions(): EffectiveOptions
   /** 把组合后的两侧有效开关写入 applied*（记录「上次实际应用」状态）。 */
@@ -160,8 +161,8 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
     // 三域全空：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
     // 视为「某域开关全关再点应用=撤销该域」，其它域也空即等价整体还原 → 还原到官方原始 + 清记录。
     // clearApplied 已清空「上次实际应用」记录，无需再 persistApplied。
-    if (deps.getBaselineIndexFile() !== null) {
-      deps.restoreToBaseline()
+    if ((await deps.getBaselineIndexFile()) !== null) {
+      await deps.restoreToBaseline()
       deps.clearApplied()
       return { ok: true, restored: true }
     }
@@ -173,7 +174,7 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
     // === 构建期（不触碰任何游戏文件） ===
     // 取基线 index：须在 restoreToBaseline 前判定——已 patched 态现行 index 指向补丁内容，
     // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（not-applied/game-updated 返回 null）。
-    const indexFile = deps.getBaselineIndexFile()
+    const indexFile = await deps.getBaselineIndexFile()
 
     // 提取 + 转换（两侧 plan 内部各自完成 extract→变换→写临时，全程只读游戏文件、不写）。
     deps.onProgress({ stage: 'extract', done: 0, total: 1 })
@@ -194,14 +195,14 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
 
     // === 写回短窗口（秒级，此前从未改动游戏文件） ===
     // 先还原到基线，令现行 index 回到干净基线，再在其上一次性写回全量 plan（避免叠加漂移）。
-    deps.restoreToBaseline()
+    await deps.restoreToBaseline()
     deps.onProgress({ stage: 'pack', done: 0, total: merged.replacements.length })
     // 备份必须在写回前完成（此刻 index 已是基线）。
-    deps.createBackup(merged.replacements.map((r) => r.path), merged.bundleName ?? 'Pot')
+    await deps.createBackup(merged.replacements.map((r) => r.path), merged.bundleName ?? 'Pot')
     deps.onProgress({ stage: 'write', done: 0, total: merged.replacements.length })
     const replaced = await deps.writePlan(merged)
     // 写回后回填「应用后」hash，供后续游戏更新检测。
-    deps.stampPatched()
+    await deps.stampPatched()
     deps.onProgress({ stage: 'write', done: merged.replacements.length, total: merged.replacements.length })
 
     deps.persistApplied(eff)
@@ -220,7 +221,7 @@ export async function restorePatches(deps: ApplyDeps): Promise<GamePatchResult> 
     return { ok: false, errorCode: 'game-running' }
   }
   try {
-    deps.restoreToBaseline()
+    await deps.restoreToBaseline()
     // 还原撤销全部补丁，applied* 记录随之作废。
     deps.clearApplied()
     return { ok: true, restored: true }

@@ -5,7 +5,7 @@
  * author: wangjie
  */
 import { app, ipcMain, type WebContents } from 'electron'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 import { IPC } from '@shared/ipc'
@@ -31,11 +31,10 @@ type SqlValue = string | number | Uint8Array | null
 import { loadSettings, saveSettings } from '../settings/service'
 import { extractMapped, list, apply as sidecarApply } from './sidecar'
 import {
-  bundles2Dir,
   createBackup as fsCreateBackup,
-  indexPath,
+  currentIndexSha,
   isGameRunning,
-  sha256File,
+  resolveStorage,
   stampPatchedHash
 } from './backup'
 import {
@@ -45,6 +44,7 @@ import {
   getStatus as deriveStatus,
   restoreToBaselineSafe
 } from './status'
+import type { GgpkMeta } from './types'
 import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions } from './apply'
 import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
@@ -313,9 +313,8 @@ async function syncFxDims(): Promise<FxDimsSyncResult> {
   if (!gamePath) return { ok: false, updated: false, dirs: 0, error: 'no-game-path' }
   try {
     const userDataDir = app.getPath('userData')
-    const b2 = bundles2Dir(gamePath)
-    const idx = indexPath(gamePath)
-    const currentSha = existsSync(idx) ? sha256File(idx) : ''
+    const root = resolveStorage(gamePath).root
+    const currentSha = await currentIndexSha(gamePath)
     const active = findActiveBackup(userDataDir, gamePath)
     const state = deriveState(active?.meta ?? null, currentSha)
     const baselineFile = baselineIndexFileFor(state, active?.dir ?? null)
@@ -323,7 +322,7 @@ async function syncFxDims(): Promise<FxDimsSyncResult> {
     const indexSha = state === 'patched' && active ? active.meta.indexSha256 : currentSha
     // 扫描前先读旧缓存判定是否有变（首次或 sha 变更 → updated）。
     const prev = loadFxDimsCache(userDataDir)
-    const res = await scanFxDims({ bundles2Dir: b2, userDataDir, indexFile: baselineFile, indexSha })
+    const res = await scanFxDims({ root, userDataDir, indexFile: baselineFile, indexSha })
     const updated = !prev || prev.indexSha !== res.indexSha
     return { ok: true, updated, dirs: Object.keys(res.dims).length, builtAt: res.builtAt }
   } catch (e) {
@@ -370,11 +369,11 @@ async function makeL10nIo(
   workDir: string,
   indexFile: string | null
 ): Promise<PlanIO> {
-  const b2 = bundles2Dir(gamePath)
-  const indexHash = existsSync(indexPath(gamePath)) ? sha256File(indexPath(gamePath)) : ''
+  const root = resolveStorage(gamePath).root
+  const indexHash = await currentIndexSha(gamePath)
   const terms = loadTerms(termsPath(resolveResource))
   // 简中化需全量繁中 csd：list 出 data/statdescriptions 下的 .csd（list 只枚举路径，与 indexFile 无关）。
-  const csdRes = await list(b2, 'data/statdescriptions/')
+  const csdRes = await list(root, 'data/statdescriptions/')
   const csdPaths = csdRes.files
     .map((f) => f.path.replace(/\\/g, '/').toLowerCase())
     .filter((p) => p.endsWith('.csd'))
@@ -382,7 +381,7 @@ async function makeL10nIo(
   return {
     // 一次提取 + 按输入下标映射（见 sidecar.extractMapped）：正确区分 en/tw 同 basename 的路径；
     // indexFile 透传 --index，已 patched 态从备份基线提原始内容，避免二次变换。
-    extract: (paths) => extractMapped(b2, workDir, paths, indexFile ?? undefined),
+    extract: (paths) => extractMapped(root, workDir, paths, indexFile ?? undefined),
     readFile: (f) => readFileSync(f),
     writeTemp: (name, data) => {
       const file = join(workDir, `out_${name.replace(/[\\/:*?"<>|]/g, '_')}`)
@@ -404,9 +403,11 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   const settings = loadSettings()
   const gamePath = settings.gamePath || ''
   const userDataDir = app.getPath('userData')
-  const b2 = bundles2Dir(gamePath)
+  const root = resolveStorage(gamePath).root
   // 每次应用共用一个临时工作目录（提取源 + 转换产物）。
   const workDir = mkdtempSync(join(tmpdir(), 'pot-apply-'))
+  // ggpk 模式：writePlan 拿到的还原元数据，供 stampPatched 写进 meta.json（loose 模式恒为 undefined）。
+  let lastGgpkMeta: GgpkMeta | undefined
 
   const push = (ev: ProgressEvent): void => {
     if (sender && !sender.isDestroyed()) sender.send(IPC.gamefilesProgress, ev)
@@ -418,17 +419,16 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     workDir,
     isGameRunning,
     getStatus: buildStatus,
-    restoreToBaseline() {
+    async restoreToBaseline() {
       // 安全还原：仅 patched 态写回备份 index；game-updated 态旧备份已与现行 bundle 失配，
       // 写回会让游戏无法启动（2026-07-18 实际事故），此态只清自建 bundle、现行 index 即新基线。
-      restoreToBaselineSafe(userDataDir, gamePath)
+      await restoreToBaselineSafe(userDataDir, gamePath)
     },
-    getBaselineIndexFile(): string | null {
-      // 同步判定（须在 restoreToBaseline 前调用）：仅 patched 态返回活跃备份 index 绝对路径。
+    async getBaselineIndexFile(): Promise<string | null> {
+      // 判定（须在 restoreToBaseline 前调用）：仅 patched 态返回活跃备份 index 绝对路径。
       const active = findActiveBackup(userDataDir, gamePath)
       if (!active) return null
-      const idx = indexPath(gamePath)
-      const currentSha = existsSync(idx) ? sha256File(idx) : ''
+      const currentSha = await currentIndexSha(gamePath)
       const state = deriveState(active.meta, currentSha)
       return baselineIndexFileFor(state, active.dir)
     },
@@ -443,7 +443,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       indexFile: string | null
     ): Promise<PatchPlan> {
       const res = await buildFxPlan({
-        bundles2Dir: b2,
+        bundles2Dir: root,
         categories,
         skillDirs,
         skillDims,
@@ -455,16 +455,18 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       return res.plan
     },
     async writePlan(plan: PatchPlan): Promise<number> {
-      const res = await sidecarApply(b2, plan)
+      const res = await sidecarApply(root, plan)
       if (!res.ok) throw new Error(`写回失败：${res.failures.map((f) => f.error).join('; ')}`)
+      // ggpk 模式回传还原元数据，暂存供 stampPatched 归档（loose 模式为 undefined）。
+      lastGgpkMeta = res.ggpkMeta
       return res.replaced
     },
-    createBackup(paths, bundleName) {
-      fsCreateBackup(userDataDir, gamePath, paths, bundleName)
+    async createBackup(paths, bundleName) {
+      await fsCreateBackup(userDataDir, gamePath, paths, bundleName)
     },
-    stampPatched() {
+    async stampPatched() {
       const active = findActiveBackup(userDataDir, gamePath)
-      if (active) stampPatchedHash(active.dir, gamePath)
+      if (active) await stampPatchedHash(active.dir, gamePath, lastGgpkMeta)
     },
     getAppliedOptions(): EffectiveOptions {
       const s = loadSettings()

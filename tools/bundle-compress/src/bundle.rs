@@ -88,12 +88,6 @@ impl BundleStore {
         }
     }
 
-    /// 覆盖 index 文件路径（数据 bundle 仍从 bundles_dir 读）。
-    /// 用途：游戏已打补丁时，用备份的基线 index 提取原始内容。
-    pub fn set_index_path(&mut self, index_path: impl Into<PathBuf>) {
-        self.index_path = index_path.into();
-    }
-
     /// 解析 index：读盘 → 解压 → parse。
     pub fn open_index(&self) -> Result<BundleIndex> {
         let bytes = fs::read(&self.index_path)
@@ -276,36 +270,77 @@ impl BundleIndex {
     }
 
     /// 新建一个自建 bundle 记录（名字 `{prefix}{ordinal}`，插入到文件表前），返回其 index。
+    /// loose 模式用（自建包走 `{prefix}/{ordinal}` 子目录形，如 `Pot/0`）。
     pub fn create_custom_bundle(&mut self, name_prefix: &str) -> Result<u32> {
         let mut ordinal = 0usize;
         loop {
             let name = format!("{name_prefix}{ordinal}");
             if !self.bundles.iter().any(|b| b.name == name) {
-                let bundle_index = u32::try_from(self.bundles.len())?;
-                let mut record = Vec::new();
-                record.write_u32::<LittleEndian>(u32::try_from(name.len())?)?;
-                record.extend_from_slice(name.as_bytes());
-                let size_pos = self.file_count_pos + record.len();
-                record.write_u32::<LittleEndian>(0)?;
-
-                self.raw_decompressed
-                    .splice(self.file_count_pos..self.file_count_pos, record.iter().copied());
-                let delta = record.len();
-                self.file_count_pos += delta;
-                for file in self.files.values_mut() {
-                    file.record_pos += delta;
-                }
-                self.bundles.push(BundleInfo {
-                    name,
-                    uncompressed_size: 0,
-                    size_pos,
-                });
-                let mut writer = Cursor::new(&mut self.raw_decompressed[0..4]);
-                writer.write_u32::<LittleEndian>(u32::try_from(self.bundles.len())?)?;
-                return Ok(bundle_index);
+                return self.insert_bundle_record(name);
             }
             ordinal += 1;
         }
+    }
+
+    /// 以精确扁平名新建一个自建 bundle 记录（插入到文件表前），返回其 index。
+    /// ggpk 模式用（容器内自建包必须扁平：index 记录名 `Pot`、容器文件 `Pot.bundle.bin`）。
+    /// 名字已存在则报错（应在干净基线上应用，正常不会撞名）。
+    pub fn insert_bundle_record(&mut self, name: String) -> Result<u32> {
+        if self.bundles.iter().any(|b| b.name == name) {
+            bail!("自建 bundle 名已存在：{name}");
+        }
+        let bundle_index = u32::try_from(self.bundles.len())?;
+        let mut record = Vec::new();
+        record.write_u32::<LittleEndian>(u32::try_from(name.len())?)?;
+        record.extend_from_slice(name.as_bytes());
+        let size_pos = self.file_count_pos + record.len();
+        record.write_u32::<LittleEndian>(0)?;
+
+        self.raw_decompressed
+            .splice(self.file_count_pos..self.file_count_pos, record.iter().copied());
+        let delta = record.len();
+        self.file_count_pos += delta;
+        for file in self.files.values_mut() {
+            file.record_pos += delta;
+        }
+        self.bundles.push(BundleInfo {
+            name,
+            uncompressed_size: 0,
+            size_pos,
+        });
+        let mut writer = Cursor::new(&mut self.raw_decompressed[0..4]);
+        writer.write_u32::<LittleEndian>(u32::try_from(self.bundles.len())?)?;
+        Ok(bundle_index)
+    }
+
+    /// 纯内存：把一组替换打进 `custom_bundle_index` 指向的自建 bundle，改写 index 记录，
+    /// 返回（自建 bundle 打包字节, 重新打包后的 index 字节）。loose 与 ggpk 共用；不做任何磁盘 IO。
+    pub fn build_replacement_bytes(
+        &mut self,
+        custom_bundle_index: u32,
+        replacements: &[(BundleFile, Vec<u8>)],
+    ) -> Result<(Vec<u8>, Vec<u8>)> {
+        // 按 index 内文件顺序排序写入，保证确定性输出。
+        let mut edits = replacements.to_vec();
+        let order = self.file_order_map();
+        edits.sort_by_key(|(f, _)| order.get(&f.hash).copied().unwrap_or(usize::MAX));
+
+        let mut custom_data = Vec::new();
+        for (file, replacement) in &edits {
+            let new_offset = custom_data.len();
+            custom_data.extend_from_slice(replacement);
+            self.update_file_record(
+                file.hash,
+                custom_bundle_index,
+                u32::try_from(new_offset)?,
+                u32::try_from(replacement.len())?,
+            )?;
+        }
+        self.update_bundle_size(custom_bundle_index, u32::try_from(custom_data.len())?)?;
+
+        let custom_bundle = pack_uncompressed_bundle(&custom_data)?;
+        let index_bytes = self.packed_bytes()?;
+        Ok((custom_bundle, index_bytes))
     }
 
     /// 重新打包整份 index（未压缩内容 → Mermaid pack）。
@@ -325,26 +360,7 @@ pub fn apply_replacements(
     let custom_bundle_index = index.create_custom_bundle(bundle_name_prefix)?;
     let custom_bundle_name = index.bundle_name(custom_bundle_index)?.to_string();
 
-    // 按 index 内文件顺序排序写入，保证确定性输出。
-    let mut edits = replacements.to_vec();
-    let order = index.file_order_map();
-    edits.sort_by_key(|(f, _)| order.get(&f.hash).copied().unwrap_or(usize::MAX));
-
-    let mut custom_data = Vec::new();
-    for (file, replacement) in &edits {
-        let new_offset = custom_data.len();
-        custom_data.extend_from_slice(replacement);
-        index.update_file_record(
-            file.hash,
-            custom_bundle_index,
-            u32::try_from(new_offset)?,
-            u32::try_from(replacement.len())?,
-        )?;
-    }
-    index.update_bundle_size(custom_bundle_index, u32::try_from(custom_data.len())?)?;
-
-    let out = pack_uncompressed_bundle(&custom_data)?;
-    let index_bytes = index.packed_bytes()?;
+    let (out, index_bytes) = index.build_replacement_bytes(custom_bundle_index, replacements)?;
 
     let custom_path = store.bundle_path(&custom_bundle_name);
     if let Some(parent) = custom_path.parent() {
@@ -362,7 +378,7 @@ pub fn apply_replacements(
 
 impl BundleIndex {
     /// 取某 bundle 的名字。
-    fn bundle_name(&self, bundle_index: u32) -> Result<&str> {
+    pub fn bundle_name(&self, bundle_index: u32) -> Result<&str> {
         self.bundles
             .get(bundle_index as usize)
             .map(|b| b.name.as_str())

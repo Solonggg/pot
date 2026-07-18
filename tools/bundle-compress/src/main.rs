@@ -1,16 +1,82 @@
 //! PoE2 Bundles2 写回 sidecar CLI。
-//! 子命令：list / extract / apply。结果统一 JSON 输出到 stdout（UTF-8 无 BOM）。
+//! 子命令：list / extract / apply / index / restore-ggpk。
+//! 结果统一 JSON 输出到 stdout（UTF-8 无 BOM）。
 //! 退出码：0 成功，非 0 失败（失败时 stderr 打印错误，stdout 也给结构化 JSON）。
+//!
+//! root 多态：所有命令第一个参数 <root>——以 `.ggpk` 结尾（大小写不敏感）且是文件 →
+//! 官方独立客户端 Content.ggpk 容器模式；否则按现行 Steam Bundles2 松散目录（loose）。
 //! author: wangjie
 mod bundle;
+mod ggpk;
 mod ooz;
 
 use anyhow::{bail, Context, Result};
-use bundle::{BundleFile, BundleStore, IndexedPath};
+use bundle::{decompress_bundle, BundleFile, BundleIndex, BundleStore, IndexedPath};
+use ggpk::{restore_ggpk_backup, GgpkBackupMeta, GgpkStore};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::fmt::Write as _;
 use std::fs;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
+
+/// root 多态判定：以 `.ggpk` 结尾（大小写不敏感）且是文件 → ggpk 容器模式。
+fn is_ggpk_root(root: &str) -> bool {
+    root.to_ascii_lowercase().ends_with(".ggpk") && Path::new(root).is_file()
+}
+
+/// 数据源：松散目录或 GGPK 容器。统一分发 index / bundle 读取。
+enum Source {
+    Loose(BundleStore),
+    Ggpk(GgpkStore),
+}
+
+impl Source {
+    fn open(root: &str) -> Result<Self> {
+        if is_ggpk_root(root) {
+            Ok(Source::Ggpk(GgpkStore::open(Path::new(root))?))
+        } else {
+            Ok(Source::Loose(BundleStore::new(root)))
+        }
+    }
+
+    /// 从数据源解析当前生效的 index。
+    fn open_index(&self) -> Result<BundleIndex> {
+        match self {
+            Source::Loose(s) => s.open_index(),
+            Source::Ggpk(g) => BundleIndex::parse(decompress_bundle(&g.read_index_bytes()?)?),
+        }
+    }
+
+    /// 读取并解压一个 bundle（按名字）。
+    fn read_bundle(&self, bundle_name: &str) -> Result<Vec<u8>> {
+        match self {
+            Source::Loose(s) => s.read_bundle(bundle_name),
+            Source::Ggpk(g) => decompress_bundle(&g.read_bundle_bytes(bundle_name)?),
+        }
+    }
+
+    /// 读取当前生效的原始（压缩）index 字节。供 index 命令算 sha256 / --out。
+    fn read_index_raw(&self) -> Result<Vec<u8>> {
+        match self {
+            Source::Loose(s) => fs::read(&s.index_path)
+                .with_context(|| format!("读取 index 失败：{}", s.index_path.display())),
+            Source::Ggpk(g) => g.read_index_bytes(),
+        }
+    }
+}
+
+/// sha256 十六进制小写。
+fn sha256_hex(bytes: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(bytes);
+    let digest = hasher.finalize();
+    let mut out = String::with_capacity(digest.len() * 2);
+    for b in digest {
+        let _ = write!(out, "{b:02x}");
+    }
+    out
+}
 
 /// apply 计划输入。
 #[derive(Debug, Deserialize)]
@@ -60,9 +126,28 @@ struct ApplyResult {
     ok: bool,
     /// 成功替换的文件数。
     replaced: usize,
-    /// 写入的自建 bundle 文件绝对路径。
+    /// 写入的自建 bundle 文件路径（loose 为磁盘绝对路径；ggpk 为容器内虚拟路径）。
     bundle_file: String,
     failures: Vec<Failure>,
+    /// ggpk 模式还原元数据（loose 模式为 None，不序列化）。
+    #[serde(skip_serializing_if = "Option::is_none")]
+    ggpk_meta: Option<GgpkBackupMeta>,
+}
+
+/// index 命令输出。
+#[derive(Debug, Serialize)]
+struct IndexResult {
+    ok: bool,
+    /// 当前生效 index 的 sha256（十六进制小写）。
+    sha256: String,
+    /// index 字节数。
+    size: usize,
+}
+
+/// restore-ggpk 命令输出。
+#[derive(Debug, Serialize)]
+struct OkResult {
+    ok: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -101,7 +186,9 @@ fn run() -> Result<()> {
         "list" => cmd_list(&args[1..]),
         "extract" => cmd_extract(&args[1..]),
         "apply" => cmd_apply(&args[1..]),
-        "" => bail!("缺少子命令：list | extract | apply"),
+        "index" => cmd_index(&args[1..]),
+        "restore-ggpk" => cmd_restore_ggpk(&args[1..]),
+        "" => bail!("缺少子命令：list | extract | apply | index | restore-ggpk"),
         other => bail!("未知子命令：{other}"),
     }
 }
@@ -125,9 +212,9 @@ fn cmd_list(args: &[String]) -> Result<()> {
             v => bail!("多余参数：{v}"),
         }
     }
-    let dir = dir.context("缺少 bundles2Dir")?;
-    let store = BundleStore::new(&dir);
-    let mut index = store.open_index()?;
+    let dir = dir.context("缺少 root")?;
+    let src = Source::open(&dir)?;
+    let mut index = src.open_index()?;
     let entries = bundle::indexed_paths(&mut index)?;
 
     // 前缀统一规范化为小写正斜杠；空列表表示全量。
@@ -198,7 +285,7 @@ fn cmd_extract(args: &[String]) -> Result<()> {
             }
         }
     }
-    let dir = dir.context("缺少 bundles2Dir")?;
+    let dir = dir.context("缺少 root")?;
     let out_dir = out_dir.context("缺少 outDir")?;
 
     // 合并顺序：paths-file 行序在前、位置参数在后。
@@ -208,11 +295,14 @@ fn cmd_extract(args: &[String]) -> Result<()> {
         bail!("至少指定一个要提取的路径");
     }
 
-    let mut store = BundleStore::new(&dir);
-    if let Some(idx) = &index_override {
-        store.set_index_path(idx);
-    }
-    let index = store.open_index()?;
+    // 数据 bundle 始终从 root 读；--index 仅改变 index 解析来源（基线 index 从磁盘文件解析）。
+    let src = Source::open(&dir)?;
+    let index = if let Some(idx) = &index_override {
+        let bytes = fs::read(idx).with_context(|| format!("读取 index 失败：{idx}"))?;
+        BundleIndex::parse(decompress_bundle(&bytes).context("index 解压失败")?)?
+    } else {
+        src.open_index()?
+    };
     fs::create_dir_all(&out_dir).with_context(|| format!("创建输出目录失败：{out_dir}"))?;
 
     let n = paths.len();
@@ -237,7 +327,7 @@ fn cmd_extract(args: &[String]) -> Result<()> {
         .filter_map(|(idx, f)| f.as_ref().map(|file| (idx, file.bundle_name.clone())))
         .collect();
     for (bundle_name, idxs) in group_indices_by_key(group_items) {
-        match store.read_bundle(&bundle_name) {
+        match src.read_bundle(&bundle_name) {
             Ok(data) => {
                 for idx in idxs {
                     let file = resolved[idx].as_ref().expect("已过滤为 Some");
@@ -327,21 +417,14 @@ fn group_indices_by_key<K: Eq + std::hash::Hash + Clone>(
         .collect()
 }
 
-/// apply <bundles2Dir> <planJson>
-fn cmd_apply(args: &[String]) -> Result<()> {
-    let dir = args.first().context("缺少 bundles2Dir")?;
-    let plan_file = args.get(1).context("缺少 planJson 路径")?;
-    let plan_text = fs::read_to_string(plan_file)
-        .with_context(|| format!("读取 plan JSON 失败：{plan_file}"))?;
-    let plan: PatchPlan = serde_json::from_str(&plan_text).context("plan JSON 解析失败")?;
-
-    let store = BundleStore::new(dir);
-    let mut index = store.open_index()?;
-
-    // 收集替换项：定位 index 中的 file record + 读磁盘源文件。
+/// 收集替换项：定位 index 中的 file record + 读磁盘源文件。loose 与 ggpk 共用。
+fn collect_edits(
+    index: &BundleIndex,
+    replacements: &[Replacement],
+) -> (Vec<(BundleFile, Vec<u8>)>, Vec<Failure>) {
     let mut edits = Vec::new();
     let mut failures = Vec::new();
-    for r in &plan.replacements {
+    for r in replacements {
         let file = match index.file_by_path(&r.path) {
             Some(f) => f.clone(),
             None => {
@@ -360,14 +443,37 @@ fn cmd_apply(args: &[String]) -> Result<()> {
             }),
         }
     }
+    (edits, failures)
+}
+
+/// apply <root> <planJson>：loose 现行为不动；ggpk 内存构建补丁后向容器尾部追加。
+fn cmd_apply(args: &[String]) -> Result<()> {
+    let dir = args.first().context("缺少 root")?;
+    let plan_file = args.get(1).context("缺少 planJson 路径")?;
+    let plan_text = fs::read_to_string(plan_file)
+        .with_context(|| format!("读取 plan JSON 失败：{plan_file}"))?;
+    let plan: PatchPlan = serde_json::from_str(&plan_text).context("plan JSON 解析失败")?;
+
+    if is_ggpk_root(dir) {
+        cmd_apply_ggpk(dir, &plan)
+    } else {
+        cmd_apply_loose(dir, &plan)
+    }
+}
+
+/// loose 写回：新内容进单一自建 bundle（`{bundle_name}/0` 子目录形），原子替换 index。
+fn cmd_apply_loose(dir: &str, plan: &PatchPlan) -> Result<()> {
+    let store = BundleStore::new(dir);
+    let mut index = store.open_index()?;
+    let (edits, failures) = collect_edits(&index, &plan.replacements);
 
     if edits.is_empty() {
-        // 无可写内容：直接返回失败明细，不动 index。
         print_json(&ApplyResult {
             ok: false,
             replaced: 0,
             bundle_file: String::new(),
             failures,
+            ggpk_meta: None,
         });
         return Ok(());
     }
@@ -381,7 +487,96 @@ fn cmd_apply(args: &[String]) -> Result<()> {
         replaced: edits.len(),
         bundle_file: bundle_file.to_string_lossy().into_owned(),
         failures,
+        ggpk_meta: None,
     });
+    Ok(())
+}
+
+/// ggpk 写回并打印结果。
+fn cmd_apply_ggpk(dir: &str, plan: &PatchPlan) -> Result<()> {
+    let result = apply_ggpk(dir, plan)?;
+    print_json(&result);
+    Ok(())
+}
+
+/// ggpk 写回核心：内存构建 patched index + 扁平自建 bundle（名 `Pot`、容器文件 `Pot.bundle.bin`），
+/// 然后向 Content.ggpk 尾部追加补丁并翻父指针。返回 ApplyResult（含 ggpk_meta 供 TS 层归档 / 还原）。
+fn apply_ggpk(dir: &str, plan: &PatchPlan) -> Result<ApplyResult> {
+    let store = GgpkStore::open(Path::new(dir))?;
+    let mut index = BundleIndex::parse(decompress_bundle(&store.read_index_bytes()?)?)?;
+    let (edits, failures) = collect_edits(&index, &plan.replacements);
+
+    if edits.is_empty() {
+        return Ok(ApplyResult {
+            ok: false,
+            replaced: 0,
+            bundle_file: String::new(),
+            failures,
+            ggpk_meta: None,
+        });
+    }
+
+    // ggpk 自建包必须扁平：index 中 bundle 记录名为 `Pot`、容器内文件 `Pot.bundle.bin`。
+    let custom_index = index.insert_bundle_record(plan.bundle_name.clone())?;
+    let custom_name = index.bundle_name(custom_index)?.to_string();
+    let (custom_bundle, patched_index) = index.build_replacement_bytes(custom_index, &edits)?;
+
+    let patch = store.prepare_patch(&custom_name, &custom_bundle, &patched_index)?;
+    let meta = patch.backup;
+    store.apply_patch(&patch)?;
+
+    Ok(ApplyResult {
+        ok: failures.is_empty(),
+        replaced: edits.len(),
+        bundle_file: format!("{dir}::Bundles2/{custom_name}.bundle.bin"),
+        failures,
+        ggpk_meta: Some(meta),
+    })
+}
+
+/// index <root> [--out <file>]：读当前生效原始 index 字节，输出 {ok, sha256, size}；
+/// --out 时原子写字节到该文件。两种模式通用。
+fn cmd_index(args: &[String]) -> Result<()> {
+    let mut root: Option<String> = None;
+    let mut out: Option<String> = None;
+    let mut i = 0;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--out" => {
+                out = Some(args.get(i + 1).cloned().context("--out 缺少参数")?);
+                i += 2;
+            }
+            v if root.is_none() => {
+                root = Some(v.to_string());
+                i += 1;
+            }
+            v => bail!("多余参数：{v}"),
+        }
+    }
+    let root = root.context("缺少 root")?;
+    let src = Source::open(&root)?;
+    let bytes = src.read_index_raw()?;
+    if let Some(out_file) = &out {
+        bundle::atomic_write(Path::new(out_file), &bytes)
+            .with_context(|| format!("写出 index 失败：{out_file}"))?;
+    }
+    print_json(&IndexResult {
+        ok: true,
+        sha256: sha256_hex(&bytes),
+        size: bytes.len(),
+    });
+    Ok(())
+}
+
+/// restore-ggpk <root> <metaJson>：翻回父指针 + 条件截断。幂等。
+fn cmd_restore_ggpk(args: &[String]) -> Result<()> {
+    let root = args.first().context("缺少 root")?;
+    let meta_file = args.get(1).context("缺少 metaJson 路径")?;
+    let meta_text = fs::read_to_string(meta_file)
+        .with_context(|| format!("读取 meta JSON 失败：{meta_file}"))?;
+    let meta: GgpkBackupMeta = serde_json::from_str(&meta_text).context("meta JSON 解析失败")?;
+    restore_ggpk_backup(Path::new(root), meta)?;
+    print_json(&OkResult { ok: true });
     Ok(())
 }
 
@@ -399,7 +594,136 @@ fn print_json<T: Serialize>(value: &T) {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
     use super::{group_indices_by_key, parse_paths_file_content};
+    use crate::ggpk::fixtures::write_test_ggpk_files;
+    use byteorder::{LittleEndian, WriteBytesExt};
+
+    /// 复算 Fnv1A bundle 路径哈希（对照 bundle.rs::hash_fnv1a + `{path}++` 规则），
+    /// 供测试构造 index 时算文件 name-hash（不依赖 bundle 私有函数）。
+    fn fnv1a_bundle_hash(path: &str) -> u64 {
+        let s = format!("{}++", path.trim_end_matches('/').to_ascii_lowercase());
+        let mut hash = 0xcbf29ce484222325u64;
+        for byte in s.as_bytes() {
+            hash ^= u64::from(*byte);
+            hash = hash.wrapping_mul(0x100000001b3);
+        }
+        hash
+    }
+
+    /// 构造一份最小但真实可解析的 index 未压缩字节：1 个原始 bundle "Base" + 1 个文件。
+    /// 首个目录记录用 Fnv1A 标志值 → hash_mode=Fnv1A；目录路径表留空（本测试不构建 paths）。
+    fn build_index_uncompressed(file_path: &str, file_size: u32, base_size: u32) -> Vec<u8> {
+        let mut out = Vec::new();
+        out.write_u32::<LittleEndian>(1).unwrap(); // bundle_count
+        out.write_u32::<LittleEndian>(4).unwrap(); // "Base" 名长
+        out.extend_from_slice(b"Base");
+        out.write_u32::<LittleEndian>(base_size).unwrap(); // Base 未压缩大小
+        out.write_u32::<LittleEndian>(1).unwrap(); // file_count
+        out.write_u64::<LittleEndian>(fnv1a_bundle_hash(file_path)).unwrap();
+        out.write_u32::<LittleEndian>(0).unwrap(); // bundle_index
+        out.write_u32::<LittleEndian>(0).unwrap(); // offset
+        out.write_u32::<LittleEndian>(file_size).unwrap(); // size
+        out.write_u32::<LittleEndian>(1).unwrap(); // directory_count
+        out.write_u64::<LittleEndian>(0x07E4_7507_B4A9_2E53).unwrap(); // Fnv1A 标志
+        out.write_u32::<LittleEndian>(0).unwrap(); // offset
+        out.write_u32::<LittleEndian>(0).unwrap(); // size
+        out.write_u32::<LittleEndian>(0).unwrap(); // recursive_size
+        out
+    }
+
+    #[test]
+    fn ggpk_apply_replaces_file_and_restore_is_byte_identical() {
+        let temp = tempfile::tempdir().unwrap();
+        let content = temp.path().join("Content.ggpk");
+        let file_path = "data/foo.txt";
+        let orig = b"ORIGINAL-FILE-CONTENT".as_slice();
+
+        // 用现有打包逻辑构造真实可解析的 index 与数据 bundle。
+        let base_bundle = bundle::pack_uncompressed_bundle(orig).unwrap();
+        let index_uncompressed =
+            build_index_uncompressed(file_path, orig.len() as u32, orig.len() as u32);
+        let index_bundle = bundle::pack_uncompressed_bundle(&index_uncompressed).unwrap();
+
+        write_test_ggpk_files(
+            &content,
+            "Bundles2",
+            &[
+                ("_.index.bin", index_bundle.as_slice()),
+                ("Base.bundle.bin", base_bundle.as_slice()),
+            ],
+        );
+        let original_bytes = std::fs::read(&content).unwrap();
+        let root = content.to_string_lossy().to_string();
+        assert!(is_ggpk_root(&root));
+
+        // 替换源文件。
+        let src_file = temp.path().join("new.txt");
+        let new_content = b"NEW-REPLACED-CONTENT-1234";
+        std::fs::write(&src_file, new_content).unwrap();
+
+        // apply（ggpk 模式）。
+        let plan = PatchPlan {
+            replacements: vec![Replacement {
+                path: file_path.to_string(),
+                src_file: src_file.to_string_lossy().to_string(),
+            }],
+            bundle_name: "Pot".to_string(),
+        };
+        let result = apply_ggpk(&root, &plan).unwrap();
+        assert!(result.ok);
+        assert_eq!(result.replaced, 1);
+        let meta = result.ggpk_meta.expect("ggpk 模式应带 ggpk_meta");
+
+        // 验证替换生效：重开容器 → foo.txt 指向 Pot → 读回 = 新内容。
+        let src = Source::open(&root).unwrap();
+        let index = src.open_index().unwrap();
+        let file = index.file_by_path(file_path).cloned().expect("foo.txt 应存在");
+        assert_eq!(file.bundle_name, "Pot");
+        let pot_bundle = src.read_bundle("Pot").unwrap();
+        assert_eq!(bundle::slice_file(&pot_bundle, &file).unwrap(), new_content);
+        // 容器已变长（追加了补丁）。
+        assert!(std::fs::metadata(&content).unwrap().len() > original_bytes.len() as u64);
+
+        // restore-ggpk → 与原始容器字节级一致。
+        restore_ggpk_backup(Path::new(&root), meta).unwrap();
+        assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
+
+        // 幂等：再次还原（指针已是 original、长度已复原）仍 ok。
+        restore_ggpk_backup(Path::new(&root), meta).unwrap();
+        assert_eq!(std::fs::read(&content).unwrap(), original_bytes);
+    }
+
+    #[test]
+    fn index_command_sha_matches_manual() {
+        let temp = tempfile::tempdir().unwrap();
+        let content = temp.path().join("Content.ggpk");
+        let index_bundle = bundle::pack_uncompressed_bundle(b"whatever-index").unwrap();
+        write_test_ggpk_files(
+            &content,
+            "Bundles2",
+            &[("_.index.bin", index_bundle.as_slice())],
+        );
+        let root = content.to_string_lossy().to_string();
+
+        let src = Source::open(&root).unwrap();
+        let raw = src.read_index_raw().unwrap();
+        // ggpk 的原始 index 字节即 FILE 数据区，等于我们写入的 index_bundle。
+        assert_eq!(raw, index_bundle);
+        // sha256 与手算一致。
+        let expected = {
+            let mut h = Sha256::new();
+            h.update(&index_bundle);
+            let d = h.finalize();
+            let mut s = String::new();
+            for b in d {
+                let _ = std::fmt::Write::write_fmt(&mut s, format_args!("{b:02x}"));
+            }
+            s
+        };
+        assert_eq!(sha256_hex(&raw), expected);
+        assert_eq!(sha256_hex(&raw).len(), 64);
+    }
 
     #[test]
     fn paths_file_容忍_bom_crlf_空行() {

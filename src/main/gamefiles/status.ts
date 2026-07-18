@@ -8,20 +8,22 @@ import { join } from 'path'
 import {
   backupRoot,
   bundles2Dir,
-  indexPath,
+  currentIndexSha,
   isGameRunning,
   readBackupMeta,
   removeCustomBundle,
-  restoreBackup,
-  sha256File
+  resolveStorage,
+  restoreBackup
 } from './backup'
 import type { BackupMeta, GameFilesStatus, PatchState } from './types'
 
 /**
- * 外来补丁文件名前缀（本机实证：tiny-poe2smoother 的 Tiny.* 与 LibGGPK3 词缀补丁）。
- * 'Tiny.V' 曾在列，但被 'Tiny.' 完全覆盖（前缀匹配下属冗余），已移除。
+ * 外来补丁文件名前缀（本机实证）。
+ * - 'Tiny.' 曾在列，但 Steam 官方 depot 自带 `Tiny.V*.bundle.bin`（游戏更新会重写），会误报官方文件；
+ *   tiny-poe2smoother 实际自建包名为 `TinyPoe2Smoother`（对照参考源码 store.rs::remove_legacy_overlay_files），改用之。
+ * - 'LibGGPK3'：A大词缀补丁（LibGGPK3 工具链）痕迹。
  */
-const FOREIGN_PREFIXES = ['Tiny.', 'LibGGPK3']
+const FOREIGN_PREFIXES = ['TinyPoe2Smoother', 'LibGGPK3']
 
 /** 自建 bundle 默认名（与 types.ts PatchPlan / apply.ts 一致）。 */
 const OWN_BUNDLE_NAME = 'Pot'
@@ -97,17 +99,16 @@ export function baselineIndexFileFor(state: PatchState, backupDir: string | null
  * 写回会产生偏移错乱的索引、游戏无法启动——此态下现行 index 就是新基线，只清自建 bundle。
  * unpatched / 无备份则 no-op。返回执行结果供调用方记录。
  */
-export function restoreToBaselineSafe(
+export async function restoreToBaselineSafe(
   userDataDir: string,
   gamePath: string
-): 'restored' | 'cleaned' | 'noop' {
+): Promise<'restored' | 'cleaned' | 'noop'> {
   const active = findActiveBackup(userDataDir, gamePath)
   if (!active) return 'noop'
-  const idx = indexPath(gamePath)
-  const currentSha = existsSync(idx) ? sha256File(idx) : ''
+  const currentSha = await currentIndexSha(gamePath)
   const state = deriveState(active.meta, currentSha)
   if (state === 'patched') {
-    restoreBackup(active.dir)
+    await restoreBackup(active.dir)
     return 'restored'
   }
   removeCustomBundle(bundles2Dir(gamePath), active.meta.bundleName)
@@ -141,14 +142,15 @@ export async function getStatus(
   gamePath: string,
   ignoredForeign: string[] = []
 ): Promise<GameFilesStatus> {
-  const idx = indexPath(gamePath)
-  const currentSha = existsSync(idx) ? sha256File(idx) : ''
+  const currentSha = await currentIndexSha(gamePath)
   const active = findActiveBackup(userDataDir, gamePath)
   const state = deriveState(active?.meta ?? null, currentSha)
 
-  // 排除自家自建包时以本次备份记录的 bundleName 为准（无备份时回退默认 'Pot'）。
+  // ggpk 模式 foreignPatchFiles 恒为 []（目录条目检测对容器无意义）；loose 才读 Bundles2 目录条目。
+  const st = resolveStorage(gamePath)
   const b2 = bundles2Dir(gamePath)
-  const entryNames = existsSync(b2) ? readdirSync(b2) : []
+  const entryNames = st.kind === 'loose' && existsSync(b2) ? readdirSync(b2) : []
+  // 排除自家自建包时以本次备份记录的 bundleName 为准（无备份时回退默认 'Pot'）。
   const ownBundleName = active?.meta.bundleName ?? OWN_BUNDLE_NAME
   const foreignPatchFiles = activeForeignPatches(entryNames, ownBundleName, ignoredForeign)
 

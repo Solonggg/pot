@@ -10,7 +10,7 @@ import { createHash } from 'crypto'
 import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
-import { bundles2Dir, indexPath, isGameRunning, sha256File } from './backup'
+import { indexPath, isGameRunning, resolveStorage, sha256File } from './backup'
 import * as sidecar from './sidecar'
 import type { ListEntry } from './types'
 
@@ -51,7 +51,8 @@ export async function runProbeP0(gamePath: string): Promise<ProbeReport> {
   const push = (name: string, ok: boolean, detail: string): void => {
     steps.push({ name, ok, detail })
   }
-  const b2 = bundles2Dir(gamePath)
+  // sidecar root：loose 为 Bundles2 目录、ggpk 为 Content.ggpk 路径（P0 就地 index 备份仍走 loose 磁盘 IO）。
+  const b2 = resolveStorage(gamePath).root
   const idx = indexPath(gamePath)
   const work = mkdtempSync(join(tmpdir(), 'pot-probe-'))
   const indexBackup = join(work, '_.index.bin.bak')

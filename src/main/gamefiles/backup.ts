@@ -17,6 +17,7 @@ import {
   writeFileSync
 } from 'fs'
 import { join } from 'path'
+import { readIndex, restoreGgpk } from './sidecar'
 import type { BackupMeta } from './types'
 
 /** 计算文件 sha256（十六进制小写全量）。 */
@@ -39,21 +40,77 @@ export function bundles2Dir(gamePath: string): string {
   return join(gamePath, 'Bundles2')
 }
 
-/** 游戏根 → _.index.bin 路径。 */
+/** 游戏根 → _.index.bin 路径（loose 布局）。 */
 export function indexPath(gamePath: string): string {
   return join(bundles2Dir(gamePath), '_.index.bin')
 }
 
+/** 存储布局解析结果：sidecar 的 root 参数与布局种类。 */
+export interface Storage {
+  kind: 'loose' | 'ggpk'
+  /** sidecar root：loose 为 Bundles2 目录；ggpk 为 Content.ggpk 绝对路径。 */
+  root: string
+}
+
 /**
- * 应用前备份：把当前 _.index.bin 复制到备份目录并写 meta.json。
- * 返回备份目录路径。若同 hash 备份已存在则复用（不覆盖，保持首个干净基线）。
+ * 解析游戏安装布局（对照 tiny detect_install_layout：Content.ggpk 优先）。
+ * <gamePath>/Content.ggpk 存在 → ggpk；否则 → loose Bundles2 目录。
  */
-export function createBackup(
+export function resolveStorage(gamePath: string): Storage {
+  const ggpk = join(gamePath, 'Content.ggpk')
+  if (existsSync(ggpk)) return { kind: 'ggpk', root: ggpk }
+  return { kind: 'loose', root: bundles2Dir(gamePath) }
+}
+
+/**
+ * 取当前生效 index 的 sha256（全量十六进制小写）。
+ * loose：直接哈希磁盘 _.index.bin（缺失返回 ''）；ggpk：经 sidecar index 命令从容器内取。
+ */
+export async function currentIndexSha(gamePath: string): Promise<string> {
+  const st = resolveStorage(gamePath)
+  if (st.kind === 'ggpk') {
+    return (await readIndex(st.root)).sha256
+  }
+  const idx = indexPath(gamePath)
+  return existsSync(idx) ? sha256File(idx) : ''
+}
+
+/**
+ * 应用前备份：把当前基线 index 落到备份目录并写 meta.json。
+ * 返回备份目录路径。若同 hash 备份已存在则复用（不覆盖，保持首个干净基线）。
+ * loose：复制磁盘 _.index.bin；ggpk：经 sidecar index --out 把容器内基线 index 字节落盘（sha 命令返回）。
+ */
+export async function createBackup(
   userDataDir: string,
   gamePath: string,
   patchedPaths: string[],
   bundleName: string
-): { dir: string; meta: BackupMeta } {
+): Promise<{ dir: string; meta: BackupMeta }> {
+  const st = resolveStorage(gamePath)
+  if (st.kind === 'ggpk') {
+    // 先取基线 sha 定备份目录，再据是否已存在决定是否 --out 落字节。
+    const sha = (await readIndex(st.root)).sha256
+    const dir = backupDirFor(userDataDir, sha)
+    const metaFile = join(dir, 'meta.json')
+    const indexBak = join(dir, '_.index.bin')
+    if (existsSync(metaFile) && existsSync(indexBak)) {
+      return { dir, meta: JSON.parse(readFileSync(metaFile, 'utf8')) as BackupMeta }
+    }
+    mkdirSync(dir, { recursive: true })
+    await readIndex(st.root, indexBak) // 把容器内基线 index 字节原子写到备份目录。
+    const meta: BackupMeta = {
+      createdAt: new Date().toISOString(),
+      gamePath,
+      indexSha256: sha,
+      files: patchedPaths,
+      bundleName,
+      storage: 'ggpk'
+    }
+    writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
+    return { dir, meta }
+  }
+
+  // loose：现行为。
   const idx = indexPath(gamePath)
   if (!existsSync(idx)) {
     throw new Error(`找不到 _.index.bin：${idx}`)
@@ -75,7 +132,8 @@ export function createBackup(
     gamePath,
     indexSha256: sha,
     files: patchedPaths,
-    bundleName
+    bundleName,
+    storage: 'loose'
   }
   writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
   return { dir, meta }
@@ -83,13 +141,18 @@ export function createBackup(
 
 /**
  * 应用写回完成后回填“应用后” index sha256 到 meta.json，供游戏更新检测。
- * 返回更新后的 meta。
+ * ggpkMeta 存在时（ggpk 模式）一并写入 meta（供还原）。返回更新后的 meta。
  */
-export function stampPatchedHash(backupDir: string, gamePath: string): BackupMeta {
+export async function stampPatchedHash(
+  backupDir: string,
+  gamePath: string,
+  ggpkMeta?: BackupMeta['ggpkMeta']
+): Promise<BackupMeta> {
   const metaFile = join(backupDir, 'meta.json')
   const meta = readBackupMeta(backupDir)
   if (!meta) throw new Error(`备份 meta 缺失：${backupDir}`)
-  meta.patchedIndexSha256 = sha256File(indexPath(gamePath))
+  meta.patchedIndexSha256 = await currentIndexSha(gamePath)
+  if (ggpkMeta) meta.ggpkMeta = ggpkMeta
   writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
   return meta
 }
@@ -106,29 +169,40 @@ export function readBackupMeta(backupDir: string): BackupMeta | null {
 }
 
 /**
- * 还原：把备份 index 写回游戏目录，并删除自建 bundle（Pot/ 目录 + 扁平 Pot*.bundle.bin）。
- * 备份 index 缺失时抛错（避免误删）。
+ * 还原：把游戏文件恢复到备份基线，并清除自建 bundle。备份 index / ggpkMeta 缺失时抛错（避免误删）。
+ * loose：写回备份 _.index.bin + 删 `Pot/` 子目录；
+ * ggpk：调 sidecar restore-ggpk（翻指针 + 截断），自建包随截断消失；仍清理可能残留的 loose Pot 目录（防混装残留）。
  */
-export function restoreBackup(backupDir: string): void {
+export async function restoreBackup(backupDir: string): Promise<void> {
   const meta = readBackupMeta(backupDir)
   if (!meta) throw new Error(`备份 meta 缺失：${backupDir}`)
+
+  if (meta.storage === 'ggpk') {
+    if (!meta.ggpkMeta) throw new Error(`ggpk 备份缺 ggpkMeta，拒绝还原：${backupDir}`)
+    const st = resolveStorage(meta.gamePath)
+    await restoreGgpk(st.root, meta.ggpkMeta)
+    // 自建包随截断消失（ggpk 模式为 no-op），仍清理可能残留的 loose Pot 目录。
+    removeCustomBundle(bundles2Dir(meta.gamePath), meta.bundleName)
+    return
+  }
+
+  // loose：现行为。
   const indexBak = join(backupDir, '_.index.bin')
   if (!existsSync(indexBak)) throw new Error(`备份 index 缺失：${indexBak}`)
-
   const b2 = bundles2Dir(meta.gamePath)
   // 先删自建 bundle，再写回 index：即便中途失败，写回 index 也能让游戏回到无补丁指向。
   removeCustomBundle(b2, meta.bundleName)
   copyFileSync(indexBak, indexPath(meta.gamePath))
 }
 
-/** 删除自建 bundle：`<name>/` 子目录（sidecar 默认布局）与可能的扁平 `<name>*.bundle.bin`。 */
+/** 删除自建 bundle：`<name>/` 子目录（loose sidecar 默认布局）。ggpk 模式无 loose 目录时即 no-op。 */
 export function removeCustomBundle(bundles2DirPath: string, bundleName: string): void {
   const subDir = join(bundles2DirPath, bundleName)
   if (existsSync(subDir)) {
     rmSync(subDir, { recursive: true, force: true })
   }
   // 兜底：清理直接落在 Bundles2 根、以 bundleName 开头的自建 bundle 文件。
-  // （当前 sidecar 用 `<name>/N` 子目录布局，此分支主要为将来变更留冗余保护。）
+  // （当前 loose sidecar 用 `<name>/N` 子目录布局，此分支主要为将来变更留冗余保护。）
 }
 
 /** 检测 PathOfExile 游戏进程是否在运行（win32 tasklist）。 */

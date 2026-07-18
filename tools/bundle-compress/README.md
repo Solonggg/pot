@@ -25,17 +25,29 @@ tiny-poe2smoother / A大词缀补丁（LibGGPK3 目录）所用产物，游戏�
 所有子命令结果为单行 JSON 输出到 stdout（UTF-8 无 BOM）。失败时 exit code 非 0，
 stdout 仍给 `{"ok":false,"error":"..."}`，stderr 打印同样的错误。
 
-- `list <bundles2Dir> [--filter <prefix>]`
+**root 多态**：所有命令第一个参数 `<root>`——以 `.ggpk` 结尾（大小写不敏感）且是文件 →
+官方独立客户端 Content.ggpk 容器模式（读容器内虚拟路径 `Bundles2/...`）；否则按 Steam
+Bundles2 松散目录（loose）。两模式 list/extract/index 输出同形。
+
+- `list <root> [--filter <prefix>]`
   列出 index 内全部文件路径（`--filter` 按小写路径前缀过滤）。
   输出：`{ok, count, files:[{path,size,bundle}]}`
-- `extract <bundles2Dir> <outDir> <path...>`
+- `extract <root> <outDir> [--index <file>] [--paths-file <f>] <path...>`
   提取指定文件到 outDir（文件名取 basename，冲突自动加序号前缀）。
+  `--index` 从指定磁盘 index 文件解析记录（数据 bundle 仍从 root 读）。
   输出：`{ok, extracted:[...], failures:[{path,error}]}`
-- `apply <bundles2Dir> <planJson>`
-  按计划替换文件集：新内容写入单一自建 bundle（默认 `Pot/0.bundle.bin`），改写 index 指向。
-  planJson：`{"replacements":[{"path","src_file"}], "bundle_name":"Pot"}`
-  原子写（临时文件 + rename）。**不负责备份**（备份由 TS 层做）。
-  输出：`{ok, replaced, bundle_file, failures:[{path,error}]}`
+- `apply <root> <planJson>`
+  按计划替换文件集。planJson：`{"replacements":[{"path","src_file"}], "bundle_name":"Pot"}`
+  - loose：新内容写入单一自建 bundle（默认 `Pot/0.bundle.bin`），原子改写 index。
+  - ggpk：内存构建 patched index + 扁平自建 bundle（`Pot.bundle.bin`），向 Content.ggpk
+    尾部追加补丁并翻父指针；输出多带 `ggpk_meta`（还原元数据）。
+  **不负责备份**（备份由 TS 层做）。
+  输出：`{ok, replaced, bundle_file, failures:[...], ggpk_meta?}`
+- `index <root> [--out <file>]`
+  读当前生效原始 index 字节，输出 `{ok, sha256, size}`；`--out` 时原子写字节到该文件。
+- `restore-ggpk <root> <metaJson>`
+  ggpk 还原：翻回 Bundles2 指针 + 条件截断补丁尾部（幂等）。metaJson 即 apply 的 `ggpk_meta`。
+  输出：`{ok}`
 
 ## 构建
 
