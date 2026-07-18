@@ -17,10 +17,16 @@ function fmtTime(iso: string): string {
 
 export function GamePatchStatusCard({
   status,
+  statusError,
+  onRetry,
   onIgnoreForeign,
   onGoSettings
 }: {
   status: GamePatchStatus | null
+  /** 状态读取失败（IPC 异常）：显示失败提示与重试按钮，替代无限加载态。 */
+  statusError?: boolean
+  /** 失败态的重试回调（宿主视图接 gp.refresh）。 */
+  onRetry?: () => void
   /** 忽略第三方补丁痕迹回调（由宿主视图接 IPC；组件保持无自身 IPC 约定）。 */
   onIgnoreForeign?: (files: string[]) => void
   /** 未设置游戏目录时的「前往设置」跳转（由宿主视图接 store）。 */
@@ -31,7 +37,18 @@ export function GamePatchStatusCard({
   if (!status) {
     return (
       <section className="settings-card gp-status">
-        <div className="gp-status-line">{t('gamefiles.status.loading')}</div>
+        {statusError ? (
+          <div className="gp-status-warn">
+            {t('gamefiles.status.loadFailed')}
+            {onRetry && (
+              <button type="button" className="btn small gp-goto-settings" onClick={onRetry}>
+                {t('gamefiles.status.retry')}
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="gp-status-line">{t('gamefiles.status.loading')}</div>
+        )}
       </section>
     )
   }

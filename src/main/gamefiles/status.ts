@@ -142,7 +142,14 @@ export async function getStatus(
   gamePath: string,
   ignoredForeign: string[] = []
 ): Promise<GameFilesStatus> {
-  const currentSha = await currentIndexSha(gamePath)
+  // sha 读取失败（如 sidecar 异常）降级为 ''：状态卡仍可渲染（hash 显示 —，state 按无基线推导），
+  // 不让整个状态查询 reject——否则 UI 会停死在「正在读取补丁状态…」。
+  let currentSha = ''
+  try {
+    currentSha = await currentIndexSha(gamePath)
+  } catch (e) {
+    console.error('[gamefiles] 读取当前 index sha 失败：', e)
+  }
   const active = findActiveBackup(userDataDir, gamePath)
   const state = deriveState(active?.meta ?? null, currentSha)
 

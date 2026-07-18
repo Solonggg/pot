@@ -481,6 +481,8 @@ export function FxView({
         {/* 游戏更新状态卡：贴右栏底部（margin-top:auto），屏蔽维度之下。 */}
         <GamePatchStatusCard
           status={gp.status}
+          statusError={gp.statusError}
+          onRetry={() => void gp.refresh()}
           onIgnoreForeign={(files) => void gp.ignoreForeign(files)}
           onGoSettings={() => useAppStore.getState().setView('settings')}
         />

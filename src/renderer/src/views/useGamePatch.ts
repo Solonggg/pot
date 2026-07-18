@@ -16,6 +16,8 @@ import type {
 
 export interface UseGamePatch {
   status: GamePatchStatus | null
+  /** 状态读取失败（IPC 异常）：状态卡显示失败提示与重试，不再停死在加载态。 */
+  statusError: boolean
   /** 重新拉取状态。 */
   refresh(): Promise<void>
   /** 正在应用 / 还原。 */
@@ -38,14 +40,24 @@ const STAGES: ProgressStage[] = ['extract', 'transform', 'pack', 'write']
 
 export function useGamePatch(): UseGamePatch {
   const [status, setStatus] = useState<GamePatchStatus | null>(null)
+  const [statusError, setStatusError] = useState(false)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<ProgressEvent | null>(null)
   const [lastResult, setLastResult] = useState<GamePatchResult | null>(null)
   const mounted = useRef(true)
 
   const refresh = useCallback(async () => {
-    const s = await window.pot.gamefiles.status()
-    if (mounted.current) setStatus(s)
+    // 失败不让 promise 逃逸成未处理拒绝：置 statusError 供状态卡显示失败态 + 重试。
+    try {
+      const s = await window.pot.gamefiles.status()
+      if (mounted.current) {
+        setStatus(s)
+        setStatusError(false)
+      }
+    } catch (e) {
+      console.error('[gamefiles] 状态读取失败：', e)
+      if (mounted.current) setStatusError(true)
+    }
   }, [])
 
   useEffect(() => {
@@ -102,6 +114,7 @@ export function useGamePatch(): UseGamePatch {
 
   return {
     status,
+    statusError,
     refresh,
     busy,
     progress,

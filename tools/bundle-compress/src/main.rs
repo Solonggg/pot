@@ -684,6 +684,9 @@ mod tests {
         assert_eq!(bundle::slice_file(&pot_bundle, &file).unwrap(), new_content);
         // 容器已变长（追加了补丁）。
         assert!(std::fs::metadata(&content).unwrap().len() > original_bytes.len() as u64);
+        // Windows 下 mmap 映射未释放时禁止截断文件（error 1224）；生产环境各命令独立进程天然隔离，
+        // 测试同进程须先释放持有 mmap 的 Source 再还原。
+        drop(src);
 
         // restore-ggpk → 与原始容器字节级一致。
         restore_ggpk_backup(Path::new(&root), meta).unwrap();

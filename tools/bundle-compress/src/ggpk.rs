@@ -1,7 +1,7 @@
 //! 官方独立客户端 Content.ggpk 容器读写。
 //! 逐条移植 tiny-poe2smoother 的 src/bundle/ggpk.rs（全文件）、hashing.rs::murmur2_32，
 //! 以及 store.rs 的 prepare_ggpk_patch / apply_ggpk_patch / restore_ggpk_backup /
-//! read_storage_file_cow / detect 逻辑；mmap 按本仓 KISS 约定改用 std::fs::read 全量读。
+//! read_storage_file_cow / detect 逻辑；mmap 照抄 tiny（memmap2）——容器可达数十 GB，严禁全量读。
 //!
 //! GGPK 记录结构：u32 记录长度 + 4 字节 tag（GGPK/PDIR/FILE/FREE）。
 //! 补丁机制：向 Content.ggpk 尾部追加 [FILE `_.index.bin`] + [FILE `<bundle>.bundle.bin`] +
@@ -26,23 +26,29 @@ pub struct GgpkBackupMeta {
     pub appended_end: u64,
 }
 
-/// 打开的 GGPK 容器（全量读入内存）。对照 tiny ggpk.rs::GgpkArchive（mmap → Vec<u8>）。
+/// 打开的 GGPK 容器（内存映射）。对照 tiny ggpk.rs::GgpkArchive（memmap2::Mmap）。
+/// Content.ggpk 可达数十 GB——严禁全量读入内存（曾用 fs::read 导致 out of memory），
+/// mmap 由操作系统按页调入，遍历/切片只触碰实际访问的页。
 pub struct GgpkArchive {
-    data: Vec<u8>,
+    mmap: memmap2::Mmap,
     utf32_paths: bool,
 }
 
 impl GgpkArchive {
     pub fn from_file(path: &Path) -> Result<Self> {
-        let data =
-            fs::read(path).with_context(|| format!("读取 GGPK 失败：{}", path.display()))?;
-        if data.len() < 12 {
+        let file =
+            fs::File::open(path).with_context(|| format!("打开 GGPK 失败：{}", path.display()))?;
+        // 安全性：映射期间文件被外部截断会 SIGBUS，但 apply/restore 前均校验游戏未运行，
+        // 与 tiny 的使用前提一致。
+        let mmap = unsafe { memmap2::Mmap::map(&file) }
+            .with_context(|| format!("映射 GGPK 失败：{}", path.display()))?;
+        if mmap.len() < 12 {
             bail!("{} 太小，不是合法 GGPK 容器", path.display());
         }
-        let version = u32::from_le_bytes(data[8..12].try_into().expect("已校验长度"));
+        let version = u32::from_le_bytes(mmap[8..12].try_into().expect("已校验长度"));
         // version 2/3 名字为 UTF-16；4（及更新/未知）为 UTF-32。
         Ok(Self {
-            data,
+            mmap,
             utf32_paths: !matches!(version, 2 | 3),
         })
     }
@@ -52,7 +58,7 @@ impl GgpkArchive {
     }
 
     fn as_bytes(&self) -> &[u8] {
-        &self.data
+        &self.mmap
     }
 }
 

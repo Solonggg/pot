@@ -660,6 +660,8 @@ const en: Record<string, string> = {
 
   // —— Game-file patches shared (l10n + fx) ——
   'gamefiles.status.loading': 'Loading patch status…',
+  'gamefiles.status.loadFailed': 'Failed to load patch status.',
+  'gamefiles.status.retry': 'Retry',
   'gamefiles.state.unpatched': 'Not applied',
   'gamefiles.state.patched': 'Applied',
   'gamefiles.state.gameUpdated': 'Game updated',

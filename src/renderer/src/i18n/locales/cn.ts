@@ -662,6 +662,8 @@ const cn: Record<string, string> = {
 
   // —— 游戏文件补丁公共（汉化 + 特效共享）——
   'gamefiles.status.loading': '正在读取补丁状态…',
+  'gamefiles.status.loadFailed': '补丁状态读取失败。',
+  'gamefiles.status.retry': '重试',
   'gamefiles.state.unpatched': '未应用',
   'gamefiles.state.patched': '已应用',
   'gamefiles.state.gameUpdated': '游戏已更新',

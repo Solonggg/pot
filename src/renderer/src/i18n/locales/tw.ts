@@ -620,6 +620,8 @@ const tw: Record<string, string> = {
   'atlas.noTablet': '該機制無碑牌/聖物詞綴，見左側攻略說明。',
   // —— 遊戲檔案補丁公共 ——
   'gamefiles.status.loading': '正在讀取補丁狀態…',
+  'gamefiles.status.loadFailed': '補丁狀態讀取失敗。',
+  'gamefiles.status.retry': '重試',
   'gamefiles.state.unpatched': '未應用',
   'gamefiles.state.patched': '已應用',
   'gamefiles.state.gameUpdated': '遊戲已更新',
