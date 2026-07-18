@@ -1,6 +1,7 @@
 /**
  * 把 Mods 推导出的 T1 stat 数值区间注入 CSD Traditional Chinese 描述规则。
- * 更具体的 T1 条件插在原通配规则之前，使普通物品 tooltip 的数值属性行显示金色。
+ * 更具体的 T1 条件插在原通配规则之前，使普通物品 tooltip 的 T1 数值行带行首青色圆点记号
+ * （正文保持引擎来源色，见 tier-gold.ts wrapGold）。
  * author: wangjie
  */
 import type { T1StatRange } from './tier-gold'
@@ -115,7 +116,7 @@ function candidateConditions(
   return matchedAny ? { tokens, ranges } : null
 }
 
-/** 注入金色规则；不匹配或无法安全复用原文模板时保持原文。 */
+/** 注入 T1 记号规则；不匹配或无法安全复用原文模板时保持原文。 */
 export function injectTierGoldText(
   content: string,
   candidates: readonly T1StatRange[],

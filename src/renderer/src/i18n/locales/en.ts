@@ -704,7 +704,7 @@ const en: Record<string, string> = {
   'l10nView.toggle.simplified.title': 'Simplified Chinese',
   'l10nView.toggle.simplified.hint': 'Convert Traditional text to Simplified (pre-converted locally, no network).',
   'l10nView.toggle.tierGold.title': 'T1 affix cyan',
-  'l10nView.toggle.tierGold.hint': 'Mark top-tier (T1) affix text in cyan.',
+  'l10nView.toggle.tierGold.hint': 'Prefix top-tier (T1) affix lines with a cyan ● dot; crafted/desecrated colors stay intact.',
   'l10nView.toggle.priceInject.title': 'Item prices',
   'l10nView.toggle.priceInject.hint': 'Append the live price to any item that has one (currency and uniques, e.g. “Divine Orb 1.0D”); refreshed on each apply.',
 

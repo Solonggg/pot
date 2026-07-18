@@ -240,7 +240,7 @@ describe('generatePlan 组合', () => {
     const csdRep = plan.replacements.find((r) => r.path === CSD_PATH)!
     const text = decodeCsd(io.readFile(csdRep.srcFile)).text
     expect(text).toContain(
-      '43|55 61|68 "<rgb(64,226,180)>{{攻击附加{0}至{1}火焰伤害}}"'
+      '43|55 61|68 "<rgb(64,226,180)>{{●}} 攻击附加{0}至{1}火焰伤害"'
     )
     const modsRep = plan.replacements.find((r) => r.path === L10N_PATHS.modsTw)!
     const names = readColumn(parseDat(io.readFile(modsRep.srcFile)), MODS_NAME)

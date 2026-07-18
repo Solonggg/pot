@@ -27,12 +27,12 @@ describe('injectTierGoldText', () => {
     const result = injectTierGoldText(FIRE_CSD, [FIRE_T1], true)
 
     expect(result.injected).toBe(1)
-    // csd 描述行 = 双花括号整句包裹，占位符原样留体内（<rgb(...)>{{原文}}）
+    // 行首青色圆点记号 + 正文体外原样（保持引擎来源色）
     expect(result.text).toContain(
-      '\t2\r\n\t\t43|55 61|68 "<rgb(64,226,180)>{{[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害}}"\r\n' +
+      '\t2\r\n\t\t43|55 61|68 "<rgb(64,226,180)>{{●}} [Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"\r\n' +
       '\t\t# # "[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"'
     )
-    expect(result.text).not.toContain('<rgb(64,226,180)>{{[Attack|攻击]')
+    expect(result.text).not.toContain('{{●}} [Attack|攻击]')
   })
 
   it('低阶数值不落入生成的 T1 条件', () => {
@@ -53,8 +53,7 @@ describe('injectTierGoldText', () => {
       ''
     ].join('\n')
     const result = injectTierGoldText(content, [FIRE_T1], true)
-    // 占位符结尾 → {0}}} 三连括号，边界安全（原生样本佐证）
-    expect(result.text).toContain('\t\t61|68 "<rgb(64,226,180)>{{最大火焰{0}}}"')
+    expect(result.text).toContain('\t\t61|68 "<rgb(64,226,180)>{{●}} 最大火焰{0}"')
   })
 
   it('重复 stat 按出现顺序消费各自区间', () => {
@@ -72,7 +71,7 @@ describe('injectTierGoldText', () => {
       ranges: [{ min: 10, max: 20 }, { min: 30, max: 40 }]
     }
     expect(injectTierGoldText(content, [candidate], true).text).toContain(
-      '\t\t10|20 30|40 "<rgb(64,226,180)>{{区间{0}至{1}}}"'
+      '\t\t10|20 30|40 "<rgb(64,226,180)>{{●}} 区间{0}至{1}"'
     )
   })
 
@@ -95,8 +94,8 @@ describe('injectTierGoldText', () => {
     }
     const result = injectTierGoldText(content, [merciless], true)
     expect(result.injected).toBe(2)
-    expect(result.text).toContain('\t\t170|179 1 "<rgb(64,226,180)>{{無物理{0}%}}"')
-    expect(result.text).toContain('\t\t170|179 0 "<rgb(64,226,180)>{{物理提高{0}%}}"')
+    expect(result.text).toContain('\t\t170|179 1 "<rgb(64,226,180)>{{●}} 無物理{0}%"')
+    expect(result.text).toContain('\t\t170|179 0 "<rgb(64,226,180)>{{●}} 物理提高{0}%"')
   })
 
   it('相同条件去重，重复执行保持幂等', () => {

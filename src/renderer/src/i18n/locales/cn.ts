@@ -706,7 +706,7 @@ const cn: Record<string, string> = {
   'l10nView.toggle.simplified.title': '简中化',
   'l10nView.toggle.simplified.hint': '将繁体文本转为简体（本地预转换，无需联网）。',
   'l10nView.toggle.tierGold.title': 'T1 词缀青色',
-  'l10nView.toggle.tierGold.hint': 'T1 阶词缀标记为青色。',
+  'l10nView.toggle.tierGold.hint': 'T1 阶词缀行首标青色圆点 ●，不覆盖工艺/亵渎等词缀原色。',
   'l10nView.toggle.priceInject.title': '显示物品物价',
   'l10nView.toggle.priceInject.hint': '凡有实时物价的物品（通货与暗金）名后追加价格（如「神圣石 1.0D」），价格随每次应用刷新。',
 
