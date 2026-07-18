@@ -25,7 +25,7 @@ nsis:
   allowToChangeInstallationDirectory: true
   shortcutName: Pot
 mac:
-  icon: build/icon.png
+  icon: build/icon.icns
   target:
     - dmg
   category: public.app-category.utilities
