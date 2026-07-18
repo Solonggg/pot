@@ -1,7 +1,7 @@
 /**
  * 把 Mods 推导出的阶序数值区间注入 CSD Traditional Chinese 描述规则。
  * 更具体的阶级条件插在原通配规则之前，使普通物品 tooltip 的 T1/T2 数值行带行首青色记号
- * （正文保持引擎来源色，见 tier-gold.ts wrapGold）。
+ * （正文保持引擎来源色，见 tier-mark.ts wrapGold）。
  *
  * 精确性三原则（2026-07-18 用户游戏内截图实证驱动）：
  *   1. 全局排他裁剪：候选区间要减去所有「不同阶」行在相同 stat 维度上的重叠矩形——
@@ -13,8 +13,8 @@
  *      首饰普通 tooltip 展开品质后的可能范围，最终数值仍有歧义时同样宁可不标。
  * author: wangjie
  */
-import type { TierStatRange } from './tier-gold'
-import { wrapGold } from './tier-gold'
+import type { TierStatRange } from './tier-mark'
+import { wrapGold } from './tier-mark'
 
 export interface TierGoldInjectResult {
   text: string

@@ -48,7 +48,7 @@
 ## 主要文件
 
 - `src/main/l10n/tier-routing.ts`：基底路由、护甲子型、品质范围与最小 `.it` 模板。
-- `src/main/l10n/tier-gold.ts`：当前客户端 Mods/SpawnWeight 梯度推导。
-- `src/main/l10n/csd-tier-gold.ts`：多维条件、单行标记、冲突裁剪与差异 CSD。
+- `src/main/l10n/tier-mark.ts`：当前客户端 Mods/SpawnWeight 梯度推导。
+- `src/main/l10n/csd-tier-mark.ts`：多维条件、单行标记、冲突裁剪与差异 CSD。
 - `src/main/l10n/plan.ts`：表改写、路由 CSD/additions 组装。
 - `tools/bundle-compress/`：新增逻辑文件的 index 与 Pot bundle 写回。

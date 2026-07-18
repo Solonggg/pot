@@ -18,7 +18,7 @@ import {
   parseTierSourceRows,
   type TierSourceRow,
   type TierStatRange
-} from './tier-gold'
+} from './tier-mark'
 
 export const TIER_ROUTE_PATHS = {
   baseItems: 'data/balance/baseitemtypes.datc64',

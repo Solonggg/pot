@@ -20,8 +20,8 @@ vi.mock('electron', () => ({
 
 import { extractMapped } from '@main/gamefiles/sidecar'
 import { parseDat, readColumn, readForeignRowArray, readForeignRowId, readInt32, readUint32 } from '@main/l10n/datc64'
-import { deriveTierStatRanges, MODS_COLS } from '@main/l10n/tier-gold'
-import { injectTierGoldText } from '@main/l10n/csd-tier-gold'
+import { deriveTierStatRanges, MODS_COLS } from '@main/l10n/tier-mark'
+import { injectTierGoldText } from '@main/l10n/csd-tier-mark'
 import { decodeCsd } from '@main/l10n/csd'
 
 /** 剥掉旧补丁注入的金色规则（磁盘 csd 已打补丁，先还原成基线再做全新注入）。 */

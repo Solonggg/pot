@@ -24,9 +24,9 @@ import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { CellEdit, DatTable, StringColumn } from './datc64'
 import { parseDat, readColumn, rewriteCells } from './datc64'
 import { convertCsdBuffer, decodeCsd, encodeCsd, type TextTransform } from './csd'
-import { buildTierGoldOverrideText, injectTierGoldText } from './csd-tier-gold'
+import { buildTierGoldOverrideText, injectTierGoldText } from './csd-tier-mark'
 import { Converter } from './convert'
-import { deriveTierStatRanges, type TierStatRange } from './tier-gold'
+import { deriveTierStatRanges, type TierStatRange } from './tier-mark'
 import {
   buildTierRouteItem,
   buildTierRoutes,

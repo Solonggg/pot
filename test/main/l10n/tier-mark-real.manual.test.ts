@@ -1,6 +1,6 @@
 /**
  * T1/T2 分类路由真实客户端只读验证：只 list/extract/生成 plan，不调用 apply。
- * 运行：$env:POT_E2E_READONLY='1'; npx vitest run test/main/l10n/tier-gold-real.manual.test.ts
+ * 运行：$env:POT_E2E_READONLY='1'; npx vitest run test/main/l10n/tier-mark-real.manual.test.ts
  * author: wangjie
  */
 import { afterAll, describe, expect, it, vi } from 'vitest'
@@ -30,7 +30,7 @@ function findBaselineIndex(): string | undefined {
 }
 const BASELINE_INDEX = findBaselineIndex()
 const ENABLED = process.env.POT_E2E_READONLY === '1' && existsSync(join(BUNDLES2, '_.index.bin'))
-const WORK = mkdtempSync(join(tmpdir(), 'pot-tier-gold-readonly-'))
+const WORK = mkdtempSync(join(tmpdir(), 'pot-tier-mark-readonly-'))
 
 vi.mock('electron', () => ({
   app: {

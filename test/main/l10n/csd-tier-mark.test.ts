@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   buildTierGoldOverrideText,
   injectTierGoldText
-} from '../../../src/main/l10n/csd-tier-gold'
-import type { TierStatRange } from '../../../src/main/l10n/tier-gold'
+} from '../../../src/main/l10n/csd-tier-mark'
+import type { TierStatRange } from '../../../src/main/l10n/tier-mark'
 
 const FIRE_T1: TierStatRange = {
   row: 10,

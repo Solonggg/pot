@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseDat } from '../../../src/main/l10n/datc64'
 import { encodeCsd, decodeCsd } from '../../../src/main/l10n/csd'
-import { injectTierGoldText } from '../../../src/main/l10n/csd-tier-gold'
+import { injectTierGoldText } from '../../../src/main/l10n/csd-tier-mark'
 import {
   buildTierRoutes,
   parseItTemplate,
@@ -10,7 +10,7 @@ import {
   routeAdvancedCsd,
   type ItTemplateInfo
 } from '../../../src/main/l10n/tier-routing'
-import type { TierStatRange } from '../../../src/main/l10n/tier-gold'
+import type { TierStatRange } from '../../../src/main/l10n/tier-mark'
 import { buildModsFixture } from './fixtures/build-mods'
 
 const BOUNDARY = Buffer.alloc(8, 0xbb)

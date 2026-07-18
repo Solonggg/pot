@@ -3,7 +3,7 @@
  * Families 为 foreignrow 数组：行内 [u64 count][u64 varOffset]，元素 16 字节（u64 rowId + u64 tableId）。
  * author: wangjie
  */
-import { MODS_COLS } from '../../../../src/main/l10n/tier-gold'
+import { MODS_COLS } from '../../../../src/main/l10n/tier-mark'
 
 const BOUNDARY = Buffer.from([0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb])
 /** 行宽覆盖 Stat1..4、Families 与 Stat1Value..4Value。 */

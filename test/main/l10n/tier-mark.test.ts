@@ -9,7 +9,7 @@ import {
   wrapGold,
   GOLD_RGB,
   MODS_COLS
-} from '../../../src/main/l10n/tier-gold'
+} from '../../../src/main/l10n/tier-mark'
 import { buildModsFixture } from './fixtures/build-mods'
 
 const NAME: StringColumn = { name: 'Name', offset: 98 }
