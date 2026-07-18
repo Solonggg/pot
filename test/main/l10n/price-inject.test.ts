@@ -15,16 +15,16 @@ describe('formatPrice', () => {
   const divine = 100 // 1 Divine = 100 Exalted
 
   it('≥1 Divine：<10 保留 1 位小数', () => {
-    expect(formatPrice(650, divine)).toBe('[6.5D]') // 650/100 = 6.5
+    expect(formatPrice(650, divine)).toBe('6.5D') // 650/100 = 6.5
   })
   it('≥10 Divine：取整', () => {
-    expect(formatPrice(635600, divine)).toBe('[6356D]') // doc 示例
+    expect(formatPrice(635600, divine)).toBe('6356D') // doc 示例
   })
   it('<1 Divine：崇高石取整 E', () => {
-    expect(formatPrice(50, divine)).toBe('[50E]')
+    expect(formatPrice(50, divine)).toBe('50E')
   })
   it('恰好 1 Divine → D', () => {
-    expect(formatPrice(100, divine)).toBe('[1.0D]')
+    expect(formatPrice(100, divine)).toBe('1.0D')
   })
   it('无效价格返回空', () => {
     expect(formatPrice(0, divine)).toBe('')
@@ -87,9 +87,9 @@ describe('currencyEntries', () => {
 describe('buildPriceSuffixMap', () => {
   it('英文名 → 价格后缀', () => {
     const m = buildPriceSuffixMap(fakeCache())
-    expect(m.get('Mirror of Kalandra')).toBe('[6356D]')
-    expect(m.get('Divine Orb')).toBe('[1.0D]')
-    expect(m.get('Chaos Orb')).toBe('[30E]') // 30/100 <1 → E
-    expect(m.get('Some Fragment')).toBe('[5E]')
+    expect(m.get('Mirror of Kalandra')).toBe('6356D')
+    expect(m.get('Divine Orb')).toBe('1.0D')
+    expect(m.get('Chaos Orb')).toBe('30E') // 30/100 <1 → E
+    expect(m.get('Some Fragment')).toBe('5E')
   })
 })

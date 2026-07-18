@@ -42,7 +42,7 @@ export interface CurrencyProbeResult {
  * 用英文表定位一组通货英文名的行，对繁中表做“加后缀改名”样例，内存验证 roundtrip。
  * @param enBuffer 英文 baseitemtypes.datc64
  * @param twBuffer 繁中 baseitemtypes.datc64
- * @param targets 目标英文名 + 追加后缀（如 [6356D]）
+ * @param targets 目标英文名 + 追加后缀（如 6356D）
  */
 export function probeCurrencyRename(
   enBuffer: Buffer,

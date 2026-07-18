@@ -100,7 +100,7 @@ describe('buildBaseEdits', () => {
       priceCache()
     )
     expect(edits).toHaveLength(1)
-    expect(edits[0].newValue).toBe('混沌石 [30E]')
+    expect(edits[0].newValue).toBe('混沌石 30E')
   })
 
   it('简中 + 物价：先转简再追加后缀', () => {
@@ -112,7 +112,7 @@ describe('buildBaseEdits', () => {
       new Converter((s) => s, []),
       priceCache()
     )
-    expect(edits[0].newValue).toBe('混沌石 [30E]')
+    expect(edits[0].newValue).toBe('混沌石 30E')
   })
 })
 

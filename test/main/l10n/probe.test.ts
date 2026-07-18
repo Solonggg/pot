@@ -39,13 +39,13 @@ describe('P2 probeCurrencyRename', () => {
     ])
     const tw = buildDat(3, 40, [{ offset: 32, values: ['混沌石', '神聖石', '其他'] }])
     const r = probeCurrencyRename(en, tw, [
-      { enName: 'Chaos Orb', suffix: '[30E]' },
-      { enName: 'Mirror of Kalandra', suffix: '[6356D]' } // 不存在
+      { enName: 'Chaos Orb', suffix: '30E' },
+      { enName: 'Mirror of Kalandra', suffix: '6356D' } // 不存在
     ])
     const chaos = r.items.find((i) => i.enName === 'Chaos Orb')!
     expect(chaos.found).toBe(true)
     expect(chaos.row).toBe(0)
-    expect(chaos.newTwName).toBe('混沌石 [30E]')
+    expect(chaos.newTwName).toBe('混沌石 30E')
     expect(chaos.applied).toBe(true)
     const mirror = r.items.find((i) => i.enName === 'Mirror of Kalandra')!
     expect(mirror.found).toBe(false)
@@ -57,7 +57,7 @@ describe('P2 probeCurrencyRename', () => {
   it('全部命中 → ok=true', () => {
     const en = buildDat(2, 40, [{ offset: 32, values: ['Chaos Orb', 'Divine Orb'] }])
     const tw = buildDat(2, 40, [{ offset: 32, values: ['混沌石', '神聖石'] }])
-    const r = probeCurrencyRename(en, tw, [{ enName: 'Chaos Orb', suffix: '[30E]' }])
+    const r = probeCurrencyRename(en, tw, [{ enName: 'Chaos Orb', suffix: '30E' }])
     expect(r.ok).toBe(true)
   })
 })
