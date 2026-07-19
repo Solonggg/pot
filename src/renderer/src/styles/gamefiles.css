@@ -174,9 +174,19 @@
 .gp-subsection > p {
   margin: 0 0 12px;
 }
-/* 视距选择行：复用 .field-row（label + Select），下方留出与风险提示的间距。 */
+/* 视距选择行：复用 .switch-row 排版对齐开关项，取值用全局 .chip 标签单选。 */
 .gp-view-distance {
   margin-top: 12px;
+}
+.gp-view-distance .chip-list {
+  justify-content: flex-end;
+}
+.gp-view-distance .chip {
+  cursor: pointer;
+}
+.gp-view-distance .chip:disabled {
+  cursor: default;
+  opacity: 0.5;
 }
 /* 去雾类信息优势补丁的风险提示：暖橙小字（金色纪律：不引入饱和红）。 */
 .gp-risk-hint {

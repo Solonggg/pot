@@ -10,7 +10,6 @@ import type { L10nOptions, ViewDistance } from '@shared/gamefiles'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
 import { Switch } from '../components/Switch'
-import { Select } from '../components/Select'
 import { useGamePatch } from './useGamePatch'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
@@ -31,6 +30,9 @@ const TEXT_TOGGLES = ['simplified', 'userText', 'tierGold', 'tierGold2', 'priceI
 
 /** 暂时停用的开关：恒显示关、恒禁用，提示「暂时停用」。 */
 const DISABLED_TOGGLES: ReadonlySet<string> = new Set(['simplified', 'userText'])
+
+/** 视距倍率标签选项（1× 文案带「默认」后缀，取 i18n）。 */
+const VIEW_DISTANCES: readonly ViewDistance[] = [1, 1.1, 1.25, 1.5]
 
 /** 暂时停用项（简中化/用户校准）编辑态与提交值一律强制 false（下次应用会移除已打的对应补丁）。 */
 function normalizeOpts(o: L10nOptions): L10nOptions {
@@ -109,20 +111,27 @@ export function L10nView({
               label={t('l10nView.toggle.atlasReveal.title')}
             />
           </div>
-          <div className="field-row gp-view-distance">
-            <label>{t('l10nView.qol.viewDistance.label')}</label>
-            <Select
-              className="select"
-              ariaLabel={t('l10nView.qol.viewDistance.label')}
-              value={String(opts.viewDistance ?? 1)}
-              onChange={(v) => commit({ ...opts, viewDistance: Number(v) as ViewDistance })}
-              options={[
-                { value: '1', label: t('l10nView.qol.viewDistance.default') },
-                { value: '1.1', label: '1.1×' },
-                { value: '1.25', label: '1.25×' },
-                { value: '1.5', label: '1.5×' }
-              ]}
-            />
+          {/* 视距：复用 switch-row 排版对齐开关项；取值少，用全局 chip 标签单选（同词缀库基底先例）。 */}
+          <div className="switch-row gp-view-distance">
+            <span className="switch-text">
+              <strong>{t('l10nView.qol.viewDistance.label')}</strong>
+            </span>
+            <div className="chip-list" role="radiogroup" aria-label={t('l10nView.qol.viewDistance.label')}>
+              {VIEW_DISTANCES.map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  className="chip"
+                  role="radio"
+                  aria-checked={(opts.viewDistance ?? 1) === v}
+                  aria-pressed={(opts.viewDistance ?? 1) === v}
+                  disabled={gp.busy}
+                  onClick={() => commit({ ...opts, viewDistance: v })}
+                >
+                  {v === 1 ? t('l10nView.qol.viewDistance.default') : `${v}×`}
+                </button>
+              ))}
+            </div>
           </div>
           {/* 风险提示（暖橙小字，遵金色纪律不引入饱和红）。 */}
           <div className="gp-risk-hint">{t('l10nView.qol.riskHint')}</div>
