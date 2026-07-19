@@ -55,14 +55,14 @@ describe('gamefiles 操作日志条目组装（buildOpEntry）', () => {
 })
 
 describe('gamefiles 操作日志读写（appendOpLog / readOpLog）', () => {
-  it('追加新在前，超出 20 条截断', () => {
+  it('追加新在前，超出 5 条截断', () => {
     const ud = mkdtempSync(join(tmpdir(), 'pot-oplog-test-'))
-    for (let i = 0; i < 25; i++) {
+    for (let i = 0; i < 8; i++) {
       appendOpLog(ud, { ts: `2026-07-18T12:00:${String(i).padStart(2, '0')}.000Z`, op: 'apply', ok: true })
     }
     const log = readOpLog(ud)
-    expect(log).toHaveLength(20)
-    expect(log[0].ts).toBe('2026-07-18T12:00:24.000Z')
+    expect(log).toHaveLength(5)
+    expect(log[0].ts).toBe('2026-07-18T12:00:07.000Z')
   })
 
   it('entry 为 null（前置拒绝）→ no-op 不落盘', () => {

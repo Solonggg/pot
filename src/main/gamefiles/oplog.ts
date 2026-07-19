@@ -9,7 +9,7 @@ import type { ApplyDomain, GamePatchOpEntry, GamePatchResult } from '@shared/gam
 import { readJson, writeJsonAtomic } from '../lib/storage'
 
 /** 日志保留上限（新在前，超出截断）。 */
-const MAX_ENTRIES = 20
+const MAX_ENTRIES = 5
 
 /** 前置拒绝错误码：游戏文件未被触碰，不入日志。 */
 const PRECHECK_CODES: ReadonlySet<string> = new Set([
