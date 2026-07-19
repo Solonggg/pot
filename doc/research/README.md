@@ -11,6 +11,7 @@
 | 两个做装参考仓库 | [源码与算法分析](crafting/reference-repositories.md) |
 | 异界机制 0.5 | [异界机制调研](game/atlas-mechanics-0.5.md) |
 | 汉化、特效屏蔽与正则工具 | [调研总结](game/localization-effects-regex.md) |
+| 小地图去雾、视距调整、异界去雾补丁 | [补丁工具调研](game/patch-tools-defog-camera.md) |
 
 ## 原始证据
 
