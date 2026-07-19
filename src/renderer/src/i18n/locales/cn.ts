@@ -168,7 +168,7 @@ const cn: Record<string, string> = {
   'settings.system.sourcesTitle': '数据来源',
   'settings.system.sourcesDesc': '词缀 / 技能 / 通货等游戏数据来自 poe2db；实时物价来自 poe2scout；补丁公告与市场接口来自 pathofexile2.com 官方。',
   'settings.system.disclaimerTitle': '免责声明',
-  'settings.system.disclaimerDesc': '本工具与 Grinding Gear Games 无关，为非官方工具；不修改任何官方游戏文件（汉化 / 特效经自建包机制加载，官方文件零改动）。',
+  'settings.system.disclaimerDesc': '本工具与 Grinding Gear Games 无关，为非官方工具。',
   'settings.game.title': '游戏客户端',
   'settings.game.desc': '设置游戏安装目录、默认联盟与客户端语言，供汉化补丁 / 特效屏蔽使用。',
   'settings.game.defaultLeague': '默认联盟',

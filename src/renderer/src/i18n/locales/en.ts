@@ -166,7 +166,7 @@ const en: Record<string, string> = {
   'settings.system.sourcesTitle': 'Data sources',
   'settings.system.sourcesDesc': 'Game data (modifiers / skills / currency) comes from poe2db; live prices from poe2scout; patch notes and the market API from the official pathofexile2.com.',
   'settings.system.disclaimerTitle': 'Disclaimer',
-  'settings.system.disclaimerDesc': 'This tool is not affiliated with or endorsed by Grinding Gear Games; it is unofficial and never modifies official game files (localization / effects load via a self-built bundle, leaving official files untouched).',
+  'settings.system.disclaimerDesc': 'This tool is not affiliated with or endorsed by Grinding Gear Games; it is unofficial.',
   'settings.game.title': 'Game client',
   'settings.game.desc': 'Set the game install folder, default league and client language for the localization patch / effect-blocking features.',
   'settings.game.defaultLeague': 'Default league',

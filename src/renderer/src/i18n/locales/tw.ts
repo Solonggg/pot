@@ -152,7 +152,7 @@ const tw: Record<string, string> = {
   'settings.system.sourcesTitle': '資料來源',
   'settings.system.sourcesDesc': '詞綴 / 技能 / 通貨等遊戲資料來自 poe2db；實時物價來自 poe2scout；補丁公告與市場接口來自 pathofexile2.com 官方。',
   'settings.system.disclaimerTitle': '免責聲明',
-  'settings.system.disclaimerDesc': '本工具與 Grinding Gear Games 無關，為非官方工具；不修改任何官方遊戲檔案（漢化 / 特效經自建包機制載入，官方檔案零改動）。',
+  'settings.system.disclaimerDesc': '本工具與 Grinding Gear Games 無關，為非官方工具。',
   'settings.game.title': '遊戲客戶端',
   'settings.game.desc': '設定遊戲安裝目錄、默認聯盟與客戶端語言，供漢化補丁 / 特效屏蔽使用。',
   'settings.game.defaultLeague': '默認聯盟',
