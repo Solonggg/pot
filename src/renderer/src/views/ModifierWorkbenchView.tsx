@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
-import { modifier, TAG_LABELS, tagLabel, dedupeStats, groupLabel, GROUP_ORDER, type DedupedStat } from '../modifier'
+import { modifier, dedupeStats, groupLabel, GROUP_ORDER, type DedupedStat } from '../modifier'
 import { normalizeForMatch } from '../modifier/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../modifier/overrides'
 import { overrideKey, stripStatPrefix, type ModifierOverride } from '@shared/modifier'
@@ -39,7 +39,6 @@ export function ModifierWorkbenchView({
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(0)
   const [typeFilter, setTypeFilter] = useState('')
-  const [tagFilter, setTagFilter] = useState('')
 
   const map = useMemo(() => buildOverrideMap(overrides), [overrides])
 
@@ -86,12 +85,11 @@ export function ModifierWorkbenchView({
       const state = classifyRow(row, map)
       if (state !== tab) continue
       if (typeFilter && !entry.groups.includes(typeFilter)) continue
-      if (tagFilter && !(row[5] ?? []).includes(tagFilter)) continue
       if (q && !normalizeForMatch(row[2]).includes(q) && !(row[3] && normalizeForMatch(row[3]).includes(q))) continue
       out.push({ entry, state })
     }
     return out
-  }, [tab, filter, map, typeFilter, tagFilter, entries])
+  }, [tab, filter, map, typeFilter, entries])
 
   const pageCount = Math.max(1, Math.ceil(allRows.length / PAGE))
   const safePage = Math.min(page, pageCount - 1)
@@ -147,16 +145,6 @@ export function ModifierWorkbenchView({
             options={[
               { value: '', label: t('modifier.allTypes') },
               ...GROUP_ORDER.map((gid) => ({ value: gid, label: groupBadge(gid, lang) })),
-            ]}
-          />
-          <Select
-            className="modifier-type-filter"
-            ariaLabel={t('modifier.tagFilterAria')}
-            value={tagFilter}
-            onChange={(v) => { setTagFilter(v); setPage(0) }}
-            options={[
-              { value: '', label: t('modifier.allTags') },
-              ...Object.keys(TAG_LABELS).map((t) => ({ value: t, label: tagLabel(t, lang) })),
             ]}
           />
           <input

@@ -137,7 +137,7 @@ export function AffixBuilder({
                 {/* 行级类型：null=全部，非空时预过滤该行建议候选（value '' ↔ null） */}
                 <Select
                   ariaLabel={t('affix.typeAria', lang)}
-                  style={{ width: 96 }}
+                  style={{ width: 88 }}
                   value={a.type ?? ''}
                   onChange={(v) => pickType(gi, ri, v)}
                   options={typeOptions}

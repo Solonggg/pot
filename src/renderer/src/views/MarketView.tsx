@@ -21,6 +21,16 @@ const GROUP_ORDER = ['type_filters', 'equipment_filters', 'req_filters', 'map_fi
 /** 默认展开的分区（type/equipment/req/trade），map/misc 默认折叠 */
 const DEFAULT_OPEN = ['type_filters', 'equipment_filters', 'req_filters', 'trade_filters']
 
+/** 选项型过滤器改 chip 单选的阈值：真实选项 ≤6 用 chip 标签组（省空间、所见即所得），
+    更多选项（category 64 / indexed 10 / price 12）保留下拉 */
+const CHIP_OPTION_MAX = 6
+
+/** chip 组候选：剔除「任意」语义选项——空 id（Select 场景由统一「任意」项承担）与显式 any
+    （chip 场景不选即任意，与 any 等价）。 */
+function chipOptions(def: FilterDef): { id: string; en: string; tw: string | null; cn: string | null }[] {
+  return (def.options ?? []).filter((o) => o.id !== '' && o.id !== 'any')
+}
+
 interface FilterState {
   [filterId: string]: { option?: string; min?: string; max?: string }
 }
@@ -350,10 +360,38 @@ export function MarketView({
                           const inReq = gid === 'req_filters'
                           // 仅力/敏/智渲染「0」快捷按钮；等级行渲染空占位补齐第四列
                           const showZero = inReq && ATTR_REQ_IDS.has(def.id)
+                          const chips = def.options ? chipOptions(def) : []
+                          const asChips = def.options != null && chips.length > 0 && chips.length <= CHIP_OPTION_MAX
+                          // 独占整行：保留下拉的选项型（选项多）+ chip 数超过 3 的 chip 组（如稀有度）
+                          const full = def.options != null && (!asChips || chips.length > 3)
                           return (
-                            <div key={def.id} className={`field-row${def.options ? ' full' : ''}`}>
+                            <div key={def.id} className={`field-row${full ? ' full' : ''}`}>
                               <label>{pick(lang, def.en, def.tw, def.cn)}</label>
-                              {def.options ? (
+                              {asChips ? (
+                                <div
+                                  className="chip-list filter-chips"
+                                  role="radiogroup"
+                                  aria-label={pick(lang, def.en, def.tw, def.cn)}
+                                >
+                                  {chips.map((o) => {
+                                    const on = filterState[def.id]?.option === o.id
+                                    return (
+                                      <button
+                                        key={o.id}
+                                        type="button"
+                                        className="chip"
+                                        role="radio"
+                                        aria-checked={on}
+                                        aria-pressed={on}
+                                        // 再点已选 chip 取消选择 = 任意（不下发该过滤器）
+                                        onClick={() => setField(def.id, { option: on ? undefined : o.id })}
+                                      >
+                                        {pick(lang, o.en, o.tw, o.cn)}
+                                      </button>
+                                    )
+                                  })}
+                                </div>
+                              ) : def.options ? (
                                 <Select
                                   className="select"
                                   value={filterState[def.id]?.option ?? ''}

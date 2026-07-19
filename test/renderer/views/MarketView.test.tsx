@@ -41,8 +41,8 @@ afterEach(cleanup)
 describe('MarketView 查价控件交互', () => {
   it('物品名 / 基底输入框 → payload.query.name / type', async () => {
     const { onSearch, user } = renderView()
-    await user.type(screen.getByPlaceholderText(/传奇物品名/), 'Headhunter')
-    await user.type(screen.getByPlaceholderText(/基底\/宝石/), 'Composite Bow')
+    await user.type(screen.getByPlaceholderText(/如：猎首/), 'Headhunter')
+    await user.type(screen.getByPlaceholderText(/如：合成长弓/), 'Composite Bow')
     const p = await search(user, onSearch)
     const q = p.query as Record<string, unknown>
     expect(q['name']).toBe('Headhunter')
@@ -66,6 +66,27 @@ describe('MarketView 查价控件交互', () => {
     await user.click(screen.getByRole('option', { name: '任何' }))
     const p = await search(user, onSearch)
     expect((p.query['status'] as { option: string }).option).toBe('any')
+  })
+
+  it('选项少的过滤器为 chip 单选（非下拉）：点「稀有」→ payload rarity option', async () => {
+    const { onSearch, user } = renderView()
+    // 稀有度不再渲染下拉，而是 chip radio 组
+    const chip = screen.getByRole('radio', { name: '稀有' })
+    expect(chip.className).toContain('chip')
+    await user.click(chip)
+    expect(chip.getAttribute('aria-checked')).toBe('true')
+    const p = await search(user, onSearch)
+    expect(JSON.stringify(p.query['filters'])).toContain('"rarity":{"option":"rare"}')
+  })
+
+  it('chip 单选再点已选项 = 取消（任意，不下发该过滤器）', async () => {
+    const { onSearch, user } = renderView()
+    const chip = screen.getByRole('radio', { name: '稀有' })
+    await user.click(chip)
+    await user.click(chip)
+    expect(chip.getAttribute('aria-checked')).toBe('false')
+    const p = await search(user, onSearch)
+    expect(JSON.stringify(p.query['filters'])).not.toContain('rarity')
   })
 
   it('词缀输入 → 建议浮层 → 选中 → payload.stats 含官方 stat id 与 min', async () => {
@@ -179,10 +200,10 @@ describe('MarketView 查价控件交互', () => {
 
   it('「重置」按钮清空全部条件', async () => {
     const { onSearch, user } = renderView()
-    await user.type(screen.getByPlaceholderText(/传奇物品名/), 'Headhunter')
+    await user.type(screen.getByPlaceholderText(/如：猎首/), 'Headhunter')
     await user.type(screen.getAllByPlaceholderText('最小')[0], '80')
     await user.click(screen.getByText('重置'))
-    expect((screen.getByPlaceholderText(/传奇物品名/) as HTMLInputElement).value).toBe('')
+    expect((screen.getByPlaceholderText(/如：猎首/) as HTMLInputElement).value).toBe('')
     const p = await search(user, onSearch)
     expect(p.query['name']).toBeUndefined()
     expect(JSON.stringify(p.query['filters'])).not.toContain('"min":80')
@@ -201,7 +222,7 @@ describe('MarketView 查价控件交互', () => {
       sort: { price: 'asc' }
     }
     render(<MarketView lang="cn" statRows={statRows} onSearch={onSearch} searching={false} prefill={{ payload: prefillPayload, nonce: 1 }} />)
-    expect((screen.getByPlaceholderText(/基底\/宝石/) as HTMLInputElement).value).toBe('Composite Bow')
+    expect((screen.getByPlaceholderText(/如：合成长弓/) as HTMLInputElement).value).toBe('Composite Bow')
     fireEvent.click(screen.getByText('搜索市场'))
     expect((onSearch.mock.calls[0][0] as SearchPayload).query['type']).toBe('Composite Bow')
   })

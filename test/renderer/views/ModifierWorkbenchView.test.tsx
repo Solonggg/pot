@@ -109,7 +109,7 @@ describe('ModifierWorkbenchView 校准跨前缀同步（去重口径）', () => 
   it('每个 Select 触发钮含 caret 元素（下拉视觉结构断言）', () => {
     const container = renderView()
     const triggers = container.querySelectorAll('.ui-select-trigger')
-    expect(triggers.length).toBeGreaterThanOrEqual(2) // 分类 + 标签两个下拉
+    expect(triggers.length).toBeGreaterThanOrEqual(1) // 分类下拉（词缀标签筛选已随市场汉化收敛移除）
     triggers.forEach((tr) => {
       expect(tr.querySelector('.ui-select-caret')).toBeTruthy()
     })
@@ -203,27 +203,14 @@ describe('CalibrationRow 徽标分层 + ID 去前缀（设计 §19.1/§19.2）',
     expect(idText.includes('.')).toBe(false) // 前缀段（explicit. 等）已剥离
   })
 
-  it('有词缀标签：归属徽标行(.cat-tags .type-tag) 与 标签行(.tag-tags .tag-label) 分行分色', () => {
+  it('词缀标签不再展示：即使条目带标签数据，也只渲染归属徽标行（.tag-tags 缺省）', () => {
+    // 市场汉化只保留市场相关信息：攻击/召唤物/速度等做装域词缀标签不在此页展示
     const entry = dedupeStats(modifier.stats).find((e) => (e.row[5] ?? []).some((t) => t !== 'other'))
     expect(entry).toBeTruthy()
     const td = renderRow(entry!)
-    // 第一行：归属徽标（金色系 type-tag），至少一个
     expect(td.querySelectorAll('.cat-tags .type-tag').length).toBeGreaterThanOrEqual(1)
-    // 第二行：词缀标签（灰色弱化 tag-label），独立容器，至少一个
-    const tagRow = td.querySelector('.tag-tags')
-    expect(tagRow).toBeTruthy()
-    expect(tagRow!.querySelectorAll('.tag-label').length).toBeGreaterThanOrEqual(1)
-    // 分行：type-tag 不落在 tag-tags 内，tag-label 不落在 cat-tags 内
-    expect(td.querySelector('.cat-tags .tag-label')).toBeNull()
-    expect(td.querySelector('.tag-tags .type-tag')).toBeNull()
-  })
-
-  it('无词缀标签：不渲染标签行（.tag-tags 缺省），归属徽标行仍在', () => {
-    const entry = dedupeStats(modifier.stats).find((e) => !(e.row[5] ?? []).some((t) => t !== 'other'))
-    expect(entry).toBeTruthy()
-    const td = renderRow(entry!)
-    expect(td.querySelector('.tag-tags')).toBeNull() // 无标签则第二行整块不渲染
-    expect(td.querySelectorAll('.cat-tags .type-tag').length).toBeGreaterThanOrEqual(1)
+    expect(td.querySelector('.tag-tags')).toBeNull()
+    expect(td.querySelector('.tag-label')).toBeNull()
   })
 })
 

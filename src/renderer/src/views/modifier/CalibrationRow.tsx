@@ -4,7 +4,7 @@
  */
 import { useState } from 'react'
 import * as OpenCC from 'opencc-js'
-import { modifier, groupLabel, tagLabel } from '../../modifier'
+import { modifier, groupLabel } from '../../modifier'
 import type { StatRow } from '../../modifier/match'
 import type { RowState } from '../../modifier/overrides'
 import { stripStatPrefix, type ModifierOverride } from '@shared/modifier'
@@ -54,24 +54,12 @@ export function CalibrationRow({
       <td>
         {/* 显示去前缀 hash（stat_xxx / stat_a|stat_b）；保存/删除/查询仍用完整代表行 id row[0] */}
         <span className="stable-id">{stripStatPrefix(row[0])}</span>
-        {/* 第一行：归属徽标（金色系 type-tag） */}
+        {/* 归属徽标（金色系 type-tag）。词缀标签（攻击/召唤物/速度等做装域标签）与市场校准无关，不展示 */}
         <div className="cat-tags">
           {(groups ?? [row[1]]).map((g) => (
             <span key={g} className="type-tag">{groupLabel(g === 'augment' ? 'rune' : g, lang)}</span>
           ))}
         </div>
-        {/* 第二行：词缀标签（灰色弱化 tag-label）；无标签则整行不渲染 */}
-        {(() => {
-          const tags = (row[5] ?? []).filter((t) => t !== 'other').slice(0, 3)
-          if (!tags.length) return null
-          return (
-            <div className="tag-tags">
-              {tags.map((t) => (
-                <span key={t} className="tag-label">{tagLabel(t, lang)}</span>
-              ))}
-            </div>
-          )
-        })()}
       </td>
       <td>
         <span className="source-en">{row[2]}</span>

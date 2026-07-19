@@ -31,12 +31,9 @@
 
 .modifier-pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 4px; }
 
-/* 词缀分类徽标分层（设计 §19.1）：第一行归属徽标（官方分组）金色系，第二行词缀标签灰色弱化 */
+/* 词缀归属徽标（官方分组）金色系；词缀标签行已随市场汉化收敛移除（攻击/召唤物等做装域标签不在此页展示） */
 .type-tag { display: inline-block; border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 0 5px; font-size: 10px; letter-spacing: 0.04em; margin-right: 6px; vertical-align: 1px; background: rgba(172, 149, 99, 0.06); }
 .cat-tags { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; }
 .cat-tags .type-tag { margin-right: 0; }
-/* 词缀标签行：灰色弱化、与归属徽标视觉区分明显 */
-.tag-tags { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
-.tag-label { display: inline-block; border: 1px solid var(--border); border-radius: 2px; color: var(--faint); padding: 0 5px; font-size: 10px; background: rgba(255, 255, 255, 0.02); }
 .modifier-type-filter { width: auto; min-width: 110px; margin-left: 8px; }
 .modifier-filter { margin-left: 8px; }
