@@ -55,10 +55,14 @@ import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
 import { tw2s } from '../l10n/opencc'
 import { loadTerms, termsPath } from '../l10n/convert'
+import { readUserOverrides } from '../l10n/user-overrides'
+import { runScan, type ScanIO } from '../l10n/scan'
+import type { L10nScanResponse, L10nScanResult } from '@shared/l10n'
 import { readCache as readPricesCache } from '../prices/sync'
 import { buildFxPlan } from '../fx/plan'
 import { loadFxDimsCache, scanFxDims } from '../fx/dims'
 import type { FxCategory } from '../fx/categories'
+import { buildQolPlan, type QolPlanIO } from '../qol/plan'
 
 /** 术语表（打包 / 开发路径解析）。 */
 function resolveResource(rel: string): string {
@@ -335,6 +339,74 @@ async function syncFxDims(): Promise<FxDimsSyncResult> {
   }
 }
 
+/** 语言工坊扫描缓存文件路径。 */
+function scanCacheFile(): string {
+  return join(app.getPath('userData'), 'l10n-scan.json')
+}
+
+/** 读上次扫描缓存（无 / 损坏返回 null，不触发扫描）。 */
+function readScanCached(): L10nScanResult | null {
+  const file = scanCacheFile()
+  if (!existsSync(file)) return null
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as L10nScanResult
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 扫描未翻译（回退英文）文本：装配 ScanIO 后跑 scan 纯逻辑，落缓存并返回。
+ * 复用 makeL10nIo 同款装配：resolveStorage、currentIndexSha、cachedList 发现 csd、extractMapped 提取；
+ * patched 态必须从活跃备份基线 index 提取（复用 makeDeps.getBaselineIndexFile 判定逻辑，否则会扫到被剥过的文件）。
+ * 无 gamePath → error='no-game-path'；异常 → error='failed'。工作目录用后即删（只读游戏文件，绝不写）。
+ */
+async function scanUntranslated(): Promise<L10nScanResponse> {
+  const settings = loadSettings()
+  const gamePath = settings.gamePath || ''
+  if (!gamePath) return { ok: false, error: 'no-game-path' }
+  const userDataDir = app.getPath('userData')
+  const workDir = mkdtempSync(join(tmpdir(), 'pot-l10nscan-'))
+  try {
+    const root = resolveStorage(gamePath).root
+    const indexHash = await currentIndexSha(gamePath)
+    // patched 态现行 index 指向补丁内容，须从活跃备份基线 index 提原始字节。
+    const active = findActiveBackup(userDataDir, gamePath)
+    let indexFile: string | null = null
+    if (active) {
+      indexFile = baselineIndexFileFor(deriveState(active.meta, indexHash), active.dir)
+    }
+    // 全量官方繁中 csd（排除 data/statdescriptions/pot/ 自建路径）。
+    const listed = (await cachedList(root, ['data/statdescriptions/'], indexHash, userDataDir)).map(
+      (f) => f.path.replace(/\\/g, '/').toLowerCase()
+    )
+    const csdPaths = listed.filter(
+      (p) =>
+        p.startsWith('data/statdescriptions/') &&
+        p.endsWith('.csd') &&
+        !p.startsWith('data/statdescriptions/pot/')
+    )
+    const io: ScanIO = {
+      extract: (paths) => extractMapped(root, workDir, paths, indexFile ?? undefined),
+      readFile: (f) => readFileSync(f),
+      indexHash,
+      csdPaths
+    }
+    const result = await runScan(io)
+    // 落缓存（扫描为用户主动路径；写失败不阻断返回）。
+    try {
+      writeFileSync(scanCacheFile(), JSON.stringify(result))
+    } catch (e) {
+      console.error('[l10n] 扫描缓存写入失败：', e)
+    }
+    return { ok: true, result }
+  } catch (e) {
+    return { ok: false, error: 'failed', message: e instanceof Error ? e.message : String(e) }
+  } finally {
+    rmSync(workDir, { recursive: true, force: true })
+  }
+}
+
 /** 综合状态：引擎 getStatus + 是否有 gamePath / 备份时间等 UI 附加字段。 */
 async function buildStatus(): Promise<GamePatchStatus> {
   const settings = loadSettings()
@@ -406,6 +478,8 @@ async function makeL10nIo(
     priceCache: readPricesCache(),
     opencc: tw2s(),
     terms,
+    // 语言工坊用户校准：userText 开时经 Converter userMap 整串命中；关时不影响。
+    userTerms: readUserOverrides(),
     markGold: true, // P1 结论：rgb 语法可用。
     csdPaths,
     routeTiersByBase: markTiers,
@@ -499,6 +573,36 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       })
       return res.plan
     },
+    async buildQolPlan(
+      toggles: L10nToggles,
+      indexFile: string | null,
+      overlay: PatchPlan
+    ): Promise<PatchPlan> {
+      // list 走按 index sha 的缓存（与 fx/l10n 同源）；extract 从基线 index 提原始字节。
+      const indexSha = await currentIndexSha(gamePath)
+      const io: QolPlanIO = {
+        list: async (filters) =>
+          (await cachedList(root, filters, indexSha, userDataDir)).map((f) => f.path),
+        extract: (paths) => extractMapped(root, join(workDir, 'qol-raw'), paths, indexFile ?? undefined),
+        readFile: (f) => readFileSync(f),
+        writeTemp: (name, data) => {
+          const file = join(workDir, `qol_${name.replace(/[\\/:*?"<>|]/g, '_')}`)
+          writeFileSync(file, data)
+          return file
+        }
+      }
+      return buildQolPlan(
+        {
+          minimapReveal: !!toggles.minimapReveal,
+          atlasReveal: !!toggles.atlasReveal,
+          viewDistance: toggles.viewDistance ?? 1,
+          overlay,
+          // 清场变换增量进度 → transform 阶段增量推送。
+          onProgress: (done, total) => push({ stage: 'transform', done, total })
+        },
+        io
+      )
+    },
     async writePlan(plan: PatchPlan): Promise<number> {
       const res = await sidecarApply(root, plan)
       if (!res.ok) throw new Error(`写回失败：${res.failures.map((f) => f.error).join('; ')}`)
@@ -518,7 +622,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     getAppliedOptions(): EffectiveOptions {
       const s = loadSettings()
       return {
-        l10n: s.appliedL10n ?? { simplified: false, tierGold: false, priceInject: false },
+        l10n: s.appliedL10n ?? { simplified: false, tierGold: false, priceInject: false, userText: false },
         fx: (s.appliedFx?.categories ?? []) as FxCategory[],
         skillDirs: s.appliedFxSkills ?? [],
         skillDims: s.appliedFxSkillDims ?? {}
@@ -585,6 +689,11 @@ export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesItemDetails, (): Promise<ItemDetails> => readItemDetails())
 
   ipcMain.handle(IPC.gamefilesUniqueDetails, (): Promise<UniqueEntries> => readUniqueEntries())
+
+  // 语言工坊：扫描未翻译文本 + 读扫描缓存（用户校准存储 IPC 由 registerL10nUserIpc 单独注册）。
+  ipcMain.handle(IPC.l10nScan, (): Promise<L10nScanResponse> => scanUntranslated())
+
+  ipcMain.handle(IPC.l10nScanCached, (): L10nScanResult | null => readScanCached())
 
   ipcMain.handle(
     IPC.gamefilesApply,

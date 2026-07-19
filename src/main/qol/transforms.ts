@@ -1,0 +1,316 @@
+/**
+ * 补丁工具（qol）文件变换器（纯函数，无 I/O）：小地图去雾 / 异界去雾 / 视距。
+ * 规则移植自 tiny-poe2smoother（MIT），字节写法与参考实现对齐并加固。
+ *
+ * 文件类型与编码（易错点，务必区分）：
+ *   shaders/minimap_visibility_pixel.hlsl      —— ASCII / UTF-8 明文，无 BOM，CRLF
+ *   metadata/materials/.../worldmap_fogofwar.fxgraph —— UTF-16 LE + BOM（JSON 风格）
+ *   metadata/characters/character.ot + 全 metadata *.ot/*.otc —— UTF-16 LE + BOM，CRLF
+ *
+ * UTF-16 编解码复用 fx 侧同一实现，避免重复维护同一套 BOM / 奇数长度约定。
+ * author: wangjie
+ */
+import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
+
+/** 锚点失配错误：构建期抛出（写窗口之前，游戏文件零接触），经 GamePatchResult 上抛到 UI。 */
+export function anchorError(feature: string): Error {
+  return new Error(`${feature}：游戏文件锚点失配，可能版本未适配，请关闭该开关或等待更新`)
+}
+
+// ============ A. 小地图去迷雾（minimap_visibility_pixel.hlsl，UTF-8 无 BOM，CRLF） ============
+
+/** 锚点行：可见性掩码写红通道处。 */
+const MINIMAP_ANCHOR = 'res_color = float4(1.0f, 0.0f, 0.0f, 1.0f);'
+/** 插入标记：未探索区域保底 18% 可见（幂等判据即此串）。 */
+const MINIMAP_MARKER = 'res_color = max(res_color, 0.18f);'
+
+/**
+ * 小地图去迷雾：在锚点行后插入一行 `\tres_color = max(res_color, 0.18f);`（保留 CRLF）。
+ * - 幂等：文件已含插入标记 → 原样返回。
+ * - 锚点行找不到 → 抛锚点错误。
+ * 不改 minimap_blending_pixel.hlsl（设计上明确不做颜色改动）。
+ */
+export function minimapDefog(bytes: Buffer): Buffer {
+  // HLSL 为 ASCII/UTF-8 无 BOM；ASCII 是合法 UTF-8，round-trip 无损。
+  const text = bytes.toString('utf8')
+  if (text.includes(MINIMAP_MARKER)) return bytes // 幂等
+  const idx = text.indexOf(MINIMAP_ANCHOR)
+  if (idx < 0) throw anchorError('小地图去迷雾')
+  const nl = text.indexOf('\n', idx)
+  if (nl < 0) {
+    // 锚点在最后一行且无行尾换行：按文件已有换行风格补一行。
+    const eol = text.includes('\r\n') ? '\r\n' : '\n'
+    return Buffer.from(text + eol + '\t' + MINIMAP_MARKER, 'utf8')
+  }
+  // 匹配锚点行的行尾风格（CRLF：nl-1 为 '\r'）。
+  const eol = nl > 0 && text[nl - 1] === '\r' ? '\r\n' : '\n'
+  const out = text.slice(0, nl + 1) + '\t' + MINIMAP_MARKER + eol + text.slice(nl + 1)
+  return Buffer.from(out, 'utf8')
+}
+
+// ============ B. 异界地图去迷雾（worldmap_fogofwar.fxgraph，UTF-16 LE + BOM） ============
+
+/** 从字符串位置 i（指向开引号）跳到配对闭引号下标（含 \\ 转义）；未闭合则钳到末位。 */
+function skipString(text: string, i: number): number {
+  let j = i + 1
+  while (j < text.length) {
+    if (text[j] === '\\') {
+      j += 2
+      continue
+    }
+    if (text[j] === '"') return j
+    j++
+  }
+  return text.length - 1
+}
+
+/**
+ * 把 `"<key>": [ ... ]` 数组整体清空为 `[]`（移植 tiny replace_array_property 并加固）：
+ *   定位 `"key":` → 其后第一个 `[` → 方括号深度配对到闭合 `]`（跳过字符串内的括号）
+ *   → 若其后 5 字符内（允许空白）紧随逗号，则连逗号一起替换为 `"key": [],`；
+ *   → 兜底：无尾逗号（属性在末尾）也处理为 `"key": []`（比 tiny 更健壮）。
+ * 幂等：已是 `[]` 时替换结果与原串一致。key 找不到 → 抛锚点错误。
+ * 在解码后的 JS 字符串（UTF-16 码元）上操作，非 ASCII 前缀不会字节错位。
+ */
+export function clearJsonArray(text: string, key: string, feature: string): string {
+  const keyTok = `"${key}":`
+  const k = text.indexOf(keyTok)
+  if (k < 0) throw anchorError(feature)
+  const open = text.indexOf('[', k + keyTok.length)
+  if (open < 0) throw anchorError(feature)
+  let depth = 0
+  let close = -1
+  for (let i = open; i < text.length; i++) {
+    const c = text[i]
+    if (c === '"') {
+      i = skipString(text, i)
+      continue
+    }
+    if (c === '[') depth++
+    else if (c === ']') {
+      depth--
+      if (depth === 0) {
+        close = i
+        break
+      }
+    }
+  }
+  if (close < 0) throw anchorError(feature)
+  // 探测 close 之后 5 字符内的尾逗号（允许中间空白）。
+  let replaceEnd = close + 1
+  let hasComma = false
+  for (let j = close + 1; j < text.length && j <= close + 5; j++) {
+    const c = text[j]
+    if (c === ',') {
+      hasComma = true
+      replaceEnd = j + 1
+      break
+    }
+    if (c === ' ' || c === '\t' || c === '\r' || c === '\n') continue
+    break
+  }
+  const replacement = hasComma ? `"${key}": [],` : `"${key}": []`
+  return text.slice(0, k) + replacement + text.slice(replaceEnd)
+}
+
+/**
+ * 异界去雾：清空 fxgraph 的 nodes 与 links 两个数组 → 迷雾材质图失效、异界全亮。
+ * nodes/links 任一找不到 → 抛锚点错误；已清空则幂等。
+ */
+export function atlasDefog(bytes: Buffer): Buffer {
+  const text = decodeUtf16(bytes) // 去 BOM
+  let out = clearJsonArray(text, 'nodes', '异界地图去迷雾')
+  out = clearJsonArray(out, 'links', '异界地图去迷雾')
+  return encodeUtf16Bom(out)
+}
+
+// ============ C. 视距（character.ot 主开关 + 全 metadata 相机脚本清场，UTF-16 LE + BOM） ============
+
+/** 视距清场删除的 9 个相机脚本函数（对照 tiny）。 */
+export const CAMERA_FUNCS: readonly string[] = [
+  'CreateCameraZoomNode',
+  'ClearCameraZoomNodes',
+  'CreateCameraLookAtNode',
+  'CreateCameraPanNode',
+  'ClearCameraPanNode',
+  'ClearCameraPanNodes',
+  'SetCustomCameraSpeed',
+  'RemoveCustomCameraSpeed',
+  'FaceCamera'
+]
+
+/** 相机函数名的 UTF-16 LE 字节串（粗筛用：原始 Buffer.includes 命中才完整解码）。 */
+const CAMERA_FUNC_UTF16: readonly Buffer[] = CAMERA_FUNCS.map((n) => Buffer.from(n, 'utf16le'))
+
+/** 粗筛：原始（UTF-16 LE）Buffer 是否含任一相机函数名，避免对海量非目标文件做完整解码。 */
+export function bufferHasCameraFunc(buf: Buffer): boolean {
+  return CAMERA_FUNC_UTF16.some((b) => buf.includes(b))
+}
+
+/** 是否接收者标识符字符（`obj.Func` 的 obj. 部分）：字母/数字/下划线/点。 */
+function isReceiverChar(c: string): boolean {
+  return (
+    (c >= 'a' && c <= 'z') ||
+    (c >= 'A' && c <= 'Z') ||
+    (c >= '0' && c <= '9') ||
+    c === '_' ||
+    c === '.'
+  )
+}
+
+/** 是否 ASCII 空白（含换行）。 */
+function isWs(c: string): boolean {
+  return c === ' ' || c === '\t' || c === '\r' || c === '\n' || c === '\f' || c === '\v'
+}
+
+/**
+ * 从 from 起找下一个相机函数名出现位置（最小下标），无则 null。
+ * 同一起点多名匹配时取最长（ClearCameraPanNode ↔ ClearCameraPanNodes 前缀撞名，
+ * 须取最长才能让"名后须跟 ("的校验正确落到真实标识符上）。
+ */
+function nextCameraFunc(text: string, from: number): { index: number; len: number } | null {
+  let best = -1
+  for (const name of CAMERA_FUNCS) {
+    const p = text.indexOf(name, from)
+    if (p >= 0 && (best < 0 || p < best)) best = p
+  }
+  if (best < 0) return null
+  let len = 0
+  for (const name of CAMERA_FUNCS) {
+    if (text.startsWith(name, best) && name.length > len) len = name.length
+  }
+  return { index: best, len }
+}
+
+/**
+ * 删除完整相机调用语句 `<接收者.>Func(...)?;`（移植 tiny remove_function_calls）：
+ *   函数名出现处 → 向前吃掉 `[A-Za-z0-9_.]`（含 obj. 接收者）→ 跳空白到 `(`
+ *   → 圆括号深度配对到 `)` → 跳空白 → 必须紧跟 `;` 才删除 `起点..=';'` 整段；
+ *   否则跳过该出现处继续（如无分号、prefix 撞名 ClearCameraPanNode↔s 由"名后须跟 ("拦下）。
+ * 内容不含调用（仅注释/子串命中）时原样返回。
+ */
+export function stripCameraCalls(text: string): string {
+  let out = ''
+  let cursor = 0 // 已确定保留并拷出的位置
+  let scanFrom = 0
+  for (;;) {
+    const hit = nextCameraFunc(text, scanFrom)
+    if (!hit) break
+    const p = hit.index
+    // 名后跳空白，必须是 '('（拦下 prefix 撞名与非调用用法）。
+    let e = p + hit.len
+    let j = e
+    while (j < text.length && isWs(text[j])) j++
+    if (text[j] !== '(') {
+      scanFrom = p + 1
+      continue
+    }
+    // 圆括号深度配对到 ')'。
+    let depth = 0
+    let k = j
+    let closed = -1
+    for (; k < text.length; k++) {
+      const c = text[k]
+      if (c === '"') {
+        k = skipString(text, k)
+        continue
+      }
+      if (c === '(') depth++
+      else if (c === ')') {
+        depth--
+        if (depth === 0) {
+          closed = k
+          break
+        }
+      }
+    }
+    if (closed < 0) {
+      scanFrom = p + 1
+      continue
+    }
+    // ')' 后跳空白，必须紧跟 ';'。
+    let m = closed + 1
+    while (m < text.length && isWs(text[m])) m++
+    if (text[m] !== ';') {
+      scanFrom = p + 1
+      continue
+    }
+    // 向前吃掉接收者 `obj.`。
+    let start = p
+    while (start > 0 && isReceiverChar(text[start - 1])) start--
+    // 删除 [start, m]（含分号）：拷出 cursor..start，游标跳到分号后。
+    out += text.slice(cursor, start)
+    cursor = m + 1
+    scanFrom = m + 1
+  }
+  out += text.slice(cursor)
+  return out
+}
+
+/**
+ * 相机清场变换（字节版）：解码 → 删相机调用 → 重新编码 UTF-16 LE + BOM。
+ * 奇数长度 / 解码异常 → 原样返回（不进 plan），与 fx soundsEmpty 语义一致。
+ */
+export function stripCameraCallsBytes(bytes: Buffer): Buffer {
+  if (bytes.length % 2 !== 0) return bytes
+  let text: string
+  try {
+    text = decodeUtf16(bytes)
+  } catch {
+    return bytes
+  }
+  return encodeUtf16Bom(stripCameraCalls(text))
+}
+
+/**
+ * character.ot 主开关：写入 `\ton_initial_position_set = {CreateCameraZoomNode(5000.0, 5000.0, <倍率>);} `
+ * （行首一个 tab、行尾一个空格，与参考实现字节一致）。
+ *   - 存在含 CreateCameraZoomNode 的行 → 整行替换（保留原行尾）；
+ *   - 否则存在含 `team = 1` 的行 → 在其后插入该行；
+ *   - 两个锚点都没有 → 抛锚点错误。
+ * 倍率格式化 String(v)：1.1→'1.1'、1.25→'1.25'、1.5→'1.5'。
+ */
+export function applyCameraZoom(bytes: Buffer, multiplier: string): Buffer {
+  const text = decodeUtf16(bytes)
+  const line = `\ton_initial_position_set = {CreateCameraZoomNode(5000.0, 5000.0, ${multiplier});} `
+
+  const zoomIdx = text.indexOf('CreateCameraZoomNode')
+  if (zoomIdx >= 0) {
+    const b = lineBounds(text, zoomIdx)
+    // 整行替换：content 段（不含行尾）换成新行，保留原行尾及其后内容。
+    return encodeUtf16Bom(text.slice(0, b.start) + line + text.slice(b.contentEnd))
+  }
+  const teamIdx = text.indexOf('team = 1')
+  if (teamIdx >= 0) {
+    const b = lineBounds(text, teamIdx)
+    const eol = b.hasCR ? '\r\n' : '\n'
+    if (b.afterEnd >= text.length && !b.hasEol) {
+      // team 行是最后一行且无行尾：补行尾后追加。
+      return encodeUtf16Bom(text + eol + line)
+    }
+    // 在 team 行（含其行尾）之后插入新行 + 行尾。
+    return encodeUtf16Bom(text.slice(0, b.afterEnd) + line + eol + text.slice(b.afterEnd))
+  }
+  throw anchorError('视距')
+}
+
+/**
+ * 定位 pos 所在行的边界：
+ *   start      行首下标；
+ *   contentEnd 行内容结束（不含 '\r'/'\n'）；
+ *   afterEnd   行结束（含 '\n'）；无行尾时 = 文本长度；
+ *   hasCR      行尾是否 CRLF；hasEol 是否有行尾换行。
+ */
+function lineBounds(
+  text: string,
+  pos: number
+): { start: number; contentEnd: number; afterEnd: number; hasCR: boolean; hasEol: boolean } {
+  let start = text.lastIndexOf('\n', pos)
+  start = start < 0 ? 0 : start + 1
+  const nl = text.indexOf('\n', pos)
+  if (nl < 0) {
+    return { start, contentEnd: text.length, afterEnd: text.length, hasCR: false, hasEol: false }
+  }
+  const hasCR = nl > start && text[nl - 1] === '\r'
+  return { start, contentEnd: hasCR ? nl - 1 : nl, afterEnd: nl + 1, hasCR, hasEol: true }
+}

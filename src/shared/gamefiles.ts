@@ -41,9 +41,16 @@ export interface GamePatchStatus {
   opLog: GamePatchOpEntry[]
 }
 
-/** 汉化开关。 */
+/** 视距倍率（1 = 不打补丁；其余为 CreateCameraZoomNode 第三参缩放倍率）。 */
+export type ViewDistance = 1 | 1.1 | 1.25 | 1.5
+
+/**
+ * 「补丁工具」页选项集（域 key 仍为 'l10n'，语义已是"补丁工具页的选项集"）。
+ * 约束：本对象是 l10n 域的完整提交单元——汉化开关 + 三个 qol 补丁选项一起随 domain='l10n' 提交、
+ * 一次写回、还原时一并撤销。qol 三字段为可选，向后兼容旧持久化记录（缺省按关 / 1 倍处理）。
+ */
 export interface L10nOptions {
-  /** 简中化（繁→简全文本）。 */
+  /** 简中化（繁→简全文本）。当前暂时停用：UI 禁用、编辑态与提交值一律强制 false。 */
   simplified: boolean
   /** 标记 T1 词缀（行首青色 ●）。 */
   tierGold: boolean
@@ -51,6 +58,14 @@ export interface L10nOptions {
   tierGold2?: boolean
   /** 物价注入（通货 + 暗金）。 */
   priceInject: boolean
+  /** 应用语言工坊的用户手动校准。可选：旧持久化记录缺省视为关。 */
+  userText?: boolean
+  /** 小地图去迷雾（改 minimap_visibility_pixel.hlsl）。可选：缺省视为关。 */
+  minimapReveal?: boolean
+  /** 异界地图去迷雾（清空 worldmap_fogofwar.fxgraph 的 nodes/links）。可选：缺省视为关。 */
+  atlasReveal?: boolean
+  /** 视距倍率（改 character.ot + 清场全 metadata 相机脚本）。可选：缺省视为 1（不打补丁）。 */
+  viewDistance?: ViewDistance
 }
 
 /** 特效大类开关键（与 main/fx/categories.ts 的 FxCategory 同集合）。 */

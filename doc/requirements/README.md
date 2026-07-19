@@ -12,3 +12,4 @@
 | 2026-07-11 | PoE2 Tooltip 还原 | [调研与设计定稿](completed/20260711-poe-tooltip-fidelity.md) |
 | 2026-07-12 | 官网 UI 素材实验 | [实现记录](completed/20260712-poe2-ui-kit.md) |
 | 2026-07-12 | T1 词缀金色修复 | [需求](completed/20260712-t1-affix-gold/requirements.md) · [设计](completed/20260712-t1-affix-gold/design.md) · [任务](completed/20260712-t1-affix-gold/tasks.md) |
+| 2026-07-19 | 补丁工具：去雾与视距 | [需求设计](completed/20260719-patch-tools-defog-camera.md) |

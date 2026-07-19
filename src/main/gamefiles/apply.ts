@@ -75,6 +75,12 @@ export interface ApplyDeps {
     skillDims: Record<string, FxDim[]>,
     indexFile: string | null
   ): Promise<PatchPlan>
+  /**
+   * 生成补丁工具（qol：小地图/异界去雾、视距）plan。qol 属 l10n 域（toggles 即 eff.l10n，内含 qol 字段）。
+   * overlay 传入已合并的 l10n+fx plan：qol 相机清场 / character.ot 以 overlay 中同路径 .ot/.otc 的变换产物
+   * 为输入复合，配合调用方把 qol 放合并最后一位（qol 覆盖），避免 mergePlans 同路径互相丢弃。
+   */
+  buildQolPlan(toggles: L10nToggles, indexFile: string | null, overlay: PatchPlan): Promise<PatchPlan>
   /** 把合并后的 plan 写回游戏（sidecar.apply），返回成功替换数。 */
   writePlan(plan: PatchPlan): Promise<number>
   /** 首次应用时备份原始 index（复用首个干净基线）。plan 内路径与 bundle 名入 meta。 */
@@ -109,9 +115,19 @@ function planEntries(plan: PatchPlan): Replacement[] {
   return [...plan.replacements, ...(plan.additions ?? [])]
 }
 
-/** 汉化开关是否有任一启用。 */
+/** 汉化文本开关是否有任一启用（不含 qol 补丁）。 */
 function anyL10n(l10n: L10nToggles): boolean {
-  return l10n.simplified || l10n.tierGold || !!l10n.tierGold2 || l10n.priceInject
+  return l10n.simplified || l10n.tierGold || !!l10n.tierGold2 || l10n.priceInject || !!l10n.userText
+}
+
+/** qol 补丁（补丁工具页：小地图 / 异界去雾、视距）是否有任一启用。 */
+function anyQol(l10n: L10nToggles): boolean {
+  return !!l10n.minimapReveal || !!l10n.atlasReveal || (l10n.viewDistance != null && l10n.viewDistance !== 1)
+}
+
+/** l10n 域（汉化文本 + qol 补丁，同随 domain='l10n' 提交）是否有任一启用。 */
+function anyL10nDomain(l10n: L10nToggles): boolean {
+  return anyL10n(l10n) || anyQol(l10n)
 }
 
 /** 特效开关是否有任一启用（含定向技能）。 */
@@ -119,8 +135,17 @@ function anyFx(fx: FxCategory[], skillDirs: string[]): boolean {
   return fx.length > 0 || skillDirs.length > 0
 }
 
-/** 汉化全关默认值（domain==='l10n' 但未带 l10n 时的兜底）。 */
-const L10N_ALL_OFF: L10nToggles = { simplified: false, tierGold: false, tierGold2: false, priceInject: false }
+/** 汉化 + qol 全关默认值（domain==='l10n' 但未带 l10n 时的兜底）。 */
+const L10N_ALL_OFF: L10nToggles = {
+  simplified: false,
+  tierGold: false,
+  tierGold2: false,
+  priceInject: false,
+  userText: false,
+  minimapReveal: false,
+  atlasReveal: false,
+  viewDistance: 1
+}
 
 /**
  * 组合三域有效开关：请求 domain 侧取请求值，其余两域取「上次已应用」记录。
@@ -175,8 +200,14 @@ async function buildMergedPlan(eff: EffectiveOptions, deps: ApplyDeps): Promise<
         })()
       : Promise.resolve({ replacements: [] as Replacement[] })
   ])
+  const merged = mergePlans(l10nPlan, fxPlan)
 
-  return mergePlans(l10nPlan, fxPlan)
+  // qol（补丁工具页）属 l10n 域：在 l10n+fx 合并「之后」构建，以 merged 为 overlay 复合同路径 .ot/.otc，
+  // 再作为最后一位并入（qol 覆盖），保证同路径同时保留 fx 声音清空与 qol 相机改动（详见 qol/plan.ts）。
+  if (!anyQol(eff.l10n)) return merged
+  deps.onProgress({ stage: 'transform', done: 0, total: 1 })
+  const qolPlan = await deps.buildQolPlan(eff.l10n, indexFile, merged)
+  return mergePlans(merged, qolPlan)
 }
 
 /** 写回短窗口（秒级）：还原基线 → 备份 → 写回 → 戳基线。返回实际替换数。 */
@@ -219,8 +250,8 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
 
     // --- 组合有效开关：本域取请求值，其余两域沿用上次已应用状态 ---
     const eff = resolveEffective(req, deps.getAppliedOptions())
-    if (!anyL10n(eff.l10n) && !anyFx(eff.fx, eff.skillDirs)) {
-      // 三域全空：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
+    if (!anyL10nDomain(eff.l10n) && !anyFx(eff.fx, eff.skillDirs)) {
+      // 三域全空（含 qol）：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
       // 视为「某域开关全关再点应用=撤销该域」，其它域也空即等价整体还原 → 还原到官方原始 + 清记录。
       // clearApplied 已清空「上次实际应用」记录，无需再 persistApplied。
       if ((await deps.getBaselineIndexFile()) !== null) {
@@ -272,7 +303,8 @@ export async function restorePatches(deps: ApplyDeps, domain?: RestoreDomain): P
         domain === 'l10n'
           ? { l10n: L10N_ALL_OFF, fx: applied.fx, skillDirs: applied.skillDirs, skillDims: applied.skillDims }
           : { l10n: applied.l10n, fx: [], skillDirs: [], skillDims: {} }
-      if (anyL10n(eff.l10n) || anyFx(eff.fx, eff.skillDirs)) {
+      // 含 qol：还原 fx 域时若 l10n 侧仍有 qol（或汉化）在身，重建剩余 l10n 域并写回，保留其补丁。
+      if (anyL10nDomain(eff.l10n) || anyFx(eff.fx, eff.skillDirs)) {
         const merged = await buildMergedPlan(eff, deps)
         const entries = planEntries(merged)
         if (entries.length > 0) {

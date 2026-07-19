@@ -1,0 +1,81 @@
+/* 语言工坊：复用 modifier.css 的 coverage-strip / modifier-tabs / modifier-table 布局，
+   此处仅补充扫描统计条、来源徽标、空态与底栏的领域样式（遵守金色纪律，不引入饱和红绿蓝）。 */
+
+/* 统计条第一格放扫描按钮：按钮垂直居中占满该格。 */
+.lw-strip .lw-scan-cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+.lw-scan-cell .btn {
+  min-width: 96px;
+}
+
+/* 扫描失败提示条（暖橙 --warn，不用饱和红）。 */
+.lw-error {
+  border: 1px solid var(--gold-line);
+  border-radius: 3px;
+  background: rgba(192, 138, 62, 0.08);
+  color: var(--warn);
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+/* 来源筛选：seg-btn 一组，放在 tab 条右侧、文本过滤之前。 */
+.lw-source-filter {
+  display: flex;
+  gap: 4px;
+  margin-left: 12px;
+}
+
+/* 来源徽标：dat=名词（金色系）/ csd=描述（弱化）。 */
+.lw-source {
+  display: inline-block;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+}
+.lw-source-dat {
+  color: var(--gold);
+  border-color: var(--gold-line);
+  background: rgba(172, 149, 99, 0.06);
+}
+.lw-source-csd {
+  color: var(--faint);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* 空态：未扫描 / 未配置游戏目录，居中引导。 */
+.lw-empty {
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  padding: 40px 24px;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.lw-empty p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  max-width: 480px;
+}
+
+/* 底栏说明 + 去汉化页应用。 */
+.lw-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--border);
+  padding: 12px 4px 0;
+}
+.lw-foot span {
+  color: var(--muted);
+  font-size: 12px;
+}

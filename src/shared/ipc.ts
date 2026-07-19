@@ -25,6 +25,11 @@ export const IPC = {
   modOverridesList: 'mod:overrides-list',
   modOverrideSave: 'mod:override-save',
   modOverrideRemove: 'mod:override-remove',
+  l10nUserList: 'l10n:user-list',
+  l10nUserSave: 'l10n:user-save',
+  l10nUserRemove: 'l10n:user-remove',
+  l10nScan: 'l10n:scan',
+  l10nScanCached: 'l10n:scan-cached',
   patchesList: 'patches:list',
   patchesRefresh: 'patches:refresh',
   patchesTranslate: 'patches:translate',
@@ -92,6 +97,7 @@ import type { FavoriteEntry } from './favorites'
 import type { AtlasStrategy } from './atlas'
 import type { RegexPreset } from './regex-presets'
 import type { ModifierOverride } from './modifier'
+import type { L10nScanResponse, L10nScanResult, L10nUserOverride } from './l10n'
 import type { PatchEntry } from './patches'
 import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from './auth'
 import type { HistoryEntry } from './history'
@@ -146,6 +152,19 @@ export interface PotApi {
     listOverrides(): Promise<ModifierOverride[]>
     saveOverride(entry: ModifierOverride): Promise<void>
     removeOverride(statId: string, textEn: string): Promise<void>
+  }
+  /** 语言工坊：用户校准存储 + 扫描游戏内未汉化（回退英文）文本 */
+  l10n: {
+    /** 读取全部用户校准（en 唯一键） */
+    userList(): Promise<L10nUserOverride[]>
+    /** 保存单条用户校准（按 en upsert） */
+    userSave(entry: L10nUserOverride): Promise<void>
+    /** 按 en 删除用户校准 */
+    userRemove(en: string): Promise<void>
+    /** 扫描未翻译文本（提取六表 + 全量官方 csd，聚合去重后落缓存并返回）；无 gamePath 返回错误码 */
+    scan(): Promise<L10nScanResponse>
+    /** 直接读上次扫描缓存（无则 null，不触发扫描） */
+    scanCached(): Promise<L10nScanResult | null>
   }
   patches: {
     list(): Promise<PatchEntry[]>

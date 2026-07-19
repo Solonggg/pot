@@ -72,6 +72,11 @@ function makeDeps(over: Partial<ApplyDeps> = {}): {
       calls.push('fx')
       return { replacements: [rep('metadata/particles/x.pet')] } as PatchPlan
     }),
+    // qol（补丁工具页）默认全关：本套用例不触发 qol，故不进 calls 序列断言。
+    buildQolPlan: vi.fn(async () => {
+      calls.push('qol')
+      return { replacements: [] } as PatchPlan
+    }),
     writePlan: vi.fn(async (plan: PatchPlan) => {
       calls.push('write')
       return plan.replacements.length

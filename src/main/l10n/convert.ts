@@ -1,9 +1,12 @@
 /**
  * 繁→简文本转换：opencc-js tw2s + 术语覆盖（resources/terms.json 的 tw→cn 精确整串映射）
+ *   + 用户校准覆盖（语言工坊手动校准，en 原文 → 目标译文，整串命中优先级最高）
  *   + 结果缓存（userData/l10n-cache/<indexHash>/，命中不重转换）。
  *
- * 转换语义：先跑 opencc tw→cn（字级），再对整串做术语覆盖——即若原繁中串整体命中 terms
- * 的 tw 字段，则直接用其 cn（保证专有名词与官方译名一致，优先级高于 opencc 字级结果）。
+ * 转换语义（整串命中优先级从高到低）：
+ *   1. 用户校准 userMap（key=en 原文）：未翻译 cell / csd 英文残留内容即英文原文，整串命中直接用用户译文；
+ *   2. 术语 terms（key=tw 繁中）：整串命中官方译名（优先于 opencc 字级）；
+ *   3. opencc tw→cn 字级。
  * 颜色标记 / 变量占位（如 <rgb(..)>{..} / {0} / %1%）由字级转换天然透传（不含繁体字则不变）。
  *
  * author: wangjie
@@ -27,21 +30,28 @@ interface TermsFile {
 export class Converter {
   /** tw→cn 整串覆盖表（仅收录 tw!=cn 的条目；相等的无需覆盖）。 */
   private readonly overrides: Map<string, string>
+  /** 用户校准覆盖表（key=en 原文 → 目标译文）；语言工坊校准注入，优先级最高。 */
+  private readonly userMap: Map<string, string>
 
   constructor(
     /** opencc tw2s 字级转换函数。 */
     private readonly opencc: (s: string) => string,
-    terms: TermEntry[]
+    terms: TermEntry[],
+    /** 用户校准整串覆盖（key=en 原文，value=目标译文）；缺省视为无用户校准。 */
+    userMap?: Map<string, string>
   ) {
     this.overrides = new Map()
     for (const t of terms) {
       if (t.tw && t.cn && t.tw !== t.cn) this.overrides.set(t.tw, t.cn)
     }
+    this.userMap = userMap ?? new Map()
   }
 
-  /** 转换单串：整串术语覆盖优先，否则 opencc 字级。空串直接返回。 */
+  /** 转换单串：用户校准整串命中 → 术语整串覆盖 → opencc 字级。空串直接返回。 */
   convert(tw: string): string {
     if (!tw) return tw
+    const user = this.userMap.get(tw)
+    if (user !== undefined) return user
     const ov = this.overrides.get(tw)
     if (ov !== undefined) return ov
     return this.opencc(tw)

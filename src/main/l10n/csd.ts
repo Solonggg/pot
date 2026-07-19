@@ -27,12 +27,30 @@ const BOM = 0xfeff
 /** 待转换文本的转换函数签名（注入 opencc + 术语覆盖）。 */
 export type TextTransform = (tw: string) => string
 
-/** lang 段标识匹配：行内 `lang "<名称>"`。 */
-const LANG_RE = /^\s*lang\s+"([^"]*)"/
+/** lang 段标识匹配：行内 `lang "<名称>"`（导出供扫描器复用结构解析）。 */
+export const LANG_RE = /^\s*lang\s+"([^"]*)"/
 /** description 段开始（顶格）。 */
-const DESC_RE = /^description\b/
+export const DESC_RE = /^description\b/
 
-const TARGET_LANG = 'Traditional Chinese'
+/** 目标语言段名（繁中文本源）。 */
+export const TARGET_LANG = 'Traditional Chinese'
+
+/**
+ * 遍历一行内成对双引号，对每个引号内内容调用 visit（只读遍历）。
+ * 供 convertCsdText（转换）与扫描器（收集未翻译）共用，避免复制引号切分逻辑。
+ * 说明：PoE csd 字符串内未见转义引号 `\"`，故按行内成对双引号切分。
+ */
+export function forEachQuotedString(line: string, visit: (content: string) => void): void {
+  let i = 0
+  while (i < line.length) {
+    const q = line.indexOf('"', i)
+    if (q < 0) break
+    const end = line.indexOf('"', q + 1)
+    if (end < 0) break // 无配对引号：忽略剩余
+    visit(line.slice(q + 1, end))
+    i = end + 1
+  }
+}
 
 /**
  * 解析文本内容（已去 BOM 的纯字符串），对 Traditional Chinese 段内的引号字符串逐个转换。

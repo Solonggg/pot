@@ -34,6 +34,13 @@ const api: PotApi = {
     saveOverride: (entry) => ipcRenderer.invoke(IPC.modOverrideSave, entry),
     removeOverride: (statId: string, textEn: string) => ipcRenderer.invoke(IPC.modOverrideRemove, statId, textEn)
   },
+  l10n: {
+    userList: () => ipcRenderer.invoke(IPC.l10nUserList),
+    userSave: (entry) => ipcRenderer.invoke(IPC.l10nUserSave, entry),
+    userRemove: (en: string) => ipcRenderer.invoke(IPC.l10nUserRemove, en),
+    scan: () => ipcRenderer.invoke(IPC.l10nScan),
+    scanCached: () => ipcRenderer.invoke(IPC.l10nScanCached)
+  },
   patches: {
     list: () => ipcRenderer.invoke(IPC.patchesList),
     refresh: () => ipcRenderer.invoke(IPC.patchesRefresh),

@@ -184,6 +184,7 @@ describe('generatePlan 组合', () => {
       priceCache: priceCache(),
       opencc: fakeOpencc,
       terms: [],
+      userTerms: [],
       markGold: true,
       csdPaths: [CSD_PATH],
       ...overrides
@@ -259,6 +260,120 @@ describe('generatePlan 组合', () => {
     const modsRep = plan.replacements.find((r) => r.path === L10N_PATHS.modsTw)!
     const names = readColumn(parseDat(io.readFile(modsRep.srcFile)), MODS_NAME)
     expect(names[0]).toBe('魔镜之')
+  })
+})
+
+describe('generatePlan 用户校准（userText）', () => {
+  const CSD_USER = 'data/statdescriptions/stat_descriptions.csd'
+  // TChinese 段含英文残留 "Reduced Cooldown" + 已翻译 "已翻譯冷卻"。
+  const userCsd = (): Buffer =>
+    encodeCsd(
+      [
+        'description',
+        '\t1 stat_cd',
+        '\t1',
+        '\t\t# # "Cooldown Recovery"', // 英文默认段（非 TChinese，不参与转换）
+        '\tlang "Traditional Chinese"',
+        '\t1',
+        '\t\t# # "Reduced Cooldown"', // 繁中段英文残留 → 用户校准命中
+        '\t\t# # "已翻譯冷卻"', // 已翻译项 → 不动
+        ''
+      ].join('\r\n'),
+      true
+    )
+
+  /** 内存 IO：tw 表含英文残留（of the Bear / Iron Ring）+ 已翻译项，注入 userTerms。 */
+  function memIO(userTerms: PlanIO['userTerms']): PlanIO {
+    const files: Record<string, Buffer> = {
+      [L10N_PATHS.modsTw]: buildModsFixture([
+        { name: 'of the Bear', level: 1, domain: 1, gen: 1, families: [1] }, // 英文残留
+        { name: '獲得', level: 1, domain: 1, gen: 1, families: [1] } // 已翻译（含繁体）
+      ]),
+      [L10N_PATHS.baseTw]: buildDat(2, 40, [{ offset: 32, values: ['Iron Ring', '鐵戒指'] }]),
+      [L10N_PATHS.wordsTw]: buildDat(1, 56, [{ offset: 48, values: ['末日之箭'] }]),
+      [CSD_USER]: userCsd()
+    }
+    const disk = new Map<string, Buffer>()
+    return {
+      async extract(paths) {
+        const out: Record<string, string> = {}
+        for (const p of paths) {
+          const key = `mem://${p}`
+          if (files[p]) disk.set(key, files[p])
+          out[p] = key
+        }
+        return out
+      },
+      readFile: (f) => disk.get(f) ?? Buffer.alloc(0),
+      writeTemp: (name, data) => {
+        const key = `tmp://${name}`
+        disk.set(key, data)
+        return key
+      },
+      indexHash: 'testhash',
+      userDataDir: '/nonexistent',
+      priceCache: null,
+      opencc: fakeOpencc,
+      terms: [],
+      userTerms,
+      markGold: true,
+      csdPaths: [CSD_USER]
+    }
+  }
+
+  const userTerms = [
+    { en: 'of the Bear', tw: '熊之', cn: '熊之', source: 'dat' as const, updatedAt: '' },
+    { en: 'Iron Ring', tw: '鐵戒指X', cn: '铁戒指X', source: 'dat' as const, updatedAt: '' },
+    { en: 'Reduced Cooldown', tw: '減少冷卻', cn: '减少冷却', source: 'csd' as const, updatedAt: '' }
+  ]
+
+  it('仅 userText（simplified 关）：命中英文残留被替换为用户繁中，未命中文本不变', async () => {
+    const io = memIO(userTerms)
+    const plan = await generatePlan(
+      { simplified: false, tierGold: false, priceInject: false, userText: true },
+      io
+    )
+    const paths = plan.replacements.map((r) => r.path)
+    expect(paths).toContain(L10N_PATHS.modsTw)
+    expect(paths).toContain(L10N_PATHS.baseTw)
+    expect(paths).toContain(CSD_USER)
+    expect(paths).not.toContain(L10N_PATHS.wordsTw) // words 无命中 → 不改动
+
+    const mods = readColumn(parseDat(io.readFile(plan.replacements.find((r) => r.path === L10N_PATHS.modsTw)!.srcFile)), MODS_NAME)
+    expect(mods[0]).toBe('熊之') // 命中用户繁中
+    expect(mods[1]).toBe('獲得') // 未命中：恒等不变（不做繁转简）
+
+    const base = readColumn(parseDat(io.readFile(plan.replacements.find((r) => r.path === L10N_PATHS.baseTw)!.srcFile)), BASE_NAME)
+    expect(base[0]).toBe('鐵戒指X')
+    expect(base[1]).toBe('鐵戒指') // 未命中不变
+
+    const csdText = decodeCsd(io.readFile(plan.replacements.find((r) => r.path === CSD_USER)!.srcFile)).text
+    expect(csdText).toContain('減少冷卻')
+    expect(csdText).not.toContain('Reduced Cooldown')
+    expect(csdText).toContain('已翻譯冷卻') // 已翻译项不动
+  })
+
+  it('userText 关时用户校准不生效（英文残留保持原样，无 plan 改动）', async () => {
+    const io = memIO(userTerms)
+    const plan = await generatePlan(
+      { simplified: false, tierGold: false, priceInject: false, userText: false },
+      io
+    )
+    expect(plan.replacements).toHaveLength(0)
+  })
+
+  it('simplified + userText 同开：命中项用用户简中优先，未命中繁中走 opencc', async () => {
+    const io = memIO(userTerms)
+    const plan = await generatePlan(
+      { simplified: true, tierGold: false, priceInject: false, userText: true },
+      io
+    )
+    const mods = readColumn(parseDat(io.readFile(plan.replacements.find((r) => r.path === L10N_PATHS.modsTw)!.srcFile)), MODS_NAME)
+    expect(mods[0]).toBe('熊之') // 用户简中优先（Iron/Bear 英文残留经 userMap cn）
+    expect(mods[1]).toBe('获得') // 未命中：opencc 繁转简（獲→获）
+
+    const csdText = decodeCsd(io.readFile(plan.replacements.find((r) => r.path === CSD_USER)!.srcFile)).text
+    expect(csdText).toContain('减少冷却') // 用户简中
   })
 })
 

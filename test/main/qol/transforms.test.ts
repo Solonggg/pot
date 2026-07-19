@@ -1,0 +1,222 @@
+/**
+ * 补丁工具（qol）变换器单测：小地图去雾 / 异界去雾（数组清空）/ 视距（character.ot 双锚点 + 相机清场）。
+ * 覆盖正常变换、幂等重放、锚点失配报错、相机语句删除边界、UTF-16 往返（BOM/CRLF 保留）。
+ * author: wangjie
+ */
+import { describe, it, expect } from 'vitest'
+import {
+  minimapDefog,
+  atlasDefog,
+  clearJsonArray,
+  applyCameraZoom,
+  stripCameraCalls,
+  stripCameraCallsBytes,
+  bufferHasCameraFunc,
+  CAMERA_FUNCS
+} from '@main/qol/transforms'
+import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
+
+// ============ A. 小地图去迷雾（UTF-8 无 BOM，CRLF） ============
+
+const HLSL = [
+  'float4 main() {',
+  '\tres_color = float4(1.0f, 0.0f, 0.0f, 1.0f);',
+  '\treturn res_color;',
+  '}'
+].join('\r\n')
+
+describe('minimapDefog', () => {
+  it('在锚点行后插入保底可见行，保留 CRLF', () => {
+    const out = minimapDefog(Buffer.from(HLSL, 'utf8')).toString('utf8')
+    expect(out).toBe(
+      [
+        'float4 main() {',
+        '\tres_color = float4(1.0f, 0.0f, 0.0f, 1.0f);',
+        '\tres_color = max(res_color, 0.18f);',
+        '\treturn res_color;',
+        '}'
+      ].join('\r\n')
+    )
+    // 无 BOM（首字节不是 EF BB BF / FF FE）。
+    const b = minimapDefog(Buffer.from(HLSL, 'utf8'))
+    expect(b[0]).toBe('f'.charCodeAt(0))
+  })
+
+  it('幂等：已含插入标记则原样返回', () => {
+    const once = minimapDefog(Buffer.from(HLSL, 'utf8'))
+    const twice = minimapDefog(once)
+    expect(Buffer.compare(once, twice)).toBe(0)
+  })
+
+  it('锚点行找不到 → 抛带功能名的锚点错误', () => {
+    expect(() => minimapDefog(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图去迷雾')
+  })
+})
+
+// ============ B. 异界去雾（数组清空，UTF-16 LE + BOM） ============
+
+describe('clearJsonArray', () => {
+  it('清空含嵌套方括号的数组（尾随逗号一并替换）', () => {
+    const text = '{"nodes":[{"id":1,"a":[2,3]},{"id":2}],"links":[[1,2]]}'
+    expect(clearJsonArray(text, 'nodes', 'x')).toBe('{"nodes": [],"links":[[1,2]]}')
+  })
+
+  it('属性在末尾无尾逗号：兜底替换为 []（比 tiny 更健壮）', () => {
+    const text = '{"a":1,"nodes":[{"x":1},{"y":2}]}'
+    expect(clearJsonArray(text, 'nodes', 'x')).toBe('{"a":1,"nodes": []}')
+  })
+
+  it('非 ASCII 前缀不错位（按字符而非字节定位）', () => {
+    const text = '{"名字":"值 [占位]","nodes":[9,8,7],"links":[]}'
+    expect(clearJsonArray(text, 'nodes', 'x')).toBe('{"名字":"值 [占位]","nodes": [],"links":[]}')
+  })
+
+  it('方括号出现在字符串内不误配深度', () => {
+    const text = '{"nodes":["a]b","c["],"z":1}'
+    expect(clearJsonArray(text, 'nodes', 'x')).toBe('{"nodes": [],"z":1}')
+  })
+
+  it('幂等：已是 [] 时结果不变', () => {
+    const text = '{"nodes": [],"links":[]}'
+    expect(clearJsonArray(text, 'nodes', 'x')).toBe(text)
+  })
+
+  it('key 找不到 → 抛锚点错误', () => {
+    expect(() => clearJsonArray('{"x":1}', 'nodes', '异界地图去迷雾')).toThrow('异界地图去迷雾')
+  })
+})
+
+describe('atlasDefog（UTF-16 LE + BOM 往返）', () => {
+  it('nodes 与 links 均清空，BOM 保留', () => {
+    const src = '{"nodes":[{"id":1}],"links":[[1,2]],"meta":"x"}'
+    const bytes = encodeUtf16Bom(src)
+    const out = atlasDefog(bytes)
+    // BOM 保留（FF FE）。
+    expect(out[0]).toBe(0xff)
+    expect(out[1]).toBe(0xfe)
+    expect(decodeUtf16(out)).toBe('{"nodes": [],"links": [],"meta":"x"}')
+  })
+
+  it('幂等重放', () => {
+    const bytes = encodeUtf16Bom('{"nodes":[1],"links":[2]}')
+    const once = atlasDefog(bytes)
+    const twice = atlasDefog(once)
+    expect(Buffer.compare(once, twice)).toBe(0)
+  })
+
+  it('nodes 缺失 → 抛锚点错误', () => {
+    expect(() => atlasDefog(encodeUtf16Bom('{"links":[]}'))).toThrow('异界地图去迷雾')
+  })
+})
+
+// ============ C. 视距 ============
+
+describe('applyCameraZoom（character.ot 双锚点）', () => {
+  const ZOOM_LINE = '\ton_initial_position_set = {CreateCameraZoomNode(5000.0, 5000.0, 1.5);} '
+
+  it('存在 team = 1 行 → 在其后插入缩放行（保留 CRLF）', () => {
+    const src = ['Character {', '\tteam = 1', '\thp = 100', '}'].join('\r\n')
+    const out = decodeUtf16(applyCameraZoom(encodeUtf16Bom(src), '1.5'))
+    expect(out).toBe(['Character {', '\tteam = 1', ZOOM_LINE, '\thp = 100', '}'].join('\r\n'))
+  })
+
+  it('存在 CreateCameraZoomNode 行 → 整行替换（保留其余）', () => {
+    const src = ['A {', '\ton_initial_position_set = {CreateCameraZoomNode(1.0, 1.0, 2.4);}', '\tx = 1', '}'].join(
+      '\r\n'
+    )
+    const out = decodeUtf16(applyCameraZoom(encodeUtf16Bom(src), '1.25'))
+    expect(out).toBe(
+      ['A {', '\ton_initial_position_set = {CreateCameraZoomNode(5000.0, 5000.0, 1.25);} ', '\tx = 1', '}'].join(
+        '\r\n'
+      )
+    )
+  })
+
+  it('倍率格式化：1.1 / 1.25 / 1.5', () => {
+    const src = 'team = 1'
+    for (const m of ['1.1', '1.25', '1.5']) {
+      const out = decodeUtf16(applyCameraZoom(encodeUtf16Bom(src), m))
+      expect(out).toContain(`CreateCameraZoomNode(5000.0, 5000.0, ${m});`)
+    }
+  })
+
+  it('两个锚点都没有 → 抛锚点错误', () => {
+    expect(() => applyCameraZoom(encodeUtf16Bom('Character { hp = 1 }'), '1.5')).toThrow('视距')
+  })
+})
+
+describe('stripCameraCalls（相机语句删除边界）', () => {
+  it('删除整条 obj.Func(...); 含接收者，保留其余', () => {
+    expect(stripCameraCalls('a.FaceCamera(); keep; b.FaceCamera();')).toBe(' keep; ')
+  })
+
+  it('嵌套括号正确配对', () => {
+    expect(stripCameraCalls('x.CreateCameraPanNode(foo(1,2),3); y')).toBe(' y')
+  })
+
+  it('一行多调用全部删除', () => {
+    expect(stripCameraCalls('SetCustomCameraSpeed(2);RemoveCustomCameraSpeed();')).toBe('')
+  })
+
+  it('多级接收者 obj.sub.Func() 一并吃掉接收者', () => {
+    expect(stripCameraCalls('obj.sub.FaceCamera();rest')).toBe('rest')
+  })
+
+  it('无分号不删（作为表达式使用）', () => {
+    const src = 'if (FaceCamera()) { doThing(); }'
+    expect(stripCameraCalls(src)).toBe(src)
+  })
+
+  it('前缀撞名：ClearCameraPanNodes 完整删除、ClearCameraPanNode 也各自删除', () => {
+    expect(stripCameraCalls('p.ClearCameraPanNodes(1);')).toBe('')
+    expect(stripCameraCalls('p.ClearCameraPanNode(1);')).toBe('')
+  })
+
+  it('仅子串命中（非调用）不删', () => {
+    const src = 'myFaceCameraHelper = 1; // FaceCamera note'
+    expect(stripCameraCalls(src)).toBe(src)
+  })
+
+  it('9 个函数名齐备', () => {
+    expect(CAMERA_FUNCS).toHaveLength(9)
+  })
+})
+
+describe('stripCameraCallsBytes（UTF-16 往返 + 幂等 + 容错）', () => {
+  it('UTF-16 LE + BOM 往返删除相机调用，BOM 保留', () => {
+    const src = 'A {\r\n\ton_start = {a.FaceCamera();}\r\n}'
+    const out = stripCameraCallsBytes(encodeUtf16Bom(src))
+    expect(out[0]).toBe(0xff)
+    expect(out[1]).toBe(0xfe)
+    expect(decodeUtf16(out)).toBe('A {\r\n\ton_start = {}\r\n}')
+  })
+
+  it('幂等重放', () => {
+    const src = encodeUtf16Bom('x.FaceCamera(); y')
+    const once = stripCameraCallsBytes(src)
+    const twice = stripCameraCallsBytes(once)
+    expect(Buffer.compare(once, twice)).toBe(0)
+  })
+
+  it('奇数字节长度 → 原样返回（容错）', () => {
+    const odd = Buffer.from([0xff, 0xfe, 0x41])
+    expect(Buffer.compare(stripCameraCallsBytes(odd), odd)).toBe(0)
+  })
+})
+
+describe('bufferHasCameraFunc（UTF-16LE 粗筛）', () => {
+  it('含相机函数名 → true', () => {
+    expect(bufferHasCameraFunc(encodeUtf16Bom('foo bar FaceCamera baz'))).toBe(true)
+  })
+  it('不含 → false', () => {
+    expect(bufferHasCameraFunc(encodeUtf16Bom('plain text no camera'))).toBe(false)
+  })
+})
+
+describe('UTF-16 编解码往返（BOM / CRLF 保留）', () => {
+  it('encode(decode(x)) 保留 BOM 与 CRLF', () => {
+    const bytes = encodeUtf16Bom('line1\r\nline2\r\n')
+    const round = encodeUtf16Bom(decodeUtf16(bytes))
+    expect(Buffer.compare(bytes, round)).toBe(0)
+  })
+})

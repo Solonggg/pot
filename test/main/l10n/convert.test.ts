@@ -32,6 +32,41 @@ describe('Converter', () => {
   })
 })
 
+describe('Converter 用户校准层', () => {
+  it('userMap 整串命中优先于 terms 与 opencc', () => {
+    // 同一 key '冰緩' 三层都可命中：用户层最高。
+    const c = new Converter(
+      fakeOpencc,
+      [{ en: 'X', tw: '冰緩', cn: '术语缓' }],
+      new Map([['冰緩', '用户缓']])
+    )
+    expect(c.convert('冰緩')).toBe('用户缓')
+  })
+
+  it('恒等模式只应用 userMap（en→tw 整串命中，未命中原样返回）', () => {
+    // 未开简中化时 generatePlan 用恒等函数 + 空术语 + userMap；模拟该场景。
+    const c = new Converter((s) => s, [], new Map([['Increased Attack Speed', '提高攻擊速度']]))
+    expect(c.convert('Increased Attack Speed')).toBe('提高攻擊速度') // 命中
+    expect(c.convert('Unmatched English')).toBe('Unmatched English') // 未命中 → 恒等原样
+  })
+
+  it('userMap 未命中时回落 terms / opencc', () => {
+    const c = new Converter(
+      fakeOpencc,
+      [{ en: 'Y', tw: '知識', cn: '知识' }],
+      new Map([['其他', '别的']])
+    )
+    expect(c.convert('知識')).toBe('知识') // 术语命中
+    expect(c.convert('冰緩')).toBe('冰缓') // opencc 字级
+  })
+
+  it('缺省无 userMap（第三参不传）行为不变', () => {
+    const c = new Converter(fakeOpencc, [{ en: 'Z', tw: '知識', cn: '知识' }])
+    expect(c.convert('知識')).toBe('知识')
+    expect(c.convert('冰緩')).toBe('冰缓')
+  })
+})
+
 describe('convertWithCache', () => {
   let dir: string
   beforeEach(() => {

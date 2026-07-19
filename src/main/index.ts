@@ -6,6 +6,7 @@ import { registerFavoritesIpc } from './favorites'
 import { registerAtlasIpc } from './atlas'
 import { registerRegexPresetsIpc } from './regex-presets'
 import { registerModifierIpc } from './modifier'
+import { registerL10nUserIpc } from './l10n/user-overrides'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
 import { registerSettingsIpc } from './settings'
@@ -99,6 +100,7 @@ app.whenReady().then(() => {
   registerAtlasIpc()
   registerRegexPresetsIpc()
   registerModifierIpc()
+  registerL10nUserIpc()
   registerPatchesIpc()
   registerPricesIpc()
   // 保存设置后重新调度物价同步与速取热键：改设置即生效（无需重启）

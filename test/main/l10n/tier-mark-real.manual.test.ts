@@ -75,6 +75,7 @@ describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
       priceCache: null,
       opencc: (s) => s,
       terms: [],
+      userTerms: [],
       markGold: true,
       csdPaths: CSD_PATHS,
       routeTiersByBase: true,

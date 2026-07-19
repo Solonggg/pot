@@ -1,5 +1,5 @@
 /**
- * 汉化 PatchPlan 生成：三开关（简中化 / T1 金色 / 物价注入）→ PatchPlan。
+ * 汉化 PatchPlan 生成：四开关（简中化 / T1 金色 / 物价注入 / 用户校准）→ PatchPlan。
  *
  * 流程（纯变换部分与 IO 分离，便于测试）：
  *   1. 提取（sidecar，外部完成）：英文 + 繁中 mods/baseitemtypes.datc64、繁中 csd。
@@ -8,11 +8,14 @@
  *      - T1 金色：从英文 mods + stats 推导 T1 stat 区间 → 注入繁中 CSD 数值条件金色规则。
  *      - 物价注入：物品英文名→价格后缀；通货命中 baseitemtypes.Name、
  *        暗金命中 words.Text（暗金显示名表），各自追加后缀。
+ *      - 用户校准（userText）：语言工坊手动校准（en 原文 → 译文）经 Converter userMap 整串命中。
+ *        datc64 未翻译 cell 内容即英文原文、csd 繁中段英文残留同理，故 userMap 按整串自然命中，
+ *        无需单独的英文匹配逻辑。简中化开时用用户简中(cn)；仅用户校准（未开简中化）时用户繁中(tw)。
  *   3. 写临时文件（改写后的 datc64 / csd）。
  *   4. 汇总 replacements（index 内路径 → 临时文件），组成 PatchPlan。
  *
- * 三开关任意组合可用：金色 / 物价可独立于简中化。
- * 若三开关全关或均无实际改动，返回空 replacements 的 plan（调用方据此不写回）。
+ * 四开关任意组合可用：金色 / 物价 / 用户校准可独立于简中化。
+ * 若四开关全关或均无实际改动，返回空 replacements 的 plan（调用方据此不写回）。
  *
  * 本文件聚焦“对已加载的表做变换 → 产出替换后的 buffer”这一纯逻辑（buildTableEdits / applyPlan）。
  * 完整落盘编排（extract→写临时→组 plan）为 generatePlan，接受注入的 IO 以便测试。
@@ -20,6 +23,7 @@
  * author: wangjie
  */
 import type { PricesCache } from '@shared/prices'
+import type { L10nUserOverride } from '@shared/l10n'
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { CellEdit, DatTable, StringColumn } from './datc64'
 import { parseDat, readColumn, rewriteCells } from './datc64'
@@ -50,6 +54,16 @@ export interface L10nToggles {
   tierGold2?: boolean
   /** 物价注入（通货 + 暗金，凡有实时物价的物品名后追加价格）。 */
   priceInject: boolean
+  /** 应用语言工坊的用户手动校准。可选：缺省视为关（兼容旧持久化与既有调用点）。 */
+  userText?: boolean
+  /**
+   * 以下三项为「补丁工具」页 qol 补丁选项，随 l10n 域一起提交（详见 shared/gamefiles.ts L10nOptions）。
+   * generatePlan 只消费汉化字段、忽略这三项；qol 变换由 main/qol 独立生成后并入同一 bundle。
+   * 声明于此仅为让 l10n 域的有效开关对象（EffectiveOptions.l10n）能携带并透传 qol 值。
+   */
+  minimapReveal?: boolean
+  atlasReveal?: boolean
+  viewDistance?: import('@shared/gamefiles').ViewDistance
 }
 
 /** index 内固定路径（小写正斜杠）。 */
@@ -66,6 +80,11 @@ export const L10N_PATHS = {
   wordsEn: 'data/balance/words.datc64',
   wordsTw: 'data/balance/traditional chinese/words.datc64'
 } as const
+
+/** 名词类三表的显示名列定义（真实数据探针校准；导出供扫描器复用）。 */
+export const nameColMods: StringColumn = { name: 'Name', offset: 98 }
+export const nameColBase: StringColumn = { name: 'Name', offset: 32, localized: true }
+export const nameColWords: StringColumn = { name: 'Text', offset: 48, localized: true }
 
 /**
  * 计算 Mods 繁中表的替换单元格集合。
@@ -84,7 +103,8 @@ export function buildModsEdits(
   for (let row = 0; row < twMods.rowCount; row++) {
     const orig = twNames[row]
     if (!orig) continue
-    let val = toggles.simplified && conv ? conv.convert(orig) : orig
+    // 简中化或用户校准开启时才走转换器（转换器内部按整串命中用户校准/术语，否则字级 tw2s）。
+    const val = (toggles.simplified || toggles.userText) && conv ? conv.convert(orig) : orig
     if (val !== orig) edits.push({ row, col: nameCol, newValue: val })
   }
   return edits
@@ -109,7 +129,8 @@ export function buildNameEdits(
   for (let row = 0; row < twTable.rowCount; row++) {
     const orig = twNames[row]
     if (!orig) continue
-    let val = toggles.simplified && conv ? conv.convert(orig) : orig
+    // 简中化或用户校准开启时才走转换器；物价后缀不受转换开关影响，独立追加。
+    let val = (toggles.simplified || toggles.userText) && conv ? conv.convert(orig) : orig
     if (toggles.priceInject) {
       const suffix = priceMap.get(enNames[row])
       if (suffix) val = `${val} ${suffix}`
@@ -119,9 +140,19 @@ export function buildNameEdits(
   return edits
 }
 
-/** csd 转换：仅在简中化开启时对繁中段做 tw2s。 */
+/** csd 转换：对繁中段做 conv.convert（简中化 tw2s 或用户校准整串命中）。 */
 export function buildCsdTransform(conv: Converter): TextTransform {
   return (tw) => conv.convert(tw)
+}
+
+/** 用户校准 en→目标译文映射（field='cn' 取简中，'tw' 取繁中）；空译文条目跳过。 */
+function userMap(list: L10nUserOverride[], field: 'cn' | 'tw'): Map<string, string> {
+  const m = new Map<string, string>()
+  for (const o of list) {
+    const val = field === 'cn' ? o.cn : o.tw
+    if (o.en && val) m.set(o.en, val)
+  }
+  return m
 }
 
 /** IO 抽象：提取到磁盘 + 读文件 + 写临时文件（注入以便测试与解耦 sidecar/electron）。 */
@@ -141,6 +172,8 @@ export interface PlanIO {
   /** opencc tw2s 转换函数 + 术语表（构造 Converter）。 */
   opencc: (s: string) => string
   terms: { en: string; tw: string; cn: string }[]
+  /** 语言工坊用户校准（en 原文 → 译文），userText 开启时注入 Converter userMap。 */
+  userTerms: L10nUserOverride[]
   /** 金色是否用 rgb 语法（P1 结论）。 */
   markGold: boolean
   /** csd 待处理路径清单（简中化时全量繁中 csd）。 */
@@ -159,17 +192,23 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   const planAdditions: Replacement[] = []
   // T1/T2 标记共用推导与注入管线，任一开即需 mods/stats/csd。
   const markTiers = toggles.tierGold || !!toggles.tierGold2
-  if (!toggles.simplified && !markTiers && !toggles.priceInject) {
+  if (!toggles.simplified && !markTiers && !toggles.priceInject && !toggles.userText) {
     return { replacements }
   }
 
-  const conv = new Converter(io.opencc, io.terms)
+  // 用户校准映射：仅 userText 开且有校准条目时生效。简中化用简中(cn)；仅用户校准（未开简中化）用繁中(tw)。
+  const userTerms = io.userTerms ?? []
+  const useUser = !!toggles.userText && userTerms.length > 0
+  const conv = toggles.simplified
+    ? new Converter(io.opencc, io.terms, useUser ? userMap(userTerms, 'cn') : undefined)
+    : // 恒等函数：不做繁转简、不叠术语，只应用用户校准（en→tw 整串命中）。
+      new Converter((s) => s, [], useUser ? userMap(userTerms, 'tw') : new Map())
   const routeTiersByBase = markTiers && !!io.routeTiersByBase
 
   // 需要提取的表：繁中 mods 恒需；英文 mods 仅 T1/T2 标记；
-  // base/words 繁中在简中化或物价时需要；英文侧仅 priceInject（按英文名匹配）。
+  // base/words 繁中在简中化 / 物价 / 用户校准时需要；英文侧仅 priceInject（按英文名匹配）。
   const needEnMods = markTiers
-  const needBase = toggles.simplified || toggles.priceInject
+  const needBase = toggles.simplified || toggles.priceInject || toggles.userText
   const needEnBase = toggles.priceInject
 
   const paths: string[] = [L10N_PATHS.modsTw]
@@ -185,13 +224,9 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     )
     if (routeTiersByBase) paths.push(L10N_PATHS.baseTw, L10N_PATHS.tagsEn, ...(io.itPaths ?? []))
   }
-  if (toggles.simplified || markTiers) paths.push(...io.csdPaths)
+  if (toggles.simplified || markTiers || toggles.userText) paths.push(...io.csdPaths)
 
   const extracted = await io.extract([...new Set(paths)])
-
-  const nameColMods: StringColumn = { name: 'Name', offset: 98 }
-  const nameColBase: StringColumn = { name: 'Name', offset: 32, localized: true }
-  const nameColWords: StringColumn = { name: 'Text', offset: 48, localized: true }
 
   // ---- Mods ----
   const twMods = parseDat(io.readFile(extracted[L10N_PATHS.modsTw]))
@@ -209,7 +244,7 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     twMods,
     nameColMods,
     toggles,
-    toggles.simplified ? conv : null
+    toggles.simplified || toggles.userText ? conv : null
   )
   if (modsEdits.length > 0) {
     const out = rewriteCells(twMods, modsEdits)
@@ -253,7 +288,7 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
         enNames,
         t.col,
         toggles,
-        toggles.simplified ? conv : null,
+        toggles.simplified || toggles.userText ? conv : null,
         priceMap
       )
       if (edits.length > 0) {
@@ -297,7 +332,7 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     const advancedDecoded = decodeCsd(advancedOrig)
     // 基础 CSD 预解析一次，全部路由复用（每路由两份覆盖，旧全文扫描 ≈ 60s → 秒级）。
     const basePrepared = prepareTierCsd(baseDecoded.text)
-    const transform = toggles.simplified ? buildCsdTransform(conv) : null
+    const transform = toggles.simplified || toggles.userText ? buildCsdTransform(conv) : null
 
     for (const route of routes) {
       const normalPath = routeCsdPath(route.id, false)
@@ -372,9 +407,9 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
     rewriteInheritance(L10N_PATHS.baseTw, 'baseitemtypes.tier.tw.datc64')
   }
 
-  // ---- 原 CSD（简中化；无路由的旧合成测试才做全局 T1/T2 注入）----
-  if (toggles.simplified || markTiers) {
-    const transform = toggles.simplified ? buildCsdTransform(conv) : null
+  // ---- 原 CSD（简中化 / 用户校准；无路由的旧合成测试才做全局 T1/T2 注入）----
+  if (toggles.simplified || markTiers || toggles.userText) {
+    const transform = toggles.simplified || toggles.userText ? buildCsdTransform(conv) : null
     for (const p of io.csdPaths) {
       const src = extracted[p]
       if (!src) continue

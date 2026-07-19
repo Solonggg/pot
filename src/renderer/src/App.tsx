@@ -7,6 +7,7 @@ import { ModifierWorkbenchView } from './views/ModifierWorkbenchView'
 import { PatchesView } from './views/PatchesView'
 import { PricesView } from './views/PricesView'
 import { L10nView } from './views/L10nView'
+import { LangWorkshopView } from './views/LangWorkshopView'
 import { FxView } from './views/FxView'
 import { SettingsView } from './views/SettingsView'
 import { RegexToolView } from './views/RegexToolView'
@@ -37,6 +38,7 @@ import './styles/mods.css'
 import './styles/atlas.css'
 import './styles/craftsim.css'
 import './styles/gamefiles.css'
+import './styles/langworkshop.css'
 import './components/poe-tooltip/poe-tooltip.css'
 
 /** 视图标题移至 i18n：view.<key>.title（侧栏导航用）；副标题与视图头已于 2026-07-05 移除 */
@@ -47,7 +49,7 @@ const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   { group: 'trade', views: ['market', 'modifier', 'prices', 'history', 'favorites'] },
   // 终局：模拟做装 / 异界策略 / 正则工具
   { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
-  { group: 'tools', views: ['l10n', 'fx'] },
+  { group: 'tools', views: ['l10n', 'langworkshop', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
   { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
 ]
@@ -133,6 +135,12 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
   l10n: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M4 5h7M7.5 3v2c0 4-1.8 7.5-4.5 9.5M5.5 9c1.4 2.6 3.8 4.6 6.5 5.5M13 19l4-9 4 9m-7-2.5h6" />
+    </svg>
+  ),
+  langworkshop: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M12 20h9" />
+      <path d="M16.4 3.6a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
     </svg>
   ),
   fx: (
@@ -290,6 +298,7 @@ export default function App(): JSX.Element {
           )}
           {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'l10n' && <L10nView settings={s.settings} onSaveSettings={s.saveSettings} />}
+          {view === 'langworkshop' && <LangWorkshopView />}
           {view === 'fx' && <FxView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'modifier' && <ModifierWorkbenchView overrides={s.overrides} onSave={s.saveOverride} onRemove={s.removeOverride} />}
         </section>

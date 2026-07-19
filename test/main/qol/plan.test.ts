@@ -1,0 +1,153 @@
+/**
+ * qol PatchPlan 生成单测（注入假 IO，不触真实 sidecar）：
+ *   - 开关组合 → 哪些文件进 plan；
+ *   - 视距清场只选含相机调用的 .ot（粗筛跳过无相机文件）；
+ *   - 与 fx 的路径冲突审计：小地图/异界目标与 fx 大类选择器不相交（断言证明）；
+ *     .ot/.otc 与 fx 声音大类可能重叠（断言证明前提），故 character.ot / 清场以 overlay(fx产物)
+ *     为输入复合，qol 输出同时保留 fx 声音清空与相机改动。
+ * author: wangjie
+ */
+import { describe, it, expect } from 'vitest'
+import { buildQolPlan, QOL_PATHS, type QolPlanIO } from '@main/qol/plan'
+import type { PatchPlan } from '@main/gamefiles/types'
+import { encodeUtf16Bom, decodeUtf16 } from '@main/fx/transforms'
+import { CATEGORY_RULES } from '@main/fx/categories'
+
+/** 假 IO：index 为 { path → 基线字节 }；store 记录所有 srcFile（提取/临时/overlay）。 */
+function fakeIo(index: Record<string, Buffer>): { io: QolPlanIO; store: Map<string, Buffer> } {
+  const store = new Map<string, Buffer>()
+  let n = 0
+  const io: QolPlanIO = {
+    list: async (filters) => Object.keys(index).filter((p) => filters.some((f) => p.startsWith(f))),
+    extract: async (paths) => {
+      const out: Record<string, string> = {}
+      for (const p of paths) {
+        if (index[p] !== undefined) {
+          const key = `ex:${p}`
+          store.set(key, index[p])
+          out[p] = key
+        }
+      }
+      return out
+    },
+    readFile: (f) => {
+      const b = store.get(f)
+      if (!b) throw new Error('unknown srcFile ' + f)
+      return b
+    },
+    writeTemp: (name, data) => {
+      const key = `tmp:${n++}:${name}`
+      store.set(key, data)
+      return key
+    }
+  }
+  return { io, store }
+}
+
+const HLSL = ['float4 main() {', '\tres_color = float4(1.0f, 0.0f, 0.0f, 1.0f);', '}'].join('\r\n')
+const CHAR_OT = ['Character {', '\tteam = 1', '}'].join('\r\n')
+
+/** 取 plan 中某 path 的输出字节（经 store 反查 srcFile）。 */
+function outOf(plan: PatchPlan, store: Map<string, Buffer>, path: string): Buffer | undefined {
+  const r = plan.replacements.find((x) => x.path === path)
+  return r ? store.get(r.srcFile) : undefined
+}
+const paths = (plan: PatchPlan): string[] => plan.replacements.map((r) => r.path).sort()
+
+describe('buildQolPlan 开关组合', () => {
+  it('仅小地图：只有 minimap.hlsl 进 plan', async () => {
+    const { io, store } = fakeIo({ [QOL_PATHS.minimap]: Buffer.from(HLSL, 'utf8') })
+    const plan = await buildQolPlan({ minimapReveal: true, atlasReveal: false, viewDistance: 1 }, io)
+    expect(paths(plan)).toEqual([QOL_PATHS.minimap])
+    expect(outOf(plan, store, QOL_PATHS.minimap)!.toString('utf8')).toContain(
+      'res_color = max(res_color, 0.18f);'
+    )
+  })
+
+  it('仅异界：只有 fxgraph 进 plan', async () => {
+    const { io } = fakeIo({ [QOL_PATHS.atlas]: encodeUtf16Bom('{"nodes":[1],"links":[2]}') })
+    const plan = await buildQolPlan({ minimapReveal: false, atlasReveal: true, viewDistance: 1 }, io)
+    expect(paths(plan)).toEqual([QOL_PATHS.atlas])
+  })
+
+  it('视距=1：不打视距补丁（无 character.ot、无清场）', async () => {
+    const { io } = fakeIo({
+      [QOL_PATHS.character]: encodeUtf16Bom(CHAR_OT),
+      'metadata/monsters/a.ot': encodeUtf16Bom('x.FaceCamera();')
+    })
+    const plan = await buildQolPlan({ minimapReveal: false, atlasReveal: false, viewDistance: 1 }, io)
+    expect(plan.replacements).toHaveLength(0)
+  })
+
+  it('视距=1.5：character.ot 主开关 + 只清含相机调用的 .ot（粗筛跳过无相机文件）', async () => {
+    const { io, store } = fakeIo({
+      [QOL_PATHS.character]: encodeUtf16Bom(CHAR_OT),
+      'metadata/monsters/a.ot': encodeUtf16Bom('doStuff();\r\nx.FaceCamera();\r\n'),
+      'metadata/monsters/b.ot': encodeUtf16Bom('doStuff();\r\nnoCamHere();\r\n'),
+      'metadata/other/c.txt': encodeUtf16Bom('FaceCamera();') // 非 .ot/.otc 不进清场
+    })
+    const plan = await buildQolPlan({ minimapReveal: false, atlasReveal: false, viewDistance: 1.5 }, io)
+    expect(paths(plan)).toEqual([QOL_PATHS.character, 'metadata/monsters/a.ot'])
+    // character.ot 写入缩放行。
+    expect(decodeUtf16(outOf(plan, store, QOL_PATHS.character)!)).toContain(
+      'CreateCameraZoomNode(5000.0, 5000.0, 1.5);'
+    )
+    // a.ot 相机调用被删。
+    expect(decodeUtf16(outOf(plan, store, 'metadata/monsters/a.ot')!)).not.toContain('FaceCamera(')
+  })
+
+  it('锚点失配（小地图无锚点行）→ 构建期抛错', async () => {
+    const { io } = fakeIo({ [QOL_PATHS.minimap]: Buffer.from('no anchor here', 'utf8') })
+    await expect(
+      buildQolPlan({ minimapReveal: true, atlasReveal: false, viewDistance: 1 }, io)
+    ).rejects.toThrow('小地图去迷雾')
+  })
+})
+
+describe('路径冲突审计：与 fx 的相交性', () => {
+  it('小地图 .hlsl 与异界 .fxgraph 不被任何 fx 大类选择器命中（证明不相交）', () => {
+    for (const rule of Object.values(CATEGORY_RULES)) {
+      expect(rule.selects(QOL_PATHS.minimap)).toBe(false)
+      expect(rule.selects(QOL_PATHS.atlas)).toBe(false)
+    }
+  })
+
+  it('character.ot 与 metadata monsters .ot 确实是 fx 声音大类目标（证明 .ot 重叠前提成立）', () => {
+    // 前提成立才需要 overlay 复合：这两个文件既是 qol 视距目标、又是 fx 声音目标。
+    expect(CATEGORY_RULES.allSounds.selects(QOL_PATHS.character)).toBe(true)
+    expect(CATEGORY_RULES.monsterSounds.selects('metadata/monsters/a.ot')).toBe(true)
+  })
+})
+
+describe('overlay 复合（qol 以 fx 产物为输入，避免同路径互相覆盖）', () => {
+  it('清场 .ot：以 overlay(fx 已清声音) 为输入删相机，输出同时保留 SoundEvents{} 与去相机', async () => {
+    const baseline = encodeUtf16Bom('SoundEvents { evt1 evt2 }\r\nx.FaceCamera();\r\n')
+    const fxOut = encodeUtf16Bom('SoundEvents {}\r\nx.FaceCamera();\r\n') // fx 清空声音块
+    const { io, store } = fakeIo({ [QOL_PATHS.character]: encodeUtf16Bom(CHAR_OT), 'metadata/monsters/a.ot': baseline })
+    store.set('ov:a', fxOut)
+    const overlay: PatchPlan = { replacements: [{ path: 'metadata/monsters/a.ot', srcFile: 'ov:a' }] }
+    const plan = await buildQolPlan(
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1.5, overlay },
+      io
+    )
+    const out = decodeUtf16(outOf(plan, store, 'metadata/monsters/a.ot')!)
+    // fx 声音清空保留（来自 overlay），相机调用被 qol 删除（复合两次编辑）。
+    expect(out).toContain('SoundEvents {}')
+    expect(out).not.toContain('SoundEvents { evt1') // 未回退到基线
+    expect(out).not.toContain('FaceCamera(')
+  })
+
+  it('character.ot 主开关同样以 overlay 为输入复合（fx 声音清空 + 缩放行）', async () => {
+    const fxChar = encodeUtf16Bom('Character {\r\n\tteam = 1\r\n\tSoundEvents {}\r\n}')
+    const { io, store } = fakeIo({ [QOL_PATHS.character]: encodeUtf16Bom(CHAR_OT) })
+    store.set('ov:char', fxChar)
+    const overlay: PatchPlan = { replacements: [{ path: QOL_PATHS.character, srcFile: 'ov:char' }] }
+    const plan = await buildQolPlan(
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1.25, overlay },
+      io
+    )
+    const out = decodeUtf16(outOf(plan, store, QOL_PATHS.character)!)
+    expect(out).toContain('SoundEvents {}') // 来自 overlay
+    expect(out).toContain('CreateCameraZoomNode(5000.0, 5000.0, 1.25);') // qol 追加
+  })
+})
