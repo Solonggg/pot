@@ -91,6 +91,8 @@ interface AppState {
   buyItem: TradeItem | null
   history: HistoryEntry[]
   prefill: { payload: SearchPayload; nonce: number } | null
+  /** 市场汉化定位目标（结果卡「校准此词缀」跳转时存官方 stat id，工作台消费后清空） */
+  modifierFocus: string | null
 
   setView: (v: ViewKey) => void
   setLeague: (l: string) => void
@@ -111,6 +113,9 @@ interface AppState {
   saveOverride: (entry: ModifierOverride) => Promise<void>
   removeOverride: (statId: string, textEn: string) => Promise<void>
   saveSettings: (next: AppSettings) => Promise<void>
+  /** 从结果卡跳转到市场汉化并定位该 stat id 对应词条 */
+  openModifierCalib: (statId: string) => void
+  clearModifierFocus: () => void
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -132,6 +137,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   buyItem: null,
   history: [],
   prefill: null,
+  modifierFocus: null,
 
   setView: (v) => set({ view: v }),
   // 切换全局联盟：更新状态并通知 main 对新联盟触发一次后台同步（不等待）
@@ -307,5 +313,9 @@ export const useAppStore = create<AppState>((set, get) => ({
     const saved = await window.pot.settings.save(next)
     set({ settings: saved })
     if (saved.defaultLeague) set({ league: saved.defaultLeague })
-  }
+  },
+
+  // 结果卡「校准此词缀」：记录目标 stat id 并切到市场汉化（工作台 mount/变更时消费定位）
+  openModifierCalib: (statId) => set({ modifierFocus: statId, view: 'modifier' }),
+  clearModifierFocus: () => set({ modifierFocus: null })
 }))

@@ -76,3 +76,29 @@ describe('buildModDisplays', () => {
     expect(out[0].text).toBe('Bow Attacks fire an additional Arrow')
   })
 })
+
+describe('ModLineDisplay statId / fallback（校准快捷入口标记）', () => {
+  it('命中翻译：statId=官方 stat id（hashes[i][0]），fallback=false', () => {
+    const out = buildModDisplays(['+120 to maximum Life'], 'explicit', raw, stats, 'cn')
+    expect(out[0].statId).toBe('explicit.stat_3299347043')
+    expect(out[0].fallback).toBe(false)
+  })
+  it('缺翻译回退英文：statId 非空且 fallback=true（触发校准入口）', () => {
+    const r = { extended: { mods: {}, hashes: { explicit: [['explicit.stat_nofanyi', [2]]] } } }
+    const out = buildModDisplays(['+50 to maximum Mana'], 'explicit', r, stats, 'cn')
+    expect(out[0].text).toBe('+50 to maximum Mana') // 回退英文原文
+    expect(out[0].statId).toBe('explicit.stat_nofanyi')
+    expect(out[0].fallback).toBe(true)
+  })
+  it('英文界面：有 statId 但 fallback 恒 false（英文为源，无校准语义）', () => {
+    const out = buildModDisplays(['+120 to maximum Life'], 'explicit', raw, stats, 'en')
+    expect(out[0].statId).toBe('explicit.stat_3299347043')
+    expect(out[0].fallback).toBe(false)
+  })
+  it('无 hash 的行：statId=null，fallback=false', () => {
+    const r = { extended: { mods: {}, hashes: { explicit: [] } } }
+    const out = buildModDisplays(['+120 to maximum Life'], 'explicit', r, stats, 'cn')
+    expect(out[0].statId).toBeNull()
+    expect(out[0].fallback).toBe(false)
+  })
+})

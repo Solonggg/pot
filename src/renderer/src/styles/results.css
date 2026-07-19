@@ -20,6 +20,14 @@
 .item-card { max-width: 520px; margin: 0; width: 100%; border: 1px solid var(--gold-line); background: var(--tooltip-bg); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(0, 0, 0, 0.8); }
 /* 词条 T 阶徽标（P=前缀/S=后缀 见 title）：项目增强，叠在官方词缀行尾。 */
 .mod-tier { margin-left: 6px; padding: 0 4px; border: 1px solid var(--gold-line); border-radius: 2px; color: var(--muted); font: 600 10px var(--font-mono); vertical-align: 1px; }
+/* 校准快捷入口：回退英文的词条行尾小图标。默认低调（低透明度），hover 该行或聚焦时显现，
+   不抢 poe-tooltip 词缀观感；金色系，无新配色。占位恒定避免 hover 时行内文本抖动。 */
+.mod-calib { margin-left: 5px; padding: 0; width: 15px; height: 15px; vertical-align: -2px; display: inline-grid; place-items: center; border: 0; background: transparent; color: var(--gold-dim); opacity: 0.32; cursor: pointer; transition: opacity 140ms, color 140ms; }
+.mod-calib svg { width: 13px; height: 13px; }
+.poe-tt-line:hover .mod-calib { opacity: 1; color: var(--gold); }
+.mod-calib:hover { opacity: 1; color: var(--gold-bright); }
+.mod-calib:focus-visible { opacity: 1; color: var(--gold-bright); outline: 1px solid var(--gold-dim); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .mod-calib { transition: none; } }
 .item-card-foot { margin-top: 12px; padding: 12px 18px 14px; border-top: 1px solid #3a3010; display: grid; gap: 10px; }
 .trade-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .trade-price { display: flex; align-items: center; gap: 8px; font: 600 17px var(--font-mono); color: var(--fg); }

@@ -10,6 +10,7 @@ import { ModifierWorkbenchView } from '@/views/ModifierWorkbenchView'
 import { CalibrationRow } from '@/views/modifier/CalibrationRow'
 import { modifier, dedupeStats } from '@/modifier'
 import { stripStatPrefix, type ModifierOverride } from '@shared/modifier'
+import { useAppStore } from '@/store'
 import { initRenderer } from '../../helpers/game-data'
 
 beforeAll(async () => {
@@ -223,6 +224,34 @@ describe('CalibrationRow 徽标分层 + ID 去前缀（设计 §19.1/§19.2）',
     const td = renderRow(entry!)
     expect(td.querySelector('.tag-tags')).toBeNull() // 无标签则第二行整块不渲染
     expect(td.querySelectorAll('.cat-tags .type-tag').length).toBeGreaterThanOrEqual(1)
+  })
+})
+
+describe('ModifierWorkbenchView 结果卡校准跳转定位（modifierFocus）', () => {
+  afterEach(() => useAppStore.setState({ modifierFocus: null }))
+
+  it('modifierFocus 命中：切到该词缀状态页签 + 以英文原文过滤 + 消费后清除 focus', () => {
+    // 取一个已收录（有内置繁中、无校准 → covered）的去重条目作为跳转目标
+    const target = dedupeStats(modifier.stats).find((e) => e.row[3] !== null)!
+    // 结果卡跳转时存入官方 stat id（代表行完整前缀 id）
+    useAppStore.setState({ modifierFocus: target.row[0] })
+    const container = renderView([])
+    // 消费后 focus 被清除（防止下次 mount 误定位）
+    expect(useAppStore.getState().modifierFocus).toBeNull()
+    // covered 页签（第 2 个）为激活态
+    const coveredBtn = container.querySelectorAll('.modifier-tabs button')[1] as HTMLElement
+    expect(coveredBtn.className).toContain('active')
+    // 过滤框回填该词条英文原文
+    const filterInput = container.querySelector('.modifier-filter') as HTMLInputElement
+    expect(filterInput.value).toBe(target.row[2])
+  })
+
+  it('modifierFocus 未命中任何条目：仅清除 focus，不改动页签（保持默认 missing）', () => {
+    useAppStore.setState({ modifierFocus: 'explicit.stat_不存在的hash' })
+    const container = renderView([])
+    expect(useAppStore.getState().modifierFocus).toBeNull()
+    const missingBtn = container.querySelectorAll('.modifier-tabs button')[0] as HTMLElement
+    expect(missingBtn.className).toContain('active')
   })
 })
 

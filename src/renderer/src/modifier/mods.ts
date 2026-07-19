@@ -11,6 +11,10 @@ export interface ModLineDisplay {
   text: string
   /** 官方 tier 串（P6=前缀6阶 / S4=后缀4阶），无数据为 null */
   tier: string | null
+  /** 官方 stat id（hashes[i][0]），无 hash 为 null——校准快捷入口据此定位词条 */
+  statId: string | null
+  /** 因词库缺翻译/校准回退英文：lang≠en 且有 hash 但 translateLine 返回 null 时 true */
+  fallback: boolean
 }
 
 interface RawExtended {
@@ -88,7 +92,11 @@ export function buildModDisplays(
     const inlineTier = rawEntries[i]?.mods?.[0]?.tier ?? null
     const extTier = hash?.[1]?.length ? (mods[hash[1][0]]?.tier ?? null) : null
     const tier = inlineTier ?? extTier
-    if (lang === 'en' || !hash) return { text: line, tier }
-    return { text: translateLine(line, idx.get(hash[0]), lang) ?? line, tier }
+    const statId = hash?.[0] ?? null
+    // 英文界面或无 hash：不翻译、无回退语义（fallback 恒 false）
+    if (lang === 'en' || !hash) return { text: line, tier, statId, fallback: false }
+    const translated = translateLine(line, idx.get(hash[0]), lang)
+    // translated 为 null 表示该行未命中翻译，显示回退英文原文 → 标记 fallback 供校准入口
+    return { text: translated ?? line, tier, statId, fallback: translated === null }
   })
 }

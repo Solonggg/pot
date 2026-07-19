@@ -18,7 +18,7 @@ import { AtlasStrategyView } from './views/AtlasStrategyView'
 import { PurchaseDrawer } from './components/PurchaseDrawer'
 import { Select } from './components/Select'
 import { modifier } from './modifier'
-import { applyOverrides, buildOverrideMap } from './modifier/overrides'
+import { useEffectiveStats } from './modifier/effective'
 import { useAppStore, type ViewKey } from './store'
 import type { DisplayLang } from './modifier/match'
 import { t } from './i18n'
@@ -43,10 +43,11 @@ import './components/poe-tooltip/poe-tooltip.css'
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列）
  *  组序：交易 → 终局（做装/异界/正则）→ 工具 → 数据库（官方数据查询入口置于工具组后） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
-  { group: 'trade', views: ['market', 'prices', 'history', 'favorites'] },
+  // 交易：市场汉化（原词缀工坊，市场词缀用户校准台）紧跟市场搜索之后
+  { group: 'trade', views: ['market', 'modifier', 'prices', 'history', 'favorites'] },
   // 终局：模拟做装 / 异界策略 / 正则工具
   { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
-  { group: 'tools', views: ['modifier', 'l10n', 'fx'] },
+  { group: 'tools', views: ['l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
   { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
 ]
@@ -155,8 +156,8 @@ export default function App(): JSX.Element {
   const { view, lang, league, result } = s
 
   const favoredIds = useMemo(() => new Set(s.favorites.map((f) => f.item.id)), [s.favorites])
-  /** 校准叠加后的词库（搜索建议即时生效） */
-  const effectiveStats = useMemo(() => applyOverrides(modifier.stats, buildOverrideMap(s.overrides)), [s.overrides])
+  /** 校准叠加后的词库（搜索建议与结果卡词条即时共用，引用稳定见 modifier/effective） */
+  const effectiveStats = useEffectiveStats()
 
   useEffect(() => {
     s.init()

@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Select } from '../components/Select'
 import { modifier, TAG_LABELS, tagLabel, dedupeStats, groupLabel, GROUP_ORDER, type DedupedStat } from '../modifier'
 import { normalizeForMatch } from '../modifier/match'
 import { buildOverrideMap, classifyRow, type RowState } from '../modifier/overrides'
-import { overrideKey, type ModifierOverride } from '@shared/modifier'
+import { overrideKey, stripStatPrefix, type ModifierOverride } from '@shared/modifier'
 import { CalibrationRow } from './modifier/CalibrationRow'
 import { Pager } from '../components/Pager'
 import { useAppStore } from '../store'
@@ -33,6 +33,8 @@ export function ModifierWorkbenchView({
 }): JSX.Element {
   const t = useT()
   const lang = useAppStore((s) => s.lang)
+  const modifierFocus = useAppStore((s) => s.modifierFocus)
+  const clearModifierFocus = useAppStore((s) => s.clearModifierFocus)
   const [tab, setTab] = useState<Tab>('missing')
   const [filter, setFilter] = useState('')
   const [page, setPage] = useState(0)
@@ -43,6 +45,20 @@ export function ModifierWorkbenchView({
 
   /** 按词缀本体去重的条目（约 3788 条；同 (去前缀 hash, text_en) 并为一条，含 translated 变体） */
   const entries = useMemo(() => dedupeStats(modifier.stats), [])
+
+  // 结果卡「校准此词缀」跳转定位：按去前缀 hash 找首条去重条目，切对应页签+以英文原文过滤+回首页；
+  // 找到与否都清除 focus（避免下次 mount 误定位）。
+  useEffect(() => {
+    if (!modifierFocus) return
+    const hash = stripStatPrefix(modifierFocus)
+    const entry = entries.find((e) => e.hash === hash)
+    if (entry) {
+      setTab(classifyRow(entry.row, map))
+      setFilter(entry.row[2])
+      setPage(0)
+    }
+    clearModifierFocus()
+  }, [modifierFocus, entries, map, clearModifierFocus])
 
   /** 真实统计（去重口径：每词缀一条，按代表行分类；禁硬编码） */
   const stat = useMemo(() => {
