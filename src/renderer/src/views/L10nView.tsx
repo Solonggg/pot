@@ -123,8 +123,6 @@ export function L10nView({
             ))}
           </div>
         </div>
-        {/* 风险提示（暖橙小字，遵金色纪律不引入饱和红）。 */}
-        <div className="gp-risk-hint">{t('l10nView.qol.riskHint')}</div>
 
         <GamePatchActions
           disabled={disabled}
@@ -135,7 +133,6 @@ export function L10nView({
           onApply={onApply}
           onRestore={() => void gp.restore('l10n')}
           canRestore={gp.status?.state === 'patched'}
-          restoreHint={t('l10nView.restoreHint')}
         />
       </section>
 

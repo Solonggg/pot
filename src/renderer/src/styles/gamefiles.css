@@ -173,13 +173,6 @@
   cursor: default;
   opacity: 0.5;
 }
-/* 去雾类信息优势补丁的风险提示：暖橙小字（金色纪律：不引入饱和红）。 */
-.gp-risk-hint {
-  margin-top: 10px;
-  color: var(--warn);
-  font-size: 11px;
-  line-height: 1.5;
-}
 .gp-card-head {
   display: flex;
   align-items: center;

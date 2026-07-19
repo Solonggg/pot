@@ -656,7 +656,6 @@ const tw: Record<string, string> = {
   'gamefiles.error.failed': '應用失敗，請重試；若反覆失敗可在 Steam 驗證遊戲完整性。',
 
   // —— 漢化補丁 L10nView ——
-  'l10nView.restoreHint': '還原僅撤銷本頁補丁（漢化與視野地圖），特效屏蔽不受影響。',
   'l10nView.toggles.title': '補丁選項',
   'l10nView.toggles.desc': '各項獨立生效，直接修改遊戲檔案；關閉後下次套用自動移除。',
   'l10nView.toggle.simplified.title': '簡中化',
@@ -673,7 +672,6 @@ const tw: Record<string, string> = {
   'l10nView.toggle.atlasReveal.title': '異界地圖去迷霧',
   'l10nView.qol.viewDistance.label': '視距',
   'l10nView.qol.viewDistance.default': '1×（預設）',
-  'l10nView.qol.riskHint': '去霧類屬資訊優勢補丁，直播展示可能被檢舉，請謹慎使用。',
 
   // —— 語言工坊 LangWorkshopView ——
   'langworkshop.scan': '掃描',

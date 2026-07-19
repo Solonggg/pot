@@ -696,7 +696,6 @@ const en: Record<string, string> = {
   'gamefiles.error.failed': 'Apply failed. Retry; if it keeps failing, verify game integrity on Steam.',
 
   // —— Localization L10nView ——
-  'l10nView.restoreHint': 'Restore only removes patches from this page (localization and view/map); FX blocking stays.',
   'l10nView.toggles.title': 'Patch options',
   'l10nView.toggles.desc': 'Each option works independently and edits game files directly; turning one off removes it on the next apply.',
   'l10nView.toggle.simplified.title': 'Simplified Chinese',
@@ -713,7 +712,6 @@ const en: Record<string, string> = {
   'l10nView.toggle.atlasReveal.title': 'Atlas defog',
   'l10nView.qol.viewDistance.label': 'View distance',
   'l10nView.qol.viewDistance.default': '1× (default)',
-  'l10nView.qol.riskHint': 'Defog patches give an information advantage; showing them on stream may get you reported. Use with caution.',
 
   // —— Language Workshop ——
   'langworkshop.scan': 'Scan',

@@ -698,7 +698,6 @@ const cn: Record<string, string> = {
   'gamefiles.error.failed': '应用失败，请重试；若反复失败可在 Steam 校验游戏完整性。',
 
   // —— 汉化补丁 L10nView ——
-  'l10nView.restoreHint': '还原仅撤销本页补丁（汉化与视野地图），特效屏蔽不受影响。',
   'l10nView.toggles.title': '补丁选项',
   'l10nView.toggles.desc': '各项独立生效，直接修改游戏文件；关闭后下次应用自动移除。',
   'l10nView.toggle.simplified.title': '简中化',
@@ -715,7 +714,6 @@ const cn: Record<string, string> = {
   'l10nView.toggle.atlasReveal.title': '异界地图去迷雾',
   'l10nView.qol.viewDistance.label': '视距',
   'l10nView.qol.viewDistance.default': '1×（默认）',
-  'l10nView.qol.riskHint': '去雾类属信息优势补丁，直播展示可能被举报，请谨慎使用。',
 
   // —— 语言工坊 LangWorkshopView ——
   'langworkshop.scan': '扫描',
