@@ -343,7 +343,7 @@ interface SyncProgress {
 /** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间、进行中进度与失败提示。
  *  可同步域（全部同步串行序）：词缀词库 → 做装数据 → 技能/通货/暗金详情 → 实时物价 → 官方补丁公告。
  *  词库/做装/详情走 datasync 通道（落 userData/game.db 工作副本）；物价/补丁走各自既有通道。
- *  异界策略无网络管线，数据随 App 版本内置更新，不在此提供同步（见卡片描述）。 */
+ *  异界策略无网络管线，数据随 App 版本内置更新，不在此提供同步。 */
 function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
   const t = useT()
   const [pricesAt, setPricesAt] = useState('')
@@ -493,7 +493,6 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
           </div>
         ))}
       </div>
-      <p className="sync-note">{t('settings.sync.atlasNote')}</p>
     </section>
   )
 }

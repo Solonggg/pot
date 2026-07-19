@@ -162,7 +162,6 @@ const cn: Record<string, string> = {
   'settings.sync.gamedetails': '技能/通货/暗金详情（poe2db）',
   'settings.sync.items': '物品图鉴（poe2db）',
   'settings.sync.fxdims': '特效分类',
-  'settings.sync.atlasNote': '异界策略数据随 App 版本内置更新，无需手动同步。',
   'settings.sync.failed': '同步失败',
   // —— 系统说明 ——
   'settings.system.version': '应用版本',

@@ -160,7 +160,6 @@ const en: Record<string, string> = {
   'settings.sync.gamedetails': 'Skill / currency / unique details (poe2db)',
   'settings.sync.items': 'Item data (poe2db)',
   'settings.sync.fxdims': 'FX Categories',
-  'settings.sync.atlasNote': 'Atlas strategy data is bundled and updates with each app release; no manual sync needed.',
   'settings.sync.failed': 'Sync failed',
   // —— About ——
   'settings.system.version': 'App version',
