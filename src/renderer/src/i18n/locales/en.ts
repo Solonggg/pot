@@ -752,8 +752,8 @@ const en: Record<string, string> = {
   'langworkshop.empty.notScanned': 'Not scanned yet. Click Scan to find English-fallback names and stat descriptions in-game.',
   'langworkshop.empty.noPath': 'No game directory configured. Set it on the Settings page, then scan.',
   'langworkshop.goSettings': 'Go to Settings',
-  'langworkshop.foot': 'Calibrations are stored locally; enable "User calibrations" on the Localization page and apply to take effect in-game.',
-  'langworkshop.goApply': 'Apply on Localization page',
+  'langworkshop.foot': 'Calibrations are stored locally; enable "User calibrations" on the Patch Tools page and apply to take effect in-game.',
+  'langworkshop.goApply': 'Apply on Patch Tools page',
 
   // —— Effects FxView ——
   'fxView.restoreHint': 'Restore only removes FX patches (categories and per-skill); patch tools stay.',

@@ -754,8 +754,8 @@ const cn: Record<string, string> = {
   'langworkshop.empty.notScanned': '尚未扫描。点击扫描，找出游戏内回退英文的名词与词缀描述。',
   'langworkshop.empty.noPath': '尚未设置游戏安装目录，请先到设置页配置后再扫描。',
   'langworkshop.goSettings': '前往设置',
-  'langworkshop.foot': '校准仅存本地，需在汉化页开启「用户校准」并应用后进游戏生效。',
-  'langworkshop.goApply': '去汉化页应用',
+  'langworkshop.foot': '校准仅存本地，需在补丁工具页开启「用户校准」并应用后进游戏生效。',
+  'langworkshop.goApply': '去补丁工具页应用',
 
   // —— 特效屏蔽 FxView ——
   'fxView.restoreHint': '还原仅撤销特效补丁（大类与定向技能），补丁工具页不受影响。',

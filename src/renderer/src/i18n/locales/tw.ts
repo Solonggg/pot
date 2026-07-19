@@ -712,8 +712,8 @@ const tw: Record<string, string> = {
   'langworkshop.empty.notScanned': '尚未掃描。點擊掃描，找出遊戲內回退英文的名詞與詞綴描述。',
   'langworkshop.empty.noPath': '尚未設定遊戲安裝目錄，請先到設定頁配置後再掃描。',
   'langworkshop.goSettings': '前往設定',
-  'langworkshop.foot': '校準僅存本地，需在漢化頁開啟「用戶校準」並套用後進遊戲生效。',
-  'langworkshop.goApply': '去漢化頁套用',
+  'langworkshop.foot': '校準僅存本地，需在補丁工具頁開啟「用戶校準」並套用後進遊戲生效。',
+  'langworkshop.goApply': '去補丁工具頁套用',
 
   // —— 特效屏蔽 FxView ——
   'fxView.restoreHint': '還原僅撤銷特效補丁（大類與定向技能），補丁工具頁不受影響。',
