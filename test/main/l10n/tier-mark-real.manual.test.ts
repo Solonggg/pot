@@ -119,7 +119,7 @@ describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
       if (start < 0) return []
       const end = text.indexOf('\ndescription', start + statHeader.length)
       return text.slice(start, end < 0 ? undefined : end).split(/\r?\n/)
-        .filter((line) => line.includes('{{·}}') || line.includes('{{··}}'))
+        .filter((line) => line.includes('{{T¹}}') || line.includes('{{T²}}'))
     })
     const ruleMatches = (line: string, values: number[]): boolean => {
       const tokens = line.trim().split(/\s+/).slice(0, values.length)
@@ -129,6 +129,12 @@ describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
         const [lo, hi = lo] = token.split('|')
         return values[index] >= Number(lo) && values[index] <= Number(hi)
       })
+    }
+    /** 是否有某行同时含条件区间 token 与指定阶级角标（新方案角标在正文内部，非行首）。 */
+    const hasMarkedRule = (texts: string[], condition: string, tier: 1 | 2): boolean => {
+      const badge = tier === 2 ? '{{T²}}' : '{{T¹}}'
+      return texts.some((text) => text.split(/\r?\n/)
+        .some((line) => line.includes(condition) && line.includes(badge)))
     }
 
     // 反空洞断言：首饰与武器必须真的生成路由（此前 tag 集残缺时 ring/warstaff 为 0 条，
@@ -141,12 +147,12 @@ describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
     expect((plan.additions ?? []).some((r) => r.path.includes('hiddenitem'))).toBe(false)
 
     const glove = byClass('gloves')
-    expect(glove.some((text) => text.includes('80|91 "<rgb(64,226,180)>{{··}}'))).toBe(true)
-    expect(glove.some((text) => text.includes('92|100 "<rgb(64,226,180)>{{·}}'))).toBe(true)
+    expect(hasMarkedRule(glove, '80|91', 2)).toBe(true)
+    expect(hasMarkedRule(glove, '92|100', 1)).toBe(true)
 
     const body = byClass('body_armour')
-    expect(body.some((text) => text.includes('101|110 "<rgb(64,226,180)>{{·}}'))).toBe(true)
-    expect(body.some((text) => text.includes('92|100 "<rgb(64,226,180)>{{··}}'))).toBe(true)
+    expect(hasMarkedRule(body, '101|110', 1)).toBe(true)
+    expect(hasMarkedRule(body, '92|100', 2)).toBe(true)
 
     // 截图二：细杖 T3 的 32 至 54 不能再命中单/双点规则。
     expect(markedRules(
@@ -165,7 +171,7 @@ describe.runIf(ENABLED)('T1/T2 分类路由真实数据只读验证', () => {
     const markedLightningRules = ring.flatMap((text) => {
       const start = text.indexOf('attack_minimum_added_lightning_damage attack_maximum_added_lightning_damage')
       if (start < 0) return []
-      return text.slice(start, start + 20_000).split(/\r?\n/).filter((line) => line.includes('{{··}}'))
+      return text.slice(start, start + 20_000).split(/\r?\n/).filter((line) => line.includes('{{T²}}'))
     })
     expect(markedLightningRules.some((line) => ruleMatches(line, [1, 50]))).toBe(false)
 

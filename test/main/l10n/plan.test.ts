@@ -223,7 +223,7 @@ describe('generatePlan 组合', () => {
     expect(names[1]).toBe('其他字') // 无价条目不动
   })
 
-  it('仅 T2 标记 → csd 只注入两个小点规则、无 T1 小点规则', async () => {
+  it('仅 T2 标记 → csd 只注入 T² 角标规则、无 T¹ 角标规则', async () => {
     const io = memIO()
     const plan = await generatePlan(
       { simplified: false, tierGold: false, tierGold2: true, priceInject: false },
@@ -233,8 +233,10 @@ describe('generatePlan 组合', () => {
     expect(paths).toEqual([CSD_PATH])
     const csdRep = plan.replacements.find((r) => r.path === CSD_PATH)!
     const text = decodeCsd(io.readFile(csdRep.srcFile)).text
-    expect(text).toContain('30|42 45|60 "<rgb(64,226,180)>{{··}} 攻擊附加{0}至{1}火焰傷害"')
-    expect(text).not.toContain('{{·}} ')
+    expect(text).toContain(
+      '30|42 45|60 "攻擊附加<rgb(64,226,180)>{{{0}}}<rgb(42,156,134)>{{T²}}至<rgb(64,226,180)>{{{1}}}火焰傷害"'
+    )
+    expect(text).not.toContain('{{T¹}}')
   })
 
   it('仅金色 → 只改 CSD，不改 Mods.Name', async () => {
@@ -255,7 +257,7 @@ describe('generatePlan 组合', () => {
     const csdRep = plan.replacements.find((r) => r.path === CSD_PATH)!
     const text = decodeCsd(io.readFile(csdRep.srcFile)).text
     expect(text).toContain(
-      '43|55 61|68 "<rgb(64,226,180)>{{·}} 攻击附加{0}至{1}火焰伤害"'
+      '43|55 61|68 "攻击附加<rgb(64,226,180)>{{{0}}}<rgb(42,156,134)>{{T¹}}至<rgb(64,226,180)>{{{1}}}火焰伤害"'
     )
     const modsRep = plan.replacements.find((r) => r.path === L10N_PATHS.modsTw)!
     const names = readColumn(parseDat(io.readFile(modsRep.srcFile)), MODS_NAME)

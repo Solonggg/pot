@@ -33,6 +33,15 @@ const FIRE_CSD = [
   ''
 ].join('\r\n')
 
+/** 数值亮青 / 角标暗青开标签（与 tier-mark.ts GOLD_RGB / BADGE_RGB 对应）。 */
+const NUM = '<rgb(64,226,180)>'
+const BADGE = '<rgb(42,156,134)>'
+/** 数值占位符染青。 */
+const n = (ph: string): string => `${NUM}{{${ph}}}`
+/** 阶级角标 T¹ / T²。 */
+const b1 = `${BADGE}{{T¹}}`
+const b2 = `${BADGE}{{T²}}`
+
 describe('injectTierGoldText', () => {
   it('分类 CSD 只保留命中块并 include 官方基础表', () => {
     const unrelated = [
@@ -62,18 +71,20 @@ describe('injectTierGoldText', () => {
     const result = injectTierGoldText(FIRE_CSD, [FIRE_T1], true)
 
     expect(result.injected).toBe(1)
-    // 行首青色圆点记号 + 正文体外原样（保持引擎来源色）
+    // 数值染青 + 首数值后角标 T¹，正文其余原样（保持引擎来源色）
     expect(result.text).toContain(
-      '\t2\r\n\t\t43|55 61|68 "<rgb(64,226,180)>{{·}} [Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"\r\n' +
+      `\t2\r\n\t\t43|55 61|68 "[Attack|攻擊]附加${n('{0}')}${b1}至${n('{1}')}[Fire|火焰]傷害"\r\n` +
       '\t\t# # "[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"'
     )
-    expect(result.text).not.toContain('{{·}} [Attack|攻击]')
+    // 简中行未被注入染色（原样保留）
+    expect(result.text).not.toContain('[Attack|攻击]附加 <rgb')
+    expect(result.text).toContain('\t\t# # "[Attack|攻击]附加 {0} - {1} 基础[Fire|火焰]伤害"')
   })
 
   it('低阶数值不落入生成的 T1 条件', () => {
     const result = injectTierGoldText(FIRE_CSD, [FIRE_T1], true)
     expect(result.text).toContain('43|55 61|68')
-    expect(result.text).not.toContain('30|42 45|60 "<rgb')
+    expect(result.text).not.toContain('30|42 45|60')
   })
 
   it('description 只含复合词缀第二 stat 时不重复打点', () => {
@@ -108,7 +119,7 @@ describe('injectTierGoldText', () => {
       ranges: [{ min: 10, max: 20 }, { min: 30, max: 40 }]
     }
     expect(injectTierGoldText(content, [candidate], true).text).toContain(
-      '\t\t10|20 30|40 "<rgb(64,226,180)>{{·}} 区间{0}至{1}"'
+      `\t\t10|20 30|40 "区间${n('{0}')}${b1}至${n('{1}')}"`
     )
   })
 
@@ -132,16 +143,16 @@ describe('injectTierGoldText', () => {
     }
     const result = injectTierGoldText(content, [merciless], true)
     expect(result.injected).toBe(2)
-    expect(result.text).toContain('\t\t170|179 1 "<rgb(64,226,180)>{{·}} 無物理{0}%"')
-    expect(result.text).toContain('\t\t170|179 0 "<rgb(64,226,180)>{{·}} 物理提高{0}%"')
+    expect(result.text).toContain(`\t\t170|179 1 "無物理${n('{0}')}${b1}%"`)
+    expect(result.text).toContain(`\t\t170|179 0 "物理提高${n('{0}')}${b1}%"`)
   })
 
-  it('T2 注入两个小点，且 T1 规则排在 T2 之前（首条命中优先）', () => {
+  it('T2 用上标 T²，且 T1 规则排在 T2 之前（首条命中优先）', () => {
     // 故意乱序传入（T2 在前），验证注入内部按 tier 排序
     const result = injectTierGoldText(FIRE_CSD, [FIRE_T2, FIRE_T1], true)
     expect(result.injected).toBe(2)
-    const t1Line = '\t\t43|55 61|68 "<rgb(64,226,180)>{{·}} [Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"'
-    const t2Line = '\t\t30|42 45|60 "<rgb(64,226,180)>{{··}} [Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害"'
+    const t1Line = `\t\t43|55 61|68 "[Attack|攻擊]附加${n('{0}')}${b1}至${n('{1}')}[Fire|火焰]傷害"`
+    const t2Line = `\t\t30|42 45|60 "[Attack|攻擊]附加${n('{0}')}${b2}至${n('{1}')}[Fire|火焰]傷害"`
     expect(result.text).toContain(t1Line)
     expect(result.text).toContain(t2Line)
     expect(result.text.indexOf(t1Line)).toBeLessThan(result.text.indexOf(t2Line))
@@ -186,9 +197,10 @@ describe('injectTierGoldText', () => {
     }
     const result = injectTierGoldText(content, [compound], true)
     expect(result.injected).toBe(1)
-    expect(result.text).toContain('30|39 "<rgb(64,226,180)>{{·}} +{0}閃避值"')
-    expect(result.text).not.toContain('{{·}} +{0}能量護盾')
-    expect(result.text).not.toContain('{{·}} 增加{0}%')
+    expect(result.text).toContain(`30|39 "+${n('{0}')}${b1}閃避值"`)
+    // 能量護盾行、百分比行均未被打角标（复合词缀只标首 stat 行）
+    expect(result.text).not.toContain(`${b1}能量護盾`)
+    expect(result.text).not.toContain('增加<rgb')
   })
 
   it('不同阶重叠矩形按每个数值维度裁剪', () => {
@@ -199,11 +211,12 @@ describe('injectTierGoldText', () => {
       ranges: [{ min: 50, max: 52 }, { min: 65, max: 66 }]
     }
     const result = injectTierGoldText(FIRE_CSD, [FIRE_T1, conflict], true, new Set([1]))
-    expect(result.text).not.toContain('43|55 61|68 "<rgb')
-    expect(result.text).toContain('43|49 61|68 "<rgb')
-    expect(result.text).toContain('53|55 61|68 "<rgb')
-    expect(result.text).toContain('50|52 61|64 "<rgb')
-    expect(result.text).toContain('50|52 67|68 "<rgb')
+    // 注入行引号后为正文 [Attack…；用「区间 token + " + 正文起始」定位裁剪出的分片
+    expect(result.text).not.toContain('43|55 61|68 "[Attack')
+    expect(result.text).toContain('43|49 61|68 "[Attack')
+    expect(result.text).toContain('53|55 61|68 "[Attack')
+    expect(result.text).toContain('50|52 61|64 "[Attack')
+    expect(result.text).toContain('50|52 67|68 "[Attack')
   })
 
   it('保留 conditions 后、引号前的限制 token', () => {
@@ -212,6 +225,6 @@ describe('injectTierGoldText', () => {
       '\t\t# # reminderstring 7 "[Attack|攻擊]'
     )
     const result = injectTierGoldText(content, [FIRE_T1], true)
-    expect(result.text).toContain('43|55 61|68 reminderstring 7 "<rgb')
+    expect(result.text).toContain('43|55 61|68 reminderstring 7 "[Attack')
   })
 })

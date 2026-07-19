@@ -257,7 +257,7 @@ describe('首饰品质普通 tooltip', () => {
       new Set([2])
     )
     const markedConditions = result.text.split('\n')
-      .filter((line) => line.includes('{{··}}'))
+      .filter((line) => line.includes('{{T²}}'))
       .map((line) => line.trim().split(/\s+/).slice(0, 2))
     expect(markedConditions.some(([a, b]) => tokenMatches(a, 1) && tokenMatches(b, 50))).toBe(false)
     expect(markedConditions.some(([a, b]) => tokenMatches(a, 3) && tokenMatches(b, 59))).toBe(true)

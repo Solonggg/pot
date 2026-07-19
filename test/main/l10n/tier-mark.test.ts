@@ -8,6 +8,7 @@ import {
   deriveTierStatRanges,
   wrapGold,
   GOLD_RGB,
+  BADGE_RGB,
   MODS_COLS
 } from '../../../src/main/l10n/tier-mark'
 import { buildModsFixture } from './fixtures/build-mods'
@@ -168,37 +169,57 @@ describe('deriveTierStatRanges', () => {
 })
 
 describe('wrapGold', () => {
-  const { r, g, b } = GOLD_RGB
-  const TAG = `<rgb(${r},${g},${b})>`
-  /** 行首青色小点记号：<rgb(...)>{{·}} 原文（正文体外原样，保持引擎来源色）。 */
-  const HEAD = `${TAG}{{·}} `
-  const marked = (text: string): string => `${HEAD}${text}`
+  const NUM = `<rgb(${GOLD_RGB.r},${GOLD_RGB.g},${GOLD_RGB.b})>` // 数值亮青开标签
+  const BADGE = `<rgb(${BADGE_RGB.r},${BADGE_RGB.g},${BADGE_RGB.b})>` // 角标暗青开标签
+  /** 数值占位符染青：<rgb(数值)>{{占位符}}（三连括号 {{{0}}} 边界安全）。 */
+  const num = (ph: string): string => `${NUM}{{${ph}}}`
+  /** 阶级角标：<rgb(角标)>{{T¹}}（tier 2 为 T²）。 */
+  const badge = (tier: number): string => `${BADGE}{{T${tier === 2 ? '²' : '¹'}}}`
 
-  it('纯文本行首加记号', () => {
-    expect(wrapGold('魔镜', true)).toBe(marked('魔镜'))
+  it('无占位符纯文本行退回行首角标', () => {
+    expect(wrapGold('魔镜', true)).toBe(`${badge(1)} 魔镜`)
+    expect(wrapGold('魔镜', true, 2)).toBe(`${badge(2)} 魔镜`)
   })
-  it('降级纯文本记号', () => {
-    expect(wrapGold('魔镜', false)).toBe('·魔镜')
+  it('降级：无颜色标签，仅纯文本角标', () => {
+    expect(wrapGold('魔镜', false)).toBe('T¹ 魔镜')
+    expect(wrapGold('傷害{0}', false)).toBe('傷害{0}T¹')
+    expect(wrapGold('傷害{0}', false, 2)).toBe('傷害{0}T²')
   })
-  it('含占位符正文原样跟在体外：附加{0}至{1}物理傷害', () => {
-    expect(wrapGold('附加{0}至{1}物理傷害', true)).toBe(marked('附加{0}至{1}物理傷害'))
-    // 关键：不切段、不整行包裹——正文里不得出现任何新增花括号
-    expect(wrapGold('附加{0}至{1}物理傷害', true)).not.toContain('}{0}')
+  it('数值染青，首数值后紧跟角标，正文原样：附加{0}至{1}物理傷害', () => {
+    expect(wrapGold('附加{0}至{1}物理傷害', true)).toBe(
+      `附加${num('{0}')}${badge(1)}至${num('{1}')}物理傷害`
+    )
+    // 复合词缀多数值只标一次角标
+    expect(wrapGold('附加{0}至{1}物理傷害', true).match(/T[¹²]/g)).toHaveLength(1)
+    // 第二个占位符只染青、不带角标
+    expect(wrapGold('附加{0}至{1}物理傷害', true)).toContain(`至${num('{1}')}物理`)
   })
-  it('冒号格式占位符原样：{0:+d}%暴擊率', () => {
-    expect(wrapGold('{0:+d}%暴擊率', true)).toBe(marked('{0:+d}%暴擊率'))
+  it('冒号格式占位符整体染青：{0:+d}%暴擊率', () => {
+    expect(wrapGold('{0:+d}%暴擊率', true)).toBe(`${num('{0:+d}')}${badge(1)}%暴擊率`)
   })
-  it('占位符结尾不再产生三连括号（正文在体外）：傷害{0}', () => {
-    expect(wrapGold('傷害{0}', true)).toBe(marked('傷害{0}'))
-    expect(wrapGold('傷害{0}', true).endsWith('{0}')).toBe(true)
+  it('占位符结尾产出三连括号 {{{0}}}（边界安全），角标收尾：傷害{0}', () => {
+    expect(wrapGold('傷害{0}', true)).toBe(`傷害${num('{0}')}${badge(1)}`)
+    expect(wrapGold('傷害{0}', true)).toContain('{{{0}}}')
+    expect(wrapGold('傷害{0}', true)).not.toContain('{{{{') // 无非法四连括号
   })
-  it('方括号替换 token 原样：[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', () => {
+  it('T2 用上标 T²', () => {
+    expect(wrapGold('火焰抗性+{0}%', true, 2)).toBe(`火焰抗性+${num('{0}')}${badge(2)}%`)
+  })
+  it('方括号替换 token 原样保留：[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', () => {
     expect(wrapGold('[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害', true)).toBe(
-      marked('[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害')
+      `[Attack|攻擊]附加${num('{0}')}${badge(1)}至${num('{1}')}[Fire|火焰]傷害`
     )
   })
 
-  it('性质：剥掉行首记号后逐字等于原文本（正文零改动 → 来源色不被覆盖）', () => {
+  it('性质：移除本函数新增 markup 后逐字还原原文（正文零改动 → 来源色不被覆盖）', () => {
+    const rgbLiteral = (tag: string): string => tag.replace(/[()]/g, '\\$&')
+    const stripBadge = new RegExp(`${rgbLiteral(BADGE)}\\{\\{T[¹²]\\}\\} ?`, 'g')
+    const stripNumOpen = new RegExp(rgbLiteral(NUM), 'g')
+    const strip = (s: string): string =>
+      s
+        .replace(stripBadge, '') // 删角标（含行首角标形态的尾随空格）
+        .replace(stripNumOpen, '') // 删数值开标签
+        .replace(/\{\{(\{\d+(?::[^}]*)?\})\}\}/g, '$1') // 数值占位符脱外层双花括号
     for (const text of [
       '魔镜',
       '附加{0}至{1}物理傷害',
@@ -208,9 +229,8 @@ describe('wrapGold', () => {
       '額外火焰傷害',
       '[Attack|攻擊]附加{0}至{1}[Fire|火焰]傷害'
     ]) {
-      const m = wrapGold(text, true)
-      expect(m.startsWith(HEAD)).toBe(true)
-      expect(m.slice(HEAD.length)).toBe(text) // 剥记号还原
+      expect(strip(wrapGold(text, true))).toBe(text)
+      expect(strip(wrapGold(text, true, 2))).toBe(text)
     }
   })
 })
