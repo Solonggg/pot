@@ -27,11 +27,14 @@ const DEFAULT_L10N: L10nOptions = {
 }
 
 /** 汉化文本开关（顺序即渲染序）。qol 补丁另起分区。 */
-const TEXT_TOGGLES = ['simplified', 'tierGold', 'tierGold2', 'priceInject', 'userText'] as const
+const TEXT_TOGGLES = ['simplified', 'userText', 'tierGold', 'tierGold2', 'priceInject'] as const
 
-/** 简中化暂时停用：编辑态与提交值一律强制 false（下次应用会移除已打的简中化）。 */
+/** 暂时停用的开关：恒显示关、恒禁用，提示「暂时停用」。 */
+const DISABLED_TOGGLES: ReadonlySet<string> = new Set(['simplified', 'userText'])
+
+/** 暂时停用项（简中化/用户校准）编辑态与提交值一律强制 false（下次应用会移除已打的对应补丁）。 */
 function normalizeOpts(o: L10nOptions): L10nOptions {
-  return { ...o, simplified: false }
+  return { ...o, simplified: false, userText: false }
 }
 
 export function L10nView({
@@ -45,12 +48,12 @@ export function L10nView({
   const gp = useGamePatch()
   const [opts, setOpts] = useState<L10nOptions>(() => normalizeOpts(settings.l10nOptions ?? DEFAULT_L10N))
 
-  // 设置外部变更（如另一会话保存）时同步本地开关（并强制简中化关）。
+  // 设置外部变更（如另一会话保存）时同步本地开关（并强制停用项关）。
   useEffect(() => {
     setOpts(normalizeOpts(settings.l10nOptions ?? DEFAULT_L10N))
   }, [settings.l10nOptions])
 
-  // 统一提交：强制简中化关后落本地态 + 持久化编辑态。
+  // 统一提交：强制停用项关后落本地态 + 持久化编辑态。
   const commit = (next: L10nOptions): void => {
     const norm = normalizeOpts(next)
     setOpts(norm)
@@ -62,7 +65,7 @@ export function L10nView({
   const disabled = gp.busy || running || noPath
 
   const onApply = (): void => {
-    // 提交本页整套 l10n 域开关（汉化 + qol）；简中化强制 false；特效侧沿用上次实际应用状态。
+    // 提交本页整套 l10n 域开关（汉化 + qol）；停用项强制 false；特效侧沿用上次实际应用状态。
     void gp.apply({ domain: 'l10n', l10n: normalizeOpts(opts) })
   }
 
@@ -73,23 +76,16 @@ export function L10nView({
         <p>{t('l10nView.toggles.desc')}</p>
         <div className="gp-toggles">
           {TEXT_TOGGLES.map((k) => {
-            const isSimplified = k === 'simplified'
+            const off = DISABLED_TOGGLES.has(k)
             return (
               <Switch
                 key={k}
-                // 简中化暂时停用：恒显示关、恒禁用。
-                checked={isSimplified ? false : opts[k] ?? false}
-                disabled={gp.busy || isSimplified}
+                checked={off ? false : opts[k] ?? false}
+                disabled={gp.busy || off}
                 onChange={(v) => commit({ ...opts, [k]: v })}
                 label={t(`l10nView.toggle.${k}.title`)}
-                // 简中化显示「暂时停用」；用户校准保留说明小字；其余标题自明。
-                hint={
-                  isSimplified
-                    ? t('l10nView.toggle.simplified.disabledHint')
-                    : k === 'userText'
-                      ? t('l10nView.toggle.userText.hint')
-                      : undefined
-                }
+                // 停用项显示「暂时停用」；其余标题自明。
+                hint={off ? t(`l10nView.toggle.${k}.disabledHint`) : undefined}
               />
             )
           })}

@@ -668,6 +668,7 @@ const tw: Record<string, string> = {
   'l10nView.toggle.priceInject.title': '顯示物品物價',
   'l10nView.toggle.userText.title': '用戶校準',
   'l10nView.toggle.userText.hint': '套用語言工坊中手動校準的中文',
+  'l10nView.toggle.userText.disabledHint': '暫時停用',
   'l10nView.toggle.simplified.disabledHint': '暫時停用',
   // —— 視野與地圖（qol 補丁）——
   'l10nView.qol.title': '視野與地圖',

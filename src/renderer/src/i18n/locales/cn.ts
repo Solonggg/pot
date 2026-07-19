@@ -710,6 +710,7 @@ const cn: Record<string, string> = {
   'l10nView.toggle.priceInject.title': '显示物品物价',
   'l10nView.toggle.userText.title': '用户校准',
   'l10nView.toggle.userText.hint': '应用语言工坊中手动校准的中文',
+  'l10nView.toggle.userText.disabledHint': '暂时停用',
   'l10nView.toggle.simplified.disabledHint': '暂时停用',
   // —— 视野与地图（qol 补丁）——
   'l10nView.qol.title': '视野与地图',

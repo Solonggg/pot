@@ -58,7 +58,7 @@ export interface L10nOptions {
   tierGold2?: boolean
   /** 物价注入（通货 + 暗金）。 */
   priceInject: boolean
-  /** 应用语言工坊的用户手动校准。可选：旧持久化记录缺省视为关。 */
+  /** 应用语言工坊的用户手动校准。当前暂时停用：UI 禁用、编辑态与提交值一律强制 false。可选：旧持久化记录缺省视为关。 */
   userText?: boolean
   /** 小地图去迷雾（改 minimap_visibility_pixel.hlsl）。可选：缺省视为关。 */
   minimapReveal?: boolean

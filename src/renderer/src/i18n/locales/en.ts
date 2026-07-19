@@ -708,6 +708,7 @@ const en: Record<string, string> = {
   'l10nView.toggle.priceInject.title': 'Item prices',
   'l10nView.toggle.userText.title': 'User calibrations',
   'l10nView.toggle.userText.hint': 'Apply the manual calibrations from Language Workshop.',
+  'l10nView.toggle.userText.disabledHint': 'Temporarily disabled',
   'l10nView.toggle.simplified.disabledHint': 'Temporarily disabled',
   // —— Vision & map (QoL patches) ——
   'l10nView.qol.title': 'Vision & map',
