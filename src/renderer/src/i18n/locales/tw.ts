@@ -657,8 +657,8 @@ const tw: Record<string, string> = {
 
   // —— 漢化補丁 L10nView ——
   'l10nView.restoreHint': '還原僅撤銷本頁補丁（漢化與視野地圖），特效屏蔽不受影響。',
-  'l10nView.toggles.title': '漢化選項',
-  'l10nView.toggles.desc': '各項獨立生效；未開簡中化時，標記與物價作用於繁中原文。',
+  'l10nView.toggles.title': '補丁選項',
+  'l10nView.toggles.desc': '各項獨立生效，直接修改遊戲檔案；關閉後下次套用自動移除。',
   'l10nView.toggle.simplified.title': '簡中化',
   'l10nView.toggle.simplified.hint': '繁體文本轉為簡體',
   'l10nView.toggle.tierGold.title': '●標記 T1 詞綴',
@@ -668,9 +668,7 @@ const tw: Record<string, string> = {
   'l10nView.toggle.userText.hint': '套用語言工坊中手動校準的中文',
   'l10nView.toggle.userText.disabledHint': '暫時停用',
   'l10nView.toggle.simplified.disabledHint': '暫時停用',
-  // —— 視野與地圖（qol 補丁）——
-  'l10nView.qol.title': '視野與地圖',
-  'l10nView.qol.desc': '直接修改遊戲檔案；關閉後下次套用自動移除。',
+  // —— 視野與地圖（qol 補丁，與漢化文本同列合併展示）——
   'l10nView.toggle.minimapReveal.title': '小地圖去迷霧',
   'l10nView.toggle.atlasReveal.title': '異界地圖去迷霧',
   'l10nView.qol.viewDistance.label': '視距',

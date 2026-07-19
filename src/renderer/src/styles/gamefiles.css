@@ -159,21 +159,6 @@
   display: grid;
   gap: 12px;
 }
-/* 页内分区（补丁工具页「视野与地图」qol 分区）：与上一分区拉开并加分隔线。 */
-.gp-subsection {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border-soft);
-}
-.gp-subsection h3 {
-  margin: 0 0 4px;
-  font: 600 15px var(--font-display);
-  letter-spacing: 0.04em;
-  color: var(--fg);
-}
-.gp-subsection > p {
-  margin: 0 0 12px;
-}
 /* 视距选择行：复用 .switch-row 排版对齐开关项，取值用全局 .chip 标签单选。 */
 .gp-view-distance {
   margin-top: 12px;

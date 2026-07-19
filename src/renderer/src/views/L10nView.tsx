@@ -1,6 +1,6 @@
 /**
- * 补丁工具视图（域 key 仍为 l10n）：上半为汉化选项（简中化暂时停用 / T1·T2 标记 / 物价 / 用户校准），
- * 下半为「视野与地图」qol 补丁（小地图去雾 / 异界去雾 / 视距）；一个应用按钮提交整页（domain='l10n'），
+ * 补丁工具视图（域 key 仍为 l10n）：汉化文本（简中化暂时停用 / T1·T2 标记 / 物价 / 用户校准）与视野地图
+ * qol 补丁（小地图去雾 / 异界去雾 / 视距）同列合并展示；一个应用按钮提交整页（domain='l10n'），
  * 一次写回。应用与还原都只作用本页 l10n 域；特效侧由 main 沿用上次实际应用状态，两页互不影响。
  * author: wangjie
  */
@@ -25,8 +25,16 @@ const DEFAULT_L10N: L10nOptions = {
   viewDistance: 1
 }
 
-/** 汉化文本开关（顺序即渲染序）。qol 补丁另起分区。 */
-const TEXT_TOGGLES = ['simplified', 'userText', 'tierGold', 'tierGold2', 'priceInject'] as const
+/** 补丁开关（顺序即渲染序）：汉化文本与视野地图去雾同列合并，视距与风险提示另接其后。 */
+const PATCH_TOGGLES = [
+  'simplified',
+  'userText',
+  'tierGold',
+  'tierGold2',
+  'priceInject',
+  'minimapReveal',
+  'atlasReveal'
+] as const
 
 /** 暂时停用的开关：恒显示关、恒禁用，提示「暂时停用」。 */
 const DISABLED_TOGGLES: ReadonlySet<string> = new Set(['simplified', 'userText'])
@@ -77,7 +85,7 @@ export function L10nView({
         <h3>{t('l10nView.toggles.title')}</h3>
         <p>{t('l10nView.toggles.desc')}</p>
         <div className="gp-toggles">
-          {TEXT_TOGGLES.map((k) => {
+          {PATCH_TOGGLES.map((k) => {
             const off = DISABLED_TOGGLES.has(k)
             return (
               <Switch
@@ -93,49 +101,30 @@ export function L10nView({
           })}
         </div>
 
-        {/* 分区：视野与地图（qol 补丁，属同一 l10n 域提交）。 */}
-        <div className="gp-subsection">
-          <h3>{t('l10nView.qol.title')}</h3>
-          <p>{t('l10nView.qol.desc')}</p>
-          <div className="gp-toggles">
-            <Switch
-              checked={opts.minimapReveal ?? false}
-              disabled={gp.busy}
-              onChange={(v) => commit({ ...opts, minimapReveal: v })}
-              label={t('l10nView.toggle.minimapReveal.title')}
-            />
-            <Switch
-              checked={opts.atlasReveal ?? false}
-              disabled={gp.busy}
-              onChange={(v) => commit({ ...opts, atlasReveal: v })}
-              label={t('l10nView.toggle.atlasReveal.title')}
-            />
+        {/* 视距：复用 switch-row 排版对齐开关项；取值少，用全局 chip 标签单选（同词缀库基底先例）。 */}
+        <div className="switch-row gp-view-distance">
+          <span className="switch-text">
+            <strong>{t('l10nView.qol.viewDistance.label')}</strong>
+          </span>
+          <div className="chip-list" role="radiogroup" aria-label={t('l10nView.qol.viewDistance.label')}>
+            {VIEW_DISTANCES.map((v) => (
+              <button
+                key={v}
+                type="button"
+                className="chip"
+                role="radio"
+                aria-checked={(opts.viewDistance ?? 1) === v}
+                aria-pressed={(opts.viewDistance ?? 1) === v}
+                disabled={gp.busy}
+                onClick={() => commit({ ...opts, viewDistance: v })}
+              >
+                {v === 1 ? t('l10nView.qol.viewDistance.default') : `${v}×`}
+              </button>
+            ))}
           </div>
-          {/* 视距：复用 switch-row 排版对齐开关项；取值少，用全局 chip 标签单选（同词缀库基底先例）。 */}
-          <div className="switch-row gp-view-distance">
-            <span className="switch-text">
-              <strong>{t('l10nView.qol.viewDistance.label')}</strong>
-            </span>
-            <div className="chip-list" role="radiogroup" aria-label={t('l10nView.qol.viewDistance.label')}>
-              {VIEW_DISTANCES.map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  className="chip"
-                  role="radio"
-                  aria-checked={(opts.viewDistance ?? 1) === v}
-                  aria-pressed={(opts.viewDistance ?? 1) === v}
-                  disabled={gp.busy}
-                  onClick={() => commit({ ...opts, viewDistance: v })}
-                >
-                  {v === 1 ? t('l10nView.qol.viewDistance.default') : `${v}×`}
-                </button>
-              ))}
-            </div>
-          </div>
-          {/* 风险提示（暖橙小字，遵金色纪律不引入饱和红）。 */}
-          <div className="gp-risk-hint">{t('l10nView.qol.riskHint')}</div>
         </div>
+        {/* 风险提示（暖橙小字，遵金色纪律不引入饱和红）。 */}
+        <div className="gp-risk-hint">{t('l10nView.qol.riskHint')}</div>
 
         <GamePatchActions
           disabled={disabled}

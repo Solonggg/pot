@@ -697,8 +697,8 @@ const en: Record<string, string> = {
 
   // —— Localization L10nView ——
   'l10nView.restoreHint': 'Restore only removes patches from this page (localization and view/map); FX blocking stays.',
-  'l10nView.toggles.title': 'Localization options',
-  'l10nView.toggles.desc': 'Each option works independently; without Simplified conversion they apply to the Traditional Chinese text.',
+  'l10nView.toggles.title': 'Patch options',
+  'l10nView.toggles.desc': 'Each option works independently and edits game files directly; turning one off removes it on the next apply.',
   'l10nView.toggle.simplified.title': 'Simplified Chinese',
   'l10nView.toggle.simplified.hint': 'Convert Traditional Chinese text to Simplified.',
   'l10nView.toggle.tierGold.title': '● Mark T1 affixes',
@@ -708,9 +708,7 @@ const en: Record<string, string> = {
   'l10nView.toggle.userText.hint': 'Apply the manual calibrations from Language Workshop.',
   'l10nView.toggle.userText.disabledHint': 'Temporarily disabled',
   'l10nView.toggle.simplified.disabledHint': 'Temporarily disabled',
-  // —— Vision & map (QoL patches) ——
-  'l10nView.qol.title': 'Vision & map',
-  'l10nView.qol.desc': 'Edits game files directly; turning a patch off removes it on the next apply.',
+  // —— Vision & map (QoL patches, shown inline with the localization toggles) ——
   'l10nView.toggle.minimapReveal.title': 'Minimap defog',
   'l10nView.toggle.atlasReveal.title': 'Atlas defog',
   'l10nView.qol.viewDistance.label': 'View distance',

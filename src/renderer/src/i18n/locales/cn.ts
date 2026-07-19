@@ -699,8 +699,8 @@ const cn: Record<string, string> = {
 
   // —— 汉化补丁 L10nView ——
   'l10nView.restoreHint': '还原仅撤销本页补丁（汉化与视野地图），特效屏蔽不受影响。',
-  'l10nView.toggles.title': '汉化选项',
-  'l10nView.toggles.desc': '各项独立生效；未开简中化时，标记与物价作用于繁中原文。',
+  'l10nView.toggles.title': '补丁选项',
+  'l10nView.toggles.desc': '各项独立生效，直接修改游戏文件；关闭后下次应用自动移除。',
   'l10nView.toggle.simplified.title': '简中化',
   'l10nView.toggle.simplified.hint': '繁体文本转为简体',
   'l10nView.toggle.tierGold.title': '●标记 T1 词缀',
@@ -710,9 +710,7 @@ const cn: Record<string, string> = {
   'l10nView.toggle.userText.hint': '应用语言工坊中手动校准的中文',
   'l10nView.toggle.userText.disabledHint': '暂时停用',
   'l10nView.toggle.simplified.disabledHint': '暂时停用',
-  // —— 视野与地图（qol 补丁）——
-  'l10nView.qol.title': '视野与地图',
-  'l10nView.qol.desc': '直接修改游戏文件；关闭后下次应用自动移除。',
+  // —— 视野与地图（qol 补丁，与汉化文本同列合并展示）——
   'l10nView.toggle.minimapReveal.title': '小地图去迷雾',
   'l10nView.toggle.atlasReveal.title': '异界地图去迷雾',
   'l10nView.qol.viewDistance.label': '视距',
