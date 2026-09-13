@@ -143,6 +143,7 @@ const tw: Record<string, string> = {
   'settings.sync.lastLabel': '上次同步',
   'settings.sync.prices': '實時物價（poe2scout 全量）',
   'settings.sync.patches': '官方補丁公告',
+  'settings.sync.leagues': '聯盟賽季（官方 trade2 + poe2scout）',
   'settings.sync.modifier': '詞綴（官方 trade2）',
   'settings.sync.craft': '做裝資料（poe2db）',
   'settings.sync.gamedetails': '技能/通貨/暗金詳情（poe2db）',

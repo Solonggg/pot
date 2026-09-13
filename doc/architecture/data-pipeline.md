@@ -96,12 +96,17 @@ feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency
 
 ## 应用内同步
 
-`src/main/datasync/index.ts` 注册四个同步域：
+`src/main/datasync/index.ts` 注册五个同步域：
 
+- `leagues`
 - `modifier`
 - `craft`
 - `gamedetails`
 - `items`
+
+`leagues` 是赛季轮换用的轻量域：抓官方 trade2 `/data/leagues` 只重写 `league` 一张表，
+同时刷新物价缓存内嵌的 `meta`（poe2scout 联盟含 `isCurrent` 与 `divinePrice`），
+使标题栏联盟下拉与物价换算同时拿到新赛季；物价站不可用时不影响官方联盟表写入。
 
 同一时刻只允许一个同步任务。同步成功后必须：
 

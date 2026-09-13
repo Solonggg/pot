@@ -52,3 +52,14 @@ export async function fetchModifierEndpoints(opts = {}) {
   }
   return raw
 }
+
+/**
+ * 仅抓联盟端点（EN 侧，datasync leagues 域用）——词库整域重建太重，联盟表随赛季轮换需单独刷新。
+ * @param {{ fetchImpl?: typeof fetch, ua?: string }} [opts]
+ * @returns {Promise<{ id: string, realm: string, text: string }[]>} 官方顺序原样透视
+ */
+export async function fetchLeagues(opts = {}) {
+  const { fetchImpl = fetch, ua = UA } = opts
+  const raw = await fetchJson(`${EN_BASE}/leagues`, { fetchImpl, ua })
+  return (raw?.result ?? []).map((l) => ({ id: l.id, realm: l.realm, text: l.text }))
+}

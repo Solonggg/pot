@@ -57,9 +57,14 @@ function parseTradeError(err: unknown): TradeError {
   return { code: 'NETWORK', message: msg || '未知错误' }
 }
 
-const POE2_LEAGUES = modifier.leagues.filter((l) => l.realm === 'poe2')
+/** 当前词库中的 poe2 联盟（modifier 是 live binding：联盟同步换库后须重新求值，不能模块级锁定） */
+function poe2Leagues(): { id: string }[] {
+  return modifier.leagues.filter((l) => l.realm === 'poe2')
+}
 /** 最新赛季联盟：词库 leagues 中第一个 poe2 联盟即当前挑战赛季（默认查价 + 默认设置都用它） */
-export const LATEST_LEAGUE = POE2_LEAGUES[0]?.id ?? 'Standard'
+export function latestLeague(): string {
+  return poe2Leagues()[0]?.id ?? 'Standard'
+}
 
 /** 初始视图：支持 ?view= 参数（开发静默截图模式用） */
 const initialView = ((): ViewKey => {
@@ -97,6 +102,8 @@ interface AppState {
 
   setView: (v: ViewKey) => void
   setLeague: (l: string) => void
+  /** 联盟数据换新后校正当前选中联盟（见实现注释） */
+  reconcileLeagues: () => void
   setLang: (l: DisplayLang) => void
   setBuyItem: (item: TradeItem | null) => void
   init: () => void
@@ -122,7 +129,7 @@ interface AppState {
 export const useAppStore = create<AppState>((set, get) => ({
   view: initialView,
   lang: initialLang,
-  league: LATEST_LEAGUE,
+  league: latestLeague(),
   searching: false,
   loadingMore: false,
   result: null,
@@ -134,18 +141,33 @@ export const useAppStore = create<AppState>((set, get) => ({
   patchesRefreshing: false,
   translatingId: null,
   translateError: null,
-  settings: { defaultLeague: LATEST_LEAGUE, displayLang: 'cn', translator: 'claude', autoSyncPrices: true, priceSyncHours: 3, gamePath: '', gameClient: 'unknown', clientLang: 'traditional chinese' },
+  settings: { defaultLeague: latestLeague(), displayLang: 'cn', translator: 'claude', autoSyncPrices: true, priceSyncHours: 3, gamePath: '', gameClient: 'unknown', clientLang: 'traditional chinese' },
   buyItem: null,
   history: [],
   prefill: null,
   modifierFocus: null,
 
   setView: (v) => set({ view: v }),
-  // 切换全局联盟：更新状态并通知 main 对新联盟触发一次后台同步（不等待）
+  // 切换全局联盟：更新状态 + 持久化为默认联盟 + 通知 main 对新联盟触发一次后台同步（不等待）。
+  // 持久化是联动关键：main 侧 Overlay 查价与物价后台同步都读 settings.defaultLeague，
+  // 只改渲染层状态会让两侧按不同联盟取数。
   setLeague: (l) => {
     if (l === get().league) return
     set({ league: l })
+    void get().saveSettings({ ...get().settings, defaultLeague: l })
     window.pot.prices.leagueChanged(l)
+  },
+  // 联盟同步换库后（赛季轮换、联盟更名）：选中联盟已不在新清单时回落最新赛季，
+  // 否则下拉显示空值、搜索与物价仍按不存在的联盟取数。
+  reconcileLeagues: () => {
+    const ids = new Set(poe2Leagues().map((l) => l.id))
+    if (!ids.size) return
+    const { league, settings } = get()
+    if (ids.has(league) && ids.has(settings.defaultLeague)) return
+    const next = ids.has(league) ? league : latestLeague()
+    set({ league: next })
+    void get().saveSettings({ ...settings, defaultLeague: next })
+    window.pot.prices.leagueChanged(next)
   },
   // 切语言即时生效，并持久化到 settings.displayLang（下次启动记住）
   setLang: (l) => {
@@ -161,7 +183,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     window.pot.patches.list().then((patches) => set({ patches }))
     // 默认联盟：未设置过则回退最新赛季，并同步给查价页 league（重启后已存的默认联盟也生效）
     window.pot.settings.get().then((s) => {
-      const defaultLeague = s.defaultLeague || LATEST_LEAGUE
+      const defaultLeague = s.defaultLeague || latestLeague()
       // ?lang= 显式覆盖时锁定，否则采用已存的显示语言偏好
       set({ settings: { ...s, defaultLeague }, league: defaultLeague, lang: langParam ? initialLang : s.displayLang || 'cn' })
     })

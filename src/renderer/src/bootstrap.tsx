@@ -11,6 +11,7 @@ import { initGameData } from './modifier/init'
 // file:// 下同样生效；主窗口与 Overlay 均经由 bootstrap 挂载，故此一处 import 两窗口通吃。
 import '@fontsource-variable/noto-serif-sc'
 import App from './App'
+import { useAppStore } from './store'
 import { OverlayRoot } from './OverlayRoot'
 import { RegexQuickRoot } from './RegexQuickRoot'
 import './styles/tokens.css'
@@ -33,10 +34,13 @@ function Root({ mode }: { mode: 'app' | 'overlay' | 'regexQuick' }): JSX.Element
       window.pot.datasync.onChanged(() => {
         void window.pot.gameData().then((data) => {
           initGameData(data)
+          // 联盟域同步可能换掉整份联盟清单：主窗口在重挂载前校正选中联盟，
+          // 避免下拉落到已不存在的赛季（Overlay 窗口不持有联盟选择，跳过）
+          if (mode === 'app') useAppStore.getState().reconcileLeagues()
           setDataEpoch((n) => n + 1)
         })
       }),
-    []
+    [mode]
   )
   if (mode === 'overlay') return <OverlayRoot key={dataEpoch} />
   if (mode === 'regexQuick') return <RegexQuickRoot key={dataEpoch} />

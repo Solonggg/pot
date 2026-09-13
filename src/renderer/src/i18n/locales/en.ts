@@ -157,6 +157,7 @@ const en: Record<string, string> = {
   'settings.sync.lastLabel': 'Last synced',
   'settings.sync.prices': 'Live prices (full poe2scout)',
   'settings.sync.patches': 'Official patch notes',
+  'settings.sync.leagues': 'Leagues (official trade2 + poe2scout)',
   'settings.sync.modifier': 'Affix modifier (official trade2)',
   'settings.sync.craft': 'Crafting data (poe2db)',
   'settings.sync.gamedetails': 'Skill / currency / unique details (poe2db)',

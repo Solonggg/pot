@@ -341,7 +341,7 @@ interface SyncProgress {
 }
 
 /** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间、进行中进度与失败提示。
- *  可同步域（全部同步串行序）：词缀词库 → 做装数据 → 技能/通货/暗金详情 → 实时物价 → 官方补丁公告。
+ *  可同步域（全部同步串行序）：联盟 → 词缀词库 → 做装数据 → 技能/通货/暗金详情 → 实时物价 → 官方补丁公告。
  *  词库/做装/详情走 datasync 通道（落 userData/game.db 工作副本）；物价/补丁走各自既有通道。
  *  异界策略无网络管线，数据随 App 版本内置更新，不在此提供同步。 */
 function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
@@ -350,7 +350,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
   const [patchesAt, setPatchesAt] = useState('')
   // 特效分类上次同步时刻（读只读维度缓存 builtAt，无扫描开销）
   const [fxdimsAt, setFxdimsAt] = useState('')
-  // datasync 三域上次同步时刻（读 datasync 状态）
+  // datasync 各域上次同步时刻（读 datasync 状态）
   const [syncAt, setSyncAt] = useState<Record<string, string>>({})
   // 各域上次失败文案（金色纪律：警示用 --warn 暖橙，不引入红色）；成功即清空
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -360,7 +360,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
   const [running, setRunning] = useState<string | null>(null)
   const [allRunning, setAllRunning] = useState(false)
 
-  // 上次同步时刻：物价读持久缓存（不触发网络）；datasync 三域读 datasync 状态；补丁仅本会话内更新
+  // 上次同步时刻：物价读持久缓存（不触发网络）；datasync 各域读 datasync 状态；补丁仅本会话内更新
   useEffect(() => {
     window.pot.prices.syncStatus().then((s) => {
       if (s.syncedAt) setPricesAt(s.syncedAt)
@@ -368,7 +368,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     window.pot.datasync.status().then((st) => {
       const at: Record<string, string> = {}
       const err: Record<string, string> = {}
-      for (const key of ['modifier', 'craft', 'gamedetails', 'items']) {
+      for (const key of ['leagues', 'modifier', 'craft', 'gamedetails', 'items']) {
         const rec = st[key]
         if (rec?.lastSyncAt) at[key] = rec.lastSyncAt
         if (rec?.lastError) err[key] = rec.lastError
@@ -408,8 +408,10 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     setFxdimsAt(r.builtAt ?? new Date().toISOString())
   }
 
-  // 全部同步串行序：词库 → 做装 → 详情 → 物价 → 补丁（新域插在游戏数据侧，物价/补丁殿后）
+  // 全部同步串行序：联盟 → 词库 → 做装 → 详情 → 物价 → 补丁（新域插在游戏数据侧，物价/补丁殿后）
+  // 联盟打头：物价与搜索都按联盟取数，先拿到最新赛季再同步其余域
   const domains: { key: string; label: string; at: string; run: () => Promise<void> }[] = [
+    { key: 'leagues', label: t('settings.sync.leagues'), at: syncAt.leagues ?? '', run: syncDatasync('leagues') },
     { key: 'modifier', label: t('settings.sync.modifier'), at: syncAt.modifier ?? '', run: syncDatasync('modifier') },
     { key: 'craft', label: t('settings.sync.craft'), at: syncAt.craft ?? '', run: syncDatasync('craft') },
     { key: 'gamedetails', label: t('settings.sync.gamedetails'), at: syncAt.gamedetails ?? '', run: syncDatasync('gamedetails') },

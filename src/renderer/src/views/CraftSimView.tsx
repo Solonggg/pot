@@ -555,6 +555,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   }
   // 选择/禁用变化即失效清空,并中止在途求解(旧结果对应旧输入)
   useEffect(() => { setMdp(null); cancelMdp() }, [pools, targets, startState, feasibility, disabled])
+  // 切联盟同样失效:不同联盟的通货价与神圣石折价都不同,沿用旧物价缓存会让成本估算失真
+  useEffect(() => { pricesRef.current = null; setMdp(null); cancelMdp() }, [league])
   useEffect(() => () => { mdpWorker.current?.terminate() }, [])
   const runMdp = async (): Promise<void> => {
     if (!pools || !targets.length || !feasibility?.legal || computingRef.current) return

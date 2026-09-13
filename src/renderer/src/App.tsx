@@ -157,11 +157,12 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
   )
 }
 
-const POE2_LEAGUES = modifier.leagues.filter((l) => l.realm === 'poe2')
-
 export default function App(): JSX.Element {
   const s = useAppStore()
   const { view, lang, league, result } = s
+
+  // 联盟下拉选项：联盟同步换库后整树重挂载，useMemo([]) 随新实例重新求值（模块级常量会锁死旧清单）
+  const poe2Leagues = useMemo(() => modifier.leagues.filter((l) => l.realm === 'poe2'), [])
 
   const favoredIds = useMemo(() => new Set(s.favorites.map((f) => f.item.id)), [s.favorites])
   /** 校准叠加后的词库（搜索建议与结果卡词条即时共用，引用稳定见 modifier/effective） */
@@ -195,7 +196,7 @@ export default function App(): JSX.Element {
             ariaLabel={t('app.league', lang)}
             value={league}
             onChange={s.setLeague}
-            options={POE2_LEAGUES.map((l) => ({ value: l.id, label: l.text }))}
+            options={poe2Leagues.map((l) => ({ value: l.id, label: l.text }))}
           />
         </div>
         {/* 弹性空白同时承担窗口拖拽区，把语言切换推向右侧 */}

@@ -15,3 +15,12 @@ export interface FetchModifierOptions {
 }
 
 export declare function fetchModifierEndpoints(opts?: FetchModifierOptions): Promise<ModifierRaw>
+
+/** 官方联盟行（trade2 /data/leagues 透视结果）。 */
+export interface LeagueRow {
+  id: string
+  realm: string
+  text: string
+}
+
+export declare function fetchLeagues(opts?: { fetchImpl?: typeof fetch; ua?: string }): Promise<LeagueRow[]>
