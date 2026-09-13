@@ -15,7 +15,7 @@ import {
 } from '@shared/prices'
 import { describeFetchError, fetchWithTimeout } from '../lib/http'
 
-const BASE = 'https://poe2scout.com/api'
+const BASE = 'https://api.poe2scout.com'
 const REALM = 'poe2'
 const UA = 'Pot/0.1 (contact: qq723201931@gmail.com)'
 const PER_PAGE = 250
@@ -95,6 +95,10 @@ export class PricesClient {
       throw <PricesError>{ code: 'NETWORK', message: `网络错误：${describeFetchError(err)}` }
     }
     if (!res.ok) throw <PricesError>{ code: 'HTTP', message: `poe2scout 返回 ${res.status}` }
+    // 接口迁址时旧路径会回 200 + 前端 HTML，需显式识别，否则只剩 JSON 解析异常
+    if (!res.headers.get('content-type')?.includes('json')) {
+      throw <PricesError>{ code: 'HTTP', message: `poe2scout 返回非 JSON 响应（接口地址可能已变更）：${path}` }
+    }
     return res.json()
   }
 

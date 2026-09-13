@@ -1,6 +1,6 @@
 /**
  * 实时物价（poe2scout 第三方价格聚合）领域类型与展示纯函数
- * 数据源：poe2scout.com 公开 API（GET，只读），与官方 Trade 直连链路相互独立
+ * 数据源：poe2scout 公开 API（api.poe2scout.com）（GET，只读），与官方 Trade 直连链路相互独立
  * author: wangjie
  */
 
