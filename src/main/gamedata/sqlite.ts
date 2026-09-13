@@ -35,9 +35,13 @@ export interface DataSyncMeta {
   domains: Record<string, { lastSyncAt: string; lastError?: string }>
 }
 
-/** 打包库路径（asarUnpack 区，app 感知 fs 透明重定向）。 */
+/**
+ * 打包库路径。打包后直接指向 app.asar.unpacked 真实文件：经 app.asar/ 虚拟路径 stat 拿到的
+ * mtime 是进程启动时刻（非真实文件时间），会让指纹每次启动都变 → 守卫误删工作副本、同步结果丢失。
+ */
 export function bundledDbPath(): string {
-  return join(app.getAppPath(), 'resources/game.db')
+  const appPath = app.isPackaged ? app.getAppPath().replace(/app\.asar$/, 'app.asar.unpacked') : app.getAppPath()
+  return join(appPath, 'resources/game.db')
 }
 
 /** userData 工作副本路径（运行时同步产物）。 */
