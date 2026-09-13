@@ -102,8 +102,14 @@ export class PricesClient {
     return res.json()
   }
 
-  /** 联盟 + 通货/暗金分类（分类按当前联盟拉取，跨联盟基本一致） */
-  async meta(): Promise<{ leagues: PriceLeague[]; currency: PriceCategory[]; unique: PriceCategory[] }> {
+  /**
+   * 联盟 + 通货/暗金分类。分类按 preferLeague 拉取（未命中回退 IsCurrent）：
+   * poe2scout 可能同时标记多个 IsCurrent 联盟，且各联盟分类不一致（如暗金分类数不同），
+   * 必须用实际要同步的联盟取分类，否则会漏类。
+   */
+  async meta(
+    preferLeague?: string
+  ): Promise<{ leagues: PriceLeague[]; currency: PriceCategory[]; unique: PriceCategory[] }> {
     const rawLeagues = (await this.get(`/${REALM}/Leagues`)) as {
       Value: string
       IsCurrent: boolean
@@ -114,7 +120,8 @@ export class PricesClient {
       isCurrent: !!l.IsCurrent,
       divinePrice: l.DivinePrice ?? 0
     }))
-    const current = leagues.find((l) => l.isCurrent) ?? leagues[0]
+    const current =
+      leagues.find((l) => l.value === preferLeague) ?? leagues.find((l) => l.isCurrent) ?? leagues[0]
     const cats = (await this.get(
       `/${REALM}/Leagues/${encodeURIComponent(current?.value ?? 'Standard')}/Items/Categories`
     )) as { CurrencyCategories?: { ApiId: string }[]; UniqueCategories?: { ApiId: string }[] }

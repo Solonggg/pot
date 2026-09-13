@@ -137,7 +137,7 @@ export function registerPricesIpc(): void {
   ipcMain.handle(IPC.pricesMeta, async () => {
     try {
       // 有缓存优先返回缓存 meta（免二次网络），否则实时拉
-      return readCache()?.meta ?? (await client.meta())
+      return readCache()?.meta ?? (await client.meta(loadSettings().defaultLeague))
     } catch (err) {
       throw new Error('PRICES_ERR:' + JSON.stringify(err))
     }

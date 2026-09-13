@@ -75,7 +75,7 @@ export class PricesSync {
   }
 
   private async doSync(league: string): Promise<PricesCache> {
-    const meta: PriceMeta = await this.client.meta()
+    const meta: PriceMeta = await this.client.meta(league)
     // 若传入联盟不在 poe2scout 联盟表，回退当前联盟（Value 精确匹配，未命中取 IsCurrent）
     const target =
       meta.leagues.find((l) => l.value === league)?.value ??

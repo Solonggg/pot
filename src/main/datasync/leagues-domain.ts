@@ -26,7 +26,7 @@ import type { DataSyncProgress } from '@shared/ipc'
 async function refreshPricesMeta(): Promise<void> {
   const cache = readCache()
   if (!cache) return
-  const meta = await pricesClient.meta()
+  const meta = await pricesClient.meta(cache.league)
   writeCache({ ...cache, meta })
 }
 
