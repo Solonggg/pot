@@ -1,12 +1,10 @@
 /**
  * 异界策略 v2 单测：
  *   1) game.db atlas_payload 的 statId 回填匹配率 ≥ 60%（设计验收阈值），八机制齐全；
- *   2) buildAtlasQuery 构造 SearchPayload（statId 跳过、baseType type 限制）；
- *   3) 存档兼容——旧 AtlasStrategy（无 mechanic）仍合法、可加载。
+ *   2) 存档兼容——旧 AtlasStrategy（无 mechanic）仍合法、可加载。
  * author: wangjie
  */
 import { describe, it, expect, beforeAll } from 'vitest'
-import { buildAtlasQuery } from '@shared/atlas-query'
 import type { AtlasStrategyData, AtlasStrategy, MechanicKey } from '@shared/atlas'
 import { getGameData } from '../../helpers/game-data'
 
@@ -71,41 +69,6 @@ describe('atlas_payload 数据完整性', () => {
         expect(field.en).toBeTruthy()
       }
     }
-  })
-})
-
-describe('buildAtlasQuery 市场 payload 构造', () => {
-  it('statId 非空词缀进 stats 过滤，null 词缀记入 skipped', () => {
-    const { payload, matched, skipped } = buildAtlasQuery(
-      [
-        { statId: 'explicit.stat_2306002879', en: 'increased Rarity' },
-        { statId: null, en: 'some uncovered affix' }
-      ],
-      'Breach Precursor Tablet'
-    )
-    expect(matched).toBe(1)
-    expect(skipped).toEqual(['some uncovered affix'])
-    const stats = (payload.query.stats as { filters: { id: string }[] }[])[0]
-    expect(stats.filters).toHaveLength(1)
-    expect(stats.filters[0].id).toBe('explicit.stat_2306002879')
-    expect(payload.query.type).toBe('Breach Precursor Tablet')
-    expect(payload.sort).toEqual({ price: 'asc' })
-  })
-
-  it('baseType 为 Relic 时不设 type 限制（圣物基底多样，交由词缀过滤）', () => {
-    const { payload } = buildAtlasQuery([{ statId: 'sanctum.stat_2287831219', en: 'Honour Res' }], 'Relic')
-    expect(payload.query.type).toBeUndefined()
-  })
-
-  it('真实机制预设可构造 payload（breach 毕业组）', () => {
-    const breach = DATA.mechanics.find((m) => m.key === 'breach')!
-    const preset = breach.presets[0]
-    const affixes = preset.affixes
-      .map((en) => breach.affixPool.find((a) => a.en === en)!)
-      .map((a) => ({ statId: a.statId, en: a.en }))
-    const { matched, payload } = buildAtlasQuery(affixes, breach.baseType)
-    expect(matched).toBeGreaterThan(0)
-    expect(payload.query.type).toBe(breach.baseType)
   })
 })
 

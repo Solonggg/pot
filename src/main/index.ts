@@ -2,10 +2,8 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { IPC, type WindowAction } from '@shared/ipc'
 import { registerTradeIpc } from './trade'
-import { registerFavoritesIpc } from './favorites'
 import { registerAtlasIpc } from './atlas'
 import { registerRegexPresetsIpc } from './regex-presets'
-import { registerModifierIpc } from './modifier'
 import { registerL10nUserIpc } from './l10n/user-overrides'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
@@ -13,7 +11,6 @@ import { registerSettingsIpc } from './settings'
 import { registerAuthIpc } from './auth'
 import { registerGameIpc } from './game'
 import { registerGameDataIpc, ensureGameData } from './gamedata'
-import { registerHistoryIpc } from './history'
 import { registerGamefilesIpc, warmFxCache } from './gamefiles'
 import { registerDataSyncIpc } from './datasync'
 import { registerOverlay } from './overlay'
@@ -96,10 +93,8 @@ function createMainWindow(): BrowserWindow {
 app.whenReady().then(() => {
   registerIconProtocol()
   registerTradeIpc()
-  registerFavoritesIpc()
   registerAtlasIpc()
   registerRegexPresetsIpc()
-  registerModifierIpc()
   registerL10nUserIpc()
   registerPatchesIpc()
   registerPricesIpc()
@@ -111,7 +106,6 @@ app.whenReady().then(() => {
   registerAuthIpc()
   registerGameIpc()
   registerGameDataIpc()
-  registerHistoryIpc()
   registerGamefilesIpc()
   // 空闲预热 fx 缓存：用户首开特效屏蔽/技能库前主缓存已就绪，省掉首开两次全量开库
   warmFxCache()

@@ -18,7 +18,6 @@ import './styles/tokens.css'
 import './styles/poe2-ui.css'
 import './styles/shell.css'
 import './styles/results.css'
-import './styles/market.css'
 import './styles/overlay.css'
 
 /**

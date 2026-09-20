@@ -13,18 +13,12 @@ export const IPC = {
   tradeSearch: 'trade:search',
   tradeFetchMore: 'trade:fetch-more',
   tradeRateSnapshot: 'trade:rate-snapshot',
-  favList: 'fav:list',
-  favAdd: 'fav:add',
-  favRemove: 'fav:remove',
   atlasList: 'atlas:list',
   atlasSave: 'atlas:save',
   atlasRemove: 'atlas:remove',
   regexPresetsList: 'regexPresets:list',
   regexPresetsSave: 'regexPresets:save',
   regexPresetsRemove: 'regexPresets:remove',
-  modOverridesList: 'mod:overrides-list',
-  modOverrideSave: 'mod:override-save',
-  modOverrideRemove: 'mod:override-remove',
   l10nUserList: 'l10n:user-list',
   l10nUserSave: 'l10n:user-save',
   l10nUserRemove: 'l10n:user-remove',
@@ -50,9 +44,6 @@ export const IPC = {
   overlayHide: 'overlay:hide',
   regexQuickHide: 'regexQuick:hide',
   regexQuickCopy: 'regexQuick:copy',
-  historyList: 'history:list',
-  historyAdd: 'history:add',
-  historyRemove: 'history:remove',
   authLogin: 'auth:login',
   authStatus: 'auth:status',
   authLogout: 'auth:logout',
@@ -93,14 +84,11 @@ export interface DataSyncRunResult {
 }
 
 import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
-import type { FavoriteEntry } from './favorites'
 import type { AtlasStrategy } from './atlas'
 import type { RegexPreset } from './regex-presets'
-import type { ModifierOverride } from './modifier'
 import type { L10nScanResponse, L10nScanResult, L10nUserOverride } from './l10n'
 import type { PatchEntry } from './patches'
 import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from './auth'
-import type { HistoryEntry } from './history'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 import type { GameData } from './gamedb/types'
 import type {
@@ -133,11 +121,6 @@ export interface PotApi {
     fetchMore(queryId: string, ids: string[]): Promise<TradeItem[]>
     rateSnapshot(): Promise<{ search: RateLimitSnapshot; fetch: RateLimitSnapshot }>
   }
-  favorites: {
-    list(): Promise<FavoriteEntry[]>
-    add(item: TradeItem, league: string): Promise<FavoriteEntry>
-    remove(id: string): Promise<void>
-  }
   atlas: {
     list(): Promise<AtlasStrategy[]>
     save(entry: AtlasStrategy): Promise<AtlasStrategy>
@@ -147,11 +130,6 @@ export interface PotApi {
     list(): Promise<RegexPreset[]>
     save(entry: RegexPreset): Promise<RegexPreset>
     remove(id: string): Promise<void>
-  }
-  modifier: {
-    listOverrides(): Promise<ModifierOverride[]>
-    saveOverride(entry: ModifierOverride): Promise<void>
-    removeOverride(statId: string, textEn: string): Promise<void>
   }
   /** 语言工坊：用户校准存储 + 扫描游戏内未汉化（回退英文）文本 */
   l10n: {
@@ -212,11 +190,6 @@ export interface PotApi {
   regexQuick: {
     copy(text: string): void
     hide(): void
-  }
-  history: {
-    list(): Promise<HistoryEntry[]>
-    add(entry: { league: string; payload: import('./trade').SearchPayload; summary: string }): Promise<HistoryEntry>
-    remove(id: string): Promise<void>
   }
   /** 汉化补丁 + 特效屏蔽（一次写回；进度经 onProgress 推送） */
   gamefiles: {

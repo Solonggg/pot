@@ -1,11 +1,9 @@
 import { useState } from 'react'
-import { currencyDisplay, itemRows, propLabel } from '../modifier'
+import { currencyDisplay, itemRows, modifier, propLabel } from '../modifier'
 import { displayItemName, displayItemType } from '../modifier/items'
 import { buildModDisplays, type ModLineDisplay } from '../modifier/mods'
-import { useEffectiveStats } from '../modifier/effective'
 import { iconSrc } from '../lib/icon'
 import { t } from '../i18n'
-import { useAppStore } from '../store'
 import type { DisplayLang } from '../modifier/match'
 import type { TradeItem } from '@shared/trade'
 import { PoeTooltipSurface, PoeSeparator, type PoeVariant } from './poe-tooltip/PoeTooltipSurface'
@@ -102,23 +100,6 @@ function TierTag({ tier, lang }: { tier: string | null; lang: DisplayLang }): JS
   )
 }
 
-/**
- * 校准快捷入口：仅当该词条行因缺翻译回退英文（fallback）且有官方 stat id 时渲染。
- * 默认低调（低透明度小图标），hover 该词条行时显现；点击跳市场汉化并定位该词条。
- * 视觉样式见 results.css .mod-calib（金色系，不破坏 poe-tooltip 观感）。
- */
-function CalibrateBtn({ mod, lang, onCalibrate }: { mod: ModLineDisplay; lang: DisplayLang; onCalibrate(statId: string): void }): JSX.Element | null {
-  if (!mod.fallback || !mod.statId) return null
-  const statId = mod.statId
-  return (
-    <button className="mod-calib" title={t('item.calibrate', lang)} aria-label={t('item.calibrate', lang)} onClick={() => onCalibrate(statId)}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M4 5h7M7.5 3v2c0 4-1.8 7.5-4.5 9.5M5.5 9c1.4 2.6 3.8 4.6 6.5 5.5M13 19l4-9 4 9m-7-2.5h6" />
-      </svg>
-    </button>
-  )
-}
-
 export function timeAgo(iso: string, lang: DisplayLang = 'cn'): string {
   const ms = Date.now() - new Date(iso).getTime()
   const m = Math.floor(ms / 60000)
@@ -135,21 +116,13 @@ export function timeAgo(iso: string, lang: DisplayLang = 'cn'): string {
  */
 export function ItemCard({
   lang,
-  item,
-  favored,
-  onToggleFavorite,
-  onBuy
+  item
 }: {
   lang: DisplayLang
   item: TradeItem
-  favored: boolean
-  onToggleFavorite(): void
-  onBuy?: () => void
 }): JSX.Element {
   const [copied, setCopied] = useState(false)
-  // 校准叠加后的词库（与搜索建议共用同一引用，令 mods 索引缓存命中）
-  const stats = useEffectiveStats()
-  const openModifierCalib = useAppStore((s) => s.openModifierCalib)
+  const stats = modifier.stats
   const colon = lang === 'en' ? ': ' : '：'
   const cur = item.listing.price ? currencyDisplay(item.listing.price.currency, lang) : null
   const raw = (item.raw ?? {}) as Record<string, unknown>
@@ -254,7 +227,6 @@ export function ItemCard({
               <div key={`en${i}`} className="poe-tt-line poe-tt-enchant">
                 {mod.text}
                 <TierTag tier={mod.tier} lang={lang} />
-                <CalibrateBtn mod={mod} lang={lang} onCalibrate={openModifierCalib} />
               </div>
             ))}
           </>
@@ -267,7 +239,6 @@ export function ItemCard({
               <div key={`i${i}`} className="poe-tt-line poe-tt-implicit">
                 {mod.text}
                 <TierTag tier={mod.tier} lang={lang} />
-                <CalibrateBtn mod={mod} lang={lang} onCalibrate={openModifierCalib} />
               </div>
             ))}
           </>
@@ -280,14 +251,12 @@ export function ItemCard({
               <div key={`r${i}`} className="poe-tt-line poe-tt-rune">
                 {mod.text}
                 <TierTag tier={mod.tier} lang={lang} />
-                <CalibrateBtn mod={mod} lang={lang} onCalibrate={openModifierCalib} />
               </div>
             ))}
             {explicits.map((mod, i) => (
               <div key={`e${i}`} className="poe-tt-line poe-tt-explicit">
                 {mod.text}
                 <TierTag tier={mod.tier} lang={lang} />
-                <CalibrateBtn mod={mod} lang={lang} onCalibrate={openModifierCalib} />
               </div>
             ))}
           </>
@@ -339,16 +308,8 @@ export function ItemCard({
           </span>
         </div>
         <div className="trade-actions">
-          <button className={`fav-btn${favored ? ' on' : ''}`} aria-label={t('item.fav', lang)} title={favored ? t('item.unfav', lang) : t('item.fav', lang)} onClick={onToggleFavorite}>
-            <svg viewBox="0 0 24 24" fill={favored ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6">
-              <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.5l6.3-.8z" />
-            </svg>
-          </button>
           <button className="btn" disabled={!item.listing.whisper} onClick={copyWhisper}>
             {copied ? t('item.copied', lang) : t('item.copyWhisper', lang)}
-          </button>
-          <button className="btn primary" disabled={!onBuy} title={onBuy ? undefined : t('item.buyLocked', lang)} onClick={onBuy}>
-            {t('item.buy', lang)}
           </button>
         </div>
       </div>

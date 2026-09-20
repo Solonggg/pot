@@ -1,9 +1,4 @@
 import { useEffect, useMemo } from 'react'
-import { MarketView } from './views/MarketView'
-import { ResultsView } from './views/ResultsView'
-import { FavoritesView } from './views/FavoritesView'
-import { HistoryView } from './views/HistoryView'
-import { ModifierWorkbenchView } from './views/ModifierWorkbenchView'
 import { PatchesView } from './views/PatchesView'
 import { PricesView } from './views/PricesView'
 import { L10nView } from './views/L10nView'
@@ -16,15 +11,12 @@ import { SkillsView } from './views/SkillsView'
 import { ItemsView } from './views/ItemsView'
 import { CraftSimView } from './views/CraftSimView'
 import { AtlasStrategyView } from './views/AtlasStrategyView'
-import { PurchaseDrawer } from './components/PurchaseDrawer'
 import { Select } from './components/Select'
 import { modifier } from './modifier'
-import { useEffectiveStats } from './modifier/effective'
 import { useAppStore, type ViewKey } from './store'
 import type { DisplayLang } from './modifier/match'
 import { t } from './i18n'
 import './styles/controls.css'
-import './styles/market.css'
 import './styles/results.css'
 import './styles/modifier.css'
 import './styles/pager.css'
@@ -45,8 +37,7 @@ import './components/poe-tooltip/poe-tooltip.css'
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列）
  *  组序：交易 → 终局（做装/异界/正则）→ 工具 → 数据库（官方数据查询入口置于工具组后） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
-  // 交易：市场汉化（原词缀工坊，市场词缀用户校准台）紧跟市场搜索之后
-  { group: 'trade', views: ['market', 'modifier', 'prices', 'history', 'favorites'] },
+  { group: 'trade', views: ['prices'] },
   // 终局：模拟做装 / 异界策略 / 正则工具
   { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
   { group: 'tools', views: ['l10n', 'langworkshop', 'fx'] },
@@ -62,27 +53,10 @@ const LANGS: { id: DisplayLang; label: string }[] = [
 ]
 
 const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
-  market: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <circle cx="11" cy="11" r="6" />
-      <path d="m16 16 4 4M11 8v6M8 11h6" />
-    </svg>
-  ),
   prices: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M3 17l5-5 4 3 6-7" />
       <path d="M21 8h-4M21 8v4M3 21h18" />
-    </svg>
-  ),
-  history: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5M12 7v5l3 2" />
-    </svg>
-  ),
-  favorites: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.5l6.3-.8z" />
     </svg>
   ),
   mods: (
@@ -127,11 +101,6 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
       <path d="M9 10h6M9 14h6M9 18h4" />
     </svg>
   ),
-  modifier: (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M4 5h6a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4zM20 5h-4a3 3 0 0 0-3 3v12a3 3 0 0 1 3-3h4z" />
-    </svg>
-  ),
   l10n: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M4 5h7M7.5 3v2c0 4-1.8 7.5-4.5 9.5M5.5 9c1.4 2.6 3.8 4.6 6.5 5.5M13 19l4-9 4 9m-7-2.5h6" />
@@ -159,30 +128,15 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
 
 export default function App(): JSX.Element {
   const s = useAppStore()
-  const { view, lang, league, result } = s
+  const { view, lang, league } = s
 
   // 联盟下拉选项：联盟同步换库后整树重挂载，useMemo([]) 随新实例重新求值（模块级常量会锁死旧清单）
   const poe2Leagues = useMemo(() => modifier.leagues.filter((l) => l.realm === 'poe2'), [])
-
-  const favoredIds = useMemo(() => new Set(s.favorites.map((f) => f.item.id)), [s.favorites])
-  /** 校准叠加后的词库（搜索建议与结果卡词条即时共用，引用稳定见 modifier/effective） */
-  const effectiveStats = useEffectiveStats()
 
   useEffect(() => {
     s.init()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && view === 'market') {
-        const btn = document.querySelector<HTMLButtonElement>('.search-bar .btn.primary')
-        btn?.click()
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [view])
 
   return (
     <div className="app-shell">
@@ -225,12 +179,11 @@ export default function App(): JSX.Element {
       <aside className="sidebar">
         <nav aria-label={t('app.mainNav', lang)}>
           {NAV_GROUPS.map(({ group, views }) => {
-            const activeKey = view === 'results' ? 'history' : view
             return (
               <div key={group} className="nav-group">
                 <div className="sidebar-label">{t(`nav.group.${group}`, lang)}</div>
                 {views.map((key) => (
-                  <button key={key} className={`nav-button${activeKey === key ? ' active' : ''}`} onClick={() => s.setView(key)}>
+                  <button key={key} className={`nav-button${view === key ? ' active' : ''}`} onClick={() => s.setView(key)}>
                     {NAV_ICONS[key]}
                     <span>{t(`view.${key}.title`, lang)}</span>
                   </button>
@@ -249,29 +202,6 @@ export default function App(): JSX.Element {
 
       <main className="main">
         <section className="view">
-          {view === 'market' && (
-            <MarketView
-              lang={lang}
-              statRows={effectiveStats}
-              onSearch={s.runSearch}
-              searching={s.searching}
-              prefill={s.prefill}
-              result={result}
-              tradeError={s.tradeError}
-              favoredIds={favoredIds}
-              loadingMore={s.loadingMore}
-              onLoadMore={s.fetchMoreResults}
-              onToggleFavorite={s.toggleFavorite}
-              onBuy={s.setBuyItem}
-            />
-          )}
-          {view === 'results' && (
-            <ResultsView lang={lang} result={result} error={s.tradeError} favoredIds={favoredIds} loadingMore={s.loadingMore} onLoadMore={s.fetchMoreResults} onToggleFavorite={s.toggleFavorite} onBuy={s.setBuyItem} />
-          )}
-          {view === 'history' && <HistoryView entries={s.history} onApply={(e) => s.applyPrefill(e.payload)} onRemove={s.removeHistory} />}
-          {view === 'favorites' && (
-            <FavoritesView lang={lang} favorites={s.favorites} onRemove={s.removeFavorite} onCopyToSearch={s.copyFavoriteToSearch} />
-          )}
           {view === 'prices' && <PricesView />}
           {view === 'mods' && <ModsView lang={lang} />}
           {view === 'skills' && <SkillsView />}
@@ -283,7 +213,6 @@ export default function App(): JSX.Element {
               strategies={s.strategies}
               onSave={s.saveStrategy}
               onRemove={s.removeStrategy}
-              onJumpMarket={s.applyPrefill}
             />
           )}
           {view === 'regex' && <RegexToolView lang={lang} />}
@@ -301,9 +230,7 @@ export default function App(): JSX.Element {
           {view === 'l10n' && <L10nView settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'langworkshop' && <LangWorkshopView />}
           {view === 'fx' && <FxView settings={s.settings} onSaveSettings={s.saveSettings} />}
-          {view === 'modifier' && <ModifierWorkbenchView overrides={s.overrides} onSave={s.saveOverride} onRemove={s.removeOverride} />}
         </section>
-        <PurchaseDrawer lang={lang} item={s.buyItem} open={!!s.buyItem} onClose={() => s.setBuyItem(null)} />
       </main>
 
       <footer className="statusbar">

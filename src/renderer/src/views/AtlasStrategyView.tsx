@@ -11,8 +11,6 @@ import { modifier, groupLabel } from '../modifier'
 import { atlasData } from '../modifier/atlas'
 import { searchStats, type DisplayLang, type StatSuggestion, type StatRow } from '../modifier/match'
 import { buildSearchString, GAME_SEARCH_LIMIT } from '@shared/regex-tool'
-import { buildAtlasQuery } from '@shared/atlas-query'
-import type { SearchPayload } from '@shared/trade'
 import type { AtlasStrategy, AtlasMod, AtlasKind, MechanicKey, MechanicStrategy, StrategyAffix, StrategyPreset } from '@shared/atlas'
 import { t } from '../i18n'
 
@@ -102,14 +100,12 @@ function PresetCard({
   mech,
   lang,
   onApply,
-  onJumpMarket,
   onGenRegex
 }: {
   preset: StrategyPreset
   mech: MechanicStrategy
   lang: DisplayLang
   onApply(): void
-  onJumpMarket(): void
   onGenRegex(): void
 }): JSX.Element {
   // 预设引用的 en → 池内词缀（取 tw + statId）
@@ -136,9 +132,6 @@ function PresetCard({
         </button>
         <button className="btn small" onClick={onGenRegex}>
           {t('atlas.genRegex', lang)}
-        </button>
-        <button className="btn primary small" onClick={onJumpMarket}>
-          {t('atlas.jumpMarket', lang)}
         </button>
       </div>
     </div>
@@ -179,13 +172,11 @@ export function AtlasStrategyView({
   strategies,
   onSave,
   onRemove,
-  onJumpMarket
 }: {
   lang: DisplayLang
   strategies: AtlasStrategy[]
   onSave(entry: AtlasStrategy): Promise<void>
   onRemove(id: string): Promise<void>
-  onJumpMarket(payload: SearchPayload): void
 }): JSX.Element {
   const mechanics = atlasData.mechanics
   const [activeKey, setActiveKey] = useState<MechanicKey>(mechanics[0]?.key ?? 'breach')
@@ -297,15 +288,6 @@ export function AtlasStrategyView({
     setDraft((d) => ({ ...d, mechanic: activeKey, kind: mechKind, highlights: mods, excludes: [] }))
   }
   /** 跳市场：预设词缀 stat 条件 → payload → applyPrefill */
-  const jumpMarket = (preset: StrategyPreset): void => {
-    if (!mech) return
-    const affixes = preset.affixes
-      .map((en) => mech.affixPool.find((a) => a.en === en))
-      .filter((a): a is StrategyAffix => !!a)
-      .map((a) => ({ statId: a.statId, en: a.en }))
-    const { payload } = buildAtlasQuery(affixes, mech.baseType)
-    onJumpMarket(payload)
-  }
   /** 生成过滤正则：套用到自定义（触发右侧输出实时计算） */
   const genRegex = (preset: StrategyPreset): void => applyPreset(preset)
 
@@ -374,7 +356,6 @@ export function AtlasStrategyView({
                     mech={mech}
                     lang={lang}
                     onApply={() => applyPreset(p)}
-                    onJumpMarket={() => jumpMarket(p)}
                     onGenRegex={() => genRegex(p)}
                   />
                 ))}

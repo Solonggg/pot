@@ -53,11 +53,7 @@ const cn: Record<string, string> = {
   'app.devBuild': '开发版',
 
   // —— 视图标题（侧栏导航用；副标题已随视图头移除） ——
-  'view.market.title': '市场搜索',
-  'view.results.title': '搜索结果',
   'view.prices.title': '实时物价',
-  'view.history.title': '搜索历史',
-  'view.favorites.title': '我的收藏',
   'view.mods.title': '词缀',
   'view.skills.title': '技能',
   'view.items.title': '物品',
@@ -65,58 +61,14 @@ const cn: Record<string, string> = {
   'view.atlas.title': '异界策略',
   'view.regex.title': '正则工具',
   'view.patches.title': '补丁',
-  'view.modifier.title': '市场汉化',
   'view.l10n.title': '补丁工具',
   'view.langworkshop.title': '语言工坊',
   'view.fx.title': '特效屏蔽',
   'view.settings.title': '设置',
 
   // —— 查价页 MarketView ——
-  'market.group.type_filters': '物品类别与稀有度',
-  'market.group.equipment_filters': '装备属性',
-  'market.group.req_filters': '等级与属性需求',
-  'market.group.map_filters': '换界石与地图',
-  'market.group.misc_filters': '杂项',
-  'market.group.trade_filters': '交易筛选',
-  'market.searchConditions': '搜索条件',
-  'market.enabledCount': '{n} 项已启用',
-  'market.emptyHint': '尚未选择条件，下方构建后点「搜索市场」',
-  'market.removeCondition': '移除条件',
-  'market.reset': '重置',
-  'market.searching': '搜索中…',
-  'market.search': '搜索市场',
-  'market.itemName': '物品名称',
-  'market.sellerStatus': '卖家状态',
-  'market.itemNamePlaceholder': '支持中文，如：猎首',
-  'market.itemType': '基底 / 宝石',
-  'market.itemTypePlaceholder': '支持中文，如：合成长弓',
-  'market.any': '任意',
-  'market.min': '最小',
-  'market.max': '最大',
-  'market.noCondition': '无条件搜索',
-  'market.summaryExclude': '排除：',
-  'market.summaryCount': '命中≥{n}：',
-  'market.quickZeroTip': '一键设最大为 0（免该属性需求）',
-  'market.hideFilters': '收起筛选',
-  'market.showFilters': '展开筛选',
-  'market.expandConditions': '展开条件',
 
   // —— 词缀条件组 AffixBuilder ——
-  'affix.title': '词缀条件组',
-  'affix.subtitle': '支持简中 / 繁中 / English 检索',
-  'affix.logicAnd': 'AND 全部',
-  'affix.logicNot': 'NOT 排除',
-  'affix.logicCount': 'COUNT 计数',
-  'affix.countMin': '命中 ≥',
-  'affix.countMinAria': '至少命中条数',
-  'affix.placeholder': '输入词缀，如：增加物理伤害 / increased physical damage',
-  'affix.remove': '删除词缀',
-  'affix.add': '+ 添加词缀',
-  'affix.typeAll': '全部',
-  'affix.typeAria': '词缀类型',
-  'affix.addGroup': '+ 添加词缀组',
-  'affix.removeGroup': '删除词缀组',
-  'affix.groupLogicAria': '词缀组逻辑',
 
   // —— 设置 SettingsView ——
   'settings.account.title': '官方网站登录（可选）',
@@ -192,25 +144,6 @@ const cn: Record<string, string> = {
   'settings.game.exeMissing': '未找到 PathOfExile.exe',
 
   // —— 词缀工作台 ModifierWorkbenchView ——
-  'modifier.version': '内置词缀版本',
-  'modifier.count': '{n} 条',
-  'modifier.twCoverage': '繁中覆盖率',
-  'modifier.myCalib': '我的校准',
-  'modifier.missingTw': '缺失繁中',
-  'modifier.tab.missing': '缺失',
-  'modifier.tab.covered': '已收录',
-  'modifier.tab.calibrated': '已校准',
-  'modifier.tab.conflict': '冲突',
-  'modifier.typeFilterAria': '分类筛选',
-  'modifier.allTypes': '全部分类',
-  'modifier.filterPlaceholder': '按英文或繁中过滤',
-  'modifier.readonlyNote': '内置词缀只读，你的校准不会被应用升级覆盖。共 {n} 条。',
-  'modifier.th.id': '稳定词条 ID',
-  'modifier.th.en': '英文原文',
-  'modifier.th.tw': '繁中校准',
-  'modifier.th.cn': '简中预览',
-  'modifier.th.state': '状态',
-  'modifier.noMatch': '没有匹配的词条',
 
   // —— 分页组件 Pager ——
   'pager.first': '首页',
@@ -221,15 +154,6 @@ const cn: Record<string, string> = {
   'pager.jumpAria': '跳转到页码',
 
   // —— 校准行 CalibrationRow ——
-  'calib.placeholder': '输入繁中译文',
-  'calib.conflictBase': '新版内置：{tw}',
-  'calib.save': '保存',
-  'calib.restore': '恢复',
-  'calib.restoreTitle': '恢复官方默认',
-  'calib.stateConflict': '与新版内置词缀冲突',
-  'calib.stateEdited': '有未保存修改',
-  'calib.stateSaved': '已保存到我的校准',
-  'calib.stateNone': '未校准',
 
   // —— 实时物价 PricesView ——
   'prices.loadFail': '加载失败',
@@ -373,9 +297,6 @@ const cn: Record<string, string> = {
   'favorites.remove': '移除收藏',
 
   // —— 搜索历史 HistoryView ——
-  'history.empty': '还没有搜索历史。在市场搜索执行一次搜索后会自动记录。',
-  'history.copyToSearch': '复制到市场搜索',
-  'history.remove': '删除',
 
   // —— 购买抽屉 PurchaseDrawer ——
   'purchase.title': '在游戏内完成购买',
@@ -650,7 +571,6 @@ const cn: Record<string, string> = {
   'atlas.presetsTitle': '推荐组合',
   'atlas.applyToCustom': '套用到自定义',
   'atlas.genRegex': '生成过滤正则',
-  'atlas.jumpMarket': '跳市场搜索',
   'atlas.unlinked': '未联动',
   'atlas.passivesTitle': '天赋关键节点',
   'atlas.community': '社区整理',

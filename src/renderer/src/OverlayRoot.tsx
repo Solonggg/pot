@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ItemCard } from './components/ItemCard'
-import { ResultRow } from './views/ResultsView'
+import { ResultRow } from './components/ResultRow'
 import type { SearchResult, TradeError } from '@shared/trade'
 import { t } from './i18n'
 import { useAppStore } from './store'
@@ -73,7 +73,7 @@ export function OverlayRoot(): JSX.Element {
       {state.phase === 'done' && active && (
         <>
           <div className="overlay-card-wrap">
-            <ItemCard lang={lang} item={active} favored={false} onToggleFavorite={() => {}} />
+            <ItemCard lang={lang} item={active} />
           </div>
           <div className="overlay-ladder">
             {items.slice(0, 5).map((it, i) => (

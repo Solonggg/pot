@@ -51,11 +51,7 @@ const en: Record<string, string> = {
   'app.devBuild': 'Dev Build',
 
   // —— View titles (used by sidebar nav; subtitles removed with view-head) ——
-  'view.market.title': 'Market Search',
-  'view.results.title': 'Search Results',
   'view.prices.title': 'Live Prices',
-  'view.history.title': 'Search History',
-  'view.favorites.title': 'My Favorites',
   'view.mods.title': 'Modifiers',
   'view.skills.title': 'Skills',
   'view.items.title': 'Items',
@@ -63,58 +59,14 @@ const en: Record<string, string> = {
   'view.atlas.title': 'Atlas Strategy',
   'view.regex.title': 'Regex Tool',
   'view.patches.title': 'Patches',
-  'view.modifier.title': 'Market Localization',
   'view.l10n.title': 'Patch Tools',
   'view.langworkshop.title': 'Language Workshop',
   'view.fx.title': 'Effect Filtering',
   'view.settings.title': 'Settings',
 
   // —— Market view ——
-  'market.group.type_filters': 'Type & Rarity',
-  'market.group.equipment_filters': 'Equipment Stats',
-  'market.group.req_filters': 'Level & Attribute Reqs',
-  'market.group.map_filters': 'Waystones & Maps',
-  'market.group.misc_filters': 'Misc',
-  'market.group.trade_filters': 'Trade Filters',
-  'market.searchConditions': 'Search Conditions',
-  'market.enabledCount': '{n} enabled',
-  'market.emptyHint': 'No conditions yet — build below, then hit Search Market.',
-  'market.removeCondition': 'Remove condition',
-  'market.reset': 'Reset',
-  'market.searching': 'Searching…',
-  'market.search': 'Search Market',
-  'market.itemName': 'Item Name',
-  'market.sellerStatus': 'Seller Status',
-  'market.itemNamePlaceholder': 'e.g. Headhunter',
-  'market.itemType': 'Base / Gem',
-  'market.itemTypePlaceholder': 'e.g. Composite Bow',
-  'market.any': 'Any',
-  'market.min': 'Min',
-  'market.max': 'Max',
-  'market.noCondition': 'No conditions',
-  'market.summaryExclude': 'Exclude: ',
-  'market.summaryCount': 'Hits ≥{n}: ',
-  'market.quickZeroTip': 'Set max to 0 (waive this attribute requirement)',
-  'market.hideFilters': 'Hide filters',
-  'market.showFilters': 'Show filters',
-  'market.expandConditions': 'Expand conditions',
 
   // —— Affix conditions ——
-  'affix.title': 'Affix Conditions',
-  'affix.subtitle': 'Search in Simplified / Traditional Chinese & English',
-  'affix.logicAnd': 'AND all',
-  'affix.logicNot': 'NOT exclude',
-  'affix.logicCount': 'COUNT',
-  'affix.countMin': 'Hits ≥',
-  'affix.countMinAria': 'Minimum hit count',
-  'affix.placeholder': 'Enter an affix, e.g. increased physical damage',
-  'affix.remove': 'Remove affix',
-  'affix.add': '+ Add affix',
-  'affix.typeAll': 'All',
-  'affix.typeAria': 'Affix type',
-  'affix.addGroup': '+ Add stat group',
-  'affix.removeGroup': 'Remove stat group',
-  'affix.groupLogicAria': 'Stat group logic',
 
   // —— Settings ——
   'settings.account.title': 'Official site login (optional)',
@@ -190,25 +142,6 @@ const en: Record<string, string> = {
   'settings.game.exeMissing': 'PathOfExile.exe not found',
 
   // —— Modifier workbench ——
-  'modifier.version': 'Built-in modifier version',
-  'modifier.count': '{n} entries',
-  'modifier.twCoverage': 'TC coverage',
-  'modifier.myCalib': 'My calibrations',
-  'modifier.missingTw': 'Missing TC',
-  'modifier.tab.missing': 'Missing',
-  'modifier.tab.covered': 'Covered',
-  'modifier.tab.calibrated': 'Calibrated',
-  'modifier.tab.conflict': 'Conflict',
-  'modifier.typeFilterAria': 'Category filter',
-  'modifier.allTypes': 'All categories',
-  'modifier.filterPlaceholder': 'Filter by English or Traditional Chinese',
-  'modifier.readonlyNote': 'Built-in modifier is read-only; your calibrations survive app upgrades. {n} total.',
-  'modifier.th.id': 'Stable stat ID',
-  'modifier.th.en': 'English source',
-  'modifier.th.tw': 'TC calibration',
-  'modifier.th.cn': 'SC preview',
-  'modifier.th.state': 'State',
-  'modifier.noMatch': 'No matching entries',
 
   // —— Pager component ——
   'pager.first': 'First',
@@ -219,15 +152,6 @@ const en: Record<string, string> = {
   'pager.jumpAria': 'Jump to page',
 
   // —— Calibration row ——
-  'calib.placeholder': 'Enter Traditional Chinese translation',
-  'calib.conflictBase': 'New built-in: {tw}',
-  'calib.save': 'Save',
-  'calib.restore': 'Restore',
-  'calib.restoreTitle': 'Restore official default',
-  'calib.stateConflict': 'Conflicts with new built-in modifier',
-  'calib.stateEdited': 'Unsaved changes',
-  'calib.stateSaved': 'Saved to my calibrations',
-  'calib.stateNone': 'Not calibrated',
 
   // —— Live prices ——
   'prices.loadFail': 'Failed to load',
@@ -371,9 +295,6 @@ const en: Record<string, string> = {
   'favorites.remove': 'Remove favorite',
 
   // —— Search history ——
-  'history.empty': 'No search history yet. It records automatically after you search in Market Search.',
-  'history.copyToSearch': 'Copy to Market Search',
-  'history.remove': 'Delete',
 
   // —— Purchase drawer ——
   'purchase.title': 'Complete purchase in-game',
@@ -648,7 +569,6 @@ const en: Record<string, string> = {
   'atlas.presetsTitle': 'Recommended setups',
   'atlas.applyToCustom': 'Apply to custom',
   'atlas.genRegex': 'Generate filter regex',
-  'atlas.jumpMarket': 'Search market',
   'atlas.unlinked': 'not linked',
   'atlas.passivesTitle': 'Key passive nodes',
   'atlas.community': 'community-curated',

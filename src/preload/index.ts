@@ -14,11 +14,6 @@ const api: PotApi = {
     fetchMore: (queryId: string, ids: string[]) => ipcRenderer.invoke(IPC.tradeFetchMore, queryId, ids),
     rateSnapshot: () => ipcRenderer.invoke(IPC.tradeRateSnapshot)
   },
-  favorites: {
-    list: () => ipcRenderer.invoke(IPC.favList),
-    add: (item, league: string) => ipcRenderer.invoke(IPC.favAdd, item, league),
-    remove: (id: string) => ipcRenderer.invoke(IPC.favRemove, id)
-  },
   atlas: {
     list: () => ipcRenderer.invoke(IPC.atlasList),
     save: (entry) => ipcRenderer.invoke(IPC.atlasSave, entry),
@@ -28,11 +23,6 @@ const api: PotApi = {
     list: () => ipcRenderer.invoke(IPC.regexPresetsList),
     save: (entry) => ipcRenderer.invoke(IPC.regexPresetsSave, entry),
     remove: (id: string) => ipcRenderer.invoke(IPC.regexPresetsRemove, id)
-  },
-  modifier: {
-    listOverrides: () => ipcRenderer.invoke(IPC.modOverridesList),
-    saveOverride: (entry) => ipcRenderer.invoke(IPC.modOverrideSave, entry),
-    removeOverride: (statId: string, textEn: string) => ipcRenderer.invoke(IPC.modOverrideRemove, statId, textEn)
   },
   l10n: {
     userList: () => ipcRenderer.invoke(IPC.l10nUserList),
@@ -80,11 +70,6 @@ const api: PotApi = {
       return () => ipcRenderer.removeListener(IPC.overlayState, handler)
     },
     hide: () => ipcRenderer.send(IPC.overlayHide)
-  },
-  history: {
-    list: () => ipcRenderer.invoke(IPC.historyList),
-    add: (entry) => ipcRenderer.invoke(IPC.historyAdd, entry),
-    remove: (id: string) => ipcRenderer.invoke(IPC.historyRemove, id)
   },
   gamefiles: {
     status: () => ipcRenderer.invoke(IPC.gamefilesStatus),
