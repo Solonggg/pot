@@ -1,0 +1,29 @@
+/* 层序照基座 preview：reset → tailwind → astryx 基座 → 主题 → app 层 → utilities */
+@layer reset, theme, base, astryx-base, astryx-theme, components, app, utilities;
+
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import '@astryxdesign/core/reset.css';
+@import '@astryxdesign/core/astryx.css';
+@import './themes/gothic-dense/gothic-dense.css';
+@import '@astryxdesign/core/tailwind-theme.css';
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-emphasized) transparent;
+  }
+}
+
+@layer app {
+  body {
+    font-family: var(--font-family-body, system-ui, sans-serif);
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+  }
+  .astryx-kbd kbd { border-bottom-width: 0; }
+}

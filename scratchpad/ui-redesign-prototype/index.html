@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Pot 布局栅格原型</title>
+<link rel="stylesheet" href="proto.css">
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="app" id="app">
+    <header class="titlebar">
+      <div class="brand"><b>P<span>OT</span></b></div>
+      <div class="league">Runes of Aldur</div>
+      <div class="tb-space"></div>
+      <div class="langs"><button class="on">简中</button><button>繁中</button><button>English</button></div>
+      <div class="winbtns"><span>—</span><span>☐</span><span>✕</span></div>
+    </header>
+    <aside class="sidebar">
+      <nav class="nav-scroll" id="nav"></nav>
+      <div class="nav-foot" id="navFoot"></div>
+    </aside>
+    <main class="main">
+      <div class="page-head" id="head"></div>
+      <div class="page-body" id="body"></div>
+    </main>
+    <footer class="statusbar">
+      <span><i></i>游戏数据 已同步</span><span>物价 3 分钟前更新</span><span class="r" id="sizeInfo"></span>
+    </footer>
+  </div>
+</div>
+<div class="review-bar">
+  <button id="bGrid">栅格</button>
+  <button id="bNav">侧栏收放</button>
+  <button data-size="1440x900">1440×900</button>
+  <button data-size="1120x720">1120×720</button>
+  <button data-size="">跟随窗口</button>
+</div>
+
+<script src="pages.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

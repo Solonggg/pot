@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "astryx-prototype",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "scratchpad/astryx-prototype", "run", "dev"],
+      "port": 5178
+    }
+  ]
+}

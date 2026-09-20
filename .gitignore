@@ -12,3 +12,5 @@ tools/*
 tools/bundle-compress/target/
 .codex_external/
 .craft-data-round2-input.json
+.claude/worktrees/
+.playwright-mcp/
