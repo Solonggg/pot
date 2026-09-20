@@ -10,9 +10,6 @@ export type WindowAction = 'minimize' | 'maximize' | 'close'
 export const IPC = {
   windowAction: 'window:action',
   windowIsMaximized: 'window:is-maximized',
-  tradeSearch: 'trade:search',
-  tradeFetchMore: 'trade:fetch-more',
-  tradeRateSnapshot: 'trade:rate-snapshot',
   atlasList: 'atlas:list',
   atlasSave: 'atlas:save',
   atlasRemove: 'atlas:remove',
@@ -37,16 +34,10 @@ export const IPC = {
   settingsGet: 'settings:get',
   settingsSave: 'settings:save',
   gameData: 'game:data',
-  gameHandoff: 'game:handoff',
   gameDetectPath: 'game:detect-path',
   gameBrowsePath: 'game:browse-path',
-  overlayState: 'overlay:state',
-  overlayHide: 'overlay:hide',
   regexQuickHide: 'regexQuick:hide',
   regexQuickCopy: 'regexQuick:copy',
-  authLogin: 'auth:login',
-  authStatus: 'auth:status',
-  authLogout: 'auth:logout',
   gamefilesStatus: 'gamefiles:status',
   gamefilesApply: 'gamefiles:apply',
   gamefilesRestore: 'gamefiles:restore',
@@ -83,12 +74,11 @@ export interface DataSyncRunResult {
   error?: string
 }
 
-import type { SearchPayload, SearchResult, RateLimitSnapshot, TradeItem } from './trade'
 import type { AtlasStrategy } from './atlas'
 import type { RegexPreset } from './regex-presets'
 import type { L10nScanResponse, L10nScanResult, L10nUserOverride } from './l10n'
 import type { PatchEntry } from './patches'
-import type { AppSettings, HandoffResult, AuthStatus, GamePathCandidate } from './auth'
+import type { AppSettings, GamePathCandidate } from './auth'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
 import type { GameData } from './gamedb/types'
 import type {
@@ -114,12 +104,6 @@ export interface PotApi {
   window: {
     action(action: WindowAction): void
     isMaximized(): Promise<boolean>
-  }
-  trade: {
-    search(league: string, payload: SearchPayload): Promise<SearchResult>
-    /** 「加载更多」：对既有 queryId 续取一批结果 id（≤10/请求），不重新 search */
-    fetchMore(queryId: string, ids: string[]): Promise<TradeItem[]>
-    rateSnapshot(): Promise<{ search: RateLimitSnapshot; fetch: RateLimitSnapshot }>
   }
   atlas: {
     list(): Promise<AtlasStrategy[]>
@@ -168,23 +152,11 @@ export interface PotApi {
     get(): Promise<AppSettings>
     save(s: AppSettings): Promise<AppSettings>
   }
-  auth: {
-    /** 调起官方网页登录窗，登录完成后抓 cookie 并返回登录态 */
-    login(): Promise<AuthStatus>
-    status(): Promise<AuthStatus>
-    logout(): Promise<AuthStatus>
-  }
   game: {
-    handoff(whisper: string | null): Promise<HandoffResult>
     /** 自动探测游戏安装路径候选（Steam / 官方独立），非 win32 返回空数组 */
     detectPath(): Promise<GamePathCandidate[]>
     /** 弹目录选择框浏览游戏安装目录，取消返回 null，选中则按启发式分类并校验 exe */
     browsePath(): Promise<GamePathCandidate | null>
-  }
-  overlay: {
-    /** 注册状态监听，返回取消订阅函数（组件卸载时调用以防监听器泄漏） */
-    onState(cb: (state: unknown) => void): () => void
-    hide(): void
   }
   /** 正则速取浮层：复制走 main 侧 clipboard（浮层未聚焦时 navigator.clipboard 不可用） */
   regexQuick: {

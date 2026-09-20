@@ -2,55 +2,8 @@ import { useEffect, useState } from 'react'
 import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { modifier } from '../modifier'
-import { REGEX_QUICK_HOTKEY_DEFAULT, type AppSettings, type AuthStatus, type GameClientKind, type GameClientLang, type GamePathCandidate } from '@shared/auth'
+import { REGEX_QUICK_HOTKEY_DEFAULT, type AppSettings, type GameClientKind, type GameClientLang, type GamePathCandidate } from '@shared/auth'
 import { useT } from '../i18n'
-
-/** 官方网站登录块（网页登录抓 cookie，解锁需登录的功能）：并入「游戏」卡，不再独立成卡 */
-function AccountLogin(): JSX.Element {
-  const t = useT()
-  const [status, setStatus] = useState<AuthStatus>({ loggedIn: false })
-  const [busy, setBusy] = useState(false)
-
-  useEffect(() => {
-    window.pot.auth.status().then(setStatus)
-  }, [])
-
-  const login = async (): Promise<void> => {
-    setBusy(true)
-    try {
-      setStatus(await window.pot.auth.login())
-    } finally {
-      setBusy(false)
-    }
-  }
-  const logout = async (): Promise<void> => {
-    setStatus(await window.pot.auth.logout())
-  }
-
-  return (
-    <div className="settings-sub">
-      <div className="settings-sub-head">
-        <strong>{t('settings.account.title')}</strong>
-        <span>{t('settings.account.desc')}</span>
-      </div>
-      <div className="account-row">
-        <span className={`account-state ${status.loggedIn ? 'on' : ''}`}>
-          <i className="state-dot" />
-          {status.loggedIn ? t('settings.account.loggedIn') : t('settings.account.loggedOut')}
-        </span>
-        {status.loggedIn ? (
-          <button className="btn ghost" onClick={logout}>
-            {t('settings.account.logout')}
-          </button>
-        ) : (
-          <button className="btn primary" disabled={busy} onClick={login}>
-            {busy ? t('settings.account.loggingIn') : t('settings.account.login')}
-          </button>
-        )}
-      </div>
-    </div>
-  )
-}
 
 /** 客户端类型文案 */
 function clientLabel(t: (k: string) => string, client: GameClientKind): string {
@@ -233,8 +186,6 @@ function GameCard({
         <div className="field-hint">{t('settings.game.regexHotkeyHint')}</div>
       </div>
 
-      {/* 官网市场登录整体移入本卡 */}
-      <AccountLogin />
     </section>
   )
 }

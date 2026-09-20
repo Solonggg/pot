@@ -6,33 +6,9 @@
  */
 const cn: Record<string, string> = {
   // —— 搜索结果区 ——
-  'results.empty': '尚未执行搜索，请先在市场搜索构建条件。',
-  'results.noMatch': '没有符合条件的在售物品，试着放宽筛选条件。',
-  'results.summary': '共 {total} 条，已取回 {fetched} 条',
-  'results.cached': '（缓存）',
-  'results.retryAfter': '（约 {sec} 秒后可重试）',
-  'results.loadMore': '加载更多',
-  'results.loadingMore': '取回中…',
-  'results.fetchCap': '官方单次查询最多返回 {cap} 条，如需更多请缩小筛选范围',
 
   // —— 物品卡 / 行 ——
-  'item.online': '在线',
-  'item.afk': '暂离',
-  'item.offline': '离线',
-  'item.ilvl': '物品等级',
-  'item.unpriced': '未标价',
-  'item.requirements': '需求',
-  'item.copyWhisper': '复制私聊',
   'item.copied': '已复制',
-  'item.buy': '进入游戏购买',
-  'item.buyLocked': '购买交接将在 G8 提供',
-  'item.fav': '收藏',
-  'item.unfav': '取消收藏',
-  'item.calibrate': '校准此词缀翻译',
-  'item.listedAt': '{time}上架',
-  'item.corrupted': '已腐化',
-  'mod.prefixTier': '前缀 T{n}',
-  'mod.suffixTier': '后缀 T{n}',
 
   // —— 相对时间 ——
   'time.justNow': '刚刚',
@@ -71,22 +47,6 @@ const cn: Record<string, string> = {
   // —— 词缀条件组 AffixBuilder ——
 
   // —— 设置 SettingsView ——
-  'settings.account.title': '官方网站登录（可选）',
-  'settings.account.desc': '登录解锁需账号的功能：weight 加权词缀逻辑、更高的市场请求配额。登录在官方页面手动完成，仅会话 cookie 存本地。',
-  'settings.account.loggedIn': '已登录（使用你的账号 cookie）',
-  'settings.account.loggedOut': '未登录',
-  'settings.account.logout': '退出登录',
-  'settings.account.loggingIn': '登录窗已打开…',
-  'settings.account.login': '网页登录',
-  'settings.privacy.title': '数据与隐私边界',
-  'settings.privacy.desc': '只保留实现核心市场流程所需的数据。',
-  'settings.privacy.cookieTitle': '登录可选，cookie 仅存本地',
-  'settings.privacy.cookieDesc': '默认走与官网相同的公开接口；如登录，仅会话 cookie 存于本地用于注入请求，不上传任何账号信息。',
-  'settings.privacy.rateTitle': '市场请求遵循官方限频',
-  'settings.privacy.rateDesc': '冷却期间保留当前结果，不进行并发突发请求。',
-  'settings.privacy.buyTitle': '购买在游戏内完成',
-  'settings.privacy.buyDesc': '应用不扣款、不确认交易，也不自动操作游戏角色。',
-  'settings.lang.title': '语言与物价',
   'settings.lang.uiLang': '界面语言',
   'settings.lang.translator': '公告翻译器',
   'settings.translator.claude': '本地 claude CLI',
@@ -124,7 +84,6 @@ const cn: Record<string, string> = {
   'settings.system.sourcesDesc': '词缀 / 技能 / 通货等游戏数据来自 poe2db；实时物价来自 poe2scout；补丁公告与市场接口来自 pathofexile2.com 官方。',
   'settings.system.disclaimerTitle': '免责声明',
   'settings.system.disclaimerDesc': '本工具与 Grinding Gear Games 无关，为非官方工具。',
-  'settings.game.title': '游戏客户端',
   'settings.game.desc': '设置游戏安装目录、默认联盟与客户端语言，供汉化补丁 / 特效屏蔽使用。',
   'settings.game.defaultLeague': '默认联盟',
   'settings.game.clientLang': '客户端语言',
@@ -299,34 +258,9 @@ const cn: Record<string, string> = {
   // —— 搜索历史 HistoryView ——
 
   // —— 购买抽屉 PurchaseDrawer ——
-  'purchase.title': '在游戏内完成购买',
-  'purchase.aria': '游戏内购买',
-  'purchase.close': '关闭',
-  'purchase.noticeTitle': '最终购买将在 Path of Exile 2 中完成。',
-  'purchase.noticeDesc': '请先启动游戏并进入对应联盟；Pot 不会扣款、确认交易或自动操作角色。',
-  'purchase.item': '物品',
-  'purchase.price': '价格',
-  'purchase.seller': '卖家角色',
-  'purchase.status': '状态',
-  'purchase.sellerPrefix': '卖家',
-  'purchase.steps': '购买步骤',
-  'purchase.step1': '检查 PoE2 客户端与当前联盟。',
-  'purchase.step2': '点击下方按钮：定位信息进入剪贴板，游戏窗口被聚焦。',
-  'purchase.step3': '在游戏聊天框粘贴（Ctrl+V）联系卖家，自行确认最终购买。',
-  'purchase.resultCopied': '定位信息已复制',
-  'purchase.resultNoWhisper': '该条目无私聊文本',
-  'purchase.resultFocused': '，游戏窗口已聚焦。',
-  'purchase.resultNotFocused': '；未找到运行中的游戏窗口，请手动切换到游戏。',
-  'purchase.cancel': '取消',
 
   // —— 正则工具 RegexToolView ——
-  'regex.highlightTitle': '高亮词缀',
-  'regex.highlightHint': '物品含任一词缀即被游戏搜索框高亮；支持简中 / 繁中 / English 检索词缀',
-  'regex.highlightPlaceholder': '搜索要高亮的词缀，如：先祖之灵 / maximum Life',
   'regex.empty': '尚未添加',
-  'regex.excludeTitle': '排除词缀',
-  'regex.excludeHint': '含排除词缀的物品不会被高亮（生成 !token）',
-  'regex.excludePlaceholder': '搜索要排除的词缀',
   'regex.previewTitle': '测试预览',
   'regex.previewHint': '粘贴物品文本（游戏内 Ctrl+C），命中行按游戏内高亮效果显示',
   'regex.previewPlaceholder': '粘贴物品词缀文本测试匹配效果',
@@ -710,15 +644,6 @@ const cn: Record<string, string> = {
   'fxView.skills.empty': '无匹配技能。',
 
   // —— Overlay 浮层 OverlayRoot ——
-  'overlay.title': '查价',
-  'overlay.match': '词缀 {matched}/{total}',
-  'overlay.reading': '正在读取物品…',
-  'overlay.noItem': '未识别到物品。请在游戏内将鼠标悬停物品后按快捷键。',
-  'overlay.searching': '正在查询市场（{matched}/{total} 条词缀已匹配）…',
-  'overlay.queryFail': '查询失败',
-  'overlay.retryAfter': '（约 {sec} 秒后重试）',
-  'overlay.cardFoot': '{league} · 共 {total} 条',
-  'overlay.noMatch': '没有符合条件的在售物品。',
   'app.windowControls': '窗口控制',
   'app.mainNav': '主导航'
 }

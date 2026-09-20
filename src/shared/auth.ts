@@ -1,6 +1,5 @@
 /**
- * 设置、登录态与购买交接类型
- * 登录方案：设置页调起官方网页登录 → 抓 pathofexile.com cookie 存本地 → 接口请求注入
+ * 设置类型
  * author: wangjie
  */
 
@@ -72,17 +71,4 @@ export interface AppSettings {
   appliedFxSkills?: string[]
   /** 上次实际应用（写回游戏）时的每技能自定义屏蔽维度，与 UI 编辑态 fxSkillDims 分离；还原后清空 */
   appliedFxSkillDims?: Record<string, import('./gamefiles').FxDim[]>
-}
-
-/** 官方网站登录态（基于本地缓存的 POESESSID 会话 cookie） */
-export interface AuthStatus {
-  loggedIn: boolean
-}
-
-/** 购买交接结果：复制定位信息并聚焦游戏窗口 */
-export interface HandoffResult {
-  /** 定位信息是否已写入剪贴板 */
-  copied: boolean
-  /** 游戏窗口是否找到并聚焦 */
-  gameFocused: boolean
 }

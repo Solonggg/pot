@@ -1,6 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { IPC, type PotApi, type WindowAction } from '@shared/ipc'
-import type { SearchPayload } from '@shared/trade'
 
 const api: PotApi = {
   platform: process.platform,
@@ -8,11 +7,6 @@ const api: PotApi = {
   window: {
     action: (action: WindowAction) => ipcRenderer.send(IPC.windowAction, action),
     isMaximized: () => ipcRenderer.invoke(IPC.windowIsMaximized)
-  },
-  trade: {
-    search: (league: string, payload: SearchPayload) => ipcRenderer.invoke(IPC.tradeSearch, league, payload),
-    fetchMore: (queryId: string, ids: string[]) => ipcRenderer.invoke(IPC.tradeFetchMore, queryId, ids),
-    rateSnapshot: () => ipcRenderer.invoke(IPC.tradeRateSnapshot)
   },
   atlas: {
     list: () => ipcRenderer.invoke(IPC.atlasList),
@@ -49,27 +43,13 @@ const api: PotApi = {
     get: () => ipcRenderer.invoke(IPC.settingsGet),
     save: (s) => ipcRenderer.invoke(IPC.settingsSave, s)
   },
-  auth: {
-    login: () => ipcRenderer.invoke(IPC.authLogin),
-    status: () => ipcRenderer.invoke(IPC.authStatus),
-    logout: () => ipcRenderer.invoke(IPC.authLogout)
-  },
   game: {
-    handoff: (whisper: string | null) => ipcRenderer.invoke(IPC.gameHandoff, whisper),
     detectPath: () => ipcRenderer.invoke(IPC.gameDetectPath),
     browsePath: () => ipcRenderer.invoke(IPC.gameBrowsePath)
   },
   regexQuick: {
     copy: (text: string) => ipcRenderer.send(IPC.regexQuickCopy, text),
     hide: () => ipcRenderer.send(IPC.regexQuickHide)
-  },
-  overlay: {
-    onState: (cb) => {
-      const handler = (_e: unknown, state: unknown): void => cb(state)
-      ipcRenderer.on(IPC.overlayState, handler)
-      return () => ipcRenderer.removeListener(IPC.overlayState, handler)
-    },
-    hide: () => ipcRenderer.send(IPC.overlayHide)
   },
   gamefiles: {
     status: () => ipcRenderer.invoke(IPC.gamefilesStatus),

@@ -4,33 +4,9 @@
  */
 const en: Record<string, string> = {
   // —— Search results ——
-  'results.empty': 'No search yet — build conditions in Market Search first.',
-  'results.noMatch': 'No matching listings. Try loosening the filters.',
-  'results.summary': '{total} total · {fetched} fetched',
-  'results.cached': ' (cached)',
-  'results.retryAfter': ' (retry in ~{sec}s)',
-  'results.loadMore': 'Load more',
-  'results.loadingMore': 'Fetching…',
-  'results.fetchCap': 'The official API returns at most {cap} results per search — narrow the filters for more.',
 
   // —— Item card / row ——
-  'item.online': 'Online',
-  'item.afk': 'AFK',
-  'item.offline': 'Offline',
-  'item.ilvl': 'Item Level',
-  'item.unpriced': 'Unpriced',
-  'item.requirements': 'Requires',
-  'item.copyWhisper': 'Copy Whisper',
   'item.copied': 'Copied',
-  'item.buy': 'Buy In-Game',
-  'item.buyLocked': 'Purchase handoff arrives in G8',
-  'item.fav': 'Favorite',
-  'item.unfav': 'Unfavorite',
-  'item.calibrate': 'Calibrate this modifier',
-  'item.listedAt': 'listed {time}',
-  'item.corrupted': 'Corrupted',
-  'mod.prefixTier': 'Prefix T{n}',
-  'mod.suffixTier': 'Suffix T{n}',
 
   // —— Relative time ——
   'time.justNow': 'just now',
@@ -69,22 +45,6 @@ const en: Record<string, string> = {
   // —— Affix conditions ——
 
   // —— Settings ——
-  'settings.account.title': 'Official site login (optional)',
-  'settings.account.desc': 'Log in to unlock account-gated features: weighted affix logic and a higher market request quota. Login is done manually on the official page; only the session cookie is stored locally.',
-  'settings.account.loggedIn': 'Logged in (using your account cookie)',
-  'settings.account.loggedOut': 'Not logged in',
-  'settings.account.logout': 'Log out',
-  'settings.account.loggingIn': 'Login window opened…',
-  'settings.account.login': 'Web login',
-  'settings.privacy.title': 'Data & privacy boundary',
-  'settings.privacy.desc': 'Only the data needed for the core market flow is kept.',
-  'settings.privacy.cookieTitle': 'Login optional, cookie stays local',
-  'settings.privacy.cookieDesc': 'By default uses the same public API as the official site; if logged in, only the session cookie is stored locally to inject into requests — no account info is uploaded.',
-  'settings.privacy.rateTitle': 'Market requests follow official rate limits',
-  'settings.privacy.rateDesc': 'Keeps current results during cooldown; no concurrent burst requests.',
-  'settings.privacy.buyTitle': 'Purchase completed in-game',
-  'settings.privacy.buyDesc': 'The app never pays, confirms trades, or controls your in-game character.',
-  'settings.lang.title': 'Language & prices',
   'settings.lang.uiLang': 'Display language',
   'settings.lang.translator': 'Announcement translator',
   'settings.translator.claude': 'Local claude CLI',
@@ -122,7 +82,6 @@ const en: Record<string, string> = {
   'settings.system.sourcesDesc': 'Game data (modifiers / skills / currency) comes from poe2db; live prices from poe2scout; patch notes and the market API from the official pathofexile2.com.',
   'settings.system.disclaimerTitle': 'Disclaimer',
   'settings.system.disclaimerDesc': 'This tool is not affiliated with or endorsed by Grinding Gear Games; it is unofficial.',
-  'settings.game.title': 'Game client',
   'settings.game.desc': 'Set the game install folder, default league and client language for the localization patch / effect-blocking features.',
   'settings.game.defaultLeague': 'Default league',
   'settings.game.clientLang': 'Client language',
@@ -297,34 +256,9 @@ const en: Record<string, string> = {
   // —— Search history ——
 
   // —— Purchase drawer ——
-  'purchase.title': 'Complete purchase in-game',
-  'purchase.aria': 'In-game purchase',
-  'purchase.close': 'Close',
-  'purchase.noticeTitle': 'The final purchase is completed in Path of Exile 2.',
-  'purchase.noticeDesc': 'Launch the game and enter the matching league first; Pot never pays, confirms trades, or controls your character.',
-  'purchase.item': 'Item',
-  'purchase.price': 'Price',
-  'purchase.seller': 'Seller',
-  'purchase.status': 'Status',
-  'purchase.sellerPrefix': 'Seller ',
-  'purchase.steps': 'Steps',
-  'purchase.step1': 'Check the PoE2 client and current league.',
-  'purchase.step2': 'Click the button below: the whisper goes to the clipboard and the game window is focused.',
-  'purchase.step3': 'Paste (Ctrl+V) in the game chat to contact the seller; confirm the purchase yourself.',
-  'purchase.resultCopied': 'Whisper copied',
-  'purchase.resultNoWhisper': 'No whisper text for this listing',
-  'purchase.resultFocused': ', game window focused.',
-  'purchase.resultNotFocused': '; no running game window found, please switch to the game manually.',
-  'purchase.cancel': 'Cancel',
 
   // —— Regex tool ——
-  'regex.highlightTitle': 'Highlight affixes',
-  'regex.highlightHint': 'An item with any of these affixes gets highlighted in the in-game search box; search affixes in SC / TC / English',
-  'regex.highlightPlaceholder': 'Search an affix to highlight, e.g. maximum Life',
   'regex.empty': 'None added yet',
-  'regex.excludeTitle': 'Exclude affixes',
-  'regex.excludeHint': 'Items with an excluded affix are not highlighted (generates !token)',
-  'regex.excludePlaceholder': 'Search an affix to exclude',
   'regex.previewTitle': 'Test preview',
   'regex.previewHint': 'Paste item text (in-game Ctrl+C); matching lines show as in-game highlight',
   'regex.previewPlaceholder': 'Paste item affix text to test matching',
@@ -708,15 +642,6 @@ const en: Record<string, string> = {
   'fxView.skills.empty': 'No matching skills.',
 
   // —— Overlay ——
-  'overlay.title': 'Price check',
-  'overlay.match': 'Affixes {matched}/{total}',
-  'overlay.reading': 'Reading item…',
-  'overlay.noItem': 'No item detected. Hover an item in-game and press the hotkey.',
-  'overlay.searching': 'Querying market ({matched}/{total} affixes matched)…',
-  'overlay.queryFail': 'Query failed',
-  'overlay.retryAfter': ' (retry in ~{sec}s)',
-  'overlay.cardFoot': '{league} · {total} listings',
-  'overlay.noMatch': 'No matching listings.',
   'app.windowControls': 'Window controls',
   'app.mainNav': 'Main navigation'
 }

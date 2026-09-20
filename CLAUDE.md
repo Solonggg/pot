@@ -17,7 +17,7 @@ npm run build
 POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 ```
 
-所有常用视图读取本地数据；游戏内 Overlay 查价走真实 trade2 请求，不在截图流程内。
+所有视图读取本地数据，截图流程不发起网络请求。
 
 ## 硬性边界
 
