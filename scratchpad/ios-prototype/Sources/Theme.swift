@@ -543,26 +543,20 @@ struct BottomSheet<Content: View>: View {
     }
 }
 
-/// 悬浮卡：背后页面模糊并压暗，内容居中浮起（像游戏内悬停提示），超高时滚动；点任意处或下拉关闭。
+/// 悬浮卡：没有底板，内容直接贴在屏幕下方（背后遮罩由调用方画），超高时滚动；点卡片或下拉关闭。
 struct FloatingCard<Content: View>: View {
     let onClose: () -> Void
     @ViewBuilder var content: Content
     @State private var drag: CGFloat = 0
 
     var body: some View {
-        ZStack {
-            Rectangle().fill(.ultraThinMaterial)
-                .overlay(Color.black.opacity(0.3))
-                .ignoresSafeArea()
-            ViewThatFits(in: .vertical) {
-                content.padding(16)
-                ScrollView { content.padding(16).padding(.vertical, 24) }
-                    .scrollIndicators(.hidden)
-            }
-            .offset(y: drag)
-            .opacity(1 - Double(min(drag, 200)) / 400)
+        ViewThatFits(in: .vertical) {
+            content.padding(.horizontal, 16).padding(.bottom, 16)
+            ScrollView { content.padding(.horizontal, 16).padding(.bottom, 16) }
+                .scrollIndicators(.hidden)
+                .defaultScrollAnchor(.bottom)
         }
-        .contentShape(Rectangle())
+        .offset(y: drag)
         .onTapGesture(perform: onClose)
         .simultaneousGesture(
             DragGesture(minimumDistance: 12)

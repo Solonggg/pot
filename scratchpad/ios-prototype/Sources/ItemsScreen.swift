@@ -132,7 +132,13 @@ struct ItemsScreen: View {
             VStack(spacing: 12) {
                 if card.tooltip?.lines.isEmpty ?? true { BundleImage(path: item.icon, size: 64) }
                 TooltipView(card: card)
-                Text(foot).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                Text(foot)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.muted)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 32)
+                    .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 0.5))
             }
         }
     }

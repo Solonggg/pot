@@ -29,8 +29,14 @@ struct PotProtoApp: App {
                 .ignoresSafeArea(.keyboard)
 
                 if let sheet = store.sheet, sheet.floating {
+                    Palette.scrim
+                        .ignoresSafeArea()
+                        .onTapGesture { store.sheet = nil }
+                        .transition(.opacity)
                     FloatingCard(onClose: { store.sheet = nil }) { sheet.view }
-                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                        .padding(.top, 96)
+                        .padding(.bottom, 49)
+                        .transition(.move(edge: .bottom))
                         .id(sheet.id)
                 } else if let sheet = store.sheet {
                     Palette.scrim

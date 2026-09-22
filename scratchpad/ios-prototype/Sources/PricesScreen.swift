@@ -230,24 +230,28 @@ struct PriceDetail: View {
                 RemoteIcon(url: entry.iconUrl, size: 64).padding(.bottom, 12)
             }
             TooltipView(card: card)
-            HStack(spacing: 0) {
-                stat("现价", PriceLogic.format(entry.currentPrice, divine: store.divinePrice), Palette.goldBright)
-                Rectangle().fill(Palette.border).frame(width: 0.5)
-                stat(store.t("prices.th.trend7d"), trend.map { String(format: "%+.1f%%", $0) } ?? "—",
-                     trend.map { $0 > 0.5 ? Palette.success : $0 < -0.5 ? Palette.dangerText : Palette.fg } ?? Palette.muted)
-                Rectangle().fill(Palette.border).frame(width: 0.5)
-                stat(store.t("prices.th.vol24h"), entry.quantity.map(PricesScreen.grouped) ?? "—", Palette.fg)
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    stat("现价", PriceLogic.format(entry.currentPrice, divine: store.divinePrice), Palette.goldBright)
+                    Rectangle().fill(Palette.border).frame(width: 0.5)
+                    stat(store.t("prices.th.trend7d"), trend.map { String(format: "%+.1f%%", $0) } ?? "—",
+                         trend.map { $0 > 0.5 ? Palette.success : $0 < -0.5 ? Palette.dangerText : Palette.fg } ?? Palette.muted)
+                    Rectangle().fill(Palette.border).frame(width: 0.5)
+                    stat(store.t("prices.th.vol24h"), entry.quantity.map(PricesScreen.grouped) ?? "—", Palette.fg)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                Rectangle().fill(Palette.border).frame(height: 0.5)
+                Text(convertLine)
+                    .font(.system(size: 12).monospacedDigit())
+                    .foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
             }
-            .fixedSize(horizontal: false, vertical: true)
             .background(Palette.surface2)
             .clipShape(RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 0.5))
-            .padding(.top, 16)
-            Text(convertLine)
-                .font(.system(size: 12).monospacedDigit())
-                .foregroundStyle(Palette.muted)
-                .multilineTextAlignment(.center)
-                .padding(.top, 12)
+            .padding(.top, 12)
         }
     }
 
