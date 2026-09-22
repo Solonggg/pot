@@ -11,18 +11,6 @@ private let perPage = 250
 private let memoTTL: TimeInterval = 10 * 60
 private let log = Logger(subsystem: "com.wangjie.pot", category: "prices")
 
-/// 分类英文名，只作缓存兜底 label（同桌面 CURRENCY_CATEGORY_LABELS / UNIQUE_CATEGORY_LABELS 的 en）
-private let currencyLabelsEn = [
-    "currency": "Currency", "fragments": "Fragments", "runes": "Runes", "essences": "Essences",
-    "ultimatum": "Ultimatum", "expedition": "Expedition", "ritual": "Ritual", "vaultkeys": "Vault Keys",
-    "breach": "Breach", "abyss": "Abyss", "uncutgems": "Uncut Gems", "lineagesupportgems": "Lineage Support Gems",
-    "delirium": "Delirium", "incursion": "Incursion", "idol": "Idol", "verisium": "Verisium", "vaal": "Vaal"
-]
-private let uniqueLabelsEn = [
-    "accessory": "Accessory", "armour": "Armour", "flask": "Flask", "jewel": "Jewel",
-    "map": "Map", "weapon": "Weapon", "sanctum": "Sanctum"
-]
-
 /// 同 JS encodeURIComponent：只保留字母数字与 -_.!~*'()
 private let uriComponentAllowed = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.!~*'()")
 private func encode(_ s: String) -> String { s.addingPercentEncoding(withAllowedCharacters: uriComponentAllowed) ?? s }
@@ -151,10 +139,10 @@ final class PricesApi {
         return PriceMeta(
             leagues: leagues,
             currency: (cats.CurrencyCategories ?? []).map {
-                PriceCategory(apiId: $0.ApiId, label: currencyLabelsEn[$0.ApiId] ?? $0.ApiId, kind: .currency)
+                PriceCategory(apiId: $0.ApiId, label: categoryLabel(.currency, $0.ApiId, .en), kind: .currency)
             },
             unique: (cats.UniqueCategories ?? []).map {
-                PriceCategory(apiId: $0.ApiId, label: uniqueLabelsEn[$0.ApiId] ?? $0.ApiId, kind: .unique)
+                PriceCategory(apiId: $0.ApiId, label: categoryLabel(.unique, $0.ApiId, .en), kind: .unique)
             })
     }
 

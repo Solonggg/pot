@@ -162,6 +162,23 @@
 - 已知仍不一致（样例未覆盖、真实数据里没有）：名称含零宽空格；只差全角数字（`Tier ２` 对 `Tier 2`）。
 - 下一步：无。
 
+### D30 2026-09-22 AppStore 对外接口（T9 定，第 3 批四屏按此调用）（默认决定）
+| 名称 | 类型 | 用途 |
+|---|---|---|
+| `gameData` | `GameDataApi?` 只读 | game.db 查询 S1–S9；nil 表示开库失败；调用写 `(try? store.gameData?.xxx()) ?? []` |
+| `settingsApi` | `SettingsApi` | 设置四键，`get()` 改字段后 `save()` |
+| `pricesApi` | `PricesApi` | 直接请求 poe2scout，联盟弹层用 `meta(preferLeague:)` |
+| `pricesSync` | `PricesSync` 可观察 | `meta()`、`list(...)`、`syncAll(_:)`、`syncStatus()`；进度看 `progress`、`isSyncing` |
+| `lang` / `league` | 外部只读 | 当前语言 / 联盟（首次启动断网时联盟可能为空串） |
+| `setLang(_:)` / `setLeague(_:)` | 方法 | 改并保存；`setLeague` 同时调 `pricesSync.leagueChanged` |
+| `sheet` | `SheetItem?` 可写 | 当前弹层，置 nil 关闭 |
+| `present(floating:_:)` | 方法 | true 贴底悬浮卡，false 底部弹层 |
+| `t(_:_:)` | 方法 | 取文案并替换占位 |
+| `dbUnavailable` | `Bool` | 随包库打不开时 PotApp 全屏提示 |
+- 补充：`-pot.lang`、`-pot.league` 只改本次显示不写回设置；启动与回前台同一入口，联盟为空先取接口当前赛季写回，再判断自动同步；`syncStatus()` 读文件不自动刷新，显示「上次同步」的视图同时读 `isSyncing`。
+- 理由：第 3 批四屏并行开发需要稳定接口。
+- 下一步：T10–T13 按此接线。
+
 ## 必须问桶留档
 
 三项都属于难以逆转或影响后续所有测试代码的选择，用户已按推荐答案拍板，见 D23–D25。
