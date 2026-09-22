@@ -57,10 +57,10 @@
 - 范围: `ios/Sources/Logic/ItemsLogic.swift`、`ios/Tests/ItemsLogicTests.swift`
 
 ## T7 数据层：只读 SQLite 与 game.db 查询
-- status: doing
+- status: done
 - depends: T1, T2
-- evidence:
-- next: 写 `ios/Sources/Data/GameDB.swift`（从 `scratchpad/ios-prototype/Sources/Store.swift` 的 `GameDB` 搬入并补错误返回）、`Data/GameDataApi.swift`（design 第 5 节 S1–S9 全部查询，装配成 Models 结构；S5 按桌面 `readItemDetails` 做通货单源与 name 注入（D1）；S6 追加 `baseCls`；`uniqueDetails()` 由 `uniqueEntries()` 派生；查询结果首次读后缓存在实例里）、`Data/SettingsApi.swift`（UserDefaults 四键，默认 `""`/`cn`/`true`/`3`，`priceSyncHours` 钳到 1–24）；写 `Tests/GameDBTests.swift` 读 `fixtures/ios/gamedb.json` 比对各查询行数与装配结果（S5/S6/S7 与桌面 IPC 返回值逐键相等），`Tests/SettingsApiTests.swift`（默认值、往返、钳制）；全绿后日志存 `evidence/T7-test.log`。T2 交接：gamedb.json 对 S5/S6/S7 只给全部键、行数与汇总统计加代表条目，比对到这个粒度即可
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T7-test.log（19 个测试全过；S5/S6/S7 按样例粒度逐项相等；首次耗时 S5 约 0.2s、S6/S7 约 0.1s，其余毫秒级）
+- next: 无
 - 范围: `ios/Sources/Data/GameDB.swift`、`ios/Sources/Data/GameDataApi.swift`、`ios/Sources/Data/SettingsApi.swift`、`ios/Tests/GameDBTests.swift`、`ios/Tests/SettingsApiTests.swift`
 
 ## T8 物价请求、缓存与同步
@@ -76,35 +76,35 @@
 - status: todo
 - depends: T4, T5, T6, T7, T8
 - evidence:
-- next: 改 `ios/Sources/AppStore.swift`：持有 `GameDB`、`GameDataApi`、`PricesApi`、`PricesSync`、`SettingsApi` 实例；启动时读设置（`displayLang`→`lang`，`defaultLeague` 空则等 meta 到后取 IsCurrent 并回写）；提供 `setLang`、`setLeague`（保存 + `leagueChanged`）、`present`；开库失败置 `dbUnavailable`；改 `PotApp.swift`：`scenePhase == .active` 时按 `autoSyncPrices && shouldSync` 触发后台同步，`dbUnavailable` 时全屏 `ios.db.unavailable`；`-pot.lang`、`-pot.league` 启动参数（DEBUG）覆盖设置；新增 `Tests/StringsTests.swift`（`Resources/strings.json` 三语 key 集合相等且非空、`t()` 回退链与占位替换）；编译通过、`scripts/test.sh` 全绿，日志存 `evidence/T9-build.log`。T1 交接：AppStore 还没有 `present()`，由本任务补（原型各屏调用它）；StringsTests 从包根读 `strings.json`（D26）。T2 交接：`pick` 必须通过 strings.json 的 258 条 pick 样例（缺译回退以样例为准）。T8 交接：AppStore 建 `PricesApi()` 与 `PricesSync(api:settings:)`（settings 传 `{ settingsApi.get() }`）；启动与回前台调 `pricesSync.schedule()`；`setLeague` 调 `pricesSync.leagueChanged(_:)`；`PricesApi.swift` 里临时的分类英文名表改为调用 T4 的 `categoryLabel(kind, apiId, .en)` 后删除；模拟网络的测试一律复用 `PricesNetworkTests.Stub` 与串行组。T4 交接：分类三语表统一用 `PricesLogic.swift` 的 `currencyCategoryLabels`/`uniqueCategoryLabels`，删掉 T8 `PricesApi.swift` 里的临时表
+- next: 改 `ios/Sources/AppStore.swift`：持有 `GameDB`、`GameDataApi`、`PricesApi`、`PricesSync`、`SettingsApi` 实例；启动时读设置（`displayLang`→`lang`，`defaultLeague` 空则等 meta 到后取 IsCurrent 并回写）；提供 `setLang`、`setLeague`（保存 + `leagueChanged`）、`present`；开库失败置 `dbUnavailable`；改 `PotApp.swift`：`scenePhase == .active` 时按 `autoSyncPrices && shouldSync` 触发后台同步，`dbUnavailable` 时全屏 `ios.db.unavailable`；`-pot.lang`、`-pot.league` 启动参数（DEBUG）覆盖设置；新增 `Tests/StringsTests.swift`（`Resources/strings.json` 三语 key 集合相等且非空、`t()` 回退链与占位替换）；编译通过、`scripts/test.sh` 全绿，日志存 `evidence/T9-build.log`。T1 交接：AppStore 还没有 `present()`，由本任务补（原型各屏调用它）；StringsTests 从包根读 `strings.json`（D26）。T2 交接：`pick` 必须通过 strings.json 的 258 条 pick 样例（缺译回退以样例为准）。T8 交接：AppStore 建 `PricesApi()` 与 `PricesSync(api:settings:)`（settings 传 `{ settingsApi.get() }`）；启动与回前台调 `pricesSync.schedule()`；`setLeague` 调 `pricesSync.leagueChanged(_:)`；`PricesApi.swift` 里临时的分类英文名表改为调用 T4 的 `categoryLabel(kind, apiId, .en)` 后删除；模拟网络的测试一律复用 `PricesNetworkTests.Stub` 与串行组。T4 交接：分类三语表统一用 `PricesLogic.swift` 的 `currencyCategoryLabels`/`uniqueCategoryLabels`，删掉 T8 `PricesApi.swift` 里的临时表。T7 交接：`GameDB(path:)` 可能抛 `GameDBError.open`，AppStore 捕获后置 `dbUnavailable`，再建 `GameDataApi(db:)`、`SettingsApi()`；S5/S6/S7 首次约 0.1–0.2s，放后台或首屏后再取
 - 范围: `ios/Sources/AppStore.swift`、`ios/Sources/PotApp.swift`、`ios/Tests/StringsTests.swift`
 
 ## T10 物价页接真实数据与离线态
 - status: todo
 - depends: T9
 - evidence:
-- next: 用 `scratchpad/ios-prototype/Sources/PricesScreen.swift` 覆盖 `ios/Sources/Screens/PricesScreen.swift` 并按 design 第 10 节替换数据逻辑：`meta` → 分类 chip（`categoryLabel`）；`resolveLeague` 回退提示条 `prices.leagueFellBack`；`list` 当前分类（「全部」合并各分类再按现价降序）；行显示名 `displayPriceName`、基底 `displayPriceBase`、搜索 `priceSearchMatches`；四种状态 + 离线有缓存（`ios.offline.cachedAt`）/ 无缓存（`ios.offline.noCache` + 重试）；下拉刷新与右上按钮 = `sync`，同步中按钮转圈；页脚 `prices.footCount` + `prices.source` + `prices.sync.lastAt`（`relativeTime`）；详情卡 tooltip 用 `currencyDetails`（`detailKey`）/ `uniqueDetails`；删掉样例读取与 `priceDemo`；模拟器联网跑通并用 `-pot.offline YES` 各截一张，存 `evidence/T10-prices.png`、`T10-offline.png`。T1 交接：`TooltipCard` 在 `UI/TooltipView.swift`，字段是 `lines: [Line]`（原型是 `tooltip: Tooltip?`）。T8 交接：分类与联盟用 `pricesSync.meta()`，行情用 `pricesSync.list(...)`，同步用 `try await pricesSync.syncAll(league).value`，进度看 `progress`/`isSyncing`/`syncStatus()`。T4 交接：译名查表先用 `[ItemRow]` 建一次 `ItemRowIndex` 再反复查；涨跌百分比用 `toFixed`（JS 半数进位），不要用 `String(format:)`
+- next: 用 `scratchpad/ios-prototype/Sources/PricesScreen.swift` 覆盖 `ios/Sources/Screens/PricesScreen.swift` 并按 design 第 10 节替换数据逻辑：`meta` → 分类 chip（`categoryLabel`）；`resolveLeague` 回退提示条 `prices.leagueFellBack`；`list` 当前分类（「全部」合并各分类再按现价降序）；行显示名 `displayPriceName`、基底 `displayPriceBase`、搜索 `priceSearchMatches`；四种状态 + 离线有缓存（`ios.offline.cachedAt`）/ 无缓存（`ios.offline.noCache` + 重试）；下拉刷新与右上按钮 = `sync`，同步中按钮转圈；页脚 `prices.footCount` + `prices.source` + `prices.sync.lastAt`（`relativeTime`）；详情卡 tooltip 用 `currencyDetails`（`detailKey`）/ `uniqueDetails`；删掉样例读取与 `priceDemo`；模拟器联网跑通并用 `-pot.offline YES` 各截一张，存 `evidence/T10-prices.png`、`T10-offline.png`。T1 交接：`TooltipCard` 在 `UI/TooltipView.swift`，字段是 `lines: [Line]`（原型是 `tooltip: Tooltip?`）。T8 交接：分类与联盟用 `pricesSync.meta()`，行情用 `pricesSync.list(...)`，同步用 `try await pricesSync.syncAll(league).value`，进度看 `progress`/`isSyncing`/`syncStatus()`。T4 交接：译名查表先用 `[ItemRow]` 建一次 `ItemRowIndex` 再反复查；涨跌百分比用 `toFixed`（JS 半数进位），不要用 `String(format:)`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致
 - 范围: `ios/Sources/Screens/PricesScreen.swift`
 
 ## T11 词缀页接真实数据
 - status: todo
 - depends: T9
 - evidence:
-- next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG。T2 交接：等级过滤顺序以桌面为准（先分块再逐块过滤），与本条原写法不同时按桌面。T5 交接：函数在 `enum CraftLogic` 下；`firstAvailableVariant(groups:available:)` 改为传参，无基底时返回 nil；`parseIlvl` 返回 `Int?`；基底隐藏名单在 T7 的 S3 查询里已剔除
+- next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG。T2 交接：等级过滤顺序以桌面为准（先分块再逐块过滤），与本条原写法不同时按桌面。T5 交接：函数在 `enum CraftLogic` 下；`firstAvailableVariant(groups:available:)` 改为传参，无基底时返回 nil；`parseIlvl` 返回 `Int?`；基底隐藏名单在 T7 的 S3 查询里已剔除。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致
 - 范围: `ios/Sources/Screens/ModsScreen.swift`
 
 ## T12 物品页接真实数据
 - status: todo
 - depends: T9
 - evidence:
-- next: 用原型 `ItemsScreen.swift` 覆盖 `ios/Sources/Screens/ItemsScreen.swift`，数据改走 `GameDataApi.itemDetails/uniqueEntries` 与 `ItemsLogic`：`[DNT]` 过滤、分类计数、空组不出按钮、分桶排序 I6、搜索 `hit/hitUnique` 跨组按扁平序分组；行名 `itemName`/`uniqueDisplayName`；详情卡头框：传奇 unique 双行（名 + 基底三语）、`ITEM_CLASS_GROUPS.currency` 内分类用 currency、其余 normal，正文 `tt_{lang}` 回退英文，`lines` 为空只显头框；页脚说明行「分类 · 需求等级 N」；模拟器截图列表与传奇详情两张存 `evidence/T12-*.png`。T1 交接：`TooltipCard` 字段是 `lines: [Line]`
+- next: 用原型 `ItemsScreen.swift` 覆盖 `ios/Sources/Screens/ItemsScreen.swift`，数据改走 `GameDataApi.itemDetails/uniqueEntries` 与 `ItemsLogic`：`[DNT]` 过滤、分类计数、空组不出按钮、分桶排序 I6、搜索 `hit/hitUnique` 跨组按扁平序分组；行名 `itemName`/`uniqueDisplayName`；详情卡头框：传奇 unique 双行（名 + 基底三语）、`ITEM_CLASS_GROUPS.currency` 内分类用 currency、其余 normal，正文 `tt_{lang}` 回退英文，`lines` 为空只显头框；页脚说明行「分类 · 需求等级 N」；模拟器截图列表与传奇详情两张存 `evidence/T12-*.png`。T1 交接：`TooltipCard` 字段是 `lines: [Line]`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致
 - 范围: `ios/Sources/Screens/ItemsScreen.swift`
 
 ## T13 设置页接真实数据
 - status: todo
 - depends: T9
 - evidence:
-- next: 用原型 `SettingsScreen.swift` 覆盖 `ios/Sources/Screens/SettingsScreen.swift`：显示语言分段 → `setLang`；联盟行弹层列出 `PricesApi.meta().leagues`（IsCurrent 标 `ios.settings.leagueCurrent`），失败且无缓存时用 `GameDataApi.leagues()` 并显示 `ios.settings.leagueListStale`，选中 → `setLeague`；自动同步开关与频率步进（1–24）即改即存；上次同步行读 `syncStatus`（`relativeTime` + 联盟）或 `settings.sync.never`；「立即同步」按钮同步中显示 `ios.prices.syncProgress`、失败显示 `settings.sync.failed`；数据版本三行读 `GameDataApi.meta()`（不显示 `schema_note`），应用版本读 Bundle；数据来源、免责声明弹层；删掉「物价状态演示」组和提示文字；模拟器截图设置页与联盟弹层两张存 `evidence/T13-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.sheet league`（直开联盟弹层），本任务实现，仅 DEBUG；设置页底色若改，注意 NavBar 无右侧按钮时只在标题处铺底。T8 交接：立即同步走 `pricesSync.syncAll(league)`，上次同步取 `syncStatus()`
+- next: 用原型 `SettingsScreen.swift` 覆盖 `ios/Sources/Screens/SettingsScreen.swift`：显示语言分段 → `setLang`；联盟行弹层列出 `PricesApi.meta().leagues`（IsCurrent 标 `ios.settings.leagueCurrent`），失败且无缓存时用 `GameDataApi.leagues()` 并显示 `ios.settings.leagueListStale`，选中 → `setLeague`；自动同步开关与频率步进（1–24）即改即存；上次同步行读 `syncStatus`（`relativeTime` + 联盟）或 `settings.sync.never`；「立即同步」按钮同步中显示 `ios.prices.syncProgress`、失败显示 `settings.sync.failed`；数据版本三行读 `GameDataApi.meta()`（不显示 `schema_note`），应用版本读 Bundle；数据来源、免责声明弹层；删掉「物价状态演示」组和提示文字；模拟器截图设置页与联盟弹层两张存 `evidence/T13-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.sheet league`（直开联盟弹层），本任务实现，仅 DEBUG；设置页底色若改，注意 NavBar 无右侧按钮时只在标题处铺底。T8 交接：立即同步走 `pricesSync.syncAll(league)`，上次同步取 `syncStatus()`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致；数据版本从 `meta()` 取（多了 `user_version` 键，去掉 `schema_note`）；同步间隔直接 `save`，保存时已钳到 1–24
 - 范围: `ios/Sources/Screens/SettingsScreen.swift`
 
 ## 第 4 批（T14、T15 并行，然后 T16，最后 T17）
