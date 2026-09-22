@@ -87,17 +87,17 @@
 - 范围: `ios/Sources/Screens/PricesScreen.swift`
 
 ## T11 词缀页接真实数据
-- status: doing
+- status: done
 - depends: T9
-- evidence:
-- next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG。T2 交接：等级过滤顺序以桌面为准（先分块再逐块过滤），与本条原写法不同时按桌面。T5 交接：函数在 `enum CraftLogic` 下；`firstAvailableVariant(groups:available:)` 改为传参，无基底时返回 nil；`parseIlvl` 返回 `Int?`；基底隐藏名单在 T7 的 S3 查询里已剔除。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T11-mods-list.png、T11-mods-panel.png、T11-mods-ilvl.png、T11-mods-ilvl-filter.png、T11-mods-search.png、T11-mods-en.png；测试 .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T11-T12-test.log（83 个全过）
+- next: 无（实施出入见 D33）
 - 范围: `ios/Sources/Screens/ModsScreen.swift`
 
 ## T12 物品页接真实数据
-- status: doing
+- status: done
 - depends: T9
-- evidence:
-- next: 用原型 `ItemsScreen.swift` 覆盖 `ios/Sources/Screens/ItemsScreen.swift`，数据改走 `GameDataApi.itemDetails/uniqueEntries` 与 `ItemsLogic`：`[DNT]` 过滤、分类计数、空组不出按钮、分桶排序 I6、搜索 `hit/hitUnique` 跨组按扁平序分组；行名 `itemName`/`uniqueDisplayName`；详情卡头框：传奇 unique 双行（名 + 基底三语）、`ITEM_CLASS_GROUPS.currency` 内分类用 currency、其余 normal，正文 `tt_{lang}` 回退英文，`lines` 为空只显头框；页脚说明行「分类 · 需求等级 N」；模拟器截图列表与传奇详情两张存 `evidence/T12-*.png`。T1 交接：`TooltipCard` 字段是 `lines: [Line]`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致。T6 交接：可用 `ITEM_CLASS_GROUPS`、`ITEM_GROUP_ORDER`、`FLAT_ITEM_CLASSES`、`UNIQUE_GROUP`、`UNIQUE_GRPS`、`BaseItem`、`isDNT`、`itemName`、`uniqueDisplayName`、`itemsQuery`、`hit`、`hitUnique`、`ItemCounts`、`baseByCls`、`uniqueByGrp`、`searchBaseGroups`、`searchUniqueGroups`；`itemDetails()` 返回字典会丢查询顺序，排序前按 slug 排好再传入。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T12-items.png、T12-items-unique.png、T12-items-search.png、T12-items-search-cross.png、T12-item-detail.png、T12-item-detail-currency.png、T12-items-en.png、T12-item-detail-en.png；测试 .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T11-T12-test.log
+- next: 无
 - 范围: `ios/Sources/Screens/ItemsScreen.swift`
 
 ## T13 设置页接真实数据
@@ -113,7 +113,7 @@
 - status: todo
 - depends: T10, T11, T12, T13
 - evidence:
-- next: 在 `.vibeflow/config.json` 的 `test` 里加 `"ios": "cd ios && scripts/test.sh"` 与 `"ios-shot": "cd ios && scripts/shot.sh <out-dir>"`；按登记命令跑 iOS 全量测试存 `evidence/T14-ios-test.log`；`cd desktop && npm run typecheck && npm test` 存 `evidence/T14-desktop-test.log`；重跑 `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures` 与 `npm run export:ios-strings` 后 `git status --porcelain shared/fixtures ios/Resources` 为空，输出存 `evidence/T14-fixtures-regen.log`、`evidence/T14-strings-regen.log`；任一红则回对应任务修。T10 交接：`UI/Theme.swift` 里搜索框「清除搜索」、步进器「减少/增加」无障碍标签仍写死中文，改用 `ios.search.clear`、`ios.stepper.decrease/increase`
+- next: 在 `.vibeflow/config.json` 的 `test` 里加 `"ios": "cd ios && scripts/test.sh"` 与 `"ios-shot": "cd ios && scripts/shot.sh <out-dir>"`；按登记命令跑 iOS 全量测试存 `evidence/T14-ios-test.log`；`cd desktop && npm run typecheck && npm test` 存 `evidence/T14-desktop-test.log`；重跑 `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures` 与 `npm run export:ios-strings` 后 `git status --porcelain shared/fixtures ios/Resources` 为空，输出存 `evidence/T14-fixtures-regen.log`、`evidence/T14-strings-regen.log`；任一红则回对应任务修。T10 交接：`UI/Theme.swift` 里搜索框「清除搜索」、步进器「减少/增加」无障碍标签仍写死中文，改用 `ios.search.clear`、`ios.stepper.decrease/increase`；`UI/TooltipView.swift` 去掉说明/提示/背景故事行的 `.italic`（M1 D13 不做斜体）
 - 范围: `.vibeflow/config.json`、本目录 `evidence/`
 
 ## T15 文档：iOS 读取的表和字段、目录树
