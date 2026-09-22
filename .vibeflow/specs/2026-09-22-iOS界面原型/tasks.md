@@ -24,16 +24,16 @@
 - next: 无
 
 ## T4 iOS 视觉规范
-- status: doing
+- status: done
 - depends: T3
-- evidence:
-- next: 定字号阶梯、间距栅格、圆角、颜色层次与用法、控件各状态，写进设计画布的规范页
+- evidence: 设计画布 https://claude.ai/artifact/1v3mM3cHJEiLNp43yEiy9P 版本 4「视觉规范」画板（字号阶梯、4 倍数间距、行高、控件尺寸、颜色层次、全部组件状态）
+- next: 随 T5 评审一起调整
 
 ## T5 高保真设计稿（Claude 设计画布）
-- status: todo
+- status: doing
 - depends: T4
-- evidence:
-- next: 四屏 + 物价/物品详情 + 加载/空/出错/断网状态，用户在画布上评论迭代到定稿
+- evidence: 同一画布版本 4：物价、物价详情、词缀面板/列表、物品、物品详情、设置 7 张手机稿 + 物价四种状态
+- next: 等用户在画布上评论，逐条改稿；原要求：四屏 + 物价/物品详情 + 加载/空/出错/断网状态，用户在画布上评论迭代到定稿
 
 ## T6 按定稿精修 SwiftUI 原型
 - status: todo
