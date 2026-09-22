@@ -80,10 +80,10 @@
 - 范围: `ios/Sources/AppStore.swift`、`ios/Sources/PotApp.swift`、`ios/Tests/StringsTests.swift`
 
 ## T10 物价页接真实数据与离线态
-- status: doing
+- status: done
 - depends: T9
-- evidence:
-- next: 用 `scratchpad/ios-prototype/Sources/PricesScreen.swift` 覆盖 `ios/Sources/Screens/PricesScreen.swift` 并按 design 第 10 节替换数据逻辑：`meta` → 分类 chip（`categoryLabel`）；`resolveLeague` 回退提示条 `prices.leagueFellBack`；`list` 当前分类（「全部」合并各分类再按现价降序）；行显示名 `displayPriceName`、基底 `displayPriceBase`、搜索 `priceSearchMatches`；四种状态 + 离线有缓存（`ios.offline.cachedAt`）/ 无缓存（`ios.offline.noCache` + 重试）；下拉刷新与右上按钮 = `sync`，同步中按钮转圈；页脚 `prices.footCount` + `prices.source` + `prices.sync.lastAt`（`relativeTime`）；详情卡 tooltip 用 `currencyDetails`（`detailKey`）/ `uniqueDetails`；删掉样例读取与 `priceDemo`；模拟器联网跑通并用 `-pot.offline YES` 各截一张，存 `evidence/T10-prices.png`、`T10-offline.png`。T1 交接：`TooltipCard` 在 `UI/TooltipView.swift`，字段是 `lines: [Line]`（原型是 `tooltip: Tooltip?`）。T8 交接：分类与联盟用 `pricesSync.meta()`，行情用 `pricesSync.list(...)`，同步用 `try await pricesSync.syncAll(league).value`，进度看 `progress`/`isSyncing`/`syncStatus()`。T4 交接：译名查表先用 `[ItemRow]` 建一次 `ItemRowIndex` 再反复查；涨跌百分比用 `toFixed`（JS 半数进位），不要用 `String(format:)`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T10-prices.png、T10-price-detail.png、T10-offline-cached.png、T10-offline-empty.png、T10-league-fallback.png；测试 .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T10-T13-test.log（83 个全过）
+- next: 无（实施出入见 D32）
 - 范围: `ios/Sources/Screens/PricesScreen.swift`
 
 ## T11 词缀页接真实数据
@@ -101,10 +101,10 @@
 - 范围: `ios/Sources/Screens/ItemsScreen.swift`
 
 ## T13 设置页接真实数据
-- status: doing
+- status: done
 - depends: T9
-- evidence:
-- next: 用原型 `SettingsScreen.swift` 覆盖 `ios/Sources/Screens/SettingsScreen.swift`：显示语言分段 → `setLang`；联盟行弹层列出 `PricesApi.meta().leagues`（IsCurrent 标 `ios.settings.leagueCurrent`），失败且无缓存时用 `GameDataApi.leagues()` 并显示 `ios.settings.leagueListStale`，选中 → `setLeague`；自动同步开关与频率步进（1–24）即改即存；上次同步行读 `syncStatus`（`relativeTime` + 联盟）或 `settings.sync.never`；「立即同步」按钮同步中显示 `ios.prices.syncProgress`、失败显示 `settings.sync.failed`；数据版本三行读 `GameDataApi.meta()`（不显示 `schema_note`），应用版本读 Bundle；数据来源、免责声明弹层；删掉「物价状态演示」组和提示文字；模拟器截图设置页与联盟弹层两张存 `evidence/T13-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.sheet league`（直开联盟弹层），本任务实现，仅 DEBUG；设置页底色若改，注意 NavBar 无右侧按钮时只在标题处铺底。T8 交接：立即同步走 `pricesSync.syncAll(league)`，上次同步取 `syncStatus()`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致；数据版本从 `meta()` 取（多了 `user_version` 键，去掉 `schema_note`）；同步间隔直接 `save`，保存时已钳到 1–24。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T13-settings.png、T13-league.png、T13-league-stale.png；测试 .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T10-T13-test.log
+- next: 无
 - 范围: `ios/Sources/Screens/SettingsScreen.swift`
 
 ## 第 4 批（T14、T15 并行，然后 T16，最后 T17）
@@ -113,7 +113,7 @@
 - status: todo
 - depends: T10, T11, T12, T13
 - evidence:
-- next: 在 `.vibeflow/config.json` 的 `test` 里加 `"ios": "cd ios && scripts/test.sh"` 与 `"ios-shot": "cd ios && scripts/shot.sh <out-dir>"`；按登记命令跑 iOS 全量测试存 `evidence/T14-ios-test.log`；`cd desktop && npm run typecheck && npm test` 存 `evidence/T14-desktop-test.log`；重跑 `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures` 与 `npm run export:ios-strings` 后 `git status --porcelain shared/fixtures ios/Resources` 为空，输出存 `evidence/T14-fixtures-regen.log`、`evidence/T14-strings-regen.log`；任一红则回对应任务修
+- next: 在 `.vibeflow/config.json` 的 `test` 里加 `"ios": "cd ios && scripts/test.sh"` 与 `"ios-shot": "cd ios && scripts/shot.sh <out-dir>"`；按登记命令跑 iOS 全量测试存 `evidence/T14-ios-test.log`；`cd desktop && npm run typecheck && npm test` 存 `evidence/T14-desktop-test.log`；重跑 `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures` 与 `npm run export:ios-strings` 后 `git status --porcelain shared/fixtures ios/Resources` 为空，输出存 `evidence/T14-fixtures-regen.log`、`evidence/T14-strings-regen.log`；任一红则回对应任务修。T10 交接：`UI/Theme.swift` 里搜索框「清除搜索」、步进器「减少/增加」无障碍标签仍写死中文，改用 `ios.search.clear`、`ios.stepper.decrease/increase`
 - 范围: `.vibeflow/config.json`、本目录 `evidence/`
 
 ## T15 文档：iOS 读取的表和字段、目录树
@@ -127,7 +127,7 @@
 - status: todo
 - depends: T14
 - evidence:
-- next: 跑 `cd ios && scripts/shot.sh <本目录 evidence>`，产出并逐张肉眼核对：`T16-prices.png`、`T16-price-detail.png`、`T16-mods-list.png`、`T16-mods-panel.png`、`T16-mods-ilvl.png`、`T16-items.png`、`T16-item-detail.png`、`T16-settings.png`、`T16-league.png`、`T16-league-fallback.png`（`-pot.league "Runes of Aldur"`）、`T16-lang-tw.png`、`T16-lang-en.png`、`T16-offline-cached.png`、`T16-offline-empty.png`（清缓存后 `-pot.offline YES`）；对照 M1 归档 `evidence/T6-*.png` 检查布局一致、无裸 key、无占位方块（联网时）；发现问题回对应屏任务修后重截
+- next: 跑 `cd ios && scripts/shot.sh <本目录 evidence>`，产出并逐张肉眼核对：`T16-prices.png`、`T16-price-detail.png`、`T16-mods-list.png`、`T16-mods-panel.png`、`T16-mods-ilvl.png`、`T16-items.png`、`T16-item-detail.png`、`T16-settings.png`、`T16-league.png`、`T16-league-fallback.png`（`-pot.league "Runes of Aldur"`）、`T16-lang-tw.png`、`T16-lang-en.png`、`T16-offline-cached.png`、`T16-offline-empty.png`（清缓存后 `-pot.offline YES`）；对照 M1 归档 `evidence/T6-*.png` 检查布局一致、无裸 key、无占位方块（联网时）；发现问题回对应屏任务修后重截。T10 交接：poe2scout 现已有「Runes of Aldur」，回退截图改用 `-pot.league "Settlers of Kalguur"`
 - 范围: 本目录 `evidence/`；不改源码（发现问题记回对应任务）
 
 ## T17 真机安装与飞行模式核验
