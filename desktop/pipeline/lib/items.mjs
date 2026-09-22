@@ -114,9 +114,19 @@ const LINE_RE = new RegExp(
   'g'
 )
 
+/** poe2db 在词缀位附带的内部属性名（如 local jewel effect base radius [1000]），游戏内不显示，解析前丢弃。 */
+const SECONDARY_RE = /<span class="secondary">[\s\S]*?<\/span>/g
+
 /** 解析单张物品卡的属性块 → Line[]（逐段容错；空段丢弃）。 */
 function parseLines(card) {
   const lines = []
+  // 词缀块：一块内多条词缀以 <br> 分行
+  const pushMods = (k, html) => {
+    for (const part of html.replace(SECONDARY_RE, '').split(/<br\s*\/?>/)) {
+      const s = toSegs(part)
+      if (s.length) lines.push({ k, s })
+    }
+  }
   LINE_RE.lastIndex = 0
   let m
   while ((m = LINE_RE.exec(card))) {
@@ -127,14 +137,11 @@ function parseLines(card) {
       const s = toSegs(m[2])
       if (s.length) lines.push({ k: 'req', s })
     } else if (m[3] !== undefined) {
-      const s = toSegs(m[3])
-      if (s.length) lines.push({ k: 'implicit', s })
+      pushMods('implicit', m[3])
     } else if (m[4] !== undefined) {
-      const s = toSegs(m[4])
-      if (s.length) lines.push({ k: 'explicit', s })
+      pushMods('explicit', m[4])
     } else if (m[5] !== undefined) {
-      const s = toSegs(m[5])
-      if (s.length) lines.push({ k: 'enchant', s })
+      pushMods('enchant', m[5])
     } else if (m[6] !== undefined) {
       const s = toSegs(m[6])
       if (s.length) lines.push({ k: 'corrupted', s })
@@ -302,7 +309,7 @@ export async function buildItemDetails({ fetchText, pool, onProgress, log = () =
         fetchErrors.push({ cls: items[slug].cls, lang, msg: `detail ${slug}: ${e.message}` })
         continue
       }
-      const tt = parseCurrencyPopup(text)
+      const tt = parseCurrencyPopup(text.replace(SECONDARY_RE, ''))
       if (tt && tt.lines.length) per[lang] = tt
     }
     if (!per.us) {
