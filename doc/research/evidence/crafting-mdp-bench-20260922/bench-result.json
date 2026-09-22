@@ -1,0 +1,869 @@
+{
+  "timing": {
+    "loadGameDbMs": 147,
+    "buildMs": 3654,
+    "approxTotalMs": 3540,
+    "approxRounds": 70,
+    "exactTotalMs": 2682,
+    "exactRounds": 13,
+    "exactTruncatedRounds": 8,
+    "otherInSolveMs": 1136,
+    "solveWallMs": 11012,
+    "solveCpuUserMs": 12056,
+    "solveCpuSysMs": 339,
+    "exactDetail": [
+      "evalMs=333 maxComp=616 gs=0/0/0",
+      "evalMs=109 maxComp=1541 gs=1500/54/5",
+      "evalMs=280 maxComp=2008 gs=1570/40/0",
+      "evalMs=314 maxComp=2177 gs=1825/45/0",
+      "evalMs=252 maxComp=2225 gs=2395/71/7",
+      "evalMs=422 maxComp=2316 gs=2117/48/9",
+      "evalMs=326 maxComp=2322 gs=2672/62/11",
+      "evalMs=217 maxComp=2326 gs=1634/34/8",
+      "evalMs=130 maxComp=2329 gs=1295/22/5",
+      "evalMs=123 maxComp=2329 gs=990/20/5",
+      "evalMs=100 maxComp=2329 gs=73/1/0",
+      "evalMs=42 maxComp=2329 gs=28/0/0",
+      "evalMs=34 maxComp=2329 gs=0/0/0"
+    ],
+    "memAtBuildEnd": {
+      "rss": 495452160,
+      "heapUsed": 238579720,
+      "heapTotal": 259768320,
+      "external": 156262927,
+      "arrayBuffers": 132664137
+    }
+  },
+  "graphStats": {
+    "states": 32704,
+    "statesCreated": 32704,
+    "goalStates": 64,
+    "noActionNonGoal": 0,
+    "actions": 892996,
+    "transitions": 6666846,
+    "actionsPerState": {
+      "n": 32704,
+      "min": 0,
+      "p10": 20,
+      "p50": 27,
+      "p90": 34,
+      "p99": 40,
+      "max": 47,
+      "mean": 27.31,
+      "sum": 892996
+    },
+    "actionsPerStateHist": {
+      "0": 64,
+      "1-10": 120,
+      "21-30": 20917,
+      "31-40": 8225,
+      "41-50": 215,
+      "11-20": 3163
+    },
+    "branchesPerAction": {
+      "n": 892996,
+      "min": 1,
+      "p10": 1,
+      "p50": 5,
+      "p90": 17,
+      "p99": 28,
+      "max": 372,
+      "mean": 7.47,
+      "sum": 6666846
+    },
+    "branchesPerActionHist": {
+      "1": 101886,
+      "2": 85456,
+      "9-16": 165707,
+      ">32": 2460,
+      "3-4": 204668,
+      "5-8": 237231,
+      "17-32": 95588
+    },
+    "valueInfStates": 0,
+    "policyNoneStates": 64,
+    "policyReach": {
+      "states": 10568,
+      "goalStates": 40,
+      "infStates": 0,
+      "policyEdges": 98532,
+      "policySelfLoops": 5895,
+      "allActionsInReach": 297741,
+      "allTransitionsInReach": 2134200
+    },
+    "policySccAll": {
+      "sccCount": 5509,
+      "singletons": 5218,
+      "nonTrivial": 291,
+      "hist": {
+        "1": 5218,
+        "17-64": 38,
+        "2-4": 167,
+        "65-768": 22,
+        "5-16": 54,
+        ">768": 10
+      },
+      "top10": [
+        2330,
+        2326,
+        2147,
+        2023,
+        1165,
+        1122,
+        929,
+        862,
+        823,
+        811
+      ],
+      "nodesInNonTrivial": 27486
+    },
+    "policySccReach": {
+      "sccCount": 1647,
+      "singletons": 1537,
+      "nonTrivial": 110,
+      "hist": {
+        "1": 1537,
+        "17-64": 15,
+        "2-4": 65,
+        "65-768": 8,
+        "5-16": 20,
+        ">768": 2
+      },
+      "top10": [
+        2023,
+        1122,
+        761,
+        761,
+        755,
+        755,
+        747,
+        633,
+        371,
+        315
+      ],
+      "nodesInNonTrivial": 9031
+    },
+    "actionsByKind": {
+      "transmute": 2,
+      "alchemy": 360,
+      "serle": 11306,
+      "augment": 20,
+      "regal": 354,
+      "exalt": 193208,
+      "chaos": 466782,
+      "annul": 176608,
+      "desecrate": 31128,
+      "fracture": 13228
+    },
+    "lockVariantsByKind": {
+      "exalt": 65366,
+      "chaos": 124836,
+      "fracture": 6572
+    },
+    "V0": 40680.79761444094,
+    "startPlansCount": 5
+  },
+  "memory": {
+    "beforeSolve": {
+      "rss": 152682496,
+      "heapUsed": 27404368,
+      "heapTotal": 53985280,
+      "external": 41964759,
+      "arrayBuffers": 18365969
+    },
+    "afterSolve": {
+      "rss": 642875392,
+      "heapUsed": 287950584,
+      "heapTotal": 327483392,
+      "external": 147252250,
+      "arrayBuffers": 123655757
+    },
+    "sampledPeakHeapUsed": 367071240,
+    "sampledPeakRss": 666894336,
+    "gProbsCapacity": 8388608,
+    "gProbsUsed": 6666846,
+    "gProbsBytes": 0,
+    "gBuffersBytes": 100663296,
+    "gProbsBytesCap": 67108864,
+    "gNextsBytesCap": 33554432,
+    "gProbsBytesUsed": 53334768,
+    "gNextsBytesUsed": 26667384,
+    "distinctLabels": 30,
+    "distinctLabelChars": 204,
+    "releaseSteps": [
+      {
+        "step": "retained solution (after gc)",
+        "heapUsed": 313184616,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      },
+      {
+        "step": "drop actions ({action,cost} + MdpAction + label)",
+        "heapUsed": 314497376,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      },
+      {
+        "step": "drop sigs + idOf",
+        "heapUsed": 314500224,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      },
+      {
+        "step": "drop AbstractState objects",
+        "heapUsed": 315811288,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      },
+      {
+        "step": "drop per-node transStart Int32Array",
+        "heapUsed": 317122352,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      },
+      {
+        "step": "drop probs/nexts subarray views (gProbs/gNexts buffers freed)",
+        "heapUsed": 318433416,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      },
+      {
+        "step": "drop nodes array",
+        "heapUsed": 318436144,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      },
+      {
+        "step": "drop value/policy",
+        "heapUsed": 318438944,
+        "arrayBuffers": 123395149,
+        "rss": 683950080
+      }
+    ],
+    "releaseDeltas": {
+      "drop actions ({action,cost} + MdpAction + label)": {
+        "heapMB": -1.3,
+        "arrayBuffersMB": 0
+      },
+      "drop sigs + idOf": {
+        "heapMB": 0,
+        "arrayBuffersMB": 0
+      },
+      "drop AbstractState objects": {
+        "heapMB": -1.3,
+        "arrayBuffersMB": 0
+      },
+      "drop per-node transStart Int32Array": {
+        "heapMB": -1.3,
+        "arrayBuffersMB": 0
+      },
+      "drop probs/nexts subarray views (gProbs/gNexts buffers freed)": {
+        "heapMB": -1.3,
+        "arrayBuffersMB": 0
+      },
+      "drop nodes array": {
+        "heapMB": 0,
+        "arrayBuffersMB": 0
+      },
+      "drop value/policy": {
+        "heapMB": 0,
+        "arrayBuffersMB": 0
+      }
+    }
+  },
+  "mdpLines": [
+    {
+      "line": "[mdp] build states=32704 transitions=6666846 actions=892996 buildMs=3654",
+      "tMs": 3655,
+      "heapUsed": 238579720,
+      "rss": 495452160,
+      "external": 156262927
+    },
+    {
+      "line": "[mdp] pi=0 approx Vstart=46.8 ms=134 moved=7.8e+1",
+      "tMs": 3976,
+      "heapUsed": 342673080,
+      "rss": 604585984,
+      "external": 157896015
+    },
+    {
+      "line": "[mdp] pi=1 approx Vstart=86.0 ms=65 moved=1.2e+0",
+      "tMs": 4058,
+      "heapUsed": 344114880,
+      "rss": 603160576,
+      "external": 158809935
+    },
+    {
+      "line": "[mdp] pi=2 approx Vstart=129.2 ms=95 moved=7.2e-1",
+      "tMs": 4169,
+      "heapUsed": 350523088,
+      "rss": 602406912,
+      "external": 159723855
+    },
+    {
+      "line": "[mdp] pi=3 approx Vstart=174.1 ms=69 moved=5.0e-1",
+      "tMs": 4255,
+      "heapUsed": 340158416,
+      "rss": 601931776,
+      "external": 160115535
+    },
+    {
+      "line": "[mdp] pi=4 approx Vstart=219.0 ms=78 moved=3.7e-1",
+      "tMs": 4348,
+      "heapUsed": 341347496,
+      "rss": 601735168,
+      "external": 161029455
+    },
+    {
+      "line": "[mdp] pi=5 approx Vstart=263.9 ms=51 moved=2.1e-1",
+      "tMs": 4416,
+      "heapUsed": 352026656,
+      "rss": 602193920,
+      "external": 161943375
+    },
+    {
+      "line": "[mdp] pi=6 approx Vstart=308.9 ms=71 moved=2.5e-1",
+      "tMs": 4502,
+      "heapUsed": 345892312,
+      "rss": 547962880,
+      "external": 162335055
+    },
+    {
+      "line": "[mdp] pi=7 approx Vstart=353.8 ms=63 moved=1.5e-1",
+      "tMs": 4580,
+      "heapUsed": 339719896,
+      "rss": 548093952,
+      "external": 162465615
+    },
+    {
+      "line": "[mdp] pi=8 approx Vstart=398.7 ms=85 moved=1.9e-1",
+      "tMs": 4682,
+      "heapUsed": 350292624,
+      "rss": 548093952,
+      "external": 163379535
+    },
+    {
+      "line": "[mdp] pi=9 approx Vstart=443.7 ms=62 moved=1.7e-1",
+      "tMs": 4759,
+      "heapUsed": 344189304,
+      "rss": 548093952,
+      "external": 162987855
+    },
+    {
+      "line": "[mdp] pi=10 approx Vstart=488.6 ms=82 moved=1.5e-1",
+      "tMs": 4856,
+      "heapUsed": 354825256,
+      "rss": 548225024,
+      "external": 163379535
+    },
+    {
+      "line": "[mdp] pi=11 approx Vstart=533.5 ms=53 moved=9.5e-2",
+      "tMs": 4925,
+      "heapUsed": 348686064,
+      "rss": 548274176,
+      "external": 163771215
+    },
+    {
+      "line": "[mdp] pi=12 approx Vstart=578.5 ms=92 moved=1.3e-1",
+      "tMs": 5032,
+      "heapUsed": 342546808,
+      "rss": 548388864,
+      "external": 163901775
+    },
+    {
+      "line": "[mdp] pi=13 approx Vstart=623.4 ms=56 moved=8.1e-2",
+      "tMs": 5105,
+      "heapUsed": 353181696,
+      "rss": 548618240,
+      "external": 164293455
+    },
+    {
+      "line": "[mdp] pi=14 approx Vstart=668.3 ms=74 moved=1.1e-1",
+      "tMs": 5194,
+      "heapUsed": 347042784,
+      "rss": 548700160,
+      "external": 164685135
+    },
+    {
+      "line": "[mdp] pi=14 exact=1 Vstart=6413586296150259.0 evalMs=333 maxComp=616 gs=0/0/0 bDelta=inf nSwitch=17641",
+      "tMs": 5527,
+      "heapUsed": 344460432,
+      "rss": 576503808,
+      "external": 170104359
+    },
+    {
+      "line": "[mdp] pi=15 approx Vstart=Infinity ms=9 moved=Infinity",
+      "tMs": 5537,
+      "heapUsed": 346737288,
+      "rss": 576520192,
+      "external": 171018279
+    },
+    {
+      "line": "[mdp] pi=16 approx Vstart=Infinity ms=4 moved=Infinity",
+      "tMs": 5557,
+      "heapUsed": 344986024,
+      "rss": 576520192,
+      "external": 171409959
+    },
+    {
+      "line": "[mdp] pi=17 approx Vstart=Infinity ms=24 moved=Infinity",
+      "tMs": 5608,
+      "heapUsed": 354664016,
+      "rss": 576520192,
+      "external": 171409959
+    },
+    {
+      "line": "[mdp] pi=18 approx Vstart=Infinity ms=42 moved=Infinity",
+      "tMs": 5676,
+      "heapUsed": 353167392,
+      "rss": 576536576,
+      "external": 171801639
+    },
+    {
+      "line": "[mdp] pi=19 approx Vstart=279748.2 ms=49 moved=Infinity",
+      "tMs": 5741,
+      "heapUsed": 346695904,
+      "rss": 576536576,
+      "external": 172193319
+    },
+    {
+      "line": "[mdp] pi=20 approx Vstart=242031.0 ms=69 moved=Infinity",
+      "tMs": 5826,
+      "heapUsed": 357087344,
+      "rss": 576536576,
+      "external": 172584999
+    },
+    {
+      "line": "[mdp] pi=21 approx Vstart=200816.9 ms=72 moved=3.4e-1",
+      "tMs": 5916,
+      "heapUsed": 350700296,
+      "rss": 576552960,
+      "external": 172976679
+    },
+    {
+      "line": "[mdp] pi=22 approx Vstart=175066.5 ms=105 moved=2.8e-1",
+      "tMs": 6037,
+      "heapUsed": 346422960,
+      "rss": 576552960,
+      "external": 173107239
+    },
+    {
+      "line": "[mdp] pi=23 approx Vstart=160948.1 ms=37 moved=2.6e-1",
+      "tMs": 6094,
+      "heapUsed": 358953808,
+      "rss": 576552960,
+      "external": 173498919
+    },
+    {
+      "line": "[mdp] pi=24 approx Vstart=147663.9 ms=43 moved=1.8e-1",
+      "tMs": 6152,
+      "heapUsed": 352653520,
+      "rss": 576552960,
+      "external": 173890599
+    },
+    {
+      "line": "[mdp] pi=25 approx Vstart=138729.4 ms=45 moved=2.5e-1",
+      "tMs": 6213,
+      "heapUsed": 346322216,
+      "rss": 576552960,
+      "external": 174021159
+    },
+    {
+      "line": "[mdp] pi=26 approx Vstart=128806.8 ms=64 moved=1.3e-1",
+      "tMs": 6292,
+      "heapUsed": 356772128,
+      "rss": 576552960,
+      "external": 174412839
+    },
+    {
+      "line": "[mdp] pi=27 approx Vstart=119453.1 ms=86 moved=1.1e-1",
+      "tMs": 6396,
+      "heapUsed": 350497000,
+      "rss": 576569344,
+      "external": 174804519
+    },
+    {
+      "line": "[mdp] pi=28 approx Vstart=110945.4 ms=48 moved=1.2e-1",
+      "tMs": 6459,
+      "heapUsed": 344190768,
+      "rss": 576569344,
+      "external": 174935079
+    },
+    {
+      "line": "[mdp] pi=29 approx Vstart=103400.8 ms=65 moved=1.2e-1",
+      "tMs": 6539,
+      "heapUsed": 354656096,
+      "rss": 576569344,
+      "external": 175848999
+    },
+    {
+      "line": "[mdp] pi=29 exact=0 Vstart=64754.4 evalMs=109 maxComp=1541 gs=1500/54/5 bDelta=inf nSwitch=21177",
+      "tMs": 6648,
+      "heapUsed": 353658952,
+      "rss": 599982080,
+      "external": 178202327
+    },
+    {
+      "line": "[mdp] pi=30 approx Vstart=63145.7 ms=75 moved=4.6e-1",
+      "tMs": 6723,
+      "heapUsed": 362455400,
+      "rss": 594034688,
+      "external": 179116247
+    },
+    {
+      "line": "[mdp] pi=31 approx Vstart=61232.9 ms=51 moved=2.2e-1",
+      "tMs": 6790,
+      "heapUsed": 360731696,
+      "rss": 594198528,
+      "external": 179507927
+    },
+    {
+      "line": "[mdp] pi=32 approx Vstart=59779.3 ms=37 moved=1.3e-1",
+      "tMs": 6843,
+      "heapUsed": 358760608,
+      "rss": 594214912,
+      "external": 179507927
+    },
+    {
+      "line": "[mdp] pi=33 approx Vstart=58440.5 ms=64 moved=5.6e-2",
+      "tMs": 6923,
+      "heapUsed": 356847320,
+      "rss": 594100224,
+      "external": 179638487
+    },
+    {
+      "line": "[mdp] pi=34 approx Vstart=57124.8 ms=49 moved=5.7e-2",
+      "tMs": 6988,
+      "heapUsed": 354869216,
+      "rss": 594100224,
+      "external": 179769047
+    },
+    {
+      "line": "[mdp] pi=35 approx Vstart=55875.3 ms=32 moved=3.3e-2",
+      "tMs": 7036,
+      "heapUsed": 352923320,
+      "rss": 594116608,
+      "external": 179899607
+    },
+    {
+      "line": "[mdp] pi=36 approx Vstart=54708.4 ms=36 moved=2.6e-2",
+      "tMs": 7088,
+      "heapUsed": 351010032,
+      "rss": 594116608,
+      "external": 180030167
+    },
+    {
+      "line": "[mdp] pi=37 approx Vstart=53628.9 ms=45 moved=2.4e-2",
+      "tMs": 7150,
+      "heapUsed": 365806840,
+      "rss": 594083840,
+      "external": 180944087
+    },
+    {
+      "line": "[mdp] pi=38 approx Vstart=52636.4 ms=36 moved=2.6e-2",
+      "tMs": 7201,
+      "heapUsed": 363893376,
+      "rss": 594083840,
+      "external": 180160727
+    },
+    {
+      "line": "[mdp] pi=39 approx Vstart=51718.6 ms=35 moved=2.3e-2",
+      "tMs": 7251,
+      "heapUsed": 361980384,
+      "rss": 594083840,
+      "external": 180160727
+    },
+    {
+      "line": "[mdp] pi=40 approx Vstart=50874.1 ms=79 moved=2.0e-2",
+      "tMs": 7346,
+      "heapUsed": 360067120,
+      "rss": 593133568,
+      "external": 180291287
+    },
+    {
+      "line": "[mdp] pi=41 approx Vstart=50095.1 ms=53 moved=1.8e-2",
+      "tMs": 7415,
+      "heapUsed": 358130704,
+      "rss": 593149952,
+      "external": 180421847
+    },
+    {
+      "line": "[mdp] pi=42 approx Vstart=49376.2 ms=32 moved=1.8e-2",
+      "tMs": 7463,
+      "heapUsed": 356185240,
+      "rss": 593149952,
+      "external": 180552407
+    },
+    {
+      "line": "[mdp] pi=43 approx Vstart=48715.2 ms=29 moved=1.4e-2",
+      "tMs": 7508,
+      "heapUsed": 354239632,
+      "rss": 593149952,
+      "external": 180682967
+    },
+    {
+      "line": "[mdp] pi=44 approx Vstart=48107.4 ms=83 moved=1.9e-2",
+      "tMs": 7607,
+      "heapUsed": 352293664,
+      "rss": 589103104,
+      "external": 180813527
+    },
+    {
+      "line": "[mdp] pi=44 exact=0 Vstart=41594.7 evalMs=280 maxComp=2008 gs=1570/40/0 bDelta=inf nSwitch=15384",
+      "tMs": 7887,
+      "heapUsed": 367057824,
+      "rss": 581484544,
+      "external": 204670483
+    },
+    {
+      "line": "[mdp] pi=45 approx Vstart=41593.5 ms=65 moved=1.2e-1",
+      "tMs": 7952,
+      "heapUsed": 367071240,
+      "rss": 581500928,
+      "external": 192790939
+    },
+    {
+      "line": "[mdp] pi=46 approx Vstart=41590.8 ms=64 moved=8.0e-2",
+      "tMs": 8032,
+      "heapUsed": 365314760,
+      "rss": 581697536,
+      "external": 193182619
+    },
+    {
+      "line": "[mdp] pi=47 approx Vstart=41585.8 ms=90 moved=4.0e-2",
+      "tMs": 8138,
+      "heapUsed": 363339768,
+      "rss": 581697536,
+      "external": 193182619
+    },
+    {
+      "line": "[mdp] pi=48 approx Vstart=41578.6 ms=55 moved=1.2e-2",
+      "tMs": 8212,
+      "heapUsed": 361361624,
+      "rss": 581697536,
+      "external": 193313179
+    },
+    {
+      "line": "[mdp] pi=49 approx Vstart=41569.5 ms=41 moved=5.5e-3",
+      "tMs": 8268,
+      "heapUsed": 359415648,
+      "rss": 581697536,
+      "external": 193443739
+    },
+    {
+      "line": "[mdp] pi=49 exact=0 Vstart=40878.4 evalMs=314 maxComp=2177 gs=1825/45/0 bDelta=inf nSwitch=8520",
+      "tMs": 8582,
+      "heapUsed": 272484656,
+      "rss": 622772224,
+      "external": 164676691
+    },
+    {
+      "line": "[mdp] pi=50 approx Vstart=40878.3 ms=46 moved=1.4e-1",
+      "tMs": 8629,
+      "heapUsed": 282256056,
+      "rss": 622772224,
+      "external": 148030687
+    },
+    {
+      "line": "[mdp] pi=51 approx Vstart=40878.3 ms=39 moved=1.9e-2",
+      "tMs": 8684,
+      "heapUsed": 285606072,
+      "rss": 622772224,
+      "external": 148422367
+    },
+    {
+      "line": "[mdp] pi=52 approx Vstart=40878.2 ms=31 moved=4.4e-3",
+      "tMs": 8731,
+      "heapUsed": 271637744,
+      "rss": 622772224,
+      "external": 148422367
+    },
+    {
+      "line": "[mdp] pi=52 exact=0 Vstart=40680.8 evalMs=252 maxComp=2225 gs=2395/71/7 bDelta=inf nSwitch=4792",
+      "tMs": 8983,
+      "heapUsed": 277414032,
+      "rss": 647495680,
+      "external": 157251647
+    },
+    {
+      "line": "[mdp] pi=53 approx Vstart=40680.8 ms=53 moved=3.4e-2",
+      "tMs": 9036,
+      "heapUsed": 284384960,
+      "rss": 647495680,
+      "external": 153663147
+    },
+    {
+      "line": "[mdp] pi=54 approx Vstart=40680.8 ms=51 moved=1.7e-2",
+      "tMs": 9102,
+      "heapUsed": 288635968,
+      "rss": 647495680,
+      "external": 153924267
+    },
+    {
+      "line": "[mdp] pi=55 approx Vstart=40680.8 ms=36 moved=1.2e-2",
+      "tMs": 9153,
+      "heapUsed": 274598088,
+      "rss": 647495680,
+      "external": 153924267
+    },
+    {
+      "line": "[mdp] pi=56 approx Vstart=40680.8 ms=20 moved=1.4e-3",
+      "tMs": 9188,
+      "heapUsed": 276397560,
+      "rss": 647495680,
+      "external": 154577067
+    },
+    {
+      "line": "[mdp] pi=56 exact=0 Vstart=40680.8 evalMs=422 maxComp=2316 gs=2117/48/9 bDelta=inf nSwitch=4245",
+      "tMs": 9610,
+      "heapUsed": 273032648,
+      "rss": 666845184,
+      "external": 154160931
+    },
+    {
+      "line": "[mdp] pi=57 approx Vstart=40680.8 ms=38 moved=8.3e-2",
+      "tMs": 9649,
+      "heapUsed": 280203248,
+      "rss": 666435584,
+      "external": 150112883
+    },
+    {
+      "line": "[mdp] pi=58 approx Vstart=40680.8 ms=35 moved=2.2e-2",
+      "tMs": 9700,
+      "heapUsed": 282945872,
+      "rss": 666435584,
+      "external": 150504563
+    },
+    {
+      "line": "[mdp] pi=59 approx Vstart=40680.8 ms=48 moved=1.8e-2",
+      "tMs": 9764,
+      "heapUsed": 271657944,
+      "rss": 666435584,
+      "external": 150504563
+    },
+    {
+      "line": "[mdp] pi=60 approx Vstart=40680.8 ms=21 moved=1.2e-2",
+      "tMs": 9800,
+      "heapUsed": 273396384,
+      "rss": 666435584,
+      "external": 151157363
+    },
+    {
+      "line": "[mdp] pi=61 approx Vstart=40680.8 ms=8 moved=1.9e-4",
+      "tMs": 9824,
+      "heapUsed": 272379528,
+      "rss": 666435584,
+      "external": 150765683
+    },
+    {
+      "line": "[mdp] pi=61 exact=0 Vstart=40680.8 evalMs=326 maxComp=2322 gs=2672/62/11 bDelta=inf nSwitch=2156",
+      "tMs": 10150,
+      "heapUsed": 278572112,
+      "rss": 666894336,
+      "external": 162303423
+    },
+    {
+      "line": "[mdp] pi=62 approx Vstart=40680.8 ms=37 moved=6.8e-2",
+      "tMs": 10187,
+      "heapUsed": 283992840,
+      "rss": 666894336,
+      "external": 156626887
+    },
+    {
+      "line": "[mdp] pi=63 approx Vstart=40680.8 ms=33 moved=7.9e-3",
+      "tMs": 10235,
+      "heapUsed": 287359936,
+      "rss": 666894336,
+      "external": 156888007
+    },
+    {
+      "line": "[mdp] pi=63 exact=0 Vstart=40680.8 evalMs=217 maxComp=2326 gs=1634/34/8 bDelta=inf nSwitch=902",
+      "tMs": 10452,
+      "heapUsed": 288583184,
+      "rss": 640303104,
+      "external": 168248083
+    },
+    {
+      "line": "[mdp] pi=64 approx Vstart=40680.8 ms=41 moved=4.1e-2",
+      "tMs": 10493,
+      "heapUsed": 275972888,
+      "rss": 640303104,
+      "external": 162263503
+    },
+    {
+      "line": "[mdp] pi=65 approx Vstart=40680.8 ms=15 moved=1.1e-3",
+      "tMs": 10524,
+      "heapUsed": 275699296,
+      "rss": 640303104,
+      "external": 163046863
+    },
+    {
+      "line": "[mdp] pi=65 exact=0 Vstart=40680.8 evalMs=130 maxComp=2329 gs=1295/22/5 bDelta=inf nSwitch=162",
+      "tMs": 10654,
+      "heapUsed": 279587264,
+      "rss": 641089536,
+      "external": 166870175
+    },
+    {
+      "line": "[mdp] pi=66 approx Vstart=40680.8 ms=17 moved=3.8e-4",
+      "tMs": 10671,
+      "heapUsed": 281136024,
+      "rss": 641089536,
+      "external": 167692259
+    },
+    {
+      "line": "[mdp] pi=66 exact=1 Vstart=40680.8 evalMs=123 maxComp=2329 gs=990/20/5 bDelta=inf nSwitch=38",
+      "tMs": 10794,
+      "heapUsed": 277812456,
+      "rss": 641810432,
+      "external": 172892231
+    },
+    {
+      "line": "[mdp] pi=67 approx Vstart=40680.8 ms=11 moved=2.3e-4",
+      "tMs": 10805,
+      "heapUsed": 279367232,
+      "rss": 641810432,
+      "external": 173717983
+    },
+    {
+      "line": "[mdp] pi=67 exact=1 Vstart=40680.8 evalMs=100 maxComp=2329 gs=73/1/0 bDelta=2.7e-4 nSwitch=6",
+      "tMs": 10905,
+      "heapUsed": 293763496,
+      "rss": 642646016,
+      "external": 178672315
+    },
+    {
+      "line": "[mdp] pi=68 approx Vstart=40680.8 ms=13 moved=2.6e-4",
+      "tMs": 10918,
+      "heapUsed": 268736120,
+      "rss": 642760704,
+      "external": 174441542
+    },
+    {
+      "line": "[mdp] pi=68 exact=1 Vstart=40680.8 evalMs=42 maxComp=2329 gs=28/0/0 bDelta=2.6e-4 nSwitch=1",
+      "tMs": 10960,
+      "heapUsed": 282458336,
+      "rss": 642809856,
+      "external": 155393082
+    },
+    {
+      "line": "[mdp] pi=69 approx Vstart=40680.8 ms=4 moved=9.4e-6",
+      "tMs": 10964,
+      "heapUsed": 282831704,
+      "rss": 642809856,
+      "external": 147855790
+    },
+    {
+      "line": "[mdp] pi=69 exact=1 Vstart=40680.8 evalMs=34 maxComp=2329 gs=0/0/0 bDelta=9.7e-6 nSwitch=0",
+      "tMs": 10998,
+      "heapUsed": 273659048,
+      "rss": 642859008,
+      "external": 155221226
+    }
+  ],
+  "plan": {
+    "solvable": true,
+    "steps": 4,
+    "expectedTotal": 40680.79761444094
+  }
+}

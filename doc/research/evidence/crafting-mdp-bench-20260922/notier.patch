@@ -1,0 +1,13 @@
+diff --git a/desktop/src/shared/craft-solver/mdp/solve.ts b/desktop/src/shared/craft-solver/mdp/solve.ts
+index 16b849f..3b64c6c 100644
+--- a/desktop/src/shared/craft-solver/mdp/solve.ts
++++ b/desktop/src/shared/craft-solver/mdp/solve.ts
+@@ -142,7 +142,7 @@ export const unitCostOf = (a: MdpAction): number => (a.lock ? Math.max(1, a.lock
+ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number; homogenisingOk?: boolean; disabled?: string[] } = {}): MdpSolution {
+   const costOf = opts.costOf ?? unitCostOf
+   const maxPi = Math.min(opts.maxIter ?? 300, 1000) // OPI 轮数上限(近似轮廉价,认证通过即停)
+-  const lowThr = lowThreshold(input.targets, input.pools) // §7A 填充分层阈值(削切安全档)
++  const lowThr = process.env.MDP_NO_TIER ? 0 : lowThreshold(input.targets, input.pools) // §7A 填充分层阈值(削切安全档)；MDP_NO_TIER=1 关闭分档(对照实验)
+   // 遗骨档 min_mod_level（[0]=仅 Preserved / [0,40]=含 Ancient）：按物品类目派生，供 desecrate 动作档位维度
+   const boneFloors = bonesForBase(input.state.baseCode).map((v) => v.floor)
+   const ctx: MdpContext = { targets: input.targets, pools: input.pools, itemLevel: input.state.itemLevel, homogenisingOk: opts.homogenisingOk, lowThr, aggCache: new Map() }

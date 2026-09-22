@@ -1,0 +1,39 @@
+total sampled ms=14392
+ 36.9%    5309ms  i @ bench-out/bench.cjs:2016
+ 13.6%    1963ms  evaluate @ bench-out/bench.cjs:1614
+  8.9%    1277ms  greedy @ bench-out/bench.cjs:1580
+  6.2%     894ms  solveMdp @ bench-out/bench.cjs:1340
+  5.2%     754ms  (garbage collector) @ (native):0
+  4.7%     676ms  main @ bench-out/bench.cjs:2242
+  3.5%     503ms  i @ bench-out/bench.cjs:1868
+  2.9%     415ms  mergeTransitions @ bench-out/bench.cjs:472
+  2.9%     413ms  transitions @ bench-out/bench.cjs:928
+  2.5%     353ms  applyAction @ bench-out/bench.cjs:1248
+  0.9%     133ms  transition @ bench-out/bench.cjs:1271
+  0.8%     113ms  costItems @ bench-out/bench.cjs:1090
+  0.7%     105ms  deleteDistribution @ bench-out/bench.cjs:554
+  0.6%      91ms  mdpCostItems @ bench-out/bench.cjs:1231
+  0.6%      81ms  transitions @ bench-out/bench.cjs:978
+  0.5%      73ms  addTwoWords @ bench-out/bench.cjs:526
+  0.5%      71ms  dist @ bench-out/bench.cjs:2392
+  0.4%      58ms  poolAgg @ bench-out/bench.cjs:483
+  0.4%      56ms  addOneWord @ bench-out/bench.cjs:513
+  0.4%      51ms  (program) @ (native):0
+  0.3%      48ms  qAt @ bench-out/bench.cjs:1552
+  0.3%      45ms  enumerateActions @ bench-out/bench.cjs:1206
+  0.3%      44ms  enumerate @ bench-out/bench.cjs:911
+  0.3%      43ms  transitions @ bench-out/bench.cjs:885
+  0.2%      34ms  addOneWordAnySide @ bench-out/bench.cjs:535
+--- by file ---
+ 93.0%  bench-out/bench.cjs
+  5.9%  (native)
+  0.4%  dist/sql-wasm.js
+  0.4%  wasm/0028444a
+  0.2%  node
+  0.1%  bootstrap/realm
+  0.0%  cjs/loader
+  0.0%  streams/writable
+  0.0%  console/constructor
+  0.0%  process/task_queues
+  0.0%  perf/performance
+  0.0%  esm/resolve
