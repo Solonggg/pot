@@ -26,7 +26,7 @@ status: 已对齐
 1. 基准样本（Warstaff 6 条 T1，`doc/research/evidence/crafting-mdp-bench-20260922/bench.ts` 的输入与价格表）：新内核 V0 与旧值 40,680.80 相对误差 ≤1e-5，首步方案一致。
 2. 同一样本：计算进程强制 gc 后的驻留峰值（heapUsed + arrayBuffers）≤60MB，不强制 gc 的瞬时峰值 ≤100MB（开发口径）；Electron 内 utilityProcess 的 private 内存相对空载基线增量 ≤100MB（验收口径，D2）。
 3. 同一样本：单个候选（含过程详解与分布）CPU ≤6 秒；三个候选合计 CPU ≤15 秒。
-4. 计算进程在任意 100ms 窗口内 CPU 占用 ≤30%（用 `process.cpuUsage` 每 100ms 采样，全程无一窗口超标，含启动阶段）。
+4. 计算进程 CPU 占用按 1 秒滑动窗口统计 p90 ≤36%（D9：节拍 200ms 算 / 600ms 歇；用 `process.cpuUsage` 每 100ms 采样后按 1 秒滑窗汇总，从求解开始到三候选结束；宿主常驻预热，启动段不计）。
 5. `npm run typecheck`、`npm test` 通过；重型基准用例不进默认测试集。
 6. 做装页方案面板通过 `POT_SHOT` 截图核验，界面先出原型评审（记忆 ui-prototype-before-code）。
 
