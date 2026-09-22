@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>做装自动方案面板 · 原型 T3</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-sc@5.2.10/index.css">
+<style>
+/* ===== tokens：逐字取自 desktop/src/renderer/src/styles/tokens.css，原型不新增颜色 ===== */
+:root{
+  color-scheme: dark;
+  --bg-deep:#0a0806; --bg:#100d09; --surface:#17130d; --surface-2:#1d1810; --surface-hover:#241e14;
+  --tooltip-bg:rgba(9,7,5,.94);
+  --gold:#ac9563; --gold-bright:#ffe08a; --gold-dim:#815f2d; --gold-line:#4a3c22;
+  --border:#332b1c; --border-soft:#241f14; --gold-glow:#b9ad85;
+  --fg:#f1e4c2; --fg-2:#b9ad85; --muted:#8a847a; --faint:#767065;
+  --success:#6fa877; --warn:#c08a3e; --danger:#a8423c;
+  --rarity-normal:#c8c8c8; --rarity-magic:#8888ff; --rarity-rare:#ffff77; --mod-blue:#8888ff;
+  --craft-prefix:#e87aa6; --craft-prefix-line:rgba(232,122,166,.55); --craft-prefix-bg:rgba(232,122,166,.1);
+  --craft-suffix:#5b93e0; --craft-suffix-line:rgba(91,147,224,.55); --craft-suffix-bg:rgba(91,147,224,.1);
+  --craft-ess:#3bc4d4; --craft-des:#79b14d;
+  --affix-fracture:#caa15a; --affix-desecrate:#b18cd6;
+  --font-display:'Cinzel','Noto Serif SC Variable','Palatino','Songti SC','SimSun',Georgia,serif;
+  --font-body:'Fontin','Noto Serif SC Variable','Songti SC','SimSun',Georgia,serif;
+  --font-mono:'Cascadia Mono','SFMono-Regular',Consolas,monospace;
+  --ease:cubic-bezier(.2,0,0,1);
+  --radius-ctl:3px; --radius-pill:12px; --control-h:28px; --seg-h:26px; --fs-ctl:13px; --fs-chip:11px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%}
+body{
+  background:
+    radial-gradient(1100px 500px at 50% -10%, rgba(172,149,99,.07), transparent 60%),
+    radial-gradient(900px 600px at 85% 110%, rgba(120,50,30,.05), transparent 55%),
+    var(--bg-deep);
+  color:var(--fg); font:13px/1.5 var(--font-body);
+}
+h4,h5{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ===== 全局控件：取自 controls.css ===== */
+.btn{min-height:32px;border:1px solid var(--gold-line);border-radius:var(--radius-ctl);background:linear-gradient(180deg,#221c12,#181309);color:var(--fg-2);padding:6px 13px;transition:border-color .12s,color .12s,background .12s}
+.btn:hover{border-color:var(--gold-dim);color:var(--fg);background:linear-gradient(180deg,#2a2316,#1c160b)}
+.btn.small{min-height:26px;padding:3px 9px;font-size:12px}
+.btn.ghost{background:transparent}
+.btn.primary{background:linear-gradient(180deg,#ddb672,#b08646 52%,var(--gold));border-color:#5e4a23;color:var(--bg-deep);font-weight:600;text-shadow:0 1px 0 rgba(0,0,0,.25);box-shadow:inset 0 1px 0 rgba(255,236,190,.5),0 1px 4px rgba(0,0,0,.5)}
+.seg-group{display:inline-flex;gap:6px}
+.seg-btn{height:var(--seg-h);padding:4px 12px;font-size:12px;border:1px solid var(--border);border-radius:var(--radius-ctl);background:linear-gradient(180deg,#1d1810,#151109);color:var(--muted);transition:border-color .12s,color .12s,background .12s}
+.seg-btn:hover{border-color:var(--gold-line);color:var(--fg-2)}
+.seg-btn[aria-pressed='true']{border-color:var(--gold-dim);color:var(--gold);background:rgba(172,149,99,.12)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:22px;padding:2px 9px;font-size:var(--fs-chip);line-height:1;border:1px solid var(--border);border-radius:var(--radius-pill);background:rgba(0,0,0,.24);color:var(--fg-2)}
+.chip[aria-pressed='true'],.chip.active{border-color:var(--gold-dim);color:var(--gold);background:rgba(172,149,99,.12)}
+.regex-panel{border:1px solid var(--border);border-radius:var(--radius-ctl);background:var(--surface);padding:14px}
+.regex-panel>h4{font:600 14px var(--font-display);color:var(--gold-bright);letter-spacing:.03em;margin-bottom:8px}
+.regex-panel .hint{font-size:11px;color:var(--faint);line-height:1.5}
+.regex-empty{font-size:12px;color:var(--faint)}
+.craft-col-head{display:flex;align-items:center;gap:5px;font:600 11px var(--font-display);letter-spacing:.02em;margin:0 0 5px}
+.craft-col-head i{font-style:normal;font:10px var(--font-mono);color:var(--faint)}
+
+/* ===== 做装页布局：取自 craftsim.css（本次不改动） ===== */
+.cs2-layout{min-height:100%;display:grid;gap:14px;padding:14px 22px 18px;align-items:start}
+.cs2-layout-2{grid-template-columns:minmax(560px,1.8fr) minmax(300px,1fr)}
+.cs2-pick,.cs2-plancol{display:grid;gap:12px;align-content:start}
+.cs2-setup{position:relative}
+.cs2-setup-summary{display:flex;align-items:center;gap:10px;padding-right:84px}
+.cs2-summary-base{color:var(--gold-bright);font:600 12px var(--font-display);letter-spacing:.03em}
+.cs2-summary-ilvl{color:var(--muted);font-size:11px}
+.cs2-collapse-btn{padding:2px 8px;border:1px solid var(--border);border-radius:4px;background:rgba(0,0,0,.24);color:var(--fg-2);font-size:11px}
+.cs2-collapse-corner{position:absolute;top:8px;right:8px;z-index:1}
+.cs2-aff-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.cs2-aff-list{display:grid;gap:3px}
+.cs2-aff{border:1px solid var(--border);border-radius:3px;background:rgba(0,0,0,.2);padding:5px 8px}
+.cs2-aff.target{border-color:var(--gold-line);background:rgba(172,149,99,.12)}
+.cs2-aff-r1{display:flex;align-items:center;gap:7px}
+.cs2-aff-mark{width:14px;text-align:center;color:var(--muted);font-size:11px;flex:none}
+.cs2-aff.target .cs2-aff-mark{color:var(--gold-bright)}
+.cs2-aff-name{flex:1;font-size:12px;color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs2-aff.target .cs2-aff-name{color:var(--gold-bright)}
+.cs2-aff-w{font:10px var(--font-mono);color:var(--faint);flex:none}
+.cs2-aff-r2{display:flex;align-items:center;justify-content:flex-end;gap:3px;margin-top:5px}
+.cs2-tier-btn{min-width:26px;height:20px;border:1px solid var(--border);border-radius:3px;background:rgba(0,0,0,.24);color:var(--muted);font:10px var(--font-mono)}
+.cs2-tier-btn.active{border-color:var(--gold-line);background:rgba(172,149,99,.18);color:var(--gold-bright)}
+.cs2-chip-groups{display:flex;flex-direction:column;gap:6px}
+.cs2-chip-group{border-left:3px solid var(--border);padding-left:8px}
+.cs2-chip-group.prefix{border-left-color:var(--craft-prefix)}
+.cs2-chip-group.suffix{border-left-color:var(--craft-suffix)}
+.cs2-chip-grouplabel{display:inline-flex;align-items:center;gap:4px;font-size:11px;margin-bottom:3px}
+.cs2-chip-group.prefix .cs2-chip-grouplabel{color:var(--craft-prefix)}
+.cs2-chip-group.suffix .cs2-chip-grouplabel{color:var(--craft-suffix)}
+.cs2-chip-grouplabel i{font-style:normal;opacity:.6;font:10px var(--font-mono)}
+.cs2-target-chips{display:flex;flex-wrap:wrap;gap:5px}
+.cs2-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--gold-line);border-radius:3px;background:rgba(172,149,99,.1);color:var(--fg);font-size:11px;padding:3px 6px}
+.cs2-chip.prefix{border-color:var(--craft-prefix-line);background:var(--craft-prefix-bg)}
+.cs2-chip.suffix{border-color:var(--craft-suffix-line);background:var(--craft-suffix-bg)}
+.cs2-chip b{color:var(--gold-bright);font:10px var(--font-mono)}
+.cs2-chip-x{background:none;border:none;color:var(--muted);font-size:13px;line-height:1;padding:0}
+.cs2-illegal{border:1px solid rgba(168,66,60,.45);background:rgba(168,66,60,.1);border-radius:4px;padding:10px 12px}
+.cs2-illegal-head{color:var(--danger);font-weight:600;margin-bottom:6px}
+.cs2-illegal-row{color:var(--warn);font-size:12px;line-height:1.55}
+.cs2-hint{font-size:11px;color:var(--faint);line-height:1.5}
+.cs2-note{margin-top:10px;font-size:10px;color:var(--faint);line-height:1.5}
+
+/* ===== 自动方案面板（本次新增，类名前缀 cs2-ap-） ===== */
+.cs2-ap-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.cs2-ap-head h4{flex:none;font:600 14px var(--font-display);color:var(--gold-bright);letter-spacing:.03em}
+.cs2-ap-head .cs2-ap-state{margin-left:auto;font:10px var(--font-mono);color:var(--faint)}
+.cs2-ap-sort{display:flex;align-items:center;gap:6px;margin-bottom:9px}
+.cs2-ap-sort>span{font-size:11px;color:var(--muted);flex:none}
+.cs2-ap-sort .seg-btn{height:22px;padding:2px 10px;font-size:11px}
+.cs2-ap-sortnote{margin-left:auto;font:10px var(--font-mono);color:var(--faint)}
+
+/* —— 计算中 —— */
+.cs2-ap-run{border:1px solid var(--gold-line);border-radius:4px;background:rgba(172,149,99,.06);padding:9px 11px}
+.cs2-ap-runtop{display:flex;align-items:baseline;gap:8px}
+.cs2-ap-runtitle{font-size:12px;color:var(--gold-bright)}
+.cs2-ap-runtime{margin-left:auto;font:10px var(--font-mono);color:var(--muted)}
+.cs2-ap-prog{height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden;margin:7px 0 8px}
+.cs2-ap-prog i{display:block;height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright))}
+.cs2-ap-steps{display:grid;gap:4px}
+.cs2-ap-step{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:7px;font-size:11px;color:var(--muted)}
+.cs2-ap-step em{font-style:normal;text-align:center}
+.cs2-ap-step.done{color:var(--fg-2)}
+.cs2-ap-step.done em{color:var(--success)}
+.cs2-ap-step.run{color:var(--fg)}
+.cs2-ap-step.run em{color:var(--gold-bright)}
+.cs2-ap-step.wait em{color:var(--faint)}
+.cs2-ap-step b{font:10px var(--font-mono);color:var(--faint);font-weight:400}
+.cs2-ap-runbtns{display:flex;align-items:center;gap:8px;margin-top:9px}
+.cs2-ap-runbtns .cs2-hint{margin:0}
+
+/* —— 候选卡 —— */
+.cs2-ap-cards{display:grid;gap:8px}
+.cs2-ap-card{border:1px solid var(--border);border-left:3px solid var(--border);border-radius:3px;background:rgba(0,0,0,.2);padding:8px 10px;text-align:left;width:100%;transition:border-color .12s var(--ease),background .12s var(--ease)}
+.cs2-ap-card:hover{border-color:var(--gold-line);border-left-color:var(--gold-dim)}
+.cs2-ap-card.best{border-left-color:var(--gold);background:rgba(172,149,99,.08)}
+.cs2-ap-card.open{border-color:var(--gold);background:rgba(172,149,99,.1)}
+.cs2-ap-cardhead{display:flex;align-items:baseline;gap:7px}
+.cs2-ap-rank{font:600 11px var(--font-mono);color:var(--gold-bright);flex:none}
+.cs2-ap-without{flex:1;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs2-ap-without b{color:var(--warn);font-weight:400}
+.cs2-ap-money{flex:none;font:600 16px var(--font-mono);color:var(--gold-bright)}
+.cs2-ap-money i{font-style:normal;font-size:10px;color:var(--muted);margin-left:2px}
+.cs2-ap-tags{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.cs2-ap-tag{font-size:9px;line-height:1.4;padding:1px 5px;border-radius:2px;border:1px solid var(--border);color:var(--faint)}
+.cs2-ap-tag.on{border-color:rgba(111,168,119,.5);color:var(--success)}
+
+/* 成本区间条：三卡同刻度 */
+.cs2-ap-range{position:relative;height:16px;margin:8px 0 4px}
+.cs2-ap-track{position:absolute;left:0;right:0;top:6px;height:4px;border-radius:2px;background:rgba(255,255,255,.06)}
+.cs2-ap-span{position:absolute;top:6px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold-dim),var(--gold))}
+.cs2-ap-p50{position:absolute;top:1px;width:2px;height:14px;background:var(--gold-bright);transform:translateX(-1px)}
+.cs2-ap-mean{position:absolute;top:2px;width:10px;height:10px;border:1px solid var(--gold-bright);background:var(--bg-deep);transform:translate(-5px,0) rotate(45deg)}
+.cs2-ap-rangelab{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font:10px var(--font-mono);color:var(--muted)}
+.cs2-ap-rangelab span{display:block}
+.cs2-ap-rangelab span:nth-child(2){text-align:center}
+.cs2-ap-rangelab span:nth-child(3){text-align:right}
+.cs2-ap-rangelab b{display:block;color:var(--fg-2);font-weight:400;font-size:11px}
+.cs2-ap-ops{margin-top:6px;font:10px var(--font-mono);color:var(--muted)}
+.cs2-ap-ops b{color:var(--fg-2);font-weight:400}
+.cs2-ap-route{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:7px;padding-top:7px;border-top:1px solid var(--border-soft)}
+.cs2-ap-rstep{font-size:10px;padding:1px 5px;border:1px solid var(--border);border-radius:2px;color:var(--fg-2);background:rgba(0,0,0,.2);white-space:nowrap}
+.cs2-ap-rstep b{color:var(--gold);font:10px var(--font-mono);font-weight:400;margin-left:3px}
+.cs2-ap-rsep{color:var(--faint);font-size:10px}
+.cs2-ap-rmore{font-size:10px;color:var(--faint)}
+.cs2-ap-open{margin-top:7px;font-size:11px;color:var(--gold-bright);background:none;border:none;padding:0}
+
+/* —— 过程详解 —— */
+.cs2-ap-detail{margin-top:10px;border-top:1px solid var(--border);padding-top:9px}
+.cs2-ap-dhead{display:flex;align-items:baseline;gap:8px;margin-bottom:3px}
+.cs2-ap-dtitle{font:600 12px var(--font-display);color:var(--gold-bright);letter-spacing:.03em}
+.cs2-ap-dmeta{margin-left:auto;font:10px var(--font-mono);color:var(--faint)}
+.cs2-ap-legend{display:flex;flex-wrap:wrap;gap:9px;margin:6px 0 8px;font-size:10px;color:var(--faint)}
+.cs2-ap-legend span{display:inline-flex;align-items:center;gap:4px}
+.cs2-ap-legend u{width:8px;height:8px;border-radius:2px;display:inline-block;text-decoration:none}
+.cs2-ap-stages{display:grid;gap:6px}
+.cs2-ap-stage{border:1px solid var(--border);border-radius:3px;background:rgba(0,0,0,.2);padding:7px 9px}
+.cs2-ap-stage.major{border-left:3px solid var(--gold-dim)}
+.cs2-ap-sgtop{display:flex;align-items:baseline;gap:6px}
+.cs2-ap-sgn{flex:none;font:10px var(--font-mono);color:var(--gold-bright);border:1px solid var(--gold-line);border-radius:2px;padding:0 4px}
+.cs2-ap-sgside{flex:none;font-size:9px;line-height:1.4;padding:0 4px;border-radius:2px}
+.cs2-ap-sgside.prefix{color:var(--craft-prefix);border:1px solid var(--craft-prefix-line)}
+.cs2-ap-sgside.suffix{color:var(--craft-suffix);border:1px solid var(--craft-suffix-line)}
+.cs2-ap-sgcur{flex:1;font-size:12px;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs2-ap-sgcur em{font-style:normal;color:var(--gold)}
+.cs2-ap-sgcost{flex:none;font:11px var(--font-mono);color:var(--fg-2)}
+.cs2-ap-sgmeta{margin-top:3px;font:10px var(--font-mono);color:var(--muted)}
+.cs2-ap-sgmeta b{color:var(--fg-2);font-weight:400}
+.cs2-ap-bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:rgba(255,255,255,.06);margin:6px 0 4px}
+.cs2-ap-bar i{display:block;height:100%;min-width:2px}
+.cs2-ap-bar i.f{background:var(--success)}
+.cs2-ap-bar i.s{background:#3a342a}
+.cs2-ap-bar i.l{background:var(--gold-dim)}
+.cs2-ap-bar i.b{background:var(--danger)}
+.cs2-ap-outs{display:flex;flex-wrap:wrap;gap:8px;font:10px var(--font-mono);color:var(--muted)}
+.cs2-ap-outs u{text-decoration:none}
+.cs2-ap-outs .f{color:var(--success)}
+.cs2-ap-outs .l{color:var(--gold)}
+.cs2-ap-outs .b{color:var(--danger)}
+.cs2-ap-tg{margin-top:7px;border-top:1px solid var(--border-soft);padding-top:6px;display:grid;gap:2px}
+.cs2-ap-tgrow{display:grid;grid-template-columns:14px minmax(0,1fr) 56px 56px;align-items:center;gap:6px;font-size:11px}
+.cs2-ap-tgrow.head{font:10px var(--font-mono);color:var(--faint)}
+.cs2-ap-tgrow.head span:nth-child(3),.cs2-ap-tgrow.head span:nth-child(4){text-align:right}
+.cs2-ap-tgside{font-size:9px;text-align:center}
+.cs2-ap-tgside.prefix{color:var(--craft-prefix)}
+.cs2-ap-tgside.suffix{color:var(--craft-suffix)}
+.cs2-ap-tgname{color:var(--fg-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs2-ap-tgname em{font-style:normal;color:var(--muted);font-size:10px;margin-left:4px}
+.cs2-ap-tgget,.cs2-ap-tglose{font:10px var(--font-mono);text-align:right}
+.cs2-ap-tgget{color:var(--success)}
+.cs2-ap-tglose{color:var(--danger)}
+.cs2-ap-tgzero{color:var(--faint)}
+.cs2-ap-tgnone{font-size:10px;color:var(--faint)}
+.cs2-ap-goto{margin-top:6px;border-top:1px solid var(--border-soft);padding-top:5px;font-size:11px;color:var(--muted);line-height:1.55}
+.cs2-ap-goto b{color:var(--success);font-weight:400}
+.cs2-ap-goto i{font-style:normal;color:var(--danger)}
+.cs2-ap-goto u{text-decoration:none;color:var(--gold)}
+.cs2-ap-fold{border:1px dashed var(--border);border-radius:3px;background:rgba(0,0,0,.14);padding:6px 9px;font-size:11px;color:var(--muted);display:flex;align-items:baseline;gap:6px}
+.cs2-ap-fold b{color:var(--faint);font:10px var(--font-mono);font-weight:400;margin-left:auto}
+.cs2-ap-bill{margin-top:8px;border:1px solid var(--gold-line);border-radius:3px;background:rgba(172,149,99,.06);padding:7px 9px}
+.cs2-ap-billhead{font-size:11px;color:var(--gold-bright);margin-bottom:4px}
+.cs2-ap-billrow{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--fg-2);padding:1px 0}
+.cs2-ap-billrow b{font:10px var(--font-mono);color:var(--faint);font-weight:400}
+
+/* —— 无解 / 缺价 —— */
+.cs2-ap-miss{border:1px solid rgba(192,138,62,.45);border-radius:4px;background:rgba(192,138,62,.08);padding:9px 11px;margin-top:10px}
+.cs2-ap-misshead{font-size:12px;color:var(--warn);font-weight:600;margin-bottom:5px}
+.cs2-ap-misslist{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
+.cs2-ap-missname{font-size:10px;padding:1px 6px;border:1px solid var(--border);border-radius:2px;color:var(--fg-2);background:rgba(0,0,0,.2)}
+.cs2-ap-empty{border:1px dashed var(--border);border-radius:3px;padding:12px;text-align:center;font-size:12px;color:var(--faint)}
+
+/* ===== 原型外壳（不是产品的一部分） ===== */
+.proto-bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 22px;border-bottom:1px solid var(--border);background:#0d0a07}
+.proto-bar .t{font:600 12px var(--font-display);color:var(--gold-bright);letter-spacing:.03em}
+.proto-bar .d{font-size:11px;color:var(--muted)}
+.proto-bar .s{margin-left:auto;display:flex;gap:6px}
+.proto-cap{padding:6px 22px 0;font-size:11px;color:var(--faint);line-height:1.6}
+</style>
+</head>
+<body>
+<div class="proto-bar">
+  <span class="t">做装 · 自动方案面板</span>
+  <span class="d">节杖 · 物等 82 · 6 条 T1 目标 · 数字全部来自本机求解器实测（bench2-all / plan-data.json）</span>
+  <span class="s" id="switch"></span>
+</div>
+<div class="proto-cap" id="cap"></div>
+<div class="cs2-layout cs2-layout-2">
+  <div class="cs2-pick" id="pick"></div>
+  <div class="cs2-plancol" id="plan"></div>
+</div>
+
+<script id="proto-data" type="application/json">/*__DATA__*/</script>
+<script>
+const D = JSON.parse(document.getElementById('proto-data').textContent);
+const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ——— 数值格式（成本整数 ex，概率百分比，次数取整） ——— */
+const ex = (n) => (n > 0 && n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString('zh-CN'));
+const times = (n) => (n >= 10 ? Math.round(n).toLocaleString('zh-CN') : n.toFixed(1));
+const pct = (p) => {
+  if (!(p > 0)) return '—';
+  const v = p * 100;
+  if (v < 0.01) return '<0.01%';
+  return (v < 1 ? v.toFixed(2) : v < 10 ? v.toFixed(1) : Math.round(v)) + '%';
+};
+const cn = (name) => D.cn[name] || name;
+const curText = (items) => items.map((it) => cn(it.currency) + (it.count > 1.005 ? ' ×' + times(it.count) : '')).join(' + ');
+
+/* ——— 派生：路线（按通货组合合并，保持主线顺序） ——— */
+function routeOf(c) {
+  const m = new Map();
+  c.stages.forEach((s, i) => {
+    const k = curText(s.costItems);
+    const e = m.get(k) || { i, uses: 0, cost: 0 };
+    e.uses += s.uses; e.cost += s.cost; m.set(k, e);
+  });
+  return [...m.entries()].map(([k, e]) => ({ text: k, ...e }))
+    .filter((e) => e.uses >= 0.5 || e.cost / c.costSum >= 0.01)
+    .sort((a, b) => a.i - b.i);
+}
+const isFolded = (c, s) => s.uses < 0.5 && s.cost / c.costSum < 0.01;
+
+/* ——— 左栏：现状，本次不动 ——— */
+function renderPick() {
+  const aff = (gen, rows, targets) => rows.map(([name, text, w]) => {
+    const on = targets.includes(name);
+    return `<div class="cs2-aff${on ? ' target' : ''}">
+      <div class="cs2-aff-r1"><span class="cs2-aff-mark">${on ? '●' : '○'}</span>
+      <span class="cs2-aff-name" title="${esc(text)}">${esc(text)}</span>
+      <span class="cs2-aff-w">${w}</span></div>
+      ${on ? `<div class="cs2-aff-r2"><div><button class="cs2-tier-btn active">T1</button></div></div>` : ''}
+    </div>`;
+  }).join('');
+  const tg = D.targets.map((t) => t.name);
+  document.getElementById('pick').innerHTML = `
+    <div class="regex-panel cs2-setup">
+      <button class="cs2-collapse-btn cs2-collapse-corner">展开</button>
+      <div class="cs2-setup-summary"><span class="cs2-summary-base">节杖</span><span class="cs2-summary-ilvl">物等 82</span></div>
+    </div>
+    <div class="regex-panel cs2-affpanel">
+      <h4>可选词缀</h4>
+      <div class="cs2-aff-cols">
+        <div class="cs2-aff-col"><h5 class="craft-col-head" style="color:var(--craft-prefix)">前缀<i>${D.affixDemo.prefix.length}</i></h5>
+          <div class="cs2-aff-list">${aff('prefix', D.affixDemo.prefix, tg)}</div></div>
+        <div class="cs2-aff-col"><h5 class="craft-col-head" style="color:var(--craft-suffix)">后缀<i>${D.affixDemo.suffix.length}</i></h5>
+          <div class="cs2-aff-list">${aff('suffix', D.affixDemo.suffix, tg)}</div></div>
+      </div>
+    </div>`;
+}
+
+/* ——— 已选目标：现状，本次不动 ——— */
+function targetsPanel(showIllegal) {
+  const grp = (gen, label) => {
+    const list = D.targets.filter((t) => t.gen === gen);
+    return `<div class="cs2-chip-group ${gen}"><span class="cs2-chip-grouplabel">${label}<i>${list.length}</i></span>
+      <div class="cs2-target-chips">${list.map((t) => `<span class="cs2-chip ${gen}">${esc(t.cn)} <b>T≤1</b><button class="cs2-chip-x">×</button></span>`).join('')}</div></div>`;
+  };
+  const illegal = showIllegal ? `<div class="cs2-illegal" style="margin-top:8px">
+      <div class="cs2-illegal-head">该组合不可做</div>
+      <div class="cs2-illegal-row">增加(170—179)%物理伤害：目标 T 阶在物品等级 68 下不可得，需要更高物等的基底</div>
+      <div class="cs2-illegal-row">+(4.41—5)%暴击率 与 +(23—25)%的暴击伤害加成：属于同一互斥组，无法同时拥有</div>
+    </div>` : '';
+  return `<div class="regex-panel"><h4>已选目标</h4><div class="cs2-chip-groups">${grp('prefix', '前缀')}${grp('suffix', '后缀')}</div>${illegal}</div>`;
+}
+
+/* ——— 候选卡 ——— */
+const SCALE = Math.max(...D.candidates.map((c) => c.moments.cost.sampled.p90));
+function cardHTML(c, opts) {
+  const m = c.moments.cost.sampled, ops = c.moments.ops;
+  const x = (v) => (v / SCALE * 100).toFixed(2) + '%';
+  const without = c.without.length
+    ? `不用 <b>${c.without.map(cn).join('、')}</b>`
+    : '全部通货都可用';
+  const tags = (opts.tags || []).map((t) => `<span class="cs2-ap-tag on">${t}</span>`).join('');
+  const route = routeOf(c);
+  const shown = route.slice(0, 7);
+  return `<div class="cs2-ap-card${opts.best ? ' best' : ''}${opts.open ? ' open' : ''}" data-cand="${c.index}">
+    <div class="cs2-ap-cardhead">
+      <span class="cs2-ap-rank">打法 ${c.index}</span>
+      <span class="cs2-ap-without">${without}</span>
+      <span class="cs2-ap-money">${ex(c.moments.cost.exact.mean)}<i>ex</i></span>
+    </div>
+    ${tags ? `<div class="cs2-ap-tags">${tags}</div>` : ''}
+    <div class="cs2-ap-range">
+      <div class="cs2-ap-track"></div>
+      <div class="cs2-ap-span" style="left:${x(m.p10)};width:${x(m.p90 - m.p10)}"></div>
+      <div class="cs2-ap-p50" style="left:${x(m.p50)}"></div>
+      <div class="cs2-ap-mean" style="left:${x(c.moments.cost.exact.mean)}"></div>
+    </div>
+    <div class="cs2-ap-rangelab">
+      <span>运气好<b>${ex(m.p10)}</b></span><span>一般<b>${ex(m.p50)}</b></span><span>运气差<b>${ex(m.p90)}</b></span>
+    </div>
+    <div class="cs2-ap-ops">操作次数 一般 <b>${ex(ops.sampled.p50)}</b> 次 · 运气差 <b>${ex(ops.sampled.p90)}</b> 次 · 平均 <b>${ex(ops.exact.mean)}</b> 次</div>
+    <div class="cs2-ap-route">
+      ${shown.map((r, i) => `${i ? '<span class="cs2-ap-rsep">›</span>' : ''}<span class="cs2-ap-rstep">${esc(r.text)}<b>×${times(r.uses)}</b></span>`).join('')}
+      ${route.length > shown.length ? `<span class="cs2-ap-rmore">另有 ${route.length - shown.length} 段</span>` : ''}
+    </div>
+    <button class="cs2-ap-open">${opts.open ? '收起过程详解 ˅' : '看过程详解 ›'}</button>
+    ${opts.open ? detailHTML(c) : ''}
+  </div>`;
+}
+
+/* ——— 过程详解 ——— */
+function stageHTML(c, s, idx) {
+  const o = s.outcome, per = s.cost / s.uses;
+  const share = s.cost / c.costSum;
+  const seg = (k, v) => v > 0 ? `<i class="${k}" style="flex:${v}"></i>` : '';
+  const link = (list, n) => list.slice(0, 2).map((l) => (l.to < 0 ? '<u>完成</u>' : `<u>阶段 ${l.to + 1}</u>`) + `（${pct(l.prob)}）`).join(' · ')
+    + (n > 2 ? ` 等 ${n} 处` : '');
+  const touched = D.targets.some((_, k) => s.gain[k] > 0 || s.loss[k] > 0);
+  const rows = touched ? D.targets.map((t, k) => `<div class="cs2-ap-tgrow">
+      <span class="cs2-ap-tgside ${t.gen}">${t.gen === 'prefix' ? '前' : '后'}</span>
+      <span class="cs2-ap-tgname" title="${esc(t.name)} · ${esc(t.cn)}">${esc(t.cn)}<em>${esc(t.name)}</em></span>
+      <span class="cs2-ap-tgget${s.gain[k] > 0 ? '' : ' cs2-ap-tgzero'}">${pct(s.gain[k])}</span>
+      <span class="cs2-ap-tglose${s.loss[k] > 0 ? '' : ' cs2-ap-tgzero'}">${pct(s.loss[k])}</span>
+    </div>`).join('')
+    : `<div class="cs2-ap-tgnone">这一步不改变已拿到的目标。</div>`;
+  return `<div class="cs2-ap-stage${share >= 0.05 ? ' major' : ''}">
+    <div class="cs2-ap-sgtop">
+      <span class="cs2-ap-sgn">${idx + 1}</span>
+      ${s.gen ? `<span class="cs2-ap-sgside ${s.gen}">${s.gen === 'prefix' ? '前缀' : '后缀'}</span>` : ''}
+      <span class="cs2-ap-sgcur" title="${esc(curText(s.costItems))}">${esc(curText(s.costItems))}</span>
+      <span class="cs2-ap-sgcost">${ex(s.cost)} ex</span>
+    </div>
+    <div class="cs2-ap-sgmeta">这一步平均用 <b>${times(s.uses)}</b> 次 · 每次 <b>${per < 10 ? per.toFixed(1) : ex(per)}</b> ex · 占总花费 <b>${(share * 100).toFixed(1)}%</b></div>
+    <div class="cs2-ap-bar">${seg('f', o.forward)}${seg('s', o.stay)}${seg('l', o.lateral)}${seg('b', o.backward)}</div>
+    <div class="cs2-ap-outs">
+      <span class="${o.forward > 0 ? 'f' : ''}">前进 ${pct(o.forward)}</span><span>停留 ${pct(o.stay)}</span>
+      <span class="${o.lateral > 0 ? 'l' : ''}">横移 ${pct(o.lateral)}</span><span class="${o.backward > 0 ? 'b' : ''}">后退 ${pct(o.backward)}</span>
+    </div>
+    <div class="cs2-ap-tg">
+      <div class="cs2-ap-tgrow head"><span></span><span>每次对 6 条目标的影响</span><span>拿到</span><span>洗掉</span></div>
+      ${rows}
+    </div>
+    <div class="cs2-ap-goto">
+      成 → ${s.forwardTo.length ? `<b>${link(s.forwardTo, s.fN)}</b>` : '这一步不会直接拿到目标'}<br>
+      败 → ${s.backwardTo.length ? `<i>${link(s.backwardTo, s.bN)}</i>` : (o.stay > 0 ? '不会洗掉目标，留在本阶段重试' : '不会洗掉目标')}
+      ${s.lateralTo.length ? `<br>不增不减 → ${link(s.lateralTo, s.lN)}` : ''}
+    </div>
+  </div>`;
+}
+function detailHTML(c) {
+  const kept = [], folded = [];
+  c.stages.forEach((s, i) => (isFolded(c, s) ? folded : kept).push({ s, i }));
+  const foldCost = folded.reduce((a, x) => a + x.s.cost, 0);
+  return `<div class="cs2-ap-detail">
+    <div class="cs2-ap-dhead"><span class="cs2-ap-dtitle">过程详解</span>
+      <span class="cs2-ap-dmeta">${c.stageCount} 个阶段 · 逐阶段花费相加 ${ex(c.costSum)} ex</span></div>
+    <div class="cs2-ap-legend">
+      <span><u style="background:var(--success)"></u>前进：目标又多拿到一条</span>
+      <span><u style="background:#3a342a"></u>停留：本阶段原地重试</span>
+      <span><u style="background:var(--gold-dim)"></u>横移：目标数不变，转到别的阶段</span>
+      <span><u style="background:var(--danger)"></u>后退：洗掉了已拿到的目标</span>
+    </div>
+    <div class="cs2-ap-stages">
+      ${kept.map((x) => stageHTML(c, x.s, x.i)).join('')}
+      ${folded.length ? `<div class="cs2-ap-fold">另有 ${folded.length} 个少见阶段：平均不到 0.5 次、花费占比不到 1%，默认折叠。<b>合计 ${ex(foldCost)} ex（${(foldCost / c.costSum * 100).toFixed(2)}%）</b></div>` : ''}
+    </div>
+    <div class="cs2-ap-bill">
+      <div class="cs2-ap-billhead">按这条打法，平均要备的通货（前 6 种）</div>
+      ${c.bill.slice(0, 6).map((b) => `<div class="cs2-ap-billrow"><span>${esc(cn(b.currency))}</span><b>×${times(b.count)}</b></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* ——— 各状态 ——— */
+const SORTS = [
+  { key: 'money', label: '省钱', note: '按平均花费从低到高排', pick: (c) => c.moments.cost.exact.mean, tag: '最省钱' },
+  { key: 'ops', label: '省事', note: '按一般情况的操作次数从少到多排', pick: (c) => c.moments.ops.sampled.p50, tag: '最省事' },
+  { key: 'safe', label: '稳', note: '按运气差时的花费从低到高排', pick: (c) => c.moments.cost.sampled.p90, tag: '最稳' }
+];
+let state = 'B', sort = 'money', open = 0;
+
+function planPanel() {
+  const s = SORTS.find((x) => x.key === sort);
+  const ordered = [...D.candidates].sort((a, b) => s.pick(a) - s.pick(b));
+  const tagOf = (c) => SORTS.filter((x) => [...D.candidates].sort((a, b) => x.pick(a) - x.pick(b))[0] === c).map((x) => x.tag);
+
+  if (state === 'A') {
+    const c1 = D.candidates[0];
+    return `<div class="regex-panel">
+      <div class="cs2-ap-head"><h4>自动方案</h4><span class="cs2-ap-state">计算中</span></div>
+      <div class="cs2-ap-run">
+        <div class="cs2-ap-runtop"><span class="cs2-ap-runtitle">正在算三个打法…</span><span class="cs2-ap-runtime">已用 18 秒 · 预计 40 秒</span></div>
+        <div class="cs2-ap-prog"><i style="width:45%"></i></div>
+        <div class="cs2-ap-steps">
+          <div class="cs2-ap-step done"><em>✓</em><span>建图：把这件基底所有能走的路铺开</span><b>${(c1.buildMs / 1000).toFixed(1)} 秒</b></div>
+          <div class="cs2-ap-step done"><em>✓</em><span>打法 1：全部通货都可用</span><b>第 ${c1.rounds} 轮收敛 · ${ex(c1.moments.cost.exact.mean)} ex</b></div>
+          <div class="cs2-ap-step run"><em>●</em><span>打法 2：不用 ${cn(D.candidates[1].without[0])}</span><b>第 12 轮…</b></div>
+          <div class="cs2-ap-step wait"><em>○</em><span>打法 3：再禁掉打法 2 的主力通货</span><b>排队中</b></div>
+        </div>
+        <div class="cs2-ap-runbtns">
+          <button class="btn small ghost">取消</button>
+          <span class="cs2-hint">计算在后台进行，占用不超过单核 25%，不影响游戏与界面。</span>
+        </div>
+      </div>
+      <div class="cs2-note">算出一个先出一个，后面的会陆续补上。下面这张已经算完，可以先看。</div>
+      <div class="cs2-ap-cards" style="margin-top:8px">${cardHTML(c1, { best: true, tags: [], open: false })}</div>
+    </div>`;
+  }
+
+  if (state === 'C') {
+    const names = D.candidates[0].bill.slice(0, 5).map((b) => cn(b.currency));
+    return `<div class="regex-panel">
+      <div class="cs2-ap-head"><h4>自动方案</h4><span class="cs2-ap-state">未出方案</span></div>
+      <div class="cs2-ap-empty">这组目标做不出来，请先按上面的提示改目标或换基底。</div>
+      <div class="cs2-note">目标组合不合法时不启动求解，不会白跑一遍再报错。</div>
+      <div class="cs2-ap-miss">
+        <div class="cs2-ap-misshead">另一种情况：这 ${names.length} 种通货没有报价</div>
+        <div class="cs2-ap-misslist">${names.map((n) => `<span class="cs2-ap-missname">${esc(n)}</span>`).join('')}</div>
+        <div class="cs2-hint">它们不参与计算，用到它们的打法会被跳过。请到「物价」页同步一次行情。</div>
+        <div class="cs2-ap-runbtns" style="margin-top:8px"><button class="btn small">前往物价页</button><button class="btn small ghost">只算有价的打法</button></div>
+      </div>
+    </div>`;
+  }
+
+  return `<div class="regex-panel">
+    <div class="cs2-ap-head"><h4>自动方案</h4><span class="cs2-ap-state">3 个打法 · 用时 40 秒</span></div>
+    <div class="cs2-ap-sort">
+      <span>优先</span>
+      <div class="seg-group">${SORTS.map((x) => `<button class="seg-btn" aria-pressed="${x.key === sort}" data-sort="${x.key}">${x.label}</button>`).join('')}</div>
+    </div>
+    <div class="cs2-hint" style="margin:-4px 0 9px">${s.note}</div>
+    <div class="cs2-ap-cards">${ordered.map((c, i) => cardHTML(c, { best: i === 0, tags: tagOf(c), open: open === c.index })).join('')}</div>
+    <div class="cs2-note">三个打法各自是一套完整策略，不是同一条路的前三步：打法 1 期望花费最低，打法 2、3 分别禁掉上一个打法的主力通货后重新求解。<br>
+      花费与概率由求解器按本机实时物价实算，运气好 / 运气差取 4,000 次模拟的 10% 与 90% 分位。</div>
+  </div>`;
+}
+
+function render() {
+  document.getElementById('plan').innerHTML = targetsPanel(state === 'C') + planPanel();
+  document.getElementById('switch').innerHTML = [
+    ['A', '计算中'], ['B', '结果'], ['Bd', '结果 · 展开'], ['C', '无解与缺价']
+  ].map(([k, l]) => `<button class="seg-btn" aria-pressed="${(k === 'Bd' ? state === 'B' && open : state === k && !open)}" data-state="${k}">${l}</button>`).join('');
+  document.getElementById('cap').textContent = CAPS[state === 'B' && open ? 'Bd' : state];
+}
+const CAPS = {
+  A: '状态 A 计算中：建图 → 打法 1 → 打法 2 → 打法 3，算完一个出一个，可取消。',
+  B: '状态 B 结果：三张候选卡，成本区间条三卡同刻度；「优先」切换排序。',
+  Bd: '状态 B 展开：过程详解，每个阶段写清用几次、每次结果的四种去向、对 6 条目标各自拿到与洗掉的概率、成功和失败分别去哪一步。',
+  C: '状态 C：上半是目标组合不可做（不启动求解），下半是缺价通货名单。本次实测样本 missingPrices 为空（全部通货都有价），名单里用的是同一样本账单中的真实通货名，只演示版式。'
+};
+document.addEventListener('click', (e) => {
+  const st = e.target.closest('[data-state]');
+  if (st) { const k = st.dataset.state; if (k === 'Bd') { state = 'B'; open = 1 } else { state = k; open = 0 } return render() }
+  const so = e.target.closest('[data-sort]');
+  if (so) { sort = so.dataset.sort; return render() }
+  const cd = e.target.closest('[data-cand]');
+  if (cd && state === 'B') { const n = +cd.dataset.cand; open = open === n ? 0 : n; return render() }
+});
+renderPick(); render();
+</script>
+</body>
+</html>

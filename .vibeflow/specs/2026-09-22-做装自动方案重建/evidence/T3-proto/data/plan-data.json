@@ -1,0 +1,7556 @@
+{
+  "ref": 40680.7976,
+  "refSteps": "点金石 > 分裂石 > 崇高石 > 遗骨亵渎·古老",
+  "targets": [
+    {
+      "targetId": "prefix|Flaring|PhysicalDamage",
+      "label": "Flaring: Adds (37—55) to (63—94) Physical Damage",
+      "gen": "prefix",
+      "family": "PhysicalDamage"
+    },
+    {
+      "targetId": "prefix|Merciless|LocalPhysicalDamagePercent",
+      "label": "Merciless: (170—179)% increased Physical Damage",
+      "gen": "prefix",
+      "family": "LocalPhysicalDamagePercent"
+    },
+    {
+      "targetId": "prefix|Dictator's|LocalIncreasedPhysicalDamagePercentAndAccuracyRating",
+      "label": "Dictator's: (75—79)% increased Physical Damage+(175—200) to Accuracy Rating",
+      "gen": "prefix",
+      "family": "LocalIncreasedPhysicalDamagePercentAndAccuracyRating"
+    },
+    {
+      "targetId": "suffix|of Destruction|CriticalStrikeMultiplier",
+      "label": "of Destruction: +(23—25)% to Critical Damage Bonus",
+      "gen": "suffix",
+      "family": "CriticalStrikeMultiplier"
+    },
+    {
+      "targetId": "suffix|of Unmaking|CriticalStrikeChanceIncrease",
+      "label": "of Unmaking: +(4.41—5)% to Critical Hit Chance",
+      "gen": "suffix",
+      "family": "CriticalStrikeChanceIncrease"
+    },
+    {
+      "targetId": "suffix|of War|IncreaseSocketedGemLevel",
+      "label": "of War: +5 to Level of all Melee Skills",
+      "gen": "suffix",
+      "family": "IncreaseSocketedGemLevel"
+    }
+  ],
+  "prices": {
+    "Orb of Transmutation": 0.01,
+    "Orb of Augmentation": 0.05,
+    "Regal Orb": 0.3,
+    "Orb of Alchemy": 0.2,
+    "Exalted Orb": 1,
+    "Greater Exalted Orb": 15,
+    "Perfect Exalted Orb": 300,
+    "Chaos Orb": 0.5,
+    "Greater Chaos Orb": 8,
+    "Perfect Chaos Orb": 120,
+    "Orb of Annulment": 3,
+    "Fracturing Orb": 25,
+    "Hinekora's Lock": 1500,
+    "Serle's Triumph": 40,
+    "Astrid's Creativity": 40,
+    "Omen of Sinistral Exaltation": 20,
+    "Omen of Dextral Exaltation": 20,
+    "Omen of Greater Exaltation": 120,
+    "Omen of Homogenising Exaltation": 200,
+    "Omen of Sinistral Erasure": 10,
+    "Omen of Dextral Erasure": 10,
+    "Omen of Whittling": 60,
+    "Omen of Sinistral Annulment": 15,
+    "Omen of Dextral Annulment": 15,
+    "Omen of Greater Annulment": 80,
+    "Omen of Sinistral Coronation": 12,
+    "Omen of Dextral Coronation": 12,
+    "Omen of Homogenising Coronation": 150,
+    "Omen of Sinistral Alchemy": 8,
+    "Omen of Dextral Alchemy": 8,
+    "Omen of Sinistral Necromancy": 30,
+    "Omen of Dextral Necromancy": 30,
+    "Omen of Abyssal Echoes": 90,
+    "Omen of Sinistral Crystallisation": 25,
+    "Omen of Dextral Crystallisation": 25,
+    "Omen of the Sovereign": 200,
+    "Omen of the Liege": 500,
+    "Omen of the Blackblooded": 300,
+    "Gnawed Jawbone": 0.5,
+    "Gnawed Rib": 0.5,
+    "Gnawed Collarbone": 0.5,
+    "Preserved Jawbone": 0.5,
+    "Preserved Rib": 0.5,
+    "Preserved Collarbone": 0.5,
+    "Preserved Cranium": 0.5,
+    "Preserved Vertebrae": 0.5,
+    "Ancient Jawbone": 0.5,
+    "Ancient Rib": 0.5,
+    "Ancient Collarbone": 0.5,
+    "Essence": 2,
+    "Perfect Essence": 2,
+    "Abyssal Bone": 1,
+    "Artificer's Orb": 1,
+    "Lesser Essence of Abrasion": 2,
+    "Lesser Essence of Flames": 2,
+    "Lesser Essence of Ice": 2,
+    "Lesser Essence of Electricity": 2,
+    "Lesser Essence of Battle": 2,
+    "Lesser Essence of Haste": 2,
+    "Lesser Essence of the Infinite": 2,
+    "Essence of Abrasion": 2,
+    "Essence of Flames": 2,
+    "Essence of Ice": 2,
+    "Essence of Electricity": 2,
+    "Essence of Battle": 2,
+    "Essence of Haste": 2,
+    "Essence of the Infinite": 2,
+    "Greater Essence of Abrasion": 2,
+    "Greater Essence of Flames": 2,
+    "Greater Essence of Ice": 2,
+    "Greater Essence of Electricity": 2,
+    "Greater Essence of Battle": 2,
+    "Greater Essence of Haste": 2,
+    "Greater Essence of the Infinite": 2,
+    "Lesser Essence of Seeking": 2,
+    "Essence of Seeking": 2,
+    "Greater Essence of Seeking": 2,
+    "Perfect Essence of Abrasion": 2,
+    "Perfect Essence of Flames": 2,
+    "Perfect Essence of Ice": 2,
+    "Perfect Essence of Electricity": 2,
+    "Perfect Essence of Battle": 2,
+    "Perfect Essence of Haste": 2,
+    "Essence of the Abyss": 2,
+    "Protective Alloy": 1,
+    "Prismatic Alloy": 1,
+    "Sovereign Alloy": 1,
+    "Celestial Alloy": 1,
+    "Transcendent Alloy": 1,
+    "The Runefather's Alloy": 1
+  },
+  "missingPrices": [],
+  "candidates": [
+    {
+      "index": 1,
+      "without": [],
+      "V0": 40680.78448978537,
+      "relToRef": 3.222703437374915e-7,
+      "rounds": 28,
+      "converged": true,
+      "cpu": {
+        "cpuUserMs": 4721.078,
+        "cpuSysMs": 29.418,
+        "wallMs": 4248.954666
+      },
+      "stats": {
+        "buildMs": 1642,
+        "materializeMs": 133.20916599999964,
+        "evaluateMs": 577.6091690000001,
+        "improveMs": 1372.1387069999998,
+        "solveMs": 2112.445125,
+        "planMs": 9.659833000000162,
+        "explainMs": 40.5346669999999,
+        "rolloutMs": 344.10133300000007,
+        "momentsMs": 99.8296250000003,
+        "totalMs": 2606.5705830000006,
+        "warmKept": 0,
+        "warmPicked": 0
+      },
+      "stageCount": 21,
+      "stages": [
+        {
+          "kind": "alchemy",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Orb of Alchemy",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "setRarity": "rare",
+            "added": {
+              "side": "both",
+              "count": 4
+            }
+          },
+          "uses": 1,
+          "cost": 0.20000000298023224,
+          "label": "点金石",
+          "meanHits": 0,
+          "targetHeldRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetGainRates": [
+            0.0038198044683623875,
+            0.0009558505723926277,
+            0.00381985502978889,
+            0.004294359595885942,
+            0.004294359595885942,
+            0.00343662027517922
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outcome": {
+            "forward": 0.020482877932461573,
+            "stay": 0,
+            "lateral": 0.9795171213855295,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 1,
+              "prob": 0.010005937825983814
+            },
+            {
+              "to": 2,
+              "prob": 0.009494752909639373
+            },
+            {
+              "to": 3,
+              "prob": 0.0009412004698986533
+            },
+            {
+              "to": 15,
+              "prob": 0.00001460303245228955
+            },
+            {
+              "to": 5,
+              "prob": 0.000009952421641466439
+            },
+            {
+              "to": 14,
+              "prob": 0.000004209649987667659
+            },
+            {
+              "to": 9,
+              "prob": 0.0000041045907862572895
+            },
+            {
+              "to": 8,
+              "prob": 0.000002723014481857113
+            },
+            {
+              "to": 7,
+              "prob": 0.0000024141635946139138
+            },
+            {
+              "to": 10,
+              "prob": 0.0000019796876966400314
+            },
+            {
+              "to": 13,
+              "prob": 8.875227141418272e-7
+            },
+            {
+              "to": 11,
+              "prob": 1.078226729044644e-7
+            },
+            {
+              "to": 6,
+              "prob": 4.820911897851837e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 1,
+              "prob": 0.5161421844743398
+            },
+            {
+              "to": 2,
+              "prob": 0.4633749369111897
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "random",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 6568.969862482469,
+          "cost": 3284.4849312412343,
+          "label": "混沌石",
+          "meanHits": 0.4724332487953476,
+          "targetHeldRates": [
+            0.003678328570702605,
+            0.456595167137284,
+            0.0036782581720934482,
+            0.003033138801158901,
+            0.0030331388010135505,
+            0.0024152173130963838
+          ],
+          "targetGainRates": [
+            0.0010292274372836932,
+            0.00015227459558077235,
+            0.0010293077702206973,
+            0.001037747891795624,
+            0.0010377478917957938,
+            0.0008307263933672626
+          ],
+          "targetLossRates": [
+            0.0006056636055633746,
+            4.592869547518921e-7,
+            0.0006057472745184186,
+            0.0005051868919076869,
+            0.0005051868919081591,
+            0.0004027538964476833
+          ],
+          "targetHitRates": [
+            0.003678328570702605,
+            0.456595167137284,
+            0.0036782581720934482,
+            0.003033138801158901,
+            0.0030331388010135505,
+            0.0024152173130963838
+          ],
+          "outcome": {
+            "forward": 0.0024939032283069844,
+            "stay": 0.9971825386216374,
+            "lateral": 0.00031928610324237483,
+            "backward": 0.000004270323245768548
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.0014848910049460398
+            },
+            {
+              "to": 9,
+              "prob": 0.0008488154934601848
+            },
+            {
+              "to": 7,
+              "prob": 0.00015148787285998444
+            },
+            {
+              "to": 15,
+              "prob": 0.000005940480074059474
+            },
+            {
+              "to": 6,
+              "prob": 0.0000014790685564133028
+            },
+            {
+              "to": 2,
+              "prob": 4.5325787466115563e-7
+            },
+            {
+              "to": 13,
+              "prob": 2.8284053216508834e-7
+            },
+            {
+              "to": 4,
+              "prob": 2.0384829466775042e-7
+            },
+            {
+              "to": 14,
+              "prob": 1.9407014792632383e-7
+            },
+            {
+              "to": 3,
+              "prob": 9.02003217362976e-8
+            },
+            {
+              "to": 10,
+              "prob": 6.370038466030469e-8
+            },
+            {
+              "to": 5,
+              "prob": 1.3908544864170698e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 4,
+              "prob": 0.0002323333015862971
+            },
+            {
+              "to": 2,
+              "prob": 0.00008567897255954828
+            },
+            {
+              "to": 7,
+              "prob": 7.068637068764921e-7
+            },
+            {
+              "to": 10,
+              "prob": 2.860668571178498e-7
+            },
+            {
+              "to": 13,
+              "prob": 1.3630150946636344e-7
+            },
+            {
+              "to": 9,
+              "prob": 6.113095248780357e-8
+            },
+            {
+              "to": 15,
+              "prob": 3.23206982225897e-8
+            },
+            {
+              "to": 14,
+              "prob": 2.953063430212731e-8
+            },
+            {
+              "to": 6,
+              "prob": 1.529646422131665e-8
+            },
+            {
+              "to": 8,
+              "prob": 3.6744121986211133e-9
+            },
+            {
+              "to": 5,
+              "prob": 1.5284824087880336e-9
+            },
+            {
+              "to": 11,
+              "prob": 1.1153792275719747e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 2,
+              "prob": 0.0000037875867366430663
+            },
+            {
+              "to": 11,
+              "prob": 2.81445938034953e-7
+            },
+            {
+              "to": 3,
+              "prob": 1.7559118954879728e-7
+            },
+            {
+              "to": 4,
+              "prob": 2.5699381541730727e-8
+            }
+          ]
+        },
+        {
+          "kind": "exalt",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1
+            }
+          },
+          "uses": 2.5011162582382873,
+          "cost": 52.52344142300392,
+          "label": "崇高石",
+          "meanHits": 0.5043914293937789,
+          "targetHeldRates": [
+            0.003684723612895878,
+            0.15369841305308804,
+            0.0036195961628894364,
+            0.11636659278056147,
+            0.11636659278126557,
+            0.11065551100307908
+          ],
+          "targetGainRates": [
+            0.00226401472164825,
+            0.00047441175562920596,
+            0.002264424317315548,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.003684723612895878,
+            0.15369841305308804,
+            0.0036195961628894364,
+            0.11636659278056147,
+            0.11636659278126557,
+            0.11065551100307908
+          ],
+          "outcome": {
+            "forward": 0.0031838797808451495,
+            "stay": 0.4056164190843245,
+            "lateral": 0.5911997007550583,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 1,
+              "prob": 0.001947022041682579
+            },
+            {
+              "to": 13,
+              "prob": 0.0005233975757514901
+            },
+            {
+              "to": 7,
+              "prob": 0.0004635679783687126
+            },
+            {
+              "to": 9,
+              "prob": 0.00023502221071776164
+            },
+            {
+              "to": 5,
+              "prob": 0.0000079642384181241
+            },
+            {
+              "to": 17,
+              "prob": 0.000003755848290526624
+            },
+            {
+              "to": 10,
+              "prob": 0.0000014783678847039522
+            },
+            {
+              "to": 20,
+              "prob": 0.0000013195027726026285
+            },
+            {
+              "to": 3,
+              "prob": 2.889519404262554e-7
+            },
+            {
+              "to": 8,
+              "prob": 5.925483049211046e-8
+            },
+            {
+              "to": 11,
+              "prob": 2.516273149014018e-9
+            },
+            {
+              "to": 18,
+              "prob": 1.2939145813942872e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 1,
+              "prob": 0.43733463868110883
+            },
+            {
+              "to": 14,
+              "prob": 0.147935262939195
+            },
+            {
+              "to": 19,
+              "prob": 0.005920277277675458
+            },
+            {
+              "to": 5,
+              "prob": 0.000007537822653474781
+            },
+            {
+              "to": 16,
+              "prob": 0.000001579669338367567
+            },
+            {
+              "to": 6,
+              "prob": 4.0436508727496133e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "fracture",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Hinekora's Lock",
+              "count": 3.999940928219222
+            },
+            {
+              "currency": "Fracturing Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "fracture"
+            ]
+          },
+          "uses": 0.9971178501371776,
+          "cost": 6007.546694785913,
+          "label": "分裂石·预知",
+          "meanHits": 1.0000683039232248,
+          "targetHeldRates": [
+            0.00001165804865171782,
+            1,
+            0.000011109925756584372,
+            0.000011383987204960468,
+            0.000011383987203341725,
+            0.000022767974408302195
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.00001165804865171782,
+            1,
+            0.000011109925756584372,
+            0.000011383987204960468,
+            0.000011383987203341725,
+            0.000022767974408302195
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 0.9999999999999998,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 4,
+              "prob": 0.9999743838489988
+            },
+            {
+              "to": 13,
+              "prob": 0.000007752581775941578
+            },
+            {
+              "to": 18,
+              "prob": 0.000007040236663808354
+            },
+            {
+              "to": 20,
+              "prob": 0.0000037596514702737184
+            },
+            {
+              "to": 9,
+              "prob": 0.0000036113865249811103
+            },
+            {
+              "to": 1,
+              "prob": 0.0000028481765925607543
+            },
+            {
+              "to": 8,
+              "prob": 5.441463883372892e-7
+            },
+            {
+              "to": 12,
+              "prob": 3.999524409428102e-8
+            },
+            {
+              "to": 19,
+              "prob": 1.9976340865868103e-8
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "annul",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 35.764299243505334,
+          "cost": 107.29289773051629,
+          "label": "湮灭石",
+          "meanHits": 1.1870571087046946,
+          "targetHeldRates": [
+            0.09255391007233234,
+            0.9999743260433067,
+            0.0925539771972698,
+            0.0007397026728625075,
+            0.0007397026727280323,
+            0.0004954900461966636
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0.04183878808104995,
+            0.0000055590290127800405,
+            0.04183872230942178,
+            0.00018489870657261833,
+            0.00018489870657241052,
+            0.00012381803976350297
+          ],
+          "targetHitRates": [
+            0.09255391007233234,
+            0.9999743260433067,
+            0.0925539771972698,
+            0.0007397026728625075,
+            0.0007397026727280323,
+            0.0004954900461966636
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.47204834431780507,
+            "lateral": 0.4619637746852883,
+            "backward": 0.06598788061788276
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 1,
+              "prob": 0.3767922086406061
+            },
+            {
+              "to": 9,
+              "prob": 0.07932077242077061
+            },
+            {
+              "to": 10,
+              "prob": 0.004359099898837413
+            },
+            {
+              "to": 14,
+              "prob": 0.0009868346885327397
+            },
+            {
+              "to": 6,
+              "prob": 0.000493413187533829
+            },
+            {
+              "to": 13,
+              "prob": 0.000011270090521709388
+            },
+            {
+              "to": 19,
+              "prob": 1.097407691907095e-7
+            },
+            {
+              "to": 15,
+              "prob": 3.154321072116374e-8
+            },
+            {
+              "to": 2,
+              "prob": 2.532891058957489e-8
+            },
+            {
+              "to": 7,
+              "prob": 9.14559544215659e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 1,
+              "prob": 0.06598453558367745
+            },
+            {
+              "to": 7,
+              "prob": 0.0000019576885292525307
+            },
+            {
+              "to": 3,
+              "prob": 0.000001214878834608678
+            },
+            {
+              "to": 6,
+              "prob": 1.6581582098774946e-7
+            },
+            {
+              "to": 5,
+              "prob": 6.651020436151121e-9
+            }
+          ]
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "suffix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 0.005913868827991241,
+          "cost": 0.06209562269390801,
+          "label": "混沌石·抹除",
+          "meanHits": 2.000043707943702,
+          "targetHeldRates": [
+            0,
+            1,
+            0,
+            0.3451845493286612,
+            0.34518454933630294,
+            0.309674609278738
+          ],
+          "targetGainRates": [
+            0.00007471831446601425,
+            0,
+            0.00007471831446601425,
+            0.0011870170456775532,
+            0.001187017045664995,
+            0.0010130789281348708
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0.33404179859723937,
+            0.33404179860354954,
+            0.2894967849476082
+          ],
+          "targetHitRates": [
+            0,
+            1,
+            0,
+            0.3451845493286612,
+            0.34518454933630294,
+            0.309674609278738
+          ],
+          "outcome": {
+            "forward": 0.00017000425463681168,
+            "stay": 0.045538392727090336,
+            "lateral": 0.0000777662636487242,
+            "backward": 0.9542138367546246
+          },
+          "forwardTo": [
+            {
+              "to": 13,
+              "prob": 0.00009012572131441043
+            },
+            {
+              "to": 8,
+              "prob": 0.00004463611528321206
+            },
+            {
+              "to": 6,
+              "prob": 0.000011389229361247641
+            },
+            {
+              "to": 14,
+              "prob": 0.000010523718835536169
+            },
+            {
+              "to": 9,
+              "prob": 0.000008604730397137916
+            },
+            {
+              "to": 10,
+              "prob": 0.0000029468643044789584
+            },
+            {
+              "to": 18,
+              "prob": 0.0000017340708275972497
+            },
+            {
+              "to": 15,
+              "prob": 4.380431319128027e-8
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 7,
+              "prob": 0.000025736379748734004
+            },
+            {
+              "to": 1,
+              "prob": 0.000023265963006383843
+            },
+            {
+              "to": 13,
+              "prob": 0.000016462110392522295
+            },
+            {
+              "to": 8,
+              "prob": 0.000005939864868737605
+            },
+            {
+              "to": 10,
+              "prob": 0.000005099437336578133
+            },
+            {
+              "to": 9,
+              "prob": 0.0000010200460996689445
+            },
+            {
+              "to": 2,
+              "prob": 1.7841757205277853e-7
+            },
+            {
+              "to": 6,
+              "prob": 4.0577748008311207e-8
+            },
+            {
+              "to": 14,
+              "prob": 1.5644584025531123e-8
+            },
+            {
+              "to": 18,
+              "prob": 7.822292012765562e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 3,
+              "prob": 0.9531633117783149
+            },
+            {
+              "to": 11,
+              "prob": 0.001021505819630313
+            },
+            {
+              "to": 7,
+              "prob": 0.000029019156679267723
+            }
+          ]
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Greater Chaos Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "random",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 32.5680010917093,
+          "cost": 260.5440087336744,
+          "label": "混沌石·高阶",
+          "meanHits": 2.000088386674108,
+          "targetHeldRates": [
+            0.0000443811951512329,
+            0.9981182307157158,
+            0.0000442655400911984,
+            0.3577862252615342,
+            0.3577862252616998,
+            0.28630905869991213
+          ],
+          "targetGainRates": [
+            0.0021287402179627703,
+            0.0000010397817085368094,
+            0.002128740460156354,
+            0.0016899357613001454,
+            0.0016899357612996835,
+            0.0015029080027763536
+          ],
+          "targetLossRates": [
+            0.000009224494592598714,
+            0.0000014316936751791517,
+            0.000009209305075605743,
+            0.1130523199717886,
+            0.11305231997194197,
+            0.090516705325836
+          ],
+          "targetHitRates": [
+            0.0000443811951512329,
+            0.9981182307157158,
+            0.0000442655400911984,
+            0.3577862252615342,
+            0.3577862252616998,
+            0.28630905869991213
+          ],
+          "outcome": {
+            "forward": 0.006308525489029738,
+            "stay": 0.45729317255878044,
+            "lateral": 0.22258955237094977,
+            "backward": 0.3138087482083159
+          },
+          "forwardTo": [
+            {
+              "to": 2,
+              "prob": 0.002740241146984375
+            },
+            {
+              "to": 9,
+              "prob": 0.0024822324004025544
+            },
+            {
+              "to": 13,
+              "prob": 0.0003725642062916872
+            },
+            {
+              "to": 15,
+              "prob": 0.0002978384571433505
+            },
+            {
+              "to": 18,
+              "prob": 0.00023304191381938555
+            },
+            {
+              "to": 14,
+              "prob": 0.00017943765551594863
+            },
+            {
+              "to": 8,
+              "prob": 0.000002691957868462609
+            },
+            {
+              "to": 12,
+              "prob": 3.605673711482687e-7
+            },
+            {
+              "to": 4,
+              "prob": 4.791959920551073e-8
+            },
+            {
+              "to": 17,
+              "prob": 4.315952702905491e-8
+            },
+            {
+              "to": 10,
+              "prob": 1.2410129156324142e-8
+            },
+            {
+              "to": 19,
+              "prob": 1.0158587415877557e-8
+            },
+            {
+              "to": 3,
+              "prob": 3.5357900198283095e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 14,
+              "prob": 0.22095114011589756
+            },
+            {
+              "to": 10,
+              "prob": 0.0011989461367393507
+            },
+            {
+              "to": 13,
+              "prob": 0.0002963373255365422
+            },
+            {
+              "to": 4,
+              "prob": 0.00009338777590872474
+            },
+            {
+              "to": 15,
+              "prob": 0.000021519012156533093
+            },
+            {
+              "to": 9,
+              "prob": 0.00001967269214015471
+            },
+            {
+              "to": 2,
+              "prob": 0.00000523614740208688
+            },
+            {
+              "to": 8,
+              "prob": 0.000001591066132598637
+            },
+            {
+              "to": 7,
+              "prob": 9.27403255442456e-7
+            },
+            {
+              "to": 1,
+              "prob": 7.752581372530279e-7
+            },
+            {
+              "to": 18,
+              "prob": 1.6453882537152612e-8
+            },
+            {
+              "to": 11,
+              "prob": 2.9837610293622813e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 4,
+              "prob": 0.3042526302905844
+            },
+            {
+              "to": 1,
+              "prob": 0.008443312214134658
+            },
+            {
+              "to": 2,
+              "prob": 0.0011113726874303002
+            },
+            {
+              "to": 5,
+              "prob": 0.0000013327911005224375
+            },
+            {
+              "to": 11,
+              "prob": 5.1858929000077366e-8
+            },
+            {
+              "to": 7,
+              "prob": 3.167445497828937e-8
+            },
+            {
+              "to": 14,
+              "prob": 1.66916820237511e-8
+            }
+          ]
+        },
+        {
+          "kind": "annul",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "suffix",
+              "count": 1
+            }
+          },
+          "uses": 10.678052189148982,
+          "cost": 192.20493940468154,
+          "label": "湮灭石·废止",
+          "meanHits": 2.2666881180016993,
+          "targetHeldRates": [
+            0.6320438755043823,
+            0.9999999972882152,
+            0.6320009630073684,
+            0.0009258650356075814,
+            0.0009258650355242362,
+            0.0007915521306014234
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0.000361772386882751,
+            0.0003617723868933132,
+            0.00030202162539954587
+          ],
+          "targetHitRates": [
+            0.6320438755043823,
+            0.9999999972882152,
+            0.6320009630073684,
+            0.0009258650356075814,
+            0.0009258650355242362,
+            0.0007915521306014234
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.3189893249527047,
+            "lateral": 0.6805055732528378,
+            "backward": 0.0005051009364407048
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 13,
+              "prob": 0.36254022022067
+            },
+            {
+              "to": 10,
+              "prob": 0.22552706357608088
+            },
+            {
+              "to": 3,
+              "prob": 0.09191742906150302
+            },
+            {
+              "to": 5,
+              "prob": 0.0005122054507445408
+            },
+            {
+              "to": 8,
+              "prob": 0.000005804675336110028
+            },
+            {
+              "to": 17,
+              "prob": 0.000002796588071740465
+            },
+            {
+              "to": 19,
+              "prob": 4.947617348725172e-8
+            },
+            {
+              "to": 20,
+              "prob": 4.2042579548595855e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 3,
+              "prob": 0.0005035958013837797
+            },
+            {
+              "to": 10,
+              "prob": 0.0000015000826542050536
+            },
+            {
+              "to": 5,
+              "prob": 3.8387642583681005e-9
+            },
+            {
+              "to": 1,
+              "prob": 1.2136384616617617e-9
+            }
+          ]
+        },
+        {
+          "kind": "exalt",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Greater Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 24.82268956506815,
+          "cost": 868.7941347773844,
+          "label": "崇高石·高阶",
+          "meanHits": 2.4339680461156274,
+          "targetHeldRates": [
+            0.21694484360756083,
+            0.999843306633256,
+            0.21694484036516123,
+            0.35728517575205004,
+            0.3572851757519719,
+            0.2856647040056248
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.00276689309642093,
+            0.0027668930964212793,
+            0.0024611045679140144
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.21694484360756083,
+            0.999843306633256,
+            0.21694484036516123,
+            0.35728517575205004,
+            0.3572851757519719,
+            0.2856647040056248
+          ],
+          "outcome": {
+            "forward": 0.007994890735570666,
+            "stay": 0.40384141126151446,
+            "lateral": 0.5881636979777273,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 2,
+              "prob": 0.006107850073267246
+            },
+            {
+              "to": 18,
+              "prob": 0.0009908353578849405
+            },
+            {
+              "to": 19,
+              "prob": 0.0008929016625322922
+            },
+            {
+              "to": 13,
+              "prob": 0.0000019953451413004484
+            },
+            {
+              "to": 17,
+              "prob": 6.989564254104841e-7
+            },
+            {
+              "to": 12,
+              "prob": 2.783926907940368e-7
+            },
+            {
+              "to": 15,
+              "prob": 2.1873383949425932e-7
+            },
+            {
+              "to": -1,
+              "prob": 9.719861108950904e-8
+            },
+            {
+              "to": 20,
+              "prob": 1.3884081038273961e-8
+            },
+            {
+              "to": 14,
+              "prob": 1.1310970622960415e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 6,
+              "prob": 0.3867153502590185
+            },
+            {
+              "to": 13,
+              "prob": 0.18837535996547158
+            },
+            {
+              "to": 10,
+              "prob": 0.01305379212348581
+            },
+            {
+              "to": 7,
+              "prob": 0.00000959780600799165
+            },
+            {
+              "to": 18,
+              "prob": 0.000005925926944517091
+            },
+            {
+              "to": 1,
+              "prob": 0.000003459390943982269
+            },
+            {
+              "to": 9,
+              "prob": 1.4918597675797237e-7
+            },
+            {
+              "to": 20,
+              "prob": 2.1790084439587576e-8
+            },
+            {
+              "to": 2,
+              "prob": 1.759636862965764e-8
+            },
+            {
+              "to": 14,
+              "prob": 1.7588070944010832e-8
+            },
+            {
+              "to": 5,
+              "prob": 6.3453543100749436e-9
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "exalt",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Greater Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 23.943307844732917,
+          "cost": 838.015774565651,
+          "label": "崇高石·高阶",
+          "meanHits": 2.4457631894219682,
+          "targetHeldRates": [
+            0.49999567724173044,
+            0.9995512664060364,
+            0.4999858321864302,
+            0.13812603476156948,
+            0.138126034761522,
+            0.16997834406467996
+          ],
+          "targetGainRates": [
+            0.003188729583985516,
+            7.075206078240754e-7,
+            0.003188792371315367,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.49999567724173044,
+            0.9995512664060364,
+            0.4999858321864302,
+            0.13812603476156948,
+            0.138126034761522,
+            0.16997834406467996
+          ],
+          "outcome": {
+            "forward": 0.006378229162842693,
+            "stay": 3.63141195138604e-8,
+            "lateral": 0.9936217340856995,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 11,
+              "prob": 0.002113257334595011
+            },
+            {
+              "to": 10,
+              "prob": 0.001992024667781113
+            },
+            {
+              "to": 7,
+              "prob": 0.0006921507112794769
+            },
+            {
+              "to": 18,
+              "prob": 0.0005588507337402713
+            },
+            {
+              "to": 13,
+              "prob": 0.0004199541708650076
+            },
+            {
+              "to": -1,
+              "prob": 0.000328763017121084
+            },
+            {
+              "to": 8,
+              "prob": 0.00023960570468465464
+            },
+            {
+              "to": 19,
+              "prob": 0.000029412964688797665
+            },
+            {
+              "to": 20,
+              "prob": 0.0000038114725304380955
+            },
+            {
+              "to": 17,
+              "prob": 3.9838555683915616e-7
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 13,
+              "prob": 0.8825243605818915
+            },
+            {
+              "to": 4,
+              "prob": 0.06874169619906789
+            },
+            {
+              "to": 14,
+              "prob": 0.03792585341887304
+            },
+            {
+              "to": 19,
+              "prob": 0.00433950979069105
+            },
+            {
+              "to": 1,
+              "prob": 0.0000864154017219529
+            },
+            {
+              "to": 6,
+              "prob": 0.000003879085790362454
+            },
+            {
+              "to": 7,
+              "prob": 1.3859026494986498e-8
+            },
+            {
+              "to": 8,
+              "prob": 3.331381130532214e-9
+            },
+            {
+              "to": 11,
+              "prob": 2.4172560965963143e-9
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Greater Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "suffix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 311.35113229443095,
+          "cost": 5604.3203812997535,
+          "label": "混沌石·抹除·高阶",
+          "meanHits": 2.8028465330147427,
+          "targetHeldRates": [
+            0.890261301437842,
+            0.9999993641964455,
+            0.8902563931926892,
+            0.008022134965877099,
+            0.008022134965617668,
+            0.0062852042562717295
+          ],
+          "targetGainRates": [
+            0.00024075777701615056,
+            4.4310180712272476e-11,
+            0.00024076854596495265,
+            0.0038326108773171805,
+            0.0038326108773182994,
+            0.003072024532880225
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0.0026427130649396705,
+            0.00264271306494278,
+            0.002065825491720447
+          ],
+          "targetHitRates": [
+            0.890261301437842,
+            0.9999993641964455,
+            0.8902563931926892,
+            0.008022134965877099,
+            0.008022134965617668,
+            0.0062852042562717295
+          ],
+          "outcome": {
+            "forward": 0.011033652917332722,
+            "stay": 0.8797194201192101,
+            "lateral": 0.10195436914451055,
+            "backward": 0.007292556607751983
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.008873629020905112
+            },
+            {
+              "to": 9,
+              "prob": 0.0016846420492932894
+            },
+            {
+              "to": 11,
+              "prob": 0.00035409141237262455
+            },
+            {
+              "to": 18,
+              "prob": 0.00011786390771408703
+            },
+            {
+              "to": 17,
+              "prob": 0.000002497489089566252
+            },
+            {
+              "to": 19,
+              "prob": 6.920438131370502e-7
+            },
+            {
+              "to": 13,
+              "prob": 2.2016807041801063e-7
+            },
+            {
+              "to": -1,
+              "prob": 7.145488397850953e-9
+            },
+            {
+              "to": 7,
+              "prob": 6.657671518954752e-9
+            },
+            {
+              "to": 15,
+              "prob": 3.022914570817726e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 13,
+              "prob": 0.06733738870415887
+            },
+            {
+              "to": 9,
+              "prob": 0.01412641432724932
+            },
+            {
+              "to": 7,
+              "prob": 0.012399106511326353
+            },
+            {
+              "to": 4,
+              "prob": 0.008076930815969429
+            },
+            {
+              "to": 1,
+              "prob": 0.000014349154488057766
+            },
+            {
+              "to": 8,
+              "prob": 8.660544127856748e-8
+            },
+            {
+              "to": 6,
+              "prob": 8.423001084286305e-8
+            },
+            {
+              "to": 18,
+              "prob": 8.795866410941408e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 7,
+              "prob": 0.0072920889027647115
+            },
+            {
+              "to": 1,
+              "prob": 4.4065763497392645e-7
+            },
+            {
+              "to": 9,
+              "prob": 2.5533249638826155e-8
+            },
+            {
+              "to": 4,
+              "prob": 1.5141026580459378e-9
+            }
+          ]
+        },
+        {
+          "kind": "exalt",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1
+            }
+          },
+          "uses": 0.2457154815000509,
+          "cost": 5.160025111501068,
+          "label": "崇高石",
+          "meanHits": 2.9856270808131535,
+          "targetHeldRates": [
+            0.9924072879072806,
+            0.999923666655136,
+            0.9923996164272955,
+            0.0003108539310336424,
+            0.00031085393102184077,
+            0.0002748019613881086
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.0018749345343958153,
+            0.001874934534395839,
+            0.0015000203676926247
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.9924072879072806,
+            0.999923666655136,
+            0.9923996164272955,
+            0.0003108539310336424,
+            0.00031085393102184077,
+            0.0002748019613881086
+          ],
+          "outcome": {
+            "forward": 0.00524988943648428,
+            "stay": 0.0000235155086737475,
+            "lateral": 0.9947265950548423,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.0051999484379292886
+            },
+            {
+              "to": 5,
+              "prob": 0.000039659978784023016
+            },
+            {
+              "to": 17,
+              "prob": 0.000007086676727218331
+            },
+            {
+              "to": 19,
+              "prob": 0.000003000325782760459
+            },
+            {
+              "to": 13,
+              "prob": 1.539199521456307e-7
+            },
+            {
+              "to": 18,
+              "prob": 2.8568889857489616e-8
+            },
+            {
+              "to": 14,
+              "prob": 6.558401452840558e-9
+            },
+            {
+              "to": 15,
+              "prob": 4.970017533382606e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 10,
+              "prob": 0.9871613280568229
+            },
+            {
+              "to": 3,
+              "prob": 0.007512733123944939
+            },
+            {
+              "to": 1,
+              "prob": 0.000052351718359605505
+            },
+            {
+              "to": 2,
+              "prob": 1.647797067208813e-7
+            },
+            {
+              "to": 6,
+              "prob": 1.503609734805538e-8
+            },
+            {
+              "to": 9,
+              "prob": 2.339910682175058e-9
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Whittling",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "whittle",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 0.00010931260426682539,
+          "cost": 0.006613412558142932,
+          "label": "混沌石·削切",
+          "meanHits": 3.1076141211563897,
+          "targetHeldRates": [
+            0.054190273491674865,
+            0.9970157011705744,
+            0.052807946027440274,
+            0.6721324809625538,
+            0.6721324808570872,
+            0.6593352386470592
+          ],
+          "targetGainRates": [
+            0.0009370632471222166,
+            8.238878245187213e-7,
+            0.0009390449518567073,
+            0.00040526593381014296,
+            0.00040526593394583574,
+            0.00034143698236119714
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.054190273491674865,
+            0.9970157011705744,
+            0.052807946027440274,
+            0.6721324809625538,
+            0.6721324808570872,
+            0.6593352386470592
+          ],
+          "outcome": {
+            "forward": 0.003028899901343708,
+            "stay": 0.5372989026987262,
+            "lateral": 0.45967219739992987,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 9,
+              "prob": 0.0017710937754564652
+            },
+            {
+              "to": 2,
+              "prob": 0.0010216721045972397
+            },
+            {
+              "to": 20,
+              "prob": 0.00013029570994302532
+            },
+            {
+              "to": 19,
+              "prob": 0.00010358893554169554
+            },
+            {
+              "to": -1,
+              "prob": 0.000001946541184595145
+            },
+            {
+              "to": 11,
+              "prob": 3.0283462068691174e-7
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 19,
+              "prob": 0.36059037268927496
+            },
+            {
+              "to": 20,
+              "prob": 0.06536096396144588
+            },
+            {
+              "to": 4,
+              "prob": 0.0318858082202644
+            },
+            {
+              "to": 8,
+              "prob": 0.0017242276774199741
+            },
+            {
+              "to": 17,
+              "prob": 0.000048352632793875093
+            },
+            {
+              "to": 9,
+              "prob": 0.000036017314891908695
+            },
+            {
+              "to": 15,
+              "prob": 0.000026454903838924434
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Greater Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Whittling",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "whittle",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 218.7061500531115,
+          "cost": 14872.018203611544,
+          "label": "混沌石·削切·高阶",
+          "meanHits": 3.30769343034512,
+          "targetHeldRates": [
+            0.6500014324087113,
+            0.9974103397814295,
+            0.6499933489039599,
+            0.3231044054195347,
+            0.32310440541943186,
+            0.36407949841206233
+          ],
+          "targetGainRates": [
+            0.0014990108117765206,
+            0.0000020577485490497823,
+            0.0014990355368591055,
+            0.0017018088553128255,
+            0.0017018088553131152,
+            0.0014527566000062042
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.6500014324087113,
+            0.9974103397814295,
+            0.6499933489039599,
+            0.3231044054195347,
+            0.32310440541943186,
+            0.36407949841206233
+          ],
+          "outcome": {
+            "forward": 0.007193820346374862,
+            "stay": 0.7443850132191044,
+            "lateral": 0.24842116573065107,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 18,
+              "prob": 0.002722594932018963
+            },
+            {
+              "to": 9,
+              "prob": 0.0018316709869432549
+            },
+            {
+              "to": 19,
+              "prob": 0.0007017966610091836
+            },
+            {
+              "to": -1,
+              "prob": 0.0005882721150423652
+            },
+            {
+              "to": 7,
+              "prob": 0.0005243536608778275
+            },
+            {
+              "to": 11,
+              "prob": 0.00037855555378782764
+            },
+            {
+              "to": 10,
+              "prob": 0.0003701785070713819
+            },
+            {
+              "to": 20,
+              "prob": 0.000044576624642079877
+            },
+            {
+              "to": 8,
+              "prob": 0.00002299847951126386
+            },
+            {
+              "to": 2,
+              "prob": 0.0000049974581595339335
+            },
+            {
+              "to": 15,
+              "prob": 0.00000325863388023894
+            },
+            {
+              "to": 17,
+              "prob": 4.1058912050624815e-7
+            },
+            {
+              "to": 3,
+              "prob": 9.477638431847877e-8
+            },
+            {
+              "to": 14,
+              "prob": 6.003564675470359e-8
+            },
+            {
+              "to": 12,
+              "prob": 1.3322793636191246e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 10,
+              "prob": 0.1561255961384878
+            },
+            {
+              "to": 14,
+              "prob": 0.04259353887063727
+            },
+            {
+              "to": 9,
+              "prob": 0.03032835413210284
+            },
+            {
+              "to": 8,
+              "prob": 0.010362097591083152
+            },
+            {
+              "to": 4,
+              "prob": 0.008343095977835462
+            },
+            {
+              "to": 18,
+              "prob": 0.0005038919425634089
+            },
+            {
+              "to": 6,
+              "prob": 0.00014754679186772878
+            },
+            {
+              "to": 1,
+              "prob": 0.000016150523084288327
+            },
+            {
+              "to": 15,
+              "prob": 3.6124550649736995e-7
+            },
+            {
+              "to": 19,
+              "prob": 2.0683494678436614e-7
+            },
+            {
+              "to": 2,
+              "prob": 1.3035262912388284e-7
+            },
+            {
+              "to": 7,
+              "prob": 1.2365281359380256e-7
+            },
+            {
+              "to": 12,
+              "prob": 6.902883796965269e-8
+            },
+            {
+              "to": 3,
+              "prob": 2.6482550763587676e-9
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Greater Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "prefix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 338.1732107071862,
+          "cost": 6087.117792729346,
+          "label": "混沌石·抹除·高阶",
+          "meanHits": 3.312296346926777,
+          "targetHeldRates": [
+            0.01589430066975429,
+            0.9961531422874974,
+            0.01589411646572439,
+            0.677084386270565,
+            0.6770843862705801,
+            0.9301860149626583
+          ],
+          "targetGainRates": [
+            0.005351958829595358,
+            0.000004596320946419669,
+            0.005351959846198411,
+            0.00006443355326044154,
+            0.00006443355326052666,
+            0.00005634244953533422
+          ],
+          "targetLossRates": [
+            0.007861300074805084,
+            0.000007637511589717427,
+            0.00786127962388889,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.01589430066975429,
+            0.9961531422874974,
+            0.01589411646572439,
+            0.677084386270565,
+            0.6770843862705801,
+            0.9301860149626583
+          ],
+          "outcome": {
+            "forward": 0.010801783927226855,
+            "stay": 0.9378953072401551,
+            "lateral": 0.036089234223116606,
+            "backward": 0.015213672707095515
+          },
+          "forwardTo": [
+            {
+              "to": 9,
+              "prob": 0.009544169227669898
+            },
+            {
+              "to": 13,
+              "prob": 0.0009787820368828122
+            },
+            {
+              "to": 2,
+              "prob": 0.00016547978201733422
+            },
+            {
+              "to": 18,
+              "prob": 0.00004471061141841307
+            },
+            {
+              "to": -1,
+              "prob": 0.000023132727579236888
+            },
+            {
+              "to": 7,
+              "prob": 0.000020671015720151413
+            },
+            {
+              "to": 10,
+              "prob": 0.000009327143905002314
+            },
+            {
+              "to": 17,
+              "prob": 0.00000571546005746846
+            },
+            {
+              "to": 20,
+              "prob": 0.000004937179068760439
+            },
+            {
+              "to": 8,
+              "prob": 0.0000044037578852424925
+            },
+            {
+              "to": 19,
+              "prob": 4.2591216272260803e-7
+            },
+            {
+              "to": 12,
+              "prob": 2.293380085506057e-8
+            },
+            {
+              "to": 15,
+              "prob": 6.1390589606577815e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 6,
+              "prob": 0.02128937042033981
+            },
+            {
+              "to": 13,
+              "prob": 0.014024536012226339
+            },
+            {
+              "to": 9,
+              "prob": 0.0004677342289783814
+            },
+            {
+              "to": 2,
+              "prob": 0.00021690637146168262
+            },
+            {
+              "to": 4,
+              "prob": 0.00006235665008752855
+            },
+            {
+              "to": 18,
+              "prob": 0.0000208238068484132
+            },
+            {
+              "to": 15,
+              "prob": 0.00000575133728401374
+            },
+            {
+              "to": 1,
+              "prob": 0.0000011181196515205144
+            },
+            {
+              "to": 8,
+              "prob": 5.423130728188026e-7
+            },
+            {
+              "to": 19,
+              "prob": 9.21154557316989e-8
+            },
+            {
+              "to": 7,
+              "prob": 2.8477103756717397e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 15,
+              "prob": 0.00924050942975469
+            },
+            {
+              "to": 6,
+              "prob": 0.0024135802379714297
+            },
+            {
+              "to": 1,
+              "prob": 0.00225234655768327
+            },
+            {
+              "to": 4,
+              "prob": 0.0012971000236534592
+            },
+            {
+              "to": 18,
+              "prob": 0.0000056586686905363
+            },
+            {
+              "to": 7,
+              "prob": 0.0000043005173931884145
+            },
+            {
+              "to": 5,
+              "prob": 1.5865450525605583e-7
+            },
+            {
+              "to": 10,
+              "prob": 1.1323559449278398e-8
+            },
+            {
+              "to": 11,
+              "prob": 6.2895030563354565e-9
+            },
+            {
+              "to": 13,
+              "prob": 1.0043811835698078e-9
+            }
+          ]
+        },
+        {
+          "kind": "annul",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "prefix",
+              "count": 1
+            }
+          },
+          "uses": 3.2582005150674176,
+          "cost": 58.6476092712135,
+          "label": "湮灭石·废止",
+          "meanHits": 3.3359817230655895,
+          "targetHeldRates": [
+            0.00026293256872905594,
+            0.959957483566738,
+            0.0002627750705314789,
+            0.6885093832947828,
+            0.6885093832945945,
+            0.9984797652702163
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0.00011666563014781576,
+            0.000001718697280865803,
+            0.00011666315819138254,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.00026293256872905594,
+            0.959957483566738,
+            0.0002627750705314789,
+            0.6885093832947828,
+            0.6885093832945945,
+            0.9984797652702163
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.0238942679988873,
+            "lateral": 0.9759953895970108,
+            "backward": 0.00011034044986077129
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 14,
+              "prob": 0.9617174942160467
+            },
+            {
+              "to": 13,
+              "prob": 0.013188326085342268
+            },
+            {
+              "to": 19,
+              "prob": 0.0009381055722197074
+            },
+            {
+              "to": 20,
+              "prob": 0.0001071239954862806
+            },
+            {
+              "to": 18,
+              "prob": 0.00004084152487223391
+            },
+            {
+              "to": 17,
+              "prob": 0.000002704482146634136
+            },
+            {
+              "to": 12,
+              "prob": 5.221139257731143e-7
+            },
+            {
+              "to": 3,
+              "prob": 2.7160697113609364e-7
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 14,
+              "prob": 0.00010941853126815462
+            },
+            {
+              "to": 8,
+              "prob": 8.807388901000722e-7
+            },
+            {
+              "to": 13,
+              "prob": 2.610184599898353e-8
+            },
+            {
+              "to": 16,
+              "prob": 1.3985914041634109e-8
+            },
+            {
+              "to": 1,
+              "prob": 1.0919424759761366e-9
+            }
+          ]
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "prefix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 0.000007549722991049413,
+          "cost": 0.00007927209140601883,
+          "label": "混沌石·抹除",
+          "meanHits": 4,
+          "targetHeldRates": [
+            0.005116600651128433,
+            0.9898574325764802,
+            0.0050259667723914075,
+            1,
+            1,
+            1
+          ],
+          "targetGainRates": [
+            0.0010134066998145736,
+            0.0000026372297287281872,
+            0.0010135558116374755,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.005116600651128433,
+            0.9898574325764802,
+            0.0050259667723914075,
+            1,
+            1,
+            1
+          ],
+          "outcome": {
+            "forward": 0.002029599741180777,
+            "stay": 0.4142233754586846,
+            "lateral": 0.5837470248001349,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 20,
+              "prob": 0.002029529169442201
+            },
+            {
+              "to": 15,
+              "prob": 5.348650723213055e-8
+            },
+            {
+              "to": 12,
+              "prob": 1.708523134392144e-8
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.5837165739347754
+            },
+            {
+              "to": 14,
+              "prob": 0.000030450865359425036
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "fracture",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Fracturing Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "fracture"
+            ]
+          },
+          "uses": 0.0028784704931562365,
+          "cost": 0.0719617623289059,
+          "label": "分裂石",
+          "meanHits": 4.000577259165197,
+          "targetHeldRates": [
+            0.6035151651445522,
+            0.3848168020725965,
+            0.6033952437039147,
+            0.8054233130918161,
+            0.8054233130915677,
+            0.7980034220607487
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.6035151651445522,
+            0.3848168020725965,
+            0.6033952437039147,
+            0.8054233130918161,
+            0.8054233130915677,
+            0.7980034220607487
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 1.0000000000000002,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 9,
+              "prob": 0.5249799479914851
+            },
+            {
+              "to": 8,
+              "prob": 0.2199518493070947
+            },
+            {
+              "to": 2,
+              "prob": 0.1734262014859434
+            },
+            {
+              "to": 11,
+              "prob": 0.07000896503511132
+            },
+            {
+              "to": 20,
+              "prob": 0.00830935712315828
+            },
+            {
+              "to": 10,
+              "prob": 0.0014450500614829453
+            },
+            {
+              "to": 13,
+              "prob": 0.0007456830635694238
+            },
+            {
+              "to": 15,
+              "prob": 0.000568242551364764
+            },
+            {
+              "to": 14,
+              "prob": 0.00041387006759934734
+            },
+            {
+              "to": 16,
+              "prob": 0.0001418166993599872
+            },
+            {
+              "to": 7,
+              "prob": 0.000009016613830954161
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "serle",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Serle's Triumph",
+              "count": 1
+            },
+            {
+              "currency": "Artificer's Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "capSuffix"
+            ]
+          },
+          "uses": 0.8122858533179893,
+          "cost": 33.30371998603752,
+          "label": "瑟雷的凯旋(+1后缀)",
+          "meanHits": 4.7947019380214915,
+          "targetHeldRates": [
+            0.897379728010964,
+            0.9999423560297236,
+            0.8973798539808043,
+            0.6933663748618899,
+            0.6933663748619833,
+            0.6132672502761263
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.897379728010964,
+            0.9999423560297236,
+            0.8973798539808043,
+            0.6933663748618899,
+            0.6933663748619833,
+            0.6132672502761263
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 0.9999999999999994,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 19,
+              "prob": 0.8488377520219069
+            },
+            {
+              "to": 9,
+              "prob": 0.12860796303116848
+            },
+            {
+              "to": 2,
+              "prob": 0.018256760679072642
+            },
+            {
+              "to": 15,
+              "prob": 0.003761634368493367
+            },
+            {
+              "to": 8,
+              "prob": 0.0004320527691348799
+            },
+            {
+              "to": 13,
+              "prob": 0.00007990837183864964
+            },
+            {
+              "to": 14,
+              "prob": 0.000015286547495274932
+            },
+            {
+              "to": 12,
+              "prob": 0.000008642210889182371
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "desecrate",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Ancient Jawbone",
+              "count": 79.01935971376635
+            },
+            {
+              "currency": "Omen of Dextral Necromancy",
+              "count": 79.01935971376635
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1,
+              "guaranteedTargetId": "suffix|of Destruction|CriticalStrikeMultiplier"
+            },
+            "slots": [
+              "desecrated"
+            ]
+          },
+          "uses": 0.9881017877447533,
+          "cost": 2381.414760299564,
+          "label": "遗骨亵渎·古老",
+          "meanHits": 4.832385917991744,
+          "targetHeldRates": [
+            0.9161929658160236,
+            1,
+            0.9161929521757182,
+            0.6933324839493973,
+            0.6933324839494667,
+            0.6133350321011359
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.3066675160506032,
+            0.30666751605053333,
+            0.38666496789886423
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.9161929658160236,
+            1,
+            0.9161929521757182,
+            0.6933324839493973,
+            0.6933324839494667,
+            0.6133350321011359
+          ],
+          "outcome": {
+            "forward": 0.9999999999999999,
+            "stay": 0,
+            "lateral": 0,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": -1,
+              "prob": 0.8539393837274019
+            },
+            {
+              "to": 13,
+              "prob": 0.10934170430633554
+            },
+            {
+              "to": 14,
+              "prob": 0.036636478804924856
+            },
+            {
+              "to": 2,
+              "prob": 0.00008093078539269227
+            },
+            {
+              "to": 15,
+              "prob": 0.0000015023759450189796
+            }
+          ],
+          "lateralTo": [],
+          "backwardTo": []
+        },
+        {
+          "kind": "desecrate",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Ancient Jawbone",
+              "count": 74.55159437036218
+            },
+            {
+              "currency": "Omen of Sinistral Necromancy",
+              "count": 74.55159437036218
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1,
+              "guaranteedTargetId": "prefix|Dictator's|LocalIncreasedPhysicalDamagePercentAndAccuracyRating"
+            },
+            "slots": [
+              "desecrated"
+            ]
+          },
+          "uses": 0.011898212341398772,
+          "cost": 27.054436545489004,
+          "label": "遗骨亵渎·古老",
+          "meanHits": 4.997037514634556,
+          "targetHeldRates": [
+            0.5574240620200751,
+            0.885189917376201,
+            0.557386020603724,
+            0.9986473827997228,
+            0.9986473827985388,
+            0.9997427490362939
+          ],
+          "targetGainRates": [
+            0.44257593797992534,
+            0.11481008262379863,
+            0.44261397939627645,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.5574240620200751,
+            0.885189917376201,
+            0.557386020603724,
+            0.9986473827997228,
+            0.9986473827985388,
+            0.9997427490362939
+          ],
+          "outcome": {
+            "forward": 1.0000000000000002,
+            "stay": 0,
+            "lateral": 0,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": -1,
+              "prob": 0.9970454571539856
+            },
+            {
+              "to": 8,
+              "prob": 0.002156985406710186
+            },
+            {
+              "to": 13,
+              "prob": 0.0005993693161194778
+            },
+            {
+              "to": 18,
+              "prob": 0.00015611767237903594
+            },
+            {
+              "to": 10,
+              "prob": 0.00004078873525755284
+            },
+            {
+              "to": 11,
+              "prob": 9.484703343608489e-7
+            },
+            {
+              "to": 7,
+              "prob": 3.332452140082154e-7
+            }
+          ],
+          "lateralTo": [],
+          "backwardTo": []
+        }
+      ],
+      "costSum": 40680.78450158916,
+      "identityRel": 2.901563031670053e-10,
+      "moments": {
+        "cost": {
+          "exact": {
+            "mean": 40680.78448978537,
+            "variance": 520752491.7272141,
+            "sd": 22820.00200979864
+          },
+          "sampled": {
+            "mean": 40494.08406872752,
+            "p10": 18327.752978518605,
+            "p50": 35048.752978518605,
+            "p90": 68865.7529785186
+          }
+        },
+        "ops": {
+          "exact": {
+            "mean": 7577.7913432274745,
+            "variance": 24154440.465823956,
+            "sd": 4914.716722846186
+          },
+          "sampled": {
+            "mean": 7525.889,
+            "p10": 2418,
+            "p50": 6535,
+            "p90": 14014
+          }
+        },
+        "runs": 4000,
+        "steps": 30091589,
+        "head": [
+          22353.752978518605,
+          22591.252978518605,
+          20828.752978518605,
+          41173.33525390923,
+          47373.752978518605,
+          36232.252978518605,
+          37114.83525390923,
+          37216.83525390923,
+          101198.7529785186,
+          43514.252978518605,
+          73530.7529785186,
+          32872.252978518605,
+          22652.83525390923,
+          20055.252978518605,
+          28324.83525390923,
+          30079.33525390923,
+          17981.33525390923,
+          63534.752978518605,
+          50025.83525390923,
+          24941.83525390923
+        ]
+      },
+      "rolloutMeanRel": 0.004589400705995027,
+      "rolloutOpsMeanRel": 0.006849270569301335,
+      "firstSteps": [
+        {
+          "label": "点金石",
+          "v": 40680.78448978537,
+          "forwardProb": 0.020482878614470495
+        },
+        {
+          "label": "分裂石",
+          "v": 12992.98031190838,
+          "forwardProb": 0
+        },
+        {
+          "label": "崇高石",
+          "v": 4303.114546540229,
+          "forwardProb": 0.003843197540353574
+        },
+        {
+          "label": "遗骨亵渎·古老",
+          "v": 2198.552978515625,
+          "forwardProb": 1
+        }
+      ],
+      "bill": [
+        {
+          "currency": "Chaos Orb",
+          "count": 6568.975893213624
+        },
+        {
+          "currency": "Greater Chaos Orb",
+          "count": 900.7984941464379
+        },
+        {
+          "currency": "Omen of Sinistral Erasure",
+          "count": 338.17321825690914
+        },
+        {
+          "currency": "Omen of Dextral Erasure",
+          "count": 311.35704616325893
+        },
+        {
+          "currency": "Omen of Whittling",
+          "count": 218.70625936571577
+        },
+        {
+          "currency": "Ancient Jawbone",
+          "count": 78.96620129982666
+        },
+        {
+          "currency": "Omen of Dextral Necromancy",
+          "count": 78.07917059961827
+        },
+        {
+          "currency": "Orb of Annulment",
+          "count": 49.700551947721735
+        },
+        {
+          "currency": "Greater Exalted Orb",
+          "count": 48.76599740980107
+        },
+        {
+          "currency": "Omen of Sinistral Exaltation",
+          "count": 26.444424102971205
+        },
+        {
+          "currency": "Omen of Dextral Exaltation",
+          "count": 25.0684050465682
+        },
+        {
+          "currency": "Omen of Dextral Annulment",
+          "count": 10.678052189148982
+        },
+        {
+          "currency": "Hinekora's Lock",
+          "count": 3.988412499021657
+        },
+        {
+          "currency": "Omen of Sinistral Annulment",
+          "count": 3.2582005150674176
+        },
+        {
+          "currency": "Exalted Orb",
+          "count": 2.7468317397383384
+        },
+        {
+          "currency": "Orb of Alchemy",
+          "count": 1
+        },
+        {
+          "currency": "Fracturing Orb",
+          "count": 0.9999963206303338
+        },
+        {
+          "currency": "Omen of Sinistral Necromancy",
+          "count": 0.8870307002083985
+        },
+        {
+          "currency": "Serle's Triumph",
+          "count": 0.8122858533179893
+        },
+        {
+          "currency": "Artificer's Orb",
+          "count": 0.8122858533179893
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "without": [
+        "Greater Chaos Orb"
+      ],
+      "V0": 51849.7716053069,
+      "relToRef": 0.2745515000744947,
+      "rounds": 23,
+      "converged": true,
+      "cpu": {
+        "cpuUserMs": 2733.643,
+        "cpuSysMs": 6.35,
+        "wallMs": 2649.2278750000005
+      },
+      "stats": {
+        "buildMs": 0,
+        "materializeMs": 116.1590810000007,
+        "evaluateMs": 664.5599170000041,
+        "improveMs": 1267.6207899999954,
+        "solveMs": 2098.787875,
+        "planMs": 8.839582999999948,
+        "explainMs": 26.971333999999842,
+        "rolloutMs": 405.39929100000063,
+        "momentsMs": 109.08712500000001,
+        "totalMs": 2649.0852080000004,
+        "warmKept": 22108,
+        "warmPicked": 10532
+      },
+      "stageCount": 18,
+      "stages": [
+        {
+          "kind": "alchemy",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Orb of Alchemy",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "setRarity": "rare",
+            "added": {
+              "side": "both",
+              "count": 4
+            }
+          },
+          "uses": 1,
+          "cost": 0.20000000298023224,
+          "label": "点金石",
+          "meanHits": 0,
+          "targetHeldRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetGainRates": [
+            0.0038198044683623875,
+            0.0009558505723926277,
+            0.00381985502978889,
+            0.004294359595885942,
+            0.004294359595885942,
+            0.00343662027517922
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outcome": {
+            "forward": 0.02048287848160865,
+            "stay": 0,
+            "lateral": 0.9795171213855295,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 1,
+              "prob": 0.011007733545235737
+            },
+            {
+              "to": 2,
+              "prob": 0.008507690513610593
+            },
+            {
+              "to": 3,
+              "prob": 0.0009412004698986533
+            },
+            {
+              "to": 11,
+              "prob": 0.00000995602868965984
+            },
+            {
+              "to": 9,
+              "prob": 0.000006920527142630324
+            },
+            {
+              "to": 8,
+              "prob": 0.0000060859977463670125
+            },
+            {
+              "to": 7,
+              "prob": 0.0000024141635946139138
+            },
+            {
+              "to": 5,
+              "prob": 8.259543880288306e-7
+            },
+            {
+              "to": 10,
+              "prob": 2.8301365731697828e-8
+            },
+            {
+              "to": 12,
+              "prob": 1.6511666211269875e-8
+            },
+            {
+              "to": 6,
+              "prob": 6.4682704231624424e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.5161421844743398
+            },
+            {
+              "to": 1,
+              "prob": 0.4633749369111897
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "exalt",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1
+            }
+          },
+          "uses": 2.1726702274786134,
+          "cost": 45.62607477705088,
+          "label": "崇高石",
+          "meanHits": 0.3194642902816649,
+          "targetHeldRates": [
+            0.005628910052854612,
+            0.07656428284360067,
+            0.0037797506365920717,
+            0.07810592494334015,
+            0.07810592494334007,
+            0.07727949686193729
+          ],
+          "targetGainRates": [
+            0.002243758424626498,
+            0.0005177859806781723,
+            0.00224882999773741,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.005628910052854612,
+            0.07656428284360067,
+            0.0037797506365920717,
+            0.07810592494334015,
+            0.07810592494334007,
+            0.07727949686193729
+          ],
+          "outcome": {
+            "forward": 0.0030427630188485785,
+            "stay": 0.4521759741480874,
+            "lateral": 0.5447812626283342,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 2,
+              "prob": 0.002144897658490179
+            },
+            {
+              "to": 7,
+              "prob": 0.0005162663679090701
+            },
+            {
+              "to": 8,
+              "prob": 0.0003417637578838242
+            },
+            {
+              "to": 17,
+              "prob": 0.00003291116086514647
+            },
+            {
+              "to": 6,
+              "prob": 0.000006776467718306158
+            },
+            {
+              "to": 3,
+              "prob": 1.360526109585905e-7
+            },
+            {
+              "to": 5,
+              "prob": 6.8336799162445855e-9
+            },
+            {
+              "to": 10,
+              "prob": 1.8239753819459809e-9
+            },
+            {
+              "to": 15,
+              "prob": 1.5850502488405433e-9
+            },
+            {
+              "to": 11,
+              "prob": 1.3106655471938332e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.4685915606295987
+            },
+            {
+              "to": 12,
+              "prob": 0.07604493664975408
+            },
+            {
+              "to": 6,
+              "prob": 0.0001447131023725204
+            },
+            {
+              "to": 3,
+              "prob": 5.2246608795143244e-8
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "random",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 7147.3192765921185,
+          "cost": 3573.6596382960593,
+          "label": "混沌石",
+          "meanHits": 0.5209457478936409,
+          "targetHeldRates": [
+            0.003408056518745838,
+            0.49943583149823856,
+            0.0033996887041625227,
+            0.005160774020198868,
+            0.005160774020201854,
+            0.004380623132093555
+          ],
+          "targetGainRates": [
+            0.0010212138356413378,
+            0.00014027416651442602,
+            0.0010212910779183405,
+            0.0010450696116909607,
+            0.0010450696116909568,
+            0.0008369090576663523
+          ],
+          "targetLossRates": [
+            0.0005685621575169077,
+            6.027682458793803e-7,
+            0.0005669795191463637,
+            0.0010378983974099968,
+            0.001037898397410607,
+            0.0008245258703758037
+          ],
+          "targetHitRates": [
+            0.003408056518745838,
+            0.49943583149823856,
+            0.0033996887041625227,
+            0.005160774020198868,
+            0.005160774020201854,
+            0.004380623132093555
+          ],
+          "outcome": {
+            "forward": 0.0026798848340766016,
+            "stay": 0.9949371950708732,
+            "lateral": 0.0007930617398487219,
+            "backward": 0.0015898574680306928
+          },
+          "forwardTo": [
+            {
+              "to": 9,
+              "prob": 0.0016055313696071956
+            },
+            {
+              "to": 8,
+              "prob": 0.0009210420320363278
+            },
+            {
+              "to": 7,
+              "prob": 0.0001394996930800496
+            },
+            {
+              "to": 5,
+              "prob": 0.00000572501542339434
+            },
+            {
+              "to": 16,
+              "prob": 0.00000541001598222666
+            },
+            {
+              "to": 4,
+              "prob": 0.0000013720317893513137
+            },
+            {
+              "to": 1,
+              "prob": 5.326014274933694e-7
+            },
+            {
+              "to": 14,
+              "prob": 5.111399339394019e-7
+            },
+            {
+              "to": 15,
+              "prob": 1.6950995082775937e-7
+            },
+            {
+              "to": 3,
+              "prob": 8.159475581595679e-8
+            },
+            {
+              "to": 6,
+              "prob": 8.728162805730664e-9
+            },
+            {
+              "to": 11,
+              "prob": 1.101927174149269e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 9,
+              "prob": 0.0006897506653526757
+            },
+            {
+              "to": 1,
+              "prob": 0.00007487006973264467
+            },
+            {
+              "to": 8,
+              "prob": 0.000013741738902277962
+            },
+            {
+              "to": 6,
+              "prob": 0.000009749059010019762
+            },
+            {
+              "to": 4,
+              "prob": 0.00000395926303922897
+            },
+            {
+              "to": 7,
+              "prob": 8.258554019377908e-7
+            },
+            {
+              "to": 5,
+              "prob": 1.2268306739682222e-7
+            },
+            {
+              "to": 16,
+              "prob": 4.045332388762539e-8
+            },
+            {
+              "to": 11,
+              "prob": 1.952018652724256e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 4,
+              "prob": 0.0015864686436481699
+            },
+            {
+              "to": 1,
+              "prob": 0.000001504316149460686
+            },
+            {
+              "to": 9,
+              "prob": 0.000001284676951149836
+            },
+            {
+              "to": 3,
+              "prob": 4.899652235036744e-7
+            },
+            {
+              "to": 10,
+              "prob": 1.058410263795352e-7
+            },
+            {
+              "to": 11,
+              "prob": 4.025032028971015e-9
+            }
+          ]
+        },
+        {
+          "kind": "fracture",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Hinekora's Lock",
+              "count": 3.9999999995856146
+            },
+            {
+              "currency": "Fracturing Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "fracture"
+            ]
+          },
+          "uses": 0.9990980054984165,
+          "cost": 6019.56548250694,
+          "label": "分裂石·预知",
+          "meanHits": 1.0000000006375154,
+          "targetHeldRates": [
+            8.06895744744725e-11,
+            1,
+            7.86892835826727e-11,
+            1.5937885805714523e-10,
+            1.5937885805714523e-10,
+            1.5937885805714523e-10
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            8.06895744744725e-11,
+            1,
+            7.86892835826727e-11,
+            1.5937885805714523e-10,
+            1.5937885805714523e-10,
+            1.5937885805714523e-10
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 0.999999999840621,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 4,
+              "prob": 0.999999999840621
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "annul",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 59.428719008389145,
+          "cost": 178.28615702516774,
+          "label": "湮灭石",
+          "meanHits": 1.280239580282666,
+          "targetHeldRates": [
+            0.1296000390417276,
+            0.9999995275795102,
+            0.14474354472796572,
+            0.0015716138198714627,
+            0.001571613819869703,
+            0.002753241293721566
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0.04881427140630759,
+            0.000007079539842482696,
+            0.04997721426823098,
+            0.0002924944908096143,
+            0.00029249449080906296,
+            0.0004871005063074673
+          ],
+          "targetHitRates": [
+            0.1296000390417276,
+            0.9999995275795102,
+            0.14474354472796572,
+            0.0015716138198714627,
+            0.001571613819869703,
+            0.002753241293721566
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.5716631353676166,
+            "lateral": 0.38518392658678485,
+            "backward": 0.04315293800870413
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.26272641444957656
+            },
+            {
+              "to": 8,
+              "prob": 0.09879153395284727
+            },
+            {
+              "to": 7,
+              "prob": 0.012063910538956129
+            },
+            {
+              "to": 5,
+              "prob": 0.011082002987060866
+            },
+            {
+              "to": 9,
+              "prob": 0.0004983152859068748
+            },
+            {
+              "to": 14,
+              "prob": 0.00002078758814793683
+            },
+            {
+              "to": 16,
+              "prob": 9.617842892320435e-7
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 2,
+              "prob": 0.04284298623883418
+            },
+            {
+              "to": 7,
+              "prob": 0.0002769783542326509
+            },
+            {
+              "to": 6,
+              "prob": 0.000027531839850253796
+            },
+            {
+              "to": 3,
+              "prob": 0.000005055612191343391
+            },
+            {
+              "to": 11,
+              "prob": 3.859635956936768e-7
+            }
+          ]
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Whittling",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "whittle",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 107.08372894157414,
+          "cost": 6478.565600965228,
+          "label": "混沌石·削切",
+          "meanHits": 2.0418918209897274,
+          "targetHeldRates": [
+            0.5301399485451813,
+            0.9999998203862578,
+            0.4332655260746193,
+            0.026810941111760613,
+            0.026810941111724867,
+            0.024864643760183977
+          ],
+          "targetGainRates": [
+            0.0004600445046841445,
+            4.5470407406410574e-11,
+            0.0005599480012369328,
+            0.0011964865705614424,
+            0.0011964865705614868,
+            0.0009594426499467281
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.5301399485451813,
+            0.9999998203862578,
+            0.4332655260746193,
+            0.026810941111760613,
+            0.026810941111724867,
+            0.024864643760183977
+          ],
+          "outcome": {
+            "forward": 0.004372407966243013,
+            "stay": 0.3356677069044598,
+            "lateral": 0.6599598847275222,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.003301737519497089
+            },
+            {
+              "to": 10,
+              "prob": 0.0008686923010707432
+            },
+            {
+              "to": 9,
+              "prob": 0.00008013361604578857
+            },
+            {
+              "to": 11,
+              "prob": 0.00006914358446062279
+            },
+            {
+              "to": 1,
+              "prob": 0.000041861097553999375
+            },
+            {
+              "to": 15,
+              "prob": 0.00000608860561766881
+            },
+            {
+              "to": 7,
+              "prob": 0.00000458536901171639
+            },
+            {
+              "to": 6,
+              "prob": 6.415418347236788e-8
+            },
+            {
+              "to": 17,
+              "prob": 3.797811339447142e-8
+            },
+            {
+              "to": 14,
+              "prob": 3.35462584685718e-8
+            },
+            {
+              "to": 13,
+              "prob": 3.019443004818823e-8
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 8,
+              "prob": 0.6256193098672684
+            },
+            {
+              "to": 4,
+              "prob": 0.01582782114071169
+            },
+            {
+              "to": 9,
+              "prob": 0.015812078357168073
+            },
+            {
+              "to": 14,
+              "prob": 0.0013510240207402434
+            },
+            {
+              "to": 16,
+              "prob": 0.001263868067547179
+            },
+            {
+              "to": 1,
+              "prob": 0.00005123875439578692
+            },
+            {
+              "to": 2,
+              "prob": 0.00003106300442095824
+            },
+            {
+              "to": 15,
+              "prob": 0.0000033123520230572916
+            },
+            {
+              "to": 17,
+              "prob": 1.6916324678387744e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "serle",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Serle's Triumph",
+              "count": 1
+            },
+            {
+              "currency": "Artificer's Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "capSuffix"
+            ]
+          },
+          "uses": 0.9972578894768399,
+          "cost": 40.887573468550436,
+          "label": "瑟雷的凯旋(+1后缀)",
+          "meanHits": 2.1962731879459896,
+          "targetHeldRates": [
+            0.0658425897900175,
+            0.9999950269962529,
+            0.06332926660369798,
+            0.37030724104354346,
+            0.3703072410436677,
+            0.32649182246881087
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.0658425897900175,
+            0.9999950269962529,
+            0.06332926660369798,
+            0.37030724104354346,
+            0.3703072410436677,
+            0.32649182246881087
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 1.0000000000000002,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 9,
+              "prob": 0.8857987470038943
+            },
+            {
+              "to": 14,
+              "prob": 0.06620865248881312
+            },
+            {
+              "to": 2,
+              "prob": 0.04715384680145331
+            },
+            {
+              "to": 8,
+              "prob": 0.0008333365899326552
+            },
+            {
+              "to": 15,
+              "prob": 0.000004933586869834157
+            },
+            {
+              "to": 17,
+              "prob": 4.835290370738275e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "annul",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "suffix",
+              "count": 1
+            }
+          },
+          "uses": 69.44994178988604,
+          "cost": 1250.0989522179477,
+          "label": "湮灭石·废止",
+          "meanHits": 2.201115577588,
+          "targetHeldRates": [
+            0.61333265924572,
+            0.9999999443189181,
+            0.4893815285094121,
+            0.03537869460006882,
+            0.035378694600057846,
+            0.02764405631382421
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0.01180200677317069,
+            0.011802006773167019,
+            0.009221306127300162
+          ],
+          "targetHitRates": [
+            0.61333265924572,
+            0.9999999443189181,
+            0.4893815285094121,
+            0.03537869460006882,
+            0.035378694600057846,
+            0.02764405631382421
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.06657296158816442,
+            "lateral": 0.9333524150923673,
+            "backward": 0.00007462329957626658
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 5,
+              "prob": 0.82054916890558
+            },
+            {
+              "to": 9,
+              "prob": 0.06532663446275189
+            },
+            {
+              "to": 11,
+              "prob": 0.03331445344248715
+            },
+            {
+              "to": 3,
+              "prob": 0.014147861913065444
+            },
+            {
+              "to": 15,
+              "prob": 0.000014159474101475953
+            },
+            {
+              "to": 14,
+              "prob": 8.625722289854334e-8
+            },
+            {
+              "to": 13,
+              "prob": 5.063715838701505e-8
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 3,
+              "prob": 0.00007454457784827629
+            },
+            {
+              "to": 11,
+              "prob": 5.090106890516832e-8
+            },
+            {
+              "to": 8,
+              "prob": 2.7820659085108837e-8
+            }
+          ]
+        },
+        {
+          "kind": "exalt",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Greater Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 86.86256078287703,
+          "cost": 3040.1896274006967,
+          "label": "崇高石·高阶",
+          "meanHits": 2.241084508103757,
+          "targetHeldRates": [
+            0.5406793463254982,
+            0.9999920516342994,
+            0.4593204978659536,
+            0.0805504039030261,
+            0.08055040390302992,
+            0.07999180447194973
+          ],
+          "targetGainRates": [
+            0.002929339665625393,
+            1.2558989780766426e-8,
+            0.003448209872637441,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.5406793463254982,
+            0.9999920516342994,
+            0.4593204978659536,
+            0.0805504039030261,
+            0.08055040390302992,
+            0.07999180447194973
+          ],
+          "outcome": {
+            "forward": 0.006377562094213939,
+            "stay": 9.571534296929851e-13,
+            "lateral": 0.9936224378693316,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 11,
+              "prob": 0.004707251807748637
+            },
+            {
+              "to": 10,
+              "prob": 0.0006631074851827034
+            },
+            {
+              "to": -1,
+              "prob": 0.0004897490940914414
+            },
+            {
+              "to": 7,
+              "prob": 0.0004655189437247371
+            },
+            {
+              "to": 9,
+              "prob": 0.000027627762257386963
+            },
+            {
+              "to": 15,
+              "prob": 0.000023468282185931275
+            },
+            {
+              "to": 14,
+              "prob": 6.46764136576221e-7
+            },
+            {
+              "to": 6,
+              "prob": 9.110835439736753e-8
+            },
+            {
+              "to": 17,
+              "prob": 6.594974961865645e-8
+            },
+            {
+              "to": 13,
+              "prob": 3.489678250932284e-8
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 7,
+              "prob": 0.6474886712869129
+            },
+            {
+              "to": 5,
+              "prob": 0.1355647328371319
+            },
+            {
+              "to": 4,
+              "prob": 0.13098055583723822
+            },
+            {
+              "to": 15,
+              "prob": 0.0681300684811593
+            },
+            {
+              "to": 16,
+              "prob": 0.008368378049730356
+            },
+            {
+              "to": 2,
+              "prob": 0.002497665944063096
+            },
+            {
+              "to": 9,
+              "prob": 0.0003060188863542784
+            },
+            {
+              "to": 6,
+              "prob": 0.0001854125875665356
+            },
+            {
+              "to": 14,
+              "prob": 0.0001007658003227453
+            },
+            {
+              "to": 12,
+              "prob": 1.6815885228395772e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "exalt",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Greater Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 49.47045885815291,
+          "cost": 1731.4660600353507,
+          "label": "崇高石·高阶",
+          "meanHits": 2.4552131329041336,
+          "targetHeldRates": [
+            0.21262092227449417,
+            0.9999984135949798,
+            0.2118276050155265,
+            0.35237322830292034,
+            0.3523732283031397,
+            0.326019735413076
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.002789199678003802,
+            0.002789199678002861,
+            0.0023233079544345207
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.21262092227449417,
+            0.9999984135949798,
+            0.2118276050155265,
+            0.35237322830292034,
+            0.3523732283031397,
+            0.326019735413076
+          ],
+          "outcome": {
+            "forward": 0.006046289052441102,
+            "stay": 0.4647119603735732,
+            "lateral": 0.5292417502747743,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 5,
+              "prob": 0.0031970210174953467
+            },
+            {
+              "to": 14,
+              "prob": 0.001852516097943686
+            },
+            {
+              "to": 16,
+              "prob": 0.0006830013119462772
+            },
+            {
+              "to": 12,
+              "prob": 0.00011775712674450029
+            },
+            {
+              "to": 6,
+              "prob": 0.00010278981675841763
+            },
+            {
+              "to": 15,
+              "prob": 0.00006504079057701272
+            },
+            {
+              "to": 1,
+              "prob": 0.000027440794910890433
+            },
+            {
+              "to": 17,
+              "prob": 7.195345588386461e-7
+            },
+            {
+              "to": -1,
+              "prob": 2.5615061324388607e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.32768631536394904
+            },
+            {
+              "to": 15,
+              "prob": 0.13615018702860768
+            },
+            {
+              "to": 16,
+              "prob": 0.02490929705700697
+            },
+            {
+              "to": 6,
+              "prob": 0.017061764574762914
+            },
+            {
+              "to": 7,
+              "prob": 0.01226974160518495
+            },
+            {
+              "to": 8,
+              "prob": 0.005560340465242866
+            },
+            {
+              "to": 14,
+              "prob": 0.003728090468481587
+            },
+            {
+              "to": 5,
+              "prob": 0.0016078819202185344
+            },
+            {
+              "to": 12,
+              "prob": 0.00015357764708512621
+            },
+            {
+              "to": 4,
+              "prob": 0.00009408526127450747
+            },
+            {
+              "to": 1,
+              "prob": 0.000020464833664572944
+            },
+            {
+              "to": 11,
+              "prob": 4.049295540272012e-9
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "exalt",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1
+            }
+          },
+          "uses": 0.15159042209327417,
+          "cost": 3.183398863958757,
+          "label": "崇高石",
+          "meanHits": 2.991357702288523,
+          "targetHeldRates": [
+            0.9949917462227282,
+            0.9999991566621035,
+            0.9949917462227282,
+            0.0004910578793102567,
+            0.000491057879310229,
+            0.00039293742234340986
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.00187462287923242,
+            0.00187462287923242,
+            0.0014998764996357104
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.9949917462227282,
+            0.9999991566621035,
+            0.9949917462227282,
+            0.0004910578793102567,
+            0.000491057879310229,
+            0.00039293742234340986
+          ],
+          "outcome": {
+            "forward": 0.005249122257710923,
+            "stay": 3.4376144037655645e-11,
+            "lateral": 0.9947508776929931,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 9,
+              "prob": 0.005213092460375159
+            },
+            {
+              "to": 11,
+              "prob": 0.000026299907307503454
+            },
+            {
+              "to": 14,
+              "prob": 0.000005027157659602383
+            },
+            {
+              "to": 13,
+              "prob": 0.0000047001352942724605
+            },
+            {
+              "to": 6,
+              "prob": 2.5970743864101535e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 11,
+              "prob": 0.9897680836406814
+            },
+            {
+              "to": 3,
+              "prob": 0.004981953869964227
+            },
+            {
+              "to": 2,
+              "prob": 8.401823474863898e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "suffix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 547.4738885043114,
+          "cost": 5748.475829295272,
+          "label": "混沌石·抹除",
+          "meanHits": 3.0000974950565475,
+          "targetHeldRates": [
+            0.9999902076075474,
+            0.9999999944339978,
+            0.9999902076075474,
+            0.000042244163336365616,
+            0.00004224416333634726,
+            0.00003259708078153426
+          ],
+          "targetGainRates": [
+            2.1826633999972788e-10,
+            0,
+            2.1826633999972788e-10,
+            0.0018753953963488745,
+            0.001875395396348875,
+            0.0015003332709805407
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0.000003450053545752985,
+            0.0000034500535457484427,
+            0.000002762595320205417
+          ],
+          "targetHitRates": [
+            0.9999902076075474,
+            0.9999999944339978,
+            0.9999902076075474,
+            0.000042244163336365616,
+            0.00004224416333634726,
+            0.00003259708078153426
+          ],
+          "outcome": {
+            "forward": 0.005251090486910267,
+            "stay": 0.9947392775401076,
+            "lateral": 2.5263909952876446e-9,
+            "backward": 0.000009628929872262602
+          },
+          "forwardTo": [
+            {
+              "to": 9,
+              "prob": 0.0052492050914588785
+            },
+            {
+              "to": 13,
+              "prob": 0.0000015062775011520247
+            },
+            {
+              "to": 14,
+              "prob": 3.7911795023673475e-7
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 15,
+              "prob": 2.5263909952876446e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 3,
+              "prob": 0.000009621613330229708
+            },
+            {
+              "to": 10,
+              "prob": 4.513041322809652e-9
+            },
+            {
+              "to": 2,
+              "prob": 2.803500710085197e-9
+            }
+          ]
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "prefix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 721.1021077102195,
+          "cost": 7571.572130957305,
+          "label": "混沌石·抹除",
+          "meanHits": 3.999444747985518,
+          "targetHeldRates": [
+            0.0000030830734378043246,
+            0.9998877038084792,
+            0.0000031661568696631095,
+            0.9998636275566047,
+            0.9998636275566049,
+            0.9998235398335206
+          ],
+          "targetGainRates": [
+            0.0024461216843960723,
+            6.339067151457172e-8,
+            0.0024461216773632366,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            1.258893279691632e-11,
+            1.001805350824803e-9,
+            9.731661577334223e-10,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.0000030830734378043246,
+            0.9998877038084792,
+            0.0000031661568696631095,
+            0.9998636275566047,
+            0.9998636275566049,
+            0.9998235398335206
+          ],
+          "outcome": {
+            "forward": 0.004892306742084726,
+            "stay": 0.9950757010514013,
+            "lateral": 0.00003198929493650055,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.00487655518625017
+            },
+            {
+              "to": 17,
+              "prob": 0.000014797769589996057
+            },
+            {
+              "to": 6,
+              "prob": 8.633080551828616e-7
+            },
+            {
+              "to": 13,
+              "prob": 9.04781893764696e-8
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 6,
+              "prob": 0.000018460244080952813
+            },
+            {
+              "to": 1,
+              "prob": 0.000013529050855547735
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "fracture",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Fracturing Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "fracture"
+            ]
+          },
+          "uses": 0.0009010564584307636,
+          "cost": 0.02252641146076909,
+          "label": "分裂石",
+          "meanHits": 4.000182898535746,
+          "targetHeldRates": [
+            0.9583651771045384,
+            0.9351925258237386,
+            0.9583370547246334,
+            0.40443004319109604,
+            0.4044300431910699,
+            0.3394280545006698
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.9583651771045384,
+            0.9351925258237386,
+            0.9583370547246334,
+            0.40443004319109604,
+            0.4044300431910699,
+            0.3394280545006698
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 0.9999999999999999,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 9,
+              "prob": 0.69518870749001
+            },
+            {
+              "to": 10,
+              "prob": 0.2311920060127039
+            },
+            {
+              "to": 8,
+              "prob": 0.07075846908294312
+            },
+            {
+              "to": 1,
+              "prob": 0.0020239377597226363
+            },
+            {
+              "to": 17,
+              "prob": 0.0005375531409571453
+            },
+            {
+              "to": 16,
+              "prob": 0.0001574132425069982
+            },
+            {
+              "to": 12,
+              "prob": 0.00007121491820162288
+            },
+            {
+              "to": 15,
+              "prob": 0.000045201743868082694
+            },
+            {
+              "to": 7,
+              "prob": 0.000025485293239866116
+            },
+            {
+              "to": 11,
+              "prob": 1.131584637646285e-8
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "desecrate",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Ancient Jawbone",
+              "count": 78.8890626787089
+            },
+            {
+              "currency": "Omen of Dextral Necromancy",
+              "count": 78.8890626787089
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1,
+              "guaranteedTargetId": "suffix|of War|IncreaseSocketedGemLevel"
+            },
+            "slots": [
+              "desecrated"
+            ]
+          },
+          "uses": 0.9888563600039024,
+          "cost": 2379.3035741576928,
+          "label": "遗骨亵渎·古老",
+          "meanHits": 4.254948388808026,
+          "targetHeldRates": [
+            0.6277210513911089,
+            1,
+            0.6272273374169132,
+            0.6897004351153604,
+            0.6897004351156536,
+            0.6205991297689855
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.3102995648846396,
+            0.31029956488434657,
+            0.3794008702310142
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.6277210513911089,
+            1,
+            0.6272273374169132,
+            0.6897004351153604,
+            0.6897004351156536,
+            0.6205991297689855
+          ],
+          "outcome": {
+            "forward": 1,
+            "stay": 0,
+            "lateral": 0,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": -1,
+              "prob": 0.6204481854303404
+            },
+            {
+              "to": 12,
+              "prob": 0.21749159526678669
+            },
+            {
+              "to": 1,
+              "prob": 0.14570614077738903
+            },
+            {
+              "to": 15,
+              "prob": 0.01044509640324384
+            },
+            {
+              "to": 16,
+              "prob": 0.005908982122240087
+            }
+          ],
+          "lateralTo": [],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Perfect Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Whittling",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "whittle",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1,
+              "minFloor": 50
+            }
+          },
+          "uses": 75.7172901639981,
+          "cost": 13629.11222951967,
+          "label": "混沌石·削切·高阶",
+          "meanHits": 4.438149180032395,
+          "targetHeldRates": [
+            0.7800854271898041,
+            0.9999597851819106,
+            0.77993485638607,
+            0.6404658590329992,
+            0.6404658590336095,
+            0.5972373932080052
+          ],
+          "targetGainRates": [
+            0.0022001409222216738,
+            9.739715339728347e-8,
+            0.002201369105720397,
+            0.002422268911040224,
+            0.0024222689110361064,
+            0.0021721160400614945
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.7800854271898041,
+            0.9999597851819106,
+            0.77993485638607,
+            0.6404658590329992,
+            0.6404658590336095,
+            0.5972373932080052
+          ],
+          "outcome": {
+            "forward": 0.01141826128723206,
+            "stay": 0.832635878749512,
+            "lateral": 0.1559458599632551,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 14,
+              "prob": 0.00641243550031528
+            },
+            {
+              "to": -1,
+              "prob": 0.004395062270268685
+            },
+            {
+              "to": 6,
+              "prob": 0.0006025404085985866
+            },
+            {
+              "to": 17,
+              "prob": 0.000003896004681120501
+            },
+            {
+              "to": 7,
+              "prob": 0.0000030883880255424183
+            },
+            {
+              "to": 16,
+              "prob": 9.833296131217044e-7
+            },
+            {
+              "to": 5,
+              "prob": 2.466514608885716e-7
+            },
+            {
+              "to": 12,
+              "prob": 6.846221818052931e-9
+            },
+            {
+              "to": 13,
+              "prob": 1.888047019046318e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 7,
+              "prob": 0.08186107803299603
+            },
+            {
+              "to": 16,
+              "prob": 0.07388457888503594
+            },
+            {
+              "to": 8,
+              "prob": 0.00008946033529029182
+            },
+            {
+              "to": 14,
+              "prob": 0.000034727937658187126
+            },
+            {
+              "to": 4,
+              "prob": 0.00003100088913606382
+            },
+            {
+              "to": 9,
+              "prob": 0.000024760104910627196
+            },
+            {
+              "to": 5,
+              "prob": 0.00001663009944922014
+            },
+            {
+              "to": 6,
+              "prob": 0.000003563578813123124
+            },
+            {
+              "to": 11,
+              "prob": 3.504928155373648e-8
+            },
+            {
+              "to": 12,
+              "prob": 2.505068408507868e-8
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "annul",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "prefix",
+              "count": 1
+            }
+          },
+          "uses": 7.802913009480945,
+          "cost": 140.4524341706571,
+          "label": "湮灭石·废止",
+          "meanHits": 4.61774968264255,
+          "targetHeldRates": [
+            0.40567424173550837,
+            0.9999092420854342,
+            0.40532496099828935,
+            0.9380259113251204,
+            0.9380259113249412,
+            0.9307894151732602
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0.20283693529898478,
+            0.000004457992847204523,
+            0.20266229785050807,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.40567424173550837,
+            0.9999092420854342,
+            0.40532496099828935,
+            0.9380259113251204,
+            0.9380259113249412,
+            0.9307894151732602
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.004529151956758032,
+            "lateral": 0.5899935555482453,
+            "backward": 0.40547729249162645
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 8,
+              "prob": 0.4053757241386799
+            },
+            {
+              "to": 5,
+              "prob": 0.18419060071331417
+            },
+            {
+              "to": 12,
+              "prob": 0.00030004954018500533
+            },
+            {
+              "to": 9,
+              "prob": 0.00009591878707715
+            },
+            {
+              "to": 15,
+              "prob": 0.00002561177461479168
+            },
+            {
+              "to": 17,
+              "prob": 0.000005374037892026458
+            },
+            {
+              "to": 14,
+              "prob": 2.2000926262331243e-7
+            },
+            {
+              "to": 13,
+              "prob": 5.6547219664641293e-8
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 12,
+              "prob": 0.4043172571200313
+            },
+            {
+              "to": 9,
+              "prob": 0.0010387425841212506
+            },
+            {
+              "to": 6,
+              "prob": 0.00005960876495537918
+            },
+            {
+              "to": 2,
+              "prob": 0.000048801623664496595
+            },
+            {
+              "to": 4,
+              "prob": 0.000012870835738701588
+            },
+            {
+              "to": 7,
+              "prob": 1.1563115374063741e-8
+            }
+          ]
+        },
+        {
+          "kind": "desecrate",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Ancient Jawbone",
+              "count": 56.20897505713823
+            },
+            {
+              "currency": "Omen of Sinistral Necromancy",
+              "count": 56.20897505713823
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1,
+              "guaranteedTargetId": "prefix|Dictator's|LocalIncreasedPhysicalDamagePercentAndAccuracyRating"
+            },
+            "slots": [
+              "desecrated"
+            ]
+          },
+          "uses": 0.011143608327902177,
+          "cost": 19.10430991989631,
+          "label": "遗骨亵渎·古老",
+          "meanHits": 4.999913261264996,
+          "targetHeldRates": [
+            0.5026550960067382,
+            0.9959485140796764,
+            0.5013963899135853,
+            0.9999566306325005,
+            0.9999566306325004,
+            1
+          ],
+          "targetGainRates": [
+            0.4973449039932613,
+            0.004051485920323743,
+            0.4986036100864143,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.5026550960067382,
+            0.9959485140796764,
+            0.5013963899135853,
+            0.9999566306325005,
+            0.9999566306325004,
+            1
+          ],
+          "outcome": {
+            "forward": 1,
+            "stay": 0,
+            "lateral": 0,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": -1,
+              "prob": 0.9999132612650007
+            },
+            {
+              "to": 9,
+              "prob": 0.00008673767077241249
+            },
+            {
+              "to": 15,
+              "prob": 1.0642268749779953e-9
+            }
+          ],
+          "lateralTo": [],
+          "backwardTo": []
+        }
+      ],
+      "costSum": 51849.77159999188,
+      "identityRel": 1.0250809963063491e-10,
+      "moments": {
+        "cost": {
+          "exact": {
+            "mean": 51849.7716053069,
+            "variance": 1017537772.4843903,
+            "sd": 31898.867887189826
+          },
+          "sampled": {
+            "mean": 51805.64631652883,
+            "p10": 20884.33525390923,
+            "p50": 43059.252978518605,
+            "p90": 94091.2529785186
+          }
+        },
+        "ops": {
+          "exact": {
+            "mean": 8881.029697707976,
+            "variance": 30364556.523748755,
+            "sd": 5510.404388404608
+          },
+          "sampled": {
+            "mean": 8828.53375,
+            "p10": 3026,
+            "p50": 7673,
+            "p90": 16061
+          }
+        },
+        "runs": 4000,
+        "steps": 35302144,
+        "head": [
+          35529.752978518605,
+          43721.752978518605,
+          38858.252978518605,
+          17063.752978518605,
+          31018.752978518605,
+          26071.33525390923,
+          151597.7529785186,
+          91153.33525390923,
+          70923.83525390923,
+          219690.2529785186,
+          73613.7529785186,
+          64849.33525390923,
+          43839.252978518605,
+          32908.33525390923,
+          33749.752978518605,
+          35458.33525390923,
+          34222.252978518605,
+          36626.252978518605,
+          56874.83525390923,
+          111134.83525390923
+        ]
+      },
+      "rolloutMeanRel": 0.0008510218543287798,
+      "rolloutOpsMeanRel": 0.005911020399078698,
+      "firstSteps": [
+        {
+          "label": "点金石",
+          "v": 51849.7716053069,
+          "forwardProb": 0.020482878614470495
+        },
+        {
+          "label": "分裂石",
+          "v": 18331.13281374523,
+          "forwardProb": 0
+        },
+        {
+          "label": "崇高石",
+          "v": 4941.152978515624,
+          "forwardProb": 0.003843197540353574
+        },
+        {
+          "label": "遗骨亵渎·古老",
+          "v": 2198.552978515625,
+          "forwardProb": 1
+        }
+      ],
+      "bill": [
+        {
+          "currency": "Chaos Orb",
+          "count": 8522.979001748223
+        },
+        {
+          "currency": "Omen of Sinistral Erasure",
+          "count": 721.1021077102195
+        },
+        {
+          "currency": "Omen of Dextral Erasure",
+          "count": 547.4738885043114
+        },
+        {
+          "currency": "Omen of Whittling",
+          "count": 182.80101910557224
+        },
+        {
+          "currency": "Orb of Annulment",
+          "count": 136.6815738077561
+        },
+        {
+          "currency": "Greater Exalted Orb",
+          "count": 136.33301964102992
+        },
+        {
+          "currency": "Omen of Sinistral Exaltation",
+          "count": 89.03523101035564
+        },
+        {
+          "currency": "Ancient Jawbone",
+          "count": 78.63632216713737
+        },
+        {
+          "currency": "Omen of Dextral Necromancy",
+          "count": 78.00995136458779
+        },
+        {
+          "currency": "Perfect Chaos Orb",
+          "count": 75.7172901639981
+        },
+        {
+          "currency": "Omen of Dextral Annulment",
+          "count": 69.44994178988604
+        },
+        {
+          "currency": "Omen of Dextral Exaltation",
+          "count": 49.62204928024618
+        },
+        {
+          "currency": "Omen of Sinistral Annulment",
+          "count": 7.802913009480945
+        },
+        {
+          "currency": "Hinekora's Lock",
+          "count": 3.9963920215796547
+        },
+        {
+          "currency": "Exalted Orb",
+          "count": 2.3242606495718876
+        },
+        {
+          "currency": "Orb of Alchemy",
+          "count": 1
+        },
+        {
+          "currency": "Fracturing Orb",
+          "count": 0.9999990619568473
+        },
+        {
+          "currency": "Serle's Triumph",
+          "count": 0.9972578894768399
+        },
+        {
+          "currency": "Artificer's Orb",
+          "count": 0.9972578894768399
+        },
+        {
+          "currency": "Omen of Sinistral Necromancy",
+          "count": 0.6263708025495713
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "without": [
+        "Greater Chaos Orb",
+        "Perfect Chaos Orb"
+      ],
+      "V0": 54058.3334790782,
+      "relToRef": 0.3288415338021348,
+      "rounds": 14,
+      "converged": true,
+      "cpu": {
+        "cpuUserMs": 1910.867,
+        "cpuSysMs": 4.447,
+        "wallMs": 1810.6430420000006
+      },
+      "stats": {
+        "buildMs": 0,
+        "materializeMs": 80.81124900000032,
+        "evaluateMs": 498.82204400000046,
+        "improveMs": 636.773666,
+        "solveMs": 1258.159458,
+        "planMs": 10.0971669999999,
+        "explainMs": 28.46391600000061,
+        "rolloutMs": 400.4511249999996,
+        "momentsMs": 113.4359170000007,
+        "totalMs": 1810.607583000001,
+        "warmKept": 31153,
+        "warmPicked": 1487
+      },
+      "stageCount": 17,
+      "stages": [
+        {
+          "kind": "alchemy",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Orb of Alchemy",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "setRarity": "rare",
+            "added": {
+              "side": "both",
+              "count": 4
+            }
+          },
+          "uses": 1,
+          "cost": 0.20000000298023224,
+          "label": "点金石",
+          "meanHits": 0,
+          "targetHeldRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetGainRates": [
+            0.0038198044683623875,
+            0.0009558505723926277,
+            0.00381985502978889,
+            0.004294359595885942,
+            0.004294359595885942,
+            0.00343662027517922
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "outcome": {
+            "forward": 0.020482878481608652,
+            "stay": 0,
+            "lateral": 0.9795171213855295,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 1,
+              "prob": 0.012488807532019145
+            },
+            {
+              "to": 2,
+              "prob": 0.007026637011796651
+            },
+            {
+              "to": 3,
+              "prob": 0.0009412004698986533
+            },
+            {
+              "to": 10,
+              "prob": 0.00000995602868965984
+            },
+            {
+              "to": 8,
+              "prob": 0.000006920527142630324
+            },
+            {
+              "to": 5,
+              "prob": 0.0000060859977463670125
+            },
+            {
+              "to": 6,
+              "prob": 0.0000024141635946139138
+            },
+            {
+              "to": 11,
+              "prob": 8.259543880288306e-7
+            },
+            {
+              "to": 12,
+              "prob": 1.6511666211269875e-8
+            },
+            {
+              "to": 9,
+              "prob": 7.81639626803834e-9
+            },
+            {
+              "to": 7,
+              "prob": 6.4682704231624424e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.5161421844743398
+            },
+            {
+              "to": 1,
+              "prob": 0.4633749369111897
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "exalt",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1
+            }
+          },
+          "uses": 2.1490668275876206,
+          "cost": 45.13040337933995,
+          "label": "崇高石",
+          "meanHits": 0.27799716840787975,
+          "targetHeldRates": [
+            0.005729139703995599,
+            0.06641036724297,
+            0.005645968466336621,
+            0.06712486931838985,
+            0.06712486931838688,
+            0.06596195435780079
+          ],
+          "targetGainRates": [
+            0.002241997030185105,
+            0.0005236205486565044,
+            0.0022425879147708414,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.005729139703995599,
+            0.06641036724297,
+            0.005645968466336621,
+            0.06712486931838985,
+            0.06712486931838688,
+            0.06596195435780079
+          ],
+          "outcome": {
+            "forward": 0.003024737010596537,
+            "stay": 0.4552236579270416,
+            "lateral": 0.5417516044379576,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 2,
+              "prob": 0.0021723276812990818
+            },
+            {
+              "to": 6,
+              "prob": 0.000522513775834644
+            },
+            {
+              "to": 5,
+              "prob": 0.00028869179324554314
+            },
+            {
+              "to": 16,
+              "prob": 0.000028517596189728196
+            },
+            {
+              "to": 7,
+              "prob": 0.000012550253888508235
+            },
+            {
+              "to": 3,
+              "prob": 1.2004223715454288e-7
+            },
+            {
+              "to": 11,
+              "prob": 1.4661178242813259e-8
+            },
+            {
+              "to": 10,
+              "prob": 1.2067236340953534e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.4756661413332229
+            },
+            {
+              "to": 12,
+              "prob": 0.06582254848589356
+            },
+            {
+              "to": 7,
+              "prob": 0.0002628734153940495
+            },
+            {
+              "to": 3,
+              "prob": 4.120344698487794e-8
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "random",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 7038.917195237215,
+          "cost": 3519.4585976186077,
+          "label": "混沌石",
+          "meanHits": 0.5124370084374756,
+          "targetHeldRates": [
+            0.0034146965121884844,
+            0.4917263459565528,
+            0.0034160474355680974,
+            0.004790308679432876,
+            0.004790308679441575,
+            0.0042993011742919265
+          ],
+          "targetGainRates": [
+            0.0010227256721505092,
+            0.00014243459156538726,
+            0.001022799940631367,
+            0.0010437121944364477,
+            0.0010437121944364355,
+            0.0008355137722672122
+          ],
+          "targetLossRates": [
+            0.00056845932928666,
+            6.136189584172586e-7,
+            0.000568500502375924,
+            0.001028284488765532,
+            0.0010282844887670557,
+            0.0008169069176416406
+          ],
+          "targetHitRates": [
+            0.0034146965121884844,
+            0.4917263459565528,
+            0.0034160474355680974,
+            0.004790308679432876,
+            0.004790308679441575,
+            0.0042993011742919265
+          ],
+          "outcome": {
+            "forward": 0.002645327630461201,
+            "stay": 0.9947040242940912,
+            "lateral": 0.0011080537106088932,
+            "backward": 0.001542593797614781
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.0015815125797557365
+            },
+            {
+              "to": 5,
+              "prob": 0.0009086689986151602
+            },
+            {
+              "to": 6,
+              "prob": 0.0001425074396316178
+            },
+            {
+              "to": 11,
+              "prob": 0.000004659970042588421
+            },
+            {
+              "to": 15,
+              "prob": 0.000004477994856881723
+            },
+            {
+              "to": 4,
+              "prob": 0.000002298970451604454
+            },
+            {
+              "to": 1,
+              "prob": 6.612117801731889e-7
+            },
+            {
+              "to": 14,
+              "prob": 4.4175103203527806e-7
+            },
+            {
+              "to": 3,
+              "prob": 8.261163171287444e-8
+            },
+            {
+              "to": 7,
+              "prob": 1.499793516225435e-8
+            },
+            {
+              "to": 10,
+              "prob": 1.104728528207201e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 8,
+              "prob": 0.0010173547253201068
+            },
+            {
+              "to": 1,
+              "prob": 0.00007632983186567908
+            },
+            {
+              "to": 7,
+              "prob": 0.000006205293511904548
+            },
+            {
+              "to": 5,
+              "prob": 0.0000044834203838535475
+            },
+            {
+              "to": 4,
+              "prob": 0.0000018049965999907625
+            },
+            {
+              "to": 6,
+              "prob": 0.000001780277935563848
+            },
+            {
+              "to": 11,
+              "prob": 8.500953411326285e-8
+            },
+            {
+              "to": 15,
+              "prob": 8.168422257631878e-9
+            },
+            {
+              "to": 10,
+              "prob": 1.987035423889016e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 4,
+              "prob": 0.0015396391993583976
+            },
+            {
+              "to": 1,
+              "prob": 0.0000014978976455654823
+            },
+            {
+              "to": 8,
+              "prob": 7.563600760588999e-7
+            },
+            {
+              "to": 3,
+              "prob": 4.987466861833624e-7
+            },
+            {
+              "to": 9,
+              "prob": 1.0779937124238232e-7
+            },
+            {
+              "to": 7,
+              "prob": 8.971142492839798e-8
+            },
+            {
+              "to": 10,
+              "prob": 4.083052404664778e-9
+            }
+          ]
+        },
+        {
+          "kind": "fracture",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Hinekora's Lock",
+              "count": 3.999999051221825
+            },
+            {
+              "currency": "Fracturing Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "fracture"
+            ]
+          },
+          "uses": 0.9990981780226283,
+          "cost": 6019.56510070252,
+          "label": "分裂石·预知",
+          "meanHits": 1.0000012084759753,
+          "targetHeldRates": [
+            7.89182997428792e-8,
+            0.9999999216989479,
+            7.886248808365173e-8,
+            3.7633207989407393e-7,
+            3.7633207989407393e-7,
+            3.7633207989407393e-7
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            7.89182997428792e-8,
+            0.9999999216989479,
+            7.886248808365173e-8,
+            3.7633207989407393e-7,
+            3.7633207989407393e-7,
+            3.7633207989407393e-7
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 1,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 4,
+              "prob": 0.9999996236679202
+            },
+            {
+              "to": 11,
+              "prob": 2.226392580528324e-7
+            },
+            {
+              "to": 15,
+              "prob": 7.947973582363086e-8
+            },
+            {
+              "to": 12,
+              "prob": 7.421308601761079e-8
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "annul",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 50.48939490406165,
+          "cost": 151.46818471218484,
+          "label": "湮灭石",
+          "meanHits": 1.2970860329214422,
+          "targetHeldRates": [
+            0.14531650878820473,
+            0.9999993857951305,
+            0.14810955264457218,
+            0.0012252827478137693,
+            0.001225282747729325,
+            0.0012100201979929291
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0.05661255502858229,
+            0.000008152665407389109,
+            0.05672510131336431,
+            0.00030002886381476227,
+            0.00030002886379718155,
+            0.00023167318451066226
+          ],
+          "targetHitRates": [
+            0.14531650878820473,
+            0.9999993857951305,
+            0.14810955264457218,
+            0.0012252827478137693,
+            0.001225282747729325,
+            0.0012100201979929291
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.5352882076837367,
+            "lateral": 0.4094720577221868,
+            "backward": 0.05523973459407545
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.29260178473736914
+            },
+            {
+              "to": 5,
+              "prob": 0.11333769646179721
+            },
+            {
+              "to": 6,
+              "prob": 0.0024052863321147398
+            },
+            {
+              "to": 11,
+              "prob": 0.0011037467933853859
+            },
+            {
+              "to": 15,
+              "prob": 0.00001475751883473986
+            },
+            {
+              "to": 14,
+              "prob": 0.000008759856251483273
+            },
+            {
+              "to": 8,
+              "prob": 2.60224341609616e-8
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 2,
+              "prob": 0.054412820651364886
+            },
+            {
+              "to": 6,
+              "prob": 0.0004100266930732548
+            },
+            {
+              "to": 8,
+              "prob": 0.0003829479872452155
+            },
+            {
+              "to": 7,
+              "prob": 0.00002556872492820649
+            },
+            {
+              "to": 3,
+              "prob": 0.0000059103629486176565
+            },
+            {
+              "to": 11,
+              "prob": 0.0000020143376425271627
+            },
+            {
+              "to": 10,
+              "prob": 4.458368727385888e-7
+            }
+          ]
+        },
+        {
+          "kind": "exalt",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Greater Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 93.90277938405458,
+          "cost": 3286.5972784419114,
+          "label": "崇高石·高阶",
+          "meanHits": 2.190458548061835,
+          "targetHeldRates": [
+            0.5037021667621888,
+            0.9999926926313647,
+            0.49629764830415635,
+            0.06374653225737745,
+            0.06374653225730192,
+            0.0629729758494448
+          ],
+          "targetGainRates": [
+            0.003165163608087652,
+            1.1536476180160038e-8,
+            0.0032123863023348193,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.5037021667621888,
+            0.9999926926313647,
+            0.49629764830415635,
+            0.06374653225737745,
+            0.06374653225730192,
+            0.0629729758494448
+          ],
+          "outcome": {
+            "forward": 0.006377561442897885,
+            "stay": 4.000769182158475e-12,
+            "lateral": 0.9936224385451471,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 10,
+              "prob": 0.004842961223305932
+            },
+            {
+              "to": 9,
+              "prob": 0.0006167080048309665
+            },
+            {
+              "to": 6,
+              "prob": 0.0004608209405741221
+            },
+            {
+              "to": -1,
+              "prob": 0.00037676618377090903
+            },
+            {
+              "to": 8,
+              "prob": 0.00007096512327503578
+            },
+            {
+              "to": 11,
+              "prob": 0.000007846572820561142
+            },
+            {
+              "to": 14,
+              "prob": 0.0000012455283550704467
+            },
+            {
+              "to": 7,
+              "prob": 1.5451748490201866e-7
+            },
+            {
+              "to": 16,
+              "prob": 6.096775141046639e-8
+            },
+            {
+              "to": 13,
+              "prob": 3.2380728975845837e-8
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 6,
+              "prob": 0.6993698846399635
+            },
+            {
+              "to": 11,
+              "prob": 0.18360989697597044
+            },
+            {
+              "to": 4,
+              "prob": 0.10311723630223668
+            },
+            {
+              "to": 15,
+              "prob": 0.0064702985120780486
+            },
+            {
+              "to": 2,
+              "prob": 0.00047057022222127644
+            },
+            {
+              "to": 8,
+              "prob": 0.00042613760522248334
+            },
+            {
+              "to": 14,
+              "prob": 0.00008187354940114919
+            },
+            {
+              "to": 7,
+              "prob": 0.00007638665731233134
+            },
+            {
+              "to": 12,
+              "prob": 1.5408074117661177e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "annul",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "suffix",
+              "count": 1
+            }
+          },
+          "uses": 81.1280903943318,
+          "cost": 1460.3056270979716,
+          "label": "湮灭石·废止",
+          "meanHits": 2.200315051521356,
+          "targetHeldRates": [
+            0.5556580333208586,
+            0.9999999489713565,
+            0.5440620173773403,
+            0.03614475576525086,
+            0.03614475576489397,
+            0.028305540321656008
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0.012474843661726843,
+            0.012474843661583081,
+            0.009777008140921766
+          ],
+          "targetHitRates": [
+            0.5556580333208586,
+            0.9999999489713565,
+            0.5440620173773403,
+            0.03614475576525086,
+            0.03614475576489397,
+            0.028305540321656008
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.08297225403298535,
+            "lateral": 0.9169636551072288,
+            "backward": 0.00006409084660669444
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 11,
+              "prob": 0.8115424706244061
+            },
+            {
+              "to": 8,
+              "prob": 0.06180479727386826
+            },
+            {
+              "to": 10,
+              "prob": 0.03150490764062491
+            },
+            {
+              "to": 3,
+              "prob": 0.012111263542371653
+            },
+            {
+              "to": 14,
+              "prob": 1.750117031368509e-7
+            },
+            {
+              "to": 13,
+              "prob": 4.1014254780545944e-8
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 3,
+              "prob": 0.00006380564961924535
+            },
+            {
+              "to": 11,
+              "prob": 2.1846213534431733e-7
+            },
+            {
+              "to": 10,
+              "prob": 4.1233708792729007e-8
+            },
+            {
+              "to": 5,
+              "prob": 2.5501143312046336e-8
+            }
+          ]
+        },
+        {
+          "kind": "serle",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Serle's Triumph",
+              "count": 1
+            },
+            {
+              "currency": "Artificer's Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "capSuffix"
+            ]
+          },
+          "uses": 0.9951307887533846,
+          "cost": 40.80036233888879,
+          "label": "瑟雷的凯旋(+1后缀)",
+          "meanHits": 2.3219774292167443,
+          "targetHeldRates": [
+            0.09888354068781732,
+            0.999995117922018,
+            0.10159968568005388,
+            0.3190140202690011,
+            0.3190140202676205,
+            0.4834710443902344
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.09888354068781732,
+            0.999995117922018,
+            0.10159968568005388,
+            0.3190140202690011,
+            0.3190140202676205,
+            0.4834710443902344
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 1,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.469574912849688
+            },
+            {
+              "to": 8,
+              "prob": 0.402730311273752
+            },
+            {
+              "to": 14,
+              "prob": 0.12255045366105606
+            },
+            {
+              "to": 11,
+              "prob": 0.0035455489742819966
+            },
+            {
+              "to": 5,
+              "prob": 0.0015982860870404972
+            },
+            {
+              "to": 16,
+              "prob": 4.871541815767008e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "exalt",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Greater Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1,
+              "minFloor": 35
+            }
+          },
+          "uses": 43.9358947321458,
+          "cost": 1537.7563156251028,
+          "label": "崇高石·高阶",
+          "meanHits": 2.5487993964603777,
+          "targetHeldRates": [
+            0.25857119001306866,
+            0.9999981766720942,
+            0.25907339671619134,
+            0.3388462891235967,
+            0.3388462891256832,
+            0.353464054809744
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.0028474113988980845,
+            0.0028474113988891077,
+            0.002228705423306397
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.25857119001306866,
+            0.9999981766720942,
+            0.25907339671619134,
+            0.3388462891235967,
+            0.3388462891256832,
+            0.353464054809744
+          ],
+          "outcome": {
+            "forward": 0.00585308252891589,
+            "stay": 0.35721475979647577,
+            "lateral": 0.6369321568451534,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 11,
+              "prob": 0.0023115914502599665
+            },
+            {
+              "to": 14,
+              "prob": 0.0019538930743958085
+            },
+            {
+              "to": 15,
+              "prob": 0.0012369288950095064
+            },
+            {
+              "to": 7,
+              "prob": 0.00021125224576365074
+            },
+            {
+              "to": 12,
+              "prob": 0.00011997321146146536
+            },
+            {
+              "to": 1,
+              "prob": 0.000019440752390783923
+            },
+            {
+              "to": -1,
+              "prob": 2.899634707592689e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 2,
+              "prob": 0.40270394437569496
+            },
+            {
+              "to": 11,
+              "prob": 0.17103138989007644
+            },
+            {
+              "to": 15,
+              "prob": 0.025261651255805612
+            },
+            {
+              "to": 7,
+              "prob": 0.018701612061904686
+            },
+            {
+              "to": 6,
+              "prob": 0.015268136116924708
+            },
+            {
+              "to": 14,
+              "prob": 0.0035705624669512565
+            },
+            {
+              "to": 12,
+              "prob": 0.0003573618070727542
+            },
+            {
+              "to": 1,
+              "prob": 0.000037455044348719
+            },
+            {
+              "to": 4,
+              "prob": 3.879003646157001e-8
+            },
+            {
+              "to": 5,
+              "prob": 5.036337663256324e-9
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "exalt",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Exalted Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Exaltation",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1
+            }
+          },
+          "uses": 0.16233363087204583,
+          "cost": 3.409006248312962,
+          "label": "崇高石",
+          "meanHits": 2.991901587894411,
+          "targetHeldRates": [
+            0.9953089922559895,
+            0.9999998337067393,
+            0.9953089922559895,
+            0.0004584407538211126,
+            0.0004584407538212036,
+            0.0003668881680504658
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.0018746790739119564,
+            0.001874679073911956,
+            0.0014999095415692094
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.9953089922559895,
+            0.9999998337067393,
+            0.9953089922559895,
+            0.0004584407538211126,
+            0.0004584407538212036,
+            0.0003668881680504658
+          ],
+          "outcome": {
+            "forward": 0.005249267050393619,
+            "stay": 7.343431133880115e-12,
+            "lateral": 0.9947507322970699,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.005215534911681849
+            },
+            {
+              "to": 10,
+              "prob": 0.000024633949143340704
+            },
+            {
+              "to": 14,
+              "prob": 0.000004695698261189956
+            },
+            {
+              "to": 13,
+              "prob": 0.000004402491307239274
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 10,
+              "prob": 0.9900841928615705
+            },
+            {
+              "to": 3,
+              "prob": 0.004666373794867109
+            },
+            {
+              "to": 2,
+              "prob": 1.6564063226649902e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Dextral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "suffix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 604.7103855073257,
+          "cost": 6349.45904782692,
+          "label": "混沌石·抹除",
+          "meanHits": 3.0000883079702776,
+          "targetHeldRates": [
+            0.9999911386766785,
+            1,
+            0.9999911386766785,
+            0.00003825520874877941,
+            0.00003825520874879339,
+            0.000029520199421945685
+          ],
+          "targetGainRates": [
+            1.9458060090457525e-10,
+            0,
+            1.9458060090457525e-10,
+            0.001875402335799534,
+            0.001875402335799534,
+            0.0015003372209732976
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0.000003121836249662017,
+            0.0000031218362496597938,
+            0.0000024993019251564474
+          ],
+          "targetHitRates": [
+            0.9999911386766785,
+            1,
+            0.9999911386766785,
+            0.00003825520874877941,
+            0.00003825520874879339,
+            0.000029520199421945685
+          ],
+          "outcome": {
+            "forward": 0.005251111505769014,
+            "stay": 0.9947401756742282,
+            "lateral": 0,
+            "backward": 0.000008712413342260373
+          },
+          "forwardTo": [
+            {
+              "to": 8,
+              "prob": 0.005249403834217236
+            },
+            {
+              "to": 13,
+              "prob": 0.0000013643478725262802
+            },
+            {
+              "to": 14,
+              "prob": 3.4332367925156723e-7
+            }
+          ],
+          "lateralTo": [],
+          "backwardTo": [
+            {
+              "to": 3,
+              "prob": 0.000008708314984715745
+            },
+            {
+              "to": 9,
+              "prob": 4.098357544628729e-9
+            }
+          ]
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Whittling",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "whittle",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 377.2925657219025,
+          "cost": 22826.200226175133,
+          "label": "混沌石·削切",
+          "meanHits": 3.634917467897483,
+          "targetHeldRates": [
+            0.7068988018022511,
+            0.9999691939610551,
+            0.7092546646022279,
+            0.41578554728256867,
+            0.4157855472862982,
+            0.38722371296308344
+          ],
+          "targetGainRates": [
+            0.0005260173051111531,
+            1.955016915946606e-8,
+            0.0005287973676429938,
+            0.0009182479330025723,
+            0.0009182479329951144,
+            0.0007868918811242895
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.7068988018022511,
+            0.9999691939610551,
+            0.7092546646022279,
+            0.41578554728256867,
+            0.4157855472862982,
+            0.38722371296308344
+          ],
+          "outcome": {
+            "forward": 0.0036773737469989686,
+            "stay": 0.755999691101878,
+            "lateral": 0.24032293409752856,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 14,
+              "prob": 0.0013347883754406247
+            },
+            {
+              "to": 5,
+              "prob": 0.0010739772385684335
+            },
+            {
+              "to": -1,
+              "prob": 0.0007335929093855886
+            },
+            {
+              "to": 9,
+              "prob": 0.0002741967009448866
+            },
+            {
+              "to": 7,
+              "prob": 0.00022101982308180565
+            },
+            {
+              "to": 10,
+              "prob": 0.000024266588563459147
+            },
+            {
+              "to": 1,
+              "prob": 0.000010232327416938525
+            },
+            {
+              "to": 8,
+              "prob": 0.000002905244123131921
+            },
+            {
+              "to": 6,
+              "prob": 0.0000017095418675304832
+            },
+            {
+              "to": 16,
+              "prob": 6.762835666007075e-7
+            },
+            {
+              "to": 13,
+              "prob": 8.714039969410688e-9
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 5,
+              "prob": 0.20086594382390027
+            },
+            {
+              "to": 6,
+              "prob": 0.018156464390665306
+            },
+            {
+              "to": 15,
+              "prob": 0.012518289135086081
+            },
+            {
+              "to": 4,
+              "prob": 0.00507468859565694
+            },
+            {
+              "to": 8,
+              "prob": 0.0033772392600279148
+            },
+            {
+              "to": 14,
+              "prob": 0.0002925038560959639
+            },
+            {
+              "to": 1,
+              "prob": 0.000029991148338608688
+            },
+            {
+              "to": 2,
+              "prob": 0.000007064698667673565
+            },
+            {
+              "to": 7,
+              "prob": 7.491890897834029e-7
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "chaos",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Chaos Orb",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Erasure",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "prefix",
+              "count": 1
+            },
+            "added": {
+              "side": "random",
+              "count": 1
+            }
+          },
+          "uses": 600.3620171583399,
+          "cost": 6303.801180162566,
+          "label": "混沌石·抹除",
+          "meanHits": 3.998828905911058,
+          "targetHeldRates": [
+            0.000003698683827226745,
+            0.9998652159726195,
+            0.000003794790427168465,
+            0.9996934402010097,
+            0.9996934402010094,
+            0.9995693160621656
+          ],
+          "targetGainRates": [
+            0.0024461151360337394,
+            7.608468167874932e-8,
+            0.0024461151368626137,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.000003698683827226745,
+            0.9998652159726195,
+            0.000003794790427168465,
+            0.9996934402010097,
+            0.9996934402010094,
+            0.9995693160621656
+          ],
+          "outcome": {
+            "forward": 0.004892306349791196,
+            "stay": 0.9950509798269301,
+            "lateral": 0.00005671375449532197,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": 5,
+              "prob": 0.004874340746663905
+            },
+            {
+              "to": 16,
+              "prob": 0.000015750039182173365
+            },
+            {
+              "to": 7,
+              "prob": 0.0000021070642751194416
+            },
+            {
+              "to": 13,
+              "prob": 1.0849966999864669e-7
+            }
+          ],
+          "lateralTo": [
+            {
+              "to": 7,
+              "prob": 0.00004289603571844481
+            },
+            {
+              "to": 1,
+              "prob": 0.00001381771877687716
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "fracture",
+          "gen": null,
+          "costItems": [
+            {
+              "currency": "Fracturing Orb",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "slots": [
+              "fracture"
+            ]
+          },
+          "uses": 0.0009009024209650734,
+          "cost": 0.022522560524126843,
+          "label": "分裂石",
+          "meanHits": 4.000048392586777,
+          "targetHeldRates": [
+            0.9585992001387915,
+            0.9353988602858607,
+            0.9585720791533715,
+            0.404170415712427,
+            0.40417041571250595,
+            0.33913742158381854
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.9585992001387915,
+            0.9353988602858607,
+            0.9585720791533715,
+            0.404170415712427,
+            0.40417041571250595,
+            0.33913742158381854
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0,
+            "lateral": 0.9999999999999999,
+            "backward": 0
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 8,
+              "prob": 0.6949586133490168
+            },
+            {
+              "to": 9,
+              "prob": 0.23129252716029977
+            },
+            {
+              "to": 5,
+              "prob": 0.07114593174876609
+            },
+            {
+              "to": 1,
+              "prob": 0.002008963933767377
+            },
+            {
+              "to": 16,
+              "prob": 0.000540526634947143
+            },
+            {
+              "to": 15,
+              "prob": 0.00002896941771611216
+            },
+            {
+              "to": 6,
+              "prob": 0.000019423169060575726
+            },
+            {
+              "to": 11,
+              "prob": 0.000004035669140854575
+            },
+            {
+              "to": 12,
+              "prob": 0.0000010089172852136436
+            }
+          ],
+          "backwardTo": []
+        },
+        {
+          "kind": "desecrate",
+          "gen": "suffix",
+          "costItems": [
+            {
+              "currency": "Ancient Jawbone",
+              "count": 78.7799684416302
+            },
+            {
+              "currency": "Omen of Dextral Necromancy",
+              "count": 78.7799684416302
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "suffix",
+              "count": 1,
+              "guaranteedTargetId": "suffix|of War|IncreaseSocketedGemLevel"
+            },
+            "slots": [
+              "desecrated"
+            ]
+          },
+          "uses": 0.9902207459069962,
+          "cost": 2379.291610962552,
+          "label": "遗骨亵渎·古老",
+          "meanHits": 4.379628211554737,
+          "targetHeldRates": [
+            0.6898001070042478,
+            1,
+            0.6898281045504917,
+            0.6866594173626993,
+            0.6866594173654357,
+            0.6266811652718655
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0.3133405826373007,
+            0.31334058263456444,
+            0.373318834728135
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.6898001070042478,
+            1,
+            0.6898281045504917,
+            0.6866594173626993,
+            0.6866594173654357,
+            0.6266811652718655
+          ],
+          "outcome": {
+            "forward": 0.9999999999999998,
+            "stay": 0,
+            "lateral": 0,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": -1,
+              "prob": 0.6847594850421888
+            },
+            {
+              "to": 12,
+              "prob": 0.18664223377184186
+            },
+            {
+              "to": 1,
+              "prob": 0.11759664018903815
+            },
+            {
+              "to": 11,
+              "prob": 0.00900646013542523
+            },
+            {
+              "to": 15,
+              "prob": 0.001995180861505775
+            }
+          ],
+          "lateralTo": [],
+          "backwardTo": []
+        },
+        {
+          "kind": "annul",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Orb of Annulment",
+              "count": 1
+            },
+            {
+              "currency": "Omen of Sinistral Annulment",
+              "count": 1
+            }
+          ],
+          "effect": {
+            "removed": {
+              "side": "prefix",
+              "count": 1
+            }
+          },
+          "uses": 6.559724616227764,
+          "cost": 118.07504309209985,
+          "label": "湮灭石·废止",
+          "meanHits": 4.600200350028589,
+          "targetHeldRates": [
+            0.4015265007849547,
+            0.9998920971024016,
+            0.4015367804938689,
+            0.9320180529483978,
+            0.9320180529481367,
+            0.9332088657508308
+          ],
+          "targetGainRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0.20076301696003396,
+            0.000005311720062456282,
+            0.200768162771087,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.4015265007849547,
+            0.9998920971024016,
+            0.4015367804938689,
+            0.9320180529483978,
+            0.9320180529481367,
+            0.9332088657508308
+          ],
+          "outcome": {
+            "forward": 0,
+            "stay": 0.004657320701103268,
+            "lateral": 0.5938407814221586,
+            "backward": 0.40150189671140213
+          },
+          "forwardTo": [],
+          "lateralTo": [
+            {
+              "to": 5,
+              "prob": 0.40150160759484577
+            },
+            {
+              "to": 11,
+              "prob": 0.19219129497980517
+            },
+            {
+              "to": 12,
+              "prob": 0.00014501230503789463
+            },
+            {
+              "to": 8,
+              "prob": 0.000002677002204969341
+            },
+            {
+              "to": 14,
+              "prob": 6.779747812016031e-8
+            },
+            {
+              "to": 3,
+              "prob": 4.506884202174654e-8
+            },
+            {
+              "to": 13,
+              "prob": 4.324392504503939e-8
+            },
+            {
+              "to": 7,
+              "prob": 2.635093286746536e-8
+            },
+            {
+              "to": 16,
+              "prob": 7.079086768514412e-9
+            }
+          ],
+          "backwardTo": [
+            {
+              "to": 12,
+              "prob": 0.39986295730315424
+            },
+            {
+              "to": 8,
+              "prob": 0.001638537836819227
+            },
+            {
+              "to": 2,
+              "prob": 2.0217954504157327e-7
+            },
+            {
+              "to": 7,
+              "prob": 1.780581295103449e-7
+            },
+            {
+              "to": 6,
+              "prob": 2.133375407327993e-8
+            }
+          ]
+        },
+        {
+          "kind": "desecrate",
+          "gen": "prefix",
+          "costItems": [
+            {
+              "currency": "Ancient Jawbone",
+              "count": 56.301767304522286
+            },
+            {
+              "currency": "Omen of Sinistral Necromancy",
+              "count": 56.301767304522286
+            }
+          ],
+          "effect": {
+            "added": {
+              "side": "prefix",
+              "count": 1,
+              "guaranteedTargetId": "prefix|Flaring|PhysicalDamage"
+            },
+            "slots": [
+              "desecrated"
+            ]
+          },
+          "uses": 0.00977925353979193,
+          "cost": 16.792972731709103,
+          "label": "遗骨亵渎·古老",
+          "meanHits": 4.999900630145623,
+          "targetHeldRates": [
+            0.5022360102058055,
+            0.9953882048386824,
+            0.5023757849555109,
+            0.9999503150728134,
+            0.9999503150728142,
+            1
+          ],
+          "targetGainRates": [
+            0.4977639897941935,
+            0.004611795161317144,
+            0.497624215044488,
+            0,
+            0,
+            0
+          ],
+          "targetLossRates": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "targetHitRates": [
+            0.5022360102058055,
+            0.9953882048386824,
+            0.5023757849555109,
+            0.9999503150728134,
+            0.9999503150728142,
+            1
+          ],
+          "outcome": {
+            "forward": 0.9999999999999998,
+            "stay": 0,
+            "lateral": 0,
+            "backward": 0
+          },
+          "forwardTo": [
+            {
+              "to": -1,
+              "prob": 0.9999006301456277
+            },
+            {
+              "to": 8,
+              "prob": 0.00009936815101479781
+            },
+            {
+              "to": 11,
+              "prob": 1.7033573160149743e-9
+            }
+          ],
+          "lateralTo": [],
+          "backwardTo": []
+        }
+      ],
+      "costSum": 54058.333479679335,
+      "identityRel": 1.112006796063871e-11,
+      "moments": {
+        "cost": {
+          "exact": {
+            "mean": 54058.3334790782,
+            "variance": 1117778816.945959,
+            "sd": 33433.19932261881
+          },
+          "sampled": {
+            "mean": 53828.88834765643,
+            "p10": 21810.252978518605,
+            "p50": 45964.252978518605,
+            "p90": 95547.2529785186
+          }
+        },
+        "ops": {
+          "exact": {
+            "mean": 8906.601871598084,
+            "variance": 29901253.61279595,
+            "sd": 5468.20387447249
+          },
+          "sampled": {
+            "mean": 8822.682,
+            "p10": 3049,
+            "p50": 7778,
+            "p90": 15885
+          }
+        },
+        "runs": 4000,
+        "steps": 35278737,
+        "head": [
+          36792.33525390923,
+          42142.752978518605,
+          16073.752978518605,
+          40063.33525390923,
+          65278.752978518605,
+          25931.33525390923,
+          53062.252978518605,
+          53295.33525390923,
+          110159.7529785186,
+          110284.7529785186,
+          67262.83525390923,
+          40676.752978518605,
+          49629.83525390923,
+          55332.83525390923,
+          55626.83525390923,
+          43471.752978518605,
+          49780.752978518605,
+          40267.252978518605,
+          14054.252978518605,
+          126029.2529785186
+        ]
+      },
+      "rolloutMeanRel": 0.004244398904945406,
+      "rolloutOpsMeanRel": 0.009422209817831038,
+      "firstSteps": [
+        {
+          "label": "点金石",
+          "v": 54058.3334790782,
+          "forwardProb": 0.020482878614470495
+        },
+        {
+          "label": "分裂石",
+          "v": 19766.30079663489,
+          "forwardProb": 0
+        },
+        {
+          "label": "崇高石",
+          "v": 4941.152978515624,
+          "forwardProb": 0.003843197540353574
+        },
+        {
+          "label": "遗骨亵渎·古老",
+          "v": 2198.552978515625,
+          "forwardProb": 1
+        }
+      ],
+      "bill": [
+        {
+          "currency": "Chaos Orb",
+          "count": 8621.282163624785
+        },
+        {
+          "currency": "Omen of Dextral Erasure",
+          "count": 604.7103855073257
+        },
+        {
+          "currency": "Omen of Sinistral Erasure",
+          "count": 600.3620171583399
+        },
+        {
+          "currency": "Omen of Whittling",
+          "count": 377.2925657219025
+        },
+        {
+          "currency": "Orb of Annulment",
+          "count": 138.17720991462122
+        },
+        {
+          "currency": "Greater Exalted Orb",
+          "count": 137.83867411620037
+        },
+        {
+          "currency": "Omen of Sinistral Exaltation",
+          "count": 96.0518462116422
+        },
+        {
+          "currency": "Omen of Dextral Annulment",
+          "count": 81.1280903943318
+        },
+        {
+          "currency": "Ancient Jawbone",
+          "count": 78.56014837000997
+        },
+        {
+          "currency": "Omen of Dextral Necromancy",
+          "count": 78.00955911280067
+        },
+        {
+          "currency": "Omen of Dextral Exaltation",
+          "count": 44.098228363017846
+        },
+        {
+          "currency": "Omen of Sinistral Annulment",
+          "count": 6.559724616227764
+        },
+        {
+          "currency": "Hinekora's Lock",
+          "count": 3.996391764167967
+        },
+        {
+          "currency": "Exalted Orb",
+          "count": 2.3114004584596666
+        },
+        {
+          "currency": "Orb of Alchemy",
+          "count": 1
+        },
+        {
+          "currency": "Fracturing Orb",
+          "count": 0.9999990804435934
+        },
+        {
+          "currency": "Serle's Triumph",
+          "count": 0.9951307887533846
+        },
+        {
+          "currency": "Artificer's Orb",
+          "count": 0.9951307887533846
+        },
+        {
+          "currency": "Omen of Sinistral Necromancy",
+          "count": 0.5505892572092911
+        }
+      ]
+    }
+  ],
+  "totalCpuUserMs": 9365.699,
+  "totalCpuSysMs": 40.236,
+  "totalWallMs": 8708.936541000001,
+  "allCpuUserMs": 9571.93,
+  "memBaseBytes": 16430817,
+  "memPeakBytes": 96542063,
+  "memAfterBytes": 96542063,
+  "rssPeakBytes": 230686720,
+  "gcSample": false,
+  "samples": [
+    {
+      "line": "[cand done]",
+      "liveBytes": 84182400,
+      "rss": 218939392
+    },
+    {
+      "line": "[cand done]",
+      "liveBytes": 83840500,
+      "rss": 223805440
+    },
+    {
+      "line": "[cand done]",
+      "liveBytes": 96533199,
+      "rss": 230686720
+    }
+  ]
+}
