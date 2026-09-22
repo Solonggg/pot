@@ -1,0 +1,187 @@
+{
+ "ios.offline.cachedAt": {
+  "cn": "离线 · 显示 {time} 的缓存",
+  "tw": "離線 · 顯示 {time} 的緩存",
+  "en": "Offline · showing prices cached {time}"
+ },
+ "ios.offline.noCache": {
+  "cn": "当前离线，且没有缓存的行情。联网后下拉刷新。",
+  "tw": "目前離線，且沒有緩存的行情。連上網路後下拉刷新。",
+  "en": "You're offline and no prices are cached. Pull down to refresh once you're back online."
+ },
+ "ios.error.retry": {
+  "cn": "重试",
+  "tw": "重試",
+  "en": "Retry"
+ },
+ "ios.search.noMatch": {
+  "cn": "没有匹配的条目。",
+  "tw": "沒有匹配的條目。",
+  "en": "No matching entries."
+ },
+ "ios.search.noMatchHint": {
+  "cn": "换个关键词，或试试英文名",
+  "tw": "換個關鍵詞，或試試英文名",
+  "en": "Try a different keyword, or the English name"
+ },
+ "ios.search.clear": {
+  "cn": "清除搜索",
+  "tw": "清除搜尋",
+  "en": "Clear search"
+ },
+ "ios.prices.pullToSync": {
+  "cn": "下拉同步物价",
+  "tw": "下拉同步物價",
+  "en": "Pull down to sync prices"
+ },
+ "ios.prices.syncProgress": {
+  "cn": "同步中 {done}/{total}",
+  "tw": "同步中 {done}/{total}",
+  "en": "Syncing {done}/{total}"
+ },
+ "ios.prices.current": {
+  "cn": "现价",
+  "tw": "現價",
+  "en": "Price"
+ },
+ "ios.prices.emptyHint": {
+  "cn": "切换其他分类试试",
+  "tw": "切換其他分類試試",
+  "en": "Try another category"
+ },
+ "ios.mods.filter": {
+  "cn": "筛选",
+  "tw": "篩選",
+  "en": "Filter"
+ },
+ "ios.mods.ilvlRange": {
+  "cn": "物品等级 {min}~{max}",
+  "tw": "物品等級 {min}~{max}",
+  "en": "Item level {min}~{max}"
+ },
+ "ios.mods.clearFilter": {
+  "cn": "清除",
+  "tw": "清除",
+  "en": "Clear"
+ },
+ "ios.mods.count": {
+  "cn": "{n} 条",
+  "tw": "{n} 條",
+  "en": "{n} modifiers"
+ },
+ "ios.mods.expandPanel": {
+  "cn": "展开基底面板",
+  "tw": "展開基底面板",
+  "en": "Expand base panel"
+ },
+ "ios.mods.collapsePanel": {
+  "cn": "收起基底面板",
+  "tw": "收起基底面板",
+  "en": "Collapse base panel"
+ },
+ "ios.items.detail": {
+  "cn": "详情",
+  "tw": "詳情",
+  "en": "Details"
+ },
+ "ios.items.reqLevel": {
+  "cn": "需求等级 {n}",
+  "tw": "需求等級 {n}",
+  "en": "Requires Level {n}"
+ },
+ "ios.settings.displayLang": {
+  "cn": "显示语言",
+  "tw": "顯示語言",
+  "en": "Language"
+ },
+ "ios.settings.section.display": {
+  "cn": "显示",
+  "tw": "顯示",
+  "en": "Display"
+ },
+ "ios.settings.section.league": {
+  "cn": "联盟",
+  "tw": "聯盟",
+  "en": "League"
+ },
+ "ios.settings.section.prices": {
+  "cn": "物价同步",
+  "tw": "物價同步",
+  "en": "Price Sync"
+ },
+ "ios.settings.section.data": {
+  "cn": "数据版本",
+  "tw": "資料版本",
+  "en": "Data Version"
+ },
+ "ios.settings.section.about": {
+  "cn": "关于",
+  "tw": "關於",
+  "en": "About"
+ },
+ "ios.settings.leagueHint": {
+  "cn": "更换联盟后会重新同步物价。",
+  "tw": "更換聯盟後會重新同步物價。",
+  "en": "Changing the league re-syncs prices."
+ },
+ "ios.settings.leagueCurrent": {
+  "cn": "当前赛季",
+  "tw": "當前賽季",
+  "en": "Current league"
+ },
+ "ios.settings.leagueListStale": {
+  "cn": "联盟列表没能更新，显示的是内置数据。",
+  "tw": "聯盟列表沒能更新，顯示的是內建資料。",
+  "en": "Couldn't update the league list; showing built-in data."
+ },
+ "ios.settings.autoSyncHint": {
+  "cn": "打开 App 时，如果离上次同步已超过设定的小时数，会自动同步一次；关掉后只能手动同步。",
+  "tw": "打開 App 時，如果離上次同步已超過設定的小時數，會自動同步一次；關掉後只能手動同步。",
+  "en": "When you open the app and the last sync is older than the set interval, prices sync once automatically. When off, sync manually only."
+ },
+ "ios.settings.syncInterval": {
+  "cn": "同步频率",
+  "tw": "同步頻率",
+  "en": "Sync interval"
+ },
+ "ios.settings.hours": {
+  "cn": "{n} 小时",
+  "tw": "{n} 小時",
+  "en": "{n}h"
+ },
+ "ios.settings.data.modifier": {
+  "cn": "词缀数据",
+  "tw": "詞綴資料",
+  "en": "Modifier data"
+ },
+ "ios.settings.data.craft": {
+  "cn": "做装数据",
+  "tw": "做裝資料",
+  "en": "Crafting data"
+ },
+ "ios.settings.data.schema": {
+  "cn": "数据库结构",
+  "tw": "資料庫結構",
+  "en": "Database schema"
+ },
+ "ios.settings.data.builtAt": {
+  "cn": "{date} 构建",
+  "tw": "{date} 構建",
+  "en": "Built {date}"
+ },
+ "ios.stepper.decrease": {
+  "cn": "减少",
+  "tw": "減少",
+  "en": "Decrease"
+ },
+ "ios.stepper.increase": {
+  "cn": "增加",
+  "tw": "增加",
+  "en": "Increase"
+ },
+ "ios.db.unavailable": {
+  "cn": "数据库不可用，请重新安装应用。",
+  "tw": "資料庫無法使用，請重新安裝應用。",
+  "en": "Database unavailable. Please reinstall the app."
+ }
+}

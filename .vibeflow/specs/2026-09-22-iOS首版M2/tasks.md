@@ -13,24 +13,24 @@
 ## 第 1 批（并行：T1、T2、T3）
 
 ## T1 工程骨架、资源接入、界面层搬入
-- status: todo
+- status: doing
 - depends:
 - evidence:
 - next: 新建 `ios/`：按 design 第 2、3 节写 `project.yml`（target Pot + PotTests，Resources 用文件夹引用，`../shared/fixtures` 进测试包）、`.gitignore`（`build/`、`*.xcodeproj`）；从 `scratchpad/ios-prototype/Sources/` 搬入 `Theme.swift`、`Tooltip.swift`→`UI/TooltipView.swift`、`App.swift`→`PotApp.swift`（标签栏、四屏常驻、弹层容器、字体注册），四个 `Screens/*.swift` 先放只显示标题的占位视图；写 `Data/Models.swift`（design 4.2 全部结构 + `Lang` + `pick`）、`Data/Strings.swift`（`t(key, vars)`、`interpolate`，读 `Resources/strings.json`）、`Logic/Normalize.swift`（P17，照 `desktop/src/shared/modifier/normalize.ts` 逐行翻译）、`AppStore.swift`（只有 lang/league/sheet/t，不接数据层）；`Assets.xcassets/AppIcon` 从 `shared/assets/brand/pot-app-icon.png` 出 1024 单尺寸；`Tests/FixtureLoader.swift`、`Tests/SmokeTests.swift`（包内 game.db、ui/manifest.json、fonts 目录存在，item-icons ≥ 1000；测试框架按 decisions 问 1 的结论，未拍板前按推荐用 Swift Testing）；`scripts/run.sh`、`shot.sh`、`test.sh` 从原型改名搬入；`xcodegen generate && xcodebuild build` 与 `scripts/test.sh` 通过后把日志存 `evidence/T1-build.log`
 - 范围: `ios/` 全部（除 `ios/Resources/strings.json`、`ios/Resources/strings.extra.json`）；不碰 `desktop/`、`shared/`
 
 ## T2 桌面侧比对样例导出用例与样例文件
-- status: todo
+- status: doing
 - depends:
 - evidence:
 - next: 新建 `desktop/test/ios-fixtures/`，按 design 第 7、8 节写 9 个 `*.export.test.ts`（normalize / strings / prices-logic / price-name / prices-api / craft / items / gamedb，`describe.runIf(process.env.POT_EXPORT_IOS_FIXTURES === '1')`），用例里 import 桌面 TS 原实现（`@shared/...`、`@main/...`、`@/...` 别名见 `desktop/vitest.config.ts`），game.db 用 `test/helpers/game-data.ts` 已有方式打开，poe2scout 输入用 `shared/fixtures/poe2scout/*.json`；P3 的暗金 accessory/armour 页在 `POT_REAL_NET=1` 时联网拉一次存为 `shared/fixtures/poe2scout/unique-accessory.json`、`unique-armour.json`；输出写 `shared/fixtures/ios/<组>.json`（`{cases:[{name,input,output}]}`），在 craft 导出里断言全部块 `modTemplate` 非空；跑 `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures` 生成全部样例并入库，再跑一次确认无 diff，`npm test` 仍全绿，日志存 `evidence/T2-export.log`
 - 范围: `desktop/test/ios-fixtures/`（新目录）、`shared/fixtures/ios/`（新目录）、`shared/fixtures/poe2scout/unique-accessory.json`、`unique-armour.json`；不改桌面任何现有源码和测试
 
 ## T3 三语文案导出脚本与手机独有文案
-- status: todo
+- status: done
 - depends:
-- evidence:
-- next: 写 `desktop/pipeline/export-ios-strings.mjs`（design 第 9 节：白名单前缀抽取三语 locales，合并 `ios/Resources/strings.extra.json`，校验 tw/en 不缺 key、extra 三语齐全，输出键排序的 `ios/Resources/strings.json`），`desktop/package.json` 加 `"export:ios-strings": "node pipeline/export-ios-strings.mjs"`；写 `ios/Resources/strings.extra.json`，key 与三语值按调研稿 §5.2 清单（`ios.offline.cachedAt`、`ios.offline.noCache`、`ios.error.retry`、`ios.search.noMatch`、`ios.prices.pullToSync`、`ios.prices.syncProgress`、`ios.mods.filter`、`ios.mods.ilvlRange`、`ios.mods.clearFilter`、`ios.items.detail`、`ios.settings.section.*` 五个、`ios.settings.leagueHint`、`ios.settings.leagueCurrent`、`ios.settings.leagueListStale`、`ios.settings.autoSyncHint`、`ios.settings.data.modifier/craft/schema/builtAt`、`ios.db.unavailable`）；跑 `npm run export:ios-strings` 生成并入库，再跑一次无 diff，日志存 `evidence/T3-strings.log`
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T3-strings.log（三语各 194 条，原型用到的 key 缺 0，两次生成 sha256 一致，缺文案报错退出已验证）
+- next: 无（第 3 批接线时用 `ios.*` 新增 key，对照表见日志第 4 节）
 - 范围: `desktop/pipeline/export-ios-strings.mjs`、`desktop/package.json`（只加一行 script）、`ios/Resources/strings.json`、`ios/Resources/strings.extra.json`
 
 ## 第 2 批（并行：T4、T5、T6、T7、T8，都只依赖第 1 批）
