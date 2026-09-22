@@ -1,5 +1,5 @@
 /**
- * 全枚举状态图 MDP —— 阶段②(后半):随机通货转移(方法论 §6 / §7A)。
+ * 通货单步规则 —— 随机通货转移(方法论 §6 / §7A)。
  * 薄壳分发:各随机通货的转移分布搬入 behaviors/*(池聚合/加删词/填充分层等共性在 behaviors/shared.ts);
  * 本文件保留 MdpContext/Transition/PoolAgg 类型、填充分层阈值 lowThreshold 与 applyAction 分发入口。
  *
@@ -20,14 +20,14 @@ export interface MdpContext {
   itemLevel: number
   /** 同化预兆可用(需有锚点词,§5.2) */
   homogenisingOk?: boolean
-  /** 填充分层阈值 = 全部目标的最低需求 ilvl(§7A;solve 预计算) */
+  /** 填充分层阈值 = 全部目标的最低需求 ilvl(§7A;调用方预计算) */
   lowThr?: number
   /** 池聚合缓存(数字键=命中组合×侧×minFloor×同化;BFS 每状态×每动作重复扫池是热点,聚合只依赖这四元) */
   aggCache?: Map<number, PoolAgg>
   /**
    * 原始分布缓存(数字键=动作除 lock 外的全部维度)。lock(预知)变体的原始分布与非 lock 完全相同
    * (foldLock 只做后处理),缓存省一半 exalt/chaos/fracture 转移计算。
-   * 仅在单个状态生命周期内有效——调用方(solve BFS)每换状态必须重建!
+   * 仅在单个状态生命周期内有效——调用方每换状态必须重建!
    */
   rawCache?: Map<number, Transition[]>
   /**

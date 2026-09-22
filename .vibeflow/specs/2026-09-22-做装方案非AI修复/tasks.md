@@ -46,3 +46,9 @@
 - depends:
 - evidence: desktop/vitest.config.ts exclude 两个文件；`npx vitest list` 中二者出现 0 次，剩余 976 项
 - next: 无
+
+## T8 下线并删除 MDP（保留词缀池、可行性检查、通货单步规则）
+- status: done
+- depends: T7
+- evidence: .vibeflow/specs/2026-09-22-做装方案非AI修复/evidence/T8-tests.log（typecheck 通过；142 文件 928 用例通过）；evidence/T8-shot-craftsim-after.png（做装页右侧只剩"已选目标"）
+- next: 无。删除范围：mdp/solve|plan|explain|candidates|simulate、mdp.worker、做装页计算按钮/方案卡/过程详解/禁用通货面板/物价加载/自动截图求解、34 个文案键、57 个样式类、10 个求解测试文件；架构文档改写为规则层，CLAUDE.md 高风险项改为资源约束

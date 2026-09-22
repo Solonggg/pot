@@ -14,7 +14,6 @@ import type {
   CraftData,
   CraftClass,
   CraftMod,
-  EssenceMod,
   SocketMod,
   CraftWeights,
   CraftExclusions,
@@ -26,7 +25,7 @@ import type {
 } from '@shared/gamedb/types'
 
 
-export type { CraftClass, CraftMod, EssenceMod, SocketMod }
+export type { CraftClass, CraftMod, SocketMod }
 
 /** 左栏类别分组（武器 / 副手 / 护甲 / 饰品…）；顺序即展示顺序。由 craft_class 表派生 */
 export let CRAFT_GROUPS: { group: string; codes: string[] }[] = []
@@ -396,16 +395,6 @@ export function currencyMeta(en: string): CurrencyMeta {
   const image = curImages[en] ?? curImageByBase.get(currencyBaseName(en))
   const effect = curEffects[en] ?? curEffectByBase.get(currencyBaseName(en))
   return { image, effect }
-}
-
-/**
- * 某基底下某精髓保证的具体词缀（tip 显示用）：按基底 code 取 essence 数组，精确匹配 essenceName。
- * 同名前后缀（如 Essence of the Abyss 前后缀各一条）全部返回；非精髓/无匹配返回空数组。
- */
-export function essenceModsFor(classCode: string, essenceNameEn: string): EssenceMod[] {
-  const cls = craftClassByCode.get(classCode)
-  if (!cls) return []
-  return cls.essence.filter((e) => e.essenceName === essenceNameEn)
 }
 
 // ---- 基底类别 → 做装标签（供 solver 终调按基底选磨刀石/护甲片/催化剂） ----

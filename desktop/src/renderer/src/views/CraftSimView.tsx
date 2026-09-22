@@ -1,75 +1,23 @@
 /**
  * 模拟做装：左侧按基底/类别列出可选词缀（点击词条切换目标，默认 T1，可标记底材词缀）；
  * 词缀身份名统一用 groupTitle（组内首条三语文本 modTemplate 归一为 #，与词缀库一致；无 statId 复合词缀不再暴露具体数值区间）；
- * 右侧「自动做装方案」基于真实词缀权重的精确概率求解（happy-path 状态搜索，参考 pyoe2-craftpath）。
+ * 右侧列出已选目标，并检查组合是否可做（同族互斥、同侧数量上限、物等门槛）。
  * 护甲类基底按 力量/敏捷/智慧 属性类别筛选词缀池（避免护甲基底误出闪避/能量护盾）。
  * author: wangjie
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
-  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, essenceModsFor, modText,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftClass, type CraftMod, type EssenceMod
+  craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, modText,
+  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftClass, type CraftMod
 } from '../modifier/craft'
 import { tagLabel, TAG_LABELS } from '../modifier/labels'
 import { currencyIconSrc } from '../lib/icon'
 import type { DisplayLang } from '../modifier/match'
 import {
-  analyzeTargets, craftFeasibility, mdpCostItems,
-  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type MdpAction, type MdpExplain, type MdpPlan, type SolEssence, type SolMod, type SolSocket, type StructuredEffect, type TargetAffixSpec
+  analyzeTargets, craftFeasibility,
+  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
 } from '@shared/craft-solver'
-import { formatPrice } from '@shared/prices'
-import { useAppStore } from '../store'
 import { t } from '../i18n'
-
-/**
- * 可禁用的通货/预兆（英文名为准，与 mdpCostItems 产出一致；显示中文名走 currencyName）。
- * 默认全启用；勾选即从求解动作图中剔除命中该通货的全部动作。清单静态定义、覆盖主要可禁项。
- */
-const DISABLE_OPTIONS: string[] = [
-  "Hinekora's Lock",
-  'Omen of Sinistral Exaltation', 'Omen of Dextral Exaltation',
-  'Omen of Greater Exaltation', 'Omen of Homogenising Exaltation',
-  'Omen of Sinistral Erasure', 'Omen of Dextral Erasure', 'Omen of Whittling',
-  'Omen of Sinistral Annulment', 'Omen of Dextral Annulment', 'Omen of Greater Annulment',
-  'Omen of Sinistral Coronation', 'Omen of Dextral Coronation', 'Omen of Homogenising Coronation',
-  'Omen of Sinistral Alchemy', 'Omen of Dextral Alchemy',
-  'Omen of Sinistral Necromancy', 'Omen of Dextral Necromancy',
-  'Omen of Abyssal Echoes',
-  'Greater Exalted Orb', 'Perfect Exalted Orb',
-  'Greater Chaos Orb', 'Perfect Chaos Orb',
-  'Fracturing Orb', "Serle's Triumph", "Astrid's Creativity",
-]
-const DISABLE_KEY = 'craftsim.disabled'
-
-// 结构化效果 → 一行小字(删/加/占槽);文案在视图层拼、遵守金色纪律(仅取文字系颜色)。
-// 具体条目与数值由物品类型词缀池在求解期决定,这里只表述池过滤器语义。
-const EFX_SIDE: Record<DisplayLang, Record<string, string>> = {
-  cn: { prefix: '前缀', suffix: '后缀', random: '随机', both: '双侧', whittle: '最低档' },
-  tw: { prefix: '前綴', suffix: '後綴', random: '隨機', both: '雙側', whittle: '最低檔' },
-  en: { prefix: 'prefix', suffix: 'suffix', random: 'random', both: 'both', whittle: 'lowest' },
-}
-const EFX_SLOT: Record<DisplayLang, Record<string, string>> = {
-  cn: { crafted: '占工艺槽', desecrated: '占亵渎槽', fracture: '裂界锁定', socket: '镶嵌', capSuffix: '后缀上限+1', capCrafted: '工艺上限+1' },
-  tw: { crafted: '占工藝槽', desecrated: '占褻瀆槽', fracture: '裂界鎖定', socket: '鑲嵌', capSuffix: '後綴上限+1', capCrafted: '工藝上限+1' },
-  en: { crafted: 'crafted slot', desecrated: 'desecrated slot', fracture: 'fractured', socket: 'socket', capSuffix: '+1 suffix cap', capCrafted: '+1 crafted cap' },
-}
-function effectText(eff: StructuredEffect | undefined, lang: DisplayLang): string {
-  if (!eff) return ''
-  const side = EFX_SIDE[lang]
-  const parts: string[] = []
-  if (eff.setRarity) parts.push(lang === 'en' ? `to ${eff.setRarity}` : `转为${eff.setRarity === 'magic' ? (lang === 'tw' ? '魔法' : '魔法') : '稀有'}`)
-  if (eff.removed) parts.push(lang === 'en' ? `remove ${eff.removed.count} ${side[eff.removed.side]}` : `删${eff.removed.count}条${side[eff.removed.side]}词`)
-  if (eff.added) {
-    const q: string[] = []
-    if (eff.added.minFloor) q.push(lang === 'en' ? `ilvl≥${eff.added.minFloor}` : `≥ilvl${eff.added.minFloor}池`)
-    if (eff.added.homogenising) q.push(lang === 'en' ? 'same-tag' : '同tag')
-    if (eff.added.guaranteedTargetId) q.push(lang === 'en' ? 'guaranteed' : '保证命中')
-    const tail = q.length ? `(${q.join('/')})` : ''
-    parts.push((lang === 'en' ? `add ${eff.added.count} ${side[eff.added.side]}` : `加${eff.added.count}条${side[eff.added.side]}词`) + tail)
-  }
-  if (eff.slots?.length) for (const sl of eff.slots) parts.push(EFX_SLOT[lang][sl] ?? sl)
-  return parts.join(' · ')
-}
 
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
 function reTierMods(mods: CraftMod[]): CraftMod[] {
@@ -167,217 +115,14 @@ function HintTip({ tip, children }: { tip: string; children: React.ReactNode }):
   )
 }
 
-/** 精髓保证词缀文本：当前语言 textCn/textTw 回退 textEn */
-const essenceModText = (m: EssenceMod, lang: DisplayLang): string =>
-  (lang === 'tw' ? m.textTw : lang === 'cn' ? m.textCn : null) ?? m.textEn
-
-/**
- * 通货 chip：图标 + 当前语言通货名（×n 可选）；hover（图标或名字）弹仿游戏内 tooltip。
- * tip 结构：头部名称条（通货金居中）→ 分隔线 → 通用表述（currency_effect 当前语言，灰白居中）
- * → 精髓命中时逐条追加「前缀/后缀 + 该基底保证词缀文本」（魔法蓝，textCn/textTw 回退 textEn）。
- * 无表述且非精髓时 tip 仅名称头部。图标精确匹配 currencyMeta，缺失优雅降级（不显示图标）。
- */
-export function CurrencyChip({ en, count, lang, noTip, classCode }: { en: string; count?: number; lang: DisplayLang; noTip?: boolean; classCode?: string }): JSX.Element {
-  const meta = currencyMeta(en)
-  const name = currencyName(en, lang)
-  const src = currencyIconSrc(meta.image)
-  const eff = meta.effect
-  const effText = eff ? (lang === 'tw' ? eff.tw : lang === 'cn' ? eff.cn : eff.en) ?? eff.en : null
-  // 精髓命中：按当前基底与通货名（=精髓名）取具体保证词缀（同名前后缀两条都列）
-  const essMods = classCode ? essenceModsFor(classCode, en) : []
-  const showCount = count != null && count > 1.05
+/** 通货 chip：图标 + 当前语言通货名；图标精确匹配 currencyMeta，缺失时只显示名字 */
+export function CurrencyChip({ en, lang }: { en: string; lang: DisplayLang }): JSX.Element {
+  const src = currencyIconSrc(currencyMeta(en).image)
   return (
-    <span className={`cs2-cur-chip${noTip ? ' no-tip' : ''}`}>
+    <span className="cs2-cur-chip no-tip">
       {src && <img className="cs2-cur-chip-icon" src={src} alt="" loading="lazy" />}
-      <span className="cs2-cur-chip-name">{name}</span>
-      {showCount && <span className="cs2-cur-chip-x">×{count!.toFixed(1)}</span>}
-      {!noTip && (
-        <span className="cs2-tip cs2-cur-chip-tip">
-          <span className="cs2-tip-head">{name}</span>
-          {(effText || essMods.length > 0) && <span className="cs2-tip-sep" />}
-          {effText && <span className="cs2-tip-effect">{effText}</span>}
-          {essMods.map((m, i) => (
-            <span key={i} className="cs2-tip-essmod">
-              <b>{t(m.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</b>
-              <span>{essenceModText(m, lang)}</span>
-            </span>
-          ))}
-        </span>
-      )}
+      <span className="cs2-cur-chip-name">{currencyName(en, lang)}</span>
     </span>
-  )
-}
-
-/** 阶段候选词缀组（P1 展开清单）：share=真实权重占比,tiers=当前物等可出的 T 阶 */
-interface RailPoolGroup { key: string; label: string; gen: Gen; share: number; tiers: number[] }
-interface RailPool { guaranteed: string | null; groups: RailPoolGroup[] }
-
-/**
- * 过程详解单轨图（方案可视化 P0）：按最优策略聚合的阶段卡沿竖直金色主轨排列。
- * 数据是 worker 回传的 MdpExplain（阶段=同类动作循环,含全部概率质量,不再只画最幸运主线）。
- * 结果分布四色恒定语义：绿=推进 / 灰=原地循环(自环+同阶段侧移) / 金=转入其他同层阶段 / 红=回退；
- * 回退用左侧红色虚线车道画回目标阶段（SVG overlay,行位置 useLayoutEffect 量取）。
- * 点阶段卡展开：效果小字（池过滤语义）+ 进入该阶段时各目标已命中概率 + 候选词缀清单（P1,
- * candidatesFor 由父组件按 effect 池过滤器现算）；hover 回退徽标联动高亮左侧车道与目标阶段卡（P1）。
- * author: wangjie
- */
-export function CraftExplainRail({ explain, targets, lang, priced, divine, classCode, candidatesFor }: {
-  explain: MdpExplain
-  targets: TargetAffixSpec[]
-  lang: DisplayLang
-  priced: boolean
-  divine: number
-  classCode: string
-  candidatesFor: (eff: StructuredEffect) => RailPool
-}): JSX.Element {
-  // autosim 截图驱动时默认展开首阶段,让候选清单/命中率入镜
-  const [open, setOpen] = useState<Set<number>>(() => (new URLSearchParams(window.location.search).get('autosim') === '1' ? new Set([0]) : new Set()))
-  // hover 回退徽标 → 高亮对应车道与目标阶段卡;键 = `${源阶段}>${目标阶段}`
-  const [backHl, setBackHl] = useState<string | null>(null)
-  const wrapRef = useRef<HTMLDivElement | null>(null)
-  const [geom, setGeom] = useState<{ ys: number[]; goalY: number; h: number } | null>(null)
-  // 行锚点量取：阶段卡圆点锚在卡头（offsetTop+15），完成卡锚在垂直中心；展开/语言变化后重量
-  useLayoutEffect(() => {
-    const el = wrapRef.current
-    if (!el) return
-    const cards = Array.from(el.querySelectorAll<HTMLElement>('[data-rail-card]'))
-    const goal = el.querySelector<HTMLElement>('[data-rail-goal]')
-    setGeom({
-      ys: cards.map((c) => c.offsetTop + 15),
-      goalY: goal ? goal.offsetTop + goal.offsetHeight / 2 : 0,
-      h: el.scrollHeight,
-    })
-  }, [explain, open, lang])
-  const pct = (p: number): string => (p >= 0.995 ? '100%' : p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`)
-  const fmtN = (v: number): string => (v >= 9.95 ? String(Math.round(v)) : v.toFixed(1))
-  const fmtCost = (v: number): string => (priced ? formatPrice(v, divine) : t('craftsim.expectedOps', lang, { n: fmtN(v) }))
-  const stageName = (i: number): string => (i < 0 ? t('craftsim.rail.toGoal', lang) : t('craftsim.rail.stageN', lang, { n: i + 1 }))
-  const toggle = (i: number): void => setOpen((s) => { const n = new Set(s); n.has(i) ? n.delete(i) : n.add(i); return n })
-  const SHOW_P = 0.005 // 分支展示阈值：<0.5% 的链接不上卡（分布条仍含全部质量）
-  return (
-    <div className="cs2-rail" ref={wrapRef} data-testid="explain-rail">
-      {geom && (
-        <svg className="cs2-rail-overlay" width={34} height={geom.h} aria-hidden="true">
-          <defs>
-            <marker id="cs2-rail-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-              <path d="M0,0L10,5L0,10z" fill="var(--danger)" />
-            </marker>
-          </defs>
-          {geom.ys.length > 0 && <line x1={24} y1={geom.ys[0]} x2={24} y2={geom.goalY} stroke="var(--gold-line)" strokeWidth={2} />}
-          {explain.stages.map((st, i) =>
-            st.backwardTo.filter((l) => l.to >= 0 && l.prob >= SHOW_P).map((l, k) => {
-              const x = 10 - k * 6
-              const y1 = geom.ys[i]
-              const y2 = geom.ys[l.to]
-              const key = `${i}>${l.to}`
-              return (
-                <path key={key} d={`M 24 ${y1} H ${x + 4} Q ${x} ${y1} ${x} ${y1 - 8} V ${y2 + 8} Q ${x} ${y2} ${x + 4} ${y2} H 19`}
-                  fill="none" stroke="var(--danger)" strokeWidth={backHl === key ? 2.4 : 1.4} strokeDasharray="5 4"
-                  opacity={backHl && backHl !== key ? 0.3 : 1} markerEnd="url(#cs2-rail-arrow)" />
-              )
-            })
-          )}
-          {geom.ys.map((y, i) => <circle key={i} cx={24} cy={y} r={4} fill="var(--surface)" stroke="var(--gold)" strokeWidth={2} />)}
-          <circle cx={24} cy={geom.goalY} r={5} fill="var(--success)" stroke="var(--craft-des-line)" strokeWidth={2} />
-        </svg>
-      )}
-      {explain.stages.map((st, i) => {
-        const efx = effectText(st.effect, lang)
-        const hlTarget = backHl != null && backHl.endsWith(`>${i}`)
-        return (
-          <div key={i} className={`cs2-rail-card${hlTarget ? ' back-hl' : ''}`} data-rail-card role="button" aria-expanded={open.has(i)} onClick={() => toggle(i)}>
-            <div className="cs2-rail-head">
-              <span className="cs2-rail-stage-n">{t('craftsim.rail.stageN', lang, { n: i + 1 })}</span>
-              {st.gen && <i className={`cs2-step-side ${st.gen}`}>{t(st.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
-              <span className="cs2-rail-chips">
-                {st.costItems.map((it, k) => (
-                  <span key={k} className="cs2-cur-chips-item">
-                    {k > 0 && <span className="cs2-cur-plus">+</span>}
-                    <CurrencyChip en={it.currency} count={it.count} lang={lang} classCode={classCode} />
-                  </span>
-                ))}
-              </span>
-              <span className="cs2-rail-uses">{t('craftsim.rail.uses', lang, { n: fmtN(st.uses) })}</span>
-              <span className="cs2-rail-cost">{fmtCost(st.cost)}</span>
-            </div>
-            <div className="cs2-rail-bar" aria-hidden="true">
-              {st.outcome.forward > 0 && <i className="fwd" style={{ width: `${st.outcome.forward * 100}%` }} />}
-              {st.outcome.stay > 0 && <i className="stay" style={{ width: `${st.outcome.stay * 100}%` }} />}
-              {st.outcome.lateral > 0 && <i className="lat" style={{ width: `${st.outcome.lateral * 100}%` }} />}
-              {st.outcome.backward > 0 && <i className="back" style={{ width: `${st.outcome.backward * 100}%` }} />}
-            </div>
-            <div className="cs2-rail-out">
-              {st.forwardTo.filter((l) => l.prob >= SHOW_P).slice(0, 3).map((l) => (
-                <span key={`f${l.to}`} className="fwd">{pct(l.prob)} {t('craftsim.rail.forward', lang)}→{stageName(l.to)}</span>
-              ))}
-              {st.outcome.stay >= SHOW_P && <span className="stay">↻ {pct(st.outcome.stay)} {t('craftsim.rail.stay', lang)}</span>}
-              {st.lateralTo.filter((l) => l.prob >= SHOW_P).slice(0, 3).map((l) => (
-                <span key={`l${l.to}`} className="lat">{pct(l.prob)} {t('craftsim.rail.lateral', lang)}{stageName(l.to)}</span>
-              ))}
-              {st.backwardTo.filter((l) => l.prob >= SHOW_P).slice(0, 3).map((l) => (
-                <span key={`b${l.to}`} className="back" onMouseEnter={() => l.to >= 0 && setBackHl(`${i}>${l.to}`)} onMouseLeave={() => setBackHl(null)}>
-                  {pct(l.prob)} {t('craftsim.rail.backward', lang)}{stageName(l.to)}
-                </span>
-              ))}
-            </div>
-            {open.has(i) && (
-              <div className="cs2-rail-detail">
-                {efx && <div className="cs2-rail-effect">{efx}</div>}
-                <div className="cs2-rail-hitlabel">{t('craftsim.rail.hitRates', lang)}</div>
-                <div className="cs2-rail-hits">
-                  {targets.map((tg, k) => {
-                    const r = st.targetHitRates[k] ?? 0
-                    return <span key={tg.targetId} className={`cs2-rail-hit${r >= 0.5 ? ' on' : ''}`}>{tg.label} {pct(r)}</span>
-                  })}
-                </div>
-                {(() => {
-                  const pool = candidatesFor(st.effect)
-                  if (!pool.guaranteed && pool.groups.length === 0) return null
-                  const share = (v: number): string => (v >= 0.095 ? `${Math.round(v * 100)}%` : v >= 0.001 ? `${(v * 100).toFixed(1)}%` : '<0.1%')
-                  return (
-                    <>
-                      <div className="cs2-rail-hitlabel">
-                        {t('craftsim.rail.pool', lang)}
-                        {st.effect.added?.homogenising ? ` · ${t('craftsim.rail.homog', lang)}` : ''}
-                      </div>
-                      {pool.guaranteed ? (
-                        <div className="cs2-rail-pool" data-testid="rail-pool">
-                          <div className="cs2-rail-pool-row guaranteed">
-                            <span className="cs2-rail-pool-name">{pool.guaranteed}</span>
-                            <span className="cs2-rail-pool-share">{t('craftsim.rail.guaranteed', lang)}</span>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="cs2-rail-pool" data-testid="rail-pool">
-                          {pool.groups.slice(0, 12).map((g) => (
-                            <div key={g.key} className={`cs2-rail-pool-row ${g.gen}`}>
-                              <span className="cs2-rail-pool-name">{g.label}</span>
-                              <span className="cs2-rail-pool-tiers">T{g.tiers[0]}{g.tiers.length > 1 ? `–T${g.tiers[g.tiers.length - 1]}` : ''}</span>
-                              <span className="cs2-rail-pool-share">{share(g.share)}</span>
-                            </div>
-                          ))}
-                          {pool.groups.length > 12 && <div className="cs2-rail-pool-more">{t('craftsim.rail.poolMore', lang, { n: pool.groups.length - 12 })}</div>}
-                        </div>
-                      )}
-                    </>
-                  )
-                })()}
-              </div>
-            )}
-          </div>
-        )
-      })}
-      <div className="cs2-rail-goal" data-rail-goal>
-        <span className="cs2-rail-goal-title">{t('craftsim.rail.goal', lang)}</span>
-        <span className="cs2-rail-bill">
-          {t('craftsim.rail.bill', lang)}
-          {explain.bill.slice(0, 8).map((it) => (
-            <CurrencyChip key={it.currency} en={it.currency} count={it.count} lang={lang} classCode={classCode} />
-          ))}
-        </span>
-      </div>
-      <div className="cs2-rail-legend">{t('craftsim.rail.legend', lang)}</div>
-    </div>
   )
 }
 
@@ -511,142 +256,6 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const analysis = useMemo(() => (targets.length ? analyzeTargets(startState, targets) : null), [startState, targets])
   const satisfiedIds = new Set(analysis?.satisfied.map((s) => s.targetId))
 
-  // 禁用通货/预兆:默认全启用,选择持久化 localStorage;勾选变化即失效在途方案并透传 worker
-  const [disabled, setDisabled] = useState<Set<string>>(() => {
-    try { const raw = localStorage.getItem(DISABLE_KEY); return new Set(raw ? (JSON.parse(raw) as string[]) : []) } catch { return new Set() }
-  })
-  const [disableOpen, setDisableOpen] = useState(false)
-  useEffect(() => { try { localStorage.setItem(DISABLE_KEY, JSON.stringify([...disabled])) } catch { /* localStorage 不可用时忽略 */ } }, [disabled])
-  const toggleDisabled = (en: string): void => setDisabled((s) => { const n = new Set(s); n.has(en) ? n.delete(en) : n.add(en); return n })
-
-  // 实时物价(崇高石计):模块内 useRef 缓存,4h 同步间隔内数据不变,不每次求解重复全量拉取
-  const league = useAppStore((s) => s.league)
-  const pricesRef = useRef<{ map: Record<string, number>; divine: number } | null>(null)
-  const loadPrices = async (): Promise<{ map: Record<string, number>; divine: number } | null> => {
-    if (pricesRef.current) return pricesRef.current
-    try {
-      const meta = await window.pot.prices.meta()
-      const lg = meta.leagues.find((l) => l.value === league) ?? meta.leagues.find((l) => l.isCurrent) ?? meta.leagues[0]
-      if (!lg) return null
-      const results = await Promise.allSettled(meta.currency.map((c) => window.pot.prices.list(lg.value, 'currency', c.apiId)))
-      const map: Record<string, number> = {}
-      for (const r of results) if (r.status === 'fulfilled') for (const e of r.value.entries) if (e.name && e.currentPrice > 0) map[e.name] = e.currentPrice
-      if (!Object.keys(map).length) return null
-      pricesRef.current = { map, divine: lg.divinePrice }
-      return pricesRef.current
-    } catch { return null }
-  }
-
-  // 全枚举状态图 MDP(craft-mdp):按钮手动触发,求解跑在 Web Worker(复杂方案状态爆炸时不冻结主线程,可取消)
-  // priced=有实时物价(expectedTotal 为崇高石期望成本);无价则单位成本(期望操作次数)。missing=缺价通货
-  const [mdp, setMdp] = useState<{ tops: MdpPlan[]; priced: boolean; divine: number; missing: string[]; explain: MdpExplain | null } | 'unsolvable' | null>(null)
-  const [computing, setComputing] = useState(false)
-  const mdpWorker = useRef<Worker | null>(null)
-  // 求解代 token + 重入 ref：取消/失效自增 token，在途调用（含 loadPrices 等待期，此时 worker 尚未创建、
-  // terminate 打不断）落地前校验；computingRef 防同帧双击读到同一份陈旧 computing 双跑两个 worker
-  const mdpRun = useRef(0)
-  const computingRef = useRef(false)
-  const cancelMdp = (): void => {
-    mdpRun.current++
-    mdpWorker.current?.terminate()
-    mdpWorker.current = null
-    computingRef.current = false
-    setComputing(false)
-  }
-  // 选择/禁用变化即失效清空,并中止在途求解(旧结果对应旧输入)
-  useEffect(() => { setMdp(null); cancelMdp() }, [pools, targets, startState, feasibility, disabled])
-  // 切联盟同样失效:不同联盟的通货价与神圣石折价都不同,沿用旧物价缓存会让成本估算失真
-  useEffect(() => { pricesRef.current = null; setMdp(null); cancelMdp() }, [league])
-  useEffect(() => () => { mdpWorker.current?.terminate() }, [])
-  const runMdp = async (): Promise<void> => {
-    if (!pools || !targets.length || !feasibility?.legal || computingRef.current) return
-    computingRef.current = true
-    setComputing(true)
-    const run = mdpRun.current
-    const priceData = await loadPrices()
-    if (run !== mdpRun.current) return // 价格加载期间已被取消/输入失效，不再起 worker
-    const w = new Worker(new URL('../workers/mdp.worker.ts', import.meta.url), { type: 'module' })
-    mdpWorker.current = w
-    const finish = (result: { tops: MdpPlan[]; priced: boolean; divine: number; missing: string[]; explain: MdpExplain | null } | 'unsolvable'): void => {
-      w.terminate()
-      if (run !== mdpRun.current) return // 过期结果不落地（当前求解已被取消，状态由 cancelMdp 复位）
-      mdpWorker.current = null
-      computingRef.current = false
-      setMdp(result)
-      setComputing(false)
-    }
-    w.onmessage = (ev: MessageEvent<{ tops: MdpPlan[]; missingPrices: string[]; explain: MdpExplain | null } | { error: string }>): void => {
-      if ('error' in ev.data) { console.error('[craft-mdp] 求解异常', ev.data.error); finish('unsolvable'); return }
-      finish({ tops: ev.data.tops, priced: !!priceData, divine: priceData?.divine ?? 0, missing: ev.data.missingPrices, explain: ev.data.explain })
-    }
-    w.onerror = (e): void => { console.error('[craft-mdp] worker 异常', e); finish('unsolvable') }
-    w.postMessage({ state: startState, targets, pools, prices: priceData?.map, disabled: [...disabled] })
-  }
-  // POT_SHOT 静默截图自动驱动(对齐 results 的 autosearch=1 先例):?autosim=1 时自动选基底、
-  // 双侧各一条目标并触发求解,让"自动做装方案+过程详解"以真实求解结果入镜(截图等待用 POT_SHOT_WAIT 放宽)
-  const autosim = useMemo(() => new URLSearchParams(window.location.search).get('autosim') === '1', [])
-  useEffect(() => {
-    if (autosim && !code) { setCode('Wand'); setCategory(null) }
-  }, [autosim, code])
-  useEffect(() => {
-    if (!autosim || !ready || targetKeys.length) return
-    const pick = (gen: Gen): FamInfo | undefined => [...famByKey.values()].find((f) => f.gen === gen && !f.desecOnly)
-    const chosen = [pick('prefix'), pick('suffix')].filter((f): f is FamInfo => !!f)
-    if (chosen.length) setTargetKeys(chosen.map((f) => f.key))
-  }, [autosim, ready, famByKey, targetKeys])
-  useEffect(() => {
-    if (autosim && targets.length && feasibility?.legal && mdp === null && !computingRef.current) void runMdp()
-  }, [autosim, targets, feasibility, mdp]) // runMdp 每渲染新建,不入依赖;以上收敛量足够触发一次
-  useEffect(() => {
-    // 截图驱动收尾:求解落地后滚到过程详解面板,让单轨图入镜
-    if (autosim && mdp !== null && mdp !== 'unsolvable' && mdp.tops.length) requestAnimationFrame(() => document.querySelector('.cs2-rail-panel')?.scrollIntoView({ block: 'start' }))
-  }, [autosim, mdp])
-
-  // P1 候选词缀清单:按 effect.added 的池过滤语义现算该阶段可能出的词缀组。
-  // side 定侧、minFloor 缩池下限、slots 含 desecrated 时切渎灵池、guaranteedTargetId 直出保证词;
-  // 权重与求解同口径(weightFor 真实社区权重,weighted=false 类目等权);同化(homogenising)只标注不过滤
-  // (锚定"现有词"的 tag 在抽象状态下不可知,过滤会假精确)。物等门槛 m.ilvl ≤ 当前物等。
-  const railCandidates = (eff: StructuredEffect): RailPool => {
-    if (!eff.added || !sel) return { guaranteed: null, groups: [] }
-    if (eff.added.guaranteedTargetId) {
-      const tgt = targets.find((x) => x.targetId === eff.added!.guaranteedTargetId)
-      return { guaranteed: tgt?.label ?? null, groups: [] }
-    }
-    const desec = eff.slots?.includes('desecrated') ?? false
-    const sides: Gen[] = eff.added.side === 'prefix' || eff.added.side === 'suffix' ? [eff.added.side] : ['prefix', 'suffix']
-    const minFloor = eff.added.minFloor ?? 0
-    const groups: RailPoolGroup[] = []
-    let total = 0
-    for (const gen of sides) {
-      const rows = desec ? (gen === 'prefix' ? sel.desecrated.prefix : sel.desecrated.suffix) : gen === 'prefix' ? sel.prefix : sel.suffix
-      for (const f of groupByMod(rows)) {
-        const elig = f.mods.filter((m) => m.ilvl <= ilvl && m.ilvl >= minFloor)
-        if (!elig.length) continue
-        const w = elig.reduce((s, m) => s + (weighted ? weightFor(weightsBase, gen, m.textEn, m.tier) ?? m.weight : 1), 0)
-        if (w <= 0) continue
-        total += w
-        groups.push({ key: `${gen}|${f.key}`, label: groupTitle(f.mods, lang), gen, share: w, tiers: [...new Set(elig.map((m) => m.tier))].sort((a, b) => a - b) })
-      }
-    }
-    groups.sort((a, b) => b.share - a.share)
-    return { guaranteed: null, groups: groups.map((g) => ({ ...g, share: g.share / total })) }
-  }
-
-  // 步骤标题 = 该动作的完整通货组合(崇高变体+定向/盛大/同化预兆、具体精髓/骨头名、期望数量)
-  // 逐 cost item 渲染 chip：图标 + 当前语言通货名 ×n，hover 弹自定义 tooltip（通货名 + 游戏内表述）
-  const actionChips = (a: MdpAction): JSX.Element => !pools ? <></> : (
-    <>
-      {mdpCostItems(a, targets, pools, code ?? '').map((it, i) => (
-        <span key={i} className="cs2-cur-chips-item">
-          {i > 0 && <span className="cs2-cur-plus">+</span>}
-          <CurrencyChip en={it.currency} count={it.count} lang={lang} classCode={code ?? undefined} />
-        </span>
-      ))}
-    </>
-  )
-  // 缺价通货名单(当前语言),这些通货未参与求解
-  const missingNote = (missing: string[]): string =>
-    t('craftsim.pricePartial', lang, { n: missing.length, names: missing.map((en) => currencyName(en, lang)).join(lang === 'en' ? ', ' : '、') })
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
@@ -672,7 +281,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
             <div className="cs2-tip-title">{info.label}</div>
             <div className="cs2-tip-row cs2-tip-head"><b>{t('craftsim.tierCol', lang)}</b><i>{t('craftsim.reqLevel', lang)}</i>{weighted && <em>{t('craftsim.weightCol', lang)}</em>}<span>{t('craftsim.valueRange', lang)}</span></div>
             {allTiers.map((ti) => { const m = info.mods.find((x) => x.tier === ti); const et = info.essTier.get(ti); const dt = !et && info.desTier.has(ti); return (
-              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i>{weighted && <em className="cs2-tip-w">{m ? weightFor(weightsBase, info.gen, m.textEn, m.tier) ?? m.weight : ''}</em>}<span>{m ? modText(m, lang) : ''}{et && <> · <CurrencyChip en={et} lang={lang} noTip /></>}</span></div>
+              <div key={ti} className={`cs2-tip-row${et ? ' ess' : ''}${dt ? ' des' : ''}`}><b>T{ti}{et ? t('craftsim.badge.essShort', lang) : dt ? t('craftsim.badge.desShort', lang) : ''}</b><i className="cs2-tip-lvl">{m ? m.ilvl : ''}</i>{weighted && <em className="cs2-tip-w">{m ? weightFor(weightsBase, info.gen, m.textEn, m.tier) ?? m.weight : ''}</em>}<span>{m ? modText(m, lang) : ''}{et && <> · <CurrencyChip en={et} lang={lang} /></>}</span></div>
             ) })}
           </div>
         </div>
@@ -792,8 +401,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
 
       <div className="cs2-plancol">
         <div className="regex-panel">
-          <h4>{t('craftsim.autoPlan', lang)}</h4>
-          <div className={`cs2-weightnote${weighted ? '' : ' warn'}`}>ⓘ {t(weighted ? 'craftsim.weightNote' : 'craftsim.equalWeightNote', lang)}</div>
+          <h4>{t('craftsim.targetsTitle', lang)}</h4>
           {targets.length === 0 ? <div className="regex-empty">{t('craftsim.noTargets', lang)}</div> : (
             <>
               <div className="cs2-chip-groups">
@@ -821,81 +429,8 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                   <div className="cs2-illegal-head">{t('craftsim.illegalTitle', lang)}</div>
                   {(feasibility && !feasibility.legal ? feasibility.reasons : []).concat(exclusionReasons).map((r) => <div key={r} className="cs2-illegal-row">{r}</div>)}
                 </div>
-              ) : mdp === 'unsolvable' || (mdp !== null && !mdp.tops.length) ? (
-                <>
-                  <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>
-                  {mdp !== 'unsolvable' && mdp.missing.length > 0 && <div className="cs2-pricenote">{missingNote(mdp.missing)}</div>}
-                </>
-              ) : mdp === null ? (
-                <button type="button" className="cs2-compute-btn" onClick={computing ? cancelMdp : runMdp} data-action="compute-mdp">
-                  {computing ? t('craftsim.computingCancel', lang) : t('craftsim.compute', lang)}
-                </button>
-              ) : (
-                <>
-                  <div className="cs2-pricenote">
-                    {mdp.priced
-                      ? (mdp.missing.length ? missingNote(mdp.missing) : t('craftsim.priceOn', lang))
-                      : t('craftsim.priceOff', lang)}
-                  </div>
-                  {mdp.tops.map((tp, ti) => (
-                    <div key={ti} className={`cs2-manual cs2-mdp${ti === 0 ? ' best' : ''}`}>
-                      <div className="cs2-stable-head">
-                        <span className="cs2-stable-title">{ti === 0 ? t('craftsim.mdpTitle', lang) : t('craftsim.planN', lang, { n: ti + 1 })}</span>
-                        <span className="cs2-stable-cost">{tp.expectedTotal > 0 ? (mdp.priced ? formatPrice(tp.expectedTotal, mdp.divine) : t('craftsim.expectedOps', lang, { n: tp.expectedTotal.toFixed(1) })) : '—'}</span>
-                      </div>
-                      <div className="cs2-msteps">
-                        {tp.steps.map((s, i) => {
-                          const efx = effectText(s.effect, lang)
-                          return (
-                            <div key={i} className={`cs2-mstep ${s.action.gen ?? ''}`}>
-                              <div className="cs2-mstep-head">
-                                <span className="cs2-mstep-n">{t('craftsim.manual.stepN', lang, { n: i + 1 })}</span>
-                                {s.action.gen && <i className={`cs2-step-side ${s.action.gen}`}>{t(s.action.gen === 'prefix' ? 'mods.prefix' : 'mods.suffix', lang)}</i>}
-                                <span className="cs2-mstep-title">{actionChips(s.action)}</span>
-                                <span className={`cs2-mstep-odds${s.forwardProb >= 0.999 ? ' certain' : ''}`}>{s.forwardProb >= 0.999 ? t('craftsim.certain', lang) : `${Math.round(s.forwardProb * 100)}%`}</span>
-                              </div>
-                              {efx && <div className="cs2-mstep-effect">{efx}</div>}
-                            </div>
-                          )
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                  <button type="button" className="cs2-compute-btn cs2-recompute" onClick={computing ? cancelMdp : runMdp} data-action="compute-mdp">
-                    {computing ? t('craftsim.computingCancel', lang) : t('craftsim.recompute', lang)}
-                  </button>
-                </>
-              )}
+              ) : null}
             </>
-          )}
-        </div>
-
-        {mdp !== null && mdp !== 'unsolvable' && mdp.explain && mdp.explain.stages.length > 0 && (
-          <div className="regex-panel cs2-rail-panel">
-            <h4>{t('craftsim.rail.title', lang)}</h4>
-            <div className="cs2-weightnote">ⓘ {t('craftsim.rail.note', lang)}</div>
-            <CraftExplainRail explain={mdp.explain} targets={targets} lang={lang} priced={mdp.priced} divine={mdp.divine} classCode={code ?? ''} candidatesFor={railCandidates} />
-          </div>
-        )}
-
-        <div className="regex-panel cs2-disable-panel">
-          <button type="button" className="cs2-disable-head" aria-expanded={disableOpen} onClick={() => setDisableOpen(!disableOpen)} data-action="toggle-disable">
-            <span className="cs2-disable-caret">{disableOpen ? '▾' : '▸'}</span>
-            <span className="cs2-disable-title">{t('craftsim.disableTitle', lang)}</span>
-            {disabled.size > 0 && <span className="cs2-disable-count">{t('craftsim.disableCount', lang, { n: disabled.size })}</span>}
-          </button>
-          {disableOpen && (
-            <div className="cs2-disable-list" data-testid="disable-list">
-              {DISABLE_OPTIONS.map((en) => (
-                <label key={en} className={`cs2-disable-item${disabled.has(en) ? ' on' : ''}`}>
-                  <input type="checkbox" checked={disabled.has(en)} onChange={() => toggleDisabled(en)} data-currency={en} />
-                  <span>{currencyName(en, lang)}</span>
-                </label>
-              ))}
-              {disabled.size > 0 && (
-                <button type="button" className="cs2-disable-clear" onClick={() => setDisabled(new Set())} data-action="clear-disable">{t('craftsim.disableClear', lang)}</button>
-              )}
-            </div>
           )}
         </div>
       </div>

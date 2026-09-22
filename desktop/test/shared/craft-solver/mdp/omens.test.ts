@@ -8,7 +8,6 @@ import { applyMacro } from '@shared/craft-solver/mdp/macro'
 import { toAbstract, fillOf, sideCap, type AbstractState } from '@shared/craft-solver/mdp/state'
 import { enumerateActions, type MdpAction } from '@shared/craft-solver/mdp/actions'
 import { mdpCostItems } from '@shared/craft-solver/mdp/cost'
-import { solveMdp } from '@shared/craft-solver/mdp/solve'
 import type { CraftAffixInstance, CraftItemState, CraftRoutePools, TargetAffixSpec, SolMod } from '@shared/craft-solver'
 
 let seq = 0
@@ -121,27 +120,6 @@ describe('镶嵌+1(Serle/Astrid)与工艺上限', () => {
     const [t] = applyMacro(s0, { kind: 'astrid', label: '' }, ctx())
     const after = enumerateActions(t.next, tg, p)
     expect(after.some((a) => a.kind === 'perfect-essence')).toBe(true)
-  })
-
-  it('MDP 端到端:后缀满 3 且分裂锁定后,瑟雷+1 槽是唯一加词出路 → 策略含 serle', () => {
-    // 3 条后缀:1 hit-fractured 目标 + 2 填充(fractured 免删;湮灭/混沌只能删填充,但删了还会被 exalt 重新填?
-    // 这里用第二个目标 b 只在后缀,后缀满 → 必须 serle 扩容或删填充;成本使删除天价 → 走 serle)
-    const tg2 = [T({ targetId: 'a', statId: 'a', family: 'A' }), T({ targetId: 'b', statId: 'b', family: 'B' })]
-    const p = pools({ normal: [...POOL, mod({ statId: 'b', family: 'B', weight: 100, ilvl: 80 })] })
-    const st = state({ suffix: [affix({ statId: 'a', family: 'A', tier: 1, ilvl: 80, fractured: true }), affix({ statId: 'fl', family: 'FL', ilvl: 10 }), affix({ statId: 'fh', family: 'FH', ilvl: 81 })] })
-    const sol = solveMdp({ state: st, targets: tg2, pools: p }, { costOf: (a) => (a.kind === 'chaos' || a.kind === 'annul' ? 1e9 : 1) })
-    expect(sol.solvable).toBe(true)
-    // 最优路径必经 serle(扩容后 exalt 命中 b)
-    let id = sol.startId
-    const kindsOnPath: string[] = []
-    for (let i = 0; i < 5; i++) {
-      const node = sol.nodes[id]
-      const actIdx = node ? sol.policy[id] : -1
-      if (!node || actIdx < 0) break
-      kindsOnPath.push(node.actions[actIdx].action.kind)
-      id = node.nexts[node.transStart[actIdx]] // entry.trans[0] 的后继
-    }
-    expect(kindsOnPath).toContain('serle')
   })
 })
 

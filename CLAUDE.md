@@ -33,7 +33,7 @@ POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 
 ## 已知高风险区
 
-- 做装 MDP 对价格量级敏感；性能和收敛验证必须包含真实价格量级，不能只跑单位成本。
+- 做装自动方案：任何让本地内存超过 100MB 或单个 CPU 核心占用超过 10% 的方案都不考虑，且必须支持满 6 条词缀；MDP 求解器因资源占用已于 2026-09-22 放弃并删除。
 - 单域数据同步不能整表删除跨域共享的 `item`、`item_ref`、`item_class` 或 `modifier_tag`。
 - UI 变更必须通过 `POT_SHOT` 视觉核验，DOM 文本不能替代截图。
 - 数据库结构以 `desktop/pipeline/lib/schema.mjs` 为准，现行设计见 `doc/architecture/database/design.md`。

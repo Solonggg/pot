@@ -152,19 +152,7 @@
 .cs2-plan-meta { display: flex; gap: 12px; margin: 5px 0; font: 10px var(--font-mono); color: var(--muted); }
 .cs2-plan-steps { display: flex; flex-wrap: wrap; gap: 4px; }
 .cs2-plan-step { font-size: 10px; padding: 1px 5px; border: 1px solid var(--border); border-radius: 2px; color: var(--fg-2); background: rgba(0,0,0,0.2); }
-.cs2-warn { color: var(--warn); font-size: 12px; padding: 8px 0; line-height: 1.5; }
 
-/* 手动触发 MDP 计算按钮（求解会同步阻塞数秒,不随选择自动跑）。
-   原为幽灵 token var(--accent) 兜底蓝 #7aa2f7——违反金色纪律，改金色系 */
-.cs2-compute-btn {
-  width: 100%; padding: 10px 12px; margin: 8px 0; border-radius: 4px;
-  border: 1px solid var(--gold); background: transparent; color: var(--gold-bright);
-  font-size: 13px; font-weight: 600; cursor: pointer; transition: background .15s;
-}
-.cs2-compute-btn:hover:not(:disabled) { background: rgba(172, 149, 99, .12); }
-.cs2-compute-btn:disabled { opacity: .55; cursor: wait; }
-.cs2-recompute { margin-top: 4px; font-weight: 500; opacity: .85; }
-.cs2-mdp + .cs2-mdp { margin-top: 10px; }
 .cs2-note { margin-top: 10px; font-size: 10px; color: var(--faint); line-height: 1.5; }
 
 /* ===== 两栏：词缀选择 + 自动方案（精确求解）===== */
@@ -287,12 +275,7 @@
 
 /* 必成方案：突出显示 */
 .cs2-stable { border: 1px solid var(--gold); border-radius: 5px; background: rgba(172, 149, 99, 0.08); padding: 9px 11px; margin-bottom: 12px; }
-.cs2-stable-head { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
-.cs2-stable-title { font-size: 13px; font-weight: 600; color: var(--gold-bright); }
 .cs2-badge-ok { font-size: 10px; color: var(--success); border: 1px solid rgba(111, 168, 119, 0.5); border-radius: 3px; padding: 1px 6px; }
-.cs2-stable-cost { margin-left: auto; font: 600 13px var(--font-mono); color: var(--gold-bright); }
-/* 含估算步(完美崇高存疑min_level)：总价仅确定部分，暖色提示绝对成本不可信 */
-.cs2-stable-cost.has-est { color: var(--warn); }
 .cs2-alt-head { font-size: 11px; color: var(--muted); margin: 4px 0 6px; }
 
 
@@ -322,7 +305,6 @@
 .cs2-chip-group .cs2-target-chips { margin: 0; }
 
 /* 保底步骤：前/后缀侧标 + 风险提示（侧标配色由下方「前缀=紫/后缀=青」统一段接管） */
-.cs2-step-side { font-style: normal; font-size: 10px; padding: 0 4px; border-radius: 2px; flex: none; color: var(--muted); border: 1px solid var(--border); }
 .cs2-step-hint { font-style: normal; color: var(--danger); }
 
 /* §29 T阶 tip 表格化：整个 .cs2-aff-tip 成单一 grid 表格，各 .cs2-tip-row 用 display:contents
@@ -387,32 +369,14 @@
 .cs2-chip-group.suffix .cs2-chip-grouplabel { color: var(--craft-suffix); }
 .cs2-chip.prefix { border-color: var(--craft-prefix-line); background: var(--craft-prefix-bg); }
 .cs2-chip.suffix { border-color: var(--craft-suffix-line); background: var(--craft-suffix-bg); }
-.cs2-step.prefix .cs2-step-side { color: var(--craft-prefix); border-color: var(--craft-prefix-line); background: var(--craft-prefix-bg); }
-.cs2-step.suffix .cs2-step-side { color: var(--craft-suffix); border-color: var(--craft-suffix-line); background: var(--craft-suffix-bg); }
-
-/* 概率为估算的诚实提示 */
-.cs2-weightnote { font-size: 10px; color: var(--faint); margin: -2px 0 8px; line-height: 1.4; }
-.cs2-weightnote.warn { color: var(--warn); }
 
 /* ——— 必成方案 · 操作手册 ——— */
-.cs2-manual { border: 1px solid var(--gold); border-radius: 5px; background: rgba(172, 149, 99, 0.08); padding: 9px 11px; margin-bottom: 12px; }
 .cs2-prep { margin: 8px 0 10px; padding: 7px 9px; border: 1px dashed rgba(172, 149, 99, 0.45); border-radius: 4px; background: rgba(172, 149, 99, 0.05); }
 .cs2-prep-title { font-size: 12px; font-weight: 600; color: var(--gold-bright); margin-bottom: 4px; }
 .cs2-prep-line { font-size: 11px; color: var(--fg-2); line-height: 1.65; }
 .cs2-prep-line b { color: var(--faint); font-weight: 500; margin-right: 4px; }
 .cs2-prep-must, .cs2-prep-must b { color: var(--gold-bright); }
 .cs2-prep-why { font-size: 10px; color: var(--faint); line-height: 1.5; margin-top: 3px; }
-.cs2-msteps { display: grid; gap: 7px; }
-.cs2-mstep { border: 1px solid var(--border); border-left: 2px solid var(--border); border-radius: 4px; padding: 6px 9px; background: rgba(0, 0, 0, 0.18); }
-.cs2-mstep.prefix { border-left-color: var(--craft-prefix); }
-.cs2-mstep.suffix { border-left-color: var(--craft-suffix); }
-.cs2-mstep-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
-.cs2-mstep-n { font: 600 11px var(--font-mono); color: var(--gold-bright); white-space: nowrap; }
-.cs2-mstep-title { font-size: 12px; font-weight: 600; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cs2-mstep-odds { margin-left: auto; font: 10px var(--font-mono); color: var(--success); white-space: nowrap; }
-.cs2-mstep-odds.certain { color: var(--success); }
-.cs2-mstep-odds.estimated { color: var(--warn); font-style: italic; }
-.cs2-mstep-effect { font-size: 10px; color: var(--faint); line-height: 1.5; padding-left: 2px; }
 .cs2-mstep-do { font-size: 11px; color: var(--fg-2); line-height: 1.6; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
 .cs2-mstep-do b { color: var(--gold); font-weight: 500; }
 .cs2-mstep-cur { color: var(--gold); }
@@ -422,39 +386,11 @@
 .cs2-mdp-alts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
 .cs2-mdp-alt { font: 10px var(--font-mono); color: var(--faint); }
 
-/* ===== 方案步骤：通货 chip（图标 + 名字 ×n）+ 自定义 tooltip（游戏内表述）===== */
-/* 步骤标题改逐 chip 渲染：不再单行截断，允许换行排布多个通货 chip */
-.cs2-mstep-title { overflow: visible; text-overflow: clip; white-space: normal; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; }
-.cs2-cur-chips-item { display: inline-flex; align-items: center; gap: 4px; }
-.cs2-cur-plus { color: var(--faint); font-size: 11px; }
+/* ===== 通货 chip（图标 + 名字）===== */
 .cs2-cur-chip { position: relative; display: inline-flex; align-items: center; gap: 4px; }
 .cs2-cur-chip-icon { width: 17px; height: 17px; object-fit: contain; flex: none; vertical-align: middle; }
 .cs2-cur-chip-name { color: var(--fg-2); font-weight: 600; }
-.cs2-cur-chip-x { font: 10px var(--font-mono); color: var(--gold-bright); }
-/* chip tooltip：仿 PoE2 物品 tip（近黑底 + 细金边），上方弹出、防溢出（水平居中且限宽），纯 CSS。
-   本块为游戏 tooltip 还原域（同 poe-tooltip.css 豁免）：通用色引 --poe-*，
-   仅还原专属的边线暗金 #3d3325/#6b5a3c 与 essmod 暗蓝 #6f6fbf 保留字面值。 */
-.cs2-cur-chip-tip { left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%);
-  min-width: 180px; max-width: 420px; white-space: normal; text-align: center;
-  padding: 0; border: 1px solid #3d3325; border-radius: 3px; background: rgba(0, 0, 0, 0.94);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.7); overflow: hidden; }
-.cs2-cur-chip:not(.no-tip):hover .cs2-cur-chip-tip { display: block; }
-/* 头部名称条：通货金、居中、深底带上下描边 */
-.cs2-cur-chip-tip .cs2-tip-head { display: block; padding: 5px 10px; font-size: 12px; font-weight: 600;
-  color: var(--poe-currency); text-align: center; background: rgba(0, 0, 0, 0.45);
-  border-top: 1px solid rgba(61, 51, 37, 0.7); border-bottom: 1px solid rgba(61, 51, 37, 0.7); }
-/* 金系渐变分隔线 */
-.cs2-cur-chip-tip .cs2-tip-sep { display: block; height: 1px; margin: 0;
-  background: linear-gradient(90deg, transparent, #3d3325 18%, #6b5a3c 50%, #3d3325 82%, transparent); }
-/* 通用表述正文：灰白、居中、多行 */
-.cs2-cur-chip-tip .cs2-tip-effect { display: block; padding: 6px 10px; font-size: 11px; line-height: 1.5;
-  color: var(--poe-normal); text-align: center; }
-/* 精髓保证词缀行：魔法蓝，前带「前缀/后缀」小标 */
-.cs2-cur-chip-tip .cs2-tip-essmod { display: block; padding: 3px 10px; font-size: 11px; line-height: 1.45;
-  color: var(--poe-magic); text-align: center; }
-.cs2-cur-chip-tip .cs2-tip-essmod:last-child { padding-bottom: 7px; }
-.cs2-cur-chip-tip .cs2-tip-essmod b { color: #6f6fbf; font-weight: 600; margin-right: 5px; }
-/* 内嵌于词缀 tip 内的精髓 chip：仅图标+名字，不再嵌套 tooltip；名字随 tip 主题色 */
+/* 词缀 tip 内的精髓 chip：名字随 tip 主题色 */
 .cs2-cur-chip.no-tip { gap: 3px; }
 .cs2-cur-chip.no-tip .cs2-cur-chip-icon { width: 14px; height: 14px; }
 .cs2-cur-chip.no-tip .cs2-cur-chip-name { color: inherit; font-weight: 500; }
@@ -468,86 +404,3 @@
   min-width: 0; max-width: 220px; padding: 5px 8px; font-size: 11px; line-height: 1.4;
   color: var(--fg-2); white-space: nowrap; pointer-events: none; }
 .cs2-hint:hover .cs2-hint-tip { display: block; }
-
-/* ===== 成本口径提示（有无实时物价）===== */
-.cs2-pricenote { font-size: 10px; color: var(--faint); margin: 2px 0 8px; line-height: 1.45; }
-
-/* ===== 禁用通货/预兆 折叠区（右列控制栏）===== */
-.cs2-disable-head {
-  width: 100%; display: flex; align-items: center; gap: 7px; padding: 4px 2px;
-  border: none; background: transparent; color: var(--fg-2); font-size: 12px; font-weight: 600;
-  cursor: pointer; text-align: left;
-}
-.cs2-disable-head:hover { color: var(--fg); }
-.cs2-disable-caret { color: var(--gold-dim); font-size: 10px; width: 10px; }
-.cs2-disable-title { flex: 1 1 auto; }
-.cs2-disable-count { font-size: 10px; font-weight: 500; color: var(--gold-bright); }
-.cs2-disable-list { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 12px; margin-top: 8px; }
-.cs2-disable-item {
-  display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted);
-  cursor: pointer; line-height: 1.3;
-}
-.cs2-disable-item:hover { color: var(--fg-2); }
-.cs2-disable-item.on { color: var(--gold-bright); }
-.cs2-disable-item input { width: 12px; height: 12px; flex: none; cursor: pointer; }
-.cs2-disable-clear {
-  grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 2px 8px;
-  border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24);
-  color: var(--fg-2); font-size: 10px; cursor: pointer;
-}
-.cs2-disable-clear:hover { border-color: var(--gold-line); color: var(--fg); }
-
-/* ===== 过程详解单轨图（cs2-rail，方案可视化 P0；四色语义见 CraftExplainRail 注释） =====
-   主轨/站点/回退车道画在绝对定位 SVG overlay（左 34px 让位），阶段卡沿列排布。
-   颜色全走 token：轨=gold-line、站点=gold、推进=success、原地=faint、转入=gold-dim、回退=danger。 */
-.cs2-rail { position: relative; padding-left: 34px; display: flex; flex-direction: column; gap: 8px; }
-.cs2-rail-overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
-.cs2-rail-card {
-  border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.22);
-  padding: 8px 10px; cursor: pointer; transition: border-color 0.12s var(--ease);
-}
-.cs2-rail-card:hover { border-color: var(--gold-line); }
-.cs2-rail-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.cs2-rail-stage-n { font: 10px var(--font-mono); color: var(--gold); border: 1px solid var(--gold-line); border-radius: 2px; padding: 0 4px; flex: none; }
-.cs2-rail-chips { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; min-width: 0; }
-.cs2-rail-uses { font-size: 11px; color: var(--muted); flex: none; }
-.cs2-rail-cost { margin-left: auto; font: 11px var(--font-mono); color: var(--fg-2); flex: none; }
-.cs2-rail-bar { display: flex; height: 7px; border-radius: 2px; overflow: hidden; background: rgba(0, 0, 0, 0.3); margin: 7px 0 5px; }
-.cs2-rail-bar i { display: block; height: 100%; }
-.cs2-rail-bar .fwd { background: var(--success); }
-.cs2-rail-bar .stay { background: var(--faint); }
-.cs2-rail-bar .lat { background: var(--gold-dim); }
-.cs2-rail-bar .back { background: var(--danger); }
-.cs2-rail-out { display: flex; flex-wrap: wrap; gap: 3px 10px; font-size: 10.5px; }
-.cs2-rail-out .fwd { color: var(--success); }
-.cs2-rail-out .stay { color: var(--muted); }
-.cs2-rail-out .lat { color: var(--gold); }
-.cs2-rail-out .back { color: var(--danger); }
-.cs2-rail-detail { margin-top: 7px; padding-top: 7px; border-top: 1px solid var(--border-soft); display: grid; gap: 5px; }
-.cs2-rail-effect { font-size: 10.5px; color: var(--fg-2); }
-.cs2-rail-hitlabel { font-size: 10px; color: var(--faint); }
-.cs2-rail-hits { display: flex; flex-wrap: wrap; gap: 4px; }
-.cs2-rail-hit { font-size: 10px; padding: 1px 6px; border-radius: var(--radius-pill); border: 1px solid var(--border); color: var(--muted); }
-.cs2-rail-hit.on { color: var(--success); border-color: rgba(111, 168, 119, 0.5); }
-.cs2-rail-goal {
-  display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
-  border: 1px solid rgba(111, 168, 119, 0.5); border-radius: 4px; background: rgba(111, 168, 119, 0.08); padding: 8px 10px;
-}
-.cs2-rail-goal-title { font-size: 12px; color: var(--success); flex: none; }
-.cs2-rail-bill { display: flex; flex-wrap: wrap; gap: 3px 8px; font-size: 10.5px; color: var(--muted); align-items: center; }
-.cs2-rail-legend { font-size: 10px; color: var(--faint); }
-/* rail 阶段卡侧标沿用做装领域色（前缀粉/后缀蓝，与列头、步骤侧标同语义） */
-.cs2-rail-head .cs2-step-side.prefix { color: var(--craft-prefix); border-color: var(--craft-prefix-line); background: var(--craft-prefix-bg); }
-.cs2-rail-head .cs2-step-side.suffix { color: var(--craft-suffix); border-color: var(--craft-suffix-line); background: var(--craft-suffix-bg); }
-/* P1 阶段卡展开候选词缀清单（三列：名称 / 可出T阶 / 权重占比）+ 回退车道 hover 联动 */
-.cs2-rail-pool { display: grid; gap: 2px; }
-.cs2-rail-pool-row { display: grid; grid-template-columns: minmax(0, 1fr) max-content max-content; column-gap: 8px; align-items: baseline; font-size: 10.5px; color: var(--fg-2); }
-.cs2-rail-pool-row.prefix .cs2-rail-pool-name { color: var(--craft-prefix); }
-.cs2-rail-pool-row.suffix .cs2-rail-pool-name { color: var(--craft-suffix); }
-.cs2-rail-pool-row.guaranteed .cs2-rail-pool-name { color: var(--success); }
-.cs2-rail-pool-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cs2-rail-pool-tiers { font: 10px var(--font-mono); color: var(--faint); }
-.cs2-rail-pool-share { font: 10px var(--font-mono); color: var(--muted); text-align: right; min-width: 38px; }
-.cs2-rail-pool-more { font-size: 10px; color: var(--faint); }
-.cs2-rail-card.back-hl { border-color: var(--danger); }
-.cs2-rail-overlay path { transition: opacity 0.12s var(--ease), stroke-width 0.12s var(--ease); }

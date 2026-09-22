@@ -1,59 +1,43 @@
-# 做装求解器架构
+# 做装规则层架构
 
-> 状态：现行。作者：wangjie。当前产品路径使用 MDP 求解器并在 Web Worker 中执行。
+> 状态：现行。作者：wangjie。2026-09-22 起做装页不再自动求解方案，MDP 求解器已删除；本文描述保留下来的规则层。
 
-## 用途
+## 现状
 
-做装求解器把物品当前状态、目标词缀、可用词缀池和通货机制建模为有限状态决策问题，输出不同首动作下的候选方案及期望成本。
+做装页（`CraftSimView`）只做三件事：选基底与物等、点选目标词缀（含 T 阶与底材自带词缀）、检查目标组合是否可做。页面不再计算方案和花费。
+
+MDP 求解器（全枚举状态图 + 策略求解）因资源占用被放弃：满 6 条 T1 目标有约 3.3 万个状态、630 万条转移，单次求解约 400–470MB 内存，真实物价下约 27 秒整核 CPU，多个会话同时跑测试时导致电脑卡死。求解器、后台计算线程、方案卡片、过程详解及对应测试已全部删除。
+
+## 产品约束
+
+任何做装自动方案都必须同时满足：
+
+- 本地内存增量不超过 100MB，单个 CPU 核心占用不超过 10%。
+- 支持满 6 条词缀的目标组合。
+- 方案要从全部可行路径中推理并计算消耗与稳定性，不能只套用固定的几条路线。
 
 ## 模块边界
 
 ```text
 desktop/src/shared/craft-solver/
 ├── types.ts / state.ts / pool.ts     领域输入、目标分析和词缀池
+├── feasibility.ts                     目标组合可行性检查（页面在用）
 ├── catalog.ts / omens.ts             通货变体参数与定向预兆常量
-├── search.ts                          旧候选路线搜索公共入口
-├── guaranteed.ts                      确定性/保底建议公共入口
-└── mdp/
+├── search.ts / guaranteed.ts / markov.ts / propagators.ts   早期路线搜索与保底建议（页面未使用）
+└── mdp/                               通货单步规则（目录名沿用）
     ├── state.ts                       抽象状态与签名
-    ├── actions.ts                     动作枚举薄入口
-    ├── behaviors/                     按通货纵切的行为模块
-    ├── transition.ts / macro.ts       随机转移与确定性宏边薄入口
-    ├── cost.ts                        通货成本项
-    ├── step.ts                        单步状态转移
-    ├── solve.ts                       状态图构建与策略求解
-    ├── plan.ts                        策略转用户可读方案
-    └── explain.ts                     过程详解:期望到访 μ + 阶段聚合
+    ├── actions.ts                     某状态下的合法动作枚举
+    ├── behaviors/                     按通货纵切的单步行为
+    ├── transition.ts / macro.ts       随机转移与确定性宏边分发
+    ├── step.ts                        单步状态转移入口
+    └── cost.ts                        动作的通货组合（通货 × 期望数量）
 ```
 
-`desktop/src/shared/craft-solver/index.ts` 是公共 API 出口。新代码不要跨层读取内部实现，除非对应模块已经明确导出。
+`desktop/src/shared/craft-solver/index.ts` 是公共 API 出口。
 
-## 产品执行链
+## 通货单步规则
 
-```mermaid
-flowchart LR
-  UI["CraftSimView"] --> W["mdp.worker.ts"]
-  W --> S["solveMdp"]
-  S --> P["extractTopPlans"]
-  P --> UI
-```
-
-1. `CraftSimView` 组装当前物品、目标、词缀池、价格和禁用项。
-2. `mdp.worker.ts` 在独立线程执行求解，避免阻塞渲染；请求只带 state、targets、pools、prices 和 disabled。
-3. 有价格时，`mdpCostItems` 把动作拆成“通货 × 期望数量”，求解目标是期望价格；无价格时退回期望操作次数。
-4. `solveMdp` 构建可达状态图并求策略。
-5. `extractTopPlans` 按不同首动作输出最多三条方案，步骤中携带结构化效果。
-6. `extractExplain` 在最优策略诱导子图上解期望到访次数 μ，按（动作种类×定向侧×通货组合）聚合成阶段序列（结果分布、期望轮数与花费、通货账单），呈现全部概率质量而非最幸运主线；恒等式 Σ阶段花费 = V(start) 是自校验。UI 侧由 `CraftExplainRail` 渲染为单轨阶段图。
-
-`extractTopPlans` 与 `extractExplain` 依赖求解过程中的动作引用，因此必须和 `solveMdp` 在同一线程执行，worker 只回传纯数据方案。
-
-## 状态与动作
-
-状态通过 `mdp/state.ts` 抽象并生成稳定签名。抽象只保留影响合法动作、概率和目标判定的信息，避免把具体显示文本放入求解状态。
-
-动作由 `behaviors/registry.ts` 中的固定注册顺序枚举。当前包含 14 类行为：蜕变、增幅、富豪、点金、普通精髓、崇高、混沌、无效、完美精髓、亵渎、分裂、镶嵌、瑟尔莱、阿斯特丽。
-
-每个通货实现同一个接口：
+动作由 `behaviors/registry.ts` 中的固定注册顺序枚举，共 14 类：蜕变、增幅、富豪、点金、普通精髓、崇高、混沌、无效、完美精髓、亵渎、分裂、镶嵌、瑟尔莱、阿斯特丽。每个通货实现同一接口：
 
 ```ts
 interface CurrencyBehavior {
@@ -66,31 +50,22 @@ interface CurrencyBehavior {
 ```
 
 - `enumerate` 只生成当前状态下合法的动作变体。
-- `transitions` 返回完整概率分布；确定性复杂过程可以折成宏边。
-- `costItems` 只表达通货数量，不读取 UI 价格。
-- `effect` 描述稀有度、增删词缀方向、数量、池过滤器和占用槽位，供 UI 与一致性测试消费。
+- `transitions` 返回用一次该通货后的完整概率分布；确定性复杂过程折成宏边。
+- `costItems` 只表达通货数量，不读取价格。
+- `effect` 描述稀有度、增删词缀方向、数量、池过滤器和占用槽位。
 
-新增或修改通货行为时，语义应集中在对应 behavior 文件；`actions.ts`、`transition.ts`、`macro.ts` 和 `cost.ts` 保持分发薄层。
+新增或修改通货行为时，语义集中在对应 behavior 文件；`actions.ts`、`transition.ts`、`macro.ts`、`cost.ts` 保持分发薄层。
 
 ## 数据来源
 
-通货机制参数不入库：行为规则在 `mdp/behaviors/*.ts`，配套的崇高/混沌变体、遗骨变体与部位映射在 `catalog.ts`，预兆名与方向在 `omens.ts`，均为代码常量并注明出处。词缀与权重来自 `modifier`、`modifier_weight`、`modifier_exclusion` 和 `modifier_tag`。
-
-边界：
-
-- 数据管线负责抓取、归一化和持久化事实。
-- solver 负责基于输入计算合法动作、转移概率和策略。
-- UI 价格只通过 `costOf` 注入，不写回机制数据。
-- 含缺价通货的动作不参与求解（`costOf` 返回非有限值的动作不入图），缺价名单经 `missingPrices` 回传，界面逐项列出。
+通货机制参数不入库：行为规则在 `mdp/behaviors/*.ts`，崇高/混沌变体、遗骨变体与部位映射在 `catalog.ts`，预兆名与方向在 `omens.ts`，均为代码常量并注明出处。词缀与权重来自 `modifier`、`modifier_weight`、`modifier_exclusion` 和 `modifier_tag`。poe2db 对部分类目（珠宝、圣物、石板、药剂、地图石及未上线武器）只给 0/1 占位权重，页面按等权处理并不显示权重数字。
 
 ## 不变式
 
-- 行为注册顺序不能随意调整；并列价值时顺序会影响稳定排序和策略粘性。
-- 每个转移分布的概率和必须满足数值约束，目标状态不得继续产生无意义动作。
-- `StructuredEffect` 必须与实际转移一致，不能只作为显示文案。
-- MDP 求解核心保持无 I/O，可由测试直接输入固定数据。
-- 性能优化不能通过未声明的有损剪枝改变最优解语义。
-- 修改成本模型时必须使用真实价格量级验证，单位成本测试不能证明真实价格下的收敛性能。
+- 行为注册顺序不能随意调整。
+- 每个转移分布的概率和为 1，目标已全部命中的状态不再产生动作。
+- `StructuredEffect` 必须与实际转移一致。
+- 规则层无 I/O，可由测试直接输入固定数据。
 
 ## 验证
 
@@ -100,26 +75,18 @@ npm run typecheck
 npm test -- test/shared/craft-solver
 ```
 
-重点测试：
-
-- `mdp/behaviors/effect-consistency.test.ts`：结构化效果与转移一致。
-- `mdp/actions.test.ts`、`transition.test.ts`、`macro.test.ts`：动作和概率模型。
-- `mdp/solve.test.ts`、`plan.test.ts`：策略求解和方案输出。
-- `mdp/real-item-cases/`：按物品类别拆分的真实满词缀状态。
-- `mdp/warstaff-real.test.ts`：高强度真实价格基线。
-- `mdp/worker-unit-cost.test.ts`：无价格时的单位成本契约。
+重点测试：`mdp/behaviors/effect-consistency.test.ts`（效果与转移一致）、`mdp/actions.test.ts`、`transition.test.ts`、`macro.test.ts`、`omens.test.ts`、`cost.test.ts`（动作、概率与通货组合）、`mdp/real-item-cases/`（按类目的真实满词缀状态分析）、`craft-feasibility.test.ts`（可行性检查）。
 
 ## 历史设计
 
-[2026-07-01 全枚举状态图方案](../archive/designs/20260701-crafting-solver-mdp.md)记录了状态抽象形成过程，但其中价值迭代、早期动作和实现清单已经被当前策略求解与 behavior 架构替代，只用于追溯。
+- [2026-07-01 全枚举状态图方案](../archive/designs/20260701-crafting-solver-mdp.md)：MDP 状态抽象的形成过程。
+- 放弃 MDP 的经过与实测数据见 `.vibeflow/specs/2026-09-22-做装方案非AI修复/decisions.md`（D7）。
 
 ## 参考
 
 - `desktop/src/shared/craft-solver/index.ts`
-- `desktop/src/shared/craft-solver/mdp/`
 - `desktop/src/shared/craft-solver/mdp/behaviors/types.ts`
 - `desktop/src/shared/craft-solver/mdp/behaviors/registry.ts`
-- `desktop/src/renderer/src/workers/mdp.worker.ts`
 - `desktop/src/shared/craft-solver/catalog.ts`
 - `desktop/src/shared/craft-solver/omens.ts`
 - `desktop/test/shared/craft-solver/`

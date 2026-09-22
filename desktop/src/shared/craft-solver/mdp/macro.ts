@@ -1,5 +1,5 @@
 /**
- * 全枚举状态图 MDP —— 阶段③:确定性宏边(方法论 §7)。
+ * 通货单步规则 —— 确定性宏边(方法论 §7)。
  * 薄壳分发:精髓/完美精髓/亵渎/socket/serle/astrid 的确定转移搬入 behaviors/*;
  * applyMacro 只对宏边通货种类取 behavior.transitions,非宏边返回 [](由随机通货管线处理)。
  * author: wangjie

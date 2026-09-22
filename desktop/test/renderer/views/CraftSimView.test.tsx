@@ -1,47 +1,21 @@
 // @vitest-environment jsdom
 /**
- * 模拟做装：按钮选基底/类别/物等；点击词条切换目标；护甲按属性类别筛词缀；精确权重方案。
+ * 模拟做装：按钮选基底/类别/物等；点击词条切换目标；护甲按属性类别筛词缀；组合可行性检查。
  * author: wangjie
  */
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render } from '@testing-library/react'
-import { CraftSimView, CraftExplainRail, CurrencyChip } from '@/views/CraftSimView'
+import { CraftSimView } from '@/views/CraftSimView'
 import { ModsCraftBrowser } from '@/views/mods/ModsCraftBrowser'
-import { solveMdp, extractTopPlans, extractExplain, mdpCostItems, type MdpExplain, type TargetAffixSpec } from '@shared/craft-solver'
-import { essenceModsFor, weightsBaseFor, variantsFor, variantShortLabel, groupStripsBasePrefix } from '@/modifier/craft'
-import type { MdpWorkerRequest, MdpWorkerResponse } from '@/workers/mdp.worker'
+import { weightsBaseFor, variantsFor, variantShortLabel, groupStripsBasePrefix } from '@/modifier/craft'
 import { initRenderer } from '../../helpers/game-data'
 
 beforeAll(async () => {
   await initRenderer()
 })
 
-Element.prototype.scrollIntoView = vi.fn()
-// jsdom 无 Worker:stub 成同步跑真实求解逻辑(与 mdp.worker.ts 一致)、异步回消息的假 Worker
-// 有 prices 则按崇高石成本(costOf)求解并收集缺价，无则单位成本(期望操作次数)；disabled 透传剔除动作
-class FakeMdpWorker {
-  onmessage: ((ev: { data: MdpWorkerResponse }) => void) | null = null
-  onerror: ((e: unknown) => void) | null = null
-  postMessage(req: MdpWorkerRequest): void {
-    const { state, targets, pools, prices, disabled } = req
-    const missing = new Set<string>()
-    const costOf = prices
-      ? (a: Parameters<typeof mdpCostItems>[0]): number => mdpCostItems(a, targets, pools, state.baseCode).reduce((s, it) => {
-          const p = prices[it.currency]
-          if (p == null) missing.add(it.currency)
-          return s + it.count * (p ?? 1)
-        }, 0)
-      : undefined
-    const sol = solveMdp({ state, targets, pools }, { homogenisingOk: true, costOf, disabled })
-    const tops = sol.solvable ? extractTopPlans(sol, 3) : []
-    const explain = extractExplain(sol, (a) => mdpCostItems(a, targets, pools, state.baseCode))
-    setTimeout(() => this.onmessage?.({ data: { tops, missingPrices: [...missing], explain } }), 0)
-  }
-  terminate(): void {}
-}
-vi.stubGlobal('Worker', FakeMdpWorker)
 afterEach(cleanup)
 
 const pickBase = (c: HTMLElement, base: string): void => { fireEvent.click(c.querySelector(`.cs2-pick-btn[data-base="${base}"]`) as HTMLElement) }
@@ -49,7 +23,7 @@ const pickBase = (c: HTMLElement, base: string): void => { fireEvent.click(c.que
 const pickVariant = (c: HTMLElement, base: string, cat: string): void => { fireEvent.click(c.querySelector(`.cs2-pick-btn[data-base="${base}"][data-cat="${cat}"]`) as HTMLElement) }
 const prefixRows = (c: HTMLElement): HTMLElement[] => Array.from(c.querySelectorAll('.cs2-aff-col:first-child .cs2-aff')) as HTMLElement[]
 
-describe('CraftSimView 选择 + 方案', () => {
+describe('CraftSimView 选择 + 可行性', () => {
   it('基底/物等用按钮点选；选非护甲基底后列出词缀，T 阶常显且只到 T4', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     expect(container.querySelectorAll('.cs2-pick-btn[data-base]').length).toBeGreaterThan(5)
@@ -144,43 +118,6 @@ describe('CraftSimView 选择 + 方案', () => {
     expect(container.querySelectorAll('.cs2-aff-col').length).toBe(2)
   })
 
-  it('选目标后不自动计算(卡顿),点按钮手动触发 → 渲染 Top N 方案', async () => {
-    const { container } = render(<CraftSimView lang="cn" />)
-    pickBase(container, 'Wand')
-    fireEvent.click(prefixRows(container)[0])
-    expect(container.querySelector('.cs2-mdp')).toBeNull() // 不再自动求解
-    const btn = container.querySelector('[data-action="compute-mdp"]') as HTMLButtonElement
-    expect(btn).toBeTruthy()
-    fireEvent.click(btn)
-    await new Promise((r) => setTimeout(r, 800)) // 求解在 Worker(测试为 stub)中跑,结果异步回传
-    const plans = container.querySelectorAll('.cs2-mdp')
-    expect(plans.length).toBeGreaterThanOrEqual(1) // Top N 完整方案(不同起手通货去重)
-    expect(container.querySelectorAll('.cs2-mdp .cs2-mstep').length).toBeGreaterThanOrEqual(1)
-    // 过程详解单轨图：阶段卡 + 完成卡 + 结果分布条随方案一起渲染
-    const rail = container.querySelector('[data-testid="explain-rail"]') as HTMLElement
-    expect(rail).toBeTruthy()
-    const cards = rail.querySelectorAll('[data-rail-card]')
-    expect(cards.length).toBeGreaterThanOrEqual(1)
-    expect(rail.querySelector('[data-rail-goal]')).toBeTruthy()
-    expect(rail.querySelectorAll('.cs2-rail-bar').length).toBe(cards.length)
-    // 点阶段卡展开：命中率 chips 数量 = 目标数(此处 1)
-    fireEvent.click(cards[0])
-    expect(rail.querySelectorAll('.cs2-rail-hit').length).toBe(1)
-  })
-
-  it('计算后再改选择 → 结果失效,重新出现计算按钮', async () => {
-    const { container } = render(<CraftSimView lang="cn" />)
-    pickBase(container, 'Wand')
-    const rows = prefixRows(container)
-    fireEvent.click(rows[0])
-    fireEvent.click(container.querySelector('[data-action="compute-mdp"]') as HTMLButtonElement)
-    await new Promise((r) => setTimeout(r, 800))
-    expect(container.querySelector('.cs2-mdp')).toBeTruthy()
-    fireEvent.click(rows[0].querySelector('.cs2-tier-btn[data-tier="2"]') as HTMLElement) // 改 T 阶 → 失效
-    expect(container.querySelector('.cs2-mdp')).toBeNull()
-    expect(container.querySelector('[data-action="compute-mdp"]')).toBeTruthy()
-  })
-
   it('超过 3 条同侧目标判为不可做', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
@@ -197,191 +134,6 @@ describe('CraftSimView 选择 + 方案', () => {
     // 切到很低物等 → 高阶词缀超出要求
     fireEvent.click(container.querySelector('.cs2-pick-btn[data-ilvl="70"]') as HTMLElement)
     expect(container.querySelectorAll('.cs2-tier-btn.over').length).toBeGreaterThan(0)
-  })
-})
-
-describe('方案步骤通货 chip + 游戏内表述 tooltip', () => {
-  const solveWandPlan = async (lang: 'cn' | 'en' | 'tw'): Promise<HTMLElement> => {
-    const { container } = render(<CraftSimView lang={lang} />)
-    pickBase(container, 'Wand')
-    fireEvent.click(prefixRows(container)[0])
-    fireEvent.click(container.querySelector('[data-action="compute-mdp"]') as HTMLButtonElement)
-    await new Promise((r) => setTimeout(r, 800))
-    return container
-  }
-
-  it('步骤标题渲染通货 chip：图标 + 名字（图标缺失时降级为纯名字）', async () => {
-    const container = await solveWandPlan('cn')
-    const chips = container.querySelectorAll('.cs2-mstep-title .cs2-cur-chip')
-    expect(chips.length).toBeGreaterThanOrEqual(1)
-    // 每个 chip 都有名字；图标视命中而定（缺失即无 img，降级不报错）
-    chips.forEach((chip) => {
-      expect(chip.querySelector('.cs2-cur-chip-name')?.textContent).toBeTruthy()
-    })
-    // 至少一个 chip 命中官方图标（Wand 起手基础通货必有图标）
-    expect(container.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-icon').length).toBeGreaterThanOrEqual(1)
-  })
-
-  it('chip tooltip 仿游戏内样式：头部名称条 + 分隔线 + 通用表述行（当前语言）', async () => {
-    const cn = await solveWandPlan('cn')
-    // 头部名称条与金系分隔线：结构断言
-    const tips = cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip')
-    expect(tips.length).toBeGreaterThanOrEqual(1)
-    expect(cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-head').length).toBeGreaterThanOrEqual(1)
-    // 至少一个 chip 有通用表述行（有 effect 数据者），且非空
-    const effects = cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-effect')
-    expect(effects.length).toBeGreaterThanOrEqual(1)
-    expect(Array.from(effects).every((e) => (e.textContent ?? '').trim().length > 0)).toBe(true)
-    expect(cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-tip .cs2-tip-sep').length).toBeGreaterThanOrEqual(1)
-  })
-
-  it('chip 名字按语言本地化（cn 中文 / en 英文）', async () => {
-    const cn = await solveWandPlan('cn')
-    const cnNames = Array.from(cn.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-name')).map((n) => n.textContent)
-    // 存在中文通货名（含 CJK 字符）
-    expect(cnNames.some((n) => /[一-鿿]/.test(n ?? ''))).toBe(true)
-    cleanup()
-    const en = await solveWandPlan('en')
-    const enNames = Array.from(en.querySelectorAll('.cs2-mstep-title .cs2-cur-chip-name')).map((n) => n.textContent)
-    // 英文名不含 CJK
-    expect(enNames.every((n) => !/[一-鿿]/.test(n ?? ''))).toBe(true)
-  })
-})
-
-// P1 过程详解单轨图组件级：伪造 explain 数据验证回退车道、hover 联动高亮与候选词缀清单
-describe('CraftExplainRail 车道联动 + 候选清单（P1）', () => {
-  const target: TargetAffixSpec = {
-    targetId: 'tg1', statId: 's1', family: 'F1', gen: 'prefix', label: '增加#%火焰伤害',
-    tier: { mode: 'minimum', tier: 1 }, source: 'any', required: true,
-  }
-  const fakeExplain: MdpExplain = {
-    expectedTotal: 10, costSum: 10,
-    bill: [{ currency: 'Chaos Orb', count: 8 }],
-    stages: [
-      {
-        kind: 'alchemy', gen: null, costItems: [{ currency: 'Orb of Alchemy', count: 1 }],
-        effect: { setRarity: 'rare', added: { side: 'both', count: 4 } },
-        uses: 1, cost: 0.2, meanHits: 0, targetHitRates: [0],
-        outcome: { forward: 0.1, stay: 0, lateral: 0.9, backward: 0 },
-        forwardTo: [{ to: 1, prob: 0.1 }], lateralTo: [{ to: 1, prob: 0.9 }], backwardTo: [],
-      },
-      {
-        kind: 'chaos', gen: null, costItems: [{ currency: 'Chaos Orb', count: 1 }],
-        effect: { removed: { side: 'random', count: 1 }, added: { side: 'random', count: 1 } },
-        uses: 8, cost: 9.8, meanHits: 0.4, targetHitRates: [0.4],
-        outcome: { forward: 0.2, stay: 0.6, lateral: 0, backward: 0.2 },
-        forwardTo: [{ to: -1, prob: 0.2 }], lateralTo: [], backwardTo: [{ to: 0, prob: 0.2 }],
-      },
-    ],
-  }
-  const stubPool = { guaranteed: null, groups: [{ key: 'prefix|f', label: '增加#%火焰伤害', gen: 'prefix' as const, share: 0.62, tiers: [1, 2, 3] }] }
-
-  it('回退链接画左侧红色虚线车道；hover 回退徽标 → 车道加粗、目标阶段卡高亮', () => {
-    const { container } = render(
-      <CraftExplainRail explain={fakeExplain} targets={[target]} lang="cn" priced={false} divine={0} classCode="Wand" candidatesFor={() => stubPool} />
-    )
-    const lanes = container.querySelectorAll('.cs2-rail-overlay path[stroke-dasharray]')
-    expect(lanes.length).toBe(1) // 阶段2 → 阶段1 一条回退车道
-    const badge = container.querySelector('.cs2-rail-out .back') as HTMLElement
-    expect(badge).toBeTruthy()
-    const cards = container.querySelectorAll('[data-rail-card]')
-    expect(cards[0].className).not.toContain('back-hl')
-    fireEvent.mouseEnter(badge)
-    expect(cards[0].className).toContain('back-hl') // 回退目标 = 阶段1
-    expect((container.querySelector('.cs2-rail-overlay path[stroke-dasharray]') as SVGPathElement).getAttribute('stroke-width')).toBe('2.4')
-    fireEvent.mouseLeave(badge)
-    expect(cards[0].className).not.toContain('back-hl')
-  })
-
-  it('展开阶段卡渲染候选词缀清单（名称/T阶/占比）；guaranteed 效果显示保证词', () => {
-    const { container } = render(
-      <CraftExplainRail explain={fakeExplain} targets={[target]} lang="cn" priced={false} divine={0} classCode="Wand" candidatesFor={() => stubPool} />
-    )
-    fireEvent.click(container.querySelectorAll('[data-rail-card]')[0])
-    const pool = container.querySelector('[data-testid="rail-pool"]') as HTMLElement
-    expect(pool).toBeTruthy()
-    const row = pool.querySelector('.cs2-rail-pool-row') as HTMLElement
-    expect(row.querySelector('.cs2-rail-pool-name')?.textContent).toBe('增加#%火焰伤害')
-    expect(row.querySelector('.cs2-rail-pool-tiers')?.textContent).toBe('T1–T3')
-    expect(row.querySelector('.cs2-rail-pool-share')?.textContent).toBe('62%')
-    cleanup()
-    // guaranteed:候选区显示保证词名 + 「保证命中」
-    const g = render(
-      <CraftExplainRail explain={fakeExplain} targets={[target]} lang="cn" priced={false} divine={0} classCode="Wand"
-        candidatesFor={() => ({ guaranteed: '增加#%火焰伤害', groups: [] })} />
-    )
-    fireEvent.click(g.container.querySelectorAll('[data-rail-card]')[0])
-    const grow = g.container.querySelector('.cs2-rail-pool-row.guaranteed') as HTMLElement
-    expect(grow).toBeTruthy()
-    expect(grow.querySelector('.cs2-rail-pool-share')?.textContent).toBe('保证命中')
-  })
-})
-
-// §17 通货 tip 仿游戏内样式 + 精髓显示具体保证词缀
-// 样本原为 Flail/Dagger；2026-07-11 未开放分类隐藏后改用可见基底（战矛/生命药剂）
-describe('精髓 chip tip 显示该基底具体保证词缀', () => {
-  it('essenceModsFor：Spear 完美磨砺精髓返回该基底具体保证前缀词缀（三语齐全）', () => {
-    const mods = essenceModsFor('Spear', 'Perfect Essence of Abrasion')
-    expect(mods.length).toBe(1)
-    expect(mods[0].gen).toBe('prefix')
-    expect(mods[0].textCn).toBe('获得等同于伤害(15—20)%的额外物理伤害')
-    expect(mods[0].textEn).toBe('Gain (15—20)% of Damage as Extra Physical Damage')
-    expect(mods[0].textTw).toBe('獲得等同於傷害(15—20)%的額外物理傷害')
-    // 非精髓/无匹配 → 空数组
-    expect(essenceModsFor('Spear', 'Exalted Orb')).toHaveLength(0)
-    expect(essenceModsFor('Nope', 'Perfect Essence of Abrasion')).toHaveLength(0)
-  })
-
-  it('精髓 chip tip：追加「前缀/后缀 + 保证词缀」行，三语切换正确', () => {
-    // cn：前缀标 + 中文保证词缀
-    const cn = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="cn" classCode="Spear" />)
-    const cnRows = cn.container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod')
-    expect(cnRows.length).toBe(1)
-    expect(cnRows[0].querySelector('b')?.textContent).toBe('前缀')
-    expect(cnRows[0].querySelector('span')?.textContent).toBe('获得等同于伤害(15—20)%的额外物理伤害')
-    cleanup()
-    // tw：後綴标（此例为前綴）+ 繁体保证词缀
-    const tw = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="tw" classCode="Spear" />)
-    const twRow = tw.container.querySelector('.cs2-cur-chip-tip .cs2-tip-essmod')!
-    expect(twRow.querySelector('b')?.textContent).toBe('前綴')
-    expect(twRow.querySelector('span')?.textContent).toBe('獲得等同於傷害(15—20)%的額外物理傷害')
-    cleanup()
-    // en：Prefixes 标 + 英文保证词缀
-    const en = render(<CurrencyChip en="Perfect Essence of Abrasion" lang="en" classCode="Spear" />)
-    const enRow = en.container.querySelector('.cs2-cur-chip-tip .cs2-tip-essmod')!
-    expect(enRow.querySelector('b')?.textContent).toBe('Prefixes')
-    expect(enRow.querySelector('span')?.textContent).toBe('Gain (15—20)% of Damage as Extra Physical Damage')
-  })
-
-  it('同名前后缀两条都列（如 Essence of the Abyss 前后缀各一）', () => {
-    const rows = essenceModsFor('Body Armour', 'Essence of the Abyss')
-    expect(rows.length).toBe(2)
-    const { container } = render(<CurrencyChip en="Essence of the Abyss" lang="cn" classCode="Body Armour" />)
-    expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(2)
-    const tags = Array.from(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod b')).map((b) => b.textContent).sort()
-    expect(tags).toEqual(['前缀', '后缀'])
-  })
-
-  it('非精髓 chip 结构不变：有 effect 则头部+分隔线+表述行，无 essmod 行', () => {
-    const { container } = render(<CurrencyChip en="Chaos Orb" lang="cn" classCode="Spear" />)
-    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-head')?.textContent).toBeTruthy()
-    expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(0)
-    // 有游戏内表述数据者显示表述行与分隔线；无则仅头部（见下一用例）
-    const effect = container.querySelector('.cs2-cur-chip-tip .cs2-tip-effect')
-    if (effect) {
-      expect((effect.textContent ?? '').trim().length).toBeGreaterThan(0)
-      expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-sep')).toBeTruthy()
-    }
-  })
-
-  it('无 effect 且非精髓：tip 仅名称头部（无分隔线/表述/词缀行）', () => {
-    // 构造一个库内无 effect、非精髓的通货名（不存在于 currency_effect / craft_essence）
-    const fake = '__no_such_currency_zzz__'
-    const { container } = render(<CurrencyChip en={fake} lang="cn" classCode="Spear" />)
-    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-head')?.textContent).toBe(fake)
-    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-sep')).toBeNull()
-    expect(container.querySelector('.cs2-cur-chip-tip .cs2-tip-effect')).toBeNull()
-    expect(container.querySelectorAll('.cs2-cur-chip-tip .cs2-tip-essmod').length).toBe(0)
   })
 })
 

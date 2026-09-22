@@ -32,7 +32,7 @@ export interface StructuredEffect {
   slots?: string[]
 }
 
-/** enumerate 阶段 ctx:solve 从抽象状态预算一次的共性量,各 behavior 直接取用不重算 */
+/** enumerate 阶段 ctx:调用方从抽象状态预算一次的共性量,各 behavior 直接取用不重算 */
 export interface EnumerateCtx {
   targets: TargetAffixSpec[]
   pools: CraftRoutePools

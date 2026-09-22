@@ -1,9 +1,7 @@
 import { describe, expect, it, beforeAll } from 'vitest'
-import { solveMdp } from '@shared/craft-solver/mdp/solve'
-import { extractPlan } from '@shared/craft-solver/mdp/plan'
 import { isGoal, toAbstract } from '@shared/craft-solver/mdp/state'
 import { analyzeTargets } from '@shared/craft-solver/state'
-import type { CraftAffixInstance, CraftItemState, CraftRoutePools, SolEssence, SolMod, TargetAffixSpec } from '@shared/craft-solver'
+import type { CraftAffixInstance, CraftItemState, TargetAffixSpec } from '@shared/craft-solver'
 import { getCraftJson } from '../../../../helpers/game-data'
 
 export type Gen = 'prefix' | 'suffix'
@@ -20,23 +18,6 @@ let classes: Record<string, CraftClassData> = {}
 async function loadClasses(): Promise<void> {
   classes = ((await getCraftJson()) as unknown as { classes: Record<string, CraftClassData> }).classes
 }
-
-const toMods = (rows: Row[], gen: Gen): SolMod[] =>
-  rows.map((r) => ({ statId: r[6] ?? r[0], family: r[0], gen, tier: r[2], ilvl: r[3], weight: r[4] }))
-
-const poolsFor = (cls: CraftClassData): CraftRoutePools => ({
-  normal: [...toMods(cls.prefix, 'prefix'), ...toMods(cls.suffix, 'suffix')],
-  desecrated: [...toMods(cls.desecrated.prefix, 'prefix'), ...toMods(cls.desecrated.suffix, 'suffix')],
-  essence: cls.essence.map((e): SolEssence => ({
-    statId: e[3],
-    family: null,
-    gen: e[0] === 'p' ? 'prefix' : 'suffix',
-    essenceName: e[1],
-    isPerfect: e[4] === 1,
-    removes: e[5] === 1,
-  })),
-  socket: [],
-})
 
 export interface AffixSpec { gen: Gen; family: string; name: string; tier: number }
 
@@ -114,15 +95,6 @@ export function runRealFullAffixCase(baseCode: string, affixes: readonly AffixSp
       expect(analysis.unwanted).toHaveLength(0)
       expect(analysis.blocked).toHaveLength(0)
       expect(isGoal(toAbstract(state, targets))).toBe(true)
-
-      const sol = solveMdp({ state, targets, pools: poolsFor(cls) })
-      const plan = extractPlan(sol)
-      expect(sol.truncated).toBe(false)
-      expect(sol.converged).toBe(true)
-      expect(sol.solvable).toBe(true)
-      expect(plan.solvable).toBe(true)
-      expect(plan.expectedTotal).toBe(0)
-      expect(plan.steps).toHaveLength(0)
     })
   })
 }

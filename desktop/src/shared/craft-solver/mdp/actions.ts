@@ -1,5 +1,5 @@
 /**
- * 全枚举状态图 MDP —— 阶段②(前半):动作枚举(方法论 §5)。
+ * 通货单步规则 —— 动作枚举(方法论 §5)。
  * 薄壳分发:MdpAction/MdpActionKind 类型定义在此(公共 API),枚举逐 behavior 调 enumerate 拼接。
  * 各通货的合法动作变体(含预兆正交维度笛卡尔积)搬入 behaviors/*;本文件只做上下文预算 + 遍历。
  *
@@ -58,7 +58,7 @@ export interface MdpAction {
 /**
  * 枚举抽象状态下的全部合法动作(§5;不含转移)。goal / 腐化 → 无动作(吸收态)。
  * boneFloors = 该物品类目可用的遗骨档 min_mod_level（[0]=仅 Preserved / [0,40]=Preserved+Ancient），
- * 由 solve 从 bonesForBase(baseCode) 派生传入（AbstractState 不含 baseCode）。
+ * 由调用方从 bonesForBase(baseCode) 派生传入（AbstractState 不含 baseCode）。
  */
 export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], pools: CraftRoutePools, homogenisingOk = false, boneFloors: number[] = [0]): MdpAction[] {
   if (s.corrupted) return []

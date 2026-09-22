@@ -9,7 +9,7 @@
 | 第一次理解项目 | [产品概览](product/README.md) → [系统架构](architecture/README.md) → [工程规范](standards/engineering.md) |
 | 修改界面 | [UI 设计规范](standards/ui-design.md) → 对应视图代码与 CSS |
 | 修改数据库或数据管线 | [数据与管线](architecture/data-pipeline.md) → [数据库设计](architecture/database/design.md) → `desktop/pipeline/lib/schema.mjs` |
-| 修改做装算法 | [做装求解器](architecture/crafting-solver.md) → 对应源码与测试 |
+| 修改做装规则 | [做装规则层](architecture/crafting-solver.md) → 对应源码与测试 |
 | 追溯已完成需求 | [需求索引](requirements/README.md) |
 | 查外部事实或竞品结论 | [调研索引](research/README.md) |
 | 查旧方案为什么被替换 | [历史归档](archive/README.md) |

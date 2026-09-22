@@ -34,10 +34,7 @@ export { EXALT_VARIANTS, EXALT_FLOORS, PERFECT_EXALT_MIN_LEVEL, BONE_VARIANTS, B
 export { solveCraftRoutes } from './search'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
 export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type GuaranteedStep, type GuaranteeMethod, type BuyAdvice } from './guaranteed'
-// 全枚举状态图 MDP：当前架构见 doc/architecture/crafting-solver.md
-export { solveMdp, type MdpSolution, type Node as MdpNode } from './mdp/solve'
-export { extractPlan, extractTopPlans, type MdpPlan, type MdpPlanStep } from './mdp/plan'
-export { extractExplain, type MdpExplain, type ExplainStage, type ExplainLink } from './mdp/explain'
+// 通货单步规则（抽象状态、合法动作、单步转移、通货组合）：见 doc/architecture/crafting-solver.md
 export type { StructuredEffect } from './mdp/behaviors/types'
 export { toAbstract, abstractSignature, packState, isGoal, type AbstractState } from './mdp/state'
 export { enumerateActions, MDP_CURRENCY, type MdpAction, type MdpActionKind } from './mdp/actions'
