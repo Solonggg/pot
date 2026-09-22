@@ -1,0 +1,163 @@
+// game.db 查询（S1–S9），装配成与桌面 IPC 返回值同形的结构；每个查询首次读后缓存在实例里。
+// author: wangjie
+import Foundation
+
+@MainActor
+final class GameDataApi {
+    private let db: GameDB
+    private let decoder = JSONDecoder()
+    private var cache: [String: Any] = [:]
+
+    init(db: GameDB) { self.db = db }
+
+    /// S1 数据版本：meta 表全部键值，另加 user_version。
+    func meta() throws -> [String: String] {
+        try cached("meta") {
+            var out: [String: String] = [:]
+            for r in try db.rows("SELECT key, value FROM meta ORDER BY key") { out[r[0] ?? ""] = r[1] ?? "" }
+            out["user_version"] = try db.rows("PRAGMA user_version").first?[0]
+            return out
+        }
+    }
+
+    /// S2 库内联盟，只在断网且无物价缓存时兜底。
+    func leagues() throws -> [ModLeagueDef] {
+        try cached("leagues") {
+            try db.rows("SELECT id, realm, text FROM league WHERE realm='poe2' ORDER BY sort").map {
+                ModLeagueDef(id: $0[0] ?? "", realm: $0[1] ?? "", text: $0[2] ?? "")
+            }
+        }
+    }
+
+    /// S3 词缀基底：剔除粗类和未实装类；中文名为空回退英文（同桌面 loadCraft）。
+    func craftClasses() throws -> [CraftClass] {
+        try cached("craftClasses") {
+            try db.rows("""
+                SELECT code, group_code, name_en, name_cn, name_tw FROM item_class
+                WHERE code NOT IN ('Gem','Currency','Charm','Map Fragment','Vault Key','Jewel','Unique','Wombgift')
+                  AND code NOT IN ('Claw','Dagger','One Hand Sword','One Hand Axe','Flail','Two Hand Sword','Two Hand Axe','TrapTool')
+                ORDER BY sort
+                """).map { r in
+                let en = r[2] ?? ""
+                let or = { (s: String?) in s?.isEmpty == false ? s! : en }
+                return CraftClass(code: r[0] ?? "", group: r[1] ?? "", label: .init(en: en, cn: or(r[3]), tw: or(r[4])))
+            }
+        }
+    }
+
+    /// S4 某基底 normal 池前后缀；statId = scope.hash，无 scope 时只用 hash。
+    func craftMods(classCode: String) throws -> [CraftMod] {
+        try cached("craftMods|" + classCode) {
+            try db.rows("""
+                SELECT gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw
+                FROM modifier WHERE class_code = ? AND pool = 'normal' ORDER BY id
+                """, [classCode]).map { r in
+                CraftMod(family: r[1] ?? "", name: r[2] ?? "", tier: Int(r[3] ?? "") ?? 0, ilvl: Int(r[4] ?? "") ?? 0,
+                         weight: Int(r[5] ?? "") ?? 0, textEn: r[8] ?? "", textCn: r[9], textTw: r[10],
+                         statId: r[7].map { hash in r[6].map { "\($0).\(hash)" } ?? hash }, gen: r[0] ?? "")
+            }
+        }
+    }
+
+    /// S5 基础物品，键为 slug。本表无详情的行取同名通货详情并注入三语名（D1，同桌面 readItemDetails），两边都没有则跳过。
+    func itemDetails() throws -> [String: ItemDetail] {
+        try cached("itemDetails") {
+            var out: [String: ItemDetail] = [:]
+            for r in try db.rows("""
+                SELECT b.slug, b.cls, b.grp, b.icon, i.name_en, b.tt_en, b.tt_cn, b.tt_tw, c.tt_en, c.tt_cn, c.tt_tw, ci.name_cn, ci.name_tw
+                FROM item_base_detail b JOIN item i ON i.id = b.item_id
+                LEFT JOIN item ci ON ci.name_en = i.name_en AND ci.kind = 'currency'
+                LEFT JOIN item_currency_detail c ON c.item_id = ci.id
+                """) {
+                let en: GemTooltip, cn: GemTooltip?, tw: GemTooltip?
+                if let tt = r[5] {
+                    (en, cn, tw) = (try json(tt), try r[6].map { try json($0) }, try r[7].map { try json($0) })
+                } else if let tt = r[8] {
+                    let nameEn = r[4] ?? ""
+                    let gem = { (s: String, name: String?) throws -> GemTooltip in
+                        let t: CurrencyTooltip = try self.json(s)
+                        return GemTooltip(name: name ?? nameEn, headTag: t.headTag, lines: t.lines)
+                    }
+                    (en, cn, tw) = (try gem(tt, nameEn), try r[9].map { try gem($0, r[11]) }, try r[10].map { try gem($0, r[12]) })
+                } else {
+                    continue
+                }
+                out[r[0] ?? ""] = ItemDetail(cls: r[1] ?? "", grp: r[2] ?? "", icon: r[3], en: en, cn: cn, tw: tw)
+            }
+            return out
+        }
+    }
+
+    /// S6 传奇物品，追加基底所属分类 baseCls。
+    func uniqueEntries() throws -> [UniqueEntry] {
+        try cached("uniqueEntries") {
+            try db.rows("""
+                SELECT i.name_en, i.name_cn, i.name_tw, u.grp, u.icon, u.base_en, u.base_cn, u.base_tw, u.tt_en, u.tt_cn, u.tt_tw, b.cls
+                FROM item_unique_detail u JOIN item i ON i.id = u.item_id AND i.kind = 'unique'
+                LEFT JOIN item bi ON bi.name_en = u.base_en AND bi.kind = 'base'
+                LEFT JOIN item_base_detail b ON b.item_id = bi.id
+                """).map { r in
+                UniqueEntry(nameEn: r[0] ?? "", nameCn: r[1], nameTw: r[2], grp: r[3] ?? "", icon: r[4], base: r[5],
+                            baseCn: r[6], baseTw: r[7], en: try json(r[8] ?? ""), cn: try r[9].map { try json($0) },
+                            tw: try r[10].map { try json($0) }, baseCls: r[11])
+            }
+        }
+    }
+
+    /// 物价详情用的传奇表，键为英文名，由 S6 派生。
+    func uniqueDetails() throws -> [String: UniqueDetail] {
+        try cached("uniqueDetails") {
+            Dictionary(try uniqueEntries().map { ($0.nameEn, UniqueDetail(base: $0.base, en: $0.en, cn: $0.cn, tw: $0.tw)) },
+                       uniquingKeysWith: { $1 })
+        }
+    }
+
+    /// S7 通货详情，键为英文名。
+    func currencyDetails() throws -> [String: CurrencyDetail] {
+        try cached("currencyDetails") {
+            var out: [String: CurrencyDetail] = [:]
+            for r in try db.rows("""
+                SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw
+                FROM item_currency_detail d JOIN item i ON i.id = d.item_id
+                """) {
+                out[r[0] ?? ""] = CurrencyDetail(stackMax: r[1].flatMap { Int($0) }, nameCn: r[2], nameTw: r[3], variant: r[4],
+                                                 en: try json(r[5] ?? ""), cn: try r[6].map { try json($0) },
+                                                 tw: try r[7].map { try json($0) })
+            }
+            return out
+        }
+    }
+
+    /// S8 通货译名：交易站名打底，item_term 覆盖。
+    func currencyAlias() throws -> [String: CurrencyAliasEntry] {
+        try cached("currencyAlias") {
+            var out: [String: CurrencyAliasEntry] = [:]
+            for r in try db.rows("SELECT name_en, market_name_cn, market_name_tw FROM item WHERE market_id IS NOT NULL")
+                + db.rows("SELECT term_en, term_cn, term_tw FROM item_term") {
+                out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
+            }
+            return out
+        }
+    }
+
+    /// S9 交易站物品名三语行。
+    func tradeItemRows() throws -> [ItemRow] {
+        try cached("tradeItemRows") {
+            try db.rows("SELECT category, type_en, name_en, type_tw, type_cn, name_tw, name_cn, is_unique FROM trade_item ORDER BY sort").map {
+                ItemRow(category: $0[0] ?? "", typeEn: $0[1] ?? "", nameEn: $0[2], typeTw: $0[3], typeCn: $0[4],
+                        nameTw: $0[5], nameCn: $0[6], unique: $0[7] == "1")
+            }
+        }
+    }
+
+    private func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
+        if let hit = cache[key] as? T { return hit }
+        let value = try load()
+        cache[key] = value
+        return value
+    }
+
+    private func json<T: Decodable>(_ s: String) throws -> T {
+        try decoder.decode(T.self, from: Data(s.utf8))
+    }
+}
