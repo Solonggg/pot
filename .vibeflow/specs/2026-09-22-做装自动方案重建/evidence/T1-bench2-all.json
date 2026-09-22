@@ -1,0 +1,751 @@
+{
+  "ref": 40680.7976,
+  "refSteps": "点金石 > 分裂石 > 崇高石 > 遗骨亵渎·古老",
+  "missingPrices": [],
+  "candidates": [
+    {
+      "index": 1,
+      "without": [],
+      "V0": 40680.78449001255,
+      "relToRef": 3.222647593527697e-7,
+      "rounds": 24,
+      "converged": true,
+      "cpu": {
+        "cpuUserMs": 5254.117,
+        "cpuSysMs": 80.236,
+        "wallMs": 4417.818334
+      },
+      "stats": {
+        "buildMs": 2034,
+        "materializeMs": 136.93616699999893,
+        "evaluateMs": 522.3021249999997,
+        "improveMs": 1259.754501,
+        "solveMs": 4104.534875,
+        "planMs": 9.641582999999628,
+        "explainMs": 34.761875000000146,
+        "momentsMs": 98.58287500000006,
+        "rolloutMs": 170.13358400000016,
+        "totalMs": 4417.654792,
+        "warmKept": 0,
+        "warmPicked": 0
+      },
+      "stages": 21,
+      "costSum": 40680.78450178557,
+      "identityRel": 2.894001046510638e-10,
+      "moments": {
+        "cost": {
+          "mean": 40680.78449001255,
+          "variance": 520752491.7098923,
+          "sd": 22820.00200941911,
+          "p10": 11435.775189110562,
+          "p50": 40680.78449001255,
+          "p90": 69925.79379091454
+        },
+        "ops": {
+          "mean": 7577.791343227217,
+          "variance": 24154440.46587252,
+          "sd": 4914.716722851127,
+          "p10": 1279.3284328491272,
+          "p50": 7577.791343227217,
+          "p90": 13876.254253605308
+        }
+      },
+      "sim": {
+        "runs": 2000,
+        "steps": 14677298,
+        "cost": {
+          "mean": 39796.967381594775,
+          "p10": 18156.252978518605,
+          "p50": 34634.752978518605,
+          "p90": 67530.33525390923
+        },
+        "ops": {
+          "mean": 7341.6415,
+          "p10": 2265,
+          "p50": 6360,
+          "p90": 13629
+        }
+      },
+      "rolloutMeanRel": 0.02172566531097152,
+      "rolloutOpsMeanRel": 0.031163413260023372,
+      "rolloutP50Rel": 0.17456545785800331,
+      "firstSteps": [
+        {
+          "label": "点金石",
+          "v": 40680.78449001255,
+          "forwardProb": 0.020482878614470495
+        },
+        {
+          "label": "分裂石",
+          "v": 12992.98031190838,
+          "forwardProb": 0
+        },
+        {
+          "label": "崇高石",
+          "v": 4303.114546540229,
+          "forwardProb": 0.003843197540353574
+        },
+        {
+          "label": "遗骨亵渎·古老",
+          "v": 2198.552978515625,
+          "forwardProb": 1
+        }
+      ],
+      "bill": [
+        {
+          "currency": "Chaos Orb",
+          "count": 6568.975893213621
+        },
+        {
+          "currency": "Greater Chaos Orb",
+          "count": 900.7984941532213
+        },
+        {
+          "currency": "Omen of Sinistral Erasure",
+          "count": 338.17321826268585
+        },
+        {
+          "currency": "Omen of Dextral Erasure",
+          "count": 311.35704616325984
+        },
+        {
+          "currency": "Omen of Whittling",
+          "count": 218.70625936672164
+        },
+        {
+          "currency": "Ancient Jawbone",
+          "count": 78.96620130049118
+        },
+        {
+          "currency": "Omen of Dextral Necromancy",
+          "count": 78.07917060028278
+        },
+        {
+          "currency": "Orb of Annulment",
+          "count": 49.70055194778289
+        },
+        {
+          "currency": "Greater Exalted Orb",
+          "count": 48.76599740986872
+        },
+        {
+          "currency": "Omen of Sinistral Exaltation",
+          "count": 26.44442410303885
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "without": [
+        "Greater Chaos Orb"
+      ],
+      "V0": 51849.77160529714,
+      "relToRef": 0.27455150007425466,
+      "rounds": 24,
+      "converged": true,
+      "cpu": {
+        "cpuUserMs": 5243.17,
+        "cpuSysMs": 69.09,
+        "wallMs": 4485.679041
+      },
+      "stats": {
+        "buildMs": 1953,
+        "materializeMs": 162.31104299999788,
+        "evaluateMs": 718.2419139999975,
+        "improveMs": 1135.9008339999991,
+        "solveMs": 4136.6887910000005,
+        "planMs": 10.506833999999799,
+        "explainMs": 27.39983299999949,
+        "momentsMs": 108.79562500000065,
+        "rolloutMs": 200.67941699999938,
+        "totalMs": 4484.0705,
+        "warmKept": 22103,
+        "warmPicked": 10537
+      },
+      "stages": 18,
+      "costSum": 51849.77159990795,
+      "identityRel": 1.0393845956600627e-10,
+      "moments": {
+        "cost": {
+          "mean": 51849.77160529714,
+          "variance": 1017537772.4846234,
+          "sd": 31898.86788719348,
+          "p10": 10969.727525363953,
+          "p50": 51849.77160529714,
+          "p90": 92729.81568523032
+        },
+        "ops": {
+          "mean": 8881.029697701348,
+          "variance": 30364556.523910046,
+          "sd": 5510.404388419242,
+          "p10": 1819.162326938831,
+          "p50": 8881.029697701348,
+          "p90": 15942.897068463864
+        }
+      },
+      "sim": {
+        "runs": 2000,
+        "steps": 17877086,
+        "cost": {
+          "mean": 53010.258543948294,
+          "p10": 21335.252978518605,
+          "p50": 43628.83525390923,
+          "p90": 95337.7529785186
+        },
+        "ops": {
+          "mean": 8941.5385,
+          "p10": 3041,
+          "p50": 7760,
+          "p90": 16061
+        }
+      },
+      "rolloutMeanRel": 0.022381717464163283,
+      "rolloutOpsMeanRel": 0.006813264267578591,
+      "rolloutP50Rel": 0.18842896684140323,
+      "firstSteps": [
+        {
+          "label": "点金石",
+          "v": 51849.77160529714,
+          "forwardProb": 0.020482878614470495
+        },
+        {
+          "label": "分裂石",
+          "v": 18331.13281374523,
+          "forwardProb": 0
+        },
+        {
+          "label": "崇高石",
+          "v": 4941.152978515624,
+          "forwardProb": 0.003843197540353574
+        },
+        {
+          "label": "遗骨亵渎·古老",
+          "v": 2198.552978515625,
+          "forwardProb": 1
+        }
+      ],
+      "bill": [
+        {
+          "currency": "Chaos Orb",
+          "count": 8522.979001743814
+        },
+        {
+          "currency": "Omen of Sinistral Erasure",
+          "count": 721.1021077058116
+        },
+        {
+          "currency": "Omen of Dextral Erasure",
+          "count": 547.4738885043115
+        },
+        {
+          "currency": "Omen of Whittling",
+          "count": 182.8010191053729
+        },
+        {
+          "currency": "Orb of Annulment",
+          "count": 136.68157380773798
+        },
+        {
+          "currency": "Greater Exalted Orb",
+          "count": 136.33301964098914
+        },
+        {
+          "currency": "Omen of Sinistral Exaltation",
+          "count": 89.03523101031485
+        },
+        {
+          "currency": "Ancient Jawbone",
+          "count": 78.63632216713737
+        },
+        {
+          "currency": "Omen of Dextral Necromancy",
+          "count": 78.00995136458779
+        },
+        {
+          "currency": "Perfect Chaos Orb",
+          "count": 75.71729016379876
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "without": [
+        "Greater Chaos Orb",
+        "Perfect Chaos Orb"
+      ],
+      "V0": 54058.33347908375,
+      "relToRef": 0.3288415338022711,
+      "rounds": 13,
+      "converged": true,
+      "cpu": {
+        "cpuUserMs": 3704.11,
+        "cpuSysMs": 43.108,
+        "wallMs": 3299.403958000001
+      },
+      "stats": {
+        "buildMs": 1774,
+        "materializeMs": 81.58554200000253,
+        "evaluateMs": 485.77237500000047,
+        "improveMs": 516.6287490000013,
+        "solveMs": 2947.080666,
+        "planMs": 9.170917000001282,
+        "explainMs": 25.27991699999984,
+        "momentsMs": 113.07733299999927,
+        "rolloutMs": 203.2871670000004,
+        "totalMs": 3297.8960000000006,
+        "warmKept": 31074,
+        "warmPicked": 1566
+      },
+      "stages": 17,
+      "costSum": 54058.33347766653,
+      "identityRel": 2.621646301021492e-11,
+      "moments": {
+        "cost": {
+          "mean": 54058.33347908375,
+          "variance": 1117778816.9449391,
+          "sd": 33433.19932260356,
+          "p10": 11211.964546036477,
+          "p50": 54058.33347908375,
+          "p90": 96904.70241213101
+        },
+        "ops": {
+          "mean": 8906.601871603898,
+          "variance": 29901253.612958506,
+          "sd": 5468.2038744873535,
+          "p10": 1898.8166355375806,
+          "p50": 8906.601871603898,
+          "p90": 15914.387107670216
+        }
+      },
+      "sim": {
+        "runs": 2000,
+        "steps": 17707567,
+        "cost": {
+          "mean": 54206.78467993462,
+          "p10": 22368.752978518605,
+          "p50": 46314.83525390923,
+          "p90": 96350.7529785186
+        },
+        "ops": {
+          "mean": 8856.779,
+          "p10": 3039,
+          "p50": 7832,
+          "p90": 15907
+        }
+      },
+      "rolloutMeanRel": 0.0027461298063935734,
+      "rolloutOpsMeanRel": 0.0055939259800915995,
+      "rolloutP50Rel": 0.1671926108065109,
+      "firstSteps": [
+        {
+          "label": "点金石",
+          "v": 54058.33347908375,
+          "forwardProb": 0.020482878614470495
+        },
+        {
+          "label": "分裂石",
+          "v": 19766.30079663489,
+          "forwardProb": 0
+        },
+        {
+          "label": "崇高石",
+          "v": 4941.152978515624,
+          "forwardProb": 0.003843197540353574
+        },
+        {
+          "label": "遗骨亵渎·古老",
+          "v": 2198.552978515625,
+          "forwardProb": 1
+        }
+      ],
+      "bill": [
+        {
+          "currency": "Chaos Orb",
+          "count": 8621.282163514912
+        },
+        {
+          "currency": "Omen of Dextral Erasure",
+          "count": 604.7103855073258
+        },
+        {
+          "currency": "Omen of Sinistral Erasure",
+          "count": 600.3620170646566
+        },
+        {
+          "currency": "Omen of Whittling",
+          "count": 377.29256570572215
+        },
+        {
+          "currency": "Orb of Annulment",
+          "count": 138.17720991362984
+        },
+        {
+          "currency": "Greater Exalted Orb",
+          "count": 137.83867411527694
+        },
+        {
+          "currency": "Omen of Sinistral Exaltation",
+          "count": 96.05184621071881
+        },
+        {
+          "currency": "Omen of Dextral Annulment",
+          "count": 81.12809039433178
+        },
+        {
+          "currency": "Ancient Jawbone",
+          "count": 78.56014837001
+        },
+        {
+          "currency": "Omen of Dextral Necromancy",
+          "count": 78.0095591128007
+        }
+      ]
+    }
+  ],
+  "totalCpuUserMs": 14253.367,
+  "totalCpuSysMs": 199.215,
+  "totalWallMs": 12219.105833,
+  "allCpuUserMs": 14455.619,
+  "memBaseBytes": 16400329,
+  "memPeakBytes": 57010579,
+  "memAfterBytes": 47949731,
+  "rssPeakBytes": 219774976,
+  "gcSample": true,
+  "samples": [
+    {
+      "line": "[mdp2] build states=32704 actions=892996 branches=6666846 templates=54317 tplBranches=775635 diffs=789 transitionCalls=902094 buildMs=2034",
+      "liveBytes": 53349129,
+      "rss": 183353344
+    },
+    {
+      "line": "[mdp2] pi=0 V0=Infinity matMs=13 evalMs=34 impMs=52 switches=30904 vRel=inf blocks=6004 maxBlock=735 iters=350 fb=0",
+      "liveBytes": 53900968,
+      "rss": 192167936
+    },
+    {
+      "line": "[mdp2] pi=1 V0=Infinity matMs=4 evalMs=5 impMs=57 switches=29472 vRel=inf blocks=30962 maxBlock=113 iters=172 fb=0",
+      "liveBytes": 53904072,
+      "rss": 192479232
+    },
+    {
+      "line": "[mdp2] pi=2 V0=551820.2698 matMs=4 evalMs=7 impMs=55 switches=26925 vRel=inf blocks=29514 maxBlock=289 iters=734 fb=0",
+      "liveBytes": 53950368,
+      "rss": 192479232
+    },
+    {
+      "line": "[mdp2] pi=3 V0=449457.3622 matMs=4 evalMs=4 impMs=55 switches=26280 vRel=inf blocks=27731 maxBlock=353 iters=1407 fb=0",
+      "liveBytes": 53954504,
+      "rss": 192479232
+    },
+    {
+      "line": "[mdp2] pi=4 V0=211934.9190 matMs=5 evalMs=9 impMs=56 switches=26312 vRel=inf blocks=18983 maxBlock=1306 iters=1323 fb=0",
+      "liveBytes": 54017491,
+      "rss": 192626688
+    },
+    {
+      "line": "[mdp2] pi=5 V0=140722.8260 matMs=5 evalMs=12 impMs=55 switches=25868 vRel=8.11e-1 blocks=14497 maxBlock=1759 iters=1277 fb=0",
+      "liveBytes": 54074984,
+      "rss": 192823296
+    },
+    {
+      "line": "[mdp2] pi=6 V0=107938.2013 matMs=5 evalMs=12 impMs=55 switches=24182 vRel=6.87e-1 blocks=14487 maxBlock=1651 iters=1143 fb=0",
+      "liveBytes": 54082168,
+      "rss": 192823296
+    },
+    {
+      "line": "[mdp2] pi=7 V0=72801.1493 matMs=6 evalMs=16 impMs=54 switches=23129 vRel=6.88e-1 blocks=11697 maxBlock=1965 iters=1180 fb=0",
+      "liveBytes": 54148366,
+      "rss": 192937984
+    },
+    {
+      "line": "[mdp2] pi=8 V0=57582.5677 matMs=7 evalMs=16 impMs=54 switches=21349 vRel=5.38e-1 blocks=10914 maxBlock=1953 iters=1139 fb=0",
+      "liveBytes": 54176686,
+      "rss": 192937984
+    },
+    {
+      "line": "[mdp2] pi=9 V0=55868.9519 matMs=5 evalMs=16 impMs=52 switches=20726 vRel=3.75e-1 blocks=13338 maxBlock=2071 iters=1175 fb=0",
+      "liveBytes": 54232356,
+      "rss": 193069056
+    },
+    {
+      "line": "[mdp2] pi=10 V0=52408.3510 matMs=5 evalMs=21 impMs=53 switches=19868 vRel=2.32e-1 blocks=11638 maxBlock=2097 iters=1027 fb=0",
+      "liveBytes": 54403310,
+      "rss": 193396736
+    },
+    {
+      "line": "[mdp2] pi=11 V0=47424.3411 matMs=4 evalMs=17 impMs=51 switches=18047 vRel=2.48e-1 blocks=14615 maxBlock=1889 iters=1135 fb=0",
+      "liveBytes": 54403750,
+      "rss": 193396736
+    },
+    {
+      "line": "[mdp2] pi=12 V0=41880.5982 matMs=4 evalMs=19 impMs=53 switches=14419 vRel=1.82e-1 blocks=11431 maxBlock=2150 iters=1094 fb=0",
+      "liveBytes": 54410179,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=13 V0=41135.3839 matMs=5 evalMs=24 impMs=51 switches=10411 vRel=1.38e-1 blocks=9599 maxBlock=2221 iters=1040 fb=0",
+      "liveBytes": 54418642,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=14 V0=40899.5079 matMs=6 evalMs=29 impMs=50 switches=7448 vRel=1.06e-1 blocks=7077 maxBlock=2301 iters=1047 fb=0",
+      "liveBytes": 54428122,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=15 V0=40782.5643 matMs=6 evalMs=31 impMs=51 switches=6838 vRel=1.01e-1 blocks=6596 maxBlock=2315 iters=1004 fb=0",
+      "liveBytes": 54550756,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=16 V0=40760.5922 matMs=5 evalMs=28 impMs=51 switches=4351 vRel=2.90e-2 blocks=7417 maxBlock=2328 iters=1050 fb=0",
+      "liveBytes": 54552665,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=17 V0=40741.0767 matMs=6 evalMs=31 impMs=50 switches=2450 vRel=1.27e-2 blocks=6298 maxBlock=2330 iters=1041 fb=0",
+      "liveBytes": 54553747,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=18 V0=40738.8979 matMs=6 evalMs=32 impMs=51 switches=1220 vRel=1.11e-2 blocks=5746 maxBlock=2330 iters=1037 fb=0",
+      "liveBytes": 54555483,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=19 V0=40683.3337 matMs=6 evalMs=32 impMs=50 switches=733 vRel=3.28e-3 blocks=5513 maxBlock=2330 iters=1026 fb=0",
+      "liveBytes": 54555923,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=20 V0=40680.7965 matMs=6 evalMs=32 impMs=50 switches=315 vRel=1.04e-3 blocks=5468 maxBlock=2330 iters=1037 fb=0",
+      "liveBytes": 54556363,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=21 V0=40680.7872 matMs=6 evalMs=32 impMs=51 switches=80 vRel=1.91e-4 blocks=5413 maxBlock=2330 iters=1035 fb=0",
+      "liveBytes": 54557659,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=22 V0=40680.7860 matMs=6 evalMs=33 impMs=51 switches=12 vRel=1.52e-5 blocks=5422 maxBlock=2330 iters=1034 fb=0",
+      "liveBytes": 54558091,
+      "rss": 193445888
+    },
+    {
+      "line": "[mdp2] pi=23 V0=40680.7845 matMs=6 evalMs=32 impMs=50 switches=0 vRel=7.97e-6 blocks=5420 maxBlock=2330 iters=1036 fb=0",
+      "liveBytes": 54558523,
+      "rss": 193445888
+    },
+    {
+      "line": "[cand done]",
+      "liveBytes": 55925675,
+      "rss": 199901184
+    },
+    {
+      "line": "[mdp2] build states=32704 actions=757700 branches=5062854 templates=38339 tplBranches=531894 diffs=789 transitionCalls=902094 buildMs=1953",
+      "liveBytes": 57010579,
+      "rss": 218644480
+    },
+    {
+      "line": "[mdp2] pi=0 V0=104901.9525 matMs=8 evalMs=41 impMs=49 switches=25919 vRel=inf blocks=7063 maxBlock=2295 iters=1071 fb=0",
+      "liveBytes": 54715614,
+      "rss": 218775552
+    },
+    {
+      "line": "[mdp2] pi=1 V0=88512.1219 matMs=5 evalMs=16 impMs=49 switches=26435 vRel=9.77e-1 blocks=20070 maxBlock=1773 iters=1133 fb=0",
+      "liveBytes": 54716254,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=2 V0=56115.8801 matMs=5 evalMs=14 impMs=49 switches=22116 vRel=8.47e-1 blocks=21157 maxBlock=1800 iters=1048 fb=0",
+      "liveBytes": 54732166,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=3 V0=55841.1235 matMs=6 evalMs=20 impMs=48 switches=19200 vRel=6.15e-1 blocks=15245 maxBlock=1967 iters=1179 fb=0",
+      "liveBytes": 54732678,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=4 V0=54253.6474 matMs=6 evalMs=21 impMs=47 switches=17384 vRel=3.61e-1 blocks=13605 maxBlock=2051 iters=1335 fb=0",
+      "liveBytes": 54731774,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=5 V0=52111.7237 matMs=6 evalMs=25 impMs=48 switches=15718 vRel=2.94e-1 blocks=12160 maxBlock=1915 iters=1201 fb=0",
+      "liveBytes": 54745470,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=6 V0=51932.3348 matMs=6 evalMs=22 impMs=48 switches=12686 vRel=2.81e-1 blocks=12548 maxBlock=1934 iters=1458 fb=0",
+      "liveBytes": 54745910,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=7 V0=51854.0051 matMs=6 evalMs=25 impMs=48 switches=11256 vRel=1.50e-1 blocks=11018 maxBlock=1873 iters=1412 fb=0",
+      "liveBytes": 54742782,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=8 V0=51851.2853 matMs=7 evalMs=27 impMs=48 switches=10357 vRel=1.22e-1 blocks=10446 maxBlock=2002 iters=1484 fb=0",
+      "liveBytes": 54743294,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=9 V0=51850.3887 matMs=7 evalMs=27 impMs=49 switches=10025 vRel=1.23e-1 blocks=11697 maxBlock=2082 iters=1389 fb=0",
+      "liveBytes": 54743734,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=10 V0=51849.7717 matMs=7 evalMs=27 impMs=47 switches=9322 vRel=1.19e-1 blocks=10608 maxBlock=2120 iters=1316 fb=0",
+      "liveBytes": 54744174,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=11 V0=51849.7716 matMs=7 evalMs=30 impMs=48 switches=7100 vRel=8.43e-2 blocks=9140 maxBlock=2147 iters=1260 fb=0",
+      "liveBytes": 54744614,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=12 V0=51849.7716 matMs=7 evalMs=33 impMs=47 switches=5635 vRel=5.14e-2 blocks=7927 maxBlock=2137 iters=1254 fb=0",
+      "liveBytes": 54745054,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=13 V0=51849.7716 matMs=7 evalMs=35 impMs=47 switches=4731 vRel=2.57e-2 blocks=7704 maxBlock=2255 iters=1252 fb=0",
+      "liveBytes": 54798726,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=14 V0=51849.7716 matMs=7 evalMs=35 impMs=46 switches=3684 vRel=2.39e-2 blocks=7923 maxBlock=2276 iters=1266 fb=0",
+      "liveBytes": 54802802,
+      "rss": 218791936
+    },
+    {
+      "line": "[mdp2] pi=15 V0=51849.7716 matMs=7 evalMs=34 impMs=46 switches=3463 vRel=2.11e-2 blocks=7916 maxBlock=2302 iters=1258 fb=0",
+      "liveBytes": 54896097,
+      "rss": 219004928
+    },
+    {
+      "line": "[mdp2] pi=16 V0=51849.7716 matMs=7 evalMs=33 impMs=46 switches=2013 vRel=7.83e-3 blocks=8019 maxBlock=2299 iters=1260 fb=0",
+      "liveBytes": 54896537,
+      "rss": 219037696
+    },
+    {
+      "line": "[mdp2] pi=17 V0=51849.7716 matMs=7 evalMs=35 impMs=46 switches=859 vRel=1.75e-3 blocks=7021 maxBlock=2278 iters=1256 fb=0",
+      "liveBytes": 54897497,
+      "rss": 219037696
+    },
+    {
+      "line": "[mdp2] pi=18 V0=51849.7716 matMs=7 evalMs=35 impMs=46 switches=280 vRel=8.71e-4 blocks=6691 maxBlock=2264 iters=1243 fb=0",
+      "liveBytes": 54905317,
+      "rss": 219037696
+    },
+    {
+      "line": "[mdp2] pi=19 V0=51849.7716 matMs=7 evalMs=36 impMs=46 switches=132 vRel=9.62e-4 blocks=6580 maxBlock=2265 iters=1237 fb=0",
+      "liveBytes": 54923169,
+      "rss": 219037696
+    },
+    {
+      "line": "[mdp2] pi=20 V0=51849.7716 matMs=7 evalMs=36 impMs=47 switches=42 vRel=8.82e-5 blocks=6550 maxBlock=2265 iters=1239 fb=0",
+      "liveBytes": 54932637,
+      "rss": 219037696
+    },
+    {
+      "line": "[mdp2] pi=21 V0=51849.7716 matMs=8 evalMs=36 impMs=47 switches=8 vRel=2.06e-5 blocks=6514 maxBlock=2265 iters=1241 fb=0",
+      "liveBytes": 54938721,
+      "rss": 219037696
+    },
+    {
+      "line": "[mdp2] pi=22 V0=51849.7716 matMs=7 evalMs=36 impMs=46 switches=1 vRel=6.79e-8 blocks=6510 maxBlock=2265 iters=1241 fb=0",
+      "liveBytes": 54939153,
+      "rss": 219037696
+    },
+    {
+      "line": "[mdp2] pi=23 V0=51849.7716 matMs=7 evalMs=36 impMs=47 switches=0 vRel=3.60e-9 blocks=6511 maxBlock=2265 iters=1241 fb=0",
+      "liveBytes": 54939585,
+      "rss": 219037696
+    },
+    {
+      "line": "[cand done]",
+      "liveBytes": 52116183,
+      "rss": 219004928
+    },
+    {
+      "line": "[mdp2] build states=32704 actions=622404 branches=3458862 templates=22318 tplBranches=287190 diffs=789 transitionCalls=902094 buildMs=1774",
+      "liveBytes": 51234139,
+      "rss": 219578368
+    },
+    {
+      "line": "[mdp2] pi=0 V0=54082.6878 matMs=8 evalMs=37 impMs=40 switches=4651 vRel=inf blocks=6471 maxBlock=2265 iters=1225 fb=0",
+      "liveBytes": 49019360,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=1 V0=54070.8877 matMs=8 evalMs=35 impMs=41 switches=3875 vRel=2.13e-1 blocks=7059 maxBlock=2276 iters=1145 fb=0",
+      "liveBytes": 49051595,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=2 V0=54058.8649 matMs=8 evalMs=35 impMs=40 switches=2587 vRel=1.01e-1 blocks=6440 maxBlock=2274 iters=1145 fb=0",
+      "liveBytes": 49054507,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=3 V0=54058.3335 matMs=8 evalMs=37 impMs=40 switches=1518 vRel=4.08e-2 blocks=6349 maxBlock=2274 iters=1163 fb=0",
+      "liveBytes": 49085235,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=4 V0=54058.3335 matMs=6 evalMs=36 impMs=39 switches=625 vRel=2.17e-2 blocks=6710 maxBlock=2274 iters=1163 fb=0",
+      "liveBytes": 49093995,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=5 V0=54058.3335 matMs=5 evalMs=37 impMs=39 switches=291 vRel=1.19e-3 blocks=6462 maxBlock=2274 iters=1176 fb=0",
+      "liveBytes": 49122351,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=6 V0=54058.3335 matMs=6 evalMs=38 impMs=39 switches=147 vRel=1.85e-3 blocks=6338 maxBlock=2274 iters=1180 fb=0",
+      "liveBytes": 49134027,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=7 V0=54058.3335 matMs=5 evalMs=39 impMs=40 switches=72 vRel=2.59e-3 blocks=6296 maxBlock=2274 iters=1180 fb=0",
+      "liveBytes": 49134459,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=8 V0=54058.3335 matMs=6 evalMs=39 impMs=40 switches=42 vRel=2.59e-4 blocks=6289 maxBlock=2274 iters=1183 fb=0",
+      "liveBytes": 49134891,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=9 V0=54058.3335 matMs=6 evalMs=39 impMs=40 switches=39 vRel=5.12e-5 blocks=6274 maxBlock=2274 iters=1184 fb=0",
+      "liveBytes": 49135323,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=10 V0=54058.3335 matMs=5 evalMs=38 impMs=39 switches=14 vRel=1.19e-4 blocks=6258 maxBlock=2274 iters=1183 fb=0",
+      "liveBytes": 49135755,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=11 V0=54058.3335 matMs=6 evalMs=38 impMs=40 switches=6 vRel=1.14e-4 blocks=6257 maxBlock=2274 iters=1181 fb=0",
+      "liveBytes": 49136187,
+      "rss": 219676672
+    },
+    {
+      "line": "[mdp2] pi=12 V0=54058.3335 matMs=5 evalMs=38 impMs=39 switches=0 vRel=5.11e-5 blocks=6257 maxBlock=2274 iters=1184 fb=0",
+      "liveBytes": 49136619,
+      "rss": 219676672
+    },
+    {
+      "line": "[cand done]",
+      "liveBytes": 46433123,
+      "rss": 219774976
+    }
+  ]
+}

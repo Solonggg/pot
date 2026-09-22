@@ -12,10 +12,10 @@
 - next: 无；评估器定为 ILU(0)-BiCGSTAB（design.md）
 
 ## T1 求解内核原型（仍在副本上，不进 src）
-- status: todo
+- status: doing
 - depends: T0
-- evidence:
-- next: 副本 `git worktree add <scratch>/mdp-old 26a1be3 --detach` + 软链 desktop/node_modules；按 design.md 实现模板化建图、分页 TypedArray、策略迭代 + SCC + ILU(0)-BiCGSTAB、过程详解复用、第二矩分布、候选热启动；用 bench.ts 同输入对拍 V0=40,680.80，记录 CPU 与峰值内存（验收 1–3）
+- evidence: 首版（分支 craft-solver-t1 提交 2894681）：evidence/T1-bench2-all-log.txt、T1-bench2-all.json（三候选 V0 40680.7845 / 51849.7716 / …，单候选 CPU 4.66–4.72s，三候选 12.4–12.5s，驻留峰值 54.4MB、瞬时 82MB）、T1-bench2-graph-log.txt（89.3 万动作 667 万分支与旧建图逐条一致）、T1-review-verify-all1.log（独立复核重跑）
+- next: 修复轮进行中（复核清单：模板掩码抽样护栏、分位数改抽样、V≥0/DIVERGE/1e7 护栏、零成本闭块 ∞、三候选共用图、键缓存 2^19、图本体压到 ≤18MB）；修完再独立复核，达标后把副本分支提交推送，T1 改 done
 
 ## T2 宿主与时间片：utilityProcess + 25% 占空比 + 100ms 窗口采样
 - status: todo

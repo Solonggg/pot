@@ -1,0 +1,5 @@
+[b2g] before build heapUsed=14.95 ab=0.64 rss=138.88 keyReuse=true
+[b2g] new build wallMs=2108 heapUsed=16.13 ab=25.53 rss=175.66
+[b2g] new stats {"buildMs":2107,"states":32704,"actions":892996,"branches":6666846,"templates":54317,"templateBranches":775635,"diffVectors":789,"transitionCalls":902094,"keyHits":714458,"keyCacheEntries":262144,"keyCacheCapacity":262144,"bytes":{"stateTable":524288,"actStart":130820,"actTpl":3670016,"actCost":3670016,"actCode":3670016,"actLockTries":3670016,"tplPages":9437184,"tplIndex":786432,"tplHashTable":524288,"diffDict":24576,"keyCache":9437184,"graphCore":25583364,"total":35544836}}
+[b2g] old solveMdp(maxIter=0) wallMs=3025 states=32704 heapUsed=289.59 ab=136.21 rss=558.06
+[b2g] compare ok=true {"oldStates":32704,"newStates":32704,"stateSetEqual":true,"statesOnlyInOld":0,"statesOnlyInNew":0,"actionCountMismatch":0,"branchCountMismatch":0,"nextSetMismatch":0,"maxProbRelDiff":0,"probMismatch":0,"maxCostRelDiff":5.628543588336398e-8,"costMismatch":0,"actionFieldMismatch":0,"labelMismatch":0,"comparedActions":892996,"comparedBranches":6666846,"samples":0}

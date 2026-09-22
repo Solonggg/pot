@@ -1,0 +1,35 @@
+[b2s] before solve heapUsed+ab=15.59MB
+[b2s] states=32704 actions=892996 nnz=326979 converged=true rounds=24
+[b2s] V0=40680.7845 参考=40680.7976 相对差=3.223e-7（验收线 1e-5）
+[b2s] wallMs=4056 cpuUserMs=4430 cpuSysMs=24
+[b2s] 分段 buildMs=2140 物化=128 评估=537 改进=1218 其它=33
+[b2s] 内存 heapUsed+ab 基线=15.59MB 峰值=82.92MB 增量=67.33MB 结束=75.67MB（验收线 60MB）
+[b2s] 图字节 {"graphCore":25583364,"csr":7022488,"valuePolicy":392448,"diffScratch":45328,"total":33043628}
+[b2s] 首步序列 点金石 > 分裂石 > 崇高石 > 遗骨亵渎·古老
+[b2s] 参考序列 点金石 > 分裂石 > 崇高石 > 遗骨亵渎·古老
+[b2s] 步详情 [{"label":"点金石","V":40680.78,"forwardProb":0.020483},{"label":"分裂石","V":12992.98,"forwardProb":0},{"label":"崇高石","V":4303.11,"forwardProb":0.003843},{"label":"遗骨亵渎·古老","V":2198.55,"forwardProb":1}]
+[b2s] round mat=14 eval=35 imp=54 switches=30904 V0=Infinity vRel=inf blocks=6004 maxBlock=735 iters=350 fb=0
+[b2s] round mat=3 eval=3 imp=55 switches=29472 V0=Infinity vRel=inf blocks=30962 maxBlock=113 iters=172 fb=0
+[b2s] round mat=3 eval=4 imp=55 switches=26925 V0=551820.2698 vRel=inf blocks=29514 maxBlock=289 iters=734 fb=0
+[b2s] round mat=3 eval=4 imp=54 switches=26280 V0=449457.3622 vRel=inf blocks=27731 maxBlock=353 iters=1407 fb=0
+[b2s] round mat=3 eval=9 imp=53 switches=26312 V0=211934.9190 vRel=inf blocks=18983 maxBlock=1306 iters=1323 fb=0
+[b2s] round mat=3 eval=13 imp=52 switches=25868 V0=140722.8260 vRel=8.11e-1 blocks=14497 maxBlock=1759 iters=1277 fb=0
+[b2s] round mat=3 eval=12 imp=52 switches=24182 V0=107938.2013 vRel=6.87e-1 blocks=14487 maxBlock=1651 iters=1143 fb=0
+[b2s] round mat=4 eval=16 imp=51 switches=23129 V0=72801.1493 vRel=6.88e-1 blocks=11697 maxBlock=1965 iters=1180 fb=0
+[b2s] round mat=4 eval=17 imp=51 switches=21349 V0=57582.5677 vRel=5.38e-1 blocks=10914 maxBlock=1953 iters=1139 fb=0
+[b2s] round mat=4 eval=16 imp=50 switches=20726 V0=55868.9519 vRel=3.75e-1 blocks=13338 maxBlock=2071 iters=1175 fb=0
+[b2s] round mat=4 eval=21 imp=51 switches=19868 V0=52408.3510 vRel=2.32e-1 blocks=11638 maxBlock=2097 iters=1027 fb=0
+[b2s] round mat=4 eval=17 imp=50 switches=18047 V0=47424.3411 vRel=2.48e-1 blocks=14615 maxBlock=1889 iters=1135 fb=0
+[b2s] round mat=5 eval=19 imp=49 switches=14419 V0=41880.5982 vRel=1.82e-1 blocks=11431 maxBlock=2150 iters=1094 fb=0
+[b2s] round mat=5 eval=26 imp=49 switches=10411 V0=41135.3839 vRel=1.38e-1 blocks=9599 maxBlock=2221 iters=1040 fb=0
+[b2s] round mat=6 eval=30 imp=50 switches=7448 V0=40899.5079 vRel=1.06e-1 blocks=7077 maxBlock=2301 iters=1047 fb=0
+[b2s] round mat=6 eval=32 imp=50 switches=6838 V0=40782.5643 vRel=1.01e-1 blocks=6596 maxBlock=2315 iters=1004 fb=0
+[b2s] round mat=6 eval=29 imp=49 switches=4351 V0=40760.5922 vRel=2.90e-2 blocks=7417 maxBlock=2328 iters=1050 fb=0
+[b2s] round mat=6 eval=32 imp=49 switches=2450 V0=40741.0767 vRel=1.27e-2 blocks=6298 maxBlock=2330 iters=1041 fb=0
+[b2s] round mat=8 eval=33 imp=49 switches=1220 V0=40738.8979 vRel=1.11e-2 blocks=5746 maxBlock=2330 iters=1037 fb=0
+[b2s] round mat=8 eval=33 imp=48 switches=733 V0=40683.3337 vRel=3.28e-3 blocks=5513 maxBlock=2330 iters=1026 fb=0
+[b2s] round mat=6 eval=33 imp=48 switches=315 V0=40680.7965 vRel=1.04e-3 blocks=5468 maxBlock=2330 iters=1037 fb=0
+[b2s] round mat=6 eval=33 imp=49 switches=80 V0=40680.7872 vRel=1.91e-4 blocks=5413 maxBlock=2330 iters=1035 fb=0
+[b2s] round mat=6 eval=34 imp=49 switches=12 V0=40680.7860 vRel=1.52e-5 blocks=5422 maxBlock=2330 iters=1034 fb=0
+[b2s] round mat=6 eval=34 imp=49 switches=0 V0=40680.7845 vRel=7.97e-6 blocks=5420 maxBlock=2330 iters=1036 fb=0
+[b2s] 全程 cpuUserMs=4641 cpuSysMs=36
