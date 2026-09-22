@@ -131,8 +131,8 @@
 - 范围: 本目录 `evidence/`；不改源码（发现问题记回对应任务）
 
 ## T17 真机安装与飞行模式核验
-- status: todo
+- status: 待真机回归
 - depends: T16
-- evidence:
-- next: 用 design 第 11 节真机命令编译并无线安装到 iPhone 15 Pro Max（UDID 00008130-001C2D823620001C，免费签名 team V9J2RQGUPY），安装日志存 `evidence/T17-device.log`；请用户本人四屏各点一遍、切三语、换联盟、开飞行模式看物价页缓存提示条与词缀/物品页，把回复原文记进 decisions.md；用户确认前本任务保持「待真机回归」
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T17-device.log（2026-09-22 免费签名编译通过，无线安装并启动 com.wangjie.pot 成功）
+- next: 等用户本人在手机上四屏各点一遍、切三语、换联盟、开飞行模式看物价页缓存提示条与词缀/物品页，回复原文记进 decisions.md 后改 done
 - 范围: 本目录 `evidence/`、`decisions.md`
