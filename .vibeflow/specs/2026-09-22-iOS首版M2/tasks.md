@@ -20,10 +20,10 @@
 - 范围: `ios/` 全部（除 `ios/Resources/strings.json`、`ios/Resources/strings.extra.json`）；不碰 `desktop/`、`shared/`
 
 ## T2 桌面侧比对样例导出用例与样例文件
-- status: doing
+- status: done
 - depends:
-- evidence:
-- next: 新建 `desktop/test/ios-fixtures/`，按 design 第 7、8 节写 9 个 `*.export.test.ts`（normalize / strings / prices-logic / price-name / prices-api / craft / items / gamedb，`describe.runIf(process.env.POT_EXPORT_IOS_FIXTURES === '1')`），用例里 import 桌面 TS 原实现（`@shared/...`、`@main/...`、`@/...` 别名见 `desktop/vitest.config.ts`），game.db 用 `test/helpers/game-data.ts` 已有方式打开，poe2scout 输入用 `shared/fixtures/poe2scout/*.json`；P3 的暗金 accessory/armour 页在 `POT_REAL_NET=1` 时联网拉一次存为 `shared/fixtures/poe2scout/unique-accessory.json`、`unique-armour.json`；输出写 `shared/fixtures/ios/<组>.json`（`{cases:[{name,input,output}]}`），在 craft 导出里断言全部块 `modTemplate` 非空；跑 `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures` 生成全部样例并入库，再跑一次确认无 diff，`npm test` 仍全绿，日志存 `evidence/T2-export.log`
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T2-export.log（8 组样例，三次导出 sha256 一致；typecheck、npm test 全绿）
+- next: 无（样例格式与取样说明见 decisions D27）
 - 范围: `desktop/test/ios-fixtures/`（新目录）、`shared/fixtures/ios/`（新目录）、`shared/fixtures/poe2scout/unique-accessory.json`、`unique-armour.json`；不改桌面任何现有源码和测试
 
 ## T3 三语文案导出脚本与手机独有文案
@@ -39,14 +39,14 @@
 - status: todo
 - depends: T1, T2
 - evidence:
-- next: 写 `ios/Sources/Logic/PricesLogic.swift`（P7–P13：`categoryLabel` 两张三语表、`trimNum`/`formatPrice`（千分位用 `NumberFormatter` en_US）、`trendPct`、`resolveLeague`、`relativeTime`（返回文案 key 与 n，不直接拼字符串）、`detailKey`、涨跌分级）和 `Logic/PriceName.swift`（P14–P16：`currencyName`、`displayItemName`/`displayItemType`、`translatePriceName`/`displayPriceName`/`displayPriceBase`/`priceSearchMatches`，输入为 `[ItemRow]`、`[String: CurrencyAliasEntry]`、`[String: CurrencyDetail]`）；写 `Tests/NormalizeTests.swift`、`Tests/PricesLogicTests.swift`（含 interpolate、pick 用例）、`Tests/PriceNameTests.swift`，逐条读 `fixtures/ios/{normalize,strings,prices-logic,price-name}.json` 比对；`scripts/test.sh` 全绿，日志存 `evidence/T4-test.log`
+- next: 写 `ios/Sources/Logic/PricesLogic.swift`（P7–P13：`categoryLabel` 两张三语表、`trimNum`/`formatPrice`（千分位用 `NumberFormatter` en_US）、`trendPct`、`resolveLeague`、`relativeTime`（返回文案 key 与 n，不直接拼字符串）、`detailKey`、涨跌分级）和 `Logic/PriceName.swift`（P14–P16：`currencyName`、`displayItemName`/`displayItemType`、`translatePriceName`/`displayPriceName`/`displayPriceBase`/`priceSearchMatches`，输入为 `[ItemRow]`、`[String: CurrencyAliasEntry]`、`[String: CurrencyDetail]`）；写 `Tests/NormalizeTests.swift`、`Tests/PricesLogicTests.swift`（含 interpolate、pick 用例）、`Tests/PriceNameTests.swift`，逐条读 `fixtures/ios/{normalize,strings,prices-logic,price-name}.json` 比对；`scripts/test.sh` 全绿，日志存 `evidence/T4-test.log`。T2 交接：JS `toFixed` 半数进位（0.125→"0.13"），不能直接用 `String(format:)`；JS 排序稳定，价格相同保持原顺序，Swift 要用稳定排序
 - 范围: `ios/Sources/Logic/PricesLogic.swift`、`ios/Sources/Logic/PriceName.swift`、`ios/Tests/NormalizeTests.swift`、`ios/Tests/PricesLogicTests.swift`、`ios/Tests/PriceNameTests.swift`
 
 ## T5 词缀库逻辑移植 + 基准测试
 - status: todo
 - depends: T1, T2
 - evidence:
-- next: 写 `ios/Sources/Logic/CraftLogic.swift`（M1–M10，照 `desktop/src/renderer/src/modifier/craft.ts` 与 `views/mods/ModsCraftBrowser.tsx` 对应函数逐个翻译：`CRAFT_GROUPS` 派生、`classLabel`、`modKey`/`modTemplate`/`groupTitle`/`groupByMod`、`CATEGORIES`/`variantShortLabel`/`groupStripsBasePrefix`/`variantsFor`/`isArmourVariantClass`、`modDefenceStats`/`filterModsByCategory`/`categoryDefSet`、`modText`、`firstAvailableVariant`、`parseIlvl`/`parseIlvlRange`/`filterByIlvl`、`blockMatches`；正则写法与 JS 逐条对照，注意 `\s` 与全角空格、`–—-` 三种横线）；写 `Tests/CraftLogicTests.swift` 读 `fixtures/ios/craft.json` 逐条比对（50 基底清单、14 组序、73 枚变体 chip 三语短名、逐基底分块结果、6533×3 模板、防具变体过滤、ilvl 边界、搜索命中）；全绿后日志存 `evidence/T5-test.log`
+- next: 写 `ios/Sources/Logic/CraftLogic.swift`（M1–M10，照 `desktop/src/renderer/src/modifier/craft.ts` 与 `views/mods/ModsCraftBrowser.tsx` 对应函数逐个翻译：`CRAFT_GROUPS` 派生、`classLabel`、`modKey`/`modTemplate`/`groupTitle`/`groupByMod`、`CATEGORIES`/`variantShortLabel`/`groupStripsBasePrefix`/`variantsFor`/`isArmourVariantClass`、`modDefenceStats`/`filterModsByCategory`/`categoryDefSet`、`modText`、`firstAvailableVariant`、`parseIlvl`/`parseIlvlRange`/`filterByIlvl`、`blockMatches`；正则写法与 JS 逐条对照，注意 `\s` 与全角空格、`–—-` 三种横线）；写 `Tests/CraftLogicTests.swift` 读 `fixtures/ios/craft.json` 逐条比对（50 基底清单、14 组序、73 枚变体 chip 三语短名、逐基底分块结果、6533×3 模板、防具变体过滤、ilvl 边界、搜索命中）；全绿后日志存 `evidence/T5-test.log`。T2 交接：桌面是「先分块、再每块按等级过滤」，照此实现；`parseIlvl` 照 JS `Number()` 语义（"0x10"→16、"1e2"→100）
 - 范围: `ios/Sources/Logic/CraftLogic.swift`、`ios/Tests/CraftLogicTests.swift`
 
 ## T6 物品逻辑移植 + 基准测试
@@ -60,7 +60,7 @@
 - status: todo
 - depends: T1, T2
 - evidence:
-- next: 写 `ios/Sources/Data/GameDB.swift`（从 `scratchpad/ios-prototype/Sources/Store.swift` 的 `GameDB` 搬入并补错误返回）、`Data/GameDataApi.swift`（design 第 5 节 S1–S9 全部查询，装配成 Models 结构；S5 按桌面 `readItemDetails` 做通货单源与 name 注入（D1）；S6 追加 `baseCls`；`uniqueDetails()` 由 `uniqueEntries()` 派生；查询结果首次读后缓存在实例里）、`Data/SettingsApi.swift`（UserDefaults 四键，默认 `""`/`cn`/`true`/`3`，`priceSyncHours` 钳到 1–24）；写 `Tests/GameDBTests.swift` 读 `fixtures/ios/gamedb.json` 比对各查询行数与装配结果（S5/S6/S7 与桌面 IPC 返回值逐键相等），`Tests/SettingsApiTests.swift`（默认值、往返、钳制）；全绿后日志存 `evidence/T7-test.log`
+- next: 写 `ios/Sources/Data/GameDB.swift`（从 `scratchpad/ios-prototype/Sources/Store.swift` 的 `GameDB` 搬入并补错误返回）、`Data/GameDataApi.swift`（design 第 5 节 S1–S9 全部查询，装配成 Models 结构；S5 按桌面 `readItemDetails` 做通货单源与 name 注入（D1）；S6 追加 `baseCls`；`uniqueDetails()` 由 `uniqueEntries()` 派生；查询结果首次读后缓存在实例里）、`Data/SettingsApi.swift`（UserDefaults 四键，默认 `""`/`cn`/`true`/`3`，`priceSyncHours` 钳到 1–24）；写 `Tests/GameDBTests.swift` 读 `fixtures/ios/gamedb.json` 比对各查询行数与装配结果（S5/S6/S7 与桌面 IPC 返回值逐键相等），`Tests/SettingsApiTests.swift`（默认值、往返、钳制）；全绿后日志存 `evidence/T7-test.log`。T2 交接：gamedb.json 对 S5/S6/S7 只给全部键、行数与汇总统计加代表条目，比对到这个粒度即可
 - 范围: `ios/Sources/Data/GameDB.swift`、`ios/Sources/Data/GameDataApi.swift`、`ios/Sources/Data/SettingsApi.swift`、`ios/Tests/GameDBTests.swift`、`ios/Tests/SettingsApiTests.swift`
 
 ## T8 物价请求、缓存与同步
@@ -76,7 +76,7 @@
 - status: todo
 - depends: T4, T5, T6, T7, T8
 - evidence:
-- next: 改 `ios/Sources/AppStore.swift`：持有 `GameDB`、`GameDataApi`、`PricesApi`、`PricesSync`、`SettingsApi` 实例；启动时读设置（`displayLang`→`lang`，`defaultLeague` 空则等 meta 到后取 IsCurrent 并回写）；提供 `setLang`、`setLeague`（保存 + `leagueChanged`）、`present`；开库失败置 `dbUnavailable`；改 `PotApp.swift`：`scenePhase == .active` 时按 `autoSyncPrices && shouldSync` 触发后台同步，`dbUnavailable` 时全屏 `ios.db.unavailable`；`-pot.lang`、`-pot.league` 启动参数（DEBUG）覆盖设置；新增 `Tests/StringsTests.swift`（`Resources/strings.json` 三语 key 集合相等且非空、`t()` 回退链与占位替换）；编译通过、`scripts/test.sh` 全绿，日志存 `evidence/T9-build.log`。T1 交接：AppStore 还没有 `present()`，由本任务补（原型各屏调用它）；StringsTests 从包根读 `strings.json`（D26）
+- next: 改 `ios/Sources/AppStore.swift`：持有 `GameDB`、`GameDataApi`、`PricesApi`、`PricesSync`、`SettingsApi` 实例；启动时读设置（`displayLang`→`lang`，`defaultLeague` 空则等 meta 到后取 IsCurrent 并回写）；提供 `setLang`、`setLeague`（保存 + `leagueChanged`）、`present`；开库失败置 `dbUnavailable`；改 `PotApp.swift`：`scenePhase == .active` 时按 `autoSyncPrices && shouldSync` 触发后台同步，`dbUnavailable` 时全屏 `ios.db.unavailable`；`-pot.lang`、`-pot.league` 启动参数（DEBUG）覆盖设置；新增 `Tests/StringsTests.swift`（`Resources/strings.json` 三语 key 集合相等且非空、`t()` 回退链与占位替换）；编译通过、`scripts/test.sh` 全绿，日志存 `evidence/T9-build.log`。T1 交接：AppStore 还没有 `present()`，由本任务补（原型各屏调用它）；StringsTests 从包根读 `strings.json`（D26）。T2 交接：`pick` 必须通过 strings.json 的 258 条 pick 样例（缺译回退以样例为准）
 - 范围: `ios/Sources/AppStore.swift`、`ios/Sources/PotApp.swift`、`ios/Tests/StringsTests.swift`
 
 ## T10 物价页接真实数据与离线态
@@ -90,7 +90,7 @@
 - status: todo
 - depends: T9
 - evidence:
-- next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG
+- next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG。T2 交接：等级过滤顺序以桌面为准（先分块再逐块过滤），与本条原写法不同时按桌面
 - 范围: `ios/Sources/Screens/ModsScreen.swift`
 
 ## T12 物品页接真实数据

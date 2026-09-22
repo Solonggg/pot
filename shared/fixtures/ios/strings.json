@@ -1,0 +1,3139 @@
+{
+ "cases": [
+  {
+   "name": "interpolate cn time.minutesAgo",
+   "input": {
+    "template": "{n} 分钟前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 分钟前"
+  },
+  {
+   "name": "interpolate cn time.hoursAgo",
+   "input": {
+    "template": "{n} 小时前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 小时前"
+  },
+  {
+   "name": "interpolate cn time.daysAgo",
+   "input": {
+    "template": "{n} 天前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 天前"
+  },
+  {
+   "name": "interpolate cn prices.footCount",
+   "input": {
+    "template": "{n} 项 · 价格以崇高石（ex）计，大额折算神圣石（div）",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 项 · 价格以崇高石（ex）计，大额折算神圣石（div）"
+  },
+  {
+   "name": "interpolate cn prices.leagueFellBack",
+   "input": {
+    "template": "poe2scout 无「{global}」联盟行情，已回退至当前联盟「{league}」。",
+    "vars": {
+     "global": "〈global〉",
+     "league": "〈league〉"
+    }
+   },
+   "output": "poe2scout 无「〈global〉」联盟行情，已回退至当前联盟「〈league〉」。"
+  },
+  {
+   "name": "interpolate cn prices.sync.lastAt",
+   "input": {
+    "template": " · 上次同步 {time}",
+    "vars": {
+     "time": "〈time〉"
+    }
+   },
+   "output": " · 上次同步 〈time〉"
+  },
+  {
+   "name": "interpolate cn prices.sync.minutesAgo",
+   "input": {
+    "template": "{n} 分钟前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 分钟前"
+  },
+  {
+   "name": "interpolate cn prices.sync.hoursAgo",
+   "input": {
+    "template": "{n} 小时前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 小时前"
+  },
+  {
+   "name": "interpolate cn prices.sync.daysAgo",
+   "input": {
+    "template": "{n} 天前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 天前"
+  },
+  {
+   "name": "interpolate cn items.stats",
+   "input": {
+    "template": "显示 {shown}/{total}",
+    "vars": {
+     "shown": 12,
+     "total": 12
+    }
+   },
+   "output": "显示 12/12"
+  },
+  {
+   "name": "interpolate cn mods.tierCount",
+   "input": {
+    "template": "{n} 阶",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 阶"
+  },
+  {
+   "name": "interpolate cn mods.affixCount",
+   "input": {
+    "template": "{n} 条词缀",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 条词缀"
+  },
+  {
+   "name": "interpolate tw time.minutesAgo",
+   "input": {
+    "template": "{n} 分鐘前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 分鐘前"
+  },
+  {
+   "name": "interpolate tw time.hoursAgo",
+   "input": {
+    "template": "{n} 小時前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 小時前"
+  },
+  {
+   "name": "interpolate tw time.daysAgo",
+   "input": {
+    "template": "{n} 天前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 天前"
+  },
+  {
+   "name": "interpolate tw prices.footCount",
+   "input": {
+    "template": "{n} 項 · 價格以崇高石（ex）計，大額折算神聖石（div）",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 項 · 價格以崇高石（ex）計，大額折算神聖石（div）"
+  },
+  {
+   "name": "interpolate tw prices.leagueFellBack",
+   "input": {
+    "template": "poe2scout 無「{global}」聯盟行情，已回退至當前聯盟「{league}」。",
+    "vars": {
+     "global": "〈global〉",
+     "league": "〈league〉"
+    }
+   },
+   "output": "poe2scout 無「〈global〉」聯盟行情，已回退至當前聯盟「〈league〉」。"
+  },
+  {
+   "name": "interpolate tw prices.sync.lastAt",
+   "input": {
+    "template": " · 上次同步 {time}",
+    "vars": {
+     "time": "〈time〉"
+    }
+   },
+   "output": " · 上次同步 〈time〉"
+  },
+  {
+   "name": "interpolate tw prices.sync.minutesAgo",
+   "input": {
+    "template": "{n} 分鐘前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 分鐘前"
+  },
+  {
+   "name": "interpolate tw prices.sync.hoursAgo",
+   "input": {
+    "template": "{n} 小時前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 小時前"
+  },
+  {
+   "name": "interpolate tw prices.sync.daysAgo",
+   "input": {
+    "template": "{n} 天前",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 天前"
+  },
+  {
+   "name": "interpolate tw items.stats",
+   "input": {
+    "template": "顯示 {shown}/{total}",
+    "vars": {
+     "shown": 12,
+     "total": 12
+    }
+   },
+   "output": "顯示 12/12"
+  },
+  {
+   "name": "interpolate tw mods.tierCount",
+   "input": {
+    "template": "{n} 階",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 階"
+  },
+  {
+   "name": "interpolate tw mods.affixCount",
+   "input": {
+    "template": "{n} 條詞綴",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 條詞綴"
+  },
+  {
+   "name": "interpolate en time.minutesAgo",
+   "input": {
+    "template": "{n}m ago",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12m ago"
+  },
+  {
+   "name": "interpolate en time.hoursAgo",
+   "input": {
+    "template": "{n}h ago",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12h ago"
+  },
+  {
+   "name": "interpolate en time.daysAgo",
+   "input": {
+    "template": "{n}d ago",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12d ago"
+  },
+  {
+   "name": "interpolate en prices.footCount",
+   "input": {
+    "template": "{n} items · priced in Exalted (ex), large sums converted to Divine (div)",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 items · priced in Exalted (ex), large sums converted to Divine (div)"
+  },
+  {
+   "name": "interpolate en prices.leagueFellBack",
+   "input": {
+    "template": "poe2scout has no prices for “{global}”; fell back to current league “{league}”.",
+    "vars": {
+     "global": "〈global〉",
+     "league": "〈league〉"
+    }
+   },
+   "output": "poe2scout has no prices for “〈global〉”; fell back to current league “〈league〉”."
+  },
+  {
+   "name": "interpolate en prices.sync.lastAt",
+   "input": {
+    "template": " · last synced {time}",
+    "vars": {
+     "time": "〈time〉"
+    }
+   },
+   "output": " · last synced 〈time〉"
+  },
+  {
+   "name": "interpolate en prices.sync.minutesAgo",
+   "input": {
+    "template": "{n} min ago",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 min ago"
+  },
+  {
+   "name": "interpolate en prices.sync.hoursAgo",
+   "input": {
+    "template": "{n} h ago",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 h ago"
+  },
+  {
+   "name": "interpolate en prices.sync.daysAgo",
+   "input": {
+    "template": "{n} d ago",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 d ago"
+  },
+  {
+   "name": "interpolate en items.stats",
+   "input": {
+    "template": "Showing {shown}/{total}",
+    "vars": {
+     "shown": 12,
+     "total": 12
+    }
+   },
+   "output": "Showing 12/12"
+  },
+  {
+   "name": "interpolate en mods.tierCount",
+   "input": {
+    "template": "{n} tiers",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 tiers"
+  },
+  {
+   "name": "interpolate en mods.affixCount",
+   "input": {
+    "template": "{n} modifiers",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 modifiers"
+  },
+  {
+   "name": "interpolate cn ios.offline.cachedAt",
+   "input": {
+    "template": "离线 · 显示 {time} 的缓存",
+    "vars": {
+     "time": "〈time〉"
+    }
+   },
+   "output": "离线 · 显示 〈time〉 的缓存"
+  },
+  {
+   "name": "interpolate cn ios.prices.syncProgress",
+   "input": {
+    "template": "同步中 {done}/{total}",
+    "vars": {
+     "done": 12,
+     "total": 12
+    }
+   },
+   "output": "同步中 12/12"
+  },
+  {
+   "name": "interpolate cn ios.mods.ilvlRange",
+   "input": {
+    "template": "物品等级 {min}~{max}",
+    "vars": {
+     "min": 12,
+     "max": 12
+    }
+   },
+   "output": "物品等级 12~12"
+  },
+  {
+   "name": "interpolate cn ios.settings.data.builtAt",
+   "input": {
+    "template": "{date} 构建",
+    "vars": {
+     "date": "〈date〉"
+    }
+   },
+   "output": "〈date〉 构建"
+  },
+  {
+   "name": "interpolate 缺变量保留占位",
+   "input": {
+    "template": "{n} 项 · 上次 {time}",
+    "vars": {
+     "n": 3
+    }
+   },
+   "output": "3 项 · 上次 {time}"
+  },
+  {
+   "name": "interpolate 无变量参数原样返回",
+   "input": {
+    "template": "{n} 分钟前"
+   },
+   "output": "{n} 分钟前"
+  },
+  {
+   "name": "interpolate 空变量表",
+   "input": {
+    "template": "{n} 分钟前",
+    "vars": {}
+   },
+   "output": "{n} 分钟前"
+  },
+  {
+   "name": "interpolate 同一占位出现两次",
+   "input": {
+    "template": "{n}/{n}",
+    "vars": {
+     "n": 7
+    }
+   },
+   "output": "7/7"
+  },
+  {
+   "name": "interpolate 数值 0",
+   "input": {
+    "template": "{n} 项",
+    "vars": {
+     "n": 0
+    }
+   },
+   "output": "0 项"
+  },
+  {
+   "name": "interpolate 小数",
+   "input": {
+    "template": "{n} 小时",
+    "vars": {
+     "n": 1.5
+    }
+   },
+   "output": "1.5 小时"
+  },
+  {
+   "name": "interpolate 负数",
+   "input": {
+    "template": "{n}",
+    "vars": {
+     "n": -2
+    }
+   },
+   "output": "-2"
+  },
+  {
+   "name": "interpolate 空串变量",
+   "input": {
+    "template": "[{s}]",
+    "vars": {
+     "s": ""
+    }
+   },
+   "output": "[]"
+  },
+  {
+   "name": "interpolate 变量值含占位不再展开",
+   "input": {
+    "template": "{a}",
+    "vars": {
+     "a": "{b}",
+     "b": "x"
+    }
+   },
+   "output": "{b}"
+  },
+  {
+   "name": "interpolate 多余变量忽略",
+   "input": {
+    "template": "abc",
+    "vars": {
+     "n": 1
+    }
+   },
+   "output": "abc"
+  },
+  {
+   "name": "interpolate 空花括号不替换",
+   "input": {
+    "template": "{}",
+    "vars": {
+     "n": 1
+    }
+   },
+   "output": "{}"
+  },
+  {
+   "name": "interpolate 非单词字符不替换",
+   "input": {
+    "template": "{a-b} {a b}",
+    "vars": {
+     "a-b": 1
+    }
+   },
+   "output": "{a-b} {a b}"
+  },
+  {
+   "name": "interpolate 嵌套花括号",
+   "input": {
+    "template": "{{n}}",
+    "vars": {
+     "n": 5
+    }
+   },
+   "output": "{5}"
+  },
+  {
+   "name": "interpolate 下划线与数字名",
+   "input": {
+    "template": "{a_1}{2}",
+    "vars": {
+     "2": "y",
+     "a_1": "x"
+    }
+   },
+   "output": "xy"
+  },
+  {
+   "name": "interpolate 未闭合",
+   "input": {
+    "template": "{n",
+    "vars": {
+     "n": 1
+    }
+   },
+   "output": "{n"
+  },
+  {
+   "name": "pick cn 基底 Claw",
+   "input": {
+    "lang": "cn",
+    "en": "Claw",
+    "tw": "爪",
+    "cn": "爪类"
+   },
+   "output": "爪类"
+  },
+  {
+   "name": "pick tw 基底 Claw",
+   "input": {
+    "lang": "tw",
+    "en": "Claw",
+    "tw": "爪",
+    "cn": "爪类"
+   },
+   "output": "爪"
+  },
+  {
+   "name": "pick en 基底 Claw",
+   "input": {
+    "lang": "en",
+    "en": "Claw",
+    "tw": "爪",
+    "cn": "爪类"
+   },
+   "output": "Claw"
+  },
+  {
+   "name": "pick cn 基底 Dagger",
+   "input": {
+    "lang": "cn",
+    "en": "Dagger",
+    "tw": "匕首",
+    "cn": "匕首"
+   },
+   "output": "匕首"
+  },
+  {
+   "name": "pick tw 基底 Dagger",
+   "input": {
+    "lang": "tw",
+    "en": "Dagger",
+    "tw": "匕首",
+    "cn": "匕首"
+   },
+   "output": "匕首"
+  },
+  {
+   "name": "pick en 基底 Dagger",
+   "input": {
+    "lang": "en",
+    "en": "Dagger",
+    "tw": "匕首",
+    "cn": "匕首"
+   },
+   "output": "Dagger"
+  },
+  {
+   "name": "pick cn 基底 Wand",
+   "input": {
+    "lang": "cn",
+    "en": "Wand",
+    "tw": "法杖",
+    "cn": "法杖"
+   },
+   "output": "法杖"
+  },
+  {
+   "name": "pick tw 基底 Wand",
+   "input": {
+    "lang": "tw",
+    "en": "Wand",
+    "tw": "法杖",
+    "cn": "法杖"
+   },
+   "output": "法杖"
+  },
+  {
+   "name": "pick en 基底 Wand",
+   "input": {
+    "lang": "en",
+    "en": "Wand",
+    "tw": "法杖",
+    "cn": "法杖"
+   },
+   "output": "Wand"
+  },
+  {
+   "name": "pick cn 基底 One Hand Sword",
+   "input": {
+    "lang": "cn",
+    "en": "One Hand Sword",
+    "tw": "單手劍",
+    "cn": "单手剑"
+   },
+   "output": "单手剑"
+  },
+  {
+   "name": "pick tw 基底 One Hand Sword",
+   "input": {
+    "lang": "tw",
+    "en": "One Hand Sword",
+    "tw": "單手劍",
+    "cn": "单手剑"
+   },
+   "output": "單手劍"
+  },
+  {
+   "name": "pick en 基底 One Hand Sword",
+   "input": {
+    "lang": "en",
+    "en": "One Hand Sword",
+    "tw": "單手劍",
+    "cn": "单手剑"
+   },
+   "output": "One Hand Sword"
+  },
+  {
+   "name": "pick cn 基底 One Hand Axe",
+   "input": {
+    "lang": "cn",
+    "en": "One Hand Axe",
+    "tw": "單手斧",
+    "cn": "单手斧"
+   },
+   "output": "单手斧"
+  },
+  {
+   "name": "pick tw 基底 One Hand Axe",
+   "input": {
+    "lang": "tw",
+    "en": "One Hand Axe",
+    "tw": "單手斧",
+    "cn": "单手斧"
+   },
+   "output": "單手斧"
+  },
+  {
+   "name": "pick en 基底 One Hand Axe",
+   "input": {
+    "lang": "en",
+    "en": "One Hand Axe",
+    "tw": "單手斧",
+    "cn": "单手斧"
+   },
+   "output": "One Hand Axe"
+  },
+  {
+   "name": "pick cn 基底 One Hand Mace",
+   "input": {
+    "lang": "cn",
+    "en": "One Hand Mace",
+    "tw": "單手錘",
+    "cn": "单手锤"
+   },
+   "output": "单手锤"
+  },
+  {
+   "name": "pick tw 基底 One Hand Mace",
+   "input": {
+    "lang": "tw",
+    "en": "One Hand Mace",
+    "tw": "單手錘",
+    "cn": "单手锤"
+   },
+   "output": "單手錘"
+  },
+  {
+   "name": "pick en 基底 One Hand Mace",
+   "input": {
+    "lang": "en",
+    "en": "One Hand Mace",
+    "tw": "單手錘",
+    "cn": "单手锤"
+   },
+   "output": "One Hand Mace"
+  },
+  {
+   "name": "pick cn 基底 Sceptre",
+   "input": {
+    "lang": "cn",
+    "en": "Sceptre",
+    "tw": "權杖",
+    "cn": "权杖"
+   },
+   "output": "权杖"
+  },
+  {
+   "name": "pick tw 基底 Sceptre",
+   "input": {
+    "lang": "tw",
+    "en": "Sceptre",
+    "tw": "權杖",
+    "cn": "权杖"
+   },
+   "output": "權杖"
+  },
+  {
+   "name": "pick en 基底 Sceptre",
+   "input": {
+    "lang": "en",
+    "en": "Sceptre",
+    "tw": "權杖",
+    "cn": "权杖"
+   },
+   "output": "Sceptre"
+  },
+  {
+   "name": "pick cn 基底 Spear",
+   "input": {
+    "lang": "cn",
+    "en": "Spear",
+    "tw": "長矛",
+    "cn": "战矛"
+   },
+   "output": "战矛"
+  },
+  {
+   "name": "pick tw 基底 Spear",
+   "input": {
+    "lang": "tw",
+    "en": "Spear",
+    "tw": "長矛",
+    "cn": "战矛"
+   },
+   "output": "長矛"
+  },
+  {
+   "name": "pick en 基底 Spear",
+   "input": {
+    "lang": "en",
+    "en": "Spear",
+    "tw": "長矛",
+    "cn": "战矛"
+   },
+   "output": "Spear"
+  },
+  {
+   "name": "pick cn 基底 Flail",
+   "input": {
+    "lang": "cn",
+    "en": "Flail",
+    "tw": "鏈錘",
+    "cn": "连枷"
+   },
+   "output": "连枷"
+  },
+  {
+   "name": "pick tw 基底 Flail",
+   "input": {
+    "lang": "tw",
+    "en": "Flail",
+    "tw": "鏈錘",
+    "cn": "连枷"
+   },
+   "output": "鏈錘"
+  },
+  {
+   "name": "pick en 基底 Flail",
+   "input": {
+    "lang": "en",
+    "en": "Flail",
+    "tw": "鏈錘",
+    "cn": "连枷"
+   },
+   "output": "Flail"
+  },
+  {
+   "name": "pick cn 基底 Bow",
+   "input": {
+    "lang": "cn",
+    "en": "Bow",
+    "tw": "弓",
+    "cn": "弓类"
+   },
+   "output": "弓类"
+  },
+  {
+   "name": "pick tw 基底 Bow",
+   "input": {
+    "lang": "tw",
+    "en": "Bow",
+    "tw": "弓",
+    "cn": "弓类"
+   },
+   "output": "弓"
+  },
+  {
+   "name": "pick en 基底 Bow",
+   "input": {
+    "lang": "en",
+    "en": "Bow",
+    "tw": "弓",
+    "cn": "弓类"
+   },
+   "output": "Bow"
+  },
+  {
+   "name": "pick cn 基底 Staff",
+   "input": {
+    "lang": "cn",
+    "en": "Staff",
+    "tw": "長杖",
+    "cn": "长杖"
+   },
+   "output": "长杖"
+  },
+  {
+   "name": "pick tw 基底 Staff",
+   "input": {
+    "lang": "tw",
+    "en": "Staff",
+    "tw": "長杖",
+    "cn": "长杖"
+   },
+   "output": "長杖"
+  },
+  {
+   "name": "pick en 基底 Staff",
+   "input": {
+    "lang": "en",
+    "en": "Staff",
+    "tw": "長杖",
+    "cn": "长杖"
+   },
+   "output": "Staff"
+  },
+  {
+   "name": "pick cn 基底 Two Hand Sword",
+   "input": {
+    "lang": "cn",
+    "en": "Two Hand Sword",
+    "tw": "雙手劍",
+    "cn": "双手剑"
+   },
+   "output": "双手剑"
+  },
+  {
+   "name": "pick tw 基底 Two Hand Sword",
+   "input": {
+    "lang": "tw",
+    "en": "Two Hand Sword",
+    "tw": "雙手劍",
+    "cn": "双手剑"
+   },
+   "output": "雙手劍"
+  },
+  {
+   "name": "pick en 基底 Two Hand Sword",
+   "input": {
+    "lang": "en",
+    "en": "Two Hand Sword",
+    "tw": "雙手劍",
+    "cn": "双手剑"
+   },
+   "output": "Two Hand Sword"
+  },
+  {
+   "name": "pick cn 基底 Two Hand Axe",
+   "input": {
+    "lang": "cn",
+    "en": "Two Hand Axe",
+    "tw": "雙手斧",
+    "cn": "双手斧"
+   },
+   "output": "双手斧"
+  },
+  {
+   "name": "pick tw 基底 Two Hand Axe",
+   "input": {
+    "lang": "tw",
+    "en": "Two Hand Axe",
+    "tw": "雙手斧",
+    "cn": "双手斧"
+   },
+   "output": "雙手斧"
+  },
+  {
+   "name": "pick en 基底 Two Hand Axe",
+   "input": {
+    "lang": "en",
+    "en": "Two Hand Axe",
+    "tw": "雙手斧",
+    "cn": "双手斧"
+   },
+   "output": "Two Hand Axe"
+  },
+  {
+   "name": "pick cn 基底 Two Hand Mace",
+   "input": {
+    "lang": "cn",
+    "en": "Two Hand Mace",
+    "tw": "雙手錘",
+    "cn": "双手锤"
+   },
+   "output": "双手锤"
+  },
+  {
+   "name": "pick tw 基底 Two Hand Mace",
+   "input": {
+    "lang": "tw",
+    "en": "Two Hand Mace",
+    "tw": "雙手錘",
+    "cn": "双手锤"
+   },
+   "output": "雙手錘"
+  },
+  {
+   "name": "pick en 基底 Two Hand Mace",
+   "input": {
+    "lang": "en",
+    "en": "Two Hand Mace",
+    "tw": "雙手錘",
+    "cn": "双手锤"
+   },
+   "output": "Two Hand Mace"
+  },
+  {
+   "name": "pick cn 基底 Warstaff",
+   "input": {
+    "lang": "cn",
+    "en": "Warstaff",
+    "tw": "細杖",
+    "cn": "节杖"
+   },
+   "output": "节杖"
+  },
+  {
+   "name": "pick tw 基底 Warstaff",
+   "input": {
+    "lang": "tw",
+    "en": "Warstaff",
+    "tw": "細杖",
+    "cn": "节杖"
+   },
+   "output": "細杖"
+  },
+  {
+   "name": "pick en 基底 Warstaff",
+   "input": {
+    "lang": "en",
+    "en": "Warstaff",
+    "tw": "細杖",
+    "cn": "节杖"
+   },
+   "output": "Warstaff"
+  },
+  {
+   "name": "pick cn 基底 Crossbow",
+   "input": {
+    "lang": "cn",
+    "en": "Crossbow",
+    "tw": "十字弓",
+    "cn": "战弩"
+   },
+   "output": "战弩"
+  },
+  {
+   "name": "pick tw 基底 Crossbow",
+   "input": {
+    "lang": "tw",
+    "en": "Crossbow",
+    "tw": "十字弓",
+    "cn": "战弩"
+   },
+   "output": "十字弓"
+  },
+  {
+   "name": "pick en 基底 Crossbow",
+   "input": {
+    "lang": "en",
+    "en": "Crossbow",
+    "tw": "十字弓",
+    "cn": "战弩"
+   },
+   "output": "Crossbow"
+  },
+  {
+   "name": "pick cn 基底 TrapTool",
+   "input": {
+    "lang": "cn",
+    "en": "TrapTool",
+    "tw": "陷阱",
+    "cn": "陷阱"
+   },
+   "output": "陷阱"
+  },
+  {
+   "name": "pick tw 基底 TrapTool",
+   "input": {
+    "lang": "tw",
+    "en": "TrapTool",
+    "tw": "陷阱",
+    "cn": "陷阱"
+   },
+   "output": "陷阱"
+  },
+  {
+   "name": "pick en 基底 TrapTool",
+   "input": {
+    "lang": "en",
+    "en": "TrapTool",
+    "tw": "陷阱",
+    "cn": "陷阱"
+   },
+   "output": "TrapTool"
+  },
+  {
+   "name": "pick cn 基底 Talisman",
+   "input": {
+    "lang": "cn",
+    "en": "Talisman",
+    "tw": "魔符",
+    "cn": "魔符"
+   },
+   "output": "魔符"
+  },
+  {
+   "name": "pick tw 基底 Talisman",
+   "input": {
+    "lang": "tw",
+    "en": "Talisman",
+    "tw": "魔符",
+    "cn": "魔符"
+   },
+   "output": "魔符"
+  },
+  {
+   "name": "pick en 基底 Talisman",
+   "input": {
+    "lang": "en",
+    "en": "Talisman",
+    "tw": "魔符",
+    "cn": "魔符"
+   },
+   "output": "Talisman"
+  },
+  {
+   "name": "pick cn 基底 Amulet",
+   "input": {
+    "lang": "cn",
+    "en": "Amulet",
+    "tw": "項鍊",
+    "cn": "项链"
+   },
+   "output": "项链"
+  },
+  {
+   "name": "pick tw 基底 Amulet",
+   "input": {
+    "lang": "tw",
+    "en": "Amulet",
+    "tw": "項鍊",
+    "cn": "项链"
+   },
+   "output": "項鍊"
+  },
+  {
+   "name": "pick en 基底 Amulet",
+   "input": {
+    "lang": "en",
+    "en": "Amulet",
+    "tw": "項鍊",
+    "cn": "项链"
+   },
+   "output": "Amulet"
+  },
+  {
+   "name": "pick cn 基底 Ring",
+   "input": {
+    "lang": "cn",
+    "en": "Ring",
+    "tw": "戒指",
+    "cn": "戒指"
+   },
+   "output": "戒指"
+  },
+  {
+   "name": "pick tw 基底 Ring",
+   "input": {
+    "lang": "tw",
+    "en": "Ring",
+    "tw": "戒指",
+    "cn": "戒指"
+   },
+   "output": "戒指"
+  },
+  {
+   "name": "pick en 基底 Ring",
+   "input": {
+    "lang": "en",
+    "en": "Ring",
+    "tw": "戒指",
+    "cn": "戒指"
+   },
+   "output": "Ring"
+  },
+  {
+   "name": "pick cn 基底 Belt",
+   "input": {
+    "lang": "cn",
+    "en": "Belt",
+    "tw": "腰帶",
+    "cn": "腰带"
+   },
+   "output": "腰带"
+  },
+  {
+   "name": "pick tw 基底 Belt",
+   "input": {
+    "lang": "tw",
+    "en": "Belt",
+    "tw": "腰帶",
+    "cn": "腰带"
+   },
+   "output": "腰帶"
+  },
+  {
+   "name": "pick en 基底 Belt",
+   "input": {
+    "lang": "en",
+    "en": "Belt",
+    "tw": "腰帶",
+    "cn": "腰带"
+   },
+   "output": "Belt"
+  },
+  {
+   "name": "pick cn 基底 Gloves",
+   "input": {
+    "lang": "cn",
+    "en": "Gloves",
+    "tw": "手套",
+    "cn": "手套"
+   },
+   "output": "手套"
+  },
+  {
+   "name": "pick tw 基底 Gloves",
+   "input": {
+    "lang": "tw",
+    "en": "Gloves",
+    "tw": "手套",
+    "cn": "手套"
+   },
+   "output": "手套"
+  },
+  {
+   "name": "pick en 基底 Gloves",
+   "input": {
+    "lang": "en",
+    "en": "Gloves",
+    "tw": "手套",
+    "cn": "手套"
+   },
+   "output": "Gloves"
+  },
+  {
+   "name": "pick cn 基底 Boots",
+   "input": {
+    "lang": "cn",
+    "en": "Boots",
+    "tw": "鞋子",
+    "cn": "鞋子"
+   },
+   "output": "鞋子"
+  },
+  {
+   "name": "pick tw 基底 Boots",
+   "input": {
+    "lang": "tw",
+    "en": "Boots",
+    "tw": "鞋子",
+    "cn": "鞋子"
+   },
+   "output": "鞋子"
+  },
+  {
+   "name": "pick en 基底 Boots",
+   "input": {
+    "lang": "en",
+    "en": "Boots",
+    "tw": "鞋子",
+    "cn": "鞋子"
+   },
+   "output": "Boots"
+  },
+  {
+   "name": "pick cn 基底 Body Armour",
+   "input": {
+    "lang": "cn",
+    "en": "Body Armour",
+    "tw": "胸甲",
+    "cn": "胸甲"
+   },
+   "output": "胸甲"
+  },
+  {
+   "name": "pick tw 基底 Body Armour",
+   "input": {
+    "lang": "tw",
+    "en": "Body Armour",
+    "tw": "胸甲",
+    "cn": "胸甲"
+   },
+   "output": "胸甲"
+  },
+  {
+   "name": "pick en 基底 Body Armour",
+   "input": {
+    "lang": "en",
+    "en": "Body Armour",
+    "tw": "胸甲",
+    "cn": "胸甲"
+   },
+   "output": "Body Armour"
+  },
+  {
+   "name": "pick cn 基底 Helmet",
+   "input": {
+    "lang": "cn",
+    "en": "Helmet",
+    "tw": "頭部",
+    "cn": "头盔"
+   },
+   "output": "头盔"
+  },
+  {
+   "name": "pick tw 基底 Helmet",
+   "input": {
+    "lang": "tw",
+    "en": "Helmet",
+    "tw": "頭部",
+    "cn": "头盔"
+   },
+   "output": "頭部"
+  },
+  {
+   "name": "pick en 基底 Helmet",
+   "input": {
+    "lang": "en",
+    "en": "Helmet",
+    "tw": "頭部",
+    "cn": "头盔"
+   },
+   "output": "Helmet"
+  },
+  {
+   "name": "pick cn 基底 Quiver",
+   "input": {
+    "lang": "cn",
+    "en": "Quiver",
+    "tw": "箭袋",
+    "cn": "箭袋"
+   },
+   "output": "箭袋"
+  },
+  {
+   "name": "pick tw 基底 Quiver",
+   "input": {
+    "lang": "tw",
+    "en": "Quiver",
+    "tw": "箭袋",
+    "cn": "箭袋"
+   },
+   "output": "箭袋"
+  },
+  {
+   "name": "pick en 基底 Quiver",
+   "input": {
+    "lang": "en",
+    "en": "Quiver",
+    "tw": "箭袋",
+    "cn": "箭袋"
+   },
+   "output": "Quiver"
+  },
+  {
+   "name": "pick cn 基底 Shield",
+   "input": {
+    "lang": "cn",
+    "en": "Shield",
+    "tw": "盾",
+    "cn": "盾牌"
+   },
+   "output": "盾牌"
+  },
+  {
+   "name": "pick tw 基底 Shield",
+   "input": {
+    "lang": "tw",
+    "en": "Shield",
+    "tw": "盾",
+    "cn": "盾牌"
+   },
+   "output": "盾"
+  },
+  {
+   "name": "pick en 基底 Shield",
+   "input": {
+    "lang": "en",
+    "en": "Shield",
+    "tw": "盾",
+    "cn": "盾牌"
+   },
+   "output": "Shield"
+  },
+  {
+   "name": "pick cn 基底 Buckler",
+   "input": {
+    "lang": "cn",
+    "en": "Buckler",
+    "tw": "輕盾",
+    "cn": "轻盾"
+   },
+   "output": "轻盾"
+  },
+  {
+   "name": "pick tw 基底 Buckler",
+   "input": {
+    "lang": "tw",
+    "en": "Buckler",
+    "tw": "輕盾",
+    "cn": "轻盾"
+   },
+   "output": "輕盾"
+  },
+  {
+   "name": "pick en 基底 Buckler",
+   "input": {
+    "lang": "en",
+    "en": "Buckler",
+    "tw": "輕盾",
+    "cn": "轻盾"
+   },
+   "output": "Buckler"
+  },
+  {
+   "name": "pick cn 基底 Focus",
+   "input": {
+    "lang": "cn",
+    "en": "Focus",
+    "tw": "法器",
+    "cn": "法器"
+   },
+   "output": "法器"
+  },
+  {
+   "name": "pick tw 基底 Focus",
+   "input": {
+    "lang": "tw",
+    "en": "Focus",
+    "tw": "法器",
+    "cn": "法器"
+   },
+   "output": "法器"
+  },
+  {
+   "name": "pick en 基底 Focus",
+   "input": {
+    "lang": "en",
+    "en": "Focus",
+    "tw": "法器",
+    "cn": "法器"
+   },
+   "output": "Focus"
+  },
+  {
+   "name": "pick cn 基底 Ruby",
+   "input": {
+    "lang": "cn",
+    "en": "Ruby",
+    "tw": "紅寶石",
+    "cn": "红玉"
+   },
+   "output": "红玉"
+  },
+  {
+   "name": "pick tw 基底 Ruby",
+   "input": {
+    "lang": "tw",
+    "en": "Ruby",
+    "tw": "紅寶石",
+    "cn": "红玉"
+   },
+   "output": "紅寶石"
+  },
+  {
+   "name": "pick en 基底 Ruby",
+   "input": {
+    "lang": "en",
+    "en": "Ruby",
+    "tw": "紅寶石",
+    "cn": "红玉"
+   },
+   "output": "Ruby"
+  },
+  {
+   "name": "pick cn 基底 Emerald",
+   "input": {
+    "lang": "cn",
+    "en": "Emerald",
+    "tw": "綠寶石",
+    "cn": "翡翠"
+   },
+   "output": "翡翠"
+  },
+  {
+   "name": "pick tw 基底 Emerald",
+   "input": {
+    "lang": "tw",
+    "en": "Emerald",
+    "tw": "綠寶石",
+    "cn": "翡翠"
+   },
+   "output": "綠寶石"
+  },
+  {
+   "name": "pick en 基底 Emerald",
+   "input": {
+    "lang": "en",
+    "en": "Emerald",
+    "tw": "綠寶石",
+    "cn": "翡翠"
+   },
+   "output": "Emerald"
+  },
+  {
+   "name": "pick cn 基底 Sapphire",
+   "input": {
+    "lang": "cn",
+    "en": "Sapphire",
+    "tw": "藍寶石",
+    "cn": "蓝玉"
+   },
+   "output": "蓝玉"
+  },
+  {
+   "name": "pick tw 基底 Sapphire",
+   "input": {
+    "lang": "tw",
+    "en": "Sapphire",
+    "tw": "藍寶石",
+    "cn": "蓝玉"
+   },
+   "output": "藍寶石"
+  },
+  {
+   "name": "pick en 基底 Sapphire",
+   "input": {
+    "lang": "en",
+    "en": "Sapphire",
+    "tw": "藍寶石",
+    "cn": "蓝玉"
+   },
+   "output": "Sapphire"
+  },
+  {
+   "name": "pick cn 基底 Diamond",
+   "input": {
+    "lang": "cn",
+    "en": "Diamond",
+    "tw": "鑽石",
+    "cn": "宝钻"
+   },
+   "output": "宝钻"
+  },
+  {
+   "name": "pick tw 基底 Diamond",
+   "input": {
+    "lang": "tw",
+    "en": "Diamond",
+    "tw": "鑽石",
+    "cn": "宝钻"
+   },
+   "output": "鑽石"
+  },
+  {
+   "name": "pick en 基底 Diamond",
+   "input": {
+    "lang": "en",
+    "en": "Diamond",
+    "tw": "鑽石",
+    "cn": "宝钻"
+   },
+   "output": "Diamond"
+  },
+  {
+   "name": "pick cn 基底 Time-Lost Ruby",
+   "input": {
+    "lang": "cn",
+    "en": "Time-Lost Ruby",
+    "tw": "時迭紅寶石",
+    "cn": "失落的红玉"
+   },
+   "output": "失落的红玉"
+  },
+  {
+   "name": "pick tw 基底 Time-Lost Ruby",
+   "input": {
+    "lang": "tw",
+    "en": "Time-Lost Ruby",
+    "tw": "時迭紅寶石",
+    "cn": "失落的红玉"
+   },
+   "output": "時迭紅寶石"
+  },
+  {
+   "name": "pick en 基底 Time-Lost Ruby",
+   "input": {
+    "lang": "en",
+    "en": "Time-Lost Ruby",
+    "tw": "時迭紅寶石",
+    "cn": "失落的红玉"
+   },
+   "output": "Time-Lost Ruby"
+  },
+  {
+   "name": "pick cn 基底 Time-Lost Emerald",
+   "input": {
+    "lang": "cn",
+    "en": "Time-Lost Emerald",
+    "tw": "時迭綠寶石",
+    "cn": "失落的翡翠"
+   },
+   "output": "失落的翡翠"
+  },
+  {
+   "name": "pick tw 基底 Time-Lost Emerald",
+   "input": {
+    "lang": "tw",
+    "en": "Time-Lost Emerald",
+    "tw": "時迭綠寶石",
+    "cn": "失落的翡翠"
+   },
+   "output": "時迭綠寶石"
+  },
+  {
+   "name": "pick en 基底 Time-Lost Emerald",
+   "input": {
+    "lang": "en",
+    "en": "Time-Lost Emerald",
+    "tw": "時迭綠寶石",
+    "cn": "失落的翡翠"
+   },
+   "output": "Time-Lost Emerald"
+  },
+  {
+   "name": "pick cn 基底 Time-Lost Sapphire",
+   "input": {
+    "lang": "cn",
+    "en": "Time-Lost Sapphire",
+    "tw": "時迭藍寶石",
+    "cn": "失落的蓝玉"
+   },
+   "output": "失落的蓝玉"
+  },
+  {
+   "name": "pick tw 基底 Time-Lost Sapphire",
+   "input": {
+    "lang": "tw",
+    "en": "Time-Lost Sapphire",
+    "tw": "時迭藍寶石",
+    "cn": "失落的蓝玉"
+   },
+   "output": "時迭藍寶石"
+  },
+  {
+   "name": "pick en 基底 Time-Lost Sapphire",
+   "input": {
+    "lang": "en",
+    "en": "Time-Lost Sapphire",
+    "tw": "時迭藍寶石",
+    "cn": "失落的蓝玉"
+   },
+   "output": "Time-Lost Sapphire"
+  },
+  {
+   "name": "pick cn 基底 Time-Lost Diamond",
+   "input": {
+    "lang": "cn",
+    "en": "Time-Lost Diamond",
+    "tw": "時迭鑽石",
+    "cn": "失落的宝钻"
+   },
+   "output": "失落的宝钻"
+  },
+  {
+   "name": "pick tw 基底 Time-Lost Diamond",
+   "input": {
+    "lang": "tw",
+    "en": "Time-Lost Diamond",
+    "tw": "時迭鑽石",
+    "cn": "失落的宝钻"
+   },
+   "output": "時迭鑽石"
+  },
+  {
+   "name": "pick en 基底 Time-Lost Diamond",
+   "input": {
+    "lang": "en",
+    "en": "Time-Lost Diamond",
+    "tw": "時迭鑽石",
+    "cn": "失落的宝钻"
+   },
+   "output": "Time-Lost Diamond"
+  },
+  {
+   "name": "pick cn 基底 LifeFlask",
+   "input": {
+    "lang": "cn",
+    "en": "LifeFlask",
+    "tw": "生命藥劑",
+    "cn": "生命药剂"
+   },
+   "output": "生命药剂"
+  },
+  {
+   "name": "pick tw 基底 LifeFlask",
+   "input": {
+    "lang": "tw",
+    "en": "LifeFlask",
+    "tw": "生命藥劑",
+    "cn": "生命药剂"
+   },
+   "output": "生命藥劑"
+  },
+  {
+   "name": "pick en 基底 LifeFlask",
+   "input": {
+    "lang": "en",
+    "en": "LifeFlask",
+    "tw": "生命藥劑",
+    "cn": "生命药剂"
+   },
+   "output": "LifeFlask"
+  },
+  {
+   "name": "pick cn 基底 ManaFlask",
+   "input": {
+    "lang": "cn",
+    "en": "ManaFlask",
+    "tw": "魔力藥劑",
+    "cn": "魔力药剂"
+   },
+   "output": "魔力药剂"
+  },
+  {
+   "name": "pick tw 基底 ManaFlask",
+   "input": {
+    "lang": "tw",
+    "en": "ManaFlask",
+    "tw": "魔力藥劑",
+    "cn": "魔力药剂"
+   },
+   "output": "魔力藥劑"
+  },
+  {
+   "name": "pick en 基底 ManaFlask",
+   "input": {
+    "lang": "en",
+    "en": "ManaFlask",
+    "tw": "魔力藥劑",
+    "cn": "魔力药剂"
+   },
+   "output": "ManaFlask"
+  },
+  {
+   "name": "pick cn 基底 UtilityFlask",
+   "input": {
+    "lang": "cn",
+    "en": "UtilityFlask",
+    "tw": "護符",
+    "cn": "咒符"
+   },
+   "output": "咒符"
+  },
+  {
+   "name": "pick tw 基底 UtilityFlask",
+   "input": {
+    "lang": "tw",
+    "en": "UtilityFlask",
+    "tw": "護符",
+    "cn": "咒符"
+   },
+   "output": "護符"
+  },
+  {
+   "name": "pick en 基底 UtilityFlask",
+   "input": {
+    "lang": "en",
+    "en": "UtilityFlask",
+    "tw": "護符",
+    "cn": "咒符"
+   },
+   "output": "UtilityFlask"
+  },
+  {
+   "name": "pick cn 基底 Urn Relic",
+   "input": {
+    "lang": "cn",
+    "en": "Urn Relic",
+    "tw": "古甕聖物",
+    "cn": "壶瓮遗物"
+   },
+   "output": "壶瓮遗物"
+  },
+  {
+   "name": "pick tw 基底 Urn Relic",
+   "input": {
+    "lang": "tw",
+    "en": "Urn Relic",
+    "tw": "古甕聖物",
+    "cn": "壶瓮遗物"
+   },
+   "output": "古甕聖物"
+  },
+  {
+   "name": "pick en 基底 Urn Relic",
+   "input": {
+    "lang": "en",
+    "en": "Urn Relic",
+    "tw": "古甕聖物",
+    "cn": "壶瓮遗物"
+   },
+   "output": "Urn Relic"
+  },
+  {
+   "name": "pick cn 基底 Amphora Relic",
+   "input": {
+    "lang": "cn",
+    "en": "Amphora Relic",
+    "tw": "陶罐聖物",
+    "cn": "土罐遗物"
+   },
+   "output": "土罐遗物"
+  },
+  {
+   "name": "pick tw 基底 Amphora Relic",
+   "input": {
+    "lang": "tw",
+    "en": "Amphora Relic",
+    "tw": "陶罐聖物",
+    "cn": "土罐遗物"
+   },
+   "output": "陶罐聖物"
+  },
+  {
+   "name": "pick en 基底 Amphora Relic",
+   "input": {
+    "lang": "en",
+    "en": "Amphora Relic",
+    "tw": "陶罐聖物",
+    "cn": "土罐遗物"
+   },
+   "output": "Amphora Relic"
+  },
+  {
+   "name": "pick cn 基底 Vase Relic",
+   "input": {
+    "lang": "cn",
+    "en": "Vase Relic",
+    "tw": "器皿聖物",
+    "cn": "花瓶遗物"
+   },
+   "output": "花瓶遗物"
+  },
+  {
+   "name": "pick tw 基底 Vase Relic",
+   "input": {
+    "lang": "tw",
+    "en": "Vase Relic",
+    "tw": "器皿聖物",
+    "cn": "花瓶遗物"
+   },
+   "output": "器皿聖物"
+  },
+  {
+   "name": "pick en 基底 Vase Relic",
+   "input": {
+    "lang": "en",
+    "en": "Vase Relic",
+    "tw": "器皿聖物",
+    "cn": "花瓶遗物"
+   },
+   "output": "Vase Relic"
+  },
+  {
+   "name": "pick cn 基底 Seal Relic",
+   "input": {
+    "lang": "cn",
+    "en": "Seal Relic",
+    "tw": "草紙聖物",
+    "cn": "封印遗物"
+   },
+   "output": "封印遗物"
+  },
+  {
+   "name": "pick tw 基底 Seal Relic",
+   "input": {
+    "lang": "tw",
+    "en": "Seal Relic",
+    "tw": "草紙聖物",
+    "cn": "封印遗物"
+   },
+   "output": "草紙聖物"
+  },
+  {
+   "name": "pick en 基底 Seal Relic",
+   "input": {
+    "lang": "en",
+    "en": "Seal Relic",
+    "tw": "草紙聖物",
+    "cn": "封印遗物"
+   },
+   "output": "Seal Relic"
+  },
+  {
+   "name": "pick cn 基底 Coffer Relic",
+   "input": {
+    "lang": "cn",
+    "en": "Coffer Relic",
+    "tw": "寶箱聖物",
+    "cn": "匣柜遗物"
+   },
+   "output": "匣柜遗物"
+  },
+  {
+   "name": "pick tw 基底 Coffer Relic",
+   "input": {
+    "lang": "tw",
+    "en": "Coffer Relic",
+    "tw": "寶箱聖物",
+    "cn": "匣柜遗物"
+   },
+   "output": "寶箱聖物"
+  },
+  {
+   "name": "pick en 基底 Coffer Relic",
+   "input": {
+    "lang": "en",
+    "en": "Coffer Relic",
+    "tw": "寶箱聖物",
+    "cn": "匣柜遗物"
+   },
+   "output": "Coffer Relic"
+  },
+  {
+   "name": "pick cn 基底 Tapestry Relic",
+   "input": {
+    "lang": "cn",
+    "en": "Tapestry Relic",
+    "tw": "聖經聖物",
+    "cn": "挂毯遗物"
+   },
+   "output": "挂毯遗物"
+  },
+  {
+   "name": "pick tw 基底 Tapestry Relic",
+   "input": {
+    "lang": "tw",
+    "en": "Tapestry Relic",
+    "tw": "聖經聖物",
+    "cn": "挂毯遗物"
+   },
+   "output": "聖經聖物"
+  },
+  {
+   "name": "pick en 基底 Tapestry Relic",
+   "input": {
+    "lang": "en",
+    "en": "Tapestry Relic",
+    "tw": "聖經聖物",
+    "cn": "挂毯遗物"
+   },
+   "output": "Tapestry Relic"
+  },
+  {
+   "name": "pick cn 基底 Incense Relic",
+   "input": {
+    "lang": "cn",
+    "en": "Incense Relic",
+    "tw": "香爐聖物",
+    "cn": "熏香遗物"
+   },
+   "output": "熏香遗物"
+  },
+  {
+   "name": "pick tw 基底 Incense Relic",
+   "input": {
+    "lang": "tw",
+    "en": "Incense Relic",
+    "tw": "香爐聖物",
+    "cn": "熏香遗物"
+   },
+   "output": "香爐聖物"
+  },
+  {
+   "name": "pick en 基底 Incense Relic",
+   "input": {
+    "lang": "en",
+    "en": "Incense Relic",
+    "tw": "香爐聖物",
+    "cn": "熏香遗物"
+   },
+   "output": "Incense Relic"
+  },
+  {
+   "name": "pick cn 基底 Breach Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Breach Tablet",
+    "tw": "裂痕碑牌",
+    "cn": "裂隙石板"
+   },
+   "output": "裂隙石板"
+  },
+  {
+   "name": "pick tw 基底 Breach Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Breach Tablet",
+    "tw": "裂痕碑牌",
+    "cn": "裂隙石板"
+   },
+   "output": "裂痕碑牌"
+  },
+  {
+   "name": "pick en 基底 Breach Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Breach Tablet",
+    "tw": "裂痕碑牌",
+    "cn": "裂隙石板"
+   },
+   "output": "Breach Tablet"
+  },
+  {
+   "name": "pick cn 基底 Expedition Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Expedition Tablet",
+    "tw": "探險碑牌",
+    "cn": "先祖秘藏石板"
+   },
+   "output": "先祖秘藏石板"
+  },
+  {
+   "name": "pick tw 基底 Expedition Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Expedition Tablet",
+    "tw": "探險碑牌",
+    "cn": "先祖秘藏石板"
+   },
+   "output": "探險碑牌"
+  },
+  {
+   "name": "pick en 基底 Expedition Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Expedition Tablet",
+    "tw": "探險碑牌",
+    "cn": "先祖秘藏石板"
+   },
+   "output": "Expedition Tablet"
+  },
+  {
+   "name": "pick cn 基底 Delirium Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Delirium Tablet",
+    "tw": "譫妄碑牌",
+    "cn": "惊悸迷雾石板"
+   },
+   "output": "惊悸迷雾石板"
+  },
+  {
+   "name": "pick tw 基底 Delirium Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Delirium Tablet",
+    "tw": "譫妄碑牌",
+    "cn": "惊悸迷雾石板"
+   },
+   "output": "譫妄碑牌"
+  },
+  {
+   "name": "pick en 基底 Delirium Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Delirium Tablet",
+    "tw": "譫妄碑牌",
+    "cn": "惊悸迷雾石板"
+   },
+   "output": "Delirium Tablet"
+  },
+  {
+   "name": "pick cn 基底 Ritual Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Ritual Tablet",
+    "tw": "祭祀碑牌",
+    "cn": "驱灵仪式石板"
+   },
+   "output": "驱灵仪式石板"
+  },
+  {
+   "name": "pick tw 基底 Ritual Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Ritual Tablet",
+    "tw": "祭祀碑牌",
+    "cn": "驱灵仪式石板"
+   },
+   "output": "祭祀碑牌"
+  },
+  {
+   "name": "pick en 基底 Ritual Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Ritual Tablet",
+    "tw": "祭祀碑牌",
+    "cn": "驱灵仪式石板"
+   },
+   "output": "Ritual Tablet"
+  },
+  {
+   "name": "pick cn 基底 Irradiated Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Irradiated Tablet",
+    "tw": "輻照碑牌",
+    "cn": "能量辐照石板"
+   },
+   "output": "能量辐照石板"
+  },
+  {
+   "name": "pick tw 基底 Irradiated Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Irradiated Tablet",
+    "tw": "輻照碑牌",
+    "cn": "能量辐照石板"
+   },
+   "output": "輻照碑牌"
+  },
+  {
+   "name": "pick en 基底 Irradiated Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Irradiated Tablet",
+    "tw": "輻照碑牌",
+    "cn": "能量辐照石板"
+   },
+   "output": "Irradiated Tablet"
+  },
+  {
+   "name": "pick cn 基底 Overseer Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Overseer Tablet",
+    "tw": "總督碑牌",
+    "cn": "霸主石板"
+   },
+   "output": "霸主石板"
+  },
+  {
+   "name": "pick tw 基底 Overseer Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Overseer Tablet",
+    "tw": "總督碑牌",
+    "cn": "霸主石板"
+   },
+   "output": "總督碑牌"
+  },
+  {
+   "name": "pick en 基底 Overseer Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Overseer Tablet",
+    "tw": "總督碑牌",
+    "cn": "霸主石板"
+   },
+   "output": "Overseer Tablet"
+  },
+  {
+   "name": "pick cn 基底 Abyss Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Abyss Tablet",
+    "tw": "深淵碑牌",
+    "cn": "深渊石板"
+   },
+   "output": "深渊石板"
+  },
+  {
+   "name": "pick tw 基底 Abyss Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Abyss Tablet",
+    "tw": "深淵碑牌",
+    "cn": "深渊石板"
+   },
+   "output": "深淵碑牌"
+  },
+  {
+   "name": "pick en 基底 Abyss Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Abyss Tablet",
+    "tw": "深淵碑牌",
+    "cn": "深渊石板"
+   },
+   "output": "Abyss Tablet"
+  },
+  {
+   "name": "pick cn 基底 Temple Tablet",
+   "input": {
+    "lang": "cn",
+    "en": "Temple Tablet",
+    "tw": "神廟碑牌",
+    "cn": "神庙石板"
+   },
+   "output": "神庙石板"
+  },
+  {
+   "name": "pick tw 基底 Temple Tablet",
+   "input": {
+    "lang": "tw",
+    "en": "Temple Tablet",
+    "tw": "神廟碑牌",
+    "cn": "神庙石板"
+   },
+   "output": "神廟碑牌"
+  },
+  {
+   "name": "pick en 基底 Temple Tablet",
+   "input": {
+    "lang": "en",
+    "en": "Temple Tablet",
+    "tw": "神廟碑牌",
+    "cn": "神庙石板"
+   },
+   "output": "Temple Tablet"
+  },
+  {
+   "name": "pick cn 基底 Waystone Low",
+   "input": {
+    "lang": "cn",
+    "en": "Waystone Low",
+    "tw": "換界石·低階",
+    "cn": "引路石·低阶"
+   },
+   "output": "引路石·低阶"
+  },
+  {
+   "name": "pick tw 基底 Waystone Low",
+   "input": {
+    "lang": "tw",
+    "en": "Waystone Low",
+    "tw": "換界石·低階",
+    "cn": "引路石·低阶"
+   },
+   "output": "換界石·低階"
+  },
+  {
+   "name": "pick en 基底 Waystone Low",
+   "input": {
+    "lang": "en",
+    "en": "Waystone Low",
+    "tw": "換界石·低階",
+    "cn": "引路石·低阶"
+   },
+   "output": "Waystone Low"
+  },
+  {
+   "name": "pick cn 基底 Waystone Mid",
+   "input": {
+    "lang": "cn",
+    "en": "Waystone Mid",
+    "tw": "換界石·中階",
+    "cn": "引路石·中阶"
+   },
+   "output": "引路石·中阶"
+  },
+  {
+   "name": "pick tw 基底 Waystone Mid",
+   "input": {
+    "lang": "tw",
+    "en": "Waystone Mid",
+    "tw": "換界石·中階",
+    "cn": "引路石·中阶"
+   },
+   "output": "換界石·中階"
+  },
+  {
+   "name": "pick en 基底 Waystone Mid",
+   "input": {
+    "lang": "en",
+    "en": "Waystone Mid",
+    "tw": "換界石·中階",
+    "cn": "引路石·中阶"
+   },
+   "output": "Waystone Mid"
+  },
+  {
+   "name": "pick cn 基底 Waystone Top",
+   "input": {
+    "lang": "cn",
+    "en": "Waystone Top",
+    "tw": "換界石·高階",
+    "cn": "引路石·高阶"
+   },
+   "output": "引路石·高阶"
+  },
+  {
+   "name": "pick tw 基底 Waystone Top",
+   "input": {
+    "lang": "tw",
+    "en": "Waystone Top",
+    "tw": "換界石·高階",
+    "cn": "引路石·高阶"
+   },
+   "output": "換界石·高階"
+  },
+  {
+   "name": "pick en 基底 Waystone Top",
+   "input": {
+    "lang": "en",
+    "en": "Waystone Top",
+    "tw": "換界石·高階",
+    "cn": "引路石·高阶"
+   },
+   "output": "Waystone Top"
+  },
+  {
+   "name": "pick cn 分组 pseudo",
+   "input": {
+    "lang": "cn",
+    "en": "Pseudo",
+    "tw": "偽屬性",
+    "cn": "伪属性"
+   },
+   "output": "伪属性"
+  },
+  {
+   "name": "pick tw 分组 pseudo",
+   "input": {
+    "lang": "tw",
+    "en": "Pseudo",
+    "tw": "偽屬性",
+    "cn": "伪属性"
+   },
+   "output": "偽屬性"
+  },
+  {
+   "name": "pick en 分组 pseudo",
+   "input": {
+    "lang": "en",
+    "en": "Pseudo",
+    "tw": "偽屬性",
+    "cn": "伪属性"
+   },
+   "output": "Pseudo"
+  },
+  {
+   "name": "pick cn 分组 explicit",
+   "input": {
+    "lang": "cn",
+    "en": "Explicit",
+    "tw": "隨機屬性",
+    "cn": "随机属性"
+   },
+   "output": "随机属性"
+  },
+  {
+   "name": "pick tw 分组 explicit",
+   "input": {
+    "lang": "tw",
+    "en": "Explicit",
+    "tw": "隨機屬性",
+    "cn": "随机属性"
+   },
+   "output": "隨機屬性"
+  },
+  {
+   "name": "pick en 分组 explicit",
+   "input": {
+    "lang": "en",
+    "en": "Explicit",
+    "tw": "隨機屬性",
+    "cn": "随机属性"
+   },
+   "output": "Explicit"
+  },
+  {
+   "name": "pick cn 分组 implicit",
+   "input": {
+    "lang": "cn",
+    "en": "Implicit",
+    "tw": "固性屬性",
+    "cn": "固性属性"
+   },
+   "output": "固性属性"
+  },
+  {
+   "name": "pick tw 分组 implicit",
+   "input": {
+    "lang": "tw",
+    "en": "Implicit",
+    "tw": "固性屬性",
+    "cn": "固性属性"
+   },
+   "output": "固性屬性"
+  },
+  {
+   "name": "pick en 分组 implicit",
+   "input": {
+    "lang": "en",
+    "en": "Implicit",
+    "tw": "固性屬性",
+    "cn": "固性属性"
+   },
+   "output": "Implicit"
+  },
+  {
+   "name": "pick cn 分组 fractured",
+   "input": {
+    "lang": "cn",
+    "en": "Fractured",
+    "tw": "破裂",
+    "cn": "破裂"
+   },
+   "output": "破裂"
+  },
+  {
+   "name": "pick tw 分组 fractured",
+   "input": {
+    "lang": "tw",
+    "en": "Fractured",
+    "tw": "破裂",
+    "cn": "破裂"
+   },
+   "output": "破裂"
+  },
+  {
+   "name": "pick en 分组 fractured",
+   "input": {
+    "lang": "en",
+    "en": "Fractured",
+    "tw": "破裂",
+    "cn": "破裂"
+   },
+   "output": "Fractured"
+  },
+  {
+   "name": "pick cn 分组 crafted",
+   "input": {
+    "lang": "cn",
+    "en": "Crafted",
+    "tw": "已工藝",
+    "cn": "已工艺"
+   },
+   "output": "已工艺"
+  },
+  {
+   "name": "pick tw 分组 crafted",
+   "input": {
+    "lang": "tw",
+    "en": "Crafted",
+    "tw": "已工藝",
+    "cn": "已工艺"
+   },
+   "output": "已工藝"
+  },
+  {
+   "name": "pick en 分组 crafted",
+   "input": {
+    "lang": "en",
+    "en": "Crafted",
+    "tw": "已工藝",
+    "cn": "已工艺"
+   },
+   "output": "Crafted"
+  },
+  {
+   "name": "pick cn 分组 enchant",
+   "input": {
+    "lang": "cn",
+    "en": "Enchant",
+    "tw": "附魔",
+    "cn": "附魔"
+   },
+   "output": "附魔"
+  },
+  {
+   "name": "pick tw 分组 enchant",
+   "input": {
+    "lang": "tw",
+    "en": "Enchant",
+    "tw": "附魔",
+    "cn": "附魔"
+   },
+   "output": "附魔"
+  },
+  {
+   "name": "pick en 分组 enchant",
+   "input": {
+    "lang": "en",
+    "en": "Enchant",
+    "tw": "附魔",
+    "cn": "附魔"
+   },
+   "output": "Enchant"
+  },
+  {
+   "name": "pick cn 分组 rune",
+   "input": {
+    "lang": "cn",
+    "en": "Augment",
+    "tw": "增幅",
+    "cn": "增幅"
+   },
+   "output": "增幅"
+  },
+  {
+   "name": "pick tw 分组 rune",
+   "input": {
+    "lang": "tw",
+    "en": "Augment",
+    "tw": "增幅",
+    "cn": "增幅"
+   },
+   "output": "增幅"
+  },
+  {
+   "name": "pick en 分组 rune",
+   "input": {
+    "lang": "en",
+    "en": "Augment",
+    "tw": "增幅",
+    "cn": "增幅"
+   },
+   "output": "Augment"
+  },
+  {
+   "name": "pick cn 分组 desecrated",
+   "input": {
+    "lang": "cn",
+    "en": "Desecrated",
+    "tw": "褻瀆",
+    "cn": "亵渎"
+   },
+   "output": "亵渎"
+  },
+  {
+   "name": "pick tw 分组 desecrated",
+   "input": {
+    "lang": "tw",
+    "en": "Desecrated",
+    "tw": "褻瀆",
+    "cn": "亵渎"
+   },
+   "output": "褻瀆"
+  },
+  {
+   "name": "pick en 分组 desecrated",
+   "input": {
+    "lang": "en",
+    "en": "Desecrated",
+    "tw": "褻瀆",
+    "cn": "亵渎"
+   },
+   "output": "Desecrated"
+  },
+  {
+   "name": "pick cn 分组 sanctum",
+   "input": {
+    "lang": "cn",
+    "en": "Sanctum",
+    "tw": "聖域",
+    "cn": "圣域"
+   },
+   "output": "圣域"
+  },
+  {
+   "name": "pick tw 分组 sanctum",
+   "input": {
+    "lang": "tw",
+    "en": "Sanctum",
+    "tw": "聖域",
+    "cn": "圣域"
+   },
+   "output": "聖域"
+  },
+  {
+   "name": "pick en 分组 sanctum",
+   "input": {
+    "lang": "en",
+    "en": "Sanctum",
+    "tw": "聖域",
+    "cn": "圣域"
+   },
+   "output": "Sanctum"
+  },
+  {
+   "name": "pick cn 分组 skill",
+   "input": {
+    "lang": "cn",
+    "en": "Skill",
+    "tw": "技能",
+    "cn": "技能"
+   },
+   "output": "技能"
+  },
+  {
+   "name": "pick tw 分组 skill",
+   "input": {
+    "lang": "tw",
+    "en": "Skill",
+    "tw": "技能",
+    "cn": "技能"
+   },
+   "output": "技能"
+  },
+  {
+   "name": "pick en 分组 skill",
+   "input": {
+    "lang": "en",
+    "en": "Skill",
+    "tw": "技能",
+    "cn": "技能"
+   },
+   "output": "Skill"
+  },
+  {
+   "name": "pick cn 通货 wisdom",
+   "input": {
+    "lang": "cn",
+    "en": "Scroll of Wisdom",
+    "tw": "知識卷軸",
+    "cn": "知识卷轴"
+   },
+   "output": "知识卷轴"
+  },
+  {
+   "name": "pick tw 通货 wisdom",
+   "input": {
+    "lang": "tw",
+    "en": "Scroll of Wisdom",
+    "tw": "知識卷軸",
+    "cn": "知识卷轴"
+   },
+   "output": "知識卷軸"
+  },
+  {
+   "name": "pick en 通货 wisdom",
+   "input": {
+    "lang": "en",
+    "en": "Scroll of Wisdom",
+    "tw": "知識卷軸",
+    "cn": "知识卷轴"
+   },
+   "output": "Scroll of Wisdom"
+  },
+  {
+   "name": "pick cn 通货 transmute",
+   "input": {
+    "lang": "cn",
+    "en": "Orb of Transmutation",
+    "tw": "蛻變石",
+    "cn": "蜕变石"
+   },
+   "output": "蜕变石"
+  },
+  {
+   "name": "pick tw 通货 transmute",
+   "input": {
+    "lang": "tw",
+    "en": "Orb of Transmutation",
+    "tw": "蛻變石",
+    "cn": "蜕变石"
+   },
+   "output": "蛻變石"
+  },
+  {
+   "name": "pick en 通货 transmute",
+   "input": {
+    "lang": "en",
+    "en": "Orb of Transmutation",
+    "tw": "蛻變石",
+    "cn": "蜕变石"
+   },
+   "output": "Orb of Transmutation"
+  },
+  {
+   "name": "pick cn 通货 greater-orb-of-transmutation",
+   "input": {
+    "lang": "cn",
+    "en": "Greater Orb of Transmutation",
+    "tw": "高階蛻變石",
+    "cn": "高阶蜕变石"
+   },
+   "output": "高阶蜕变石"
+  },
+  {
+   "name": "pick tw 通货 greater-orb-of-transmutation",
+   "input": {
+    "lang": "tw",
+    "en": "Greater Orb of Transmutation",
+    "tw": "高階蛻變石",
+    "cn": "高阶蜕变石"
+   },
+   "output": "高階蛻變石"
+  },
+  {
+   "name": "pick en 通货 greater-orb-of-transmutation",
+   "input": {
+    "lang": "en",
+    "en": "Greater Orb of Transmutation",
+    "tw": "高階蛻變石",
+    "cn": "高阶蜕变石"
+   },
+   "output": "Greater Orb of Transmutation"
+  },
+  {
+   "name": "pick cn 通货 perfect-orb-of-transmutation",
+   "input": {
+    "lang": "cn",
+    "en": "Perfect Orb of Transmutation",
+    "tw": "完美蛻變石",
+    "cn": "完美蜕变石"
+   },
+   "output": "完美蜕变石"
+  },
+  {
+   "name": "pick tw 通货 perfect-orb-of-transmutation",
+   "input": {
+    "lang": "tw",
+    "en": "Perfect Orb of Transmutation",
+    "tw": "完美蛻變石",
+    "cn": "完美蜕变石"
+   },
+   "output": "完美蛻變石"
+  },
+  {
+   "name": "pick en 通货 perfect-orb-of-transmutation",
+   "input": {
+    "lang": "en",
+    "en": "Perfect Orb of Transmutation",
+    "tw": "完美蛻變石",
+    "cn": "完美蜕变石"
+   },
+   "output": "Perfect Orb of Transmutation"
+  },
+  {
+   "name": "pick cn 通货 aug",
+   "input": {
+    "lang": "cn",
+    "en": "Orb of Augmentation",
+    "tw": "增幅石",
+    "cn": "增幅石"
+   },
+   "output": "增幅石"
+  },
+  {
+   "name": "pick tw 通货 aug",
+   "input": {
+    "lang": "tw",
+    "en": "Orb of Augmentation",
+    "tw": "增幅石",
+    "cn": "增幅石"
+   },
+   "output": "增幅石"
+  },
+  {
+   "name": "pick en 通货 aug",
+   "input": {
+    "lang": "en",
+    "en": "Orb of Augmentation",
+    "tw": "增幅石",
+    "cn": "增幅石"
+   },
+   "output": "Orb of Augmentation"
+  },
+  {
+   "name": "pick cn 通货 greater-orb-of-augmentation",
+   "input": {
+    "lang": "cn",
+    "en": "Greater Orb of Augmentation",
+    "tw": "高階增幅石",
+    "cn": "高阶增幅石"
+   },
+   "output": "高阶增幅石"
+  },
+  {
+   "name": "pick tw 通货 greater-orb-of-augmentation",
+   "input": {
+    "lang": "tw",
+    "en": "Greater Orb of Augmentation",
+    "tw": "高階增幅石",
+    "cn": "高阶增幅石"
+   },
+   "output": "高階增幅石"
+  },
+  {
+   "name": "pick en 通货 greater-orb-of-augmentation",
+   "input": {
+    "lang": "en",
+    "en": "Greater Orb of Augmentation",
+    "tw": "高階增幅石",
+    "cn": "高阶增幅石"
+   },
+   "output": "Greater Orb of Augmentation"
+  },
+  {
+   "name": "pick cn 通货 perfect-orb-of-augmentation",
+   "input": {
+    "lang": "cn",
+    "en": "Perfect Orb of Augmentation",
+    "tw": "完美增幅石",
+    "cn": "完美增幅石"
+   },
+   "output": "完美增幅石"
+  },
+  {
+   "name": "pick tw 通货 perfect-orb-of-augmentation",
+   "input": {
+    "lang": "tw",
+    "en": "Perfect Orb of Augmentation",
+    "tw": "完美增幅石",
+    "cn": "完美增幅石"
+   },
+   "output": "完美增幅石"
+  },
+  {
+   "name": "pick en 通货 perfect-orb-of-augmentation",
+   "input": {
+    "lang": "en",
+    "en": "Perfect Orb of Augmentation",
+    "tw": "完美增幅石",
+    "cn": "完美增幅石"
+   },
+   "output": "Perfect Orb of Augmentation"
+  },
+  {
+   "name": "pick cn 通货 chance",
+   "input": {
+    "lang": "cn",
+    "en": "Orb of Chance",
+    "tw": "機會石",
+    "cn": "机会石"
+   },
+   "output": "机会石"
+  },
+  {
+   "name": "pick tw 通货 chance",
+   "input": {
+    "lang": "tw",
+    "en": "Orb of Chance",
+    "tw": "機會石",
+    "cn": "机会石"
+   },
+   "output": "機會石"
+  },
+  {
+   "name": "pick en 通货 chance",
+   "input": {
+    "lang": "en",
+    "en": "Orb of Chance",
+    "tw": "機會石",
+    "cn": "机会石"
+   },
+   "output": "Orb of Chance"
+  },
+  {
+   "name": "pick cn 通货 alch",
+   "input": {
+    "lang": "cn",
+    "en": "Orb of Alchemy",
+    "tw": "點金石",
+    "cn": "点金石"
+   },
+   "output": "点金石"
+  },
+  {
+   "name": "pick tw 通货 alch",
+   "input": {
+    "lang": "tw",
+    "en": "Orb of Alchemy",
+    "tw": "點金石",
+    "cn": "点金石"
+   },
+   "output": "點金石"
+  },
+  {
+   "name": "pick en 通货 alch",
+   "input": {
+    "lang": "en",
+    "en": "Orb of Alchemy",
+    "tw": "點金石",
+    "cn": "点金石"
+   },
+   "output": "Orb of Alchemy"
+  },
+  {
+   "name": "pick cn 通货 chaos",
+   "input": {
+    "lang": "cn",
+    "en": "Chaos Orb",
+    "tw": "混沌石",
+    "cn": "混沌石"
+   },
+   "output": "混沌石"
+  },
+  {
+   "name": "pick tw 通货 chaos",
+   "input": {
+    "lang": "tw",
+    "en": "Chaos Orb",
+    "tw": "混沌石",
+    "cn": "混沌石"
+   },
+   "output": "混沌石"
+  },
+  {
+   "name": "pick en 通货 chaos",
+   "input": {
+    "lang": "en",
+    "en": "Chaos Orb",
+    "tw": "混沌石",
+    "cn": "混沌石"
+   },
+   "output": "Chaos Orb"
+  },
+  {
+   "name": "pick cn 全 null",
+   "input": {
+    "lang": "cn",
+    "en": null,
+    "tw": null,
+    "cn": null
+   },
+   "output": ""
+  },
+  {
+   "name": "pick tw 全 null",
+   "input": {
+    "lang": "tw",
+    "en": null,
+    "tw": null,
+    "cn": null
+   },
+   "output": ""
+  },
+  {
+   "name": "pick en 全 null",
+   "input": {
+    "lang": "en",
+    "en": null,
+    "tw": null,
+    "cn": null
+   },
+   "output": ""
+  },
+  {
+   "name": "pick cn 只有 en",
+   "input": {
+    "lang": "cn",
+    "en": "A",
+    "tw": null,
+    "cn": null
+   },
+   "output": "A"
+  },
+  {
+   "name": "pick tw 只有 en",
+   "input": {
+    "lang": "tw",
+    "en": "A",
+    "tw": null,
+    "cn": null
+   },
+   "output": "A"
+  },
+  {
+   "name": "pick en 只有 en",
+   "input": {
+    "lang": "en",
+    "en": "A",
+    "tw": null,
+    "cn": null
+   },
+   "output": "A"
+  },
+  {
+   "name": "pick cn 只有 tw",
+   "input": {
+    "lang": "cn",
+    "en": null,
+    "tw": "乙",
+    "cn": null
+   },
+   "output": "乙"
+  },
+  {
+   "name": "pick tw 只有 tw",
+   "input": {
+    "lang": "tw",
+    "en": null,
+    "tw": "乙",
+    "cn": null
+   },
+   "output": "乙"
+  },
+  {
+   "name": "pick en 只有 tw",
+   "input": {
+    "lang": "en",
+    "en": null,
+    "tw": "乙",
+    "cn": null
+   },
+   "output": "乙"
+  },
+  {
+   "name": "pick cn 只有 cn",
+   "input": {
+    "lang": "cn",
+    "en": null,
+    "tw": null,
+    "cn": "丙"
+   },
+   "output": "丙"
+  },
+  {
+   "name": "pick tw 只有 cn",
+   "input": {
+    "lang": "tw",
+    "en": null,
+    "tw": null,
+    "cn": "丙"
+   },
+   "output": "丙"
+  },
+  {
+   "name": "pick en 只有 cn",
+   "input": {
+    "lang": "en",
+    "en": null,
+    "tw": null,
+    "cn": "丙"
+   },
+   "output": "丙"
+  },
+  {
+   "name": "pick cn cn 空串回退",
+   "input": {
+    "lang": "cn",
+    "en": "A",
+    "tw": "乙",
+    "cn": ""
+   },
+   "output": "A"
+  },
+  {
+   "name": "pick tw cn 空串回退",
+   "input": {
+    "lang": "tw",
+    "en": "A",
+    "tw": "乙",
+    "cn": ""
+   },
+   "output": "乙"
+  },
+  {
+   "name": "pick en cn 空串回退",
+   "input": {
+    "lang": "en",
+    "en": "A",
+    "tw": "乙",
+    "cn": ""
+   },
+   "output": "A"
+  },
+  {
+   "name": "pick cn tw 空串回退",
+   "input": {
+    "lang": "cn",
+    "en": "A",
+    "tw": "",
+    "cn": "丙"
+   },
+   "output": "丙"
+  },
+  {
+   "name": "pick tw tw 空串回退",
+   "input": {
+    "lang": "tw",
+    "en": "A",
+    "tw": "",
+    "cn": "丙"
+   },
+   "output": "A"
+  },
+  {
+   "name": "pick en tw 空串回退",
+   "input": {
+    "lang": "en",
+    "en": "A",
+    "tw": "",
+    "cn": "丙"
+   },
+   "output": "A"
+  },
+  {
+   "name": "pick cn en 空串不再回退",
+   "input": {
+    "lang": "cn",
+    "en": "",
+    "tw": "乙",
+    "cn": "丙"
+   },
+   "output": "丙"
+  },
+  {
+   "name": "pick tw en 空串不再回退",
+   "input": {
+    "lang": "tw",
+    "en": "",
+    "tw": "乙",
+    "cn": "丙"
+   },
+   "output": "乙"
+  },
+  {
+   "name": "pick en en 空串不再回退",
+   "input": {
+    "lang": "en",
+    "en": "",
+    "tw": "乙",
+    "cn": "丙"
+   },
+   "output": ""
+  },
+  {
+   "name": "pick cn en null 回退 tw",
+   "input": {
+    "lang": "cn",
+    "en": null,
+    "tw": "乙",
+    "cn": "丙"
+   },
+   "output": "丙"
+  },
+  {
+   "name": "pick tw en null 回退 tw",
+   "input": {
+    "lang": "tw",
+    "en": null,
+    "tw": "乙",
+    "cn": "丙"
+   },
+   "output": "乙"
+  },
+  {
+   "name": "pick en en null 回退 tw",
+   "input": {
+    "lang": "en",
+    "en": null,
+    "tw": "乙",
+    "cn": "丙"
+   },
+   "output": "乙"
+  }
+ ]
+}

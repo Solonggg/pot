@@ -1,0 +1,6231 @@
+{
+ "cases": [
+  {
+   "name": "categoryLabel currency currency cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "currency",
+    "lang": "cn"
+   },
+   "output": "通货"
+  },
+  {
+   "name": "categoryLabel currency currency tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "currency",
+    "lang": "tw"
+   },
+   "output": "通貨"
+  },
+  {
+   "name": "categoryLabel currency currency en",
+   "input": {
+    "kind": "currency",
+    "apiId": "currency",
+    "lang": "en"
+   },
+   "output": "Currency"
+  },
+  {
+   "name": "categoryLabel currency fragments cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "fragments",
+    "lang": "cn"
+   },
+   "output": "碎片"
+  },
+  {
+   "name": "categoryLabel currency fragments tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "fragments",
+    "lang": "tw"
+   },
+   "output": "碎片"
+  },
+  {
+   "name": "categoryLabel currency fragments en",
+   "input": {
+    "kind": "currency",
+    "apiId": "fragments",
+    "lang": "en"
+   },
+   "output": "Fragments"
+  },
+  {
+   "name": "categoryLabel currency runes cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "runes",
+    "lang": "cn"
+   },
+   "output": "符文"
+  },
+  {
+   "name": "categoryLabel currency runes tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "runes",
+    "lang": "tw"
+   },
+   "output": "符文"
+  },
+  {
+   "name": "categoryLabel currency runes en",
+   "input": {
+    "kind": "currency",
+    "apiId": "runes",
+    "lang": "en"
+   },
+   "output": "Runes"
+  },
+  {
+   "name": "categoryLabel currency essences cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "essences",
+    "lang": "cn"
+   },
+   "output": "精华"
+  },
+  {
+   "name": "categoryLabel currency essences tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "essences",
+    "lang": "tw"
+   },
+   "output": "精華"
+  },
+  {
+   "name": "categoryLabel currency essences en",
+   "input": {
+    "kind": "currency",
+    "apiId": "essences",
+    "lang": "en"
+   },
+   "output": "Essences"
+  },
+  {
+   "name": "categoryLabel currency ultimatum cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "ultimatum",
+    "lang": "cn"
+   },
+   "output": "魂核"
+  },
+  {
+   "name": "categoryLabel currency ultimatum tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "ultimatum",
+    "lang": "tw"
+   },
+   "output": "魂核"
+  },
+  {
+   "name": "categoryLabel currency ultimatum en",
+   "input": {
+    "kind": "currency",
+    "apiId": "ultimatum",
+    "lang": "en"
+   },
+   "output": "Ultimatum"
+  },
+  {
+   "name": "categoryLabel currency expedition cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "expedition",
+    "lang": "cn"
+   },
+   "output": "探险"
+  },
+  {
+   "name": "categoryLabel currency expedition tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "expedition",
+    "lang": "tw"
+   },
+   "output": "探險"
+  },
+  {
+   "name": "categoryLabel currency expedition en",
+   "input": {
+    "kind": "currency",
+    "apiId": "expedition",
+    "lang": "en"
+   },
+   "output": "Expedition"
+  },
+  {
+   "name": "categoryLabel currency ritual cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "ritual",
+    "lang": "cn"
+   },
+   "output": "仪式"
+  },
+  {
+   "name": "categoryLabel currency ritual tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "ritual",
+    "lang": "tw"
+   },
+   "output": "儀式"
+  },
+  {
+   "name": "categoryLabel currency ritual en",
+   "input": {
+    "kind": "currency",
+    "apiId": "ritual",
+    "lang": "en"
+   },
+   "output": "Ritual"
+  },
+  {
+   "name": "categoryLabel currency vaultkeys cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaultkeys",
+    "lang": "cn"
+   },
+   "output": "宝库钥匙"
+  },
+  {
+   "name": "categoryLabel currency vaultkeys tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaultkeys",
+    "lang": "tw"
+   },
+   "output": "寶庫鑰匙"
+  },
+  {
+   "name": "categoryLabel currency vaultkeys en",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaultkeys",
+    "lang": "en"
+   },
+   "output": "Vault Keys"
+  },
+  {
+   "name": "categoryLabel currency breach cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "breach",
+    "lang": "cn"
+   },
+   "output": "裂隙"
+  },
+  {
+   "name": "categoryLabel currency breach tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "breach",
+    "lang": "tw"
+   },
+   "output": "裂隙"
+  },
+  {
+   "name": "categoryLabel currency breach en",
+   "input": {
+    "kind": "currency",
+    "apiId": "breach",
+    "lang": "en"
+   },
+   "output": "Breach"
+  },
+  {
+   "name": "categoryLabel currency abyss cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "abyss",
+    "lang": "cn"
+   },
+   "output": "深渊"
+  },
+  {
+   "name": "categoryLabel currency abyss tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "abyss",
+    "lang": "tw"
+   },
+   "output": "深淵"
+  },
+  {
+   "name": "categoryLabel currency abyss en",
+   "input": {
+    "kind": "currency",
+    "apiId": "abyss",
+    "lang": "en"
+   },
+   "output": "Abyss"
+  },
+  {
+   "name": "categoryLabel currency uncutgems cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "uncutgems",
+    "lang": "cn"
+   },
+   "output": "未切割宝石"
+  },
+  {
+   "name": "categoryLabel currency uncutgems tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "uncutgems",
+    "lang": "tw"
+   },
+   "output": "未切割寶石"
+  },
+  {
+   "name": "categoryLabel currency uncutgems en",
+   "input": {
+    "kind": "currency",
+    "apiId": "uncutgems",
+    "lang": "en"
+   },
+   "output": "Uncut Gems"
+  },
+  {
+   "name": "categoryLabel currency lineagesupportgems cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "lineagesupportgems",
+    "lang": "cn"
+   },
+   "output": "血脉辅助宝石"
+  },
+  {
+   "name": "categoryLabel currency lineagesupportgems tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "lineagesupportgems",
+    "lang": "tw"
+   },
+   "output": "血脈輔助寶石"
+  },
+  {
+   "name": "categoryLabel currency lineagesupportgems en",
+   "input": {
+    "kind": "currency",
+    "apiId": "lineagesupportgems",
+    "lang": "en"
+   },
+   "output": "Lineage Support Gems"
+  },
+  {
+   "name": "categoryLabel currency delirium cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "delirium",
+    "lang": "cn"
+   },
+   "output": "谵妄"
+  },
+  {
+   "name": "categoryLabel currency delirium tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "delirium",
+    "lang": "tw"
+   },
+   "output": "譫妄"
+  },
+  {
+   "name": "categoryLabel currency delirium en",
+   "input": {
+    "kind": "currency",
+    "apiId": "delirium",
+    "lang": "en"
+   },
+   "output": "Delirium"
+  },
+  {
+   "name": "categoryLabel currency incursion cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "incursion",
+    "lang": "cn"
+   },
+   "output": "穿越"
+  },
+  {
+   "name": "categoryLabel currency incursion tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "incursion",
+    "lang": "tw"
+   },
+   "output": "穿越"
+  },
+  {
+   "name": "categoryLabel currency incursion en",
+   "input": {
+    "kind": "currency",
+    "apiId": "incursion",
+    "lang": "en"
+   },
+   "output": "Incursion"
+  },
+  {
+   "name": "categoryLabel currency idol cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "idol",
+    "lang": "cn"
+   },
+   "output": "神像"
+  },
+  {
+   "name": "categoryLabel currency idol tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "idol",
+    "lang": "tw"
+   },
+   "output": "神像"
+  },
+  {
+   "name": "categoryLabel currency idol en",
+   "input": {
+    "kind": "currency",
+    "apiId": "idol",
+    "lang": "en"
+   },
+   "output": "Idol"
+  },
+  {
+   "name": "categoryLabel currency verisium cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "verisium",
+    "lang": "cn"
+   },
+   "output": "星耀矿石"
+  },
+  {
+   "name": "categoryLabel currency verisium tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "verisium",
+    "lang": "tw"
+   },
+   "output": "星耀礦石"
+  },
+  {
+   "name": "categoryLabel currency verisium en",
+   "input": {
+    "kind": "currency",
+    "apiId": "verisium",
+    "lang": "en"
+   },
+   "output": "Verisium"
+  },
+  {
+   "name": "categoryLabel currency vaal cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaal",
+    "lang": "cn"
+   },
+   "output": "瓦尔"
+  },
+  {
+   "name": "categoryLabel currency vaal tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaal",
+    "lang": "tw"
+   },
+   "output": "瓦爾"
+  },
+  {
+   "name": "categoryLabel currency vaal en",
+   "input": {
+    "kind": "currency",
+    "apiId": "vaal",
+    "lang": "en"
+   },
+   "output": "Vaal"
+  },
+  {
+   "name": "categoryLabel unique accessory cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "accessory",
+    "lang": "cn"
+   },
+   "output": "饰品"
+  },
+  {
+   "name": "categoryLabel unique accessory tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "accessory",
+    "lang": "tw"
+   },
+   "output": "飾品"
+  },
+  {
+   "name": "categoryLabel unique accessory en",
+   "input": {
+    "kind": "unique",
+    "apiId": "accessory",
+    "lang": "en"
+   },
+   "output": "Accessory"
+  },
+  {
+   "name": "categoryLabel unique armour cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "armour",
+    "lang": "cn"
+   },
+   "output": "护甲"
+  },
+  {
+   "name": "categoryLabel unique armour tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "armour",
+    "lang": "tw"
+   },
+   "output": "護甲"
+  },
+  {
+   "name": "categoryLabel unique armour en",
+   "input": {
+    "kind": "unique",
+    "apiId": "armour",
+    "lang": "en"
+   },
+   "output": "Armour"
+  },
+  {
+   "name": "categoryLabel unique weapon cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "weapon",
+    "lang": "cn"
+   },
+   "output": "武器"
+  },
+  {
+   "name": "categoryLabel unique weapon tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "weapon",
+    "lang": "tw"
+   },
+   "output": "武器"
+  },
+  {
+   "name": "categoryLabel unique weapon en",
+   "input": {
+    "kind": "unique",
+    "apiId": "weapon",
+    "lang": "en"
+   },
+   "output": "Weapon"
+  },
+  {
+   "name": "categoryLabel unique flask cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "flask",
+    "lang": "cn"
+   },
+   "output": "药剂"
+  },
+  {
+   "name": "categoryLabel unique flask tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "flask",
+    "lang": "tw"
+   },
+   "output": "藥劑"
+  },
+  {
+   "name": "categoryLabel unique flask en",
+   "input": {
+    "kind": "unique",
+    "apiId": "flask",
+    "lang": "en"
+   },
+   "output": "Flask"
+  },
+  {
+   "name": "categoryLabel unique jewel cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "jewel",
+    "lang": "cn"
+   },
+   "output": "珠宝"
+  },
+  {
+   "name": "categoryLabel unique jewel tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "jewel",
+    "lang": "tw"
+   },
+   "output": "珠寶"
+  },
+  {
+   "name": "categoryLabel unique jewel en",
+   "input": {
+    "kind": "unique",
+    "apiId": "jewel",
+    "lang": "en"
+   },
+   "output": "Jewel"
+  },
+  {
+   "name": "categoryLabel unique map cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "map",
+    "lang": "cn"
+   },
+   "output": "地图"
+  },
+  {
+   "name": "categoryLabel unique map tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "map",
+    "lang": "tw"
+   },
+   "output": "地圖"
+  },
+  {
+   "name": "categoryLabel unique map en",
+   "input": {
+    "kind": "unique",
+    "apiId": "map",
+    "lang": "en"
+   },
+   "output": "Map"
+  },
+  {
+   "name": "categoryLabel unique sanctum cn",
+   "input": {
+    "kind": "unique",
+    "apiId": "sanctum",
+    "lang": "cn"
+   },
+   "output": "圣域"
+  },
+  {
+   "name": "categoryLabel unique sanctum tw",
+   "input": {
+    "kind": "unique",
+    "apiId": "sanctum",
+    "lang": "tw"
+   },
+   "output": "聖域"
+  },
+  {
+   "name": "categoryLabel unique sanctum en",
+   "input": {
+    "kind": "unique",
+    "apiId": "sanctum",
+    "lang": "en"
+   },
+   "output": "Sanctum"
+  },
+  {
+   "name": "categoryLabel currency currency cn cached=Cached Label",
+   "input": {
+    "kind": "currency",
+    "apiId": "currency",
+    "lang": "cn",
+    "cached": "Cached Label"
+   },
+   "output": "通货"
+  },
+  {
+   "name": "categoryLabel currency currency tw cached=Cached Label",
+   "input": {
+    "kind": "currency",
+    "apiId": "currency",
+    "lang": "tw",
+    "cached": "Cached Label"
+   },
+   "output": "通貨"
+  },
+  {
+   "name": "categoryLabel currency currency en cached=Cached Label",
+   "input": {
+    "kind": "currency",
+    "apiId": "currency",
+    "lang": "en",
+    "cached": "Cached Label"
+   },
+   "output": "Currency"
+  },
+  {
+   "name": "categoryLabel currency newcat cn cached=New Category",
+   "input": {
+    "kind": "currency",
+    "apiId": "newcat",
+    "lang": "cn",
+    "cached": "New Category"
+   },
+   "output": "New Category"
+  },
+  {
+   "name": "categoryLabel currency newcat tw cached=New Category",
+   "input": {
+    "kind": "currency",
+    "apiId": "newcat",
+    "lang": "tw",
+    "cached": "New Category"
+   },
+   "output": "New Category"
+  },
+  {
+   "name": "categoryLabel currency newcat en cached=New Category",
+   "input": {
+    "kind": "currency",
+    "apiId": "newcat",
+    "lang": "en",
+    "cached": "New Category"
+   },
+   "output": "New Category"
+  },
+  {
+   "name": "categoryLabel currency newcat cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "newcat",
+    "lang": "cn"
+   },
+   "output": "newcat"
+  },
+  {
+   "name": "categoryLabel currency newcat tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "newcat",
+    "lang": "tw"
+   },
+   "output": "newcat"
+  },
+  {
+   "name": "categoryLabel currency newcat en",
+   "input": {
+    "kind": "currency",
+    "apiId": "newcat",
+    "lang": "en"
+   },
+   "output": "newcat"
+  },
+  {
+   "name": "categoryLabel unique relic cn cached=",
+   "input": {
+    "kind": "unique",
+    "apiId": "relic",
+    "lang": "cn",
+    "cached": ""
+   },
+   "output": ""
+  },
+  {
+   "name": "categoryLabel unique relic tw cached=",
+   "input": {
+    "kind": "unique",
+    "apiId": "relic",
+    "lang": "tw",
+    "cached": ""
+   },
+   "output": ""
+  },
+  {
+   "name": "categoryLabel unique relic en cached=",
+   "input": {
+    "kind": "unique",
+    "apiId": "relic",
+    "lang": "en",
+    "cached": ""
+   },
+   "output": ""
+  },
+  {
+   "name": "categoryLabel currency armour cn",
+   "input": {
+    "kind": "currency",
+    "apiId": "armour",
+    "lang": "cn"
+   },
+   "output": "armour"
+  },
+  {
+   "name": "categoryLabel currency armour tw",
+   "input": {
+    "kind": "currency",
+    "apiId": "armour",
+    "lang": "tw"
+   },
+   "output": "armour"
+  },
+  {
+   "name": "categoryLabel currency armour en",
+   "input": {
+    "kind": "currency",
+    "apiId": "armour",
+    "lang": "en"
+   },
+   "output": "armour"
+  },
+  {
+   "name": "categoryLabel unique currency cn cached=Currency",
+   "input": {
+    "kind": "unique",
+    "apiId": "currency",
+    "lang": "cn",
+    "cached": "Currency"
+   },
+   "output": "Currency"
+  },
+  {
+   "name": "categoryLabel unique currency tw cached=Currency",
+   "input": {
+    "kind": "unique",
+    "apiId": "currency",
+    "lang": "tw",
+    "cached": "Currency"
+   },
+   "output": "Currency"
+  },
+  {
+   "name": "categoryLabel unique currency en cached=Currency",
+   "input": {
+    "kind": "unique",
+    "apiId": "currency",
+    "lang": "en",
+    "cached": "Currency"
+   },
+   "output": "Currency"
+  },
+  {
+   "name": "formatPrice Mirror of Kalandra dp=487.41760280757535",
+   "input": {
+    "exalted": 1958491.1,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "4,018 div"
+  },
+  {
+   "name": "formatPrice Mirror of Kalandra dp=0",
+   "input": {
+    "exalted": 1958491.1,
+    "divinePrice": 0
+   },
+   "output": "1,958,491 ex"
+  },
+  {
+   "name": "formatPrice Hinekora's Lock dp=487.41760280757535",
+   "input": {
+    "exalted": 401991.25,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "825 div"
+  },
+  {
+   "name": "formatPrice Hinekora's Lock dp=0",
+   "input": {
+    "exalted": 401991.25,
+    "divinePrice": 0
+   },
+   "output": "401,991 ex"
+  },
+  {
+   "name": "formatPrice Fracturing Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 4157.065,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "8.53 div"
+  },
+  {
+   "name": "formatPrice Fracturing Orb dp=0",
+   "input": {
+    "exalted": 4157.065,
+    "divinePrice": 0
+   },
+   "output": "4,157 ex"
+  },
+  {
+   "name": "formatPrice Perfect Chaos Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 3089.7888,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "6.34 div"
+  },
+  {
+   "name": "formatPrice Perfect Chaos Orb dp=0",
+   "input": {
+    "exalted": 3089.7888,
+    "divinePrice": 0
+   },
+   "output": "3,090 ex"
+  },
+  {
+   "name": "formatPrice Perfect Exalted Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 1415.4524,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.90 div"
+  },
+  {
+   "name": "formatPrice Perfect Exalted Orb dp=0",
+   "input": {
+    "exalted": 1415.4524,
+    "divinePrice": 0
+   },
+   "output": "1,415 ex"
+  },
+  {
+   "name": "formatPrice Divine Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 487.4176,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "487 ex"
+  },
+  {
+   "name": "formatPrice Divine Orb dp=0",
+   "input": {
+    "exalted": 487.4176,
+    "divinePrice": 0
+   },
+   "output": "487 ex"
+  },
+  {
+   "name": "formatPrice Orb of Annulment dp=487.41760280757535",
+   "input": {
+    "exalted": 335.47678,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "335 ex"
+  },
+  {
+   "name": "formatPrice Orb of Annulment dp=0",
+   "input": {
+    "exalted": 335.47678,
+    "divinePrice": 0
+   },
+   "output": "335 ex"
+  },
+  {
+   "name": "formatPrice Perfect Jeweller's Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 206.08078,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "206 ex"
+  },
+  {
+   "name": "formatPrice Perfect Jeweller's Orb dp=0",
+   "input": {
+    "exalted": 206.08078,
+    "divinePrice": 0
+   },
+   "output": "206 ex"
+  },
+  {
+   "name": "formatPrice Greater Chaos Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 174.86263,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "175 ex"
+  },
+  {
+   "name": "formatPrice Greater Chaos Orb dp=0",
+   "input": {
+    "exalted": 174.86263,
+    "divinePrice": 0
+   },
+   "output": "175 ex"
+  },
+  {
+   "name": "formatPrice Perfect Orb of Augmentation dp=487.41760280757535",
+   "input": {
+    "exalted": 164.0569,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "164 ex"
+  },
+  {
+   "name": "formatPrice Perfect Orb of Augmentation dp=0",
+   "input": {
+    "exalted": 164.0569,
+    "divinePrice": 0
+   },
+   "output": "164 ex"
+  },
+  {
+   "name": "formatPrice Cryptic Key dp=487.41760280757535",
+   "input": {
+    "exalted": 141.3509,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "141 ex"
+  },
+  {
+   "name": "formatPrice Cryptic Key dp=0",
+   "input": {
+    "exalted": 141.3509,
+    "divinePrice": 0
+   },
+   "output": "141 ex"
+  },
+  {
+   "name": "formatPrice Chaos Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 59.067093,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "59.1 ex"
+  },
+  {
+   "name": "formatPrice Chaos Orb dp=0",
+   "input": {
+    "exalted": 59.067093,
+    "divinePrice": 0
+   },
+   "output": "59.1 ex"
+  },
+  {
+   "name": "formatPrice Perfect Regal Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 19.74749,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "19.7 ex"
+  },
+  {
+   "name": "formatPrice Perfect Regal Orb dp=0",
+   "input": {
+    "exalted": 19.74749,
+    "divinePrice": 0
+   },
+   "output": "19.7 ex"
+  },
+  {
+   "name": "formatPrice Perfect Orb of Transmutation dp=487.41760280757535",
+   "input": {
+    "exalted": 12.755457,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "12.8 ex"
+  },
+  {
+   "name": "formatPrice Perfect Orb of Transmutation dp=0",
+   "input": {
+    "exalted": 12.755457,
+    "divinePrice": 0
+   },
+   "output": "12.8 ex"
+  },
+  {
+   "name": "formatPrice Gemcutter's Prism dp=487.41760280757535",
+   "input": {
+    "exalted": 10.515006,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.5 ex"
+  },
+  {
+   "name": "formatPrice Gemcutter's Prism dp=0",
+   "input": {
+    "exalted": 10.515006,
+    "divinePrice": 0
+   },
+   "output": "10.5 ex"
+  },
+  {
+   "name": "formatPrice Transmutation Shard dp=487.41760280757535",
+   "input": {
+    "exalted": 10,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice Transmutation Shard dp=0",
+   "input": {
+    "exalted": 10,
+    "divinePrice": 0
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice Orb of Chance dp=487.41760280757535",
+   "input": {
+    "exalted": 8.112441,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "8.11 ex"
+  },
+  {
+   "name": "formatPrice Orb of Chance dp=0",
+   "input": {
+    "exalted": 8.112441,
+    "divinePrice": 0
+   },
+   "output": "8.11 ex"
+  },
+  {
+   "name": "formatPrice Artificer's Shard dp=487.41760280757535",
+   "input": {
+    "exalted": 7.043971,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "7.04 ex"
+  },
+  {
+   "name": "formatPrice Artificer's Shard dp=0",
+   "input": {
+    "exalted": 7.043971,
+    "divinePrice": 0
+   },
+   "output": "7.04 ex"
+  },
+  {
+   "name": "formatPrice Arcanist's Etcher dp=487.41760280757535",
+   "input": {
+    "exalted": 6.7622013,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "6.76 ex"
+  },
+  {
+   "name": "formatPrice Arcanist's Etcher dp=0",
+   "input": {
+    "exalted": 6.7622013,
+    "divinePrice": 0
+   },
+   "output": "6.76 ex"
+  },
+  {
+   "name": "formatPrice Vaal Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 6.616317,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "6.62 ex"
+  },
+  {
+   "name": "formatPrice Vaal Orb dp=0",
+   "input": {
+    "exalted": 6.616317,
+    "divinePrice": 0
+   },
+   "output": "6.62 ex"
+  },
+  {
+   "name": "formatPrice Greater Jeweller's Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 6.1227584,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "6.12 ex"
+  },
+  {
+   "name": "formatPrice Greater Jeweller's Orb dp=0",
+   "input": {
+    "exalted": 6.1227584,
+    "divinePrice": 0
+   },
+   "output": "6.12 ex"
+  },
+  {
+   "name": "formatPrice Armourer's Scrap dp=487.41760280757535",
+   "input": {
+    "exalted": 5.7146597,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "5.71 ex"
+  },
+  {
+   "name": "formatPrice Armourer's Scrap dp=0",
+   "input": {
+    "exalted": 5.7146597,
+    "divinePrice": 0
+   },
+   "output": "5.71 ex"
+  },
+  {
+   "name": "formatPrice Greater Exalted Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 5.0540767,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "5.05 ex"
+  },
+  {
+   "name": "formatPrice Greater Exalted Orb dp=0",
+   "input": {
+    "exalted": 5.0540767,
+    "divinePrice": 0
+   },
+   "output": "5.05 ex"
+  },
+  {
+   "name": "formatPrice Greater Regal Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 4.5801544,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "4.58 ex"
+  },
+  {
+   "name": "formatPrice Greater Regal Orb dp=0",
+   "input": {
+    "exalted": 4.5801544,
+    "divinePrice": 0
+   },
+   "output": "4.58 ex"
+  },
+  {
+   "name": "formatPrice Greater Orb of Augmentation dp=487.41760280757535",
+   "input": {
+    "exalted": 4.56762,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "4.57 ex"
+  },
+  {
+   "name": "formatPrice Greater Orb of Augmentation dp=0",
+   "input": {
+    "exalted": 4.56762,
+    "divinePrice": 0
+   },
+   "output": "4.57 ex"
+  },
+  {
+   "name": "formatPrice Glassblower's Bauble dp=487.41760280757535",
+   "input": {
+    "exalted": 4.454956,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "4.45 ex"
+  },
+  {
+   "name": "formatPrice Glassblower's Bauble dp=0",
+   "input": {
+    "exalted": 4.454956,
+    "divinePrice": 0
+   },
+   "output": "4.45 ex"
+  },
+  {
+   "name": "formatPrice Orb of Alchemy dp=487.41760280757535",
+   "input": {
+    "exalted": 3.5188746,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "3.52 ex"
+  },
+  {
+   "name": "formatPrice Orb of Alchemy dp=0",
+   "input": {
+    "exalted": 3.5188746,
+    "divinePrice": 0
+   },
+   "output": "3.52 ex"
+  },
+  {
+   "name": "formatPrice Chance Shard dp=487.41760280757535",
+   "input": {
+    "exalted": 3.125,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "3.13 ex"
+  },
+  {
+   "name": "formatPrice Chance Shard dp=0",
+   "input": {
+    "exalted": 3.125,
+    "divinePrice": 0
+   },
+   "output": "3.13 ex"
+  },
+  {
+   "name": "formatPrice Blacksmith's Whetstone dp=487.41760280757535",
+   "input": {
+    "exalted": 2.9523413,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.95 ex"
+  },
+  {
+   "name": "formatPrice Blacksmith's Whetstone dp=0",
+   "input": {
+    "exalted": 2.9523413,
+    "divinePrice": 0
+   },
+   "output": "2.95 ex"
+  },
+  {
+   "name": "formatPrice Orb of Augmentation dp=487.41760280757535",
+   "input": {
+    "exalted": 2.5779197,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.58 ex"
+  },
+  {
+   "name": "formatPrice Orb of Augmentation dp=0",
+   "input": {
+    "exalted": 2.5779197,
+    "divinePrice": 0
+   },
+   "output": "2.58 ex"
+  },
+  {
+   "name": "formatPrice Artificer's Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 2.2846453,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.28 ex"
+  },
+  {
+   "name": "formatPrice Artificer's Orb dp=0",
+   "input": {
+    "exalted": 2.2846453,
+    "divinePrice": 0
+   },
+   "output": "2.28 ex"
+  },
+  {
+   "name": "formatPrice Regal Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 2.1792798,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.18 ex"
+  },
+  {
+   "name": "formatPrice Regal Orb dp=0",
+   "input": {
+    "exalted": 2.1792798,
+    "divinePrice": 0
+   },
+   "output": "2.18 ex"
+  },
+  {
+   "name": "formatPrice Orb of Transmutation dp=487.41760280757535",
+   "input": {
+    "exalted": 1.1724259,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "1.17 ex"
+  },
+  {
+   "name": "formatPrice Orb of Transmutation dp=0",
+   "input": {
+    "exalted": 1.1724259,
+    "divinePrice": 0
+   },
+   "output": "1.17 ex"
+  },
+  {
+   "name": "formatPrice Exalted Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 1,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "1.00 ex"
+  },
+  {
+   "name": "formatPrice Exalted Orb dp=0",
+   "input": {
+    "exalted": 1,
+    "divinePrice": 0
+   },
+   "output": "1.00 ex"
+  },
+  {
+   "name": "formatPrice Greater Orb of Transmutation dp=487.41760280757535",
+   "input": {
+    "exalted": 0.7798393,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.78 ex"
+  },
+  {
+   "name": "formatPrice Greater Orb of Transmutation dp=0",
+   "input": {
+    "exalted": 0.7798393,
+    "divinePrice": 0
+   },
+   "output": "0.78 ex"
+  },
+  {
+   "name": "formatPrice Regal Shard dp=487.41760280757535",
+   "input": {
+    "exalted": 0.27272728,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.27 ex"
+  },
+  {
+   "name": "formatPrice Regal Shard dp=0",
+   "input": {
+    "exalted": 0.27272728,
+    "divinePrice": 0
+   },
+   "output": "0.27 ex"
+  },
+  {
+   "name": "formatPrice Lesser Jeweller's Orb dp=487.41760280757535",
+   "input": {
+    "exalted": 0.12195122,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.12 ex"
+  },
+  {
+   "name": "formatPrice Lesser Jeweller's Orb dp=0",
+   "input": {
+    "exalted": 0.12195122,
+    "divinePrice": 0
+   },
+   "output": "0.12 ex"
+  },
+  {
+   "name": "formatPrice Scroll of Wisdom dp=487.41760280757535",
+   "input": {
+    "exalted": 0.077768885,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.08 ex"
+  },
+  {
+   "name": "formatPrice Scroll of Wisdom dp=0",
+   "input": {
+    "exalted": 0.077768885,
+    "divinePrice": 0
+   },
+   "output": "0.08 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 20) dp=487.41760280757535",
+   "input": {
+    "exalted": 3179.699,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "6.52 div"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 20) dp=0",
+   "input": {
+    "exalted": 3179.699,
+    "divinePrice": 0
+   },
+   "output": "3,180 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 20) dp=487.41760280757535",
+   "input": {
+    "exalted": 2982.1965,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "6.12 div"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 20) dp=0",
+   "input": {
+    "exalted": 2982.1965,
+    "divinePrice": 0
+   },
+   "output": "2,982 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 9) dp=487.41760280757535",
+   "input": {
+    "exalted": 1205.4319,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.47 div"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 9) dp=0",
+   "input": {
+    "exalted": 1205.4319,
+    "divinePrice": 0
+   },
+   "output": "1,205 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 8) dp=487.41760280757535",
+   "input": {
+    "exalted": 845.8353,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "1.74 div"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 8) dp=0",
+   "input": {
+    "exalted": 845.8353,
+    "divinePrice": 0
+   },
+   "output": "846 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 1) dp=487.41760280757535",
+   "input": {
+    "exalted": 559.2223,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "1.15 div"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 1) dp=0",
+   "input": {
+    "exalted": 559.2223,
+    "divinePrice": 0
+   },
+   "output": "559 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 14) dp=487.41760280757535",
+   "input": {
+    "exalted": 418.48587,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "418 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 14) dp=0",
+   "input": {
+    "exalted": 418.48587,
+    "divinePrice": 0
+   },
+   "output": "418 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 15) dp=487.41760280757535",
+   "input": {
+    "exalted": 262.89874,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "263 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 15) dp=0",
+   "input": {
+    "exalted": 262.89874,
+    "divinePrice": 0
+   },
+   "output": "263 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 16) dp=487.41760280757535",
+   "input": {
+    "exalted": 242.87529,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "243 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 16) dp=0",
+   "input": {
+    "exalted": 242.87529,
+    "divinePrice": 0
+   },
+   "output": "243 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 7) dp=487.41760280757535",
+   "input": {
+    "exalted": 230.7552,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "231 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 7) dp=0",
+   "input": {
+    "exalted": 230.7552,
+    "divinePrice": 0
+   },
+   "output": "231 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 4) dp=487.41760280757535",
+   "input": {
+    "exalted": 177.74875,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "178 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 4) dp=0",
+   "input": {
+    "exalted": 177.74875,
+    "divinePrice": 0
+   },
+   "output": "178 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 19) dp=487.41760280757535",
+   "input": {
+    "exalted": 136.27205,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "136 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 19) dp=0",
+   "input": {
+    "exalted": 136.27205,
+    "divinePrice": 0
+   },
+   "output": "136 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 7) dp=487.41760280757535",
+   "input": {
+    "exalted": 129.81023,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "130 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 7) dp=0",
+   "input": {
+    "exalted": 129.81023,
+    "divinePrice": 0
+   },
+   "output": "130 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 8) dp=487.41760280757535",
+   "input": {
+    "exalted": 127.320274,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "127 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 8) dp=0",
+   "input": {
+    "exalted": 127.320274,
+    "divinePrice": 0
+   },
+   "output": "127 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 6) dp=487.41760280757535",
+   "input": {
+    "exalted": 119.56709,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "120 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 6) dp=0",
+   "input": {
+    "exalted": 119.56709,
+    "divinePrice": 0
+   },
+   "output": "120 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 10) dp=487.41760280757535",
+   "input": {
+    "exalted": 119.22294,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "119 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 10) dp=0",
+   "input": {
+    "exalted": 119.22294,
+    "divinePrice": 0
+   },
+   "output": "119 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 5) dp=487.41760280757535",
+   "input": {
+    "exalted": 96.64491,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "96.6 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 5) dp=0",
+   "input": {
+    "exalted": 96.64491,
+    "divinePrice": 0
+   },
+   "output": "96.6 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 18) dp=487.41760280757535",
+   "input": {
+    "exalted": 91.01691,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "91.0 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 18) dp=0",
+   "input": {
+    "exalted": 91.01691,
+    "divinePrice": 0
+   },
+   "output": "91.0 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 17) dp=487.41760280757535",
+   "input": {
+    "exalted": 89.66541,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "89.7 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 17) dp=0",
+   "input": {
+    "exalted": 89.66541,
+    "divinePrice": 0
+   },
+   "output": "89.7 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 5) dp=487.41760280757535",
+   "input": {
+    "exalted": 87.76903,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "87.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 5) dp=0",
+   "input": {
+    "exalted": 87.76903,
+    "divinePrice": 0
+   },
+   "output": "87.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 13) dp=487.41760280757535",
+   "input": {
+    "exalted": 70.9456,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "70.9 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 13) dp=0",
+   "input": {
+    "exalted": 70.9456,
+    "divinePrice": 0
+   },
+   "output": "70.9 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 9) dp=487.41760280757535",
+   "input": {
+    "exalted": 64.827446,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "64.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 9) dp=0",
+   "input": {
+    "exalted": 64.827446,
+    "divinePrice": 0
+   },
+   "output": "64.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 10) dp=487.41760280757535",
+   "input": {
+    "exalted": 62.380005,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "62.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 10) dp=0",
+   "input": {
+    "exalted": 62.380005,
+    "divinePrice": 0
+   },
+   "output": "62.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 4) dp=487.41760280757535",
+   "input": {
+    "exalted": 59.067093,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "59.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 4) dp=0",
+   "input": {
+    "exalted": 59.067093,
+    "divinePrice": 0
+   },
+   "output": "59.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 12) dp=487.41760280757535",
+   "input": {
+    "exalted": 59.067093,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "59.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 12) dp=0",
+   "input": {
+    "exalted": 59.067093,
+    "divinePrice": 0
+   },
+   "output": "59.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 11) dp=487.41760280757535",
+   "input": {
+    "exalted": 55.665398,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "55.7 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 11) dp=0",
+   "input": {
+    "exalted": 55.665398,
+    "divinePrice": 0
+   },
+   "output": "55.7 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 11) dp=487.41760280757535",
+   "input": {
+    "exalted": 50.84874,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "50.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 11) dp=0",
+   "input": {
+    "exalted": 50.84874,
+    "divinePrice": 0
+   },
+   "output": "50.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 3) dp=487.41760280757535",
+   "input": {
+    "exalted": 44.367718,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "44.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 3) dp=0",
+   "input": {
+    "exalted": 44.367718,
+    "divinePrice": 0
+   },
+   "output": "44.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 12) dp=487.41760280757535",
+   "input": {
+    "exalted": 42.79286,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "42.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Spirit Gem (Level 12) dp=0",
+   "input": {
+    "exalted": 42.79286,
+    "divinePrice": 0
+   },
+   "output": "42.8 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 4) dp=487.41760280757535",
+   "input": {
+    "exalted": 33.416946,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "33.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 4) dp=0",
+   "input": {
+    "exalted": 33.416946,
+    "divinePrice": 0
+   },
+   "output": "33.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 2) dp=487.41760280757535",
+   "input": {
+    "exalted": 33.266365,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "33.3 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 2) dp=0",
+   "input": {
+    "exalted": 33.266365,
+    "divinePrice": 0
+   },
+   "output": "33.3 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 19) dp=487.41760280757535",
+   "input": {
+    "exalted": 33.110764,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "33.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 19) dp=0",
+   "input": {
+    "exalted": 33.110764,
+    "divinePrice": 0
+   },
+   "output": "33.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 13) dp=487.41760280757535",
+   "input": {
+    "exalted": 31.398859,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "31.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 13) dp=0",
+   "input": {
+    "exalted": 31.398859,
+    "divinePrice": 0
+   },
+   "output": "31.4 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 3) dp=487.41760280757535",
+   "input": {
+    "exalted": 18.278355,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "18.3 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 3) dp=0",
+   "input": {
+    "exalted": 18.278355,
+    "divinePrice": 0
+   },
+   "output": "18.3 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 16) dp=487.41760280757535",
+   "input": {
+    "exalted": 16.89672,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "16.9 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 16) dp=0",
+   "input": {
+    "exalted": 16.89672,
+    "divinePrice": 0
+   },
+   "output": "16.9 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 14) dp=487.41760280757535",
+   "input": {
+    "exalted": 14.536527,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "14.5 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 14) dp=0",
+   "input": {
+    "exalted": 14.536527,
+    "divinePrice": 0
+   },
+   "output": "14.5 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 2) dp=487.41760280757535",
+   "input": {
+    "exalted": 13.140042,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "13.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 2) dp=0",
+   "input": {
+    "exalted": 13.140042,
+    "divinePrice": 0
+   },
+   "output": "13.1 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 6) dp=487.41760280757535",
+   "input": {
+    "exalted": 10.725949,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.7 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 6) dp=0",
+   "input": {
+    "exalted": 10.725949,
+    "divinePrice": 0
+   },
+   "output": "10.7 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 15) dp=487.41760280757535",
+   "input": {
+    "exalted": 9.673609,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "9.67 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 15) dp=0",
+   "input": {
+    "exalted": 9.673609,
+    "divinePrice": 0
+   },
+   "output": "9.67 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 1) dp=487.41760280757535",
+   "input": {
+    "exalted": 8.002485,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "8.00 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 1) dp=0",
+   "input": {
+    "exalted": 8.002485,
+    "divinePrice": 0
+   },
+   "output": "8.00 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 5) dp=487.41760280757535",
+   "input": {
+    "exalted": 7.740121,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "7.74 ex"
+  },
+  {
+   "name": "formatPrice Uncut Support Gem (Level 5) dp=0",
+   "input": {
+    "exalted": 7.740121,
+    "divinePrice": 0
+   },
+   "output": "7.74 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 18) dp=487.41760280757535",
+   "input": {
+    "exalted": 7.5110874,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "7.51 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 18) dp=0",
+   "input": {
+    "exalted": 7.5110874,
+    "divinePrice": 0
+   },
+   "output": "7.51 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 17) dp=487.41760280757535",
+   "input": {
+    "exalted": 3.306197,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "3.31 ex"
+  },
+  {
+   "name": "formatPrice Uncut Skill Gem (Level 17) dp=0",
+   "input": {
+    "exalted": 3.306197,
+    "divinePrice": 0
+   },
+   "output": "3.31 ex"
+  },
+  {
+   "name": "formatPrice Saitha's Spear dp=487.41760280757535",
+   "input": {
+    "exalted": 10,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice Saitha's Spear dp=0",
+   "input": {
+    "exalted": 10,
+    "divinePrice": 0
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice Spire of Ire dp=487.41760280757535",
+   "input": {
+    "exalted": 4,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "4.00 ex"
+  },
+  {
+   "name": "formatPrice Spire of Ire dp=0",
+   "input": {
+    "exalted": 4,
+    "divinePrice": 0
+   },
+   "output": "4.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0 dp=487.41760280757535",
+   "input": {
+    "exalted": 0,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0 dp=100",
+   "input": {
+    "exalted": 0,
+    "divinePrice": 100
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0 dp=0",
+   "input": {
+    "exalted": 0,
+    "divinePrice": 0
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0 dp=-1",
+   "input": {
+    "exalted": 0,
+    "divinePrice": -1
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.001 dp=487.41760280757535",
+   "input": {
+    "exalted": 0.001,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.001 dp=100",
+   "input": {
+    "exalted": 0.001,
+    "divinePrice": 100
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.001 dp=0",
+   "input": {
+    "exalted": 0.001,
+    "divinePrice": 0
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.001 dp=-1",
+   "input": {
+    "exalted": 0.001,
+    "divinePrice": -1
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.0049 dp=487.41760280757535",
+   "input": {
+    "exalted": 0.0049,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.0049 dp=100",
+   "input": {
+    "exalted": 0.0049,
+    "divinePrice": 100
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.0049 dp=0",
+   "input": {
+    "exalted": 0.0049,
+    "divinePrice": 0
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.0049 dp=-1",
+   "input": {
+    "exalted": 0.0049,
+    "divinePrice": -1
+   },
+   "output": "0.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.005 dp=487.41760280757535",
+   "input": {
+    "exalted": 0.005,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.01 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.005 dp=100",
+   "input": {
+    "exalted": 0.005,
+    "divinePrice": 100
+   },
+   "output": "0.01 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.005 dp=0",
+   "input": {
+    "exalted": 0.005,
+    "divinePrice": 0
+   },
+   "output": "0.01 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.005 dp=-1",
+   "input": {
+    "exalted": 0.005,
+    "divinePrice": -1
+   },
+   "output": "0.01 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.125 dp=487.41760280757535",
+   "input": {
+    "exalted": 0.125,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.13 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.125 dp=100",
+   "input": {
+    "exalted": 0.125,
+    "divinePrice": 100
+   },
+   "output": "0.13 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.125 dp=0",
+   "input": {
+    "exalted": 0.125,
+    "divinePrice": 0
+   },
+   "output": "0.13 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.125 dp=-1",
+   "input": {
+    "exalted": 0.125,
+    "divinePrice": -1
+   },
+   "output": "0.13 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.375 dp=487.41760280757535",
+   "input": {
+    "exalted": 0.375,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "0.38 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.375 dp=100",
+   "input": {
+    "exalted": 0.375,
+    "divinePrice": 100
+   },
+   "output": "0.38 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.375 dp=0",
+   "input": {
+    "exalted": 0.375,
+    "divinePrice": 0
+   },
+   "output": "0.38 ex"
+  },
+  {
+   "name": "formatPrice 边界 0.375 dp=-1",
+   "input": {
+    "exalted": 0.375,
+    "divinePrice": -1
+   },
+   "output": "0.38 ex"
+  },
+  {
+   "name": "formatPrice 边界 1.005 dp=487.41760280757535",
+   "input": {
+    "exalted": 1.005,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "1.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 1.005 dp=100",
+   "input": {
+    "exalted": 1.005,
+    "divinePrice": 100
+   },
+   "output": "1.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 1.005 dp=0",
+   "input": {
+    "exalted": 1.005,
+    "divinePrice": 0
+   },
+   "output": "1.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 1.005 dp=-1",
+   "input": {
+    "exalted": 1.005,
+    "divinePrice": -1
+   },
+   "output": "1.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 2.675 dp=487.41760280757535",
+   "input": {
+    "exalted": 2.675,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.67 ex"
+  },
+  {
+   "name": "formatPrice 边界 2.675 dp=100",
+   "input": {
+    "exalted": 2.675,
+    "divinePrice": 100
+   },
+   "output": "2.67 ex"
+  },
+  {
+   "name": "formatPrice 边界 2.675 dp=0",
+   "input": {
+    "exalted": 2.675,
+    "divinePrice": 0
+   },
+   "output": "2.67 ex"
+  },
+  {
+   "name": "formatPrice 边界 2.675 dp=-1",
+   "input": {
+    "exalted": 2.675,
+    "divinePrice": -1
+   },
+   "output": "2.67 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.99 dp=487.41760280757535",
+   "input": {
+    "exalted": 9.99,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.99 dp=100",
+   "input": {
+    "exalted": 9.99,
+    "divinePrice": 100
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.99 dp=0",
+   "input": {
+    "exalted": 9.99,
+    "divinePrice": 0
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.99 dp=-1",
+   "input": {
+    "exalted": 9.99,
+    "divinePrice": -1
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.994 dp=487.41760280757535",
+   "input": {
+    "exalted": 9.994,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.994 dp=100",
+   "input": {
+    "exalted": 9.994,
+    "divinePrice": 100
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.994 dp=0",
+   "input": {
+    "exalted": 9.994,
+    "divinePrice": 0
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.994 dp=-1",
+   "input": {
+    "exalted": 9.994,
+    "divinePrice": -1
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.995 dp=487.41760280757535",
+   "input": {
+    "exalted": 9.995,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.995 dp=100",
+   "input": {
+    "exalted": 9.995,
+    "divinePrice": 100
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.995 dp=0",
+   "input": {
+    "exalted": 9.995,
+    "divinePrice": 0
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.995 dp=-1",
+   "input": {
+    "exalted": 9.995,
+    "divinePrice": -1
+   },
+   "output": "9.99 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.996 dp=487.41760280757535",
+   "input": {
+    "exalted": 9.996,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.996 dp=100",
+   "input": {
+    "exalted": 9.996,
+    "divinePrice": 100
+   },
+   "output": "10.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.996 dp=0",
+   "input": {
+    "exalted": 9.996,
+    "divinePrice": 0
+   },
+   "output": "10.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 9.996 dp=-1",
+   "input": {
+    "exalted": 9.996,
+    "divinePrice": -1
+   },
+   "output": "10.00 ex"
+  },
+  {
+   "name": "formatPrice 边界 10 dp=487.41760280757535",
+   "input": {
+    "exalted": 10,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 10 dp=100",
+   "input": {
+    "exalted": 10,
+    "divinePrice": 100
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 10 dp=0",
+   "input": {
+    "exalted": 10,
+    "divinePrice": 0
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 10 dp=-1",
+   "input": {
+    "exalted": 10,
+    "divinePrice": -1
+   },
+   "output": "10.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.05 dp=487.41760280757535",
+   "input": {
+    "exalted": 10.05,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.1 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.05 dp=100",
+   "input": {
+    "exalted": 10.05,
+    "divinePrice": 100
+   },
+   "output": "10.1 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.05 dp=0",
+   "input": {
+    "exalted": 10.05,
+    "divinePrice": 0
+   },
+   "output": "10.1 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.05 dp=-1",
+   "input": {
+    "exalted": 10.05,
+    "divinePrice": -1
+   },
+   "output": "10.1 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.25 dp=487.41760280757535",
+   "input": {
+    "exalted": 10.25,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "10.3 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.25 dp=100",
+   "input": {
+    "exalted": 10.25,
+    "divinePrice": 100
+   },
+   "output": "10.3 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.25 dp=0",
+   "input": {
+    "exalted": 10.25,
+    "divinePrice": 0
+   },
+   "output": "10.3 ex"
+  },
+  {
+   "name": "formatPrice 边界 10.25 dp=-1",
+   "input": {
+    "exalted": 10.25,
+    "divinePrice": -1
+   },
+   "output": "10.3 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.94 dp=487.41760280757535",
+   "input": {
+    "exalted": 99.94,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "99.9 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.94 dp=100",
+   "input": {
+    "exalted": 99.94,
+    "divinePrice": 100
+   },
+   "output": "99.9 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.94 dp=0",
+   "input": {
+    "exalted": 99.94,
+    "divinePrice": 0
+   },
+   "output": "99.9 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.94 dp=-1",
+   "input": {
+    "exalted": 99.94,
+    "divinePrice": -1
+   },
+   "output": "99.9 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.95 dp=487.41760280757535",
+   "input": {
+    "exalted": 99.95,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.95 dp=100",
+   "input": {
+    "exalted": 99.95,
+    "divinePrice": 100
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.95 dp=0",
+   "input": {
+    "exalted": 99.95,
+    "divinePrice": 0
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.95 dp=-1",
+   "input": {
+    "exalted": 99.95,
+    "divinePrice": -1
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.96 dp=487.41760280757535",
+   "input": {
+    "exalted": 99.96,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.96 dp=100",
+   "input": {
+    "exalted": 99.96,
+    "divinePrice": 100
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.96 dp=0",
+   "input": {
+    "exalted": 99.96,
+    "divinePrice": 0
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 99.96 dp=-1",
+   "input": {
+    "exalted": 99.96,
+    "divinePrice": -1
+   },
+   "output": "100.0 ex"
+  },
+  {
+   "name": "formatPrice 边界 100 dp=487.41760280757535",
+   "input": {
+    "exalted": 100,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "100 ex"
+  },
+  {
+   "name": "formatPrice 边界 100 dp=100",
+   "input": {
+    "exalted": 100,
+    "divinePrice": 100
+   },
+   "output": "1.00 div"
+  },
+  {
+   "name": "formatPrice 边界 100 dp=0",
+   "input": {
+    "exalted": 100,
+    "divinePrice": 0
+   },
+   "output": "100 ex"
+  },
+  {
+   "name": "formatPrice 边界 100 dp=-1",
+   "input": {
+    "exalted": 100,
+    "divinePrice": -1
+   },
+   "output": "100 ex"
+  },
+  {
+   "name": "formatPrice 边界 100.5 dp=487.41760280757535",
+   "input": {
+    "exalted": 100.5,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "101 ex"
+  },
+  {
+   "name": "formatPrice 边界 100.5 dp=100",
+   "input": {
+    "exalted": 100.5,
+    "divinePrice": 100
+   },
+   "output": "1.00 div"
+  },
+  {
+   "name": "formatPrice 边界 100.5 dp=0",
+   "input": {
+    "exalted": 100.5,
+    "divinePrice": 0
+   },
+   "output": "101 ex"
+  },
+  {
+   "name": "formatPrice 边界 100.5 dp=-1",
+   "input": {
+    "exalted": 100.5,
+    "divinePrice": -1
+   },
+   "output": "101 ex"
+  },
+  {
+   "name": "formatPrice 边界 101.5 dp=487.41760280757535",
+   "input": {
+    "exalted": 101.5,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "102 ex"
+  },
+  {
+   "name": "formatPrice 边界 101.5 dp=100",
+   "input": {
+    "exalted": 101.5,
+    "divinePrice": 100
+   },
+   "output": "1.01 div"
+  },
+  {
+   "name": "formatPrice 边界 101.5 dp=0",
+   "input": {
+    "exalted": 101.5,
+    "divinePrice": 0
+   },
+   "output": "102 ex"
+  },
+  {
+   "name": "formatPrice 边界 101.5 dp=-1",
+   "input": {
+    "exalted": 101.5,
+    "divinePrice": -1
+   },
+   "output": "102 ex"
+  },
+  {
+   "name": "formatPrice 边界 999.5 dp=487.41760280757535",
+   "input": {
+    "exalted": 999.5,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.05 div"
+  },
+  {
+   "name": "formatPrice 边界 999.5 dp=100",
+   "input": {
+    "exalted": 999.5,
+    "divinePrice": 100
+   },
+   "output": "9.99 div"
+  },
+  {
+   "name": "formatPrice 边界 999.5 dp=0",
+   "input": {
+    "exalted": 999.5,
+    "divinePrice": 0
+   },
+   "output": "1,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 999.5 dp=-1",
+   "input": {
+    "exalted": 999.5,
+    "divinePrice": -1
+   },
+   "output": "1,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1000 dp=487.41760280757535",
+   "input": {
+    "exalted": 1000,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.05 div"
+  },
+  {
+   "name": "formatPrice 边界 1000 dp=100",
+   "input": {
+    "exalted": 1000,
+    "divinePrice": 100
+   },
+   "output": "10.0 div"
+  },
+  {
+   "name": "formatPrice 边界 1000 dp=0",
+   "input": {
+    "exalted": 1000,
+    "divinePrice": 0
+   },
+   "output": "1,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1000 dp=-1",
+   "input": {
+    "exalted": 1000,
+    "divinePrice": -1
+   },
+   "output": "1,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1234.5 dp=487.41760280757535",
+   "input": {
+    "exalted": 1234.5,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.53 div"
+  },
+  {
+   "name": "formatPrice 边界 1234.5 dp=100",
+   "input": {
+    "exalted": 1234.5,
+    "divinePrice": 100
+   },
+   "output": "12.3 div"
+  },
+  {
+   "name": "formatPrice 边界 1234.5 dp=0",
+   "input": {
+    "exalted": 1234.5,
+    "divinePrice": 0
+   },
+   "output": "1,235 ex"
+  },
+  {
+   "name": "formatPrice 边界 1234.5 dp=-1",
+   "input": {
+    "exalted": 1234.5,
+    "divinePrice": -1
+   },
+   "output": "1,235 ex"
+  },
+  {
+   "name": "formatPrice 边界 99999.5 dp=487.41760280757535",
+   "input": {
+    "exalted": 99999.5,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "205 div"
+  },
+  {
+   "name": "formatPrice 边界 99999.5 dp=100",
+   "input": {
+    "exalted": 99999.5,
+    "divinePrice": 100
+   },
+   "output": "1,000 div"
+  },
+  {
+   "name": "formatPrice 边界 99999.5 dp=0",
+   "input": {
+    "exalted": 99999.5,
+    "divinePrice": 0
+   },
+   "output": "100,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 99999.5 dp=-1",
+   "input": {
+    "exalted": 99999.5,
+    "divinePrice": -1
+   },
+   "output": "100,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1000000 dp=487.41760280757535",
+   "input": {
+    "exalted": 1000000,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2,052 div"
+  },
+  {
+   "name": "formatPrice 边界 1000000 dp=100",
+   "input": {
+    "exalted": 1000000,
+    "divinePrice": 100
+   },
+   "output": "10,000 div"
+  },
+  {
+   "name": "formatPrice 边界 1000000 dp=0",
+   "input": {
+    "exalted": 1000000,
+    "divinePrice": 0
+   },
+   "output": "1,000,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1000000 dp=-1",
+   "input": {
+    "exalted": 1000000,
+    "divinePrice": -1
+   },
+   "output": "1,000,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1000000000 dp=487.41760280757535",
+   "input": {
+    "exalted": 1000000000,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2,051,629 div"
+  },
+  {
+   "name": "formatPrice 边界 1000000000 dp=100",
+   "input": {
+    "exalted": 1000000000,
+    "divinePrice": 100
+   },
+   "output": "10,000,000 div"
+  },
+  {
+   "name": "formatPrice 边界 1000000000 dp=0",
+   "input": {
+    "exalted": 1000000000,
+    "divinePrice": 0
+   },
+   "output": "1,000,000,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1000000000 dp=-1",
+   "input": {
+    "exalted": 1000000000,
+    "divinePrice": -1
+   },
+   "output": "1,000,000,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1500000000000 dp=487.41760280757535",
+   "input": {
+    "exalted": 1500000000000,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "3,077,443,226 div"
+  },
+  {
+   "name": "formatPrice 边界 1500000000000 dp=100",
+   "input": {
+    "exalted": 1500000000000,
+    "divinePrice": 100
+   },
+   "output": "15,000,000,000 div"
+  },
+  {
+   "name": "formatPrice 边界 1500000000000 dp=0",
+   "input": {
+    "exalted": 1500000000000,
+    "divinePrice": 0
+   },
+   "output": "1,500,000,000,000 ex"
+  },
+  {
+   "name": "formatPrice 边界 1500000000000 dp=-1",
+   "input": {
+    "exalted": 1500000000000,
+    "divinePrice": -1
+   },
+   "output": "1,500,000,000,000 ex"
+  },
+  {
+   "name": "formatPrice 神圣石临界 487.41760280757535",
+   "input": {
+    "exalted": 487.41760280757535,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "1.00 div"
+  },
+  {
+   "name": "formatPrice 神圣石临界 487.41760280657536",
+   "input": {
+    "exalted": 487.41760280657536,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "487 ex"
+  },
+  {
+   "name": "formatPrice 神圣石临界 974.8352056151507",
+   "input": {
+    "exalted": 974.8352056151507,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "2.00 div"
+  },
+  {
+   "name": "formatPrice 神圣石临界 487661.31160897913",
+   "input": {
+    "exalted": 487661.31160897913,
+    "divinePrice": 487.41760280757535
+   },
+   "output": "1,001 div"
+  },
+  {
+   "name": "trendPct Mirror of Kalandra",
+   "input": [
+    1735735.1,
+    1992047.6,
+    1834442,
+    1854789,
+    1734799.9,
+    1861156.5,
+    1941410.4
+   ],
+   "output": 11.849463665279329
+  },
+  {
+   "name": "trendClass Mirror of Kalandra",
+   "input": 11.849463665279329,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Hinekora's Lock",
+   "input": [
+    359691.28,
+    381596.8,
+    378043.1,
+    376820.62,
+    365638.38,
+    390849.94,
+    399039.34
+   ],
+   "output": 10.939397808031375
+  },
+  {
+   "name": "trendClass Hinekora's Lock",
+   "input": 10.939397808031375,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Fracturing Orb",
+   "input": [
+    3583.3926,
+    3861.21,
+    4258.202,
+    4725.038,
+    4661.2666,
+    4399.8667,
+    4123.0366
+   ],
+   "output": 15.059583479633245
+  },
+  {
+   "name": "trendClass Fracturing Orb",
+   "input": 15.059583479633245,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Perfect Chaos Orb",
+   "input": [
+    2502.755,
+    2572.837,
+    2663.9639,
+    2868.3765,
+    2548.6396,
+    2919.5564,
+    3012.6533
+   ],
+   "output": 20.37348042457211
+  },
+  {
+   "name": "trendClass Perfect Chaos Orb",
+   "input": 20.37348042457211,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Perfect Exalted Orb",
+   "input": [
+    1129.2089,
+    1192.6504,
+    1281.194,
+    1372.3171,
+    1376.1099,
+    1442.2426,
+    1403.5155
+   ],
+   "output": 24.291926852507085
+  },
+  {
+   "name": "trendClass Perfect Exalted Orb",
+   "input": 24.291926852507085,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Divine Orb",
+   "input": [
+    460.30734,
+    485.97095,
+    474.10004,
+    500.87497,
+    478.89795,
+    492.0356,
+    483.7808
+   ],
+   "output": 5.099518943147851
+  },
+  {
+   "name": "trendClass Divine Orb",
+   "input": 5.099518943147851,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Orb of Annulment",
+   "input": [
+    337.2785,
+    354.59274,
+    353.52255,
+    344.23245,
+    318.92676,
+    319.9683,
+    331.59906
+   ],
+   "output": -1.6839021757983388
+  },
+  {
+   "name": "trendClass Orb of Annulment",
+   "input": -1.6839021757983388,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Perfect Jeweller's Orb",
+   "input": [
+    178.62349,
+    179.50238,
+    201.02423,
+    272.93948,
+    260.45502,
+    211.96977,
+    205.5983
+   ],
+   "output": 15.101490850951343
+  },
+  {
+   "name": "trendClass Perfect Jeweller's Orb",
+   "input": 15.101490850951343,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Greater Chaos Orb",
+   "input": [
+    146.48636,
+    154.35915,
+    163.37303,
+    172.42258,
+    166.56255,
+    173.84546,
+    172.56563
+   ],
+   "output": 17.803207069927883
+  },
+  {
+   "name": "trendClass Greater Chaos Orb",
+   "input": 17.803207069927883,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Perfect Orb of Augmentation",
+   "input": [
+    108.59605,
+    95.784546,
+    121.58847,
+    114.13609,
+    152.58604,
+    135.13588,
+    164.88968
+   ],
+   "output": 51.837640503498974
+  },
+  {
+   "name": "trendClass Perfect Orb of Augmentation",
+   "input": 51.837640503498974,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Cryptic Key",
+   "input": [
+    118.426414,
+    177.07338,
+    136.8858,
+    119.6758,
+    122.61435,
+    141.7459,
+    140.15538
+   ],
+   "output": 18.348073935600222
+  },
+  {
+   "name": "trendClass Cryptic Key",
+   "input": 18.348073935600222,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Chaos Orb",
+   "input": [
+    49.988476,
+    52.92745,
+    55.692684,
+    59.0499,
+    57.04465,
+    59.42719,
+    58.642467
+   ],
+   "output": 17.311972063321164
+  },
+  {
+   "name": "trendClass Chaos Orb",
+   "input": 17.311972063321164,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Perfect Regal Orb",
+   "input": [
+    21.178701,
+    19.510103,
+    21.599813,
+    25.198605,
+    25.47791,
+    22.00178,
+    19.595434
+   ],
+   "output": -7.475751227613059
+  },
+  {
+   "name": "trendClass Perfect Regal Orb",
+   "input": -7.475751227613059,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Perfect Orb of Transmutation",
+   "input": [
+    14.852534,
+    14.676878,
+    15.242824,
+    15.104951,
+    16.52053,
+    13.808647,
+    12.62721
+   ],
+   "output": -14.98279014207273
+  },
+  {
+   "name": "trendClass Perfect Orb of Transmutation",
+   "input": -14.98279014207273,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Gemcutter's Prism",
+   "input": [
+    7.2089953,
+    7.464856,
+    9.884605,
+    10.327906,
+    10.396727,
+    9.294378,
+    11.137388
+   ],
+   "output": 54.49292913257968
+  },
+  {
+   "name": "trendClass Gemcutter's Prism",
+   "input": 54.49292913257968,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Transmutation Shard",
+   "input": [
+    4.202519,
+    7.931395,
+    29.0213,
+    24.743862,
+    12.647743,
+    8.383333,
+    10
+   ],
+   "output": 137.95252323665878
+  },
+  {
+   "name": "trendClass Transmutation Shard",
+   "input": 137.95252323665878,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Orb of Chance",
+   "input": [
+    10.248358,
+    8.854396,
+    9.222116,
+    9.398226,
+    8.722494,
+    9.024592,
+    8.75816
+   ],
+   "output": -14.54084644584039
+  },
+  {
+   "name": "trendClass Orb of Chance",
+   "input": -14.54084644584039,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Artificer's Shard",
+   "input": [
+    3.6632023,
+    2.5908368,
+    4.3106437,
+    2.153229,
+    4.7045126,
+    1.6179019
+   ],
+   "output": -55.83367317715433
+  },
+  {
+   "name": "trendClass Artificer's Shard",
+   "input": -55.83367317715433,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Arcanist's Etcher",
+   "input": [
+    7.2227216,
+    6.7497396,
+    8.456769,
+    7.094245,
+    6.8131742,
+    6.823397,
+    7.072992
+   ],
+   "output": -2.073035737664313
+  },
+  {
+   "name": "trendClass Arcanist's Etcher",
+   "input": -2.073035737664313,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Vaal Orb",
+   "input": [
+    5.0749855,
+    5.649843,
+    5.8830914,
+    6.308141,
+    6.517931,
+    6.2779636,
+    6.5167108
+   ],
+   "output": 28.40846146259925
+  },
+  {
+   "name": "trendClass Vaal Orb",
+   "input": 28.40846146259925,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Greater Jeweller's Orb",
+   "input": [
+    3.6028094,
+    3.3832722,
+    4.2952743,
+    4.822916,
+    4.8055463,
+    5.5246973,
+    5.5805864
+   ],
+   "output": 54.8954102318041
+  },
+  {
+   "name": "trendClass Greater Jeweller's Orb",
+   "input": 54.8954102318041,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Armourer's Scrap",
+   "input": [
+    6.4333925,
+    5.5129614,
+    5.682857,
+    5.8750997,
+    5.71798,
+    5.691586,
+    5.779016
+   ],
+   "output": -10.171561893666517
+  },
+  {
+   "name": "trendClass Armourer's Scrap",
+   "input": -10.171561893666517,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Greater Exalted Orb",
+   "input": [
+    4.0923405,
+    3.9774456,
+    4.1234374,
+    4.751214,
+    5.6700974,
+    4.765531,
+    5.196275
+   ],
+   "output": 26.975626783743934
+  },
+  {
+   "name": "trendClass Greater Exalted Orb",
+   "input": 26.975626783743934,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Greater Regal Orb",
+   "input": [
+    3.845249,
+    3.8507335,
+    4.2807612,
+    4.6026025,
+    5.2847075,
+    4.878414,
+    5.4303427
+   ],
+   "output": 41.222134119272894
+  },
+  {
+   "name": "trendClass Greater Regal Orb",
+   "input": 41.222134119272894,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Greater Orb of Augmentation",
+   "input": [
+    4.404164,
+    4.3689284,
+    4.8808565,
+    5.270133,
+    5.175899,
+    4.654875,
+    4.718369
+   ],
+   "output": 7.134271112519885
+  },
+  {
+   "name": "trendClass Greater Orb of Augmentation",
+   "input": 7.134271112519885,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Glassblower's Bauble",
+   "input": [
+    4.977234,
+    4.569927,
+    5.6789827,
+    5.036538,
+    5.6850424,
+    4.988071,
+    5.7503767
+   ],
+   "output": 15.533581503300834
+  },
+  {
+   "name": "trendClass Glassblower's Bauble",
+   "input": 15.533581503300834,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Orb of Alchemy",
+   "input": [
+    2.0262573,
+    2.2710621,
+    3.2329037,
+    3.32726,
+    3.9049125,
+    3.6744769,
+    3.3479824
+   ],
+   "output": 65.22987480415244
+  },
+  {
+   "name": "trendClass Orb of Alchemy",
+   "input": 65.22987480415244,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Chance Shard",
+   "input": [
+    1.6352292,
+    1.7478902,
+    2.42946,
+    3.8947387,
+    2.9049482,
+    1.2196542,
+    1.6339285
+   ],
+   "output": -0.07954236629336386
+  },
+  {
+   "name": "trendClass Chance Shard",
+   "input": -0.07954236629336386,
+   "output": "flat"
+  },
+  {
+   "name": "trendPct Blacksmith's Whetstone",
+   "input": [
+    2.518841,
+    2.4297292,
+    3.1235623,
+    2.6904488,
+    2.744479,
+    2.699667,
+    2.8085368
+   ],
+   "output": 11.501154697735984
+  },
+  {
+   "name": "trendClass Blacksmith's Whetstone",
+   "input": 11.501154697735984,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Orb of Augmentation",
+   "input": [
+    2.190864,
+    2.474355,
+    2.8990257,
+    2.9748366,
+    2.8175316,
+    2.6369123,
+    2.5944831
+   ],
+   "output": 18.42282770632957
+  },
+  {
+   "name": "trendClass Orb of Augmentation",
+   "input": 18.42282770632957,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Artificer's Orb",
+   "input": [
+    2.2242534,
+    2.1885893,
+    2.3653567,
+    2.8148007,
+    2.8509746,
+    2.8725471,
+    2.3180652
+   ],
+   "output": 4.2176759176809675
+  },
+  {
+   "name": "trendClass Artificer's Orb",
+   "input": 4.2176759176809675,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Regal Orb",
+   "input": [
+    1.9425714,
+    1.9260608,
+    2.0592768,
+    2.2915463,
+    2.466359,
+    2.1978986,
+    2.1147351
+   ],
+   "output": 8.862670375976904
+  },
+  {
+   "name": "trendClass Regal Orb",
+   "input": 8.862670375976904,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Orb of Transmutation",
+   "input": [
+    1.1238605,
+    1.3505831,
+    1.2753073,
+    1.4747549,
+    1.2880181,
+    1.2518421,
+    1.1296867
+   ],
+   "output": 0.5184095357030525
+  },
+  {
+   "name": "trendClass Orb of Transmutation",
+   "input": 0.5184095357030525,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Exalted Orb",
+   "input": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "output": 0
+  },
+  {
+   "name": "trendClass Exalted Orb",
+   "input": 0,
+   "output": "flat"
+  },
+  {
+   "name": "trendPct Greater Orb of Transmutation",
+   "input": [
+    1.9118062,
+    1.9371437,
+    1.9257885,
+    1.969798,
+    1.8992282,
+    1.6346728,
+    1.1196773
+   ],
+   "output": -41.43353547027937
+  },
+  {
+   "name": "trendClass Greater Orb of Transmutation",
+   "input": -41.43353547027937,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Regal Shard",
+   "input": [
+    2.0478027,
+    26.239464,
+    0.33333334,
+    28.324217,
+    20.967522
+   ],
+   "output": 923.9034258525
+  },
+  {
+   "name": "trendClass Regal Shard",
+   "input": 923.9034258525,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Lesser Jeweller's Orb",
+   "input": [
+    0.7471909,
+    0.78706807,
+    0.5520922,
+    0.8225078,
+    0.44991124,
+    0.5467236,
+    2.1740496
+   ],
+   "output": 190.96307248923935
+  },
+  {
+   "name": "trendClass Lesser Jeweller's Orb",
+   "input": 190.96307248923935,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Scroll of Wisdom",
+   "input": [
+    0.048466552,
+    0.07771948,
+    0.0661299,
+    0.060155716,
+    0.050397422,
+    0.056004003,
+    0.07334989
+   ],
+   "output": 51.34125901920977
+  },
+  {
+   "name": "trendClass Scroll of Wisdom",
+   "input": 51.34125901920977,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 20)",
+   "input": [
+    2567.5005,
+    2744.5496,
+    2811.0974,
+    3626.8518,
+    3159.9329,
+    3204.6477,
+    3152.966
+   ],
+   "output": 22.80293616301145
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 20)",
+   "input": 22.80293616301145,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 20)",
+   "input": [
+    2518.3206,
+    2722.79,
+    2747.9502,
+    3561.9314,
+    3142.597,
+    3149.5127,
+    2965.1746
+   ],
+   "output": 17.744126780363064
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 20)",
+   "input": 17.744126780363064,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 9)",
+   "input": [
+    265.8816,
+    298.45447,
+    330.89014,
+    314.64517,
+    307.7142,
+    613.2385,
+    1048.7113
+   ],
+   "output": 294.4279333357404
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 9)",
+   "input": 294.4279333357404,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 8)",
+   "input": [
+    756.24567,
+    926.09625,
+    956.40546,
+    997.3615,
+    975.65094,
+    1015.81604,
+    892.7409
+   ],
+   "output": 18.049059375110204
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 8)",
+   "input": 18.049059375110204,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 1)",
+   "input": [
+    483.89404,
+    675.3847,
+    556.6553,
+    563.11346,
+    601.53107,
+    649.3283,
+    630.9922
+   ],
+   "output": 30.39883690239293
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 1)",
+   "input": 30.39883690239293,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 14)",
+   "input": [
+    210.81229,
+    223.01875,
+    272.2611,
+    285.65308,
+    287.6281,
+    348.029,
+    410.8256
+   ],
+   "output": 94.87744286635282
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 14)",
+   "input": 94.87744286635282,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 15)",
+   "input": [
+    185.21123,
+    224.33841,
+    225.78328,
+    278.8104,
+    247.74608,
+    289.43,
+    299.8941
+   ],
+   "output": 61.9200412415597
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 15)",
+   "input": 61.9200412415597,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 16)",
+   "input": [
+    214.98407,
+    224.38358,
+    245.30157,
+    244.24567,
+    234.34785,
+    273.04556,
+    277.24533
+   ],
+   "output": 28.960871379912017
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 16)",
+   "input": 28.960871379912017,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 7)",
+   "input": [
+    131.30144,
+    133.6663,
+    142.09624,
+    181.90793,
+    215.68799,
+    212.14902,
+    193.45349
+   ],
+   "output": 47.33539099038058
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 7)",
+   "input": 47.33539099038058,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 4)",
+   "input": [
+    79.74666,
+    103.56889,
+    139.59381,
+    157.51271,
+    149.17923,
+    157.07346,
+    151.37933
+   ],
+   "output": 89.82529174262595
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 4)",
+   "input": 89.82529174262595,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 19)",
+   "input": [
+    123.66245,
+    124.3247,
+    133.22545,
+    136.18382,
+    124.62009,
+    119.7048,
+    135.37146
+   ],
+   "output": 9.468525004963112
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 19)",
+   "input": 9.468525004963112,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 7)",
+   "input": [
+    57.163,
+    89.92516,
+    97.55523,
+    111.34323,
+    101.913895,
+    105.621925,
+    142.99922
+   ],
+   "output": 150.16045344016237
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 7)",
+   "input": 150.16045344016237,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 8)",
+   "input": [
+    88.779785,
+    89.81076,
+    90.08813,
+    119.221756,
+    95.68843,
+    84.92355,
+    119.980255
+   ],
+   "output": 35.14366474304932
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 8)",
+   "input": 35.14366474304932,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 6)",
+   "input": [
+    50.385464,
+    57.138134,
+    134.78192,
+    109.46327,
+    68.15627,
+    82.13391,
+    124.46508
+   ],
+   "output": 147.02576917818996
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 6)",
+   "input": 147.02576917818996,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 10)",
+   "input": [
+    26.576939,
+    26.726088,
+    59.046936,
+    110.244675,
+    77.658646,
+    148.66537,
+    205.15607
+   ],
+   "output": 671.9326518377454
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 10)",
+   "input": 671.9326518377454,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 5)",
+   "input": [
+    80.39765,
+    88.328094,
+    100.997475,
+    104.45811,
+    83.54982,
+    102.71316,
+    89.84833
+   ],
+   "output": 11.754920697308947
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 5)",
+   "input": 11.754920697308947,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 18)",
+   "input": [
+    71.27585,
+    76.860306,
+    84.253624,
+    82.53728,
+    83.24329,
+    87.95245,
+    89.97323
+   ],
+   "output": 26.23241953621036
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 18)",
+   "input": 26.23241953621036,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 17)",
+   "input": [
+    70.295364,
+    70.8539,
+    84.653824,
+    82.24747,
+    82.75278,
+    90.002464,
+    100.78649
+   ],
+   "output": 43.375728163239884
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 17)",
+   "input": 43.375728163239884,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 5)",
+   "input": [
+    46.308155,
+    52.685596,
+    72.669,
+    79.824295,
+    87.798164,
+    77.98471,
+    91.613075
+   ],
+   "output": 97.83356732739621
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 5)",
+   "input": 97.83356732739621,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 13)",
+   "input": [
+    68.90576,
+    79.96853,
+    68.98458,
+    76.5721,
+    75.64081,
+    100.73237,
+    83.28737
+   ],
+   "output": 20.871419167280056
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 13)",
+   "input": 20.871419167280056,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 9)",
+   "input": [
+    28.377989,
+    26.733503,
+    35.28395,
+    34.65504,
+    37.123802,
+    37.134453,
+    54.58613
+   ],
+   "output": 92.35376403874143
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 9)",
+   "input": 92.35376403874143,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 10)",
+   "input": [
+    39.091476,
+    50.52528,
+    50.89636,
+    66.483116,
+    51.39177,
+    65.49034,
+    67.57651
+   ],
+   "output": 72.86763487774162
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 10)",
+   "input": 72.86763487774162,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 4)",
+   "input": [
+    11.56084,
+    19.180855,
+    31.755602,
+    28.130478,
+    29.683582,
+    24.947538,
+    35.866882
+   ],
+   "output": 210.24460160334368
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 4)",
+   "input": 210.24460160334368,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 12)",
+   "input": [
+    10.377123,
+    17.27321,
+    24.647928,
+    39.253803,
+    28.193552,
+    23.526495,
+    60.39448
+   ],
+   "output": 481.99637799417053
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 12)",
+   "input": 481.99637799417053,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 11)",
+   "input": [
+    32.745003,
+    44.59822,
+    45.179005,
+    52.544506,
+    47.815815,
+    66.455864,
+    57.80752
+   ],
+   "output": 76.53844771368628
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 11)",
+   "input": 76.53844771368628,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 11)",
+   "input": [
+    23.840883,
+    33.980885,
+    40.11351,
+    61.532658,
+    51.38684,
+    37.55292,
+    45.588524
+   ],
+   "output": 91.21994768398469
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 11)",
+   "input": 91.21994768398469,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Support Gem (Level 3)",
+   "input": [
+    29.30636,
+    41.73153,
+    34.367252,
+    32.46591,
+    30.145966,
+    32.960102,
+    45.086754
+   ],
+   "output": 53.84631185858632
+  },
+  {
+   "name": "trendClass Uncut Support Gem (Level 3)",
+   "input": 53.84631185858632,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Spirit Gem (Level 12)",
+   "input": [
+    32.38584,
+    40.913864,
+    41.41126,
+    46.5418,
+    40.199436,
+    56.36893,
+    41.182343
+   ],
+   "output": 27.161571229895536
+  },
+  {
+   "name": "trendClass Uncut Spirit Gem (Level 12)",
+   "input": 27.161571229895536,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Support Gem (Level 4)",
+   "input": [
+    27.71515,
+    29.937931,
+    30.67,
+    30.229761,
+    33.297794,
+    33.241264,
+    28.091772
+   ],
+   "output": 1.358902982664707
+  },
+  {
+   "name": "trendClass Uncut Support Gem (Level 4)",
+   "input": 1.358902982664707,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Support Gem (Level 2)",
+   "input": [
+    16.873167,
+    15.853757,
+    12.081081,
+    12.034256,
+    13.932519,
+    16.072613,
+    29.890162
+   ],
+   "output": 77.14612793199997
+  },
+  {
+   "name": "trendClass Uncut Support Gem (Level 2)",
+   "input": 77.14612793199997,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 19)",
+   "input": [
+    28.730259,
+    27.732014,
+    33.16587,
+    36.610283,
+    42.879307,
+    34.90883,
+    38.427338
+   ],
+   "output": 33.75214612579719
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 19)",
+   "input": 33.75214612579719,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 13)",
+   "input": [
+    21.371252,
+    27.431828,
+    34.246265,
+    45.426033,
+    42.370853,
+    43.627274,
+    41.15629
+   ],
+   "output": 92.57781434611319
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 13)",
+   "input": 92.57781434611319,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 3)",
+   "input": [
+    15.99194,
+    21.175339,
+    26.000938,
+    25.399866,
+    28.680511,
+    23.798857,
+    27.441525
+   ],
+   "output": 71.59597272125833
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 3)",
+   "input": 71.59597272125833,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 16)",
+   "input": [
+    12.981161,
+    15.631946,
+    19.074013,
+    21.72779,
+    17.877085,
+    20.210716,
+    18.040241
+   ],
+   "output": 38.972477115105505
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 16)",
+   "input": 38.972477115105505,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 14)",
+   "input": [
+    8.470928,
+    10.327153,
+    12.388726,
+    11.902882,
+    14.409499,
+    16.075706,
+    16.520042
+   ],
+   "output": 95.02045112412712
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 14)",
+   "input": 95.02045112412712,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 2)",
+   "input": [
+    16.611656,
+    19.45801,
+    40.962887,
+    32.522915,
+    43.023487,
+    37.610863,
+    28.207516
+   ],
+   "output": 69.80556303357112
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 2)",
+   "input": 69.80556303357112,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 6)",
+   "input": [
+    13.9121275,
+    12.558673,
+    11.62676,
+    23.327587,
+    23.344082,
+    25.655449,
+    12.560263
+   ],
+   "output": -9.71716583247242
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 6)",
+   "input": -9.71716583247242,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 15)",
+   "input": [
+    12.043577,
+    15.907868,
+    11.701797,
+    14.0192375,
+    19.221449,
+    37.713787,
+    29.496183
+   ],
+   "output": 144.91214694770494
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 15)",
+   "input": 144.91214694770494,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Support Gem (Level 1)",
+   "input": [
+    15.185956,
+    22.763601,
+    23.913507,
+    17.113966,
+    13.534369,
+    9.896354,
+    12.025837
+   ],
+   "output": -20.809483446415886
+  },
+  {
+   "name": "trendClass Uncut Support Gem (Level 1)",
+   "input": -20.809483446415886,
+   "output": "down"
+  },
+  {
+   "name": "trendPct Uncut Support Gem (Level 5)",
+   "input": [
+    5.536712,
+    6.3093414,
+    8.8769,
+    9.043123,
+    8.603052,
+    8.205195,
+    8.01869
+   ],
+   "output": 44.82765222391918
+  },
+  {
+   "name": "trendClass Uncut Support Gem (Level 5)",
+   "input": 44.82765222391918,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 18)",
+   "input": [
+    5.6240096,
+    6.430362,
+    6.046111,
+    5.836406,
+    4.890975,
+    5.640571,
+    9.035941
+   ],
+   "output": 60.66723997057187
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 18)",
+   "input": 60.66723997057187,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Uncut Skill Gem (Level 17)",
+   "input": [
+    5.5349226,
+    5.898577,
+    4.899703,
+    5.7587667,
+    5.0731945,
+    5.5071497,
+    5.562919
+   ],
+   "output": 0.5058137579015133
+  },
+  {
+   "name": "trendClass Uncut Skill Gem (Level 17)",
+   "input": 0.5058137579015133,
+   "output": "up"
+  },
+  {
+   "name": "trendPct Saitha's Spear",
+   "input": [
+    10
+   ],
+   "output": null
+  },
+  {
+   "name": "trendClass Saitha's Spear",
+   "input": null,
+   "output": "flat"
+  },
+  {
+   "name": "trendPct Spire of Ire",
+   "input": [
+    4
+   ],
+   "output": null
+  },
+  {
+   "name": "trendClass Spire of Ire",
+   "input": null,
+   "output": "flat"
+  },
+  {
+   "name": "trendPct 空",
+   "input": [],
+   "output": null
+  },
+  {
+   "name": "trendClass 空",
+   "input": null,
+   "output": "flat"
+  },
+  {
+   "name": "trendPct 单点",
+   "input": [
+    5
+   ],
+   "output": null
+  },
+  {
+   "name": "trendClass 单点",
+   "input": null,
+   "output": "flat"
+  },
+  {
+   "name": "trendPct 首点为 0",
+   "input": [
+    0,
+    5,
+    10
+   ],
+   "output": 100
+  },
+  {
+   "name": "trendClass 首点为 0",
+   "input": 100,
+   "output": "up"
+  },
+  {
+   "name": "trendPct 末点为 0",
+   "input": [
+    5,
+    10,
+    0
+   ],
+   "output": 100
+  },
+  {
+   "name": "trendClass 末点为 0",
+   "input": 100,
+   "output": "up"
+  },
+  {
+   "name": "trendPct 含负数",
+   "input": [
+    -1,
+    2,
+    4
+   ],
+   "output": 100
+  },
+  {
+   "name": "trendClass 含负数",
+   "input": 100,
+   "output": "up"
+  },
+  {
+   "name": "trendPct 持平",
+   "input": [
+    1,
+    1
+   ],
+   "output": 0
+  },
+  {
+   "name": "trendClass 持平",
+   "input": 0,
+   "output": "flat"
+  },
+  {
+   "name": "trendPct 下跌一半",
+   "input": [
+    2,
+    1
+   ],
+   "output": -50
+  },
+  {
+   "name": "trendClass 下跌一半",
+   "input": -50,
+   "output": "down"
+  },
+  {
+   "name": "trendPct 极小首值",
+   "input": [
+    1e-9,
+    1
+   ],
+   "output": 99999999900
+  },
+  {
+   "name": "trendClass 极小首值",
+   "input": 99999999900,
+   "output": "up"
+  },
+  {
+   "name": "trendPct 三点",
+   "input": [
+    3,
+    4.5,
+    6
+   ],
+   "output": 100
+  },
+  {
+   "name": "trendClass 三点",
+   "input": 100,
+   "output": "up"
+  },
+  {
+   "name": "trendClass 边界 0.5",
+   "input": 0.5,
+   "output": "flat"
+  },
+  {
+   "name": "trendClass 边界 0.5000001",
+   "input": 0.5000001,
+   "output": "up"
+  },
+  {
+   "name": "trendClass 边界 -0.5",
+   "input": -0.5,
+   "output": "flat"
+  },
+  {
+   "name": "trendClass 边界 -0.5000001",
+   "input": -0.5000001,
+   "output": "down"
+  },
+  {
+   "name": "trendClass 边界 0",
+   "input": 0,
+   "output": "flat"
+  },
+  {
+   "name": "trendClass 边界 100",
+   "input": 100,
+   "output": "up"
+  },
+  {
+   "name": "trendClass 边界 -100",
+   "input": -100,
+   "output": "down"
+  },
+  {
+   "name": "trendClass 边界 null",
+   "input": null,
+   "output": "flat"
+  },
+  {
+   "name": "resolveLeague meta 为空 global=Forbidden Rites",
+   "input": {
+    "meta": null,
+    "globalLeague": "Forbidden Rites"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague meta 为空 global=HC Forbidden Rites",
+   "input": {
+    "meta": null,
+    "globalLeague": "HC Forbidden Rites"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague meta 为空 global=Runes of Aldur",
+   "input": {
+    "meta": null,
+    "globalLeague": "Runes of Aldur"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague meta 为空 global=Standard",
+   "input": {
+    "meta": null,
+    "globalLeague": "Standard"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague meta 为空 global=",
+   "input": {
+    "meta": null,
+    "globalLeague": ""
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague meta 为空 global=forbidden rites",
+   "input": {
+    "meta": null,
+    "globalLeague": "forbidden rites"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague meta 为空 global=Settlers of Kalguur",
+   "input": {
+    "meta": null,
+    "globalLeague": "Settlers of Kalguur"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 联盟列表为空 global=Forbidden Rites",
+   "input": {
+    "meta": {
+     "leagues": []
+    },
+    "globalLeague": "Forbidden Rites"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 联盟列表为空 global=HC Forbidden Rites",
+   "input": {
+    "meta": {
+     "leagues": []
+    },
+    "globalLeague": "HC Forbidden Rites"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 联盟列表为空 global=Runes of Aldur",
+   "input": {
+    "meta": {
+     "leagues": []
+    },
+    "globalLeague": "Runes of Aldur"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 联盟列表为空 global=Standard",
+   "input": {
+    "meta": {
+     "leagues": []
+    },
+    "globalLeague": "Standard"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 联盟列表为空 global=",
+   "input": {
+    "meta": {
+     "leagues": []
+    },
+    "globalLeague": ""
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 联盟列表为空 global=forbidden rites",
+   "input": {
+    "meta": {
+     "leagues": []
+    },
+    "globalLeague": "forbidden rites"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 联盟列表为空 global=Settlers of Kalguur",
+   "input": {
+    "meta": {
+     "leagues": []
+    },
+    "globalLeague": "Settlers of Kalguur"
+   },
+   "output": {
+    "value": "",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 接口联盟 global=Forbidden Rites",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 487.41760280757535
+      },
+      {
+       "value": "HC Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 251.2556277964206
+      },
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      },
+      {
+       "value": "HC Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 210.83333333333334
+      },
+      {
+       "value": "Standard",
+       "isCurrent": false,
+       "divinePrice": 157.48427672955975
+      },
+      {
+       "value": "Hardcore",
+       "isCurrent": false,
+       "divinePrice": 80
+      },
+      {
+       "value": "Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 187
+      },
+      {
+       "value": "HC Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 53.69
+      },
+      {
+       "value": "Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 414.2990614093543
+      },
+      {
+       "value": "HC Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 312.1428571428571
+      }
+     ]
+    },
+    "globalLeague": "Forbidden Rites"
+   },
+   "output": {
+    "value": "Forbidden Rites",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 接口联盟 global=HC Forbidden Rites",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 487.41760280757535
+      },
+      {
+       "value": "HC Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 251.2556277964206
+      },
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      },
+      {
+       "value": "HC Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 210.83333333333334
+      },
+      {
+       "value": "Standard",
+       "isCurrent": false,
+       "divinePrice": 157.48427672955975
+      },
+      {
+       "value": "Hardcore",
+       "isCurrent": false,
+       "divinePrice": 80
+      },
+      {
+       "value": "Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 187
+      },
+      {
+       "value": "HC Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 53.69
+      },
+      {
+       "value": "Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 414.2990614093543
+      },
+      {
+       "value": "HC Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 312.1428571428571
+      }
+     ]
+    },
+    "globalLeague": "HC Forbidden Rites"
+   },
+   "output": {
+    "value": "HC Forbidden Rites",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 接口联盟 global=Runes of Aldur",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 487.41760280757535
+      },
+      {
+       "value": "HC Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 251.2556277964206
+      },
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      },
+      {
+       "value": "HC Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 210.83333333333334
+      },
+      {
+       "value": "Standard",
+       "isCurrent": false,
+       "divinePrice": 157.48427672955975
+      },
+      {
+       "value": "Hardcore",
+       "isCurrent": false,
+       "divinePrice": 80
+      },
+      {
+       "value": "Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 187
+      },
+      {
+       "value": "HC Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 53.69
+      },
+      {
+       "value": "Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 414.2990614093543
+      },
+      {
+       "value": "HC Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 312.1428571428571
+      }
+     ]
+    },
+    "globalLeague": "Runes of Aldur"
+   },
+   "output": {
+    "value": "Runes of Aldur",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 接口联盟 global=Standard",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 487.41760280757535
+      },
+      {
+       "value": "HC Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 251.2556277964206
+      },
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      },
+      {
+       "value": "HC Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 210.83333333333334
+      },
+      {
+       "value": "Standard",
+       "isCurrent": false,
+       "divinePrice": 157.48427672955975
+      },
+      {
+       "value": "Hardcore",
+       "isCurrent": false,
+       "divinePrice": 80
+      },
+      {
+       "value": "Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 187
+      },
+      {
+       "value": "HC Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 53.69
+      },
+      {
+       "value": "Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 414.2990614093543
+      },
+      {
+       "value": "HC Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 312.1428571428571
+      }
+     ]
+    },
+    "globalLeague": "Standard"
+   },
+   "output": {
+    "value": "Standard",
+    "fellBack": false
+   }
+  },
+  {
+   "name": "resolveLeague 接口联盟 global=",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 487.41760280757535
+      },
+      {
+       "value": "HC Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 251.2556277964206
+      },
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      },
+      {
+       "value": "HC Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 210.83333333333334
+      },
+      {
+       "value": "Standard",
+       "isCurrent": false,
+       "divinePrice": 157.48427672955975
+      },
+      {
+       "value": "Hardcore",
+       "isCurrent": false,
+       "divinePrice": 80
+      },
+      {
+       "value": "Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 187
+      },
+      {
+       "value": "HC Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 53.69
+      },
+      {
+       "value": "Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 414.2990614093543
+      },
+      {
+       "value": "HC Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 312.1428571428571
+      }
+     ]
+    },
+    "globalLeague": ""
+   },
+   "output": {
+    "value": "Forbidden Rites",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 接口联盟 global=forbidden rites",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 487.41760280757535
+      },
+      {
+       "value": "HC Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 251.2556277964206
+      },
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      },
+      {
+       "value": "HC Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 210.83333333333334
+      },
+      {
+       "value": "Standard",
+       "isCurrent": false,
+       "divinePrice": 157.48427672955975
+      },
+      {
+       "value": "Hardcore",
+       "isCurrent": false,
+       "divinePrice": 80
+      },
+      {
+       "value": "Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 187
+      },
+      {
+       "value": "HC Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 53.69
+      },
+      {
+       "value": "Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 414.2990614093543
+      },
+      {
+       "value": "HC Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 312.1428571428571
+      }
+     ]
+    },
+    "globalLeague": "forbidden rites"
+   },
+   "output": {
+    "value": "Forbidden Rites",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 接口联盟 global=Settlers of Kalguur",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 487.41760280757535
+      },
+      {
+       "value": "HC Forbidden Rites",
+       "isCurrent": true,
+       "divinePrice": 251.2556277964206
+      },
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      },
+      {
+       "value": "HC Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 210.83333333333334
+      },
+      {
+       "value": "Standard",
+       "isCurrent": false,
+       "divinePrice": 157.48427672955975
+      },
+      {
+       "value": "Hardcore",
+       "isCurrent": false,
+       "divinePrice": 80
+      },
+      {
+       "value": "Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 187
+      },
+      {
+       "value": "HC Fate of the Vaal",
+       "isCurrent": false,
+       "divinePrice": 53.69
+      },
+      {
+       "value": "Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 414.2990614093543
+      },
+      {
+       "value": "HC Runes of Aldur",
+       "isCurrent": true,
+       "divinePrice": 312.1428571428571
+      }
+     ]
+    },
+    "globalLeague": "Settlers of Kalguur"
+   },
+   "output": {
+    "value": "Forbidden Rites",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 无当前联盟 global=Forbidden Rites",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      }
+     ]
+    },
+    "globalLeague": "Forbidden Rites"
+   },
+   "output": {
+    "value": "Dawn of the Hunt",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 无当前联盟 global=HC Forbidden Rites",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      }
+     ]
+    },
+    "globalLeague": "HC Forbidden Rites"
+   },
+   "output": {
+    "value": "Dawn of the Hunt",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 无当前联盟 global=Runes of Aldur",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      }
+     ]
+    },
+    "globalLeague": "Runes of Aldur"
+   },
+   "output": {
+    "value": "Dawn of the Hunt",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 无当前联盟 global=Standard",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      }
+     ]
+    },
+    "globalLeague": "Standard"
+   },
+   "output": {
+    "value": "Dawn of the Hunt",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 无当前联盟 global=",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      }
+     ]
+    },
+    "globalLeague": ""
+   },
+   "output": {
+    "value": "Dawn of the Hunt",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 无当前联盟 global=forbidden rites",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      }
+     ]
+    },
+    "globalLeague": "forbidden rites"
+   },
+   "output": {
+    "value": "Dawn of the Hunt",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "resolveLeague 无当前联盟 global=Settlers of Kalguur",
+   "input": {
+    "meta": {
+     "leagues": [
+      {
+       "value": "Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 1828.438323106462
+      },
+      {
+       "value": "HC Dawn of the Hunt",
+       "isCurrent": false,
+       "divinePrice": 92
+      },
+      {
+       "value": "Rise of the Abyssal",
+       "isCurrent": false,
+       "divinePrice": 1000
+      }
+     ]
+    },
+    "globalLeague": "Settlers of Kalguur"
+   },
+   "output": {
+    "value": "Dawn of the Hunt",
+    "fellBack": true
+   }
+  },
+  {
+   "name": "relativeTime 0",
+   "input": {
+    "iso": "2026-09-22T12:00:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.justNow"
+   }
+  },
+  {
+   "name": "relativeTime -30s",
+   "input": {
+    "iso": "2026-09-22T11:59:30.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.justNow"
+   }
+  },
+  {
+   "name": "relativeTime -59.999s",
+   "input": {
+    "iso": "2026-09-22T11:59:00.001Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.justNow"
+   }
+  },
+  {
+   "name": "relativeTime -60s",
+   "input": {
+    "iso": "2026-09-22T11:59:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.minutesAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime -61s",
+   "input": {
+    "iso": "2026-09-22T11:58:59.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.minutesAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime -59m59s",
+   "input": {
+    "iso": "2026-09-22T11:00:01.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.minutesAgo",
+    "n": 59
+   }
+  },
+  {
+   "name": "relativeTime -60m",
+   "input": {
+    "iso": "2026-09-22T11:00:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.hoursAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime -61m",
+   "input": {
+    "iso": "2026-09-22T10:59:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.hoursAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime -23h59m",
+   "input": {
+    "iso": "2026-09-21T12:01:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.hoursAgo",
+    "n": 23
+   }
+  },
+  {
+   "name": "relativeTime -24h",
+   "input": {
+    "iso": "2026-09-21T12:00:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.daysAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime -47h59m",
+   "input": {
+    "iso": "2026-09-20T12:01:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.daysAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime -48h",
+   "input": {
+    "iso": "2026-09-20T12:00:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.daysAgo",
+    "n": 2
+   }
+  },
+  {
+   "name": "relativeTime -30d",
+   "input": {
+    "iso": "2026-08-23T12:00:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.daysAgo",
+    "n": 30
+   }
+  },
+  {
+   "name": "relativeTime -400d",
+   "input": {
+    "iso": "2025-08-18T12:00:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.daysAgo",
+    "n": 400
+   }
+  },
+  {
+   "name": "relativeTime +30s 未来",
+   "input": {
+    "iso": "2026-09-22T12:00:30.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.justNow"
+   }
+  },
+  {
+   "name": "relativeTime +2h 未来",
+   "input": {
+    "iso": "2026-09-22T14:00:00.000Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.justNow"
+   }
+  },
+  {
+   "name": "relativeTime 无毫秒",
+   "input": {
+    "iso": "2026-09-22T11:00:00Z",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.hoursAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime 带时区偏移",
+   "input": {
+    "iso": "2026-09-22T19:00:00+08:00",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": "time.hoursAgo",
+    "n": 1
+   }
+  },
+  {
+   "name": "relativeTime 空串",
+   "input": {
+    "iso": "",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": ""
+   }
+  },
+  {
+   "name": "relativeTime 非法串",
+   "input": {
+    "iso": "not-a-date",
+    "nowMs": 1790078400000
+   },
+   "output": {
+    "key": ""
+   }
+  },
+  {
+   "name": "detailKey Mirror of Kalandra",
+   "input": "Mirror of Kalandra",
+   "output": "Mirror of Kalandra"
+  },
+  {
+   "name": "detailKey Hinekora's Lock",
+   "input": "Hinekora's Lock",
+   "output": "Hinekora's Lock"
+  },
+  {
+   "name": "detailKey Fracturing Orb",
+   "input": "Fracturing Orb",
+   "output": "Fracturing Orb"
+  },
+  {
+   "name": "detailKey Perfect Chaos Orb",
+   "input": "Perfect Chaos Orb",
+   "output": "Perfect Chaos Orb"
+  },
+  {
+   "name": "detailKey Perfect Exalted Orb",
+   "input": "Perfect Exalted Orb",
+   "output": "Perfect Exalted Orb"
+  },
+  {
+   "name": "detailKey Divine Orb",
+   "input": "Divine Orb",
+   "output": "Divine Orb"
+  },
+  {
+   "name": "detailKey Orb of Annulment",
+   "input": "Orb of Annulment",
+   "output": "Orb of Annulment"
+  },
+  {
+   "name": "detailKey Perfect Jeweller's Orb",
+   "input": "Perfect Jeweller's Orb",
+   "output": "Perfect Jeweller's Orb"
+  },
+  {
+   "name": "detailKey Greater Chaos Orb",
+   "input": "Greater Chaos Orb",
+   "output": "Greater Chaos Orb"
+  },
+  {
+   "name": "detailKey Perfect Orb of Augmentation",
+   "input": "Perfect Orb of Augmentation",
+   "output": "Perfect Orb of Augmentation"
+  },
+  {
+   "name": "detailKey Cryptic Key",
+   "input": "Cryptic Key",
+   "output": "Cryptic Key"
+  },
+  {
+   "name": "detailKey Chaos Orb",
+   "input": "Chaos Orb",
+   "output": "Chaos Orb"
+  },
+  {
+   "name": "detailKey Perfect Regal Orb",
+   "input": "Perfect Regal Orb",
+   "output": "Perfect Regal Orb"
+  },
+  {
+   "name": "detailKey Perfect Orb of Transmutation",
+   "input": "Perfect Orb of Transmutation",
+   "output": "Perfect Orb of Transmutation"
+  },
+  {
+   "name": "detailKey Gemcutter's Prism",
+   "input": "Gemcutter's Prism",
+   "output": "Gemcutter's Prism"
+  },
+  {
+   "name": "detailKey Transmutation Shard",
+   "input": "Transmutation Shard",
+   "output": "Transmutation Shard"
+  },
+  {
+   "name": "detailKey Orb of Chance",
+   "input": "Orb of Chance",
+   "output": "Orb of Chance"
+  },
+  {
+   "name": "detailKey Artificer's Shard",
+   "input": "Artificer's Shard",
+   "output": "Artificer's Shard"
+  },
+  {
+   "name": "detailKey Arcanist's Etcher",
+   "input": "Arcanist's Etcher",
+   "output": "Arcanist's Etcher"
+  },
+  {
+   "name": "detailKey Vaal Orb",
+   "input": "Vaal Orb",
+   "output": "Vaal Orb"
+  },
+  {
+   "name": "detailKey Greater Jeweller's Orb",
+   "input": "Greater Jeweller's Orb",
+   "output": "Greater Jeweller's Orb"
+  },
+  {
+   "name": "detailKey Armourer's Scrap",
+   "input": "Armourer's Scrap",
+   "output": "Armourer's Scrap"
+  },
+  {
+   "name": "detailKey Greater Exalted Orb",
+   "input": "Greater Exalted Orb",
+   "output": "Greater Exalted Orb"
+  },
+  {
+   "name": "detailKey Greater Regal Orb",
+   "input": "Greater Regal Orb",
+   "output": "Greater Regal Orb"
+  },
+  {
+   "name": "detailKey Greater Orb of Augmentation",
+   "input": "Greater Orb of Augmentation",
+   "output": "Greater Orb of Augmentation"
+  },
+  {
+   "name": "detailKey Glassblower's Bauble",
+   "input": "Glassblower's Bauble",
+   "output": "Glassblower's Bauble"
+  },
+  {
+   "name": "detailKey Orb of Alchemy",
+   "input": "Orb of Alchemy",
+   "output": "Orb of Alchemy"
+  },
+  {
+   "name": "detailKey Chance Shard",
+   "input": "Chance Shard",
+   "output": "Chance Shard"
+  },
+  {
+   "name": "detailKey Blacksmith's Whetstone",
+   "input": "Blacksmith's Whetstone",
+   "output": "Blacksmith's Whetstone"
+  },
+  {
+   "name": "detailKey Orb of Augmentation",
+   "input": "Orb of Augmentation",
+   "output": "Orb of Augmentation"
+  },
+  {
+   "name": "detailKey Artificer's Orb",
+   "input": "Artificer's Orb",
+   "output": "Artificer's Orb"
+  },
+  {
+   "name": "detailKey Regal Orb",
+   "input": "Regal Orb",
+   "output": "Regal Orb"
+  },
+  {
+   "name": "detailKey Orb of Transmutation",
+   "input": "Orb of Transmutation",
+   "output": "Orb of Transmutation"
+  },
+  {
+   "name": "detailKey Exalted Orb",
+   "input": "Exalted Orb",
+   "output": "Exalted Orb"
+  },
+  {
+   "name": "detailKey Greater Orb of Transmutation",
+   "input": "Greater Orb of Transmutation",
+   "output": "Greater Orb of Transmutation"
+  },
+  {
+   "name": "detailKey Regal Shard",
+   "input": "Regal Shard",
+   "output": "Regal Shard"
+  },
+  {
+   "name": "detailKey Lesser Jeweller's Orb",
+   "input": "Lesser Jeweller's Orb",
+   "output": "Lesser Jeweller's Orb"
+  },
+  {
+   "name": "detailKey Scroll of Wisdom",
+   "input": "Scroll of Wisdom",
+   "output": "Scroll of Wisdom"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 20)",
+   "input": "Uncut Spirit Gem (Level 20)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 20)",
+   "input": "Uncut Skill Gem (Level 20)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 9)",
+   "input": "Uncut Spirit Gem (Level 9)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 8)",
+   "input": "Uncut Spirit Gem (Level 8)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 1)",
+   "input": "Uncut Skill Gem (Level 1)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 14)",
+   "input": "Uncut Spirit Gem (Level 14)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 15)",
+   "input": "Uncut Spirit Gem (Level 15)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 16)",
+   "input": "Uncut Spirit Gem (Level 16)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 7)",
+   "input": "Uncut Skill Gem (Level 7)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 4)",
+   "input": "Uncut Spirit Gem (Level 4)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 19)",
+   "input": "Uncut Spirit Gem (Level 19)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 7)",
+   "input": "Uncut Spirit Gem (Level 7)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 8)",
+   "input": "Uncut Skill Gem (Level 8)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 6)",
+   "input": "Uncut Spirit Gem (Level 6)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 10)",
+   "input": "Uncut Skill Gem (Level 10)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 5)",
+   "input": "Uncut Skill Gem (Level 5)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 18)",
+   "input": "Uncut Spirit Gem (Level 18)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 17)",
+   "input": "Uncut Spirit Gem (Level 17)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 5)",
+   "input": "Uncut Spirit Gem (Level 5)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 13)",
+   "input": "Uncut Spirit Gem (Level 13)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 9)",
+   "input": "Uncut Skill Gem (Level 9)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 10)",
+   "input": "Uncut Spirit Gem (Level 10)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 4)",
+   "input": "Uncut Skill Gem (Level 4)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 12)",
+   "input": "Uncut Skill Gem (Level 12)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 11)",
+   "input": "Uncut Spirit Gem (Level 11)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 11)",
+   "input": "Uncut Skill Gem (Level 11)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Support Gem (Level 3)",
+   "input": "Uncut Support Gem (Level 3)",
+   "output": "Uncut Support Gem"
+  },
+  {
+   "name": "detailKey Uncut Spirit Gem (Level 12)",
+   "input": "Uncut Spirit Gem (Level 12)",
+   "output": "Uncut Spirit Gem"
+  },
+  {
+   "name": "detailKey Uncut Support Gem (Level 4)",
+   "input": "Uncut Support Gem (Level 4)",
+   "output": "Uncut Support Gem"
+  },
+  {
+   "name": "detailKey Uncut Support Gem (Level 2)",
+   "input": "Uncut Support Gem (Level 2)",
+   "output": "Uncut Support Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 19)",
+   "input": "Uncut Skill Gem (Level 19)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 13)",
+   "input": "Uncut Skill Gem (Level 13)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 3)",
+   "input": "Uncut Skill Gem (Level 3)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 16)",
+   "input": "Uncut Skill Gem (Level 16)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 14)",
+   "input": "Uncut Skill Gem (Level 14)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 2)",
+   "input": "Uncut Skill Gem (Level 2)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 6)",
+   "input": "Uncut Skill Gem (Level 6)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 15)",
+   "input": "Uncut Skill Gem (Level 15)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Support Gem (Level 1)",
+   "input": "Uncut Support Gem (Level 1)",
+   "output": "Uncut Support Gem"
+  },
+  {
+   "name": "detailKey Uncut Support Gem (Level 5)",
+   "input": "Uncut Support Gem (Level 5)",
+   "output": "Uncut Support Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 18)",
+   "input": "Uncut Skill Gem (Level 18)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 17)",
+   "input": "Uncut Skill Gem (Level 17)",
+   "output": "Uncut Skill Gem"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 20) extra",
+   "input": "Uncut Skill Gem (Level 20) extra",
+   "output": "Uncut Skill Gem (Level 20) extra"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem(Level 3)",
+   "input": "Uncut Skill Gem(Level 3)",
+   "output": "Uncut Skill Gem(Level 3)"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level )",
+   "input": "Uncut Skill Gem (Level )",
+   "output": "Uncut Skill Gem (Level )"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 3)(Level 4)",
+   "input": "Uncut Skill Gem (Level 3)(Level 4)",
+   "output": "Uncut Skill Gem (Level 3)(Level 4)"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level 3) (Level 4)",
+   "input": "Uncut Skill Gem (Level 3) (Level 4)",
+   "output": "Uncut Skill Gem (Level 3)"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (level 3)",
+   "input": "Uncut Skill Gem (level 3)",
+   "output": "Uncut Skill Gem (level 3)"
+  },
+  {
+   "name": "detailKey Uncut Skill Gem (Level ３)",
+   "input": "Uncut Skill Gem (Level ３)",
+   "output": "Uncut Skill Gem (Level ３)"
+  },
+  {
+   "name": "detailKey  (Level 1)",
+   "input": " (Level 1)",
+   "output": ""
+  },
+  {
+   "name": "detailKey ",
+   "input": "",
+   "output": ""
+  }
+ ]
+}
