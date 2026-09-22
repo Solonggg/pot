@@ -1,5 +1,4 @@
-// 原型：词缀库。基底 chip 面板（可折叠）→ 前缀/后缀 → 独立词缀块（展开看各阶）。
-// 两种布局供评审对比：segment = 分段切换单列；sections = 前缀、后缀两段连续滚动。
+// 原型：词缀库。基底行（点开切换基底面板）→ 前缀、后缀两段连续滚动（段头吸顶）→ 独立词缀块，点开看各阶。
 // author: wangjie
 import SwiftUI
 
@@ -8,8 +7,7 @@ struct ModsScreen: View {
     @State private var classes: [CraftClass] = []
     @State private var selected: CraftVariant?
     @State private var mods: [CraftMod] = []
-    @State private var gen = "prefix"
-    @State private var panelOpen = true
+    @State private var panelOpen = false
     @State private var expanded: Set<String> = []
     @State private var search = ""
 
@@ -36,92 +34,69 @@ struct ModsScreen: View {
     }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section { panel } .listRowBackground(Palette.surface)
-                if store.modsLayout == "sections" {
-                    genSection("prefix")
-                    genSection("suffix")
-                } else {
-                    Section {
-                        ForEach(blocks(gen)) { blockRow($0) }
-                    } header: {
-                        Picker("", selection: $gen) {
-                            Text("\(store.t("mods.prefix")) \(genCount("prefix"))").tag("prefix")
-                            Text("\(store.t("mods.suffix")) \(genCount("suffix"))").tag("suffix")
-                        }
-                        .pickerStyle(.segmented)
-                        .padding(.vertical, 6)
-                    }
-                }
-                Section {
-                    Text(store.t("mods.affixCount", ["n": "\(filtered.count)"]))
-                        .font(.system(size: 12)).foregroundStyle(Palette.faint).listRowBackground(Palette.bg)
-                }
+        VStack(spacing: 0) {
+            NavBar(title: store.t("view.mods.title")) {
+                NavIconButton(systemName: "line.3.horizontal.decrease", label: "筛选物品等级")
             }
-            .potListStyle()
-            .navigationTitle(store.t("view.mods.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $search, prompt: store.t("mods.searchPlaceholder"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Menu {
-                        Picker("布局", selection: Binding(get: { store.modsLayout }, set: { store.modsLayout = $0 })) {
-                            Text("A 前缀/后缀分段切换").tag("segment")
-                            Text("B 前缀、后缀连续滚动").tag("sections")
-                        }
-                    } label: { Label("布局", systemImage: "rectangle.split.2x1") }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { } label: { Image(systemName: "line.3.horizontal.decrease.circle") }
-                }
-            }
+            SearchBar(text: $search, prompt: store.t("mods.searchPlaceholder"))
+            baseBar
+            if panelOpen { panel } else { list }
         }
+        .background(Palette.bg)
         .task { load() }
+        .onChange(of: search) { _, q in if !q.isEmpty { panelOpen = false } }
     }
 
-    private func genSection(_ g: String) -> some View {
-        Section {
-            ForEach(blocks(g)) { blockRow($0) }
-        } header: {
-            Text("\(store.t(g == "prefix" ? "mods.prefix" : "mods.suffix")) \(genCount(g))")
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(g == "prefix" ? Palette.magic : Palette.gold)
-                .textCase(nil)
-        }
-    }
+    // MARK: 基底行与面板
 
-    // MARK: 基底面板
-
-    @ViewBuilder
-    private var panel: some View {
-        Button { withAnimation { panelOpen.toggle() } } label: {
-            HStack {
-                Text(selectedLabel).font(AppFonts.title(18)).foregroundStyle(Palette.goldBright)
-                Text("\(filtered.count)").font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.faint)
+    private var baseBar: some View {
+        Button { withAnimation(.easeOut(duration: 0.2)) { panelOpen.toggle() } } label: {
+            HStack(spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(selectedLabel).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
+                    Text("· \(genCount("prefix") + genCount("suffix")) 条").font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.muted)
+                }
                 Spacer()
-                Image(systemName: panelOpen ? "chevron.up" : "chevron.down").foregroundStyle(Palette.gold)
+                Image(systemName: panelOpen ? "chevron.up" : "chevron.down")
+                    .font(.system(size: 14, weight: .light))
+                    .foregroundStyle(Palette.muted)
+                    .frame(width: 40, height: 44)
             }
+            .padding(.leading, 16)
+            .padding(.trailing, 4)
+            .frame(height: 44)
+            .background(Palette.bgDeep)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        if panelOpen {
-            ForEach(groups, id: \.group) { g in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(store.t("craftGroup.\(g.group)"))
-                        .font(.system(size: 12)).foregroundStyle(Palette.muted)
-                        .frame(width: 58, alignment: .trailing)
-                    FlowLayout(spacing: 6) {
-                        ForEach(g.classes) { c in
-                            ForEach(CraftLogic.variants(c.code)) { v in
-                                ChipButton(title: chipLabel(c, v, single: g.classes.count == 1), selected: selected == v) {
-                                    select(v)
+        .accessibilityLabel(panelOpen ? "收起基底面板" : "展开基底面板")
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    private var panel: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(groups, id: \.group) { g in
+                    HStack(alignment: .top, spacing: 12) {
+                        Text(store.t("craftGroup.\(g.group)"))
+                            .font(.system(size: 12))
+                            .foregroundStyle(Palette.muted)
+                            .lineLimit(1)
+                            .frame(width: 52, height: 24, alignment: .trailing)
+                        FlowLayout(spacing: 8) {
+                            ForEach(g.classes) { c in
+                                ForEach(CraftLogic.variants(c.code)) { v in
+                                    Chip(title: chipLabel(c, v, single: g.classes.count == 1), selected: selected == v) { select(v) }
                                 }
                             }
                         }
                     }
+                    .padding(.vertical, 4)
                 }
-                .padding(.vertical, 1)
             }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
         }
     }
 
@@ -137,7 +112,39 @@ struct ModsScreen: View {
         return single ? short : "\(c.label(store.lang))·\(short)"
     }
 
-    // MARK: 词缀块
+    // MARK: 前缀/后缀列表
+
+    private var list: some View {
+        ScrollView {
+            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                ForEach(["prefix", "suffix"], id: \.self) { g in
+                    Section {
+                        ForEach(blocks(g)) { blockRow($0) }
+                    } header: {
+                        genHeader(g)
+                    }
+                }
+                FootNote(lines: [store.t("mods.affixCount", ["n": "\(filtered.count)"])])
+            }
+        }
+        .scrollDismissesKeyboard(.immediately)
+    }
+
+    /// 段头 32：3×12 色条 + 13/600 名称 + 计数；前缀蓝、后缀金。
+    private func genHeader(_ g: String) -> some View {
+        let color = g == "prefix" ? Palette.magic : Palette.gold
+        return HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 3, height: 12)
+            Text(store.t(g == "prefix" ? "mods.prefix" : "mods.suffix")).font(.system(size: 13, weight: .semibold))
+            Text("\(genCount(g))").font(.system(size: 13).monospacedDigit())
+            Spacer()
+        }
+        .foregroundStyle(color)
+        .padding(.horizontal, 16)
+        .frame(height: 32)
+        .background(Palette.bg)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
 
     @ViewBuilder
     private func blockRow(_ b: ModBlock) -> some View {
@@ -145,37 +152,52 @@ struct ModsScreen: View {
         Button {
             if expanded.contains(b.id) { expanded.remove(b.id) } else { expanded.insert(b.id) }
         } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: open ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.top, 3)
-                    Text(CraftLogic.template(b.mods[0].text(store.lang)))
-                        .font(.system(size: 15)).foregroundStyle(Palette.fg)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("\(store.t("mods.tierCount", ["n": "\(b.mods.count)"])) · i\(b.mods.first!.ilvl)~i\(b.mods.last!.ilvl)")
-                        .font(.system(size: 11).monospacedDigit()).foregroundStyle(Palette.muted)
-                }
-                if open {
-                    VStack(alignment: .leading, spacing: 5) {
-                        ForEach(b.mods, id: \.self) { m in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("T\(m.tier)").foregroundStyle(Palette.goldBright).frame(width: 26, alignment: .leading)
-                                Text("i\(m.ilvl)").foregroundStyle(Palette.muted).frame(width: 34, alignment: .leading)
-                                Text("\(m.weight)").foregroundStyle(Palette.faint).frame(width: 40, alignment: .leading)
-                                Text(m.text(store.lang)).foregroundStyle(Palette.fg2)
-                                    .font(.system(size: 13))
-                            }
-                            .font(.system(size: 12).monospacedDigit())
-                        }
-                    }
-                    .padding(.leading, 17)
-                }
+            HStack(spacing: 8) {
+                Image(systemName: open ? "chevron.down" : "chevron.right")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                    .frame(width: 16)
+                Text(CraftLogic.template(b.mods[0].text(store.lang)))
+                    .font(.system(size: 14))
+                    .foregroundStyle(Palette.fg)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text("\(store.t("mods.tierCount", ["n": "\(b.mods.count)"])) · i\(b.mods.first!.ilvl)~i\(b.mods.last!.ilvl)")
+                    .font(.system(size: 12).monospacedDigit())
+                    .foregroundStyle(Palette.muted)
             }
-            .padding(.vertical, 3)
+            .padding(.horizontal, 16)
+            .frame(height: 44)
         }
-        .buttonStyle(.plain)
-        .listRowBackground(Palette.bg)
-        .listRowSeparatorTint(Palette.borderSoft)
+        .buttonStyle(RowPressStyle())
+        if open {
+            VStack(spacing: 0) {
+                ForEach(b.mods, id: \.self) { tierRow($0) }
+            }
+            .padding(.vertical, 4)
+            .background(Palette.surface)
+            .overlay(alignment: .top) { Hairline() }
+        }
+        Hairline(indent: open ? 0 : 40)
+    }
+
+    /// T 阶行 28：T 金亮 600 · i 次文字 · 权重 11 灰右对齐 · 文本 13。
+    private func tierRow(_ m: CraftMod) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("T\(m.tier)").fontWeight(.semibold).foregroundStyle(Palette.goldBright).frame(width: 24, alignment: .leading)
+            Text("i\(m.ilvl)").foregroundStyle(Palette.fg2).frame(width: 28, alignment: .leading)
+            Text("\(m.weight)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Palette.muted).frame(width: 36, alignment: .trailing)
+            Text(m.text(store.lang))
+                .font(.system(size: 13))
+                .foregroundStyle(Palette.fg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 4)
+        }
+        .font(.system(size: 12).monospacedDigit())
+        .padding(.leading, 40)
+        .padding(.trailing, 16)
+        .padding(.vertical, 5)
+        .frame(minHeight: 28)
     }
 
     private func select(_ v: CraftVariant) {
@@ -183,7 +205,7 @@ struct ModsScreen: View {
         mods = store.craftMods(v.code)
         expanded = []
         search = ""
-        withAnimation { panelOpen = false }
+        withAnimation(.easeOut(duration: 0.2)) { panelOpen = false }
     }
 
     private func load() {
@@ -198,8 +220,7 @@ struct ModsScreen: View {
         }
         selected = first
         mods = store.craftMods(first.code)
-        panelOpen = args.object(forKey: "proto.panel") == nil ? true : args.bool(forKey: "proto.panel")
-        if args.string(forKey: "proto.gen") == "suffix" { gen = "suffix" }
+        panelOpen = args.bool(forKey: "proto.panel")
         let n = args.integer(forKey: "proto.expand")
         if n > 0 { expanded = Set((blocks("prefix").prefix(n) + blocks("suffix").prefix(n)).map(\.id)) }
     }

@@ -30,19 +30,19 @@
 - next: 随 T5 评审一起调整
 
 ## T5 高保真设计稿（Claude 设计画布）
-- status: doing
+- status: done
 - depends: T4
-- evidence: 同一画布版本 4：物价、物价详情、词缀面板/列表、物品、物品详情、设置 7 张手机稿 + 物价四种状态
-- next: 等用户在画布上评论，逐条改稿；原要求：四屏 + 物价/物品详情 + 加载/空/出错/断网状态，用户在画布上评论迭代到定稿
+- evidence: https://claude.ai/artifact/1v3mM3cHJEiLNp43yEiy9P（版本 4，7 张手机稿 + 物价四种状态）；用户定稿见 D11
+- next: 无
 
 ## T6 按定稿精修 SwiftUI 原型
-- status: todo
+- status: done
 - depends: T5
-- evidence:
-- next: 按规范改 Theme 与各屏，模拟器逐屏对照设计稿
+- evidence: scratchpad/ios-prototype 真机与模拟器编译通过；模拟器逐屏截图 evidence/T6-prices.png、T6-price-detail.png、T6-mods-list.png、T6-mods-panel.png、T6-items.png、T6-item-detail.png、T6-settings.png、T6-state-loading.png、T6-state-error.png、T6-state-offline.png
+- next: 无
 
 ## T7 真机复核与评审通过
-- status: todo
+- status: doing
 - depends: T6
 - evidence:
-- next: 装到用户手机，用户明确回复「评审通过」后才进入 M2
+- next: 手机无线上线后自动安装（当前 Mac 发现不了手机）；装到用户手机，用户明确回复「评审通过」后才进入 M2

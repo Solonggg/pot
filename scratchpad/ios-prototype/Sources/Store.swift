@@ -49,7 +49,11 @@ struct TooltipCard: Identifiable, Hashable {
     let remoteIcon: String?
     let style: HeaderStyle
     let tooltip: Tooltip?
-    let priceLine: String?
+}
+
+struct SheetItem: Identifiable {
+    let id = UUID()
+    let view: AnyView
 }
 
 // MARK: - 只读数据库
@@ -247,7 +251,7 @@ enum PriceLogic {
         return lang == .en ? l.2 : lang == .tw ? l.1 : l.0
     }
 
-    private static func trim(_ n: Double) -> String {
+    static func trim(_ n: Double) -> String {
         if n >= 100 {
             let f = NumberFormatter()
             f.locale = Locale(identifier: "en_US")
@@ -299,9 +303,12 @@ final class AppStore {
     var league = "Forbidden Rites"
     var divinePrice: Double = 0
     var leagues: [(value: String, current: Bool)] = []
-    /// 评审用：两处二选一的布局，页面右上角菜单或设置页可切换。
-    var modsLayout = UserDefaults.standard.string(forKey: "proto.modsLayout") ?? "sections"
-    var itemsLayout = UserDefaults.standard.string(forKey: "proto.itemsLayout") ?? "list"
+    /// 物价页状态演示（normal / loading / error / offline），评审时在设置页切换。
+    var priceDemo = UserDefaults.standard.string(forKey: "proto.priceDemo") ?? "normal"
+    /// 当前底部弹层（盖在标签栏之上）。
+    var sheet: SheetItem?
+
+    func present<V: View>(@ViewBuilder _ content: () -> V) { sheet = SheetItem(view: AnyView(content())) }
 
     private var strings: [String: [String: String]] = [:]
     private var alias: [String: (cn: String?, tw: String?)] = [:]

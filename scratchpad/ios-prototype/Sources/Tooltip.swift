@@ -1,4 +1,4 @@
-// 游戏内 tooltip 卡：三段切片头框 + 逐行着色正文（对照桌面 poe-tooltip.css）。
+// 游戏内 tooltip 卡：三段切片头框 + 逐行着色正文（对照桌面 poe-tooltip.css；尺寸按设计规范：名 18、行 13、行距 1.35）。
 // author: wangjie
 import SwiftUI
 
@@ -29,38 +29,43 @@ struct TooltipView: View {
         case .normal: return PoeColor.normal
         }
     }
+    private var lines: [Line] { card.tooltip?.lines ?? [] }
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            VStack(spacing: 5) {
-                ForEach(Array((card.tooltip?.lines ?? []).enumerated()), id: \.offset) { _, line in
-                    lineView(line)
+            if !lines.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                        lineView(line)
+                    }
                 }
+                .padding(8)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
         }
         .frame(maxWidth: .infinity)
         .background(Color.black.opacity(0.95))
-        .overlay(Rectangle().stroke(Color(hex: 0x3a3a3a), lineWidth: 1))
+        .overlay(Rectangle().strokeBorder(Color(hex: 0x3a3a3a), lineWidth: 1))
+        .shadow(color: .black.opacity(0.6), radius: 12, y: 6)
     }
 
+    /// 头框：通货/单行 34 高（端 29），传奇双行 57 高（端 46）。
     private var header: some View {
         let end: CGFloat = double ? 46 : 29
-        let height: CGFloat = double ? end * 88 / 71 : end * 55 / 47
+        let height: CGFloat = double ? 57 : 34
         return ZStack {
             HStack(spacing: 0) {
                 slice("\(headBase)_left").frame(width: end, height: height)
                 slice("\(headBase)_middle", tile: true).frame(height: height)
                 slice("\(headBase)_right").frame(width: end, height: height)
             }
-            VStack(spacing: 1) {
-                Text(card.name).font(AppFonts.smallCaps(double ? 19 : 18)).foregroundStyle(nameColor)
+            VStack(spacing: 0) {
+                Text(card.name).font(AppFonts.smallCaps(18))
                 if let base = card.base, double {
-                    Text(base).font(AppFonts.smallCaps(17)).foregroundStyle(nameColor)
+                    Text(base).font(AppFonts.smallCaps(13))
                 }
             }
+            .foregroundStyle(nameColor)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .padding(.horizontal, end)
@@ -84,19 +89,15 @@ struct TooltipView: View {
     @ViewBuilder
     private func lineView(_ line: Line) -> some View {
         if line.k == "sep" {
-            slice(sepName).frame(height: 8).padding(.vertical, 2)
+            slice(sepName).scaledToFit().frame(height: 8).padding(.vertical, 1)
         } else {
             styled(line)
-                .font(font(for: line.k))
+                .font(AppFonts.smallCaps(13))
+                .italic(["flavour", "desc", "hint"].contains(line.k))
+                .lineSpacing(4)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-        }
-    }
-
-    private func font(for kind: String) -> Font {
-        switch kind {
-        case "flavour", "desc", "hint": return AppFonts.body(15).italic()
-        default: return AppFonts.smallCaps(16)
+                .padding(.vertical, 2)
         }
     }
 
@@ -135,43 +136,5 @@ struct TooltipView: View {
             text.append(part)
         }
         return Text(text)
-    }
-}
-
-/// 详情 sheet：tooltip 卡 + 可选价格行。
-struct DetailSheet: View {
-    let card: TooltipCard
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 14) {
-                if card.tooltip == nil || card.tooltip?.lines.isEmpty == true {
-                    if let icon = card.icon { BundleImage(path: icon, size: 72) }
-                    else if let remote = card.remoteIcon { RemoteIcon(url: remote, size: 72) }
-                }
-                TooltipView(card: card)
-                if let price = card.priceLine {
-                    Text(price).font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.goldBright)
-                }
-            }
-            .padding(16)
-        }
-        .background(Palette.surface)
-        .presentationDetents([.medium, .large])
-        .presentationBackground(Palette.surface)
-    }
-}
-
-/// 远程图标（poe2scout 返回的 web.poecdn.com 地址）。
-struct RemoteIcon: View {
-    let url: String
-    var size: CGFloat = 28
-
-    var body: some View {
-        AsyncImage(url: URL(string: url)) { phase in
-            if let image = phase.image { image.resizable().scaledToFit() }
-            else { RoundedRectangle(cornerRadius: 3).fill(Palette.surface2) }
-        }
-        .frame(width: size, height: size)
     }
 }

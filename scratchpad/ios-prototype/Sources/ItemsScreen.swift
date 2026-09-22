@@ -1,5 +1,4 @@
-// 原型：物品。横滚大组分段 → 子分类 chip（含传奇四分组）→ 分节列表；点行弹 tooltip。
-// 两种布局供评审对比：list = 单列；grid = 两列网格。
+// 原型：物品。大组一级标签 → 子分类 chip（带计数）→ 分区标题 + 48 高单列列表；点行弹 tooltip 详情弹层。
 // author: wangjie
 import SwiftUI
 
@@ -10,7 +9,6 @@ struct ItemsScreen: View {
     @State private var group = "weapon"
     @State private var cls = "all"
     @State private var search = ""
-    @State private var detail: TooltipCard?
 
     private var groupOrder: [String] { ItemGroups.order + ["unique"] }
 
@@ -42,130 +40,103 @@ struct ItemsScreen: View {
     }
 
     private func count(_ c: String) -> Int { pool.filter { $0.cls == c }.count }
+    private var groupCount: Int { classesOf(group).reduce(0) { $0 + count($1) } }
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    EmptyView()
-                } header: { filters }
-                ForEach(sections, id: \.cls) { s in
-                    Section {
-                        if store.itemsLayout == "grid" {
-                            grid(s.items)
-                        } else {
+        let shown = sections
+        VStack(spacing: 0) {
+            NavBar(title: store.t("view.items.title")) {
+                Text("\(shown.reduce(0) { $0 + $1.items.count }) / \(bases.count + uniques.count)")
+                    .font(.system(size: 12).monospacedDigit())
+                    .foregroundStyle(Palette.muted)
+                    .padding(.trailing, 16)
+            }
+            SearchBar(text: $search, prompt: store.t("items.searchPlaceholder"))
+            UnderlineTabs(items: groupOrder.map { ($0, store.t("items.group.\($0)")) },
+                          selected: search.isEmpty ? group : nil) { g in
+                group = g
+                cls = "all"
+                search = ""
+            }
+            ChipRow {
+                Chip(title: store.t("items.all"), count: groupCount, selected: cls == "all" && search.isEmpty) { cls = "all"; search = "" }
+                ForEach(classesOf(group).filter { count($0) > 0 }, id: \.self) { c in
+                    Chip(title: store.t("items.cls.\(c)"), count: count(c), selected: cls == c && search.isEmpty) { cls = c; search = "" }
+                }
+            }
+            if shown.isEmpty {
+                VStack(spacing: 0) {
+                    EmptyState(systemName: "magnifyingglass", title: store.t("items.empty"), detail: "换个关键词，或试试英文名")
+                    Spacer(minLength: 0)
+                }
+                .frame(maxHeight: .infinity)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 0) {
+                        ForEach(shown, id: \.cls) { s in
+                            if cls == "all" || !search.isEmpty {
+                                sectionTitle(s.cls, s.items.count)
+                            }
                             ForEach(s.items) { item in
-                                Button { detail = card(item) } label: { row(item) }
-                                    .listRowBackground(Palette.bg)
-                                    .listRowSeparatorTint(Palette.borderSoft)
+                                Button { showDetail(item) } label: { row(item) }
+                                    .buttonStyle(RowPressStyle())
+                                Hairline(indent: 64)
                             }
-                        }
-                    } header: {
-                        if cls == "all" || !search.isEmpty {
-                            HStack(spacing: 6) {
-                                Text(store.t("items.cls.\(s.cls)")).foregroundStyle(Palette.gold)
-                                Text("\(s.items.count)").foregroundStyle(Palette.faint)
-                            }
-                            .font(.system(size: 14, weight: .semibold)).textCase(nil)
                         }
                     }
+                    .padding(.bottom, 16)
                 }
-                if sections.isEmpty {
-                    Text(store.t("items.empty")).foregroundStyle(Palette.muted).listRowBackground(Palette.bg)
-                }
+                .scrollDismissesKeyboard(.immediately)
             }
-            .potListStyle()
-            .navigationTitle(store.t("view.items.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $search, prompt: store.t("items.searchPlaceholder"))
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Menu {
-                        Picker("布局", selection: Binding(get: { store.itemsLayout }, set: { store.itemsLayout = $0 })) {
-                            Text("A 单列列表").tag("list")
-                            Text("B 两列网格").tag("grid")
-                        }
-                    } label: { Label("布局", systemImage: "square.grid.2x2") }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Text(store.t("items.stats", ["shown": "\(sections.reduce(0) { $0 + $1.items.count })", "total": "\(bases.count + uniques.count)"]))
-                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted)
-                }
-            }
-            .sheet(item: $detail) { DetailSheet(card: $0) }
         }
+        .background(Palette.bg)
         .task { load() }
     }
 
-    private var filters: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(groupOrder, id: \.self) { g in
-                        SegmentButton(title: store.t("items.group.\(g)"), selected: group == g && search.isEmpty) {
-                            group = g; cls = "all"; search = ""
-                        }
-                    }
-                }
-            }
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ChipButton(title: store.t("items.all"), selected: cls == "all" && search.isEmpty) { cls = "all"; search = "" }
-                    ForEach(classesOf(group).filter { count($0) > 0 }, id: \.self) { c in
-                        ChipButton(title: store.t("items.cls.\(c)"), count: count(c), selected: cls == c && search.isEmpty) { cls = c; search = "" }
-                    }
-                }
-            }
+    /// 分区标题 28：名称金 500 + 计数灰。
+    private func sectionTitle(_ c: String, _ n: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(store.t("items.cls.\(c)")).fontWeight(.medium).foregroundStyle(Palette.gold)
+            Text("\(n)").monospacedDigit().foregroundStyle(Palette.muted)
+            Spacer()
         }
-        .padding(.vertical, 6)
-        .textCase(nil)
+        .font(.system(size: 12))
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+        .frame(height: 28, alignment: .bottom)
     }
 
+    /// 物品行 48：36 衬底内图 32 · 名称 15 · 箭头。
     private func row(_ item: ItemEntry) -> some View {
         HStack(spacing: 12) {
             BundleImage(path: item.icon, size: 32)
-                .padding(3)
+                .frame(width: 36, height: 36)
                 .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 4))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.name(store.lang)).font(.system(size: 15)).foregroundStyle(item.isUnique ? Palette.unique : Palette.fg)
-                if item.isUnique, let base = item.base[store.lang] ?? item.base[.en] {
-                    Text(base).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                }
-            }
-            Spacer()
-            Image(systemName: "chevron.right").font(.system(size: 12)).foregroundStyle(Palette.faint)
+            Text(item.name(store.lang))
+                .font(.system(size: 15))
+                .foregroundStyle(item.isUnique ? Palette.unique : Palette.fg)
+                .lineLimit(1)
+            Spacer(minLength: 8)
+            Image(systemName: "chevron.right").font(.system(size: 12, weight: .light)).foregroundStyle(Palette.faint)
         }
-        .padding(.vertical, 1)
+        .padding(.horizontal, 16)
+        .frame(height: 48)
     }
 
-    private func grid(_ items: [ItemEntry]) -> some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-            ForEach(items) { item in
-                Button { detail = card(item) } label: {
-                    HStack(spacing: 8) {
-                        BundleImage(path: item.icon, size: 30)
-                        Text(item.name(store.lang)).font(.system(size: 13))
-                            .foregroundStyle(item.isUnique ? Palette.unique : Palette.fg)
-                            .lineLimit(2).multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(8)
-                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                    .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).stroke(Palette.borderSoft))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .listRowBackground(Palette.bg)
-        .listRowSeparator(.hidden)
-    }
-
-    private func card(_ item: ItemEntry) -> TooltipCard {
+    private func showDetail(_ item: ItemEntry) {
         let style: HeaderStyle = item.isUnique ? .unique : (ItemGroups.classes["currency"]!.contains(item.cls) ? .currency : .normal)
-        return TooltipCard(name: item.name(store.lang), base: item.isUnique ? (item.base[store.lang] ?? item.base[.en]) : nil,
-                           icon: item.icon, remoteIcon: nil, style: style,
-                           tooltip: item.tooltip(store.lang), priceLine: nil)
+        let card = TooltipCard(name: item.name(store.lang), base: item.isUnique ? (item.base[store.lang] ?? item.base[.en]) : nil,
+                               icon: item.icon, remoteIcon: nil, style: style, tooltip: item.tooltip(store.lang))
+        var foot = store.t("items.cls.\(item.cls)")
+        if item.reqLevel > 0 { foot += " · 需求等级 \(item.reqLevel)" }
+        store.present {
+            VStack(spacing: 12) {
+                if card.tooltip?.lines.isEmpty ?? true { BundleImage(path: item.icon, size: 64) }
+                TooltipView(card: card)
+                Text(foot).font(.system(size: 12)).foregroundStyle(Palette.muted)
+            }
+        }
     }
 
     private func load() {
@@ -174,6 +145,6 @@ struct ItemsScreen: View {
         let args = UserDefaults.standard
         if let g = args.string(forKey: "proto.itemsGroup") { group = g }
         if let c = args.string(forKey: "proto.itemsCls") { cls = c }
-        if args.bool(forKey: "proto.detail"), let first = sections.first?.items.first { detail = card(first) }
+        if args.bool(forKey: "proto.detail"), args.string(forKey: "proto.tab") == "items", let first = sections.first?.items.first { showDetail(first) }
     }
 }

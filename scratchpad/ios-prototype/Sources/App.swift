@@ -1,4 +1,4 @@
-// M1 界面原型入口：底部四标签。启动参数 -proto.tab 等用于截图时直达指定页面状态。
+// M1 界面原型入口：自绘底部标签栏 + 四个页面常驻（切换保留滚动位置）+ 全局底部弹层。启动参数 -proto.tab 等用于直达指定页面状态。
 // author: wangjie
 import SwiftUI
 
@@ -7,31 +7,48 @@ struct PotProtoApp: App {
     @State private var store = AppStore()
     @State private var tab = UserDefaults.standard.string(forKey: "proto.tab") ?? "prices"
 
-    init() {
-        AppFonts.register()
-        let nav = UINavigationBarAppearance()
-        nav.configureWithOpaqueBackground()
-        nav.backgroundColor = UIColor(Palette.bgDeep)
-        nav.shadowColor = UIColor(Palette.border)
-        nav.titleTextAttributes = [.foregroundColor: UIColor(Palette.fg), .font: UIFont(name: "Fontin-Bold", size: 18) ?? .boldSystemFont(ofSize: 18)]
-        nav.largeTitleTextAttributes = [.foregroundColor: UIColor(Palette.fg), .font: UIFont(name: "Fontin-Bold", size: 32) ?? .boldSystemFont(ofSize: 32)]
-        UINavigationBar.appearance().standardAppearance = nav
-        UINavigationBar.appearance().scrollEdgeAppearance = nav
-        UINavigationBar.appearance().compactAppearance = nav
-    }
+    init() { AppFonts.register() }
 
     var body: some Scene {
         WindowGroup {
-            TabView(selection: $tab) {
-                Tab(store.t("view.prices.title"), systemImage: "chart.line.uptrend.xyaxis", value: "prices") { PricesScreen() }
-                Tab(store.t("view.mods.title"), systemImage: "list.bullet.indent", value: "mods") { ModsScreen() }
-                Tab(store.t("view.items.title"), systemImage: "cube", value: "items") { ItemsScreen() }
-                Tab(store.t("view.settings.title"), systemImage: "gearshape", value: "settings") { SettingsScreen() }
+            ZStack(alignment: .bottom) {
+                VStack(spacing: 0) {
+                    ZStack {
+                        page("prices") { PricesScreen() }
+                        page("mods") { ModsScreen() }
+                        page("items") { ItemsScreen() }
+                        page("settings") { SettingsScreen() }
+                    }
+                    TabBar(selection: $tab, items: [
+                        ("prices", store.t("view.prices.title"), "chart.line.uptrend.xyaxis"),
+                        ("mods", store.t("view.mods.title"), "list.bullet"),
+                        ("items", store.t("view.items.title"), "shippingbox"),
+                        ("settings", store.t("view.settings.title"), "gearshape")
+                    ])
+                }
+                .ignoresSafeArea(.keyboard)
+
+                if let sheet = store.sheet {
+                    Palette.scrim
+                        .ignoresSafeArea()
+                        .onTapGesture { store.sheet = nil }
+                        .transition(.opacity)
+                    BottomSheet(onClose: { store.sheet = nil }) { sheet.view }
+                        .padding(.top, 96)
+                        .transition(.move(edge: .bottom))
+                        .id(sheet.id)
+                }
             }
-            .tint(Palette.goldBright)
+            .animation(.easeOut(duration: 0.25), value: store.sheet?.id)
+            .background(Palette.bgDeep.ignoresSafeArea())
             .environment(store)
             .preferredColorScheme(.dark)
-            .background(Palette.bgDeep)
         }
+    }
+
+    private func page<V: View>(_ id: String, @ViewBuilder _ content: () -> V) -> some View {
+        content()
+            .opacity(tab == id ? 1 : 0)
+            .allowsHitTesting(tab == id)
     }
 }
