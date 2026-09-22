@@ -131,6 +131,16 @@
 - 理由：与原型 `com.wangjie.pot.proto` 分开，可同时装机对照；M4 进 TestFlight 直接沿用。
 - 下一步：T1 写进 project.yml。
 
+### D26 2026-09-22 T1 实施中的出入（默认决定）
+- `Resources` 目录不用文件夹引用，目录内文件逐个打进包根（包顶层名为 `Resources` 的目录会让 codesign 失败），`strings.extra.json` 不进包；design 第 2、3 节以此为准。
+- 数据结构统一 `Codable, Hashable`（`==` 只能在声明文件里合成，第 2 批任务不能改 `Models.swift`）。
+- `pick` 照 TS 逐行翻译：当前语言非空优先，否则 `en ?? tw ?? cn ?? ""`。
+- `TooltipCard`、`HeaderStyle` 移到 `UI/TooltipView.swift`，字段 `lines: [Line]`；渲染与原型一致。
+- `Normalize` 显式列出 JS 空白字符并用 `en_US_POSIX` 小写，与 JS 行为一致（最终以 T4 样例比对为准）。
+- App 图标源图 936×936 带透明，放大到 1024 并用 `#0a0806` 铺底。
+- 理由：代理实施时发现的平台限制与对齐 TS 行为的细节。
+- 下一步：交接事项已写进 T9–T13 的 next。
+
 ## 必须问桶留档
 
 三项都属于难以逆转或影响后续所有测试代码的选择，用户已按推荐答案拍板，见 D23–D25。
