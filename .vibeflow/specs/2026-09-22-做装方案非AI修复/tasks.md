@@ -18,25 +18,31 @@
 - next: 无
 
 ## T3 求解器真实价格性能
-- status: todo
+- status: dropped（D7 放弃 MDP）
 - depends:
 - evidence:
 - next: 已挂任务卡片"Speed up MDP solve under real prices"（6T1 真实物价 27s，候选三个共约 70s），由用户决定是否启动
 
 ## T4 方案面板原型：候选卡片、省钱/省事/稳、区间条、路线、少见阶段折叠
-- status: blocked
+- status: dropped（D7 放弃 MDP）
 - depends: T1, T6
 - evidence: .vibeflow/specs/2026-09-22-做装方案非AI修复/evidence/T4-proto-cards.png、T4-proto-rail.png、T4-proto-pending.png（第一版；原型源文件所在的 scratchpad 已随应用重启清空，需重建）
 - next: 用户反馈"没有把每一步的结果写出来"；等 D7 方向定下后，按 T6 数据重建原型，每步写明结果（成功率、命中哪条目标、会洗掉哪条）
 
 ## T6 每一步的结果：过程详解阶段增加各目标每轮命中/丢失概率
-- status: doing
+- status: dropped（D7 放弃 MDP）
 - depends: T1
 - evidence: explain.ts 新增 gains/losses，explain.test.ts 新增"每个目标全程净命中 1 次"恒等式，5 用例通过（节杖真实价格误差 <1e-4）；改动未提交，等 D7
-- next: D7 定为保留 MDP 后提交，并用新数据重建原型
+- next: 无（未提交的改动已撤回）
 
 ## T5 方案面板落地
-- status: todo
+- status: dropped（D7 放弃 MDP）
 - depends: T4
 - evidence:
 - next: 评审通过后：worker 改调 solveCandidates 并逐个回传；CraftSimView 按原型改卡片与过程详解；plan.ts 的 extractTopPlans 若不再被使用则一并清理；POT_SHOT 核验并更新 doc/architecture/crafting-solver.md
+
+## T7 默认测试移除真实数据重用例
+- status: done
+- depends:
+- evidence: desktop/vitest.config.ts exclude 两个文件；`npx vitest list` 中二者出现 0 次，剩余 976 项
+- next: 无
