@@ -65,7 +65,10 @@ func classRank(_ cls: String?) -> Int {
 
 /// 按数字大小比较名称（Tier 2 排在 Tier 10 前），返回 -1 / 0 / 1。
 func compareNumericName(_ a: String, _ b: String) -> Int {
-    a.compare(b, options: .numeric, locale: enUS).rawValue
+    let r = a.compare(b, options: .numeric, locale: enUS).rawValue
+    // 系统比较不区分全角半角而 JS localeCompare 区分：两名仅差全角半角时强制分出先后，与 JS 对齐
+    guard r == 0, a != b, a.folding(options: .widthInsensitive, locale: nil) == b.folding(options: .widthInsensitive, locale: nil) else { return r }
+    return a.compare(b, options: [.numeric, .forcedOrdering], locale: enUS).rawValue
 }
 
 // MARK: - 显示名、搜索、过滤
