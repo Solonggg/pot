@@ -43,10 +43,10 @@
 - 范围: `ios/Sources/Logic/PricesLogic.swift`、`ios/Sources/Logic/PriceName.swift`、`ios/Tests/NormalizeTests.swift`、`ios/Tests/PricesLogicTests.swift`、`ios/Tests/PriceNameTests.swift`
 
 ## T5 词缀库逻辑移植 + 基准测试
-- status: doing
+- status: done
 - depends: T1, T2
-- evidence:
-- next: 写 `ios/Sources/Logic/CraftLogic.swift`（M1–M10，照 `desktop/src/renderer/src/modifier/craft.ts` 与 `views/mods/ModsCraftBrowser.tsx` 对应函数逐个翻译：`CRAFT_GROUPS` 派生、`classLabel`、`modKey`/`modTemplate`/`groupTitle`/`groupByMod`、`CATEGORIES`/`variantShortLabel`/`groupStripsBasePrefix`/`variantsFor`/`isArmourVariantClass`、`modDefenceStats`/`filterModsByCategory`/`categoryDefSet`、`modText`、`firstAvailableVariant`、`parseIlvl`/`parseIlvlRange`/`filterByIlvl`、`blockMatches`；正则写法与 JS 逐条对照，注意 `\s` 与全角空格、`–—-` 三种横线）；写 `Tests/CraftLogicTests.swift` 读 `fixtures/ios/craft.json` 逐条比对（50 基底清单、14 组序、73 枚变体 chip 三语短名、逐基底分块结果、6533×3 模板、防具变体过滤、ilvl 边界、搜索命中）；全绿后日志存 `evidence/T5-test.log`。T2 交接：桌面是「先分块、再每块按等级过滤」，照此实现；`parseIlvl` 照 JS `Number()` 语义（"0x10"→16、"1e2"→100）
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T5-test.log（craft.json 21 条样例逐条一致，TEST SUCCEEDED）
+- next: 无（样例未覆盖的两处——ilvl 数字解析与 groupByMod 取首条——按 TS 原样实现，后续可补样例）
 - 范围: `ios/Sources/Logic/CraftLogic.swift`、`ios/Tests/CraftLogicTests.swift`
 
 ## T6 物品逻辑移植 + 基准测试
@@ -90,7 +90,7 @@
 - status: todo
 - depends: T9
 - evidence:
-- next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG。T2 交接：等级过滤顺序以桌面为准（先分块再逐块过滤），与本条原写法不同时按桌面
+- next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG。T2 交接：等级过滤顺序以桌面为准（先分块再逐块过滤），与本条原写法不同时按桌面。T5 交接：函数在 `enum CraftLogic` 下；`firstAvailableVariant(groups:available:)` 改为传参，无基底时返回 nil；`parseIlvl` 返回 `Int?`；基底隐藏名单在 T7 的 S3 查询里已剔除
 - 范围: `ios/Sources/Screens/ModsScreen.swift`
 
 ## T12 物品页接真实数据
