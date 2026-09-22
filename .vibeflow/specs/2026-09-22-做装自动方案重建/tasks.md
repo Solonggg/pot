@@ -12,7 +12,7 @@
 - next: 无；评估器定为 ILU(0)-BiCGSTAB（design.md）
 
 ## T1 求解内核原型（仍在副本上，不进 src）
-- status: doing
+- status: done（分支 craft-solver-t1 提交 f7f4bf4；修复轮 2 证据 evidence/T1-fix2-bench2-all.log、T1-fix2-bench2-all-mem.log、T1-fix2-bench2-graph.log、T1-fix2-mask.log、T1-fix2-review-rerun.log：三候选 V0 逐位不变，7 组禁用场景"共用图+回退"与"重建图"V0 相对差 ≤3e-14，单候选 CPU 4.8s、三候选 9.4s，驻留峰值 59.9MB、瞬时 91MB，全量 npm test 156 文件 1014 用例 0 失败）
 - depends: T0
 - evidence: 首版（分支 craft-solver-t1 提交 2894681）：evidence/T1-bench2-all-log.txt、T1-bench2-all.json（三候选 V0 40680.7845 / 51849.7716 / …，单候选 CPU 4.66–4.72s，三候选 12.4–12.5s，驻留峰值 54.4MB、瞬时 82MB）、T1-bench2-graph-log.txt（89.3 万动作 667 万分支与旧建图逐条一致）、T1-review-verify-all1.log（独立复核重跑）
 - next: 修复轮 1 已完成并独立复核（分支提交 abc6049；evidence/T1-fix1-bench2-all.log、T1-fix1-bench2-all-mem.log、T1-fix1-bench2-graph.log、T1-fix1-review-rerun.log：三候选 V0 40680.7845 / 51849.7716 / 54058.3335，单候选 CPU 4.7s，三候选 8.9–9.1s，驻留峰值 49.9MB、瞬时 83MB，graphCore 17.83MB，分位数改为 4000 次抽样）。修复轮 2 进行中：禁用掩码回退到桶内次便宜成员、护栏节奏与 cost/lockTries 比对、rollout 同种子漂移根因、seal 后调用抛错、负值钳位告警、重型用例拆到 test/heavy、全量 npm test。复核通过后 T1 改 done。已知可再省的 CPU：初始策略前 7 轮 V0=∞（策略不可达目标），改用"先保证可达"的初始策略可少跑约 0.4s，留到 T2
