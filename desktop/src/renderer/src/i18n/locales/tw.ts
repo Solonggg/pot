@@ -234,6 +234,7 @@ const tw: Record<string, string> = {
   'regex.previewExcluded': '該物品命中排除詞綴，遊戲內不會被高亮。',
   'regex.previewOk': '該物品會被高亮。',
   'regex.outputTitle': '遊戲搜索串',
+  'regex.clientLang': '客戶端語言',
   'regex.clientEn': 'English 客戶端',
   'regex.clientTw': '繁中客戶端',
   'regex.clientNote': '語料語言：{lang}（在設置頁「客戶端語言」修改）',

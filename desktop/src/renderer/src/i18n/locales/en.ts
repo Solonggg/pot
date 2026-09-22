@@ -266,6 +266,7 @@ const en: Record<string, string> = {
   'regex.previewExcluded': 'This item hits an excluded affix and will not be highlighted in-game.',
   'regex.previewOk': 'This item will be highlighted.',
   'regex.outputTitle': 'Game search string',
+  'regex.clientLang': 'Client language',
   'regex.clientEn': 'English client',
   'regex.clientTw': 'TC client',
   'regex.clientNote': 'Corpus language: {lang} (change in Settings → Client language)',

@@ -268,6 +268,7 @@ const cn: Record<string, string> = {
   'regex.previewExcluded': '该物品命中排除词缀，游戏内不会被高亮。',
   'regex.previewOk': '该物品会被高亮。',
   'regex.outputTitle': '游戏搜索串',
+  'regex.clientLang': '客户端语言',
   'regex.clientEn': 'English 客户端',
   'regex.clientTw': '繁中客户端',
   'regex.clientNote': '语料语言：{lang}（在设置页「客户端语言」修改）',
