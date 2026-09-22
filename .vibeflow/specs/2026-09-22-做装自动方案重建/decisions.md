@@ -53,6 +53,10 @@
 - 理由：九种节拍与后台 QoS 配置实测（`evidence/T2a-duty-matrix.md`）无一满足"任意 100ms 窗口 ≤30%"；200/600 在 1 秒窗口 p50 26%、p90 36%，三候选 CPU 11.0s、墙钟 38s，首候选约 19s；50/150 虽 84% 窗口 ≤30% 但墙钟 63s、CPU 17.8s。用户选 200/600。
 - 下一步：T2(b) 宿主用 200/600 节拍，Electron 内按 1 秒窗口验收；节拍做成可调常量，实际占空比自适应（工作片超时收边）。
 
+### D10 2026-09-22 内存验收口径落成 macOS 上子进程的 physical footprint 增量（vmmap --summary，活动监视器「内存」同口径）（默认决定）
+- 理由：D2 写的 `process.getProcessMemoryInfo().private` 在 utilityProcess 里不是函数，`app.getAppMetrics().memory.privateBytes` 在 macOS 恒为 0（T2(b) 实测）；ps 的 RSS 含共享框架页且不反映压缩，比 footprint 高约 18MB。验收 2 的 Electron 口径改为 footprint 增量 ≤100MB，开发口径另留 15MB 余量（≤85MB）。Windows 上仍按 private 复测。
+- 下一步：T2(c) 按此口径复验，峰值与基线用同一统计量逐次采样。
+
 ## 必须问桶留档
 
 - 问：「单核 10%」是 1 秒窗口平均还是任意瞬时？可接受墙钟？答：任意瞬时，最大接受 30%。

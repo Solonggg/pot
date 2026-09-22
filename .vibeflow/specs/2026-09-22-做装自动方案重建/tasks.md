@@ -21,7 +21,7 @@
 - status: doing
 - depends: T1
 - evidence: T2(a) 内核分块让出已完成并独立复核（分支提交 01d59f6：runner.ts、六处循环改生成器、solveCandidatesSliced；分块版与同步版逐位一致；取消 2–3ms；详解补 targetGainRates/targetLossRates，恒等式 Σuses×(gain−loss)=1；初始策略改"命中概率最大"后候选 1 轮数 28→24、同步 CPU 9.4s）。占空比实测 evidence/T2a-t2-final-duty-20-60.log、-25-75、-15-45、T2a-t2-duty-25-100.log、T2a-t2-duty-coarse.log：20/60 节拍 CPU 20.6s（同步 9.4s）、墙钟 67s、100ms 窗口 p50 27%、35–41% 窗口超 30%；2000/6000 同为 25% 占空比只要 9.9s——短片段被降频/调去小核，惩罚随片长而不随占空比；25/100 超线窗口 7% 但墙钟 106s。强制 gc 细粒度探针驻留峰值 67MB（建图期分页数组，seal 前），高于 60MB 开发线、低于 100MB。
-- next: 口径已由 D9 定为 1 秒窗口 p90 ≤36%、节拍 200/600（对照表 evidence/T2a-duty-matrix.md）。T2(b)：在主仓分支 craft-solver-t2 上把 mdp2（含 runner）与测试移植进 desktop/src/shared/craft-solver/mdp2，加 test:heavy 与 bench 脚本；主进程 utilityProcess 常驻宿主 + ipc.ts 三条通道 + preload 暴露；Electron 内实测 private 内存增量（≤100MB）与 1 秒窗口 p90（≤36%）；建图期分页数组提前释放把驻留峰值压回 60MB 以内
+- next: T2(b) 已在主仓分支 craft-solver-t2（提交 50120ba / 8fa1084 / e2d3767，未合入 main）完成移植、utilityProcess 宿主、ipc 三通道、preload 出口与 POT_CRAFT_BENCH 实测入口，独立复核证据 evidence/T2b-electron-bench-run1.json、run2.json：V0 逐位一致；1 秒窗口 p90 27–28%（节拍 200/800，200/600 为 38% 因周期 820ms 短于统计窗口）；footprint 增量 93–103MB 不稳定（根因：每轮重建的 CSR/ILU/BiCGSTAB 缓冲让 external 从 24MB 爬到 90MB，靠强制 gc 治标）；Electron 口径候选 1 CPU 6.2–6.3s 超 6s（gc 与采样开销）；宿主空闲退出撞新请求会丢孤儿进程。T2(c) 修复轮进行中：缓冲跨轮复用去掉 gc hack、host 竞态与取消时序、节拍改 250/750（周期 1s、25% 占空比）并与 200/800 对照实测、footprint 同口径采样。通过后请用户确认节拍，再合入 main
 
 ## T3 方案面板原型评审
 - status: todo
