@@ -683,12 +683,26 @@ struct BundleImage: View {
     var size: CGFloat = 32
 
     var body: some View {
-        if let path, let url = Bundle.main.resourceURL?.appendingPathComponent(path),
-           let image = UIImage(contentsOfFile: url.path) {
+        if let path, let image = BundleImages.load(path) {
             Image(uiImage: image).resizable().scaledToFit().frame(width: size, height: size)
         } else {
             IconPlaceholder(size: size)
         }
+    }
+}
+
+/// 包内图片按相对路径缓存（已解码），避免每次绘制都从磁盘读取、在主线程解码。
+@MainActor
+enum BundleImages {
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func load(_ path: String) -> UIImage? {
+        if let hit = cache.object(forKey: path as NSString) { return hit }
+        guard let url = Bundle.main.resourceURL?.appendingPathComponent(path),
+              let raw = UIImage(contentsOfFile: url.path) else { return nil }
+        let image = raw.preparingForDisplay() ?? raw
+        cache.setObject(image, forKey: path as NSString)
+        return image
     }
 }
 
