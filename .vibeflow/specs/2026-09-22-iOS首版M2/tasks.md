@@ -80,28 +80,28 @@
 - 范围: `ios/Sources/AppStore.swift`、`ios/Sources/PotApp.swift`、`ios/Tests/StringsTests.swift`
 
 ## T10 物价页接真实数据与离线态
-- status: todo
+- status: doing
 - depends: T9
 - evidence:
 - next: 用 `scratchpad/ios-prototype/Sources/PricesScreen.swift` 覆盖 `ios/Sources/Screens/PricesScreen.swift` 并按 design 第 10 节替换数据逻辑：`meta` → 分类 chip（`categoryLabel`）；`resolveLeague` 回退提示条 `prices.leagueFellBack`；`list` 当前分类（「全部」合并各分类再按现价降序）；行显示名 `displayPriceName`、基底 `displayPriceBase`、搜索 `priceSearchMatches`；四种状态 + 离线有缓存（`ios.offline.cachedAt`）/ 无缓存（`ios.offline.noCache` + 重试）；下拉刷新与右上按钮 = `sync`，同步中按钮转圈；页脚 `prices.footCount` + `prices.source` + `prices.sync.lastAt`（`relativeTime`）；详情卡 tooltip 用 `currencyDetails`（`detailKey`）/ `uniqueDetails`；删掉样例读取与 `priceDemo`；模拟器联网跑通并用 `-pot.offline YES` 各截一张，存 `evidence/T10-prices.png`、`T10-offline.png`。T1 交接：`TooltipCard` 在 `UI/TooltipView.swift`，字段是 `lines: [Line]`（原型是 `tooltip: Tooltip?`）。T8 交接：分类与联盟用 `pricesSync.meta()`，行情用 `pricesSync.list(...)`，同步用 `try await pricesSync.syncAll(league).value`，进度看 `progress`/`isSyncing`/`syncStatus()`。T4 交接：译名查表先用 `[ItemRow]` 建一次 `ItemRowIndex` 再反复查；涨跌百分比用 `toFixed`（JS 半数进位），不要用 `String(format:)`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
 - 范围: `ios/Sources/Screens/PricesScreen.swift`
 
 ## T11 词缀页接真实数据
-- status: todo
+- status: doing
 - depends: T9
 - evidence:
 - next: 用原型 `ModsScreen.swift` 覆盖 `ios/Sources/Screens/ModsScreen.swift`，数据改走 `GameDataApi.craftClasses/craftMods` 与 `CraftLogic`：进页 `firstAvailableVariant`；基底面板 chip 按 `variantsFor` + `groupStripsBasePrefix` + `variantShortLabel`；列表 `filterModsByCategory` → `filterByIlvl` → 前缀/后缀各 `groupByMod`，块标题 `groupTitle`，副标 `mods.tierCount` + `i{首}~i{末}`；搜索 `normalizeForMatch` + `blockMatches`；右上筛选按钮弹底部弹层输入最低/最高等级（`parseIlvlRange`），有区间时列表上方显示 `ios.mods.ilvlRange` + `ios.mods.clearFilter`；无结果 `mods.noMatch`；模拟器截图列表、面板、等级区间三张存 `evidence/T11-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.panel YES`（直开基底面板）和 `-pot.sheet ilvl`（直开等级区间弹层），本任务实现，仅 DEBUG。T2 交接：等级过滤顺序以桌面为准（先分块再逐块过滤），与本条原写法不同时按桌面。T5 交接：函数在 `enum CraftLogic` 下；`firstAvailableVariant(groups:available:)` 改为传参，无基底时返回 nil；`parseIlvl` 返回 `Int?`；基底隐藏名单在 T7 的 S3 查询里已剔除。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
 - 范围: `ios/Sources/Screens/ModsScreen.swift`
 
 ## T12 物品页接真实数据
-- status: todo
+- status: doing
 - depends: T9
 - evidence:
 - next: 用原型 `ItemsScreen.swift` 覆盖 `ios/Sources/Screens/ItemsScreen.swift`，数据改走 `GameDataApi.itemDetails/uniqueEntries` 与 `ItemsLogic`：`[DNT]` 过滤、分类计数、空组不出按钮、分桶排序 I6、搜索 `hit/hitUnique` 跨组按扁平序分组；行名 `itemName`/`uniqueDisplayName`；详情卡头框：传奇 unique 双行（名 + 基底三语）、`ITEM_CLASS_GROUPS.currency` 内分类用 currency、其余 normal，正文 `tt_{lang}` 回退英文，`lines` 为空只显头框；页脚说明行「分类 · 需求等级 N」；模拟器截图列表与传奇详情两张存 `evidence/T12-*.png`。T1 交接：`TooltipCard` 字段是 `lines: [Line]`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致。T6 交接：可用 `ITEM_CLASS_GROUPS`、`ITEM_GROUP_ORDER`、`FLAT_ITEM_CLASSES`、`UNIQUE_GROUP`、`UNIQUE_GRPS`、`BaseItem`、`isDNT`、`itemName`、`uniqueDisplayName`、`itemsQuery`、`hit`、`hitUnique`、`ItemCounts`、`baseByCls`、`uniqueByGrp`、`searchBaseGroups`、`searchUniqueGroups`；`itemDetails()` 返回字典会丢查询顺序，排序前按 slug 排好再传入。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
 - 范围: `ios/Sources/Screens/ItemsScreen.swift`
 
 ## T13 设置页接真实数据
-- status: todo
+- status: doing
 - depends: T9
 - evidence:
 - next: 用原型 `SettingsScreen.swift` 覆盖 `ios/Sources/Screens/SettingsScreen.swift`：显示语言分段 → `setLang`；联盟行弹层列出 `PricesApi.meta().leagues`（IsCurrent 标 `ios.settings.leagueCurrent`），失败且无缓存时用 `GameDataApi.leagues()` 并显示 `ios.settings.leagueListStale`，选中 → `setLeague`；自动同步开关与频率步进（1–24）即改即存；上次同步行读 `syncStatus`（`relativeTime` + 联盟）或 `settings.sync.never`；「立即同步」按钮同步中显示 `ios.prices.syncProgress`、失败显示 `settings.sync.failed`；数据版本三行读 `GameDataApi.meta()`（不显示 `schema_note`），应用版本读 Bundle；数据来源、免责声明弹层；删掉「物价状态演示」组和提示文字；模拟器截图设置页与联盟弹层两张存 `evidence/T13-*.png`。T1 交接：`scripts/shot.sh` 用到 `-pot.sheet league`（直开联盟弹层），本任务实现，仅 DEBUG；设置页底色若改，注意 NavBar 无右侧按钮时只在标题处铺底。T8 交接：立即同步走 `pricesSync.syncAll(league)`，上次同步取 `syncStatus()`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致；数据版本从 `meta()` 取（多了 `user_version` 键，去掉 `schema_note`）；同步间隔直接 `save`，保存时已钳到 1–24。T9 交接：AppStore 接口见 D30；`lang`/`league` 外部只读，改用 `setLang`/`setLeague`；`gameData` 为可选，开库失败时为 nil
