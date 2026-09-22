@@ -36,10 +36,10 @@
 ## 第 2 批（并行：T4、T5、T6、T7、T8，都只依赖第 1 批）
 
 ## T4 物价展示与译名逻辑移植 + 基准测试
-- status: doing
+- status: done
 - depends: T1, T2
-- evidence:
-- next: 写 `ios/Sources/Logic/PricesLogic.swift`（P7–P13：`categoryLabel` 两张三语表、`trimNum`/`formatPrice`（千分位用 `NumberFormatter` en_US）、`trendPct`、`resolveLeague`、`relativeTime`（返回文案 key 与 n，不直接拼字符串）、`detailKey`、涨跌分级）和 `Logic/PriceName.swift`（P14–P16：`currencyName`、`displayItemName`/`displayItemType`、`translatePriceName`/`displayPriceName`/`displayPriceBase`/`priceSearchMatches`，输入为 `[ItemRow]`、`[String: CurrencyAliasEntry]`、`[String: CurrencyDetail]`）；写 `Tests/NormalizeTests.swift`、`Tests/PricesLogicTests.swift`（含 interpolate、pick 用例）、`Tests/PriceNameTests.swift`，逐条读 `fixtures/ios/{normalize,strings,prices-logic,price-name}.json` 比对；`scripts/test.sh` 全绿，日志存 `evidence/T4-test.log`。T2 交接：JS `toFixed` 半数进位（0.125→"0.13"），不能直接用 `String(format:)`；JS 排序稳定，价格相同保持原顺序，Swift 要用稳定排序
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T4-test.log（18 个测试全过；normalize 237、prices-logic 各组、interpolate 55、pick 258、price-name 7 组批量逐条一致）
+- next: 无
 - 范围: `ios/Sources/Logic/PricesLogic.swift`、`ios/Sources/Logic/PriceName.swift`、`ios/Tests/NormalizeTests.swift`、`ios/Tests/PricesLogicTests.swift`、`ios/Tests/PriceNameTests.swift`
 
 ## T5 词缀库逻辑移植 + 基准测试
@@ -76,14 +76,14 @@
 - status: todo
 - depends: T4, T5, T6, T7, T8
 - evidence:
-- next: 改 `ios/Sources/AppStore.swift`：持有 `GameDB`、`GameDataApi`、`PricesApi`、`PricesSync`、`SettingsApi` 实例；启动时读设置（`displayLang`→`lang`，`defaultLeague` 空则等 meta 到后取 IsCurrent 并回写）；提供 `setLang`、`setLeague`（保存 + `leagueChanged`）、`present`；开库失败置 `dbUnavailable`；改 `PotApp.swift`：`scenePhase == .active` 时按 `autoSyncPrices && shouldSync` 触发后台同步，`dbUnavailable` 时全屏 `ios.db.unavailable`；`-pot.lang`、`-pot.league` 启动参数（DEBUG）覆盖设置；新增 `Tests/StringsTests.swift`（`Resources/strings.json` 三语 key 集合相等且非空、`t()` 回退链与占位替换）；编译通过、`scripts/test.sh` 全绿，日志存 `evidence/T9-build.log`。T1 交接：AppStore 还没有 `present()`，由本任务补（原型各屏调用它）；StringsTests 从包根读 `strings.json`（D26）。T2 交接：`pick` 必须通过 strings.json 的 258 条 pick 样例（缺译回退以样例为准）。T8 交接：AppStore 建 `PricesApi()` 与 `PricesSync(api:settings:)`（settings 传 `{ settingsApi.get() }`）；启动与回前台调 `pricesSync.schedule()`；`setLeague` 调 `pricesSync.leagueChanged(_:)`；`PricesApi.swift` 里临时的分类英文名表改为调用 T4 的 `categoryLabel(kind, apiId, .en)` 后删除；模拟网络的测试一律复用 `PricesNetworkTests.Stub` 与串行组
+- next: 改 `ios/Sources/AppStore.swift`：持有 `GameDB`、`GameDataApi`、`PricesApi`、`PricesSync`、`SettingsApi` 实例；启动时读设置（`displayLang`→`lang`，`defaultLeague` 空则等 meta 到后取 IsCurrent 并回写）；提供 `setLang`、`setLeague`（保存 + `leagueChanged`）、`present`；开库失败置 `dbUnavailable`；改 `PotApp.swift`：`scenePhase == .active` 时按 `autoSyncPrices && shouldSync` 触发后台同步，`dbUnavailable` 时全屏 `ios.db.unavailable`；`-pot.lang`、`-pot.league` 启动参数（DEBUG）覆盖设置；新增 `Tests/StringsTests.swift`（`Resources/strings.json` 三语 key 集合相等且非空、`t()` 回退链与占位替换）；编译通过、`scripts/test.sh` 全绿，日志存 `evidence/T9-build.log`。T1 交接：AppStore 还没有 `present()`，由本任务补（原型各屏调用它）；StringsTests 从包根读 `strings.json`（D26）。T2 交接：`pick` 必须通过 strings.json 的 258 条 pick 样例（缺译回退以样例为准）。T8 交接：AppStore 建 `PricesApi()` 与 `PricesSync(api:settings:)`（settings 传 `{ settingsApi.get() }`）；启动与回前台调 `pricesSync.schedule()`；`setLeague` 调 `pricesSync.leagueChanged(_:)`；`PricesApi.swift` 里临时的分类英文名表改为调用 T4 的 `categoryLabel(kind, apiId, .en)` 后删除；模拟网络的测试一律复用 `PricesNetworkTests.Stub` 与串行组。T4 交接：分类三语表统一用 `PricesLogic.swift` 的 `currencyCategoryLabels`/`uniqueCategoryLabels`，删掉 T8 `PricesApi.swift` 里的临时表
 - 范围: `ios/Sources/AppStore.swift`、`ios/Sources/PotApp.swift`、`ios/Tests/StringsTests.swift`
 
 ## T10 物价页接真实数据与离线态
 - status: todo
 - depends: T9
 - evidence:
-- next: 用 `scratchpad/ios-prototype/Sources/PricesScreen.swift` 覆盖 `ios/Sources/Screens/PricesScreen.swift` 并按 design 第 10 节替换数据逻辑：`meta` → 分类 chip（`categoryLabel`）；`resolveLeague` 回退提示条 `prices.leagueFellBack`；`list` 当前分类（「全部」合并各分类再按现价降序）；行显示名 `displayPriceName`、基底 `displayPriceBase`、搜索 `priceSearchMatches`；四种状态 + 离线有缓存（`ios.offline.cachedAt`）/ 无缓存（`ios.offline.noCache` + 重试）；下拉刷新与右上按钮 = `sync`，同步中按钮转圈；页脚 `prices.footCount` + `prices.source` + `prices.sync.lastAt`（`relativeTime`）；详情卡 tooltip 用 `currencyDetails`（`detailKey`）/ `uniqueDetails`；删掉样例读取与 `priceDemo`；模拟器联网跑通并用 `-pot.offline YES` 各截一张，存 `evidence/T10-prices.png`、`T10-offline.png`。T1 交接：`TooltipCard` 在 `UI/TooltipView.swift`，字段是 `lines: [Line]`（原型是 `tooltip: Tooltip?`）。T8 交接：分类与联盟用 `pricesSync.meta()`，行情用 `pricesSync.list(...)`，同步用 `try await pricesSync.syncAll(league).value`，进度看 `progress`/`isSyncing`/`syncStatus()`
+- next: 用 `scratchpad/ios-prototype/Sources/PricesScreen.swift` 覆盖 `ios/Sources/Screens/PricesScreen.swift` 并按 design 第 10 节替换数据逻辑：`meta` → 分类 chip（`categoryLabel`）；`resolveLeague` 回退提示条 `prices.leagueFellBack`；`list` 当前分类（「全部」合并各分类再按现价降序）；行显示名 `displayPriceName`、基底 `displayPriceBase`、搜索 `priceSearchMatches`；四种状态 + 离线有缓存（`ios.offline.cachedAt`）/ 无缓存（`ios.offline.noCache` + 重试）；下拉刷新与右上按钮 = `sync`，同步中按钮转圈；页脚 `prices.footCount` + `prices.source` + `prices.sync.lastAt`（`relativeTime`）；详情卡 tooltip 用 `currencyDetails`（`detailKey`）/ `uniqueDetails`；删掉样例读取与 `priceDemo`；模拟器联网跑通并用 `-pot.offline YES` 各截一张，存 `evidence/T10-prices.png`、`T10-offline.png`。T1 交接：`TooltipCard` 在 `UI/TooltipView.swift`，字段是 `lines: [Line]`（原型是 `tooltip: Tooltip?`）。T8 交接：分类与联盟用 `pricesSync.meta()`，行情用 `pricesSync.list(...)`，同步用 `try await pricesSync.syncAll(league).value`，进度看 `progress`/`isSyncing`/`syncStatus()`。T4 交接：译名查表先用 `[ItemRow]` 建一次 `ItemRowIndex` 再反复查；涨跌百分比用 `toFixed`（JS 半数进位），不要用 `String(format:)`
 - 范围: `ios/Sources/Screens/PricesScreen.swift`
 
 ## T11 词缀页接真实数据
