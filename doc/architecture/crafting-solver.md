@@ -11,7 +11,7 @@
 ```text
 desktop/src/shared/craft-solver/
 ├── types.ts / state.ts / pool.ts     领域输入、目标分析和词缀池
-├── currencies.ts / catalog.ts        game.db 通货机制注入与派生目录
+├── catalog.ts / omens.ts             通货变体参数与定向预兆常量
 ├── search.ts                          旧候选路线搜索公共入口
 ├── guaranteed.ts                      确定性/保底建议公共入口
 └── mdp/
@@ -33,15 +33,13 @@ desktop/src/shared/craft-solver/
 ```mermaid
 flowchart LR
   UI["CraftSimView"] --> W["mdp.worker.ts"]
-  DB["game.db currency_craft"] --> W
-  W --> I["initCraftCurrencies"]
-  I --> S["solveMdp"]
+  W --> S["solveMdp"]
   S --> P["extractTopPlans"]
   P --> UI
 ```
 
-1. `CraftSimView` 组装当前物品、目标、词缀池、通货行、价格和禁用项。
-2. `mdp.worker.ts` 在独立线程调用 `initCraftCurrencies(rows)`，避免求解阻塞渲染。
+1. `CraftSimView` 组装当前物品、目标、词缀池、价格和禁用项。
+2. `mdp.worker.ts` 在独立线程执行求解，避免阻塞渲染；请求只带 state、targets、pools、prices 和 disabled。
 3. 有价格时，`mdpCostItems` 把动作拆成“通货 × 期望数量”，求解目标是期望价格；无价格时退回期望操作次数。
 4. `solveMdp` 构建可达状态图并求策略。
 5. `extractTopPlans` 按不同首动作输出最多三条方案，步骤中携带结构化效果。
@@ -76,7 +74,7 @@ interface CurrencyBehavior {
 
 ## 数据来源
 
-`currency_craft` 是通货机制参数的单一事实源，经 `GameData` 传入 renderer，再传给 worker。词缀与权重来自 `modifier`、`modifier_weight`、`modifier_exclusion` 和 `modifier_tag`。
+通货机制参数不入库：行为规则在 `mdp/behaviors/*.ts`，配套的崇高/混沌变体、遗骨变体与部位映射在 `catalog.ts`，预兆名与方向在 `omens.ts`，均为代码常量并注明出处。词缀与权重来自 `modifier`、`modifier_weight`、`modifier_exclusion` 和 `modifier_tag`。
 
 边界：
 
@@ -122,5 +120,6 @@ npm test -- test/shared/craft-solver
 - `desktop/src/shared/craft-solver/mdp/behaviors/types.ts`
 - `desktop/src/shared/craft-solver/mdp/behaviors/registry.ts`
 - `desktop/src/renderer/src/workers/mdp.worker.ts`
-- `desktop/pipeline/build-craft/data/craft-currency/README.md`
+- `desktop/src/shared/craft-solver/catalog.ts`
+- `desktop/src/shared/craft-solver/omens.ts`
 - `desktop/test/shared/craft-solver/`
