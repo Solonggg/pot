@@ -80,7 +80,7 @@ struct ItemsScreen: View {
                             ForEach(s.items) { item in
                                 Button { showDetail(item) } label: { row(item) }
                                     .buttonStyle(RowPressStyle())
-                                Hairline(indent: 64)
+                                Hairline(indent: 60)
                             }
                         }
                     }
@@ -107,12 +107,10 @@ struct ItemsScreen: View {
         .frame(height: 28, alignment: .bottom)
     }
 
-    /// 物品行 48：36 衬底内图 32 · 名称 15 · 箭头。
+    /// 物品行 48：图标 32（不加衬底）· 名称 15 · 箭头。
     private func row(_ item: ItemEntry) -> some View {
         HStack(spacing: 12) {
             BundleImage(path: item.icon, size: 32)
-                .frame(width: 36, height: 36)
-                .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 4))
             Text(item.name(store.lang))
                 .font(.system(size: 15))
                 .foregroundStyle(item.isUnique ? Palette.unique : Palette.fg)
