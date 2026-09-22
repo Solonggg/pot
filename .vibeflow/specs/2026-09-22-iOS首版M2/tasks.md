@@ -136,3 +136,9 @@
 - evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T17-device.log（2026-09-22 免费签名编译通过，无线安装并启动 com.wangjie.pot 成功）
 - next: 等用户本人在手机上四屏各点一遍、切三语、换联盟、开飞行模式看物价页缓存提示条与词缀/物品页，回复原文记进 decisions.md 后改 done
 - 范围: 本目录 `evidence/`、`decisions.md`
+
+## T18 界面细节与动画（D34）
+- status: doing
+- depends: T16
+- evidence:
+- next: 按 D34 清单实现；模拟器逐项录屏或截图核对；`scripts/test.sh` 全绿；装真机给用户看

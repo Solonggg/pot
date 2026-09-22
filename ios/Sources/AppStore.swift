@@ -23,7 +23,11 @@ final class AppStore {
     private(set) var lang: Lang
     /// 当前联盟，改用 setLeague
     private(set) var league: String
-    var sheet: SheetItem?
+    private(set) var sheet: SheetItem?
+    /// 弹层是否在屏上，驱动升起与降下动画
+    private(set) var sheetShown = false
+    /// 再点当前底部标签的次数，页面据此滚回顶部
+    private(set) var topTick: [String: Int] = [:]
 
     /// 随包 game.db 打不开
     var dbUnavailable: Bool { gameData == nil }
@@ -72,9 +76,23 @@ final class AppStore {
         }
     }
 
-    /// 弹出全局弹层：floating 为 true 是贴底悬浮卡，否则是底部弹层；关闭时置 sheet = nil
+    /// 再点当前底部标签：通知该页滚回顶部
+    func scrollToTop(_ tab: String) { topTick[tab, default: 0] += 1 }
+
+    /// 降下当前弹层，动画结束后清空
+    func dismissSheet() {
+        guard sheet != nil else { return }
+        withAnimation(.easeIn(duration: 0.2)) { sheetShown = false } completion: { self.sheet = nil }
+    }
+
+    /// 弹出全局弹层：floating 为 true 是贴底悬浮卡，否则是底部弹层；关闭用 dismissSheet
     func present<V: View>(floating: Bool = false, @ViewBuilder _ content: () -> V) {
         sheet = SheetItem(view: AnyView(content()), floating: floating)
+        sheetShown = false
+        // 先在屏幕下方画出内容，下一轮再升起，否则会并进同一帧不播放
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.25)) { self.sheetShown = true }
+        }
     }
 
     /// 按当前显示语言取文案，{name} 占位用 vars 替换。

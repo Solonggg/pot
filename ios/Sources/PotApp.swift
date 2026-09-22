@@ -7,6 +7,7 @@ import SwiftUI
 struct PotApp: App {
     @State private var store = AppStore()
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab: String = {
         #if DEBUG
         if let tab = UserDefaults.standard.string(forKey: "pot.tab") { return tab }
@@ -29,6 +30,8 @@ struct PotApp: App {
             .background(Palette.bgDeep.ignoresSafeArea())
             .environment(store)
             .preferredColorScheme(.dark)
+            // 系统开启「减弱动态效果」时关闭全部动画
+            .transaction { if reduceMotion { $0.animation = nil } }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { store.becameActive() }
@@ -44,7 +47,8 @@ struct PotApp: App {
                     page("items") { ItemsScreen() }
                     page("settings") { SettingsScreen() }
                 }
-                TabBar(selection: $tab, items: [
+                .animation(.easeOut(duration: 0.15), value: tab)
+                TabBar(selection: $tab, onReselect: store.scrollToTop, items: [
                     ("prices", store.t("view.prices.title"), "chart.line.uptrend.xyaxis"),
                     ("mods", store.t("view.mods.title"), "list.bullet"),
                     ("items", store.t("view.items.title"), "shippingbox"),
@@ -53,28 +57,8 @@ struct PotApp: App {
             }
             .ignoresSafeArea(.keyboard)
 
-            if let sheet = store.sheet, sheet.floating {
-                Palette.scrim
-                    .ignoresSafeArea()
-                    .onTapGesture { store.sheet = nil }
-                    .transition(.opacity)
-                FloatingCard(onClose: { store.sheet = nil }) { sheet.view }
-                    .padding(.top, 96)
-                    .padding(.bottom, 49)
-                    .transition(.move(edge: .bottom))
-                    .id(sheet.id)
-            } else if let sheet = store.sheet {
-                Palette.scrim
-                    .ignoresSafeArea()
-                    .onTapGesture { store.sheet = nil }
-                    .transition(.opacity)
-                BottomSheet(onClose: { store.sheet = nil }) { sheet.view }
-                    .padding(.top, 96)
-                    .transition(.move(edge: .bottom))
-                    .id(sheet.id)
-            }
+            SheetHost()
         }
-        .animation(.easeOut(duration: 0.25), value: store.sheet?.id)
     }
 
     private func page<V: View>(_ id: String, @ViewBuilder _ content: () -> V) -> some View {

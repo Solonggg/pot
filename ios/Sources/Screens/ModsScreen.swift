@@ -12,6 +12,7 @@ struct ModsScreen: View {
     @State private var blocks: [String: [ModBlock]] = [:]
     @State private var panelOpen = false
     @State private var expanded: Set<String> = []
+    @State private var position = ScrollPosition(edge: .top)
     @State private var search = ""
     @State private var minRaw = ""
     @State private var maxRaw = ""
@@ -39,14 +40,26 @@ struct ModsScreen: View {
             }
             SearchBar(text: $search, prompt: store.t("mods.searchPlaceholder"))
             baseBar
-            if panelOpen {
-                panel
-            } else {
-                if range.min != nil || range.max != nil { rangeBar }
-                list
+            // 基底面板从基底行下方展开、收起
+            ZStack(alignment: .top) {
+                if panelOpen {
+                    panel.transition(.move(edge: .top).combined(with: .opacity))
+                } else {
+                    VStack(spacing: 0) {
+                        if range.min != nil || range.max != nil {
+                            rangeBar.transition(.move(edge: .top).combined(with: .opacity))
+                        }
+                        list
+                    }
+                    .transition(.opacity)
+                }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .clipped()
+            .animation(.easeOut(duration: 0.2), value: range.min != nil || range.max != nil)
         }
         .background(Palette.bg)
+        .onChange(of: store.topTick["mods"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task { load() }
         .onChange(of: search) { _, q in if !q.isEmpty { panelOpen = false } }
     }
@@ -62,8 +75,9 @@ struct ModsScreen: View {
                         .font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.muted)
                 }
                 Spacer()
-                Image(systemName: panelOpen ? "chevron.up" : "chevron.down")
+                Image(systemName: "chevron.down")
                     .font(.system(size: 14, weight: .light))
+                    .rotationEffect(.degrees(panelOpen ? 180 : 0))
                     .foregroundStyle(Palette.muted)
                     .frame(width: 40, height: 44)
             }
@@ -162,6 +176,7 @@ struct ModsScreen: View {
                 FootNote(lines: [store.t("mods.affixCount", ["n": "\(genCount("prefix") + genCount("suffix"))"])])
             }
         }
+        .scrollPosition($position)
         .scrollDismissesKeyboard(.immediately)
     }
 
@@ -186,11 +201,14 @@ struct ModsScreen: View {
         let id = "\(g)|\(b.key)"
         let open = expanded.contains(id) || !search.isEmpty
         Button {
-            if expanded.contains(id) { expanded.remove(id) } else { expanded.insert(id) }
+            withAnimation(.easeOut(duration: 0.2)) {
+                if expanded.contains(id) { expanded.remove(id) } else { expanded.insert(id) }
+            }
         } label: {
             HStack(spacing: 8) {
-                Image(systemName: open ? "chevron.down" : "chevron.right")
+                Image(systemName: "chevron.right")
                     .font(.system(size: 11, weight: .medium))
+                    .rotationEffect(.degrees(open ? 90 : 0))
                     .foregroundStyle(Palette.muted)
                     .frame(width: 16)
                 Text(CraftLogic.groupTitle(b.mods, store.lang))
@@ -213,6 +231,7 @@ struct ModsScreen: View {
             .padding(.vertical, 4)
             .background(Palette.surface)
             .overlay(alignment: .top) { Hairline() }
+            .transition(.opacity)
         }
         Hairline(indent: open ? 0 : 40)
     }

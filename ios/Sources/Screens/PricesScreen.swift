@@ -25,6 +25,7 @@ struct PricesScreen: View {
     @State private var rows = ItemRowIndex([])
     @State private var currencyDetails: [String: CurrencyDetail] = [:]
     @State private var uniqueDetails: [String: UniqueDetail] = [:]
+    @State private var position = ScrollPosition(edge: .top)
     #if DEBUG
     @State private var autoDetail = UserDefaults.standard.bool(forKey: "pot.detail")
         && (UserDefaults.standard.string(forKey: "pot.tab") ?? "prices") == "prices"
@@ -93,6 +94,9 @@ struct PricesScreen: View {
             content
         }
         .background(Palette.bg)
+        .animation(.easeOut(duration: 0.2), value: offline && syncedAt != nil)
+        .animation(.easeOut(duration: 0.2), value: league.fellBack)
+        .onChange(of: store.topTick["prices"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task { loadNames() }
         .task(id: token) { await loadMeta() }
         .task(id: "\(league.value)|\(unique)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
@@ -148,8 +152,12 @@ struct PricesScreen: View {
                                      store.t("prices.source") + (syncedAt.map { store.t("prices.sync.lastAt", ["time": relative($0)]) } ?? "")])
                 }
             }
+            .scrollPosition($position)
             .scrollDismissesKeyboard(.immediately)
             .refreshable { await sync() }
+            // 切通货/暗金或分类时列表淡入
+            .id("\(unique)|\(category)")
+            .transition(.opacity.animation(.easeOut(duration: 0.2)))
         }
     }
 
@@ -196,6 +204,9 @@ struct PricesScreen: View {
                 Text(formatPrice(r.entry.currentPrice, divinePrice))
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Palette.goldBright)
+                    // 同步后价格变化时数字滚动过渡
+                    .contentTransition(.numericText(value: r.entry.currentPrice))
+                    .animation(.easeOut(duration: 0.25), value: r.entry.currentPrice)
                 HStack(spacing: 0) {
                     trendText(trendPct(r.entry.history))
                     if let q = r.entry.quantity { Text(" · \(grouped(q))").foregroundStyle(Palette.muted) }

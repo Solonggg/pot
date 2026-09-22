@@ -78,6 +78,7 @@ struct ItemsScreen: View {
     @State private var group = "weapon"
     @State private var cls = "all"
     @State private var search = ""
+    @State private var position = ScrollPosition(edge: .top)
 
     /// 当前要显示的分区：搜索时跨全部大组按扁平分类序分组，否则取当前大组全部分类或单个分类。
     private var sections: [(cls: String, items: [ItemEntry])] {
@@ -120,7 +121,23 @@ struct ItemsScreen: View {
                 }
             }
             if !loaded {
-                Spacer(minLength: 0)
+                // 物品表读取前的骨架行
+                VStack(spacing: 0) {
+                    ForEach(0..<12, id: \.self) { i in
+                        HStack(spacing: 12) {
+                            SkeletonBlock(width: 32, height: 32, radius: 4)
+                            SkeletonBlock(width: [128, 96, 112][i % 3], height: 14)
+                            Spacer()
+                        }
+                        .padding(.horizontal, 16)
+                        .frame(height: 48)
+                        Hairline(indent: 60)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(maxHeight: .infinity)
+                .clipped()
+                .transition(.opacity)
             } else if shown.isEmpty {
                 VStack(spacing: 0) {
                     EmptyState(systemName: "magnifyingglass", title: store.t("items.empty"), detail: store.t("ios.search.noMatchHint"))
@@ -143,10 +160,16 @@ struct ItemsScreen: View {
                     }
                     .padding(.bottom, 16)
                 }
+                .scrollPosition($position)
                 .scrollDismissesKeyboard(.immediately)
+                // 切大组或子分类时列表淡入
+                .id("\(group)|\(cls)")
+                .transition(.opacity.animation(.easeOut(duration: 0.2)))
             }
         }
         .background(Palette.bg)
+        .animation(.easeOut(duration: 0.2), value: loaded)
+        .onChange(of: store.topTick["items"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task {
             // 物品表首次读取约 0.3 秒，等首屏画完再取
             try? await Task.sleep(for: .milliseconds(500))

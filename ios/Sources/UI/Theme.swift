@@ -91,6 +91,7 @@ struct RowPressStyle: ButtonStyle {
         configuration.label
             .contentShape(Rectangle())
             .background(configuration.isPressed ? Palette.surfaceHover : Color.clear)
+            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
     }
 }
 
@@ -166,8 +167,10 @@ struct SearchBar: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(store.t("ios.search.clear"))
+                .transition(.opacity)
             }
         }
+        .animation(.easeOut(duration: 0.15), value: text.isEmpty)
         .padding(.leading, 10)
         .padding(.trailing, text.isEmpty ? 10 : 0)
         .frame(height: 32)
@@ -185,31 +188,45 @@ struct UnderlineTabs: View {
     let items: [(id: String, title: String)]
     let selected: String?
     let onSelect: (String) -> Void
+    @Namespace private var indicator
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 0) {
-                ForEach(items, id: \.id) { item in
-                    let on = item.id == selected
-                    Button { onSelect(item.id) } label: {
-                        // 用加粗字占位，切换选中时宽度不跳
-                        Text(item.title).font(.system(size: 15, weight: .semibold)).hidden()
-                            .overlay {
-                                Text(item.title)
-                                    .font(.system(size: 15, weight: on ? .semibold : .regular))
-                                    .foregroundStyle(on ? Palette.gold : Palette.fg2)
-                            }
-                            .padding(.horizontal, 8)
-                            .frame(height: 40)
-                            .overlay(alignment: .bottom) {
-                                if on { RoundedRectangle(cornerRadius: 1).fill(Palette.gold).frame(height: 2).padding(.horizontal, 8) }
-                            }
-                            .contentShape(Rectangle())
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0) {
+                    ForEach(items, id: \.id) { item in
+                        let on = item.id == selected
+                        Button { onSelect(item.id) } label: {
+                            // 用加粗字占位，切换选中时宽度不跳
+                            Text(item.title).font(.system(size: 15, weight: .semibold)).hidden()
+                                .overlay {
+                                    Text(item.title)
+                                        .font(.system(size: 15, weight: on ? .semibold : .regular))
+                                        .foregroundStyle(on ? Palette.gold : Palette.fg2)
+                                }
+                                .padding(.horizontal, 8)
+                                .frame(height: 40)
+                                .overlay(alignment: .bottom) {
+                                    // 指示条在选中项之间滑动
+                                    if on {
+                                        RoundedRectangle(cornerRadius: 1).fill(Palette.gold).frame(height: 2)
+                                            .matchedGeometryEffect(id: "indicator", in: indicator)
+                                            .padding(.horizontal, 8)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .id(item.id)
                     }
-                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, 8)
+                .animation(.easeOut(duration: 0.2), value: selected)
             }
-            .padding(.horizontal, 8)
+            .onChange(of: selected) { _, id in
+                guard let id else { return }
+                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) }
+            }
         }
         .frame(height: 40)
         .background(Palette.bgDeep)
@@ -251,6 +268,8 @@ private struct ChipStyle: ButtonStyle {
             .background(selected ? Palette.goldTint : pressed ? Palette.surfaceHover : Palette.chipBg, in: Capsule())
             .overlay(Capsule().strokeBorder(selected ? Palette.goldDim : pressed ? Palette.goldLine : Palette.border, lineWidth: 1))
             .contentShape(Capsule())
+            .animation(.easeOut(duration: 0.15), value: selected)
+            .animation(.easeOut(duration: 0.15), value: pressed)
     }
 }
 
@@ -316,6 +335,7 @@ struct Banner: View {
         .padding(.horizontal, 16)
         .frame(height: 32)
         .background(Palette.warnTint)
+        .transition(.move(edge: .top).combined(with: .opacity))
     }
 }
 
@@ -346,14 +366,23 @@ struct EmptyState: View {
     }
 }
 
-/// 骨架块：静态 surface-hover，不做动画。
+/// 骨架块：surface-hover 底，一道很淡的光从左到右循环扫过。
 struct SkeletonBlock: View {
     let width: CGFloat
     let height: CGFloat
     var radius: CGFloat = 2
+    @State private var phase: CGFloat = -1
 
     var body: some View {
-        RoundedRectangle(cornerRadius: radius).fill(Palette.surfaceHover).frame(width: width, height: height)
+        RoundedRectangle(cornerRadius: radius).fill(Palette.surfaceHover)
+            .overlay {
+                LinearGradient(colors: [.clear, .white.opacity(0.05), .clear], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: width * 0.6)
+                    .offset(x: phase * width)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: radius))
+            .frame(width: width, height: height)
+            .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: false)) { phase = 1 } }
     }
 }
 
@@ -406,6 +435,7 @@ struct PotToggle: View {
 struct PotSegment<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
+    @Namespace private var thumb
 
     var body: some View {
         HStack(spacing: 2) {
@@ -417,8 +447,13 @@ struct PotSegment<Value: Hashable>: View {
                         .foregroundStyle(on ? Palette.gold : Palette.fg2)
                         .padding(.horizontal, 10)
                         .frame(height: 24)
-                        .background(on ? Palette.surfaceHover : Color.clear, in: RoundedRectangle(cornerRadius: 4))
-                        .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(on ? Palette.goldDim : Color.clear, lineWidth: 0.5))
+                        .background {
+                            if on {
+                                RoundedRectangle(cornerRadius: 4).fill(Palette.surfaceHover)
+                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.goldDim, lineWidth: 0.5))
+                                    .matchedGeometryEffect(id: "thumb", in: thumb)
+                            }
+                        }
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -426,6 +461,7 @@ struct PotSegment<Value: Hashable>: View {
         }
         .padding(2)
         .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
+        .animation(.easeOut(duration: 0.2), value: selection)
     }
 }
 
@@ -469,13 +505,15 @@ struct PotStepper: View {
 
 struct TabBar: View {
     @Binding var selection: String
+    /// 再点当前标签
+    var onReselect: (String) -> Void = { _ in }
     let items: [(id: String, title: String, icon: String)]
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(items, id: \.id) { item in
                 let on = item.id == selection
-                Button { selection = item.id } label: {
+                Button { if on { onReselect(item.id) } else { selection = item.id } } label: {
                     VStack(spacing: 2) {
                         Image(systemName: item.icon).font(.system(size: 19, weight: .light)).frame(height: 24)
                         Text(item.title).font(.system(size: 10, weight: on ? .medium : .regular))
@@ -489,12 +527,39 @@ struct TabBar: View {
             }
         }
         .frame(height: 49, alignment: .top)
+        .animation(.easeOut(duration: 0.15), value: selection)
         .background(Palette.bgDeep.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Hairline() }
     }
 }
 
 // MARK: - 底部弹层
+
+/// 弹层容器：常驻在最上层，store.sheetShown 驱动遮罩渐暗与内容升起、降下。
+struct SheetHost: View {
+    @Environment(AppStore.self) private var store
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            Palette.scrim
+                .ignoresSafeArea()
+                .opacity(store.sheetShown ? 1 : 0)
+                .allowsHitTesting(store.sheet != nil)
+                .onTapGesture(perform: store.dismissSheet)
+            ZStack(alignment: .bottom) {
+                Color.clear.frame(height: 0)
+                if let item = store.sheet {
+                    if item.floating {
+                        FloatingCard(onClose: store.dismissSheet) { item.view }.padding(.top, 96).padding(.bottom, 49)
+                    } else {
+                        BottomSheet(onClose: store.dismissSheet) { item.view }.padding(.top, 96)
+                    }
+                }
+            }
+            .offset(y: store.sheetShown ? 0 : 800)
+        }
+    }
+}
 
 /// 弹层只画上沿（左右上两个圆角 + 顶边）。
 private struct TopEdge: Shape {

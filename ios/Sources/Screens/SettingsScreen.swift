@@ -11,6 +11,7 @@ struct SettingsScreen: View {
     @State private var leagues = LeagueList()
     @State private var lastSync: (syncedAt: String?, league: String?) = (nil, nil)
     @State private var syncFailed = false
+    @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
         let syncing = store.pricesSync.isSyncing
@@ -74,8 +75,10 @@ struct SettingsScreen: View {
                     FootNote(lines: ["Pot \(appVersion)"])
                 }
             }
+            .scrollPosition($position)
         }
         .background(Palette.bgDeep)
+        .onChange(of: store.topTick["settings"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task {
             let s = store.settingsApi.get()
             autoSync = s.autoSyncPrices
@@ -241,7 +244,7 @@ private struct LeaguePicker: View {
                     if i > 0 { Hairline(indent: 16) }
                     Button {
                         store.setLeague(l.value)
-                        store.sheet = nil
+                        store.dismissSheet()
                     } label: {
                         HStack(spacing: 8) {
                             Text(l.value).font(.system(size: 15)).foregroundStyle(l.value == store.league ? Palette.gold : Palette.fg)
