@@ -18,10 +18,10 @@
 - next: 修复轮 1 已完成并独立复核（分支提交 abc6049；evidence/T1-fix1-bench2-all.log、T1-fix1-bench2-all-mem.log、T1-fix1-bench2-graph.log、T1-fix1-review-rerun.log：三候选 V0 40680.7845 / 51849.7716 / 54058.3335，单候选 CPU 4.7s，三候选 8.9–9.1s，驻留峰值 49.9MB、瞬时 83MB，graphCore 17.83MB，分位数改为 4000 次抽样）。修复轮 2 进行中：禁用掩码回退到桶内次便宜成员、护栏节奏与 cost/lockTries 比对、rollout 同种子漂移根因、seal 后调用抛错、负值钳位告警、重型用例拆到 test/heavy、全量 npm test。复核通过后 T1 改 done。已知可再省的 CPU：初始策略前 7 轮 V0=∞（策略不可达目标），改用"先保证可达"的初始策略可少跑约 0.4s，留到 T2
 
 ## T2 宿主与时间片：utilityProcess + 25% 占空比 + 100ms 窗口采样
-- status: todo
+- status: doing
 - depends: T1
-- evidence:
-- next: ipc.ts 加求解/进度/取消通道，主进程 fork utilityProcess，求解循环按块推进并让出；验收 4 与 2 的 Electron 口径
+- evidence: T2(a) 内核分块让出已完成并独立复核（分支提交 01d59f6：runner.ts、六处循环改生成器、solveCandidatesSliced；分块版与同步版逐位一致；取消 2–3ms；详解补 targetGainRates/targetLossRates，恒等式 Σuses×(gain−loss)=1；初始策略改"命中概率最大"后候选 1 轮数 28→24、同步 CPU 9.4s）。占空比实测 evidence/T2a-t2-final-duty-20-60.log、-25-75、-15-45、T2a-t2-duty-25-100.log、T2a-t2-duty-coarse.log：20/60 节拍 CPU 20.6s（同步 9.4s）、墙钟 67s、100ms 窗口 p50 27%、35–41% 窗口超 30%；2000/6000 同为 25% 占空比只要 9.9s——短片段被降频/调去小核，惩罚随片长而不随占空比；25/100 超线窗口 7% 但墙钟 106s。强制 gc 细粒度探针驻留峰值 67MB（建图期分页数组，seal 前），高于 60MB 开发线、低于 100MB。
+- next: 等节拍 × 后台 QoS 对照实测（50/150、100/300、200/600、500/1500，taskpolicy -b）出表后请用户在"任意 100ms 窗口 ≤30%"与"1 秒窗口 ≤30%（或后台 QoS）"之间重拍口径；随后做 T2(b) 移植到主仓 src/、utilityProcess 与 ipc 通道、Electron 口径的 private 内存与占空比实测；建图期分页数组提前释放把驻留峰值压回 60MB 以内
 
 ## T3 方案面板原型评审
 - status: todo

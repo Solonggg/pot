@@ -10,6 +10,8 @@
 - 时间片实测：算 15ms 让 185ms 稳态 7.4–7.7%，20/180 为 9.9–10.3%；进程启动第一个 1 秒窗口 19–22%（来源：`duty2.mjs`）。
 - utilityProcess 空载 RSS 58MB，SharedArrayBuffer 与 WASM SIMD 可用；Electron 内置 Node 20.18，与基准用的 Node 23 不同版本（来源：`electron-utility/eut.log`）。
 - 任何时刻只跑一个重计算进程，重型用例不进默认测试集（来源：D7 卡死复盘；Wiki「算法方案先按最坏规模实测资源峰值」）。
+- 本机（M4）上 ≤30ms 的短计算片段后接休眠会被降频/调去小核：20ms 算 60ms 歇的节拍让同样的求解多花 2.2 倍 CPU（9.4s→20.6s），2 秒算 6 秒歇（同为 25% 占空比）只要 9.9s；纯算术微基准 20ms 片贵 10.8 倍（来源：`evidence/T2a-t2-final-duty-20-60.log`、`T2a-t2-duty-coarse.log`，T2(a) 独立复核）。
+- 100ms 采样窗口下即使 25/100 节拍仍有约 7% 窗口超 30%，来自 V8 并发 GC/JIT 线程与启动段（sql.js + game.db 加载约 110ms 墙钟、200% 多线程占用）（来源：`T2a-t2-duty-25-100.log`）。
 
 ## 编号决策
 
