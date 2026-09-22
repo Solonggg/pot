@@ -25,9 +25,15 @@
 
 ## T4 方案面板原型：候选卡片、省钱/省事/稳、区间条、路线、少见阶段折叠
 - status: blocked
+- depends: T1, T6
+- evidence: .vibeflow/specs/2026-09-22-做装方案非AI修复/evidence/T4-proto-cards.png、T4-proto-rail.png、T4-proto-pending.png（第一版；原型源文件所在的 scratchpad 已随应用重启清空，需重建）
+- next: 用户反馈"没有把每一步的结果写出来"；等 D7 方向定下后，按 T6 数据重建原型，每步写明结果（成功率、命中哪条目标、会洗掉哪条）
+
+## T6 每一步的结果：过程详解阶段增加各目标每轮命中/丢失概率
+- status: doing
 - depends: T1
-- evidence: .vibeflow/specs/2026-09-22-做装方案非AI修复/evidence/T4-proto-cards.png、T4-proto-rail.png、T4-proto-pending.png（原型源文件在会话 scratchpad/craft-plan-proto/）
-- next: 等用户评审原型；通过前不改方案面板代码
+- evidence: explain.ts 新增 gains/losses，explain.test.ts 新增"每个目标全程净命中 1 次"恒等式，5 用例通过（节杖真实价格误差 <1e-4）；改动未提交，等 D7
+- next: D7 定为保留 MDP 后提交，并用新数据重建原型
 
 ## T5 方案面板落地
 - status: todo
