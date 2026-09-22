@@ -308,6 +308,10 @@ details.filter-section[open] {
 }
 
 /* ---- 输入联想浮层 ---- */
+/* 输入框外层作为浮层的定位基准 */
+.affix-input-wrap {
+  position: relative;
+}
 .suggestions {
   position: absolute;
   left: 0;
@@ -335,6 +339,26 @@ details.filter-section[open] {
 .suggestion:hover,
 .suggestion.hover {
   background: rgba(172, 149, 99, 0.08);
+}
+/* 词缀联想行：主文一行，英文原文或档位信息一行 */
+.suggestion-main {
+  display: block;
+  color: var(--fg);
+  font-size: 12px;
+}
+.suggestion-main .en-fallback {
+  color: var(--warn);
+  font-size: 10px;
+  margin-left: 6px;
+  border: 1px solid var(--warn);
+  border-radius: 2px;
+  padding: 0 3px;
+}
+.suggestion-en {
+  display: block;
+  color: var(--faint);
+  font: 10px var(--font-mono);
+  margin-top: 2px;
 }
 
 /* ---- 角饰面板（顶部操作条等复用）---- */
