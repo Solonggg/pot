@@ -42,7 +42,7 @@
 - next: 无
 
 ## T7 真机复核与评审通过
-- status: doing
+- status: done
 - depends: T6
-- evidence:
-- next: 已无线安装到用户手机并启动（2026-09-22）；等用户真机查看，明确回复「评审通过」后才进入 M2，用户明确回复「评审通过」后才进入 M2
+- evidence: .vibeflow/specs/2026-09-22-iOS界面原型/evidence/T7-price-detail-final.png（终版模拟器截图，真机装的同一版）；用户 2026-09-22 真机查看后回复「评审通过」，见 D17（D14–D16 为真机评审中的修改）
+- next: 进入 M2（另开 spec）
