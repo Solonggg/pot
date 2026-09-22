@@ -117,17 +117,17 @@
 - 范围: `.vibeflow/config.json`、本目录 `evidence/`
 
 ## T15 文档：iOS 读取的表和字段、目录树
-- status: todo
+- status: done
 - depends: T7
-- evidence:
-- next: 在 `doc/architecture/database/design.md`「读取边界」后新增「iOS 端读取的表和字段」一节：按 design 第 5 节列出 `meta`、`league`、`item_class`、`modifier`、`item`、`item_base_detail`、`item_unique_detail`、`item_currency_detail`、`item_term`、`trade_item` 及各自用到的列，并写明「改这些表时同步改 `ios/Sources/Data/GameDataApi.swift` 并重跑比对样例」；`doc/standards/engineering.md` 目录树加 `ios/` 一行与验证命令加 iOS 一行；`doc/README.md` 与根 `CLAUDE.md` 把「ios/ iOS 工程（尚未建立）」改为已建立并指向 `doc/product/ios-app.md`；全仓搜索「尚未建立」确认无残留
+- evidence: doc/architecture/database/design.md（新增「iOS 端读取的表和字段」10 张表）、doc/standards/engineering.md、doc/README.md、CLAUDE.md、README.md
+- next: 无
 - 范围: `doc/architecture/database/design.md`、`doc/standards/engineering.md`、`doc/README.md`、`CLAUDE.md`
 
 ## T16 模拟器逐屏截图核验
-- status: todo
+- status: done
 - depends: T14
-- evidence:
-- next: 跑 `cd ios && scripts/shot.sh <本目录 evidence>`，产出并逐张肉眼核对：`T16-prices.png`、`T16-price-detail.png`、`T16-mods-list.png`、`T16-mods-panel.png`、`T16-mods-ilvl.png`、`T16-items.png`、`T16-item-detail.png`、`T16-settings.png`、`T16-league.png`、`T16-league-fallback.png`（`-pot.league "Runes of Aldur"`）、`T16-lang-tw.png`、`T16-lang-en.png`、`T16-offline-cached.png`、`T16-offline-empty.png`（清缓存后 `-pot.offline YES`）；对照 M1 归档 `evidence/T6-*.png` 检查布局一致、无裸 key、无占位方块（联网时）；发现问题回对应屏任务修后重截。T10 交接：poe2scout 现已有「Runes of Aldur」，回退截图改用 `-pot.league "Settlers of Kalguur"`
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T16-overview.png（14 屏总览）及 T16-prices.png 等 14 张
+- next: 无（逐张核对：布局与原型一致、无裸 key、联网无占位图标；回退截图改用 Settlers of Kalguur）
 - 范围: 本目录 `evidence/`；不改源码（发现问题记回对应任务）
 
 ## T17 真机安装与飞行模式核验

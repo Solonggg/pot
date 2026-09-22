@@ -17,6 +17,7 @@ desktop/             桌面工程（命令在此目录下执行）
 ├── pipeline/        构建期与同步数据管线，产物写入 shared/
 ├── resources/       桌面专用：白名单 JSON、sql-wasm 与 sidecar
 └── test/            对应 main、preload、renderer、shared 和 pipeline
+ios/                 iOS 工程：SwiftUI，XcodeGen 生成工程文件
 doc/                 规范、架构、产品、需求、调研与历史归档
 ```
 
@@ -84,6 +85,12 @@ POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 ```
 
 `POT_SHOT_VIEW=results` 会发起真实 trade2 请求；其他常用视图读取本地数据。真实接口测试受网络和官方限流影响，失败时必须区分环境问题与代码回归，不能直接忽略。
+
+iOS 改动验证：
+
+```bash
+cd ios && scripts/test.sh
+```
 
 ## 变更纪律
 

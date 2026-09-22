@@ -2,7 +2,7 @@
 
 Pot 是 Path of Exile 2 桌面工具箱，技术栈为 Electron、React、TypeScript 和 SQLite。
 
-仓库目录：`desktop/` 桌面工程，`shared/` 两端共用的数据与素材（`game.db`、图标），`ios/` iOS 工程（尚未建立）。
+仓库目录：`desktop/` 桌面工程，`shared/` 两端共用的数据与素材（`game.db`、图标），`ios/` iOS 工程，详见 `doc/product/ios-app.md`。
 
 ## 开始任务
 
@@ -21,6 +21,8 @@ POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 ```
 
 所有视图读取本地数据，截图流程不发起网络请求。
+
+iOS 端测试：`cd ios && scripts/test.sh`
 
 ## 硬性边界
 

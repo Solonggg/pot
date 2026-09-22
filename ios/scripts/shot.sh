@@ -32,6 +32,6 @@ shot offline-cached -pot.tab prices -pot.offline YES
 # 删掉物价缓存再截离线空态
 rm -f "$(xcrun simctl get_app_container "$DEV" "$BID" data)/Library/Application Support/prices-cache.json"
 shot offline-empty -pot.tab prices -pot.offline YES
-shot league-fallback -pot.tab prices -pot.league "Runes of Aldur"
+shot league-fallback -pot.tab prices -pot.league "Settlers of Kalguur"
 shot lang-tw -pot.tab prices -pot.lang tw
 shot lang-en -pot.tab prices -pot.lang en

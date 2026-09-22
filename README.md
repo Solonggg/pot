@@ -8,7 +8,7 @@ Pot 是面向 Path of Exile 2 玩家的桌面工具箱，集成市场搜索、�
 
 - `desktop/`：桌面工程（源码、测试、数据管线、打包配置），开发命令都在这里执行
 - `shared/`：两端共用的数据与素材，`data/` 放 `game.db`、`patches.json`，`assets/` 放图标与 UI 素材
-- `ios/`：iOS 工程（尚未建立）
+- `ios/`：iOS 工程（SwiftUI，见 `doc/product/ios-app.md`）
 - `doc/`：文档中心
 
 ## 文档

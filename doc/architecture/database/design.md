@@ -107,6 +107,25 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 - renderer 启动时通过 IPC 获取 `GameData`，不直接执行 SQL。
 - 详情类 IPC 读取同一个数据库，并在 datasync 换库后统一失效缓存。
 
+## iOS 端读取的表和字段
+
+`ios/Sources/Data/GameDataApi.swift` 直接对 `shared/data/game.db` 执行只读 SQL，不经过 desktop 的 IPC 或 `load.ts`。用到以下表和列：
+
+| 表 | 用到的列 |
+|---|---|
+| `meta` | `key`、`value` |
+| `league` | `id`、`realm`、`text`、`sort` |
+| `item_class` | `code`、`group_code`、`name_en`、`name_cn`、`name_tw`、`sort` |
+| `modifier` | `id`、`gen`、`family`、`name`、`tier`、`ilvl`、`weight`、`stat_scope`、`stat_hash`、`text_en`、`text_cn`、`text_tw`、`class_code`、`pool` |
+| `item` | `id`、`name_en`、`kind`、`name_cn`、`name_tw`、`market_id`、`market_name_cn`、`market_name_tw` |
+| `item_base_detail` | `item_id`、`slug`、`cls`、`grp`、`icon`、`tt_en`、`tt_cn`、`tt_tw` |
+| `item_unique_detail` | `item_id`、`grp`、`icon`、`base_en`、`base_cn`、`base_tw`、`tt_en`、`tt_cn`、`tt_tw` |
+| `item_currency_detail` | `item_id`、`stack_max`、`variant`、`tt_en`、`tt_cn`、`tt_tw` |
+| `item_term` | `term_en`、`term_cn`、`term_tw` |
+| `trade_item` | `category`、`type_en`、`name_en`、`type_tw`、`type_cn`、`name_tw`、`name_cn`、`is_unique`、`sort` |
+
+改这些表或列时，同步改 `ios/Sources/Data/GameDataApi.swift`，并重跑比对样例：`cd desktop && POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures`，再跑 `cd ios && scripts/test.sh`。
+
 ## Schema 变更要求
 
 任何 schema 变更必须同时完成：

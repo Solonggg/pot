@@ -38,7 +38,7 @@
 
 ## 仓库目录
 
-仓库按端拆分：`desktop/` 为桌面工程，`shared/` 为两端共用的数据与素材，`ios/` 为 iOS 工程（尚未建立）。
+仓库按端拆分：`desktop/` 为桌面工程，`shared/` 为两端共用的数据与素材，`ios/` 为 iOS 工程，详见[iOS App](product/ios-app.md)。
 `requirements/completed/`、`research/`、`archive/` 等历史文档中的源码路径是 2026-09-22 拆分前的位置，
 对应关系见[工程规范](standards/engineering.md)的目录一节。
 
