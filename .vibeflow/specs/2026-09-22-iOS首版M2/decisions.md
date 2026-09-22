@@ -212,6 +212,12 @@
 - 做法：`SheetHost` 常驻在最上层，`store.sheetShown` 驱动遮罩透明度与内容位移；`present` 先在屏幕下方画出内容，下一轮再升起；`dismissSheet` 降下后再清空。
 - 下一步：无。
 
+### D36 2026-09-22 配色整体提亮一档（方案 B：底色与文字一起提亮）（用户拍板）
+- 理由：用户真机反馈「整体配色好像太暗了，导致阅读起来费劲」；给出现在 / A 只提亮文字 / B 整体提亮三组对比截图（`evidence/T18-palette-compare.png`），用户选 B。
+- 取值：bgDeep #15110b、bg #1c1711、surface #241e16、surface-2 #2b241a、surface-hover #342c20、border-soft #362e21、border #483d2a、gold-line #5e4d2d、gold-dim #947038、fg #f7eed6、fg-2 #d6caa4、muted #aaa396、faint #908a7e、gold #c6ad78、gold-bright #ffe6a0、success #7fbd87、danger-text #e07269、magic #9c9cff、列表传奇名 #c97a3c；tooltip 卡内的游戏配色不变。
+- 影响：iOS 与桌面 tokens 不再同值（规划 D19「颜色从桌面导出」在 iOS 端按本条调整）。
+- 下一步：用户真机确认。
+
 ## 必须问桶留档
 
 三项都属于难以逆转或影响后续所有测试代码的选择，用户已按推荐答案拍板，见 D23–D25。

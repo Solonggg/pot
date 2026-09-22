@@ -138,7 +138,7 @@
 - 范围: 本目录 `evidence/`、`decisions.md`
 
 ## T18 界面细节与动画（D34）
-- status: doing
+- status: 待真机回归
 - depends: T16
-- evidence:
-- next: 按 D34 清单实现；模拟器逐项录屏或截图核对；`scripts/test.sh` 全绿；装真机给用户看
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T18-test.log（83 个全过）、.vibeflow/specs/2026-09-22-iOS首版M2/evidence/T18-palette-compare.png、.vibeflow/specs/2026-09-22-iOS首版M2/evidence/T18-device.log（已无线安装到真机）
+- next: 等用户真机确认动画与新配色（D34–D36）
