@@ -128,11 +128,18 @@ function gsAitken(m: number, tol: number, maxSweeps: number, sweep: (d: Float64A
   return false
 }
 
-/** 枚举可达状态图 + 乐观策略迭代求解(§9) */
+/**
+ * 动作的操作次数:普通动作 1;预知(lock)变体 = 期望预知轮数(每轮发丝+品质也是操作)。
+ * lockTries 由 transition 在建图时回填,建图后可读。
+ */
+export const unitCostOf = (a: MdpAction): number => (a.lock ? Math.max(1, a.lockTries ?? 1) : 1)
+
+/**
+ * 枚举可达状态图 + 乐观策略迭代求解(§9)。
+ * 默认成本 = 期望操作次数(unitCostOf);传 costOf(通货价) = 期望成本。
+ * costOf 返回非有限值(如缺价通货)的动作不入图。
+ */
 export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction) => number; maxIter?: number; homogenisingOk?: boolean; disabled?: string[] } = {}): MdpSolution {
-  // 默认成本 = 期望操作次数:普通动作 1;预知(lock)变体 = 期望预知轮数(每轮发丝+品质也是操作);
-  // 传 costOf(通货价) = 期望成本。lockTries 由 transition 在建图时回填,此处可读。
-  const unitCostOf = (a: MdpAction): number => (a.lock ? Math.max(1, a.lockTries ?? 1) : 1)
   const costOf = opts.costOf ?? unitCostOf
   const maxPi = Math.min(opts.maxIter ?? 300, 1000) // OPI 轮数上限(近似轮廉价,认证通过即停)
   const lowThr = lowThreshold(input.targets, input.pools) // §7A 填充分层阈值(削切安全档)
@@ -202,6 +209,8 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
       if (!raw.length) continue
       // 禁用剔除(在支配去重之前):lockTries 已由 transition 回填,mdpCostItems 拿到准确期望轮数
       if (disabledSet.size && mdpCostItems(action, ctx.targets, ctx.pools, input.state.baseCode).some((it) => disabledSet.has(it.currency))) continue
+      const cost = costOf(action)
+      if (!Number.isFinite(cost)) continue
       const L = raw.length
       if (L > scrNx.length) { scrNx = new Int32Array(L * 2); scrP = new Float64Array(L * 2) }
       for (let k = 0; k < L; k++) { // 规范序(按 nx 插入排序):比对与覆写都按同序
@@ -214,7 +223,6 @@ export function solveMdp(input: CraftRouteInput, opts: { costOf?: (a: MdpAction)
       }
       let h = Math.imul(L, 2654435761)
       for (let k = 0; k < L; k++) h = Math.imul(h ^ scrNx[k], 2654435761)
-      const cost = costOf(action)
       let dup = -1
       const bucket = buckets.get(h)
       if (bucket) {

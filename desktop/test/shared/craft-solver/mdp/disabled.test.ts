@@ -74,4 +74,14 @@ describe('MDP 禁用通货/预兆(opts.disabled)', () => {
     expect(off.value[off.startId]).toBeCloseTo(base.value[base.startId], 9)
     expect(off.states).toBe(base.states)
   })
+
+  it('costOf 返回非有限值(缺价)的动作不入图', () => {
+    const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix' })]
+    const p = pools({ normal: [mod({ statId: 'a', family: 'A', weight: 1 }), mod({ statId: 'f', family: 'F', weight: 399 })] })
+    const noLock = (a: Parameters<typeof mdpCostItems>[0]): number =>
+      mdpCostItems(a, tg, p, 'Ring').some((it) => it.currency === "Hinekora's Lock") ? Infinity : 1
+    const off = solveMdp({ state: state({}), targets: tg, pools: p }, { costOf: noLock })
+    expect(graphCurrencies(off, tg, p, 'Ring').has("Hinekora's Lock")).toBe(false)
+    expect(off.solvable).toBe(true)
+  })
 })

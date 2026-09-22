@@ -3,6 +3,7 @@ import { solveMdp } from '@shared/craft-solver/mdp/solve'
 import { extractPlan, extractPlanFrom, extractTopPlans } from '@shared/craft-solver/mdp/plan'
 import { extractExplain } from '@shared/craft-solver/mdp/explain'
 import { mdpCostItems } from '@shared/craft-solver/mdp/cost'
+import { solveCandidates } from '@shared/craft-solver/mdp/candidates'
 import { abstractSignature, toAbstract } from '@shared/craft-solver/mdp/state'
 import { lowThreshold } from '@shared/craft-solver/mdp/transition'
 import type { CraftAffixInstance, CraftItemState, CraftRoutePools, SolEssence, SolMod, TargetAffixSpec } from '@shared/craft-solver'
@@ -250,6 +251,25 @@ describe('MDP Warstaff 82 级 6T1 真实量级价格性能用例', () => {
     expect(plan.steps.length).toBeGreaterThan(0)
     expect(Number.isFinite(plan.expectedTotal)).toBe(true)
     expect(plan.expectedTotal).toBeGreaterThan(0)
+    expect(ms).toBeLessThan(15000)
+  }, 60000)
+})
+
+describe('MDP Warstaff 82 级候选打法(真实量级价格)', () => {
+  it('3T1:逐级换主力通货得到多个打法,期望成本不降,抽样均值与精确期望相符', () => {
+    const caseTargets = [prefixT1Targets[0], prefixT1Targets[1], suffixT1Targets[0]]
+    const prices = new Proxy({} as Record<string, number>, { get: (_t, name) => realPriceFor(String(name)) })
+    const t0 = Date.now()
+    const { candidates, missingPrices } = solveCandidates({ state: blankState, targets: caseTargets, pools }, { prices, homogenisingOk: true })
+    const ms = Date.now() - t0
+    console.log(`[warstaff-candidates] ms=${ms} ` + candidates.map((c) => `-${c.without.join('/') || '无'} E=${c.expectedCost.toFixed(0)} P50/P90=${c.stats.cost.p50.toFixed(0)}/${c.stats.cost.p90.toFixed(0)} ops50=${c.stats.ops.p50}`).join(' | '))
+    expect(missingPrices).toEqual([])
+    expect(candidates.length).toBeGreaterThanOrEqual(2)
+    for (let i = 1; i < candidates.length; i++) expect(candidates[i].expectedCost).toBeGreaterThanOrEqual(candidates[i - 1].expectedCost * (1 - 1e-9))
+    for (const c of candidates) {
+      expect(Math.abs(c.stats.cost.mean - c.expectedCost) / c.expectedCost).toBeLessThan(0.05)
+      expect(c.stats.cost.p10).toBeLessThan(c.stats.cost.p90)
+    }
     expect(ms).toBeLessThan(15000)
   }, 60000)
 })

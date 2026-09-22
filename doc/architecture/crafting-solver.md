@@ -81,7 +81,7 @@ interface CurrencyBehavior {
 - 数据管线负责抓取、归一化和持久化事实。
 - solver 负责基于输入计算合法动作、转移概率和策略。
 - UI 价格只通过 `costOf` 注入，不写回机制数据。
-- 缺价通货使用 worker 当前定义的回退成本并回传 `missingPrices`，界面必须提示不完整价格条件。
+- 含缺价通货的动作不参与求解（`costOf` 返回非有限值的动作不入图），缺价名单经 `missingPrices` 回传，界面逐项列出。
 
 ## 不变式
 

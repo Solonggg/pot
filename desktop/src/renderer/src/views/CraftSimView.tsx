@@ -577,7 +577,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     }
     w.onmessage = (ev: MessageEvent<{ tops: MdpPlan[]; missingPrices: string[]; explain: MdpExplain | null } | { error: string }>): void => {
       if ('error' in ev.data) { console.error('[craft-mdp] 求解异常', ev.data.error); finish('unsolvable'); return }
-      finish(ev.data.tops.length ? { tops: ev.data.tops, priced: !!priceData, divine: priceData?.divine ?? 0, missing: ev.data.missingPrices, explain: ev.data.explain } : 'unsolvable')
+      finish({ tops: ev.data.tops, priced: !!priceData, divine: priceData?.divine ?? 0, missing: ev.data.missingPrices, explain: ev.data.explain })
     }
     w.onerror = (e): void => { console.error('[craft-mdp] worker 异常', e); finish('unsolvable') }
     w.postMessage({ state: startState, targets, pools, prices: priceData?.map, disabled: [...disabled] })
@@ -599,7 +599,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   }, [autosim, targets, feasibility, mdp]) // runMdp 每渲染新建,不入依赖;以上收敛量足够触发一次
   useEffect(() => {
     // 截图驱动收尾:求解落地后滚到过程详解面板,让单轨图入镜
-    if (autosim && mdp !== null && mdp !== 'unsolvable') requestAnimationFrame(() => document.querySelector('.cs2-rail-panel')?.scrollIntoView({ block: 'start' }))
+    if (autosim && mdp !== null && mdp !== 'unsolvable' && mdp.tops.length) requestAnimationFrame(() => document.querySelector('.cs2-rail-panel')?.scrollIntoView({ block: 'start' }))
   }, [autosim, mdp])
 
   // P1 候选词缀清单:按 effect.added 的池过滤语义现算该阶段可能出的词缀组。
@@ -644,6 +644,9 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       ))}
     </>
   )
+  // 缺价通货名单(当前语言),这些通货未参与求解
+  const missingNote = (missing: string[]): string =>
+    t('craftsim.pricePartial', lang, { n: missing.length, names: missing.map((en) => currencyName(en, lang)).join(lang === 'en' ? ', ' : '、') })
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
@@ -790,7 +793,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div className="cs2-plancol">
         <div className="regex-panel">
           <h4>{t('craftsim.autoPlan', lang)}</h4>
-          <div className="cs2-weightnote">ⓘ {t('craftsim.weightNote', lang)}</div>
+          <div className={`cs2-weightnote${weighted ? '' : ' warn'}`}>ⓘ {t(weighted ? 'craftsim.weightNote' : 'craftsim.equalWeightNote', lang)}</div>
           {targets.length === 0 ? <div className="regex-empty">{t('craftsim.noTargets', lang)}</div> : (
             <>
               <div className="cs2-chip-groups">
@@ -818,8 +821,11 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                   <div className="cs2-illegal-head">{t('craftsim.illegalTitle', lang)}</div>
                   {(feasibility && !feasibility.legal ? feasibility.reasons : []).concat(exclusionReasons).map((r) => <div key={r} className="cs2-illegal-row">{r}</div>)}
                 </div>
-              ) : mdp === 'unsolvable' ? (
-                <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>
+              ) : mdp === 'unsolvable' || (mdp !== null && !mdp.tops.length) ? (
+                <>
+                  <div className="cs2-warn">{t('craftsim.noRoute', lang)}</div>
+                  {mdp !== 'unsolvable' && mdp.missing.length > 0 && <div className="cs2-pricenote">{missingNote(mdp.missing)}</div>}
+                </>
               ) : mdp === null ? (
                 <button type="button" className="cs2-compute-btn" onClick={computing ? cancelMdp : runMdp} data-action="compute-mdp">
                   {computing ? t('craftsim.computingCancel', lang) : t('craftsim.compute', lang)}
@@ -828,7 +834,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <>
                   <div className="cs2-pricenote">
                     {mdp.priced
-                      ? (mdp.missing.length ? t('craftsim.pricePartial', lang, { n: mdp.missing.length }) : t('craftsim.priceOn', lang))
+                      ? (mdp.missing.length ? missingNote(mdp.missing) : t('craftsim.priceOn', lang))
                       : t('craftsim.priceOff', lang)}
                   </div>
                   {mdp.tops.map((tp, ti) => (
