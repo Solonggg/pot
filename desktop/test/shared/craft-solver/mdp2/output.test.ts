@@ -90,19 +90,20 @@ describe('mdp2 输出阶段 合成用例', () => {
     // 每个目标全程净命中 1 次
     for (const v of netHitPerTarget(res, ctx)) expect(v).toBeCloseTo(1, 6)
 
-    const m = costMoments(res, ctx)!
-    expect(m.cost.mean).toBeCloseTo(400, 0)
-    // 几何分布变异系数 ≈ sqrt(1-p)/1 ≈ 1
-    expect(m.cost.sd / m.cost.mean).toBeGreaterThan(0.85)
-    expect(m.cost.sd / m.cost.mean).toBeLessThan(1.15)
-    expect(m.cost.variance).toBeGreaterThan(0)
     const sim = rollout(res, ctx, { runs: 2000, seed: 1 })!
     expect(sim.runs).toBe(2000)
+    const m = costMoments(res, ctx, sim)!
+    expect(m.cost.exact.mean).toBeCloseTo(400, 0)
+    // 几何分布变异系数 ≈ sqrt(1-p)/1 ≈ 1
+    expect(m.cost.exact.sd / m.cost.exact.mean).toBeGreaterThan(0.85)
+    expect(m.cost.exact.sd / m.cost.exact.mean).toBeLessThan(1.15)
+    expect(m.cost.exact.variance).toBeGreaterThan(0)
     // 2000 次、CV≈1 → 标准误约 2.2%，10% 容差
-    expect(Math.abs(sim.cost.mean - m.cost.mean) / m.cost.mean).toBeLessThan(0.1)
-    // 指数型分布中位数 ≈ 0.693×均值
-    expect(sim.cost.p50 / m.cost.mean).toBeGreaterThan(0.5)
-    expect(sim.cost.p50 / m.cost.mean).toBeLessThan(0.9)
+    expect(Math.abs(m.cost.sampled.mean - m.cost.exact.mean) / m.cost.exact.mean).toBeLessThan(0.1)
+    // 指数型分布中位数 ≈ 0.693×均值，抽样分位必须低于均值（正态近似会给成均值）
+    expect(m.cost.sampled.p50 / m.cost.exact.mean).toBeGreaterThan(0.5)
+    expect(m.cost.sampled.p50 / m.cost.exact.mean).toBeLessThan(0.9)
+    expect(m.runs).toBe(2000)
   })
 
   it('精髓 1 步必成：单阶段、方差 0、rollout 三分位相等', () => {
@@ -118,13 +119,13 @@ describe('mdp2 输出阶段 合成用例', () => {
     expect(ex.stages[0].uses).toBeCloseTo(1, 6)
     expect(ex.stages[0].forwardTo).toEqual([{ to: -1, prob: 1 }])
     for (const v of netHitPerTarget(res, ctx)) expect(v).toBeCloseTo(1, 6)
-    const m = costMoments(res, ctx)!
-    expect(m.ops.mean).toBeCloseTo(1, 9)
-    expect(m.ops.variance).toBeCloseTo(0, 9)
     const sim = rollout(res, ctx, { runs: 500, seed: 7 })!
-    expect(sim.ops.p10).toBe(1)
-    expect(sim.ops.p50).toBe(1)
-    expect(sim.ops.p90).toBe(1)
+    const m = costMoments(res, ctx, sim)!
+    expect(m.ops.exact.mean).toBeCloseTo(1, 9)
+    expect(m.ops.exact.variance).toBeCloseTo(0, 9)
+    expect(m.ops.sampled.p10).toBe(1)
+    expect(m.ops.sampled.p50).toBe(1)
+    expect(m.ops.sampled.p90).toBe(1)
   })
 
   it('起点已达成：阶段为空、期望 0；不可解返回 null', () => {
@@ -298,9 +299,9 @@ describe('mdp2 输出阶段 Warstaff 2 目标', () => {
     for (const c of candidates) {
       expect(c.converged).toBe(true)
       expect(Math.abs(c.explain.costSum - c.expectedCost) / c.expectedCost).toBeLessThan(1e-6)
-      expect(c.moments.cost.mean).toBeCloseTo(c.expectedCost, 6)
-      expect(c.moments.cost.variance).toBeGreaterThanOrEqual(0)
-      expect(Math.abs(c.sim.cost.mean - c.expectedCost) / c.expectedCost).toBeLessThan(0.25)
+      expect(c.moments.cost.exact.mean).toBeCloseTo(c.expectedCost, 6)
+      expect(c.moments.cost.exact.variance).toBeGreaterThanOrEqual(0)
+      expect(Math.abs(c.moments.cost.sampled.mean - c.expectedCost) / c.expectedCost).toBeLessThan(0.25)
       expect(c.plan.steps[0].action.label.length).toBeGreaterThan(0)
     }
   }, 180000)

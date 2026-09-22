@@ -39,6 +39,7 @@ class PagedI32 {
   get(i: number): number { return this.pages[i >>> PAGE_BITS][i & PAGE_MASK] }
   set(i: number, v: number): void { this.pages[i >>> PAGE_BITS][i & PAGE_MASK] = v }
   byteLength(): number { return this.pages.length * PAGE_SIZE * 4 }
+  release(): void { this.pages = [] }
 }
 
 class PagedF32 {
@@ -52,6 +53,65 @@ class PagedF32 {
   get(i: number): number { return this.pages[i >>> PAGE_BITS][i & PAGE_MASK] }
   set(i: number, v: number): void { this.pages[i >>> PAGE_BITS][i & PAGE_MASK] = v }
   byteLength(): number { return this.pages.length * PAGE_SIZE * 4 }
+  release(): void { this.pages = [] }
+}
+
+/** 32 位整数的置位个数 */
+function popcount(x: number): number {
+  let v = x - ((x >>> 1) & 0x55555555)
+  v = (v & 0x33333333) + ((v >>> 2) & 0x33333333)
+  v = (v + (v >>> 4)) & 0x0f0f0f0f
+  return Math.imul(v, 0x01010101) >>> 24
+}
+
+/** 每块位图的字数（512 个动作一块） */
+const RANK_WORDS = 16
+
+/**
+ * 预知轮数的稀疏存储：位图标记哪些动作是 lock 变体，值按 lock 动作顺序紧凑存 Float32，
+ * 每 512 个动作一个前缀计数，取值时数块内位图得到紧凑下标。非 lock 动作恒为 0。
+ */
+class LockTries {
+  private bits: Uint32Array
+  private prefix: Int32Array
+  private vals: Float32Array
+  count = 0
+
+  constructor(src: PagedF32, n: number) {
+    const words = (n + 31) >>> 5
+    this.bits = new Uint32Array(words)
+    this.prefix = new Int32Array(((words + RANK_WORDS - 1) / RANK_WORDS | 0) + 1)
+    let c = 0
+    for (let i = 0; i < n; i++) {
+      if (src.get(i) !== 0) { this.bits[i >>> 5] |= 1 << (i & 31); c++ }
+    }
+    this.count = c
+    this.vals = new Float32Array(c)
+    let w = 0
+    for (let i = 0; i < n; i++) {
+      const v = src.get(i)
+      if (v !== 0) this.vals[w++] = v
+    }
+    let acc = 0
+    for (let b = 0; b * RANK_WORDS < words; b++) {
+      this.prefix[b] = acc
+      for (let t = b * RANK_WORDS; t < Math.min(words, (b + 1) * RANK_WORDS); t++) acc += popcount(this.bits[t])
+    }
+    this.prefix[this.prefix.length - 1] = acc
+  }
+
+  at(i: number): number {
+    const w = i >>> 5
+    const bit = 1 << (i & 31)
+    if ((this.bits[w] & bit) === 0) return 0
+    const b = (w / RANK_WORDS) | 0
+    let r = this.prefix[b]
+    for (let t = b * RANK_WORDS; t < w; t++) r += popcount(this.bits[t])
+    r += popcount(this.bits[w] & (bit - 1))
+    return this.vals[r]
+  }
+
+  byteLength(): number { return this.bits.byteLength + this.prefix.byteLength + this.vals.byteLength }
 }
 
 /** 动作编码的 kind 序号（与 MdpActionKind 联合序一致） */
@@ -168,6 +228,16 @@ class KeyCache {
   byteLength(): number {
     return this.slots.byteLength + this.keyA.byteLength + this.keyB.byteLength + this.tpl.byteLength + this.cost.byteLength + this.lock.byteLength
   }
+
+  /** 建图结束后释放（只在建图期有用） */
+  release(): void {
+    this.slots = new Int32Array(0)
+    this.keyA = new Int32Array(0)
+    this.keyB = new Float64Array(0)
+    this.tpl = new Int32Array(0)
+    this.cost = new Float64Array(0)
+    this.lock = new Float32Array(0)
+  }
 }
 
 export interface BuildOptions {
@@ -176,10 +246,13 @@ export interface BuildOptions {
   disabled?: string[]
   /** 模板键复用（默认开启；关掉即逐 (状态,动作) 调 transition） */
   keyReuse?: boolean
-  /** 模板键缓存条目上限（建图期临时结构，默认 2^18 ≈ 9.4MB） */
+  /** 模板键缓存条目上限（建图期临时结构，默认 2^19 ≈ 18.9MB，建图结束即释放） */
   keyCacheSize?: number
   stateCap?: number
 }
+
+/** 键缓存命中的抽样复核间隔：每第 64 次命中重算一次 transition 与缓存模板对拍 */
+const VERIFY_EVERY = 64
 
 export interface GraphStats {
   buildMs: number
@@ -191,6 +264,8 @@ export interface GraphStats {
   diffVectors: number
   transitionCalls: number
   keyHits: number
+  /** 键复用抽样复核次数 */
+  keyVerifies: number
   keyCacheEntries: number
   keyCacheCapacity: number
   bytes: Record<string, number>
@@ -327,7 +402,7 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   const diffs = new PackedTable(1 << 10) // 键 = packed 偏移
   let diffCodeOf = new Float64Array(1024)
   const templates = new TemplateStore()
-  const cache = new KeyCache(keyReuse ? (opts.keyCacheSize ?? 1 << 18) : 1024)
+  const cache = new KeyCache(keyReuse ? (opts.keyCacheSize ?? 1 << 19) : 1024)
   const masks = maskFields(layout)
   const maskedPacked = new Float64Array(MASK_COUNT)
 
@@ -342,6 +417,46 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   const dstFields = new Int32Array(NF)
   let scrDi = new Int32Array(64)
   let scrP = new Float64Array(64)
+  let vfDi = new Int32Array(64)
+  let vfP = new Float64Array(64)
+  let keyVerifies = 0
+
+  /**
+   * 键复用护栏：重算一次 transition，与缓存模板逐分支比对（差向量 id 序列相同、概率相对差 ≤1e-11）。
+   * 对不上说明该 kind 的模板键少读了影响分布的状态字段，立即抛错。
+   */
+  const verifyHit = (s: ReturnType<typeof fieldsToAbstract>, action: MdpAction, tid: number, packed: number): void => {
+    keyVerifies++
+    const bad = (why: string): never => {
+      throw new Error(`mdp2: 模板键复用复核失败（${why}）kind=${action.kind} label=${action.label} 状态packed=${packed} 掩码=${MASK_OF_KIND[action.kind]}`)
+    }
+    const raw = transition(s, action, ctx)
+    let m = 0
+    for (let k = 0; k < raw.length; k++) {
+      const p = raw[k].prob
+      if (!(p > 1e-12)) continue
+      const di = diffs.find(packState(raw[k].next) - packed)
+      if (di < 0) bad('出现模板里没有的后继')
+      if (m + 1 > vfDi.length) {
+        const nd = new Int32Array(vfDi.length * 2); nd.set(vfDi); vfDi = nd
+        const np = new Float64Array(vfP.length * 2); np.set(vfP); vfP = np
+      }
+      let j = m
+      while (j > 0 && vfDi[j - 1] > di) { vfDi[j] = vfDi[j - 1]; vfP[j] = vfP[j - 1]; j-- }
+      vfDi[j] = di
+      vfP[j] = p
+      m++
+    }
+    const n = templates.count(tid)
+    if (n !== m) bad(`分支数 模板=${n} 重算=${m}`)
+    const b0 = templates.start(tid)
+    for (let k = 0; k < n; k++) {
+      if (templates.diffAt(b0 + k) !== vfDi[k]) bad(`第 ${k} 条差向量 模板=${templates.diffAt(b0 + k)} 重算=${vfDi[k]}`)
+      const a = templates.probAt(b0 + k)
+      const b = vfP[k]
+      if (a !== b && Math.abs(a - b) > 1e-11 * Math.max(Math.abs(a), Math.abs(b))) bad(`第 ${k} 条概率 模板=${a} 重算=${b}`)
+    }
+  }
 
   const start = toAbstract(input.state, targets, lowThr)
   const startId = states.intern(packState(start))
@@ -399,6 +514,7 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
           scrP[k] = templates.probAt(b0 + k)
           states.intern(packed + diffs.keys[di])
         }
+        if (cache.hits % VERIFY_EVERY === 0) verifyHit(s, action, tid, packed)
       } else {
         transitionCalls++
         const raw = transition(s, action, ctx)
@@ -493,21 +609,54 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   const packed = states.keys.subarray(0, stateCount)
   const diffCount = diffs.size
 
+  // 建图期的临时结构立刻释放，给下面的定长化腾内存
+  const keyCachePeak = keyReuse ? cache.byteLength() : 0
+  cache.release()
+  ctx.rawCache = undefined
+  ctx.chaosAddCache = undefined
+  ctx.aggCache = undefined
+
+  // 动作编码去重成字典：不同编码数 ≤65535 时只存 Uint16 字典下标
+  const codeDict = new PackedTable(1 << 12)
+  for (let i = 0; i < actionCount; i++) codeDict.intern(actCode.get(i))
+  const codeDictSize = codeDict.size
+  const codeWide = codeDictSize > 65535
+  const codeOf = codeWide ? new Int32Array(0) : Int32Array.from(codeDict.keys.subarray(0, codeDictSize))
+  const codeArr: Int32Array | Uint16Array = codeWide ? new Int32Array(actionCount) : new Uint16Array(actionCount)
+  for (let i = 0; i < actionCount; i++) codeArr[i] = codeWide ? actCode.get(i) : codeDict.find(actCode.get(i))
+  actCode.release()
+
+  // 模板 id 同理：模板数 ≤65535 时用 Uint16
+  const tplWide = templates.size > 65535
+  const tplArr: Int32Array | Uint16Array = tplWide ? new Int32Array(actionCount) : new Uint16Array(actionCount)
+  for (let i = 0; i < actionCount; i++) tplArr[i] = actTpl.get(i)
+  actTpl.release()
+
+  const costArr = new Float32Array(actionCount)
+  for (let i = 0; i < actionCount; i++) costArr[i] = actCost.get(i)
+  actCost.release()
+
+  const lockTries = new LockTries(actLock, actionCount)
+  actLock.release()
+  templates.seal()
+
+  const tplBytes = templates.bytes()
   const bytes: Record<string, number> = {
     stateTable: states.byteLength(),
     actStart: actStart.byteLength,
-    actTpl: actTpl.byteLength(),
-    actCost: actCost.byteLength(),
-    actCode: actCode.byteLength(),
-    actLockTries: actLock.byteLength(),
-    tplPages: templates.bytes().pages,
-    tplIndex: templates.bytes().index,
-    tplHashTable: templates.bytes().hashTable,
+    actTpl: tplArr.byteLength,
+    actCost: costArr.byteLength,
+    actCode: codeArr.byteLength + codeOf.byteLength,
+    actLockTries: lockTries.byteLength(),
+    tplPages: tplBytes.pages,
+    tplIndex: tplBytes.index,
+    tplHashTable: tplBytes.hashTable,
     diffDict: diffs.byteLength() + diffCodeOf.byteLength,
-    keyCache: keyReuse ? cache.byteLength() : 0,
+    // 建图期峰值，返回前已释放，不计入 total
+    keyCachePeak,
   }
   bytes.graphCore = bytes.actStart + bytes.actTpl + bytes.actCost + bytes.actCode + bytes.actLockTries + bytes.tplPages + bytes.tplIndex + bytes.diffDict + bytes.stateTable
-  bytes.total = bytes.graphCore + bytes.tplHashTable + bytes.keyCache
+  bytes.total = bytes.graphCore + bytes.tplHashTable
 
   const stats: GraphStats = {
     buildMs: Date.now() - tStart,
@@ -519,12 +668,13 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
     diffVectors: diffCount,
     transitionCalls,
     keyHits: cache.hits,
+    keyVerifies,
     keyCacheEntries: keyReuse ? cache.size : 0,
     keyCacheCapacity: keyReuse ? cache.capacity : 0,
     bytes,
   }
   if (typeof process !== 'undefined' && process.env?.MDP_DEBUG) {
-    console.log(`[mdp2] build states=${stateCount} actions=${actionCount} branches=${branches} templates=${templates.size} tplBranches=${templates.branchTotal} diffs=${diffCount} transitionCalls=${transitionCalls} buildMs=${stats.buildMs}`)
+    console.log(`[mdp2] build states=${stateCount} actions=${actionCount} branches=${branches} templates=${templates.size} tplBranches=${templates.branchTotal} diffs=${diffCount} transitionCalls=${transitionCalls} keyVerifies=${keyVerifies} codes=${codeDictSize}${codeWide ? '(Int32)' : '(Uint16)'} lockActions=${lockTries.count} buildMs=${stats.buildMs}`)
   }
 
   const diffDeltaOf = diffs.keys.subarray(0, diffCount)
@@ -532,10 +682,10 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
     layout, targets, startId, stateCount, processed: nProcessed, truncated,
     packed, states, actStart, actionCount, templates,
     diffDeltaOf, diffCodeOf: diffCodeOf.subarray(0, diffCount), diffCount,
-    actTplAt: (i: number) => actTpl.get(i),
-    actCostAt: (i: number) => actCost.get(i),
-    actCodeAt: (i: number) => actCode.get(i),
-    actLockTriesAt: (i: number) => actLock.get(i),
+    actTplAt: (i: number) => tplArr[i],
+    actCostAt: (i: number) => costArr[i],
+    actCodeAt: (i: number) => (codeWide ? codeArr[i] : codeOf[codeArr[i]]),
+    actLockTriesAt: (i: number) => lockTries.at(i),
     stats,
   }
 }

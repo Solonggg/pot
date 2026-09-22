@@ -105,6 +105,13 @@ export class TemplateStore {
     this.mask = mask
   }
 
+  /** 建图结束后封存：去重用的哈希槽与模板哈希值不再需要，释放掉 */
+  seal(): void {
+    this.slots = new Int32Array(0)
+    this.mask = 0
+    this.hashArr = new Int32Array(0)
+  }
+
   /** 各段字节数（pagesBytes 含页尾留白，usedBytes 只算已写分支） */
   bytes(): { pages: number; index: number; hashTable: number; used: number } {
     const pages = this.diffPages.length * PAGE_SIZE * 12

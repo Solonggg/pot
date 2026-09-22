@@ -171,6 +171,24 @@ describe('mdp2/linear：固定策略评估器', () => {
     expect(v2[0]).toBe(Infinity)
   })
 
+  it('成本全为 0 的闭环也是 ∞（免费转圈不算解）', () => {
+    // 0↔1 互相跳、永远到不了 goal(2)，三个状态成本都是 0
+    const ring = toCsr([
+      { to: [1], p: [1] },
+      { to: [0], p: [1] },
+      { to: [], p: [] },
+    ])
+    const v = new PolicyEvaluator().solve(ring, new Float64Array(3)).value
+    expect(v[0]).toBe(Infinity)
+    expect(v[1]).toBe(Infinity)
+    expect(v[2]).toBe(0)
+
+    // 单点零成本自环同理
+    const solo = toCsr([{ to: [0], p: [1] }, { to: [], p: [] }])
+    const v2 = new PolicyEvaluator().solve(solo, new Float64Array(2)).value
+    expect(v2[0]).toBe(Infinity)
+  })
+
   it('兜底稀疏 LU 与稠密解一致（直接喂折叠后的块）', () => {
     // 取随机链，把最后的 goal 之外的状态当成一个块，手工折叠自环后交给兜底求解
     const { csr, cost } = randomChain(120, 4242)

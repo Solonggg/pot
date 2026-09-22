@@ -12,8 +12,7 @@ import initSqlJs from 'sql.js'
 import { loadGameData } from './desktop/src/shared/gamedb/load'
 import { mdpCostItems } from './desktop/src/shared/craft-solver/mdp/cost'
 import { solve } from './desktop/src/shared/craft-solver/mdp2/solve'
-import { decodeAction, readTransitions } from './desktop/src/shared/craft-solver/mdp2/graph'
-import { decodeState, F_HIT0 } from './desktop/src/shared/craft-solver/mdp2/states'
+import { extractPlan } from './desktop/src/shared/craft-solver/mdp2/plan'
 import type { CraftItemState, CraftRoutePools, SolEssence, SolMod, TargetAffixSpec } from './desktop/src/shared/craft-solver'
 
 const ROOT = __dirname.endsWith('bench-out') ? resolve(__dirname, '..') : __dirname
@@ -131,42 +130,8 @@ async function main(): Promise<void> {
   say(`[b2s] 内存 heapUsed+ab 基线=${MB(base)}MB 峰值=${MB(peak)}MB 增量=${MB(peak - base)}MB 结束=${MB(after)}MB（验收线 60MB）`)
   say(`[b2s] 图字节 ${JSON.stringify(sol.stats.bytes)}`)
 
-  // —— 沿最优策略走 4 步（plan.ts 的主线规则：优先命中新目标的分支，否则取 V 最小的非自环后继） ——
-  const g = sol.graph
-  const layout = g.layout
-  const fld = new Int32Array(layout.fieldCount)
-  const hitCount = (id: number): number => {
-    decodeState(layout, g.packed[id], fld)
-    let c = 0
-    for (let k = 0; k < layout.targetCount; k++) if (fld[F_HIT0 + k] !== 0) c++
-    return c
-  }
-  const outNext = new Int32Array(512)
-  const outProb = new Float64Array(512)
-  const steps: { label: string; v: number; forwardProb: number }[] = []
-  {
-    let id = sol.startId
-    const seen = new Set<number>()
-    for (let s = 0; s < 4; s++) {
-      const j = sol.policy[id]
-      if (j < 0 || seen.has(id)) break
-      seen.add(id)
-      const cnt = readTransitions(g, id, j, outNext, outProb)
-      const cur = hitCount(id)
-      let forwardProb = 0
-      let nextId = -1
-      let bestV = Infinity
-      for (let k = 0; k < cnt; k++) if (hitCount(outNext[k]) > cur) forwardProb += outProb[k]
-      for (let k = 0; k < cnt; k++) {
-        const nx = outNext[k]
-        if (forwardProb > 0 ? hitCount(nx) <= cur : nx === id) continue
-        if (sol.value[nx] < bestV) { bestV = sol.value[nx]; nextId = nx }
-      }
-      steps.push({ label: decodeAction(g, g.actStart[id] + j).label, v: sol.value[id], forwardProb })
-      if (nextId < 0) break
-      id = nextId
-    }
-  }
+  // —— 沿最优策略走前 4 步（直接用 plan.ts 的主线规则） ——
+  const steps = extractPlan(sol).steps.slice(0, 4).map((st) => ({ label: st.action.label, v: st.expectedTriesHere, forwardProb: st.forwardProb }))
   const firstSteps = steps.map((s) => s.label).join(' > ')
   say(`[b2s] 首步序列 ${firstSteps}`)
   say(`[b2s] 参考序列 点金石 > 分裂石 > 崇高石 > 遗骨亵渎·古老`)

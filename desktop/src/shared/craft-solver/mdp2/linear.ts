@@ -37,7 +37,11 @@ export interface EvalResult {
 const REL_TOL = 1e-12
 /** BiCGSTAB 迭代上限，超过即退回稀疏 LU */
 const MAX_ITERS = 200
-/** 块内逃逸概率低于此值视为闭块（到不了目标） */
+/**
+ * 块内逃逸概率低于此值视为闭块（到不了目标）。
+ * 正向值系统里闭块一律 V=∞（零成本闭环也是 ∞，否则策略迭代会把"永远转圈"当成免费解）；
+ * 转置系统解的是到访次数，闭块右端全 0 即 0。
+ */
 const CLOSED_EPS = 1e-12
 
 export class PolicyEvaluator {
@@ -324,7 +328,7 @@ export class PolicyEvaluator {
           if (vt === Infinity) { if (p > 0) inf = true } else rhs += p * vt
         }
         if (inf) value[sid] = Infinity
-        else if (closed) value[sid] = rhs === 0 ? 0 : Infinity
+        else if (closed) value[sid] = reverse ? (rhs === 0 ? 0 : Infinity) : Infinity
         else value[sid] = rhs / (1 - self)
         continue
       }
@@ -333,9 +337,13 @@ export class PolicyEvaluator {
       if (this.extInf) {
         for (let i = bs; i < be; i++) value[order[i]] = Infinity
       } else if (closed) {
-        let allZero = true
-        for (let i = 0; i < size; i++) if (this.bRhs[i] !== 0) { allZero = false; break }
-        const v = allZero ? 0 : Infinity
+        let v = Infinity
+        if (reverse) {
+          // 转置系统解的是到访次数：闭块右端全 0 即不可达，到访次数 0
+          let allZero = true
+          for (let i = 0; i < size; i++) if (this.bRhs[i] !== 0) { allZero = false; break }
+          if (allZero) v = 0
+        }
         for (let i = bs; i < be; i++) value[order[i]] = v
       } else {
         const iters = this.bicgstab(size, nnz)

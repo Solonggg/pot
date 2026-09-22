@@ -3,19 +3,17 @@
  *
  * 规则照搬 mdp/candidates.ts：先求成本最低的方案，再逐级禁用上一候选账单里花费最高的非预兆通货重解，
  * 禁用后无解的通货记为不可替代（最多跳过 2 个），最多 3 个候选，账单相同视为同一打法。
- * 后续候选用上一候选的策略热启动：先按动作编码把旧策略搬到新图，编码已被禁用（或状态是新的）
- * 的位置改选剩余动作里 Q 最小者，Q 用上一候选的 V 估。
- * 上一候选的图在下一次建图前释放，只留 packed→(动作编码, V) 这张小表。
+ * 三个候选共用同一张状态图：建图只做一次（缺价的动作仍在建图时剔除），逐级禁用改成动作级掩码，
+ * 求解沿用上一候选的策略热启动，被掩码的位置改选剩余动作里 Q 最小者（Q 用上一候选的 V 估）。
  * author: wangjie
  */
-import { solve, type MdpSolveResult } from './solve'
-import { type MdpGraph } from './graph'
-import { PackedTable } from './states'
+import { solveGraph } from './solve'
+import { buildGraph, decodeActionCode, type MdpGraph } from './graph'
 import { PolicyEvaluator } from './linear'
 import { extractPlan, isSolvable, type MdpPlan } from './plan'
 import { extractExplain, policyContext, type MdpExplain } from './explain'
-import { costMoments, rollout, type MdpMoments, type MdpSimStats } from './moments'
-import { mdpCostItems } from '../mdp/cost'
+import { costMoments, rollout, type MdpMoments } from './moments'
+import { mdpCostItems, type MdpCostItem } from '../mdp/cost'
 import type { MdpAction } from '../mdp/actions'
 import type { CraftRouteInput } from '../types'
 
@@ -46,7 +44,6 @@ export interface MdpCandidate {
   plan: MdpPlan
   explain: MdpExplain
   moments: MdpMoments
-  sim: MdpSimStats
   stats: CandidateStats
 }
 
@@ -61,29 +58,25 @@ export interface CandidateOptions {
   onCandidate?: (c: MdpCandidate) => void
 }
 
-/** 上一候选压缩后的热启动信息：packed → (策略动作编码, V) */
-interface Warm {
-  table: PackedTable
-  code: Float64Array
-  value: Float64Array
-}
-
-function captureWarm(res: MdpSolveResult): Warm {
-  const g = res.graph
-  const n = g.stateCount
-  const table = new PackedTable(Math.max(1024, n * 2))
-  const code = new Float64Array(n)
-  const value = new Float64Array(n)
-  for (let i = 0; i < n; i++) {
-    const id = table.intern(g.packed[i])
-    const j = res.policy[i]
-    code[id] = j >= 0 ? g.actCodeAt(g.actStart[i] + j) : -1
-    value[id] = res.value[i]
+/** 动作级禁用掩码：成本清单含被禁通货的动作置 1（同一动作编码只判一次） */
+function maskOf(g: MdpGraph, blocked: string[], itemsOf: (a: MdpAction) => MdpCostItem[]): Uint8Array {
+  const mask = new Uint8Array(g.actionCount)
+  if (!blocked.length) return mask
+  const set = new Set(blocked)
+  const byCode = new Map<number, number>()
+  for (let a = 0; a < g.actionCount; a++) {
+    const code = g.actCodeAt(a)
+    let m = byCode.get(code)
+    if (m == null) {
+      m = itemsOf(decodeActionCode(code, g.targets)).some((it) => set.has(it.currency)) ? 1 : 0
+      byCode.set(code, m)
+    }
+    mask[a] = m
   }
-  return { table, code, value }
+  return mask
 }
 
-/** 用上一候选的 V 估某动作的 Q；后继在上一候选里不存在时记 ∞ */
+/** 用上一候选的 V 估某动作的 Q */
 function qWith(g: MdpGraph, vPrev: Float64Array, stateId: number, a: number): number {
   const tpls = g.templates
   const t = g.actTplAt(a)
@@ -101,36 +94,31 @@ function qWith(g: MdpGraph, vPrev: Float64Array, stateId: number, a: number): nu
   return selfP >= 1 - 1e-12 ? Infinity : q / (1 - selfP)
 }
 
-/** 把上一候选的策略映射到新图；返回 initPolicy 与命中统计 */
-function warmPolicy(warm: Warm, g: MdpGraph, out: { kept: number; picked: number }): Int32Array {
+/** 上一候选的策略在新掩码下的热启动：动作没被掩码就沿用，否则改选剩余动作里 Q 最小者 */
+function warmPolicy(
+  g: MdpGraph,
+  prev: { policy: Int32Array; value: Float64Array },
+  mask: Uint8Array,
+  out: { kept: number; picked: number },
+): Int32Array {
   const n = g.stateCount
   const pol = new Int32Array(n).fill(-1)
-  const vPrev = new Float64Array(n)
-  for (let i = 0; i < n; i++) {
-    const oi = warm.table.find(g.packed[i])
-    vPrev[i] = oi >= 0 ? warm.value[oi] : Infinity
-  }
   for (let i = 0; i < n; i++) {
     const a0 = g.actStart[i]
     const a1 = g.actStart[i + 1]
     if (a0 === a1) continue
-    const oi = warm.table.find(g.packed[i])
-    const want = oi >= 0 ? warm.code[oi] : -1
-    let j = -1
-    if (want >= 0) {
-      for (let a = a0; a < a1; a++) if (g.actCodeAt(a) === want) { j = a - a0; break }
-    }
-    if (j >= 0) { out.kept++; pol[i] = j; continue }
-    // 旧动作被禁用或状态是新的：取剩余动作里 Q 最小者，全 ∞ 时取最便宜的
+    const j = prev.policy[i]
+    if (j >= 0 && mask[a0 + j] === 0) { out.kept++; pol[i] = j; continue }
     out.picked++
     let best = Infinity
     let bestJ = -1
     let cheap = Infinity
-    let cheapJ = 0
+    let cheapJ = -1
     for (let a = a0; a < a1; a++) {
+      if (mask[a]) continue
       const c = g.actCostAt(a)
       if (c < cheap) { cheap = c; cheapJ = a - a0 }
-      const q = qWith(g, vPrev, i, a)
+      const q = qWith(g, prev.value, i, a)
       if (q < best) { best = q; bestJ = a - a0 }
     }
     pol[i] = bestJ >= 0 ? bestJ : cheapJ
@@ -166,19 +154,17 @@ export function solveCandidates(
     : undefined
   const candidates: MdpCandidate[] = []
   const ev = new PolicyEvaluator()
-  let warm: Warm | null = null
+  // 建图一次：用户禁用与缺价剔除在这里做，逐级禁用后面走掩码
+  const g = buildGraph(input, { costOf, homogenisingOk, disabled: opts.disabled })
+  let prev: { policy: Int32Array; value: Float64Array } | null = null
 
   /** 求解一次；不可解或与已有候选相同返回 false */
   const attempt = (without: string[]): boolean => {
     const t0 = performance.now()
     const counts = { kept: 0, picked: 0 }
-    const prev = warm
-    const res = solve(input, {
-      costOf,
-      homogenisingOk,
-      disabled: [...(opts.disabled ?? []), ...without],
-      initPolicy: prev ? (g: MdpGraph) => warmPolicy(prev, g, counts) : undefined,
-    })
+    const mask = maskOf(g, without, itemsOf)
+    const initPolicy = prev ? warmPolicy(g, prev, mask, counts) : undefined
+    const res = solveGraph(g, { actionMask: mask, initPolicy })
     const t1 = performance.now()
     if (!isSolvable(res)) return false
     const ctx = policyContext(res, ev)
@@ -186,28 +172,28 @@ export function solveCandidates(
     const t2 = performance.now()
     const explain = extractExplain(res, itemsOf, ctx)
     const t3 = performance.now()
-    const moments = costMoments(res, ctx)
-    const t4 = performance.now()
     const sim = rollout(res, ctx, { runs: opts.runs, seed: opts.seed })
+    const t4 = performance.now()
+    const moments = sim ? costMoments(res, ctx, sim) : null
     const t5 = performance.now()
-    if (!explain || !moments || !sim) return false
+    if (!explain || !moments) return false
     if (candidates.some((c) => sameBill(c.explain, explain))) return false
     const c: MdpCandidate = {
       without,
       expectedCost: explain.expectedTotal,
       rounds: res.rounds,
       converged: res.converged,
-      plan, explain, moments, sim,
+      plan, explain, moments,
       stats: {
-        buildMs: res.stats.buildMs,
+        buildMs: candidates.length === 0 ? g.stats.buildMs : 0,
         materializeMs: res.stats.materializeMs,
         evaluateMs: res.stats.evaluateMs,
         improveMs: res.stats.improveMs,
         solveMs: t1 - t0,
         planMs: t2 - t1,
         explainMs: t3 - t2,
-        momentsMs: t4 - t3,
-        rolloutMs: t5 - t4,
+        rolloutMs: t4 - t3,
+        momentsMs: t5 - t4,
         totalMs: t5 - t0,
         warmKept: counts.kept,
         warmPicked: counts.picked,
@@ -215,8 +201,7 @@ export function solveCandidates(
     }
     candidates.push(c)
     opts.onCandidate?.(c)
-    // 下一候选只需要 packed →（动作编码, V），图本体到此释放
-    warm = captureWarm(res)
+    prev = { policy: res.policy, value: res.value }
     return true
   }
 

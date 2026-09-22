@@ -131,7 +131,6 @@ async function main(): Promise<void> {
       prices,
       homogenisingOk: true,
       max: 3,
-      runs: 2000,
       seed: 1,
       onCandidate: () => {
         const c = process.cpuUsage(cpuMark)
@@ -157,19 +156,17 @@ async function main(): Promise<void> {
     const rel = Math.abs(c.expectedCost - REF) / REF
     say(`[b2a] 候选${i + 1} without=[${c.without.join(',')}] V0=${c.expectedCost.toFixed(4)} 轮数=${c.rounds} 收敛=${c.converged}`)
     say(`[b2a]   CPU user=${cpu.cpuUserMs.toFixed(0)}ms sys=${cpu.cpuSysMs.toFixed(0)}ms wall=${cpu.wallMs.toFixed(0)}ms`)
-    say(`[b2a]   分段 建图=${c.stats.buildMs} 物化=${c.stats.materializeMs.toFixed(0)} 评估=${c.stats.evaluateMs.toFixed(0)} 改进=${c.stats.improveMs.toFixed(0)} solve合计=${c.stats.solveMs.toFixed(0)} plan=${c.stats.planMs.toFixed(0)} explain=${c.stats.explainMs.toFixed(0)} moments=${c.stats.momentsMs.toFixed(0)} rollout=${c.stats.rolloutMs.toFixed(0)}`)
+    say(`[b2a]   分段 建图=${c.stats.buildMs} 物化=${c.stats.materializeMs.toFixed(0)} 评估=${c.stats.evaluateMs.toFixed(0)} 改进=${c.stats.improveMs.toFixed(0)} solve合计=${c.stats.solveMs.toFixed(0)} plan=${c.stats.planMs.toFixed(0)} explain=${c.stats.explainMs.toFixed(0)} rollout=${c.stats.rolloutMs.toFixed(0)} moments=${c.stats.momentsMs.toFixed(0)}`)
     say(`[b2a]   热启动 沿用=${c.stats.warmKept} 改选=${c.stats.warmPicked}`)
     say(`[b2a]   详解 阶段数=${c.explain.stages.length} costSum=${c.explain.costSum.toFixed(4)} 恒等式相对差=${(Math.abs(c.explain.costSum - c.explain.expectedTotal) / c.explain.expectedTotal).toExponential(3)} 账单条目=${c.explain.bill.length}`)
     const m = c.moments
-    say(`[b2a]   成本分布 mean=${m.cost.mean.toFixed(2)} sd=${m.cost.sd.toFixed(2)} P10=${m.cost.p10.toFixed(2)} P50=${m.cost.p50.toFixed(2)} P90=${m.cost.p90.toFixed(2)}`)
-    say(`[b2a]   次数分布 mean=${m.ops.mean.toFixed(2)} sd=${m.ops.sd.toFixed(2)} P10=${m.ops.p10.toFixed(2)} P50=${m.ops.p50.toFixed(2)} P90=${m.ops.p90.toFixed(2)}`)
-    const s = c.sim
-    const relMean = Math.abs(s.cost.mean - m.cost.mean) / m.cost.mean
-    const relP50 = Math.abs(s.cost.p50 - m.cost.p50) / Math.max(1, s.cost.p50)
-    const relMeanOps = Math.abs(s.ops.mean - m.ops.mean) / m.ops.mean
-    say(`[b2a]   rollout(${s.runs}次, ${s.steps}步) 成本 mean=${s.cost.mean.toFixed(2)} P10=${s.cost.p10.toFixed(2)} P50=${s.cost.p50.toFixed(2)} P90=${s.cost.p90.toFixed(2)}`)
-    say(`[b2a]   rollout 次数 mean=${s.ops.mean.toFixed(2)} P50=${s.ops.p50.toFixed(2)} P90=${s.ops.p90.toFixed(2)}`)
-    say(`[b2a]   对拍偏差 成本均值=${(relMean * 100).toFixed(2)}% 次数均值=${(relMeanOps * 100).toFixed(2)}% 正态P50 vs 抽样P50=${(relP50 * 100).toFixed(1)}%`)
+    const relMean = Math.abs(m.cost.sampled.mean - m.cost.exact.mean) / m.cost.exact.mean
+    const relMeanOps = Math.abs(m.ops.sampled.mean - m.ops.exact.mean) / m.ops.exact.mean
+    say(`[b2a]   成本 精确 mean=${m.cost.exact.mean.toFixed(2)} sd=${m.cost.exact.sd.toFixed(2)}`)
+    say(`[b2a]   成本 抽样(${m.runs}次, ${m.steps}步) mean=${m.cost.sampled.mean.toFixed(2)} P10=${m.cost.sampled.p10.toFixed(2)} P50=${m.cost.sampled.p50.toFixed(2)} P90=${m.cost.sampled.p90.toFixed(2)}`)
+    say(`[b2a]   次数 精确 mean=${m.ops.exact.mean.toFixed(2)} sd=${m.ops.exact.sd.toFixed(2)}`)
+    say(`[b2a]   次数 抽样 mean=${m.ops.sampled.mean.toFixed(2)} P10=${m.ops.sampled.p10.toFixed(2)} P50=${m.ops.sampled.p50.toFixed(2)} P90=${m.ops.sampled.p90.toFixed(2)}`)
+    say(`[b2a]   均值对拍 成本=${(relMean * 100).toFixed(2)}% 次数=${(relMeanOps * 100).toFixed(2)}%`)
     if (i === 0) {
       const steps = c.plan.steps.slice(0, 4).map((st) => st.action.label).join(' > ')
       say(`[b2a]   首步序列 ${steps}`)
@@ -182,15 +179,15 @@ async function main(): Promise<void> {
       index: i + 1, without: c.without, V0: c.expectedCost, relToRef: rel, rounds: c.rounds, converged: c.converged,
       cpu, stats: c.stats, stages: c.explain.stages.length, costSum: c.explain.costSum,
       identityRel: Math.abs(c.explain.costSum - c.explain.expectedTotal) / c.explain.expectedTotal,
-      moments: c.moments, sim: c.sim,
-      rolloutMeanRel: relMean, rolloutOpsMeanRel: relMeanOps, rolloutP50Rel: relP50,
+      moments: c.moments,
+      rolloutMeanRel: relMean, rolloutOpsMeanRel: relMeanOps,
       firstSteps: c.plan.steps.slice(0, 6).map((st) => ({ label: st.action.label, v: st.expectedTriesHere, forwardProb: st.forwardProb })),
       bill: c.explain.bill.slice(0, 10),
     }
   })
 
   const cpuAll = process.cpuUsage(cpu0)
-  say(`[b2a] 三候选合计 CPU user=${(cpuAllSeg.user / 1000).toFixed(0)}ms sys=${(cpuAllSeg.system / 1000).toFixed(0)}ms wall=${wallAll.toFixed(0)}ms（验收线：候选1 ≤6000ms、合计 ≤15000ms）`)
+  say(`[b2a] 三候选合计 CPU user=${(cpuAllSeg.user / 1000).toFixed(0)}ms sys=${(cpuAllSeg.system / 1000).toFixed(0)}ms wall=${wallAll.toFixed(0)}ms（验收线：候选1 ≤6000ms、合计 ≤15000ms；共用一张图后目标 ≤9000ms）`)
   say(`[b2a] 全程（含加载 game.db）CPU user=${(cpuAll.user / 1000).toFixed(0)}ms sys=${(cpuAll.system / 1000).toFixed(0)}ms`)
   say(`[b2a] 内存 heapUsed+ab 基线=${MB(base)}MB 峰值=${MB(peak)}MB 增量=${MB(peak - base)}MB 结束=${MB(after)}MB（验收线 60MB）`)
   say(`[b2a] RSS 峰值=${MB(rssPeak)}MB 采样口径=${gcSample ? '强制gc后驻留' : '瞬时'}`)

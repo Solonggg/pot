@@ -19,18 +19,17 @@ const TIE_REL = 1e-9
 const V_TOL = 1e-9
 /** 策略迭代轮数上限 */
 const MAX_ROUNDS = 200
+/** V 涨破这个量级视为 improper 环（策略到不了目标），直接记 ∞ */
+const DIVERGE = 1e9
 
 export interface SolveOptions {
   costOf?: (a: MdpAction) => number
   homogenisingOk?: boolean
   disabled?: string[]
-  /**
-   * 热启动策略（与本次状态图同长，动作为 actStart 区间内的下标）。
-   * 传函数时在建图之后调用，供候选打法按新图重映射上一候选的策略。
-   */
-  initPolicy?: Int32Array | ((g: MdpGraph) => Int32Array)
-  /** 热启动 V（与本次状态图同长） */
-  initValue?: Float64Array
+  /** 热启动策略（与状态图同长，动作为 actStart 区间内的下标，-1 = 无动作） */
+  initPolicy?: Int32Array
+  /** 动作级禁用掩码（与动作数同长，1 = 不可选；候选打法共用一张图时用它代替重新建图） */
+  actionMask?: Uint8Array
 }
 
 export interface RoundStat {
@@ -99,9 +98,16 @@ function markDiffGain(layout: StateLayout, g: MdpGraph): Uint8Array {
 }
 
 export function solve(input: CraftRouteInput, opts: SolveOptions = {}): MdpSolveResult {
-  const tAll = performance.now()
   const g = buildGraph(input, { costOf: opts.costOf, homogenisingOk: opts.homogenisingOk, disabled: opts.disabled })
+  return solveGraph(g, opts)
+}
+
+/** 在已建好的状态图上做策略迭代（候选打法共用同一张图，只换 actionMask 与热启动策略） */
+export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult {
+  const tAll = performance.now()
   const n = g.stateCount
+  const mask = opts.actionMask
+  if (mask && mask.length !== g.actionCount) throw new Error(`mdp2: actionMask 长度 ${mask.length} 与动作数 ${g.actionCount} 不符`)
   const layout = g.layout
   const tpls = g.templates
   const states = g.states
@@ -113,13 +119,18 @@ export function solve(input: CraftRouteInput, opts: SolveOptions = {}): MdpSolve
 
   const policy = new Int32Array(n).fill(-1)
   const value = new Float64Array(n)
-  if (opts.initValue) {
-    if (opts.initValue.length !== n) throw new Error(`mdp2: initValue 长度 ${opts.initValue.length} 与状态数 ${n} 不符`)
-    value.set(opts.initValue)
-  }
-  const initPolicy = typeof opts.initPolicy === 'function' ? opts.initPolicy(g) : opts.initPolicy
+  const initPolicy = opts.initPolicy
   if (initPolicy) {
     if (initPolicy.length !== n) throw new Error(`mdp2: initPolicy 长度 ${initPolicy.length} 与状态数 ${n} 不符`)
+    for (let i = 0; i < n; i++) {
+      const j = initPolicy[i]
+      if (j < -1 || j >= actStart[i + 1] - actStart[i]) {
+        throw new Error(`mdp2: initPolicy[${i}]=${j} 越界（该状态动作数 ${actStart[i + 1] - actStart[i]}）`)
+      }
+      if (j >= 0 && mask && mask[actStart[i] + j]) {
+        throw new Error(`mdp2: initPolicy[${i}]=${j} 选中了被掩码的动作`)
+      }
+    }
     policy.set(initPolicy)
   } else {
     // 初始策略：单步命中剩余目标的概率 / 成本 最大；全都命中不了时取最便宜的
@@ -131,6 +142,7 @@ export function solve(input: CraftRouteInput, opts: SolveOptions = {}): MdpSolve
       let bestScore = -1
       let bestCost = Infinity
       for (let a = a0; a < a1; a++) {
+        if (mask && mask[a]) continue
         const t = g.actTplAt(a)
         const b0 = tpls.start(t)
         const cnt = tpls.count(t)
@@ -223,7 +235,8 @@ export function solve(input: CraftRouteInput, opts: SolveOptions = {}): MdpSolve
       const a1 = actStart[i + 1]
       if (a0 === a1) continue
       const p0 = packed[i]
-      const keep = policy[i]
+      const cur = policy[i]
+      const keep = cur >= 0 && (!mask || mask[a0 + cur] === 0) ? cur : -1
       stamp++
       // 先算当前动作，用它的 Q 当上界：Q ≥ 成本，成本已经不低于上界的动作直接跳过，不必展开分支
       const qKeep = keep >= 0 ? qAt(i, p0, a0 + keep) : Infinity
@@ -231,13 +244,13 @@ export function solve(input: CraftRouteInput, opts: SolveOptions = {}): MdpSolve
       let bestJ = keep
       for (let a = a0; a < a1; a++) {
         const j = a - a0
-        if (j === keep || g.actCostAt(a) >= best) continue
+        if (j === keep || (mask && mask[a]) || g.actCostAt(a) >= best) continue
         const qa = qAt(i, p0, a)
         if (qa < best) { best = qa; bestJ = j }
       }
       if (!Number.isFinite(best)) bestJ = -1 // 全部动作 Q=∞：本状态无可行动作
-      else if (keep >= 0 && Number.isFinite(qKeep) && qKeep <= best * (1 + TIE_REL) + 1e-12) continue
-      if (bestJ !== keep) { policy[i] = bestJ; switches++ }
+      else if (keep >= 0 && Number.isFinite(qKeep) && qKeep <= best * (1 + TIE_REL) + 1e-12) bestJ = keep
+      if (bestJ !== cur) { policy[i] = bestJ; switches++ }
     }
     return switches
   }
@@ -271,6 +284,11 @@ export function solve(input: CraftRouteInput, opts: SolveOptions = {}): MdpSolve
     const t2 = performance.now()
     const res = ev.solve(csr, cost)
     const t3 = performance.now()
+    // 数值护栏：期望成本不可能为负，涨破 DIVERGE 的当作到不了目标的 ∞
+    for (let i = 0; i < n; i++) {
+      const v = res.value[i]
+      res.value[i] = !Number.isFinite(v) || v > DIVERGE ? Infinity : v > 0 ? v : 0
+    }
     const vRel = r === 0 ? Infinity : maxRel(value, res.value)
     value.set(res.value)
     let switches = 0

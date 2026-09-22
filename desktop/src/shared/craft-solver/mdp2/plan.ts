@@ -34,9 +34,13 @@ export interface MdpPlan {
 /** 动作的结构化效果（behavior 声明） */
 const effectOf = (a: MdpAction): StructuredEffect => REGISTRY[a.kind].effect(a)
 
-/** 求解结果是否可信可解：收敛、未截断、起点期望有限 */
+/** 起点期望超过这个量级视为不可解（与旧 solve.ts 的 SOLVE_CAP 同口径） */
+const SOLVE_CAP = 1e7
+
+/** 求解结果是否可信可解：收敛、未截断、起点期望有限且未超上限 */
 export function isSolvable(res: MdpSolveResult): boolean {
-  return res.converged && !res.graph.truncated && Number.isFinite(res.value[res.startId])
+  const v = res.value[res.startId]
+  return res.converged && !res.graph.truncated && Number.isFinite(v) && v < SOLVE_CAP
 }
 
 /** 某状态已命中的目标数（fields 为调用方复用的解码缓冲） */
@@ -85,16 +89,21 @@ function qOf(res: MdpSolveResult, stateId: number, actionIdx: number): number {
   return selfP >= 1 - 1e-12 ? Infinity : q / (1 - selfP)
 }
 
-/** 主线后继：优先命中新目标的分支，否则取 V 最小的非自环后继 */
+/**
+ * 主线后继：优先命中新目标的分支，否则取 V 最小的非自环后继。
+ * 候选全是 ∞ 时仍取第一个候选继续走（与旧 plan.ts 一致；重复状态由 walkPolicy 的 visited 截断）。
+ */
 function stepForward(res: MdpSolveResult, trans: Branch[], forward: Branch[], id: number): number {
   const cands = forward.length ? forward : trans.filter((t) => t.nx !== id)
   let best = -1
   let bestV = Infinity
+  let first = -1
   for (const t of cands) {
     if (t.nx < 0) continue
+    if (first < 0) first = t.nx
     if (res.value[t.nx] < bestV) { bestV = res.value[t.nx]; best = t.nx }
   }
-  return best
+  return best >= 0 ? best : first
 }
 
 /** 从 fromId 沿最优策略展开主线步骤 */

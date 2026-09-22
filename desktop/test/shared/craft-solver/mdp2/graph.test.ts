@@ -182,6 +182,118 @@ function compareWithOld(c: Case, keyReuse: boolean): void {
   expect(comparedActions).toBeGreaterThan(100)
 }
 
+/**
+ * 模板键复用开/关两种建图逐条对拍：同一状态（按 packed 配对）的每个动作，
+ * 比较动作编码、成本与整份模板（后继 packed → 概率）。返回各 kind 的对拍动作数。
+ */
+function compareKeyReuse(c: Case, requireVerify = true): Map<string, number> {
+  const input = { state: c.state, targets: c.targets, pools: c.pools }
+  const costOf = (a: Parameters<typeof mdpCostItems>[0]): number =>
+    mdpCostItems(a, c.targets, c.pools, c.state.baseCode).reduce((s, it) => s + it.count * 1.7, 0)
+  const on = buildGraph(input, { costOf, homogenisingOk: true, keyReuse: true })
+  const off = buildGraph(input, { costOf, homogenisingOk: true, keyReuse: false })
+  if (requireVerify) expect(on.stats.keyVerifies).toBeGreaterThan(0)
+  expect(off.stats.keyVerifies).toBe(0)
+  expect(on.stateCount).toBe(off.stateCount)
+
+  // 两种建图的状态发现序不同（缓存命中时按差向量序展开后继），按 packed 配对
+  const offIdOf = new Map<number, number>()
+  for (let id = 0; id < off.stateCount; id++) offIdOf.set(off.packed[id], id)
+  const outNextA = new Int32Array(512)
+  const outProbA = new Float64Array(512)
+  const outNextB = new Int32Array(512)
+  const outProbB = new Float64Array(512)
+  const byKind = new Map<string, number>()
+  for (let ia = 0; ia < on.stateCount; ia++) {
+    const ib = offIdOf.get(on.packed[ia])
+    expect(ib).toBeDefined()
+    const na = on.actStart[ia + 1] - on.actStart[ia]
+    expect(na).toBe(off.actStart[ib! + 1] - off.actStart[ib!])
+    for (let j = 0; j < na; j++) {
+      const aa = decodeAction(on, on.actStart[ia] + j)
+      const ab = decodeAction(off, off.actStart[ib!] + j)
+      expect(aa.label).toBe(ab.label)
+      expect(aa.kind).toBe(ab.kind)
+      expect(aa.targetId).toBe(ab.targetId)
+      expect(on.actCodeAt(on.actStart[ia] + j)).toBe(off.actCodeAt(off.actStart[ib!] + j))
+      const ca = on.actCostAt(on.actStart[ia] + j)
+      const cb = off.actCostAt(off.actStart[ib!] + j)
+      expect(Math.abs(ca - cb)).toBeLessThanOrEqual(1e-11 * Math.max(1e-12, Math.abs(cb)))
+      const cntA = readTransitions(on, ia, j, outNextA, outProbA)
+      const cntB = readTransitions(off, ib!, j, outNextB, outProbB)
+      expect(cntA).toBe(cntB)
+      const mb = new Map<number, number>()
+      for (let k = 0; k < cntB; k++) mb.set(off.packed[outNextB[k]], outProbB[k])
+      for (let k = 0; k < cntA; k++) {
+        const pb = mb.get(on.packed[outNextA[k]])
+        expect(pb).toBeDefined()
+        const pa = outProbA[k]
+        if (pa !== pb) expect(Math.abs(pa - pb!) / Math.max(Math.abs(pa), Math.abs(pb!))).toBeLessThanOrEqual(1e-11)
+      }
+      byKind.set(aa.kind, (byKind.get(aa.kind) ?? 0) + 1)
+    }
+  }
+  return byKind
+}
+
+/**
+ * 精髓/完美精髓/阿斯垂德/镶嵌这四类动作在 Warstaff 真实池的 T1 目标下枚举不到
+ * （普通精髓只保出现不保 T 阶、完美精髓的词不在普通池、镶嵌要符文池），
+ * 用一个小合成池把它们补上，保证每个 kind 都过一遍键复用对拍。
+ */
+const macroCase = (): Case => ({
+  state: {
+    baseCode: 'Ring', itemLevel: 82, rarity: 'normal', corrupted: false,
+    prefix: [], suffix: [], sockets: [], craftedUsed: false, desecratedUsed: false,
+  },
+  pools: {
+    normal: [
+      { statId: 'a', family: 'A', gen: 'prefix', tier: 1, ilvl: 80, weight: 100 },
+      { statId: 'fill', family: 'FILL', gen: 'prefix', tier: 1, ilvl: 80, weight: 900 },
+      { statId: 'sf', family: 'SF', gen: 'suffix', tier: 1, ilvl: 80, weight: 500 },
+    ],
+    desecrated: [],
+    essence: [
+      { statId: 'a', family: null, gen: 'prefix', essenceName: 'Essence of A', isPerfect: false, removes: false },
+      { statId: 'pe', family: null, gen: 'suffix', essenceName: 'Perfect Essence of PE', isPerfect: true, removes: true },
+      { statId: 'pe2', family: null, gen: 'suffix', essenceName: 'Perfect Essence of PE2', isPerfect: true, removes: true },
+    ],
+    socket: [{ statId: 'rune1', name: 'Rune X' }],
+  },
+  targets: [
+    { targetId: 't-ess', statId: 'a', family: 'A', gen: 'prefix', label: 'a', tier: { mode: 'any' }, source: 'any', required: true },
+    { targetId: 't-pe', statId: 'pe', family: 'PE', gen: 'suffix', label: 'pe', tier: { mode: 'any' }, source: 'essence', required: true },
+    { targetId: 't-pe2', statId: 'pe2', family: 'PE2', gen: 'suffix', label: 'pe2', tier: { mode: 'any' }, source: 'essence', required: true },
+    { targetId: 't-sk', statId: 'rune1', family: 'R', gen: 'suffix', label: 'rune', tier: { mode: 'any' }, source: 'socket', required: true },
+  ],
+})
+
+describe('mdp2 模板键复用护栏', () => {
+  /** MdpActionKind 全集 */
+  const ALL_KINDS = [
+    'transmute', 'alchemy', 'augment', 'regal', 'exalt', 'chaos', 'annul',
+    'essence', 'perfect-essence', 'desecrate', 'socket', 'fracture', 'serle', 'astrid',
+  ]
+
+  it('开/关键复用的全部 (状态,动作) 模板逐条一致，且每个 kind 至少覆盖一次', () => {
+    const cover = new Map<string, number>()
+    const merge = (m: Map<string, number>): void => {
+      for (const [k, v] of m) cover.set(k, (cover.get(k) ?? 0) + v)
+    }
+    merge(compareKeyReuse(makeCase('Warstaff', [
+      { gen: 'prefix', family: 'PhysicalDamage', name: 'Flaring' },
+      { gen: 'suffix', family: 'CriticalStrikeMultiplier', name: 'of Destruction' },
+    ])))
+    merge(compareKeyReuse(makeCase('Warstaff', [
+      { gen: 'prefix', family: 'PhysicalDamage', name: 'Flaring' },
+      { gen: 'prefix', family: 'LocalPhysicalDamagePercent', name: 'Merciless' },
+      { gen: 'suffix', family: 'CriticalStrikeMultiplier', name: 'of Destruction' },
+    ])))
+    merge(compareKeyReuse(macroCase(), false))
+    for (const kind of ALL_KINDS) expect(`${kind}:${(cover.get(kind) ?? 0) > 0}`).toBe(`${kind}:true`)
+  }, 300000)
+})
+
 describe('mdp2 建图对拍旧实现（小规模真实用例）', () => {
   it('Warstaff 2 目标：状态集合/动作数/转移分布/成本一致（模板键复用开）', () => {
     compareWithOld(makeCase('Warstaff', [

@@ -1,28 +1,36 @@
 /**
  * 做装求解内核 T1 —— 固定策略下的成本分布。
  *
- * 第二矩满足同一套线性方程：M2(s) = c(s)² + 2c(s)·Σp·V(s') + Σp·M2(s')，
+ * 均值与方差用线性方程精确解：第二矩满足 M2(s) = c(s)² + 2c(s)·Σp·V(s') + Σp·M2(s')，
  * 而 Σp·V(s') = V(s) − c(s)，右端即 c(s)·(2V(s) − c(s))，用 linear.ts 的同一个矩阵再解一次。
- * 方差 = M2 − V²，P10/P50/P90 取正态近似（真实分布右偏，只作量级参考，用 rollout 对拍）。
- * rollout 照搬 mdp/simulate.ts 的固定种子抽样，直接跑在策略 CSR 上。
+ * 分位数不用正态近似：真实分布强右偏（实测正态 P50 偏高 17.5%、P10 偏低 37%），
+ * 改用固定种子 rollout 直接抽样，照搬 mdp/simulate.ts 的规则（同样 4000 次、同样走到无出边为止）。
+ * 输出里 exact 是解析解、sampled 是抽样值，两者不混用。
  * author: wangjie
  */
 import { isSolvable } from './plan'
 import type { PolicyContext } from './explain'
 import type { MdpSolveResult } from './solve'
 
-/** 均值与 P10/P50/P90 */
-export interface MdpSpread {
+/** 抽样分位（rollout 口径） */
+export interface MdpSampled {
   mean: number
   p10: number
   p50: number
   p90: number
 }
 
-/** 精确一二阶矩 + 正态近似分位数 */
-export interface MdpDist extends MdpSpread {
+/** 线性系统精确解的一二阶矩 */
+export interface MdpExact {
+  mean: number
   variance: number
   sd: number
+}
+
+/** 一条分布：解析均值方差 + 抽样分位 */
+export interface MdpDist {
+  exact: MdpExact
+  sampled: MdpSampled
 }
 
 export interface MdpMoments {
@@ -30,26 +38,23 @@ export interface MdpMoments {
   cost: MdpDist
   /** 操作次数分布 */
   ops: MdpDist
+  /** 抽样次数与抽样总步数 */
+  runs: number
+  steps: number
 }
 
 export interface MdpSimStats {
   runs: number
-  /** 抽样总步数（成本估算参考） */
+  /** 抽样总步数 */
   steps: number
-  cost: MdpSpread
-  ops: MdpSpread
+  cost: MdpSampled
+  ops: MdpSampled
 }
 
-/** 标准正态 90% 分位点 */
-const Z90 = 1.2815515655446004
-
-function distOf(mean: number, m2: number): MdpDist {
-  if (!Number.isFinite(mean) || !Number.isFinite(m2)) {
-    return { mean, variance: Infinity, sd: Infinity, p10: mean, p50: mean, p90: mean }
-  }
+function exactOf(mean: number, m2: number): MdpExact {
+  if (!Number.isFinite(mean) || !Number.isFinite(m2)) return { mean, variance: Infinity, sd: Infinity }
   const variance = Math.max(0, m2 - mean * mean)
-  const sd = Math.sqrt(variance)
-  return { mean, variance, sd, p10: Math.max(0, mean - Z90 * sd), p50: mean, p90: mean + Z90 * sd }
+  return { mean, variance, sd: Math.sqrt(variance) }
 }
 
 /** 解 M2 = c·(2V − c) + P·M2 */
@@ -63,14 +68,22 @@ function secondMoment(ctx: PolicyContext, mean: Float64Array, c: Float64Array): 
   return ctx.ev.solve(ctx.csr, rhs).value
 }
 
-/** 固定策略下起点成本与操作次数的均值、方差与正态近似分位数。不可解返回 null */
-export function costMoments(res: MdpSolveResult, ctx: PolicyContext): MdpMoments | null {
+/**
+ * 起点成本与操作次数的分布：均值方差取线性系统精确解，分位数取 sim 的抽样值。
+ * 不可解返回 null。
+ */
+export function costMoments(res: MdpSolveResult, ctx: PolicyContext, sim: MdpSimStats): MdpMoments | null {
   if (!isSolvable(res)) return null
   const s = res.startId
   const m2Cost = secondMoment(ctx, res.value, ctx.cost)
   const vOps = ctx.ev.solve(ctx.csr, ctx.ops).value
   const m2Ops = secondMoment(ctx, vOps, ctx.ops)
-  return { cost: distOf(res.value[s], m2Cost[s]), ops: distOf(vOps[s], m2Ops[s]) }
+  return {
+    cost: { exact: exactOf(res.value[s], m2Cost[s]), sampled: sim.cost },
+    ops: { exact: exactOf(vOps[s], m2Ops[s]), sampled: sim.ops },
+    runs: sim.runs,
+    steps: sim.steps,
+  }
 }
 
 /** mulberry32：32 位整数运算，同一种子结果固定 */
@@ -85,7 +98,7 @@ function rng(seed: number): () => number {
   }
 }
 
-function spread(xs: Float64Array): MdpSpread {
+function spread(xs: Float64Array): MdpSampled {
   const s = Float64Array.from(xs).sort()
   const at = (q: number): number => s[Math.floor(q * (s.length - 1))]
   let sum = 0
@@ -93,10 +106,10 @@ function spread(xs: Float64Array): MdpSpread {
   return { mean: sum / s.length, p10: at(0.1), p50: at(0.5), p90: at(0.9) }
 }
 
-/** 从起点沿固定策略抽样到完成，重复 runs 次。不可解返回 null */
+/** 从起点沿固定策略抽样到完成，重复 runs 次（默认 4000，同旧 simulate.ts）。不可解返回 null */
 export function rollout(res: MdpSolveResult, ctx: PolicyContext, opts: { runs?: number; seed?: number } = {}): MdpSimStats | null {
   if (!isSolvable(res)) return null
-  const runs = opts.runs ?? 2000
+  const runs = opts.runs ?? 4000
   const rand = rng(opts.seed ?? 1)
   const { rowStart, col, prob } = ctx.csr
   const costs = new Float64Array(runs)

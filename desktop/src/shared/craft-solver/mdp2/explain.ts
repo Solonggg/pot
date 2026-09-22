@@ -142,7 +142,22 @@ export function extractExplain(
   // 1. 期望到访次数 μ：转置系统，只有起点可达的状态为正
   const mu = ctx.ev.solveTransposed(ctx.csr, res.startId).value
 
-  // 2. 每个有质量的状态定阶段 key（goal / 死端为 null）
+  // 2. 策略可达子图的局部序（起点=0，沿策略出边发现）：阶段并列时按这个序 tie-break，
+  //    与旧 explain.ts 一致，不依赖全图 id
+  const localOf = new Int32Array(n).fill(-1)
+  const discovered = new Int32Array(n)
+  localOf[res.startId] = 0
+  discovered[0] = res.startId
+  let nLocal = 1
+  for (let q = 0; q < nLocal; q++) {
+    const i = discovered[q]
+    for (let e = rowStart[i]; e < rowStart[i + 1]; e++) {
+      const nx = col[e]
+      if (nx >= 0 && localOf[nx] < 0) { localOf[nx] = nLocal; discovered[nLocal++] = nx }
+    }
+  }
+
+  // 3. 每个有质量的状态定阶段 key（goal / 死端为 null）
   const fields = new Int32Array(g.layout.fieldCount)
   const hitsAt = new Int32Array(n).fill(-1)
   const maskAt = new Int32Array(n)
@@ -150,7 +165,8 @@ export function extractExplain(
   const actionOf: (MdpAction | null)[] = new Array(n).fill(null)
   const itemsOf: (MdpCostItem[] | null)[] = new Array(n).fill(null)
   const live: number[] = []
-  for (let i = 0; i < n; i++) {
+  for (let q = 0; q < nLocal; q++) {
+    const i = discovered[q]
     const w = mu[i]
     if (!(w > 0) || !Number.isFinite(w)) continue
     decodeState(g.layout, g.packed[i], fields)
@@ -178,7 +194,7 @@ export function extractExplain(
     return h
   }
 
-  // 3. 按 μ 加权聚合
+  // 4. 按 μ 加权聚合
   const aggs = new Map<string, StageAgg>()
   for (const i of live) {
     const key = keyOf[i]!
@@ -187,7 +203,7 @@ export function extractExplain(
     let agg = aggs.get(key)
     if (!agg) {
       agg = {
-        key, kind: action.kind, gen: action.gen ?? null, firstSeen: i,
+        key, kind: action.kind, gen: action.gen ?? null, firstSeen: localOf[i],
         uses: 0, cost: 0, hitsW: 0, hitRatesW: new Array(T).fill(0), stayW: 0,
         billW: new Map(), links: new Map(), repMu: -1, repEffect: effectOf(action),
       }
@@ -220,7 +236,7 @@ export function extractExplain(
     }
   }
 
-  // 4. 排序（平均命中数升序，同层按发现序）与链接落位
+  // 5. 排序（平均命中数升序，同层按策略可达子图的发现序）与链接落位
   const ordered = [...aggs.values()].sort((a, b) => a.hitsW / a.uses - b.hitsW / b.uses || a.firstSeen - b.firstSeen)
   const idxOfKey = new Map<string, number>()
   ordered.forEach((a, i) => idxOfKey.set(a.key, i))
