@@ -63,6 +63,13 @@ function netHitPerTarget(res: ReturnType<typeof solve>, ctx: ReturnType<typeof p
   return net
 }
 
+/** 同一恒等式的阶段输出口径：Σ阶段 uses×(gain − loss) = 1 */
+function netHitFromStages(ex: { stages: { uses: number; targetGainRates: number[]; targetLossRates: number[] }[] }, tn: number): number[] {
+  const net = new Array<number>(tn).fill(0)
+  for (const st of ex.stages) for (let k = 0; k < tn; k++) net[k] += st.uses * (st.targetGainRates[k] - st.targetLossRates[k])
+  return net
+}
+
 // ═══════════ plan / explain / moments：合成用例 ═══════════
 describe('mdp2 输出阶段 合成用例', () => {
   const tg = [T({ targetId: 't1', statId: 'a', family: 'A', gen: 'suffix', source: 'normal' })]
@@ -87,8 +94,9 @@ describe('mdp2 输出阶段 合成用例', () => {
       const { forward, stay, lateral, backward } = st.outcome
       expect(forward + stay + lateral + backward).toBeCloseTo(1, 6)
     }
-    // 每个目标全程净命中 1 次
+    // 每个目标全程净命中 1 次（原始 CSR 口径与阶段 gain−loss 口径都要成立）
     for (const v of netHitPerTarget(res, ctx)) expect(v).toBeCloseTo(1, 6)
+    for (const v of netHitFromStages(ex, tg.length)) expect(v).toBeCloseTo(1, 6)
 
     const sim = rollout(res, ctx, { runs: 2000, seed: 1 })!
     expect(sim.runs).toBe(2000)
@@ -118,7 +126,11 @@ describe('mdp2 输出阶段 合成用例', () => {
     expect(ex.stages[0].kind).toBe('essence')
     expect(ex.stages[0].uses).toBeCloseTo(1, 6)
     expect(ex.stages[0].forwardTo).toEqual([{ to: -1, prob: 1 }])
+    // 一步必成：命中率 1、丢失率 0
+    expect(ex.stages[0].targetGainRates).toEqual([1])
+    expect(ex.stages[0].targetLossRates).toEqual([0])
     for (const v of netHitPerTarget(res, ctx)) expect(v).toBeCloseTo(1, 6)
+    for (const v of netHitFromStages(ex, tgAny.length)) expect(v).toBeCloseTo(1, 6)
     const sim = rollout(res, ctx, { runs: 500, seed: 7 })!
     const m = costMoments(res, ctx, sim)!
     expect(m.ops.exact.mean).toBeCloseTo(1, 9)
@@ -270,6 +282,14 @@ describe('mdp2 输出阶段 Warstaff 2 目标', () => {
       expect(st.meanHits + 1e-6).toBeGreaterThanOrEqual(prevHits)
       prevHits = st.meanHits
       expect(st.targetHitRates).toHaveLength(input.targets.length)
+      expect(st.targetGainRates).toHaveLength(input.targets.length)
+      expect(st.targetLossRates).toHaveLength(input.targets.length)
+      // 得失率都是每次使用的概率，落在 [0,1] 且不会同时对同一目标又得又失
+      for (let k = 0; k < input.targets.length; k++) {
+        expect(st.targetGainRates[k]).toBeGreaterThanOrEqual(0)
+        expect(st.targetLossRates[k]).toBeGreaterThanOrEqual(0)
+        expect(st.targetGainRates[k] + st.targetLossRates[k]).toBeLessThanOrEqual(1 + 1e-9)
+      }
       for (const link of [...st.forwardTo, ...st.lateralTo, ...st.backwardTo]) {
         expect(link.to).toBeGreaterThanOrEqual(-1)
         expect(link.to).toBeLessThan(ex.stages.length)
@@ -280,6 +300,12 @@ describe('mdp2 输出阶段 Warstaff 2 目标', () => {
     for (const it of ex.bill) expect(it.count).toBeCloseTo(billOfStages.get(it.currency) ?? NaN, 6)
     expect(ex.stages.some((st) => st.forwardTo.some((l) => l.to === -1))).toBe(true)
     for (const v of netHitPerTarget(res, ctx)) expect(v).toBeCloseTo(1, 6)
+    // 阶段输出口径与 CSR 口径给出同一个净命中
+    const netStage = netHitFromStages(ex, input.targets.length)
+    netHitPerTarget(res, ctx).forEach((v, k) => expect(netStage[k]).toBeCloseTo(v, 6))
+    for (const v of netStage) expect(v).toBeCloseTo(1, 6)
+    // 真实池里至少有一个阶段会把已命中的目标打掉（削切/混沌），丢失率不恒为 0
+    expect(ex.stages.some((st) => st.targetLossRates.some((x) => x > 1e-6))).toBe(true)
   }, 120000)
 
   it('候选打法：逐级禁用主力通货，成本不降、账单不含被禁通货，后续候选有热启动统计', () => {

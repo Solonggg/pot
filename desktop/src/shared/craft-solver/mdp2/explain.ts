@@ -4,10 +4,12 @@
  * 期望到访次数 μ 改用 linear.ts 的转置解 (I − Pᵀ)μ = e_start，不再自写 Gauss-Seidel。
  * 阶段划分、gains/losses 之外的全部输出（阶段排序、每轮通货、结果分布、链接、账单）
  * 沿用 mdp/explain.ts 的规则，形状不变。恒等式 Σ_s μ(s)·cost(π(s)) = V(start) 仍是自校验。
+ * 物化、转置解与阶段聚合都写成生成器，同步版是 runSync 包装。
  * author: wangjie
  */
 import { decodeAction } from './graph'
 import { PolicyEvaluator, type PolicyCsr } from './linear'
+import { progress, runSync, type Task } from './runner'
 import { decodeState, F_HIT0 } from './states'
 import { isSolvable } from './plan'
 import type { MdpSolveResult } from './solve'
@@ -33,8 +35,12 @@ export interface ExplainStage {
   cost: number
   /** 到访加权平均已命中目标数（阶段排序依据） */
   meanHits: number
-  /** 与 targets 同序：该阶段执行时各目标已命中的概率 */
+  /** 与 targets 同序：该阶段执行时各目标已命中的概率（状态占用口径） */
   targetHitRates: number[]
+  /** 与 targets 同序：每次使用该阶段动作时各目标从未命中变为命中的概率 */
+  targetGainRates: number[]
+  /** 与 targets 同序：每次使用该阶段动作时各目标从命中变为未命中的概率 */
+  targetLossRates: number[]
   outcome: { forward: number; stay: number; lateral: number; backward: number }
   forwardTo: ExplainLink[]
   lateralTo: ExplainLink[]
@@ -60,8 +66,15 @@ export interface PolicyContext {
   ev: PolicyEvaluator
 }
 
+/** 物化与聚合类循环每这么多状态让出一次 */
+const SCAN_CHUNK = 4096
+
 /** 把当前策略的转移物化成 CSR，并给出成本与操作次数向量 */
 export function policyContext(res: MdpSolveResult, ev: PolicyEvaluator = new PolicyEvaluator()): PolicyContext {
+  return runSync(policyContextTask(res, ev))
+}
+
+export function* policyContextTask(res: MdpSolveResult, ev: PolicyEvaluator = new PolicyEvaluator()): Task<PolicyContext> {
   const g = res.graph
   const n = g.stateCount
   const tpls = g.templates
@@ -70,6 +83,7 @@ export function policyContext(res: MdpSolveResult, ev: PolicyEvaluator = new Pol
   const ops = new Float64Array(n)
   let need = 0
   for (let i = 0; i < n; i++) {
+    if (i > 0 && (i % SCAN_CHUNK) === 0) yield progress('policyCtx', i, n * 2)
     const j = res.policy[i]
     if (j >= 0) need += tpls.count(g.actTplAt(g.actStart[i] + j))
   }
@@ -79,6 +93,7 @@ export function policyContext(res: MdpSolveResult, ev: PolicyEvaluator = new Pol
   const T = g.layout.targetCount
   let w = 0
   for (let i = 0; i < n; i++) {
+    if (i > 0 && (i % SCAN_CHUNK) === 0) yield progress('policyCtx', n + i, n * 2)
     rowStart[i] = w
     const j = res.policy[i]
     if (j < 0) {
@@ -115,6 +130,8 @@ interface StageAgg {
   cost: number
   hitsW: number
   hitRatesW: number[]
+  gainW: number[]
+  lossW: number[]
   stayW: number
   billW: Map<string, number>
   links: Map<string, { f: number; l: number; b: number }>
@@ -133,6 +150,14 @@ export function extractExplain(
   costItemsOf: (a: MdpAction) => MdpCostItem[],
   ctx: PolicyContext = policyContext(res),
 ): MdpExplain | null {
+  return runSync(extractExplainTask(res, costItemsOf, ctx))
+}
+
+export function* extractExplainTask(
+  res: MdpSolveResult,
+  costItemsOf: (a: MdpAction) => MdpCostItem[],
+  ctx: PolicyContext,
+): Task<MdpExplain | null> {
   if (!isSolvable(res)) return null
   const g = res.graph
   const n = g.stateCount
@@ -140,7 +165,7 @@ export function extractExplain(
   const { rowStart, col, prob } = ctx.csr
 
   // 1. 期望到访次数 μ：转置系统，只有起点可达的状态为正
-  const mu = ctx.ev.solveTransposed(ctx.csr, res.startId).value
+  const mu = (yield* ctx.ev.solveTransposedTask(ctx.csr, res.startId)).value
 
   // 2. 策略可达子图的局部序（起点=0，沿策略出边发现）：阶段并列时按这个序 tie-break，
   //    与旧 explain.ts 一致，不依赖全图 id
@@ -166,6 +191,7 @@ export function extractExplain(
   const itemsOf: (MdpCostItem[] | null)[] = new Array(n).fill(null)
   const live: number[] = []
   for (let q = 0; q < nLocal; q++) {
+    if (q > 0 && (q % SCAN_CHUNK) === 0) yield progress('explain', q, nLocal)
     const i = discovered[q]
     const w = mu[i]
     if (!(w > 0) || !Number.isFinite(w)) continue
@@ -184,19 +210,23 @@ export function extractExplain(
     keyOf[i] = `${action.kind}|${action.gen ?? ''}|${items.map((it) => it.currency).sort().join('+')}`
     live.push(i)
   }
-  // 链接目标可能是尚未定过命中数的状态（μ>0 必定已定，这里兜底解码）
+  // 链接目标可能是尚未定过命中数的状态（μ>0 必定已定，这里兜底解码），顺带补上命中位图
   const hitsFor = (id: number): number => {
     if (hitsAt[id] >= 0) return hitsAt[id]
     decodeState(g.layout, g.packed[id], fields)
     let h = 0
-    for (let k = 0; k < T; k++) if (fields[F_HIT0 + k] !== 0) h++
+    let mask = 0
+    for (let k = 0; k < T; k++) if (fields[F_HIT0 + k] !== 0) { h++; mask |= 1 << k }
     hitsAt[id] = h
+    maskAt[id] = mask
     return h
   }
 
   // 4. 按 μ 加权聚合
   const aggs = new Map<string, StageAgg>()
+  let scanned = 0
   for (const i of live) {
+    if (++scanned % SCAN_CHUNK === 0) yield progress('explain', scanned, live.length)
     const key = keyOf[i]!
     const action = actionOf[i]!
     const w = mu[i]
@@ -204,7 +234,8 @@ export function extractExplain(
     if (!agg) {
       agg = {
         key, kind: action.kind, gen: action.gen ?? null, firstSeen: localOf[i],
-        uses: 0, cost: 0, hitsW: 0, hitRatesW: new Array(T).fill(0), stayW: 0,
+        uses: 0, cost: 0, hitsW: 0, hitRatesW: new Array(T).fill(0),
+        gainW: new Array(T).fill(0), lossW: new Array(T).fill(0), stayW: 0,
         billW: new Map(), links: new Map(), repMu: -1, repEffect: effectOf(action),
       }
       aggs.set(key, agg)
@@ -223,6 +254,19 @@ export function extractExplain(
     for (let e = rowStart[i]; e < rowStart[i + 1]; e++) {
       const nx = col[e]
       const wp = w * prob[e]
+      // 目标位 0→1 / 1→0 的转移累计（与 stay/lateral 的归类无关，必须先记）
+      if (nx >= 0 && nx !== i) {
+        hitsFor(nx)
+        const gained = maskAt[nx] & ~mask
+        const lost = mask & ~maskAt[nx]
+        if (gained | lost) {
+          for (let k = 0; k < T; k++) {
+            const bit = 1 << k
+            if (gained & bit) agg.gainW[k] += wp
+            else if (lost & bit) agg.lossW[k] += wp
+          }
+        }
+      }
       if (nx === i) { agg.stayW += wp; continue }
       const destKey = nx >= 0 ? keyOf[nx] : null
       if (destKey === key) { agg.stayW += wp; continue }
@@ -261,6 +305,8 @@ export function extractExplain(
       cost: a.cost,
       meanHits: a.hitsW / a.uses,
       targetHitRates: a.hitRatesW.map((x) => x / a.uses),
+      targetGainRates: a.gainW.map((x) => x / a.uses),
+      targetLossRates: a.lossW.map((x) => x / a.uses),
       outcome: { forward: sum(forwardTo), stay: a.stayW / a.uses, lateral: sum(lateralTo), backward: sum(backwardTo) },
       forwardTo, lateralTo, backwardTo,
     }

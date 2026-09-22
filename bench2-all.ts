@@ -102,15 +102,15 @@ async function main(): Promise<void> {
   const gcSample = !!process.env.MEM_GC
   let peak = base
   let rssPeak = process.memoryUsage().rss
-  const samples: { line: string; liveBytes: number; rss: number }[] = []
+  const samples: { line: string; liveBytes: number; heapBytes: number; abBytes: number; rss: number }[] = []
   const origLog = console.log
   const sample = (line: string): void => {
     if (gcSample) gc()
-    const l = live()
+    const m = process.memoryUsage()
+    const l = m.heapUsed + m.arrayBuffers
     if (l > peak) peak = l
-    const r = process.memoryUsage().rss
-    if (r > rssPeak) rssPeak = r
-    samples.push({ line, liveBytes: l, rss: r })
+    if (m.rss > rssPeak) rssPeak = m.rss
+    samples.push({ line, liveBytes: l, heapBytes: m.heapUsed, abBytes: m.arrayBuffers, rss: m.rss })
   }
   console.log = (...args: unknown[]) => {
     const line = args.map(String).join(' ')
@@ -159,6 +159,10 @@ async function main(): Promise<void> {
     say(`[b2a]   分段 建图=${c.stats.buildMs} 物化=${c.stats.materializeMs.toFixed(0)} 评估=${c.stats.evaluateMs.toFixed(0)} 改进=${c.stats.improveMs.toFixed(0)} solve合计=${c.stats.solveMs.toFixed(0)} plan=${c.stats.planMs.toFixed(0)} explain=${c.stats.explainMs.toFixed(0)} rollout=${c.stats.rolloutMs.toFixed(0)} moments=${c.stats.momentsMs.toFixed(0)}`)
     say(`[b2a]   热启动 沿用=${c.stats.warmKept} 改选=${c.stats.warmPicked}`)
     say(`[b2a]   详解 阶段数=${c.explain.stages.length} costSum=${c.explain.costSum.toFixed(4)} 恒等式相对差=${(Math.abs(c.explain.costSum - c.explain.expectedTotal) / c.explain.expectedTotal).toExponential(3)} 账单条目=${c.explain.bill.length}`)
+    const tN = c.explain.stages[0]?.targetHitRates.length ?? 0
+    const net = new Array<number>(tN).fill(0)
+    for (const st of c.explain.stages) for (let k = 0; k < tN; k++) net[k] += st.uses * (st.targetGainRates[k] - st.targetLossRates[k])
+    say(`[b2a]   每目标净命中(gain−loss) ${JSON.stringify(net.map((x) => +x.toFixed(9)))}`)
     const m = c.moments
     const relMean = Math.abs(m.cost.sampled.mean - m.cost.exact.mean) / m.cost.exact.mean
     const relMeanOps = Math.abs(m.ops.sampled.mean - m.ops.exact.mean) / m.ops.exact.mean
@@ -179,6 +183,17 @@ async function main(): Promise<void> {
     return {
       index: i + 1, without: c.without, V0: c.expectedCost, relToRef: rel, rounds: c.rounds, converged: c.converged,
       cpu, stats: c.stats, stages: c.explain.stages.length, costSum: c.explain.costSum,
+      // 每阶段的目标命中/得失率与去向，验收 4 的详解口径
+      stageRates: c.explain.stages.map((st) => ({
+        kind: st.kind, gen: st.gen, uses: st.uses,
+        targetHitRates: st.targetHitRates, targetGainRates: st.targetGainRates, targetLossRates: st.targetLossRates,
+        outcome: st.outcome,
+      })),
+      // 每目标净命中 = Σ uses×(gain − loss)，恒等于 1
+      netHitPerTarget: c.explain.stages.reduce(
+        (acc, st) => acc.map((v, k) => v + st.uses * (st.targetGainRates[k] - st.targetLossRates[k])),
+        new Array(c.explain.stages[0]?.targetHitRates.length ?? 0).fill(0) as number[],
+      ),
       identityRel: Math.abs(c.explain.costSum - c.explain.expectedTotal) / c.explain.expectedTotal,
       moments: c.moments,
       rolloutMeanRel: relMean, rolloutOpsMeanRel: relMeanOps,

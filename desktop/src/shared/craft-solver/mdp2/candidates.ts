@@ -5,17 +5,24 @@
  * 禁用后无解的通货记为不可替代（最多跳过 2 个），最多 3 个候选，账单相同视为同一打法。
  * 三个候选共用同一张状态图：建图只做一次（缺价的动作仍在建图时剔除），逐级禁用改成动作级掩码，
  * 求解沿用上一候选的策略热启动，被掩码的位置改选剩余动作里 Q 最小者（Q 用上一候选的 V 估）。
+ * 掩码、热启动与整段求解写成生成器；solveCandidatesSliced 按节拍分块让出，结果与同步版逐位一致。
  * author: wangjie
  */
-import { solveGraph } from './solve'
-import { buildGraph, decodeActionCode, unitCostOf, type MdpGraph } from './graph'
+import { solveGraphTask } from './solve'
+import { buildGraphTask, decodeActionCode, unitCostOf, type MdpGraph } from './graph'
 import { PolicyEvaluator } from './linear'
+import { progress, runSliced, runSync, setProgressCandidate, type SliceOptions, type Task } from './runner'
 import { extractPlan, isSolvable, type MdpPlan } from './plan'
-import { extractExplain, policyContext, type MdpExplain } from './explain'
-import { costMoments, rollout, type MdpMoments } from './moments'
+import { extractExplainTask, policyContextTask, type MdpExplain } from './explain'
+import { costMomentsTask, rolloutTask, type MdpMoments } from './moments'
 import { mdpCostItems, type MdpCostItem } from '../mdp/cost'
 import type { MdpAction } from '../mdp/actions'
 import type { CraftRouteInput } from '../types'
+
+/** 掩码扫描每这么多动作让出一次 */
+const MASK_CHUNK = 8192
+/** 热启动每这么多状态让出一次 */
+const WARM_CHUNK = 512
 
 export interface CandidateStats {
   buildMs: number
@@ -69,6 +76,15 @@ export function maskOf(
   itemsOf: (a: MdpAction) => MdpCostItem[],
   costOf: (a: MdpAction) => number,
 ): Uint8Array {
+  return runSync(maskOfTask(g, blocked, itemsOf, costOf))
+}
+
+export function* maskOfTask(
+  g: MdpGraph,
+  blocked: string[],
+  itemsOf: (a: MdpAction) => MdpCostItem[],
+  costOf: (a: MdpAction) => number,
+): Task<Uint8Array> {
   g.restoreSubstitutions()
   const mask = new Uint8Array(g.actionCount)
   if (!blocked.length) return mask
@@ -103,6 +119,7 @@ export function maskOf(
   const dom = g.dominated
   let k = 0
   for (let a = 0; a < g.actionCount; a++) {
+    if (a > 0 && (a % MASK_CHUNK) === 0) yield progress('mask', a, g.actionCount)
     while (k < dom.count && dom.owner[k] < a) k++
     if (!isBlocked(g.actCodeAt(a))) continue
     let bestCost = Infinity
@@ -140,15 +157,16 @@ function qWith(g: MdpGraph, vPrev: Float64Array, stateId: number, a: number): nu
 }
 
 /** 上一候选的策略在新掩码下的热启动：动作没被掩码就沿用，否则改选剩余动作里 Q 最小者 */
-function warmPolicy(
+function* warmPolicy(
   g: MdpGraph,
   prev: { policy: Int32Array; value: Float64Array },
   mask: Uint8Array,
   out: { kept: number; picked: number },
-): Int32Array {
+): Task<Int32Array> {
   const n = g.stateCount
   const pol = new Int32Array(n).fill(-1)
   for (let i = 0; i < n; i++) {
+    if (i > 0 && (i % WARM_CHUNK) === 0) yield progress('warm', i, n)
     const a0 = g.actStart[i]
     const a1 = g.actStart[i + 1]
     if (a0 === a1) continue
@@ -187,6 +205,21 @@ export function solveCandidates(
   input: CraftRouteInput,
   opts: CandidateOptions = {},
 ): { candidates: MdpCandidate[]; missingPrices: string[] } {
+  return runSync(solveCandidatesTask(input, opts))
+}
+
+/** 分块让出版：按 workMs/restMs 节拍推进，结果与同步版逐位一致 */
+export function solveCandidatesSliced(
+  input: CraftRouteInput,
+  opts: CandidateOptions & SliceOptions = {},
+): Promise<{ candidates: MdpCandidate[]; missingPrices: string[] }> {
+  return runSliced(solveCandidatesTask(input, opts), opts)
+}
+
+export function* solveCandidatesTask(
+  input: CraftRouteInput,
+  opts: CandidateOptions = {},
+): Task<{ candidates: MdpCandidate[]; missingPrices: string[] }> {
   const { prices, homogenisingOk } = opts
   const itemsOf = (a: MdpAction) => mdpCostItems(a, input.targets, input.pools, input.state.baseCode)
   const missing = new Set<string>()
@@ -200,26 +233,28 @@ export function solveCandidates(
   const candidates: MdpCandidate[] = []
   const ev = new PolicyEvaluator()
   // 建图一次：用户禁用与缺价剔除在这里做，逐级禁用后面走掩码
-  const g = buildGraph(input, { costOf, homogenisingOk, disabled: opts.disabled })
+  setProgressCandidate(0)
+  const g = yield* buildGraphTask(input, { costOf, homogenisingOk, disabled: opts.disabled })
   let prev: { policy: Int32Array; value: Float64Array } | null = null
 
   /** 求解一次；不可解或与已有候选相同返回 false */
-  const attempt = (without: string[]): boolean => {
+  function* attempt(without: string[]): Task<boolean> {
+    setProgressCandidate(candidates.length)
     const t0 = performance.now()
     const counts = { kept: 0, picked: 0 }
-    const mask = maskOf(g, without, itemsOf, costOf ?? unitCostOf)
-    const initPolicy = prev ? warmPolicy(g, prev, mask, counts) : undefined
-    const res = solveGraph(g, { actionMask: mask, initPolicy })
+    const mask = yield* maskOfTask(g, without, itemsOf, costOf ?? unitCostOf)
+    const initPolicy = prev ? yield* warmPolicy(g, prev, mask, counts) : undefined
+    const res = yield* solveGraphTask(g, { actionMask: mask, initPolicy })
     const t1 = performance.now()
     if (!isSolvable(res)) return false
-    const ctx = policyContext(res, ev)
+    const ctx = yield* policyContextTask(res, ev)
     const plan = extractPlan(res)
     const t2 = performance.now()
-    const explain = extractExplain(res, itemsOf, ctx)
+    const explain = yield* extractExplainTask(res, itemsOf, ctx)
     const t3 = performance.now()
-    const sim = rollout(res, ctx, { runs: opts.runs, seed: opts.seed })
+    const sim = yield* rolloutTask(res, ctx, { runs: opts.runs, seed: opts.seed })
     const t4 = performance.now()
-    const moments = sim ? costMoments(res, ctx, sim) : null
+    const moments = sim ? yield* costMomentsTask(res, ctx, sim) : null
     const t5 = performance.now()
     if (!explain || !moments) return false
     if (candidates.some((c) => sameBill(c.explain, explain))) return false
@@ -259,13 +294,13 @@ export function solveCandidates(
       .sort((a, b) => b.cost - a.cost)
       .map((x) => x.currency)
 
-  if (!attempt([])) return { candidates, missingPrices: [...missing] }
+  if (!(yield* attempt([]))) return { candidates, missingPrices: [...missing] }
   let last = candidates[0]
   let queue = mains(last)
   const max = opts.max ?? 3
   while (candidates.length < max && queue.length && required.size < 2) {
     const cur = queue.shift()!
-    if (!attempt([...last.without, cur])) { required.add(cur); continue }
+    if (!(yield* attempt([...last.without, cur]))) { required.add(cur); continue }
     last = candidates[candidates.length - 1]
     queue = mains(last)
   }

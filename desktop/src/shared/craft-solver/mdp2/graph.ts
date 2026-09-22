@@ -9,6 +9,7 @@
  *
  * 模板键复用（keyReuse）：每个 kind 的 transitions 只读状态的一部分字段，
  * 「动作编码 + 这些字段」相同则分布必然相同，命中即跳过 transition() 与成本计算。
+ * 建图写成生成器：每 64 个状态、收尾每 65536 条目让出一次，同步版 buildGraph 是它的 runSync 包装。
  * author: wangjie
  */
 import { isGoal, packState, toAbstract } from '../mdp/state'
@@ -23,6 +24,12 @@ import {
   fieldsToAbstract, makeLayout, PackedTable, type StateLayout,
 } from './states'
 import { TemplateStore } from './templates'
+import { progress, runSync, type Task } from './runner'
+
+/** 建图每处理这么多状态让出一次（6T1 实测 ≈3.2ms） */
+const BUILD_CHUNK = 64
+/** 建图收尾（编码字典、定长化）每这么多条目让出一次 */
+const SEAL_CHUNK = 65536
 
 const PAGE_BITS = 16
 const PAGE_SIZE = 1 << PAGE_BITS
@@ -414,8 +421,13 @@ function labelOf(kind: MdpActionKind, p: LabelParts): string {
   }
 }
 
-/** 建图（语义等价 mdp/solve.ts 的 BFS 阶段） */
+/** 建图（语义等价 mdp/solve.ts 的 BFS 阶段），同步版 */
 export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): MdpGraph {
+  return runSync(buildGraphTask(input, opts))
+}
+
+/** 建图任务：每处理 BUILD_CHUNK 个状态让出一次 */
+export function* buildGraphTask(input: CraftRouteInput, opts: BuildOptions = {}): Task<MdpGraph> {
   const tStart = Date.now()
   const targets = input.targets
   const T = targets.length
@@ -532,8 +544,11 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   let transitionCalls = 0
   let branches = 0
 
+  let sinceYield = 0
   while (qHead < states.size) {
     if (states.size > stateCap) { truncated = true; break }
+    if (sinceYield >= BUILD_CHUNK) { sinceYield = 0; yield progress('build', nProcessed, 0) }
+    sinceYield++
     const id = qHead++
     const packed = states.keys[id]
     if (nProcessed + 2 > actStartArr.length) {
@@ -706,23 +721,38 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   // 动作编码去重成字典：不同编码数 ≤65535 时只存 Uint16 字典下标。
   // 被支配成员的编码也要进字典，候选打法回退时要把它写进动作条目
   const codeDict = new PackedTable(1 << 12)
-  for (let i = 0; i < actionCount; i++) codeDict.intern(actCode.get(i))
-  for (let i = 0; i < domOwnerP.len; i++) codeDict.intern(domCodeP.get(i))
+  for (let i = 0; i < actionCount; i++) {
+    if (i > 0 && (i % SEAL_CHUNK) === 0) yield progress('seal', i, actionCount)
+    codeDict.intern(actCode.get(i))
+  }
+  for (let i = 0; i < domOwnerP.len; i++) {
+    if (i > 0 && (i % SEAL_CHUNK) === 0) yield progress('seal', i, domOwnerP.len)
+    codeDict.intern(domCodeP.get(i))
+  }
   const codeDictSize = codeDict.size
   const codeWide = codeDictSize > 65535
   const codeOf = codeWide ? new Int32Array(0) : Int32Array.from(codeDict.keys.subarray(0, codeDictSize))
   const codeArr: Int32Array | Uint16Array = codeWide ? new Int32Array(actionCount) : new Uint16Array(actionCount)
-  for (let i = 0; i < actionCount; i++) codeArr[i] = codeWide ? actCode.get(i) : codeDict.find(actCode.get(i))
+  for (let i = 0; i < actionCount; i++) {
+    if (i > 0 && (i % SEAL_CHUNK) === 0) yield progress('seal', i, actionCount)
+    codeArr[i] = codeWide ? actCode.get(i) : codeDict.find(actCode.get(i))
+  }
   actCode.release()
 
   // 模板 id 同理：模板数 ≤65535 时用 Uint16
   const tplWide = templates.size > 65535
   const tplArr: Int32Array | Uint16Array = tplWide ? new Int32Array(actionCount) : new Uint16Array(actionCount)
-  for (let i = 0; i < actionCount; i++) tplArr[i] = actTpl.get(i)
+  for (let i = 0; i < actionCount; i++) {
+    if (i > 0 && (i % SEAL_CHUNK) === 0) yield progress('seal', i, actionCount)
+    tplArr[i] = actTpl.get(i)
+  }
   actTpl.release()
 
   const costArr = new Float32Array(actionCount)
-  for (let i = 0; i < actionCount; i++) costArr[i] = actCost.get(i)
+  for (let i = 0; i < actionCount; i++) {
+    if (i > 0 && (i % SEAL_CHUNK) === 0) yield progress('seal', i, actionCount)
+    costArr[i] = actCost.get(i)
+  }
   actCost.release()
 
   const lockTries = new LockTries(actLock, actionCount)
@@ -734,6 +764,7 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   const domOwner = new Int32Array(domCount)
   const domCodeArr: Int32Array | Uint16Array = codeWide ? new Int32Array(domCount) : new Uint16Array(domCount)
   for (let i = 0; i < domCount; i++) {
+    if (i > 0 && (i % SEAL_CHUNK) === 0) yield progress('seal', i, domCount)
     domOwner[i] = domOwnerP.get(i)
     domCodeArr[i] = codeWide ? domCodeP.get(i) : codeDict.find(domCodeP.get(i))
   }
@@ -752,11 +783,25 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   domCodeScr = new Int32Array(0)
   domTriesScr = new Float32Array(0)
 
-  // 动作条目的替换记录（候选打法禁用代表动作时回退到同分布成员），restoreSubstitutions 用它还原
-  const substAt: number[] = []
-  const substCode: number[] = []
-  const substCost: number[] = []
-  const lockOverride = new Map<number, number>()
+  // 动作条目的替换记录（候选打法禁用代表动作时回退到同分布成员），restoreSubstitutions 用它还原。
+  // 按动作下标升序追加（maskOf 就是顺扫的），取预知轮数时二分查找；缓冲跨候选复用，只涨不缩
+  let substAt = new Int32Array(0)
+  let substCodeArr = new Int32Array(0)
+  let substCostArr = new Float32Array(0)
+  let substTries = new Float32Array(0)
+  let substLen = 0
+  const substLockAt = (i: number): number => {
+    let lo = 0
+    let hi = substLen - 1
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      const v = substAt[mid]
+      if (v === i) return substTries[mid]
+      if (v < i) lo = mid + 1
+      else hi = mid - 1
+    }
+    return lockTries.at(i)
+  }
 
   const tplBytes = templates.bytes()
   const bytes: Record<string, number> = {
@@ -806,7 +851,7 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
     actTplAt: (i: number) => tplArr[i],
     actCostAt: (i: number) => costArr[i],
     actCodeAt: (i: number) => (codeWide ? codeArr[i] : codeOf[codeArr[i]]),
-    actLockTriesAt: (i: number) => (lockOverride.size ? lockOverride.get(i) ?? lockTries.at(i) : lockTries.at(i)),
+    actLockTriesAt: (i: number) => (substLen ? substLockAt(i) : lockTries.at(i)),
     dominated,
     substitute: (i: number, code: number, cost: number, tries: number): void => {
       let slot = code
@@ -814,23 +859,29 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
         slot = codeDict.find(code)
         if (slot < 0) throw new Error(`mdp2: 替换动作的编码 ${code} 不在编码字典里`)
       }
-      substAt.push(i)
-      substCode.push(codeArr[i])
-      substCost.push(costArr[i])
+      if (substLen && substAt[substLen - 1] >= i) throw new Error(`mdp2: 动作替换必须按下标升序，收到 ${i}`)
+      if (substLen >= substAt.length) {
+        const cap = substAt.length ? substAt.length * 2 : 1024
+        const na = new Int32Array(cap); na.set(substAt); substAt = na
+        const nc = new Int32Array(cap); nc.set(substCodeArr); substCodeArr = nc
+        const no = new Float32Array(cap); no.set(substCostArr); substCostArr = no
+        const nt = new Float32Array(cap); nt.set(substTries); substTries = nt
+      }
+      substAt[substLen] = i
+      substCodeArr[substLen] = codeArr[i]
+      substCostArr[substLen] = costArr[i]
+      substTries[substLen] = tries
+      substLen++
       codeArr[i] = slot
       costArr[i] = cost
-      lockOverride.set(i, tries)
     },
     restoreSubstitutions: (): void => {
-      for (let k = substAt.length - 1; k >= 0; k--) {
+      for (let k = substLen - 1; k >= 0; k--) {
         const i = substAt[k]
-        codeArr[i] = substCode[k]
-        costArr[i] = substCost[k]
+        codeArr[i] = substCodeArr[k]
+        costArr[i] = substCostArr[k]
       }
-      substAt.length = 0
-      substCode.length = 0
-      substCost.length = 0
-      lockOverride.clear()
+      substLen = 0
     },
     stats,
   }

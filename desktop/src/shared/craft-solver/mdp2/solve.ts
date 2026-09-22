@@ -5,13 +5,20 @@
  * 遍历全部 (状态, 动作) 的模板分支算 Q 取最小改进策略。策略不再变化或相邻两轮 V 不动即收敛。
  * 全程 TypedArray，改进步按状态把「差向量 → 后继 id / 后继 V」记进小缓存，
  * 同一状态的多个动作共用同一条差向量时只查一次状态表。
+ * 物化/评估/改进都写成生成器（4096、SCC 块、512 个状态一让），同步版是 runSync 包装。
  * author: wangjie
  */
-import { buildGraph, type MdpGraph } from './graph'
+import { buildGraph, buildGraphTask, type MdpGraph } from './graph'
 import { PolicyEvaluator, type PolicyCsr } from './linear'
+import { progress, runSync, type Task } from './runner'
 import { decodeDiff, decodeState, F_HIT0, type StateLayout } from './states'
 import type { MdpAction } from '../mdp/actions'
 import type { CraftRouteInput } from '../types'
+
+/** 物化与扫描类循环每这么多状态让出一次 */
+const SCAN_CHUNK = 4096
+/** 改进步与初始策略每这么多状态让出一次 */
+const IMPROVE_CHUNK = 512
 
 /** 并列判定：新动作相对当前动作的改进不到这个比例就保持原动作，避免浮点噪声让策略反复翻转 */
 const TIE_REL = 1e-9
@@ -74,11 +81,12 @@ export interface MdpSolveResult {
 }
 
 /** 目标位全部非 miss 即 goal（字段值 0 = miss） */
-function markGoals(layout: StateLayout, packed: Float64Array, n: number): Uint8Array {
+function* markGoals(layout: StateLayout, packed: Float64Array, n: number): Task<Uint8Array> {
   const flags = new Uint8Array(n)
   const f = new Int32Array(layout.fieldCount)
   const T = layout.targetCount
   for (let i = 0; i < n; i++) {
+    if (i > 0 && (i % SCAN_CHUNK) === 0) yield progress('goals', i, n)
     decodeState(layout, packed[i], f)
     let ok = 1
     for (let k = 0; k < T; k++) if (f[F_HIT0 + k] === 0) { ok = 0; break }
@@ -104,8 +112,17 @@ export function solve(input: CraftRouteInput, opts: SolveOptions = {}): MdpSolve
   return solveGraph(g, opts)
 }
 
+export function* solveTask(input: CraftRouteInput, opts: SolveOptions = {}): Task<MdpSolveResult> {
+  const g = yield* buildGraphTask(input, { costOf: opts.costOf, homogenisingOk: opts.homogenisingOk, disabled: opts.disabled })
+  return yield* solveGraphTask(g, opts)
+}
+
 /** 在已建好的状态图上做策略迭代（候选打法共用同一张图，只换 actionMask 与热启动策略） */
 export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult {
+  return runSync(solveGraphTask(g, opts))
+}
+
+export function* solveGraphTask(g: MdpGraph, opts: SolveOptions = {}): Task<MdpSolveResult> {
   const tAll = performance.now()
   const n = g.stateCount
   const mask = opts.actionMask
@@ -117,7 +134,7 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
   const packed = g.packed
   const deltaOf = g.diffDeltaOf
 
-  const isGoalFlag = markGoals(layout, packed, n)
+  const isGoalFlag = yield* markGoals(layout, packed, n)
 
   const policy = new Int32Array(n).fill(-1)
   const value = new Float64Array(n)
@@ -135,9 +152,12 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
     }
     policy.set(initPolicy)
   } else {
-    // 初始策略：单步命中剩余目标的概率 / 成本 最大；全都命中不了时取最便宜的
+    // 初始策略：单步命中剩余目标的概率最大，成本只做并列时的次序。
+    // 比「命中概率/成本」少 4 轮（6T1 实测 28→24 轮、CPU −6%），且第 0 轮起点 V 就有限，
+    // 不像比值版前 7 轮策略到不了目标只能记 ∞；V0 与首步逐位不变
     const diffGain = markDiffGain(layout, g)
     for (let i = 0; i < n; i++) {
+      if (i > 0 && (i % IMPROVE_CHUNK) === 0) yield progress('init', i, n)
       const a0 = actStart[i]
       const a1 = actStart[i + 1]
       let bestJ = -1
@@ -151,8 +171,7 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
         let hit = 0
         for (let k = 0; k < cnt; k++) if (diffGain[tpls.diffAt(b0 + k)] !== 0) hit += tpls.probAt(b0 + k)
         const c = g.actCostAt(a)
-        const score = hit / (c > 0 ? c : 1e-9)
-        if (score > bestScore || (score === bestScore && c < bestCost)) { bestScore = score; bestCost = c; bestJ = a - a0 }
+        if (hit > bestScore || (hit === bestScore && c < bestCost)) { bestScore = hit; bestCost = c; bestJ = a - a0 }
       }
       policy[i] = bestJ
     }
@@ -166,10 +185,11 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
   let prob = new Float64Array(0)
   const csr: PolicyCsr = { n, rowStart, col, prob }
 
-  const materialize = (): number => {
+  function* materialize(): Task<number> {
     // 先数一遍定出转移条数，按实际大小分配（策略越走越省，缓冲只涨不缩）
     let need = 0
     for (let i = 0; i < n; i++) {
+      if (i > 0 && (i % SCAN_CHUNK) === 0) yield progress('materialize', i, n * 2)
       const j = policy[i]
       if (j >= 0) need += tpls.count(g.actTplAt(actStart[i] + j))
     }
@@ -182,6 +202,7 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
     }
     let w = 0
     for (let i = 0; i < n; i++) {
+      if (i > 0 && (i % SCAN_CHUNK) === 0) yield progress('materialize', n + i, n * 2)
       rowStart[i] = w
       const j = policy[i]
       if (j < 0) { cost[i] = isGoalFlag[i] !== 0 ? 0 : Infinity; continue }
@@ -230,9 +251,10 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
     return selfP >= 1 - 1e-12 ? Infinity : q / (1 - selfP)
   }
 
-  const improve = (): number => {
+  function* improve(): Task<number> {
     let switches = 0
     for (let i = 0; i < n; i++) {
+      if (i > 0 && (i % IMPROVE_CHUNK) === 0) yield progress('improve', i, n)
       const a0 = actStart[i]
       const a1 = actStart[i + 1]
       if (a0 === a1) continue
@@ -282,9 +304,9 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
 
   for (let r = 0; r < MAX_ROUNDS; r++) {
     const t1 = performance.now()
-    nnz = materialize()
+    nnz = yield* materialize()
     const t2 = performance.now()
-    const res = ev.solve(csr, cost)
+    const res = yield* ev.solveTask(csr, cost)
     const t3 = performance.now()
     // 数值护栏：期望成本不可能为负，涨破 DIVERGE 的当作到不了目标的 ∞
     let negativeClamps = 0
@@ -300,7 +322,7 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
     let t4 = t3
     if (vRel < V_TOL) converged = true
     else {
-      switches = improve()
+      switches = yield* improve()
       t4 = performance.now()
       if (switches === 0) converged = true
     }

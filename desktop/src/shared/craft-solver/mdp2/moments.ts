@@ -6,11 +6,16 @@
  * 分位数不用正态近似：真实分布强右偏（实测正态 P50 偏高 17.5%、P10 偏低 37%），
  * 改用固定种子 rollout 直接抽样，照搬 mdp/simulate.ts 的规则（同样 4000 次、同样走到无出边为止）。
  * 输出里 exact 是解析解、sampled 是抽样值，两者不混用。
+ * 第二矩解与 rollout（每 50 次）写成生成器，同步版是 runSync 包装。
  * author: wangjie
  */
 import { isSolvable } from './plan'
+import { progress, runSync, type Task } from './runner'
 import type { PolicyContext } from './explain'
 import type { MdpSolveResult } from './solve'
+
+/** rollout 每这么多次抽样让出一次 */
+const ROLLOUT_CHUNK = 50
 
 /** 抽样分位（rollout 口径） */
 export interface MdpSampled {
@@ -62,14 +67,14 @@ function exactOf(mean: number, m2: number): MdpExact {
 }
 
 /** 解 M2 = c·(2V − c) + P·M2 */
-function secondMoment(ctx: PolicyContext, mean: Float64Array, c: Float64Array): Float64Array {
+function* secondMoment(ctx: PolicyContext, mean: Float64Array, c: Float64Array): Task<Float64Array> {
   const n = ctx.csr.n
   const rhs = new Float64Array(n)
   for (let i = 0; i < n; i++) {
     const ci = c[i]
     rhs[i] = Number.isFinite(ci) && Number.isFinite(mean[i]) ? ci * (2 * mean[i] - ci) : Infinity
   }
-  return ctx.ev.solve(ctx.csr, rhs).value
+  return (yield* ctx.ev.solveTask(ctx.csr, rhs)).value
 }
 
 /**
@@ -77,11 +82,15 @@ function secondMoment(ctx: PolicyContext, mean: Float64Array, c: Float64Array): 
  * 不可解返回 null。
  */
 export function costMoments(res: MdpSolveResult, ctx: PolicyContext, sim: MdpSimStats): MdpMoments | null {
+  return runSync(costMomentsTask(res, ctx, sim))
+}
+
+export function* costMomentsTask(res: MdpSolveResult, ctx: PolicyContext, sim: MdpSimStats): Task<MdpMoments | null> {
   if (!isSolvable(res)) return null
   const s = res.startId
-  const m2Cost = secondMoment(ctx, res.value, ctx.cost)
-  const vOps = ctx.ev.solve(ctx.csr, ctx.ops).value
-  const m2Ops = secondMoment(ctx, vOps, ctx.ops)
+  const m2Cost = yield* secondMoment(ctx, res.value, ctx.cost)
+  const vOps = (yield* ctx.ev.solveTask(ctx.csr, ctx.ops)).value
+  const m2Ops = yield* secondMoment(ctx, vOps, ctx.ops)
   return {
     cost: { exact: exactOf(res.value[s], m2Cost[s]), sampled: sim.cost },
     ops: { exact: exactOf(vOps[s], m2Ops[s]), sampled: sim.ops },
@@ -113,6 +122,10 @@ function spread(xs: Float64Array): MdpSampled {
 
 /** 从起点沿固定策略抽样到完成，重复 runs 次（默认 4000，同旧 simulate.ts）。不可解返回 null */
 export function rollout(res: MdpSolveResult, ctx: PolicyContext, opts: { runs?: number; seed?: number } = {}): MdpSimStats | null {
+  return runSync(rolloutTask(res, ctx, opts))
+}
+
+export function* rolloutTask(res: MdpSolveResult, ctx: PolicyContext, opts: { runs?: number; seed?: number } = {}): Task<MdpSimStats | null> {
   if (!isSolvable(res)) return null
   const runs = opts.runs ?? 4000
   const rand = rng(opts.seed ?? 1)
@@ -121,6 +134,7 @@ export function rollout(res: MdpSolveResult, ctx: PolicyContext, opts: { runs?: 
   const opsArr = new Float64Array(runs)
   let steps = 0
   for (let r = 0; r < runs; r++) {
+    if (r > 0 && (r % ROLLOUT_CHUNK) === 0) yield progress('rollout', r, runs)
     let id = res.startId
     let c = 0
     let o = 0

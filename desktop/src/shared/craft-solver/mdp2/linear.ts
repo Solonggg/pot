@@ -2,8 +2,17 @@
  * 固定策略评估器：按 SCC 缩点逐块解 V = c + P V，以及转置系统 (I − Pᵀ) v = e_start。
  * 单点块闭式回代；多点块自环预折叠后用 ILU(0) 预条件 BiCGSTAB，不收敛或崩溃时退回最小度稀疏 LU。
  * 工作向量按最大块一次分配后跨块复用，块内计算不新建对象。
+ * 全部长循环都有生成器版（Tarjan、块规模统计、转置、逐块求解），同步版是它的 runSync 包装。
  * author: wangjie
  */
+import { progress, runSync, type Task } from './runner'
+
+/** Tarjan 每走这么多步让出一次 */
+const TARJAN_CHUNK = 16384
+/** 块规模统计 / 转置每处理这么多行或边让出一次 */
+const SCAN_CHUNK = 8192
+/** 逐块求解累计这么多状态让出一次（单个大块自成一片，算完即让出） */
+const BLOCK_CHUNK = 4096
 
 /** 策略转移 CSR：n 个状态，rowStart 长 n+1；goal 状态无出边 */
 export interface PolicyCsr {
@@ -96,34 +105,47 @@ export class PolicyEvaluator {
 
   /** 解 V = c + P V；goal 行无出边，c[goal] 传 0 即得 V=0 */
   solve(csr: PolicyCsr, cost: Float64Array): EvalResult {
-    const t0 = performance.now()
-    this.prepare(csr)
-    const value = new Float64Array(csr.n)
-    const stats = this.runBlocks(csr.rowStart, csr.col, csr.prob, cost, value, false)
-    stats.ms = performance.now() - t0
-    return { value, stats }
+    return runSync(this.solveTask(csr, cost))
   }
 
   /** 解 (I − Pᵀ) v = e_start，即起点出发对各状态的期望访问次数 */
   solveTransposed(csr: PolicyCsr, startId: number): EvalResult {
+    return runSync(this.solveTransposedTask(csr, startId))
+  }
+
+  *solveTask(csr: PolicyCsr, cost: Float64Array): Task<EvalResult> {
     const t0 = performance.now()
-    this.prepare(csr)
-    this.buildTranspose(csr)
+    yield* this.prepareTask(csr)
+    const value = new Float64Array(csr.n)
+    const stats = yield* this.runBlocksTask(csr.rowStart, csr.col, csr.prob, cost, value, false)
+    stats.ms = performance.now() - t0
+    return { value, stats }
+  }
+
+  *solveTransposedTask(csr: PolicyCsr, startId: number): Task<EvalResult> {
+    const t0 = performance.now()
+    yield* this.prepareTask(csr)
+    yield* this.buildTransposeTask(csr)
     const rhs = this.unit
     rhs.fill(0, 0, csr.n)
     rhs[startId] = 1
     const value = new Float64Array(csr.n)
-    const stats = this.runBlocks(this.trStart, this.trCol, this.trProb, rhs, value, true)
+    const stats = yield* this.runBlocksTask(this.trStart, this.trCol, this.trProb, rhs, value, true)
+    // 转置矩阵只有过程详解用一次，用完立刻释放（每候选 nnz×12B，留着占驻留）
+    this.trStart = new Int32Array(0)
+    this.trCol = new Int32Array(0)
+    this.trProb = new Float64Array(0)
+    this.trCap = 0
     stats.ms = performance.now() - t0
     return { value, stats }
   }
 
   // ═══════════ 准备：容量、Tarjan、块规模 ═══════════
 
-  private prepare(csr: PolicyCsr): void {
+  private *prepareTask(csr: PolicyCsr): Task<void> {
     this.ensureStateCapacity(csr.n)
-    this.tarjan(csr)
-    this.measureBlocks(csr)
+    yield* this.tarjan(csr)
+    yield* this.measureBlocks(csr)
     this.ensureBlockCapacity(this.maxBlockN, this.maxBlockNnz)
   }
 
@@ -175,7 +197,7 @@ export class PolicyEvaluator {
   }
 
   /** 迭代式 Tarjan：块按出栈顺序排进 order，天然是 sink 先的拓扑序 */
-  private tarjan(csr: PolicyCsr): void {
+  private *tarjan(csr: PolicyCsr): Task<void> {
     const n = csr.n
     const { rowStart, col } = csr
     const { comp, order, blockStart, tIdx, tLow, tStk, tOnStk, dfsV, dfsE } = this
@@ -185,6 +207,7 @@ export class PolicyEvaluator {
     let stkLen = 0
     let ow = 0
     let blocks = 0
+    let steps = 0
     blockStart[0] = 0
     for (let root = 0; root < n; root++) {
       if (tIdx[root] !== -1) continue
@@ -196,6 +219,7 @@ export class PolicyEvaluator {
       dfsE[depth] = rowStart[root]
       depth++
       while (depth > 0) {
+        if (++steps >= TARJAN_CHUNK) { steps = 0; yield progress('tarjan', ow, n) }
         const v = dfsV[depth - 1]
         const e = dfsE[depth - 1]
         if (e < rowStart[v + 1]) {
@@ -233,7 +257,7 @@ export class PolicyEvaluator {
   }
 
   /** 每块的最大逃逸概率与块内原始边数，顺带定出块工作区容量 */
-  private measureBlocks(csr: PolicyCsr): void {
+  private *measureBlocks(csr: PolicyCsr): Task<void> {
     const n = csr.n
     const { rowStart, col, prob } = csr
     const { comp, blockStart, blkEscape } = this
@@ -243,6 +267,7 @@ export class PolicyEvaluator {
     const edgeCnt = this.pos
     edgeCnt.fill(0, 0, blocks)
     for (let i = 0; i < n; i++) {
+      if (i > 0 && (i % SCAN_CHUNK) === 0) yield progress('blocks', i, n)
       const ci = comp[i]
       let inside = 0
       let cnt = 0
@@ -268,7 +293,7 @@ export class PolicyEvaluator {
     this.pos.fill(-1, 0, n)
   }
 
-  private buildTranspose(csr: PolicyCsr): void {
+  private *buildTransposeTask(csr: PolicyCsr): Task<void> {
     const n = csr.n
     const { rowStart, col, prob } = csr
     const nnz = rowStart[n]
@@ -286,6 +311,7 @@ export class PolicyEvaluator {
     const cursor = this.dfsE
     for (let i = 0; i <= n - 1; i++) cursor[i] = trStart[i]
     for (let i = 0; i < n; i++) {
+      if (i > 0 && (i % SCAN_CHUNK) === 0) yield progress('transpose', i, n)
       for (let e = rowStart[i]; e < rowStart[i + 1]; e++) {
         const w = cursor[col[e]]++
         trCol[w] = i
@@ -296,24 +322,27 @@ export class PolicyEvaluator {
 
   // ═══════════ 逐块求解 ═══════════
 
-  private runBlocks(
+  private *runBlocksTask(
     rowStart: Int32Array,
     col: Int32Array,
     prob: Float64Array,
     rhsBase: Float64Array,
     value: Float64Array,
     reverse: boolean,
-  ): EvalStats {
+  ): Task<EvalStats> {
     const { order, blockStart, pos, blkEscape } = this
     const blocks = this.blockCount
     let iterSum = 0
     let iterMax = 0
     let fallbacks = 0
+    let work = 0
     for (let k = 0; k < blocks; k++) {
+      if (work >= BLOCK_CHUNK) { work = 0; yield progress('evaluate', k, blocks) }
       const b = reverse ? blocks - 1 - k : k
       const bs = blockStart[b]
       const be = blockStart[b + 1]
       const size = be - bs
+      work += size
       const closed = blkEscape[b] < CLOSED_EPS
       if (size === 1) {
         const sid = order[bs]
