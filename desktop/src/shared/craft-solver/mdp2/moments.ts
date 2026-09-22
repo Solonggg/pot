@@ -41,6 +41,8 @@ export interface MdpMoments {
   /** 抽样次数与抽样总步数 */
   runs: number
   steps: number
+  /** 前 20 次抽样的逐次成本（跨版本对拍用） */
+  head: number[]
 }
 
 export interface MdpSimStats {
@@ -49,6 +51,8 @@ export interface MdpSimStats {
   steps: number
   cost: MdpSampled
   ops: MdpSampled
+  /** 前 20 次抽样的逐次成本（跨版本对拍用） */
+  head: number[]
 }
 
 function exactOf(mean: number, m2: number): MdpExact {
@@ -83,6 +87,7 @@ export function costMoments(res: MdpSolveResult, ctx: PolicyContext, sim: MdpSim
     ops: { exact: exactOf(vOps[s], m2Ops[s]), sampled: sim.ops },
     runs: sim.runs,
     steps: sim.steps,
+    head: sim.head,
   }
 }
 
@@ -132,5 +137,7 @@ export function rollout(res: MdpSolveResult, ctx: PolicyContext, opts: { runs?: 
     costs[r] = c
     opsArr[r] = o
   }
-  return { runs, steps, cost: spread(costs), ops: spread(opsArr) }
+  const head: number[] = []
+  for (let r = 0; r < Math.min(20, runs); r++) head.push(costs[r])
+  return { runs, steps, cost: spread(costs), ops: spread(opsArr), head }
 }

@@ -8,7 +8,7 @@
  * author: wangjie
  */
 import { solveGraph } from './solve'
-import { buildGraph, decodeActionCode, type MdpGraph } from './graph'
+import { buildGraph, decodeActionCode, unitCostOf, type MdpGraph } from './graph'
 import { PolicyEvaluator } from './linear'
 import { extractPlan, isSolvable, type MdpPlan } from './plan'
 import { extractExplain, policyContext, type MdpExplain } from './explain'
@@ -58,20 +58,65 @@ export interface CandidateOptions {
   onCandidate?: (c: MdpCandidate) => void
 }
 
-/** 动作级禁用掩码：成本清单含被禁通货的动作置 1（同一动作编码只判一次） */
-function maskOf(g: MdpGraph, blocked: string[], itemsOf: (a: MdpAction) => MdpCostItem[]): Uint8Array {
+/**
+ * 动作级禁用掩码：成本清单含被禁通货的动作置 1（同一动作编码只判一次）。
+ * 建图的支配剪除只留了同分布里最便宜的代表，代表被禁时先在溢出表里找同分布的次便宜成员顶上，
+ * 全部成员都被禁才置掩码。成员成本用同一个 costOf 按 (编码, 预知轮数) 重算。
+ */
+export function maskOf(
+  g: MdpGraph,
+  blocked: string[],
+  itemsOf: (a: MdpAction) => MdpCostItem[],
+  costOf: (a: MdpAction) => number,
+): Uint8Array {
+  g.restoreSubstitutions()
   const mask = new Uint8Array(g.actionCount)
   if (!blocked.length) return mask
   const set = new Set(blocked)
+  const actOf = new Map<number, MdpAction>()
+  const actionOf = (code: number): MdpAction => {
+    let a = actOf.get(code)
+    if (!a) { a = decodeActionCode(code, g.targets); actOf.set(code, a) }
+    return a
+  }
   const byCode = new Map<number, number>()
-  for (let a = 0; a < g.actionCount; a++) {
-    const code = g.actCodeAt(a)
+  const isBlocked = (code: number): number => {
     let m = byCode.get(code)
     if (m == null) {
-      m = itemsOf(decodeActionCode(code, g.targets)).some((it) => set.has(it.currency)) ? 1 : 0
+      m = itemsOf(actionOf(code)).some((it) => set.has(it.currency)) ? 1 : 0
       byCode.set(code, m)
     }
-    mask[a] = m
+    return m
+  }
+  // 非预知成员的成本只跟编码有关，按编码缓存；预知成员每次带上该条目的期望轮数重算
+  const flatCost = new Map<number, number>()
+  const costOfMember = (code: number, tries: number): number => {
+    const a = actionOf(code)
+    if (!a.lock) {
+      let c = flatCost.get(code)
+      if (c == null) { c = costOf(a); flatCost.set(code, c) }
+      return c
+    }
+    a.lockTries = tries
+    return costOf(a)
+  }
+  const dom = g.dominated
+  let k = 0
+  for (let a = 0; a < g.actionCount; a++) {
+    while (k < dom.count && dom.owner[k] < a) k++
+    if (!isBlocked(g.actCodeAt(a))) continue
+    let bestCost = Infinity
+    let bestCode = -1
+    let bestTries = 0
+    for (let t = k; t < dom.count && dom.owner[t] === a; t++) {
+      const code = dom.codeAt(t)
+      if (isBlocked(code)) continue
+      const tries = dom.triesAt(t)
+      const c = costOfMember(code, tries)
+      if (c < bestCost) { bestCost = c; bestCode = code; bestTries = tries }
+    }
+    if (bestCode >= 0) g.substitute(a, bestCode, bestCost, bestTries)
+    else mask[a] = 1
   }
   return mask
 }
@@ -162,7 +207,7 @@ export function solveCandidates(
   const attempt = (without: string[]): boolean => {
     const t0 = performance.now()
     const counts = { kept: 0, picked: 0 }
-    const mask = maskOf(g, without, itemsOf)
+    const mask = maskOf(g, without, itemsOf, costOf ?? unitCostOf)
     const initPolicy = prev ? warmPolicy(g, prev, mask, counts) : undefined
     const res = solveGraph(g, { actionMask: mask, initPolicy })
     const t1 = performance.now()

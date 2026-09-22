@@ -10,6 +10,7 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "test": "vitest run",
+    "test:heavy": "vitest run --no-file-parallelism -c vitest.heavy.config.ts",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "check:data": "node pipeline/check-data-consistency.mjs",

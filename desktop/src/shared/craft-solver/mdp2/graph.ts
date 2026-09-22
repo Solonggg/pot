@@ -175,6 +175,7 @@ class KeyCache {
   cost: Float64Array
   lock: Float32Array
   readonly capacity: number
+  private released = false
   size = 0
   hits = 0
   misses = 0
@@ -203,6 +204,7 @@ class KeyCache {
 
   /** 命中返回条目下标，未命中返回 -1 */
   lookup(a: number, b: number): number {
+    if (this.released) throw new Error('mdp2: 模板键缓存已释放，不能再查表')
     let i = this.hash(a, b) & this.mask
     for (;;) {
       const e = this.slots[i]
@@ -213,6 +215,7 @@ class KeyCache {
   }
 
   put(a: number, b: number, tpl: number, cost: number, lock: number): void {
+    if (this.released) throw new Error('mdp2: 模板键缓存已释放，不能再写入')
     if (this.size >= this.capacity) return
     let i = this.hash(a, b) & this.mask
     while (this.slots[i] >= 0) i = (i + 1) & this.mask
@@ -229,8 +232,9 @@ class KeyCache {
     return this.slots.byteLength + this.keyA.byteLength + this.keyB.byteLength + this.tpl.byteLength + this.cost.byteLength + this.lock.byteLength
   }
 
-  /** 建图结束后释放（只在建图期有用） */
+  /** 建图结束后释放（只在建图期有用）；释放后 lookup/put 直接抛错 */
   release(): void {
+    this.released = true
     this.slots = new Int32Array(0)
     this.keyA = new Int32Array(0)
     this.keyB = new Float64Array(0)
@@ -246,13 +250,22 @@ export interface BuildOptions {
   disabled?: string[]
   /** 模板键复用（默认开启；关掉即逐 (状态,动作) 调 transition） */
   keyReuse?: boolean
-  /** 模板键缓存条目上限（建图期临时结构，默认 2^19 ≈ 18.9MB，建图结束即释放） */
+  /**
+   * 模板键缓存条目上限（建图期临时结构，建图结束即释放）。
+   * 默认 2^19 条 ≈ 18MB 临时内存：6 目标 Warstaff 实测键数超过这个容量，装满后新键静默丢弃，
+   * 这些 (状态,动作) 改走 transition() 重算，只让建图变慢，结果不受影响。
+   */
   keyCacheSize?: number
   stateCap?: number
 }
 
-/** 键缓存命中的抽样复核间隔：每第 64 次命中重算一次 transition 与缓存模板对拍 */
+/**
+ * 键复用护栏的抽样节奏：可复核命中（缓存里有模板的那些）每 64 次抽 1 次重算对拍，
+ * 另外每个 kind 的前 16 次可复核命中全部复核。
+ * 这是运行期抽样告警，完整保证来自单测里键复用开/关的全量对拍。
+ */
 const VERIFY_EVERY = 64
+const VERIFY_FIRST = 16
 
 export interface GraphStats {
   buildMs: number
@@ -264,11 +277,29 @@ export interface GraphStats {
   diffVectors: number
   transitionCalls: number
   keyHits: number
+  /** 可复核的键命中数（缓存里有模板的那些） */
+  keyVerifiableHits: number
   /** 键复用抽样复核次数 */
   keyVerifies: number
   keyCacheEntries: number
   keyCacheCapacity: number
+  /** 支配剪除掉的动作成员总数（存进溢出表，候选打法禁用代表动作时回退用） */
+  dominatedMembers: number
   bytes: Record<string, number>
+}
+
+/**
+ * 被支配动作成员的溢出表：owner 按动作下标升序，同一 owner 的成员相邻。
+ * 成本不存，由调用方拿 (编码, 预知轮数) 用同一个 costOf 重算。
+ */
+export interface DominatedTable {
+  count: number
+  /** 代表动作在图里的下标 */
+  owner: Int32Array
+  /** 被支配成员的动作编码 */
+  codeAt(k: number): number
+  /** 被支配成员的预知期望轮数（非预知动作为 0） */
+  triesAt(k: number): number
 }
 
 export interface MdpGraph {
@@ -295,11 +326,16 @@ export interface MdpGraph {
   actCostAt(i: number): number
   actCodeAt(i: number): number
   actLockTriesAt(i: number): number
+  dominated: DominatedTable
+  /** 把某个动作条目换成同分布的被支配成员（候选打法禁用代表动作时用） */
+  substitute(actionIdx: number, code: number, cost: number, tries: number): void
+  /** 撤销全部替换，恢复建图时的代表动作 */
+  restoreSubstitutions(): void
   stats: GraphStats
 }
 
 /** 动作的操作次数（与 mdp/solve.ts unitCostOf 同规则）：普通 1，预知变体 = 期望预知轮数 */
-const unitCostOf = (a: MdpAction): number => (a.lock ? Math.max(1, a.lockTries ?? 1) : 1)
+export const unitCostOf = (a: MdpAction): number => (a.lock ? Math.max(1, a.lockTries ?? 1) : 1)
 
 /** MdpAction → Int32 编码（kind/gen/minFloor/greater/homogenising/removal/annulCount/lock/echoes/目标序号） */
 export function encodeAction(a: MdpAction, targetIdx: Map<string, number>, targetCount: number): number {
@@ -413,6 +449,29 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   let actStartArr = new Int32Array(1 << 12)
   let nProcessed = 0
 
+  // 被支配成员的溢出表：多数桶只有代表一个成员，这里只收被剪掉的那些，按状态收尾时按代表下标升序落盘
+  const domOwnerP = new PagedI32()
+  const domCodeP = new PagedI32()
+  const domTriesP = new PagedF32()
+  let domHead = new Int32Array(64)
+  let domNext = new Int32Array(256)
+  let domCodeScr = new Int32Array(256)
+  let domTriesScr = new Float32Array(256)
+  let domLen = 0
+  /** 把一个被支配成员挂到代表条目 e 的链上 */
+  const pushDominated = (e: number, code: number, tries: number): void => {
+    if (domLen >= domNext.length) {
+      const cap = domNext.length * 2
+      const nn = new Int32Array(cap); nn.set(domNext); domNext = nn
+      const nc = new Int32Array(cap); nc.set(domCodeScr); domCodeScr = nc
+      const nt = new Float32Array(cap); nt.set(domTriesScr); domTriesScr = nt
+    }
+    domNext[domLen] = domHead[e]
+    domCodeScr[domLen] = code
+    domTriesScr[domLen] = tries
+    domHead[e] = domLen++
+  }
+
   const fields = new Int32Array(NF)
   const dstFields = new Int32Array(NF)
   let scrDi = new Int32Array(64)
@@ -420,12 +479,14 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   let vfDi = new Int32Array(64)
   let vfP = new Float64Array(64)
   let keyVerifies = 0
+  let keyVerifiableHits = 0
+  const kindHits = new Int32Array(KINDS.length)
 
   /**
-   * 键复用护栏：重算一次 transition，与缓存模板逐分支比对（差向量 id 序列相同、概率相对差 ≤1e-11）。
-   * 对不上说明该 kind 的模板键少读了影响分布的状态字段，立即抛错。
+   * 键复用护栏：重算一次 transition，与缓存条目逐项比对（差向量 id 序列、概率相对差 ≤1e-11、
+   * 成本与预知轮数）。对不上说明该 kind 的模板键少读了影响分布的状态字段，立即抛错。
    */
-  const verifyHit = (s: ReturnType<typeof fieldsToAbstract>, action: MdpAction, tid: number, packed: number): void => {
+  const verifyHit = (s: ReturnType<typeof fieldsToAbstract>, action: MdpAction, ce: number, tid: number, packed: number): void => {
     keyVerifies++
     const bad = (why: string): never => {
       throw new Error(`mdp2: 模板键复用复核失败（${why}）kind=${action.kind} label=${action.label} 状态packed=${packed} 掩码=${MASK_OF_KIND[action.kind]}`)
@@ -456,6 +517,12 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
       const b = vfP[k]
       if (a !== b && Math.abs(a - b) > 1e-11 * Math.max(Math.abs(a), Math.abs(b))) bad(`第 ${k} 条概率 模板=${a} 重算=${b}`)
     }
+    const c0 = cache.cost[ce]
+    const c1 = costOf(action)
+    if (c0 !== c1 && Math.abs(c0 - c1) > 1e-11 * Math.max(Math.abs(c0), Math.abs(c1))) bad(`成本 缓存=${c0} 重算=${c1}`)
+    const k0 = cache.lock[ce]
+    const k1 = Math.fround(action.lockTries ?? 0)
+    if (k0 !== k1) bad(`预知轮数 缓存=${k0} 重算=${k1}`)
   }
 
   const start = toAbstract(input.state, targets, lowThr)
@@ -487,11 +554,13 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
       for (let k = 0; k < mf.length; k++) acc += fields[mf[k]] * layout.place[mf[k]]
       maskedPacked[m] = acc
     }
-    // 支配剪除（无损，与旧建图同规则）：同状态下分布完全相同的动作变体只保留成本最低者
+    // 支配剪除（无损，与旧建图同规则）：同状态下分布完全相同的动作变体只保留成本最低者，
+    // 被剪掉的成员记进溢出表，候选打法禁用代表动作时回退到同分布的次便宜成员
     const buckets = new Map<number, number[]>()
     const entryTpl: number[] = []
     const entryCost: number[] = []
     const entryAct: number[] = []
+    domLen = 0
     for (const action of enumerateActions(s, targets, input.pools, ctx.homogenisingOk, boneFloors)) {
       const code = encodeAction(action, targetIdx, T)
       const mk = MASK_OF_KIND[action.kind]
@@ -514,7 +583,11 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
           scrP[k] = templates.probAt(b0 + k)
           states.intern(packed + diffs.keys[di])
         }
-        if (cache.hits % VERIFY_EVERY === 0) verifyHit(s, action, tid, packed)
+        // 只对可复核命中计数：每 64 次抽 1 次，外加每个 kind 的前 16 次全查
+        keyVerifiableHits++
+        const kn = KIND_N[action.kind]
+        kindHits[kn]++
+        if (kindHits[kn] <= VERIFY_FIRST || keyVerifiableHits % VERIFY_EVERY === 0) verifyHit(s, action, ce, tid, packed)
       } else {
         transitionCalls++
         const raw = transition(s, action, ctx)
@@ -577,20 +650,26 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
         }
       }
       if (dup >= 0) {
+        const ai = entryAct[dup]
         if (cost < entryCost[dup]) {
+          pushDominated(dup, actCode.get(ai), actLock.get(ai))
           entryCost[dup] = cost
           entryTpl[dup] = tid
-          const ai = entryAct[dup]
           actTpl.set(ai, tid)
           actCost.set(ai, cost)
           actCode.set(ai, code)
           actLock.set(ai, tries)
+        } else {
+          pushDominated(dup, code, tries)
         }
         continue
       }
       let b = buckets.get(h)
       if (!b) { b = []; buckets.set(h, b) }
-      b.push(entryTpl.length)
+      const e = entryTpl.length
+      if (e >= domHead.length) { const nh = new Int32Array(domHead.length * 2); nh.set(domHead); domHead = nh }
+      domHead[e] = -1
+      b.push(e)
       entryAct.push(actTpl.len)
       entryTpl.push(tid)
       entryCost.push(cost)
@@ -599,6 +678,14 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
       actCode.push(code)
       actLock.push(tries)
       branches += n
+    }
+    // 按代表下标升序落盘（entryAct 随条目序递增），溢出表全局有序，候选掩码可一次顺扫
+    for (let e = 0; e < entryAct.length; e++) {
+      for (let k = domHead[e]; k >= 0; k = domNext[k]) {
+        domOwnerP.push(entryAct[e])
+        domCodeP.push(domCodeScr[k])
+        domTriesP.push(domTriesScr[k])
+      }
     }
   }
 
@@ -616,9 +703,11 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   ctx.chaosAddCache = undefined
   ctx.aggCache = undefined
 
-  // 动作编码去重成字典：不同编码数 ≤65535 时只存 Uint16 字典下标
+  // 动作编码去重成字典：不同编码数 ≤65535 时只存 Uint16 字典下标。
+  // 被支配成员的编码也要进字典，候选打法回退时要把它写进动作条目
   const codeDict = new PackedTable(1 << 12)
   for (let i = 0; i < actionCount; i++) codeDict.intern(actCode.get(i))
+  for (let i = 0; i < domOwnerP.len; i++) codeDict.intern(domCodeP.get(i))
   const codeDictSize = codeDict.size
   const codeWide = codeDictSize > 65535
   const codeOf = codeWide ? new Int32Array(0) : Int32Array.from(codeDict.keys.subarray(0, codeDictSize))
@@ -640,6 +729,35 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
   actLock.release()
   templates.seal()
 
+  // 溢出表定长化：编码同样走字典下标，预知轮数走稀疏存储（多数成员不是预知变体）
+  const domCount = domOwnerP.len
+  const domOwner = new Int32Array(domCount)
+  const domCodeArr: Int32Array | Uint16Array = codeWide ? new Int32Array(domCount) : new Uint16Array(domCount)
+  for (let i = 0; i < domCount; i++) {
+    domOwner[i] = domOwnerP.get(i)
+    domCodeArr[i] = codeWide ? domCodeP.get(i) : codeDict.find(domCodeP.get(i))
+  }
+  const domTries = new LockTries(domTriesP, domCount)
+  const dominated: DominatedTable = {
+    count: domCount,
+    owner: domOwner,
+    codeAt: (k: number) => (codeWide ? domCodeArr[k] : codeOf[domCodeArr[k]]),
+    triesAt: (k: number) => domTries.at(k),
+  }
+  domOwnerP.release()
+  domCodeP.release()
+  domTriesP.release()
+  domHead = new Int32Array(0)
+  domNext = new Int32Array(0)
+  domCodeScr = new Int32Array(0)
+  domTriesScr = new Float32Array(0)
+
+  // 动作条目的替换记录（候选打法禁用代表动作时回退到同分布成员），restoreSubstitutions 用它还原
+  const substAt: number[] = []
+  const substCode: number[] = []
+  const substCost: number[] = []
+  const lockOverride = new Map<number, number>()
+
   const tplBytes = templates.bytes()
   const bytes: Record<string, number> = {
     stateTable: states.byteLength(),
@@ -652,10 +770,11 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
     tplIndex: tplBytes.index,
     tplHashTable: tplBytes.hashTable,
     diffDict: diffs.byteLength() + diffCodeOf.byteLength,
+    dominated: domOwner.byteLength + domCodeArr.byteLength + domTries.byteLength(),
     // 建图期峰值，返回前已释放，不计入 total
     keyCachePeak,
   }
-  bytes.graphCore = bytes.actStart + bytes.actTpl + bytes.actCost + bytes.actCode + bytes.actLockTries + bytes.tplPages + bytes.tplIndex + bytes.diffDict + bytes.stateTable
+  bytes.graphCore = bytes.actStart + bytes.actTpl + bytes.actCost + bytes.actCode + bytes.actLockTries + bytes.tplPages + bytes.tplIndex + bytes.diffDict + bytes.stateTable + bytes.dominated
   bytes.total = bytes.graphCore + bytes.tplHashTable
 
   const stats: GraphStats = {
@@ -668,13 +787,15 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
     diffVectors: diffCount,
     transitionCalls,
     keyHits: cache.hits,
+    keyVerifiableHits,
     keyVerifies,
+    dominatedMembers: domCount,
     keyCacheEntries: keyReuse ? cache.size : 0,
     keyCacheCapacity: keyReuse ? cache.capacity : 0,
     bytes,
   }
   if (typeof process !== 'undefined' && process.env?.MDP_DEBUG) {
-    console.log(`[mdp2] build states=${stateCount} actions=${actionCount} branches=${branches} templates=${templates.size} tplBranches=${templates.branchTotal} diffs=${diffCount} transitionCalls=${transitionCalls} keyVerifies=${keyVerifies} codes=${codeDictSize}${codeWide ? '(Int32)' : '(Uint16)'} lockActions=${lockTries.count} buildMs=${stats.buildMs}`)
+    console.log(`[mdp2] build states=${stateCount} actions=${actionCount} branches=${branches} templates=${templates.size} tplBranches=${templates.branchTotal} diffs=${diffCount} transitionCalls=${transitionCalls} keyHits=${cache.hits} keyVerifiable=${keyVerifiableHits} keyVerifies=${keyVerifies} dominated=${domCount}(${bytes.dominated}B) codes=${codeDictSize}${codeWide ? '(Int32)' : '(Uint16)'} lockActions=${lockTries.count} buildMs=${stats.buildMs}`)
   }
 
   const diffDeltaOf = diffs.keys.subarray(0, diffCount)
@@ -685,7 +806,32 @@ export function buildGraph(input: CraftRouteInput, opts: BuildOptions = {}): Mdp
     actTplAt: (i: number) => tplArr[i],
     actCostAt: (i: number) => costArr[i],
     actCodeAt: (i: number) => (codeWide ? codeArr[i] : codeOf[codeArr[i]]),
-    actLockTriesAt: (i: number) => lockTries.at(i),
+    actLockTriesAt: (i: number) => (lockOverride.size ? lockOverride.get(i) ?? lockTries.at(i) : lockTries.at(i)),
+    dominated,
+    substitute: (i: number, code: number, cost: number, tries: number): void => {
+      let slot = code
+      if (!codeWide) {
+        slot = codeDict.find(code)
+        if (slot < 0) throw new Error(`mdp2: 替换动作的编码 ${code} 不在编码字典里`)
+      }
+      substAt.push(i)
+      substCode.push(codeArr[i])
+      substCost.push(costArr[i])
+      codeArr[i] = slot
+      costArr[i] = cost
+      lockOverride.set(i, tries)
+    },
+    restoreSubstitutions: (): void => {
+      for (let k = substAt.length - 1; k >= 0; k--) {
+        const i = substAt[k]
+        codeArr[i] = substCode[k]
+        costArr[i] = substCost[k]
+      }
+      substAt.length = 0
+      substCode.length = 0
+      substCost.length = 0
+      lockOverride.clear()
+    },
     stats,
   }
 }

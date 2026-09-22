@@ -24,6 +24,7 @@ export class TemplateStore {
   private hashArr = new Int32Array(1024)
   private slots: Int32Array
   private mask: number
+  private sealed = false
   size = 0
   branchTotal = 0
 
@@ -39,6 +40,7 @@ export class TemplateStore {
 
   /** 查找或写入一个模板，返回模板 id。diff 必须已按升序排好 */
   intern(diff: Int32Array, prob: Float64Array, n: number): number {
+    if (this.sealed) throw new Error('mdp2: 模板表已封存，不能再写入')
     let h = Math.imul(n, 2654435761)
     for (let k = 0; k < n; k++) {
       h = Math.imul(h ^ diff[k], 2654435761)
@@ -105,8 +107,9 @@ export class TemplateStore {
     this.mask = mask
   }
 
-  /** 建图结束后封存：去重用的哈希槽与模板哈希值不再需要，释放掉 */
+  /** 建图结束后封存：去重用的哈希槽与模板哈希值不再需要，释放掉；封存后 intern 直接抛错 */
   seal(): void {
+    this.sealed = true
     this.slots = new Int32Array(0)
     this.mask = 0
     this.hashArr = new Int32Array(0)

@@ -46,6 +46,8 @@ export interface RoundStat {
   maxBlock: number
   bicgstabIters: number
   fallbacks: number
+  /** 本轮被钳成 0 的显著负 V 个数（超过 −1e-6·max(1,|V|) 才计） */
+  negativeClamps: number
 }
 
 export interface SolveStats {
@@ -285,10 +287,13 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
     const res = ev.solve(csr, cost)
     const t3 = performance.now()
     // 数值护栏：期望成本不可能为负，涨破 DIVERGE 的当作到不了目标的 ∞
+    let negativeClamps = 0
     for (let i = 0; i < n; i++) {
       const v = res.value[i]
+      if (v < -1e-6 * Math.max(1, Math.abs(v))) negativeClamps++
       res.value[i] = !Number.isFinite(v) || v > DIVERGE ? Infinity : v > 0 ? v : 0
     }
+    if (negativeClamps && debug) console.warn(`[mdp2] pi=${r} 把 ${negativeClamps} 个显著负 V 钳成 0（线性解精度不足）`)
     const vRel = r === 0 ? Infinity : maxRel(value, res.value)
     value.set(res.value)
     let switches = 0
@@ -313,9 +318,10 @@ export function solveGraph(g: MdpGraph, opts: SolveOptions = {}): MdpSolveResult
       maxBlock: res.stats.maxBlock,
       bicgstabIters: res.stats.bicgstabIters,
       fallbacks: res.stats.fallbacks,
+      negativeClamps,
     })
     if (debug) {
-      console.log(`[mdp2] pi=${r} V0=${value[g.startId].toFixed(4)} matMs=${(t2 - t1).toFixed(0)} evalMs=${(t3 - t2).toFixed(0)} impMs=${(t4 - t3).toFixed(0)} switches=${switches} vRel=${Number.isFinite(vRel) ? vRel.toExponential(2) : 'inf'} blocks=${res.stats.blocks} maxBlock=${res.stats.maxBlock} iters=${res.stats.bicgstabIters} fb=${res.stats.fallbacks}`)
+      console.log(`[mdp2] pi=${r} V0=${value[g.startId].toFixed(4)} matMs=${(t2 - t1).toFixed(0)} evalMs=${(t3 - t2).toFixed(0)} impMs=${(t4 - t3).toFixed(0)} switches=${switches} vRel=${Number.isFinite(vRel) ? vRel.toExponential(2) : 'inf'} blocks=${res.stats.blocks} maxBlock=${res.stats.maxBlock} iters=${res.stats.bicgstabIters} fb=${res.stats.fallbacks} negClamp=${negativeClamps}`)
     }
     if (converged) break
   }

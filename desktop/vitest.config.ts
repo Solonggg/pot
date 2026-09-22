@@ -13,6 +13,8 @@ export default defineConfig({
   },
   test: {
     include: ['test/**/*.test.{ts,tsx}'],
+    // 重型用例（分钟级全量对拍）不进默认集，用 npm run test:heavy 单跑
+    exclude: ['node_modules/**', 'test/heavy/**'],
     setupFiles: ['./test/setup.ts'],
     testTimeout: 30000
   }

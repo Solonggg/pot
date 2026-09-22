@@ -168,6 +168,7 @@ async function main(): Promise<void> {
     say(`[b2a]   次数 抽样 mean=${m.ops.sampled.mean.toFixed(2)} P10=${m.ops.sampled.p10.toFixed(2)} P50=${m.ops.sampled.p50.toFixed(2)} P90=${m.ops.sampled.p90.toFixed(2)}`)
     say(`[b2a]   均值对拍 成本=${(relMean * 100).toFixed(2)}% 次数=${(relMeanOps * 100).toFixed(2)}%`)
     if (i === 0) {
+      say(`[b2a]   前 20 次 rollout 成本 ${JSON.stringify(m.head.map((x) => +x.toFixed(4)))}`)
       const steps = c.plan.steps.slice(0, 4).map((st) => st.action.label).join(' > ')
       say(`[b2a]   首步序列 ${steps}`)
       say(`[b2a]   参考序列 ${REF_STEPS}`)
