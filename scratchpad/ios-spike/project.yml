@@ -1,0 +1,21 @@
+name: PotSpike
+options:
+  bundleIdPrefix: com.wangjie
+  deploymentTarget:
+    iOS: "26.0"
+targets:
+  PotSpike:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: ../../shared/data/game.db
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wangjie.pot.spike
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        SWIFT_VERSION: "6.0"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"

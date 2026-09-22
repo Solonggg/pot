@@ -24,10 +24,10 @@
 - next: 无
 
 ## T4 技术验证（M0）：模拟器里读随包库、请求物价
-- status: doing
+- status: done
 - depends: T3
-- evidence:
-- next: 经用户同意安装 iOS 模拟器运行时（`xcodebuild -downloadPlatform iOS`，数 GB）和 XcodeGen（`brew install xcodegen`），再在 scratchpad/ios-spike/ 建最小 SwiftUI 工程，按 design.md 测试策略 4.1、4.2 各留日志和截图
+- evidence: .vibeflow/specs/2026-09-22-iOS手机App规划/evidence/M0-spike.png（iPhone 18 Pro · iOS 27.0 模拟器：modifier=7378、item=4193 与 evidence/M0-db-mac.log 一致，三语样例逐字相同；URLSession 请求 /poe2/Leagues 返回 HTTP 200、12 个联盟）；M0-console.log、M0-build.log
+- next: 无
 
 ## T5 规划定稿写入文档中心
 - status: todo
