@@ -30,13 +30,13 @@
 - next: 无
 
 ## T5 规划定稿写入文档中心
-- status: todo
+- status: done
 - depends: T4
-- evidence:
-- next: 把 T3、T4 结论并入规划，写 doc/product/ios-app.md，在 doc/product/README.md 加链接
+- evidence: doc/product/ios-app.md（定位、首版范围、技术路线、目录、M1 拍板的视觉原则、里程碑；T3 搬迁结果与 T4 验证结论已并入）；doc/product/README.md「iOS 端」一节已加链接
+- next: 无
 
 ## T6 列出后续实现 spec
-- status: todo
+- status: done
 - depends: T5
-- evidence:
-- next: 按里程碑列出：M1「iOS界面原型」、M2「iOS首版」、M3「iOS扩展功能」、M4「iOS内测分发」，各写一句范围，回填到本任务
+- evidence: doc/product/ios-app.md（「里程碑与后续 spec」一节）。清单：M1「iOS界面原型」已完成并归档（.vibeflow/specs/completed/2026-09-22-iOS界面原型/）；M2「iOS首版」正式 ios/ 工程 + 物价、词缀库、物品、设置四屏接真实数据 + 移植逻辑基准测试，另开 spec，主会话正在起草；M3「iOS扩展功能」技能、异界策略、补丁公告，M2 完成后开；M4「iOS内测分发」TestFlight 内测包与按需的 game.db 下载更新，等用户开通付费开发者账号；做装是否用 Swift 重写在 M2 完成后由用户拍板；「目录拆分」spec 的 T7 Windows 打包回归仍为待真机回归，与本清单无依赖
+- next: 无
