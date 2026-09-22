@@ -1,0 +1,1621 @@
+{
+  "blocks": {
+    "0": {
+      "index": 0,
+      "n": 2330,
+      "nnzOffDiag": 26100,
+      "improperRows": 0,
+      "groupsByHits": 49,
+      "groupsByHitsFill": 133,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 15,
+          "ms": 8.23,
+          "iluMs": 1.34,
+          "maxRelErr": 1.2336872590686131e-11,
+          "relRes": 1.5525028347146034e-13,
+          "status": "ok",
+          "itersToErr1e9": 14,
+          "msToErr1e9": 7.71,
+          "buildMs": 6.1,
+          "csrMs": 0.62,
+          "endToEndMs": 14.95
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 15,
+          "ms": 6.74,
+          "iluMs": 0.52,
+          "maxRelErr": 2.0319209443717626e-11,
+          "relRes": 2.6806741581697584e-13,
+          "status": "ok",
+          "itersToErr1e9": 14,
+          "msToErr1e9": 6.4
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 81,
+          "ms": 17.35,
+          "maxRelErr": 5.428474707403633e+301,
+          "relRes": 0.1857284981568738,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 71,
+          "ms": 24.97,
+          "maxRelErr": 3.4849432243190716e+299,
+          "relRes": 0.5265116736954739,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 101,
+          "ms": 12.3,
+          "maxRelErr": 2.4539289266857174e+301,
+          "relRes": 0.1721168704460986,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 77,
+          "ms": 25.31,
+          "maxRelErr": 7.727399800880983e+302,
+          "relRes": 0.47217262932842047,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 97.8,
+          "prepMs": 16.97,
+          "droppedCols": 0,
+          "maxRelErr": 0.8110967795551854,
+          "relRes": 0.0001838711509611496,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 113.29,
+          "prepMs": 12.07,
+          "droppedCols": 0,
+          "maxRelErr": 0.7521711781667335,
+          "relRes": 0.00013609530888471672,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 245.54,
+          "prepMs": 86.34,
+          "droppedCols": 0,
+          "maxRelErr": 0.8546667840203754,
+          "relRes": 0.0002501987899924609,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 278.94,
+          "prepMs": 86.29,
+          "droppedCols": 0,
+          "maxRelErr": 0.8578521195302752,
+          "relRes": 0.0002598554132906867,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 87,
+          "ms": 7.35,
+          "maxRelErr": 8.133241222194078e+301,
+          "relRes": 0.1790476934693946,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 20000,
+          "ms": 1113.88,
+          "maxRelErr": 0.3967135018208271,
+          "relRes": 0.00003018107312563411,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 4190,
+          "ms": 228.86,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 804,
+          "ms": 48.7,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:04.286Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 2993,
+        "subMs": 1.79,
+        "nnzLplusU": 932784,
+        "relResidual": 3.5379193992091257e-15,
+        "maxRelErrVsSolveMdp": 0.000011853871348820093
+      },
+      "aggEscape": {
+        "min": 1.1921857982552016e-17,
+        "median": 0.004041009432129753,
+        "max": 0.016101485709899277,
+        "zeroGroups": 16
+      }
+    },
+    "1": {
+      "index": 1,
+      "n": 2326,
+      "nnzOffDiag": 23996,
+      "improperRows": 0,
+      "groupsByHits": 49,
+      "groupsByHitsFill": 133,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 18,
+          "ms": 6.46,
+          "iluMs": 1.1,
+          "maxRelErr": 3.2637261662260094e-11,
+          "relRes": 3.931751382118378e-13,
+          "status": "ok",
+          "itersToErr1e9": 16,
+          "msToErr1e9": 5.9,
+          "buildMs": 5.7,
+          "csrMs": 0.94,
+          "endToEndMs": 13.1
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 19,
+          "ms": 5.16,
+          "iluMs": 0.45,
+          "maxRelErr": 2.4251799089190638e-11,
+          "relRes": 3.1843037924007017e-13,
+          "status": "ok",
+          "itersToErr1e9": 18,
+          "msToErr1e9": 4.86
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 87,
+          "ms": 17.46,
+          "maxRelErr": 3.942201387881687e+300,
+          "relRes": 0.15782900554673762,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 71,
+          "ms": 10.11,
+          "maxRelErr": 2.3750723591053056e+301,
+          "relRes": 0.5541349480564813,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 71,
+          "ms": 19.76,
+          "maxRelErr": 8.882691193559107e+301,
+          "relRes": 0.14751982582084322,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 85,
+          "ms": 29.99,
+          "maxRelErr": 2.028370458096852e+299,
+          "relRes": 0.5147380476962506,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 82.5,
+          "prepMs": 11.74,
+          "droppedCols": 0,
+          "maxRelErr": 0.77741820216867,
+          "relRes": 0.00009836348451280614,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 105.49,
+          "prepMs": 11.71,
+          "droppedCols": 0,
+          "maxRelErr": 0.7855810157238919,
+          "relRes": 0.00010016830601341298,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 238.18,
+          "prepMs": 85.65,
+          "droppedCols": 0,
+          "maxRelErr": 0.7950018276216184,
+          "relRes": 0.0001058444809584406,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 262.3,
+          "prepMs": 85.8,
+          "droppedCols": 0,
+          "maxRelErr": 0.8687550275263358,
+          "relRes": 0.0001278156079785916,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 88,
+          "ms": 7.11,
+          "maxRelErr": 1.6086102248811884e+302,
+          "relRes": 0.14959277180490574,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 20000,
+          "ms": 1037.99,
+          "maxRelErr": 0.30123914213190023,
+          "relRes": 0.000023430396105700846,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 1668,
+          "ms": 85.72,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 614,
+          "ms": 51.55,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:09.527Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 2493,
+        "subMs": 0.73,
+        "nnzLplusU": 901423,
+        "relResidual": 3.844738870706097e-15,
+        "maxRelErrVsSolveMdp": 0.000013663230817964808
+      },
+      "aggEscape": {
+        "min": 1.1102230246251566e-17,
+        "median": 0.003992275859433062,
+        "max": 0.03500006085931763,
+        "zeroGroups": 16
+      }
+    },
+    "2": {
+      "index": 2,
+      "n": 2147,
+      "nnzOffDiag": 27712,
+      "improperRows": 0,
+      "groupsByHits": 56,
+      "groupsByHitsFill": 143,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 16,
+          "ms": 3.86,
+          "iluMs": 0.75,
+          "maxRelErr": 9.083011369350924e-13,
+          "relRes": 1.934879063247817e-13,
+          "status": "ok",
+          "itersToErr1e9": 14,
+          "msToErr1e9": 3.4,
+          "buildMs": 6.5,
+          "csrMs": 1.13,
+          "endToEndMs": 11.49
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 16,
+          "ms": 3.8,
+          "iluMs": 0.75,
+          "maxRelErr": 7.125049517862035e-13,
+          "relRes": 1.6080694470020707e-13,
+          "status": "ok",
+          "itersToErr1e9": 14,
+          "msToErr1e9": 3.35
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 500,
+          "ms": 33.14,
+          "maxRelErr": 1.1180969756168996e+115,
+          "relRes": 0.017806564542356695,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 278,
+          "ms": 53.87,
+          "maxRelErr": 1.0428344898541503e+303,
+          "relRes": 1.0079882364614565,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 366,
+          "ms": 43.6,
+          "maxRelErr": 5.684593585927058e+302,
+          "relRes": 0.008503626660559357,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 396,
+          "ms": 155.82,
+          "maxRelErr": 4.1945505024496114e+302,
+          "relRes": 0.03685320589301827,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 90.18,
+          "prepMs": 13.87,
+          "droppedCols": 0,
+          "maxRelErr": 0.08931005143683513,
+          "relRes": 0.00045948621126352534,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 116.62,
+          "prepMs": 14.02,
+          "droppedCols": 0,
+          "maxRelErr": 0.0015220589363392246,
+          "relRes": 0.000007656587522299321,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 243.73,
+          "prepMs": 88.88,
+          "droppedCols": 0,
+          "maxRelErr": 0.4418374069111517,
+          "relRes": 0.0022513935618035013,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 268.66,
+          "prepMs": 88.29,
+          "droppedCols": 0,
+          "maxRelErr": 0.05942708035373326,
+          "relRes": 0.00030950295159840854,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 500,
+          "ms": 89.84,
+          "maxRelErr": 8.303629097804672e+29,
+          "relRes": 0.005198080127342339,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 4669,
+          "ms": 437.04,
+          "maxRelErr": 2.090658608821767e-10,
+          "relRes": 9.978494185674515e-13,
+          "status": "ok",
+          "itersToErr1e9": 4342,
+          "msToErr1e9": 406.53
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 1331,
+          "ms": 80.98,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 545,
+          "ms": 31.9,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:13.995Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 2219.2,
+        "subMs": 0.64,
+        "nnzLplusU": 769578,
+        "relResidual": 4.31782526334416e-15,
+        "maxRelErrVsSolveMdp": 0.000004586925890257133
+      },
+      "aggEscape": {
+        "min": 0.000041385612491883097,
+        "median": 0.001671760332929922,
+        "max": 0.9950050764018933,
+        "zeroGroups": 0
+      }
+    },
+    "3": {
+      "index": 3,
+      "n": 2023,
+      "nnzOffDiag": 23527,
+      "improperRows": 0,
+      "groupsByHits": 49,
+      "groupsByHitsFill": 129,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 17,
+          "ms": 2.54,
+          "iluMs": 0.43,
+          "maxRelErr": 4.780853667047824e-12,
+          "relRes": 6.103423366418141e-13,
+          "status": "ok",
+          "itersToErr1e9": 15,
+          "msToErr1e9": 2.24,
+          "buildMs": 5.84,
+          "csrMs": 0.14,
+          "endToEndMs": 8.52
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 18,
+          "ms": 2.56,
+          "iluMs": 0.43,
+          "maxRelErr": 1.8983811439145365e-12,
+          "relRes": 3.513308264430145e-13,
+          "status": "ok",
+          "itersToErr1e9": 15,
+          "msToErr1e9": 2.16
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 484,
+          "ms": 37.6,
+          "maxRelErr": 1.803473694145562e+303,
+          "relRes": 0.13420857309585005,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 155,
+          "ms": 19.38,
+          "maxRelErr": 3.615001421337257e+302,
+          "relRes": 0.2589211654346883,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 351,
+          "ms": 92.11,
+          "maxRelErr": 2.779028320981482e+303,
+          "relRes": 0.07503011505319596,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 259,
+          "ms": 88.59,
+          "maxRelErr": 6.621627564532145e+302,
+          "relRes": 0.8396930346878317,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 74.5,
+          "prepMs": 10.18,
+          "droppedCols": 0,
+          "maxRelErr": 0.5418764482498737,
+          "relRes": 0.0028284355871809348,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 96.85,
+          "prepMs": 10.23,
+          "droppedCols": 0,
+          "maxRelErr": 0.006265887823338283,
+          "relRes": 0.00003085778761831489,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 214.88,
+          "prepMs": 82.59,
+          "droppedCols": 0,
+          "maxRelErr": 0.8434454126658754,
+          "relRes": 0.004446093453366407,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 241.29,
+          "prepMs": 86.7,
+          "droppedCols": 0,
+          "maxRelErr": 0.028936901033862598,
+          "relRes": 0.000147840663971831,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 362,
+          "ms": 24.96,
+          "maxRelErr": 7.500232650441189e+302,
+          "relRes": 0.2365141575379532,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 4653,
+          "ms": 238.39,
+          "maxRelErr": 2.0829704674581208e-10,
+          "relRes": 9.977100772197558e-13,
+          "status": "ok",
+          "itersToErr1e9": 4327,
+          "msToErr1e9": 221.99
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 1325,
+          "ms": 67.14,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 721,
+          "ms": 36.33,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:17.885Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 1172.5,
+        "subMs": 0.41,
+        "nnzLplusU": 594239,
+        "relResidual": 2.4818658632156765e-15,
+        "maxRelErrVsSolveMdp": 0.0000013261853749833271
+      },
+      "aggEscape": {
+        "min": 0.00003649961317754321,
+        "median": 0.005924208134366119,
+        "max": 0.9947486871717929,
+        "zeroGroups": 0
+      }
+    },
+    "4": {
+      "index": 4,
+      "n": 1165,
+      "nnzOffDiag": 13406,
+      "improperRows": 0,
+      "groupsByHits": 56,
+      "groupsByHitsFill": 128,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 15,
+          "ms": 1.3,
+          "iluMs": 0.23,
+          "maxRelErr": 1.8257572513576404e-13,
+          "relRes": 5.694803424498005e-14,
+          "status": "ok",
+          "itersToErr1e9": 13,
+          "msToErr1e9": 1.12,
+          "buildMs": 2.8,
+          "csrMs": 0.09,
+          "endToEndMs": 4.19
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 14,
+          "ms": 1.18,
+          "iluMs": 0.21,
+          "maxRelErr": 5.762410820536057e-13,
+          "relRes": 1.4599251474241727e-13,
+          "status": "ok",
+          "itersToErr1e9": 13,
+          "msToErr1e9": 1.08
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 500,
+          "ms": 17.25,
+          "maxRelErr": 1.441843289982076e+210,
+          "relRes": 0.03383113051258483,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 198,
+          "ms": 18.39,
+          "maxRelErr": 5.069474323308592e+301,
+          "relRes": 1.075101954942218,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 500,
+          "ms": 30.31,
+          "maxRelErr": 6.355127327286807e+255,
+          "relRes": 0.007398257966570899,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 247,
+          "ms": 28.73,
+          "maxRelErr": 2.8211596344707974e+301,
+          "relRes": 0.6511363530184244,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 48.08,
+          "prepMs": 7.52,
+          "droppedCols": 0,
+          "maxRelErr": 1.1308940613331171e-7,
+          "relRes": 7.981911279892911e-10,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 228,
+          "ms": 31.93,
+          "prepMs": 7.5,
+          "droppedCols": 0,
+          "maxRelErr": 1.4554052754222557e-10,
+          "relRes": 9.342655480782533e-13,
+          "status": "ok",
+          "itersToErr1e9": 208,
+          "msToErr1e9": 29.75
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 3947,
+          "ms": 179.2,
+          "maxRelErr": 1.7562612839428397e-10,
+          "relRes": 9.978769590367665e-13,
+          "status": "ok",
+          "itersToErr1e9": 3642,
+          "msToErr1e9": 165.26
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 1453,
+          "ms": 65.61,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 557,
+          "ms": 16.1,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:20.308Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 349.4,
+        "subMs": 0.31,
+        "nnzLplusU": 221015,
+        "relResidual": 2.3800187657147973e-15,
+        "maxRelErrVsSolveMdp": 0.0000012506743545181126
+      },
+      "aggEscape": {
+        "min": 0.00005169945266208447,
+        "median": 0.0024763642169485112,
+        "max": 0.9949281596328632,
+        "zeroGroups": 0
+      }
+    },
+    "5": {
+      "index": 5,
+      "n": 1122,
+      "nnzOffDiag": 12855,
+      "improperRows": 0,
+      "groupsByHits": 47,
+      "groupsByHitsFill": 117,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 15,
+          "ms": 1.31,
+          "iluMs": 0.27,
+          "maxRelErr": 1.492911190554043e-13,
+          "relRes": 2.359600282491198e-14,
+          "status": "ok",
+          "itersToErr1e9": 14,
+          "msToErr1e9": 1.21,
+          "buildMs": 2.63,
+          "csrMs": 0.52,
+          "endToEndMs": 4.47
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 15,
+          "ms": 1.21,
+          "iluMs": 0.23,
+          "maxRelErr": 8.957275032880475e-13,
+          "relRes": 1.4032471376945445e-13,
+          "status": "ok",
+          "itersToErr1e9": 14,
+          "msToErr1e9": 1.11
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 500,
+          "ms": 15.9,
+          "maxRelErr": 8.24794085373482e+244,
+          "relRes": 0.5288173516701219,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 214,
+          "ms": 16.19,
+          "maxRelErr": 4.463046383491036e+302,
+          "relRes": 0.3112674982090645,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 335,
+          "ms": 18.72,
+          "maxRelErr": 3.7421940674904886e+303,
+          "relRes": 0.05416754578366596,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 295,
+          "ms": 29.75,
+          "maxRelErr": 6.2597676799364914e+302,
+          "relRes": 0.2761576222045907,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 55.06,
+          "prepMs": 13.58,
+          "droppedCols": 0,
+          "maxRelErr": 0.2651270988860184,
+          "relRes": 0.001642095427510633,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 52.53,
+          "prepMs": 5.41,
+          "droppedCols": 0,
+          "maxRelErr": 0.0028241645744672794,
+          "relRes": 0.000016937904083925315,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 140.04,
+          "prepMs": 42.94,
+          "droppedCols": 0,
+          "maxRelErr": 0.3438267718497533,
+          "relRes": 0.0021516326658374283,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 161.82,
+          "prepMs": 43.36,
+          "droppedCols": 0,
+          "maxRelErr": 0.007797513575389478,
+          "relRes": 0.00004759739294477673,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 331,
+          "ms": 14.02,
+          "maxRelErr": 6.140113619451063e+302,
+          "relRes": 0.09000441989174174,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 3946,
+          "ms": 109.07,
+          "maxRelErr": 1.758703921051834e-10,
+          "relRes": 9.988974530962064e-13,
+          "status": "ok",
+          "itersToErr1e9": 3642,
+          "msToErr1e9": 100.73
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 1439,
+          "ms": 39.45,
+          "maxRelErr": 2.654616008962938e+303,
+          "relRes": "Infinity",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 558,
+          "ms": 15.32,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:21.105Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 325.4,
+        "subMs": 0.17,
+        "nnzLplusU": 222704,
+        "relResidual": 3.0388791516928114e-15,
+        "maxRelErrVsSolveMdp": 0.0000011632523952556178
+      },
+      "aggEscape": {
+        "min": 0.00005057453683344283,
+        "median": 0.005856916848409339,
+        "max": 0.9947486871717929,
+        "zeroGroups": 0
+      }
+    },
+    "6": {
+      "index": 6,
+      "n": 929,
+      "nnzOffDiag": 7703,
+      "improperRows": 0,
+      "groupsByHits": 28,
+      "groupsByHitsFill": 76,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 12,
+          "ms": 0.68,
+          "iluMs": 0.12,
+          "maxRelErr": 6.194419649002801e-14,
+          "relRes": 2.873065857688754e-14,
+          "status": "ok",
+          "itersToErr1e9": 10,
+          "msToErr1e9": 0.57,
+          "buildMs": 2.13,
+          "csrMs": 0.06,
+          "endToEndMs": 2.87
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 12,
+          "ms": 0.62,
+          "iluMs": 0.1,
+          "maxRelErr": 2.5714992095531367e-13,
+          "relRes": 1.2342043473170093e-13,
+          "status": "ok",
+          "itersToErr1e9": 10,
+          "msToErr1e9": 0.52
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 282,
+          "ms": 5.92,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 200,
+          "ms": 16.18,
+          "maxRelErr": 4.949494143177847e+301,
+          "relRes": 0.2796509497387121,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 500,
+          "ms": 18.64,
+          "maxRelErr": 3.8823562786913136e+230,
+          "relRes": 0.11254732404812119,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 114,
+          "ms": 6.58,
+          "maxRelErr": 2.205518112545781e+300,
+          "relRes": 0.3956303492767071,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 20.81,
+          "prepMs": 1.58,
+          "droppedCols": 0,
+          "maxRelErr": 0.07012743254162937,
+          "relRes": 0.0007116211551546299,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 28.49,
+          "prepMs": 1.53,
+          "droppedCols": 0,
+          "maxRelErr": 0.000005827669954267544,
+          "relRes": 5.9459174190209255e-8,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 47.65,
+          "prepMs": 10.66,
+          "droppedCols": 0,
+          "maxRelErr": 0.8924029920916058,
+          "relRes": 0.009212397778186915,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 55.55,
+          "prepMs": 10.75,
+          "droppedCols": 0,
+          "maxRelErr": 0.0026150913331876783,
+          "relRes": 0.000026945935007018242,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 160,
+          "ms": 4.11,
+          "maxRelErr": 2.1859541184369657e+302,
+          "relRes": 0.3250271674697558,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 2237,
+          "ms": 39.2,
+          "maxRelErr": 9.712644695762169e-11,
+          "relRes": 9.952542926260375e-13,
+          "status": "ok",
+          "itersToErr1e9": 2012,
+          "msToErr1e9": 35.26
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 15555,
+          "ms": 274.22,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 728,
+          "ms": 12.82,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:22.111Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 69,
+        "subMs": 0.08,
+        "nnzLplusU": 102759,
+        "relResidual": 1.820957233746379e-15,
+        "maxRelErrVsSolveMdp": 0.0000010032003444060947
+      },
+      "aggEscape": {
+        "min": 0.000017582385041338872,
+        "median": 0.07386390845613312,
+        "max": 0.3618436183992558,
+        "zeroGroups": 0
+      }
+    },
+    "7": {
+      "index": 7,
+      "n": 862,
+      "nnzOffDiag": 9333,
+      "improperRows": 0,
+      "groupsByHits": 28,
+      "groupsByHitsFill": 72,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 23,
+          "ms": 1.33,
+          "iluMs": 0.2,
+          "maxRelErr": 7.861368067458505e-12,
+          "relRes": 5.793096071952255e-13,
+          "status": "ok",
+          "itersToErr1e9": 21,
+          "msToErr1e9": 1.21,
+          "buildMs": 2.16,
+          "csrMs": 0.55,
+          "endToEndMs": 4.04
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 23,
+          "ms": 1.25,
+          "iluMs": 0.17,
+          "maxRelErr": 2.844944649565514e-12,
+          "relRes": 3.9572847875928374e-14,
+          "status": "ok",
+          "itersToErr1e9": 20,
+          "msToErr1e9": 1.09
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 103,
+          "ms": 2.41,
+          "maxRelErr": 6.375875805063325e+302,
+          "relRes": 0.48642685678074815,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 114,
+          "ms": 5.13,
+          "maxRelErr": 4.87456084895762e+301,
+          "relRes": 0.6363345362620358,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 110,
+          "ms": 4.65,
+          "maxRelErr": 1.1371592270856975e+302,
+          "relRes": 0.4860399082102361,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 133,
+          "ms": 8.38,
+          "maxRelErr": 9.454315331473317e+300,
+          "relRes": 0.9749236082249179,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 21.08,
+          "prepMs": 1.44,
+          "droppedCols": 0,
+          "maxRelErr": 1.1240823050013167,
+          "relRes": 0.000930585941225675,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 29.98,
+          "prepMs": 1.49,
+          "droppedCols": 0,
+          "maxRelErr": 0.6020857726736161,
+          "relRes": 0.0005114642916262441,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 43.86,
+          "prepMs": 9.05,
+          "droppedCols": 0,
+          "maxRelErr": 1.0973363333546273,
+          "relRes": 0.0009626498668254947,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 52.58,
+          "prepMs": 9.03,
+          "droppedCols": 0,
+          "maxRelErr": 0.6628978728280617,
+          "relRes": 0.000547227579004629,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 128,
+          "ms": 3.44,
+          "maxRelErr": 7.577321027134626e+300,
+          "relRes": 0.5448688407222834,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 20000,
+          "ms": 405.92,
+          "maxRelErr": 1.222671096548364e-7,
+          "relRes": 9.81535739329162e-11,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 1408,
+          "ms": 28.08,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 629,
+          "ms": 12.55,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:22.722Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 174.5,
+        "subMs": 0.12,
+        "nnzLplusU": 152086,
+        "relResidual": 2.060930087870443e-15,
+        "maxRelErrVsSolveMdp": 2.783822764150429e-7
+      },
+      "aggEscape": {
+        "min": -4.86939923081209e-17,
+        "median": 0.0019544081835045513,
+        "max": 0.5069877262365197,
+        "zeroGroups": 4
+      }
+    },
+    "8": {
+      "index": 8,
+      "n": 823,
+      "nnzOffDiag": 6954,
+      "improperRows": 0,
+      "groupsByHits": 28,
+      "groupsByHitsFill": 70,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 16,
+          "ms": 0.79,
+          "iluMs": 0.12,
+          "maxRelErr": 4.159558457706347e-13,
+          "relRes": 1.063401930816351e-13,
+          "status": "ok",
+          "itersToErr1e9": 13,
+          "msToErr1e9": 0.65,
+          "buildMs": 1.32,
+          "csrMs": 0.38,
+          "endToEndMs": 2.48
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 16,
+          "ms": 0.71,
+          "iluMs": 0.09,
+          "maxRelErr": 2.294361948566359e-13,
+          "relRes": 1.330435956585395e-13,
+          "status": "ok",
+          "itersToErr1e9": 13,
+          "msToErr1e9": 0.58
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 194,
+          "ms": 3.74,
+          "maxRelErr": 3.582698568490404e+302,
+          "relRes": 0.2056228603792815,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 177,
+          "ms": 7.01,
+          "maxRelErr": 5.8325753799535425e+302,
+          "relRes": 0.2945238744317303,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 500,
+          "ms": 16.67,
+          "maxRelErr": 1.8741308750523134e+232,
+          "relRes": 0.03329927148832634,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 157,
+          "ms": 8.37,
+          "maxRelErr": 2.5074844089164286e+302,
+          "relRes": 0.08079202712328744,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 18.59,
+          "prepMs": 1.43,
+          "droppedCols": 0,
+          "maxRelErr": 0.08217339316842322,
+          "relRes": 0.000861276512959653,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 25.59,
+          "prepMs": 1.42,
+          "droppedCols": 0,
+          "maxRelErr": 0.000003496750460431171,
+          "relRes": 3.6876865298979535e-8,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 39.21,
+          "prepMs": 8.29,
+          "droppedCols": 0,
+          "maxRelErr": 0.388560598167262,
+          "relRes": 0.004251987573756952,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 46.22,
+          "prepMs": 8.27,
+          "droppedCols": 0,
+          "maxRelErr": 0.000631045706411882,
+          "relRes": 0.000006897820059504938,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 268,
+          "ms": 12.68,
+          "maxRelErr": 4.001536107914458e+302,
+          "relRes": 0.21742504899075982,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 2160,
+          "ms": 33.86,
+          "maxRelErr": 9.379303850923245e-11,
+          "relRes": 9.966740492191126e-13,
+          "status": "ok",
+          "itersToErr1e9": 1940,
+          "msToErr1e9": 30.41
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 1809,
+          "ms": 28.57,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 633,
+          "ms": 9.93,
+          "maxRelErr": 1.0600569165155258e+303,
+          "relRes": "Infinity",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:23.528Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 42.4,
+        "subMs": 0.08,
+        "nnzLplusU": 68058,
+        "relResidual": 1.2968316229467648e-15,
+        "maxRelErrVsSolveMdp": 0.000006648836138327692
+      },
+      "aggEscape": {
+        "min": 0.0002682079246130456,
+        "median": 0.14406857220180422,
+        "max": 0.5372205436421563,
+        "zeroGroups": 0
+      }
+    },
+    "9": {
+      "index": 9,
+      "n": 811,
+      "nnzOffDiag": 7178,
+      "improperRows": 0,
+      "groupsByHits": 28,
+      "groupsByHitsFill": 56,
+      "methods": {
+        "m1 ILU0+BiCGSTAB 折叠": {
+          "iters": 13,
+          "ms": 0.71,
+          "iluMs": 0.12,
+          "maxRelErr": 3.722417119953058e-12,
+          "relRes": 4.713570334437996e-15,
+          "status": "ok",
+          "itersToErr1e9": 13,
+          "msToErr1e9": 0.68,
+          "buildMs": 2,
+          "csrMs": 0.07,
+          "endToEndMs": 2.79
+        },
+        "m1 ILU0+BiCGSTAB 未折叠": {
+          "iters": 12,
+          "ms": 0.57,
+          "iluMs": 0.09,
+          "maxRelErr": 9.770565382185241e-11,
+          "relRes": 2.5522258881637866e-13,
+          "status": "ok",
+          "itersToErr1e9": 12,
+          "msToErr1e9": 0.55
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 均匀权": {
+          "iters": 90,
+          "ms": 4.1,
+          "maxRelErr": 1.1860195116919185e+301,
+          "relRes": 0.05602410332930168,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=1 残差权": {
+          "iters": 143,
+          "ms": 9.41,
+          "maxRelErr": 1.1103508536353414e+302,
+          "relRes": 0.42993417474738777,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 均匀权": {
+          "iters": 81,
+          "ms": 2.73,
+          "maxRelErr": 1.0547638687685887e+302,
+          "relRes": 0.048237338645404894,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2 加权Galerkin聚合(命中向量) k=3 残差权": {
+          "iters": 98,
+          "ms": 5.29,
+          "maxRelErr": 5.313584253808359e+301,
+          "relRes": 0.4478809372900584,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=1": {
+          "iters": 500,
+          "ms": 18.59,
+          "prepMs": 1.37,
+          "droppedCols": 0,
+          "maxRelErr": 0.7972575144538018,
+          "relRes": 0.0001281949425570755,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2c 最小残差聚合(命中向量) k=3": {
+          "iters": 500,
+          "ms": 25.73,
+          "prepMs": 1.31,
+          "droppedCols": 0,
+          "maxRelErr": 0.7192615786807676,
+          "relRes": 0.00009358676917100252,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=1": {
+          "iters": 500,
+          "ms": 31.41,
+          "prepMs": 5.12,
+          "droppedCols": 0,
+          "maxRelErr": 0.8347010026480443,
+          "relRes": 0.0001559105689300076,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2d 最小残差聚合(命中×前缀填充) k=3": {
+          "iters": 500,
+          "ms": 38.47,
+          "prepMs": 5.11,
+          "droppedCols": 0,
+          "maxRelErr": 0.8183509398083493,
+          "relRes": 0.00014702949370953654,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m2e 加权Galerkin聚合(命中×前缀填充) k=1 均匀权": {
+          "iters": 80,
+          "ms": 1.69,
+          "maxRelErr": 1.0128592570298549e+300,
+          "relRes": 0.05603723867674039,
+          "status": "聚合解非有限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.0": {
+          "iters": 20000,
+          "ms": 319.08,
+          "maxRelErr": 0.40162859547290697,
+          "relRes": 0.000028683076059158476,
+          "status": "达上限",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.5": {
+          "iters": 14214,
+          "ms": 227.31,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        },
+        "m3 SOR ω=1.9": {
+          "iters": 1104,
+          "ms": 17.68,
+          "maxRelErr": "Infinity",
+          "relRes": "NaN",
+          "status": "发散",
+          "itersToErr1e9": "未达到",
+          "msToErr1e9": "未达到"
+        }
+      },
+      "runAt": "2026-09-22T09:42:23.833Z",
+      "ref": {
+        "status": "ok",
+        "facMs": 117,
+        "subMs": 0.13,
+        "nnzLplusU": 108540,
+        "relResidual": 1.379581561304058e-15,
+        "maxRelErrVsSolveMdp": 0.00000970219506884831
+      },
+      "aggEscape": {
+        "min": -1.850371707708594e-17,
+        "median": 0.0031429745803368435,
+        "max": 0.015672358057072323,
+        "zeroGroups": 13
+      }
+    }
+  },
+  "meta": {
+    "solveMs": 8263,
+    "states": 32704,
+    "transitions": 6666846,
+    "converged": true,
+    "V0": 40680.79761444094,
+    "node": "v23.11.0"
+  }
+}
