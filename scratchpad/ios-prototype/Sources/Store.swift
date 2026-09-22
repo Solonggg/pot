@@ -54,6 +54,8 @@ struct TooltipCard: Identifiable, Hashable {
 struct SheetItem: Identifiable {
     let id = UUID()
     let view: AnyView
+    /// true = 悬浮卡（背景模糊压暗、卡片居中），false = 底部弹层。
+    let floating: Bool
 }
 
 // MARK: - 只读数据库
@@ -305,10 +307,12 @@ final class AppStore {
     var leagues: [(value: String, current: Bool)] = []
     /// 物价页状态演示（normal / loading / error / offline），评审时在设置页切换。
     var priceDemo = UserDefaults.standard.string(forKey: "proto.priceDemo") ?? "normal"
-    /// 当前底部弹层（盖在标签栏之上）。
+    /// 当前弹层（盖在标签栏之上）。
     var sheet: SheetItem?
 
-    func present<V: View>(@ViewBuilder _ content: () -> V) { sheet = SheetItem(view: AnyView(content())) }
+    func present<V: View>(floating: Bool = false, @ViewBuilder _ content: () -> V) {
+        sheet = SheetItem(view: AnyView(content()), floating: floating)
+    }
 
     private var strings: [String: [String: String]] = [:]
     private var alias: [String: (cn: String?, tw: String?)] = [:]

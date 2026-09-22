@@ -176,7 +176,7 @@ struct PricesScreen: View {
             card = TooltipCard(name: store.priceName(e.nameEn), base: nil, icon: nil, remoteIcon: e.iconUrl,
                                style: e.isUnique ? .unique : .currency, tooltip: store.currencyTip(key))
         }
-        store.present { PriceDetail(entry: e, card: card) }
+        store.present(floating: true) { PriceDetail(entry: e, card: card) }
     }
 
     private func retry() {

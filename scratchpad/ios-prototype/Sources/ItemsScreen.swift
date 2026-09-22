@@ -128,7 +128,7 @@ struct ItemsScreen: View {
                                icon: item.icon, remoteIcon: nil, style: style, tooltip: item.tooltip(store.lang))
         var foot = store.t("items.cls.\(item.cls)")
         if item.reqLevel > 0 { foot += " · 需求等级 \(item.reqLevel)" }
-        store.present {
+        store.present(floating: true) {
             VStack(spacing: 12) {
                 if card.tooltip?.lines.isEmpty ?? true { BundleImage(path: item.icon, size: 64) }
                 TooltipView(card: card)
