@@ -110,10 +110,10 @@
 ## 第 4 批（T14、T15 并行，然后 T16，最后 T17）
 
 ## T14 登记测试命令并全量验证
-- status: todo
+- status: done
 - depends: T10, T11, T12, T13
-- evidence:
-- next: 在 `.vibeflow/config.json` 的 `test` 里加 `"ios": "cd ios && scripts/test.sh"` 与 `"ios-shot": "cd ios && scripts/shot.sh <out-dir>"`；按登记命令跑 iOS 全量测试存 `evidence/T14-ios-test.log`；`cd desktop && npm run typecheck && npm test` 存 `evidence/T14-desktop-test.log`；重跑 `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures` 与 `npm run export:ios-strings` 后 `git status --porcelain shared/fixtures ios/Resources` 为空，输出存 `evidence/T14-fixtures-regen.log`、`evidence/T14-strings-regen.log`；任一红则回对应任务修。T10 交接：`UI/Theme.swift` 里搜索框「清除搜索」、步进器「减少/增加」无障碍标签仍写死中文，改用 `ios.search.clear`、`ios.stepper.decrease/increase`；`UI/TooltipView.swift` 去掉说明/提示/背景故事行的 `.italic`（M1 D13 不做斜体）
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T14-ios-test.log（83 个全过）、.vibeflow/specs/2026-09-22-iOS首版M2/evidence/T14-desktop-test.log（typecheck 通过，928 个测试全过）、.vibeflow/specs/2026-09-22-iOS首版M2/evidence/T14-fixtures-regen.log、.vibeflow/specs/2026-09-22-iOS首版M2/evidence/T14-strings-regen.log（重生后 shared/fixtures、ios/Resources 无改动）
+- next: 无（顺带完成：读屏文字改走文案表、tooltip 去掉斜体）
 - 范围: `.vibeflow/config.json`、本目录 `evidence/`
 
 ## T15 文档：iOS 读取的表和字段、目录树

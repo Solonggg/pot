@@ -138,6 +138,7 @@ struct NavIconButton: View {
 
 /// 搜索带：48 高深色带，内含 32 高圆角 6 输入框，有内容时显示清除按钮。
 struct SearchBar: View {
+    @Environment(AppStore.self) private var store
     @Binding var text: String
     let prompt: String
     @FocusState private var focused: Bool
@@ -164,7 +165,7 @@ struct SearchBar: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("清除搜索")
+                .accessibilityLabel(store.t("ios.search.clear"))
             }
         }
         .padding(.leading, 10)
@@ -430,6 +431,7 @@ struct PotSegment<Value: Hashable>: View {
 
 /// 步进器：28 高，减/值/加三格，0.5 描边。
 struct PotStepper: View {
+    @Environment(AppStore.self) private var store
     @Binding var value: Int
     let range: ClosedRange<Int>
     let format: (Int) -> String
@@ -437,14 +439,14 @@ struct PotStepper: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            stepButton("minus", label: "减少") { value = max(range.lowerBound, value - 1) }
+            stepButton("minus", label: store.t("ios.stepper.decrease")) { value = max(range.lowerBound, value - 1) }
             Text(format(value))
                 .font(.system(size: 14).monospacedDigit())
                 .foregroundStyle(Palette.fg)
                 .frame(width: 56, height: 28)
                 .overlay(alignment: .leading) { Rectangle().fill(Palette.border).frame(width: 0.5) }
                 .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 0.5) }
-            stepButton("plus", label: "增加") { value = min(range.upperBound, value + 1) }
+            stepButton("plus", label: store.t("ios.stepper.increase")) { value = min(range.upperBound, value + 1) }
         }
         .background(Palette.surface2)
         .clipShape(RoundedRectangle(cornerRadius: 6))

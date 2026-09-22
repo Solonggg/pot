@@ -107,7 +107,6 @@ struct TooltipView: View {
         } else {
             styled(line)
                 .font(AppFonts.smallCaps(13))
-                .italic(["flavour", "desc", "hint"].contains(line.k))
                 .lineSpacing(4)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
