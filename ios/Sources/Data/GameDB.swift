@@ -10,9 +10,10 @@ enum GameDBError: Error, Equatable {
     case query(String)
 }
 
-@MainActor
-final class GameDB {
+/// 可在后台线程查询：同一连接的查询由锁串行执行。
+final class GameDB: @unchecked Sendable {
     private var db: OpaquePointer?
+    private let lock = NSLock()
 
     /// 以 immutable 只读方式打开，path 默认取安装包内的 game.db。
     init(path: String? = Bundle.main.path(forResource: "game", ofType: "db")) throws {
@@ -27,10 +28,12 @@ final class GameDB {
         }
     }
 
-    isolated deinit { sqlite3_close(db) }
+    deinit { sqlite3_close(db) }
 
     /// 执行查询，返回每行各列文本（NULL 为 nil，整数列由调用方转换）。
     func rows(_ sql: String, _ args: [String] = []) throws -> [[String?]] {
+        lock.lock()
+        defer { lock.unlock() }
         var stmt: OpaquePointer?
         guard sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK else {
             throw GameDBError.query(String(cString: sqlite3_errmsg(db)))

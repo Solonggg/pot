@@ -1,12 +1,14 @@
 // game.db 查询（S1–S9），装配成与桌面 IPC 返回值同形的结构；每个查询首次读后缓存在实例里。
+// 可在后台线程调用：启动后在后台预读大表，界面线程再取时直接命中缓存。
 // author: wangjie
 import Foundation
 
-@MainActor
-final class GameDataApi {
+final class GameDataApi: @unchecked Sendable {
     private let db: GameDB
     private let decoder = JSONDecoder()
     private var cache: [String: Any] = [:]
+    /// 派生查询会在读取中再调其他查询，用可重入锁
+    private let lock = NSRecursiveLock()
 
     init(db: GameDB) { self.db = db }
 
@@ -151,6 +153,8 @@ final class GameDataApi {
     }
 
     private func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
+        lock.lock()
+        defer { lock.unlock() }
         if let hit = cache[key] as? T { return hit }
         let value = try load()
         cache[key] = value

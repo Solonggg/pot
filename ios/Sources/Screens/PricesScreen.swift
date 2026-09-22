@@ -97,7 +97,7 @@ struct PricesScreen: View {
         .animation(.easeOut(duration: 0.2), value: offline && syncedAt != nil)
         .animation(.easeOut(duration: 0.2), value: league.fellBack)
         .onChange(of: store.topTick["prices"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
-        .task { loadNames() }
+        .task { await loadNames() }
         .task(id: token) { await loadMeta() }
         .task(id: "\(league.value)|\(unique)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { token += 1 } }
@@ -267,12 +267,14 @@ struct PricesScreen: View {
     }
 
     /// 译名表与详情表只读一次；库打不开时为空表，名称回退英文
-    private func loadNames() {
+    /// 译名与详情表在后台读取并建索引，完成后再刷新列表
+    private func loadNames() async {
         guard let db = store.gameData, alias.isEmpty else { return }
-        alias = (try? db.currencyAlias()) ?? [:]
-        rows = ItemRowIndex((try? db.tradeItemRows()) ?? [])
-        currencyDetails = (try? db.currencyDetails()) ?? [:]
-        uniqueDetails = (try? db.uniqueDetails()) ?? [:]
+        let loaded = await Task.detached(priority: .userInitiated) {
+            ((try? db.currencyAlias()) ?? [:], ItemRowIndex((try? db.tradeItemRows()) ?? []),
+             (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:])
+        }.value
+        (alias, rows, currencyDetails, uniqueDetails) = loaded
     }
 
     /// 有缓存先用缓存里的联盟与分类，再联网取一次：成功换新，网络失败判定离线，其他失败且没有可用分类时显示错误

@@ -35,7 +35,18 @@ final class AppStore {
     init() {
         let settings = SettingsApi()
         let api = PricesApi()
-        gameData = try? GameDataApi(db: GameDB())
+        let data = try? GameDataApi(db: GameDB())
+        gameData = data
+        // 后台预读物价页、物品页用到的大表（首次解析 0.1–0.3 秒），避免在界面线程卡住动画
+        if let data {
+            Task.detached(priority: .utility) {
+                _ = try? data.currencyAlias()
+                _ = try? data.tradeItemRows()
+                _ = try? data.currencyDetails()
+                _ = try? data.uniqueDetails()
+                _ = try? data.itemDetails()
+            }
+        }
         settingsApi = settings
         pricesApi = api
         pricesSync = PricesSync(api: api, settings: { settings.get() })

@@ -170,11 +170,7 @@ struct ItemsScreen: View {
         .background(Palette.bg)
         .animation(.easeOut(duration: 0.2), value: loaded)
         .onChange(of: store.topTick["items"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
-        .task {
-            // 物品表首次读取约 0.3 秒，等首屏画完再取
-            try? await Task.sleep(for: .milliseconds(500))
-            load()
-        }
+        .task { await load() }
         .onChange(of: store.lang) { sortBuckets() }
     }
 
@@ -233,14 +229,19 @@ struct ItemsScreen: View {
     }
 
     /// 读基础物品与传奇并剔除 [DNT]；基础物品先按 slug 排好，排序并列时顺序稳定。
-    private func load() {
-        items = ((try? store.gameData?.itemDetails()) ?? [:])
-            .sorted { $0.key < $1.key }
-            .map { BaseItem(slug: $0.key, detail: $0.value) }
-            .filter { !isDNT($0.detail.en.name) }
-        uniques = ((try? store.gameData?.uniqueEntries()) ?? []).filter { !isDNT($0.nameEn) }
-        counts = ItemCounts(items: items, uniques: uniques)
-        sortBuckets()
+    /// 物品表读取、过滤、分桶排序都在后台做（首次约 0.3 秒），完成后再刷新列表
+    private func load() async {
+        guard let api = store.gameData else { return }
+        let lang = store.lang
+        let r = await Task.detached(priority: .userInitiated) {
+            let items = ((try? api.itemDetails()) ?? [:])
+                .sorted { $0.key < $1.key }
+                .map { BaseItem(slug: $0.key, detail: $0.value) }
+                .filter { !isDNT($0.detail.en.name) }
+            let uniques = ((try? api.uniqueEntries()) ?? []).filter { !isDNT($0.nameEn) }
+            return (items, uniques, ItemCounts(items: items, uniques: uniques), baseByCls(items, lang), uniqueByGrp(uniques, lang))
+        }.value
+        (items, uniques, counts, baseBuckets, uniqueBuckets) = r
         if !counts.visibleGroups.contains(group), let first = counts.visibleGroups.first { group = first }
         #if DEBUG
         let args = UserDefaults.standard
