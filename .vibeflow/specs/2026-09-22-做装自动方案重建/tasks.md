@@ -15,7 +15,7 @@
 - status: doing
 - depends: T0
 - evidence: 首版（分支 craft-solver-t1 提交 2894681）：evidence/T1-bench2-all-log.txt、T1-bench2-all.json（三候选 V0 40680.7845 / 51849.7716 / …，单候选 CPU 4.66–4.72s，三候选 12.4–12.5s，驻留峰值 54.4MB、瞬时 82MB）、T1-bench2-graph-log.txt（89.3 万动作 667 万分支与旧建图逐条一致）、T1-review-verify-all1.log（独立复核重跑）
-- next: 修复轮进行中（复核清单：模板掩码抽样护栏、分位数改抽样、V≥0/DIVERGE/1e7 护栏、零成本闭块 ∞、三候选共用图、键缓存 2^19、图本体压到 ≤18MB）；修完再独立复核，达标后把副本分支提交推送，T1 改 done
+- next: 修复轮 1 已完成并独立复核（分支提交 abc6049；evidence/T1-fix1-bench2-all.log、T1-fix1-bench2-all-mem.log、T1-fix1-bench2-graph.log、T1-fix1-review-rerun.log：三候选 V0 40680.7845 / 51849.7716 / 54058.3335，单候选 CPU 4.7s，三候选 8.9–9.1s，驻留峰值 49.9MB、瞬时 83MB，graphCore 17.83MB，分位数改为 4000 次抽样）。修复轮 2 进行中：禁用掩码回退到桶内次便宜成员、护栏节奏与 cost/lockTries 比对、rollout 同种子漂移根因、seal 后调用抛错、负值钳位告警、重型用例拆到 test/heavy、全量 npm test。复核通过后 T1 改 done。已知可再省的 CPU：初始策略前 7 轮 V0=∞（策略不可达目标），改用"先保证可达"的初始策略可少跑约 0.4s，留到 T2
 
 ## T2 宿主与时间片：utilityProcess + 25% 占空比 + 100ms 窗口采样
 - status: todo

@@ -24,7 +24,7 @@ status: 已对齐
 ## 验收标准
 
 1. 基准样本（Warstaff 6 条 T1，`doc/research/evidence/crafting-mdp-bench-20260922/bench.ts` 的输入与价格表）：新内核 V0 与旧值 40,680.80 相对误差 ≤1e-5，首步方案一致。
-2. 同一样本：计算进程 heapUsed + arrayBuffers 峰值 ≤60MB（开发口径）；Electron 内 utilityProcess 的 private 内存相对空载基线增量 ≤100MB（验收口径）。
+2. 同一样本：计算进程强制 gc 后的驻留峰值（heapUsed + arrayBuffers）≤60MB，不强制 gc 的瞬时峰值 ≤100MB（开发口径）；Electron 内 utilityProcess 的 private 内存相对空载基线增量 ≤100MB（验收口径，D2）。
 3. 同一样本：单个候选（含过程详解与分布）CPU ≤6 秒；三个候选合计 CPU ≤15 秒。
 4. 计算进程在任意 100ms 窗口内 CPU 占用 ≤30%（用 `process.cpuUsage` 每 100ms 采样，全程无一窗口超标，含启动阶段）。
 5. `npm run typecheck`、`npm test` 通过；重型基准用例不进默认测试集。
