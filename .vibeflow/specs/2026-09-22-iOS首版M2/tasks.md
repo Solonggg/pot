@@ -50,10 +50,10 @@
 - 范围: `ios/Sources/Logic/CraftLogic.swift`、`ios/Tests/CraftLogicTests.swift`
 
 ## T6 物品逻辑移植 + 基准测试
-- status: doing
+- status: done
 - depends: T1, T2
-- evidence:
-- next: 写 `ios/Sources/Logic/ItemsLogic.swift`（I1–I6：`ITEM_CLASS_GROUPS`/`ITEM_GROUP_ORDER`/`FLAT_ITEM_CLASSES` 常量、`parseReqLevel`、`classRank`、`compareNumericName`（`compare(options: [.numeric], locale: en_US)`）、`itemName`/`uniqueDisplayName`、`hit`/`hitUnique`（小写包含，不归一化）、`[DNT]` 过滤、基础物品分类桶排序与传奇分组桶排序、搜索结果分组）；写 `Tests/ItemsLogicTests.swift` 读 `fixtures/ios/items.json` 逐条比对，`compareNumericName` 不一致的相邻对逐条打印出来写进日志（不要静默改用例）；全绿后日志存 `evidence/T6-test.log`
+- evidence: .vibeflow/specs/2026-09-22-iOS首版M2/evidence/T6-test.log（17 个测试全过；items.json 29 条逐条一致，三语名称比较 463 对不一致 0）
+- next: 无（名称比较的边界取舍见 decisions D29）
 - 范围: `ios/Sources/Logic/ItemsLogic.swift`、`ios/Tests/ItemsLogicTests.swift`
 
 ## T7 数据层：只读 SQLite 与 game.db 查询
@@ -97,7 +97,7 @@
 - status: todo
 - depends: T9
 - evidence:
-- next: 用原型 `ItemsScreen.swift` 覆盖 `ios/Sources/Screens/ItemsScreen.swift`，数据改走 `GameDataApi.itemDetails/uniqueEntries` 与 `ItemsLogic`：`[DNT]` 过滤、分类计数、空组不出按钮、分桶排序 I6、搜索 `hit/hitUnique` 跨组按扁平序分组；行名 `itemName`/`uniqueDisplayName`；详情卡头框：传奇 unique 双行（名 + 基底三语）、`ITEM_CLASS_GROUPS.currency` 内分类用 currency、其余 normal，正文 `tt_{lang}` 回退英文，`lines` 为空只显头框；页脚说明行「分类 · 需求等级 N」；模拟器截图列表与传奇详情两张存 `evidence/T12-*.png`。T1 交接：`TooltipCard` 字段是 `lines: [Line]`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致
+- next: 用原型 `ItemsScreen.swift` 覆盖 `ios/Sources/Screens/ItemsScreen.swift`，数据改走 `GameDataApi.itemDetails/uniqueEntries` 与 `ItemsLogic`：`[DNT]` 过滤、分类计数、空组不出按钮、分桶排序 I6、搜索 `hit/hitUnique` 跨组按扁平序分组；行名 `itemName`/`uniqueDisplayName`；详情卡头框：传奇 unique 双行（名 + 基底三语）、`ITEM_CLASS_GROUPS.currency` 内分类用 currency、其余 normal，正文 `tt_{lang}` 回退英文，`lines` 为空只显头框；页脚说明行「分类 · 需求等级 N」；模拟器截图列表与传奇详情两张存 `evidence/T12-*.png`。T1 交接：`TooltipCard` 字段是 `lines: [Line]`。T7 交接：`GameDataApi` 方法都会抛错，调用写 `(try? api.xxx()) ?? []`/`?? [:]`，与桌面失败返回空表一致。T6 交接：可用 `ITEM_CLASS_GROUPS`、`ITEM_GROUP_ORDER`、`FLAT_ITEM_CLASSES`、`UNIQUE_GROUP`、`UNIQUE_GRPS`、`BaseItem`、`isDNT`、`itemName`、`uniqueDisplayName`、`itemsQuery`、`hit`、`hitUnique`、`ItemCounts`、`baseByCls`、`uniqueByGrp`、`searchBaseGroups`、`searchUniqueGroups`；`itemDetails()` 返回字典会丢查询顺序，排序前按 slug 排好再传入
 - 范围: `ios/Sources/Screens/ItemsScreen.swift`
 
 ## T13 设置页接真实数据
