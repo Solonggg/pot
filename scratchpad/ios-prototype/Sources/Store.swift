@@ -300,7 +300,7 @@ final class AppStore {
     var divinePrice: Double = 0
     var leagues: [(value: String, current: Bool)] = []
     /// 评审用：两处二选一的布局，页面右上角菜单或设置页可切换。
-    var modsLayout = UserDefaults.standard.string(forKey: "proto.modsLayout") ?? "segment"
+    var modsLayout = UserDefaults.standard.string(forKey: "proto.modsLayout") ?? "sections"
     var itemsLayout = UserDefaults.standard.string(forKey: "proto.itemsLayout") ?? "list"
 
     private var strings: [String: [String: String]] = [:]
