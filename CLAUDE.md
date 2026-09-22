@@ -2,6 +2,8 @@
 
 Pot 是 Path of Exile 2 桌面工具箱，技术栈为 Electron、React、TypeScript 和 SQLite。
 
+仓库目录：`desktop/` 桌面工程，`shared/` 两端共用的数据与素材（`game.db`、图标），`ios/` iOS 工程（尚未建立）。
+
 ## 开始任务
 
 先阅读根目录 `AGENTS.md` 和 `doc/README.md`，再按文档中心的任务路由读取现行规范或架构。历史需求、调研和归档不能覆盖当前源码、测试与现行设计。
@@ -9,6 +11,7 @@ Pot 是 Path of Exile 2 桌面工具箱，技术栈为 Electron、React、TypeSc
 ## 常用命令
 
 ```bash
+cd desktop
 npm run dev
 npm run typecheck
 npm test
@@ -21,8 +24,8 @@ POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 
 ## 硬性边界
 
-- 游戏内容数据进入 `resources/game.db`；新表同步更新 `check:data`。
-- IPC 契约集中在 `src/shared/ipc.ts`；renderer 不直接使用 Node API。
+- 游戏内容数据进入 `shared/data/game.db`；新表同步更新 `check:data`。
+- IPC 契约集中在 `desktop/src/shared/ipc.ts`；renderer 不直接使用 Node API。
 - UI 改动遵守 `doc/standards/ui-design.md`，复用 tokens、controls 和现有组件。
 - 汉化与特效应用先恢复基线、合并计划、一次写回独立 Pot bundle。
 - 官网、交易站和 poe2db 的证据职责不得混淆，详见工程规范。
@@ -33,7 +36,7 @@ POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 - 做装 MDP 对价格量级敏感；性能和收敛验证必须包含真实价格量级，不能只跑单位成本。
 - 单域数据同步不能整表删除跨域共享的 `item`、`item_ref`、`item_class` 或 `modifier_tag`。
 - UI 变更必须通过 `POT_SHOT` 视觉核验，DOM 文本不能替代截图。
-- 数据库结构以 `pipeline/lib/schema.mjs` 为准，现行设计见 `doc/architecture/database/design.md`。
+- 数据库结构以 `desktop/pipeline/lib/schema.mjs` 为准，现行设计见 `doc/architecture/database/design.md`。
 
 ## Git 交付
 

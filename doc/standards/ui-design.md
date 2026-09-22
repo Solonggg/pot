@@ -2,7 +2,7 @@
 
 > 状态：现行。作者：wangjie。适用范围：主窗口、Overlay 和后续新增视图。
 
-本文定义界面改动必须保持的视觉语言、布局、组件语义和验收标准。运行时取值的唯一事实源是 `src/renderer/src/styles/tokens.css`；本文与代码冲突时，以代码和视觉验证结果为准，并同步修正文档。
+本文定义界面改动必须保持的视觉语言、布局、组件语义和验收标准。运行时取值的唯一事实源是 `desktop/src/renderer/src/styles/tokens.css`；本文与代码冲突时，以代码和视觉验证结果为准，并同步修正文档。
 
 ## 设计原则
 
@@ -142,7 +142,7 @@
 
 ### 暂停使用的官网控件皮肤
 
-`styles/poe2-ui.css` 和 `resources/fx-assets/ui-kit/` 是保留的实验素材，目前没有页面应默认使用 `.poe2-btn`、`.poe2-select` 或 `.poe2-input`。重新引入前必须基于实际页面截图单独评审，不能全局换肤。
+`styles/poe2-ui.css` 和 `shared/assets/ui-kit/` 是保留的实验素材，目前没有页面应默认使用 `.poe2-btn`、`.poe2-select` 或 `.poe2-input`。重新引入前必须基于实际页面截图单独评审，不能全局换肤。
 
 ## 交互与内容状态
 
@@ -183,13 +183,13 @@
 
 ## 参考
 
-- `src/renderer/src/styles/tokens.css`
-- `src/renderer/src/styles/shell.css`
-- `src/renderer/src/styles/controls.css`
-- `src/renderer/src/components/`
-- `src/renderer/src/components/poe-tooltip/`
-- `src/renderer/src/App.tsx`
-- `src/main/index.ts`
+- `desktop/src/renderer/src/styles/tokens.css`
+- `desktop/src/renderer/src/styles/shell.css`
+- `desktop/src/renderer/src/styles/controls.css`
+- `desktop/src/renderer/src/components/`
+- `desktop/src/renderer/src/components/poe-tooltip/`
+- `desktop/src/renderer/src/App.tsx`
+- `desktop/src/main/index.ts`
 - `doc/research/evidence/tooltip/official-item-popup-facts.json`
 - `doc/research/evidence/poe2-skilltree-ui/`
 

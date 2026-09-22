@@ -8,7 +8,7 @@
 |---|---|
 | 第一次理解项目 | [产品概览](product/README.md) → [系统架构](architecture/README.md) → [工程规范](standards/engineering.md) |
 | 修改界面 | [UI 设计规范](standards/ui-design.md) → 对应视图代码与 CSS |
-| 修改数据库或数据管线 | [数据与管线](architecture/data-pipeline.md) → [数据库设计](architecture/database/design.md) → `pipeline/lib/schema.mjs` |
+| 修改数据库或数据管线 | [数据与管线](architecture/data-pipeline.md) → [数据库设计](architecture/database/design.md) → `desktop/pipeline/lib/schema.mjs` |
 | 修改做装算法 | [做装求解器](architecture/crafting-solver.md) → 对应源码与测试 |
 | 追溯已完成需求 | [需求索引](requirements/README.md) |
 | 查外部事实或竞品结论 | [调研索引](research/README.md) |
@@ -35,6 +35,12 @@
 3. `product/` 中的产品约束。
 4. `requirements/completed/` 与 `research/` 中的历史记录。
 5. `archive/` 中的旧方案。
+
+## 仓库目录
+
+仓库按端拆分：`desktop/` 为桌面工程，`shared/` 为两端共用的数据与素材，`ios/` 为 iOS 工程（尚未建立）。
+`requirements/completed/`、`research/`、`archive/` 等历史文档中的源码路径是 2026-09-22 拆分前的位置，
+对应关系见[工程规范](standards/engineering.md)的目录一节。
 
 ## 维护规则
 

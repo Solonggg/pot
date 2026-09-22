@@ -1,0 +1,73 @@
+/**
+ * 游戏内容详情五表读取器单测：sql.js 打开真实 shared/data/game.db，
+ * 断言 item_skill_effect / item_gem_detail / item_currency_detail / item_unique_detail / atlas_payload
+ * 行数阈值 + 一条抽样（tt_en 可解析出 lines 数组、Detonate Dead 四目录经 item_ref 反查）。
+ * 物品中心重设计后详情表并入 item 脊柱（item_id 关联），gem_id 经 item_ref(source='poe2db-gem') 还原。
+ * author: wangjie
+ */
+import { describe, it, expect, beforeAll } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import initSqlJs from 'sql.js'
+
+const RES = resolve(__dirname, '../../../resources')
+const SHARED_DATA = resolve(__dirname, '../../../../shared/data')
+
+type SqlValue = string | number | Uint8Array | null
+interface Db {
+  exec(sql: string): { columns: string[]; values: SqlValue[][] }[]
+  close(): void
+}
+
+let db: Db
+beforeAll(async () => {
+  const SQL = await initSqlJs({ wasmBinary: readFileSync(resolve(RES, 'sql-wasm.wasm')) })
+  db = new SQL.Database(readFileSync(resolve(SHARED_DATA, 'game.db')))
+})
+
+/** 单值查询 */
+function one(sql: string): SqlValue {
+  const r = db.exec(sql)
+  return r.length && r[0].values.length ? r[0].values[0][0] : null
+}
+
+describe('game.db 游戏内容详情五表', () => {
+  it('五表行数达阈值', () => {
+    expect(Number(one('SELECT COUNT(*) FROM item_skill_effect'))).toBeGreaterThanOrEqual(600)
+    expect(Number(one('SELECT COUNT(*) FROM item_gem_detail'))).toBeGreaterThanOrEqual(100)
+    expect(Number(one('SELECT COUNT(*) FROM item_currency_detail'))).toBeGreaterThanOrEqual(594)
+    expect(Number(one('SELECT COUNT(*) FROM item_unique_detail'))).toBeGreaterThanOrEqual(400)
+    expect(Number(one('SELECT COUNT(*) FROM atlas_payload'))).toBe(1)
+  })
+
+  it('item_skill_effect：Detonate Dead 关联 4 个目录（经 item_ref 反查 gem_id）', () => {
+    expect(
+      Number(
+        one(
+          "SELECT COUNT(*) FROM item_skill_effect s JOIN item_ref r ON r.item_id = s.item_id AND r.source = 'poe2db-gem' WHERE r.ext_key = 'Detonate_Dead'"
+        )
+      )
+    ).toBe(4)
+  })
+
+  it('item_currency_detail：抽一条 tt_en 可解析出 lines 数组', () => {
+    const tt = one('SELECT tt_en FROM item_currency_detail WHERE tt_en IS NOT NULL LIMIT 1')
+    const obj = JSON.parse(String(tt))
+    expect(Array.isArray(obj.lines)).toBe(true)
+    expect(obj.lines.length).toBeGreaterThan(0)
+  })
+
+  it('item_unique_detail：抽一条 tt_en 可解析出 lines 数组', () => {
+    const tt = one('SELECT tt_en FROM item_unique_detail LIMIT 1')
+    const obj = JSON.parse(String(tt))
+    expect(Array.isArray(obj.lines)).toBe(true)
+    expect(obj.lines.length).toBeGreaterThan(0)
+  })
+
+  it('atlas_payload：单行 key=data，json 可解析出 mechanics', () => {
+    const j = one("SELECT json FROM atlas_payload WHERE key = 'data'")
+    const obj = JSON.parse(String(j))
+    expect(Array.isArray(obj.mechanics)).toBe(true)
+    expect(obj.mechanics.length).toBe(8)
+  })
+})

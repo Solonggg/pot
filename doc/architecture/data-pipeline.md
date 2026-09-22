@@ -1,6 +1,6 @@
 # 数据与管线架构
 
-> 状态：现行。作者：wangjie。数据库事实基准：`resources/game.db`，`PRAGMA user_version = 4`。
+> 状态：现行。作者：wangjie。数据库事实基准：`shared/data/game.db`，`PRAGMA user_version = 4`。
 
 ## 设计目标
 
@@ -13,8 +13,8 @@
 
 ```mermaid
 flowchart LR
-  E["官方客户端 / trade2 / poe2db / poe2scout"] --> P["pipeline/ 构建管线"]
-  P --> DB["resources/game.db"]
+  E["官方客户端 / trade2 / poe2db / poe2scout"] --> P["desktop/pipeline/ 构建管线"]
+  P --> DB["shared/data/game.db"]
   DB --> M["main / sql.js"]
   M --> L["shared/gamedb/load.ts"]
   L --> G["GameData"]
@@ -29,18 +29,18 @@ flowchart LR
 
 允许保留的文件型数据：
 
-- `resources/terms.json`：翻译术语覆盖。
-- `resources/patches.json`：官方公告缓存。
-- `resources/dat-schema-slim.json`：游戏数据解析 schema。
-- `resources/fx-assets/**/manifest.json`：本地素材索引。
-- `pipeline/**/data/*.json`：构建输入或机制配置，不是 renderer 直接消费的运行时内容。
+- `desktop/resources/terms.json`：翻译术语覆盖。
+- `shared/data/patches.json`：官方公告缓存。
+- `desktop/resources/dat-schema-slim.json`：游戏数据解析 schema。
+- `shared/assets/**/manifest.json`：本地素材索引。
+- `desktop/pipeline/**/data/*.json`：构建输入或机制配置，不是 renderer 直接消费的运行时内容。
 - Electron `userData`：设置、收藏、历史、自定义策略和校准数据。
 
 新增例外必须说明为什么不属于游戏内容、谁负责更新以及生命周期；不能只因为写 JSON 更方便而绕过 schema。
 
 ## Schema v5 分区
 
-当前数据库共有 23 张业务表，详细字段和关系见[数据库设计](database/design.md)，精确 DDL 见 `pipeline/lib/schema.mjs`。以下行数是 2026-07-15 仓库库的实查快照，重跑管线后允许变化。
+当前数据库共有 23 张业务表，详细字段和关系见[数据库设计](database/design.md)，精确 DDL 见 `desktop/pipeline/lib/schema.mjs`。以下行数是 2026-07-15 仓库库的实查快照，重跑管线后允许变化。
 
 ### 物品域
 
@@ -65,10 +65,10 @@ flowchart LR
 | `modifier_family` | 497 | 可打造词缀家族 |
 | `modifier` | 7378 | 可打造词缀的 class、tier、ilvl 和权重展开 |
 | `modifier_tag` | 7960 | trade2 与 poe2db 两来源 tag（poe2db 侧=词缀页逐条 `fossil_no` 聚合） |
-| `modifier_exclusion` | 102 | 跨 family 互斥组（本地维护的机制知识，`pipeline/lib/data/craft-exclusions-local.json`） |
+| `modifier_exclusion` | 102 | 跨 family 互斥组（本地维护的机制知识，`desktop/pipeline/lib/data/craft-exclusions-local.json`） |
 | `modifier_weight` | 9383 | 变体基底权重（poe2db 属性变体页逐条 `DropChance`，保留单属/混合属粒度） |
 
-做装通货机制参数（崇高/混沌变体阈值、遗骨变体、预兆名）为 `src/shared/craft-solver/{catalog,omens}.ts`
+做装通货机制参数（崇高/混沌变体阈值、遗骨变体、预兆名）为 `desktop/src/shared/craft-solver/{catalog,omens}.ts`
 代码常量，不入库（v5：原 `currency_craft` 表删除）。
 
 ### 交易与查找域
@@ -90,13 +90,13 @@ feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency
 | `npm run pipeline:craft` | poe2db 做装词缀、tag、变体权重与物品效果 |
 | `npm run pipeline:atlas` | 异界机制、石板、圣物和推荐配置 |
 | `npm run pipeline:items` | 物品目录与详情 |
-| `node pipeline/build-fx-skills/index.mjs` | 宝石、特效、通货/暗金详情和本地 UI 素材 |
+| `node desktop/pipeline/build-fx-skills/index.mjs` | 宝石、特效、通货/暗金详情和本地 UI 素材 |
 
-抓取脚本应使用已有 HTTP 缓存与 Referer 规则，避免重复消耗外部站点。写库 schema 统一由 `pipeline/lib/schema.mjs` 定义。
+抓取脚本应使用已有 HTTP 缓存与 Referer 规则，避免重复消耗外部站点。写库 schema 统一由 `desktop/pipeline/lib/schema.mjs` 定义。
 
 ## 应用内同步
 
-`src/main/datasync/index.ts` 注册五个同步域：
+`desktop/src/main/datasync/index.ts` 注册五个同步域：
 
 - `leagues`
 - `modifier`
@@ -119,7 +119,7 @@ feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency
 
 ## 数据健康检查
 
-`npm run check:data` 由 `pipeline/check-data-consistency.mjs` 执行，至少覆盖：
+`npm run check:data` 由 `desktop/pipeline/check-data-consistency.mjs` 执行，至少覆盖：
 
 - 23 张预期表存在且非空，关键表行数或下限满足要求。
 - `modifier_stat` 的归属布尔列与历史总量对账。
@@ -133,8 +133,8 @@ feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency
 
 ## 变更流程
 
-1. 在 `pipeline/lib/schema.mjs` 和数据库设计文档中定义 schema 变化。
-2. 更新所有写入管线和 `src/shared/gamedb/load.ts` 读侧。
+1. 在 `desktop/pipeline/lib/schema.mjs` 和数据库设计文档中定义 schema 变化。
+2. 更新所有写入管线和 `desktop/src/shared/gamedb/load.ts` 读侧。
 3. 更新 `GameData` 类型、IPC 消费端和迁移/兼容逻辑。
 4. 更新 `check:data` 与读写测试。
 5. 运行 `npm run typecheck && npm test && npm run check:data`。
@@ -142,10 +142,10 @@ feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency
 
 ## 参考
 
-- `pipeline/lib/schema.mjs`
-- `pipeline/check-data-consistency.mjs`
-- `src/main/gamedata/`
-- `src/main/datasync/`
-- `src/shared/gamedb/load.ts`
-- `src/shared/gamedb/types.ts`
-- `resources/game.db`
+- `desktop/pipeline/lib/schema.mjs`
+- `desktop/pipeline/check-data-consistency.mjs`
+- `desktop/src/main/gamedata/`
+- `desktop/src/main/datasync/`
+- `desktop/src/shared/gamedb/load.ts`
+- `desktop/src/shared/gamedb/types.ts`
+- `shared/data/game.db`

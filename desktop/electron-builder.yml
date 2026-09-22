@@ -1,0 +1,48 @@
+appId: com.wangjie.pot
+productName: Pot
+# 给 Windows 主程序 Pot.exe 注入图标（resedit，无需 wine）
+afterPack: pipeline/apply-win-icon.cjs
+# 给 .dmg 文件本身补 Finder 图标（electron-builder 默认只设卷图标）
+afterAllArtifactBuild: pipeline/apply-dmg-icon.cjs
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - resources/**
+asarUnpack:
+  - resources/**
+# 两端共用的数据与素材（仓库根 shared/）放到安装包 Resources/shared/，由 main/lib/paths.ts sharedPath 读取
+extraResources:
+  - from: ../shared
+    to: shared
+    filter:
+      - data/**
+      - assets/**
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+  executableName: Pot
+  signAndEditExecutable: false
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  shortcutName: Pot
+mac:
+  icon: build/icon.icns
+  target:
+    - dmg
+  category: public.app-category.utilities
+  # asar.unpacked 与 Resources/shared 里全是数据文件（webp/db 等），由 bundle 外层签名的 resource seal 覆盖，
+  # 无需逐个 codesign（2588 个文件逐个签会耗时数小时）
+  signIgnore:
+    - "app\\.asar\\.unpacked/resources/"
+    - "Resources/shared/"
+  # 未配公证，禁用 Apple 时间戳服务器请求（国内访问 timestamp.apple.com 极慢，
+  # 单文件签名可拖到数分钟）；若日后要 notarize 需移除此项
+  timestamp: none
+electronDownload:
+  mirror: https://npmmirror.com/mirrors/electron/

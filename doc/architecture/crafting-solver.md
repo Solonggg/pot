@@ -9,7 +9,7 @@
 ## 模块边界
 
 ```text
-src/shared/craft-solver/
+desktop/src/shared/craft-solver/
 ├── types.ts / state.ts / pool.ts     领域输入、目标分析和词缀池
 ├── currencies.ts / catalog.ts        game.db 通货机制注入与派生目录
 ├── search.ts                          旧候选路线搜索公共入口
@@ -26,7 +26,7 @@ src/shared/craft-solver/
     └── explain.ts                     过程详解:期望到访 μ + 阶段聚合
 ```
 
-`src/shared/craft-solver/index.ts` 是公共 API 出口。新代码不要跨层读取内部实现，除非对应模块已经明确导出。
+`desktop/src/shared/craft-solver/index.ts` 是公共 API 出口。新代码不要跨层读取内部实现，除非对应模块已经明确导出。
 
 ## 产品执行链
 
@@ -97,6 +97,7 @@ interface CurrencyBehavior {
 ## 验证
 
 ```bash
+cd desktop
 npm run typecheck
 npm test -- test/shared/craft-solver
 ```
@@ -116,10 +117,10 @@ npm test -- test/shared/craft-solver
 
 ## 参考
 
-- `src/shared/craft-solver/index.ts`
-- `src/shared/craft-solver/mdp/`
-- `src/shared/craft-solver/mdp/behaviors/types.ts`
-- `src/shared/craft-solver/mdp/behaviors/registry.ts`
-- `src/renderer/src/workers/mdp.worker.ts`
-- `pipeline/build-craft/data/craft-currency/README.md`
-- `test/shared/craft-solver/`
+- `desktop/src/shared/craft-solver/index.ts`
+- `desktop/src/shared/craft-solver/mdp/`
+- `desktop/src/shared/craft-solver/mdp/behaviors/types.ts`
+- `desktop/src/shared/craft-solver/mdp/behaviors/registry.ts`
+- `desktop/src/renderer/src/workers/mdp.worker.ts`
+- `desktop/pipeline/build-craft/data/craft-currency/README.md`
+- `desktop/test/shared/craft-solver/`

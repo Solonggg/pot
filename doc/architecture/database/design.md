@@ -2,20 +2,20 @@
 
 > 状态：现行。作者：wangjie。Schema 版本：v5，23 张业务表。
 >
-> v5 变更（2026-07-15）：做装通货机制参数代码化（`currency_craft` 删除，参数为 `src/shared/craft-solver/{catalog,omens}.ts` 常量）；
+> v5 变更（2026-07-15）：做装通货机制参数代码化（`currency_craft` 删除，参数为 `desktop/src/shared/craft-solver/{catalog,omens}.ts` 常量）；
 > 通货游戏内表述由 `item_currency_detail.tt` JSON 的 mod 行派生（`currency_effect` 删除）；
 > trade2 通货并入 item 脊柱 `market_*` 镜像列 + `item_term` 译名词典（`currency`、`currency_alias` 删除）；
 > `filter`/`filter_option` 更名 `market_filter`/`market_filter_option`。
 
 ## 设计目标
 
-`resources/game.db` 以规范物品 `item` 为身份脊柱，同时保留交易、做装和显示查找表各自的领域粒度。目标不是减少表数，而是消除详情数据依赖 `name_en` 猜测连接的问题，并保证各数据管线可以独立更新自己的数据域。
+`shared/data/game.db` 以规范物品 `item` 为身份脊柱，同时保留交易、做装和显示查找表各自的领域粒度。目标不是减少表数，而是消除详情数据依赖 `name_en` 猜测连接的问题，并保证各数据管线可以独立更新自己的数据域。
 
 ## 关键原则
 
 - **物品身份统一**：跨来源物品通过稳定 `item.id` 和 `item_ref` 连接。
 - **领域粒度不强并**：交易查找、做装词缀和基底权重保留自己的主键与行结构。
-- **跨管线可收敛**：`item.id` 由 `pipeline/lib/item-id.mjs` 根据 `kind + name_en` 确定性派生，各 writer 可以独立 UPSERT 同一物品。
+- **跨管线可收敛**：`item.id` 由 `desktop/pipeline/lib/item-id.mjs` 根据 `kind + name_en` 确定性派生，各 writer 可以独立 UPSERT 同一物品。
 - **详情保留来源维度**：poe2db 的 `slug`、`cls`、`grp`、图标和 tooltip 快照保留在详情子表，避免视图分组信息丢失。
 - **游戏内容入库**：三语名称、tooltip、词缀、通货效果和异界策略进入 SQLite，不以散装 JSON 替代关系模型。
 
@@ -35,7 +35,7 @@ flowchart LR
   T["trade_item / market_filter"] -. item_ref 桥接 .-> I
 ```
 
-建表 SQL 的唯一事实源是 `pipeline/lib/schema.mjs`；上图只表达主要关系，不替代 DDL。
+建表 SQL 的唯一事实源是 `desktop/pipeline/lib/schema.mjs`；上图只表达主要关系，不替代 DDL。
 
 ## 表分区
 
@@ -64,11 +64,11 @@ flowchart LR
 | `modifier_family` | 可打造词缀家族 |
 | `modifier` | 可打造子集的 class、pool、前后缀、tier、ilvl 和 weight |
 | `modifier_tag` | trade2 与 poe2db 两来源 tag，同表用 `source` 隔离；poe2db 侧由词缀页逐条 `fossil_no` 聚合（stat 键行级精确、family 键并集兜底） |
-| `modifier_exclusion` | 跨 family 互斥组——本地维护的游戏机制知识（`pipeline/lib/data/craft-exclusions-local.json`），poe2db `ModFamilyList` 表达不了 |
+| `modifier_exclusion` | 跨 family 互斥组——本地维护的游戏机制知识（`desktop/pipeline/lib/data/craft-exclusions-local.json`），poe2db `ModFamilyList` 表达不了 |
 | `modifier_weight` | 变体基底权重（poe2db 属性变体页逐条 `DropChance`），不把 `base` 强制解释成具体物品 |
 
 做装通货机制参数（崇高/混沌变体缩池阈值、遗骨变体、定向预兆名）不入库：行为规则本就手写在
-`src/shared/craft-solver/mdp/behaviors/`，配套变体参数是代码常量（`catalog.ts` / `omens.ts`，注释标注
+`desktop/src/shared/craft-solver/mdp/behaviors/`，配套变体参数是代码常量（`catalog.ts` / `omens.ts`，注释标注
 poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，拆两处只会产生漂移窗口（原 `currency_craft` 表删除）。
 
 `modifier.stat_hash` 逻辑连接 `modifier_stat.hash`。后者不是单列唯一键，因此这里不声明错误的一对一外键。
@@ -92,18 +92,18 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 
 | 数据域 | 主要 writer | 更新规则 |
 |---|---|---|
-| 词库与交易查找 | `pipeline/build-modifier/` | 重建自己拥有的 stat、trade 和 filter 表；item 的 `market_*` 列按「清列→回灌」对账；只更新 `modifier_tag.source='trade2'` |
-| 做装 | `pipeline/build-craft/` | 更新 modifier、family、weight、exclusion 和物品效果；只更新 `modifier_tag.source='poe2db'` |
-| 物品 | `pipeline/build-items/` | UPSERT 物品脊柱与基础详情 |
-| 宝石与详情 | `pipeline/build-fx-skills/` | UPSERT 宝石、特效、通货和暗金详情 |
-| 异界 | `pipeline/build-atlas-strategies/` | 更新 `atlas_payload` |
+| 词库与交易查找 | `desktop/pipeline/build-modifier/` | 重建自己拥有的 stat、trade 和 filter 表；item 的 `market_*` 列按「清列→回灌」对账；只更新 `modifier_tag.source='trade2'` |
+| 做装 | `desktop/pipeline/build-craft/` | 更新 modifier、family、weight、exclusion 和物品效果；只更新 `modifier_tag.source='poe2db'` |
+| 物品 | `desktop/pipeline/build-items/` | UPSERT 物品脊柱与基础详情 |
+| 宝石与详情 | `desktop/pipeline/build-fx-skills/` | UPSERT 宝石、特效、通货和暗金详情 |
+| 异界 | `desktop/pipeline/build-atlas-strategies/` | 更新 `atlas_payload` |
 
 跨 writer 的 `item_class`、`item`、`item_ref` 和 `modifier_tag` 不能由单域同步整表删除。
 
 ## 读取边界
 
-- `src/main/gamedata/` 打开数据库并管理缓存。
-- `src/shared/gamedb/load.ts` 把表数据组装为 `GameData`，保持无 I/O 的纯读取逻辑。
+- `desktop/src/main/gamedata/` 打开数据库并管理缓存。
+- `desktop/src/shared/gamedb/load.ts` 把表数据组装为 `GameData`，保持无 I/O 的纯读取逻辑。
 - renderer 启动时通过 IPC 获取 `GameData`，不直接执行 SQL。
 - 详情类 IPC 读取同一个数据库，并在 datasync 换库后统一失效缓存。
 
@@ -111,10 +111,10 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 
 任何 schema 变更必须同时完成：
 
-1. 修改 `pipeline/lib/schema.mjs` 和相关 writer。
-2. 更新 `src/shared/gamedb/load.ts`、类型和详情读取器。
+1. 修改 `desktop/pipeline/lib/schema.mjs` 和相关 writer。
+2. 更新 `desktop/src/shared/gamedb/load.ts`、类型和详情读取器。
 3. 更新 datasync 域的 DROP/重建所有权，避免误删跨域表。
-4. 更新 `pipeline/check-data-consistency.mjs` 的表清单、值域、阈值和关系检查。
+4. 更新 `desktop/pipeline/check-data-consistency.mjs` 的表清单、值域、阈值和关系检查。
 5. 更新数据库测试与本文的关系图、表分区。
 6. 运行 `npm run typecheck && npm test && npm run check:data`。
 
@@ -135,9 +135,9 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 
 ## 参考
 
-- `pipeline/lib/schema.mjs`
-- `pipeline/lib/item-id.mjs`
-- `pipeline/check-data-consistency.mjs`
-- `src/shared/gamedb/load.ts`
-- `src/shared/gamedb/types.ts`
-- `resources/game.db`
+- `desktop/pipeline/lib/schema.mjs`
+- `desktop/pipeline/lib/item-id.mjs`
+- `desktop/pipeline/check-data-consistency.mjs`
+- `desktop/src/shared/gamedb/load.ts`
+- `desktop/src/shared/gamedb/types.ts`
+- `shared/data/game.db`

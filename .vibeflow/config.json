@@ -1,7 +1,7 @@
 {
   "test": {
-    "unit": "npm run typecheck && npm test",
-    "e2e": "POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron ."
+    "unit": "cd desktop && npm run typecheck && npm test",
+    "e2e": "cd desktop && POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron ."
   },
   "sync": "git"
 }

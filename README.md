@@ -4,6 +4,13 @@ Pot 是面向 Path of Exile 2 玩家的桌面工具箱，集成市场搜索、�
 
 技术栈：Electron、React、TypeScript、SQLite。Windows 优先，macOS 用于开发和打包验证。
 
+## 目录
+
+- `desktop/`：桌面工程（源码、测试、数据管线、打包配置），开发命令都在这里执行
+- `shared/`：两端共用的数据与素材，`data/` 放 `game.db`、`patches.json`，`assets/` 放图标与 UI 素材
+- `ios/`：iOS 工程（尚未建立）
+- `doc/`：文档中心
+
 ## 文档
 
 [文档中心](doc/README.md)是唯一入口：
@@ -20,6 +27,7 @@ Pot 是面向 Path of Exile 2 玩家的桌面工具箱，集成市场搜索、�
 ## 开发命令
 
 ```bash
+cd desktop
 npm run dev            # Electron 开发
 npm run typecheck      # node + web TypeScript 检查
 npm test               # Vitest 全量测试
@@ -30,6 +38,7 @@ npm run build          # 生产构建
 数据管线：
 
 ```bash
+cd desktop
 npm run pipeline:modifier
 npm run pipeline:craft
 npm run pipeline:atlas
@@ -39,10 +48,10 @@ node pipeline/build-fx-skills/index.mjs
 
 ## 关键入口
 
-- 主进程：`src/main/index.ts`
-- IPC 契约：`src/shared/ipc.ts`
-- renderer：`src/renderer/src/App.tsx`
-- 游戏数据读取：`src/shared/gamedb/load.ts`
-- 数据库 schema：`pipeline/lib/schema.mjs`
-- 做装求解器：`src/shared/craft-solver/`
-- UI tokens：`src/renderer/src/styles/tokens.css`
+- 主进程：`desktop/src/main/index.ts`
+- IPC 契约：`desktop/src/shared/ipc.ts`
+- renderer：`desktop/src/renderer/src/App.tsx`
+- 游戏数据读取：`desktop/src/shared/gamedb/load.ts`
+- 数据库 schema：`desktop/pipeline/lib/schema.mjs`
+- 做装求解器：`desktop/src/shared/craft-solver/`
+- UI tokens：`desktop/src/renderer/src/styles/tokens.css`

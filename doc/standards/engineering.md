@@ -5,20 +5,26 @@
 ## 目录与进程边界
 
 ```text
-src/
-├── main/        Electron 主进程：窗口、网络、文件、数据库和持久化
-├── preload/     contextBridge 白名单
-├── renderer/    React 视图、状态、组件和样式
-└── shared/      跨进程类型与纯函数，不依赖 Electron 或 React
-pipeline/        构建期与同步数据管线
-resources/       game.db、白名单 JSON、图像与 sidecar
-test/            对应 main、preload、renderer、shared 和 pipeline
-doc/             规范、架构、产品、需求、调研与历史归档
+shared/              两端共用的数据与素材
+├── data/            game.db、patches.json
+└── assets/          物品/暗金/技能图标、悬浮图、UI 素材、品牌原图
+desktop/             桌面工程（命令在此目录下执行）
+├── src/
+│   ├── main/        Electron 主进程：窗口、网络、文件、数据库和持久化
+│   ├── preload/     contextBridge 白名单
+│   ├── renderer/    React 视图、状态、组件和样式
+│   └── shared/      跨进程类型与纯函数，不依赖 Electron 或 React
+├── pipeline/        构建期与同步数据管线，产物写入 shared/
+├── resources/       桌面专用：白名单 JSON、sql-wasm 与 sidecar
+└── test/            对应 main、preload、renderer、shared 和 pipeline
+doc/                 规范、架构、产品、需求、调研与历史归档
 ```
+
+主进程读取 `shared/` 统一经 `desktop/src/main/lib/paths.ts` 的 `sharedPath()`：开发时指向仓库根 `shared/`，打包后指向安装包 `Resources/shared/`（`electron-builder.yml` 的 `extraResources`）。
 
 硬性边界：
 
-- IPC 通道和 renderer 可见 API 的唯一类型来源是 `src/shared/ipc.ts`。
+- IPC 通道和 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/ipc.ts`。
 - preload 只做 `contextBridge` 映射，不承载领域逻辑。
 - renderer 不直接使用 Node、文件系统或数据库驱动。
 - shared 保持纯函数和共享类型，不引入 Electron、React 或运行时 I/O。
@@ -28,10 +34,10 @@ doc/             规范、架构、产品、需求、调研与历史归档
 
 ## 数据边界
 
-- 游戏内容数据写入 `resources/game.db`，管线用 `node:sqlite` 写，main 使用 sql.js 读取。
-- 新增内容表必须同步更新 `pipeline/check-data-consistency.mjs`。
+- 游戏内容数据写入 `shared/data/game.db`，管线用 `node:sqlite` 写，main 使用 sql.js 读取。
+- 新增内容表必须同步更新 `desktop/pipeline/check-data-consistency.mjs`。
 - JSON 只用于明确白名单中的配置、公告、素材清单和用户数据；不得为绕开 schema 临时增加内容 JSON。
-- `GameData` 的组装入口是 `src/shared/gamedb/load.ts`，类型入口是 `src/shared/gamedb/types.ts`。
+- `GameData` 的组装入口是 `desktop/src/shared/gamedb/load.ts`，类型入口是 `desktop/src/shared/gamedb/types.ts`。
 
 数据库和管线细则见 `doc/architecture/data-pipeline.md` 与 `doc/architecture/database/design.md`。
 
@@ -44,7 +50,7 @@ doc/             规范、架构、产品、需求、调研与历史归档
 
 ## 游戏补丁不变式
 
-`resources/bin/pot-bundle.exe` 负责 Bundles2 读写。汉化与特效应用必须保持：
+`desktop/resources/bin/pot-bundle.exe` 负责 Bundles2 读写。汉化与特效应用必须保持：
 
 1. 应用前恢复到已保存的基线 index。
 2. l10n 与 fx 分别生成计划，合并为一个 `PatchPlan` 后一次写回。
@@ -63,6 +69,7 @@ doc/             规范、架构、产品、需求、调研与历史归档
 ## 验证命令
 
 ```bash
+cd desktop
 npm run typecheck      # node 与 web 两套 TypeScript 工程
 npm test               # Vitest 全量测试
 npm run check:data     # game.db schema、行数、外键、覆盖率与 JSON 内容检查
@@ -72,6 +79,7 @@ npm run build          # electron-vite 生产构建
 视觉改动在完成 build 后使用：
 
 ```bash
+cd desktop
 POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 ```
 
@@ -87,10 +95,10 @@ POT_SHOT=/tmp/pot.png POT_SHOT_VIEW=<view> npx electron .
 
 ## 参考
 
-- `src/shared/ipc.ts`
-- `src/preload/index.ts`
-- `src/main/index.ts`
-- `src/shared/gamedb/load.ts`
-- `pipeline/check-data-consistency.mjs`
+- `desktop/src/shared/ipc.ts`
+- `desktop/src/preload/index.ts`
+- `desktop/src/main/index.ts`
+- `desktop/src/shared/gamedb/load.ts`
+- `desktop/pipeline/check-data-consistency.mjs`
 - `doc/architecture/README.md`
 - `doc/standards/ui-design.md`

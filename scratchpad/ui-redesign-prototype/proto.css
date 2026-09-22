@@ -1,8 +1,8 @@
 /* Pot 全局样式重设计原型：布局与栅格。颜色、字体沿用 src/renderer/src/styles/tokens.css */
 @import url('../../node_modules/@fontsource-variable/noto-serif-sc/wght.css');
-@font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../src/renderer/src/assets/fonts/cinzel-latin.woff2') format('woff2'); }
-@font-face { font-family: 'Fontin'; font-weight: 400; src: url('../../src/renderer/src/assets/fonts/Fontin-Regular-Hinted.ttf'); }
-@font-face { font-family: 'Fontin'; font-weight: 700; src: url('../../src/renderer/src/assets/fonts/Fontin-Bold-Hinted.ttf'); }
+@font-face { font-family: 'Cinzel'; font-weight: 400 900; src: url('../../desktop/src/renderer/src/assets/fonts/cinzel-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Fontin'; font-weight: 400; src: url('../../desktop/src/renderer/src/assets/fonts/Fontin-Regular-Hinted.ttf'); }
+@font-face { font-family: 'Fontin'; font-weight: 700; src: url('../../desktop/src/renderer/src/assets/fonts/Fontin-Bold-Hinted.ttf'); }
 
 :root {
   /* 沿用的颜色 */

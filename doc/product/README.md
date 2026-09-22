@@ -12,12 +12,12 @@ Pot 是面向 Path of Exile 2 玩家的桌面工具箱，使用 Electron、React
 | 数据库 | 词缀库、技能、物品、官方补丁 |
 | 全局 | 简中/繁中/英文、联盟选择、设置、正则速取浮层 |
 
-导航与功能入口的当前事实源是 `src/renderer/src/App.tsx` 中的 `NAV_GROUPS` 和 `ViewKey`。
+导航与功能入口的当前事实源是 `desktop/src/renderer/src/App.tsx` 中的 `NAV_GROUPS` 和 `ViewKey`。
 
 ## 产品边界
 
-- 桌面端优先，主窗口最低尺寸由 `src/main/index.ts` 定义为 1120×720。
-- 游戏内容数据随应用分发并集中存入 `resources/game.db`；用户设置和收藏等写入 Electron `userData`。
+- 桌面端优先，主窗口最低尺寸由 `desktop/src/main/index.ts` 定义为 1120×720。
+- 游戏内容数据随应用分发并集中存入 `shared/data/game.db`；用户设置和收藏等写入 Electron `userData`。
 - 外部交易功能经 main 进程访问，renderer 不直接持有 Node 能力或网络实现。
 - 游戏内补丁遵守“先恢复基线、合并计划、一次写回”的安全边界，具体见工程规范。
 
@@ -27,7 +27,7 @@ Pot 是面向 Path of Exile 2 玩家的桌面工具箱，使用 Electron、React
 
 ## 参考
 
-- `src/renderer/src/App.tsx`
-- `src/shared/ipc.ts`
-- `src/main/index.ts`
+- `desktop/src/renderer/src/App.tsx`
+- `desktop/src/shared/ipc.ts`
+- `desktop/src/main/index.ts`
 - `doc/standards/engineering.md`

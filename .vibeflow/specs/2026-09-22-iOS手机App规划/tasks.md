@@ -18,13 +18,13 @@
 - next: 无
 
 ## T3 目录搬迁（MV）：另开「目录拆分」spec 执行，本任务只记结果
-- status: doing
+- status: done
 - depends: T2
-- evidence:
-- next: 等用户确认整份规划后，开 `/vibe-flow:new-spec 目录拆分`，按 design.md 第 7 节搬迁并过「搬迁验收」四条，把该 spec 的证据路径回填到这里
+- evidence: .vibeflow/specs/2026-09-22-目录拆分/evidence/T6-unit.log（搬迁验收四条在本机全过；Windows 打包回归见该 spec 的 T7）
+- next: 无
 
 ## T4 技术验证（M0）：模拟器里读随包库、请求物价
-- status: todo
+- status: doing
 - depends: T3
 - evidence:
 - next: 经用户同意安装 iOS 模拟器运行时（`xcodebuild -downloadPlatform iOS`，数 GB）和 XcodeGen（`brew install xcodegen`），再在 scratchpad/ios-spike/ 建最小 SwiftUI 工程，按 design.md 测试策略 4.1、4.2 各留日志和截图
