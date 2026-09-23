@@ -10,17 +10,17 @@ import Testing
 extension CraftHeavySuites {
 @MainActor
 struct CraftBatchTests {
-    private static let setup: (CraftEngine, CraftItem, Set<String>) = {
+    private static let setup: (CraftEngine, CraftItem, [String: Int]) = {
         let api = GameDataApi(db: try! GameDB())
         let eng = CraftEngine(pools: try! CraftPools.load(api, classCode: "Warstaff", category: nil))
         var rng = CraftRandom(seed: 5)
         var item = CraftItem(classCode: "Warstaff", itemLevel: 82)
         item = eng.apply(.alchemy(side: nil), item, &rng).item
         let has = Set(item.affixes.flatMap(\.mod.families))
-        // 目标：物品上还没有的、权重最大的两条 T1 词缀族
+        // 目标：物品上还没有的、权重最大的两条 T1 词缀族，任意 T 阶都算
         let goal = eng.pools.normal.filter { $0.tier == 1 && $0.ilvl <= 82 && has.isDisjoint(with: $0.families) }
-            .sorted { $0.weight > $1.weight }.prefix(2).map(\.family)
-        return (eng, item, Set(goal))
+            .sorted { $0.weight > $1.weight }.prefix(2).map { ($0.family, Int.max) }
+        return (eng, item, Dictionary(uniqueKeysWithValues: goal))
     }()
 
     private let chaos = CraftAction.chaos(grade: 0, removal: nil)
@@ -36,9 +36,14 @@ struct CraftBatchTests {
 
     @Test func goalAlreadyMet() throws {
         let (eng, item, _) = Self.setup
-        let has = Set(item.affixes.prefix(1).flatMap(\.mod.families))
-        let runs = try #require(eng.batch(chaos, from: item, goal: has, maxSteps: 50, runs: 5, seed: 1))
+        let first = try #require(item.affixes.first)
+        let runs = try #require(eng.batch(chaos, from: item, goal: [first.mod.family: first.mod.tier], maxSteps: 50, runs: 5, seed: 1))
         #expect(runs.allSatisfy { $0.ok && $0.steps == 0 })
+        // T 阶要求比已有的更高时不算达成
+        if first.mod.tier > 1 {
+            let stricter = try #require(eng.batch(chaos, from: item, goal: [first.mod.family: first.mod.tier - 1], maxSteps: 0, runs: 3, seed: 1))
+            #expect(stricter.allSatisfy { !$0.ok })
+        }
     }
 
     @Test func stopsWhenActionBlocked() throws {
@@ -64,7 +69,7 @@ struct CraftBatchTests {
 
         // 6 条 T1：前后缀各取权重最大的 3 个族
         let t1 = eng.pools.normal.filter { $0.tier == 1 && $0.ilvl <= 82 }.sorted { $0.weight > $1.weight }
-        let six = Set(AffixSide.allCases.flatMap { s in t1.filter { $0.side == s }.prefix(3).map(\.family) })
+        let six = Dictionary(uniqueKeysWithValues: AffixSide.allCases.flatMap { s in t1.filter { $0.side == s }.prefix(3).map { ($0.family, 1) } })
         #expect(six.count == 6)
         let mem0 = residentBytes()
         let flag = CancelFlag()

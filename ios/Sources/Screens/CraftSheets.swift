@@ -220,14 +220,24 @@ struct CraftBaseSheet: View {
 
 // MARK: - 批量模拟
 
+/// 批量目标：词缀族出现且 T 阶不低于 tier（如 2 表示 T1、T2 都算）
+struct BatchTarget: Hashable, Identifiable {
+    let family: String
+    let tier: Int
+    var id: String { family }
+}
+
 struct CraftBatchSheet: View {
     @Environment(AppStore.self) private var store
     let model: CraftModel
     var autoRun = false
     @State private var kind: CraftKind = .chaos
-    /// 目标词缀族
-    @State private var targets: [String] = []
-    @State private var query = ""
+    /// 目标：词缀族 + 可接受的最差 T 阶
+    @State private var targets: [BatchTarget] = []
+    /// 词缀列表显示哪一侧
+    @State private var side: AffixSide = .prefix
+    /// 展开选 T 阶的词缀族
+    @State private var expanded: String?
     @State private var maxSteps = 500
     @State private var runs = 1000
     @State private var result: [CraftBatchRun]?
@@ -246,17 +256,14 @@ struct CraftBatchSheet: View {
             section(store.t("ios.craft.batchUntil")) {
                 if !targets.isEmpty {
                     FlowLayout(spacing: 6) {
-                        ForEach(targets, id: \.self) { f in
-                            Chip(title: families[f].map(label) ?? f, selected: true) { targets.removeAll { $0 == f } }
+                        ForEach(targets) { t in
+                            Chip(title: store.t("ios.craft.batchTarget", ["mod": tiers(t.family).first.map(label) ?? t.family, "n": "\(t.tier)"]),
+                                 selected: true) { targets.removeAll { $0 == t } }
                         }
                     }
                 }
-                searchField
-                FlowLayout(spacing: 6) {
-                    ForEach(matches, id: \.family) { m in
-                        Chip(title: label(m), selected: false) { if targets.count < 3 { targets.append(m.family) } }
-                    }
-                }
+                PotSegment(options: [(AffixSide.prefix, store.t("ios.craft.prefix")), (.suffix, store.t("ios.craft.suffix"))], selection: $side)
+                familyList
             }
             SheetRow(title: store.t("ios.craft.batchMaxSteps")) {
                 PotSegment(options: [200, 500, 2000].map { ($0, store.t("ios.craft.batchStepsN", ["n": "\($0)"])) }, selection: $maxSteps)
@@ -278,7 +285,13 @@ struct CraftBatchSheet: View {
         }
         .onAppear {
             #if DEBUG
-            if autoRun { targets = Array(matches.prefix(2).map(\.family)); runs = 200; maxSteps = 200; start() }
+            if autoRun {
+                targets = choices.prefix(2).map { BatchTarget(family: $0, tier: tiers($0).first?.tier ?? 1) }
+                expanded = choices.first
+                runs = 200
+                maxSteps = 200
+                start()
+            }
             #endif
         }
         .onDisappear { task?.cancel() }
@@ -286,40 +299,61 @@ struct CraftBatchSheet: View {
 
     private var action: CraftAction? { model.config(kind).action(kind) }
 
-    /// 每个词缀族取物品等级内最高一阶作代表（物品上已有的族不列）
-    private var families: [String: SimMod] {
-        guard let pools = model.pools else { return [:] }
-        var out: [String: SimMod] = [:]
-        for m in pools.normal where m.ilvl <= model.item.itemLevel && m.weight > 0 {
-            if let old = out[m.family], old.tier <= m.tier { continue }
-            out[m.family] = m
-        }
-        return out
-    }
-
-    /// 搜索结果：未选、物品上没有的族，按权重排，最多 8 个
-    private var matches: [SimMod] {
+    /// 该侧可选的词缀族：物品等级内能出、物品上没有、还没选中的，按权重从高到低
+    private var choices: [String] {
+        guard let pools = model.pools else { return [] }
         let has = Set(model.item.affixes.flatMap(\.mod.families))
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        return families.values
-            .filter { !targets.contains($0.family) && has.isDisjoint(with: $0.families) }
-            .filter { q.isEmpty || label($0).lowercased().contains(q) || $0.textEn.lowercased().contains(q) }
-            .sorted { $0.weight != $1.weight ? $0.weight > $1.weight : $0.id < $1.id }
-            .prefix(8).map { $0 }
+        let picked = Set(targets.map(\.family))
+        var weight: [String: Int] = [:]
+        for m in pools.normal where m.side == side && m.ilvl <= model.item.itemLevel && m.weight > 0
+            && has.isDisjoint(with: m.families) && !picked.contains(m.family) {
+            weight[m.family, default: 0] += m.weight
+        }
+        return weight.keys.sorted { weight[$0]! != weight[$1]! ? weight[$0]! > weight[$1]! : $0 < $1 }
     }
 
-    private func label(_ m: SimMod) -> String { CraftText.mod(m, store.lang).components(separatedBy: "\n")[0] }
+    /// 某词缀族在物品等级内能出的各阶，T1 在前
+    private func tiers(_ family: String) -> [SimMod] {
+        (model.pools?.normal ?? []).filter { $0.family == family && $0.ilvl <= model.item.itemLevel && $0.weight > 0 }
+            .sorted { $0.tier < $1.tier }
+    }
 
-    private var searchField: some View {
-        HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Palette.muted)
-            TextField("", text: $query, prompt: Text(store.t("ios.craft.batchSearch")).foregroundStyle(Palette.muted))
-                .font(.system(size: 14)).foregroundStyle(Palette.fg).tint(Palette.gold)
-                .autocorrectionDisabled().textInputAutocapitalization(.never)
+    private func label(_ m: SimMod) -> String { CraftText.mod(m, store.lang).replacingOccurrences(of: "\n", with: " / ") }
+
+    /// 词缀列表：点一条展开它的各个 T 阶，再点 T 阶加为目标
+    private var familyList: some View {
+        VStack(spacing: 0) {
+            ForEach(choices, id: \.self) { family in
+                let list = tiers(family)
+                VStack(alignment: .leading, spacing: 8) {
+                    Button { withAnimation(.easeOut(duration: 0.15)) { expanded = expanded == family ? nil : family } } label: {
+                        HStack(spacing: 8) {
+                            Text(list.first.map(label) ?? family).font(.system(size: 13)).foregroundStyle(Palette.fg2)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: expanded == family ? "chevron.up" : "chevron.down").font(.system(size: 11)).foregroundStyle(Palette.muted)
+                        }
+                        .frame(minHeight: 36)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if expanded == family {
+                        Text(store.t("ios.craft.batchPickTier")).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                        FlowLayout(spacing: 6) {
+                            ForEach(list, id: \.id) { m in
+                                Chip(title: store.t("ios.craft.batchTierChip", ["n": "\(m.tier)", "lv": "\(m.ilvl)"]), selected: false) {
+                                    targets.append(BatchTarget(family: family, tier: m.tier))
+                                    expanded = nil
+                                }
+                            }
+                        }
+                        .padding(.bottom, 8)
+                        .opacity(targets.count < 6 ? 1 : 0.4)
+                        .disabled(targets.count >= 6)
+                    }
+                }
+                Hairline()
+            }
         }
-        .padding(.horizontal, 10)
-        .frame(height: 32)
-        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
     }
 
     private func section<V: View>(_ title: String, @ViewBuilder _ content: () -> V) -> some View {
@@ -332,7 +366,8 @@ struct CraftBatchSheet: View {
     /// 后台跑，关掉弹层或点取消即停
     private func start() {
         guard let engine = model.engine, let action else { return }
-        let item = model.item, goal = Set(targets), maxSteps = maxSteps, runs = runs
+        let item = model.item, maxSteps = maxSteps, runs = runs
+        let goal = Dictionary(targets.map { ($0.family, $0.tier) }, uniquingKeysWith: min)
         result = nil
         task = Task {
             let out = await Task.detached(priority: .userInitiated) {

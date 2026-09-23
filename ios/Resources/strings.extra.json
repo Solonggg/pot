@@ -505,14 +505,9 @@
   "en": "Current setup: {name} (change it in the currency tray)"
  },
  "ios.craft.batchUntil": {
-  "cn": "直到以下词缀全部出现（最多 3 条）",
-  "tw": "直到以下詞綴全部出現（最多 3 條）",
-  "en": "Until all of these appear (up to 3)"
- },
- "ios.craft.batchSearch": {
-  "cn": "搜索词缀…",
-  "tw": "搜尋詞綴…",
-  "en": "Search modifiers…"
+  "cn": "直到以下词缀全部出现（最多 6 条）",
+  "tw": "直到以下詞綴全部出現（最多 6 條）",
+  "en": "Until all of these appear (up to 6)"
  },
  "ios.craft.batchMaxSteps": {
   "cn": "每轮最多",
@@ -758,5 +753,20 @@
   "cn": "－ {side}",
   "tw": "－ {side}",
   "en": "− {side}"
+ },
+ "ios.craft.batchTarget": {
+  "cn": "{mod} · T{n} 及以上",
+  "tw": "{mod} · T{n} 及以上",
+  "en": "{mod} · T{n} or better"
+ },
+ "ios.craft.batchPickTier": {
+  "cn": "选择要求的最低 T 阶",
+  "tw": "選擇要求的最低 T 階",
+  "en": "Pick the lowest acceptable tier"
+ },
+ "ios.craft.batchTierChip": {
+  "cn": "T{n} · {lv} 级",
+  "tw": "T{n} · {lv} 級",
+  "en": "T{n} · lv {lv}"
  }
 }
