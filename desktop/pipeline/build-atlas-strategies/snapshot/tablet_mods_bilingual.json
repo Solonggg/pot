@@ -378,7 +378,7 @@
    "id": "TowerAbyssRareMonsterIncrease",
    "name": "of Champions",
    "ilvl": 1,
-   "stat": "(1-2) additional Rare Monsters are spawned from Abysses in Map",
+   "stat": "(2-3) additional Rare Monsters are spawned from Abysses in Map",
    "trade_id": "explicit.stat_243380454",
    "tw": "深淵生成#隻額外稀有怪物"
   },
@@ -720,9 +720,9 @@
    "id": "TowerBreachAdditionalRares",
    "name": "of the Invasion",
    "ilvl": 1,
-   "stat": "Unstable Breaches in Map spawn (1-3) additional Rare Monsters when Stabilised",
+   "stat": "Unstable Breaches in Map spawn (1-2) additional Rare Monsters when Stabilised",
    "trade_id": null,
-   "tw": null
+   "tw": "地圖內的不穩定裂痕會在穩定後生成(1-2)名額外稀有怪物"
   },
   {
    "gen": "suffix",
@@ -1052,7 +1052,7 @@
    "id": "TowerDeliriumAdditionalShardsChance",
    "name": "of Shattering",
    "ilvl": 1,
-   "stat": "Delirium Fog in Map spawns (12-26)% increased MirrorShards",
+   "stat": "Delirium Fog in Map spawns (12-26)% increased Mirror Shards",
    "trade_id": "explicit.stat_900933517",
    "tw": "地圖中的譫妄迷霧增加#%裂鏡碎片的生成量"
   },
@@ -1350,33 +1350,13 @@
   },
   {
    "gen": "suffix",
-   "group": "ExpeditionArtifactIncrease",
-   "id": "TowerExpeditionArtifactIncrease",
-   "name": "of Verisium",
-   "ilvl": 1,
-   "stat": "(15-30)% increased quantity of Expedition Artifacts dropped by Monsters in Map",
-   "trade_id": "explicit.stat_4219583418",
-   "tw": "增加#%怪物掉落文物的數量"
-  },
-  {
-   "gen": "suffix",
    "group": "ExpeditionRunicMonsters",
    "id": "TowerExpeditionRunicMonsters",
    "name": "of Runes",
    "ilvl": 1,
-   "stat": "Map contains (15-30)% increased number of Runic Monster Markers",
+   "stat": "Map contains (15-25)% increased number of Runic Monster Markers",
    "trade_id": "explicit.stat_1640965354",
    "tw": "區域增加#%符文怪物印記的數量"
-  },
-  {
-   "gen": "suffix",
-   "group": "ExpeditionExplosionPlacement",
-   "id": "TowerExpeditionExplosionPlacement",
-   "name": "of the Detonator",
-   "ilvl": 1,
-   "stat": "(15-30)% increased Expedition Explosive Placement Range in Map",
-   "trade_id": "explicit.stat_1539368271",
-   "tw": "#%增加包含的探險放置距離"
   },
   {
    "gen": "suffix",
@@ -1404,19 +1384,9 @@
    "id": "TowerExpeditionLogbookIncrease",
    "name": "of Knowledge",
    "ilvl": 1,
-   "stat": "(15-30)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
+   "stat": "(15-25)% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map",
    "trade_id": "explicit.stat_1083387327",
    "tw": "增加#%符文怪物掉落探險日誌的數量"
-  },
-  {
-   "gen": "suffix",
-   "group": "ExpeditionRelicModEffect",
-   "id": "TowerExpeditionRelicModEffect",
-   "name": "of Relics",
-   "ilvl": 1,
-   "stat": "(12-18)% increased Effect of Expedition Remnants in Map",
-   "trade_id": "explicit.stat_3078574625",
-   "tw": "增加#%區域中的遺物效果"
   },
   {
    "gen": "suffix",
@@ -1444,9 +1414,9 @@
    "id": "TowerExpeditionExplosionRadius",
    "name": "of the Demolition",
    "ilvl": 1,
-   "stat": "(15-30)% increased Expedition Explosive Radius in Map",
-   "trade_id": "explicit.stat_3289828378",
-   "tw": "#%增加包含的探險爆炸範圍"
+   "stat": "(5-10)% increased Expedition Explosive Area of Effect in Map",
+   "trade_id": null,
+   "tw": "增加(5-10)%地圖中探險炸藥的範圍效果"
   },
   {
    "gen": "suffix",
@@ -1467,16 +1437,6 @@
    "stat": "Map has (70-100)% increased chance to contain Strongboxes",
    "trade_id": "explicit.stat_4279535856",
    "tw": "增加#%區域中含有保險箱的機率"
-  },
-  {
-   "gen": "suffix",
-   "group": "ExpeditionRelicIncrease",
-   "id": "TowerExpeditionRelicIncrease",
-   "name": "of the Writings",
-   "ilvl": 1,
-   "stat": "Expeditions in Map have +(1-2) Remnants",
-   "trade_id": null,
-   "tw": null
   },
   {
    "gen": "suffix",
@@ -1530,13 +1490,103 @@
   },
   {
    "gen": "suffix",
-   "group": "ExpeditionRareMonsters",
-   "id": "TowerExpeditionRareMonsters",
+   "group": "Expedition2RunicModPassoverChance",
+   "id": null,
    "name": "of Ancient Fiends",
    "ilvl": 1,
-   "stat": "(25-40)% increased number of Rare Expedition Monsters in Map",
-   "trade_id": "explicit.stat_2694800111",
-   "tw": "增加#%區域中稀有探險怪物"
+   "stat": "Verisium Remnants have +(25-35)% chance to add an additional Runic Modifier in Map",
+   "trade_id": null,
+   "tw": "地圖中的維里西姆遺物擁有+(25-35)%機率添加一條額外符文詞綴"
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionAdditionalSentinels",
+   "id": null,
+   "name": "of Sentinels",
+   "ilvl": 1,
+   "stat": "Expeditions contain (1-2) Additional Verisium Sentries in Map",
+   "trade_id": null,
+   "tw": null
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionBuriedStrongboxes",
+   "id": null,
+   "name": "of Treasure",
+   "ilvl": 1,
+   "stat": "Expeditions contain (1-2) buried Strongboxes in Map",
+   "trade_id": null,
+   "tw": null
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionChanceForTwinnedElites",
+   "id": null,
+   "name": "of Twins",
+   "ilvl": 1,
+   "stat": "Expeditions have +(30-40)% Surpassing chance to Duplicate Runic Monsters in Map",
+   "trade_id": null,
+   "tw": "探險擁有+(30-40)%滿溢機率複製地圖中的符文怪物"
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionChanceForVerisiumRemnant",
+   "id": null,
+   "name": "of Remnants",
+   "ilvl": 1,
+   "stat": "Expeditions have +(30-40)% Surpassing chance to contain an additional Verisium Remnant",
+   "trade_id": null,
+   "tw": "探險擁有+(30-40)%滿溢機率含有額外一個維里西姆遺物"
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionFrozenBosses",
+   "id": null,
+   "name": "of Preservation",
+   "ilvl": 1,
+   "stat": "Expeditions contain (1-2) Additional Bosses encased in ice in Map",
+   "trade_id": null,
+   "tw": null
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionIncreasedMonsterRarity",
+   "id": null,
+   "name": "of Power",
+   "ilvl": 1,
+   "stat": "(15-25)% increased Expedition Monster Rarity in Map",
+   "trade_id": null,
+   "tw": "增加(15-25)%地圖中的探險怪物稀有度expedition elite pack size +% [20]"
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionIncreasedVerisium",
+   "id": null,
+   "name": "of Verisium",
+   "ilvl": 1,
+   "stat": "Monsters from Verisium Remnants drop (15-25)% increased Verisium",
+   "trade_id": null,
+   "tw": "增加(15-25)%維里西姆遺物怪物掉落的維里西姆"
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionUnearthedRares",
+   "id": null,
+   "name": "of Ancient Evil",
+   "ilvl": 1,
+   "stat": "The first (1-2) unearthed Runic Monsters will be Rare Monsters in Map",
+   "trade_id": null,
+   "tw": null
+  },
+  {
+   "gen": "suffix",
+   "group": "ExpeditionVaalRemnants",
+   "id": null,
+   "name": "of the Past",
+   "ilvl": 1,
+   "stat": "Expeditions contain (1-2) Vaal Relics in Map",
+   "trade_id": null,
+   "tw": null
   }
  ],
  "Overseer": [

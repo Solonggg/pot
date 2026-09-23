@@ -2682,12 +2682,156 @@
    "input": {
     "pairs": [
      [
-      "引爆之远古符文",
+      "Thane Myrk's Rune of Summer",
+      "Thaumaturgic Flux (Level 8)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 8)",
+      "Thane Myrk's Rune of Summer"
+     ],
+     [
+      "Thaumaturgic Flux (Level 8)",
+      "Thaumaturgic Flux (Level 9)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 9)",
+      "Thaumaturgic Flux (Level 8)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 9)",
+      "Thaumaturgic Flux (Level 10)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 10)",
+      "Thaumaturgic Flux (Level 9)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 10)",
+      "Thaumaturgic Flux (Level 11)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 11)",
+      "Thaumaturgic Flux (Level 10)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 11)",
+      "Thaumaturgic Flux (Level 12)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 12)",
+      "Thaumaturgic Flux (Level 11)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 12)",
+      "Thaumaturgic Flux (Level 13)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 13)",
+      "Thaumaturgic Flux (Level 12)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 13)",
+      "Thaumaturgic Flux (Level 14)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 14)",
+      "Thaumaturgic Flux (Level 13)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 14)",
+      "Thaumaturgic Flux (Level 15)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 15)",
+      "Thaumaturgic Flux (Level 14)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 15)",
+      "Thaumaturgic Flux (Level 16)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 16)",
+      "Thaumaturgic Flux (Level 15)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 16)",
+      "Thaumaturgic Flux (Level 17)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 17)",
+      "Thaumaturgic Flux (Level 16)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 17)",
+      "Thaumaturgic Flux (Level 18)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 18)",
+      "Thaumaturgic Flux (Level 17)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 18)",
+      "Thaumaturgic Flux (Level 19)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 19)",
+      "Thaumaturgic Flux (Level 18)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 19)",
+      "Thaumaturgic Flux (Level 20)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 20)",
+      "Thaumaturgic Flux (Level 19)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 20)",
+      "The Greatwolf's Rune of Claws"
+     ],
+     [
+      "The Greatwolf's Rune of Claws",
+      "Thaumaturgic Flux (Level 20)"
+     ],
+     [
+      "奇托克的洪流",
+      "奇术熔剂（等级5）"
+     ],
+     [
+      "奇术熔剂（等级5）",
+      "奇托克的洪流"
+     ],
+     [
+      "奇术熔剂（等级5）",
+      "奇术熔剂（等级6）"
+     ],
+     [
+      "奇术熔剂（等级6）",
+      "奇术熔剂（等级5）"
+     ],
+     [
+      "奇术熔剂（等级6）",
+      "奇术熔剂（等级7）"
+     ],
+     [
+      "奇术熔剂（等级7）",
+      "奇术熔剂（等级6）"
+     ],
+     [
+      "奇术熔剂（等级7）",
+      "奉圣庇护所"
+     ],
+     [
+      "奉圣庇护所",
+      "奇术熔剂（等级7）"
+     ],
+     [
+      "开拓者护甲",
       "引路石（ 1 阶）"
      ],
      [
       "引路石（ 1 阶）",
-      "引爆之远古符文"
+      "开拓者护甲"
      ],
      [
       "引路石（ 1 阶）",
@@ -2818,444 +2962,308 @@
       "引路石（ 16 阶）"
      ],
      [
-      "秘术家斗篷",
-      "秘术溶剂（等级4）"
+      "[DNT-Unused] Rune of Chance",
+      "[DNT-Unused] Rune of Confidence"
      ],
      [
-      "秘术溶剂（等级4）",
-      "秘术家斗篷"
+      "[DNT-Unused] Rune of Confidence",
+      "[DNT-Unused] Rune of Chance"
      ],
      [
-      "秘术溶剂（等级4）",
-      "秘术溶剂（等级5）"
+      "Carved Mischief",
+      "Carved Tenacity"
      ],
      [
-      "秘术溶剂（等级5）",
-      "秘术溶剂（等级4）"
+      "Carved Tenacity",
+      "Carved Mischief"
      ],
      [
-      "秘术溶剂（等级5）",
-      "秘术溶剂（等级6）"
+      "Fox Idol",
+      "Fracturing Orb"
      ],
      [
-      "秘术溶剂（等级6）",
-      "秘术溶剂（等级5）"
+      "Fracturing Orb",
+      "Fox Idol"
      ],
      [
-      "秘术溶剂（等级6）",
-      "秘术溶剂（等级7）"
+      "Idol of Sirrius",
+      "Idol of the Martyr"
      ],
      [
-      "秘术溶剂（等级7）",
-      "秘术溶剂（等级6）"
+      "Idol of the Martyr",
+      "Idol of Sirrius"
      ],
      [
-      "秘术溶剂（等级7）",
-      "秘术溶剂（等级8）"
+      "Legacy of Olrovasara",
+      "Legacy of Quill Rain"
      ],
      [
-      "秘术溶剂（等级8）",
-      "秘术溶剂（等级7）"
+      "Legacy of Quill Rain",
+      "Legacy of Olrovasara"
      ],
      [
-      "秘术溶剂（等级8）",
-      "秘术溶剂（等级9）"
+      "Olroth's Saga",
+      "Omen of Abyssal Echoes"
      ],
      [
-      "秘术溶剂（等级9）",
-      "秘术溶剂（等级8）"
+      "Omen of Abyssal Echoes",
+      "Olroth's Saga"
      ],
      [
-      "秘术溶剂（等级9）",
-      "秘术溶剂（等级10）"
+      "Perfect Essence of Haste",
+      "Perfect Essence of Ice"
      ],
      [
-      "秘术溶剂（等级10）",
-      "秘术溶剂（等级9）"
+      "Perfect Essence of Ice",
+      "Perfect Essence of Haste"
      ],
      [
-      "秘术溶剂（等级10）",
-      "秘术溶剂（等级11）"
+      "Rune of Reach",
+      "Rune of Renown"
      ],
      [
-      "秘术溶剂（等级11）",
-      "秘术溶剂（等级10）"
+      "Rune of Renown",
+      "Rune of Reach"
      ],
      [
-      "秘术溶剂（等级11）",
-      "秘术溶剂（等级12）"
+      "Venerable Starlit Ore",
+      "Veridical Starlit Ore"
      ],
      [
-      "秘术溶剂（等级12）",
-      "秘术溶剂（等级11）"
+      "Veridical Starlit Ore",
+      "Venerable Starlit Ore"
      ],
      [
-      "秘术溶剂（等级12）",
-      "秘术溶剂（等级13）"
+      "亵渎战斧",
+      "人格分裂"
      ],
      [
-      "秘术溶剂（等级13）",
-      "秘术溶剂（等级12）"
+      "人格分裂",
+      "亵渎战斧"
      ],
      [
-      "秘术溶剂（等级13）",
-      "秘术溶剂（等级14）"
+      "冰刺连枷",
+      "冰寒长杖"
      ],
      [
-      "秘术溶剂（等级14）",
-      "秘术溶剂（等级13）"
+      "冰寒长杖",
+      "冰刺连枷"
      ],
      [
-      "秘术溶剂（等级14）",
-      "秘术溶剂（等级15）"
+      "半影项链",
+      "华丽圆盾"
      ],
      [
-      "秘术溶剂（等级15）",
-      "秘术溶剂（等级14）"
+      "华丽圆盾",
+      "半影项链"
      ],
      [
-      "秘术溶剂（等级15）",
-      "秘术溶剂（等级16）"
+      "哨望",
+      "唐玛祖的圣物厅钥匙"
      ],
      [
-      "秘术溶剂（等级16）",
-      "秘术溶剂（等级15）"
+      "唐玛祖的圣物厅钥匙",
+      "哨望"
      ],
      [
-      "秘术溶剂（等级16）",
-      "秘术溶剂（等级17）"
+      "天冠冠冕",
+      "天神之音"
      ],
      [
-      "秘术溶剂（等级17）",
-      "秘术溶剂（等级16）"
+      "天神之音",
+      "天冠冠冕"
      ],
      [
-      "秘术溶剂（等级17）",
-      "秘术溶剂（等级18）"
+      "山岭的传承",
+      "崇圣斗篷"
      ],
      [
-      "秘术溶剂（等级18）",
-      "秘术溶剂（等级17）"
+      "崇圣斗篷",
+      "山岭的传承"
      ],
      [
-      "秘术溶剂（等级18）",
-      "秘术溶剂（等级19）"
+      "德鲁伊王冠",
+      "徽纹塔盾"
      ],
      [
-      "秘术溶剂（等级19）",
-      "秘术溶剂（等级18）"
+      "徽纹塔盾",
+      "德鲁伊王冠"
      ],
      [
-      "秘术溶剂（等级19）",
-      "秘术溶剂（等级20）"
+      "拂烬",
+      "拆信刀"
      ],
      [
-      "秘术溶剂（等级20）",
-      "秘术溶剂（等级19）"
+      "拆信刀",
+      "拂烬"
      ],
      [
-      "秘术溶剂（等级20）",
-      "秘术短匕"
+      "暮色守望",
+      "暮色戒指"
      ],
      [
-      "秘术短匕",
-      "秘术溶剂（等级20）"
+      "暮色戒指",
+      "暮色守望"
      ],
      [
-      "Liquid Verisium",
-      "Runeforged Warden Bow"
+      "殒皇之冠",
+      "毁灭巨锤"
      ],
      [
-      "Runeforged Warden Bow",
-      "Liquid Verisium"
+      "毁灭巨锤",
+      "殒皇之冠"
      ],
      [
-      "优雅节杖",
-      "伙伴符文"
+      "涉灵",
+      "涡旋法器"
      ],
      [
-      "伙伴符文",
-      "优雅节杖"
+      "涡旋法器",
+      "涉灵"
      ],
      [
-      "冰川符文",
-      "冰川要塞"
+      "狞笑面罩",
+      "狩猎便鞋"
      ],
      [
-      "冰川要塞",
-      "冰川符文"
+      "狩猎便鞋",
+      "狞笑面罩"
      ],
      [
-      "北境凶爪",
-      "北境凶爪之遗产"
+      "皇家塔盾",
+      "皮制轻盾"
      ],
      [
-      "北境凶爪之遗产",
-      "北境凶爪"
+      "皮制轻盾",
+      "皇家塔盾"
      ],
      [
-      "可控变形",
-      "右旋剥离预兆"
+      "秽咒之锤",
+      "稳步法印"
      ],
      [
-      "右旋剥离预兆",
-      "可控变形"
+      "稳步法印",
+      "秽咒之锤"
      ],
      [
-      "地缚杖",
-      "均衡之符"
+      "符文包裹帽",
+      "符文匿踪兜帽"
      ],
      [
-      "均衡之符",
-      "地缚杖"
+      "符文匿踪兜帽",
+      "符文包裹帽"
      ],
      [
-      "奉圣庇护所",
-      "奉愿之衣"
+      "符文宽沿之盔",
+      "符文密会手甲"
      ],
      [
-      "奉愿之衣",
-      "奉圣庇护所"
+      "符文密会手甲",
+      "符文宽沿之盔"
      ],
      [
-      "完美魔法精华",
-      "宏伟战矛"
+      "符文师匠壁垒塔盾",
+      "符文师匠奉愿之衣"
      ],
      [
-      "宏伟战矛",
-      "完美魔法精华"
+      "符文师匠奉愿之衣",
+      "符文师匠壁垒塔盾"
      ],
      [
-      "巧妙陷阱",
-      "巨人灾星甲胄"
+      "符文师匠献祭盛装",
+      "符文师匠环锁手甲"
      ],
      [
-      "巨人灾星甲胄",
-      "巧妙陷阱"
+      "符文师匠环锁手甲",
+      "符文师匠献祭盛装"
      ],
      [
-      "强效激战精华",
-      "强效火焰精华"
+      "符文师匠铁头长矛",
+      "符文师匠铁板护手"
      ],
      [
-      "强效火焰精华",
-      "强效激战精华"
+      "符文师匠铁板护手",
+      "符文师匠铁头长矛"
      ],
      [
-      "意志呼唤",
-      "意志测试巴雅"
+      "符文掩护战靴",
+      "符文掩蔽头盔"
      ],
      [
-      "意志测试巴雅",
-      "意志呼唤"
+      "符文掩蔽头盔",
+      "符文掩护战靴"
      ],
      [
-      "握扣权杖",
-      "摧城弩"
+      "符文演武锁甲",
+      "符文漫步者外衣"
      ],
      [
-      "摧城弩",
-      "握扣权杖"
+      "符文漫步者外衣",
+      "符文演武锁甲"
      ],
      [
-      "暮色项链",
-      "暴怒战斧"
+      "符文祭坛长袍",
+      "符文秘术家斗篷"
      ],
      [
-      "暴怒战斧",
-      "暮色项链"
+      "符文秘术家斗篷",
+      "符文祭坛长袍"
      ],
      [
-      "橡木轻盾",
-      "次级丰裕精华"
+      "符文血亲魔符",
+      "符文衬垫绑腿"
      ],
      [
-      "次级丰裕精华",
-      "橡木轻盾"
+      "符文衬垫绑腿",
+      "符文血亲魔符"
      ],
      [
-      "毁灭雄关",
-      "毁面者"
+      "符文闪亮袖带",
+      "符文闪耀护腕"
      ],
      [
-      "毁面者",
-      "毁灭雄关"
+      "符文闪耀护腕",
+      "符文闪亮袖带"
      ],
      [
-      "浓缩的液化痛苦",
-      "浮华"
+      "红玉戒指",
+      "索伏之血"
      ],
      [
-      "浮华",
-      "浓缩的液化痛苦"
+      "索伏之血",
+      "红玉戒指"
      ],
      [
-      "灵魂羁绊",
-      "灵鸦斗篷"
+      "肠刺轻盾",
+      "背信弃义"
      ],
      [
-      "灵鸦斗篷",
-      "灵魂羁绊"
+      "背信弃义",
+      "肠刺轻盾"
      ],
      [
-      "猛犸圆盾",
-      "猛禽利爪"
+      "虔信护腿",
+      "虔信权杖"
      ],
      [
-      "猛禽利爪",
-      "猛犸圆盾"
+      "虔信权杖",
+      "虔信护腿"
      ],
      [
-      "白鼬雕像",
-      "皇家卫甲"
+      "贯心箭袋",
+      "贱民之拥"
      ],
      [
-      "皇家卫甲",
-      "白鼬雕像"
+      "贱民之拥",
+      "贯心箭袋"
      ],
      [
-      "神庙石板",
-      "神殿巨锤"
+      "重装强弓",
+      "重装战弩"
      ],
      [
-      "神殿巨锤",
-      "神庙石板"
-     ],
-     [
-      "符文兜帽之面",
-      "符文兵卒巨盔"
-     ],
-     [
-      "符文兵卒巨盔",
-      "符文兜帽之面"
-     ],
-     [
-      "符文坚固裹手",
-      "符文坚城壁垒战靴"
-     ],
-     [
-      "符文坚城壁垒战靴",
-      "符文坚固裹手"
-     ],
-     [
-      "符文师匠凿制之面",
-      "符文师匠刚烈巨盔"
-     ],
-     [
-      "符文师匠刚烈巨盔",
-      "符文师匠凿制之面"
-     ],
-     [
-      "符文师匠束带长靴",
-      "符文师匠枝条法器"
-     ],
-     [
-      "符文师匠枝条法器",
-      "符文师匠束带长靴"
-     ],
-     [
-      "符文师匠英烈之冠",
-      "符文师匠荨麻魔符"
-     ],
-     [
-      "符文师匠荨麻魔符",
-      "符文师匠英烈之冠"
-     ],
-     [
-      "符文彩羽法器",
-      "符文影蔽之面"
-     ],
-     [
-      "符文影蔽之面",
-      "符文彩羽法器"
-     ],
-     [
-      "符文沉重王冠",
-      "符文沙丘行者鞋履"
-     ],
-     [
-      "符文沙丘行者鞋履",
-      "符文沉重王冠"
-     ],
-     [
-      "符文生皮短靴",
-      "符文疾行者背心"
-     ],
-     [
-      "符文疾行者背心",
-      "符文生皮短靴"
-     ],
-     [
-      "符文翱翔圆盾",
-      "符文翱翔面具"
-     ],
-     [
-      "符文翱翔面具",
-      "符文翱翔圆盾"
-     ],
-     [
-      "符文钢缘便鞋",
-      "符文钢缘节杖"
-     ],
-     [
-      "符文钢缘节杖",
-      "符文钢缘便鞋"
-     ],
-     [
-      "符文黑钢战靴",
-      "符文黑钢手甲"
-     ],
-     [
-      "符文黑钢手甲",
-      "符文黑钢战靴"
-     ],
-     [
-      "统帅利剑",
-      "绳索袖带"
-     ],
-     [
-      "绳索袖带",
-      "统帅利剑"
-     ],
-     [
-      "自信符文",
-      "至高预兆"
-     ],
-     [
-      "至高预兆",
-      "自信符文"
-     ],
-     [
-      "薄暮罩袍",
-      "薄暮项链"
-     ],
-     [
-      "薄暮项链",
-      "薄暮罩袍"
-     ],
-     [
-      "记忆戒指",
-      "诅咒术士长袍"
-     ],
-     [
-      "诅咒术士长袍",
-      "记忆戒指"
-     ],
-     [
-      "迅捷战矛",
-      "迅捷护腕"
-     ],
-     [
-      "迅捷护腕",
-      "迅捷战矛"
-     ],
-     [
-      "野性凶残符文",
-      "野猪雕像"
-     ],
-     [
-      "野猪雕像",
-      "野性凶残符文"
+      "重装战弩",
+      "重装强弓"
      ],
      [
       "锋刃利爪",
@@ -3266,20 +3274,12 @@
       "锋刃利爪"
      ],
      [
-      "雕琢坚韧",
-      "雕琢威严"
+      "雷语",
+      "雷霆长杖"
      ],
      [
-      "雕琢威严",
-      "雕琢坚韧"
-     ],
-     [
-      "高级充能符文",
-      "高级冰川符文"
-     ],
-     [
-      "高级冰川符文",
-      "高级充能符文"
+      "雷霆长杖",
+      "雷语"
      ]
     ]
    },
@@ -3441,22 +3441,126 @@
    "input": {
     "pairs": [
      [
-      "奇多可之流",
-      "奇術熔劑（等級4）"
+      "Thane Myrk's Rune of Summer",
+      "Thaumaturgic Flux (Level 8)"
      ],
      [
-      "奇術熔劑（等級4）",
+      "Thaumaturgic Flux (Level 8)",
+      "Thane Myrk's Rune of Summer"
+     ],
+     [
+      "Thaumaturgic Flux (Level 8)",
+      "Thaumaturgic Flux (Level 9)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 9)",
+      "Thaumaturgic Flux (Level 8)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 9)",
+      "Thaumaturgic Flux (Level 10)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 10)",
+      "Thaumaturgic Flux (Level 9)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 10)",
+      "Thaumaturgic Flux (Level 11)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 11)",
+      "Thaumaturgic Flux (Level 10)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 11)",
+      "Thaumaturgic Flux (Level 12)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 12)",
+      "Thaumaturgic Flux (Level 11)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 12)",
+      "Thaumaturgic Flux (Level 13)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 13)",
+      "Thaumaturgic Flux (Level 12)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 13)",
+      "Thaumaturgic Flux (Level 14)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 14)",
+      "Thaumaturgic Flux (Level 13)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 14)",
+      "Thaumaturgic Flux (Level 15)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 15)",
+      "Thaumaturgic Flux (Level 14)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 15)",
+      "Thaumaturgic Flux (Level 16)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 16)",
+      "Thaumaturgic Flux (Level 15)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 16)",
+      "Thaumaturgic Flux (Level 17)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 17)",
+      "Thaumaturgic Flux (Level 16)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 17)",
+      "Thaumaturgic Flux (Level 18)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 18)",
+      "Thaumaturgic Flux (Level 17)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 18)",
+      "Thaumaturgic Flux (Level 19)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 19)",
+      "Thaumaturgic Flux (Level 18)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 19)",
+      "Thaumaturgic Flux (Level 20)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 20)",
+      "Thaumaturgic Flux (Level 19)"
+     ],
+     [
+      "Thaumaturgic Flux (Level 20)",
+      "The Greatwolf's Rune of Claws"
+     ],
+     [
+      "The Greatwolf's Rune of Claws",
+      "Thaumaturgic Flux (Level 20)"
+     ],
+     [
+      "奇多可之流",
+      "奇術熔劑（等級5）"
+     ],
+     [
+      "奇術熔劑（等級5）",
       "奇多可之流"
      ],
      [
-      "奇術熔劑（等級4）",
-      "奇術熔劑（等級5）"
-     ],
-     [
-      "奇術熔劑（等級5）",
-      "奇術熔劑（等級4）"
-     ],
-     [
       "奇術熔劑（等級5）",
       "奇術熔劑（等級6）"
      ],
@@ -3474,115 +3578,11 @@
      ],
      [
       "奇術熔劑（等級7）",
-      "奇術熔劑（等級8）"
+      "奉獻法杖"
      ],
      [
-      "奇術熔劑（等級8）",
+      "奉獻法杖",
       "奇術熔劑（等級7）"
-     ],
-     [
-      "奇術熔劑（等級8）",
-      "奇術熔劑（等級9）"
-     ],
-     [
-      "奇術熔劑（等級9）",
-      "奇術熔劑（等級8）"
-     ],
-     [
-      "奇術熔劑（等級9）",
-      "奇術熔劑（等級10）"
-     ],
-     [
-      "奇術熔劑（等級10）",
-      "奇術熔劑（等級9）"
-     ],
-     [
-      "奇術熔劑（等級10）",
-      "奇術熔劑（等級11）"
-     ],
-     [
-      "奇術熔劑（等級11）",
-      "奇術熔劑（等級10）"
-     ],
-     [
-      "奇術熔劑（等級11）",
-      "奇術熔劑（等級12）"
-     ],
-     [
-      "奇術熔劑（等級12）",
-      "奇術熔劑（等級11）"
-     ],
-     [
-      "奇術熔劑（等級12）",
-      "奇術熔劑（等級13）"
-     ],
-     [
-      "奇術熔劑（等級13）",
-      "奇術熔劑（等級12）"
-     ],
-     [
-      "奇術熔劑（等級13）",
-      "奇術熔劑（等級14）"
-     ],
-     [
-      "奇術熔劑（等級14）",
-      "奇術熔劑（等級13）"
-     ],
-     [
-      "奇術熔劑（等級14）",
-      "奇術熔劑（等級15）"
-     ],
-     [
-      "奇術熔劑（等級15）",
-      "奇術熔劑（等級14）"
-     ],
-     [
-      "奇術熔劑（等級15）",
-      "奇術熔劑（等級16）"
-     ],
-     [
-      "奇術熔劑（等級16）",
-      "奇術熔劑（等級15）"
-     ],
-     [
-      "奇術熔劑（等級16）",
-      "奇術熔劑（等級17）"
-     ],
-     [
-      "奇術熔劑（等級17）",
-      "奇術熔劑（等級16）"
-     ],
-     [
-      "奇術熔劑（等級17）",
-      "奇術熔劑（等級18）"
-     ],
-     [
-      "奇術熔劑（等級18）",
-      "奇術熔劑（等級17）"
-     ],
-     [
-      "奇術熔劑（等級18）",
-      "奇術熔劑（等級19）"
-     ],
-     [
-      "奇術熔劑（等級19）",
-      "奇術熔劑（等級18）"
-     ],
-     [
-      "奇術熔劑（等級19）",
-      "奇術熔劑（等級20）"
-     ],
-     [
-      "奇術熔劑（等級20）",
-      "奇術熔劑（等級19）"
-     ],
-     [
-      "奇術熔劑（等級20）",
-      "奉承魔偶"
-     ],
-     [
-      "奉承魔偶",
-      "奇術熔劑（等級20）"
      ],
      [
       "接地護符",
@@ -3729,44 +3729,92 @@
       "[DNT-Unused] Rune of Chance"
      ],
      [
-      "低階鍛鐵符文",
-      "低階隔絕精髓"
+      "Carved Mischief",
+      "Carved Tenacity"
      ],
      [
-      "低階隔絕精髓",
-      "低階鍛鐵符文"
+      "Carved Tenacity",
+      "Carved Mischief"
      ],
      [
-      "傳承．神諭",
-      "傳承．突襲"
+      "Fox Idol",
+      "Fracturing Orb"
      ],
      [
-      "傳承．突襲",
-      "傳承．神諭"
+      "Fracturing Orb",
+      "Fox Idol"
      ],
      [
-      "冰錐鏈錘",
-      "冰錐長杖"
+      "Idol of Sirrius",
+      "Idol of the Martyr"
      ],
      [
-      "冰錐長杖",
-      "冰錐鏈錘"
+      "Idol of the Martyr",
+      "Idol of Sirrius"
      ],
      [
-      "卡爾葛腕帶",
-      "卡爾葛鍛造錘"
+      "Legacy of Olrovasara",
+      "Legacy of Quill Rain"
      ],
      [
-      "卡爾葛鍛造錘",
-      "卡爾葛腕帶"
+      "Legacy of Quill Rain",
+      "Legacy of Olrovasara"
      ],
      [
-      "圓環鏈錘",
-      "圓頂之盔"
+      "Olroth's Saga",
+      "Omen of Abyssal Echoes"
      ],
      [
-      "圓頂之盔",
-      "圓環鏈錘"
+      "Omen of Abyssal Echoes",
+      "Olroth's Saga"
+     ],
+     [
+      "Perfect Essence of Haste",
+      "Perfect Essence of Ice"
+     ],
+     [
+      "Perfect Essence of Ice",
+      "Perfect Essence of Haste"
+     ],
+     [
+      "Rune of Reach",
+      "Rune of Renown"
+     ],
+     [
+      "Rune of Renown",
+      "Rune of Reach"
+     ],
+     [
+      "Venerable Starlit Ore",
+      "Veridical Starlit Ore"
+     ],
+     [
+      "Veridical Starlit Ore",
+      "Venerable Starlit Ore"
+     ],
+     [
+      "信徒之弓",
+      "信徒之衣"
+     ],
+     [
+      "信徒之衣",
+      "信徒之弓"
+     ],
+     [
+      "分裂鏈錘",
+      "判官之冠"
+     ],
+     [
+      "判官之冠",
+      "分裂鏈錘"
+     ],
+     [
+      "咆哮長杖",
+      "咆哮魔符"
+     ],
+     [
+      "咆哮魔符",
+      "咆哮長杖"
      ],
      [
       "天雷魔符",
@@ -3777,268 +3825,220 @@
       "天雷魔符"
      ],
      [
-      "完美豐裕精髓",
-      "完美輕快精髓"
+      "山地之息",
+      "山銅長矛"
      ],
      [
-      "完美輕快精髓",
-      "完美豐裕精髓"
+      "山銅長矛",
+      "山地之息"
      ],
      [
-      "崇敬活力符文",
-      "崇敬狩獵符文"
+      "強盜之錘",
+      "強盜之面"
      ],
      [
-      "崇敬狩獵符文",
-      "崇敬活力符文"
+      "強盜之面",
+      "強盜之錘"
      ],
      [
-      "幽墓束縛",
-      "幽暗之衣"
+      "抓取之戒",
+      "投機者外衣"
      ],
      [
-      "幽暗之衣",
-      "幽墓束縛"
+      "投機者外衣",
+      "抓取之戒"
      ],
      [
-      "惡徒護甲",
-      "惡棍護甲"
+      "晨星",
+      "晨曦之擁"
      ],
      [
-      "惡棍護甲",
-      "惡徒護甲"
+      "晨曦之擁",
+      "晨星"
      ],
      [
-      "啟蒙長袍",
-      "敏銳敕令"
-     ],
-     [
-      "敏銳敕令",
-      "啟蒙長袍"
-     ],
-     [
-      "木製棍棒",
-      "木頭輕盾"
-     ],
-     [
-      "木頭輕盾",
-      "木製棍棒"
-     ],
-     [
-      "毀滅者之弓",
-      "毀滅重錘"
-     ],
-     [
-      "毀滅重錘",
+      "殞皇之冠",
       "毀滅者之弓"
      ],
      [
-      "深淵胸甲",
-      "深淵迴響之兆"
+      "毀滅者之弓",
+      "殞皇之冠"
      ],
      [
-      "深淵迴響之兆",
-      "深淵胸甲"
+      "潛伏之面",
+      "潛獵護腕"
      ],
      [
-      "無效石",
-      "無法到達"
+      "潛獵護腕",
+      "潛伏之面"
      ],
      [
-      "無法到達",
-      "無效石"
+      "狹窄兜帽",
+      "狼之禍"
      ],
      [
-      "獻祭法衣",
-      "玉製棍棒"
+      "狼之禍",
+      "狹窄兜帽"
      ],
      [
-      "玉製棍棒",
-      "獻祭法衣"
+      "皮革背心",
+      "皮革輕盾"
      ],
      [
-      "盤繞裹手",
-      "盤繞輕盾"
+      "皮革輕盾",
+      "皮革背心"
      ],
      [
-      "盤繞輕盾",
-      "盤繞裹手"
+      "竊罪",
+      "競技鎖甲"
      ],
      [
-      "秘術披肩",
-      "秩序文物"
+      "競技鎖甲",
+      "竊罪"
      ],
      [
-      "秩序文物",
-      "秘術披肩"
+      "符煉旅人外衣",
+      "符煉暗淡手套"
      ],
      [
-      "符煉庇護之盔",
-      "符煉庇護細杖"
+      "符煉暗淡手套",
+      "符煉旅人外衣"
      ],
      [
-      "符煉庇護細杖",
-      "符煉庇護之盔"
+      "符煉編織法器",
+      "符煉縫合手套"
      ],
      [
-      "符煉祭壇長袍",
-      "符煉禍害之衣"
+      "符煉縫合手套",
+      "符煉編織法器"
      ],
      [
-      "符煉禍害之衣",
-      "符煉祭壇長袍"
+      "符煉雙層護手",
+      "符煉雙生十字弓"
      ],
      [
-      "符煉鎖鍊鎖甲",
-      "符煉鎖鍊頭冠"
+      "符煉雙生十字弓",
+      "符煉雙層護手"
      ],
      [
-      "符煉鎖鍊頭冠",
-      "符煉鎖鍊鎖甲"
+      "符鍛叢林頭冠",
+      "符鍛合成弓"
      ],
      [
-      "符鍛分層背心",
-      "符鍛分層鎖甲"
+      "符鍛合成弓",
+      "符鍛叢林頭冠"
      ],
      [
-      "符鍛分層鎖甲",
-      "符鍛分層背心"
+      "符鍛帶扣裹手",
+      "符鍛庇護之盔"
      ],
      [
-      "符鍛尖銳重錘",
-      "符鍛尖頂巨盔"
+      "符鍛庇護之盔",
+      "符鍛帶扣裹手"
      ],
      [
-      "符鍛尖頂巨盔",
-      "符鍛尖銳重錘"
+      "符鍛毒蛇便帽",
+      "符鍛毛氈便帽"
      ],
      [
-      "符鍛木頭輕盾",
-      "符鍛朽木塔盾"
+      "符鍛毛氈便帽",
+      "符鍛毒蛇便帽"
      ],
      [
-      "符鍛朽木塔盾",
-      "符鍛木頭輕盾"
+      "符鍛皮革輕盾",
+      "符鍛盜賊護甲"
      ],
      [
-      "符鍛瑪格思法器",
-      "符鍛瑪格思頭冠"
+      "符鍛盜賊護甲",
+      "符鍛皮革輕盾"
      ],
      [
-      "符鍛瑪格思頭冠",
-      "符鍛瑪格思法器"
+      "符鍛羽毛長袍",
+      "符鍛羽毛頭冠"
      ],
      [
-      "符鍛綑綁腕帶",
-      "符鍛緊縛護腕"
+      "符鍛羽毛頭冠",
+      "符鍛羽毛長袍"
      ],
      [
-      "符鍛緊縛護腕",
-      "符鍛綑綁腕帶"
+      "符鍛遊歷者外衣",
+      "符鍛遠古腕帶"
      ],
      [
-      "符鍛要塞鎧靴",
-      "符鍛訓鷹者外衣"
+      "符鍛遠古腕帶",
+      "符鍛遊歷者外衣"
      ],
      [
-      "符鍛訓鷹者外衣",
-      "符鍛要塞鎧靴"
+      "符鍛雙層護手",
+      "符鍛雙弦弓"
      ],
      [
-      "符鍛鑿刻圓盾",
-      "符鍛閃耀長靴"
+      "符鍛雙弦弓",
+      "符鍛雙層護手"
      ],
      [
-      "符鍛閃耀長靴",
-      "符鍛鑿刻圓盾"
+      "紋刻小刀",
+      "紋刻法器"
      ],
      [
-      "精妙手套",
-      "精巧十字弓"
+      "紋刻法器",
+      "紋刻小刀"
      ],
      [
-      "精巧十字弓",
-      "精妙手套"
+      "翠玉護身符",
+      "翠玉頭冠"
      ],
      [
-      "維里西姆",
-      "綺夢"
+      "翠玉頭冠",
+      "翠玉護身符"
      ],
      [
-      "綺夢",
-      "維里西姆"
+      "華麗腕帶",
+      "華麗腰帶"
      ],
      [
-      "腐蝕巨盔",
-      "腐蝕長劍"
+      "華麗腰帶",
+      "華麗腕帶"
      ],
      [
-      "腐蝕長劍",
-      "腐蝕巨盔"
+      "裹腳便鞋",
+      "裹頭便帽"
      ],
      [
-      "薔薇眼罩",
-      "薛朗的背包"
+      "裹頭便帽",
+      "裹腳便鞋"
      ],
      [
-      "薛朗的背包",
-      "薔薇眼罩"
+      "追獵者外套",
+      "追獵長矛"
      ],
      [
-      "複雜陷阱",
-      "褪色危機碎片"
+      "追獵長矛",
+      "追獵者外套"
      ],
      [
-      "褪色危機碎片",
-      "複雜陷阱"
+      "鋒利爪",
+      "鋸齒巨斧"
      ],
      [
-      "軍用長刃",
-      "輕巧斧槍"
+      "鋸齒巨斧",
+      "鋒利爪"
      ],
      [
-      "輕巧斧槍",
-      "軍用長刃"
+      "開拓者護甲",
+      "闇影呼喚"
      ],
      [
-      "還價之兆",
-      "還願之衣"
+      "闇影呼喚",
+      "開拓者護甲"
      ],
      [
-      "還願之衣",
-      "還價之兆"
+      "青金石戒指",
+      "青銅脛甲"
      ],
      [
-      "鍛造錘",
-      "鍛鐵之冠"
-     ],
-     [
-      "鍛鐵之冠",
-      "鍛造錘"
-     ],
-     [
-      "阿斯垂德的創造",
-      "阿札克之瞳"
-     ],
-     [
-      "阿札克之瞳",
-      "阿斯垂德的創造"
-     ],
-     [
-      "靈長魔偶",
-      "靈魂束縛"
-     ],
-     [
-      "靈魂束縛",
-      "靈長魔偶"
-     ],
-     [
-      "高階探尋精髓",
-      "高階接地精髓"
-     ],
-     [
-      "高階接地精髓",
-      "高階探尋精髓"
+      "青銅脛甲",
+      "青金石戒指"
      ]
     ]
    },
@@ -4201,19 +4201,11 @@
     "pairs": [
      [
       "Thane Myrk's Rune of Summer",
-      "Thaumaturgic Flux (Level 4)"
-     ],
-     [
-      "Thaumaturgic Flux (Level 4)",
-      "Thane Myrk's Rune of Summer"
-     ],
-     [
-      "Thaumaturgic Flux (Level 4)",
       "Thaumaturgic Flux (Level 5)"
      ],
      [
       "Thaumaturgic Flux (Level 5)",
-      "Thaumaturgic Flux (Level 4)"
+      "Thane Myrk's Rune of Summer"
      ],
      [
       "Thaumaturgic Flux (Level 5)",
@@ -4496,314 +4488,312 @@
       "Ancient Liquid Envy"
      ],
      [
-      "Atziri's Step",
-      "Aureate Targe"
+      "Atziri's Soul Core of Devotion",
+      "Atziri's Soul Core of Inoculation"
      ],
      [
-      "Aureate Targe",
-      "Atziri's Step"
+      "Atziri's Soul Core of Inoculation",
+      "Atziri's Soul Core of Devotion"
      ],
      [
-      "Blueflame Bracers",
-      "Blunt Quiver"
+      "Blood Price",
+      "Bloodbarrier"
      ],
      [
-      "Blunt Quiver",
-      "Blueflame Bracers"
+      "Bloodbarrier",
+      "Blood Price"
      ],
      [
-      "Carving Hatchet",
-      "Cassis Helm"
+      "Carved Majesty",
+      "Carved Mischief"
      ],
      [
-      "Cassis Helm",
-      "Carving Hatchet"
+      "Carved Mischief",
+      "Carved Majesty"
      ],
      [
-      "Corona Amulet",
-      "Corona of the Red Sun"
+      "Construct Hammer",
+      "Controlled Metamorphosis"
      ],
      [
-      "Corona of the Red Sun",
-      "Corona Amulet"
+      "Controlled Metamorphosis",
+      "Construct Hammer"
      ],
      [
-      "Death Mail",
-      "Death Mantle"
+      "Dart Trap",
+      "Dastard Armour"
      ],
      [
-      "Death Mantle",
-      "Death Mail"
+      "Dastard Armour",
+      "Dart Trap"
      ],
      [
-      "Dustbloom",
-      "Dyad Crossbow"
+      "Dunkelhalt",
+      "Dusk Amulet"
      ],
      [
-      "Dyad Crossbow",
-      "Dustbloom"
+      "Dusk Amulet",
+      "Dunkelhalt"
      ],
      [
-      "Essence of the Breach",
-      "Essence of the Infinite"
+      "Essence of Sorcery",
+      "Essence of Thawing"
      ],
      [
-      "Essence of the Infinite",
-      "Essence of the Breach"
+      "Essence of Thawing",
+      "Essence of Sorcery"
      ],
      [
-      "Forge Maul",
-      "Forgotten Reliquary Key"
+      "Flying Spear",
+      "Font of Power"
      ],
      [
-      "Forgotten Reliquary Key",
-      "Forge Maul"
+      "Font of Power",
+      "Flying Spear"
      ],
      [
-      "Gold Ring",
-      "Goldcast Cuffs"
+      "Gold Amulet",
+      "Gold Circlet"
      ],
      [
-      "Goldcast Cuffs",
-      "Gold Ring"
+      "Gold Circlet",
+      "Gold Amulet"
      ],
      [
-      "Greater Mind Rune",
-      "Greater Orb of Augmentation"
+      "Greater Jeweller's Orb",
+      "Greater Life Flask"
      ],
      [
-      "Greater Orb of Augmentation",
-      "Greater Mind Rune"
+      "Greater Life Flask",
+      "Greater Jeweller's Orb"
      ],
      [
-      "Hexer's Robe",
-      "Hinekora's Lock"
+      "Heroic Armour",
+      "Heroic Tragedy"
      ],
      [
-      "Hinekora's Lock",
-      "Hexer's Robe"
+      "Heroic Tragedy",
+      "Heroic Armour"
      ],
      [
-      "Ironclad Vestments",
-      "Irongrasp"
+      "Iron Ring",
+      "Iron Rune"
      ],
      [
-      "Irongrasp",
-      "Ironclad Vestments"
+      "Iron Rune",
+      "Iron Ring"
      ],
      [
-      "Legacy of Amor Mandragora",
-      "Legacy of Ashrend"
+      "Lattice Sandals",
+      "Lavianga's Spirits"
      ],
      [
-      "Legacy of Ashrend",
-      "Legacy of Amor Mandragora"
+      "Lavianga's Spirits",
+      "Lattice Sandals"
      ],
      [
-      "Lesser Essence of Enhancement",
-      "Lesser Essence of Flames"
+      "Legacy of Twisted Empyrean",
+      "Legacy of Tyranny's Grip"
      ],
      [
-      "Lesser Essence of Flames",
-      "Lesser Essence of Enhancement"
+      "Legacy of Tyranny's Grip",
+      "Legacy of Twisted Empyrean"
      ],
      [
-      "Makeshift Crossbow",
-      "Maligaro's Virtuosity"
+      "Lunar Quarterstaff",
+      "Lupine Sceptre"
      ],
      [
-      "Maligaro's Virtuosity",
-      "Makeshift Crossbow"
+      "Lupine Sceptre",
+      "Lunar Quarterstaff"
      ],
      [
-      "Oak Buckler",
-      "Oak Greathammer"
+      "Nascent Hope",
+      "Nazir's Judgement"
      ],
      [
-      "Oak Greathammer",
-      "Oak Buckler"
+      "Nazir's Judgement",
+      "Nascent Hope"
      ],
      [
-      "Orb of Augmentation",
-      "Orb of Chance"
+      "Omen of Sinistral Necromancy",
+      "Omen of the Ancients"
      ],
      [
-      "Orb of Chance",
-      "Orb of Augmentation"
+      "Omen of the Ancients",
+      "Omen of Sinistral Necromancy"
      ],
      [
-      "Perfect Essence of the Body",
-      "Perfect Essence of the Infinite"
+      "Perfect Essence of Abrasion",
+      "Perfect Essence of Alacrity"
      ],
      [
-      "Perfect Essence of the Infinite",
-      "Perfect Essence of the Body"
+      "Perfect Essence of Alacrity",
+      "Perfect Essence of Abrasion"
      ],
      [
-      "Profane Cleaver",
-      "Pronged Spear"
+      "Preserved Collarbone",
+      "Preserved Cranium"
      ],
      [
-      "Pronged Spear",
-      "Profane Cleaver"
+      "Preserved Cranium",
+      "Preserved Collarbone"
      ],
      [
-      "Riding Coat",
-      "Righteous Cuffs"
+      "Refined Uul-Netol's Catalyst",
+      "Refined Xoph's Catalyst"
      ],
      [
-      "Righteous Cuffs",
-      "Riding Coat"
+      "Refined Xoph's Catalyst",
+      "Refined Uul-Netol's Catalyst"
      ],
      [
-      "Runeforged Attuned Focus",
-      "Runeforged Aureate Targe"
+      "Runeforged Ancestral Mail",
+      "Runeforged Ancestral Tiara"
      ],
      [
-      "Runeforged Aureate Targe",
-      "Runeforged Attuned Focus"
+      "Runeforged Ancestral Tiara",
+      "Runeforged Ancestral Mail"
      ],
      [
-      "Runeforged Cryptic Crown",
-      "Runeforged Cryptic Helm"
+      "Runeforged Commander Greathelm",
+      "Runeforged Composite Bow"
      ],
      [
-      "Runeforged Cryptic Helm",
-      "Runeforged Cryptic Crown"
+      "Runeforged Composite Bow",
+      "Runeforged Commander Greathelm"
      ],
      [
-      "Runeforged Flexile Sabatons",
-      "Runeforged Flowing Raiment"
+      "Runeforged Familial Talisman",
+      "Runeforged Faridun Mask"
      ],
      [
-      "Runeforged Flowing Raiment",
-      "Runeforged Flexile Sabatons"
+      "Runeforged Faridun Mask",
+      "Runeforged Familial Talisman"
      ],
      [
-      "Runeforged Iron Cuirass",
-      "Runeforged Iron Greaves"
+      "Runeforged Hermit Garb",
+      "Runeforged Heroic Armour"
      ],
      [
-      "Runeforged Iron Greaves",
-      "Runeforged Iron Cuirass"
+      "Runeforged Heroic Armour",
+      "Runeforged Hermit Garb"
      ],
      [
-      "Runeforged Padded Leggings",
-      "Runeforged Painted Tower Shield"
+      "Runeforged Mystic Raiment",
+      "Runeforged Nettle Talisman"
      ],
      [
-      "Runeforged Painted Tower Shield",
-      "Runeforged Padded Leggings"
+      "Runeforged Nettle Talisman",
+      "Runeforged Mystic Raiment"
      ],
      [
-      "Runeforged Shaded Mask",
-      "Runeforged Shaman Mantle"
+      "Runeforged Scale Mail",
+      "Runeforged Scalper's Jacket"
      ],
      [
-      "Runeforged Shaman Mantle",
-      "Runeforged Shaded Mask"
+      "Runeforged Scalper's Jacket",
+      "Runeforged Scale Mail"
      ],
      [
-      "Runeforged Tonal Focus",
-      "Runeforged Torment Jacket"
+      "Runeforged Studded Vest",
+      "Runeforged Sturdy Crossbow"
      ],
      [
-      "Runeforged Torment Jacket",
-      "Runeforged Tonal Focus"
+      "Runeforged Sturdy Crossbow",
+      "Runeforged Studded Vest"
      ],
      [
-      "Runemastered Ancient Mail",
-      "Runemastered Ancient Visor"
+      "Runeforged Woven Cap",
+      "Runeforged Woven Focus"
      ],
      [
-      "Runemastered Ancient Visor",
-      "Runemastered Ancient Mail"
+      "Runeforged Woven Focus",
+      "Runeforged Woven Cap"
      ],
      [
-      "Runemastered Hardwood Targe",
-      "Runemastered Havoc Raiment"
+      "Runemastered Firm Bracers",
+      "Runemastered Full Plate"
      ],
      [
-      "Runemastered Havoc Raiment",
-      "Runemastered Hardwood Targe"
+      "Runemastered Full Plate",
+      "Runemastered Firm Bracers"
      ],
      [
-      "Runemastered Sacrificial Regalia",
-      "Runemastered Scale Mail"
+      "Runemastered Primal Markings",
+      "Runemastered Quilted Vest"
      ],
      [
-      "Runemastered Scale Mail",
-      "Runemastered Sacrificial Regalia"
+      "Runemastered Quilted Vest",
+      "Runemastered Primal Markings"
      ],
      [
-      "Runemastered Wooden Club",
-      "Runemastered Woven Focus"
+      "Runemastered Velour Shoes",
+      "Runemastered Velvet Cap"
      ],
      [
-      "Runemastered Woven Focus",
-      "Runemastered Wooden Club"
+      "Runemastered Velvet Cap",
+      "Runemastered Velour Shoes"
      ],
      [
-      "Serpentscale Coat",
-      "Serrated Quiver"
+      "Secondary Calamity Fragment",
+      "Sectarian Crest Shield"
      ],
      [
-      "Serrated Quiver",
-      "Serpentscale Coat"
+      "Sectarian Crest Shield",
+      "Secondary Calamity Fragment"
      ],
      [
-      "Soldiering Sabatons",
-      "Solemn Maul"
+      "Smithing Hammer",
+      "Smooth Quarterstaff"
      ],
      [
-      "Solemn Maul",
-      "Soldiering Sabatons"
+      "Smooth Quarterstaff",
+      "Smithing Hammer"
      ],
      [
-      "Stone Rune",
-      "Stone Targe"
+      "Steelmail Gauntlets",
+      "Steelpoint Quarterstaff"
      ],
      [
-      "Stone Targe",
-      "Stone Rune"
+      "Steelpoint Quarterstaff",
+      "Steelmail Gauntlets"
      ],
      [
-      "The Arbiter's Reliquary Key",
-      "The Auspex"
+      "Tenebrous Ring",
+      "Tense Crossbow"
      ],
      [
-      "The Auspex",
-      "The Arbiter's Reliquary Key"
+      "Tense Crossbow",
+      "Tenebrous Ring"
      ],
      [
-      "Time-Lost Ruby",
-      "Time-Lost Sapphire"
+      "The Unleashed",
+      "The Vertex"
      ],
      [
-      "Time-Lost Sapphire",
-      "Time-Lost Ruby"
+      "The Vertex",
+      "The Unleashed"
      ],
      [
-      "Vaal Blacksmith's Infuser",
-      "Vaal Catalysing Infuser"
+      "Ultimate Mana Flask",
+      "Ultra Greatsword"
      ],
      [
-      "Vaal Catalysing Infuser",
-      "Vaal Blacksmith's Infuser"
+      "Ultra Greatsword",
+      "Ultimate Mana Flask"
      ],
      [
-      "Ward Rune",
-      "Warded Helm"
+      "Voltaic Staff",
+      "Voltaxic Rift"
      ],
      [
-      "Warded Helm",
-      "Ward Rune"
+      "Voltaxic Rift",
+      "Voltaic Staff"
      ]
     ]
    },
    "output": [
-    -1,
-    1,
     -1,
     1,
     -1,
@@ -5129,7 +5119,7 @@
      "Talismans": 31,
      "Charms": 13,
      "Relics": 7,
-     "Map_Fragments": 11,
+     "Map_Fragments": 10,
      "Helmets": 257,
      "Pinnacle_Keys": 10,
      "Two_Hand_Swords": 13,
@@ -5151,9 +5141,9 @@
      "Belts": 17,
      "Inscribed_Ultimatum": 1,
      "Waystones": 16,
-     "Stackable_Currency": 147,
+     "Stackable_Currency": 145,
      "Catalysts": 26,
-     "Augment": 295,
+     "Augment": 313,
      "Omen": 50,
      "Splinter": 4,
      "Essence": 82,
@@ -5174,8 +5164,8 @@
      "jewellery": 98,
      "flask": 31,
      "jewel": 9,
-     "currency": 605,
-     "map": 51,
+     "currency": 621,
+     "map": 50,
      "other": 32,
      "unique": 445
     },
@@ -6618,10 +6608,10 @@
        "lines": []
       },
       "cn": {
-       "name": "奥杜尔之传说"
+       "name": "Aldur's Saga"
       },
       "tw": {
-       "name": "阿德爾的傳奇"
+       "name": "Aldur's Saga"
       }
      },
      {
@@ -6632,10 +6622,10 @@
        "lines": []
       },
       "cn": {
-       "name": "梅德维德之传说"
+       "name": "Medved's Saga"
       },
       "tw": {
-       "name": "梅德偉的傳奇"
+       "name": "Medved's Saga"
       }
      },
      {
@@ -6646,10 +6636,10 @@
        "lines": []
       },
       "cn": {
-       "name": "欧罗什之传说"
+       "name": "Olroth's Saga"
       },
       "tw": {
-       "name": "奧爾羅斯的傳奇"
+       "name": "Olroth's Saga"
       }
      },
      {
@@ -6660,10 +6650,10 @@
        "lines": []
       },
       "cn": {
-       "name": "深渊回响预兆"
+       "name": "Omen of Abyssal Echoes"
       },
       "tw": {
-       "name": "深淵迴響之兆"
+       "name": "Omen of Abyssal Echoes"
       }
      },
      {
@@ -6674,10 +6664,10 @@
        "lines": []
       },
       "cn": {
-       "name": "进步预兆"
+       "name": "Omen of Amelioration"
       },
       "tw": {
-       "name": "改善之兆"
+       "name": "Omen of Amelioration"
       }
      },
      {
@@ -6688,10 +6678,10 @@
        "lines": []
       },
       "cn": {
-       "name": "有求必应预兆"
+       "name": "Omen of Answered Prayers"
       },
       "tw": {
-       "name": "回應祈禱之兆"
+       "name": "Omen of Answered Prayers"
       }
      },
      {
@@ -6702,10 +6692,10 @@
        "lines": []
       },
       "cn": {
-       "name": "互换预兆"
+       "name": "Omen of Bartering"
       },
       "tw": {
-       "name": "還價之兆"
+       "name": "Omen of Bartering"
       }
      },
      {
@@ -6716,10 +6706,10 @@
        "lines": []
       },
       "cn": {
-       "name": "催化崇高预兆"
+       "name": "Omen of Catalysing Exaltation"
       },
       "tw": {
-       "name": "催化喜悅之兆"
+       "name": "Omen of Catalysing Exaltation"
       }
      },
      {
@@ -6730,10 +6720,10 @@
        "lines": []
       },
       "cn": {
-       "name": "机遇预兆"
+       "name": "Omen of Chance"
       },
       "tw": {
-       "name": "機會之兆"
+       "name": "Omen of Chance"
       }
      },
      {
@@ -6744,10 +6734,10 @@
        "lines": []
       },
       "cn": {
-       "name": "混沌效能预兆"
+       "name": "Omen of Chaotic Effectiveness"
       },
       "tw": {
-       "name": "混沌效用之兆"
+       "name": "Omen of Chaotic Effectiveness"
       }
      },
      {
@@ -6758,10 +6748,10 @@
        "lines": []
       },
       "cn": {
-       "name": "混沌怪物预兆"
+       "name": "Omen of Chaotic Monsters"
       },
       "tw": {
-       "name": "混沌怪物之兆"
+       "name": "Omen of Chaotic Monsters"
       }
      },
      {
@@ -6772,10 +6762,10 @@
        "lines": []
       },
       "cn": {
-       "name": "混沌数量预兆"
+       "name": "Omen of Chaotic Quantity"
       },
       "tw": {
-       "name": "混沌數量之兆"
+       "name": "Omen of Chaotic Quantity"
       }
      },
      {
@@ -6786,10 +6776,10 @@
        "lines": []
       },
       "cn": {
-       "name": "混沌稀有预兆"
+       "name": "Omen of Chaotic Rarity"
       },
       "tw": {
-       "name": "混沌稀有度之兆"
+       "name": "Omen of Chaotic Rarity"
       }
      },
      {
@@ -6800,10 +6790,10 @@
        "lines": []
       },
       "cn": {
-       "name": "腐化预兆"
+       "name": "Omen of Corruption"
       },
       "tw": {
-       "name": "腐化之兆"
+       "name": "Omen of Corruption"
       }
      },
      {
@@ -6814,10 +6804,10 @@
        "lines": []
       },
       "cn": {
-       "name": "右旋炼金预兆"
+       "name": "Omen of Dextral Alchemy"
       },
       "tw": {
-       "name": "右旋煉金之兆"
+       "name": "Omen of Dextral Alchemy"
       }
      },
      {
@@ -6828,10 +6818,10 @@
        "lines": []
       },
       "cn": {
-       "name": "右旋剥离预兆"
+       "name": "Omen of Dextral Annulment"
       },
       "tw": {
-       "name": "右旋廢止之兆"
+       "name": "Omen of Dextral Annulment"
       }
      },
      {
@@ -6842,10 +6832,10 @@
        "lines": []
       },
       "cn": {
-       "name": "右旋加冕预兆"
+       "name": "Omen of Dextral Coronation"
       },
       "tw": {
-       "name": "右旋加冕之兆"
+       "name": "Omen of Dextral Coronation"
       }
      },
      {
@@ -6856,10 +6846,10 @@
        "lines": []
       },
       "cn": {
-       "name": "右旋结晶预兆"
+       "name": "Omen of Dextral Crystallisation"
       },
       "tw": {
-       "name": "右旋結晶之兆"
+       "name": "Omen of Dextral Crystallisation"
       }
      },
      {
@@ -6870,10 +6860,10 @@
        "lines": []
       },
       "cn": {
-       "name": "右旋消抹预兆"
+       "name": "Omen of Dextral Erasure"
       },
       "tw": {
-       "name": "右旋抺除之兆"
+       "name": "Omen of Dextral Erasure"
       }
      },
      {
@@ -6884,10 +6874,10 @@
        "lines": []
       },
       "cn": {
-       "name": "右旋崇高预兆"
+       "name": "Omen of Dextral Exaltation"
       },
       "tw": {
-       "name": "右旋提升之兆"
+       "name": "Omen of Dextral Exaltation"
       }
      },
      {
@@ -6898,10 +6888,10 @@
        "lines": []
       },
       "cn": {
-       "name": "右旋死灵预兆"
+       "name": "Omen of Dextral Necromancy"
       },
       "tw": {
-       "name": "右旋死靈術之兆"
+       "name": "Omen of Dextral Necromancy"
       }
      },
      {
@@ -6912,10 +6902,10 @@
        "lines": []
       },
       "cn": {
-       "name": "强运预兆"
+       "name": "Omen of Gambling"
       },
       "tw": {
-       "name": "博弈之兆"
+       "name": "Omen of Gambling"
       }
      },
      {
@@ -6926,10 +6916,10 @@
        "lines": []
       },
       "cn": {
-       "name": "强效剥离预兆"
+       "name": "Omen of Greater Annulment"
       },
       "tw": {
-       "name": "大幅廢止之兆"
+       "name": "Omen of Greater Annulment"
       }
      },
      {
@@ -6940,10 +6930,10 @@
        "lines": []
       },
       "cn": {
-       "name": "强效崇高预兆"
+       "name": "Omen of Greater Exaltation"
       },
       "tw": {
-       "name": "大幅提升之兆"
+       "name": "Omen of Greater Exaltation"
       }
      },
      {
@@ -6954,10 +6944,10 @@
        "lines": []
       },
       "cn": {
-       "name": "同质化加冕预兆"
+       "name": "Omen of Homogenising Coronation"
       },
       "tw": {
-       "name": "均勻加冕之兆"
+       "name": "Omen of Homogenising Coronation"
       }
      },
      {
@@ -6968,10 +6958,10 @@
        "lines": []
       },
       "cn": {
-       "name": "同质化崇高预兆"
+       "name": "Omen of Homogenising Exaltation"
       },
       "tw": {
-       "name": "均勻喜悅之兆"
+       "name": "Omen of Homogenising Exaltation"
       }
      },
      {
@@ -6982,10 +6972,10 @@
        "lines": []
       },
       "cn": {
-       "name": "光明预兆"
+       "name": "Omen of Light"
       },
       "tw": {
-       "name": "光明之兆"
+       "name": "Omen of Light"
       }
      },
      {
@@ -6996,10 +6986,10 @@
        "lines": []
       },
       "cn": {
-       "name": "腐烂预兆"
+       "name": "Omen of Putrefaction"
       },
       "tw": {
-       "name": "腐敗之兆"
+       "name": "Omen of Putrefaction"
       }
      },
      {
@@ -7010,10 +7000,10 @@
        "lines": []
       },
       "cn": {
-       "name": "重组预兆"
+       "name": "Omen of Recombination"
       },
       "tw": {
-       "name": "重組之兆"
+       "name": "Omen of Recombination"
       }
      },
      {
@@ -7024,10 +7014,10 @@
        "lines": []
       },
       "cn": {
-       "name": "恢复预兆"
+       "name": "Omen of Refreshment"
       },
       "tw": {
-       "name": "刷新之兆"
+       "name": "Omen of Refreshment"
       }
      },
      {
@@ -7038,10 +7028,10 @@
        "lines": []
       },
       "cn": {
-       "name": "增援预兆"
+       "name": "Omen of Reinforcements"
       },
       "tw": {
-       "name": "增援之兆"
+       "name": "Omen of Reinforcements"
       }
      },
      {
@@ -7052,10 +7042,10 @@
        "lines": []
       },
       "cn": {
-       "name": "复苏预兆"
+       "name": "Omen of Resurgence"
       },
       "tw": {
-       "name": "復興之兆"
+       "name": "Omen of Resurgence"
       }
      },
      {
@@ -7066,10 +7056,10 @@
        "lines": []
       },
       "cn": {
-       "name": "神圣预兆"
+       "name": "Omen of Sanctification"
       },
       "tw": {
-       "name": "聖化之兆"
+       "name": "Omen of Sanctification"
       }
      },
      {
@@ -7080,10 +7070,10 @@
        "lines": []
       },
       "cn": {
-       "name": "秘密暗格预兆"
+       "name": "Omen of Secret Compartments"
       },
       "tw": {
-       "name": "密室之兆"
+       "name": "Omen of Secret Compartments"
       }
      },
      {
@@ -7094,10 +7084,10 @@
        "lines": []
       },
       "cn": {
-       "name": "左旋炼金预兆"
+       "name": "Omen of Sinistral Alchemy"
       },
       "tw": {
-       "name": "左旋煉金之兆"
+       "name": "Omen of Sinistral Alchemy"
       }
      },
      {
@@ -7108,10 +7098,10 @@
        "lines": []
       },
       "cn": {
-       "name": "左旋剥离预兆"
+       "name": "Omen of Sinistral Annulment"
       },
       "tw": {
-       "name": "左旋廢止之兆"
+       "name": "Omen of Sinistral Annulment"
       }
      },
      {
@@ -7122,10 +7112,10 @@
        "lines": []
       },
       "cn": {
-       "name": "左旋加冕预兆"
+       "name": "Omen of Sinistral Coronation"
       },
       "tw": {
-       "name": "左旋加冕之兆"
+       "name": "Omen of Sinistral Coronation"
       }
      },
      {
@@ -7136,10 +7126,10 @@
        "lines": []
       },
       "cn": {
-       "name": "左旋结晶预兆"
+       "name": "Omen of Sinistral Crystallisation"
       },
       "tw": {
-       "name": "左旋結晶之兆"
+       "name": "Omen of Sinistral Crystallisation"
       }
      },
      {
@@ -7150,10 +7140,10 @@
        "lines": []
       },
       "cn": {
-       "name": "左旋消抹预兆"
+       "name": "Omen of Sinistral Erasure"
       },
       "tw": {
-       "name": "左旋抺除之兆"
+       "name": "Omen of Sinistral Erasure"
       }
      },
      {
@@ -7164,10 +7154,10 @@
        "lines": []
       },
       "cn": {
-       "name": "左旋崇高预兆"
+       "name": "Omen of Sinistral Exaltation"
       },
       "tw": {
-       "name": "左旋提升之兆"
+       "name": "Omen of Sinistral Exaltation"
       }
      },
      {
@@ -7178,10 +7168,10 @@
        "lines": []
       },
       "cn": {
-       "name": "左旋死灵预兆"
+       "name": "Omen of Sinistral Necromancy"
       },
       "tw": {
-       "name": "左旋死靈術之兆"
+       "name": "Omen of Sinistral Necromancy"
       }
      },
      {
@@ -7192,10 +7182,10 @@
        "lines": []
       },
       "cn": {
-       "name": "消减预兆"
+       "name": "Omen of Whittling"
       },
       "tw": {
-       "name": "削切之兆"
+       "name": "Omen of Whittling"
       }
      },
      {
@@ -7206,10 +7196,10 @@
        "lines": []
       },
       "cn": {
-       "name": "远古预兆"
+       "name": "Omen of the Ancients"
       },
       "tw": {
-       "name": "遠古之兆"
+       "name": "Omen of the Ancients"
       }
      },
      {
@@ -7220,10 +7210,10 @@
        "lines": []
       },
       "cn": {
-       "name": "黑血预兆"
+       "name": "Omen of the Blackblooded"
       },
       "tw": {
-       "name": "黑血者之兆"
+       "name": "Omen of the Blackblooded"
       }
      },
      {
@@ -7234,10 +7224,10 @@
        "lines": []
       },
       "cn": {
-       "name": "祝福预兆"
+       "name": "Omen of the Blessed"
       },
       "tw": {
-       "name": "祝福之兆"
+       "name": "Omen of the Blessed"
       }
      },
      {
@@ -7248,10 +7238,10 @@
        "lines": []
       },
       "cn": {
-       "name": "狩猎预兆"
+       "name": "Omen of the Hunt"
       },
       "tw": {
-       "name": "狩獵之兆"
+       "name": "Omen of the Hunt"
       }
      },
      {
@@ -7262,10 +7252,10 @@
        "lines": []
       },
       "cn": {
-       "name": "领主预兆"
+       "name": "Omen of the Liege"
       },
       "tw": {
-       "name": "諸侯之兆"
+       "name": "Omen of the Liege"
       }
      },
      {
@@ -7276,10 +7266,10 @@
        "lines": []
       },
       "cn": {
-       "name": "至高预兆"
+       "name": "Omen of the Sovereign"
       },
       "tw": {
-       "name": "領主之兆"
+       "name": "Omen of the Sovereign"
       }
      },
      {
@@ -7290,10 +7280,10 @@
        "lines": []
       },
       "cn": {
-       "name": "乌崔德之传说"
+       "name": "Uhtred's Saga"
       },
       "tw": {
-       "name": "烏特雷的傳奇"
+       "name": "Uhtred's Saga"
       }
      },
      {
@@ -7304,118 +7294,118 @@
        "lines": []
       },
       "cn": {
-       "name": "沃拉娜之传说"
+       "name": "Vorana's Saga"
       },
       "tw": {
-       "name": "沃拉娜的傳奇"
+       "name": "Vorana's Saga"
       }
      }
     ]
    },
    "output": {
     "cn": [
-     "Uhtreds_Saga",
-     "Omen_of_Bartering",
-     "Omen_of_Catalysing_Exaltation",
-     "Omen_of_Light",
-     "Omen_of_Dextral_Annulment",
-     "Omen_of_Dextral_Coronation",
-     "Omen_of_Dextral_Exaltation",
-     "Omen_of_Dextral_Necromancy",
-     "Omen_of_Dextral_Erasure",
-     "Omen_of_Dextral_Alchemy",
-     "Omen_of_Dextral_Crystallisation",
-     "Omen_of_Homogenising_Coronation",
-     "Omen_of_Homogenising_Exaltation",
-     "Omen_of_Reinforcements",
-     "Omen_of_Resurgence",
      "Aldurs_Saga",
-     "Omen_of_Sinistral_Annulment",
-     "Omen_of_Sinistral_Coronation",
-     "Omen_of_Sinistral_Exaltation",
-     "Omen_of_Sinistral_Necromancy",
-     "Omen_of_Sinistral_Erasure",
-     "Omen_of_Sinistral_Alchemy",
-     "Omen_of_Sinistral_Crystallisation",
-     "Omen_of_Greater_Annulment",
-     "Omen_of_Greater_Exaltation",
-     "Omen_of_Gambling",
-     "Omen_of_Refreshment",
-     "Omen_of_Answered_Prayers",
-     "Omen_of_Chance",
      "Medveds_Saga",
      "Olroths_Saga",
-     "Voranas_Saga",
-     "Omen_of_Whittling",
      "Omen_of_Abyssal_Echoes",
-     "Omen_of_Chaotic_Monsters",
+     "Omen_of_Amelioration",
+     "Omen_of_Answered_Prayers",
+     "Omen_of_Bartering",
+     "Omen_of_Catalysing_Exaltation",
+     "Omen_of_Chance",
      "Omen_of_Chaotic_Effectiveness",
+     "Omen_of_Chaotic_Monsters",
      "Omen_of_Chaotic_Quantity",
      "Omen_of_Chaotic_Rarity",
-     "Omen_of_the_Hunt",
-     "Omen_of_the_Blessed",
+     "Omen_of_Corruption",
+     "Omen_of_Dextral_Alchemy",
+     "Omen_of_Dextral_Annulment",
+     "Omen_of_Dextral_Coronation",
+     "Omen_of_Dextral_Crystallisation",
+     "Omen_of_Dextral_Erasure",
+     "Omen_of_Dextral_Exaltation",
+     "Omen_of_Dextral_Necromancy",
+     "Omen_of_Gambling",
+     "Omen_of_Greater_Annulment",
+     "Omen_of_Greater_Exaltation",
+     "Omen_of_Homogenising_Coronation",
+     "Omen_of_Homogenising_Exaltation",
+     "Omen_of_Light",
+     "Omen_of_Putrefaction",
+     "Omen_of_Recombination",
+     "Omen_of_Refreshment",
+     "Omen_of_Reinforcements",
+     "Omen_of_Resurgence",
      "Omen_of_Sanctification",
      "Omen_of_Secret_Compartments",
-     "Omen_of_Corruption",
-     "Omen_of_Putrefaction",
-     "Omen_of_the_Sovereign",
-     "Omen_of_Amelioration",
+     "Omen_of_Sinistral_Alchemy",
+     "Omen_of_Sinistral_Annulment",
+     "Omen_of_Sinistral_Coronation",
+     "Omen_of_Sinistral_Crystallisation",
+     "Omen_of_Sinistral_Erasure",
+     "Omen_of_Sinistral_Exaltation",
+     "Omen_of_Sinistral_Necromancy",
      "Omen_of_the_Ancients",
-     "Omen_of_Recombination",
+     "Omen_of_the_Blackblooded",
+     "Omen_of_the_Blessed",
+     "Omen_of_the_Hunt",
      "Omen_of_the_Liege",
-     "Omen_of_the_Blackblooded"
+     "Omen_of_the_Sovereign",
+     "Omen_of_Whittling",
+     "Uhtreds_Saga",
+     "Voranas_Saga"
     ],
     "tw": [
+     "Aldurs_Saga",
+     "Medveds_Saga",
+     "Olroths_Saga",
+     "Omen_of_Abyssal_Echoes",
+     "Omen_of_Amelioration",
+     "Omen_of_Answered_Prayers",
+     "Omen_of_Bartering",
      "Omen_of_Catalysing_Exaltation",
-     "Omen_of_Light",
-     "Omen_of_Refreshment",
-     "Omen_of_Whittling",
-     "Omen_of_Gambling",
-     "Omen_of_Dextral_Coronation",
+     "Omen_of_Chance",
+     "Omen_of_Chaotic_Effectiveness",
+     "Omen_of_Chaotic_Monsters",
+     "Omen_of_Chaotic_Quantity",
+     "Omen_of_Chaotic_Rarity",
+     "Omen_of_Corruption",
+     "Omen_of_Dextral_Alchemy",
      "Omen_of_Dextral_Annulment",
+     "Omen_of_Dextral_Coronation",
+     "Omen_of_Dextral_Crystallisation",
      "Omen_of_Dextral_Erasure",
      "Omen_of_Dextral_Exaltation",
      "Omen_of_Dextral_Necromancy",
-     "Omen_of_Dextral_Alchemy",
-     "Omen_of_Dextral_Crystallisation",
-     "Omen_of_Answered_Prayers",
-     "Omen_of_Homogenising_Coronation",
-     "Omen_of_Homogenising_Exaltation",
-     "Omen_of_Reinforcements",
+     "Omen_of_Gambling",
      "Omen_of_Greater_Annulment",
      "Omen_of_Greater_Exaltation",
-     "Olroths_Saga",
+     "Omen_of_Homogenising_Coronation",
+     "Omen_of_Homogenising_Exaltation",
+     "Omen_of_Light",
+     "Omen_of_Putrefaction",
+     "Omen_of_Recombination",
+     "Omen_of_Refreshment",
+     "Omen_of_Reinforcements",
+     "Omen_of_Resurgence",
+     "Omen_of_Sanctification",
      "Omen_of_Secret_Compartments",
-     "Omen_of_Sinistral_Coronation",
+     "Omen_of_Sinistral_Alchemy",
      "Omen_of_Sinistral_Annulment",
+     "Omen_of_Sinistral_Coronation",
+     "Omen_of_Sinistral_Crystallisation",
      "Omen_of_Sinistral_Erasure",
      "Omen_of_Sinistral_Exaltation",
      "Omen_of_Sinistral_Necromancy",
-     "Omen_of_Sinistral_Alchemy",
-     "Omen_of_Sinistral_Crystallisation",
-     "Omen_of_Resurgence",
-     "Omen_of_Amelioration",
-     "Medveds_Saga",
-     "Omen_of_Chance",
-     "Voranas_Saga",
-     "Omen_of_Abyssal_Echoes",
-     "Omen_of_Chaotic_Monsters",
-     "Omen_of_Chaotic_Effectiveness",
-     "Omen_of_Chaotic_Quantity",
-     "Omen_of_Chaotic_Rarity",
-     "Uhtreds_Saga",
-     "Omen_of_the_Hunt",
-     "Omen_of_the_Blessed",
-     "Omen_of_Sanctification",
-     "Omen_of_Corruption",
-     "Omen_of_Putrefaction",
-     "Omen_of_the_Liege",
      "Omen_of_the_Ancients",
-     "Omen_of_Bartering",
-     "Omen_of_Recombination",
-     "Aldurs_Saga",
+     "Omen_of_the_Blackblooded",
+     "Omen_of_the_Blessed",
+     "Omen_of_the_Hunt",
+     "Omen_of_the_Liege",
      "Omen_of_the_Sovereign",
-     "Omen_of_the_Blackblooded"
+     "Omen_of_Whittling",
+     "Uhtreds_Saga",
+     "Voranas_Saga"
     ],
     "en": [
      "Aldurs_Saga",
@@ -7588,20 +7578,6 @@
       }
      },
      {
-      "slug": "Simulacrum",
-      "cls": "Map_Fragments",
-      "en": {
-       "name": "Simulacrum",
-       "lines": []
-      },
-      "cn": {
-       "name": "梦魇拟像"
-      },
-      "tw": {
-       "name": "幻像異界"
-      }
-     },
-     {
       "slug": "The_Triskelion_Reforged",
       "cls": "Map_Fragments",
       "en": {
@@ -7638,7 +7614,6 @@
      "Idol_of_Estazunti",
      "Kulemaks_Invitation",
      "Cowardly_Fate",
-     "Simulacrum",
      "Ravens_Reflection",
      "Victorious_Fate",
      "Breachlord_Sac",
@@ -7649,7 +7624,6 @@
      "The_Triskelion_Reforged",
      "Victorious_Fate",
      "Head_of_the_King",
-     "Simulacrum",
      "Cowardly_Fate",
      "Ravens_Reflection",
      "Deadly_Fate",
@@ -7667,7 +7641,6 @@
      "Idol_of_Estazunti",
      "Kulemaks_Invitation",
      "Ravens_Reflection",
-     "Simulacrum",
      "The_Triskelion_Reforged",
      "Victorious_Fate"
     ]
@@ -11594,24 +11567,24 @@
       }
      },
      {
-      "slug": "Idol_of_Estazunti",
-      "cls": "Map_Fragments",
+      "slug": "Incense_Relic",
+      "cls": "Relics",
       "en": {
-       "name": "Idol of Estazunti",
+       "name": "Incense Relic",
        "lines": []
       },
       "cn": {
-       "name": "埃斯塔祖提的雕像"
+       "name": "熏香遗物"
       },
       "tw": {
-       "name": "艾斯祖太之偶"
+       "name": "香爐聖物"
       }
      },
      {
-      "slug": "Runeforged_Hexers_Robe",
-      "cls": "Body_Armours",
+      "slug": "Runeforged_Imperial_Greathelm",
+      "cls": "Helmets",
       "en": {
-       "name": "Runeforged Hexer's Robe",
+       "name": "Runeforged Imperial Greathelm",
        "lines": [
         {
          "k": "req",
@@ -11620,14 +11593,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 11",
+           "t": "Level 80",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "21 Int",
+           "t": "115 Str",
            "hl": 1
           }
          ]
@@ -11635,17 +11608,17 @@
        ]
       },
       "cn": {
-       "name": "符文魔蛊长袍"
+       "name": "符文帝国巨盔"
       },
       "tw": {
-       "name": "符鍛咒術師長袍"
+       "name": "符鍛帝國巨盔"
       }
      },
      {
-      "slug": "Runemastered_Trimmed_Greaves",
+      "slug": "Runemastered_Velour_Shoes",
       "cls": "Boots",
       "en": {
-       "name": "Runemastered Trimmed Greaves",
+       "name": "Runemastered Velour Shoes",
        "lines": [
         {
          "k": "req",
@@ -11654,14 +11627,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 40",
+           "t": "Level 65",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "54 Str",
+           "t": "47 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "47 Int",
            "hl": 1
           }
          ]
@@ -11669,24 +11649,37 @@
        ]
       },
       "cn": {
-       "name": "符文师匠镶边胫甲"
+       "name": "符文师匠鹅绒便鞋"
       },
       "tw": {
-       "name": "符煉鑲邊脛甲"
+       "name": "符煉絲絨輕鞋"
       }
      },
      {
-      "slug": "Exalted_Orb",
-      "cls": "Stackable_Currency",
+      "slug": "Fenumus_Rune_of_Spinning",
+      "cls": "Augment",
       "en": {
-       "name": "Exalted Orb",
-       "lines": []
+       "name": "Fenumus' Rune of Spinning",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
       },
       "cn": {
-       "name": "崇高石"
+       "name": "Fenumus' Rune of Spinning"
       },
       "tw": {
-       "name": "崇高石"
+       "name": "Fenumus' Rune of Spinning"
       }
      }
     ],
@@ -13504,7 +13497,7 @@
        ]
       },
       "cn": {
-       "name": "Tethering Bands"
+       "name": "锁魂束带"
       },
       "tw": {
        "name": "解脫纏帶"
@@ -13626,10 +13619,10 @@
        "lines": []
       },
       "cn": {
-       "name": "远古浓缩的液化痛苦"
+       "name": "Ancient Concentrated Liquid Suffering"
       },
       "tw": {
-       "name": "遠古濃縮液態苦難"
+       "name": "Ancient Concentrated Liquid Suffering"
       }
      },
      {
@@ -13653,10 +13646,10 @@
        ]
       },
       "cn": {
-       "name": "碎离之远古符文"
+       "name": "Ancient Rune of Shattering"
       },
       "tw": {
-       "name": "遠古粉碎符文"
+       "name": "Ancient Rune of Shattering"
       }
      },
      {
@@ -13667,10 +13660,10 @@
        "lines": []
       },
       "cn": {
-       "name": "浓缩的液化痛苦"
+       "name": "Concentrated Liquid Suffering"
       },
       "tw": {
-       "name": "濃縮液態苦難"
+       "name": "Concentrated Liquid Suffering"
       }
      },
      {
@@ -13681,10 +13674,64 @@
        "lines": []
       },
       "cn": {
-       "name": "破溃宝珠"
+       "name": "Fracturing Orb"
       },
       "tw": {
-       "name": "破裂石"
+       "name": "Fracturing Orb"
+      }
+     },
+     {
+      "slug": "Jiquanis_Soul_Core_of_Severing",
+      "cls": "Augment",
+      "en": {
+       "name": "Jiquani's Soul Core of Severing",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "Jiquani's Soul Core of Severing"
+      },
+      "tw": {
+       "name": "Jiquani's Soul Core of Severing"
+      }
+     },
+     {
+      "slug": "Jiquanis_Soul_Core_of_Thundering",
+      "cls": "Augment",
+      "en": {
+       "name": "Jiquani's Soul Core of Thundering",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "Jiquani's Soul Core of Thundering"
+      },
+      "tw": {
+       "name": "Jiquani's Soul Core of Thundering"
       }
      },
      {
@@ -13695,10 +13742,10 @@
        "lines": []
       },
       "cn": {
-       "name": "互换预兆"
+       "name": "Omen of Bartering"
       },
       "tw": {
-       "name": "還價之兆"
+       "name": "Omen of Bartering"
       }
      },
      {
@@ -13709,10 +13756,10 @@
        "lines": []
       },
       "cn": {
-       "name": "精炼飞掠催化剂"
+       "name": "Refined Skittering Catalyst"
       },
       "tw": {
-       "name": "精製飛掠催化劑"
+       "name": "Refined Skittering Catalyst"
       }
      },
      {
@@ -13723,10 +13770,10 @@
        "lines": []
       },
       "cn": {
-       "name": "飞掠催化剂"
+       "name": "Skittering Catalyst"
       },
       "tw": {
-       "name": "飛掠催化劑"
+       "name": "Skittering Catalyst"
       }
      },
      {
@@ -13750,10 +13797,10 @@
        ]
       },
       "cn": {
-       "name": "雷尔德领主的春光符文"
+       "name": "Thane Leld's Rune of Spring"
       },
       "tw": {
-       "name": "爵士勒爾德的暖春符文"
+       "name": "Thane Leld's Rune of Spring"
       }
      },
      {
@@ -13791,10 +13838,51 @@
       }
      },
      {
-      "slug": "Hunting_Shoes",
+      "slug": "Icicle_Flail",
+      "cls": "Flails",
+      "en": {
+       "name": "Icicle Flail",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 47",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "66 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "27 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "冰刺连枷"
+      },
+      "tw": {
+       "name": "冰錐鏈錘"
+      }
+     },
+     {
+      "slug": "Runeforged_Hunting_Shoes",
       "cls": "Boots",
       "en": {
-       "name": "Hunting Shoes",
+       "name": "Runeforged Hunting Shoes",
        "lines": [
         {
          "k": "req",
@@ -13825,17 +13913,17 @@
        ]
       },
       "cn": {
-       "name": "狩猎便鞋"
+       "name": "符文狩猎便鞋"
       },
       "tw": {
-       "name": "狩獵輕鞋"
+       "name": "符鍛狩獵輕鞋"
       }
      },
      {
-      "slug": "Runeforged_Hexers_Robe",
+      "slug": "Runemastered_Vaal_Cuirass",
       "cls": "Body_Armours",
       "en": {
-       "name": "Runeforged Hexer's Robe",
+       "name": "Runemastered Vaal Cuirass",
        "lines": [
         {
          "k": "req",
@@ -13844,14 +13932,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 11",
+           "t": "Level 55",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "21 Int",
+           "t": "87 Str",
            "hl": 1
           }
          ]
@@ -13859,17 +13947,17 @@
        ]
       },
       "cn": {
-       "name": "符文魔蛊长袍"
+       "name": "符文师匠瓦尔胸甲"
       },
       "tw": {
-       "name": "符鍛咒術師長袍"
+       "name": "符煉瓦爾胸甲"
       }
      },
      {
-      "slug": "Runemastered_Tribal_Mask",
-      "cls": "Helmets",
+      "slug": "Fenumus_Rune_of_Agony",
+      "cls": "Augment",
       "en": {
-       "name": "Runemastered Tribal Mask",
+       "name": "Fenumus' Rune of Agony",
        "lines": [
         {
          "k": "req",
@@ -13878,21 +13966,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 52",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "41 Dex",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "41 Int",
+           "t": "Level 50",
            "hl": 1
           }
          ]
@@ -13900,24 +13974,10 @@
        ]
       },
       "cn": {
-       "name": "符文师匠部族之面"
+       "name": "Fenumus' Rune of Agony"
       },
       "tw": {
-       "name": "符煉部落之面"
-      }
-     },
-     {
-      "slug": "Exotic_Coinage",
-      "cls": "Stackable_Currency",
-      "en": {
-       "name": "Exotic Coinage",
-       "lines": []
-      },
-      "cn": {
-       "name": "异域铸币"
-      },
-      "tw": {
-       "name": "異域幣鑄"
+       "name": "Fenumus' Rune of Agony"
       }
      }
     ],
@@ -14509,15 +14569,17 @@
       {
        "cls": "Stackable_Currency",
        "slugs": [
+        "Ancient_Concentrated_Liquid_Suffering",
         "Concentrated_Liquid_Suffering",
-        "Fracturing_Orb",
-        "Ancient_Concentrated_Liquid_Suffering"
+        "Fracturing_Orb"
        ]
       },
       {
        "cls": "Augment",
        "slugs": [
         "Ancient_Rune_of_Shattering",
+        "Jiquanis_Soul_Core_of_Severing",
+        "Jiquanis_Soul_Core_of_Thundering",
         "Thane_Lelds_Rune_of_Spring"
        ]
       },
@@ -14689,15 +14751,17 @@
       {
        "cls": "Stackable_Currency",
        "slugs": [
+        "Ancient_Concentrated_Liquid_Suffering",
         "Concentrated_Liquid_Suffering",
-        "Fracturing_Orb",
-        "Ancient_Concentrated_Liquid_Suffering"
+        "Fracturing_Orb"
        ]
       },
       {
        "cls": "Augment",
        "slugs": [
         "Ancient_Rune_of_Shattering",
+        "Jiquanis_Soul_Core_of_Severing",
+        "Jiquanis_Soul_Core_of_Thundering",
         "Thane_Lelds_Rune_of_Spring"
        ]
       },
@@ -14878,6 +14942,8 @@
        "cls": "Augment",
        "slugs": [
         "Ancient_Rune_of_Shattering",
+        "Jiquanis_Soul_Core_of_Severing",
+        "Jiquanis_Soul_Core_of_Thundering",
         "Thane_Lelds_Rune_of_Spring"
        ]
       },
@@ -15077,10 +15143,51 @@
       }
      },
      {
-      "slug": "Hunting_Coat",
+      "slug": "Icicle_Flail",
+      "cls": "Flails",
+      "en": {
+       "name": "Icicle Flail",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 47",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "66 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "27 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "冰刺连枷"
+      },
+      "tw": {
+       "name": "冰錐鏈錘"
+      }
+     },
+     {
+      "slug": "Runeforged_Heartcarver_Mantle",
       "cls": "Body_Armours",
       "en": {
-       "name": "Hunting Coat",
+       "name": "Runeforged Heartcarver Mantle",
        "lines": [
         {
          "k": "req",
@@ -15089,14 +15196,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 48",
+           "t": "Level 62",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "77 Dex",
+           "t": "54 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "54 Int",
            "hl": 1
           }
          ]
@@ -15104,17 +15218,17 @@
        ]
       },
       "cn": {
-       "name": "狩猎外套"
+       "name": "符文刻心斗篷"
       },
       "tw": {
-       "name": "狩獵外套"
+       "name": "符鍛雕心者披肩"
       }
      },
      {
-      "slug": "Runeforged_Hardleather_Coat",
-      "cls": "Body_Armours",
+      "slug": "Runemastered_Tribal_Mask",
+      "cls": "Helmets",
       "en": {
-       "name": "Runeforged Hardleather Coat",
+       "name": "Runemastered Tribal Mask",
        "lines": [
         {
          "k": "req",
@@ -15123,14 +15237,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 56",
+           "t": "Level 52",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "89 Dex",
+           "t": "41 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Int",
            "hl": 1
           }
          ]
@@ -15138,17 +15259,17 @@
        ]
       },
       "cn": {
-       "name": "符文硬皮外套"
+       "name": "符文师匠部族之面"
       },
       "tw": {
-       "name": "符鍛硬皮外套"
+       "name": "符煉部落之面"
       }
      },
      {
-      "slug": "Runemastered_Tempered_Mitts",
-      "cls": "Gloves",
+      "slug": "Farruls_Rune_of_the_Chase",
+      "cls": "Augment",
       "en": {
-       "name": "Runemastered Tempered Mitts",
+       "name": "Farrul's Rune of the Chase",
        "lines": [
         {
          "k": "req",
@@ -15157,14 +15278,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 38",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "48 Str",
+           "t": "Level 50",
            "hl": 1
           }
          ]
@@ -15172,24 +15286,10 @@
        ]
       },
       "cn": {
-       "name": "符文师匠淬炼护手"
+       "name": "Farrul's Rune of the Chase"
       },
       "tw": {
-       "name": "符煉淬鍊長手套"
-      }
-     },
-     {
-      "slug": "Essence_of_the_Breach",
-      "cls": "Essence",
-      "en": {
-       "name": "Essence of the Breach",
-       "lines": []
-      },
-      "cn": {
-       "name": "裂隙精华"
-      },
-      "tw": {
-       "name": "裂痕精髓"
+       "name": "Farrul's Rune of the Chase"
       }
      }
     ],
@@ -15553,10 +15653,51 @@
       }
      },
      {
-      "slug": "Hunting_Coat",
+      "slug": "Icicle_Flail",
+      "cls": "Flails",
+      "en": {
+       "name": "Icicle Flail",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 47",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "66 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "27 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "冰刺连枷"
+      },
+      "tw": {
+       "name": "冰錐鏈錘"
+      }
+     },
+     {
+      "slug": "Runeforged_Heartcarver_Mantle",
       "cls": "Body_Armours",
       "en": {
-       "name": "Hunting Coat",
+       "name": "Runeforged Heartcarver Mantle",
        "lines": [
         {
          "k": "req",
@@ -15565,14 +15706,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 48",
+           "t": "Level 62",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "77 Dex",
+           "t": "54 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "54 Int",
            "hl": 1
           }
          ]
@@ -15580,17 +15728,17 @@
        ]
       },
       "cn": {
-       "name": "狩猎外套"
+       "name": "符文刻心斗篷"
       },
       "tw": {
-       "name": "狩獵外套"
+       "name": "符鍛雕心者披肩"
       }
      },
      {
-      "slug": "Runeforged_Hardleather_Coat",
-      "cls": "Body_Armours",
+      "slug": "Runemastered_Tribal_Mask",
+      "cls": "Helmets",
       "en": {
-       "name": "Runeforged Hardleather Coat",
+       "name": "Runemastered Tribal Mask",
        "lines": [
         {
          "k": "req",
@@ -15599,14 +15747,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 56",
+           "t": "Level 52",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "89 Dex",
+           "t": "41 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Int",
            "hl": 1
           }
          ]
@@ -15614,17 +15769,17 @@
        ]
       },
       "cn": {
-       "name": "符文硬皮外套"
+       "name": "符文师匠部族之面"
       },
       "tw": {
-       "name": "符鍛硬皮外套"
+       "name": "符煉部落之面"
       }
      },
      {
-      "slug": "Runemastered_Tempered_Mitts",
-      "cls": "Gloves",
+      "slug": "Farruls_Rune_of_the_Chase",
+      "cls": "Augment",
       "en": {
-       "name": "Runemastered Tempered Mitts",
+       "name": "Farrul's Rune of the Chase",
        "lines": [
         {
          "k": "req",
@@ -15633,14 +15788,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 38",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "48 Str",
+           "t": "Level 50",
            "hl": 1
           }
          ]
@@ -15648,24 +15796,10 @@
        ]
       },
       "cn": {
-       "name": "符文师匠淬炼护手"
+       "name": "Farrul's Rune of the Chase"
       },
       "tw": {
-       "name": "符煉淬鍊長手套"
-      }
-     },
-     {
-      "slug": "Essence_of_the_Breach",
-      "cls": "Essence",
-      "en": {
-       "name": "Essence of the Breach",
-       "lines": []
-      },
-      "cn": {
-       "name": "裂隙精华"
-      },
-      "tw": {
-       "name": "裂痕精髓"
+       "name": "Farrul's Rune of the Chase"
       }
      }
     ],
@@ -15917,126 +16051,92 @@
       }
      },
      {
-      "slug": "Hunting_Spear",
-      "cls": "Spears",
+      "slug": "Idol_of_Estazunti",
+      "cls": "Map_Fragments",
       "en": {
-       "name": "Hunting Spear",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 10",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "9 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "17 Dex",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "狩猎长矛"
-      },
-      "tw": {
-       "name": "狩獵長矛"
-      }
-     },
-     {
-      "slug": "Runeforged_Havoc_Raiment",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Runeforged Havoc Raiment",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 65",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "121 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文劫难之衣"
-      },
-      "tw": {
-       "name": "符鍛禍害之衣"
-      }
-     },
-     {
-      "slug": "Runemastered_Tonal_Focus",
-      "cls": "Foci",
-      "en": {
-       "name": "Runemastered Tonal Focus",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 38",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "54 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文师匠音调法器"
-      },
-      "tw": {
-       "name": "符煉音調法器"
-      }
-     },
-     {
-      "slug": "Essence_of_the_Breach",
-      "cls": "Essence",
-      "en": {
-       "name": "Essence of the Breach",
+       "name": "Idol of Estazunti",
        "lines": []
       },
       "cn": {
-       "name": "裂隙精华"
+       "name": "埃斯塔祖提的雕像"
       },
       "tw": {
-       "name": "裂痕精髓"
+       "name": "艾斯祖太之偶"
+      }
+     },
+     {
+      "slug": "Runeforged_Hermit_Garb",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runeforged Hermit Garb",
+       "lines": []
+      },
+      "cn": {
+       "name": "符文隐士束衣"
+      },
+      "tw": {
+       "name": "符鍛隱士裝束"
+      }
+     },
+     {
+      "slug": "Runemastered_Vaal_Cuirass",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runemastered Vaal Cuirass",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 55",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "87 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "符文师匠瓦尔胸甲"
+      },
+      "tw": {
+       "name": "符煉瓦爾胸甲"
+      }
+     },
+     {
+      "slug": "Farruls_Rune_of_the_Chase",
+      "cls": "Augment",
+      "en": {
+       "name": "Farrul's Rune of the Chase",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "Farrul's Rune of the Chase"
+      },
+      "tw": {
+       "name": "Farrul's Rune of the Chase"
       }
      }
     ],
@@ -16368,126 +16468,92 @@
       }
      },
      {
-      "slug": "Hunting_Spear",
-      "cls": "Spears",
+      "slug": "Idol_of_Estazunti",
+      "cls": "Map_Fragments",
       "en": {
-       "name": "Hunting Spear",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 10",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "9 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "17 Dex",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "狩猎长矛"
-      },
-      "tw": {
-       "name": "狩獵長矛"
-      }
-     },
-     {
-      "slug": "Runeforged_Havoc_Raiment",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Runeforged Havoc Raiment",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 65",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "121 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文劫难之衣"
-      },
-      "tw": {
-       "name": "符鍛禍害之衣"
-      }
-     },
-     {
-      "slug": "Runemastered_Tonal_Focus",
-      "cls": "Foci",
-      "en": {
-       "name": "Runemastered Tonal Focus",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 38",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "54 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文师匠音调法器"
-      },
-      "tw": {
-       "name": "符煉音調法器"
-      }
-     },
-     {
-      "slug": "Essence_of_the_Breach",
-      "cls": "Essence",
-      "en": {
-       "name": "Essence of the Breach",
+       "name": "Idol of Estazunti",
        "lines": []
       },
       "cn": {
-       "name": "裂隙精华"
+       "name": "埃斯塔祖提的雕像"
       },
       "tw": {
-       "name": "裂痕精髓"
+       "name": "艾斯祖太之偶"
+      }
+     },
+     {
+      "slug": "Runeforged_Hermit_Garb",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runeforged Hermit Garb",
+       "lines": []
+      },
+      "cn": {
+       "name": "符文隐士束衣"
+      },
+      "tw": {
+       "name": "符鍛隱士裝束"
+      }
+     },
+     {
+      "slug": "Runemastered_Vaal_Cuirass",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runemastered Vaal Cuirass",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 55",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "87 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "符文师匠瓦尔胸甲"
+      },
+      "tw": {
+       "name": "符煉瓦爾胸甲"
+      }
+     },
+     {
+      "slug": "Farruls_Rune_of_the_Chase",
+      "cls": "Augment",
+      "en": {
+       "name": "Farrul's Rune of the Chase",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "Farrul's Rune of the Chase"
+      },
+      "tw": {
+       "name": "Farrul's Rune of the Chase"
       }
      }
     ],
@@ -16860,126 +16926,92 @@
       }
      },
      {
-      "slug": "Hunting_Spear",
-      "cls": "Spears",
+      "slug": "Idol_of_Estazunti",
+      "cls": "Map_Fragments",
       "en": {
-       "name": "Hunting Spear",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 10",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "9 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "17 Dex",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "狩猎长矛"
-      },
-      "tw": {
-       "name": "狩獵長矛"
-      }
-     },
-     {
-      "slug": "Runeforged_Havoc_Raiment",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Runeforged Havoc Raiment",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 65",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "121 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文劫难之衣"
-      },
-      "tw": {
-       "name": "符鍛禍害之衣"
-      }
-     },
-     {
-      "slug": "Runemastered_Tonal_Focus",
-      "cls": "Foci",
-      "en": {
-       "name": "Runemastered Tonal Focus",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 38",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "54 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文师匠音调法器"
-      },
-      "tw": {
-       "name": "符煉音調法器"
-      }
-     },
-     {
-      "slug": "Essence_of_the_Breach",
-      "cls": "Essence",
-      "en": {
-       "name": "Essence of the Breach",
+       "name": "Idol of Estazunti",
        "lines": []
       },
       "cn": {
-       "name": "裂隙精华"
+       "name": "埃斯塔祖提的雕像"
       },
       "tw": {
-       "name": "裂痕精髓"
+       "name": "艾斯祖太之偶"
+      }
+     },
+     {
+      "slug": "Runeforged_Hermit_Garb",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runeforged Hermit Garb",
+       "lines": []
+      },
+      "cn": {
+       "name": "符文隐士束衣"
+      },
+      "tw": {
+       "name": "符鍛隱士裝束"
+      }
+     },
+     {
+      "slug": "Runemastered_Vaal_Cuirass",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runemastered Vaal Cuirass",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 55",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "87 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "符文师匠瓦尔胸甲"
+      },
+      "tw": {
+       "name": "符煉瓦爾胸甲"
+      }
+     },
+     {
+      "slug": "Farruls_Rune_of_the_Chase",
+      "cls": "Augment",
+      "en": {
+       "name": "Farrul's Rune of the Chase",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "Farrul's Rune of the Chase"
+      },
+      "tw": {
+       "name": "Farrul's Rune of the Chase"
       }
      }
     ],
@@ -17189,126 +17221,92 @@
       }
      },
      {
-      "slug": "Hunting_Spear",
-      "cls": "Spears",
+      "slug": "Idol_of_Estazunti",
+      "cls": "Map_Fragments",
       "en": {
-       "name": "Hunting Spear",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 10",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "9 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "17 Dex",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "狩猎长矛"
-      },
-      "tw": {
-       "name": "狩獵長矛"
-      }
-     },
-     {
-      "slug": "Runeforged_Havoc_Raiment",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Runeforged Havoc Raiment",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 65",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "121 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文劫难之衣"
-      },
-      "tw": {
-       "name": "符鍛禍害之衣"
-      }
-     },
-     {
-      "slug": "Runemastered_Tonal_Focus",
-      "cls": "Foci",
-      "en": {
-       "name": "Runemastered Tonal Focus",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 38",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "54 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "符文师匠音调法器"
-      },
-      "tw": {
-       "name": "符煉音調法器"
-      }
-     },
-     {
-      "slug": "Essence_of_the_Breach",
-      "cls": "Essence",
-      "en": {
-       "name": "Essence of the Breach",
+       "name": "Idol of Estazunti",
        "lines": []
       },
       "cn": {
-       "name": "裂隙精华"
+       "name": "埃斯塔祖提的雕像"
       },
       "tw": {
-       "name": "裂痕精髓"
+       "name": "艾斯祖太之偶"
+      }
+     },
+     {
+      "slug": "Runeforged_Hermit_Garb",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runeforged Hermit Garb",
+       "lines": []
+      },
+      "cn": {
+       "name": "符文隐士束衣"
+      },
+      "tw": {
+       "name": "符鍛隱士裝束"
+      }
+     },
+     {
+      "slug": "Runemastered_Vaal_Cuirass",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runemastered Vaal Cuirass",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 55",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "87 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "符文师匠瓦尔胸甲"
+      },
+      "tw": {
+       "name": "符煉瓦爾胸甲"
+      }
+     },
+     {
+      "slug": "Farruls_Rune_of_the_Chase",
+      "cls": "Augment",
+      "en": {
+       "name": "Farrul's Rune of the Chase",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "Farrul's Rune of the Chase"
+      },
+      "tw": {
+       "name": "Farrul's Rune of the Chase"
       }
      }
     ],

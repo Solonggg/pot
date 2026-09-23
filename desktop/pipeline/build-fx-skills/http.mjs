@@ -45,13 +45,17 @@ function cacheBinPath(url) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
+// POT_REFRESH=1：游戏更新后重跑用，文本页面忽略旧缓存、每个 URL 本次运行重新抓一次并覆盖缓存
+const REFRESH = process.env.POT_REFRESH === '1'
+const refreshed = new Set()
+
 /**
- * 抓取单个 URL 文本，优先读缓存。
+ * 抓取单个 URL 文本，优先读缓存（POT_REFRESH=1 时本次运行首次访问该 URL 不读缓存）。
  * @returns {Promise<{text:string, cached:boolean}>}
  */
 export async function fetchText(url) {
   const cp = cachePath(url)
-  if (existsSync(cp)) return { text: readFileSync(cp, 'utf8'), cached: true }
+  if (existsSync(cp) && (!REFRESH || refreshed.has(url))) return { text: readFileSync(cp, 'utf8'), cached: true }
 
   let lastErr
   for (let attempt = 0; attempt <= RETRIES; attempt++) {
@@ -70,6 +74,7 @@ export async function fetchText(url) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       const text = await res.text()
       writeFileSync(cp, text)
+      refreshed.add(url)
       return { text, cached: false }
     } catch (e) {
       lastErr = e

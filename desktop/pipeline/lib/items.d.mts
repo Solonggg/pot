@@ -36,7 +36,8 @@ export interface BuildItemDetailsResult {
   iconUrls: Set<string>
   emptyClasses: string[]
   fetchErrors: Array<{ cls: string; lang: string; msg: string }>
-  perClass: Array<{ cls: string; group: string; count: number; label?: string }>
+  /** parsed = 物品区解析数（去重前），expected = 页面标注的「/N」 */
+  perClass: Array<{ cls: string; group: string; count: number; label?: string; parsed: number; expected: number | null }>
   crossClassDup: number
   cnJoined: number
   twJoined: number

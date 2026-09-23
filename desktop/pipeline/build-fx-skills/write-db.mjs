@@ -65,6 +65,17 @@ export function writeFxSkills(db, skills) {
   return n
 }
 
+/** 从已挂接的旧库整表复制技能特效；旧行指向的宝石在现库不存在时 item_id 置空（不违 FK）。 */
+export function restoreFxSkills(db, schema) {
+  return db
+    .prepare(
+      `INSERT OR IGNORE INTO item_skill_effect (dir, item_id, name_en, name_cn, name_tw, common, icon)
+       SELECT dir, CASE WHEN item_id IN (SELECT id FROM main.item) THEN item_id END, name_en, name_cn, name_tw, common, icon
+       FROM ${schema}.item_skill_effect`
+    )
+    .run().changes
+}
+
 /** 通货详情表（nameEn → 堆叠上限 + variant + 三语 tooltip）。currency 身份进 item 脊柱 + item_ref。 */
 export function writeCurrencyDetails(db, details) {
   db.exec('DELETE FROM item_currency_detail')

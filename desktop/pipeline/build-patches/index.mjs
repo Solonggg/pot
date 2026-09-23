@@ -67,8 +67,9 @@ function parseList(html) {
 /** 解析详情页首楼：{ html, author, date } */
 function parseThread(html) {
   const $ = cheerio.load(html)
-  const container = $('td.content-container').first()
-  const content = container.find('.content').first()
+  // 大版本补丁帖是新闻版式（tr.newsPost），普通楼层在 td.content-container；先取新闻版式，没有再取首个楼层
+  const news = $('tr.newsPost .content').first()
+  const content = news.length ? news : $('td.content-container').first().find('.content').first()
   const author = $('.profile-link a').first().text().trim() || null
   const date = $('.post_date').first().text().replace(/^,\s*/, '').trim() || null
   return { html: sanitize(content.html() ?? ''), author, date }
@@ -113,7 +114,13 @@ const existing = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { pat
 const known = new Map(existing.patches.map((p) => [p.threadId, p]))
 const terms = existsSync(TERMS) ? JSON.parse(readFileSync(TERMS, 'utf8')).terms : []
 
-const list = parseList(await fetchText(FORUM))
+// 读前 3 页列表（每页 30 帖）：两次运行间隔较久时，第 1 页之后的帖子也能补上；只有未入库的帖子才抓详情
+const list = []
+for (let page = 1; page <= 3; page++) {
+  const items = parseList(await fetchText(page === 1 ? FORUM : `${FORUM}/page/${page}`))
+  for (const it of items) if (!list.some((x) => x.threadId === it.threadId)) list.push(it)
+  if (!items.length) break
+}
 console.log(`论坛列表 ${list.length} 帖，已入库 ${known.size} 帖`)
 
 let fetched = 0

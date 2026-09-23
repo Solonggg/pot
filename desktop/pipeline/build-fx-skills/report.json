@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-07-12T03:48:44.790Z",
+  "builtAt": "2026-09-23T02:18:29.232Z",
   "bundles2": "(未提供，跳过 fx_skill 重写)",
   "gems": {
     "total": 964,
@@ -88,13 +88,13 @@
       ],
       "fileCount": 29,
       "totalSize": "33.6 KB",
-      "manifestPath": "E:\\pot\\resources\\fx-assets\\ui\\manifest.json"
+      "manifestPath": "/Users/wangjie/workspace/pot/shared/assets/ui/manifest.json"
     }
   },
   "currency": {
-    "total": 749,
-    "ok": 749,
-    "written": 749,
+    "total": 767,
+    "ok": 767,
+    "written": 767,
     "skipped": 0,
     "failCount": 0,
     "fails": [],
@@ -112,27 +112,27 @@
       "Lineage_Supports"
     ],
     "perPage": {
-      "Stackable_Currency": 259,
-      "Soul_Core": 35,
+      "Stackable_Currency": 257,
+      "Soul_Core": 53,
       "Omen": 50,
       "Rune": 221,
       "Idol": 35,
       "Abyss": 31,
-      "Map_Fragments": 18,
+      "Map_Fragments": 19,
       "Pinnacle_Keys": 10,
       "Vaal": 5,
-      "Breachstone": 42,
+      "Breachstone": 43,
       "Lineage_Supports": 56
     },
     "extraSlugs": 30,
     "fetch": {
-      "cacheHits": 2247,
+      "cacheHits": 2301,
       "fetches": 0,
       "listCacheHits": 11,
       "listPages": 11
     },
     "output": {
-      "currency_detail": "749 行"
+      "currency_detail": "767 行"
     }
   },
   "unique": {
@@ -155,8 +155,8 @@
     },
     "icons": {
       "covered": 445,
-      "downloaded": 445,
-      "skipped": 0,
+      "downloaded": 0,
+      "skipped": 445,
       "failed": 0,
       "failSample": []
     },
@@ -180,7 +180,7 @@
   "output": {
     "game.db#fx_skill": "667 行",
     "game.db#fx_gem_detail": "963 行",
-    "game.db#currency_detail": "749 行",
+    "game.db#currency_detail": "767 行",
     "game.db#unique_detail": "445 行",
     "fx-assets/skill-icons/": "798 文件 / 1739.5 KB",
     "fx-assets/hover-art/": "95 文件 / 5164.6 KB",

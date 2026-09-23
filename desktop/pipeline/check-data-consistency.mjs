@@ -3,7 +3,7 @@
  * 迁移依据 doc/archive/designs/20260714-game-db-redesign.md §5/§9.7）——替代旧双副本 MD5 校验。
  * 表清单/结构以 pipeline/lib/schema.mjs 为准（硬验收项源自迁移期 rebuild 脚本，脚本已随迁移完成删除）。
  * 校验项：
- *   1. 23 张表存在且行数 > 0；modifier_stat=4959 精确对账；各 in_* 列求和对齐组行数（合计 8054）；
+ *   1. 23 张表存在且行数 > 0；modifier_stat=4935 精确对账；各 in_* 列求和对齐组行数（合计 8298）；
  *   2. PRAGMA foreign_key_check 干净（无外键违规，覆盖 item 脊柱 + item_ref + 各 detail 子表 + modifier 域）；
  *   3. modifier.text_cn 覆盖率阈值（低于即失败，退出码 1）；
  *   4. 物品域详情表（item_skill_effect/item_gem_detail/item_currency_detail/item_unique_detail/
@@ -33,12 +33,12 @@ const EXPECTED_TABLES = [
   'trade_item', 'item_term',
   'market_filter', 'market_filter_option', 'league', 'atlas_payload', 'meta'
 ]
-// modifier_stat 结构性粒度不变（hash, text_en, translated）精确对账（原 stat_base=4959）。
-const EXACT_COUNTS = { modifier_stat: 4959, item_unique_detail: 445, item_gem_detail: 963, atlas_payload: 1 }
-// 各前缀归属布尔列求和须对齐组行数（原 stat_group_map 各组 8054 行透视而来，表改名不改语义）
+// modifier_stat 结构性粒度不变（hash, text_en, translated）精确对账（0.5.5 数据 2026-09-23 重建：4935）。
+const EXACT_COUNTS = { modifier_stat: 4935, item_unique_detail: 445, item_gem_detail: 963, atlas_payload: 1 }
+// 各前缀归属布尔列求和须对齐组行数（由原 stat_group_map 各组行透视而来，表改名不改语义）
 const IN_COL_COUNTS = {
-  in_pseudo: 36, in_explicit: 3075, in_implicit: 182, in_fractured: 1173, in_crafted: 1019,
-  in_enchant: 999, in_rune: 523, in_desecrated: 753, in_sanctum: 164, in_skill: 130
+  in_pseudo: 36, in_explicit: 3108, in_implicit: 182, in_fractured: 1245, in_crafted: 1081,
+  in_enchant: 1001, in_rune: 595, in_desecrated: 755, in_sanctum: 164, in_skill: 131
 }
 // modifier.text_cn 覆盖率下限（%），原 craft_mod 同阈值迁移（§21 手工补充表后 99.92%，留 1% 余量）。
 const CN_COVERAGE_MIN = 98
@@ -79,7 +79,7 @@ for (const t of EXPECTED_TABLES) {
   else fail(`表 ${t} 行数为 0`)
 }
 
-// 1.5 各 in_<prefix> 布尔列求和对齐组行数（合计须 = 8054）
+// 1.5 各 in_<prefix> 布尔列求和对齐组行数（合计须 = 8298）
 if (existing.has('modifier_stat')) {
   let inSum = 0
   for (const [col, exp] of Object.entries(IN_COL_COUNTS)) {
@@ -88,8 +88,8 @@ if (existing.has('modifier_stat')) {
     if (v === exp) console.log(`[check-data] ✓ modifier_stat.${col} 求和 ${v}（组行数对齐）`)
     else fail(`modifier_stat.${col} 求和 ${v}，预期 ${exp}`)
   }
-  if (inSum === 8054) console.log(`[check-data] ✓ 全部 in_* 求和 ${inSum}（旧 stat 全量 8054 对齐）`)
-  else fail(`全部 in_* 求和 ${inSum}，预期 8054`)
+  if (inSum === 8298) console.log(`[check-data] ✓ 全部 in_* 求和 ${inSum}（stat 全量 8298 对齐）`)
+  else fail(`全部 in_* 求和 ${inSum}，预期 8298`)
 }
 
 // 2. 外键完好（覆盖 item 脊柱 + item_ref + 各 detail 子表 + modifier 域全部声明 FK）

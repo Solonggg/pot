@@ -11,7 +11,7 @@
  * 如 Rings 首激活页为「戒指 传奇 /43」）。改按 card-header 文本：按文档序取首个含「/N」计数、
  * 且不在屏蔽词表（传奇/Unique、Ref、mods、附魔、瓦尔、Modifiers Calc…）内的 card-header——
  * us 常为「<类名> Item /N」、cn/tw 为「<类名> 物品 /N」，少数页（如 Essence「Essence /95」）无
- * Item/物品 字样，靠「首个非屏蔽计数头」兜底命中。定位到该头后，取其后到下一个 tab-pane 为网格区。
+ * Item/物品 字样，靠「首个非屏蔽计数头」兜底命中。定位到该头后，取其后到下一个标签页（tab-pane 或 <div id>）为网格区。
  *
  * 物品卡结构（网格区内每张）：
  *   <div class="d-flex border-top rounded">
@@ -76,8 +76,8 @@ const BLOCK_RE =
   /Unique|传奇|傳奇|\bRef\b|参考|參考|mods|Passive|天赋|天賦|Minimap|小地图|小地圖|图标|图示|圖示|圖標|Vaal|瓦尔|瓦爾|Recipe|配方|Encounter|Skill|技能|Modifier|Calc|Device|装置|裝置|\bOnly\b|Monster|怪物|Trinket|Heist|夺宝|奪寶|Tower|前哨|Corrupt|腐化|附魔/i
 
 /**
- * 定位「物品」标签页网格区：按文档序取首个含「/N」且非屏蔽的 card-header，取其后到下一个
- * tab-pane 之间的 HTML。找不到返回 null（该页无物品标签页，或结构异常）。
+ * 定位「物品」标签页网格区：按文档序取首个含「/N」且非屏蔽的 card-header，取其后到下一个标签页
+ * 之间的 HTML。找不到返回 null（该页无物品标签页，或结构异常）。
  * @param {string} html 分类页 HTML
  * @returns {{region:string, label:string} | null}
  */
@@ -88,11 +88,17 @@ function itemRegion(html) {
     const label = m[1].trim()
     if (BLOCK_RE.test(label)) continue
     const after = html.slice(m.index + m[0].length)
-    // 网格区止于下一个 tab-pane（下一个标签页，无论是否 show active）；无则到页尾。
-    const next = after.search(/class="tab-pane fade/)
+    // 网格区止于下一个标签页：旧版页面标签页带 tab-pane 类，2026-09 起改为 <div id="…">；无则到页尾。
+    const next = after.search(/class="tab-pane fade|<div id="/)
     return { region: next >= 0 ? after.slice(0, next) : after, label }
   }
   return null
+}
+
+/** 物品区标题里的「/N」计数，没有返回 null */
+const expectedOf = (label) => {
+  const m = label?.match(/\/\s*(\d+)/)
+  return m ? Number(m[1]) : null
 }
 
 /** slug 归一：去前导 / 与 us|cn|tw 语言前缀（href 或相对或含语言段，末段跨语言一致）。 */
@@ -204,11 +210,13 @@ export function parseItemPage(html) {
  *   items:Record<string,{cls:string,group:string,icon?:string,en:object,cn?:object,tw?:object}>,
  *   iconUrls:Set<string>, emptyClasses:string[],
  *   fetchErrors:Array<{cls:string,lang:string,msg:string}>,
- *   perClass:Array<{cls:string,group:string,count:number,label?:string}>,
+ *   perClass:Array<{cls:string,group:string,count:number,label?:string,parsed:number,expected:number|null}>,
  *   crossClassDup:number, cnJoined:number, twJoined:number,
  *   backfill:{attempted:number,filled:number,stillEmpty:number,failSample:string[]},
  *   listCacheHits:number, listFetches:number
  * }>}
+ * 物品区解析数与页面标注的「/N」相差过大（少于 7 成或多于 1.2 倍）即抛错：说明页面结构变了，
+ * 继续写库会整类丢失或把别的标签页物品混进来。
  */
 export async function buildItemDetails({ fetchText, pool, onProgress, log = () => {} }) {
   // 展平 (cls, group) 任务列表（保持组内声明序，供跨类 slug 撞键时首类为准）
@@ -262,7 +270,7 @@ export async function buildItemDetails({ fetchText, pool, onProgress, log = () =
     const us = p?.us
     if (!us || us.size === 0) {
       emptyClasses.push(cls)
-      perClass.push({ cls, group, count: 0, label: p?.label })
+      perClass.push({ cls, group, count: 0, label: p?.label, parsed: 0, expected: expectedOf(p?.label) })
       continue
     }
     let count = 0
@@ -287,8 +295,15 @@ export async function buildItemDetails({ fetchText, pool, onProgress, log = () =
       items[slug] = entry
       count++
     }
-    perClass.push({ cls, group, count, label: p.label })
+    perClass.push({ cls, group, count, label: p.label, parsed: us.size, expected: expectedOf(p.label) })
     if (count === 0) emptyClasses.push(cls)
+  }
+
+  // 页面标注数只在 N ≥ 5 时比对：同基底变体多卡去重会让解析数略少于标注数
+  const mismatch = perClass.filter((c) => c.expected >= 5 && (c.parsed < c.expected * 0.7 || c.parsed > c.expected * 1.2))
+  if (mismatch.length) {
+    const list = mismatch.map((c) => `${c.cls} 解析 ${c.parsed} / 标注 ${c.expected}`).join('，')
+    throw new Error(`物品页解析数与页面标注数不符，疑似 poe2db 页面结构变化：${list}`)
   }
 
   // 详情补抓：分类列表页卡片对部分物品（钥匙/遗物/试炼币/珠宝/内刻等）只出图标不出正文行，

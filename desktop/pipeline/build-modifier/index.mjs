@@ -10,7 +10,7 @@
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
-import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, renameSync, existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import * as OpenCC from 'opencc-js'
@@ -34,10 +34,10 @@ const FROM_JSON_PATH =
     ? resolve(process.argv[fromJsonIdx + 1])
     : null
 
-/** 建空库（rm 旧文件），返回 DatabaseSync 句柄 */
+/** 建空库（旧库改名为 .prev 留给后续管线恢复本机重建不了的表），返回 DatabaseSync 句柄 */
 function freshGameDb() {
   mkdirSync(dirname(GAME_DB_PATH), { recursive: true })
-  if (existsSync(GAME_DB_PATH)) rmSync(GAME_DB_PATH)
+  if (existsSync(GAME_DB_PATH)) renameSync(GAME_DB_PATH, GAME_DB_PATH + '.prev')
   return new DatabaseSync(GAME_DB_PATH)
 }
 

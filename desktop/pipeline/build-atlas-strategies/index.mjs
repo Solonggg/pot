@@ -69,7 +69,6 @@ for (const prefix of ['explicit', 'sanctum', 'implicit', 'enchant', 'rune', 'cra
     if (!normToStat.has(key)) normToStat.set(key, id)
   }
 }
-db.close()
 
 /** en 文本 → statId：先词库精确规整化匹配，未命中返回 null */
 function matchStatId(en) {
@@ -117,6 +116,30 @@ function resolvePreset(fragments, pool, warns, mechKey, presetKey) {
 const warns = []
 const mechanics = []
 
+/**
+ * 快照与 game.db 石板词缀（做装管线从 poe2db 抓取）对比，游戏更新后提示快照该改哪里：
+ * 词缀族新增/删除按 family 判定；同族同名且去掉数值后文本相同、数值不同的记为数值变化。
+ * 快照措辞与 poe2db 不同的条目（如 "an additional" 与 "1 additional"）无法判定，不报。
+ */
+// poe2db 文本末尾可能粘着内部属性名（如 "...in Mapexpedition elite pack size +% [20]"），去掉
+const plain = (t) => (t ?? '').replace(/—/g, '-').replace(/(in Map)[a-z][a-z ]*\+%? \[\d+\]$/, '$1').trim()
+/** 区间统一成小在前（快照里 reduced 类区间常写成 (30-20)） */
+const ordered = (t) => t.replace(/\((\d+)-(\d+)\)/g, (_, x, y) => `(${Math.min(x, y)}-${Math.max(x, y)})`)
+function snapshotDrift(mechKey, mods) {
+  const rows = db.prepare("SELECT family, name, text_en FROM modifier WHERE class_code = ? AND pool = 'normal'").all(`${mechKey} Tablet`)
+  if (!rows.length) return []
+  const out = []
+  const snapFamilies = new Set(mods.map((m) => m.group))
+  const dbFamilies = new Set(rows.map((r) => r.family))
+  for (const f of dbFamilies) if (!snapFamilies.has(f)) out.push(`新增 ${f}：${rows.filter((r) => r.family === f).map((r) => plain(r.text_en)).join(' / ')}`)
+  for (const m of mods) if (!dbFamilies.has(m.group)) out.push(`已删除 ${m.group}：${m.stat}`)
+  for (const m of mods) {
+    const r = rows.find((x) => x.family === m.group && x.name === m.name)
+    if (r && ordered(plain(r.text_en)) !== ordered(m.stat) && normalize(plain(r.text_en)) === normalize(m.stat)) out.push(`数值变化 ${m.name}：${m.stat} → ${plain(r.text_en)}`)
+  }
+  return out.map((s) => `[${mechKey}] 快照与 poe2db 不一致，${s}`)
+}
+
 for (const cfg of MECHANICS) {
   let affixPool = []
 
@@ -128,6 +151,7 @@ for (const cfg of MECHANICS) {
     }
     const shared = sharedPrefixGroups(mods)
     affixPool = mods.map((m) => toAffix(m, shared))
+    warns.push(...snapshotDrift(cfg.snapshotKey, mods))
   } else if (cfg.inlineAffixes) {
     // 圣物内联词缀：走 game.db 文本回填
     affixPool = cfg.inlineAffixes.map((a) => {
@@ -167,6 +191,8 @@ for (const cfg of MECHANICS) {
   )
 }
 
+db.close()
+
 const data = { version: VERSION, sourceNote: SOURCE_NOTE, mechanics }
 
 // ---- 写 game.db atlas_payload（单行整体存 AtlasStrategyData）----
@@ -184,7 +210,7 @@ try {
 const overallPct = totalAffix ? ((totalWithStat / totalAffix) * 100).toFixed(1) : '0'
 console.log(`\n合计：${mechanics.length} 机制，词缀 ${totalAffix}，回填 statId ${totalWithStat}（${overallPct}%）`)
 if (warns.length) {
-  console.log(`\n⚠️ ${warns.length} 条预设词缀未命中池：`)
+  console.log(`\n⚠️ ${warns.length} 条提示（预设词缀未命中池 / 快照与 poe2db 不一致）：`)
   for (const w of warns) console.log('   ' + w)
 }
 console.log(`\n✓ 写入 ${GAME_DB}#atlas_payload（1 行）`)

@@ -54,17 +54,17 @@ if (RUN) {
 const call = <T>(channel: string): Promise<T> => (handlers.get(channel) as () => Promise<T>)()
 
 describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schema 库，走真实 IPC handler）', () => {
-  it('readItemDetails：物品总数 2450，含 slug 键与通货 7 子类', async () => {
+  it('readItemDetails：物品总数 2465，含 slug 键与通货 7 子类', async () => {
     const details = await call<Record<string, { cls: string; grp: string; en: { name: string } }>>(
       IPC.gamefilesItemDetails
     )
     const keys = Object.keys(details)
-    expect(keys.length).toBe(2450)
+    expect(keys.length).toBe(2465)
     const currencyCls = new Set([
       'Augment', 'Essence', 'Omen', 'Catalysts', 'Splinter', 'Stackable_Currency', 'Incubators'
     ])
     const currencyCount = keys.filter((k) => currencyCls.has(details[k].cls)).length
-    expect(currencyCount).toBe(605)
+    expect(currencyCount).toBe(621)
     // golden：跨域重名行（地图碎片类 base 物品，展示内容单源取自通货详情页，归档数据库设计 §9.7）
     expect(details['An_Audience_with_the_King'].en.name).toBe('An Audience with the King')
     expect((details['An_Audience_with_the_King'] as unknown as { cn: { name: string } }).cn.name).toBe('谒王之约')
@@ -88,9 +88,9 @@ describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schem
     expect(Object.keys(gems).length).toBe(963)
   })
 
-  it('readCurrencyDetails：749 条', async () => {
+  it('readCurrencyDetails：767 条', async () => {
     const currencies = await call<Record<string, { en: unknown }>>(IPC.pricesCurrencyDetails)
-    expect(Object.keys(currencies).length).toBe(749)
+    expect(Object.keys(currencies).length).toBe(767)
   })
 
   it('readUniqueDetails：445 条', async () => {

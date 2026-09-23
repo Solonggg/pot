@@ -1,5 +1,5 @@
 {
-  "version": "poe2-2026-06-12",
+  "version": "poe2-2026-09-23",
   "terms": [
     {
       "en": "Scroll of Wisdom",
@@ -485,6 +485,11 @@
       "en": "Starlit Ore",
       "tw": "星耀礦石",
       "cn": "星耀矿石"
+    },
+    {
+      "en": "Liquid Verisium",
+      "tw": "液態維里西姆",
+      "cn": "液态维里西姆"
     },
     {
       "en": "Lesser Desert Rune",
@@ -1212,14 +1217,14 @@
       "cn": "传承．黑辫"
     },
     {
-      "en": "Legacy of Edyrns Tusks",
+      "en": "Legacy of Edyrn's Tusks",
       "tw": "傳承．埃狄恩的曲牙",
       "cn": "传承．埃狄恩的曲牙"
     },
     {
       "en": "Legacy of Kingsguard",
-      "tw": "傳承．王衛",
-      "cn": "传承．王卫"
+      "tw": "傳承．皇家衛甲",
+      "cn": "传承．皇家卫甲"
     },
     {
       "en": "Legacy of Bristleboar",
@@ -1573,98 +1578,98 @@
     },
     {
       "en": "Thaumaturgic Flux (Level 2)",
-      "tw": "奇術溶劑（等級2）",
-      "cn": "奇术溶剂（等级2）"
+      "tw": "奇術熔劑（等級2）",
+      "cn": "奇术熔剂（等级2）"
     },
     {
       "en": "Thaumaturgic Flux (Level 3)",
-      "tw": "奇術溶劑（等級3）",
-      "cn": "奇术溶剂（等级3）"
+      "tw": "奇術熔劑（等級3）",
+      "cn": "奇术熔剂（等级3）"
     },
     {
       "en": "Thaumaturgic Flux (Level 4)",
-      "tw": "奇術溶劑（等級4）",
-      "cn": "奇术溶剂（等级4）"
+      "tw": "奇術熔劑（等級4）",
+      "cn": "奇术熔剂（等级4）"
     },
     {
       "en": "Thaumaturgic Flux (Level 5)",
-      "tw": "奇術溶劑（等級5）",
-      "cn": "奇术溶剂（等级5）"
+      "tw": "奇術熔劑（等級5）",
+      "cn": "奇术熔剂（等级5）"
     },
     {
       "en": "Thaumaturgic Flux (Level 6)",
-      "tw": "奇術溶劑（等級6）",
-      "cn": "奇术溶剂（等级6）"
+      "tw": "奇術熔劑（等級6）",
+      "cn": "奇术熔剂（等级6）"
     },
     {
       "en": "Thaumaturgic Flux (Level 7)",
-      "tw": "奇術溶劑（等級7）",
-      "cn": "奇术溶剂（等级7）"
+      "tw": "奇術熔劑（等級7）",
+      "cn": "奇术熔剂（等级7）"
     },
     {
       "en": "Thaumaturgic Flux (Level 8)",
-      "tw": "奇術溶劑（等級8）",
-      "cn": "奇术溶剂（等级8）"
+      "tw": "奇術熔劑（等級8）",
+      "cn": "奇术熔剂（等级8）"
     },
     {
       "en": "Thaumaturgic Flux (Level 9)",
-      "tw": "奇術溶劑（等級9）",
-      "cn": "奇术溶剂（等级9）"
+      "tw": "奇術熔劑（等級9）",
+      "cn": "奇术熔剂（等级9）"
     },
     {
       "en": "Thaumaturgic Flux (Level 10)",
-      "tw": "奇術溶劑（等級10）",
-      "cn": "奇术溶剂（等级10）"
+      "tw": "奇術熔劑（等級10）",
+      "cn": "奇术熔剂（等级10）"
     },
     {
       "en": "Thaumaturgic Flux (Level 11)",
-      "tw": "奇術溶劑（等級11）",
-      "cn": "奇术溶剂（等级11）"
+      "tw": "奇術熔劑（等級11）",
+      "cn": "奇术熔剂（等级11）"
     },
     {
       "en": "Thaumaturgic Flux (Level 12)",
-      "tw": "奇術溶劑（等級12）",
-      "cn": "奇术溶剂（等级12）"
+      "tw": "奇術熔劑（等級12）",
+      "cn": "奇术熔剂（等级12）"
     },
     {
       "en": "Thaumaturgic Flux (Level 13)",
-      "tw": "奇術溶劑（等級13）",
-      "cn": "奇术溶剂（等级13）"
+      "tw": "奇術熔劑（等級13）",
+      "cn": "奇术熔剂（等级13）"
     },
     {
       "en": "Thaumaturgic Flux (Level 14)",
-      "tw": "奇術溶劑（等級14）",
-      "cn": "奇术溶剂（等级14）"
+      "tw": "奇術熔劑（等級14）",
+      "cn": "奇术熔剂（等级14）"
     },
     {
       "en": "Thaumaturgic Flux (Level 15)",
-      "tw": "奇術溶劑（等級15）",
-      "cn": "奇术溶剂（等级15）"
+      "tw": "奇術熔劑（等級15）",
+      "cn": "奇术熔剂（等级15）"
     },
     {
       "en": "Thaumaturgic Flux (Level 16)",
-      "tw": "奇術溶劑（等級16）",
-      "cn": "奇术溶剂（等级16）"
+      "tw": "奇術熔劑（等級16）",
+      "cn": "奇术熔剂（等级16）"
     },
     {
       "en": "Thaumaturgic Flux (Level 17)",
-      "tw": "奇術溶劑（等級17）",
-      "cn": "奇术溶剂（等级17）"
+      "tw": "奇術熔劑（等級17）",
+      "cn": "奇术熔剂（等级17）"
     },
     {
       "en": "Thaumaturgic Flux (Level 18)",
-      "tw": "奇術溶劑（等級18）",
-      "cn": "奇术溶剂（等级18）"
+      "tw": "奇術熔劑（等級18）",
+      "cn": "奇术熔剂（等级18）"
     },
     {
       "en": "Thaumaturgic Flux (Level 19)",
-      "tw": "奇術溶劑（等級19）",
-      "cn": "奇术溶剂（等级19）"
+      "tw": "奇術熔劑（等級19）",
+      "cn": "奇术熔剂（等级19）"
     },
     {
       "en": "Thaumaturgic Flux (Level 20)",
-      "tw": "奇術溶劑（等級20）",
-      "cn": "奇术溶剂（等级20）"
+      "tw": "奇術熔劑（等級20）",
+      "cn": "奇术熔剂（等级20）"
     },
     {
       "en": "Perfect Flux",
@@ -1740,6 +1745,26 @@
       "en": "Vaal Cultivation Orb",
       "tw": "瓦爾栽培寶珠",
       "cn": "瓦尔栽培宝珠"
+    },
+    {
+      "en": "Yaomac's Orb of Sacrifice",
+      "tw": "堯馬克奉獻寶珠",
+      "cn": "尧马克奉献宝珠"
+    },
+    {
+      "en": "Kopec's Orb of Sacrifice",
+      "tw": "科佩克奉獻寶珠",
+      "cn": "科佩克奉献宝珠"
+    },
+    {
+      "en": "Kamasa's Orb of Sacrifice",
+      "tw": "卡瑪薩奉獻寶珠",
+      "cn": "卡玛萨奉献宝珠"
+    },
+    {
+      "en": "Yugul's Orb of Sacrifice",
+      "tw": "伊果奉獻寶珠",
+      "cn": "伊果奉献宝珠"
     },
     {
       "en": "Vaal Armourer's Infuser",
@@ -1950,6 +1975,91 @@
       "en": "Xipocado's Soul Core of Dominion",
       "tw": "賽匹卡托的支配靈魂核心",
       "cn": "赛匹卡托的支配灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Automation",
+      "tw": "吉卡尼的自動化靈魂核心",
+      "cn": "吉卡尼的自动化灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Malediction",
+      "tw": "吉卡尼的惡語靈魂核心",
+      "cn": "吉卡尼的恶语灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Targeting",
+      "tw": "吉卡尼的索敵靈魂核心",
+      "cn": "吉卡尼的索敌灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Rallying",
+      "tw": "吉卡尼的號召靈魂核心",
+      "cn": "吉卡尼的号召灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Radiance",
+      "tw": "吉卡尼的輝耀靈魂核心",
+      "cn": "吉卡尼的辉耀灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Severing",
+      "tw": "吉卡尼的斷切靈魂核心",
+      "cn": "吉卡尼的断切灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Rippling",
+      "tw": "吉卡尼的漣漪靈魂核心",
+      "cn": "吉卡尼的涟漪灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Quaking",
+      "tw": "吉卡尼的震顫靈魂核心",
+      "cn": "吉卡尼的震颤灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Munitions",
+      "tw": "吉卡尼的彈藥靈魂核心",
+      "cn": "吉卡尼的弹药灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Snares",
+      "tw": "吉卡尼的陷阱靈魂核心",
+      "cn": "吉卡尼的陷阱灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Abundance",
+      "tw": "吉卡尼的豐饒靈魂核心",
+      "cn": "吉卡尼的丰饶灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Squalls",
+      "tw": "吉卡尼的狂風靈魂核心",
+      "cn": "吉卡尼的狂风灵魂核心"
+    },
+    {
+      "en": "Jiquani's Soul Core of Thundering",
+      "tw": "吉卡尼的雷鳴靈魂核心",
+      "cn": "吉卡尼的雷鸣灵魂核心"
+    },
+    {
+      "en": "Atziri's Soul Core of Devotion",
+      "tw": "阿茲里的奉獻靈魂核心",
+      "cn": "阿兹里的奉献灵魂核心"
+    },
+    {
+      "en": "Atziri's Soul Core of Vitality",
+      "tw": "阿茲里的活力靈魂核心",
+      "cn": "阿兹里的活力灵魂核心"
+    },
+    {
+      "en": "Atziri's Soul Core of Alacrity",
+      "tw": "阿茲里的敏捷靈魂核心",
+      "cn": "阿兹里的敏捷灵魂核心"
+    },
+    {
+      "en": "Atziri's Soul Core of Inoculation",
+      "tw": "阿茲里的免疫靈魂核心",
+      "cn": "阿兹里的免疫灵魂核心"
     },
     {
       "en": "Simulacrum Splinter",
@@ -2292,6 +2402,11 @@
       "cn": "国王首级"
     },
     {
+      "en": "Sacred Bloom",
+      "tw": "聖綻之花",
+      "cn": "圣绽之花"
+    },
+    {
       "en": "Omens",
       "tw": "魔偶",
       "cn": "魔偶"
@@ -2588,8 +2703,8 @@
     },
     {
       "en": "Idol of Maxarius",
-      "tw": "馬薩里斯魔偶",
-      "cn": "马萨里斯魔偶"
+      "tw": "瑪薩里歐斯魔偶",
+      "cn": "玛萨里欧斯魔偶"
     },
     {
       "en": "Idol of Ralakesh",
@@ -3820,6 +3935,16 @@
       "en": "Waystone (Tier 16)",
       "tw": "換界石（階級 16）",
       "cn": "换界石（阶级 16）"
+    },
+    {
+      "en": "Forbidden Rites",
+      "tw": null,
+      "cn": null
+    },
+    {
+      "en": "HC Forbidden Rites",
+      "tw": null,
+      "cn": null
     },
     {
       "en": "Runes of Aldur",

@@ -1,39 +1,39 @@
 {
-  "version": "poe2-2026-06-12",
-  "built_at": "2026-06-12T15:18:56.512Z",
+  "version": "poe2-2026-09-23",
+  "built_at": "2026-09-23T01:43:15.246Z",
   "stats": {
-    "total": 8054,
-    "tw_covered": 5561,
-    "tw_coverage_pct": 69,
-    "missing": 2493
+    "total": 8298,
+    "tw_covered": 5962,
+    "tw_coverage_pct": 71.8,
+    "missing": 2336
   },
   "items": {
-    "total": 3815,
-    "aligned": 3074,
+    "total": 3900,
+    "aligned": 1120,
     "poe2db_dict": {
-      "names": 450,
-      "types": 4321
+      "names": 448,
+      "types": 372
     },
     "unaligned_categories": [
       {
         "category": "accessory",
         "en": 153,
-        "tw": 152
+        "tw": 155
       },
       {
         "category": "armour",
-        "en": 1525,
-        "tw": 1370
+        "en": 1552,
+        "tw": 1701
       },
       {
         "category": "currency",
-        "en": 562,
-        "tw": 506
+        "en": 616,
+        "tw": 548
       },
       {
         "category": "gem",
         "en": 905,
-        "tw": 899
+        "tw": 900
       },
       {
         "category": "map",
@@ -42,8 +42,8 @@
       },
       {
         "category": "weapon",
-        "en": 517,
-        "tw": 419
+        "en": 521,
+        "tw": 495
       }
     ]
   },
@@ -51,55 +51,57 @@
     "total": 56
   },
   "static": {
-    "total": 748
+    "total": 771
   },
   "leagues": [
+    "Forbidden Rites",
+    "HC Forbidden Rites",
     "Runes of Aldur",
     "HC Runes of Aldur",
     "Standard",
     "Hardcore"
   ],
-  "terms_exported": 768,
+  "terms_exported": 793,
   "missing_tw_sample": [
-    {
-      "id": "explicit.stat_3302775221",
-      "text_en": "+# maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds"
-    },
-    {
-      "id": "explicit.stat_3910614548",
-      "text_en": "#% increased Attack and Cast Speed if you've summoned a Totem Recently"
-    },
-    {
-      "id": "explicit.stat_363924732",
-      "text_en": "#% increased Explicit Speed Modifier magnitudes"
-    },
-    {
-      "id": "explicit.stat_1879206848",
-      "text_en": "#% increased effect of Fully Broken Armour"
-    },
-    {
-      "id": "explicit.stat_1615901249",
-      "text_en": "Invocated skills have #% increased Maximum Energy"
-    },
-    {
-      "id": "explicit.stat_2639983772",
-      "text_en": "#% increased Totem Damage per Curse on you"
-    },
     {
       "id": "explicit.stat_4259875040",
       "text_en": "#% increased Magnitude of Impales inflicted with Spells"
     },
     {
-      "id": "explicit.stat_2357996603",
-      "text_en": "#% increased Totem Duration"
+      "id": "explicit.stat_3206904707",
+      "text_en": "#% increased Explicit Cold Modifier magnitudes"
     },
     {
-      "id": "explicit.stat_2416650879",
-      "text_en": "#% increased Rage Cost Efficiency"
+      "id": "explicit.stat_1138742368",
+      "text_en": "Increases and Reductions to Light Radius also apply to Area of Effect at #% of their value"
     },
     {
       "id": "explicit.stat_2954116742|50562",
       "text_en": "Allocates Barbaric Strength"
+    },
+    {
+      "id": "explicit.stat_2954116742|11184",
+      "text_en": "Allocates Zarokh's Gift"
+    },
+    {
+      "id": "explicit.stat_2954116742|20686",
+      "text_en": "Allocates Paragon"
+    },
+    {
+      "id": "explicit.stat_2954116742|27303",
+      "text_en": "Allocates Vulgar Methods"
+    },
+    {
+      "id": "explicit.stat_2103621252",
+      "text_en": "Eat a Soul when you Hit a Unique Enemy, no more than once every second"
+    },
+    {
+      "id": "explicit.stat_3368921525",
+      "text_en": "Increases and Reductions to\n Fire and Lightning Damage in Radius are transformed to apply to Cold Damage"
+    },
+    {
+      "id": "explicit.stat_2954116742|7809",
+      "text_en": "Allocates Wild Storm"
     }
   ]
 }

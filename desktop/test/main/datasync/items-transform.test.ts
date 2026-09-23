@@ -58,3 +58,31 @@ describe('buildItemDetails transform 形状', () => {
     expect(res.emptyClasses.length).toBeGreaterThan(0)
   })
 })
+
+// 2026-09 起 poe2db 标签页改为 <div id="…">，不再带 tab-pane 类
+const card = (slug: string, name: string): string => `
+<div class="d-flex border-top rounded">
+  <div class="flex-shrink-0"><a class="whiteitem Base" href="/us/${slug}"><img src="https://cdn/${slug}.webp"></a></div>
+  <div class="flex-grow-1 ms-2"><a class="whiteitem Base" href="/us/${slug}">${name}</a>
+    <div><div class="property">Physical Damage: 5-10</div></div></div>
+</div>`
+const newLayoutPage = (n: number, claimed: number): string =>
+  `<div id="WandsItem"><div class="card"><h5 class="card-header">Wands Item /${claimed} </h5>` +
+  Array.from({ length: n }, (_, i) => card(`Wand_${i}`, `Wand ${i}`)).join('') +
+  `</div></div><div id="EssenceRef"><div class="card"><h5 class="card-header">Essence Ref /1 </h5>${card('Essence_of_Ice', 'Essence of Ice')}</div></div>`
+
+const onlyWands = (page: string) => async (url: string): Promise<{ text: string; cached: boolean }> =>
+  ({ text: url.endsWith('/Wands') ? page : '', cached: false })
+
+describe('buildItemDetails 页面结构守卫', () => {
+  it('新版 <div id> 标签页：物品区止于下一个标签页，不混入后面的物品', async () => {
+    const res = await buildItemDetails({ fetchText: onlyWands(newLayoutPage(6, 6)), pool })
+    expect(Object.keys(res.items).filter((s) => s.startsWith('Wand_')).length).toBe(6)
+    expect(res.items['Essence_of_Ice']).toBeUndefined()
+    expect(res.perClass.find((c) => c.cls === 'Wands')).toMatchObject({ parsed: 6, expected: 6 })
+  })
+
+  it('解析数不到标注数 7 成时抛错，不写库', async () => {
+    await expect(buildItemDetails({ fetchText: onlyWands(newLayoutPage(3, 10)), pool })).rejects.toThrow(/Wands 解析 3 \/ 标注 10/)
+  })
+})

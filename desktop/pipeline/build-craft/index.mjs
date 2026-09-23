@@ -4,6 +4,7 @@
  * / ModGenerationTypeID(1前缀/2后缀) / DropChance(spawn 权重)；tier = 同 family 按 ilvl 降序序号。
  * 英文模板回查 resources/modifier.json 关联 stat id，运行时由 id 取 cn/tw（craft.json 不冗余三语）。
  * 用法：node pipeline/build-craft/index.mjs [类别名…]（省略=全量；如 Bows Wands 仅跑子集验证）
+ *   POT_REFRESH=1 node pipeline/build-craft/index.mjs   # 游戏更新后：忽略旧缓存重新抓取
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
@@ -124,9 +125,12 @@ const targets = want.length ? BASES.filter((b) => want.includes(b)) : BASES
 
 mkdirSync(CACHE_DIR, { recursive: true })
 
+// POT_REFRESH=1：游戏更新后重跑用，忽略旧缓存重新抓取并覆盖（与 build-fx-skills/http.mjs 同一开关）
+const REFRESH = process.env.POT_REFRESH === '1'
+
 async function fetchPage(page) {
   const cache = resolve(CACHE_DIR, `${page}.html`)
-  if (existsSync(cache)) return readFileSync(cache, 'utf8')
+  if (existsSync(cache) && !REFRESH) return readFileSync(cache, 'utf8')
   for (let attempt = 1; attempt <= 4; attempt++) {
     await new Promise((r) => setTimeout(r, 500 * attempt)) // 礼貌限速 + 退避
     const res = await fetch(`${POE2DB}/${page}`, { headers: { 'User-Agent': 'Mozilla/5.0' } })

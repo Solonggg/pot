@@ -1,7 +1,7 @@
 /**
  * game.db 持久单测（Schema v4 物品中心重设计对账 · 设计 §5）
  * 用 node:sqlite 打开 shared/data/game.db，断言 26 表齐全/行数>0、user_version=4、
- * modifier_stat=4959 / 各 in_* 求和对齐组行数（合计 8054） / modifier_tag(source='trade2')=5467 精确对账、
+ * modifier_stat=4935 / 各 in_* 求和对齐组行数（合计 8298） / modifier_tag(source='trade2')=5566 精确对账（0.5.5 数据）、
  * 翻译覆盖率、已知词缀精确值、家族标题、item_term 本地词典覆盖。
  * author: wangjie
  */
@@ -32,8 +32,8 @@ const EXPECTED_TABLES = [
 
 // 各前缀归属布尔列求和 = 组行数（旧 stat_group_map 各组行数透视）
 const IN_COL_COUNTS: Record<string, number> = {
-  in_pseudo: 36, in_explicit: 3075, in_implicit: 182, in_fractured: 1173, in_crafted: 1019,
-  in_enchant: 999, in_rune: 523, in_desecrated: 753, in_sanctum: 164, in_skill: 130
+  in_pseudo: 36, in_explicit: 3108, in_implicit: 182, in_fractured: 1245, in_crafted: 1081,
+  in_enchant: 1001, in_rune: 595, in_desecrated: 755, in_sanctum: 164, in_skill: 131
 }
 const sumCol = (c: string): number => (db.prepare(`SELECT SUM(${c}) s FROM modifier_stat`).get() as { s: number }).s ?? 0
 
@@ -60,26 +60,26 @@ describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
     expect(r.user_version).toBe(4)
   })
 
-  it('modifier_stat = 4959（distinct(hash, text_en, translated) 三语只存一份）', () => {
-    expect(count('modifier_stat')).toBe(4959)
+  it('modifier_stat = 4935（distinct(hash, text_en, translated) 三语只存一份）', () => {
+    expect(count('modifier_stat')).toBe(4935)
   })
 
-  it('各 in_<prefix> 列求和对齐组行数（合计 8054）', () => {
+  it('各 in_<prefix> 列求和对齐组行数（合计 8298）', () => {
     let sum = 0
     for (const [col, exp] of Object.entries(IN_COL_COUNTS)) {
       const v = sumCol(col)
       expect(v, `${col} 求和`).toBe(exp)
       sum += v
     }
-    expect(sum, '全部 in_* 求和').toBe(8054)
+    expect(sum, '全部 in_* 求和').toBe(8298)
   })
 
-  it("modifier_tag(source='trade2') = 5467（挂核心 hash 去重后，交易站来源）", () => {
-    expect((db.prepare("SELECT COUNT(*) c FROM modifier_tag WHERE source='trade2'").get() as { c: number }).c).toBe(5467)
+  it("modifier_tag(source='trade2') = 5566（挂核心 hash 去重后，交易站来源）", () => {
+    expect((db.prepare("SELECT COUNT(*) c FROM modifier_tag WHERE source='trade2'").get() as { c: number }).c).toBe(5566)
   })
 
   it('rune 归属行组 label = augment（rune ↔ augment 双射非恒等，其余前缀恒等）', () => {
-    expect(sumCol('in_rune')).toBe(523)
+    expect(sumCol('in_rune')).toBe(595)
   })
 
   it('外键完好（foreign_key_check 干净）', () => {

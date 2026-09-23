@@ -458,26 +458,26 @@
   },
   {
    "name": "normalize 词缀 en #1881",
-   "input": "(15—30)% increased quantity of Expedition Artifacts dropped by Monsters in Map",
+   "input": "Verisium Remnants have +(25—35)% chance to add an additional Runic Modifier in Map",
    "output": {
-    "normalize": "(15—30)%increasedquantityofexpeditionartifactsdroppedbymonstersinmap",
-    "normalizeForMatch": "increasedquantityofexpeditionartifactsdroppedbymonstersinmap"
+    "normalize": "verisiumremnantshave+(25—35)%chancetoaddanadditionalrunicmodifierinmap",
+    "normalizeForMatch": "verisiumremnantshavechancetoaddanadditionalrunicmodifierinmap"
    }
   },
   {
    "name": "normalize 词缀 en #1914",
-   "input": "(18—30)% increased Quantity of Waystones dropped by Map Bosses",
+   "input": "Map contains (1—2) additional Azmeri Spirits",
    "output": {
-    "normalize": "(18—30)%increasedquantityofwaystonesdroppedbymapbosses",
-    "normalizeForMatch": "increasedquantityofwaystonesdroppedbymapbosses"
+    "normalize": "mapcontains(1—2)additionalazmerispirits",
+    "normalizeForMatch": "mapcontainsadditionalazmerispirits"
    }
   },
   {
    "name": "normalize 词缀 en #1947",
-   "input": "+(20—24)% Monster Elemental Resistances14% more Rarity of Items found in this Area10% more Waystones found in Area",
+   "input": "Monster Damage Penetrates (6—8)% Elemental Resistances16% more Rarity of Items found in this Area20% more Waystones found in Area",
    "output": {
-    "normalize": "+(20—24)%monsterelementalresistances14%morerarityofitemsfoundinthisarea10%morewaystonesfoundinarea",
-    "normalizeForMatch": "monsterelementalresistancesmorerarityofitemsfoundinthisareamorewaystonesfoundinarea"
+    "normalize": "monsterdamagepenetrates(6—8)%elementalresistances16%morerarityofitemsfoundinthisarea20%morewaystonesfoundinarea",
+    "normalizeForMatch": "monsterdamagepenetrateselementalresistancesmorerarityofitemsfoundinthisareamorewaystonesfoundinarea"
    }
   },
   {
@@ -626,10 +626,10 @@
   },
   {
    "name": "normalize 词缀 cn #264",
-   "input": "增加(9—12)%施放速度",
+   "input": "增加(9—12)%施法速度",
    "output": {
-    "normalize": "增加(9—12)%施放速度",
-    "normalizeForMatch": "增加施放速度"
+    "normalize": "增加(9—12)%施法速度",
+    "normalizeForMatch": "增加施法速度"
    }
   },
   {
@@ -962,18 +962,18 @@
   },
   {
    "name": "normalize 词缀 cn #1650",
-   "input": "贫血状态时使用有(51—60)%更多回复量",
+   "input": "贫血状态时使用有(51—60)%更多恢复量",
    "output": {
-    "normalize": "贫血状态时使用有(51—60)%更多回复量",
-    "normalizeForMatch": "贫血状态时使用有更多回复量"
+    "normalize": "贫血状态时使用有(51—60)%更多恢复量",
+    "normalizeForMatch": "贫血状态时使用有更多恢复量"
    }
   },
   {
    "name": "normalize 词缀 cn #1683",
-   "input": "杀死敌人时有(21—25)%机率获得一个充能",
+   "input": "杀死敌人时有(21—25)%机率获得一颗充能",
    "output": {
-    "normalize": "杀死敌人时有(21—25)%机率获得一个充能",
-    "normalizeForMatch": "杀死敌人时有机率获得一个充能"
+    "normalize": "杀死敌人时有(21—25)%机率获得一颗充能",
+    "normalizeForMatch": "杀死敌人时有机率获得一颗充能"
    }
   },
   {
@@ -1018,10 +1018,10 @@
   },
   {
    "name": "normalize 词缀 cn #1881",
-   "input": "增加(15—30)%地图内的探险事件怪物所掉落的文物数量",
+   "input": "地图中的维里西姆遗物拥有+(25—35)%机率添加一条额外符文词缀",
    "output": {
-    "normalize": "增加(15—30)%地图内的探险事件怪物所掉落的文物数量",
-    "normalizeForMatch": "增加地图内的探险事件怪物所掉落的文物数量"
+    "normalize": "地图中的维里西姆遗物拥有+(25—35)%机率添加一条额外符文词缀",
+    "normalizeForMatch": "地图中的维里西姆遗物拥有机率添加一条额外符文词缀"
    }
   },
   {
@@ -1122,10 +1122,10 @@
   },
   {
    "name": "normalize 词缀 cn 含「．」1",
-   "input": "地图中的不稳定裂痕增加(20—50)%含有烈许的统领．弗伦的机率",
+   "input": "增加(20—50)%地图内的不稳定裂痕含有烈许的统领．弗伦的机率",
    "output": {
-    "normalize": "地图中的不稳定裂痕增加(20—50)%含有烈许的统领.弗伦的机率",
-    "normalizeForMatch": "地图中的不稳定裂痕增加含有烈许的统领弗伦的机率"
+    "normalize": "增加(20—50)%地图内的不稳定裂痕含有烈许的统领.弗伦的机率",
+    "normalizeForMatch": "增加地图内的不稳定裂痕含有烈许的统领弗伦的机率"
    }
   },
   {
@@ -1194,10 +1194,10 @@
   },
   {
    "name": "normalize 词缀 tw #264",
-   "input": "增加(9—12)%施放速度",
+   "input": "增加(9—12)%施法速度",
    "output": {
-    "normalize": "增加(9—12)%施放速度",
-    "normalizeForMatch": "增加施放速度"
+    "normalize": "增加(9—12)%施法速度",
+    "normalizeForMatch": "增加施法速度"
    }
   },
   {
@@ -1530,18 +1530,18 @@
   },
   {
    "name": "normalize 词缀 tw #1650",
-   "input": "貧血狀態時使用有(51—60)%更多回復量",
+   "input": "貧血狀態時使用有(51—60)%更多恢復量",
    "output": {
-    "normalize": "貧血狀態時使用有(51—60)%更多回復量",
-    "normalizeForMatch": "貧血狀態時使用有更多回復量"
+    "normalize": "貧血狀態時使用有(51—60)%更多恢復量",
+    "normalizeForMatch": "貧血狀態時使用有更多恢復量"
    }
   },
   {
    "name": "normalize 词缀 tw #1683",
-   "input": "殺死敵人時有(21—25)%機率獲得一個充能",
+   "input": "殺死敵人時有(21—25)%機率獲得一顆充能",
    "output": {
-    "normalize": "殺死敵人時有(21—25)%機率獲得一個充能",
-    "normalizeForMatch": "殺死敵人時有機率獲得一個充能"
+    "normalize": "殺死敵人時有(21—25)%機率獲得一顆充能",
+    "normalizeForMatch": "殺死敵人時有機率獲得一顆充能"
    }
   },
   {
@@ -1586,10 +1586,10 @@
   },
   {
    "name": "normalize 词缀 tw #1881",
-   "input": "增加(15—30)%地圖內的探險事件怪物所掉落的文物數量",
+   "input": "地圖中的維里西姆遺物擁有+(25—35)%機率添加一條額外符文詞綴",
    "output": {
-    "normalize": "增加(15—30)%地圖內的探險事件怪物所掉落的文物數量",
-    "normalizeForMatch": "增加地圖內的探險事件怪物所掉落的文物數量"
+    "normalize": "地圖中的維里西姆遺物擁有+(25—35)%機率添加一條額外符文詞綴",
+    "normalizeForMatch": "地圖中的維里西姆遺物擁有機率添加一條額外符文詞綴"
    }
   },
   {
@@ -1690,10 +1690,10 @@
   },
   {
    "name": "normalize 词缀 tw 含「．」1",
-   "input": "地圖中的不穩定裂痕增加(20—50)%含有烈許的統領．弗倫的機率",
+   "input": "增加(20—50)%地圖內的不穩定裂痕含有烈許的統領．弗倫的機率",
    "output": {
-    "normalize": "地圖中的不穩定裂痕增加(20—50)%含有烈許的統領.弗倫的機率",
-    "normalizeForMatch": "地圖中的不穩定裂痕增加含有烈許的統領弗倫的機率"
+    "normalize": "增加(20—50)%地圖內的不穩定裂痕含有烈許的統領.弗倫的機率",
+    "normalizeForMatch": "增加地圖內的不穩定裂痕含有烈許的統領弗倫的機率"
    }
   },
   {

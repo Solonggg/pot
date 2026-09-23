@@ -47,10 +47,12 @@ import { mapAssetUrls } from '../lib/fx-assets.mjs'
 import { buildUiAssets } from './ui-assets.mjs'
 import { buildCurrencyDetails } from './currency.mjs'
 import { buildUniqueDetails } from './uniques.mjs'
-import { writeFxSkills, writeFxGemDetails } from './write-db.mjs'
+import { writeFxSkills, writeFxGemDetails, restoreFxSkills } from './write-db.mjs'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const GAME_DB = resolve(ROOT, '../shared/data/game.db')
+// 词库管线全量重建前把旧库留在这里；本机没有 Bundles2 时，技能特效表与宝石颜色从它恢复
+const PREV_DB = GAME_DB + '.prev'
 const ASSETS_DIR = resolve(ROOT, '../shared/assets')
 const REPORT = resolve(ROOT, 'pipeline/build-fx-skills/report.json')
 const SIDECAR = resolve(ROOT, 'resources/bin/pot-bundle.exe')
@@ -447,15 +449,20 @@ async function main() {
   wdb.exec('PRAGMA foreign_keys = ON')
   let fxSkillRows, fxGemRows, currency, unique
   try {
+    // 未提供 Bundles2 且有重建前的旧库：挂上旧库，现库为空的颜色与技能特效从它取
+    const usePrev = !useSidecar && existsSync(PREV_DB)
+    if (usePrev) wdb.prepare('ATTACH DATABASE ? AS prev').run(PREV_DB)
+
     // color 上移 item_gem_detail：优先取 skills 的 gemId→color；无 skills（未提供 Bundles2）时
-    // 从现库 item_gem_detail 保留既有 color，避免重建丢色。
+    // 从现库 item_gem_detail 保留既有 color，现库没有再取旧库，避免重建丢色。
     const colorByGem = {}
     for (const s of skills) if (s.gemId && s.color && !(s.gemId in colorByGem)) colorByGem[s.gemId] = s.color
-    if (!Object.keys(colorByGem).length) {
+    for (const schema of usePrev ? ['main', 'prev'] : ['main']) {
+      if (Object.keys(colorByGem).length) break
       try {
         for (const r of wdb
           .prepare(
-            "SELECT r.ext_key g, d.color c FROM item_gem_detail d JOIN item_ref r ON r.item_id=d.item_id AND r.source='poe2db-gem' WHERE d.color IS NOT NULL"
+            `SELECT r.ext_key g, d.color c FROM ${schema}.item_gem_detail d JOIN ${schema}.item_ref r ON r.item_id=d.item_id AND r.source='poe2db-gem' WHERE d.color IS NOT NULL`
           )
           .all())
           colorByGem[r.g] = r.c
@@ -476,8 +483,12 @@ async function main() {
       } catch {
         fxSkillRows = 0
       }
-      console.log(`跳过 item_skill_effect 重写（保留现有 ${fxSkillRows} 行）`)
+      if (fxSkillRows === 0 && usePrev) {
+        fxSkillRows = restoreFxSkills(wdb, 'prev')
+        console.log(`item_skill_effect 为空：从重建前的旧库恢复 ${fxSkillRows} 行（本机无 Bundles2，无法重建）`)
+      } else console.log(`跳过 item_skill_effect 重写（保留现有 ${fxSkillRows} 行）`)
     }
+    if (usePrev) wdb.exec('DETACH DATABASE prev')
 
     // 7) 通货详情（poe2db 三语 Stackable_Currency → item_currency_detail 表，共用 db）
     currency = await buildCurrencyDetails({ log: console.log, db: wdb })

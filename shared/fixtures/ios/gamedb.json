@@ -5,11 +5,11 @@
    "input": null,
    "output": {
     "meta": {
-     "craft_built_at": "2026-07-15T09:15:40.665Z",
-     "craft_version": "poe2-craft-2026-07-15",
-     "modifier_built_at": "2026-07-04T10:27:51.469Z",
-     "modifier_version": "poe2-2026-06-12",
-     "schema_note": "v3 归属布尔字段化：stat_base(hash,text_en,translated) + in_<prefix> 布尔列；stat_group_map 已删除；三语 *_en/_cn/_tw；详见 pipeline/lib/schema.mjs"
+     "craft_built_at": "2026-09-23T01:43:25.625Z",
+     "craft_version": "poe2-craft-2026-09-23",
+     "modifier_built_at": "2026-09-23T01:43:15.244Z",
+     "modifier_version": "poe2-2026-09-23",
+     "schema_note": "v4 物品中心 26 表：item 脊柱(itemId hash) + modifier_stat/modifier_tag(source) + trade_item；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md"
     },
     "userVersion": 4
    }
@@ -18,8 +18,18 @@
    "name": "leagues S2",
    "input": null,
    "output": {
-    "count": 4,
+    "count": 6,
     "rows": [
+     {
+      "id": "Forbidden Rites",
+      "realm": "poe2",
+      "text": "Forbidden Rites"
+     },
+     {
+      "id": "HC Forbidden Rites",
+      "realm": "poe2",
+      "text": "HC Forbidden Rites"
+     },
      {
       "id": "Runes of Aldur",
       "realm": "poe2",
@@ -508,7 +518,7 @@
     "firstRowsOf": "Ring"
    },
    "output": {
-    "total": 5315,
+    "total": 5320,
     "counts": {
      "Wand": {
       "prefix": 84,
@@ -672,7 +682,7 @@
      },
      "Expedition Tablet": {
       "prefix": 13,
-      "suffix": 19
+      "suffix": 24
      },
      "Delirium Tablet": {
       "prefix": 13,
@@ -793,7 +803,7 @@
    "name": "itemDetails S5",
    "input": null,
    "output": {
-    "count": 2450,
+    "count": 2465,
     "slugs": [
      "Aberrant_Sledge",
      "Absent_Amulet",
@@ -2362,7 +2372,6 @@
      "Silver_Charm",
      "Silverbuckled_Shoes",
      "Simple_Dagger",
-     "Simulacrum",
      "Sinew_Belt",
      "Sinister_Quarterstaff",
      "Siphoning_Wand",
@@ -2685,6 +2694,10 @@
      "Artificers_Shard",
      "Astrids_Creativity",
      "Atmohuas_Soul_Core_of_Retreat",
+     "Atziris_Soul_Core_of_Alacrity",
+     "Atziris_Soul_Core_of_Devotion",
+     "Atziris_Soul_Core_of_Inoculation",
+     "Atziris_Soul_Core_of_Vitality",
      "Bear_Idol",
      "Betrayal_of_Aldur",
      "Black_Scythe_Artifact",
@@ -2770,7 +2783,6 @@
      "Fenumus_Rune_of_Draining",
      "Fenumus_Rune_of_Spinning",
      "Flesh_Catalyst",
-     "Founders_Verisium",
      "Fox_Idol",
      "Fracturing_Orb",
      "Gemcutters_Prism",
@@ -2851,6 +2863,19 @@
      "Inspiration_Rune",
      "Ire_of_Aldur",
      "Iron_Rune",
+     "Jiquanis_Soul_Core_of_Abundance",
+     "Jiquanis_Soul_Core_of_Automation",
+     "Jiquanis_Soul_Core_of_Malediction",
+     "Jiquanis_Soul_Core_of_Munitions",
+     "Jiquanis_Soul_Core_of_Quaking",
+     "Jiquanis_Soul_Core_of_Radiance",
+     "Jiquanis_Soul_Core_of_Rallying",
+     "Jiquanis_Soul_Core_of_Rippling",
+     "Jiquanis_Soul_Core_of_Severing",
+     "Jiquanis_Soul_Core_of_Snares",
+     "Jiquanis_Soul_Core_of_Squalls",
+     "Jiquanis_Soul_Core_of_Targeting",
+     "Jiquanis_Soul_Core_of_Thundering",
      "Jiquanis_Thesis",
      "Kamasas_Orb_of_Sacrifice",
      "Katlas_Gloom",
@@ -3145,6 +3170,7 @@
      "Soul_Core_of_Ticaba",
      "Soul_Core_of_Topotante",
      "Soul_Core_of_Tzamoto",
+     "Soul_Core_of_Vizoma",
      "Soul_Core_of_Xopec",
      "Soul_Core_of_Zalatl",
      "Soul_Core_of_Zantipi",
@@ -3174,7 +3200,6 @@
      "Thaumaturgic_Flux_%28Level_18%29",
      "Thaumaturgic_Flux_%28Level_19%29",
      "Thaumaturgic_Flux_%28Level_20%29",
-     "Thaumaturgic_Flux_%28Level_4%29",
      "Thaumaturgic_Flux_%28Level_5%29",
      "Thaumaturgic_Flux_%28Level_6%29",
      "Thaumaturgic_Flux_%28Level_7%29",
@@ -3246,10 +3271,10 @@
      "DNT-Unused_Rune_of_Vital_Flame",
      "DNT-Unused_Rune_of_Wild_Ferocity"
     ],
-    "currencySourced": 634,
+    "currencySourced": 621,
     "byCls": {
      "Amulets": 23,
-     "Augment": 295,
+     "Augment": 313,
      "Belts": 17,
      "Body_Armours": 348,
      "Boots": 192,
@@ -3270,7 +3295,7 @@
      "Jewels": 9,
      "Life_Flasks": 9,
      "Mana_Flasks": 9,
-     "Map_Fragments": 11,
+     "Map_Fragments": 10,
      "Omen": 50,
      "One_Hand_Axes": 13,
      "One_Hand_Maces": 36,
@@ -3284,7 +3309,7 @@
      "Shields": 145,
      "Spears": 36,
      "Splinter": 4,
-     "Stackable_Currency": 147,
+     "Stackable_Currency": 145,
      "Staves": 17,
      "Tablet": 8,
      "Talismans": 31,
@@ -3299,33 +3324,33 @@
     },
     "byGrp": {
      "armour": 999,
-     "currency": 605,
+     "currency": 621,
      "flask": 31,
      "jewel": 9,
      "jewellery": 98,
-     "map": 51,
+     "map": 50,
      "offhand": 256,
      "other": 32,
      "weapon": 369
     },
-    "withIcon": 2450,
-    "withCn": 2450,
-    "withTw": 2450,
+    "withIcon": 2465,
+    "withCn": 2465,
+    "withTw": 2465,
     "withHeadTag": 0,
     "en": {
-     "lines": 14593,
-     "segs": 33417,
-     "chars": 362528
+     "lines": 14689,
+     "segs": 33591,
+     "chars": 365880
     },
     "cn": {
-     "lines": 14582,
-     "segs": 33261,
-     "chars": 161173
+     "lines": 14678,
+     "segs": 33419,
+     "chars": 162293
     },
     "tw": {
-     "lines": 14578,
-     "segs": 32232,
-     "chars": 158131
+     "lines": 14674,
+     "segs": 32393,
+     "chars": 159576
     },
     "samples": {
      "Aberrant_Sledge": {
@@ -3882,7 +3907,7 @@
        "name": "Abyss Tablet",
        "lines": [
         {
-         "k": "mod",
+         "k": "implicit",
          "s": [
           {
            "t": "Adds "
@@ -3892,25 +3917,19 @@
            "u": 1
           },
           {
-           "t": " to a Map "
-          },
+           "t": " to a Map"
+          }
+         ]
+        },
+        {
+         "k": "implicit",
+         "s": [
           {
            "t": "10",
            "hl": 1
           },
           {
            "t": " uses remaining"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Can be used in a personal Map Device to add modifiers to a Map."
           }
          ]
         }
@@ -3920,7 +3939,7 @@
        "name": "深渊石板",
        "lines": [
         {
-         "k": "mod",
+         "k": "implicit",
          "s": [
           {
            "t": "为一张地图增加"
@@ -3928,24 +3947,18 @@
           {
            "t": "深渊",
            "u": 1
-          },
+          }
+         ]
+        },
+        {
+         "k": "implicit",
+         "s": [
           {
            "t": "剩余次数："
           },
           {
            "t": "10",
            "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "可以在私人地图装置中使用，为地图添加词缀。"
           }
          ]
         }
@@ -3955,7 +3968,7 @@
        "name": "深淵碑牌",
        "lines": [
         {
-         "k": "mod",
+         "k": "implicit",
          "s": [
           {
            "t": "在地圖內加入一個"
@@ -3963,7 +3976,12 @@
           {
            "t": "深淵",
            "u": 1
-          },
+          }
+         ]
+        },
+        {
+         "k": "implicit",
+         "s": [
           {
            "t": "剩餘"
           },
@@ -3975,6 +3993,172 @@
            "t": "次使用次數"
           }
          ]
+        }
+       ]
+      },
+      "icon": "item-icons/precursortabletabyss.webp"
+     },
+     "Adaptive_Alloy": {
+      "cls": "Stackable_Currency",
+      "grp": "currency",
+      "en": {
+       "name": "Adaptive Alloy",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Stack Size: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Removes a random modifier and augments a "
+          },
+          {
+           "t": "Rare",
+           "u": 1
+          },
+          {
+           "t": " item with a new guaranteed modifier"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Staff",
+           "u": 1
+          },
+          {
+           "t": ": Gain "
+          },
+          {
+           "t": "(42–52)",
+           "hl": 1
+          },
+          {
+           "t": "% of Damage as Extra "
+          },
+          {
+           "t": "Fire",
+           "u": 1
+          },
+          {
+           "t": " Damage while you are missing "
+          },
+          {
+           "t": "Runic Ward",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Wand",
+           "u": 1
+          },
+          {
+           "t": ": Gain "
+          },
+          {
+           "t": "(21–26)",
+           "hl": 1
+          },
+          {
+           "t": "% of Damage as Extra "
+          },
+          {
+           "t": "Fire",
+           "u": 1
+          },
+          {
+           "t": " Damage while you are missing "
+          },
+          {
+           "t": "Runic Ward",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Sceptre",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "(30–50)",
+           "hl": 1
+          },
+          {
+           "t": "% "
+          },
+          {
+           "t": "Surpassing Chance",
+           "u": 1
+          },
+          {
+           "t": " to gain a "
+          },
+          {
+           "t": "Puppet Master",
+           "u": 1
+          },
+          {
+           "t": " stack whenever you use a "
+          },
+          {
+           "t": "Command",
+           "u": 1
+          },
+          {
+           "t": " Skill"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Gloves: "
+          },
+          {
+           "t": "(10–15)",
+           "hl": 1
+          },
+          {
+           "t": "% increased "
+          },
+          {
+           "t": "Attack",
+           "u": 1
+          },
+          {
+           "t": " Speed while missing "
+          },
+          {
+           "t": "Runic Ward",
+           "u": 1
+          }
+         ]
         },
         {
          "k": "sep"
@@ -3983,19 +4167,953 @@
          "k": "hint",
          "s": [
           {
-           "t": "可以使用於個人的地圖裝置來增加地圖的詞綴。"
+           "t": "Right click this item then left click a Rare item to apply it."
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "Shift click to unstack."
           }
          ]
         }
        ]
       },
-      "icon": "item-icons/precursortabletabyss.webp"
+      "cn": {
+       "name": "Adaptive Alloy",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆叠数量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "移除一条随机词缀，并为一件"
+          },
+          {
+           "t": "稀有",
+           "u": 1
+          },
+          {
+           "t": "物品添加一条新的必定出现的词缀。"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "长杖",
+           "u": 1
+          },
+          {
+           "t": ": 损失"
+          },
+          {
+           "t": "符文结界",
+           "u": 1
+          },
+          {
+           "t": "时，获得等同于伤害 "
+          },
+          {
+           "t": "(42–52)",
+           "hl": 1
+          },
+          {
+           "t": "% 的额外"
+          },
+          {
+           "t": "火焰",
+           "u": 1
+          },
+          {
+           "t": "伤害"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "法杖",
+           "u": 1
+          },
+          {
+           "t": ": 损失"
+          },
+          {
+           "t": "符文结界",
+           "u": 1
+          },
+          {
+           "t": "时，获得等同于伤害 "
+          },
+          {
+           "t": "(21–26)",
+           "hl": 1
+          },
+          {
+           "t": "% 的额外"
+          },
+          {
+           "t": "火焰",
+           "u": 1
+          },
+          {
+           "t": "伤害"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "权杖",
+           "u": 1
+          },
+          {
+           "t": ": 使用"
+          },
+          {
+           "t": "命令",
+           "u": 1
+          },
+          {
+           "t": "技能时，有 "
+          },
+          {
+           "t": "(30–50)",
+           "hl": 1
+          },
+          {
+           "t": "% 的"
+          },
+          {
+           "t": "溢出几率",
+           "u": 1
+          },
+          {
+           "t": "获得一层"
+          },
+          {
+           "t": "傀儡大师",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: 损失"
+          },
+          {
+           "t": "符文结界",
+           "u": 1
+          },
+          {
+           "t": "时"
+          },
+          {
+           "t": "攻击",
+           "u": 1
+          },
+          {
+           "t": "速度提高 "
+          },
+          {
+           "t": "(10–15)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "右键点击该物品，再左键点击一件稀有物品以使用。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 点击以分开堆叠"
+          }
+         ]
+        }
+       ]
+      },
+      "tw": {
+       "name": "Adaptive Alloy",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆疊數量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "移除一條隨機詞綴，且必定為一件"
+          },
+          {
+           "t": "稀有",
+           "u": 1
+          },
+          {
+           "t": "物品新增一條詞綴"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "長杖",
+           "u": 1
+          },
+          {
+           "t": ": 當你損失"
+          },
+          {
+           "t": "符文保護",
+           "u": 1
+          },
+          {
+           "t": "時，獲得"
+          },
+          {
+           "t": "(42–52)",
+           "hl": 1
+          },
+          {
+           "t": "%傷害的額外"
+          },
+          {
+           "t": "火焰",
+           "u": 1
+          },
+          {
+           "t": "傷害"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "法杖",
+           "u": 1
+          },
+          {
+           "t": ": 當你損失"
+          },
+          {
+           "t": "符文保護",
+           "u": 1
+          },
+          {
+           "t": "時，獲得"
+          },
+          {
+           "t": "(21–26)",
+           "hl": 1
+          },
+          {
+           "t": "%傷害的額外"
+          },
+          {
+           "t": "火焰",
+           "u": 1
+          },
+          {
+           "t": "傷害"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "權杖",
+           "u": 1
+          },
+          {
+           "t": ": 每當你使用"
+          },
+          {
+           "t": "號令",
+           "u": 1
+          },
+          {
+           "t": "技能時，有"
+          },
+          {
+           "t": "(30–50)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          },
+          {
+           "t": "滿溢機率",
+           "u": 1
+          },
+          {
+           "t": "獲得一層"
+          },
+          {
+           "t": "傀儡大師",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: 當擁有失去的"
+          },
+          {
+           "t": "符文保護",
+           "u": 1
+          },
+          {
+           "t": "時增加"
+          },
+          {
+           "t": "(10–15)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          },
+          {
+           "t": "攻擊",
+           "u": 1
+          },
+          {
+           "t": "速度"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "右鍵點擊此物品，再左鍵點擊一件稀有物品來使用。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 點擊以分開堆疊"
+          }
+         ]
+        }
+       ]
+      },
+      "icon": "item-icons/chippedverisium.webp"
      },
-     "Greater_Orb_of_Transmutation": {
+     "Idol_of_Kraityn": {
+      "cls": "Augment",
+      "grp": "currency",
+      "en": {
+       "name": "Idol of Kraityn",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Stack Size: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Gloves: "
+          },
+          {
+           "t": "15",
+           "hl": 1
+          },
+          {
+           "t": "% chance when you gain a "
+          },
+          {
+           "t": "Frenzy Charge",
+           "u": 1
+          },
+          {
+           "t": " to gain an additional "
+          },
+          {
+           "t": "Frenzy Charge",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Sceptres",
+           "u": 1
+          },
+          {
+           "t": ": If you would gain a "
+          },
+          {
+           "t": "Frenzy Charge",
+           "u": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "Allies",
+           "u": 1
+          },
+          {
+           "t": " in your "
+          },
+          {
+           "t": "Presence",
+           "u": 1
+          },
+          {
+           "t": " gain that "
+          },
+          {
+           "t": "Charge",
+           "u": 1
+          },
+          {
+           "t": " instead"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Bonded",
+           "u": 1
+          },
+          {
+           "t": ":"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Gloves: "
+          },
+          {
+           "t": "+1",
+           "hl": 1
+          },
+          {
+           "t": " to Maximum "
+          },
+          {
+           "t": "Frenzy Charges",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Sceptres",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "40",
+           "hl": 1
+          },
+          {
+           "t": "% increased "
+          },
+          {
+           "t": "Evasion Rating",
+           "u": 1
+          },
+          {
+           "t": " if you've consumed a "
+          },
+          {
+           "t": "Frenzy Charge",
+           "u": 1
+          },
+          {
+           "t": " "
+          },
+          {
+           "t": "Recently",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "Idol of Kraityn",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆叠数量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "需求： "
+          },
+          {
+           "t": "等级 50",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: 获得"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "时有 "
+          },
+          {
+           "t": "15",
+           "hl": 1
+          },
+          {
+           "t": "% 的几率额外获得一个"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "权杖",
+           "u": 1
+          },
+          {
+           "t": ": 若你可以获得"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "，则"
+          },
+          {
+           "t": "在场",
+           "u": 1
+          },
+          {
+           "t": "的"
+          },
+          {
+           "t": "友军",
+           "u": 1
+          },
+          {
+           "t": "直接获得相应的"
+          },
+          {
+           "t": "能量球",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "羁绊",
+           "u": 1
+          },
+          {
+           "t": "："
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: "
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "数量上限 "
+          },
+          {
+           "t": "+1",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "权杖",
+           "u": 1
+          },
+          {
+           "t": ": 若你"
+          },
+          {
+           "t": "近期",
+           "u": 1
+          },
+          {
+           "t": "消耗过"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "，"
+          },
+          {
+           "t": "闪避值",
+           "u": 1
+          },
+          {
+           "t": "提高 "
+          },
+          {
+           "t": "40",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "放入手套或权杖的空置增幅器插槽中，对物品产生该效果。一旦放入插槽，无法再被移除，但可以被其他增幅器物品替换。"
+          }
+         ]
+        }
+       ]
+      },
+      "tw": {
+       "name": "Idol of Kraityn",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆疊數量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "需求: "
+          },
+          {
+           "t": "等級 50",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: 當你獲得一顆"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "時，有"
+          },
+          {
+           "t": "15",
+           "hl": 1
+          },
+          {
+           "t": "%機率獲得一顆額外的"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "權杖",
+           "u": 1
+          },
+          {
+           "t": ": 如果你會獲得一顆"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "，改為由你"
+          },
+          {
+           "t": "存在",
+           "u": 1
+          },
+          {
+           "t": "中的"
+          },
+          {
+           "t": "友方",
+           "u": 1
+          },
+          {
+           "t": "獲得該"
+          },
+          {
+           "t": "能量球",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "命定",
+           "u": 1
+          },
+          {
+           "t": ":"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: "
+          },
+          {
+           "t": "+1",
+           "hl": 1
+          },
+          {
+           "t": "最大"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "數量"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "權杖",
+           "u": 1
+          },
+          {
+           "t": ": 若你"
+          },
+          {
+           "t": "近期",
+           "u": 1
+          },
+          {
+           "t": "有消耗一顆"
+          },
+          {
+           "t": "狂怒球",
+           "u": 1
+          },
+          {
+           "t": "，增加"
+          },
+          {
+           "t": "40",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          },
+          {
+           "t": "閃避值",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "將此放置於手套或權杖的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
+          }
+         ]
+        }
+       ]
+      },
+      "icon": "item-icons/idolokraityn.webp"
+     },
+     "Orb_of_Transmutation": {
       "cls": "Stackable_Currency",
       "grp": "currency",
       "en": {
-       "name": "Greater Orb of Transmutation",
+       "name": "Orb of Transmutation",
        "lines": [
         {
          "k": "prop",
@@ -4005,22 +5123,6 @@
           },
           {
            "t": "1 / 40",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "Minimum Modifier Level",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "44",
            "hl": 1
           }
          ]
@@ -4072,7 +5174,7 @@
        ]
       },
       "cn": {
-       "name": "高级蜕变石",
+       "name": "Orb of Transmutation",
        "lines": [
         {
          "k": "prop",
@@ -4082,22 +5184,6 @@
           },
           {
            "t": "1 / 40",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "最低词缀等级",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "44",
            "hl": 1
           }
          ]
@@ -4149,7 +5235,7 @@
        ]
       },
       "tw": {
-       "name": "高階蛻變石",
+       "name": "Orb of Transmutation",
        "lines": [
         {
          "k": "prop",
@@ -4159,22 +5245,6 @@
           },
           {
            "t": "1 / 40",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "最小詞綴等級",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "44",
            "hl": 1
           }
          ]
@@ -4227,157 +5297,11 @@
       },
       "icon": "item-icons/currencyupgradetomagic.webp"
      },
-     "Omen_of_Whittling": {
-      "cls": "Omen",
-      "grp": "currency",
-      "en": {
-       "name": "Omen of Whittling",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "Stack Size: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "While this item is active in your inventory your next Chaos Orb will remove the lowest level modifier"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Shift click to unstack."
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "消减预兆",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆叠数量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "此物品在你的背包中激活时， 你的下一个混沌石会移除最低等级的词缀"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "右键点击此物品以将其激活。此物品触发效果时会被消耗。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 点击以分开堆叠"
-          }
-         ]
-        }
-       ]
-      },
-      "tw": {
-       "name": "削切之兆",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆疊數量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "此物品在你的背包裡啟動時，你的下一個 混沌石會移除最低等級的詞綴"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "在你的背包內右鍵點擊此物品以將其啟動。此物品會在觸發時被消耗。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 點擊以分開堆疊"
-          }
-         ]
-        }
-       ]
-      },
-      "icon": "item-icons/voodooomens1dark.webp"
-     },
-     "Ward_Rune": {
+     "Warding_Rune_of_Protection": {
       "cls": "Augment",
       "grp": "currency",
       "en": {
-       "name": "Ward Rune",
+       "name": "Warding Rune of Protection",
        "lines": [
         {
          "k": "prop",
@@ -4413,18 +5337,28 @@
          "k": "mod",
          "s": [
           {
-           "t": "Armour: "
+           "t": "Armour: Every 4 seconds, gain "
           },
           {
-           "t": "+20",
+           "t": "Guard",
+           "u": 1
+          },
+          {
+           "t": " equal to "
+          },
+          {
+           "t": "20",
            "hl": 1
           },
           {
-           "t": " to maximum "
+           "t": "% of maximum "
           },
           {
            "t": "Runic Ward",
            "u": 1
+          },
+          {
+           "t": " for 2 seconds"
           }
          ]
         },
@@ -4450,29 +5384,18 @@
            "t": "Armour: "
           },
           {
-           "t": "15",
+           "t": "8",
            "hl": 1
           },
           {
-           "t": "% increased Global "
+           "t": "% increased "
           },
           {
-           "t": "Armour",
+           "t": "Guard",
            "u": 1
           },
           {
-           "t": ", "
-          },
-          {
-           "t": "Evasion",
-           "u": 1
-          },
-          {
-           "t": " and "
-          },
-          {
-           "t": "Energy Shield",
-           "u": 1
+           "t": " gained"
           }
          ]
         },
@@ -4498,7 +5421,7 @@
        ]
       },
       "cn": {
-       "name": "结界符文",
+       "name": "Warding Rune of Protection",
        "lines": [
         {
          "k": "prop",
@@ -4534,21 +5457,28 @@
          "k": "mod",
          "s": [
           {
-           "t": "护甲: "
-          },
-          {
-           "t": "+20",
-           "hl": 1
-          },
-          {
-           "t": " "
+           "t": "护甲: 每 4 秒，获得相当于"
           },
           {
            "t": "符文结界",
            "u": 1
           },
           {
-           "t": "上限"
+           "t": "上限 "
+          },
+          {
+           "t": "20",
+           "hl": 1
+          },
+          {
+           "t": "% 的 "
+          },
+          {
+           "t": "防卫",
+           "u": 1
+          },
+          {
+           "t": "，持续 2 秒"
           }
          ]
         },
@@ -4571,31 +5501,17 @@
          "k": "mod",
          "s": [
           {
-           "t": "护甲: 全局"
+           "t": "护甲: 获得的"
           },
           {
-           "t": "护甲",
-           "u": 1
-          },
-          {
-           "t": "，"
-          },
-          {
-           "t": "闪避",
-           "u": 1
-          },
-          {
-           "t": "与"
-          },
-          {
-           "t": "能量护盾",
+           "t": "防卫",
            "u": 1
           },
           {
            "t": "提高 "
           },
           {
-           "t": "15",
+           "t": "8",
            "hl": 1
           },
           {
@@ -4625,7 +5541,7 @@
        ]
       },
       "tw": {
-       "name": "保護符文",
+       "name": "Warding Rune of Protection",
        "lines": [
         {
          "k": "prop",
@@ -4661,18 +5577,28 @@
          "k": "mod",
          "s": [
           {
-           "t": "護甲: "
+           "t": "護甲: 每4秒獲得等同於"
           },
           {
-           "t": "+20",
+           "t": "20",
            "hl": 1
           },
           {
-           "t": "最大"
+           "t": "%最大"
           },
           {
            "t": "符文保護",
            "u": 1
+          },
+          {
+           "t": "的"
+          },
+          {
+           "t": "守護",
+           "u": 1
+          },
+          {
+           "t": "，持續2秒"
           }
          ]
         },
@@ -4698,28 +5624,14 @@
            "t": "護甲: 增加"
           },
           {
-           "t": "15",
+           "t": "8",
            "hl": 1
           },
           {
-           "t": "%全域"
+           "t": "%獲得的"
           },
           {
-           "t": "護甲",
-           "u": 1
-          },
-          {
-           "t": "、"
-          },
-          {
-           "t": "閃避",
-           "u": 1
-          },
-          {
-           "t": "、和"
-          },
-          {
-           "t": "能量護盾",
+           "t": "守護",
            "u": 1
           }
          ]
@@ -4745,7 +5657,7 @@
         }
        ]
       },
-      "icon": "item-icons/addedwardnormal.webp"
+      "icon": "item-icons/runicward2.webp"
      },
      "An_Audience_with_the_King": {
       "cls": "Map_Fragments",
@@ -5440,18 +6352,18 @@
     "withTw": 445,
     "en": {
      "lines": 6484,
-     "segs": 13939,
-     "chars": 159822
+     "segs": 13935,
+     "chars": 159806
     },
     "cn": {
-     "lines": 6465,
+     "lines": 6466,
      "segs": 14247,
-     "chars": 67969
+     "chars": 67928
     },
     "tw": {
-     "lines": 6463,
-     "segs": 14123,
-     "chars": 66952
+     "lines": 6459,
+     "segs": 14120,
+     "chars": 66630
     },
     "samples": [
      {
@@ -6550,7 +7462,7 @@
            "hl": 1
           },
           {
-           "t": "%施放速度"
+           "t": "%施法速度"
           }
          ]
         },
@@ -8753,7 +9665,7 @@
            "hl": 1
           },
           {
-           "t": "%施放速度"
+           "t": "%施法速度"
           }
          ]
         },
@@ -8844,7 +9756,7 @@
    "name": "currencyDetails S7",
    "input": null,
    "output": {
-    "count": 749,
+    "count": 767,
     "keys": [
      "Omen of Resurgence",
      "Lesser Essence of Insulation",
@@ -8881,7 +9793,6 @@
      "Tertiary Calamity Fragment",
      "Omen of Light",
      "Warding Rune of Heart",
-     "Founders Verisium",
      "Legacy of Svalinn",
      "Tul's Stillness",
      "Ancient Infuser",
@@ -8935,6 +9846,7 @@
      "Thane Girt's Rune of Wildness",
      "Perfect Essence of Opulence",
      "Brutus' Brain",
+     "Jiquani's Soul Core of Rallying",
      "Refined Necrotic Catalyst",
      "Greater Vision Rune",
      "Verisium",
@@ -8946,6 +9858,7 @@
      "Ice-Tipped Arrows",
      "Ancient Liquid Envy",
      "Arakaali's Lust",
+     "Atziri's Soul Core of Inoculation",
      "Warding Rune of Disintegration",
      "Essence of Opulence",
      "Ward Rune",
@@ -8964,6 +9877,7 @@
      "Ancient Concentrated Liquid Fear",
      "Chayula's Charged Breachstone",
      "Omen of Sinistral Crystallisation",
+     "Revelatory Wombgift",
      "Legacy of Facebreaker",
      "Greater Rune of Leadership",
      "Greater Rune of Nobility",
@@ -9095,11 +10009,13 @@
      "Vaal Arcanist's Infuser",
      "Uul-Netol's Enriched Breachstone",
      "Perfect Essence of Enhancement",
+     "Atziri's Soul Core of Alacrity",
      "Arcanist's Etcher",
      "Vruun's Inevitability",
      "Xesht's Reliquary Key",
      "Potent Liquid Ferocity",
      "Lesser Essence of the Body",
+     "Jiquani's Soul Core of Thundering",
      "Omen of the Hunt",
      "Xoph's Breachstone",
      "Preserved Rib",
@@ -9121,6 +10037,7 @@
      "Xopec's Soul Core of Power",
      "Greater Essence of Enhancement",
      "Chayula's Enriched Breachstone",
+     "Jiquani's Soul Core of Severing",
      "Perfect Essence of Haste",
      "Legacy of Spiteful Floret",
      "Essence of Abrasion",
@@ -9175,9 +10092,11 @@
      "Bhatair's Vengeance",
      "Quipolatl's Thesis",
      "Potent Liquid Contempt",
+     "Jiquani's Soul Core of Automation",
      "Omen of the Ancients",
      "Warding Rune of Salvaging",
      "Greater Orb of Transmutation",
+     "Jiquani's Soul Core of Munitions",
      "Artificer's Orb",
      "Perfect Essence of Abrasion",
      "Cholotl's Soul Core of War",
@@ -9202,6 +10121,7 @@
      "Omen of Sinistral Necromancy",
      "Esh's Charged Breachstone",
      "Ancient Collarbone",
+     "Jiquani's Soul Core of Snares",
      "Essence of the Mind",
      "Rune of Confrontation",
      "Vision Rune",
@@ -9231,6 +10151,7 @@
      "Esh's Enriched Breachstone",
      "Perfect Jeweller's Orb",
      "Ahn's Citadel",
+     "Atziri's Soul Core of Devotion",
      "Lesser Iron Rune",
      "Raven's Reflection",
      "Concentrated Liquid Isolation",
@@ -9277,6 +10198,7 @@
      "Lesser Storm Rune",
      "Legacy of Hrimnor's Hymn",
      "Ancient Rune of Discovery",
+     "Jiquani's Soul Core of Abundance",
      "Idol of Greust",
      "Chance Shard",
      "Reaver Catalyst",
@@ -9288,6 +10210,7 @@
      "Uncut Skill Gem",
      "Courtesan Mannan's Rune of Cruelty",
      "Primary Calamity Fragment",
+     "Atziri's Soul Core of Vitality",
      "Essence of Hysteria",
      "Ancient Diluted Liquid Guilt",
      "Sibilant Catalyst",
@@ -9317,6 +10240,7 @@
      "Soul Core of Ticaba",
      "Ancient Liquid Paranoia",
      "Cat Idol",
+     "Jiquani's Soul Core of Rippling",
      "Legacy of Wulfsbane",
      "Warding Rune of Equinox",
      "Medved's Felling",
@@ -9327,6 +10251,7 @@
      "Vorana's Carnage",
      "Olroth's Conviction",
      "Warding Rune of Nourishment",
+     "Jiquani's Soul Core of Malediction",
      "Uhtred's Exodus",
      "Gnawed Collarbone",
      "Thane Myrk's Rune of Summer",
@@ -9359,7 +10284,7 @@
      "Soul Core of Topotante",
      "Perfect Essence of Ruin",
      "Warding Rune of Hollowing",
-     "Legacy of Edyrns Tusks",
+     "Legacy of Edyrn's Tusks",
      "Ancient Potent Liquid Melancholy",
      "Idol of Egrin",
      "Gold",
@@ -9379,6 +10304,7 @@
      "Tul's Breachstone",
      "Lesser Essence of Flames",
      "Aldur's Saga",
+     "Jiquani's Soul Core of Radiance",
      "Owl Idol",
      "Styrn's Mountain",
      "Legacy of The Vile Knight",
@@ -9416,10 +10342,10 @@
      "Thaumaturgic Flux (Level 8)",
      "Breach Ring",
      "Thaumaturgic Flux (Level 5)",
-     "Thaumaturgic Flux (Level 4)",
      "Thaumaturgic Flux (Level 7)",
      "Thaumaturgic Flux (Level 6)",
      "Lesser Essence of Battle",
+     "Jiquani's Soul Core of Quaking",
      "Essence of Seeking",
      "Legacy of Deidbell",
      "Paquate's Pact",
@@ -9477,6 +10403,7 @@
      "Ancient Rune of Retaliation",
      "Divine Orb",
      "Cryptic Key",
+     "Soul Core of Vizoma",
      "Essence of Thawing",
      "Chayula's Flawless Breachstone",
      "Lesser Inspiration Rune",
@@ -9522,6 +10449,7 @@
      "Arbiter's Ignition",
      "Warding Rune of Stability",
      "Legacy of Cursecarver",
+     "Jiquani's Soul Core of Squalls",
      "Perfect Resolve Rune",
      "Greater Essence of Electricity",
      "Legacy of Duality",
@@ -9576,6 +10504,7 @@
      "Lesser Ward Rune",
      "Omen of Dextral Annulment",
      "An Audience with the King",
+     "Sacred Bloom",
      "Legacy of Tyranny's Grip",
      "Breach Tablet",
      "Uul-Netol's Charged Breachstone",
@@ -9591,35 +10520,36 @@
      "The Greatwolf's Rune of Willpower",
      "Lesser Desert Rune",
      "Legacy of Runeseeker's Call",
+     "Jiquani's Soul Core of Targeting",
      "Soul Core of Citaqualotl",
      "Kurgal's Leash",
      "Carved Cunning",
      "Omen of Dextral Necromancy"
     ],
     "byVariant": {
-     "(null)": 664,
+     "(null)": 682,
      "gem": 85
     },
-    "withStackMax": 521,
-    "withNameCn": 749,
-    "withNameTw": 749,
-    "withCn": 749,
-    "withTw": 749,
+    "withStackMax": 537,
+    "withNameCn": 146,
+    "withNameTw": 146,
+    "withCn": 767,
+    "withTw": 767,
     "withHeadTag": 85,
     "en": {
-     "lines": 6749,
-     "segs": 15051,
-     "chars": 265684
+     "lines": 6874,
+     "segs": 15245,
+     "chars": 270129
     },
     "cn": {
-     "lines": 6745,
-     "segs": 14791,
-     "chars": 99607
+     "lines": 6870,
+     "segs": 14968,
+     "chars": 101110
     },
     "tw": {
-     "lines": 6736,
-     "segs": 14421,
-     "chars": 97927
+     "lines": 6861,
+     "segs": 14602,
+     "chars": 99750
     },
     "samples": {
      "Omen of Resurgence": {
@@ -9681,8 +10611,6 @@
        ]
       },
       "stackMax": 10,
-      "nameCn": "复苏预兆",
-      "nameTw": "復興之兆",
       "cn": {
        "lines": [
         {
@@ -9890,8 +10818,6 @@
        ]
       },
       "stackMax": 10,
-      "nameCn": "次级绝缘精华",
-      "nameTw": "低階隔絕精髓",
       "cn": {
        "lines": [
         {
@@ -10195,8 +11121,6 @@
        ]
       },
       "stackMax": 10,
-      "nameCn": "痴迷之结界符文",
-      "nameTw": "執念保護符文",
       "cn": {
        "lines": [
         {
@@ -10653,6 +11577,28 @@
          "k": "mod",
          "s": [
           {
+           "t": "Counts allied "
+          },
+          {
+           "t": "Totems",
+           "u": 1
+          },
+          {
+           "t": " in radius of "
+          },
+          {
+           "t": "4",
+           "hl": 1
+          },
+          {
+           "t": " metres"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
            "t": "Supported "
           },
           {
@@ -10679,28 +11625,6 @@
          ]
         },
         {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Counts allied "
-          },
-          {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " in radius of "
-          },
-          {
-           "t": "4",
-           "hl": 1
-          },
-          {
-           "t": " metres"
-          }
-         ]
-        },
-        {
          "k": "sep"
         },
         {
@@ -10717,7 +11641,7 @@
        ],
        "headTag": "Support"
       },
-      "nameCn": "西雷尔的教化",
+      "nameCn": "西瑞尔的耕植",
       "nameTw": "西瑞爾的耕植",
       "variant": "gem",
       "cn": {
@@ -10946,6 +11870,25 @@
          "k": "mod",
          "s": [
           {
+           "t": "计入 "
+          },
+          {
+           "t": "4",
+           "hl": 1
+          },
+          {
+           "t": " 米范围内的友方"
+          },
+          {
+           "t": "图腾",
+           "u": 1
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
            "t": "被辅助"
           },
           {
@@ -10968,25 +11911,6 @@
           },
           {
            "t": "而获得增益"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "计入 "
-          },
-          {
-           "t": "4",
-           "hl": 1
-          },
-          {
-           "t": " 米范围内的友方"
-          },
-          {
-           "t": "图腾",
-           "u": 1
           }
          ]
         },
@@ -11236,6 +12160,28 @@
          "k": "mod",
          "s": [
           {
+           "t": "友方"
+          },
+          {
+           "t": "圖騰",
+           "u": 1
+          },
+          {
+           "t": "的計算範圍半徑為"
+          },
+          {
+           "t": "4",
+           "hl": 1
+          },
+          {
+           "t": "公尺"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
            "t": "被輔助的"
           },
           {
@@ -11258,28 +12204,6 @@
           },
           {
            "t": "的增益效果"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "友方"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "的計算範圍半徑為"
-          },
-          {
-           "t": "4",
-           "hl": 1
-          },
-          {
-           "t": "公尺"
           }
          ]
         },
@@ -11348,9 +12272,9 @@
    "name": "currencyAlias S8",
    "input": null,
    "output": {
-    "count": 808,
-    "withCn": 808,
-    "withTw": 808,
+    "count": 831,
+    "withCn": 831,
+    "withTw": 831,
     "first": {
      "Omen of Resurgence": {
       "cn": "复兴之兆",
@@ -11393,18 +12317,18 @@
    "name": "tradeItemRows S9",
    "input": null,
    "output": {
-    "count": 3815,
-    "unique": 767,
+    "count": 3900,
+    "unique": 771,
     "byCategory": {
      "accessory": 153,
-     "armour": 1525,
-     "currency": 562,
+     "armour": 1552,
+     "currency": 616,
      "flask": 48,
      "gem": 905,
      "jewel": 24,
      "map": 63,
      "sanctum": 13,
-     "weapon": 517,
+     "weapon": 521,
      "wombgift": 5
     },
     "first": [
@@ -11432,8 +12356,8 @@
       "category": "accessory",
       "typeEn": "Pearlescent Amulet",
       "nameEn": null,
-      "typeTw": "珠光項鍊",
-      "typeCn": "珠光项链",
+      "typeTw": null,
+      "typeCn": null,
       "nameTw": null,
       "nameCn": null,
       "unique": false

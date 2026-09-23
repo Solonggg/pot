@@ -1,0 +1,141 @@
+##### 0.5.5c Patch Notes
+- Fixed an issue where characters that either migrated from SSF or died in Hardcore didn't retain some Runesmithing Knowledge unlocks from the Runeseeker quests in the campaign.
+- Fixed a bug where the 2nd tier of the Trial of Chaos modifier "Wager of Chaos" was only giving +1 minimum rewards instead of +2.
+##### 0.5.5 Patch Notes
+- Runes of Aldur Moving to Core
+- In each area of the campaign you'll find a Ritual encounter. Unlike their Endgame counterparts, these instead provide items useful for levelling, such as Currency for crafting your gear, alongside a bunch of equipment.
+- All of your old characters from the Early Access launch and Runes of Aldur League are still present, and the Runes of Aldur League is still available if you wish to continue playing there.
+- The Trial of Chaos now has various inherent bonuses depending on the level of the Area. These bonuses are modifiers such as chance of Magic or Rare Monsters, Pack Size of Magic or Rare Monsters, amount of modifiers Rare Monsters can have, Quality and Quantity of items dropped from Bosses, and the ability for the area to drop Exceptional items. This is to compensate for Atlas Passive Bonuses not applying inside the Trial of Chaos.
+- The rewards for completing a Trial of Chaos run now consists of only Currency and Soul Cores. Corrupted items are no longer a reward outcome in the Trial of Chaos.
+- When completing an Inscribed Ultimatum with 10 Trials, you are now able to continue your run immediately without providing another Inscribed Ultimatum item. You're able to do this twice per Inscribed Ultimatum, and if successful, will be awarded a different Trialmaster Fragment for each subsequent successful run. The Modifiers and quality of rewards will be carried over when continuing a run, so you can choose to have better rewards and more difficulty.
+- The Modifiers you select at the start of each encounter have been adjusted. In general we have added more Modifier Tiers, and significantly reduced the amount of difficulty they were applying.
+- Modifiers are now more explicit in what they do and display actual values. For example, the Shielding Monsters Modifier now describes the percentage of Maximum Life Monsters gain as Extra Maximum Energy Shield, instead of simply saying Monsters are protected by Energy Shield.
+- Turrets and Petrification Statues added by Modifiers have been made non-exclusive with each other. Previously if one of these Modifiers were chosen, the other would never appear after that point.
+- The Burning Turrets and Shocking Turrets Modifiers have been simplified, at all Tiers they now only shoot a singular projectile at a fixed frequency. These Modifiers start off with 3 Turrets in each encounter and higher Tiers will increase the amount of Turrets in each room.
+- The Petrification Statues Modifier has had its Tiers simplified. This Modifier starts off by adding 2 Petrification Statues to each encounter, and higher Tiers will increase the amount of Petrification Statues in each room.
+- The Modifiers applied between rooms in the Trial of Chaos that add difficulty now always also increase the quality of drops from slain monsters.
+- The Escort the Statue, Sacrifice Monsters, and Implant the Soul Cores encounters now appear less often than the Slay all Monsters and Survive encounters.
+- Added the following new Soul Cores:
+- Jiquani's Soul Core of Abundance
+- Jiquani's Soul Core of Automation
+- Jiquani's Soul Core of Malediction
+- Jiquani's Soul Core of Munitions
+- Jiquani's Soul Core of Quaking
+- Jiquani's Soul Core of Radiance
+- Jiquani's Soul Core of Rallying
+- Jiquani's Soul Core of Rippling
+- Jiquani's Soul Core of Severing
+- Jiquani's Soul Core of Snares
+- Jiquani's Soul Core of Squalls
+- Jiquani's Soul Core of Targeting
+- Jiquani's Soul Core of Thundering
+- Atziri's Soul Core of Devotion
+- Atziri's Soul Core of Alacrity
+- Atziri's Soul Core of Inoculation
+- Atziri's Soul Core of Vitality
+- Atmohua's Soul Core of Retreat now grants 40% Increased Max Energy Shield from Focus when socketed into Body Armour, and 30% Increased Max Energy Shield from Body Armour when socketed into a Focus (previously Gain additional Ailment Threshold equal to 15% of maximum Energy Shield, and Gain additional Stun Threshold equal to 15% of maximum Energy Shield when socketed into either Body Armours or Foci).
+- Cholotl's Soul Core of War now grants 20% chance to Chain an additional time from terrain when socketed into a Bow (previously 20% increased Projectile Speed).
+- Estazunti's Soul Core of Convalescence now grants 15% increased speed of Recoup Effects when socketed into Boots (previously 12%), and 10% of Damage taken Recouped as Life when socketed into a Helmet (previously 8%).
+- Jiquani's Thesis Soul Core now grants +1 to Maximum Mana per 3 Item Armour on Equipped Helmet when socketed in a Helmet (previously +1 to maximum Mana per 2 Item Energy Shield on Equipped Helmet).
+- Uromoti's Soul Core of Attenuation now grants 20% increased Curse Duration (previously 15%), and 20% increased Poison Duration (previously 15%).
+- The Soul Core of Atmohua now grants Convert 40% of Requirements to Strength (previously 20%).
+- The Soul Core of Cholotl now grants Convert 40% of Requirements to Dexterity (previously 20%).
+- The Soul Core of Citaqualotl now grants 40% increased Elemental Damage with Attacks when socketed into a Martial Weapon (previously 30%), and 6% to all Elemental Resistances when socketed into Armour (previously 5%).
+- The Soul Core of Jiquani now has a Limit of 1. It now grants Recover 5% of Maximum Life on Kill when socketed into a Martial Weapon (previously 2%), and 5% increased Maximum Life when socketed into Body Armour (previously 3%).
+- The Soul Core of Opiloti now has a Limit of 1. It now grants 40% increased Magnitude of Bleed when socketed into a Martial Weapon (previously 15% chance to cause Bleeding on Hit), and 25% increased Pin Duration when socketed into a Helmet (previously 20% increased Charm Charges Gained).
+- The Soul Core of Puhuarte now has a Limit of 1. It now grants 40% increased Ignite Magnitude when socketed into a Martial Weapon (previously 30% increased Flammability Magnitude), and +2% to Maximum Fire Resistance when socketed into Gloves (previously +1%).
+- The Soul Core of Tacati now grants +13% to Chaos Resistance when socketed into Armour (previously +11%), and 25% increased Magnitude of Poison when socketed into a Martial Weapon (previously 15% chance to Poison on Hit with this Weapon).
+- The Soul Core of Ticaba now has a Limit of 1. It now grants Hits against you have 50% reduced Critical Damage Bonus when socketed into Body Armour or Shields (previously 20%).
+- The Soul Core of Topotante now has a Limit of 1. It now grants Attacks with this Weapon Penetrate 25% Elemental Resistances when socketed into a Martial Weapon (previously 15%), and 25% reduced Effect of Non-Damaging Ailments on you when socketed into Boots (previously 25% increased Elemental Ailment Threshold).
+- The Soul Core of Tzamoto now has a Limit of 1. It now grants 60% increased Freeze Buildup when socketed into a Martial Weapon (previously 30%), and +2% to Maximum Cold Resistance when socketed into a Helmet (previously +1%).
+- The Soul Core of Xopec now has a Limit of 1. It now grants 25% increased Magnitude of Shocks you inflict when socketed into a Martial Weapon (previously 30% increased chance to Shock), and +2% to Maximum Lightning Resistance when socketed into Boots (previously +1%).
+- The Soul Core of Zalatl now has a Limit of 1. It now grants Recover 4% of maximum Mana on Kill when socketed into a Martial Weapon (previously 2%), and 5% increased Maximum Mana when socketed into a Helmet (previously 3%).
+- The Soul Core of Zantipi now grants Convert 40% of Requirements to Intelligence (previously 20%).
+Runes of Aldur Moving to Core
+- Expedition Tablets can now be found in Standard and in the new Forbidden Rites League. These cannot be obtained in the Runes of Aldur League.
+- There are new modifiers available for these Tablets, such as increased Expedition Explosive Area of Effect in Map, increased Quantity of Logbooks dropped by Runic Monsters in Map, Expeditions contain Additional Bosses encased in ice in Map, and Expeditions contain Additional Verisium Sentries in Maps.
+- The Aldur's Saga cannot be obtained outside of the Runes of Aldur League, though the special modifiers from it can naturally be found on Grand Expeditions when using a Logbook in Standard and Forbidden Rites.
+- The Verisium Anvil is now unlocked by completing The Runeseeker quest in Act 4 outside of the Runes of Aldur League.
+- The existing Runes of Aldur League will continue to run, so if you want to continue playing there to finish your Endgame and obtain all of the Challenge rewards, feel free to do so!
+- The "of the Invasion" Breach Tablet modifier now grants Unstable Breaches in Map spawn 1-2 additional Rare Monsters when stabilised (previously 1-3).
+- The "of Champions" Abyss Tablet modifier now grants 2-3 additional Rare Monsters are spawned from Abysses in Map (previously 1-2).
+- The Trial of Sekhemas now has inherent bonuses starting at Area Level 65. These bonuses are modifiers such as chance of Magic or Rare Monsters, Pack Size of Magic or Rare Monsters, amount of modifiers Rare Monsters can have, Quality and Quantity of items dropped from Bosses, and the ability for the area to drop Exceptional items. This is to compensate for Atlas Passive Bonuses not applying inside the Trial of Sekhemas.
+- Doryani's Refined Formula Atlas Master Option has been removed. It has been replaced with the new Archaic Corruption option, which provides Monsters released from Essences become Corrupted.
+- The Reactive Hiveseeding Breach Atlas Passive and Jado's Ancient Activations Master Option now reveal the Maps they add Modifiers to on the Atlas Map.
+- The Omen of the Hunt description has been updated, though the functionality remains unchanged.
+- The Modifier provided to Monsters from the Oath Rune in Remnant encounters has been adjusted. The Monster that receives the Oath Rune effect is no longer immune to damage, instead now receiving an increased amount of Ward and uses less of its Ward to summon Minions. The Rarity bonus the Oath Rune grants to Monsters has also been increased.
+- Added a new Runeshape recipe to Expedition Remnants found in Logbooks that provides 10 Chaos Orbs.
+- Monsters can now have Runic Modifiers added to them by multiple Verisium Sentries.
+- Fixed a bug where Azmerian Swarms could not be supported by Melee Splash or be affected by Melee Splash modifiers.
+- Fixed an issue in the Runes of Aldur League where if you had started the Expedition encounter in Plunder's Point but died before finishing it, your quest wouldn't update to direct you to enter the Deserted Post on re-entering Plunder's Point.
+- Fixed an issue where the Opulent Rune would be nullified by the Wisdom Rune in Remnant encounters.
+- Fixed a bug where the lasers from the Pyramid Beams Trial of Chaos modifier could visually desync.
+- Fixed a bug where the Forgemaster Ferocious Roar Skill Effect microtransaction was missing some of its animations when affected by skill speed modifiers.
+- Fixed a bug where the Lead me through Grace... Invoker Ascendancy Passive Skill was not preventing the gain of Spirit Modifiers granted by Medved's Tending.
+- Fixed a bug where Spirit Modifiers granted by Medved's Tending were not searchable on the Trade website.
+- Fixed a bug where Ferocious Roar's Increased Damage Modifiers had incorrect scaling at gem level 20 and above.
+- Fixed a bug where the Damage Modifier from Legacy of Chernobog's Pillar was not stacking correctly with Chernobog's Pillar.
+- Fixed a bug where the in-game trade market did not show the pseudo modifiers for search results.
+- Doryani's Refined Formula Atlas Master Option has been removed. It has been replaced with the new Archaic Corruption option, which provides Monsters released from Essences become Corrupted.
+##### 0.5.4b Patch Notes
+- Modifiers in Grand Expedition now appear in the map stats list when inside the area.
+- Fixed a bug where Underground Areas in Expeditions and Grand Expeditions could sometimes spawn with all their monsters dead. This would occur if the underground area was opened with an explosive that also activated a Remnant encounter and that Remnant encounter had the Life Rune. The monsters in the underground area would then have their life shared with the Remnant monsters and would thus be killed when the Remnant monsters were defeated. This was also why Styrn, Fallen Knight of Aldur would sometimes be dead when entering his cave.
+- Fixed a bug where Oath Rune could spawn monsters in blocked or inaccessible areas.
+- Fixed a bug with Verisium Remnants in Grand Expeditions where monsters (without Oath Rune necessarily) could spawn out-of-bounds and prevent completion.
+- Fixed a bug where the Lord of the Runes Atlas Passive Skill was not applying the toughness from Monster Effectiveness.
+- Fixed a bug where the Trapped Subordinate Essence Atlas Passive Skill was not adding additional rare chance as expected.
+- Added support for upgrading runes using a Masterwork Rune in the Martial Artist's Runic Meridians inventory.
+- Advanced Runeshape recipes now indicate when a Skill reward level has reached its maximum.
+- The Orb of Sacrifice currency items have been added to the Currency Exchange.
+- An inherent Skill that has had a Perfect Jeweller's Orb applied to it now correctly transfers all the sockets when transformed to Fists of Stone.
+- Fixed a bug where monsters in Abyssal Depths were not benefiting from increased chance for Abyssal monsters to have Abyssal or Lichborn Modifiers. In addition to the guaranteed Abyssal Modifier all Rare monsters in Abyssal Depths have, they will now have a chance of an additional modifier, and a chance of Lichborn modifiers.
+- Fixed a bug where the Meteoric Demise Abyss monster modifier dealt no Damage.
+- Fixed a bug where the Recover X% of maximum Life when you use a Warcry modifier was recovering life on all Skill uses instead of just Warcries.
+- Fixed a bug where Essence of Horror encounters could spawn permanent invulnerable minions.
+- Fixed a bug where Quality did not apply to some Jewel modifiers.
+- Added a verisium Runeforge upgrade for the Ironbound Unique Bow.
+- Fixed a bug where Monstrous Treasure was used for the name of 2 different Ancient Modifiers, the version that grants Map Bosses a Unique Item is now named Behemoth's Bounty. This is purely a descriptive change.
+##### 0.5.4 Hotfix 3
+- Removed a hidden 50% increased Monster Rarity per Remnant completed in Area modifier that applied to Grand Expeditions.
+##### 0.5.4 Patch Notes
+- This patch introduces a brand new Atlas Passive Tree for Runes of Aldur, expanded Expedition customisation, level-scaling Unique Items, a new currency item for Atziri’s Temple, and more.
+Runes of Aldur Changes
+- Grand Expeditions now have 1 to 2 Expedition Map Modifiers applied to the area. The following new Grand Expedition modifiers have also been added:
+- Remnants now randomly choose which Rune slot will propagate to further Monsters in Expeditions and Grand Expeditions, rather than randomly which Rune will propagate based on each recipe.
+- Added a highlight to the Rune that will be propagated upon completing a Remnant in the Runeshape Recipes list.
+- After killing Atziri, the Red Queen, her Vault now has a chance to drop 1 of 4 new Orb of Sacrifice currency items. These currencies upgrade Corrupted Enchantments on items, at the cost of randomly removing an Explicit Modifier.
+- Improved the visual timing of the Orbs of Divinity being orb-sorbed and granting the Divinity buff in the Arbiter of Divinity boss fight.
+- Fixed a bug in Expedition where Runes were not being empowered by Power Runes that were propagated from previously unearthed Remnants.
+- Fixed a bug where Runes socketed into the Rune-only Sockets granted by the Martial Artist's Runic Meridians Passive Skill would not count towards the total number of Runes you had socketed.
+- Fixed a bug where the additional rewards granted to Bosses from the Fabled Showdown Atlas Passive Skill was rewarding Rare items with 2 Modifiers, it now rewards a Tier 5 Rare item with four Modifiers.
+- Fixed a bug where the Ritual Foretold Proliferation Modifier that grants Increased Tribute for Sacrificed Monsters was instead increasing the amount of Tribute needed to buy favours.
+- Fixed a bug where some Augments added stats in incorrect ways that overrode other values in some cases, most notably Rune of the Prism and Mind over Matter.
+- Fixed a bug where Omen of Refreshment and Omen of Resurgence were only consumed when current life was below 25% rather than actually on reaching low life like they describe.
+- Fixed a bug where the Monster Modifiers that created Fire, Cold or Lightning Explosions when the Rare's Minions die could be invisible.
+##### 0.5.3 Hotfix 6
+- Fixed a bug where a modifier introduced in 0.5.3 for the Grip of Kulemak Unique Ring was not functioning correctly. It will no longer be invisible on new versions of the item, though existing items will need to be updated with a Divine Orb in order for the modifier to be displayed.
+- Fixed a bug where the highest tier of Intelligence modifier was granting a lower than intended amount of Cooldown Recovery Rate when transformed by Fists of Stone. Existing items can be updated to the new values using a Divine Orb.
+##### 0.5.3 Patch Notes
+Runes of Aldur Changes
+- The Runic Modifiers on Monsters granted by Runic Inscriptions now improve the rewards of the Monsters more significantly. These have in most cases been doubled, in some cases significantly more.
+- Transcendent Alloy can once again be applied to Foci and Wands, granting the same effects as when applied to Staves but at lower values.
+- Lowered the amount of defences lost when Runeforging high level non-Unique Armour base types by approximately 20%, the amount of Runic Ward gained remains the same. Existing items will be automatically updated to the new higher values.
+- Escalating Threats: Adds an additional Modifier to the area. These modifiers generally add danger and reward.
+- Adjusted the Modifiers that are applied to Maps in a Breach Stronghold when using an additional Breachstone with the Tear Open the Rift Breach Atlas Passive Skill:
+- The Modifier to Ailith Skill Damage can no longer roll.
+- Modifiers to the chance to find specific Wombgift types can no longer roll.
+- Added the following new Modifiers:
+- Conquering the Vessel of Kulemak now has a chance to drop Ancient Jawbones, Ancient Ribs and Ancient Collarbones.
+- Tasgul, Swallower of Light will now always drop Desecrated Currency.
+- Vandroth, Blackblooded Enslaver will now always drop Desecrated Currency.
+- The final Large Abyssal Trove in Abyssal Depths will now always contain Desecrated Currency.
+- The Close to the Surface Abyss Atlas Passive Skill now additionally has Abyss Tablets also grant Abyssal Depths 25% increased chance for Monsters to have Abyssal Modifiers, 25% Abyss Tablets also grant Abyssal Depths increased chance for Monsters to have Lichborn Modifiers, and Abyss Tablets also grant Abyssal Depths 4% increased Pack Size.
+- Added 13 new Abyssal Wasting Modifiers for the Grip of Kulemak Unique Ring.
+- The 'of Amanamu' Staff Suffix Modifier granting +12-16% to Block Chance now grants +20-25% to Block Chance.
+- Added a new 'of Kurgal' Staff Suffix Modifier granting +3-4 Maximum Stacks of Puppetmaster.
+- Added a new 'Amanamu's' Staff Prefix Modifier granting Gain 40-50% of Damage as Extra Chaos Damage.
+- Many of the Grip of Kulemak Desecrated Modifiers have been combined into a single Modifier, increased numerically, or disabled. Existing items can be updated using a Divine Orb to receive the new values, however new Modifiers will only generate on new versions of the item.
+- Fixed a bug where Abyssal Depths areas sometimes did not contain a Rare Monster with an Abyss modifier at the end of the area.
+- Fixed a bug where socketed Jewels would not be preserved when Runeforging an item.
+- Fixed a bug where "Using a Mana Flask grants Guard equal to 100% of the Flask's Recovery amount for 4 seconds" Modifier found on the Glowswarm Unique Ring did not calculate correctly if the value was not 100%, which is possible when found on the Loreweave Unique Body Armour.
+- Fixed a rare issue where you had to manually select any of the "Tome" dialogue options with Farrow for "The Runeseeker" quest to advance in any of the subareas.

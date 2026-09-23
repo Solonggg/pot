@@ -295,48 +295,48 @@ export const MECHANICS = [
     snapshotKey: 'Expedition',
     name: { cn: '探险', tw: '探險', en: 'Expedition' },
     overview: {
-      cn: '堆 Artifact / Logbook / Runic Marker 换币赌商店。0.5 改开放海洋 biome，机制刚改动，建议观望后再重投。',
-      tw: '堆神器 / 航海日誌 / 符文標記換幣賭商店。0.5 改開放海洋 biome，機制剛改動，建議觀望後再重投。',
-      en: 'Stack Artifacts / Logbooks / Runic Markers to trade with vendors. 0.5 reworked it into an open-ocean biome; the mechanic just changed, so wait and see before over-investing.'
+      cn: '0.5 起神器与换币商人已移除，产出改为维里西姆（符文锻造）、遗物（按符文配方做装）和航海日志（开大探险）。0.5.5 起常驻，同一张地图最多叠 4 张石板：1 张加一处探险，2 张加一个维里西姆遗物，3 张再加一处探险，4 张再加一个遗物。',
+      tw: '0.5 起神器與換幣商人已移除，產出改為維里西姆（符文鍛造）、遺物（按符文配方做裝）和航海日誌（開大探險）。0.5.5 起常駐，同一張地圖最多疊 4 張石板：1 張加一處探險，2 張加一個維里西姆遺物，3 張再加一處探險，4 張再加一個遺物。',
+      en: 'Since 0.5 Artifacts and the exchange vendors are gone; rewards are Verisium (Runeforging), Remnants (crafting via Runic recipes) and Logbooks (Grand Expeditions). Core since 0.5.5; stack up to 4 Tablets per Map: 1 adds an Expedition, 2 adds a Verisium Remnant, 3 adds another Expedition, 4 adds another Remnant.'
     },
     presets: [
       {
         key: 'graduation',
-        name: { cn: '毕业·产出流', tw: '畢業·產出流', en: 'Endgame: Output' },
+        name: { cn: '毕业·日志与遗物', tw: '畢業·日誌與遺物', en: 'Endgame: Logbooks & Remnants' },
         affixes: [
-          'increased quantity of Expedition Artifacts',
           'increased Quantity of Expedition Logbooks',
           'increased number of Runic Monster Markers',
-          'Remnants'
+          'Surpassing chance to Duplicate Runic Monsters',
+          'Surpassing chance to contain an additional Verisium Remnant'
         ],
         rationale: {
-          cn: '神器 + 日志 + 符文标记 + 稀有怪，最大化换币资源与日志产出。',
-          tw: '神器 + 日誌 + 符文標記 + 稀有怪，最大化換幣資源與日誌產出。',
-          en: 'Artifacts + Logbooks + Runic Markers + Rares; maximize vendor currency and Logbook output.'
+          cn: '日志数量 + 符文怪标记 + 复制符文怪，多出日志去开大探险；再多一个遗物做装。',
+          tw: '日誌數量 + 符文怪標記 + 複製符文怪，多出日誌去開大探險；再多一個遺物做裝。',
+          en: 'Logbook quantity + Runic Monster Markers + duplicated Runic Monsters for more Logbooks to run Grand Expeditions, plus an extra Remnant to craft with.'
         }
       },
       {
         key: 'budget',
-        name: { cn: '性价比·神器', tw: '性價比·神器', en: 'Budget: Artifacts' },
+        name: { cn: '性价比·维里西姆', tw: '性價比·維里西姆', en: 'Budget: Verisium' },
         affixes: [
-          'increased quantity of Expedition Artifacts',
-          'increased Effect of Expedition Remnants',
+          'increased Verisium',
+          'chance to add an additional Runic Modifier',
           'increased Rarity of Items found in Map'
         ],
         rationale: {
-          cn: '神器量 + 残片效果，便宜堆换币资源。',
-          tw: '神器量 + 殘片效果，便宜堆換幣資源。',
-          en: 'Artifact quantity + Remnant effect; cheap vendor-currency farming.'
+          cn: '遗物怪多掉维里西姆 + 遗物多一条符文词缀（0.5.3 起符文词缀奖励大多翻倍）+ 通用稀有度，攒符文锻造材料。',
+          tw: '遺物怪多掉維里西姆 + 遺物多一條符文詞綴（0.5.3 起符文詞綴獎勵大多翻倍）+ 通用稀有度，攢符文鍛造材料。',
+          en: 'More Verisium from Remnant monsters + an extra Runic Modifier on Remnants (their rewards were mostly doubled in 0.5.3) + generic Rarity; farm Runeforging materials.'
         }
       }
     ],
     passives: [
-      { name: 'Expedition Sub-tree Core', priority: 1, tag: 'good', desc: { cn: '0.5.4 探险有独立子树，优先点产出与残片效果节点。', tw: '0.5.4 探險有獨立子樹，優先點產出與殘片效果節點。', en: '0.5.4 gives Expedition its own sub-tree; prioritize output and Remnant-effect nodes.' } }
+      { name: 'Expedition Sub-tree Core', priority: 1, tag: 'good', desc: { cn: '0.5.4 探险有独立子树，优先点产出与遗物节点。', tw: '0.5.4 探險有獨立子樹，優先點產出與遺物節點。', en: '0.5.4 gives Expedition its own sub-tree; prioritize output and Remnant nodes.' } }
     ],
     notes: {
-      cn: '0.5 探险改为开放海洋 biome，玩法与产出仍在变动，节点与词缀收益待版本稳定后复核。',
-      tw: '0.5 探險改為開放海洋 biome，玩法與產出仍在變動，節點與詞綴收益待版本穩定後複核。',
-      en: 'Expedition became an open-ocean biome in 0.5; gameplay and output are still shifting — revisit node/affix value once the version stabilizes.'
+      cn: '0.5.5 石板词缀已改：删除神器数量、遗物效果、爆炸半径/放置距离、+遗物数、稀有探险怪数量；新增维里西姆掉落、复制符文怪、额外遗物、冰封首领、维里西姆哨兵、埋藏宝箱、瓦尔遗物等。',
+      tw: '0.5.5 石板詞綴已改：刪除神器數量、遺物效果、爆炸半徑/放置距離、+遺物數、稀有探險怪數量；新增維里西姆掉落、複製符文怪、額外遺物、冰封首領、維里西姆哨兵、埋藏寶箱、瓦爾遺物等。',
+      en: '0.5.5 reworked Tablet modifiers: removed Artifact quantity, Remnant effect, Explosive radius/placement, +Remnants and Rare Expedition Monster count; added Verisium drops, duplicated Runic Monsters, extra Remnants, frozen bosses, Verisium Sentries, buried Strongboxes, Vaal Relics and more.'
     }
   },
 

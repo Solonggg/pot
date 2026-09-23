@@ -94,6 +94,19 @@ feed 名 + `item_term` 词典覆盖）；通货游戏内表述由 `item_currency
 
 抓取脚本应使用已有 HTTP 缓存与 Referer 规则，避免重复消耗外部站点。写库 schema 统一由 `desktop/pipeline/lib/schema.mjs` 定义。
 
+### 游戏更新后的全量同步
+
+`pipeline:modifier` 会新建空库，其余管线按顺序往里写，所以必须全部按序重跑：
+
+1. `node pipeline/build-patches/index.mjs`：补丁公告，读论坛前 3 页，大版本帖按新闻版式取正文。
+2. `npm run pipeline:modifier`：旧库改名为 `shared/data/game.db.prev`（不入库）再建新库。
+3. `POT_REFRESH=1 npm run pipeline:craft`：`POT_REFRESH=1` 忽略旧的 poe2db 缓存重新抓取，不加会沿用旧页面。
+4. `npm run pipeline:atlas`：异界快照是手工维护的；构建时会拿快照和 game.db 的石板词缀对比，打印新增、删除与数值变化，按提示改 `snapshot/tablet_mods_bilingual.json` 和 `recommend.mjs`。
+5. `POT_REFRESH=1 npm run pipeline:items`：物品区解析数与页面标注的「/N」相差过大会直接报错、不写库（poe2db 改版的信号）。
+6. `POT_REFRESH=1 node pipeline/build-fx-skills/index.mjs`：本机没有 Bundles2 时，技能特效表与宝石颜色从 `game.db.prev` 恢复。
+7. `npm run check:data`、`npm run typecheck`、`npm test`；`modifier_stat` 等精确行数是对账快照，确认变化来自新数据后同步更新检查脚本与测试。
+8. `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures/` 重新导出 iOS 比对样例，再跑 `cd ios && scripts/test.sh`。
+
 ## 应用内同步
 
 `desktop/src/main/datasync/index.ts` 注册五个同步域：

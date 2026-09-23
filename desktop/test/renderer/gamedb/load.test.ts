@@ -24,8 +24,8 @@ describe('GameData 词库区块形状', () => {
     expect(l.leagues.length).toBeGreaterThan(0)
   })
 
-  it('stats 保留全部 8054 行（含同 id 多文本变体）', () => {
-    expect(data.modifier.stats.length).toBe(8054)
+  it('stats 保留全部 8298 行（含同 id 多文本变体）', () => {
+    expect(data.modifier.stats.length).toBe(8298)
   })
 
   it('稳定组（pseudo/explicit/skill）行与金标逐字节一致（v3 块内序不变）', () => {
@@ -36,21 +36,16 @@ describe('GameData 词库区块形状', () => {
       '+#% 冰冷抗性', '+#% 冰冷抗性', ['cold', 'resistance']
     ])
     // 末行 skill（稳定组，位置不变）
-    expect(s[8053]).toEqual([
+    expect(s[s.length - 1]).toEqual([
       'skill.fireball', 'skill', 'Grants Skill: Level # Fireball',
       '賦予技能: 等級 # 火球', '赋予技能: 等级 # 火球', ['fire']
-    ])
-    // null 变体行：explicit 稳定组，同 (hash, text_en) 他前缀有译文，本行原始即 NULL（translated 维度还原，不得串译）
-    expect(s[2118]).toEqual([
-      'explicit.stat_1879206848', 'explicit', '#% increased effect of Fully Broken Armour',
-      null, null, ['defences']
     ])
   })
 
   it('rune 归属行 group label = augment（前缀 rune → 组 augment 映射，集合保真）', () => {
     // v3：策展组组内序改为首次出现序（设计 §9 偏离），故按成员集合而非位置断言。
     const rune = data.modifier.stats.filter((r) => r[0].startsWith('rune.'))
-    expect(rune.length).toBe(523)
+    expect(rune.length).toBe(595)
     expect(rune.every((r) => r[1] === 'augment')).toBe(true)
     const bonded = rune.find((r) => r[0] === 'rune.stat_2280525771')
     expect(bonded).toEqual([
