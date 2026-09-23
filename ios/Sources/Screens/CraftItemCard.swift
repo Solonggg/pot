@@ -40,7 +40,6 @@ struct CraftItemCard: View {
             .padding(8)
         }
         .background(Color.black.opacity(0.95))
-        .overlay(Rectangle().strokeBorder(Color(hex: 0x3a3a3a), lineWidth: 1))
     }
 
     // MARK: 头框

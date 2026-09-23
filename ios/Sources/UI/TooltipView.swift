@@ -60,7 +60,6 @@ struct TooltipView: View {
         .frame(maxWidth: .infinity)
         // 阴影只画在底板上，挂在整卡上会给每行文字、每张图各算一份，移动时掉帧
         .background(Color.black.opacity(0.95).shadow(color: .black.opacity(0.6), radius: 12, y: 6))
-        .overlay(Rectangle().strokeBorder(Color(hex: 0x3a3a3a), lineWidth: 1))
     }
 
     /// 头框：通货/单行 34 高（端 29），传奇双行 57 高（端 46）。
