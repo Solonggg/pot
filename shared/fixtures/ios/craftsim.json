@@ -1,0 +1,249 @@
+{
+ "cases": [
+  {
+   "name": "pools Wand",
+   "input": {
+    "code": "Wand",
+    "category": null
+   },
+   "output": {
+    "normal": {
+     "prefix": 84,
+     "suffix": 101
+    },
+    "desecrated": {
+     "prefix": 6,
+     "suffix": 7
+    },
+    "weightSum": {
+     "prefix": 41400,
+     "suffix": 73000,
+     "dPrefix": 6,
+     "dSuffix": 7
+    },
+    "essence": {
+     "normal": 12,
+     "perfect": 12
+    },
+    "socketable": 178,
+    "withTags": 193,
+    "withExclusion": 110,
+    "firstPrefix": {
+     "family": "ColdDamage",
+     "name": "Frostbound",
+     "tier": 1,
+     "ilvl": 80,
+     "textEn": "Gain (28—30)% of Damage as Extra Cold Damage"
+    }
+   }
+  },
+  {
+   "name": "pools Ring",
+   "input": {
+    "code": "Ring",
+    "category": null
+   },
+   "output": {
+    "normal": {
+     "prefix": 100,
+     "suffix": 103
+    },
+    "desecrated": {
+     "prefix": 7,
+     "suffix": 15
+    },
+    "weightSum": {
+     "prefix": 69500,
+     "suffix": 87105,
+     "dPrefix": 7,
+     "dSuffix": 15
+    },
+    "essence": {
+     "normal": 23,
+     "perfect": 8
+    },
+    "socketable": 0,
+    "withTags": 225,
+    "withExclusion": 39,
+    "firstPrefix": {
+     "family": "ColdDamage",
+     "name": "Entombing",
+     "tier": 1,
+     "ilvl": 75,
+     "textEn": "Adds (21—24) to (32—37) Cold damage to Attacks"
+    }
+   }
+  },
+  {
+   "name": "pools Body Armour str_dex",
+   "input": {
+    "code": "Body Armour",
+    "category": "str_dex"
+   },
+   "output": {
+    "normal": {
+     "prefix": 118,
+     "suffix": 107
+    },
+    "desecrated": {
+     "prefix": 0,
+     "suffix": 13
+    },
+    "weightSum": {
+     "prefix": 113000,
+     "suffix": 78500,
+     "dPrefix": 0,
+     "dSuffix": 13
+    },
+    "essence": {
+     "normal": 21,
+     "perfect": 10
+    },
+    "socketable": 218,
+    "withTags": 223,
+    "withExclusion": 26,
+    "firstPrefix": {
+     "family": "BaseLocalDefences",
+     "name": "Impervious",
+     "tier": 1,
+     "ilvl": 79,
+     "textEn": "+(278—310) to Armour"
+    }
+   }
+  },
+  {
+   "name": "pools Shield",
+   "input": {
+    "code": "Shield",
+    "category": null
+   },
+   "output": {
+    "normal": {
+     "prefix": 87,
+     "suffix": 114
+    },
+    "desecrated": {
+     "prefix": 0,
+     "suffix": 20
+    },
+    "weightSum": {
+     "prefix": 87000,
+     "suffix": 79675,
+     "dPrefix": 0,
+     "dSuffix": 20
+    },
+    "essence": {
+     "normal": 21,
+     "perfect": 6
+    },
+    "socketable": 173,
+    "withTags": 188,
+    "withExclusion": 27,
+    "firstPrefix": {
+     "family": "BaseLocalDefences",
+     "name": "Unmoving",
+     "tier": 1,
+     "ilvl": 75,
+     "textEn": "+(249—277) to Armour"
+    }
+   }
+  },
+  {
+   "name": "pools Warstaff",
+   "input": {
+    "code": "Warstaff",
+    "category": null
+   },
+   "output": {
+    "normal": {
+     "prefix": 70,
+     "suffix": 88
+    },
+    "desecrated": {
+     "prefix": 6,
+     "suffix": 6
+    },
+    "weightSum": {
+     "prefix": 44655,
+     "suffix": 66650,
+     "dPrefix": 6,
+     "dSuffix": 6
+    },
+    "essence": {
+     "normal": 24,
+     "perfect": 14
+    },
+    "socketable": 171,
+    "withTags": 153,
+    "withExclusion": 40,
+    "firstPrefix": {
+     "family": "ColdDamage",
+     "name": "Crystalising",
+     "tier": 1,
+     "ilvl": 81,
+     "textEn": "Adds (112—124) to (168—189) Cold Damage"
+    }
+   }
+  },
+  {
+   "name": "normWeightKey (75—79)% increased Physical Damage\n+(175—200) to Accuracy Rating",
+   "input": "(75—79)% increased Physical Damage\n+(175—200) to Accuracy Rating",
+   "output": "#% INCREASED PHYSICAL DAMAGE # TO ACCURACY RATING"
+  },
+  {
+   "name": "normWeightKey +(31—33) to Dexterity",
+   "input": "+(31—33) to Dexterity",
+   "output": "# TO DEXTERITY"
+  },
+  {
+   "name": "normWeightKey Adds (8—12) to (13—19) Cold Damage",
+   "input": "Adds (8—12) to (13—19) Cold Damage",
+   "output": "ADDS # TO # COLD DAMAGE"
+  },
+  {
+   "name": "normWeightKey +1 to Level of all Slam Skill Gems",
+   "input": "+1 to Level of all Slam Skill Gems",
+   "output": "# TO LEVEL OF ALL SLAM SKILL GEMS"
+  },
+  {
+   "name": "normWeightKey (9—9.9)% of Physical Attack Damage Leeched as Life",
+   "input": "(9—9.9)% of Physical Attack Damage Leeched as Life",
+   "output": "#% OF PHYSICAL ATTACK DAMAGE LEECHED AS LIFE"
+  },
+  {
+   "name": "normWeightKey +(13—17)% to Cold and Chaos Resistances",
+   "input": "+(13—17)% to Cold and Chaos Resistances",
+   "output": "#% TO COLD AND CHAOS RESISTANCES"
+  },
+  {
+   "name": "normExclKey (75—79)% increased Physical Damage\n+(175—200) to Accuracy Rating",
+   "input": "(75—79)% increased Physical Damage\n+(175—200) to Accuracy Rating",
+   "output": "#% INCREASED PHYSICAL DAMAGE +# TO ACCURACY RATING"
+  },
+  {
+   "name": "normExclKey +(31—33) to Dexterity",
+   "input": "+(31—33) to Dexterity",
+   "output": "# TO DEXTERITY"
+  },
+  {
+   "name": "normExclKey Adds (8—12) to (13—19) Cold Damage",
+   "input": "Adds (8—12) to (13—19) Cold Damage",
+   "output": "ADDS # TO # COLD DAMAGE"
+  },
+  {
+   "name": "normExclKey +1 to Level of all Slam Skill Gems",
+   "input": "+1 to Level of all Slam Skill Gems",
+   "output": "# TO LEVEL OF ALL SLAM SKILL GEMS"
+  },
+  {
+   "name": "normExclKey (9—9.9)% of Physical Attack Damage Leeched as Life",
+   "input": "(9—9.9)% of Physical Attack Damage Leeched as Life",
+   "output": "#% OF PHYSICAL ATTACK DAMAGE LEECHED AS LIFE"
+  },
+  {
+   "name": "normExclKey +(13—17)% to Cold and Chaos Resistances",
+   "input": "+(13—17)% to Cold and Chaos Resistances",
+   "output": "#% TO COLD AND CHAOS RESISTANCES"
+  }
+ ]
+}

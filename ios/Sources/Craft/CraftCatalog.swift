@@ -1,0 +1,96 @@
+// 做装通货与预兆的英文名、档位参数，与桌面 craft-solver/catalog.ts、omens.ts 保持一致。
+// author: wangjie
+import Foundation
+
+enum CraftCatalog {
+    /// 崇高石档位：最低词缀等级 0 / 35 / 50
+    static let exalts: [(name: String, floor: Int)] = [("Exalted Orb", 0), ("Greater Exalted Orb", 35), ("Perfect Exalted Orb", 50)]
+    /// 混沌石档位
+    static let chaos: [(name: String, floor: Int)] = [("Chaos Orb", 0), ("Greater Chaos Orb", 35), ("Perfect Chaos Orb", 50)]
+
+    static let transmute = "Orb of Transmutation"
+    static let augment = "Orb of Augmentation"
+    static let regal = "Regal Orb"
+    static let alchemy = "Orb of Alchemy"
+    static let annul = "Orb of Annulment"
+    static let fracture = "Fracturing Orb"
+    static let artificer = "Artificer's Orb"
+    static let hinekora = "Hinekora's Lock"
+
+    static func omenExalt(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Exaltation" : "Omen of Dextral Exaltation" }
+    static func omenErase(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Erasure" : "Omen of Dextral Erasure" }
+    static func omenAnnul(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Annulment" : "Omen of Dextral Annulment" }
+    static func omenCrown(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Coronation" : "Omen of Dextral Coronation" }
+    static func omenAlchemy(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Alchemy" : "Omen of Dextral Alchemy" }
+    static func omenNecro(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Necromancy" : "Omen of Dextral Necromancy" }
+    static func omenCrystal(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Crystallisation" : "Omen of Dextral Crystallisation" }
+    static let omenGreaterExalt = "Omen of Greater Exaltation"
+    static let omenHomoExalt = "Omen of Homogenising Exaltation"
+    static let omenHomoCrown = "Omen of Homogenising Coronation"
+    static let omenWhittle = "Omen of Whittling"
+    static let omenGreaterAnnul = "Omen of Greater Annulment"
+    static let omenLight = "Omen of Light"
+    static let omenEchoes = "Omen of Abyssal Echoes"
+
+    /// 亵渎领主与保证其专属词的预兆
+    static let lords: [(lord: String, omen: String)] = [
+        ("Ulaman", "Omen of the Sovereign"), ("Amanamu", "Omen of the Liege"), ("Kurgal", "Omen of the Blackblooded"),
+    ]
+
+    /// 遗骨部位（按基底）
+    enum BonePart: String, Sendable { case jawbone = "Jawbone", rib = "Rib", collarbone = "Collarbone", cranium = "Cranium", vertebrae = "Vertebrae" }
+
+    /// 遗骨档位：被啃咬的只能用在物品等级 ≤ 64 的物品；古老的最低词缀等级 40
+    enum BoneGrade: String, Sendable, CaseIterable { case gnawed = "Gnawed", preserved = "Preserved", ancient = "Ancient" }
+
+    private static let armour: Set<String> = ["Buckler", "Focus", "Shield", "Helmet", "Body Armour", "Gloves", "Boots"]
+    private static let jewellery: Set<String> = ["Amulet", "Ring", "Belt", "Talisman"]
+    private static let jewel: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond"]
+    private static let waystone: Set<String> = ["Waystone Low", "Waystone Mid", "Waystone Top"]
+
+    static func bonePart(_ classCode: String) -> BonePart {
+        if armour.contains(classCode) { return .rib }
+        if jewellery.contains(classCode) { return .collarbone }
+        if jewel.contains(classCode) { return .cranium }
+        if waystone.contains(classCode) { return .vertebrae }
+        return .jawbone
+    }
+
+    /// 该基底可用的遗骨档位：颅骨、椎骨只有保存的
+    static func boneGrades(_ classCode: String) -> [BoneGrade] {
+        switch bonePart(classCode) {
+        case .cranium, .vertebrae: [.preserved]
+        default: BoneGrade.allCases
+        }
+    }
+
+    static func boneName(_ grade: BoneGrade, _ classCode: String) -> String { "\(grade.rawValue) \(bonePart(classCode).rawValue)" }
+
+    static func boneFloor(_ grade: BoneGrade) -> Int { grade == .ancient ? 40 : 0 }
+
+    /// 领主系预兆只对武器与饰品的亵渎生效
+    static func lordAllowed(_ classCode: String) -> Bool {
+        let p = bonePart(classCode)
+        return p == .jawbone || p == .collarbone
+    }
+
+    /// 防具属性变体 → 权重表基底后缀（同桌面 WEIGHT_CAT）
+    private static let weightCategory: [String: String] = [
+        "str": "STR", "dex": "DEX", "int": "INT", "str_dex": "STR/DEX", "str_int": "STR/INT", "dex_int": "DEX/INT", "str_dex_int": "STR/DEX/INT",
+    ]
+    private static let weightClass: Set<String> = [
+        "Boots", "Helmet", "Body Armour", "Gloves", "Shield", "Buckler", "Amulet", "Ring", "Belt", "Talisman", "Bow", "Crossbow",
+        "Quiver", "Wand", "Staff", "Warstaff", "Sceptre", "Spear", "Focus", "One Hand Mace", "Two Hand Mace",
+    ]
+
+    /// 基底 + 属性变体 → 真实权重表的基底名（同桌面 weightsBaseFor）；没有权重表返回 nil。
+    static func weightBase(_ classCode: String, _ category: String?) -> String? {
+        guard weightClass.contains(classCode) else { return nil }
+        let cls = classCode.uppercased(), cat = category.flatMap { weightCategory[$0] }
+        switch classCode {
+        case "Shield": return "\(cls) (\(cat ?? "STR"))"
+        case "Boots", "Helmet", "Body Armour", "Gloves": return cat.map { "\(cls) (\($0))" }
+        default: return cls
+        }
+    }
+}

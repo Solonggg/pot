@@ -1,6 +1,6 @@
 ---
 type: code
-status: 草稿
+status: 已对齐
 ---
 
 # iOS 做装模拟器

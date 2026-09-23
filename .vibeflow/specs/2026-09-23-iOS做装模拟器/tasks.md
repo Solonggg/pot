@@ -12,10 +12,10 @@
 - next: 在 scratchpad/ios-craft-prototype/ 用 SwiftUI 假数据做做装页原型（物品卡、通货托盘、不可用原因、撤销、批量贴底卡），截图给用户评审；评审通过前不改 ios/Sources
 
 ## T2 数据读取与执行内核
-- status: todo
+- status: done
 - depends:
-- evidence:
-- next: GameDataApi 补三池/精髓/镶嵌物/排斥组读取并配 Node→Swift fixture；ios/Sources/Craft/ 按桌面 behaviors 一一对应写 14 种通货的合法性与执行，每种配单测
+- evidence: evidence/T2-ios-test.log（104 测试全过；CraftPoolsTests 5 基底 + 两个模板归一函数对拍桌面 craftsim.json，CraftEngineTests 16 例覆盖全部通货，CraftEngineStressTests 真实池随机 500 步不变量）
+- next: 无；批量模拟见 T4
 
 ## T3 与桌面规则层对拍
 - status: todo

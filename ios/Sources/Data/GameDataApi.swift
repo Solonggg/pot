@@ -152,6 +152,76 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    // MARK: - 做装模拟（S10–S14）
+
+    /// S10 某基底可打造词缀（普通池与亵渎池），按库内顺序。
+    func simMods(classCode: String) throws -> [SimMod] {
+        try cached("simMods|" + classCode) {
+            try db.rows("""
+                SELECT id, pool, gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw
+                FROM modifier WHERE class_code = ? AND pool IN ('normal', 'desecrated') ORDER BY id
+                """, [classCode]).map { r in
+                SimMod(id: Int(r[0] ?? "") ?? 0, pool: r[1] ?? "", side: AffixSide(rawValue: r[2] ?? "") ?? .prefix,
+                       family: r[3] ?? "", name: r[4] ?? "", tier: Int(r[5] ?? "") ?? 0, ilvl: Int(r[6] ?? "") ?? 0,
+                       weight: Int(r[7] ?? "") ?? 0,
+                       statId: r[9].map { hash in r[8].map { "\($0).\(hash)" } ?? hash },
+                       textEn: r[10] ?? "", textCn: r[11], textTw: r[12])
+            }
+        }
+    }
+
+    /// S11 poe2db 词缀标签（同化预兆用）：按词缀族、按 stat hash 两种键。
+    func simTags() throws -> SimTags {
+        try cached("simTags") {
+            var byFamily: [String: [String]] = [:], byStat: [String: [String]] = [:]
+            for r in try db.rows("SELECT kind, key, tag FROM modifier_tag WHERE source = 'poe2db' ORDER BY kind, key, tag") {
+                if r[0] == "family" { byFamily[r[1] ?? "", default: []].append(r[2] ?? "") }
+                else { byStat[r[1] ?? "", default: []].append(r[2] ?? "") }
+            }
+            return SimTags(byFamily: byFamily, byStat: byStat)
+        }
+    }
+
+    /// S12 跨词缀族互斥组：每组为归一化的词条模板。
+    func simExclusions() throws -> [[String]] {
+        try cached("simExclusions") {
+            var groups: [Int: [String]] = [:]
+            for r in try db.rows("SELECT group_no, tmpl_key FROM modifier_exclusion ORDER BY group_no") {
+                groups[Int(r[0] ?? "") ?? 0, default: []].append(r[1] ?? "")
+            }
+            return groups.keys.sorted().map { groups[$0]! }
+        }
+    }
+
+    /// S13 属性变体基底的真实权重：键为「前后缀|模板」，值按 T 阶排列。
+    func simWeights(base: String) throws -> [String: [Int]] {
+        try cached("simWeights|" + base) {
+            var out: [String: [Int]] = [:]
+            for r in try db.rows("SELECT gen, tmpl_key, tier, weight FROM modifier_weight WHERE base = ? ORDER BY gen, tmpl_key, tier", [base]) {
+                let key = "\(r[0] ?? "")|\(r[1] ?? "")", tier = Int(r[2] ?? "") ?? 1
+                var list = out[key] ?? []
+                while list.count < tier { list.append(0) }
+                list[tier - 1] = Int(r[3] ?? "") ?? 0
+                out[key] = list
+            }
+            return out
+        }
+    }
+
+    /// S14 某基底可用的精髓与镶嵌物效果（item_currency_effect），通货名取英文原名。
+    func simEffects(classCode: String) throws -> [SimEffect] {
+        try cached("simEffects|" + classCode) {
+            try db.rows("""
+                SELECT e.id, e.kind, i.name_en, e.gen, e.is_perfect, e.stat_id, e.text_en, e.text_cn, e.text_tw
+                FROM item_currency_effect e JOIN item i ON i.id = e.item_id WHERE e.class_code = ? ORDER BY e.id
+                """, [classCode]).map { r in
+                SimEffect(id: Int(r[0] ?? "") ?? 0, kind: r[1] == "essence" ? .essence : .socketable, itemName: r[2] ?? "",
+                          side: r[3].flatMap { AffixSide(rawValue: $0) }, perfect: r[4] == "1", statId: r[5],
+                          textEn: r[6] ?? "", textCn: r[7], textTw: r[8])
+            }
+        }
+    }
+
     private func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
         lock.lock()
         defer { lock.unlock() }
