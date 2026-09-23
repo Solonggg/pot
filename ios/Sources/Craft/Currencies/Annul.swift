@@ -1,5 +1,5 @@
-// 无效石：删一条词缀（魔法与稀有物品）。废止之兆只删一侧，大幅废止之兆删两条，
-// 光之预兆只删亵渎词缀（对应桌面 behaviors/annul.ts；规则层只建模稀有物品）。
+// 无效石：删一条词缀（魔法与稀有物品）。左旋/右旋废止之兆只删一侧，大幅废止之兆删两条，
+// 光明之兆只删亵渎词缀（对应桌面 behaviors/annul.ts；规则层只建模稀有物品）。
 // author: wangjie
 extension CraftEngine {
     func checkAnnul(_ item: CraftItem, side: AffixSide?, light: Bool) -> CraftBlock? {

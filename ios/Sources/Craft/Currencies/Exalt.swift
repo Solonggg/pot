@@ -1,5 +1,5 @@
-// 崇高石：稀有物品加一条词缀。高阶/完美崇高提高最低词缀等级；提升之兆定向一侧，盛大提升之兆加两条，
-// 均匀提升之兆只出与已有词缀同标签的（对应桌面 behaviors/exalt.ts）。
+// 崇高石：稀有物品加一条词缀。高阶/完美崇高提高最低词缀等级；左旋/右旋提升之兆定向一侧，大幅提升之兆加两条，
+// 均匀喜悦之兆只出与已有词缀同标签的（对应桌面 behaviors/exalt.ts）。
 // author: wangjie
 extension CraftEngine {
     func checkExalt(_ item: CraftItem, grade: Int, side: AffixSide?, double: Bool, homogenising: Bool) -> CraftBlock? {

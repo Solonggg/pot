@@ -5,26 +5,26 @@ import Foundation
 
 /// 一次操作：通货加所选预兆。
 enum CraftAction: Hashable, Sendable {
-    /// 混沌石的删除方式：抹除之兆定向删一侧，削切之兆删词缀等级最低的
+    /// 混沌石的删除方式：左旋/右旋抺除之兆定向删一侧，削切之兆删词缀等级最低的
     enum Removal: Hashable, Sendable { case side(AffixSide), whittle }
 
     case transmute
     case augment
-    /// 富豪石；side = 加冕之兆，homogenising = 均匀加冕之兆
+    /// 富豪石；side = Sinistral/Dextral Coronation 预兆（暂无官方译名），homogenising = 均匀加冕之兆
     case regal(side: AffixSide?, homogenising: Bool)
-    /// 点金石；side = 炼金之兆（该侧词缀数拉满）
+    /// 点金石；side = Sinistral/Dextral Alchemy 预兆（暂无官方译名，该侧词缀数拉满）
     case alchemy(side: AffixSide?)
-    /// 崇高石；grade 为 CraftCatalog.exalts 下标，double = 盛大提升之兆，homogenising = 均匀提升之兆
+    /// 崇高石；grade 为 CraftCatalog.exalts 下标，double = 大幅提升之兆，homogenising = 均匀喜悦之兆
     case exalt(grade: Int, side: AffixSide?, double: Bool, homogenising: Bool)
     /// 混沌石；grade 为 CraftCatalog.chaos 下标
     case chaos(grade: Int, removal: Removal?)
-    /// 无效石；side = 废止之兆，double = 大幅废止之兆，light = 光之预兆（只删亵渎词缀）
+    /// 无效石；side = 左旋/右旋废止之兆，double = 大幅废止之兆，light = 光明之兆（只删亵渎词缀）
     case annul(side: AffixSide?, double: Bool, light: Bool)
     /// 普通精髓（魔法 → 稀有 + 保证词缀）
     case essence(SimEffect)
-    /// 完美精髓 / 腐化精髓 / 合金（稀有：删一条 + 保证词缀）；removeSide = 结晶之兆
+    /// 完美精髓 / 腐化精髓 / 合金（稀有：删一条 + 保证词缀）；removeSide = 左旋/右旋结晶之兆
     case perfectEssence(SimEffect, removeSide: AffixSide?)
-    /// 遗骨；side = 死灵术之兆，lord = 领主系预兆，echoes = 深渊回响之兆
+    /// 遗骨；side = 左旋/右旋死灵术之兆，lord = 领主系预兆，echoes = 深渊回响之兆
     case desecrate(grade: CraftCatalog.BoneGrade, side: AffixSide?, lord: String?, echoes: Bool)
     /// 揭示亵渎词缀：生成三个选项；已有选项且有深渊回响时重掷一次
     case revealRoll

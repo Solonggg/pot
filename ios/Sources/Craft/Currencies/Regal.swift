@@ -1,4 +1,4 @@
-// 富豪石：魔法 → 稀有，加一条词缀；加冕之兆定向一侧，均匀加冕之兆只出与已有词缀同标签的（对应桌面 behaviors/regal.ts）。
+// 富豪石：魔法 → 稀有，加一条词缀；Sinistral/Dextral Coronation 预兆（暂无官方译名）定向一侧，均匀加冕之兆只出与已有词缀同标签的（对应桌面 behaviors/regal.ts）。
 // author: wangjie
 extension CraftEngine {
     func checkRegal(_ item: CraftItem, side: AffixSide?, homogenising: Bool) -> CraftBlock? {
