@@ -193,6 +193,16 @@ if (existing.has('item_base_detail') && existing.has('item_currency_detail')) {
   if (broken === 0) console.log('[check-data] ✓ item_base_detail 通货单源 JOIN 无断链（tt_en 置空行均命中 item_currency_detail）')
   else fail(`item_base_detail 通货单源 JOIN 断链 ${broken} 行（tt_en 置空但无对应通货物品详情）`)
 
+  // 有中文详情的通货必须有中文名（物品页通货名取 item.name_cn/tw）
+  const noName = db
+    .prepare(
+      `SELECT COUNT(*) n FROM item_currency_detail c JOIN item i ON i.id = c.item_id
+       WHERE (c.tt_cn IS NOT NULL AND i.name_cn IS NULL) OR (c.tt_tw IS NOT NULL AND i.name_tw IS NULL)`
+    )
+    .get().n
+  if (noName === 0) console.log('[check-data] ✓ 有中文详情的通货均有中文名')
+  else fail(`有中文详情但缺中文名的通货 ${noName} 行`)
+
   const blanked = db.prepare('SELECT COUNT(*) n FROM item_base_detail WHERE tt_en IS NULL').get().n
   console.log(`[check-data] · item_base_detail 通货单源置空 ${blanked} 行（读侧 JOIN item_currency_detail 取全量详情）`)
 
@@ -260,7 +270,7 @@ if (existing.has('item_base_detail')) {
 // 5.1 译名词典不得覆盖官方译名：trade2 已给出繁中名的物品，item_term 里不应再有它
 if (existing.has('item_term')) {
   const shadow = db
-    .prepare('SELECT t.term_en e FROM item_term t WHERE EXISTS (SELECT 1 FROM item i WHERE i.name_en = t.term_en AND coalesce(i.market_name_tw, i.name_tw) IS NOT NULL)')
+    .prepare('SELECT t.term_en e FROM item_term t WHERE EXISTS (SELECT 1 FROM item i WHERE i.name_en = t.term_en AND i.market_name_tw IS NOT NULL)')
     .all()
   if (shadow.length === 0) console.log('[check-data] ✓ item_term 无覆盖官方译名的词条')
   else fail(`item_term 有 ${shadow.length} 条覆盖官方译名：${shadow.slice(0, 5).map((r) => r.e).join('、')}…`)

@@ -82,7 +82,7 @@ export function writeCurrencyDetails(db, details) {
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,'Currency',?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO NOTHING`
+     ON CONFLICT(id) DO UPDATE SET name_cn=COALESCE(item.name_cn, excluded.name_cn), name_tw=COALESCE(item.name_tw, excluded.name_tw)`
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-currency', ?, ?)")
   const insCur = db.prepare(

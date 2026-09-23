@@ -594,119 +594,326 @@
      }
     },
     "currencyDetails": {
-     "Omen of Resurgence": {},
-     "Lesser Essence of Insulation": {},
-     "Perfect Orb of Transmutation": {},
+     "Omen of Resurgence": {
+      "nameCn": "复苏预兆",
+      "nameTw": "復興之兆"
+     },
+     "Lesser Essence of Insulation": {
+      "nameCn": "次级绝缘精华",
+      "nameTw": "低階隔絕精髓"
+     },
+     "Perfect Orb of Transmutation": {
+      "nameCn": "完美蜕变石",
+      "nameTw": "完美蛻變石"
+     },
      "Uncut Support Gem": {
       "nameCn": "未切割的辅助宝石",
       "nameTw": "未切割的輔助寶石"
      },
-     "Legacy of Alkem Eira": {},
-     "Vaal Orb": {},
-     "Perfect Essence of Command": {},
-     "Twilight Reliquary Key": {},
-     "Perfect Regal Orb": {},
-     "Greater Jeweller's Orb": {},
-     "Artificer's Shard": {},
-     "Legacy of The Sentry": {},
+     "Legacy of Alkem Eira": {
+      "nameCn": "神谕之遗产",
+      "nameTw": "傳承．神諭"
+     },
+     "Vaal Orb": {
+      "nameCn": "瓦尔宝珠",
+      "nameTw": "瓦爾寶珠"
+     },
+     "Perfect Essence of Command": {
+      "nameCn": "完美命令精华",
+      "nameTw": "完美命令精髓"
+     },
+     "Twilight Reliquary Key": {
+      "nameCn": "暮光圣物厅钥匙",
+      "nameTw": "黎明寶庫鑰匙"
+     },
+     "Perfect Regal Orb": {
+      "nameCn": "完美富豪石",
+      "nameTw": "完美富豪石"
+     },
+     "Greater Jeweller's Orb": {
+      "nameCn": "高等工匠石",
+      "nameTw": "高階工匠石"
+     },
+     "Artificer's Shard": {
+      "nameCn": "巧匠石碎片",
+      "nameTw": "工匠碎片"
+     },
+     "Legacy of The Sentry": {
+      "nameCn": "哨望之遗产",
+      "nameTw": "傳承．哨兵"
+     },
      "Seraph's Heart": {
       "nameCn": "神使之心",
       "nameTw": "神使之心"
      },
-     "Greater Essence of the Body": {},
-     "Regal Orb": {},
-     "Diluted Liquid Ire": {},
+     "Greater Essence of the Body": {
+      "nameCn": "强效身躯精华",
+      "nameTw": "高階肉體精髓"
+     },
+     "Regal Orb": {
+      "nameCn": "富豪石",
+      "nameTw": "富豪石"
+     },
+     "Diluted Liquid Ire": {
+      "nameCn": "稀释的液化愤怒",
+      "nameTw": "稀釋的液態憤怒"
+     },
      "Vruun's Aftermath": {
       "nameCn": "弗伦的余波",
       "nameTw": "弗倫的餘波"
      },
-     "Mirror of Kalandra": {},
-     "Essence of the Abyss": {},
-     "Essence of Electricity": {},
-     "Fracturing Orb": {},
-     "Greater Chaos Orb": {},
+     "Mirror of Kalandra": {
+      "nameCn": "卡兰德的魔镜",
+      "nameTw": "卡蘭德的魔鏡"
+     },
+     "Essence of the Abyss": {
+      "nameCn": "深渊精华",
+      "nameTw": "深淵精髓"
+     },
+     "Essence of Electricity": {
+      "nameCn": "电光精华",
+      "nameTw": "電能精髓"
+     },
+     "Fracturing Orb": {
+      "nameCn": "破溃宝珠",
+      "nameTw": "破裂石"
+     },
+     "Greater Chaos Orb": {
+      "nameCn": "高级混沌石",
+      "nameTw": "高階混沌石"
+     },
      "Atziri's Allure": {
       "nameCn": "阿兹里的魅惑",
       "nameTw": "阿茲里的魅惑"
      },
-     "Rune of Acrobatics": {},
-     "Omen of Sinistral Erasure": {},
-     "Greater Orb of Augmentation": {},
-     "Omen of Abyssal Echoes": {},
-     "Transmutation Shard": {},
-     "Essence of Battle": {},
+     "Rune of Acrobatics": {
+      "nameCn": "杂技符文",
+      "nameTw": "崇敬巧技符文"
+     },
+     "Omen of Sinistral Erasure": {
+      "nameCn": "左旋消抹预兆",
+      "nameTw": "左旋抺除之兆"
+     },
+     "Greater Orb of Augmentation": {
+      "nameCn": "高级增幅石",
+      "nameTw": "高階增幅石"
+     },
+     "Omen of Abyssal Echoes": {
+      "nameCn": "深渊回响预兆",
+      "nameTw": "深淵迴響之兆"
+     },
+     "Transmutation Shard": {
+      "nameCn": "蜕变石碎片",
+      "nameTw": "蛻變石碎片"
+     },
+     "Essence of Battle": {
+      "nameCn": "激战精华",
+      "nameTw": "戰鬥精髓"
+     },
      "Dialla's Desire": {
       "nameCn": "达拉的渴望",
       "nameTw": "達拉的渴望"
      },
-     "Hinekora's Lock": {},
-     "Rune of the Hunt": {},
-     "Greater Essence of Ruin": {},
+     "Hinekora's Lock": {
+      "nameCn": "辛格拉的发辫",
+      "nameTw": "悉妮蔻拉的髮絲"
+     },
+     "Rune of the Hunt": {
+      "nameCn": "狩猎符文",
+      "nameTw": "崇敬狩獵符文"
+     },
+     "Greater Essence of Ruin": {
+      "nameCn": "强效摧灭精华",
+      "nameTw": "高階毀滅精髓"
+     },
      "Arjun's Medal": {
       "nameCn": "亚琼的奖章",
       "nameTw": "亞瓊的獎章"
      },
-     "Vaal Arcanist's Infuser": {},
-     "Arcanist's Etcher": {},
-     "Perfect Exalted Orb": {},
-     "Armourer's Scrap": {},
-     "Perfect Essence of Grounding": {},
+     "Vaal Arcanist's Infuser": {
+      "nameCn": "瓦尔秘术师注能装置",
+      "nameTw": "瓦爾奧術師的灌注器"
+     },
+     "Arcanist's Etcher": {
+      "nameCn": "奥术师的铭刻",
+      "nameTw": "奧術蝕刻師"
+     },
+     "Perfect Exalted Orb": {
+      "nameCn": "完美崇高石",
+      "nameTw": "完美崇高石"
+     },
+     "Armourer's Scrap": {
+      "nameCn": "护甲片",
+      "nameTw": "護甲片"
+     },
+     "Perfect Essence of Grounding": {
+      "nameCn": "完美接地精华",
+      "nameTw": "完美接地精髓"
+     },
      "Head of the King": {
       "nameCn": "国王首级",
       "nameTw": "國王首級"
      },
-     "Soul Core of Cholotl": {},
-     "Aldur's Legacy": {},
-     "Greater Regal Orb": {},
-     "Farrul's Rune of the Chase": {},
-     "Warding Rune of Salvaging": {},
-     "Greater Orb of Transmutation": {},
-     "Artificer's Orb": {},
-     "Regal Shard": {},
-     "Legacy of Dusk Vigil": {},
-     "Idol of Grold": {},
-     "Omen of Corruption": {},
-     "Kolr's Hunt": {},
-     "Gemcutter's Prism": {},
-     "Orb of Annulment": {},
-     "Perfect Jeweller's Orb": {},
+     "Soul Core of Cholotl": {
+      "nameCn": "查罗特的灵核",
+      "nameTw": "斯拉托靈魂核心"
+     },
+     "Aldur's Legacy": {
+      "nameCn": "奥杜尔的遗产",
+      "nameTw": "阿德爾的傳承"
+     },
+     "Greater Regal Orb": {
+      "nameCn": "高级富豪石",
+      "nameTw": "高階富豪石"
+     },
+     "Farrul's Rune of the Chase": {
+      "nameCn": "法瑞尔的追逐符文",
+      "nameTw": "費爾羅的追擊符文"
+     },
+     "Warding Rune of Salvaging": {
+      "nameCn": "回收之结界符文",
+      "nameTw": "救援保護符文"
+     },
+     "Greater Orb of Transmutation": {
+      "nameCn": "高级蜕变石",
+      "nameTw": "高階蛻變石"
+     },
+     "Artificer's Orb": {
+      "nameCn": "巧匠石",
+      "nameTw": "巧匠石"
+     },
+     "Regal Shard": {
+      "nameCn": "富豪石碎片",
+      "nameTw": "富豪石碎片"
+     },
+     "Legacy of Dusk Vigil": {
+      "nameCn": "暮色守望之遗产",
+      "nameTw": "傳承．暗暮守夜"
+     },
+     "Idol of Grold": {
+      "nameCn": "格罗尔德之雕像",
+      "nameTw": "格羅德魔偶"
+     },
+     "Omen of Corruption": {
+      "nameCn": "腐化预兆",
+      "nameTw": "腐化之兆"
+     },
+     "Kolr's Hunt": {
+      "nameCn": "克尔的狩猎",
+      "nameTw": "克洛爾的狩獵"
+     },
+     "Gemcutter's Prism": {
+      "nameCn": "宝石匠的棱镜",
+      "nameTw": "寶石匠的稜鏡"
+     },
+     "Orb of Annulment": {
+      "nameCn": "剥离石",
+      "nameTw": "無效石"
+     },
+     "Perfect Jeweller's Orb": {
+      "nameCn": "完美工匠石",
+      "nameTw": "完美工匠石"
+     },
      "Ahn's Citadel": {
       "nameCn": "汉恩的城塞",
       "nameTw": "漢恩的城塞"
      },
-     "Glacial Rune": {},
-     "Legacy of Starkonja's Head": {},
-     "Exalted Orb": {},
-     "Ancient Rune of Discovery": {},
-     "Chance Shard": {},
+     "Glacial Rune": {
+      "nameCn": "冰川符文",
+      "nameTw": "冰川符文"
+     },
+     "Legacy of Starkonja's Head": {
+      "nameCn": "斯塔空加之首之遗产",
+      "nameTw": "傳承．斯塔空加之首"
+     },
+     "Exalted Orb": {
+      "nameCn": "崇高石",
+      "nameTw": "崇高石"
+     },
+     "Ancient Rune of Discovery": {
+      "nameCn": "披露之远古符文",
+      "nameTw": "遠古探索符文"
+     },
+     "Chance Shard": {
+      "nameCn": "机会石碎片",
+      "nameTw": "機率碎片"
+     },
      "Uncut Skill Gem": {
       "nameCn": "未切割的技能宝石",
       "nameTw": "未切割的技能寶石"
      },
-     "Ancient Diluted Liquid Guilt": {},
-     "Soul Core of Tzamoto": {},
-     "Greater Exalted Orb": {},
-     "Greater Resolve Rune": {},
-     "Orb of Transmutation": {},
-     "Cat Idol": {},
-     "Gnawed Collarbone": {},
-     "Legacy of Adonia's Ego": {},
-     "Chaos Orb": {},
-     "Fenumus' Rune of Agony": {},
-     "Bear Idol": {},
-     "Medved's Tending": {},
-     "Perfect Orb of Augmentation": {},
-     "Omen of Reinforcements": {},
+     "Ancient Diluted Liquid Guilt": {
+      "nameCn": "远古稀释的液化内疚",
+      "nameTw": "遠古稀釋的液態罪惡"
+     },
+     "Soul Core of Tzamoto": {
+      "nameCn": "提扎墨脱的灵核",
+      "nameTw": "薩摩特靈魂核心"
+     },
+     "Greater Exalted Orb": {
+      "nameCn": "高级崇高石",
+      "nameTw": "高階崇高石"
+     },
+     "Greater Resolve Rune": {
+      "nameCn": "高级坚毅符文",
+      "nameTw": "高階決心符文"
+     },
+     "Orb of Transmutation": {
+      "nameCn": "蜕变石",
+      "nameTw": "蛻變石"
+     },
+     "Cat Idol": {
+      "nameCn": "灵猫雕像",
+      "nameTw": "靈貓魔偶"
+     },
+     "Gnawed Collarbone": {
+      "nameCn": "啃噬锁骨",
+      "nameTw": "破碎的鎖骨"
+     },
+     "Legacy of Adonia's Ego": {
+      "nameCn": "阿多尼娅的自我之遗产",
+      "nameTw": "傳承．艾多尼亞的自負"
+     },
+     "Chaos Orb": {
+      "nameCn": "混沌石",
+      "nameTw": "混沌石"
+     },
+     "Fenumus' Rune of Agony": {
+      "nameCn": "费努姆斯的痛苦符文",
+      "nameTw": "菲恩絲的苦痛符文"
+     },
+     "Bear Idol": {
+      "nameCn": "巨熊雕像",
+      "nameTw": "巨熊魔偶"
+     },
+     "Medved's Tending": {
+      "nameCn": "梅德维德的照料",
+      "nameTw": "梅德偉的照料"
+     },
+     "Perfect Orb of Augmentation": {
+      "nameCn": "完美增幅石",
+      "nameTw": "完美增幅石"
+     },
+     "Omen of Reinforcements": {
+      "nameCn": "增援预兆",
+      "nameTw": "增援之兆"
+     },
      "Uncut Spirit Gem": {
       "nameCn": "未切割的精魂宝石",
       "nameTw": "精魂寶石"
      },
-     "Scroll of Wisdom": {},
+     "Scroll of Wisdom": {
+      "nameCn": "知识卷轴",
+      "nameTw": "知識卷軸"
+     },
      "Faded Crisis Fragment": {
       "nameCn": "褪色危机碎片",
       "nameTw": "褪色危機碎片"
      },
-     "Orb of Chance": {},
+     "Orb of Chance": {
+      "nameCn": "机会石",
+      "nameTw": "機會石"
+     },
      "Uhtred's Constellation": {
       "nameCn": "乌特雷的星座",
       "nameTw": "烏特雷的星座"
@@ -715,37 +922,106 @@
       "nameCn": "帕科特的协议",
       "nameTw": "帕科特的協議"
      },
-     "Warding Rune of Annihilation": {},
-     "Ancient Liquid Despair": {},
-     "Legacy of Ironbound": {},
+     "Warding Rune of Annihilation": {
+      "nameCn": "湮灭之结界符文",
+      "nameTw": "殲滅保護符文"
+     },
+     "Ancient Liquid Despair": {
+      "nameCn": "远古液化绝望",
+      "nameTw": "遠古液態絕望"
+     },
+     "Legacy of Ironbound": {
+      "nameCn": "铁箍战弓之遗产",
+      "nameTw": "傳承．鐵縛者"
+     },
      "Amanamu's Tithe": {
       "nameCn": "阿姆那姆的税赋",
       "nameTw": "阿姆那姆的稅賦"
      },
-     "Ritualistic Reliquary Key": {},
-     "Lesser Jeweller's Orb": {},
-     "Orb of Alchemy": {},
-     "Divine Orb": {},
-     "Cryptic Key": {},
-     "Essence of Thawing": {},
-     "Glassblower's Bauble": {},
-     "Omen of the Sovereign": {},
-     "Rune of the Blossom": {},
-     "Soul Core of Tacati": {},
-     "Perfect Chaos Orb": {},
-     "Omen of Answered Prayers": {},
-     "Orb of Augmentation": {},
-     "Blacksmith's Whetstone": {},
-     "Perfect Vision Rune": {},
-     "Legacy of Briskwrap": {},
+     "Ritualistic Reliquary Key": {
+      "nameCn": "仪式的圣物厅钥匙",
+      "nameTw": "儀式寶庫鑰匙"
+     },
+     "Lesser Jeweller's Orb": {
+      "nameCn": "低等工匠石",
+      "nameTw": "低階工匠石"
+     },
+     "Orb of Alchemy": {
+      "nameCn": "点金石",
+      "nameTw": "點金石"
+     },
+     "Divine Orb": {
+      "nameCn": "神圣石",
+      "nameTw": "神聖石"
+     },
+     "Cryptic Key": {
+      "nameCn": "神秘钥匙",
+      "nameTw": "晦澀之鑰"
+     },
+     "Essence of Thawing": {
+      "nameCn": "熔解精华",
+      "nameTw": "解凍精髓"
+     },
+     "Glassblower's Bauble": {
+      "nameCn": "玻璃弹珠",
+      "nameTw": "玻璃彈珠"
+     },
+     "Omen of the Sovereign": {
+      "nameCn": "至高预兆",
+      "nameTw": "領主之兆"
+     },
+     "Rune of the Blossom": {
+      "nameCn": "绽放符文",
+      "nameTw": "崇敬精通符文"
+     },
+     "Soul Core of Tacati": {
+      "nameCn": "塔卡提的灵核",
+      "nameTw": "特卡蒂靈魂核心"
+     },
+     "Perfect Chaos Orb": {
+      "nameCn": "完美混沌石",
+      "nameTw": "完美混沌石"
+     },
+     "Omen of Answered Prayers": {
+      "nameCn": "有求必应预兆",
+      "nameTw": "回應祈禱之兆"
+     },
+     "Orb of Augmentation": {
+      "nameCn": "增幅石",
+      "nameTw": "增幅石"
+     },
+     "Blacksmith's Whetstone": {
+      "nameCn": "磨刀石",
+      "nameTw": "磨刀石"
+     },
+     "Perfect Vision Rune": {
+      "nameCn": "完美幻象符文",
+      "nameTw": "完美遠見符文"
+     },
+     "Legacy of Briskwrap": {
+      "nameCn": "荒途之遗产",
+      "nameTw": "傳承．荒途"
+     },
      "Origin Spark": {
       "nameCn": "原初光辉",
       "nameTw": "原初光輝"
      },
-     "Venerable Starlit Ore": {},
-     "Body Rune": {},
-     "Snake Idol": {},
-     "Soul Core of Citaqualotl": {}
+     "Venerable Starlit Ore": {
+      "nameCn": "庄严星辉矿石",
+      "nameTw": "古老星耀礦石"
+     },
+     "Body Rune": {
+      "nameCn": "身躯符文",
+      "nameTw": "肉體符文"
+     },
+     "Snake Idol": {
+      "nameCn": "毒蛇雕像",
+      "nameTw": "蝮蛇魔偶"
+     },
+     "Soul Core of Citaqualotl": {
+      "nameCn": "奇塔夸雷特的灵核",
+      "nameTw": "希特克拉多靈魂核心"
+     }
     },
     "itemRows": [
      {

@@ -4184,7 +4184,7 @@
        ]
       },
       "cn": {
-       "name": "Adaptive Alloy",
+       "name": "适性合金",
        "lines": [
         {
          "k": "prop",
@@ -4370,7 +4370,7 @@
        ]
       },
       "tw": {
-       "name": "Adaptive Alloy",
+       "name": "適應合金",
        "lines": [
         {
          "k": "prop",
@@ -4744,7 +4744,7 @@
        ]
       },
       "cn": {
-       "name": "Idol of Kraityn",
+       "name": "克雷顿之雕像",
        "lines": [
         {
          "k": "prop",
@@ -4927,7 +4927,7 @@
        ]
       },
       "tw": {
-       "name": "Idol of Kraityn",
+       "name": "克雷頓魔偶",
        "lines": [
         {
          "k": "prop",
@@ -5176,7 +5176,7 @@
        ]
       },
       "cn": {
-       "name": "Orb of Transmutation",
+       "name": "蜕变石",
        "lines": [
         {
          "k": "prop",
@@ -5237,7 +5237,7 @@
        ]
       },
       "tw": {
-       "name": "Orb of Transmutation",
+       "name": "蛻變石",
        "lines": [
         {
          "k": "prop",
@@ -5423,7 +5423,7 @@
        ]
       },
       "cn": {
-       "name": "Warding Rune of Protection",
+       "name": "保护之结界符文",
        "lines": [
         {
          "k": "prop",
@@ -5543,7 +5543,7 @@
        ]
       },
       "tw": {
-       "name": "Warding Rune of Protection",
+       "name": "護佑保護符文",
        "lines": [
         {
          "k": "prop",
@@ -10533,8 +10533,8 @@
      "gem": 85
     },
     "withStackMax": 537,
-    "withNameCn": 146,
-    "withNameTw": 146,
+    "withNameCn": 767,
+    "withNameTw": 767,
     "withCn": 767,
     "withTw": 767,
     "withHeadTag": 85,
@@ -10613,6 +10613,8 @@
        ]
       },
       "stackMax": 10,
+      "nameCn": "复苏预兆",
+      "nameTw": "復興之兆",
       "cn": {
        "lines": [
         {
@@ -10820,6 +10822,8 @@
        ]
       },
       "stackMax": 10,
+      "nameCn": "次级绝缘精华",
+      "nameTw": "低階隔絕精髓",
       "cn": {
        "lines": [
         {
@@ -11123,6 +11127,8 @@
        ]
       },
       "stackMax": 10,
+      "nameCn": "痴迷之结界符文",
+      "nameTw": "執念保護符文",
       "cn": {
        "lines": [
         {
