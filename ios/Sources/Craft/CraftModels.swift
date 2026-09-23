@@ -22,8 +22,25 @@ struct SimMod: Hashable, Sendable {
     let textEn: String
     let textCn: String?
     let textTw: String?
+    /// family 按 + 拆开，建条目时算好，模拟时反复用
+    let families: [String]
 
-    var families: [String] { family.split(separator: "+").map(String.init) }
+    init(id: Int, pool: String, side: AffixSide, family: String, name: String, tier: Int, ilvl: Int, weight: Int,
+         statId: String?, textEn: String, textCn: String?, textTw: String?) {
+        self.id = id
+        self.pool = pool
+        self.side = side
+        self.family = family
+        self.name = name
+        self.tier = tier
+        self.ilvl = ilvl
+        self.weight = weight
+        self.statId = statId
+        self.textEn = textEn
+        self.textCn = textCn
+        self.textTw = textTw
+        families = family.split(separator: "+").map(String.init)
+    }
 }
 
 /// poe2db 词缀标签：按族、按 stat hash（stat_数字）两种键。

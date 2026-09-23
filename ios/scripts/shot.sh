@@ -35,3 +35,9 @@ shot offline-empty -pot.tab prices -pot.offline YES
 shot league-fallback -pot.tab prices -pot.league "Settlers of Kalguur"
 shot lang-tw -pot.tab prices -pot.lang tw
 shot lang-en -pot.tab prices -pot.lang en
+# 做装页各状态（细杖、繁中）
+for s in empty progress sheet-exalt sheet-chaos sheet-bone blocked reveal preview socket base batch; do
+  WAIT=8 shot "craft-$s" -pot.tab craft -pot.lang tw -pot.craftBase Warstaff -pot.craftState "$s"
+done
+shot craft-en -pot.tab craft -pot.lang en -pot.craftBase Warstaff -pot.craftState progress
+shot craft-en-bone -pot.tab craft -pot.lang en -pot.craftBase Warstaff -pot.craftState sheet-bone

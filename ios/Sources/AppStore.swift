@@ -13,7 +13,7 @@ struct SheetItem: Identifiable {
 @MainActor
 @Observable
 final class AppStore {
-    /// game.db 查询；随包库打不开时为 nil，此时四屏不显示
+    /// game.db 查询；随包库打不开时为 nil，此时各页不显示
     let gameData: GameDataApi?
     let settingsApi: SettingsApi
     let pricesApi: PricesApi

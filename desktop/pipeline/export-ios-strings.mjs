@@ -13,7 +13,7 @@ const LANGS = ['cn', 'tw', 'en']
 // 以 . 结尾的按前缀匹配，其余按整个 key 匹配
 const KEEP = [
   'prices.', 'mods.', 'craftGroup.', 'items.', 'time.',
-  'view.prices.title', 'view.mods.title', 'view.items.title', 'view.settings.title', 'app.league',
+  'view.prices.title', 'view.mods.title', 'view.craftsim.title', 'view.items.title', 'view.settings.title', 'app.league',
   'settings.lang.uiLang', 'settings.game.defaultLeague',
   'settings.prices.', 'settings.app.', 'settings.sync.', 'settings.system.'
 ]

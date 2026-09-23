@@ -1,4 +1,4 @@
-// 入口：字体注册、自绘底部标签栏、四个页面常驻（切换保留滚动位置）、全局弹层；启动和回到前台时判断物价同步；随包库打不开时全屏提示。
+// 入口：字体注册、自绘底部标签栏、五个页面常驻（切换保留滚动位置）、全局弹层；启动和回到前台时判断物价同步；随包库打不开时全屏提示。
 // DEBUG 下启动参数 -pot.tab 直达指定页面。
 // author: wangjie
 import SwiftUI
@@ -44,6 +44,7 @@ struct PotApp: App {
                 ZStack {
                     page("prices") { PricesScreen() }
                     page("mods") { ModsScreen() }
+                    page("craft") { CraftScreen() }
                     page("items") { ItemsScreen() }
                     page("settings") { SettingsScreen() }
                 }
@@ -51,6 +52,7 @@ struct PotApp: App {
                 TabBar(selection: $tab, onReselect: store.scrollToTop, items: [
                     ("prices", store.t("view.prices.title"), "chart.line.uptrend.xyaxis"),
                     ("mods", store.t("view.mods.title"), "list.bullet"),
+                    ("craft", store.t("ios.craft.tab"), "hammer"),
                     ("items", store.t("view.items.title"), "shippingbox"),
                     ("settings", store.t("view.settings.title"), "gearshape")
                 ])

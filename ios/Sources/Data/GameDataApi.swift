@@ -222,6 +222,15 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    /// S15 物品图标：英文名 → 包内图标路径（做装托盘、精髓与镶嵌物列表用）。
+    func itemIcons() throws -> [String: String] {
+        try cached("itemIcons") {
+            var out: [String: String] = [:]
+            for r in try db.rows("SELECT name_en, icon FROM item WHERE icon IS NOT NULL") { out[r[0] ?? ""] = r[1] }
+            return out
+        }
+    }
+
     private func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
         lock.lock()
         defer { lock.unlock() }

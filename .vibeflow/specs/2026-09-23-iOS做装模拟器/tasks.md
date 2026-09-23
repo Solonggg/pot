@@ -6,10 +6,10 @@
      next：一句话下一步，供下次开会话续上 -->
 
 ## T1 界面原型评审
-- status: todo
+- status: done
 - depends:
-- evidence:
-- next: 在 scratchpad/ios-craft-prototype/ 用 SwiftUI 假数据做做装页原型（物品卡、通货托盘、不可用原因、撤销、批量贴底卡），截图给用户评审；评审通过前不改 ios/Sources
+- evidence: 设计画布 https://claude.ai/artifact/SBwireZdqo8Z2j8hZTnVEW（九个状态）；用户 2026-09-23 回复"行，就按这个来实现吧"（D7）
+- next: 无
 
 ## T2 数据读取与执行内核
 - status: done
@@ -24,16 +24,16 @@
 - next: 写 desktop/scripts/export-craft-fixtures.mjs 导出单步分布与 6T1 打法表；Swift 快速版进默认测试、完整版与整条打法放重型测试；偏差逐条记 decisions
 
 ## T4 批量模拟
-- status: todo
+- status: done
 - depends: T2
-- evidence:
-- next: 后台 Task 跑"操作 + 停止条件 + 失败补救"循环，只留每次的次数/花费/成败，测取消时延与内存增量
+- evidence: evidence/T4-T5-ios-test.log（调试版 109 测试全过）、evidence/T4-batch-release.log（发布优化：200 轮 22,166 次操作 0.084 秒；验收档 6T1 × 每轮 20,000 次 × 1,000 轮跑 1 秒后取消，时延 0.06 毫秒，运行中内存增量 9MB）
+- next: 无；失败补救未做（D8）
 
 ## T5 做装页落地与截图核验
-- status: todo
+- status: done
 - depends: T1, T2, T4
-- evidence:
-- next: 按评审通过的原型实现 CraftScreen 与标签栏入口，三语文案，scripts/shot.sh 截图五态
+- evidence: evidence/T5-craft-*.png（scripts/shot.sh 截的 13 张：繁中 11 态 + 英文 2 态）
+- next: 无
 
 ## T6 跑测试并留证据
 - status: todo

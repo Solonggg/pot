@@ -320,6 +320,25 @@ struct SecondaryButton: View {
     }
 }
 
+/// 主按钮：36 高圆角 6，金色底深色字。
+struct PrimaryButton: View {
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Palette.bgDeep)
+                .frame(maxWidth: .infinity)
+                .frame(height: 36)
+                .background(Palette.gold, in: RoundedRectangle(cornerRadius: 6))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
 /// 提示条：32 高，warn 文字 12，warn-tint 底。
 struct Banner: View {
     let systemName: String

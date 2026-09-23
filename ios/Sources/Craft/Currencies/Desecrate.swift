@@ -5,7 +5,7 @@
 extension CraftEngine {
     /// 揭示候选：普通池 + 亵渎池，按遗骨档位的最低词缀等级与领主过滤。
     func revealPool(_ item: CraftItem, _ side: AffixSide, floor: Int, lord: String?) -> [SimMod] {
-        candidates(item, side, floor: floor, homogenising: false, from: pools.normal + pools.desecrated)
+        candidates(item, side, floor: floor, homogenising: false, desecrated: true)
             .filter { lord == nil || $0.name.contains(lord!) }
     }
 

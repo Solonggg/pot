@@ -183,5 +183,570 @@
   "cn": "数据库不可用，请重新安装应用。",
   "tw": "資料庫無法使用，請重新安裝應用。",
   "en": "Database unavailable. Please reinstall the app."
+ },
+ "ios.craft.tab": {
+  "cn": "做装",
+  "tw": "做裝",
+  "en": "Craft"
+ },
+ "ios.craft.undo": {
+  "cn": "撤销",
+  "tw": "撤銷",
+  "en": "Undo"
+ },
+ "ios.craft.reset": {
+  "cn": "重新开始",
+  "tw": "重新開始",
+  "en": "Start over"
+ },
+ "ios.craft.ilvlShort": {
+  "cn": "· 物品等级 {n}",
+  "tw": "· 物品等級 {n}",
+  "en": "· Item level {n}"
+ },
+ "ios.craft.spent": {
+  "cn": "已花 {cost}",
+  "tw": "已花 {cost}",
+  "en": "Spent {cost}"
+ },
+ "ios.craft.itemLevel": {
+  "cn": "物品等级：{n}",
+  "tw": "物品等級：{n}",
+  "en": "Item Level: {n}"
+ },
+ "ios.craft.emptyPrefix": {
+  "cn": "空前缀位",
+  "tw": "空前綴位",
+  "en": "Open prefix"
+ },
+ "ios.craft.emptySuffix": {
+  "cn": "空后缀位",
+  "tw": "空後綴位",
+  "en": "Open suffix"
+ },
+ "ios.craft.unrevealedPrefix": {
+  "cn": "未揭示的亵渎前缀",
+  "tw": "未揭示的褻瀆前綴",
+  "en": "Unrevealed desecrated prefix"
+ },
+ "ios.craft.unrevealedSuffix": {
+  "cn": "未揭示的亵渎后缀",
+  "tw": "未揭示的褻瀆後綴",
+  "en": "Unrevealed desecrated suffix"
+ },
+ "ios.craft.reveal": {
+  "cn": "揭示",
+  "tw": "揭示",
+  "en": "Reveal"
+ },
+ "ios.craft.reroll": {
+  "cn": "重掷（{name}）",
+  "tw": "重擲（{name}）",
+  "en": "Reroll ({name})"
+ },
+ "ios.craft.pickReveal": {
+  "cn": "选择揭示结果",
+  "tw": "選擇揭示結果",
+  "en": "Pick revealed modifier"
+ },
+ "ios.craft.estimated": {
+  "cn": "专属 · 估算权重",
+  "tw": "專屬 · 估算權重",
+  "en": "Exclusive · est. weight"
+ },
+ "ios.craft.tagFractured": {
+  "cn": "分裂",
+  "tw": "分裂",
+  "en": "Fractured"
+ },
+ "ios.craft.tagCrafted": {
+  "cn": "工艺",
+  "tw": "工藝",
+  "en": "Crafted"
+ },
+ "ios.craft.tagDesecrated": {
+  "cn": "亵渎",
+  "tw": "褻瀆",
+  "en": "Desecrated"
+ },
+ "ios.craft.badgePrefix": {
+  "cn": "前",
+  "tw": "前",
+  "en": "P"
+ },
+ "ios.craft.badgeSuffix": {
+  "cn": "后",
+  "tw": "後",
+  "en": "S"
+ },
+ "ios.craft.socketEmpty": {
+  "cn": "空镶嵌孔",
+  "tw": "空鑲嵌孔",
+  "en": "Empty socket"
+ },
+ "ios.craft.removed": {
+  "cn": "本次移除",
+  "tw": "本次移除",
+  "en": "Removed this step"
+ },
+ "ios.craft.previewTitle": {
+  "cn": "预知结果",
+  "tw": "預知結果",
+  "en": "Preview"
+ },
+ "ios.craft.discard": {
+  "cn": "放弃",
+  "tw": "放棄",
+  "en": "Discard"
+ },
+ "ios.craft.accept": {
+  "cn": "接受",
+  "tw": "接受",
+  "en": "Accept"
+ },
+ "ios.craft.previewed": {
+  "cn": "{name} · 预知",
+  "tw": "{name} · 預知",
+  "en": "{name} · previewed"
+ },
+ "ios.craft.previewDiscarded": {
+  "cn": "{name} · 预知后放弃",
+  "tw": "{name} · 預知後放棄",
+  "en": "{name} · preview discarded"
+ },
+ "ios.craft.groupBasic": {
+  "cn": "基础",
+  "tw": "基礎",
+  "en": "Basic"
+ },
+ "ios.craft.groupRare": {
+  "cn": "稀有物品",
+  "tw": "稀有物品",
+  "en": "Rare items"
+ },
+ "ios.craft.groupDeterministic": {
+  "cn": "确定性",
+  "tw": "確定性",
+  "en": "Deterministic"
+ },
+ "ios.craft.groupSocket": {
+  "cn": "镶嵌",
+  "tw": "鑲嵌",
+  "en": "Sockets"
+ },
+ "ios.craft.kindEssence": {
+  "cn": "精髓",
+  "tw": "精髓",
+  "en": "Essences"
+ },
+ "ios.craft.kindPerfect": {
+  "cn": "完美精髓·合金",
+  "tw": "完美精髓·合金",
+  "en": "Perfect essence·Alloy"
+ },
+ "ios.craft.kindBone": {
+  "cn": "遗骨",
+  "tw": "遺骨",
+  "en": "Bones"
+ },
+ "ios.craft.kindSocket": {
+  "cn": "符文·魂核",
+  "tw": "符文·魂核",
+  "en": "Runes·Soul cores"
+ },
+ "ios.craft.batch": {
+  "cn": "批量模拟",
+  "tw": "批量模擬",
+  "en": "Batch simulate"
+ },
+ "ios.craft.steps": {
+  "cn": "步骤",
+  "tw": "步驟",
+  "en": "Steps"
+ },
+ "ios.craft.noPrice": {
+  "cn": "缺价",
+  "tw": "缺價",
+  "en": "No price"
+ },
+ "ios.craft.noPrices": {
+  "cn": "暂无物价，同步后显示花费",
+  "tw": "暫無物價，同步後顯示花費",
+  "en": "No prices yet; costs show after syncing"
+ },
+ "ios.craft.blocked": {
+  "cn": "{name}：{reason}",
+  "tw": "{name}：{reason}",
+  "en": "{name}: {reason}"
+ },
+ "ios.craft.grade": {
+  "cn": "档位",
+  "tw": "檔位",
+  "en": "Tier"
+ },
+ "ios.craft.gradeNormal": {
+  "cn": "普通",
+  "tw": "普通",
+  "en": "Regular"
+ },
+ "ios.craft.gradeGreater": {
+  "cn": "高阶 35+",
+  "tw": "高階 35+",
+  "en": "Greater 35+"
+ },
+ "ios.craft.gradePerfect": {
+  "cn": "完美 50+",
+  "tw": "完美 50+",
+  "en": "Perfect 50+"
+ },
+ "ios.craft.sideOmen": {
+  "cn": "定向预兆",
+  "tw": "定向預兆",
+  "en": "Side omen"
+ },
+ "ios.craft.none": {
+  "cn": "无",
+  "tw": "無",
+  "en": "None"
+ },
+ "ios.craft.prefix": {
+  "cn": "前缀",
+  "tw": "前綴",
+  "en": "Prefix"
+ },
+ "ios.craft.suffix": {
+  "cn": "后缀",
+  "tw": "後綴",
+  "en": "Suffix"
+ },
+ "ios.craft.removal": {
+  "cn": "删除",
+  "tw": "刪除",
+  "en": "Remove"
+ },
+ "ios.craft.removalRandom": {
+  "cn": "随机",
+  "tw": "隨機",
+  "en": "Random"
+ },
+ "ios.craft.removalWhittle": {
+  "cn": "削切",
+  "tw": "削切",
+  "en": "Whittle"
+ },
+ "ios.craft.boneGrade": {
+  "cn": "遗骨",
+  "tw": "遺骨",
+  "en": "Bone"
+ },
+ "ios.craft.boneGnawed": {
+  "cn": "被啃咬",
+  "tw": "被啃咬",
+  "en": "Gnawed"
+ },
+ "ios.craft.bonePreserved": {
+  "cn": "保存",
+  "tw": "保存",
+  "en": "Preserved"
+ },
+ "ios.craft.boneAncient": {
+  "cn": "古老 40+",
+  "tw": "古老 40+",
+  "en": "Ancient 40+"
+ },
+ "ios.craft.lord": {
+  "cn": "领主",
+  "tw": "領主",
+  "en": "Lord"
+ },
+ "ios.craft.lockHint": {
+  "cn": "先看结果，不满意就放弃（每次预知消耗 1 把）",
+  "tw": "先看結果，不滿意就放棄（每次預知消耗 1 把）",
+  "en": "See the result first and discard it if you don't like it (1 lock per preview)"
+ },
+ "ios.craft.cost": {
+  "cn": "消耗",
+  "tw": "消耗",
+  "en": "Cost"
+ },
+ "ios.craft.use": {
+  "cn": "使用",
+  "tw": "使用",
+  "en": "Use"
+ },
+ "ios.craft.preview": {
+  "cn": "预知",
+  "tw": "預知",
+  "en": "Preview"
+ },
+ "ios.craft.pickBase": {
+  "cn": "选择底材",
+  "tw": "選擇底材",
+  "en": "Choose base"
+ },
+ "ios.craft.ilvlLabel": {
+  "cn": "物品等级",
+  "tw": "物品等級",
+  "en": "Item level"
+ },
+ "ios.craft.baseHint": {
+  "cn": "换底材或改物品等级会重新开始。",
+  "tw": "換底材或改物品等級會重新開始。",
+  "en": "Changing the base or item level starts over."
+ },
+ "ios.craft.batchRepeat": {
+  "cn": "从当前物品开始，重复",
+  "tw": "從當前物品開始，重複",
+  "en": "Starting from the current item, repeat"
+ },
+ "ios.craft.batchCurrent": {
+  "cn": "当前设置：{name}（在通货托盘里改）",
+  "tw": "目前設定：{name}（在通貨托盤裡改）",
+  "en": "Current setup: {name} (change it in the currency tray)"
+ },
+ "ios.craft.batchUntil": {
+  "cn": "直到以下词缀全部出现（最多 3 条）",
+  "tw": "直到以下詞綴全部出現（最多 3 條）",
+  "en": "Until all of these appear (up to 3)"
+ },
+ "ios.craft.batchSearch": {
+  "cn": "搜索词缀…",
+  "tw": "搜尋詞綴…",
+  "en": "Search modifiers…"
+ },
+ "ios.craft.batchMaxSteps": {
+  "cn": "每轮最多",
+  "tw": "每輪最多",
+  "en": "Max per run"
+ },
+ "ios.craft.batchStepsN": {
+  "cn": "{n} 次",
+  "tw": "{n} 次",
+  "en": "{n} uses"
+ },
+ "ios.craft.batchRuns": {
+  "cn": "模拟",
+  "tw": "模擬",
+  "en": "Runs"
+ },
+ "ios.craft.batchRunsN": {
+  "cn": "{n} 轮",
+  "tw": "{n} 輪",
+  "en": "{n} runs"
+ },
+ "ios.craft.batchStart": {
+  "cn": "开始",
+  "tw": "開始",
+  "en": "Start"
+ },
+ "ios.craft.batchRunning": {
+  "cn": "模拟中…",
+  "tw": "模擬中…",
+  "en": "Simulating…"
+ },
+ "ios.craft.batchCancel": {
+  "cn": "取消",
+  "tw": "取消",
+  "en": "Cancel"
+ },
+ "ios.craft.batchSuccess": {
+  "cn": "成功率",
+  "tw": "成功率",
+  "en": "Success rate"
+ },
+ "ios.craft.batchAvgSteps": {
+  "cn": "平均次数",
+  "tw": "平均次數",
+  "en": "Avg uses"
+ },
+ "ios.craft.batchAvgCost": {
+  "cn": "平均花费",
+  "tw": "平均花費",
+  "en": "Avg cost"
+ },
+ "ios.craft.batchP10": {
+  "cn": "运气好 P10",
+  "tw": "運氣好 P10",
+  "en": "Lucky P10"
+ },
+ "ios.craft.batchP50": {
+  "cn": "一般 P50",
+  "tw": "一般 P50",
+  "en": "Typical P50"
+ },
+ "ios.craft.batchP90": {
+  "cn": "运气差 P90",
+  "tw": "運氣差 P90",
+  "en": "Unlucky P90"
+ },
+ "ios.craft.batchDist": {
+  "cn": "成功所需次数分布",
+  "tw": "成功所需次數分布",
+  "en": "Uses needed to succeed"
+ },
+ "ios.craft.batchNote": {
+  "cn": "未成功 = 达到每轮上限或无法继续（如词缀位满、无可删词缀）。花费按本机物价计。",
+  "tw": "未成功 = 達到每輪上限或無法繼續（如詞綴位滿、無可刪詞綴）。花費按本機物價計。",
+  "en": "Failed = hit the per-run limit or couldn't continue (e.g. slots full, nothing removable). Costs use local prices."
+ },
+ "ios.craft.batchNone": {
+  "cn": "这些轮次都没有成功。",
+  "tw": "這些輪次都沒有成功。",
+  "en": "None of the runs succeeded."
+ },
+ "ios.craft.rarityNormal": {
+  "cn": "普通",
+  "tw": "普通",
+  "en": "normal"
+ },
+ "ios.craft.rarityMagic": {
+  "cn": "魔法",
+  "tw": "魔法",
+  "en": "magic"
+ },
+ "ios.craft.rarityRare": {
+  "cn": "稀有",
+  "tw": "稀有",
+  "en": "rare"
+ },
+ "ios.craft.or": {
+  "cn": "或",
+  "tw": "或",
+  "en": " or "
+ },
+ "ios.craft.blockRarity": {
+  "cn": "需要{list}物品",
+  "tw": "需要{list}物品",
+  "en": "Needs a {list} item"
+ },
+ "ios.craft.blockNoSlot": {
+  "cn": "没有空的词缀位",
+  "tw": "沒有空的詞綴位",
+  "en": "No open modifier slot"
+ },
+ "ios.craft.blockPrefixFull": {
+  "cn": "前缀已满",
+  "tw": "前綴已滿",
+  "en": "Prefixes are full"
+ },
+ "ios.craft.blockSuffixFull": {
+  "cn": "后缀已满",
+  "tw": "後綴已滿",
+  "en": "Suffixes are full"
+ },
+ "ios.craft.blockNothingToRemove": {
+  "cn": "没有可移除的词缀（分裂、工艺词缀不可移除）",
+  "tw": "沒有可移除的詞綴（分裂、工藝詞綴不可移除）",
+  "en": "Nothing to remove (fractured and crafted modifiers stay)"
+ },
+ "ios.craft.blockPoolEmpty": {
+  "cn": "词缀池里没有可以出的词缀",
+  "tw": "詞綴池裡沒有可以出的詞綴",
+  "en": "No modifier can roll"
+ },
+ "ios.craft.blockCraftedFull": {
+  "cn": "工艺词缀已达上限",
+  "tw": "工藝詞綴已達上限",
+  "en": "Crafted modifier limit reached"
+ },
+ "ios.craft.blockDesecratedUsed": {
+  "cn": "已使用过遗骨",
+  "tw": "已使用過遺骨",
+  "en": "A bone was already used"
+ },
+ "ios.craft.blockFractureUsed": {
+  "cn": "已有分裂词缀",
+  "tw": "已有分裂詞綴",
+  "en": "Already has a fractured modifier"
+ },
+ "ios.craft.blockNeedMods": {
+  "cn": "至少需要 {n} 条词缀",
+  "tw": "至少需要 {n} 條詞綴",
+  "en": "Needs at least {n} modifiers"
+ },
+ "ios.craft.blockAugmentNeedsOne": {
+  "cn": "只有 1 条词缀的魔法物品才能用",
+  "tw": "只有 1 條詞綴的魔法物品才能用",
+  "en": "Only for magic items with 1 modifier"
+ },
+ "ios.craft.blockNothingToReveal": {
+  "cn": "没有待揭示的亵渎词缀",
+  "tw": "沒有待揭示的褻瀆詞綴",
+  "en": "No desecrated modifier to reveal"
+ },
+ "ios.craft.blockEchoesUsed": {
+  "cn": "深渊回响已用过",
+  "tw": "深淵回響已用過",
+  "en": "Abyssal Echoes already used"
+ },
+ "ios.craft.blockNoAnchor": {
+  "cn": "物品上没有可对齐标签的词缀",
+  "tw": "物品上沒有可對齊標籤的詞綴",
+  "en": "No modifier with a tag to match"
+ },
+ "ios.craft.blockNoSocket": {
+  "cn": "没有空的镶嵌孔",
+  "tw": "沒有空的鑲嵌孔",
+  "en": "No empty socket"
+ },
+ "ios.craft.blockAlreadyApplied": {
+  "cn": "已镶嵌过，限 1",
+  "tw": "已鑲嵌過，限 1",
+  "en": "Already socketed (limit 1)"
+ },
+ "ios.craft.blockFamilyTaken": {
+  "cn": "物品上已有同类词缀",
+  "tw": "物品上已有同類詞綴",
+  "en": "Item already has this modifier type"
+ },
+ "ios.craft.blockNotForBase": {
+  "cn": "这件底材不适用",
+  "tw": "這件底材不適用",
+  "en": "Not for this base"
+ },
+ "ios.craft.eventRarity": {
+  "cn": "→ {rarity}",
+  "tw": "→ {rarity}",
+  "en": "→ {rarity}"
+ },
+ "ios.craft.eventAdded": {
+  "cn": "＋ {mod}",
+  "tw": "＋ {mod}",
+  "en": "+ {mod}"
+ },
+ "ios.craft.eventRemoved": {
+  "cn": "－ {mod}",
+  "tw": "－ {mod}",
+  "en": "− {mod}"
+ },
+ "ios.craft.eventFractured": {
+  "cn": "分裂 {mod}",
+  "tw": "分裂 {mod}",
+  "en": "Fractured {mod}"
+ },
+ "ios.craft.eventUnrevealed": {
+  "cn": "＋ {side}",
+  "tw": "＋ {side}",
+  "en": "+ {side}"
+ },
+ "ios.craft.eventOptions": {
+  "cn": "揭示选项 {n} 个",
+  "tw": "揭示選項 {n} 個",
+  "en": "{n} reveal options"
+ },
+ "ios.craft.eventRevealed": {
+  "cn": "揭示为 {mod}",
+  "tw": "揭示為 {mod}",
+  "en": "Revealed {mod}"
+ },
+ "ios.craft.eventSocketAdded": {
+  "cn": "＋ 镶嵌孔",
+  "tw": "＋ 鑲嵌孔",
+  "en": "+ Socket"
+ },
+ "ios.craft.eventSocketed": {
+  "cn": "镶嵌 {mod}",
+  "tw": "鑲嵌 {mod}",
+  "en": "Socketed {mod}"
  }
 }
