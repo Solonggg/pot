@@ -222,6 +222,21 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    /// S16 技能宝石，按物品页基础物品的形状给出：键 gem:<英文名>，分类 gem_<active|support|meta|lineage>，大组 gem。
+    func gemDetails() throws -> [String: ItemDetail] {
+        try cached("gemDetails") {
+            var out: [String: ItemDetail] = [:]
+            for r in try db.rows("""
+                SELECT i.name_en, i.icon, g.gem_kind, g.tt_en, g.tt_cn, g.tt_tw
+                FROM item_gem_detail g JOIN item i ON i.id = g.item_id WHERE g.tt_en IS NOT NULL
+                """) {
+                out["gem:" + (r[0] ?? "")] = ItemDetail(cls: "gem_" + (r[2] ?? ""), grp: GEM_GROUP, icon: r[1], en: try json(r[3]!),
+                                                         cn: try r[4].map { try json($0) }, tw: try r[5].map { try json($0) })
+            }
+            return out
+        }
+    }
+
     /// S15 物品图标：英文名 → 包内图标路径（做装托盘、精髓与镶嵌物列表用）。
     func itemIcons() throws -> [String: String] {
         try cached("itemIcons") {

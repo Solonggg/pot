@@ -40,6 +40,12 @@ let UNIQUE_GROUP = "unique"
 /// 传奇四分组（与 grp 取值一致），子分类键为 unique_<grp>。
 let UNIQUE_GRPS = ["weapon", "armour", "other", "cultivated"]
 
+/// 宝石大组键（只在手机物品页出现，桌面宝石在技能页）。
+let GEM_GROUP = "gem"
+
+/// 宝石四类，按 gem_kind：技能、辅助、元技能、血脉。
+let GEM_CLASSES = ["gem_active", "gem_support", "gem_meta", "gem_lineage"]
+
 /// 分类 slug → 扁平序下标。
 private let CLASS_RANK = Dictionary(uniqueKeysWithValues: FLAT_ITEM_CLASSES.enumerated().map { ($1, $0) })
 
@@ -131,19 +137,23 @@ struct ItemCounts {
 
     /// 大组条数；传奇组为传奇总数。
     func group(_ g: String) -> Int {
-        g == UNIQUE_GROUP ? byGrp.values.reduce(0, +) : (ITEM_CLASS_GROUPS[g] ?? []).reduce(0) { $0 + (byCls[$1] ?? 0) }
+        g == UNIQUE_GROUP ? byGrp.values.reduce(0, +) : classes(g).reduce(0) { $0 + (byCls[$1] ?? 0) }
     }
 
-    /// 有数据的大组（九组 + 传奇），空组不出按钮。
+    /// 有数据的大组（九组 + 传奇 + 宝石），空组不出按钮。
     var visibleGroups: [String] {
-        (ITEM_GROUP_ORDER + [UNIQUE_GROUP]).filter { group($0) > 0 }
+        (ITEM_GROUP_ORDER + [UNIQUE_GROUP, GEM_GROUP]).filter { group($0) > 0 }
     }
 
     /// 大组内有数据的子分类；传奇组为 unique_<grp>。
     func subClasses(_ g: String) -> [String] {
         g == UNIQUE_GROUP
             ? UNIQUE_GRPS.filter { (byGrp[$0] ?? 0) > 0 }.map { "unique_" + $0 }
-            : (ITEM_CLASS_GROUPS[g] ?? []).filter { (byCls[$0] ?? 0) > 0 }
+            : classes(g).filter { (byCls[$0] ?? 0) > 0 }
+    }
+
+    private func classes(_ g: String) -> [String] {
+        g == GEM_GROUP ? GEM_CLASSES : ITEM_CLASS_GROUPS[g] ?? []
     }
 }
 
@@ -185,11 +195,11 @@ func uniqueByGrp(_ uniques: [UniqueEntry], _ lang: Lang) -> [String: [UniqueEntr
     Dictionary(grouping: uniques, by: \.grp).mapValues { sortUnique($0, lang) }
 }
 
-/// 基础物品搜索结果：命中项按扁平分类序分组，空组略过；q 为空返回空。
+/// 基础物品搜索结果：命中项按扁平分类序分组（宝石四类排最后），空组略过；q 为空返回空。
 func searchBaseGroups(_ items: [BaseItem], _ q: String, _ lang: Lang) -> [(cls: String, items: [BaseItem])] {
     guard !q.isEmpty else { return [] }
     let byCls = baseByCls(items.filter { hit($0.detail, q) }, lang)
-    return FLAT_ITEM_CLASSES.compactMap { cls in byCls[cls].map { (cls, $0) } }
+    return (FLAT_ITEM_CLASSES + GEM_CLASSES).compactMap { cls in byCls[cls].map { (cls, $0) } }
 }
 
 /// 传奇搜索结果：命中项按四分组分组，空组略过；q 为空返回空。

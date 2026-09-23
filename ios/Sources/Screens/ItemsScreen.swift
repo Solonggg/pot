@@ -1,4 +1,5 @@
 // 物品页：大组一级标签 → 子分类 chip（带计数）→ 分区标题 + 48 高单列列表；点行弹 tooltip 详情卡。搜索跨全部大组。
+// 比桌面物品页多一个「宝石」大组（桌面宝石在技能页）。
 // DEBUG 下启动参数 -pot.itemsGroup 直选大组，-pot.tab items -pot.detail YES 直开首条详情。
 // author: wangjie
 import SwiftUI
@@ -50,13 +51,13 @@ private enum ItemEntry: Identifiable {
         }
     }
 
-    /// 详情卡：传奇双行头框（名 + 基底），通货组分类用通货头框，其余普通；正文缺译回退英文。
+    /// 详情卡：传奇双行头框（名 + 基底），通货组分类用通货头框，宝石用宝石头框，其余普通；正文缺译回退英文。
     func card(_ lang: Lang) -> TooltipCard {
         switch self {
         case .base(let b):
             let d = b.detail
             let tip = (lang == .cn ? d.cn : lang == .tw ? d.tw : nil) ?? d.en
-            let style: HeaderStyle = ITEM_CLASS_GROUPS["currency"]!.contains(d.cls) ? .currency : .normal
+            let style: HeaderStyle = d.grp == GEM_GROUP ? .gem : ITEM_CLASS_GROUPS["currency"]!.contains(d.cls) ? .currency : .normal
             return TooltipCard(name: itemName(d, lang), base: nil, icon: d.icon, remoteIcon: nil, style: style, lines: tip.lines)
         case .unique(let u):
             let tip = (lang == .cn ? u.cn : lang == .tw ? u.tw : nil) ?? u.en
@@ -234,7 +235,7 @@ struct ItemsScreen: View {
         guard let api = store.gameData else { return }
         let lang = store.lang
         let r = await Task.detached(priority: .userInitiated) {
-            let items = ((try? api.itemDetails()) ?? [:])
+            let items = ((try? api.itemDetails()) ?? [:]).merging((try? api.gemDetails()) ?? [:]) { a, _ in a }
                 .sorted { $0.key < $1.key }
                 .map { BaseItem(slug: $0.key, detail: $0.value) }
                 .filter { !isDNT($0.detail.en.name) }

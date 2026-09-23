@@ -121,6 +121,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 | `item_base_detail` | `item_id`、`slug`、`cls`、`grp`、`icon`、`tt_en`、`tt_cn`、`tt_tw` |
 | `item_unique_detail` | `item_id`、`grp`、`icon`、`base_en`、`base_cn`、`base_tw`、`tt_en`、`tt_cn`、`tt_tw` |
 | `item_currency_detail` | `item_id`、`stack_max`、`variant`、`tt_en`、`tt_cn`、`tt_tw` |
+| `item_gem_detail` | `item_id`、`gem_kind`、`tt_en`、`tt_cn`、`tt_tw`（物品页宝石大组） |
 | `item_term` | `term_en`、`term_cn`、`term_tw` |
 | `modifier_tag` | `kind`、`key`、`tag`、`source`（做装模拟：同化预兆） |
 | `modifier_exclusion` | `group_no`、`tmpl_key`（做装模拟：互斥组） |

@@ -23,6 +23,9 @@ targets:
       - path: ../shared/assets/unique-icons
         type: folder
         buildPhase: resources
+      - path: ../shared/assets/skill-icons
+        type: folder
+        buildPhase: resources
       - path: ../shared/assets/ui
         type: folder
         buildPhase: resources

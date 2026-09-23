@@ -768,5 +768,30 @@
   "cn": "T{n} · {lv} 级",
   "tw": "T{n} · {lv} 級",
   "en": "T{n} · lv {lv}"
+ },
+ "items.group.gem": {
+  "cn": "宝石",
+  "tw": "寶石",
+  "en": "Gems"
+ },
+ "items.cls.gem_active": {
+  "cn": "技能宝石",
+  "tw": "技能寶石",
+  "en": "Skill Gems"
+ },
+ "items.cls.gem_support": {
+  "cn": "辅助宝石",
+  "tw": "輔助寶石",
+  "en": "Support Gems"
+ },
+ "items.cls.gem_meta": {
+  "cn": "元技能宝石",
+  "tw": "元技能寶石",
+  "en": "Meta Gems"
+ },
+ "items.cls.gem_lineage": {
+  "cn": "血脉宝石",
+  "tw": "血脈寶石",
+  "en": "Lineage Gems"
  }
 }
