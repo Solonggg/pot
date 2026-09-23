@@ -18,10 +18,10 @@
 - next: 无；批量模拟见 T4
 
 ## T3 与桌面规则层对拍
-- status: doing
+- status: done
 - depends: T2
 - evidence: evidence/T3-steps-heavy.log（单步 312 组 × 20,000 次，112 测试全过，偏差全部归类，见 D9、D10）
-- next: 验收第 3 条（整套策略对拍）待用户决定：桌面 MDP 求解器已删除，要从旧版本临时恢复离线导出策略表；且该策略依赖"亵渎必中、可反复亵渎""完美精髓只删填充"两处与游戏不符的简化，比出的差距主要反映这两处
+- next: 无；整套策略对拍不做（D11）
 
 ## T4 批量模拟
 - status: done
@@ -36,7 +36,7 @@
 - next: 无
 
 ## T6 跑测试并留证据
-- status: todo
+- status: done
 - depends: T3, T5
-- evidence:
-- next: 走 /vibe-flow:verify（ios 与桌面 unit），更新 doc/product/ios-app.md 做装一行
+- evidence: evidence/T6-ios-test.log（iOS 112 测试全过）、evidence/T6-desktop-typecheck.log、evidence/T6-desktop-test.log（桌面 939 通过、19 跳过）；doc/product/ios-app.md 做装一行已在 T5 提交时更新
+- next: 无

@@ -81,7 +81,7 @@ pot/
 
 ### 做装为什么暂缓
 
-2026-09-23 起做装页已上线模拟器部分（`.vibeflow/specs/2026-09-23-iOS做装模拟器/`），下面说的是自动方案求解为什么还不上手机。
+2026-09-23 起做装页已上线模拟器部分（`.vibeflow/specs/completed/2026-09-23-iOS做装模拟器/`），下面说的是自动方案求解为什么还不上手机。
 
 - 选了 SwiftUI 后，TS 求解器只能用 Swift 重写，或者在 App 里用 JavaScriptCore 运行。
 - iOS 第三方 App 里的 JavaScriptCore 不能用即时编译，而 Warstaff 真实价格用例在 Mac 上 Node（有即时编译）已要 9453ms、32704 个状态、堆内存 457MB，不开即时编译会慢很多倍；这一条要真机实测才算数。
