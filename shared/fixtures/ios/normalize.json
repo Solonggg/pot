@@ -90,7 +90,7 @@
   },
   {
    "name": "normalize 词缀 en #363",
-   "input": "(10—14)% increased Spirit+(17—20) to maximum Mana",
+   "input": "(10—14)% increased Spirit\n+(17—20) to maximum Mana",
    "output": {
     "normalize": "(10—14)%increasedspirit+(17—20)tomaximummana",
     "normalizeForMatch": "increasedspirittomaximummana"
@@ -234,7 +234,7 @@
   },
   {
    "name": "normalize 词缀 en #957",
-   "input": "+(17—46) to Armour+(9—15) to maximum Energy Shield",
+   "input": "+(17—46) to Armour\n+(9—15) to maximum Energy Shield",
    "output": {
     "normalize": "+(17—46)toarmour+(9—15)tomaximumenergyshield",
     "normalizeForMatch": "toarmourtomaximumenergyshield"
@@ -242,7 +242,7 @@
   },
   {
    "name": "normalize 词缀 en #990",
-   "input": "(21—26)% increased Armour and Energy Shield+(20—25) to maximum Life",
+   "input": "(21—26)% increased Armour and Energy Shield\n+(20—25) to maximum Life",
    "output": {
     "normalize": "(21—26)%increasedarmourandenergyshield+(20—25)tomaximumlife",
     "normalizeForMatch": "increasedarmourandenergyshieldtomaximumlife"
@@ -266,7 +266,7 @@
   },
   {
    "name": "normalize 词缀 en #1089",
-   "input": "(21—26)% increased Evasion and Energy Shield+(25—40) to Stun Threshold",
+   "input": "(21—26)% increased Evasion and Energy Shield\n+(25—40) to Stun Threshold",
    "output": {
     "normalize": "(21—26)%increasedevasionandenergyshield+(25—40)tostunthreshold",
     "normalizeForMatch": "increasedevasionandenergyshieldtostunthreshold"
@@ -282,7 +282,7 @@
   },
   {
    "name": "normalize 词缀 en #1155",
-   "input": "+(54—70) to Evasion Rating(33—38)% increased Evasion Rating",
+   "input": "+(54—70) to Evasion Rating\n(33—38)% increased Evasion Rating",
    "output": {
     "normalize": "+(54—70)toevasionrating(33—38)%increasedevasionrating",
     "normalizeForMatch": "toevasionratingincreasedevasionrating"
@@ -298,7 +298,7 @@
   },
   {
    "name": "normalize 词缀 en #1221",
-   "input": "(39—42)% increased Armour and Evasion+(33—39) to maximum Mana",
+   "input": "(39—42)% increased Armour and Evasion\n+(33—39) to maximum Mana",
    "output": {
     "normalize": "(39—42)%increasedarmourandevasion+(33—39)tomaximummana",
     "normalizeForMatch": "increasedarmourandevasiontomaximummana"
@@ -474,7 +474,7 @@
   },
   {
    "name": "normalize 词缀 en #1947",
-   "input": "Monster Damage Penetrates (6—8)% Elemental Resistances16% more Rarity of Items found in this Area20% more Waystones found in Area",
+   "input": "Monster Damage Penetrates (6—8)% Elemental Resistances\n16% more Rarity of Items found in this Area\n20% more Waystones found in Area",
    "output": {
     "normalize": "monsterdamagepenetrates(6—8)%elementalresistances16%morerarityofitemsfoundinthisarea20%morewaystonesfoundinarea",
     "normalizeForMatch": "monsterdamagepenetrateselementalresistancesmorerarityofitemsfoundinthisareamorewaystonesfoundinarea"
@@ -498,7 +498,7 @@
   },
   {
    "name": "normalize 词缀 en 含「[」1",
-   "input": "Upgrades Radius to Mediumlocal jewel effect base radius [150]",
+   "input": "Upgrades Radius to Medium\nlocal jewel effect base radius [150]",
    "output": {
     "normalize": "upgradesradiustomediumlocaljeweleffectbaseradius[150]",
     "normalizeForMatch": "upgradesradiustomediumlocaljeweleffectbaseradius[]"
@@ -506,7 +506,7 @@
   },
   {
    "name": "normalize 词缀 en 含「[」2",
-   "input": "Upgrades Radius to Largelocal jewel effect base radius [300]",
+   "input": "Upgrades Radius to Large\nlocal jewel effect base radius [300]",
    "output": {
     "normalize": "upgradesradiustolargelocaljeweleffectbaseradius[300]",
     "normalizeForMatch": "upgradesradiustolargelocaljeweleffectbaseradius[]"
@@ -546,7 +546,7 @@
   },
   {
    "name": "normalize 词缀 en 含「-」1",
-   "input": "(-4—-3)% maximum Player Resistances10% more Pack size25% more Waystones found in Area",
+   "input": "(-4—-3)% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area",
    "output": {
     "normalize": "(-4—-3)%maximumplayerresistances10%morepacksize25%morewaystonesfoundinarea",
     "normalizeForMatch": "maximumplayerresistancesmorepacksizemorewaystonesfoundinarea"
@@ -554,7 +554,7 @@
   },
   {
    "name": "normalize 词缀 en 含「-」2",
-   "input": "(-6—-4)% maximum Player Resistances10% more Pack size25% more Waystones found in Area",
+   "input": "(-6—-4)% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area",
    "output": {
     "normalize": "(-6—-4)%maximumplayerresistances10%morepacksize25%morewaystonesfoundinarea",
     "normalizeForMatch": "maximumplayerresistancesmorepacksizemorewaystonesfoundinarea"
@@ -650,7 +650,7 @@
   },
   {
    "name": "normalize 词缀 cn #363",
-   "input": "增加(10—14)%精魂+(17—20)最大魔力",
+   "input": "增加(10—14)%精魂\n+(17—20)最大魔力",
    "output": {
     "normalize": "增加(10—14)%精魂+(17—20)最大魔力",
     "normalizeForMatch": "增加精魂最大魔力"
@@ -794,7 +794,7 @@
   },
   {
    "name": "normalize 词缀 cn #957",
-   "input": "+(17—46)护甲值+(9—15)最大能量护盾",
+   "input": "+(17—46)护甲值\n+(9—15)最大能量护盾",
    "output": {
     "normalize": "+(17—46)护甲值+(9—15)最大能量护盾",
     "normalizeForMatch": "护甲值最大能量护盾"
@@ -802,7 +802,7 @@
   },
   {
    "name": "normalize 词缀 cn #990",
-   "input": "增加(21—26)%护甲值和能量护盾+(20—25)最大生命",
+   "input": "增加(21—26)%护甲值和能量护盾\n+(20—25)最大生命",
    "output": {
     "normalize": "增加(21—26)%护甲值和能量护盾+(20—25)最大生命",
     "normalizeForMatch": "增加护甲值和能量护盾最大生命"
@@ -826,7 +826,7 @@
   },
   {
    "name": "normalize 词缀 cn #1089",
-   "input": "增加(21—26)%闪避和能量护盾晕眩门槛+(25—40)",
+   "input": "增加(21—26)%闪避和能量护盾\n晕眩门槛+(25—40)",
    "output": {
     "normalize": "增加(21—26)%闪避和能量护盾晕眩门槛+(25—40)",
     "normalizeForMatch": "增加闪避和能量护盾晕眩门槛"
@@ -842,7 +842,7 @@
   },
   {
    "name": "normalize 词缀 cn #1155",
-   "input": "+(54—70)闪避值增加(33—38)%闪避值",
+   "input": "+(54—70)闪避值\n增加(33—38)%闪避值",
    "output": {
     "normalize": "+(54—70)闪避值增加(33—38)%闪避值",
     "normalizeForMatch": "闪避值增加闪避值"
@@ -858,7 +858,7 @@
   },
   {
    "name": "normalize 词缀 cn #1221",
-   "input": "增加(39—42)%护甲值和闪避+(33—39)最大魔力",
+   "input": "增加(39—42)%护甲值和闪避\n+(33—39)最大魔力",
    "output": {
     "normalize": "增加(39—42)%护甲值和闪避+(33—39)最大魔力",
     "normalizeForMatch": "增加护甲值和闪避最大魔力"
@@ -1026,18 +1026,18 @@
   },
   {
    "name": "normalize 词缀 cn #1914",
-   "input": "增加(18—30)%地图头目掉落的换界石数量",
+   "input": "地图内含有(1—2)个额外阿兹莫里魂灵s",
    "output": {
-    "normalize": "增加(18—30)%地图头目掉落的换界石数量",
-    "normalizeForMatch": "增加地图头目掉落的换界石数量"
+    "normalize": "地图内含有(1—2)个额外阿兹莫里魂灵s",
+    "normalizeForMatch": "地图内含有个额外阿兹莫里魂灵s"
    }
   },
   {
    "name": "normalize 词缀 cn #1947",
-   "input": "+(20—24)%怪物元素抗性14% more Rarity of Items found in this Area10% more Waystones found in Area",
+   "input": "怪物伤害穿透(6—8)%元素抗性\n该区域内物品稀有度总增 16%\n区域内找到的引路石数量总增 20%",
    "output": {
-    "normalize": "+(20—24)%怪物元素抗性14%morerarityofitemsfoundinthisarea10%morewaystonesfoundinarea",
-    "normalizeForMatch": "怪物元素抗性morerarityofitemsfoundinthisareamorewaystonesfoundinarea"
+    "normalize": "怪物伤害穿透(6—8)%元素抗性该区域内物品稀有度总增16%区域内找到的引路石数量总增20%",
+    "normalizeForMatch": "怪物伤害穿透元素抗性该区域内物品稀有度总增区域内找到的引路石数量总增"
    }
   },
   {
@@ -1074,7 +1074,7 @@
   },
   {
    "name": "normalize 词缀 cn 含「[」1",
-   "input": "升级范围至中local jewel effect base radius [150]",
+   "input": "升级范围至中\nlocal jewel effect base radius [150]",
    "output": {
     "normalize": "升级范围至中localjeweleffectbaseradius[150]",
     "normalizeForMatch": "升级范围至中localjeweleffectbaseradius[]"
@@ -1082,7 +1082,7 @@
   },
   {
    "name": "normalize 词缀 cn 含「[」2",
-   "input": "升级范围至大local jewel effect base radius [300]",
+   "input": "升级范围至大\nlocal jewel effect base radius [300]",
    "output": {
     "normalize": "升级范围至大localjeweleffectbaseradius[300]",
     "normalizeForMatch": "升级范围至大localjeweleffectbaseradius[]"
@@ -1106,18 +1106,18 @@
   },
   {
    "name": "normalize 词缀 cn 含「-」1",
-   "input": "(-4—玩家-3)%最大抗性10% more Pack size25% more Waystones found in Area",
+   "input": "(-4—玩家-3)%最大抗性\n10% more Pack size\n区域内找到的引路石数量总增 25%",
    "output": {
-    "normalize": "(-4—玩家-3)%最大抗性10%morepacksize25%morewaystonesfoundinarea",
-    "normalizeForMatch": "玩家最大抗性morepacksizemorewaystonesfoundinarea"
+    "normalize": "(-4—玩家-3)%最大抗性10%morepacksize区域内找到的引路石数量总增25%",
+    "normalizeForMatch": "玩家最大抗性morepacksize区域内找到的引路石数量总增"
    }
   },
   {
    "name": "normalize 词缀 cn 含「-」2",
-   "input": "(-6—玩家-4)%最大抗性10% more Pack size25% more Waystones found in Area",
+   "input": "(-6—玩家-4)%最大抗性\n10% more Pack size\n区域内找到的引路石数量总增 25%",
    "output": {
-    "normalize": "(-6—玩家-4)%最大抗性10%morepacksize25%morewaystonesfoundinarea",
-    "normalizeForMatch": "玩家最大抗性morepacksizemorewaystonesfoundinarea"
+    "normalize": "(-6—玩家-4)%最大抗性10%morepacksize区域内找到的引路石数量总增25%",
+    "normalizeForMatch": "玩家最大抗性morepacksize区域内找到的引路石数量总增"
    }
   },
   {
@@ -1218,7 +1218,7 @@
   },
   {
    "name": "normalize 词缀 tw #363",
-   "input": "增加(10—14)%精魂+(17—20)最大魔力",
+   "input": "增加(10—14)%精魂\n+(17—20)最大魔力",
    "output": {
     "normalize": "增加(10—14)%精魂+(17—20)最大魔力",
     "normalizeForMatch": "增加精魂最大魔力"
@@ -1362,7 +1362,7 @@
   },
   {
    "name": "normalize 词缀 tw #957",
-   "input": "+(17—46)護甲值+(9—15)最大能量護盾",
+   "input": "+(17—46)護甲值\n+(9—15)最大能量護盾",
    "output": {
     "normalize": "+(17—46)護甲值+(9—15)最大能量護盾",
     "normalizeForMatch": "護甲值最大能量護盾"
@@ -1370,7 +1370,7 @@
   },
   {
    "name": "normalize 词缀 tw #990",
-   "input": "增加(21—26)%護甲值和能量護盾+(20—25)最大生命",
+   "input": "增加(21—26)%護甲值和能量護盾\n+(20—25)最大生命",
    "output": {
     "normalize": "增加(21—26)%護甲值和能量護盾+(20—25)最大生命",
     "normalizeForMatch": "增加護甲值和能量護盾最大生命"
@@ -1394,7 +1394,7 @@
   },
   {
    "name": "normalize 词缀 tw #1089",
-   "input": "增加(21—26)%閃避和能量護盾暈眩門檻+(25—40)",
+   "input": "增加(21—26)%閃避和能量護盾\n暈眩門檻+(25—40)",
    "output": {
     "normalize": "增加(21—26)%閃避和能量護盾暈眩門檻+(25—40)",
     "normalizeForMatch": "增加閃避和能量護盾暈眩門檻"
@@ -1410,7 +1410,7 @@
   },
   {
    "name": "normalize 词缀 tw #1155",
-   "input": "+(54—70)閃避值增加(33—38)%閃避值",
+   "input": "+(54—70)閃避值\n增加(33—38)%閃避值",
    "output": {
     "normalize": "+(54—70)閃避值增加(33—38)%閃避值",
     "normalizeForMatch": "閃避值增加閃避值"
@@ -1426,7 +1426,7 @@
   },
   {
    "name": "normalize 词缀 tw #1221",
-   "input": "增加(39—42)%護甲值和閃避+(33—39)最大魔力",
+   "input": "增加(39—42)%護甲值和閃避\n+(33—39)最大魔力",
    "output": {
     "normalize": "增加(39—42)%護甲值和閃避+(33—39)最大魔力",
     "normalizeForMatch": "增加護甲值和閃避最大魔力"
@@ -1594,18 +1594,18 @@
   },
   {
    "name": "normalize 词缀 tw #1914",
-   "input": "增加(18—30)%地圖頭目掉落的換界石數量",
+   "input": "地圖內含有額外的(1—2)個保險箱",
    "output": {
-    "normalize": "增加(18—30)%地圖頭目掉落的換界石數量",
-    "normalizeForMatch": "增加地圖頭目掉落的換界石數量"
+    "normalize": "地圖內含有額外的(1—2)個保險箱",
+    "normalizeForMatch": "地圖內含有額外的個保險箱"
    }
   },
   {
    "name": "normalize 词缀 tw #1947",
-   "input": "+(20—24)%怪物元素抗性14% more Rarity of Items found in this Area10% more Waystones found in Area",
+   "input": "增加(50—60)%怪物的暈眩累積\nMonsters have 13% more Effectiveness\n此區域找到15%更多換界石",
    "output": {
-    "normalize": "+(20—24)%怪物元素抗性14%morerarityofitemsfoundinthisarea10%morewaystonesfoundinarea",
-    "normalizeForMatch": "怪物元素抗性morerarityofitemsfoundinthisareamorewaystonesfoundinarea"
+    "normalize": "增加(50—60)%怪物的暈眩累積monstershave13%moreeffectiveness此區域找到15%更多換界石",
+    "normalizeForMatch": "增加怪物的暈眩累積monstershavemoreeffectiveness此區域找到更多換界石"
    }
   },
   {
@@ -1642,7 +1642,7 @@
   },
   {
    "name": "normalize 词缀 tw 含「[」1",
-   "input": "升級範圍至中local jewel effect base radius [150]",
+   "input": "升級範圍至中\nlocal jewel effect base radius [150]",
    "output": {
     "normalize": "升級範圍至中localjeweleffectbaseradius[150]",
     "normalizeForMatch": "升級範圍至中localjeweleffectbaseradius[]"
@@ -1650,7 +1650,7 @@
   },
   {
    "name": "normalize 词缀 tw 含「[」2",
-   "input": "升級範圍至大local jewel effect base radius [300]",
+   "input": "升級範圍至大\nlocal jewel effect base radius [300]",
    "output": {
     "normalize": "升級範圍至大localjeweleffectbaseradius[300]",
     "normalizeForMatch": "升級範圍至大localjeweleffectbaseradius[]"
@@ -1674,18 +1674,18 @@
   },
   {
    "name": "normalize 词缀 tw 含「-」1",
-   "input": "(-4—玩家-3)%最大抗性10% more Pack size25% more Waystones found in Area",
+   "input": "(-4—玩家-3)%最大抗性\n10% more Pack size\n此區域找到25%更多換界石",
    "output": {
-    "normalize": "(-4—玩家-3)%最大抗性10%morepacksize25%morewaystonesfoundinarea",
-    "normalizeForMatch": "玩家最大抗性morepacksizemorewaystonesfoundinarea"
+    "normalize": "(-4—玩家-3)%最大抗性10%morepacksize此區域找到25%更多換界石",
+    "normalizeForMatch": "玩家最大抗性morepacksize此區域找到更多換界石"
    }
   },
   {
    "name": "normalize 词缀 tw 含「-」2",
-   "input": "(-6—玩家-4)%最大抗性10% more Pack size25% more Waystones found in Area",
+   "input": "(-6—玩家-4)%最大抗性\n10% more Pack size\n此區域找到25%更多換界石",
    "output": {
-    "normalize": "(-6—玩家-4)%最大抗性10%morepacksize25%morewaystonesfoundinarea",
-    "normalizeForMatch": "玩家最大抗性morepacksizemorewaystonesfoundinarea"
+    "normalize": "(-6—玩家-4)%最大抗性10%morepacksize此區域找到25%更多換界石",
+    "normalizeForMatch": "玩家最大抗性morepacksize此區域找到更多換界石"
    }
   },
   {

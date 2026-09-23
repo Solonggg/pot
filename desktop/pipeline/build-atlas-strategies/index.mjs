@@ -121,8 +121,8 @@ const mechanics = []
  * 词缀族新增/删除按 family 判定；同族同名且去掉数值后文本相同、数值不同的记为数值变化。
  * 快照措辞与 poe2db 不同的条目（如 "an additional" 与 "1 additional"）无法判定，不报。
  */
-// poe2db 文本末尾可能粘着内部属性名（如 "...in Mapexpedition elite pack size +% [20]"），去掉
-const plain = (t) => (t ?? '').replace(/—/g, '-').replace(/(in Map)[a-z][a-z ]*\+%? \[\d+\]$/, '$1').trim()
+// poe2db 文本可能带内部属性行（如 "expedition elite pack size +% [20]"），去掉
+const plain = (t) => (t ?? '').replace(/—/g, '-').split('\n').filter((l) => !/\[\d+\]$/.test(l)).join('\n').trim()
 /** 区间统一成小在前（快照里 reduced 类区间常写成 (30-20)） */
 const ordered = (t) => t.replace(/\((\d+)-(\d+)\)/g, (_, x, y) => `(${Math.min(x, y)}-${Math.max(x, y)})`)
 function snapshotDrift(mechKey, mods) {

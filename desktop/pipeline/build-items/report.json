@@ -1,5 +1,5 @@
 {
-  "builtAt": "2026-09-23T02:20:36.429Z",
+  "builtAt": "2026-09-23T02:51:09.370Z",
   "classes": 50,
   "groups": 9,
   "rows": 2465,
@@ -462,8 +462,8 @@
     "failSample": [],
     "dir": {
       "item-icons": {
-        "files": 1209,
-        "size": "9908.7 KB"
+        "files": 1196,
+        "size": "9818.2 KB"
       }
     }
   },
@@ -474,6 +474,6 @@
   },
   "output": {
     "game.db#item_detail": "2465 行",
-    "fx-assets/item-icons/": "1209 文件 / 9908.7 KB"
+    "fx-assets/item-icons/": "1196 文件 / 9818.2 KB"
   }
 }

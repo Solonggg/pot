@@ -193,8 +193,31 @@ export function writeCraftDb(db, craftObj, aux) {
   const rawTranslate = createTranslator(templates)
   // 手工补充表回填器（设计 §21）：预翻译 miss 后按归一化模板补录官方缺口文案。
   const manualFill = createManualFiller()
-  // 统一入口：先走预翻译，null 再走手工表；仍 null 落库 NULL。
-  const translate = (line, lang) => rawTranslate(line, lang) ?? manualFill(line, lang)
+  // 先整段翻译（官方模板本身可能含换行）；译不全再按行：每行先走官方模板再走手工表，
+  // 译不全时与下一行拼成一句再试（poe2db 偶有句中换行），仍不中保留英文行；一行都没译出才落 NULL
+  const complete = (t) => t != null && !/[A-Za-z]{3,}/.test(t)
+  // 官方模板只译出一部分（残留英文）时，手工表有完整文案就用手工表
+  const translateLine = (line, lang) => {
+    const t = rawTranslate(line, lang)
+    return complete(t) ? t : manualFill(line, lang) ?? t
+  }
+  const translate = (text, lang) => {
+    const whole = translateLine(text, lang)
+    if (complete(whole)) return whole
+    const lines = text.split('\n')
+    const out = []
+    let any = false
+    for (let i = 0; i < lines.length; i++) {
+      let t = translateLine(lines[i], lang)
+      if (!complete(t) && i + 1 < lines.length) {
+        const joined = translateLine(lines[i] + ' ' + lines[i + 1], lang)
+        if (complete(joined)) { t = joined; i++ }
+      }
+      if (t != null) any = true
+      out.push(t ?? lines[i])
+    }
+    return any ? out.join('\n') : null
+  }
 
   // essence 名三语解析：feed 名（item.market_name_*）打底 + item_term 覆盖（与 load.ts currencyAlias 派生同序）
   const alias = new Map()

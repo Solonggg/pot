@@ -102,13 +102,14 @@ export function extractAllPools(html) {
   return blocks
 }
 
-/** HTML 词缀文本 → 纯文本（保留数值区间，去标签与实体） */
+/** HTML 词缀文本 → 纯文本（保留数值区间，去标签与实体；一条词缀含多个效果时 <br> 转成换行） */
 export function cleanStr(s) {
   return s
     .replace(/<span class="ndash">—<\/span>/g, '—')
+    .replace(/<br\s*\/?>/g, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;|&#39;|&apos;/g, "'")
-    .replace(/\s+/g, ' ').trim()
+    .split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n')
 }
 
 /** 关联键：仅留小写字母与空格（消去数值/符号/#），en 模板与 poe2db 文本对齐 */
