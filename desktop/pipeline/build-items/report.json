@@ -1,8 +1,8 @@
 {
-  "builtAt": "2026-09-23T02:59:48.798Z",
+  "builtAt": "2026-09-23T09:20:47.649Z",
   "classes": 50,
   "groups": 9,
-  "rows": 2465,
+  "rows": 2467,
   "groupDist": {
     "weapon": 369,
     "offhand": 256,
@@ -11,11 +11,11 @@
     "flask": 31,
     "jewel": 9,
     "currency": 621,
-    "map": 50,
+    "map": 52,
     "other": 32
   },
-  "cnJoined": 2465,
-  "twJoined": 2465,
+  "cnJoined": 2467,
+  "twJoined": 2467,
   "crossClassDup": 42,
   "backfill": {
     "attempted": 70,
@@ -339,20 +339,20 @@
       "expected": 13
     },
     {
+      "cls": "Map_Fragments",
+      "group": "map",
+      "count": 12,
+      "label": "Map Fragments Item /10 + Map Fragments Item /2",
+      "parsed": 12,
+      "expected": 12
+    },
+    {
       "cls": "Quivers",
       "group": "offhand",
       "count": 11,
       "label": "Quivers Item /11",
       "parsed": 11,
       "expected": 11
-    },
-    {
-      "cls": "Map_Fragments",
-      "group": "map",
-      "count": 10,
-      "label": "Map Fragments Item /10",
-      "parsed": 10,
-      "expected": 10
     },
     {
       "cls": "Pinnacle_Keys",
@@ -455,25 +455,25 @@
     "listFetches": 0
   },
   "assets": {
-    "iconUrls": 1195,
-    "downloaded": 0,
-    "skipped": 1195,
+    "iconUrls": 1197,
+    "downloaded": 1,
+    "skipped": 1196,
     "failed": 0,
     "failSample": [],
     "dir": {
       "item-icons": {
-        "files": 1196,
-        "size": "9818.2 KB"
+        "files": 1197,
+        "size": "9821.8 KB"
       }
     }
   },
   "validation": {
-    "checked": 2465,
+    "checked": 2467,
     "bad": 0,
     "errors": []
   },
   "output": {
-    "game.db#item_detail": "2465 行",
-    "fx-assets/item-icons/": "1196 文件 / 9818.2 KB"
+    "game.db#item_detail": "2467 行",
+    "fx-assets/item-icons/": "1197 文件 / 9821.8 KB"
   }
 }

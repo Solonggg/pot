@@ -11,7 +11,9 @@
  * 如 Rings 首激活页为「戒指 传奇 /43」）。改按 card-header 文本：按文档序取首个含「/N」计数、
  * 且不在屏蔽词表（传奇/Unique、Ref、mods、附魔、瓦尔、Modifiers Calc…）内的 card-header——
  * us 常为「<类名> Item /N」、cn/tw 为「<类名> 物品 /N」，少数页（如 Essence「Essence /95」）无
- * Item/物品 字样，靠「首个非屏蔽计数头」兜底命中。定位到该头后，取其后到下一个标签页（tab-pane 或 <div id>）为网格区。
+ * Item/物品 字样，靠「首个非屏蔽计数头」兜底命中。每个头取其后到下一个标签页（tab-pane 或 <div id>）为网格区；
+ * 之后与首个头同名（去掉计数）的头也是物品区，一并合并（如 Map_Fragments 第二区「Map Fragments Item /2」
+ * 放 Simulacrum、Sacred Bloom）。
  *
  * 物品卡结构（网格区内每张）：
  *   <div class="d-flex border-top rounded">
@@ -76,29 +78,34 @@ const BLOCK_RE =
   /Unique|传奇|傳奇|\bRef\b|参考|參考|mods|Passive|天赋|天賦|Minimap|小地图|小地圖|图标|图示|圖示|圖標|Vaal|瓦尔|瓦爾|Recipe|配方|Encounter|Skill|技能|Modifier|Calc|Device|装置|裝置|\bOnly\b|Monster|怪物|Trinket|Heist|夺宝|奪寶|Tower|前哨|Corrupt|腐化|附魔/i
 
 /**
- * 定位「物品」标签页网格区：按文档序取首个含「/N」且非屏蔽的 card-header，取其后到下一个标签页
- * 之间的 HTML。找不到返回 null（该页无物品标签页，或结构异常）。
+ * 定位「物品」标签页网格区：取首个含「/N」且非屏蔽的 card-header，以及其后与它同名（去掉计数）的头，
+ * 各取其后到下一个标签页之间的 HTML。找不到返回 null（该页无物品标签页，或结构异常）；多个区的标题用「 + 」连起来。
  * @param {string} html 分类页 HTML
- * @returns {{region:string, label:string} | null}
+ * @returns {{regions:string[], label:string} | null}
  */
-function itemRegion(html) {
+function itemRegions(html) {
   HDR_RE.lastIndex = 0
+  const regions = []
+  const labels = []
+  const nameOf = (label) => label.replace(/\/\s*\d+.*$/, '').trim()
   let m
   while ((m = HDR_RE.exec(html))) {
     const label = m[1].trim()
     if (BLOCK_RE.test(label)) continue
+    if (labels.length && nameOf(label) !== nameOf(labels[0])) continue
     const after = html.slice(m.index + m[0].length)
     // 网格区止于下一个标签页：旧版页面标签页带 tab-pane 类，2026-09 起改为 <div id="…">；无则到页尾。
     const next = after.search(/class="tab-pane fade|<div id="/)
-    return { region: next >= 0 ? after.slice(0, next) : after, label }
+    regions.push(next >= 0 ? after.slice(0, next) : after)
+    labels.push(label)
   }
-  return null
+  return regions.length ? { regions, label: labels.join(' + ') } : null
 }
 
-/** 物品区标题里的「/N」计数，没有返回 null */
+/** 物品区标题里的「/N」计数之和，没有返回 null */
 const expectedOf = (label) => {
-  const m = label?.match(/\/\s*(\d+)/)
-  return m ? Number(m[1]) : null
+  const ns = [...(label ?? '').matchAll(/\/\s*(\d+)/g)].map((m) => Number(m[1]))
+  return ns.length ? ns.reduce((a, b) => a + b, 0) : null
 }
 
 /** slug 归一：去前导 / 与 us|cn|tw 语言前缀（href 或相对或含语言段，末段跨语言一致）。 */
@@ -176,16 +183,16 @@ function parseLines(card) {
 
 /**
  * 解析一张分类页的「物品」标签页 → Map<slug, {name, icon?, lines}>。
- * 首个 slug 卡为准（同基底变体多卡去重）。找不到物品标签页返回空 Map。
+ * 首个 slug 卡为准（同基底变体多卡去重，多个物品区之间同理）。找不到物品标签页返回空 Map。
  * @param {string} html
  * @returns {Map<string, {name:string, icon?:string, lines:object[]}>}
  */
 export function parseItemPage(html) {
   const out = new Map()
-  const r = itemRegion(html)
+  const r = itemRegions(html)
   if (!r) return out
   // 网格区按物品卡起始 div 切块；首块（网格前的说明卡等）无 flex-grow-1 名称锚，自然被丢弃。
-  const chunks = r.region.split(/<div class="d-flex border-top rounded">/).slice(1)
+  const chunks = r.regions.flatMap((region) => region.split(/<div class="d-flex border-top rounded">/).slice(1))
   for (const c of chunks) {
     const nameM = c.match(/flex-grow-1[^>]*>\s*<a[^>]*href="([^"#\s]+)"[^>]*>([\s\S]*?)<\/a>/)
     if (!nameM) continue
@@ -249,7 +256,7 @@ export async function buildItemDetails({ fetchText, pool, onProgress, log = () =
       const map = parseItemPage(text)
       per[lang] = map
       if (lang === 'us') {
-        const r = itemRegion(text)
+        const r = itemRegions(text)
         label = r?.label
       }
     }

@@ -803,7 +803,7 @@
    "name": "itemDetails S5",
    "input": null,
    "output": {
-    "count": 2465,
+    "count": 2467,
     "slugs": [
      "Aberrant_Sledge",
      "Absent_Amulet",
@@ -2315,6 +2315,7 @@
      "Rusted_Greathelm",
      "Sacral_Quiver",
      "Sacramental_Robe",
+     "Sacred_Bloom",
      "Sacred_Focus",
      "Sacred_Maul",
      "Sacrificial_Axe",
@@ -2372,6 +2373,7 @@
      "Silver_Charm",
      "Silverbuckled_Shoes",
      "Simple_Dagger",
+     "Simulacrum",
      "Sinew_Belt",
      "Sinister_Quarterstaff",
      "Siphoning_Wand",
@@ -3295,7 +3297,7 @@
      "Jewels": 9,
      "Life_Flasks": 9,
      "Mana_Flasks": 9,
-     "Map_Fragments": 10,
+     "Map_Fragments": 12,
      "Omen": 50,
      "One_Hand_Axes": 13,
      "One_Hand_Maces": 36,
@@ -3328,29 +3330,29 @@
      "flask": 31,
      "jewel": 9,
      "jewellery": 98,
-     "map": 50,
+     "map": 52,
      "offhand": 256,
      "other": 32,
      "weapon": 369
     },
-    "withIcon": 2465,
-    "withCn": 2465,
-    "withTw": 2465,
+    "withIcon": 2467,
+    "withCn": 2467,
+    "withTw": 2467,
     "withHeadTag": 0,
     "en": {
-     "lines": 14689,
-     "segs": 33591,
-     "chars": 365880
+     "lines": 14691,
+     "segs": 33593,
+     "chars": 365970
     },
     "cn": {
-     "lines": 14678,
-     "segs": 33419,
-     "chars": 162293
+     "lines": 14680,
+     "segs": 33421,
+     "chars": 162324
     },
     "tw": {
-     "lines": 14674,
-     "segs": 32393,
-     "chars": 159576
+     "lines": 14676,
+     "segs": 32395,
+     "chars": 159607
     },
     "samples": {
      "Aberrant_Sledge": {
