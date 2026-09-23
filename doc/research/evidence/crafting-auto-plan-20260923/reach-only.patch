@@ -1,0 +1,45 @@
+diff --git a/desktop/src/shared/craft-solver/mdp2/solve.ts b/desktop/src/shared/craft-solver/mdp2/solve.ts
+index b2796d1..6dfc195 100644
+--- a/desktop/src/shared/craft-solver/mdp2/solve.ts
++++ b/desktop/src/shared/craft-solver/mdp2/solve.ts
+@@ -321,10 +321,28 @@ export function* solveGraphTask(g: MdpGraph, opts: SolveOptions = {}): Task<MdpS
+     return selfP >= 1 - 1e-12 ? Infinity : q / (1 - selfP)
+   }
+ 
++  // 实验：只在起点可达状态上改进，改不动时再全量改进一次做认证
++  const REACH_ONLY = typeof process !== 'undefined' && !!process.env?.REACH_ONLY
++  const reach = new Uint8Array(n)
++  let restrict = REACH_ONLY
++  function markReach(): void {
++    reach.fill(0)
++    const st = [g.startId]
++    reach[g.startId] = 1
++    while (st.length) {
++      const s = st.pop()!
++      for (let k = rowStart[s]; k < rowStart[s + 1]; k++) {
++        const t = csr.col[k]
++        if (t >= 0 && !reach[t]) { reach[t] = 1; st.push(t) }
++      }
++    }
++  }
+   function* improve(): Task<number> {
+     let switches = 0
++    if (restrict) markReach()
+     for (let i = 0; i < n; i++) {
+       if (i > 0 && (i % IMPROVE_CHUNK) === 0) yield progress('improve', i, n)
++      if (restrict && !reach[i]) continue
+       const a0 = actStart[i]
+       const a1 = actStart[i + 1]
+       if (a0 === a1) continue
+@@ -390,9 +408,10 @@ export function* solveGraphTask(g: MdpGraph, opts: SolveOptions = {}): Task<MdpS
+     value.set(res.value)
+     let switches = 0
+     let t4 = t3
+-    if (vRel < V_TOL) converged = true
++    if (vRel < V_TOL && !restrict) converged = true
+     else {
+       switches = yield* improve()
++      if (switches === 0 && restrict) { restrict = false; switches = yield* improve() }
+       t4 = performance.now()
+       if (switches === 0) converged = true
+     }
