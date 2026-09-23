@@ -54,12 +54,12 @@ if (RUN) {
 const call = <T>(channel: string): Promise<T> => (handlers.get(channel) as () => Promise<T>)()
 
 describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schema 库，走真实 IPC handler）', () => {
-  it('readItemDetails：物品总数 2465，含 slug 键与通货 7 子类', async () => {
+  it('readItemDetails：物品总数 2467，含 slug 键与通货 7 子类', async () => {
     const details = await call<Record<string, { cls: string; grp: string; en: { name: string } }>>(
       IPC.gamefilesItemDetails
     )
     const keys = Object.keys(details)
-    expect(keys.length).toBe(2465)
+    expect(keys.length).toBe(2467)
     const currencyCls = new Set([
       'Augment', 'Essence', 'Omen', 'Catalysts', 'Splinter', 'Stackable_Currency', 'Incubators'
     ])
