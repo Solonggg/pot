@@ -2,7 +2,8 @@
  * iOS 比对样例 craft-steps.json：桌面规则层（mdp/behaviors）单步转移分布，供 iOS 做装执行内核对拍。
  * 三个基底各定一组目标，从普通物品起按随机通货（不含预知、宏边通货）广度遍历抽象状态，
  * 每种动作变体取至多 2 个状态，导出该状态下的精确转移分布（抽象状态用 abstractSignature 表示）。
- * 只取工艺数 0、未镶 Serle/Astrid、分裂槽未被填充占用的状态，避开两边口径已知不同的部分（见 iOS 做装模拟器 spec D6）。
+ * 只取工艺数 0、未镶 Serle/Astrid、分裂槽未被填充占用的状态，不取对魔法物品点金（桌面保留原词缀，游戏里重掷），
+ * 避开两边口径已知不同的部分（见 iOS 做装模拟器 spec D9、D10）。
  * author: wangjie
  */
 import { describe, it } from 'vitest'

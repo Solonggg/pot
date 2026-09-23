@@ -4,6 +4,10 @@ import Foundation
 import Testing
 @testable import Pot
 
+/// 做装单步对拍与批量模拟两组串行跑：前者占满 CPU 和内存，会让后者的时延与内存增量测不准。
+@Suite(.serialized) struct CraftHeavySuites {}
+
+extension CraftHeavySuites {
 @MainActor
 struct CraftBatchTests {
     private static let setup: (CraftEngine, CraftItem, Set<String>) = {
@@ -51,7 +55,8 @@ struct CraftBatchTests {
 
     /// 200 轮计时；再按验收档（混沌石直到 6 条 T1 全中、每轮上限 20,000 次、1,000 轮）在后台跑 1 秒后取消：
     /// 停下时延须在 1 秒内，运行中内存增量须 ≤ 100MB。
-    @Test func speedCancelAndMemory() async throws {
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["POT_HEAVY"] != "1", "重型对拍同时占满 CPU，时延与内存不准，只在默认测试里测"))
+    func speedCancelAndMemory() async throws {
         let (eng, item, goal) = Self.setup
         let t0 = ContinuousClock.now
         let runs = try #require(eng.batch(chaos, from: item, goal: goal, maxSteps: 200, runs: 200, seed: 9))
@@ -63,20 +68,23 @@ struct CraftBatchTests {
         #expect(six.count == 6)
         let mem0 = residentBytes()
         let flag = CancelFlag()
-        let task = Task.detached(priority: .utility) {
-            eng.batch(chaos, from: item, goal: six, maxSteps: 20000, runs: 1000, seed: 1, isCancelled: { flag.value })
+        // 停下的时刻在后台任务里记：测试跑在主线程，等主线程空出来再取结果会把等待算进时延
+        let task = Task.detached(priority: .userInitiated) {
+            (eng.batch(chaos, from: item, goal: six, maxSteps: 20000, runs: 1000, seed: 1, isCancelled: { flag.value }), ContinuousClock.now)
         }
         try await Task.sleep(for: .seconds(1))
         let mem1 = residentBytes()
         let c0 = ContinuousClock.now
         flag.set()
-        let result = await task.value
-        let latency = ContinuousClock.now - c0
+        let (result, stopped) = await task.value
+        let latency = stopped - c0
         print("6T1 档：取消时延 \(latency)，运行中内存增量 \((mem1 - mem0) / 1_048_576) MB")
         #expect(result == nil)
         #expect(latency < .seconds(1))
         #expect(mem1 - mem0 < 100 * 1_048_576)
     }
+}
+
 }
 
 /// 跨线程取消标记

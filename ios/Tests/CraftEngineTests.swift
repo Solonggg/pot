@@ -23,7 +23,8 @@ private let pools: CraftPools = {
     return CraftPools(
         classCode: "Wand", category: nil, normal: prefixes + suffixes, desecrated: desecrated,
         essences: [effect(31, .essence, "Essence of Test", side: .suffix, text: "essence suffix"),
-                   effect(32, .essence, "Perfect Essence of Test", side: .prefix, perfect: true, text: "perfect prefix")],
+                   effect(32, .essence, "Perfect Essence of Test", side: .prefix, perfect: true, text: "perfect prefix"),
+                   effect(33, .essence, "Test Alloy", side: .prefix, perfect: true, text: "alloy prefix")],
         socketables: [effect(41, .socketable, CraftEngine.serleName), effect(42, .socketable, CraftEngine.astridName),
                       effect(43, .socketable, "Iron Rune")],
         tags: [1: ["attack"], 2: ["attack"]], exclusion: [5: [0], 11: [0]])
@@ -93,8 +94,13 @@ struct CraftEngineTests {
         #expect(rare.rarity == .rare && rare.affixes.count == 4)
         let pre = try run([.alchemy(side: .prefix)])
         #expect(pre.prefixes.count == 3 && pre.suffixes.count == 1)
-        let magic = try run([.transmute])
-        #expect(engine.check(.alchemy(side: nil), magic) == .rarity([.normal]))
+        // 魔法物品也能点金：原有词缀不保留，重掷四条
+        let magic = try run([.transmute, .augment])
+        var rng = CraftRandom(seed: 5)
+        let out = engine.apply(.alchemy(side: nil), magic, &rng)
+        #expect(out.item.affixes.count == 4 && Set(out.item.affixes.map(\.id)).isDisjoint(with: magic.affixes.map(\.id)))
+        #expect(out.events.filter { if case .removed = $0 { true } else { false } }.count == 2)
+        #expect(engine.check(.alchemy(side: nil), rare) == .rarity([.normal, .magic]))
     }
 
     @Test func exaltFloorDoubleAndFullSide() throws {
@@ -107,6 +113,21 @@ struct CraftEngineTests {
         #expect(double.suffixes.count == 2)
         let full = try fullRare()
         #expect(engine.check(.exalt(grade: 0, side: .prefix, double: false, homogenising: false), full) == .noOpenSlot(.prefix))
+        // 大幅提升之兆：定向一侧只剩 1 个空位时不能用
+        #expect(engine.check(.exalt(grade: 0, side: .suffix, double: true, homogenising: false), double) == .needTwoSlots)
+        #expect(engine.check(.exalt(grade: 0, side: .suffix, double: false, homogenising: false), double) == nil)
+    }
+
+    @Test func greaterExaltHomogenisingOnlyFirst() throws {
+        // 族 A、B 带 attack 标签：第一条只能是 B，第二条不再同化，出 C–F 里的一条
+        for seed in 1 ... 20 as ClosedRange<UInt64> {
+            var anchored = CraftItem(classCode: "Wand", itemLevel: 82)
+            anchored.rarity = .rare
+            engine.add(pools.normal[0], to: &anchored)
+            let out = try run([.exalt(grade: 0, side: .prefix, double: true, homogenising: true)], on: anchored, seed: seed)
+            let fams = out.prefixes.map(\.mod.family)
+            #expect(fams.count == 3 && fams[1] == "B" && !["A", "B"].contains(fams[2]))
+        }
     }
 
     @Test func noDuplicateFamilyOrExclusion() throws {
@@ -160,10 +181,48 @@ struct CraftEngineTests {
         #expect(out.prefixes.count == 3 && out.suffixes.count == 3)
         #expect(out.prefixes.contains { $0.crafted && $0.mod.textEn == "perfect prefix" })
         #expect(engine.check(.perfectEssence(pools.essences[1], removeSide: .suffix), full) == .noOpenSlot(.prefix))
-        // 工艺词缀不会被混沌石删掉
-        for seed in 1 ... 30 as ClosedRange<UInt64> {
-            let c = try run([.chaos(grade: 0, removal: .side(.prefix))], on: out, seed: seed)
-            #expect(c.prefixes.contains { $0.crafted })
+        // 合金不受结晶之兆影响，也不计结晶之兆的花费
+        #expect(engine.check(.perfectEssence(pools.essences[2], removeSide: .suffix), full) == nil)
+        #expect(engine.costItems(.perfectEssence(pools.essences[2], removeSide: .suffix), full).map(\.currency) == ["Test Alloy"])
+        // 工艺词缀会被混沌石随机删到
+        let hit = try (1 ... 40 as ClosedRange<UInt64>).contains { seed in
+            try !run([.chaos(grade: 0, removal: .side(.prefix))], on: out, seed: seed).prefixes.contains { $0.crafted }
+        }
+        #expect(hit)
+        // 保证词缀那一侧没满：在全部词缀里随机删；结晶之兆限定在指定一侧
+        var open = full
+        open.prefixes.removeLast()
+        var suffixRemoved = false
+        for seed in 1 ... 40 as ClosedRange<UInt64> {
+            var rng = CraftRandom(seed: seed)
+            let r = engine.apply(.perfectEssence(pools.essences[1], removeSide: nil), open, &rng)
+            if r.item.suffixes.count == 2 { suffixRemoved = true }
+            let c = engine.apply(.perfectEssence(pools.essences[1], removeSide: .suffix), open, &rng)
+            #expect(c.item.suffixes.count == 2 && c.item.prefixes.count == 3)
+        }
+        #expect(suffixRemoved)
+    }
+
+    @Test func unrevealedCanBeRemovedAndBoneAgain() throws {
+        // 前缀 E（40）、F（60），后缀 Y（40），外加未揭示的亵渎前缀
+        var rare = CraftItem(classCode: "Wand", itemLevel: 82)
+        rare.rarity = .rare
+        for i in [4, 5, 10] { engine.add(pools.normal[i], to: &rare) }
+        let u = try run([.desecrate(grade: .preserved, side: .prefix, lord: nil, echoes: false)], on: rare)
+        #expect(u.unrevealed != nil)
+        // 削切：未揭示的按 1 级算，必被删掉；删掉后可以再用遗骨
+        var rng = CraftRandom(seed: 1)
+        let w = engine.apply(.chaos(grade: 0, removal: .whittle), u, &rng)
+        #expect(w.events.first == .unrevealedRemoved(.prefix))
+        #expect(w.item.unrevealed == nil && !w.item.desecratedUsed)
+        #expect(engine.check(.desecrate(grade: .preserved, side: nil, lord: nil, echoes: false), w.item) == nil)
+        // 光明之兆的无效石也会删到未揭示的亵渎词缀
+        #expect(try run([.annul(side: nil, double: false, light: true)], on: u).unrevealed == nil)
+        // 破裂石：3 条词缀 + 未揭示的算够 4 条，但不会锁定未揭示的
+        #expect(engine.check(.fracture, u) == nil)
+        for seed in 1 ... 20 as ClosedRange<UInt64> {
+            let f = try run([.fracture], on: u, seed: seed)
+            #expect(f.unrevealed != nil && f.affixes.filter(\.fractured).count == 1)
         }
     }
 
@@ -247,7 +306,7 @@ struct CraftEngineTests {
     }
 }
 
-/// 真实词缀池上的随机操作：任意时刻每侧不超上限、没有同族词缀、分裂与工艺词缀不会消失。
+/// 真实词缀池上的随机操作：任意时刻每侧不超上限、没有同族词缀、分裂词缀不会消失。
 @MainActor
 struct CraftEngineStressTests {
     @Test(arguments: ["Warstaff", "Ring", "Body Armour"])
@@ -270,7 +329,7 @@ struct CraftEngineStressTests {
             if step % 60 == 0 { item = CraftItem(classCode: code, itemLevel: 82) }
             let a = actions.randomElement(using: &rng)!
             guard eng.check(a, item) == nil else { continue }
-            let locked = item.affixes.filter { $0.fractured || $0.crafted }.map(\.id)
+            let locked = item.affixes.filter(\.fractured).map(\.id)
             item = eng.apply(a, item, &rng).item
             applied += 1
             for s in AffixSide.allCases { #expect(eng.used(item, s) <= eng.cap(item, s)) }

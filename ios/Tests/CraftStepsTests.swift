@@ -49,6 +49,7 @@ private func stepCases() -> [FixtureCase<StepsIn, [Step]>] {
 
 private let heavy = ProcessInfo.processInfo.environment["POT_HEAVY"] == "1"
 
+extension CraftHeavySuites {
 @MainActor
 struct CraftStepsTests {
     @Test(arguments: stepCases())
@@ -65,6 +66,8 @@ struct CraftStepsTests {
         let unexplained = deviations.filter { $0.note.isEmpty }
         #expect(unexplained.isEmpty, "未解释的偏差 \(unexplained.count) 条")
     }
+}
+
 }
 
 /// 抽象状态 ↔ 具体物品，以及单组对拍。
@@ -236,7 +239,7 @@ private struct StepChecker {
         if a.kind == "augment" { return "桌面魔法物品每侧按 3 条算，剔除同侧分支后一致" }
         if a.removal == "whittle" && noLowFill { return "削切且没有低档填充：桌面按均匀随机删，Swift 删词缀等级最低的那条" }
         if a.greater == true || a.kind == "alchemy" {
-            return "一次加多条：桌面填充不占词缀族、不带标签，Swift 按前面实际掷出的词排除同族、互斥组并扩充同化标签"
+            return "一次加多条：桌面填充不占词缀族、不带标签，大幅提升之兆两条都同化；Swift 按前面实际掷出的词排除同族与互斥组，同化只作用于第一条"
         }
         return ""
     }

@@ -96,7 +96,8 @@ struct CraftConfigSheet: View {
             toggle(CraftCatalog.omenGreaterAnnul, $cfg.double)
             toggle(CraftCatalog.omenLight, $cfg.light)
         case .essence, .perfect, .socket:
-            if kind == .perfect { sideRow() }
+            // 结晶之兆只对完美、腐化精髓有效，合金不受影响
+            if kind == .perfect && !(cfg.effect.map(CraftEngine.isAlloy) ?? false) { sideRow() }
             effectList
         case .bone:
             SheetRow(title: store.t("ios.craft.boneGrade")) {

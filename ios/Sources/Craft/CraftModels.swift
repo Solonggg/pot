@@ -134,6 +134,8 @@ enum CraftEvent: Hashable, Sendable {
     case revealed(Affix)
     case socketAdded
     case socketed(SimEffect)
+    /// 未揭示的亵渎词缀被删掉
+    case unrevealedRemoved(AffixSide)
 }
 
 struct CraftOutcome: Sendable {
@@ -175,4 +177,6 @@ enum CraftBlock: Hashable, Sendable {
     case familyTaken
     /// 这件基底不适用
     case notForBase
+    /// 大幅提升之兆需要至少 2 个空词缀位
+    case needTwoSlots
 }

@@ -175,23 +175,48 @@ struct CraftEngine: Sendable {
 
     // MARK: - 删词
 
-    /// 可被移除的词缀：分裂与工艺词缀不可移除；side 限定一侧，desecratedOnly 只取亵渎词缀。
-    func removable(_ item: CraftItem, side: AffixSide? = nil, desecratedOnly: Bool = false) -> [Affix] {
-        item.affixes.filter { !$0.fractured && !$0.crafted && (side == nil || $0.mod.side == side) && (!desecratedOnly || $0.desecrated) }
+    /// 可被删掉的：除分裂词缀外的全部词缀（含工艺词缀），加上未揭示的亵渎词缀；
+    /// side 限定一侧，desecratedOnly 只取亵渎词缀（未揭示的也算）。
+    func removable(_ item: CraftItem, side: AffixSide? = nil, desecratedOnly: Bool = false) -> [Removable] {
+        var out = item.affixes.filter { !$0.fractured && (side == nil || $0.mod.side == side) && (!desecratedOnly || $0.desecrated) }
+            .map(Removable.affix)
+        if let u = item.unrevealed, side == nil || u.side == side { out.append(.unrevealed(u.side)) }
+        return out
     }
 
-    func remove(_ a: Affix, from item: inout CraftItem, _ log: inout [CraftEvent]) {
-        item.prefixes.removeAll { $0.id == a.id }
-        item.suffixes.removeAll { $0.id == a.id }
-        log.append(.removed(a))
+    /// 删掉一条；删的是亵渎词缀（揭示与否）时亵渎槽空出来，可以再用遗骨。
+    func remove(_ r: Removable, from item: inout CraftItem, _ log: inout [CraftEvent]) {
+        switch r {
+        case let .affix(a):
+            item.prefixes.removeAll { $0.id == a.id }
+            item.suffixes.removeAll { $0.id == a.id }
+            if a.desecrated { item.desecratedUsed = false }
+            log.append(.removed(a))
+        case let .unrevealed(s):
+            item.unrevealed = nil
+            item.desecratedUsed = false
+            log.append(.unrevealedRemoved(s))
+        }
     }
 
     /// 从候选里均匀随机删一条。
-    @discardableResult
-    func removeRandom(_ list: [Affix], from item: inout CraftItem, _ log: inout [CraftEvent], _ rng: inout CraftRandom) -> Affix? {
-        guard let a = list.randomElement(using: &rng) else { return nil }
-        remove(a, from: &item, &log)
-        return a
+    func removeRandom(_ list: [Removable], from item: inout CraftItem, _ log: inout [CraftEvent], _ rng: inout CraftRandom) {
+        guard let r = list.randomElement(using: &rng) else { return }
+        remove(r, from: &item, &log)
+    }
+}
+
+/// 可被删掉的一条：已有词缀，或未揭示的亵渎词缀。
+enum Removable: Hashable, Sendable {
+    case affix(Affix)
+    case unrevealed(AffixSide)
+
+    /// 削切比较用的等级：词缀的需求物品等级，未揭示的亵渎词缀按 1 级算
+    var level: Int {
+        switch self {
+        case let .affix(a): a.mod.ilvl
+        case .unrevealed: 1
+        }
     }
 }
 

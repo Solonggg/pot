@@ -748,5 +748,15 @@
   "cn": "镶嵌 {mod}",
   "tw": "鑲嵌 {mod}",
   "en": "Socketed {mod}"
+ },
+ "ios.craft.blockNeedTwoSlots": {
+  "cn": "需要至少 2 个空词缀位",
+  "tw": "需要至少 2 個空詞綴位",
+  "en": "Needs at least 2 open modifier slots"
+ },
+ "ios.craft.eventUnrevealedRemoved": {
+  "cn": "－ {side}",
+  "tw": "－ {side}",
+  "en": "− {side}"
  }
 }

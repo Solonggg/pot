@@ -1,12 +1,13 @@
-// 点金石：普通 → 稀有，加四条随机词缀；Sinistral/Dextral Alchemy 预兆（暂无官方译名）让指定一侧拉满 3 条（对应桌面 behaviors/alchemy.ts）。
-// 与桌面规则层的差异：规则层允许魔法物品点金，游戏里只能用于普通物品，这里按游戏。
+// 点金石：普通或魔法 → 稀有，原有词缀不保留，重掷四条随机词缀；Sinistral/Dextral Alchemy 预兆（暂无官方译名）让指定一侧拉满 3 条（对应桌面 behaviors/alchemy.ts）。
+// 与桌面规则层的差异：规则层对魔法物品保留原词缀再补到四条，游戏里原有词缀不保留（0.3.1 补丁起）。
 // author: wangjie
 extension CraftEngine {
     func checkAlchemy(_ item: CraftItem) -> CraftBlock? {
-        item.rarity == .normal ? nil : .rarity([.normal])
+        item.rarity == .rare ? .rarity([.normal, .magic]) : nil
     }
 
     func applyAlchemy(_ item: inout CraftItem, _ log: inout [CraftEvent], _ rng: inout CraftRandom, side: AffixSide?) {
+        for a in item.affixes { remove(.affix(a), from: &item, &log) }
         item.rarity = .rare
         log.append(.rarity(.rare))
         for _ in 0 ..< 4 {

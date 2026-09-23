@@ -296,6 +296,7 @@ enum CraftText {
         case .alreadyApplied: store.t("ios.craft.blockAlreadyApplied")
         case .familyTaken: store.t("ios.craft.blockFamilyTaken")
         case .notForBase: store.t("ios.craft.blockNotForBase")
+        case .needTwoSlots: store.t("ios.craft.blockNeedTwoSlots")
         }
     }
 
@@ -315,6 +316,7 @@ enum CraftText {
         case let .revealed(a): store.t("ios.craft.eventRevealed", ["mod": line(a.mod)])
         case .socketAdded: store.t("ios.craft.eventSocketAdded")
         case let .socketed(x): store.t("ios.craft.eventSocketed", ["mod": effect(x, store.lang).replacingOccurrences(of: "\n", with: " / ")])
+        case let .unrevealedRemoved(s): store.t("ios.craft.eventUnrevealedRemoved", ["side": unrevealed(s, store)])
         }
     }
 
@@ -420,12 +422,18 @@ struct CraftScreen: View {
 
     @ViewBuilder
     private var removedList: some View {
-        let removed = model.lastEvents.compactMap { if case let .removed(a) = $0 { a } else { nil } }
+        let removed = model.lastEvents.compactMap { e -> String? in
+            switch e {
+            case let .removed(a): CraftText.mod(a.mod, store.lang)
+            case let .unrevealedRemoved(s): CraftText.unrevealed(s, store)
+            default: nil
+            }
+        }
         if !removed.isEmpty {
             VStack(alignment: .leading, spacing: 4) {
                 Text(store.t("ios.craft.removed")).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                ForEach(removed) { a in
-                    Text(CraftText.mod(a.mod, store.lang)).font(.system(size: 13)).strikethrough().foregroundStyle(Palette.faint)
+                ForEach(Array(removed.enumerated()), id: \.offset) { _, text in
+                    Text(text).font(.system(size: 13)).strikethrough().foregroundStyle(Palette.faint)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

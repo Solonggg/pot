@@ -31,7 +31,8 @@ extension CraftEngine {
             names = [CraftCatalog.annul] + (side.map { [CraftCatalog.omenAnnul($0)] } ?? [])
                 + (double ? [CraftCatalog.omenGreaterAnnul] : []) + (light ? [CraftCatalog.omenLight] : [])
         case let .essence(e): names = [e.itemName]
-        case let .perfectEssence(e, side): names = [e.itemName] + (side.map { [CraftCatalog.omenCrystal($0)] } ?? [])
+        case let .perfectEssence(e, side):
+            names = [e.itemName] + (CraftEngine.isAlloy(e) ? [] : side.map { [CraftCatalog.omenCrystal($0)] } ?? [])
         case let .desecrate(grade, side, lord, echoes):
             names = [CraftCatalog.boneName(grade, item.classCode)] + (side.map { [CraftCatalog.omenNecro($0)] } ?? [])
                 + (lord.flatMap { l in CraftCatalog.lords.first { $0.lord == l }.map { [$0.omen] } } ?? [])
