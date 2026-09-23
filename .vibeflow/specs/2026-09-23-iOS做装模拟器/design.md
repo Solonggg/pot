@@ -32,7 +32,7 @@ CraftItem
 ### 4. 对拍
 
 - 单步：新增 `desktop/scripts/export-craft-fixtures.mjs`（esbuild 打包调用 `behaviors` 的 `transition()`），对 Warstaff 与另外 2 个基底（一件护甲、一件饰品）各抽样状态 × 全部合法动作，导出 `{abstractState, action, branches:[{abstractState, p}]}`。Swift 测试用"最小具体物品"实现该抽象状态（填充词按低档/高档从池里挑确定的一条），执行 20,000 次投影比对。
-- 整条打法：桌面基准脚本追加导出 `policy-6t1.json`（packed 抽象状态 → 动作编码）；Swift 重型测试（环境变量 `POT_HEAVY=1` 才跑）按打法执行 2,000 次。
+- 整套策略：桌面基准脚本追加导出 `policy-6t1.json`（packed 抽象状态 → 动作编码）；Swift 重型测试（环境变量 `POT_HEAVY=1` 才跑）按策略执行 2,000 次。
 - 发现的偏差写进 `decisions.md`，分两类：Swift 错（修）；桌面模型简化（如近似 A、削切口径）——记录偏差量，交给自动方案 spec 决定是否改模型。
 
 ### 5. 批量模拟
@@ -55,7 +55,7 @@ CraftItem
 | Swift 直接写内核（本方案） | 用户要求 iOS 先行；内核小（估 1,500–2,000 行）；对拍用桌面导出 fixture 即可 | 桌面以后要用还得再写一份 TS | 采用（待 D1 拍板） |
 | 先写 TS 参考实现再移植 Swift | 符合 ios-app.md"TS 为准"惯例；桌面也能用 | 工作量翻倍，iOS 界面晚一截 | 备选 |
 | 复用旧 `propagators.ts` 移植 | 已有部分逻辑 | 用未知词缀占位、不掷具体词、已停止维护 | 放弃 |
-| 批量模拟跑 MDP 打法表 | 能直接对拍 | iOS 无求解器，打法表只能来自桌面 fixture | 只在对拍测试里用 |
+| 批量模拟跑 MDP 策略表 | 能直接对拍 | iOS 无求解器，策略表只能来自桌面 fixture | 只在对拍测试里用 |
 
 ## 影响面
 
@@ -70,7 +70,7 @@ CraftItem
 |---|---|---|---|
 | 1 覆盖 14 种动作与合法性 | Swift 单测 | 每种通货：可用/不可用各一例，执行后槽位、稀有度、标记正确 | `evidence/T2-ios-test.log` |
 | 2 单步概率对拍 | Swift 单测（快速版进默认，完整版重型） | 读 `shared/fixtures/craft/steps-*.json`，按 4 倍标准误判定 | `evidence/T3-steps.log` |
-| 3 整条打法对拍 | Swift 重型测试 | `POT_HEAVY=1 scripts/test.sh`，输出平均花费、标准误、与 40,680.78 的差 | `evidence/T3-policy.log` |
+| 3 整套策略对拍 | Swift 重型测试 | `POT_HEAVY=1 scripts/test.sh`，输出平均花费、标准误、与 40,680.78 的差 | `evidence/T3-policy.log` |
 | 4 批量资源 | 模拟器实机 + 单测 | Instruments/`footprint` 看内存增量；单测验证取消在 1 秒内生效 | `evidence/T5-batch-mem.txt` |
 | 5 做装页 | 模拟器截图 | `scripts/shot.sh`：空物品、逐步使用后、不可用原因、批量结果、三语 | `evidence/T5-shot-*.png` |
 | 6 全量测试 | 单测 | `scripts/test.sh`；桌面 `npm run typecheck && npm test` | `evidence/T6-*.log` |

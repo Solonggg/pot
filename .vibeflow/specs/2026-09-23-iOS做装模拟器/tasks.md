@@ -18,10 +18,10 @@
 - next: 无；批量模拟见 T4
 
 ## T3 与桌面规则层对拍
-- status: todo
+- status: doing
 - depends: T2
-- evidence:
-- next: 写 desktop/scripts/export-craft-fixtures.mjs 导出单步分布与 6T1 打法表；Swift 快速版进默认测试、完整版与整条打法放重型测试；偏差逐条记 decisions
+- evidence: evidence/T3-steps-heavy.log（单步 312 组 × 20,000 次，110 测试全过，偏差全部归类，见 D9）
+- next: 验收第 3 条（整套策略对拍）待用户决定：桌面 MDP 求解器已删除，要从旧版本临时恢复离线导出策略表；且该策略依赖"亵渎必中、可反复亵渎""完美精髓只删填充"两处与游戏不符的简化，比出的差距主要反映这两处
 
 ## T4 批量模拟
 - status: done
