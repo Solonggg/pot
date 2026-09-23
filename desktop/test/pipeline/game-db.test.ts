@@ -128,11 +128,11 @@ describe('modifier_family 与 item_term 译名词典', () => {
     expect(r?.name_tw).toBe('降低屬性需求')
   })
 
-  it("item_term 'Exalted Orb' → 崇高石（本地词典覆盖 trade2 feed 名）", () => {
-    const r = db.prepare("SELECT term_cn, source FROM item_term WHERE term_en='Exalted Orb'").get() as
-      | { term_cn: string; source: string }
+  it("官方已有译名的物品不进 item_term：'Exalted Orb' 用 trade2 官方名", () => {
+    expect(db.prepare("SELECT 1 FROM item_term WHERE term_en='Exalted Orb'").get()).toBeUndefined()
+    const r = db.prepare("SELECT market_name_tw FROM item WHERE name_en='Exalted Orb' AND market_name_tw IS NOT NULL").get() as
+      | { market_name_tw: string }
       | undefined
-    expect(r?.term_cn).toBe('崇高石')
-    expect(r?.source).toBe('local')
+    expect(r?.market_name_tw).toBe('崇高石')
   })
 })

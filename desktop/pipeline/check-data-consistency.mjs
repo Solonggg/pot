@@ -257,6 +257,15 @@ if (existing.has('item_base_detail')) {
 
 // 5.（已移除）做装通货机制参数已代码化为 craft-solver catalog/omens 常量，不再入库校验。
 
+// 5.1 译名词典不得覆盖官方译名：trade2 已给出繁中名的物品，item_term 里不应再有它
+if (existing.has('item_term')) {
+  const shadow = db
+    .prepare('SELECT t.term_en e FROM item_term t WHERE EXISTS (SELECT 1 FROM item i WHERE i.name_en = t.term_en AND coalesce(i.market_name_tw, i.name_tw) IS NOT NULL)')
+    .all()
+  if (shadow.length === 0) console.log('[check-data] ✓ item_term 无覆盖官方译名的词条')
+  else fail(`item_term 有 ${shadow.length} 条覆盖官方译名：${shadow.slice(0, 5).map((r) => r.e).join('、')}…`)
+}
+
 // 6. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有石板机制词缀非空、statId 回填率
 const EXPECTED_MECHANICS = ['breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema']
 const GUIDE_ONLY = new Set(['chaos-trial']) // 无石板/无词缀机制（走攻略卡）

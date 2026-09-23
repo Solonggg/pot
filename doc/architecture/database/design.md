@@ -27,7 +27,7 @@ flowchart LR
   R["外部来源键"] --> IR["item_ref"] --> I
   I --> D["item_*_detail"]
   I --> CE["item_currency_effect"]
-  TERM["item_term 译名词典"] -. 读侧覆盖 feed 名 .-> I
+  TERM["item_term 译名词典"] -. 补官方缺的译名 .-> I
   C --> M["modifier"]
   MS["modifier_stat"] -. stat_hash .-> M
   MF["modifier_family"] --> M
@@ -78,8 +78,8 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 `trade_item`、`item_term`、`market_filter`、`market_filter_option` 和 `league` 保留 trade2 搜索与显示需要的扁平维度。
 
 - trade2 通货已并入 item 脊柱 `market_*` 列（原 `currency` 表删除）；`GameData.modifier.currencies` 由该列派生。
-- 通货名三语 = feed 名（`item.market_name_*`）打底 + `item_term` 词典覆盖（本地习惯译名/物价站差异名），
-  与旧 `currency_alias` 四来源优先级逐键等值（原表删除）。
+- 通货名三语 = feed 名（`item.market_name_*`）打底 + `item_term` 词典补缺（物价站差异名、官方没有译名的词条）。
+  官方 trade2 已给出繁中名的物品不写进 `item_term`，一律以官方译名为准（2026-09-23，`check:data` 校验）。
 - 通货游戏内表述由 `item_currency_detail.tt` JSON 的 mod 行派生（原 `currency_effect` 表删除，tt 覆盖面 749 物品更全）。
 - `trade_item`（trade2 items 端点镜像，喂搜索建议）保留独立表；物品身份经 `item_ref` 连接。
 

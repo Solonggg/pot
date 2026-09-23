@@ -24,31 +24,6 @@ import { COARSE_CLASSES, TRADE2_CAT_TO_COARSE } from '../build-item-graph/class-
  */
 const EXTRA_CUR_MANUAL = {
   'Abyssal Bone': { cn: '亡骨', tw: '亡骨' },
-  'Exalted Orb': { cn: '崇高石', tw: '崇高石' },
-  'Orb of Transmutation': { cn: '蜕变石', tw: '蛻變石' },
-  'Orb of Augmentation': { cn: '增幅石', tw: '增幅石' },
-  'Orb of Alchemy': { cn: '点金石', tw: '點金石' },
-  'Chaos Orb': { cn: '混沌石', tw: '混沌石' },
-  'Regal Orb': { cn: '富豪石', tw: '富豪石' },
-  'Orb of Annulment': { cn: '无效石', tw: '無效石' },
-  'Fracturing Orb': { cn: '分裂石', tw: '分裂石' },
-  'Divine Orb': { cn: '神圣石', tw: '神聖石' },
-  "Blacksmith's Whetstone": { cn: '磨刀石', tw: '磨刀石' },
-  "Armourer's Scrap": { cn: '护甲片', tw: '護甲片' },
-  'Vaal Orb': { cn: '瓦尔宝珠', tw: '瓦爾寶珠' },
-  'Greater Exalted Orb': { cn: '高阶崇高石', tw: '高階崇高石' },
-  'Perfect Exalted Orb': { cn: '完美崇高石', tw: '完美崇高石' },
-  'Omen of Greater Exaltation': { cn: '盛大崇高预兆', tw: '盛大崇高預兆' },
-  'Omen of Dextral Exaltation': { cn: '右手崇高预兆', tw: '右手崇高預兆' },
-  'Omen of Sinistral Exaltation': { cn: '左手崇高预兆', tw: '左手崇高預兆' },
-  'Omen of Homogenising Exaltation': { cn: '同化崇高预兆', tw: '同化崇高預兆' },
-  'Omen of Dextral Annulment': { cn: '右手无效预兆', tw: '右手無效預兆' },
-  'Omen of Sinistral Annulment': { cn: '左手无效预兆', tw: '左手無效預兆' },
-  'Omen of Whittling': { cn: '磨损预兆', tw: '磨損預兆' },
-  'Omen of Dextral Erasure': { cn: '右手抹除预兆', tw: '右手抹除預兆' },
-  'Omen of Sinistral Erasure': { cn: '左手抹除预兆', tw: '左手抹除預兆' },
-  'Omen of Dextral Crystallisation': { cn: '右手结晶预兆', tw: '右手結晶預兆' },
-  'Omen of Sinistral Crystallisation': { cn: '左手结晶预兆', tw: '左手結晶預兆' },
   Essence: { cn: '精华', tw: '精華' },
   'Perfect Essence': { cn: '完美精华', tw: '完美精華' },
   Catalyst: { cn: '催化剂', tw: '催化劑' },
@@ -209,20 +184,19 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, opts =
   })
 
   // ---- item_term（非 trade2 来源译名词典：本地词典 + 物价站差异名；读侧覆盖 feed 名）----
-  // 优先级沿旧 currency_alias 语义（manual > poe2scout-map > craft-data），后写覆盖先写。
+  // 只补官方没有译名的词条：trade2 已给出繁中名的一律以官方为准，本地词条不写入。
+  // 其余按旧 currency_alias 语义（manual > poe2scout-map > craft-data），后写覆盖先写。
   const upTerm = db.prepare(
     `INSERT INTO item_term (term_en, term_cn, term_tw, source) VALUES (?,?,?,?)
      ON CONFLICT(term_en) DO UPDATE SET term_cn=excluded.term_cn, term_tw=excluded.term_tw, source=excluded.source`
   )
-  for (const [en, v] of Object.entries(craftCurrencyNames)) {
-    upTerm.run(en, v.cn ?? null, v.tw ?? null, 'local')
+  const hasOfficial = db.prepare('SELECT 1 FROM item WHERE name_en=? AND coalesce(market_name_tw, name_tw) IS NOT NULL LIMIT 1')
+  const putTerm = (en, cn, tw, source) => {
+    if (!hasOfficial.get(en)) upTerm.run(en, cn ?? null, tw ?? null, source)
   }
-  for (const [en, v] of Object.entries(POE2SCOUT_ALIASES)) {
-    upTerm.run(en, v.cn ?? null, v.tw ?? null, 'poe2scout')
-  }
-  for (const [en, v] of Object.entries(EXTRA_CUR_MANUAL)) {
-    upTerm.run(en, v.cn, v.tw, 'local')
-  }
+  for (const [en, v] of Object.entries(craftCurrencyNames)) putTerm(en, v.cn, v.tw, 'local')
+  for (const [en, v] of Object.entries(POE2SCOUT_ALIASES)) putTerm(en, v.cn, v.tw, 'poe2scout')
+  for (const [en, v] of Object.entries(EXTRA_CUR_MANUAL)) putTerm(en, v.cn, v.tw, 'local')
   stat.alias = db.prepare('SELECT COUNT(*) c FROM item_term').get().c
 
   // ---- meta ----
