@@ -42,37 +42,10 @@ enum Palette {
     static let unique = Color(hex: 0xc97a3c)
 }
 
-/// tooltip 专用颜色（桌面 poe-tooltip.css）。
+/// 游戏内配色：工艺词缀淡紫、闪电伤害金黄（物品卡与做装页用）。
 enum PoeColor {
-    static let normal = Color(hex: 0xc8c8c8)
-    static let magic = Color(hex: 0x8888ff)
-    static let rare = Color(hex: 0xffff77)
-    static let unique = Color(hex: 0xaf6025)
-    static let gem = Color(hex: 0x1ba29b)
-    static let currency = Color(hex: 0xaa9e82)
-    static let value = Color.white
-    static let defaultText = Color(hex: 0x7f7f7f)
-    static let gemDesc = Color(hex: 0xbaad85)
     static let crafted = Color(hex: 0xb4b4ff)
-    static let corrupted = Color(hex: 0xd20000)
-    static let fire = Color(hex: 0x960000)
-    static let cold = Color(hex: 0x366492)
     static let lightning = Color(hex: 0xffd700)
-    static let chaos = Color(hex: 0xd02090)
-    static let flavour = Color(hex: 0xaf6025)
-}
-
-/// 嵌入字体：启动时注册 fonts 目录下全部字体文件。Fontin 只用在 tooltip 卡。
-enum AppFonts {
-    static func register() {
-        guard let dir = Bundle.main.url(forResource: "fonts", withExtension: nil),
-              let files = try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil) else { return }
-        for url in files {
-            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-        }
-    }
-
-    static func smallCaps(_ size: CGFloat) -> Font { .custom("Fontin-SmallCaps", size: size) }
 }
 
 // MARK: - 基础件

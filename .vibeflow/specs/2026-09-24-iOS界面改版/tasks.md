@@ -30,10 +30,10 @@
 - next: 无
 
 ## T5 做装界面：档位平铺、使用弹层、还能出的词缀、重试、步骤几率、物品卡 B 样式
-- status: todo
+- status: done
 - depends: T4
-- evidence:
-- next: 等 T4
+- evidence: evidence/T5-ios-test.log（129 测试全过）；截图 evidence/T5-craft-empty.png（普通物品的还能出的词缀）、T5-craft-progress.png（分组物品卡 + 几率面板）、T5-craft-tray.png（高阶/完美角标，基础组收成一行）、T5-craft-tray-normal.png（繁中）、T5-craft-steps.png（重试 2 次、几率、单次、本步已花、中位消耗）、T5-craft-sheet-exalt.png（只剩均匀喜悦，隐藏说明）、T5-craft-stack.png（左旋提升 + 大幅提升叠用，右旋置灰写原因）、T5-craft-sheet-chaos/perfect/bone.png、T5-craft-reveal.png、T5-craft-socket.png、T5-craft-batch.png、T5-craft-en.png
+- next: 无；已删除悉妮蔻拉的发丝预知（D11）与不再使用的 ui 素材、Fontin 字体
 
 ## T6 截图核验与真机安装
 - status: todo

@@ -1,4 +1,4 @@
-// 做装页弹层：通货设置（档位、预兆、精髓与镶嵌物、悉妮蔻拉的发丝）、选择底材、批量模拟。
+// 做装页弹层：使用通货（只列用得上的预兆、精髓与镶嵌物）、选择底材、批量模拟。
 // author: wangjie
 import SwiftUI
 
@@ -17,103 +17,287 @@ private struct SheetRow<Control: View>: View {
     }
 }
 
-// MARK: - 通货设置
+// MARK: - 使用弹层
 
-struct CraftConfigSheet: View {
+/// 使用弹层里此刻用得上的预兆（D7）：定向二选一、可单独开关的、混沌石删除方式、遗骨领主；用不上的记在 hidden。
+struct OmenMenu {
+    /// 定向预兆英文名（前缀、后缀）；nil 表示不显示
+    var sides: (prefix: String, suffix: String)?
+    var toggles: [OmenToggle] = []
+    /// 混沌石删除方式（0 随机、1 前缀、2 后缀、3 削切），只有随机时为空
+    var removals: [Int] = []
+    var lords = false
+    var hidden: [String] = []
+
+    var isEmpty: Bool { sides == nil && toggles.isEmpty && removals.isEmpty && !lords }
+}
+
+/// 可单独开关的预兆及它对应的设置项。
+enum OmenToggle: Hashable {
+    case greaterExalt, homoExalt, homoCrown, greaterAnnul, light, echoes
+
+    var name: String {
+        switch self {
+        case .greaterExalt: CraftCatalog.omenGreaterExalt
+        case .homoExalt: CraftCatalog.omenHomoExalt
+        case .homoCrown: CraftCatalog.omenHomoCrown
+        case .greaterAnnul: CraftCatalog.omenGreaterAnnul
+        case .light: CraftCatalog.omenLight
+        case .echoes: CraftCatalog.omenEchoes
+        }
+    }
+
+    var keyPath: WritableKeyPath<CraftConfig, Bool> {
+        switch self {
+        case .greaterExalt, .greaterAnnul: \.double
+        case .homoExalt, .homoCrown: \.homogenising
+        case .light: \.light
+        case .echoes: \.echoes
+        }
+    }
+}
+
+extension CraftModel {
+    /// 这一格此刻用得上的预兆。定向类只在两侧都能动时列出；大幅类要有 2 个空位或 2 条可删词缀；
+    /// 同化类要有带标签的词缀且同标签池非空；光明之兆要有亵渎词缀；领主系只对武器与饰品。
+    func omenMenu(_ t: CraftTile) -> OmenMenu {
+        guard let engine else { return OmenMenu() }
+        let it = item
+        var m = OmenMenu()
+        let floor = t.kind == .regal ? CraftCatalog.regals[t.grade].floor : t.kind == .exalt ? CraftCatalog.exalts[t.grade].floor : 0
+        /// 某侧加一条（可同化）是否有得出
+        let canAdd = { (x: CraftItem, s: AffixSide, homo: Bool) in engine.isOpen(x, s) && !engine.candidates(x, s, floor: floor, homogenising: homo).isEmpty }
+        let bothRemovable = !engine.removable(it, side: .prefix).isEmpty && !engine.removable(it, side: .suffix).isEmpty
+        func side(_ names: (String, String), _ useful: Bool) {
+            if useful { m.sides = names } else { m.hidden += [names.0, names.1] }
+        }
+        func toggle(_ o: OmenToggle, _ useful: Bool) {
+            if useful { m.toggles.append(o) } else { m.hidden.append(o.name) }
+        }
+        switch t.kind {
+        case .exalt:
+            side((CraftCatalog.omenExalt(.prefix), CraftCatalog.omenExalt(.suffix)), AffixSide.allCases.allSatisfy { canAdd(it, $0, false) })
+            toggle(.greaterExalt, AffixSide.allCases.reduce(0) { $0 + engine.cap(it, $1) - engine.used(it, $1) } >= 2)
+            toggle(.homoExalt, !engine.itemTags(it).isEmpty && AffixSide.allCases.contains { canAdd(it, $0, true) })
+        case .regal:
+            var rare = it
+            rare.rarity = .rare
+            side((CraftCatalog.omenCrown(.prefix), CraftCatalog.omenCrown(.suffix)), AffixSide.allCases.allSatisfy { canAdd(rare, $0, false) })
+            toggle(.homoCrown, !engine.itemTags(it).isEmpty && AffixSide.allCases.contains { canAdd(rare, $0, true) })
+        case .alchemy:
+            m.sides = (CraftCatalog.omenAlchemy(.prefix), CraftCatalog.omenAlchemy(.suffix))
+        case .chaos:
+            let all = engine.removable(it)
+            m.removals = [0] + (bothRemovable ? [1, 2] : []) + (all.count >= 2 ? [3] : [])
+            if !bothRemovable { m.hidden += [CraftCatalog.omenErase(.prefix), CraftCatalog.omenErase(.suffix)] }
+            if all.count < 2 { m.hidden.append(CraftCatalog.omenWhittle) }
+            if m.removals == [0] { m.removals = [] }
+        case .annul:
+            side((CraftCatalog.omenAnnul(.prefix), CraftCatalog.omenAnnul(.suffix)), bothRemovable)
+            toggle(.greaterAnnul, engine.removable(it).count >= 2)
+            toggle(.light, !engine.removable(it, desecratedOnly: true).isEmpty)
+        case .perfect:
+            side((CraftCatalog.omenCrystal(.prefix), CraftCatalog.omenCrystal(.suffix)), bothRemovable)
+        case .bone:
+            var rareOpen = AffixSide.allCases.allSatisfy { engine.isOpen(it, $0) }
+            if it.rarity != .rare { rareOpen = false }
+            side((CraftCatalog.omenNecro(.prefix), CraftCatalog.omenNecro(.suffix)), rareOpen)
+            m.lords = CraftCatalog.lordAllowed(it.classCode)
+            toggle(.echoes, true)
+        default:
+            break
+        }
+        return m
+    }
+}
+
+struct CraftUseSheet: View {
     @Environment(AppStore.self) private var store
     let model: CraftModel
-    let kind: CraftKind
+    let tile: CraftTile
     @State private var cfg = CraftConfig()
+
+    private var kind: CraftKind { tile.kind }
+    private var menu: OmenMenu { model.omenMenu(tile) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                BundleImage(path: model.icons[kind.iconName(model.item.classCode)], size: 32)
-                Text(kind.title(store)).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
+                BundleImage(path: model.icons[kind.iconName(model.item.classCode, grade: tile.grade)], size: 36)
+                Text(kind.title(store, grade: tile.grade)).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
                 Spacer()
+                if let floor = floorValue, floor > 0 {
+                    Text(store.t("ios.craft.minModLevel", ["n": "\(floor)"])).font(.system(size: 12)).foregroundStyle(Palette.goldBright)
+                        .padding(.horizontal, 8).frame(height: 22).background(Palette.surface2, in: Capsule())
+                }
             }
-            options
-            toggle(CraftCatalog.hinekora, $cfg.preview)
-            Text(store.t("ios.craft.lockHint")).font(.system(size: 11)).foregroundStyle(Palette.muted).padding(.top, -10)
+            if kind == .bone {
+                section(store.t("ios.craft.boneGrade")) {
+                    PotSegment(options: CraftCatalog.boneGrades(model.item.classCode).map { ($0, boneLabel($0)) }, selection: $cfg.boneGrade)
+                }
+            }
+            if let sides = menu.sides, kind != .perfect || !(cfg.effect.map(CraftEngine.isAlloy) ?? false) {
+                section(store.t("ios.craft.sidePick")) {
+                    optionGrid([(AffixSide?.none, store.t("ios.craft.noOmen")), (.prefix, CraftText.currency(sides.prefix, store)),
+                                (.suffix, CraftText.currency(sides.suffix, store))], \.side)
+                }
+            }
+            if !menu.removals.isEmpty {
+                section(store.t("ios.craft.removal")) {
+                    let names = [store.t("ios.craft.removalRandom"), CraftText.currency(CraftCatalog.omenErase(.prefix), store),
+                                 CraftText.currency(CraftCatalog.omenErase(.suffix), store), CraftText.currency(CraftCatalog.omenWhittle, store)]
+                    optionGrid(menu.removals.map { ($0, names[$0]) }, \.removal)
+                }
+            }
+            if menu.lords {
+                section(store.t("ios.craft.lord")) {
+                    optionGrid([(String?.none, store.t("ios.craft.noOmen"))] + CraftCatalog.lords.map { (Optional($0.lord), lordLabel($0)) }, \.lord)
+                }
+            }
+            if !menu.toggles.isEmpty {
+                section(store.t(menu.sides == nil && menu.removals.isEmpty ? "ios.craft.omens" : "ios.craft.omensAlso")) {
+                    VStack(spacing: 0) {
+                        ForEach(Array(menu.toggles.enumerated()), id: \.element) { i, o in
+                            if i > 0 { Hairline() }
+                            toggleRow(o)
+                        }
+                    }
+                    .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+                }
+            }
+            if !menu.hidden.isEmpty {
+                Text(store.t("ios.craft.hiddenOmens", ["list": menu.hidden.map { CraftText.currency($0, store) }.joined(separator: "、")]))
+                    .font(.system(size: 11)).foregroundStyle(Palette.faint)
+            }
+            if kind.needsPick && kind != .bone { effectList }
             Hairline()
             costLine
             if let b = block { Text(CraftText.block(b, store)).font(.system(size: 12)).foregroundStyle(Palette.dangerText) }
-            PrimaryButton(title: store.t(cfg.preview ? "ios.craft.preview" : "ios.craft.use")) { use() }
+            PrimaryButton(title: store.t("ios.craft.use")) { use() }
                 .opacity(block == nil ? 1 : 0.4)
                 .disabled(block != nil)
         }
-        .onAppear { cfg = model.config(kind) }
+        .onAppear { cfg = start() }
     }
 
-    private var block: CraftBlock? {
-        guard let a = cfg.action(kind) else { return .notForBase }
+    /// 从上次的设置起步：档位按格子，用不上的预兆清掉；列表类默认选第一个能用的
+    private func start() -> CraftConfig {
+        var c = model.config(kind)
+        c.grade = tile.grade
+        let m = menu
+        if m.sides == nil { c.side = nil }
+        if !m.removals.contains(c.removal) { c.removal = 0 }
+        if !m.lords { c.lord = nil }
+        for o in [OmenToggle.greaterExalt, .homoExalt, .homoCrown, .greaterAnnul, .light, .echoes] where !m.toggles.contains(o) {
+            if !m.toggles.contains(where: { $0.keyPath == o.keyPath }) { c[keyPath: o.keyPath] = false }
+        }
+        if kind == .bone, !CraftCatalog.boneGrades(model.item.classCode).contains(c.boneGrade) {
+            c.boneGrade = CraftCatalog.boneGrades(model.item.classCode)[0]
+        }
+        if kind.needsPick, kind != .bone, c.effect.map({ e in !model.options(kind).contains(e) }) ?? true {
+            c.effect = model.options(kind).first { e in
+                var x = c
+                x.effect = e
+                return x.action(kind).flatMap { model.engine?.check($0, model.item) } == nil
+            }
+        }
+        return c
+    }
+
+    private var floorValue: Int? {
+        switch kind {
+        case .transmute: CraftCatalog.transmutes[tile.grade].floor
+        case .augment: CraftCatalog.augments[tile.grade].floor
+        case .regal: CraftCatalog.regals[tile.grade].floor
+        case .exalt: CraftCatalog.exalts[tile.grade].floor
+        case .chaos: CraftCatalog.chaos[tile.grade].floor
+        case .bone: CraftCatalog.boneFloor(cfg.boneGrade)
+        default: nil
+        }
+    }
+
+    private func check(_ c: CraftConfig) -> CraftBlock? {
+        guard let a = c.action(kind) else { return .notForBase }
         return model.engine?.check(a, model.item)
     }
+
+    private var block: CraftBlock? { check(cfg) }
 
     private func use() {
         guard let a = cfg.action(kind), let engine = model.engine else { return }
         model.configs[kind] = cfg
         let title = CraftText.stepTitle(a, model.item, engine, store)
         store.dismissSheet()
-        withAnimation(.easeOut(duration: 0.2)) { model.run(a, title: title, preview: cfg.preview) { CraftText.block($0, store) } }
+        withAnimation(.easeOut(duration: 0.2)) { model.run(a, title: title) { CraftText.block($0, store) } }
     }
 
     private var costLine: some View {
         let items = cfg.action(kind).flatMap { a in model.engine?.costItems(a, model.item) } ?? []
-        let price = model.price(items + (cfg.preview ? [CraftCostItem(currency: CraftCatalog.hinekora, count: 1)] : []))
         return HStack(alignment: .firstTextBaseline) {
             Text(store.t("ios.craft.cost")).font(.system(size: 12)).foregroundStyle(Palette.muted)
-            Text(items.map { "\(CraftText.currency($0.currency, store)) ×\($0.count)" }.joined(separator: "、"))
+            Text(items.map { "\(CraftText.currency($0.currency, store)) ×\($0.count)" }.joined(separator: " + "))
                 .font(.system(size: 13)).foregroundStyle(Palette.fg2)
             Spacer(minLength: 8)
-            Text(price.map { "≈ \(formatPrice($0, model.divinePrice))" } ?? store.t("ios.craft.noPrice"))
+            Text(model.price(items).map { "≈ \(formatPrice($0, model.divinePrice))" } ?? store.t("ios.craft.noPrice"))
                 .font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.gold)
         }
     }
 
-    @ViewBuilder
-    private var options: some View {
-        switch kind {
-        case .regal:
-            sideRow()
-            toggle(CraftCatalog.omenHomoCrown, $cfg.homogenising)
-        case .alchemy:
-            sideRow()
-        case .exalt:
-            gradeRow()
-            sideRow()
-            toggle(CraftCatalog.omenGreaterExalt, $cfg.double)
-            toggle(CraftCatalog.omenHomoExalt, $cfg.homogenising)
-        case .chaos:
-            gradeRow()
-            SheetRow(title: store.t("ios.craft.removal")) {
-                PotSegment(options: [(0, store.t("ios.craft.removalRandom")), (1, store.t("ios.craft.prefix")),
-                                     (2, store.t("ios.craft.suffix")), (3, store.t("ios.craft.removalWhittle"))],
-                           selection: $cfg.removal)
+    private func section<V: View>(_ title: String, @ViewBuilder _ content: () -> V) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 12)).foregroundStyle(Palette.faint).padding(.leading, 4)
+            content()
+        }
+    }
+
+    /// 互斥选项：选中金框；选了会让当前组合不能用的置灰并写原因
+    private func optionGrid<V: Hashable>(_ options: [(value: V, title: String)], _ key: WritableKeyPath<CraftConfig, V>) -> some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: min(3, options.count)), spacing: 6) {
+            ForEach(options, id: \.value) { o in
+                let on = cfg[keyPath: key] == o.value
+                let trial = { () -> CraftConfig in var c = cfg; c[keyPath: key] = o.value; return c }()
+                let why = on ? nil : check(trial)
+                Button { cfg[keyPath: key] = o.value } label: {
+                    VStack(spacing: 2) {
+                        Text(o.title).font(.system(size: 12.5)).foregroundStyle(on ? Palette.goldBright : Palette.fg2)
+                            .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                        if let why { Text(CraftText.block(why, store)).font(.system(size: 9)).foregroundStyle(Palette.faint).lineLimit(1).minimumScaleFactor(0.7) }
+                    }
+                    .padding(.horizontal, 4)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(on ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(on ? Palette.gold : Palette.border, lineWidth: on ? 1 : 0.5))
+                    .opacity(why == nil ? 1 : 0.45)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(why != nil)
             }
-        case .annul:
-            sideRow()
-            toggle(CraftCatalog.omenGreaterAnnul, $cfg.double)
-            toggle(CraftCatalog.omenLight, $cfg.light)
-        case .essence, .perfect, .socket:
-            // 结晶之兆只对完美、腐化精髓有效，合金不受影响
-            if kind == .perfect && !(cfg.effect.map(CraftEngine.isAlloy) ?? false) { sideRow() }
-            effectList
-        case .bone:
-            SheetRow(title: store.t("ios.craft.boneGrade")) {
-                PotSegment(options: CraftCatalog.boneGrades(model.item.classCode).map { ($0, boneLabel($0)) }, selection: $cfg.boneGrade)
-            }
-            sideRow()
-            if CraftCatalog.lordAllowed(model.item.classCode) {
-                SheetRow(title: store.t("ios.craft.lord")) {
-                    PotSegment(options: [(String?.none, store.t("ios.craft.none"))]
-                        + CraftCatalog.lords.map { (Optional($0.lord), lordLabel($0)) }, selection: $cfg.lord)
+        }
+    }
+
+    /// 预兆开关行：图标 + 官方译名 + 说明；打开后当前组合不能用时置灰并写原因
+    private func toggleRow(_ o: OmenToggle) -> some View {
+        let on = cfg[keyPath: o.keyPath]
+        let trial = { () -> CraftConfig in var c = cfg; c[keyPath: o.keyPath] = true; return c }()
+        let why = on ? nil : check(trial)
+        return HStack(spacing: 10) {
+            BundleImage(path: model.icons[o.name], size: 30)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(CraftText.currency(o.name, store)).font(.system(size: 14)).foregroundStyle(Palette.fg)
+                if let why {
+                    Text(CraftText.block(why, store)).font(.system(size: 11)).foregroundStyle(Palette.faint)
+                } else if let desc = CraftText.omenEffect(o.name, store) {
+                    Text(desc).font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(2)
                 }
             }
-            toggle(CraftCatalog.omenEchoes, $cfg.echoes)
-        default:
-            EmptyView()
+            Spacer(minLength: 8)
+            PotToggle(isOn: Binding(get: { cfg[keyPath: o.keyPath] }, set: { cfg[keyPath: o.keyPath] = $0 }), label: CraftText.currency(o.name, store))
+                .disabled(why != nil)
+                .opacity(why == nil ? 1 : 0.4)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
     }
 
     /// 领主选项：中文用预兆官方译名；英文预兆名太长放不下，用领主名
@@ -129,33 +313,12 @@ struct CraftConfigSheet: View {
         }
     }
 
-    private func gradeRow() -> some View {
-        SheetRow(title: store.t("ios.craft.grade")) {
-            PotSegment(options: [(0, store.t("ios.craft.gradeNormal")), (1, store.t("ios.craft.gradeGreater")),
-                                 (2, store.t("ios.craft.gradePerfect"))], selection: $cfg.grade)
-        }
-    }
-
-    /// 定向预兆：无 / 前缀 / 后缀
-    private func sideRow() -> some View {
-        SheetRow(title: store.t("ios.craft.sideOmen")) {
-            PotSegment(options: [(AffixSide?.none, store.t("ios.craft.none")), (.prefix, store.t("ios.craft.prefix")),
-                                 (.suffix, store.t("ios.craft.suffix"))], selection: $cfg.side)
-        }
-    }
-
-    /// 预兆开关，标题用官方译名
-    private func toggle(_ en: String, _ isOn: Binding<Bool>) -> some View {
-        let name = CraftText.currency(en, store)
-        return SheetRow(title: name) { PotToggle(isOn: isOn, label: name) }
-    }
-
     /// 精髓 / 镶嵌物列表：可用的在前，不可用的置灰
     private var effectList: some View {
         let usable = { (e: SimEffect) -> Bool in
             var c = cfg
             c.effect = e
-            return c.action(kind).flatMap { model.engine?.check($0, model.item) } == nil
+            return check(c) == nil
         }
         let list = model.options(kind).sorted { usable($0) && !usable($1) }
         return VStack(spacing: 6) {
@@ -170,8 +333,8 @@ struct CraftConfigSheet: View {
                         Spacer(minLength: 0)
                     }
                     .padding(6)
-                    .background(cfg.effect == e ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(cfg.effect == e ? Palette.goldDim : Palette.border, lineWidth: 0.5))
+                    .background(cfg.effect == e ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(cfg.effect == e ? Palette.goldDim : Palette.border, lineWidth: 0.5))
                     .opacity(usable(e) ? 1 : 0.4)
                     .contentShape(Rectangle())
                 }

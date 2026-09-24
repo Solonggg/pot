@@ -15,7 +15,6 @@ enum CraftCatalog {
     static let annul = "Orb of Annulment"
     static let fracture = "Fracturing Orb"
     static let artificer = "Artificer's Orb"
-    static let hinekora = "Hinekora's Lock"
 
     static func omenExalt(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Exaltation" : "Omen of Dextral Exaltation" }
     static func omenErase(_ s: AffixSide) -> String { s == .prefix ? "Omen of Sinistral Erasure" : "Omen of Dextral Erasure" }

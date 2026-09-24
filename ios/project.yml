@@ -26,12 +26,6 @@ targets:
       - path: ../shared/assets/skill-icons
         type: folder
         buildPhase: resources
-      - path: ../shared/assets/ui
-        type: folder
-        buildPhase: resources
-      - path: ../desktop/src/renderer/src/assets/fonts
-        type: folder
-        buildPhase: resources
     # 解除 iPhone 上 60 帧的默认上限，ProMotion 屏动画可到 120 帧
     info:
       path: Sources/Info.plist

@@ -1,46 +1,53 @@
-// 模拟做装：基底行 → 物品卡（前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）→ 预知结果 → 通货托盘
-// （不可用置灰，点了顶部说明原因）→ 步骤记录。有选项的通货点开设置弹层，批量模拟另开弹层。
-// DEBUG 下启动参数 -pot.craftBase "code|category" 直选基底、-pot.craftState 直达各状态（截图用，sheet-<通货> 直开该通货的设置弹层）。
+// 模拟做装：导航栏（撤销、重试、重新开始、批量）→ 基底行 → 物品卡（前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）
+// → 还能出的词缀（可折叠）→ 通货托盘（每个档位一格，不可用置灰，整组都不能用时收成一行）→ 步骤记录（几率、单次花费、消耗中位数）。
+// 有可用预兆或要选具体通货（精髓、遗骨、镶嵌物）的点开使用弹层，其余点了直接用。
+// DEBUG 下启动参数 -pot.craftBase "code|category" 直选基底、-pot.craftState 直达各状态（截图用，sheet-<通货> 直开该通货的使用弹层）、
+// -pot.craftScroll tray|steps 滚到托盘或步骤记录。
 // author: wangjie
 import SwiftUI
 
-/// 托盘里的一种通货（带选项的点开设置弹层）。
+/// 托盘里的一种通货；蜕变、增幅、富豪、崇高、混沌分普通、高阶、完美三档，各占一格。
 enum CraftKind: String, CaseIterable, Identifiable {
     case transmute, augment, regal, alchemy, exalt, chaos, annul, fracture, essence, perfect, bone, artificer, socket
     var id: String { rawValue }
 
-    /// 取图标用的英文名
-    func iconName(_ classCode: String) -> String {
+    /// 各档英文名；不分档的只有一项
+    var grades: [String] {
         switch self {
-        case .transmute: CraftCatalog.transmutes[0].name
-        case .augment: CraftCatalog.augments[0].name
-        case .regal: CraftCatalog.regals[0].name
-        case .alchemy: CraftCatalog.alchemy
-        case .exalt: CraftCatalog.exalts[0].name
-        case .chaos: CraftCatalog.chaos[0].name
-        case .annul: CraftCatalog.annul
-        case .fracture: CraftCatalog.fracture
-        case .essence: "Greater Essence of Battle"
-        case .perfect: "Perfect Essence of Battle"
-        case .bone: CraftCatalog.boneName(.preserved, classCode)
-        case .artificer: CraftCatalog.artificer
-        case .socket: "Iron Rune"
+        case .transmute: CraftCatalog.transmutes.map(\.name)
+        case .augment: CraftCatalog.augments.map(\.name)
+        case .regal: CraftCatalog.regals.map(\.name)
+        case .exalt: CraftCatalog.exalts.map(\.name)
+        case .chaos: CraftCatalog.chaos.map(\.name)
+        case .alchemy: [CraftCatalog.alchemy]
+        case .annul: [CraftCatalog.annul]
+        case .fracture: [CraftCatalog.fracture]
+        case .artificer: [CraftCatalog.artificer]
+        case .essence: ["Greater Essence of Battle"]
+        case .perfect: ["Perfect Essence of Battle"]
+        case .bone: [""]
+        case .socket: ["Iron Rune"]
         }
     }
 
+    /// 取图标用的英文名
+    func iconName(_ classCode: String, grade: Int = 0) -> String {
+        self == .bone ? CraftCatalog.boneName(.preserved, classCode) : grades[grade]
+    }
+
     /// 托盘名：单一通货用官方译名，成组的用文案
-    @MainActor func title(_ store: AppStore) -> String {
+    @MainActor func title(_ store: AppStore, grade: Int = 0) -> String {
         switch self {
         case .essence: store.t("ios.craft.kindEssence")
         case .perfect: store.t("ios.craft.kindPerfect")
         case .bone: store.t("ios.craft.kindBone")
         case .socket: store.t("ios.craft.kindSocket")
-        default: CraftText.currency(iconName(""), store)
+        default: CraftText.currency(grades[grade], store)
         }
     }
 
-    /// 不需要选项、点了直接用
-    var direct: Bool { self == .transmute || self == .augment || self == .fracture || self == .artificer }
+    /// 要先选具体通货的（精髓、遗骨、镶嵌物）
+    var needsPick: Bool { self == .essence || self == .perfect || self == .bone || self == .socket }
 
     static let sections: [(key: String, kinds: [CraftKind])] = [
         ("ios.craft.groupBasic", [.transmute, .augment, .regal, .alchemy]),
@@ -48,6 +55,13 @@ enum CraftKind: String, CaseIterable, Identifiable {
         ("ios.craft.groupDeterministic", [.essence, .perfect, .bone]),
         ("ios.craft.groupSocket", [.artificer, .socket]),
     ]
+}
+
+/// 托盘一格：通货种类 + 档位。
+struct CraftTile: Hashable, Identifiable {
+    let kind: CraftKind
+    let grade: Int
+    var id: String { "\(kind.rawValue)|\(grade)" }
 }
 
 /// 通货设置：档位、预兆与选中的精髓 / 镶嵌物；按通货拼成 CraftAction。
@@ -63,8 +77,6 @@ struct CraftConfig: Equatable {
     var lord: String?
     var echoes = false
     var effect: SimEffect?
-    /// 悉妮蔻拉的发丝：先看结果再决定
-    var preview = false
 
     func action(_ kind: CraftKind) -> CraftAction? {
         switch kind {
@@ -85,19 +97,17 @@ struct CraftConfig: Equatable {
     }
 }
 
-/// 一步记录：用了什么、发生了什么、花了什么。
+/// 一步记录：用了什么、发生了什么、单次消耗、重试次数与这一步结果的几率。
 struct CraftStep: Identifiable {
     let id = UUID()
     let title: String
     let events: [CraftEvent]
-    let cost: [CraftCostItem]
-}
-
-/// 预知中的结果：接受才生效。
-struct CraftPending {
-    let action: CraftAction
-    let title: String
-    let outcome: CraftOutcome
+    /// 可重试的操作（揭示类为 nil）
+    let action: CraftAction?
+    /// 单次消耗
+    let unit: [CraftCostItem]
+    var retries = 0
+    let chance: Double?
 }
 
 @MainActor
@@ -113,7 +123,6 @@ final class CraftModel {
     /// 顶部提示：不能用的原因
     var blocked: String?
     var configs: [CraftKind: CraftConfig] = [:]
-    private(set) var pending: CraftPending?
     private(set) var icons: [String: String] = [:]
     /// 本机物价（崇高石计），没有缓存时为空
     private(set) var prices: [String: Double] = [:]
@@ -139,7 +148,6 @@ final class CraftModel {
             steps = []
             lastEvents = []
             blocked = nil
-            pending = nil
             if icons.isEmpty { icons = (try? api.itemIcons()) ?? [:] }
             loadPrices()
             then()
@@ -156,22 +164,32 @@ final class CraftModel {
 
     func config(_ k: CraftKind) -> CraftConfig { configs[k] ?? CraftConfig() }
 
-    /// 托盘里这种通货此刻不能用的原因；带列表的（精髓、镶嵌物）任一选项能用即算能用。
-    func firstBlock(_ k: CraftKind) -> CraftBlock? {
+    /// 托盘这一格此刻不能用的原因（不带预兆）；带列表的（精髓、镶嵌物）任一选项能用即算能用。
+    func firstBlock(_ t: CraftTile) -> CraftBlock? {
         guard let engine else { return .notForBase }
-        switch k {
+        var cfg = CraftConfig()
+        cfg.grade = t.grade
+        switch t.kind {
         case .essence, .perfect, .socket:
-            var cfg = config(k)
             var first: CraftBlock?
-            for e in options(k) {
+            for e in options(t.kind) {
                 cfg.effect = e
-                guard let a = cfg.action(k) else { continue }
+                guard let a = cfg.action(t.kind) else { continue }
                 guard let b = engine.check(a, item) else { return nil }
                 first = first ?? b
             }
             return first ?? .notForBase
+        case .bone:
+            // 任一可用档位能用即可
+            var first: CraftBlock?
+            for g in CraftCatalog.boneGrades(item.classCode) {
+                cfg.boneGrade = g
+                guard let b = engine.check(cfg.action(.bone)!, item) else { return nil }
+                first = first ?? b
+            }
+            return first
         default:
-            guard let a = config(k).action(k) else { return .notForBase }
+            guard let a = cfg.action(t.kind) else { return .notForBase }
             return engine.check(a, item)
         }
     }
@@ -198,48 +216,56 @@ final class CraftModel {
         return sum
     }
 
-    var totalCost: Double? { price(steps.flatMap(\.cost)) }
+    /// 一步的总花费：单次 × (1 + 重试次数)
+    func spent(_ s: CraftStep) -> Double? { price(s.unit).map { $0 * Double(s.retries + 1) } }
 
-    /// 执行：预知时先放进 pending，接受后才生效。
-    func run(_ action: CraftAction, title: String, preview: Bool = false, reason: (CraftBlock) -> String) {
+    var totalCost: Double? {
+        var sum = 0.0
+        for s in steps {
+            guard let p = spent(s) else { return nil }
+            sum += p
+        }
+        return sum
+    }
+
+    /// 最后一步能否重试
+    var canRetry: Bool { steps.last?.action != nil && !history.isEmpty }
+
+    func run(_ action: CraftAction, title: String, reason: (CraftBlock) -> String) {
         guard let engine else { return }
         if let b = engine.check(action, item) { blocked = reason(b); return }
         blocked = nil
+        let before = item
         let out = engine.apply(action, item, &rng)
-        if preview {
-            pending = CraftPending(action: action, title: title, outcome: out)
-            return
-        }
-        commit(out, title: title, cost: engine.costItems(action, item))
-    }
-
-    private func commit(_ out: CraftOutcome, title: String, cost: [CraftCostItem]) {
-        history.append(item)
+        history.append(before)
         item = out.item
         lastEvents = out.events
-        steps.append(CraftStep(title: title, events: out.events, cost: cost))
-        pending = nil
+        let retryable: Bool = switch action {
+        case .revealRoll, .revealPick: false
+        default: true
+        }
+        steps.append(CraftStep(title: title, events: out.events, action: retryable ? action : nil, unit: engine.costItems(action, before),
+                               chance: engine.outcomeChance(action, before: before, events: out.events)))
     }
 
-    func acceptPending(title: String) {
-        guard let p = pending, let engine else { return }
-        commit(p.outcome, title: title, cost: engine.costItems(p.action, item) + [CraftCostItem(currency: CraftCatalog.hinekora, count: 1)])
-    }
-
-    /// 放弃预知结果：花一根发丝，物品不变
-    func discardPending(title: String) {
-        guard pending != nil else { return }
-        steps.append(CraftStep(title: title, events: [], cost: [CraftCostItem(currency: CraftCatalog.hinekora, count: 1)]))
-        pending = nil
+    /// 重试：回到上一步之前，用同样的通货与预兆再用一次；次数与花费记在这一步上。
+    func retry(reason: (CraftBlock) -> String) {
+        guard let engine, let last = steps.last, let action = last.action, let before = history.last else { return }
+        if let b = engine.check(action, before) { blocked = reason(b); return }
+        blocked = nil
+        let out = engine.apply(action, before, &rng)
+        item = out.item
+        lastEvents = out.events
+        steps[steps.count - 1] = CraftStep(title: last.title, events: out.events, action: action, unit: last.unit, retries: last.retries + 1,
+                                           chance: engine.outcomeChance(action, before: before, events: out.events))
     }
 
     func undo() {
         guard let last = history.popLast() else { return }
         item = last
-        while let s = steps.popLast(), s.events.isEmpty {}
+        steps.removeLast()
         lastEvents = []
         blocked = nil
-        pending = nil
     }
 }
 
@@ -266,6 +292,20 @@ enum CraftText {
     static func currency(_ en: String, _ store: AppStore) -> String {
         let alias = (try? store.gameData?.currencyAlias())?[en]
         return (store.lang == .tw ? alias?.tw : store.lang == .cn ? alias?.cn : nil) ?? en
+    }
+
+    /// 几率百分比：1% 以下两位小数，其余一位
+    static func percent(_ p: Double) -> String {
+        let v = p * 100
+        return (v < 1 ? toFixed(v, 2) : toFixed(v, 1)) + "%"
+    }
+
+    /// 预兆效果说明：通货说明里的效果行，按当前语言，缺译回退英文
+    static func omenEffect(_ en: String, _ store: AppStore) -> String? {
+        guard let d = (try? store.gameData?.currencyDetails())?[en] else { return nil }
+        let tip = (store.lang == .cn ? d.cn : store.lang == .tw ? d.tw : nil) ?? d.en
+        let text = tip.lines.filter { $0.k == "mod" }.map { ($0.s ?? []).map(\.t).joined() }.joined(separator: " ")
+        return text.isEmpty ? nil : text
     }
 
     static func rarity(_ r: Rarity, _ store: AppStore) -> String {
@@ -330,33 +370,31 @@ struct CraftScreen: View {
     @Environment(AppStore.self) private var store
     @State private var model = CraftModel()
     @State private var classes: [String: CraftClass] = [:]
+    /// 整组不能用时仍被点开的组
+    @State private var openGroups: Set<String> = []
+    /// 截图用：滚到指定区块（tray / steps）
+    @State private var scrollTarget: String?
 
     var body: some View {
         VStack(spacing: 0) {
-            NavBar(title: store.t("view.craftsim.title")) {
-                HStack(spacing: 0) {
-                    NavIconButton(systemName: "arrow.uturn.backward", label: store.t("ios.craft.undo")) {
-                        withAnimation(.easeOut(duration: 0.2)) { model.undo() }
-                    }
-                    .opacity(model.history.isEmpty ? 0.35 : 1)
-                    .disabled(model.history.isEmpty)
-                    NavIconButton(systemName: "arrow.counterclockwise", label: store.t("ios.craft.reset")) { model.load(store.gameData) }
-                }
-            }
+            topBar
             baseBar
             if let b = model.blocked { Banner(systemName: "exclamationmark.circle", text: b) }
-            ScrollView {
-                VStack(spacing: 16) {
-                    if model.engine != nil {
-                        CraftItemCard(model: model, className: className(model.item.classCode))
-                        removedList
-                        if let p = model.pending { previewCard(p) }
-                        tray
-                        stepLog
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(spacing: 16) {
+                        if model.engine != nil {
+                            CraftItemCard(model: model, className: className(model.item.classCode))
+                            removedList
+                            CraftChancePanel(model: model)
+                            tray.id("tray")
+                            stepLog.id("steps")
+                        }
                     }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .onChange(of: scrollTarget) { _, t in if let t { proxy.scrollTo(t, anchor: .top) } }
             }
         }
         .background(Palette.bg)
@@ -383,6 +421,42 @@ struct CraftScreen: View {
 
     private func className(_ code: String) -> String {
         classes[code].map { CraftLogic.classLabel($0, store.lang) } ?? code
+    }
+
+    private var reason: (CraftBlock) -> String { { CraftText.block($0, store) } }
+
+    // MARK: 导航栏
+
+    /// 左撤销、重试，中标题，右重新开始、批量模拟。
+    private var topBar: some View {
+        ZStack {
+            Text(store.t("view.craftsim.title")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
+            HStack(spacing: 0) {
+                barButton("arrow.uturn.backward", "ios.craft.undo", enabled: !model.history.isEmpty) { model.undo() }
+                barButton("arrow.clockwise", "ios.craft.retry", enabled: model.canRetry) { model.retry(reason: reason) }
+                Spacer()
+                barButton("arrow.counterclockwise", "ios.craft.reset", enabled: true) { model.load(store.gameData) }
+                barButton("square.stack.3d.up", "ios.craft.batch", enabled: model.engine != nil) { store.present { CraftBatchSheet(model: model) } }
+            }
+            .padding(.horizontal, 4)
+        }
+        .frame(height: 44)
+        .background(Palette.bgDeep)
+    }
+
+    private func barButton(_ icon: String, _ key: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button { withAnimation(.easeOut(duration: 0.2)) { action() } } label: {
+            VStack(spacing: 1) {
+                Image(systemName: icon).font(.system(size: 16, weight: .light))
+                Text(store.t(key)).font(.system(size: 9)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(enabled ? Palette.gold : Palette.goldLine)
+            .frame(width: 52, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(store.t(key))
     }
 
     // MARK: 基底行
@@ -440,82 +514,97 @@ struct CraftScreen: View {
         }
     }
 
-    // MARK: 预知
-
-    private func previewCard(_ p: CraftPending) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(store.t("ios.craft.previewTitle")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.goldBright)
-                Spacer()
-                Text("\(CraftText.currency(CraftCatalog.hinekora, store)) ×1").font(.system(size: 12)).foregroundStyle(Palette.muted)
-            }
-            ForEach(Array(p.outcome.events.filter(\.visibleInLog).enumerated()), id: \.offset) { _, e in
-                Text(CraftText.event(e, store)).font(.system(size: 13)).foregroundStyle(Palette.fg2)
-            }
-            HStack(spacing: 12) {
-                SecondaryButton(title: store.t("ios.craft.discard")) {
-                    withAnimation(.easeOut(duration: 0.2)) { model.discardPending(title: store.t("ios.craft.previewDiscarded", ["name": p.title])) }
-                }
-                PrimaryButton(title: store.t("ios.craft.accept")) {
-                    withAnimation(.easeOut(duration: 0.2)) { model.acceptPending(title: store.t("ios.craft.previewed", ["name": p.title])) }
-                }
-            }
-        }
-        .padding(12)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.goldLine, lineWidth: 0.5))
-    }
-
     // MARK: 通货托盘
 
     private var tray: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             ForEach(CraftKind.sections, id: \.key) { section in
+                let tiles = section.kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
+                let allBlocked = tiles.allSatisfy { model.firstBlock($0) != nil }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(store.t(section.key)).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                        ForEach(section.kinds) { tile($0) }
+                    if allBlocked && !openGroups.contains(section.key) {
+                        foldedGroup(section.key, section.kinds)
+                    } else {
+                        Text(store.t(section.key)).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+                            ForEach(tiles) { tile($0) }
+                        }
                     }
                 }
             }
-            HStack {
-                Spacer()
-                SecondaryButton(title: store.t("ios.craft.batch")) { store.present { CraftBatchSheet(model: model) } }
-                Spacer()
-            }
-            .padding(.top, 4)
         }
     }
 
-    private func tile(_ k: CraftKind) -> some View {
-        let on = model.firstBlock(k) == nil
-        return Button { tap(k) } label: {
+    /// 整组都不能用：收成一行，点开照常显示
+    private func foldedGroup(_ key: String, _ kinds: [CraftKind]) -> some View {
+        Button { withAnimation(.easeOut(duration: 0.2)) { _ = openGroups.insert(key) } } label: {
+            HStack(spacing: 6) {
+                Text(store.t(key)).foregroundStyle(Palette.muted)
+                Text(kinds.map { $0.title(store) }.joined(separator: "、")).foregroundStyle(Palette.faint).lineLimit(1)
+                Spacer(minLength: 6)
+                Text(store.t("ios.craft.groupAllBlocked")).foregroundStyle(Palette.goldLine).lineLimit(1)
+                Image(systemName: "chevron.down").font(.system(size: 11)).foregroundStyle(Palette.muted)
+            }
+            .font(.system(size: 12))
+            .padding(.horizontal, 12)
+            .frame(height: 40)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func tile(_ t: CraftTile) -> some View {
+        let on = model.firstBlock(t) == nil
+        return Button { tap(t) } label: {
             VStack(spacing: 4) {
-                BundleImage(path: model.icons[k.iconName(model.item.classCode)], size: 36)
-                Text(k.title(store)).font(.system(size: 11)).foregroundStyle(on ? Palette.fg2 : Palette.faint)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                BundleImage(path: model.icons[t.kind.iconName(model.item.classCode, grade: t.grade)], size: 34)
+                Text(t.kind.title(store, grade: t.grade)).font(.system(size: 11)).foregroundStyle(on ? Palette.fg2 : Palette.faint)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .padding(.horizontal, 2)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 68)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(on ? Palette.border : Palette.borderSoft, lineWidth: 0.5))
+            .frame(height: 74)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(on ? Palette.border : Palette.borderSoft, lineWidth: 0.5))
+            .overlay(alignment: .topTrailing) { if t.grade > 0 { gradeBadge(t.grade) } }
+            .overlay(alignment: .bottomTrailing) {
+                if t.kind.needsPick { Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(Palette.muted).padding(5) }
+            }
             .opacity(on ? 1 : 0.4)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    private func tap(_ k: CraftKind) {
-        if let b = model.firstBlock(k) {
-            model.blocked = store.t("ios.craft.blocked", ["name": k.title(store), "reason": CraftText.block(b, store)])
+    /// 高阶描边、完美实底
+    private func gradeBadge(_ grade: Int) -> some View {
+        Text(store.t(grade == 1 ? "ios.craft.badgeGreater" : "ios.craft.badgePerfect"))
+            .font(.system(size: 9, weight: .medium))
+            .foregroundStyle(grade == 1 ? Palette.goldBright : Palette.bgDeep)
+            .padding(.horizontal, 4)
+            .frame(height: 14)
+            .background(grade == 1 ? Palette.bgDeep : Palette.goldDim, in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.goldDim, lineWidth: 0.5))
+            .padding(4)
+    }
+
+    private func tap(_ t: CraftTile) {
+        if let b = model.firstBlock(t) {
+            model.blocked = store.t("ios.craft.blocked", ["name": t.kind.title(store, grade: t.grade), "reason": CraftText.block(b, store)])
             return
         }
-        if k.direct, let a = model.config(k).action(k), let engine = model.engine {
-            let title = CraftText.stepTitle(a, model.item, engine, store)
-            withAnimation(.easeOut(duration: 0.2)) { model.run(a, title: title) { CraftText.block($0, store) } }
-        } else {
-            store.present { CraftConfigSheet(model: model, kind: k) }
+        if t.kind.needsPick || !model.omenMenu(t).isEmpty {
+            store.present { CraftUseSheet(model: model, tile: t) }
+            return
         }
+        var cfg = CraftConfig()
+        cfg.grade = t.grade
+        guard let a = cfg.action(t.kind), let engine = model.engine else { return }
+        model.configs[t.kind] = cfg
+        let title = CraftText.stepTitle(a, model.item, engine, store)
+        withAnimation(.easeOut(duration: 0.2)) { model.run(a, title: title, reason: reason) }
     }
 
     // MARK: 步骤记录
@@ -523,43 +612,71 @@ struct CraftScreen: View {
     @ViewBuilder
     private var stepLog: some View {
         if !model.steps.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack {
-                    Text(store.t("ios.craft.steps")).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                    Text(store.t("ios.craft.steps")).font(.system(size: 12)).foregroundStyle(Palette.faint)
                     Spacer()
                     if model.prices.isEmpty { Text(store.t("ios.craft.noPrices")).font(.system(size: 11)).foregroundStyle(Palette.faint) }
                 }
-                .padding(.bottom, 6)
-                ForEach(Array(model.steps.enumerated().reversed()), id: \.element.id) { i, s in
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        Text("\(i + 1)").font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.faint)
-                            .frame(width: 20, alignment: .trailing)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(s.title).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
-                            ForEach(Array(s.events.filter(\.visibleInLog).enumerated()), id: \.offset) { _, e in
-                                Text(CraftText.event(e, store)).font(.system(size: 12)).foregroundStyle(Palette.fg2).lineLimit(2)
-                            }
-                        }
-                        Spacer(minLength: 8)
-                        if let p = model.price(s.cost) {
-                            Text(formatPrice(p, model.divinePrice)).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted)
-                        }
+                .padding(.leading, 4)
+                VStack(spacing: 0) {
+                    ForEach(Array(model.steps.enumerated().reversed()), id: \.element.id) { i, s in
+                        if i < model.steps.count - 1 { Hairline() }
+                        stepRow(i + 1, s)
                     }
-                    .padding(.vertical, 6)
-                    Hairline()
                 }
+                .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
             }
         }
+    }
+
+    private func stepRow(_ n: Int, _ s: CraftStep) -> some View {
+        let unit = model.price(s.unit)
+        let money = { (v: Double) in formatPrice(v, model.divinePrice) }
+        return VStack(alignment: .leading, spacing: 3) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(n) · \(s.title)").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
+                Spacer(minLength: 8)
+                if s.retries > 0 {
+                    Text(store.t("ios.craft.retries", ["n": "\(s.retries)"])).font(.system(size: 11)).foregroundStyle(Palette.muted)
+                }
+            }
+            ForEach(Array(s.events.filter(\.visibleInLog).enumerated()), id: \.offset) { _, e in
+                Text(CraftText.event(e, store)).font(.system(size: 12)).foregroundStyle(Palette.magic).lineLimit(2)
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(stepFacts(s, unit: unit, money: money)).foregroundStyle(Palette.faint)
+                Spacer(minLength: 8)
+                if let p = s.chance, let tries = CraftEngine.medianTries(p) {
+                    Text(unit.map { store.t("ios.craft.stepMedian", ["cost": money($0 * Double(tries))]) }
+                         ?? store.t("ios.craft.stepMedianTries", ["n": "\(tries)"]))
+                        .foregroundStyle(Palette.goldBright)
+                }
+            }
+            .font(.system(size: 11).monospacedDigit())
+            .padding(.top, 2)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+    }
+
+    /// 几率 · 单次 · 本步已花（有重试时）
+    private func stepFacts(_ s: CraftStep, unit: Double?, money: (Double) -> String) -> String {
+        var parts: [String] = []
+        if let p = s.chance { parts.append(store.t("ios.craft.stepChance", ["p": CraftText.percent(p)])) }
+        parts.append(store.t("ios.craft.stepUnit", ["cost": unit.map(money) ?? store.t("ios.craft.noPrice")]))
+        if s.retries > 0, let spent = model.spent(s) { parts.append(store.t("ios.craft.stepSpent", ["cost": money(spent)])) }
+        return parts.joined(separator: " · ")
     }
 
     // MARK: 截图直达状态
 
     #if DEBUG
     private func scripted() {
+        scrollTarget = UserDefaults.standard.string(forKey: "pot.craftScroll")
         guard let state = UserDefaults.standard.string(forKey: "pot.craftState"), state != "empty", let pools = model.pools else { return }
-        let reason = { (b: CraftBlock) in CraftText.block(b, store) }
-        let seq: [CraftAction] = [
-            .transmute(grade: 0), .augment(grade: 0), .regal(grade: 0, side: nil, homogenising: false),
+        let prefix: [CraftAction] = [.transmute(grade: 0), .augment(grade: 0), .regal(grade: 0, side: nil, homogenising: false)]
+        let seq: [CraftAction] = state == "stack" ? prefix : prefix + [
             .exalt(grade: 0, side: .prefix, double: false, homogenising: false),
             .exalt(grade: 1, side: .suffix, double: false, homogenising: false),
             .chaos(grade: 0, removal: .whittle),
@@ -570,14 +687,24 @@ struct CraftScreen: View {
         }
         switch state {
         case let s where s.hasPrefix("sheet-"):
-            if let kind = CraftKind(rawValue: String(s.dropFirst(6))) { store.present { CraftConfigSheet(model: model, kind: kind) } }
-        case "blocked": tap(.fracture); tap(.essence)
+            if let kind = CraftKind(rawValue: String(s.dropFirst(6))) { store.present { CraftUseSheet(model: model, tile: CraftTile(kind: kind, grade: 0)) } }
+        case "stack":
+            // 选空位多的一侧，定向 + 大幅提升叠用
+            guard let engine = model.engine else { return }
+            let side = AffixSide.allCases.max { engine.cap(model.item, $0) - engine.used(model.item, $0) < engine.cap(model.item, $1) - engine.used(model.item, $1) }
+            var cfg = CraftConfig()
+            cfg.side = side
+            cfg.double = true
+            model.configs[.exalt] = cfg
+            store.present { CraftUseSheet(model: model, tile: CraftTile(kind: .exalt, grade: 0)) }
+        case "retry":
+            model.retry(reason: reason)
+            model.retry(reason: reason)
+        case "blocked": tap(CraftTile(kind: .fracture, grade: 0)); tap(CraftTile(kind: .essence, grade: 0))
         case "reveal":
             let bone = CraftAction.desecrate(grade: .ancient, side: nil, lord: nil, echoes: true)
             if let engine = model.engine { model.run(bone, title: CraftText.stepTitle(bone, model.item, engine, store), reason: reason) }
             model.run(.revealRoll, title: store.t("ios.craft.reveal"), reason: reason)
-        case "preview":
-            model.run(.chaos(grade: 0, removal: nil), title: CraftText.currency(CraftCatalog.chaos[0].name, store), preview: true, reason: reason)
         case "batch": store.present { CraftBatchSheet(model: model, autoRun: true) }
         case "base": store.present { CraftBaseSheet(model: model) }
         case "socket":

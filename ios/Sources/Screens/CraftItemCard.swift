@@ -1,5 +1,6 @@
-// 做装页物品卡：游戏 tooltip 样式的头框与分隔线，前后缀逐行（前/后标记、T 阶、分裂/工艺/亵渎小标），
-// 空词缀位虚线框，未揭示的亵渎词缀带揭示与重掷，镶嵌孔一行；本次新增或揭示的词缀淡金底高亮。
+// 做装页物品卡（分组样式）：名字按稀有度着色，前缀、后缀各一组，每条词缀行尾「T 阶 · 词缀等级」与分裂/工艺/亵渎小标，
+// 空词缀位虚线行，未揭示的亵渎词缀带揭示与重掷，镶嵌孔一组；本次新增或揭示的词缀淡金底并标「新」。
+// 下方「还能出的词缀」面板见 CraftChancePanel。
 // author: wangjie
 import SwiftUI
 
@@ -21,115 +22,97 @@ struct CraftItemCard: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            VStack(spacing: 0) {
-                Text(store.t("ios.craft.itemLevel", ["n": "\(item.itemLevel)"]))
-                    .font(AppFonts.smallCaps(13)).foregroundStyle(PoeColor.defaultText)
-                    .padding(.vertical, 2)
-                if item.rarity != .normal {
-                    separator
-                    side(.prefix)
-                    side(.suffix)
-                }
-                if !item.sockets.isEmpty {
-                    separator
-                    sockets
-                }
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(className).font(.system(size: 19, weight: .semibold)).foregroundStyle(nameColor)
+                Text("\(CraftText.rarity(item.rarity, store)) · \(store.t("ios.craft.itemLevel", ["n": "\(item.itemLevel)"]))")
+                    .font(.system(size: 13)).foregroundStyle(Palette.muted)
             }
-            .padding(8)
+            if item.rarity != .normal {
+                side(.prefix)
+                side(.suffix)
+            }
+            if !item.sockets.isEmpty { sockets }
         }
-        .background(Color.black.opacity(0.95))
-    }
-
-    // MARK: 头框
-
-    private var headBase: String {
-        switch item.rarity {
-        case .normal: "ui_header_normal"
-        case .magic: "ui_header_magic"
-        case .rare: "ui_header_single_rare"
-        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Palette.bgDeep, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
     }
 
     private var nameColor: Color {
         switch item.rarity {
-        case .normal: PoeColor.normal
-        case .magic: PoeColor.magic
-        case .rare: PoeColor.rare
-        }
-    }
-
-    private var header: some View {
-        ZStack {
-            HStack(spacing: 0) {
-                slice("\(headBase)_left").frame(width: 29, height: 34)
-                slice("\(headBase)_middle", tile: true).frame(height: 34)
-                slice("\(headBase)_right").frame(width: 29, height: 34)
-            }
-            Text(className).font(AppFonts.smallCaps(18)).foregroundStyle(nameColor).lineLimit(1)
-        }
-    }
-
-    private var separator: some View {
-        slice("ui_sep_normal").scaledToFit().frame(height: 8).padding(.vertical, 3)
-    }
-
-    @ViewBuilder
-    private func slice(_ name: String, tile: Bool = false) -> some View {
-        if let image = BundleImages.load("ui/\(name).webp") {
-            if tile { Image(uiImage: image).resizable(resizingMode: .tile) } else { Image(uiImage: image).resizable() }
-        } else {
-            Color.clear
+        case .normal: Palette.fg
+        case .magic: Palette.magic
+        case .rare: Color(hex: 0xefe07a)
         }
     }
 
     // MARK: 词缀
 
-    /// 一侧：已有词缀 → 未揭示亵渎 → 空位
-    @ViewBuilder
+    /// 一侧：标题「前缀 2/3」→ 已有词缀 → 未揭示亵渎 → 空位
     private func side(_ s: AffixSide) -> some View {
-        ForEach(item.list(s)) { affixRow($0) }
-        if let u = item.unrevealed, u.side == s { unrevealedRow(u) }
-        let empty = model.engine.map { $0.cap(item, s) - $0.used(item, s) } ?? 0
-        ForEach(0 ..< max(0, empty), id: \.self) { _ in
-            Text(store.t(s == .prefix ? "ios.craft.emptyPrefix" : "ios.craft.emptySuffix"))
-                .font(.system(size: 12)).foregroundStyle(Color(hex: 0x4a4a4a))
-                .frame(maxWidth: .infinity).frame(height: 22)
-                .overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Color(hex: 0x333333), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
-                .padding(.vertical, 2)
+        let cap = model.engine?.cap(item, s) ?? 0, used = model.engine?.used(item, s) ?? 0
+        return VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("\(store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")) \(used)/\(cap)")
+                Spacer()
+                if s == .prefix { Text(store.t("ios.craft.tierLegend")) }
+            }
+            .font(.system(size: 12)).foregroundStyle(Palette.faint).padding(.horizontal, 4)
+            VStack(spacing: 0) {
+                ForEach(Array(item.list(s).enumerated()), id: \.element.id) { i, a in
+                    if i > 0 { Hairline() }
+                    affixRow(a)
+                }
+                if let u = item.unrevealed, u.side == s {
+                    if !item.list(s).isEmpty { Hairline() }
+                    unrevealedRow(u)
+                }
+                ForEach(0 ..< max(0, cap - used), id: \.self) { i in
+                    if used > 0 || i > 0 { Hairline() }
+                    Text(store.t(s == .prefix ? "ios.craft.emptyPrefix" : "ios.craft.emptySuffix"))
+                        .font(.system(size: 12)).foregroundStyle(Palette.faint)
+                        .frame(maxWidth: .infinity).frame(height: 34)
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, style: StrokeStyle(lineWidth: 0.5, dash: [3, 3])).padding(4))
+                }
+            }
+            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+            .clipShape(RoundedRectangle(cornerRadius: 10))
         }
     }
 
     private func affixRow(_ a: Affix) -> some View {
-        let color = a.crafted ? PoeColor.crafted : a.desecrated ? Color(hex: 0xc86e6e) : a.fractured ? Color(hex: 0xa29160) : PoeColor.magic
-        return HStack(alignment: .top, spacing: 6) {
-            Text(store.t(a.mod.side == .prefix ? "ios.craft.badgePrefix" : "ios.craft.badgeSuffix"))
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(a.mod.side == .prefix ? Palette.magic : Palette.gold)
-                .frame(width: 16, height: 16)
-                .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Palette.border, lineWidth: 0.5))
-            Text(CraftText.mod(a.mod, store.lang))
-                .font(AppFonts.smallCaps(13))
-                .foregroundStyle(color)
+        let color = a.crafted ? PoeColor.crafted : a.desecrated ? Color(hex: 0xc86e6e) : a.fractured ? Color(hex: 0xc9b27a) : Palette.magic
+        let isNew = highlighted.contains(a.id)
+        return HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(CraftText.mod(a.mod, store.lang)).font(.system(size: 14)).foregroundStyle(color)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 2) {
-                if a.mod.tier > 0 { Text("T\(a.mod.tier)").font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.goldBright) }
-                if a.fractured { TagLabel(text: store.t("ios.craft.tagFractured")) }
-                if a.crafted { TagLabel(text: store.t("ios.craft.tagCrafted")) }
-                if a.desecrated { TagLabel(text: store.t("ios.craft.tagDesecrated")) }
+            if isNew { badge(store.t("ios.craft.badgeNew")) }
+            if a.fractured { TagLabel(text: store.t("ios.craft.tagFractured")) }
+            if a.crafted { TagLabel(text: store.t("ios.craft.tagCrafted")) }
+            if a.desecrated { TagLabel(text: store.t("ios.craft.tagDesecrated")) }
+            if a.mod.tier > 0 {
+                Text("T\(a.mod.tier) · \(a.mod.ilvl)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Palette.muted)
+                    .fixedSize()
             }
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 4)
-        .background(highlighted.contains(a.id) ? Palette.goldTint : .clear, in: RoundedRectangle(cornerRadius: 3))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(isNew ? Palette.goldTint : .clear)
+    }
+
+    private func badge(_ text: String) -> some View {
+        Text(text).font(.system(size: 10, weight: .medium)).foregroundStyle(Palette.bgDeep)
+            .padding(.horizontal, 4).frame(height: 15)
+            .background(Palette.gold, in: RoundedRectangle(cornerRadius: 3))
     }
 
     private func unrevealedRow(_ u: Unrevealed) -> some View {
         let reason = { (b: CraftBlock) in CraftText.block(b, store) }
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(CraftText.unrevealed(u.side, store)).font(AppFonts.smallCaps(13)).foregroundStyle(Color(hex: 0xc86e6e))
+                Text(CraftText.unrevealed(u.side, store)).font(.system(size: 14)).foregroundStyle(Color(hex: 0xc86e6e))
                 Spacer()
                 if u.options.isEmpty {
                     SmallAction(title: store.t("ios.craft.reveal")) {
@@ -147,36 +130,158 @@ struct CraftItemCard: View {
                     withAnimation(.easeOut(duration: 0.2)) { model.run(.revealPick(i), title: store.t("ios.craft.pickReveal"), reason: reason) }
                 } label: {
                     HStack(alignment: .top) {
-                        Text(CraftText.mod(m, store.lang)).font(AppFonts.smallCaps(13)).foregroundStyle(PoeColor.magic)
+                        Text(CraftText.mod(m, store.lang)).font(.system(size: 13)).foregroundStyle(Palette.magic)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         if m.pool == "desecrated" { TagLabel(text: store.t("ios.craft.estimated")) }
                     }
                     .padding(8)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 4))
-                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.goldLine, lineWidth: 0.5))
+                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.goldLine, lineWidth: 0.5))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 6)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
     }
 
     // MARK: 镶嵌孔
 
     private var sockets: some View {
-        HStack(spacing: 8) {
-            ForEach(Array(item.sockets.enumerated()), id: \.offset) { _, s in
-                HStack(spacing: 4) {
+        VStack(spacing: 0) {
+            ForEach(Array(item.sockets.enumerated()), id: \.offset) { i, s in
+                if i > 0 { Hairline() }
+                HStack(spacing: 8) {
                     Image(systemName: s == nil ? "circle.dashed" : "circle.fill").font(.system(size: 10))
-                    Text(s.map { CraftText.effect($0.effect, store.lang).components(separatedBy: "\n")[0] } ?? store.t("ios.craft.socketEmpty"))
-                        .font(.system(size: 12)).lineLimit(1)
+                    Text(s.map { CraftText.effect($0.effect, store.lang).replacingOccurrences(of: "\n", with: " / ") } ?? store.t("ios.craft.socketEmpty"))
+                        .font(.system(size: 13)).lineLimit(2)
+                    Spacer(minLength: 0)
                 }
-                .foregroundStyle(s == nil ? Color(hex: 0x5a5a5a) : PoeColor.crafted)
+                .foregroundStyle(s == nil ? Palette.faint : PoeColor.crafted)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 9)
             }
         }
-        .frame(maxWidth: .infinity)
+        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+    }
+}
+
+/// 还能出的词缀：按词缀族合并，显示几率与条形，点开看各阶；标题行可收起整个面板。
+struct CraftChancePanel: View {
+    @Environment(AppStore.self) private var store
+    let model: CraftModel
+    @State private var open = true
+    @State private var expanded: Set<String> = []
+
+    /// 词缀族：各阶按 T 阶从好到差
+    private struct Family {
+        let key: String
+        let tiers: [(mod: SimMod, chance: Double)]
+        var chance: Double { tiers.reduce(0) { $0 + $1.chance } }
+    }
+
+    private var families: [Family] {
+        let list = model.engine?.addChances(model.item) ?? []
+        return Dictionary(grouping: list, by: { $0.mod.family }).map { Family(key: $0.key, tiers: $0.value.sorted { $0.mod.tier < $1.mod.tier }) }
+            .sorted { $0.chance != $1.chance ? $0.chance > $1.chance : $0.key < $1.key }
+    }
+
+    /// 「前缀 6 族 · 后缀已满」
+    private func summary(_ fams: [Family]) -> String {
+        guard let engine = model.engine else { return "" }
+        var it = model.item
+        if it.rarity == .normal { it.rarity = .magic }
+        return AffixSide.allCases.map { s in
+            let name = store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")
+            guard engine.isOpen(it, s) else { return store.t("ios.craft.chanceSideFull", ["side": name]) }
+            return store.t("ios.craft.chanceSide", ["side": name, "n": "\(fams.filter { $0.tiers[0].mod.side == s }.count)"])
+        }.joined(separator: " · ")
+    }
+
+    var body: some View {
+        let fams = families
+        VStack(alignment: .leading, spacing: 0) {
+            Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
+                HStack(spacing: 8) {
+                    Text(store.t("ios.craft.chanceTitle")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
+                    Text(summary(fams)).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Palette.muted)
+                        .rotationEffect(.degrees(open ? 180 : 0))
+                }
+                .padding(.horizontal, 14)
+                .frame(height: 46)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if open {
+                Text(store.t("ios.craft.chanceNote") + (model.item.rarity == .normal ? "；" + store.t("ios.craft.chanceNormal") : ""))
+                    .font(.system(size: 11)).foregroundStyle(Palette.faint)
+                    .padding(.horizontal, 14).padding(.bottom, 8)
+                if fams.isEmpty {
+                    Hairline()
+                    Text(store.t("ios.craft.chanceNone")).font(.system(size: 13)).foregroundStyle(Palette.muted)
+                        .frame(maxWidth: .infinity).padding(.vertical, 14)
+                }
+                ForEach(fams, id: \.key) { f in
+                    Hairline()
+                    familyRow(f)
+                }
+            }
+        }
+        .background(Palette.bgDeep, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func text(_ m: SimMod) -> String { CraftText.mod(m, store.lang).replacingOccurrences(of: "\n", with: " / ") }
+
+    private func familyRow(_ f: Family) -> some View {
+        let on = expanded.contains(f.key)
+        return VStack(alignment: .leading, spacing: 6) {
+            Button {
+                withAnimation(.easeOut(duration: 0.15)) { if on { expanded.remove(f.key) } else { expanded.insert(f.key) } }
+            } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 8) {
+                        Text(CraftLogic.modTemplate(text(f.tiers[0].mod))).font(.system(size: 13.5))
+                            .foregroundStyle(f.tiers[0].mod.side == .prefix ? Palette.magic : Palette.gold).lineLimit(1)
+                        Spacer(minLength: 6)
+                        Text(CraftText.percent(f.chance)).font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.fg)
+                        Image(systemName: "chevron.down").font(.system(size: 10)).foregroundStyle(Palette.muted).rotationEffect(.degrees(on ? 180 : 0))
+                    }
+                    GeometryReader { g in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Palette.borderSoft)
+                            Capsule().fill(Palette.gold).frame(width: max(2, g.size.width * f.chance))
+                        }
+                    }
+                    .frame(height: 3)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if on {
+                VStack(spacing: 0) {
+                    ForEach(f.tiers, id: \.mod.id) { t in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("T\(t.mod.tier)").foregroundStyle(Palette.goldBright).frame(width: 28, alignment: .leading)
+                            Text(text(t.mod)).foregroundStyle(Palette.magic).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(store.t("ios.mods.level", ["n": "\(t.mod.ilvl)"])).foregroundStyle(Palette.muted)
+                            Text(CraftText.percent(t.chance)).foregroundStyle(Palette.fg2).frame(width: 48, alignment: .trailing)
+                        }
+                        .font(.system(size: 12).monospacedDigit())
+                        .padding(.vertical, 4)
+                    }
+                }
+                .padding(.horizontal, 10)
+                .padding(.vertical, 4)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 9)
     }
 }
 

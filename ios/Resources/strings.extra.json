@@ -205,9 +205,9 @@
   "en": "Spent {cost}"
  },
  "ios.craft.itemLevel": {
-  "cn": "物品等级：{n}",
-  "tw": "物品等級：{n}",
-  "en": "Item Level: {n}"
+  "cn": "物品等级 {n}",
+  "tw": "物品等級 {n}",
+  "en": "Item Level {n}"
  },
  "ios.craft.emptyPrefix": {
   "cn": "空前缀位",
@@ -264,16 +264,6 @@
   "tw": "褻瀆",
   "en": "Desecrated"
  },
- "ios.craft.badgePrefix": {
-  "cn": "前",
-  "tw": "前",
-  "en": "P"
- },
- "ios.craft.badgeSuffix": {
-  "cn": "后",
-  "tw": "後",
-  "en": "S"
- },
  "ios.craft.socketEmpty": {
   "cn": "空镶嵌孔",
   "tw": "空鑲嵌孔",
@@ -283,31 +273,6 @@
   "cn": "本次移除",
   "tw": "本次移除",
   "en": "Removed this step"
- },
- "ios.craft.previewTitle": {
-  "cn": "预知结果",
-  "tw": "預知結果",
-  "en": "Preview"
- },
- "ios.craft.discard": {
-  "cn": "放弃",
-  "tw": "放棄",
-  "en": "Discard"
- },
- "ios.craft.accept": {
-  "cn": "接受",
-  "tw": "接受",
-  "en": "Accept"
- },
- "ios.craft.previewed": {
-  "cn": "{name} · 预知",
-  "tw": "{name} · 預知",
-  "en": "{name} · previewed"
- },
- "ios.craft.previewDiscarded": {
-  "cn": "{name} · 预知后放弃",
-  "tw": "{name} · 預知後放棄",
-  "en": "{name} · preview discarded"
  },
  "ios.craft.groupBasic": {
   "cn": "基础",
@@ -374,36 +339,6 @@
   "tw": "{name}：{reason}",
   "en": "{name}: {reason}"
  },
- "ios.craft.grade": {
-  "cn": "档位",
-  "tw": "檔位",
-  "en": "Tier"
- },
- "ios.craft.gradeNormal": {
-  "cn": "普通",
-  "tw": "普通",
-  "en": "Regular"
- },
- "ios.craft.gradeGreater": {
-  "cn": "高阶 35+",
-  "tw": "高階 35+",
-  "en": "Greater 35+"
- },
- "ios.craft.gradePerfect": {
-  "cn": "完美 50+",
-  "tw": "完美 50+",
-  "en": "Perfect 50+"
- },
- "ios.craft.sideOmen": {
-  "cn": "定向预兆",
-  "tw": "定向預兆",
-  "en": "Side omen"
- },
- "ios.craft.none": {
-  "cn": "无",
-  "tw": "無",
-  "en": "None"
- },
  "ios.craft.prefix": {
   "cn": "前缀",
   "tw": "前綴",
@@ -423,11 +358,6 @@
   "cn": "随机",
   "tw": "隨機",
   "en": "Random"
- },
- "ios.craft.removalWhittle": {
-  "cn": "削切",
-  "tw": "削切",
-  "en": "Whittle"
  },
  "ios.craft.boneGrade": {
   "cn": "遗骨",
@@ -454,11 +384,6 @@
   "tw": "領主",
   "en": "Lord"
  },
- "ios.craft.lockHint": {
-  "cn": "先看结果，不满意就放弃（每次预知消耗 1 把）",
-  "tw": "先看結果，不滿意就放棄（每次預知消耗 1 把）",
-  "en": "See the result first and discard it if you don't like it (1 lock per preview)"
- },
  "ios.craft.cost": {
   "cn": "消耗",
   "tw": "消耗",
@@ -468,11 +393,6 @@
   "cn": "使用",
   "tw": "使用",
   "en": "Use"
- },
- "ios.craft.preview": {
-  "cn": "预知",
-  "tw": "預知",
-  "en": "Preview"
  },
  "ios.craft.pickBase": {
   "cn": "选择底材",
@@ -823,5 +743,125 @@
   "cn": "{n} 档",
   "tw": "{n} 檔",
   "en": "{n} grades"
+ },
+ "ios.craft.retry": {
+  "cn": "重试",
+  "tw": "重試",
+  "en": "Retry"
+ },
+ "ios.craft.retries": {
+  "cn": "重试 {n} 次",
+  "tw": "重試 {n} 次",
+  "en": "Retried {n}×"
+ },
+ "ios.craft.stepChance": {
+  "cn": "几率 {p}",
+  "tw": "機率 {p}",
+  "en": "Chance {p}"
+ },
+ "ios.craft.stepUnit": {
+  "cn": "单次 {cost}",
+  "tw": "單次 {cost}",
+  "en": "Each {cost}"
+ },
+ "ios.craft.stepSpent": {
+  "cn": "本步已花 {cost}",
+  "tw": "本步已花 {cost}",
+  "en": "Spent {cost}"
+ },
+ "ios.craft.stepMedian": {
+  "cn": "中位消耗 ≈ {cost}",
+  "tw": "中位消耗 ≈ {cost}",
+  "en": "Median ≈ {cost}"
+ },
+ "ios.craft.stepMedianTries": {
+  "cn": "中位约 {n} 次",
+  "tw": "中位約 {n} 次",
+  "en": "Median ≈ {n} tries"
+ },
+ "ios.craft.groupAllBlocked": {
+  "cn": "当前物品都用不了",
+  "tw": "目前物品都用不了",
+  "en": "None usable now"
+ },
+ "ios.craft.badgeGreater": {
+  "cn": "高阶",
+  "tw": "高階",
+  "en": "Greater"
+ },
+ "ios.craft.badgePerfect": {
+  "cn": "完美",
+  "tw": "完美",
+  "en": "Perfect"
+ },
+ "ios.craft.minModLevel": {
+  "cn": "最低词缀等级 {n}",
+  "tw": "最小詞綴等級 {n}",
+  "en": "Minimum Modifier Level {n}"
+ },
+ "ios.craft.sidePick": {
+  "cn": "定向（二选一）",
+  "tw": "定向（二選一）",
+  "en": "Direction (pick one)"
+ },
+ "ios.craft.noOmen": {
+  "cn": "不用",
+  "tw": "不用",
+  "en": "None"
+ },
+ "ios.craft.omens": {
+  "cn": "预兆",
+  "tw": "預兆",
+  "en": "Omens"
+ },
+ "ios.craft.omensAlso": {
+  "cn": "可以同时搭配",
+  "tw": "可以同時搭配",
+  "en": "Can also add"
+ },
+ "ios.craft.hiddenOmens": {
+  "cn": "此时用不上，已隐藏：{list}",
+  "tw": "此時用不上，已隱藏：{list}",
+  "en": "Not useful now, hidden: {list}"
+ },
+ "ios.craft.chanceTitle": {
+  "cn": "还能出的词缀",
+  "tw": "還能出的詞綴",
+  "en": "Modifiers that can still roll"
+ },
+ "ios.craft.chanceNote": {
+  "cn": "按加一条普通词缀的权重算；物品等级不够、同族已有、所在一侧已满的不列出",
+  "tw": "按加一條普通詞綴的權重算；物品等級不夠、同族已有、所在一側已滿的不列出",
+  "en": "Weighted as adding one normal modifier; excludes ones blocked by item level, same family or a full side"
+ },
+ "ios.craft.chanceSide": {
+  "cn": "{side} {n} 族",
+  "tw": "{side} {n} 族",
+  "en": "{side} {n} families"
+ },
+ "ios.craft.chanceSideFull": {
+  "cn": "{side}已满",
+  "tw": "{side}已滿",
+  "en": "{side} full"
+ },
+ "ios.craft.chanceNone": {
+  "cn": "两侧都满了，没有能再加的词缀",
+  "tw": "兩側都滿了，沒有能再加的詞綴",
+  "en": "Both sides are full"
+ },
+ "ios.craft.chanceNormal": {
+  "cn": "普通物品按变成魔法物品后计算",
+  "tw": "普通物品按變成魔法物品後計算",
+  "en": "Normal items are counted as magic"
+ },
+ "ios.craft.badgeNew": {
+  "cn": "新",
+  "tw": "新",
+  "en": "New"
+ },
+ "ios.craft.tierLegend": {
+  "cn": "阶 · 词缀等级",
+  "tw": "階 · 詞綴等級",
+  "en": "Tier · Mod level"
  }
 }
