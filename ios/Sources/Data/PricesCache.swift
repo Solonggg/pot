@@ -1,23 +1,12 @@
-// 物价持久缓存：缓存键、同步时机判断、prices-cache.json 读写，结构与桌面 shared/prices.ts PricesCache 同形。
+// 物价持久缓存：缓存键、prices-cache.json 读写，结构与桌面 shared/prices.ts PricesCache 同形。
 // author: wangjie
 import Foundation
 
 /// 缓存文件结构版本（同桌面 PRICES_CACHE_VERSION），不符视为无缓存
 let pricesCacheVersion = 1
 
-/// 默认同步间隔 4 小时（同桌面 SYNC_INTERVAL_MS）
-let defaultSyncInterval: TimeInterval = 4 * 3600
-
 /// 缓存 data 的键：kind|category
 func cacheKey(_ kind: PriceKind, _ category: String) -> String { "\(kind.rawValue)|\(category)" }
-
-/// 是否该同步：同步时刻为空或解析不了，或距今 ≥ interval
-func shouldSync(_ syncedAt: String?, now: Date, interval: TimeInterval = defaultSyncInterval) -> Bool {
-    guard let syncedAt else { return true }
-    let styles = [Date.ISO8601FormatStyle(includingFractionalSeconds: true), Date.ISO8601FormatStyle()]
-    guard let t = styles.lazy.compactMap({ try? Date(syncedAt, strategy: $0) }).first else { return true }
-    return now.timeIntervalSince(t) >= interval
-}
 
 extension PricesCache {
     /// 默认位置：Application Support/prices-cache.json

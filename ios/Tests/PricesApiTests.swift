@@ -86,7 +86,6 @@ extension PricesNetworkTests {
         private struct Logs: Decodable { let PriceLogs: [RawLog?]? }
         private struct Expected: Decodable { let meta: PriceMeta?; let urls: [String]; let ids: [String]? }
         private struct ErrorOut: Decodable { let code, message: String }
-        private struct SyncIn: Decodable { let syncedAt: String?; let nowMs, intervalMs: Double }
         private struct KeyIn: Decodable { let kind: PriceKind; let category: String }
         private struct ListIn: Decodable { let league: String; let kind: PriceKind; let category: String }
 
@@ -107,7 +106,7 @@ extension PricesNetworkTests {
         @Test func fixtureLoaded() throws {
             let names = try JSONCase.all().map { $0.name.split(separator: " ")[0] }
             #expect(names.count == 601)
-            for prefix in ["toHistory", "mapCurrency", "mapUnique", "meta", "list", "error", "cacheKey", "shouldSync"] {
+            for prefix in ["toHistory", "mapCurrency", "mapUnique", "meta", "list", "error", "cacheKey"] {
                 #expect(names.contains(Substring(prefix)), "缺少 \(prefix) 用例")
             }
         }
@@ -174,13 +173,6 @@ extension PricesNetworkTests {
         func cacheKeyMatches(_ c: JSONCase) throws {
             let input = try c.input(KeyIn.self)
             #expect(try cacheKey(input.kind, input.category) == c.output(String.self))
-        }
-
-        @Test(arguments: try JSONCase.load("shouldSync"))
-        func shouldSyncMatches(_ c: JSONCase) throws {
-            let input = try c.input(SyncIn.self)
-            let now = Date(timeIntervalSince1970: input.nowMs / 1000)
-            #expect(try shouldSync(input.syncedAt, now: now, interval: input.intervalMs / 1000) == c.output(Bool.self))
         }
 
         @Test func listReusesWithinTenMinutes() async throws {

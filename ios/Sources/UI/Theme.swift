@@ -160,10 +160,25 @@ struct SearchBar: View {
 struct UnderlineTabs: View {
     let items: [(id: String, title: String)]
     let selected: String?
+    /// 行尾右对齐的说明文字（物价页的上次同步），nil 不显示
+    var trailing: String? = nil
     let onSelect: (String) -> Void
     @Namespace private var indicator
 
     var body: some View {
+        HStack(spacing: 8) {
+            tabs
+            if let trailing {
+                Text(trailing).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted).lineLimit(1)
+                    .padding(.trailing, 16)
+            }
+        }
+        .frame(height: 40)
+        .background(Palette.bgDeep)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    private var tabs: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 0) {
@@ -201,9 +216,6 @@ struct UnderlineTabs: View {
                 withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) }
             }
         }
-        .frame(height: 40)
-        .background(Palette.bgDeep)
-        .overlay(alignment: .bottom) { Hairline() }
     }
 }
 

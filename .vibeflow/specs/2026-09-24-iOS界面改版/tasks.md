@@ -35,6 +35,12 @@
 - evidence: evidence/T5-ios-test.log（129 测试全过）；截图 evidence/T5-craft-empty.png（普通物品的还能出的词缀）、T5-craft-progress.png（分组物品卡 + 几率面板）、T5-craft-tray.png（高阶/完美角标，基础组收成一行）、T5-craft-tray-normal.png（繁中）、T5-craft-steps.png（重试 2 次、几率、单次、本步已花、中位消耗）、T5-craft-sheet-exalt.png（只剩均匀喜悦，隐藏说明）、T5-craft-stack.png（左旋提升 + 大幅提升叠用，右旋置灰写原因）、T5-craft-sheet-chaos/perfect/bone.png、T5-craft-reveal.png、T5-craft-socket.png、T5-craft-batch.png、T5-craft-en.png
 - next: 无；已删除悉妮蔻拉的发丝预知（D11）与不再使用的 ui 素材、Fontin 字体
 
+## T7 去掉物价自动同步与重复的同步入口（D12）
+- status: done
+- depends:
+- evidence: evidence/T7-ios-test.log（120 测试全过，已删定时同步、换联盟自动同步、同步间隔与 shouldSync 用例）；evidence/T7-prices.png、T7-prices-tw.png（标签行尾「上次同步」）、T7-settings.png（只剩语言、联盟、数据版本、说明）
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: todo
 - depends: T2, T3, T5

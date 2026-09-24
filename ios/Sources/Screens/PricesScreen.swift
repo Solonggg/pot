@@ -1,6 +1,6 @@
-// 实时物价。导航栏（同步按钮）→ 提示条 → 搜索带 → 通货/暗金一级标签 → 分类 chip → 56 高双行列表；点行弹详情卡。
+// 实时物价。导航栏（同步按钮）→ 提示条 → 搜索带 → 通货/暗金一级标签（行尾右对齐上次同步）→ 分类 chip → 56 高双行列表；点行弹详情卡。
 // 联盟随设置页（store.league），本页不提供切换。行情缓存优先；有缓存时先用缓存出列表，再联网取一次联盟与分类，网络失败即判定离线。
-// 下拉刷新与右上按钮都是全量同步。DEBUG 下启动参数 -pot.detail YES 首次出列表后打开第一行详情。
+// 右上同步按钮做全量同步，不做下拉刷新。DEBUG 下启动参数 -pot.detail YES 首次出列表后打开第一行详情。
 // author: wangjie
 import SwiftUI
 
@@ -68,7 +68,7 @@ struct PricesScreen: View {
             }
             SearchBar(text: $search, prompt: store.t("prices.searchPlaceholder"))
             UnderlineTabs(items: [("currency", store.t("prices.kindCurrency")), ("unique", store.t("prices.kindUnique"))],
-                          selected: unique ? "unique" : "currency") { id in
+                          selected: unique ? "unique" : "currency", trailing: syncLine(syncing)) { id in
                 guard (id == "unique") != unique else { return }
                 unique = id == "unique"
                 category = "all"
@@ -102,7 +102,7 @@ struct PricesScreen: View {
         .task(id: "\(league.value)|\(unique)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { token += 1 } }
         .onChange(of: syncing) { _, now in
-            // 同步（含启动时的自动同步）成功后刷新；此刻同步仍在进行，syncAll 拿到的是进行中的那次
+            // 同步成功后刷新；此刻同步仍在进行，syncAll 拿到的是进行中的那次
             guard now, store.pricesSync.isSyncing else { return }
             let task = store.pricesSync.syncAll()
             Task { if (try? await task.value) != nil { token += 1 } }
@@ -148,24 +148,21 @@ struct PricesScreen: View {
                             .buttonStyle(RowPressStyle())
                         Hairline(indent: 60)
                     }
-                    FootNote(lines: [store.t("prices.footCount", ["n": "\(list.count)"]),
-                                     store.t("prices.source") + (syncedAt.map { store.t("prices.sync.lastAt", ["time": relative($0)]) } ?? "")])
+                    FootNote(lines: [store.t("prices.footCount", ["n": "\(list.count)"]), store.t("prices.source")])
                 }
             }
             .scrollPosition($position)
             .scrollDismissesKeyboard(.immediately)
-            .refreshable { await sync() }
             // 切通货/暗金或分类时列表淡入
             .id("\(unique)|\(category)")
             .transition(.opacity.animation(.easeOut(duration: 0.2)))
         }
     }
 
-    /// 空态、失败态铺满剩余高度，也能下拉同步
+    /// 空态、失败态铺满剩余高度
     private func filled<V: View>(@ViewBuilder _ v: () -> V) -> some View {
         ScrollView { v() }
             .frame(maxHeight: .infinity)
-            .refreshable { await sync() }
     }
 
     private var skeletonRow: some View {
@@ -226,6 +223,15 @@ struct PricesScreen: View {
         case .flat: Palette.muted
         }
         return Text(trendLabel(pct)).foregroundColor(color)
+    }
+
+    /// 标签行尾：同步中显示进度，否则「上次同步 N 分钟前」，当前联盟没同步过显示「尚未同步」
+    private func syncLine(_ syncing: Bool) -> String {
+        if syncing {
+            return store.pricesSync.progress.map { store.t("ios.prices.syncProgress", ["done": "\($0.done)", "total": "\($0.total)"]) }
+                ?? store.t("prices.sync.syncing")
+        }
+        return syncedAt.map { "\(store.t("settings.sync.lastLabel")) \(relative($0))" } ?? store.t("settings.sync.never")
     }
 
     /// ISO 时刻 → 刚刚 / N 分钟前 …

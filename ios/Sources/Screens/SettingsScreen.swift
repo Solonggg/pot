@@ -1,20 +1,15 @@
-// 设置。分组行（组间 8 间隔带）：显示语言 / 联盟 / 物价同步 / 数据版本 / 说明，页脚应用版本；改动即时保存。
+// 设置。分组行（组间 8 间隔带）：显示语言 / 联盟 / 数据版本 / 说明，页脚应用版本；改动即时保存。物价同步与上次同步时间在物价页。
 // 联盟只在这里选，选中后写回设置，其他页随之刷新。DEBUG 下启动参数 -pot.sheet league 直接打开联盟弹层。
 // author: wangjie
 import SwiftUI
 
 struct SettingsScreen: View {
     @Environment(AppStore.self) private var store
-    @State private var autoSync = true
-    @State private var hours = 3
     @State private var meta: [String: String] = [:]
     @State private var leagues = LeagueList()
-    @State private var lastSync: (syncedAt: String?, league: String?) = (nil, nil)
-    @State private var syncFailed = false
     @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
-        let syncing = store.pricesSync.isSyncing
         VStack(spacing: 0) {
             NavBar(title: store.t("view.settings.title"))
             ScrollView {
@@ -38,29 +33,6 @@ struct SettingsScreen: View {
                         .buttonStyle(RowPressStyle())
                     }
                     group {
-                        row(store.t("settings.prices.autoSync")) { PotToggle(isOn: $autoSync, label: store.t("settings.prices.autoSync")) }
-                        Hairline(indent: 16)
-                        row(store.t("ios.settings.syncInterval")) {
-                            PotStepper(value: $hours, range: 1...24, format: { store.t("ios.settings.hours", ["n": "\($0)"]) },
-                                       disabled: !autoSync)
-                        }
-                        Hairline(indent: 16)
-                        row(store.t("settings.sync.lastLabel")) {
-                            Text(lastSyncText).font(.system(size: 15)).foregroundStyle(syncFailed ? Palette.warn : Palette.muted)
-                        }
-                        Hairline(indent: 16)
-                        Button { sync() } label: {
-                            Text(syncLabel(syncing))
-                                .font(.system(size: 15, weight: .medium).monospacedDigit())
-                                .foregroundStyle(Palette.gold)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 48)
-                                .background(Palette.surface)
-                        }
-                        .buttonStyle(RowPressStyle())
-                        .disabled(syncing)
-                    }
-                    group {
                         infoRow(store.t("ios.settings.data.modifier"), version("modifier"))
                         Hairline(indent: 16)
                         infoRow(store.t("ios.settings.data.craft"), version("craft"))
@@ -80,58 +52,21 @@ struct SettingsScreen: View {
         .background(Palette.bgDeep)
         .onChange(of: store.topTick["settings"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task {
-            let s = store.settingsApi.get()
-            autoSync = s.autoSyncPrices
-            hours = s.priceSyncHours
             meta = (try? store.gameData?.meta()) ?? [:]
-            lastSync = store.pricesSync.syncStatus()
             #if DEBUG
             if UserDefaults.standard.string(forKey: "pot.sheet") == "league" { store.present { LeaguePicker(list: leagues) } }
             #endif
             await leagues.load(store)
         }
-        .onChange(of: autoSync) { save() }
-        .onChange(of: hours) { save() }
-        // 同步文件不会主动通知，同步结束时重读上次同步
-        .onChange(of: syncing) { _, now in if !now { lastSync = store.pricesSync.syncStatus() } }
     }
 
     private var chevron: some View {
         Image(systemName: "chevron.right").font(.system(size: 12, weight: .light)).foregroundStyle(Palette.faint)
     }
 
-    /// 相对时间 · 联盟；从未同步显示「尚未同步」，本次手动同步失败显示「同步失败」
-    private var lastSyncText: String {
-        if syncFailed { return store.t("settings.sync.failed") }
-        guard let at = lastSync.syncedAt else { return store.t("settings.sync.never") }
-        let r = relativeTime(at)
-        return [store.t(r.key, ["n": "\(r.n ?? 0)"]), lastSync.league ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-
-    private func syncLabel(_ syncing: Bool) -> String {
-        guard syncing else { return store.t("prices.sync.now") }
-        guard let p = store.pricesSync.progress else { return store.t("prices.sync.syncing") }
-        return store.t("ios.prices.syncProgress", ["done": "\(p.done)", "total": "\(p.total)"])
-    }
-
     private var appVersion: String {
         let info = Bundle.main.infoDictionary
         return "\(info?["CFBundleShortVersionString"] as? String ?? "-") (\(info?["CFBundleVersion"] as? String ?? "-"))"
-    }
-
-    private func save() {
-        var s = store.settingsApi.get()
-        s.autoSyncPrices = autoSync
-        s.priceSyncHours = hours
-        store.settingsApi.save(s)
-    }
-
-    private func sync() {
-        syncFailed = false
-        Task {
-            do { _ = try await store.pricesSync.syncAll(store.league).value } catch { syncFailed = true }
-            lastSync = store.pricesSync.syncStatus()
-        }
     }
 
     /// 设置分组：上方 8 间隔带，上下 0.5 分隔线。

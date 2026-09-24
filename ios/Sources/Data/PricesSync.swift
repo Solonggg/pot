@@ -1,5 +1,5 @@
-// 物价缓存优先读取与全量同步：照桌面 main/prices/index.ts（meta、listWithCache、syncStatus）与 sync.ts（syncAll、schedule 首判、onLeagueChanged）。
-// iOS 不建定时器，由启动和回到前台时调 schedule() 判断一次；同步进度用 progress 供界面显示。
+// 物价缓存优先读取与全量同步：照桌面 main/prices/index.ts（meta、listWithCache、syncStatus）与 sync.ts（syncAll）。
+// iOS 不做自动同步，只在物价页点同步按钮时全量同步；同步进度用 progress 供界面显示。
 // author: wangjie
 import Foundation
 
@@ -14,7 +14,7 @@ final class PricesSync {
     private let settings: () -> AppSettings
     private let categoryDelay: Duration
 
-    /// settings：读当前设置（联盟、自动同步开关、同步间隔小时）；categoryDelay：类间间隔，测试传 0
+    /// settings：读当前设置（联盟）；categoryDelay：类间间隔，测试传 0
     init(api: PricesApi, cacheURL: URL = PricesCache.defaultURL, settings: @escaping () -> AppSettings,
          categoryDelay: Duration = .milliseconds(300)) {
         self.api = api
@@ -24,8 +24,6 @@ final class PricesSync {
     }
 
     var isSyncing: Bool { inFlight != nil }
-
-    private var interval: TimeInterval { TimeInterval(settings().priceSyncHours) * 3600 }
 
     /// 联盟与分类：有缓存用缓存里的，否则按设置联盟联网取
     func meta() async throws -> PriceMeta {
@@ -91,20 +89,5 @@ final class PricesSync {
                                 syncedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)), meta: meta, data: data)
         try cache.write(to: cacheURL)
         return cache
-    }
-
-    /// 启动和回到前台时调：自动同步开启且缓存缺失或到期 → 后台同步
-    func schedule() {
-        guard settings().autoSyncPrices,
-              shouldSync(PricesCache.read(from: cacheURL)?.syncedAt, now: Date(), interval: interval) else { return }
-        syncAll()
-    }
-
-    /// 联盟变更：自动同步开启时，缓存联盟不同或已到期 → 后台同步新联盟
-    func leagueChanged(_ league: String) {
-        guard settings().autoSyncPrices else { return }
-        let cache = PricesCache.read(from: cacheURL)
-        if cache?.league == league && !shouldSync(cache?.syncedAt, now: Date(), interval: interval) { return }
-        syncAll(league)
     }
 }

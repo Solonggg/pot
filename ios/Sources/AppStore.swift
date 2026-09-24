@@ -67,23 +67,21 @@ final class AppStore {
         settingsApi.save(s)
     }
 
-    /// 换联盟：写回设置，自动同步开启时按需同步新联盟
+    /// 换联盟：写回设置
     func setLeague(_ value: String) {
         league = value
         var s = settingsApi.get()
         s.defaultLeague = value
         settingsApi.save(s)
-        pricesSync.leagueChanged(value)
     }
 
-    /// 启动和回到前台时调：联盟未设置则取接口当前赛季并写回，再判断是否后台同步
+    /// 启动和回到前台时调：联盟未设置则取接口当前赛季并写回
     func becameActive() {
         Task {
             if league.isEmpty, let meta = try? await pricesSync.meta(),
                let current = (meta.leagues.first { $0.isCurrent } ?? meta.leagues.first)?.value {
                 setLeague(current)
             }
-            pricesSync.schedule()
         }
     }
 

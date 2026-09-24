@@ -156,6 +156,4 @@ struct ItemRow: Codable, Hashable {
 struct AppSettings: Codable, Hashable {
     var defaultLeague: String
     var displayLang: Lang
-    var autoSyncPrices: Bool
-    var priceSyncHours: Int
 }

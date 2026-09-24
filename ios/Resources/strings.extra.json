@@ -5,9 +5,9 @@
   "en": "Offline · showing prices cached {time}"
  },
  "ios.offline.noCache": {
-  "cn": "当前离线，且没有缓存的行情。联网后下拉刷新。",
-  "tw": "目前離線，且沒有緩存的行情。連上網路後下拉刷新。",
-  "en": "You're offline and no prices are cached. Pull down to refresh once you're back online."
+  "cn": "当前离线，且没有缓存的行情。联网后点右上角同步。",
+  "tw": "目前離線，且沒有緩存的行情。連上網路後點右上角同步。",
+  "en": "You're offline and no prices are cached. Tap sync at the top right once you're back online."
  },
  "ios.error.retry": {
   "cn": "重试",
@@ -28,11 +28,6 @@
   "cn": "清除搜索",
   "tw": "清除搜尋",
   "en": "Clear search"
- },
- "ios.prices.pullToSync": {
-  "cn": "下拉同步物价",
-  "tw": "下拉同步物價",
-  "en": "Pull down to sync prices"
  },
  "ios.prices.syncProgress": {
   "cn": "同步中 {done}/{total}",
@@ -133,16 +128,6 @@
   "cn": "打开 App 时，如果离上次同步已超过设定的小时数，会自动同步一次；关掉后只能手动同步。",
   "tw": "打開 App 時，如果離上次同步已超過設定的小時數，會自動同步一次；關掉後只能手動同步。",
   "en": "When you open the app and the last sync is older than the set interval, prices sync once automatically. When off, sync manually only."
- },
- "ios.settings.syncInterval": {
-  "cn": "同步频率",
-  "tw": "同步頻率",
-  "en": "Sync interval"
- },
- "ios.settings.hours": {
-  "cn": "{n} 小时",
-  "tw": "{n} 小時",
-  "en": "{n}h"
  },
  "ios.settings.data.modifier": {
   "cn": "词缀数据",

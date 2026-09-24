@@ -1,4 +1,4 @@
-// 设置读写：UserDefaults 四键，键名与桌面 AppSettings 一致。
+// 设置读写：UserDefaults 两键（联盟、显示语言），键名与桌面 AppSettings 一致。
 // author: wangjie
 import Foundation
 
@@ -8,21 +8,16 @@ final class SettingsApi {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        defaults.register(defaults: ["defaultLeague": "", "displayLang": Lang.cn.rawValue, "autoSyncPrices": true, "priceSyncHours": 3])
+        defaults.register(defaults: ["defaultLeague": "", "displayLang": Lang.cn.rawValue])
     }
 
     func get() -> AppSettings {
         AppSettings(defaultLeague: defaults.string(forKey: "defaultLeague") ?? "",
-                    displayLang: Lang(rawValue: defaults.string(forKey: "displayLang") ?? "") ?? .cn,
-                    autoSyncPrices: defaults.bool(forKey: "autoSyncPrices"),
-                    priceSyncHours: defaults.integer(forKey: "priceSyncHours"))
+                    displayLang: Lang(rawValue: defaults.string(forKey: "displayLang") ?? "") ?? .cn)
     }
 
-    /// 保存；同步间隔钳到 1–24 小时（同桌面设置页）。
     func save(_ s: AppSettings) {
         defaults.set(s.defaultLeague, forKey: "defaultLeague")
         defaults.set(s.displayLang.rawValue, forKey: "displayLang")
-        defaults.set(s.autoSyncPrices, forKey: "autoSyncPrices")
-        defaults.set(min(24, max(1, s.priceSyncHours)), forKey: "priceSyncHours")
     }
 }

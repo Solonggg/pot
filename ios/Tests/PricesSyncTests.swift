@@ -29,10 +29,10 @@ extension PricesNetworkTests {
             }
         }
 
-        private func makeSync(_ league: String = "Standard", auto: Bool = true, offline: Bool = false) -> PricesSync {
+        private func makeSync(_ league: String = "Standard", offline: Bool = false) -> PricesSync {
             let proto: AnyClass = offline ? OfflineProtocol.self : Stub.self
             return PricesSync(api: PricesApi(protocols: [proto]), cacheURL: cacheURL,
-                              settings: { AppSettings(defaultLeague: league, displayLang: .cn, autoSyncPrices: auto, priceSyncHours: 3) },
+                              settings: { AppSettings(defaultLeague: league, displayLang: .cn) },
                               categoryDelay: .zero)
         }
 
@@ -56,20 +56,6 @@ extension PricesNetworkTests {
                 let parts = request.url!.pathComponents
                 return "\(parts[3])|\(parts[4])|\(url.queryItems?.first { $0.name == "Category" }?.value ?? "")"
             }
-        }
-
-        // MARK: shouldSync 边界
-
-        @Test("shouldSync 边界：无缓存、非法时刻、1 分钟、恰好 4h、差 1 分钟、超 4h")
-        func shouldSyncEdges() {
-            let now = Date(timeIntervalSince1970: 1_783_252_800)
-            let ago = { (s: TimeInterval) in now.addingTimeInterval(-s).ISO8601Format(.init(includingFractionalSeconds: true)) }
-            #expect(shouldSync(nil, now: now) && shouldSync("", now: now))
-            #expect(shouldSync("not-a-date", now: now))
-            #expect(!shouldSync(ago(60), now: now))
-            #expect(shouldSync(ago(defaultSyncInterval), now: now))
-            #expect(!shouldSync(ago(defaultSyncInterval - 60), now: now))
-            #expect(shouldSync(ago(defaultSyncInterval + 0.001), now: now))
         }
 
         // MARK: syncAll
@@ -110,64 +96,6 @@ extension PricesNetworkTests {
             let cache = try await makeSync().syncAll().value
             #expect(listCalls.count == 2)
             #expect(cache.data["currency|currency"] == nil && cache.data["unique|accessory"]?.count == 1)
-        }
-
-        // MARK: 调度
-
-        @Test("schedule：autoSyncPrices=false → 不触发同步")
-        func scheduleDisabled() {
-            fakeScout()
-            let sync = makeSync(auto: false)
-            sync.schedule()
-            #expect(!sync.isSyncing && Stub.requests.isEmpty)
-        }
-
-        @Test("schedule：缺缓存且开启 → 立即触发一次同步")
-        func scheduleWithoutCache() async throws {
-            fakeScout()
-            let sync = makeSync()
-            sync.schedule()
-            #expect(sync.isSyncing)
-            _ = try await sync.syncAll().value
-            #expect(metaCalls == 1)
-        }
-
-        @Test("schedule：缓存未到期 → 不触发")
-        func scheduleFreshCache() async throws {
-            fakeScout()
-            let sync = makeSync()
-            _ = try await sync.syncAll().value
-            sync.schedule()
-            #expect(!sync.isSyncing && metaCalls == 1)
-        }
-
-        @Test("leagueChanged：缓存已是该联盟且未过期 → 跳过")
-        func leagueChangedSameLeague() async throws {
-            fakeScout()
-            let sync = makeSync()
-            _ = try await sync.syncAll("Standard").value
-            let before = listCalls.count
-            sync.leagueChanged("Standard")
-            #expect(!sync.isSyncing && listCalls.count == before)
-        }
-
-        @Test("leagueChanged：新联盟 → 触发同步")
-        func leagueChangedNewLeague() async throws {
-            fakeScout()
-            let sync = makeSync()
-            _ = try await sync.syncAll("Standard").value
-            sync.leagueChanged("Runes of Aldur")
-            #expect(sync.isSyncing)
-            let cache = try await sync.syncAll().value
-            #expect(cache.league == "Runes of Aldur")
-        }
-
-        @Test("leagueChanged：自动同步关闭 → 不触发")
-        func leagueChangedDisabled() {
-            fakeScout()
-            let sync = makeSync(auto: false)
-            sync.leagueChanged("Runes of Aldur")
-            #expect(!sync.isSyncing && Stub.requests.isEmpty)
         }
 
         // MARK: 缓存优先读取（listWithCache）
