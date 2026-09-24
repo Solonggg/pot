@@ -12,9 +12,9 @@ enum CraftKind: String, CaseIterable, Identifiable {
     /// 取图标用的英文名
     func iconName(_ classCode: String) -> String {
         switch self {
-        case .transmute: CraftCatalog.transmute
-        case .augment: CraftCatalog.augment
-        case .regal: CraftCatalog.regal
+        case .transmute: CraftCatalog.transmutes[0].name
+        case .augment: CraftCatalog.augments[0].name
+        case .regal: CraftCatalog.regals[0].name
         case .alchemy: CraftCatalog.alchemy
         case .exalt: CraftCatalog.exalts[0].name
         case .chaos: CraftCatalog.chaos[0].name
@@ -68,9 +68,9 @@ struct CraftConfig: Equatable {
 
     func action(_ kind: CraftKind) -> CraftAction? {
         switch kind {
-        case .transmute: .transmute
-        case .augment: .augment
-        case .regal: .regal(side: side, homogenising: homogenising)
+        case .transmute: .transmute(grade: grade)
+        case .augment: .augment(grade: grade)
+        case .regal: .regal(grade: grade, side: side, homogenising: homogenising)
         case .alchemy: .alchemy(side: side)
         case .exalt: .exalt(grade: grade, side: side, double: double, homogenising: homogenising)
         case .chaos: .chaos(grade: grade, removal: [nil, .side(.prefix), .side(.suffix), .whittle][removal])
@@ -559,7 +559,7 @@ struct CraftScreen: View {
         guard let state = UserDefaults.standard.string(forKey: "pot.craftState"), state != "empty", let pools = model.pools else { return }
         let reason = { (b: CraftBlock) in CraftText.block(b, store) }
         let seq: [CraftAction] = [
-            .transmute, .augment, .regal(side: nil, homogenising: false),
+            .transmute(grade: 0), .augment(grade: 0), .regal(grade: 0, side: nil, homogenising: false),
             .exalt(grade: 0, side: .prefix, double: false, homogenising: false),
             .exalt(grade: 1, side: .suffix, double: false, homogenising: false),
             .chaos(grade: 0, removal: .whittle),

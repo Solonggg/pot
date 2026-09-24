@@ -8,11 +8,13 @@ enum CraftAction: Hashable, Sendable {
     /// 混沌石的删除方式：左旋/右旋抺除之兆定向删一侧，削切之兆删词缀等级最低的
     enum Removal: Hashable, Sendable { case side(AffixSide), whittle }
 
-    case transmute
-    case augment
-    /// 富豪石；side = Sinistral/Dextral Coronation 预兆（暂无官方译名），homogenising = 均匀加冕之兆
-    case regal(side: AffixSide?, homogenising: Bool)
-    /// 点金石；side = Sinistral/Dextral Alchemy 预兆（暂无官方译名，该侧词缀数拉满）
+    /// 蜕变石；grade 为 CraftCatalog.transmutes 下标
+    case transmute(grade: Int)
+    /// 增幅石；grade 为 CraftCatalog.augments 下标
+    case augment(grade: Int)
+    /// 富豪石；grade 为 CraftCatalog.regals 下标，side = 左旋/右旋加冕之兆，homogenising = 均匀加冕之兆
+    case regal(grade: Int, side: AffixSide?, homogenising: Bool)
+    /// 点金石；side = 左旋/右旋炼金之兆（该侧词缀数拉满）
     case alchemy(side: AffixSide?)
     /// 崇高石；grade 为 CraftCatalog.exalts 下标，double = 大幅提升之兆，homogenising = 均匀喜悦之兆
     case exalt(grade: Int, side: AffixSide?, double: Bool, homogenising: Bool)
@@ -51,9 +53,9 @@ struct CraftEngine: Sendable {
     /// 不能执行时返回原因。
     func check(_ action: CraftAction, _ item: CraftItem) -> CraftBlock? {
         switch action {
-        case .transmute: checkTransmute(item)
-        case .augment: checkAugment(item)
-        case let .regal(side, homo): checkRegal(item, side: side, homogenising: homo)
+        case let .transmute(grade): checkTransmute(item, grade: grade)
+        case let .augment(grade): checkAugment(item, grade: grade)
+        case let .regal(grade, side, homo): checkRegal(item, grade: grade, side: side, homogenising: homo)
         case .alchemy: checkAlchemy(item)
         case let .exalt(grade, side, double, homo): checkExalt(item, grade: grade, side: side, double: double, homogenising: homo)
         case let .chaos(_, removal): checkChaos(item, removal: removal)
@@ -74,9 +76,9 @@ struct CraftEngine: Sendable {
         var it = item
         var log: [CraftEvent] = []
         switch action {
-        case .transmute: applyTransmute(&it, &log, &rng)
-        case .augment: applyAugment(&it, &log, &rng)
-        case let .regal(side, homo): applyRegal(&it, &log, &rng, side: side, homogenising: homo)
+        case let .transmute(grade): applyTransmute(&it, &log, &rng, grade: grade)
+        case let .augment(grade): applyAugment(&it, &log, &rng, grade: grade)
+        case let .regal(grade, side, homo): applyRegal(&it, &log, &rng, grade: grade, side: side, homogenising: homo)
         case let .alchemy(side): applyAlchemy(&it, &log, &rng, side: side)
         case let .exalt(grade, side, double, homo): applyExalt(&it, &log, &rng, grade: grade, side: side, double: double, homogenising: homo)
         case let .chaos(grade, removal): applyChaos(&it, &log, &rng, grade: grade, removal: removal)

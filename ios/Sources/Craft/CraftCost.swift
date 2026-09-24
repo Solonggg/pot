@@ -11,10 +11,10 @@ extension CraftEngine {
     func costItems(_ action: CraftAction, _ item: CraftItem) -> [CraftCostItem] {
         var names: [String] = []
         switch action {
-        case .transmute: names = [CraftCatalog.transmute]
-        case .augment: names = [CraftCatalog.augment]
-        case let .regal(side, homo):
-            names = [CraftCatalog.regal] + (side.map { [CraftCatalog.omenCrown($0)] } ?? []) + (homo ? [CraftCatalog.omenHomoCrown] : [])
+        case let .transmute(grade): names = [CraftCatalog.transmutes[grade].name]
+        case let .augment(grade): names = [CraftCatalog.augments[grade].name]
+        case let .regal(grade, side, homo):
+            names = [CraftCatalog.regals[grade].name] + (side.map { [CraftCatalog.omenCrown($0)] } ?? []) + (homo ? [CraftCatalog.omenHomoCrown] : [])
         case let .alchemy(side):
             names = [CraftCatalog.alchemy] + (side.map { [CraftCatalog.omenAlchemy($0)] } ?? [])
         case let .exalt(grade, side, double, homo):

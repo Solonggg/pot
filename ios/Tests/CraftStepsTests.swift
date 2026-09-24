@@ -144,9 +144,9 @@ private struct StepChecker {
         let side = a.gen.flatMap(AffixSide.init(rawValue:))
         let grade = [0, 35, 50].firstIndex(of: a.minFloor ?? 0)!
         switch a.kind {
-        case "transmute": return .transmute
-        case "augment": return .augment
-        case "regal": return .regal(side: side, homogenising: a.homogenising == true)
+        case "transmute": return .transmute(grade: 0)
+        case "augment": return .augment(grade: 0)
+        case "regal": return .regal(grade: 0, side: side, homogenising: a.homogenising == true)
         case "alchemy": return .alchemy(side: side)
         case "exalt": return .exalt(grade: grade, side: side, double: a.greater == true, homogenising: a.homogenising == true)
         case "chaos":

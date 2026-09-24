@@ -62,18 +62,18 @@ private extension CraftItem {
 
 struct CraftEngineTests {
     @Test func transmuteAndAugment() throws {
-        let magic = try run([.transmute])
+        let magic = try run([.transmute(grade: 0)])
         #expect(magic.rarity == .magic && magic.affixes.count == 1)
-        #expect(engine.check(.transmute, magic) == .rarity([.normal]))
-        let two = try run([.augment], on: magic)
+        #expect(engine.check(.transmute(grade: 0), magic) == .rarity([.normal]))
+        let two = try run([.augment(grade: 0)], on: magic)
         #expect(two.prefixes.count == 1 && two.suffixes.count == 1)
-        #expect(engine.check(.augment, two) == .augmentNeedsOne)
+        #expect(engine.check(.augment(grade: 0), two) == .augmentNeedsOne)
     }
 
     @Test func regalAddsToOmenSide() throws {
-        let magic = try run([.transmute])
+        let magic = try run([.transmute(grade: 0)])
         let side: AffixSide = magic.prefixes.isEmpty ? .prefix : .suffix
-        let rare = try run([.regal(side: side, homogenising: false)], on: magic)
+        let rare = try run([.regal(grade: 0, side: side, homogenising: false)], on: magic)
         #expect(rare.rarity == .rare && rare.list(side).count == 1 && rare.affixes.count == 2)
     }
 
@@ -95,7 +95,7 @@ struct CraftEngineTests {
         let pre = try run([.alchemy(side: .prefix)])
         #expect(pre.prefixes.count == 3 && pre.suffixes.count == 1)
         // 魔法物品也能点金：原有词缀不保留，重掷四条
-        let magic = try run([.transmute, .augment])
+        let magic = try run([.transmute(grade: 0), .augment(grade: 0)])
         var rng = CraftRandom(seed: 5)
         let out = engine.apply(.alchemy(side: nil), magic, &rng)
         #expect(out.item.affixes.count == 4 && Set(out.item.affixes.map(\.id)).isDisjoint(with: magic.affixes.map(\.id)))
@@ -166,7 +166,7 @@ struct CraftEngineTests {
 
     @Test func essenceAndCraftedCap() throws {
         let e = pools.essences[0]
-        let rare = try run([.transmute, .essence(e)])
+        let rare = try run([.transmute(grade: 0), .essence(e)])
         #expect(rare.rarity == .rare && rare.affixes.filter(\.crafted).count == 1)
         #expect(rare.affixes.first { $0.crafted }?.mod.pool == "essence")
         // 工艺词缀位已满：完美精髓不能用
@@ -316,7 +316,7 @@ struct CraftEngineStressTests {
         let eng = CraftEngine(pools: p)
         var rng = CraftRandom(seed: 2026)
         var actions: [CraftAction] = [
-            .transmute, .augment, .regal(side: nil, homogenising: false), .alchemy(side: .suffix),
+            .transmute(grade: 0), .augment(grade: 0), .regal(grade: 0, side: nil, homogenising: false), .alchemy(side: .suffix),
             .exalt(grade: 1, side: nil, double: true, homogenising: false), .exalt(grade: 0, side: .prefix, double: false, homogenising: true),
             .chaos(grade: 2, removal: .whittle), .chaos(grade: 0, removal: .side(.prefix)), .annul(side: nil, double: false, light: false),
             .fracture, .desecrate(grade: .ancient, side: nil, lord: nil, echoes: true), .revealRoll, .revealPick(0), .addSocket,

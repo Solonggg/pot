@@ -1,0 +1,87 @@
+// 做装几率与新档位：高阶/完美蜕变、增幅、富豪的最低词缀等级，还能出的词缀几率，一步结果几率与中位次数（小词缀池手算）。
+// author: wangjie
+import Foundation
+import Testing
+@testable import Pot
+
+private func mod(_ id: Int, _ side: AffixSide, _ family: String, ilvl: Int, weight: Int) -> SimMod {
+    SimMod(id: id, pool: "normal", side: side, family: family, name: "m\(id)", tier: 1, ilvl: ilvl, weight: weight,
+           statId: nil, textEn: "text \(id)", textCn: nil, textTw: nil)
+}
+
+/// 前缀 A 100、B 300、C 100（词缀等级 50），后缀 U 100、V 200（词缀等级 45），合计 800。
+private let a = mod(1, .prefix, "A", ilvl: 1, weight: 100)
+private let b = mod(2, .prefix, "B", ilvl: 1, weight: 300)
+private let c = mod(3, .prefix, "C", ilvl: 50, weight: 100)
+private let u = mod(11, .suffix, "U", ilvl: 1, weight: 100)
+private let v = mod(12, .suffix, "V", ilvl: 45, weight: 200)
+private let engine = CraftEngine(pools: CraftPools(classCode: "Wand", category: nil, normal: [a, b, c, u, v], desecrated: [],
+                                                   essences: [], socketables: [], tags: [:], exclusion: [:]))
+
+private func item(_ rarity: Rarity, _ mods: [SimMod]) -> CraftItem {
+    var it = CraftItem(classCode: "Wand", itemLevel: 82)
+    it.rarity = rarity
+    for m in mods { engine.add(m, to: &it) }
+    return it
+}
+
+private func added(_ mods: SimMod...) -> [CraftEvent] { mods.enumerated().map { .added(Affix(id: 100 + $0, mod: $1)) } }
+
+private func near(_ x: Double?, _ y: Double) -> Bool { x.map { abs($0 - y) < 1e-9 } ?? false }
+
+struct CraftChanceTests {
+    @Test func greaterAndPerfectGradesRaiseFloor() {
+        var rng = CraftRandom(seed: 3)
+        for _ in 0 ..< 50 {
+            let out = engine.apply(.transmute(grade: 1), item(.normal, []), &rng).item
+            #expect(out.affixes.allSatisfy { $0.mod.ilvl >= 44 })
+        }
+        #expect(engine.check(.transmute(grade: 2), item(.normal, [])) == .poolEmpty)
+        #expect(engine.check(.augment(grade: 1), item(.magic, [a])) == nil)
+        #expect(engine.check(.augment(grade: 2), item(.magic, [a])) == .poolEmpty)
+        #expect(engine.check(.regal(grade: 2, side: nil, homogenising: false), item(.magic, [c])) == .poolEmpty)
+        let rare = engine.apply(.regal(grade: 1, side: nil, homogenising: false), item(.magic, [a]), &rng).item
+        #expect(rare.rarity == .rare && rare.affixes.last.map { $0.mod.ilvl >= 35 } == true)
+    }
+
+    @Test func costUsesGradeName() {
+        #expect(engine.costItems(.augment(grade: 2), item(.magic, [a])).map(\.currency) == ["Perfect Orb of Augmentation"])
+        #expect(engine.costItems(.regal(grade: 1, side: nil, homogenising: false), item(.magic, [a])).map(\.currency) == ["Greater Regal Orb"])
+    }
+
+    @Test func addChancesNormaliseOverOpenSides() {
+        let all = Dictionary(uniqueKeysWithValues: engine.addChances(item(.normal, [])).map { ($0.mod.family, $0.chance) })
+        #expect(near(all["A"], 0.125) && near(all["B"], 0.375) && near(all["V"], 0.25))
+        // 魔法物品前缀已满，只剩后缀
+        let suffixOnly = engine.addChances(item(.magic, [a]))
+        #expect(suffixOnly.map(\.mod.family) == ["U", "V"])
+        #expect(near(suffixOnly[1].chance, 2.0 / 3))
+    }
+
+    @Test func exaltChanceIsWeightShare() {
+        let p = engine.outcomeChance(.exalt(grade: 0, side: nil, double: false, homogenising: false), before: item(.rare, [a]), events: added(v))
+        #expect(near(p, 200.0 / 700))
+    }
+
+    @Test func greaterExaltationMultipliesInOrder() {
+        let p = engine.outcomeChance(.exalt(grade: 0, side: nil, double: true, homogenising: false), before: item(.rare, [a]), events: added(v, b))
+        #expect(near(p, 200.0 / 700 * 300.0 / 500))
+    }
+
+    @Test func chaosSumsOverRemovals() {
+        let p = engine.outcomeChance(.chaos(grade: 0, removal: nil), before: item(.rare, [a, u]),
+                                     events: [.removed(Affix(id: 1, mod: a))] + added(b))
+        #expect(near(p, 3.0 / 7))
+    }
+
+    @Test func noChanceForDeterministicSteps() {
+        #expect(engine.outcomeChance(.fracture, before: item(.rare, [a, b, u, v]), events: []) == nil)
+    }
+
+    @Test func medianTries() {
+        #expect(CraftEngine.medianTries(0.5) == 1)
+        #expect(CraftEngine.medianTries(1000.0 / 89725) == 62)
+        #expect(CraftEngine.medianTries(1) == 1)
+        #expect(CraftEngine.medianTries(0) == nil)
+    }
+}

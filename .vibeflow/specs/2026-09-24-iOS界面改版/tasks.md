@@ -24,10 +24,10 @@
 - next: 无；库里有几条精髓/完美精髓只译了一半或缺译（如「+#点力量, Dexterity or Intelligence」「Mark of the Abyssal Lord」），属数据问题
 
 ## T4 做装内核：新档位、还能出的词缀几率、步骤几率与中位次数
-- status: todo
+- status: done
 - depends: T1
-- evidence:
-- next: CraftCatalog 三张档位表与 CraftAction grade，写单测
+- evidence: evidence/T4-ios-test.log（130 测试全过，含 CraftChanceTests 8 例：三种新档位最低词缀等级与池空、成本名、还能出的词缀归一、崇高/大幅提升/混沌手算几率、中位次数；单步对拍 CraftStepsTests 不受影响）
+- next: 无
 
 ## T5 做装界面：档位平铺、使用弹层、还能出的词缀、重试、步骤几率、物品卡 B 样式
 - status: todo

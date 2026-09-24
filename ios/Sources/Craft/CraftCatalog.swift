@@ -7,10 +7,10 @@ enum CraftCatalog {
     static let exalts: [(name: String, floor: Int)] = [("Exalted Orb", 0), ("Greater Exalted Orb", 35), ("Perfect Exalted Orb", 50)]
     /// 混沌石档位
     static let chaos: [(name: String, floor: Int)] = [("Chaos Orb", 0), ("Greater Chaos Orb", 35), ("Perfect Chaos Orb", 50)]
-
-    static let transmute = "Orb of Transmutation"
-    static let augment = "Orb of Augmentation"
-    static let regal = "Regal Orb"
+    /// 蜕变石、增幅石、富豪石档位（最低词缀等级出自 game.db 通货说明）
+    static let transmutes: [(name: String, floor: Int)] = [("Orb of Transmutation", 0), ("Greater Orb of Transmutation", 44), ("Perfect Orb of Transmutation", 70)]
+    static let augments: [(name: String, floor: Int)] = [("Orb of Augmentation", 0), ("Greater Orb of Augmentation", 44), ("Perfect Orb of Augmentation", 70)]
+    static let regals: [(name: String, floor: Int)] = [("Regal Orb", 0), ("Greater Regal Orb", 35), ("Perfect Regal Orb", 50)]
     static let alchemy = "Orb of Alchemy"
     static let annul = "Orb of Annulment"
     static let fracture = "Fracturing Orb"
