@@ -464,11 +464,11 @@ struct CraftScreen: View {
         return short.isEmpty ? className(v.code) : "\(className(v.code))·\(short)"
     }
 
-    /// 剩余词缀池计数：「前缀 6 · 后缀已满」；普通物品按变成魔法后算
+    /// 剩余词缀池计数：「前缀 6 · 后缀已满」；按物品能做到的最高稀有度算上限
     private var poolSummary: String {
         guard let engine = model.engine else { return "" }
         var it = model.item
-        if it.rarity == .normal { it.rarity = .magic }
+        it.rarity = engine.topRarity(it)
         let fams = engine.addChances(it).map(\.mod)
         return AffixSide.allCases.map { s in
             let name = store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")

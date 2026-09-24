@@ -1,4 +1,4 @@
-// 做装几率与新档位：高阶/完美蜕变、增幅、富豪的最低词缀等级，还能出的词缀几率，使用弹层的可能出现的词缀，一步结果几率与中位次数（小词缀池手算）。
+// 做装几率与新档位：高阶/完美蜕变、增幅、富豪的最低词缀等级，还能出的词缀几率，使用弹层的可能出现的词缀，按基底的词缀上限，一步结果几率与中位次数（小词缀池手算）。
 // author: wangjie
 import Foundation
 import Testing
@@ -72,10 +72,34 @@ struct CraftChanceTests {
     @Test func addChancesNormaliseOverOpenSides() {
         let all = Dictionary(uniqueKeysWithValues: engine.addChances(item(.normal, [])).map { ($0.mod.family, $0.chance) })
         #expect(near(all["A"], 0.125) && near(all["B"], 0.375) && near(all["V"], 0.25))
-        // 魔法物品前缀已满，只剩后缀
-        let suffixOnly = engine.addChances(item(.magic, [a]))
-        #expect(suffixOnly.map(\.mod.family) == ["U", "V"])
-        #expect(near(suffixOnly[1].chance, 2.0 / 3))
+        // 魔法物品按稀有上限算：前缀还能出 B、C，后缀 U、V，共 700
+        let magic = Dictionary(uniqueKeysWithValues: engine.addChances(item(.magic, [a])).map { ($0.mod.family, $0.chance) })
+        #expect(magic.keys.sorted() == ["B", "C", "U", "V"] && near(magic["B"], 3.0 / 7))
+    }
+
+    @Test func capsFollowBaseClass() {
+        let pools = { (code: String) in CraftPools(classCode: code, category: nil, normal: [a, b, c, u, v], desecrated: [],
+                                                   essences: [], socketables: [], tags: [:], exclusion: [:]) }
+        let on = { (code: String, rarity: Rarity, mods: [SimMod]) -> (CraftEngine, CraftItem) in
+            let e = CraftEngine(pools: pools(code))
+            var it = CraftItem(classCode: code, itemLevel: 82)
+            it.rarity = rarity
+            for m in mods { e.add(m, to: &it) }
+            return (e, it)
+        }
+        // 珠宝稀有每侧 2 条：两条前缀即满，剩余词缀池只剩后缀
+        let (jewel, twoPrefixes) = on("Ruby", .rare, [a, b])
+        #expect(jewel.cap(twoPrefixes, .prefix) == 2)
+        #expect(jewel.addChances(twoPrefixes).map(\.mod.family) == ["U", "V"])
+        // 药剂不能升稀有：富豪、点金不能用，剩余词缀池按魔法 1 条算
+        let (flask, magicFlask) = on("LifeFlask", .magic, [a])
+        #expect(flask.check(.regal(grade: 0, side: nil, homogenising: false), magicFlask) == .notForBase)
+        #expect(flask.check(.alchemy(side: nil), CraftItem(classCode: "LifeFlask", itemLevel: 82)) == .notForBase)
+        #expect(flask.addChances(magicFlask).map(\.mod.family) == ["U", "V"])
+        // 瑟雷的凯旋：稀有后缀上限 +1
+        var (wand, rare) = on("Wand", .rare, [a])
+        rare.serle = true
+        #expect(wand.cap(rare, .suffix) == 4 && wand.cap(rare, .prefix) == 3)
     }
 
     @Test func exaltChanceIsWeightShare() {

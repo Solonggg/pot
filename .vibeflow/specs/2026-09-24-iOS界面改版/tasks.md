@@ -59,6 +59,12 @@
 - evidence: evidence/T10-ios-test.log（117 测试全过）；evidence/T10-price-detail-sync.png（启动 10 秒后列表与详情同为 4,604 div、1 div = 500.5 ex，底部标签「物价」）
 - next: 无
 
+## T11 剩余词缀池按填满算、基底词缀上限、做装卡片去深色底（D16、D17）
+- status: done
+- depends: T10
+- evidence: evidence/T11-ios-test.log（118 测试全过，含 capsFollowBaseClass：珠宝每侧 2 条、药剂不能富豪与点金且池按魔法算、瑟雷的凯旋后缀 4 条；魔法物品剩余词缀池按稀有上限列出两侧；单步对拍不受影响）；evidence/T11-craft-bg-before-after.png（左改前、右改后）
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

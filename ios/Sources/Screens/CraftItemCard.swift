@@ -45,7 +45,6 @@ struct CraftItemCard: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.bgDeep, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
         .contentShape(Rectangle())
         // 点卡片换基底与物品等级；卡内的揭示等按钮优先响应
@@ -253,7 +252,6 @@ struct CraftChancePanel: View {
                 }
             }
         }
-        .background(Palette.bgDeep, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }

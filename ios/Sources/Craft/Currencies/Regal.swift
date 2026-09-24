@@ -3,6 +3,7 @@
 extension CraftEngine {
     func checkRegal(_ item: CraftItem, grade: Int, side: AffixSide?, homogenising: Bool) -> CraftBlock? {
         if item.rarity != .magic { return .rarity([.magic]) }
+        if topRarity(item) != .rare { return .notForBase }
         if homogenising && itemTags(item).isEmpty { return .noAnchor }
         var rare = item
         rare.rarity = .rare

@@ -97,13 +97,18 @@ struct CraftEngine: Sendable {
 
     // MARK: - 词缀位
 
-    /// 一侧词缀上限：普通 0，魔法 1，稀有 3（瑟雷的凯旋后缀 +1）。
+    /// 一侧词缀上限：普通 0，魔法 1，稀有按基底（珠宝 2，其余 3）；瑟雷的凯旋后缀 +1。
     func cap(_ item: CraftItem, _ side: AffixSide) -> Int {
         switch item.rarity {
         case .normal: 0
         case .magic: 1
-        case .rare: side == .suffix && item.serle ? 4 : 3
+        case .rare: (CraftCatalog.rareCap(item.classCode) ?? 3) + (side == .suffix && item.serle ? 1 : 0)
         }
+    }
+
+    /// 这件物品能做到的最高稀有度：能升稀有的为稀有，否则为魔法（剩余词缀池按它算上限）
+    func topRarity(_ item: CraftItem) -> Rarity {
+        CraftCatalog.rareCap(item.classCode) == nil ? .magic : .rare
     }
 
     /// 一侧已占用（含待揭示的亵渎词缀）。

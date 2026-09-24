@@ -4,10 +4,10 @@
 import Foundation
 
 extension CraftEngine {
-    /// 当前物品加一条普通词缀时各词条的几率：有空位的各侧合在一起按权重归一；普通物品按变成魔法后算。
+    /// 剩余词缀池：物品按最高稀有度填满时还能加的词条，有空位的各侧合在一起按权重归一。
     func addChances(_ item: CraftItem) -> [(mod: SimMod, chance: Double)] {
         var it = item
-        if it.rarity == .normal { it.rarity = .magic }
+        it.rarity = topRarity(item)
         return shares(it, AffixSide.allCases, 0, false)
     }
 

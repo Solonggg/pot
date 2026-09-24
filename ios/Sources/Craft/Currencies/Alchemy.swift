@@ -3,7 +3,8 @@
 // author: wangjie
 extension CraftEngine {
     func checkAlchemy(_ item: CraftItem) -> CraftBlock? {
-        item.rarity == .rare ? .rarity([.normal, .magic]) : nil
+        if item.rarity == .rare { return .rarity([.normal, .magic]) }
+        return topRarity(item) == .rare ? nil : .notForBase
     }
 
     func applyAlchemy(_ item: inout CraftItem, _ log: inout [CraftEvent], _ rng: inout CraftRandom, side: AffixSide?) {

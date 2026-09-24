@@ -47,6 +47,13 @@ enum CraftCatalog {
     private static let jewel: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond"]
     private static let waystone: Set<String> = ["Waystone Low", "Waystone Mid", "Waystone Top"]
 
+    /// 稀有时每侧词缀上限：珠宝 2，其余 3；药剂、圣物、碑牌不能升稀有，返回 nil
+    static func rareCap(_ classCode: String) -> Int? {
+        if jewel.contains(classCode) { return 2 }
+        if ["Flask", "Relic", "Tablet"].contains(where: classCode.hasSuffix) { return nil }
+        return 3
+    }
+
     static func bonePart(_ classCode: String) -> BonePart {
         if armour.contains(classCode) { return .rib }
         if jewellery.contains(classCode) { return .collarbone }
