@@ -265,9 +265,9 @@
   "en": "Rare items"
  },
  "ios.craft.groupDeterministic": {
-  "cn": "确定性",
-  "tw": "確定性",
-  "en": "Deterministic"
+  "cn": "工艺",
+  "tw": "工藝",
+  "en": "Crafting"
  },
  "ios.craft.groupSocket": {
   "cn": "镶嵌",
@@ -638,11 +638,6 @@
   "cn": "中位约 {n} 次",
   "tw": "中位約 {n} 次",
   "en": "Median ≈ {n} tries"
- },
- "ios.craft.groupAllBlocked": {
-  "cn": "当前物品都用不了",
-  "tw": "目前物品都用不了",
-  "en": "None usable now"
  },
  "ios.craft.minModLevel": {
   "cn": "最低词缀等级 {n}",

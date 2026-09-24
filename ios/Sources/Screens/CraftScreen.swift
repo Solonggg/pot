@@ -1,5 +1,5 @@
 // 模拟做装：导航栏（左重置，右回退、重试）→ 物品卡（点卡片换基底与物品等级；前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）
-// → 剩余词缀池（可折叠）→ 通货托盘（每种通货一列、各档竖排，不可用置灰，整组都不能用时收成一行）→ 步骤记录（几率、单次花费、消耗中位数）。
+// → 剩余词缀池（可折叠）→ 通货托盘（每种通货一列、各档竖排，不可用置灰，整组都不能用时不显示）→ 步骤记录（几率、单次花费、消耗中位数）。
 // 有可用预兆或要选具体通货（精髓、遗骨、镶嵌物）的点开使用弹层，其余点了直接用。
 // DEBUG 下启动参数 -pot.craftBase "code|category" 直选基底、-pot.craftState 直达各状态（截图用，sheet-<通货> 直开该通货的使用弹层）、
 // -pot.craftScroll tray|steps 滚到托盘或步骤记录。
@@ -370,8 +370,6 @@ struct CraftScreen: View {
     @Environment(AppStore.self) private var store
     @State private var model = CraftModel()
     @State private var classes: [String: CraftClass] = [:]
-    /// 整组不能用时仍被点开的组
-    @State private var openGroups: Set<String> = []
     /// 截图用：滚到指定区块（tray / steps）
     @State private var scrollTarget: String?
 
@@ -505,15 +503,13 @@ struct CraftScreen: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(CraftKind.sections, id: \.key) { section in
                 let tiles = section.kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
-                let allBlocked = tiles.allSatisfy { model.firstBlock($0) != nil }
                 // 同一通货的各档竖排：第 g 行放各通货的第 g 档，没有这一档的留空
                 let rows = (0 ..< (section.kinds.map(\.grades.count).max() ?? 1)).map { g in
                     section.kinds.map { k in g < k.grades.count ? CraftTile(kind: k, grade: g) : nil }
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    if allBlocked && !openGroups.contains(section.key) {
-                        foldedGroup(section.key, section.kinds)
-                    } else {
+                // 当前物品整组都用不了时不显示这一组
+                if tiles.contains(where: { model.firstBlock($0) == nil }) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text(store.t(section.key)).font(.system(size: 12)).foregroundStyle(Palette.muted)
                         Grid(horizontalSpacing: 8, verticalSpacing: 8) {
                             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
@@ -525,29 +521,10 @@ struct CraftScreen: View {
                             }
                         }
                     }
+                    .transition(.opacity)
                 }
             }
         }
-    }
-
-    /// 整组都不能用：收成一行，点开照常显示
-    private func foldedGroup(_ key: String, _ kinds: [CraftKind]) -> some View {
-        Button { withAnimation(.easeOut(duration: 0.2)) { _ = openGroups.insert(key) } } label: {
-            HStack(spacing: 6) {
-                Text(store.t(key)).foregroundStyle(Palette.muted)
-                Text(kinds.map { $0.title(store) }.joined(separator: "、")).foregroundStyle(Palette.faint).lineLimit(1)
-                Spacer(minLength: 6)
-                Text(store.t("ios.craft.groupAllBlocked")).foregroundStyle(Palette.goldLine).lineLimit(1)
-                Image(systemName: "chevron.down").font(.system(size: 11)).foregroundStyle(Palette.muted)
-            }
-            .font(.system(size: 12))
-            .padding(.horizontal, 12)
-            .frame(height: 40)
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     private func tile(_ t: CraftTile) -> some View {

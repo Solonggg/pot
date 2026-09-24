@@ -179,7 +179,7 @@ struct CraftItemCard: View {
     }
 }
 
-/// 词缀池面板（剩余词缀池、使用弹层里的可能出现的词缀）：按词缀族合并，有几率时显示几率与条形，点开看各阶；标题行可收起整个面板。
+/// 词缀池面板（剩余词缀池、使用弹层里的可能出现的词缀）：按词缀族合并，有几率时显示几率，点开看各阶；标题行可收起整个面板。
 struct CraftChancePanel: View {
     @Environment(AppStore.self) private var store
     let title: String
@@ -271,15 +271,6 @@ struct CraftChancePanel: View {
                         Spacer(minLength: 6)
                         if let p = f.chance { Text(CraftText.percent(p)).font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.fg) }
                         Image(systemName: "chevron.down").font(.system(size: 10)).foregroundStyle(Palette.muted).rotationEffect(.degrees(on ? 180 : 0))
-                    }
-                    if let p = f.chance {
-                        GeometryReader { g in
-                            ZStack(alignment: .leading) {
-                                Capsule().fill(Palette.borderSoft)
-                                Capsule().fill(Palette.gold).frame(width: max(2, g.size.width * p))
-                            }
-                        }
-                        .frame(height: 3)
                     }
                 }
                 .contentShape(Rectangle())

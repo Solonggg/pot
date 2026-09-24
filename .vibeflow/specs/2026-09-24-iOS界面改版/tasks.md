@@ -65,6 +65,12 @@
 - evidence: evidence/T11-ios-test.log（118 测试全过，含 capsFollowBaseClass：珠宝每侧 2 条、药剂不能富豪与点金且池按魔法算、瑟雷的凯旋后缀 4 条；魔法物品剩余词缀池按稀有上限列出两侧；单步对拍不受影响）；evidence/T11-craft-bg-before-after.png（左改前、右改后）
 - next: 无
 
+## T12 托盘隐藏用不了的组、工艺改名、词缀池去进度条（D18）
+- status: done
+- depends: T11
+- evidence: evidence/T12-ios-test.log（118 测试全过）；evidence/T12-craft-tray-normal-rare.png（左普通物品只剩基础、镶嵌；右稀有物品只剩稀有物品、工艺、镶嵌）、T12-craft-pool-nobar.png
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7
