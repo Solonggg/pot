@@ -42,7 +42,7 @@
 - next: 无
 
 ## T6 截图核验与真机安装
-- status: todo
-- depends: T2, T3, T5
-- evidence:
-- next: 等前序任务
+- status: 待真机回归
+- depends: T2, T3, T5, T7
+- evidence: 各任务截图见 T2–T5、T7；evidence/T6-release-build.log（发布版编译成功，提交 2d9f6ae）、evidence/T6-device-install.log（已装到 iPhone 15 Pro Max）
+- next: 等用户在手机上看物品卡、词缀页、做装页、物价页与设置页，回复后改 done 并归档
