@@ -298,6 +298,18 @@ struct CraftUseSheet: View {
         }
     }
 
+    /// 完美精髓先删什么：按当前物品与结晶之兆，只会删一侧时写明前缀或后缀
+    private func removesLine(_ e: SimEffect) -> String? {
+        guard let list = model.engine?.perfectEssenceRemovable(model.item, e, removeSide: cfg.side), !list.isEmpty else { return nil }
+        let sides = Set(list.map { r -> AffixSide in
+            switch r {
+            case let .affix(a): a.mod.side
+            case let .unrevealed(s): s
+            }
+        })
+        return store.t(sides == [.prefix] ? "ios.craft.removesPrefix" : sides == [.suffix] ? "ios.craft.removesSuffix" : "ios.craft.removesAny")
+    }
+
     /// 精髓 / 镶嵌物列表：可用的在前，不可用的置灰
     private var effectList: some View {
         let usable = { (e: SimEffect) -> Bool in
@@ -313,6 +325,9 @@ struct CraftUseSheet: View {
                         BundleImage(path: model.icons[e.itemName], size: 28)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(CraftText.currency(e.itemName, store)).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
+                            if kind == .perfect, let removes = removesLine(e) {
+                                Text(removes).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                            }
                             Text(CraftText.effect(e, store.lang)).font(.system(size: 12)).foregroundStyle(Palette.fg2).lineLimit(2)
                         }
                         Spacer(minLength: 0)
@@ -342,6 +357,16 @@ struct CraftBaseSheet: View {
         guard n != model.itemLevel else { return }
         model.itemLevel = n
         model.load(store.gameData)
+    }
+
+    private var capBases: [CapBase] { (try? store.gameData?.capBases()) ?? [] }
+
+    /// 「Gloam Ring 前缀-1 后缀+1」
+    private func capBaseLabel(_ b: CapBase) -> String {
+        let sign = { (n: Int) in n > 0 ? "+\(n)" : "\(n)" }
+        let parts = [(b.prefix, "ios.craft.capPrefix"), (b.suffix, "ios.craft.capSuffix")].filter { $0.0 != 0 }
+            .map { store.t($0.1, ["n": sign($0.0)]) }
+        return ([CraftText.capBase(b, store)] + parts).joined(separator: " ")
     }
 
     var body: some View {
@@ -375,10 +400,20 @@ struct CraftBaseSheet: View {
                         ForEach(g.codes.flatMap(CraftLogic.variantsFor), id: \.self) { v in
                             let short = CraftLogic.variantShortLabel(v.category, store.lang)
                             let label = byCode[v.code].map { CraftLogic.classLabel($0, store.lang) } ?? v.code
-                            Chip(title: short.isEmpty ? label : "\(label)·\(short)", selected: model.variant == v) {
+                            Chip(title: short.isEmpty ? label : "\(label)·\(short)", selected: model.variant == v && model.capBase == nil) {
                                 model.variant = v
+                                model.capBase = nil
                                 model.load(store.gameData)
                                 store.dismissSheet()
+                            }
+                            // 戒指、护身符里自带前后缀上限增减的基底，跟在类别后面
+                            ForEach(capBases.filter { $0.classCode == v.code }, id: \.nameEn) { b in
+                                Chip(title: capBaseLabel(b), selected: model.capBase == b) {
+                                    model.variant = v
+                                    model.capBase = b
+                                    model.load(store.gameData)
+                                    store.dismissSheet()
+                                }
                             }
                         }
                     }

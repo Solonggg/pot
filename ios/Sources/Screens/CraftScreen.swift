@@ -8,7 +8,7 @@ import SwiftUI
 
 /// 托盘里的一种通货；蜕变、增幅、富豪、崇高、混沌分普通、高阶、完美三档，各占一格。
 enum CraftKind: String, CaseIterable, Identifiable {
-    case transmute, augment, regal, alchemy, exalt, chaos, annul, fracture, essence, perfect, bone, artificer, socket
+    case transmute, augment, regal, alchemy, exalt, chaos, annul, fracture, essence, perfect, bone, contempt, artificer, socket
     var id: String { rawValue }
 
     /// 各档英文名；不分档的只有一项
@@ -25,14 +25,18 @@ enum CraftKind: String, CaseIterable, Identifiable {
         case .artificer: [CraftCatalog.artificer]
         case .essence: ["Greater Essence of Battle"]
         case .perfect: ["Perfect Essence of Battle"]
-        case .bone: [""]
+        case .bone, .contempt: [""]
         case .socket: ["Iron Rune"]
         }
     }
 
     /// 取图标用的英文名
     func iconName(_ classCode: String, grade: Int = 0) -> String {
-        self == .bone ? CraftCatalog.boneName(.preserved, classCode) : grades[grade]
+        switch self {
+        case .bone: CraftCatalog.boneName(.preserved, classCode)
+        case .contempt: CraftCatalog.contemptName(classCode) ?? "Potent Liquid Contempt"
+        default: grades[grade]
+        }
     }
 
     /// 托盘名：单一通货用官方译名，成组的用文案
@@ -41,6 +45,7 @@ enum CraftKind: String, CaseIterable, Identifiable {
         case .essence: store.t("ios.craft.kindEssence")
         case .perfect: store.t("ios.craft.kindPerfect")
         case .bone: store.t("ios.craft.kindBone")
+        case .contempt: store.t("ios.craft.kindContempt")
         case .socket: store.t("ios.craft.kindSocket")
         default: CraftText.currency(grades[grade], store)
         }
@@ -52,7 +57,7 @@ enum CraftKind: String, CaseIterable, Identifiable {
     static let sections: [(key: String, kinds: [CraftKind])] = [
         ("ios.craft.groupBasic", [.transmute, .augment, .regal, .alchemy]),
         ("ios.craft.groupRare", [.exalt, .chaos, .annul, .fracture]),
-        ("ios.craft.groupDeterministic", [.essence, .perfect, .bone]),
+        ("ios.craft.groupDeterministic", [.essence, .perfect, .bone, .contempt]),
         ("ios.craft.groupSocket", [.artificer, .socket]),
     ]
 }
@@ -91,6 +96,7 @@ struct CraftConfig: Equatable {
         case .essence: effect.map { .essence($0) }
         case .perfect: effect.map { .perfectEssence($0, removeSide: side) }
         case .bone: .desecrate(grade: boneGrade, side: side, lord: lord, echoes: echoes)
+        case .contempt: .contempt
         case .artificer: .addSocket
         case .socket: effect.map { .socket($0) }
         }
@@ -115,6 +121,8 @@ struct CraftStep: Identifiable {
 final class CraftModel {
     private(set) var engine: CraftEngine?
     var variant: CraftVariant?
+    /// 选了自带上限增减的戒指、护身符基底时为该基底
+    var capBase: CapBase?
     var itemLevel = 82
     private(set) var item = CraftItem(classCode: "", itemLevel: 82)
     private(set) var history: [CraftItem] = []
@@ -135,7 +143,7 @@ final class CraftModel {
     /// 按当前基底与物品等级重新开始：词缀池在后台读库组装。
     func load(_ api: GameDataApi?, then: @escaping () -> Void = {}) {
         guard let api, let variant else { return }
-        let level = itemLevel
+        let level = itemLevel, base = capBase
         loadTask?.cancel()
         loadTask = Task {
             let pools = await Task.detached(priority: .userInitiated) {
@@ -144,6 +152,8 @@ final class CraftModel {
             guard !Task.isCancelled else { return }
             engine = pools.map(CraftEngine.init)
             item = CraftItem(classCode: variant.code, itemLevel: level)
+            item.prefixBonus = base?.prefix ?? 0
+            item.suffixBonus = base?.suffix ?? 0
             history = []
             steps = []
             lastEvents = []
@@ -308,6 +318,11 @@ enum CraftText {
         return text.isEmpty ? nil : text
     }
 
+    /// 自带上限增减的基底名：官方译名，缺译用英文
+    static func capBase(_ b: CapBase, _ store: AppStore) -> String {
+        (store.lang == .cn ? b.nameCn : store.lang == .tw ? b.nameTw : nil) ?? b.nameEn
+    }
+
     static func rarity(_ r: Rarity, _ store: AppStore) -> String {
         switch r {
         case .normal: store.t("ios.craft.rarityNormal")
@@ -457,6 +472,7 @@ struct CraftScreen: View {
     }
 
     private var variantTitle: String {
+        if let b = model.capBase { return CraftText.capBase(b, store) }
         guard let v = model.variant else { return "" }
         let short = CraftLogic.variantShortLabel(v.category, store.lang)
         return short.isEmpty ? className(v.code) : "\(className(v.code))·\(short)"
@@ -502,10 +518,12 @@ struct CraftScreen: View {
     private var tray: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(CraftKind.sections, id: \.key) { section in
-                let tiles = section.kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
+                // 液态怨恨只对珠宝显示
+                let kinds = section.kinds.filter { $0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil }
+                let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
                 // 同一通货的各档竖排：第 g 行放各通货的第 g 档，没有这一档的留空
-                let rows = (0 ..< (section.kinds.map(\.grades.count).max() ?? 1)).map { g in
-                    section.kinds.map { k in g < k.grades.count ? CraftTile(kind: k, grade: g) : nil }
+                let rows = (0 ..< (kinds.map(\.grades.count).max() ?? 1)).map { g in
+                    kinds.map { k in g < k.grades.count ? CraftTile(kind: k, grade: g) : nil }
                 }
                 // 当前物品整组都用不了时不显示这一组
                 if tiles.contains(where: { model.firstBlock($0) == nil }) {

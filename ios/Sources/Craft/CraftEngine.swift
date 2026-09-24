@@ -37,6 +37,8 @@ enum CraftAction: Hashable, Sendable {
     case addSocket
     /// 镶嵌符文、魂核等（含瑟雷的凯旋、阿斯垂德的创造）
     case socket(SimEffect)
+    /// 液态怨恨（珠宝）：删一条，加一条允许前缀或后缀 +1 的工艺词缀
+    case contempt
 }
 
 struct CraftEngine: Sendable {
@@ -68,6 +70,7 @@ struct CraftEngine: Sendable {
         case .fracture: checkFracture(item)
         case .addSocket: checkAddSocket(item)
         case let .socket(e): checkSocket(item, e)
+        case .contempt: checkContempt(item)
         }
     }
 
@@ -91,18 +94,24 @@ struct CraftEngine: Sendable {
         case .fracture: applyFracture(&it, &log, &rng)
         case .addSocket: applyAddSocket(&it, &log)
         case let .socket(e): applySocket(&it, &log, e)
+        case .contempt: applyContempt(&it, &log, &rng)
         }
         return CraftOutcome(item: it, events: log)
     }
 
     // MARK: - 词缀位
 
-    /// 一侧词缀上限：普通 0，魔法 1，稀有按基底（珠宝 2，其余 3）；瑟雷的凯旋后缀 +1。
+    /// 一侧词缀上限：普通 0，魔法 1，稀有按基底（CraftCatalog.rareCap），再加基底自带的增减、
+    /// 瑟雷的凯旋（后缀 +1）与液态怨恨的工艺词缀（另一侧 +1）。
     func cap(_ item: CraftItem, _ side: AffixSide) -> Int {
         switch item.rarity {
-        case .normal: 0
-        case .magic: 1
-        case .rare: (CraftCatalog.rareCap(item.classCode) ?? 3) + (side == .suffix && item.serle ? 1 : 0)
+        case .normal: return 0
+        case .magic: return 1
+        case .rare:
+            let grant = CraftCatalog.contemptMods.first { $0.side != side }!.family
+            let extra = (side == .prefix ? item.prefixBonus : item.suffixBonus) + (side == .suffix && item.serle ? 1 : 0)
+                + item.affixes.filter { $0.mod.family == grant }.count
+            return max(0, (CraftCatalog.rareCap(item.classCode) ?? 3) + extra)
         }
     }
 

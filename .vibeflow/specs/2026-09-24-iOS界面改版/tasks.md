@@ -71,6 +71,12 @@
 - evidence: evidence/T12-ios-test.log（118 测试全过）；evidence/T12-craft-tray-normal-rare.png（左普通物品只剩基础、镶嵌；右稀有物品只剩稀有物品、工艺、镶嵌）、T12-craft-pool-nobar.png
 - next: 无
 
+## T13 液态怨恨、戒指护身符上限增减、碑牌升稀有、完美精髓删除说明（D19）
+- status: done
+- depends: T12
+- evidence: evidence/T13-ios-test.log（120 测试全过，含 contemptSwapsOneModForExtraSlot：删一加一、另一侧上限 +1、两种词缀都会出、工艺位已满与非珠宝不能用；capBasesFromDatabase：13 个基底与增减值；capsFollowBaseClass 加碑牌可升稀有、基底 +2/-2）；evidence/T13-contempt-perfect-bases.png（红玉托盘里的液态怨恨、完美精髓删除说明、选底材里的戒指护身符基底）、T13-penumbra-ring.png
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

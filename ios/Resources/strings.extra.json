@@ -713,5 +713,35 @@
   "cn": "物价",
   "tw": "物價",
   "en": "Prices"
+ },
+ "ios.craft.kindContempt": {
+  "cn": "液态怨恨",
+  "tw": "液態怨恨",
+  "en": "Liquid Contempt"
+ },
+ "ios.craft.capPrefix": {
+  "cn": "前缀{n}",
+  "tw": "前綴{n}",
+  "en": "Prefix {n}"
+ },
+ "ios.craft.capSuffix": {
+  "cn": "后缀{n}",
+  "tw": "後綴{n}",
+  "en": "Suffix {n}"
+ },
+ "ios.craft.removesAny": {
+  "cn": "先随机删除一条词缀，再添加：",
+  "tw": "先隨機刪除一條詞綴，再添加：",
+  "en": "Removes a random modifier, then adds:"
+ },
+ "ios.craft.removesPrefix": {
+  "cn": "先随机删除一条前缀，再添加：",
+  "tw": "先隨機刪除一條前綴，再添加：",
+  "en": "Removes a random prefix, then adds:"
+ },
+ "ios.craft.removesSuffix": {
+  "cn": "先随机删除一条后缀，再添加：",
+  "tw": "先隨機刪除一條後綴，再添加：",
+  "en": "Removes a random suffix, then adds:"
  }
 }

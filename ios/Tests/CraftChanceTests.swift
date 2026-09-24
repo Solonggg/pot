@@ -69,6 +69,40 @@ struct CraftChanceTests {
         #expect(near(list.values.reduce(0, +), 1))
     }
 
+    @Test func contemptSwapsOneModForExtraSlot() {
+        let eng = CraftEngine(pools: CraftPools(classCode: "Ruby", category: nil, normal: [a, b, c, u, v], desecrated: [],
+                                                essences: [], socketables: [], tags: [:], exclusion: [:]))
+        var full = CraftItem(classCode: "Ruby", itemLevel: 82)
+        full.rarity = .rare
+        for m in [a, b, u, v] { eng.add(m, to: &full) }
+        var rng = CraftRandom(seed: 7)
+        var seen = Set<String>()
+        for _ in 0 ..< 40 {
+            let out = eng.apply(.contempt, full, &rng).item
+            // 删一条、加一条工艺词缀，加在删掉的那一侧，另一侧上限 +1
+            let crafted = out.affixes.filter(\.crafted)
+            #expect(out.affixes.count == 4 && crafted.count == 1)
+            guard let m = crafted.first?.mod else { continue }
+            seen.insert(m.family)
+            let other: AffixSide = m.side == .prefix ? .suffix : .prefix
+            #expect(eng.cap(out, other) == 3 && eng.cap(out, m.side) == 2)
+            #expect(eng.check(.contempt, out) == .craftedFull)
+        }
+        #expect(seen == ["ContemptSuffixAllowed", "ContemptPrefixAllowed"])
+        #expect(eng.check(.contempt, CraftItem(classCode: "Ruby", itemLevel: 82)) == .rarity([.rare]))
+        #expect(engine.check(.contempt, item(.rare, [a])) == .notForBase)
+        #expect(eng.costItems(.contempt, full).map(\.currency) == ["Potent Liquid Contempt"])
+    }
+
+    @MainActor @Test func capBasesFromDatabase() throws {
+        let bases = try GameDataApi(db: GameDB()).capBases()
+        let byName = Dictionary(uniqueKeysWithValues: bases.map { ($0.nameEn, $0) })
+        #expect(bases.count == 13 && Set(bases.map(\.classCode)) == ["Ring", "Amulet"])
+        #expect(byName["Penumbra Ring"].map { ($0.prefix, $0.suffix) } ?? (0, 0) == (2, -2))
+        #expect(byName["Absent Amulet"].map { ($0.prefix, $0.suffix) } ?? (0, 0) == (-1, -1))
+        #expect(byName["Portent Amulet"].map { ($0.prefix, $0.suffix) } ?? (0, 0) == (0, -1))
+    }
+
     @Test func addChancesNormaliseOverOpenSides() {
         let all = Dictionary(uniqueKeysWithValues: engine.addChances(item(.normal, [])).map { ($0.mod.family, $0.chance) })
         #expect(near(all["A"], 0.125) && near(all["B"], 0.375) && near(all["V"], 0.25))
@@ -96,6 +130,14 @@ struct CraftChanceTests {
         #expect(flask.check(.regal(grade: 0, side: nil, homogenising: false), magicFlask) == .notForBase)
         #expect(flask.check(.alchemy(side: nil), CraftItem(classCode: "LifeFlask", itemLevel: 82)) == .notForBase)
         #expect(flask.addChances(magicFlask).map(\.mod.family) == ["U", "V"])
+        // 碑牌按点了异界天赋：能升稀有，每侧 2 条
+        let (tablet, magicTablet) = on("Ritual Tablet", .magic, [a])
+        #expect(tablet.check(.regal(grade: 0, side: nil, homogenising: false), magicTablet) == nil)
+        // 基底自带增减：前缀 +2、后缀 -2
+        var (ring, rareRing) = on("Ring", .rare, [a])
+        rareRing.prefixBonus = 2
+        rareRing.suffixBonus = -2
+        #expect(ring.cap(rareRing, .prefix) == 5 && ring.cap(rareRing, .suffix) == 1)
         // 瑟雷的凯旋：稀有后缀上限 +1
         var (wand, rare) = on("Wand", .rare, [a])
         rare.serle = true

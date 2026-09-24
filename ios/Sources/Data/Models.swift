@@ -139,6 +139,13 @@ struct CraftClass: Codable, Hashable {
     struct Label3: Codable, Hashable { let en, cn, tw: String }
 }
 
+/// 自带前缀、后缀上限增减的基底（部分戒指、护身符）；名称缺译为 nil。
+struct CapBase: Hashable {
+    let classCode, nameEn: String
+    let nameCn, nameTw: String?
+    let prefix, suffix: Int
+}
+
 struct ModLeagueDef: Codable, Hashable {
     let id, realm, text: String
 }

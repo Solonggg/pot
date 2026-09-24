@@ -41,6 +41,7 @@ extension CraftEngine {
         case .fracture: names = [CraftCatalog.fracture]
         case .addSocket: names = [CraftCatalog.artificer]
         case let .socket(e): names = [e.itemName]
+        case .contempt: names = [CraftCatalog.contemptName(item.classCode) ?? ""]
         }
         return names.map { CraftCostItem(currency: $0, count: 1) }
     }

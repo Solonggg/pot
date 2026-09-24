@@ -47,12 +47,26 @@ enum CraftCatalog {
     private static let jewel: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond"]
     private static let waystone: Set<String> = ["Waystone Low", "Waystone Mid", "Waystone Top"]
 
-    /// 稀有时每侧词缀上限：珠宝 2，其余 3；药剂、圣物、碑牌不能升稀有，返回 nil
+    /// 稀有时每侧词缀上限：珠宝 2；碑牌按点了异界天赋（稀有最多 4 条）算 2；其余 3；药剂、圣物不能升稀有，返回 nil
     static func rareCap(_ classCode: String) -> Int? {
-        if jewel.contains(classCode) { return 2 }
-        if ["Flask", "Relic", "Tablet"].contains(where: classCode.hasSuffix) { return nil }
+        if jewel.contains(classCode) || classCode.hasSuffix("Tablet") { return 2 }
+        if ["Flask", "Relic"].contains(where: classCode.hasSuffix) { return nil }
         return 3
     }
+
+    /// 液态怨恨：普通珠宝用增幅液态怨恨，时光珠宝用远古增幅液态怨恨；不是珠宝返回 nil
+    static func contemptName(_ classCode: String) -> String? {
+        guard jewel.contains(classCode) else { return nil }
+        return classCode.hasPrefix("Time-Lost") ? "Ancient Potent Liquid Contempt" : "Potent Liquid Contempt"
+    }
+
+    /// 液态怨恨加的工艺词缀：前缀「允许的后缀 +1」、后缀「允许的前缀 +1」
+    static let contemptMods: [SimMod] = [
+        SimMod(id: -1, pool: "crafted", side: .prefix, family: "ContemptSuffixAllowed", name: "", tier: 1, ilvl: 1, weight: 0,
+               statId: "stat_718638445", textEn: "+1 Suffix Modifier allowed", textCn: "允许的后缀 +1", textTw: "允許後綴+1"),
+        SimMod(id: -2, pool: "crafted", side: .suffix, family: "ContemptPrefixAllowed", name: "", tier: 1, ilvl: 1, weight: 0,
+               statId: "stat_3182714256", textEn: "+1 Prefix Modifier allowed", textCn: "允许的前缀 +1", textTw: "允許前綴+1"),
+    ]
 
     static func bonePart(_ classCode: String) -> BonePart {
         if armour.contains(classCode) { return .rib }

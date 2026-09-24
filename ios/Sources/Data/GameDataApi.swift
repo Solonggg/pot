@@ -47,6 +47,26 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    /// 自带「±N Prefix/Suffix Modifier(s) allowed」固性属性的基底，按库内顺序；增减从英文固性属性行里取。
+    func capBases() throws -> [CapBase] {
+        try cached("capBases") {
+            try db.rows("""
+                SELECT i.class_code, i.name_en, i.name_cn, i.name_tw, d.tt_en FROM item i JOIN item_base_detail d ON d.item_id = i.id
+                WHERE d.tt_en LIKE '%Modifier% allowed%' ORDER BY i.sort
+                """).map { r in
+                let tip: GemTooltip = try json(r[4] ?? "")
+                var prefix = 0, suffix = 0
+                for line in tip.lines where line.k == "implicit" {
+                    let text = (line.s ?? []).map(\.t).joined()
+                    guard text.hasSuffix(" allowed"), let n = Int(text.prefix { $0 != " " }) else { continue }
+                    if text.contains("Prefix") { prefix += n } else if text.contains("Suffix") { suffix += n }
+                }
+                let name = { (s: String?) in s?.isEmpty == false ? s : nil }
+                return CapBase(classCode: r[0] ?? "", nameEn: r[1] ?? "", nameCn: name(r[2]), nameTw: name(r[3]), prefix: prefix, suffix: suffix)
+            }
+        }
+    }
+
     /// S4 某基底某词缀池（normal / desecrated / corrupted）的词缀；statId = scope.hash，无 scope 时只用 hash。
     func craftMods(classCode: String, pool: String = "normal") throws -> [CraftMod] {
         try cached("craftMods|\(classCode)|\(pool)") {

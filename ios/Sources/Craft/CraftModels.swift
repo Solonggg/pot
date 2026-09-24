@@ -106,6 +106,9 @@ struct CraftItem: Hashable, Sendable {
     var sockets: [Socketed?] = []
     /// 瑟雷的凯旋：后缀上限 +1
     var serle = false
+    /// 基底自带的前缀、后缀上限增减（部分戒指、护身符），稀有时生效
+    var prefixBonus = 0
+    var suffixBonus = 0
     /// 阿斯垂德的创造：工艺词缀上限 +1
     var astrid = false
     /// 已用过遗骨（亵渎槽全局 1，揭示后仍占用）
