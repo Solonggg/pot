@@ -18,10 +18,10 @@
 - next: 无；做装页物品卡在 T5 改，届时去掉 project.yml 里的 ui 素材引用
 
 ## T3 词缀页一页全来源
-- status: todo
+- status: done
 - depends: T1
-- evidence:
-- next: GameDataApi 读三池与效果，ModsScreen 分段
+- evidence: evidence/T3-ios-test.log（122 测试全过，含 EffectGroupTests 3 例：精髓三档合组、符文四档与魂核单列、档位词去除）；evidence/T3-mods-default.png、T3-mods-collapsed.png（六段收起）、T3-mods-desecrated.png、T3-mods-essence.png、T3-mods-socket.png（繁中）
+- next: 无；库里有几条精髓/完美精髓只译了一半或缺译（如「+#点力量, Dexterity or Intelligence」「Mark of the Abyssal Lord」），属数据问题
 
 ## T4 做装内核：新档位、还能出的词缀几率、步骤几率与中位次数
 - status: todo

@@ -1,5 +1,7 @@
-// 词缀页：基底行（点开切换基底面板）→ 前缀、后缀两段连续滚动（段头吸顶）→ 独立词缀块，点开看各阶；右上筛选按钮弹物品等级区间。
-// DEBUG 下启动参数 -pot.modsBase "code|category" 直选基底、-pot.panel YES 直开基底面板、-pot.sheet ilvl 直开等级区间弹层。
+// 词缀页：基底行（点开切换基底面板）→ 一页按来源分段（基础、亵渎、精髓、完美精髓·合金、增幅器、瓦尔宝珠，段头吸顶、可折叠），
+// 段内先前缀后后缀，独立词缀块点开看各阶，精髓与增幅器同种各档合一行；右上筛选按钮弹物品等级区间。
+// DEBUG 下启动参数 -pot.modsBase "code|category" 直选基底、-pot.modsOpen "normal,essence" 只展开这些段、-pot.panel YES 直开基底面板、
+// -pot.sheet ilvl 直开等级区间弹层。
 // author: wangjie
 import SwiftUI
 
@@ -8,8 +10,12 @@ struct ModsScreen: View {
     @State private var groups: [CraftGroup] = []
     @State private var classes: [String: CraftClass] = [:]
     @State private var selected: CraftVariant?
-    /// 当前变体按防御属性过滤后的词缀块，键为 prefix / suffix
+    /// 当前变体按防御属性过滤后的词缀块，键为「池|侧」，如 normal|prefix、corrupted|implicit
     @State private var blocks: [String: [ModBlock]] = [:]
+    /// 精髓与增幅器，键为「段|侧」，如 essence|prefix、socket|
+    @State private var effects: [String: [EffectGroup]] = [:]
+    /// 收起的段，默认只展开基础段
+    @State private var collapsed: Set<String> = ModsScreen.sectionsCollapsedByDefault
     @State private var panelOpen = false
     @State private var expanded: Set<String> = []
     @State private var position = ScrollPosition(edge: .top)
@@ -19,18 +25,41 @@ struct ModsScreen: View {
 
     private var range: IlvlRange { CraftLogic.parseIlvlRange(minRaw, maxRaw) }
 
-    /// 前缀或后缀条数（变体过滤后，不受等级区间与搜索影响，同桌面列头）。
-    private func genCount(_ g: String) -> Int { (blocks[g] ?? []).reduce(0) { $0 + $1.mods.count } }
+    /// 段：id、各部分的键（池|侧）。
+    private static let sections: [(id: String, parts: [String])] = [
+        ("normal", ["normal|prefix", "normal|suffix"]), ("desecrated", ["desecrated|prefix", "desecrated|suffix"]),
+        ("essence", ["essence|prefix", "essence|suffix"]), ("perfect", ["perfect|prefix", "perfect|suffix"]),
+        ("socket", ["socket|"]), ("corrupted", ["corrupted|implicit"]),
+    ]
+    private static let sectionsCollapsedByDefault = Set(sections.map(\.id).filter { $0 != "normal" })
+
+    /// 基础段词缀条数（变体过滤后，不受等级区间与搜索影响，同桌面列头）。
+    private var normalCount: Int { ["normal|prefix", "normal|suffix"].reduce(0) { $0 + (blocks[$1] ?? []).reduce(0) { $0 + $1.mods.count } } }
 
     /// 按等级区间与搜索过滤后仍可见的块，块内只留区间内的行（同桌面 FamilyBlock）。
-    private func visibleBlocks(_ g: String) -> [ModBlock] {
+    private func visibleBlocks(_ part: String) -> [ModBlock] {
         let range = self.range
         let query = normalizeForMatch(search)
-        return (blocks[g] ?? []).compactMap { b in
+        return (blocks[part] ?? []).compactMap { b in
             let rows = CraftLogic.filterByIlvl(b.mods, range)
             guard !rows.isEmpty, CraftLogic.blockMatches(rows, store.lang, query) else { return nil }
             return ModBlock(key: b.key, family: b.family, statId: b.statId, mods: rows)
         }
+    }
+
+    /// 命中搜索的精髓与增幅器：匹配种类名与各档效果的三语文本（没有物品等级，不受等级区间影响）。
+    private func visibleEffects(_ part: String) -> [EffectGroup] {
+        let query = normalizeForMatch(search)
+        guard !query.isEmpty else { return effects[part] ?? [] }
+        let hit = { (s: String?) in s.map { normalizeForMatch($0).contains(query) } ?? false }
+        return (effects[part] ?? []).filter { g in
+            hit(effectName(g)) || g.items.contains { hit($0.textEn) || hit($0.textCn) || hit($0.textTw) || hit(CraftText.currency($0.itemName, store)) }
+        }
+    }
+
+    /// 一部分可见条数
+    private func visibleCount(_ part: String) -> Int {
+        part.hasPrefix("essence") || part.hasPrefix("perfect") || part.hasPrefix("socket") ? visibleEffects(part).count : visibleBlocks(part).count
     }
 
     var body: some View {
@@ -71,7 +100,7 @@ struct ModsScreen: View {
             HStack(spacing: 0) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(selectedLabel).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
-                    Text("· " + store.t("ios.mods.count", ["n": "\(genCount("prefix") + genCount("suffix"))"]))
+                    Text("· " + store.t("ios.mods.count", ["n": "\(normalCount)"]))
                         .font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.muted)
                 }
                 Spacer()
@@ -159,34 +188,95 @@ struct ModsScreen: View {
         store.present { IlvlSheet(minRaw: $minRaw, maxRaw: $maxRaw) }
     }
 
-    // MARK: 前缀/后缀列表
+    // MARK: 分段列表
 
     private var list: some View {
-        ScrollView {
+        let shown = Self.sections.filter { sec in sec.parts.contains { visibleCount($0) > 0 } }
+        return ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                ForEach(["prefix", "suffix"], id: \.self) { g in
-                    let shown = visibleBlocks(g)
+                ForEach(shown, id: \.id) { sec in
+                    // 搜索时全部展开
+                    let open = !collapsed.contains(sec.id) || !search.isEmpty
                     Section {
-                        ForEach(shown, id: \.key) { blockRow(g, $0) }
-                        if shown.isEmpty { FootNote(lines: [store.t("mods.noMatch")]) }
+                        if open {
+                            ForEach(sec.parts, id: \.self) { part in
+                                if visibleCount(part) > 0 { partView(part) }
+                            }
+                        }
                     } header: {
-                        genHeader(g)
+                        sectionHeader(sec.id, sec.parts, open: open)
                     }
                 }
-                FootNote(lines: [store.t("mods.affixCount", ["n": "\(genCount("prefix") + genCount("suffix"))"])])
+                if shown.isEmpty { FootNote(lines: [store.t("mods.noMatch")]) }
+                FootNote(lines: [store.t("mods.affixCount", ["n": "\(normalCount)"])])
             }
         }
         .scrollPosition($position)
         .scrollDismissesKeyboard(.immediately)
     }
 
-    /// 段头 32：3×12 色条 + 13/600 名称 + 计数；前缀蓝、后缀金。
-    private func genHeader(_ g: String) -> some View {
+    private func sectionTitle(_ id: String) -> String {
+        switch id {
+        case "normal": store.t("ios.mods.sectionNormal")
+        case "desecrated": store.t("ios.craft.tagDesecrated")
+        case "essence": store.t("ios.craft.kindEssence")
+        case "perfect": store.t("ios.craft.kindPerfect")
+        case "socket": store.t("items.cls.Augment")
+        default: CraftText.currency("Vaal Orb", store)
+        }
+    }
+
+    /// 段头 46：名称 + 各侧条数，点击收起、展开。
+    private func sectionHeader(_ id: String, _ parts: [String], open: Bool) -> some View {
+        let counts = parts.compactMap { part -> String? in
+            let n = visibleCount(part)
+            guard n > 0 else { return nil }
+            switch part.split(separator: "|", omittingEmptySubsequences: false).last {
+            case "prefix": return "\(store.t("mods.prefix")) \(n)"
+            case "suffix": return "\(store.t("mods.suffix")) \(n)"
+            default: return store.t("ios.mods.count", ["n": "\(n)"])
+            }
+        }
+        return Button {
+            withAnimation(.easeOut(duration: 0.2)) {
+                if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Text(sectionTitle(id)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
+                Text(counts.joined(separator: " · ")).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted)
+                Spacer()
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Palette.muted)
+                    .rotationEffect(.degrees(open ? 180 : 0))
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 46)
+            .background(Palette.surface)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .overlay(alignment: .top) { Hairline() }
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+
+    @ViewBuilder
+    private func partView(_ part: String) -> some View {
+        let pieces = part.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+        if pieces[1] == "prefix" || pieces[1] == "suffix" { genHeader(pieces[1], visibleCount(part)) }
+        if ["essence", "perfect", "socket"].contains(pieces[0]) {
+            ForEach(visibleEffects(part), id: \.self) { effectRow(part, $0) }
+        } else {
+            ForEach(visibleBlocks(part), id: \.key) { blockRow(part, $0, weights: pieces[0] == "normal") }
+        }
+    }
+
+    /// 侧头 32：3×12 色条 + 13/600 名称 + 计数；前缀蓝、后缀金。
+    private func genHeader(_ g: String, _ count: Int) -> some View {
         let color = g == "prefix" ? Palette.magic : Palette.gold
         return HStack(spacing: 8) {
             RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 3, height: 12)
             Text(store.t(g == "prefix" ? "mods.prefix" : "mods.suffix")).font(.system(size: 13, weight: .semibold))
-            Text("\(genCount(g))").font(.system(size: 13).monospacedDigit())
+            Text("\(count)").font(.system(size: 13).monospacedDigit())
             Spacer()
         }
         .foregroundStyle(color)
@@ -196,9 +286,17 @@ struct ModsScreen: View {
         .overlay(alignment: .bottom) { Hairline() }
     }
 
+    /// 行尾「n 阶 · a–b 级」，只有一阶时「a 级起」。
+    private func tierSummary(_ mods: [CraftMod]) -> String {
+        let levels = mods.map(\.ilvl)
+        let lo = levels.min() ?? 0, hi = levels.max() ?? 0
+        let range = lo == hi ? store.t("ios.mods.levelFrom", ["n": "\(lo)"]) : store.t("ios.mods.levelRange", ["a": "\(lo)", "b": "\(hi)"])
+        return "\(store.t("mods.tierCount", ["n": "\(mods.count)"])) · \(range)"
+    }
+
+    /// 可展开的一行：箭头 + 标题 + 行尾说明，展开内容由调用方给出。
     @ViewBuilder
-    private func blockRow(_ g: String, _ b: ModBlock) -> some View {
-        let id = "\(g)|\(b.key)"
+    private func expandableRow<Detail: View>(_ id: String, title: String, trailing: String, @ViewBuilder detail: () -> Detail) -> some View {
         let open = expanded.contains(id) || !search.isEmpty
         Button {
             withAnimation(.easeOut(duration: 0.2)) {
@@ -211,37 +309,38 @@ struct ModsScreen: View {
                     .rotationEffect(.degrees(open ? 90 : 0))
                     .foregroundStyle(Palette.muted)
                     .frame(width: 16)
-                Text(CraftLogic.groupTitle(b.mods, store.lang))
-                    .font(.system(size: 14))
-                    .foregroundStyle(Palette.fg)
-                    .lineLimit(1)
+                Text(title).font(.system(size: 14)).foregroundStyle(Palette.fg).lineLimit(1)
                 Spacer(minLength: 8)
-                Text("\(store.t("mods.tierCount", ["n": "\(b.mods.count)"])) · i\(b.mods.first!.ilvl)~i\(b.mods.last!.ilvl)")
-                    .font(.system(size: 12).monospacedDigit())
-                    .foregroundStyle(Palette.muted)
+                Text(trailing).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted).lineLimit(1)
             }
             .padding(.horizontal, 16)
             .frame(height: 44)
         }
         .buttonStyle(RowPressStyle())
         if open {
-            VStack(spacing: 0) {
-                ForEach(b.mods, id: \.self) { tierRow($0) }
-            }
-            .padding(.vertical, 4)
-            .background(Palette.surface)
-            .overlay(alignment: .top) { Hairline() }
-            .transition(.opacity)
+            VStack(spacing: 0) { detail() }
+                .padding(.vertical, 4)
+                .background(Palette.surface)
+                .overlay(alignment: .top) { Hairline() }
+                .transition(.opacity)
         }
         Hairline(indent: open ? 0 : 40)
     }
 
-    /// T 阶行 28：T 金亮 600 · i 次文字 · 权重 11 灰右对齐 · 文本 13。
-    private func tierRow(_ m: CraftMod) -> some View {
+    private func blockRow(_ part: String, _ b: ModBlock, weights: Bool) -> some View {
+        expandableRow("\(part)|\(b.key)", title: CraftLogic.groupTitle(b.mods, store.lang), trailing: tierSummary(b.mods)) {
+            ForEach(b.mods, id: \.self) { tierRow($0, weight: weights) }
+        }
+    }
+
+    /// T 阶行 28：T 金亮 600 · 等级 · 权重（只基础段有）· 文本 13。
+    private func tierRow(_ m: CraftMod, weight: Bool) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text("T\(m.tier)").fontWeight(.semibold).foregroundStyle(Palette.goldBright).frame(width: 24, alignment: .leading)
-            Text("i\(m.ilvl)").foregroundStyle(Palette.fg2).frame(width: 28, alignment: .leading)
-            Text("\(m.weight)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Palette.muted).frame(width: 36, alignment: .trailing)
+            Text(store.t("ios.mods.level", ["n": "\(m.ilvl)"])).foregroundStyle(Palette.fg2).frame(width: 40, alignment: .leading)
+            if weight {
+                Text("\(m.weight)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Palette.muted).frame(width: 36, alignment: .trailing)
+            }
             Text(CraftLogic.modText(m, store.lang))
                 .font(.system(size: 13))
                 .foregroundStyle(Palette.fg)
@@ -255,12 +354,56 @@ struct ModsScreen: View {
         .frame(minHeight: 28)
     }
 
+    /// 种类名：多档合并且去档位名有官方译名时用它，否则用组内第一档的译名。
+    private func effectName(_ g: EffectGroup) -> String {
+        let alias = (try? store.gameData?.currencyAlias()) ?? [:]
+        return CraftText.currency(g.items.count > 1 && alias[g.key] != nil ? g.key : g.items[0].itemName, store)
+    }
+
+    private func effectText(_ e: SimEffect) -> String {
+        CraftText.effect(e, store.lang).replacingOccurrences(of: "\n", with: " / ")
+    }
+
+    /// 精髓、增幅器一行：效果模板 · 种类名 · n 档，展开列各档。
+    private func effectRow(_ part: String, _ g: EffectGroup) -> some View {
+        let trailing = g.items.count > 1 ? "\(effectName(g)) · \(store.t("ios.mods.gradeCount", ["n": "\(g.items.count)"]))" : effectName(g)
+        return expandableRow("\(part)|\(g.key)", title: CraftLogic.modTemplate(effectText(g.items[0])), trailing: trailing) {
+            ForEach(g.items, id: \.self) { e in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(CraftText.currency(e.itemName, store)).font(.system(size: 12)).foregroundStyle(Palette.goldBright)
+                        .frame(width: 96, alignment: .leading)
+                    Text(effectText(e)).font(.system(size: 13)).foregroundStyle(Palette.fg)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(.leading, 40)
+                .padding(.trailing, 16)
+                .padding(.vertical, 5)
+                .frame(minHeight: 28)
+            }
+        }
+    }
+
     /// 切基底或变体：按防御属性过滤后分前后缀分块；展开态、搜索、等级区间都重置（同桌面）。
     private func select(_ v: CraftVariant) {
         selected = v
-        let mods = (try? store.gameData?.craftMods(classCode: v.code)) ?? []
-        let filtered = CraftLogic.categoryDefSet(v.category).map { CraftLogic.filterModsByCategory(mods, $0) } ?? mods
-        blocks = Dictionary(uniqueKeysWithValues: ["prefix", "suffix"].map { g in (g, CraftLogic.groupByMod(filtered.filter { $0.gen == g })) })
+        let allowed = CraftLogic.categoryDefSet(v.category)
+        var nextBlocks: [String: [ModBlock]] = [:]
+        for pool in ["normal", "desecrated", "corrupted"] {
+            let mods = (try? store.gameData?.craftMods(classCode: v.code, pool: pool)) ?? []
+            let filtered = allowed.map { CraftLogic.filterModsByCategory(mods, $0) } ?? mods
+            for g in Set(filtered.map(\.gen)) { nextBlocks["\(pool)|\(g)"] = CraftLogic.groupByMod(filtered.filter { $0.gen == g }) }
+        }
+        blocks = nextBlocks
+        let list = ((try? store.gameData?.simEffects(classCode: v.code)) ?? []).filter { e in
+            allowed.map { a in CraftLogic.modDefenceStats(e.textEn).allSatisfy(a.contains) } ?? true
+        }
+        var nextEffects: [String: [EffectGroup]] = [:]
+        for side in [AffixSide.prefix, .suffix] {
+            nextEffects["essence|\(side.rawValue)"] = CraftLogic.groupEffects(list.filter { $0.kind == .essence && !$0.perfect && $0.side == side })
+            nextEffects["perfect|\(side.rawValue)"] = CraftLogic.groupEffects(list.filter { $0.kind == .essence && $0.perfect && $0.side == side })
+        }
+        nextEffects["socket|"] = CraftLogic.groupEffects(list.filter { $0.kind == .socketable })
+        effects = nextEffects
         expanded = []
         search = ""
         minRaw = ""
@@ -279,6 +422,9 @@ struct ModsScreen: View {
             let parts = pick.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
             let category = parts.count > 1 && !parts[1].isEmpty ? parts[1] : nil
             if let v = CraftLogic.variantsFor(parts[0]).first(where: { $0.category == category }) { select(v) }
+        }
+        if let open = args.string(forKey: "pot.modsOpen") {
+            collapsed = Set(Self.sections.map(\.id)).subtracting(open.split(separator: ",").map(String.init))
         }
         panelOpen = args.bool(forKey: "pot.panel")
         if args.string(forKey: "pot.sheet") == "ilvl" { showIlvlSheet() }

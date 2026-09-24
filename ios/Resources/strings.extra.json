@@ -798,5 +798,30 @@
   "cn": "固性属性",
   "tw": "固性屬性",
   "en": "Implicit"
+ },
+ "ios.mods.sectionNormal": {
+  "cn": "基础",
+  "tw": "基礎",
+  "en": "Base"
+ },
+ "ios.mods.level": {
+  "cn": "{n} 级",
+  "tw": "{n} 級",
+  "en": "Lv {n}"
+ },
+ "ios.mods.levelRange": {
+  "cn": "{a}–{b} 级",
+  "tw": "{a}–{b} 級",
+  "en": "Lv {a}–{b}"
+ },
+ "ios.mods.levelFrom": {
+  "cn": "{n} 级起",
+  "tw": "{n} 級起",
+  "en": "Lv {n}+"
+ },
+ "ios.mods.gradeCount": {
+  "cn": "{n} 档",
+  "tw": "{n} 檔",
+  "en": "{n} grades"
  }
 }

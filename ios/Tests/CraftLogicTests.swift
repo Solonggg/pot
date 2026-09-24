@@ -282,3 +282,30 @@ private struct PipeOut: Decodable {
         func keys(_ gen: String) -> [String]? { gen == "prefix" ? prefix : suffix }
     }
 }
+
+/// 精髓与增幅器按种类合组（节杖真实数据）。
+@MainActor
+struct EffectGroupTests {
+    let effects: [SimEffect]
+
+    init() throws { effects = try GameDataApi(db: try GameDB()).simEffects(classCode: "Warstaff") }
+
+    @Test func essenceGradesMergeInOrder() throws {
+        let groups = CraftLogic.groupEffects(effects.filter { $0.kind == .essence && !$0.perfect && $0.side == .prefix })
+        let lightning = try #require(groups.first { $0.key == "Essence of Electricity" })
+        #expect(lightning.items.map(\.itemName) == ["Lesser Essence of Electricity", "Essence of Electricity", "Greater Essence of Electricity"])
+        #expect(groups.count == 5)
+    }
+
+    @Test func runesMergeFourGradesAndSoulCoresStayAlone() throws {
+        let groups = CraftLogic.groupEffects(effects.filter { $0.kind == .socketable })
+        #expect(groups.first { $0.key == "Desert Rune" }?.items.count == 4)
+        #expect(groups.first { $0.key == "Soul Core of Zalatl" }?.items.count == 1)
+        #expect(groups.first { $0.key == "Rune of Leadership" }?.items.map(\.itemName) == ["Greater Rune of Leadership"])
+    }
+
+    @Test func gradeWordsStripped() {
+        #expect(CraftLogic.gradeStripped("Perfect Essence of Flames") == ("Essence of Flames", 3))
+        #expect(CraftLogic.gradeStripped("Protective Alloy") == ("Protective Alloy", 1))
+    }
+}

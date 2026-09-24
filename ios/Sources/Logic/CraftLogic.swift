@@ -296,3 +296,37 @@ enum CraftLogic {
         }
     }
 }
+
+/// 精髓或增幅器的一种：同一效果的各档（低阶、普通、高阶、完美）合成一组，按档位从低到高。
+struct EffectGroup: Hashable {
+    /// 去掉档位词的英文名，如 Essence of Flames
+    let key: String
+    let side: AffixSide?
+    let items: [SimEffect]
+}
+
+extension CraftLogic {
+    /// 档位词，顺序即由低到高
+    private static let grades = ["Lesser ", "", "Greater ", "Perfect "]
+
+    /// 去掉英文名开头的档位词（Lesser / Greater / Perfect），返回剩下的名字与档位序号。
+    static func gradeStripped(_ name: String) -> (base: String, grade: Int) {
+        for (i, g) in grades.enumerated() where !g.isEmpty && name.hasPrefix(g) { return (String(name.dropFirst(g.count)), i) }
+        return (name, 1)
+    }
+
+    /// 按「去档位名 + 侧」合组，组间保持首次出现的顺序；同一通货同侧有多条效果时只取第一条。
+    static func groupEffects(_ list: [SimEffect]) -> [EffectGroup] {
+        var order: [String] = []
+        var byKey: [String: [SimEffect]] = [:]
+        for e in list {
+            let key = gradeStripped(e.itemName).base + "|" + (e.side?.rawValue ?? "")
+            if byKey[key] == nil { order.append(key) }
+            if !byKey[key, default: []].contains(where: { $0.itemName == e.itemName }) { byKey[key, default: []].append(e) }
+        }
+        return order.map { k in
+            let items = byKey[k]!.sorted { gradeStripped($0.itemName).grade < gradeStripped($1.itemName).grade }
+            return EffectGroup(key: gradeStripped(items[0].itemName).base, side: items[0].side, items: items)
+        }
+    }
+}

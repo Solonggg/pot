@@ -47,13 +47,13 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
-    /// S4 某基底 normal 池前后缀；statId = scope.hash，无 scope 时只用 hash。
-    func craftMods(classCode: String) throws -> [CraftMod] {
-        try cached("craftMods|" + classCode) {
+    /// S4 某基底某词缀池（normal / desecrated / corrupted）的词缀；statId = scope.hash，无 scope 时只用 hash。
+    func craftMods(classCode: String, pool: String = "normal") throws -> [CraftMod] {
+        try cached("craftMods|\(classCode)|\(pool)") {
             try db.rows("""
                 SELECT gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw
-                FROM modifier WHERE class_code = ? AND pool = 'normal' ORDER BY id
-                """, [classCode]).map { r in
+                FROM modifier WHERE class_code = ? AND pool = ? ORDER BY id
+                """, [classCode, pool]).map { r in
                 CraftMod(family: r[1] ?? "", name: r[2] ?? "", tier: Int(r[3] ?? "") ?? 0, ilvl: Int(r[4] ?? "") ?? 0,
                          weight: Int(r[5] ?? "") ?? 0, textEn: r[8] ?? "", textCn: r[9], textTw: r[10],
                          statId: r[7].map { hash in r[6].map { "\($0).\(hash)" } ?? hash }, gen: r[0] ?? "")
