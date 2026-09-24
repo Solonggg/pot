@@ -84,11 +84,6 @@
   "tw": "詳情",
   "en": "Details"
  },
- "ios.items.reqLevel": {
-  "cn": "需求等级 {n}",
-  "tw": "需求等級 {n}",
-  "en": "Requires Level {n}"
- },
  "ios.settings.displayLang": {
   "cn": "显示语言",
   "tw": "顯示語言",
@@ -793,5 +788,15 @@
   "cn": "血脉宝石",
   "tw": "血脈寶石",
   "en": "Lineage Gems"
+ },
+ "ios.card.props": {
+  "cn": "属性",
+  "tw": "屬性",
+  "en": "Properties"
+ },
+ "ios.card.implicit": {
+  "cn": "固性属性",
+  "tw": "固性屬性",
+  "en": "Implicit"
  }
 }

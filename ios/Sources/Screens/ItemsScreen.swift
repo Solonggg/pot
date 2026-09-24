@@ -1,4 +1,4 @@
-// 物品页：大组一级标签 → 子分类 chip（带计数）→ 分区标题 + 48 高单列列表；点行弹 tooltip 详情卡。搜索跨全部大组。
+// 物品页：大组一级标签 → 子分类 chip（带计数）→ 分区标题 + 48 高单列列表；点行弹详情卡。搜索跨全部大组。
 // 比桌面物品页多一个「宝石」大组（桌面宝石在技能页）。
 // DEBUG 下启动参数 -pot.itemsGroup 直选大组，-pot.tab items -pot.detail YES 直开首条详情。
 // author: wangjie
@@ -43,15 +43,7 @@ private enum ItemEntry: Identifiable {
         }
     }
 
-    /// 需求等级，按英文正文取。
-    var reqLevel: Int {
-        switch self {
-        case .base(let b): parseReqLevel(b.detail.en.lines)
-        case .unique(let u): parseReqLevel(u.en.lines)
-        }
-    }
-
-    /// 详情卡：传奇双行头框（名 + 基底），通货组分类用通货头框，宝石用宝石头框，其余普通；正文缺译回退英文。
+    /// 详情卡：传奇带基底名，通货组分类与宝石分别着色；正文缺译回退英文。
     func card(_ lang: Lang) -> TooltipCard {
         switch self {
         case .base(let b):
@@ -204,24 +196,10 @@ struct ItemsScreen: View {
         .frame(height: 48)
     }
 
-    /// 详情：tooltip 卡 + 底部说明「分类 · 需求等级 N」；正文为空时卡片只有头框，上方补大图标。
+    /// 详情：分组样式的物品卡，卡头带分类名。
     private func showDetail(_ item: ItemEntry) {
-        let card = item.card(store.lang)
-        var foot = store.t("items.cls.\(item.cls)")
-        if item.reqLevel > 0 { foot += " · " + store.t("ios.items.reqLevel", ["n": "\(item.reqLevel)"]) }
-        store.present(floating: true) {
-            VStack(spacing: 12) {
-                if card.lines.isEmpty { BundleImage(path: item.icon, size: 64) }
-                TooltipView(card: card)
-                Text(foot)
-                    .font(.system(size: 12))
-                    .foregroundStyle(Palette.muted)
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 32)
-                    .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 0.5))
-            }
-        }
+        let card = item.card(store.lang), category = store.t("items.cls.\(item.cls)")
+        store.present(floating: true) { ItemCardView(card: card, category: category) }
     }
 
     private func sortBuckets() {

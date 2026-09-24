@@ -629,7 +629,7 @@ struct BottomSheet<Content: View>: View {
     }
 }
 
-/// 悬浮卡：没有底板，内容直接贴在屏幕下方（背后遮罩由调用方画），超高时滚动；点卡片或下拉关闭。
+/// 悬浮卡：没有底板，内容直接贴在屏幕下方（背后遮罩由调用方画），超高时从卡头开始滚动；点卡片或下拉关闭。
 struct FloatingCard<Content: View>: View {
     let onClose: () -> Void
     @ViewBuilder var content: Content
@@ -640,7 +640,6 @@ struct FloatingCard<Content: View>: View {
             content.padding(.horizontal, 16).padding(.bottom, 16)
             ScrollView { content.padding(.horizontal, 16).padding(.bottom, 16) }
                 .scrollIndicators(.hidden)
-                .defaultScrollAnchor(.bottom)
         }
         .offset(y: drag)
         .onTapGesture(perform: onClose)

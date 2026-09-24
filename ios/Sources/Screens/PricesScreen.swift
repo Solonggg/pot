@@ -243,7 +243,7 @@ struct PricesScreen: View {
         }
     }
 
-    /// 通货查通货详情（未切割宝石去等级后缀，血脉辅助宝石用宝石头框），暗金查暗金详情（有基底时双行头框）
+    /// 通货查通货详情（未切割宝石去等级后缀，血脉辅助宝石按宝石着色），暗金查暗金详情（带基底名）
     private func showDetail(_ r: Row) {
         let e = r.entry
         let card: TooltipCard
@@ -359,7 +359,7 @@ private func trendLabel(_ pct: Double) -> String {
 /// 千分位整数
 private func grouped(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: "en_US"))) }
 
-/// 物价详情卡：tooltip 卡 + 三格统计卡 + 折算说明。
+/// 物价详情卡：物品卡 + 三格统计卡 + 折算说明。
 private struct PriceDetail: View {
     @Environment(AppStore.self) private var store
     let entry: PriceEntry
@@ -370,10 +370,7 @@ private struct PriceDetail: View {
     var body: some View {
         let trend = trendPct(entry.history)
         VStack(spacing: 0) {
-            if card.lines.isEmpty {
-                RemoteIcon(url: entry.iconUrl, size: 64).padding(.bottom, 12)
-            }
-            TooltipView(card: card)
+            ItemCardView(card: card)
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     stat(store.t("ios.prices.current"), formatPrice(entry.currentPrice, divinePrice), Palette.goldBright)
