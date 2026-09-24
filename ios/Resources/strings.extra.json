@@ -179,11 +179,6 @@
   "tw": "重新開始",
   "en": "Start over"
  },
- "ios.craft.ilvlShort": {
-  "cn": "· 物品等级 {n}",
-  "tw": "· 物品等級 {n}",
-  "en": "· Item level {n}"
- },
  "ios.craft.spent": {
   "cn": "已花 {cost}",
   "tw": "已花 {cost}",
@@ -810,19 +805,14 @@
   "en": "Not useful now, hidden: {list}"
  },
  "ios.craft.chanceTitle": {
-  "cn": "还能出的词缀",
-  "tw": "還能出的詞綴",
-  "en": "Modifiers that can still roll"
- },
- "ios.craft.chanceNote": {
-  "cn": "按加一条普通词缀的权重算；物品等级不够、同族已有、所在一侧已满的不列出",
-  "tw": "按加一條普通詞綴的權重算；物品等級不夠、同族已有、所在一側已滿的不列出",
-  "en": "Weighted as adding one normal modifier; excludes ones blocked by item level, same family or a full side"
+  "cn": "剩余词缀池",
+  "tw": "剩餘詞綴池",
+  "en": "Remaining pool"
  },
  "ios.craft.chanceSide": {
-  "cn": "{side} {n} 族",
-  "tw": "{side} {n} 族",
-  "en": "{side} {n} families"
+  "cn": "{side} {n}",
+  "tw": "{side} {n}",
+  "en": "{side} {n}"
  },
  "ios.craft.chanceSideFull": {
   "cn": "{side}已满",
@@ -834,11 +824,6 @@
   "tw": "兩側都滿了，沒有能再加的詞綴",
   "en": "Both sides are full"
  },
- "ios.craft.chanceNormal": {
-  "cn": "普通物品按变成魔法物品后计算",
-  "tw": "普通物品按變成魔法物品後計算",
-  "en": "Normal items are counted as magic"
- },
  "ios.craft.badgeNew": {
   "cn": "新",
   "tw": "新",
@@ -848,5 +833,10 @@
   "cn": "阶 · 词缀等级",
   "tw": "階 · 詞綴等級",
   "en": "Tier · Mod level"
+ },
+ "ios.craft.ilvlInput": {
+  "cn": "其他",
+  "tw": "其他",
+  "en": "Other"
  }
 }

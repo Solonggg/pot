@@ -1,6 +1,6 @@
-// 做装页物品卡（分组样式）：名字按稀有度着色，前缀、后缀各一组，每条词缀行尾「T 阶 · 词缀等级」与分裂/工艺/亵渎小标，
+// 做装页物品卡（分组样式）：名字按稀有度着色，卡头右侧已花与展开箭头，点卡片换基底与物品等级；前缀、后缀各一组，每条词缀行尾「T 阶 · 词缀等级」与分裂/工艺/亵渎小标，
 // 空词缀位虚线行，未揭示的亵渎词缀带揭示与重掷，镶嵌孔一组；本次新增或揭示的词缀淡金底并标「新」。
-// 下方「还能出的词缀」面板见 CraftChancePanel。
+// 下方「剩余词缀池」面板见 CraftChancePanel。
 // author: wangjie
 import SwiftUI
 
@@ -23,10 +23,19 @@ struct CraftItemCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(className).font(.system(size: 19, weight: .semibold)).foregroundStyle(nameColor)
-                Text("\(CraftText.rarity(item.rarity, store)) · \(store.t("ios.craft.itemLevel", ["n": "\(item.itemLevel)"]))")
-                    .font(.system(size: 13)).foregroundStyle(Palette.muted)
+            HStack(alignment: .top, spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(className).font(.system(size: 19, weight: .semibold)).foregroundStyle(nameColor)
+                    Text("\(CraftText.rarity(item.rarity, store)) · \(store.t("ios.craft.itemLevel", ["n": "\(item.itemLevel)"]))")
+                        .font(.system(size: 13)).foregroundStyle(Palette.muted)
+                }
+                Spacer(minLength: 8)
+                if let c = model.totalCost, c > 0 {
+                    Text(store.t("ios.craft.spent", ["cost": formatPrice(c, model.divinePrice)]))
+                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.gold)
+                }
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Palette.muted)
+                    .padding(.top, 3)
             }
             if item.rarity != .normal {
                 side(.prefix)
@@ -38,6 +47,10 @@ struct CraftItemCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.bgDeep, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+        .contentShape(Rectangle())
+        // 点卡片换基底与物品等级；卡内的揭示等按钮优先响应
+        .onTapGesture { store.present { CraftBaseSheet(model: model) } }
+        .accessibilityAction(named: store.t("ios.craft.pickBase")) { store.present { CraftBaseSheet(model: model) } }
     }
 
     private var nameColor: Color {
@@ -167,7 +180,7 @@ struct CraftItemCard: View {
     }
 }
 
-/// 还能出的词缀：按词缀族合并，显示几率与条形，点开看各阶；标题行可收起整个面板。
+/// 剩余词缀池：按词缀族合并，显示几率与条形，点开看各阶；标题行可收起整个面板。
 struct CraftChancePanel: View {
     @Environment(AppStore.self) private var store
     let model: CraftModel
@@ -187,7 +200,7 @@ struct CraftChancePanel: View {
             .sorted { $0.chance != $1.chance ? $0.chance > $1.chance : $0.key < $1.key }
     }
 
-    /// 「前缀 6 族 · 后缀已满」
+    /// 「前缀 6 · 后缀已满」
     private func summary(_ fams: [Family]) -> String {
         guard let engine = model.engine else { return "" }
         var it = model.item
@@ -216,9 +229,6 @@ struct CraftChancePanel: View {
             }
             .buttonStyle(.plain)
             if open {
-                Text(store.t("ios.craft.chanceNote") + (model.item.rarity == .normal ? "；" + store.t("ios.craft.chanceNormal") : ""))
-                    .font(.system(size: 11)).foregroundStyle(Palette.faint)
-                    .padding(.horizontal, 14).padding(.bottom, 8)
                 if fams.isEmpty {
                     Hairline()
                     Text(store.t("ios.craft.chanceNone")).font(.system(size: 13)).foregroundStyle(Palette.muted)

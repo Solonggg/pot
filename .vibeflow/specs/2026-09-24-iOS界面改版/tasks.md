@@ -41,6 +41,12 @@
 - evidence: evidence/T7-ios-test.log（120 测试全过，已删定时同步、换联盟自动同步、同步间隔与 shouldSync 用例）；evidence/T7-prices.png、T7-prices-tw.png（标签行尾「上次同步」）、T7-settings.png（只剩语言、联盟、数据版本、说明）
 - next: 无
 
+## T8 做装页布局调整（D13）
+- status: done
+- depends: T5
+- evidence: evidence/T8-ios-test.log（120 测试全过）；evidence/T8-craft-top.png（无基底行，卡头已花，剩余词缀池）、T8-craft-tray-normal.png、T8-craft-tray-rare.png（各档竖排）、T8-craft-base.png、T8-craft-base-en.png（物品等级预设 + 数值框）
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

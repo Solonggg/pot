@@ -349,16 +349,39 @@ struct CraftUseSheet: View {
 struct CraftBaseSheet: View {
     @Environment(AppStore.self) private var store
     let model: CraftModel
+    /// 物品等级输入框（1–86 生效）
+    @State private var levelRaw = ""
+
+    /// 改物品等级：与当前不同才重新开始
+    private func setLevel(_ n: Int) {
+        guard n != model.itemLevel else { return }
+        model.itemLevel = n
+        model.load(store.gameData)
+    }
 
     var body: some View {
         let classes = (try? store.gameData?.craftClasses()) ?? []
         let byCode = Dictionary(classes.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
         VStack(alignment: .leading, spacing: 12) {
             Text(store.t("ios.craft.pickBase")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg).frame(maxWidth: .infinity)
-            SheetRow(title: store.t("ios.craft.ilvlLabel")) {
-                PotStepper(value: Binding(get: { model.itemLevel }, set: { model.itemLevel = $0; model.load(store.gameData) }),
-                           range: 1 ... 86, format: { "\($0)" })
+            HStack(spacing: 6) {
+                Text(store.t("ios.craft.ilvlLabel")).font(.system(size: 14)).foregroundStyle(Palette.fg)
+                Spacer(minLength: 4)
+                ForEach([75, 80, 81, 82], id: \.self) { n in
+                    Chip(title: "\(n)", selected: model.itemLevel == n) { setLevel(n) }
+                }
+                TextField("", text: $levelRaw, prompt: Text(store.t("ios.craft.ilvlInput")).foregroundStyle(Palette.faint))
+                    .font(.system(size: 14).monospacedDigit())
+                    .foregroundStyle(Palette.fg)
+                    .tint(Palette.gold)
+                    .multilineTextAlignment(.center)
+                    .keyboardType(.numberPad)
+                    .frame(width: 52, height: 28)
+                    .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 0.5))
+                    .onChange(of: levelRaw) { _, raw in if let n = Int(raw), (1 ... 86).contains(n) { setLevel(n) } }
             }
+            .frame(minHeight: 32)
             ForEach(CraftLogic.craftGroups(classes), id: \.group) { g in
                 HStack(alignment: .top, spacing: 12) {
                     Text(store.t("craftGroup.\(g.group)")).font(.system(size: 12)).foregroundStyle(Palette.muted)

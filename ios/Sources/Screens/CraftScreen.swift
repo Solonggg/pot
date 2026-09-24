@@ -1,5 +1,5 @@
-// 模拟做装：导航栏（撤销、重试、重新开始、批量）→ 基底行 → 物品卡（前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）
-// → 还能出的词缀（可折叠）→ 通货托盘（每个档位一格，不可用置灰，整组都不能用时收成一行）→ 步骤记录（几率、单次花费、消耗中位数）。
+// 模拟做装：导航栏（撤销、重试、重新开始、批量）→ 物品卡（点卡片换基底与物品等级；前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）
+// → 剩余词缀池（可折叠）→ 通货托盘（每种通货一列、各档竖排，不可用置灰，整组都不能用时收成一行）→ 步骤记录（几率、单次花费、消耗中位数）。
 // 有可用预兆或要选具体通货（精髓、遗骨、镶嵌物）的点开使用弹层，其余点了直接用。
 // DEBUG 下启动参数 -pot.craftBase "code|category" 直选基底、-pot.craftState 直达各状态（截图用，sheet-<通货> 直开该通货的使用弹层）、
 // -pot.craftScroll tray|steps 滚到托盘或步骤记录。
@@ -378,13 +378,12 @@ struct CraftScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             topBar
-            baseBar
             if let b = model.blocked { Banner(systemName: "exclamationmark.circle", text: b) }
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 16) {
                         if model.engine != nil {
-                            CraftItemCard(model: model, className: className(model.item.classCode))
+                            CraftItemCard(model: model, className: variantTitle)
                             removedList
                             CraftChancePanel(model: model)
                             tray.id("tray")
@@ -459,33 +458,6 @@ struct CraftScreen: View {
         .accessibilityLabel(store.t(key))
     }
 
-    // MARK: 基底行
-
-    private var baseBar: some View {
-        Button { store.present { CraftBaseSheet(model: model) } } label: {
-            HStack(spacing: 6) {
-                Text(variantTitle).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg).lineLimit(1)
-                Text(store.t("ios.craft.ilvlShort", ["n": "\(model.itemLevel)"]))
-                    .font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.muted)
-                Spacer(minLength: 8)
-                if let c = model.totalCost, c > 0 {
-                    Text(store.t("ios.craft.spent", ["cost": formatPrice(c, model.divinePrice)]))
-                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.gold)
-                }
-                Image(systemName: "chevron.down").font(.system(size: 14, weight: .light)).foregroundStyle(Palette.muted)
-                    .frame(width: 32, height: 44)
-            }
-            .padding(.leading, 16)
-            .padding(.trailing, 8)
-            .frame(height: 44)
-            .background(Palette.bgDeep)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(store.t("ios.craft.pickBase"))
-        .overlay(alignment: .bottom) { Hairline() }
-    }
-
     private var variantTitle: String {
         guard let v = model.variant else { return "" }
         let short = CraftLogic.variantShortLabel(v.category, store.lang)
@@ -521,13 +493,23 @@ struct CraftScreen: View {
             ForEach(CraftKind.sections, id: \.key) { section in
                 let tiles = section.kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
                 let allBlocked = tiles.allSatisfy { model.firstBlock($0) != nil }
+                // 同一通货的各档竖排：第 g 行放各通货的第 g 档，没有这一档的留空
+                let rows = (0 ..< (section.kinds.map(\.grades.count).max() ?? 1)).map { g in
+                    section.kinds.map { k in g < k.grades.count ? CraftTile(kind: k, grade: g) : nil }
+                }
                 VStack(alignment: .leading, spacing: 8) {
                     if allBlocked && !openGroups.contains(section.key) {
                         foldedGroup(section.key, section.kinds)
                     } else {
                         Text(store.t(section.key)).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
-                            ForEach(tiles) { tile($0) }
+                        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                                GridRow {
+                                    ForEach(0 ..< 4, id: \.self) { i in
+                                        if i < row.count, let t = row[i] { tile(t) } else { Color.clear.frame(height: 74) }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
