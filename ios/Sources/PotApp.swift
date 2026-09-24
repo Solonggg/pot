@@ -30,8 +30,8 @@ struct PotApp: App {
             .background(Palette.bgDeep.ignoresSafeArea())
             .environment(store)
             .preferredColorScheme(.dark)
-            // 系统开启「减弱动态效果」时关闭全部动画
-            .transaction { if reduceMotion { $0.animation = nil } }
+            // 系统开启「减弱动态效果」时关闭全部动画；SwiftUI 会在后台渲染线程调用此闭包，不能限定主线程
+            .transaction { @Sendable [reduceMotion] t in if reduceMotion { t.animation = nil } }
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             if phase == .active { store.becameActive() }
