@@ -180,35 +180,43 @@ struct CraftItemCard: View {
     }
 }
 
-/// 剩余词缀池：按词缀族合并，显示几率与条形，点开看各阶；标题行可收起整个面板。
+/// 词缀池面板（剩余词缀池、使用弹层里的可能出现的词缀）：按词缀族合并，有几率时显示几率与条形，点开看各阶；标题行可收起整个面板。
 struct CraftChancePanel: View {
     @Environment(AppStore.self) private var store
-    let model: CraftModel
-    @State private var open = true
+    let title: String
+    /// 标题右侧的计数说明
+    let summary: String
+    let list: [(mod: SimMod, chance: Double?)]
+    /// 面板底部的附注
+    var note: String?
+    @State private var open: Bool
     @State private var expanded: Set<String> = []
 
-    /// 词缀族：各阶按 T 阶从好到差
+    init(title: String, summary: String, list: [(mod: SimMod, chance: Double?)], note: String? = nil, startOpen: Bool = true) {
+        self.title = title
+        self.summary = summary
+        self.list = list
+        self.note = note
+        _open = State(initialValue: startOpen)
+    }
+
+    /// 词缀族：各阶按 T 阶从好到差；有一阶没有几率时整族不算几率
     private struct Family {
         let key: String
-        let tiers: [(mod: SimMod, chance: Double)]
-        var chance: Double { tiers.reduce(0) { $0 + $1.chance } }
+        let tiers: [(mod: SimMod, chance: Double?)]
+        var chance: Double? { tiers.allSatisfy { $0.chance != nil } ? tiers.reduce(0) { $0 + $1.chance! } : nil }
     }
 
     private var families: [Family] {
-        let list = model.engine?.addChances(model.item) ?? []
-        return Dictionary(grouping: list, by: { $0.mod.family }).map { Family(key: $0.key, tiers: $0.value.sorted { $0.mod.tier < $1.mod.tier }) }
-            .sorted { $0.chance != $1.chance ? $0.chance > $1.chance : $0.key < $1.key }
+        Dictionary(grouping: list, by: { $0.mod.family }).map { Family(key: $0.key, tiers: $0.value.sorted { $0.mod.tier < $1.mod.tier }) }
+            .sorted { ($0.chance ?? 0) != ($1.chance ?? 0) ? ($0.chance ?? 0) > ($1.chance ?? 0) : $0.key < $1.key }
     }
 
-    /// 「前缀 6 · 后缀已满」
-    private func summary(_ fams: [Family]) -> String {
-        guard let engine = model.engine else { return "" }
-        var it = model.item
-        if it.rarity == .normal { it.rarity = .magic }
-        return AffixSide.allCases.map { s in
-            let name = store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")
-            guard engine.isOpen(it, s) else { return store.t("ios.craft.chanceSideFull", ["side": name]) }
-            return store.t("ios.craft.chanceSide", ["side": name, "n": "\(fams.filter { $0.tiers[0].mod.side == s }.count)"])
+    /// 「前缀 12 · 后缀 9」：只列有词缀的一侧
+    static func sideCounts(_ list: [(mod: SimMod, chance: Double?)], _ store: AppStore) -> String {
+        AffixSide.allCases.compactMap { s in
+            let n = Set(list.filter { $0.mod.side == s }.map(\.mod.family)).count
+            return n == 0 ? nil : store.t("ios.craft.chanceSide", ["side": store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix"), "n": "\(n)"])
         }.joined(separator: " · ")
     }
 
@@ -217,8 +225,8 @@ struct CraftChancePanel: View {
         VStack(alignment: .leading, spacing: 0) {
             Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
                 HStack(spacing: 8) {
-                    Text(store.t("ios.craft.chanceTitle")).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
-                    Text(summary(fams)).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1)
+                    Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
+                    Text(summary).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1)
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Palette.muted)
                         .rotationEffect(.degrees(open ? 180 : 0))
@@ -237,6 +245,11 @@ struct CraftChancePanel: View {
                 ForEach(fams, id: \.key) { f in
                     Hairline()
                     familyRow(f)
+                }
+                if let note {
+                    Hairline()
+                    Text(note).font(.system(size: 11)).foregroundStyle(Palette.faint)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 9)
                 }
             }
         }
@@ -258,16 +271,18 @@ struct CraftChancePanel: View {
                         Text(CraftLogic.modTemplate(text(f.tiers[0].mod))).font(.system(size: 13.5))
                             .foregroundStyle(f.tiers[0].mod.side == .prefix ? Palette.magic : Palette.gold).lineLimit(1)
                         Spacer(minLength: 6)
-                        Text(CraftText.percent(f.chance)).font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.fg)
+                        if let p = f.chance { Text(CraftText.percent(p)).font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.fg) }
                         Image(systemName: "chevron.down").font(.system(size: 10)).foregroundStyle(Palette.muted).rotationEffect(.degrees(on ? 180 : 0))
                     }
-                    GeometryReader { g in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(Palette.borderSoft)
-                            Capsule().fill(Palette.gold).frame(width: max(2, g.size.width * f.chance))
+                    if let p = f.chance {
+                        GeometryReader { g in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Palette.borderSoft)
+                                Capsule().fill(Palette.gold).frame(width: max(2, g.size.width * p))
+                            }
                         }
+                        .frame(height: 3)
                     }
-                    .frame(height: 3)
                 }
                 .contentShape(Rectangle())
             }
@@ -279,7 +294,7 @@ struct CraftChancePanel: View {
                             Text("T\(t.mod.tier)").foregroundStyle(Palette.goldBright).frame(width: 28, alignment: .leading)
                             Text(text(t.mod)).foregroundStyle(Palette.magic).frame(maxWidth: .infinity, alignment: .leading)
                             Text(store.t("ios.mods.level", ["n": "\(t.mod.ilvl)"])).foregroundStyle(Palette.muted)
-                            Text(CraftText.percent(t.chance)).foregroundStyle(Palette.fg2).frame(width: 48, alignment: .trailing)
+                            if let p = t.chance { Text(CraftText.percent(p)).foregroundStyle(Palette.fg2).frame(width: 48, alignment: .trailing) }
                         }
                         .font(.system(size: 12).monospacedDigit())
                         .padding(.vertical, 4)

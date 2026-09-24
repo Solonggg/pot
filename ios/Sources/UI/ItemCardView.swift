@@ -1,5 +1,6 @@
 // 物品详情卡（分组样式）：卡头图标 + 名字 + 类别与需求小标签，下接属性、固性属性、词缀小节、说明与背景故事，
-// 各组为圆角分组；正文分组见 ItemCardLogic。物品页与物价页共用。
+// 各组为圆角分组，末尾可接调用方的附加内容（物价页接行情）；正文分组见 ItemCardLogic。物品页与物价页共用。
+// 整卡合成一层绘制，弹出时图标与文字同一帧出现。
 // author: wangjie
 import SwiftUI
 
@@ -17,11 +18,13 @@ struct TooltipCard: Identifiable, Hashable {
     let lines: [Line]
 }
 
-struct ItemCardView: View {
+struct ItemCardView<Footer: View>: View {
     @Environment(AppStore.self) private var store
     let card: TooltipCard
     /// 类别名（物品页分类），没有时不显示
     var category: String?
+    /// 卡片末尾的附加内容
+    @ViewBuilder var footer: Footer
 
     private var sections: CardSections {
         ItemCardLogic.sections(card.lines, first: card.style == .gem ? .tags : card.style == .unique ? .category : .plain)
@@ -48,11 +51,13 @@ struct ItemCardView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, 8)
             }
+            footer
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.bg, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+        .drawingGroup()
     }
 
     // MARK: 卡头
@@ -209,5 +214,11 @@ struct ItemCardView: View {
             text.append(part)
         }
         return Text(text)
+    }
+}
+
+extension ItemCardView where Footer == EmptyView {
+    init(card: TooltipCard, category: String? = nil) {
+        self.init(card: card, category: category) { EmptyView() }
     }
 }

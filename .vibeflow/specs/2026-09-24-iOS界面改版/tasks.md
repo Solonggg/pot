@@ -47,6 +47,12 @@
 - evidence: evidence/T8-ios-test.log（120 测试全过）；evidence/T8-craft-top.png（无基底行，卡头已花，剩余词缀池）、T8-craft-tray-normal.png、T8-craft-tray-rare.png（各档竖排）、T8-craft-base.png、T8-craft-base-en.png（物品等级预设 + 数值框）
 - next: 无
 
+## T9 物品卡、物价详情、做装页、物品页细节调整（D14）
+- status: done
+- depends: T8
+- evidence: evidence/T9-ios-test.log（117 测试全过：删批量模拟 5 例，新增可能出现的词缀 2 例——档位与定向预兆、混沌石删法取平均手算）；截图 evidence/T9-items.png（一级分类两行）、T9-item-detail.png、T9-price-detail.png（行情并入卡片）、T9-craft-top.png（左重置，右回退、重试）、T9-craft-tray.png（II/III）、T9-craft-sheet-exalt.png、T9-craft-stack.png（定向单选行 + 组合 + 预览展开）、T9-craft-sheet-chaos.png、T9-craft-sheet-bone.png、T9-craft-preview-bone.png（无几率候选与附注）
+- next: 真机确认卡片弹出时图标与文字是否同时出现
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

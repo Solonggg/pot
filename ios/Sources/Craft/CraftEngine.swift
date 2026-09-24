@@ -130,7 +130,7 @@ struct CraftEngine: Sendable {
         candidateIndices(item, side, floor: floor, homogenising: homogenising, desecrated: desecrated).map { index.mods[$0] }
     }
 
-    /// 同 candidates，返回 index.mods 下标（批量模拟的热路径，免去复制词条）。
+    /// 同 candidates，返回 index.mods 下标（免去复制词条）。
     private func candidateIndices(_ item: CraftItem, _ side: AffixSide, floor: Int, homogenising: Bool, desecrated: Bool) -> [Int] {
         var famTaken = [Bool](repeating: false, count: index.familyCount)
         var groupTaken = Set<Int>()

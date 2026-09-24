@@ -170,14 +170,14 @@
   "en": "Craft"
  },
  "ios.craft.undo": {
-  "cn": "撤销",
-  "tw": "撤銷",
+  "cn": "回退",
+  "tw": "回退",
   "en": "Undo"
  },
  "ios.craft.reset": {
-  "cn": "重新开始",
-  "tw": "重新開始",
-  "en": "Start over"
+  "cn": "重置",
+  "tw": "重置",
+  "en": "Reset"
  },
  "ios.craft.spent": {
   "cn": "已花 {cost}",
@@ -294,11 +294,6 @@
   "tw": "符文·魂核",
   "en": "Runes·Soul cores"
  },
- "ios.craft.batch": {
-  "cn": "批量模拟",
-  "tw": "批量模擬",
-  "en": "Batch simulate"
- },
  "ios.craft.steps": {
   "cn": "步骤",
   "tw": "步驟",
@@ -333,11 +328,6 @@
   "cn": "删除",
   "tw": "刪除",
   "en": "Remove"
- },
- "ios.craft.removalRandom": {
-  "cn": "随机",
-  "tw": "隨機",
-  "en": "Random"
  },
  "ios.craft.boneGrade": {
   "cn": "遗骨",
@@ -388,101 +378,6 @@
   "cn": "换底材或改物品等级会重新开始。",
   "tw": "換底材或改物品等級會重新開始。",
   "en": "Changing the base or item level starts over."
- },
- "ios.craft.batchRepeat": {
-  "cn": "从当前物品开始，重复",
-  "tw": "從當前物品開始，重複",
-  "en": "Starting from the current item, repeat"
- },
- "ios.craft.batchCurrent": {
-  "cn": "当前设置：{name}（在通货托盘里改）",
-  "tw": "目前設定：{name}（在通貨托盤裡改）",
-  "en": "Current setup: {name} (change it in the currency tray)"
- },
- "ios.craft.batchUntil": {
-  "cn": "直到以下词缀全部出现（最多 6 条）",
-  "tw": "直到以下詞綴全部出現（最多 6 條）",
-  "en": "Until all of these appear (up to 6)"
- },
- "ios.craft.batchMaxSteps": {
-  "cn": "每轮最多",
-  "tw": "每輪最多",
-  "en": "Max per run"
- },
- "ios.craft.batchStepsN": {
-  "cn": "{n} 次",
-  "tw": "{n} 次",
-  "en": "{n} uses"
- },
- "ios.craft.batchRuns": {
-  "cn": "模拟",
-  "tw": "模擬",
-  "en": "Runs"
- },
- "ios.craft.batchRunsN": {
-  "cn": "{n} 轮",
-  "tw": "{n} 輪",
-  "en": "{n} runs"
- },
- "ios.craft.batchStart": {
-  "cn": "开始",
-  "tw": "開始",
-  "en": "Start"
- },
- "ios.craft.batchRunning": {
-  "cn": "模拟中…",
-  "tw": "模擬中…",
-  "en": "Simulating…"
- },
- "ios.craft.batchCancel": {
-  "cn": "取消",
-  "tw": "取消",
-  "en": "Cancel"
- },
- "ios.craft.batchSuccess": {
-  "cn": "成功率",
-  "tw": "成功率",
-  "en": "Success rate"
- },
- "ios.craft.batchAvgSteps": {
-  "cn": "平均次数",
-  "tw": "平均次數",
-  "en": "Avg uses"
- },
- "ios.craft.batchAvgCost": {
-  "cn": "平均花费",
-  "tw": "平均花費",
-  "en": "Avg cost"
- },
- "ios.craft.batchP10": {
-  "cn": "运气好 P10",
-  "tw": "運氣好 P10",
-  "en": "Lucky P10"
- },
- "ios.craft.batchP50": {
-  "cn": "一般 P50",
-  "tw": "一般 P50",
-  "en": "Typical P50"
- },
- "ios.craft.batchP90": {
-  "cn": "运气差 P90",
-  "tw": "運氣差 P90",
-  "en": "Unlucky P90"
- },
- "ios.craft.batchDist": {
-  "cn": "成功所需次数分布",
-  "tw": "成功所需次數分布",
-  "en": "Uses needed to succeed"
- },
- "ios.craft.batchNote": {
-  "cn": "未成功 = 达到每轮上限或无法继续（如词缀位满、无可删词缀）。花费按本机物价计。",
-  "tw": "未成功 = 達到每輪上限或無法繼續（如詞綴位滿、無可刪詞綴）。花費按本機物價計。",
-  "en": "Failed = hit the per-run limit or couldn't continue (e.g. slots full, nothing removable). Costs use local prices."
- },
- "ios.craft.batchNone": {
-  "cn": "这些轮次都没有成功。",
-  "tw": "這些輪次都沒有成功。",
-  "en": "None of the runs succeeded."
  },
  "ios.craft.rarityNormal": {
   "cn": "普通",
@@ -649,21 +544,6 @@
   "tw": "－ {side}",
   "en": "− {side}"
  },
- "ios.craft.batchTarget": {
-  "cn": "{mod} · T{n} 及以上",
-  "tw": "{mod} · T{n} 及以上",
-  "en": "{mod} · T{n} or better"
- },
- "ios.craft.batchPickTier": {
-  "cn": "选择要求的最低 T 阶",
-  "tw": "選擇要求的最低 T 階",
-  "en": "Pick the lowest acceptable tier"
- },
- "ios.craft.batchTierChip": {
-  "cn": "T{n} · {lv} 级",
-  "tw": "T{n} · {lv} 級",
-  "en": "T{n} · lv {lv}"
- },
  "items.group.gem": {
   "cn": "宝石",
   "tw": "寶石",
@@ -764,30 +644,15 @@
   "tw": "目前物品都用不了",
   "en": "None usable now"
  },
- "ios.craft.badgeGreater": {
-  "cn": "高阶",
-  "tw": "高階",
-  "en": "Greater"
- },
- "ios.craft.badgePerfect": {
-  "cn": "完美",
-  "tw": "完美",
-  "en": "Perfect"
- },
  "ios.craft.minModLevel": {
   "cn": "最低词缀等级 {n}",
   "tw": "最小詞綴等級 {n}",
   "en": "Minimum Modifier Level {n}"
  },
  "ios.craft.sidePick": {
-  "cn": "定向（二选一）",
-  "tw": "定向（二選一）",
-  "en": "Direction (pick one)"
- },
- "ios.craft.noOmen": {
-  "cn": "不用",
-  "tw": "不用",
-  "en": "None"
+  "cn": "定向",
+  "tw": "定向",
+  "en": "Direction"
  },
  "ios.craft.omens": {
   "cn": "预兆",
@@ -795,9 +660,9 @@
   "en": "Omens"
  },
  "ios.craft.omensAlso": {
-  "cn": "可以同时搭配",
-  "tw": "可以同時搭配",
-  "en": "Can also add"
+  "cn": "组合",
+  "tw": "組合",
+  "en": "Combine"
  },
  "ios.craft.hiddenOmens": {
   "cn": "此时用不上，已隐藏：{list}",
@@ -838,5 +703,15 @@
   "cn": "其他",
   "tw": "其他",
   "en": "Other"
+ },
+ "ios.craft.preview": {
+  "cn": "可能出现的词缀",
+  "tw": "可能出現的詞綴",
+  "en": "Possible modifiers"
+ },
+ "ios.craft.previewNoChance": {
+  "cn": "亵渎词缀没有公开权重，只列出候选，不算几率",
+  "tw": "褻瀆詞綴沒有公開權重，只列出候選，不算機率",
+  "en": "Desecrated weights are not public; candidates only, no chances"
  }
 }

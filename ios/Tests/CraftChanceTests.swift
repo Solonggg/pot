@@ -1,4 +1,4 @@
-// 做装几率与新档位：高阶/完美蜕变、增幅、富豪的最低词缀等级，还能出的词缀几率，一步结果几率与中位次数（小词缀池手算）。
+// 做装几率与新档位：高阶/完美蜕变、增幅、富豪的最低词缀等级，还能出的词缀几率，使用弹层的可能出现的词缀，一步结果几率与中位次数（小词缀池手算）。
 // author: wangjie
 import Foundation
 import Testing
@@ -47,6 +47,26 @@ struct CraftChanceTests {
     @Test func costUsesGradeName() {
         #expect(engine.costItems(.augment(grade: 2), item(.magic, [a])).map(\.currency) == ["Perfect Orb of Augmentation"])
         #expect(engine.costItems(.regal(grade: 1, side: nil, homogenising: false), item(.magic, [a])).map(\.currency) == ["Greater Regal Orb"])
+    }
+
+    @Test func possibleModsFollowGradeAndOmens() {
+        let rare = item(.rare, [a])
+        // 高阶崇高最低词缀等级 35：只剩 C、V
+        let greater = Dictionary(uniqueKeysWithValues: engine.possibleMods(.exalt(grade: 1, side: nil, double: false, homogenising: false), rare)!
+            .map { ($0.mod.family, $0.chance) })
+        #expect(greater.count == 2 && near(greater["C"]!, 1.0 / 3) && near(greater["V"]!, 2.0 / 3))
+        // 加左旋提升之兆只出前缀
+        let prefixOnly = engine.possibleMods(.exalt(grade: 1, side: .prefix, double: false, homogenising: false), rare)!
+        #expect(prefixOnly.map(\.mod.family) == ["C"] && near(prefixOnly[0].chance!, 1))
+        #expect(engine.possibleMods(.annul(side: nil, double: false, light: false), rare) == nil)
+    }
+
+    @Test func possibleModsAverageChaosRemovals() {
+        // 删 A：A、B、C、V 共 700；删 U：B、C、U、V 共 700；两种删法各一半
+        let list = Dictionary(uniqueKeysWithValues: engine.possibleMods(.chaos(grade: 0, removal: nil), item(.rare, [a, u]))!
+            .map { ($0.mod.family, $0.chance!) })
+        #expect(near(list["A"], 1.0 / 14) && near(list["B"], 3.0 / 7) && near(list["U"], 1.0 / 14) && near(list["V"], 2.0 / 7))
+        #expect(near(list.values.reduce(0, +), 1))
     }
 
     @Test func addChancesNormaliseOverOpenSides() {

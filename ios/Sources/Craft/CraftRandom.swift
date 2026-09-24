@@ -1,4 +1,4 @@
-// 可设种子的随机数（SplitMix64）与按权重抽取；测试与批量模拟用同一种子可复现。
+// 可设种子的随机数（SplitMix64）与按权重抽取；测试用同一种子可复现。
 // author: wangjie
 import Foundation
 

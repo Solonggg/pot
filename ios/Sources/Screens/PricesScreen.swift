@@ -365,7 +365,7 @@ private func trendLabel(_ pct: Double) -> String {
 /// 千分位整数
 private func grouped(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: "en_US"))) }
 
-/// 物价详情卡：物品卡 + 三格统计卡 + 折算说明。
+/// 物价详情卡：物品卡末尾接行情分组（三格统计 + 折算说明）。
 private struct PriceDetail: View {
     @Environment(AppStore.self) private var store
     let entry: PriceEntry
@@ -375,19 +375,18 @@ private struct PriceDetail: View {
 
     var body: some View {
         let trend = trendPct(entry.history)
-        VStack(spacing: 0) {
-            ItemCardView(card: card)
+        ItemCardView(card: card) {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     stat(store.t("ios.prices.current"), formatPrice(entry.currentPrice, divinePrice), Palette.goldBright)
-                    Rectangle().fill(Palette.border).frame(width: 0.5)
+                    Rectangle().fill(Palette.borderSoft).frame(width: 0.5)
                     stat(store.t("prices.th.trend7d"), trend.map(trendLabel) ?? "—",
                          trend.map { $0 > 0.5 ? Palette.success : $0 < -0.5 ? Palette.dangerText : Palette.fg } ?? Palette.muted)
-                    Rectangle().fill(Palette.border).frame(width: 0.5)
+                    Rectangle().fill(Palette.borderSoft).frame(width: 0.5)
                     stat(store.t("prices.th.vol24h"), entry.quantity.map(grouped) ?? "—", Palette.fg)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                Rectangle().fill(Palette.border).frame(height: 0.5)
+                Hairline()
                 Text(convertLine)
                     .font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(Palette.muted)
@@ -395,10 +394,7 @@ private struct PriceDetail: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
             }
-            .background(Palette.surface2)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 0.5))
-            .padding(.top, 12)
+            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
         }
     }
 

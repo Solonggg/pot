@@ -1,4 +1,4 @@
-// 模拟做装：导航栏（撤销、重试、重新开始、批量）→ 物品卡（点卡片换基底与物品等级；前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）
+// 模拟做装：导航栏（左重置，右回退、重试）→ 物品卡（点卡片换基底与物品等级；前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）
 // → 剩余词缀池（可折叠）→ 通货托盘（每种通货一列、各档竖排，不可用置灰，整组都不能用时收成一行）→ 步骤记录（几率、单次花费、消耗中位数）。
 // 有可用预兆或要选具体通货（精髓、遗骨、镶嵌物）的点开使用弹层，其余点了直接用。
 // DEBUG 下启动参数 -pot.craftBase "code|category" 直选基底、-pot.craftState 直达各状态（截图用，sheet-<通货> 直开该通货的使用弹层）、
@@ -385,7 +385,8 @@ struct CraftScreen: View {
                         if model.engine != nil {
                             CraftItemCard(model: model, className: variantTitle)
                             removedList
-                            CraftChancePanel(model: model)
+                            CraftChancePanel(title: store.t("ios.craft.chanceTitle"), summary: poolSummary,
+                                             list: (model.engine?.addChances(model.item) ?? []).map { (mod: $0.mod, chance: Optional($0.chance)) })
                             tray.id("tray")
                             stepLog.id("steps")
                         }
@@ -426,16 +427,15 @@ struct CraftScreen: View {
 
     // MARK: 导航栏
 
-    /// 左撤销、重试，中标题，右重新开始、批量模拟。
+    /// 左重置，中标题，右回退、重试。
     private var topBar: some View {
         ZStack {
             Text(store.t("view.craftsim.title")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
             HStack(spacing: 0) {
+                barButton("arrow.counterclockwise", "ios.craft.reset", enabled: true) { model.load(store.gameData) }
+                Spacer()
                 barButton("arrow.uturn.backward", "ios.craft.undo", enabled: !model.history.isEmpty) { model.undo() }
                 barButton("arrow.clockwise", "ios.craft.retry", enabled: model.canRetry) { model.retry(reason: reason) }
-                Spacer()
-                barButton("arrow.counterclockwise", "ios.craft.reset", enabled: true) { model.load(store.gameData) }
-                barButton("square.stack.3d.up", "ios.craft.batch", enabled: model.engine != nil) { store.present { CraftBatchSheet(model: model) } }
             }
             .padding(.horizontal, 4)
         }
@@ -462,6 +462,19 @@ struct CraftScreen: View {
         guard let v = model.variant else { return "" }
         let short = CraftLogic.variantShortLabel(v.category, store.lang)
         return short.isEmpty ? className(v.code) : "\(className(v.code))·\(short)"
+    }
+
+    /// 剩余词缀池计数：「前缀 6 · 后缀已满」；普通物品按变成魔法后算
+    private var poolSummary: String {
+        guard let engine = model.engine else { return "" }
+        var it = model.item
+        if it.rarity == .normal { it.rarity = .magic }
+        let fams = engine.addChances(it).map(\.mod)
+        return AffixSide.allCases.map { s in
+            let name = store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")
+            guard engine.isOpen(it, s) else { return store.t("ios.craft.chanceSideFull", ["side": name]) }
+            return store.t("ios.craft.chanceSide", ["side": name, "n": "\(Set(fams.filter { $0.side == s }.map(\.family)).count)"])
+        }.joined(separator: " · ")
     }
 
     // MARK: 本次移除
@@ -542,6 +555,7 @@ struct CraftScreen: View {
         return Button { tap(t) } label: {
             VStack(spacing: 4) {
                 BundleImage(path: model.icons[t.kind.iconName(model.item.classCode, grade: t.grade)], size: 34)
+                    .overlay(alignment: .bottomTrailing) { if t.grade > 0 { gradeMark(t.grade) } }
                 Text(t.kind.title(store, grade: t.grade)).font(.system(size: 11)).foregroundStyle(on ? Palette.fg2 : Palette.faint)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(.horizontal, 2)
@@ -550,7 +564,6 @@ struct CraftScreen: View {
             .frame(height: 74)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(on ? Palette.border : Palette.borderSoft, lineWidth: 0.5))
-            .overlay(alignment: .topTrailing) { if t.grade > 0 { gradeBadge(t.grade) } }
             .overlay(alignment: .bottomTrailing) {
                 if t.kind.needsPick { Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(Palette.muted).padding(5) }
             }
@@ -560,16 +573,13 @@ struct CraftScreen: View {
         .buttonStyle(.plain)
     }
 
-    /// 高阶描边、完美实底
-    private func gradeBadge(_ grade: Int) -> some View {
-        Text(store.t(grade == 1 ? "ios.craft.badgeGreater" : "ios.craft.badgePerfect"))
-            .font(.system(size: 9, weight: .medium))
-            .foregroundStyle(grade == 1 ? Palette.goldBright : Palette.bgDeep)
-            .padding(.horizontal, 4)
-            .frame(height: 14)
-            .background(grade == 1 ? Palette.bgDeep : Palette.goldDim, in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.goldDim, lineWidth: 0.5))
-            .padding(4)
+    /// 档位标记（同编年史）：图标右下角浅色罗马数字，高阶 II、完美 III
+    private func gradeMark(_ grade: Int) -> some View {
+        Text(grade == 1 ? "II" : "III")
+            .font(.system(size: 12, weight: .semibold))
+            .foregroundStyle(Palette.fg)
+            .shadow(color: .black, radius: 1)
+            .offset(x: 8, y: 2)
     }
 
     private func tap(_ t: CraftTile) {
@@ -687,7 +697,6 @@ struct CraftScreen: View {
             let bone = CraftAction.desecrate(grade: .ancient, side: nil, lord: nil, echoes: true)
             if let engine = model.engine { model.run(bone, title: CraftText.stepTitle(bone, model.item, engine, store), reason: reason) }
             model.run(.revealRoll, title: store.t("ios.craft.reveal"), reason: reason)
-        case "batch": store.present { CraftBatchSheet(model: model, autoRun: true) }
         case "base": store.present { CraftBaseSheet(model: model) }
         case "socket":
             model.run(.addSocket, title: CraftText.currency(CraftCatalog.artificer, store), reason: reason)

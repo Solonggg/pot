@@ -1,4 +1,4 @@
-// 物品页：大组一级标签 → 子分类 chip（带计数）→ 分区标题 + 48 高单列列表；点行弹详情卡。搜索跨全部大组。
+// 物品页：大组一级标签（宝石、通货、其他单独一行）→ 子分类 chip（带计数）→ 分区标题 + 48 高单列列表；点行弹详情卡。搜索跨全部大组。
 // 比桌面物品页多一个「宝石」大组（桌面宝石在技能页）。
 // DEBUG 下启动参数 -pot.itemsGroup 直选大组，-pot.tab items -pot.detail YES 直开首条详情。
 // author: wangjie
@@ -72,6 +72,8 @@ struct ItemsScreen: View {
     @State private var cls = "all"
     @State private var search = ""
     @State private var position = ScrollPosition(edge: .top)
+    /// 单独放第二行的大组
+    private static let secondRow = ["gem", "currency", "other"]
 
     /// 当前要显示的分区：搜索时跨全部大组按扁平分类序分组，否则取当前大组全部分类或单个分类。
     private var sections: [(cls: String, items: [ItemEntry])] {
@@ -101,11 +103,12 @@ struct ItemsScreen: View {
                     .padding(.trailing, 16)
             }
             SearchBar(text: $search, prompt: store.t("items.searchPlaceholder"))
-            UnderlineTabs(items: counts.visibleGroups.map { ($0, store.t("items.group.\($0)")) },
-                          selected: search.isEmpty ? group : nil) { g in
-                group = g
-                cls = "all"
-                search = ""
+            ForEach([counts.visibleGroups.filter { !Self.secondRow.contains($0) }, Self.secondRow.filter(counts.visibleGroups.contains)], id: \.self) { row in
+                UnderlineTabs(items: row.map { ($0, store.t("items.group.\($0)")) }, selected: search.isEmpty ? group : nil) { g in
+                    group = g
+                    cls = "all"
+                    search = ""
+                }
             }
             ChipRow {
                 Chip(title: store.t("items.all"), count: counts.group(group), selected: cls == "all" && search.isEmpty) { cls = "all"; search = "" }

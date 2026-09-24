@@ -49,7 +49,6 @@ private func stepCases() -> [FixtureCase<StepsIn, [Step]>] {
 
 private let heavy = ProcessInfo.processInfo.environment["POT_HEAVY"] == "1"
 
-extension CraftHeavySuites {
 @MainActor
 struct CraftStepsTests {
     @Test(arguments: stepCases())
@@ -66,8 +65,6 @@ struct CraftStepsTests {
         let unexplained = deviations.filter { $0.note.isEmpty }
         #expect(unexplained.isEmpty, "未解释的偏差 \(unexplained.count) 条")
     }
-}
-
 }
 
 /// 抽象状态 ↔ 具体物品，以及单组对拍。
