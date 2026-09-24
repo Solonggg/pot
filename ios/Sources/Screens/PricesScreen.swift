@@ -26,6 +26,8 @@ struct PricesScreen: View {
     @State private var currencyDetails: [String: CurrencyDetail] = [:]
     @State private var uniqueDetails: [String: UniqueDetail] = [:]
     @State private var position = ScrollPosition(edge: .top)
+    /// 详情卡读的最新行情
+    @State private var live = PriceLive()
     #if DEBUG
     @State private var autoDetail = UserDefaults.standard.bool(forKey: "pot.detail")
         && (UserDefaults.standard.string(forKey: "pot.tab") ?? "prices") == "prices"
@@ -101,6 +103,7 @@ struct PricesScreen: View {
         .task(id: token) { await loadMeta() }
         .task(id: "\(league.value)|\(unique)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { token += 1 } }
+        .onChange(of: divinePrice, initial: true) { _, p in live.divinePrice = p }
         .onChange(of: syncing) { _, now in
             // 同步成功后刷新；此刻同步仍在进行，syncAll 拿到的是进行中的那次
             guard now, store.pricesSync.isSyncing else { return }
@@ -262,8 +265,8 @@ struct PricesScreen: View {
             card = TooltipCard(name: r.name, base: nil, icon: nil, remoteIcon: e.iconUrl, style: d?.variant == "gem" ? .gem : .currency,
                                lines: d.map { pickLines($0.en.lines, $0.cn?.lines, $0.tw?.lines) } ?? [])
         }
-        let divine = divinePrice, value = league.value
-        store.present(floating: true) { PriceDetail(entry: e, card: card, divinePrice: divine, league: value) }
+        let value = league.value, live = live
+        store.present(floating: true) { PriceDetail(live: live, id: r.id, opened: e, card: card, league: value) }
     }
 
     private func retry() {
@@ -326,6 +329,7 @@ struct PricesScreen: View {
             $0.element.currentPrice != $1.element.currentPrice
                 ? $0.element.currentPrice > $1.element.currentPrice : $0.offset < $1.offset
         }.map(\.element)
+        live.entries = Dictionary(entries.map { ($0.category + "|" + $0.id, $0) }) { a, _ in a }
         loading = false
         #if DEBUG
         if autoDetail, let first = shown.first {
@@ -365,13 +369,27 @@ private func trendLabel(_ pct: Double) -> String {
 /// 千分位整数
 private func grouped(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: "en_US"))) }
 
+/// 物价页当前行情：详情卡按行 id 取最新一条，列表刷新（联网、同步）后详情跟着变。
+@MainActor
+@Observable
+private final class PriceLive {
+    var entries: [String: PriceEntry] = [:]
+    var divinePrice = 0.0
+}
+
 /// 物价详情卡：物品卡末尾接行情分组（三格统计 + 折算说明）。
 private struct PriceDetail: View {
     @Environment(AppStore.self) private var store
-    let entry: PriceEntry
+    let live: PriceLive
+    /// 行 id：category|id
+    let id: String
+    /// 打开时的行情，列表里已没有这一行时沿用
+    let opened: PriceEntry
     let card: TooltipCard
-    let divinePrice: Double
     let league: String
+
+    private var entry: PriceEntry { live.entries[id] ?? opened }
+    private var divinePrice: Double { live.divinePrice }
 
     var body: some View {
         let trend = trendPct(entry.history)

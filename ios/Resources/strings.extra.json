@@ -713,5 +713,10 @@
   "cn": "亵渎词缀没有公开权重，只列出候选，不算几率",
   "tw": "褻瀆詞綴沒有公開權重，只列出候選，不算機率",
   "en": "Desecrated weights are not public; candidates only, no chances"
+ },
+ "ios.prices.tab": {
+  "cn": "物价",
+  "tw": "物價",
+  "en": "Prices"
  }
 }

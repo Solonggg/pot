@@ -53,6 +53,12 @@
 - evidence: evidence/T9-ios-test.log（117 测试全过：删批量模拟 5 例，新增可能出现的词缀 2 例——档位与定向预兆、混沌石删法取平均手算）；截图 evidence/T9-items.png（一级分类两行）、T9-item-detail.png、T9-price-detail.png（行情并入卡片）、T9-craft-top.png（左重置，右回退、重试）、T9-craft-tray.png（II/III）、T9-craft-sheet-exalt.png、T9-craft-stack.png（定向单选行 + 组合 + 预览展开）、T9-craft-sheet-chaos.png、T9-craft-sheet-bone.png、T9-craft-preview-bone.png（无几率候选与附注）
 - next: 真机确认卡片弹出时图标与文字是否同时出现
 
+## T10 物价详情价格同步、底部标签改「物价」（D15）
+- status: done
+- depends: T9
+- evidence: evidence/T10-ios-test.log（117 测试全过）；evidence/T10-price-detail-sync.png（启动 10 秒后列表与详情同为 4,604 div、1 div = 500.5 ex，底部标签「物价」）
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

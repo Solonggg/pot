@@ -48,7 +48,7 @@ struct PotApp: App {
                 }
                 .animation(.easeOut(duration: 0.15), value: tab)
                 TabBar(selection: $tab, onReselect: store.scrollToTop, items: [
-                    ("prices", store.t("view.prices.title"), "chart.line.uptrend.xyaxis"),
+                    ("prices", store.t("ios.prices.tab"), "chart.line.uptrend.xyaxis"),
                     ("mods", store.t("view.mods.title"), "list.bullet"),
                     ("craft", store.t("ios.craft.tab"), "hammer"),
                     ("items", store.t("view.items.title"), "shippingbox"),
