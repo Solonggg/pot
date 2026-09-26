@@ -16,8 +16,9 @@
 
 1. 从补丁工具移除简中化、用户校准、T¹、T² 四个开关及其实现。
 2. 在「异界策略」新增「游戏内标记」页签，包含三块：
-   - 换界石词缀：标记为「高价值」或「危险」，可以给数值设下限。
+   - 换界石词缀：标记为「高价值」，可以给数值设下限。
    - 碑牌词缀：标记为「高价值」，参考 poe2lens 的单条与组合价格。
+   - 只做「高价值」一种标记，不做「危险」标记（2026-09-26 画布评论确认）。
    - 岛屿传言：在传言后追加真实地图名和评级，高评级可以变色。
 3. 这三类标记与物价注入、去迷雾合并成同一个 Pot 补丁，一次写回。
 
@@ -42,9 +43,8 @@
   - `csd-tier-mark.ts` 的注入思路：插入带数值区间的条件规则行、计数加一、用 `<rgb(r,g,b)>{{…}}` 包裹整句。
   - `apply.ts` 的「恢复基线 → 合并计划 → 一次写回」流程。
 - **高价值参考：** poe2lens `js/high_value_affixes/data.json`，按游戏词缀 Id 组织，覆盖 8 种碑牌，没有换界石数据。
-- **换界石高价值与危险的依据：** 游戏词缀本身。
+- **换界石高价值的依据：** 游戏词缀本身。
   - 渎灵前缀「区域中含有额外(2—3)道深渊」「此区域被深渊占据」可作为高价值预设。
-  - 「玩家-X%最大抗性」「每10秒玩家有3秒无法造成伤害」「冷却回复率总降」可作为危险预设。
 
 ## 方案
 
@@ -54,14 +54,14 @@
 |---|---|---|
 | 换界石 / 碑牌词缀列表（三语、前后缀、渎灵） | 游戏内容 | 已有 `modifier` 表（`class_code` 为 `Waystone *` 或 `* Tablet`，按 `family` 聚合） |
 | 传言 ↔ 区域 Id ↔ 地图名（英 / 繁 / 简） | 游戏内容 | game.db 新表 `expedition_rumour`，由管线从解包文件生成；同步更新 `check:data` |
-| 默认预设：换界石高价值与危险、碑牌单条价与组合、传言社区评级、国服译名 | 社区攻略 | `atlas_payload` 新增 `marks` 段，与现有攻略同源同版本 |
+| 默认预设：换界石高价值、碑牌单条价与组合、传言社区评级、国服译名 | 社区攻略 | `atlas_payload` 新增 `marks` 段，与现有攻略同源同版本 |
 | 用户的标记与评级修改 | 用户配置 | `settings.json` 的 `atlasMarks`；应用后另存 `appliedAtlasMarks`，用于提示「有改动未应用」 |
 
 `atlasMarks` 结构：
 
 ```ts
 interface AtlasMarks {
-  affix: Record<string /* modifier.family */, { mark: 'high' | 'danger'; min?: number }>
+  affix: Record<string /* modifier.family */, { min?: number } // 存在即标记为高价值>
   rumour: {
     grades: Record<string /* worldarea Id */, Grade>
     showMap: boolean
@@ -70,7 +70,6 @@ interface AtlasMarks {
   }
   style: {
     high: 'gold' | 'cyan' | 'white'
-    danger: 'orange' | 'red'
     withLabel: boolean
   }
 }
@@ -82,7 +81,7 @@ interface AtlasMarks {
    - 用 `modifier.family` 在游戏 `mods.datc64` 中找到该族的全部阶级行，取出显示用的 stat Id（Stat1）。
    - 在 csd 链里找到含这个 stat 的 description 块，定位客户端语言段：`Traditional Chinese`，客户端为英文时则是英文基准段。
    - 改写规则行：
-     - 整句包 `<rgb(r,g,b)>{{…}}`；`withLabel` 开启时在句末追加 `【高價】` 或 `【危險】`（英文客户端追加 ` [Value]` / ` [Danger]`）。
+     - 整句包 `<rgb(r,g,b)>{{…}}`；`withLabel` 开启时在句末追加 `【高價】`（英文客户端追加 ` [Value]`）。
      - 有 `min` 时，在原规则前插入 `min|#` 区间的着色规则并把计数加一，低于阈值的数值保持原样。
 2. **传言注释**
    - 每次应用时从游戏读取 `endgamemaps`（客户端语言版）和 `worldareas`，以区域 Id 为键拼出 `原文 · 地图名 评级`，调用 `rewriteCells` 改写偏移 227。
@@ -99,7 +98,7 @@ interface AtlasMarks {
   - **左栏**：一级 `.seg-btn` 切换「换界石 / 碑牌 / 岛屿传言」（后面带条数）；工具栏放搜索框和预设下拉；二级 `.chip` 用于筛选或选碑牌类型；主体是标记表。
   - **标记表**：
     - 每行显示简中词缀，下方小字是游戏内繁中原文，方便对照游戏。
-    - 行内用三个 `.chip` 单选「不标 / 高价值 / 危险」。
+    - 行内用一个 `.chip` 切换「高价值」，按下即标记。
     - 换界石行在标记后出现「数值 ≥」输入框。
     - 碑牌行显示「单条 >2.0d」或「仅组合」参考价标签。
   - **碑牌组合**：单独一块「组合价值」面板，每条组合带「标记两条」按钮。
