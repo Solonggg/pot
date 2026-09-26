@@ -16,6 +16,7 @@
 | 小地图去雾、视距调整、异界去雾补丁 | [补丁工具调研](game/patch-tools-defog-camera.md) |
 | 游戏文件解包与各目录用途 | [游戏文件目录地图](game/game-files-layout.md) |
 | 探险日志岛屿传言与地图对照 | [岛屿传言](game/expedition-rumours.md) |
+| 换界石与碑牌词缀在 csd 中的规则与数值匹配 | [词缀描述规则](game/affix-marks-csd.md) |
 
 ## 原始证据
 
