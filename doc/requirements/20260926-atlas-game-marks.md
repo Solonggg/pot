@@ -101,7 +101,7 @@ interface AtlasMarksConfig {
 界面不放说明性注释文案（开关下的说明、面板副标题、表格底部说明等）；确需添加时先征得产品同意（2026-09-26 画布评论确认）。
 
 - 入口：侧栏「异界策略」不变，整页内容替换。
-- 页签（`.tabs`）：换界石 │ 辐照 · 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 探险。辐照石板只有通用词缀，相当于通用碑牌，放在碑牌第一位。每个页签前放 22px 图标：碑牌页用对应玩法的异界地图图标（游戏 `art/textures/interface/2d/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontent{breach,abyss,ritual,delirium,incursion,mapboss,irradiated,expedition}.dds`，BC7，104×104；转为 webp 放入 `shared/assets/ui/atlas-*.webp`；BC7 解码不在管线内，游戏更新图标时需手动重新导出），换界石页用物品图标 `item-icons/endgamemap15.webp`；均经 `pot-icon://` 读取。不用碑牌物品图标，8 种碑牌外观相近，不易识别（2026-09-26 画布评论确认）。
+- 页签（`.tabs`）：换界石 │ 辐照 · 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 探险。辐照石板只有通用词缀，相当于通用碑牌，放在碑牌第一位。每个页签前放 22px 图标：碑牌页用对应玩法的异界地图图标（游戏 `art/textures/interface/2d/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontent{breach,abyss,ritual,delirium,incursion,mapboss,irradiated,expedition}.dds`，BC7，104×104；转为 webp 放入 `shared/assets/ui/atlas-*.webp`；BC7 解码不在管线内，游戏更新图标时需手动重新导出），换界石页用「换界石（阶级 1）」的物品图标 `item-icons/endgamemap1.webp`（2026-09-27 确认，同编年史）；均经 `pot-icon://` 读取。不用碑牌物品图标，8 种碑牌外观相近，不易识别（2026-09-26 画布评论确认）。
   - 碑牌页先列该碑牌的专属词缀，再列通用词缀，通用词缀带「通用」标签。通用词缀在任一页开关都会同步到全部碑牌。
   - 辐照石板没有专属词缀，页内只有通用词缀。
   - 探险页用一级 `.seg-btn` 切换「石板词缀 / 岛屿传言」。
