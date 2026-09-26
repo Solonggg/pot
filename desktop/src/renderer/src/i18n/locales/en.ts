@@ -34,7 +34,7 @@ const en: Record<string, string> = {
   'view.craftsim.title': 'Craft Simulator',
   'view.atlas.title': 'Atlas Strategy',
   'view.regex.title': 'Regex Tool',
-  'view.patches.title': 'Patches',
+  'view.patches.title': 'Announcements',
   'view.l10n.title': 'Patch Tools',
   'view.fx.title': 'Effect Filtering',
   'view.settings.title': 'Settings',

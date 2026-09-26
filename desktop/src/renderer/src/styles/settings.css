@@ -1,8 +1,8 @@
 /* 设置页（四块卡片：游戏 / APP 设置 / 数据同步 / 系统说明）+ 购买抽屉 */
 /* 双列「左宽右窄」（对齐 .fx-layout / .patch-layout）：左列主内容三卡，右窄栏系统说明 */
-.settings-layout { height: 100%; padding: 14px 22px 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); gap: 14px; align-items: stretch; min-height: 0; }
-.settings-main { display: grid; gap: 14px; align-content: start; min-height: 0; overflow-y: auto; }
-.settings-side { display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto; }
+.settings-layout { height: 100%; padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 400px); gap: var(--block-gap); align-items: stretch; min-height: 0; }
+.settings-main { display: grid; gap: var(--block-gap); align-content: start; min-height: 0; overflow-y: auto; }
+.settings-side { display: flex; flex-direction: column; gap: var(--block-gap); min-height: 0; overflow-y: auto; }
 .settings-card { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 18px; }
 .settings-card h3 { margin: 0 0 4px; font: 600 16px var(--font-display); letter-spacing: 0.04em; color: var(--fg); }
 .settings-card > p { margin: 0 0 15px; color: var(--muted); font-size: 12px; }

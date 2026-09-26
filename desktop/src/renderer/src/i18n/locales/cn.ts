@@ -36,7 +36,7 @@ const cn: Record<string, string> = {
   'view.craftsim.title': '模拟做装',
   'view.atlas.title': '异界策略',
   'view.regex.title': '正则工具',
-  'view.patches.title': '补丁',
+  'view.patches.title': '官方公告',
   'view.l10n.title': '补丁工具',
   'view.fx.title': '特效屏蔽',
   'view.settings.title': '设置',

@@ -3,10 +3,10 @@
 /* 汉化页单列：汉化选项卡（含应用区）在上，状态卡紧跟其后。 */
 .gp-layout {
   min-height: 100%;
-  padding: 14px 22px 18px;
+  padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
   display: grid;
   grid-template-columns: minmax(420px, 560px);
-  gap: 14px;
+  gap: var(--block-gap);
   align-content: start;
   justify-content: start;
 }
@@ -14,10 +14,10 @@
    全应用双列约定：主内容在左（1fr）、控制窄栏在右（固定档），方向保持一致。 */
 .fx-layout {
   height: 100%;
-  padding: 14px 22px 18px;
+  padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(340px, 400px);
-  gap: 14px;
+  gap: var(--block-gap);
   align-items: stretch;
 }
 /* DOM 中侧栏在前（控件树聚合），视觉排到右列。 */
@@ -27,7 +27,7 @@
 .fx-side {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--block-gap);
   min-height: 0;
   overflow-y: auto;
 }

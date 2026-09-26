@@ -221,7 +221,7 @@ body.darwin .brand-mark { padding-left: 84px; }
 .sidebar-foot .nav-button { border-top: 1px solid var(--border-soft); }
 
 /* 搜索历史 */
-.history-list { padding: 14px 22px 18px; display: grid; gap: 8px; align-content: start; }
+.history-list { padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); display: grid; gap: var(--block-gap); align-content: start; }
 .history-row { display: flex; align-items: center; gap: 12px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 11px 14px; }
 .history-row:hover { border-color: var(--gold-dim); }
 .history-main { flex: 1; min-width: 0; }

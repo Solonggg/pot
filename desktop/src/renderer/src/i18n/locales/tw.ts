@@ -26,7 +26,7 @@ const tw: Record<string, string> = {
   'view.craftsim.title': '模擬做裝',
   'view.atlas.title': '異界策略',
   'view.regex.title': '正則工具',
-  'view.patches.title': '補丁',
+  'view.patches.title': '官方公告',
   'view.l10n.title': '補丁工具',
   'view.fx.title': '特效屏蔽',
   'view.settings.title': '設置',

@@ -3,7 +3,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 14px 22px 12px;
+  padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
   min-height: 0;
 }
 /* 工具栏第一行：搜索 + 四分类分段按钮 + 统计；空间不足整体换行（对齐物品库 .items-toolbar） */
@@ -22,7 +22,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: var(--block-gap);
 }
 /* 属性 chip 复用全局 .chip 基座；选中走金色系（金色纪律：不上红绿蓝） */
 .skills-attr-filters .chip {
