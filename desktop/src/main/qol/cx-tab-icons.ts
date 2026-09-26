@@ -43,12 +43,9 @@ export const CX_TAB_ICONS: Readonly<Record<string, string>> = {
 const COL_ID: StringColumn = { name: 'Id', offset: 0 }
 const COL_NAME: StringColumn = { name: 'Name', offset: 8, localized: true }
 
-/**
- * 图标占位符。外包 <smaller> 缩小图标：图标高于文字行时，手柄布局的固定高度页签会把整行缩小，
- * 连带文字变小；键鼠布局页签够高不受影响（2026-09-26 游戏内观察）。
- */
+/** 图标占位符。 */
 export function iconToken(visualId: string): string {
-  return `<smaller>{<<itemvisual:${visualId}>>}`
+  return `<<itemvisual:${visualId}>>`
 }
 
 /**
