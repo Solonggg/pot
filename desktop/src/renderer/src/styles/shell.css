@@ -5,7 +5,7 @@
   min-width: 1120px;
   display: grid;
   grid-template-columns: 198px 1fr;
-  grid-template-rows: 42px 1fr 26px;
+  grid-template-rows: 42px 1fr;
 }
 
 /* ===== 标题栏 ===== */
@@ -211,23 +211,6 @@
   overflow: auto;
   /* 始终预留滚动条宽度：各视图宽度一致，内容水平中点不随滚动条增减跳动 */
   scrollbar-gutter: stable;
-}
-
-/* ===== 状态条 ===== */
-.statusbar {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  padding: 0 12px;
-  border-top: 1px solid var(--border);
-  background: var(--statusbar-bg);
-  color: var(--faint);
-  font-size: 10px;
-  letter-spacing: 0.05em;
-}
-.statusbar strong {
-  color: var(--gold-dim);
-  font-weight: 500;
 }
 
 /* macOS 红绿灯避让（hiddenInset 红绿灯占左上 ~70px） */

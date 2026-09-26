@@ -44,8 +44,8 @@ const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
 
 /** 顶部显示语言切换（新增语言在此登记 + 加对应 locale 文件即可） */
 const LANGS: { id: DisplayLang; label: string }[] = [
-  { id: 'cn', label: '简中' },
   { id: 'tw', label: '繁中' },
+  { id: 'cn', label: '简中' },
   { id: 'en', label: 'English' }
 ]
 
@@ -215,12 +215,6 @@ export default function App(): JSX.Element {
           {view === 'fx' && <FxView settings={s.settings} onSaveSettings={s.saveSettings} />}
         </section>
       </main>
-
-      <footer className="statusbar">
-        <span>
-          <strong>{t('app.devBuild', lang)}</strong> · v0.1.0
-        </span>
-      </footer>
     </div>
   )
 }

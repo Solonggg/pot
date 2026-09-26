@@ -137,7 +137,6 @@
   --btn-primary-line: #5e4a23;
   --titlebar-bg: var(--titlebar-bg);
   --sidebar-bg: var(--sidebar-bg);
-  --statusbar-bg: #0d0a07;
   --popover-bg: #14100a;
   --toast-bg: #16110a;
   --drawer-bg: var(--drawer-bg);
@@ -226,7 +225,6 @@
   --btn-primary-line: #5a4118;
   --titlebar-bg: #fbfaf8;
   --sidebar-bg: #f7f6f3;
-  --statusbar-bg: #f7f6f3;
   --popover-bg: #ffffff;
   --toast-bg: #ffffff;
   --drawer-bg: #ffffff;
