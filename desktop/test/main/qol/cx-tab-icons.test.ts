@@ -56,11 +56,12 @@ describe('injectCxTabIcons', () => {
     expect(nameAt(out!, 2)).toBe('<<itemvisual:CurrencyEssenceLife>>精髓')
   })
 
-  it('探针默认只改「通貨」一行', () => {
-    expect(Object.keys(CX_TAB_ICONS)).toEqual(['Currency'])
+  it('默认映射覆盖 14 个一级分类，子分类不加图标', () => {
+    expect(Object.keys(CX_TAB_ICONS)).toHaveLength(14)
     const out = injectCxTabIcons(EN, TW)!
     expect(nameAt(out, 0)).toBe(iconToken('CurrencyAddModToRare') + '通貨')
-    expect(nameAt(out, 2)).toBe('精髓')
+    expect(nameAt(out, 1)).toBe('品質通貨')
+    expect(nameAt(out, 2)).toBe(iconToken('CurrencyEssenceLife') + '精髓')
   })
 
   it('英文客户端直接改基准表', () => {

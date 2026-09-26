@@ -20,11 +20,24 @@ export function cxCategoriesPath(clientLang: string): string {
 }
 
 /**
- * 分类 Id → 物品外观 Id（ItemVisualIdentity.Id，须逐字一致含末尾下划线）。
- * 探针阶段只放「通貨」一行，进游戏确认能渲染后再补齐其余页签（见调研文档表格）。
+ * 一级分类 Id → 物品外观 Id（ItemVisualIdentity.Id，须逐字一致含末尾下划线）。
+ * 每个页签取该分类里最有代表性的物品；2026-09-26 游戏内确认页签能渲染占位符。
  */
 export const CX_TAB_ICONS: Readonly<Record<string, string>> = {
-  Currency: 'CurrencyAddModToRare'
+  Currency: 'CurrencyAddModToRare', // 通貨：崇高石
+  Essences: 'CurrencyEssenceLife', // 精髓：肉體精髓
+  Delirium: 'CurrencyAfflictionSplinter', // 譫妄異域：幻像斷片
+  Breach: 'CurrencyBreachShard__', // 裂痕聯盟：裂痕斷片
+  Abyss: 'AbyssalBenchTicketWeapon', // 深淵：保存良好的顎骨
+  Incursion: 'CurrencyIncursionDoubleCorrupt', // 阿茲里的神廟：策匠石
+  Fragments: 'PinnacleKey1', // 碎片：遠古危機碎片
+  Runes: 'RuneFire', // 符文：沙漠符文
+  Ritual: 'CurrencyOmenOnAlchemyMaximumPrefixes', // 祭祀：左旋煉金之兆
+  SoulCore: 'SoulCoreChaos', // 靈魂核心：特卡蒂靈魂核心
+  Idol: 'TalismanBear', // 魔偶：巨熊魔偶
+  UncutGems: 'UncutSkillGem', // 未切割的寶石
+  Expedition: 'ExpeditionSaga', // 死境探險：探險日誌
+  Gems: 'SupportGemAtaluiBloodletting' // 寶石
 }
 
 const COL_ID: StringColumn = { name: 'Id', offset: 0 }
