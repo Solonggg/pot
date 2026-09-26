@@ -149,7 +149,7 @@
   color: var(--gold-bright);
   /* 官网 side-nav active 同款文字辉光 */
   text-shadow: 0 0 4px var(--gold-glow);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 13%, transparent), transparent 75%);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 20%, transparent), transparent 75%);
 }
 .nav-button.active::before {
   content: '';
@@ -230,3 +230,32 @@ body.darwin .brand-mark { padding-left: 84px; }
 .history-actions { display: flex; align-items: center; gap: 6px; flex: none; }
 
 .state-tag { border: 1px solid var(--gold-line); border-radius: 2px; color: var(--gold); padding: 1px 7px; font-size: 11px; letter-spacing: 0.06em; }
+
+/* ===== 浅色主题：选中态与强调加强（2026-09-27 画布评审「浅色 · 加强方案」）=====
+   白底上金色辉光与细边线都显得淡：选中项改为加底色、加粗文字、加粗边线，去掉辉光。 */
+:root[data-theme='light'] .sidebar-label { color: var(--muted); }
+:root[data-theme='light'] .nav-button.active {
+  font-weight: 600;
+  text-shadow: none;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 20%, transparent), color-mix(in srgb, var(--gold) 4%, transparent) 80%);
+}
+:root[data-theme='light'] .nav-button.active::before { width: 3px; background: var(--gold); box-shadow: none; }
+:root[data-theme='light'] .nav-button.active svg { filter: none; }
+:root[data-theme='light'] .lang-switch button.active {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+:root[data-theme='light'] .tabs button.active { font-weight: 600; }
+:root[data-theme='light'] .tabs button.active::after { height: 3px; box-shadow: none; }
+:root[data-theme='light'] .chip[aria-pressed='true'],
+:root[data-theme='light'] .chip.active {
+  font-weight: 600;
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
+}
+:root[data-theme='light'] .btn:not(.primary) { border-color: var(--border); }
+:root[data-theme='light'] .btn.primary { color: #fffaf0; text-shadow: none; }
+:root[data-theme='light'] .input,
+:root[data-theme='light'] select,
+:root[data-theme='light'] .ui-select-trigger { border-color: #bdb7ab; }
+:root[data-theme='light'] .regex-panel h4 { color: var(--fg); }

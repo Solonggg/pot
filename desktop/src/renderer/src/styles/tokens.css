@@ -59,36 +59,36 @@
   src: url('../assets/fonts/fontin-smallcaps-webfont.woff') format('woff');
 }
 
-/* 深色主题（默认）。同一组变量也声明在浅色主题下的游戏还原区（物品 tooltip、做装物品卡片与 tip），
+/* 深色主题（默认；2026-09-27 画布评审整体提亮为「暖炭」：底色、文字、金色、边框各亮一档）。同一组变量也声明在浅色主题下的游戏还原区（物品 tooltip、做装物品卡片与 tip），
    这些区域模拟游戏画面，任何主题下都保持深色；浅色主题见下方 [data-theme='light'] 块。 */
 :root,
 :root[data-theme='light'] :is(.poe-tt, .cs2-card, .cs2-tip) {
   /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
   color-scheme: dark;
   /* 暖黑基底 */
-  --bg-deep: #0a0806;
-  --bg: #100d09;
-  --surface: #17130d;
-  --surface-2: #1d1810;
-  --surface-hover: #241e14;
+  --bg-deep: #17130e;
+  --bg: #1d1913;
+  --surface: #26211a;
+  --surface-2: #2d2720;
+  --surface-hover: #362f26;
   --tooltip-bg: rgba(9, 7, 5, 0.94);
   /* 金属金体系（官网提取：沙金 #ac9563 / hover 亮金 #ffe08a / 暗金 #815f2d） */
-  --gold: #ac9563;
-  --gold-bright: #ffe08a;
-  --gold-dim: #815f2d;
-  --gold-line: #4a3c22;
-  --border: #332b1c;
-  --border-soft: #241f14;
+  --gold: #c4a86f;
+  --gold-bright: #ffe49c;
+  --gold-dim: #9c7c45;
+  --gold-line: #5f4d31;
+  --border: #463c2e;
+  --border-soft: #3a3228;
   /* 官网签名渐变金（标题/激活态文字用 background-clip: text）与辉光色 */
   --gold-gradient: linear-gradient(180deg, #bcb641, #fff4b4 72%, #fff9d7);
-  --gold-glow: #b9ad85;
+  --gold-glow: #cdbf98;
   /* 文字（官网：正文羊皮纸 #f1e4c2 / 次级金 #b9ad85）。
      muted/faint 在暖灰褐同色相内提亮，保证 vs --surface(#17130d) 可读对比：
      muted #8a847a ≈5.0:1（说明/hint 正文），faint #767065 ≈3.8:1（弱化 id/次要提示）。 */
-  --fg: #f1e4c2;
-  --fg-2: #b9ad85;
-  --muted: #8a847a;
-  --faint: #767065;
+  --fg: #f7eed7;
+  --fg-2: #d4c7a0;
+  --muted: #aaa293;
+  --faint: #928a7b;
   /* 功能色 */
   --success: #6fa877;
   --warn: #c08a3e;
@@ -125,23 +125,23 @@
   --affix-crafted-line: #3a3f6b;
   /* 主题相关的表面与控件底（原各视图硬编码，2026-09-27 为浅色主题收拢为变量）。
      --well / --lift / --shadow 是配色基准，视图用 color-mix(in srgb, var(--well) N%, transparent) 取不同深浅。 */
-  --field-bg: rgba(0, 0, 0, 0.35);
-  --chip-bg: rgba(0, 0, 0, 0.3);
+  --field-bg: rgba(0, 0, 0, 0.22);
+  --chip-bg: rgba(0, 0, 0, 0.18);
   --well: #000;
   --lift: #fff;
   --shadow: #000;
-  --btn-bg: var(--btn-bg);
-  --btn-bg-hover: var(--btn-bg-hover);
+  --btn-bg: linear-gradient(180deg, #332b20, #2a2319);
+  --btn-bg-hover: linear-gradient(180deg, #3d3426, #31291e);
   --btn-primary-bg: linear-gradient(180deg, #ddb672, #b08646 52%, #ac9563);
   --btn-primary-bg-hover: var(--btn-primary-bg-hover);
   --btn-primary-line: #5e4a23;
-  --titlebar-bg: var(--titlebar-bg);
-  --sidebar-bg: var(--sidebar-bg);
-  --popover-bg: #14100a;
-  --toast-bg: #16110a;
-  --drawer-bg: var(--drawer-bg);
+  --titlebar-bg: linear-gradient(180deg, #221c14, #1b1610);
+  --sidebar-bg: linear-gradient(180deg, #1f1a13, #19150f);
+  --popover-bg: #221d16;
+  --toast-bg: #241e17;
+  --drawer-bg: linear-gradient(180deg, #241e16, #1d1812);
   --backdrop: var(--backdrop);
-  --scrollbar-thumb: #2e2718;
+  --scrollbar-thumb: #4a4033;
   --on-gold: #1a1206;
   --danger-text: #d98a85;
   /* 字体栈全部以内嵌字体打头，系统字体仅作最终回退（对齐官网：标题 OptimusPrinceps≈Cinzel，
@@ -177,18 +177,18 @@
   --surface: #ffffff;
   --surface-2: #f6f5f2;
   --surface-hover: #eeede9;
-  --gold: #7d5f2a;
-  --gold-bright: #5a4118;
-  --gold-dim: #b39a6b;
-  --gold-line: #d6cdbb;
-  --border: #dcd9d2;
-  --border-soft: #e9e7e2;
-  --gold-gradient: linear-gradient(180deg, #8c6a2c, #5a4118);
-  --gold-glow: #7d5f2a;
-  --fg: #24221f;
-  --fg-2: #4d4943;
-  --muted: #69655d;
-  --faint: #85807a;
+  --gold: #8a5a12;
+  --gold-bright: #6a4108;
+  --gold-dim: #a8783a;
+  --gold-line: #c9b48a;
+  --border: #cbc6bb;
+  --border-soft: #dfdad0;
+  --gold-gradient: linear-gradient(180deg, #9c6a1e, #6a4108);
+  --gold-glow: #8a5a12;
+  --fg: #15130f;
+  --fg-2: #37322b;
+  --muted: #544f47;
+  --faint: #6c665d;
   --success: #3f7a48;
   --warn: #93601f;
   --danger: #9b3530;
@@ -225,11 +225,11 @@
   --shadow: rgba(60, 45, 20, 0.3);
   --btn-bg: linear-gradient(180deg, #ffffff, #f1f0ec);
   --btn-bg-hover: linear-gradient(180deg, #f6f5f2, #e9e7e2);
-  --btn-primary-bg: linear-gradient(180deg, #9a7636, #7a5a22);
-  --btn-primary-bg-hover: linear-gradient(180deg, #a8843f, #86642a);
-  --btn-primary-line: #5a4118;
+  --btn-primary-bg: linear-gradient(180deg, #9c6a1e, #7a4e0e);
+  --btn-primary-bg-hover: linear-gradient(180deg, #a8762a, #86581a);
+  --btn-primary-line: #5c3a08;
   --titlebar-bg: #fbfaf8;
-  --sidebar-bg: #f7f6f3;
+  --sidebar-bg: #f4f2ee;
   --popover-bg: #ffffff;
   --toast-bg: #ffffff;
   --drawer-bg: #ffffff;

@@ -189,14 +189,10 @@ input[type='checkbox'] {
 }
 .chip[aria-pressed='true'],
 .chip.active {
-  color: var(--gold);
-  border-color: var(--gold-dim);
-}
-/* 浅色主题：白底上只靠边线颜色分不清选中与未选中，补一层古铜底 */
-:root[data-theme='light'] .chip[aria-pressed='true'],
-:root[data-theme='light'] .chip.active {
-  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  color: var(--gold-bright);
   border-color: var(--gold);
+  /* 选中态加底色，只靠边线颜色时选中与未选中不易区分（2026-09-27 配色评审） */
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
 }
 .chip button {
   border: 0;

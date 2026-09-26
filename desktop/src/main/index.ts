@@ -35,7 +35,7 @@ function createMainWindow(): BrowserWindow {
     frame: false,
     icon: iconPath,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : undefined,
-    backgroundColor: loadSettings().theme === 'light' ? '#E9E8E4' : '#0A0806',
+    backgroundColor: loadSettings().theme === 'light' ? '#E9E8E4' : '#17130E',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
