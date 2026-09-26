@@ -15,7 +15,7 @@
 ## 目标
 
 1. 从补丁工具移除简中化、用户校准、T¹、T² 四个开关及其实现。
-2. 推翻旧版异界策略，整页改为「词缀高亮」（2026-09-26 确认）。页签按标记对象划分：换界石，加 8 种碑牌（每种碑牌对应一个玩法：裂隙、深渊、仪式、迷雾、神庙、霸主、辐照、探险）。岛屿传言放在「探险」页内。
+2. 推翻旧版异界策略，整页改为「词缀高亮」（2026-09-26 确认）。页签按标记对象划分：换界石，加 8 种碑牌（辐照为通用碑牌，其余每种对应一个玩法：裂隙、深渊、仪式、迷雾、神庙、霸主、探险）。岛屿传言放在「探险」页内。
    - 换界石词缀、碑牌词缀：标记为「高价值」，可以给数值设下限；两者分开设置。
    - 只做「高价值」一种标记，不做「危险」标记（2026-09-26 画布评论确认）。
    - Pot 提供一套预设，玩家可以关闭预设或添加自定义词缀；预设词缀带「预设」标签，玩家添加的不带标签，不提供多套预设可选（2026-09-26 画布评论确认）。
@@ -97,7 +97,7 @@ interface AtlasMarks {
 原型见文首画布（1440×900）。
 
 - 入口：侧栏「异界策略」不变，整页内容替换。
-- 页签（`.tabs`）：换界石 │ 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 辐照 · 探险。每个页签前放 22px 图标：碑牌页用对应玩法的异界地图图标（游戏 `art/textures/interface/2d/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontent{breach,abyss,ritual,delirium,incursion,mapboss,irradiated,expedition}.dds`，BC7，104×104；由管线转为 webp 放入 `shared/assets/ui/`），换界石页用物品图标 `item-icons/endgamemap15.webp`；均经 `pot-icon://` 读取。不用碑牌物品图标，8 种碑牌外观相近，不易识别（2026-09-26 画布评论确认）。
+- 页签（`.tabs`）：换界石 │ 辐照 · 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 探险。辐照石板只有通用词缀，相当于通用碑牌，放在碑牌第一位。每个页签前放 22px 图标：碑牌页用对应玩法的异界地图图标（游戏 `art/textures/interface/2d/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontent{breach,abyss,ritual,delirium,incursion,mapboss,irradiated,expedition}.dds`，BC7，104×104；由管线转为 webp 放入 `shared/assets/ui/`），换界石页用物品图标 `item-icons/endgamemap15.webp`；均经 `pot-icon://` 读取。不用碑牌物品图标，8 种碑牌外观相近，不易识别（2026-09-26 画布评论确认）。
   - 碑牌页先列该碑牌的专属词缀，再列 19 条通用词缀，中间用分组行隔开。碑牌共用一份描述文件，所以分组行注明「所有碑牌共用，在任一页开关都会同步到全部碑牌」。
   - 辐照石板没有专属词缀，页内只有通用词缀。
   - 探险页用一级 `.seg-btn` 切换「石板词缀 / 岛屿传言」。
