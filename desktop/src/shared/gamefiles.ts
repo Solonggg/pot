@@ -35,7 +35,7 @@ export interface GamePatchStatus {
   hasGamePath: boolean
   /** 已配置的游戏路径（未配置为 ''）。 */
   gamePath: string
-  /** 上次应用时间（ISO，来自备份 meta.createdAt）；未应用为 null。 */
+  /** 上次应用时间（ISO，来自备份 meta.patchedAt，旧记录回退 createdAt）；未应用为 null。 */
   appliedAt: string | null
   /** 补丁操作日志（新在前，最多 20 条；含应用/还原的时间与精简结果）。 */
   opLog: GamePatchOpEntry[]

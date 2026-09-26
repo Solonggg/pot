@@ -80,6 +80,20 @@ describe('gamefiles 备份 / 还原', () => {
     expect(readBackupMeta(dir)?.patchedIndexSha256).toBe(meta.patchedIndexSha256)
   })
 
+  it('stampPatchedHash 每次写回刷新 patchedAt，createdAt 保持首次备份时间', async () => {
+    setupGame('BASE')
+    const { dir } = await createBackup(userData, gamePath, ['a'], 'Pot')
+    const createdAt = readBackupMeta(dir)!.createdAt
+    writeFileSync(indexPath(gamePath), 'PATCHED')
+    const first = await stampPatchedHash(dir, gamePath)
+    await new Promise((r) => setTimeout(r, 5))
+    const second = await stampPatchedHash(dir, gamePath)
+    expect(first.patchedAt).toBeTruthy()
+    expect(second.patchedAt! > first.patchedAt!).toBe(true)
+    expect(readBackupMeta(dir)?.createdAt).toBe(createdAt)
+    expect(readBackupMeta(dir)?.patchedAt).toBe(second.patchedAt)
+  })
+
   it('restoreBackup 写回 index 并删除自建 bundle', async () => {
     setupGame('BASE')
     const { dir } = await createBackup(userData, gamePath, ['a'], 'Pot')

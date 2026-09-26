@@ -487,7 +487,7 @@ const tw: Record<string, string> = {
   'gamefiles.oplog.title': '操作日誌',
   'gamefiles.oplog.apply': '應用',
   'gamefiles.oplog.restore': '還原',
-  'gamefiles.oplog.domain.l10n': '漢化',
+  'gamefiles.oplog.domain.l10n': '補丁工具',
   'gamefiles.oplog.domain.fx': '特效',
   'gamefiles.oplog.domain.fxSkills': '技能屏蔽',
   'gamefiles.oplog.domain.atlas': '異界標記',

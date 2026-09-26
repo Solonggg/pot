@@ -346,13 +346,17 @@ async function buildStatus(): Promise<GamePatchStatus> {
     }
   }
   const s = await deriveStatus(userDataDir, gamePath)
+  const opLog = readOpLog(userDataDir)
+  // 备份复用首个干净基线，createdAt 恒为第一次应用时间；取每次写回刷新的 patchedAt。
+  // 旧 meta 无此字段时取操作日志里最近一次成功写回的时间，再回退 createdAt。
+  const lastWrite = opLog.find((e) => e.ok && (e.op === 'apply' || (e.replaced ?? 0) > 0))?.ts
   return {
     state: s.state,
     gameRunning: s.gameRunning,
     hasGamePath: true,
     gamePath,
-    appliedAt: s.backup?.createdAt ?? null,
-    opLog: readOpLog(userDataDir)
+    appliedAt: s.state === 'patched' ? (s.backup?.patchedAt ?? lastWrite ?? s.backup?.createdAt ?? null) : null,
+    opLog
   }
 }
 

@@ -83,6 +83,8 @@ export interface BackupMeta {
   indexSha256: string
   /** 应用后（写回补丁后）的 index sha256；用于自补丁识别（现行 index 是否仍是本工具产物）。应用完成后回填。 */
   patchedIndexSha256?: string
+  /** 最近一次写回完成的时间（ISO）。备份复用首个干净基线，createdAt 只是第一次应用的时间；每次写回刷新本字段。 */
+  patchedAt?: string
   /** 本次补丁涉及的 index 内文件路径清单（便于追溯）。 */
   files: string[]
   /** 自建 bundle 名（还原时据此删除对应 bundle 目录/文件）。 */

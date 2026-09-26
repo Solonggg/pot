@@ -530,7 +530,7 @@ const cn: Record<string, string> = {
   'gamefiles.oplog.title': '操作日志',
   'gamefiles.oplog.apply': '应用',
   'gamefiles.oplog.restore': '还原',
-  'gamefiles.oplog.domain.l10n': '汉化',
+  'gamefiles.oplog.domain.l10n': '补丁工具',
   'gamefiles.oplog.domain.fx': '特效',
   'gamefiles.oplog.domain.fxSkills': '技能屏蔽',
   'gamefiles.oplog.domain.atlas': '异界标记',

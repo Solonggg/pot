@@ -195,6 +195,7 @@ export async function stampPatchedHash(
   const meta = readBackupMeta(backupDir)
   if (!meta) throw new Error(`备份 meta 缺失：${backupDir}`)
   meta.patchedIndexSha256 = await currentIndexSha(gamePath)
+  meta.patchedAt = new Date().toISOString()
   if (ggpkMeta) meta.ggpkMeta = ggpkMeta
   writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
   return meta

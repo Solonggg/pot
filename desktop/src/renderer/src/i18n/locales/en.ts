@@ -526,7 +526,7 @@ const en: Record<string, string> = {
   'gamefiles.oplog.title': 'Operation log',
   'gamefiles.oplog.apply': 'Apply',
   'gamefiles.oplog.restore': 'Restore',
-  'gamefiles.oplog.domain.l10n': 'localization',
+  'gamefiles.oplog.domain.l10n': 'patch tools',
   'gamefiles.oplog.domain.fx': 'effects',
   'gamefiles.oplog.domain.fxSkills': 'skill filtering',
   'gamefiles.oplog.domain.atlas': 'Atlas marks',
