@@ -1,0 +1,140 @@
+/**
+ * 通货交换页签图标单测：构造最小 currencyexchangecategories（rowLen 16：Id@0、Name@8）。
+ * author: wangjie
+ */
+import { describe, it, expect } from 'vitest'
+import {
+  CX_CATEGORIES_EN,
+  CX_TAB_ICONS,
+  cxCategoriesPath,
+  iconToken,
+  injectCxTabIcons
+} from '@main/qol/cx-tab-icons'
+import { buildQolPlan, type QolPlanIO } from '@main/qol/plan'
+import { parseDat, readCellString } from '@main/l10n/datc64'
+
+/** 构造 datc64：每行两列字符串（Id, Name）。 */
+function buildTable(rows: [string, string][]): Buffer {
+  const fixed = Buffer.alloc(4 + rows.length * 16)
+  fixed.writeUInt32LE(rows.length, 0)
+  const vars: Buffer[] = [Buffer.alloc(8, 0xbb)]
+  let cursor = 8
+  const put = (s: string): number => {
+    const b = Buffer.concat([Buffer.from(s, 'utf16le'), Buffer.from([0, 0])])
+    const at = cursor
+    vars.push(b)
+    cursor += b.length
+    return at
+  }
+  rows.forEach(([id, name], r) => {
+    fixed.writeUInt32LE(put(id), 4 + r * 16)
+    fixed.writeUInt32LE(put(name), 4 + r * 16 + 8)
+  })
+  return Buffer.concat([fixed, ...vars])
+}
+
+const nameAt = (buf: Buffer, row: number): string =>
+  readCellString(parseDat(buf), row, { name: 'Name', offset: 8 })
+
+const EN = buildTable([
+  ['Currency', 'Currency'],
+  ['CurrencyQuality', 'Quality Currency'],
+  ['Essences', 'Essences']
+])
+const TW = buildTable([
+  ['Currency', '通貨'],
+  ['CurrencyQuality', '品質通貨'],
+  ['Essences', '精髓']
+])
+
+describe('injectCxTabIcons', () => {
+  it('按分类 Id 给繁中名加图标前缀，其余行不变', () => {
+    const out = injectCxTabIcons(EN, TW, { Currency: 'CurrencyAddModToRare', Essences: 'CurrencyEssenceLife' })
+    expect(out).not.toBeNull()
+    expect(nameAt(out!, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>通貨')
+    expect(nameAt(out!, 1)).toBe('品質通貨')
+    expect(nameAt(out!, 2)).toBe('<<itemvisual:CurrencyEssenceLife>>精髓')
+  })
+
+  it('探针默认只改「通貨」一行', () => {
+    expect(Object.keys(CX_TAB_ICONS)).toEqual(['Currency'])
+    const out = injectCxTabIcons(EN, TW)!
+    expect(nameAt(out, 0)).toBe(iconToken('CurrencyAddModToRare') + '通貨')
+    expect(nameAt(out, 2)).toBe('精髓')
+  })
+
+  it('英文客户端直接改基准表', () => {
+    const out = injectCxTabIcons(EN, EN)!
+    expect(nameAt(out, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>Currency')
+  })
+
+  it('已带前缀不重复添加；Id 不存在返回 null', () => {
+    const once = injectCxTabIcons(EN, TW)!
+    expect(injectCxTabIcons(EN, once)).toBeNull()
+    expect(injectCxTabIcons(EN, TW, { NoSuchCategory: 'X' })).toBeNull()
+  })
+
+  it('语言表行数与基准表不一致时报错', () => {
+    const short = buildTable([['Currency', '通貨']])
+    expect(() => injectCxTabIcons(EN, short)).toThrow(/行数/)
+  })
+
+  it('按客户端语言选表路径', () => {
+    expect(cxCategoriesPath('english')).toBe(CX_CATEGORIES_EN)
+    expect(cxCategoriesPath('traditional chinese')).toBe(
+      'data/balance/traditional chinese/currencyexchangecategories.datc64'
+    )
+  })
+})
+
+describe('buildQolPlan 通货交换页签图标', () => {
+  const TW_PATH = cxCategoriesPath('traditional chinese')
+  function io(): { io: QolPlanIO; store: Map<string, Buffer> } {
+    const index: Record<string, Buffer> = { [CX_CATEGORIES_EN]: EN, [TW_PATH]: TW }
+    const store = new Map<string, Buffer>()
+    let n = 0
+    return {
+      store,
+      io: {
+        list: async () => Object.keys(index),
+        extract: async (paths) => {
+          const out: Record<string, string> = {}
+          for (const p of paths) if (index[p]) (store.set(`ex:${p}`, index[p]), (out[p] = `ex:${p}`))
+          return out
+        },
+        readFile: (f) => store.get(f)!,
+        writeTemp: (name, data) => {
+          const key = `tmp:${n++}:${name}`
+          store.set(key, data)
+          return key
+        }
+      }
+    }
+  }
+
+  it('开关关闭时不进 plan', async () => {
+    const { io: fake } = io()
+    const plan = await buildQolPlan({ minimapReveal: false, atlasReveal: false, viewDistance: 1 }, fake)
+    expect(plan.replacements).toEqual([])
+  })
+
+  it('开关打开时改繁中表', async () => {
+    const { io: fake, store } = io()
+    const plan = await buildQolPlan(
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1, cxTabIcons: true, clientLang: 'traditional chinese' },
+      fake
+    )
+    expect(plan.replacements.map((r) => r.path)).toEqual([TW_PATH])
+    expect(nameAt(store.get(plan.replacements[0].srcFile)!, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>通貨')
+  })
+
+  it('游戏文件缺失时报错', async () => {
+    const { io: fake } = io()
+    await expect(
+      buildQolPlan(
+        { minimapReveal: false, atlasReveal: false, viewDistance: 1, cxTabIcons: true, clientLang: 'thai' },
+        fake
+      )
+    ).rejects.toThrow(/游戏文件缺失/)
+  })
+})

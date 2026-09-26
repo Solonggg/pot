@@ -535,6 +535,7 @@ const cn: Record<string, string> = {
   // —— 视野与地图（qol 补丁，与汉化文本同列合并展示）——
   'l10nView.toggle.minimapReveal.title': '小地图去迷雾',
   'l10nView.toggle.atlasReveal.title': '异界地图去迷雾',
+  'l10nView.toggle.cxTabIcons.title': '通货交换页签图标',
   'l10nView.qol.viewDistance.label': '视距',
   'l10nView.qol.viewDistance.default': '1×（默认）',
 

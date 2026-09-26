@@ -64,6 +64,7 @@ export interface L10nToggles {
   minimapReveal?: boolean
   atlasReveal?: boolean
   viewDistance?: import('@shared/gamefiles').ViewDistance
+  cxTabIcons?: boolean
 }
 
 /** index 内固定路径（小写正斜杠）。 */

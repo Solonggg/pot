@@ -66,6 +66,8 @@ export interface L10nOptions {
   atlasReveal?: boolean
   /** 视距倍率（改 character.ot + 清场全 metadata 相机脚本）。可选：缺省视为 1（不打补丁）。 */
   viewDistance?: ViewDistance
+  /** 通货交换页签图标（分类名前加 <<itemvisual>> 占位符）。可选：缺省视为关。 */
+  cxTabIcons?: boolean
 }
 
 /** 特效大类开关键（与 main/fx/categories.ts 的 FxCategory 同集合）。 */

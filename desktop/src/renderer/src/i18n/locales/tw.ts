@@ -493,6 +493,7 @@ const tw: Record<string, string> = {
   // —— 視野與地圖（qol 補丁，與漢化文本同列合併展示）——
   'l10nView.toggle.minimapReveal.title': '小地圖去迷霧',
   'l10nView.toggle.atlasReveal.title': '異界地圖去迷霧',
+  'l10nView.toggle.cxTabIcons.title': '通貨交換頁籤圖示',
   'l10nView.qol.viewDistance.label': '視距',
   'l10nView.qol.viewDistance.default': '1×（預設）',
 

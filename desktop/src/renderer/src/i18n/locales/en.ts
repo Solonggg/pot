@@ -533,6 +533,7 @@ const en: Record<string, string> = {
   // —— Vision & map (QoL patches, shown inline with the localization toggles) ——
   'l10nView.toggle.minimapReveal.title': 'Minimap defog',
   'l10nView.toggle.atlasReveal.title': 'Atlas defog',
+  'l10nView.toggle.cxTabIcons.title': 'Currency Exchange tab icons',
   'l10nView.qol.viewDistance.label': 'View distance',
   'l10nView.qol.viewDistance.default': '1× (default)',
 

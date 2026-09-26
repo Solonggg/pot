@@ -122,7 +122,12 @@ function anyL10n(l10n: L10nToggles): boolean {
 
 /** qol 补丁（补丁工具页：小地图 / 异界去雾、视距）是否有任一启用。 */
 function anyQol(l10n: L10nToggles): boolean {
-  return !!l10n.minimapReveal || !!l10n.atlasReveal || (l10n.viewDistance != null && l10n.viewDistance !== 1)
+  return (
+    !!l10n.minimapReveal ||
+    !!l10n.atlasReveal ||
+    (l10n.viewDistance != null && l10n.viewDistance !== 1) ||
+    !!l10n.cxTabIcons
+  )
 }
 
 /** l10n 域（汉化文本 + qol 补丁，同随 domain='l10n' 提交）是否有任一启用。 */
@@ -144,7 +149,8 @@ const L10N_ALL_OFF: L10nToggles = {
   userText: false,
   minimapReveal: false,
   atlasReveal: false,
-  viewDistance: 1
+  viewDistance: 1,
+  cxTabIcons: false
 }
 
 /**

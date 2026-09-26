@@ -22,7 +22,8 @@ const DEFAULT_L10N: L10nOptions = {
   userText: false,
   minimapReveal: false,
   atlasReveal: false,
-  viewDistance: 1
+  viewDistance: 1,
+  cxTabIcons: false
 }
 
 /** 补丁开关（顺序即渲染序）：汉化文本与视野地图去雾同列合并，视距与风险提示另接其后。 */
@@ -33,7 +34,8 @@ const PATCH_TOGGLES = [
   'tierGold2',
   'priceInject',
   'minimapReveal',
-  'atlasReveal'
+  'atlasReveal',
+  'cxTabIcons'
 ] as const
 
 /** 暂时停用的开关：恒显示关、恒禁用，提示「暂时停用」。 */

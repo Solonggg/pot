@@ -1,5 +1,5 @@
 /**
- * 补丁工具（qol）PatchPlan 生成：小地图去雾 / 异界去雾 / 视距 → Replacement[]。
+ * 补丁工具（qol）PatchPlan 生成：小地图去雾 / 异界去雾 / 视距 / 通货交换页签图标 → Replacement[]。
  * 与 l10n / fx 同构：extract 基线字节 → 纯函数变换 → 临时文件 → plan，并入现有 mergePlans 单一 bundle。
  *
  * 路径冲突（关键）：视距清场处理全 metadata 的 .ot/.otc，与 fx 声音大类（清空 SoundEvents/SoundParams
@@ -20,6 +20,7 @@ import {
   minimapDefog,
   stripCameraCallsBytes
 } from './transforms'
+import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-icons'
 
 /** index 内固定路径（小写正斜杠）。 */
 export const QOL_PATHS = {
@@ -62,6 +63,10 @@ export interface QolPlanInput {
   atlasReveal: boolean
   /** 视距倍率（1 = 不打补丁）。 */
   viewDistance: ViewDistance
+  /** 通货交换页签图标（改客户端语言的 currencyexchangecategories 名称列）。缺省视为关。 */
+  cxTabIcons?: boolean
+  /** 游戏客户端语言（settings.clientLang，如 "traditional chinese"），决定改哪份语言表。缺省为繁中。 */
+  clientLang?: string
   /**
    * 覆盖层：已合并的 l10n+fx plan。其中 .ot/.otc 的变换产物作为 qol 相机改动的输入（复合），
    * 使同路径不被 mergePlans 后者覆盖丢弃。缺省表示无覆盖（qol 直接从基线变换）。
@@ -164,6 +169,18 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       if (input.onProgress && (done === total || done % step === 0)) input.onProgress(done, total)
     }
     if (input.onProgress && total === 0) input.onProgress(0, 0)
+  }
+
+  // ---- D. 通货交换页签图标（数据表，与 fx/l10n 目标不相交） ----
+  if (input.cxTabIcons) {
+    const locPath = cxCategoriesPath(input.clientLang ?? 'traditional chinese')
+    const ex = await io.extract(locPath === CX_CATEGORIES_EN ? [CX_CATEGORIES_EN] : [CX_CATEGORIES_EN, locPath])
+    const enDisk = ex[CX_CATEGORIES_EN]
+    const locDisk = ex[locPath]
+    if (!enDisk || !locDisk) throw new Error('通货交换页签图标：游戏文件缺失，可能版本未适配，请关闭该开关或等待更新')
+    const enBuf = io.readFile(enDisk)
+    const after = injectCxTabIcons(enBuf, locPath === CX_CATEGORIES_EN ? enBuf : io.readFile(locDisk))
+    if (after) reps.push({ path: locPath, srcFile: io.writeTemp('currencyexchangecategories.datc64', after) })
   }
 
   return { replacements: reps, bundleName: input.bundleName ?? 'Pot' }

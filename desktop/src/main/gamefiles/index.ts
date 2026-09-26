@@ -596,6 +596,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           minimapReveal: !!toggles.minimapReveal,
           atlasReveal: !!toggles.atlasReveal,
           viewDistance: toggles.viewDistance ?? 1,
+          cxTabIcons: !!toggles.cxTabIcons,
+          clientLang: loadSettings().clientLang,
           overlay,
           // 清场变换增量进度 → transform 阶段增量推送。
           onProgress: (done, total) => push({ stage: 'transform', done, total })
