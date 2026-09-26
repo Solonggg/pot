@@ -201,8 +201,9 @@ CREATE TABLE league (
 /**
  * 异界标记域（build-atlas-marks 从解包的游戏文件生成，重建时复用，禁止内联复制）。
  * atlas_mark_affix：可标记词缀池，按 对象（waystone/tablet）+ 标记用 stat 聚合各阶；preset/preset_min 为 Pot 预设。
- * range_min/range_max 为 stat 原始值；value_scale 为「原始值 ÷ 显示值」（描述规则 negate 为 -1、divide_by_one_hundred 为 100、
- * milliseconds_to_seconds 为 1000），界面显示与 preset_min 均用显示值。
+ * range_min/range_max 为 stat 原始值；value_handlers 为描述规则里作用在该 stat 上的数值处理器原文（空格分隔，如 negate、
+ * divide_by_one_hundred），value_scale 由它换算为「原始值 ÷ 显示值」（negate 为 -1、divide_by_one_hundred 为 100、
+ * milliseconds_to_seconds 为 1000）；界面显示与 preset_min 均用显示值。
  * expedition_rumour：探险日志岛屿传言 ↔ 地图（以区域 Id 为键），grade/alias_cn 为社区评级与国服译名。
  */
 export const ATLAS_MARKS_DDL = `
@@ -213,6 +214,7 @@ CREATE TABLE atlas_mark_affix (
   gen TEXT NOT NULL CHECK(gen IN ('prefix','suffix')),
   mod_ids TEXT NOT NULL,
   range_min INTEGER, range_max INTEGER,
+  value_handlers TEXT NOT NULL DEFAULT '',
   value_scale INTEGER NOT NULL DEFAULT 1,
   text_en TEXT NOT NULL, text_tw TEXT NOT NULL, text_cn TEXT NOT NULL,
   preset INTEGER NOT NULL DEFAULT 0, preset_min INTEGER,

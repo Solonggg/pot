@@ -143,13 +143,29 @@ function template(block, statId, lang, lo, hi) {
     .replace(/\[([^\]]*)\]/g, '$1')
     .replace(/<[^>]*>\{([^}]*)\}/g, '$1')
     .replace(/\\n/g, ' ')
-  return { text, tail: rule.tail }
+  return { text, handlers: valueHandlers(rule.tail, idx) }
 }
 
-/** 描述规则的数值处理器 → 原始值 ÷ 显示值（同编年史的显示：negate 取反、除以 100、毫秒转秒）。 */
-function valueScale(tail) {
-  const div = /\bdivide_by_one_hundred\b/.test(tail) ? 100 : /\bmilliseconds_to_seconds\b/.test(tail) ? 1000 : 1
-  return /\bnegate\b/.test(tail) ? -div : div
+/** 规则尾部作用在第 idx 个 stat（0 起）上的数值处理器原文：处理器后跟 1 起的 stat 序号；canonical_line 等标志不算。 */
+function valueHandlers(tail, idx) {
+  const tok = tail.trim().split(/\s+/).filter(Boolean)
+  const out = []
+  for (let i = 0; i + 1 < tok.length; i++) {
+    if (!/^\d+$/.test(tok[i]) && /^\d+$/.test(tok[i + 1]) && Number(tok[i + 1]) === idx + 1) out.push(tok[i])
+  }
+  return out
+}
+
+/** 数值处理器 → 原始值 ÷ 显示值（同编年史的显示）；小数位变体（_1dp、_2dp_if_required 等）同除数。 */
+const HANDLER_SCALE = { negate: -1, divide_by_ten: 10, divide_by_one_hundred: 100, milliseconds_to_seconds: 1000, per_minute_to_per_second: 60 }
+function valueScale(handlers, statId) {
+  let scale = 1
+  for (const h of handlers) {
+    const base = h.replace(/_\d?dp(_if_required)?$/, '')
+    if (!(base in HANDLER_SCALE)) fail(`词缀 ${statId} 的描述规则用了未支持的数值处理器 ${h}：需在 HANDLER_SCALE 补换算`)
+    scale *= HANDLER_SCALE[base]
+  }
+  return scale
 }
 
 // ---------- 词缀池 ----------
@@ -219,7 +235,8 @@ for (let r = 0; r < mods.n; r++) {
       modIds: new Set(),
       min: Infinity,
       max: -Infinity,
-      scale: valueScale(enRule.tail),
+      handlers: enRule.handlers,
+      scale: valueScale(enRule.handlers, statId),
       en,
       tw,
       cn
@@ -290,8 +307,8 @@ try {
   db.exec('DROP TABLE IF EXISTS atlas_payload')
   db.exec(ATLAS_MARKS_DDL)
   const insA = db.prepare(`INSERT INTO atlas_mark_affix
-    (target, stat_id, kinds, gen, mod_ids, range_min, range_max, value_scale, text_en, text_tw, text_cn, preset, preset_min, sort)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    (target, stat_id, kinds, gen, mod_ids, range_min, range_max, value_handlers, value_scale, text_en, text_tw, text_cn, preset, preset_min, sort)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
   affixRows.forEach((row, i) => {
     const key = `${row.target}:${row.statId}`
     // 取值范围总是写入（标记按范围选规则）；界面按模板是否含 # 决定是否提供数值条件
@@ -305,6 +322,7 @@ try {
       [...row.modIds].join(','),
       known ? row.min : null,
       known ? row.max : null,
+      row.handlers.join(' '),
       row.scale,
       row.en,
       row.tw,
