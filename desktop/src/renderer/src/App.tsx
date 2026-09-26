@@ -42,8 +42,8 @@ const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
 
 /** 顶部显示语言切换（新增语言在此登记 + 加对应 locale 文件即可） */
 const LANGS: { id: DisplayLang; label: string }[] = [
-  { id: 'tw', label: '繁中' },
-  { id: 'cn', label: '简中' },
+  { id: 'tw', label: '繁體中文' },
+  { id: 'cn', label: '简体中文' },
   { id: 'en', label: 'English' }
 ]
 
@@ -144,13 +144,14 @@ export default function App(): JSX.Element {
         </div>
         {/* 弹性空白同时承担窗口拖拽区，把语言切换推向右侧 */}
         <div className="titlebar-spacer" />
-        {/* 语言切换：原全局栏迁入标题栏，位于窗口控制钮左侧 */}
-        <div className="lang-switch" aria-label={t('app.langSwitch', lang)}>
-          {LANGS.map((l) => (
-            <button key={l.id} className={lang === l.id ? 'active' : ''} onClick={() => s.setLang(l.id)}>
-              {l.label}
-            </button>
-          ))}
+        {/* 语言切换：与联盟选择同款下拉，位于窗口控制钮左侧；选项用各自语言书写，切错语言也能认出来 */}
+        <div className="titlebar-lang">
+          <Select
+            ariaLabel={t('app.langSwitch', lang)}
+            value={lang}
+            onChange={(v) => s.setLang(v as DisplayLang)}
+            options={LANGS.map((l) => ({ value: l.id, label: l.label }))}
+          />
         </div>
         <div className="window-actions" aria-label={t('app.windowControls', lang)}>
           <button aria-label={t('app.min', lang)} onClick={() => window.pot.window.action('minimize')}>

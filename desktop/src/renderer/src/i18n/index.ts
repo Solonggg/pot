@@ -1,6 +1,6 @@
 /**
  * 轻量 i18n：一语言一文件（locales/<lang>.ts），按显示语言取文案。
- * 新增语言：加 locales/<lang>.ts + 在 LOCALES 登记，并在 App 的 LANGS 加按钮。
+ * 新增语言：加 locales/<lang>.ts + 在 LOCALES 登记，并在 App 的 LANGS 加一项。
  * author: wangjie
  */
 import { useAppStore } from '../store'
