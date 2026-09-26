@@ -155,7 +155,7 @@ interface AtlasMarks {
 
 ## 待确认
 
-1. 各碑牌与换界石的预设清单由 Pot 整理维护，实现前补齐 8 种碑牌的预设，再请确认。
+1. 碑牌预设与候选见[碑牌预设调研](../research/game/tablet-presets.md)，请确认；换界石预设待同样方法补齐。
 
 ## 验收
 

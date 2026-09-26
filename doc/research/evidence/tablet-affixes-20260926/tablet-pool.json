@@ -1,0 +1,2702 @@
+[
+ {
+  "id": "TowerMonsterEffectiveness1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Challenger's",
+  "stat": "map_monster_potency_+%",
+  "stats": [
+   "map_monster_potency_+%"
+  ],
+  "ranges": [
+   [
+    10,
+    15
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Monsters have {0}% increased Effectiveness"
+  ],
+  "tw": [
+   "1|# 增加{0}%怪物的效用"
+  ],
+  "cn": [
+   "1|# 怪物的强度提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerDroppedItemRarityIncrease1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Collector's",
+  "stat": "map_item_drop_rarity_+%",
+  "stats": [
+   "map_item_drop_rarity_+%"
+  ],
+  "ranges": [
+   [
+    8,
+    12
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Rarity of Items found in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內找到的物品稀有度"
+  ],
+  "cn": [
+   "1|# 地图内获取物品的稀有度提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerPackSizeIncrease1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Breeding",
+  "stat": "map_pack_size_+%",
+  "stats": [
+   "map_pack_size_+%"
+  ],
+  "ranges": [
+   [
+    5,
+    7
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Pack Size in Map",
+   "# {0}% reduced Pack Size in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的怪物群大小",
+   "# 減少{0}%地圖內的怪物群大小"
+  ],
+  "cn": [
+   "1|# 地图内怪物群规模提高 {0}%",
+   "# 地图内怪物群规模降低 {0}%"
+  ]
+ },
+ {
+  "id": "TowerMagicPackIncrease1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Teeming",
+  "stat": "map_number_of_magic_packs_+%",
+  "stats": [
+   "map_number_of_magic_packs_+%"
+  ],
+  "ranges": [
+   [
+    30,
+    40
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "# Map has {0}% increased Magic Monsters"
+  ],
+  "tw": [
+   "# 增加{0}%地圖含有的魔法怪物"
+  ],
+  "cn": [
+   "# 地图内魔法怪物数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRarePackIncrease1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Brimming",
+  "stat": "map_number_of_rare_packs_+%",
+  "stats": [
+   "map_number_of_rare_packs_+%"
+  ],
+  "ranges": [
+   [
+    25,
+    35
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "# Map has {0}% increased number of Rare Monsters"
+  ],
+  "tw": [
+   "# 增加{0}%地圖含有的稀有怪物數量"
+  ],
+  "cn": [
+   "# 地图内稀有怪物数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerMonsterRarityIncrease1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Abounding",
+  "stat": "map_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%",
+  "stats": [
+   "map_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%"
+  ],
+  "ranges": [
+   [
+    15,
+    20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "# Map has {0}% increased Monster Rarity"
+  ],
+  "tw": [
+   "# 地圖增加{0}%怪物稀有度"
+  ],
+  "cn": [
+   "# 地图上的怪物稀有度提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerDroppedGoldIncrease1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Bountiful",
+  "stat": "map_extra_gold_piles_chance_%",
+  "stats": [
+   "map_extra_gold_piles_chance_%"
+  ],
+  "ranges": [
+   [
+    25,
+    35
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Gold found in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內所獲取的金幣數量"
+  ],
+  "cn": [
+   "1|# 地图内找到的金币数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerExperienceGainIncrease1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Elevated",
+  "stat": "map_experience_gain_+%",
+  "stats": [
+   "map_experience_gain_+%"
+  ],
+  "ranges": [
+   [
+    12,
+    18
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Experience gain in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內所獲取的經驗量"
+  ],
+  "cn": [
+   "1|# 地图内的经验值获取提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRareChestCount1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Treasurer's",
+  "stat": "map_addtional_rare_chest_amount",
+  "stats": [
+   "map_addtional_rare_chest_amount"
+  ],
+  "ranges": [
+   [
+    2,
+    3
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Rare Chest",
+   "# Map contains {0} additional Rare Chests"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個稀有箱子",
+   "# 地圖內含有額外的{0}個稀有箱子"
+  ],
+  "cn": [
+   "1 地图包含一个额外的稀有宝箱",
+   "# 地图包含 {0} 个额外的稀有宝箱"
+  ]
+ },
+ {
+  "id": "TowerMapDroppedMapsIncrease",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of the Cartographer",
+  "stat": "map_map_item_drop_chance_+%",
+  "stats": [
+   "map_map_item_drop_chance_+%"
+  ],
+  "ranges": [
+   [
+    30,
+    40
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "# {0}% increased Quantity of Waystones found in Map"
+  ],
+  "tw": [
+   "# 增加{0}%地圖內找到的換界石數量"
+  ],
+  "cn": [
+   "# 地图内找到的引路石数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAdditionalShrineChance",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of Shrines",
+  "stat": "map_shrine_chance_+%",
+  "stats": [
+   "map_shrine_chance_+%"
+  ],
+  "ranges": [
+   [
+    70,
+    100
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map has {0}% increased chance to contain Shrines"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內含有神殿的機率"
+  ],
+  "cn": [
+   "1|# 地图包含神龛的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAdditionalShrine1",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of the Devoted",
+  "stat": "map_num_extra_shrines",
+  "stats": [
+   "map_num_extra_shrines",
+   "map_map_item_drop_chance_+%",
+   "map_pack_size_+%"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Shrine",
+   "2|# Map contains {0} additional Shrines"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個神殿",
+   "2|# 地圖內含有額外的{0}個神殿"
+  ],
+  "cn": [
+   "1 地图包含一个额外的神龛",
+   "2|# 地图包含 {0} 个额外的神龛"
+  ]
+ },
+ {
+  "id": "TowerAdditionalStrongboxChance",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of Strongboxes",
+  "stat": "map_strongbox_chance_+%",
+  "stats": [
+   "map_strongbox_chance_+%"
+  ],
+  "ranges": [
+   [
+    70,
+    100
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map has {0}% increased chance to contain Strongboxes"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內有含有保險箱的機率"
+  ],
+  "cn": [
+   "1|# 地图包含保险箱的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAdditionalStrongbox1",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of the Antiquarian",
+  "stat": "map_num_extra_strongboxes",
+  "stats": [
+   "map_num_extra_strongboxes",
+   "map_map_item_drop_chance_+%",
+   "map_pack_size_+%"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Strongbox",
+   "2|# Map contains {0} additional Strongboxes"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個保險箱",
+   "2|# 地圖內含有額外的{0}個保險箱"
+  ],
+  "cn": [
+   "1 地图包含一个额外的保险箱",
+   "2|# 地图包含 {0} 个额外的保险箱"
+  ]
+ },
+ {
+  "id": "TowerAdditionalEssenceChance",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of the Essence",
+  "stat": "map_monolith_chance_+%",
+  "stats": [
+   "map_monolith_chance_+%"
+  ],
+  "ranges": [
+   [
+    70,
+    100
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map has {0}% increased chance to contain Essences"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內含有精髓的機率"
+  ],
+  "cn": [
+   "1|# 地图包含精华的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAdditionalEssence1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Crystallised",
+  "stat": "map_extra_monoliths",
+  "stats": [
+   "map_extra_monoliths",
+   "map_map_item_drop_chance_+%",
+   "map_item_drop_rarity_+%"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Essence",
+   "2|# Map contains {0} additional Essences"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個精髓",
+   "2|# 地圖內含有額外的{0}個精髓"
+  ],
+  "cn": [
+   "1 地图包含一个额外的精华",
+   "2|# 地图包含 {0} 个额外的精华"
+  ]
+ },
+ {
+  "id": "TowerAdditionalSpiritChance",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of Spirits",
+  "stat": "map_tormented_spirit_chance_+%",
+  "stats": [
+   "map_tormented_spirit_chance_+%"
+  ],
+  "ranges": [
+   [
+    70,
+    100
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map has {0}% increased chance to contain Azmeri Spirits"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內有含有阿茲莫里魂靈的機率"
+  ],
+  "cn": [
+   "1|# 地图有阿兹莫里之灵的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAdditionalAzmeriWisp1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Azmeri's",
+  "stat": "map_spawn_extra_torment_spirits",
+  "stats": [
+   "map_spawn_extra_torment_spirits",
+   "map_map_item_drop_chance_+%",
+   "map_item_drop_rarity_+%"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains {0} additional Azmeri Spirit",
+   "2|# Map contains {0} additional Azmeri Spirits"
+  ],
+  "tw": [
+   "1 地圖內含有{0}個額外阿茲莫里魂靈",
+   "2|# 地圖內含有{0}個額外阿茲莫里魂靈"
+  ],
+  "cn": [
+   "1 地图包含 {0} 个额外的阿兹莫里之灵",
+   "2|# 地图包含 {0} 个额外的阿兹莫里之灵"
+  ]
+ },
+ {
+  "id": "TowerAdditionalExileChance",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of the Exile",
+  "stat": "map_rogue_exile_chance_+%",
+  "stats": [
+   "map_rogue_exile_chance_+%"
+  ],
+  "ranges": [
+   [
+    70,
+    100
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map has {0}% increased chance to contain Rogue Exiles"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內含有盜賊流亡者的機率"
+  ],
+  "cn": [
+   "1|# 地图有盗贼流放者的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAdditionalExile1",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Exiled",
+  "stat": "map_spawn_extra_exiles",
+  "stats": [
+   "map_spawn_extra_exiles",
+   "map_map_item_drop_chance_+%",
+   "map_item_drop_rarity_+%"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map is inhabited by {0} additional Rogue Exile",
+   "2|# Map is inhabited by {0} additional Rogue Exiles"
+  ],
+  "tw": [
+   "1 地圖內含有{0}名額外盜賊流亡者",
+   "2|# 地圖內含有{0}名額外盜賊流亡者"
+  ],
+  "cn": [
+   "1 地图内会出现 {0} 个额外的盗贼流放者",
+   "2|# 地图内会出现 {0} 个额外的盗贼流放者"
+  ]
+ },
+ {
+  "id": "TowerAdditionalStoneCircle",
+  "types": [
+   "all"
+  ],
+  "affix": "prefix",
+  "name": "Summoner's",
+  "stat": "map_num_extra_stone_circles",
+  "stats": [
+   "map_num_extra_stone_circles"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Summoning Circle",
+   "2|# Map contains {0} additional Summoning Circles"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個召喚法陣",
+   "2|# 地圖內含有額外的{0}個召喚法陣"
+  ],
+  "cn": [
+   "1 地图包含一个额外的召唤法阵",
+   "2|# 地图包含 {0} 个额外的召唤法阵"
+  ]
+ },
+ {
+  "id": "TowerStoneCircleChance",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of the Summoning",
+  "stat": "map_stone_circle_chance_+%",
+  "stats": [
+   "map_stone_circle_chance_+%"
+  ],
+  "ranges": [
+   [
+    70,
+    100
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map has {0}% increased chance to contain a Summoning Circle"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內有含有召喚法陣的機率"
+  ],
+  "cn": [
+   "1|# 地图包含召唤法阵的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerMapAdditionalModifier",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of Undertaking",
+  "stat": "map_number_of_additional_mods",
+  "stats": [
+   "map_number_of_additional_mods"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map has {0} additional random Modifier",
+   "2|# Map has {0} additional random Modifiers"
+  ],
+  "tw": [
+   "1 地圖有{0}個額外變動詞綴",
+   "2|# 地圖有{0}個額外變動詞綴"
+  ],
+  "cn": [
+   "1 地图拥有 {0} 个额外的随机词缀",
+   "2|# 地图拥有 {0} 个额外的随机词缀"
+  ]
+ },
+ {
+  "id": "TowerMapAdditionalUniqueMonsterModifier",
+  "types": [
+   "all"
+  ],
+  "affix": "suffix",
+  "name": "of Contest",
+  "stat": "map_unique_monster_num_additional_modifiers",
+  "stats": [
+   "map_unique_monster_num_additional_modifiers"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ]
+  ],
+  "csd": "stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 Unique Monsters have {0} additional Rare Modifier",
+   "# Unique Monsters have {0} additional Rare Modifiers"
+  ],
+  "tw": [
+   "1 傳奇怪物會擁有{0}個額外的詞綴",
+   "# 傳奇怪物會擁有{0}個額外的詞綴"
+  ],
+  "cn": [
+   "1 传奇怪物额外具有 {0} 个词缀",
+   "# 传奇怪物额外具有 {0} 个词缀"
+  ]
+ },
+ {
+  "id": "TowerBreachHivebloodQuantity",
+  "types": [
+   "breach"
+  ],
+  "affix": "suffix",
+  "name": "of the Flow",
+  "stat": "map_breach_hiveblood_quantity_+%",
+  "stats": [
+   "map_breach_hiveblood_quantity_+%"
+  ],
+  "ranges": [
+   [
+    30,
+    60
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# {0}% increased Quantity of Hiveblood found in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內找到的巢裔之血數量"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerBreachWombgiftQuantity",
+  "types": [
+   "breach"
+  ],
+  "affix": "suffix",
+  "name": "of the Form",
+  "stat": "map_breach_wombgift_quantity_+%",
+  "stats": [
+   "map_breach_wombgift_quantity_+%"
+  ],
+  "ranges": [
+   [
+    30,
+    60
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# {0}% increased Quantity of Wombgifts found in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內找到的胎贈數量"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerBreachWombgiftLevelChance",
+  "types": [
+   "breach"
+  ],
+  "affix": "suffix",
+  "name": "of the Flesh",
+  "stat": "map_breach_wombgift_additional_item_level_chance_%",
+  "stats": [
+   "map_breach_wombgift_additional_item_level_chance_%"
+  ],
+  "ranges": [
+   [
+    10,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# Wombgifts have {0}% chance to drop one Level higher in Map"
+  ],
+  "tw": [
+   "# 地圖內有{0}%機率掉落高一等級的胎贈"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerBreachBossChance",
+  "types": [
+   "breach"
+  ],
+  "affix": "suffix",
+  "name": "of the Commander",
+  "stat": "map_chance_for_breaches_to_contain_boss_+%",
+  "stats": [
+   "map_chance_for_breaches_to_contain_boss_+%"
+  ],
+  "ranges": [
+   [
+    20,
+    50
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# Unstable Breaches in Map have {0}% increased chance to contain Vruun, Marshal of Xesht"
+  ],
+  "tw": [
+   "# 增加{0}%地圖內的不穩定裂痕含有烈許的統領．弗倫的機率"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerBreachAdditionalRares",
+  "types": [
+   "breach"
+  ],
+  "affix": "suffix",
+  "name": "of the Invasion",
+  "stat": "map_unstable_breach_enrage_x_additional_rare_monsters",
+  "stats": [
+   "map_unstable_breach_enrage_x_additional_rare_monsters"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 Unstable Breaches in Map spawn an additional Rare Monster when Stabilised",
+   "# Unstable Breaches in Map spawn {0} additional Rare Monsters when Stabilised"
+  ],
+  "tw": [
+   "1 地圖內的不穩定裂痕會在穩定後生成一名額外稀有怪物]",
+   "# 地圖內的不穩定裂痕會在穩定後生成{0}名額外稀有怪物]"
+  ],
+  "cn": [
+   "1 地图中的不稳定裂隙在稳定时会生成一个额外的稀有怪物",
+   "# 地图中的不稳定裂隙在稳定时会生成 {0} 个额外的稀有怪物"
+  ]
+ },
+ {
+  "id": "TowerBreachRareMonsterPotency",
+  "types": [
+   "breach"
+  ],
+  "affix": "suffix",
+  "name": "of the Hand",
+  "stat": "map_breach_rare_monster_potency_+%",
+  "stats": [
+   "map_breach_rare_monster_potency_+%"
+  ],
+  "ranges": [
+   [
+    5,
+    20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# {0}% increased Effectiveness of Rare Breach Monsters in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內稀有裂痕怪物的效用"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerBreachMonsterQuantity",
+  "types": [
+   "breach"
+  ],
+  "affix": "suffix",
+  "name": "of the Horde",
+  "stat": "map_breach_monster_quantity_+%",
+  "stats": [
+   "map_breach_monster_quantity_+%"
+  ],
+  "ranges": [
+   [
+    5,
+    15
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "tablet_stat_descriptions.csd",
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Breaches in Map have {0}% increased Pack Size"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內裂痕的怪物群大小"
+  ],
+  "cn": [
+   "1|# 地图内的裂隙怪物密度提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerExpeditionExplosionRadius",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of the Demolition",
+  "stat": "map_expedition_explosion_area_of_effect_+%",
+  "stats": [
+   "map_expedition_explosion_area_of_effect_+%"
+  ],
+  "ranges": [
+   [
+    5,
+    10
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# {0}% increased Expedition Explosive Area of Effect in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖中探險炸藥的範圍效果"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionLogbookIncrease",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Knowledge",
+  "stat": "expedition_monsters_logbook_chance_+%",
+  "stats": [
+   "expedition_monsters_logbook_chance_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    25
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的探險事件所生成的符文怪物掉落的探險日誌數量"
+  ],
+  "cn": [
+   "1|# 地图内符文怪物掉落的先祖秘藏日志数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerExpeditionRunicMonsters",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Runes",
+  "stat": "map_expedition_elite_marker_count_+%",
+  "stats": [
+   "map_expedition_elite_marker_count_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    25
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map contains {0}% increased number of Runic Monster Markers"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內含有的符文怪物印記的數量"
+  ],
+  "cn": [
+   "1|# 地图内符文怪物标记的数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerExpeditionIncreasedVerisium",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Verisium",
+  "stat": "map_verisium_stack_size_+%",
+  "stats": [
+   "map_verisium_stack_size_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    25
+   ]
+  ],
+  "csd": "stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# Monsters from Verisium Remnants drop {0}% increased Verisium"
+  ],
+  "tw": [
+   "1|# 增加{0}%維里西姆遺物怪物掉落的維里西姆"
+  ],
+  "cn": [
+   "1|# 维金残片生成的怪物掉落的维金数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerExpeditionUnearthedRares",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Ancient Evil",
+  "stat": "map_expedition_first_X_unearthed_runic_monsters_are_rare",
+  "stats": [
+   "map_expedition_first_X_unearthed_runic_monsters_are_rare"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 The first unearthed Runic Monster will be a Rare Monster in Map",
+   "2|# The first {0} unearthed Runic Monsters will be Rare Monsters in Map"
+  ],
+  "tw": [
+   "1 地圖中首名出土的符文怪物會是稀有怪物",
+   "2|# 地圖中前{0}名出土的符文怪物會是稀有怪物"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionAdditionalSentinels",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Sentinels",
+  "stat": "map_expedition_num_sentinels_+",
+  "stats": [
+   "map_expedition_num_sentinels_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 Expeditions contain 1 Additional Verisium Sentry in Map",
+   "2|# Expeditions contain {0} Additional Verisium Sentries in Map"
+  ],
+  "tw": [
+   "1 地圖中的探險含有1個額外維里西姆守望",
+   "2|# 地圖中的探險含有{0}個額外維里西姆守望"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionIncreasedMonsterRarity",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Power",
+  "stat": "map_expedition_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%",
+  "stats": [
+   "map_expedition_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%",
+   "expedition_elite_pack_size_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    25
+   ],
+   [
+    20,
+    20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# {0}% increased Expedition Monster Rarity in Map"
+  ],
+  "tw": [
+   "# 增加{0}%地圖中的探險怪物稀有度"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionFrozenBosses",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Preservation",
+  "stat": "map_expedition_num_frozen_bosses_+",
+  "stats": [
+   "map_expedition_num_frozen_bosses_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 Expeditions contain 1 Additional Boss encased in ice in Map",
+   "2|# Expeditions contain {0} Additional Bosses encased in ice in Map"
+  ],
+  "tw": [
+   "1 地圖中的探險含有1個額外封存於冰霜中的頭目",
+   "2|# 地圖中的探險含有{0}個額外封存於冰霜中的頭目"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionBuriedStrongboxes",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Treasure",
+  "stat": "map_expedition_num_buried_strongboxes_+",
+  "stats": [
+   "map_expedition_num_buried_strongboxes_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 Expeditions contain 1 buried Strongbox in Map",
+   "2|# Expeditions contain {0} buried Strongboxes in Map"
+  ],
+  "tw": [
+   "1 地圖中的探險含有1個埋藏的保險箱",
+   "2|# 地圖中的探險含有{0}個埋藏的保險箱"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionVaalRemnants",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of the Past",
+  "stat": "map_expedition_num_vaal_relics_+",
+  "stats": [
+   "map_expedition_num_vaal_relics_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 Expeditions contain 1 Vaal Relic in Map",
+   "2|# Expeditions contain {0} Vaal Relics in Map"
+  ],
+  "tw": [
+   "1 地圖中的探險含有1個瓦爾遺物",
+   "2|# 地圖中的探險含有{0}個瓦爾遺物"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionChanceForVerisiumRemnant",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Remnants",
+  "stat": "map_expedition_remnants_surpassing_chance_%",
+  "stats": [
+   "map_expedition_remnants_surpassing_chance_%"
+  ],
+  "ranges": [
+   [
+    30,
+    40
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# Expeditions have +{0}% Surpassing chance to contain an additional Verisium Remnant"
+  ],
+  "tw": [
+   "1|# 探險擁有+{0}%滿溢機率含有額外一個維里西姆遺物"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpeditionChanceForTwinnedElites",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Twins",
+  "stat": "map_expedition_twinned_elites_surpassing_chance_%",
+  "stats": [
+   "map_expedition_twinned_elites_surpassing_chance_%"
+  ],
+  "ranges": [
+   [
+    30,
+    40
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# Expeditions have +{0}% Surpassing chance to Duplicate Runic Monsters in Map"
+  ],
+  "tw": [
+   "1|# 探險擁有+{0}%滿溢機率複製地圖中的符文怪物"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerExpedition2RunicModPassoverChance",
+  "types": [
+   "expedition"
+  ],
+  "affix": "suffix",
+  "name": "of Ancient Fiends",
+  "stat": "map_expedition_remnants_pass_2_runic_modifiers_chance_%",
+  "stats": [
+   "map_expedition_remnants_pass_2_runic_modifiers_chance_%"
+  ],
+  "ranges": [
+   [
+    25,
+    35
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# Verisium Remnants have +{0}% chance to add an additional Runic Modifier in Map"
+  ],
+  "tw": [
+   "# 地圖中的維里西姆遺物擁有+{0}%機率添加一條額外符文詞綴"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerDeliriumMonsterSplinterIncrease",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of the Simulacrum",
+  "stat": "map_delirium_splinter_stack_size_+%",
+  "stats": [
+   "map_delirium_splinter_stack_size_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Stack size of Simulacrum Splinters found in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內掉落的幻像斷片數量"
+  ],
+  "cn": [
+   "1|# 地图内的梦魇拟像裂片堆叠数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerDeliriumFogDissipationDelayNew",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of Eternity",
+  "stat": "map_affliction_secondary_wave_delay_seconds_+",
+  "stats": [
+   "map_affliction_secondary_wave_delay_seconds_+"
+  ],
+  "ranges": [
+   [
+    6,
+    12
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "# Delirium Fog in Map lasts {0} additional seconds before dissipating"
+  ],
+  "tw": [
+   "# 地圖內含有的譫妄迷霧會在消散前額外持續{0}秒"
+  ],
+  "cn": [
+   "# 地图内的惊悸迷雾在消散前额外持续 {0} 秒"
+  ]
+ },
+ {
+  "id": "TowerDeliriumFogPersistence",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of the Unending",
+  "stat": "map_affliction_secondary_wave_acceleration_+%",
+  "stats": [
+   "map_affliction_secondary_wave_acceleration_+%"
+  ],
+  "ranges": [
+   [
+    -30,
+    -20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Delirium Fog in Map dissipates {0}% faster"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的譫妄迷霧消散速度"
+  ],
+  "cn": [
+   "1|# 地图内惊悸迷雾消散速度加快 {0}%"
+  ]
+ },
+ {
+  "id": "TowerDeliriumDifficultyIncrease",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of Madness",
+  "stat": "map_affliction_encounter_monster_depth_+%",
+  "stats": [
+   "map_affliction_encounter_monster_depth_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Delirium Fog in Map applies {0}% increased Deliriousness to Players"
+  ],
+  "tw": [
+   "1|# 地圖中的譫妄會增加{0}%玩家的譫妄程度"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerDeliriumPackSizeIncrease",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of Persecution",
+  "stat": "map_affliction_pack_size_+%",
+  "stats": [
+   "map_affliction_pack_size_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Delirium Monsters in Map have {0}% increased Pack Size"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的譫妄怪物怪物群大小"
+  ],
+  "cn": [
+   "1|# 地图内惊悸迷雾怪物的怪物群规模提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerDeliriumDoodadsIncrease",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of Mirrors",
+  "stat": "map_delirium_doodads_+%_final",
+  "stats": [
+   "map_delirium_doodads_+%_final"
+  ],
+  "ranges": [
+   [
+    15,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Delirium Fog in Map spawns {0}% increased Fracturing Mirrors"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的譫妄生成破碎之鏡"
+  ],
+  "cn": [
+   "1|# 地图内的惊悸迷雾生成的破溃之镜数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerDeliriumRareMonsterPause",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of Freeze Time",
+  "stat": "map_killing_rare_monsters_pauses_delirium_mirror_timer_for_x_seconds",
+  "stats": [
+   "map_killing_rare_monsters_pauses_delirium_mirror_timer_for_x_seconds"
+  ],
+  "ranges": [
+   [
+    3,
+    5
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for 1 second",
+   "# Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for {0} seconds"
+  ],
+  "tw": [
+   "1 地圖內的譫妄迷霧在擊殺稀有怪物時會暫停1秒",
+   "# 地圖內的譫妄迷霧在擊殺稀有怪物時會暫停{0}秒"
+  ],
+  "cn": [
+   "1 击败地图内的稀有怪物使惊悸迷雾之镜的倒计时暂停 1 秒",
+   "# 击败地图内的稀有怪物使惊悸迷雾之镜的倒计时暂停 {0} 秒"
+  ]
+ },
+ {
+  "id": "TowerDeliriumBossChance",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of Phobia",
+  "stat": "map_affliction_encounter_boss_chance_+%",
+  "stats": [
+   "map_affliction_encounter_boss_chance_+%"
+  ],
+  "ranges": [
+   [
+    15,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Delirium Encounters in Map are {0}% more likely to spawn Unique Bosses"
+  ],
+  "tw": [
+   "1|# 地圖內的譫妄有{0}%更多機率生成傳奇頭目"
+  ],
+  "cn": [
+   "1|# 地图内的惊悸迷雾遭遇战生成传奇首领的几率总增 {0}%"
+  ]
+ },
+ {
+  "id": "TowerDeliriumAdditionalShardsChance",
+  "types": [
+   "delirium"
+  ],
+  "affix": "suffix",
+  "name": "of Shattering",
+  "stat": "map_delirium_special_event_all_chance_+%",
+  "stats": [
+   "map_delirium_special_event_all_chance_+%"
+  ],
+  "ranges": [
+   [
+    12,
+    26
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# Delirium Fog in Map spawns {0}% increased Mirror Shards"
+  ],
+  "tw": [
+   "1|# 地圖中的譫妄迷霧增加{0}%裂鏡碎片的生成量"
+  ],
+  "cn": []
+ },
+ {
+  "id": "TowerRitualTributeIncrease",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of Sacrifice",
+  "stat": "map_ritual_tribute_+%",
+  "stats": [
+   "map_ritual_tribute_+%"
+  ],
+  "ranges": [
+   [
+    18,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Monsters Sacrificed at Ritual Altars in Map grant {0}% increased Tribute"
+  ],
+  "tw": [
+   "1|# 增加{0}%在地圖內的祭祀神壇所獻祭的怪物提供的貢禮數量"
+  ],
+  "cn": [
+   "1|# 地图内在驱灵祭坛献祭怪物提供的贡品提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRitualRerollCostIncrease",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of the Dogma",
+  "stat": "map_ritual_rewards_reroll_cost_+%_final",
+  "stats": [
+   "map_ritual_rewards_reroll_cost_+%_final"
+  ],
+  "ranges": [
+   [
+    -30,
+    -20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Rerolling Favours at Ritual Altars in Map costs {0}% increased Tribute"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的祭祀神壇重骰所需的貢禮數量"
+  ],
+  "cn": [
+   "1|# 地图内在驱灵祭坛重置恩典消耗的贡品提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRitualDeferCostIncrease",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of Devotion",
+  "stat": "map_ritual_defer_reward_tribute_cost_+%",
+  "stats": [
+   "map_ritual_defer_reward_tribute_cost_+%"
+  ],
+  "ranges": [
+   [
+    -30,
+    -20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Deferring Favours at Ritual Altars in Map costs {0}% increased Tribute"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的祭祀神壇所需的貢禮數量"
+  ],
+  "cn": [
+   "1|# 地图内在驱灵祭坛延时恩典消耗的贡品提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRitualDeferSpeed",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of the Appeal",
+  "stat": "map_ritual_deferred_rewards_are_offered_again_+%_sooner",
+  "stats": [
+   "map_ritual_deferred_rewards_are_offered_again_+%_sooner"
+  ],
+  "ranges": [
+   [
+    25,
+    40
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Favours Deferred at Ritual Altars in Map reappear {0}% sooner"
+  ],
+  "tw": [
+   "1|# 地圖內的祭祀神壇所延遲的恩惠之物出現速度加快{0}%"
+  ],
+  "cn": [
+   "1|# 地图内驱灵祭坛上延时的恩典重现速度加快 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRitualAdditionalReroll",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of Prayers",
+  "stat": "map_ritual_additional_reward_rerolls",
+  "stats": [
+   "map_ritual_additional_reward_rerolls"
+  ],
+  "ranges": [
+   [
+    1,
+    3
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Ritual Altars in Map allow rerolling Favours an additional time",
+   "2|# Ritual Altars in Map allow rerolling Favours {0} additional times"
+  ],
+  "tw": [
+   "1 地圖內的祭祀神壇可以額外重骰一次",
+   "2|# 地圖內的祭祀神壇可以額外重骰{0}次"
+  ],
+  "cn": [
+   "1 地图内的驱灵祭坛可以额外重置恩典一次",
+   "2|# 地图内的驱灵祭坛可以额外重置恩典 {0} 次"
+  ]
+ },
+ {
+  "id": "TowerRitualChanceForNoCost",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of the Occult",
+  "stat": "map_ritual_offered_rewards_from_rerolls_have_permyriad_chance_to_cost_no_tribute",
+  "stats": [
+   "map_ritual_offered_rewards_from_rerolls_have_permyriad_chance_to_cost_no_tribute"
+  ],
+  "ranges": [
+   [
+    300,
+    600
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Favours Rerolled at Ritual Altars in Map have {0}% chance to cost no Tribute"
+  ],
+  "tw": [
+   "1|# 地圖內的祭祀神壇有{0}%機率不消耗貢禮"
+  ],
+  "cn": [
+   "1|# 地图内在驱灵祭坛重置恩典有 {0}% 几率不消耗贡品"
+  ]
+ },
+ {
+  "id": "TowerRitualRareMonsters",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of the Foundling",
+  "stat": "map_ritual_magic_monsters_+%",
+  "stats": [
+   "map_ritual_magic_monsters_+%"
+  ],
+  "ranges": [
+   [
+    35,
+    70
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Revived Monsters from Ritual Altars in Map have {0}% increased chance to be Magic"
+  ],
+  "tw": [
+   "1|# 地圖內的祭祀神壇所復活的怪物增加{0}%為魔法怪物的機率"
+  ],
+  "cn": [
+   "1|# 地图内驱灵祭坛再生怪物为魔法怪物的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRitualMagicMonsters",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of the Cult",
+  "stat": "map_ritual_rare_monsters_+%",
+  "stats": [
+   "map_ritual_rare_monsters_+%"
+  ],
+  "ranges": [
+   [
+    25,
+    40
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Revived Monsters from Ritual Altars in Map have {0}% increased chance to be Rare"
+  ],
+  "tw": [
+   "1|# 地圖內的祭祀神壇所復活的怪物增加{0}%為稀有怪物的機率"
+  ],
+  "cn": [
+   "1|# 地图内的驱灵祭坛再生怪物为稀有怪物的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerRitualOmenChance",
+  "types": [
+   "ritual"
+  ],
+  "affix": "suffix",
+  "name": "of Omens",
+  "stat": "map_ritual_omen_chance_+%",
+  "stats": [
+   "map_ritual_omen_chance_+%"
+  ],
+  "ranges": [
+   [
+    35,
+    70
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Ritual Favours in Map have {0}% increased chance to be Omens"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的祭祀神壇獎勵為預兆的機率"
+  ],
+  "cn": [
+   "1|# 地图内驱灵恩典为预兆的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerMapBossAdditionalStrongbox",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Compartments",
+  "stat": "maps_with_powerful_bosses_additional_strongbox_+",
+  "stats": [
+   "maps_with_powerful_bosses_additional_strongbox_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Strongbox",
+   "# Map contains {0} additional Strongboxes"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個保險箱",
+   "# 地圖內含有額外的{0}個保險箱"
+  ],
+  "cn": [
+   "1 地图包含一个额外的保险箱",
+   "# 地图包含 {0} 个额外的保险箱"
+  ]
+ },
+ {
+  "id": "TowerMapBossAdditionalShrine",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Worship",
+  "stat": "maps_with_powerful_bosses_additional_shrine_+",
+  "stats": [
+   "maps_with_powerful_bosses_additional_shrine_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Shrine",
+   "# Map contains {0} additional Shrines"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個神殿",
+   "# 地圖內含有額外的{0}個神殿"
+  ],
+  "cn": [
+   "1 地图包含一个额外的神龛",
+   "# 地图包含 {0} 个额外的神龛"
+  ]
+ },
+ {
+  "id": "TowerMapBossAdditionalEssence",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Crystals",
+  "stat": "maps_with_powerful_bosses_additional_essence_+",
+  "stats": [
+   "maps_with_powerful_bosses_additional_essence_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Essence",
+   "# Map contains {0} additional Essences"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個精髓",
+   "# 地圖內含有額外的{0}個精髓"
+  ],
+  "cn": [
+   "1 地图包含一个额外的精华",
+   "# 地图包含 {0} 个额外的精华"
+  ]
+ },
+ {
+  "id": "TowerMapBossAdditionalSpirit",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Wisps",
+  "stat": "maps_with_powerful_bosses_additional_spirit_+",
+  "stats": [
+   "maps_with_powerful_bosses_additional_spirit_+"
+  ],
+  "ranges": [
+   [
+    1,
+    2
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Azmeri Spirit",
+   "# Map contains {0} additional Azmeri Spirits"
+  ],
+  "tw": [
+   "1 地圖內含有額外的一個阿茲莫里魂靈",
+   "# 地圖內含有額外的{0}個阿茲莫里魂靈"
+  ],
+  "cn": [
+   "1 地图包含一个额外的阿兹莫里之灵",
+   "# 地图包含 {0} 个额外的阿兹莫里之灵"
+  ]
+ },
+ {
+  "id": "TowerMapBossWaystoneChance",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Pathways",
+  "stat": "map_map_boss_bonus_map_drop_chance_+%",
+  "stats": [
+   "map_map_boss_bonus_map_drop_chance_+%"
+  ],
+  "ranges": [
+   [
+    18,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "map_stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Quantity of Waystones dropped by Map Bosses"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖頭目掉落的換界石數量"
+  ],
+  "cn": [
+   "1|# 地图首领掉落的引路石数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerMapBossExperience",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Conquering",
+  "stat": "map_boss_experience_+%_final",
+  "stats": [
+   "map_boss_experience_+%_final"
+  ],
+  "ranges": [
+   [
+    40,
+    80
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Map Bosses grant {0}% increased Experience"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖頭目賦予的經驗"
+  ],
+  "cn": [
+   "1|# 地图首领提供的经验值提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerMapBossRarity",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Treasure",
+  "stat": "map_boss_item_rarity_+%",
+  "stats": [
+   "map_boss_item_rarity_+%"
+  ],
+  "ranges": [
+   [
+    35,
+    60
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Rarity of Items dropped by Map Bosses"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖頭目掉落物品的稀有度"
+  ],
+  "cn": [
+   "1|# 地图首领掉落的物品稀有度提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerMapBossQuantity",
+  "types": [
+   "overseer"
+  ],
+  "affix": "suffix",
+  "name": "of Hoards",
+  "stat": "map_boss_dropped_item_quantity_+%",
+  "stats": [
+   "map_boss_dropped_item_quantity_+%"
+  ],
+  "ranges": [
+   [
+    13,
+    20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# {0}% increased Quantity of Items dropped by Map Bosses"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖頭目的掉落物品數量"
+  ],
+  "cn": [
+   "1|# 地图首领掉落的物品数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAbyssMonsterIncrease",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of the Horde",
+  "stat": "map_abyss_monster_spawn_amount_+%",
+  "stats": [
+   "map_abyss_monster_spawn_amount_+%"
+  ],
+  "ranges": [
+   [
+    20,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Abysses in Map spawn {0}% increased Monsters"
+  ],
+  "tw": [
+   "1|# 增加{0}%地圖內的深淵生成的怪物數量"
+  ],
+  "cn": [
+   "1|# 地图中的深渊生成的怪物数量提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAbyssRareMonsterIncrease",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of Champions",
+  "stat": "map_abyss_num_additional_rare_monsters",
+  "stats": [
+   "map_abyss_num_additional_rare_monsters"
+  ],
+  "ranges": [
+   [
+    2,
+    3
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "# {0} additional Rare Monsters are spawned from Abysses in Map"
+  ],
+  "tw": [
+   "# 地圖內的深淵生成{0}隻額外稀有怪物"
+  ],
+  "cn": [
+   "# 地图中的深渊额外生成 {0} 个稀有怪物"
+  ]
+ },
+ {
+  "id": "TowerAbyssEffectivenessPerChasm",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of Escalation",
+  "stat": "map_abyss_monster_potency_+%_per_chasm_closed",
+  "stats": [
+   "map_abyss_monster_potency_+%_per_chasm_closed"
+  ],
+  "ranges": [
+   [
+    8,
+    12
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# Abyssal Monsters have {0}% increased Effectiveness for each closed Pit, up to 100%"
+  ],
+  "tw": [
+   "1|# 每有一個已關閉的坑洞，增加{0}%深淵怪物效用，最多100%"
+  ],
+  "cn": [
+   "1|# 每关闭一个巨坑，深渊怪物的强度提高 {0}%，最高可达 100%"
+  ]
+ },
+ {
+  "id": "TowerAbyssDepthsChance",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of the Depths",
+  "stat": "map_abyss_depths_chance_+%",
+  "stats": [
+   "map_abyss_depths_chance_+%"
+  ],
+  "ranges": [
+   [
+    10,
+    20
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|# Abysses in Map have {0}% increased chance to lead to an Abyssal Depths"
+  ],
+  "tw": [
+   "1|# 地圖內的深淵增加有{0}%機率前往無盡深淵"
+  ],
+  "cn": [
+   "1|# 地图中的深渊通往绝望深渊的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAbyssAdditionalChance",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of Hollows",
+  "stat": "map_num_extra_abysses",
+  "stats": [
+   "map_num_extra_abysses"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1 Map contains an additional Abyss",
+   "2|# Map contains {0} additional Abysses"
+  ],
+  "tw": [
+   "1 地圖內含有額外一道深淵",
+   "2|# 地圖內含有額外{0}道深淵"
+  ],
+  "cn": [
+   "1 地图额外包含一个深渊",
+   "2|# 地图额外包含 {0} 个深渊"
+  ]
+ },
+ {
+  "id": "TowerAbyssIncreasedRewards",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of Treasures",
+  "stat": "map_abyss_no_reward_chance_+%",
+  "stats": [
+   "map_abyss_no_reward_chance_+%"
+  ],
+  "ranges": [
+   [
+    -50,
+    -50
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "# Abyss Pits in Map are {0}% less likely to have no Rewards"
+  ],
+  "tw": [
+   "# 地圖內的深淵坑洞有{0}%更少機率不含有獎勵"
+  ],
+  "cn": [
+   "# 地图中的深渊巨坑没有奖励的几率总降 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAbyss4AdditionalChance",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of Schisms",
+  "stat": "map_chance_for_4_additional_abysses_%",
+  "stats": [
+   "map_chance_for_4_additional_abysses_%"
+  ],
+  "ranges": [
+   [
+    20,
+    40
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [
+   "stat_descriptions.csd"
+  ],
+  "en": [
+   "1|99 Map has {0}% chance to contain four additional Abysses",
+   "100|# Map contains four additional Abysses"
+  ],
+  "tw": [
+   "1|99 地圖有{0}%機率包含4道額外深淵",
+   "100|# 地圖包含4道額外深淵"
+  ],
+  "cn": [
+   "1|99 地图有 {0}% 的几率额外包含四个深渊",
+   "100|# 地图额外包含四个深渊"
+  ]
+ },
+ {
+  "id": "TowerAbyssExtraModifiers",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of Dark Power",
+  "stat": "map_abyss_monster_abyssal_modifier_chance_+%",
+  "stats": [
+   "map_abyss_monster_abyssal_modifier_chance_+%"
+  ],
+  "ranges": [
+   [
+    20,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# {0}% increased chance for Abyssal monsters in Map to have Abyssal Modifiers"
+  ],
+  "tw": [
+   "1|# 地圖內的深淵怪物增加{0}%擁有深淵詞綴的機率"
+  ],
+  "cn": [
+   "1|# 地图中的深渊怪物带有深渊词缀的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerAbyssExtraTickets",
+  "types": [
+   "abyss"
+  ],
+  "affix": "suffix",
+  "name": "of Ossification",
+  "stat": "map_abyss_ticket_chance_+%",
+  "stats": [
+   "map_abyss_ticket_chance_+%"
+  ],
+  "ranges": [
+   [
+    20,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1|# {0}% increased chance for Desecrated Currency from Abysses in Map"
+  ],
+  "tw": [
+   "1|# 增加{0}%來自地圖內深淵的褻瀆通貨掉落機率"
+  ],
+  "cn": [
+   "1|# 地图中的深渊掉落渎灵通货的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerIncursionPackSize",
+  "types": [
+   "temple"
+  ],
+  "affix": "suffix",
+  "name": "",
+  "stat": "map_incursion_vaal_beacon_pack_size_+%",
+  "stats": [
+   "map_incursion_vaal_beacon_pack_size_+%"
+  ],
+  "ranges": [
+   [
+    10,
+    30
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# {0}% increased Pack Size for Monsters around Vaal Beacons in Map"
+  ],
+  "tw": [
+   "# 增加{0}%地圖內瓦爾烽塔周遭的怪物群大小"
+  ],
+  "cn": [
+   "# 地图中的瓦尔灯塔附近的怪物群落规模提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerIncursionExtraPacks",
+  "types": [
+   "temple"
+  ],
+  "affix": "suffix",
+  "name": "",
+  "stat": "map_incursion_vaal_beacon_extra_packs_+",
+  "stats": [
+   "map_incursion_vaal_beacon_extra_packs_+"
+  ],
+  "ranges": [
+   [
+    1,
+    1
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "1 {0} extra pack of Monsters around Vaal Beacons in Map",
+   "# {0} extra packs of Monsters around Vaal Beacons in Map"
+  ],
+  "tw": [
+   "1 地圖內的瓦爾烽塔周遭擁有額外{0}群怪物",
+   "# 地圖內的瓦爾烽塔周遭擁有額外{0}群怪物"
+  ],
+  "cn": [
+   "1 地图中的瓦尔灯塔附近出现 {0} 个额外怪物群落",
+   "# 地图中的瓦尔灯塔附近出现 {0} 个额外怪物群落"
+  ]
+ },
+ {
+  "id": "TowerIncursionExtraPacksChance",
+  "types": [
+   "temple"
+  ],
+  "affix": "suffix",
+  "name": "",
+  "stat": "map_incursion_vaal_beacon_extra_packs_chance_%",
+  "stats": [
+   "map_incursion_vaal_beacon_extra_packs_chance_%"
+  ],
+  "ranges": [
+   [
+    30,
+    60
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# {0}% chance for an extra packs of Monsters around Vaal Beacons in Map"
+  ],
+  "tw": [
+   "# 有{0}%機率擁有一群額外怪物在地圖內的瓦爾烽塔周遭"
+  ],
+  "cn": [
+   "# 地图中的瓦尔灯塔附近有 {0}% 的几率出现一个额外怪物群落"
+  ]
+ },
+ {
+  "id": "TowerIncursionSecondaryEncounters",
+  "types": [
+   "temple"
+  ],
+  "affix": "suffix",
+  "name": "",
+  "stat": "map_incursion_vaal_beacon_secondary_encounter_chance_+%",
+  "stats": [
+   "map_incursion_vaal_beacon_secondary_encounter_chance_+%"
+  ],
+  "ranges": [
+   [
+    25,
+    50
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# {0}% increased chance Vaal Beacons summon additional Monsters in Map"
+  ],
+  "tw": [
+   "# 增加{0}%地圖內的瓦爾烽塔召喚額外怪物的機率"
+  ],
+  "cn": [
+   "# 地图中的瓦尔灯塔召唤额外怪物的几率提高 {0}%"
+  ]
+ },
+ {
+  "id": "TowerIncursionTokenChance",
+  "types": [
+   "temple"
+  ],
+  "affix": "suffix",
+  "name": "",
+  "stat": "map_incursion_token_chance_+%",
+  "stats": [
+   "map_incursion_token_chance_+%"
+  ],
+  "ranges": [
+   [
+    5,
+    10
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# {0}% chance to gain an additional Crystal from Vaal Beacons in Map"
+  ],
+  "tw": [
+   "# 有{0}%機率從地圖內的瓦爾烽塔獲得額外一個額外水晶"
+  ],
+  "cn": [
+   "# 有 {0}% 的几率从地图中的瓦尔灯塔获得一个额外的水晶"
+  ]
+ },
+ {
+  "id": "TowerIncursionBossChance",
+  "types": [
+   "temple"
+  ],
+  "affix": "suffix",
+  "name": "",
+  "stat": "map_incursion_vaal_beacon_boss_added_to_area_chance_%",
+  "stats": [
+   "map_incursion_vaal_beacon_boss_added_to_area_chance_%"
+  ],
+  "ranges": [
+   [
+    10,
+    25
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# {0}% chance to add a Vaal Beacon Unique Monster to the Map"
+  ],
+  "tw": [
+   "# 有{0}%機率為地圖新增一名瓦爾烽塔傳奇怪物"
+  ],
+  "cn": [
+   "# 有 {0}% 的几率为地图增加一个瓦尔灯塔传奇怪物"
+  ]
+ },
+ {
+  "id": "TowerIncursionRareChestChance",
+  "types": [
+   "temple"
+  ],
+  "affix": "suffix",
+  "name": "",
+  "stat": "map_incursion_vaal_beacon_chest_rare_chance_+%",
+  "stats": [
+   "map_incursion_vaal_beacon_chest_rare_chance_+%"
+  ],
+  "ranges": [
+   [
+    30,
+    60
+   ]
+  ],
+  "csd": "tablet_stat_descriptions.csd",
+  "alsoIn": [],
+  "en": [
+   "# {0}% increased chance Vaal Beacon Chests are Rare in Map"
+  ],
+  "tw": [
+   "# 增加{0}%地圖內瓦爾烽塔的寶箱為稀有的機率"
+  ],
+  "cn": [
+   "# 地图中的瓦尔灯塔宝箱为稀有的几率提高 {0}%"
+  ]
+ }
+]

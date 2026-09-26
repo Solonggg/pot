@@ -17,12 +17,14 @@
 | 游戏文件解包与各目录用途 | [游戏文件目录地图](game/game-files-layout.md) |
 | 探险日志岛屿传言与地图对照 | [岛屿传言](game/expedition-rumours.md) |
 | 换界石与碑牌词缀在 csd 中的规则与数值匹配 | [词缀描述规则](game/affix-marks-csd.md) |
+| 8 种碑牌的词缀池与高价值预设 | [碑牌预设调研](game/tablet-presets.md) |
 
 ## 原始证据
 
 - `evidence/tooltip/`：官方物品弹窗的 DOM 与几何事实快照。
 - `evidence/poe2-skilltree-ui/`：官网技能树页面抓取的 CSS、受保护资源 URL 和说明。
 - `evidence/crafting-mdp-bench-20260922/`：旧 MDP 求解器在 6 条 T1 目标上的基准脚本、profile 摘要、补测结果与粗抽象对照日志。
+- `evidence/tablet-affixes-20260926/`：从游戏文件导出的碑牌词缀池（词缀 Id、所属碑牌、前后缀、stat、取值范围、三语规则原文）。
 - `evidence/crafting-auto-plan-20260923/`：新内核在 10%/7% 节拍下的实测、目标条数规模曲线、粗模型热启动与只在可达状态改进的对照。
 
 原始证据只用于复核调研结论，不应被当成项目编码规范。
