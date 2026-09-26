@@ -97,7 +97,7 @@ interface AtlasMarks {
 原型见文首画布（1440×900）。
 
 - 入口：侧栏「异界策略」不变，整页内容替换。
-- 页签（`.tabs`）：换界石 │ 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 辐照 · 探险。每个页签前放游戏内物品图标（`shared/assets/item-icons/` 的 `endgamemap*.webp` 与 `precursortablet<类型>.webp`，经 `pot-icon://` 读取），22px。
+- 页签（`.tabs`）：换界石 │ 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 辐照 · 探险。每个页签前放 22px 图标：碑牌页用对应玩法的异界地图图标（游戏 `art/textures/interface/2d/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontent{breach,abyss,ritual,delirium,incursion,mapboss,irradiated,expedition}.dds`，BC7，104×104；由管线转为 webp 放入 `shared/assets/ui/`），换界石页用物品图标 `item-icons/endgamemap15.webp`；均经 `pot-icon://` 读取。不用碑牌物品图标，8 种碑牌外观相近，不易识别（2026-09-26 画布评论确认）。
   - 碑牌页先列该碑牌的专属词缀，再列 19 条通用词缀，中间用分组行隔开。碑牌共用一份描述文件，所以分组行注明「所有碑牌共用，在任一页开关都会同步到全部碑牌」。
   - 辐照石板没有专属词缀，页内只有通用词缀。
   - 探险页用一级 `.seg-btn` 切换「石板词缀 / 岛屿传言」。
