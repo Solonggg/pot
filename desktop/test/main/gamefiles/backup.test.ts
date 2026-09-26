@@ -11,6 +11,7 @@ import {
   restoreBackup,
   sha256File,
   stampPatchedHash,
+  pruneStaleBackups,
   indexPath,
   bundles2Dir
 } from '@main/gamefiles/backup'
@@ -209,5 +210,31 @@ describe('gamefiles 备份 / 还原', () => {
     writeFileSync(join(potDir, '0.bundle.bin'), 'x')
     removeCustomBundle(b2, 'Pot')
     expect(existsSync(potDir)).toBe(false)
+  })
+})
+
+describe('pruneStaleBackups', () => {
+  it('删掉同一游戏目录的旧版本备份，保留当前基线与其他游戏目录的备份', async () => {
+    // 旧版本（游戏更新前）
+    setupGame('OLD-VERSION')
+    const { dir: oldDir } = await createBackup(userData, gamePath, ['a'], 'Pot')
+    // 另一个客户端（同机独立客户端）
+    const otherGame = join(root, 'other-game')
+    mkdirSync(bundles2Dir(otherGame), { recursive: true })
+    writeFileSync(indexPath(otherGame), 'OTHER')
+    const { dir: otherDir } = await createBackup(userData, otherGame, ['a'], 'Pot')
+    // 游戏更新后的新基线
+    writeFileSync(indexPath(gamePath), 'NEW-VERSION')
+    const { dir: keepDir } = await createBackup(userData, gamePath, ['a'], 'Pot')
+
+    const removed = pruneStaleBackups(userData, gamePath, keepDir)
+    expect(removed).toEqual([oldDir])
+    expect(existsSync(oldDir)).toBe(false)
+    expect(existsSync(keepDir)).toBe(true)
+    expect(existsSync(otherDir)).toBe(true)
+  })
+
+  it('没有备份目录时不报错', () => {
+    expect(pruneStaleBackups(userData, gamePath, join(backupRoot(userData), 'x'))).toEqual([])
   })
 })

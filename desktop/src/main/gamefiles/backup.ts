@@ -12,6 +12,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync
@@ -199,6 +200,29 @@ export async function stampPatchedHash(
   if (ggpkMeta) meta.ggpkMeta = ggpkMeta
   writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
   return meta
+}
+
+/**
+ * 清理同一游戏目录下的过期备份：只保留 keepDir（本次写回所依据的基线）。
+ * 游戏更新后 index 换新，旧版本的备份再也对不上，每份约 110MB（只存 _.index.bin），不清理会逐版本累积。
+ * 其他游戏目录的备份（如同机另一个客户端）一律不动，否则那边的补丁将无法还原。
+ * @returns 删除的备份目录。
+ */
+export function pruneStaleBackups(userDataDir: string, gamePath: string, keepDir: string): string[] {
+  const root = backupRoot(userDataDir)
+  if (!existsSync(root)) return []
+  const target = normalizeGamePath(gamePath)
+  const keep = normalizeGamePath(keepDir)
+  const removed: string[] = []
+  for (const name of readdirSync(root)) {
+    const dir = join(root, name)
+    if (normalizeGamePath(dir) === keep) continue
+    const meta = readBackupMeta(dir)
+    if (!meta || normalizeGamePath(meta.gamePath) !== target) continue
+    rmSync(dir, { recursive: true, force: true })
+    removed.push(dir)
+  }
+  return removed
 }
 
 /** 读取备份目录的 meta（不存在返回 null）。 */

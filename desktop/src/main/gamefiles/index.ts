@@ -36,6 +36,7 @@ import {
   createBackup as fsCreateBackup,
   currentIndexSha,
   isGameRunning,
+  pruneStaleBackups,
   readBackupMeta,
   resolveStorage,
   stampPatchedHash
@@ -535,7 +536,14 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     async stampPatched() {
       // 优先用本次 createBackup 返回的目录（确定无歧义）；无值（异常路径）回退 findActiveBackup。
       const dir = lastBackupDir ?? findActiveBackup(userDataDir, gamePath)?.dir
-      if (dir) await stampPatchedHash(dir, gamePath, lastGgpkMeta)
+      if (!dir) return
+      await stampPatchedHash(dir, gamePath, lastGgpkMeta)
+      // 写回成功后清掉本游戏目录下其他版本的旧备份（只留本次基线；清理失败不影响应用结果）
+      try {
+        pruneStaleBackups(userDataDir, gamePath, dir)
+      } catch (e) {
+        console.error('[gamefiles] 清理旧备份失败：', e)
+      }
     },
     getAppliedOptions(): EffectiveOptions {
       const s = loadSettings()
