@@ -17,7 +17,6 @@ const cn: Record<string, string> = {
   'time.daysAgo': '{n} 天前',
 
   // —— 全局框架 ——
-  'nav.group.endgame': '终局',
   'nav.group.database': '数据库',
   'nav.group.tools': '工具',
   'app.league': '联盟',

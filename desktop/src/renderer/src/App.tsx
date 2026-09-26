@@ -32,12 +32,10 @@ import './components/poe-tooltip/poe-tooltip.css'
 
 /** 视图标题移至 i18n：view.<key>.title（侧栏导航用）；副标题与视图头已于 2026-07-05 移除 */
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列）
- *  组序：工具（物价/补丁/特效）→ 终局（做装/异界/正则）→ 数据库（官方数据查询入口） */
+ *  组序：工具（物价/做装/正则/异界/补丁/特效）→ 数据库（官方数据查询入口） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
-  // 工具（2026-09-27 交易并入）：实时物价是启动默认页、使用最频繁，放首位；补丁工具与特效屏蔽都改游戏文件，相邻
-  { group: 'tools', views: ['prices', 'l10n', 'fx'] },
-  // 终局：模拟做装 / 异界策略 / 正则工具
-  { group: 'endgame', views: ['craftsim', 'atlas', 'regex'] },
+  // 工具（2026-09-27 交易、终局并入）：先看价、做装、生成搜索串，再到三个改游戏文件的页（异界标记 → 补丁 → 特效）
+  { group: 'tools', views: ['prices', 'craftsim', 'regex', 'atlas', 'l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
   { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
 ]
