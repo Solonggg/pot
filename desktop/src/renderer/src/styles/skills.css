@@ -6,14 +6,6 @@
   padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
   min-height: 0;
 }
-/* 工具栏第一行：搜索 + 四分类分段按钮 + 统计；空间不足整体换行（对齐物品库 .items-toolbar） */
-.skills-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  margin-bottom: 8px;
-}
 .skills-search {
   width: 240px;
 }
@@ -31,14 +23,6 @@
 }
 /* chip 激活态（金色系）见全局 .chip[aria-pressed='true']（controls.css） */
 
-/* 分类分段按钮组：四分类互斥切换，比 chip 更醒目；与属性 chip 组之间留一道细分隔线。
-   按钮本体改用全局 .seg-btn（controls.css），本文件仅留容器分隔线布局 */
-.skills-kind-tabs {
-  display: flex;
-  gap: 6px;
-  padding-left: 10px;
-  border-left: 1px solid var(--border);
-}
 .skills-stats {
   margin-left: auto;
   color: var(--faint);

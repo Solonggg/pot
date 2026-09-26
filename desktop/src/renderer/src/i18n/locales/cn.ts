@@ -276,6 +276,7 @@ const cn: Record<string, string> = {
   'regex.overLimit': ' 超出游戏上限',
   'regex.copy': '复制',
   // —— 场景切换 ——
+  'regex.sceneAria': '正则场景',
   'regex.scene.general': '通用词缀',
   'regex.scene.vendor': '商店筛选',
   'regex.scene.waystone': '换界石',

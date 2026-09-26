@@ -17,6 +17,7 @@ import { fxAssetSrc } from '../lib/icon'
 import { getFxGemDetails, peekFxGemDetails } from '../lib/gamedataCache'
 import type { DisplayLang } from '../modifier/match'
 import { compareNumericName, gemAttrRank, parseGemTier, parseGemTierStrict } from '@shared/itemsort'
+import { PageTabs } from '../components/PageTabs'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
@@ -161,12 +162,26 @@ export function SkillsView(): JSX.Element {
   }
 
   const attrChips: AttrFilter[] = ['all', 'str', 'dex', 'int', 'spirit', 'none']
-  const kindTabs: KindFilter[] = ['active', 'support', 'lineage', 'meta']
+  const kindTabs: KindFilter[] = ['active', 'meta', 'support', 'lineage']
+  /** 分类页签图标（编年史的未切割宝石；血脉宝石没有未切割版本，用「拉其塔之流」）。 */
+  const KIND_ICONS: Record<KindFilter, string> = {
+    active: 'item-icons/uncutskillgem.webp',
+    support: 'item-icons/uncutsupportgem.webp',
+    lineage: 'item-icons/rakiata.webp',
+    meta: 'item-icons/uncutskillgembuff.webp'
+  }
 
   return (
     <div className="skills-layout">
-      {/* 工具栏第一行：搜索 + 四分类 seg 按钮 + 统计（对齐物品库两行结构） */}
-      <div className="skills-toolbar">
+      <PageTabs
+        ariaLabel={t('skills.kindAria')}
+        value={kindFilter}
+        onChange={setKindFilter}
+        tabs={kindTabs.map((c) => ({ key: c, label: t(`skills.kind.${c}`), icon: KIND_ICONS[c] }))}
+      >
+        <span className="skills-stats">
+          {t('skills.stats', { shown: filtered.length, total: kindItems.length })}
+        </span>
         <input
           className="input skills-search"
           type="search"
@@ -175,22 +190,7 @@ export function SkillsView(): JSX.Element {
           aria-label={t('skills.searchPlaceholder')}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="skills-kind-tabs" role="group" aria-label={t('skills.kindAria')}>
-          {kindTabs.map((c) => (
-            <button
-              key={c}
-              className="seg-btn"
-              aria-pressed={kindFilter === c}
-              onClick={() => setKindFilter(c)}
-            >
-              {t(`skills.kind.${c}`)}
-            </button>
-          ))}
-        </div>
-        <span className="skills-stats">
-          {t('skills.stats', { shown: filtered.length, total: kindItems.length })}
-        </span>
-      </div>
+      </PageTabs>
 
       {/* 工具栏第二行：属性 chips（全部/力/敏/智/精神/其他），取交集过滤（不影响分组维度） */}
       <div className="skills-attr-filters" role="group" aria-label={t('skills.attrAria')}>

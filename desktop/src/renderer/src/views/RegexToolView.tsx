@@ -22,11 +22,20 @@ import { PoolAffixPicker } from './regex/PoolAffixPicker'
 import { GroupEditor } from './regex/GroupEditor'
 import { useAppStore } from '../store'
 import { t } from '../i18n'
+import { PageTabs } from '../components/PageTabs'
 
 /** UI 顶部标签：五个编辑场景 + 收藏页 */
 type SceneTab = RegexScene | 'favorites'
 
 const EDIT_SCENES: RegexScene[] = ['general', 'vendor', 'waystone', 'tablet', 'relic']
+/** 场景页签图标（游戏物品图标）；收藏无对应图标。 */
+const SCENE_ICONS: Partial<Record<SceneTab, string>> = {
+  general: 'item-icons/currencyrerollrare.webp',
+  vendor: 'item-icons/coinpiletier2.webp',
+  waystone: 'item-icons/endgamemap1.webp',
+  tablet: 'item-icons/precursortabletgeneric.webp',
+  relic: 'item-icons/relicbase1x2.webp'
+}
 const RARITIES: VendorRarity[] = ['normal', 'magic', 'rare']
 
 const newId = (): string => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -662,17 +671,17 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   return (
     <div className="regex-scene-wrap">
       <div className="regex-scenebar">
-        {([...EDIT_SCENES, 'favorites'] as SceneTab[]).map((sc) => (
-          <button
-            key={sc}
-            type="button"
-            className={`regex-scene-btn${scene === sc ? ' active' : ''}`}
-            onClick={() => setScene(sc)}
-            data-scene={sc}
-          >
-            {t(`regex.scene.${sc}`, lang)}
-          </button>
-        ))}
+        <PageTabs
+          ariaLabel={t('regex.sceneAria', lang)}
+          value={scene}
+          onChange={setScene}
+          tabs={([...EDIT_SCENES, 'favorites'] as SceneTab[]).map((sc) => ({
+            key: sc,
+            label: t(`regex.scene.${sc}`, lang),
+            icon: SCENE_ICONS[sc],
+            sepBefore: sc === 'favorites'
+          }))}
+        />
       </div>
 
       {scene === 'favorites' ? (

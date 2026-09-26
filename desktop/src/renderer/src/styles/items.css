@@ -7,14 +7,6 @@
   min-height: 0;
 }
 
-/* 工具栏第一行：搜索 + 大组分段按钮 + 统计；空间不足整体换行 */
-.items-toolbar {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  margin-bottom: 8px;
-}
 .items-search {
   width: 240px;
 }
@@ -24,15 +16,6 @@
   font-size: 12px;
 }
 
-/* 大组分段按钮组：十个大组互斥切换，与搜索框之间留一道细分隔线；按钮多时组内换行 */
-.items-group-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-left: 10px;
-  border-left: 1px solid var(--border);
-}
-/* 大组分段按钮改用全局 .seg-btn（controls.css），本文件不再自造分段按钮样式 */
 
 /* 子分类 chip 行：横向 wrap，首位「全部」+ 各分类；复用全局 .chip 基座，选中走金色系 */
 .items-cls-row {
@@ -86,10 +69,6 @@
   width: 26px;
   height: 26px;
   object-fit: contain;
-  border-radius: 2px;
-  /* 统一底衬：官方原图多为深色细线条，在行底色上几乎不可辨，加浅衬提对比 */
-  background: color-mix(in srgb, var(--lift) 6%, transparent);
-  padding: 2px;
 }
 .items-name {
   flex: 1;

@@ -1,11 +1,8 @@
 /* 正则工具（游戏内搜索高亮生成器） */
 .regex-scene-wrap { min-height: 100%; display: flex; flex-direction: column; }
-/* 场景切换分类条（样式对齐做装模拟基底组分类条） */
-.regex-scenebar { display: flex; gap: 6px; padding: var(--page-pad) var(--page-pad-r) 0 var(--page-pad); }
-.regex-scenebar + .regex-layout { padding-top: var(--block-gap); }
-.regex-scene-btn { padding: 5px 14px; border: 1px solid var(--border); border-radius: 4px; background: color-mix(in srgb, var(--well) 24%, transparent); color: var(--fg-2); font: 600 12px var(--font-display); letter-spacing: 0.03em; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
-.regex-scene-btn:hover { border-color: var(--gold-line); color: var(--fg); }
-.regex-scene-btn.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold-bright); }
+/* 场景页签（PageTabs，同异界策略） */
+.regex-scenebar { padding: var(--page-pad) var(--page-pad-r) 0 var(--page-pad); }
+.regex-scenebar + .regex-layout { padding-top: 0; }
 
 .regex-layout { min-height: 100%; display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: var(--block-gap); padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); align-items: start; }
 .regex-left { display: grid; gap: var(--block-gap); }

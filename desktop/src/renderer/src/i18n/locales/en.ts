@@ -274,6 +274,7 @@ const en: Record<string, string> = {
   'regex.overLimit': ' over game limit',
   'regex.copy': 'Copy',
   // —— Scene switch ——
+  'regex.sceneAria': 'Regex scenes',
   'regex.scene.general': 'General affixes',
   'regex.scene.vendor': 'Vendor filter',
   'regex.scene.waystone': 'Waystone',

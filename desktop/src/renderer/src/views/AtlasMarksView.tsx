@@ -16,7 +16,8 @@ import { useGamePatch } from './useGamePatch'
 import { AffixMarksPanel } from './atlas/AffixMarksPanel'
 import { RumourPanel } from './atlas/RumourPanel'
 import { AffixPreview, AtlasApplyPanel, RumourOptions, RumourPreview } from './atlas/AtlasSide'
-import { ATLAS_TABS, tabIcon, type AtlasTab } from './atlas/shared'
+import { ATLAS_TABS, type AtlasTab } from './atlas/shared'
+import { PageTabs } from '../components/PageTabs'
 
 /** 截图深链：?atlasTab=breach&atlasSeg=rumour（同正则工具 rscene 先例）。 */
 const params = new URLSearchParams(window.location.search)
@@ -63,23 +64,12 @@ export function AtlasMarksView({
   const rumourPage = tab === 'expedition' && expSeg === 'rumour'
   return (
     <div className="atlas-page">
-      <div className="tabs" role="tablist" aria-label={t('atlasMarks.tabsLabel')}>
-        {ATLAS_TABS.map((x) => (
-          <span key={x.key} style={{ display: 'contents' }}>
-            {x.key === 'irradiated' && <span className="tab-sep" aria-hidden="true" />}
-            <button
-              type="button"
-              role="tab"
-              className={`tab-icon${tab === x.key ? ' active' : ''}`}
-              aria-selected={tab === x.key}
-              onClick={() => setTab(x.key)}
-            >
-              <img src={tabIcon(x.icon)} alt="" width={22} height={22} />
-              {t(`atlasMarks.tab.${x.key}`)}
-            </button>
-          </span>
-        ))}
-      </div>
+      <PageTabs
+        ariaLabel={t('atlasMarks.tabsLabel')}
+        value={tab}
+        onChange={setTab}
+        tabs={ATLAS_TABS.map((x) => ({ key: x.key, label: t(`atlasMarks.tab.${x.key}`), icon: x.icon, sepBefore: x.key === 'irradiated' }))}
+      />
       {tab === 'expedition' && (
         <div className="seg-group" role="radiogroup" aria-label={t('atlasMarks.seg.label')}>
           {(['tablet', 'rumour'] as const).map((k) => (

@@ -17,6 +17,7 @@ import type {
   UniqueTooltip,
   Line
 } from '@shared/gamefiles'
+import { PageTabs } from '../components/PageTabs'
 import type { PoeVariant } from '../components/poe-tooltip/PoeTooltipSurface'
 import type { DisplayLang } from '@shared/modifier'
 import {
@@ -266,15 +267,15 @@ export function PricesView(): JSX.Element {
 
   return (
     <div className="prices-layout">
-      <div className="prices-toolbar">
-        <div className="seg-group" role="tablist" aria-label={t('prices.kindAria')}>
-          <button role="tab" aria-selected={kind === 'currency'} className={`seg-btn${kind === 'currency' ? ' active' : ''}`} onClick={() => setKind('currency')}>
-            {t('prices.kindCurrency')}
-          </button>
-          <button role="tab" aria-selected={kind === 'unique'} className={`seg-btn${kind === 'unique' ? ' active' : ''}`} onClick={() => setKind('unique')}>
-            {t('prices.kindUnique')}
-          </button>
-        </div>
+      <PageTabs
+        ariaLabel={t('prices.kindAria')}
+        value={kind}
+        onChange={setKind}
+        tabs={[
+          { key: 'currency', label: t('prices.kindCurrency'), icon: 'item-icons/currencyaddmodtorare.webp' },
+          { key: 'unique', label: t('prices.kindUnique'), icon: 'unique-icons/mageblood.webp' }
+        ]}
+      >
         <input
           className="input"
           style={{ width: 240 }}
@@ -282,11 +283,10 @@ export function PricesView(): JSX.Element {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
-        <div className="prices-toolbar-grow" />
         <button className="btn ghost" disabled={syncing} onClick={syncNow}>
           {syncing ? t('prices.sync.syncing') : t('prices.sync.now')}
         </button>
-      </div>
+      </PageTabs>
 
       {/* 横排分类条（二级，chip 小标签）：首个「全部」合并展示本大类所有分类，选具体分类即过滤（允许换行） */}
       <div className="prices-cats" role="toolbar" aria-label={t('prices.categoryAria')}>

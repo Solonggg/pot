@@ -6,16 +6,7 @@
   padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad);
   min-height: 0;
 }
-.prices-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: var(--block-gap);
-}
-.prices-toolbar-grow {
-  flex: 1;
-}
-/* 顶部通货/暗金物品切换（一级）→ 全局 .seg-group + .seg-btn（controls.css）；
+/* 顶部通货/暗金物品切换（一级）→ 全局 PageTabs，搜索框与「立即同步」放在页签行右侧；
    搜索框 → 全局 .input（240px 宽，模板内联 style）；
    横排分类条（二级：全部/通货/碎片/符文…）→ 全局 .chip 小标签，容器 .prices-cats 仅保留 wrap 布局 */
 .prices-cats {

@@ -242,6 +242,7 @@ const tw: Record<string, string> = {
   'regex.overLimit': ' 超出遊戲上限',
   'regex.copy': '複製',
   // —— 場景切換 ——
+  'regex.sceneAria': '正則場景',
   'regex.scene.general': '通用詞綴',
   'regex.scene.vendor': '商店篩選',
   'regex.scene.waystone': '換界石',

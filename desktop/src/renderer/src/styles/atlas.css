@@ -1,12 +1,9 @@
 /* 异界策略 · 异界标记（词缀高亮 + 岛屿传言）。原型见 doc/requirements/20260926-atlas-game-marks.md 文首画布。
    间距：页签与面板、左右两栏、上下面板之间统一 6px；页面四周留白 12px（右侧扣掉 .view 预留的 9px 滚动条宽度）。 */
 .atlas-page { padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); min-height: 100%; }
-.atlas-page .tabs button.tab-icon { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }
-.atlas-page .tabs button.tab-icon img { width: 22px; height: 22px; object-fit: contain; }
-.atlas-page .tabs .tab-sep { width: 1px; height: 18px; background: var(--border); margin: 0 8px; align-self: center; }
-.atlas-page > .seg-group { margin-top: var(--block-gap); }
 
-.atlas-layout { display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: var(--block-gap); margin-top: var(--block-gap); align-items: start; }
+.atlas-page > .seg-group { margin-bottom: var(--block-gap); }
+.atlas-layout { display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: var(--block-gap); align-items: start; }
 .atlas-left, .atlas-right { display: grid; gap: var(--block-gap); align-content: start; min-width: 0; }
 .atlas-layout .regex-panel { padding: 12px; }
 .atlas-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }

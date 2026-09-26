@@ -30,6 +30,7 @@ import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
 import type { DisplayLang } from '../modifier/match'
+import { PageTabs } from '../components/PageTabs'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同技能库）。 */
 const HOVER_DELAY = 150
@@ -39,6 +40,19 @@ const UNIQUE_GROUP = 'unique'
 
 /** 十个大组顺序（分段按钮渲染序）：九物品组 + 传奇。 */
 const GROUP_ORDER: string[] = [...ITEM_GROUP_ORDER, UNIQUE_GROUP]
+/** 大组页签图标（游戏物品图标）。 */
+const GROUP_ICONS: Record<string, string> = {
+  weapon: 'item-icons/1hsword01.webp',
+  offhand: 'item-icons/buckler01.webp',
+  armour: 'item-icons/bodystr01.webp',
+  jewellery: 'item-icons/goldamulet.webp',
+  flask: 'item-icons/flasklife01.webp',
+  jewel: 'item-icons/emeraldjewel.webp',
+  currency: 'item-icons/currencyaddmodtorare.webp',
+  map: 'item-icons/endgamemap1.webp',
+  other: 'item-icons/relicbase1x2.webp',
+  [UNIQUE_GROUP]: 'unique-icons/mageblood.webp'
+}
 
 /** 传奇四分组（与 unique_detail.grp 值域一致，栽培为单值覆盖分类）；伪分类键为 `unique_<grp>`。 */
 const UNIQUE_GRPS = ['weapon', 'armour', 'other', 'cultivated'] as const
@@ -342,8 +356,19 @@ export function ItemsView(): JSX.Element {
 
   return (
     <div className="items-layout">
-      {/* 工具栏第一行：搜索 + 十个大组分段按钮 + 显示统计（空间不足时整体 flex wrap） */}
-      <div className="items-toolbar">
+      <PageTabs
+        ariaLabel={t('items.groupAria')}
+        value={searching ? null : selectedGroup}
+        onChange={selectGroup}
+        tabs={visibleGroups.map((g) => ({
+          key: g,
+          label: t(g === UNIQUE_GROUP ? 'items.group.unique' : `items.group.${g}`),
+          icon: GROUP_ICONS[g]
+        }))}
+      >
+        <span className="items-stats">
+          {t('items.stats', { shown: shownCount, total: totalCount })}
+        </span>
         <input
           className="input items-search"
           type="search"
@@ -352,22 +377,7 @@ export function ItemsView(): JSX.Element {
           aria-label={t('items.searchPlaceholder')}
           onChange={(e) => setQuery(e.target.value)}
         />
-        <div className="items-group-tabs" role="group" aria-label={t('items.groupAria')}>
-          {visibleGroups.map((g) => (
-            <button
-              key={g}
-              className="seg-btn"
-              aria-pressed={!searching && selectedGroup === g}
-              onClick={() => selectGroup(g)}
-            >
-              {t(g === UNIQUE_GROUP ? 'items.group.unique' : `items.group.${g}`)}
-            </button>
-          ))}
-        </div>
-        <span className="items-stats">
-          {t('items.stats', { shown: shownCount, total: totalCount })}
-        </span>
-      </div>
+      </PageTabs>
 
       {/* 工具栏第二行：当前大组的子分类 chip 行——首位「全部」+ 各分类（带计数，金色选中） */}
       <div className="items-cls-row" role="group" aria-label={t('items.clsAria')}>

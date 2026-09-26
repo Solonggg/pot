@@ -5,7 +5,6 @@
 import type { AtlasMarkAffix, AtlasMarksConfig, TabletKind, TriText } from '@shared/atlas-marks'
 import { displayRange, hasValue } from '@shared/atlas-marks'
 import type { DisplayLang } from '../../modifier/match'
-import { fxAssetSrc } from '../../lib/icon'
 
 export type AtlasTab =
   | 'waystone'
@@ -30,8 +29,6 @@ export const ATLAS_TABS: { key: AtlasTab; icon: string; kind: TabletKind | null 
   { key: 'overseer', icon: 'ui/atlas-mapboss.webp', kind: 'overseer' },
   { key: 'expedition', icon: 'ui/atlas-expedition.webp', kind: 'expedition' }
 ]
-
-export const tabIcon = (icon: string): string | undefined => fxAssetSrc(icon)
 
 /** 按显示语言取三语文本。 */
 export const pick = (t: TriText, lang: DisplayLang): string => t[lang] || t.en
