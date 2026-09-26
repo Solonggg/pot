@@ -15,7 +15,6 @@ const en: Record<string, string> = {
   'time.daysAgo': '{n}d ago',
 
   // —— App frame ——
-  'nav.group.trade': 'Trade',
   'nav.group.endgame': 'Endgame',
   'nav.group.database': 'Database',
   'nav.group.tools': 'Tools',

@@ -9,7 +9,6 @@ const tw: Record<string, string> = {
   'time.minutesAgo': '{n} 分鐘前',
   'time.hoursAgo': '{n} 小時前',
   'time.daysAgo': '{n} 天前',
-  'nav.group.trade': '交易',
   'nav.group.endgame': '終局',
   'nav.group.database': '資料庫',
   'nav.group.tools': '工具',
