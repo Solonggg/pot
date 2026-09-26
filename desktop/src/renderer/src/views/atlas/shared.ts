@@ -67,14 +67,17 @@ export function currentMin(a: AtlasMarkAffix, config: AtlasMarksConfig): number 
 /** 取值范围文案（2—3；单值只显示一个数）。 */
 export function rangeText(a: AtlasMarkAffix): string {
   if (a.rangeMin === null || a.rangeMax === null) return ''
-  return a.rangeMin === a.rangeMax ? String(a.rangeMin) : `${a.rangeMin}—${a.rangeMax}`
+  // 负值词缀的文案已含「降低 / 减慢」，范围与下限一样取绝对值
+  const [lo, hi] = [Math.abs(a.rangeMin), Math.abs(a.rangeMax)].sort((x, y) => x - y)
+  return lo === hi ? String(lo) : `${lo}—${hi}`
 }
 
 /** 预览里代入的示例数值：有下限取下限，否则取最大值。 */
 export function sampleText(a: AtlasMarkAffix, min: number | null, english: boolean): string {
   const text = english ? a.text.en : a.text.tw
   if (!hasValue(a)) return text
-  const hi = a.rangeMax ?? a.rangeMin ?? 1
-  const v = min !== null ? Math.min(Math.max(min, a.rangeMin ?? min), hi) : hi
-  return text.replace(/#/g, String(Math.abs(v)))
+  // 负值词缀按绝对值比较（下限同样写绝对值）
+  const [lo, hi] = [Math.abs(a.rangeMin ?? 1), Math.abs(a.rangeMax ?? a.rangeMin ?? 1)].sort((x, y) => x - y)
+  const v = min !== null ? Math.min(Math.max(Math.abs(min), lo), hi) : hi
+  return text.replace(/#/g, String(v))
 }

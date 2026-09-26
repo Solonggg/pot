@@ -13,7 +13,7 @@
   1. poe2lens 交易站挂单探针（2026-09-25）；
   2. 当前版本（0.5.5）的攻略文章；
   3. 游戏规则本身（例如数值范围、补丁削弱）。
-- **预设标准**：单条出现就值得标记，并且至少两类证据一致。只在两条组合时才值钱的，或者来源之间有冲突的，列为「候选」，不进预设。
+- **预设标准**（2026-09-27 起）：以社区「高价值石板词缀」表为准，表中每条都映射到官方词缀进预设，见下文「预设」。下面三类证据保留作复核参考。
 - 通用词缀在 8 种碑牌上共用 `tablet_stat_descriptions.csd` 里的同一个描述块，只能设一个统一的数值门槛，不能按碑牌类型区分。
 
 ## 游戏数据：词缀池
@@ -55,33 +55,93 @@
 
 Reddit 与官方论坛无法直接抓取，未作为证据。poe.ninja 不按碑牌词缀定价。
 
-## 预设（建议）
+## 预设（2026-09-27 改用社区表）
 
-| 碑牌 | 词缀（简中 / 游戏 Id） | 范围 | 预设条件 | 依据 |
-|---|---|---|---|---|
-| 通用 | 地图拥有 # 个额外的随机词缀 / TowerMapAdditionalModifier | 1—2 | 任意数值 | L：8 种碑牌取 2 时全部 >2d，深渊、辐照、探险取 1 时也有 2.7—3.4d；A2、K 一致 |
-| 裂隙 | 增加 #% 地图内找到的巢裔之血数量 / TowerBreachHivebloodQuantity | 30—60 | ≥45 | L：≥45 时 >1.3d，≥54 时 >1.7d；T1、I1、K 一致 |
-| 裂隙 | 增加 #% 地图内找到的胎赠数量 / TowerBreachWombgiftQuantity | 30—60 | ≥58 | L：≥58 时 >1.1d；I1、K 一致 |
-| 仪式 | 地图内的驱灵祭坛可以额外重置恩典 # 次 / TowerRitualAdditionalReroll | 1—3 | 任意数值 | L：取 1 时 >5d，取 3 时 >7d；A1（0.5.5）一致 |
-| 仪式 | 地图内驱灵恩典为预兆的几率提高 #% / TowerRitualOmenChance | 35—70 | ≥60 | L：≥55 时 >1.0d，≥63 时 >1.1d；A1 建议 60—70 |
-| 神庙 | 有 #% 的几率从瓦尔灯塔获得一个额外的水晶 / TowerIncursionTokenChance | 5—10 | 任意数值 | L：≥5 时 >3.5d，≥9 时 >5.7d；Mo 一致（版本不明） |
-| 霸主 | 地图包含 # 个额外的阿兹莫里之灵 / TowerMapBossAdditionalSpirit | 1—2 | 任意数值 | L：取 1 时 >5.9d（2743 条挂单）；K、X1 一致；T2 提到 0.5.5 削弱灵体连锁，但 09-25 价格仍高 |
+来源：腾讯文档「高价值石板词缀」页（B站 LMemory氿忆，国际服与国服均统计于 2026-09-19），原始数据见 `evidence/tablet-affixes-20260926/community-sheet-20260919.tsv`。表里每一条都进预设，数值门槛取表里的「N+」。上一版按三类证据筛出的 7 条建议预设已被本表覆盖。
 
-深渊、迷雾、探险、辐照没有专属词缀能达到预设标准，页内只有通用预设。
+映射规则：
+- 表里的写法是玩家简称，逐条对应到词缀池里的官方词缀（`atlas_mark_affix`，按 stat 标记）。
+- 组合条目拆成各自的词缀分别标记，例如「额外 1 阿兹莫里之灵 + 保险箱」同时标记「地图包含 # 个额外的阿兹莫里之灵」和「地图包含一个额外的保险箱」；「额外 1 / 2 个词缀」「额外重置 1 / 2 / 3 次」这类只差数值的条目合成一条，不设下限。
+- 通用词缀在各碑牌表里门槛一致（引路石 36、怪物效能 13、怪物稀有度 18、稀有怪物数量 32、怪物群规模 6、物品稀有度 11），统一设一个门槛。
+- 霸主的「额外 N 个阿兹莫里之灵」「额外 1 个保险箱」与通用词缀文案相同，霸主专属和通用的两条都标记。
+- 负值词缀（重置 / 延时恩典贡品降低、迷雾消散速度减慢）的门槛写绝对值，表示「至少降低这么多」。
+- 仪式「几率不消耗贡品」是万分比，表里的 5% 写作 500。
 
-## 候选（证据不足，不进预设）
+| 碑牌 | 表中写法 → 官方词缀（stat） | 门槛 |
+|---|---|---|
+| 通用 | 传奇怪物额外 1 个词缀 → `map_unique_monster_num_additional_modifiers` | 任意 |
+| 通用 | 引路石 36+ → `map_map_item_drop_chance_+%` | 36 |
+| 通用 | 怪物效能 13+ → `map_monster_potency_+%` | 13 |
+| 通用 | 怪物稀有度 18+ → `map_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%` | 18 |
+| 通用 | 稀有怪物数量 32+ → `map_number_of_rare_packs_+%` | 32 |
+| 通用 | 地图额外 1 / 2 个词缀 → `map_number_of_additional_mods` | 任意 |
+| 通用 | 地图怪物群规模 6+ → `map_pack_size_+%` | 6 |
+| 通用 | 地图内获取稀有度提高 11+ → `map_item_drop_rarity_+%` | 11 |
+| 通用 | 额外 1 个盗贼 → `map_spawn_extra_exiles` | 任意 |
+| 通用 | 额外 1 阿兹莫里之灵 + 保险箱 → `map_spawn_extra_torment_spirits` + `map_num_extra_strongboxes` | 任意 |
+| 裂隙 | 裂隙生成 1 / 2 个额外稀有怪物 → `map_unstable_breach_enrage_x_additional_rare_monsters` | 任意 |
+| 裂隙 | 虫巢之血 54+ → `map_breach_hiveblood_quantity_+%` | 54 |
+| 裂隙 | 裂隙稀有怪物效能 18+ → `map_breach_rare_monster_potency_+%` | 18 |
+| 裂隙 | 孕育赠礼掉落 54+ → `map_breach_wombgift_quantity_+%` | 54 |
+| 裂隙 | 孕育赠礼升级 27+ → `map_breach_wombgift_additional_item_level_chance_%` | 27 |
+| 裂隙 | 包含元帅 45+ → `map_chance_for_breaches_to_contain_boss_+%` | 45 |
+| 裂隙 | 裂隙中怪物群规模 14+ → `map_breach_monster_quantity_+%` | 14 |
+| 深渊 | 深渊生成怪物数量 27+ → `map_abyss_monster_spawn_amount_+%` | 27 |
+| 深渊 | 深渊额外生成 2 / 3 个稀有怪物 → `map_abyss_num_additional_rare_monsters` | 任意 |
+| 深渊 | 闭坑，效能提高 11+ → `map_abyss_monster_potency_+%_per_chasm_closed` | 11 |
+| 深渊 | 绝望深渊几率 18+ → `map_abyss_depths_chance_+%` | 18 |
+| 深渊 | 地图包含 1 个额外深渊 → `map_num_extra_abysses` | 任意 |
+| 深渊 | 巨坑双倍奖励 → `map_abyss_no_reward_chance_+%` | 任意 |
+| 深渊 | 额外包含 4 个深渊 36+ → `map_chance_for_4_additional_abysses_%` | 36 |
+| 深渊 | 带有深渊词缀 27+ → `map_abyss_monster_abyssal_modifier_chance_+%` | 27 |
+| 深渊 | 深渊掉落渎灵通货 27+ → `map_abyss_ticket_chance_+%` | 27 |
+| 深渊 | 深渊额外 1 个盗贼 → 通用 `map_spawn_extra_exiles` | 任意 |
+| 仪式 | 贡品提高 27+ → `map_ritual_tribute_+%` | 27 |
+| 仪式 | 重置恩典 27+ → `map_ritual_rewards_reroll_cost_+%_final`（负值） | 27 |
+| 仪式 | 延时恩典 27+ → `map_ritual_defer_reward_tribute_cost_+%`（负值） | 27 |
+| 仪式 | 恩典重现 36+ → `map_ritual_deferred_rewards_are_offered_again_+%_sooner` | 36 |
+| 仪式 | 额外重置 1 / 2 / 3 次 → `map_ritual_additional_reward_rerolls` | 任意 |
+| 仪式 | 几率不消耗 5%+ → `map_ritual_offered_rewards_from_rerolls_have_permyriad_chance_to_cost_no_tribute`（万分比） | 500 |
+| 仪式 | 再生几率为魔法 63+ → `map_ritual_magic_monsters_+%` | 63 |
+| 仪式 | 再生为稀有 36+ → `map_ritual_rare_monsters_+%` | 36 |
+| 仪式 | 恩典为预兆 63+ → `map_ritual_omen_chance_+%` | 63 |
+| 迷雾 | 碎片堆叠数量提高 27+ → `map_delirium_splinter_stack_size_+%` | 27 |
+| 迷雾 | 消散前额外持续 11+ → `map_affliction_secondary_wave_delay_seconds_+` | 11 |
+| 迷雾 | 消散速度 27+ → `map_affliction_secondary_wave_acceleration_+%`（负值） | 27 |
+| 迷雾 | 玩家亢奋 27+ → `map_affliction_encounter_monster_depth_+%` | 27 |
+| 迷雾 | 迷雾怪物怪物群提高 27+ → `map_affliction_pack_size_+%` | 27 |
+| 迷雾 | 生成的破溃之镜 27+ → `map_delirium_doodads_+%_final` | 27 |
+| 迷雾 | 暂停 4 秒+ → `map_killing_rare_monsters_pauses_delirium_mirror_timer_for_x_seconds` | 4 |
+| 迷雾 | 传奇首领几率 27+ → `map_affliction_encounter_boss_chance_+%` | 27 |
+| 迷雾 | 破溃之镜碎片提高 23+ → `map_delirium_special_event_all_chance_+%` | 23 |
+| 神庙 | 灯塔附近怪物群 27+ → `map_incursion_vaal_beacon_pack_size_+%` | 27 |
+| 神庙 | 灯塔附近额外 1 个怪物群 → `map_incursion_vaal_beacon_extra_packs_+` | 任意 |
+| 神庙 | 灯塔附近 54+ 几率出现额外怪物群 → `map_incursion_vaal_beacon_extra_packs_chance_%` | 54 |
+| 神庙 | 灯塔 45+ 几率额外召唤怪物 → `map_incursion_vaal_beacon_secondary_encounter_chance_+%` | 45 |
+| 神庙 | 额外水晶 9%+ → `map_incursion_token_chance_+%` | 9 |
+| 神庙 | 23% 概率增加额外灯塔传奇怪物 → `map_incursion_vaal_beacon_boss_added_to_area_chance_%` | 23 |
+| 神庙 | 灯塔宝箱 54%+ → `map_incursion_vaal_beacon_chest_rare_chance_+%` | 54 |
+| 神庙 | 额外传奇怪 23%+ 传奇额外词 → 上一条 + 通用传奇怪物额外词缀 | — |
+| 霸主 | 地图首领引路石 27+ → `map_map_boss_bonus_map_drop_chance_+%` | 27 |
+| 霸主 | 首领稀有度 54+ → `map_boss_item_rarity_+%` | 54 |
+| 霸主 | 地图首领物品数量 18+ → `map_boss_dropped_item_quantity_+%` | 18 |
+| 霸主 | 地图额外 1 / 2 / 3 个阿兹莫里之灵 → `maps_with_powerful_bosses_additional_spirit_+` + 通用灵体 | 任意 |
+| 霸主 | 额外 1 个保险箱 → `maps_with_powerful_bosses_additional_strongbox_+` + 通用保险箱 | 任意 |
+| 霸主 | 首领 27+ 地图 36 引路石等组合 → 拆成各自的词缀 | — |
+| 探险 | 爆炸范围 9% → `map_expedition_explosion_area_of_effect_+%` | 9 |
+| 探险 | 符文怪物掉落日志 23% → `expedition_monsters_logbook_chance_+%` | 23 |
+| 探险 | 符文怪物标记数量 23% → `map_expedition_elite_marker_count_+%` | 23 |
+| 探险 | 维金掉落数量 23% → `map_verisium_stack_size_+%` | 23 |
+| 探险 | 额外 1 / 2 个维金哨兵 → `map_expedition_num_sentinels_+` | 任意 |
+| 探险 | 额外 1 / 2 个冰封首领 → `map_expedition_num_frozen_bosses_+` | 任意 |
+| 探险 | 先祖密藏怪物稀有度 23% → `map_expedition_number_of_magic_and_rare_packs_+%_and_rare_monster_modifiers_chance_%` | 23 |
+| 探险 | 额外 1—2 个瓦尔遗物 → `map_expedition_num_vaal_relics_+` | 任意 |
+| 探险 | 残片添加额外词缀 32+ → `map_expedition_remnants_pass_2_runic_modifiers_chance_%` | 32 |
+| 探险 | 溢出几率复制符文怪物 36+ → `map_expedition_twinned_elites_surpassing_chance_%` | 36 |
+| 探险 | 溢出几率额外残片 36+ → `map_expedition_remnants_surpassing_chance_%` | 36 |
+| 探险 | 双溢出、溢出残片 + 额外 2 词等组合 → 拆成各自的词缀 | — |
 
-| 碑牌 | 词缀 | 建议条件 | 为什么不预设 |
-|---|---|---|---|
-| 深渊 | 地图有 #% 的几率额外包含四个深渊 / TowerAbyss4AdditionalChance | ≥40 | K 与搜索摘要认为值钱，A3 认为只值 30—50ex；L 只在组合里出现 |
-| 深渊 | 深渊通往绝望深渊的几率 / TowerAbyssDepthsChance | ≥18 | 只有 L 的组合证据 |
-| 深渊 | 深渊额外生成 # 个稀有怪物 / TowerAbyssRareMonsterIncrease | =3 | L 组合 + K，无单条价格 |
-| 迷雾 | 梦魇拟像裂片堆叠数量 / TowerDeliriumMonsterSplinterIncrease | ≥27 | A4 称最佳，L 单条达不到 1d，来源冲突 |
-| 探险 | 额外维金残片的满溢几率 / TowerExpeditionChanceForVerisiumRemnant | ≥38 | L 中出现在 22 个组合里，但无单条价格；最高组合 >24d 疑似异常挂单 |
-| 仪式 | 献祭怪物提供的贡品 / TowerRitualTributeIncrease | ≥30 | 只在组合里 >3d |
-| 霸主 | 地图首领掉落的物品数量 / TowerMapBossQuantity | ≥20 | 只在组合里 >3d |
-| 裂隙 | 不稳定裂隙额外稀有怪物 / TowerBreachAdditionalRares | =2 | 0.5.5 从 1—3 削为 1—2，旧攻略的「最佳词缀」结论已过时 |
-| 通用 | 传奇怪物额外具有 # 个词缀 / TowerMapAdditionalUniqueMonsterModifier | 任意 | L 只在神庙上刚好 ≥1.0d（389 条），且通用词缀无法只对神庙生效 |
+辐照只有通用词缀。
 
 ## 已知异常与限制
 

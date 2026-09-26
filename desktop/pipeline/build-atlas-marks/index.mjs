@@ -129,9 +129,14 @@ function template(block, statId, lang, lo, hi) {
     return a <= hi && b >= lo
   })
   if (hit.length) rules = hit
-  // 固定取值（如 -100）优先取专为该值写的规则（「總是含有獎勵」），其次规范行
+  // 固定取值（如 -100）优先取专为该值写的规则（「總是含有獎勵」）；否则同游戏一样取第一条命中最大取值的规则
+  // （怪物群规模块末尾有兜底的「減少」# 规则且不带 negate，取最后一条会误中）；再退回规范行
   const exact = lo === hi ? rules.find((r) => parseRange(r.head[idx]).every((v) => v === lo)) : undefined
-  const rule = exact ?? rules.find((r) => /\bcanonical_line\b/.test(r.tail)) ?? rules[rules.length - 1]
+  const atMax = rules.find((r) => {
+    const [a, b] = parseRange(r.head[idx])
+    return a <= hi && hi <= b
+  })
+  const rule = exact ?? atMax ?? rules.find((r) => /\bcanonical_line\b/.test(r.tail)) ?? rules[rules.length - 1]
   return rule.text
     .replace(/\{\d+(?::[^}]*)?\}/g, '#')
     .replace(/\[([^\]|]*)\|([^\]]*)\]/g, '$2')
@@ -191,6 +196,8 @@ for (let r = 0; r < mods.n; r++) {
     if (!block) continue
     const lo = Math.min(mods.i32(r, 126 + k * 8), mods.i32(r, 130 + k * 8))
     const hi = Math.max(mods.i32(r, 126 + k * 8), mods.i32(r, 130 + k * 8))
+    // 取值恒为 0 的 stat 游戏里不显示（如额外神龛词缀附带的怪物群规模 0），不计入范围与文案
+    if (lo === 0 && hi === 0) continue
     const en = template(block, statId, null, lo, hi)
     if (!en) continue
     const tw = template(block, statId, 'Traditional Chinese', lo, hi) ?? en

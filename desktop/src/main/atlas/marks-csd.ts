@@ -234,10 +234,14 @@ export function markBlock(
       changed = true
       continue
     }
-    const lo = Math.max(range[0], min)
-    if (lo <= range[1]) {
+    // 负值词缀（降低 / 减慢）的下限是绝对值：「至少降低 min」即取值 ≤ -min
+    const [lo, hi] =
+      valueRange && valueRange[1] < 0
+        ? [range[0], Math.min(range[1], -Math.abs(min))]
+        : [Math.max(range[0], min), range[1]]
+    if (lo <= hi) {
       const conditions = [...rule.conditions]
-      conditions[statIndex] = rangeToken(lo, range[1])
+      conditions[statIndex] = rangeToken(lo, hi)
       out.push(
         formatRule({
           ...rule,

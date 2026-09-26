@@ -87,6 +87,14 @@ describe('markBlock', () => {
     expect(out[8]).toBe(`\t\t#|-1 "${OPEN}減少{0}%地圖內找到的物品數量【高價】}}" negate 1`)
   })
 
+  it('取值为负的词缀：下限按绝对值，插入 #|-27 着色副本（至少减少 27%）', () => {
+    const out = markBlock(QUANTITY, 'map_item_drop_quantity_+%', 27, TW, [-30, -20])!
+    expect(out[6]).toBe('\t3')
+    expect(out[7]).toBe(QUANTITY[7])
+    expect(out[8]).toBe(`\t\t#|-27 "${OPEN}減少{0}%地圖內找到的物品數量【高價】}}" negate 1`)
+    expect(out[9]).toBe(QUANTITY[8])
+  })
+
   it('给了取值范围时只改覆盖该范围的规则（数值 1 的无数字文案不在 2—3 范围内）', () => {
     const out = markBlock(PITS_GLOBAL, 'map_abyss_overrun_extra_pits', null, TW, [2, 3])!
     expect(out[7]).toBe(PITS_GLOBAL[7])
