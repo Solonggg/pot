@@ -465,7 +465,6 @@ const tw: Record<string, string> = {
   'atlasMarks.rumour.colorFrom': '變色檔位',
   'atlasMarks.rumour.from': '{g} 及以上',
   'atlasMarks.preview.title': '遊戲內效果',
-  'atlasMarks.preview.clientLang': '客戶端語言：{lang}',
   'atlasMarks.preview.uses': '剩餘 {n} 次使用',
   'atlasMarks.preview.dialogTitle': '未知海域',
   'atlasMarks.preview.dialogHead': '島嶼傳言',

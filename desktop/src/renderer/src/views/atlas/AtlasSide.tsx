@@ -10,8 +10,6 @@ import { t as tr, useT } from '../../i18n'
 import type { UseGamePatch } from '../useGamePatch'
 import { clientIsEnglish, currentMin, isEnabled, isListed, sampleText, tabPool, type AtlasTab } from './shared'
 
-const CLIENT_LANG_LABEL: Record<string, string> = { 'traditional chinese': '繁體中文', english: 'English' }
-
 /** 游戏内效果：示意 tooltip（换界石 / 碑牌）。 */
 export function AffixPreview({
   tab,
@@ -54,9 +52,6 @@ export function AffixPreview({
           {plain[1] && <div className="gs-mod">{sampleText(plain[1], null, en)}</div>}
         </div>
       </div>
-      <div className="shot-cap">
-        {t('atlasMarks.preview.clientLang', { lang: CLIENT_LANG_LABEL[clientLang] ?? clientLang })}
-      </div>
     </section>
   )
 }
@@ -97,9 +92,6 @@ export function RumourPreview({
             )
           })}
         </div>
-      </div>
-      <div className="shot-cap">
-        {t('atlasMarks.preview.clientLang', { lang: CLIENT_LANG_LABEL[clientLang] ?? clientLang })}
       </div>
     </section>
   )

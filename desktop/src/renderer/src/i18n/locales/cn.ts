@@ -505,7 +505,6 @@ const cn: Record<string, string> = {
   'atlasMarks.rumour.colorFrom': '变色档位',
   'atlasMarks.rumour.from': '{g} 及以上',
   'atlasMarks.preview.title': '游戏内效果',
-  'atlasMarks.preview.clientLang': '客户端语言：{lang}',
   'atlasMarks.preview.uses': '剩餘 {n} 次使用',
   'atlasMarks.preview.dialogTitle': '未知海域',
   'atlasMarks.preview.dialogHead': '島嶼傳言',

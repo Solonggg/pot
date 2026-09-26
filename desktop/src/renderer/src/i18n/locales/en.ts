@@ -503,7 +503,6 @@ const en: Record<string, string> = {
   'atlasMarks.rumour.colorFrom': 'Colour from',
   'atlasMarks.rumour.from': '{g} and above',
   'atlasMarks.preview.title': 'In-game preview',
-  'atlasMarks.preview.clientLang': 'Client language: {lang}',
   'atlasMarks.preview.uses': '{n} uses remaining',
   'atlasMarks.preview.dialogTitle': 'Uncharted Waters',
   'atlasMarks.preview.dialogHead': 'Island Rumours',

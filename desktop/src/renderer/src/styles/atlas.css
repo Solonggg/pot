@@ -69,7 +69,6 @@
 .game-dialog .gd-opt { text-align: center; padding: 5px 4px; color: #2a2014; font-size: 13px; border-bottom: 1px solid rgba(90, 68, 36, 0.25); }
 .game-dialog .gd-opt.head { background: #9fb3b0; color: #1e2a28; border-radius: 2px; }
 .game-dialog .gd-opt.hi { color: rgb(164, 86, 11); font-weight: 700; }
-.shot-cap { margin-top: 8px; color: var(--faint); font-size: 11px; }
 
 .atlas-right .gp-status-head { margin-bottom: 10px; }
 .atlas-right .gp-toggles { display: grid; gap: 12px; }
