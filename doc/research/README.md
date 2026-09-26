@@ -19,6 +19,7 @@
 | 换界石与碑牌词缀在 csd 中的规则与数值匹配 | [词缀描述规则](game/affix-marks-csd.md) |
 | 8 种碑牌的词缀池与高价值预设 | [碑牌预设调研](game/tablet-presets.md) |
 | 通货交换页签内嵌物品图标 | [页签图标](game/currency-exchange-tab-icons.md) |
+| 手柄模式下交易市集改用键鼠布局（不可行） | [市集输入模式](game/trade-market-input-mode.md) |
 
 ## 原始证据
 
