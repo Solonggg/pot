@@ -87,7 +87,7 @@ describe('countPendingChanges', () => {
 describe('传言注释', () => {
   it('annotateRumourText：地图名 + 评级，达到档位高亮', () => {
     expect(annotateRumourText('荒涼又糟糕……', '白化淺灘', 'D', DEFAULT_ATLAS_MARKS)).toEqual({
-      text: '荒涼又糟糕…… · 白化淺灘 D',
+      text: '荒涼又糟糕…… 白化淺灘 D',
       highlight: false
     })
     expect(annotateRumourText('殞落群星……', '殞空荒原', 'S+', DEFAULT_ATLAS_MARKS).highlight).toBe(true)

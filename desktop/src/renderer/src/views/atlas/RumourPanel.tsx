@@ -99,7 +99,7 @@ export function RumourPanel({
                 <td className="map-name">{map}</td>
                 <td className="kind">
                   {pick(r.rumour, lang)}
-                  {config.rumour.showMap && ` · ${map}`}{' '}
+                  {config.rumour.showMap && ` ${map}`}{' '}
                   {config.rumour.showGrade && <span className={`grade ${gradeCls(g)}`}>{g}</span>}
                 </td>
               </tr>

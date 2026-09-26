@@ -187,7 +187,7 @@ export function gradeReaches(grade: RumourGrade, from: RumourColorFrom | null): 
 }
 
 /**
- * 传言注释文本（界面预览与游戏补丁共用）：原文 · 地图名 评级；highlight = 达到变色档位。
+ * 传言注释文本（界面预览与游戏补丁共用）：原文 地图名 评级（不加分隔点）；highlight = 达到变色档位。
  */
 export function annotateRumourText(
   text: string,
@@ -199,7 +199,7 @@ export function annotateRumourText(
   if (config.rumour.showMap && mapName) parts.push(mapName)
   if (config.rumour.showGrade) parts.push(grade)
   return {
-    text: parts.length ? `${text} · ${parts.join(' ')}` : text,
+    text: parts.length ? `${text} ${parts.join(' ')}` : text,
     highlight: gradeReaches(grade, config.rumour.colorFrom)
   }
 }
