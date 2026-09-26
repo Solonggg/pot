@@ -1,6 +1,7 @@
 /**
- * 词缀标记表：列出预设与玩家添加的词缀；「高价值」开关、数值下限、删除自定义、添加词缀、恢复预设。
- * 碑牌页先列本玩法专属词缀，再列通用词缀（通用词缀在任一页开关都会同步到全部碑牌）。
+ * 词缀列表：展示该页全部可标记词缀。高价值（已标记）一块在前，带数值条件；其余词缀一块在后；两块都按前缀 / 后缀分组。
+ * 碑牌页先列本玩法专属词缀，通用词缀在后并带「通用」标签（通用词缀在任一页开关都会同步到全部碑牌）。
+ * 点「高价值」在两块之间移动；搜索框同时过滤两块。
  * author: wangjie
  */
 import { useMemo, useState } from 'react'
@@ -8,7 +9,7 @@ import type { AtlasMarkAffix, AtlasMarksConfig } from '@shared/atlas-marks'
 import { hasValue } from '@shared/atlas-marks'
 import type { DisplayLang } from '../../modifier/match'
 import { useT } from '../../i18n'
-import { ATLAS_TABS, currentMin, isEnabled, isListed, pick, rangeText, tabPool, type AtlasTab } from './shared'
+import { affixText, currentMin, isEnabled, tabPool, type AtlasTab } from './shared'
 
 export function AffixMarksPanel({
   tab,
@@ -25,29 +26,31 @@ export function AffixMarksPanel({
 }): JSX.Element {
   const t = useT()
   const [query, setQuery] = useState('')
-  const [focus, setFocus] = useState(false)
-  const pool = useMemo(() => tabPool(affixes, tab), [affixes, tab])
-  const kind = ATLAS_TABS.find((x) => x.key === tab)?.kind ?? null
-  const listed = pool.filter((a) => isListed(a, config))
-  const own = tab === 'waystone' ? listed : listed.filter((a) => !a.kinds.includes('common'))
-  const common = tab === 'waystone' ? [] : listed.filter((a) => a.kinds.includes('common'))
-
-  const suggestions = useMemo(() => {
+  const isTablet = tab !== 'waystone'
+  const pool = useMemo(() => {
+    const list = tabPool(affixes, tab)
+    // 碑牌页：本玩法专属在前，通用在后
+    return isTablet ? [...list].sort((a, b) => +a.kinds.includes('common') - +b.kinds.includes('common') || a.sort - b.sort) : list
+  }, [affixes, tab, isTablet])
+  const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return []
-    return pool
-      .filter((a) => !isListed(a, config))
-      .filter((a) => [a.text.cn, a.text.tw, a.text.en, a.statId].some((s) => s.toLowerCase().includes(q)))
-      .slice(0, 8)
-  }, [pool, query, config])
+    if (!q) return pool
+    return pool.filter((a) => [a.text.cn, a.text.tw, a.text.en, a.statId].some((s) => s.toLowerCase().includes(q)))
+  }, [pool, query])
+  const high = shown.filter((a) => isEnabled(a, config))
+  const rest = shown.filter((a) => !isEnabled(a, config))
 
+  /** 「高价值」开关：预设按关闭名单切换；非预设标记时加入自定义，取消时移除。 */
   const toggle = (a: AtlasMarkAffix): void => {
     if (a.preset) {
       const off = config.presetOff.includes(a.key)
       onChange({ ...config, presetOff: off ? config.presetOff.filter((k) => k !== a.key) : [...config.presetOff, a.key] })
+    } else if (isEnabled(a, config)) {
+      const custom = { ...config.custom }
+      delete custom[a.key]
+      onChange({ ...config, custom })
     } else {
-      const c = config.custom[a.key]
-      onChange({ ...config, custom: { ...config.custom, [a.key]: { ...c, off: !c.off } } })
+      onChange({ ...config, custom: { ...config.custom, [a.key]: { min: null } } })
     }
   }
   const setMin = (a: AtlasMarkAffix, raw: string): void => {
@@ -55,15 +58,6 @@ export function AffixMarksPanel({
     if (n !== null && !Number.isFinite(n)) return
     if (a.preset) onChange({ ...config, presetMin: { ...config.presetMin, [a.key]: n } })
     else onChange({ ...config, custom: { ...config.custom, [a.key]: { ...config.custom[a.key], min: n } } })
-  }
-  const remove = (a: AtlasMarkAffix): void => {
-    const custom = { ...config.custom }
-    delete custom[a.key]
-    onChange({ ...config, custom })
-  }
-  const add = (a: AtlasMarkAffix): void => {
-    onChange({ ...config, custom: { ...config.custom, [a.key]: { min: null } } })
-    setQuery('')
   }
   /** 恢复本页预设：重新启用本页预设、下限回到预设值。 */
   const restore = (): void => {
@@ -73,14 +67,24 @@ export function AffixMarksPanel({
     onChange({ ...config, presetOff: config.presetOff.filter((k) => !keys.has(k)), presetMin })
   }
 
-  const title = t(`atlasMarks.title.${tab}`)
-  const row = (a: AtlasMarkAffix): JSX.Element => {
-    const on = isEnabled(a, config)
+  const name = (a: AtlasMarkAffix): JSX.Element => (
+    <td className="affix">
+      {affixText(a, lang)}
+      {isTablet && a.kinds.includes('common') && <span className="atlas-tag muted">{t('atlasMarks.commonTag')}</span>}
+    </td>
+  )
+  const chip = (a: AtlasMarkAffix, on: boolean): JSX.Element => (
+    <td className="num">
+      <button type="button" className="chip" aria-pressed={on} onClick={() => toggle(a)}>
+        {t('atlasMarks.high')}
+      </button>
+    </td>
+  )
+  const highRow = (a: AtlasMarkAffix): JSX.Element => {
     const min = currentMin(a, config)
-    const unit = a.text.en.includes('#%') ? '%' : ''
     return (
-      <tr key={a.key} className={on ? 'is-marked' : undefined}>
-        <td className="affix">{pick(a.text, lang)}</td>
+      <tr key={a.key} className="is-marked">
+        {name(a)}
         <td className="num">{a.preset && <span className="atlas-tag preset">{t('atlasMarks.preset')}</span>}</td>
         <td className="num">
           {hasValue(a) ? (
@@ -88,118 +92,92 @@ export function AffixMarksPanel({
               ≥
               <input
                 className="input"
-                inputMode="numeric"
+                inputMode="decimal"
                 value={min ?? ''}
                 placeholder={t('atlasMarks.any')}
                 aria-label={t('atlasMarks.min')}
                 onChange={(e) => setMin(a, e.target.value)}
               />
-              {unit}
-              {rangeText(a) && <span className="range-hint">{t('atlasMarks.range', { range: rangeText(a) })}</span>}
+              {a.text.en.includes('#%') ? '%' : ''}
             </label>
           ) : (
             <span className="dash">{t('atlasMarks.noValue')}</span>
           )}
         </td>
-        <td className="num">
-          <button type="button" className="chip" aria-pressed={on} onClick={() => toggle(a)}>
-            {t('atlasMarks.high')}
-          </button>
-        </td>
-        <td className="num">
-          {!a.preset && (
-            <button
-              type="button"
-              className="icon-btn row-del"
-              aria-label={t('atlasMarks.remove')}
-              title={t('atlasMarks.remove')}
-              onClick={() => remove(a)}
-            >
-              ×
-            </button>
-          )}
-        </td>
+        {chip(a, true)}
       </tr>
     )
   }
+  const restRow = (a: AtlasMarkAffix): JSX.Element => (
+    <tr key={a.key}>
+      {name(a)}
+      {chip(a, false)}
+    </tr>
+  )
+  const groups = (list: AtlasMarkAffix[], render: (a: AtlasMarkAffix) => JSX.Element, cols: number): JSX.Element[] =>
+    (['prefix', 'suffix'] as const).flatMap((gen) => {
+      const g = list.filter((a) => a.gen === gen)
+      if (!g.length) return []
+      return [
+        <tr key={gen} className="group-row">
+          <td colSpan={cols}>{t(`atlasMarks.group.${gen}`, { n: g.length })}</td>
+        </tr>,
+        ...g.map(render)
+      ]
+    })
 
-  const enabled = listed.filter((a) => isEnabled(a, config)).length
   return (
-    <section className="regex-panel">
-      <div className="atlas-panel-head">
-        <h4>{title}</h4>
-        <div className="atlas-add">
-          <input
-            className="input"
-            value={query}
-            placeholder={t('atlasMarks.addPlaceholder', { name: title })}
-            aria-label={t('atlasMarks.addPlaceholder', { name: title })}
-            onFocus={() => setFocus(true)}
-            onBlur={() => window.setTimeout(() => setFocus(false), 150)}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && suggestions[0]) add(suggestions[0])
-            }}
-          />
-          <button type="button" className="btn small" disabled={!suggestions[0]} onClick={() => suggestions[0] && add(suggestions[0])}>
-            {t('atlasMarks.add')}
-          </button>
-          <button type="button" className="btn ghost small" onClick={restore}>
-            {t('atlasMarks.restorePresets')}
-          </button>
-          {focus && query.trim() !== '' && (
-            <div className="suggestions">
-              {suggestions.length === 0 ? (
-                <div className="mark-empty">{t('atlasMarks.noMatch')}</div>
-              ) : (
-                suggestions.map((a) => (
-                  <button
-                    key={a.key}
-                    type="button"
-                    className="suggestion"
-                    onMouseDown={(e) => {
-                      e.preventDefault()
-                      add(a)
-                    }}
-                  >
-                    <span className="suggestion-main">{pick(a.text, lang)}</span>
-                  </button>
-                ))
-              )}
-            </div>
-          )}
+    <>
+      <section className="regex-panel">
+        <div className="atlas-panel-head">
+          <h4>{t('atlasMarks.highTitle', { name: t(`atlasMarks.title.${tab}`), n: high.length })}</h4>
+          <div className="atlas-add">
+            <input
+              className="input"
+              value={query}
+              placeholder={t('atlasMarks.search')}
+              aria-label={t('atlasMarks.search')}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <button type="button" className="btn ghost small" onClick={restore}>
+              {t('atlasMarks.restorePresets')}
+            </button>
+          </div>
         </div>
-      </div>
-      <table className="mark-table">
-        <thead>
-          <tr>
-            <th>{t('atlasMarks.th.affix')}</th>
-            <th>{t('atlasMarks.th.source')}</th>
-            <th>{t('atlasMarks.th.cond')}</th>
-            <th>{t('atlasMarks.th.mark')}</th>
-            <th>
-              <span className="sr-only">{t('atlasMarks.th.actions')}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {tab !== 'waystone' && own.length > 0 && (
-            <tr className="group-row">
-              <td colSpan={5}>{t('atlasMarks.group.own', { kind: t(`atlasMarks.tab.${kind ?? tab}`) })}</td>
-            </tr>
-          )}
-          {own.map(row)}
-          {common.length > 0 && (
-            <tr className="group-row">
-              <td colSpan={5}>{t('atlasMarks.group.common')}</td>
-            </tr>
-          )}
-          {common.map(row)}
-        </tbody>
-      </table>
-      <div className="atlas-count">
-        {t('atlasMarks.count', { n: listed.length, p: listed.filter((a) => a.preset).length, e: enabled })}
-      </div>
-    </section>
+        {high.length > 0 ? (
+          <table className="mark-table">
+            <thead>
+              <tr>
+                <th>{t('atlasMarks.th.affix')}</th>
+                <th>{t('atlasMarks.th.source')}</th>
+                <th>{t('atlasMarks.th.cond')}</th>
+                <th>{t('atlasMarks.th.mark')}</th>
+              </tr>
+            </thead>
+            <tbody>{groups(high, highRow, 4)}</tbody>
+          </table>
+        ) : (
+          <div className="mark-empty">{t('atlasMarks.noMatch')}</div>
+        )}
+      </section>
+      <section className="regex-panel">
+        <div className="atlas-panel-head">
+          <h4>{t('atlasMarks.restTitle', { n: rest.length })}</h4>
+        </div>
+        {rest.length > 0 ? (
+          <table className="mark-table">
+            <thead>
+              <tr>
+                <th>{t('atlasMarks.th.affix')}</th>
+                <th>{t('atlasMarks.th.mark')}</th>
+              </tr>
+            </thead>
+            <tbody>{groups(rest, restRow, 2)}</tbody>
+          </table>
+        ) : (
+          <div className="mark-empty">{t('atlasMarks.noMatch')}</div>
+        )}
+      </section>
+    </>
   )
 }

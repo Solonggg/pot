@@ -3,7 +3,7 @@
  * author: wangjie
  */
 import type { AtlasMarkAffix, AtlasMarksConfig, TabletKind, TriText } from '@shared/atlas-marks'
-import { hasValue } from '@shared/atlas-marks'
+import { displayRange, hasValue } from '@shared/atlas-marks'
 import type { DisplayLang } from '../../modifier/match'
 import { fxAssetSrc } from '../../lib/icon'
 
@@ -64,20 +64,24 @@ export function currentMin(a: AtlasMarkAffix, config: AtlasMarksConfig): number 
   return config.custom[a.key]?.min ?? null
 }
 
-/** 取值范围文案（2—3；单值只显示一个数）。 */
-export function rangeText(a: AtlasMarkAffix): string {
-  if (a.rangeMin === null || a.rangeMax === null) return ''
-  // 负值词缀的文案已含「降低 / 减慢」，范围与下限一样取绝对值
-  const [lo, hi] = [Math.abs(a.rangeMin), Math.abs(a.rangeMax)].sort((x, y) => x - y)
-  return lo === hi ? String(lo) : `${lo}—${hi}`
+const fmt = (n: number): string => String(Math.round(n * 100) / 100)
+
+/**
+ * 带数值的词缀文案（同编年史）：# 换成显示范围，如「怪物伤害提高 (5—24)%」「玩家的抗性上限 (-10—-3)%」；单值直接写数字。
+ * 「降低 / 减慢」类的负值按游戏显示为正数，不带 negate 的负值（如抗性上限）保留负号。
+ */
+export function affixText(a: AtlasMarkAffix, lang: DisplayLang): string {
+  const text = pick(a.text, lang)
+  const r = displayRange(a)
+  if (!hasValue(a) || !r) return text
+  return text.replace('#', r[0] === r[1] ? fmt(r[0]) : `(${fmt(r[0])}—${fmt(r[1])})`)
 }
 
-/** 预览里代入的示例数值：有下限取下限，否则取最大值。 */
+/** 预览里代入的示例数值（显示值）：有下限取下限，否则取最大值。 */
 export function sampleText(a: AtlasMarkAffix, min: number | null, english: boolean): string {
   const text = english ? a.text.en : a.text.tw
-  if (!hasValue(a)) return text
-  // 负值词缀按绝对值比较（下限同样写绝对值）
-  const [lo, hi] = [Math.abs(a.rangeMin ?? 1), Math.abs(a.rangeMax ?? a.rangeMin ?? 1)].sort((x, y) => x - y)
-  const v = min !== null ? Math.min(Math.max(Math.abs(min), lo), hi) : hi
-  return text.replace(/#/g, String(v))
+  const r = displayRange(a)
+  if (!hasValue(a) || !r) return text
+  const v = min !== null ? Math.min(Math.max(min, r[0]), r[1]) : r[1]
+  return text.replace(/#/g, fmt(v))
 }

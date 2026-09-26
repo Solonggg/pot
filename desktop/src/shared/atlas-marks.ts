@@ -42,16 +42,26 @@ export interface AtlasMarkAffix {
   gen: 'prefix' | 'suffix'
   /** 游戏词缀 Id（各阶）。 */
   modIds: string[]
-  /** 标记 stat 的取值范围（各阶合并）；未知时为 null。模板不含 # 的开关类词缀也有范围，只是界面不提供数值条件。 */
+  /** 标记 stat 的原始取值范围（各阶合并）；未知时为 null。模板不含 # 的开关类词缀也有范围，只是界面不提供数值条件。 */
   rangeMin: number | null
   rangeMax: number | null
   /** 词缀模板（数值写作 #），取自描述文件的规范规则行。 */
   text: TriText
   /** 是否为 Pot 预设。 */
   preset: boolean
-  /** 预设的默认数值下限（null = 任意数值）。 */
+  /** 预设的默认数值下限（显示值；null = 任意数值）。 */
   presetMin: number | null
   sort: number
+  /** 原始值 ÷ 显示值（negate 为 -1、除以 100 为 100、毫秒转秒为 1000），同游戏内与编年史的显示。 */
+  valueScale: number
+}
+
+/** 游戏内显示的取值范围（小在前）；数值下限同样用显示值。 */
+export function displayRange(a: AtlasMarkAffix): [number, number] | null {
+  if (a.rangeMin === null || a.rangeMax === null) return null
+  const x = a.rangeMin / a.valueScale
+  const y = a.rangeMax / a.valueScale
+  return x <= y ? [x, y] : [y, x]
 }
 
 /** 传言评级（社区评级，玩家可改）。 */
@@ -134,7 +144,7 @@ export interface ResolvedMark {
   key: string
   target: MarkTarget
   statId: string
-  /** 数值下限；null = 任意数值。 */
+  /** 数值下限（原始值，已由显示值换算）；null = 任意数值。 */
   min: number | null
   /** 词缀的取值范围（各阶合并）；null = 未知。标记时只改覆盖该范围的规则。 */
   range: [number, number] | null
@@ -142,6 +152,9 @@ export interface ResolvedMark {
 
 const rangeOf = (a: AtlasMarkAffix): [number, number] | null =>
   a.rangeMin === null || a.rangeMax === null ? null : [a.rangeMin, a.rangeMax]
+
+/** 显示值下限 → 原始值（负值词缀在描述文件里按「至少降低」处理）。 */
+const rawMin = (a: AtlasMarkAffix, min: number | null): number | null => (min === null ? null : min * a.valueScale)
 
 /** 生效的词缀标记清单：未关闭的预设 + 未关闭的自定义（池里已不存在的自定义词缀跳过）。 */
 export function resolveMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfig): ResolvedMark[] {
@@ -151,11 +164,11 @@ export function resolveMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfig
     if (a.preset) {
       if (off.has(a.key)) continue
       const min = a.key in config.presetMin ? config.presetMin[a.key] : a.presetMin
-      out.push({ key: a.key, target: a.target, statId: a.statId, min, range: rangeOf(a) })
+      out.push({ key: a.key, target: a.target, statId: a.statId, min: rawMin(a, min), range: rangeOf(a) })
     } else {
       const c = config.custom[a.key]
       if (!c || c.off) continue
-      out.push({ key: a.key, target: a.target, statId: a.statId, min: c.min, range: rangeOf(a) })
+      out.push({ key: a.key, target: a.target, statId: a.statId, min: rawMin(a, c.min), range: rangeOf(a) })
     }
   }
   return out

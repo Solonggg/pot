@@ -137,12 +137,19 @@ function template(block, statId, lang, lo, hi) {
     return a <= hi && hi <= b
   })
   const rule = exact ?? atMax ?? rules.find((r) => /\bcanonical_line\b/.test(r.tail)) ?? rules[rules.length - 1]
-  return rule.text
+  const text = rule.text
     .replace(/\{\d+(?::[^}]*)?\}/g, '#')
     .replace(/\[([^\]|]*)\|([^\]]*)\]/g, '$2')
     .replace(/\[([^\]]*)\]/g, '$1')
     .replace(/<[^>]*>\{([^}]*)\}/g, '$1')
     .replace(/\\n/g, ' ')
+  return { text, tail: rule.tail }
+}
+
+/** 描述规则的数值处理器 → 原始值 ÷ 显示值（同编年史的显示：negate 取反、除以 100、毫秒转秒）。 */
+function valueScale(tail) {
+  const div = /\bdivide_by_one_hundred\b/.test(tail) ? 100 : /\bmilliseconds_to_seconds\b/.test(tail) ? 1000 : 1
+  return /\bnegate\b/.test(tail) ? -div : div
 }
 
 // ---------- 词缀池 ----------
@@ -198,10 +205,11 @@ for (let r = 0; r < mods.n; r++) {
     const hi = Math.max(mods.i32(r, 126 + k * 8), mods.i32(r, 130 + k * 8))
     // 取值恒为 0 的 stat 游戏里不显示（如额外神龛词缀附带的怪物群规模 0），不计入范围与文案
     if (lo === 0 && hi === 0) continue
-    const en = template(block, statId, null, lo, hi)
-    if (!en) continue
-    const tw = template(block, statId, 'Traditional Chinese', lo, hi) ?? en
-    const cn = template(block, statId, 'Simplified Chinese', lo, hi) ?? tw2s(tw)
+    const enRule = template(block, statId, null, lo, hi)
+    if (!enRule) continue
+    const en = enRule.text
+    const tw = template(block, statId, 'Traditional Chinese', lo, hi)?.text ?? en
+    const cn = template(block, statId, 'Simplified Chinese', lo, hi)?.text ?? tw2s(tw)
     const key = `${target}:${statId}`
     const row = pool.get(key) ?? {
       target,
@@ -211,6 +219,7 @@ for (let r = 0; r < mods.n; r++) {
       modIds: new Set(),
       min: Infinity,
       max: -Infinity,
+      scale: valueScale(enRule.tail),
       en,
       tw,
       cn
@@ -281,8 +290,8 @@ try {
   db.exec('DROP TABLE IF EXISTS atlas_payload')
   db.exec(ATLAS_MARKS_DDL)
   const insA = db.prepare(`INSERT INTO atlas_mark_affix
-    (target, stat_id, kinds, gen, mod_ids, range_min, range_max, text_en, text_tw, text_cn, preset, preset_min, sort)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+    (target, stat_id, kinds, gen, mod_ids, range_min, range_max, value_scale, text_en, text_tw, text_cn, preset, preset_min, sort)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
   affixRows.forEach((row, i) => {
     const key = `${row.target}:${row.statId}`
     // 取值范围总是写入（标记按范围选规则）；界面按模板是否含 # 决定是否提供数值条件
@@ -296,6 +305,7 @@ try {
       [...row.modIds].join(','),
       known ? row.min : null,
       known ? row.max : null,
+      row.scale,
       row.en,
       row.tw,
       row.cn,

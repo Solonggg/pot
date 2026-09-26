@@ -9,7 +9,7 @@
 
 /**
  * 数值下限：null = 任意数值都标记。键为 `${target}:${statId}`。
- * 负值词缀（降低 / 减慢）的下限写绝对值，表示「至少降低这么多」；万分比词缀按原始值写（5% 写 500）。
+ * 下限按游戏内显示的数值写（同编年史）：「降低 / 减慢」类写显示出来的正数，表示「至少降低这么多」；「5% 几率」写 5。
  */
 export const AFFIX_PRESETS = {
   // 换界石
@@ -54,7 +54,7 @@ export const AFFIX_PRESETS = {
   'tablet:map_ritual_defer_reward_tribute_cost_+%': 27,
   'tablet:map_ritual_deferred_rewards_are_offered_again_+%_sooner': 36,
   'tablet:map_ritual_additional_reward_rerolls': null,
-  'tablet:map_ritual_offered_rewards_from_rerolls_have_permyriad_chance_to_cost_no_tribute': 500,
+  'tablet:map_ritual_offered_rewards_from_rerolls_have_permyriad_chance_to_cost_no_tribute': 5,
   'tablet:map_ritual_magic_monsters_+%': 63,
   'tablet:map_ritual_rare_monsters_+%': 36,
   'tablet:map_ritual_omen_chance_+%': 63,

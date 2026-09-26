@@ -64,8 +64,7 @@ Reddit 与官方论坛无法直接抓取，未作为证据。poe.ninja 不按碑
 - 组合条目拆成各自的词缀分别标记，例如「额外 1 阿兹莫里之灵 + 保险箱」同时标记「地图包含 # 个额外的阿兹莫里之灵」和「地图包含一个额外的保险箱」；「额外 1 / 2 个词缀」「额外重置 1 / 2 / 3 次」这类只差数值的条目合成一条，不设下限。
 - 通用词缀在各碑牌表里门槛一致（引路石 36、怪物效能 13、怪物稀有度 18、稀有怪物数量 32、怪物群规模 6、物品稀有度 11），统一设一个门槛。
 - 霸主的「额外 N 个阿兹莫里之灵」「额外 1 个保险箱」与通用词缀文案相同，霸主专属和通用的两条都标记。
-- 负值词缀（重置 / 延时恩典贡品降低、迷雾消散速度减慢）的门槛写绝对值，表示「至少降低这么多」。
-- 仪式「几率不消耗贡品」是万分比，表里的 5% 写作 500。
+- 门槛一律按游戏内显示的数值写（与编年史一致）：「降低 / 减慢」类写显示出来的正数，表示「至少降低这么多」；「几率不消耗贡品」写 5（游戏文件原始值是 500，描述规则除以 100 显示）。换算由词缀表的 `value_scale` 完成。
 
 | 碑牌 | 表中写法 → 官方词缀（stat） | 门槛 |
 |---|---|---|
@@ -101,7 +100,7 @@ Reddit 与官方论坛无法直接抓取，未作为证据。poe.ninja 不按碑
 | 仪式 | 延时恩典 27+ → `map_ritual_defer_reward_tribute_cost_+%`（负值） | 27 |
 | 仪式 | 恩典重现 36+ → `map_ritual_deferred_rewards_are_offered_again_+%_sooner` | 36 |
 | 仪式 | 额外重置 1 / 2 / 3 次 → `map_ritual_additional_reward_rerolls` | 任意 |
-| 仪式 | 几率不消耗 5%+ → `map_ritual_offered_rewards_from_rerolls_have_permyriad_chance_to_cost_no_tribute`（万分比） | 500 |
+| 仪式 | 几率不消耗 5%+ → `map_ritual_offered_rewards_from_rerolls_have_permyriad_chance_to_cost_no_tribute` | 5 |
 | 仪式 | 再生几率为魔法 63+ → `map_ritual_magic_monsters_+%` | 63 |
 | 仪式 | 再生为稀有 36+ → `map_ritual_rare_monsters_+%` | 36 |
 | 仪式 | 恩典为预兆 63+ → `map_ritual_omen_chance_+%` | 63 |

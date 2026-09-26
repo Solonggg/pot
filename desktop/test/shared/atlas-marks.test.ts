@@ -28,6 +28,7 @@ const affix = (over: Partial<AtlasMarkAffix>): AtlasMarkAffix => ({
   preset: false,
   presetMin: null,
   sort: 0,
+  valueScale: 1,
   ...over
 })
 
@@ -38,6 +39,16 @@ const DATA: AtlasMarksData = { affixes: [PITS, MODS, FREE], rumours: [] }
 const cfg = (over: Partial<AtlasMarksConfig> = {}): AtlasMarksConfig => ({ ...normalizeAtlasMarks(null), ...over })
 
 describe('resolveMarks', () => {
+  it('下限按显示值填写，写入游戏前换算成原始值（取反 / 除以 100）', () => {
+    const neg = affix({ key: 'tablet:neg', statId: 'neg', preset: true, presetMin: 27, rangeMin: -30, rangeMax: -20, valueScale: -1 })
+    const pct = affix({ key: 'tablet:pct', statId: 'pct', preset: true, presetMin: 5, rangeMin: 300, rangeMax: 600, valueScale: 100 })
+    const marks = resolveMarks([neg, pct], cfg())
+    expect(marks.map((m) => [m.min, m.range])).toEqual([
+      [-27, [-30, -20]],
+      [500, [300, 600]]
+    ])
+  })
+
   it('默认：全部预设生效，下限取预设值；未添加的自定义词缀不生效', () => {
     expect(resolveMarks(DATA.affixes, cfg())).toEqual([
       { key: 'waystone:pits', target: 'waystone', statId: 'pits', min: 3, range: [2, 3] },

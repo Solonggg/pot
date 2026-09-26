@@ -13,7 +13,6 @@
 .atlas-panel-head h4 { margin: 0; }
 .atlas-add { position: relative; display: flex; gap: 6px; flex: none; }
 .atlas-add .input { width: 260px; }
-.atlas-add .suggestions { left: 0; right: auto; width: 420px; top: calc(100% + 3px); }
 
 /* 标记表（表头与行沿用 .modifier-table 的写法） */
 .mark-table { width: 100%; border-collapse: collapse; border-bottom: 1px solid var(--border); }
@@ -27,15 +26,15 @@
 .mark-table .num { width: 1%; white-space: nowrap; }
 .mark-table .cond { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
 .mark-table .cond .input { width: 56px; min-height: 26px; padding: 3px 7px; text-align: right; font-family: var(--font-mono); }
-.mark-table .range-hint { margin-left: 2px; color: var(--faint); font-size: 11px; }
 .mark-table .dash { color: var(--faint); font-size: 12px; }
-.mark-table .row-del { width: 24px; height: 24px; min-height: 0; font-size: 14px; }
 .mark-table .ui-select { width: 70px; }
 .mark-table .ui-select-trigger { min-height: 26px; padding: 2px 8px; font-family: var(--font-mono); }
 .mark-table .kind { color: var(--fg-2); font-size: 12px; white-space: nowrap; }
 .mark-empty { padding: 18px 10px; text-align: center; color: var(--faint); font-size: 12px; }
 .atlas-tag { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 2px; padding: 0 6px;
   font-size: 11px; line-height: 18px; color: var(--fg-2); white-space: nowrap; }
+.mark-table .affix .atlas-tag { margin-left: 6px; }
+.atlas-tag.muted { color: var(--faint); }
 .atlas-tag.preset { color: var(--gold); border-color: var(--gold-dim); }
 :root[data-theme='light'] .atlas-tag.preset { color: var(--gold-bright); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 8%, transparent); }
 :root[data-theme='light'] .mark-table th { color: var(--fg-2); background: #efece6; }
