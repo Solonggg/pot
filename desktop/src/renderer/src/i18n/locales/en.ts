@@ -491,7 +491,6 @@ const en: Record<string, string> = {
   'atlasMarks.rumour.th.text': 'Rumour',
   'atlasMarks.rumour.th.map': 'Map',
   'atlasMarks.rumour.th.result': 'Annotation',
-  'atlasMarks.rumour.alias': 'CN server: {alias}',
   'atlasMarks.rumour.all': 'All',
   'atlasMarks.rumour.search': 'Search rumours or maps…',
   'atlasMarks.rumour.count': '{n} total',

@@ -453,7 +453,6 @@ const tw: Record<string, string> = {
   'atlasMarks.rumour.th.text': '傳言',
   'atlasMarks.rumour.th.map': '地圖',
   'atlasMarks.rumour.th.result': '註釋效果',
-  'atlasMarks.rumour.alias': '國服：{alias}',
   'atlasMarks.rumour.all': '全部',
   'atlasMarks.rumour.search': '搜尋傳言或地圖（中/繁/英）…',
   'atlasMarks.rumour.count': '共 {n} 條',

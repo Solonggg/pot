@@ -493,7 +493,6 @@ const cn: Record<string, string> = {
   'atlasMarks.rumour.th.text': '传言',
   'atlasMarks.rumour.th.map': '地图',
   'atlasMarks.rumour.th.result': '注释效果',
-  'atlasMarks.rumour.alias': '国服：{alias}',
   'atlasMarks.rumour.all': '全部',
   'atlasMarks.rumour.search': '搜索传言或地图（中/繁/英）…',
   'atlasMarks.rumour.count': '共 {n} 条',

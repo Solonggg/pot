@@ -32,7 +32,6 @@
 .mark-table .row-del { width: 24px; height: 24px; min-height: 0; font-size: 14px; }
 .mark-table .ui-select { width: 70px; }
 .mark-table .ui-select-trigger { min-height: 26px; padding: 2px 8px; font-family: var(--font-mono); }
-.mark-table .map-name small { display: block; color: var(--faint); font-size: 11px; }
 .mark-table .kind { color: var(--fg-2); font-size: 12px; white-space: nowrap; }
 .mark-empty { padding: 18px 10px; text-align: center; color: var(--faint); font-size: 12px; }
 .atlas-tag { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 2px; padding: 0 6px;

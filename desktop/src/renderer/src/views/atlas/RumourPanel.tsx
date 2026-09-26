@@ -1,5 +1,5 @@
 /**
- * 岛屿传言表：评级（可改）、传言、地图、注释效果；按评级档与关键字过滤，「恢复预设」还原评级。
+ * 岛屿传言表：评级（可改）、传言、地图、注释效果；按评级档与关键字过滤（简中、繁中、英文与国服译名都能搜），「恢复预设」还原评级。
  * author: wangjie
  */
 import { useState } from 'react'
@@ -96,12 +96,7 @@ export function RumourPanel({
                   />
                 </td>
                 <td>{pick(r.rumour, lang)}</td>
-                <td className="map-name">
-                  {map}
-                  {lang === 'cn' && r.alias && r.alias !== map && (
-                    <small>{t('atlasMarks.rumour.alias', { alias: r.alias })}</small>
-                  )}
-                </td>
+                <td className="map-name">{map}</td>
                 <td className="kind">
                   {pick(r.rumour, lang)}
                   {config.rumour.showMap && ` · ${map}`}{' '}
