@@ -23,7 +23,7 @@ const SHARED_DATA = resolve(__dirname, '../../../shared/data')
 let cache: GameData | null = null
 let rendererInited = false
 
-/** 全量 GameData（首次同步加载后 memoize；atlas 同库 atlas_payload 表由 loadGameData 读取） */
+/** 全量 GameData（首次同步加载后 memoize） */
 export async function getGameData(): Promise<GameData> {
   if (cache) return cache
   const wasmBinary = readFileSync(resolve(RES, 'sql-wasm.wasm'))

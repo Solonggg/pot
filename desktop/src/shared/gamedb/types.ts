@@ -6,7 +6,7 @@
  * author: wangjie
  */
 import type { ModStatRow } from '../modifier'
-import type { AtlasStrategyData } from '../atlas'
+import type { AtlasMarksData } from '../atlas-marks'
 
 /** 词库区块类型（与旧 modifier.json 各段等价） */
 export interface ModFilterOption {
@@ -144,7 +144,7 @@ export interface CraftData {
 export interface GameData {
   modifier: ModifierData
   craft: CraftData
-  /** 内置异界八机制策略数据（game.db atlas_payload 表，随 GameData 一并加载） */
-  atlas: AtlasStrategyData
+  /** 异界标记：可标记词缀池 + 岛屿传言（game.db atlas_mark_affix / expedition_rumour） */
+  atlasMarks: AtlasMarksData
   meta: Record<string, string>
 }

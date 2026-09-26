@@ -1,6 +1,6 @@
 /**
  * 游戏内容详情五表读取器单测：sql.js 打开真实 shared/data/game.db，
- * 断言 item_skill_effect / item_gem_detail / item_currency_detail / item_unique_detail / atlas_payload
+ * 断言 item_skill_effect / item_gem_detail / item_currency_detail / item_unique_detail / 异界标记两表
  * 行数阈值 + 一条抽样（tt_en 可解析出 lines 数组、Detonate Dead 四目录经 item_ref 反查）。
  * 物品中心重设计后详情表并入 item 脊柱（item_id 关联），gem_id 经 item_ref(source='poe2db-gem') 还原。
  * author: wangjie
@@ -37,7 +37,7 @@ describe('game.db 游戏内容详情五表', () => {
     expect(Number(one('SELECT COUNT(*) FROM item_gem_detail'))).toBeGreaterThanOrEqual(100)
     expect(Number(one('SELECT COUNT(*) FROM item_currency_detail'))).toBeGreaterThanOrEqual(594)
     expect(Number(one('SELECT COUNT(*) FROM item_unique_detail'))).toBeGreaterThanOrEqual(400)
-    expect(Number(one('SELECT COUNT(*) FROM atlas_payload'))).toBe(1)
+    expect(Number(one('SELECT COUNT(*) FROM expedition_rumour'))).toBe(20)
   })
 
   it('item_skill_effect：Detonate Dead 关联 4 个目录（经 item_ref 反查 gem_id）', () => {
@@ -64,10 +64,11 @@ describe('game.db 游戏内容详情五表', () => {
     expect(obj.lines.length).toBeGreaterThan(0)
   })
 
-  it('atlas_payload：单行 key=data，json 可解析出 mechanics', () => {
-    const j = one("SELECT json FROM atlas_payload WHERE key = 'data'")
-    const obj = JSON.parse(String(j))
-    expect(Array.isArray(obj.mechanics)).toBe(true)
-    expect(obj.mechanics.length).toBe(8)
+  it('atlas_mark_affix：换界石与碑牌都有词缀，预设带下限', () => {
+    expect(Number(one("SELECT COUNT(*) FROM atlas_mark_affix WHERE target = 'waystone'"))).toBeGreaterThan(0)
+    expect(Number(one("SELECT COUNT(*) FROM atlas_mark_affix WHERE target = 'tablet'"))).toBeGreaterThan(0)
+    expect(
+      Number(one("SELECT preset_min FROM atlas_mark_affix WHERE target = 'waystone' AND stat_id = 'map_abyss_overrun_extra_pits'"))
+    ).toBe(3)
   })
 })

@@ -1,35 +1,11 @@
 /**
- * 探针 P1（标记语法侦测）/ P2（通货改名 roundtrip）纯逻辑单测。
+ * 探针 P2（通货改名 roundtrip）纯逻辑单测。
  * 真实游戏提取类验证以独立脚本执行（不进 CI），本测试用合成 buffer。
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
-import { scanMarkup, RGB_MARKUP_RE } from '../../../src/main/l10n/probe-markup'
 import { probeCurrencyRename } from '../../../src/main/l10n/probe-currency'
 import { buildDat } from './fixtures/build-dat'
-
-describe('P1 scanMarkup', () => {
-  it('识别 <rgb(R,G,B)>{..} 样本（P1 实测语法）', () => {
-    const texts = [
-      '普通文本',
-      '<rgb(219,217,206)>{火焰符文}',
-      '<font:\'fontin\'>{<italic>{<rgb(110,87,66)>{怪物獲得：}}}'
-    ]
-    const r = scanMarkup(texts)
-    expect(r.rgbSupported).toBe(true)
-    expect(r.samples.length).toBeGreaterThanOrEqual(2)
-    expect(r.scanned).toBe(3)
-  })
-
-  it('无标记 → rgbSupported=false（触发降级）', () => {
-    expect(scanMarkup(['纯文本', '另一段']).rgbSupported).toBe(false)
-  })
-
-  it('RGB_MARKUP_RE 匹配真实样本', () => {
-    expect(RGB_MARKUP_RE.test('<rgb(135,134,253)>{額外火焰傷害}')).toBe(true)
-    expect(RGB_MARKUP_RE.test('<italic>{x}')).toBe(false)
-  })
-})
 
 describe('P2 probeCurrencyRename', () => {
   it('英文名定位行 → 繁中改名生效，其它行不变', () => {

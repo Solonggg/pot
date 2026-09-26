@@ -16,7 +16,16 @@ export { loadSettings } from './service'
 export function registerSettingsIpc(onSaved?: (s: AppSettings) => void): void {
   ipcMain.handle(IPC.settingsGet, () => loadSettings())
   ipcMain.handle(IPC.settingsSave, (_e, s: AppSettings) => {
-    saveSettings(s)
+    // 「上次实际应用」记录由补丁编排在 main 侧维护；renderer 持有的设置副本可能是旧值，保存时一律保留 main 侧现值。
+    const cur = loadSettings()
+    const owned = {
+      appliedL10n: cur.appliedL10n,
+      appliedFx: cur.appliedFx,
+      appliedFxSkills: cur.appliedFxSkills,
+      appliedFxSkillDims: cur.appliedFxSkillDims,
+      appliedAtlasMarks: cur.appliedAtlasMarks
+    }
+    saveSettings({ ...s, ...owned })
     const next = loadSettings()
     onSaved?.(next)
     return next

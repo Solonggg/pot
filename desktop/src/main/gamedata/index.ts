@@ -30,10 +30,9 @@ async function loadOnce(): Promise<GameData> {
   try {
     const db = await openGameDb()
     try {
-      // atlas 策略数据同库存于 atlas_payload 表，loadGameData 内部经 loadAtlas 一并读取
       const data = loadGameData(db)
       console.log(
-        `[gamedata] 加载完成：stats=${data.modifier.stats.length} items=${data.modifier.items.length} craftClasses=${data.craft.classes.length} atlas=${data.atlas.mechanics.length}机制`
+        `[gamedata] 加载完成：stats=${data.modifier.stats.length} items=${data.modifier.items.length} craftClasses=${data.craft.classes.length} atlasMarks=${data.atlasMarks.affixes.length}词缀/${data.atlasMarks.rumours.length}传言`
       )
       return data
     } finally {

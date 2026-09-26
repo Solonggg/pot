@@ -1,10 +1,10 @@
 /**
- * game.db 单库 Schema（PRAGMA user_version=4；现行逻辑结构 v5、23 表 · 见 doc/architecture/database/design.md）
+ * game.db 单库 Schema（PRAGMA user_version=4；现行逻辑结构 v6、24 表 · 见 doc/architecture/database/design.md）
  * 表定义源自 v4 一次性重建迁移的 NEW_SCHEMA（迁移脚本已随迁移完成删除，过程见
  * doc/archive/designs/20260714-game-db-redesign.md），现以本文件为真相源。
  *
- * 23 表 = 物品脊柱(9) + 词缀与做装(7) + 交易与查找(5) + 单行(2)。
- * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 23 表），
+ * 24 表 = 物品脊柱(9) + 词缀与做装(7) + 交易与查找(5) + 异界标记(2) + 单行(1)。
+ * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 24 表），
  * build-craft/build-items/build-fx-skills 复用同库 UPSERT 各自脊柱片与域表。
  *
  * 跨 writer 物品脊柱收敛：item.id 由 pipeline/lib/item-id.mjs 的 itemId(kind,name) 确定性 hash 派生，
@@ -20,7 +20,7 @@
  * author: wangjie
  */
 
-// 库头：PRAGMA。meta/atlas_payload 单行表在 SINGLE_DDL。
+// 库头：PRAGMA。meta 单行表在 SINGLE_DDL。
 const HEAD_DDL = `
 PRAGMA user_version = 4;
 `
@@ -198,15 +198,37 @@ CREATE TABLE league (
 ) WITHOUT ROWID;
 `
 
-/** atlas_payload 单行表 DDL（build-atlas-strategies 重建时复用，禁止内联复制）。 */
-export const ATLAS_PAYLOAD_DDL = `
-CREATE TABLE atlas_payload (
-  key TEXT PRIMARY KEY CHECK(key='data'), json TEXT NOT NULL
+/**
+ * 异界标记域（build-atlas-marks 从解包的游戏文件生成，重建时复用，禁止内联复制）。
+ * atlas_mark_affix：可标记词缀池，按 对象（waystone/tablet）+ 标记用 stat 聚合各阶；preset/preset_min 为 Pot 预设。
+ * expedition_rumour：探险日志岛屿传言 ↔ 地图（以区域 Id 为键），grade/alias_cn 为社区评级与国服译名。
+ */
+export const ATLAS_MARKS_DDL = `
+CREATE TABLE atlas_mark_affix (
+  target TEXT NOT NULL CHECK(target IN ('waystone','tablet')),
+  stat_id TEXT NOT NULL,
+  kinds TEXT NOT NULL,
+  gen TEXT NOT NULL CHECK(gen IN ('prefix','suffix')),
+  mod_ids TEXT NOT NULL,
+  range_min INTEGER, range_max INTEGER,
+  text_en TEXT NOT NULL, text_tw TEXT NOT NULL, text_cn TEXT NOT NULL,
+  preset INTEGER NOT NULL DEFAULT 0, preset_min INTEGER,
+  sort INTEGER NOT NULL,
+  PRIMARY KEY (target, stat_id)
+) WITHOUT ROWID;
+CREATE TABLE expedition_rumour (
+  area_id TEXT PRIMARY KEY,
+  rumour_en TEXT NOT NULL, rumour_tw TEXT NOT NULL, rumour_cn TEXT NOT NULL,
+  map_en TEXT NOT NULL, map_tw TEXT NOT NULL, map_cn TEXT NOT NULL,
+  alias_cn TEXT NOT NULL, grade TEXT NOT NULL, sort INTEGER NOT NULL
 ) WITHOUT ROWID;
 `
 
-/** 单行域（atlas_payload / meta）。 */
-const SINGLE_DDL = ATLAS_PAYLOAD_DDL + `
+/** 异界标记域表名（build-atlas-marks 先 DROP 再重建）。 */
+export const ATLAS_MARKS_TABLES = ['atlas_mark_affix', 'expedition_rumour']
+
+/** 单行域（meta）。 */
+const SINGLE_DDL = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 `
 
@@ -217,7 +239,7 @@ CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 export const MODIFIER_DDL = STAT_DDL + TRADE_DDL
 
 /** 单库 Schema v4 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 单行）。build-modifier 首建库执行。 */
-export const SCHEMA_SQL = HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + SINGLE_DDL
+export const SCHEMA_SQL = HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + SINGLE_DDL
 
 /**
  * 词库域表名（datasync modifier 同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。

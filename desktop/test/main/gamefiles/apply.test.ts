@@ -33,7 +33,8 @@ function status(over: Partial<GamePatchStatus> = {}): GamePatchStatus {
 
 /** 全关的「上次已应用」记录（getAppliedOptions 默认返回，等同「首次应用」）。 */
 const APPLIED_NONE: EffectiveOptions = {
-  l10n: { simplified: false, tierGold: false, priceInject: false },
+  l10n: { priceInject: false },
+  atlas: null,
   fx: [],
   skillDirs: [],
   skillDims: {}
@@ -77,6 +78,12 @@ function makeDeps(over: Partial<ApplyDeps> = {}): {
       calls.push('qol')
       return { replacements: [] } as PatchPlan
     }),
+    // 异界标记：config 非空即视为有改动；plan 改 tablet 描述文件。
+    anyAtlas: vi.fn(async (config) => config !== null),
+    buildAtlasPlan: vi.fn(async () => {
+      calls.push('atlas')
+      return { plan: { replacements: [rep('data/statdescriptions/tablet_stat_descriptions.csd')] }, warnings: [] }
+    }),
     writePlan: vi.fn(async (plan: PatchPlan) => {
       calls.push('write')
       return plan.replacements.length
@@ -101,10 +108,10 @@ function makeDeps(over: Partial<ApplyDeps> = {}): {
   return { deps, calls, progress, captured }
 }
 
-/** 仅汉化域请求（简中化开）。 */
+/** 仅补丁工具域请求（物价注入开）。 */
 const REQ_L10N: ApplyRequest = {
   domain: 'l10n',
-  l10n: { simplified: true, tierGold: false, priceInject: false }
+  l10n: { priceInject: true }
 }
 
 /** 仅特效大类域请求（粒子大类；不带 skillDirs）。 */
@@ -134,7 +141,8 @@ describe('applyPatches 编排', () => {
     // fx 域应用，applied 汉化开启 → 组合后两侧都有 plan。
     const { deps, calls } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: true, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: true },
         fx: [],
         skillDirs: [],
         skillDims: {}
@@ -158,7 +166,8 @@ describe('applyPatches 编排', () => {
   it('healSelfPatch 在基线判定 / plan 构建 / 还原之前调用（应用前自愈优先）', async () => {
     const { deps, calls } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: true, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: true },
         fx: [],
         skillDirs: [],
         skillDims: {}
@@ -213,7 +222,8 @@ describe('applyPatches 编排', () => {
     const { deps } = makeDeps({
       getBaselineIndexFile: vi.fn(async () => bak),
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: true, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: true },
         fx: [],
         skillDirs: [],
         skillDims: {}
@@ -221,7 +231,7 @@ describe('applyPatches 编排', () => {
     })
     await applyPatches(REQ_FX, deps)
     expect(deps.buildL10nPlan).toHaveBeenCalledWith(
-      { simplified: true, tierGold: false, priceInject: false },
+      { priceInject: true },
       bak
     )
     expect(deps.buildFxPlan).toHaveBeenCalledWith(['particles'], [], {}, bak)
@@ -230,7 +240,8 @@ describe('applyPatches 编排', () => {
   it('进度事件序列覆盖四阶段', async () => {
     const { deps, progress } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: true, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: true },
         fx: [],
         skillDirs: [],
         skillDims: {}
@@ -251,7 +262,8 @@ describe('applyPatches 编排', () => {
     // fx 域请求只带特效，但 applied 记录里汉化简中化开启 → 应仍生成 l10n plan。
     const { deps } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: true, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: true },
         fx: [],
         skillDirs: [],
         skillDims: {}
@@ -260,7 +272,7 @@ describe('applyPatches 编排', () => {
     await applyPatches(REQ_FX, deps)
     expect(deps.buildL10nPlan).toHaveBeenCalledOnce()
     expect(deps.buildL10nPlan).toHaveBeenCalledWith(
-      { simplified: true, tierGold: false, priceInject: false },
+      { priceInject: true },
       null // 默认 mock 无备份基线 → 不传 --index
     )
     expect(deps.buildFxPlan).toHaveBeenCalledOnce()
@@ -270,7 +282,8 @@ describe('applyPatches 编排', () => {
     // l10n 域请求只带汉化，但 applied 记录里特效 particles + 一个技能目录 → 应仍生成 fx plan。
     const { deps } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: false, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: false },
         fx: ['particles'],
         skillDirs: ['metadata/effects/spells/arc'],
         skillDims: {}
@@ -291,7 +304,8 @@ describe('applyPatches 编排', () => {
     // fx 域请求只带大类，applied 记录里有一个技能屏蔽目录 → fx plan 应仍带该技能目录。
     const { deps, captured } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: false, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: false },
         fx: [],
         skillDirs: ['metadata/effects/spells/arc'],
         skillDims: {}
@@ -313,7 +327,8 @@ describe('applyPatches 编排', () => {
     // fxSkills 域请求只带技能，applied 记录里有 particles 大类 → fx plan 应仍带该大类。
     const { deps, captured } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: false, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: false },
         fx: ['particles'],
         skillDirs: [],
         skillDims: {}
@@ -354,7 +369,8 @@ describe('applyPatches 编排', () => {
     const dims: Record<string, FxDim[]> = { 'metadata/effects/spells/arc': ['trails'] }
     const { deps } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: false, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: false },
         fx: [],
         skillDirs: ['metadata/effects/spells/arc'],
         skillDims: dims
@@ -387,7 +403,8 @@ describe('applyPatches 编排', () => {
     // fx 域应用 particles，applied 汉化简中化开 → 记录应为 { l10n: 简中化, fx: [particles], skillDirs: [] }。
     const { deps, captured } = makeDeps({
       getAppliedOptions: vi.fn((): EffectiveOptions => ({
-        l10n: { simplified: true, tierGold: false, priceInject: false },
+        atlas: null,
+        l10n: { priceInject: true },
         fx: [],
         skillDirs: [],
         skillDims: {}
@@ -395,7 +412,8 @@ describe('applyPatches 编排', () => {
     })
     await applyPatches(REQ_FX, deps)
     expect(captured.applied).toEqual({
-      l10n: { simplified: true, tierGold: false, priceInject: false },
+      atlas: null,
+      l10n: { priceInject: true },
       fx: ['particles'],
       skillDirs: [],
       skillDims: {}
@@ -479,7 +497,8 @@ describe('applyPatches 编排', () => {
 
 /** 两侧都已应用的记录（按域还原用）。 */
 const APPLIED_BOTH: EffectiveOptions = {
-  l10n: { simplified: true, tierGold: true, priceInject: false },
+  l10n: { priceInject: true },
+  atlas: null,
   fx: ['particles'] as EffectiveOptions['fx'],
   skillDirs: ['metadata/effects/spells/arc'],
   skillDims: { 'metadata/effects/spells/arc': ['particles'] as FxDim[] }
@@ -496,7 +515,7 @@ describe('restorePatches 按域还原', () => {
     expect(deps.buildL10nPlan).not.toHaveBeenCalled()
     expect(deps.buildFxPlan).toHaveBeenCalledOnce()
     expect(calls).toEqual(['heal', 'baselineIndex', 'fx', 'restore', 'backup', 'write', 'stamp', 'persist'])
-    expect(captured.applied?.l10n.simplified).toBe(false)
+    expect(captured.applied?.l10n.priceInject).toBe(false)
     expect(captured.applied?.fx).toEqual(['particles'])
     expect(captured.applied?.skillDirs).toEqual(['metadata/effects/spells/arc'])
     expect(deps.clearApplied).not.toHaveBeenCalled()
@@ -511,11 +530,11 @@ describe('restorePatches 按域还原', () => {
     expect(deps.buildL10nPlan).toHaveBeenCalledOnce()
     expect(captured.applied?.fx).toEqual([])
     expect(captured.applied?.skillDirs).toEqual([])
-    expect(captured.applied?.l10n.simplified).toBe(true)
+    expect(captured.applied?.l10n.priceInject).toBe(true)
   })
 
   it('按域还原但另一页本就为空 → 等价整体还原（回基线 + 清记录，不构建不写回）', async () => {
-    const appliedL10nOnly: EffectiveOptions = { ...APPLIED_NONE, l10n: { simplified: true, tierGold: false, priceInject: false } }
+    const appliedL10nOnly: EffectiveOptions = { ...APPLIED_NONE, l10n: { priceInject: true } }
     const { deps, calls } = makeDeps({ getAppliedOptions: vi.fn(() => appliedL10nOnly) })
     const res = await restorePatches(deps, 'l10n')
     expect(res.ok).toBe(true)
@@ -590,5 +609,56 @@ describe('restorePatches', () => {
     const { deps } = makeDeps({ gamePath: '' })
     const res = await restorePatches(deps)
     expect(res.errorCode).toBe('no-game-path')
+  })
+})
+
+describe('异界标记域（atlas）', () => {
+  const ATLAS_CONFIG = {
+    presetOff: [],
+    presetMin: {},
+    custom: {},
+    rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' as const },
+    style: { withLabel: true }
+  }
+
+  it('atlas 域应用：取请求配置，其余域沿用 applied，异界 plan 并入同一次写回', async () => {
+    const { deps, calls, captured } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({ ...APPLIED_NONE, l10n: { priceInject: true } }))
+    })
+    const res = await applyPatches({ domain: 'atlas', atlas: ATLAS_CONFIG }, deps)
+    expect(res.ok).toBe(true)
+    expect(res.replaced).toBe(2)
+    expect(calls).toEqual(['heal', 'baselineIndex', 'l10n', 'atlas', 'restore', 'backup', 'write', 'stamp', 'persist'])
+    expect(captured.applied?.atlas).toEqual(ATLAS_CONFIG)
+    expect(captured.applied?.l10n.priceInject).toBe(true)
+  })
+
+  it('其他域应用时沿用上次已应用的异界标记', async () => {
+    const { deps, captured } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({ ...APPLIED_NONE, atlas: ATLAS_CONFIG }))
+    })
+    await applyPatches(REQ_FX, deps)
+    expect(deps.buildAtlasPlan).toHaveBeenCalledOnce()
+    expect(captured.applied?.atlas).toEqual(ATLAS_CONFIG)
+  })
+
+  it('异界 plan 的非致命提示随结果返回', async () => {
+    const { deps } = makeDeps({
+      buildAtlasPlan: vi.fn(async () => ({ plan: { replacements: [] }, warnings: ['已跳过岛屿传言注释'] }))
+    })
+    const res = await applyPatches({ domain: 'atlas', atlas: ATLAS_CONFIG }, deps)
+    expect(res.ok).toBe(true)
+    expect(res.warnings).toEqual(['已跳过岛屿传言注释'])
+  })
+
+  it('还原 atlas 域：只撤异界标记，保留其他域', async () => {
+    const { deps, captured } = makeDeps({
+      getAppliedOptions: vi.fn((): EffectiveOptions => ({ ...APPLIED_BOTH, atlas: ATLAS_CONFIG }))
+    })
+    const res = await restorePatches(deps, 'atlas')
+    expect(res.ok).toBe(true)
+    expect(deps.buildAtlasPlan).not.toHaveBeenCalled()
+    expect(captured.applied?.atlas).toBeNull()
+    expect(captured.applied?.fx).toEqual(['particles'])
   })
 })

@@ -26,8 +26,10 @@ const EXPECTED_TABLES = [
   'modifier_exclusion', 'modifier_weight',
   // trade / 通货查找 7
   'trade_item', 'item_term', 'market_filter', 'market_filter_option', 'league',
-  // 单行 2
-  'atlas_payload', 'meta'
+  // 异界标记 2
+  'atlas_mark_affix', 'expedition_rumour',
+  // 单行 1
+  'meta'
 ]
 
 // 各前缀归属布尔列求和 = 组行数（旧 stat_group_map 各组行数透视）

@@ -77,7 +77,7 @@ describe.runIf(ENABLED)('T5 真实游戏端到端验收', () => {
       if (!fxRes.ok) console.error('FX APPLY FAILED:', JSON.stringify(fxRes))
       expect(fxRes.ok).toBe(true)
       const res = await applyPatches(
-        { domain: 'l10n', l10n: { simplified: true, tierGold: true, tierGold2: true, priceInject: true } },
+        { domain: 'l10n', l10n: { priceInject: true } },
         deps
       )
       if (!res.ok) console.error('APPLY FAILED:', JSON.stringify(res))

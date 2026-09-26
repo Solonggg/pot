@@ -8,22 +8,10 @@ const api: PotApi = {
     action: (action: WindowAction) => ipcRenderer.send(IPC.windowAction, action),
     isMaximized: () => ipcRenderer.invoke(IPC.windowIsMaximized)
   },
-  atlas: {
-    list: () => ipcRenderer.invoke(IPC.atlasList),
-    save: (entry) => ipcRenderer.invoke(IPC.atlasSave, entry),
-    remove: (id: string) => ipcRenderer.invoke(IPC.atlasRemove, id)
-  },
   regexPresets: {
     list: () => ipcRenderer.invoke(IPC.regexPresetsList),
     save: (entry) => ipcRenderer.invoke(IPC.regexPresetsSave, entry),
     remove: (id: string) => ipcRenderer.invoke(IPC.regexPresetsRemove, id)
-  },
-  l10n: {
-    userList: () => ipcRenderer.invoke(IPC.l10nUserList),
-    userSave: (entry) => ipcRenderer.invoke(IPC.l10nUserSave, entry),
-    userRemove: (en: string) => ipcRenderer.invoke(IPC.l10nUserRemove, en),
-    scan: () => ipcRenderer.invoke(IPC.l10nScan),
-    scanCached: () => ipcRenderer.invoke(IPC.l10nScanCached)
   },
   patches: {
     list: () => ipcRenderer.invoke(IPC.patchesList),
@@ -54,7 +42,7 @@ const api: PotApi = {
   gamefiles: {
     status: () => ipcRenderer.invoke(IPC.gamefilesStatus),
     apply: (req) => ipcRenderer.invoke(IPC.gamefilesApply, req),
-    restore: (domain?: 'l10n' | 'fx') => ipcRenderer.invoke(IPC.gamefilesRestore, domain),
+    restore: (domain) => ipcRenderer.invoke(IPC.gamefilesRestore, domain),
     fxSkills: () => ipcRenderer.invoke(IPC.gamefilesFxSkills),
     fxDims: () => ipcRenderer.invoke(IPC.gamefilesFxDims),
     fxDimsSync: () => ipcRenderer.invoke(IPC.gamefilesFxDimsSync),

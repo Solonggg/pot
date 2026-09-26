@@ -1,0 +1,235 @@
+/**
+ * 异界标记（异界策略 · 词缀高亮 + 岛屿传言注释）跨进程类型与纯逻辑。
+ * 需求：doc/requirements/20260926-atlas-game-marks.md
+ *
+ * 数据分两层：
+ *   - 游戏内容 + Pot 预设：game.db 的 atlas_mark_affix / expedition_rumour（管线 build-atlas-marks 生成）；
+ *   - 玩家修改：settings.atlasMarks（关闭的预设、改过的下限、自定义词缀、传言评级与注释开关）。
+ * 生效清单 = 预设（未关闭，下限取玩家值或预设值）+ 自定义。
+ * author: wangjie
+ */
+
+/** 标记对象：换界石 / 碑牌（两者用不同的描述文件，分开标记）。 */
+export type MarkTarget = 'waystone' | 'tablet'
+
+/** 碑牌类别：common=所有碑牌共用的通用词缀；其余为各玩法碑牌的专属词缀。辐照碑牌只有通用词缀。 */
+export type TabletKind =
+  | 'common'
+  | 'breach'
+  | 'abyss'
+  | 'ritual'
+  | 'delirium'
+  | 'temple'
+  | 'overseer'
+  | 'expedition'
+
+/** 三语文本。 */
+export interface TriText {
+  en: string
+  tw: string
+  cn: string
+}
+
+/** 可标记词缀（按 对象 + 标记用 stat 聚合同一词缀的各阶）。 */
+export interface AtlasMarkAffix {
+  /** 唯一键：`${target}:${statId}`。 */
+  key: string
+  target: MarkTarget
+  /** 标记用 stat（该词缀在描述文件里有可见规则的 stat）。 */
+  statId: string
+  /** 碑牌类别（换界石为空数组）。 */
+  kinds: TabletKind[]
+  gen: 'prefix' | 'suffix'
+  /** 游戏词缀 Id（各阶）。 */
+  modIds: string[]
+  /** 标记 stat 的取值范围（各阶合并）；未知时为 null。模板不含 # 的开关类词缀也有范围，只是界面不提供数值条件。 */
+  rangeMin: number | null
+  rangeMax: number | null
+  /** 词缀模板（数值写作 #），取自描述文件的规范规则行。 */
+  text: TriText
+  /** 是否为 Pot 预设。 */
+  preset: boolean
+  /** 预设的默认数值下限（null = 任意数值）。 */
+  presetMin: number | null
+  sort: number
+}
+
+/** 传言评级（社区评级，玩家可改）。 */
+export type RumourGrade = 'S+' | 'S' | 'A+' | 'A' | 'B+' | 'B' | 'C' | 'D'
+/** 模板是否带数值（带 # 才提供数值条件）。 */
+export function hasValue(a: AtlasMarkAffix): boolean {
+  return a.text.en.includes('#')
+}
+
+export const RUMOUR_GRADES: RumourGrade[] = ['S+', 'S', 'A+', 'A', 'B+', 'B', 'C', 'D']
+
+/** 高评级变色档位：该档及以上整条变色。 */
+export type RumourColorFrom = 'S' | 'A' | 'B'
+
+/** 探险日志岛屿传言 ↔ 地图。 */
+export interface ExpeditionRumour {
+  /** 区域 Id（worldareas.Id，跨赛季稳定键）。 */
+  areaId: string
+  rumour: TriText
+  map: TriText
+  /** 国服译名（搜索别名）。 */
+  alias: string
+  /** 预设评级。 */
+  grade: RumourGrade
+  sort: number
+}
+
+/** 异界标记数据（game.db 读出，经 IPC 给 renderer）。 */
+export interface AtlasMarksData {
+  affixes: AtlasMarkAffix[]
+  rumours: ExpeditionRumour[]
+}
+
+/** 玩家的异界标记配置（settings.atlasMarks）。 */
+export interface AtlasMarksConfig {
+  /** 被关闭的预设（键为 AtlasMarkAffix.key）。 */
+  presetOff: string[]
+  /** 改过的预设下限；null = 任意数值。 */
+  presetMin: Record<string, number | null>
+  /** 自定义添加的词缀。 */
+  custom: Record<string, { min: number | null; off?: boolean }>
+  rumour: {
+    /** 玩家改过的评级（区域 Id → 评级）。 */
+    grades: Record<string, RumourGrade>
+    /** 在传言后追加真实地图名。 */
+    showMap: boolean
+    /** 在地图名后追加评级。 */
+    showGrade: boolean
+    /** 高评级整条变色的档位；null = 不变色。 */
+    colorFrom: RumourColorFrom | null
+  }
+  style: {
+    /** 高价值词缀句末追加【高價】标签。 */
+    withLabel: boolean
+  }
+}
+
+export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
+  presetOff: [],
+  presetMin: {},
+  custom: {},
+  rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' },
+  style: { withLabel: true }
+}
+
+/** 旧持久化或缺字段时补齐默认值。 */
+export function normalizeAtlasMarks(raw: Partial<AtlasMarksConfig> | null | undefined): AtlasMarksConfig {
+  const r = raw ?? {}
+  return {
+    presetOff: r.presetOff ?? [],
+    presetMin: r.presetMin ?? {},
+    custom: r.custom ?? {},
+    rumour: { ...DEFAULT_ATLAS_MARKS.rumour, ...(r.rumour ?? {}) },
+    style: { ...DEFAULT_ATLAS_MARKS.style, ...(r.style ?? {}) }
+  }
+}
+
+/** 一条生效的词缀标记。 */
+export interface ResolvedMark {
+  key: string
+  target: MarkTarget
+  statId: string
+  /** 数值下限；null = 任意数值。 */
+  min: number | null
+  /** 词缀的取值范围（各阶合并）；null = 未知。标记时只改覆盖该范围的规则。 */
+  range: [number, number] | null
+}
+
+const rangeOf = (a: AtlasMarkAffix): [number, number] | null =>
+  a.rangeMin === null || a.rangeMax === null ? null : [a.rangeMin, a.rangeMax]
+
+/** 生效的词缀标记清单：未关闭的预设 + 未关闭的自定义（池里已不存在的自定义词缀跳过）。 */
+export function resolveMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfig): ResolvedMark[] {
+  const off = new Set(config.presetOff)
+  const out: ResolvedMark[] = []
+  for (const a of affixes) {
+    if (a.preset) {
+      if (off.has(a.key)) continue
+      const min = a.key in config.presetMin ? config.presetMin[a.key] : a.presetMin
+      out.push({ key: a.key, target: a.target, statId: a.statId, min, range: rangeOf(a) })
+    } else {
+      const c = config.custom[a.key]
+      if (!c || c.off) continue
+      out.push({ key: a.key, target: a.target, statId: a.statId, min: c.min, range: rangeOf(a) })
+    }
+  }
+  return out
+}
+
+/** 传言的生效评级（玩家改过的优先）。 */
+export function rumourGrade(r: ExpeditionRumour, config: AtlasMarksConfig): RumourGrade {
+  return config.rumour.grades[r.areaId] ?? r.grade
+}
+
+/** 评级是否达到变色档位（S 档含 S+，A 档含 A+ 及以上，依此类推）。 */
+export function gradeReaches(grade: RumourGrade, from: RumourColorFrom | null): boolean {
+  if (!from) return false
+  const rank = (g: string): number => ['S', 'A', 'B', 'C', 'D'].indexOf(g[0])
+  return rank(grade) <= rank(from)
+}
+
+/**
+ * 传言注释文本（界面预览与游戏补丁共用）：原文 · 地图名 评级；highlight = 达到变色档位。
+ */
+export function annotateRumourText(
+  text: string,
+  mapName: string,
+  grade: RumourGrade,
+  config: AtlasMarksConfig
+): { text: string; highlight: boolean } {
+  const parts: string[] = []
+  if (config.rumour.showMap && mapName) parts.push(mapName)
+  if (config.rumour.showGrade) parts.push(grade)
+  return {
+    text: parts.length ? `${text} · ${parts.join(' ')}` : text,
+    highlight: gradeReaches(grade, config.rumour.colorFrom)
+  }
+}
+
+/** 是否需要注释岛屿传言。 */
+export function rumourEnabled(config: AtlasMarksConfig): boolean {
+  const r = config.rumour
+  return r.showMap || r.showGrade || r.colorFrom !== null
+}
+
+/** 配置里是否有任何需要写入游戏的改动。 */
+export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfig): boolean {
+  return resolveMarks(affixes, config).length > 0 || rumourEnabled(config)
+}
+
+/**
+ * 编辑态与上次应用之间的改动项数（「{n} 项改动未应用」）。
+ * 词缀按生效键比较（新增、移除、下限变化各算一项），传言评级按区域比较，注释开关与标签样式各算一项。
+ */
+export function countPendingChanges(
+  data: AtlasMarksData,
+  current: AtlasMarksConfig,
+  applied: AtlasMarksConfig | null
+): number {
+  const base = applied ?? null
+  const cur = new Map(resolveMarks(data.affixes, current).map((m) => [m.key, m.min]))
+  const prev = new Map(base ? resolveMarks(data.affixes, base).map((m) => [m.key, m.min]) : [])
+  let n = 0
+  for (const [k, v] of cur) if (!prev.has(k) || prev.get(k) !== v) n++
+  for (const k of prev.keys()) if (!cur.has(k)) n++
+  const prevRumour = base?.rumour ?? { grades: {}, showMap: false, showGrade: false, colorFrom: null }
+  const rumourOn = rumourEnabled(current)
+  const rumourWasOn = base ? rumourEnabled(base) : false
+  if (rumourOn || rumourWasOn) {
+    for (const r of data.rumours) {
+      const a = current.rumour.grades[r.areaId] ?? r.grade
+      const b = prevRumour.grades[r.areaId] ?? r.grade
+      if (a !== b) n++
+    }
+    if (current.rumour.showMap !== prevRumour.showMap) n++
+    if (current.rumour.showGrade !== prevRumour.showGrade) n++
+    if (current.rumour.colorFrom !== prevRumour.colorFrom) n++
+  }
+  if (base && current.style.withLabel !== base.style.withLabel && cur.size > 0) n++
+  return n
+}

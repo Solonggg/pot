@@ -11,7 +11,8 @@ import type {
   GamePatchResult,
   GamePatchStatus,
   ProgressEvent,
-  ProgressStage
+  ProgressStage,
+  RestoreDomain
 } from '@shared/gamefiles'
 
 export interface UseGamePatch {
@@ -28,7 +29,7 @@ export interface UseGamePatch {
   lastResult: GamePatchResult | null
   apply(req: ApplyRequest): Promise<void>
   /** 按域还原：只撤本页补丁，另一页保留；缺省整体还原。按域还原会重建剩余计划，展示进度。 */
-  restore(domain?: 'l10n' | 'fx'): Promise<void>
+  restore(domain?: RestoreDomain): Promise<void>
   /** 只读本地维度缓存（瞬时，不哈希不扫描；未同步过返回空表）。 */
   fxDims(): Promise<FxDimsResult>
   /** 阶段序（进度条分段展示用）。 */
@@ -92,7 +93,7 @@ export function useGamePatch(): UseGamePatch {
   )
 
   const restore = useCallback(
-    async (domain?: 'l10n' | 'fx') => {
+    async (domain?: RestoreDomain) => {
       setBusy(true)
       setLastResult(null)
       try {

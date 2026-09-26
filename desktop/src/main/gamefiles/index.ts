@@ -53,23 +53,14 @@ import { appendOpLog, buildOpEntry, readOpLog } from './oplog'
 import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions, type RestoreDomain } from './apply'
 import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
-import { tw2s } from '../l10n/opencc'
-import { loadTerms, termsPath } from '../l10n/convert'
-import { readUserOverrides } from '../l10n/user-overrides'
-import { runScan, type ScanIO } from '../l10n/scan'
-import type { L10nScanResponse, L10nScanResult } from '@shared/l10n'
+import { buildAtlasPlan } from '../atlas/plan'
+import { loadAtlasMarks } from '@shared/gamedb/load'
+import { anyAtlasMarks, normalizeAtlasMarks, type AtlasMarksConfig, type AtlasMarksData } from '@shared/atlas-marks'
 import { readCache as readPricesCache } from '../prices/sync'
 import { buildFxPlan } from '../fx/plan'
 import { loadFxDimsCache, scanFxDims } from '../fx/dims'
 import type { FxCategory } from '../fx/categories'
 import { buildQolPlan, type QolPlanIO } from '../qol/plan'
-
-/** 术语表（打包 / 开发路径解析）。 */
-function resolveResource(rel: string): string {
-  return app.isPackaged
-    ? join(process.resourcesPath, 'app.asar.unpacked', rel)
-    : join(app.getAppPath(), rel)
-}
 
 // game.db 读取结果模块级缓存（与旧 JSON 读取一致：首查后复用，避免重复开库）
 let fxSkillsCache: FxSkillEntry[] | null = null
@@ -339,74 +330,6 @@ async function syncFxDims(): Promise<FxDimsSyncResult> {
   }
 }
 
-/** 语言工坊扫描缓存文件路径。 */
-function scanCacheFile(): string {
-  return join(app.getPath('userData'), 'l10n-scan.json')
-}
-
-/** 读上次扫描缓存（无 / 损坏返回 null，不触发扫描）。 */
-function readScanCached(): L10nScanResult | null {
-  const file = scanCacheFile()
-  if (!existsSync(file)) return null
-  try {
-    return JSON.parse(readFileSync(file, 'utf8')) as L10nScanResult
-  } catch {
-    return null
-  }
-}
-
-/**
- * 扫描未翻译（回退英文）文本：装配 ScanIO 后跑 scan 纯逻辑，落缓存并返回。
- * 复用 makeL10nIo 同款装配：resolveStorage、currentIndexSha、cachedList 发现 csd、extractMapped 提取；
- * patched 态必须从活跃备份基线 index 提取（复用 makeDeps.getBaselineIndexFile 判定逻辑，否则会扫到被剥过的文件）。
- * 无 gamePath → error='no-game-path'；异常 → error='failed'。工作目录用后即删（只读游戏文件，绝不写）。
- */
-async function scanUntranslated(): Promise<L10nScanResponse> {
-  const settings = loadSettings()
-  const gamePath = settings.gamePath || ''
-  if (!gamePath) return { ok: false, error: 'no-game-path' }
-  const userDataDir = app.getPath('userData')
-  const workDir = mkdtempSync(join(tmpdir(), 'pot-l10nscan-'))
-  try {
-    const root = resolveStorage(gamePath).root
-    const indexHash = await currentIndexSha(gamePath)
-    // patched 态现行 index 指向补丁内容，须从活跃备份基线 index 提原始字节。
-    const active = findActiveBackup(userDataDir, gamePath)
-    let indexFile: string | null = null
-    if (active) {
-      indexFile = baselineIndexFileFor(deriveState(active.meta, indexHash), active.dir)
-    }
-    // 全量官方繁中 csd（排除 data/statdescriptions/pot/ 自建路径）。
-    const listed = (await cachedList(root, ['data/statdescriptions/'], indexHash, userDataDir)).map(
-      (f) => f.path.replace(/\\/g, '/').toLowerCase()
-    )
-    const csdPaths = listed.filter(
-      (p) =>
-        p.startsWith('data/statdescriptions/') &&
-        p.endsWith('.csd') &&
-        !p.startsWith('data/statdescriptions/pot/')
-    )
-    const io: ScanIO = {
-      extract: (paths) => extractMapped(root, workDir, paths, indexFile ?? undefined),
-      readFile: (f) => readFileSync(f),
-      indexHash,
-      csdPaths
-    }
-    const result = await runScan(io)
-    // 落缓存（扫描为用户主动路径；写失败不阻断返回）。
-    try {
-      writeFileSync(scanCacheFile(), JSON.stringify(result))
-    } catch (e) {
-      console.error('[l10n] 扫描缓存写入失败：', e)
-    }
-    return { ok: true, result }
-  } catch (e) {
-    return { ok: false, error: 'failed', message: e instanceof Error ? e.message : String(e) }
-  } finally {
-    rmSync(workDir, { recursive: true, force: true })
-  }
-}
-
 /** 综合状态：引擎 getStatus + 是否有 gamePath / 备份时间等 UI 附加字段。 */
 async function buildStatus(): Promise<GamePatchStatus> {
   const settings = loadSettings()
@@ -434,56 +357,32 @@ async function buildStatus(): Promise<GamePatchStatus> {
 }
 
 /**
- * 构造 l10n PlanIO：sidecar extract + opencc + terms + prices + csd 路径发现。
+ * 构造 l10n PlanIO：sidecar extract + 价格缓存。
  * indexFile：构建期基线 index（已 patched 态传活跃备份 index，从其提原始字节；null 表示现行 index 即基线）。
  */
-async function makeL10nIo(
-  gamePath: string,
-  workDir: string,
-  indexFile: string | null,
-  markTiers: boolean
-): Promise<PlanIO> {
+function makeL10nIo(gamePath: string, workDir: string, indexFile: string | null): PlanIO {
   const root = resolveStorage(gamePath).root
-  const indexHash = await currentIndexSha(gamePath)
-  const terms = loadTerms(termsPath(resolveResource))
-  // 简中化需全量繁中 csd；路由推导需 metadata/items 全部官方 .it 继承链。
-  // 两个前缀合并为一次 cachedList（list 只枚举官方目录块，天然不含 pot 自建路径；
-  // 重复应用时按 index sha 直接命中缓存，省去 ~5s/次 的全量路径重建）。
-  const listed = (
-    await cachedList(
-      root,
-      ['data/statdescriptions/', ...(markTiers ? ['metadata/items/'] : [])],
-      indexHash,
-      app.getPath('userData')
-    )
-  ).map((f) => f.path.replace(/\\/g, '/').toLowerCase())
-  const csdPaths = listed.filter(
-    (p) => p.startsWith('data/statdescriptions/') && p.endsWith('.csd') && !p.startsWith('data/statdescriptions/pot/')
-  )
-  const itPaths = markTiers
-    ? listed.filter((p) => p.startsWith('metadata/items/') && p.endsWith('.it') && !p.startsWith('metadata/items/pot/'))
-    : []
   return {
     // 一次提取 + 按输入下标映射（见 sidecar.extractMapped）：正确区分 en/tw 同 basename 的路径；
     // indexFile 透传 --index，已 patched 态从备份基线提原始内容，避免二次变换。
     extract: (paths) => extractMapped(root, workDir, paths, indexFile ?? undefined),
     readFile: (f) => readFileSync(f),
     writeTemp: (name, data) => {
-      const file = join(workDir, `out_${name.replace(/[\\/:*?"<>|]/g, '_')}`)
+      const file = join(workDir, `out_${name.replace(/[\/:*?"<>|]/g, '_')}`)
       writeFileSync(file, data)
       return file
     },
-    indexHash,
-    userDataDir: app.getPath('userData'),
-    priceCache: readPricesCache(),
-    opencc: tw2s(),
-    terms,
-    // 语言工坊用户校准：userText 开时经 Converter userMap 整串命中；关时不影响。
-    userTerms: readUserOverrides(),
-    markGold: true, // P1 结论：rgb 语法可用。
-    csdPaths,
-    routeTiersByBase: markTiers,
-    itPaths
+    priceCache: readPricesCache()
+  }
+}
+
+/** 读 game.db 的异界标记数据（每次应用读一次；缺表返回空）。 */
+async function readAtlasMarksData(): Promise<AtlasMarksData> {
+  const db = await openGameDb()
+  try {
+    return loadAtlasMarks(db)
+  } finally {
+    db.close()
   }
 }
 
@@ -500,6 +399,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
   // 本次编排 createBackup 实际落盘/复用的备份目录：stampPatched 优先直用，
   // 避免再经 findActiveBackup 扫描（若扫描 miss 会静默丢 patched 戳，制造记录失联污染态）。
   let lastBackupDir: string | undefined
+  // 本次编排内复用的异界标记数据（anyAtlas / buildAtlasPlan 共用，避免重复开库）
+  let atlasData: AtlasMarksData | undefined
 
   const push = (ev: ProgressEvent): void => {
     if (sender && !sender.isDestroyed()) sender.send(IPC.gamefilesProgress, ev)
@@ -546,13 +447,24 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       return baselineIndexFileFor(state, active.dir)
     },
     async buildL10nPlan(toggles: L10nToggles, indexFile: string | null): Promise<PatchPlan> {
-      const io = await makeL10nIo(
-        gamePath,
-        workDir,
-        indexFile,
-        toggles.tierGold || !!toggles.tierGold2
-      )
-      return generatePlan(toggles, io)
+      return generatePlan(toggles, makeL10nIo(gamePath, workDir, indexFile))
+    },
+    async anyAtlas(config: AtlasMarksConfig | null): Promise<boolean> {
+      if (!config) return false
+      atlasData ??= await readAtlasMarksData()
+      return anyAtlasMarks(atlasData.affixes, config)
+    },
+    async buildAtlasPlan(config: AtlasMarksConfig, indexFile: string | null) {
+      atlasData ??= await readAtlasMarksData()
+      return buildAtlasPlan(config, atlasData, loadSettings().clientLang, {
+        extract: (paths) => extractMapped(root, join(workDir, 'atlas-raw'), paths, indexFile ?? undefined),
+        readFile: (f) => readFileSync(f),
+        writeTemp: (name, data) => {
+          const file = join(workDir, `atlas_${name.replace(/[\/:*?"<>|]/g, '_')}`)
+          writeFileSync(file, data)
+          return file
+        }
+      })
     },
     async buildFxPlan(
       categories: FxCategory[],
@@ -624,7 +536,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
     getAppliedOptions(): EffectiveOptions {
       const s = loadSettings()
       return {
-        l10n: s.appliedL10n ?? { simplified: false, tierGold: false, priceInject: false, userText: false },
+        l10n: s.appliedL10n ?? { priceInject: false },
+        atlas: s.appliedAtlasMarks ? normalizeAtlasMarks(s.appliedAtlasMarks) : null,
         fx: (s.appliedFx?.categories ?? []) as FxCategory[],
         skillDirs: s.appliedFxSkills ?? [],
         skillDims: s.appliedFxSkillDims ?? {}
@@ -635,6 +548,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       saveSettings({
         ...loadSettings(),
         appliedL10n: effective.l10n,
+        appliedAtlasMarks: effective.atlas ?? undefined,
         appliedFx: { categories: effective.fx },
         appliedFxSkills: effective.skillDirs,
         appliedFxSkillDims: effective.skillDims
@@ -644,6 +558,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       // 还原后清空「上次实际应用」记录（两页补丁均已撤销）。
       const s = loadSettings()
       delete s.appliedL10n
+      delete s.appliedAtlasMarks
       delete s.appliedFx
       delete s.appliedFxSkills
       delete s.appliedFxSkillDims
@@ -691,11 +606,6 @@ export function registerGamefilesIpc(): void {
   ipcMain.handle(IPC.gamefilesItemDetails, (): Promise<ItemDetails> => readItemDetails())
 
   ipcMain.handle(IPC.gamefilesUniqueDetails, (): Promise<UniqueEntries> => readUniqueEntries())
-
-  // 语言工坊：扫描未翻译文本 + 读扫描缓存（用户校准存储 IPC 由 registerL10nUserIpc 单独注册）。
-  ipcMain.handle(IPC.l10nScan, (): Promise<L10nScanResponse> => scanUntranslated())
-
-  ipcMain.handle(IPC.l10nScanCached, (): L10nScanResult | null => readScanCached())
 
   ipcMain.handle(
     IPC.gamefilesApply,

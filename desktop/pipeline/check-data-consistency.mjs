@@ -1,17 +1,17 @@
 /**
- * game.db 健康检查（现行逻辑结构 v5、23 表；PRAGMA user_version=4；设计见 doc/architecture/database/design.md；
+ * game.db 健康检查（现行逻辑结构 v6、24 表；PRAGMA user_version=4；设计见 doc/architecture/database/design.md；
  * 迁移依据 doc/archive/designs/20260714-game-db-redesign.md §5/§9.7）——替代旧双副本 MD5 校验。
  * 表清单/结构以 pipeline/lib/schema.mjs 为准（硬验收项源自迁移期 rebuild 脚本，脚本已随迁移完成删除）。
  * 校验项：
- *   1. 23 张表存在且行数 > 0；modifier_stat=4935 精确对账；各 in_* 列求和对齐组行数（合计 8298）；
+ *   1. 24 张表存在且行数 > 0；modifier_stat=4935 精确对账；各 in_* 列求和对齐组行数（合计 8298）；
  *   2. PRAGMA foreign_key_check 干净（无外键违规，覆盖 item 脊柱 + item_ref + 各 detail 子表 + modifier 域）；
  *   3. modifier.text_cn 覆盖率阈值（低于即失败，退出码 1）；
  *   4. 物品域详情表（item_skill_effect/item_gem_detail/item_currency_detail/item_unique_detail/
- *      item_base_detail/atlas_payload）行数达阈值，tt_en/json 列抽样 JSON.parse 通过；
+ *      item_base_detail）行数达阈值，tt_en 列抽样 JSON.parse 通过；
  *      item_gem_detail.attr/gem_kind 值域、item_base_detail.grp 值域、item_base_detail 通货单源
  *      JOIN 无断链（经 item_id/name_en 双路径，同 gamefiles 读侧 §9.7 修正 4）、item_unique_detail.grp
  *      四分组齐全 + 图标覆盖率；
- *   5. 异界策略（atlas_payload 单行）8 机制齐全、词缀池非空、statId 回填率 ≥ 60%。
+ *   5. 异界标记：换界石与 8 类碑牌词缀池非空、预设齐全、岛屿传言 20 条且评级合法。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
  */
@@ -24,17 +24,17 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // POT_CHECK_DATA_DB：仅供本地/里程碑 C 验证对 /tmp/game-new.db 等参照库跑通此脚本，默认恒为仓库库。
 const DB_PATH = process.env.POT_CHECK_DATA_DB || join(ROOT, '../shared/data/game.db')
 
-// 现行 23 表（物品域 9 / 词缀与做装域 7 / 交易与查找域 5 / 单行 2），existence+非空核心校验。
+// 现行 24 表（物品域 9 / 词缀与做装域 7 / 交易与查找域 5 / 异界标记 2 / 单行 1），existence+非空核心校验。
 const EXPECTED_TABLES = [
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
   'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
   'modifier_exclusion', 'modifier_weight',
   'trade_item', 'item_term',
-  'market_filter', 'market_filter_option', 'league', 'atlas_payload', 'meta'
+  'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'meta'
 ]
 // modifier_stat 结构性粒度不变（hash, text_en, translated）精确对账（0.5.5 数据 2026-09-23 重建：4935）。
-const EXACT_COUNTS = { modifier_stat: 4935, item_unique_detail: 445, item_gem_detail: 963, atlas_payload: 1 }
+const EXACT_COUNTS = { modifier_stat: 4935, item_unique_detail: 445, item_gem_detail: 963, expedition_rumour: 20 }
 // 各前缀归属布尔列求和须对齐组行数（由原 stat_group_map 各组行透视而来，表改名不改语义）
 const IN_COL_COUNTS = {
   in_pseudo: 36, in_explicit: 3108, in_implicit: 182, in_fractured: 1245, in_crafted: 1081,
@@ -109,13 +109,12 @@ if (existing.has('modifier')) {
   else fail(`modifier.text_cn 覆盖率 ${pctStr}% (${row.cn}/${row.t}) 低于阈值 ${CN_COVERAGE_MIN}%`)
 }
 
-// 4. 详情表 JSON 列抽样（tt_en/json 可解析）：item_gem_detail/item_currency_detail/item_unique_detail/atlas_payload
+// 4. 详情表 JSON 列抽样（tt_en 可解析）：item_gem_detail/item_currency_detail/item_unique_detail
 //    tt_en 恒非 NULL（NOT NULL 列）；item_base_detail 因通货单源约定可空，见 4.4 独立抽样。
 const JSON_SAMPLE_TABLES = [
   { name: 'item_gem_detail', col: 'tt_en' },
   { name: 'item_currency_detail', col: 'tt_en' },
-  { name: 'item_unique_detail', col: 'tt_en' },
-  { name: 'atlas_payload', col: 'json' }
+  { name: 'item_unique_detail', col: 'tt_en' }
 ]
 for (const t of JSON_SAMPLE_TABLES) {
   if (!existing.has(t.name)) continue
@@ -276,31 +275,28 @@ if (existing.has('item_term')) {
   else fail(`item_term 有 ${shadow.length} 条覆盖官方译名：${shadow.slice(0, 5).map((r) => r.e).join('、')}…`)
 }
 
-// 6. 异界策略数据（game.db atlas_payload 单行）：8 机制齐全、有石板机制词缀非空、statId 回填率
-const EXPECTED_MECHANICS = ['breach', 'abyss', 'ritual', 'delirium', 'chaos-trial', 'expedition', 'temple', 'sekhema']
-const GUIDE_ONLY = new Set(['chaos-trial']) // 无石板/无词缀机制（走攻略卡）
-if (!existing.has('atlas_payload')) {
-  fail('找不到 atlas_payload 表；请先运行 node pipeline/build-atlas-strategies/index.mjs')
-} else {
-  const payloadRow = db.prepare("SELECT json FROM atlas_payload WHERE key='data'").get()
-  const atlas = payloadRow ? JSON.parse(payloadRow.json) : { mechanics: [] }
-  const keys = new Set((atlas.mechanics ?? []).map((m) => m.key))
-  for (const k of EXPECTED_MECHANICS) {
-    if (keys.has(k)) console.log(`[check-data] ✓ 异界机制 ${k} 存在`)
-    else fail(`异界策略缺机制：${k}`)
+// 6. 异界标记（build-atlas-marks 生成）：换界石与 8 类碑牌词缀池非空、预设齐全、传言评级合法
+if (existing.has('atlas_mark_affix') && existing.has('expedition_rumour')) {
+  const byTarget = Object.fromEntries(
+    db.prepare('SELECT target, COUNT(*) n FROM atlas_mark_affix GROUP BY target').all().map((r) => [r.target, r.n])
+  )
+  for (const t of ['waystone', 'tablet']) {
+    if ((byTarget[t] ?? 0) > 0) console.log(`[check-data] ✓ 异界标记 ${t} 词缀 ${byTarget[t]} 条`)
+    else fail(`异界标记 ${t} 词缀池为空；请运行 node pipeline/build-atlas-marks/index.mjs`)
   }
-  let totalAffix = 0
-  let totalStat = 0
-  for (const m of atlas.mechanics ?? []) {
-    totalAffix += m.affixPool.length
-    totalStat += m.affixPool.filter((a) => a.statId).length
-    if (!GUIDE_ONLY.has(m.key) && m.affixPool.length === 0) fail(`机制 ${m.key} 词缀池为空`)
-    if (m.affixPool.length > 0 && m.affixPool.every((a) => !a.statId)) fail(`机制 ${m.key} 全部词缀 statId 为空`)
+  const kinds = new Set(
+    db.prepare("SELECT kinds FROM atlas_mark_affix WHERE target='tablet'").all().flatMap((r) => r.kinds.split(','))
+  )
+  for (const k of ['common', 'breach', 'abyss', 'ritual', 'delirium', 'temple', 'overseer', 'expedition']) {
+    if (!kinds.has(k)) fail(`异界标记缺碑牌类别：${k}`)
   }
-  const pct = totalAffix ? (totalStat / totalAffix) * 100 : 0
-  const ATLAS_STAT_MIN = 60
-  if (pct >= ATLAS_STAT_MIN) console.log(`[check-data] ✓ 异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) ≥ ${ATLAS_STAT_MIN}%`)
-  else fail(`异界词缀 statId 回填率 ${pct.toFixed(1)}% (${totalStat}/${totalAffix}) 低于阈值 ${ATLAS_STAT_MIN}%`)
+  const presets = db.prepare('SELECT COUNT(*) n FROM atlas_mark_affix WHERE preset = 1').get().n
+  if (presets > 0) console.log(`[check-data] ✓ 异界标记预设 ${presets} 条`)
+  else fail('异界标记没有预设')
+  const badGrade = db
+    .prepare("SELECT area_id FROM expedition_rumour WHERE grade NOT IN ('S+','S','A+','A','B+','B','C','D')")
+    .all()
+  if (badGrade.length) fail(`岛屿传言评级非法：${badGrade.map((r) => r.area_id).join(', ')}`)
 }
 
 db.close()

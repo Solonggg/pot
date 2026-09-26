@@ -56,7 +56,11 @@ export interface AppSettings {
   clientLang: GameClientLang
   /** 正则速取浮层全局热键（Electron accelerator；''=禁用；缺省 = REGEX_QUICK_HOTKEY_DEFAULT） */
   regexQuickHotkey?: string
-  /** 汉化三开关持久化（UI 编辑态，视图开关即改即存；缺省视为全关，见 gamefiles 默认值） */
+  /** 异界标记配置（UI 编辑态，即改即存；缺省见 DEFAULT_ATLAS_MARKS） */
+  atlasMarks?: import('./atlas-marks').AtlasMarksConfig
+  /** 上次实际应用（写回游戏）时的异界标记配置；还原后清空 */
+  appliedAtlasMarks?: import('./atlas-marks').AtlasMarksConfig
+  /** 补丁工具页选项持久化（UI 编辑态，视图开关即改即存；缺省视为全关，见 gamefiles 默认值） */
   l10nOptions?: import('./gamefiles').L10nOptions
   /** 特效开关集合持久化（UI 编辑态，视图开关即改即存） */
   fxOptions?: import('./gamefiles').FxOptions

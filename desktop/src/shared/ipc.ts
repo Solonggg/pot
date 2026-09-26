@@ -10,17 +10,9 @@ export type WindowAction = 'minimize' | 'maximize' | 'close'
 export const IPC = {
   windowAction: 'window:action',
   windowIsMaximized: 'window:is-maximized',
-  atlasList: 'atlas:list',
-  atlasSave: 'atlas:save',
-  atlasRemove: 'atlas:remove',
   regexPresetsList: 'regexPresets:list',
   regexPresetsSave: 'regexPresets:save',
   regexPresetsRemove: 'regexPresets:remove',
-  l10nUserList: 'l10n:user-list',
-  l10nUserSave: 'l10n:user-save',
-  l10nUserRemove: 'l10n:user-remove',
-  l10nScan: 'l10n:scan',
-  l10nScanCached: 'l10n:scan-cached',
   patchesList: 'patches:list',
   patchesRefresh: 'patches:refresh',
   patchesTranslate: 'patches:translate',
@@ -74,9 +66,7 @@ export interface DataSyncRunResult {
   error?: string
 }
 
-import type { AtlasStrategy } from './atlas'
 import type { RegexPreset } from './regex-presets'
-import type { L10nScanResponse, L10nScanResult, L10nUserOverride } from './l10n'
 import type { PatchEntry } from './patches'
 import type { AppSettings, GamePathCandidate } from './auth'
 import type { PriceCategory, PriceLeague, PriceSnapshot, PriceKind } from './prices'
@@ -93,7 +83,8 @@ import type {
   UniqueEntries,
   GamePatchResult,
   GamePatchStatus,
-  ProgressEvent
+  ProgressEvent,
+  RestoreDomain
 } from './gamefiles'
 
 /** preload 暴露给 renderer 的 API 形状 */
@@ -105,28 +96,10 @@ export interface PotApi {
     action(action: WindowAction): void
     isMaximized(): Promise<boolean>
   }
-  atlas: {
-    list(): Promise<AtlasStrategy[]>
-    save(entry: AtlasStrategy): Promise<AtlasStrategy>
-    remove(id: string): Promise<void>
-  }
   regexPresets: {
     list(): Promise<RegexPreset[]>
     save(entry: RegexPreset): Promise<RegexPreset>
     remove(id: string): Promise<void>
-  }
-  /** 语言工坊：用户校准存储 + 扫描游戏内未汉化（回退英文）文本 */
-  l10n: {
-    /** 读取全部用户校准（en 唯一键） */
-    userList(): Promise<L10nUserOverride[]>
-    /** 保存单条用户校准（按 en upsert） */
-    userSave(entry: L10nUserOverride): Promise<void>
-    /** 按 en 删除用户校准 */
-    userRemove(en: string): Promise<void>
-    /** 扫描未翻译文本（提取六表 + 全量官方 csd，聚合去重后落缓存并返回）；无 gamePath 返回错误码 */
-    scan(): Promise<L10nScanResponse>
-    /** 直接读上次扫描缓存（无则 null，不触发扫描） */
-    scanCached(): Promise<L10nScanResult | null>
   }
   patches: {
     list(): Promise<PatchEntry[]>
@@ -169,7 +142,7 @@ export interface PotApi {
     /** 汉化 + 特效合并为一次写回 */
     apply(req: ApplyRequest): Promise<GamePatchResult>
     /** 还原：传 domain 只撤该域（另一页补丁重建保留）；缺省整体还原到官方原始。 */
-    restore(domain?: 'l10n' | 'fx'): Promise<GamePatchResult>
+    restore(domain?: RestoreDomain): Promise<GamePatchResult>
     /** 读 game.db fx_skill 表（技能定向屏蔽列表） */
     fxSkills(): Promise<FxSkillEntry[]>
     /** 只读本地维度缓存（绝不哈希、绝不扫描；无缓存返回空表），供特效页瞬时渲染与设置页读上次同步时刻 */

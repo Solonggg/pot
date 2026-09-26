@@ -23,14 +23,17 @@
  * 便于单测覆盖「域组合→plan 合并、先还原后应用顺序、进度序列、拒绝分支」。
  * author: wangjie
  */
-import type { ApplyRequest, FxDim, GamePatchResult, GamePatchStatus, ProgressEvent } from '@shared/gamefiles'
+import type { ApplyRequest, FxDim, GamePatchResult, GamePatchStatus, ProgressEvent, RestoreDomain } from '@shared/gamefiles'
+import type { AtlasMarksConfig } from '@shared/atlas-marks'
 import type { PatchPlan, Replacement } from './types'
 import type { L10nToggles } from '../l10n/plan'
 import type { FxCategory } from '../fx/categories'
 
-/** 组合后的两侧有效开关（本页提交值 + 另一页上次已应用值）。 */
+/** 组合后的各域有效开关（本页提交值 + 其余页上次已应用值）。 */
 export interface EffectiveOptions {
   l10n: L10nToggles
+  /** 异界标记配置；null = 未启用。 */
+  atlas: AtlasMarksConfig | null
   fx: FxCategory[]
   skillDirs: string[]
   /** 每技能自定义屏蔽维度（key 与 skillDirs 同形）；缺条目走 DEFAULT_FX_DIMS。 */
@@ -81,6 +84,10 @@ export interface ApplyDeps {
    * 为输入复合，配合调用方把 qol 放合并最后一位（qol 覆盖），避免 mergePlans 同路径互相丢弃。
    */
   buildQolPlan(toggles: L10nToggles, indexFile: string | null, overlay: PatchPlan): Promise<PatchPlan>
+  /** 异界标记是否有需要写入的改动（依赖 game.db 词缀池）。 */
+  anyAtlas(config: AtlasMarksConfig | null): Promise<boolean>
+  /** 生成异界标记 plan（改描述文件与 endgamemaps，与其他域不重叠）；warnings 为非致命提示。 */
+  buildAtlasPlan(config: AtlasMarksConfig, indexFile: string | null): Promise<{ plan: PatchPlan; warnings: string[] }>
   /** 把合并后的 plan 写回游戏（sidecar.apply），返回成功替换数。 */
   writePlan(plan: PatchPlan): Promise<number>
   /** 首次应用时备份原始 index（复用首个干净基线）。plan 内路径与 bundle 名入 meta。 */
@@ -115,9 +122,9 @@ function planEntries(plan: PatchPlan): Replacement[] {
   return [...plan.replacements, ...(plan.additions ?? [])]
 }
 
-/** 汉化文本开关是否有任一启用（不含 qol 补丁）。 */
+/** 物价注入是否启用（不含 qol 补丁）。 */
 function anyL10n(l10n: L10nToggles): boolean {
-  return l10n.simplified || l10n.tierGold || !!l10n.tierGold2 || l10n.priceInject || !!l10n.userText
+  return l10n.priceInject
 }
 
 /** qol 补丁（补丁工具页：小地图 / 异界去雾、视距）是否有任一启用。 */
@@ -135,18 +142,19 @@ function anyL10nDomain(l10n: L10nToggles): boolean {
   return anyL10n(l10n) || anyQol(l10n)
 }
 
+/** 各域是否有任一需要写入的改动。 */
+async function anyDomain(eff: EffectiveOptions, deps: ApplyDeps): Promise<boolean> {
+  return anyL10nDomain(eff.l10n) || anyFx(eff.fx, eff.skillDirs) || (await deps.anyAtlas(eff.atlas))
+}
+
 /** 特效开关是否有任一启用（含定向技能）。 */
 function anyFx(fx: FxCategory[], skillDirs: string[]): boolean {
   return fx.length > 0 || skillDirs.length > 0
 }
 
-/** 汉化 + qol 全关默认值（domain==='l10n' 但未带 l10n 时的兜底）。 */
+/** 补丁工具页全关默认值（domain==='l10n' 但未带 l10n 时的兜底）。 */
 const L10N_ALL_OFF: L10nToggles = {
-  simplified: false,
-  tierGold: false,
-  tierGold2: false,
   priceInject: false,
-  userText: false,
   minimapReveal: false,
   atlasReveal: false,
   viewDistance: 1,
@@ -154,39 +162,27 @@ const L10N_ALL_OFF: L10nToggles = {
 }
 
 /**
- * 组合三域有效开关：请求 domain 侧取请求值，其余两域取「上次已应用」记录。
- * - 'l10n' → 汉化取请求值，特效大类 / 定向技能沿用 applied；
- * - 'fx' → 特效大类取请求值，汉化 / 定向技能沿用 applied（不动技能屏蔽）；
- * - 'fxSkills' → 定向技能取请求值，汉化 / 特效大类沿用 applied（不动大类）。
+ * 组合各域有效开关：请求 domain 取请求值，其余域取「上次已应用」记录。
+ * - 'l10n' → 补丁工具页取请求值；
+ * - 'fx' → 特效大类取请求值（不动技能屏蔽）；
+ * - 'fxSkills' → 定向技能取请求值（不动大类）；
+ * - 'atlas' → 异界标记取请求值。
  */
 function resolveEffective(req: ApplyRequest, applied: EffectiveOptions): EffectiveOptions {
-  if (req.domain === 'l10n') {
-    return {
-      l10n: req.l10n ?? L10N_ALL_OFF,
-      fx: applied.fx,
-      skillDirs: applied.skillDirs,
-      skillDims: applied.skillDims
-    }
-  }
-  if (req.domain === 'fx') {
-    return {
-      l10n: applied.l10n,
-      fx: (req.fx?.categories ?? []) as FxCategory[],
-      skillDirs: applied.skillDirs,
-      skillDims: applied.skillDims
-    }
-  }
-  // 'fxSkills'
-  return {
-    l10n: applied.l10n,
-    fx: applied.fx,
-    skillDirs: req.skillDirs ?? [],
-    skillDims: req.skillDims ?? {}
+  switch (req.domain) {
+    case 'l10n':
+      return { ...applied, l10n: req.l10n ?? L10N_ALL_OFF }
+    case 'fx':
+      return { ...applied, fx: (req.fx?.categories ?? []) as FxCategory[] }
+    case 'fxSkills':
+      return { ...applied, skillDirs: req.skillDirs ?? [], skillDims: req.skillDims ?? {} }
+    case 'atlas':
+      return { ...applied, atlas: req.atlas ?? null }
   }
 }
 
-/** 构建期（不触碰任何游戏文件）：按有效开关生成两侧 plan 并合并。 */
-async function buildMergedPlan(eff: EffectiveOptions, deps: ApplyDeps): Promise<PatchPlan> {
+/** 构建期（不触碰任何游戏文件）：按有效开关生成各域 plan 并合并。warnings 收集非致命提示。 */
+async function buildMergedPlan(eff: EffectiveOptions, deps: ApplyDeps, warnings: string[] = []): Promise<PatchPlan> {
   // 取基线 index：须在 restoreToBaseline 前判定——已 patched 态现行 index 指向补丁内容，
   // 从活跃备份基线 index 提原始字节，避免把已补丁内容二次变换（非 patched 态返回 null）。
   const indexFile = await deps.getBaselineIndexFile()
@@ -206,7 +202,14 @@ async function buildMergedPlan(eff: EffectiveOptions, deps: ApplyDeps): Promise<
         })()
       : Promise.resolve({ replacements: [] as Replacement[] })
   ])
-  const merged = mergePlans(l10nPlan, fxPlan)
+  let merged = mergePlans(l10nPlan, fxPlan)
+
+  // 异界标记只改描述文件与 endgamemaps，与物价注入 / 特效 / qol 的文件不重叠，直接并入。
+  if (eff.atlas && (await deps.anyAtlas(eff.atlas))) {
+    const atlas = await deps.buildAtlasPlan(eff.atlas, indexFile)
+    warnings.push(...atlas.warnings)
+    merged = mergePlans(merged, atlas.plan)
+  }
 
   // qol（补丁工具页）属 l10n 域：在 l10n+fx 合并「之后」构建，以 merged 为 overlay 复合同路径 .ot/.otc，
   // 再作为最后一位并入（qol 覆盖），保证同路径同时保留 fx 声音清空与 qol 相机改动（详见 qol/plan.ts）。
@@ -254,10 +257,10 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
     // 构建 plan / 还原时面对的都是干净基线。抛错不吞：走本 try 的 catch 返回 failed+errorMessage。
     await deps.healSelfPatch()
 
-    // --- 组合有效开关：本域取请求值，其余两域沿用上次已应用状态 ---
+    // --- 组合有效开关：本域取请求值，其余域沿用上次已应用状态 ---
     const eff = resolveEffective(req, deps.getAppliedOptions())
-    if (!anyL10nDomain(eff.l10n) && !anyFx(eff.fx, eff.skillDirs)) {
-      // 三域全空（含 qol）：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
+    if (!(await anyDomain(eff, deps))) {
+      // 各域全空（含 qol）：若当前有活跃补丁（getBaselineIndexFile 非 null=patched 态），
       // 视为「某域开关全关再点应用=撤销该域」，其它域也空即等价整体还原 → 还原到官方原始 + 清记录。
       // clearApplied 已清空「上次实际应用」记录，无需再 persistApplied。
       if ((await deps.getBaselineIndexFile()) !== null) {
@@ -269,24 +272,25 @@ export async function applyPatches(req: ApplyRequest, deps: ApplyDeps): Promise<
       return { ok: false, errorCode: 'nothing-to-apply' }
     }
 
-    const merged = await buildMergedPlan(eff, deps)
+    const warnings: string[] = []
+    const merged = await buildMergedPlan(eff, deps, warnings)
     const entries = planEntries(merged)
+    const warn = warnings.length ? { warnings } : {}
     if (entries.length === 0) {
-      // 开关虽开但无实际改动（如全繁中已是简体 / 无命中文件）——按空处理，仍视为成功但不写回、不触碰游戏文件。
+      // 开关虽开但无实际改动（如无价可注 / 无命中文件）——按空处理，仍视为成功但不写回、不触碰游戏文件。
       deps.persistApplied(eff)
-      return { ok: true, replaced: 0 }
+      return { ok: true, replaced: 0, ...warn }
     }
 
     const replaced = await writeWindow(merged, entries, deps)
     deps.persistApplied(eff)
-    return { ok: true, replaced }
+    return { ok: true, replaced, ...warn }
   } catch (e) {
     return { ok: false, errorCode: 'failed', errorMessage: e instanceof Error ? e.message : String(e) }
   }
 }
 
-/** 还原域：'l10n'=只撤汉化；'fx'=只撤特效（大类 + 定向技能）；缺省=整体还原到官方原始。 */
-export type RestoreDomain = 'l10n' | 'fx'
+export type { RestoreDomain }
 
 /**
  * 还原补丁。按域还原时只撤销本域：另一页仍有已应用补丁则按「本域全关」重建剩余计划并
@@ -305,12 +309,15 @@ export async function restorePatches(deps: ApplyDeps, domain?: RestoreDomain): P
 
     if (domain) {
       const applied = deps.getAppliedOptions()
+      // 'l10n'=只撤补丁工具页；'fx'=只撤特效（大类 + 定向技能）；'atlas'=只撤异界标记。
       const eff: EffectiveOptions =
         domain === 'l10n'
-          ? { l10n: L10N_ALL_OFF, fx: applied.fx, skillDirs: applied.skillDirs, skillDims: applied.skillDims }
-          : { l10n: applied.l10n, fx: [], skillDirs: [], skillDims: {} }
-      // 含 qol：还原 fx 域时若 l10n 侧仍有 qol（或汉化）在身，重建剩余 l10n 域并写回，保留其补丁。
-      if (anyL10nDomain(eff.l10n) || anyFx(eff.fx, eff.skillDirs)) {
+          ? { ...applied, l10n: L10N_ALL_OFF }
+          : domain === 'fx'
+            ? { ...applied, fx: [], skillDirs: [], skillDims: {} }
+            : { ...applied, atlas: null }
+      // 其余域仍有补丁在身时，重建剩余域并写回，保留其补丁。
+      if (await anyDomain(eff, deps)) {
         const merged = await buildMergedPlan(eff, deps)
         const entries = planEntries(merged)
         if (entries.length > 0) {

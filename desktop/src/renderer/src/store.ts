@@ -6,7 +6,6 @@
 import { create } from 'zustand'
 import { modifier } from './modifier'
 import type { DisplayLang } from './modifier/match'
-import type { AtlasStrategy } from '@shared/atlas'
 import type { PatchEntry } from '@shared/patches'
 import type { AppSettings } from '@shared/auth'
 
@@ -20,11 +19,10 @@ export type ViewKey =
   | 'regex'
   | 'patches'
   | 'l10n'
-  | 'langworkshop'
   | 'fx'
   | 'settings'
 
-export const VIEW_KEYS: ViewKey[] = ['prices', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'l10n', 'langworkshop', 'fx', 'settings']
+export const VIEW_KEYS: ViewKey[] = ['prices', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'l10n', 'fx', 'settings']
 
 /** main 侧以 TRADE_ERR:{json} 形式抛出结构化 TradeError；解析失败退化为 NETWORK */
 /** 当前词库中的 poe2 联盟（modifier 是 live binding：联盟同步换库后须重新求值，不能模块级锁定） */
@@ -58,8 +56,6 @@ interface AppState {
   view: ViewKey
   lang: DisplayLang
   league: string
-  /** 「加载更多」进行中（追加取回，不清空已有结果） */
-  strategies: AtlasStrategy[]
   patches: PatchEntry[]
   patchesRefreshing: boolean
   /** 正在翻译的公告 threadId（null 表示无）；翻译失败信息 */
@@ -72,18 +68,17 @@ interface AppState {
   reconcileLeagues: () => void
   setLang: (l: DisplayLang) => void
   init: () => void
-  saveStrategy: (entry: AtlasStrategy) => Promise<void>
-  removeStrategy: (id: string) => Promise<void>
   refreshPatches: () => Promise<void>
   translatePatch: (threadId: string) => Promise<void>
   saveSettings: (next: AppSettings) => Promise<void>
+  /** 重新读取 main 侧设置（补丁应用后「上次实际应用」记录由 main 写入，需拉回） */
+  reloadSettings: () => Promise<void>
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
   view: initialView,
   lang: initialLang,
   league: latestLeague(),
-  strategies: [],
   patches: [],
   patchesRefreshing: false,
   translatingId: null,
@@ -118,7 +113,6 @@ export const useAppStore = create<AppState>((set, get) => ({
     void window.pot.settings.save({ ...get().settings, displayLang: l })
   },
   init: () => {
-    window.pot.atlas.list().then((strategies) => set({ strategies }))
     window.pot.patches.list().then((patches) => set({ patches }))
     // 默认联盟：未设置过则回退最新赛季，并同步给查价页 league（重启后已存的默认联盟也生效）
     window.pot.settings.get().then((s) => {
@@ -130,23 +124,6 @@ export const useAppStore = create<AppState>((set, get) => ({
     // macOS 红绿灯避让
     if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
   },
-
-
-
-
-
-  saveStrategy: async (entry) => {
-    const saved = await window.pot.atlas.save(entry)
-    set((s) => ({ strategies: [saved, ...s.strategies.filter((x) => x.id !== saved.id)] }))
-  },
-
-  removeStrategy: async (id) => {
-    await window.pot.atlas.remove(id)
-    set((s) => ({ strategies: s.strategies.filter((x) => x.id !== id) }))
-  },
-
-
-
 
   refreshPatches: async () => {
     set({ patchesRefreshing: true })
@@ -181,6 +158,10 @@ export const useAppStore = create<AppState>((set, get) => ({
     set({ settings: saved })
     applyTheme(saved.theme)
     if (saved.defaultLeague) set({ league: saved.defaultLeague })
+  },
+
+  reloadSettings: async () => {
+    set({ settings: await window.pot.settings.get() })
   },
 
   // 结果卡「校准此词缀」：记录目标 stat id 并切到市场汉化（工作台 mount/变更时消费定位）

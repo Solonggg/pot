@@ -77,9 +77,13 @@ flowchart LR
 trade2 通货并入 item 脊柱 `market_*` 镜像列（原 `currency`/`currency_alias` 表删除，通货名三语 =
 feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通货游戏内表述由 `item_currency_detail.tt` 派生（原 `currency_effect` 表删除）。
 
+### 异界标记域
+
+- `atlas_mark_affix`：换界石与碑牌的可标记词缀池（含 Pot 预设）。
+- `expedition_rumour`：岛屿传言 ↔ 地图与社区评级。
+
 ### 单行域
 
-- `atlas_payload`：异界八机制策略 JSON 单行。
 - `meta`：各数据域的来源版本与构建时间。
 
 ## 构建管线
@@ -88,7 +92,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 |---|---|
 | `npm run pipeline:modifier` | trade2 词缀、筛选、通货和三语数据 |
 | `npm run pipeline:craft` | poe2db 做装词缀、tag、变体权重与物品效果 |
-| `npm run pipeline:atlas` | 异界机制、石板、圣物和推荐配置 |
+| `npm run pipeline:atlas` | 异界标记：从解包的游戏文件生成换界石 / 碑牌词缀池与岛屿传言，写入预设 |
 | `npm run pipeline:items` | 物品目录与详情 |
 | `node desktop/pipeline/build-fx-skills/index.mjs` | 宝石、特效、通货/暗金详情和本地 UI 素材 |
 
@@ -101,7 +105,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 1. `node pipeline/build-patches/index.mjs`：补丁公告，读论坛前 3 页，大版本帖按新闻版式取正文。
 2. `npm run pipeline:modifier`：旧库改名为 `shared/data/game.db.prev`（不入库）再建新库。
 3. `POT_REFRESH=1 npm run pipeline:craft`：`POT_REFRESH=1` 忽略旧的 poe2db 缓存重新抓取，不加会沿用旧页面。
-4. `npm run pipeline:atlas`：异界快照是手工维护的；构建时会拿快照和 game.db 的石板词缀对比，打印新增、删除与数值变化，按提示改 `snapshot/tablet_mods_bilingual.json` 和 `recommend.mjs`。
+4. 用 `node tools/unpack-game.mjs` 解包新版游戏文件后跑 `npm run pipeline:atlas [解包目录]`：预设词缀或传言在新数据里找不到会直接报错，按 `doc/research/game/tablet-presets.md` 的方法复核后改 `pipeline/build-atlas-marks/presets.mjs`。
 5. `POT_REFRESH=1 npm run pipeline:items`：物品区解析数与页面标注的「/N」相差过大会直接报错、不写库（poe2db 改版的信号）。
 6. `POT_REFRESH=1 node pipeline/build-fx-skills/index.mjs`：本机没有 Bundles2 时，技能特效表与宝石颜色从 `game.db.prev` 恢复。
 7. `npm run check:data`、`npm run typecheck`、`npm test`；`modifier_stat` 等精确行数是对账快照，确认变化来自新数据后同步更新检查脚本与测试。
@@ -134,13 +138,13 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 
 `npm run check:data` 由 `desktop/pipeline/check-data-consistency.mjs` 执行，至少覆盖：
 
-- 23 张预期表存在且非空，关键表行数或下限满足要求。
+- 24 张预期表存在且非空，关键表行数或下限满足要求。
 - `modifier_stat` 的归属布尔列与历史总量对账。
 - `PRAGMA foreign_key_check` 无违规。
 - 词缀简中覆盖率达到阈值。
-- tooltip 和策略 JSON 可解析，物品/宝石分组值域合法。
+- tooltip JSON 可解析，物品/宝石分组值域合法。
 - 通货详情单源 JOIN 不断链，暗金图标覆盖率满足阈值。
-- 异界八机制齐全且 statId 回填率满足阈值。
+- 异界标记：换界石与 8 类碑牌词缀池非空、预设存在、岛屿传言评级合法。
 - `item_term` 译名词典不覆盖官方已有的译名。
 
 修改 schema、表名、内容阈值或 JSON 结构时，必须同步更新健康检查和相应测试。

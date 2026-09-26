@@ -1,52 +1,45 @@
 /**
- * 补丁工具视图（域 key 仍为 l10n）：汉化文本（简中化暂时停用 / T1·T2 标记 / 物价 / 用户校准）与视野地图
- * qol 补丁（小地图去雾 / 异界去雾 / 视距）同列合并展示；一个应用按钮提交整页（domain='l10n'），
- * 一次写回。应用与还原都只作用本页 l10n 域；特效侧由 main 沿用上次实际应用状态，两页互不影响。
+ * 补丁工具视图（域 key 仍为 l10n）：物价注入与视野地图 qol 补丁（小地图去雾 / 异界去雾 / 通货交换页签图标 / 视距）
+ * 同列展示；一个应用按钮提交整页（domain='l10n'），一次写回。应用与还原都只作用本页 l10n 域，
+ * 特效与异界标记由 main 沿用上次实际应用状态，互不影响。异界标记在「异界策略」页编辑，这里只读摘要。
  * author: wangjie
  */
 import { useEffect, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
 import type { L10nOptions, ViewDistance } from '@shared/gamefiles'
+import { normalizeAtlasMarks, resolveMarks, rumourEnabled } from '@shared/atlas-marks'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
 import { Switch } from '../components/Switch'
+import { atlasMarksData } from '../modifier/atlas-marks'
 import { useGamePatch } from './useGamePatch'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
 
 const DEFAULT_L10N: L10nOptions = {
-  simplified: false,
-  tierGold: false,
-  tierGold2: false,
   priceInject: false,
-  userText: false,
   minimapReveal: false,
   atlasReveal: false,
   viewDistance: 1,
   cxTabIcons: false
 }
 
-/** 补丁开关（顺序即渲染序）：汉化文本与视野地图去雾同列合并，视距与风险提示另接其后。 */
-const PATCH_TOGGLES = [
-  'simplified',
-  'userText',
-  'tierGold',
-  'tierGold2',
-  'priceInject',
-  'minimapReveal',
-  'atlasReveal',
-  'cxTabIcons'
-] as const
-
-/** 暂时停用的开关：恒显示关、恒禁用，提示「暂时停用」。 */
-const DISABLED_TOGGLES: ReadonlySet<string> = new Set(['simplified', 'userText'])
+/** 补丁开关（顺序即渲染序）。 */
+const PATCH_TOGGLES = ['priceInject', 'minimapReveal', 'atlasReveal', 'cxTabIcons'] as const
 
 /** 视距倍率标签选项（1× 文案带「默认」后缀，取 i18n）。 */
 const VIEW_DISTANCES: readonly ViewDistance[] = [1, 1.1, 1.25, 1.5]
 
-/** 暂时停用项（简中化/用户校准）编辑态与提交值一律强制 false（下次应用会移除已打的对应补丁）。 */
-function normalizeOpts(o: L10nOptions): L10nOptions {
-  return { ...o, simplified: false, userText: false }
+/** 只取本页字段（旧 settings.json 里已下线开关的残留键不带入提交）。 */
+function pickOpts(o: Partial<L10nOptions> | undefined): L10nOptions {
+  const v = { ...DEFAULT_L10N, ...(o ?? {}) }
+  return {
+    priceInject: !!v.priceInject,
+    minimapReveal: !!v.minimapReveal,
+    atlasReveal: !!v.atlasReveal,
+    viewDistance: v.viewDistance ?? 1,
+    cxTabIcons: !!v.cxTabIcons
+  }
 }
 
 export function L10nView({
@@ -58,49 +51,40 @@ export function L10nView({
 }): JSX.Element {
   const t = useT()
   const gp = useGamePatch()
-  const [opts, setOpts] = useState<L10nOptions>(() => normalizeOpts(settings.l10nOptions ?? DEFAULT_L10N))
+  const [opts, setOpts] = useState<L10nOptions>(() => pickOpts(settings.l10nOptions))
 
-  // 设置外部变更（如另一会话保存）时同步本地开关（并强制停用项关）。
+  // 设置外部变更（如另一会话保存）时同步本地开关。
   useEffect(() => {
-    setOpts(normalizeOpts(settings.l10nOptions ?? DEFAULT_L10N))
+    setOpts(pickOpts(settings.l10nOptions))
   }, [settings.l10nOptions])
 
-  // 统一提交：强制停用项关后落本地态 + 持久化编辑态。
   const commit = (next: L10nOptions): void => {
-    const norm = normalizeOpts(next)
-    setOpts(norm)
-    onSaveSettings({ ...settings, l10nOptions: norm })
+    setOpts(next)
+    onSaveSettings({ ...settings, l10nOptions: next })
   }
 
   const running = gp.status?.gameRunning ?? false
   const noPath = !(gp.status?.hasGamePath ?? false)
   const disabled = gp.busy || running || noPath
 
-  const onApply = (): void => {
-    // 提交本页整套 l10n 域开关（汉化 + qol）；停用项强制 false；特效侧沿用上次实际应用状态。
-    void gp.apply({ domain: 'l10n', l10n: normalizeOpts(opts) })
-  }
+  // 异界标记摘要（编辑态）：换界石 / 碑牌生效条数，传言注释开启时计全部传言。
+  const marks = resolveMarks(atlasMarksData.affixes, normalizeAtlasMarks(settings.atlasMarks))
+  const rumours = rumourEnabled(normalizeAtlasMarks(settings.atlasMarks)) ? atlasMarksData.rumours.length : 0
 
   return (
     <div className="gp-layout">
       <section className="settings-card">
         <h3>{t('l10nView.toggles.title')}</h3>
-        <p>{t('l10nView.toggles.desc')}</p>
         <div className="gp-toggles">
-          {PATCH_TOGGLES.map((k) => {
-            const off = DISABLED_TOGGLES.has(k)
-            return (
-              <Switch
-                key={k}
-                checked={off ? false : opts[k] ?? false}
-                disabled={gp.busy || off}
-                onChange={(v) => commit({ ...opts, [k]: v })}
-                label={t(`l10nView.toggle.${k}.title`)}
-                // 停用项显示「暂时停用」；其余标题自明。
-                hint={off ? t(`l10nView.toggle.${k}.disabledHint`) : undefined}
-              />
-            )
-          })}
+          {PATCH_TOGGLES.map((k) => (
+            <Switch
+              key={k}
+              checked={opts[k] ?? false}
+              disabled={gp.busy}
+              onChange={(v) => commit({ ...opts, [k]: v })}
+              label={t(`l10nView.toggle.${k}.title`)}
+            />
+          ))}
         </div>
 
         {/* 视距：复用 switch-row 排版对齐开关项；取值少，用全局 chip 标签单选（同词缀库基底先例）。 */}
@@ -126,13 +110,30 @@ export function L10nView({
           </div>
         </div>
 
+        <div className="gp-divider" />
+        <div className="link-row">
+          <div>
+            <strong>{t('atlasMarks.summary.title')}</strong>
+            <span>
+              {t('atlasMarks.summary.text', {
+                w: marks.filter((m) => m.target === 'waystone').length,
+                t: marks.filter((m) => m.target === 'tablet').length,
+                r: rumours
+              })}
+            </span>
+          </div>
+          <button type="button" className="btn small" onClick={() => useAppStore.getState().setView('atlas')}>
+            {t('atlasMarks.summary.edit')}
+          </button>
+        </div>
+
         <GamePatchActions
           disabled={disabled}
           busy={gp.busy}
           progress={gp.progress}
           stages={gp.stages}
           result={gp.lastResult}
-          onApply={onApply}
+          onApply={() => void gp.apply({ domain: 'l10n', l10n: opts })}
           onRestore={() => void gp.restore('l10n')}
           canRestore={gp.status?.state === 'patched'}
         />

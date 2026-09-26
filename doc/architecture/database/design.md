@@ -1,6 +1,8 @@
 # game.db 当前设计
 
-> 状态：现行。作者：wangjie。Schema 版本：v5，23 张业务表。
+> 状态：现行。作者：wangjie。Schema 版本：v6，24 张业务表。
+>
+> v6 变更（2026-09-27）：异界策略重做为词缀高亮，`atlas_payload` 删除，新增 `atlas_mark_affix`、`expedition_rumour`。
 >
 > v5 变更（2026-07-15）：做装通货机制参数代码化（`currency_craft` 删除，参数为 `desktop/src/shared/craft-solver/{catalog,omens}.ts` 常量）；
 > 通货游戏内表述由 `item_currency_detail.tt` JSON 的 mod 行派生（`currency_effect` 删除）；
@@ -83,9 +85,14 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 - 通货游戏内表述由 `item_currency_detail.tt` JSON 的 mod 行派生（原 `currency_effect` 表删除，tt 覆盖面 749 物品更全）。
 - `trade_item`（trade2 items 端点镜像，喂搜索建议）保留独立表；物品身份经 `item_ref` 连接。
 
+### 异界标记域
+
+- `atlas_mark_affix`：可标记词缀池，主键 (target, stat_id)，target 为 waystone 或 tablet；按标记用 stat 聚合同一词缀的各阶，带取值范围、三语模板（取自游戏描述文件）、碑牌类别和 Pot 预设（preset、preset_min）。
+- `expedition_rumour`：探险日志岛屿传言 ↔ 地图，主键为区域 Id，带三语传言与地图名、国服译名和社区评级。
+- 两表由 `desktop/pipeline/build-atlas-marks/` 从解包的游戏文件生成（2026-09-27 取代旧 `atlas_payload`）。
+
 ### 单行域
 
-- `atlas_payload`：完整异界策略 JSON，主键固定为 `data`。
 - `meta`：各来源版本与构建时间。
 
 ## 写入所有权
@@ -96,7 +103,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 | 做装 | `desktop/pipeline/build-craft/` | 更新 modifier、family、weight、exclusion 和物品效果；只更新 `modifier_tag.source='poe2db'` |
 | 物品 | `desktop/pipeline/build-items/` | UPSERT 物品脊柱与基础详情 |
 | 宝石与详情 | `desktop/pipeline/build-fx-skills/` | UPSERT 宝石、特效、通货和暗金详情 |
-| 异界 | `desktop/pipeline/build-atlas-strategies/` | 更新 `atlas_payload` |
+| 异界标记 | `desktop/pipeline/build-atlas-marks/` | 读解包的游戏文件，重建 `atlas_mark_affix`、`expedition_rumour` |
 
 跨 writer 的 `item_class`、`item`、`item_ref` 和 `modifier_tag` 不能由单域同步整表删除。
 

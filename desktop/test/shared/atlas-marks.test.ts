@@ -1,0 +1,93 @@
+/**
+ * 异界标记共享逻辑单测：生效清单、改动计数、传言注释文本、评级档位。
+ * author: wangjie
+ */
+import { describe, it, expect } from 'vitest'
+import {
+  annotateRumourText,
+  countPendingChanges,
+  DEFAULT_ATLAS_MARKS,
+  gradeReaches,
+  normalizeAtlasMarks,
+  resolveMarks,
+  type AtlasMarkAffix,
+  type AtlasMarksConfig,
+  type AtlasMarksData
+} from '@shared/atlas-marks'
+
+const affix = (over: Partial<AtlasMarkAffix>): AtlasMarkAffix => ({
+  key: 'tablet:x',
+  target: 'tablet',
+  statId: 'x',
+  kinds: ['common'],
+  gen: 'prefix',
+  modIds: [],
+  rangeMin: 1,
+  rangeMax: 2,
+  text: { en: '# x', tw: '# x', cn: '# x' },
+  preset: false,
+  presetMin: null,
+  sort: 0,
+  ...over
+})
+
+const PITS = affix({ key: 'waystone:pits', target: 'waystone', statId: 'pits', preset: true, presetMin: 3, rangeMin: 2, rangeMax: 3 })
+const MODS = affix({ key: 'tablet:mods', statId: 'mods', preset: true })
+const FREE = affix({ key: 'tablet:free', statId: 'free' })
+const DATA: AtlasMarksData = { affixes: [PITS, MODS, FREE], rumours: [] }
+const cfg = (over: Partial<AtlasMarksConfig> = {}): AtlasMarksConfig => ({ ...normalizeAtlasMarks(null), ...over })
+
+describe('resolveMarks', () => {
+  it('默认：全部预设生效，下限取预设值；未添加的自定义词缀不生效', () => {
+    expect(resolveMarks(DATA.affixes, cfg())).toEqual([
+      { key: 'waystone:pits', target: 'waystone', statId: 'pits', min: 3, range: [2, 3] },
+      { key: 'tablet:mods', target: 'tablet', statId: 'mods', min: null, range: [1, 2] }
+    ])
+  })
+
+  it('关闭预设、改下限（null = 任意数值）、添加与关闭自定义', () => {
+    const out = resolveMarks(
+      DATA.affixes,
+      cfg({ presetOff: ['tablet:mods'], presetMin: { 'waystone:pits': null }, custom: { 'tablet:free': { min: 2 } } })
+    )
+    expect(out.map((m) => [m.key, m.min])).toEqual([
+      ['waystone:pits', null],
+      ['tablet:free', 2]
+    ])
+    expect(resolveMarks(DATA.affixes, cfg({ custom: { 'tablet:free': { min: 2, off: true } } })).map((m) => m.key)).not.toContain('tablet:free')
+  })
+})
+
+describe('countPendingChanges', () => {
+  it('从未应用：每条生效标记与开启的传言注释都算改动', () => {
+    const data: AtlasMarksData = { ...DATA, rumours: [] }
+    expect(countPendingChanges(data, cfg(), null)).toBe(2 + 3)
+  })
+
+  it('与上次应用一致时为 0；改下限、关预设各算一项', () => {
+    const base = cfg()
+    expect(countPendingChanges(DATA, base, base)).toBe(0)
+    expect(countPendingChanges(DATA, cfg({ presetMin: { 'waystone:pits': 2 } }), base)).toBe(1)
+    expect(countPendingChanges(DATA, cfg({ presetOff: ['tablet:mods'] }), base)).toBe(1)
+    expect(countPendingChanges(DATA, cfg({ style: { withLabel: false } }), base)).toBe(1)
+  })
+})
+
+describe('传言注释', () => {
+  it('annotateRumourText：地图名 + 评级，达到档位高亮', () => {
+    expect(annotateRumourText('荒涼又糟糕……', '白化淺灘', 'D', DEFAULT_ATLAS_MARKS)).toEqual({
+      text: '荒涼又糟糕…… · 白化淺灘 D',
+      highlight: false
+    })
+    expect(annotateRumourText('殞落群星……', '殞空荒原', 'S+', DEFAULT_ATLAS_MARKS).highlight).toBe(true)
+  })
+
+  it('gradeReaches：S 档含 S+，A 档含 S 与 A+，关闭时不变色', () => {
+    expect(gradeReaches('S+', 'S')).toBe(true)
+    expect(gradeReaches('A+', 'S')).toBe(false)
+    expect(gradeReaches('S', 'A')).toBe(true)
+    expect(gradeReaches('B+', 'B')).toBe(true)
+    expect(gradeReaches('C', 'B')).toBe(false)
+    expect(gradeReaches('S+', null)).toBe(false)
+  })
+})

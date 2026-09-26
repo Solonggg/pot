@@ -4,7 +4,7 @@
 
 日期：2026-09-26
 
-状态：规划完成，待确认后实现
+状态：已实现（2026-09-27），待游戏内实测（见「限制与风险」1、2）
 
 界面原型：[异界策略（重做）（画布）](https://claude.ai/artifact/ACj3CCawLrYVfMxwUR5N7z)
 
@@ -54,21 +54,21 @@
 |---|---|---|
 | 可标记词缀池：游戏词缀 Id、标记用 stat、所在 csd、三语规则模板、取值范围、前后缀 | 游戏内容 | game.db 新表 `atlas_mark_affix`（`target` 为 waystone 或 tablet），由管线从解包的 `mods` / `stats` / csd 生成；同步更新 `check:data` |
 | 传言 ↔ 区域 Id ↔ 地图名（英 / 繁 / 简） | 游戏内容 | game.db 新表 `expedition_rumour`，由管线从解包文件生成；同步更新 `check:data` |
-| 预设：换界石与碑牌的高价值词缀（含默认数值下限）、传言社区评级、国服译名 | Pot 维护的攻略数据 | `atlas_payload` 新增 `marks` 段，随版本更新 |
+| 预设：换界石与碑牌的高价值词缀（含默认数值下限）、传言社区评级、国服译名 | Pot 维护的攻略数据 | 维护在 `desktop/pipeline/build-atlas-marks/presets.mjs`，由管线写进上面两张表的 `preset`、`preset_min`、`grade`、`alias_cn` 列 |
 | 玩家的修改：关闭的预设、自定义词缀、数值下限、评级 | 用户配置 | `settings.json` 的 `atlasMarks`；应用后另存 `appliedAtlasMarks`，用于提示「有改动未应用」 |
 
-`atlasMarks` 结构（键为 `target:statId`，例如 `tablet:map_number_of_additional_mods`）：
+`atlasMarks` 结构（键为 `target:statId`，例如 `tablet:map_number_of_additional_mods`；类型与纯逻辑在 `desktop/src/shared/atlas-marks.ts`）：
 
 ```ts
-interface AtlasMarks {
+interface AtlasMarksConfig {
   presetOff: string[] // 被玩家关闭的预设
   presetMin: Record<string, number | null> // 玩家改过的预设下限；null 表示任意数值
-  custom: Record<string, { min: number | null }> // 玩家自定义添加的词缀
+  custom: Record<string, { min: number | null; off?: boolean }> // 玩家自定义添加的词缀
   rumour: {
-    grades: Record<string /* worldarea Id */, Grade>
+    grades: Record<string /* worldarea Id */, RumourGrade>
     showMap: boolean
     showGrade: boolean
-    colorFrom: Grade | null
+    colorFrom: 'S' | 'A' | 'B' | null // 该档及以上整条变色；null = 不变色
   }
   style: {
     withLabel: boolean
@@ -76,13 +76,15 @@ interface AtlasMarks {
 }
 ```
 
+「上次实际应用」的配置由 main 写入 `appliedAtlasMarks`；renderer 保存设置时不能覆盖任何 `applied*` 字段（设置保存 IPC 保留 main 侧现值）。
+
 ### 补丁生成（main，并入 l10n 计划）
 
 1. **词缀标记**
    - 按 `target` 选描述文件：换界石改 `map_stat_descriptions.csd`（stat 只在总表里时改 `stat_descriptions.csd`），碑牌改 `tablet_stat_descriptions.csd`；碑牌文件里没有该 stat 时，把总表里的块复制进去再改。
    - 定位客户端语言段：`Traditional Chinese`，客户端为英文时则是英文基准段。
    - 改写规则行：
-     - 改该段全部正数规则（`1`、`2|#`、`#` 等），不改带 `negate` 的反向规则。
+     - 改该段里覆盖词缀取值范围的规则（取值为负的词缀显示在带 `negate` 的「減少」规则上，同样要改）；没有取值范围时改全部正数规则。
      - 整句包 `<rgb(77,255,106)>{{…}}`（亮绿，固定不可选；2026-09-26 画布评论确认）；`withLabel` 开启时在句末追加 `【高價】`（英文客户端追加 ` [Value]`）。
      - 有 `min` 时不改原规则，而是在前面插入 `min|#` 的着色规则并把计数加一，低于阈值的数值落到原规则保持原样。
    - 单测覆盖：数值 1 的无数字文案、`2|#` 与下限 3 的组合、`#|-1` 反向规则不受影响、`[Token|文字]` 标记在 `{{ }}` 内保持原样。
@@ -90,7 +92,7 @@ interface AtlasMarks {
    - 每次应用时从游戏读取 `endgamemaps`（客户端语言版）和 `worldareas`，以区域 Id 为键拼出 `原文 · 地图名 评级`，调用 `rewriteCells` 改写偏移 227。
    - 不信任数据库里的行号。
    - 评级达到 `colorFrom` 时整条包 `<rgb>`。对话框是否支持富文本需要实测，不支持时降级为纯文本（由应用前的探针决定，结果写进 oplog）。
-3. **合并**：移除简中化和 T 标记后，l10n 计划里只剩物价注入会改 dat 名称列，与本功能改的 csd 和 `endgamemaps` 不重叠，不需要新增应用域。
+3. **合并**：新增应用域 `atlas`，与 l10n / fx / fxSkills 并列：异界策略页只提交本页配置，其余页沿用上次实际应用状态，还原也可以只撤 `atlas` 域。本功能改的 csd 和 `endgamemaps` 与物价注入、去迷雾、特效改的文件不重叠，合并后仍一次写回。传言列偏移校验失败只跳过传言注释，结果里带非致命提示，其他补丁照常写回。
 
 ### 界面
 
@@ -99,7 +101,7 @@ interface AtlasMarks {
 界面不放说明性注释文案（开关下的说明、面板副标题、表格底部说明等）；确需添加时先征得产品同意（2026-09-26 画布评论确认）。
 
 - 入口：侧栏「异界策略」不变，整页内容替换。
-- 页签（`.tabs`）：换界石 │ 辐照 · 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 探险。辐照石板只有通用词缀，相当于通用碑牌，放在碑牌第一位。每个页签前放 22px 图标：碑牌页用对应玩法的异界地图图标（游戏 `art/textures/interface/2d/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontent{breach,abyss,ritual,delirium,incursion,mapboss,irradiated,expedition}.dds`，BC7，104×104；由管线转为 webp 放入 `shared/assets/ui/`），换界石页用物品图标 `item-icons/endgamemap15.webp`；均经 `pot-icon://` 读取。不用碑牌物品图标，8 种碑牌外观相近，不易识别（2026-09-26 画布评论确认）。
+- 页签（`.tabs`）：换界石 │ 辐照 · 裂隙 · 深渊 · 仪式 · 迷雾 · 神庙 · 霸主 · 探险。辐照石板只有通用词缀，相当于通用碑牌，放在碑牌第一位。每个页签前放 22px 图标：碑牌页用对应玩法的异界地图图标（游戏 `art/textures/interface/2d/2dart/uiimages/ingame/atlasscreen/atlasiconcontent/atlasiconcontent{breach,abyss,ritual,delirium,incursion,mapboss,irradiated,expedition}.dds`，BC7，104×104；转为 webp 放入 `shared/assets/ui/atlas-*.webp`；BC7 解码不在管线内，游戏更新图标时需手动重新导出），换界石页用物品图标 `item-icons/endgamemap15.webp`；均经 `pot-icon://` 读取。不用碑牌物品图标，8 种碑牌外观相近，不易识别（2026-09-26 画布评论确认）。
   - 碑牌页先列该碑牌的专属词缀，再列 19 条通用词缀，中间用分组行「通用词缀」隔开。通用词缀在任一页开关都会同步到全部碑牌。
   - 辐照石板没有专属词缀，页内只有通用词缀。
   - 探险页用一级 `.seg-btn` 切换「石板词缀 / 岛屿传言」。
@@ -157,7 +159,8 @@ interface AtlasMarks {
 
 ## 待确认
 
-1. 碑牌预设与候选见[碑牌预设调研](../research/game/tablet-presets.md)，请确认；换界石预设待同样方法补齐。
+1. 碑牌预设按[碑牌预设调研](../research/game/tablet-presets.md)里的建议实现，候选词缀未加入；产品还未逐条确认。
+2. 换界石预设目前是 4 条深渊类词缀（额外深渊 ≥3、被深渊占据、通往深渊头目、深渊坑洞总是含有奖励），尚未按碑牌的方法做证据核验。
 
 ## 验收
 

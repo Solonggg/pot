@@ -1,0 +1,97 @@
+/**
+ * 探险日志岛屿传言注释：在「未知海域 › 島嶼傳言」的传言文本后追加真实地图名与评级，高评级整条变色。
+ * 调研：doc/research/game/expedition-rumours.md
+ *
+ * 数据关系（以区域 Id 为键，不写死行号）：
+ *   endgamemaps 偏移 227 = 传言文本；偏移 0 = worldareas 外键；worldareas 偏移 0 = 区域 Id、偏移 8 = 地图名。
+ * 赛季更新可能改列偏移：只改「外键指向已知区域、且文本与已知传言原文（繁中或英文）一致」的行；
+ * 一行都对不上时抛错，由调用方跳过传言注释而不中断其他补丁。
+ * author: wangjie
+ */
+import type { AtlasMarksConfig, ExpeditionRumour, RumourGrade } from '@shared/atlas-marks'
+import { annotateRumourText, rumourGrade } from '@shared/atlas-marks'
+import {
+  parseDat,
+  readCellString,
+  readForeignRowId,
+  rewriteCells,
+  type CellEdit,
+  type StringColumn
+} from '../l10n/datc64'
+
+export const EGM_RUMOUR_COL: StringColumn = { name: 'Rumour', offset: 227, localized: true }
+export const EGM_AREA_OFFSET = 0
+export const WA_ID_COL: StringColumn = { name: 'Id', offset: 0 }
+export const WA_NAME_COL: StringColumn = { name: 'Name', offset: 8, localized: true }
+
+/** 高评级变色：对话框是浅色羊皮纸底，用深橙而不是词缀的亮绿。 */
+export const RUMOUR_RGB = '164,86,11'
+
+/** 客户端语言对应的表路径（英文客户端即基准表）。 */
+export function rumourTablePaths(clientLang: string): {
+  egmEn: string
+  egmLoc: string
+  waEn: string
+  waLoc: string
+} {
+  const lang = clientLang.trim().toLowerCase()
+  const loc = (name: string): string =>
+    !lang || lang === 'english' ? `data/balance/${name}.datc64` : `data/balance/${lang}/${name}.datc64`
+  return {
+    egmEn: 'data/balance/endgamemaps.datc64',
+    egmLoc: loc('endgamemaps'),
+    waEn: 'data/balance/worldareas.datc64',
+    waLoc: loc('worldareas')
+  }
+}
+
+/** 拼注释后的传言文本（达到变色档位整条包 <rgb>）。 */
+export function annotateRumour(
+  text: string,
+  mapName: string,
+  grade: RumourGrade,
+  config: AtlasMarksConfig
+): string {
+  const out = annotateRumourText(text, mapName, grade, config)
+  return out.highlight ? `<rgb(${RUMOUR_RGB})>{{${out.text}}}` : out.text
+}
+
+/**
+ * 改写客户端语言版 endgamemaps 的传言列。
+ * @param egmLoc 客户端语言版 endgamemaps（改写对象）。
+ * @param waEn 英文 worldareas（取区域 Id）。
+ * @param waLoc 客户端语言版 worldareas（取地图名）。
+ * @param rumours 已知传言清单（game.db；决定评级，也用于校验列偏移）。
+ * @returns 改写后的字节；无改动返回 null。
+ */
+export function injectRumours(
+  egmLoc: Buffer,
+  waEn: Buffer,
+  waLoc: Buffer,
+  rumours: ExpeditionRumour[],
+  config: AtlasMarksConfig
+): Buffer | null {
+  const egm = parseDat(egmLoc)
+  const waE = parseDat(waEn)
+  const waL = parseDat(waLoc)
+  if (waE.rowCount !== waL.rowCount) throw new Error('岛屿传言：worldareas 语言表与英文表行数不一致')
+  if (egm.rowLen < EGM_RUMOUR_COL.offset + 8) throw new Error('岛屿传言：endgamemaps 行宽不足，列偏移可能已变')
+  const known = new Map(rumours.map((r) => [r.areaId, r]))
+  const edits: CellEdit[] = []
+  let seen = 0
+  for (let row = 0; row < egm.rowCount; row++) {
+    const text = readCellString(egm, row, EGM_RUMOUR_COL)
+    if (!text) continue
+    const areaRow = readForeignRowId(egm, row, EGM_AREA_OFFSET)
+    if (areaRow === null || areaRow >= waE.rowCount) continue
+    const rumour = known.get(readCellString(waE, areaRow, WA_ID_COL))
+    if (!rumour || (text !== rumour.rumour.tw && text !== rumour.rumour.en)) continue
+    seen++
+    const next = annotateRumour(text, readCellString(waL, areaRow, WA_NAME_COL), rumourGrade(rumour, config), config)
+    if (next !== text) edits.push({ row, col: EGM_RUMOUR_COL, newValue: next })
+  }
+  if (rumours.length > 0 && seen === 0) {
+    throw new Error('岛屿传言：endgamemaps 里没有找到已知传言，列偏移可能已变')
+  }
+  return edits.length ? rewriteCells(egm, edits) : null
+}

@@ -1,9 +1,7 @@
 import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
 import { IPC, type WindowAction } from '@shared/ipc'
-import { registerAtlasIpc } from './atlas'
 import { registerRegexPresetsIpc } from './regex-presets'
-import { registerL10nUserIpc } from './l10n/user-overrides'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
 import { registerSettingsIpc, loadSettings } from './settings'
@@ -88,9 +86,7 @@ function createMainWindow(): BrowserWindow {
 
 app.whenReady().then(() => {
   registerIconProtocol()
-  registerAtlasIpc()
   registerRegexPresetsIpc()
-  registerL10nUserIpc()
   registerPatchesIpc()
   registerPricesIpc()
   // 保存设置后重新调度物价同步与速取热键：改设置即生效（无需重启）
