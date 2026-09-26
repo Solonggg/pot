@@ -14,6 +14,8 @@
 | 异界机制 0.5 | [异界机制调研](game/atlas-mechanics-0.5.md) |
 | 汉化、特效屏蔽与正则工具 | [调研总结](game/localization-effects-regex.md) |
 | 小地图去雾、视距调整、异界去雾补丁 | [补丁工具调研](game/patch-tools-defog-camera.md) |
+| 游戏文件解包与各目录用途 | [游戏文件目录地图](game/game-files-layout.md) |
+| 探险日志岛屿传言与地图对照 | [岛屿传言](game/expedition-rumours.md) |
 
 ## 原始证据
 
