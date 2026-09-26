@@ -35,9 +35,14 @@ export interface GamePathCandidate {
   exeFound: boolean
 }
 
+/** 界面主题：dark=深色（默认）/ light=浅色 */
+export type AppTheme = 'dark' | 'light'
+
 export interface AppSettings {
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
+  /** 界面主题（缺省 dark）；物品 tooltip 等游戏还原区任何主题下都保持深色 */
+  theme?: AppTheme
   translator: TranslatorTool
   /** 后台自动同步物价（默认 true）：冷启动/超同步间隔自动全量同步 poe2scout 行情；关闭则仅手动同步 */
   autoSyncPrices: boolean

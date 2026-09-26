@@ -48,6 +48,9 @@ const cn: Record<string, string> = {
 
   // —— 设置 SettingsView ——
   'settings.lang.uiLang': '界面语言',
+  'settings.theme': '外观',
+  'settings.theme.dark': '深色',
+  'settings.theme.light': '浅色',
   'settings.lang.translator': '公告翻译器',
   'settings.translator.claude': '本地 claude CLI',
   'settings.translator.codex': '本地 codex CLI',

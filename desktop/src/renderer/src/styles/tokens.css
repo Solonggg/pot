@@ -59,7 +59,10 @@
   src: url('../assets/fonts/fontin-smallcaps-webfont.woff') format('woff');
 }
 
-:root {
+/* 深色主题（默认）。同一组变量也声明在浅色主题下的游戏还原区（物品 tooltip、做装物品卡片与 tip），
+   这些区域模拟游戏画面，任何主题下都保持深色；浅色主题见下方 [data-theme='light'] 块。 */
+:root,
+:root[data-theme='light'] :is(.poe-tt, .cs2-card, .cs2-tip) {
   /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
   color-scheme: dark;
   /* 暖黑基底 */
@@ -120,6 +123,28 @@
   --affix-essence: #7fb88f;
   --affix-essence-line: #3d6b4a;
   --affix-crafted-line: #3a3f6b;
+  /* 主题相关的表面与控件底（原各视图硬编码，2026-09-27 为浅色主题收拢为变量）。
+     --well / --lift / --shadow 是配色基准，视图用 color-mix(in srgb, var(--well) N%, transparent) 取不同深浅。 */
+  --field-bg: rgba(0, 0, 0, 0.35);
+  --chip-bg: rgba(0, 0, 0, 0.3);
+  --well: #000;
+  --lift: #fff;
+  --shadow: #000;
+  --btn-bg: var(--btn-bg);
+  --btn-bg-hover: var(--btn-bg-hover);
+  --btn-primary-bg: linear-gradient(180deg, #ddb672, #b08646 52%, #ac9563);
+  --btn-primary-bg-hover: var(--btn-primary-bg-hover);
+  --btn-primary-line: #5e4a23;
+  --titlebar-bg: var(--titlebar-bg);
+  --sidebar-bg: var(--sidebar-bg);
+  --statusbar-bg: #0d0a07;
+  --popover-bg: #14100a;
+  --toast-bg: #16110a;
+  --drawer-bg: var(--drawer-bg);
+  --backdrop: var(--backdrop);
+  --scrollbar-thumb: #2e2718;
+  --on-gold: #1a1206;
+  --danger-text: #d98a85;
   /* 字体栈全部以内嵌字体打头，系统字体仅作最终回退（对齐官网：标题 OptimusPrinceps≈Cinzel，
      正文 Fontin）；CJK 统一由内嵌 Noto Serif SC Variable 承接，摆脱 SimSun/雅黑渲染差异。 */
   --font-display: 'Cinzel', 'Noto Serif SC Variable', 'Palatino', 'Palatino Linotype', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
@@ -139,6 +164,78 @@
   --fs-chip: 11px; /* chip 文字 */
 }
 
+/* 浅色主题（设置 → 外观；2026-09-27 画布方案 B「纸白中性」）：白色表面、中性灰字，古铜只做强调。
+   稀有度与做装领域色在浅底上换同色系深色版，保证可读；游戏还原区仍用上方深色原色。 */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-deep: #e9e8e4;
+  --bg: #f2f1ee;
+  --surface: #ffffff;
+  --surface-2: #f6f5f2;
+  --surface-hover: #eeede9;
+  --gold: #7d5f2a;
+  --gold-bright: #5a4118;
+  --gold-dim: #b39a6b;
+  --gold-line: #d6cdbb;
+  --border: #dcd9d2;
+  --border-soft: #e9e7e2;
+  --gold-gradient: linear-gradient(180deg, #8c6a2c, #5a4118);
+  --gold-glow: #7d5f2a;
+  --fg: #24221f;
+  --fg-2: #4d4943;
+  --muted: #69655d;
+  --faint: #85807a;
+  --success: #3f7a48;
+  --warn: #93601f;
+  --danger: #9b3530;
+  --rarity-normal: #5f5f5f;
+  --rarity-magic: #4b4bc8;
+  --rarity-rare: #857000;
+  --rarity-unique: #9a521c;
+  --mod-blue: #4b4bc8;
+  --craft-prefix: #b83d72;
+  --craft-prefix-line: rgba(184, 61, 114, 0.5);
+  --craft-prefix-bg: rgba(184, 61, 114, 0.08);
+  --craft-suffix: #2f64b0;
+  --craft-suffix-line: rgba(47, 100, 176, 0.5);
+  --craft-suffix-bg: rgba(47, 100, 176, 0.08);
+  --craft-ess: #1b8390;
+  --craft-ess-bright: #146d78;
+  --craft-ess-line: #7cc3cc;
+  --craft-ess-bg: rgba(27, 131, 144, 0.12);
+  --craft-des: #4b7a26;
+  --craft-des-bright: #3c6620;
+  --craft-des-line: #a3c586;
+  --craft-des-bg: rgba(75, 122, 38, 0.12);
+  --affix-fracture: #8a6a2a;
+  --affix-fracture-line: #cdb98a;
+  --affix-desecrate: #7a4fa8;
+  --affix-desecrate-line: #c9b3e0;
+  --affix-essence: #3c7a4f;
+  --affix-essence-line: #a5cdb0;
+  --affix-crafted-line: #b0b4e0;
+  --field-bg: #ffffff;
+  --chip-bg: #ffffff;
+  --well: rgba(60, 50, 30, 0.25);
+  --lift: rgba(60, 50, 30, 0.5);
+  --shadow: rgba(60, 45, 20, 0.3);
+  --btn-bg: linear-gradient(180deg, #ffffff, #f1f0ec);
+  --btn-bg-hover: linear-gradient(180deg, #f6f5f2, #e9e7e2);
+  --btn-primary-bg: linear-gradient(180deg, #9a7636, #7a5a22);
+  --btn-primary-bg-hover: linear-gradient(180deg, #a8843f, #86642a);
+  --btn-primary-line: #5a4118;
+  --titlebar-bg: #fbfaf8;
+  --sidebar-bg: #f7f6f3;
+  --statusbar-bg: #f7f6f3;
+  --popover-bg: #ffffff;
+  --toast-bg: #ffffff;
+  --drawer-bg: #ffffff;
+  --backdrop: rgba(40, 35, 25, 0.3);
+  --scrollbar-thumb: #cfcac0;
+  --on-gold: #ffffff;
+  --danger-text: #9b3530;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -154,7 +251,7 @@ body {
   color: var(--fg);
   font: 13px/1.5 var(--font-body);
   background:
-    radial-gradient(1100px 500px at 50% -10%, rgba(172, 149, 99, 0.07), transparent 60%),
+    radial-gradient(1100px 500px at 50% -10%, color-mix(in srgb, var(--gold) 7%, transparent), transparent 60%),
     radial-gradient(900px 600px at 85% 110%, rgba(120, 50, 30, 0.05), transparent 55%),
     var(--bg-deep);
 }
@@ -187,7 +284,7 @@ select,
   border: 1px solid var(--border);
   border-radius: 3px;
   padding: 4px 26px 4px 9px;
-  background-color: rgba(0, 0, 0, 0.35);
+  background-color: var(--field-bg);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23ac9563' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 8px center;
@@ -260,8 +357,8 @@ select optgroup {
   list-style: none;
   border: 1px solid var(--gold-line);
   border-radius: 3px;
-  background: #14100a;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  background: var(--popover-bg);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--shadow) 60%, transparent);
   max-height: 260px;
   overflow: auto;
 }
@@ -273,7 +370,7 @@ select optgroup {
   white-space: nowrap;
 }
 .ui-select-pop li[data-active] {
-  background: rgba(172, 149, 99, 0.14);
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
   color: var(--fg);
 }
 .ui-select-pop li[aria-selected='true'] {
@@ -287,13 +384,13 @@ a:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(172, 149, 99, 0.5);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 50%, transparent);
   position: relative;
   z-index: 2;
 }
 ::selection {
   background: var(--gold);
-  color: #1a1206;
+  color: var(--on-gold);
 }
 ::-webkit-scrollbar {
   width: 9px;
@@ -303,7 +400,7 @@ summary:focus-visible,
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2e2718;
+  background: var(--scrollbar-thumb);
   border: 2px solid var(--bg-deep);
   border-radius: 5px;
 }

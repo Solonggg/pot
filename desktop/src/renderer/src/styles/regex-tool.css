@@ -2,9 +2,9 @@
 .regex-scene-wrap { min-height: 100%; display: flex; flex-direction: column; }
 /* 场景切换分类条（样式对齐做装模拟基底组分类条） */
 .regex-scenebar { display: flex; gap: 6px; padding: 14px 22px 0; }
-.regex-scene-btn { padding: 5px 14px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font: 600 12px var(--font-display); letter-spacing: 0.03em; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.regex-scene-btn { padding: 5px 14px; border: 1px solid var(--border); border-radius: 4px; background: color-mix(in srgb, var(--well) 24%, transparent); color: var(--fg-2); font: 600 12px var(--font-display); letter-spacing: 0.03em; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
 .regex-scene-btn:hover { border-color: var(--gold-line); color: var(--fg); }
-.regex-scene-btn.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
+.regex-scene-btn.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold-bright); }
 
 .regex-layout { min-height: 100%; display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: 14px; padding: 14px 22px 18px; align-items: start; }
 .regex-left { display: grid; gap: 12px; }
@@ -13,27 +13,27 @@
 .regex-panel .hint { color: var(--faint); font-size: 11px; margin: -6px 0 10px; }
 .regex-add-row { display: grid; grid-template-columns: 90px 1fr; gap: 8px; margin-bottom: 10px; }
 .group-chip-list { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
-.regex-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.3); padding: 5px 9px; font-size: 12px; color: var(--fg-2); }
+.regex-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 3px; background: color-mix(in srgb, var(--well) 30%, transparent); padding: 5px 9px; font-size: 12px; color: var(--fg-2); }
 .regex-chip .tk { color: var(--gold); font: 11px var(--font-mono); }
-.regex-chip .collide { color: var(--warn); font-size: 10px; border: 1px solid rgba(192, 138, 62, 0.4); border-radius: 2px; padding: 0 4px; cursor: help; }
-.regex-chip.exclude { border-color: rgba(168, 66, 60, 0.45); }
+.regex-chip .collide { color: var(--warn); font-size: 10px; border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); border-radius: 2px; padding: 0 4px; cursor: help; }
+.regex-chip.exclude { border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
 .regex-chip.exclude .tk { color: var(--danger); }
 .regex-chip button { border: 0; background: transparent; color: var(--faint); padding: 0; }
 .regex-chip button:hover { color: var(--danger); }
 .regex-empty { color: var(--faint); font-size: 12px; align-self: center; }
 
 .regex-output-panel { position: sticky; top: 0; }
-.regex-output { border: 1px solid var(--gold-line); border-radius: 3px; background: rgba(0, 0, 0, 0.45); padding: 12px; font: 13px/1.6 var(--font-mono); color: var(--fg); word-break: break-all; min-height: 64px; user-select: all; }
+.regex-output { border: 1px solid var(--gold-line); border-radius: 3px; background: color-mix(in srgb, var(--well) 45%, transparent); padding: 12px; font: 13px/1.6 var(--font-mono); color: var(--fg); word-break: break-all; min-height: 64px; user-select: all; }
 .regex-output.empty { color: var(--faint); user-select: none; }
 .regex-meta { display: flex; align-items: center; justify-content: space-between; margin-top: 9px; }
 .regex-count { font: 12px var(--font-mono); color: var(--muted); }
 .regex-count.over { color: var(--danger); }
 .regex-count b { color: var(--fg); }
 
-.regex-preview textarea { width: 100%; min-height: 110px; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.35); color: var(--fg); padding: 8px 10px; font: 12px/1.5 var(--font-mono); resize: vertical; }
+.regex-preview textarea { width: 100%; min-height: 110px; border: 1px solid var(--border); border-radius: 3px; background: var(--field-bg); color: var(--fg); padding: 8px 10px; font: 12px/1.5 var(--font-mono); resize: vertical; }
 .preview-lines { margin-top: 9px; display: grid; gap: 2px; }
 .preview-line { padding: 2px 8px; font: 12px/1.5 var(--font-mono); color: var(--muted); border-radius: 2px; }
-.preview-line.hit { color: var(--rarity-rare); background: rgba(255, 255, 119, 0.07); border-left: 2px solid var(--rarity-rare); }
+.preview-line.hit { color: var(--rarity-rare); background: color-mix(in srgb, var(--rarity-rare) 7%, transparent); border-left: 2px solid var(--rarity-rare); }
 .preview-excluded { margin-top: 8px; color: var(--danger); font-size: 12px; }
 .preview-ok { margin-top: 8px; color: var(--success); font-size: 12px; }
 
@@ -41,16 +41,16 @@
 .regex-vendor .rv-group { margin-bottom: 12px; }
 .rv-label { display: block; font: 600 11px var(--font-display); letter-spacing: 0.03em; color: var(--fg-2); margin-bottom: 6px; }
 .rv-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.rv-chip { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); color: var(--fg-2); font-size: 11px; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
+.rv-chip { padding: 4px 9px; border: 1px solid var(--border); border-radius: 4px; background: color-mix(in srgb, var(--well) 24%, transparent); color: var(--fg-2); font-size: 11px; cursor: pointer; transition: border-color 0.12s, color 0.12s, background 0.12s; }
 .rv-chip:hover { border-color: var(--gold-line); color: var(--fg); }
-.rv-chip.active { border-color: var(--gold); background: rgba(172, 149, 99, 0.18); color: var(--gold-bright); }
+.rv-chip.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 18%, transparent); color: var(--gold-bright); }
 .rv-nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .rv-num { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--fg-2); }
 .rv-num .input { min-height: 28px; }
 
 /* —— 字符预算条：分段占用可视化 —— */
 .regex-budget { margin-top: 10px; }
-.regex-budget-bar { display: flex; gap: 2px; height: 8px; border-radius: 3px; overflow: hidden; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--border); }
+.regex-budget-bar { display: flex; gap: 2px; height: 8px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--well) 40%, transparent); border: 1px solid var(--border); }
 .regex-budget-seg { display: block; min-width: 3px; background: var(--gold-dim); }
 .regex-budget-seg:nth-child(even) { background: var(--gold); }
 .regex-budget-bar.over .regex-budget-seg { background: var(--danger); }
@@ -65,32 +65,32 @@
 /* —— 我的公式列表 —— */
 .regex-presets-panel { margin: 14px 22px 18px; }
 .regex-preset-list { display: grid; gap: 8px; }
-.regex-preset-item { border: 1px solid var(--border); border-radius: 4px; background: rgba(0, 0, 0, 0.24); padding: 9px 11px; }
+.regex-preset-item { border: 1px solid var(--border); border-radius: 4px; background: color-mix(in srgb, var(--well) 24%, transparent); padding: 9px 11px; }
 .regex-preset-head { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
 .regex-scene-tag { font: 600 10px var(--font-display); letter-spacing: 0.03em; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-line); color: var(--gold); }
 .regex-scene-tag.vendor { color: var(--gold-bright); border-color: var(--gold-dim); }
 .regex-preset-name { flex: 1 1 auto; color: var(--fg); font-size: 13px; }
 .regex-preset-len { font: 11px var(--font-mono); color: var(--muted); }
-.regex-preset-out { font: 11px/1.5 var(--font-mono); color: var(--fg-2); word-break: break-all; padding: 6px 8px; background: rgba(0, 0, 0, 0.35); border-radius: 3px; margin-bottom: 6px; max-height: 54px; overflow: auto; }
+.regex-preset-out { font: 11px/1.5 var(--font-mono); color: var(--fg-2); word-break: break-all; padding: 6px 8px; background: color-mix(in srgb, var(--well) 35%, transparent); border-radius: 3px; margin-bottom: 6px; max-height: 54px; overflow: auto; }
 .regex-preset-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .regex-preset-rename { width: 100%; }
 
 /* —— v3 词缀条件组编辑器 —— */
 .regex-groups { display: grid; gap: 10px; }
-.cg-card { border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(0, 0, 0, 0.22); }
-.cg-card.exclude { border-color: rgba(168, 66, 60, 0.5); }
+.cg-card { border: 1px solid var(--gold-line); border-radius: 4px; background: color-mix(in srgb, var(--well) 22%, transparent); }
+.cg-card.exclude { border-color: color-mix(in srgb, var(--danger) 50%, transparent); }
 .cg-head { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-bottom: 1px dashed var(--border); }
-.cg-kind { font: 600 10px var(--font-display); letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--gold); color: var(--gold-bright); background: rgba(172, 149, 99, 0.14); white-space: nowrap; }
-.cg-card.exclude .cg-kind { border-color: var(--danger); color: #d98a85; background: rgba(168, 66, 60, 0.14); }
+.cg-kind { font: 600 10px var(--font-display); letter-spacing: 0.04em; padding: 2px 8px; border-radius: 3px; border: 1px solid var(--gold); color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 14%, transparent); white-space: nowrap; }
+.cg-card.exclude .cg-kind { border-color: var(--danger); color: var(--danger-text); background: color-mix(in srgb, var(--danger) 14%, transparent); }
 .cg-title { font-size: 12px; color: var(--fg-2); }
-.cg-token { margin-left: auto; font: 11px var(--font-mono); color: var(--gold); background: rgba(0, 0, 0, 0.35); border-radius: 2px; padding: 2px 7px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cg-card.exclude .cg-token { color: #d98a85; }
+.cg-token { margin-left: auto; font: 11px var(--font-mono); color: var(--gold); background: color-mix(in srgb, var(--well) 35%, transparent); border-radius: 2px; padding: 2px 7px; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cg-card.exclude .cg-token { color: var(--danger-text); }
 .cg-del { border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 13px; padding: 0 2px; }
 .cg-del:hover { color: var(--danger); }
 .cg-body { padding: 9px 10px; }
 .cg-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; align-items: center; }
 .cg-or-sep { color: var(--faint); font-size: 10px; margin-right: 4px; }
-.chip-num { display: inline-flex; align-items: center; gap: 2px; font: 11px var(--font-mono); color: var(--gold-bright); background: rgba(172, 149, 99, 0.12); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 5px; }
+.chip-num { display: inline-flex; align-items: center; gap: 2px; font: 11px var(--font-mono); color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 12%, transparent); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 5px; }
 .chip-num input { width: 34px; border: 0; background: transparent; color: var(--gold-bright); font: 11px var(--font-mono); text-align: right; outline: none; }
 .cg-add { margin-top: 8px; }
 .cg-actions { display: flex; gap: 8px; }
@@ -124,17 +124,17 @@
 .fav-group-title.fav-mine { margin-top: 16px; }
 .fav-count { color: var(--muted); font: 11px var(--font-mono); }
 .fav-note { color: var(--faint); font-size: 11px; font-weight: 400; font-family: var(--font-body); }
-.builtin-tag { font-size: 10px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-dim); color: var(--gold-bright); background: rgba(172, 149, 99, 0.12); white-space: nowrap; }
+.builtin-tag { font-size: 10px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-dim); color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 12%, transparent); white-space: nowrap; }
 .regex-preset-desc { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
 .fav-copy-only { color: var(--faint); font-size: 11px; align-self: center; }
 
 /* —— 速取浮层（?quick=regex 独立小窗）—— */
-.regex-quick-root { display: flex; flex-direction: column; max-height: 100vh; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(10, 8, 6, 0.97); box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7); overflow: hidden; }
+.regex-quick-root { display: flex; flex-direction: column; max-height: 100vh; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(10, 8, 6, 0.97); box-shadow: 0 8px 40px color-mix(in srgb, var(--shadow) 70%, transparent); overflow: hidden; }
 .regex-quick-root .quick-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
 .regex-quick-root .quick-head b { font: 600 13px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); flex: 1; }
 .regex-quick-root .quick-hint { color: var(--faint); font-size: 10px; }
 .regex-quick-root .quick-list { overflow: auto; }
-.regex-quick-root .quick-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid rgba(51, 43, 28, 0.5); background: transparent; color: var(--fg); cursor: pointer; text-align: left; }
+.regex-quick-root .quick-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); background: transparent; color: var(--fg); cursor: pointer; text-align: left; }
 .regex-quick-root .quick-item:hover { background: var(--surface-hover); }
 .regex-quick-root .quick-item .nm { flex: 1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .regex-quick-root .quick-item .len { font: 10px var(--font-mono); color: var(--faint); }

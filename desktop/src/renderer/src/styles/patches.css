@@ -3,13 +3,13 @@
 .patch-layout { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 14px; padding: 14px 22px 18px; min-height: 0; }
 .patch-list { overflow: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); }
 .patch-item { width: 100%; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; padding: 14px 16px; color: var(--fg-2); text-align: left; position: relative; transition: background 0.12s; cursor: pointer; }
-.patch-item:hover { background: rgba(172, 149, 99, 0.05); }
-.patch-item.active { background: linear-gradient(90deg, rgba(172, 149, 99, 0.12), rgba(172, 149, 99, 0.02)); }
-.patch-item.active::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2px; background: var(--gold); box-shadow: 0 0 7px rgba(172, 149, 99, 0.6); }
+.patch-item:hover { background: color-mix(in srgb, var(--gold) 5%, transparent); }
+.patch-item.active { background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 12%, transparent), color-mix(in srgb, var(--gold) 2%, transparent)); }
+.patch-item.active::before { content: ''; position: absolute; left: 0; top: 5px; bottom: 5px; width: 2px; background: var(--gold); box-shadow: 0 0 7px color-mix(in srgb, var(--gold) 60%, transparent); }
 .patch-version { color: var(--gold); font: 600 11px var(--font-mono); letter-spacing: 0.05em; }
 .patch-date { float: right; color: var(--faint); font: 10px var(--font-mono); }
 .patch-item h3 { margin: 7px 0 0; color: var(--fg); font: 600 15px var(--font-display); letter-spacing: 0.03em; }
-.patch-new-tag { margin-left: 8px; color: var(--success); font-size: 10px; border: 1px solid rgba(111, 168, 119, 0.35); border-radius: 2px; padding: 0 4px; vertical-align: 2px; }
+.patch-new-tag { margin-left: 8px; color: var(--success); font-size: 10px; border: 1px solid color-mix(in srgb, var(--success) 35%, transparent); border-radius: 2px; padding: 0 4px; vertical-align: 2px; }
 .patch-reader { overflow: auto; border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 26px 44px 56px; }
 .patch-reader article { max-width: 820px; }
 .patch-reader h2 { margin: 6px 0 10px; font: 600 26px/1.25 var(--font-display); letter-spacing: 0.04em; color: var(--fg); }

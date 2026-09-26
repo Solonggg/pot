@@ -46,6 +46,14 @@ const initialView = ((): ViewKey => {
 const langParam = new URLSearchParams(window.location.search).get('lang')
 const initialLang: DisplayLang = langParam === 'tw' || langParam === 'en' ? langParam : 'cn'
 
+/** 界面主题：?theme= 参数（截图/显式）优先，否则跟随 settings.theme；写在 <html data-theme>，缺省即深色 */
+const themeParam = new URLSearchParams(window.location.search).get('theme')
+function applyTheme(theme: AppSettings['theme']): void {
+  const t = themeParam === 'light' || themeParam === 'dark' ? themeParam : theme
+  if (t === 'light') document.documentElement.dataset.theme = 'light'
+  else delete document.documentElement.dataset.theme
+}
+
 interface AppState {
   view: ViewKey
   lang: DisplayLang
@@ -117,6 +125,7 @@ export const useAppStore = create<AppState>((set, get) => ({
       const defaultLeague = s.defaultLeague || latestLeague()
       // ?lang= 显式覆盖时锁定，否则采用已存的显示语言偏好
       set({ settings: { ...s, defaultLeague }, league: defaultLeague, lang: langParam ? initialLang : s.displayLang || 'cn' })
+      applyTheme(s.theme)
     })
     // macOS 红绿灯避让
     if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
@@ -170,6 +179,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   saveSettings: async (next) => {
     const saved = await window.pot.settings.save(next)
     set({ settings: saved })
+    applyTheme(saved.theme)
     if (saved.defaultLeague) set({ league: saved.defaultLeague })
   },
 

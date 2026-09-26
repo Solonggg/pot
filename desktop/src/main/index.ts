@@ -6,7 +6,7 @@ import { registerRegexPresetsIpc } from './regex-presets'
 import { registerL10nUserIpc } from './l10n/user-overrides'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
-import { registerSettingsIpc } from './settings'
+import { registerSettingsIpc, loadSettings } from './settings'
 import { registerGameIpc } from './game'
 import { registerGameDataIpc, ensureGameData } from './gamedata'
 import { registerGamefilesIpc, warmFxCache } from './gamefiles'
@@ -37,7 +37,7 @@ function createMainWindow(): BrowserWindow {
     frame: false,
     icon: iconPath,
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : undefined,
-    backgroundColor: '#0A0806',
+    backgroundColor: loadSettings().theme === 'light' ? '#E9E8E4' : '#0A0806',
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,

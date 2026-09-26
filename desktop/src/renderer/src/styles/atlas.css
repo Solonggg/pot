@@ -5,15 +5,15 @@
 .atlas-saved-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .atlas-saved-head h4 { margin: 0; font: 600 14px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); }
 .atlas-saved-list { display: grid; gap: 6px; }
-.atlas-saved-item { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.25); overflow: hidden; }
-.atlas-saved-item.active { border-color: var(--gold-line); background: rgba(172, 149, 99, 0.08); }
+.atlas-saved-item { display: flex; align-items: stretch; border: 1px solid var(--border); border-radius: 3px; background: color-mix(in srgb, var(--well) 25%, transparent); overflow: hidden; }
+.atlas-saved-item.active { border-color: var(--gold-line); background: color-mix(in srgb, var(--gold) 8%, transparent); }
 .atlas-saved-pick { flex: 1; display: flex; align-items: center; gap: 9px; border: 0; background: transparent; color: var(--fg-2); padding: 8px 10px; text-align: left; }
 .atlas-saved-pick:hover { color: var(--fg); }
 .atlas-kind-tag { flex: none; font-size: 10px; color: var(--gold); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 5px; }
 .atlas-saved-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
-.atlas-saved-meta { flex: none; min-width: 22px; text-align: center; font: 10px var(--font-mono); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 1px 6px; background: rgba(0, 0, 0, 0.3); }
+.atlas-saved-meta { flex: none; min-width: 22px; text-align: center; font: 10px var(--font-mono); color: var(--muted); border: 1px solid var(--border); border-radius: 9px; padding: 1px 6px; background: color-mix(in srgb, var(--well) 30%, transparent); }
 .atlas-saved-del { flex: none; width: 30px; border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--faint); font-size: 15px; }
-.atlas-saved-del:hover { color: var(--danger); background: rgba(168, 66, 60, 0.1); }
+.atlas-saved-del:hover { color: var(--danger); background: color-mix(in srgb, var(--danger) 10%, transparent); }
 
 .atlas-meta-row { display: grid; grid-template-columns: 1fr 130px; gap: 8px; }
 .atlas-custom-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
@@ -31,7 +31,7 @@
 .atlas-overview-head h4 { margin: 0; font: 600 14px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); }
 .atlas-version-badge { flex: none; font: 10px var(--font-mono); color: var(--gold); border: 1px solid var(--gold-line); border-radius: 2px; padding: 1px 6px; }
 .atlas-overview-body { font-size: 13px; line-height: 1.6; color: var(--fg-2); }
-.atlas-notes { margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--gold-line); background: rgba(0, 0, 0, 0.2); font-size: 12px; line-height: 1.55; color: var(--muted); }
+.atlas-notes { margin-top: 10px; padding: 8px 10px; border-left: 2px solid var(--gold-line); background: color-mix(in srgb, var(--well) 20%, transparent); font-size: 12px; line-height: 1.55; color: var(--muted); }
 
 /* —— 攻略说明卡 —— */
 .atlas-guide h4 { margin: 0 0 10px; font: 600 14px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); }
@@ -43,11 +43,11 @@
 
 /* —— 推荐组合卡 —— */
 .atlas-preset-list { display: grid; gap: 10px; }
-.atlas-preset-card { border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.22); padding: 10px 12px; }
+.atlas-preset-card { border: 1px solid var(--border); border-radius: 3px; background: color-mix(in srgb, var(--well) 22%, transparent); padding: 10px 12px; }
 .atlas-preset-head { margin-bottom: 8px; }
 .atlas-preset-name { font-size: 13px; font-weight: 600; color: var(--gold-bright); }
 .atlas-preset-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
-.atlas-affix-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fg-2); border: 1px solid var(--gold-line); border-radius: 2px; padding: 2px 7px; background: rgba(172, 149, 99, 0.06); }
+.atlas-affix-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fg-2); border: 1px solid var(--gold-line); border-radius: 2px; padding: 2px 7px; background: color-mix(in srgb, var(--gold) 6%, transparent); }
 .atlas-affix-chip.unlinked { color: var(--muted); border-color: var(--border); border-style: dashed; background: transparent; }
 .atlas-unlinked-tag { font-size: 9px; color: var(--faint); border: 1px solid var(--border); border-radius: 2px; padding: 0 3px; }
 .atlas-preset-rationale { font-size: 12px; line-height: 1.55; color: var(--muted); margin-bottom: 10px; }
@@ -58,7 +58,7 @@
 .atlas-collapse-caret { margin-left: auto; font: 14px var(--font-mono); color: var(--gold); }
 .atlas-community-tag { font: 10px var(--font-mono); font-weight: 400; letter-spacing: 0; color: var(--muted); border: 1px solid var(--border); border-radius: 2px; padding: 1px 5px; }
 .atlas-passives-list { display: grid; gap: 8px; margin-top: 12px; }
-.atlas-passive-item { border: 1px solid var(--border); border-radius: 3px; background: rgba(0, 0, 0, 0.2); padding: 8px 10px; }
+.atlas-passive-item { border: 1px solid var(--border); border-radius: 3px; background: color-mix(in srgb, var(--well) 20%, transparent); padding: 8px 10px; }
 .atlas-passive-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
 .atlas-passive-name { font-size: 13px; color: var(--fg); }
 .atlas-passive-desc { font-size: 12px; line-height: 1.5; color: var(--muted); }

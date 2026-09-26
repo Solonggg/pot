@@ -320,7 +320,7 @@
 .fx-skill-cell.on {
   color: var(--fg);
   border-color: var(--gold-dim);
-  background: rgba(172, 149, 99, 0.12);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
 }
 .fx-skill-cell input[type='checkbox'] {
   flex: 0 0 auto;
@@ -338,7 +338,7 @@
 /* 无图标占位：同尺寸暗色方块，保持网格对齐。 */
 .fx-skill-icon-empty {
   display: inline-block;
-  background: rgba(0, 0, 0, 0.35);
+  background: color-mix(in srgb, var(--well) 35%, transparent);
   border: 1px solid var(--border-soft);
 }
 .fx-skill-name {
@@ -436,7 +436,7 @@
   background: var(--surface-2);
   border: 1px solid var(--gold-line);
   border-radius: 4px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--shadow) 45%, transparent);
 }
 .fx-dims-pop-title {
   font-size: 12px;

@@ -15,7 +15,7 @@
 .lw-error {
   border: 1px solid var(--gold-line);
   border-radius: 3px;
-  background: rgba(192, 138, 62, 0.08);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
   color: var(--warn);
   padding: 8px 12px;
   font-size: 12px;
@@ -41,11 +41,11 @@
 .lw-source-dat {
   color: var(--gold);
   border-color: var(--gold-line);
-  background: rgba(172, 149, 99, 0.06);
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
 }
 .lw-source-csd {
   color: var(--faint);
-  background: rgba(255, 255, 255, 0.02);
+  background: color-mix(in srgb, var(--lift) 2%, transparent);
 }
 
 /* 空态：未扫描 / 未配置游戏目录，居中引导。 */

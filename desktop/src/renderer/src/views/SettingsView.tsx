@@ -230,6 +230,19 @@ function AppSettingsCard({
           />
         </div>
         <div className="field-row">
+          <label>{t('settings.theme')}</label>
+          <Select
+            className="select"
+            ariaLabel={t('settings.theme')}
+            value={settings.theme ?? 'dark'}
+            onChange={(v) => onSaveSettings({ ...settings, theme: v as AppSettings['theme'] })}
+            options={[
+              { value: 'dark', label: t('settings.theme.dark') },
+              { value: 'light', label: t('settings.theme.light') }
+            ]}
+          />
+        </div>
+        <div className="field-row">
           <label>{t('settings.lang.translator')}</label>
           <Select
             className="select"

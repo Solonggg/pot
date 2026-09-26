@@ -20,7 +20,7 @@ input[type='checkbox'] {
   min-height: var(--control-h);
   border: 1px solid var(--border);
   border-radius: var(--radius-ctl);
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--field-bg);
   padding: 5px 9px;
   color: var(--fg);
   transition: border-color 0.12s;
@@ -41,7 +41,7 @@ input[type='checkbox'] {
   min-height: 32px;
   border: 1px solid var(--gold-line);
   border-radius: var(--radius-ctl);
-  background: linear-gradient(180deg, #221c12, #181309);
+  background: var(--btn-bg);
   color: var(--fg-2);
   padding: 6px 13px;
   transition: border-color 0.12s, color 0.12s, background 0.12s;
@@ -49,7 +49,7 @@ input[type='checkbox'] {
 .btn:hover {
   border-color: var(--gold-dim);
   color: var(--fg);
-  background: linear-gradient(180deg, #2a2316, #1c160b);
+  background: var(--btn-bg-hover);
 }
 .btn:active {
   transform: translateY(1px);
@@ -57,15 +57,15 @@ input[type='checkbox'] {
 /* 主按钮：深色文字（--bg-deep）压在金色渐变上，全高度对比 ≥4.5:1（下缘抬到 --gold #ac9563，
    最暗处中段 #b08646 对深字仍 ≈6:1）。上/中段浅金 tokens 无贴近值，保留硬编码。 */
 .btn.primary {
-  background: linear-gradient(180deg, #ddb672, #b08646 52%, var(--gold));
-  border-color: #5e4a23;
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-line);
   color: var(--bg-deep);
   font-weight: 600;
-  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
-  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.5), 0 1px 4px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 1px 0 color-mix(in srgb, var(--shadow) 25%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 190, 0.5), 0 1px 4px color-mix(in srgb, var(--shadow) 50%, transparent);
 }
 .btn.primary:hover {
-  background: linear-gradient(180deg, #eac685, #be9251 52%, #a07a3c);
+  background: var(--btn-primary-bg-hover);
 }
 .btn.ghost {
   background: transparent;
@@ -115,7 +115,7 @@ input[type='checkbox'] {
   padding: 4px 12px;
   border: 1px solid var(--border);
   border-radius: var(--radius-ctl);
-  background: linear-gradient(180deg, #221c12, #181309);
+  background: var(--btn-bg);
   color: var(--muted);
   font-size: 12px;
   cursor: pointer;
@@ -129,7 +129,7 @@ input[type='checkbox'] {
 .seg-btn.active {
   border-color: var(--gold-dim);
   color: var(--gold);
-  background: linear-gradient(180deg, #2a2316, #1c160b);
+  background: var(--btn-bg-hover);
 }
 
 /* ---- 下划线 tab（页面级分区导航）：0 圆角、仅底线，激活金字 + ::after 金色下划线 + glow ---- */
@@ -163,7 +163,7 @@ input[type='checkbox'] {
   bottom: -1px;
   height: 2px;
   background: var(--gold);
-  box-shadow: 0 0 6px rgba(172, 149, 99, 0.6);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 60%, transparent);
 }
 
 /* ---- chip（二级分类：单选/多选皆可 / 可删标签）：激活态上提至基类，
@@ -177,7 +177,7 @@ input[type='checkbox'] {
   min-height: 22px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background: rgba(0, 0, 0, 0.3);
+  background: var(--chip-bg);
   color: var(--fg-2);
   display: inline-flex;
   align-items: center;
@@ -191,6 +191,12 @@ input[type='checkbox'] {
 .chip.active {
   color: var(--gold);
   border-color: var(--gold-dim);
+}
+/* 浅色主题：白底上只靠边线颜色分不清选中与未选中，补一层古铜底 */
+:root[data-theme='light'] .chip[aria-pressed='true'],
+:root[data-theme='light'] .chip.active {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  border-color: var(--gold);
 }
 .chip button {
   border: 0;
@@ -231,7 +237,7 @@ input[type='checkbox'] {
   min-height: var(--control-h);
   border: 1px solid var(--border);
   border-radius: var(--radius-ctl);
-  background: rgba(0, 0, 0, 0.24);
+  background: color-mix(in srgb, var(--well) 24%, transparent);
   color: var(--muted);
   font: 600 11px var(--font-mono);
   cursor: pointer;
@@ -243,7 +249,7 @@ input[type='checkbox'] {
 }
 .quick-zero.active {
   border-color: var(--gold);
-  background: rgba(172, 149, 99, 0.18);
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
   color: var(--gold-bright);
 }
 
@@ -319,8 +325,8 @@ details.filter-section[open] {
   top: calc(100% + 3px);
   z-index: 8;
   border: 1px solid var(--gold-line);
-  background: #14100a;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+  background: var(--popover-bg);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--shadow) 60%, transparent);
   max-height: 280px;
   overflow: auto;
 }
@@ -338,7 +344,7 @@ details.filter-section[open] {
 }
 .suggestion:hover,
 .suggestion.hover {
-  background: rgba(172, 149, 99, 0.08);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
 }
 /* 词缀联想行：主文一行，英文原文或档位信息一行 */
 .suggestion-main {
@@ -365,7 +371,7 @@ details.filter-section[open] {
 .ornate {
   position: relative;
   border: 1px solid var(--gold-line);
-  background: linear-gradient(180deg, rgba(172, 149, 99, 0.04), transparent 80px), var(--surface);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold) 4%, transparent), transparent 80px), var(--surface);
 }
 .ornate::before,
 .ornate::after,

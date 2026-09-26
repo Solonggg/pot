@@ -46,6 +46,9 @@ const en: Record<string, string> = {
 
   // —— Settings ——
   'settings.lang.uiLang': 'Display language',
+  'settings.theme': 'Appearance',
+  'settings.theme.dark': 'Dark',
+  'settings.theme.light': 'Light',
   'settings.lang.translator': 'Announcement translator',
   'settings.translator.claude': 'Local claude CLI',
   'settings.translator.codex': 'Local codex CLI',
