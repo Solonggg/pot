@@ -51,9 +51,9 @@ describe('injectCxTabIcons', () => {
   it('按分类 Id 给繁中名加图标前缀，其余行不变', () => {
     const out = injectCxTabIcons(EN, TW, { Currency: 'CurrencyAddModToRare', Essences: 'CurrencyEssenceLife' })
     expect(out).not.toBeNull()
-    expect(nameAt(out!, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>通貨')
+    expect(nameAt(out!, 0)).toBe('<smaller>{<<itemvisual:CurrencyAddModToRare>>}通貨')
     expect(nameAt(out!, 1)).toBe('品質通貨')
-    expect(nameAt(out!, 2)).toBe('<<itemvisual:CurrencyEssenceLife>>精髓')
+    expect(nameAt(out!, 2)).toBe('<smaller>{<<itemvisual:CurrencyEssenceLife>>}精髓')
   })
 
   it('默认映射覆盖 14 个一级分类，子分类不加图标', () => {
@@ -66,7 +66,7 @@ describe('injectCxTabIcons', () => {
 
   it('英文客户端直接改基准表', () => {
     const out = injectCxTabIcons(EN, EN)!
-    expect(nameAt(out, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>Currency')
+    expect(nameAt(out, 0)).toBe('<smaller>{<<itemvisual:CurrencyAddModToRare>>}Currency')
   })
 
   it('已带前缀不重复添加；Id 不存在返回 null', () => {
@@ -126,7 +126,7 @@ describe('buildQolPlan 通货交换页签图标', () => {
       fake
     )
     expect(plan.replacements.map((r) => r.path)).toEqual([TW_PATH])
-    expect(nameAt(store.get(plan.replacements[0].srcFile)!, 0)).toBe('<<itemvisual:CurrencyAddModToRare>>通貨')
+    expect(nameAt(store.get(plan.replacements[0].srcFile)!, 0)).toBe('<smaller>{<<itemvisual:CurrencyAddModToRare>>}通貨')
   })
 
   it('游戏文件缺失时报错', async () => {
