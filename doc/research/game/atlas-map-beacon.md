@@ -37,10 +37,10 @@
 
 第四版（已修正）：普通图钉换成城塞光柱图钉网格 `CitadelBeaconEndgameMap_pin_02.fmt` + 白色光柱。实测未腐化区域的河畔出现「城塞底座 + 淡白光柱」，腐化区域（异界上的紫色区域）的河畔不变——腐化区域的节点用 `endgamemaps` 偏移 108 的 `CorruptedPin`，当时只换了偏移 60。前几版在紫色区域看不到效果，也有这个原因。
 
-城塞的橙色闪电光柱来自钢铁城塞的未到达图钉 `EzomyteCitadelMap_pin_01.ao`：网格 `CitadelPins/EzomyteCitadelMap_pin_01.fmt` 的三片光柱面用 `lightbeam_Ezomyte.mat` / `lightbeam_Ezomyte_Secondary.mat`，并以 `<root>` 挂 `Citadel_Themes/Ezomyte/ezomyte_midline.ao`（闪电粒子）和一个音效。不是单独的特效。
+城塞的闪电光柱来自各城塞的未到达图钉（如 `FarudinCitadelMap_pin_01.ao`）：网格 `CitadelPins/*CitadelMap_pin_01.fmt` 的三片光柱面用 `lightbeam_{Ezomyte,Farudin,Vaal}.mat` 与对应 `_Secondary`，并以 `<root>` 挂 `Citadel_Themes/*/{主题}_midline.ao`（粒子）和一个音效，不是单独的特效。三种颜色由材质的 Color Look Up RGB 曲线决定：钢铁城塞 Ezomyte 为冷色蓝白（粒子 cold_midline），青铜城塞 Farudin 为橙色（R 满、G 0.14–0.48、B 0，粒子 loopbolts 闪电），岩石城塞 Vaal 偏红。第五版照搬了钢铁城塞，实测为蓝白光柱，已改为青铜城塞。
 
 现行方案（只在未完成时显示光柱，2026-09-27 第五版）：
-- 重点地图的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108）各复制一份，未完成各状态的 `.ao` 复制为 `pot_marked_*.ao`：带标准硬币（`MapCoin01_*`）的直接照搬钢铁城塞未到达图钉（网格、三片橙色光柱材质、闪电粒子，不挂音效），硬币保留原状态的颜色（未到达白、可到达蓝、选中黄）；没有标准硬币的图钉挂只有光柱的模型 `pot_marked_beam.ao`（同样的城塞光柱，硬币透明）。
+- 重点地图的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108）各复制一份，未完成各状态的 `.ao` 复制为 `pot_marked_*.ao`：带标准硬币（`MapCoin01_*`）的直接照搬青铜城塞未到达图钉（网格、三片橙色光柱材质、闪电粒子，不挂音效），硬币保留原状态的颜色（未到达白、可到达蓝、选中黄）；没有标准硬币的图钉挂只有光柱的模型 `pot_marked_beam.ao`（同样的城塞光柱，硬币透明）。
 - 新文件走 sidecar 的 additions（按路径哈希注册，`pot-bundle list` 列不出，`extract` 按路径能取到）。
 - `miscanimated` 末尾追加对应行（Id 前缀 `PotMarked`，HASH32 另取不重复值），`endgamemappins` 末尾追加复制出的图钉行（完成状态不动）。
 - 重点地图在 `endgamemaps`（英文与客户端语言版）的 `MapPin`、`CorruptedPin` 改为新行，`MapPinCompleted` 不动，打完后换回普通完成图钉。
@@ -57,6 +57,10 @@
 
 - 标题 `<rgb(77,255,106)>{★河畔}` 在异界提示框里显示为亮绿「★河畔」；风味文字前的亮绿备注正常显示。
 - 城塞光柱图钉方案只在未到达时显示淡白光柱；挂异界塔光柱特效、挂自建橙色光柱模型的方案都完全不显示。现行方案待再次实测。
+
+## 已知限制
+
+- 祭祀玩法扩散的紫色区域（虚无之界）里的节点显示祭祀玩法图钉（`endgamemappins` 的 `Ritual` 行，所有地图共用），不走地图自己的未完成 / 腐化图钉，所以按图钉加的光柱在这里不生效（2026-09-27 实测）。其他玩法内容节点可能同理（表里有 Abyss / Breach / Delirium / Expedition / Incursion / Ritual 及对应 Notable 行）。
 
 ## 待实测
 

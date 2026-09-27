@@ -3,7 +3,7 @@
  * 调研：doc/research/game/atlas-map-beacon.md
  *
  * 光柱：按重点地图原来的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108，异界上被腐化区域里的节点用）各复制
- * 一份，未完成各状态的 .ao 作为新文件加入：带标准硬币的图钉直接换成钢铁城塞的橙色闪电光柱图钉（保留原硬币颜色），
+ * 一份，未完成各状态的 .ao 作为新文件加入：带标准硬币的图钉直接换成青铜城塞的橙色闪电光柱图钉（保留原硬币颜色），
  * 其余挂上只有光柱的模型 pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的
  * 图钉行（完成状态不动）；重点地图的 60、108 两列指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
  * 异界塔本身未完成时就有光柱，不再处理。
@@ -48,12 +48,13 @@ const PINS_WITH_BEACON = new Set(['DefaultTower'])
 /** 光柱模型（新增文件），挂到各状态图钉上。 */
 export const BEAM_AO = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_marked_beam.ao'
 /**
- * 光柱外观照搬钢铁城塞未到达时的图钉（EzomyteCitadelMap_pin_01.ao）：城塞图钉网格的三片光柱面用橙色光柱材质，
- * 再挂城塞的闪电粒子（ezomyte_midline.ao）。城塞的橙色闪电光柱就是这个图钉，不是单独的特效。
+ * 光柱外观照搬青铜城塞未到达时的图钉（FarudinCitadelMap_pin_01.ao）：城塞图钉网格的三片光柱面用橙色光柱材质，
+ * 再挂城塞的闪电粒子（farudin_midline.ao，loopbolts）。城塞的橙色闪电光柱就是这个图钉，不是单独的特效；
+ * 钢铁城塞（Ezomyte）的光柱是冷色（蓝白），岩石城塞（Vaal）偏红。
  */
 const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
-const CITADEL_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/EzomyteCitadelMap_pin_01.fmt'
-const CITADEL_FX = 'Metadata/Effects/Environment/EndGame_World_Map/Citadel_Themes/Ezomyte/ezomyte_midline.ao'
+const CITADEL_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/FarudinCitadelMap_pin_01.fmt'
+const CITADEL_FX = 'Metadata/Effects/Environment/EndGame_World_Map/Citadel_Themes/Farudin/farudin_midline.ao'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
 /** 城塞光柱图钉：橙色光柱 + 闪电粒子，硬币用给定材质。 */
@@ -73,9 +74,9 @@ function citadelBeamAo(coinMat: string): Buffer {
       '\tFixedMesh',
       '\t{',
       `\t\tfixed_mesh = "${CITADEL_MESH}"`,
-      `\t\tloftedSurfaceShape9 = "${TEX}lightbeam_Ezomyte.mat:0"`,
-      `\t\tloftedSurfaceShape8 = "${TEX}lightbeam_Ezomyte_Secondary.mat:0"`,
-      `\t\tloftedSurfaceShape7 = "${TEX}lightbeam_Ezomyte.mat:0"`,
+      `\t\tloftedSurfaceShape9 = "${TEX}lightbeam_Farudin.mat:0"`,
+      `\t\tloftedSurfaceShape8 = "${TEX}lightbeam_Farudin_Secondary.mat:0"`,
+      `\t\tloftedSurfaceShape7 = "${TEX}lightbeam_Farudin.mat:0"`,
       `\t\tEGM_MapPin01Shape = "${coinMat}"`,
       '\t}',
       '}',
