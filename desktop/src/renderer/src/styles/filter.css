@@ -33,12 +33,11 @@
 /* 右栏 */
 .flt-page .atlas-right { position: sticky; top: 0; max-height: calc(100vh - 96px); overflow-y: auto; }
 .flt-detail .atlas-panel-head h4 { margin: 0; }
-.flt-ground { display: grid; gap: 8px; padding: 12px; border: 1px solid #3a2f1c;
-  background: radial-gradient(ellipse at 50% 30%, #3b3326 0%, #221d15 60%, #16120d 100%); }
+.flt-ground { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--border); background: var(--surface-2); }
 .flt-ground-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; }
-.flt-ground-name { color: #b9a987; font-size: 12px; }
+.flt-ground-name { color: var(--muted); font-size: 12px; }
 .flt-ground-label { justify-self: center; font: 16px/1.5 var(--font-display); padding: 2px 10px; color: var(--t-fg); background: var(--t-bg); border: 1px solid var(--t-bd); }
-.flt-ground-hidden { justify-self: center; color: #6f6656; font-size: 12px; }
+.flt-ground-hidden { justify-self: center; color: var(--faint); font-size: 12px; }
 
 .flt-sub { margin: 14px 0 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
 .flt-fields { display: grid; gap: 6px; }
