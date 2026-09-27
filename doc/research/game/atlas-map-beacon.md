@@ -64,6 +64,25 @@
 
 - 祭祀玩法扩散的紫色区域（虚无之界）里的节点显示祭祀玩法图钉（`endgamemappins` 的 `Ritual` 行，所有地图共用），不走地图自己的未完成 / 腐化图钉，所以按图钉加的光柱在这里不生效（2026-09-27 实测）。其他玩法内容节点可能同理（表里有 Abyss / Breach / Delirium / Expedition / Incursion / Ritual 及对应 Notable 行）。
 
+## 特殊区域（2026-09-27 调研）
+
+节点显示哪张图钉由客户端按节点状态选择，数据表里只有两列跟地图种类挂钩：`endgamemaps` 偏移 60（未完成）和 108（腐化）。其余特殊图钉是 `endgamemappins` 里按 Id 共用的行，数据表不引用它们，不能按地图种类区分。
+
+| 区域 / 节点 | 图钉 | 按图钉加光柱 |
+|---|---|---|
+| 普通、净化（Sanctified）、辐照（Irradiated） | 地图自己的 `MapPin`（净化只有塔有专用图钉 `CleansedTower`） | 可以（普通已实测，净化、辐照待实测） |
+| 腐化区域 | 地图自己的 `CorruptedPin`：普通地图 87 张共用 `CorruptedMap`，传奇与隐藏地图各有专用行 | 可以（已替换，待实测） |
+| 祭祀：虚无之核（`CruxofNothingness`）影响的紫色区域 | 共用 `Ritual` / `RitualNotable` | 不行（已实测） |
+| 裂隙、深渊、迷雾、神庙区域 | 共用 `Breach` / `Abyss` / `Delirium` / `Incursion` 及对应 `Notable` 行；裂隙另有 `BreachTower(Boss)` | 不行 |
+| 探险 | 共用 `Expedition` / `ExpeditionNotable`（模型直接用迷雾的） | 不行 |
+| 先驱者城区 | 共用 `PrecursorMap` / `PrecursorNotable` | 不行 |
+| 燃烧巨石、陨石坑 | 共用 `BurningMonolith` / `MeteorImpact` | 不行 |
+
+- 玩法图钉的模型和普通图钉同构：硬币 `EGM_MapPin01Shape` 加三片光柱面 `loftedSurfaceShape4–6`，可到达时是蓝光柱、未到达时透明。
+- 唯一跟地图种类挂钩、并且在所有区域都显示的是地图装饰：`endgamemaps` 偏移 76 → `endgamemapdecorations`（如 `MapRiverside` → `Riverside01.ao`，纯 FixedMesh）。103 张地图里 97 张各有一行独立装饰，没有共用；缺装饰的 6 张是 5 座异界塔（失落之塔、高山山脊、沉溺尖塔、平顶荒漠、绝壁，本身就有光柱）和奥尔巴拉渡口。
+- 装饰 `.ao` 可以用 `AttachedAnimatedObject` 挂模型：`VoidReliquary01.ao` 挂粒子，`SacredFlame01.ao` 挂整张 FixedMesh 图钉 `Maps_HubWaypoint_01.ao` 并带位移、缩放。第三版挂载失败时，看的节点正好在紫色区域，所以挂载本身未必无效。
+- 装饰不区分节点状态：打完后仍显示。`.ao` 脚本能读任务标记（`IfLeagueQuestFlagSet`），没有找到读取节点完成状态的办法。
+
 ## 待实测
 
 - 打完后光柱是否消失；腐化区域、传奇与隐藏地图的光柱尚未单独验证。
