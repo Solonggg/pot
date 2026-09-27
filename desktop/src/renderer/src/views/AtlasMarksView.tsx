@@ -41,7 +41,7 @@ export function AtlasMarksView({
   const data = atlasMarksData
   const config = useMemo(() => normalizeAtlasMarks(settings.atlasMarks), [settings.atlasMarks])
   const applied = settings.appliedAtlasMarks ? normalizeAtlasMarks(settings.appliedAtlasMarks) : null
-  const pending = countPendingChanges(data, config, applied)
+  const pending = countPendingChanges(data, config, applied, settings.appliedAtlasSnapshot)
   const onChange = (next: AtlasMarksConfig): void => onSaveSettings({ ...settings, atlasMarks: next })
 
   const onApply = async (): Promise<void> => {

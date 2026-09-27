@@ -215,18 +215,37 @@ export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfi
   return resolveMarks(affixes, config).length > 0 || rumourEnabled(config)
 }
 
+/** 上次应用时实际写入游戏的内容：生效标记与各区域传言的生效评级。预设数据更新后据此判断是否需要重新应用。 */
+export interface AppliedAtlasSnapshot {
+  marks: ResolvedMark[]
+  grades: Record<string, RumourGrade>
+}
+
+/** 按当前数据生成应用快照。 */
+export function atlasSnapshot(data: AtlasMarksData, config: AtlasMarksConfig): AppliedAtlasSnapshot {
+  return {
+    marks: resolveMarks(data.affixes, config),
+    grades: Object.fromEntries(data.rumours.map((r) => [r.areaId, rumourGrade(r, config)]))
+  }
+}
+
+const markSig = (m: ResolvedMark): string => JSON.stringify([m.statId, m.min, m.range])
+
 /**
  * 编辑态与上次应用之间的改动项数（「{n} 项改动未应用」）。
- * 词缀按生效键比较（新增、移除、下限变化各算一项），传言评级按区域比较，注释开关与标签样式各算一项。
+ * 词缀按生效键比较（新增、移除、下限或取值范围变化各算一项），传言评级按区域比较，注释开关与标签样式各算一项。
+ * 有应用快照时与快照比较，预设数据更新（新增预设、下限或评级变化）也算改动；旧记录没有快照时按当前数据推算。
  */
 export function countPendingChanges(
   data: AtlasMarksData,
   current: AtlasMarksConfig,
-  applied: AtlasMarksConfig | null
+  applied: AtlasMarksConfig | null,
+  snapshot?: AppliedAtlasSnapshot | null
 ): number {
   const base = applied ?? null
-  const cur = new Map(resolveMarks(data.affixes, current).map((m) => [m.key, m.min]))
-  const prev = new Map(base ? resolveMarks(data.affixes, base).map((m) => [m.key, m.min]) : [])
+  const cur = new Map(resolveMarks(data.affixes, current).map((m) => [m.key, markSig(m)]))
+  const prevMarks = base ? (snapshot?.marks ?? resolveMarks(data.affixes, base)) : []
+  const prev = new Map(prevMarks.map((m) => [m.key, markSig(m)]))
   let n = 0
   for (const [k, v] of cur) if (!prev.has(k) || prev.get(k) !== v) n++
   for (const k of prev.keys()) if (!cur.has(k)) n++
@@ -236,7 +255,7 @@ export function countPendingChanges(
   if (rumourOn || rumourWasOn) {
     for (const r of data.rumours) {
       const a = current.rumour.grades[r.areaId] ?? r.grade
-      const b = prevRumour.grades[r.areaId] ?? r.grade
+      const b = snapshot?.grades[r.areaId] ?? prevRumour.grades[r.areaId] ?? r.grade
       if (a !== b) n++
     }
     if (current.rumour.showMap !== prevRumour.showMap) n++

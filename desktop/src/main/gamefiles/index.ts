@@ -56,7 +56,7 @@ import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
 import { buildAtlasPlan } from '../atlas/plan'
 import { loadAtlasMarks } from '@shared/gamedb/load'
-import { anyAtlasMarks, normalizeAtlasMarks, type AtlasMarksConfig, type AtlasMarksData } from '@shared/atlas-marks'
+import { anyAtlasMarks, atlasSnapshot, normalizeAtlasMarks, type AtlasMarksConfig, type AtlasMarksData } from '@shared/atlas-marks'
 import { readCache as readPricesCache } from '../prices/sync'
 import { buildFxPlan } from '../fx/plan'
 import { loadFxDimsCache, scanFxDims } from '../fx/dims'
@@ -561,6 +561,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
         ...loadSettings(),
         appliedL10n: effective.l10n,
         appliedAtlasMarks: effective.atlas ?? undefined,
+        // anyDomain 判定时已读入 atlasData，这里记下本次实际写入的内容
+        appliedAtlasSnapshot: effective.atlas && atlasData ? atlasSnapshot(atlasData, effective.atlas) : undefined,
         appliedFx: { categories: effective.fx },
         appliedFxSkills: effective.skillDirs,
         appliedFxSkillDims: effective.skillDims
@@ -571,6 +573,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
       const s = loadSettings()
       delete s.appliedL10n
       delete s.appliedAtlasMarks
+      delete s.appliedAtlasSnapshot
       delete s.appliedFx
       delete s.appliedFxSkills
       delete s.appliedFxSkillDims

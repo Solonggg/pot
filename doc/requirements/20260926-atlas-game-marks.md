@@ -55,7 +55,7 @@
 | 可标记词缀池：游戏词缀 Id、标记用 stat、所在 csd、三语规则模板、取值范围、前后缀 | 游戏内容 | game.db 新表 `atlas_mark_affix`（`target` 为 waystone 或 tablet），由管线从解包的 `mods` / `stats` / csd 生成；同步更新 `check:data` |
 | 传言 ↔ 区域 Id ↔ 地图名（英 / 繁 / 简） | 游戏内容 | game.db 新表 `expedition_rumour`，由管线从解包文件生成；同步更新 `check:data` |
 | 预设：换界石与碑牌的高价值词缀（含默认数值下限）、传言社区评级、国服译名 | Pot 维护的攻略数据 | 维护在 `desktop/pipeline/build-atlas-marks/presets.mjs`，由管线写进上面两张表的 `preset`、`preset_min`、`grade`、`alias_cn` 列 |
-| 玩家的修改：关闭的预设、自定义词缀、数值下限、评级 | 用户配置 | `settings.json` 的 `atlasMarks`；应用后另存 `appliedAtlasMarks`，用于提示「有改动未应用」 |
+| 玩家的修改：关闭的预设、自定义词缀、数值下限、评级 | 用户配置 | `settings.json` 的 `atlasMarks`；应用后另存 `appliedAtlasMarks` 和实际写入内容的快照 `appliedAtlasSnapshot`（生效标记 + 各区域传言评级），用于提示「有改动未应用」；预设数据更新（新增预设、下限、取值范围或评级变化）也按快照算作改动 |
 
 `atlasMarks` 结构（键为 `target:statId`，例如 `tablet:map_number_of_additional_mods`；类型与纯逻辑在 `desktop/src/shared/atlas-marks.ts`）：
 
@@ -76,7 +76,7 @@ interface AtlasMarksConfig {
 }
 ```
 
-「上次实际应用」的配置由 main 写入 `appliedAtlasMarks`；renderer 保存设置时不能覆盖任何 `applied*` 字段（设置保存 IPC 保留 main 侧现值）。
+「上次实际应用」的配置由 main 写入 `appliedAtlasMarks` 与 `appliedAtlasSnapshot`；renderer 保存设置时不能覆盖任何 `applied*` 字段（设置保存 IPC 保留 main 侧现值）。
 
 ### 补丁生成（main，并入 l10n 计划）
 

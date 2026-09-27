@@ -23,7 +23,8 @@ export function registerSettingsIpc(onSaved?: (s: AppSettings) => void): void {
       appliedFx: cur.appliedFx,
       appliedFxSkills: cur.appliedFxSkills,
       appliedFxSkillDims: cur.appliedFxSkillDims,
-      appliedAtlasMarks: cur.appliedAtlasMarks
+      appliedAtlasMarks: cur.appliedAtlasMarks,
+      appliedAtlasSnapshot: cur.appliedAtlasSnapshot
     }
     saveSettings({ ...s, ...owned })
     const next = loadSettings()

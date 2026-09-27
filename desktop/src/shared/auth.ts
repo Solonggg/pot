@@ -55,6 +55,8 @@ export interface AppSettings {
   atlasMarks?: import('./atlas-marks').AtlasMarksConfig
   /** 上次实际应用（写回游戏）时的异界标记配置；还原后清空 */
   appliedAtlasMarks?: import('./atlas-marks').AtlasMarksConfig
+  /** 上次应用时实际写入的异界标记内容（随 appliedAtlasMarks 写入与清空） */
+  appliedAtlasSnapshot?: import('./atlas-marks').AppliedAtlasSnapshot
   /** 补丁工具页选项持久化（UI 编辑态，视图开关即改即存；缺省视为全关，见 gamefiles 默认值） */
   l10nOptions?: import('./gamefiles').L10nOptions
   /** 特效开关集合持久化（UI 编辑态，视图开关即改即存） */

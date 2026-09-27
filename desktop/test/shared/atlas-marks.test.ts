@@ -5,6 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   annotateRumourText,
+  atlasSnapshot,
   countPendingChanges,
   DEFAULT_ATLAS_MARKS,
   gradeReaches,
@@ -81,6 +82,20 @@ describe('countPendingChanges', () => {
     expect(countPendingChanges(DATA, cfg({ presetMin: { 'waystone:pits': 2 } }), base)).toBe(1)
     expect(countPendingChanges(DATA, cfg({ presetOff: ['tablet:mods'] }), base)).toBe(1)
     expect(countPendingChanges(DATA, cfg({ style: { withLabel: false } }), base)).toBe(1)
+  })
+
+  it('预设数据更新：配置未变，但新增预设、预设下限或传言评级变化都算改动', () => {
+    const rumour = { areaId: 'A1', rumour: { en: 'r', tw: 'r', cn: 'r' }, map: { en: 'm', tw: 'm', cn: 'm' }, alias: '', grade: 'B' as const, sort: 0 }
+    const before: AtlasMarksData = { affixes: [PITS, FREE], rumours: [rumour] }
+    const snap = atlasSnapshot(before, cfg())
+    expect(countPendingChanges(before, cfg(), cfg(), snap)).toBe(0)
+    const after: AtlasMarksData = {
+      affixes: [{ ...PITS, presetMin: 2 }, MODS, FREE],
+      rumours: [{ ...rumour, grade: 'S' }]
+    }
+    expect(countPendingChanges(after, cfg(), cfg(), snap)).toBe(3)
+    // 旧记录没有快照：按当前数据推算，看不出数据变化
+    expect(countPendingChanges(after, cfg(), cfg())).toBe(0)
   })
 })
 
