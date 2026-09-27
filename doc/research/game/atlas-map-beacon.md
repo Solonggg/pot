@@ -31,11 +31,14 @@
 
 第一版（已放弃）：追加一行图钉，未完成各状态指向城塞光柱图钉。实测只有「未到达」状态显示白色光柱，可到达、选中时没有光柱，且颜色太淡（2026-09-27 进游戏验证）。
 
+第二版（已放弃）：复制原图钉各未完成状态的 `.ao`，挂异界塔的 `TowerAvailable_BeaconFX.ao`。实测完全不显示光柱：塔的橙色光柱是塔模型自带的网格（`EGM_TowerBeacon12` + `TowerAvailable.mat`），这个特效只是塔顶的粒子。新增文件本身已正确写进游戏（按路径哈希注册，`pot-bundle list` 列不出，`extract` 按路径能取到）。
+
 现行方案（只在未完成时显示光柱）：
-- 按重点地图原来的图钉复制一份：未完成各状态（未到达、可到达、选中、失败）的 `.ao` 复制为 `pot_marked_*.ao`（新文件，走 sidecar 的 additions），在 `AttachedAnimatedObject` 里挂上异界塔的橙色光柱 `TowerAvailable_BeaconFX.ao`（`attached_object_translation = "0 0 1100"` 把塔顶高度的光柱下移到图钉处）；原 `.ao` 已有挂件块时加进原块。
+- 新增只有光柱的模型 `pot_marked_beam.ao`：城塞光柱图钉的网格 `CitadelBeaconEndgameMap_pin_02.fmt`，三片光柱面（`grp_lightbeam3`）换成城塞的橙色发光材质 `lightbeam_Ezomyte.mat`（叠加混合；白色 `lightbeam_White.mat` 是半透明混合，偏淡），硬币面换成透明材质 `Art/Textures/masks/transparentobjectsc.mat`。
+- 按重点地图原来的图钉复制一份：未完成各状态（未到达、可到达、选中、失败）的 `.ao` 复制为 `pot_marked_*.ao`，在 `AttachedAnimatedObject` 里以 `<root>` 挂上 `pot_marked_beam.ao`（燃烧巨石 `SacredFlame01.ao` 也这样挂图钉模型）；原 `.ao` 已有挂件块时加进原块。新文件走 sidecar 的 additions。
 - `miscanimated` 末尾追加对应行（Id 前缀 `PotMarked`，HASH32 另取不重复值），`endgamemappins` 末尾追加复制出的图钉行（完成状态不动）。
 - 重点地图在 `endgamemaps`（英文与客户端语言版）的 `MapPin` 改为新行，`MapPinCompleted` 不动，打完后换回普通完成图钉。
-- 异界塔（`DefaultTower`）未完成时本来就挂着这个光柱，不再处理。
+- 异界塔（`DefaultTower`）未完成时本来就有光柱，不再处理。
 
 备选（已放弃）：在地图装饰 `.ao`（如 `Riverside01.ao`，`extends "Metadata/FmtParent"`）加 `AttachedAnimatedObject { attached_object = "<root> …/TowerAvailable_BeaconFX.ao" }`，写法同燃烧巨石 `SacredFlame01.ao`；但装饰不区分完成状态，打完仍会有光柱。92 种里 5 种（三座闸门、奥尔巴拉渡口、天选之所）没有独立装饰。
 
@@ -47,9 +50,9 @@
 ## 实测结果（2026-09-27）
 
 - 标题 `<rgb(77,255,106)>{★河畔}` 在异界提示框里显示为亮绿「★河畔」；风味文字前的亮绿备注正常显示。
-- 城塞光柱图钉方案只在未到达时显示淡白光柱，已改为上面的现行方案，待再次实测。
+- 城塞光柱图钉方案只在未到达时显示淡白光柱；挂异界塔光柱特效的方案完全不显示。现行方案待再次实测。
 
 ## 待实测
 
-- 橙色光柱的高度与位置（下移量 1100 是估计值）；可到达、选中、未到达三态都应有光柱，完成后消失。
+- 橙色光柱在未到达、可到达、选中三态是否都显示，颜色是否醒目，完成后是否消失。
 - 异界搜索框输入 ★ 能否高亮全部重点地图。

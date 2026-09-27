@@ -2,11 +2,13 @@
  * 异界地图重点标记：未完成时加光柱，地图名改为亮绿的「★地图名 备注」（提示框标题与放换界石窗口都显示）。
  * 调研：doc/research/game/atlas-map-beacon.md
  *
- * 光柱：按重点地图原来的图钉（普通地图、传奇地图、隐藏地图各有各的图钉）复制一份：未完成各状态的 .ao 挂上
- * 异界塔的橙色光柱特效（TowerAvailable_BeaconFX.ao），作为新文件加入；miscanimated 末尾追加对应行，
- * endgamemappins 末尾追加复制出的图钉行（完成状态不动）；重点地图在 endgamemaps 的「未完成图钉」（偏移 60）
- * 指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。异界塔本身未完成时就有光柱，不再处理。
- * （城塞光柱图钉只在未到达时生效，可到达 / 选中时不显示，2026-09-27 实测后改为此法。）
+ * 光柱：新增一个只有光柱的模型 pot_marked_beam.ao（城塞光柱图钉的光柱网格，硬币部分透明，光柱用城塞的橙色
+ * 发光材质）；按重点地图原来的图钉（普通地图、传奇地图、隐藏地图各有各的图钉）复制一份，未完成各状态的 .ao
+ * 挂上这根光柱，作为新文件加入；miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的图钉行（完成状态
+ * 不动）；重点地图在 endgamemaps 的「未完成图钉」（偏移 60）指向新行，「已完成图钉」（偏移 132）不动，
+ * 打完后光柱消失。异界塔本身未完成时就有光柱，不再处理。
+ * 实测记录（2026-09-27）：直接换成城塞光柱图钉只在未到达时显示淡白光柱；挂异界塔的 TowerAvailable_BeaconFX
+ * 不显示（塔的橙色光柱是塔模型自带的网格，这个特效只是塔顶的粒子）。
  * 文字：客户端语言版 worldareas 的地图名（偏移 8）。
  * 以区域 Id 为键（worldareas 偏移 0），不写死行号。
  * author: wangjie
@@ -38,10 +40,37 @@ const MISC_HASH = 40
 const PIN_STATE_COLS = [8, 24, 40, 56]
 /** 本身已有光柱的图钉（异界塔），不再加。 */
 const PINS_WITH_BEACON = new Set(['DefaultTower'])
-/** 挂在图钉上的光柱特效（异界塔未完成时的橙色光柱）。 */
-export const BEACON_FX = 'Metadata/Effects/Environment/EndGame_World_Map/Tower/TowerAvailable_BeaconFX.ao'
-/** 塔的光柱从塔顶（约 1230 高）起，图钉贴地，整体下移。 */
-const BEACON_OFFSET = '0 0 1100'
+/** 光柱模型（新增文件），挂到各状态图钉上。 */
+export const BEAM_AO = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_marked_beam.ao'
+/** 光柱颜色：城塞的橙色发光材质（叠加混合，比白色的半透明材质醒目）。 */
+const BEAM_MAT = 'Art/Models/Terrain/WorldMap/Maps/Textures/lightbeam_Ezomyte.mat:0'
+const BEAM_MESH = 'CitadelBeaconEndgameMap_pin_02'
+
+/** 光柱模型内容：城塞光柱图钉的网格，三片光柱面换成橙色材质，硬币透明。 */
+export function beamAo(): Buffer {
+  const nl = '\r\n'
+  const surface = (n: number): string =>
+    `\t\tfixed_${BEAM_MESH}|grp_lightbeam3|loftedSurface${n}|loftedSurfaceShape${n} = "${BEAM_MAT}"`
+  return encodeUtf16Bom(
+    [
+      'version 3',
+      'extends "Metadata/FmtParent"',
+      '',
+      'client',
+      '{',
+      '\tFixedMesh',
+      '\t{',
+      `\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/${BEAM_MESH}.fmt"`,
+      surface(7),
+      surface(8),
+      surface(9),
+      `\t\tfixed_${BEAM_MESH}|EGM_MapPin01|EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"`,
+      '\t}',
+      '}',
+      ''
+    ].join(nl)
+  )
+}
 /** 复制出的图钉行 Id 前缀（如 PotMarkedDefaultMap）。 */
 export const MARKED_PIN_PREFIX = 'PotMarked'
 
@@ -116,12 +145,12 @@ export function beaconAoSources(pins: Buffer, misc: Buffer, sourcePins: number[]
 }
 
 /**
- * 在图钉 .ao 里挂上光柱特效：已有 AttachedAnimatedObject 块时加进块里，否则在 extends 行后新建一块。
+ * 在图钉 .ao 里挂上光柱模型：已有 AttachedAnimatedObject 块时加进块里，否则在 extends 行后新建一块。
  */
 export function attachBeacon(ao: Buffer): Buffer {
   const text = decodeUtf16(ao)
   const nl = text.includes('\r\n') ? '\r\n' : '\n'
-  const lines = [`\tattached_object = "<root> ${BEACON_FX}"`, `\t\tattached_object_translation = "${BEACON_OFFSET}"`]
+  const lines = [`\tattached_object = "<root> ${BEAM_AO}"`]
   const block = text.match(/^AttachedAnimatedObject\r?\n\{\r?\n/m)
   if (block && block.index !== undefined) {
     const at = block.index + block[0].length
@@ -163,7 +192,7 @@ export function buildBeaconPins(
   const hashes = new Set<number>()
   for (let r = 0; r < m.rowCount; r++) hashes.add(m.buffer.readUInt32LE(m.fixedStart + r * m.rowLen + MISC_HASH))
   const newMisc = new Map<number, number>()
-  const additions: { path: string; data: Buffer }[] = []
+  const additions: { path: string; data: Buffer }[] = sourcePins.length ? [{ path: BEAM_AO.toLowerCase(), data: beamAo() }] : []
   const rows = new Map<number, number>()
 
   const markedMisc = (src: number): number => {

@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   attachBeacon,
-  BEACON_FX,
+  BEAM_AO,
   beaconAoSources,
   beaconSourcePins,
   buildBeaconPins,
@@ -99,9 +99,15 @@ describe('光柱图钉', () => {
     expect(readCellString(misc, 6, { name: 'AOFile', offset: 8 })).toBe(`${DIR}pot_marked_endgamemap_pin_available_01.ao`)
     const hashes = [0, 1, 2, 3, 4, 5, 6, 7].map((r) => misc.buffer.readUInt32LE(misc.fixedStart + r * misc.rowLen + 40))
     expect(new Set(hashes).size).toBe(8)
-    expect(out.additions.map((x) => x.path)).toEqual(
-      ['inactive', 'available', 'active'].map((st) => `${DIR}pot_marked_endgamemap_pin_${st}_01.ao`.toLowerCase())
-    )
+    expect(out.additions.map((x) => x.path)).toEqual([
+      BEAM_AO.toLowerCase(),
+      ...['inactive', 'available', 'active'].map((st) => `${DIR}pot_marked_endgamemap_pin_${st}_01.ao`.toLowerCase())
+    ])
+    const beam = decodeUtf16(out.additions[0].data)
+    expect(beam).toContain('CitadelBeaconEndgameMap_pin_02.fmt')
+    expect(beam.match(/lightbeam_Ezomyte/g)).toHaveLength(3)
+    expect(beam).toContain('EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
+    expect(buildBeaconPins(PINS, MISC, [], (p) => AO(p)).additions).toEqual([])
     // 原有行不受影响
     expect(readCellString(pins, 1, { name: 'Id', offset: 0 })).toBe('DefaultTower')
   })
@@ -109,14 +115,14 @@ describe('光柱图钉', () => {
   it('attachBeacon：没有挂件块时在 extends 后新建，已有时加进原块', () => {
     const fresh = decodeUtf16(attachBeacon(AO('x')))
     expect(fresh).toContain(
-      `extends "Metadata/FmtParent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> ${BEACON_FX}"`
+      `extends "Metadata/FmtParent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> ${BEAM_AO}"`
     )
     const withBlock = encodeUtf16Bom(
       'version 3\r\nextends "Metadata/Parent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> a.ao"\r\n}\r\n'
     )
     const merged = decodeUtf16(attachBeacon(withBlock))
     expect(merged.match(/AttachedAnimatedObject/g)).toHaveLength(1)
-    expect(merged).toContain(`{\r\n\tattached_object = "<root> ${BEACON_FX}"`)
+    expect(merged).toContain(`{\r\n\tattached_object = "<root> ${BEAM_AO}"`)
     expect(merged).toContain('attached_object = "<root> a.ao"')
   })
 })
