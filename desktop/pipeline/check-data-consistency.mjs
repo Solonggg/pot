@@ -202,6 +202,18 @@ if (existing.has('item_base_detail') && existing.has('item_currency_detail')) {
   if (noName === 0) console.log('[check-data] ✓ 有中文详情的通货均有中文名')
   else fail(`有中文详情但缺中文名的通货 ${noName} 行`)
 
+  // 底材与宝石同理（过滤器页等按 item.name_cn/tw 显示名称）
+  for (const t of ['item_base_detail', 'item_gem_detail']) {
+    const miss = db
+      .prepare(
+        `SELECT COUNT(*) n FROM ${t} d JOIN item i ON i.id = d.item_id
+         WHERE (d.tt_cn IS NOT NULL AND i.name_cn IS NULL) OR (d.tt_tw IS NOT NULL AND i.name_tw IS NULL)`
+      )
+      .get().n
+    if (miss === 0) console.log(`[check-data] ✓ ${t} 有中文详情的物品均有中文名`)
+    else fail(`${t} 有中文详情但缺中文名的物品 ${miss} 行`)
+  }
+
   const blanked = db.prepare('SELECT COUNT(*) n FROM item_base_detail WHERE tt_en IS NULL').get().n
   console.log(`[check-data] · item_base_detail 通货单源置空 ${blanked} 行（读侧 JOIN item_currency_detail 取全量详情）`)
 

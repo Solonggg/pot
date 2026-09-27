@@ -18,7 +18,8 @@ export function writeFxGemDetails(db, details, colorByGem = {}) {
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,'Gem',?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET icon=COALESCE(excluded.icon, item.icon)`
+     ON CONFLICT(id) DO UPDATE SET icon=COALESCE(excluded.icon, item.icon),
+       name_cn=COALESCE(item.name_cn, excluded.name_cn), name_tw=COALESCE(item.name_tw, excluded.name_tw)`
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-gem', ?, ?)")
   const insGem = db.prepare(
@@ -30,7 +31,8 @@ export function writeFxGemDetails(db, details, colorByGem = {}) {
     const nameEn = gemId.replace(/_/g, ' ')
     const id = itemId('gem', nameEn)
     const icon = d.icon ?? null
-    upItem.run(id, 'gem', nameEn, null, null, null, null, null, icon, id)
+    // 三语名取自 cn/tw 详情页的 tooltip 标题
+    upItem.run(id, 'gem', nameEn, d.cn?.name ?? null, d.tw?.name ?? null, null, null, null, icon, id)
     insRef.run(gemId, id)
     const info = insGem.run(
       id, d.attr ?? 'none', d.kind ?? 'active', colorByGem[gemId] ?? null, d.hoverBg ?? null,

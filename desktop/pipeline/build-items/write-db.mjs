@@ -45,7 +45,8 @@ export function writeItemDetails(db, items) {
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET class_code=excluded.class_code, icon=COALESCE(excluded.icon, item.icon)`
+     ON CONFLICT(id) DO UPDATE SET class_code=excluded.class_code, icon=COALESCE(excluded.icon, item.icon),
+       name_cn=COALESCE(item.name_cn, excluded.name_cn), name_tw=COALESCE(item.name_tw, excluded.name_tw)`
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-item', ?, ?)")
   const insBase = db.prepare(
@@ -62,7 +63,8 @@ export function writeItemDetails(db, items) {
     const classCode = isCurrency ? 'Currency' : resolveBase(d.cls, nameEn) ?? 'Currency'
     const id = itemId(kind, nameEn)
     const icon = d.icon ?? null
-    upItem.run(id, kind, classCode, nameEn, null, null, null, null, null, icon, id)
+    // 三语名取自同页 cn/tw 的 tooltip 标题（先写入的域已有名称时不覆盖）
+    upItem.run(id, kind, classCode, nameEn, d.cn?.name ?? null, d.tw?.name ?? null, null, null, null, icon, id)
     if (!isCurrency) insRef.run(slug, id)
     // 通货行 tt_* 置 NULL（读侧 JOIN item_currency_detail 取单源）；base 行存 tooltip JSON。
     const ttEn = isCurrency ? null : JSON.stringify(d.en)
