@@ -66,22 +66,33 @@
 
 ## 特殊区域（2026-09-27 调研）
 
-节点显示哪张图钉由客户端按节点状态选择，数据表里只有两列跟地图种类挂钩：`endgamemaps` 偏移 60（未完成）和 108（腐化）。其余特殊图钉是 `endgamemappins` 里按 Id 共用的行，数据表不引用它们，不能按地图种类区分。
+跟地图种类挂钩的图钉只有两列：`endgamemaps` 偏移 60（未完成）和 108（腐化）。玩法区域的图钉来自异界固定布局表 `data/balance/endgamemapatlas.datc64`（1242 行，每行一个节点格子），格子上的 `MapPin` 列覆盖该格节点的图钉，与格子里随机到哪种地图无关：
+
+| 格子 MapPin | 格子数 |
+|---|---|
+| 空（用地图自己的图钉） | 188 + 固定地图格若干 |
+| `PrecursorMap` / `PrecursorNotable` / `PrecursorGate` | 687 / 137 / 3 |
+| `Ritual`（带 `RitualLocusts` 装饰） | 44 |
+| `Incursion` | 38 |
+| `Delirium` | 37 |
+| `Abyss` | 35 |
+| `Breach` | 32 |
 
 | 区域 / 节点 | 图钉 | 按图钉加光柱 |
 |---|---|---|
 | 普通、净化（Sanctified）、辐照（Irradiated） | 地图自己的 `MapPin`（净化只有塔有专用图钉 `CleansedTower`） | 可以（普通已实测，净化、辐照待实测） |
 | 腐化区域 | 地图自己的 `CorruptedPin`：普通地图 87 张共用 `CorruptedMap`，传奇与隐藏地图各有专用行 | 可以（已替换，待实测） |
-| 祭祀：虚无之核（`CruxofNothingness`）影响的紫色区域 | 共用 `Ritual` / `RitualNotable` | 不行（已实测） |
-| 裂隙、深渊、迷雾、神庙区域 | 共用 `Breach` / `Abyss` / `Delirium` / `Incursion` 及对应 `Notable` 行；裂隙另有 `BreachTower(Boss)` | 不行 |
-| 探险 | 共用 `Expedition` / `ExpeditionNotable`（模型直接用迷雾的） | 不行 |
-| 先驱者城区 | 共用 `PrecursorMap` / `PrecursorNotable` | 不行 |
+| 祭祀：虚无之核（`CruxofNothingness`）影响的紫色区域 | 格子覆盖为 `Ritual` | 不行（已实测） |
+| 裂隙、深渊、迷雾、神庙区域 | 格子覆盖为 `Breach` / `Abyss` / `Delirium` / `Incursion` | 不行 |
+| 探险 | `Expedition` / `ExpeditionNotable`（模型直接用迷雾的），布局表里没有格子引用 | 不行 |
+| 先驱者城区 | 格子覆盖为 `PrecursorMap` / `PrecursorNotable` | 不行 |
 | 燃烧巨石、陨石坑 | 共用 `BurningMonolith` / `MeteorImpact` | 不行 |
 
 - 玩法图钉的模型和普通图钉同构：硬币 `EGM_MapPin01Shape` 加三片光柱面 `loftedSurfaceShape4–6`，可到达时是蓝光柱、未到达时透明。
 - 唯一跟地图种类挂钩、并且在所有区域都显示的是地图装饰：`endgamemaps` 偏移 76 → `endgamemapdecorations`（如 `MapRiverside` → `Riverside01.ao`，纯 FixedMesh）。103 张地图里 97 张各有一行独立装饰，没有共用；缺装饰的 6 张是 5 座异界塔（失落之塔、高山山脊、沉溺尖塔、平顶荒漠、绝壁，本身就有光柱）和奥尔巴拉渡口。
 - 装饰 `.ao` 可以用 `AttachedAnimatedObject` 挂模型：`VoidReliquary01.ao` 挂粒子，`SacredFlame01.ao` 挂整张 FixedMesh 图钉 `Maps_HubWaypoint_01.ao` 并带位移、缩放。第三版挂载失败时，看的节点正好在紫色区域，所以挂载本身未必无效。
-- 装饰不区分节点状态：打完后仍显示。`.ao` 脚本能读任务标记（`IfLeagueQuestFlagSet`），没有找到读取节点完成状态的办法。
+- 装饰不区分节点状态：打完后仍显示。装饰表其余列是摆放参数（距离、数量、旋转 ±10°），没有完成状态相关的列。`.ao` 脚本能读任务标记（`IfLeagueQuestFlagSet`），没有找到读取节点完成状态的办法。
+- 保留「未完成才显示」的办法：把玩法区域格子的 `MapPin` 置空，节点退回地图自己的图钉，重点地图就走现行的未完成 / 腐化图钉光柱。代价是这些格子里所有节点（不只是重点地图）都失去玩法主题的图钉模型（如裂隙图钉挂的 `MapPin_Breach.ao` 特效），变成普通硬币；区域底色和内容图标不在图钉里，不受影响。格子置空后能否正确退回，待实测。
 
 ## 待实测
 
