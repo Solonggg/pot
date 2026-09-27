@@ -470,7 +470,7 @@ const tw: Record<string, string> = {
   'atlasMarks.apply.title': '應用到遊戲',
   'atlasMarks.apply.pending': '{n} 項改動未應用',
   'atlasMarks.apply.applied': '已應用',
-  'atlasMarks.apply.withLabel': '追加【高價】標籤',
+  'atlasMarks.apply.withLabel': '追加標記',
   'atlasMarks.summary.title': '異界標記',
   'atlasMarks.summary.text': '換界石 {w} 條 · 碑牌 {t} 條 · 島嶼傳言 {r} 條',
   'atlasMarks.summary.edit': '在異界中修改',

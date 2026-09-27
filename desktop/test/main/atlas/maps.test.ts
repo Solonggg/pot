@@ -51,7 +51,9 @@ const PINS = buildDat(
   ]
 )
 const AO = (name: string): Buffer =>
-  encodeUtf16Bom(`version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\t// ${name}\r\n}\r\n`)
+  encodeUtf16Bom(
+    `version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\tFixedMesh\r\n\t{\r\n\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/endgamemap_pin_01.fmt"\r\n\t\t\tfixed_endgamemap_pin_01|EGM_MapPin01|EGM_MapPin01Shape = "Coin_${name.includes('available') ? 'available' : 'other'}.mat:0"\r\n\t}\r\n}\r\n`
+  )
 // worldareas：行 0 河畔，行 1 残破，行 2 林地，行 3 失落之塔
 const WA_EN = buildDat(4, 16, [
   { offset: 0, values: ['MapRiverside', 'MapRupture', 'MapPlantation', 'MapLostTowers'] },
@@ -105,7 +107,12 @@ describe('光柱图钉', () => {
     ])
     const beam = decodeUtf16(out.additions[0].data)
     expect(beam).toContain('CitadelBeaconEndgameMap_pin_02.fmt')
-    expect(beam.match(/lightbeam_Ezomyte/g)).toHaveLength(3)
+    expect(beam.match(/lightbeam_White/g)).toHaveLength(3)
+    // 普通图钉直接换成城塞光柱网格，保留原硬币材质
+    const pin = decodeUtf16(out.additions[2].data)
+    expect(pin).toContain('CitadelBeaconEndgameMap_pin_02.fmt')
+    expect(pin).toContain('EGM_MapPin01Shape = "Coin_available.mat:0"')
+    expect(pin).not.toContain('AttachedAnimatedObject')
     expect(beam).toContain('EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
     expect(buildBeaconPins(PINS, MISC, [], (p) => AO(p)).additions).toEqual([])
     // 原有行不受影响
@@ -113,7 +120,7 @@ describe('光柱图钉', () => {
   })
 
   it('attachBeacon：没有挂件块时在 extends 后新建，已有时加进原块', () => {
-    const fresh = decodeUtf16(attachBeacon(AO('x')))
+    const fresh = decodeUtf16(attachBeacon(encodeUtf16Bom('version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n}\r\n')))
     expect(fresh).toContain(
       `extends "Metadata/FmtParent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> ${BEAM_AO}"`
     )

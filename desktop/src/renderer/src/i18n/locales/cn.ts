@@ -510,7 +510,7 @@ const cn: Record<string, string> = {
   'atlasMarks.apply.title': '应用到游戏',
   'atlasMarks.apply.pending': '{n} 项改动未应用',
   'atlasMarks.apply.applied': '已应用',
-  'atlasMarks.apply.withLabel': '追加【高價】标签',
+  'atlasMarks.apply.withLabel': '追加标记',
   'atlasMarks.summary.title': '异界标记',
   'atlasMarks.summary.text': '换界石 {w} 条 · 碑牌 {t} 条 · 岛屿传言 {r} 条',
   'atlasMarks.summary.edit': '在异界中修改',

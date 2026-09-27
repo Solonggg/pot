@@ -508,7 +508,7 @@ const en: Record<string, string> = {
   'atlasMarks.apply.title': 'Apply to game',
   'atlasMarks.apply.pending': '{n} unapplied changes',
   'atlasMarks.apply.applied': 'Applied',
-  'atlasMarks.apply.withLabel': 'Append [Value] tag',
+  'atlasMarks.apply.withLabel': 'Append marks',
   'atlasMarks.summary.title': 'Atlas marks',
   'atlasMarks.summary.text': 'Waystones {w} · Tablets {t} · Island rumours {r}',
   'atlasMarks.summary.edit': 'Edit in Atlas',

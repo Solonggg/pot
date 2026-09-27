@@ -2,13 +2,13 @@
  * 异界地图重点标记：未完成时加光柱，地图名改为亮绿的「★地图名 备注」（提示框标题与放换界石窗口都显示）。
  * 调研：doc/research/game/atlas-map-beacon.md
  *
- * 光柱：新增一个只有光柱的模型 pot_marked_beam.ao（城塞光柱图钉的光柱网格，硬币部分透明，光柱用城塞的橙色
- * 发光材质）；按重点地图原来的图钉（普通地图、传奇地图、隐藏地图各有各的图钉）复制一份，未完成各状态的 .ao
- * 挂上这根光柱，作为新文件加入；miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的图钉行（完成状态
- * 不动）；重点地图在 endgamemaps 的「未完成图钉」（偏移 60）指向新行，「已完成图钉」（偏移 132）不动，
- * 打完后光柱消失。异界塔本身未完成时就有光柱，不再处理。
+ * 光柱：按重点地图原来的图钉（普通地图、传奇地图、隐藏地图各有各的图钉）复制一份未完成各状态的 .ao，作为新文件
+ * 加入：普通图钉直接换成城塞光柱图钉的网格（白色光柱，保留原硬币颜色）；其他图钉挂上只有光柱的模型
+ * pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的图钉行（完成状态不动）；
+ * 重点地图在 endgamemaps 的「未完成图钉」（偏移 60）指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
+ * 异界塔本身未完成时就有光柱，不再处理。
  * 实测记录（2026-09-27）：直接换成城塞光柱图钉只在未到达时显示淡白光柱；挂异界塔的 TowerAvailable_BeaconFX
- * 不显示（塔的橙色光柱是塔模型自带的网格，这个特效只是塔顶的粒子）。
+ * 不显示（塔的橙色光柱是塔模型自带的网格，这个特效只是塔顶的粒子）；挂城塞网格 + 橙色材质的光柱模型也不显示。
  * 文字：客户端语言版 worldareas 的地图名（偏移 8）。
  * 以区域 Id 为键（worldareas 偏移 0），不写死行号。
  * author: wangjie
@@ -42,12 +42,13 @@ const PIN_STATE_COLS = [8, 24, 40, 56]
 const PINS_WITH_BEACON = new Set(['DefaultTower'])
 /** 光柱模型（新增文件），挂到各状态图钉上。 */
 export const BEAM_AO = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_marked_beam.ao'
-/** 光柱颜色：城塞的橙色发光材质（叠加混合，比白色的半透明材质醒目）。 */
-const BEAM_MAT = 'Art/Models/Terrain/WorldMap/Maps/Textures/lightbeam_Ezomyte.mat:0'
+/** 光柱颜色：城塞光柱图钉未到达时的白色光柱（实测可见）。 */
+const BEAM_MAT = 'Art/Models/Terrain/WorldMap/Maps/Textures/lightbeam_White.mat:0'
 const BEAM_MESH = 'CitadelBeaconEndgameMap_pin_02'
+const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
-/** 光柱模型内容：城塞光柱图钉的网格，三片光柱面换成橙色材质，硬币透明。 */
-export function beamAo(): Buffer {
+/** 城塞光柱图钉的网格：三片光柱面用光柱材质，硬币用给定材质。 */
+function citadelBeamAo(coinMat: string): Buffer {
   const nl = '\r\n'
   const surface = (n: number): string =>
     `\t\tfixed_${BEAM_MESH}|grp_lightbeam3|loftedSurface${n}|loftedSurfaceShape${n} = "${BEAM_MAT}"`
@@ -64,12 +65,24 @@ export function beamAo(): Buffer {
       surface(7),
       surface(8),
       surface(9),
-      `\t\tfixed_${BEAM_MESH}|EGM_MapPin01|EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"`,
+      `\t\tfixed_${BEAM_MESH}|EGM_MapPin01|EGM_MapPin01Shape = "${coinMat}"`,
       '\t}',
       '}',
       ''
     ].join(nl)
   )
+}
+
+/** 光柱模型（挂到非普通图钉上用）：城塞光柱网格，硬币透明。 */
+export const beamAo = (): Buffer => citadelBeamAo(TRANSPARENT_MAT)
+
+/**
+ * 光柱图钉：普通图钉（endgamemap_pin_01 网格）直接换成城塞光柱网格、保留原硬币颜色，和实测可见的城塞图钉结构一致；
+ * 其他图钉（传奇、隐藏地图）挂上光柱模型。
+ */
+export function beaconPinAo(ao: Buffer): Buffer {
+  const coin = decodeUtf16(ao).match(/endgamemap_pin_01\.fmt"[\s\S]*?EGM_MapPin01Shape = "([^"]+)"/)
+  return coin ? citadelBeamAo(coin[1]) : attachBeacon(ao)
 }
 /** 复制出的图钉行 Id 前缀（如 PotMarkedDefaultMap）。 */
 export const MARKED_PIN_PREFIX = 'PotMarked'
@@ -201,7 +214,7 @@ export function buildBeaconPins(
     const srcAo = readCellString(m, src, MISC_AO_COL)
     const file = srcAo.split('/').pop() ?? ''
     const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_marked_${file}`
-    additions.push({ path: newAo.toLowerCase(), data: attachBeacon(readAo(srcAo.toLowerCase())) })
+    additions.push({ path: newAo.toLowerCase(), data: beaconPinAo(readAo(srcAo.toLowerCase())) })
     const id = `${MARKED_PIN_PREFIX}${readCellString(m, src, MISC_ID_COL)}`
     let hash = fnv1a(id)
     while (hashes.has(hash)) hash = (hash + 1) >>> 0
