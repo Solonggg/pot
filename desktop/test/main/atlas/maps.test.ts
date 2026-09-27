@@ -37,22 +37,22 @@ const MISC = buildDat(
   ],
   [{ offset: 40, values: [11, 22, 33, 44, 55] }]
 )
-// endgamemappins：行 0 DefaultMap（失败状态与可到达共用同一行，同游戏数据），行 1 DefaultTower
+// endgamemappins：行 0 DefaultMap（失败状态与可到达共用同一行，同游戏数据），行 1 DefaultTower，行 2 CorruptedMap
 const PINS = buildDat(
-  2,
+  3,
   168,
-  [{ offset: 0, values: ['DefaultMap', 'DefaultTower'] }],
+  [{ offset: 0, values: ['DefaultMap', 'DefaultTower', 'CorruptedMap'] }],
   [
-    { offset: 8, values: [0, 4] },
-    { offset: 24, values: [1, 4] },
-    { offset: 40, values: [2, 4] },
-    { offset: 56, values: [1, 4] },
-    { offset: 72, values: [3, 4] }
+    { offset: 8, values: [0, 4, 0] },
+    { offset: 24, values: [1, 4, 1] },
+    { offset: 40, values: [2, 4, 2] },
+    { offset: 56, values: [1, 4, 1] },
+    { offset: 72, values: [3, 4, 3] }
   ]
 )
 const AO = (name: string): Buffer =>
   encodeUtf16Bom(
-    `version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\tFixedMesh\r\n\t{\r\n\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/endgamemap_pin_01.fmt"\r\n\t\t\tfixed_endgamemap_pin_01|EGM_MapPin01|EGM_MapPin01Shape = "Coin_${name.includes('available') ? 'available' : 'other'}.mat:0"\r\n\t}\r\n}\r\n`
+    `version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\tFixedMesh\r\n\t{\r\n\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/endgamemap_pin_01.fmt"\r\n\t\t\tfixed_endgamemap_pin_01|EGM_MapPin01|EGM_MapPin01Shape = "MapCoin01_${name.includes('available') ? 'Blue' : 'White'}.mat:0"\r\n\t}\r\n}\r\n`
   )
 // worldareas：行 0 河畔，行 1 残破，行 2 林地，行 3 失落之塔
 const WA_EN = buildDat(4, 16, [
@@ -71,6 +71,7 @@ const EGM = buildDat(
   [
     { offset: 0, values: [2, 0, 1, 3] },
     { offset: 60, values: [0, 0, 0, 1] },
+    { offset: 108, values: [2, 2, 2, 1] },
     { offset: 132, values: [0, 0, 0, 1] }
   ]
 )
@@ -82,7 +83,7 @@ const MAPS = {
 
 describe('光柱图钉', () => {
   it('只处理要加光柱的地图的原图钉，异界塔自带光柱不处理', () => {
-    expect(beaconSourcePins(EGM, WA_EN, PINS, MAPS)).toEqual([0])
+    expect(beaconSourcePins(EGM, WA_EN, PINS, MAPS)).toEqual([0, 2])
     expect(beaconAoSources(PINS, MISC, [0])).toEqual(
       ['inactive', 'available', 'active'].map((st) => `${DIR}endgamemap_pin_${st}_01.ao`.toLowerCase())
     )
@@ -92,10 +93,10 @@ describe('光柱图钉', () => {
     const out = buildBeaconPins(PINS, MISC, [0], (p) => AO(p))
     const pins = parseDat(out.pins)
     const misc = parseDat(out.misc)
-    expect([...out.rows]).toEqual([[0, 2]])
-    expect(readCellString(pins, 2, { name: 'Id', offset: 0 })).toBe('PotMarkedDefaultMap')
+    expect([...out.rows]).toEqual([[0, 3]])
+    expect(readCellString(pins, 3, { name: 'Id', offset: 0 })).toBe('PotMarkedDefaultMap')
     // 未到达 / 可到达 / 选中 / 失败 → 新行 5 / 6 / 7 / 6，完成仍是 3
-    expect([8, 24, 40, 56, 72].map((c) => readForeignRowId(pins, 2, c))).toEqual([5, 6, 7, 6, 3])
+    expect([8, 24, 40, 56, 72].map((c) => readForeignRowId(pins, 3, c))).toEqual([5, 6, 7, 6, 3])
     expect(misc.rowCount).toBe(8)
     expect(readCellString(misc, 6, { name: 'Id', offset: 0 })).toBe('PotMarkedEndgameMapPinAvailable')
     expect(readCellString(misc, 6, { name: 'AOFile', offset: 8 })).toBe(`${DIR}pot_marked_endgamemap_pin_available_01.ao`)
@@ -106,13 +107,14 @@ describe('光柱图钉', () => {
       ...['inactive', 'available', 'active'].map((st) => `${DIR}pot_marked_endgamemap_pin_${st}_01.ao`.toLowerCase())
     ])
     const beam = decodeUtf16(out.additions[0].data)
-    expect(beam).toContain('CitadelBeaconEndgameMap_pin_02.fmt')
-    expect(beam.match(/lightbeam_White/g)).toHaveLength(3)
+    expect(beam).toContain('CitadelPins/EzomyteCitadelMap_pin_01.fmt')
+    expect(beam.match(/lightbeam_Ezomyte/g)).toHaveLength(3)
+    expect(beam).toContain('ezomyte_midline.ao')
     // 普通图钉直接换成城塞光柱网格，保留原硬币材质
     const pin = decodeUtf16(out.additions[2].data)
-    expect(pin).toContain('CitadelBeaconEndgameMap_pin_02.fmt')
-    expect(pin).toContain('EGM_MapPin01Shape = "Coin_available.mat:0"')
-    expect(pin).not.toContain('AttachedAnimatedObject')
+    expect(pin).toContain('CitadelPins/EzomyteCitadelMap_pin_01.fmt')
+    expect(pin).toContain('EGM_MapPin01Shape = "MapCoin01_Blue.mat:0"')
+    expect(pin).not.toContain('pot_marked_beam')
     expect(beam).toContain('EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
     expect(buildBeaconPins(PINS, MISC, [], (p) => AO(p)).additions).toEqual([])
     // 原有行不受影响
@@ -135,11 +137,16 @@ describe('光柱图钉', () => {
 })
 
 describe('markEndgameMaps', () => {
-  const ROWS = new Map([[0, 2]])
+  const ROWS = new Map([
+    [0, 3],
+    [2, 4]
+  ])
 
   it('开光柱的地图换成光柱图钉，已完成图钉与风味文字不动；没有要改的返回 null', () => {
     const t = parseDat(markEndgameMaps(EGM, WA_EN, MAPS, ROWS)!)
-    expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, EGM_MAP_PIN))).toEqual([0, 2, 0, 1])
+    expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, EGM_MAP_PIN))).toEqual([0, 3, 0, 1])
+    // 腐化区域的节点走腐化图钉，也换成光柱图钉
+    expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, 108))).toEqual([2, 4, 2, 1])
     expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, 132))).toEqual([0, 0, 0, 1])
     expect(readCellString(t, 1, { name: 'FlavourText', offset: 32 })).toBe('奔騰的水流威脅著要改動地貌。')
     expect(markEndgameMaps(EGM, WA_EN, { MapRupture: { beam: false, note: '抓猿神' } }, ROWS)).toBeNull()

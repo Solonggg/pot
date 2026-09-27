@@ -2,13 +2,14 @@
  * 异界地图重点标记：未完成时加光柱，地图名改为亮绿的「★地图名 备注」（提示框标题与放换界石窗口都显示）。
  * 调研：doc/research/game/atlas-map-beacon.md
  *
- * 光柱：按重点地图原来的图钉（普通地图、传奇地图、隐藏地图各有各的图钉）复制一份未完成各状态的 .ao，作为新文件
- * 加入：普通图钉直接换成城塞光柱图钉的网格（白色光柱，保留原硬币颜色）；其他图钉挂上只有光柱的模型
- * pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的图钉行（完成状态不动）；
- * 重点地图在 endgamemaps 的「未完成图钉」（偏移 60）指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
+ * 光柱：按重点地图原来的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108，异界上被腐化区域里的节点用）各复制
+ * 一份，未完成各状态的 .ao 作为新文件加入：带标准硬币的图钉直接换成钢铁城塞的橙色闪电光柱图钉（保留原硬币颜色），
+ * 其余挂上只有光柱的模型 pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的
+ * 图钉行（完成状态不动）；重点地图的 60、108 两列指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
  * 异界塔本身未完成时就有光柱，不再处理。
  * 实测记录（2026-09-27）：直接换成城塞光柱图钉只在未到达时显示淡白光柱；挂异界塔的 TowerAvailable_BeaconFX
- * 不显示（塔的橙色光柱是塔模型自带的网格，这个特效只是塔顶的粒子）；挂城塞网格 + 橙色材质的光柱模型也不显示。
+ * 不显示（塔的橙色光柱是塔模型自带的网格，这个特效只是塔顶的粒子）；换成城塞白色光柱图钉后，未腐化的节点显示
+ * 淡白光柱，腐化区域的节点不变（当时只换了 60，没换 108）。
  * 文字：客户端语言版 worldareas 的地图名（偏移 8）。
  * 以区域 Id 为键（worldareas 偏移 0），不写死行号。
  * author: wangjie
@@ -32,6 +33,10 @@ import { MARK_RGB } from './marks-csd'
 import { EGM_AREA_OFFSET, WA_ID_COL, WA_NAME_COL } from './rumours'
 
 export const EGM_MAP_PIN = 60
+/** 腐化后的图钉（异界上被腐化区域里的节点用它，不走 60）。 */
+export const EGM_CORRUPTED_PIN = 108
+/** 要换成光柱图钉的列：未完成图钉、腐化图钉（已完成图钉 132 不动）。 */
+const EGM_BEAM_PIN_COLS = [EGM_MAP_PIN, EGM_CORRUPTED_PIN]
 const PIN_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_AO_COL: StringColumn = { name: 'AOFile', offset: 8 }
@@ -42,46 +47,52 @@ const PIN_STATE_COLS = [8, 24, 40, 56]
 const PINS_WITH_BEACON = new Set(['DefaultTower'])
 /** 光柱模型（新增文件），挂到各状态图钉上。 */
 export const BEAM_AO = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/pot_marked_beam.ao'
-/** 光柱颜色：城塞光柱图钉未到达时的白色光柱（实测可见）。 */
-const BEAM_MAT = 'Art/Models/Terrain/WorldMap/Maps/Textures/lightbeam_White.mat:0'
-const BEAM_MESH = 'CitadelBeaconEndgameMap_pin_02'
+/**
+ * 光柱外观照搬钢铁城塞未到达时的图钉（EzomyteCitadelMap_pin_01.ao）：城塞图钉网格的三片光柱面用橙色光柱材质，
+ * 再挂城塞的闪电粒子（ezomyte_midline.ao）。城塞的橙色闪电光柱就是这个图钉，不是单独的特效。
+ */
+const TEX = 'Art/Models/Terrain/WorldMap/Maps/Textures/'
+const CITADEL_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/EzomyteCitadelMap_pin_01.fmt'
+const CITADEL_FX = 'Metadata/Effects/Environment/EndGame_World_Map/Citadel_Themes/Ezomyte/ezomyte_midline.ao'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
-/** 城塞光柱图钉的网格：三片光柱面用光柱材质，硬币用给定材质。 */
+/** 城塞光柱图钉：橙色光柱 + 闪电粒子，硬币用给定材质。 */
 function citadelBeamAo(coinMat: string): Buffer {
-  const nl = '\r\n'
-  const surface = (n: number): string =>
-    `\t\tfixed_${BEAM_MESH}|grp_lightbeam3|loftedSurface${n}|loftedSurfaceShape${n} = "${BEAM_MAT}"`
   return encodeUtf16Bom(
     [
       'version 3',
       'extends "Metadata/FmtParent"',
       '',
+      'AttachedAnimatedObject',
+      '{',
+      `\tattached_object = "<root> ${CITADEL_FX}"`,
+      '}',
+      '',
       'client',
       '{',
       '\tFixedMesh',
       '\t{',
-      `\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/${BEAM_MESH}.fmt"`,
-      surface(7),
-      surface(8),
-      surface(9),
-      `\t\tfixed_${BEAM_MESH}|EGM_MapPin01|EGM_MapPin01Shape = "${coinMat}"`,
+      `\t\tfixed_mesh = "${CITADEL_MESH}"`,
+      `\t\tloftedSurfaceShape9 = "${TEX}lightbeam_Ezomyte.mat:0"`,
+      `\t\tloftedSurfaceShape8 = "${TEX}lightbeam_Ezomyte_Secondary.mat:0"`,
+      `\t\tloftedSurfaceShape7 = "${TEX}lightbeam_Ezomyte.mat:0"`,
+      `\t\tEGM_MapPin01Shape = "${coinMat}"`,
       '\t}',
       '}',
       ''
-    ].join(nl)
+    ].join('\r\n')
   )
 }
 
-/** 光柱模型（挂到非普通图钉上用）：城塞光柱网格，硬币透明。 */
+/** 光柱模型（挂到没有标准硬币的图钉上用，如传奇地图）：城塞光柱图钉，硬币透明。 */
 export const beamAo = (): Buffer => citadelBeamAo(TRANSPARENT_MAT)
 
 /**
- * 光柱图钉：普通图钉（endgamemap_pin_01 网格）直接换成城塞光柱网格、保留原硬币颜色，和实测可见的城塞图钉结构一致；
- * 其他图钉（传奇、隐藏地图）挂上光柱模型。
+ * 光柱图钉：带标准硬币（MapCoin01_*，普通、腐化、隐藏地图等）的图钉直接换成城塞光柱图钉、保留原硬币颜色；
+ * 没有标准硬币的图钉（传奇地图的专属模型）挂上光柱模型。
  */
 export function beaconPinAo(ao: Buffer): Buffer {
-  const coin = decodeUtf16(ao).match(/endgamemap_pin_01\.fmt"[\s\S]*?EGM_MapPin01Shape = "([^"]+)"/)
+  const coin = decodeUtf16(ao).match(/= "([^"]*MapCoin01_[^"]*)"/)
   return coin ? citadelBeamAo(coin[1]) : attachBeacon(ao)
 }
 /** 复制出的图钉行 Id 前缀（如 PotMarkedDefaultMap）。 */
@@ -129,16 +140,19 @@ function markedEgmRows(egm: DatTable, waEn: DatTable, maps: Record<string, MapMa
   return out
 }
 
-/** 要加光柱的地图原来用的图钉行号（去重；异界塔除外）。 */
+/** 要加光柱的地图原来用的未完成图钉与腐化图钉行号（去重；异界塔除外）。 */
 export function beaconSourcePins(egmEn: Buffer, waEn: Buffer, pins: Buffer, maps: Record<string, MapMark>): number[] {
   const egm = parseDat(egmEn)
   const p = parseDat(pins)
   const out = new Set<number>()
   for (const [row, m] of markedEgmRows(egm, parseDat(waEn), maps)) {
     if (!m.beam) continue
-    const pin = readForeignRowId(egm, row, EGM_MAP_PIN)
-    if (pin === null || pin >= p.rowCount || PINS_WITH_BEACON.has(readCellString(p, pin, PIN_ID_COL))) continue
-    out.add(pin)
+    const main = readForeignRowId(egm, row, EGM_MAP_PIN)
+    if (main === null || main >= p.rowCount || PINS_WITH_BEACON.has(readCellString(p, main, PIN_ID_COL))) continue
+    for (const col of EGM_BEAM_PIN_COLS) {
+      const pin = readForeignRowId(egm, row, col)
+      if (pin !== null && pin < p.rowCount) out.add(pin)
+    }
   }
   return [...out]
 }
@@ -264,12 +278,15 @@ export function markEndgameMaps(
   pinRows: Map<number, number>
 ): Buffer | null {
   const egm = parseDat(egmBuf)
-  if (egm.rowLen < EGM_MAP_PIN + 16) throw new Error('endgamemaps 行宽不足，列偏移可能已变')
+  if (egm.rowLen < EGM_CORRUPTED_PIN + 16) throw new Error('endgamemaps 行宽不足，列偏移可能已变')
   const edits: { row: number; colOffset: number; id: number }[] = []
   for (const [row, m] of markedEgmRows(egm, parseDat(waEn), maps)) {
-    const pin = readForeignRowId(egm, row, EGM_MAP_PIN)
-    const marked = pin === null ? undefined : pinRows.get(pin)
-    if (m.beam && marked !== undefined) edits.push({ row, colOffset: EGM_MAP_PIN, id: marked })
+    if (!m.beam) continue
+    for (const col of EGM_BEAM_PIN_COLS) {
+      const pin = readForeignRowId(egm, row, col)
+      const marked = pin === null ? undefined : pinRows.get(pin)
+      if (marked !== undefined) edits.push({ row, colOffset: col, id: marked })
+    }
   }
   return edits.length ? rewriteForeignIds(egm, edits) : null
 }

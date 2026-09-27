@@ -35,12 +35,15 @@
 
 第三版（已放弃）：新增只有光柱的模型（城塞光柱网格 + 橙色 `lightbeam_Ezomyte.mat`，硬币透明），以 `<root>` 挂到各状态图钉上。实测仍完全不显示，挂载方式本身可能不生效。
 
-现行方案（只在未完成时显示光柱，2026-09-27 第四版）：
-- 普通图钉（`endgamemap_pin_01.fmt` 网格）的未完成各状态 `.ao` 复制为 `pot_marked_*.ao`，直接换成城塞光柱图钉的网格 `CitadelBeaconEndgameMap_pin_02.fmt`：三片光柱面用城塞未到达时的白色 `lightbeam_White.mat`（第一版实测唯一可见的光柱），硬币保留原状态的颜色（未到达白、可到达蓝、选中黄）。未到达状态与城塞未到达图钉完全相同。
-- 其他图钉（传奇、隐藏地图）暂时仍挂只有光柱的模型 `pot_marked_beam.ao`（白色光柱、硬币透明），等普通图钉验证后再定。
+第四版（已修正）：普通图钉换成城塞光柱图钉网格 `CitadelBeaconEndgameMap_pin_02.fmt` + 白色光柱。实测未腐化区域的河畔出现「城塞底座 + 淡白光柱」，腐化区域（异界上的紫色区域）的河畔不变——腐化区域的节点用 `endgamemaps` 偏移 108 的 `CorruptedPin`，当时只换了偏移 60。前几版在紫色区域看不到效果，也有这个原因。
+
+城塞的橙色闪电光柱来自钢铁城塞的未到达图钉 `EzomyteCitadelMap_pin_01.ao`：网格 `CitadelPins/EzomyteCitadelMap_pin_01.fmt` 的三片光柱面用 `lightbeam_Ezomyte.mat` / `lightbeam_Ezomyte_Secondary.mat`，并以 `<root>` 挂 `Citadel_Themes/Ezomyte/ezomyte_midline.ao`（闪电粒子）和一个音效。不是单独的特效。
+
+现行方案（只在未完成时显示光柱，2026-09-27 第五版）：
+- 重点地图的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108）各复制一份，未完成各状态的 `.ao` 复制为 `pot_marked_*.ao`：带标准硬币（`MapCoin01_*`）的直接照搬钢铁城塞未到达图钉（网格、三片橙色光柱材质、闪电粒子，不挂音效），硬币保留原状态的颜色（未到达白、可到达蓝、选中黄）；没有标准硬币的图钉挂只有光柱的模型 `pot_marked_beam.ao`（同样的城塞光柱，硬币透明）。
 - 新文件走 sidecar 的 additions（按路径哈希注册，`pot-bundle list` 列不出，`extract` 按路径能取到）。
 - `miscanimated` 末尾追加对应行（Id 前缀 `PotMarked`，HASH32 另取不重复值），`endgamemappins` 末尾追加复制出的图钉行（完成状态不动）。
-- 重点地图在 `endgamemaps`（英文与客户端语言版）的 `MapPin` 改为新行，`MapPinCompleted` 不动，打完后换回普通完成图钉。
+- 重点地图在 `endgamemaps`（英文与客户端语言版）的 `MapPin`、`CorruptedPin` 改为新行，`MapPinCompleted` 不动，打完后换回普通完成图钉。
 - 异界塔（`DefaultTower`）未完成时本来就有光柱，不再处理。
 
 备选（已放弃）：在地图装饰 `.ao`（如 `Riverside01.ao`，`extends "Metadata/FmtParent"`）加 `AttachedAnimatedObject { attached_object = "<root> …/TowerAvailable_BeaconFX.ao" }`，写法同燃烧巨石 `SacredFlame01.ao`；但装饰不区分完成状态，打完仍会有光柱。92 种里 5 种（三座闸门、奥尔巴拉渡口、天选之所）没有独立装饰。
@@ -57,5 +60,5 @@
 
 ## 待实测
 
-- 白色光柱在未到达、可到达、选中三态是否都显示，完成后是否消失；若可到达 / 选中仍不显示，说明这两种状态不走地图表的图钉。
+- 橙色闪电光柱在未腐化与腐化区域、未到达 / 可到达 / 选中三态是否都显示，完成后是否消失。
 - 异界搜索框输入 ★ 能否高亮全部重点地图。
