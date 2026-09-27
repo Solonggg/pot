@@ -36,7 +36,7 @@ const affix = (over: Partial<AtlasMarkAffix>): AtlasMarkAffix => ({
 const PITS = affix({ key: 'waystone:pits', target: 'waystone', statId: 'pits', preset: true, presetMin: 3, rangeMin: 2, rangeMax: 3 })
 const MODS = affix({ key: 'tablet:mods', statId: 'mods', preset: true })
 const FREE = affix({ key: 'tablet:free', statId: 'free' })
-const DATA: AtlasMarksData = { affixes: [PITS, MODS, FREE], rumours: [] }
+const DATA: AtlasMarksData = { affixes: [PITS, MODS, FREE], rumours: [], maps: [] }
 const cfg = (over: Partial<AtlasMarksConfig> = {}): AtlasMarksConfig => ({ ...normalizeAtlasMarks(null), ...over })
 
 describe('resolveMarks', () => {
@@ -86,12 +86,13 @@ describe('countPendingChanges', () => {
 
   it('预设数据更新：配置未变，但新增预设、预设下限或传言评级变化都算改动', () => {
     const rumour = { areaId: 'A1', rumour: { en: 'r', tw: 'r', cn: 'r' }, map: { en: 'm', tw: 'm', cn: 'm' }, alias: '', grade: 'B' as const, sort: 0 }
-    const before: AtlasMarksData = { affixes: [PITS, FREE], rumours: [rumour] }
+    const before: AtlasMarksData = { affixes: [PITS, FREE], rumours: [rumour], maps: [] }
     const snap = atlasSnapshot(before, cfg())
     expect(countPendingChanges(before, cfg(), cfg(), snap)).toBe(0)
     const after: AtlasMarksData = {
       affixes: [{ ...PITS, presetMin: 2 }, MODS, FREE],
-      rumours: [{ ...rumour, grade: 'S' }]
+      rumours: [{ ...rumour, grade: 'S' }],
+      maps: []
     }
     expect(countPendingChanges(after, cfg(), cfg(), snap)).toBe(3)
     // 旧记录没有快照：按当前数据推算，看不出数据变化
@@ -100,9 +101,10 @@ describe('countPendingChanges', () => {
 })
 
 describe('传言注释', () => {
-  it('annotateRumourText：地图名 + 评级，达到档位高亮', () => {
+  it('annotateRumourText：评级 + 地图名，达到档位高亮', () => {
     expect(annotateRumourText('荒涼又糟糕……', '白化淺灘', 'D', DEFAULT_ATLAS_MARKS)).toEqual({
-      text: '荒涼又糟糕…… 白化淺灘 D',
+      text: '荒涼又糟糕…… D白化淺灘',
+      note: 'D白化淺灘',
       highlight: false
     })
     expect(annotateRumourText('殞落群星……', '殞空荒原', 'S+', DEFAULT_ATLAS_MARKS).highlight).toBe(true)

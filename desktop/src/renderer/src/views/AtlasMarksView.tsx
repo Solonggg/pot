@@ -1,6 +1,6 @@
 /**
- * 异界策略 · 异界标记：换界石与 8 种碑牌的高价值词缀高亮 + 探险日志岛屿传言注释。
- * 页签按标记对象划分（换界石、辐照、各玩法碑牌），探险页内切换「石板词缀 / 岛屿传言」。
+ * 异界策略 · 异界标记：重点地图（光柱 + 备注）、换界石与 8 种碑牌的高价值词缀高亮、探险日志岛屿传言注释。
+ * 页签按标记对象划分（地图、换界石、辐照、各玩法碑牌），探险页内切换「石板词缀 / 岛屿传言」。
  * 编辑态即改即存 settings.atlasMarks；「应用」按 domain='atlas' 提交，其余页补丁由 main 沿用上次实际应用状态。
  * 需求：doc/requirements/20260926-atlas-game-marks.md
  * author: wangjie
@@ -15,13 +15,14 @@ import { useT } from '../i18n'
 import { useGamePatch } from './useGamePatch'
 import { AffixMarksPanel } from './atlas/AffixMarksPanel'
 import { RumourPanel } from './atlas/RumourPanel'
-import { AffixPreview, AtlasApplyPanel, RumourOptions, RumourPreview } from './atlas/AtlasSide'
+import { AffixPreview, AtlasApplyPanel, MapPreview, RumourOptions, RumourPreview } from './atlas/AtlasSide'
+import { MapMarksPanel } from './atlas/MapMarksPanel'
 import { ATLAS_TABS, type AtlasTab } from './atlas/shared'
 import { PageTabs } from '../components/PageTabs'
 
 /** 截图深链：?atlasTab=breach&atlasSeg=rumour（同正则工具 rscene 先例）。 */
 const params = new URLSearchParams(window.location.search)
-const initialTab = ATLAS_TABS.some((x) => x.key === params.get('atlasTab')) ? (params.get('atlasTab') as AtlasTab) : 'waystone'
+const initialTab = ATLAS_TABS.some((x) => x.key === params.get('atlasTab')) ? (params.get('atlasTab') as AtlasTab) : 'maps'
 const initialSeg = params.get('atlasSeg') === 'rumour' ? 'rumour' : 'tablet'
 
 export function AtlasMarksView({
@@ -87,14 +88,18 @@ export function AtlasMarksView({
       )}
       <div className="atlas-layout">
         <div className="atlas-left">
-          {rumourPage ? (
+          {tab === 'maps' ? (
+            <MapMarksPanel maps={data.maps} config={config} lang={lang} onChange={onChange} />
+          ) : rumourPage ? (
             <RumourPanel rumours={data.rumours} config={config} lang={lang} onChange={onChange} />
           ) : (
             <AffixMarksPanel tab={tab} affixes={data.affixes} config={config} lang={lang} onChange={onChange} />
           )}
         </div>
         <aside className="atlas-right">
-          {rumourPage ? (
+          {tab === 'maps' ? (
+            <MapPreview maps={data.maps} config={config} clientLang={settings.clientLang} />
+          ) : rumourPage ? (
             <>
               <RumourPreview rumours={data.rumours} config={config} clientLang={settings.clientLang} />
               <RumourOptions config={config} onChange={onChange} />

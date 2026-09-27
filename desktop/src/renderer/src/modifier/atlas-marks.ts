@@ -6,7 +6,7 @@
 import type { AtlasMarksData } from '@shared/atlas-marks'
 
 /** 异界标记数据（initAtlasMarks 前为空占位） */
-export let atlasMarksData: AtlasMarksData = { affixes: [], rumours: [] }
+export let atlasMarksData: AtlasMarksData = { affixes: [], rumours: [], maps: [] }
 
 /** 注入异界标记数据；App 挂载前调用 */
 export function initAtlasMarks(data: AtlasMarksData): void {

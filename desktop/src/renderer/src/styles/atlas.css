@@ -26,7 +26,10 @@
 .mark-table .dash { color: var(--faint); font-size: 12px; }
 .mark-table .ui-select { width: 70px; }
 .mark-table .ui-select-trigger { min-height: 26px; padding: 2px 8px; font-family: var(--font-mono); }
-.mark-table .kind { color: var(--fg-2); font-size: 12px; white-space: nowrap; }
+.mark-table .rumour-note, .mark-table .map-note { width: 40%; }
+.mark-table .map-note .input { width: 100%; }
+.map-rest { gap: 6px; }
+.mark-table .rumour-note .input { width: 100%; }
 .mark-empty { padding: 18px 10px; text-align: center; color: var(--faint); font-size: 12px; }
 .atlas-tag { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 2px; padding: 0 6px;
   font-size: 11px; line-height: 18px; color: var(--fg-2); white-space: nowrap; }
@@ -37,12 +40,6 @@
 :root[data-theme='light'] .mark-table th { color: var(--fg-2); background: #efece6; }
 .atlas-count { margin-top: 10px; color: var(--faint); font-size: 11px; }
 
-/* 评级徽标：只用金色体系分档 */
-.grade { display: inline-flex; justify-content: center; min-width: 30px; padding: 0 6px; border: 1px solid var(--border); border-radius: 2px;
-  font: 600 12px/20px var(--font-mono); color: var(--fg-2); }
-.grade.s { color: var(--gold-bright); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
-.grade.a { color: var(--gold); border-color: var(--gold-dim); }
-.grade.c, .grade.d { color: var(--muted); }
 .rumour-filter { display: flex; align-items: center; gap: 10px; }
 .rumour-filter .input { width: 240px; }
 
@@ -65,7 +62,13 @@
 .game-dialog .gd-list { background: #e8dcbf; padding: 4px 10px 8px; display: grid; gap: 2px; }
 .game-dialog .gd-opt { text-align: center; padding: 5px 4px; color: #2a2014; font-size: 13px; border-bottom: 1px solid rgba(90, 68, 36, 0.25); }
 .game-dialog .gd-opt.head { background: #9fb3b0; color: #1e2a28; border-radius: 2px; }
-.game-dialog .gd-opt.hi { color: rgb(164, 86, 11); font-weight: 700; }
+/* 异界地图提示框：重点地图标题与备注用【高價】词缀的亮绿 */
+.game-map { border: 1px solid #3a2f1c; background: var(--tooltip-bg); font-family: var(--font-display); text-align: center; }
+.game-map .gm-head { padding: 7px 10px; color: #d9c9a3; font-size: 15px; background: linear-gradient(180deg, #2b2116, #1a140d); }
+.game-map .gm-head.hi, .game-map .gm-note { color: rgb(77, 255, 106); }
+.game-map .gm-note { padding: 10px 14px 12px; border-top: 1px solid #5a4424; font-size: 13px; }
+/* 高评级：只给追加的「评级地图名 备注」变色，同【高價】词缀的亮绿 */
+.game-dialog .gd-note.hi { color: var(--mark-high, rgb(77, 255, 106)); }
 
 .atlas-right .gp-status-head { margin-bottom: 10px; }
 .atlas-right .gp-toggles { display: grid; gap: 12px; }

@@ -3,7 +3,7 @@
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
-import { annotateRumour, injectRumours, RUMOUR_RGB, rumourTablePaths } from '@main/atlas/rumours'
+import { annotateRumour, injectRumours, rumourTablePaths } from '@main/atlas/rumours'
 import { DEFAULT_ATLAS_MARKS, type AtlasMarksConfig, type ExpeditionRumour } from '@shared/atlas-marks'
 import { parseDat, readCellString } from '@main/l10n/datc64'
 import { buildDat } from '../l10n/fixtures/build-dat'
@@ -52,16 +52,18 @@ const rumourAt = (buf: Buffer, row: number): string =>
   readCellString(parseDat(buf), row, { name: 'Rumour', offset: 227 })
 
 describe('annotateRumour', () => {
-  it('追加地图名与评级', () => {
-    expect(annotateRumour('荒涼又糟糕……', '白化淺灘', 'D', cfg())).toBe('荒涼又糟糕…… 白化淺灘 D')
+  it('追加评级与地图名（评级在前、中间不加空格）', () => {
+    expect(annotateRumour('荒涼又糟糕……', '白化淺灘', 'D', cfg())).toBe('荒涼又糟糕…… D白化淺灘')
   })
   it('只显示评级 / 都不显示', () => {
     expect(annotateRumour('荒涼又糟糕……', '白化淺灘', 'D', cfg({ showMap: false }))).toBe('荒涼又糟糕…… D')
     expect(annotateRumour('荒涼又糟糕……', '白化淺灘', 'D', cfg({ showMap: false, showGrade: false }))).toBe('荒涼又糟糕……')
   })
-  it('达到变色档位整条变色（S 档含 S+）', () => {
-    expect(annotateRumour('殞落群星……', '殞空荒原', 'S+', cfg())).toBe(`<rgb(${RUMOUR_RGB})>{{殞落群星…… 殞空荒原 S+}}`)
-    expect(annotateRumour('荒涼又糟糕……', '白化淺灘', 'D', cfg({ colorFrom: 'B' }))).toBe('荒涼又糟糕…… 白化淺灘 D')
+  it('达到变色档位只给注释变色，传言原文不变（默认 A 档：S+、S、A+、A）', () => {
+    expect(annotateRumour('殞落群星……', '殞空荒原', 'S+', cfg())).toBe('殞落群星…… <rgb(77,255,106)>{S+殞空荒原}')
+    expect(annotateRumour('堕落的起源……', '幽隱島嶼', 'A', cfg())).toBe('堕落的起源…… <rgb(77,255,106)>{A幽隱島嶼}')
+    expect(annotateRumour('野性自由遊蕩……', '蓊鬱群島', 'B+', cfg())).toBe('野性自由遊蕩…… B+蓊鬱群島')
+    expect(annotateRumour('荒涼又糟糕……', '白化淺灘', 'D', cfg({ colorFrom: 'B' }))).toBe('荒涼又糟糕…… D白化淺灘')
   })
 })
 
@@ -69,15 +71,23 @@ describe('injectRumours', () => {
   it('按区域 Id 注释传言，普通地图行不动', () => {
     const out = injectRumours(EGM_TW, WA_EN, WA_TW, RUMOURS, cfg())!
     expect(rumourAt(out, 0)).toBe('')
-    expect(rumourAt(out, 1)).toBe('荒涼又糟糕…… 白化淺灘 D')
-    expect(rumourAt(out, 2)).toBe(`<rgb(${RUMOUR_RGB})>{{殞落群星…… 殞空荒原 S+}}`)
+    expect(rumourAt(out, 1)).toBe('荒涼又糟糕…… D白化淺灘')
+    expect(rumourAt(out, 2)).toBe('殞落群星…… <rgb(77,255,106)>{S+殞空荒原}')
+  })
+
+  it('自定义备注接在地图名后，随注释一起变色', () => {
+    const config = cfg()
+    config.rumour.notes = { ExpeditionLogBook_Heath: 'boss戰', ExpeditionLogBook_Reef: '  ' }
+    const out = injectRumours(EGM_TW, WA_EN, WA_TW, RUMOURS, config)!
+    expect(rumourAt(out, 2)).toBe('殞落群星…… <rgb(77,255,106)>{S+殞空荒原 boss戰}')
+    expect(rumourAt(out, 1)).toBe('荒涼又糟糕…… D白化淺灘')
   })
 
   it('玩家改过的评级优先', () => {
     const config = cfg()
     config.rumour.grades = { ExpeditionLogBook_Reef: 'S' }
     const out = injectRumours(EGM_TW, WA_EN, WA_TW, RUMOURS, config)!
-    expect(rumourAt(out, 1)).toBe(`<rgb(${RUMOUR_RGB})>{{荒涼又糟糕…… 白化淺灘 S}}`)
+    expect(rumourAt(out, 1)).toBe('荒涼又糟糕…… <rgb(77,255,106)>{S白化淺灘}')
   })
 
   it('列偏移变了（找不到任何已知传言）时报错，由调用方跳过', () => {

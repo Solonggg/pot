@@ -32,7 +32,7 @@ async function loadOnce(): Promise<GameData> {
     try {
       const data = loadGameData(db)
       console.log(
-        `[gamedata] 加载完成：stats=${data.modifier.stats.length} items=${data.modifier.items.length} craftClasses=${data.craft.classes.length} atlasMarks=${data.atlasMarks.affixes.length}词缀/${data.atlasMarks.rumours.length}传言`
+        `[gamedata] 加载完成：stats=${data.modifier.stats.length} items=${data.modifier.items.length} craftClasses=${data.craft.classes.length} atlasMarks=${data.atlasMarks.affixes.length}词缀/${data.atlasMarks.rumours.length}传言/${data.atlasMarks.maps.length}地图`
       )
       return data
     } finally {

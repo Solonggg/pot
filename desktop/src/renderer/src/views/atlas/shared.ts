@@ -2,11 +2,12 @@
  * 异界标记页共用：页签定义、按显示语言取文本、预览用的示例数值。
  * author: wangjie
  */
-import type { AtlasMarkAffix, AtlasMarksConfig, TabletKind, TriText } from '@shared/atlas-marks'
+import type { AtlasMap, AtlasMarkAffix, AtlasMarksConfig, TabletKind, TriText } from '@shared/atlas-marks'
 import { displayRange, hasValue } from '@shared/atlas-marks'
 import type { DisplayLang } from '../../modifier/match'
 
 export type AtlasTab =
+  | 'maps'
   | 'waystone'
   | 'irradiated'
   | 'breach'
@@ -17,8 +18,9 @@ export type AtlasTab =
   | 'overseer'
   | 'expedition'
 
-/** 页签：换界石、辐照（通用碑牌）、各玩法碑牌，之间不加分隔线。图标用对应玩法的异界地图图标，换界石用物品图标。 */
+/** 页签：地图、换界石、辐照（通用碑牌）、各玩法碑牌，之间不加分隔线。碑牌用对应玩法的异界地图图标，换界石用物品图标，地图用游戏的地图图钉图标。 */
 export const ATLAS_TABS: { key: AtlasTab; icon: string; kind: TabletKind | null }[] = [
+  { key: 'maps', icon: 'ui/atlas-maps.png', kind: null },
   { key: 'waystone', icon: 'item-icons/endgamemap1.webp', kind: null },
   { key: 'irradiated', icon: 'ui/atlas-irradiated.webp', kind: null },
   { key: 'breach', icon: 'ui/atlas-breach.webp', kind: 'breach' },
@@ -81,4 +83,16 @@ export function sampleText(a: AtlasMarkAffix, min: number | null, english: boole
   if (!hasValue(a) || !r) return text
   const v = min !== null ? Math.min(Math.max(min, r[0]), r[1]) : r[1]
   return text.replace(/#/g, fmt(v))
+}
+
+/** 显示名：同一语言下重名的地图（如 Fortress / Bastille 繁中都叫「堡壘」）后面带英文名区分。 */
+export function mapLabels(maps: AtlasMap[], lang: DisplayLang): Map<string, string> {
+  const count = new Map<string, number>()
+  for (const m of maps) count.set(pick(m.name, lang), (count.get(pick(m.name, lang)) ?? 0) + 1)
+  const out = new Map<string, string>()
+  for (const m of maps) {
+    const n = pick(m.name, lang)
+    out.set(m.areaId, (count.get(n) ?? 0) > 1 && lang !== 'en' ? `${n}（${m.name.en}）` : n)
+  }
+  return out
 }

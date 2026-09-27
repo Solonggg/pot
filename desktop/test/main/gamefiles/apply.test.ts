@@ -617,7 +617,7 @@ describe('异界标记域（atlas）', () => {
     presetOff: [],
     presetMin: {},
     custom: {},
-    rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' as const },
+    rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' as const, notes: {} },
     style: { withLabel: true },
     maps: {}
   }

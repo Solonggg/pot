@@ -438,6 +438,7 @@ const en: Record<string, string> = {
 
 
   // —— 异界策略 · 异界标记 AtlasMarksView ——
+  'atlasMarks.tab.maps': 'Maps',
   'atlasMarks.tab.waystone': 'Waystones',
   'atlasMarks.tab.irradiated': 'Irradiated',
   'atlasMarks.tab.breach': 'Breach',
@@ -474,6 +475,14 @@ const en: Record<string, string> = {
   'atlasMarks.min': 'Minimum value',
   'atlasMarks.restorePresets': 'Restore presets',
   'atlasMarks.noMatch': 'No matching modifiers',
+  'atlasMarks.maps.markedTitle': 'Marked maps {n}',
+  'atlasMarks.maps.restTitle': 'Other maps {n}',
+  'atlasMarks.maps.search': 'Search maps: CN/TW/EN…',
+  'atlasMarks.maps.th.map': 'Map',
+  'atlasMarks.maps.th.beam': 'Beam',
+  'atlasMarks.maps.th.note': 'Note',
+  'atlasMarks.maps.mark': 'Marked',
+  'atlasMarks.maps.noMatch': 'No matching maps',
   'atlasMarks.noData': 'Atlas mark data is not loaded. Please restart the app.',
   'atlasMarks.seg.label': 'Expedition content',
   'atlasMarks.seg.tablet': 'Tablet modifiers',
@@ -481,7 +490,7 @@ const en: Record<string, string> = {
   'atlasMarks.rumour.th.grade': 'Grade',
   'atlasMarks.rumour.th.text': 'Rumour',
   'atlasMarks.rumour.th.map': 'Map',
-  'atlasMarks.rumour.th.result': 'Annotation',
+  'atlasMarks.rumour.th.note': 'Note',
   'atlasMarks.rumour.all': 'All',
   'atlasMarks.rumour.search': 'Search rumours or maps…',
   'atlasMarks.rumour.count': '{n} total',

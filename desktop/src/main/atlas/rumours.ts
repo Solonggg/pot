@@ -10,6 +10,7 @@
  */
 import type { AtlasMarksConfig, ExpeditionRumour, RumourGrade } from '@shared/atlas-marks'
 import { annotateRumourText, rumourGrade } from '@shared/atlas-marks'
+import { MARK_RGB } from './marks-csd'
 import {
   parseDat,
   readCellString,
@@ -24,8 +25,6 @@ export const EGM_AREA_OFFSET = 0
 export const WA_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 export const WA_NAME_COL: StringColumn = { name: 'Name', offset: 8, localized: true }
 
-/** 高评级变色：对话框是浅色羊皮纸底，用深橙而不是词缀的亮绿。 */
-export const RUMOUR_RGB = '164,86,11'
 
 /** 客户端语言对应的表路径（英文客户端即基准表）。 */
 export function rumourTablePaths(clientLang: string): {
@@ -50,10 +49,11 @@ export function annotateRumour(
   text: string,
   mapName: string,
   grade: RumourGrade,
-  config: AtlasMarksConfig
+  config: AtlasMarksConfig,
+  remark = ''
 ): string {
-  const out = annotateRumourText(text, mapName, grade, config)
-  return out.highlight ? `<rgb(${RUMOUR_RGB})>{{${out.text}}}` : out.text
+  const out = annotateRumourText(text, mapName, grade, config, remark)
+  return out.highlight ? `${text} <rgb(${MARK_RGB})>{${out.note}}` : out.text
 }
 
 /**
@@ -87,7 +87,13 @@ export function injectRumours(
     const rumour = known.get(readCellString(waE, areaRow, WA_ID_COL))
     if (!rumour || (text !== rumour.rumour.tw && text !== rumour.rumour.en)) continue
     seen++
-    const next = annotateRumour(text, readCellString(waL, areaRow, WA_NAME_COL), rumourGrade(rumour, config), config)
+    const next = annotateRumour(
+      text,
+      readCellString(waL, areaRow, WA_NAME_COL),
+      rumourGrade(rumour, config),
+      config,
+      config.rumour.notes[rumour.areaId]
+    )
     if (next !== text) edits.push({ row, col: EGM_RUMOUR_COL, newValue: next })
   }
   if (rumours.length > 0 && seen === 0) {

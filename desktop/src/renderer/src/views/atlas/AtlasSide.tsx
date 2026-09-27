@@ -2,7 +2,7 @@
  * 异界标记页右栏：游戏内效果示意（按客户端语言）、传言注释开关、应用到游戏。
  * author: wangjie
  */
-import type { AtlasMarkAffix, AtlasMarksConfig, ExpeditionRumour, RumourColorFrom } from '@shared/atlas-marks'
+import type { AtlasMap, AtlasMarkAffix, AtlasMarksConfig, ExpeditionRumour, RumourColorFrom } from '@shared/atlas-marks'
 import { annotateRumourText, rumourGrade } from '@shared/atlas-marks'
 import { GamePatchActions } from '../../components/GamePatchActions'
 import { Switch } from '../../components/Switch'
@@ -56,6 +56,32 @@ export function AffixPreview({
   )
 }
 
+/** 游戏内效果：异界地图提示框示意（第一张重点地图；没有重点地图时按原样显示第一张）。 */
+export function MapPreview({
+  maps,
+  config,
+  clientLang
+}: {
+  maps: AtlasMap[]
+  config: AtlasMarksConfig
+  clientLang: string
+}): JSX.Element {
+  const t = useT()
+  const en = clientIsEnglish(clientLang)
+  const map = maps.find((m) => config.maps[m.areaId]) ?? maps[0]
+  const mark = map ? config.maps[map.areaId] : undefined
+  const name = map ? (en ? map.name.en : map.name.tw) : ''
+  return (
+    <section className="regex-panel">
+      <h4>{t('atlasMarks.preview.title')}</h4>
+      <div className="game-map">
+        <div className={`gm-head${mark ? ' hi' : ''}`}>{mark ? `★${name}` : name}</div>
+        {mark?.note.trim() && <div className="gm-note">{mark.note.trim()}</div>}
+      </div>
+    </section>
+  )
+}
+
 /** 游戏内效果：探险日志对话框示意（最高、居中、最低评级各一条）。 */
 export function RumourPreview({
   rumours,
@@ -83,11 +109,13 @@ export function RumourPreview({
               en ? r.rumour.en : r.rumour.tw,
               en ? r.map.en : r.map.tw,
               rumourGrade(r, config),
-              config
+              config,
+              config.rumour.notes[r.areaId]
             )
             return (
-              <div key={r.areaId} className={`gd-opt${out.highlight ? ' hi' : ''}`}>
-                {out.text}
+              <div key={r.areaId} className="gd-opt">
+                {en ? r.rumour.en : r.rumour.tw}
+                {out.note && <span className={`gd-note${out.highlight ? ' hi' : ''}`}> {out.note}</span>}
               </div>
             )
           })}
@@ -117,7 +145,7 @@ export function RumourOptions({
         <Switch
           checked={r.colorFrom !== null}
           label={t('atlasMarks.rumour.colorize')}
-          onChange={(v) => set({ colorFrom: v ? 'S' : null })}
+          onChange={(v) => set({ colorFrom: v ? 'A' : null })}
         />
         {r.colorFrom !== null && (
           <div className="rumour-from">

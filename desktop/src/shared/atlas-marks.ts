@@ -89,10 +89,19 @@ export interface ExpeditionRumour {
   sort: number
 }
 
+/** 异界地图页可标记的普通地图（game.db atlas_map）。 */
+export interface AtlasMap {
+  /** 区域 Id（worldareas.Id，如 MapRiverside）。 */
+  areaId: string
+  name: TriText
+  sort: number
+}
+
 /** 异界标记数据（game.db 读出，经 IPC 给 renderer）。 */
 export interface AtlasMarksData {
   affixes: AtlasMarkAffix[]
   rumours: ExpeditionRumour[]
+  maps: AtlasMap[]
 }
 
 /** 玩家的异界标记配置（settings.atlasMarks）。 */
@@ -110,8 +119,10 @@ export interface AtlasMarksConfig {
     showMap: boolean
     /** 在地图名后追加评级。 */
     showGrade: boolean
-    /** 高评级整条变色的档位；null = 不变色。 */
+    /** 高评级注释变色的档位；null = 不变色。 */
     colorFrom: RumourColorFrom | null
+    /** 玩家的自定义备注（区域 Id → 备注），接在地图名后。 */
+    notes: Record<string, string>
   }
   style: {
     /** 高价值词缀句末追加【高價】标签。 */
@@ -133,7 +144,7 @@ export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
   presetOff: [],
   presetMin: {},
   custom: {},
-  rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' },
+  rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'A', notes: {} },
   style: { withLabel: true },
   maps: {}
 }
@@ -199,27 +210,29 @@ export function gradeReaches(grade: RumourGrade, from: RumourColorFrom | null): 
 }
 
 /**
- * 传言注释文本（界面预览与游戏补丁共用）：原文 地图名 评级（不加分隔点）；highlight = 达到变色档位。
+ * 传言注释文本（界面预览与游戏补丁共用）：原文后追加「评级地图名 备注」，如「殞落群星…… S+殞空荒原 boss戰」；
+ * note 为追加部分，highlight = 达到变色档位（只给 note 变色，传言原文不变）。
  */
 export function annotateRumourText(
   text: string,
   mapName: string,
   grade: RumourGrade,
-  config: AtlasMarksConfig
-): { text: string; highlight: boolean } {
-  const parts: string[] = []
-  if (config.rumour.showMap && mapName) parts.push(mapName)
-  if (config.rumour.showGrade) parts.push(grade)
+  config: AtlasMarksConfig,
+  remark = ''
+): { text: string; note: string; highlight: boolean } {
+  const head = (config.rumour.showGrade ? grade : '') + (config.rumour.showMap ? mapName : '')
+  const note = [head, remark.trim()].filter(Boolean).join(' ')
   return {
-    text: parts.length ? `${text} ${parts.join(' ')}` : text,
-    highlight: gradeReaches(grade, config.rumour.colorFrom)
+    text: note ? `${text} ${note}` : text,
+    note,
+    highlight: note !== '' && gradeReaches(grade, config.rumour.colorFrom)
   }
 }
 
 /** 是否需要注释岛屿传言。 */
 export function rumourEnabled(config: AtlasMarksConfig): boolean {
   const r = config.rumour
-  return r.showMap || r.showGrade || r.colorFrom !== null
+  return r.showMap || r.showGrade || r.colorFrom !== null || Object.values(r.notes).some((n) => n.trim())
 }
 
 /** 是否有需要写入游戏的重点地图。 */
@@ -266,7 +279,7 @@ export function countPendingChanges(
   let n = 0
   for (const [k, v] of cur) if (!prev.has(k) || prev.get(k) !== v) n++
   for (const k of prev.keys()) if (!cur.has(k)) n++
-  const prevRumour = base?.rumour ?? { grades: {}, showMap: false, showGrade: false, colorFrom: null }
+  const prevRumour = base?.rumour ?? { grades: {}, showMap: false, showGrade: false, colorFrom: null, notes: {} }
   const rumourOn = rumourEnabled(current)
   const rumourWasOn = base ? rumourEnabled(base) : false
   if (rumourOn || rumourWasOn) {
@@ -274,6 +287,7 @@ export function countPendingChanges(
       const a = current.rumour.grades[r.areaId] ?? r.grade
       const b = snapshot?.grades[r.areaId] ?? prevRumour.grades[r.areaId] ?? r.grade
       if (a !== b) n++
+      if ((current.rumour.notes[r.areaId] ?? '').trim() !== (prevRumour.notes?.[r.areaId] ?? '').trim()) n++
     }
     if (current.rumour.showMap !== prevRumour.showMap) n++
     if (current.rumour.showGrade !== prevRumour.showGrade) n++

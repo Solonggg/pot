@@ -440,6 +440,7 @@ const cn: Record<string, string> = {
 
 
   // —— 异界策略 · 异界标记 AtlasMarksView ——
+  'atlasMarks.tab.maps': '地图',
   'atlasMarks.tab.waystone': '换界石',
   'atlasMarks.tab.irradiated': '辐照',
   'atlasMarks.tab.breach': '裂隙',
@@ -476,6 +477,14 @@ const cn: Record<string, string> = {
   'atlasMarks.min': '数值下限',
   'atlasMarks.restorePresets': '恢复预设',
   'atlasMarks.noMatch': '没有匹配的词缀',
+  'atlasMarks.maps.markedTitle': '重点地图 {n}',
+  'atlasMarks.maps.restTitle': '其余地图 {n}',
+  'atlasMarks.maps.search': '搜索地图：中/繁/英…',
+  'atlasMarks.maps.th.map': '地图',
+  'atlasMarks.maps.th.beam': '光柱',
+  'atlasMarks.maps.th.note': '备注',
+  'atlasMarks.maps.mark': '重点',
+  'atlasMarks.maps.noMatch': '没有匹配的地图',
   'atlasMarks.noData': '异界标记数据未加载，请重启应用。',
   'atlasMarks.seg.label': '探险内容',
   'atlasMarks.seg.tablet': '石板词缀',
@@ -483,7 +492,7 @@ const cn: Record<string, string> = {
   'atlasMarks.rumour.th.grade': '评级',
   'atlasMarks.rumour.th.text': '传言',
   'atlasMarks.rumour.th.map': '地图',
-  'atlasMarks.rumour.th.result': '注释效果',
+  'atlasMarks.rumour.th.note': '备注',
   'atlasMarks.rumour.all': '全部',
   'atlasMarks.rumour.search': '搜索传言或地图（中/繁/英）…',
   'atlasMarks.rumour.count': '共 {n} 条',

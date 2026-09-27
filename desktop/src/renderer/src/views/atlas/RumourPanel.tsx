@@ -1,5 +1,6 @@
 /**
- * 岛屿传言表：评级（可改）、传言、地图、注释效果；按评级档与关键字过滤（简中、繁中、英文与国服译名都能搜），「恢复预设」还原评级。
+ * 岛屿传言表：评级（可改）、传言、地图、备注（接在游戏内注释的地图名后）；按评级档与关键字过滤
+ * （简中、繁中、英文、国服译名与备注都能搜），「恢复预设」还原评级。
  * author: wangjie
  */
 import { useState } from 'react'
@@ -11,7 +12,6 @@ import { useT } from '../../i18n'
 import { pick } from './shared'
 
 const GRADE_FILTERS = ['S', 'A', 'B', 'C', 'D'] as const
-const gradeCls = (g: RumourGrade): string => g[0].toLowerCase()
 
 export function RumourPanel({
   rumours,
@@ -31,7 +31,8 @@ export function RumourPanel({
   const rows = rumours.filter((r) => {
     if (grade && rumourGrade(r, config)[0] !== grade) return false
     if (!q) return true
-    return [r.rumour.cn, r.rumour.tw, r.rumour.en, r.map.cn, r.map.tw, r.map.en, r.alias].some((s) =>
+    const note = config.rumour.notes[r.areaId] ?? ''
+    return [r.rumour.cn, r.rumour.tw, r.rumour.en, r.map.cn, r.map.tw, r.map.en, r.alias, note].some((s) =>
       s.toLowerCase().includes(q)
     )
   })
@@ -40,6 +41,12 @@ export function RumourPanel({
     if (g === r.grade) delete grades[r.areaId]
     else grades[r.areaId] = g
     onChange({ ...config, rumour: { ...config.rumour, grades } })
+  }
+  const setNote = (r: ExpeditionRumour, v: string): void => {
+    const notes = { ...config.rumour.notes }
+    if (v.trim()) notes[r.areaId] = v
+    else delete notes[r.areaId]
+    onChange({ ...config, rumour: { ...config.rumour, notes } })
   }
 
   return (
@@ -78,7 +85,7 @@ export function RumourPanel({
             <th>{t('atlasMarks.rumour.th.grade')}</th>
             <th>{t('atlasMarks.rumour.th.text')}</th>
             <th>{t('atlasMarks.rumour.th.map')}</th>
-            <th>{t('atlasMarks.rumour.th.result')}</th>
+            <th>{t('atlasMarks.rumour.th.note')}</th>
           </tr>
         </thead>
         <tbody>
@@ -97,10 +104,13 @@ export function RumourPanel({
                 </td>
                 <td>{pick(r.rumour, lang)}</td>
                 <td className="map-name">{map}</td>
-                <td className="kind">
-                  {pick(r.rumour, lang)}
-                  {config.rumour.showMap && ` ${map}`}{' '}
-                  {config.rumour.showGrade && <span className={`grade ${gradeCls(g)}`}>{g}</span>}
+                <td className="rumour-note">
+                  <input
+                    className="input"
+                    value={config.rumour.notes[r.areaId] ?? ''}
+                    aria-label={t('atlasMarks.rumour.th.note')}
+                    onChange={(e) => setNote(r, e.target.value)}
+                  />
                 </td>
               </tr>
             )
