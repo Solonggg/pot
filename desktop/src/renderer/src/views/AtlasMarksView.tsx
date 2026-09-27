@@ -1,6 +1,6 @@
 /**
  * 异界策略 · 异界标记：换界石与 8 种碑牌的高价值词缀高亮 + 探险日志岛屿传言注释。
- * 页签按标记对象划分（换界石 │ 辐照 · 各玩法碑牌），探险页内切换「石板词缀 / 岛屿传言」。
+ * 页签按标记对象划分（换界石、辐照、各玩法碑牌），探险页内切换「石板词缀 / 岛屿传言」。
  * 编辑态即改即存 settings.atlasMarks；「应用」按 domain='atlas' 提交，其余页补丁由 main 沿用上次实际应用状态。
  * 需求：doc/requirements/20260926-atlas-game-marks.md
  * author: wangjie
@@ -68,7 +68,7 @@ export function AtlasMarksView({
         ariaLabel={t('atlasMarks.tabsLabel')}
         value={tab}
         onChange={setTab}
-        tabs={ATLAS_TABS.map((x) => ({ key: x.key, label: t(`atlasMarks.tab.${x.key}`), icon: x.icon, sepBefore: x.key === 'irradiated' }))}
+        tabs={ATLAS_TABS.map((x) => ({ key: x.key, label: t(`atlasMarks.tab.${x.key}`), icon: x.icon }))}
       />
       {tab === 'expedition' && (
         <div className="seg-group" role="radiogroup" aria-label={t('atlasMarks.seg.label')}>

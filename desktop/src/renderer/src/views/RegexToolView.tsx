@@ -678,8 +678,7 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
           tabs={([...EDIT_SCENES, 'favorites'] as SceneTab[]).map((sc) => ({
             key: sc,
             label: t(`regex.scene.${sc}`, lang),
-            icon: SCENE_ICONS[sc],
-            sepBefore: sc === 'favorites'
+            icon: SCENE_ICONS[sc]
           }))}
         />
       </div>

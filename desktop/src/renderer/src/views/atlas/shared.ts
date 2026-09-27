@@ -17,7 +17,7 @@ export type AtlasTab =
   | 'overseer'
   | 'expedition'
 
-/** 页签：换界石 │ 辐照（通用碑牌）· 各玩法碑牌。图标用对应玩法的异界地图图标，换界石用物品图标。 */
+/** 页签：换界石、辐照（通用碑牌）、各玩法碑牌，之间不加分隔线。图标用对应玩法的异界地图图标，换界石用物品图标。 */
 export const ATLAS_TABS: { key: AtlasTab; icon: string; kind: TabletKind | null }[] = [
   { key: 'waystone', icon: 'item-icons/endgamemap1.webp', kind: null },
   { key: 'irradiated', icon: 'ui/atlas-irradiated.webp', kind: null },
