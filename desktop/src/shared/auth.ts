@@ -57,6 +57,8 @@ export interface AppSettings {
   appliedAtlasMarks?: import('./atlas-marks').AtlasMarksConfig
   /** 上次应用时实际写入的异界标记内容（随 appliedAtlasMarks 写入与清空） */
   appliedAtlasSnapshot?: import('./atlas-marks').AppliedAtlasSnapshot
+  /** 物品过滤器配置（UI 编辑态，即改即存；缺省见 DEFAULT_ITEM_FILTER） */
+  itemFilter?: import('./filter/model').ItemFilterConfig
   /** 补丁工具页选项持久化（UI 编辑态，视图开关即改即存；缺省视为全关，见 gamefiles 默认值） */
   l10nOptions?: import('./gamefiles').L10nOptions
   /** 特效开关集合持久化（UI 编辑态，视图开关即改即存） */

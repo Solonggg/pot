@@ -10,6 +10,7 @@ import { SkillsView } from './views/SkillsView'
 import { ItemsView } from './views/ItemsView'
 import { CraftSimView } from './views/CraftSimView'
 import { AtlasMarksView } from './views/AtlasMarksView'
+import { FilterView } from './views/FilterView'
 import { Select } from './components/Select'
 import { modifier } from './modifier'
 import { useAppStore, type ViewKey } from './store'
@@ -26,6 +27,7 @@ import './styles/settings.css'
 import './styles/regex-tool.css'
 import './styles/mods.css'
 import './styles/atlas.css'
+import './styles/filter.css'
 import './styles/craftsim.css'
 import './styles/gamefiles.css'
 import './components/poe-tooltip/poe-tooltip.css'
@@ -35,7 +37,7 @@ import './components/poe-tooltip/poe-tooltip.css'
  *  组序：工具（物价/做装/正则/异界/补丁/特效）→ 数据库（官方数据查询入口） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
   // 工具（2026-09-27 交易、终局并入）：先看价、做装、生成搜索串，再到三个改游戏文件的页（异界标记 → 补丁 → 特效）
-  { group: 'tools', views: ['prices', 'craftsim', 'regex', 'atlas', 'l10n', 'fx'] },
+  { group: 'tools', views: ['prices', 'craftsim', 'regex', 'filter', 'atlas', 'l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
   { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
 ]
@@ -105,6 +107,11 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" />
       <path d="M4 4 20 20" />
+    </svg>
+  ),
+  filter: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M3 5h18l-7 8v6l-4 2v-8z" />
     </svg>
   ),
   settings: (
@@ -197,6 +204,7 @@ export default function App(): JSX.Element {
           {view === 'skills' && <SkillsView />}
           {view === 'items' && <ItemsView />}
           {view === 'craftsim' && <CraftSimView lang={lang} />}
+          {view === 'filter' && <FilterView />}
           {view === 'atlas' && <AtlasMarksView lang={lang} settings={s.settings} onSaveSettings={s.saveSettings} />}
           {view === 'regex' && <RegexToolView lang={lang} />}
           {view === 'patches' && (

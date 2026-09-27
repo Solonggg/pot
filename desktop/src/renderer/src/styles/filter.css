@@ -1,0 +1,72 @@
+/* 工具 · 过滤器。档位标签颜色由组件按 TIER_STYLE 写入 --t-fg / --t-bd / --t-bg（与生成的 .filter 同源，属游戏还原色）。 author: wangjie */
+.flt-item { display: inline-flex; align-items: center; gap: 10px; }
+.flt-item img { width: 26px; height: 26px; object-fit: contain; flex: none; }
+.flt-rule-name { display: block; color: var(--fg); }
+.flt-conds { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.flt-cond { font-size: 11px; line-height: 1.5; padding: 0 6px; border: 1px solid var(--border); border-radius: 2px; color: var(--muted); }
+.flt-row { cursor: pointer; }
+.flt-row:hover td { background: var(--surface-hover); }
+.flt-matrix .flt-col { width: 1%; white-space: nowrap; text-align: center; }
+.flt-matrix td { padding-top: 6px; padding-bottom: 6px; }
+
+/* 档位标签：图例与地面预览 */
+.flt-label { display: inline-block; min-width: 58px; padding: 1px 8px; font: 12px/1.5 var(--font-display); text-align: center; white-space: nowrap;
+  color: var(--t-fg); background: var(--t-bg); border: 1px solid var(--t-bd); }
+.flt-hide { display: inline-block; min-width: 58px; padding: 0 8px; font-size: 12px; line-height: 1.6; text-align: center; color: var(--faint); border: 1px dashed var(--border); }
+.flt-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.flt-sections { gap: 4px; }
+
+/* 档位单元格：复用 Select，触发器画成档位标签 */
+.mark-table .ui-select.flt-tier, .ui-select.flt-tier { width: 76px; }
+.ui-select.flt-tier .ui-select-trigger { min-height: 24px; padding: 1px 6px; justify-content: center; font: 12px/1.5 var(--font-display);
+  color: var(--t-fg); background: var(--t-bg); border: 1px solid var(--t-bd); border-radius: 0; }
+.ui-select.flt-tier .ui-select-caret { display: none; }
+.ui-select.flt-tier .ui-select-label { flex: 1; text-align: center; }
+.ui-select.flt-tier .ui-select-trigger:hover, .ui-select.flt-tier .ui-select-trigger:focus-visible { outline: 1px solid var(--gold-dim); outline-offset: 2px; }
+.ui-select.flt-tier-hide .ui-select-trigger { color: var(--faint); background: transparent; border: 1px dashed var(--border); }
+.ui-select.flt-tier-off .ui-select-trigger { color: var(--faint); background: transparent; border-color: transparent; }
+.ui-select.flt-tier .ui-select-pop { min-width: 96px; }
+
+.flt-voice { display: inline-flex; align-items: center; gap: 4px; color: var(--fg-2); font-size: 12px; white-space: nowrap; }
+.btn.flt-play { padding: 2px 4px; min-height: 0; }
+
+/* 右栏 */
+.flt-page .atlas-right { position: sticky; top: 0; max-height: calc(100vh - 96px); overflow-y: auto; }
+.flt-detail .atlas-panel-head h4 { margin: 0; }
+.flt-ground { display: grid; gap: 8px; padding: 12px; border: 1px solid #3a2f1c;
+  background: radial-gradient(ellipse at 50% 30%, #3b3326 0%, #221d15 60%, #16120d 100%); }
+.flt-ground-row { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; }
+.flt-ground-name { color: #b9a987; font-size: 12px; }
+.flt-ground-label { justify-self: center; font: 16px/1.5 var(--font-display); padding: 2px 10px; color: var(--t-fg); background: var(--t-bg); border: 1px solid var(--t-bd); }
+.flt-ground-hidden { justify-self: center; color: #6f6656; font-size: 12px; }
+
+.flt-sub { margin: 14px 0 6px; font-size: 12px; font-weight: 400; color: var(--muted); }
+.flt-fields { display: grid; gap: 6px; }
+.flt-field { display: grid; grid-template-columns: 72px 1fr auto; align-items: center; gap: 8px; font-size: 12px; }
+.flt-field-name { color: var(--muted); }
+.flt-field-val { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.flt-field-val > .ui-select { flex: 1 1 0; min-width: 0; }
+.flt-field-val > .ui-select.flt-op { flex: 0 0 64px; }
+.flt-field .input.flt-num, .flt-inline .input.flt-num { width: 80px; }
+.btn.flt-x { padding: 2px 6px; min-height: 0; color: var(--faint); }
+.flt-add-cond { margin-top: 8px; }
+.flt-list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.flt-list .chip-list { gap: 4px; }
+.flt-token { font-size: 12px; }
+.flt-inline { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+.flt-adder { flex: 1 1 140px; min-width: 120px; }
+.flt-adder .input { width: 100%; }
+.flt-add-select { flex: 1 1 140px; min-width: 120px; }
+.flt-en { margin-left: 8px; color: var(--faint); font-size: 11px; }
+
+.flt-group-list { display: grid; gap: 4px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+.flt-group-item { display: grid; grid-template-columns: 20px 1fr 76px; align-items: center; gap: 8px; font-size: 12px; }
+.flt-group-item img { width: 20px; height: 20px; object-fit: contain; }
+.flt-noicon { width: 20px; height: 20px; }
+.flt-group-name { color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.flt-pack { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.flt-pack-count { color: var(--muted); font-size: 12px; }
+.flt-files { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.flt-files li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.flt-file { font-family: var(--font-mono); font-size: 12px; color: var(--fg); }

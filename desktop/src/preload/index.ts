@@ -51,6 +51,13 @@ const api: PotApi = {
       return () => ipcRenderer.removeListener(IPC.gamefilesProgress, handler)
     }
   },
+  filter: {
+    status: () => ipcRenderer.invoke(IPC.filterStatus),
+    catalog: () => ipcRenderer.invoke(IPC.filterCatalog),
+    apply: () => ipcRenderer.invoke(IPC.filterApply),
+    remove: () => ipcRenderer.invoke(IPC.filterRemove),
+    sound: (pack: string, file: string) => ipcRenderer.invoke(IPC.filterSound, pack, file)
+  },
   datasync: {
     run: (domain: string) => ipcRenderer.invoke(IPC.datasyncRun, domain),
     status: () => ipcRenderer.invoke(IPC.datasyncStatus),

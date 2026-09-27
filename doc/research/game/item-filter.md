@@ -1,5 +1,7 @@
 # 物品过滤器（2026-09-27 调研）
 
+实现见 [工具 · 过滤器](../../requirements/20260927-item-filter.md)。
+
 目标：在「工具」下新增过滤器页，自定义一批过滤器（至少剧情阶段、异界升级、异界后期、速刷），随时调整、一键写进游戏，并支持语音包。
 
 来源：官方过滤器语法页 https://www.pathofexile.com/item-filter/about（PoE1 / PoE2 共用，标 PoE2-only 的条件为二代专有）；PoE2 0.5 Steam 客户端 `data/balance/commands.datc64` 与 `clientstrings.datc64`；本机 `Documents/My Games/Path of Exile 2` 目录。

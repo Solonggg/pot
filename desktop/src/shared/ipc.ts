@@ -41,7 +41,12 @@ export const IPC = {
   datasyncRun: 'datasync:run',
   datasyncStatus: 'datasync:status',
   datasyncProgress: 'datasync:progress',
-  datasyncChanged: 'datasync:changed'
+  datasyncChanged: 'datasync:changed',
+  filterStatus: 'filter:status',
+  filterCatalog: 'filter:catalog',
+  filterApply: 'filter:apply',
+  filterRemove: 'filter:remove',
+  filterSound: 'filter:sound'
 } as const
 
 /** 运行时数据同步进度事件（modifier 按端点/写入；craft 按类别页；gamedetails 按 gems/currency/unique/assets/write）。 */
@@ -84,6 +89,7 @@ import type {
   ProgressEvent,
   RestoreDomain
 } from './gamefiles'
+import type { FilterCatalogItem, ItemFilterApplyResult, ItemFilterStatus } from './filter/model'
 
 /** preload 暴露给 renderer 的 API 形状 */
 export interface PotApi {
@@ -150,6 +156,15 @@ export interface PotApi {
     uniqueDetails(): Promise<UniqueEntries>
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void
+  }
+  /** 物品过滤器：状态、物品名目录、写入 / 移除 Pot 过滤器文件、语音试听 */
+  filter: {
+    status(): Promise<ItemFilterStatus>
+    catalog(): Promise<FilterCatalogItem[]>
+    apply(): Promise<ItemFilterApplyResult>
+    remove(): Promise<ItemFilterApplyResult>
+    /** 读语音包里的一个文件，返回 data URL；不存在返回 null */
+    sound(pack: string, file: string): Promise<string | null>
   }
   /** 应用内数据同步（modifier 词库 / craft 做装 / gamedetails 技能通货暗金详情；prices/patches 走各自既有通道） */
   datasync: {

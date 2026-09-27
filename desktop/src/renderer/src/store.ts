@@ -20,9 +20,10 @@ export type ViewKey =
   | 'patches'
   | 'l10n'
   | 'fx'
+  | 'filter'
   | 'settings'
 
-export const VIEW_KEYS: ViewKey[] = ['prices', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'l10n', 'fx', 'settings']
+export const VIEW_KEYS: ViewKey[] = ['prices', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'l10n', 'fx', 'filter', 'settings']
 
 /** main 侧以 TRADE_ERR:{json} 形式抛出结构化 TradeError；解析失败退化为 NETWORK */
 /** 当前词库中的 poe2 联盟（modifier 是 live binding：联盟同步换库后须重新求值，不能模块级锁定） */

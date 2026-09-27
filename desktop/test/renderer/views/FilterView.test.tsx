@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+/**
+ * 过滤器页：改档位、加条件、搜索、应用；window.pot 桩化。
+ * author: wangjie
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
+import { FilterView } from '@/views/FilterView'
+import { useAppStore } from '@/store'
+import type { AppSettings } from '@shared/auth'
+import type { ItemFilterStatus } from '@shared/filter/model'
+
+Element.prototype.scrollIntoView = vi.fn()
+
+const STATUS: ItemFilterStatus = {
+  dir: 'C:/x',
+  dirExists: true,
+  packs: [{ name: '音效', files: ['任务物品', '神圣石'] }],
+  files: [
+    { profile: 'story', file: 'Pot-剧情阶段', state: 'none' },
+    { profile: 'early', file: 'Pot-异界升级', state: 'none' },
+    { profile: 'late', file: 'Pot-异界后期', state: 'none' },
+    { profile: 'speed', file: 'Pot-速刷', state: 'none' }
+  ]
+}
+
+let saveMock: ReturnType<typeof vi.fn>
+let applyMock: ReturnType<typeof vi.fn>
+
+beforeEach(() => {
+  saveMock = vi.fn(async (s: AppSettings) => s)
+  applyMock = vi.fn(async () => ({ ok: true }))
+  ;(window as unknown as { pot: unknown }).pot = {
+    settings: { save: saveMock, get: vi.fn() },
+    filter: {
+      status: vi.fn(async () => STATUS),
+      catalog: vi.fn(async () => [{ en: 'Divine Orb', cn: '神圣石', tw: '神聖石', icon: '' }]),
+      apply: applyMock,
+      remove: vi.fn(async () => ({ ok: true })),
+      sound: vi.fn(async () => null)
+    }
+  }
+  useAppStore.setState({ lang: 'cn', settings: { ...useAppStore.getState().settings, itemFilter: undefined } })
+})
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  cleanup()
+})
+
+/** 打开自绘下拉并选中一项。 */
+function pick(combo: HTMLElement, label: string): void {
+  fireEvent.click(combo)
+  const list = combo.parentElement!.querySelector('[role="listbox"]') as HTMLElement
+  fireEvent.mouseDown(within(list).getByText(label))
+}
+
+const lastConfig = (): AppSettings['itemFilter'] => (saveMock.mock.calls.at(-1)![0] as AppSettings).itemFilter
+
+describe('FilterView', () => {
+  it('改单元格档位只存差异', async () => {
+    render(<FilterView />)
+    pick(screen.getByRole('combobox', { name: '知识卷轴 · 异界升级' }), 'E 普通')
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalled())
+    expect(lastConfig()?.rules.wisdom).toEqual({ cells: ['E', 'E', 'hide', 'hide'] })
+  })
+
+  it('选中规则后添加条件', async () => {
+    render(<FilterView />)
+    fireEvent.click(screen.getByText('崇高石 · 堆叠'))
+    expect(screen.getByRole('heading', { name: '崇高石 · 堆叠' })).toBeTruthy()
+    pick(screen.getByRole('combobox', { name: '添加条件' }), '品质')
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalled())
+    expect(lastConfig()?.rules['cur-exalt-stack'].conds?.at(-1)).toEqual({ key: 'quality', op: '>=', value: 20 })
+  })
+
+  it('搜索按物品中文名过滤规则', async () => {
+    render(<FilterView />)
+    await vi.waitFor(() => expect(window.pot.filter.catalog).toHaveBeenCalled())
+    fireEvent.change(screen.getByRole('textbox', { name: '搜索规则或物品：中/繁/英' }), { target: { value: '神圣' } })
+    await vi.waitFor(() => expect(screen.queryByText('知识卷轴')).toBeNull())
+    expect(screen.getByText('顶级通货')).toBeTruthy()
+  })
+
+  it('自动选中匹配最多的语音包并能应用', async () => {
+    render(<FilterView />)
+    await vi.waitFor(() => expect(screen.getByRole('combobox', { name: '语音包' }).textContent).toContain('音效'))
+    fireEvent.click(screen.getByRole('button', { name: '应用' }))
+    await vi.waitFor(() => expect(applyMock).toHaveBeenCalled())
+  })
+})
