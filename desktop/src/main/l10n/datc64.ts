@@ -165,6 +165,38 @@ export function readInt32Array(t: DatTable, row: number, colOffset: number): num
   return out
 }
 
+/** 复制出某行的固定区字节（追加新行时作模板）。 */
+export function copyRow(t: DatTable, row: number): Buffer {
+  const at = t.fixedStart + row * t.rowLen
+  return Buffer.from(t.buffer.subarray(at, at + t.rowLen))
+}
+
+/** 在行字节里写 foreignrow 的 row id（只改前 8 字节，后 8 字节沿用模板）。 */
+export function setRowForeignId(row: Buffer, colOffset: number, id: number): void {
+  row.writeUInt32LE(id >>> 0, colOffset)
+  row.writeUInt32LE(0, colOffset + 4)
+}
+
+/** 追加一行，返回新的 datc64 字节：行数 +1，变长区整体后移（字符串偏移相对分界标记，不受影响）。 */
+export function appendRow(t: DatTable, row: Buffer): Buffer {
+  if (row.length !== t.rowLen) throw new Error(`行宽不符：${row.length}（应为 ${t.rowLen}）`)
+  const head = Buffer.alloc(4)
+  head.writeUInt32LE(t.rowCount + 1)
+  return Buffer.concat([head, t.buffer.subarray(t.fixedStart, t.varBase), row, t.buffer.subarray(t.varBase)])
+}
+
+/** 改写若干单元格的 foreignrow row id，返回新字节。 */
+export function rewriteForeignIds(t: DatTable, edits: { row: number; colOffset: number; id: number }[]): Buffer {
+  const out = Buffer.from(t.buffer)
+  for (const e of edits) {
+    if (e.row < 0 || e.row >= t.rowCount) throw new Error(`行号越界：${e.row}（rowCount=${t.rowCount}）`)
+    const at = t.fixedStart + e.row * t.rowLen + e.colOffset
+    out.writeUInt32LE(e.id >>> 0, at)
+    out.writeUInt32LE(0, at + 4)
+  }
+  return out
+}
+
 /** 单条替换：把 (row, col) 单元格的字符串改为 newValue。 */
 export interface CellEdit {
   row: number

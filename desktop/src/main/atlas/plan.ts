@@ -1,13 +1,15 @@
 /**
- * 异界标记补丁计划：词缀高亮（改 tablet / map 描述文件）+ 岛屿传言注释（改 endgamemaps）→ PatchPlan。
+ * 异界标记补丁计划：词缀高亮（改 tablet / map 描述文件）+ 岛屿传言注释（改 endgamemaps）
+ * + 重点地图（光柱图钉、地图名、风味文字备注）→ PatchPlan。
  * 与物价注入、去迷雾等其他域的改动不重叠，由 gamefiles/apply 合并后一次写回。
  * author: wangjie
  */
 import type { AtlasMarksConfig, AtlasMarksData } from '@shared/atlas-marks'
-import { resolveMarks, rumourEnabled } from '@shared/atlas-marks'
+import { mapMarksEnabled, resolveMarks, rumourEnabled } from '@shared/atlas-marks'
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import { decodeCsd, encodeCsd } from '../l10n/csd'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
+import { appendBeaconPin, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
 import { injectRumours, rumourTablePaths } from './rumours'
 
 /** 描述文件路径（index 内小写）。 */
@@ -40,12 +42,15 @@ export async function buildAtlasPlan(
   const warnings: string[] = []
   const marks = resolveMarks(data.affixes, config)
   const doRumours = rumourEnabled(config) && data.rumours.length > 0
-  if (marks.length === 0 && !doRumours) return { plan: { replacements }, warnings }
+  const doMaps = mapMarksEnabled(config)
+  if (marks.length === 0 && !doRumours && !doMaps) return { plan: { replacements }, warnings }
 
   const rt = rumourTablePaths(clientLang)
+  const mt = mapTablePaths(clientLang)
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
+  if (doMaps) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc)
   const extracted = await io.extract([...new Set(paths)])
 
   if (marks.length) {
@@ -78,6 +83,8 @@ export async function buildAtlasPlan(
     }
   }
 
+  // 语言版 endgamemaps 由传言注释和重点地图先后改写，最后一次写出
+  let egmLoc: Buffer | null = null
   if (doRumours) {
     try {
       for (const p of [rt.egmLoc, rt.waEn, rt.waLoc]) {
@@ -90,10 +97,37 @@ export async function buildAtlasPlan(
         data.rumours,
         config
       )
-      if (buf) replacements.push({ path: rt.egmLoc, srcFile: io.writeTemp('endgamemaps.datc64', buf) })
+      if (buf) egmLoc = buf
     } catch (e) {
       warnings.push(`已跳过岛屿传言注释：${e instanceof Error ? e.message : String(e)}`)
     }
   }
+
+  if (doMaps) {
+    try {
+      const read = (p: string): Buffer => {
+        if (!extracted[p]) throw new Error(`游戏文件缺失 ${p}`)
+        return io.readFile(extracted[p])
+      }
+      const waEn = read(mt.waEn)
+      let pinRow: number | null = null
+      if (Object.values(config.maps).some((m) => m.beam)) {
+        const pin = appendBeaconPin(read(mt.pins), read(mt.misc))
+        pinRow = pin.row
+        replacements.push({ path: mt.pins, srcFile: io.writeTemp('endgamemappins.datc64', pin.buffer) })
+      }
+      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRow, true) ?? egmLoc
+      // 非英文客户端：英文基准表也换图钉，不加备注
+      if (mt.egmEn !== mt.egmLoc && pinRow !== null) {
+        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRow, false)
+        if (en) replacements.push({ path: mt.egmEn, srcFile: io.writeTemp('endgamemaps_en.datc64', en) })
+      }
+      const names = markAreaNames(read(mt.waLoc), waEn, config.maps)
+      if (names) replacements.push({ path: mt.waLoc, srcFile: io.writeTemp('worldareas.datc64', names) })
+    } catch (e) {
+      warnings.push(`已跳过重点地图：${e instanceof Error ? e.message : String(e)}`)
+    }
+  }
+  if (egmLoc) replacements.push({ path: rt.egmLoc, srcFile: io.writeTemp('endgamemaps.datc64', egmLoc) })
   return { plan: { replacements }, warnings }
 }

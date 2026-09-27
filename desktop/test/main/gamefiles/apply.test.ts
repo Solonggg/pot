@@ -618,7 +618,8 @@ describe('异界标记域（atlas）', () => {
     presetMin: {},
     custom: {},
     rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' as const },
-    style: { withLabel: true }
+    style: { withLabel: true },
+    maps: {}
   }
 
   it('atlas 域应用：取请求配置，其余域沿用 applied，异界 plan 并入同一次写回', async () => {

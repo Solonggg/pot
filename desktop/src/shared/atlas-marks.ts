@@ -117,6 +117,16 @@ export interface AtlasMarksConfig {
     /** 高价值词缀句末追加【高價】标签。 */
     withLabel: boolean
   }
+  /** 重点地图（区域 Id → 标记）：未完成时加光柱，提示框标题变色并显示备注。 */
+  maps: Record<string, MapMark>
+}
+
+/** 一张重点地图的标记。 */
+export interface MapMark {
+  /** 未完成时显示光柱。 */
+  beam: boolean
+  /** 提示框里风味文字前的备注；空串 = 不加。 */
+  note: string
 }
 
 export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
@@ -124,7 +134,8 @@ export const DEFAULT_ATLAS_MARKS: AtlasMarksConfig = {
   presetMin: {},
   custom: {},
   rumour: { grades: {}, showMap: true, showGrade: true, colorFrom: 'S' },
-  style: { withLabel: true }
+  style: { withLabel: true },
+  maps: {}
 }
 
 /** 旧持久化或缺字段时补齐默认值。 */
@@ -135,7 +146,8 @@ export function normalizeAtlasMarks(raw: Partial<AtlasMarksConfig> | null | unde
     presetMin: r.presetMin ?? {},
     custom: r.custom ?? {},
     rumour: { ...DEFAULT_ATLAS_MARKS.rumour, ...(r.rumour ?? {}) },
-    style: { ...DEFAULT_ATLAS_MARKS.style, ...(r.style ?? {}) }
+    style: { ...DEFAULT_ATLAS_MARKS.style, ...(r.style ?? {}) },
+    maps: r.maps ?? {}
   }
 }
 
@@ -210,9 +222,14 @@ export function rumourEnabled(config: AtlasMarksConfig): boolean {
   return r.showMap || r.showGrade || r.colorFrom !== null
 }
 
+/** 是否有需要写入游戏的重点地图。 */
+export function mapMarksEnabled(config: AtlasMarksConfig): boolean {
+  return Object.keys(config.maps).length > 0
+}
+
 /** 配置里是否有任何需要写入游戏的改动。 */
 export function anyAtlasMarks(affixes: AtlasMarkAffix[], config: AtlasMarksConfig): boolean {
-  return resolveMarks(affixes, config).length > 0 || rumourEnabled(config)
+  return resolveMarks(affixes, config).length > 0 || rumourEnabled(config) || mapMarksEnabled(config)
 }
 
 /** 上次应用时实际写入游戏的内容：生效标记与各区域传言的生效评级。预设数据更新后据此判断是否需要重新应用。 */
@@ -263,5 +280,10 @@ export function countPendingChanges(
     if (current.rumour.colorFrom !== prevRumour.colorFrom) n++
   }
   if (base && current.style.withLabel !== base.style.withLabel && cur.size > 0) n++
+  // 重点地图：新增、移除、光柱或备注变化各算一项
+  const prevMaps = base?.maps ?? {}
+  for (const id of new Set([...Object.keys(current.maps), ...Object.keys(prevMaps)])) {
+    if (JSON.stringify(current.maps[id] ?? null) !== JSON.stringify(prevMaps[id] ?? null)) n++
+  }
   return n
 }
