@@ -41,6 +41,7 @@
 
 现行方案（只在未完成时显示光柱，2026-09-27 第五版）：
 - 重点地图的「未完成图钉」（偏移 60）和「腐化图钉」（偏移 108）各复制一份，未完成各状态的 `.ao` 复制为 `pot_marked_*.ao`：带标准硬币（`MapCoin01_*`）的直接照搬青铜城塞未到达图钉（网格、三片橙色光柱材质、闪电粒子，不挂音效），硬币保留原状态的颜色（未到达白、可到达蓝、选中黄）；没有标准硬币的图钉挂只有光柱的模型 `pot_marked_beam.ao`（同样的城塞光柱，硬币透明）。
+- 光柱颜色（2026-09-27 第六版，全局一个颜色，暂为亮绿 77,255,106）：以青铜城塞的 `lightbeam_Farudin.mat` / `lightbeam_Farudin_Secondary.mat` 为模板生成 `pot_marked_lightbeam.mat` / `pot_marked_lightbeam_secondary.mat`（新文件，UTF-16 LE 无 BOM 的 JSON），只改 `Channel_LookUpColor` 的 `Color Look Up RGB` 曲线：目标色最大的通道用原 R 曲线（主色：中段 0.85、之后满值），其余通道用原 G 曲线（缓升，归一化）乘以目标分量；透明度曲线、`Final Color Multiplier`、贴图不动。闪电粒子不改，仍是青铜城塞的橙色。第五版（原色橙色闪电光柱）已实测：普通区域的河畔显示橙色闪电光柱。
 - 新文件走 sidecar 的 additions（按路径哈希注册，`pot-bundle list` 列不出，`extract` 按路径能取到）。
 - `miscanimated` 末尾追加对应行（Id 前缀 `PotMarked`，HASH32 另取不重复值），`endgamemappins` 末尾追加复制出的图钉行（完成状态不动）。
 - 重点地图在 `endgamemaps`（英文与客户端语言版）的 `MapPin`、`CorruptedPin` 改为新行，`MapPinCompleted` 不动，打完后换回普通完成图钉。

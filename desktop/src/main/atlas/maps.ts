@@ -57,7 +57,49 @@ const CITADEL_MESH = 'Art/Models/Terrain/WorldMap/Maps/Decorations/CitadelPins/F
 const CITADEL_FX = 'Metadata/Effects/Environment/EndGame_World_Map/Citadel_Themes/Farudin/farudin_midline.ao'
 const TRANSPARENT_MAT = 'Art/Textures/masks/transparentobjectsc.mat:0'
 
-/** 城塞光柱图钉：橙色光柱 + 闪电粒子，硬币用给定材质。 */
+/** 光柱颜色（归一化 RGB）：亮绿，同【高價】词缀 77,255,106。闪电粒子保持青铜城塞的橙色。 */
+export const BEAM_COLOR: [number, number, number] = [77 / 255, 1, 106 / 255]
+/** 光柱材质：以青铜城塞的两种光柱材质为模板，只换颜色曲线，作为新文件加入（游戏原材质不动）。 */
+export const BEAM_MATS = [
+  { source: `${TEX}lightbeam_Farudin.mat`, target: `${TEX}pot_marked_lightbeam.mat` },
+  { source: `${TEX}lightbeam_Farudin_Secondary.mat`, target: `${TEX}pot_marked_lightbeam_secondary.mat` }
+]
+
+interface CurvePoint {
+  time: number
+  value: number
+  type: string
+}
+
+/**
+ * 给光柱材质换颜色：Channel_LookUpColor 的「Color Look Up RGB」按亮度（time）查表输出 RGB。
+ * 青铜城塞的曲线里 R 是主色（中段就到 0.85、之后满值），G 是缓升的暖色（最高约 0.48），B 只在最亮处抬一点。
+ * 换色时目标颜色里最大的通道用原 R 曲线（主色），其余通道用原 G 曲线（归一化到 0–1）乘以目标分量；
+ * 透明度曲线、倍数、贴图都不动。亮绿 (0.30, 1, 0.42) 中段约为 (0.09, 0.85, 0.13)，最亮处乘 HDR 倍数后接近绿白。
+ */
+export function tintBeamMat(mat: Buffer, rgb: [number, number, number]): Buffer {
+  const json = JSON.parse(decodeUtf16(mat)) as {
+    graphinstances: { parent: string; custom_parameters?: { name: string; parameters: Record<string, unknown>[] }[] }[]
+  }
+  const lookup = json.graphinstances
+    .flatMap((g) => g.custom_parameters ?? [])
+    .find((c) => c.name === 'Color Look Up RGB')?.parameters[0] as Record<'R' | 'G' | 'B', { points: CurvePoint[] }> | undefined
+  if (!lookup?.R?.points || !lookup.G?.points) throw new Error('光柱材质里找不到颜色曲线')
+  const main = lookup.R.points
+  const rise = lookup.G.points
+  const riseMax = Math.max(...rise.map((p) => p.value)) || 1
+  const top = Math.max(...rgb)
+  const channel = (w: number): CurvePoint[] =>
+    w >= top
+      ? main.map((p) => ({ ...p }))
+      : rise.map((p) => ({ ...p, value: (p.value / riseMax) * (w / top) }))
+  lookup.R = { ...lookup.R, points: channel(rgb[0]) }
+  lookup.G = { ...lookup.G, points: channel(rgb[1]) }
+  lookup.B = { ...lookup.B, points: channel(rgb[2]) }
+  return Buffer.from(JSON.stringify(json), 'utf16le')
+}
+
+/** 城塞光柱图钉：自定义颜色的光柱 + 闪电粒子，硬币用给定材质。 */
 function citadelBeamAo(coinMat: string): Buffer {
   return encodeUtf16Bom(
     [
@@ -74,9 +116,9 @@ function citadelBeamAo(coinMat: string): Buffer {
       '\tFixedMesh',
       '\t{',
       `\t\tfixed_mesh = "${CITADEL_MESH}"`,
-      `\t\tloftedSurfaceShape9 = "${TEX}lightbeam_Farudin.mat:0"`,
-      `\t\tloftedSurfaceShape8 = "${TEX}lightbeam_Farudin_Secondary.mat:0"`,
-      `\t\tloftedSurfaceShape7 = "${TEX}lightbeam_Farudin.mat:0"`,
+      `\t\tloftedSurfaceShape9 = "${BEAM_MATS[0].target}:0"`,
+      `\t\tloftedSurfaceShape8 = "${BEAM_MATS[1].target}:0"`,
+      `\t\tloftedSurfaceShape7 = "${BEAM_MATS[0].target}:0"`,
       `\t\tEGM_MapPin01Shape = "${coinMat}"`,
       '\t}',
       '}',
@@ -158,7 +200,7 @@ export function beaconSourcePins(egmEn: Buffer, waEn: Buffer, pins: Buffer, maps
   return [...out]
 }
 
-/** 这些图钉未完成各状态的 .ao（index 路径，小写）；应用时先提取，作为光柱图钉的模板。 */
+/** 这些图钉未完成各状态的 .ao 与光柱材质模板（index 路径，小写）；应用时先提取，作为光柱图钉的模板。 */
 export function beaconAoSources(pins: Buffer, misc: Buffer, sourcePins: number[]): string[] {
   const p = parseDat(pins)
   const m = parseDat(misc)
@@ -169,6 +211,7 @@ export function beaconAoSources(pins: Buffer, misc: Buffer, sourcePins: number[]
       if (src !== null) out.add(readCellString(m, src, MISC_AO_COL).toLowerCase())
     }
   }
+  if (out.size) for (const mat of BEAM_MATS) out.add(mat.source.toLowerCase())
   return [...out]
 }
 
@@ -207,7 +250,7 @@ export interface BeaconPins {
 
 /**
  * 按原图钉复制光柱图钉：新 .ao、miscanimated 新行（同一 .ao 只复制一次）、endgamemappins 新行。
- * @param readAo 按 index 路径（小写）取原图钉 .ao。
+ * @param readAo 按 index 路径（小写）取原图钉 .ao 与光柱材质模板。
  */
 export function buildBeaconPins(
   pins: Buffer,
@@ -220,7 +263,15 @@ export function buildBeaconPins(
   const hashes = new Set<number>()
   for (let r = 0; r < m.rowCount; r++) hashes.add(m.buffer.readUInt32LE(m.fixedStart + r * m.rowLen + MISC_HASH))
   const newMisc = new Map<number, number>()
-  const additions: { path: string; data: Buffer }[] = sourcePins.length ? [{ path: BEAM_AO.toLowerCase(), data: beamAo() }] : []
+  const additions: { path: string; data: Buffer }[] = sourcePins.length
+    ? [
+        { path: BEAM_AO.toLowerCase(), data: beamAo() },
+        ...BEAM_MATS.map((mat) => ({
+          path: mat.target.toLowerCase(),
+          data: tintBeamMat(readAo(mat.source.toLowerCase()), BEAM_COLOR)
+        }))
+      ]
+    : []
   const rows = new Map<number, number>()
 
   const markedMisc = (src: number): number => {

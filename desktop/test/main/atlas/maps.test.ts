@@ -9,6 +9,8 @@ import {
   beaconAoSources,
   beaconSourcePins,
   buildBeaconPins,
+  BEAM_MATS,
+  tintBeamMat,
   EGM_MAP_PIN,
   markAreaNames,
   markEndgameMaps
@@ -54,6 +56,28 @@ const AO = (name: string): Buffer =>
   encodeUtf16Bom(
     `version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\tFixedMesh\r\n\t{\r\n\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/endgamemap_pin_01.fmt"\r\n\t\t\tfixed_endgamemap_pin_01|EGM_MapPin01|EGM_MapPin01Shape = "MapCoin01_${name.includes('available') ? 'Blue' : 'White'}.mat:0"\r\n\t}\r\n}\r\n`
   )
+// 光柱材质模板（青铜城塞曲线的缩略版）：R 主色、G 缓升到 0.5、B 最亮处 0.2
+const curve = (vs: number[]): { points: { time: number; value: number; type: string }[] } => ({
+  points: vs.map((value, i) => ({ time: i / (vs.length - 1), value, type: 'Linear' }))
+})
+const MAT = Buffer.from(
+  JSON.stringify({
+    version: 4,
+    graphinstances: [
+      { parent: 'ForceAdditive.fxgraph' },
+      {
+        parent: 'Channel_LookUpColor.fxgraph',
+        custom_parameters: [
+          { name: 'Color Look Up RGB', parameters: [{ R: curve([0, 0.85, 1]), G: curve([0, 0.25, 0.5]), B: curve([0, 0, 0.2]), A: curve([0, 1, 1]) }] },
+          { name: 'Final Color Multiplier', parameters: [{ value: 5 }] }
+        ]
+      }
+    ]
+  }),
+  'utf16le'
+)
+const READ = (p: string): Buffer => (p.endsWith('.mat') ? MAT : AO(p))
+
 // worldareas：行 0 河畔，行 1 残破，行 2 林地，行 3 失落之塔
 const WA_EN = buildDat(4, 16, [
   { offset: 0, values: ['MapRiverside', 'MapRupture', 'MapPlantation', 'MapLostTowers'] },
@@ -84,13 +108,14 @@ const MAPS = {
 describe('光柱图钉', () => {
   it('只处理要加光柱的地图的原图钉，异界塔自带光柱不处理', () => {
     expect(beaconSourcePins(EGM, WA_EN, PINS, MAPS)).toEqual([0, 2])
-    expect(beaconAoSources(PINS, MISC, [0])).toEqual(
-      ['inactive', 'available', 'active'].map((st) => `${DIR}endgamemap_pin_${st}_01.ao`.toLowerCase())
-    )
+    expect(beaconAoSources(PINS, MISC, [0])).toEqual([
+      ...['inactive', 'available', 'active'].map((st) => `${DIR}endgamemap_pin_${st}_01.ao`.toLowerCase()),
+      ...BEAM_MATS.map((m) => m.source.toLowerCase())
+    ])
   })
 
   it('复制原图钉，未完成各状态换成挂了光柱的新 .ao，完成状态不动', () => {
-    const out = buildBeaconPins(PINS, MISC, [0], (p) => AO(p))
+    const out = buildBeaconPins(PINS, MISC, [0], READ)
     const pins = parseDat(out.pins)
     const misc = parseDat(out.misc)
     expect([...out.rows]).toEqual([[0, 3]])
@@ -104,19 +129,20 @@ describe('光柱图钉', () => {
     expect(new Set(hashes).size).toBe(8)
     expect(out.additions.map((x) => x.path)).toEqual([
       BEAM_AO.toLowerCase(),
+      ...BEAM_MATS.map((m) => m.target.toLowerCase()),
       ...['inactive', 'available', 'active'].map((st) => `${DIR}pot_marked_endgamemap_pin_${st}_01.ao`.toLowerCase())
     ])
     const beam = decodeUtf16(out.additions[0].data)
     expect(beam).toContain('CitadelPins/FarudinCitadelMap_pin_01.fmt')
-    expect(beam.match(/lightbeam_Farudin/g)).toHaveLength(3)
+    expect(beam.match(/pot_marked_lightbeam/g)).toHaveLength(3)
     expect(beam).toContain('farudin_midline.ao')
     // 普通图钉直接换成城塞光柱网格，保留原硬币材质
-    const pin = decodeUtf16(out.additions[2].data)
+    const pin = decodeUtf16(out.additions[4].data)
     expect(pin).toContain('CitadelPins/FarudinCitadelMap_pin_01.fmt')
     expect(pin).toContain('EGM_MapPin01Shape = "MapCoin01_Blue.mat:0"')
     expect(pin).not.toContain('pot_marked_beam')
     expect(beam).toContain('EGM_MapPin01Shape = "Art/Textures/masks/transparentobjectsc.mat:0"')
-    expect(buildBeaconPins(PINS, MISC, [], (p) => AO(p)).additions).toEqual([])
+    expect(buildBeaconPins(PINS, MISC, [], READ).additions).toEqual([])
     // 原有行不受影响
     expect(readCellString(pins, 1, { name: 'Id', offset: 0 })).toBe('DefaultTower')
   })
@@ -133,6 +159,19 @@ describe('光柱图钉', () => {
     expect(merged.match(/AttachedAnimatedObject/g)).toHaveLength(1)
     expect(merged).toContain(`{\r\n\tattached_object = "<root> ${BEAM_AO}"`)
     expect(merged).toContain('attached_object = "<root> a.ao"')
+  })
+})
+
+describe('tintBeamMat', () => {
+  it('目标色最大的通道用原主色曲线，其余通道用原缓升曲线乘以目标分量，透明度与倍数不动', () => {
+    const out = JSON.parse(decodeUtf16(tintBeamMat(MAT, [0.3, 1, 0.42])))
+    const lookup = out.graphinstances[1].custom_parameters[0].parameters[0]
+    const vals = (c: string): number[] => lookup[c].points.map((p: { value: number }) => Math.round(p.value * 100) / 100)
+    expect(vals('G')).toEqual([0, 0.85, 1])
+    expect(vals('R')).toEqual([0, 0.15, 0.3])
+    expect(vals('B')).toEqual([0, 0.21, 0.42])
+    expect(vals('A')).toEqual([0, 1, 1])
+    expect(out.graphinstances[1].custom_parameters[1].parameters[0].value).toBe(5)
   })
 })
 
