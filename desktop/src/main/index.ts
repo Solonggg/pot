@@ -63,6 +63,11 @@ function createMainWindow(): BrowserWindow {
     win.on('ready-to-show', () => win.show())
   }
 
+  // 关主窗口即退出：速取浮层等隐藏窗口还在时 window-all-closed 不触发，进程会残留后台
+  win.on('closed', () => {
+    if (process.platform !== 'darwin') app.quit()
+  })
+
   // 外部链接一律走系统浏览器
   win.webContents.setWindowOpenHandler(({ url }) => {
     shell.openExternal(url)
