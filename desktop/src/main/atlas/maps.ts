@@ -65,12 +65,6 @@ export const BEAM_MATS = [
   { source: `${TEX}lightbeam_Farudin_Secondary.mat`, target: `${TEX}pot_marked_lightbeam_secondary.mat` }
 ]
 
-interface CurvePoint {
-  time: number
-  value: number
-  type: string
-}
-
 /**
  * 给光柱材质换颜色：Channel_LookUpColor 的「Color Look Up RGB」按亮度（time）查表输出 RGB。
  * 青铜城塞的曲线里 R 是主色（中段就到 0.85、之后满值），G 是缓升的暖色（最高约 0.48），B 只在最亮处抬一点。
@@ -78,25 +72,45 @@ interface CurvePoint {
  * 透明度曲线、倍数、贴图都不动。亮绿 (0.30, 1, 0.42) 中段约为 (0.09, 0.85, 0.13)，最亮处乘 HDR 倍数后接近绿白。
  */
 export function tintBeamMat(mat: Buffer, rgb: [number, number, number]): Buffer {
-  const json = JSON.parse(decodeUtf16(mat)) as {
-    graphinstances: { parent: string; custom_parameters?: { name: string; parameters: Record<string, unknown>[] }[] }[]
+  // 只在原文上替换三条曲线的 value 数字，其余字节不动：游戏按浮点读这些参数，
+  // 整体 JSON 重新序列化会把 0.0 / 500.0 写成 0 / 500，材质随之失效（2026-09-27 实测光柱消失）。
+  const text = decodeUtf16(mat)
+  const start = text.indexOf('"Color Look Up RGB"')
+  if (start < 0) throw new Error('光柱材质里找不到颜色曲线')
+  const block = (ch: 'R' | 'G' | 'B'): { from: number; to: number } => {
+    const from = text.indexOf(`"${ch}":{"points":[`, start)
+    const to = from < 0 ? -1 : text.indexOf(']', from)
+    if (from < 0 || to < 0) throw new Error(`光柱材质的颜色曲线缺 ${ch} 通道`)
+    return { from, to }
   }
-  const lookup = json.graphinstances
-    .flatMap((g) => g.custom_parameters ?? [])
-    .find((c) => c.name === 'Color Look Up RGB')?.parameters[0] as Record<'R' | 'G' | 'B', { points: CurvePoint[] }> | undefined
-  if (!lookup?.R?.points || !lookup.G?.points) throw new Error('光柱材质里找不到颜色曲线')
-  const main = lookup.R.points
-  const rise = lookup.G.points
-  const riseMax = Math.max(...rise.map((p) => p.value)) || 1
+  const values = (b: { from: number; to: number }): number[] =>
+    [...text.slice(b.from, b.to).matchAll(/"value":(-?[0-9.eE+-]+)/g)].map((m) => Number(m[1]))
+  const blocks = { R: block('R'), G: block('G'), B: block('B') }
+  const main = values(blocks.R)
+  const rise = values(blocks.G)
+  if (main.length !== rise.length || main.length !== values(blocks.B).length) throw new Error('光柱材质的颜色曲线点数不一致')
+  const riseMax = Math.max(...rise) || 1
   const top = Math.max(...rgb)
-  const channel = (w: number): CurvePoint[] =>
-    w >= top
-      ? main.map((p) => ({ ...p }))
-      : rise.map((p) => ({ ...p, value: (p.value / riseMax) * (w / top) }))
-  lookup.R = { ...lookup.R, points: channel(rgb[0]) }
-  lookup.G = { ...lookup.G, points: channel(rgb[1]) }
-  lookup.B = { ...lookup.B, points: channel(rgb[2]) }
-  return Buffer.from(JSON.stringify(json), 'utf16le')
+  const curve = (w: number): number[] => (w >= top ? main : rise.map((v) => (v / riseMax) * (w / top)))
+  const float = (n: number): string => {
+    const s = String(Number(n.toFixed(6)))
+    return /[.eE]/.test(s) ? s : `${s}.0`
+  }
+  const rewrite = (b: { from: number; to: number }, vs: number[]): string => {
+    let i = 0
+    return text.slice(b.from, b.to).replace(/"value":(-?[0-9.eE+-]+)/g, () => `"value":${float(vs[i++])}`)
+  }
+  // 从后往前替换，前面的下标不受影响
+  let out = text
+  for (const [ch, w] of [
+    ['B', rgb[2]],
+    ['G', rgb[1]],
+    ['R', rgb[0]]
+  ] as const) {
+    const b = blocks[ch]
+    out = out.slice(0, b.from) + rewrite(b, curve(w)) + out.slice(b.to)
+  }
+  return Buffer.from(out, 'utf16le')
 }
 
 /** 城塞光柱图钉：自定义颜色的光柱 + 闪电粒子，硬币用给定材质。 */

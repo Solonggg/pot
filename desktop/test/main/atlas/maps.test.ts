@@ -56,26 +56,17 @@ const AO = (name: string): Buffer =>
   encodeUtf16Bom(
     `version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\tFixedMesh\r\n\t{\r\n\t\tfixed_mesh = "Art/Models/Terrain/WorldMap/Maps/Decorations/endgamemap_pin_01.fmt"\r\n\t\t\tfixed_endgamemap_pin_01|EGM_MapPin01|EGM_MapPin01Shape = "MapCoin01_${name.includes('available') ? 'Blue' : 'White'}.mat:0"\r\n\t}\r\n}\r\n`
   )
-// 光柱材质模板（青铜城塞曲线的缩略版）：R 主色、G 缓升到 0.5、B 最亮处 0.2
-const curve = (vs: number[]): { points: { time: number; value: number; type: string }[] } => ({
-  points: vs.map((value, i) => ({ time: i / (vs.length - 1), value, type: 'Linear' }))
-})
-const MAT = Buffer.from(
-  JSON.stringify({
-    version: 4,
-    graphinstances: [
-      { parent: 'ForceAdditive.fxgraph' },
-      {
-        parent: 'Channel_LookUpColor.fxgraph',
-        custom_parameters: [
-          { name: 'Color Look Up RGB', parameters: [{ R: curve([0, 0.85, 1]), G: curve([0, 0.25, 0.5]), B: curve([0, 0, 0.2]), A: curve([0, 1, 1]) }] },
-          { name: 'Final Color Multiplier', parameters: [{ value: 5 }] }
-        ]
-      }
-    ]
-  }),
-  'utf16le'
-)
+// 光柱材质模板（按游戏原文格式：浮点一律带小数点）：R 主色、G 缓升到 0.5、B 最亮处 0.2
+const pts = (vs: string[]): string =>
+  '{"points":[' +
+  vs.map((v, i) => `{"time":${['0.0', '0.5', '1.0'][i]},"value":${v},"type":"Linear"}`).join(',') +
+  '],"variance":0.0}'
+const MAT_TEXT =
+  '{"version":4,"graphinstances":[{"parent":"ForceAdditive.fxgraph"},{"parent":"Channel_LookUpColor.fxgraph","custom_parameters":[' +
+  `{"name":"Color Look Up RGB","parameters":[{"R":${pts(['0.0', '0.85', '1.0'])},"G":${pts(['0.0', '0.25', '0.5'])},` +
+  `"B":${pts(['0.0', '0.0', '0.2'])},"A":${pts(['0.0', '1.0', '1.0'])}}]},` +
+  '{"name":"Final Color Multiplier","parameters":[{"value":5.0}]},{"name":"HDR Limiter","parameters":[{"value":500.0}]}]}]}'
+const MAT = Buffer.from(MAT_TEXT, 'utf16le')
 const READ = (p: string): Buffer => (p.endsWith('.mat') ? MAT : AO(p))
 
 // worldareas：行 0 河畔，行 1 残破，行 2 林地，行 3 失落之塔
@@ -163,7 +154,7 @@ describe('光柱图钉', () => {
 })
 
 describe('tintBeamMat', () => {
-  it('目标色最大的通道用原主色曲线，其余通道用原缓升曲线乘以目标分量，透明度与倍数不动', () => {
+  it('目标色最大的通道用原主色曲线，其余通道用原缓升曲线乘以目标分量', () => {
     const out = JSON.parse(decodeUtf16(tintBeamMat(MAT, [0.3, 1, 0.42])))
     const lookup = out.graphinstances[1].custom_parameters[0].parameters[0]
     const vals = (c: string): number[] => lookup[c].points.map((p: { value: number }) => Math.round(p.value * 100) / 100)
@@ -171,7 +162,16 @@ describe('tintBeamMat', () => {
     expect(vals('R')).toEqual([0, 0.15, 0.3])
     expect(vals('B')).toEqual([0, 0.21, 0.42])
     expect(vals('A')).toEqual([0, 1, 1])
-    expect(out.graphinstances[1].custom_parameters[1].parameters[0].value).toBe(5)
+  })
+
+  it('只改三条曲线的数值，其余原文一字不动，浮点保持带小数点', () => {
+    const text = decodeUtf16(tintBeamMat(MAT, [0.3, 1, 0.42]))
+    const tail = MAT_TEXT.slice(MAT_TEXT.indexOf(',"A":'))
+    expect(text.endsWith(tail)).toBe(true)
+    expect(text.startsWith(MAT_TEXT.slice(0, MAT_TEXT.indexOf('"R":')))).toBe(true)
+    expect(text).toContain('"value":5.0')
+    expect(text).toContain('"value":500.0')
+    expect(text.match(/"value":-?\d+[,}]/g)).toBeNull()
   })
 })
 
