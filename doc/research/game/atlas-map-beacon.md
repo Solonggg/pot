@@ -17,7 +17,8 @@
 | 227 | 岛屿传言文本 | 见 [expedition-rumours.md](expedition-rumours.md) |
 
 - 同一种地图的所有节点共用一行，标记按地图种类生效，不能只标单个节点；生物群系随节点位置变化，与地图种类无关。
-- 173 行里，未完成 / 已完成图钉都是 `DefaultMap` 的普通地图 92 种（区域 Id 以 `Map` 开头，排除 `_Quest`、藏身处、城塞），写入 `game.db` 的 `atlas_map`。
+- 173 行不都是会出现在异界上的地图。`endgamemaplocations`（偏移 0 → endgamemaps，偏移 20 为可生成的生物群系数组）列出异界随机生成时可用的地图；群系非空、且图钉为普通地图（`DefaultMap`）、异界塔（`DefaultTower`）、传奇地图（`UniqueMap*`，商人营地除外）或隐藏地图（`HiddenSandstorm/Mansion/Vault`）的共 103 张，写入 `game.db` 的 `atlas_map`。三座闸门、天選之所等任务区域不在生成池里，藏身处、商人营地、城塞、玩法枢纽和探险日志岛屿不收（2026-09-27 按实际地图池修正，原先只按图钉筛出 92 张，漏了异界塔、传奇与隐藏地图，并误收了任务区域）。
+- 两张不同地图在繁中客户端同名「堡壘」：Fortress（頭目 被遺忘的囚犯．帕拉薩）与 Bastille（頭目 霜禍．維納），游戏数据如此，界面带英文名区分。
 - 异界塔用 `MapPin=DefaultTower`、`MapPinCompleted=CleansedTower`，完成后换样子即靠这两列。
 
 ## 光柱
@@ -28,18 +29,28 @@
 - 城塞图钉 `IronCitadel`：Available = `CitadelBeaconEndgameMap_pin_available_01.ao`，模型带 `grp_lightbeam3` 光柱面，材质 `lightbeam_Blue.mat`；Active 为黄色、Complete 为绿色。Unavailable 是城塞建筑模型 `EzomyteCitadelMap_pin_01.ao`，不能直接给普通地图用。
 - 异界塔的橙色光柱：塔图钉 `endgamemap_towerpin_available_01.ao` 以 `AttachedAnimatedObject` 挂 `Metadata/Effects/Environment/EndGame_World_Map/Tower/TowerAvailable_BeaconFX.ao`。
 
-方案（只在未完成时显示光柱）：在 `endgamemappins` 末尾追加一行，未完成各状态指向城塞光柱图钉的 `miscanimated` 行，Complete 指向普通完成图钉；把重点地图那一行的 `MapPin` 改为新行，`MapPinCompleted` 保持 `DefaultMap`。不新增文件，只改两张表。光柱颜色受限于现成图钉，只做开关。
+第一版（已放弃）：追加一行图钉，未完成各状态指向城塞光柱图钉。实测只有「未到达」状态显示白色光柱，可到达、选中时没有光柱，且颜色太淡（2026-09-27 进游戏验证）。
+
+现行方案（只在未完成时显示光柱）：
+- 按重点地图原来的图钉复制一份：未完成各状态（未到达、可到达、选中、失败）的 `.ao` 复制为 `pot_marked_*.ao`（新文件，走 sidecar 的 additions），在 `AttachedAnimatedObject` 里挂上异界塔的橙色光柱 `TowerAvailable_BeaconFX.ao`（`attached_object_translation = "0 0 1100"` 把塔顶高度的光柱下移到图钉处）；原 `.ao` 已有挂件块时加进原块。
+- `miscanimated` 末尾追加对应行（Id 前缀 `PotMarked`，HASH32 另取不重复值），`endgamemappins` 末尾追加复制出的图钉行（完成状态不动）。
+- 重点地图在 `endgamemaps`（英文与客户端语言版）的 `MapPin` 改为新行，`MapPinCompleted` 不动，打完后换回普通完成图钉。
+- 异界塔（`DefaultTower`）未完成时本来就挂着这个光柱，不再处理。
 
 备选（已放弃）：在地图装饰 `.ao`（如 `Riverside01.ao`，`extends "Metadata/FmtParent"`）加 `AttachedAnimatedObject { attached_object = "<root> …/TowerAvailable_BeaconFX.ao" }`，写法同燃烧巨石 `SacredFlame01.ao`；但装饰不区分完成状态，打完仍会有光柱。92 种里 5 种（三座闸门、奥尔巴拉渡口、天选之所）没有独立装饰。
 
 ## 提示框文字
 
-- 标题：`worldareas` 本地化 Name。计划改为 ★ + 亮绿色（同【高價】词缀 77,255,106）；需实测标题是否支持 `<rgb(…)>{{…}}`，以及改名是否影响进入地图时的区域名等其他位置。
+- 标题：`worldareas` 本地化 Name，改为 `<rgb(77,255,106)>{★地图名}`（单层花括号），已实测显示为亮绿「★地图名」。
 - 备注：插在 `endgamemaps` 本地化 FlavourText 前面；该表已由岛屿传言改写，共用同一套 datc64 改写。
 - 放换界石的窗口同样显示地图名与风味文字。
 
+## 实测结果（2026-09-27）
+
+- 标题 `<rgb(77,255,106)>{★河畔}` 在异界提示框里显示为亮绿「★河畔」；风味文字前的亮绿备注正常显示。
+- 城塞光柱图钉方案只在未到达时显示淡白光柱，已改为上面的现行方案，待再次实测。
+
 ## 待实测
 
-- 光柱高度、迷雾中是否可见；完成后是否换回普通图钉。
-- 标题与风味文字是否支持变色；不支持时只加 ★，不写颜色代码。
+- 橙色光柱的高度与位置（下移量 1100 是估计值）；可到达、选中、未到达三态都应有光柱，完成后消失。
 - 异界搜索框输入 ★ 能否高亮全部重点地图。

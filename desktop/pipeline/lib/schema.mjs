@@ -205,8 +205,8 @@ CREATE TABLE league (
  * divide_by_one_hundred），value_scale 由它换算为「原始值 ÷ 显示值」（negate 为 -1、divide_by_one_hundred 为 100、
  * milliseconds_to_seconds 为 1000）；界面显示与 preset_min 均用显示值。
  * expedition_rumour：探险日志岛屿传言 ↔ 地图（以区域 Id 为键），grade/alias_cn 为社区评级与国服译名。
- * atlas_map：异界地图页可标记的普通地图（以区域 Id 为键），三语地图名与游戏表内顺序。只收未完成 / 已完成图钉都是默认图钉的
- * 普通地图（光柱靠换未完成图钉实现）；传奇地图、城塞、异界塔、任务与藏身处地图不收。
+ * atlas_map：异界地图页可标记的地图（以区域 Id 为键），三语地图名与游戏表内顺序。收异界生成池（endgamemaplocations）里的
+ * 普通地图、异界塔、传奇地图和隐藏地图；藏身处、商人营地、任务区域、城塞、玩法枢纽和探险日志岛屿不收。
  */
 export const ATLAS_MARKS_DDL = `
 CREATE TABLE atlas_mark_affix (

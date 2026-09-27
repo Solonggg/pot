@@ -16,8 +16,9 @@
  *   Id 0、Stat1–4 30/46/62/78、Domain 94、GenerationType 106、Stat1–4 的 min/max 126 起每 8 字节一对、
  *   SpawnWeight 标签 158（foreignrow 数组）、SpawnWeight 权重 677（i32 数组）。
  * 传言（调研：doc/research/game/expedition-rumours.md）：endgamemaps 偏移 227 传言、偏移 0 → worldareas（Id 0、Name 8）。
- * 异界地图（调研：doc/research/game/atlas-map-beacon.md）：endgamemaps 偏移 60 未完成图钉、132 已完成图钉 → endgamemappins（Id 0）；
- *   两者都是 DefaultMap、区域 Id 以 Map 开头且不是任务 / 藏身处 / 城塞的为普通地图。
+ * 异界地图（调研：doc/research/game/atlas-map-beacon.md）：endgamemaplocations（偏移 0 → endgamemaps、20 生物群系数组）里
+ *   能在异界随机生成（生物群系非空）的地图，按 endgamemaps 偏移 60 的图钉只收普通地图、异界塔、传奇地图和隐藏地图；
+ *   藏身处、商人营地、任务区域、城塞与各玩法枢纽、探险日志岛屿不收。
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
@@ -302,20 +303,32 @@ rumours.sort((a, b) => GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grad
 
 // ---------- 异界地图 ----------
 const EGM_MAP_PIN = 60
-const EGM_MAP_PIN_COMPLETED = 132
+const LOC_MAP = 0
+const LOC_BIOMES = 20
 const pins = dat('data/balance/endgamemappins.datc64')
-const pinId = (row) => (row === null ? null : pins.s(row, 0))
+const locs = dat('data/balance/endgamemaplocations.datc64')
+/** 收录的图钉：普通地图、异界塔、传奇地图（商人营地另按区域 Id 排除）、隐藏地图。 */
+const MAP_PIN = /^(DefaultMap|DefaultTower|UniqueMap[A-Za-z]*|Hidden(Sandstorm|Mansion|Vault))$/
+const spawnable = new Set()
+for (let r = 0; r < locs.n; r++) {
+  const m = locs.fk(r, LOC_MAP)
+  if (m !== null && locs.fkArr(r, LOC_BIOMES).length > 0) spawnable.add(m)
+}
 const atlasMaps = new Map()
 for (let r = 0; r < egmEn.n; r++) {
+  if (!spawnable.has(r)) continue
   const wa = egmEn.fk(r, 0)
   if (wa === null) continue
   const areaId = waEn.s(wa, 0)
-  if (!/^Map[A-Z]/.test(areaId) || /_Quest|Hideout|UberBoss/.test(areaId) || atlasMaps.has(areaId)) continue
-  if (pinId(egmEn.fk(r, EGM_MAP_PIN)) !== 'DefaultMap' || pinId(egmEn.fk(r, EGM_MAP_PIN_COMPLETED)) !== 'DefaultMap') continue
+  if (!/^Map[A-Z]/.test(areaId) || /_Quest|_Claimable|UberBoss|UniqueMerchant|Mothersoul|InitialTower/.test(areaId)) continue
+  const pin = egmEn.fk(r, EGM_MAP_PIN)
+  if (pin === null || !MAP_PIN.test(pins.s(pin, 0)) || atlasMaps.has(areaId)) continue
   const tw = waTw.s(wa, 8)
   atlasMaps.set(areaId, { areaId, en: waEn.s(wa, 8), tw, cn: tw2s(tw) })
 }
-if (!atlasMaps.has('MapRiverside')) fail('异界地图里找不到河畔（MapRiverside）：endgamemaps 列偏移可能已变，需重新核对')
+for (const id of ['MapRiverside', 'MapLostTowers', 'MapUniqueLake', 'MapVaalVault']) {
+  if (!atlasMaps.has(id)) fail(`异界地图里找不到 ${id}：endgamemaps / endgamemaplocations 列偏移可能已变，需重新核对`)
+}
 
 // ---------- 写库 ----------
 if (!existsSync(GAME_DB)) fail(`找不到 ${GAME_DB}；请先运行 pipeline:modifier`)

@@ -1,77 +1,144 @@
 /**
- * 重点地图单测：合成 endgamemappins / miscanimated / endgamemaps / worldareas，验证光柱图钉行追加与地图行改写。
+ * 重点地图单测：合成 endgamemappins / miscanimated / endgamemaps / worldareas，验证光柱图钉复制与地图行改写。
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
-import { appendBeaconPin, EGM_FLAVOUR_COL, EGM_MAP_PIN, MARKED_PIN_ID, markAreaNames, markEndgameMaps } from '@main/atlas/maps'
+import {
+  attachBeacon,
+  BEACON_FX,
+  beaconAoSources,
+  beaconSourcePins,
+  buildBeaconPins,
+  EGM_FLAVOUR_COL,
+  EGM_MAP_PIN,
+  markAreaNames,
+  markEndgameMaps
+} from '@main/atlas/maps'
+import { decodeUtf16, encodeUtf16Bom } from '@main/fx/transforms'
 import { parseDat, readCellString, readForeignRowId } from '@main/l10n/datc64'
 import { buildDat } from '../l10n/fixtures/build-dat'
 
-// miscanimated：行 0 普通图钉，行 1–3 城塞光柱三态
-const MISC = buildDat(4, 16, [
-  {
-    offset: 0,
-    values: ['EndgameMapPinAvailable', 'EndgameMapCitadelPinUnavailable', 'EndgameMapCitadelPinAvailable', 'EndgameMapCitadelPinActive']
-  }
-])
-// endgamemappins：行 0 DefaultMap，各状态都指向 miscanimated 行 0
+// miscanimated（行宽 44：Id 0、AOFile 8、HASH32 40）：普通图钉未到达 / 可到达 / 选中 / 完成，异界塔可到达
+const DIR = 'Metadata/Terrain/WorldMaps/Maps/Doodads/Pins/'
+const MISC = buildDat(
+  5,
+  44,
+  [
+    {
+      offset: 0,
+      values: ['EndgameMapPinUnavailable', 'EndgameMapPinAvailable', 'EndgameMapPinActive', 'EndgameMapPinComplete', 'TowerAvailable']
+    },
+    {
+      offset: 8,
+      values: [
+        ...['inactive', 'available', 'active', 'complete'].map((st) => `${DIR}endgamemap_pin_${st}_01.ao`),
+        `${DIR}endgamemap_towerpin_available_01.ao`
+      ]
+    }
+  ],
+  [{ offset: 40, values: [11, 22, 33, 44, 55] }]
+)
+// endgamemappins：行 0 DefaultMap（失败状态与可到达共用同一行，同游戏数据），行 1 DefaultTower
 const PINS = buildDat(
   2,
   168,
-  [{ offset: 0, values: ['DefaultMap', 'IronCitadel'] }],
-  [8, 24, 40, 56, 72].map((offset) => ({ offset, values: [0, 0] }))
-)
-// worldareas：行 0 河畔，行 1 残破，行 2 林地
-const WA_EN = buildDat(3, 16, [
-  { offset: 0, values: ['MapRiverside', 'MapRupture', 'MapPlantation'] },
-  { offset: 8, values: ['Riverside', 'Rupture', 'Plantation'] }
-])
-const WA_TW = buildDat(3, 16, [
-  { offset: 0, values: ['MapRiverside', 'MapRupture', 'MapPlantation'] },
-  { offset: 8, values: ['河畔', '殘破', '林地'] }
-])
-// endgamemaps：行 0 → 林地，行 1 → 河畔，行 2 → 残破；未完成 / 已完成图钉都是行 0（DefaultMap）
-const EGM = buildDat(
-  3,
-  241,
-  [{ offset: 32, values: ['林地描述', '奔騰的水流威脅著要改動地貌。', ''] }],
+  [{ offset: 0, values: ['DefaultMap', 'DefaultTower'] }],
   [
-    { offset: 0, values: [2, 0, 1] },
-    { offset: 60, values: [0, 0, 0] },
-    { offset: 132, values: [0, 0, 0] }
+    { offset: 8, values: [0, 4] },
+    { offset: 24, values: [1, 4] },
+    { offset: 40, values: [2, 4] },
+    { offset: 56, values: [1, 4] },
+    { offset: 72, values: [3, 4] }
   ]
 )
-const MAPS = { MapRiverside: { beam: true, note: '抓猿神' }, MapRupture: { beam: false, note: '抓猿神' } }
+const AO = (name: string): Buffer =>
+  encodeUtf16Bom(`version 3\r\nextends "Metadata/FmtParent"\r\n\r\nclient\r\n{\r\n\t// ${name}\r\n}\r\n`)
+// worldareas：行 0 河畔，行 1 残破，行 2 林地，行 3 失落之塔
+const WA_EN = buildDat(4, 16, [
+  { offset: 0, values: ['MapRiverside', 'MapRupture', 'MapPlantation', 'MapLostTowers'] },
+  { offset: 8, values: ['Riverside', 'Rupture', 'Plantation', 'Lost Towers'] }
+])
+const WA_TW = buildDat(4, 16, [
+  { offset: 0, values: ['MapRiverside', 'MapRupture', 'MapPlantation', 'MapLostTowers'] },
+  { offset: 8, values: ['河畔', '殘破', '林地', '失落之塔'] }
+])
+// endgamemaps：行 0 → 林地，行 1 → 河畔，行 2 → 残破，行 3 → 失落之塔（异界塔图钉）
+const EGM = buildDat(
+  4,
+  241,
+  [{ offset: 32, values: ['林地描述', '奔騰的水流威脅著要改動地貌。', '', '塔'] }],
+  [
+    { offset: 0, values: [2, 0, 1, 3] },
+    { offset: 60, values: [0, 0, 0, 1] },
+    { offset: 132, values: [0, 0, 0, 1] }
+  ]
+)
+const MAPS = {
+  MapRiverside: { beam: true, note: '抓猿神' },
+  MapRupture: { beam: false, note: '抓猿神' },
+  MapLostTowers: { beam: true, note: '' }
+}
 
-describe('appendBeaconPin', () => {
-  it('复制 DefaultMap 追加一行，三态换成城塞光柱，其余沿用', () => {
-    const { buffer, row } = appendBeaconPin(PINS, MISC)
-    const t = parseDat(buffer)
-    expect(row).toBe(2)
-    expect(t.rowCount).toBe(3)
-    expect(readCellString(t, 2, { name: 'Id', offset: 0 })).toBe(MARKED_PIN_ID)
-    expect([8, 24, 40, 56, 72].map((c) => readForeignRowId(t, 2, c))).toEqual([1, 2, 3, 0, 0])
+describe('光柱图钉', () => {
+  it('只处理要加光柱的地图的原图钉，异界塔自带光柱不处理', () => {
+    expect(beaconSourcePins(EGM, WA_EN, PINS, MAPS)).toEqual([0])
+    expect(beaconAoSources(PINS, MISC, [0])).toEqual(
+      ['inactive', 'available', 'active'].map((st) => `${DIR}endgamemap_pin_${st}_01.ao`.toLowerCase())
+    )
+  })
+
+  it('复制原图钉，未完成各状态换成挂了光柱的新 .ao，完成状态不动', () => {
+    const out = buildBeaconPins(PINS, MISC, [0], (p) => AO(p))
+    const pins = parseDat(out.pins)
+    const misc = parseDat(out.misc)
+    expect([...out.rows]).toEqual([[0, 2]])
+    expect(readCellString(pins, 2, { name: 'Id', offset: 0 })).toBe('PotMarkedDefaultMap')
+    // 未到达 / 可到达 / 选中 / 失败 → 新行 5 / 6 / 7 / 6，完成仍是 3
+    expect([8, 24, 40, 56, 72].map((c) => readForeignRowId(pins, 2, c))).toEqual([5, 6, 7, 6, 3])
+    expect(misc.rowCount).toBe(8)
+    expect(readCellString(misc, 6, { name: 'Id', offset: 0 })).toBe('PotMarkedEndgameMapPinAvailable')
+    expect(readCellString(misc, 6, { name: 'AOFile', offset: 8 })).toBe(`${DIR}pot_marked_endgamemap_pin_available_01.ao`)
+    const hashes = [0, 1, 2, 3, 4, 5, 6, 7].map((r) => misc.buffer.readUInt32LE(misc.fixedStart + r * misc.rowLen + 40))
+    expect(new Set(hashes).size).toBe(8)
+    expect(out.additions.map((x) => x.path)).toEqual(
+      ['inactive', 'available', 'active'].map((st) => `${DIR}pot_marked_endgamemap_pin_${st}_01.ao`.toLowerCase())
+    )
     // 原有行不受影响
-    expect(readCellString(t, 1, { name: 'Id', offset: 0 })).toBe('IronCitadel')
+    expect(readCellString(pins, 1, { name: 'Id', offset: 0 })).toBe('DefaultTower')
+  })
+
+  it('attachBeacon：没有挂件块时在 extends 后新建，已有时加进原块', () => {
+    const fresh = decodeUtf16(attachBeacon(AO('x')))
+    expect(fresh).toContain(
+      `extends "Metadata/FmtParent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> ${BEACON_FX}"`
+    )
+    const withBlock = encodeUtf16Bom(
+      'version 3\r\nextends "Metadata/Parent"\r\n\r\nAttachedAnimatedObject\r\n{\r\n\tattached_object = "<root> a.ao"\r\n}\r\n'
+    )
+    const merged = decodeUtf16(attachBeacon(withBlock))
+    expect(merged.match(/AttachedAnimatedObject/g)).toHaveLength(1)
+    expect(merged).toContain(`{\r\n\tattached_object = "<root> ${BEACON_FX}"`)
+    expect(merged).toContain('attached_object = "<root> a.ao"')
   })
 })
 
 describe('markEndgameMaps', () => {
-  it('开光柱的地图换未完成图钉，已完成图钉不动；备注插在风味文字前', () => {
-    const out = markEndgameMaps(EGM, WA_EN, MAPS, 2, true)!
-    const t = parseDat(out)
-    expect([0, 1, 2].map((r) => readForeignRowId(t, r, EGM_MAP_PIN))).toEqual([0, 2, 0])
-    expect([0, 1, 2].map((r) => readForeignRowId(t, r, 132))).toEqual([0, 0, 0])
+  const ROWS = new Map([[0, 2]])
+
+  it('开光柱的地图换成光柱图钉，已完成图钉不动；备注插在风味文字前', () => {
+    const t = parseDat(markEndgameMaps(EGM, WA_EN, MAPS, ROWS, true)!)
+    expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, EGM_MAP_PIN))).toEqual([0, 2, 0, 1])
+    expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, 132))).toEqual([0, 0, 0, 1])
     expect(readCellString(t, 1, EGM_FLAVOUR_COL)).toBe('<rgb(77,255,106)>{抓猿神}\n奔騰的水流威脅著要改動地貌。')
     expect(readCellString(t, 2, EGM_FLAVOUR_COL)).toBe('<rgb(77,255,106)>{抓猿神}')
     expect(readCellString(t, 0, EGM_FLAVOUR_COL)).toBe('林地描述')
   })
 
   it('英文基准表只换图钉不加备注；没有要改的返回 null', () => {
-    const t = parseDat(markEndgameMaps(EGM, WA_EN, MAPS, 2, false)!)
+    const t = parseDat(markEndgameMaps(EGM, WA_EN, MAPS, ROWS, false)!)
     expect(readForeignRowId(t, 1, EGM_MAP_PIN)).toBe(2)
     expect(readCellString(t, 1, EGM_FLAVOUR_COL)).toBe('奔騰的水流威脅著要改動地貌。')
-    expect(markEndgameMaps(EGM, WA_EN, { MapPlantation: { beam: false, note: ' ' } }, null, true)).toBeNull()
+    expect(markEndgameMaps(EGM, WA_EN, { MapPlantation: { beam: false, note: ' ' } }, new Map(), true)).toBeNull()
   })
 })
 
@@ -79,6 +146,11 @@ describe('markAreaNames', () => {
   it('重点地图名 ★ + 亮绿，其余不变', () => {
     const t = parseDat(markAreaNames(WA_TW, WA_EN, MAPS)!)
     const name = (r: number): string => readCellString(t, r, { name: 'Name', offset: 8 })
-    expect([name(0), name(1), name(2)]).toEqual(['<rgb(77,255,106)>{★河畔}', '<rgb(77,255,106)>{★殘破}', '林地'])
+    expect([0, 1, 2, 3].map(name)).toEqual([
+      '<rgb(77,255,106)>{★河畔}',
+      '<rgb(77,255,106)>{★殘破}',
+      '林地',
+      '<rgb(77,255,106)>{★失落之塔}'
+    ])
   })
 })

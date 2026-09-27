@@ -9,7 +9,7 @@ import { mapMarksEnabled, resolveMarks, rumourEnabled } from '@shared/atlas-mark
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import { decodeCsd, encodeCsd } from '../l10n/csd'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
-import { appendBeaconPin, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
+import { beaconAoSources, beaconSourcePins, buildBeaconPins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
 import { injectRumours, rumourTablePaths } from './rumours'
 
 /** 描述文件路径（index 内小写）。 */
@@ -39,11 +39,12 @@ export async function buildAtlasPlan(
   io: AtlasPlanIO
 ): Promise<AtlasPlanResult> {
   const replacements: Replacement[] = []
+  const additions: Replacement[] = []
   const warnings: string[] = []
   const marks = resolveMarks(data.affixes, config)
   const doRumours = rumourEnabled(config) && data.rumours.length > 0
   const doMaps = mapMarksEnabled(config)
-  if (marks.length === 0 && !doRumours && !doMaps) return { plan: { replacements }, warnings }
+  if (marks.length === 0 && !doRumours && !doMaps) return { plan: { replacements, additions }, warnings }
 
   const rt = rumourTablePaths(clientLang)
   const mt = mapTablePaths(clientLang)
@@ -110,16 +111,27 @@ export async function buildAtlasPlan(
         return io.readFile(extracted[p])
       }
       const waEn = read(mt.waEn)
-      let pinRow: number | null = null
-      if (Object.values(config.maps).some((m) => m.beam)) {
-        const pin = appendBeaconPin(read(mt.pins), read(mt.misc))
-        pinRow = pin.row
-        replacements.push({ path: mt.pins, srcFile: io.writeTemp('endgamemappins.datc64', pin.buffer) })
+      let pinRows = new Map<number, number>()
+      const sources = beaconSourcePins(read(mt.egmEn), waEn, read(mt.pins), config.maps)
+      if (sources.length) {
+        // 光柱图钉的模板 .ao 要看重点地图原来用哪种图钉，第二次提取
+        const aos = await io.extract(beaconAoSources(read(mt.pins), read(mt.misc), sources))
+        const readAo = (p: string): Buffer => {
+          if (!aos[p]) throw new Error(`游戏文件缺失 ${p}`)
+          return io.readFile(aos[p])
+        }
+        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo)
+        pinRows = pin.rows
+        replacements.push({ path: mt.pins, srcFile: io.writeTemp('endgamemappins.datc64', pin.pins) })
+        replacements.push({ path: mt.misc, srcFile: io.writeTemp('miscanimated.datc64', pin.misc) })
+        for (const x of pin.additions) {
+          additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'pin.ao', x.data) })
+        }
       }
-      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRow, true) ?? egmLoc
+      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows, true) ?? egmLoc
       // 非英文客户端：英文基准表也换图钉，不加备注
-      if (mt.egmEn !== mt.egmLoc && pinRow !== null) {
-        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRow, false)
+      if (mt.egmEn !== mt.egmLoc && pinRows.size) {
+        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRows, false)
         if (en) replacements.push({ path: mt.egmEn, srcFile: io.writeTemp('endgamemaps_en.datc64', en) })
       }
       const names = markAreaNames(read(mt.waLoc), waEn, config.maps)
@@ -129,5 +141,5 @@ export async function buildAtlasPlan(
     }
   }
   if (egmLoc) replacements.push({ path: rt.egmLoc, srcFile: io.writeTemp('endgamemaps.datc64', egmLoc) })
-  return { plan: { replacements }, warnings }
+  return { plan: { replacements, additions }, warnings }
 }

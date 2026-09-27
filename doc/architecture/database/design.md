@@ -91,7 +91,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 
 - `atlas_mark_affix`：可标记词缀池，主键 (target, stat_id)，target 为 waystone 或 tablet；按标记用 stat 聚合同一词缀的各阶，带取值范围（stat 原始值）、value_handlers（描述规则里作用在该 stat 上的数值处理器原文，如 negate、divide_by_one_hundred）、value_scale（由处理器换算的「原始值 ÷ 游戏内显示值」：negate 为 -1、除以 100 为 100、毫秒转秒为 1000；遇到未支持的处理器管线报错）、三语模板（取自游戏描述文件）、碑牌类别和 Pot 预设（preset、preset_min，preset_min 为显示值）。
 - `expedition_rumour`：探险日志岛屿传言 ↔ 地图，主键为区域 Id，带三语传言与地图名、国服译名和社区评级。
-- `atlas_map`：异界地图页可标记的普通地图，主键为区域 Id（如 `MapRiverside`），带三语地图名和游戏表内顺序。只收未完成 / 已完成图钉都是默认图钉的普通地图（光柱靠换未完成图钉实现），调研见 `doc/research/game/atlas-map-beacon.md`。不同地图可能同名（如 Fortress、Bastille 繁中都是「堡壘」），界面需按区域 Id 区分。
+- `atlas_map`：异界地图页可标记的地图，主键为区域 Id（如 `MapRiverside`），带三语地图名和游戏表内顺序。收异界生成池（`endgamemaplocations`）里的普通地图、异界塔、传奇地图和隐藏地图，共 103 张；调研见 `doc/research/game/atlas-map-beacon.md`。不同地图可能同名（如 Fortress、Bastille 繁中都是「堡壘」），界面需按区域 Id 区分。
 - 三表由 `desktop/pipeline/build-atlas-marks/` 从解包的游戏文件生成（2026-09-27 取代旧 `atlas_payload`）。
 
 ### 单行域
