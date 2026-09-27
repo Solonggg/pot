@@ -1,6 +1,6 @@
 /**
  * 异界标记补丁计划：词缀高亮（改 tablet / map 描述文件）+ 岛屿传言注释（改 endgamemaps）
- * + 重点地图（光柱图钉、地图名、风味文字备注）→ PatchPlan。
+ * + 重点地图（光柱图钉、地图名与备注）→ PatchPlan。
  * 与物价注入、去迷雾等其他域的改动不重叠，由 gamefiles/apply 合并后一次写回。
  * author: wangjie
  */
@@ -128,10 +128,10 @@ export async function buildAtlasPlan(
           additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'pin.ao', x.data) })
         }
       }
-      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows, true) ?? egmLoc
-      // 非英文客户端：英文基准表也换图钉，不加备注
+      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows) ?? egmLoc
+      // 非英文客户端：英文基准表也换图钉
       if (mt.egmEn !== mt.egmLoc && pinRows.size) {
-        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRows, false)
+        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRows)
         if (en) replacements.push({ path: mt.egmEn, srcFile: io.writeTemp('endgamemaps_en.datc64', en) })
       }
       const names = markAreaNames(read(mt.waLoc), waEn, config.maps)

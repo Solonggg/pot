@@ -56,7 +56,7 @@ export function AffixPreview({
   )
 }
 
-/** 游戏内效果：异界地图提示框示意（第一张重点地图；没有重点地图时按原样显示第一张）。 */
+/** 游戏内效果：异界地图提示框示意（第一张重点地图，标题为「★地图名 备注」；没有重点地图时按原样显示第一张）。 */
 export function MapPreview({
   maps,
   config,
@@ -75,8 +75,9 @@ export function MapPreview({
     <section className="regex-panel">
       <h4>{t('atlasMarks.preview.title')}</h4>
       <div className="game-map">
-        <div className={`gm-head${mark ? ' hi' : ''}`}>{mark ? `★${name}` : name}</div>
-        {mark?.note.trim() && <div className="gm-note">{mark.note.trim()}</div>}
+        <div className={`gm-head${mark ? ' hi' : ''}`}>
+          {mark ? `★${[name, mark.note.trim()].filter(Boolean).join(' ')}` : name}
+        </div>
       </div>
     </section>
   )

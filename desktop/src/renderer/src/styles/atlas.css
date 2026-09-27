@@ -1,4 +1,4 @@
-/* 异界策略 · 异界标记（词缀高亮 + 岛屿传言）。原型见 doc/requirements/20260926-atlas-game-marks.md 文首画布。
+/* 异界 · 异界标记（词缀高亮 + 岛屿传言）。原型见 doc/requirements/20260926-atlas-game-marks.md 文首画布。
    间距：页签与面板、左右两栏、上下面板之间统一 6px；页面四周留白 12px（右侧扣掉 .view 预留的 9px 滚动条宽度）。 */
 .atlas-page { padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); min-height: 100%; }
 
@@ -62,11 +62,10 @@
 .game-dialog .gd-list { background: #e8dcbf; padding: 4px 10px 8px; display: grid; gap: 2px; }
 .game-dialog .gd-opt { text-align: center; padding: 5px 4px; color: #2a2014; font-size: 13px; border-bottom: 1px solid rgba(90, 68, 36, 0.25); }
 .game-dialog .gd-opt.head { background: #9fb3b0; color: #1e2a28; border-radius: 2px; }
-/* 异界地图提示框：重点地图标题与备注用【高價】词缀的亮绿 */
+/* 异界地图提示框：重点地图标题「★地图名 备注」用【高價】词缀的亮绿 */
 .game-map { border: 1px solid #3a2f1c; background: var(--tooltip-bg); font-family: var(--font-display); text-align: center; }
 .game-map .gm-head { padding: 7px 10px; color: #d9c9a3; font-size: 15px; background: linear-gradient(180deg, #2b2116, #1a140d); }
-.game-map .gm-head.hi, .game-map .gm-note { color: rgb(77, 255, 106); }
-.game-map .gm-note { padding: 10px 14px 12px; border-top: 1px solid #5a4424; font-size: 13px; }
+.game-map .gm-head.hi { color: rgb(77, 255, 106); }
 /* 高评级：只给追加的「评级地图名 备注」变色，同【高價】词缀的亮绿 */
 .game-dialog .gd-note.hi { color: var(--mark-high, rgb(77, 255, 106)); }
 

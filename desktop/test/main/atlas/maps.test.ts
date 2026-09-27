@@ -9,7 +9,6 @@ import {
   beaconAoSources,
   beaconSourcePins,
   buildBeaconPins,
-  EGM_FLAVOUR_COL,
   EGM_MAP_PIN,
   markAreaNames,
   markEndgameMaps
@@ -125,30 +124,22 @@ describe('光柱图钉', () => {
 describe('markEndgameMaps', () => {
   const ROWS = new Map([[0, 2]])
 
-  it('开光柱的地图换成光柱图钉，已完成图钉不动；备注插在风味文字前', () => {
-    const t = parseDat(markEndgameMaps(EGM, WA_EN, MAPS, ROWS, true)!)
+  it('开光柱的地图换成光柱图钉，已完成图钉与风味文字不动；没有要改的返回 null', () => {
+    const t = parseDat(markEndgameMaps(EGM, WA_EN, MAPS, ROWS)!)
     expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, EGM_MAP_PIN))).toEqual([0, 2, 0, 1])
     expect([0, 1, 2, 3].map((r) => readForeignRowId(t, r, 132))).toEqual([0, 0, 0, 1])
-    expect(readCellString(t, 1, EGM_FLAVOUR_COL)).toBe('<rgb(77,255,106)>{抓猿神}\n奔騰的水流威脅著要改動地貌。')
-    expect(readCellString(t, 2, EGM_FLAVOUR_COL)).toBe('<rgb(77,255,106)>{抓猿神}')
-    expect(readCellString(t, 0, EGM_FLAVOUR_COL)).toBe('林地描述')
-  })
-
-  it('英文基准表只换图钉不加备注；没有要改的返回 null', () => {
-    const t = parseDat(markEndgameMaps(EGM, WA_EN, MAPS, ROWS, false)!)
-    expect(readForeignRowId(t, 1, EGM_MAP_PIN)).toBe(2)
-    expect(readCellString(t, 1, EGM_FLAVOUR_COL)).toBe('奔騰的水流威脅著要改動地貌。')
-    expect(markEndgameMaps(EGM, WA_EN, { MapPlantation: { beam: false, note: ' ' } }, new Map(), true)).toBeNull()
+    expect(readCellString(t, 1, { name: 'FlavourText', offset: 32 })).toBe('奔騰的水流威脅著要改動地貌。')
+    expect(markEndgameMaps(EGM, WA_EN, { MapRupture: { beam: false, note: '抓猿神' } }, ROWS)).toBeNull()
   })
 })
 
 describe('markAreaNames', () => {
-  it('重点地图名 ★ + 亮绿，其余不变', () => {
+  it('重点地图名改为亮绿「★地图名 备注」，没有备注只加 ★，其余不变', () => {
     const t = parseDat(markAreaNames(WA_TW, WA_EN, MAPS)!)
     const name = (r: number): string => readCellString(t, r, { name: 'Name', offset: 8 })
     expect([0, 1, 2, 3].map(name)).toEqual([
-      '<rgb(77,255,106)>{★河畔}',
-      '<rgb(77,255,106)>{★殘破}',
+      '<rgb(77,255,106)>{★河畔 抓猿神}',
+      '<rgb(77,255,106)>{★殘破 抓猿神}',
       '林地',
       '<rgb(77,255,106)>{★失落之塔}'
     ])

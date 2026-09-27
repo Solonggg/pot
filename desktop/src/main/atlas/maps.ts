@@ -1,5 +1,5 @@
 /**
- * 异界地图重点标记：未完成时加光柱，提示框标题变亮绿并加 ★，风味文字前插入备注。
+ * 异界地图重点标记：未完成时加光柱，地图名改为亮绿的「★地图名 备注」（提示框标题与放换界石窗口都显示）。
  * 调研：doc/research/game/atlas-map-beacon.md
  *
  * 光柱：按重点地图原来的图钉（普通地图、传奇地图、隐藏地图各有各的图钉）复制一份：未完成各状态的 .ao 挂上
@@ -7,7 +7,7 @@
  * endgamemappins 末尾追加复制出的图钉行（完成状态不动）；重点地图在 endgamemaps 的「未完成图钉」（偏移 60）
  * 指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。异界塔本身未完成时就有光柱，不再处理。
  * （城塞光柱图钉只在未到达时生效，可到达 / 选中时不显示，2026-09-27 实测后改为此法。）
- * 文字：客户端语言版 worldareas 的地图名（偏移 8）、endgamemaps 的风味文字（偏移 32）。
+ * 文字：客户端语言版 worldareas 的地图名（偏移 8）。
  * 以区域 Id 为键（worldareas 偏移 0），不写死行号。
  * author: wangjie
  */
@@ -30,7 +30,6 @@ import { MARK_RGB } from './marks-csd'
 import { EGM_AREA_OFFSET, WA_ID_COL, WA_NAME_COL } from './rumours'
 
 export const EGM_MAP_PIN = 60
-export const EGM_FLAVOUR_COL: StringColumn = { name: 'FlavourText', offset: 32, localized: true }
 const PIN_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_AO_COL: StringColumn = { name: 'AOFile', offset: 8 }
@@ -208,44 +207,32 @@ export function buildBeaconPins(
   return { pins: p.buffer, misc: m.buffer, additions, rows }
 }
 
-/** 风味文字前插入备注（亮绿，单独一行）。 */
-export const noteFlavour = (note: string, flavour: string): string =>
-  flavour ? `<rgb(${MARK_RGB})>{${note}}\n${flavour}` : `<rgb(${MARK_RGB})>{${note}}`
-
-/** 地图名：★ + 亮绿。 */
-export const markName = (name: string): string => `<rgb(${MARK_RGB})>{★${name}}`
+/** 地图名：★ + 地图名 + 备注，整段亮绿，如「★河畔 抓猿神」。 */
+export const markName = (name: string, note = ''): string =>
+  `<rgb(${MARK_RGB})>{★${[name, note.trim()].filter(Boolean).join(' ')}}`
 
 /**
- * 改写 endgamemaps：开光柱的地图把未完成图钉换成复制出的光柱图钉；有备注的地图（仅语言表）插入备注。
+ * 改写 endgamemaps：开光柱的地图把未完成图钉换成复制出的光柱图钉。
  * @param pinRows 原图钉行号 → 光柱图钉行号（buildBeaconPins 的 rows）。
- * @param withNote 是否插入备注（英文基准表在非英文客户端只改图钉）。
  */
 export function markEndgameMaps(
   egmBuf: Buffer,
   waEn: Buffer,
   maps: Record<string, MapMark>,
-  pinRows: Map<number, number>,
-  withNote: boolean
+  pinRows: Map<number, number>
 ): Buffer | null {
   const egm = parseDat(egmBuf)
   if (egm.rowLen < EGM_MAP_PIN + 16) throw new Error('endgamemaps 行宽不足，列偏移可能已变')
-  const pinEdits: { row: number; colOffset: number; id: number }[] = []
-  const textEdits: CellEdit[] = []
+  const edits: { row: number; colOffset: number; id: number }[] = []
   for (const [row, m] of markedEgmRows(egm, parseDat(waEn), maps)) {
     const pin = readForeignRowId(egm, row, EGM_MAP_PIN)
     const marked = pin === null ? undefined : pinRows.get(pin)
-    if (m.beam && marked !== undefined) pinEdits.push({ row, colOffset: EGM_MAP_PIN, id: marked })
-    const note = m.note.trim()
-    if (withNote && note) {
-      textEdits.push({ row, col: EGM_FLAVOUR_COL, newValue: noteFlavour(note, readCellString(egm, row, EGM_FLAVOUR_COL)) })
-    }
+    if (m.beam && marked !== undefined) edits.push({ row, colOffset: EGM_MAP_PIN, id: marked })
   }
-  if (!pinEdits.length && !textEdits.length) return null
-  const withPins = pinEdits.length ? rewriteForeignIds(egm, pinEdits) : egmBuf
-  return textEdits.length ? rewriteCells(parseDat(withPins), textEdits) : withPins
+  return edits.length ? rewriteForeignIds(egm, edits) : null
 }
 
-/** 改写客户端语言版 worldareas：重点地图名 ★ + 亮绿。 */
+/** 改写客户端语言版 worldareas：重点地图名改为「★地图名 备注」，亮绿。 */
 export function markAreaNames(waLoc: Buffer, waEn: Buffer, maps: Record<string, MapMark>): Buffer | null {
   const waL = parseDat(waLoc)
   const waE = parseDat(waEn)
@@ -255,7 +242,7 @@ export function markAreaNames(waLoc: Buffer, waEn: Buffer, maps: Record<string, 
   for (const id of Object.keys(maps)) {
     const r = rows.get(id)
     if (r === undefined) continue
-    edits.push({ row: r, col: WA_NAME_COL, newValue: markName(readCellString(waL, r, WA_NAME_COL)) })
+    edits.push({ row: r, col: WA_NAME_COL, newValue: markName(readCellString(waL, r, WA_NAME_COL), maps[id].note) })
   }
   return edits.length ? rewriteCells(waL, edits) : null
 }

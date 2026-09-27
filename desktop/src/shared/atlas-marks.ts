@@ -136,7 +136,7 @@ export interface AtlasMarksConfig {
 export interface MapMark {
   /** 未完成时显示光柱。 */
   beam: boolean
-  /** 提示框里风味文字前的备注；空串 = 不加。 */
+  /** 接在地图名后的备注（「★地图名 备注」）；空串 = 不加。 */
   note: string
 }
 
