@@ -4,7 +4,7 @@
 >
 > v7 变更（2026-09-27）：新增 `atlas_map`（异界地图页可标记的普通地图）。
 >
-> v6 变更（2026-09-27）：异界策略重做为词缀高亮，`atlas_payload` 删除，新增 `atlas_mark_affix`、`expedition_rumour`。
+> v6 变更（2026-09-27）：异界重做为词缀高亮，`atlas_payload` 删除，新增 `atlas_mark_affix`、`expedition_rumour`。
 >
 > v5 变更（2026-07-15）：做装通货机制参数代码化（`currency_craft` 删除，参数为 `desktop/src/shared/craft-solver/{catalog,omens}.ts` 常量）；
 > 通货游戏内表述由 `item_currency_detail.tt` JSON 的 mod 行派生（`currency_effect` 删除）；
@@ -21,7 +21,7 @@
 - **领域粒度不强并**：交易查找、做装词缀和基底权重保留自己的主键与行结构。
 - **跨管线可收敛**：`item.id` 由 `desktop/pipeline/lib/item-id.mjs` 根据 `kind + name_en` 确定性派生，各 writer 可以独立 UPSERT 同一物品。
 - **详情保留来源维度**：poe2db 的 `slug`、`cls`、`grp`、图标和 tooltip 快照保留在详情子表，避免视图分组信息丢失。
-- **游戏内容入库**：三语名称、tooltip、词缀、通货效果和异界策略进入 SQLite，不以散装 JSON 替代关系模型。
+- **游戏内容入库**：三语名称、tooltip、词缀、通货效果和异界进入 SQLite，不以散装 JSON 替代关系模型。
 
 ## 关系总览
 

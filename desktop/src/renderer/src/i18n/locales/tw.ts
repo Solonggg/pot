@@ -22,7 +22,7 @@ const tw: Record<string, string> = {
   'view.skills.title': '技能',
   'view.items.title': '物品',
   'view.craftsim.title': '模擬做裝',
-  'view.atlas.title': '異界策略',
+  'view.atlas.title': '異界',
   'view.regex.title': '正則工具',
   'view.patches.title': '官方公告',
   'view.l10n.title': '補丁工具',
@@ -399,7 +399,7 @@ const tw: Record<string, string> = {
   'craftsim.noTargets': '未選目標',
   'craftsim.targetsTitle': '已選目標',
 
-  // —— 异界策略 · 异界标记 AtlasMarksView ——
+  // —— 异界 · 异界标记 AtlasMarksView ——
   'atlasMarks.tab.maps': '地圖',
   'atlasMarks.tab.waystone': '換界石',
   'atlasMarks.tab.irradiated': '輻照',
@@ -473,7 +473,7 @@ const tw: Record<string, string> = {
   'atlasMarks.apply.withLabel': '追加【高價】標籤',
   'atlasMarks.summary.title': '異界標記',
   'atlasMarks.summary.text': '換界石 {w} 條 · 碑牌 {t} 條 · 島嶼傳言 {r} 條',
-  'atlasMarks.summary.edit': '在異界策略中修改',
+  'atlasMarks.summary.edit': '在異界中修改',
 
   // —— 遊戲檔案補丁公共 ——
   'gamefiles.status.loading': '正在讀取補丁狀態…',

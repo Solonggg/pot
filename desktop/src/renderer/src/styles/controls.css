@@ -166,7 +166,7 @@ input[type='checkbox'] {
   background: var(--gold);
   box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 60%, transparent);
 }
-/* 页面第一层页签（PageTabs，同异界策略）：带 22px 游戏图标；与下方内容隔一个区块间距 */
+/* 页面第一层页签（PageTabs，同异界）：带 22px 游戏图标；与下方内容隔一个区块间距 */
 .page-tabs { margin-bottom: var(--block-gap); border-bottom: 0; }
 /* 底光：不画整行底线，未选中无标记；选中项自下而上一层淡金光晕 + 底部 2px 金线，hover 更淡的光晕 */
 .page-tabs > button {

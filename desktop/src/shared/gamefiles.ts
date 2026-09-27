@@ -120,7 +120,7 @@ export interface FxDimsSyncResult {
  * - 'l10n'：补丁工具页（物价注入 + qol 补丁）；
  * - 'fx'：特效大类开关（只带 fx.categories，不动定向技能）；
  * - 'fxSkills'：定向屏蔽技能目录（只带 skillDirs，不动大类）；
- * - 'atlas'：异界策略页的异界标记（词缀高亮 + 岛屿传言注释）。
+ * - 'atlas'：异界页的异界标记（词缀高亮 + 岛屿传言注释）。
  */
 export type ApplyDomain = 'l10n' | 'fx' | 'fxSkills' | 'atlas'
 

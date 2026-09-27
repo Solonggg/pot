@@ -1,6 +1,6 @@
 /* 正则工具（游戏内搜索高亮生成器） */
 .regex-scene-wrap { min-height: 100%; display: flex; flex-direction: column; }
-/* 场景页签（PageTabs，同异界策略） */
+/* 场景页签（PageTabs，同异界） */
 .regex-scenebar { padding: var(--page-pad) var(--page-pad-r) 0 var(--page-pad); }
 .regex-scenebar + .regex-layout { padding-top: 0; }
 

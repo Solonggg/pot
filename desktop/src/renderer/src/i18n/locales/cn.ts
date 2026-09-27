@@ -32,7 +32,7 @@ const cn: Record<string, string> = {
   'view.skills.title': '技能',
   'view.items.title': '物品',
   'view.craftsim.title': '模拟做装',
-  'view.atlas.title': '异界策略',
+  'view.atlas.title': '异界',
   'view.regex.title': '正则工具',
   'view.patches.title': '官方公告',
   'view.l10n.title': '补丁工具',
@@ -439,7 +439,7 @@ const cn: Record<string, string> = {
   'craftsim.targetsTitle': '已选目标',
 
 
-  // —— 异界策略 · 异界标记 AtlasMarksView ——
+  // —— 异界 · 异界标记 AtlasMarksView ——
   'atlasMarks.tab.maps': '地图',
   'atlasMarks.tab.waystone': '换界石',
   'atlasMarks.tab.irradiated': '辐照',
@@ -513,7 +513,7 @@ const cn: Record<string, string> = {
   'atlasMarks.apply.withLabel': '追加【高價】标签',
   'atlasMarks.summary.title': '异界标记',
   'atlasMarks.summary.text': '换界石 {w} 条 · 碑牌 {t} 条 · 岛屿传言 {r} 条',
-  'atlasMarks.summary.edit': '在异界策略中修改',
+  'atlasMarks.summary.edit': '在异界中修改',
 
 
 

@@ -3,7 +3,7 @@
  * - numberGte(n)：匹配 ≥ n 的整数（1-3 位数，参照社区工具 poe2.re GenerateNumberRegex 思路）
  * - numberRange(min,max)：匹配闭区间 [min,max] 的整数（0-999，竞品仅 0-99，此处扩到三位数）
  * - round10 选项：阈值向下取整到十位，省字符（游戏内数值锚常用）
- * 纯函数、零依赖，供正则工具 vendor 场景与异界策略共用
+ * 纯函数、零依赖，供正则工具 vendor 场景与异界共用
  * author: wangjie
  */
 

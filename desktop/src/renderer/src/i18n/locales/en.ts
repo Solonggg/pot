@@ -30,7 +30,7 @@ const en: Record<string, string> = {
   'view.skills.title': 'Skills',
   'view.items.title': 'Items',
   'view.craftsim.title': 'Craft Simulator',
-  'view.atlas.title': 'Atlas Strategy',
+  'view.atlas.title': 'Atlas',
   'view.regex.title': 'Regex Tool',
   'view.patches.title': 'Announcements',
   'view.l10n.title': 'Patch Tools',
@@ -437,7 +437,7 @@ const en: Record<string, string> = {
   'craftsim.targetsTitle': 'Selected targets',
 
 
-  // —— 异界策略 · 异界标记 AtlasMarksView ——
+  // —— 异界 · 异界标记 AtlasMarksView ——
   'atlasMarks.tab.maps': 'Maps',
   'atlasMarks.tab.waystone': 'Waystones',
   'atlasMarks.tab.irradiated': 'Irradiated',
@@ -511,7 +511,7 @@ const en: Record<string, string> = {
   'atlasMarks.apply.withLabel': 'Append [Value] tag',
   'atlasMarks.summary.title': 'Atlas marks',
   'atlasMarks.summary.text': 'Waystones {w} · Tablets {t} · Island rumours {r}',
-  'atlasMarks.summary.edit': 'Edit in Atlas Strategy',
+  'atlasMarks.summary.edit': 'Edit in Atlas',
 
 
   // —— Game-file patches shared (l10n + fx) ——
