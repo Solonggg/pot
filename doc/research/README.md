@@ -19,6 +19,7 @@
 | 换界石与碑牌词缀在 csd 中的规则与数值匹配 | [词缀描述规则](game/affix-marks-csd.md) |
 | 8 种碑牌的词缀池与高价值预设 | [碑牌预设调研](game/tablet-presets.md) |
 | 异界地图重点标记：光柱与提示框备注 | [异界地图光柱](game/atlas-map-beacon.md) |
+| 物品过滤器：机制、加载、切换命令与语音包 | [物品过滤器](game/item-filter.md) |
 | 通货交换页签内嵌物品图标 | [页签图标](game/currency-exchange-tab-icons.md) |
 | 手柄模式下交易市集改用键鼠布局（不可行） | [市集输入模式](game/trade-market-input-mode.md) |
 
