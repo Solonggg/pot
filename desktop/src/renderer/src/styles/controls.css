@@ -172,25 +172,21 @@ input[type='checkbox'] {
 }
 /* 页面第一层页签（PageTabs，同异界策略）：带 22px 游戏图标，可加竖分隔线；与下方内容隔一个区块间距 */
 .page-tabs { margin-bottom: var(--block-gap); border-bottom: 0; }
-/* 不画整行底线：未选中页签下只有一段短横线，选中时换成粗横线 */
-.page-tabs > span > button::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 12px;
-  height: 2px;
-  border-radius: 1px;
-  transform: translateX(-50%);
-  background: var(--border);
+/* 底光：不画整行底线，未选中无标记；选中项自下而上一层淡金光晕 + 底部 2px 金线，hover 更淡的光晕 */
+.page-tabs > span > button {
+  border-radius: 4px 4px 0 0;
+  transition: background 0.12s, color 0.12s;
 }
+.page-tabs > span > button::after,
 .page-tabs > span > button.active::after {
-  left: 10px;
-  right: 10px;
-  width: auto;
-  height: 3px;
-  transform: none;
-  background: var(--gold);
+  content: none;
+}
+.page-tabs > span > button:hover {
+  background: linear-gradient(to top, color-mix(in srgb, var(--gold) 9%, transparent), transparent 75%);
+}
+.page-tabs > span > button.active {
+  background: linear-gradient(to top, color-mix(in srgb, var(--gold) 22%, transparent), transparent 90%);
+  box-shadow: inset 0 -2px 0 var(--gold);
 }
 .page-tabs-extra { margin-left: auto; display: flex; align-items: center; gap: 8px; padding-bottom: 4px; }
 .tabs button.tab-icon { display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; }
