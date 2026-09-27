@@ -1,5 +1,5 @@
 /**
- * 异界标记数据构建管线：解包的游戏文件 → shared/data/game.db 的 atlas_mark_affix / expedition_rumour。
+ * 异界标记数据构建管线：解包的游戏文件 → shared/data/game.db 的 atlas_mark_affix / expedition_rumour / atlas_map。
  * 用法：
  *   node pipeline/build-atlas-marks/index.mjs [解包根目录]     # 缺省读环境变量 POT_GAME_UNPACKED，再缺省 E:/poe2-unpacked/steam
  * 解包方法见 doc/research/game/game-files-layout.md（desktop/tools/unpack-game.mjs）。
@@ -16,6 +16,8 @@
  *   Id 0、Stat1–4 30/46/62/78、Domain 94、GenerationType 106、Stat1–4 的 min/max 126 起每 8 字节一对、
  *   SpawnWeight 标签 158（foreignrow 数组）、SpawnWeight 权重 677（i32 数组）。
  * 传言（调研：doc/research/game/expedition-rumours.md）：endgamemaps 偏移 227 传言、偏移 0 → worldareas（Id 0、Name 8）。
+ * 异界地图（调研：doc/research/game/atlas-map-beacon.md）：endgamemaps 偏移 60 未完成图钉、132 已完成图钉 → endgamemappins（Id 0）；
+ *   两者都是 DefaultMap、区域 Id 以 Map 开头且不是任务 / 藏身处 / 城塞的为普通地图。
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
@@ -298,6 +300,23 @@ if (missingRumours.length) fail(`预设传言在游戏数据里找不到：${mis
 const GRADE_ORDER = ['S+', 'S', 'A+', 'A', 'B+', 'B', 'C', 'D']
 rumours.sort((a, b) => GRADE_ORDER.indexOf(a.grade) - GRADE_ORDER.indexOf(b.grade) || a.areaId.localeCompare(b.areaId))
 
+// ---------- 异界地图 ----------
+const EGM_MAP_PIN = 60
+const EGM_MAP_PIN_COMPLETED = 132
+const pins = dat('data/balance/endgamemappins.datc64')
+const pinId = (row) => (row === null ? null : pins.s(row, 0))
+const atlasMaps = new Map()
+for (let r = 0; r < egmEn.n; r++) {
+  const wa = egmEn.fk(r, 0)
+  if (wa === null) continue
+  const areaId = waEn.s(wa, 0)
+  if (!/^Map[A-Z]/.test(areaId) || /_Quest|Hideout|UberBoss/.test(areaId) || atlasMaps.has(areaId)) continue
+  if (pinId(egmEn.fk(r, EGM_MAP_PIN)) !== 'DefaultMap' || pinId(egmEn.fk(r, EGM_MAP_PIN_COMPLETED)) !== 'DefaultMap') continue
+  const tw = waTw.s(wa, 8)
+  atlasMaps.set(areaId, { areaId, en: waEn.s(wa, 8), tw, cn: tw2s(tw) })
+}
+if (!atlasMaps.has('MapRiverside')) fail('异界地图里找不到河畔（MapRiverside）：endgamemaps 列偏移可能已变，需重新核对')
+
 // ---------- 写库 ----------
 if (!existsSync(GAME_DB)) fail(`找不到 ${GAME_DB}；请先运行 pipeline:modifier`)
 const db = new DatabaseSync(GAME_DB)
@@ -336,6 +355,8 @@ try {
     (area_id, rumour_en, rumour_tw, rumour_cn, map_en, map_tw, map_cn, alias_cn, grade, sort)
     VALUES (?,?,?,?,?,?,?,?,?,?)`)
   rumours.forEach((r, i) => insR.run(r.areaId, r.en, r.tw, r.cn, r.mapEn, r.mapTw, r.mapCn, r.alias, r.grade, i))
+  const insM = db.prepare('INSERT INTO atlas_map (area_id, name_en, name_tw, name_cn, sort) VALUES (?,?,?,?,?)')
+  ;[...atlasMaps.values()].forEach((m, i) => insM.run(m.areaId, m.en, m.tw, m.cn, i))
   db.exec('COMMIT')
 } catch (e) {
   db.exec('ROLLBACK')
@@ -350,3 +371,4 @@ for (const kd of KIND_ORDER) {
   console.log(`   碑牌 ${kd.padEnd(10)} ${n}`)
 }
 console.log(`✅ expedition_rumour：${rumours.length} 条`)
+console.log(`✅ atlas_map：${atlasMaps.size} 张`)

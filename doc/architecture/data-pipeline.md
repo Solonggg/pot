@@ -138,7 +138,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 
 `npm run check:data` 由 `desktop/pipeline/check-data-consistency.mjs` 执行，至少覆盖：
 
-- 24 张预期表存在且非空，关键表行数或下限满足要求。
+- 25 张预期表存在且非空，关键表行数或下限满足要求。
 - `modifier_stat` 的归属布尔列与历史总量对账。
 - `PRAGMA foreign_key_check` 无违规。
 - 词缀简中覆盖率达到阈值。

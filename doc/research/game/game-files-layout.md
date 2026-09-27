@@ -57,7 +57,7 @@ index 里的路径全部是小写。表中体积为解压后大小。
 | `baseitemtypes` | 基底名（通货物价注入改它的 Name 列）、InheritsFrom（`.it` 路由） |
 | `words` | 传奇名（暗金物价注入改 Text 列） |
 | `worldareas` | 区域 Id 与地图名（繁中第 8 列） |
-| `endgamemaps` | 终局地图节点：外键指向 `worldareas`、风味描述、**岛屿传言文本**，详见[岛屿传言](expedition-rumours.md) |
+| `endgamemaps` | 终局地图节点：外键指向 `worldareas`、风味描述、**岛屿传言文本**，详见[岛屿传言](expedition-rumours.md)；图钉与光柱见[异界地图光柱](atlas-map-beacon.md) |
 | `endgamemaptablets` | 碑牌与地图的关系（仅英文） |
 | `expedition2*` | 本赛季航海先祖秘藏机制：船名、符文、配方、雇员派系等 |
 | `islandcompleteflags` | 岛屿完成标记（仅英文，无文本） |

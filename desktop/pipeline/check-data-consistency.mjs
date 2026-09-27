@@ -24,14 +24,14 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // POT_CHECK_DATA_DB：仅供本地/里程碑 C 验证对 /tmp/game-new.db 等参照库跑通此脚本，默认恒为仓库库。
 const DB_PATH = process.env.POT_CHECK_DATA_DB || join(ROOT, '../shared/data/game.db')
 
-// 现行 24 表（物品域 9 / 词缀与做装域 7 / 交易与查找域 5 / 异界标记 2 / 单行 1），existence+非空核心校验。
+// 现行 25 表（物品域 9 / 词缀与做装域 7 / 交易与查找域 5 / 异界标记 3 / 单行 1），existence+非空核心校验。
 const EXPECTED_TABLES = [
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
   'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
   'modifier_exclusion', 'modifier_weight',
   'trade_item', 'item_term',
-  'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'meta'
+  'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'atlas_map', 'meta'
 ]
 // modifier_stat 结构性粒度不变（hash, text_en, translated）精确对账（0.5.5 数据 2026-09-23 重建：4935）。
 const EXACT_COUNTS = { modifier_stat: 4935, item_unique_detail: 445, item_gem_detail: 963, expedition_rumour: 20 }
@@ -297,6 +297,13 @@ if (existing.has('atlas_mark_affix') && existing.has('expedition_rumour')) {
     .prepare("SELECT area_id FROM expedition_rumour WHERE grade NOT IN ('S+','S','A+','A','B+','B','C','D')")
     .all()
   if (badGrade.length) fail(`岛屿传言评级非法：${badGrade.map((r) => r.area_id).join(', ')}`)
+}
+if (existing.has('atlas_map')) {
+  const maps = db.prepare('SELECT COUNT(*) n FROM atlas_map').get().n
+  const blank = db.prepare("SELECT area_id FROM atlas_map WHERE name_en = '' OR name_tw = '' OR name_cn = ''").all()
+  if (blank.length) fail(`异界地图缺名称：${blank.map((r) => r.area_id).join(', ')}`)
+  if (maps >= 80) console.log(`[check-data] ✓ 异界地图 ${maps} 张`)
+  else fail(`异界地图只有 ${maps} 张（应约 90 张）；请运行 node pipeline/build-atlas-marks/index.mjs`)
 }
 
 db.close()
