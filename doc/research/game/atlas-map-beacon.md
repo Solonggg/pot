@@ -46,6 +46,7 @@
 - `miscanimated` 末尾追加对应行（Id 前缀 `PotMarked`，HASH32 另取不重复值），`endgamemappins` 末尾追加复制出的图钉行（完成状态不动）。
 - 重点地图在 `endgamemaps`（英文与客户端语言版）的 `MapPin`、`CorruptedPin` 改为新行，`MapPinCompleted` 不动，打完后换回普通完成图钉。
 - 异界塔（`DefaultTower`）未完成时本来就有光柱，不再处理。
+- 玩法区域（2026-09-27 第七版）：有光柱时把布局表 `endgamemapatlas` 里覆盖图钉为 `Ritual` / `Breach` / `Abyss` / `Delirium` / `Incursion` 的格子（约 186 格）置空（偏移 104，16 字节全 0xFE），节点退回地图自己的图钉，光柱的显示逻辑与普通区域一致。先驱者城区不处理。
 
 备选（已放弃）：在地图装饰 `.ao`（如 `Riverside01.ao`，`extends "Metadata/FmtParent"`）加 `AttachedAnimatedObject { attached_object = "<root> …/TowerAvailable_BeaconFX.ao" }`，写法同燃烧巨石 `SacredFlame01.ao`；但装饰不区分完成状态，打完仍会有光柱。92 种里 5 种（三座闸门、奥尔巴拉渡口、天选之所）没有独立装饰。
 
@@ -62,7 +63,8 @@
 
 ## 已知限制
 
-- 祭祀玩法扩散的紫色区域（虚无之界）里的节点显示祭祀玩法图钉（`endgamemappins` 的 `Ritual` 行，所有地图共用），不走地图自己的未完成 / 腐化图钉，所以按图钉加的光柱在这里不生效（2026-09-27 实测）。其他玩法内容节点可能同理（表里有 Abyss / Breach / Delirium / Expedition / Incursion / Ritual 及对应 Notable 行）。
+- 玩法区域的格子置空覆盖图钉后，区域里所有节点的玩法主题图钉（祭祀、裂隙、深渊、迷雾、神庙）都变成普通硬币，不只是重点地图。
+- 先驱者城区（`PrecursorMap` / `PrecursorNotable`）、燃烧巨石、陨石坑仍用共用图钉，重点地图在这些格子上没有光柱。
 
 ## 特殊区域（2026-09-27 调研）
 
@@ -82,8 +84,8 @@
 |---|---|---|
 | 普通、净化（Sanctified）、辐照（Irradiated） | 地图自己的 `MapPin`（净化只有塔有专用图钉 `CleansedTower`） | 可以（普通已实测，净化、辐照待实测） |
 | 腐化区域 | 地图自己的 `CorruptedPin`：普通地图 87 张共用 `CorruptedMap`，传奇与隐藏地图各有专用行 | 可以（已替换，待实测） |
-| 祭祀：虚无之核（`CruxofNothingness`）影响的紫色区域 | 格子覆盖为 `Ritual` | 不行（已实测） |
-| 裂隙、深渊、迷雾、神庙区域 | 格子覆盖为 `Breach` / `Abyss` / `Delirium` / `Incursion` | 不行 |
+| 祭祀：虚无之核（`CruxofNothingness`）影响的紫色区域 | 格子覆盖为 `Ritual` | 按图钉不行（已实测）；第七版置空格子后可以（待实测） |
+| 裂隙、深渊、迷雾、神庙区域 | 格子覆盖为 `Breach` / `Abyss` / `Delirium` / `Incursion` | 同上，第七版置空格子后可以（待实测） |
 | 探险 | `Expedition` / `ExpeditionNotable`（模型直接用迷雾的），布局表里没有格子引用 | 不行 |
 | 先驱者城区 | 格子覆盖为 `PrecursorMap` / `PrecursorNotable` | 不行 |
 | 燃烧巨石、陨石坑 | 共用 `BurningMonolith` / `MeteorImpact` | 不行 |
@@ -92,9 +94,10 @@
 - 唯一跟地图种类挂钩、并且在所有区域都显示的是地图装饰：`endgamemaps` 偏移 76 → `endgamemapdecorations`（如 `MapRiverside` → `Riverside01.ao`，纯 FixedMesh）。103 张地图里 97 张各有一行独立装饰，没有共用；缺装饰的 6 张是 5 座异界塔（失落之塔、高山山脊、沉溺尖塔、平顶荒漠、绝壁，本身就有光柱）和奥尔巴拉渡口。
 - 装饰 `.ao` 可以用 `AttachedAnimatedObject` 挂模型：`VoidReliquary01.ao` 挂粒子，`SacredFlame01.ao` 挂整张 FixedMesh 图钉 `Maps_HubWaypoint_01.ao` 并带位移、缩放。第三版挂载失败时，看的节点正好在紫色区域，所以挂载本身未必无效。
 - 装饰不区分节点状态：打完后仍显示。装饰表其余列是摆放参数（距离、数量、旋转 ±10°），没有完成状态相关的列。`.ao` 脚本能读任务标记（`IfLeagueQuestFlagSet`），没有找到读取节点完成状态的办法。
-- 保留「未完成才显示」的办法：把玩法区域格子的 `MapPin` 置空，节点退回地图自己的图钉，重点地图就走现行的未完成 / 腐化图钉光柱。代价是这些格子里所有节点（不只是重点地图）都失去玩法主题的图钉模型（如裂隙图钉挂的 `MapPin_Breach.ao` 特效），变成普通硬币；区域底色和内容图标不在图钉里，不受影响。格子置空后能否正确退回，待实测。
+- 保留「未完成才显示」的办法（已采用，见现行方案第七版）：把玩法区域格子的 `MapPin` 置空，节点退回地图自己的图钉，重点地图就走现行的未完成 / 腐化图钉光柱。代价是这些格子里所有节点（不只是重点地图）都失去玩法主题的图钉模型（如裂隙图钉挂的 `MapPin_Breach.ao` 特效），变成普通硬币；区域底色和内容图标不在图钉里，不受影响。格子置空后能否正确退回，待实测。
 
 ## 待实测
 
 - 打完后光柱是否消失；腐化区域、传奇与隐藏地图的光柱尚未单独验证。
+- 玩法区域格子置空后节点能否正确退回地图自己的图钉（第七版）。
 - 异界搜索框输入 ★ 能否高亮全部重点地图。

@@ -9,6 +9,7 @@ import {
   beaconAoSources,
   beaconSourcePins,
   buildBeaconPins,
+  clearLeaguePins,
   BEAM_MATS,
   tintBeamMat,
   EGM_MAP_PIN,
@@ -136,6 +137,17 @@ describe('光柱图钉', () => {
     expect(buildBeaconPins(PINS, MISC, [], READ).additions).toEqual([])
     // 原有行不受影响
     expect(readCellString(pins, 1, { name: 'Id', offset: 0 })).toBe('DefaultTower')
+  })
+
+  it('玩法区域格子的覆盖图钉置空，先驱者城区与空格子不动', () => {
+    const pins = buildDat(4, 168, [{ offset: 0, values: ['DefaultMap', 'Ritual', 'Breach', 'PrecursorMap'] }])
+    // endgamemapatlas：覆盖图钉在偏移 104；行 4 本来就是空（全 0xFE）
+    const atlas = buildDat(5, 120, [], [{ offset: 104, values: [1, 2, 3, 0, 0] }])
+    atlas.fill(0xfe, 4 + 4 * 120 + 104, 4 + 4 * 120 + 120)
+    const out = parseDat(clearLeaguePins(atlas, pins)!)
+    expect([0, 1, 2, 3, 4].map((r) => readForeignRowId(out, r, 104))).toEqual([null, null, 3, 0, null])
+    expect(out.buffer.subarray(4 + 104, 4 + 120).every((b) => b === 0xfe)).toBe(true)
+    expect(clearLeaguePins(buildDat(1, 120, [], [{ offset: 104, values: [3] }]), pins)).toBeNull()
   })
 
   it('attachBeacon：没有挂件块时在 extends 后新建，已有时加进原块', () => {

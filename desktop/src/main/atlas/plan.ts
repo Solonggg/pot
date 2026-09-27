@@ -9,7 +9,7 @@ import { mapMarksEnabled, resolveMarks, rumourEnabled } from '@shared/atlas-mark
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import { decodeCsd, encodeCsd } from '../l10n/csd'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
-import { beaconAoSources, beaconSourcePins, buildBeaconPins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
+import { beaconAoSources, beaconSourcePins, buildBeaconPins, clearLeaguePins, mapTablePaths, markAreaNames, markEndgameMaps } from './maps'
 import { injectRumours, rumourTablePaths } from './rumours'
 
 /** 描述文件路径（index 内小写）。 */
@@ -51,7 +51,7 @@ export async function buildAtlasPlan(
   const paths: string[] = []
   if (marks.length) paths.push(CSD_PATHS.tablet, CSD_PATHS.map, CSD_PATHS.global)
   if (doRumours) paths.push(rt.egmLoc, rt.waEn, rt.waLoc)
-  if (doMaps) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc)
+  if (doMaps) paths.push(mt.egmEn, mt.egmLoc, mt.waEn, mt.waLoc, mt.pins, mt.misc, mt.atlas)
   const extracted = await io.extract([...new Set(paths)])
 
   if (marks.length) {
@@ -127,6 +127,9 @@ export async function buildAtlasPlan(
         for (const x of pin.additions) {
           additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'pin.ao', x.data) })
         }
+        // 玩法区域的格子退回地图自己的图钉，光柱在这些区域也生效
+        const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins))
+        if (atlas) replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
       }
       egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows) ?? egmLoc
       // 非英文客户端：英文基准表也换图钉

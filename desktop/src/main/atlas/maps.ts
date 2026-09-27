@@ -7,6 +7,8 @@
  * 其余挂上只有光柱的模型 pot_marked_beam.ao。miscanimated 末尾追加对应行，endgamemappins 末尾追加复制出的
  * 图钉行（完成状态不动）；重点地图的 60、108 两列指向新行，「已完成图钉」（偏移 132）不动，打完后光柱消失。
  * 异界塔本身未完成时就有光柱，不再处理。
+ * 玩法区域（祭祀紫色区域、裂隙、深渊、迷雾、神庙）的节点由布局表 endgamemapatlas 逐格覆盖成所有地图共用的玩法图钉，
+ * 不走地图自己的图钉；有光柱时把这些格子的覆盖图钉置空，节点退回地图自己的图钉（玩法主题图钉随之变成普通硬币）。
  * 实测记录（2026-09-27）：直接换成城塞光柱图钉只在未到达时显示淡白光柱；挂异界塔的 TowerAvailable_BeaconFX
  * 不显示（塔的橙色光柱是塔模型自带的网格，这个特效只是塔顶的粒子）；换成城塞白色光柱图钉后，未腐化的节点显示
  * 淡白光柱，腐化区域的节点不变（当时只换了 60，没换 108）。
@@ -43,6 +45,10 @@ const MISC_AO_COL: StringColumn = { name: 'AOFile', offset: 8 }
 const MISC_HASH = 40
 /** endgamemappins 的未完成状态列：未到达、可到达、选中、失败（完成状态 72 不动）。 */
 const PIN_STATE_COLS = [8, 24, 40, 56]
+/** 布局表 endgamemapatlas 的覆盖图钉列（foreignrow → endgamemappins）。 */
+const ATLAS_MAP_PIN = 104
+/** 玩法区域格子的覆盖图钉：置空后节点退回地图自己的图钉。 */
+const LEAGUE_PINS = new Set(['Ritual', 'Breach', 'Abyss', 'Delirium', 'Incursion'])
 /** 本身已有光柱的图钉（异界塔），不再加。 */
 const PINS_WITH_BEACON = new Set(['DefaultTower'])
 /** 光柱模型（新增文件），挂到各状态图钉上。 */
@@ -163,6 +169,7 @@ export function mapTablePaths(clientLang: string): {
   waLoc: string
   pins: string
   misc: string
+  atlas: string
 } {
   const lang = clientLang.trim().toLowerCase()
   const loc = (name: string): string =>
@@ -173,8 +180,26 @@ export function mapTablePaths(clientLang: string): {
     waEn: 'data/balance/worldareas.datc64',
     waLoc: loc('worldareas'),
     pins: 'data/balance/endgamemappins.datc64',
-    misc: 'data/balance/miscanimated.datc64'
+    misc: 'data/balance/miscanimated.datc64',
+    atlas: 'data/balance/endgamemapatlas.datc64'
   }
+}
+
+/** 把玩法区域格子的覆盖图钉置空（全 0xFE 即 NULL），返回新字节；没有这类格子返回 null。 */
+export function clearLeaguePins(atlas: Buffer, pins: Buffer): Buffer | null {
+  const t = parseDat(atlas)
+  const p = parseDat(pins)
+  if (t.rowLen < ATLAS_MAP_PIN + 16) throw new Error(`布局表行宽不符：${t.rowLen}`)
+  const out = Buffer.from(t.buffer)
+  let n = 0
+  for (let row = 0; row < t.rowCount; row++) {
+    const pin = readForeignRowId(t, row, ATLAS_MAP_PIN)
+    if (pin === null || pin >= p.rowCount || !LEAGUE_PINS.has(readCellString(p, pin, PIN_ID_COL))) continue
+    const at = t.fixedStart + row * t.rowLen + ATLAS_MAP_PIN
+    out.fill(0xfe, at, at + 16)
+    n++
+  }
+  return n ? out : null
 }
 
 /** 区域 Id → worldareas 行号。 */
