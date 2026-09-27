@@ -1,7 +1,7 @@
 /**
  * 游戏数据运行时加载（设计 §5.2）：main 进程启动即 memoize 单例。
  * sql.js（WASM 零构建）读 shared/data/game.db + sql-wasm.wasm → loadGameData 组装 GameData → db.close()。
- * 加载失败保留清晰 main 日志；IPC game:data 返回 GameData。overlay 亦复用本单例。
+ * 加载失败保留清晰 main 日志；IPC game:data 返回 GameData。
  * author: wangjie
  */
 import { ipcMain } from 'electron'

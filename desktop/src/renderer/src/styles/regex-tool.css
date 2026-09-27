@@ -126,17 +126,5 @@
 .regex-preset-desc { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
 .fav-copy-only { color: var(--faint); font-size: 11px; align-self: center; }
 
-/* —— 速取浮层（?quick=regex 独立小窗）—— */
-.regex-quick-root { display: flex; flex-direction: column; max-height: 100vh; border: 1px solid var(--gold-line); border-radius: 4px; background: rgba(10, 8, 6, 0.97); box-shadow: 0 8px 40px color-mix(in srgb, var(--shadow) 70%, transparent); overflow: hidden; }
-.regex-quick-root .quick-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
-.regex-quick-root .quick-head b { font: 600 13px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); flex: 1; }
-.regex-quick-root .quick-hint { color: var(--faint); font-size: 10px; }
-.regex-quick-root .quick-list { overflow: auto; }
-.regex-quick-root .quick-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; border: 0; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); background: transparent; color: var(--fg); cursor: pointer; text-align: left; }
-.regex-quick-root .quick-item:hover { background: var(--surface-hover); }
-.regex-quick-root .quick-item .nm { flex: 1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.regex-quick-root .quick-item .len { font: 10px var(--font-mono); color: var(--faint); }
-.regex-quick-root .quick-empty { padding: 16px; color: var(--faint); font-size: 12px; text-align: center; }
-
 /* 繁中客户端下结构化面板降级标注 */
 .regex-enonly { color: var(--warn); font-size: 11px; margin: -4px 0 10px; }

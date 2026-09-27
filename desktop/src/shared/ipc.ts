@@ -28,8 +28,6 @@ export const IPC = {
   gameData: 'game:data',
   gameDetectPath: 'game:detect-path',
   gameBrowsePath: 'game:browse-path',
-  regexQuickHide: 'regexQuick:hide',
-  regexQuickCopy: 'regexQuick:copy',
   gamefilesStatus: 'gamefiles:status',
   gamefilesApply: 'gamefiles:apply',
   gamefilesRestore: 'gamefiles:restore',
@@ -130,11 +128,6 @@ export interface PotApi {
     detectPath(): Promise<GamePathCandidate[]>
     /** 弹目录选择框浏览游戏安装目录，取消返回 null，选中则按启发式分类并校验 exe */
     browsePath(): Promise<GamePathCandidate | null>
-  }
-  /** 正则速取浮层：复制走 main 侧 clipboard（浮层未聚焦时 navigator.clipboard 不可用） */
-  regexQuick: {
-    copy(text: string): void
-    hide(): void
   }
   /** 汉化补丁 + 特效屏蔽（一次写回；进度经 onProgress 推送） */
   gamefiles: {

@@ -9,7 +9,6 @@ import { registerGameIpc } from './game'
 import { registerGameDataIpc, ensureGameData } from './gamedata'
 import { registerGamefilesIpc, warmFxCache } from './gamefiles'
 import { registerDataSyncIpc } from './datasync'
-import { registerRegexQuick, rescheduleRegexQuick } from './regex-quick'
 import { registerIconScheme, registerIconProtocol } from './icons'
 
 // scheme 必须在 app ready 前声明
@@ -50,8 +49,8 @@ function createMainWindow(): BrowserWindow {
   if (SHOT_PATH) {
     // 静默截图：不 show，渲染完成后 capturePage 落盘并退出
     win.webContents.once('did-finish-load', async () => {
-      // 等字体与首帧；autosearch 模式额外等真实搜索返回；POT_SHOT_WAIT 可显式覆盖（慢数据源页用）
-      const wait = Number(process.env['POT_SHOT_WAIT']) || (process.env['POT_SHOT_VIEW'] === 'results' ? 6000 : 1800)
+      // 等字体与首帧；POT_SHOT_WAIT 可显式覆盖（慢数据源页用）
+      const wait = Number(process.env['POT_SHOT_WAIT']) || 1800
       await new Promise((r) => setTimeout(r, wait))
       const image = await win.webContents.capturePage()
       const { writeFileSync } = await import('fs')
@@ -63,7 +62,7 @@ function createMainWindow(): BrowserWindow {
     win.on('ready-to-show', () => win.show())
   }
 
-  // 关主窗口即退出：速取浮层等隐藏窗口还在时 window-all-closed 不触发，进程会残留后台
+  // 关主窗口即退出：隐藏窗口（如公告抓取窗口）还在时 window-all-closed 不触发，进程会残留后台
   win.on('closed', () => {
     if (process.platform !== 'darwin') app.quit()
   })
@@ -76,10 +75,9 @@ function createMainWindow(): BrowserWindow {
 
   const shotView = process.env['POT_SHOT_VIEW']
   const shotLang = process.env['POT_SHOT_LANG']
-  // results 截图自动执行一次默认真实搜索（消耗一次官方配额）；POT_SHOT_LANG 验证多语言显示；
-  // POT_SHOT_ARGS 原样附加（如 &rscene=waystone / &quick=regex，供视图深链截取交互态）
+  // POT_SHOT_LANG 验证多语言显示；POT_SHOT_ARGS 原样附加（如 &rscene=waystone，供视图深链截取交互态）
   const query = shotView
-    ? `?view=${shotView}${shotView === 'results' ? '&autosearch=1' : ''}${shotLang ? `&lang=${shotLang}` : ''}${process.env['POT_SHOT_ARGS'] ?? ''}`
+    ? `?view=${shotView}${shotLang ? `&lang=${shotLang}` : ''}${process.env['POT_SHOT_ARGS'] ?? ''}`
     : ''
   if (process.env['ELECTRON_RENDERER_URL']) {
     win.loadURL(process.env['ELECTRON_RENDERER_URL'] + query)
@@ -94,18 +92,14 @@ app.whenReady().then(() => {
   registerRegexPresetsIpc()
   registerPatchesIpc()
   registerPricesIpc()
-  // 保存设置后重新调度物价同步与速取热键：改设置即生效（无需重启）
-  registerSettingsIpc(() => {
-    pricesSync.schedule()
-    rescheduleRegexQuick()
-  })
+  // 保存设置后重新调度物价同步：改设置即生效（无需重启）
+  registerSettingsIpc(() => pricesSync.schedule())
   registerGameIpc()
   registerGameDataIpc()
   registerGamefilesIpc()
   // 空闲预热 fx 缓存：用户首开特效屏蔽/技能库前主缓存已就绪，省掉首开两次全量开库
   warmFxCache()
   registerDataSyncIpc()
-  registerRegexQuick()
   // 启动即预热游戏数据单例（不 await，不阻塞窗口创建）
   ensureGameData().catch(() => {})
   // 物价后台同步调度：读 settings，缺失/超 4h 立即异步同步 + 30min tick（autoSyncPrices=false 不调度）

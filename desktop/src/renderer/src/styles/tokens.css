@@ -258,8 +258,8 @@ body {
     radial-gradient(900px 600px at 85% 110%, rgba(120, 50, 30, 0.05), transparent 55%),
     var(--bg-deep);
 }
-/* 噪点层：固定、不可交互，只为质感（Overlay 窗口通过 body.no-grain 禁用） */
-body:not(.no-grain)::after {
+/* 噪点层：固定、不可交互，只为质感 */
+body::after {
   content: '';
   position: fixed;
   inset: 0;

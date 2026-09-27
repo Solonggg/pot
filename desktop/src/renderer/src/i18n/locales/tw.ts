@@ -71,8 +71,6 @@ const tw: Record<string, string> = {
   'settings.game.desc': '設定遊戲安裝目錄、默認聯盟與客戶端語言，供漢化補丁 / 特效屏蔽使用。',
   'settings.game.defaultLeague': '默認聯盟',
   'settings.game.clientLang': '客戶端語言',
-  'settings.game.regexHotkey': '正則速取熱鍵',
-  'settings.game.regexHotkeyHint': '全域熱鍵呼出正則收藏速取浮層，點擊即複製；清空 = 停用（Electron 加速鍵格式，如 CommandOrControl+Shift+F）',
   'settings.game.path': '安裝目錄',
   'settings.game.pathPlaceholder': '遊戲安裝目錄，如：D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2',
   'settings.game.browse': '瀏覽…',
@@ -307,10 +305,6 @@ const tw: Record<string, string> = {
   'regex.fav.copyOnly': '社區逐字串，僅複製',
   'regex.fav.source': '出處',
   'regex.fav.save': '☆ 收藏',
-  // —— 速取浮層 ——
-  'regex.quick.title': '正則速取',
-  'regex.quick.hint': '點擊即複製 · Esc 關閉',
-  'regex.quick.empty': '暫無收藏',
   // —— 預覽按組結論 ——
   'regex.preview.groupSummary': '{hit}/{total} 包含組命中 · ',
   'regex.preview.partial': '未全部命中。',

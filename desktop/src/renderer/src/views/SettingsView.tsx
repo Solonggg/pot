@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { modifier } from '../modifier'
-import { REGEX_QUICK_HOTKEY_DEFAULT, type AppSettings, type GameClientKind, type GameClientLang, type GamePathCandidate } from '@shared/auth'
+import { type AppSettings, type GameClientKind, type GameClientLang, type GamePathCandidate } from '@shared/auth'
 import { useT } from '../i18n'
 
 /** 客户端类型文案 */
@@ -169,21 +169,6 @@ function GameCard({
             ]}
           />
         </div>
-        {/* 正则速取热键：Electron accelerator 文本；清空 = 禁用；保存即重注册（main 侧 reschedule） */}
-        <div className="field-row">
-          <label>{t('settings.game.regexHotkey')}</label>
-          <input
-            className="input"
-            placeholder={REGEX_QUICK_HOTKEY_DEFAULT}
-            defaultValue={settings.regexQuickHotkey ?? REGEX_QUICK_HOTKEY_DEFAULT}
-            onBlur={(e) => {
-              const v = e.target.value.trim()
-              if (v !== (settings.regexQuickHotkey ?? REGEX_QUICK_HOTKEY_DEFAULT)) onSaveSettings({ ...settings, regexQuickHotkey: v })
-            }}
-            title={t('settings.game.regexHotkeyHint')}
-          />
-        </div>
-        <div className="field-hint">{t('settings.game.regexHotkeyHint')}</div>
       </div>
 
     </section>

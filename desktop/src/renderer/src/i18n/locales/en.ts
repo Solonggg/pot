@@ -85,8 +85,6 @@ const en: Record<string, string> = {
   'settings.game.desc': 'Set the game install folder, default league and client language for the localization patch / effect-blocking features.',
   'settings.game.defaultLeague': 'Default league',
   'settings.game.clientLang': 'Client language',
-  'settings.game.regexHotkey': 'Regex quick-pick hotkey',
-  'settings.game.regexHotkeyHint': 'Global hotkey opens the regex favorites quick panel; click to copy. Empty = disabled (Electron accelerator, e.g. CommandOrControl+Shift+F)',
   'settings.game.path': 'Install folder',
   'settings.game.pathPlaceholder': 'Game install folder, e.g. D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2',
   'settings.game.browse': 'Browse…',
@@ -339,10 +337,6 @@ const en: Record<string, string> = {
   'regex.fav.copyOnly': 'Community string, copy only',
   'regex.fav.source': 'Source',
   'regex.fav.save': '☆ Favorite',
-  // —— Quick panel ——
-  'regex.quick.title': 'Regex quick pick',
-  'regex.quick.hint': 'Click to copy · Esc to close',
-  'regex.quick.empty': 'No favorites yet',
   // —— Preview per group ——
   'regex.preview.groupSummary': '{hit}/{total} include groups hit · ',
   'regex.preview.partial': 'Not all groups hit.',
@@ -598,7 +592,6 @@ const en: Record<string, string> = {
   'fxView.skills.favRemove': 'Unfavorite',
   'fxView.skills.empty': 'No matching skills.',
 
-  // —— Overlay ——
   'app.windowControls': 'Window controls',
   'app.mainNav': 'Main navigation'
 }

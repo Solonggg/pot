@@ -9,9 +9,6 @@ export type TranslatorTool = 'claude' | 'codex'
 /** 游戏客户端类型：steam=Steam 版 / standalone=官方独立客户端 / unknown=未识别 */
 export type GameClientKind = 'steam' | 'standalone' | 'unknown'
 
-/** 正则速取浮层默认热键（settings.regexQuickHotkey 缺省值；''=禁用） */
-export const REGEX_QUICK_HOTKEY_DEFAULT = 'CommandOrControl+Shift+F'
-
 /** 游戏客户端文本语言（值用游戏数据目录风格的小写标识，供汉化补丁 / 特效模块定位语言数据目录，如 data/balance/traditional chinese/） */
 export type GameClientLang =
   | 'english'
@@ -54,8 +51,6 @@ export interface AppSettings {
   gameClient: GameClientKind
   /** 游戏客户端文本语言（游戏内选择的语言，供汉化补丁等定位语言数据目录），默认繁体中文 */
   clientLang: GameClientLang
-  /** 正则速取浮层全局热键（Electron accelerator；''=禁用；缺省 = REGEX_QUICK_HOTKEY_DEFAULT） */
-  regexQuickHotkey?: string
   /** 异界标记配置（UI 编辑态，即改即存；缺省见 DEFAULT_ATLAS_MARKS） */
   atlasMarks?: import('./atlas-marks').AtlasMarksConfig
   /** 上次实际应用（写回游戏）时的异界标记配置；还原后清空 */

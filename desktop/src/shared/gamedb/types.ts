@@ -1,7 +1,7 @@
 /**
  * GameData 内存结构：sql.js 读 game.db 组装的运行时数据（词库域 + 做装域）。
  * 词库六区块保持旧 modifier.json 紧凑行形状（stats/items 紧凑行、statGroups/filters/currencies/leagues 对象），
- * 消费方（searchStats / mods.ts / items.ts / overlay）零改动。
+ * 消费方（searchStats / mods.ts / items.ts）零改动。
  * craft 区块为 CraftClass[]（CraftMod 增 textCn/textTw）+ 社区数据 Map/Record。
  * author: wangjie
  */

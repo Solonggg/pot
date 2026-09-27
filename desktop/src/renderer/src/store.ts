@@ -87,7 +87,7 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setView: (v) => set({ view: v }),
   // 切换全局联盟：更新状态 + 持久化为默认联盟 + 通知 main 对新联盟触发一次后台同步（不等待）。
-  // 持久化是联动关键：main 侧 Overlay 查价与物价后台同步都读 settings.defaultLeague，
+  // 持久化是联动关键：main 侧物价后台同步读 settings.defaultLeague，
   // 只改渲染层状态会让两侧按不同联盟取数。
   setLeague: (l) => {
     if (l === get().league) return

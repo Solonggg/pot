@@ -87,8 +87,6 @@ const cn: Record<string, string> = {
   'settings.game.desc': '设置游戏安装目录、默认联盟与客户端语言，供汉化补丁 / 特效屏蔽使用。',
   'settings.game.defaultLeague': '默认联盟',
   'settings.game.clientLang': '客户端语言',
-  'settings.game.regexHotkey': '正则速取热键',
-  'settings.game.regexHotkeyHint': '全局热键呼出正则收藏速取浮层，点击即复制；清空 = 禁用（Electron 加速键格式，如 CommandOrControl+Shift+F）',
   'settings.game.path': '安装目录',
   'settings.game.pathPlaceholder': '游戏安装目录，如：D:\\SteamLibrary\\steamapps\\common\\Path of Exile 2',
   'settings.game.browse': '浏览…',
@@ -341,10 +339,6 @@ const cn: Record<string, string> = {
   'regex.fav.copyOnly': '社区逐字串，仅复制',
   'regex.fav.source': '出处',
   'regex.fav.save': '☆ 收藏',
-  // —— 速取浮层 ——
-  'regex.quick.title': '正则速取',
-  'regex.quick.hint': '点击即复制 · Esc 关闭',
-  'regex.quick.empty': '暂无收藏',
   // —— 预览按组结论 ——
   'regex.preview.groupSummary': '{hit}/{total} 包含组命中 · ',
   'regex.preview.partial': '未全部命中。',
@@ -601,7 +595,6 @@ const cn: Record<string, string> = {
   'fxView.skills.favRemove': '取消收藏',
   'fxView.skills.empty': '无匹配技能。',
 
-  // —— Overlay 浮层 OverlayRoot ——
   'app.windowControls': '窗口控制',
   'app.mainNav': '主导航'
 }

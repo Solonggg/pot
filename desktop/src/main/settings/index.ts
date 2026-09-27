@@ -1,5 +1,5 @@
 /**
- * 设置 IPC wiring（loadSettings 经此重导出供 overlay 等模块使用）
+ * 设置 IPC wiring（loadSettings 经此重导出供 main 其他模块使用）
  * author: wangjie
  */
 import { ipcMain } from 'electron'
