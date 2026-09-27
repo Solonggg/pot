@@ -119,7 +119,7 @@ export function AffixMarksPanel({
       const g = list.filter((a) => a.gen === gen)
       if (!g.length) return []
       return [
-        <tr key={gen} className="group-row">
+        <tr key={`group-${gen}`} className="group-row">
           <td colSpan={cols}>{t(`atlasMarks.group.${gen}`, { n: g.length })}</td>
         </tr>,
         ...g.map(render)

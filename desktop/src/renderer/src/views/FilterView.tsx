@@ -154,7 +154,7 @@ export function FilterView(): JSX.Element {
                   const rows = visible.filter((r) => r.section === s)
                   if (!rows.length) return []
                   return [
-                    <tr key={s} className="group-row">
+                    <tr key={`group-${s}`} className="group-row">
                       <td colSpan={6}>{t(`filter.group.${s}`)}</td>
                     </tr>,
                     ...rows.map((r) => {

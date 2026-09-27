@@ -82,6 +82,15 @@ describe('FilterView', () => {
     expect(screen.getByText('顶级通货')).toBeTruthy()
   })
 
+  it('切换分类后分组标题不残留', () => {
+    const { container } = render(<FilterView />)
+    fireEvent.click(screen.getByRole('button', { name: '兜底' }))
+    fireEvent.click(screen.getByRole('button', { name: '全部' }))
+    const heads = [...container.querySelectorAll('tr.group-row')].map((r) => r.textContent)
+    expect(heads.length).toBe(new Set(heads).size)
+    expect(container.querySelector('tbody tr')?.nextElementSibling?.classList.contains('group-row')).toBe(false)
+  })
+
   it('自动选中匹配最多的语音包并能应用', async () => {
     render(<FilterView />)
     await vi.waitFor(() => expect(screen.getByRole('combobox', { name: '语音包' }).textContent).toContain('音效'))
