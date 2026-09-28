@@ -410,31 +410,6 @@ struct FootNote: View {
 
 // MARK: - 设置页控件
 
-/// 开关：44×26；开 = 金轨深钮，关 = 深轨灰钮。
-struct PotToggle: View {
-    @Binding var isOn: Bool
-    let label: String
-
-    var body: some View {
-        Button { withAnimation(.easeOut(duration: 0.15)) { isOn.toggle() } } label: {
-            ZStack(alignment: isOn ? .trailing : .leading) {
-                Capsule()
-                    .fill(isOn ? Palette.gold : Palette.surface2)
-                    .overlay(Capsule().strokeBorder(isOn ? Color.clear : Palette.border, lineWidth: 1))
-                Circle()
-                    .fill(isOn ? Palette.bgDeep : Palette.muted)
-                    .frame(width: 22, height: 22)
-                    .shadow(color: .black.opacity(0.4), radius: 1, y: 1)
-                    .padding(isOn ? 2 : 1)
-            }
-            .frame(width: 44, height: 26)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
 /// 分段选择：28 高灰底，选中项 surface-hover 底 + 金字 + 0.5 金边。
 struct PotSegment<Value: Hashable>: View {
     let options: [(value: Value, title: String)]

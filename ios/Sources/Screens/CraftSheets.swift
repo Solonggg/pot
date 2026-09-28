@@ -1,4 +1,4 @@
-// 做装页弹层：使用通货（只列用得上的预兆、精髓与镶嵌物，可预览可能出现的词缀）、选择底材。
+// 做装页弹层：使用通货（不放大标题，按分组列出用得上的预兆、精髓与镶嵌物，精髓标出加前缀还是后缀，可预览可能出现的词缀）、选择底材。
 // author: wangjie
 import SwiftUI
 
@@ -107,15 +107,6 @@ struct CraftUseSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 10) {
-                BundleImage(path: model.icons[kind.iconName(model.item.classCode, grade: tile.grade)], size: 36)
-                Text(kind.title(store, grade: tile.grade)).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
-                Spacer()
-                if let floor = floorValue, floor > 0 {
-                    Text(store.t("ios.craft.minModLevel", ["n": "\(floor)"])).font(.system(size: 12)).foregroundStyle(Palette.goldBright)
-                        .padding(.horizontal, 8).frame(height: 22).background(Palette.surface2, in: Capsule())
-                }
-            }
             if kind == .bone {
                 section(store.t("ios.craft.boneGrade")) {
                     PotSegment(options: CraftCatalog.boneGrades(model.item.classCode).map { ($0, boneLabel($0)) }, selection: $cfg.boneGrade)
@@ -139,13 +130,9 @@ struct CraftUseSheet: View {
             }
             if !menu.toggles.isEmpty {
                 section(store.t(menu.sides == nil && menu.removals.isEmpty ? "ios.craft.omens" : "ios.craft.omensAlso")) {
-                    VStack(spacing: 0) {
-                        ForEach(Array(menu.toggles.enumerated()), id: \.element) { i, o in
-                            if i > 0 { Hairline() }
-                            toggleRow(o)
-                        }
+                    VStack(spacing: 6) {
+                        ForEach(menu.toggles, id: \.self) { toggleRow($0) }
                     }
-                    .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
                 }
             }
             if !menu.hidden.isEmpty {
@@ -224,6 +211,9 @@ struct CraftUseSheet: View {
             Text(store.t("ios.craft.cost")).font(.system(size: 12)).foregroundStyle(Palette.muted)
             Text(items.map { "\(CraftText.currency($0.currency, store)) ×\($0.count)" }.joined(separator: " + "))
                 .font(.system(size: 13)).foregroundStyle(Palette.fg2)
+            if let floor = floorValue, floor > 0 {
+                Text(store.t("ios.craft.minModLevel", ["n": "\(floor)"])).font(.system(size: 11)).foregroundStyle(Palette.goldBright)
+            }
             Spacer(minLength: 8)
             Text(model.price(items).map { "≈ \(formatPrice($0, model.divinePrice))" } ?? store.t("ios.craft.noPrice"))
                 .font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.gold)
@@ -237,57 +227,48 @@ struct CraftUseSheet: View {
         }
     }
 
-    /// 互斥的预兆（定向、删除方式、领主）：每行图标 + 官方译名 + 说明，右侧单选圈；再点已选的一行取消。
-    /// 选了会让当前组合不能用的置灰并写原因。
+    /// 互斥的预兆（定向、删除方式、领主）：点一行选中（整行高亮），再点取消；选了会让当前组合不能用的置灰并写原因。
     private func choiceGroup<V: Hashable>(_ options: [(value: V, omen: String)], _ key: WritableKeyPath<CraftConfig, V>, none: V) -> some View {
-        VStack(spacing: 0) {
-            ForEach(Array(options.enumerated()), id: \.element.value) { i, o in
+        VStack(spacing: 6) {
+            ForEach(options, id: \.value) { o in
                 let on = cfg[keyPath: key] == o.value
                 let trial = { () -> CraftConfig in var c = cfg; c[keyPath: key] = o.value; return c }()
-                let why = on ? nil : check(trial)
-                if i > 0 { Hairline() }
-                Button { cfg[keyPath: key] = on ? none : o.value } label: {
-                    omenRow(o.omen, why: why) {
-                        Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 20, weight: .light))
-                            .foregroundStyle(on ? Palette.gold : Palette.faint)
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(why != nil)
+                omenRow(o.omen, on: on, why: on ? nil : check(trial)) { cfg[keyPath: key] = on ? none : o.value }
             }
         }
-        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
     }
 
-    /// 预兆开关行：打开后当前组合不能用时置灰并写原因
+    /// 可叠用的预兆：点一行打开，再点关闭；打开后当前组合不能用时置灰并写原因
     private func toggleRow(_ o: OmenToggle) -> some View {
         let on = cfg[keyPath: o.keyPath]
         let trial = { () -> CraftConfig in var c = cfg; c[keyPath: o.keyPath] = true; return c }()
-        let why = on ? nil : check(trial)
-        return omenRow(o.name, why: why) {
-            PotToggle(isOn: Binding(get: { cfg[keyPath: o.keyPath] }, set: { cfg[keyPath: o.keyPath] = $0 }), label: CraftText.currency(o.name, store))
-                .disabled(why != nil)
-        }
+        return omenRow(o.name, on: on, why: on ? nil : check(trial)) { cfg[keyPath: o.keyPath] = !on }
     }
 
-    /// 预兆一行：图标 + 官方译名 + 说明（不能用时写原因并置灰），右侧放控件
-    private func omenRow<Control: View>(_ name: String, why: CraftBlock?, @ViewBuilder control: () -> Control) -> some View {
-        HStack(spacing: 10) {
-            BundleImage(path: model.icons[name], size: 30)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(CraftText.currency(name, store)).font(.system(size: 14)).foregroundStyle(Palette.fg)
-                if let why {
-                    Text(CraftText.block(why, store)).font(.system(size: 11)).foregroundStyle(Palette.faint)
-                } else if let desc = CraftText.omenEffect(name, store) {
-                    Text(desc).font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(2)
+    /// 预兆一行：图标 + 官方译名 + 说明（不能用时写原因并置灰），选中时整行高亮
+    private func omenRow(_ name: String, on: Bool, why: CraftBlock?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                BundleImage(path: model.icons[name], size: 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(CraftText.currency(name, store)).font(.system(size: 14)).foregroundStyle(Palette.fg)
+                    if let why {
+                        Text(CraftText.block(why, store)).font(.system(size: 11)).foregroundStyle(Palette.faint)
+                    } else if let desc = CraftText.omenEffect(name, store) {
+                        Text(desc).font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(2)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            control().opacity(why == nil ? 1 : 0.4)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(on ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(on ? Palette.goldDim : Palette.border, lineWidth: 0.5))
+            .opacity(why == nil ? 1 : 0.4)
+            .contentShape(Rectangle())
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .buttonStyle(.plain)
+        .disabled(why != nil)
     }
 
     private func boneLabel(_ g: CraftCatalog.BoneGrade) -> String {
@@ -310,7 +291,7 @@ struct CraftUseSheet: View {
         return store.t(sides == [.prefix] ? "ios.craft.removesPrefix" : sides == [.suffix] ? "ios.craft.removesSuffix" : "ios.craft.removesAny")
     }
 
-    /// 精髓 / 镶嵌物列表：可用的在前，不可用的置灰
+    /// 精髓 / 镶嵌物列表：分组标题下列出，可用的在前、不可用的置灰；完美精髓与合金分两组
     private var effectList: some View {
         let usable = { (e: SimEffect) -> Bool in
             var c = cfg
@@ -318,29 +299,60 @@ struct CraftUseSheet: View {
             return check(c) == nil
         }
         let list = model.options(kind).sorted { usable($0) && !usable($1) }
-        return VStack(spacing: 6) {
-            ForEach(list, id: \.id) { e in
-                Button { cfg.effect = e } label: {
-                    HStack(alignment: .top, spacing: 8) {
-                        BundleImage(path: model.icons[e.itemName], size: 28)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(CraftText.currency(e.itemName, store)).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
-                            if kind == .perfect, let removes = removesLine(e) {
-                                Text(removes).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                            }
-                            Text(CraftText.effect(e, store.lang)).font(.system(size: 12)).foregroundStyle(Palette.fg2).lineLimit(2)
-                        }
-                        Spacer(minLength: 0)
+        let groups = kind == .perfect
+            ? [(store.t("ios.craft.groupPerfectEssence"), list.filter { !CraftEngine.isAlloy($0) }), (store.t("ios.craft.groupAlloy"), list.filter(CraftEngine.isAlloy))]
+            : [(kind.title(store, grade: tile.grade), list)]
+        return VStack(alignment: .leading, spacing: 14) {
+            ForEach(groups.filter { !$0.1.isEmpty }, id: \.0) { g in
+                section(g.0) {
+                    VStack(spacing: 6) {
+                        ForEach(g.1, id: \.id) { e in effectRow(e, usable: usable(e)) }
                     }
-                    .padding(6)
-                    .background(cfg.effect == e ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(cfg.effect == e ? Palette.goldDim : Palette.border, lineWidth: 0.5))
-                    .opacity(usable(e) ? 1 : 0.4)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
             }
         }
+    }
+
+    /// 一个精髓 / 镶嵌物：名称；完美精髓先写删什么；精髓加的词缀前标出前缀或后缀
+    private func effectRow(_ e: SimEffect, usable: Bool) -> some View {
+        Button { cfg.effect = e } label: {
+            HStack(alignment: .top, spacing: 8) {
+                BundleImage(path: model.icons[e.itemName], size: 28)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(CraftText.currency(e.itemName, store)).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
+                    if kind == .perfect, let removes = removesLine(e) {
+                        Text(removes).font(.system(size: 12)).foregroundStyle(Palette.muted)
+                    }
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        if let side = e.side { SideTag(side: side) }
+                        Text(CraftText.effect(e, store.lang)).font(.system(size: 12)).foregroundStyle(Palette.fg2).lineLimit(2)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(6)
+            .background(cfg.effect == e ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(cfg.effect == e ? Palette.goldDim : Palette.border, lineWidth: 0.5))
+            .opacity(usable ? 1 : 0.4)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 前缀 / 后缀小标签：前缀蓝、后缀金，与剩余词缀池的颜色一致
+struct SideTag: View {
+    @Environment(AppStore.self) private var store
+    let side: AffixSide
+
+    var body: some View {
+        let c = side == .prefix ? Palette.magic : Palette.gold
+        Text(store.t(side == .prefix ? "ios.craft.prefix" : "ios.craft.suffix"))
+            .font(.system(size: 10.5, weight: .semibold)).foregroundStyle(c)
+            .padding(.horizontal, 5)
+            .padding(.vertical, 1)
+            .background(c.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(c.opacity(0.5), lineWidth: 0.5))
     }
 }
 

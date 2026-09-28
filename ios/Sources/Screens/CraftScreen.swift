@@ -643,6 +643,10 @@ struct CraftScreen: View {
     private func stepRow(_ n: Int, _ s: CraftStep) -> some View {
         let unit = model.price(s.unit)
         let money = { (v: Double) in formatPrice(v, model.divinePrice) }
+        let essence = switch s.action {
+        case .essence?, .perfectEssence?: true
+        default: false
+        }
         return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(n) · \(s.title)").font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
@@ -652,7 +656,17 @@ struct CraftScreen: View {
                 }
             }
             ForEach(Array(s.events.filter(\.visibleInLog).enumerated()), id: \.offset) { _, e in
-                Text(CraftText.event(e, store)).font(.system(size: 12)).foregroundStyle(Palette.magic).lineLimit(2)
+                // 精髓、完美精髓加的词缀标出前缀或后缀
+                if case let .added(a) = e, essence {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("＋").font(.system(size: 12)).foregroundStyle(Palette.magic)
+                        SideTag(side: a.mod.side)
+                        Text(CraftText.mod(a.mod, store.lang).replacingOccurrences(of: "\n", with: " / "))
+                            .font(.system(size: 12)).foregroundStyle(Palette.magic).lineLimit(2)
+                    }
+                } else {
+                    Text(CraftText.event(e, store)).font(.system(size: 12)).foregroundStyle(Palette.magic).lineLimit(2)
+                }
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(stepFacts(s, unit: unit, money: money)).foregroundStyle(Palette.faint)

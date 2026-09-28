@@ -309,6 +309,16 @@
   "tw": "{name}：{reason}",
   "en": "{name}: {reason}"
  },
+ "ios.craft.groupPerfectEssence": {
+  "cn": "完美精髓",
+  "tw": "完美精髓",
+  "en": "Perfect Essences"
+ },
+ "ios.craft.groupAlloy": {
+  "cn": "合金",
+  "tw": "合金",
+  "en": "Alloys"
+ },
  "ios.craft.prefix": {
   "cn": "前缀",
   "tw": "前綴",

@@ -89,6 +89,12 @@
 - evidence: evidence/T15-desktop-test.log（check:data 通过、typecheck 通过、桌面 921 测试全过，含镶嵌物三语类别断言）；evidence/T15-ios-test.log（121 测试全过，新增 socketablesCarryCategory）；evidence/T15-tray-staff.png（战杖：巧匠石、符文、灵魂核心、魔偶）、T15-tray-helmet.png（头盔五类，第五、六格换行）、T15-sheet-rune.png（符文弹层只列符文）
 - next: 无
 
+## T16 精髓前后缀标签、预兆整行点选、弹层分组标题（D22）
+- status: done
+- depends: T15
+- evidence: evidence/T16-ios-test.log（121 测试全过）；evidence/T16-perfect.png（定向整行点选、完美精髓分组、先删说明 + 前缀/后缀标签）、T16-alloy.png（合金分组、多行效果）、T16-steps.png（步骤里精髓新增词缀带标签）、T16-sheet-chaos.png（删除方式整行）、T16-stack.png（定向 + 组合同时选中）、T16-sheet-essence.png
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7
