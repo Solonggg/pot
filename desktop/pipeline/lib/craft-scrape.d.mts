@@ -6,10 +6,13 @@ export declare const VARIANTS: string[]
 export declare function extractAllPools(html: string): Array<{ cls: string; key: string; mods: unknown[] }>
 export declare function cleanStr(s: string): string
 export declare function normKey(s: string): string
+export declare function alignPageText(usBlocks: Array<{ key: string; mods: unknown[] }>, locBlocks: Array<{ key: string; mods: unknown[] }>, into: Map<string, string>): number
 
 export interface AggregateCraftOptions {
   targets: string[]
   fetchPage: (page: string) => Promise<string | null>
+  /** 抓同名 poe2db 简中页；给了才产出 textCn */
+  fetchPageCn?: (page: string) => Promise<string | null>
   statId: (textEn: string) => string | null
   onPage?: (info: { done: number; total: number; base: string }) => void
   log?: (msg: string) => void
@@ -26,6 +29,8 @@ export interface AggregateCraftResult {
   tags: { byStat: Record<string, string[]>; byFamily: Record<string, string[]> }
   /** 真实权重（poe2db 变体页维度 DropChance）：{ 变体基底: { gen: { 归一化模板: [T1w,T2w,...] } } }。 */
   weights: Record<string, Record<string, Record<string, number[]>>>
+  /** 英文词缀文本 → poe2db 简中原文（按池块与下标对齐） */
+  textCn: Record<string, string>
 }
 
 export declare function aggregateCraftClasses(opts: AggregateCraftOptions): Promise<AggregateCraftResult>

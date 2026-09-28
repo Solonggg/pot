@@ -15,6 +15,8 @@ export interface CraftAux {
   weights: Record<string, Record<string, Record<string, number[]>>>
   exclusions: string[][]
   tags: { byStat?: Record<string, string[]>; byFamily?: Record<string, string[]> }
+  /** 英文词缀文本 → poe2db 简中原文；给了就用它写 modifier.text_cn */
+  textCn?: Record<string, string>
 }
 
 export interface WriteCraftStat {

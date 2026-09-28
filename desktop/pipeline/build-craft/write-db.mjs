@@ -296,7 +296,8 @@ export function writeCraftDb(db, craftObj, aux) {
   const emitMod = (code, pool, gen, row) => {
     // row = [family, name, tier, ilvl, weight, textEn, statId]
     const [family, name, tier, ilvl, weight, textEn, statId] = row
-    const cn = translate(textEn, 'cn')
+    // 简中取 poe2db 简中页原文（aux.textCn）；没有抓简中页时沿用交易站模板套译
+    const cn = aux.textCn ? aux.textCn[textEn] ?? null : translate(textEn, 'cn')
     const tw = translate(textEn, 'tw')
     const [scope, hash] = splitStat(statId ?? null)
     insMod.run(code, pool, gen, family, name, tier, ilvl, weight, scope, hash, textEn, cn, tw)

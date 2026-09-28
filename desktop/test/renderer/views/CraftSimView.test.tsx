@@ -96,13 +96,13 @@ describe('CraftSimView 选择 + 可行性', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickVariant(container, 'Body Armour', 'str') // 力量变体：含 DefencesPercent 复合词缀
     const names = Array.from(container.querySelectorAll('.cs2-aff-name')).map((el) => el.textContent ?? '')
-    // 复合护甲词缀（无 statId，护甲值+最大生命）以 # 模板呈现，不含任何具体数值
-    const compound = names.find((n) => n.includes('护甲值') && n.includes('最大生命'))
+    // 复合护甲词缀（无 statId，护甲+生命上限）以 # 模板呈现，不含任何具体数值
+    const compound = names.find((n) => n.includes('护甲提高') && n.includes('生命上限'))
     expect(compound).toBeTruthy()
     expect(compound).toContain('#')
     expect(/\d/.test(compound as string)).toBe(false) // 标题不暴露具体数值区间
     // 纯护甲值块标题亦为模板（旧行为会回退首条文本带 (a—b)% 区间）
-    expect(names).toContain('增加#%护甲值')
+    expect(names).toContain('护甲提高 #%')
     // 全部可选词缀标题均不含具体数值区间（# 模板归一）
     expect(names.every((n) => !/\(\d/.test(n))).toBe(true)
   })
@@ -191,7 +191,7 @@ describe('无权重数据类目(生命药剂等 poe2db 全占位)', () => {
     cleanup()
     const { container: c2 } = render(<CraftSimView lang="cn" />)
     pickBase(c2, 'Wand')
-    // 法杖有真实权重数据：存在全阶统一权重的前缀（如 +#最大魔力）显示数字
+    // 法杖有真实权重数据：存在全阶统一权重的前缀（如 +# 魔力上限）显示数字
     const wandW = prefixRows(c2).map((r) => (r.querySelector('.cs2-aff-w') as HTMLElement).textContent ?? '')
     expect(wandW.some((w) => Number(w) > 0)).toBe(true)
   })
@@ -214,10 +214,10 @@ describe('词缀权重全阶统一显示（设计 §23.1）', () => {
     expect(wText(fire)).toBe('')
   })
 
-  it('法杖前缀「+#最大魔力」全阶权重相同（1000）→ 卡片显示 1000', () => {
+  it('法杖前缀「+# 魔力上限」全阶权重相同（1000）→ 卡片显示 1000', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
-    const mana = affByName(container, 'prefix', (n) => n === '+#最大魔力')! // 独立词缀，非「法术伤害+最大魔力」复合
+    const mana = affByName(container, 'prefix', (n) => n === '+# 魔力上限')! // 独立词缀，非「法术伤害+最大魔力」复合
     expect(mana).toBeTruthy()
     expect(wText(mana)).toBe('1000')
   })
@@ -430,8 +430,8 @@ describe('防具属性变体平铺（设计 §25）', () => {
     // 词缀池不含纯护甲值/闪避值（int 只允许 es 防御 stat）
     const names = [...container.querySelectorAll('.cs2-aff-name')].map((e) => e.textContent ?? '')
     expect(names.some((n) => n.includes('能量护盾'))).toBe(true)
-    expect(names).not.toContain('增加#%护甲值')
-    expect(names).not.toContain('增加#%闪避值')
+    expect(names).not.toContain('护甲提高 #%')
+    expect(names).not.toContain('闪避值提高 #%')
   })
 
   it('str_dex_int（全属护甲）v5 换源后有权重基底（poe2db 有 Body_Armours_str_dex_int 变体页）', () => {

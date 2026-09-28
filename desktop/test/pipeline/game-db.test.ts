@@ -99,11 +99,11 @@ describe('modifier 翻译覆盖率', () => {
 })
 
 describe('已知词缀精确翻译值', () => {
-  it('Ring 池 +(31—33) to Dexterity → +(31—33)点敏捷', () => {
+  it('Ring 池 +(31—33) to Dexterity → +(31—33) 敏捷', () => {
     const r = db
       .prepare("SELECT text_cn FROM modifier WHERE class_code='Ring' AND text_en='+(31—33) to Dexterity' LIMIT 1")
       .get() as { text_cn: string } | undefined
-    expect(r?.text_cn).toBe('+(31—33)点敏捷')
+    expect(r?.text_cn).toBe('+(31—33) 敏捷')
   })
 
   it('Waystone Low 池存在且含已译词缀', () => {
@@ -117,7 +117,7 @@ describe('已知词缀精确翻译值', () => {
     const r = db
       .prepare("SELECT text_en, text_cn FROM modifier WHERE text_en='+(28—30) to Dexterity' AND text_cn IS NOT NULL LIMIT 1")
       .get() as { text_en: string; text_cn: string } | undefined
-    expect(r?.text_cn).toBe('+(28—30)点敏捷')
+    expect(r?.text_cn).toBe('+(28—30) 敏捷')
   })
 })
 

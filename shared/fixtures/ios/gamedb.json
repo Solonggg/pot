@@ -5,8 +5,8 @@
    "input": null,
    "output": {
     "meta": {
-     "craft_built_at": "2026-09-23T02:59:36.248Z",
-     "craft_version": "poe2-craft-2026-09-23",
+     "craft_built_at": "2026-09-28T03:49:09.864Z",
+     "craft_version": "poe2-craft-2026-09-28",
      "modifier_built_at": "2026-09-23T02:59:24.002Z",
      "modifier_version": "poe2-2026-09-23",
      "schema_note": "v4 物品中心 26 表：item 脊柱(itemId hash) + modifier_stat/modifier_tag(source) + trade_item；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md"
@@ -729,7 +729,7 @@
       "ilvl": 75,
       "weight": 200,
       "textEn": "Adds (21—24) to (32—37) Cold damage to Attacks",
-      "textCn": "攻击附加(21—24)至(32—37)冰冷伤害",
+      "textCn": "攻击附加 (21—24) - (32—37) 基础冰霜伤害",
       "textTw": "攻擊附加(21—24)至(32—37)冰冷傷害",
       "statId": "explicit.stat_4067062424",
       "gen": "prefix"
@@ -741,7 +741,7 @@
       "ilvl": 65,
       "weight": 300,
       "textEn": "Adds (16—20) to (25—31) Cold damage to Attacks",
-      "textCn": "攻击附加(16—20)至(25—31)冰冷伤害",
+      "textCn": "攻击附加 (16—20) - (25—31) 基础冰霜伤害",
       "textTw": "攻擊附加(16—20)至(25—31)冰冷傷害",
       "statId": "explicit.stat_4067062424",
       "gen": "prefix"
@@ -753,7 +753,7 @@
       "ilvl": 60,
       "weight": 400,
       "textEn": "Adds (14—15) to (22—24) Cold damage to Attacks",
-      "textCn": "攻击附加(14—15)至(22—24)冰冷伤害",
+      "textCn": "攻击附加 (14—15) - (22—24) 基础冰霜伤害",
       "textTw": "攻擊附加(14—15)至(22—24)冰冷傷害",
       "statId": "explicit.stat_4067062424",
       "gen": "prefix"
@@ -767,7 +767,7 @@
       "ilvl": 33,
       "weight": 400,
       "textEn": "+(11—13) to all Attributes",
-      "textCn": "+(11—13)点全部能力值",
+      "textCn": "+(11—13) 全属性",
       "textTw": "+(11—13)點全部能力值",
       "statId": "explicit.stat_1379411836",
       "gen": "suffix"
@@ -779,7 +779,7 @@
       "ilvl": 22,
       "weight": 400,
       "textEn": "+(8—10) to all Attributes",
-      "textCn": "+(8—10)点全部能力值",
+      "textCn": "+(8—10) 全属性",
       "textTw": "+(8—10)點全部能力值",
       "statId": "explicit.stat_1379411836",
       "gen": "suffix"
@@ -791,7 +791,7 @@
       "ilvl": 11,
       "weight": 400,
       "textEn": "+(5—7) to all Attributes",
-      "textCn": "+(5—7)点全部能力值",
+      "textCn": "+(5—7) 全属性",
       "textTw": "+(5—7)點全部能力值",
       "statId": "explicit.stat_1379411836",
       "gen": "suffix"

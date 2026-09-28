@@ -47,17 +47,17 @@ describe('ModsCraftBrowser 块标题去重', () => {
   it('DefencesPercent 拆出的多块标题互不重复（groupTitle）', () => {
     const container = enterBodyArmour()
     const titles = [...container.querySelectorAll('.craft-fam-title')].map((el) => el.textContent ?? '')
-    expect(titles).toContain('增加#%护甲值')
-    expect(titles).toContain('增加#%闪避值')
-    expect(titles).toContain('增加#%能量护盾')
+    expect(titles).toContain('护甲提高 #%')
+    expect(titles).toContain('闪避值提高 #%')
+    expect(titles).toContain('能量护盾提高 #%')
     expect(new Set(titles).size).toBe(titles.length) // 无重复标题
   })
 })
 
 describe('T 阶详情三语（设计 §18.5：craft-text 用 modText）', () => {
-  // 展开「增加#%护甲值」块，取首行 craft-text，断言随语言切换为对应译文（textCn/textTw 回退 textEn）
+  // 展开「护甲提高 #%」块，取首行 craft-text，断言随语言切换为对应译文（textCn/textTw 回退 textEn）
   // 护甲值块标题随语言：cn 简体「护」/ tw 繁体「護」/ en 英文
-  const armourTitle = { cn: '增加#%护甲值', tw: '增加#%護甲值', en: '#% increased Armour' } as const
+  const armourTitle = { cn: '护甲提高 #%', tw: '增加#%護甲值', en: '#% increased Armour' } as const
   const firstTierText = (lang: 'cn' | 'tw' | 'en'): string => {
     const container = enterBodyArmour(lang)
     const block = blockByTitle(col(container, 0), armourTitle[lang])
@@ -91,7 +91,7 @@ describe('T 阶默认折叠', () => {
 
   it('块头显示 tier 数 + ilvl 范围概要 iHi~iLo', () => {
     const container = enterBodyArmour()
-    const block = blockByTitle(col(container, 0), '增加#%护甲值') // T1 ilvl75 ~ T8 ilvl2，n=8
+    const block = blockByTitle(col(container, 0), '护甲提高 #%') // T1 ilvl75 ~ T8 ilvl2，n=8
     const meta = block.querySelector('.craft-fam-meta')?.textContent ?? ''
     expect(meta).toContain('8 阶')
     expect(meta).toContain('i75~i2')
@@ -99,7 +99,7 @@ describe('T 阶默认折叠', () => {
 
   it('点击块头展开单块，仅该块 tier 行出现；再点收起', () => {
     const container = enterBodyArmour()
-    const block = blockByTitle(col(container, 0), '增加#%护甲值')
+    const block = blockByTitle(col(container, 0), '护甲提高 #%')
     expandBlock(block)
     expect(block.querySelectorAll('.craft-tier-row').length).toBe(8) // 该块 8 阶
     // 只有这一块展开，全列 tier 行数=8
@@ -150,8 +150,8 @@ describe('ilvl 区间过滤', () => {
     const container = enterBodyArmour()
     const prefixCol = col(container, 0)
     setRange(prefixCol, '', '40')
-    // 增加#%护甲值：T1 ilvl75 被过滤，低阶仍在 → 块存在，展开后无 ilvl>40 行
-    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    // 护甲提高 #%：T1 ilvl75 被过滤，低阶仍在 → 块存在，展开后无 ilvl>40 行
+    const block = blockByTitle(prefixCol, '护甲提高 #%')
     expandBlock(block)
     const ilvls = [...block.querySelectorAll('.craft-ilvl')].map((e) => Number((e.textContent ?? '').replace('i', '')))
     expect(ilvls.length).toBeGreaterThan(0)
@@ -162,7 +162,7 @@ describe('ilvl 区间过滤', () => {
     const container = enterBodyArmour()
     const prefixCol = col(container, 0)
     setRange(prefixCol, '70', '')
-    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    const block = blockByTitle(prefixCol, '护甲提高 #%')
     expandBlock(block)
     const ilvls = [...block.querySelectorAll('.craft-ilvl')].map((e) => Number((e.textContent ?? '').replace('i', '')))
     expect(ilvls.length).toBeGreaterThan(0)
@@ -173,7 +173,7 @@ describe('ilvl 区间过滤', () => {
     const container = enterBodyArmour()
     const prefixCol = col(container, 0)
     setRange(prefixCol, '20', '60')
-    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    const block = blockByTitle(prefixCol, '护甲提高 #%')
     expandBlock(block)
     const ilvls = [...block.querySelectorAll('.craft-ilvl')].map((e) => Number((e.textContent ?? '').replace('i', '')))
     expect(ilvls.every((v) => v >= 20 && v <= 60)).toBe(true)
@@ -185,7 +185,7 @@ describe('ilvl 区间过滤', () => {
     const before = prefixCol.querySelectorAll('.craft-fam').length
     setRange(prefixCol, '60', '20') // 无效区间
     expect(prefixCol.querySelectorAll('.craft-fam').length).toBe(before) // 块数不变=不过滤
-    const block = blockByTitle(prefixCol, '增加#%护甲值')
+    const block = blockByTitle(prefixCol, '护甲提高 #%')
     expandBlock(block)
     expect(block.querySelectorAll('.craft-tier-row').length).toBe(8) // 全阶保留
   })
@@ -234,7 +234,7 @@ describe('三语模糊搜索', () => {
     search(container, '抗性')
     const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
     expect(titles.some((t) => t.includes('抗性'))).toBe(true) // 冰冷/火焰/闪电/混沌抗性
-    expect(titles).not.toContain('增加#%护甲值') // 前缀护甲块被过滤
+    expect(titles).not.toContain('护甲提高 #%') // 前缀护甲块被过滤
   })
 
   it('繁体命中：搜「閃電抗性」（繁体专属）', () => {
@@ -256,9 +256,9 @@ describe('三语模糊搜索', () => {
 
   it('搜块标题文字亦命中（护甲）', () => {
     const container = enterBodyArmour('cn')
-    search(container, '护甲值')
+    search(container, '护甲提高')
     const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
-    expect(titles.some((t) => t.includes('护甲值'))).toBe(true)
+    expect(titles.some((t) => t.includes('护甲提高'))).toBe(true)
     expect(titles.some((t) => t.includes('抗性'))).toBe(false) // 抗性块不含护甲
   })
 
@@ -291,7 +291,7 @@ describe('三语模糊搜索', () => {
     search(container, '冰冷')
     const suffixCol = col(container, 1)
     let titles = [...suffixCol.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
-    expect(titles).toEqual(['+#%冰冷抗性']) // 仅冰冷抗性块
+    expect(titles).toEqual(['冰霜抗性 +#%']) // 仅冰冷抗性块
     // 叠加 max=0 → 无 ilvl≤0 行，块隐藏
     const inputs = suffixCol.querySelectorAll('.craft-ilvl-filter')
     fireEvent.change(inputs[1], { target: { value: '0' } })
@@ -397,12 +397,12 @@ describe('防具属性变体平铺（设计 §25）', () => {
     clickVariant(container, 'Gloves', 'int') // 智慧变体：仅 es 防御 stat
     const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
     expect(titles.some((t) => t.includes('能量护盾'))).toBe(true)
-    expect(titles).not.toContain('增加#%护甲值') // 纯护甲值词缀被过滤
-    expect(titles).not.toContain('增加#%闪避值') // 纯闪避值词缀被过滤
+    expect(titles).not.toContain('护甲提高 #%') // 纯护甲值词缀被过滤
+    expect(titles).not.toContain('闪避值提高 #%') // 纯闪避值词缀被过滤
     // 切到力量变体：反之只出护甲值、不出能量护盾
     clickVariant(container, 'Gloves', 'str')
     const strTitles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
-    expect(strTitles.some((t) => t.includes('护甲值'))).toBe(true)
+    expect(strTitles.some((t) => t.includes('护甲提高'))).toBe(true)
     expect(strTitles.some((t) => t.includes('能量护盾'))).toBe(false)
   })
 })

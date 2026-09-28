@@ -112,6 +112,27 @@ export function cleanStr(s) {
     .split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n')
 }
 
+/**
+ * 同名英文页与本地化页（如 /cn/）按池块 + 数组下标对齐，收集「英文词缀文本 → 本地化原文」。
+ * 块的池类型或条数不同整块跳过；逐条校验 Level、DropChance、ModGenerationTypeID，不一致的跳过。
+ * @returns {number} 本次新收的条数
+ */
+export function alignPageText(usBlocks, locBlocks, into) {
+  let n = 0
+  usBlocks.forEach((blk, i) => {
+    const loc = locBlocks[i]
+    if (!loc || loc.key !== blk.key || loc.mods.length !== blk.mods.length) return
+    blk.mods.forEach((m, j) => {
+      const o = loc.mods[j]
+      if (m.Level !== o.Level || m.DropChance !== o.DropChance || m.ModGenerationTypeID !== o.ModGenerationTypeID) return
+      const en = cleanStr(m.str || '')
+      const text = cleanStr(o.str || '')
+      if (en && text && !into.has(en)) { into.set(en, text); n++ }
+    })
+  })
+  return n
+}
+
 /** 关联键：仅留小写字母与空格（消去数值/符号/#），en 模板与 poe2db 文本对齐 */
 export function normKey(s) {
   return s.toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim()
@@ -124,12 +145,13 @@ export function normKey(s) {
  * @param {object} opts
  * @param {string[]} opts.targets   要抓取的类别页名（子集或 BASES 全量）
  * @param {(page:string)=>Promise<string|null>} opts.fetchPage  抓单页 HTML；404/缺页返回 null，网络失败应抛错
+ * @param {(page:string)=>Promise<string|null>} [opts.fetchPageCn]  抓同名 poe2db 简中页；给了才产出 textCn
  * @param {(textEn:string)=>(string|null)} opts.statId  英文模板 → stat id（已含 normKey 处理由调用方决定）
  * @param {(info:{done:number,total:number,base:string})=>void} [opts.onPage]  每类别页完成回调（进度）
  * @param {(msg:string)=>void} [opts.log]  可选日志
- * @returns {Promise<{classes:object, classCounts:Record<string,object>, statTotal:number, statLinked:number, unmappedClasses:string[], tags:{byStat:Record<string,string[]>, byFamily:Record<string,string[]>}, weights:object}>}
+ * @returns {Promise<{classes:object, classCounts:Record<string,object>, statTotal:number, statLinked:number, unmappedClasses:string[], tags:{byStat:Record<string,string[]>, byFamily:Record<string,string[]>}, weights:object, textCn:Record<string,string>}>}
  */
-export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage, log }) {
+export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, statId, onPage, log }) {
   const noop = () => {}
   const say = log ?? noop
 
@@ -247,6 +269,14 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
     return hit
   }
 
+  // 词缀简中原文：同名 poe2db 简中页按位置对齐（给了 fetchPageCn 才收集）
+  const textCn = new Map()
+  const collectCn = async (page, blocks) => {
+    if (!fetchPageCn) return
+    const html = await fetchPageCn(page)
+    if (html) alignPageText(blocks, extractAllPools(html), textCn)
+  }
+
   const total = targets.length
   let done = 0
   for (const base of targets) {
@@ -257,9 +287,12 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
     const pages = firstBlocks.some((b) => b.key === 'normal') ? [''] : VARIANTS.filter((v) => v)
     let hit = 0
     for (const v of pages) {
-      if (v === '') { hit += ingest(firstBlocks, forced); continue }
+      if (v === '') { hit += ingest(firstBlocks, forced); await collectCn(base, firstBlocks); continue }
       const html = await fetchPage(base + v)
-      if (html) hit += ingest(extractAllPools(html), forced, v)
+      if (!html) continue
+      const blocks = extractAllPools(html)
+      hit += ingest(blocks, forced, v)
+      await collectCn(base + v, blocks)
     }
     say(`抓取 ${base}${pages.length > 1 ? '（属性变体）' : ''} ... ${hit ? `OK (${hit} 块)` : '无词缀池'}`)
     done++
@@ -367,5 +400,5 @@ export async function aggregateCraftClasses({ targets, fetchPage, statId, onPage
   const byStat = {}
   for (const [hash, set] of statTags) byStat[hash] = [...set].sort()
 
-  return { classes, classCounts, statTotal, statLinked, unmappedClasses, tags: { byStat, byFamily }, weights }
+  return { classes, classCounts, statTotal, statLinked, unmappedClasses, tags: { byStat, byFamily }, weights, textCn: Object.fromEntries(textCn) }
 }

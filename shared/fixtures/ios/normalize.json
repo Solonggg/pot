@@ -562,154 +562,154 @@
   },
   {
    "name": "normalize 词缀 cn #0",
-   "input": "附加(72—81)至(110—123)冰冷伤害",
+   "input": "附加 (72—81) - (110—123) 冰霜伤害",
    "output": {
-    "normalize": "附加(72—81)至(110—123)冰冷伤害",
-    "normalizeForMatch": "附加至冰冷伤害"
+    "normalize": "附加(72—81)-(110—123)冰霜伤害",
+    "normalizeForMatch": "附加冰霜伤害"
    }
   },
   {
    "name": "normalize 词缀 cn #33",
-   "input": "增加(36—52)%攻击元素伤害",
+   "input": "攻击技能的元素伤害提高 (36—52)%",
    "output": {
-    "normalize": "增加(36—52)%攻击元素伤害",
-    "normalizeForMatch": "增加攻击元素伤害"
+    "normalize": "攻击技能的元素伤害提高(36—52)%",
+    "normalizeForMatch": "攻击技能的元素伤害提高"
    }
   },
   {
    "name": "normalize 词缀 cn #66",
-   "input": "附加(8—12)至(14—21)物理伤害",
+   "input": "附加 (8—12) - (14—21) 物理伤害",
    "output": {
-    "normalize": "附加(8—12)至(14—21)物理伤害",
-    "normalizeForMatch": "附加至物理伤害"
+    "normalize": "附加(8—12)-(14—21)物理伤害",
+    "normalizeForMatch": "附加物理伤害"
    }
   },
   {
    "name": "normalize 词缀 cn #99",
-   "input": "全部近战技能的等级+3",
+   "input": "所有近战技能等级 +3",
    "output": {
-    "normalize": "全部近战技能的等级+3",
-    "normalizeForMatch": "全部近战技能的等级"
+    "normalize": "所有近战技能等级+3",
+    "normalizeForMatch": "所有近战技能等级"
    }
   },
   {
    "name": "normalize 词缀 cn #132",
-   "input": "每个被击杀的敌人，获得(4—5)魔力",
+   "input": "每击败一名敌人获得 (4—5) 点魔力",
    "output": {
-    "normalize": "每个被击杀的敌人,获得(4—5)魔力",
-    "normalizeForMatch": "每个被击杀的敌人获得魔力"
+    "normalize": "每击败一名敌人获得(4—5)点魔力",
+    "normalizeForMatch": "每击败一名敌人获得点魔力"
    }
   },
   {
    "name": "normalize 词缀 cn #165",
-   "input": "获得等同于伤害(25—27)%的额外火焰伤害",
+   "input": "获得相当于伤害 (25—27)% 的额外火焰伤害",
    "output": {
-    "normalize": "获得等同于伤害(25—27)%的额外火焰伤害",
-    "normalizeForMatch": "获得等同于伤害的额外火焰伤害"
+    "normalize": "获得相当于伤害(25—27)%的额外火焰伤害",
+    "normalizeForMatch": "获得相当于伤害的额外火焰伤害"
    }
   },
   {
    "name": "normalize 词缀 cn #198",
-   "input": "增加(55—64)%法术伤害",
+   "input": "法术伤害提高 (55—64)%",
    "output": {
-    "normalize": "增加(55—64)%法术伤害",
-    "normalizeForMatch": "增加法术伤害"
+    "normalize": "法术伤害提高(55—64)%",
+    "normalizeForMatch": "法术伤害提高"
    }
   },
   {
    "name": "normalize 词缀 cn #231",
-   "input": "增加(45—54)%法术物理伤害",
+   "input": "(45—54)% 法术物理伤害提高",
    "output": {
-    "normalize": "增加(45—54)%法术物理伤害",
-    "normalizeForMatch": "增加法术物理伤害"
+    "normalize": "(45—54)%法术物理伤害提高",
+    "normalizeForMatch": "法术物理伤害提高"
    }
   },
   {
    "name": "normalize 词缀 cn #264",
-   "input": "增加(9—12)%施法速度",
+   "input": "施法速度提高 (9—12)%",
    "output": {
-    "normalize": "增加(9—12)%施法速度",
-    "normalizeForMatch": "增加施法速度"
+    "normalize": "施法速度提高(9—12)%",
+    "normalizeForMatch": "施法速度提高"
    }
   },
   {
    "name": "normalize 词缀 cn #297",
-   "input": "增加(60—69)%魔力回复率",
+   "input": "魔力再生率提高 (60—69)%",
    "output": {
-    "normalize": "增加(60—69)%魔力回复率",
-    "normalizeForMatch": "增加魔力回复率"
+    "normalize": "魔力再生率提高(60—69)%",
+    "normalizeForMatch": "魔力再生率提高"
    }
   },
   {
    "name": "normalize 词缀 cn #330",
-   "input": "处于你存在范围中的友方造成(21—24)至(32—37)额外攻击冰冷伤害",
+   "input": "在场的友军附加 (21—24) - (32—37) 攻击冰霜伤害",
    "output": {
-    "normalize": "处于你存在范围中的友方造成(21—24)至(32—37)额外攻击冰冷伤害",
-    "normalizeForMatch": "处于你存在范围中的友方造成至额外攻击冰冷伤害"
+    "normalize": "在场的友军附加(21—24)-(32—37)攻击冰霜伤害",
+    "normalizeForMatch": "在场的友军附加攻击冰霜伤害"
    }
   },
   {
    "name": "normalize 词缀 cn #363",
-   "input": "增加(10—14)%精魂\n+(17—20)最大魔力",
+   "input": "该装备精魂提高 (10—14)%\n+(17—20) 魔力上限",
    "output": {
-    "normalize": "增加(10—14)%精魂+(17—20)最大魔力",
-    "normalizeForMatch": "增加精魂最大魔力"
+    "normalize": "该装备精魂提高(10—14)%+(17—20)魔力上限",
+    "normalizeForMatch": "该装备精魂提高魔力上限"
    }
   },
   {
    "name": "normalize 词缀 cn #396",
-   "input": "处于你存在范围中的友方增加(20—24)%暴击伤害加成",
+   "input": "在场的友军的暴击伤害加成提高 (20—24)%",
    "output": {
-    "normalize": "处于你存在范围中的友方增加(20—24)%暴击伤害加成",
-    "normalizeForMatch": "处于你存在范围中的友方增加暴击伤害加成"
+    "normalize": "在场的友军的暴击伤害加成提高(20—24)%",
+    "normalizeForMatch": "在场的友军的暴击伤害加成提高"
    }
   },
   {
    "name": "normalize 词缀 cn #429",
-   "input": "增加(46—55)%存在范围的范围效果",
+   "input": "在场范围提高 (46—55)%",
    "output": {
-    "normalize": "增加(46—55)%存在范围的范围效果",
-    "normalizeForMatch": "增加存在范围的范围效果"
+    "normalize": "在场范围提高(46—55)%",
+    "normalizeForMatch": "在场范围提高"
    }
   },
   {
    "name": "normalize 词缀 cn #462",
-   "input": "+(20—28)最大魔力",
+   "input": "+(20—28) 魔力上限",
    "output": {
-    "normalize": "+(20—28)最大魔力",
-    "normalizeForMatch": "最大魔力"
+    "normalize": "+(20—28)魔力上限",
+    "normalizeForMatch": "魔力上限"
    }
   },
   {
    "name": "normalize 词缀 cn #495",
-   "input": "增加(149—188)%冰冷伤害",
+   "input": "冰霜伤害提高 (149—188)%",
    "output": {
-    "normalize": "增加(149—188)%冰冷伤害",
-    "normalizeForMatch": "增加冰冷伤害"
+    "normalize": "冰霜伤害提高(149—188)%",
+    "normalizeForMatch": "冰霜伤害提高"
    }
   },
   {
    "name": "normalize 词缀 cn #528",
-   "input": "增加(23—29)%法术暴击伤害加成",
+   "input": "法术暴击伤害加成提高 (23—29)%",
    "output": {
-    "normalize": "增加(23—29)%法术暴击伤害加成",
-    "normalizeForMatch": "增加法术暴击伤害加成"
+    "normalize": "法术暴击伤害加成提高(23—29)%",
+    "normalizeForMatch": "法术暴击伤害加成提高"
    }
   },
   {
    "name": "normalize 词缀 cn #561",
-   "input": "增加(70—79)%法术暴击率",
+   "input": "法术暴击率提高 (70—79)%",
    "output": {
-    "normalize": "增加(70—79)%法术暴击率",
-    "normalizeForMatch": "增加法术暴击率"
+    "normalize": "法术暴击率提高(70—79)%",
+    "normalizeForMatch": "法术暴击率提高"
    }
   },
   {
    "name": "normalize 词缀 cn #594",
-   "input": "附加(1—8)至(128—162)闪电伤害",
+   "input": "附加 (1—8) - (128—162) 闪电伤害",
    "output": {
-    "normalize": "附加(1—8)至(128—162)闪电伤害",
-    "normalizeForMatch": "附加至闪电伤害"
+    "normalize": "附加(1—8)-(128—162)闪电伤害",
+    "normalizeForMatch": "附加闪电伤害"
    }
   },
   {
@@ -722,266 +722,266 @@
   },
   {
    "name": "normalize 词缀 cn #660",
-   "input": "增加(33—38)%闪避值",
+   "input": "闪避值提高 (33—38)%",
    "output": {
-    "normalize": "增加(33—38)%闪避值",
-    "normalizeForMatch": "增加闪避值"
+    "normalize": "闪避值提高(33—38)%",
+    "normalizeForMatch": "闪避值提高"
    }
   },
   {
    "name": "normalize 词缀 cn #693",
-   "input": "增加(16—19)%找到的物品稀有度",
+   "input": "物品稀有度提高 (16—19)%",
    "output": {
-    "normalize": "增加(16—19)%找到的物品稀有度",
-    "normalizeForMatch": "增加找到的物品稀有度"
+    "normalize": "物品稀有度提高(16—19)%",
+    "normalizeForMatch": "物品稀有度提高"
    }
   },
   {
    "name": "normalize 词缀 cn #726",
-   "input": "+(12—15)%混沌抗性",
+   "input": "混沌抗性 +(12—15)%",
    "output": {
-    "normalize": "+(12—15)%混沌抗性",
+    "normalize": "混沌抗性+(12—15)%",
     "normalizeForMatch": "混沌抗性"
    }
   },
   {
    "name": "normalize 词缀 cn #759",
-   "input": "+(16—20)%火焰抗性",
+   "input": "火焰抗性 +(16—20)%",
    "output": {
-    "normalize": "+(16—20)%火焰抗性",
+    "normalize": "火焰抗性+(16—20)%",
     "normalizeForMatch": "火焰抗性"
    }
   },
   {
    "name": "normalize 词缀 cn #792",
-   "input": "攻击附加(21—24)至(32—37)冰冷伤害",
+   "input": "攻击附加 (21—24) - (32—37) 基础冰霜伤害",
    "output": {
-    "normalize": "攻击附加(21—24)至(32—37)冰冷伤害",
-    "normalizeForMatch": "攻击附加至冰冷伤害"
+    "normalize": "攻击附加(21—24)-(32—37)基础冰霜伤害",
+    "normalizeForMatch": "攻击附加基础冰霜伤害"
    }
   },
   {
    "name": "normalize 词缀 cn #825",
-   "input": "增加(13—17)%混沌伤害",
+   "input": "混沌伤害提高 (13—17)%",
    "output": {
-    "normalize": "增加(13—17)%混沌伤害",
-    "normalizeForMatch": "增加混沌伤害"
+    "normalize": "混沌伤害提高(13—17)%",
+    "normalizeForMatch": "混沌伤害提高"
    }
   },
   {
    "name": "normalize 词缀 cn #858",
-   "input": "攻击附加(2—4)至(5—8)物理伤害",
+   "input": "攻击附加 (2—4) - (5—8) 物理伤害",
    "output": {
-    "normalize": "攻击附加(2—4)至(5—8)物理伤害",
-    "normalizeForMatch": "攻击附加至物理伤害"
+    "normalize": "攻击附加(2—4)-(5—8)物理伤害",
+    "normalizeForMatch": "攻击附加物理伤害"
    }
   },
   {
    "name": "normalize 词缀 cn #891",
-   "input": "+(23—51)护甲值",
+   "input": "+(23—51) 护甲",
    "output": {
-    "normalize": "+(23—51)护甲值",
-    "normalizeForMatch": "护甲值"
+    "normalize": "+(23—51)护甲",
+    "normalizeForMatch": "护甲"
    }
   },
   {
    "name": "normalize 词缀 cn #924",
-   "input": "+(34—36)点力量",
+   "input": "+(34—36) 力量",
    "output": {
-    "normalize": "+(34—36)点力量",
-    "normalizeForMatch": "点力量"
+    "normalize": "+(34—36)力量",
+    "normalizeForMatch": "力量"
    }
   },
   {
    "name": "normalize 词缀 cn #957",
-   "input": "+(17—46)护甲值\n+(9—15)最大能量护盾",
+   "input": "+(17—46) 护甲\n+(9—15) 能量护盾上限",
    "output": {
-    "normalize": "+(17—46)护甲值+(9—15)最大能量护盾",
-    "normalizeForMatch": "护甲值最大能量护盾"
+    "normalize": "+(17—46)护甲+(9—15)能量护盾上限",
+    "normalizeForMatch": "护甲能量护盾上限"
    }
   },
   {
    "name": "normalize 词缀 cn #990",
-   "input": "增加(21—26)%护甲值和能量护盾\n+(20—25)最大生命",
+   "input": "护甲与能量护盾提高 (21—26)%\n+(20—25) 生命上限",
    "output": {
-    "normalize": "增加(21—26)%护甲值和能量护盾+(20—25)最大生命",
-    "normalizeForMatch": "增加护甲值和能量护盾最大生命"
+    "normalize": "护甲与能量护盾提高(21—26)%+(20—25)生命上限",
+    "normalizeForMatch": "护甲与能量护盾提高生命上限"
    }
   },
   {
    "name": "normalize 词缀 cn #1023",
-   "input": "增加(56—67)%闪避值",
+   "input": "闪避值提高 (56—67)%",
    "output": {
-    "normalize": "增加(56—67)%闪避值",
-    "normalizeForMatch": "增加闪避值"
+    "normalize": "闪避值提高(56—67)%",
+    "normalizeForMatch": "闪避值提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1056",
-   "input": "获得等同(12—14)%闪避值的偏斜值",
+   "input": "获得相当于闪避值 (12—14)% 的偏转值",
    "output": {
-    "normalize": "获得等同(12—14)%闪避值的偏斜值",
-    "normalizeForMatch": "获得等同闪避值的偏斜值"
+    "normalize": "获得相当于闪避值(12—14)%的偏转值",
+    "normalizeForMatch": "获得相当于闪避值的偏转值"
    }
   },
   {
    "name": "normalize 词缀 cn #1089",
-   "input": "增加(21—26)%闪避和能量护盾\n晕眩门槛+(25—40)",
+   "input": "闪避与能量护盾提高 (21—26)%\n+(25—40) 晕眩阈值",
    "output": {
-    "normalize": "增加(21—26)%闪避和能量护盾晕眩门槛+(25—40)",
-    "normalizeForMatch": "增加闪避和能量护盾晕眩门槛"
+    "normalize": "闪避与能量护盾提高(21—26)%+(25—40)晕眩阈值",
+    "normalizeForMatch": "闪避与能量护盾提高晕眩阈值"
    }
   },
   {
    "name": "normalize 词缀 cn #1122",
-   "input": "减少(36—40)%你身上的冰冻持续时间",
+   "input": "你被冻结的持续时间降低 (36—40)%",
    "output": {
-    "normalize": "减少(36—40)%你身上的冰冻持续时间",
-    "normalizeForMatch": "减少你身上的冰冻持续时间"
+    "normalize": "你被冻结的持续时间降低(36—40)%",
+    "normalizeForMatch": "你被冻结的持续时间降低"
    }
   },
   {
    "name": "normalize 词缀 cn #1155",
-   "input": "+(54—70)闪避值\n增加(33—38)%闪避值",
+   "input": "+(54—70) 点闪避值\n闪避值提高 (33—38)%",
    "output": {
-    "normalize": "+(54—70)闪避值增加(33—38)%闪避值",
-    "normalizeForMatch": "闪避值增加闪避值"
+    "normalize": "+(54—70)点闪避值闪避值提高(33—38)%",
+    "normalizeForMatch": "点闪避值闪避值提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1188",
-   "input": "增加(101—110)%闪避值",
+   "input": "闪避值提高 (101—110)%",
    "output": {
-    "normalize": "增加(101—110)%闪避值",
-    "normalizeForMatch": "增加闪避值"
+    "normalize": "闪避值提高(101—110)%",
+    "normalizeForMatch": "闪避值提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1221",
-   "input": "增加(39—42)%护甲值和闪避\n+(33—39)最大魔力",
+   "input": "护甲与闪避提高 (39—42)%\n+(33—39) 魔力上限",
    "output": {
-    "normalize": "增加(39—42)%护甲值和闪避+(33—39)最大魔力",
-    "normalizeForMatch": "增加护甲值和闪避最大魔力"
+    "normalize": "护甲与闪避提高(39—42)%+(33—39)魔力上限",
+    "normalizeForMatch": "护甲与闪避提高魔力上限"
    }
   },
   {
    "name": "normalize 词缀 cn #1254",
-   "input": "+(34—36)点智慧",
+   "input": "+(34—36) 智慧",
    "output": {
-    "normalize": "+(34—36)点智慧",
-    "normalizeForMatch": "点智慧"
+    "normalize": "+(34—36)智慧",
+    "normalizeForMatch": "智慧"
    }
   },
   {
    "name": "normalize 词缀 cn #1287",
-   "input": "增加(15—19)%格挡率",
+   "input": "格挡几率提高 (15—19)%",
    "output": {
-    "normalize": "增加(15—19)%格挡率",
-    "normalizeForMatch": "增加格挡率"
+    "normalize": "格挡几率提高(15—19)%",
+    "normalizeForMatch": "格挡几率提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1320",
-   "input": "增加(15—25)%对完全破甲敌人造成的伤害",
+   "input": "对护甲完全破损的敌人造成的伤害提高 (15—25)%",
    "output": {
-    "normalize": "增加(15—25)%对完全破甲敌人造成的伤害",
-    "normalizeForMatch": "增加对完全破甲敌人造成的伤害"
+    "normalize": "对护甲完全破损的敌人造成的伤害提高(15—25)%",
+    "normalizeForMatch": "对护甲完全破损的敌人造成的伤害提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1353",
-   "input": "召唤物有(6—16)%额外物理伤害减免",
+   "input": "召唤生物有 (6—16)% 额外物理伤害减免",
    "output": {
-    "normalize": "召唤物有(6—16)%额外物理伤害减免",
-    "normalizeForMatch": "召唤物有额外物理伤害减免"
+    "normalize": "召唤生物有(6—16)%额外物理伤害减免",
+    "normalizeForMatch": "召唤生物有额外物理伤害减免"
    }
   },
   {
    "name": "normalize 词缀 cn #1386",
-   "input": "持弓类武器时增加(6—16)%伤害",
+   "input": "弓类伤害提高 (6—16)%",
    "output": {
-    "normalize": "持弓类武器时增加(6—16)%伤害",
-    "normalizeForMatch": "持弓类武器时增加伤害"
+    "normalize": "弓类伤害提高(6—16)%",
+    "normalizeForMatch": "弓类伤害提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1419",
-   "input": "击中时有(5—10)%机率造成中毒",
+   "input": "击中时有 (5—10)% 的几率使目标中毒",
    "output": {
-    "normalize": "击中时有(5—10)%机率造成中毒",
-    "normalizeForMatch": "击中时有机率造成中毒"
+    "normalize": "击中时有(5—10)%的几率使目标中毒",
+    "normalizeForMatch": "击中时有的几率使目标中毒"
    }
   },
   {
    "name": "normalize 词缀 cn #1452",
-   "input": "增加(10—20)%法术暴击伤害加成",
+   "input": "法术暴击伤害加成提高 (10—20)%",
    "output": {
-    "normalize": "增加(10—20)%法术暴击伤害加成",
-    "normalizeForMatch": "增加法术暴击伤害加成"
+    "normalize": "法术暴击伤害加成提高(10—20)%",
+    "normalizeForMatch": "法术暴击伤害加成提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1485",
-   "input": "范围内小型天赋也会赋予 增加(2—3)%图腾生命",
+   "input": "范围内的小型天赋同时提供 图腾的生命提高 (2—3)%",
    "output": {
-    "normalize": "范围内小型天赋也会赋予增加(2—3)%图腾生命",
-    "normalizeForMatch": "范围内小型天赋也会赋予增加图腾生命"
+    "normalize": "范围内的小型天赋同时提供图腾的生命提高(2—3)%",
+    "normalizeForMatch": "范围内的小型天赋同时提供图腾的生命提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1518",
-   "input": "范围内小型天赋也会赋予 增加(2—3)%图腾设置速度",
+   "input": "范围内的小型天赋同时提供 你的图腾放置速度提高 (2—3)%",
    "output": {
-    "normalize": "范围内小型天赋也会赋予增加(2—3)%图腾设置速度",
-    "normalizeForMatch": "范围内小型天赋也会赋予增加图腾设置速度"
+    "normalize": "范围内的小型天赋同时提供你的图腾放置速度提高(2—3)%",
+    "normalizeForMatch": "范围内的小型天赋同时提供你的图腾放置速度提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1551",
-   "input": "范围内小型天赋也会赋予 攻击击中有1%机率致盲敌人",
+   "input": "范围内的小型天赋同时提供 攻击击中有 1% 的几率致盲敌人",
    "output": {
-    "normalize": "范围内小型天赋也会赋予攻击击中有1%机率致盲敌人",
-    "normalizeForMatch": "范围内小型天赋也会赋予攻击击中有机率致盲敌人"
+    "normalize": "范围内的小型天赋同时提供攻击击中有1%的几率致盲敌人",
+    "normalizeForMatch": "范围内的小型天赋同时提供攻击击中有的几率致盲敌人"
    }
   },
   {
    "name": "normalize 词缀 cn #1584",
-   "input": "范围内小型天赋也会赋予 增加(2—3)%感电持续时间",
+   "input": "范围内的小型天赋同时提供 感电持续时间提高 (2—3)%",
    "output": {
-    "normalize": "范围内小型天赋也会赋予增加(2—3)%感电持续时间",
-    "normalizeForMatch": "范围内小型天赋也会赋予增加感电持续时间"
+    "normalize": "范围内的小型天赋同时提供感电持续时间提高(2—3)%",
+    "normalizeForMatch": "范围内的小型天赋同时提供感电持续时间提高"
    }
   },
   {
    "name": "normalize 词缀 cn #1617",
-   "input": "范围内核心天赋也会赋予 击杀时恢复1%魔力",
+   "input": "范围内的核心天赋同时提供 魔力在击败敌人时恢复 1%",
    "output": {
-    "normalize": "范围内核心天赋也会赋予击杀时恢复1%魔力",
-    "normalizeForMatch": "范围内核心天赋也会赋予击杀时恢复魔力"
+    "normalize": "范围内的核心天赋同时提供魔力在击败敌人时恢复1%",
+    "normalizeForMatch": "范围内的核心天赋同时提供魔力在击败敌人时恢复"
    }
   },
   {
    "name": "normalize 词缀 cn #1650",
-   "input": "贫血状态时使用有(51—60)%更多恢复量",
+   "input": "恢复效果在低血状态下使用时总增 (51—60)%",
    "output": {
-    "normalize": "贫血状态时使用有(51—60)%更多恢复量",
-    "normalizeForMatch": "贫血状态时使用有更多恢复量"
+    "normalize": "恢复效果在低血状态下使用时总增(51—60)%",
+    "normalizeForMatch": "恢复效果在低血状态下使用时总增"
    }
   },
   {
    "name": "normalize 词缀 cn #1683",
-   "input": "杀死敌人时有(21—25)%机率获得一颗充能",
+   "input": "击败敌人时有 (21—25)% 的几率获得一个能量球",
    "output": {
-    "normalize": "杀死敌人时有(21—25)%机率获得一颗充能",
-    "normalizeForMatch": "杀死敌人时有机率获得一颗充能"
+    "normalize": "击败敌人时有(21—25)%的几率获得一个能量球",
+    "normalizeForMatch": "击败敌人时有的几率获得一个能量球"
    }
   },
   {
    "name": "normalize 词缀 cn #1716",
-   "input": "使用后恢复(16—24)魔力",
+   "input": "使用时回复 (16—24) 魔力",
    "output": {
-    "normalize": "使用后恢复(16—24)魔力",
-    "normalizeForMatch": "使用后恢复魔力"
+    "normalize": "使用时回复(16—24)魔力",
+    "normalizeForMatch": "使用时回复魔力"
    }
   },
   {
@@ -1002,10 +1002,10 @@
   },
   {
    "name": "normalize 词缀 cn #1815",
-   "input": "当你获得一把钥匙时，有(7—9)%机率获得另一把",
+   "input": "当你获得钥匙时，有 (7—9)% 的几率再获得一把",
    "output": {
-    "normalize": "当你获得一把钥匙时,有(7—9)%机率获得另一把",
-    "normalizeForMatch": "当你获得一把钥匙时有机率获得另一把"
+    "normalize": "当你获得钥匙时,有(7—9)%的几率再获得一把",
+    "normalizeForMatch": "当你获得钥匙时有的几率再获得一把"
    }
   },
   {
@@ -1018,114 +1018,106 @@
   },
   {
    "name": "normalize 词缀 cn #1881",
-   "input": "地图中的维里西姆遗物拥有+(25—35)%机率添加一条额外符文词缀",
+   "input": "地图内的维金残片有 +(25—35)% 的几率添加一个额外的符文词缀",
    "output": {
-    "normalize": "地图中的维里西姆遗物拥有+(25—35)%机率添加一条额外符文词缀",
-    "normalizeForMatch": "地图中的维里西姆遗物拥有机率添加一条额外符文词缀"
+    "normalize": "地图内的维金残片有+(25—35)%的几率添加一个额外的符文词缀",
+    "normalizeForMatch": "地图内的维金残片有的几率添加一个额外的符文词缀"
    }
   },
   {
    "name": "normalize 词缀 cn #1914",
-   "input": "地图内含有(1—2)个额外阿兹莫里魂灵s",
+   "input": "地图包含 (1—2) 个额外的阿兹莫里之灵",
    "output": {
-    "normalize": "地图内含有(1—2)个额外阿兹莫里魂灵s",
-    "normalizeForMatch": "地图内含有个额外阿兹莫里魂灵s"
+    "normalize": "地图包含(1—2)个额外的阿兹莫里之灵",
+    "normalizeForMatch": "地图包含个额外的阿兹莫里之灵"
    }
   },
   {
    "name": "normalize 词缀 cn #1947",
-   "input": "怪物伤害穿透(6—8)%元素抗性\n该区域内物品稀有度总增 16%\n区域内找到的引路石数量总增 20%",
+   "input": "召唤生物的伤害穿透 (6—8)% 元素抗性\n该区域内物品稀有度总增 16%\n区域内找到的引路石数量总增 20%",
    "output": {
-    "normalize": "怪物伤害穿透(6—8)%元素抗性该区域内物品稀有度总增16%区域内找到的引路石数量总增20%",
-    "normalizeForMatch": "怪物伤害穿透元素抗性该区域内物品稀有度总增区域内找到的引路石数量总增"
+    "normalize": "召唤生物的伤害穿透(6—8)%元素抗性该区域内物品稀有度总增16%区域内找到的引路石数量总增20%",
+    "normalizeForMatch": "召唤生物的伤害穿透元素抗性该区域内物品稀有度总增区域内找到的引路石数量总增"
    }
   },
   {
    "name": "normalize 词缀 cn 含「，」1",
-   "input": "每个被击杀的敌人，获得(69—84)生命",
+   "input": "已装备盾牌获得的护甲，闪避与能量护盾提高 (18—32)%",
    "output": {
-    "normalize": "每个被击杀的敌人,获得(69—84)生命",
-    "normalizeForMatch": "每个被击杀的敌人获得生命"
+    "normalize": "已装备盾牌获得的护甲,闪避与能量护盾提高(18—32)%",
+    "normalizeForMatch": "已装备盾牌获得的护甲闪避与能量护盾提高"
    }
   },
   {
    "name": "normalize 词缀 cn 含「，」2",
-   "input": "每个被击杀的敌人，获得(54—68)生命",
+   "input": "变形时，技能速度提高 (2—4)%",
    "output": {
-    "normalize": "每个被击杀的敌人,获得(54—68)生命",
-    "normalizeForMatch": "每个被击杀的敌人获得生命"
+    "normalize": "变形时,技能速度提高(2—4)%",
+    "normalizeForMatch": "变形时技能速度提高"
    }
   },
   {
    "name": "normalize 词缀 cn 含「.」1",
-   "input": "+(4.41—5)%暴击率",
+   "input": "暴击几率 +(4.41—5)%",
    "output": {
-    "normalize": "+(4.41—5)%暴击率",
-    "normalizeForMatch": "暴击率"
+    "normalize": "暴击几率+(4.41—5)%",
+    "normalizeForMatch": "暴击几率"
    }
   },
   {
    "name": "normalize 词缀 cn 含「.」2",
-   "input": "+(3.81—4.4)%暴击率",
+   "input": "暴击几率 +(3.81—4.4)%",
    "output": {
-    "normalize": "+(3.81—4.4)%暴击率",
-    "normalizeForMatch": "暴击率"
+    "normalize": "暴击几率+(3.81—4.4)%",
+    "normalizeForMatch": "暴击几率"
    }
   },
   {
    "name": "normalize 词缀 cn 含「[」1",
-   "input": "升级范围至中\nlocal jewel effect base radius [150]",
+   "input": "将范围升级为中型\nlocal jewel effect base radius [150]",
    "output": {
-    "normalize": "升级范围至中localjeweleffectbaseradius[150]",
-    "normalizeForMatch": "升级范围至中localjeweleffectbaseradius[]"
+    "normalize": "将范围升级为中型localjeweleffectbaseradius[150]",
+    "normalizeForMatch": "将范围升级为中型localjeweleffectbaseradius[]"
    }
   },
   {
    "name": "normalize 词缀 cn 含「[」2",
-   "input": "升级范围至大\nlocal jewel effect base radius [300]",
+   "input": "将范围升级为大型\nlocal jewel effect base radius [300]",
    "output": {
-    "normalize": "升级范围至大localjeweleffectbaseradius[300]",
-    "normalizeForMatch": "升级范围至大localjeweleffectbaseradius[]"
+    "normalize": "将范围升级为大型localjeweleffectbaseradius[300]",
+    "normalizeForMatch": "将范围升级为大型localjeweleffectbaseradius[]"
    }
   },
   {
    "name": "normalize 词缀 cn 含「、」1",
-   "input": "增加(101—110)%护甲值、闪避和能量护盾",
+   "input": "护甲、闪避和能量护盾提高 (101—110)%",
    "output": {
-    "normalize": "增加(101—110)%护甲值、闪避和能量护盾",
-    "normalizeForMatch": "增加护甲值、闪避和能量护盾"
+    "normalize": "护甲、闪避和能量护盾提高(101—110)%",
+    "normalizeForMatch": "护甲、闪避和能量护盾提高"
    }
   },
   {
    "name": "normalize 词缀 cn 含「、」2",
-   "input": "增加(92—100)%护甲值、闪避和能量护盾",
+   "input": "护甲、闪避和能量护盾提高 (92—100)%",
    "output": {
-    "normalize": "增加(92—100)%护甲值、闪避和能量护盾",
-    "normalizeForMatch": "增加护甲值、闪避和能量护盾"
+    "normalize": "护甲、闪避和能量护盾提高(92—100)%",
+    "normalizeForMatch": "护甲、闪避和能量护盾提高"
    }
   },
   {
    "name": "normalize 词缀 cn 含「-」1",
-   "input": "(-4—玩家-3)%最大抗性\n10% more Pack size\n区域内找到的引路石数量总增 25%",
+   "input": "附加 (72—81) - (110—123) 冰霜伤害",
    "output": {
-    "normalize": "(-4—玩家-3)%最大抗性10%morepacksize区域内找到的引路石数量总增25%",
-    "normalizeForMatch": "玩家最大抗性morepacksize区域内找到的引路石数量总增"
+    "normalize": "附加(72—81)-(110—123)冰霜伤害",
+    "normalizeForMatch": "附加冰霜伤害"
    }
   },
   {
    "name": "normalize 词缀 cn 含「-」2",
-   "input": "(-6—玩家-4)%最大抗性\n10% more Pack size\n区域内找到的引路石数量总增 25%",
+   "input": "附加 (55—69) - (83—106) 冰霜伤害",
    "output": {
-    "normalize": "(-6—玩家-4)%最大抗性10%morepacksize区域内找到的引路石数量总增25%",
-    "normalizeForMatch": "玩家最大抗性morepacksize区域内找到的引路石数量总增"
-   }
-  },
-  {
-   "name": "normalize 词缀 cn 含「．」1",
-   "input": "增加(20—50)%地图内的不稳定裂痕含有烈许的统领．弗伦的机率",
-   "output": {
-    "normalize": "增加(20—50)%地图内的不稳定裂痕含有烈许的统领.弗伦的机率",
-    "normalizeForMatch": "增加地图内的不稳定裂痕含有烈许的统领弗伦的机率"
+    "normalize": "附加(55—69)-(83—106)冰霜伤害",
+    "normalizeForMatch": "附加冰霜伤害"
    }
   },
   {

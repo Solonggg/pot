@@ -22,7 +22,7 @@ interface SqlJsReadDb {
   exec(sql: string): { columns: string[]; values: SqlValue[][] }[]
 }
 
-const POE2DB = 'https://poe2db.tw/us'
+const POE2DB = 'https://poe2db.tw'
 const UA = 'pot/0.1'
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
 
@@ -48,14 +48,14 @@ export function exportCraftExclusions(db: SqlJsReadDb): string[][] {
   return [...exclMap.keys()].sort((a, b) => a - b).map((k) => exclMap.get(k) as string[])
 }
 
-/** 抓单类别页（不缓存，取最新）；404 视为正常缺页返回 null，网络/HTTP 错误重试后仍失败则抛错。 */
-async function fetchCraftPage(page: string): Promise<string | null> {
+/** 抓单类别页（不缓存，取最新；lang 为 us 英文或 cn 简中）；404 视为正常缺页返回 null，网络/HTTP 错误重试后仍失败则抛错。 */
+async function fetchCraftPage(page: string, lang = 'us'): Promise<string | null> {
   let lastErr = ''
   for (let attempt = 1; attempt <= 3; attempt++) {
     await sleep(400 * attempt) // 礼貌限速 + 退避
     let res: Response
     try {
-      res = await fetch(`${POE2DB}/${page}`, { headers: { 'User-Agent': UA } })
+      res = await fetch(`${POE2DB}/${lang}/${page}`, { headers: { 'User-Agent': UA } })
     } catch (e) {
       lastErr = e instanceof Error ? e.message : String(e)
       continue
@@ -95,9 +95,10 @@ export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promis
 
   // 2. 抓取 poe2db 各类别页 + 聚合（任一网络失败抛错整域中止）；tags/weights 随聚合直出（v5 换源）
   const statId = (textEn: string): string | null => enToStat.get(normKey(textEn)) ?? null
-  const { classes, tags, weights } = await aggregateCraftClasses({
+  const { classes, tags, weights, textCn } = await aggregateCraftClasses({
     targets: BASES,
-    fetchPage: fetchCraftPage,
+    fetchPage: (page) => fetchCraftPage(page),
+    fetchPageCn: (page) => fetchCraftPage(page, 'cn'),
     statId,
     onPage: ({ done, total }) => push({ domain: 'craft', phase: 'fetch', done, total })
   })
@@ -105,7 +106,7 @@ export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promis
   // 3. 写库：清空做装 8 表 + 重写；tags/weights 用本次聚合，互斥组由第 1 步导出快照回灌
   push({ domain: 'craft', phase: 'write' })
   const version = `poe2-craft-${new Date().toISOString().slice(0, 10)}`
-  const aux: CraftAux = { weights, tags, exclusions }
+  const aux: CraftAux = { weights, tags, exclusions, textCn }
   await withWritableDb((db) => {
     db.exec('PRAGMA foreign_keys = ON')
     writeCraftDb(db, { version, builtAt: new Date().toISOString(), classes }, aux)

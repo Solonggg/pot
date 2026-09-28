@@ -22,7 +22,7 @@ const GAME_DB_PATH = process.env.POT_CRAFT_DB ? resolve(process.env.POT_CRAFT_DB
 const CRAFT_JSON = resolve(ROOT, 'src/renderer/src/assets/craft.json')
 const EXCLUSIONS_JSON = resolve(ROOT, 'pipeline/lib/data/craft-exclusions-local.json')
 const REPORT = resolve(ROOT, 'pipeline/build-craft/report.json')
-const POE2DB = 'https://poe2db.tw/us'
+const POE2DB_ROOT = 'https://poe2db.tw'
 
 // --from-json <path>：离线引导 craft 快照路径（assets/craft.json 已删除，快照由旧库导出）
 const fromJsonIdx = process.argv.indexOf('--from-json')
@@ -128,12 +128,15 @@ mkdirSync(CACHE_DIR, { recursive: true })
 // POT_REFRESH=1：游戏更新后重跑用，忽略旧缓存重新抓取并覆盖（与 build-fx-skills/http.mjs 同一开关）
 const REFRESH = process.env.POT_REFRESH === '1'
 
-async function fetchPage(page) {
-  const cache = resolve(CACHE_DIR, `${page}.html`)
+/** 抓 poe2db 类别页；lang 为 us（英文，缓存 cache/<页>.html）或 cn（简中，缓存 cache/cn/<页>.html） */
+async function fetchPage(page, lang = 'us') {
+  const dir = lang === 'us' ? CACHE_DIR : resolve(CACHE_DIR, lang)
+  mkdirSync(dir, { recursive: true })
+  const cache = resolve(dir, `${page}.html`)
   if (existsSync(cache) && !REFRESH) return readFileSync(cache, 'utf8')
   for (let attempt = 1; attempt <= 4; attempt++) {
     await new Promise((r) => setTimeout(r, 500 * attempt)) // 礼貌限速 + 退避
-    const res = await fetch(`${POE2DB}/${page}`, { headers: { 'User-Agent': 'Mozilla/5.0' } })
+    const res = await fetch(`${POE2DB_ROOT}/${lang}/${page}`, { headers: { 'User-Agent': 'Mozilla/5.0' } })
     if (res.status === 404) return null
     if (res.ok) {
       const html = await res.text()
@@ -173,6 +176,7 @@ const statId = (textEn) => enToStat.get(normKey(textEn)) ?? null
 const agg = await aggregateCraftClasses({
   targets,
   fetchPage,
+  fetchPageCn: (page) => fetchPage(page, 'cn'),
   statId,
   log: (msg) => console.log(msg)
 })
@@ -208,10 +212,13 @@ if (isSubset && existsSync(CRAFT_JSON)) {
 
 // 附加数据：weights/tags 用本次聚合产出；子集运行时以现库既有数据兜底合并（聚合结果优先），
 // 否则 writeCraftDb 全清重写会丢未重抓类目的 weight/tag。exclusions 恒为本地维护 JSON。
-const aux = { weights: agg.weights, tags: agg.tags, exclusions: loadExclusions() }
+const aux = { weights: agg.weights, tags: agg.tags, exclusions: loadExclusions(), textCn: agg.textCn }
 if (isSubset && existsSync(GAME_DB_PATH)) {
   const rdb = new DatabaseSync(GAME_DB_PATH, { readOnly: true })
   const prev = exportExistingAux(rdb)
+  // 未重抓类目的词缀简中沿用现库
+  for (const r of rdb.prepare('SELECT text_en, text_cn FROM modifier WHERE text_cn IS NOT NULL').all())
+    if (!(r.text_en in aux.textCn)) aux.textCn[r.text_en] = r.text_cn
   rdb.close()
   for (const [base, byGen] of Object.entries(prev.weights)) if (!aux.weights[base]) aux.weights[base] = byGen
   for (const [k, v] of Object.entries(prev.tags.byStat)) if (!aux.tags.byStat[k]) aux.tags.byStat[k] = v

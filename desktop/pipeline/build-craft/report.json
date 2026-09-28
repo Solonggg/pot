@@ -1,6 +1,6 @@
 {
-  "version": "poe2-craft-2026-09-23",
-  "builtAt": "2026-09-23T02:59:24.059Z",
+  "version": "poe2-craft-2026-09-28",
+  "builtAt": "2026-09-28T03:48:05.459Z",
   "rows": {
     "item_class": 58,
     "modifier": 7410,
@@ -13,14 +13,14 @@
   },
   "translation": {
     "all_text_total": 12418,
-    "all_cn": 12351,
+    "all_cn": 12357,
     "all_tw": 12348,
-    "all_cn_pct": 99.46,
+    "all_cn_pct": 99.51,
     "all_tw_pct": 99.44,
     "craft_mod_total": 7410,
-    "craft_mod_cn": 7404,
+    "craft_mod_cn": 7410,
     "craft_mod_tw": 7403,
-    "craft_mod_cn_pct": 99.92,
+    "craft_mod_cn_pct": 100,
     "craft_mod_tw_pct": 99.91
   },
   "essence_name": {
