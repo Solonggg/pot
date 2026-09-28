@@ -559,9 +559,6 @@ struct CraftScreen: View {
             .frame(height: 74)
             .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(on ? Palette.border : Palette.borderSoft, lineWidth: 0.5))
-            .overlay(alignment: .bottomTrailing) {
-                if t.kind.needsPick { Image(systemName: "chevron.right").font(.system(size: 9)).foregroundStyle(Palette.muted).padding(5) }
-            }
             .opacity(on ? 1 : 0.4)
             .contentShape(Rectangle())
         }

@@ -77,6 +77,12 @@
 - evidence: evidence/T13-ios-test.log（120 测试全过，含 contemptSwapsOneModForExtraSlot：删一加一、另一侧上限 +1、两种词缀都会出、工艺位已满与非珠宝不能用；capBasesFromDatabase：13 个基底与增减值；capsFollowBaseClass 加碑牌可升稀有、基底 +2/-2）；evidence/T13-contempt-perfect-bases.png（红玉托盘里的液态怨恨、完美精髓删除说明、选底材里的戒指护身符基底）、T13-penumbra-ring.png
 - next: 无
 
+## T14 托盘格子去掉箭头（D20）
+- status: done
+- depends: T13
+- evidence: evidence/T14-craft-tray-no-chevron.png（精髓、完美精髓·合金、遗骨格子无箭头）
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7
