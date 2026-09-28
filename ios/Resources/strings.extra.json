@@ -200,18 +200,18 @@
   "en": "Open suffix"
  },
  "ios.craft.unrevealedPrefix": {
-  "cn": "未揭示的亵渎前缀",
-  "tw": "未揭示的褻瀆前綴",
+  "cn": "未显现的渎灵前缀",
+  "tw": "未揭露的褻瀆前綴",
   "en": "Unrevealed desecrated prefix"
  },
  "ios.craft.unrevealedSuffix": {
-  "cn": "未揭示的亵渎后缀",
-  "tw": "未揭示的褻瀆後綴",
+  "cn": "未显现的渎灵后缀",
+  "tw": "未揭露的褻瀆後綴",
   "en": "Unrevealed desecrated suffix"
  },
  "ios.craft.reveal": {
-  "cn": "揭示",
-  "tw": "揭示",
+  "cn": "显现",
+  "tw": "揭露",
   "en": "Reveal"
  },
  "ios.craft.reroll": {
@@ -220,8 +220,8 @@
   "en": "Reroll ({name})"
  },
  "ios.craft.pickReveal": {
-  "cn": "选择揭示结果",
-  "tw": "選擇揭示結果",
+  "cn": "选择显现结果",
+  "tw": "選擇揭露結果",
   "en": "Pick revealed modifier"
  },
  "ios.craft.estimated": {
@@ -240,13 +240,13 @@
   "en": "Crafted"
  },
  "ios.craft.tagDesecrated": {
-  "cn": "亵渎",
+  "cn": "渎灵",
   "tw": "褻瀆",
   "en": "Desecrated"
  },
  "ios.craft.socketEmpty": {
-  "cn": "空镶嵌孔",
-  "tw": "空鑲嵌孔",
+  "cn": "空增幅器插槽",
+  "tw": "空增幅插槽",
   "en": "Empty socket"
  },
  "ios.craft.removed": {
@@ -270,24 +270,19 @@
   "en": "Crafting"
  },
  "ios.craft.groupSocket": {
-  "cn": "镶嵌",
-  "tw": "鑲嵌",
+  "cn": "增幅器",
+  "tw": "增幅器",
   "en": "Sockets"
  },
  "ios.craft.kindEssence": {
-  "cn": "精髓",
+  "cn": "精华",
   "tw": "精髓",
   "en": "Essences"
  },
  "ios.craft.kindPerfect": {
-  "cn": "完美精髓·合金",
+  "cn": "完美精华·合金",
   "tw": "完美精髓·合金",
   "en": "Perfect essence·Alloy"
- },
- "ios.craft.kindBone": {
-  "cn": "遗骨",
-  "tw": "遺骨",
-  "en": "Bones"
  },
  "ios.craft.steps": {
   "cn": "步骤",
@@ -310,7 +305,7 @@
   "en": "{name}: {reason}"
  },
  "ios.craft.groupPerfectEssence": {
-  "cn": "完美精髓",
+  "cn": "完美精华",
   "tw": "完美精髓",
   "en": "Perfect Essences"
  },
@@ -335,24 +330,9 @@
   "en": "Remove"
  },
  "ios.craft.boneGrade": {
-  "cn": "遗骨",
-  "tw": "遺骨",
+  "cn": "档位",
+  "tw": "檔位",
   "en": "Bone"
- },
- "ios.craft.boneGnawed": {
-  "cn": "被啃咬",
-  "tw": "被啃咬",
-  "en": "Gnawed"
- },
- "ios.craft.bonePreserved": {
-  "cn": "保存",
-  "tw": "保存",
-  "en": "Preserved"
- },
- "ios.craft.boneAncient": {
-  "cn": "古老 40+",
-  "tw": "古老 40+",
-  "en": "Ancient 40+"
  },
  "ios.craft.lord": {
   "cn": "领主",
@@ -440,8 +420,8 @@
   "en": "Crafted modifier limit reached"
  },
  "ios.craft.blockDesecratedUsed": {
-  "cn": "已使用过遗骨",
-  "tw": "已使用過遺骨",
+  "cn": "已渎灵过",
+  "tw": "已褻瀆過",
   "en": "A bone was already used"
  },
  "ios.craft.blockFractureUsed": {
@@ -460,13 +440,13 @@
   "en": "Only for magic items with 1 modifier"
  },
  "ios.craft.blockNothingToReveal": {
-  "cn": "没有待揭示的亵渎词缀",
-  "tw": "沒有待揭示的褻瀆詞綴",
+  "cn": "没有待显现的渎灵词缀",
+  "tw": "沒有待揭露的褻瀆詞綴",
   "en": "No desecrated modifier to reveal"
  },
  "ios.craft.blockEchoesUsed": {
-  "cn": "深渊回响已用过",
-  "tw": "深淵回響已用過",
+  "cn": "深渊回响预兆已用过",
+  "tw": "深淵迴響之兆已用過",
   "en": "Abyssal Echoes already used"
  },
  "ios.craft.blockNoAnchor": {
@@ -475,13 +455,13 @@
   "en": "No modifier with a tag to match"
  },
  "ios.craft.blockNoSocket": {
-  "cn": "没有空的镶嵌孔",
-  "tw": "沒有空的鑲嵌孔",
+  "cn": "没有空的增幅器插槽",
+  "tw": "沒有空的增幅插槽",
   "en": "No empty socket"
  },
  "ios.craft.blockAlreadyApplied": {
-  "cn": "已镶嵌过，限 1",
-  "tw": "已鑲嵌過，限 1",
+  "cn": "已放入过，限 1",
+  "tw": "已放入過，限 1",
   "en": "Already socketed (limit 1)"
  },
  "ios.craft.blockFamilyTaken": {
@@ -520,23 +500,23 @@
   "en": "+ {side}"
  },
  "ios.craft.eventOptions": {
-  "cn": "揭示选项 {n} 个",
-  "tw": "揭示選項 {n} 個",
+  "cn": "显现选项 {n} 个",
+  "tw": "揭露選項 {n} 個",
   "en": "{n} reveal options"
  },
  "ios.craft.eventRevealed": {
-  "cn": "揭示为 {mod}",
-  "tw": "揭示為 {mod}",
+  "cn": "显现为 {mod}",
+  "tw": "揭露為 {mod}",
   "en": "Revealed {mod}"
  },
  "ios.craft.eventSocketAdded": {
-  "cn": "＋ 镶嵌孔",
-  "tw": "＋ 鑲嵌孔",
+  "cn": "＋ 增幅器插槽",
+  "tw": "＋ 增幅插槽",
   "en": "+ Socket"
  },
  "ios.craft.eventSocketed": {
-  "cn": "镶嵌 {mod}",
-  "tw": "鑲嵌 {mod}",
+  "cn": "放入 {mod}",
+  "tw": "放入 {mod}",
   "en": "Socketed {mod}"
  },
  "ios.craft.blockNeedTwoSlots": {
@@ -710,7 +690,7 @@
   "en": "Possible modifiers"
  },
  "ios.craft.previewNoChance": {
-  "cn": "亵渎词缀没有公开权重，只列出候选，不算几率",
+  "cn": "渎灵词缀没有公开权重，只列出候选，不算几率",
   "tw": "褻瀆詞綴沒有公開權重，只列出候選，不算機率",
   "en": "Desecrated weights are not public; candidates only, no chances"
  },
@@ -718,11 +698,6 @@
   "cn": "物价",
   "tw": "物價",
   "en": "Prices"
- },
- "ios.craft.kindContempt": {
-  "cn": "液态怨恨",
-  "tw": "液態怨恨",
-  "en": "Liquid Contempt"
  },
  "ios.craft.capPrefix": {
   "cn": "前缀{n}",

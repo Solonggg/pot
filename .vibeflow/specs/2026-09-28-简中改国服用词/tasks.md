@@ -8,11 +8,11 @@
 - evidence: evidence/T1-desktop-test.log（typecheck 通过，桌面 922 测试全过）；evidence/T1-ios-test.log（重新导出比对样例后 121 测试全过，镶嵌类别断言改为灵核 / 雕像）；evidence/T1-tray.png（剥离石、破溃宝珠、高级崇高石、灵核、雕像）、T1-sheet-exalt.png（右旋崇高预兆、强效崇高预兆、同质化崇高预兆）
 - next: 无
 
-## T2 界面文案与代码常量里的游戏名词改 poe2db 简中
-- status: todo
+## T2 界面文案与代码常量里的游戏名词改 poe2db 简中（D3）
+- status: doing
 - depends: T1
-- evidence:
-- next: 逐个到 poe2db 简中页核对用词（精髓→精华、完美精髓、亵渎、魂核、魔偶、遗骨、分裂、镶嵌等），改 ios/Resources/strings.extra.json、desktop i18n cn.ts、PricesLogic / prices.ts 分类名、filter rules、craft-solver 文案
+- evidence: evidence/T2-desktop-test.log（typecheck 通过，桌面 922 测试全过）；evidence/T2-ios-test.log（重新导出比对样例后 121 测试全过）；evidence/T2-tray.png（精华、完美精华·合金、遗存颚骨、增幅器组）、T2-sheet-bone.png（档位三种骨头官方名、渎灵、显现）
+- next: iOS 做装文案、物价分类、异界摘要已改；剩桌面 craft-solver 显示文案（mdp/behaviors、guaranteed、propagators、omens 等）、shared/filter/rules.ts 与 filter/model.ts 里的精髓、灵核等词
 
 ## T3 词缀文本改取 poe2db 简中页原文
 - status: todo

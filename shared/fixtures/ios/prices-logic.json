@@ -115,7 +115,7 @@
     "apiId": "ultimatum",
     "lang": "cn"
    },
-   "output": "魂核"
+   "output": "灵核"
   },
   {
    "name": "categoryLabel currency ultimatum tw",
@@ -124,7 +124,7 @@
     "apiId": "ultimatum",
     "lang": "tw"
    },
-   "output": "魂核"
+   "output": "靈魂核心"
   },
   {
    "name": "categoryLabel currency ultimatum en",
@@ -385,7 +385,7 @@
     "apiId": "idol",
     "lang": "cn"
    },
-   "output": "神像"
+   "output": "雕像"
   },
   {
    "name": "categoryLabel currency idol tw",
@@ -394,7 +394,7 @@
     "apiId": "idol",
     "lang": "tw"
    },
-   "output": "神像"
+   "output": "魔偶"
   },
   {
    "name": "categoryLabel currency idol en",

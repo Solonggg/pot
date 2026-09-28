@@ -56,13 +56,12 @@ enum CraftKind: String, CaseIterable, Identifiable {
         }
     }
 
-    /// 托盘名：单一通货用官方译名，成组的用文案
-    @MainActor func title(_ store: AppStore, grade: Int = 0) -> String {
+    /// 托盘名：单一通货用官方译名（遗骨、液态怨恨取当前底材对应的那一种），成组的用文案
+    @MainActor func title(_ store: AppStore, classCode: String, grade: Int = 0) -> String {
         switch self {
         case .essence: store.t("ios.craft.kindEssence")
         case .perfect: store.t("ios.craft.kindPerfect")
-        case .bone: store.t("ios.craft.kindBone")
-        case .contempt: store.t("ios.craft.kindContempt")
+        case .bone, .contempt: CraftText.currency(iconName(classCode), store)
         default: socketCategory.map { CraftText.socketCategory($0, store) } ?? CraftText.currency(grades[grade], store)
         }
     }
@@ -577,7 +576,7 @@ struct CraftScreen: View {
             VStack(spacing: 4) {
                 BundleImage(path: model.icons[t.kind.iconName(model.item.classCode, grade: t.grade)], size: 34)
                     .overlay(alignment: .bottomTrailing) { if t.grade > 0 { gradeMark(t.grade) } }
-                Text(t.kind.title(store, grade: t.grade)).font(.system(size: 11)).foregroundStyle(on ? Palette.fg2 : Palette.faint)
+                Text(t.kind.title(store, classCode: model.item.classCode, grade: t.grade)).font(.system(size: 11)).foregroundStyle(on ? Palette.fg2 : Palette.faint)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .padding(.horizontal, 2)
             }
@@ -602,7 +601,7 @@ struct CraftScreen: View {
 
     private func tap(_ t: CraftTile) {
         if let b = model.firstBlock(t) {
-            model.blocked = store.t("ios.craft.blocked", ["name": t.kind.title(store, grade: t.grade), "reason": CraftText.block(b, store)])
+            model.blocked = store.t("ios.craft.blocked", ["name": t.kind.title(store, classCode: model.item.classCode, grade: t.grade), "reason": CraftText.block(b, store)])
             return
         }
         if t.kind.needsPick || !model.omenMenu(t).isEmpty {

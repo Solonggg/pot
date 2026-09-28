@@ -98,7 +98,7 @@ export interface PricesError {
 
 /** 通货分类三语名（缺失回退缓存 label / apiId）。
     简中以分类实际内容的官方译名为准（对照 game.db currency 三语表核实）：
-    ultimatum 内容为魂核、vaultkeys 为「宝库钥匙」（官方物名）、incursion 为穿越机制假说、
+    ultimatum 内容为灵核（poe2db 类别行：灵核 / 靈魂核心）、idol 为雕像（雕像 / 魔偶）、vaultkeys 为「宝库钥匙」（官方物名）、incursion 为穿越机制假说、
     verisium 为星耀矿石系锻材（poe2db 无 Verisium 独立中文类名，按主体内容命名）。
     繁中用游戏简繁对应词；英文用 poe2scout 官方分类词（ApiId 对应自然拼写）。 */
 export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; en: string }> = {
@@ -106,7 +106,7 @@ export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; 
   fragments: { cn: '碎片', tw: '碎片', en: 'Fragments' },
   runes: { cn: '符文', tw: '符文', en: 'Runes' },
   essences: { cn: '精华', tw: '精華', en: 'Essences' },
-  ultimatum: { cn: '魂核', tw: '魂核', en: 'Ultimatum' },
+  ultimatum: { cn: '灵核', tw: '靈魂核心', en: 'Ultimatum' },
   expedition: { cn: '探险', tw: '探險', en: 'Expedition' },
   ritual: { cn: '仪式', tw: '儀式', en: 'Ritual' },
   vaultkeys: { cn: '宝库钥匙', tw: '寶庫鑰匙', en: 'Vault Keys' },
@@ -116,7 +116,7 @@ export const CURRENCY_CATEGORY_LABELS: Record<string, { cn: string; tw: string; 
   lineagesupportgems: { cn: '血脉辅助宝石', tw: '血脈輔助寶石', en: 'Lineage Support Gems' },
   delirium: { cn: '谵妄', tw: '譫妄', en: 'Delirium' },
   incursion: { cn: '穿越', tw: '穿越', en: 'Incursion' },
-  idol: { cn: '神像', tw: '神像', en: 'Idol' },
+  idol: { cn: '雕像', tw: '魔偶', en: 'Idol' },
   verisium: { cn: '星耀矿石', tw: '星耀礦石', en: 'Verisium' },
   vaal: { cn: '瓦尔', tw: '瓦爾', en: 'Vaal' }
 }

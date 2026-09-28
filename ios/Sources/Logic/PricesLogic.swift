@@ -8,7 +8,7 @@ let currencyCategoryLabels: [String: (cn: String, tw: String, en: String)] = [
     "fragments": ("碎片", "碎片", "Fragments"),
     "runes": ("符文", "符文", "Runes"),
     "essences": ("精华", "精華", "Essences"),
-    "ultimatum": ("魂核", "魂核", "Ultimatum"),
+    "ultimatum": ("灵核", "靈魂核心", "Ultimatum"),
     "expedition": ("探险", "探險", "Expedition"),
     "ritual": ("仪式", "儀式", "Ritual"),
     "vaultkeys": ("宝库钥匙", "寶庫鑰匙", "Vault Keys"),
@@ -18,7 +18,7 @@ let currencyCategoryLabels: [String: (cn: String, tw: String, en: String)] = [
     "lineagesupportgems": ("血脉辅助宝石", "血脈輔助寶石", "Lineage Support Gems"),
     "delirium": ("谵妄", "譫妄", "Delirium"),
     "incursion": ("穿越", "穿越", "Incursion"),
-    "idol": ("神像", "神像", "Idol"),
+    "idol": ("雕像", "魔偶", "Idol"),
     "verisium": ("星耀矿石", "星耀礦石", "Verisium"),
     "vaal": ("瓦尔", "瓦爾", "Vaal"),
 ]

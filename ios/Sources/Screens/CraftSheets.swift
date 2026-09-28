@@ -109,7 +109,7 @@ struct CraftUseSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             if kind == .bone {
                 section(store.t("ios.craft.boneGrade")) {
-                    PotSegment(options: CraftCatalog.boneGrades(model.item.classCode).map { ($0, boneLabel($0)) }, selection: $cfg.boneGrade)
+                    PotSegment(options: CraftCatalog.boneGrades(model.item.classCode).map { ($0, CraftText.currency(CraftCatalog.boneName($0, model.item.classCode), store)) }, selection: $cfg.boneGrade)
                 }
             }
             if let sides = menu.sides, kind != .perfect || !(cfg.effect.map(CraftEngine.isAlloy) ?? false) {
@@ -271,13 +271,6 @@ struct CraftUseSheet: View {
         .disabled(why != nil)
     }
 
-    private func boneLabel(_ g: CraftCatalog.BoneGrade) -> String {
-        switch g {
-        case .gnawed: store.t("ios.craft.boneGnawed")
-        case .preserved: store.t("ios.craft.bonePreserved")
-        case .ancient: store.t("ios.craft.boneAncient")
-        }
-    }
 
     /// 完美精髓先删什么：按当前物品与结晶之兆，只会删一侧时写明前缀或后缀
     private func removesLine(_ e: SimEffect) -> String? {
@@ -301,7 +294,7 @@ struct CraftUseSheet: View {
         let list = model.options(kind).sorted { usable($0) && !usable($1) }
         let groups = kind == .perfect
             ? [(store.t("ios.craft.groupPerfectEssence"), list.filter { !CraftEngine.isAlloy($0) }), (store.t("ios.craft.groupAlloy"), list.filter(CraftEngine.isAlloy))]
-            : [(kind.title(store, grade: tile.grade), list)]
+            : [(kind.title(store, classCode: model.item.classCode, grade: tile.grade), list)]
         return VStack(alignment: .leading, spacing: 14) {
             ForEach(groups.filter { !$0.1.isEmpty }, id: \.0) { g in
                 section(g.0) {
