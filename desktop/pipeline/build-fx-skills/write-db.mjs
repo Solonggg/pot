@@ -5,7 +5,7 @@
  *   writeCurrencyDetails→ item(kind=currency) + item_ref('poe2db-currency') + item_currency_detail（去 effect_*）
  *   writeUniqueDetails  → item(kind=unique) + item_ref('poe2db-unique') + item_unique_detail（grp/base_/icon）
  *
- * item.id 由 itemId(kind,name) 确定性 hash 派生，与 build-modifier 已插入的 trade2 实体收敛（INSERT OR IGNORE）。
+ * item.id 由 itemId(kind,name) 确定性 hash 派生，与 build-modifier 已插入的 trade2 实体收敛；三语名以 poe2db 为准（覆盖交易站名）。
  * 顺序契约（index.mjs）：writeFxGemDetails 先于 writeFxSkills——技能 item_id 经宝石 item 存在性判定挂接（不违 FK）。
  * 每个 writer 事务批量 UPSERT，与 build-modifier/build-craft 复用同一 game.db（本管线在词库/做装域之后运行）。
  * author: wangjie
@@ -20,7 +20,7 @@ export function writeFxGemDetails(db, details, colorByGem = {}) {
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,'Gem',?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO UPDATE SET icon=COALESCE(excluded.icon, item.icon),
-       name_cn=COALESCE(item.name_cn, excluded.name_cn), name_tw=COALESCE(item.name_tw, excluded.name_tw)`
+       name_cn=COALESCE(excluded.name_cn, item.name_cn), name_tw=COALESCE(excluded.name_tw, item.name_tw)`
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-gem', ?, ?)")
   const insGem = db.prepare(
@@ -85,7 +85,7 @@ export function writeCurrencyDetails(db, details) {
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,'Currency',?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET name_cn=COALESCE(item.name_cn, excluded.name_cn), name_tw=COALESCE(item.name_tw, excluded.name_tw)`
+     ON CONFLICT(id) DO UPDATE SET name_cn=COALESCE(excluded.name_cn, item.name_cn), name_tw=COALESCE(excluded.name_tw, item.name_tw)`
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-currency', ?, ?)")
   const insCur = db.prepare(
@@ -120,7 +120,8 @@ export function writeUniqueDetails(db, details) {
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,'Unique',?,?,?,?,?,?,?,?)
-     ON CONFLICT(id) DO UPDATE SET icon=COALESCE(excluded.icon, item.icon)`
+     ON CONFLICT(id) DO UPDATE SET icon=COALESCE(excluded.icon, item.icon),
+       name_cn=COALESCE(excluded.name_cn, item.name_cn), name_tw=COALESCE(excluded.name_tw, item.name_tw)`
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-unique', ?, ?)")
   const insUniq = db.prepare(

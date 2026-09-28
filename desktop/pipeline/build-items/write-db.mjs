@@ -46,7 +46,7 @@ export function writeItemDetails(db, items) {
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO UPDATE SET class_code=excluded.class_code, icon=COALESCE(excluded.icon, item.icon),
-       name_cn=COALESCE(item.name_cn, excluded.name_cn), name_tw=COALESCE(item.name_tw, excluded.name_tw)`
+       name_cn=COALESCE(excluded.name_cn, item.name_cn), name_tw=COALESCE(excluded.name_tw, item.name_tw)`
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-item', ?, ?)")
   const insBase = db.prepare(

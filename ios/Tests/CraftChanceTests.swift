@@ -108,9 +108,9 @@ struct CraftChanceTests {
         let socketables = try api.simEffects(classCode: "Staff").filter { $0.kind == .socketable }
         #expect(!socketables.isEmpty && socketables.allSatisfy { $0.category != nil })
         #expect(socketables.first { $0.itemName == "Iron Rune" }?.category == "Rune")
-        // 交易站分类名优先，交易站没有的用 poe2db 类别行
+        // 类别名取 poe2db 类别行（简中国服用词）
         let names = try api.socketCategoryNames()
-        #expect(names["Soul Core"]?.cn == "灵魂核心" && names["Idol"]?.cn == "魔偶" && names["Abyssal Eye"]?.cn == "深渊之眼")
+        #expect(names["Soul Core"]?.cn == "灵核" && names["Idol"]?.cn == "雕像" && names["Idol"]?.tw == "魔偶" && names["Abyssal Eye"]?.cn == "深渊之眼")
         #expect(Set(names.keys) == ["Rune", "Soul Core", "Idol", "Abyssal Eye", "Congealed Mist"])
         #expect(Set(CraftKind.allCases.compactMap(\.socketCategory)) == Set(names.keys))
     }

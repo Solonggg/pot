@@ -150,12 +150,16 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
-    /// S8 通货译名：交易站名打底，item_term 覆盖。
+    /// S8 通货译名：游戏内译名一律取 poe2db（简中为国服用词）；没有 poe2db 页的物品只用交易站名、本地词典兜底繁中，简中回退英文。
     func currencyAlias() throws -> [String: CurrencyAliasEntry] {
         try cached("currencyAlias") {
             var out: [String: CurrencyAliasEntry] = [:]
-            for r in try db.rows("SELECT name_en, market_name_cn, market_name_tw FROM item WHERE market_id IS NOT NULL")
-                + db.rows("SELECT term_en, term_cn, term_tw FROM item_term") {
+            for r in try db.rows("SELECT name_en, NULL, market_name_tw FROM item WHERE market_id IS NOT NULL")
+                + db.rows("SELECT term_en, NULL, term_tw FROM item_term")
+                + db.rows("""
+                    SELECT i.name_en, i.name_cn, i.name_tw FROM item i
+                    WHERE EXISTS (SELECT 1 FROM item_ref r WHERE r.item_id = i.id AND r.source LIKE 'poe2db-%')
+                    """) {
                 out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
             }
             return out
@@ -228,7 +232,7 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
-    /// 镶嵌物类别三语（键为英文）：交易站分类名（market_filter_option）优先，没有的取 poe2db 详情页类别行。
+    /// 镶嵌物类别三语（键为英文）：poe2db 详情页类别行。
     func socketCategoryNames() throws -> [String: CurrencyAliasEntry] {
         try cached("socketCategoryNames") {
             var out: [String: CurrencyAliasEntry] = [:]
@@ -236,9 +240,6 @@ final class GameDataApi: @unchecked Sendable {
                 SELECT DISTINCT d.category_en, d.category_cn, d.category_tw FROM item_currency_detail d
                 JOIN item_currency_effect e ON e.item_id = d.item_id WHERE e.kind = 'socketable' AND d.category_en IS NOT NULL
                 """) {
-                out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
-            }
-            for r in try db.rows("SELECT name_en, name_cn, name_tw FROM market_filter_option WHERE option_id LIKE 'currency.%'") where out[r[0] ?? ""] != nil {
                 out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
             }
             return out

@@ -11667,7 +11667,7 @@
        ],
        "headTag": "Support"
       },
-      "nameCn": "西瑞尔的耕植",
+      "nameCn": "西雷尔的教化",
       "nameTw": "西瑞爾的耕植",
       "variant": "gem",
       "cn": {
@@ -12298,20 +12298,20 @@
    "name": "currencyAlias S8",
    "input": null,
    "output": {
-    "count": 832,
-    "withCn": 832,
-    "withTw": 832,
+    "count": 4013,
+    "withCn": 3907,
+    "withTw": 4013,
     "first": {
      "Omen of Resurgence": {
-      "cn": "复兴之兆",
+      "cn": "复苏预兆",
       "tw": "復興之兆"
      },
      "Lesser Essence of Insulation": {
-      "cn": "低阶隔绝精髓",
+      "cn": "次级绝缘精华",
       "tw": "低階隔絕精髓"
      },
      "Warding Rune of Obsession": {
-      "cn": "执念保护符文",
+      "cn": "痴迷之结界符文",
       "tw": "執念保護符文"
      }
     },

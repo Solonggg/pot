@@ -321,7 +321,7 @@ enum CraftText {
         return (store.lang == .tw ? alias?.tw : store.lang == .cn ? alias?.cn : nil) ?? en
     }
 
-    /// 镶嵌物类别名：交易站分类名优先，没有的用 poe2db 详情页类别三语
+    /// 镶嵌物类别名：poe2db 详情页类别三语
     static func socketCategory(_ en: String, _ store: AppStore) -> String {
         let names = (try? store.gameData?.socketCategoryNames())?[en]
         return pick(store.lang, en: en, tw: names?.tw, cn: names?.cn)
