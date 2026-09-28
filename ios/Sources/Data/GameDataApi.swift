@@ -228,16 +228,34 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    /// 镶嵌物类别三语（键为英文）：交易站分类名（market_filter_option）优先，没有的取 poe2db 详情页类别行。
+    func socketCategoryNames() throws -> [String: CurrencyAliasEntry] {
+        try cached("socketCategoryNames") {
+            var out: [String: CurrencyAliasEntry] = [:]
+            for r in try db.rows("""
+                SELECT DISTINCT d.category_en, d.category_cn, d.category_tw FROM item_currency_detail d
+                JOIN item_currency_effect e ON e.item_id = d.item_id WHERE e.kind = 'socketable' AND d.category_en IS NOT NULL
+                """) {
+                out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
+            }
+            for r in try db.rows("SELECT name_en, name_cn, name_tw FROM market_filter_option WHERE option_id LIKE 'currency.%'") where out[r[0] ?? ""] != nil {
+                out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
+            }
+            return out
+        }
+    }
+
     /// S14 某基底可用的精髓与镶嵌物效果（item_currency_effect），通货名取英文原名。
     func simEffects(classCode: String) throws -> [SimEffect] {
         try cached("simEffects|" + classCode) {
             try db.rows("""
-                SELECT e.id, e.kind, i.name_en, e.gen, e.is_perfect, e.stat_id, e.text_en, e.text_cn, e.text_tw
-                FROM item_currency_effect e JOIN item i ON i.id = e.item_id WHERE e.class_code = ? ORDER BY e.id
+                SELECT e.id, e.kind, i.name_en, e.gen, e.is_perfect, e.stat_id, e.text_en, e.text_cn, e.text_tw, d.category_en
+                FROM item_currency_effect e JOIN item i ON i.id = e.item_id
+                LEFT JOIN item_currency_detail d ON d.item_id = e.item_id WHERE e.class_code = ? ORDER BY e.id
                 """, [classCode]).map { r in
                 SimEffect(id: Int(r[0] ?? "") ?? 0, kind: r[1] == "essence" ? .essence : .socketable, itemName: r[2] ?? "",
                           side: r[3].flatMap { AffixSide(rawValue: $0) }, perfect: r[4] == "1", statId: r[5],
-                          textEn: r[6] ?? "", textCn: r[7], textTw: r[8])
+                          textEn: r[6] ?? "", textCn: r[7], textTw: r[8], category: r[9])
             }
         }
     }

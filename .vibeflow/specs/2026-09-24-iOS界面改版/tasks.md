@@ -83,6 +83,12 @@
 - evidence: evidence/T14-craft-tray-no-chevron.png（精髓、完美精髓·合金、遗骨格子无箭头）
 - next: 无
 
+## T15 镶嵌物按官方类别分组（D21）
+- status: done
+- depends: T14
+- evidence: evidence/T15-desktop-test.log（check:data 通过、typecheck 通过、桌面 921 测试全过，含镶嵌物三语类别断言）；evidence/T15-ios-test.log（121 测试全过，新增 socketablesCarryCategory）；evidence/T15-tray-staff.png（战杖：巧匠石、符文、灵魂核心、魔偶）、T15-tray-helmet.png（头盔五类，第五、六格换行）、T15-sheet-rune.png（符文弹层只列符文）
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

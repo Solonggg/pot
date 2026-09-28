@@ -103,6 +103,18 @@ struct CraftChanceTests {
         #expect(byName["Portent Amulet"].map { ($0.prefix, $0.suffix) } ?? (0, 0) == (0, -1))
     }
 
+    @MainActor @Test func socketablesCarryCategory() throws {
+        let api = try GameDataApi(db: GameDB())
+        let socketables = try api.simEffects(classCode: "Staff").filter { $0.kind == .socketable }
+        #expect(!socketables.isEmpty && socketables.allSatisfy { $0.category != nil })
+        #expect(socketables.first { $0.itemName == "Iron Rune" }?.category == "Rune")
+        // 交易站分类名优先，交易站没有的用 poe2db 类别行
+        let names = try api.socketCategoryNames()
+        #expect(names["Soul Core"]?.cn == "灵魂核心" && names["Idol"]?.cn == "魔偶" && names["Abyssal Eye"]?.cn == "深渊之眼")
+        #expect(Set(names.keys) == ["Rune", "Soul Core", "Idol", "Abyssal Eye", "Congealed Mist"])
+        #expect(Set(CraftKind.allCases.compactMap(\.socketCategory)) == Set(names.keys))
+    }
+
     @Test func addChancesNormaliseOverOpenSides() {
         let all = Dictionary(uniqueKeysWithValues: engine.addChances(item(.normal, [])).map { ($0.mod.family, $0.chance) })
         #expect(near(all["A"], 0.125) && near(all["B"], 0.375) && near(all["V"], 0.25))

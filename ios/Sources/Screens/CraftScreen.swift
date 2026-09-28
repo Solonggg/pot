@@ -8,7 +8,8 @@ import SwiftUI
 
 /// 托盘里的一种通货；蜕变、增幅、富豪、崇高、混沌分普通、高阶、完美三档，各占一格。
 enum CraftKind: String, CaseIterable, Identifiable {
-    case transmute, augment, regal, alchemy, exalt, chaos, annul, fracture, essence, perfect, bone, contempt, artificer, socket
+    case transmute, augment, regal, alchemy, exalt, chaos, annul, fracture, essence, perfect, bone, contempt, artificer
+    case rune, soulCore, idol, abyssalEye, congealedMist
     var id: String { rawValue }
 
     /// 各档英文名；不分档的只有一项
@@ -26,7 +27,23 @@ enum CraftKind: String, CaseIterable, Identifiable {
         case .essence: ["Greater Essence of Battle"]
         case .perfect: ["Perfect Essence of Battle"]
         case .bone, .contempt: [""]
-        case .socket: ["Iron Rune"]
+        case .rune: ["Iron Rune"]
+        case .soulCore: ["Soul Core of Tacati"]
+        case .idol: ["Idol of Thruldana"]
+        case .abyssalEye: ["Amanamu's Gaze"]
+        case .congealedMist: ["Raven-Touched Shard"]
+        }
+    }
+
+    /// 镶嵌物类别（poe2db 详情页类别行英文，对应 SimEffect.category）；不是镶嵌物为 nil
+    var socketCategory: String? {
+        switch self {
+        case .rune: "Rune"
+        case .soulCore: "Soul Core"
+        case .idol: "Idol"
+        case .abyssalEye: "Abyssal Eye"
+        case .congealedMist: "Congealed Mist"
+        default: nil
         }
     }
 
@@ -46,19 +63,18 @@ enum CraftKind: String, CaseIterable, Identifiable {
         case .perfect: store.t("ios.craft.kindPerfect")
         case .bone: store.t("ios.craft.kindBone")
         case .contempt: store.t("ios.craft.kindContempt")
-        case .socket: store.t("ios.craft.kindSocket")
-        default: CraftText.currency(grades[grade], store)
+        default: socketCategory.map { CraftText.socketCategory($0, store) } ?? CraftText.currency(grades[grade], store)
         }
     }
 
     /// 要先选具体通货的（精髓、遗骨、镶嵌物）
-    var needsPick: Bool { self == .essence || self == .perfect || self == .bone || self == .socket }
+    var needsPick: Bool { self == .essence || self == .perfect || self == .bone || socketCategory != nil }
 
     static let sections: [(key: String, kinds: [CraftKind])] = [
         ("ios.craft.groupBasic", [.transmute, .augment, .regal, .alchemy]),
         ("ios.craft.groupRare", [.exalt, .chaos, .annul, .fracture]),
         ("ios.craft.groupDeterministic", [.essence, .perfect, .bone, .contempt]),
-        ("ios.craft.groupSocket", [.artificer, .socket]),
+        ("ios.craft.groupSocket", [.artificer, .rune, .soulCore, .idol, .abyssalEye, .congealedMist]),
     ]
 }
 
@@ -98,7 +114,7 @@ struct CraftConfig: Equatable {
         case .bone: .desecrate(grade: boneGrade, side: side, lord: lord, echoes: echoes)
         case .contempt: .contempt
         case .artificer: .addSocket
-        case .socket: effect.map { .socket($0) }
+        case .rune, .soulCore, .idol, .abyssalEye, .congealedMist: effect.map { .socket($0) }
         }
     }
 }
@@ -180,7 +196,7 @@ final class CraftModel {
         var cfg = CraftConfig()
         cfg.grade = t.grade
         switch t.kind {
-        case .essence, .perfect, .socket:
+        case .essence, .perfect, .rune, .soulCore, .idol, .abyssalEye, .congealedMist:
             var first: CraftBlock?
             for e in options(t.kind) {
                 cfg.effect = e
@@ -210,8 +226,9 @@ final class CraftModel {
         switch k {
         case .essence: return pools.essences.filter { !$0.perfect }
         case .perfect: return pools.essences.filter(\.perfect)
-        case .socket:
-            return Dictionary(grouping: pools.socketables, by: \.itemName).values.compactMap(\.first).sorted { $0.itemName < $1.itemName }
+        case .rune, .soulCore, .idol, .abyssalEye, .congealedMist:
+            let list = pools.socketables.filter { $0.category == k.socketCategory }
+            return Dictionary(grouping: list, by: \.itemName).values.compactMap(\.first).sorted { $0.itemName < $1.itemName }
         default: return []
         }
     }
@@ -302,6 +319,12 @@ enum CraftText {
     static func currency(_ en: String, _ store: AppStore) -> String {
         let alias = (try? store.gameData?.currencyAlias())?[en]
         return (store.lang == .tw ? alias?.tw : store.lang == .cn ? alias?.cn : nil) ?? en
+    }
+
+    /// 镶嵌物类别名：交易站分类名优先，没有的用 poe2db 详情页类别三语
+    static func socketCategory(_ en: String, _ store: AppStore) -> String {
+        let names = (try? store.gameData?.socketCategoryNames())?[en]
+        return pick(store.lang, en: en, tw: names?.tw, cn: names?.cn)
     }
 
     /// 几率百分比：1% 以下两位小数，其余一位
@@ -518,12 +541,15 @@ struct CraftScreen: View {
     private var tray: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(CraftKind.sections, id: \.key) { section in
-                // 液态怨恨只对珠宝显示
-                let kinds = section.kinds.filter { $0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil }
+                // 液态怨恨只对珠宝显示；当前基底没有的镶嵌物类别不显示
+                let kinds = section.kinds.filter {
+                    ($0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil) && ($0.socketCategory == nil || !model.options($0).isEmpty)
+                }
                 let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
-                // 同一通货的各档竖排：第 g 行放各通货的第 g 档，没有这一档的留空
-                let rows = (0 ..< (kinds.map(\.grades.count).max() ?? 1)).map { g in
-                    kinds.map { k in g < k.grades.count ? CraftTile(kind: k, grade: g) : nil }
+                // 同一通货的各档竖排：第 g 行放各通货的第 g 档，没有这一档的留空；一行超过 4 格换行
+                let rows = (0 ..< (kinds.map(\.grades.count).max() ?? 1)).flatMap { g in
+                    let row = kinds.map { k in g < k.grades.count ? CraftTile(kind: k, grade: g) : nil }
+                    return stride(from: 0, to: row.count, by: 4).map { Array(row[$0 ..< min($0 + 4, row.count)]) }
                 }
                 // 当前物品整组都用不了时不显示这一组
                 if tiles.contains(where: { model.firstBlock($0) == nil }) {
