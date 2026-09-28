@@ -2,7 +2,8 @@
  * 通货三语详情构建（poe2db 多分类列表页并集 + 逐通货详情页 popup）——纯抓取+解析+组装层，
  * 无 node:sqlite / 固定磁盘缓存依赖；fetchText / pool 由调用方注入，供构建管线（build-fx-skills/currency.mjs）
  * 与运行时应用内同步（datasync gamedetails 域）共用。写库（currency_detail）由调用方各自处理。
- * 产出 details[nameEn] = { stackMax?, variant?, nameCn?, nameTw?, en, cn?, tw? }（键序固定），
+ * 产出 details[nameEn] = { stackMax?, variant?, nameCn?, nameTw?, category?, en, cn?, tw? }（键序固定；
+ * category 为详情页类别行三语 {en, cn?, tw?}，如 Rune / Soul Core / Idol），
  * 与 write-db.mjs 的 writeCurrencyDetails 入参形状一致。
  * author: wangjie
  */
@@ -128,6 +129,7 @@ export async function buildCurrencyDetailsData({ fetchText, pool, log = () => {}
     }
     if (per.cn?.name) entry.nameCn = per.cn.name
     if (per.tw?.name) entry.nameTw = per.tw.name
+    if (per.us.category) entry.category = { en: per.us.category, cn: per.cn?.category, tw: per.tw?.category }
     if (per.cn) entry.cn = body(per.cn)
     if (per.tw) entry.tw = body(per.tw)
     rows.push({ slug, nameEn: per.us.name, entry })
@@ -146,6 +148,7 @@ export async function buildCurrencyDetailsData({ fetchText, pool, log = () => {}
     if (entry.variant) ordered.variant = entry.variant
     if (entry.nameCn) ordered.nameCn = entry.nameCn
     if (entry.nameTw) ordered.nameTw = entry.nameTw
+    if (entry.category) ordered.category = entry.category
     ordered.en = entry.en
     if (entry.cn) ordered.cn = entry.cn
     if (entry.tw) ordered.tw = entry.tw

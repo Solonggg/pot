@@ -57,6 +57,11 @@ describe('game.db 游戏内容详情五表', () => {
     expect(obj.lines.length).toBeGreaterThan(0)
   })
 
+  it('item_currency_detail：镶嵌物带三语类别', () => {
+    expect(one("SELECT category_en || '|' || category_tw FROM item_currency_detail d JOIN item i ON i.id = d.item_id WHERE i.name_en = 'Iron Rune'")).toBe('Rune|符文')
+    expect(one("SELECT category_en FROM item_currency_detail d JOIN item i ON i.id = d.item_id WHERE i.name_en = 'Raven-Touched Shard'")).toBe('Congealed Mist')
+  })
+
   it('item_unique_detail：抽一条 tt_en 可解析出 lines 数组', () => {
     const tt = one('SELECT tt_en FROM item_unique_detail LIMIT 1')
     const obj = JSON.parse(String(tt))

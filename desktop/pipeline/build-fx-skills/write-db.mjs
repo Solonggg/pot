@@ -88,7 +88,7 @@ export function writeCurrencyDetails(db, details) {
   )
   const insRef = db.prepare("INSERT OR IGNORE INTO item_ref (source, ext_key, item_id) VALUES ('poe2db-currency', ?, ?)")
   const insCur = db.prepare(
-    'INSERT OR IGNORE INTO item_currency_detail (item_id, stack_max, variant, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?)'
+    'INSERT OR IGNORE INTO item_currency_detail (item_id, stack_max, variant, tt_en, tt_cn, tt_tw, category_en, category_cn, category_tw) VALUES (?,?,?,?,?,?,?,?,?)'
   )
   let n = 0
   db.exec('BEGIN')
@@ -98,7 +98,8 @@ export function writeCurrencyDetails(db, details) {
     insRef.run(nameEn, id)
     const info = insCur.run(
       id, d.stackMax ?? null, d.variant ?? null,
-      JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null
+      JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null,
+      d.category?.en ?? null, d.category?.cn ?? null, d.category?.tw ?? null
     )
     if (info.changes) n++
   }

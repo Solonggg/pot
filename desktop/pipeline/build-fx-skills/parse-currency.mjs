@@ -25,7 +25,7 @@
  *     div.FlavourText  → 传奇/风味文本（钥匙 / 碎片 / 论文，斜体，按 <br> 拆行）
  *     div.default.fst-italic → 用法提示（斜体灰，按换行拆多行）
  *   游戏内 tooltip 只显示堆叠数量属性行，故 property 仅保留含 "N / M" 的堆叠行，
- *   类别行（Soul Core / Omen / Vault Keys …）丢弃；由此产生的多余分隔线归并。
+ *   类别行（Soul Core / Omen / Vault Keys …）不进 tooltip，另存为 category；由此产生的多余分隔线归并。
  *   各效果块（implicit/explicit/bonded）统一归为 mod 行（渲染同蓝色词缀风格），
  *   段间 separator 保留以维持分组。
  *
@@ -88,10 +88,10 @@ const STACK_RE = /(\d[\d,]*)\s*\/\s*(\d[\d,]*)/
 const MIN_MOD_LEVEL_RE = /data-keyword="BetterCurrencyMinimumLevel"/
 
 /**
- * 解析单语详情页首个 CurrencyPopup / NormalPopup → { name, stackMax?, lines }；
+ * 解析单语详情页首个 CurrencyPopup / NormalPopup → { name, stackMax?, category?, lines }；
  * 找不到 popup 或名称返回 null。
  * @param {string} html
- * @returns {null | {name:string, stackMax?:number, lines:object[]}}
+ * @returns {null | {name:string, stackMax?:number, category?:string, lines:object[]}}
  */
 export function parseCurrencyPopup(html) {
   const popM = html.match(/newItemPopup\s+(?:[Cc]urrency|Normal)Popup/)
@@ -116,12 +116,14 @@ export function parseCurrencyPopup(html) {
   const body = html.slice(contentStart, region)
 
   let stackMax
+  let category
   const lines = []
   TOKEN_RE.lastIndex = 0
   let m
   while ((m = TOKEN_RE.exec(body))) {
     if (m[1] !== undefined) {
-      // 属性行：保留堆叠数量行与「最低词缀等级」行（游戏内 tooltip 显示这两条属性），类别行丢弃
+      // 属性行：保留堆叠数量行与「最低词缀等级」行（游戏内 tooltip 显示这两条属性）；
+      // 类别行（Rune / Soul Core / Idol …）不进 tooltip，取首条存为 category
       const segs = toSegs(m[1])
       const plain = segs.map((s) => s.t).join('')
       const sm = plain.match(STACK_RE)
@@ -130,6 +132,8 @@ export function parseCurrencyPopup(html) {
         lines.push({ k: 'prop', s: segs })
       } else if (MIN_MOD_LEVEL_RE.test(m[1])) {
         lines.push({ k: 'prop', s: segs })
+      } else if (category === undefined && !/[:：]/.test(plain)) {
+        category = plain.trim() || undefined
       }
     } else if (m[2] !== undefined) {
       const s = toSegs(m[2])
@@ -167,5 +171,6 @@ export function parseCurrencyPopup(html) {
 
   const out = { name, lines: compact }
   if (stackMax !== undefined && Number.isFinite(stackMax)) out.stackMax = stackMax
+  if (category) out.category = category
   return out
 }

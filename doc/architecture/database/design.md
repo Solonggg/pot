@@ -53,7 +53,7 @@ flowchart LR
 | `item_base_detail` | 基础物品与 poe2db 目录维度 |
 | `item_unique_detail` | 暗金详情 |
 | `item_gem_detail` | 宝石详情、属性、类型和 hover 资源 |
-| `item_currency_detail` | 通货 tooltip 与堆叠信息 |
+| `item_currency_detail` | 通货 tooltip、堆叠信息与类别（`category_*`，poe2db 详情页类别行三语，如 Rune / Soul Core / Idol；做装托盘按它给镶嵌物分组） |
 | `item_currency_effect` | 精髓/镶嵌物对具体物品类别的词缀效果 |
 | `item_skill_effect` | 游戏特效目录，允许不关联宝石 |
 

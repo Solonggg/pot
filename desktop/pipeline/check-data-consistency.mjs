@@ -10,7 +10,7 @@
  *      item_base_detail）行数达阈值，tt_en 列抽样 JSON.parse 通过；
  *      item_gem_detail.attr/gem_kind 值域、item_base_detail.grp 值域、item_base_detail 通货单源
  *      JOIN 无断链（经 item_id/name_en 双路径，同 gamefiles 读侧 §9.7 修正 4）、item_unique_detail.grp
- *      四分组齐全 + 图标覆盖率；
+ *      四分组齐全 + 图标覆盖率；镶嵌物都带类别（item_currency_detail.category_en）；
  *   5. 异界标记：换界石与 8 类碑牌词缀池非空、预设齐全、岛屿传言 20 条且评级合法。
  * 任一失败以非零码中断（打包前 check:data）。
  * author: wangjie
@@ -228,6 +228,20 @@ if (existing.has('item_base_detail') && existing.has('item_currency_detail')) {
   } else fail('item_base_detail 无 tt_en 非 NULL 行（疑似全部被置空，异常）')
 } else if (existing.has('item_base_detail')) {
   fail('item_base_detail 存在但 item_currency_detail 缺失，无法校验通货单源 JOIN')
+}
+
+// 4.4 镶嵌物类别：item_currency_effect 里每个镶嵌物都要在 item_currency_detail 带 category_en
+//     （poe2db 详情页类别行，做装托盘按它分组）。
+if (existing.has('item_currency_effect') && existing.has('item_currency_detail')) {
+  const miss = db
+    .prepare(
+      `SELECT COUNT(DISTINCT e.item_id) n FROM item_currency_effect e
+       LEFT JOIN item_currency_detail d ON d.item_id = e.item_id
+       WHERE e.kind = 'socketable' AND d.category_en IS NULL`
+    )
+    .get().n
+  if (miss === 0) console.log('[check-data] ✓ 镶嵌物都带类别（item_currency_detail.category_en）')
+  else fail(`${miss} 个镶嵌物缺类别（item_currency_detail.category_en 为空）`)
 }
 
 // 4.5 item_unique_detail.grp 值域 + 图标覆盖（归档设计 §9.7 修正 4 原样保留）：

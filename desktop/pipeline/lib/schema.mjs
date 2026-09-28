@@ -81,7 +81,8 @@ CREATE TABLE item_gem_detail (
 CREATE TABLE item_currency_detail (
   item_id INTEGER PRIMARY KEY REFERENCES item(id),
   stack_max INTEGER, variant TEXT,
-  tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT
+  tt_en TEXT NOT NULL, tt_cn TEXT, tt_tw TEXT,
+  category_en TEXT, category_cn TEXT, category_tw TEXT
 );
 CREATE TABLE item_currency_effect (
   id INTEGER PRIMARY KEY,
