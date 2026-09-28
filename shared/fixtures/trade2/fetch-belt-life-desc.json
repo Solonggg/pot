@@ -1,0 +1,1206 @@
+{
+ "result": [
+  {
+   "id": "824402b958cd47edf1f918d277c3e5bac744d7933764847db886b7759bfa9173",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-07-22T06:11:00Z",
+    "stash": {
+     "name": "~price 300 divine",
+     "x": 38,
+     "y": 0
+    },
+    "price": {
+     "type": "~price",
+     "amount": 300,
+     "currency": "divine"
+    },
+    "account": {
+     "name": "Seller#0001",
+     "online": {
+      "league": "Forbidden Rites"
+     },
+     "lastCharacterName": "SellerChar1",
+     "language": "en_US",
+     "realm": "poe2"
+    },
+    "whisper": "@SellerChar1 Hi, I would like to buy your Cat O' Nine Tails Utility Belt listed for 300 divine in Runes of Aldur (stash tab \"~price 300 divine\"; position: left 39, top 1)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXVlcy9DYXRPTmluZVRhaWxzIiwidyI6MiwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/292ebc8389/CatONineTails.png",
+    "league": "Runes of Aldur",
+    "id": "824402b958cd47edf1f918d277c3e5bac744d7933764847db886b7759bfa9173",
+    "name": "Cat O' Nine Tails",
+    "typeLine": "Utility Belt",
+    "baseType": "Utility Belt",
+    "rarity": "Unique",
+    "ilvl": 82,
+    "identified": true,
+    "corrupted": true,
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "55",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Has 2 [Charm] Slots",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "20% of [Flask|Flask] Recovery applied Instantly",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_462041840",
+      "mods": [
+       {
+        "level": 69,
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+195 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "120",
+          "max": "200"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Regenerate 5% of maximum Life per second if you have been Hit [Recently]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2201614328",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "40% increased Life Recovery rate",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3240073117",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "25",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Life Recovery other than [Flask|Flasks] cannot Recover Life to above [LowLife|Low Life]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_451403019",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Gain [Physical|Physical] [Thorns|Thorns] damage equal to 8% - 12% of maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2163764037",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "8",
+          "max": "8"
+         },
+         {
+          "min": "12",
+          "max": "12"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "flavourText": [
+     "A Templar thinks he's righteous for flogging\r",
+     "himself once for every ten lashings he gives."
+    ],
+    "frameType": 3,
+    "frameTypeId": "Unique",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3299347043",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_2201614328",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3240073117",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_451403019",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2163764037",
+        [
+         4
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ],
+       [
+        "implicit.stat_462041840",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "51abf9b4064675fbda5b43e7b04e6f6135964b92aab1fe2e40586ee076391ed8",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-17T17:11:19Z",
+    "stash": {
+     "name": "~price 5 divine",
+     "x": 16,
+     "y": 5
+    },
+    "price": {
+     "type": "~price",
+     "amount": 5,
+     "currency": "divine"
+    },
+    "account": {
+     "name": "Seller#0002",
+     "online": {
+      "league": "Runes of Aldur"
+     },
+     "lastCharacterName": "SellerChar2",
+     "language": "ko_KR",
+     "realm": "poe2"
+    },
+    "whisper": "@SellerChar2 안녕하세요, 5 divine(으)로 올려놓은 Runes of Aldur 리그의 아홉 꼬리 고양이 특수 허리띠(을)를 구매하고 싶습니다 (보관함 탭 \"~price 5 divine\", 위치: 왼쪽 17, 상단 6)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXVlcy9DYXRPTmluZVRhaWxzIiwidyI6MiwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/292ebc8389/CatONineTails.png",
+    "league": "Runes of Aldur",
+    "id": "51abf9b4064675fbda5b43e7b04e6f6135964b92aab1fe2e40586ee076391ed8",
+    "name": "Cat O' Nine Tails",
+    "typeLine": "Utility Belt",
+    "baseType": "Utility Belt",
+    "rarity": "Unique",
+    "ilvl": 81,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "55",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Has 1 [Charm] Slot",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "20% of [Flask|Flask] Recovery applied Instantly",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_462041840",
+      "mods": [
+       {
+        "level": 69,
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+192 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "120",
+          "max": "200"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Regenerate 5% of maximum Life per second if you have been Hit [Recently]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2201614328",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "33% increased Life Recovery rate",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3240073117",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "25",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Life Recovery other than [Flask|Flasks] cannot Recover Life to above [LowLife|Low Life]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_451403019",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Gain [Physical|Physical] [Thorns|Thorns] damage equal to 8% - 12% of maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2163764037",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "8",
+          "max": "8"
+         },
+         {
+          "min": "12",
+          "max": "12"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "flavourText": [
+     "A Templar thinks he's righteous for flogging\r",
+     "himself once for every ten lashings he gives."
+    ],
+    "frameType": 3,
+    "frameTypeId": "Unique",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3299347043",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_2201614328",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3240073117",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_451403019",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2163764037",
+        [
+         4
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ],
+       [
+        "implicit.stat_462041840",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "eca08e5ad6ebcc4130391c2df09e65329261a8fcdee61df9596807bbd2902c96",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-07T20:31:19Z",
+    "stash": {
+     "name": "~price 150 divine",
+     "x": 38,
+     "y": 0
+    },
+    "price": {
+     "type": "~price",
+     "amount": 150,
+     "currency": "divine"
+    },
+    "account": {
+     "name": "Seller#0003",
+     "online": {
+      "league": "Runes of Aldur"
+     },
+     "lastCharacterName": "SellerChar3",
+     "language": "ko_KR",
+     "realm": "poe2"
+    },
+    "whisper": "@SellerChar3 안녕하세요, 150 divine(으)로 올려놓은 Runes of Aldur 리그의 아홉 꼬리 고양이 특수 허리띠(을)를 구매하고 싶습니다 (보관함 탭 \"~price 150 divine\", 위치: 왼쪽 39, 상단 1)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXVlcy9DYXRPTmluZVRhaWxzIiwidyI6MiwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/292ebc8389/CatONineTails.png",
+    "league": "Runes of Aldur",
+    "id": "eca08e5ad6ebcc4130391c2df09e65329261a8fcdee61df9596807bbd2902c96",
+    "name": "Cat O' Nine Tails",
+    "typeLine": "Utility Belt",
+    "baseType": "Utility Belt",
+    "rarity": "Unique",
+    "ilvl": 74,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "55",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "Has 1 [Charm] Slot",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "20% of [Flask|Flask] Recovery applied Instantly",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_462041840",
+      "mods": [
+       {
+        "level": 69,
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+188 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "120",
+          "max": "200"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Regenerate 5% of maximum Life per second if you have been Hit [Recently]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2201614328",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "36% increased Life Recovery rate",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3240073117",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "25",
+          "max": "50"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Life Recovery other than [Flask|Flasks] cannot Recover Life to above [LowLife|Low Life]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_451403019",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Gain [Physical|Physical] [Thorns|Thorns] damage equal to 8% - 12% of maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2163764037",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "8",
+          "max": "8"
+         },
+         {
+          "min": "12",
+          "max": "12"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "flavourText": [
+     "A Templar thinks he's righteous for flogging\r",
+     "himself once for every ten lashings he gives."
+    ],
+    "frameType": 3,
+    "frameTypeId": "Unique",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3299347043",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_2201614328",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3240073117",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_451403019",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_2163764037",
+        [
+         4
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ],
+       [
+        "implicit.stat_462041840",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "ec3bde2aeb1b44b0199fc85dbd08e3934fe920b268d94cd04c5324ec59f68b93",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-06-13T10:04:57Z",
+    "stash": {
+     "name": "~b/o 1 exalted",
+     "x": 7,
+     "y": 12
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "exalted"
+    },
+    "account": {
+     "name": "Seller#0004",
+     "online": {
+      "league": "Runes of Aldur"
+     },
+     "lastCharacterName": "SellerChar4",
+     "language": "en_US",
+     "realm": "poe2"
+    },
+    "whisper": "@SellerChar4 Hi, I would like to buy your Armageddon Clasp Linen Belt listed for 1 exalted in Runes of Aldur (stash tab \"~b/o 1 exalted\"; position: left 8, top 13)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwMiIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/45c1e6bfa2/Belt02.png",
+    "league": "Runes of Aldur",
+    "id": "ec3bde2aeb1b44b0199fc85dbd08e3934fe920b268d94cd04c5324ec59f68b93",
+    "name": "Armageddon Clasp",
+    "typeLine": "Linen Belt",
+    "baseType": "Linen Belt",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "52",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "24% increased Mana Recovery from [Flask|Flasks]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_2222186378",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "30"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Has 3 [Charm] Slots",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+123 to [Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_809229260",
+      "mods": [
+       {
+        "name": "Plated",
+        "tier": "P6",
+        "level": 33,
+        "magnitudes": [
+         {
+          "min": "108",
+          "max": "140"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+174 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Fecund",
+        "tier": "P1",
+        "level": 65,
+        "magnitudes": [
+         {
+          "min": "150",
+          "max": "174"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+19% to [Resistances|Lightning Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1671376347",
+      "mods": [
+       {
+        "name": "of the Storm",
+        "tier": "S6",
+        "level": 25,
+        "magnitudes": [
+         {
+          "min": "16",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "1.2 Life Regeneration per second",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3325883026",
+      "mods": [
+       {
+        "name": "of the Newt",
+        "tier": "S9",
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "2"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "25% increased [Flask|Flask] Charges gained",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1836676211",
+      "mods": [
+       {
+        "name": "of Pouring",
+        "tier": "S3",
+        "level": 48,
+        "magnitudes": [
+         {
+          "min": "23",
+          "max": "28"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_809229260",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_1671376347",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3325883026",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1836676211",
+        [
+         4
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_2222186378",
+        [
+         0
+        ]
+       ],
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "783cfa92208df98dc1ec94a8e65b591a7a42cab5953385948b3c94ecc1a282c7",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-22T20:29:38Z",
+    "stash": {
+     "name": "~price 3 transmute",
+     "x": 20,
+     "y": 19
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "exalted"
+    },
+    "account": {
+     "name": "Seller#0005",
+     "online": {
+      "league": "Runes of Aldur"
+     },
+     "lastCharacterName": "SellerChar5",
+     "language": "de_DE",
+     "realm": "poe2"
+    },
+    "whisper": "@SellerChar5 Hi, ich möchte 'Grauenvolle Fessel Plattengürtel' zum angebotenen Preis von 1 exalted in der Runes of Aldur-Liga kaufen (Truhenfach \"~price 3 transmute\"; Position: 21 von links, 20 von oben)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwNSIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/510a304252/Belt05.png",
+    "league": "Runes of Aldur",
+    "id": "783cfa92208df98dc1ec94a8e65b591a7a42cab5953385948b3c94ecc1a282c7",
+    "name": "Dread Shackle",
+    "typeLine": "Plate Belt",
+    "baseType": "Plate Belt",
+    "rarity": "Rare",
+    "ilvl": 81,
+    "identified": true,
+    "note": "~price 1 exalted",
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "64",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "+161 to [Armour]",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_809229260",
+      "mods": [
+       {
+        "level": 31,
+        "magnitudes": [
+         {
+          "min": "140",
+          "max": "180"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Has 2 [Charm] Slots",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+334 to [Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_809229260",
+      "mods": [
+       {
+        "name": "Unmoving",
+        "tier": "P1",
+        "level": 80,
+        "magnitudes": [
+         {
+          "min": "312",
+          "max": "351"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+174 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Fecund",
+        "tier": "P1",
+        "level": 65,
+        "magnitudes": [
+         {
+          "min": "150",
+          "max": "174"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "38% increased [Flask] Mana Recovery rate",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1412217137",
+      "mods": [
+       {
+        "name": "Inspiring",
+        "tier": "P1",
+        "level": 63,
+        "magnitudes": [
+         {
+          "min": "35",
+          "max": "40"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "2 Life Regeneration per second",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3325883026",
+      "mods": [
+       {
+        "name": "of the Newt",
+        "tier": "S9",
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "2"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "20% reduced [Flask|Flask] Charges used",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_644456512",
+      "mods": [
+       {
+        "name": "of Reveling",
+        "tier": "S2",
+        "level": 72,
+        "magnitudes": [
+         {
+          "min": "22",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+143 to [StunThreshold|Stun Threshold]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_915769802",
+      "mods": [
+       {
+        "name": "of Platinum Skin",
+        "tier": "S4",
+        "level": 45,
+        "magnitudes": [
+         {
+          "min": "125",
+          "max": "163"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_809229260",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_1412217137",
+        [
+         5
+        ]
+       ],
+       [
+        "explicit.stat_3325883026",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_644456512",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_915769802",
+        [
+         1
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_809229260",
+        [
+         0
+        ]
+       ],
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

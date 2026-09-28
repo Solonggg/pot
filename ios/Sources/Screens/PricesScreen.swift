@@ -1,4 +1,4 @@
-// 实时物价。导航栏（同步按钮）→ 提示条 → 搜索带 → 通货/暗金一级标签（行尾右对齐上次同步）→ 分类 chip → 56 高双行列表；点行弹详情卡。
+// 实时物价。导航栏（左设置、右同步按钮）→ 提示条 → 搜索带 → 通货/暗金一级标签（行尾右对齐上次同步）→ 分类 chip → 56 高双行列表；点行弹详情卡。
 // 联盟随设置页（store.league），本页不提供切换。行情缓存优先；有缓存时先用缓存出列表，再联网取一次联盟与分类，网络失败即判定离线。
 // 右上同步按钮做全量同步，不做下拉刷新。DEBUG 下启动参数 -pot.detail YES 首次出列表后打开第一行详情。
 // author: wangjie
@@ -62,6 +62,9 @@ struct PricesScreen: View {
             NavBar(title: store.t("view.prices.title")) {
                 NavIconButton(systemName: "arrow.triangle.2.circlepath", label: store.t("prices.sync.now")) { Task { await sync() } }
                     .symbolEffect(.rotate, options: .repeat(.continuous), isActive: syncing)
+            }
+            .overlay(alignment: .leading) {
+                NavIconButton(systemName: "gearshape", label: store.t("view.settings.title")) { store.settingsShown = true }
             }
             if offline, let syncedAt {
                 Banner(systemName: "wifi.slash", text: store.t("ios.offline.cachedAt", ["time": relative(syncedAt)]))

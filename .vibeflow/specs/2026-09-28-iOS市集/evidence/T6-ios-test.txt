@@ -1,0 +1,3 @@
+✔ Suite PricesNetworkTests passed after 46.410 seconds.
+✔ Test run with 134 tests in 25 suites passed after 46.412 seconds.
+** TEST SUCCEEDED **

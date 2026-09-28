@@ -1,4 +1,4 @@
-// 设置。分组行（组间 8 间隔带）：显示语言 / 联盟 / 数据版本 / 说明，页脚应用版本；改动即时保存。物价同步与上次同步时间在物价页。
+// 设置（物价页左上角齿轮推入，左上角返回）。分组行（组间 8 间隔带）：显示语言 / 联盟 / 数据版本 / 说明，页脚应用版本；改动即时保存。物价同步与上次同步时间在物价页。
 // 联盟只在这里选，选中后写回设置，其他页随之刷新。DEBUG 下启动参数 -pot.sheet league 直接打开联盟弹层。
 // author: wangjie
 import SwiftUI
@@ -12,6 +12,9 @@ struct SettingsScreen: View {
     var body: some View {
         VStack(spacing: 0) {
             NavBar(title: store.t("view.settings.title"))
+                .overlay(alignment: .leading) {
+                    NavIconButton(systemName: "chevron.left", label: store.t("ios.nav.back")) { store.settingsShown = false }
+                }
             ScrollView {
                 VStack(spacing: 0) {
                     group {

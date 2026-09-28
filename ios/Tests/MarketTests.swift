@@ -1,0 +1,185 @@
+// 市集：请求体与排序、链接解码、返回解析、词缀译文、限流、价格折算、搜索建议。返回样本取自 2026-09-28 国际服交易站实测（shared/fixtures/trade2，卖家已匿名）。
+// author: wangjie
+import Foundation
+import Testing
+@testable import Pot
+
+private func fetchFixture(_ name: String) throws -> [TradeResult] {
+    try JSONDecoder().decode(TradeFetchResponse.self, from: FixtureLoader.data("trade2/\(name).json")).result.compactMap { $0 }
+}
+
+private func json(_ data: Data) throws -> [String: Any] {
+    try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+}
+
+struct MarketQueryTests {
+    @Test func 请求体带类别稀有度条件价格与排序() throws {
+        var q = MarketQuery(category: "accessory.belt", classCode: "Belt", rarity: "rare",
+                            conds: [MarketCond(statId: "explicit.stat_3299347043", min: 100), MarketCond(statId: "pseudo.pseudo_total_elemental_resistance")])
+        q.priceMax = 2
+        let body = try json(q.body(MarketSort(key: "stat.explicit.stat_3299347043", desc: true)))
+        #expect((body["sort"] as? [String: String]) == ["stat.explicit.stat_3299347043": "desc"])
+        let query = try #require(body["query"] as? [String: Any])
+        #expect((query["status"] as? [String: String]) == ["option": "securable"])
+        let filters = try #require((query["stats"] as? [[String: Any]])?.first?["filters"] as? [[String: Any]])
+        #expect(filters.count == 2)
+        #expect((filters[0]["value"] as? [String: Double]) == ["min": 100])
+        #expect(filters[1]["value"] == nil)
+        let f = try #require(query["filters"] as? [String: [String: [String: [String: Any]]]])
+        #expect(f["type_filters"]?["filters"]?["category"]?["option"] as? String == "accessory.belt")
+        #expect(f["type_filters"]?["filters"]?["rarity"]?["option"] as? String == "rare")
+        #expect(f["trade_filters"]?["filters"]?["price"]?["max"] as? Double == 2)
+        #expect(f["trade_filters"]?["filters"]?["collapse"]?["option"] as? String == "true")
+    }
+
+    @Test func 排序第一次由大到小再点由小到大() {
+        let byPrice = MarketSort.byPrice
+        #expect(!byPrice.desc && byPrice.key == "price")
+        #expect(byPrice.tapped("price") == MarketSort(key: "price", desc: true))
+        let stat = byPrice.tapped("stat.explicit.stat_1")
+        #expect(stat == MarketSort(key: "stat.explicit.stat_1", desc: true))
+        #expect(stat.tapped("stat.explicit.stat_1") == MarketSort(key: "stat.explicit.stat_1", desc: false))
+        #expect(stat.tapped("stat.explicit.stat_2") == MarketSort(key: "stat.explicit.stat_2", desc: true))
+        #expect(stat.tapped("price") == MarketSort(key: "price", desc: true))
+    }
+
+    @Test func 交易站链接解码成条件() throws {
+        let search = try JSONDecoder().decode(TradeSearchResponse.self, from: FixtureLoader.data("trade2/search-belt-rare.json"))
+        let url = try #require(TradeLink.url(league: "Runes of Aldur", id: search.id))
+        #expect(url.absoluteString.hasPrefix("https://www.pathofexile.com/trade2/search/poe2/Runes%20of%20Aldur/"))
+        let (league, q) = try #require(TradeLink.parse(url.absoluteString))
+        #expect(league == "Runes of Aldur")
+        #expect(q.category == "accessory.belt")
+        #expect(q.rarity == "rare")
+        #expect(q.mode == .online)
+        #expect(q.raw != nil)
+        // 原文照发
+        let body = try json(q.body(.byPrice))
+        #expect((body["query"] as? [String: Any])?["status"] as? [String: String] == ["option": "online"])
+        #expect(TradeLink.parse("https://example.com/trade2/search/poe2/x/y") == nil)
+    }
+}
+
+struct MarketParseTests {
+    @Test func 解析挂单与即刻购买() throws {
+        let rare = try fetchFixture("fetch-belt-rare")
+        #expect(rare.count == 3)
+        #expect(rare[0].listing.price == TradePrice(type: "~price", amount: 1, currency: "transmute"))
+        #expect(rare[0].listing.instant == false)
+        #expect(rare[0].listing.account.online != nil)
+        #expect(rare[0].item.explicitMods?.count == 5)
+        #expect(rare[0].item.explicitMods?[0].mods.first?.tier == "P8")
+        let instant = try fetchFixture("fetch-belt-instant")
+        #expect(instant.allSatisfy { $0.listing.instant })
+        #expect(instant[0].listing.fee == 7697)
+    }
+
+    @Test func 去掉标签标记() {
+        #expect(tradePlain("+11% to [Resistances|Fire Resistance]") == "+11% to Fire Resistance")
+        #expect(tradePlain("Has 1 [Charm] Slot") == "Has 1 Charm Slot")
+    }
+}
+
+struct MarketTextTests {
+    let api: GameDataApi
+    init() throws { api = GameDataApi(db: try GameDB()) }
+
+    @Test func 词缀换成poe2db译文并标阶与位置() throws {
+        let item = try fetchFixture("fetch-belt-rare")[0].item
+        let mods = try #require(item.explicitMods)
+        let life = api.marketModLine(mods[0], classCode: "Belt", lang: .cn)
+        #expect(life.text == "+36 生命上限")
+        #expect(life.side == "prefix")
+        #expect(life.tier == 8)
+        #expect(life.range == 30...39)
+        #expect(abs((life.roll ?? 0) - 6.0 / 9) < 0.001)
+        #expect(life.sortKey == "stat.explicit.stat_3299347043")
+        let fire = api.marketModLine(mods[3], classCode: "Belt", lang: .cn)
+        #expect(fire.text == "火焰抗性 +11%")
+        #expect(fire.side == "suffix" && fire.tier == 7)
+        #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .tw).text == "+11%火焰抗性")
+        #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .en).text == "+11% to Fire Resistance")
+    }
+
+    @Test func 样本里的显性词缀都能译成中文() throws {
+        for r in try fetchFixture("fetch-belt-rare") + fetchFixture("fetch-belt-life-desc") + fetchFixture("fetch-belt-instant") {
+            for m in r.item.explicitMods ?? [] {
+                let line = api.marketModLine(m, classCode: "Belt", lang: .cn)
+                #expect(line.text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }, "\(m.description) → \(line.text)")
+            }
+        }
+    }
+
+    @Test func 固有词缀用交易站译文() throws {
+        let item = try fetchFixture("fetch-belt-rare")[0].item
+        let slot = api.marketModLine(try #require(item.implicitMods?[1]), classCode: "Belt", lang: .cn)
+        #expect(slot.text == "有1个护符栏位")
+        #expect(slot.text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) })
+        #expect(slot.tier == nil)
+        // 复数形式同样对得上
+        #expect(api.marketModLine(TradeMod(description: "Has 2 [Charm] Slots", hash: "stat.implicit.stat_1416292992"), classCode: "Belt", lang: .cn).text == "有2个护符栏位")
+    }
+
+    @Test func 类别与词缀按搜索串匹配() throws {
+        let belt = try #require(try api.marketClasses().first { $0.code == "Belt" })
+        #expect(belt.category == "accessory.belt")
+        for q in ["腰带", "腰帶", "yd", "belt"] { #expect(belt.searchKey.contains(normalizeForMatch(q))) }
+        let stats = try api.marketStats(classCode: "Belt")
+        let life = try #require(stats.first { $0.statId == "explicit.stat_3299347043" })
+        #expect(life.side == "prefix")
+        #expect(life.textCn == "+# 生命上限")
+        #expect(life.tiers.first == MarketTier(tier: 1, min: 150))
+        #expect(life.searchKey.contains("sm"))
+        let hits = stats.filter { $0.searchKey.contains(normalizeForMatch("sm")) }.map(\.statId)
+        #expect(hits.contains("explicit.stat_3299347043"))
+    }
+
+    @Test func 合计属性优先用poe2db文字() throws {
+        let pseudo = try api.marketPseudoStats()
+        #expect(pseudo.first { $0.statId == "pseudo.pseudo_total_cold_resistance" }?.textCn == "冰霜抗性 +#%")
+        let ele = try #require(pseudo.first { $0.statId == "pseudo.pseudo_total_elemental_resistance" })
+        #expect(ele.textCn == "+#% 元素抗性")
+        #expect(ele.searchKey.contains("yskx"))
+    }
+}
+
+struct MarketLimiterTests {
+    @Test func 按响应头算剩余与解封时间() {
+        let l = TradeLimiter()
+        let now = Date(timeIntervalSince1970: 1_000)
+        #expect(l.remaining("search", now: now) == 5)
+        l.update("search", rulesHeader: "5:10:60,15:60:300", stateHeader: "5:10:0,5:60:0", retryAfter: nil, now: now)
+        #expect(l.remaining("search", now: now) == 0)
+        #expect(l.blockedUntil("search", now: now) == now + 10)
+        #expect(l.remaining("search", now: now + 11) == 5)
+        l.update("search", rulesHeader: nil, stateHeader: "6:10:60,6:60:0", retryAfter: nil, now: now)
+        #expect(l.blockedUntil("search", now: now + 30) == now + 60)
+    }
+
+    @Test func 本机记录也计数() {
+        let l = TradeLimiter()
+        let now = Date(timeIntervalSince1970: 2_000)
+        for i in 0..<5 { l.record("search", at: now + Double(i)) }
+        #expect(l.remaining("search", now: now + 5) == 0)
+        #expect(l.blockedUntil("search", now: now + 5) == now + 10)
+        #expect(l.blockedUntil("search", now: now + 10.5) == nil)
+    }
+}
+
+struct MarketRatesTests {
+    @Test func 折算神圣石与异常低价() {
+        let meta = PriceMeta(leagues: [PriceLeague(value: "L", isCurrent: true, divinePrice: 200)], currency: [], unique: [])
+        let chaos = PriceEntry(id: "chaos", name: "Chaos Orb", baseType: nil, iconUrl: "", category: "currency", currentPrice: 10, quantity: nil, history: [])
+        let cache = PricesCache(version: pricesCacheVersion, league: "L", syncedAt: "", meta: meta, data: ["currency|currency": [chaos]])
+        let rates = MarketRates(cache: cache, league: "L")
+        #expect(rates.divine(TradePrice(type: nil, amount: 100, currency: "exalted")) == 0.5)
+        #expect(rates.divine(TradePrice(type: nil, amount: 40, currency: "chaos")) == 2)
+        #expect(rates.divine(TradePrice(type: nil, amount: 1, currency: "divine")) == 1)
+        #expect(rates.divine(TradePrice(type: nil, amount: 1, currency: "mirror")) == nil)
+        #expect(MarketRates(cache: cache, league: "Other").divine(TradePrice(type: nil, amount: 1, currency: "divine")) == nil)
+        let ref = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
+        #expect(abnormalLow(0.2, reference: ref))
+        #expect(!abnormalLow(0.5, reference: ref))
+        #expect(!abnormalLow(0.01, reference: [1, 2, 3]))
+    }
+}

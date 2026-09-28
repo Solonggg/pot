@@ -1,0 +1,341 @@
+// 市集用到的本地数据：可选类别、底材与传奇、每个类别能做条件的词缀与合计属性，以及把交易站英文词缀换成 poe2db 译文。
+// author: wangjie
+import Foundation
+
+/// 本地物品类别 → 交易站类别
+let marketCategories: [String: String] = [
+    "Claw": "weapon.claw", "Dagger": "weapon.dagger", "Wand": "weapon.wand", "One Hand Sword": "weapon.onesword",
+    "One Hand Axe": "weapon.oneaxe", "One Hand Mace": "weapon.onemace", "Sceptre": "weapon.sceptre", "Spear": "weapon.spear",
+    "Flail": "weapon.flail", "Bow": "weapon.bow", "Staff": "weapon.staff", "Two Hand Sword": "weapon.twosword",
+    "Two Hand Axe": "weapon.twoaxe", "Two Hand Mace": "weapon.twomace", "Warstaff": "weapon.warstaff",
+    "Crossbow": "weapon.crossbow", "Talisman": "weapon.talisman",
+    "Amulet": "accessory.amulet", "Ring": "accessory.ring", "Belt": "accessory.belt",
+    "Gloves": "armour.gloves", "Boots": "armour.boots", "Body Armour": "armour.chest", "Helmet": "armour.helmet",
+    "Quiver": "armour.quiver", "Shield": "armour.shield", "Buckler": "armour.buckler", "Focus": "armour.focus",
+    "Ruby": "jewel", "Emerald": "jewel", "Sapphire": "jewel", "Diamond": "jewel",
+    "LifeFlask": "flask.life", "ManaFlask": "flask.mana", "Charm": "flask.charm"
+]
+
+/// 首页「按类别开始」的前七格
+let marketQuickClasses = ["Belt", "Amulet", "Ring", "Helmet", "Gloves", "Boots", "Body Armour"]
+
+struct MarketClass: Hashable, Identifiable {
+    let code, category, nameEn: String
+    let nameCn, nameTw: String?
+    let searchKey: String
+    let icon: String?
+    var id: String { code }
+    func name(_ lang: Lang) -> String { pick(lang, en: nameEn, tw: nameTw, cn: nameCn) }
+}
+
+/// 底材或传奇
+struct MarketItem: Hashable, Identifiable {
+    let nameEn: String
+    let nameCn, nameTw: String?
+    let classCode: String
+    let icon: String?
+    let unique: Bool
+    /// 传奇的底材英文名
+    let baseEn: String?
+    let searchKey: String
+    var id: String { (unique ? "u|" : "b|") + nameEn }
+    func name(_ lang: Lang) -> String { pick(lang, en: nameEn, tw: nameTw, cn: nameCn) }
+}
+
+/// 某阶的下限，做阶位按钮；合计属性的常用档 tier 为 0
+struct MarketTier: Hashable {
+    let tier: Int
+    let min: Double
+}
+
+/// 能做条件的词缀：side 为 prefix / suffix / pseudo；文字把数值换成 #
+struct MarketStat: Hashable, Identifiable {
+    let statId: String
+    let side: String
+    let textEn: String
+    let textCn, textTw: String?
+    let tiers: [MarketTier]
+    let searchKey: String
+    var id: String { statId }
+    func text(_ lang: Lang) -> String { pick(lang, en: textEn, tw: textTw, cn: textCn) }
+}
+
+/// 结果里的一行词缀
+struct MarketModLine: Hashable {
+    let text: String
+    /// prefix / suffix；其余种类为 nil
+    let side: String?
+    let tier: Int?
+    /// 所在阶的数值范围（第一个数值）
+    let range: ClosedRange<Double>?
+    /// 数值在该阶范围里的位置 0…1
+    let roll: Double?
+    /// 按这条排序的键：stat.<statId>
+    let sortKey: String?
+}
+
+/// 合计属性：交易站 id → 取 poe2db 文字的普通词缀 stat（没有对应普通词缀的用交易站译文）与常用档
+private let pseudoDefs: [(id: String, hash: String?, quick: [Double])] = [
+    ("pseudo_total_life", "stat_3299347043", [60, 100, 150, 200]),
+    ("pseudo_total_mana", "stat_1050105434", [60, 100, 150]),
+    ("pseudo_total_energy_shield", "stat_3489782002", [60, 100, 200, 300]),
+    ("pseudo_total_elemental_resistance", nil, [40, 60, 90, 120]),
+    ("pseudo_total_resistance", nil, [40, 60, 90, 120]),
+    ("pseudo_total_fire_resistance", "stat_3372524247", [20, 30, 40]),
+    ("pseudo_total_cold_resistance", "stat_4220027924", [20, 30, 40]),
+    ("pseudo_total_lightning_resistance", "stat_1671376347", [20, 30, 40]),
+    ("pseudo_total_chaos_resistance", "stat_2923486259", [10, 20, 30]),
+    ("pseudo_total_strength", "stat_4080418644", [15, 25, 35]),
+    ("pseudo_total_dexterity", "stat_3261801346", [15, 25, 35]),
+    ("pseudo_total_intelligence", "stat_328541901", [15, 25, 35]),
+    ("pseudo_total_all_attributes", "stat_1379411836", [5, 10, 15]),
+    ("pseudo_increased_movement_speed", "stat_2250533757", [20, 25, 30, 35]),
+    ("pseudo_number_of_empty_prefix_mods", nil, [1, 2, 3]),
+    ("pseudo_number_of_empty_suffix_mods", nil, [1, 2, 3])
+]
+
+nonisolated(unsafe) private let rangeRegex = /\((-?\d+(?:\.\d+)?)—(-?\d+(?:\.\d+)?)\)/
+private let numberCapture = "([-+]?\\d+(?:\\.\\d+)?)"
+
+/// poe2db 文本里的数值范围换成 #
+func hashTemplate(_ text: String) -> String {
+    text.replacing(rangeRegex) { _ in "#" }
+}
+
+/// 合并搜索串并去重
+private func mergeKeys(_ keys: [String?]) -> String {
+    var seen = Set<Substring>()
+    return keys.compactMap { $0 }.flatMap { $0.split(separator: "|") }.filter { seen.insert($0).inserted }.joined(separator: "|")
+}
+
+/// 字面部分转成正则；交易站目录的模板只写单数（Has # Charm Slot），plural 时词尾允许多一个 s
+private func literal(_ text: Substring, plural: Bool) -> String {
+    let escaped = NSRegularExpression.escapedPattern(for: String(text))
+    return plural ? escaped.replacing(/([A-Za-z])(?=\s|$)/) { $0.1 + "s?" } : escaped
+}
+
+/// 模板一行 → 整行匹配的正则：slots 为数值位置（poe2db 的 (a—b) 或交易站的 #），其余字面匹配
+private func lineRegex(_ line: String, poe2db: Bool) -> (NSRegularExpression, [ClosedRange<Double>?])? {
+    var pattern = "^"
+    var slots: [ClosedRange<Double>?] = []
+    var rest = Substring(line)
+    while true {
+        let hitRange: Range<Substring.Index>?
+        var bounds: ClosedRange<Double>?
+        if poe2db, let m = rest.firstMatch(of: rangeRegex) {
+            hitRange = m.range
+            if let a = Double(m.1), let b = Double(m.2) { bounds = min(a, b)...max(a, b) }
+        } else if !poe2db, let r = rest.range(of: "#") {
+            hitRange = r
+        } else {
+            hitRange = nil
+        }
+        guard let hit = hitRange else { break }
+        pattern += literal(rest[..<hit.lowerBound], plural: !poe2db) + numberCapture
+        slots.append(bounds)
+        rest = rest[hit.upperBound...]
+    }
+    pattern += literal(rest, plural: !poe2db) + "$"
+    guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
+    return (re, slots)
+}
+
+/// 用英文模板一行去匹配描述，取出各数值原文
+private func captures(_ line: String, poe2db: Bool, in plain: String) -> (values: [String], slots: [ClosedRange<Double>?])? {
+    guard let (re, slots) = lineRegex(line, poe2db: poe2db),
+          let m = re.firstMatch(in: plain, range: NSRange(plain.startIndex..., in: plain)) else { return nil }
+    let values = (1..<m.numberOfRanges).compactMap { Range(m.range(at: $0), in: plain).map { String(plain[$0]) } }
+    return values.count == slots.count ? (values, slots) : nil
+}
+
+/// 把译文里第 i 个数值位置换成 values[i]；位置数对不上返回 nil
+private func fill(_ text: String, poe2db: Bool, _ values: [String]) -> String? {
+    var out = "", rest = Substring(text), i = 0
+    while true {
+        let hit: Range<Substring.Index>? = poe2db ? rest.firstMatch(of: rangeRegex)?.range : rest.range(of: "#")
+        guard let hit else { break }
+        guard i < values.count else { return nil }
+        // 模板里数值前已有正负号时去掉数值自带的
+        var v = values[i]
+        if let last = rest[..<hit.lowerBound].last, last == "+" || last == "-", v.first == "+" || v.first == "-" { v.removeFirst() }
+        out += rest[..<hit.lowerBound] + v
+        rest = rest[hit.upperBound...]
+        i += 1
+    }
+    return i == values.count ? out + rest : nil
+}
+
+extension GameDataApi {
+    func marketClasses() throws -> [MarketClass] {
+        try cached("marketClasses") {
+            var icons: [String: String] = [:]
+            for r in try db.rows("SELECT class_code, icon FROM item WHERE kind = 'base' AND icon IS NOT NULL ORDER BY sort") where icons[r[0] ?? ""] == nil {
+                icons[r[0] ?? ""] = r[1]
+            }
+            return try db.rows("SELECT code, name_en, name_cn, name_tw, search_key FROM item_class ORDER BY sort").compactMap { r in
+                guard let code = r[0], let category = marketCategories[code] else { return nil }
+                return MarketClass(code: code, category: category, nameEn: r[1] ?? code, nameCn: r[2], nameTw: r[3],
+                                   searchKey: r[4] ?? "", icon: icons[code])
+            }
+        }
+    }
+
+    /// 底材与传奇；传奇的类别取其底材的类别
+    func marketItems() throws -> [MarketItem] {
+        try cached("marketItems") {
+            try db.rows("""
+                SELECT i.name_en, i.name_cn, i.name_tw, COALESCE(b.class_code, i.class_code), i.icon, i.kind, i.base_type_en, i.search_key
+                FROM item i LEFT JOIN item b ON i.kind = 'unique' AND b.kind = 'base' AND b.name_en = i.base_type_en
+                WHERE i.kind IN ('base', 'unique') ORDER BY i.kind, i.sort
+                """).compactMap { r in
+                guard let en = r[0], !isDNT(en), let code = r[3], marketCategories[code] != nil else { return nil }
+                return MarketItem(nameEn: en, nameCn: r[1], nameTw: r[2], classCode: code, icon: r[4], unique: r[5] == "unique",
+                                  baseEn: r[6], searchKey: r[7] ?? "")
+            }
+        }
+    }
+
+    /// 底材英文名 → 物品
+    func marketBaseIndex() throws -> [String: MarketItem] {
+        try cached("marketBaseIndex") {
+            Dictionary(try marketItems().filter { !$0.unique }.map { ($0.nameEn, $0) }, uniquingKeysWith: { a, _ in a })
+        }
+    }
+
+    /// 某类别能做条件的词缀：普通、渎灵、精华等池里带交易站 stat 的单行词缀，按 stat 合并；阶位取普通池各阶下限
+    func marketStats(classCode: String) throws -> [MarketStat] {
+        try cached("marketStats|" + classCode) {
+            struct Acc { var side: String; var en, cn, tw: String?; var normal: Bool; var tiers: [Int: Double]; var keys: [String?] }
+            var order: [String] = []
+            var acc: [String: Acc] = [:]
+            for r in try db.rows("""
+                SELECT pool, gen, tier, stat_hash, text_en, text_cn, text_tw, search_key FROM modifier
+                WHERE class_code = ? AND stat_scope = 'explicit' AND stat_hash IS NOT NULL AND gen IN ('prefix', 'suffix')
+                ORDER BY id
+                """, [classCode]) {
+                guard let hash = r[3], let en = r[4], !en.contains("\n") else { continue }
+                let statId = "explicit." + hash
+                let normal = r[0] == "normal"
+                var a = acc[statId] ?? { order.append(statId); return Acc(side: r[1] ?? "prefix", normal: false, tiers: [:], keys: []) }()
+                if a.en == nil || (normal && !a.normal) { (a.en, a.cn, a.tw, a.normal) = (en, r[5], r[6], normal) }
+                if normal, let tier = Int(r[2] ?? ""), a.tiers[tier] == nil {
+                    // 「附加 a—b 至 c—d」交易站按两数平均过滤
+                    let lows = en.matches(of: rangeRegex).compactMap { Double($0.1) }
+                    if !lows.isEmpty { a.tiers[tier] = lows.count == 2 ? (lows[0] + lows[1]) / 2 : lows[0] }
+                }
+                a.keys.append(r[7])
+                acc[statId] = a
+            }
+            return order.compactMap { id in
+                guard let a = acc[id], let en = a.en else { return nil }
+                return MarketStat(statId: id, side: a.side, textEn: hashTemplate(en), textCn: a.cn.map(hashTemplate),
+                                  textTw: a.tw.map(hashTemplate),
+                                  tiers: a.tiers.sorted { $0.key < $1.key }.map { MarketTier(tier: $0.key, min: $0.value) },
+                                  searchKey: mergeKeys(a.keys))
+            }
+        }
+    }
+
+    /// 合计属性：文字能对上普通词缀的取 poe2db 文字，其余用交易站官方译文
+    func marketPseudoStats() throws -> [MarketStat] {
+        try cached("marketPseudoStats") {
+            try pseudoDefs.compactMap { def in
+                guard let s = try db.rows("SELECT text_en, text_cn, text_tw, search_key FROM modifier_stat WHERE hash = ? AND translated = 1 LIMIT 1", [def.id]).first,
+                      let tradeEn = s[0] else { return nil }
+                var text: (en: String, cn: String?, tw: String?) = (tradeEn, s[1], s[2])
+                var keys = [s[3]]
+                if let hash = def.hash, let m = try db.rows("""
+                    SELECT text_en, text_cn, text_tw, search_key FROM modifier
+                    WHERE stat_scope = 'explicit' AND stat_hash = ? AND pool = 'normal' AND text_en NOT LIKE '%' || char(10) || '%' LIMIT 1
+                    """, [hash]).first, let en = m[0] {
+                    text = (hashTemplate(en), m[1].map(hashTemplate), m[2].map(hashTemplate))
+                    keys.append(m[3])
+                }
+                return MarketStat(statId: "pseudo." + def.id, side: "pseudo", textEn: text.en, textCn: text.cn, textTw: text.tw,
+                                  tiers: def.quick.map { MarketTier(tier: 0, min: $0) }, searchKey: mergeKeys(keys))
+            }
+        }
+    }
+
+    /// 条件里的 statId → 词缀（本类别词缀、合计属性，都没有时用交易站目录文字）
+    func marketStat(_ statId: String, classCode: String?) -> MarketStat? {
+        if let code = classCode, let hit = (try? marketStats(classCode: code))?.first(where: { $0.statId == statId }) { return hit }
+        if let hit = (try? marketPseudoStats())?.first(where: { $0.statId == statId }) { return hit }
+        let hash = statId.split(separator: ".").last.map(String.init) ?? statId
+        guard let r = (try? db.rows("SELECT text_en, text_cn, text_tw, search_key FROM modifier_stat WHERE hash = ? ORDER BY translated DESC LIMIT 1", [hash]))?.first,
+              let en = r[0] else { return nil }
+        return MarketStat(statId: statId, side: statId.hasPrefix("pseudo.") ? "pseudo" : "", textEn: en, textCn: r[1], textTw: r[2],
+                          tiers: [], searchKey: r[3] ?? "")
+    }
+
+    // MARK: - 结果译文
+
+    /// 某类别全部词缀：词缀名|阶 → 三语文字
+    private func modTexts(classCode: String) throws -> [String: [(en: String, cn: String?, tw: String?)]] {
+        try cached("marketModTexts|" + classCode) {
+            var out: [String: [(en: String, cn: String?, tw: String?)]] = [:]
+            for r in try db.rows("SELECT name, tier, text_en, text_cn, text_tw FROM modifier WHERE class_code = ? ORDER BY id", [classCode]) {
+                out["\(r[0] ?? "")|\(r[1] ?? "")", default: []].append((r[2] ?? "", r[3], r[4]))
+            }
+            return out
+        }
+    }
+
+    /// 交易站词缀目录：hash → 三语文字（# 为数值）
+    private func statTexts() throws -> [String: [(en: String, cn: String?, tw: String?)]] {
+        try cached("marketStatTexts") {
+            var out: [String: [(en: String, cn: String?, tw: String?)]] = [:]
+            for r in try db.rows("SELECT hash, text_en, text_cn, text_tw FROM modifier_stat ORDER BY translated DESC, sort") {
+                out[r[0] ?? "", default: []].append((r[1] ?? "", r[2], r[3]))
+            }
+            return out
+        }
+    }
+
+    /// 交易站一行词缀 → 显示行：先按词缀名与阶找 poe2db 文字，再按 hash 找交易站译文，都对不上显示英文
+    func marketModLine(_ mod: TradeMod, classCode: String?, lang: Lang) -> MarketModLine {
+        let plain = mod.plain
+        let info = mod.mods.first
+        let tierTag = info?.tier ?? ""
+        let side: String? = tierTag.hasPrefix("P") ? "prefix" : tierTag.hasPrefix("S") ? "suffix" : nil
+        // 阶 0 是不分阶的特殊词缀，不显示
+        let tier = Int(tierTag.dropFirst()).flatMap { $0 > 0 ? $0 : nil }
+        let sortKey = mod.hash.map { $0.hasPrefix("stat.") ? $0 : "stat." + $0 }
+        let local = { (t: (en: String, cn: String?, tw: String?)) in pick(lang, en: t.en, tw: t.tw, cn: t.cn) }
+
+        if let code = classCode, let name = info?.name, let tier, let rows = (try? modTexts(classCode: code))?["\(name)|\(tier)"] {
+            for row in rows {
+                let enLines = row.en.components(separatedBy: "\n")
+                guard let i = enLines.firstIndex(where: { captures($0, poe2db: true, in: plain) != nil }),
+                      let (values, slots) = captures(enLines[i], poe2db: true, in: plain) else { continue }
+                let lines = local(row).components(separatedBy: "\n")
+                guard lines.count == enLines.count else { continue }
+                let text = lang == .en ? plain : fill(lines[i], poe2db: true, values)
+                guard let text else { continue }
+                let range = slots.first ?? nil
+                let roll = range.flatMap { r in Double(values[0]).map { r.upperBound > r.lowerBound ? min(1, max(0, (abs($0) - r.lowerBound) / (r.upperBound - r.lowerBound))) : 1 } }
+                return MarketModLine(text: text, side: side, tier: tier, range: range, roll: roll, sortKey: sortKey)
+            }
+        }
+        if lang != .en, let hash = mod.hash?.split(separator: ".").last.map(String.init),
+           let rows = (try? statTexts())?[hash] {
+            for row in rows {
+                guard let (values, _) = captures(row.en, poe2db: false, in: plain), let text = fill(local(row), poe2db: false, values) else { continue }
+                return MarketModLine(text: text, side: side, tier: tier, range: nil, roll: nil, sortKey: sortKey)
+            }
+        }
+        return MarketModLine(text: plain, side: side, tier: tier, range: nil, roll: nil, sortKey: sortKey)
+    }
+
+    /// 交易站通货 id → 本地名与图标
+    func marketCurrencies() throws -> [String: (name: (en: String, cn: String?, tw: String?), icon: String?)] {
+        try cached("marketCurrencies") {
+            var out: [String: (name: (en: String, cn: String?, tw: String?), icon: String?)] = [:]
+            for r in try db.rows("SELECT market_id, name_en, name_cn, name_tw, icon FROM item WHERE market_id IS NOT NULL ORDER BY market_sort") {
+                guard let id = r[0], out[id] == nil else { continue }
+                out[id] = ((r[1] ?? id, r[2], r[3]), r[4])
+            }
+            return out
+        }
+    }
+}

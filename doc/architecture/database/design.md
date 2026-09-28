@@ -59,9 +59,9 @@ flowchart LR
 
 `item_ref` 表示来源并集，不要求每个物品同时出现在所有来源。检查目标是引用不悬空，而不是来源齐全。
 
-`item`、`modifier`、`item_currency_effect` 三表带 `search_key` 列：把英文、简中、简中转繁体、繁中、繁中转简体和各简体写法的拼音首字母（多音字最多 8 种）按 `normalizeForMatch` 归一后用「|」连接。
-两端搜索框（物品、词缀、物价）只对这一列做包含匹配，输入 剥离石、剝離石、无效石、無效石、bls、wxs 都能搜到 Orb of Annulment。
-繁简转换出来的写法只用于搜索，界面不显示。由 `desktop/pipeline/lib/search-key.mjs` 的 `fillSearchKeys` 生成，各 writer 写完物品名、词缀和效果后调用一次（重算三表约 0.5 秒），`check:data` 校验不为空。
+`item`、`modifier`、`item_currency_effect`、`item_class`、`modifier_stat` 五表带 `search_key` 列：把英文、简中、简中转繁体、繁中、繁中转简体和各简体写法的拼音首字母（多音字最多 8 种）按 `normalizeForMatch` 归一后用「|」连接。
+两端搜索框（物品、词缀、物价，iOS 市集）只对这一列做包含匹配，输入 剥离石、剝離石、无效石、無效石、bls、wxs 都能搜到 Orb of Annulment。
+繁简转换出来的写法只用于搜索，界面不显示。由 `desktop/pipeline/lib/search-key.mjs` 的 `fillSearchKeys` 生成，各 writer 写完物品名、词缀和效果后调用一次（重算五表约 0.5 秒），`check:data` 校验不为空。
 
 ### 词缀与做装域
 
@@ -130,10 +130,11 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 |---|---|
 | `meta` | `key`、`value` |
 | `league` | `id`、`realm`、`text`、`sort` |
-| `item_class` | `code`、`group_code`、`name_en`、`name_cn`、`name_tw`、`sort` |
+| `item_class` | `code`、`group_code`、`name_en`、`name_cn`、`name_tw`、`sort`、`search_key`（市集类别搜索） |
 | `modifier` | `id`、`gen`、`family`、`name`、`tier`、`ilvl`、`weight`、`stat_scope`、`stat_hash`、`text_en`、`text_cn`、`text_tw`、`class_code`、`pool`、`search_key` |
 | `modifier_pool` | `pool`、`sort`、`name_en`、`name_cn`、`name_tw`（词缀页其余词缀池段名） |
-| `item` | `id`、`name_en`、`kind`、`name_cn`、`name_tw`、`market_id`、`market_name_cn`、`market_name_tw`、`icon`、`search_key` |
+| `item` | `id`、`name_en`、`kind`、`class_code`、`base_type_en`、`name_cn`、`name_tw`、`market_id`、`market_sort`、`market_name_cn`、`market_name_tw`、`icon`、`sort`、`search_key` |
+| `modifier_stat` | `hash`、`text_en`、`text_cn`、`text_tw`、`translated`、`sort`、`search_key`（市集合计属性与结果译文兜底） |
 | `item_base_detail` | `item_id`、`slug`、`cls`、`grp`、`icon`、`tt_en`、`tt_cn`、`tt_tw` |
 | `item_unique_detail` | `item_id`、`grp`、`icon`、`base_en`、`base_cn`、`base_tw`、`tt_en`、`tt_cn`、`tt_tw` |
 | `item_currency_detail` | `item_id`、`stack_max`、`variant`、`tt_en`、`tt_cn`、`tt_tw` |

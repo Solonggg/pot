@@ -1,5 +1,5 @@
-// 入口：自绘底部标签栏、五个页面常驻（切换保留滚动位置）、全局弹层；启动和回到前台时补上默认联盟；随包库打不开时全屏提示。
-// DEBUG 下启动参数 -pot.tab 直达指定页面。
+// 入口：自绘底部标签栏、五个页面常驻（切换保留滚动位置）、设置页（物价页齿轮进入）、全局弹层；启动和回到前台时补上默认联盟；
+// 随包库打不开时全屏提示。DEBUG 下启动参数 -pot.tab 直达指定页面，-pot.tab settings 直接打开设置页。
 // author: wangjie
 import SwiftUI
 
@@ -8,12 +8,6 @@ struct PotApp: App {
     @State private var store = AppStore()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var tab: String = {
-        #if DEBUG
-        if let tab = UserDefaults.standard.string(forKey: "pot.tab") { return tab }
-        #endif
-        return "prices"
-    }()
 
     var body: some Scene {
         WindowGroup {
@@ -37,33 +31,42 @@ struct PotApp: App {
     }
 
     private var tabs: some View {
-        ZStack(alignment: .bottom) {
+        @Bindable var store = store
+        return ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 ZStack {
                     page("prices") { PricesScreen() }
+                    page("market") { MarketScreen() }
                     page("mods") { ModsScreen() }
                     page("craft") { CraftScreen() }
                     page("items") { ItemsScreen() }
-                    page("settings") { SettingsScreen() }
                 }
-                .animation(.easeOut(duration: 0.15), value: tab)
-                TabBar(selection: $tab, onReselect: store.scrollToTop, items: [
+                .animation(.easeOut(duration: 0.15), value: store.tab)
+                TabBar(selection: $store.tab, onReselect: store.scrollToTop, items: [
                     ("prices", store.t("ios.prices.tab"), "chart.line.uptrend.xyaxis"),
+                    ("market", store.t("ios.market.tab"), "storefront"),
                     ("mods", store.t("view.mods.title"), "list.bullet"),
                     ("craft", store.t("ios.craft.tab"), "hammer"),
-                    ("items", store.t("view.items.title"), "shippingbox"),
-                    ("settings", store.t("view.settings.title"), "gearshape")
+                    ("items", store.t("view.items.title"), "shippingbox")
                 ])
             }
             .ignoresSafeArea(.keyboard)
 
-            SheetHost()
+            // 设置页从物价页齿轮推入，盖住标签栏
+            if store.settingsShown {
+                SettingsScreen()
+                    .transition(.move(edge: .trailing))
+                    .zIndex(1)
+            }
+
+            SheetHost().zIndex(2)
         }
+        .animation(.easeOut(duration: 0.25), value: store.settingsShown)
     }
 
     private func page<V: View>(_ id: String, @ViewBuilder _ content: () -> V) -> some View {
         content()
-            .opacity(tab == id ? 1 : 0)
-            .allowsHitTesting(tab == id)
+            .opacity(store.tab == id ? 1 : 0)
+            .allowsHitTesting(store.tab == id)
     }
 }

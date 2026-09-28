@@ -33,7 +33,8 @@ PRAGMA user_version = 4;
 const ITEM_DDL = `
 CREATE TABLE item_class (
   code TEXT PRIMARY KEY, group_code TEXT NOT NULL, sort INTEGER NOT NULL,
-  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
+  search_key TEXT
 ) WITHOUT ROWID;
 
 CREATE TABLE item (
@@ -121,6 +122,7 @@ CREATE TABLE modifier_stat (
   in_crafted INTEGER NOT NULL DEFAULT 0, in_enchant INTEGER NOT NULL DEFAULT 0,
   in_rune INTEGER NOT NULL DEFAULT 0, in_desecrated INTEGER NOT NULL DEFAULT 0,
   in_sanctum INTEGER NOT NULL DEFAULT 0, in_skill INTEGER NOT NULL DEFAULT 0,
+  search_key TEXT,
   PRIMARY KEY (hash, text_en, translated)
 ) WITHOUT ROWID;
 `

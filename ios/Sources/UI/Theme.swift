@@ -81,6 +81,8 @@ struct NavBar<Trailing: View>: View {
                 trailing
             }
         }
+        // 没有右侧按钮时也占满整行，左侧叠加的按钮才能贴左
+        .frame(maxWidth: .infinity)
         .frame(height: 44)
         .background(Palette.bgDeep)
     }

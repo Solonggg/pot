@@ -63,4 +63,14 @@ describe('game.db 搜索串落库', () => {
     const eff = one("SELECT e.search_key k FROM item_currency_effect e JOIN item i ON i.id = e.item_id WHERE i.name_en = 'Greater Essence of the Infinite' LIMIT 1")
     for (const q of ['力量', 'll', 'strength']) expect(hits(eff, q)).toBe(true)
   })
+
+  it('物品类别：简繁、拼音首字母、英文', () => {
+    const key = one("SELECT search_key k FROM item_class WHERE code = 'Belt'")
+    for (const q of ['腰带', '腰帶', 'yd', 'belt']) expect(hits(key, q)).toBe(true)
+  })
+
+  it('词缀目录：伪属性简繁、拼音首字母、英文', () => {
+    const key = one("SELECT search_key k FROM modifier_stat WHERE hash = 'pseudo_total_elemental_resistance'")
+    for (const q of ['元素抗性', 'yskx', 'elemental resistance']) expect(hits(key, q)).toBe(true)
+  })
 })

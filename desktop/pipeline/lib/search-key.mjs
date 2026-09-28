@@ -4,7 +4,7 @@
  * 拼进去的写法：英文、简中、简中转繁体、繁中、繁中转简体，以及各简体写法的拼音首字母（多音字最多 8 种）。
  * 每种写法先按 normalizeForMatch 归一，再用「|」连接；搜索输入按同一规则归一后直接包含匹配。
  * 繁简转换出来的写法只用于搜索，界面不显示。
- * 构建管线与应用内同步在写完物品名、词缀、精髓与镶嵌物效果后各调一次；缺表时跳过。
+ * 构建管线与应用内同步在写完物品名、物品类别、词缀、词缀目录、精髓与镶嵌物效果后各调一次；缺表时跳过。
  * author: wangjie
  */
 import OpenCC from 'opencc-js'
@@ -60,14 +60,17 @@ export function buildSearchKey(en, cnList, twList) {
   return [...new Set(forms.filter(Boolean).map(normalizeForMatch).filter(Boolean))].join('|')
 }
 
+const ID = ['id']
 const TABLES = [
-  ['item', 'name_en, name_cn, name_tw, market_name_cn, market_name_tw', (r) => buildSearchKey(r.name_en, [r.name_cn, r.market_name_cn], [r.name_tw, r.market_name_tw])],
-  ['modifier', 'text_en, text_cn, text_tw', (r) => buildSearchKey(r.text_en, [r.text_cn], [r.text_tw])],
-  ['item_currency_effect', 'text_en, text_cn, text_tw', (r) => buildSearchKey(r.text_en, [r.text_cn], [r.text_tw])]
+  ['item', ID, 'name_en, name_cn, name_tw, market_name_cn, market_name_tw', (r) => buildSearchKey(r.name_en, [r.name_cn, r.market_name_cn], [r.name_tw, r.market_name_tw])],
+  ['modifier', ID, 'text_en, text_cn, text_tw', (r) => buildSearchKey(r.text_en, [r.text_cn], [r.text_tw])],
+  ['item_currency_effect', ID, 'text_en, text_cn, text_tw', (r) => buildSearchKey(r.text_en, [r.text_cn], [r.text_tw])],
+  ['item_class', ['code'], 'name_en, name_cn, name_tw', (r) => buildSearchKey(r.name_en, [r.name_cn], [r.name_tw])],
+  ['modifier_stat', ['hash', 'text_en', 'translated'], 'text_cn, text_tw', (r) => buildSearchKey(r.text_en, [r.text_cn], [r.text_tw])]
 ]
 
 /**
- * 重算 item / modifier / item_currency_effect 三张表的 search_key
+ * 重算 item / modifier / item_currency_effect / item_class / modifier_stat 五张表的 search_key
  * @param {import('node:sqlite').DatabaseSync} db
  * @returns {Record<string, number>} 每张表写入的行数
  */
@@ -75,11 +78,11 @@ export function fillSearchKeys(db) {
   const present = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name))
   const counts = {}
   db.exec('BEGIN')
-  for (const [table, cols, key] of TABLES) {
+  for (const [table, pk, cols, key] of TABLES) {
     if (!present.has(table)) continue
-    const up = db.prepare(`UPDATE ${table} SET search_key = ? WHERE id = ?`)
-    const rows = db.prepare(`SELECT id, ${cols} FROM ${table}`).all()
-    for (const r of rows) up.run(key(r), r.id)
+    const up = db.prepare(`UPDATE ${table} SET search_key = ? WHERE ${pk.map((c) => `${c} = ?`).join(' AND ')}`)
+    const rows = db.prepare(`SELECT ${[...new Set([...pk, ...cols.split(', ')])].join(', ')} FROM ${table}`).all()
+    for (const r of rows) up.run(key(r), ...pk.map((c) => r[c]))
     counts[table] = rows.length
   }
   db.exec('COMMIT')

@@ -713,5 +713,440 @@
   "cn": "先随机删除一条后缀，再添加：",
   "tw": "先隨機刪除一條後綴，再添加：",
   "en": "Removes a random suffix, then adds:"
+ },
+ "ios.nav.back": {
+  "cn": "返回",
+  "tw": "返回",
+  "en": "Back"
+ },
+ "ios.market.tab": {
+  "cn": "市集",
+  "tw": "市集",
+  "en": "Market"
+ },
+ "ios.market.searchPrompt": {
+  "cn": "搜物品或词缀，如 腰带 生命 / yd sm",
+  "tw": "搜物品或詞綴，如 腰帶 生命 / yd sm",
+  "en": "Search items or modifiers, e.g. belt life"
+ },
+ "ios.market.linkFound": {
+  "cn": "剪贴板里有链接",
+  "tw": "剪貼簿裡有連結",
+  "en": "There's a link on the clipboard"
+ },
+ "ios.market.linkInvalid": {
+  "cn": "不是交易站搜索链接",
+  "tw": "不是交易站搜尋連結",
+  "en": "Not a trade site search link"
+ },
+ "ios.market.watches": {
+  "cn": "关注",
+  "tw": "關注",
+  "en": "Watching"
+ },
+ "ios.market.refreshAll": {
+  "cn": "全部刷新",
+  "tw": "全部重新整理",
+  "en": "Refresh all"
+ },
+ "ios.market.watch": {
+  "cn": "关注",
+  "tw": "關注",
+  "en": "Watch"
+ },
+ "ios.market.unwatch": {
+  "cn": "取消关注",
+  "tw": "取消關注",
+  "en": "Unwatch"
+ },
+ "ios.market.fresh": {
+  "cn": "新 {n}",
+  "tw": "新 {n}",
+  "en": "{n} new"
+ },
+ "ios.market.lowest": {
+  "cn": "最低",
+  "tw": "最低",
+  "en": "Lowest"
+ },
+ "ios.market.onSale": {
+  "cn": "在售 {n} 件",
+  "tw": "在售 {n} 件",
+  "en": "{n} listed"
+ },
+ "ios.market.onSaleLabel": {
+  "cn": "在售",
+  "tw": "在售",
+  "en": "Listed"
+ },
+ "ios.market.recents": {
+  "cn": "最近搜索",
+  "tw": "最近搜尋",
+  "en": "Recent"
+ },
+ "ios.market.clear": {
+  "cn": "清空",
+  "tw": "清空",
+  "en": "Clear"
+ },
+ "ios.market.byCategory": {
+  "cn": "按类别开始",
+  "tw": "按類別開始",
+  "en": "Browse by class"
+ },
+ "ios.market.more": {
+  "cn": "更多",
+  "tw": "更多",
+  "en": "More"
+ },
+ "ios.market.anyItem": {
+  "cn": "任意物品",
+  "tw": "任意物品",
+  "en": "Any item"
+ },
+ "ios.market.total": {
+  "cn": "合计",
+  "tw": "合計",
+  "en": "Total"
+ },
+ "ios.market.modeInstant": {
+  "cn": "即刻购买",
+  "tw": "即刻購買",
+  "en": "Instant Buyout"
+ },
+ "ios.market.modeOnline": {
+  "cn": "面对面交易",
+  "tw": "面對面交易",
+  "en": "In Person"
+ },
+ "ios.market.modeAll": {
+  "cn": "全部",
+  "tw": "全部",
+  "en": "Both"
+ },
+ "ios.market.online": {
+  "cn": "在线",
+  "tw": "在線",
+  "en": "Online"
+ },
+ "ios.market.offline": {
+  "cn": "离线",
+  "tw": "離線",
+  "en": "Offline"
+ },
+ "ios.market.newSearch": {
+  "cn": "新搜索",
+  "tw": "新搜尋",
+  "en": "New search"
+ },
+ "ios.market.editSearch": {
+  "cn": "修改条件",
+  "tw": "修改條件",
+  "en": "Edit search"
+ },
+ "ios.market.cancel": {
+  "cn": "取消",
+  "tw": "取消",
+  "en": "Cancel"
+ },
+ "ios.market.kindClass": {
+  "cn": "类别",
+  "tw": "類別",
+  "en": "Class"
+ },
+ "ios.market.kindBase": {
+  "cn": "底材",
+  "tw": "基底",
+  "en": "Base"
+ },
+ "ios.market.kindUnique": {
+  "cn": "传奇",
+  "tw": "傳奇",
+  "en": "Unique"
+ },
+ "ios.market.groupItems": {
+  "cn": "物品",
+  "tw": "物品",
+  "en": "Items"
+ },
+ "ios.market.groupMods": {
+  "cn": "词缀",
+  "tw": "詞綴",
+  "en": "Modifiers"
+ },
+ "ios.market.groupTotals": {
+  "cn": "合计属性（先选物品类别可搜词缀）",
+  "tw": "合計屬性（先選物品類別可搜詞綴）",
+  "en": "Totals (pick an item class to search modifiers)"
+ },
+ "ios.market.addCond": {
+  "cn": "添加词缀条件",
+  "tw": "新增詞綴條件",
+  "en": "Add modifier"
+ },
+ "ios.market.removeCond": {
+  "cn": "移除条件",
+  "tw": "移除條件",
+  "en": "Remove"
+ },
+ "ios.market.item": {
+  "cn": "物品",
+  "tw": "物品",
+  "en": "Item"
+ },
+ "ios.market.conds": {
+  "cn": "词缀条件",
+  "tw": "詞綴條件",
+  "en": "Modifiers"
+ },
+ "ios.market.mode": {
+  "cn": "交易方式",
+  "tw": "交易方式",
+  "en": "Sale type"
+ },
+ "ios.market.priceMax": {
+  "cn": "价格上限",
+  "tw": "價格上限",
+  "en": "Max price"
+ },
+ "ios.market.ilvlMin": {
+  "cn": "物品等级不低于",
+  "tw": "物品等級不低於",
+  "en": "Min item level"
+ },
+ "ios.market.noLimit": {
+  "cn": "不限",
+  "tw": "不限",
+  "en": "Any"
+ },
+ "ios.market.collapse": {
+  "cn": "同卖家只看一件",
+  "tw": "同賣家只看一件",
+  "en": "One per seller"
+ },
+ "ios.market.custom": {
+  "cn": "自定",
+  "tw": "自訂",
+  "en": "Custom"
+ },
+ "ios.market.min": {
+  "cn": "最小值",
+  "tw": "最小值",
+  "en": "Minimum"
+ },
+ "ios.market.done": {
+  "cn": "完成",
+  "tw": "完成",
+  "en": "Done"
+ },
+ "ios.market.rarity": {
+  "cn": "稀有度",
+  "tw": "稀有度",
+  "en": "Rarity"
+ },
+ "ios.market.rarityRare": {
+  "cn": "稀有",
+  "tw": "稀有",
+  "en": "Rare"
+ },
+ "ios.market.rarityUnique": {
+  "cn": "传奇",
+  "tw": "傳奇",
+  "en": "Unique"
+ },
+ "ios.market.rarityMagic": {
+  "cn": "魔法",
+  "tw": "魔法",
+  "en": "Magic"
+ },
+ "ios.market.rarityNormal": {
+  "cn": "普通",
+  "tw": "普通",
+  "en": "Normal"
+ },
+ "ios.market.rarityNonUnique": {
+  "cn": "非传奇",
+  "tw": "非傳奇",
+  "en": "Non-unique"
+ },
+ "ios.market.rarityAny": {
+  "cn": "全部",
+  "tw": "全部",
+  "en": "Any"
+ },
+ "ios.market.search": {
+  "cn": "搜索",
+  "tw": "搜尋",
+  "en": "Search"
+ },
+ "ios.market.searchLeft": {
+  "cn": "搜索（还能搜 {n} 次）",
+  "tw": "搜尋（還能搜 {n} 次）",
+  "en": "Search ({n} left)"
+ },
+ "ios.market.waitSeconds": {
+  "cn": "{n} 秒后可再搜索",
+  "tw": "{n} 秒後可再搜尋",
+  "en": "Search again in {n}s"
+ },
+ "ios.market.refresh": {
+  "cn": "刷新",
+  "tw": "重新整理",
+  "en": "Refresh"
+ },
+ "ios.market.failed": {
+  "cn": "搜索失败",
+  "tw": "搜尋失敗",
+  "en": "Search failed"
+ },
+ "ios.market.limited": {
+  "cn": "交易站限制了请求次数，{n} 秒后再试",
+  "tw": "交易站限制了請求次數，{n} 秒後再試",
+  "en": "Rate limited by the trade site, try again in {n}s"
+ },
+ "ios.market.empty": {
+  "cn": "没有符合条件的物品",
+  "tw": "沒有符合條件的物品",
+  "en": "No matching listings"
+ },
+ "ios.market.median": {
+  "cn": "前 10 件中位 {v} 神圣石",
+  "tw": "前 10 件中位 {v} 神聖石",
+  "en": "Median of first 10: {v} div"
+ },
+ "ios.market.desc": {
+  "cn": "从高到低",
+  "tw": "從高到低",
+  "en": "high to low"
+ },
+ "ios.market.asc": {
+  "cn": "从低到高",
+  "tw": "從低到高",
+  "en": "low to high"
+ },
+ "ios.market.sortPrice": {
+  "cn": "价格{dir}",
+  "tw": "價格{dir}",
+  "en": "Price {dir}"
+ },
+ "ios.market.sortStat": {
+  "cn": "{name} {dir}",
+  "tw": "{name} {dir}",
+  "en": "{name} {dir}"
+ },
+ "ios.market.sortByThis": {
+  "cn": "按价格排序",
+  "tw": "按價格排序",
+  "en": "Sort by price"
+ },
+ "ios.market.hideLow": {
+  "cn": "隐藏异常低价",
+  "tw": "隱藏異常低價",
+  "en": "Hide suspicious lows"
+ },
+ "ios.market.allShown": {
+  "cn": "已显示全部 {n} 件",
+  "tw": "已顯示全部 {n} 件",
+  "en": "All {n} shown"
+ },
+ "ios.market.ilvlShort": {
+  "cn": "物等 {n}",
+  "tw": "物等 {n}",
+  "en": "ilvl {n}"
+ },
+ "ios.market.ilvl": {
+  "cn": "物品等级 {n}",
+  "tw": "物品等級 {n}",
+  "en": "Item level {n}"
+ },
+ "ios.market.corrupted": {
+  "cn": "已腐化",
+  "tw": "已汙染",
+  "en": "Corrupted"
+ },
+ "ios.market.fee": {
+  "cn": "另付 {n} 金币",
+  "tw": "另付 {n} 金幣",
+  "en": "+{n} gold"
+ },
+ "ios.market.implicit": {
+  "cn": "固有",
+  "tw": "固有",
+  "en": "Implicit"
+ },
+ "ios.market.otherMods": {
+  "cn": "其他",
+  "tw": "其他",
+  "en": "Other"
+ },
+ "ios.market.emptyPrefix": {
+  "cn": "空前缀",
+  "tw": "空前綴",
+  "en": "Empty prefix"
+ },
+ "ios.market.emptySuffix": {
+  "cn": "空后缀",
+  "tw": "空後綴",
+  "en": "Empty suffix"
+ },
+ "ios.market.similar": {
+  "cn": "找相似",
+  "tw": "找相似",
+  "en": "Similar"
+ },
+ "ios.market.toCraft": {
+  "cn": "放进做装",
+  "tw": "放進做裝",
+  "en": "To crafting"
+ },
+ "ios.market.copyLink": {
+  "cn": "复制链接",
+  "tw": "複製連結",
+  "en": "Copy link"
+ },
+ "ios.market.copied": {
+  "cn": "已复制",
+  "tw": "已複製",
+  "en": "Copied"
+ },
+ "ios.market.copyWhisper": {
+  "cn": "复制私聊",
+  "tw": "複製私聊",
+  "en": "Copy whisper"
+ },
+ "ios.market.whisperCopied": {
+  "cn": "已复制私聊",
+  "tw": "已複製私聊",
+  "en": "Whisper copied"
+ },
+ "ios.market.sendToPC": {
+  "cn": "发到电脑，在游戏里买",
+  "tw": "傳到電腦，在遊戲裡買",
+  "en": "Send to PC, buy in game"
+ },
+ "ios.market.checkPrice": {
+  "cn": "查市价",
+  "tw": "查市價",
+  "en": "Check market"
+ },
+ "ios.market.similarTitle": {
+  "cn": "市集上相似的物品",
+  "tw": "市集上相似的物品",
+  "en": "Similar on the market"
+ },
+ "ios.market.condCount": {
+  "cn": "{n} 个条件",
+  "tw": "{n} 個條件",
+  "en": "{n} filters"
+ },
+ "ios.market.spent": {
+  "cn": "已花",
+  "tw": "已花",
+  "en": "Spent"
+ },
+ "ios.market.seeAll": {
+  "cn": "看全部 {n} 件",
+  "tw": "看全部 {n} 件",
+  "en": "See all {n}"
  }
 }

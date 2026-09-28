@@ -1,0 +1,263 @@
+// 市集（国际服交易站 trade2）：搜索条件、请求体、排序、链接解码与返回解析。字段以 2026-09-28 实测为准，样本见 shared/fixtures/trade2。
+// author: wangjie
+import Foundation
+
+/// 交易方式（交易站 status 选项）：即时购买 / 在线面交 / 两者
+enum TradeMode: String, Codable, CaseIterable { case securable, online, available }
+
+/// 一条词缀条件；statId 如 explicit.stat_3299347043、pseudo.pseudo_total_life
+struct MarketCond: Codable, Hashable {
+    var statId: String
+    var min: Double?
+    var max: Double?
+}
+
+/// 排序键：price 或 stat.<statId>
+struct MarketSort: Codable, Hashable {
+    var key = "price"
+    var desc = false
+
+    static let byPrice = MarketSort()
+
+    /// 点排序键：换一个键先由大到小，同一个键再点反过来
+    func tapped(_ key: String) -> MarketSort {
+        key == self.key ? MarketSort(key: key, desc: !desc) : MarketSort(key: key, desc: true)
+    }
+
+    static func stat(_ statId: String) -> String { "stat." + statId }
+}
+
+/// 搜索条件。raw 为从链接导入且没改过的原始 query，搜索时原样发出；改过条件后清空，按字段重新拼。
+struct MarketQuery: Codable, Hashable {
+    /// 交易站类别，如 accessory.belt
+    var category: String?
+    /// 本地物品类别，出词缀建议与译文用
+    var classCode: String?
+    /// 底材英文名
+    var type: String?
+    /// 传奇英文名
+    var name: String?
+    /// rare / unique / nonunique
+    var rarity: String?
+    var conds: [MarketCond] = []
+    var mode: TradeMode = .securable
+    var priceMax: Double?
+    var priceCurrency = "divine"
+    var ilvlMin: Int?
+    /// 同一卖家只看一件
+    var collapse = true
+    var raw: String?
+
+    var isEmpty: Bool { category == nil && type == nil && name == nil && conds.isEmpty && raw == nil }
+
+    /// 交易站 query 对象
+    func queryObject() -> [String: Any] {
+        if let raw, let obj = try? JSONSerialization.jsonObject(with: Data(raw.utf8)) as? [String: Any] { return obj }
+        var q: [String: Any] = ["status": ["option": mode.rawValue]]
+        if let type { q["type"] = type }
+        if let name { q["name"] = name }
+        if !conds.isEmpty {
+            q["stats"] = [["type": "and", "filters": conds.map { c -> [String: Any] in
+                var value: [String: Any] = [:]
+                if let v = c.min { value["min"] = v }
+                if let v = c.max { value["max"] = v }
+                return value.isEmpty ? ["id": c.statId] : ["id": c.statId, "value": value]
+            }]]
+        }
+        var typeFilters: [String: Any] = [:]
+        if let category { typeFilters["category"] = ["option": category] }
+        if let rarity { typeFilters["rarity"] = ["option": rarity] }
+        if let ilvlMin { typeFilters["ilvl"] = ["min": ilvlMin] }
+        var tradeFilters: [String: Any] = [:]
+        if let priceMax { tradeFilters["price"] = ["option": priceCurrency, "max": priceMax] }
+        if collapse { tradeFilters["collapse"] = ["option": "true"] }
+        var filters: [String: Any] = [:]
+        if !typeFilters.isEmpty { filters["type_filters"] = ["filters": typeFilters] }
+        if !tradeFilters.isEmpty { filters["trade_filters"] = ["filters": tradeFilters] }
+        if !filters.isEmpty { q["filters"] = filters }
+        return q
+    }
+
+    /// search 请求体
+    func body(_ sort: MarketSort) -> Data {
+        let obj: [String: Any] = ["query": queryObject(), "sort": [sort.key: sort.desc ? "desc" : "asc"]]
+        return (try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys])) ?? Data()
+    }
+
+    /// 从交易站 query JSON 读出能显示的部分，原文留在 raw
+    static func parse(_ json: String) -> MarketQuery? {
+        guard let q = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] else { return nil }
+        var out = MarketQuery()
+        out.raw = json
+        let option = { (o: Any?) in (o as? [String: Any])?["option"] as? String }
+        out.mode = option(q["status"]).flatMap(TradeMode.init(rawValue:)) ?? .available
+        out.type = q["type"] as? String
+        out.name = q["name"] as? String
+        let groups = q["stats"] as? [[String: Any]] ?? []
+        for g in groups where (g["type"] as? String) == "and" {
+            for f in g["filters"] as? [[String: Any]] ?? [] where (f["disabled"] as? Bool) != true {
+                guard let id = f["id"] as? String else { continue }
+                let v = f["value"] as? [String: Any]
+                out.conds.append(MarketCond(statId: id, min: (v?["min"] as? NSNumber)?.doubleValue, max: (v?["max"] as? NSNumber)?.doubleValue))
+            }
+        }
+        let filters = q["filters"] as? [String: Any] ?? [:]
+        let sub = { (group: String, key: String) in ((filters[group] as? [String: Any])?["filters"] as? [String: Any])?[key] as? [String: Any] }
+        out.category = sub("type_filters", "category")?["option"] as? String
+        out.rarity = sub("type_filters", "rarity")?["option"] as? String
+        out.ilvlMin = (sub("type_filters", "ilvl")?["min"] as? NSNumber)?.intValue
+        if let price = sub("trade_filters", "price") {
+            out.priceMax = (price["max"] as? NSNumber)?.doubleValue
+            out.priceCurrency = price["option"] as? String ?? "divine"
+        }
+        out.collapse = sub("trade_filters", "collapse")?["option"] as? String == "true"
+        return out
+    }
+}
+
+// MARK: - 链接
+
+enum TradeLink {
+    static let site = "https://www.pathofexile.com/trade2/search/poe2/"
+
+    /// 结果页链接：联盟 + 搜索返回的 id
+    static func url(league: String, id: String) -> URL? {
+        URL(string: site + (league.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? league) + "/" + id)
+    }
+
+    /// 交易站搜索链接 → 联盟与条件；id 是 gzip 后再 base64url 的 query JSON
+    static func parse(_ text: String) -> (league: String, query: MarketQuery)? {
+        guard let url = URL(string: text.trimmingCharacters(in: .whitespacesAndNewlines)),
+              url.host()?.hasSuffix("pathofexile.com") == true else { return nil }
+        let parts = url.pathComponents.filter { $0 != "/" }
+        guard parts.count >= 5, parts[0] == "trade2", parts[1] == "search", parts[2] == "poe2" else { return nil }
+        guard let json = decodeId(parts[4]), let query = MarketQuery.parse(json) else { return nil }
+        return (parts[3], query)
+    }
+
+    static func decodeId(_ id: String) -> String? {
+        var s = id.replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        s += String(repeating: "=", count: (4 - s.count % 4) % 4)
+        guard let zipped = Data(base64Encoded: s), let raw = gunzip(zipped) else { return nil }
+        return String(data: raw, encoding: .utf8)
+    }
+
+    /// 解 gzip：跳过文件头的可选字段，正文是裸 deflate
+    static func gunzip(_ data: Data) -> Data? {
+        let b = [UInt8](data)
+        guard b.count > 18, b[0] == 0x1f, b[1] == 0x8b, b[2] == 8 else { return nil }
+        let flags = b[3]
+        var i = 10
+        if flags & 4 != 0 { i += 2 + (Int(b[i]) | Int(b[i + 1]) << 8) }
+        for bit: UInt8 in [8, 16] where flags & bit != 0 {
+            while i < b.count, b[i] != 0 { i += 1 }
+            i += 1
+        }
+        if flags & 2 != 0 { i += 2 }
+        guard i < b.count - 8 else { return nil }
+        return try? (Data(b[i..<(b.count - 8)]) as NSData).decompressed(using: .zlib) as Data
+    }
+}
+
+// MARK: - 返回
+
+struct TradeSearchResponse: Decodable {
+    let id: String
+    let total: Int
+    let result: [String]
+}
+
+struct TradeFetchResponse: Decodable {
+    let result: [TradeResult?]
+}
+
+struct TradeResult: Decodable, Hashable, Identifiable {
+    let id: String
+    let listing: TradeListing
+    let item: TradeItem
+}
+
+struct TradeListing: Decodable, Hashable {
+    let indexed: String?
+    let price: TradePrice?
+    /// 即时购买要付的金币，只有即时购买挂单才有
+    let fee: Int?
+    let whisper: String?
+    let account: TradeAccount
+
+    var instant: Bool { fee != nil }
+}
+
+struct TradeAccount: Decodable, Hashable {
+    let name: String
+    let online: TradeOnline?
+    let lastCharacterName: String?
+}
+
+struct TradeOnline: Decodable, Hashable {
+    let league: String?
+    let status: String?
+}
+
+struct TradePrice: Decodable, Hashable {
+    let type: String?
+    let amount: Double
+    let currency: String
+}
+
+struct TradeItem: Decodable, Hashable {
+    let name: String?
+    let typeLine: String?
+    let baseType: String?
+    let rarity: String?
+    let ilvl: Int?
+    let icon: String?
+    let corrupted: Bool?
+    let implicitMods: [TradeMod]?
+    let explicitMods: [TradeMod]?
+    let desecratedMods: [TradeMod]?
+    let fracturedMods: [TradeMod]?
+    let runeMods: [TradeMod]?
+    let enchantMods: [TradeMod]?
+    let craftedMods: [TradeMod]?
+    let pseudoMods: [TradeMod]?
+}
+
+/// 一行词缀：description 是带 [标签|文字] 标记的英文；新格式带 hash 与词缀名、阶，旧格式只是字符串
+struct TradeMod: Decodable, Hashable {
+    let description: String
+    let hash: String?
+    let mods: [TradeModInfo]
+
+    private enum Keys: String, CodingKey { case description, hash, mods }
+
+    init(description: String, hash: String? = nil, mods: [TradeModInfo] = []) {
+        (self.description, self.hash, self.mods) = (description, hash, mods)
+    }
+
+    init(from decoder: Decoder) throws {
+        if let s = try? decoder.singleValueContainer().decode(String.self) {
+            self.init(description: s)
+            return
+        }
+        let c = try decoder.container(keyedBy: Keys.self)
+        self.init(description: try c.decode(String.self, forKey: .description),
+                  hash: try c.decodeIfPresent(String.self, forKey: .hash),
+                  mods: try c.decodeIfPresent([TradeModInfo].self, forKey: .mods) ?? [])
+    }
+
+    /// 去掉 [标签|文字] 标记后的英文
+    var plain: String { tradePlain(description) }
+}
+
+struct TradeModInfo: Decodable, Hashable {
+    let name: String?
+    /// P8 = 前缀 8 阶，S9 = 后缀 9 阶
+    let tier: String?
+    let level: Int?
+}
+
+/// [Resistances|Fire Resistance] → Fire Resistance，[Flask] → Flask
+func tradePlain(_ s: String) -> String {
+    s.replacing(/\[(?:[^\]|]*\|)?([^\]]*)\]/) { String($0.1) }
+}

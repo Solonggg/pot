@@ -1,0 +1,458 @@
+// 市集条件页：一个框搜物品与词缀（简繁英、拼音首字母，按 search_key 匹配），点 ⊕ 加成条件；
+// 条件下是阶位按钮（本地词缀库各阶下限）与合计属性常用档，「自定」才打字；交易方式、价格上限、物品等级、同卖家只看一件；搜索按钮贴底。
+// author: wangjie
+import SwiftUI
+
+struct MarketBuildView: View {
+    @Environment(AppStore.self) private var store
+    @Binding var draft: MarketQuery
+    /// 新搜索：进来就弹键盘
+    let fresh: Bool
+    let onCancel: () -> Void
+    let onSearch: () -> Void
+    @State private var text = ""
+    @FocusState private var focused: Bool
+    @State private var custom: String?
+    @State private var customText = ""
+    @FocusState private var customFocused: Bool
+
+    private var q: String { normalizeForMatch(text) }
+    private var typing: Bool { !text.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            NavBar(title: store.t(fresh ? "ios.market.newSearch" : "ios.market.editSearch")) {
+                textButton(store.t("ios.market.clear")) { edit { $0 = MarketQuery() } }.padding(.trailing, 6)
+            }
+            .overlay(alignment: .leading) { textButton(store.t("ios.market.cancel")) { leave(onCancel) }.padding(.leading, 6) }
+            searchField
+            ScrollView {
+                if typing { suggestions } else { editor }
+            }
+            .scrollDismissesKeyboard(.interactively)
+            searchBar
+        }
+        .background(Palette.bg)
+        .task { if fresh { focused = true } }
+    }
+
+    /// 离开本页先收起键盘
+    private func leave(_ then: () -> Void) {
+        focused = false
+        customFocused = false
+        then()
+    }
+
+    /// 改条件都经这里：导入链接时的原文作废
+    private func edit(_ change: (inout MarketQuery) -> Void) {
+        change(&draft)
+        draft.raw = nil
+    }
+
+    private func textButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 15)).foregroundStyle(Palette.muted).frame(height: 44).padding(.horizontal, 10).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass").font(.system(size: 15)).foregroundStyle(Palette.muted)
+            TextField("", text: $text, prompt: Text(store.t("ios.market.searchPrompt")).foregroundStyle(Palette.muted))
+                .font(.system(size: 15)).foregroundStyle(Palette.fg).tint(Palette.gold)
+                .focused($focused).submitLabel(.done).autocorrectionDisabled().textInputAutocapitalization(.never)
+                .onSubmit { focused = false }
+            if !text.isEmpty {
+                Button { text = "" } label: {
+                    Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(Palette.muted)
+                        .frame(width: 36, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(store.t("ios.search.clear"))
+            }
+        }
+        .padding(.leading, 14)
+        .frame(height: 44)
+        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(focused ? Palette.goldDim : .clear, lineWidth: 0.5))
+        .padding(.horizontal, 16)
+        .padding(.vertical, 6)
+    }
+
+    // MARK: - 建议
+
+    private var classCode: String? { draft.classCode ?? draft.category.flatMap(MarketText.classCode(for:)) }
+
+    private var itemHits: [(id: String, icon: String?, title: String, meta: String, pick: () -> Void)] {
+        guard let data = store.gameData else { return [] }
+        let classes = ((try? data.marketClasses()) ?? []).filter { $0.searchKey.contains(q) }.prefix(3).map { c in
+            (id: "c|" + c.code, icon: c.icon, title: c.name(store.lang), meta: store.t("ios.market.kindClass"), pick: {
+                edit { $0.category = c.category; $0.classCode = c.code; $0.type = nil; $0.name = nil; if $0.rarity == "unique" { $0.rarity = "rare" } }
+                text = ""
+            })
+        }
+        let items = ((try? data.marketItems()) ?? []).filter { $0.searchKey.contains(q) }.prefix(9).map { it in
+            (id: it.id, icon: it.icon, title: it.name(store.lang), meta: store.t(it.unique ? "ios.market.kindUnique" : "ios.market.kindBase"), pick: {
+                edit {
+                    $0.classCode = it.classCode
+                    $0.category = marketCategories[it.classCode]
+                    if it.unique { $0.name = it.nameEn; $0.type = it.baseEn; $0.rarity = "unique" }
+                    else { $0.type = it.nameEn; $0.name = nil; if $0.rarity == "unique" { $0.rarity = "rare" } }
+                }
+                text = ""
+            })
+        }
+        return Array(classes) + Array(items)
+    }
+
+    private var statHits: [MarketStat] {
+        guard let data = store.gameData else { return [] }
+        let own = classCode.flatMap { try? data.marketStats(classCode: $0) } ?? []
+        return Array((own + ((try? data.marketPseudoStats()) ?? [])).filter { $0.searchKey.contains(q) }.prefix(12))
+    }
+
+    /// 已选物品时词缀在前、物品只列 3 条；没选物品时物品在前
+    @ViewBuilder private var suggestions: some View {
+        let chosen = classCode != nil
+        let items = Array(itemHits.prefix(chosen ? 3 : 9)), stats = statHits
+        VStack(spacing: 0) {
+            if chosen { statList(stats) }
+            itemList(items)
+            if !chosen { statList(stats) }
+            if items.isEmpty && stats.isEmpty {
+                EmptyState(systemName: "magnifyingglass", title: store.t("ios.search.noMatch"), detail: "")
+            }
+        }
+    }
+
+    @ViewBuilder private func itemList(_ items: [(id: String, icon: String?, title: String, meta: String, pick: () -> Void)]) -> some View {
+        if !items.isEmpty {
+            groupHead(store.t("ios.market.groupItems"))
+            ForEach(items, id: \.id) { it in
+                Button(action: it.pick) {
+                    HStack(spacing: 10) {
+                        BundleImage(path: it.icon, size: 28)
+                        Text(it.title).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(it.meta).font(.system(size: 12)).foregroundStyle(Palette.faint)
+                    }
+                    .padding(.horizontal, 16).frame(height: 50)
+                }
+                .buttonStyle(RowPressStyle())
+                Hairline(indent: 54)
+            }
+        }
+    }
+
+    @ViewBuilder private func statList(_ stats: [MarketStat]) -> some View {
+        if !stats.isEmpty {
+            groupHead(store.t(classCode == nil ? "ios.market.groupTotals" : "ios.market.groupMods"))
+            ForEach(stats) { s in
+                let added = draft.conds.contains { $0.statId == s.statId }
+                Button { if !added { add(s) } } label: {
+                    HStack(spacing: 8) {
+                        MarketSideTag(side: s.side)
+                        Text(s.text(store.lang)).font(.system(size: 14.5)).foregroundStyle(Palette.fg).lineLimit(2)
+                        Spacer(minLength: 0)
+                        Image(systemName: added ? "checkmark" : "plus.circle")
+                            .font(.system(size: 19, weight: added ? .semibold : .regular))
+                            .foregroundStyle(added ? Palette.success : Palette.gold)
+                            .frame(width: 44, height: 44)
+                    }
+                    .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)
+                }
+                .buttonStyle(RowPressStyle())
+                .accessibilityLabel(store.t("ios.market.addCond"))
+                Hairline(indent: 16)
+            }
+        }
+    }
+
+    private func groupHead(_ title: String) -> some View {
+        Text(title).font(.system(size: 12)).foregroundStyle(Palette.faint)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
+    }
+
+    /// 加条件：默认取第三个阶位（不足取最后一个）
+    private func add(_ s: MarketStat) {
+        let pick = s.tiers.isEmpty ? nil : s.tiers[min(s.side == "pseudo" ? 1 : 2, s.tiers.count - 1)].min
+        edit { $0.conds.append(MarketCond(statId: s.statId, min: pick)) }
+    }
+
+    // MARK: - 条件
+
+    private var editor: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            label(store.t("ios.market.item"))
+            card { targetRow }
+            label(store.t("ios.market.conds") + (draft.conds.isEmpty ? "" : " · \(draft.conds.count)"))
+            card {
+                if draft.conds.isEmpty {
+                    Button { focused = true } label: {
+                        HStack {
+                            Image(systemName: "plus.circle").foregroundStyle(Palette.gold)
+                            Text(store.t("ios.market.addCond")).foregroundStyle(Palette.fg2)
+                            Spacer()
+                        }
+                        .font(.system(size: 14.5)).padding(.horizontal, 14).frame(height: 50).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                ForEach(Array(draft.conds.enumerated()), id: \.element.statId) { i, c in
+                    if i > 0 { Hairline() }
+                    condRow(i, c)
+                }
+            }
+            label(store.t("ios.market.mode"))
+            BigSegment(options: TradeMode.allCases.map { ($0, MarketText.mode($0, store)) },
+                       selection: Binding(get: { draft.mode }, set: { m in edit { $0.mode = m } }))
+                .padding(.horizontal, 16)
+            label(store.t("ios.market.priceMax"))
+            priceRow
+            label(store.t("ios.market.more"))
+            card {
+                HStack {
+                    Text(store.t("ios.market.ilvlMin")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
+                    Spacer()
+                    StepPicker(values: [nil] + [60, 65, 70, 75, 78, 80, 81, 82, 83, 84, 85, 86].map(Double.init),
+                               value: Binding(get: { draft.ilvlMin.map(Double.init) }, set: { v in edit { $0.ilvlMin = v.map { Int($0) } } }),
+                               none: store.t("ios.market.noLimit"))
+                }
+                .padding(.horizontal, 14).frame(height: 54)
+                Hairline()
+                Toggle(isOn: Binding(get: { draft.collapse }, set: { v in edit { $0.collapse = v } })) {
+                    Text(store.t("ios.market.collapse")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
+                }
+                .tint(Palette.gold).padding(.horizontal, 14).frame(height: 54)
+            }
+            .padding(.bottom, 24)
+        }
+    }
+
+    private func label(_ text: String) -> some View {
+        Text(text).font(.system(size: 13)).foregroundStyle(Palette.muted).padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 6)
+    }
+
+    private func card<C: View>(@ViewBuilder _ content: () -> C) -> some View {
+        VStack(spacing: 0) { content() }
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+            .padding(.horizontal, 16)
+    }
+
+    private var targetRow: some View {
+        VStack(spacing: 0) {
+            Button { focused = true } label: {
+                HStack(spacing: 12) {
+                    BundleImage(path: MarketText.icon(draft, store), size: 30)
+                    Text(MarketText.target(draft, store)).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.system(size: 13)).foregroundStyle(Palette.faint)
+                }
+                .padding(.horizontal, 14).frame(height: 54).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            if draft.name == nil {
+                Hairline()
+                HStack {
+                    Text(store.t("ios.market.rarity")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
+                    Spacer()
+                    PotSegment(options: [("rare", store.t("ios.market.rarityRare")), ("nonunique", store.t("ios.market.rarityNonUnique")),
+                                         ("any", store.t("ios.market.rarityAny"))],
+                               selection: Binding(get: { draft.rarity ?? "any" }, set: { v in edit { $0.rarity = v == "any" ? nil : v } }))
+                }
+                .padding(.horizontal, 14).frame(height: 50)
+            }
+        }
+    }
+
+    private func condRow(_ i: Int, _ c: MarketCond) -> some View {
+        let stat = store.gameData?.marketStat(c.statId, classCode: classCode)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                MarketSideTag(side: stat?.side ?? "")
+                Text(stat?.text(store.lang) ?? c.statId).font(.system(size: 14.5)).foregroundStyle(Palette.fg).lineLimit(2)
+                Spacer(minLength: 0)
+                Text(MarketText.condValue(c)).font(.system(size: 14, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.goldBright)
+                Button { edit { $0.conds.removeAll { $0.statId == c.statId } } } label: {
+                    Image(systemName: "xmark").font(.system(size: 13)).foregroundStyle(Palette.faint).frame(width: 40, height: 36).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(store.t("ios.market.removeCond"))
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(stat?.tiers ?? [], id: \.self) { t in
+                        tierButton(t.tier > 0 ? "T\(t.tier) \(MarketText.num(t.min))+" : "≥ \(MarketText.num(t.min))", on: c.min == t.min) {
+                            edit { $0.conds[i].min = t.min }
+                        }
+                    }
+                    tierButton(store.t("ios.market.custom"), on: custom == c.statId) {
+                        customText = c.min.map(MarketText.num) ?? ""
+                        custom = c.statId
+                        customFocused = true
+                    }
+                }
+            }
+            if custom == c.statId {
+                HStack(spacing: 8) {
+                    TextField(store.t("ios.market.min"), text: $customText)
+                        .keyboardType(.decimalPad).focused($customFocused)
+                        .font(.system(size: 15).monospacedDigit()).foregroundStyle(Palette.fg).tint(Palette.gold)
+                        .padding(.horizontal, 12).frame(height: 40)
+                        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+                    Button {
+                        edit { $0.conds[i].min = Double(customText.replacingOccurrences(of: ",", with: "")) }
+                        custom = nil
+                        customFocused = false
+                    } label: {
+                        Text(store.t("ios.market.done")).font(.system(size: 14, weight: .semibold)).foregroundStyle(Palette.bgDeep)
+                            .padding(.horizontal, 16).frame(height: 40).background(Palette.gold, in: RoundedRectangle(cornerRadius: 8))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.leading, 14).padding(.trailing, 4).padding(.vertical, 10)
+    }
+
+    private func tierButton(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.system(size: 13, weight: on ? .semibold : .regular).monospacedDigit())
+                .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
+                .padding(.horizontal, 11).frame(height: 34)
+                .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
+                .overlay(Capsule().strokeBorder(on ? Palette.gold : Palette.border, lineWidth: on ? 1 : 0.5))
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var priceRow: some View {
+        HStack(spacing: 8) {
+            StepPicker(values: [nil, 0.5, 1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000],
+                       value: Binding(get: { draft.priceMax }, set: { v in edit { $0.priceMax = v } }),
+                       none: store.t("ios.market.noLimit"))
+            Menu {
+                ForEach(["divine", "exalted", "chaos"], id: \.self) { id in
+                    Button(MarketText.currency(id, store).name) { edit { $0.priceCurrency = id } }
+                }
+            } label: {
+                let cur = MarketText.currency(draft.priceCurrency, store)
+                HStack(spacing: 8) {
+                    BundleImage(path: cur.icon, size: 22)
+                    Text(cur.name).font(.system(size: 14)).foregroundStyle(Palette.fg)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.down").font(.system(size: 11)).foregroundStyle(Palette.faint)
+                }
+                .padding(.horizontal, 12).frame(height: 44)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.border, lineWidth: 0.5))
+            }
+        }
+        .padding(.horizontal, 16)
+    }
+
+    // MARK: - 搜索按钮
+
+    private var searchBar: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { ctx in
+            let limiter = store.tradeApi.limiter
+            let blocked = limiter.blockedUntil("search", now: ctx.date)
+            let left = limiter.remaining("search", now: ctx.date)
+            let title: String = if let blocked {
+                store.t("ios.market.waitSeconds", ["n": "\(Int(blocked.timeIntervalSince(ctx.date).rounded(.up)))"])
+            } else if left <= 2 {
+                store.t("ios.market.searchLeft", ["n": "\(left)"])
+            } else {
+                store.t("ios.market.search")
+            }
+            Button { leave(onSearch) } label: {
+                Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.bgDeep)
+                    .frame(maxWidth: .infinity).frame(height: 52)
+                    .background(Palette.gold.opacity(blocked == nil && !draft.isEmpty ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 14))
+            }
+            .buttonStyle(.plain)
+            .disabled(blocked != nil || draft.isEmpty)
+        }
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 10)
+        .background(Palette.bg)
+        .overlay(alignment: .top) { Hairline() }
+    }
+}
+
+/// 前缀 / 后缀 / 合计小标签
+struct MarketSideTag: View {
+    @Environment(AppStore.self) private var store
+    let side: String
+
+    var body: some View {
+        let (key, color): (String, Color) = switch side {
+        case "prefix": ("ios.craft.prefix", Palette.magic)
+        case "suffix": ("ios.craft.suffix", Palette.gold)
+        case "pseudo": ("ios.market.total", Palette.fg2)
+        default: ("", Palette.fg2)
+        }
+        if !key.isEmpty {
+            Text(store.t(key)).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(color)
+                .padding(.horizontal, 5).padding(.vertical, 1)
+                .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(color.opacity(0.5), lineWidth: 0.5))
+        }
+    }
+}
+
+/// 大号分段：36 高，拇指好点
+struct BigSegment<Value: Hashable>: View {
+    let options: [(Value, String)]
+    @Binding var selection: Value
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(options, id: \.0) { value, title in
+                let on = value == selection
+                Button { selection = value } label: {
+                    Text(title).font(.system(size: 14, weight: on ? .semibold : .regular))
+                        .foregroundStyle(on ? Palette.goldBright : Palette.muted)
+                        .frame(maxWidth: .infinity).frame(height: 38)
+                        .background(on ? Palette.surfaceHover : .clear, in: RoundedRectangle(cornerRadius: 8))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(4)
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
+        .animation(.easeOut(duration: 0.15), value: selection)
+    }
+}
+
+/// 在一串档位里加减：nil 显示「不限」
+struct StepPicker: View {
+    @Environment(AppStore.self) private var store
+    let values: [Double?]
+    @Binding var value: Double?
+    let none: String
+
+    var body: some View {
+        let i = values.firstIndex { $0 == value } ?? 0
+        HStack(spacing: 6) {
+            step("minus", store.t("ios.stepper.decrease"), enabled: i > 0) { value = values[i - 1] }
+            Text(value.map(MarketText.num) ?? none).font(.system(size: 16, weight: .semibold).monospacedDigit())
+                .foregroundStyle(value == nil ? Palette.muted : Palette.fg).frame(minWidth: 52)
+            step("plus", store.t("ios.stepper.increase"), enabled: i < values.count - 1) { value = values[i + 1] }
+        }
+    }
+
+    private func step(_ icon: String, _ label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon).font(.system(size: 15, weight: .medium)).foregroundStyle(Palette.gold)
+                .frame(width: 44, height: 40).background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.4)
+        .accessibilityLabel(label)
+    }
+}

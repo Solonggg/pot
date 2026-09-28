@@ -5,7 +5,8 @@ import os
 
 private let base = "https://api.poe2scout.com"
 private let realm = "poe2"
-private let userAgent = "Pot/0.1 (contact: qq723201931@gmail.com)"
+/// 请求头 User-Agent，与桌面一致；交易站请求同用
+let userAgent = "Pot/0.1 (contact: qq723201931@gmail.com)"
 private let perPage = 250
 /// 同一联盟分类 10 分钟内复用上次结果（同桌面内存缓存）
 private let memoTTL: TimeInterval = 10 * 60

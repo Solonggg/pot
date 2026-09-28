@@ -4,7 +4,7 @@
 import Foundation
 
 final class GameDataApi: @unchecked Sendable {
-    private let db: GameDB
+    let db: GameDB
     private let decoder = JSONDecoder()
     private var cache: [String: Any] = [:]
     /// 派生查询会在读取中再调其他查询，用可重入锁
@@ -316,7 +316,7 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
-    private func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
+    func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
         lock.lock()
         defer { lock.unlock() }
         if let hit = cache[key] as? T { return hit }

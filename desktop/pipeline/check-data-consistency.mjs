@@ -251,8 +251,8 @@ if (existing.has('modifier') && existing.has('modifier_pool')) {
   else fail(`modifier_pool 缺少池：${miss.join('、')}`)
 }
 
-// 4.4 搜索串：item / modifier / item_currency_effect 每行都要有 search_key（两端搜索框只查这一列）
-for (const t of ['item', 'modifier', 'item_currency_effect']) {
+// 4.4 搜索串：item / modifier / item_currency_effect / item_class / modifier_stat 每行都要有 search_key（两端搜索框只查这一列）
+for (const t of ['item', 'modifier', 'item_currency_effect', 'item_class', 'modifier_stat']) {
   if (!existing.has(t)) continue
   const miss = db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE search_key IS NULL OR search_key = ''`).get().n
   if (miss === 0) console.log(`[check-data] ✓ ${t}.search_key 全部非空`)

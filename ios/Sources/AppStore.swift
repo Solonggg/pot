@@ -19,6 +19,29 @@ final class AppStore {
     let pricesApi: PricesApi
     /// 物价缓存优先读取与同步，同步进度看 progress / isSyncing
     let pricesSync: PricesSync
+    /// 国际服交易站
+    let tradeApi = TradeApi()
+    /// 市集关注与最近搜索
+    let market = MarketStore()
+    /// 当前底部标签
+    var tab: String = {
+        #if DEBUG
+        if let tab = UserDefaults.standard.string(forKey: "pot.tab"), tab != "settings" { return tab }
+        #endif
+        return "prices"
+    }()
+    /// 设置页（从物价页齿轮进入）是否打开
+    var settingsShown: Bool = {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "pot.tab") == "settings"
+        #else
+        return false
+        #endif
+    }()
+    /// 别的页请市集用这组条件搜索（做装页查市价），市集页取走后清空
+    var marketRequest: MarketQuery?
+    /// 市集「放进做装」要带进模拟做装的物品，做装页取走后清空
+    var craftImport: CraftImport?
     /// 显示语言，改用 setLang
     private(set) var lang: Lang
     /// 当前联盟，改用 setLeague
@@ -83,6 +106,13 @@ final class AppStore {
                 setLeague(current)
             }
         }
+    }
+
+    /// 切到市集并用这组条件搜索
+    func openMarket(_ query: MarketQuery) {
+        marketRequest = query
+        dismissSheet()
+        tab = "market"
     }
 
     /// 再点当前底部标签：通知该页滚回顶部

@@ -291,6 +291,18 @@ final class CraftModel {
                                            chance: engine.outcomeChance(action, before: before, events: out.events))
     }
 
+    /// 带入市集物品：在刚重新开始的物品上放好稀有度与词缀
+    func seed(_ rarity: Rarity, _ mods: [SimMod]) {
+        var it = item
+        it.rarity = rarity
+        for m in mods {
+            let a = Affix(id: it.nextId, mod: m, desecrated: m.pool == "desecrated")
+            it.nextId += 1
+            if m.side == .prefix { it.prefixes.append(a) } else { it.suffixes.append(a) }
+        }
+        item = it
+    }
+
     func undo() {
         guard let last = history.popLast() else { return }
         item = last
@@ -433,6 +445,7 @@ struct CraftScreen: View {
                     VStack(spacing: 16) {
                         if model.engine != nil {
                             CraftItemCard(model: model, className: variantTitle)
+                            if !model.item.affixes.isEmpty { marketButton }
                             removedList
                             CraftChancePanel(title: store.t("ios.craft.chanceTitle"), summary: poolSummary,
                                              list: (model.engine?.addChances(model.item) ?? []).map { (mod: $0.mod, chance: Optional($0.chance)) })
@@ -449,6 +462,32 @@ struct CraftScreen: View {
         .background(Palette.bg)
         .animation(.easeOut(duration: 0.2), value: model.blocked)
         .task { setup() }
+        .onChange(of: store.craftImport, initial: true) { _, imp in
+            guard let imp else { return }
+            store.craftImport = nil
+            model.importItem(imp, api: store.gameData)
+        }
+    }
+
+    /// 查市价：按当前词缀出条件，弹层里勾选即统计
+    private var marketButton: some View {
+        HStack {
+            Spacer()
+            Button {
+                let conds = MarketFromCraftSheet.conds(model.item, api: store.gameData)
+                let spent = model.totalCost.flatMap { $0 > 0 ? formatPrice($0, model.divinePrice) : nil }
+                store.present { MarketFromCraftSheet(classCode: model.item.classCode, conds: conds, spent: spent) }
+            } label: {
+                Label(store.t("ios.market.checkPrice"), systemImage: "storefront")
+                    .font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.goldBright)
+                    .padding(.horizontal, 14).frame(height: 36)
+                    .background(Palette.goldTint, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Palette.goldDim, lineWidth: 0.5))
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.top, -8)
     }
 
     private func setup() {

@@ -1,0 +1,646 @@
+{
+ "result": [
+  {
+   "id": "29c0d0527fee434cfe32a3c2e069160d9f9a0bf97ef755b81fef1b5182a7350f",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-23T11:47:37Z",
+    "stash": {
+     "name": "B",
+     "x": 0,
+     "y": 3
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "transmute"
+    },
+    "fee": 7697,
+    "account": {
+     "name": "Seller#0001",
+     "online": null
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwNyIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6d1108fb03/Belt07.png",
+    "league": "Runes of Aldur",
+    "id": "29c0d0527fee434cfe32a3c2e069160d9f9a0bf97ef755b81fef1b5182a7350f",
+    "name": "Ghoul Trap",
+    "typeLine": "Mail Belt",
+    "baseType": "Mail Belt",
+    "rarity": "Rare",
+    "ilvl": 68,
+    "identified": true,
+    "note": "~b/o 1 transmute",
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "44",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "12% reduced [Flask|Flask] Charges used",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_644456512",
+      "mods": [
+       {
+        "level": 50,
+        "magnitudes": [
+         {
+          "min": "15",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Has 1 [Charm] Slot",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+189 to [Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_809229260",
+      "mods": [
+       {
+        "name": "Encased",
+        "tier": "P4",
+        "level": 54,
+        "magnitudes": [
+         {
+          "min": "187",
+          "max": "225"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+9 to [Strength|Strength]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4080418644",
+      "mods": [
+       {
+        "name": "of the Wrestler",
+        "tier": "S8",
+        "level": 11,
+        "magnitudes": [
+         {
+          "min": "9",
+          "max": "12"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+18% to [Resistances|Chaos Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2923486259",
+      "mods": [
+       {
+        "name": "of Expulsion",
+        "tier": "S3",
+        "level": 56,
+        "magnitudes": [
+         {
+          "min": "16",
+          "max": "19"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "35 to 49 [Physical|Physical] [Thorns|Thorns] damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2881298780",
+      "mods": [
+       {
+        "name": "Pointed",
+        "tier": "P4",
+        "level": 38,
+        "magnitudes": [
+         {
+          "min": "24",
+          "max": "35"
+         },
+         {
+          "min": "36",
+          "max": "53"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_809229260",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_4080418644",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_2923486259",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_2881298780",
+        [
+         3
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_644456512",
+        [
+         0
+        ]
+       ],
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "e9d8cb414c43628cca54ebac28742003f812af7e529af8423661859ab2f59f1d",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-28T08:31:30Z",
+    "stash": {
+     "name": "3",
+     "x": 2,
+     "y": 11
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "transmute"
+    },
+    "fee": 5498,
+    "account": {
+     "name": "Seller#0002",
+     "online": null,
+     "lastCharacterName": "SellerChar2",
+     "language": "ru_RU",
+     "realm": "poe2"
+    },
+    "whisper": "@SellerChar2 Здравствуйте, хочу купить у вас Серная упряжь Кольчужный ремень за 1 transmute в лиге Runes of Aldur (секция \"3\"; позиция: 3 столбец, 12 ряд)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwNyIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/6d1108fb03/Belt07.png",
+    "league": "Runes of Aldur",
+    "id": "e9d8cb414c43628cca54ebac28742003f812af7e529af8423661859ab2f59f1d",
+    "name": "Brimstone Harness",
+    "typeLine": "Mail Belt",
+    "baseType": "Mail Belt",
+    "rarity": "Rare",
+    "ilvl": 65,
+    "identified": true,
+    "note": "~b/o 1 transmute",
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "43",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "12% reduced [Flask|Flask] Charges used",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_644456512",
+      "mods": [
+       {
+        "level": 50,
+        "magnitudes": [
+         {
+          "min": "15",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Has 2 [Charm] Slots",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+210 to [Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_809229260",
+      "mods": [
+       {
+        "name": "Encased",
+        "tier": "P4",
+        "level": 54,
+        "magnitudes": [
+         {
+          "min": "187",
+          "max": "225"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "14% increased [Flask] Mana Recovery rate",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1412217137",
+      "mods": [
+       {
+        "name": "Stirring",
+        "tier": "P5",
+        "level": 11,
+        "magnitudes": [
+         {
+          "min": "11",
+          "max": "16"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+10% to [Resistances|Fire Resistance]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3372524247",
+      "mods": [
+       {
+        "name": "of the Whelpling",
+        "tier": "S8",
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "10"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+10 to [StunThreshold|Stun Threshold]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_915769802",
+      "mods": [
+       {
+        "name": "of Thick Skin",
+        "tier": "S10",
+        "magnitudes": [
+         {
+          "min": "6",
+          "max": "11"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_809229260",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_1412217137",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3372524247",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_915769802",
+        [
+         1
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_644456512",
+        [
+         0
+        ]
+       ],
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "f137ef2d2e813b752f8595a716db403afa04e59c8429de504a186a113654ab56",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-28T07:27:21Z",
+    "stash": {
+     "name": "6",
+     "x": 4,
+     "y": 11
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "transmute"
+    },
+    "fee": 14124,
+    "account": {
+     "name": "Seller#0003",
+     "online": null
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvQmFzZXR5cGVzL0JlbHQwNCIsInciOjIsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/4a30ba13fb/Belt04.png",
+    "league": "Runes of Aldur",
+    "id": "f137ef2d2e813b752f8595a716db403afa04e59c8429de504a186a113654ab56",
+    "name": "Cataclysm Clasp",
+    "typeLine": "Long Belt",
+    "baseType": "Long Belt",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "identified": true,
+    "note": "~b/o 1 transmute",
+    "properties": [
+     {
+      "name": "Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "50",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "15% increased [Charm] Effect Duration",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1389754388",
+      "mods": [
+       {
+        "level": 25,
+        "magnitudes": [
+         {
+          "min": "15",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Has 2 [Charm] Slots",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "+143 to [Armour]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_809229260",
+      "mods": [
+       {
+        "name": "Carapaced",
+        "tier": "P5",
+        "level": 46,
+        "magnitudes": [
+         {
+          "min": "141",
+          "max": "186"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+102 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Gentian",
+        "tier": "P2",
+        "level": 54,
+        "magnitudes": [
+         {
+          "min": "90",
+          "max": "104"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "35% increased [Flask] Mana Recovery rate",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1412217137",
+      "mods": [
+       {
+        "name": "Inspiring",
+        "tier": "P1",
+        "level": 63,
+        "magnitudes": [
+         {
+          "min": "35",
+          "max": "40"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "14% reduced [Flask|Flask] Charges used",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_644456512",
+      "mods": [
+       {
+        "name": "of Relishing",
+        "tier": "S4",
+        "level": 33,
+        "magnitudes": [
+         {
+          "min": "16",
+          "max": "14"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_809229260",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_1050105434",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_1412217137",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_644456512",
+        [
+         2
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1389754388",
+        [
+         0
+        ]
+       ],
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
