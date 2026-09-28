@@ -1,4 +1,4 @@
-// 词缀页：基底行（点开切换基底面板）→ 一页按来源分段（基础、亵渎、精髓、完美精髓·合金、增幅器、瓦尔宝珠，段头吸顶、可折叠），
+// 词缀页：基底行（点开切换基底面板）→ 一页按来源分段（基础、亵渎、精髓、完美精髓·合金、增幅器、瓦尔宝珠，其后是该基底有的其余词缀池；段头吸顶、可折叠），
 // 段内先前缀后后缀，独立词缀块点开看各阶，精髓与增幅器同种各档合一行；右上筛选按钮弹物品等级区间。
 // DEBUG 下启动参数 -pot.modsBase "code|category" 直选基底、-pot.modsOpen "normal,essence" 只展开这些段、-pot.panel YES 直开基底面板、
 // -pot.sheet ilvl 直开等级区间弹层。
@@ -22,6 +22,8 @@ struct ModsScreen: View {
     @State private var search = ""
     @State private var minRaw = ""
     @State private var maxRaw = ""
+    /// 当前基底的其余词缀池段（段 id 为池名，合并的池用「+」连接）
+    @State private var extraSections: [(id: String, parts: [String], title: [ModPool])] = []
 
     private var range: IlvlRange { CraftLogic.parseIlvlRange(minRaw, maxRaw) }
 
@@ -32,6 +34,8 @@ struct ModsScreen: View {
         ("socket", ["socket|"]), ("corrupted", ["corrupted|implicit"]),
     ]
     private static let sectionsCollapsedByDefault = Set(sections.map(\.id).filter { $0 != "normal" })
+    /// 合成一段显示的池（poe2db 上起源之树分召唤生物、施法两个池）
+    private static let mergedPools = [["breach_minion", "breach_caster"]]
 
     /// 基础段词缀条数（变体过滤后，不受等级区间与搜索影响，同桌面列头）。
     private var normalCount: Int { ["normal|prefix", "normal|suffix"].reduce(0) { $0 + (blocks[$1] ?? []).reduce(0) { $0 + $1.mods.count } } }
@@ -191,7 +195,7 @@ struct ModsScreen: View {
     // MARK: 分段列表
 
     private var list: some View {
-        let shown = Self.sections.filter { sec in sec.parts.contains { visibleCount($0) > 0 } }
+        let shown = (Self.sections + extraSections.map { (id: $0.id, parts: $0.parts) }).filter { sec in sec.parts.contains { visibleCount($0) > 0 } }
         return ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 ForEach(shown, id: \.id) { sec in
@@ -222,8 +226,18 @@ struct ModsScreen: View {
         case "essence": store.t("ios.craft.kindEssence")
         case "perfect": store.t("ios.craft.kindPerfect")
         case "socket": store.t("items.cls.Augment")
-        default: CraftText.currency("Vaal Orb", store)
+        case "corrupted": CraftText.currency("Vaal Orb", store)
+        default: extraSections.first { $0.id == id }.map { poolTitle($0.title) } ?? id
         }
+    }
+
+    /// 其余池的段名：取当前语言的 poe2db 标题（缺译用英文）；合并的几个池取标题开头相同的词（如「起源之树」）
+    private func poolTitle(_ pools: [ModPool]) -> String {
+        let names = pools.map { p in (store.lang == .cn ? p.nameCn : store.lang == .tw ? p.nameTw : nil) ?? p.nameEn }
+        guard names.count > 1 else { return names.first ?? "" }
+        let words = names.map { $0.split(separator: " ") }
+        let common = zip(words[0].indices, words[0]).prefix { i, w in words.allSatisfy { $0.count > i && $0[i] == w } }.map(\.1)
+        return common.isEmpty ? names[0] : common.joined(separator: " ")
     }
 
     /// 段头 46：名称 + 各侧条数，点击收起、展开。
@@ -393,6 +407,20 @@ struct ModsScreen: View {
             let filtered = allowed.map { CraftLogic.filterModsByCategory(mods, $0) } ?? mods
             for g in Set(filtered.map(\.gen)) { nextBlocks["\(pool)|\(g)"] = CraftLogic.groupByMod(filtered.filter { $0.gen == g }) }
         }
+        // 其余词缀池：每个池（或合并的几个池）一段，默认收起
+        let pools = (try? store.gameData?.extraPools(classCode: v.code)) ?? []
+        var sections: [(id: String, parts: [String], title: [ModPool])] = []
+        for p in pools where !sections.contains(where: { $0.title.contains(p) }) {
+            let group = Self.mergedPools.first { $0.contains(p.pool) }.map { g in pools.filter { g.contains($0.pool) } } ?? [p]
+            let id = group.map(\.pool).joined(separator: "+")
+            let mods = group.flatMap { (try? store.gameData?.craftMods(classCode: v.code, pool: $0.pool)) ?? [] }
+            let filtered = allowed.map { CraftLogic.filterModsByCategory(mods, $0) } ?? mods
+            let gens = ["prefix", "suffix", "implicit"].filter { g in filtered.contains { $0.gen == g } }
+            for g in gens { nextBlocks["\(id)|\(g)"] = CraftLogic.groupByMod(filtered.filter { $0.gen == g }) }
+            sections.append((id: id, parts: gens.map { "\(id)|\($0)" }, title: group))
+        }
+        collapsed.formUnion(sections.map(\.id))
+        extraSections = sections
         blocks = nextBlocks
         let list = ((try? store.gameData?.simEffects(classCode: v.code)) ?? []).filter { e in
             allowed.map { a in CraftLogic.modDefenceStats(e.textEn).allSatisfy(a.contains) } ?? true
@@ -424,7 +452,7 @@ struct ModsScreen: View {
             if let v = CraftLogic.variantsFor(parts[0]).first(where: { $0.category == category }) { select(v) }
         }
         if let open = args.string(forKey: "pot.modsOpen") {
-            collapsed = Set(Self.sections.map(\.id)).subtracting(open.split(separator: ",").map(String.init))
+            collapsed = Set((Self.sections.map(\.id) + extraSections.map(\.id))).subtracting(open.split(separator: ",").map(String.init))
         }
         panelOpen = args.bool(forKey: "pot.panel")
         if args.string(forKey: "pot.sheet") == "ilvl" { showIlvlSheet() }

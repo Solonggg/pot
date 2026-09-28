@@ -5,6 +5,7 @@ export declare const CLS_OVERRIDE: Record<string, string>
 export declare const VARIANTS: string[]
 export declare function extractAllPools(html: string): Array<{ cls: string; key: string; mods: unknown[] }>
 export declare function cleanStr(s: string): string
+export declare function poolTitles(html: string): Record<string, string>
 export declare function normKey(s: string): string
 export declare function alignPageText(usBlocks: Array<{ key: string; mods: unknown[] }>, locBlocks: Array<{ key: string; mods: unknown[] }>, into: Map<string, string>): number
 
@@ -13,6 +14,8 @@ export interface AggregateCraftOptions {
   fetchPage: (page: string) => Promise<string | null>
   /** 抓同名 poe2db 简中页；给了才产出 textCn */
   fetchPageCn?: (page: string) => Promise<string | null>
+  /** 抓同名 poe2db 繁中页；给了才补池名繁中 */
+  fetchPageTw?: (page: string) => Promise<string | null>
   statId: (textEn: string) => string | null
   onPage?: (info: { done: number; total: number; base: string }) => void
   log?: (msg: string) => void
@@ -21,7 +24,7 @@ export interface AggregateCraftOptions {
 export interface AggregateCraftResult {
   /** craft.json 同形状 classes 对象（writeCraftDb 入参 craftObj.classes）。 */
   classes: Record<string, unknown>
-  classCounts: Record<string, { normal: number; desecrated: number; corrupted: number; essence: number; socketable: number }>
+  classCounts: Record<string, { normal: number; desecrated: number; corrupted: number; essence: number; socketable: number; extra: number }>
   statTotal: number
   statLinked: number
   unmappedClasses: string[]
@@ -31,6 +34,16 @@ export interface AggregateCraftResult {
   weights: Record<string, Record<string, Record<string, number[]>>>
   /** 英文词缀文本 → poe2db 简中原文（按池块与下标对齐） */
   textCn: Record<string, string>
+  /** 页面上出现过的词缀池及三语标题，按页面顺序 */
+  pools: CraftPoolTitle[]
+}
+
+export interface CraftPoolTitle {
+  pool: string
+  sort: number
+  en: string
+  cn: string | null
+  tw: string | null
 }
 
 export declare function aggregateCraftClasses(opts: AggregateCraftOptions): Promise<AggregateCraftResult>

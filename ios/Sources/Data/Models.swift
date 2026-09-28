@@ -138,6 +138,12 @@ struct CraftMod: Codable, Hashable {
     var searchKey: String? = nil
 }
 
+/// 词缀池名与 poe2db 三语标题（modifier_pool）。
+struct ModPool: Hashable {
+    let pool, nameEn: String
+    let nameCn, nameTw: String?
+}
+
 struct CraftClass: Codable, Hashable {
     let code, group: String
     let label: Label3

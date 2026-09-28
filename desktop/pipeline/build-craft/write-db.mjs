@@ -274,7 +274,8 @@ export function writeCraftDb(db, craftObj, aux) {
   // FK：modifier.family 引用本表，须先建。
   const families = new Set()
   for (const c of Object.values(classes)) {
-    for (const arr of [c.prefix, c.suffix, c.desecrated?.prefix, c.desecrated?.suffix, c.corrupted]) {
+    const extra = Object.values(c.extra ?? {}).flatMap((e) => [e.prefix, e.suffix, e.implicit])
+    for (const arr of [c.prefix, c.suffix, c.desecrated?.prefix, c.desecrated?.suffix, c.corrupted, ...extra]) {
       for (const r of arr ?? []) families.add(r[0])
     }
   }
@@ -315,6 +316,19 @@ export function writeCraftDb(db, craftObj, aux) {
     for (const r of recomputeTiers(c.desecrated?.prefix ?? [])) emitMod(code, 'desecrated', 'prefix', r)
     for (const r of recomputeTiers(c.desecrated?.suffix ?? [])) emitMod(code, 'desecrated', 'suffix', r)
     for (const r of recomputeTiers(c.corrupted ?? [])) emitMod(code, 'corrupted', 'implicit', r)
+    // 其余池（起源之树、探险符文、液化情感等）只进词缀库
+    for (const [pool, e] of Object.entries(c.extra ?? {})) {
+      for (const gen of ['prefix', 'suffix', 'implicit']) for (const r of recomputeTiers(e[gen] ?? [])) emitMod(code, pool, gen, r)
+    }
+  }
+
+  // ---- modifier_pool（库里出现的池 + poe2db 页面三语标题；没给标题时英文用池名）----
+  const insPool = db.prepare('INSERT INTO modifier_pool (pool, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?)')
+  const titleOf = new Map((aux.pools ?? []).map((p) => [p.pool, p]))
+  const used = db.prepare('SELECT pool, MIN(id) first FROM modifier GROUP BY pool').all()
+  for (const { pool, first } of used) {
+    const t = titleOf.get(pool)
+    insPool.run(pool, t?.sort ?? 1000 + first, t?.en ?? pool, t?.cn ?? null, t?.tw ?? null)
   }
 
   // ---- item_currency_effect（现 craft_essence + craft_socketable 合并；essence 全类先、socketable 全类后，

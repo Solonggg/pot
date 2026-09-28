@@ -95,10 +95,11 @@ export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promis
 
   // 2. 抓取 poe2db 各类别页 + 聚合（任一网络失败抛错整域中止）；tags/weights 随聚合直出（v5 换源）
   const statId = (textEn: string): string | null => enToStat.get(normKey(textEn)) ?? null
-  const { classes, tags, weights, textCn } = await aggregateCraftClasses({
+  const { classes, tags, weights, textCn, pools } = await aggregateCraftClasses({
     targets: BASES,
     fetchPage: (page) => fetchCraftPage(page),
     fetchPageCn: (page) => fetchCraftPage(page, 'cn'),
+    fetchPageTw: (page) => fetchCraftPage(page, 'tw'),
     statId,
     onPage: ({ done, total }) => push({ domain: 'craft', phase: 'fetch', done, total })
   })
@@ -106,7 +107,7 @@ export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promis
   // 3. 写库：清空做装 8 表 + 重写；tags/weights 用本次聚合，互斥组由第 1 步导出快照回灌
   push({ domain: 'craft', phase: 'write' })
   const version = `poe2-craft-${new Date().toISOString().slice(0, 10)}`
-  const aux: CraftAux = { weights, tags, exclusions, textCn }
+  const aux: CraftAux = { weights, tags, exclusions, textCn, pools }
   await withWritableDb((db) => {
     db.exec('PRAGMA foreign_keys = ON')
     writeCraftDb(db, { version, builtAt: new Date().toISOString(), classes }, aux)

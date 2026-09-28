@@ -1,10 +1,10 @@
 /**
- * game.db 单库 Schema（PRAGMA user_version=4；现行逻辑结构 v6、24 表 · 见 doc/architecture/database/design.md）
+ * game.db 单库 Schema（PRAGMA user_version=4；现行逻辑结构 v6、26 表 · 见 doc/architecture/database/design.md）
  * 表定义源自 v4 一次性重建迁移的 NEW_SCHEMA（迁移脚本已随迁移完成删除，过程见
  * doc/archive/designs/20260714-game-db-redesign.md），现以本文件为真相源。
  *
- * 24 表 = 物品脊柱(9) + 词缀与做装(7) + 交易与查找(5) + 异界标记(2) + 单行(1)。
- * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 24 表），
+ * 26 表 = 物品脊柱(9) + 词缀与做装(8) + 交易与查找(5) + 异界标记(3) + 单行(1)。
+ * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 26 表），
  * build-craft/build-items/build-fx-skills 复用同库 UPSERT 各自脊柱片与域表。
  *
  * 跨 writer 物品脊柱收敛：item.id 由 pipeline/lib/item-id.mjs 的 itemId(kind,name) 确定性 hash 派生，
@@ -145,10 +145,17 @@ CREATE TABLE modifier_family (
   family TEXT PRIMARY KEY, name_cn TEXT, name_tw TEXT
 ) WITHOUT ROWID;
 
+-- 词缀池：poe2db 类别页上的池名与三语标题（normal/desecrated/corrupted 之外的池只进词缀库，不接做装模拟）
+CREATE TABLE modifier_pool (
+  pool TEXT PRIMARY KEY, sort INTEGER NOT NULL,
+  name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT
+) WITHOUT ROWID;
+
 CREATE TABLE modifier (
   id INTEGER PRIMARY KEY,
   class_code TEXT NOT NULL REFERENCES item_class(code),
-  pool TEXT NOT NULL CHECK (pool IN ('normal','desecrated','corrupted')),
+  -- 池名见 modifier_pool；normal/desecrated/corrupted 三池参与做装模拟
+  pool TEXT NOT NULL,
   gen TEXT NOT NULL CHECK (gen IN ('prefix','suffix','implicit')),
   family TEXT NOT NULL REFERENCES modifier_family(family),
   name TEXT NOT NULL, tier INTEGER NOT NULL, ilvl INTEGER NOT NULL, weight INTEGER NOT NULL,
@@ -304,5 +311,5 @@ export function statStreamSql() {
  */
 export const CRAFT_TABLES = [
   'modifier', 'item_currency_effect',
-  'modifier_exclusion', 'modifier_weight', 'modifier_family'
+  'modifier_exclusion', 'modifier_weight', 'modifier_family', 'modifier_pool'
 ]

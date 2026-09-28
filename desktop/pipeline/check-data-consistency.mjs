@@ -24,12 +24,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // POT_CHECK_DATA_DB：仅供本地/里程碑 C 验证对 /tmp/game-new.db 等参照库跑通此脚本，默认恒为仓库库。
 const DB_PATH = process.env.POT_CHECK_DATA_DB || join(ROOT, '../shared/data/game.db')
 
-// 现行 25 表（物品域 9 / 词缀与做装域 7 / 交易与查找域 5 / 异界标记 3 / 单行 1），existence+非空核心校验。
+// 现行 26 表（物品域 9 / 词缀与做装域 8 / 交易与查找域 5 / 异界标记 3 / 单行 1），existence+非空核心校验。
 const EXPECTED_TABLES = [
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
   'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
-  'modifier_exclusion', 'modifier_weight',
+  'modifier_exclusion', 'modifier_weight', 'modifier_pool',
   'trade_item', 'item_term',
   'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'atlas_map', 'meta'
 ]
@@ -242,6 +242,13 @@ if (existing.has('item_currency_effect') && existing.has('item_currency_detail')
     .get().n
   if (miss === 0) console.log('[check-data] ✓ 镶嵌物都带类别（item_currency_detail.category_en）')
   else fail(`${miss} 个镶嵌物缺类别（item_currency_detail.category_en 为空）`)
+}
+
+// 4.4 词缀池：modifier 里每个池都要在 modifier_pool 有三语标题（词缀页段名）
+if (existing.has('modifier') && existing.has('modifier_pool')) {
+  const miss = db.prepare('SELECT DISTINCT pool FROM modifier WHERE pool NOT IN (SELECT pool FROM modifier_pool)').all().map((r) => r.pool)
+  if (miss.length === 0) console.log('[check-data] ✓ modifier 的词缀池都有 modifier_pool 标题')
+  else fail(`modifier_pool 缺少池：${miss.join('、')}`)
 }
 
 // 4.4 搜索串：item / modifier / item_currency_effect 每行都要有 search_key（两端搜索框只查这一列）

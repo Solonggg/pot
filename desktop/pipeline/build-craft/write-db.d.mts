@@ -17,6 +17,8 @@ export interface CraftAux {
   tags: { byStat?: Record<string, string[]>; byFamily?: Record<string, string[]> }
   /** 英文词缀文本 → poe2db 简中原文；给了就用它写 modifier.text_cn */
   textCn?: Record<string, string>
+  /** 词缀池三语标题（modifier_pool 源）；没给时只按池名写英文 */
+  pools?: { pool: string; sort: number; en: string; cn: string | null; tw: string | null }[]
 }
 
 export interface WriteCraftStat {

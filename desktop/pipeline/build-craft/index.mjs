@@ -128,7 +128,7 @@ mkdirSync(CACHE_DIR, { recursive: true })
 // POT_REFRESH=1：游戏更新后重跑用，忽略旧缓存重新抓取并覆盖（与 build-fx-skills/http.mjs 同一开关）
 const REFRESH = process.env.POT_REFRESH === '1'
 
-/** 抓 poe2db 类别页；lang 为 us（英文，缓存 cache/<页>.html）或 cn（简中，缓存 cache/cn/<页>.html） */
+/** 抓 poe2db 类别页；lang 为 us（英文，缓存 cache/<页>.html）或 cn / tw（缓存 cache/<语言>/<页>.html） */
 async function fetchPage(page, lang = 'us') {
   const dir = lang === 'us' ? CACHE_DIR : resolve(CACHE_DIR, lang)
   mkdirSync(dir, { recursive: true })
@@ -177,6 +177,7 @@ const agg = await aggregateCraftClasses({
   targets,
   fetchPage,
   fetchPageCn: (page) => fetchPage(page, 'cn'),
+  fetchPageTw: (page) => fetchPage(page, 'tw'),
   statId,
   log: (msg) => console.log(msg)
 })
@@ -212,13 +213,16 @@ if (isSubset && existsSync(CRAFT_JSON)) {
 
 // 附加数据：weights/tags 用本次聚合产出；子集运行时以现库既有数据兜底合并（聚合结果优先），
 // 否则 writeCraftDb 全清重写会丢未重抓类目的 weight/tag。exclusions 恒为本地维护 JSON。
-const aux = { weights: agg.weights, tags: agg.tags, exclusions: loadExclusions(), textCn: agg.textCn }
+const aux = { weights: agg.weights, tags: agg.tags, exclusions: loadExclusions(), textCn: agg.textCn, pools: agg.pools }
 if (isSubset && existsSync(GAME_DB_PATH)) {
   const rdb = new DatabaseSync(GAME_DB_PATH, { readOnly: true })
   const prev = exportExistingAux(rdb)
   // 未重抓类目的词缀简中沿用现库
   for (const r of rdb.prepare('SELECT text_en, text_cn FROM modifier WHERE text_cn IS NOT NULL').all())
     if (!(r.text_en in aux.textCn)) aux.textCn[r.text_en] = r.text_cn
+  // 未重抓类目的池名沿用现库
+  for (const r of rdb.prepare('SELECT pool, sort, name_en, name_cn, name_tw FROM modifier_pool').all())
+    if (!aux.pools.some((p) => p.pool === r.pool)) aux.pools.push({ pool: r.pool, sort: r.sort, en: r.name_en, cn: r.name_cn, tw: r.name_tw })
   rdb.close()
   for (const [base, byGen] of Object.entries(prev.weights)) if (!aux.weights[base]) aux.weights[base] = byGen
   for (const [k, v] of Object.entries(prev.tags.byStat)) if (!aux.tags.byStat[k]) aux.tags.byStat[k] = v

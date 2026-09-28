@@ -70,7 +70,8 @@ flowchart LR
 | `modifier_stat_group` | trade2 词缀组 |
 | `modifier_stat` | 可搜索词缀全集；复合主键保留同 hash 多文本粒度 |
 | `modifier_family` | 可打造词缀家族 |
-| `modifier` | 可打造子集的 class、pool、前后缀、tier、ilvl 和 weight |
+| `modifier` | 可打造子集的 class、pool、前后缀、tier、ilvl 和 weight；pool 除 normal/desecrated/corrupted（参与做装模拟）外，还收 poe2db 类别页上的其余池（起源之树、探险符文、液化情感、Orb of Sacrifice 等，只进词缀库，权重为占位值） |
+| `modifier_pool` | 词缀池名与 poe2db 页面三语标题、页面顺序（词缀页段名）；繁中标题每个池抓一次 poe2db 繁中页 |
 | `modifier_tag` | trade2 与 poe2db 两来源 tag，同表用 `source` 隔离；poe2db 侧由词缀页逐条 `fossil_no` 聚合（stat 键行级精确、family 键并集兜底） |
 | `modifier_exclusion` | 跨 family 互斥组——本地维护的游戏机制知识（`desktop/pipeline/lib/data/craft-exclusions-local.json`），poe2db `ModFamilyList` 表达不了 |
 | `modifier_weight` | 变体基底权重（poe2db 属性变体页逐条 `DropChance`），不把 `base` 强制解释成具体物品 |
@@ -131,6 +132,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 | `league` | `id`、`realm`、`text`、`sort` |
 | `item_class` | `code`、`group_code`、`name_en`、`name_cn`、`name_tw`、`sort` |
 | `modifier` | `id`、`gen`、`family`、`name`、`tier`、`ilvl`、`weight`、`stat_scope`、`stat_hash`、`text_en`、`text_cn`、`text_tw`、`class_code`、`pool`、`search_key` |
+| `modifier_pool` | `pool`、`sort`、`name_en`、`name_cn`、`name_tw`（词缀页其余词缀池段名） |
 | `item` | `id`、`name_en`、`kind`、`name_cn`、`name_tw`、`market_id`、`market_name_cn`、`market_name_tw`、`icon`、`search_key` |
 | `item_base_detail` | `item_id`、`slug`、`cls`、`grp`、`icon`、`tt_en`、`tt_cn`、`tt_tw` |
 | `item_unique_detail` | `item_id`、`grp`、`icon`、`base_en`、`base_cn`、`base_tw`、`tt_en`、`tt_cn`、`tt_tw` |

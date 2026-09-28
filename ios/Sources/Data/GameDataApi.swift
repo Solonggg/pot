@@ -81,6 +81,18 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    /// 某基底除基础、渎灵、腐化外的其余词缀池（起源之树、探险符文、液化情感等），按 poe2db 页面顺序。
+    func extraPools(classCode: String) throws -> [ModPool] {
+        try cached("extraPools|" + classCode) {
+            try db.rows("""
+                SELECT p.pool, p.name_en, p.name_cn, p.name_tw FROM modifier_pool p
+                WHERE p.pool NOT IN ('normal', 'desecrated', 'corrupted')
+                  AND EXISTS (SELECT 1 FROM modifier m WHERE m.class_code = ? AND m.pool = p.pool)
+                ORDER BY p.sort
+                """, [classCode]).map { ModPool(pool: $0[0] ?? "", nameEn: $0[1] ?? "", nameCn: $0[2], nameTw: $0[3]) }
+        }
+    }
+
     /// S5 基础物品，键为 slug。本表无详情的行取同名通货详情并注入三语名（D1，同桌面 readItemDetails），两边都没有则跳过。
     func itemDetails() throws -> [String: ItemDetail] {
         try cached("itemDetails") {

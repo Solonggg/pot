@@ -1,27 +1,27 @@
 {
   "version": "poe2-craft-2026-09-28",
-  "builtAt": "2026-09-28T03:48:05.459Z",
+  "builtAt": "2026-09-28T07:32:53.083Z",
   "rows": {
     "item_class": 58,
-    "modifier": 7410,
+    "modifier": 8680,
     "essence": 884,
     "socketable": 4124,
-    "modifier_family": 502,
+    "modifier_family": 559,
     "modifier_weight": 9388,
     "modifier_exclusion": 102,
     "modifier_tag": 2495
   },
   "translation": {
-    "all_text_total": 12418,
-    "all_cn": 12357,
-    "all_tw": 12348,
-    "all_cn_pct": 99.51,
-    "all_tw_pct": 99.44,
-    "craft_mod_total": 7410,
-    "craft_mod_cn": 7410,
-    "craft_mod_tw": 7403,
+    "all_text_total": 13688,
+    "all_cn": 13627,
+    "all_tw": 13594,
+    "all_cn_pct": 99.55,
+    "all_tw_pct": 99.31,
+    "craft_mod_total": 8680,
+    "craft_mod_cn": 8680,
+    "craft_mod_tw": 8649,
     "craft_mod_cn_pct": 100,
-    "craft_mod_tw_pct": 99.91
+    "craft_mod_tw_pct": 99.64
   },
   "essence_name": {
     "total": 884,

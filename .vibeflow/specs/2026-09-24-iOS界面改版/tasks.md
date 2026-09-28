@@ -107,6 +107,12 @@
 - evidence: evidence/T18-ios-test.log（121 测试全过）；evidence/T18-bone.png（项链锁骨三档卡片，啃噬置灰写「物品等级超过 64」，远古带最低词缀等级）、T18-tray.png（工艺：精华、完美精华、合金、渎灵）、T18-alloy.png、T18-perfect.png
 - next: 无
 
+## T19 词缀库补全其余词缀池、做装词缀池分前后缀（D25）
+- status: done
+- depends: T18
+- evidence: 桌面 check:data 通过、930 测试全过（含腰带异界的池断言）；iOS 121 测试全过；evidence/T19-belt-sections.png（腰带：异界的、起源之树、Orb of Sacrifice 三段）、T19-belt-otherworldly.png、T19-belt-genesis-tw.png（繁中「創生之樹」合并段）、T19-craft-pool.png（剩余词缀池前缀组 + 合计几率）
+- next: 桌面词缀页是否补全待用户定
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

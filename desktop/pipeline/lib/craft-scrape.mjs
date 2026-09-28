@@ -57,12 +57,13 @@ export const VARIANTS = ['', '_str', '_dex', '_int', '_str_dex', '_str_int', '_d
  * 做装途径对应的词缀池：
  * normal=基础通货RNG / desecrated=墓园 / corrupted=瓦尔（三者有 tier）
  * essence+perfect_essence=精华保证mod / socketable+bonded=符文魂晶镶嵌（无 tier）
+ * 页面 config 里列出的其余池（起源之树、探险符文、液化情感、Orb of Sacrifice 等）也一并提取，只进词缀库
  */
 const ALL_POOLS = ['normal', 'desecrated', 'corrupted', 'essence', 'perfect_essence', 'socketable', 'bonded']
 
-/** 从 start 处的 '[' 起做方括号状态机匹配，返回完整数组源串（正确跳过字符串内括号） */
-function extractArray(s, start) {
-  const j = s.indexOf('[', start)
+/** 从 start 处的开括号起做括号状态机匹配，返回完整数组 / 对象源串（正确跳过字符串内括号） */
+function extractArray(s, start, open = '[', close = ']') {
+  const j = s.indexOf(open, start)
   let depth = 0, instr = false, esc = false
   for (let p = j; p < s.length; p++) {
     const c = s[p]
@@ -70,16 +71,30 @@ function extractArray(s, start) {
     if (c === '\\') { esc = true; continue }
     if (c === '"') { instr = !instr; continue }
     if (instr) continue
-    if (c === '[') depth++
-    else if (c === ']') { if (--depth === 0) return s.slice(j, p + 1) }
+    if (c === open) depth++
+    else if (c === close) { if (--depth === 0) return s.slice(j, p + 1) }
   }
   return null
+}
+
+/** 页面 config 里各词缀池的标题（去标签后的纯文本），按页面顺序；取不到返回空对象 */
+export function poolTitles(html) {
+  const i = html.indexOf('"config":{')
+  if (i < 0) return {}
+  let cfg
+  try { cfg = JSON.parse(extractArray(html, i + 9, '{', '}')) } catch { return {} }
+  const out = {}
+  for (const [k, v] of Object.entries(cfg)) {
+    const title = cleanStr(String(v?.title ?? ''))
+    if (title) out[k] = title
+  }
+  return out
 }
 
 /** 提取页面内全部词缀池块，每块带 ItemClassesCode 与池类型 */
 export function extractAllPools(html) {
   const blocks = []
-  for (const key of ALL_POOLS) {
+  for (const key of [...ALL_POOLS, ...Object.keys(poolTitles(html)).filter((k) => !ALL_POOLS.includes(k))]) {
     let idx = 0
     for (;;) {
       // 带前引号精确匹配："essence":[{ 不会误命中 "perfect_essence":[{
@@ -146,21 +161,34 @@ export function normKey(s) {
  * @param {string[]} opts.targets   要抓取的类别页名（子集或 BASES 全量）
  * @param {(page:string)=>Promise<string|null>} opts.fetchPage  抓单页 HTML；404/缺页返回 null，网络失败应抛错
  * @param {(page:string)=>Promise<string|null>} [opts.fetchPageCn]  抓同名 poe2db 简中页；给了才产出 textCn
+ * @param {(page:string)=>Promise<string|null>} [opts.fetchPageTw]  抓同名 poe2db 繁中页；给了才补池名繁中（每个池只抓它首次出现的那一页）
  * @param {(textEn:string)=>(string|null)} opts.statId  英文模板 → stat id（已含 normKey 处理由调用方决定）
  * @param {(info:{done:number,total:number,base:string})=>void} [opts.onPage]  每类别页完成回调（进度）
  * @param {(msg:string)=>void} [opts.log]  可选日志
- * @returns {Promise<{classes:object, classCounts:Record<string,object>, statTotal:number, statLinked:number, unmappedClasses:string[], tags:{byStat:Record<string,string[]>, byFamily:Record<string,string[]>}, weights:object, textCn:Record<string,string>}>}
+ * @returns {Promise<{classes:object, classCounts:Record<string,object>, statTotal:number, statLinked:number, unmappedClasses:string[], tags:{byStat:Record<string,string[]>, byFamily:Record<string,string[]>}, weights:object, textCn:Record<string,string>, pools:{pool:string, sort:number, en:string, cn:string|null, tw:string|null}[]}>}
  */
-export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, statId, onPage, log }) {
+export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, fetchPageTw, statId, onPage, log }) {
   const noop = () => {}
   const say = log ?? noop
 
   // ---- 1. 抓取 + 按 ItemClassesCode × 池类型 聚合（跨属性变体页合并）----
-  /** cls -> { normal/desecrated/corrupted/essence/socketable: Map(dedupKey -> raw) } */
+  /** cls -> { normal/desecrated/corrupted/essence/socketable: Map(dedupKey -> raw)，extra: Map(池名 -> Map(dedupKey -> raw)) } */
   const byClass = new Map()
   const classBag = (cls) => {
-    if (!byClass.has(cls)) byClass.set(cls, { normal: new Map(), desecrated: new Map(), corrupted: new Map(), essence: new Map(), socketable: new Map() })
+    if (!byClass.has(cls)) byClass.set(cls, { normal: new Map(), desecrated: new Map(), corrupted: new Map(), essence: new Map(), socketable: new Map(), extra: new Map() })
     return byClass.get(cls)
+  }
+  /** 池名 -> 三语标题、首次出现的页与页面顺序（有词缀的池才记） */
+  const titles = new Map()
+  const noteTitles = (page, html, blocks, lang) => {
+    const t = poolTitles(html)
+    const order = Object.keys(t)
+    for (const { key } of blocks) {
+      if (!t[key]) continue
+      let rec = titles.get(key)
+      if (!rec) { rec = { page, sort: order.indexOf(key), en: null, cn: null, tw: null }; titles.set(key, rec) }
+      if (!rec[lang]) rec[lang] = t[key]
+    }
   }
 
   // 词条 tag（poe2db 逐条 fossil_no 机器码，与游戏 mod tag 词表一致）：
@@ -263,6 +291,20 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, s
           const dk = `${name}|${textEn}`
           if (!map.has(dk)) map.set(dk, { name, textEn })
         }
+      } else {
+        // 其余池：前缀 / 后缀 / 固有（其余生成类型）各自推 tier，只进词缀库
+        if (!bag.extra.has(key)) bag.extra.set(key, new Map())
+        const map = bag.extra.get(key)
+        for (const m of mods) {
+          const textEn = cleanStr(m.str || '')
+          if (!textEn) continue
+          const gen = m.ModGenerationTypeID === '1' || m.ModGenerationTypeID === '2' ? m.ModGenerationTypeID : 'i'
+          const fam = (m.ModFamilyList || []).join('+') || cleanStr(m.Name || '')
+          const ilvl = Number(m.Level) || 1
+          const weight = Number(m.DropChance) || 0
+          const dk = `${gen}|${fam}|${m.Name}|${ilvl}|${textEn}`
+          if (!map.has(dk)) map.set(dk, { gen, fam, name: cleanStr(m.Name || ''), ilvl, weight, textEn })
+        }
       }
       hit++
     }
@@ -274,7 +316,9 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, s
   const collectCn = async (page, blocks) => {
     if (!fetchPageCn) return
     const html = await fetchPageCn(page)
-    if (html) alignPageText(blocks, extractAllPools(html), textCn)
+    if (!html) return
+    alignPageText(blocks, extractAllPools(html), textCn)
+    noteTitles(page, html, blocks, 'cn')
   }
 
   const total = targets.length
@@ -287,11 +331,12 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, s
     const pages = firstBlocks.some((b) => b.key === 'normal') ? [''] : VARIANTS.filter((v) => v)
     let hit = 0
     for (const v of pages) {
-      if (v === '') { hit += ingest(firstBlocks, forced); await collectCn(base, firstBlocks); continue }
+      if (v === '') { hit += ingest(firstBlocks, forced); noteTitles(base, first, firstBlocks, 'en'); await collectCn(base, firstBlocks); continue }
       const html = await fetchPage(base + v)
       if (!html) continue
       const blocks = extractAllPools(html)
       hit += ingest(blocks, forced, v)
+      noteTitles(base + v, html, blocks, 'en')
       await collectCn(base + v, blocks)
     }
     say(`抓取 ${base}${pages.length > 1 ? '（属性变体）' : ''} ... ${hit ? `OK (${hit} 块)` : '无词缀池'}`)
@@ -326,6 +371,29 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, s
     const order = (a, b) => a[0].localeCompare(b[0]) || a[2] - b[2]
     prefix.sort(order); suffix.sort(order)
     return { prefix, suffix }
+  }
+
+  /** 其余池 → {prefix,suffix,implicit}，按侧 × 词缀族推 tier，行同 emitTierPool */
+  const emitExtraPool = (map) => {
+    const fams = new Map()
+    for (const r of map.values()) {
+      const k = `${r.gen}|${r.fam}`
+      if (!fams.has(k)) fams.set(k, [])
+      fams.get(k).push(r)
+    }
+    for (const lst of fams.values()) {
+      lst.sort((a, b) => b.ilvl - a.ilvl || b.weight - a.weight)
+      lst.forEach((r, i) => (r.tier = i + 1))
+    }
+    const out = { prefix: [], suffix: [], implicit: [] }
+    for (const r of map.values()) {
+      const id = statId(r.textEn)
+      countLink(id)
+      out[r.gen === '1' ? 'prefix' : r.gen === '2' ? 'suffix' : 'implicit'].push([r.fam, r.name, r.tier, r.ilvl, r.weight, r.textEn, id])
+    }
+    const order = (a, b) => a[0].localeCompare(b[0]) || a[2] - b[2]
+    for (const list of Object.values(out)) list.sort(order)
+    return out
   }
 
   /** 不分前后缀的 tier 池（corrupted implicit）→ flat 行 [family,name,tier,ilvl,weight,textEn,statId] */
@@ -376,6 +444,7 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, s
     const essence = [...bag.essence.values()].map((e) => { const id = statId(e.textEn); countLink(id); return [e.gen === '1' ? 'p' : 's', e.essenceName, e.textEn, id, e.isPerfect, e.removes] })
     // 镶嵌：[name, textEn, statId]
     const socketable = [...bag.socketable.values()].map((s) => { const id = statId(s.textEn); countLink(id); return [s.name, s.textEn, id] })
+    const extra = Object.fromEntries([...bag.extra].map(([pool, map]) => [pool, emitExtraPool(map)]))
 
     const label = CLASS_LABELS[cls]
     if (!label) unmappedClasses.push(cls)
@@ -383,13 +452,14 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, s
       label: { en: cls, cn: label?.[0] ?? cls, tw: label?.[1] ?? cls },
       // prefix/suffix 保持 normal 池，兼容词缀库与旧版模拟
       prefix: normal.prefix, suffix: normal.suffix,
-      desecrated, corrupted, essence, socketable
+      desecrated, corrupted, essence, socketable, extra
     }
     classCounts[cls] = {
       normal: normal.prefix.length + normal.suffix.length,
       desecrated: desecrated.prefix.length + desecrated.suffix.length,
       corrupted: corrupted.length,
-      essence: essence.length, socketable: socketable.length
+      essence: essence.length, socketable: socketable.length,
+      extra: Object.values(extra).reduce((n, e) => n + e.prefix.length + e.suffix.length + e.implicit.length, 0)
     }
   }
 
@@ -400,5 +470,17 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, s
   const byStat = {}
   for (const [hash, set] of statTags) byStat[hash] = [...set].sort()
 
-  return { classes, classCounts, statTotal, statLinked, unmappedClasses, tags: { byStat, byFamily }, weights, textCn: Object.fromEntries(textCn) }
+  // ---- 2c. 池名三语：英文、简中取已抓的页；繁中每个池只抓它首次出现的那一页 ----
+  if (fetchPageTw) {
+    const twPages = new Map()
+    for (const [key, rec] of titles) {
+      if (rec.tw) continue
+      if (!twPages.has(rec.page)) twPages.set(rec.page, await fetchPageTw(rec.page))
+      const html = twPages.get(rec.page)
+      if (html) rec.tw = poolTitles(html)[key] ?? null
+    }
+  }
+  const pools = [...titles].filter(([, r]) => r.en).map(([pool, r]) => ({ pool, sort: r.sort, en: r.en, cn: r.cn, tw: r.tw })).sort((a, b) => a.sort - b.sort)
+
+  return { classes, classCounts, statTotal, statLinked, unmappedClasses, tags: { byStat, byFamily }, weights, textCn: Object.fromEntries(textCn), pools }
 }

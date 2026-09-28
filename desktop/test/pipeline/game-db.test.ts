@@ -21,9 +21,9 @@ const EXPECTED_TABLES = [
   // 物品脊柱 9
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
-  // 词缀 + 做装 solver 8
+  // 词缀 + 做装 solver 9
   'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
-  'modifier_exclusion', 'modifier_weight',
+  'modifier_exclusion', 'modifier_weight', 'modifier_pool',
   // trade / 通货查找 7
   'trade_item', 'item_term', 'market_filter', 'market_filter_option', 'league',
   // 异界标记 2
@@ -118,6 +118,14 @@ describe('已知词缀精确翻译值', () => {
       .prepare("SELECT text_en, text_cn FROM modifier WHERE text_en='+(28—30) to Dexterity' AND text_cn IS NOT NULL LIMIT 1")
       .get() as { text_en: string; text_cn: string } | undefined
     expect(r?.text_cn).toBe('+(28—30) 敏捷')
+  })
+})
+
+describe('modifier_pool 其余词缀池', () => {
+  it('腰带「异界的」池收录召唤生物溅射，池名三语取自 poe2db', () => {
+    const r = db.prepare("SELECT m.gen, m.text_cn, p.name_cn, p.name_tw FROM modifier m JOIN modifier_pool p ON p.pool = m.pool WHERE m.class_code = 'Belt' AND m.text_en = 'Minions'' Strikes have Melee Splash'").get() as
+      { gen: string; text_cn: string; name_cn: string; name_tw: string }
+    expect(r).toEqual({ gen: 'suffix', text_cn: '召唤生物的打击造成近战溅射伤害', name_cn: '异界的', name_tw: '異界的' })
   })
 })
 

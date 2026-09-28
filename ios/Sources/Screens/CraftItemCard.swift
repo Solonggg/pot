@@ -179,7 +179,7 @@ struct CraftItemCard: View {
     }
 }
 
-/// 词缀池面板（剩余词缀池、使用弹层里的可能出现的词缀）：按词缀族合并，有几率时显示几率，点开看各阶；标题行可收起整个面板。
+/// 词缀池面板（剩余词缀池、使用弹层里的可能出现的词缀）：先前缀组后后缀组，组头写条数与合计几率；组内按词缀族合并、几率从高到低，点开看各阶；标题行可收起整个面板。
 struct CraftChancePanel: View {
     @Environment(AppStore.self) private var store
     let title: String
@@ -238,14 +238,40 @@ struct CraftChancePanel: View {
                     Text(store.t("ios.craft.chanceNone")).font(.system(size: 13)).foregroundStyle(Palette.muted)
                         .frame(maxWidth: .infinity).padding(.vertical, 14)
                 }
-                ForEach(fams, id: \.key) { f in
-                    Hairline()
-                    familyRow(f)
+                ForEach(AffixSide.allCases, id: \.self) { side in
+                    let list = fams.filter { $0.tiers[0].mod.side == side }
+                    if !list.isEmpty {
+                        Hairline()
+                        sideHeader(side, list)
+                        ForEach(list, id: \.key) { f in
+                            Hairline()
+                            familyRow(f)
+                        }
+                    }
                 }
             }
         }
         .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
         .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+
+    /// 组头：3×12 色条 + 前缀 / 后缀 + 条数，右侧合计几率；前缀蓝、后缀金（同词缀页）
+    private func sideHeader(_ side: AffixSide, _ list: [Family]) -> some View {
+        let color = side == .prefix ? Palette.magic : Palette.gold
+        let chances = list.map(\.chance)
+        return HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 3, height: 12)
+            Text(store.t(side == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")).font(.system(size: 13, weight: .semibold)).foregroundStyle(color)
+            Text("\(list.count)").font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted)
+            Spacer(minLength: 4)
+            if chances.allSatisfy({ $0 != nil }) {
+                Text(store.t("ios.craft.chanceTotal", ["p": CraftText.percent(chances.reduce(0) { $0 + $1! })]))
+                    .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted)
+            }
+        }
+        .padding(.horizontal, 14)
+        .frame(height: 34)
+        .background(Palette.bg)
     }
 
     private func text(_ m: SimMod) -> String { CraftText.mod(m, store.lang).replacingOccurrences(of: "\n", with: " / ") }

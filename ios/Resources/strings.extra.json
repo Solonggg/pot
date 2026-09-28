@@ -649,6 +649,11 @@
   "tw": "{side} {n}",
   "en": "{side} {n}"
  },
+ "ios.craft.chanceTotal": {
+  "cn": "合计 {p}",
+  "tw": "合計 {p}",
+  "en": "Total {p}"
+ },
  "ios.craft.chanceSideFull": {
   "cn": "{side}已满",
   "tw": "{side}已滿",
