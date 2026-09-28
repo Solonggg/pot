@@ -95,6 +95,12 @@
 - evidence: evidence/T16-ios-test.log（121 测试全过）；evidence/T16-perfect.png（定向整行点选、完美精髓分组、先删说明 + 前缀/后缀标签）、T16-alloy.png（合金分组、多行效果）、T16-steps.png（步骤里精髓新增词缀带标签）、T16-sheet-chaos.png（删除方式整行）、T16-stack.png（定向 + 组合同时选中）、T16-sheet-essence.png
 - next: 无
 
+## T17 精髓、镶嵌物效果译文改取 poe2db 原文（D23）
+- status: done
+- depends: T16
+- evidence: evidence/T17-desktop-test.log（check:data、typecheck 通过，桌面 921 测试全过，含 poe2db 原文断言）；evidence/T17-ios-test.log（重新导出比对样例后 121 测试全过）；evidence/T17-perfect-poe2db-text.png（深渊精髓显示「深渊领主的印记」，预兆说明按原文换行）
+- next: 名称类译文（交易站名与 poe2db 名不一致的，如灵魂核心 / 灵核）待用户定取哪边
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

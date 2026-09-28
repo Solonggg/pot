@@ -139,7 +139,12 @@ export function parseCurrencyPopup(html) {
       const s = toSegs(m[2])
       if (s.length) lines.push({ k: 'req', s })
     } else if (m[3] !== undefined) {
-      const s = toSegs(m[3])
+      // 效果块里的 <br> 是游戏内换行：分段解析后以换行段相连，同一条效果仍是一行
+      const s = m[3]
+        .split(/<br\s*\/?>/i)
+        .map(toSegs)
+        .filter((x) => x.length)
+        .flatMap((x, i) => (i ? [{ t: '\n' }, ...x] : x))
       if (s.length) lines.push({ k: 'mod', s })
     } else if (m[4] !== undefined) {
       const s = toSegs(m[4])

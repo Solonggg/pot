@@ -54,7 +54,7 @@ flowchart LR
 | `item_unique_detail` | 暗金详情 |
 | `item_gem_detail` | 宝石详情、属性、类型和 hover 资源 |
 | `item_currency_detail` | 通货 tooltip、堆叠信息与类别（`category_*`，poe2db 详情页类别行三语，如 Rune / Soul Core / Idol；做装托盘按它给镶嵌物分组） |
-| `item_currency_effect` | 精髓/镶嵌物对具体物品类别的词缀效果 |
+| `item_currency_effect` | 精髓/镶嵌物对具体物品类别的词缀效果；`text_cn/tw` 取自同一物品 `item_currency_detail` 的 poe2db 详情页三语原文（`pipeline/lib/effect-text-from-tooltip.mjs`，不用词缀模板套译） |
 | `item_skill_effect` | 游戏特效目录，允许不关联宝石 |
 
 `item_ref` 表示来源并集，不要求每个物品同时出现在所有来源。检查目标是引用不悬空，而不是来源齐全。

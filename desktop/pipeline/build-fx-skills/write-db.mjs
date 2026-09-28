@@ -11,6 +11,7 @@
  * author: wangjie
  */
 import { itemId } from '../lib/item-id.mjs'
+import { fillEffectTextsFromTooltip } from '../lib/effect-text-from-tooltip.mjs'
 
 /** 宝石详情表（gemId → 三语 tooltip + 属性/类别 + color/hover_bg）。color 从 skills 上移（gemId→color 映射）。 */
 export function writeFxGemDetails(db, details, colorByGem = {}) {
@@ -104,6 +105,8 @@ export function writeCurrencyDetails(db, details) {
     if (info.changes) n++
   }
   db.exec('COMMIT')
+  // 精髓 / 镶嵌物效果译文取自刚写入的 poe2db 详情页原文
+  fillEffectTextsFromTooltip(db)
   return n
 }
 

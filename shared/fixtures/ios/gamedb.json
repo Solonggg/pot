@@ -3341,18 +3341,18 @@
     "withHeadTag": 0,
     "en": {
      "lines": 14691,
-     "segs": 33593,
-     "chars": 365970
+     "segs": 33861,
+     "chars": 365988
     },
     "cn": {
      "lines": 14680,
-     "segs": 33421,
-     "chars": 162324
+     "segs": 33642,
+     "chars": 162343
     },
     "tw": {
      "lines": 14676,
-     "segs": 32395,
-     "chars": 159607
+     "segs": 32663,
+     "chars": 159626
     },
     "samples": {
      "Aberrant_Sledge": {
@@ -10540,18 +10540,18 @@
     "withHeadTag": 85,
     "en": {
      "lines": 6874,
-     "segs": 15245,
-     "chars": 270129
+     "segs": 15756,
+     "chars": 270147
     },
     "cn": {
      "lines": 6870,
-     "segs": 14968,
-     "chars": 101110
+     "segs": 15432,
+     "chars": 101132
     },
     "tw": {
      "lines": 6861,
-     "segs": 14602,
-     "chars": 99750
+     "segs": 15113,
+     "chars": 99772
     },
     "samples": {
      "Omen of Resurgence": {
@@ -10576,7 +10576,13 @@
          "k": "mod",
          "s": [
           {
-           "t": "While this item is active in your inventory fully recover your Life, Mana and "
+           "t": "While this item is active in your inventory"
+          },
+          {
+           "t": "\n"
+          },
+          {
+           "t": "fully recover your Life, Mana and "
           },
           {
            "t": "Energy Shield",
@@ -10636,7 +10642,13 @@
          "k": "mod",
          "s": [
           {
-           "t": "此物品在你的背包中激活时， 你达到"
+           "t": "此物品在你的背包中激活时，"
+          },
+          {
+           "t": "\n"
+          },
+          {
+           "t": "你达到"
           },
           {
            "t": "低血",
@@ -10693,7 +10705,13 @@
          "k": "mod",
          "s": [
           {
-           "t": "此物品在你的背包裡啟動時， 在你達到"
+           "t": "此物品在你的背包裡啟動時，"
+          },
+          {
+           "t": "\n"
+          },
+          {
+           "t": "在你達到"
           },
           {
            "t": "貧血狀態",

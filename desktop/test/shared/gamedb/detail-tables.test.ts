@@ -62,6 +62,15 @@ describe('game.db 游戏内容详情五表', () => {
     expect(one("SELECT category_en FROM item_currency_detail d JOIN item i ON i.id = d.item_id WHERE i.name_en = 'Raven-Touched Shard'")).toBe('Congealed Mist')
   })
 
+  it('item_currency_effect：精髓 / 镶嵌物效果译文取自 poe2db 详情页原文，保留游戏内换行', () => {
+    const cn = (en: string) =>
+      one(`SELECT e.text_cn FROM item_currency_effect e JOIN item i ON i.id = e.item_id WHERE i.name_en = '${en}' LIMIT 1`)
+    expect(cn('Essence of the Abyss')).toBe('深渊领主的印记')
+    expect(cn('Greater Essence of the Infinite')).toBe('力量、敏捷或智慧 +(25—27)')
+    expect(one("SELECT text_cn FROM item_currency_effect WHERE text_en LIKE '+(142%Spell Skills' LIMIT 1")).toBe('+(142—188) 魔力上限\n所有法术技能等级 +1')
+    expect(Number(one('SELECT COUNT(*) FROM item_currency_effect WHERE text_cn IS NULL OR text_tw IS NULL'))).toBe(0)
+  })
+
   it('item_unique_detail：抽一条 tt_en 可解析出 lines 数组', () => {
     const tt = one('SELECT tt_en FROM item_unique_detail LIMIT 1')
     const obj = JSON.parse(String(tt))
