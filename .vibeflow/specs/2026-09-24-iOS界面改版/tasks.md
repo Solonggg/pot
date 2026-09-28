@@ -101,6 +101,12 @@
 - evidence: evidence/T17-desktop-test.log（check:data、typecheck 通过，桌面 921 测试全过，含 poe2db 原文断言）；evidence/T17-ios-test.log（重新导出比对样例后 121 测试全过）；evidence/T17-perfect-poe2db-text.png（深渊精髓显示「深渊领主的印记」，预兆说明按原文换行）
 - next: 名称类译文（交易站名与 poe2db 名不一致的，如灵魂核心 / 灵核）待用户定取哪边
 
+## T18 遗骨档位卡片、完美精华与合金拆格、去掉说明小字（D24）
+- status: done
+- depends: T17
+- evidence: evidence/T18-ios-test.log（121 测试全过）；evidence/T18-bone.png（项链锁骨三档卡片，啃噬置灰写「物品等级超过 64」，远古带最低词缀等级）、T18-tray.png（工艺：精华、完美精华、合金、渎灵）、T18-alloy.png、T18-perfect.png
+- next: 无
+
 ## T6 截图核验与真机安装
 - status: 待真机回归
 - depends: T2, T3, T5, T7

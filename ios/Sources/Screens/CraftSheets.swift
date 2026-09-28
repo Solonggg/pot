@@ -1,10 +1,10 @@
-// 做装页弹层：使用通货（不放大标题，按分组列出用得上的预兆、精髓与镶嵌物，精髓标出加前缀还是后缀，可预览可能出现的词缀）、选择底材。
+// 做装页弹层：使用通货（不放大标题，按分组列出用得上的预兆、精髓、合金与镶嵌物，精髓标出加前缀还是后缀，遗骨档位列成卡片，可预览可能出现的词缀）、选择底材。
 // author: wangjie
 import SwiftUI
 
 // MARK: - 使用弹层
 
-/// 使用弹层里此刻用得上的预兆（D7）：定向二选一、可单独开关的、混沌石删除方式、遗骨领主；用不上的记在 hidden。
+/// 使用弹层里此刻用得上的预兆（D7）：定向二选一、可单独开关的、混沌石删除方式、遗骨领主；用不上的不列。
 struct OmenMenu {
     /// 定向预兆英文名（前缀、后缀）；nil 表示不显示
     var sides: (prefix: String, suffix: String)?
@@ -12,7 +12,6 @@ struct OmenMenu {
     /// 混沌石删除方式（0 随机、1 前缀、2 后缀、3 削切），只有随机时为空
     var removals: [Int] = []
     var lords = false
-    var hidden: [String] = []
 
     var isEmpty: Bool { sides == nil && toggles.isEmpty && removals.isEmpty && !lords }
 }
@@ -54,10 +53,10 @@ extension CraftModel {
         let canAdd = { (x: CraftItem, s: AffixSide, homo: Bool) in engine.isOpen(x, s) && !engine.candidates(x, s, floor: floor, homogenising: homo).isEmpty }
         let bothRemovable = !engine.removable(it, side: .prefix).isEmpty && !engine.removable(it, side: .suffix).isEmpty
         func side(_ names: (String, String), _ useful: Bool) {
-            if useful { m.sides = names } else { m.hidden += [names.0, names.1] }
+            if useful { m.sides = names }
         }
         func toggle(_ o: OmenToggle, _ useful: Bool) {
-            if useful { m.toggles.append(o) } else { m.hidden.append(o.name) }
+            if useful { m.toggles.append(o) }
         }
         switch t.kind {
         case .exalt:
@@ -74,8 +73,6 @@ extension CraftModel {
         case .chaos:
             let all = engine.removable(it)
             m.removals = [0] + (bothRemovable ? [1, 2] : []) + (all.count >= 2 ? [3] : [])
-            if !bothRemovable { m.hidden += [CraftCatalog.omenErase(.prefix), CraftCatalog.omenErase(.suffix)] }
-            if all.count < 2 { m.hidden.append(CraftCatalog.omenWhittle) }
             if m.removals == [0] { m.removals = [] }
         case .annul:
             side((CraftCatalog.omenAnnul(.prefix), CraftCatalog.omenAnnul(.suffix)), bothRemovable)
@@ -109,10 +106,10 @@ struct CraftUseSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             if kind == .bone {
                 section(store.t("ios.craft.boneGrade")) {
-                    PotSegment(options: CraftCatalog.boneGrades(model.item.classCode).map { ($0, CraftText.currency(CraftCatalog.boneName($0, model.item.classCode), store)) }, selection: $cfg.boneGrade)
+                    choiceGroup(CraftCatalog.boneGrades(model.item.classCode).map { ($0, CraftCatalog.boneName($0, model.item.classCode)) }, \.boneGrade, none: cfg.boneGrade)
                 }
             }
-            if let sides = menu.sides, kind != .perfect || !(cfg.effect.map(CraftEngine.isAlloy) ?? false) {
+            if let sides = menu.sides {
                 section(store.t("ios.craft.sidePick")) {
                     choiceGroup([(Optional(AffixSide.prefix), sides.prefix), (.suffix, sides.suffix)], \.side, none: nil)
                 }
@@ -135,14 +132,9 @@ struct CraftUseSheet: View {
                     }
                 }
             }
-            if !menu.hidden.isEmpty {
-                Text(store.t("ios.craft.hiddenOmens", ["list": menu.hidden.map { CraftText.currency($0, store) }.joined(separator: "、")]))
-                    .font(.system(size: 11)).foregroundStyle(Palette.faint)
-            }
             if kind.needsPick && kind != .bone { effectList }
             if let a = cfg.action(kind), let list = model.engine?.possibleMods(a, model.item), !list.isEmpty {
-                CraftChancePanel(title: store.t("ios.craft.preview"), summary: CraftChancePanel.sideCounts(list, store), list: list,
-                                 note: list.contains { $0.chance == nil } ? store.t("ios.craft.previewNoChance") : nil, startOpen: false)
+                CraftChancePanel(title: store.t("ios.craft.preview"), summary: CraftChancePanel.sideCounts(list, store), list: list, startOpen: false)
             }
             Hairline()
             costLine
@@ -165,8 +157,12 @@ struct CraftUseSheet: View {
         for o in [OmenToggle.greaterExalt, .homoExalt, .homoCrown, .greaterAnnul, .light, .echoes] where !m.toggles.contains(o) {
             if !m.toggles.contains(where: { $0.keyPath == o.keyPath }) { c[keyPath: o.keyPath] = false }
         }
-        if kind == .bone, !CraftCatalog.boneGrades(model.item.classCode).contains(c.boneGrade) {
-            c.boneGrade = CraftCatalog.boneGrades(model.item.classCode)[0]
+        if kind == .bone {
+            // 上次的档位这件物品用不了时，换成第一个用得了的
+            let grades = CraftCatalog.boneGrades(model.item.classCode)
+            if !grades.contains(c.boneGrade) || check(c) != nil {
+                c.boneGrade = grades.first { g in var x = c; x.boneGrade = g; return check(x) == nil } ?? grades[0]
+            }
         }
         if kind.needsPick, kind != .bone, c.effect.map({ e in !model.options(kind).contains(e) }) ?? true {
             c.effect = model.options(kind).first { e in
@@ -227,7 +223,8 @@ struct CraftUseSheet: View {
         }
     }
 
-    /// 互斥的预兆（定向、删除方式、领主）：点一行选中（整行高亮），再点取消；选了会让当前组合不能用的置灰并写原因。
+    /// 互斥的一组（定向、删除方式、领主、遗骨档位）：点一行选中（整行高亮），再点回到 none；
+    /// 选了会让当前组合不能用的置灰并写原因。
     private func choiceGroup<V: Hashable>(_ options: [(value: V, omen: String)], _ key: WritableKeyPath<CraftConfig, V>, none: V) -> some View {
         VStack(spacing: 6) {
             ForEach(options, id: \.value) { o in
@@ -245,7 +242,7 @@ struct CraftUseSheet: View {
         return omenRow(o.name, on: on, why: on ? nil : check(trial)) { cfg[keyPath: o.keyPath] = !on }
     }
 
-    /// 预兆一行：图标 + 官方译名 + 说明（不能用时写原因并置灰），选中时整行高亮
+    /// 预兆 / 遗骨一行：图标 + 官方译名 + 说明与属性（取自 poe2db 详情页；不能用时写原因并置灰），选中时整行高亮
     private func omenRow(_ name: String, on: Bool, why: CraftBlock?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
@@ -254,8 +251,13 @@ struct CraftUseSheet: View {
                     Text(CraftText.currency(name, store)).font(.system(size: 14)).foregroundStyle(Palette.fg)
                     if let why {
                         Text(CraftText.block(why, store)).font(.system(size: 11)).foregroundStyle(Palette.faint)
-                    } else if let desc = CraftText.omenEffect(name, store) {
-                        Text(desc).font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(2)
+                    } else {
+                        if let desc = CraftText.omenEffect(name, store) {
+                            Text(desc).font(.system(size: 11)).foregroundStyle(Palette.muted).lineLimit(2)
+                        }
+                        ForEach(CraftText.currencyProps(name, store), id: \.self) { p in
+                            Text(p).font(.system(size: 11)).foregroundStyle(Palette.goldBright)
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -284,7 +286,7 @@ struct CraftUseSheet: View {
         return store.t(sides == [.prefix] ? "ios.craft.removesPrefix" : sides == [.suffix] ? "ios.craft.removesSuffix" : "ios.craft.removesAny")
     }
 
-    /// 精髓 / 镶嵌物列表：分组标题下列出，可用的在前、不可用的置灰；完美精髓与合金分两组
+    /// 精髓 / 合金 / 镶嵌物列表：分组标题下列出，可用的在前、不可用的置灰
     private var effectList: some View {
         let usable = { (e: SimEffect) -> Bool in
             var c = cfg
@@ -292,16 +294,9 @@ struct CraftUseSheet: View {
             return check(c) == nil
         }
         let list = model.options(kind).sorted { usable($0) && !usable($1) }
-        let groups = kind == .perfect
-            ? [(store.t("ios.craft.groupPerfectEssence"), list.filter { !CraftEngine.isAlloy($0) }), (store.t("ios.craft.groupAlloy"), list.filter(CraftEngine.isAlloy))]
-            : [(kind.title(store, classCode: model.item.classCode, grade: tile.grade), list)]
-        return VStack(alignment: .leading, spacing: 14) {
-            ForEach(groups.filter { !$0.1.isEmpty }, id: \.0) { g in
-                section(g.0) {
-                    VStack(spacing: 6) {
-                        ForEach(g.1, id: \.id) { e in effectRow(e, usable: usable(e)) }
-                    }
-                }
+        return section(kind.title(store, classCode: model.item.classCode, grade: tile.grade)) {
+            VStack(spacing: 6) {
+                ForEach(list, id: \.id) { e in effectRow(e, usable: usable(e)) }
             }
         }
     }
@@ -313,7 +308,7 @@ struct CraftUseSheet: View {
                 BundleImage(path: model.icons[e.itemName], size: 28)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(CraftText.currency(e.itemName, store)).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
-                    if kind == .perfect, let removes = removesLine(e) {
+                    if kind == .perfect || kind == .alloy, let removes = removesLine(e) {
                         Text(removes).font(.system(size: 12)).foregroundStyle(Palette.muted)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -424,7 +419,6 @@ struct CraftBaseSheet: View {
                     }
                 }
             }
-            Text(store.t("ios.craft.baseHint")).font(.system(size: 11)).foregroundStyle(Palette.muted)
         }
     }
 }

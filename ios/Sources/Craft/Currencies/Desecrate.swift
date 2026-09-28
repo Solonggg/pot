@@ -16,7 +16,8 @@ extension CraftEngine {
     func checkDesecrate(_ item: CraftItem, grade: CraftCatalog.BoneGrade, side: AffixSide?, lord: String?) -> CraftBlock? {
         if item.rarity != .rare { return .rarity([.rare]) }
         if item.desecratedUsed || item.unrevealed != nil { return .desecratedUsed }
-        if !CraftCatalog.boneGrades(item.classCode).contains(grade) || (grade == .gnawed && item.itemLevel > 64) { return .notForBase }
+        if !CraftCatalog.boneGrades(item.classCode).contains(grade) { return .notForBase }
+        if grade == .gnawed && item.itemLevel > 64 { return .itemLevelTooHigh(64) }
         if lord != nil && !CraftCatalog.lordAllowed(item.classCode) { return .notForBase }
         let sides = boneSides(item, side: side)
         if sides.isEmpty { return .noOpenSlot(side) }

@@ -170,7 +170,6 @@ private struct LeaguePicker: View {
         VStack(spacing: 0) {
             Text(store.t("app.league")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
                 .frame(height: 32)
-            Text(store.t("ios.settings.leagueHint")).font(.system(size: 12)).foregroundStyle(Palette.muted).padding(.bottom, 8)
             if list.stale {
                 Text(store.t("ios.settings.leagueListStale")).font(.system(size: 12)).foregroundStyle(Palette.warn).padding(.bottom, 8)
             }

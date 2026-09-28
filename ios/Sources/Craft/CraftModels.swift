@@ -188,4 +188,6 @@ enum CraftBlock: Hashable, Sendable {
     case notForBase
     /// 大幅提升之兆需要至少 2 个空词缀位
     case needTwoSlots
+    /// 物品等级超过该通货能用的上限（啃噬遗骨限 64）
+    case itemLevelTooHigh(Int)
 }

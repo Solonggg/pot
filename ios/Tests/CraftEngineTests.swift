@@ -244,7 +244,7 @@ struct CraftEngineTests {
         #expect(engine.check(.annul(side: nil, double: false, light: true), done) == nil)
         var high = CraftItem(classCode: "Wand", itemLevel: 82)
         high.rarity = .rare
-        #expect(engine.check(.desecrate(grade: .gnawed, side: nil, lord: nil, echoes: false), high) == .notForBase)
+        #expect(engine.check(.desecrate(grade: .gnawed, side: nil, lord: nil, echoes: false), high) == .itemLevelTooHigh(64))
     }
 
     @Test func revealOptionsDistinctFamilies() throws {

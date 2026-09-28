@@ -186,16 +186,13 @@ struct CraftChancePanel: View {
     /// 标题右侧的计数说明
     let summary: String
     let list: [(mod: SimMod, chance: Double?)]
-    /// 面板底部的附注
-    var note: String?
     @State private var open: Bool
     @State private var expanded: Set<String> = []
 
-    init(title: String, summary: String, list: [(mod: SimMod, chance: Double?)], note: String? = nil, startOpen: Bool = true) {
+    init(title: String, summary: String, list: [(mod: SimMod, chance: Double?)], startOpen: Bool = true) {
         self.title = title
         self.summary = summary
         self.list = list
-        self.note = note
         _open = State(initialValue: startOpen)
     }
 
@@ -244,11 +241,6 @@ struct CraftChancePanel: View {
                 ForEach(fams, id: \.key) { f in
                     Hairline()
                     familyRow(f)
-                }
-                if let note {
-                    Hairline()
-                    Text(note).font(.system(size: 11)).foregroundStyle(Palette.faint)
-                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 9)
                 }
             }
         }

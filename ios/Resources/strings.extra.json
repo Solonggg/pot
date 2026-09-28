@@ -109,11 +109,6 @@
   "tw": "關於",
   "en": "About"
  },
- "ios.settings.leagueHint": {
-  "cn": "更换联盟后会重新同步物价。",
-  "tw": "更換聯盟後會重新同步物價。",
-  "en": "Changing the league re-syncs prices."
- },
  "ios.settings.leagueCurrent": {
   "cn": "当前赛季",
   "tw": "當前賽季",
@@ -123,11 +118,6 @@
   "cn": "联盟列表没能更新，显示的是内置数据。",
   "tw": "聯盟列表沒能更新，顯示的是內建資料。",
   "en": "Couldn't update the league list; showing built-in data."
- },
- "ios.settings.autoSyncHint": {
-  "cn": "打开 App 时，如果离上次同步已超过设定的小时数，会自动同步一次；关掉后只能手动同步。",
-  "tw": "打開 App 時，如果離上次同步已超過設定的小時數，會自動同步一次；關掉後只能手動同步。",
-  "en": "When you open the app and the last sync is older than the set interval, prices sync once automatically. When off, sync manually only."
  },
  "ios.settings.data.modifier": {
   "cn": "词缀数据",
@@ -284,6 +274,11 @@
   "tw": "完美精髓·合金",
   "en": "Perfect essence·Alloy"
  },
+ "ios.craft.kindDesecrate": {
+  "cn": "渎灵",
+  "tw": "褻瀆",
+  "en": "Desecrate"
+ },
  "ios.craft.steps": {
   "cn": "步骤",
   "tw": "步驟",
@@ -358,11 +353,6 @@
   "cn": "物品等级",
   "tw": "物品等級",
   "en": "Item level"
- },
- "ios.craft.baseHint": {
-  "cn": "换底材或改物品等级会重新开始。",
-  "tw": "換底材或改物品等級會重新開始。",
-  "en": "Changing the base or item level starts over."
  },
  "ios.craft.rarityNormal": {
   "cn": "普通",
@@ -524,6 +514,11 @@
   "tw": "需要至少 2 個空詞綴位",
   "en": "Needs at least 2 open modifier slots"
  },
+ "ios.craft.blockItemLevelTooHigh": {
+  "cn": "物品等级超过 {n}",
+  "tw": "物品等級超過 {n}",
+  "en": "Item level above {n}"
+ },
  "ios.craft.eventUnrevealedRemoved": {
   "cn": "－ {side}",
   "tw": "－ {side}",
@@ -644,11 +639,6 @@
   "tw": "組合",
   "en": "Combine"
  },
- "ios.craft.hiddenOmens": {
-  "cn": "此时用不上，已隐藏：{list}",
-  "tw": "此時用不上，已隱藏：{list}",
-  "en": "Not useful now, hidden: {list}"
- },
  "ios.craft.chanceTitle": {
   "cn": "剩余词缀池",
   "tw": "剩餘詞綴池",
@@ -688,11 +678,6 @@
   "cn": "可能出现的词缀",
   "tw": "可能出現的詞綴",
   "en": "Possible modifiers"
- },
- "ios.craft.previewNoChance": {
-  "cn": "渎灵词缀没有公开权重，只列出候选，不算几率",
-  "tw": "褻瀆詞綴沒有公開權重，只列出候選，不算機率",
-  "en": "Desecrated weights are not public; candidates only, no chances"
  },
  "ios.prices.tab": {
   "cn": "物价",

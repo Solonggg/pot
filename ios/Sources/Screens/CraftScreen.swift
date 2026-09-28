@@ -1,6 +1,6 @@
 // 模拟做装：导航栏（左重置，右回退、重试）→ 物品卡（点卡片换基底与物品等级；前后缀、空位、未揭示亵渎、镶嵌孔；本次新增高亮、移除另列）
 // → 剩余词缀池（可折叠）→ 通货托盘（每种通货一列、各档竖排，不可用置灰，整组都不能用时不显示）→ 步骤记录（几率、单次花费、消耗中位数）。
-// 有可用预兆或要选具体通货（精髓、遗骨、镶嵌物）的点开使用弹层，其余点了直接用。
+// 有可用预兆或要选具体通货（精髓、合金、遗骨、镶嵌物）的点开使用弹层，其余点了直接用。
 // DEBUG 下启动参数 -pot.craftBase "code|category" 直选基底、-pot.craftState 直达各状态（截图用，sheet-<通货> 直开该通货的使用弹层）、
 // -pot.craftScroll tray|steps 滚到托盘或步骤记录。
 // author: wangjie
@@ -8,7 +8,7 @@ import SwiftUI
 
 /// 托盘里的一种通货；蜕变、增幅、富豪、崇高、混沌分普通、高阶、完美三档，各占一格。
 enum CraftKind: String, CaseIterable, Identifiable {
-    case transmute, augment, regal, alchemy, exalt, chaos, annul, fracture, essence, perfect, bone, contempt, artificer
+    case transmute, augment, regal, alchemy, exalt, chaos, annul, fracture, essence, perfect, alloy, bone, contempt, artificer
     case rune, soulCore, idol, abyssalEye, congealedMist
     var id: String { rawValue }
 
@@ -26,6 +26,7 @@ enum CraftKind: String, CaseIterable, Identifiable {
         case .artificer: [CraftCatalog.artificer]
         case .essence: ["Greater Essence of Battle"]
         case .perfect: ["Perfect Essence of Battle"]
+        case .alloy: ["Adaptive Alloy"]
         case .bone, .contempt: [""]
         case .rune: ["Iron Rune"]
         case .soulCore: ["Soul Core of Tacati"]
@@ -56,23 +57,25 @@ enum CraftKind: String, CaseIterable, Identifiable {
         }
     }
 
-    /// 托盘名：单一通货用官方译名（遗骨、液态怨恨取当前底材对应的那一种），成组的用文案
+    /// 托盘名：单一通货用官方译名（液态怨恨取当前底材对应的那一种），成组的用文案
     @MainActor func title(_ store: AppStore, classCode: String, grade: Int = 0) -> String {
         switch self {
         case .essence: store.t("ios.craft.kindEssence")
-        case .perfect: store.t("ios.craft.kindPerfect")
-        case .bone, .contempt: CraftText.currency(iconName(classCode), store)
+        case .perfect: store.t("ios.craft.groupPerfectEssence")
+        case .alloy: store.t("ios.craft.groupAlloy")
+        case .bone: store.t("ios.craft.kindDesecrate")
+        case .contempt: CraftText.currency(iconName(classCode), store)
         default: socketCategory.map { CraftText.socketCategory($0, store) } ?? CraftText.currency(grades[grade], store)
         }
     }
 
-    /// 要先选具体通货的（精髓、遗骨、镶嵌物）
-    var needsPick: Bool { self == .essence || self == .perfect || self == .bone || socketCategory != nil }
+    /// 要先选具体通货的（精髓、合金、遗骨、镶嵌物）
+    var needsPick: Bool { self == .essence || self == .perfect || self == .alloy || self == .bone || socketCategory != nil }
 
     static let sections: [(key: String, kinds: [CraftKind])] = [
         ("ios.craft.groupBasic", [.transmute, .augment, .regal, .alchemy]),
         ("ios.craft.groupRare", [.exalt, .chaos, .annul, .fracture]),
-        ("ios.craft.groupDeterministic", [.essence, .perfect, .bone, .contempt]),
+        ("ios.craft.groupDeterministic", [.essence, .perfect, .alloy, .bone, .contempt]),
         ("ios.craft.groupSocket", [.artificer, .rune, .soulCore, .idol, .abyssalEye, .congealedMist]),
     ]
 }
@@ -110,6 +113,7 @@ struct CraftConfig: Equatable {
         case .fracture: .fracture
         case .essence: effect.map { .essence($0) }
         case .perfect: effect.map { .perfectEssence($0, removeSide: side) }
+        case .alloy: effect.map { .perfectEssence($0, removeSide: nil) }
         case .bone: .desecrate(grade: boneGrade, side: side, lord: lord, echoes: echoes)
         case .contempt: .contempt
         case .artificer: .addSocket
@@ -195,7 +199,7 @@ final class CraftModel {
         var cfg = CraftConfig()
         cfg.grade = t.grade
         switch t.kind {
-        case .essence, .perfect, .rune, .soulCore, .idol, .abyssalEye, .congealedMist:
+        case .essence, .perfect, .alloy, .rune, .soulCore, .idol, .abyssalEye, .congealedMist:
             var first: CraftBlock?
             for e in options(t.kind) {
                 cfg.effect = e
@@ -219,12 +223,13 @@ final class CraftModel {
         }
     }
 
-    /// 精髓、完美精髓（含腐化精髓与合金）、镶嵌物的可选项
+    /// 精髓、完美精髓（含腐化精髓）、合金、镶嵌物的可选项
     func options(_ k: CraftKind) -> [SimEffect] {
         guard let pools else { return [] }
         switch k {
         case .essence: return pools.essences.filter { !$0.perfect }
-        case .perfect: return pools.essences.filter(\.perfect)
+        case .perfect: return pools.essences.filter { $0.perfect && !CraftEngine.isAlloy($0) }
+        case .alloy: return pools.essences.filter(CraftEngine.isAlloy)
         case .rune, .soulCore, .idol, .abyssalEye, .congealedMist:
             let list = pools.socketables.filter { $0.category == k.socketCategory }
             return Dictionary(grouping: list, by: \.itemName).values.compactMap(\.first).sorted { $0.itemName < $1.itemName }
@@ -340,6 +345,14 @@ enum CraftText {
         return text.isEmpty ? nil : text
     }
 
+    /// 通货 tooltip 里除堆叠数量外的属性行（如「最低词缀等级: 40」），按英文行判断哪行是堆叠数量
+    static func currencyProps(_ en: String, _ store: AppStore) -> [String] {
+        guard let d = (try? store.gameData?.currencyDetails())?[en] else { return [] }
+        let tip = (store.lang == .cn ? d.cn : store.lang == .tw ? d.tw : nil) ?? d.en
+        let text = { (t: CurrencyTooltip) in t.lines.filter { $0.k == "prop" }.map { ($0.s ?? []).map(\.t).joined() } }
+        return zip(text(d.en), text(tip)).filter { !$0.0.hasPrefix("Stack Size") }.map(\.1)
+    }
+
     /// 自带上限增减的基底名：官方译名，缺译用英文
     static func capBase(_ b: CapBase, _ store: AppStore) -> String {
         (store.lang == .cn ? b.nameCn : store.lang == .tw ? b.nameTw : nil) ?? b.nameEn
@@ -374,6 +387,7 @@ enum CraftText {
         case .familyTaken: store.t("ios.craft.blockFamilyTaken")
         case .notForBase: store.t("ios.craft.blockNotForBase")
         case .needTwoSlots: store.t("ios.craft.blockNeedTwoSlots")
+        case let .itemLevelTooHigh(n): store.t("ios.craft.blockItemLevelTooHigh", ["n": "\(n)"])
         }
     }
 
