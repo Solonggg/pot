@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>功能地图</title>
+<style>
+/* 无外部资源：字体全走系统栈，脚本样式全内联，整页可离线双击打开 */
+:root{
+  color-scheme:dark;
+  --bg:#15181A; --surface:#1C2124; --surface-2:#252B2E;
+  --ink:#E7EAE6; --ink-2:#B2B9B5; --muted:#8A938F;
+  --line:#2E3438; --line-strong:#414A4E;
+  --accent:#82AFD9; --accent-soft:#1F3140;
+  --add:#5FBF8F; --update:#DFA33F; --remove:#E07E7E; --move:#82AFD9;
+  --warn:#D9B25C; --warn-soft:#2C2718;
+  --on-accent:#12181C;
+  --shadow:0 1px 2px rgba(0,0,0,.45), 0 10px 26px -18px rgba(0,0,0,.8);
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:26px 22px 120px}
+
+.masthead{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line-strong)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:27px;font-weight:600;letter-spacing:-.01em;margin:2px 0 0;line-height:1.2}
+.sub{color:var(--ink-2);font-size:13px;margin-top:3px}
+.mast-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.verline{display:flex;align-items:center;gap:8px}
+.vtag{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--on-accent);background:var(--accent);padding:3px 9px;border-radius:3px}
+.stats{display:flex;gap:15px;flex-wrap:wrap;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding-top:14px}
+.tabs{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:6px}
+.tab{appearance:none;border:0;background:transparent;color:var(--ink-2);font:500 13.5px var(--sans);padding:6px 14px;border-radius:4px;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,input,textarea{font-family:var(--sans);font-size:13.5px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:5px;padding:6px 9px}
+select{font-family:var(--mono);font-size:12.5px}
+.btn{appearance:none;cursor:pointer;font:500 13px var(--sans);padding:6px 12px;border-radius:5px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{opacity:.9}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted);padding:4px 7px;font-size:12px}
+.btn.ghost:hover{background:var(--surface-2);color:var(--accent)}
+.btn.danger:hover{border-color:var(--remove);color:var(--remove)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.banner{margin-top:14px;display:flex;align-items:flex-start;gap:10px;padding:10px 14px;border-radius:6px;font-size:13px;background:var(--accent-soft);color:var(--accent)}
+.banner.warn{background:var(--warn-soft);color:var(--warn)}
+.banner b{font-family:var(--mono)}
+.banner code{font-family:var(--mono);font-size:12px}
+
+.view{margin-top:20px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+.section-head h2{font-size:17px;font-weight:600;margin:0}
+.section-head p{margin:0;font-size:12.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;align-items:start}
+
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.pcard.gone{opacity:.55}
+.pcard-head{display:flex;flex-direction:column;gap:5px;padding:12px 15px 10px;border-bottom:1px solid var(--line)}
+.pcard-top{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}
+.pname{font-size:16px;font-weight:600;line-height:1.3}
+.route{font-family:var(--mono);font-size:11.5px;color:var(--muted);word-break:break-all}
+.pmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acts{display:flex;gap:2px;flex-shrink:0}
+.flist{list-style:none;margin:0;padding:2px 0;display:flex;flex-direction:column}
+.frow{display:grid;grid-template-columns:12px 1fr auto;gap:9px;padding:8px 15px;align-items:start;border-bottom:1px dashed var(--line)}
+.frow:last-child{border-bottom:0}
+.frow:hover{background:var(--surface-2)}
+.frow.gone .fname{text-decoration:line-through;text-decoration-color:var(--remove);color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:7px}
+.fname{font-size:14px;font-weight:500;line-height:1.4}
+.fid{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.fdesc{font-size:12.5px;color:var(--ink-2);margin-top:2px}
+.fdeps{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px}
+.frow-acts{opacity:0;transition:opacity .12s;display:flex;gap:2px}
+.frow:hover .frow-acts,.frow:focus-within .frow-acts{opacity:1}
+.pcard-foot{padding:7px 12px;border-top:1px solid var(--line);background:var(--surface-2)}
+.addcard{border:1px dashed var(--line-strong);background:transparent;border-radius:8px;min-height:120px;color:var(--muted);font:14px var(--sans);cursor:pointer}
+.addcard:hover{border-color:var(--accent);color:var(--accent)}
+
+/* spec 进度条 */
+.spec{margin-top:5px;display:flex;flex-direction:column;gap:3px;padding:6px 8px;border-left:2px solid var(--line-strong);background:var(--surface-2);border-radius:0 4px 4px 0}
+.spec-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px}
+.spec-name{font-family:var(--mono);font-size:11px;color:var(--ink-2);word-break:break-all}
+.spec-name a{color:inherit;text-decoration:none}
+.spec-name a:hover{text-decoration:underline}
+.bar{height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.spec-next{font-size:12px;color:var(--ink-2)}
+.mismatch{font-family:var(--mono);font-size:10.5px;color:var(--warn);border:1px solid var(--warn);border-radius:3px;padding:0 5px}
+
+.pill{font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.03em;padding:2px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+.pill.planned{color:var(--muted);border-color:var(--line-strong)}
+.pill.building{color:var(--update);border-color:var(--update)}
+.pill.live{color:var(--add);border-color:var(--add)}
+.pill.deprecated{color:var(--remove);border-color:var(--remove)}
+.since{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.new-badge{font-family:var(--mono);font-size:10px;color:var(--on-accent);background:var(--add);padding:1px 6px;border-radius:3px}
+
+.chartbox{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 12px 8px;box-shadow:var(--shadow)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted);padding:0 4px 8px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.scroller{overflow-x:auto}
+
+.timeline{margin-top:18px;display:flex;flex-direction:column;border-left:2px solid var(--line-strong)}
+.tl-row{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px 0 14px 18px;border-bottom:1px solid var(--line);position:relative}
+.tl-row:last-child{border-bottom:0}
+.tl-row::before{content:"";position:absolute;left:-6px;top:20px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--line-strong)}
+.tl-row.cur::before{background:var(--accent);border-color:var(--accent)}
+.tl-v{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.tl-vt{font-family:var(--mono);font-size:14px;font-weight:600}
+.tl-row.cur .tl-vt{color:var(--accent)}
+.tl-date,.tl-count{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.tl-changes{display:flex;flex-direction:column;gap:6px}
+.chg{display:grid;grid-template-columns:16px 1fr;gap:8px;align-items:baseline;font-size:13.5px}
+.glyph{font-family:var(--mono);font-weight:600;font-size:14px;text-align:center}
+.g-add{color:var(--add)}.g-update{color:var(--update)}.g-remove{color:var(--remove)}.g-move{color:var(--move)}
+.chg-where{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.chg-note{color:var(--ink-2);font-size:12.5px}
+.auto-tag{font-family:var(--mono);font-size:10px;color:var(--muted);border:1px solid var(--line-strong);border-radius:3px;padding:0 4px}
+
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:10px 14px;border-bottom:1px solid var(--line-strong);background:var(--surface-2);white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.mono{font-family:var(--mono);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+
+.datagrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.datagrid{grid-template-columns:1fr}}
+pre{margin:0;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;max-height:560px;box-shadow:var(--shadow)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:var(--shadow)}
+.doc h3{font-size:15px;margin:0 0 8px}
+.doc h3+p{margin-top:0}
+.doc p{font-size:13px;color:var(--ink-2);margin:0 0 12px}
+.doc code{font-family:var(--mono);font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:3px}
+.oplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.oplist li{display:grid;grid-template-columns:80px 1fr;gap:10px;font-size:12.5px;align-items:baseline}
+.oplist b{font-family:var(--mono);font-size:12px}
+
+/* 操作篮 */
+.basket{position:fixed;right:20px;bottom:20px;width:min(420px,calc(100vw - 40px));background:var(--surface);border:1px solid var(--line-strong);border-radius:9px;box-shadow:0 18px 44px -18px rgba(0,0,0,.5);z-index:40;overflow:hidden}
+.basket-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.basket-head strong{font-size:13.5px}
+.basket-body{max-height:230px;overflow:auto;padding:8px 14px;display:flex;flex-direction:column;gap:6px}
+.bop{display:grid;grid-template-columns:16px 1fr auto;gap:8px;align-items:baseline;font-size:12.5px}
+.bop .chg-where{display:block}
+.basket-foot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);align-items:center}
+.basket-foot .hint{flex:1;font-size:11.5px;color:var(--muted);line-height:1.4}
+.fab{position:fixed;right:20px;bottom:20px;z-index:40}
+
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);display:flex;align-items:center;justify-content:center;padding:20px;z-index:60}
+.modal{background:var(--surface);border:1px solid var(--line-strong);border-radius:10px;width:min(480px,100%);max-height:88vh;overflow:auto;box-shadow:0 24px 60px -20px rgba(0,0,0,.55)}
+.modal h3{font-size:17px;margin:0;padding:15px 20px 11px;border-bottom:1px solid var(--line)}
+.mbody{padding:15px 20px;display:flex;flex-direction:column;gap:12px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%}
+.field textarea{min-height:62px;resize:vertical;line-height:1.5}
+.hint{font-size:11.5px;color:var(--muted)}
+.mfoot{display:flex;gap:8px;justify-content:flex-end;padding:11px 20px 15px}
+.mfoot.split{justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:13px;padding:8px 16px;border-radius:6px;z-index:70}
+footer{max-width:1180px;margin:28px auto 0;padding:0 22px;color:var(--muted);font-size:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">Blueprint · 功能地图</div>
+      <h1 id="sysName">功能地图</h1>
+      <div class="sub">页面与功能的结构、演进和变更记录。数据来自 <code>.vibeflow/map/vibe-flow-map.yaml</code> 与 <code>.vibeflow/specs</code>。</div>
+    </div>
+    <div class="mast-right">
+      <div class="verline"><span class="eyebrow">当前版本</span><span class="vtag" id="curVer">—</span></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="structure" aria-selected="true">结构</button>
+      <button class="tab" role="tab" data-view="iteration" aria-selected="false">迭代</button>
+      <button class="tab" role="tab" data-view="log" aria-selected="false">变更流水</button>
+      <button class="tab" role="tab" data-view="data" aria-selected="false">数据 / Agent</button>
+    </div>
+    <div class="tools">
+      <label class="eyebrow" for="verView">回放到</label>
+      <select id="verView"></select>
+      <button class="btn" id="btnCopyYaml">复制 vibe-flow-map.yaml</button>
+    </div>
+  </div>
+
+  <div id="banners"></div>
+
+  <section class="view" id="v-structure"></section>
+  <section class="view" id="v-iteration" hidden></section>
+  <section class="view" id="v-log" hidden></section>
+  <section class="view" id="v-data" hidden></section>
+</div>
+
+<footer>生成时间 2026-09-28 09:04 · 重渲染执行 <code>/vibe-flow:map-update</code> · 改结构执行 <code>/vibe-flow:map-edit</code></footer>
+
+<div id="basketHost"></div>
+<div id="modalHost"></div>
+<div id="toastHost"></div>
+
+<script type="application/json" id="vibe-flow-map">{"map":{"system":"Pot","version":"v0.1","versions":[{"v":"v0.1","date":"2026-09-28"}],"pages":[{"id":"page.desktop_prices","name":"桌面·物价","route":"prices","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_craftsim","name":"桌面·做装模拟","route":"craftsim","status":"live","since":"v0.1","features":[{"id":"feat.craft_plan_fix","name":"做装方案非AI修复","status":"planned","since":"v0.1","desc":"","spec":"2026-09-22-做装方案非AI修复","depends_on":[],"specInfo":{"name":"2026-09-22-做装方案非AI修复","rel":"specs/2026-09-22-做装方案非AI修复","group":"active","phase":"plan","label":"规划","type":"未标类型","align":"","done":4,"total":8,"next":"","href":"file://.vibeflow/specs/2026-09-22-%E5%81%9A%E8%A3%85%E6%96%B9%E6%A1%88%E9%9D%9EAI%E4%BF%AE%E5%A4%8D"},"mismatch":false,"inferred":"planned"},{"id":"feat.craft_auto_plan","name":"做装自动方案重建","status":"planned","since":"v0.1","desc":"","spec":"2026-09-22-做装自动方案重建","depends_on":[],"specInfo":{"name":"2026-09-22-做装自动方案重建","rel":"specs/2026-09-22-做装自动方案重建","group":"active","phase":"plan","label":"规划","type":"code","align":"已对齐","done":1,"total":6,"next":"","href":"file://.vibeflow/specs/2026-09-22-%E5%81%9A%E8%A3%85%E8%87%AA%E5%8A%A8%E6%96%B9%E6%A1%88%E9%87%8D%E5%BB%BA"},"mismatch":false,"inferred":"planned"}]},{"id":"page.desktop_atlas","name":"桌面·异界策略","route":"atlas","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_regex","name":"桌面·正则工具","route":"regex","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_l10n","name":"桌面·汉化","route":"l10n","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_langworkshop","name":"桌面·词库工作台","route":"langworkshop","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_fx","name":"桌面·特效","route":"fx","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_mods","name":"桌面·词缀","route":"mods","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_skills","name":"桌面·技能","route":"skills","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_items","name":"桌面·物品","route":"items","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_patches","name":"桌面·补丁","route":"patches","status":"live","since":"v0.1","features":[]},{"id":"page.desktop_settings","name":"桌面·设置","route":"settings","status":"live","since":"v0.1","features":[]},{"id":"page.ios_prices","name":"iOS·物价","route":"PricesScreen","status":"live","since":"v0.1","features":[]},{"id":"page.ios_mods","name":"iOS·词缀","route":"ModsScreen","status":"live","since":"v0.1","features":[]},{"id":"page.ios_items","name":"iOS·物品","route":"ItemsScreen","status":"live","since":"v0.1","features":[]},{"id":"page.ios_craft","name":"iOS·做装","route":"CraftScreen","status":"live","since":"v0.1","features":[{"id":"feat.ios_craft_sim","name":"iOS做装模拟器","status":"planned","since":"v0.1","desc":"","spec":"2026-09-23-iOS做装模拟器","depends_on":[],"specInfo":{"name":"2026-09-23-iOS做装模拟器","rel":"specs/completed/2026-09-23-iOS做装模拟器","group":"completed","phase":"live","label":"已上线","type":"code","align":"已对齐","done":6,"total":6,"next":"","href":"file://.vibeflow/specs/completed/2026-09-23-iOS%E5%81%9A%E8%A3%85%E6%A8%A1%E6%8B%9F%E5%99%A8"},"mismatch":true,"inferred":"live"}]},{"id":"page.ios_settings","name":"iOS·设置","route":"SettingsScreen","status":"live","since":"v0.1","features":[]},{"id":"page.ios_app","name":"iOS 整体","route":"","status":"live","since":"v0.1","features":[{"id":"feat.ios_plan","name":"iOS手机App规划","status":"planned","since":"v0.1","desc":"","spec":"2026-09-22-iOS手机App规划","depends_on":[],"specInfo":{"name":"2026-09-22-iOS手机App规划","rel":"specs/completed/2026-09-22-iOS手机App规划","group":"completed","phase":"live","label":"已上线","type":"decision","align":"已对齐","done":6,"total":6,"next":"","href":"file://.vibeflow/specs/completed/2026-09-22-iOS%E6%89%8B%E6%9C%BAApp%E8%A7%84%E5%88%92"},"mismatch":true,"inferred":"live"},{"id":"feat.ios_prototype","name":"iOS界面原型","status":"planned","since":"v0.1","desc":"","spec":"2026-09-22-iOS界面原型","depends_on":[],"specInfo":{"name":"2026-09-22-iOS界面原型","rel":"specs/completed/2026-09-22-iOS界面原型","group":"completed","phase":"live","label":"已上线","type":"decision","align":"已对齐","done":7,"total":7,"next":"","href":"file://.vibeflow/specs/completed/2026-09-22-iOS%E7%95%8C%E9%9D%A2%E5%8E%9F%E5%9E%8B"},"mismatch":true,"inferred":"live"},{"id":"feat.ios_m2","name":"iOS首版M2","status":"planned","since":"v0.1","desc":"","spec":"2026-09-22-iOS首版M2","depends_on":[],"specInfo":{"name":"2026-09-22-iOS首版M2","rel":"specs/2026-09-22-iOS首版M2","group":"active","phase":"doing","label":"开发中","type":"code","align":"已对齐","done":16,"total":18,"next":"等用户本人在手机上四屏各点一遍、切三语、换联盟、开飞行模式看物价页缓存提示条与词缀/物品页，回复原文记进 decisions.md 后改 done","href":"file://.vibeflow/specs/2026-09-22-iOS%E9%A6%96%E7%89%88M2"},"mismatch":true,"inferred":"building"},{"id":"feat.ios_redesign","name":"iOS界面改版","status":"planned","since":"v0.1","desc":"","spec":"2026-09-24-iOS界面改版","depends_on":[],"specInfo":{"name":"2026-09-24-iOS界面改版","rel":"specs/2026-09-24-iOS界面改版","group":"active","phase":"doing","label":"开发中","type":"code","align":"已对齐","done":12,"total":13,"next":"等用户在手机上看物品卡、词缀页、做装页、物价页与设置页，回复后改 done 并归档","href":"file://.vibeflow/specs/2026-09-24-iOS%E7%95%8C%E9%9D%A2%E6%94%B9%E7%89%88"},"mismatch":true,"inferred":"building"}]},{"id":"page.data_eng","name":"数据与工程","route":"","status":"live","since":"v0.1","features":[{"id":"feat.data_sync_055","name":"数据同步0.5.5","status":"planned","since":"v0.1","desc":"","spec":"2026-09-23-数据同步0.5.5","depends_on":[],"specInfo":{"name":"2026-09-23-数据同步0.5.5","rel":"specs/2026-09-23-数据同步0.5.5","group":"active","phase":"plan","label":"规划","type":"code","align":"已对齐","done":5,"total":5,"next":"","href":"file://.vibeflow/specs/2026-09-23-%E6%95%B0%E6%8D%AE%E5%90%8C%E6%AD%A50.5.5"},"mismatch":false,"inferred":"planned"},{"id":"feat.item_tooltip_mod_fix","name":"物品详情词缀行修正","status":"planned","since":"v0.1","desc":"","spec":"2026-09-22-物品详情词缀行修正","depends_on":[],"specInfo":{"name":"2026-09-22-物品详情词缀行修正","rel":"specs/2026-09-22-物品详情词缀行修正","group":"active","phase":"plan","label":"规划","type":"code","align":"已对齐","done":3,"total":3,"next":"","href":"file://.vibeflow/specs/2026-09-22-%E7%89%A9%E5%93%81%E8%AF%A6%E6%83%85%E8%AF%8D%E7%BC%80%E8%A1%8C%E4%BF%AE%E6%AD%A3"},"mismatch":false,"inferred":"planned"},{"id":"feat.repo_split","name":"目录拆分","status":"planned","since":"v0.1","desc":"","spec":"2026-09-22-目录拆分","depends_on":[],"specInfo":{"name":"2026-09-22-目录拆分","rel":"specs/2026-09-22-目录拆分","group":"active","phase":"doing","label":"开发中","type":"code","align":"已对齐","done":6,"total":7,"next":"在 Windows 机器上 `cd desktop && npm run dist:win`，启动后看物品页图标与数据；本机无法执行","href":"file://.vibeflow/specs/2026-09-22-%E7%9B%AE%E5%BD%95%E6%8B%86%E5%88%86"},"mismatch":true,"inferred":"building"}]}],"changelog":[{"v":"v0.1","op":"add","target":"page.inbox","parent":"","name":"待归位","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.ios_m2","parent":"page.inbox","name":"iOS首版M2","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.craft_plan_fix","parent":"page.inbox","name":"做装方案非AI修复","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.craft_auto_plan","parent":"page.inbox","name":"做装自动方案重建","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.item_tooltip_mod_fix","parent":"page.inbox","name":"物品详情词缀行修正","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.repo_split","parent":"page.inbox","name":"目录拆分","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.data_sync_055","parent":"page.inbox","name":"数据同步0.5.5","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.ios_redesign","parent":"page.inbox","name":"iOS界面改版","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.ios_plan","parent":"page.inbox","name":"iOS手机App规划","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.ios_prototype","parent":"page.inbox","name":"iOS界面原型","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"feat.ios_craft_sim","parent":"page.inbox","name":"iOS做装模拟器","status":"planned","note":"","auto":true},{"v":"v0.1","op":"add","target":"page.desktop_prices","parent":"","name":"桌面·物价","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_craftsim","parent":"","name":"桌面·做装模拟","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_atlas","parent":"","name":"桌面·异界策略","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_regex","parent":"","name":"桌面·正则工具","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_l10n","parent":"","name":"桌面·汉化","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_langworkshop","parent":"","name":"桌面·词库工作台","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_fx","parent":"","name":"桌面·特效","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_mods","parent":"","name":"桌面·词缀","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_skills","parent":"","name":"桌面·技能","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_items","parent":"","name":"桌面·物品","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_patches","parent":"","name":"桌面·补丁","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.desktop_settings","parent":"","name":"桌面·设置","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.ios_prices","parent":"","name":"iOS·物价","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.ios_mods","parent":"","name":"iOS·词缀","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.ios_items","parent":"","name":"iOS·物品","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.ios_craft","parent":"","name":"iOS·做装","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.ios_settings","parent":"","name":"iOS·设置","status":"live","note":"","auto":false},{"v":"v0.1","op":"add","target":"page.ios_app","parent":"","name":"iOS 整体","status":"live","note":"放跨多个 iOS 页面的规划、原型与改版","auto":false},{"v":"v0.1","op":"add","target":"page.data_eng","parent":"","name":"数据与工程","status":"live","note":"放 game.db 数据同步、数据修正与仓库结构类改动","auto":false},{"v":"v0.1","op":"move","target":"feat.craft_plan_fix","parent":"page.desktop_craftsim","name":"做装方案非AI修复","status":"planned","note":"从「待归位」移到「桌面·做装模拟」","auto":false},{"v":"v0.1","op":"move","target":"feat.craft_auto_plan","parent":"page.desktop_craftsim","name":"做装自动方案重建","status":"planned","note":"从「待归位」移到「桌面·做装模拟」","auto":false},{"v":"v0.1","op":"move","target":"feat.ios_craft_sim","parent":"page.ios_craft","name":"iOS做装模拟器","status":"planned","note":"从「待归位」移到「iOS·做装」","auto":false},{"v":"v0.1","op":"move","target":"feat.ios_plan","parent":"page.ios_app","name":"iOS手机App规划","status":"planned","note":"从「待归位」移到「iOS 整体」","auto":false},{"v":"v0.1","op":"move","target":"feat.ios_prototype","parent":"page.ios_app","name":"iOS界面原型","status":"planned","note":"从「待归位」移到「iOS 整体」","auto":false},{"v":"v0.1","op":"move","target":"feat.ios_m2","parent":"page.ios_app","name":"iOS首版M2","status":"planned","note":"从「待归位」移到「iOS 整体」","auto":false},{"v":"v0.1","op":"move","target":"feat.ios_redesign","parent":"page.ios_app","name":"iOS界面改版","status":"planned","note":"从「待归位」移到「iOS 整体」","auto":false},{"v":"v0.1","op":"move","target":"feat.data_sync_055","parent":"page.data_eng","name":"数据同步0.5.5","status":"planned","note":"从「待归位」移到「数据与工程」","auto":false},{"v":"v0.1","op":"move","target":"feat.item_tooltip_mod_fix","parent":"page.data_eng","name":"物品详情词缀行修正","status":"planned","note":"从「待归位」移到「数据与工程」","auto":false},{"v":"v0.1","op":"move","target":"feat.repo_split","parent":"page.data_eng","name":"目录拆分","status":"planned","note":"从「待归位」移到「数据与工程」","auto":false},{"v":"v0.1","op":"remove","target":"page.inbox","parent":"","name":"待归位","status":"deprecated","note":"初始化归位完成","hard":true,"auto":false}]},"specs":[{"name":"2026-09-22-iOS首版M2","rel":"specs/2026-09-22-iOS首版M2","group":"active","phase":"doing","label":"开发中","type":"code","align":"已对齐","done":16,"total":18,"next":"等用户本人在手机上四屏各点一遍、切三语、换联盟、开飞行模式看物价页缓存提示条与词缀/物品页，回复原文记进 decisions.md 后改 done","href":"file://.vibeflow/specs/2026-09-22-iOS%E9%A6%96%E7%89%88M2"},{"name":"2026-09-22-做装方案非AI修复","rel":"specs/2026-09-22-做装方案非AI修复","group":"active","phase":"plan","label":"规划","type":"未标类型","align":"","done":4,"total":8,"next":"","href":"file://.vibeflow/specs/2026-09-22-%E5%81%9A%E8%A3%85%E6%96%B9%E6%A1%88%E9%9D%9EAI%E4%BF%AE%E5%A4%8D"},{"name":"2026-09-22-做装自动方案重建","rel":"specs/2026-09-22-做装自动方案重建","group":"active","phase":"plan","label":"规划","type":"code","align":"已对齐","done":1,"total":6,"next":"","href":"file://.vibeflow/specs/2026-09-22-%E5%81%9A%E8%A3%85%E8%87%AA%E5%8A%A8%E6%96%B9%E6%A1%88%E9%87%8D%E5%BB%BA"},{"name":"2026-09-22-物品详情词缀行修正","rel":"specs/2026-09-22-物品详情词缀行修正","group":"active","phase":"plan","label":"规划","type":"code","align":"已对齐","done":3,"total":3,"next":"","href":"file://.vibeflow/specs/2026-09-22-%E7%89%A9%E5%93%81%E8%AF%A6%E6%83%85%E8%AF%8D%E7%BC%80%E8%A1%8C%E4%BF%AE%E6%AD%A3"},{"name":"2026-09-22-目录拆分","rel":"specs/2026-09-22-目录拆分","group":"active","phase":"doing","label":"开发中","type":"code","align":"已对齐","done":6,"total":7,"next":"在 Windows 机器上 `cd desktop && npm run dist:win`，启动后看物品页图标与数据；本机无法执行","href":"file://.vibeflow/specs/2026-09-22-%E7%9B%AE%E5%BD%95%E6%8B%86%E5%88%86"},{"name":"2026-09-23-数据同步0.5.5","rel":"specs/2026-09-23-数据同步0.5.5","group":"active","phase":"plan","label":"规划","type":"code","align":"已对齐","done":5,"total":5,"next":"","href":"file://.vibeflow/specs/2026-09-23-%E6%95%B0%E6%8D%AE%E5%90%8C%E6%AD%A50.5.5"},{"name":"2026-09-24-iOS界面改版","rel":"specs/2026-09-24-iOS界面改版","group":"active","phase":"doing","label":"开发中","type":"code","align":"已对齐","done":12,"total":13,"next":"等用户在手机上看物品卡、词缀页、做装页、物价页与设置页，回复后改 done 并归档","href":"file://.vibeflow/specs/2026-09-24-iOS%E7%95%8C%E9%9D%A2%E6%94%B9%E7%89%88"},{"name":"2026-09-22-iOS手机App规划","rel":"specs/completed/2026-09-22-iOS手机App规划","group":"completed","phase":"live","label":"已上线","type":"decision","align":"已对齐","done":6,"total":6,"next":"","href":"file://.vibeflow/specs/completed/2026-09-22-iOS%E6%89%8B%E6%9C%BAApp%E8%A7%84%E5%88%92"},{"name":"2026-09-22-iOS界面原型","rel":"specs/completed/2026-09-22-iOS界面原型","group":"completed","phase":"live","label":"已上线","type":"decision","align":"已对齐","done":7,"total":7,"next":"","href":"file://.vibeflow/specs/completed/2026-09-22-iOS%E7%95%8C%E9%9D%A2%E5%8E%9F%E5%9E%8B"},{"name":"2026-09-23-iOS做装模拟器","rel":"specs/completed/2026-09-23-iOS做装模拟器","group":"completed","phase":"live","label":"已上线","type":"code","align":"已对齐","done":6,"total":6,"next":"","href":"file://.vibeflow/specs/completed/2026-09-23-iOS%E5%81%9A%E8%A3%85%E6%A8%A1%E6%8B%9F%E5%99%A8"}],"orphans":[],"legacy":[],"stats":{"pages":19,"features":10,"planned":10,"building":0,"live":0,"deprecated":0,"orphans":0,"mismatch":6},"scaffolded":false,"inbox":0,"pending":[],"yaml":"system: \"Pot\"\nversion: \"v0.1\"\nversions:\n  - v: \"v0.1\"\n    date: \"2026-09-28\"\npages:\n  - id: \"page.desktop_prices\"\n    name: \"桌面·物价\"\n    route: \"prices\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_craftsim\"\n    name: \"桌面·做装模拟\"\n    route: \"craftsim\"\n    status: \"live\"\n    since: \"v0.1\"\n    features:\n      - id: \"feat.craft_plan_fix\"\n        name: \"做装方案非AI修复\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-22-做装方案非AI修复\"\n        depends_on: []\n      - id: \"feat.craft_auto_plan\"\n        name: \"做装自动方案重建\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-22-做装自动方案重建\"\n        depends_on: []\n  - id: \"page.desktop_atlas\"\n    name: \"桌面·异界策略\"\n    route: \"atlas\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_regex\"\n    name: \"桌面·正则工具\"\n    route: \"regex\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_l10n\"\n    name: \"桌面·汉化\"\n    route: \"l10n\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_langworkshop\"\n    name: \"桌面·词库工作台\"\n    route: \"langworkshop\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_fx\"\n    name: \"桌面·特效\"\n    route: \"fx\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_mods\"\n    name: \"桌面·词缀\"\n    route: \"mods\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_skills\"\n    name: \"桌面·技能\"\n    route: \"skills\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_items\"\n    name: \"桌面·物品\"\n    route: \"items\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_patches\"\n    name: \"桌面·补丁\"\n    route: \"patches\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.desktop_settings\"\n    name: \"桌面·设置\"\n    route: \"settings\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.ios_prices\"\n    name: \"iOS·物价\"\n    route: \"PricesScreen\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.ios_mods\"\n    name: \"iOS·词缀\"\n    route: \"ModsScreen\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.ios_items\"\n    name: \"iOS·物品\"\n    route: \"ItemsScreen\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.ios_craft\"\n    name: \"iOS·做装\"\n    route: \"CraftScreen\"\n    status: \"live\"\n    since: \"v0.1\"\n    features:\n      - id: \"feat.ios_craft_sim\"\n        name: \"iOS做装模拟器\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-23-iOS做装模拟器\"\n        depends_on: []\n  - id: \"page.ios_settings\"\n    name: \"iOS·设置\"\n    route: \"SettingsScreen\"\n    status: \"live\"\n    since: \"v0.1\"\n    features: []\n  - id: \"page.ios_app\"\n    name: \"iOS 整体\"\n    route: \"\"\n    status: \"live\"\n    since: \"v0.1\"\n    features:\n      - id: \"feat.ios_plan\"\n        name: \"iOS手机App规划\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-22-iOS手机App规划\"\n        depends_on: []\n      - id: \"feat.ios_prototype\"\n        name: \"iOS界面原型\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-22-iOS界面原型\"\n        depends_on: []\n      - id: \"feat.ios_m2\"\n        name: \"iOS首版M2\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-22-iOS首版M2\"\n        depends_on: []\n      - id: \"feat.ios_redesign\"\n        name: \"iOS界面改版\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-24-iOS界面改版\"\n        depends_on: []\n  - id: \"page.data_eng\"\n    name: \"数据与工程\"\n    route: \"\"\n    status: \"live\"\n    since: \"v0.1\"\n    features:\n      - id: \"feat.data_sync_055\"\n        name: \"数据同步0.5.5\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-23-数据同步0.5.5\"\n        depends_on: []\n      - id: \"feat.item_tooltip_mod_fix\"\n        name: \"物品详情词缀行修正\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-22-物品详情词缀行修正\"\n        depends_on: []\n      - id: \"feat.repo_split\"\n        name: \"目录拆分\"\n        status: \"planned\"\n        since: \"v0.1\"\n        desc: \"\"\n        spec: \"2026-09-22-目录拆分\"\n        depends_on: []\nchangelog:\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.inbox\"\n    parent: \"\"\n    name: \"待归位\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.ios_m2\"\n    parent: \"page.inbox\"\n    name: \"iOS首版M2\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.craft_plan_fix\"\n    parent: \"page.inbox\"\n    name: \"做装方案非AI修复\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.craft_auto_plan\"\n    parent: \"page.inbox\"\n    name: \"做装自动方案重建\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.item_tooltip_mod_fix\"\n    parent: \"page.inbox\"\n    name: \"物品详情词缀行修正\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.repo_split\"\n    parent: \"page.inbox\"\n    name: \"目录拆分\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.data_sync_055\"\n    parent: \"page.inbox\"\n    name: \"数据同步0.5.5\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.ios_redesign\"\n    parent: \"page.inbox\"\n    name: \"iOS界面改版\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.ios_plan\"\n    parent: \"page.inbox\"\n    name: \"iOS手机App规划\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.ios_prototype\"\n    parent: \"page.inbox\"\n    name: \"iOS界面原型\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"feat.ios_craft_sim\"\n    parent: \"page.inbox\"\n    name: \"iOS做装模拟器\"\n    status: \"planned\"\n    note: \"\"\n    auto: true\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_prices\"\n    parent: \"\"\n    name: \"桌面·物价\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_craftsim\"\n    parent: \"\"\n    name: \"桌面·做装模拟\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_atlas\"\n    parent: \"\"\n    name: \"桌面·异界策略\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_regex\"\n    parent: \"\"\n    name: \"桌面·正则工具\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_l10n\"\n    parent: \"\"\n    name: \"桌面·汉化\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_langworkshop\"\n    parent: \"\"\n    name: \"桌面·词库工作台\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_fx\"\n    parent: \"\"\n    name: \"桌面·特效\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_mods\"\n    parent: \"\"\n    name: \"桌面·词缀\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_skills\"\n    parent: \"\"\n    name: \"桌面·技能\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_items\"\n    parent: \"\"\n    name: \"桌面·物品\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_patches\"\n    parent: \"\"\n    name: \"桌面·补丁\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.desktop_settings\"\n    parent: \"\"\n    name: \"桌面·设置\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.ios_prices\"\n    parent: \"\"\n    name: \"iOS·物价\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.ios_mods\"\n    parent: \"\"\n    name: \"iOS·词缀\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.ios_items\"\n    parent: \"\"\n    name: \"iOS·物品\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.ios_craft\"\n    parent: \"\"\n    name: \"iOS·做装\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.ios_settings\"\n    parent: \"\"\n    name: \"iOS·设置\"\n    status: \"live\"\n    note: \"\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.ios_app\"\n    parent: \"\"\n    name: \"iOS 整体\"\n    status: \"live\"\n    note: \"放跨多个 iOS 页面的规划、原型与改版\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"add\"\n    target: \"page.data_eng\"\n    parent: \"\"\n    name: \"数据与工程\"\n    status: \"live\"\n    note: \"放 game.db 数据同步、数据修正与仓库结构类改动\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.craft_plan_fix\"\n    parent: \"page.desktop_craftsim\"\n    name: \"做装方案非AI修复\"\n    status: \"planned\"\n    note: \"从「待归位」移到「桌面·做装模拟」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.craft_auto_plan\"\n    parent: \"page.desktop_craftsim\"\n    name: \"做装自动方案重建\"\n    status: \"planned\"\n    note: \"从「待归位」移到「桌面·做装模拟」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.ios_craft_sim\"\n    parent: \"page.ios_craft\"\n    name: \"iOS做装模拟器\"\n    status: \"planned\"\n    note: \"从「待归位」移到「iOS·做装」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.ios_plan\"\n    parent: \"page.ios_app\"\n    name: \"iOS手机App规划\"\n    status: \"planned\"\n    note: \"从「待归位」移到「iOS 整体」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.ios_prototype\"\n    parent: \"page.ios_app\"\n    name: \"iOS界面原型\"\n    status: \"planned\"\n    note: \"从「待归位」移到「iOS 整体」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.ios_m2\"\n    parent: \"page.ios_app\"\n    name: \"iOS首版M2\"\n    status: \"planned\"\n    note: \"从「待归位」移到「iOS 整体」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.ios_redesign\"\n    parent: \"page.ios_app\"\n    name: \"iOS界面改版\"\n    status: \"planned\"\n    note: \"从「待归位」移到「iOS 整体」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.data_sync_055\"\n    parent: \"page.data_eng\"\n    name: \"数据同步0.5.5\"\n    status: \"planned\"\n    note: \"从「待归位」移到「数据与工程」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.item_tooltip_mod_fix\"\n    parent: \"page.data_eng\"\n    name: \"物品详情词缀行修正\"\n    status: \"planned\"\n    note: \"从「待归位」移到「数据与工程」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"move\"\n    target: \"feat.repo_split\"\n    parent: \"page.data_eng\"\n    name: \"目录拆分\"\n    status: \"planned\"\n    note: \"从「待归位」移到「数据与工程」\"\n    auto: false\n  - v: \"v0.1\"\n    op: \"remove\"\n    target: \"page.inbox\"\n    parent: \"\"\n    name: \"待归位\"\n    status: \"deprecated\"\n    note: \"初始化归位完成\"\n    hard: true\n    auto: false"}</script>
+<script>
+"use strict";
+
+var DATA = JSON.parse(document.getElementById("vibe-flow-map").textContent);
+var M = DATA.map;
+
+var STATUS_LABEL = {planned:"规划中", building:"开发中", live:"已上线", deprecated:"已废弃"};
+var STATUS_COLOR = {planned:"var(--muted)", building:"var(--update)", live:"var(--add)", deprecated:"var(--remove)"};
+var OP_LABEL = {add:"新增", update:"修改", remove:"删除", move:"移动"};
+var OP_GLYPH = {add:"+", update:"~", remove:"−", move:"→"};
+var BASKET_KEY = "vibe-flow:ops:" + (M.system || "default");
+
+var view = "structure";
+var replayVer = null;
+var logFilter = {page:"", op:""};
+var basket = loadBasket();
+
+/* ---------- 工具 ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function vparts(v){ return String(v||"v0").replace(/^v/i,"").split(".").map(function(n){ return parseInt(n,10)||0; }); }
+function vcmp(a,b){ var x=vparts(a), y=vparts(b); for(var i=0;i<Math.max(x.length,y.length);i++){ var d=(x[i]||0)-(y[i]||0); if(d) return d; } return 0; }
+function versionDate(v){ for(var i=0;i<M.versions.length;i++){ if(M.versions[i].v===v) return M.versions[i].date; } return ""; }
+function findPage(id){ return M.pages.filter(function(p){ return p.id===id; })[0] || null; }
+function findFeature(id){ for(var i=0;i<M.pages.length;i++){ var f=M.pages[i].features.filter(function(x){ return x.id===id; })[0]; if(f) return {f:f, p:M.pages[i]}; } return null; }
+function nameOf(id){
+  var p=findPage(id); if(p) return p.name;
+  var r=findFeature(id); if(r) return r.f.name;
+  for(var i=M.changelog.length-1;i>=0;i--){ if(M.changelog[i].target===id && M.changelog[i].name) return M.changelog[i].name; }
+  return id;
+}
+// 只有硬删除才让节点从历史视图里消失；软删除的节点还在，只是显示为已废弃
+function removedAt(id){
+  var v=null;
+  M.changelog.forEach(function(c){ if(c.target===id && c.op==="remove" && c.hard && (!v || vcmp(c.v,v)>0)) v=c.v; });
+  return v;
+}
+function allFeatures(){ return M.pages.reduce(function(a,p){ return a.concat(p.features); }, []); }
+function toast(msg){
+  document.getElementById("toastHost").innerHTML = '<div class="toast">'+esc(msg)+'</div>';
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ document.getElementById("toastHost").innerHTML=""; }, 2000);
+}
+function copyText(text, okMsg){
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta); toast(ok?okMsg:"复制失败，请到「数据 / Agent」页手动选取");
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback);
+  } else fallback();
+}
+
+/* ---------- 操作篮：页面不改数据，只攒指令 ---------- */
+function loadBasket(){ try{ var r=localStorage.getItem(BASKET_KEY); return r?JSON.parse(r):[]; }catch(e){ return []; } }
+function saveBasket(){ try{ localStorage.setItem(BASKET_KEY, JSON.stringify(basket)); }catch(e){} }
+function pushOp(op){ basket.push(op); saveBasket(); renderBasket(); toast("已加进操作篮（"+basket.length+" 条），复制后交给 Claude 执行"); }
+function basketText(){ return JSON.stringify({version:M.version, ops:basket}, null, 2); }
+
+function renderBasket(){
+  var host=document.getElementById("basketHost");
+  if(!basket.length){ host.innerHTML=""; return; }
+  var rows = basket.map(function(o,i){
+    var where = o.parent ? nameOf(o.parent) : "页面";
+    return '<div class="bop">'+
+      '<span class="glyph g-'+o.op+'">'+OP_GLYPH[o.op]+'</span>'+
+      '<div><b>'+esc(o.name || nameOf(o.target) || "")+'</b>'+
+      '<span class="chg-where">'+esc(where)+' · '+esc(o.target||"（新 id 由脚本生成）")+'</span>'+
+      (o.note?'<div class="chg-note">'+esc(o.note)+'</div>':'')+'</div>'+
+      '<button class="btn ghost danger" data-act="drop-op" data-i="'+i+'">移除</button>'+
+    '</div>';
+  }).join("");
+  host.innerHTML =
+    '<div class="basket">'+
+      '<div class="basket-head"><strong>待执行操作 '+basket.length+' 条</strong>'+
+        '<span><button class="btn ghost" data-act="clear-basket">清空</button></span></div>'+
+      '<div class="basket-body">'+rows+'</div>'+
+      '<div class="basket-foot">'+
+        '<span class="hint">页面不改文件。复制后发给 Claude，跑 <code>/vibe-flow:map-edit</code> 写回 vibe-flow-map.yaml。</span>'+
+        '<button class="btn primary" data-act="copy-basket">复制指令</button>'+
+      '</div>'+
+    '</div>';
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  document.getElementById("sysName").textContent = M.system;
+  document.getElementById("curVer").textContent = M.version;
+  renderStats(); renderVersionPicker(); renderBanners(); renderBasket();
+  ["structure","iteration","log","data"].forEach(function(k){ document.getElementById("v-"+k).hidden = view!==k; });
+  if(view==="structure") renderStructure();
+  if(view==="iteration") renderIteration();
+  if(view==="log") renderLog();
+  if(view==="data") renderData();
+}
+
+function renderStats(){
+  var s=DATA.stats;
+  document.getElementById("stats").innerHTML =
+    '<span>页面 <b>'+s.pages+'</b></span><span>功能 <b>'+s.features+'</b></span>'+
+    '<span>已上线 <b>'+s.live+'</b></span><span>开发中 <b>'+s.building+'</b></span>'+
+    '<span>规划 <b>'+s.planned+'</b></span><span>已废弃 <b>'+s.deprecated+'</b></span>';
+}
+
+function renderVersionPicker(){
+  var sel=document.getElementById("verView");
+  var opts=['<option value="">当前 · '+esc(M.version)+'</option>'];
+  M.versions.slice().sort(function(a,b){ return vcmp(b.v,a.v); }).forEach(function(x){
+    opts.push('<option value="'+esc(x.v)+'">'+esc(x.v)+(x.date?' · '+esc(x.date):'')+'</option>');
+  });
+  sel.innerHTML=opts.join(""); sel.value=replayVer||"";
+}
+
+function renderBanners(){
+  var out=[];
+  if(DATA.scaffolded || DATA.inbox){
+    out.push('<div class="banner warn">「待归位」页面里还堆着 <b>'+(DATA.inbox||0)+'</b> 条'+
+      (DATA.scaffolded?'——这份 vibe-flow-map.yaml 是脚本按 specs 和存量表刚起的底稿。':'。')+
+      ' 把它们挪到真正的页面下，地图才有意义：用 <code>/vibe-flow:map-edit</code> 先建页面，再 <code>move</code> 过去。</div>');
+  }
+  if(DATA.pending && DATA.pending.length){
+    out.push('<div class="banner warn">有 <b>'+DATA.pending.length+'</b> 处结构变化还没记进 changelog。跑 <code>/vibe-flow:map-update</code> 会自动补记。</div>');
+  }
+  if(DATA.stats.mismatch){
+    out.push('<div class="banner warn">有 <b>'+DATA.stats.mismatch+'</b> 项功能的状态和它关联的 spec 对不上（下面标了「状态存疑」）。'+
+      '地图只提示不改数据，改哪边由你决定。</div>');
+  }
+  if(replayVer){
+    out.push('<div class="banner">正在回放历史版本 <b>'+esc(replayVer)+'</b>'+(versionDate(replayVer)?'（'+esc(versionDate(replayVer))+'）':'')+
+      ' · 只读，编辑已停用。<button class="btn ghost" data-act="back-now" style="margin-left:6px">回到当前</button></div>');
+  }
+  document.getElementById("banners").innerHTML = out.join("");
+}
+
+/* ---- 结构 ---- */
+function visibleAt(node){
+  if(!replayVer) return true;
+  if(vcmp(node.since, replayVer) > 0) return false;
+  var r=removedAt(node.id);
+  return !(r && vcmp(r, replayVer) <= 0);
+}
+function isNewIn(node){ return replayVer && node.since===replayVer; }
+
+function specBlock(f){
+  if(!f.specInfo) return "";
+  var s=f.specInfo;
+  var pct = s.total ? Math.round(s.done/s.total*100) : 0;
+  return '<div class="spec">'+
+    '<div class="spec-top">'+
+      '<span class="pill '+({doing:"building",plan:"planned",live:"live",drop:"deprecated"})[s.phase]+'">'+esc(s.label)+'</span>'+
+      '<span class="since">任务 '+s.done+'/'+s.total+'</span>'+
+      (s.align?'<span class="since">'+esc(s.align)+'</span>':'')+
+      (f.mismatch?'<span class="mismatch">状态存疑 · spec 显示'+esc(STATUS_LABEL[f.inferred]||s.label)+'</span>':'')+
+    '</div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="spec-name"><a href="'+esc(s.href)+'">'+esc(s.rel)+'</a></div>'+
+    (s.next?'<div class="spec-next">下一步：'+esc(s.next)+'</div>':'')+
+  '</div>';
+}
+
+function renderStructure(){
+  var ro = !!replayVer;
+  var cards = M.pages.filter(visibleAt).map(function(p){
+    var feats = p.features.filter(visibleAt);
+    var rows = feats.map(function(f){
+      return '<li class="frow'+(f.status==="deprecated"?" gone":"")+'">'+
+        '<span class="dot" style="background:'+STATUS_COLOR[f.status]+'"></span>'+
+        '<div>'+
+          '<div class="fname">'+esc(f.name)+' '+(isNewIn(f)?'<span class="new-badge">本版新增</span>':'')+'</div>'+
+          '<div class="fid">'+esc(f.id)+' · '+esc(f.since)+' · '+esc(STATUS_LABEL[f.status])+'</div>'+
+          (f.desc?'<div class="fdesc">'+esc(f.desc)+'</div>':'')+
+          (f.depends_on && f.depends_on.length?'<div class="fdeps">依赖 '+f.depends_on.map(esc).join(", ")+'</div>':'')+
+          specBlock(f)+
+        '</div>'+
+        (ro?'<span></span>':'<div class="frow-acts">'+
+          '<button class="btn ghost" data-act="edit-feature" data-id="'+esc(f.id)+'">编辑</button>'+
+          '<button class="btn ghost danger" data-act="del-feature" data-id="'+esc(f.id)+'">删除</button></div>')+
+      '</li>';
+    }).join("") || '<li class="frow"><span></span><div class="fdesc">这个页面还没有功能。</div><span></span></li>';
+
+    return '<article class="pcard'+(p.status==="deprecated"?" gone":"")+'">'+
+      '<div class="pcard-head"><div class="pcard-top">'+
+        '<div><div class="pname">'+esc(p.name)+' '+(isNewIn(p)?'<span class="new-badge">本版新增</span>':'')+'</div>'+
+        '<div class="route">'+esc(p.route||"（未填路由）")+' · '+esc(p.id)+'</div></div>'+
+        (ro?'':'<div class="acts">'+
+          '<button class="btn ghost" data-act="edit-page" data-id="'+esc(p.id)+'">编辑</button>'+
+          '<button class="btn ghost danger" data-act="del-page" data-id="'+esc(p.id)+'">删除</button></div>')+
+      '</div>'+
+      '<div class="pmeta"><span class="pill '+p.status+'">'+esc(STATUS_LABEL[p.status])+'</span>'+
+        '<span class="since">起于 '+esc(p.since)+'</span><span class="since">'+feats.length+' 项功能</span></div>'+
+      '</div>'+
+      '<ul class="flist">'+rows+'</ul>'+
+      (ro?'':'<div class="pcard-foot"><button class="btn ghost" data-act="add-feature" data-id="'+esc(p.id)+'">＋ 添加功能</button></div>')+
+    '</article>';
+  }).join("");
+
+  var extra = "";
+  if(DATA.orphans && DATA.orphans.length){
+    extra += '<div class="section-head" style="margin-top:26px"><h2>还没挂到功能上的 spec</h2>'+
+      '<p>这些需求在 .vibeflow/specs 里，但没有任何功能声明 spec 字段指向它。</p></div>'+
+      '<div class="tablebox scroller"><table><thead><tr><th>需求</th><th>阶段</th><th>类型</th><th>任务</th><th>下一步</th></tr></thead><tbody>'+
+      DATA.orphans.map(function(s){
+        return '<tr><td><a href="'+esc(s.href)+'" style="color:inherit">'+esc(s.name)+'</a><div class="fid">'+esc(s.rel)+'</div></td>'+
+          '<td>'+esc(s.label)+'</td><td class="mono">'+esc(s.type)+'</td>'+
+          '<td class="mono">'+s.done+'/'+s.total+'</td><td>'+esc(s.next||"")+'</td></tr>';
+      }).join("")+'</tbody></table></div>';
+  }
+  if(DATA.legacy && DATA.legacy.length){
+    extra += '<div class="section-head" style="margin-top:26px"><h2>features.md 里的存量功能</h2>'+
+      '<p>老格式的盘点表还在。把它们补进 vibe-flow-map.yaml 的页面下之后，这一块就会消失。</p></div>'+
+      '<div class="grid">'+DATA.legacy.map(function(f){
+        return '<article class="pcard"><div class="pcard-head"><div class="pname">'+esc(f.name)+'</div>'+
+          '<div class="pmeta"><span class="pill planned">未归位</span><span class="since">盘点 '+esc(f.date)+'</span></div></div></article>';
+      }).join("")+'</div>';
+  }
+
+  document.getElementById("v-structure").innerHTML =
+    '<div class="section-head"><h2>页面与功能</h2><p>灰＝规划中，黄＝开发中，绿＝已上线，划掉＝已废弃；挂了 spec 的功能会带上任务进度。</p></div>'+
+    '<div class="grid">'+cards+(ro?'':'<button class="addcard" data-act="add-page">＋ 新增页面</button>')+'</div>'+extra;
+}
+
+/* ---- 迭代 ---- */
+function changesByVersion(){
+  var m={};
+  M.versions.forEach(function(x){ m[x.v]=[]; });
+  M.changelog.forEach(function(c){ (m[c.v] = m[c.v] || []).push(c); });
+  return Object.keys(m).sort(vcmp).map(function(v){ return [v, m[v]]; });
+}
+function cumulativeFeatures(rows){
+  var count = allFeatures().length, out = new Array(rows.length);
+  for(var i=rows.length-1;i>=0;i--){
+    out[i]=count;
+    var cs=rows[i][1];
+    var isF=function(c){ return String(c.target).indexOf("feat.")===0; };
+    count = count - cs.filter(function(c){ return c.op==="add" && isF(c); }).length
+                  + cs.filter(function(c){ return c.op==="remove" && isF(c); }).length;
+  }
+  return out;
+}
+
+function renderIteration(){
+  var rows=changesByVersion(), cum=cumulativeFeatures(rows);
+  var W=780,H=250,ML=44,MR=50,MT=18,MB=40, pw=W-ML-MR, ph=H-MT-MB;
+  var maxChg=Math.max(4, Math.max.apply(null, rows.map(function(r){ return r[1].length; })));
+  var maxCum=Math.max(4, Math.max.apply(null, cum));
+  var band=pw/Math.max(1,rows.length), bw=Math.min(30, band*0.52);
+  var yC=function(n){ return MT+ph-(n/maxChg)*ph; };
+  var yF=function(n){ return MT+ph-(n/maxCum)*ph; };
+  var xc=function(i){ return ML+band*i+band/2; };
+  var g="";
+  for(var t=0;t<=4;t++){
+    var val=Math.round(maxChg*t/4), y=yC(val);
+    g+='<line x1="'+ML+'" y1="'+y.toFixed(1)+'" x2="'+(W-MR)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)" stroke-width="1"/>'+
+       '<text x="'+(ML-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--muted)">'+val+'</text>';
+  }
+  rows.forEach(function(r,i){
+    var acc=0;
+    ["add","update","remove","move"].forEach(function(op){
+      var n=r[1].filter(function(c){ return c.op===op; }).length;
+      if(!n) return;
+      var y0=yC(acc), y1=yC(acc+n);
+      g+='<rect x="'+(xc(i)-bw/2).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1,y0-y1).toFixed(1)+'" fill="var(--'+op+')" rx="1">'+
+         '<title>'+esc(r[0])+' '+OP_LABEL[op]+' '+n+' 项</title></rect>';
+      acc+=n;
+    });
+    g+='<text x="'+xc(i).toFixed(1)+'" y="'+(H-MB+16)+'" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--muted)">'+esc(r[0])+'</text>';
+  });
+  g+='<polyline points="'+cum.map(function(n,i){ return xc(i).toFixed(1)+","+yF(n).toFixed(1); }).join(" ")+'" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  cum.forEach(function(n,i){ g+='<circle cx="'+xc(i).toFixed(1)+'" cy="'+yF(n).toFixed(1)+'" r="2.4" fill="var(--accent)"/>'; });
+  var li=cum.length-1;
+  if(li>=0){
+    g+='<circle cx="'+xc(li).toFixed(1)+'" cy="'+yF(cum[li]).toFixed(1)+'" r="4" fill="var(--accent)"/>'+
+       '<text x="'+(xc(li)+9).toFixed(1)+'" y="'+(yF(cum[li])+4).toFixed(1)+'" font-family="var(--mono)" font-size="11" font-weight="600" fill="var(--accent)">'+cum[li]+'</text>';
+  }
+  g+='<text x="'+(ML-8)+'" y="'+(MT-4)+'" text-anchor="end" font-family="var(--mono)" font-size="9.5" fill="var(--muted)">变更</text>'+
+     '<text x="'+(W-MR+9)+'" y="'+(MT+10)+'" font-family="var(--mono)" font-size="9.5" fill="var(--muted)">功能</text>';
+
+  var tl = rows.slice().reverse().map(function(pair){
+    var v=pair[0], cs=pair[1];
+    var items = cs.map(function(c){
+      return '<div class="chg"><span class="glyph g-'+c.op+'">'+OP_GLYPH[c.op]+'</span>'+
+        '<div><span style="font-weight:500">'+esc(c.name||nameOf(c.target))+'</span> '+
+        '<span class="chg-where">'+esc(c.parent?nameOf(c.parent):"页面")+' · '+esc(c.target)+'</span> '+
+        (c.auto?'<span class="auto-tag">自动补记</span>':'')+
+        (c.note?'<div class="chg-note">'+esc(c.note)+'</div>':'')+'</div></div>';
+    }).join("") || '<div class="chg"><span class="glyph">·</span><div class="chg-note">这个版本没有记录变更。</div></div>';
+    return '<div class="tl-row'+(v===M.version?" cur":"")+'">'+
+      '<div class="tl-v"><span class="tl-vt">'+esc(v)+'</span><span class="tl-date">'+esc(versionDate(v)||"未记日期")+'</span>'+
+      '<span class="tl-count">'+cs.length+' 项变更</span>'+
+      '<button class="btn ghost" data-act="replay" data-v="'+esc(v)+'">回放此版本</button></div>'+
+      '<div class="tl-changes">'+items+'</div></div>';
+  }).join("");
+
+  document.getElementById("v-iteration").innerHTML =
+    '<div class="section-head"><h2>版本演进</h2><p>柱子是每版的变更条数，虚线是功能总数的累计走势。</p></div>'+
+    '<div class="chartbox"><div class="legend">'+
+      '<span><i class="sw" style="background:var(--add)"></i>新增</span>'+
+      '<span><i class="sw" style="background:var(--update)"></i>修改</span>'+
+      '<span><i class="sw" style="background:var(--remove)"></i>删除</span>'+
+      '<span><i class="sw" style="background:var(--move)"></i>移动</span>'+
+      '<span><i class="sw" style="background:var(--accent)"></i>累计功能数（虚线）</span></div>'+
+      '<div class="scroller"><svg viewBox="0 0 '+W+' '+H+'" width="100%" height="250" role="img" aria-label="每个版本的变更数量与累计功能数">'+g+'</svg></div></div>'+
+    '<div class="section-head" style="margin-top:24px"><h2>迭代时间线</h2><p>从最新版本往回看，每一版做了什么、为什么做。</p></div>'+
+    '<div class="timeline">'+tl+'</div>';
+}
+
+/* ---- 变更流水 ---- */
+function renderLog(){
+  var pageOpts='<option value="">全部页面</option>'+M.pages.map(function(p){
+    return '<option value="'+esc(p.id)+'"'+(logFilter.page===p.id?" selected":"")+'>'+esc(p.name)+'</option>'; }).join("");
+  var opOpts='<option value="">全部操作</option>'+Object.keys(OP_LABEL).map(function(o){
+    return '<option value="'+o+'"'+(logFilter.op===o?" selected":"")+'>'+OP_LABEL[o]+'</option>'; }).join("");
+
+  var list=M.changelog.slice().sort(function(a,b){ return vcmp(b.v,a.v); }).filter(function(c){
+    if(logFilter.op && c.op!==logFilter.op) return false;
+    if(logFilter.page && c.parent!==logFilter.page && c.target!==logFilter.page) return false;
+    return true;
+  });
+  var body=list.map(function(c){
+    return '<tr><td class="mono">'+esc(c.v)+'</td><td class="mono">'+esc(versionDate(c.v))+'</td>'+
+      '<td><span class="glyph g-'+c.op+'">'+OP_GLYPH[c.op]+'</span> '+OP_LABEL[c.op]+(c.auto?' <span class="auto-tag">自动</span>':'')+'</td>'+
+      '<td>'+esc(c.name||nameOf(c.target))+'<div class="fid">'+esc(c.target)+'</div></td>'+
+      '<td class="mono">'+esc(c.parent||"—")+'</td><td>'+esc(c.note||"")+'</td></tr>';
+  }).join("") || '<tr><td colspan="6" style="color:var(--muted)">没有符合条件的记录。</td></tr>';
+
+  document.getElementById("v-log").innerHTML =
+    '<div class="section-head"><h2>变更流水</h2><p>只追加不覆盖。删掉的功能也留在这里，所以历史永远可查。</p></div>'+
+    '<div class="filters"><select id="fPage">'+pageOpts+'</select><select id="fOp">'+opOpts+'</select>'+
+    '<span class="since">共 '+list.length+' 条</span></div>'+
+    '<div class="tablebox scroller"><table><thead><tr><th>版本</th><th>日期</th><th>操作</th><th>对象</th><th>所属页面</th><th>说明</th></tr></thead>'+
+    '<tbody>'+body+'</tbody></table></div>';
+
+  document.getElementById("fPage").onchange=function(e){ logFilter.page=e.target.value; renderLog(); };
+  document.getElementById("fOp").onchange=function(e){ logFilter.op=e.target.value; renderLog(); };
+}
+
+/* ---- 数据 / Agent ---- */
+function renderData(){
+  document.getElementById("v-data").innerHTML =
+    '<div class="section-head"><h2>结构化数据</h2><p>页面上看到的一切都来自 <code>.vibeflow/map/vibe-flow-map.yaml</code>。完整 JSON 同时内联在 <code>script#vibe-flow-map</code> 里，agent 抓这一页就能拿到。</p></div>'+
+    '<div class="datagrid"><pre>'+esc(DATA.yaml)+'</pre>'+
+    '<div class="doc">'+
+      '<h3>给 agent 的操作说明</h3>'+
+      '<p>不要重写整份文件。所有修改都表达成下面四个操作之一，交给 <code>/vibe-flow:map-edit</code>，它会同时改结构并追加一条 changelog。</p>'+
+      '<ul class="oplist">'+
+        '<li><b class="g-add">add</b><span>在 <code>parent</code> 页面下新增功能，或在根上新增页面。给 name、status，可选 desc、spec。</span></li>'+
+        '<li><b class="g-update">update</b><span>改已有节点的 name / status / desc / route / spec。<code>id</code> 永远不变。</span></li>'+
+        '<li><b class="g-remove">remove</b><span>默认软删除：status 置 deprecated，节点保留。<code>hard: true</code> 才从 pages 里摘掉，changelog 仍留痕。</span></li>'+
+        '<li><b class="g-move">move</b><span>把功能挪到另一个页面下，改 parent。</span></li>'+
+      '</ul>'+
+      '<h3 style="margin-top:18px">字段约定</h3>'+
+      '<ul class="oplist">'+
+        '<li><b>id</b><span>稳定标识，页面 <code>page.*</code>，功能 <code>feat.*</code>。改名不改 id。</span></li>'+
+        '<li><b>status</b><span><code>planned</code> · <code>building</code> · <code>live</code> · <code>deprecated</code></span></li>'+
+        '<li><b>since</b><span>首次出现的版本号，回放历史靠它。</span></li>'+
+        '<li><b>spec</b><span>关联的 <code>.vibeflow/specs</code> 目录名，进度和下一步从那边读。</span></li>'+
+        '<li><b>depends_on</b><span>依赖的其他功能 id。</span></li>'+
+      '</ul>'+
+      '<h3 style="margin-top:18px">一条操作长这样</h3>'+
+      '<pre style="max-height:none;margin-top:6px">{ "op": "add",\n  "parent": "page.order_list",\n  "name": "订单打标",\n  "status": "planned",\n  "spec": "2026-09-01-订单打标",\n  "note": "客服要标记难缠订单" }</pre>'+
+      '<div style="display:flex;gap:8px;margin-top:12px">'+
+        '<button class="btn" data-act="copy-yaml">复制 vibe-flow-map.yaml</button>'+
+        '<button class="btn" data-act="copy-json">复制完整 JSON</button>'+
+      '</div>'+
+    '</div></div>';
+}
+
+/* ---------- 弹窗：只产出操作，不改数据 ---------- */
+function closeModal(){ document.getElementById("modalHost").innerHTML=""; }
+function openModal(html, mount){
+  document.getElementById("modalHost").innerHTML='<div class="overlay" id="ovl"><div class="modal" role="dialog" aria-modal="true">'+html+'</div></div>';
+  document.getElementById("ovl").addEventListener("mousedown", function(e){ if(e.target.id==="ovl") closeModal(); });
+  if(mount) mount();
+  var first=document.querySelector("#modalHost input, #modalHost select");
+  if(first) first.focus();
+}
+function statusSelect(id, val){
+  return '<select id="'+id+'">'+Object.keys(STATUS_LABEL).map(function(s){
+    return '<option value="'+s+'"'+(val===s?" selected":"")+'>'+STATUS_LABEL[s]+'</option>'; }).join("")+'</select>';
+}
+var val = function(id){ var el=document.getElementById(id); return el?el.value.trim():""; };
+
+function pageForm(p){
+  openModal(
+    '<h3>'+(p?"编辑页面":"新增页面")+'</h3><div class="mbody">'+
+    '<div class="field"><label>页面名称</label><input id="fName" value="'+esc(p?p.name:"")+'" placeholder="例如 优惠券管理页"></div>'+
+    '<div class="field"><label>路由</label><input id="fRoute" value="'+esc(p?p.route:"")+'" placeholder="/coupons"></div>'+
+    '<div class="field"><label>状态</label>'+statusSelect("fStatus", p?p.status:"planned")+'</div>'+
+    '<div class="field"><label>变更说明</label><input id="fNote" placeholder="为什么做这次改动（会写进变更流水）"></div>'+
+    '<div class="hint">'+(p?('id '+esc(p.id)+' 不会变。'):'id 由脚本按名称生成，生成后不再变。')+' 确认后只加进操作篮，文件不动。</div>'+
+    '</div><div class="mfoot"><button class="btn" data-act="cancel">取消</button><button class="btn primary" id="ok">加入操作篮</button></div>',
+    function(){
+      document.getElementById("ok").onclick=function(){
+        if(!val("fName")) return toast("请填写页面名称");
+        pushOp({op:p?"update":"add", kind:"page", target:p?p.id:"", name:val("fName"), route:val("fRoute"), status:val("fStatus"), note:val("fNote")});
+        closeModal();
+      };
+    });
+}
+
+function featureForm(f, parentId){
+  var pOpts=M.pages.map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===parentId?" selected":"")+'>'+esc(p.name)+'</option>'; }).join("");
+  var sOpts='<option value="">（不关联）</option>'+DATA.specs.map(function(s){
+    return '<option value="'+esc(s.name)+'"'+(f&&f.spec===s.name?" selected":"")+'>'+esc(s.name)+'</option>'; }).join("");
+  openModal(
+    '<h3>'+(f?"编辑功能":"添加功能")+'</h3><div class="mbody">'+
+    '<div class="field"><label>功能名称</label><input id="fName" value="'+esc(f?f.name:"")+'" placeholder="例如 按渠道筛选"></div>'+
+    '<div class="field"><label>所属页面</label><select id="fParent">'+pOpts+'</select>'+(f?'<div class="hint">改这里就是把功能移到别的页面。</div>':'')+'</div>'+
+    '<div class="field"><label>状态</label>'+statusSelect("fStatus", f?f.status:"planned")+'</div>'+
+    '<div class="field"><label>关联 spec</label><select id="fSpec">'+sOpts+'</select><div class="hint">关联后卡片上会显示任务进度和下一步。</div></div>'+
+    '<div class="field"><label>描述</label><textarea id="fDesc" placeholder="这个功能具体做什么、有什么限制">'+esc(f?f.desc:"")+'</textarea></div>'+
+    '<div class="field"><label>变更说明</label><input id="fNote" placeholder="为什么做这次改动"></div>'+
+    '</div><div class="mfoot"><button class="btn" data-act="cancel">取消</button><button class="btn primary" id="ok">加入操作篮</button></div>',
+    function(){
+      document.getElementById("ok").onclick=function(){
+        if(!val("fName")) return toast("请填写功能名称");
+        var parent=val("fParent");
+        if(f && findFeature(f.id).p.id !== parent){
+          pushOp({op:"move", kind:"feature", target:f.id, parent:parent, name:val("fName"), note:val("fNote")||("移到「"+nameOf(parent)+"」")});
+        }
+        pushOp({op:f?"update":"add", kind:"feature", target:f?f.id:"", parent:parent, name:val("fName"),
+          status:val("fStatus"), spec:val("fSpec"), desc:val("fDesc"), note:val("fNote")});
+        closeModal();
+      };
+    });
+}
+
+function deleteDialog(kind, id){
+  var isPage = kind==="page";
+  var cnt = isPage ? findPage(id).features.length : 0;
+  openModal(
+    '<h3>删除「'+esc(nameOf(id))+'」</h3><div class="mbody">'+
+    '<p style="margin:0;font-size:13.5px;color:var(--ink-2)">'+
+      (isPage&&cnt?('这个页面下还有 '+cnt+' 项功能，会一起处理。<br>'):'')+
+      '<b>标记废弃</b>：保留在结构里，显示为已废弃，随时能恢复。<br>'+
+      '<b>彻底移除</b>：从 vibe-flow-map.yaml 里摘掉，但变更流水仍会留下这条删除记录。</p>'+
+    '<div class="field"><label>变更说明</label><input id="fNote" placeholder="例如：使用率过低，下线"></div>'+
+    '</div><div class="mfoot split"><button class="btn" data-act="cancel">取消</button><span style="display:flex;gap:8px">'+
+    '<button class="btn" id="soft">标记废弃</button>'+
+    '<button class="btn primary" id="hard" style="background:var(--remove);border-color:var(--remove)">彻底移除</button></span></div>',
+    function(){
+      document.getElementById("soft").onclick=function(){
+        pushOp({op:"remove", kind:kind, target:id, name:nameOf(id), hard:false, note:val("fNote")||"标记废弃，保留在结构中"});
+        closeModal();
+      };
+      document.getElementById("hard").onclick=function(){
+        pushOp({op:"remove", kind:kind, target:id, name:nameOf(id), hard:true, note:val("fNote")||"彻底移除"});
+        closeModal();
+      };
+    });
+}
+
+/* ---------- 事件 ---------- */
+document.addEventListener("click", function(e){
+  var t=e.target.closest("[data-act]");
+  if(t){
+    var a=t.dataset.act, id=t.dataset.id;
+    if(a==="cancel") return closeModal();
+    if(a==="add-page") return pageForm(null);
+    if(a==="edit-page") return pageForm(findPage(id));
+    if(a==="del-page") return deleteDialog("page", id);
+    if(a==="add-feature") return featureForm(null, id);
+    if(a==="edit-feature"){ var r=findFeature(id); return featureForm(r.f, r.p.id); }
+    if(a==="del-feature") return deleteDialog("feature", id);
+    if(a==="replay"){ replayVer=t.dataset.v; view="structure"; syncTabs(); render(); window.scrollTo({top:0}); return; }
+    if(a==="back-now"){ replayVer=null; render(); return; }
+    if(a==="copy-basket") return copyText(basketText(), "已复制 "+basket.length+" 条操作，发给 Claude 跑 /vibe-flow:map-edit");
+    if(a==="clear-basket"){ basket=[]; saveBasket(); renderBasket(); return; }
+    if(a==="drop-op"){ basket.splice(Number(t.dataset.i),1); saveBasket(); renderBasket(); return; }
+    if(a==="copy-yaml") return copyText(DATA.yaml, "vibe-flow-map.yaml 已复制");
+    if(a==="copy-json") return copyText(JSON.stringify(DATA, null, 2), "完整 JSON 已复制");
+  }
+  var tab=e.target.closest(".tab");
+  if(tab){ view=tab.dataset.view; syncTabs(); render(); }
+});
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeModal(); });
+function syncTabs(){ document.querySelectorAll(".tab").forEach(function(b){ b.setAttribute("aria-selected", String(b.dataset.view===view)); }); }
+document.getElementById("verView").onchange=function(e){ replayVer=e.target.value||null; view="structure"; syncTabs(); render(); };
+document.getElementById("btnCopyYaml").onclick=function(){ copyText(DATA.yaml, "vibe-flow-map.yaml 已复制"); };
+
+syncTabs();
+render();
+</script>
+</body>
+</html>
