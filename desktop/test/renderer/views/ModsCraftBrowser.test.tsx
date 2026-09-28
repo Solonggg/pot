@@ -37,6 +37,8 @@ function enterBodyArmour(lang: 'cn' | 'tw' | 'en' = 'cn'): HTMLElement {
 
 /** 取某列（0=前缀 1=后缀）；点击某块头展开/收起 */
 const col = (c: HTMLElement, i: number): HTMLElement => c.querySelectorAll('.craft-col')[i] as HTMLElement
+/** 列内「基础」分类（其余分类是渎灵、精华等其他词缀池） */
+const baseCat = (c: HTMLElement, i: number): HTMLElement => col(c, i).querySelector('.craft-cat[data-cat^="normal-"]') as HTMLElement
 const blockByTitle = (scope: HTMLElement, title: string): HTMLElement =>
   [...scope.querySelectorAll('.craft-fam')].find((b) => b.querySelector('.craft-fam-title')?.textContent === title) as HTMLElement
 const expandBlock = (block: HTMLElement): void => {
@@ -46,11 +48,11 @@ const expandBlock = (block: HTMLElement): void => {
 describe('ModsCraftBrowser 块标题去重', () => {
   it('DefencesPercent 拆出的多块标题互不重复（groupTitle）', () => {
     const container = enterBodyArmour()
-    const titles = [...container.querySelectorAll('.craft-fam-title')].map((el) => el.textContent ?? '')
+    const titles = [0, 1].flatMap((i) => [...baseCat(container, i).querySelectorAll('.craft-fam-title')].map((el) => el.textContent ?? ''))
     expect(titles).toContain('护甲提高 #%')
     expect(titles).toContain('闪避值提高 #%')
     expect(titles).toContain('能量护盾提高 #%')
-    expect(new Set(titles).size).toBe(titles.length) // 无重复标题
+    expect(new Set(titles).size).toBe(titles.length) // 基础池内无重复标题
   })
 })
 
@@ -202,7 +204,8 @@ describe('ilvl 区间过滤', () => {
     const container = enterBodyArmour()
     const prefixCol = col(container, 0)
     setRange(prefixCol, '', '0')
-    expect(prefixCol.querySelectorAll('.craft-fam').length).toBe(0)
+    // 词缀块全部隐藏；精华效果没有物品等级，不受区间影响
+    expect(prefixCol.querySelectorAll('.craft-fam:not(.craft-effect)').length).toBe(0)
   })
 
   it('两列区间独立：前缀过滤不影响后缀列', () => {
@@ -240,9 +243,8 @@ describe('三语模糊搜索', () => {
   it('繁体命中：搜「閃電抗性」（繁体专属）', () => {
     const container = enterBodyArmour('tw')
     search(container, '閃電抗性')
-    const titles = [...container.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
-    expect(titles).toContain('+#%閃電抗性')
-    expect(titles.length).toBe(1) // 仅闪电抗性块
+    const titles = [...baseCat(container, 1).querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles).toEqual(['+#%閃電抗性']) // 基础池仅闪电抗性块
   })
 
   it('英文命中：搜「resistance」→ 四抗块保留', () => {
@@ -290,12 +292,12 @@ describe('三语模糊搜索', () => {
     // 冰冷抗性块 ilvl 范围（含 T1 高阶）
     search(container, '冰冷')
     const suffixCol = col(container, 1)
-    let titles = [...suffixCol.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
-    expect(titles).toEqual(['冰霜抗性 +#%']) // 仅冰冷抗性块
+    let titles = [...baseCat(container, 1).querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    expect(titles).toEqual(['冰霜抗性 +#%']) // 基础池仅冰冷抗性块
     // 叠加 max=0 → 无 ilvl≤0 行，块隐藏
     const inputs = suffixCol.querySelectorAll('.craft-ilvl-filter')
     fireEvent.change(inputs[1], { target: { value: '0' } })
-    titles = [...suffixCol.querySelectorAll('.craft-fam-title')].map((e) => e.textContent ?? '')
+    titles = [...suffixCol.querySelectorAll('.craft-fam:not(.craft-effect) .craft-fam-title')].map((e) => e.textContent ?? '')
     expect(titles.length).toBe(0) // 搜索命中但 ilvl 过滤后 0 行 → 整块隐藏
   })
 })
@@ -312,7 +314,7 @@ describe('分类交互重构（设计 §19.3）', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     // 有选中基底才会渲染 craft-head 与两列
     expect(container.querySelector('.craft-head')).toBeTruthy()
-    expect(container.querySelectorAll('.craft-col').length).toBe(2) // 前缀 + 后缀两列
+    expect(container.querySelectorAll('.craft-cols .craft-col').length).toBe(2) // 前缀 + 后缀两列
     // 首个可用基底=首组首个有数据的基底，其对应按钮为 active
     const firstBtn = container.querySelector('.craft-base-btn') as HTMLElement
     expect(firstBtn.classList.contains('active')).toBe(true)
@@ -386,7 +388,7 @@ describe('防具属性变体平铺（设计 §25）', () => {
     // 手套为单基底组，去「手套·」前缀，只显短名「智」
     expect(intBtn.textContent).toBe('智')
     expect(intBtn.classList.contains('active')).toBe(true)
-    expect(container.querySelectorAll('.craft-col').length).toBe(2)
+    expect(container.querySelectorAll('.craft-cols .craft-col').length).toBe(2)
     // 手套整行按钮文本序列
     const texts = [...container.querySelectorAll('.craft-base-btn[data-base="Gloves"]')].map((b) => b.textContent ?? '')
     expect(texts).toEqual(['力', '敏', '智', '力敏', '力智', '敏智'])
@@ -424,7 +426,7 @@ describe('分类条折叠/展开（设计 §25.3）', () => {
     expect(container.querySelectorAll('.craft-base-group').length).toBeGreaterThan(0)
     // 展开后仍保持智慧变体选中（去前缀后按钮文本=智），词缀列仍在
     expect((container.querySelector('.craft-base-btn.active') as HTMLElement).textContent).toBe('智')
-    expect(container.querySelectorAll('.craft-col').length).toBe(2)
+    expect(container.querySelectorAll('.craft-cols .craft-col').length).toBe(2)
   })
 })
 
@@ -457,5 +459,44 @@ describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
     const { container } = render(<ModsCraftBrowser lang="en" />)
     const texts = [...container.querySelectorAll('.craft-base-btn[data-base="Gloves"]')].map((b) => b.textContent ?? '')
     expect(texts).toEqual(['STR', 'DEX', 'INT', 'STR/DEX', 'STR/INT', 'DEX/INT'])
+  })
+})
+
+describe('按词缀池分类（基础、渎灵、精华、其余池默认展开）', () => {
+  const enterBelt = (): HTMLElement => {
+    const { container } = render(<ModsCraftBrowser lang="cn" />)
+    fireEvent.click(container.querySelector('.craft-base-btn[data-base="Belt"]') as HTMLElement)
+    return container as HTMLElement
+  }
+  const catTitles = (scope: HTMLElement): string[] => [...scope.querySelectorAll('.craft-cat-title')].map((e) => e.textContent ?? '')
+
+  it('腰带：前后缀两列依次是基础、渎灵、精华、完美精华·合金，再接异界的、起源之树（两池合一），分类默认展开、T 阶收起', () => {
+    const container = enterBelt()
+    expect(catTitles(col(container, 1))).toEqual(['基础', '渎灵', '精华', '完美精华·合金', '异界的', '起源之树'])
+    const other = col(container, 1).querySelector('.craft-cat[data-cat="breach_otherworldly-suffix"]') as HTMLElement
+    expect([...other.querySelectorAll('.craft-fam-title')].map((e) => e.textContent)).toContain('召唤生物的打击造成近战溅射伤害')
+    expect(container.querySelectorAll('.craft-tier-row').length).toBe(0)
+  })
+
+  it('不分前后缀区：瓦尔宝珠与 Orb of Sacrifice', () => {
+    const container = enterBelt()
+    expect(catTitles(container.querySelector('.craft-flat') as HTMLElement)).toEqual(['瓦尔宝珠', 'Orb of Sacrifice'])
+  })
+
+  it('点分类名收起该分类', () => {
+    const container = enterBelt()
+    const cat = col(container, 0).querySelector('.craft-cat[data-cat="desecrated-prefix"]') as HTMLElement
+    expect(cat.querySelectorAll('.craft-fam').length).toBeGreaterThan(0)
+    fireEvent.click(cat.querySelector('.craft-cat-head') as HTMLElement)
+    expect(cat.querySelectorAll('.craft-fam').length).toBe(0)
+  })
+
+  it('精华一行合并同种各档，展开列出各档通货', () => {
+    const container = enterBelt()
+    const cat = col(container, 0).querySelector('.craft-cat[data-cat="essence-prefix"]') as HTMLElement
+    const block = cat.querySelector('.craft-effect') as HTMLElement
+    expect(block.querySelector('.craft-fam-meta')?.textContent).toMatch(/档$/)
+    fireEvent.click(block.querySelector('.craft-fam-head') as HTMLElement)
+    expect(block.querySelectorAll('.craft-effect-row').length).toBeGreaterThan(1)
   })
 })

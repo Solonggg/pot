@@ -413,6 +413,12 @@ const en: Record<string, string> = {
   'mods.expandAll': 'Expand all',
   'mods.noMatch': 'No matching modifiers — loosen the search or item level range.',
   'mods.collapseAll': 'Collapse all',
+  'mods.poolNormal': 'Base',
+  'mods.poolDesecrated': 'Desecrated',
+  'mods.poolEssence': 'Essences',
+  'mods.poolPerfect': 'Perfect essence·Alloy',
+  'mods.poolFlat': 'Neither prefix nor suffix',
+  'mods.gradeCount': '{n} grades',
   'mods.collapseBases': 'Collapse',
   'mods.expandBases': 'Expand',
 

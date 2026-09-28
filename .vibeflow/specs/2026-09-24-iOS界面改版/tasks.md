@@ -111,7 +111,13 @@
 - status: done
 - depends: T18
 - evidence: 桌面 check:data 通过、930 测试全过（含腰带异界的池断言）；iOS 121 测试全过；evidence/T19-belt-sections.png（腰带：异界的、起源之树、Orb of Sacrifice 三段）、T19-belt-otherworldly.png、T19-belt-genesis-tw.png（繁中「創生之樹」合并段）、T19-craft-pool.png（剩余词缀池前缀组 + 合计几率）
-- next: 桌面词缀页是否补全待用户定
+- next: 无（桌面词缀页见 T20）
+
+## T20 桌面词缀页补全词缀池（D26）
+- status: done
+- depends: T19
+- evidence: 桌面 typecheck 通过、934 测试全过（含分类、合并、收起、精华合并断言）；iOS 121 测试全过；evidence/T20-desktop-belt.png、T20-desktop-belt-search.png（搜「生命」：各池分类 + 不分前后缀区）、T20-desktop-helmet-tw.png（繁中沃拉娜的殘殺、增幅器）
+- next: 无
 
 ## T6 截图核验与真机安装
 - status: 待真机回归

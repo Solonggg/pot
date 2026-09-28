@@ -123,6 +123,16 @@
    "output": "12 条词缀"
   },
   {
+   "name": "interpolate cn mods.gradeCount",
+   "input": {
+    "template": "{n} 档",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 档"
+  },
+  {
    "name": "interpolate tw time.minutesAgo",
    "input": {
     "template": "{n} 分鐘前",
@@ -245,6 +255,16 @@
    "output": "12 條詞綴"
   },
   {
+   "name": "interpolate tw mods.gradeCount",
+   "input": {
+    "template": "{n} 檔",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 檔"
+  },
+  {
    "name": "interpolate en time.minutesAgo",
    "input": {
     "template": "{n}m ago",
@@ -365,6 +385,16 @@
     }
    },
    "output": "12 modifiers"
+  },
+  {
+   "name": "interpolate en mods.gradeCount",
+   "input": {
+    "template": "{n} grades",
+    "vars": {
+     "n": 12
+    }
+   },
+   "output": "12 grades"
   },
   {
    "name": "interpolate cn ios.offline.cachedAt",

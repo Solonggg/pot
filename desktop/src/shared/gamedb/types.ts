@@ -96,6 +96,16 @@ export interface SocketMod {
   statId: string | null
 }
 
+/** 除基础、渎灵、腐化外的其余词缀池（起源之树、探险符文、液化情感等，只进词缀库），按 poe2db 页面顺序 */
+export interface CraftExtraPool {
+  pool: string
+  /** poe2db 页面三语标题，缺译为 null */
+  title: { en: string; cn: string | null; tw: string | null }
+  prefix: CraftMod[]
+  suffix: CraftMod[]
+  implicit: CraftMod[]
+}
+
 export interface CraftClass {
   code: string
   /** 组内展示序（craft_class.group_code + sort） */
@@ -107,6 +117,7 @@ export interface CraftClass {
   corrupted: CraftMod[]
   essence: EssenceMod[]
   socketable: SocketMod[]
+  extra: CraftExtraPool[]
 }
 
 /** 家族标题人工覆盖（family → cn/tw） */

@@ -415,6 +415,12 @@ const cn: Record<string, string> = {
   'mods.expandAll': '全部展开',
   'mods.noMatch': '没有匹配的词缀，试着放宽搜索或等级区间。',
   'mods.collapseAll': '全部收起',
+  'mods.poolNormal': '基础',
+  'mods.poolDesecrated': '渎灵',
+  'mods.poolEssence': '精华',
+  'mods.poolPerfect': '完美精华·合金',
+  'mods.poolFlat': '不分前后缀',
+  'mods.gradeCount': '{n} 档',
   'mods.collapseBases': '折叠',
   'mods.expandBases': '展开',
 
