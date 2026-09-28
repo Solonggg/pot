@@ -1,0 +1,148 @@
+Test Suite 'All tests' started at 2026-09-28 09:07:40.213.
+Test Suite 'All tests' passed at 2026-09-28 09:07:40.214.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.000) seconds
+◇ Test run started.
+◇ Test runesMergeFourGradesAndSoulCoresStayAlone() started.
+​✔ Test medianTries() passed after 0.060 seconds.
+✔ Test capsFollowBaseClass() passed after 0.060 seconds.
+✔ Test greaterExaltationMultipliesInOrder() passed after 0.060 seconds.
+✔ Test noChanceForDeterministicSteps() passed after 0.060 seconds.
+✔ Test addChancesNormaliseOverOpenSides() passed after 0.060 seconds.
+✔ Test exaltChanceIsWeightShare() passed after 0.060 seconds.
+✔ Test chaosSumsOverRemovals() passed after 0.060 seconds.
+✔ Test costUsesGradeName() passed after 0.060 seconds.
+✔ Test possibleModsAverageChaosRemovals() passed after 0.060 seconds.
+​✔ Test possibleModsFollowGradeAndOmens() passed after 0.060 seconds.
+✔ Test greaterAndPerfectGradesRaiseFloor() passed after 0.061 seconds.
+✔ Test resolveLeagueCase(_:) with 28 test cases passed after 0.061 seconds.
+✔ Test contemptSwapsOneModForExtraSlot() passed after 0.061 seconds.
+​✔ Test categoryLabelCase(_:) with 90 test cases passed after 0.062 seconds.
+✔ Test formatPriceCase(_:) with 280 test cases passed after 0.062 seconds.
+✔ Test pickCase(_:) with 258 test cases passed after 0.062 seconds.
+✔ Test detailKeyCase(_:) with 89 test cases passed after 0.062 seconds.
+​​​✔ Test fixturesInTestBundle() passed after 0.080 seconds.
+✔ Test coversAllCases(_:_:) with 2 test cases passed after 0.080 seconds.
+✔ Test bundled(_:) with 3 test cases passed after 0.080 seconds.
+✔ Test relativeTimeCase(_:) with 20 test cases passed after 0.081 seconds.
+✔ Test itemIcons() passed after 0.080 seconds.
+✔ Test interpolateCase(_:) with 55 test cases passed after 0.081 seconds.
+​✔ Test trendClassCase(_:) with 99 test cases passed after 0.081 seconds.
+✔ Test trendPctCase(_:) with 91 test cases passed after 0.081 seconds.
+✔ Test valuesNonEmpty(_:) with 3 test cases passed after 0.082 seconds.
+✔ Test coversAllCases() passed after 0.082 seconds.
+​​✔ Test missingKeyFallsBackToKey(_:) with 3 test cases passed after 0.087 seconds.
+✔ Test placeholders() passed after 0.088 seconds.
+✔ Test threeLangsSameKeys() passed after 0.113 seconds.
+​✔ Test batch(_:) with 7 test cases passed after 0.115 seconds.
+✔ Test capBasesFromDatabase() passed after 0.117 seconds.
+✔ Test picksCurrentLang(_:) with 3 test cases passed after 0.115 seconds.
+✔ Test fractureLocksOne() passed after 0.078 seconds.
+✔ Test transmuteAndAugment() passed after 0.077 seconds.
+✔ Test annulVariants() passed after 0.076 seconds.
+✔ Test revealOptionsDistinctFamilies() passed after 0.077 seconds.
+✔ Test baseCls() passed after 0.078 seconds.
+✔ Test groups(_:) with 2 test cases passed after 0.078 seconds.
+✔ Test allCasesCovered() passed after 0.075 seconds.
+compareNumericName [compareNumericName tw] 共 148 对，不一致 0 对✔ Test homogenisingNeedsAnchorAndSharesTag() passed after 0.065 seconds.
+✔ Test matchesDesktop(_:) with 237 test cases passed after 0.100 seconds.
+​​✔ Test greaterExaltHomogenisingOnlyFirst() passed after 0.080 seconds.
+✔ Test exaltFloorDoubleAndFullSide() passed after 0.067 seconds.
+✔ Test essenceAndCraftedCap() passed after 0.067 seconds.
+✔ Test chaosKeepsCountAndRespectsOmens() passed after 0.067 seconds.
+✔ Test socketsAndCapItems() passed after 0.067 seconds.
+✔ Test sameSeedSameResult() passed after 0.067 seconds.
+✔ Test alchemyMakesFourAndOmenFillsSide() passed after 0.066 seconds.
+✔ Test perfectEssenceRemovesThenAdds() passed after 0.068 seconds.
+✔ Test unrevealedCanBeRemovedAndBoneAgain() passed after 0.066 seconds.
+✔ Test rank() passed after 0.067 seconds.
+✔ Test costItemsListOmens() passed after 0.066 seconds.
+✔ Test searchQuery() passed after 0.072 seconds.
+✔ Test constants() passed after 0.077 seconds.
+✔ Test regalAddsToOmenSide() passed after 0.071 seconds.
+✔ Test desecrateRevealFlow() passed after 0.071 seconds.
+✔ Test dntFilter() passed after 0.071 seconds.
+​✔ Test sortBaseBucket(_:) with 6 test cases passed after 0.071 seconds.
+✔ Test noDuplicateFamilyOrExclusion() passed after 0.077 seconds.
+✔ Test displayNames() passed after 0.071 seconds.
+✔ Test sortUniqueBucket(_:) with 1 test case passed after 0.073 seconds.
+✔ Test reqLevel() passed after 0.071 seconds.
+✔ Test numericName(_:) with 4 test cases passed after 0.071 seconds.
+✔ Test storeUsesCurrentLang() passed after 0.123 seconds.
+✔ Suite SmokeTests passed after 0.127 seconds.
+✔ Suite CraftChanceTests passed after 0.126 seconds.
+✔ Test search(_:) with 8 test cases passed after 0.071 seconds.
+✔ Test pickFollowsWeights() passed after 0.072 seconds.
+✔ Suite StringsTests passed after 0.127 seconds.
+✔ Suite CraftEngineTests passed after 0.126 seconds.
+✔ Suite NormalizeTests passed after 0.126 seconds.
+✔ Suite ItemsLogicTests passed after 0.126 seconds.
+✔ Suite PricesLogicTests passed after 0.126 seconds.
+✔ Test searchMatches() passed after 0.151 seconds.
+✔ Suite PriceNameTests passed after 0.153 seconds.
+​✔ Test craft(_:) with 21 test cases passed after 0.191 seconds.
+✔ Suite CraftLogicTests passed after 0.192 seconds.
+​​​✔ Test steps(_:) with 3 test cases passed after 43.249 seconds.
+✔ Suite CraftStepsTests passed after 43.250 seconds.
+✔ Test roundTrip() passed after 43.387 seconds.
+✔ Test gemsLoadedAndGrouped() passed after 43.388 seconds.
+✔ Suite ItemsGemTests passed after 43.390 seconds.
+✔ Test defaults() passed after 43.388 seconds.
+✔ Suite SettingsApiTests passed after 43.390 seconds.
+​​​✔ Test supportRequirementLabelKept() passed after 43.437 seconds.
+✔ Test propWithoutColonStaysPlainRow() passed after 43.437 seconds.
+✔ Test gemTagsAndTitledGroups() passed after 43.437 seconds.
+✔ Test currencyDropsHints() passed after 43.438 seconds.
+✔ Test randomLegalActions(_:) with 3 test cases passed after 43.436 seconds.
+✔ Suite CraftEngineStressTests passed after 43.438 seconds.
+✔ Test baseItemPropsAndImplicit() passed after 43.603 seconds.
+✔ Test uniqueCategoryPropsReqAndMods() passed after 43.608 seconds.
+✔ Suite ItemCardLogicTests passed after 43.609 seconds.
+✔ Test gradeWordsStripped() passed after 43.629 seconds.
+​​​​​​​​​​​​​​​​​✔ Test essenceGradesMergeInOrder() passed after 44.105 seconds.
+✔ Test runesMergeFourGradesAndSoulCoresStayAlone() passed after 44.105 seconds.
+✔ Test tradeItemRowsS9() passed after 44.089 seconds.
+✔ Test openAndQueryErrors() passed after 44.089 seconds.
+✔ Test currencyDetailsS7() passed after 44.089 seconds.
+✔ Test currencyAliasS8() passed after 44.072 seconds.
+✔ Test exclKey(_:) with 6 test cases passed after 44.105 seconds.
+✔ Test pools(_:) with 5 test cases passed after 44.105 seconds.
+✔ Test craftModsS4() passed after 44.089 seconds.
+✔ Test fixtureLoaded() passed after 43.989 seconds.
+✔ Test firstReadTimingAndCache() passed after 44.067 seconds.
+✔ Test uniqueEntriesS6() passed after 44.065 seconds.
+✔ Test craftClassesS3() passed after 44.068 seconds.
+✔ Test uniqueDetailsFromS6() passed after 44.089 seconds.
+✔ Test metaS1() passed after 44.064 seconds.
+✔ Test weightKey(_:) with 6 test cases passed after 44.105 seconds.
+✔ Test leaguesS2() passed after 44.089 seconds.
+✔ Suite EffectGroupTests passed after 44.107 seconds.
+✔ Suite CraftPoolsTests passed after 44.107 seconds.
+✔ Test itemDetailsS5() passed after 44.062 seconds.
+✔ Suite GameDBTests passed after 44.110 seconds.
+​✔ Test toHistoryMatches(_:) with 278 test cases passed after 0.163 seconds.
+​✔ Test mapCurrencyMatches(_:) with 84 test cases passed after 0.038 seconds.
+​✔ Test mapUniqueMatches(_:) with 197 test cases passed after 0.146 seconds.
+​✔ Test metaMatches(_:) with 11 test cases passed after 0.036 seconds.
+​✔ Test listMatches(_:) with 8 test cases passed after 0.009 seconds.
+​✔ Test errorMatches(_:) with 5 test cases passed after 0.004 seconds.
+​✔ Test cacheKeyMatches(_:) with 4 test cases passed after 0.001 seconds.
+✔ Test listReusesWithinTenMinutes() passed after 0.002 seconds.
+✔ Suite PricesApiTests passed after 44.508 seconds.
+✔ Test "syncAll：全量拉取每个 kind×category 并落盘（含 syncedAt / league）" passed after 0.004 seconds.
+✔ Test "syncAll：联盟不在 poe2scout 联盟表 → 回退 IsCurrent 联盟" passed after 0.001 seconds.
+✔ Test "syncAll：单飞，并发调用复用同一在途任务（meta 只拉一次）" passed after 0.001 seconds.
+✔ Test "syncAll：单类失败留空、不中断" passed after 0.001 seconds.
+✔ Test "list：同联盟缓存有该键 → 返回缓存（断网也可用）" passed after 0.001 seconds.
+✔ Test "list：缺键 → 联网补拉并写回同联盟缓存" passed after 0.001 seconds.
+✔ Test "list：缓存联盟不符 → 联网拉取，不写缓存" passed after 0.001 seconds.
+✔ Test "list：无缓存断网 → 抛 network" passed after 0.023 seconds.
+✔ Test "meta：有缓存用缓存，无缓存按设置联盟联网取" passed after 0.001 seconds.
+✔ Test "syncStatus：无缓存为空，同步后返回时刻与联盟" passed after 0.001 seconds.
+✔ Test "缓存版本不符视为无缓存" passed after 0.001 seconds.
+✔ Test "读取桌面写出的缓存（quantity 为 null、无 baseType）" passed after 0.001 seconds.
+✔ Test "启动参数 -pot.offline：所有请求立即失败" passed after 0.001 seconds.
+✔ Suite PricesSyncTests passed after 0.041 seconds.
+✔ Suite PricesNetworkTests passed after 44.552 seconds.
+✔ Test run with 120 tests in 20 suites passed after 44.553 seconds.
+** TEST SUCCEEDED **
+exit=0

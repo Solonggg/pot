@@ -1,0 +1,277 @@
+
+> pot@0.1.0 typecheck
+> tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json
+
+
+> pot@0.1.0 test
+> vitest run
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+ RUN  v3.2.6 /Users/wangjie/workspace/pot/desktop
+
+(node:60256) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/shared/atlas-marks.test.ts (8 tests) 4ms
+ ✓ test/main/gamefiles/apply.test.ts (35 tests) 22ms
+ ✓ test/pipeline/game-db.test.ts (14 tests) 107ms
+ ✓ test/main/atlas/rumours.test.ts (8 tests) 7ms
+ ✓ test/main/datasync/db-writer.test.ts (3 tests) 12ms
+ ✓ test/main/fx/plan.test.ts (12 tests) 22ms
+ ✓ test/main/gamefiles/backup.test.ts (13 tests) 45ms
+ ✓ test/main/datasync/craft-aux.test.ts (2 tests) 67ms
+ ✓ test/pipeline/items-mod-lines.test.ts (4 tests) 5ms
+ ✓ test/main/datasync/items-transform.test.ts (3 tests) 42ms
+ ✓ test/shared/patches.test.ts (5 tests) 14ms
+ ✓ test/main/fx/transforms.test.ts (27 tests) 15ms
+ ✓ test/main/gamefiles/sidecar.test.ts (16 tests) 37ms
+ ✓ test/main/fx/dims.test.ts (9 tests) 23ms
+ ✓ test/main/gamefiles/status.test.ts (13 tests) 12ms
+ ✓ test/main/fx/categories.test.ts (17 tests) 15ms
+ ✓ test/main/gamefiles/oplog.test.ts (8 tests) 37ms
+ ✓ test/main/datasync/db-decision.test.ts (6 tests) 6ms
+ ✓ test/pipeline/ui-assets.test.ts (8 tests) 11ms
+ ✓ test/main/l10n/csd.test.ts (6 tests) 8ms
+ ✓ test/main/datasync/gamedetails-transform.test.ts (2 tests) 12ms
+ ✓ test/main/datasync/modifier-transform.test.ts (6 tests) 11ms
+ ✓ test/shared/items-class-groups.test.ts (2 tests) 2ms
+ ✓ test/pipeline/html-entities.test.ts (6 tests) 5ms
+ ✓ test/pipeline/modifier-fetch.test.ts (2 tests) 3ms
+ ✓ test/pipeline/craft-text.test.ts (5 tests) 4ms
+ ↓ test/ios-fixtures/craftsim.export.test.ts (1 test | 1 skipped)
+ ↓ test/ios-fixtures/craft.export.test.ts (1 test | 1 skipped)
+ ↓ test/ios-fixtures/gamedb.export.test.ts (1 test | 1 skipped)
+ ↓ test/ios-fixtures/items.export.test.ts (1 test | 1 skipped)
+ ↓ test/ios-fixtures/normalize.export.test.ts (1 test | 1 skipped)
+ ✓ test/main/atlas/maps.test.ts (8 tests) 7ms
+ ↓ test/ios-fixtures/craft-steps.export.test.ts (1 test | 1 skipped)
+ ↓ test/ios-fixtures/prices-api.export.test.ts (1 test | 1 skipped)
+ ↓ test/ios-fixtures/price-name.export.test.ts (1 test | 1 skipped)
+ ↓ test/ios-fixtures/prices-logic.export.test.ts (1 test | 1 skipped)
+ ✓ test/main/atlas/marks-csd.test.ts (15 tests) 9ms
+(node:60341) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ ✓ test/shared/filter.test.ts (10 tests) 30ms
+ ✓ test/main/qol/transforms.test.ts (30 tests) 6ms
+ ✓ test/main/qol/cx-tab-icons.test.ts (9 tests) 10ms
+ ✓ test/main/prices/sync.test.ts (13 tests) 94ms
+ ✓ test/renderer/modifier/craft-data.test.ts (6 tests) 270ms
+ ✓ test/renderer/modifier/craft-consistency.test.ts (22 tests) 351ms
+ ✓ test/renderer/gamedb/load.test.ts (14 tests) 384ms
+stderr | test/shared/craft-solver/craft-e2e-longstaff.test.ts > C1 端到端：长杖真实数据 golden > 输出诊断（人工核查协同合理性）
+
+=== 长杖 5T1 必成方案 ===
+reachable=5/5 guaranteed=false
+  [fracture] LocalPhysicalDamagePercent(prefix) ×4.0 certain=false est=false conf=real
+  [exalt] CriticalStrikeChanceIncrease(suffix) ×148.2 certain=false est=true conf=real
+  [exalt] LocalIncreasedPhysicalDamagePercentAndAccuracyRating(prefix) ×5029.9 certain=false est=true conf=real
+  [exalt] PhysicalDamage(prefix) ×99.8 certain=false est=true conf=real
+  [desecrate] CriticalStrikeMultiplier(suffix) ×69.8 certain=true est=false conf=derived
+buyAdvice=base: 有 4 条目标只能靠高次崇高 RNG / 分裂锚(锁错弃材) / 无确定途径（确定性锚位有限：制造槽×1、亵渎槽×1，精
+notes[0]=⚠ 非确定性必成：有 3 条目标只能靠高次崇高 RNG(期望>20次)，「期望次数」只是平均值、运气差会显著超出，且崇高填槽需配湮灭剥离（可能误删已成型词）。高
+
+ ✓ test/shared/craft-solver/craft-e2e-longstaff.test.ts (6 tests) 247ms
+ ✓ test/main/gamedb/detail-new-schema.test.ts (6 tests) 527ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/diamond.test.ts (1 test) 298ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/helmet.test.ts (1 test) 369ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/crossbow.test.ts (1 test) 393ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/flail.test.ts (1 test) 376ms
+ ✓ test/shared/craft-solver/mdp/state.test.ts (10 tests) 926ms
+   ✓ MDP 抽象状态(阶段①) > packState 与 abstractSignature 同一划分:pack 相等 ⟺ 签名相等(无损去重键)  920ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/coffer-relic.test.ts (1 test) 290ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/manaflask.test.ts (1 test) 412ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/shield.test.ts (1 test) 298ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/abyss-tablet.test.ts (1 test) 359ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/bow.test.ts (1 test) 396ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/lifeflask.test.ts (1 test) 418ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/talisman.test.ts (1 test) 429ms
+ ✓ test/shared/regex-tool/scenes.test.ts (14 tests) 1711ms
+   ✓ migratePreset v2→v3 > 迁移语义等价：include "a|b" + exclude "!c"  1064ms
+   ✓ 内置收藏（12 条，快照可编译） > 结构化条目的条件组在真实语料下可编译出片段  335ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/time-lost-diamond.test.ts (1 test) 477ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/sapphire.test.ts (1 test) 359ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/waystone-top.test.ts (1 test) 310ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/utilityflask.test.ts (1 test) 350ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/emerald.test.ts (1 test) 297ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/two-hand-sword.test.ts (1 test) 612ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/temple-tablet.test.ts (1 test) 531ms
+ ✓ test/shared/regex-tool/pool.test.ts (14 tests) 4731ms
+   ✓ 语料收窄收益（验收项） > 换界石片段在场景语料下平均长度 < 全量 trade 语料下  4115ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/waystone-low.test.ts (1 test) 516ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/overseer-tablet.test.ts (1 test) 426ms
+ ✓ test/shared/regex-tool/regex-tool.test.ts (6 tests) 3034ms
+   ✓ shortestUniqueToken（真实词库 explicit 语料） > 生成片段不含正则特殊字符  2460ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/one-hand-mace.test.ts (1 test) 359ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/wand.test.ts (1 test) 400ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/claw.test.ts (1 test) 421ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/time-lost-ruby.test.ts (1 test) 409ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/gloves.test.ts (1 test) 395ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/ritual-tablet.test.ts (1 test) 403ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/irradiated-tablet.test.ts (1 test) 421ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/boots.test.ts (1 test) 363ms
+ ✓ test/shared/regex-tool/number.test.ts (33 tests) 257ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/ruby.test.ts (1 test) 298ms
+ ✓ test/renderer/modifier/currency-meta.test.ts (8 tests) 417ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/incense-relic.test.ts (1 test) 384ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/traptool.test.ts (1 test) 327ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/dagger.test.ts (1 test) 404ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/two-hand-mace.test.ts (1 test) 336ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/ring.test.ts (1 test) 339ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/spear.test.ts (1 test) 341ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/vase-relic.test.ts (1 test) 242ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/one-hand-axe.test.ts (1 test) 261ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/one-hand-sword.test.ts (1 test) 445ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/breach-tablet.test.ts (1 test) 408ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/buckler.test.ts (1 test) 412ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/sceptre.test.ts (1 test) 418ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/two-hand-axe.test.ts (1 test) 463ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/amulet.test.ts (1 test) 378ms
+ ✓ test/renderer/modifier/match.test.ts (6 tests) 441ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/tapestry-relic.test.ts (1 test) 346ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/warstaff.test.ts (1 test) 276ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/belt.test.ts (1 test) 372ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/expedition-tablet.test.ts (1 test) 357ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/staff.test.ts (1 test) 398ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/urn-relic.test.ts (1 test) 334ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/time-lost-emerald.test.ts (1 test) 412ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/quiver.test.ts (1 test) 378ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/body-armour.test.ts (1 test) 233ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/amphora-relic.test.ts (1 test) 249ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/delirium-tablet.test.ts (1 test) 287ms
+ ✓ test/shared/gamedb/detail-tables.test.ts (5 tests) 94ms
+ ✓ test/shared/craft-solver/mdp/behaviors/effect-consistency.test.ts (8 tests) 13ms
+ ✓ test/shared/craft-solver/craft-routes.test.ts (24 tests) 27ms
+ ✓ test/shared/craft-solver/craft-feasibility.test.ts (7 tests) 24ms
+ ✓ test/shared/itemsort/itemsort.test.ts (28 tests) 22ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/time-lost-sapphire.test.ts (1 test) 272ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/seal-relic.test.ts (1 test) 225ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/waystone-mid.test.ts (1 test) 275ms
+ ✓ test/shared/craft-solver/mdp/omens.test.ts (15 tests) 9ms
+ ✓ test/shared/craft-solver/mdp/real-item-cases/focus.test.ts (1 test) 335ms
+ ✓ test/main/prices/client.test.ts (8 tests) 27ms
+ ✓ test/main/qol/plan.test.ts (9 tests) 4ms
+ ✓ test/main/patches/translate-sanitize.test.ts (2 tests) 8ms
+ ✓ test/shared/craft-solver/mdp/actions.test.ts (13 tests) 6ms
+ ✓ test/main/patches/translator-run.test.ts (4 tests) 5ms
+ ✓ test/main/l10n/plan.test.ts (4 tests) 3ms
+ ✓ test/renderer/modifier/mods.test.ts (12 tests) 4ms
+ ✓ test/main/lib/storage.test.ts (6 tests) 7ms
+ ✓ test/shared/craft-solver/craft-guaranteed-v2.test.ts (13 tests) 7ms
+ ✓ test/main/l10n/price-inject.test.ts (10 tests) 6ms
+ ✓ test/shared/craft-solver/bone-floors.test.ts (6 tests) 13ms
+ ✓ test/main/patches/parse.test.ts (7 tests | 2 skipped) 7ms
+ ✓ test/main/patches/translator.test.ts (9 tests) 16ms
+ ✓ test/shared/craft-solver/mdp/transition.test.ts (8 tests) 5ms
+ ✓ test/main/game/detect.test.ts (13 tests) 4ms
+ ✓ test/shared/regex-tool/groups.test.ts (11 tests) 5ms
+ ✓ test/shared/craft-solver/mdp/macro.test.ts (5 tests) 2ms
+ ✓ test/renderer/lib/icon.test.ts (7 tests) 7ms
+ ✓ test/shared/regex-tool/vendor.test.ts (16 tests) 5ms
+ ✓ test/main/l10n/probe.test.ts (2 tests) 5ms
+ ✓ test/renderer/modifier/dedupe.test.ts (6 tests) 2ms
+ ✓ test/shared/craft-solver/craft-guaranteed.test.ts (3 tests) 3ms
+ ✓ test/main/l10n/datc64.test.ts (8 tests) 8ms
+ ✓ test/renderer/styles/affix-suggestions.test.ts (2 tests) 4ms
+ ✓ test/shared/craft-solver/mdp/behaviors/chaos.test.ts (2 tests) 3ms
+ ✓ test/shared/craft-solver/craft-markov.test.ts (5 tests) 2ms
+ ✓ test/renderer/modifier/items.test.ts (10 tests) 4ms
+ ✓ test/shared/craft-solver/mdp/cost.test.ts (9 tests) 3ms
+ ✓ test/shared/craft-solver/mdp/behaviors/fracture.test.ts (2 tests) 4ms
+ ↓ test/main/l10n/words-probe.manual.test.ts (1 test | 1 skipped)
+ ✓ test/renderer/views/map-marks.test.ts (1 test) 1ms
+ ↓ test/ios-fixtures/strings.export.test.ts (1 test | 1 skipped)
+ ✓ test/renderer/views/atlas-shared.test.ts (3 tests) 7ms
+ ↓ test/main/prices/client.real.test.ts (3 tests | 3 skipped)
+ ↓ test/main/gamefiles/e2e-real.manual.test.ts (1 test | 1 skipped)
+ ✓ test/renderer/lib/gamedataCache.test.ts (4 tests) 9ms
+ ✓ test/renderer/components/PotLogo.test.tsx (1 test) 45ms
+ ✓ test/renderer/views/PricesView.test.tsx (8 tests) 715ms
+ ✓ test/renderer/views/ModsCraftBrowser.test.tsx (39 tests) 869ms
+ ✓ test/renderer/views/FilterView.test.tsx (5 tests) 2177ms
+   ✓ FilterView > 改单元格档位只存差异  572ms
+   ✓ FilterView > 选中规则后添加条件  464ms
+   ✓ FilterView > 自动选中匹配最多的语音包并能应用  819ms
+ ✓ test/renderer/views/CraftSimView.test.tsx (34 tests) 2018ms
+
+ Test Files  145 passed | 13 skipped (158)
+      Tests  920 passed | 17 skipped (937)
+   Start at  09:06:56
+   Duration  12.96s (transform 2.92s, setup 667ms, collect 13.55s, tests 41.49s, environment 4.17s, prepare 12.73s)
+
+
+> pot@0.1.0 check:data
+> node pipeline/check-data-consistency.mjs
+
+[check-data] · user_version = 4
+[check-data] ✓ item_class: 66 行
+[check-data] ✓ item: 4213 行
+[check-data] ✓ item_ref: 7769 行
+[check-data] ✓ item_base_detail: 2467 行 ≥ 1960
+[check-data] ✓ item_unique_detail: 445 行（精确对账）
+[check-data] ✓ item_gem_detail: 963 行（精确对账）
+[check-data] ✓ item_currency_detail: 767 行 ≥ 674
+[check-data] ✓ item_currency_effect: 5008 行
+[check-data] ✓ item_skill_effect: 667 行 ≥ 600
+[check-data] ✓ modifier_stat_group: 11 行
+[check-data] ✓ modifier_stat: 4935 行（精确对账）
+[check-data] ✓ modifier_family: 502 行
+[check-data] ✓ modifier: 7410 行
+[check-data] ✓ modifier_tag: 8061 行
+[check-data] ✓ modifier_exclusion: 102 行
+[check-data] ✓ modifier_weight: 9388 行
+[check-data] ✓ trade_item: 3900 行
+[check-data] ✓ item_term: 61 行
+[check-data] ✓ market_filter: 56 行
+[check-data] ✓ market_filter_option: 141 行
+[check-data] ✓ league: 6 行
+[check-data] ✓ atlas_mark_affix: 141 行
+[check-data] ✓ expedition_rumour: 20 行（精确对账）
+[check-data] ✓ atlas_map: 103 行
+[check-data] ✓ meta: 5 行
+[check-data] ✓ modifier_stat.in_pseudo 求和 36（组行数对齐）
+[check-data] ✓ modifier_stat.in_explicit 求和 3108（组行数对齐）
+[check-data] ✓ modifier_stat.in_implicit 求和 182（组行数对齐）
+[check-data] ✓ modifier_stat.in_fractured 求和 1245（组行数对齐）
+[check-data] ✓ modifier_stat.in_crafted 求和 1081（组行数对齐）
+[check-data] ✓ modifier_stat.in_enchant 求和 1001（组行数对齐）
+[check-data] ✓ modifier_stat.in_rune 求和 595（组行数对齐）
+[check-data] ✓ modifier_stat.in_desecrated 求和 755（组行数对齐）
+[check-data] ✓ modifier_stat.in_sanctum 求和 164（组行数对齐）
+[check-data] ✓ modifier_stat.in_skill 求和 131（组行数对齐）
+[check-data] ✓ 全部 in_* 求和 8298（stat 全量 8298 对齐）
+[check-data] ✓ foreign_key_check 干净
+[check-data] ✓ modifier.text_cn 覆盖率 99.92% (7404/7410) ≥ 98%
+[check-data] ✓ item_gem_detail.tt_en 抽样 JSON.parse 通过
+[check-data] ✓ item_currency_detail.tt_en 抽样 JSON.parse 通过
+[check-data] ✓ item_unique_detail.tt_en 抽样 JSON.parse 通过
+[check-data] ✓ item_gem_detail.attr 全部合法（str/dex/int/spirit/none）
+[check-data] ✓ item_gem_detail.gem_kind 全部合法（active/support/lineage/meta）
+[check-data] ✓ item_gem_detail 辅助宝石 480 行 ≥ 384
+[check-data] ✓ item_gem_detail 血脉宝石 76 行 ≥ 60
+[check-data] ✓ item_gem_detail 元技能宝石 29 行 ≥ 23
+[check-data] ✓ item_base_detail.grp 全部合法（weapon/offhand/armour/jewellery/flask/jewel/currency/map/other）
+[check-data] ✓ item_base_detail.slug 全部非空
+[check-data] ✓ item_base_detail 通货单源 JOIN 无断链（tt_en 置空行均命中 item_currency_detail）
+[check-data] ✓ 有中文详情的通货均有中文名
+[check-data] ✓ item_base_detail 有中文详情的物品均有中文名
+[check-data] ✓ item_gem_detail 有中文详情的物品均有中文名
+[check-data] · item_base_detail 通货单源置空 621 行（读侧 JOIN item_currency_detail 取全量详情）
+[check-data] ✓ item_base_detail.tt_en 抽样 JSON.parse 通过（非 NULL 行）
+[check-data] ✓ item_unique_detail.grp 全部合法（weapon/armour/other/cultivated）
+[check-data] ✓ item_unique_detail 分组 weapon 存在
+[check-data] ✓ item_unique_detail 分组 armour 存在
+[check-data] ✓ item_unique_detail 分组 other 存在
+[check-data] ✓ item_unique_detail 分组 cultivated 存在
+[check-data] ✓ item_unique_detail 图标覆盖率 100.0% (445/445) ≥ 95%
+[check-data] ✓ item_base_detail Relics 零行占比 0.0% (0/7) < 30%
+[check-data] ✓ item_base_detail Trial_Coins 零行占比 0.0% (0/5) < 30%
+[check-data] ✓ item_base_detail Vault_Keys 零行占比 0.0% (0/25) < 30%
+[check-data] ✓ item_term 无覆盖官方译名的词条
+[check-data] ✓ 异界标记 waystone 词缀 55 条
+[check-data] ✓ 异界标记 tablet 词缀 86 条
+[check-data] ✓ 异界标记预设 72 条
+[check-data] ✓ 异界地图 103 张
+[check-data] game.db 数据健康检查通过
+(node:60665) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+exit=0
