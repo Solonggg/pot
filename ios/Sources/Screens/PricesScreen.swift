@@ -25,6 +25,8 @@ struct PricesScreen: View {
     @State private var rows = ItemRowIndex([])
     @State private var currencyDetails: [String: CurrencyDetail] = [:]
     @State private var uniqueDetails: [String: UniqueDetail] = [:]
+    /// 物品英文名 → 搜索串
+    @State private var searchKeys: [String: String] = [:]
     @State private var position = ScrollPosition(edge: .top)
     /// 详情卡读的最新行情
     @State private var live = PriceLive()
@@ -51,7 +53,7 @@ struct PricesScreen: View {
             Row(entry: e, name: displayPriceName(rows, e.name, store.lang, alias: alias, details: currencyDetails),
                 base: e.baseType.map { displayPriceBase(rows, $0, store.lang, alias: alias) })
         }
-        .filter { priceSearchMatches($0.name, $0.entry.name, $0.entry.baseType, search) }
+        .filter { priceSearchMatches($0.name, $0.entry.name, $0.entry.baseType, search, keys: searchKeys) }
     }
 
     var body: some View {
@@ -281,9 +283,9 @@ struct PricesScreen: View {
         guard let db = store.gameData, alias.isEmpty else { return }
         let loaded = await Task.detached(priority: .userInitiated) {
             ((try? db.currencyAlias()) ?? [:], ItemRowIndex((try? db.tradeItemRows()) ?? []),
-             (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:])
+             (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:], (try? db.itemSearchKeys()) ?? [:])
         }.value
-        (alias, rows, currencyDetails, uniqueDetails) = loaded
+        (alias, rows, currencyDetails, uniqueDetails, searchKeys) = loaded
     }
 
     /// 有缓存先用缓存里的联盟与分类，再联网取一次：成功换新，网络失败判定离线，其他失败且没有可用分类时显示错误

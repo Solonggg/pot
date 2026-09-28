@@ -50,10 +50,6 @@ let GEM_CLASSES = ["gem_active", "gem_support", "gem_meta", "gem_lineage"]
 private let CLASS_RANK = Dictionary(uniqueKeysWithValues: FLAT_ITEM_CLASSES.enumerated().map { ($1, $0) })
 
 private let enUS = Locale(identifier: "en_US")
-private let posix = Locale(identifier: "en_US_POSIX")
-
-/// JS trim 去掉的空白：系统空白换行集去掉 U+0085、加上 U+FEFF。
-private let jsSpaces = CharacterSet.whitespacesAndNewlines.subtracting(["\u{85}"]).union(["\u{FEFF}"])
 
 // MARK: - 排序键
 
@@ -108,24 +104,24 @@ func isDNT(_ nameEn: String) -> Bool {
     nameEn.hasPrefix("[DNT]")
 }
 
-/// 搜索查询串：去首尾空白并转小写；结果为空表示不在搜索。
+/// 搜索查询串：按 normalizeForMatch 归一；结果为空表示不在搜索。
 func itemsQuery(_ raw: String) -> String {
-    raw.trimmingCharacters(in: jsSpaces).lowercased(with: posix)
+    normalizeForMatch(raw)
 }
 
-/// 名称转小写后按 UTF-16 包含查询串（与 JS includes 一致）。
-private func includes(_ name: String, _ q: String) -> Bool {
-    name.lowercased(with: posix).utf16.contains(q.utf16)
+/// 搜索串按 UTF-16 包含查询串（与 JS includes 一致）。
+private func includes(_ key: String?, _ q: String) -> Bool {
+    (key ?? "").utf16.contains(q.utf16)
 }
 
-/// 基础物品三语名任一包含查询串（q 已经 itemsQuery 处理，不做归一化）。
+/// 基础物品搜索串（简繁、拼音首字母、英文）包含查询串（q 已经 itemsQuery 处理）。
 func hit(_ d: ItemDetail, _ q: String) -> Bool {
-    includes(d.en.name, q) || includes(d.cn?.name ?? "", q) || includes(d.tw?.name ?? "", q)
+    includes(d.searchKey, q)
 }
 
-/// 传奇三语名任一包含查询串。
+/// 传奇搜索串包含查询串。
 func hitUnique(_ u: UniqueEntry, _ q: String) -> Bool {
-    includes(u.nameEn, q) || includes(u.nameCn ?? "", q) || includes(u.nameTw ?? "", q)
+    includes(u.searchKey, q)
 }
 
 // MARK: - 分类计数

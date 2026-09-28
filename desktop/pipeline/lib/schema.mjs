@@ -50,6 +50,8 @@ CREATE TABLE item (
   market_sort INTEGER,
   market_name_cn TEXT, market_name_tw TEXT,
   market_image TEXT,
+  -- 搜索串：三语名、繁简互转写法与拼音首字母，「|」连接（pipeline/lib/search-key.mjs 生成，只供搜索不显示）
+  search_key TEXT,
   UNIQUE (kind, name_en)
 );
 
@@ -91,7 +93,8 @@ CREATE TABLE item_currency_effect (
   kind TEXT NOT NULL CHECK (kind IN ('essence','socketable')),
   gen TEXT CHECK (gen IN ('prefix','suffix')),
   is_perfect INTEGER NOT NULL DEFAULT 0, removes INTEGER NOT NULL DEFAULT 0,
-  stat_id TEXT, text_en TEXT NOT NULL, text_cn TEXT, text_tw TEXT
+  stat_id TEXT, text_en TEXT NOT NULL, text_cn TEXT, text_tw TEXT,
+  search_key TEXT
 );
 
 CREATE TABLE item_skill_effect (
@@ -150,7 +153,8 @@ CREATE TABLE modifier (
   family TEXT NOT NULL REFERENCES modifier_family(family),
   name TEXT NOT NULL, tier INTEGER NOT NULL, ilvl INTEGER NOT NULL, weight INTEGER NOT NULL,
   stat_scope TEXT, stat_hash TEXT,
-  text_en TEXT NOT NULL, text_cn TEXT, text_tw TEXT
+  text_en TEXT NOT NULL, text_cn TEXT, text_tw TEXT,
+  search_key TEXT
 );
 
 CREATE TABLE modifier_exclusion (

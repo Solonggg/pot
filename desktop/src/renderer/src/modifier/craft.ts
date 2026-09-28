@@ -46,6 +46,8 @@ let curIdx: CraftCurrencyAlias = {}
 let curEffects: CraftCurrencyEffects = {}
 /** 通货英文名 → 图标相对路径（poe2db 本地优先、官方 CDN 回退，渲染经 currencyIconSrc 转换） */
 let curImages: CraftCurrencyImages = {}
+/** 物品英文名 → 搜索串（item.search_key） */
+let itemKeys: Record<string, string> = {}
 /** 归一化基名 → 图标路径（去 Lesser/Greater/Perfect 前缀与括号注记后二次匹配用） */
 let curImageByBase = new Map<string, string>()
 /** 归一化基名 → effect 三语（effect 精确 miss 后按基名回退用） */
@@ -92,6 +94,7 @@ export function initCraft(data: CraftData): void {
   // 通货图标/游戏内表述索引（做装方案 chip + tip）
   curEffects = data.currencyEffects
   curImages = data.currencyImages
+  itemKeys = data.itemSearchKeys
   // 归一化基名回退索引：把每个库内条目按基名建索引（含 base===en 者），使去档位/去括号后的
   // 发射名（如 "Greater Essence of the Body" → "Essence of the Body"）能命中原始条目；先到先得。
   curImageByBase = new Map()
@@ -369,6 +372,11 @@ export function currencyName(en: string, lang: DisplayLang, fallback = true): st
   const e = curIdx[en]
   if (!e) return fallback ? en : ''
   return lang === 'en' ? en : lang === 'tw' ? (e.tw ?? en) : (e.cn ?? en)
+}
+
+/** 物品英文名 → 搜索串（三语、繁简互转与拼音首字母，已归一化）；库里没有时为空串 */
+export function itemSearchKey(en: string): string {
+  return itemKeys[en] ?? ''
 }
 
 /**

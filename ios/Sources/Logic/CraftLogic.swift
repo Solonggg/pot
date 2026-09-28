@@ -220,15 +220,11 @@ enum CraftLogic {
         }
     }
 
-    /// 块是否命中搜索：query 已归一，空串恒命中；匹配块标题与组内每条词缀三语文本。
+    /// 块是否命中搜索：query 已归一，空串恒命中；匹配块标题与组内每条词缀的搜索串（简繁、拼音首字母、英文）。
     static func blockMatches(_ mods: [CraftMod], _ lang: Lang, _ query: String) -> Bool {
         if query.isEmpty { return true }
         if includes(normalizeForMatch(groupTitle(mods, lang)), query) { return true }
-        return mods.contains { m in
-            includes(normalizeForMatch(m.textEn), query)
-                || m.textCn.map { includes(normalizeForMatch($0), query) } ?? false
-                || m.textTw.map { includes(normalizeForMatch($0), query) } ?? false
-        }
+        return mods.contains { includes($0.searchKey ?? "", query) }
     }
 
     // MARK: - JS 语义辅助

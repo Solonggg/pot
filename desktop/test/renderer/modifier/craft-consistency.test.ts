@@ -76,7 +76,7 @@ describe('tagFor（词条分类 tag）', () => {
 describe('familyTitle / groupByMod（纯查表）', () => {
   it('familyTitle override 表命中 → 中文/繁体标题', () => {
     const mods: CraftMod[] = [
-      { family: 'LocalAttributeRequirements', name: '', tier: 1, ilvl: 1, weight: 1, textEn: 'x', textCn: null, textTw: null, statId: null }
+      { family: 'LocalAttributeRequirements', name: '', tier: 1, ilvl: 1, weight: 1, textEn: 'x', textCn: null, textTw: null, statId: null, searchKey: '' }
     ]
     expect(familyTitle(mods, 'cn')).toBe('降低属性需求')
     expect(familyTitle(mods, 'tw')).toBe('降低屬性需求')
@@ -86,7 +86,7 @@ describe('familyTitle / groupByMod（纯查表）', () => {
 
   it('familyTitle 无 override 走预翻译 modText 回退', () => {
     const mods: CraftMod[] = [
-      { family: 'Nope', name: '', tier: 1, ilvl: 1, weight: 1, textEn: 'raw en', textCn: '中文译', textTw: '繁譯', statId: null }
+      { family: 'Nope', name: '', tier: 1, ilvl: 1, weight: 1, textEn: 'raw en', textCn: '中文译', textTw: '繁譯', statId: null, searchKey: '' }
     ]
     expect(familyTitle(mods, 'cn')).toBe('中文译')
     expect(familyTitle(mods, 'tw')).toBe('繁譯')
@@ -191,7 +191,7 @@ describe('modTemplate / groupTitle（设计 §5 块标题去重）', () => {
   it('groupTitle 模板化为空时回退 familyTitle', () => {
     // 文本全为空 → 模板化空串 → 回退 familyTitle（family override 命中中文）
     const empty: CraftMod[] = [
-      { family: 'LocalAttributeRequirements', name: '', tier: 1, ilvl: 1, weight: 1, textEn: '', textCn: '', textTw: '', statId: null }
+      { family: 'LocalAttributeRequirements', name: '', tier: 1, ilvl: 1, weight: 1, textEn: '', textCn: '', textTw: '', statId: null, searchKey: '' }
     ]
     expect(modTemplate('')).toBe('')
     expect(groupTitle(empty, 'cn')).toBe('降低属性需求')

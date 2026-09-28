@@ -112,6 +112,8 @@ struct UniqueEntry: Codable, Hashable {
     let cn, tw: UniqueTooltip?
     /// 基底所属分类 slug（iOS 追加，桌面在物品页现算）。
     let baseCls: String?
+    /// 搜索串（item.search_key：三语、繁简互转与拼音首字母，已归一化）
+    var searchKey: String? = nil
 }
 
 struct ItemDetail: Codable, Hashable {
@@ -119,6 +121,8 @@ struct ItemDetail: Codable, Hashable {
     let icon: String?
     let en: GemTooltip
     let cn, tw: GemTooltip?
+    /// 搜索串（item.search_key）
+    var searchKey: String? = nil
 }
 
 // MARK: - 词缀库、交易站物品名、设置（shared/gamedb/types.ts、renderer/modifier/items.ts、shared/auth.ts）
@@ -130,6 +134,8 @@ struct CraftMod: Codable, Hashable {
     let textCn, textTw, statId: String?
     /// prefix / suffix
     let gen: String
+    /// 搜索串（modifier.search_key）
+    var searchKey: String? = nil
 }
 
 struct CraftClass: Codable, Hashable {

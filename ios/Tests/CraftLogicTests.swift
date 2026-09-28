@@ -244,11 +244,11 @@ private struct Chip: Decodable {
 private struct PipeIn: Decodable {
     let code: String
     let prefix, suffix: [Mod]?
-    struct Mod: Decodable { let family, name: String; let tier, ilvl, weight: Int; let textEn: String; let textCn, textTw, statId: String? }
+    struct Mod: Decodable { let family, name: String; let tier, ilvl, weight: Int; let textEn: String; let textCn, textTw, statId, searchKey: String? }
 
     var lists: [(gen: String, mods: [CraftMod])] {
         [("prefix", prefix), ("suffix", suffix)].compactMap { gen, list in
-            list.map { (gen, $0.map { CraftMod(family: $0.family, name: $0.name, tier: $0.tier, ilvl: $0.ilvl, weight: $0.weight, textEn: $0.textEn, textCn: $0.textCn, textTw: $0.textTw, statId: $0.statId, gen: gen) }) }
+            list.map { (gen, $0.map { CraftMod(family: $0.family, name: $0.name, tier: $0.tier, ilvl: $0.ilvl, weight: $0.weight, textEn: $0.textEn, textCn: $0.textCn, textTw: $0.textTw, statId: $0.statId, gen: gen, searchKey: $0.searchKey) }) }
         }
     }
 }

@@ -732,6 +732,7 @@
       "textCn": "攻击附加 (21—24) - (32—37) 基础冰霜伤害",
       "textTw": "攻擊附加(21—24)至(32—37)冰冷傷害",
       "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh",
       "gen": "prefix"
      },
      {
@@ -744,6 +745,7 @@
       "textCn": "攻击附加 (16—20) - (25—31) 基础冰霜伤害",
       "textTw": "攻擊附加(16—20)至(25—31)冰冷傷害",
       "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh",
       "gen": "prefix"
      },
      {
@@ -756,6 +758,7 @@
       "textCn": "攻击附加 (14—15) - (22—24) 基础冰霜伤害",
       "textTw": "攻擊附加(14—15)至(22—24)冰冷傷害",
       "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh",
       "gen": "prefix"
      }
     ],
@@ -770,6 +773,7 @@
       "textCn": "+(11—13) 全属性",
       "textTw": "+(11—13)點全部能力值",
       "statId": "explicit.stat_1379411836",
+      "searchKey": "toallattributes|全属性|全屬性|點全部能力值|点全部能力值|qsx|qzx|dqbnlz",
       "gen": "suffix"
      },
      {
@@ -782,6 +786,7 @@
       "textCn": "+(8—10) 全属性",
       "textTw": "+(8—10)點全部能力值",
       "statId": "explicit.stat_1379411836",
+      "searchKey": "toallattributes|全属性|全屬性|點全部能力值|点全部能力值|qsx|qzx|dqbnlz",
       "gen": "suffix"
      },
      {
@@ -794,6 +799,7 @@
       "textCn": "+(5—7) 全属性",
       "textTw": "+(5—7)點全部能力值",
       "statId": "explicit.stat_1379411836",
+      "searchKey": "toallattributes|全属性|全屬性|點全部能力值|点全部能力值|qsx|qzx|dqbnlz",
       "gen": "suffix"
      }
     ]
@@ -3595,7 +3601,8 @@
         }
        ]
       },
-      "icon": "item-icons/2hmace10.webp"
+      "icon": "item-icons/2hmace10.webp",
+      "searchKey": "aberrantsledge|畸变巨锤|畸變巨錘|怪異攻城錘|怪异攻城锤|jbjc|gygcc"
      },
      "Absent_Amulet": {
       "cls": "Amulets",
@@ -3900,7 +3907,8 @@
         }
        ]
       },
-      "icon": "item-icons/absentamulet.webp"
+      "icon": "item-icons/absentamulet.webp",
+      "searchKey": "absentamulet|失神项链|失神項鍊|虛無護身符|虚无护身符|ssxl|xwhsf|xmhsf"
      },
      "Abyss_Tablet": {
       "cls": "Tablet",
@@ -3998,7 +4006,8 @@
         }
        ]
       },
-      "icon": "item-icons/precursortabletabyss.webp"
+      "icon": "item-icons/precursortabletabyss.webp",
+      "searchKey": "abysstablet|深渊石板|深淵石板|深淵碑牌|深渊碑牌|sysb|sydb|sybp"
      },
      "Adaptive_Alloy": {
       "cls": "Stackable_Currency",
@@ -4555,7 +4564,8 @@
         }
        ]
       },
-      "icon": "item-icons/chippedverisium.webp"
+      "icon": "item-icons/chippedverisium.webp",
+      "searchKey": "adaptivealloy|适性合金|適性合金|适应合金|適應合金|sxhj|sxgj|kxhj|kxgj|syhj|sygj|kyhj|kygj"
      },
      "Idol_of_Kraityn": {
       "cls": "Augment",
@@ -5109,7 +5119,8 @@
         }
        ]
       },
-      "icon": "item-icons/idolokraityn.webp"
+      "icon": "item-icons/idolokraityn.webp",
+      "searchKey": "idolofkraityn|克雷顿之雕像|克雷頓之雕像|克雷顿魔偶|克雷頓魔偶|kldzdx|kldmo"
      },
      "Orb_of_Transmutation": {
       "cls": "Stackable_Currency",
@@ -5297,7 +5308,8 @@
         }
        ]
       },
-      "icon": "item-icons/currencyupgradetomagic.webp"
+      "icon": "item-icons/currencyupgradetomagic.webp",
+      "searchKey": "orboftransmutation|蜕变石|蛻變石|tbs|tbd"
      },
      "Warding_Rune_of_Protection": {
       "cls": "Augment",
@@ -5659,7 +5671,8 @@
         }
        ]
       },
-      "icon": "item-icons/runicward2.webp"
+      "icon": "item-icons/runicward2.webp",
+      "searchKey": "wardingruneofprotection|保护之结界符文|保護之結界符文|护佑保护符文|護佑保護符文|bhzjjfw|hybhfw"
      },
      "An_Audience_with_the_King": {
       "cls": "Map_Fragments",
@@ -5736,7 +5749,8 @@
         }
        ]
       },
-      "icon": "item-icons/voodookingeffigy.webp"
+      "icon": "item-icons/voodookingeffigy.webp",
+      "searchKey": "anaudiencewiththeking|谒王之约|謁王之約|覲見國王|觐见国王|ywzy|jjgw|jxgw"
      },
      "Topaz_Ring": {
       "cls": "Rings",
@@ -5852,7 +5866,8 @@
         }
        ]
       },
-      "icon": "item-icons/topazring.webp"
+      "icon": "item-icons/topazring.webp",
+      "searchKey": "topazring|黄玉戒指|黃玉戒指|hyjz"
      }
     }
    }
@@ -6979,7 +6994,8 @@
         }
        ]
       },
-      "baseCls": "Boots"
+      "baseCls": "Boots",
+      "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
       "nameEn": "Adonia's Ego",
@@ -7547,7 +7563,8 @@
         }
        ]
       },
-      "baseCls": "Wands"
+      "baseCls": "Wands",
+      "searchKey": "adoniasego|阿多尼娅的自我|阿多尼婭的自我|艾多尼亞的自負|艾多尼亚的自负|adnydzw|ednydzw|adnydzf|ydnydzf"
      },
      {
       "nameEn": "Aerisvane's Wings",
@@ -8029,7 +8046,8 @@
         }
        ]
       },
-      "baseCls": "Gloves"
+      "baseCls": "Gloves",
+      "searchKey": "aerisvaneswings|艾瑞斯维恩之翼|艾瑞斯維恩之翼|艾瑞斯凡恩之翼|arswezy|yrswezy|arsfezy|yrsfezy"
      },
      {
       "nameEn": "Apep's Supremacy",
@@ -8572,7 +8590,8 @@
         }
        ]
       },
-      "baseCls": "Foci"
+      "baseCls": "Foci",
+      "searchKey": "apepssupremacy|艾普的霸权|艾普的霸權|艾普霸權|艾普霸权|apdbq|ypdbq|apbq|ypbq"
      }
     ]
    }

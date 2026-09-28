@@ -28,6 +28,7 @@ struct PriceNameTests {
     struct Search: Decodable, Sendable {
         let items: [SearchItem]
         let queries: [String]
+        let keys: [String: String]
     }
 
     /// 批量用例：用例名 → 被测函数。
@@ -89,7 +90,7 @@ struct PriceNameTests {
         let c = try #require(PricesLogicTests.cases("price-name", "priceSearchMatches", Search.self, [[Int]].self).first)
         try #require(c.output.count == c.input.queries.count)
         for (q, want) in zip(c.input.queries, c.output) {
-            let hits = c.input.items.indices.filter { priceSearchMatches(c.input.items[$0].display, c.input.items[$0].en, c.input.items[$0].baseEn, q) }
+            let hits = c.input.items.indices.filter { priceSearchMatches(c.input.items[$0].display, c.input.items[$0].en, c.input.items[$0].baseEn, q, keys: c.input.keys) }
             #expect(hits == want, "query「\(q)」")
         }
     }

@@ -4524,7 +4524,8 @@
       "textEn": "Adds (21—24) to (32—37) Cold damage to Attacks",
       "textCn": "攻击附加 (21—24) - (32—37) 基础冰霜伤害",
       "textTw": "攻擊附加(21—24)至(32—37)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4535,7 +4536,8 @@
       "textEn": "Adds (16—20) to (25—31) Cold damage to Attacks",
       "textCn": "攻击附加 (16—20) - (25—31) 基础冰霜伤害",
       "textTw": "攻擊附加(16—20)至(25—31)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4546,7 +4548,8 @@
       "textEn": "Adds (14—15) to (22—24) Cold damage to Attacks",
       "textCn": "攻击附加 (14—15) - (22—24) 基础冰霜伤害",
       "textTw": "攻擊附加(14—15)至(22—24)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4557,7 +4560,8 @@
       "textEn": "Adds (11—13) to (18—21) Cold damage to Attacks",
       "textCn": "攻击附加 (11—13) - (18—21) 基础冰霜伤害",
       "textTw": "攻擊附加(11—13)至(18—21)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4568,7 +4572,8 @@
       "textEn": "Adds (9—10) to (15—17) Cold damage to Attacks",
       "textCn": "攻击附加 (9—10) - (15—17) 基础冰霜伤害",
       "textTw": "攻擊附加(9—10)至(15—17)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4579,7 +4584,8 @@
       "textEn": "Adds (7—8) to (12—14) Cold damage to Attacks",
       "textCn": "攻击附加 (7—8) - (12—14) 基础冰霜伤害",
       "textTw": "攻擊附加(7—8)至(12—14)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4590,7 +4596,8 @@
       "textEn": "Adds (5—6) to (9—11) Cold damage to Attacks",
       "textCn": "攻击附加 (5—6) - (9—11) 基础冰霜伤害",
       "textTw": "攻擊附加(5—6)至(9—11)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4601,7 +4608,8 @@
       "textEn": "Adds (3—4) to (5—8) Cold damage to Attacks",
       "textCn": "攻击附加 (3—4) - (5—8) 基础冰霜伤害",
       "textTw": "攻擊附加(3—4)至(5—8)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamage",
@@ -4612,7 +4620,8 @@
       "textEn": "Adds 1 to (2—3) Cold damage to Attacks",
       "textCn": "攻击附加 1 - (2—3) 基础冰霜伤害",
       "textTw": "攻擊附加1至(2—3)冰冷傷害",
-      "statId": "explicit.stat_4067062424"
+      "statId": "explicit.stat_4067062424",
+      "searchKey": "addstocolddamagetoattacks|攻击附加基础冰霜伤害|攻擊附加基礎冰霜傷害|攻擊附加至冰冷傷害|攻击附加至冰冷伤害|gjfjjcbssh|gjfjzblsh"
      },
      {
       "family": "ColdDamagePercentage",
@@ -4623,7 +4632,8 @@
       "textEn": "(27—30)% increased Cold Damage",
       "textCn": "冰霜伤害提高 (27—30)%",
       "textTw": "增加(27—30)%冰冷傷害",
-      "statId": "explicit.stat_3291658075"
+      "statId": "explicit.stat_3291658075",
+      "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
      {
       "family": "ColdDamagePercentage",
@@ -4634,7 +4644,8 @@
       "textEn": "(23—26)% increased Cold Damage",
       "textCn": "冰霜伤害提高 (23—26)%",
       "textTw": "增加(23—26)%冰冷傷害",
-      "statId": "explicit.stat_3291658075"
+      "statId": "explicit.stat_3291658075",
+      "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
      {
       "family": "ColdDamagePercentage",
@@ -4645,7 +4656,8 @@
       "textEn": "(18—22)% increased Cold Damage",
       "textCn": "冰霜伤害提高 (18—22)%",
       "textTw": "增加(18—22)%冰冷傷害",
-      "statId": "explicit.stat_3291658075"
+      "statId": "explicit.stat_3291658075",
+      "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
      {
       "family": "ColdDamagePercentage",
@@ -4656,7 +4668,8 @@
       "textEn": "(13—17)% increased Cold Damage",
       "textCn": "冰霜伤害提高 (13—17)%",
       "textTw": "增加(13—17)%冰冷傷害",
-      "statId": "explicit.stat_3291658075"
+      "statId": "explicit.stat_3291658075",
+      "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
      {
       "family": "ColdDamagePercentage",
@@ -4667,7 +4680,8 @@
       "textEn": "(8—12)% increased Cold Damage",
       "textCn": "冰霜伤害提高 (8—12)%",
       "textTw": "增加(8—12)%冰冷傷害",
-      "statId": "explicit.stat_3291658075"
+      "statId": "explicit.stat_3291658075",
+      "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
      {
       "family": "ColdDamagePercentage",
@@ -4678,7 +4692,8 @@
       "textEn": "(3—7)% increased Cold Damage",
       "textCn": "冰霜伤害提高 (3—7)%",
       "textTw": "增加(3—7)%冰冷傷害",
-      "statId": "explicit.stat_3291658075"
+      "statId": "explicit.stat_3291658075",
+      "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
      {
       "family": "FireDamage",
@@ -4689,7 +4704,8 @@
       "textEn": "Adds (25—29) to (37—45) Fire damage to Attacks",
       "textCn": "攻击附加 (25—29) - (37—45) 基础火焰伤害",
       "textTw": "攻擊附加(25—29)至(37—45)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4700,7 +4716,8 @@
       "textEn": "Adds (20—24) to (33—36) Fire damage to Attacks",
       "textCn": "攻击附加 (20—24) - (33—36) 基础火焰伤害",
       "textTw": "攻擊附加(20—24)至(33—36)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4711,7 +4728,8 @@
       "textEn": "Adds (13—19) to (27—32) Fire damage to Attacks",
       "textCn": "攻击附加 (13—19) - (27—32) 基础火焰伤害",
       "textTw": "攻擊附加(13—19)至(27—32)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4722,7 +4740,8 @@
       "textEn": "Adds (11—16) to (21—26) Fire damage to Attacks",
       "textCn": "攻击附加 (11—16) - (21—26) 基础火焰伤害",
       "textTw": "攻擊附加(11—16)至(21—26)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4733,7 +4752,8 @@
       "textEn": "Adds (12—13) to (18—20) Fire damage to Attacks",
       "textCn": "攻击附加 (12—13) - (18—20) 基础火焰伤害",
       "textTw": "攻擊附加(12—13)至(18—20)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4744,7 +4764,8 @@
       "textEn": "Adds (9—11) to (14—17) Fire damage to Attacks",
       "textCn": "攻击附加 (9—11) - (14—17) 基础火焰伤害",
       "textTw": "攻擊附加(9—11)至(14—17)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4755,7 +4776,8 @@
       "textEn": "Adds (6—8) to (10—13) Fire damage to Attacks",
       "textCn": "攻击附加 (6—8) - (10—13) 基础火焰伤害",
       "textTw": "攻擊附加(6—8)至(10—13)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4766,7 +4788,8 @@
       "textEn": "Adds (3—5) to (6—9) Fire damage to Attacks",
       "textCn": "攻击附加 (3—5) - (6—9) 基础火焰伤害",
       "textTw": "攻擊附加(3—5)至(6—9)火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamage",
@@ -4777,7 +4800,8 @@
       "textEn": "Adds (1—2) to 3 Fire damage to Attacks",
       "textCn": "攻击附加 (1—2) - 3 基础火焰伤害",
       "textTw": "攻擊附加(1—2)至3火焰傷害",
-      "statId": "explicit.stat_1573130764"
+      "statId": "explicit.stat_1573130764",
+      "searchKey": "addstofiredamagetoattacks|攻击附加基础火焰伤害|攻擊附加基礎火焰傷害|攻擊附加至火焰傷害|攻击附加至火焰伤害|gjfjjchysh|gjfjzhysh"
      },
      {
       "family": "FireDamagePercentage",
@@ -4788,7 +4812,8 @@
       "textEn": "(27—30)% increased Fire Damage",
       "textCn": "火焰伤害提高 (27—30)%",
       "textTw": "增加(27—30)%火焰傷害",
-      "statId": "explicit.stat_3962278098"
+      "statId": "explicit.stat_3962278098",
+      "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
      {
       "family": "FireDamagePercentage",
@@ -4799,7 +4824,8 @@
       "textEn": "(23—26)% increased Fire Damage",
       "textCn": "火焰伤害提高 (23—26)%",
       "textTw": "增加(23—26)%火焰傷害",
-      "statId": "explicit.stat_3962278098"
+      "statId": "explicit.stat_3962278098",
+      "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
      {
       "family": "FireDamagePercentage",
@@ -4810,7 +4836,8 @@
       "textEn": "(18—22)% increased Fire Damage",
       "textCn": "火焰伤害提高 (18—22)%",
       "textTw": "增加(18—22)%火焰傷害",
-      "statId": "explicit.stat_3962278098"
+      "statId": "explicit.stat_3962278098",
+      "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
      {
       "family": "FireDamagePercentage",
@@ -4821,7 +4848,8 @@
       "textEn": "(13—17)% increased Fire Damage",
       "textCn": "火焰伤害提高 (13—17)%",
       "textTw": "增加(13—17)%火焰傷害",
-      "statId": "explicit.stat_3962278098"
+      "statId": "explicit.stat_3962278098",
+      "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
      {
       "family": "FireDamagePercentage",
@@ -4832,7 +4860,8 @@
       "textEn": "(8—12)% increased Fire Damage",
       "textCn": "火焰伤害提高 (8—12)%",
       "textTw": "增加(8—12)%火焰傷害",
-      "statId": "explicit.stat_3962278098"
+      "statId": "explicit.stat_3962278098",
+      "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
      {
       "family": "FireDamagePercentage",
@@ -4843,7 +4872,8 @@
       "textEn": "(3—7)% increased Fire Damage",
       "textCn": "火焰伤害提高 (3—7)%",
       "textTw": "增加(3—7)%火焰傷害",
-      "statId": "explicit.stat_3962278098"
+      "statId": "explicit.stat_3962278098",
+      "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4854,7 +4884,8 @@
       "textEn": "+(347—450) to Accuracy Rating",
       "textCn": "+(347—450) 命中值",
       "textTw": "+(347—450)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4865,7 +4896,8 @@
       "textEn": "+(237—346) to Accuracy Rating",
       "textCn": "+(237—346) 命中值",
       "textTw": "+(237—346)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4876,7 +4908,8 @@
       "textEn": "+(168—236) to Accuracy Rating",
       "textCn": "+(168—236) 命中值",
       "textTw": "+(168—236)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4887,7 +4920,8 @@
       "textEn": "+(124—167) to Accuracy Rating",
       "textCn": "+(124—167) 命中值",
       "textTw": "+(124—167)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4898,7 +4932,8 @@
       "textEn": "+(85—123) to Accuracy Rating",
       "textCn": "+(85—123) 命中值",
       "textTw": "+(85—123)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4909,7 +4944,8 @@
       "textEn": "+(61—84) to Accuracy Rating",
       "textCn": "+(61—84) 命中值",
       "textTw": "+(61—84)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4920,7 +4956,8 @@
       "textEn": "+(33—60) to Accuracy Rating",
       "textCn": "+(33—60) 命中值",
       "textTw": "+(33—60)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedAccuracy",
@@ -4931,7 +4968,8 @@
       "textEn": "+(11—32) to Accuracy Rating",
       "textCn": "+(11—32) 命中值",
       "textTw": "+(11—32)命中值",
-      "statId": "explicit.stat_803737631"
+      "statId": "explicit.stat_803737631",
+      "searchKey": "toaccuracyrating|命中值|mzz"
      },
      {
       "family": "IncreasedChaosDamage",
@@ -4942,7 +4980,8 @@
       "textEn": "(27—30)% increased Chaos Damage",
       "textCn": "混沌伤害提高 (27—30)%",
       "textTw": "增加(27—30)%混沌傷害",
-      "statId": "explicit.stat_736967255"
+      "statId": "explicit.stat_736967255",
+      "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
      {
       "family": "IncreasedChaosDamage",
@@ -4953,7 +4992,8 @@
       "textEn": "(23—26)% increased Chaos Damage",
       "textCn": "混沌伤害提高 (23—26)%",
       "textTw": "增加(23—26)%混沌傷害",
-      "statId": "explicit.stat_736967255"
+      "statId": "explicit.stat_736967255",
+      "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
      {
       "family": "IncreasedChaosDamage",
@@ -4964,7 +5004,8 @@
       "textEn": "(18—22)% increased Chaos Damage",
       "textCn": "混沌伤害提高 (18—22)%",
       "textTw": "增加(18—22)%混沌傷害",
-      "statId": "explicit.stat_736967255"
+      "statId": "explicit.stat_736967255",
+      "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
      {
       "family": "IncreasedChaosDamage",
@@ -4975,7 +5016,8 @@
       "textEn": "(13—17)% increased Chaos Damage",
       "textCn": "混沌伤害提高 (13—17)%",
       "textTw": "增加(13—17)%混沌傷害",
-      "statId": "explicit.stat_736967255"
+      "statId": "explicit.stat_736967255",
+      "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
      {
       "family": "IncreasedChaosDamage",
@@ -4986,7 +5028,8 @@
       "textEn": "(8—12)% increased Chaos Damage",
       "textCn": "混沌伤害提高 (8—12)%",
       "textTw": "增加(8—12)%混沌傷害",
-      "statId": "explicit.stat_736967255"
+      "statId": "explicit.stat_736967255",
+      "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
      {
       "family": "IncreasedChaosDamage",
@@ -4997,7 +5040,8 @@
       "textEn": "(3—7)% increased Chaos Damage",
       "textCn": "混沌伤害提高 (3—7)%",
       "textTw": "增加(3—7)%混沌傷害",
-      "statId": "explicit.stat_736967255"
+      "statId": "explicit.stat_736967255",
+      "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5008,7 +5052,8 @@
       "textEn": "+(203—233) to Evasion Rating",
       "textCn": "+(203—233) 点闪避值",
       "textTw": "+(203—233)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5019,7 +5064,8 @@
       "textEn": "+(175—202) to Evasion Rating",
       "textCn": "+(175—202) 点闪避值",
       "textTw": "+(175—202)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5030,7 +5076,8 @@
       "textEn": "+(142—174) to Evasion Rating",
       "textCn": "+(142—174) 点闪避值",
       "textTw": "+(142—174)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5041,7 +5088,8 @@
       "textEn": "+(108—141) to Evasion Rating",
       "textCn": "+(108—141) 点闪避值",
       "textTw": "+(108—141)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5052,7 +5100,8 @@
       "textEn": "+(80—107) to Evasion Rating",
       "textCn": "+(80—107) 点闪避值",
       "textTw": "+(80—107)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5063,7 +5112,8 @@
       "textEn": "+(52—79) to Evasion Rating",
       "textCn": "+(52—79) 点闪避值",
       "textTw": "+(52—79)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5074,7 +5124,8 @@
       "textEn": "+(39—51) to Evasion Rating",
       "textCn": "+(39—51) 点闪避值",
       "textTw": "+(39—51)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5085,7 +5136,8 @@
       "textEn": "+(18—38) to Evasion Rating",
       "textCn": "+(18—38) 点闪避值",
       "textTw": "+(18—38)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedEvasionRating",
@@ -5096,7 +5148,8 @@
       "textEn": "+(8—17) to Evasion Rating",
       "textCn": "+(8—17) 点闪避值",
       "textTw": "+(8—17)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "IncreasedLife",
@@ -5107,7 +5160,8 @@
       "textEn": "+(100—119) to maximum Life",
       "textCn": "+(100—119) 生命上限",
       "textTw": "+(100—119)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -5118,7 +5172,8 @@
       "textEn": "+(85—99) to maximum Life",
       "textCn": "+(85—99) 生命上限",
       "textTw": "+(85—99)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -5129,7 +5184,8 @@
       "textEn": "+(70—84) to maximum Life",
       "textCn": "+(70—84) 生命上限",
       "textTw": "+(70—84)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -5140,7 +5196,8 @@
       "textEn": "+(60—69) to maximum Life",
       "textCn": "+(60—69) 生命上限",
       "textTw": "+(60—69)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -5151,7 +5208,8 @@
       "textEn": "+(40—59) to maximum Life",
       "textCn": "+(40—59) 生命上限",
       "textTw": "+(40—59)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -5162,7 +5220,8 @@
       "textEn": "+(30—39) to maximum Life",
       "textCn": "+(30—39) 生命上限",
       "textTw": "+(30—39)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -5173,7 +5232,8 @@
       "textEn": "+(20—29) to maximum Life",
       "textCn": "+(20—29) 生命上限",
       "textTw": "+(20—29)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -5184,7 +5244,8 @@
       "textEn": "+(10—19) to maximum Life",
       "textCn": "+(10—19) 生命上限",
       "textTw": "+(10—19)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedMana",
@@ -5195,7 +5256,8 @@
       "textEn": "+(165—179) to maximum Mana",
       "textCn": "+(165—179) 魔力上限",
       "textTw": "+(165—179)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5206,7 +5268,8 @@
       "textEn": "+(150—164) to maximum Mana",
       "textCn": "+(150—164) 魔力上限",
       "textTw": "+(150—164)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5217,7 +5280,8 @@
       "textEn": "+(125—149) to maximum Mana",
       "textCn": "+(125—149) 魔力上限",
       "textTw": "+(125—149)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5228,7 +5292,8 @@
       "textEn": "+(105—124) to maximum Mana",
       "textCn": "+(105—124) 魔力上限",
       "textTw": "+(105—124)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5239,7 +5304,8 @@
       "textEn": "+(90—104) to maximum Mana",
       "textCn": "+(90—104) 魔力上限",
       "textTw": "+(90—104)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5250,7 +5316,8 @@
       "textEn": "+(80—89) to maximum Mana",
       "textCn": "+(80—89) 魔力上限",
       "textTw": "+(80—89)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5261,7 +5328,8 @@
       "textEn": "+(65—79) to maximum Mana",
       "textCn": "+(65—79) 魔力上限",
       "textTw": "+(65—79)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5272,7 +5340,8 @@
       "textEn": "+(55—64) to maximum Mana",
       "textCn": "+(55—64) 魔力上限",
       "textTw": "+(55—64)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5283,7 +5352,8 @@
       "textEn": "+(35—54) to maximum Mana",
       "textCn": "+(35—54) 魔力上限",
       "textTw": "+(35—54)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5294,7 +5364,8 @@
       "textEn": "+(25—34) to maximum Mana",
       "textCn": "+(25—34) 魔力上限",
       "textTw": "+(25—34)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5305,7 +5376,8 @@
       "textEn": "+(15—24) to maximum Mana",
       "textCn": "+(15—24) 魔力上限",
       "textTw": "+(15—24)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "IncreasedMana",
@@ -5316,7 +5388,8 @@
       "textEn": "+(10—14) to maximum Mana",
       "textCn": "+(10—14) 魔力上限",
       "textTw": "+(10—14)最大魔力",
-      "statId": "explicit.stat_1050105434"
+      "statId": "explicit.stat_1050105434",
+      "searchKey": "tomaximummana|魔力上限|最大魔力|mlsx|zdml"
      },
      {
       "family": "ItemFoundRarityIncreasePrefix",
@@ -5327,7 +5400,8 @@
       "textEn": "(16—19)% increased Rarity of Items found",
       "textCn": "物品稀有度提高 (16—19)%",
       "textTw": "增加(16—19)%找到的物品稀有度",
-      "statId": "explicit.stat_3917489142"
+      "statId": "explicit.stat_3917489142",
+      "searchKey": "increasedrarityofitemsfound|物品稀有度提高|增加找到的物品稀有度|wpxydtg|wpxyddg|zjzddwpxyd"
      },
      {
       "family": "ItemFoundRarityIncreasePrefix",
@@ -5338,7 +5412,8 @@
       "textEn": "(12—15)% increased Rarity of Items found",
       "textCn": "物品稀有度提高 (12—15)%",
       "textTw": "增加(12—15)%找到的物品稀有度",
-      "statId": "explicit.stat_3917489142"
+      "statId": "explicit.stat_3917489142",
+      "searchKey": "increasedrarityofitemsfound|物品稀有度提高|增加找到的物品稀有度|wpxydtg|wpxyddg|zjzddwpxyd"
      },
      {
       "family": "ItemFoundRarityIncreasePrefix",
@@ -5349,7 +5424,8 @@
       "textEn": "(8—11)% increased Rarity of Items found",
       "textCn": "物品稀有度提高 (8—11)%",
       "textTw": "增加(8—11)%找到的物品稀有度",
-      "statId": "explicit.stat_3917489142"
+      "statId": "explicit.stat_3917489142",
+      "searchKey": "increasedrarityofitemsfound|物品稀有度提高|增加找到的物品稀有度|wpxydtg|wpxyddg|zjzddwpxyd"
      },
      {
       "family": "LightningDamage",
@@ -5360,7 +5436,8 @@
       "textEn": "Adds (1—4) to (60—71) Lightning damage to Attacks",
       "textCn": "攻击附加 (1—4) - (60—71) 基础闪电伤害",
       "textTw": "攻擊附加(1—4)至(60—71)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5371,7 +5448,8 @@
       "textEn": "Adds (1—3) to (48—59) Lightning damage to Attacks",
       "textCn": "攻击附加 (1—3) - (48—59) 基础闪电伤害",
       "textTw": "攻擊附加(1—3)至(48—59)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5382,7 +5460,8 @@
       "textEn": "Adds (1—2) to (41—47) Lightning damage to Attacks",
       "textCn": "攻击附加 (1—2) - (41—47) 基础闪电伤害",
       "textTw": "攻擊附加(1—2)至(41—47)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5393,7 +5472,8 @@
       "textEn": "Adds (1—2) to (33—40) Lightning damage to Attacks",
       "textCn": "攻击附加 (1—2) - (33—40) 基础闪电伤害",
       "textTw": "攻擊附加(1—2)至(33—40)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5404,7 +5484,8 @@
       "textEn": "Adds 1 to (28—32) Lightning damage to Attacks",
       "textCn": "攻击附加 1 - (28—32) 基础闪电伤害",
       "textTw": "攻擊附加1至(28—32)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5415,7 +5496,8 @@
       "textEn": "Adds 1 to (23—27) Lightning damage to Attacks",
       "textCn": "攻击附加 1 - (23—27) 基础闪电伤害",
       "textTw": "攻擊附加1至(23—27)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5426,7 +5508,8 @@
       "textEn": "Adds 1 to (16—22) Lightning damage to Attacks",
       "textCn": "攻击附加 1 - (16—22) 基础闪电伤害",
       "textTw": "攻擊附加1至(16—22)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5437,7 +5520,8 @@
       "textEn": "Adds 1 to (10—15) Lightning damage to Attacks",
       "textCn": "攻击附加 1 - (10—15) 基础闪电伤害",
       "textTw": "攻擊附加1至(10—15)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamage",
@@ -5448,7 +5532,8 @@
       "textEn": "Adds 1 to (4—6) Lightning damage to Attacks",
       "textCn": "攻击附加 1 - (4—6) 基础闪电伤害",
       "textTw": "攻擊附加1至(4—6)閃電傷害",
-      "statId": "explicit.stat_1754445556"
+      "statId": "explicit.stat_1754445556",
+      "searchKey": "addstolightningdamagetoattacks|攻击附加基础闪电伤害|攻擊附加基礎閃電傷害|攻擊附加至閃電傷害|攻击附加至闪电伤害|gjfjjcsdsh|gjfjzsdsh"
      },
      {
       "family": "LightningDamagePercentage",
@@ -5459,7 +5544,8 @@
       "textEn": "(27—30)% increased Lightning Damage",
       "textCn": "闪电伤害提高 (27—30)%",
       "textTw": "增加(27—30)%閃電傷害",
-      "statId": "explicit.stat_2231156303"
+      "statId": "explicit.stat_2231156303",
+      "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
      {
       "family": "LightningDamagePercentage",
@@ -5470,7 +5556,8 @@
       "textEn": "(23—26)% increased Lightning Damage",
       "textCn": "闪电伤害提高 (23—26)%",
       "textTw": "增加(23—26)%閃電傷害",
-      "statId": "explicit.stat_2231156303"
+      "statId": "explicit.stat_2231156303",
+      "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
      {
       "family": "LightningDamagePercentage",
@@ -5481,7 +5568,8 @@
       "textEn": "(18—22)% increased Lightning Damage",
       "textCn": "闪电伤害提高 (18—22)%",
       "textTw": "增加(18—22)%閃電傷害",
-      "statId": "explicit.stat_2231156303"
+      "statId": "explicit.stat_2231156303",
+      "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
      {
       "family": "LightningDamagePercentage",
@@ -5492,7 +5580,8 @@
       "textEn": "(13—17)% increased Lightning Damage",
       "textCn": "闪电伤害提高 (13—17)%",
       "textTw": "增加(13—17)%閃電傷害",
-      "statId": "explicit.stat_2231156303"
+      "statId": "explicit.stat_2231156303",
+      "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
      {
       "family": "LightningDamagePercentage",
@@ -5503,7 +5592,8 @@
       "textEn": "(8—12)% increased Lightning Damage",
       "textCn": "闪电伤害提高 (8—12)%",
       "textTw": "增加(8—12)%閃電傷害",
-      "statId": "explicit.stat_2231156303"
+      "statId": "explicit.stat_2231156303",
+      "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
      {
       "family": "LightningDamagePercentage",
@@ -5514,7 +5604,8 @@
       "textEn": "(3—7)% increased Lightning Damage",
       "textCn": "闪电伤害提高 (3—7)%",
       "textTw": "增加(3—7)%閃電傷害",
-      "statId": "explicit.stat_2231156303"
+      "statId": "explicit.stat_2231156303",
+      "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5525,7 +5616,8 @@
       "textEn": "Adds (12—19) to (22—32) Physical Damage to Attacks",
       "textCn": "攻击附加 (12—19) - (22—32) 物理伤害",
       "textTw": "攻擊附加(12—19)至(22—32)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5536,7 +5628,8 @@
       "textEn": "Adds (10—15) to (18—26) Physical Damage to Attacks",
       "textCn": "攻击附加 (10—15) - (18—26) 物理伤害",
       "textTw": "攻擊附加(10—15)至(18—26)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5547,7 +5640,8 @@
       "textEn": "Adds (7—11) to (14—20) Physical Damage to Attacks",
       "textCn": "攻击附加 (7—11) - (14—20) 物理伤害",
       "textTw": "攻擊附加(7—11)至(14—20)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5558,7 +5652,8 @@
       "textEn": "Adds (6—10) to (12—17) Physical Damage to Attacks",
       "textCn": "攻击附加 (6—10) - (12—17) 物理伤害",
       "textTw": "攻擊附加(6—10)至(12—17)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5569,7 +5664,8 @@
       "textEn": "Adds (5—7) to (9—13) Physical Damage to Attacks",
       "textCn": "攻击附加 (5—7) - (9—13) 物理伤害",
       "textTw": "攻擊附加(5—7)至(9—13)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5580,7 +5676,8 @@
       "textEn": "Adds (4—6) to (8—11) Physical Damage to Attacks",
       "textCn": "攻击附加 (4—6) - (8—11) 物理伤害",
       "textTw": "攻擊附加(4—6)至(8—11)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5591,7 +5688,8 @@
       "textEn": "Adds (2—4) to (5—8) Physical Damage to Attacks",
       "textCn": "攻击附加 (2—4) - (5—8) 物理伤害",
       "textTw": "攻擊附加(2—4)至(5—8)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5602,7 +5700,8 @@
       "textEn": "Adds (2—3) to (4—6) Physical Damage to Attacks",
       "textCn": "攻击附加 (2—3) - (4—6) 物理伤害",
       "textTw": "攻擊附加(2—3)至(4—6)物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      },
      {
       "family": "PhysicalDamage",
@@ -5613,7 +5712,8 @@
       "textEn": "Adds (1—2) to 3 Physical Damage to Attacks",
       "textCn": "攻击附加 (1—2) - 3 物理伤害",
       "textTw": "攻擊附加(1—2)至3物理傷害",
-      "statId": "explicit.stat_3032590688"
+      "statId": "explicit.stat_3032590688",
+      "searchKey": "addstophysicaldamagetoattacks|攻击附加物理伤害|攻擊附加物理傷害|攻擊附加至物理傷害|攻击附加至物理伤害|gjfjwlsh|gjfjzwlsh"
      }
     ]
    },
@@ -7040,7 +7140,8 @@
       "textEn": "+(278—310) to Armour",
       "textCn": "+(278—310) 护甲",
       "textTw": "+(278—310)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7051,7 +7152,8 @@
       "textEn": "+(262—300) to Evasion Rating",
       "textCn": "+(262—300) 点闪避值",
       "textTw": "+(262—300)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7062,7 +7164,8 @@
       "textEn": "+(91—96) to maximum Energy Shield",
       "textCn": "+(91—96) 能量护盾上限",
       "textTw": "+(91—96)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7073,7 +7176,8 @@
       "textEn": "+(249—277) to Armour",
       "textCn": "+(249—277) 护甲",
       "textTw": "+(249—277)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7084,7 +7188,8 @@
       "textEn": "+(235—261) to Evasion Rating",
       "textCn": "+(235—261) 点闪避值",
       "textTw": "+(235—261)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7095,7 +7200,8 @@
       "textEn": "+(150—170) to Armour\n+(142—161) to Evasion Rating",
       "textCn": "+(150—170) 护甲\n+(142—161) 点闪避值",
       "textTw": "+(150—170)護甲值\n+(142—161)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7106,7 +7212,8 @@
       "textEn": "+(150—170) to Armour\n+(43—48) to maximum Energy Shield",
       "textCn": "+(150—170) 护甲\n+(43—48) 能量护盾上限",
       "textTw": "+(150—170)護甲值\n+(43—48)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7117,7 +7224,8 @@
       "textEn": "+(142—161) to Evasion Rating\n+(43—48) to maximum Energy Shield",
       "textCn": "+(142—161) 点闪避值\n+(43—48) 能量护盾上限",
       "textTw": "+(142—161)閃避值\n+(43—48)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7128,7 +7236,8 @@
       "textEn": "+(81—90) to maximum Energy Shield",
       "textCn": "+(81—90) 能量护盾上限",
       "textTw": "+(81—90)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7139,7 +7248,8 @@
       "textEn": "+(222—248) to Armour",
       "textCn": "+(222—248) 护甲",
       "textTw": "+(222—248)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7150,7 +7260,8 @@
       "textEn": "+(208—234) to Evasion Rating",
       "textCn": "+(208—234) 点闪避值",
       "textTw": "+(208—234)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7161,7 +7272,8 @@
       "textEn": "+(74—80) to maximum Energy Shield",
       "textCn": "+(74—80) 能量护盾上限",
       "textTw": "+(74—80)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7172,7 +7284,8 @@
       "textEn": "+(128—149) to Armour\n+(120—141) to Evasion Rating",
       "textCn": "+(128—149) 护甲\n+(120—141) 点闪避值",
       "textTw": "+(128—149)護甲值\n+(120—141)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7183,7 +7296,8 @@
       "textEn": "+(128—149) to Armour\n+(37—42) to maximum Energy Shield",
       "textCn": "+(128—149) 护甲\n+(37—42) 能量护盾上限",
       "textTw": "+(128—149)護甲值\n+(37—42)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7194,7 +7308,8 @@
       "textEn": "+(120—141) to Evasion Rating\n+(37—42) to maximum Energy Shield",
       "textCn": "+(120—141) 点闪避值\n+(37—42) 能量护盾上限",
       "textTw": "+(120—141)閃避值\n+(37—42)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7205,7 +7320,8 @@
       "textEn": "+(191—221) to Armour",
       "textCn": "+(191—221) 护甲",
       "textTw": "+(191—221)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7216,7 +7332,8 @@
       "textEn": "+(177—207) to Evasion Rating",
       "textCn": "+(177—207) 点闪避值",
       "textTw": "+(177—207)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7227,7 +7344,8 @@
       "textEn": "+(61—73) to maximum Energy Shield",
       "textCn": "+(61—73) 能量护盾上限",
       "textTw": "+(61—73)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7238,7 +7356,8 @@
       "textEn": "+(103—127) to Armour\n+(95—119) to Evasion Rating",
       "textCn": "+(103—127) 护甲\n+(95—119) 点闪避值",
       "textTw": "+(103—127)護甲值\n+(95—119)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7249,7 +7368,8 @@
       "textEn": "+(103—127) to Armour\n+(30—36) to maximum Energy Shield",
       "textCn": "+(103—127) 护甲\n+(30—36) 能量护盾上限",
       "textTw": "+(103—127)護甲值\n+(30—36)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7260,7 +7380,8 @@
       "textEn": "+(95—119) to Evasion Rating\n+(30—36) to maximum Energy Shield",
       "textCn": "+(95—119) 点闪避值\n+(30—36) 能量护盾上限",
       "textTw": "+(95—119)閃避值\n+(30—36)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7271,7 +7392,8 @@
       "textEn": "+(160—190) to Armour",
       "textCn": "+(160—190) 护甲",
       "textTw": "+(160—190)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7282,7 +7404,8 @@
       "textEn": "+(147—176) to Evasion Rating",
       "textCn": "+(147—176) 点闪避值",
       "textTw": "+(147—176)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7293,7 +7416,8 @@
       "textEn": "+(48—60) to maximum Energy Shield",
       "textCn": "+(48—60) 能量护盾上限",
       "textTw": "+(48—60)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7304,7 +7428,8 @@
       "textEn": "+(86—102) to Armour\n+(79—94) to Evasion Rating",
       "textCn": "+(86—102) 护甲\n+(79—94) 点闪避值",
       "textTw": "+(86—102)護甲值\n+(79—94)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7315,7 +7440,8 @@
       "textEn": "+(86—102) to Armour\n+(26—29) to maximum Energy Shield",
       "textCn": "+(86—102) 护甲\n+(26—29) 能量护盾上限",
       "textTw": "+(86—102)護甲值\n+(26—29)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7326,7 +7452,8 @@
       "textEn": "+(79—94) to Evasion Rating\n+(26—29) to maximum Energy Shield",
       "textCn": "+(79—94) 点闪避值\n+(26—29) 能量护盾上限",
       "textTw": "+(79—94)閃避值\n+(26—29)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7337,7 +7464,8 @@
       "textEn": "+(128—159) to Armour",
       "textCn": "+(128—159) 护甲",
       "textTw": "+(128—159)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7348,7 +7476,8 @@
       "textEn": "+(117—146) to Evasion Rating",
       "textCn": "+(117—146) 点闪避值",
       "textTw": "+(117—146)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7359,7 +7488,8 @@
       "textEn": "+(42—47) to maximum Energy Shield",
       "textCn": "+(42—47) 能量护盾上限",
       "textTw": "+(42—47)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7370,7 +7500,8 @@
       "textEn": "+(72—85) to Armour\n+(65—78) to Evasion Rating",
       "textCn": "+(72—85) 护甲\n+(65—78) 点闪避值",
       "textTw": "+(72—85)護甲值\n+(65—78)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7381,7 +7512,8 @@
       "textEn": "+(72—85) to Armour\n+(22—25) to maximum Energy Shield",
       "textCn": "+(72—85) 护甲\n+(22—25) 能量护盾上限",
       "textTw": "+(72—85)護甲值\n+(22—25)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7392,7 +7524,8 @@
       "textEn": "+(65—78) to Evasion Rating\n+(22—25) to maximum Energy Shield",
       "textCn": "+(65—78) 点闪避值\n+(22—25) 能量护盾上限",
       "textTw": "+(65—78)閃避值\n+(22—25)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7403,7 +7536,8 @@
       "textEn": "+(99—127) to Armour",
       "textCn": "+(99—127) 护甲",
       "textTw": "+(99—127)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7414,7 +7548,8 @@
       "textEn": "+(88—116) to Evasion Rating",
       "textCn": "+(88—116) 点闪避值",
       "textTw": "+(88—116)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7425,7 +7560,8 @@
       "textEn": "+(36—41) to maximum Energy Shield",
       "textCn": "+(36—41) 能量护盾上限",
       "textTw": "+(36—41)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7436,7 +7572,8 @@
       "textEn": "+(47—71) to Armour\n+(42—64) to Evasion Rating",
       "textCn": "+(47—71) 护甲\n+(42—64) 点闪避值",
       "textTw": "+(47—71)護甲值\n+(42—64)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7447,7 +7584,8 @@
       "textEn": "+(47—71) to Armour\n+(16—21) to maximum Energy Shield",
       "textCn": "+(47—71) 护甲\n+(16—21) 能量护盾上限",
       "textTw": "+(47—71)護甲值\n+(16—21)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7458,7 +7596,8 @@
       "textEn": "+(42—64) to Evasion Rating\n+(16—21) to maximum Energy Shield",
       "textCn": "+(42—64) 点闪避值\n+(16—21) 能量护盾上限",
       "textTw": "+(42—64)閃避值\n+(16—21)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7469,7 +7608,8 @@
       "textEn": "+(78—98) to Armour",
       "textCn": "+(78—98) 护甲",
       "textTw": "+(78—98)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7480,7 +7620,8 @@
       "textEn": "+(67—87) to Evasion Rating",
       "textCn": "+(67—87) 点闪避值",
       "textTw": "+(67—87)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7491,7 +7632,8 @@
       "textEn": "+(31—35) to maximum Energy Shield",
       "textCn": "+(31—35) 能量护盾上限",
       "textTw": "+(31—35)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7502,7 +7644,8 @@
       "textEn": "+(57—77) to Armour",
       "textCn": "+(57—77) 护甲",
       "textTw": "+(57—77)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7513,7 +7656,8 @@
       "textEn": "+(47—66) to Evasion Rating",
       "textCn": "+(47—66) 点闪避值",
       "textTw": "+(47—66)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7524,7 +7668,8 @@
       "textEn": "+(25—30) to maximum Energy Shield",
       "textCn": "+(25—30) 能量护盾上限",
       "textTw": "+(25—30)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7535,7 +7680,8 @@
       "textEn": "+(17—46) to Armour\n+(11—41) to Evasion Rating",
       "textCn": "+(17—46) 护甲\n+(11—41) 点闪避值",
       "textTw": "+(17—46)護甲值\n+(11—41)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7546,7 +7692,8 @@
       "textEn": "+(17—46) to Armour\n+(9—15) to maximum Energy Shield",
       "textCn": "+(17—46) 护甲\n+(9—15) 能量护盾上限",
       "textTw": "+(17—46)護甲值\n+(9—15)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7557,7 +7704,8 @@
       "textEn": "+(11—41) to Evasion Rating\n+(9—15) to maximum Energy Shield",
       "textCn": "+(11—41) 点闪避值\n+(9—15) 能量护盾上限",
       "textTw": "+(11—41)閃避值\n+(9—15)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7568,7 +7716,8 @@
       "textEn": "+(28—56) to Armour",
       "textCn": "+(28—56) 护甲",
       "textTw": "+(28—56)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7579,7 +7728,8 @@
       "textEn": "+(19—46) to Evasion Rating",
       "textCn": "+(19—46) 点闪避值",
       "textTw": "+(19—46)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7590,7 +7740,8 @@
       "textEn": "+(18—24) to maximum Energy Shield",
       "textCn": "+(18—24) 能量护盾上限",
       "textTw": "+(18—24)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7601,7 +7752,8 @@
       "textEn": "+(16—27) to Armour",
       "textCn": "+(16—27) 护甲",
       "textTw": "+(16—27)護甲值",
-      "statId": "explicit.stat_809229260"
+      "statId": "explicit.stat_809229260",
+      "searchKey": "toarmour|护甲|護甲|護甲值|护甲值|hj|hjz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7612,7 +7764,8 @@
       "textEn": "+(11—18) to Evasion Rating",
       "textCn": "+(11—18) 点闪避值",
       "textTw": "+(11—18)閃避值",
-      "statId": "explicit.stat_2144192055"
+      "statId": "explicit.stat_2144192055",
+      "searchKey": "toevasionrating|点闪避值|點閃避值|閃避值|闪避值|dsbz|sbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7623,7 +7776,8 @@
       "textEn": "+(10—17) to maximum Energy Shield",
       "textCn": "+(10—17) 能量护盾上限",
       "textTw": "+(10—17)最大能量護盾",
-      "statId": "explicit.stat_3489782002"
+      "statId": "explicit.stat_3489782002",
+      "searchKey": "tomaximumenergyshield|能量护盾上限|能量護盾上限|最大能量護盾|最大能量护盾|nlhdsx|zdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7634,7 +7788,8 @@
       "textEn": "+(9—16) to Armour\n+(6—10) to Evasion Rating",
       "textCn": "+(9—16) 护甲\n+(6—10) 点闪避值",
       "textTw": "+(9—16)護甲值\n+(6—10)閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionrating|护甲点闪避值|護甲點閃避值|護甲值閃避值|护甲值闪避值|hjdsbz|hjzsbz"
      },
      {
       "family": "BaseLocalDefences",
@@ -7645,7 +7800,8 @@
       "textEn": "+(9—16) to Armour\n+(5—8) to maximum Energy Shield",
       "textCn": "+(9—16) 护甲\n+(5—8) 能量护盾上限",
       "textTw": "+(9—16)護甲值\n+(5—8)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshield|护甲能量护盾上限|護甲能量護盾上限|護甲值最大能量護盾|护甲值最大能量护盾|hjnlhdsx|hjzzdnlhd"
      },
      {
       "family": "BaseLocalDefences",
@@ -7656,7 +7812,8 @@
       "textEn": "+(6—10) to Evasion Rating\n+(5—8) to maximum Energy Shield",
       "textCn": "+(6—10) 点闪避值\n+(5—8) 能量护盾上限",
       "textTw": "+(6—10)閃避值\n+(5—8)最大能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshield|点闪避值能量护盾上限|點閃避值能量護盾上限|閃避值最大能量護盾|闪避值最大能量护盾|dsbznlhdsx|sbzzdnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7667,7 +7824,8 @@
       "textEn": "+(76—95) to Armour\n(39—42)% increased Armour",
       "textCn": "+(76—95) 护甲\n护甲提高 (39—42)%",
       "textTw": "+(76—95)護甲值\n增加(39—42)%護甲值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourincreasedarmour|护甲护甲提高|護甲護甲提高|護甲值增加護甲值|护甲值增加护甲值|hjhjtg|hjhjdg|hjzzjhjz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7678,7 +7836,8 @@
       "textEn": "+(71—90) to Evasion Rating\n(39—42)% increased Evasion Rating",
       "textCn": "+(71—90) 点闪避值\n闪避值提高 (39—42)%",
       "textTw": "+(71—90)閃避值\n增加(39—42)%閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingincreasedevasionrating|点闪避值闪避值提高|點閃避值閃避值提高|閃避值增加閃避值|闪避值增加闪避值|dsbzsbztg|dsbzsbzdg|sbzzjsbz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7689,7 +7848,8 @@
       "textEn": "+(26—30) to maximum Energy Shield\n(39—42)% increased Energy Shield",
       "textCn": "+(26—30) 能量护盾上限\n能量护盾提高 (39—42)%",
       "textTw": "+(26—30)最大能量護盾\n增加(39—42)%能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "tomaximumenergyshieldincreasedenergyshield|能量护盾上限能量护盾提高|能量護盾上限能量護盾提高|最大能量護盾增加能量護盾|最大能量护盾增加能量护盾|nlhdsxnlhdtg|nlhdsxnlhddg|zdnlhdzjnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7700,7 +7860,8 @@
       "textEn": "+(42—52) to Armour\n+(40—50) to Evasion Rating\n(39—42)% increased Armour and Evasion",
       "textCn": "+(42—52) 护甲\n+(40—50) 点闪避值\n护甲与闪避提高 (39—42)%",
       "textTw": "+(42—52)護甲值\n+(40—50)閃避值\n增加(39—42)%護甲值和閃避",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionratingincreasedarmourandevasion|护甲点闪避值护甲与闪避提高|護甲點閃避值護甲與閃避提高|護甲值閃避值增加護甲值和閃避|护甲值闪避值增加护甲值和闪避|hjdsbzhjysbtg|hjdsbzhjysbdg|hjzsbzzjhjzhsb"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7711,7 +7872,8 @@
       "textEn": "+(42—52) to Armour\n+(13—15) to maximum Energy Shield\n(39—42)% increased Armour and Energy Shield",
       "textCn": "+(42—52) 护甲\n+(13—15) 能量护盾上限\n护甲与能量护盾提高 (39—42)%",
       "textTw": "+(42—52)護甲值\n+(13—15)最大能量護盾\n增加(39—42)%護甲值和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshieldincreasedarmourandenergyshield|护甲能量护盾上限护甲与能量护盾提高|護甲能量護盾上限護甲與能量護盾提高|護甲值最大能量護盾增加護甲值和能量護盾|护甲值最大能量护盾增加护甲值和能量护盾|hjnlhdsxhjynlhdtg|hjnlhdsxhjynlhddg|hjzzdnlhdzjhjzhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7722,7 +7884,8 @@
       "textEn": "+(40—50) to Evasion Rating\n+(13—15) to maximum Energy Shield\n(39—42)% increased Evasion and Energy Shield",
       "textCn": "+(40—50) 点闪避值\n+(13—15) 能量护盾上限\n闪避与能量护盾提高 (39—42)%",
       "textTw": "+(40—50)閃避值\n+(13—15)最大能量護盾\n增加(39—42)%閃避和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshieldincreasedevasionandenergyshield|点闪避值能量护盾上限闪避与能量护盾提高|點閃避值能量護盾上限閃避與能量護盾提高|閃避值最大能量護盾增加閃避和能量護盾|闪避值最大能量护盾增加闪避和能量护盾|dsbznlhdsxsbynlhdtg|dsbznlhdsxsbynlhddg|sbzzdnlhdzjsbhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7733,7 +7896,8 @@
       "textEn": "+(58—75) to Armour\n(33—38)% increased Armour",
       "textCn": "+(58—75) 护甲\n护甲提高 (33—38)%",
       "textTw": "+(58—75)護甲值\n增加(33—38)%護甲值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourincreasedarmour|护甲护甲提高|護甲護甲提高|護甲值增加護甲值|护甲值增加护甲值|hjhjtg|hjhjdg|hjzzjhjz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7744,7 +7908,8 @@
       "textEn": "+(54—70) to Evasion Rating\n(33—38)% increased Evasion Rating",
       "textCn": "+(54—70) 点闪避值\n闪避值提高 (33—38)%",
       "textTw": "+(54—70)閃避值\n增加(33—38)%閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingincreasedevasionrating|点闪避值闪避值提高|點閃避值閃避值提高|閃避值增加閃避值|闪避值增加闪避值|dsbzsbztg|dsbzsbzdg|sbzzjsbz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7755,7 +7920,8 @@
       "textEn": "+(21—25) to maximum Energy Shield\n(33—38)% increased Energy Shield",
       "textCn": "+(21—25) 能量护盾上限\n能量护盾提高 (33—38)%",
       "textTw": "+(21—25)最大能量護盾\n增加(33—38)%能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "tomaximumenergyshieldincreasedenergyshield|能量护盾上限能量护盾提高|能量護盾上限能量護盾提高|最大能量護盾增加能量護盾|最大能量护盾增加能量护盾|nlhdsxnlhdtg|nlhdsxnlhddg|zdnlhdzjnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7766,7 +7932,8 @@
       "textEn": "+(33—41) to Armour\n+(30—39) to Evasion Rating\n(33—38)% increased Armour and Evasion",
       "textCn": "+(33—41) 护甲\n+(30—39) 点闪避值\n护甲与闪避提高 (33—38)%",
       "textTw": "+(33—41)護甲值\n+(30—39)閃避值\n增加(33—38)%護甲值和閃避",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionratingincreasedarmourandevasion|护甲点闪避值护甲与闪避提高|護甲點閃避值護甲與閃避提高|護甲值閃避值增加護甲值和閃避|护甲值闪避值增加护甲值和闪避|hjdsbzhjysbtg|hjdsbzhjysbdg|hjzsbzzjhjzhsb"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7777,7 +7944,8 @@
       "textEn": "+(33—41) to Armour\n+(11—12) to maximum Energy Shield\n(33—38)% increased Armour and Energy Shield",
       "textCn": "+(33—41) 护甲\n+(11—12) 能量护盾上限\n护甲与能量护盾提高 (33—38)%",
       "textTw": "+(33—41)護甲值\n+(11—12)最大能量護盾\n增加(33—38)%護甲值和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshieldincreasedarmourandenergyshield|护甲能量护盾上限护甲与能量护盾提高|護甲能量護盾上限護甲與能量護盾提高|護甲值最大能量護盾增加護甲值和能量護盾|护甲值最大能量护盾增加护甲值和能量护盾|hjnlhdsxhjynlhdtg|hjnlhdsxhjynlhddg|hjzzdnlhdzjhjzhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7788,7 +7956,8 @@
       "textEn": "+(30—39) to Evasion Rating\n+(11—12) to maximum Energy Shield\n(33—38)% increased Evasion and Energy Shield",
       "textCn": "+(30—39) 点闪避值\n+(11—12) 能量护盾上限\n闪避与能量护盾提高 (33—38)%",
       "textTw": "+(30—39)閃避值\n+(11—12)最大能量護盾\n增加(33—38)%閃避和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshieldincreasedevasionandenergyshield|点闪避值能量护盾上限闪避与能量护盾提高|點閃避值能量護盾上限閃避與能量護盾提高|閃避值最大能量護盾增加閃避和能量護盾|闪避值最大能量护盾增加闪避和能量护盾|dsbznlhdsxsbynlhdtg|dsbznlhdsxsbynlhddg|sbzzdnlhdzjsbhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7799,7 +7968,8 @@
       "textEn": "+(42—57) to Armour\n(27—32)% increased Armour",
       "textCn": "+(42—57) 护甲\n护甲提高 (27—32)%",
       "textTw": "+(42—57)護甲值\n增加(27—32)%護甲值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourincreasedarmour|护甲护甲提高|護甲護甲提高|護甲值增加護甲值|护甲值增加护甲值|hjhjtg|hjhjdg|hjzzjhjz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7810,7 +7980,8 @@
       "textEn": "+(39—53) to Evasion Rating\n(27—32)% increased Evasion Rating",
       "textCn": "+(39—53) 点闪避值\n闪避值提高 (27—32)%",
       "textTw": "+(39—53)閃避值\n增加(27—32)%閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingincreasedevasionrating|点闪避值闪避值提高|點閃避值閃避值提高|閃避值增加閃避值|闪避值增加闪避值|dsbzsbztg|dsbzsbzdg|sbzzjsbz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7821,7 +7992,8 @@
       "textEn": "+(17—20) to maximum Energy Shield\n(27—32)% increased Energy Shield",
       "textCn": "+(17—20) 能量护盾上限\n能量护盾提高 (27—32)%",
       "textTw": "+(17—20)最大能量護盾\n增加(27—32)%能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "tomaximumenergyshieldincreasedenergyshield|能量护盾上限能量护盾提高|能量護盾上限能量護盾提高|最大能量護盾增加能量護盾|最大能量护盾增加能量护盾|nlhdsxnlhdtg|nlhdsxnlhddg|zdnlhdzjnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7832,7 +8004,8 @@
       "textEn": "+(24—32) to Armour\n+(22—29) to Evasion Rating\n(27—32)% increased Armour and Evasion",
       "textCn": "+(24—32) 护甲\n+(22—29) 点闪避值\n护甲与闪避提高 (27—32)%",
       "textTw": "+(24—32)護甲值\n+(22—29)閃避值\n增加(27—32)%護甲值和閃避",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionratingincreasedarmourandevasion|护甲点闪避值护甲与闪避提高|護甲點閃避值護甲與閃避提高|護甲值閃避值增加護甲值和閃避|护甲值闪避值增加护甲值和闪避|hjdsbzhjysbtg|hjdsbzhjysbdg|hjzsbzzjhjzhsb"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7843,7 +8016,8 @@
       "textEn": "+(24—32) to Armour\n+(9—10) to maximum Energy Shield\n(27—32)% increased Armour and Energy Shield",
       "textCn": "+(24—32) 护甲\n+(9—10) 能量护盾上限\n护甲与能量护盾提高 (27—32)%",
       "textTw": "+(24—32)護甲值\n+(9—10)最大能量護盾\n增加(27—32)%護甲值和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshieldincreasedarmourandenergyshield|护甲能量护盾上限护甲与能量护盾提高|護甲能量護盾上限護甲與能量護盾提高|護甲值最大能量護盾增加護甲值和能量護盾|护甲值最大能量护盾增加护甲值和能量护盾|hjnlhdsxhjynlhdtg|hjnlhdsxhjynlhddg|hjzzdnlhdzjhjzhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7854,7 +8028,8 @@
       "textEn": "+(22—29) to Evasion Rating\n+(9—10) to maximum Energy Shield\n(27—32)% increased Evasion and Energy Shield",
       "textCn": "+(22—29) 点闪避值\n+(9—10) 能量护盾上限\n闪避与能量护盾提高 (27—32)%",
       "textTw": "+(22—29)閃避值\n+(9—10)最大能量護盾\n增加(27—32)%閃避和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshieldincreasedevasionandenergyshield|点闪避值能量护盾上限闪避与能量护盾提高|點閃避值能量護盾上限閃避與能量護盾提高|閃避值最大能量護盾增加閃避和能量護盾|闪避值最大能量护盾增加闪避和能量护盾|dsbznlhdsxsbynlhdtg|dsbznlhdsxsbynlhddg|sbzzdnlhdzjsbhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7865,7 +8040,8 @@
       "textEn": "+(30—41) to Armour\n(21—26)% increased Armour",
       "textCn": "+(30—41) 护甲\n护甲提高 (21—26)%",
       "textTw": "+(30—41)護甲值\n增加(21—26)%護甲值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourincreasedarmour|护甲护甲提高|護甲護甲提高|護甲值增加護甲值|护甲值增加护甲值|hjhjtg|hjhjdg|hjzzjhjz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7876,7 +8052,8 @@
       "textEn": "+(27—38) to Evasion Rating\n(21—26)% increased Evasion Rating",
       "textCn": "+(27—38) 点闪避值\n闪避值提高 (21—26)%",
       "textTw": "+(27—38)閃避值\n增加(21—26)%閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingincreasedevasionrating|点闪避值闪避值提高|點閃避值閃避值提高|閃避值增加閃避值|闪避值增加闪避值|dsbzsbztg|dsbzsbzdg|sbzzjsbz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7887,7 +8064,8 @@
       "textEn": "+(14—16) to maximum Energy Shield\n(21—26)% increased Energy Shield",
       "textCn": "+(14—16) 能量护盾上限\n能量护盾提高 (21—26)%",
       "textTw": "+(14—16)最大能量護盾\n增加(21—26)%能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "tomaximumenergyshieldincreasedenergyshield|能量护盾上限能量护盾提高|能量護盾上限能量護盾提高|最大能量護盾增加能量護盾|最大能量护盾增加能量护盾|nlhdsxnlhdtg|nlhdsxnlhddg|zdnlhdzjnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7898,7 +8076,8 @@
       "textEn": "+(17—23) to Armour\n+(15—21) to Evasion Rating\n(21—26)% increased Armour and Evasion",
       "textCn": "+(17—23) 护甲\n+(15—21) 点闪避值\n护甲与闪避提高 (21—26)%",
       "textTw": "+(17—23)護甲值\n+(15—21)閃避值\n增加(21—26)%護甲值和閃避",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionratingincreasedarmourandevasion|护甲点闪避值护甲与闪避提高|護甲點閃避值護甲與閃避提高|護甲值閃避值增加護甲值和閃避|护甲值闪避值增加护甲值和闪避|hjdsbzhjysbtg|hjdsbzhjysbdg|hjzsbzzjhjzhsb"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7909,7 +8088,8 @@
       "textEn": "+(17—23) to Armour\n+(7—8) to maximum Energy Shield\n(21—26)% increased Armour and Energy Shield",
       "textCn": "+(17—23) 护甲\n+(7—8) 能量护盾上限\n护甲与能量护盾提高 (21—26)%",
       "textTw": "+(17—23)護甲值\n+(7—8)最大能量護盾\n增加(21—26)%護甲值和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshieldincreasedarmourandenergyshield|护甲能量护盾上限护甲与能量护盾提高|護甲能量護盾上限護甲與能量護盾提高|護甲值最大能量護盾增加護甲值和能量護盾|护甲值最大能量护盾增加护甲值和能量护盾|hjnlhdsxhjynlhdtg|hjnlhdsxhjynlhddg|hjzzdnlhdzjhjzhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7920,7 +8100,8 @@
       "textEn": "+(15—21) to Evasion Rating\n+(7—8) to maximum Energy Shield\n(21—26)% increased Evasion and Energy Shield",
       "textCn": "+(15—21) 点闪避值\n+(7—8) 能量护盾上限\n闪避与能量护盾提高 (21—26)%",
       "textTw": "+(15—21)閃避值\n+(7—8)最大能量護盾\n增加(21—26)%閃避和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshieldincreasedevasionandenergyshield|点闪避值能量护盾上限闪避与能量护盾提高|點閃避值能量護盾上限閃避與能量護盾提高|閃避值最大能量護盾增加閃避和能量護盾|闪避值最大能量护盾增加闪避和能量护盾|dsbznlhdsxsbynlhdtg|dsbznlhdsxsbynlhddg|sbzzdnlhdzjsbhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7931,7 +8112,8 @@
       "textEn": "+(10—29) to Armour\n(14—20)% increased Armour",
       "textCn": "+(10—29) 护甲\n护甲提高 (14—20)%",
       "textTw": "+(10—29)護甲值\n增加(14—20)%護甲值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourincreasedarmour|护甲护甲提高|護甲護甲提高|護甲值增加護甲值|护甲值增加护甲值|hjhjtg|hjhjdg|hjzzjhjz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7942,7 +8124,8 @@
       "textEn": "+(7—26) to Evasion Rating\n(14—20)% increased Evasion Rating",
       "textCn": "+(7—26) 点闪避值\n闪避值提高 (14—20)%",
       "textTw": "+(7—26)閃避值\n增加(14—20)%閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingincreasedevasionrating|点闪避值闪避值提高|點閃避值閃避值提高|閃避值增加閃避值|闪避值增加闪避值|dsbzsbztg|dsbzsbzdg|sbzzjsbz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7953,7 +8136,8 @@
       "textEn": "+(8—13) to maximum Energy Shield\n(14—20)% increased Energy Shield",
       "textCn": "+(8—13) 能量护盾上限\n能量护盾提高 (14—20)%",
       "textTw": "+(8—13)最大能量護盾\n增加(14—20)%能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "tomaximumenergyshieldincreasedenergyshield|能量护盾上限能量护盾提高|能量護盾上限能量護盾提高|最大能量護盾增加能量護盾|最大能量护盾增加能量护盾|nlhdsxnlhdtg|nlhdsxnlhddg|zdnlhdzjnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7964,7 +8148,8 @@
       "textEn": "+(6—16) to Armour\n+(4—14) to Evasion Rating\n(14—20)% increased Armour and Evasion",
       "textCn": "+(6—16) 护甲\n+(4—14) 点闪避值\n护甲与闪避提高 (14—20)%",
       "textTw": "+(6—16)護甲值\n+(4—14)閃避值\n增加(14—20)%護甲值和閃避",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionratingincreasedarmourandevasion|护甲点闪避值护甲与闪避提高|護甲點閃避值護甲與閃避提高|護甲值閃避值增加護甲值和閃避|护甲值闪避值增加护甲值和闪避|hjdsbzhjysbtg|hjdsbzhjysbdg|hjzsbzzjhjzhsb"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7975,7 +8160,8 @@
       "textEn": "+(6—16) to Armour\n+(5—6) to maximum Energy Shield\n(14—20)% increased Armour and Energy Shield",
       "textCn": "+(6—16) 护甲\n+(5—6) 能量护盾上限\n护甲与能量护盾提高 (14—20)%",
       "textTw": "+(6—16)護甲值\n+(5—6)最大能量護盾\n增加(14—20)%護甲值和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshieldincreasedarmourandenergyshield|护甲能量护盾上限护甲与能量护盾提高|護甲能量護盾上限護甲與能量護盾提高|護甲值最大能量護盾增加護甲值和能量護盾|护甲值最大能量护盾增加护甲值和能量护盾|hjnlhdsxhjynlhdtg|hjnlhdsxhjynlhddg|hjzzdnlhdzjhjzhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7986,7 +8172,8 @@
       "textEn": "+(4—14) to Evasion Rating\n+(5—6) to maximum Energy Shield\n(14—20)% increased Evasion and Energy Shield",
       "textCn": "+(4—14) 点闪避值\n+(5—6) 能量护盾上限\n闪避与能量护盾提高 (14—20)%",
       "textTw": "+(4—14)閃避值\n+(5—6)最大能量護盾\n增加(14—20)%閃避和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshieldincreasedevasionandenergyshield|点闪避值能量护盾上限闪避与能量护盾提高|點閃避值能量護盾上限閃避與能量護盾提高|閃避值最大能量護盾增加閃避和能量護盾|闪避值最大能量护盾增加闪避和能量护盾|dsbznlhdsxsbynlhdtg|dsbznlhdsxsbynlhddg|sbzzdnlhdzjsbhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -7997,7 +8184,8 @@
       "textEn": "+(5—9) to Armour\n(6—13)% increased Armour",
       "textCn": "+(5—9) 护甲\n护甲提高 (6—13)%",
       "textTw": "+(5—9)護甲值\n增加(6—13)%護甲值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourincreasedarmour|护甲护甲提高|護甲護甲提高|護甲值增加護甲值|护甲值增加护甲值|hjhjtg|hjhjdg|hjzzjhjz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -8008,7 +8196,8 @@
       "textEn": "+(4—6) to Evasion Rating\n(6—13)% increased Evasion Rating",
       "textCn": "+(4—6) 点闪避值\n闪避值提高 (6—13)%",
       "textTw": "+(4—6)閃避值\n增加(6—13)%閃避值",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingincreasedevasionrating|点闪避值闪避值提高|點閃避值閃避值提高|閃避值增加閃避值|闪避值增加闪避值|dsbzsbztg|dsbzsbzdg|sbzzjsbz"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -8019,7 +8208,8 @@
       "textEn": "+(4—7) to maximum Energy Shield\n(6—13)% increased Energy Shield",
       "textCn": "+(4—7) 能量护盾上限\n能量护盾提高 (6—13)%",
       "textTw": "+(4—7)最大能量護盾\n增加(6—13)%能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "tomaximumenergyshieldincreasedenergyshield|能量护盾上限能量护盾提高|能量護盾上限能量護盾提高|最大能量護盾增加能量護盾|最大能量护盾增加能量护盾|nlhdsxnlhdtg|nlhdsxnlhddg|zdnlhdzjnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -8030,7 +8220,8 @@
       "textEn": "+(3—5) to Armour\n+(2—3) to Evasion Rating\n(6—13)% increased Armour and Evasion",
       "textCn": "+(3—5) 护甲\n+(2—3) 点闪避值\n护甲与闪避提高 (6—13)%",
       "textTw": "+(3—5)護甲值\n+(2—3)閃避值\n增加(6—13)%護甲值和閃避",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtoevasionratingincreasedarmourandevasion|护甲点闪避值护甲与闪避提高|護甲點閃避值護甲與閃避提高|護甲值閃避值增加護甲值和閃避|护甲值闪避值增加护甲值和闪避|hjdsbzhjysbtg|hjdsbzhjysbdg|hjzsbzzjhjzhsb"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -8041,7 +8232,8 @@
       "textEn": "+(3—5) to Armour\n+(2—4) to maximum Energy Shield\n(6—13)% increased Armour and Energy Shield",
       "textCn": "+(3—5) 护甲\n+(2—4) 能量护盾上限\n护甲与能量护盾提高 (6—13)%",
       "textTw": "+(3—5)護甲值\n+(2—4)最大能量護盾\n增加(6—13)%護甲值和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toarmourtomaximumenergyshieldincreasedarmourandenergyshield|护甲能量护盾上限护甲与能量护盾提高|護甲能量護盾上限護甲與能量護盾提高|護甲值最大能量護盾增加護甲值和能量護盾|护甲值最大能量护盾增加护甲值和能量护盾|hjnlhdsxhjynlhdtg|hjnlhdsxhjynlhddg|hjzzdnlhdzjhjzhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndDefencePercent",
@@ -8052,7 +8244,8 @@
       "textEn": "+(2—3) to Evasion Rating\n+(2—4) to maximum Energy Shield\n(6—13)% increased Evasion and Energy Shield",
       "textCn": "+(2—3) 点闪避值\n+(2—4) 能量护盾上限\n闪避与能量护盾提高 (6—13)%",
       "textTw": "+(2—3)閃避值\n+(2—4)最大能量護盾\n增加(6—13)%閃避和能量護盾",
-      "statId": null
+      "statId": null,
+      "searchKey": "toevasionratingtomaximumenergyshieldincreasedevasionandenergyshield|点闪避值能量护盾上限闪避与能量护盾提高|點閃避值能量護盾上限閃避與能量護盾提高|閃避值最大能量護盾增加閃避和能量護盾|闪避值最大能量护盾增加闪避和能量护盾|dsbznlhdsxsbynlhdtg|dsbznlhdsxsbynlhddg|sbzzdnlhdzjsbhnlhd"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8063,7 +8256,8 @@
       "textEn": "(39—42)% increased Armour\n+(42—49) to maximum Life",
       "textCn": "护甲提高 (39—42)%\n+(42—49) 生命上限",
       "textTw": "增加(39—42)%護甲值\n+(42—49)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourtomaximumlife|护甲提高生命上限|護甲提高生命上限|增加護甲值最大生命|增加护甲值最大生命|hjtgsmsx|hjdgsmsx|zjhjzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8074,7 +8268,8 @@
       "textEn": "(39—42)% increased Evasion Rating\n+(42—49) to maximum Life",
       "textCn": "闪避值提高 (39—42)%\n+(42—49) 生命上限",
       "textTw": "增加(39—42)%閃避值\n+(42—49)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionratingtomaximumlife|闪避值提高生命上限|閃避值提高生命上限|增加閃避值最大生命|增加闪避值最大生命|sbztgsmsx|sbzdgsmsx|zjsbzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8085,7 +8280,8 @@
       "textEn": "(39—42)% increased Energy Shield\n+(42—49) to maximum Life",
       "textCn": "能量护盾提高 (39—42)%\n+(42—49) 生命上限",
       "textTw": "增加(39—42)%能量護盾\n+(42—49)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedenergyshieldtomaximumlife|能量护盾提高生命上限|能量護盾提高生命上限|增加能量護盾最大生命|增加能量护盾最大生命|nlhdtgsmsx|nlhddgsmsx|zjnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8096,7 +8292,8 @@
       "textEn": "(39—42)% increased Armour and Evasion\n+(42—49) to maximum Life",
       "textCn": "护甲与闪避提高 (39—42)%\n+(42—49) 生命上限",
       "textTw": "增加(39—42)%護甲值和閃避\n+(42—49)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandevasiontomaximumlife|护甲与闪避提高生命上限|護甲與閃避提高生命上限|增加護甲值和閃避最大生命|增加护甲值和闪避最大生命|hjysbtgsmsx|hjysbdgsmsx|zjhjzhsbzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8107,7 +8304,8 @@
       "textEn": "(39—42)% increased Armour and Energy Shield\n+(42—49) to maximum Life",
       "textCn": "护甲与能量护盾提高 (39—42)%\n+(42—49) 生命上限",
       "textTw": "增加(39—42)%護甲值和能量護盾\n+(42—49)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandenergyshieldtomaximumlife|护甲与能量护盾提高生命上限|護甲與能量護盾提高生命上限|增加護甲值和能量護盾最大生命|增加护甲值和能量护盾最大生命|hjynlhdtgsmsx|hjynlhddgsmsx|zjhjzhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8118,7 +8316,8 @@
       "textEn": "(39—42)% increased Evasion and Energy Shield\n+(42—49) to maximum Life",
       "textCn": "闪避与能量护盾提高 (39—42)%\n+(42—49) 生命上限",
       "textTw": "增加(39—42)%閃避和能量護盾\n+(42—49)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionandenergyshieldtomaximumlife|闪避与能量护盾提高生命上限|閃避與能量護盾提高生命上限|增加閃避和能量護盾最大生命|增加闪避和能量护盾最大生命|sbynlhdtgsmsx|sbynlhddgsmsx|zjsbhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8129,7 +8328,8 @@
       "textEn": "(33—38)% increased Armour\n+(33—41) to maximum Life",
       "textCn": "护甲提高 (33—38)%\n+(33—41) 生命上限",
       "textTw": "增加(33—38)%護甲值\n+(33—41)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourtomaximumlife|护甲提高生命上限|護甲提高生命上限|增加護甲值最大生命|增加护甲值最大生命|hjtgsmsx|hjdgsmsx|zjhjzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8140,7 +8340,8 @@
       "textEn": "(33—38)% increased Evasion Rating\n+(33—41) to maximum Life",
       "textCn": "闪避值提高 (33—38)%\n+(33—41) 生命上限",
       "textTw": "增加(33—38)%閃避值\n+(33—41)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionratingtomaximumlife|闪避值提高生命上限|閃避值提高生命上限|增加閃避值最大生命|增加闪避值最大生命|sbztgsmsx|sbzdgsmsx|zjsbzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8151,7 +8352,8 @@
       "textEn": "(33—38)% increased Energy Shield\n+(33—41) to maximum Life",
       "textCn": "能量护盾提高 (33—38)%\n+(33—41) 生命上限",
       "textTw": "增加(33—38)%能量護盾\n+(33—41)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedenergyshieldtomaximumlife|能量护盾提高生命上限|能量護盾提高生命上限|增加能量護盾最大生命|增加能量护盾最大生命|nlhdtgsmsx|nlhddgsmsx|zjnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8162,7 +8364,8 @@
       "textEn": "(33—38)% increased Armour and Evasion\n+(33—41) to maximum Life",
       "textCn": "护甲与闪避提高 (33—38)%\n+(33—41) 生命上限",
       "textTw": "增加(33—38)%護甲值和閃避\n+(33—41)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandevasiontomaximumlife|护甲与闪避提高生命上限|護甲與閃避提高生命上限|增加護甲值和閃避最大生命|增加护甲值和闪避最大生命|hjysbtgsmsx|hjysbdgsmsx|zjhjzhsbzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8173,7 +8376,8 @@
       "textEn": "(33—38)% increased Armour and Energy Shield\n+(33—41) to maximum Life",
       "textCn": "护甲与能量护盾提高 (33—38)%\n+(33—41) 生命上限",
       "textTw": "增加(33—38)%護甲值和能量護盾\n+(33—41)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandenergyshieldtomaximumlife|护甲与能量护盾提高生命上限|護甲與能量護盾提高生命上限|增加護甲值和能量護盾最大生命|增加护甲值和能量护盾最大生命|hjynlhdtgsmsx|hjynlhddgsmsx|zjhjzhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8184,7 +8388,8 @@
       "textEn": "(33—38)% increased Evasion and Energy Shield\n+(33—41) to maximum Life",
       "textCn": "闪避与能量护盾提高 (33—38)%\n+(33—41) 生命上限",
       "textTw": "增加(33—38)%閃避和能量護盾\n+(33—41)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionandenergyshieldtomaximumlife|闪避与能量护盾提高生命上限|閃避與能量護盾提高生命上限|增加閃避和能量護盾最大生命|增加闪避和能量护盾最大生命|sbynlhdtgsmsx|sbynlhddgsmsx|zjsbhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8195,7 +8400,8 @@
       "textEn": "(27—32)% increased Armour\n+(26—32) to maximum Life",
       "textCn": "护甲提高 (27—32)%\n+(26—32) 生命上限",
       "textTw": "增加(27—32)%護甲值\n+(26—32)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourtomaximumlife|护甲提高生命上限|護甲提高生命上限|增加護甲值最大生命|增加护甲值最大生命|hjtgsmsx|hjdgsmsx|zjhjzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8206,7 +8412,8 @@
       "textEn": "(27—32)% increased Evasion Rating\n+(26—32) to maximum Life",
       "textCn": "闪避值提高 (27—32)%\n+(26—32) 生命上限",
       "textTw": "增加(27—32)%閃避值\n+(26—32)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionratingtomaximumlife|闪避值提高生命上限|閃避值提高生命上限|增加閃避值最大生命|增加闪避值最大生命|sbztgsmsx|sbzdgsmsx|zjsbzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8217,7 +8424,8 @@
       "textEn": "(27—32)% increased Energy Shield\n+(26—32) to maximum Life",
       "textCn": "能量护盾提高 (27—32)%\n+(26—32) 生命上限",
       "textTw": "增加(27—32)%能量護盾\n+(26—32)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedenergyshieldtomaximumlife|能量护盾提高生命上限|能量護盾提高生命上限|增加能量護盾最大生命|增加能量护盾最大生命|nlhdtgsmsx|nlhddgsmsx|zjnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8228,7 +8436,8 @@
       "textEn": "(27—32)% increased Armour and Evasion\n+(26—32) to maximum Life",
       "textCn": "护甲与闪避提高 (27—32)%\n+(26—32) 生命上限",
       "textTw": "增加(27—32)%護甲值和閃避\n+(26—32)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandevasiontomaximumlife|护甲与闪避提高生命上限|護甲與閃避提高生命上限|增加護甲值和閃避最大生命|增加护甲值和闪避最大生命|hjysbtgsmsx|hjysbdgsmsx|zjhjzhsbzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8239,7 +8448,8 @@
       "textEn": "(27—32)% increased Armour and Energy Shield\n+(26—32) to maximum Life",
       "textCn": "护甲与能量护盾提高 (27—32)%\n+(26—32) 生命上限",
       "textTw": "增加(27—32)%護甲值和能量護盾\n+(26—32)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandenergyshieldtomaximumlife|护甲与能量护盾提高生命上限|護甲與能量護盾提高生命上限|增加護甲值和能量護盾最大生命|增加护甲值和能量护盾最大生命|hjynlhdtgsmsx|hjynlhddgsmsx|zjhjzhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8250,7 +8460,8 @@
       "textEn": "(27—32)% increased Evasion and Energy Shield\n+(26—32) to maximum Life",
       "textCn": "闪避与能量护盾提高 (27—32)%\n+(26—32) 生命上限",
       "textTw": "增加(27—32)%閃避和能量護盾\n+(26—32)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionandenergyshieldtomaximumlife|闪避与能量护盾提高生命上限|閃避與能量護盾提高生命上限|增加閃避和能量護盾最大生命|增加闪避和能量护盾最大生命|sbynlhdtgsmsx|sbynlhddgsmsx|zjsbhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8261,7 +8472,8 @@
       "textEn": "(21—26)% increased Armour\n+(20—25) to maximum Life",
       "textCn": "护甲提高 (21—26)%\n+(20—25) 生命上限",
       "textTw": "增加(21—26)%護甲值\n+(20—25)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourtomaximumlife|护甲提高生命上限|護甲提高生命上限|增加護甲值最大生命|增加护甲值最大生命|hjtgsmsx|hjdgsmsx|zjhjzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8272,7 +8484,8 @@
       "textEn": "(21—26)% increased Evasion Rating\n+(20—25) to maximum Life",
       "textCn": "闪避值提高 (21—26)%\n+(20—25) 生命上限",
       "textTw": "增加(21—26)%閃避值\n+(20—25)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionratingtomaximumlife|闪避值提高生命上限|閃避值提高生命上限|增加閃避值最大生命|增加闪避值最大生命|sbztgsmsx|sbzdgsmsx|zjsbzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8283,7 +8496,8 @@
       "textEn": "(21—26)% increased Energy Shield\n+(20—25) to maximum Life",
       "textCn": "能量护盾提高 (21—26)%\n+(20—25) 生命上限",
       "textTw": "增加(21—26)%能量護盾\n+(20—25)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedenergyshieldtomaximumlife|能量护盾提高生命上限|能量護盾提高生命上限|增加能量護盾最大生命|增加能量护盾最大生命|nlhdtgsmsx|nlhddgsmsx|zjnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8294,7 +8508,8 @@
       "textEn": "(21—26)% increased Armour and Evasion\n+(20—25) to maximum Life",
       "textCn": "护甲与闪避提高 (21—26)%\n+(20—25) 生命上限",
       "textTw": "增加(21—26)%護甲值和閃避\n+(20—25)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandevasiontomaximumlife|护甲与闪避提高生命上限|護甲與閃避提高生命上限|增加護甲值和閃避最大生命|增加护甲值和闪避最大生命|hjysbtgsmsx|hjysbdgsmsx|zjhjzhsbzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8305,7 +8520,8 @@
       "textEn": "(21—26)% increased Armour and Energy Shield\n+(20—25) to maximum Life",
       "textCn": "护甲与能量护盾提高 (21—26)%\n+(20—25) 生命上限",
       "textTw": "增加(21—26)%護甲值和能量護盾\n+(20—25)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandenergyshieldtomaximumlife|护甲与能量护盾提高生命上限|護甲與能量護盾提高生命上限|增加護甲值和能量護盾最大生命|增加护甲值和能量护盾最大生命|hjynlhdtgsmsx|hjynlhddgsmsx|zjhjzhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8316,7 +8532,8 @@
       "textEn": "(21—26)% increased Evasion and Energy Shield\n+(20—25) to maximum Life",
       "textCn": "闪避与能量护盾提高 (21—26)%\n+(20—25) 生命上限",
       "textTw": "增加(21—26)%閃避和能量護盾\n+(20—25)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionandenergyshieldtomaximumlife|闪避与能量护盾提高生命上限|閃避與能量護盾提高生命上限|增加閃避和能量護盾最大生命|增加闪避和能量护盾最大生命|sbynlhdtgsmsx|sbynlhddgsmsx|zjsbhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8327,7 +8544,8 @@
       "textEn": "(14—20)% increased Armour\n+(11—19) to maximum Life",
       "textCn": "护甲提高 (14—20)%\n+(11—19) 生命上限",
       "textTw": "增加(14—20)%護甲值\n+(11—19)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourtomaximumlife|护甲提高生命上限|護甲提高生命上限|增加護甲值最大生命|增加护甲值最大生命|hjtgsmsx|hjdgsmsx|zjhjzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8338,7 +8556,8 @@
       "textEn": "(14—20)% increased Evasion Rating\n+(11—19) to maximum Life",
       "textCn": "闪避值提高 (14—20)%\n+(11—19) 生命上限",
       "textTw": "增加(14—20)%閃避值\n+(11—19)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionratingtomaximumlife|闪避值提高生命上限|閃避值提高生命上限|增加閃避值最大生命|增加闪避值最大生命|sbztgsmsx|sbzdgsmsx|zjsbzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8349,7 +8568,8 @@
       "textEn": "(14—20)% increased Energy Shield\n+(11—19) to maximum Life",
       "textCn": "能量护盾提高 (14—20)%\n+(11—19) 生命上限",
       "textTw": "增加(14—20)%能量護盾\n+(11—19)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedenergyshieldtomaximumlife|能量护盾提高生命上限|能量護盾提高生命上限|增加能量護盾最大生命|增加能量护盾最大生命|nlhdtgsmsx|nlhddgsmsx|zjnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8360,7 +8580,8 @@
       "textEn": "(14—20)% increased Armour and Evasion\n+(11—19) to maximum Life",
       "textCn": "护甲与闪避提高 (14—20)%\n+(11—19) 生命上限",
       "textTw": "增加(14—20)%護甲值和閃避\n+(11—19)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandevasiontomaximumlife|护甲与闪避提高生命上限|護甲與閃避提高生命上限|增加護甲值和閃避最大生命|增加护甲值和闪避最大生命|hjysbtgsmsx|hjysbdgsmsx|zjhjzhsbzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8371,7 +8592,8 @@
       "textEn": "(14—20)% increased Armour and Energy Shield\n+(11—19) to maximum Life",
       "textCn": "护甲与能量护盾提高 (14—20)%\n+(11—19) 生命上限",
       "textTw": "增加(14—20)%護甲值和能量護盾\n+(11—19)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandenergyshieldtomaximumlife|护甲与能量护盾提高生命上限|護甲與能量護盾提高生命上限|增加護甲值和能量護盾最大生命|增加护甲值和能量护盾最大生命|hjynlhdtgsmsx|hjynlhddgsmsx|zjhjzhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8382,7 +8604,8 @@
       "textEn": "(14—20)% increased Evasion and Energy Shield\n+(11—19) to maximum Life",
       "textCn": "闪避与能量护盾提高 (14—20)%\n+(11—19) 生命上限",
       "textTw": "增加(14—20)%閃避和能量護盾\n+(11—19)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionandenergyshieldtomaximumlife|闪避与能量护盾提高生命上限|閃避與能量護盾提高生命上限|增加閃避和能量護盾最大生命|增加闪避和能量护盾最大生命|sbynlhdtgsmsx|sbynlhddgsmsx|zjsbhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8393,7 +8616,8 @@
       "textEn": "(6—13)% increased Armour\n+(7—10) to maximum Life",
       "textCn": "护甲提高 (6—13)%\n+(7—10) 生命上限",
       "textTw": "增加(6—13)%護甲值\n+(7—10)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourtomaximumlife|护甲提高生命上限|護甲提高生命上限|增加護甲值最大生命|增加护甲值最大生命|hjtgsmsx|hjdgsmsx|zjhjzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8404,7 +8628,8 @@
       "textEn": "(6—13)% increased Evasion Rating\n+(7—10) to maximum Life",
       "textCn": "闪避值提高 (6—13)%\n+(7—10) 生命上限",
       "textTw": "增加(6—13)%閃避值\n+(7—10)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionratingtomaximumlife|闪避值提高生命上限|閃避值提高生命上限|增加閃避值最大生命|增加闪避值最大生命|sbztgsmsx|sbzdgsmsx|zjsbzzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8415,7 +8640,8 @@
       "textEn": "(6—13)% increased Energy Shield\n+(7—10) to maximum Life",
       "textCn": "能量护盾提高 (6—13)%\n+(7—10) 生命上限",
       "textTw": "增加(6—13)%能量護盾\n+(7—10)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedenergyshieldtomaximumlife|能量护盾提高生命上限|能量護盾提高生命上限|增加能量護盾最大生命|增加能量护盾最大生命|nlhdtgsmsx|nlhddgsmsx|zjnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8426,7 +8652,8 @@
       "textEn": "(6—13)% increased Armour and Evasion\n+(7—10) to maximum Life",
       "textCn": "护甲与闪避提高 (6—13)%\n+(7—10) 生命上限",
       "textTw": "增加(6—13)%護甲值和閃避\n+(7—10)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandevasiontomaximumlife|护甲与闪避提高生命上限|護甲與閃避提高生命上限|增加護甲值和閃避最大生命|增加护甲值和闪避最大生命|hjysbtgsmsx|hjysbdgsmsx|zjhjzhsbzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8437,7 +8664,8 @@
       "textEn": "(6—13)% increased Armour and Energy Shield\n+(7—10) to maximum Life",
       "textCn": "护甲与能量护盾提高 (6—13)%\n+(7—10) 生命上限",
       "textTw": "增加(6—13)%護甲值和能量護盾\n+(7—10)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedarmourandenergyshieldtomaximumlife|护甲与能量护盾提高生命上限|護甲與能量護盾提高生命上限|增加護甲值和能量護盾最大生命|增加护甲值和能量护盾最大生命|hjynlhdtgsmsx|hjynlhddgsmsx|zjhjzhnlhdzdsm"
      },
      {
       "family": "BaseLocalDefencesAndLife",
@@ -8448,7 +8676,8 @@
       "textEn": "(6—13)% increased Evasion and Energy Shield\n+(7—10) to maximum Life",
       "textCn": "闪避与能量护盾提高 (6—13)%\n+(7—10) 生命上限",
       "textTw": "增加(6—13)%閃避和能量護盾\n+(7—10)最大生命",
-      "statId": null
+      "statId": null,
+      "searchKey": "increasedevasionandenergyshieldtomaximumlife|闪避与能量护盾提高生命上限|閃避與能量護盾提高生命上限|增加閃避和能量護盾最大生命|增加闪避和能量护盾最大生命|sbynlhdtgsmsx|sbynlhddgsmsx|zjsbhnlhdzdsm"
      },
      {
       "family": "BaseSpirit",
@@ -8459,7 +8688,8 @@
       "textEn": "+(57—61) to Spirit",
       "textCn": "+(57—61) 精魂",
       "textTw": "+(57—61)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "BaseSpirit",
@@ -8470,7 +8700,8 @@
       "textEn": "+(54—56) to Spirit",
       "textCn": "+(54—56) 精魂",
       "textTw": "+(54—56)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "BaseSpirit",
@@ -8481,7 +8712,8 @@
       "textEn": "+(51—53) to Spirit",
       "textCn": "+(51—53) 精魂",
       "textTw": "+(51—53)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "BaseSpirit",
@@ -8492,7 +8724,8 @@
       "textEn": "+(47—50) to Spirit",
       "textCn": "+(47—50) 精魂",
       "textTw": "+(47—50)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "BaseSpirit",
@@ -8503,7 +8736,8 @@
       "textEn": "+(43—46) to Spirit",
       "textCn": "+(43—46) 精魂",
       "textTw": "+(43—46)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "BaseSpirit",
@@ -8514,7 +8748,8 @@
       "textEn": "+(38—42) to Spirit",
       "textCn": "+(38—42) 精魂",
       "textTw": "+(38—42)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "BaseSpirit",
@@ -8525,7 +8760,8 @@
       "textEn": "+(34—37) to Spirit",
       "textCn": "+(34—37) 精魂",
       "textTw": "+(34—37)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "BaseSpirit",
@@ -8536,7 +8772,8 @@
       "textEn": "+(30—33) to Spirit",
       "textCn": "+(30—33) 精魂",
       "textTw": "+(30—33)精魂",
-      "statId": "explicit.stat_3981240776"
+      "statId": "explicit.stat_3981240776",
+      "searchKey": "tospirit|精魂|jh"
      },
      {
       "family": "DefencesPercent",
@@ -8547,7 +8784,8 @@
       "textEn": "(101—110)% increased Armour",
       "textCn": "护甲提高 (101—110)%",
       "textTw": "增加(101—110)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -8558,7 +8796,8 @@
       "textEn": "(101—110)% increased Evasion Rating",
       "textCn": "闪避值提高 (101—110)%",
       "textTw": "增加(101—110)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -8569,7 +8808,8 @@
       "textEn": "(101—110)% increased Energy Shield",
       "textCn": "能量护盾提高 (101—110)%",
       "textTw": "增加(101—110)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8580,7 +8820,8 @@
       "textEn": "(101—110)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (101—110)%",
       "textTw": "增加(101—110)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -8591,7 +8832,8 @@
       "textEn": "(101—110)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (101—110)%",
       "textTw": "增加(101—110)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8602,7 +8844,8 @@
       "textEn": "(101—110)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (101—110)%",
       "textTw": "增加(101—110)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8613,7 +8856,8 @@
       "textEn": "(101—110)% increased Armour, Evasion and Energy Shield",
       "textCn": "护甲、闪避和能量护盾提高 (101—110)%",
       "textTw": "增加(101—110)%護甲值、閃避和能量護盾",
-      "statId": "explicit.stat_3523867985"
+      "statId": "explicit.stat_3523867985",
+      "searchKey": "increasedarmourevasionandenergyshield|护甲、闪避和能量护盾提高|護甲、閃避和能量護盾提高|增加護甲值、閃避和能量護盾|增加护甲值、闪避和能量护盾|hjsbhnlhdtg|hjsbhnlhddg|zjhjzsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8624,7 +8868,8 @@
       "textEn": "(92—100)% increased Armour",
       "textCn": "护甲提高 (92—100)%",
       "textTw": "增加(92—100)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -8635,7 +8880,8 @@
       "textEn": "(92—100)% increased Evasion Rating",
       "textCn": "闪避值提高 (92—100)%",
       "textTw": "增加(92—100)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -8646,7 +8892,8 @@
       "textEn": "(92—100)% increased Energy Shield",
       "textCn": "能量护盾提高 (92—100)%",
       "textTw": "增加(92—100)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8657,7 +8904,8 @@
       "textEn": "(92—100)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (92—100)%",
       "textTw": "增加(92—100)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -8668,7 +8916,8 @@
       "textEn": "(92—100)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (92—100)%",
       "textTw": "增加(92—100)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8679,7 +8928,8 @@
       "textEn": "(92—100)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (92—100)%",
       "textTw": "增加(92—100)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8690,7 +8940,8 @@
       "textEn": "(92—100)% increased Armour, Evasion and Energy Shield",
       "textCn": "护甲、闪避和能量护盾提高 (92—100)%",
       "textTw": "增加(92—100)%護甲值、閃避和能量護盾",
-      "statId": "explicit.stat_3523867985"
+      "statId": "explicit.stat_3523867985",
+      "searchKey": "increasedarmourevasionandenergyshield|护甲、闪避和能量护盾提高|護甲、閃避和能量護盾提高|增加護甲值、閃避和能量護盾|增加护甲值、闪避和能量护盾|hjsbhnlhdtg|hjsbhnlhddg|zjhjzsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8701,7 +8952,8 @@
       "textEn": "(80—91)% increased Armour",
       "textCn": "护甲提高 (80—91)%",
       "textTw": "增加(80—91)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -8712,7 +8964,8 @@
       "textEn": "(80—91)% increased Evasion Rating",
       "textCn": "闪避值提高 (80—91)%",
       "textTw": "增加(80—91)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -8723,7 +8976,8 @@
       "textEn": "(80—91)% increased Energy Shield",
       "textCn": "能量护盾提高 (80—91)%",
       "textTw": "增加(80—91)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8734,7 +8988,8 @@
       "textEn": "(80—91)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (80—91)%",
       "textTw": "增加(80—91)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -8745,7 +9000,8 @@
       "textEn": "(80—91)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (80—91)%",
       "textTw": "增加(80—91)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8756,7 +9012,8 @@
       "textEn": "(80—91)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (80—91)%",
       "textTw": "增加(80—91)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8767,7 +9024,8 @@
       "textEn": "(68—79)% increased Armour",
       "textCn": "护甲提高 (68—79)%",
       "textTw": "增加(68—79)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -8778,7 +9036,8 @@
       "textEn": "(68—79)% increased Evasion Rating",
       "textCn": "闪避值提高 (68—79)%",
       "textTw": "增加(68—79)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -8789,7 +9048,8 @@
       "textEn": "(68—79)% increased Energy Shield",
       "textCn": "能量护盾提高 (68—79)%",
       "textTw": "增加(68—79)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8800,7 +9060,8 @@
       "textEn": "(68—79)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (68—79)%",
       "textTw": "增加(68—79)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -8811,7 +9072,8 @@
       "textEn": "(68—79)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (68—79)%",
       "textTw": "增加(68—79)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8822,7 +9084,8 @@
       "textEn": "(68—79)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (68—79)%",
       "textTw": "增加(68—79)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8833,7 +9096,8 @@
       "textEn": "(56—67)% increased Armour",
       "textCn": "护甲提高 (56—67)%",
       "textTw": "增加(56—67)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -8844,7 +9108,8 @@
       "textEn": "(56—67)% increased Evasion Rating",
       "textCn": "闪避值提高 (56—67)%",
       "textTw": "增加(56—67)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -8855,7 +9120,8 @@
       "textEn": "(56—67)% increased Energy Shield",
       "textCn": "能量护盾提高 (56—67)%",
       "textTw": "增加(56—67)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8866,7 +9132,8 @@
       "textEn": "(56—67)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (56—67)%",
       "textTw": "增加(56—67)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -8877,7 +9144,8 @@
       "textEn": "(56—67)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (56—67)%",
       "textTw": "增加(56—67)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8888,7 +9156,8 @@
       "textEn": "(56—67)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (56—67)%",
       "textTw": "增加(56—67)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8899,7 +9168,8 @@
       "textEn": "(43—55)% increased Armour",
       "textCn": "护甲提高 (43—55)%",
       "textTw": "增加(43—55)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -8910,7 +9180,8 @@
       "textEn": "(43—55)% increased Evasion Rating",
       "textCn": "闪避值提高 (43—55)%",
       "textTw": "增加(43—55)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -8921,7 +9192,8 @@
       "textEn": "(43—55)% increased Energy Shield",
       "textCn": "能量护盾提高 (43—55)%",
       "textTw": "增加(43—55)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8932,7 +9204,8 @@
       "textEn": "(43—55)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (43—55)%",
       "textTw": "增加(43—55)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -8943,7 +9216,8 @@
       "textEn": "(43—55)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (43—55)%",
       "textTw": "增加(43—55)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8954,7 +9228,8 @@
       "textEn": "(43—55)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (43—55)%",
       "textTw": "增加(43—55)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8965,7 +9240,8 @@
       "textEn": "(27—42)% increased Armour",
       "textCn": "护甲提高 (27—42)%",
       "textTw": "增加(27—42)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -8976,7 +9252,8 @@
       "textEn": "(27—42)% increased Evasion Rating",
       "textCn": "闪避值提高 (27—42)%",
       "textTw": "增加(27—42)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -8987,7 +9264,8 @@
       "textEn": "(27—42)% increased Energy Shield",
       "textCn": "能量护盾提高 (27—42)%",
       "textTw": "增加(27—42)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -8998,7 +9276,8 @@
       "textEn": "(27—42)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (27—42)%",
       "textTw": "增加(27—42)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -9009,7 +9288,8 @@
       "textEn": "(27—42)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (27—42)%",
       "textTw": "增加(27—42)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -9020,7 +9300,8 @@
       "textEn": "(27—42)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (27—42)%",
       "textTw": "增加(27—42)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -9031,7 +9312,8 @@
       "textEn": "(15—26)% increased Armour",
       "textCn": "护甲提高 (15—26)%",
       "textTw": "增加(15—26)%護甲值",
-      "statId": "explicit.stat_2866361420"
+      "statId": "explicit.stat_2866361420",
+      "searchKey": "increasedarmour|护甲提高|護甲提高|增加護甲值|增加护甲值|hjtg|hjdg|zjhjz"
      },
      {
       "family": "DefencesPercent",
@@ -9042,7 +9324,8 @@
       "textEn": "(15—26)% increased Evasion Rating",
       "textCn": "闪避值提高 (15—26)%",
       "textTw": "增加(15—26)%閃避值",
-      "statId": "explicit.stat_2106365538"
+      "statId": "explicit.stat_2106365538",
+      "searchKey": "increasedevasionrating|闪避值提高|閃避值提高|增加閃避值|增加闪避值|sbztg|sbzdg|zjsbz"
      },
      {
       "family": "DefencesPercent",
@@ -9053,7 +9336,8 @@
       "textEn": "(15—26)% increased Energy Shield",
       "textCn": "能量护盾提高 (15—26)%",
       "textTw": "增加(15—26)%能量護盾",
-      "statId": "explicit.stat_4015621042"
+      "statId": "explicit.stat_4015621042",
+      "searchKey": "increasedenergyshield|能量护盾提高|能量護盾提高|增加能量護盾|增加能量护盾|nlhdtg|nlhddg|zjnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -9064,7 +9348,8 @@
       "textEn": "(15—26)% increased Armour and Evasion",
       "textCn": "护甲与闪避提高 (15—26)%",
       "textTw": "增加(15—26)%護甲值和閃避",
-      "statId": "explicit.stat_2451402625"
+      "statId": "explicit.stat_2451402625",
+      "searchKey": "increasedarmourandevasion|护甲与闪避提高|護甲與閃避提高|增加護甲值和閃避|增加护甲值和闪避|hjysbtg|hjysbdg|zjhjzhsb"
      },
      {
       "family": "DefencesPercent",
@@ -9075,7 +9360,8 @@
       "textEn": "(15—26)% increased Armour and Energy Shield",
       "textCn": "护甲与能量护盾提高 (15—26)%",
       "textTw": "增加(15—26)%護甲值和能量護盾",
-      "statId": "explicit.stat_3321629045"
+      "statId": "explicit.stat_3321629045",
+      "searchKey": "increasedarmourandenergyshield|护甲与能量护盾提高|護甲與能量護盾提高|增加護甲值和能量護盾|增加护甲值和能量护盾|hjynlhdtg|hjynlhddg|zjhjzhnlhd"
      },
      {
       "family": "DefencesPercent",
@@ -9086,7 +9372,8 @@
       "textEn": "(15—26)% increased Evasion and Energy Shield",
       "textCn": "闪避与能量护盾提高 (15—26)%",
       "textTw": "增加(15—26)%閃避和能量護盾",
-      "statId": "explicit.stat_1999113824"
+      "statId": "explicit.stat_1999113824",
+      "searchKey": "increasedevasionandenergyshield|闪避与能量护盾提高|閃避與能量護盾提高|增加閃避和能量護盾|增加闪避和能量护盾|sbynlhdtg|sbynlhddg|zjsbhnlhd"
      },
      {
       "family": "IncreasedLife",
@@ -9097,7 +9384,8 @@
       "textEn": "+(200—214) to maximum Life",
       "textCn": "+(200—214) 生命上限",
       "textTw": "+(200—214)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9108,7 +9396,8 @@
       "textEn": "+(190—199) to maximum Life",
       "textCn": "+(190—199) 生命上限",
       "textTw": "+(190—199)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9119,7 +9408,8 @@
       "textEn": "+(175—189) to maximum Life",
       "textCn": "+(175—189) 生命上限",
       "textTw": "+(175—189)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9130,7 +9420,8 @@
       "textEn": "+(150—174) to maximum Life",
       "textCn": "+(150—174) 生命上限",
       "textTw": "+(150—174)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9141,7 +9432,8 @@
       "textEn": "+(120—149) to maximum Life",
       "textCn": "+(120—149) 生命上限",
       "textTw": "+(120—149)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9152,7 +9444,8 @@
       "textEn": "+(100—119) to maximum Life",
       "textCn": "+(100—119) 生命上限",
       "textTw": "+(100—119)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9163,7 +9456,8 @@
       "textEn": "+(85—99) to maximum Life",
       "textCn": "+(85—99) 生命上限",
       "textTw": "+(85—99)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9174,7 +9468,8 @@
       "textEn": "+(70—84) to maximum Life",
       "textCn": "+(70—84) 生命上限",
       "textTw": "+(70—84)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9185,7 +9480,8 @@
       "textEn": "+(60—69) to maximum Life",
       "textCn": "+(60—69) 生命上限",
       "textTw": "+(60—69)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9196,7 +9492,8 @@
       "textEn": "+(40—59) to maximum Life",
       "textCn": "+(40—59) 生命上限",
       "textTw": "+(40—59)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9207,7 +9504,8 @@
       "textEn": "+(30—39) to maximum Life",
       "textCn": "+(30—39) 生命上限",
       "textTw": "+(30—39)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9218,7 +9516,8 @@
       "textEn": "+(20—29) to maximum Life",
       "textCn": "+(20—29) 生命上限",
       "textTw": "+(20—29)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "IncreasedLife",
@@ -9229,7 +9528,8 @@
       "textEn": "+(10—19) to maximum Life",
       "textCn": "+(10—19) 生命上限",
       "textTw": "+(10—19)最大生命",
-      "statId": "explicit.stat_3299347043"
+      "statId": "explicit.stat_3299347043",
+      "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
      {
       "family": "Thorns",
@@ -9240,7 +9540,8 @@
       "textEn": "(101—151) to (152—220) Physical Thorns damage",
       "textCn": "(101—151) - (152—220) 物理荆棘伤害",
       "textTw": "(101—151)至(152—220)點物理荊棘傷害",
-      "statId": "explicit.stat_2881298780"
+      "statId": "explicit.stat_2881298780",
+      "searchKey": "tophysicalthornsdamage|物理荆棘伤害|物理荊棘傷害|至點物理荊棘傷害|至点物理荆棘伤害|wljjsh|zdwljjsh"
      },
      {
       "family": "Thorns",
@@ -9251,7 +9552,8 @@
       "textEn": "(64—97) to (98—145) Physical Thorns damage",
       "textCn": "(64—97) - (98—145) 物理荆棘伤害",
       "textTw": "(64—97)至(98—145)點物理荊棘傷害",
-      "statId": "explicit.stat_2881298780"
+      "statId": "explicit.stat_2881298780",
+      "searchKey": "tophysicalthornsdamage|物理荆棘伤害|物理荊棘傷害|至點物理荊棘傷害|至点物理荆棘伤害|wljjsh|zdwljjsh"
      },
      {
       "family": "Thorns",
@@ -9262,7 +9564,8 @@
       "textEn": "(40—60) to (61—92) Physical Thorns damage",
       "textCn": "(40—60) - (61—92) 物理荆棘伤害",
       "textTw": "(40—60)至(61—92)點物理荊棘傷害",
-      "statId": "explicit.stat_2881298780"
+      "statId": "explicit.stat_2881298780",
+      "searchKey": "tophysicalthornsdamage|物理荆棘伤害|物理荊棘傷害|至點物理荊棘傷害|至点物理荆棘伤害|wljjsh|zdwljjsh"
      },
      {
       "family": "Thorns",
@@ -9273,7 +9576,8 @@
       "textEn": "(24—35) to (36—53) Physical Thorns damage",
       "textCn": "(24—35) - (36—53) 物理荆棘伤害",
       "textTw": "(24—35)至(36—53)點物理荊棘傷害",
-      "statId": "explicit.stat_2881298780"
+      "statId": "explicit.stat_2881298780",
+      "searchKey": "tophysicalthornsdamage|物理荆棘伤害|物理荊棘傷害|至點物理荊棘傷害|至点物理荆棘伤害|wljjsh|zdwljjsh"
      },
      {
       "family": "Thorns",
@@ -9284,7 +9588,8 @@
       "textEn": "(11—16) to (17—23) Physical Thorns damage",
       "textCn": "(11—16) - (17—23) 物理荆棘伤害",
       "textTw": "(11—16)至(17—23)點物理荊棘傷害",
-      "statId": "explicit.stat_2881298780"
+      "statId": "explicit.stat_2881298780",
+      "searchKey": "tophysicalthornsdamage|物理荆棘伤害|物理荊棘傷害|至點物理荊棘傷害|至点物理荆棘伤害|wljjsh|zdwljjsh"
      },
      {
       "family": "Thorns",
@@ -9295,7 +9600,8 @@
       "textEn": "(5—7) to (7—10) Physical Thorns damage",
       "textCn": "(5—7) - (7—10) 物理荆棘伤害",
       "textTw": "(5—7)至(7—10)點物理荊棘傷害",
-      "statId": "explicit.stat_2881298780"
+      "statId": "explicit.stat_2881298780",
+      "searchKey": "tophysicalthornsdamage|物理荆棘伤害|物理荊棘傷害|至點物理荊棘傷害|至点物理荆棘伤害|wljjsh|zdwljjsh"
      },
      {
       "family": "Thorns",
@@ -9306,7 +9612,8 @@
       "textEn": "(1—2) to (3—4) Physical Thorns damage",
       "textCn": "(1—2) - (3—4) 物理荆棘伤害",
       "textTw": "(1—2)至(3—4)點物理荊棘傷害",
-      "statId": "explicit.stat_2881298780"
+      "statId": "explicit.stat_2881298780",
+      "searchKey": "tophysicalthornsdamage|物理荆棘伤害|物理荊棘傷害|至點物理荊棘傷害|至点物理荆棘伤害|wljjsh|zdwljjsh"
      }
     ]
    },
@@ -11371,6 +11678,96 @@
       "lang": "en",
       "query": "+",
       "prefix": []
+     },
+     {
+      "raw": "hjtg",
+      "lang": "cn",
+      "query": "hjtg",
+      "prefix": [
+       "t:to armour increased armour",
+       "t:increased armour to maximum life",
+       "explicit.stat_2866361420"
+      ]
+     },
+     {
+      "raw": "hjtg",
+      "lang": "tw",
+      "query": "hjtg",
+      "prefix": [
+       "t:to armour increased armour",
+       "t:increased armour to maximum life",
+       "explicit.stat_2866361420"
+      ]
+     },
+     {
+      "raw": "hjtg",
+      "lang": "en",
+      "query": "hjtg",
+      "prefix": [
+       "t:to armour increased armour",
+       "t:increased armour to maximum life",
+       "explicit.stat_2866361420"
+      ]
+     },
+     {
+      "raw": "nlhd",
+      "lang": "cn",
+      "query": "nlhd",
+      "prefix": [
+       "explicit.stat_3489782002",
+       "t:to maximum energy shield increased energy shield",
+       "t:to armour to maximum energy shield increased armour and energy shield",
+       "t:to evasion rating to maximum energy shield increased evasion and energy shield",
+       "t:increased energy shield to maximum life",
+       "t:increased armour and energy shield to maximum life",
+       "t:increased evasion and energy shield to maximum life",
+       "t:to armour to maximum energy shield",
+       "t:to evasion rating to maximum energy shield",
+       "explicit.stat_4015621042",
+       "explicit.stat_3321629045",
+       "explicit.stat_1999113824",
+       "explicit.stat_3523867985"
+      ]
+     },
+     {
+      "raw": "nlhd",
+      "lang": "tw",
+      "query": "nlhd",
+      "prefix": [
+       "explicit.stat_3489782002",
+       "t:to maximum energy shield increased energy shield",
+       "t:to armour to maximum energy shield increased armour and energy shield",
+       "t:to evasion rating to maximum energy shield increased evasion and energy shield",
+       "t:increased energy shield to maximum life",
+       "t:increased armour and energy shield to maximum life",
+       "t:increased evasion and energy shield to maximum life",
+       "t:to armour to maximum energy shield",
+       "t:to evasion rating to maximum energy shield",
+       "explicit.stat_4015621042",
+       "explicit.stat_3321629045",
+       "explicit.stat_1999113824",
+       "explicit.stat_3523867985"
+      ]
+     },
+     {
+      "raw": "nlhd",
+      "lang": "en",
+      "query": "nlhd",
+      "prefix": [
+       "explicit.stat_3489782002",
+       "t:to maximum energy shield increased energy shield",
+       "t:to armour to maximum energy shield increased armour and energy shield",
+       "t:to evasion rating to maximum energy shield increased evasion and energy shield",
+       "t:increased energy shield to maximum life",
+       "t:increased armour and energy shield to maximum life",
+       "t:increased evasion and energy shield to maximum life",
+       "t:to armour to maximum energy shield",
+       "t:to evasion rating to maximum energy shield",
+       "explicit.stat_4015621042",
+       "explicit.stat_3321629045",
+       "explicit.stat_1999113824",
+       "explicit.stat_3523867985"
+      ]
      },
      {
       "raw": "",

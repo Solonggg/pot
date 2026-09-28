@@ -9,7 +9,7 @@
 import { describe, it, vi } from 'vitest'
 import { IPC } from '@shared/ipc'
 import type { CurrencyDetails, ItemDetail, ItemDetails, Line, UniqueDetails, UniqueEntry } from '@shared/gamefiles'
-import { craftClasses } from '@/modifier/craft'
+import { craftClasses, itemSearchKey } from '@/modifier/craft'
 import { itemRows } from '@/modifier/data'
 import { initRenderer } from '../helpers/game-data'
 import { EXPORT, ipc, openDb, writeFixture, type Case } from './fixture'
@@ -95,7 +95,8 @@ describe.runIf(EXPORT)('iOS 比对样例 gamedb', () => {
       en: tipStats(list.map((d) => d.en)),
       cn: tipStats(list.map((d) => d.cn)),
       tw: tipStats(list.map((d) => d.tw)),
-      samples: Object.fromEntries([...new Set(sampleSlugs)].map((s) => [s, details[s]]))
+      // iOS 把物品搜索串放在详情上（桌面按英文名另查）
+      samples: Object.fromEntries([...new Set(sampleSlugs)].map((s) => [s, { ...details[s], searchKey: itemSearchKey(details[s].en.name) }]))
     })
 
     // S6 传奇（+ iOS 追加的 baseCls：基础物品英文名 → 分类，同 ItemsView baseClsByName）
@@ -119,7 +120,7 @@ describe.runIf(EXPORT)('iOS 比对样例 gamedb', () => {
       en: tipStats(uniques.map((u) => u.en)),
       cn: tipStats(uniques.map((u) => u.cn)),
       tw: tipStats(uniques.map((u) => u.tw)),
-      samples: [...new Set(uSamples)].map((u) => ({ ...u, baseCls: baseCls.get(u.base ?? '') ?? null }))
+      samples: [...new Set(uSamples)].map((u) => ({ ...u, baseCls: baseCls.get(u.base ?? '') ?? null, searchKey: itemSearchKey(u.nameEn) }))
     })
     // prices.uniqueDetails：iOS 由 S6 按 nameEn 派生，应与桌面这份一致
     const ud = await ipc<UniqueDetails>(IPC.pricesUniqueDetails)

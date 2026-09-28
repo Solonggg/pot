@@ -17,7 +17,7 @@
 import type { CurrencyDetails } from '@shared/gamefiles'
 import type { DisplayLang } from '../modifier/match'
 import { normalizeForMatch } from '../modifier/match'
-import { currencyName } from '../modifier/craft'
+import { currencyName, itemSearchKey } from '../modifier/craft'
 import { displayItemName, displayItemType, type ItemRow } from '../modifier/items'
 
 /**
@@ -75,12 +75,14 @@ export function displayPriceBase(rows: ItemRow[], en: string, lang: DisplayLang)
 }
 
 /**
- * 搜索匹配：查询串按 normalizeForMatch 归一后，与「显示名 + 英文原名」双匹配（包含）。
+ * 搜索匹配：查询串按 normalizeForMatch 归一后，与「显示名 + 英文原名 + 基底名 + 物品搜索串」匹配（包含）。
+ * 物品搜索串按英文名查（未切割宝石去掉等级后缀再查），含简繁互转写法与拼音首字母。
  * 空查询恒真（调用方直接跳过过滤）。
  */
 export function priceSearchMatches(displayName: string, en: string, baseEn: string | undefined, query: string): boolean {
   const q = normalizeForMatch(query)
   if (!q) return true
   const hay = [displayName, en, baseEn ?? ''].map((s) => normalizeForMatch(s))
+  hay.push(itemSearchKey(en.replace(/ \(Level \d+\)$/, '')))
   return hay.some((h) => h.includes(q))
 }

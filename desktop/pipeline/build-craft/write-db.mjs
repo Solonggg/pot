@@ -24,6 +24,7 @@ import { createManualFiller } from '../lib/manual-mod-translations.mjs'
 import { itemId } from '../lib/item-id.mjs'
 import { COARSE_CLASSES } from '../build-item-graph/class-map.mjs'
 import { fillEffectTextsFromTooltip } from '../lib/effect-text-from-tooltip.mjs'
+import { fillSearchKeys } from '../lib/search-key.mjs'
 
 /**
  * CRAFT_GROUPS —— 对齐 poe2db /cn/Modifiers 与 /tw/Modifiers 索引页的 14 组行分组（设计 §22）。
@@ -398,6 +399,7 @@ export function writeCraftDb(db, craftObj, aux) {
   db.exec('COMMIT')
   // 精髓 / 镶嵌物效果译文改取 poe2db 详情页原文（通货详情已在库时生效；全量重建时由通货详情写库后再取一次）
   st.effectText = fillEffectTextsFromTooltip(db)
+  st.searchKey = fillSearchKeys(db)
 
   st.cnPct = st.modTotal ? Number(((st.modCn / st.modTotal) * 100).toFixed(2)) : 0
   st.twPct = st.modTotal ? Number(((st.modTw / st.modTotal) * 100).toFixed(2)) : 0

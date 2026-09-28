@@ -12,6 +12,7 @@
  */
 import { itemId } from '../lib/item-id.mjs'
 import { fillEffectTextsFromTooltip } from '../lib/effect-text-from-tooltip.mjs'
+import { fillSearchKeys } from '../lib/search-key.mjs'
 
 /** 宝石详情表（gemId → 三语 tooltip + 属性/类别 + color/hover_bg）。color 从 skills 上移（gemId→color 映射）。 */
 export function writeFxGemDetails(db, details, colorByGem = {}) {
@@ -42,6 +43,7 @@ export function writeFxGemDetails(db, details, colorByGem = {}) {
     if (info.changes) n++
   }
   db.exec('COMMIT')
+  fillSearchKeys(db)
   return n
 }
 
@@ -107,6 +109,7 @@ export function writeCurrencyDetails(db, details) {
   db.exec('COMMIT')
   // 精髓 / 镶嵌物效果译文取自刚写入的 poe2db 详情页原文
   fillEffectTextsFromTooltip(db)
+  fillSearchKeys(db)
   return n
 }
 
@@ -141,5 +144,6 @@ export function writeUniqueDetails(db, details) {
     if (info.changes) n++
   }
   db.exec('COMMIT')
+  fillSearchKeys(db)
   return n
 }

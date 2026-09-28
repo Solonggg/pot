@@ -59,7 +59,7 @@ const stride = <T,>(list: T[], n: number): T[] => {
 }
 const ILVL_STRINGS = ['', ' ', '60', ' 60 ', '-1', '75.9', '0', '-0', '+5', '.5', '5.', '1e2', '0x10', 'abc', '60abc', 'Infinity', '٣', '６０', '1_000', '99999999999']
 const ILVL_RANGES: [string, string][] = [['', ''], ['60', ''], ['', '60'], ['45', '75'], ['75.9', '80.1'], ['-1', '50'], ['80', '20'], ['60', '60'], ['abc', '70'], ['100', '']]
-const QUERIES = ['护甲', '護甲', 'evasion', 'Evasion Rating', '能量', '最大生命', 'LIFE', '% increased', '#', '＋', '', '不存在的词']
+const QUERIES = ['护甲', '護甲', 'evasion', 'Evasion Rating', '能量', '最大生命', 'LIFE', '% increased', '#', '＋', 'hjtg', 'nlhd', '', '不存在的词']
 
 describe.runIf(EXPORT)('iOS 比对样例 craft', () => {
   it('导出 craft.json', async () => {

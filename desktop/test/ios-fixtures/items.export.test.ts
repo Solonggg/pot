@@ -4,7 +4,7 @@
  * 数据取桌面真实 IPC 返回值（gamefiles.itemDetails / uniqueDetails）。
  * 取样（控制文件大小）：分桶排序只导出 Waystones、Rings、Life_Flasks、Omen、Map_Fragments、Quivers 六个分类桶
  * 与 weapon 传奇组；parseReqLevel 按解析出的等级去重；compareNumericName 取三语全量按比较排序后的相邻对，
- * 含数字的对全收，其余等距取样，每对正反各比一次；搜索只放命中项与少量未命中项，查询串的 trim / 小写单独成例。
+ * 含数字的对全收，其余等距取样，每对正反各比一次；搜索只放命中项与少量未命中项，查询串的归一化单独成例。
  * 用例里的 lines 只保留 k==='req' 的行（parseReqLevel 只读首个 req 行，结果不变）；
  * 基础物品排序结果用 slug 表示，传奇排序与搜索结果里的传奇用 input 列表下标表示。
  * ItemsView 里的 hit / hitUnique、[DNT] 过滤、分桶比较器、搜索分组、计数是组件内联代码，无法调用，按原文照写并标注。
@@ -16,6 +16,9 @@ import { ITEM_CLASS_GROUPS, ITEM_GROUP_ORDER } from '@shared/items'
 import { FLAT_ITEM_CLASSES, classRank, compareNumericName, parseReqLevel } from '@shared/itemsort'
 import type { ItemDetail, ItemDetails, Line, UniqueEntry } from '@shared/gamefiles'
 import { uniqueDisplayName } from '@/components/poe-tooltip/UniqueHoverTooltip'
+import { itemSearchKey } from '@/modifier/craft'
+import { normalizeForMatch } from '@shared/modifier/normalize'
+import { initRenderer } from '../helpers/game-data'
 import { EXPORT, ipc, privateFns, writeFixture, type Case } from './fixture'
 
 vi.mock('electron', async () => (await import('./fixture')).electronMock())
@@ -30,14 +33,12 @@ const BASE_BUCKETS = ['Waystones', 'Rings', 'Life_Flasks', 'Omen', 'Map_Fragment
 const UNIQUE_BUCKETS = ['weapon']
 const UNIQUE_GRPS = ['weapon', 'armour', 'other', 'cultivated']
 const QUERY_RAWS = ['戒指', 'ring', 'RING', '  Ring  ', 'Tier 1', '(tier 1', '之拥', '擁', '', '   ', '\tＲｉｎｇ\n']
-const QUERIES = ['戒指', 'ring', 'tier 1', '(tier 1', '之拥', '擁', 'xyz 不存在', '']
+const QUERIES = ['戒指', 'ring', 'tier 1', '(tier 1', '之拥', '擁', 'wxs', '剝離石', 'xyz 不存在', '']
 const PAIR_SAMPLE = 40
 
-/** ItemsView 内联：三语 name 任一包含（小写，不归一化） */
-const hit = (d: ItemDetail, q: string): boolean =>
-  d.en.name.toLowerCase().includes(q) || (d.cn?.name ?? '').toLowerCase().includes(q) || (d.tw?.name ?? '').toLowerCase().includes(q)
-const hitUnique = (u: UniqueEntry, q: string): boolean =>
-  u.nameEn.toLowerCase().includes(q) || (u.nameCn ?? '').toLowerCase().includes(q) || (u.nameTw ?? '').toLowerCase().includes(q)
+/** ItemsView 内联：按英文名取物品搜索串，包含已归一化的查询串 */
+const hit = (d: ItemDetail, q: string): boolean => itemSearchKey(d.en.name).includes(q)
+const hitUnique = (u: UniqueEntry, q: string): boolean => itemSearchKey(u.nameEn).includes(q)
 /** ItemsView 内联：分类桶比较器与传奇桶比较器 */
 const cmpItem = (lang: Lang) => (a: Item, b: Item): number =>
   parseReqLevel(a.detail.en.lines) - parseReqLevel(b.detail.en.lines) || compareNumericName(itemName(a.detail, lang), itemName(b.detail, lang))
@@ -52,7 +53,8 @@ const slimItem = ({ slug, detail: d }: Item) => ({
   cls: d.cls,
   en: { name: d.en.name, lines: reqOnly(d.en.lines) },
   ...(d.cn && { cn: { name: d.cn.name } }),
-  ...(d.tw && { tw: { name: d.tw.name } })
+  ...(d.tw && { tw: { name: d.tw.name } }),
+  searchKey: itemSearchKey(d.en.name)
 })
 const slimUnique = (u: UniqueEntry, baseCls: Map<string, string>) => ({
   nameEn: u.nameEn,
@@ -61,7 +63,8 @@ const slimUnique = (u: UniqueEntry, baseCls: Map<string, string>) => ({
   grp: u.grp,
   ...(u.base != null && { base: u.base }),
   ...(baseCls.has(u.base ?? '') && { baseCls: baseCls.get(u.base ?? '') }),
-  en: { lines: reqOnly(u.en.lines) }
+  en: { lines: reqOnly(u.en.lines) },
+  searchKey: itemSearchKey(u.nameEn)
 })
 const stride = <T,>(list: T[], n: number): T[] => {
   const step = Math.max(1, Math.floor(list.length / n))
@@ -70,6 +73,7 @@ const stride = <T,>(list: T[], n: number): T[] => {
 
 describe.runIf(EXPORT)('iOS 比对样例 items', () => {
   it('导出 items.json', async () => {
+    await initRenderer()
     ;({ itemName } = await privateFns<{ itemName: typeof itemName }>('renderer/src/views/ItemsView.tsx', ['itemName']))
     const details = await ipc<ItemDetails>(IPC.gamefilesItemDetails)
     const uniques = await ipc<UniqueEntry[]>(IPC.gamefilesUniqueDetails)
@@ -172,9 +176,10 @@ describe.runIf(EXPORT)('iOS 比对样例 items', () => {
       add(`sortUnique ${grp}`, { uniques: bucket.map((u) => slimUnique(u, baseCls)) }, Object.fromEntries(LANGS.map((l) => [l, [...bucket].sort(cmpUnique(l, baseCls)).map((u) => bucket.indexOf(u))])))
     }
 
-    // 搜索：trim + 小写，跨组命中后按扁平分类序 / 传奇四组分组（ItemsView searchBase / searchBaseGroups 等内联）
-    add('searchQuery 查询串处理', { raws: QUERY_RAWS }, QUERY_RAWS.map((raw) => ({ q: raw.trim().toLowerCase(), searching: raw.trim().toLowerCase().length > 0 })))
-    for (const q of QUERIES) {
+    // 搜索：查询串 normalizeForMatch 归一，跨组命中后按扁平分类序 / 传奇四组分组（ItemsView searchBase / searchBaseGroups 等内联）
+    add('searchQuery 查询串处理', { raws: QUERY_RAWS }, QUERY_RAWS.map((raw) => ({ q: normalizeForMatch(raw), searching: normalizeForMatch(raw).length > 0 })))
+    for (const raw of QUERIES) {
+      const q = normalizeForMatch(raw)
       const baseHits = q ? items.filter(({ detail }) => hit(detail, q)) : []
       const uniqueHits = q ? uniqueItems.filter((u) => hitUnique(u, q)) : []
       const baseInput = [...baseHits, ...stride(items.filter((it) => !baseHits.includes(it)), 5)]
@@ -189,7 +194,7 @@ describe.runIf(EXPORT)('iOS 比对样例 items', () => {
           }]
         })
       )
-      add(`search ${JSON.stringify(q)}`, { q, items: baseInput.map(slimItem), uniques: uniqueInput.map((u) => slimUnique(u, baseCls)) }, output)
+      add(`search ${JSON.stringify(raw)}`, { q, items: baseInput.map(slimItem), uniques: uniqueInput.map((u) => slimUnique(u, baseCls)) }, output)
     }
     writeFixture('items', cases)
   })

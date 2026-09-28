@@ -244,6 +244,14 @@ if (existing.has('item_currency_effect') && existing.has('item_currency_detail')
   else fail(`${miss} 个镶嵌物缺类别（item_currency_detail.category_en 为空）`)
 }
 
+// 4.4 搜索串：item / modifier / item_currency_effect 每行都要有 search_key（两端搜索框只查这一列）
+for (const t of ['item', 'modifier', 'item_currency_effect']) {
+  if (!existing.has(t)) continue
+  const miss = db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE search_key IS NULL OR search_key = ''`).get().n
+  if (miss === 0) console.log(`[check-data] ✓ ${t}.search_key 全部非空`)
+  else fail(`${t}.search_key 为空 ${miss} 行（跑 pipeline/lib/search-key.mjs 的 fillSearchKeys）`)
+}
+
 // 4.5 item_unique_detail.grp 值域 + 图标覆盖（归档设计 §9.7 修正 4 原样保留）：
 //   - grp 非空且 ∈ {weapon,armour,other,cultivated}，且四值齐全（栽培分组必须落库）；
 //   - icon 覆盖率 ≥ 95%。

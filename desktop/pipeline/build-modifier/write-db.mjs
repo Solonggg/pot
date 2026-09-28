@@ -16,6 +16,7 @@
 import { SCHEMA_SQL } from '../lib/schema.mjs'
 import { POE2SCOUT_ALIASES } from '../lib/poe2scout-aliases.mjs'
 import { itemId } from '../lib/item-id.mjs'
+import { fillSearchKeys } from '../lib/search-key.mjs'
 import { COARSE_CLASSES, TRADE2_CAT_TO_COARSE } from '../build-item-graph/class-map.mjs'
 
 /**
@@ -206,6 +207,7 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, opts =
   insMeta.run('schema_note', 'v4 物品中心 26 表：item 脊柱(itemId hash) + modifier_stat/modifier_tag(source) + trade_item；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md')
 
   db.exec('COMMIT')
+  stat.searchKey = fillSearchKeys(db)
   return stat
 }
 

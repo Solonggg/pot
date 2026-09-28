@@ -79,10 +79,12 @@ func displayPriceBase(_ rows: ItemRowIndex, _ en: String, _ lang: Lang, alias: [
     return type.isEmpty ? en : type
 }
 
-/// 搜索：查询串与显示名、英文名、英文基底各自 normalizeForMatch 后做包含匹配；空查询恒真。
-func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, _ query: String) -> Bool {
+/// 搜索：查询串与显示名、英文名、英文基底各自 normalizeForMatch 后做包含匹配，再查物品搜索串
+/// （按英文名查，未切割宝石去掉等级后缀再查）；空查询恒真。
+func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, _ query: String, keys: [String: String]) -> Bool {
     let q = normalizeForMatch(query)
     if q.isEmpty { return true }
+    let key = keys[en.replacing(#/ \(Level \d+\)$/#, with: "")] ?? ""
     // 按 UTF-16 码元包含，与 JS includes 一致
-    return [displayName, en, baseEn ?? ""].contains { normalizeForMatch($0).utf16.firstRange(of: q.utf16) != nil }
+    return ([displayName, en, baseEn ?? ""].map(normalizeForMatch) + [key]).contains { $0.utf16.firstRange(of: q.utf16) != nil }
 }

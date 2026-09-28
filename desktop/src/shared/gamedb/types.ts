@@ -71,6 +71,8 @@ export interface CraftMod {
   textTw: string | null
   /** 关联 modifier stat id，无匹配为 null */
   statId: string | null
+  /** 搜索串（三语、繁简互转与拼音首字母，已归一化；见 pipeline/lib/search-key.mjs） */
+  searchKey: string
 }
 
 /** 精华条目：保证一个特定 mod */
@@ -138,6 +140,8 @@ export interface CraftData {
   currencyEffects: CraftCurrencyEffects
   /** 通货英文名 → 图标相对路径（poe2db 优先/CDN 回退；做装方案通货图标用） */
   currencyImages: CraftCurrencyImages
+  /** 物品英文名 → 搜索串（item.search_key；同名多行合并去重） */
+  itemSearchKeys: Record<string, string>
 }
 
 /** 运行时全量游戏数据（main 组装、IPC 传给 renderer） */

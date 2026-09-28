@@ -70,6 +70,10 @@ struct SimEffect: Hashable, Sendable {
     let textTw: String?
     /// 镶嵌物类别（poe2db 详情页类别行英文，如 Rune / Soul Core / Idol）；精髓为 nil
     var category: String? = nil
+    /// 效果文本搜索串（item_currency_effect.search_key）
+    var searchKey: String? = nil
+    /// 通货名搜索串（item.search_key）
+    var itemKey: String? = nil
 }
 
 /// 物品上的一条词缀。mod 为来源词条；精髓产出的词缀对不上池内词条时用合成词条（pool = essence）。

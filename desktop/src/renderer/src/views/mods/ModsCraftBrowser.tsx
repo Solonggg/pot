@@ -4,7 +4,7 @@
  * 进页默认选中首个可用基底（firstAvailableCode，按分组序）。
  * 数据来自 build-craft 管线 craft.json；块标题用 groupTitle（组内首条三语模板化，区分同家族多词缀）
  * 交互三项（设计 §14）：
- *   1. 三语模糊搜索：顶部搜索框在当前基底内过滤词缀块，匹配块标题 + 组内词缀三语文本（normalizeForMatch 归一）
+ *   1. 三语模糊搜索：顶部搜索框在当前基底内过滤词缀块，匹配块标题 + 组内词缀搜索串（简繁、拼音首字母、英文；normalizeForMatch 归一）
  *   2. ilvl 区间：前后缀两列各 min/max 两输入框独立控制；任一可空，min>max 视为无效不过滤
  *   3. T 阶默认折叠：块默认只显标题行，点击块头展开单块；列头「全部展开/收起」一键切换
  * 搜索/过滤/切基底均重置；块内 0 行则整块隐藏
@@ -53,17 +53,12 @@ function filterByIlvl(mods: CraftMod[], range: IlvlRange): CraftMod[] {
 
 /**
  * 块的搜索命中判定：query 已归一（空=不过滤，命中 true）。
- * 匹配对象=块标题（当前语言 groupTitle）+ 组内每条词缀三语文本，任一 includes 即命中。
+ * 匹配对象=块标题（当前语言 groupTitle）+ 组内每条词缀的搜索串（简繁、拼音首字母、英文），任一 includes 即命中。
  */
 function blockMatches(mods: CraftMod[], lang: DisplayLang, query: string): boolean {
   if (!query) return true
   if (normalizeForMatch(groupTitle(mods, lang)).includes(query)) return true
-  return mods.some(
-    (m) =>
-      normalizeForMatch(m.textEn).includes(query) ||
-      (m.textCn != null && normalizeForMatch(m.textCn).includes(query)) ||
-      (m.textTw != null && normalizeForMatch(m.textTw).includes(query))
-  )
+  return mods.some((m) => m.searchKey.includes(query))
 }
 
 /**

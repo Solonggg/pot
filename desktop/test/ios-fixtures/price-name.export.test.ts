@@ -8,7 +8,7 @@
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
-import { currencyName, initCraft } from '@/modifier/craft'
+import { currencyName, initCraft, itemSearchKey } from '@/modifier/craft'
 import { itemRows } from '@/modifier/data'
 import { displayItemName, displayItemType, type ItemRow } from '@/modifier/items'
 import { displayPriceName, displayPriceBase, priceSearchMatches } from '@/lib/price-name'
@@ -144,10 +144,14 @@ describe.runIf(EXPORT)('iOS 比对样例 price-name', () => {
       ...entries.map((e) => ({ display: displayPriceName(rows, e.name, 'cn', details), en: e.name, baseEn: e.baseType })),
       ...stride(entries, 40).map((e) => ({ display: displayPriceName(rows, e.name, 'tw', details), en: e.name, baseEn: e.baseType }))
     ]
-    const queries = ['神圣', '神聖', 'divine', 'Divine Orb', 'DIVINE ORB', ' 神圣 ', '', '   ', '#', '崇高石', 'orb of', 'ring', '戒指', '(Level 20)', '20级', 'level 20', '＋', 'uncut', 'Spear', '长矛', '100%']
+    const queries = ['神圣', '神聖', 'divine', 'Divine Orb', 'DIVINE ORB', ' 神圣 ', '', '   ', '#', '崇高石', 'orb of', 'ring', '戒指', '(Level 20)', '20级', 'level 20', '＋', 'uncut', 'Spear', '长矛', '100%', '剝離石', '无效石', 'bls', 'sss']
+    // 物品搜索串按去掉等级后缀的英文名查，随样例一起给出
+    const keys = Object.fromEntries(
+      items.map((it) => it.en.replace(/ \(Level \d+\)$/, '')).filter((en) => itemSearchKey(en)).map((en) => [en, itemSearchKey(en)])
+    )
     cases.push({
       name: 'priceSearchMatches',
-      input: { items, queries },
+      input: { items, queries, keys },
       output: queries.map((qs) => items.flatMap((it, i) => (priceSearchMatches(it.display, it.en, it.baseEn, qs) ? [i] : [])))
     })
     writeFixture('price-name', cases)

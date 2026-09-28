@@ -71,12 +71,12 @@ final class GameDataApi: @unchecked Sendable {
     func craftMods(classCode: String, pool: String = "normal") throws -> [CraftMod] {
         try cached("craftMods|\(classCode)|\(pool)") {
             try db.rows("""
-                SELECT gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw
+                SELECT gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw, search_key
                 FROM modifier WHERE class_code = ? AND pool = ? ORDER BY id
                 """, [classCode, pool]).map { r in
                 CraftMod(family: r[1] ?? "", name: r[2] ?? "", tier: Int(r[3] ?? "") ?? 0, ilvl: Int(r[4] ?? "") ?? 0,
                          weight: Int(r[5] ?? "") ?? 0, textEn: r[8] ?? "", textCn: r[9], textTw: r[10],
-                         statId: r[7].map { hash in r[6].map { "\($0).\(hash)" } ?? hash }, gen: r[0] ?? "")
+                         statId: r[7].map { hash in r[6].map { "\($0).\(hash)" } ?? hash }, gen: r[0] ?? "", searchKey: r[11])
             }
         }
     }
@@ -84,6 +84,7 @@ final class GameDataApi: @unchecked Sendable {
     /// S5 基础物品，键为 slug。本表无详情的行取同名通货详情并注入三语名（D1，同桌面 readItemDetails），两边都没有则跳过。
     func itemDetails() throws -> [String: ItemDetail] {
         try cached("itemDetails") {
+            let keys = try itemSearchKeys()
             var out: [String: ItemDetail] = [:]
             for r in try db.rows("""
                 SELECT b.slug, b.cls, b.grp, b.icon, i.name_en, b.tt_en, b.tt_cn, b.tt_tw, c.tt_en, c.tt_cn, c.tt_tw, ci.name_cn, ci.name_tw
@@ -104,7 +105,7 @@ final class GameDataApi: @unchecked Sendable {
                 } else {
                     continue
                 }
-                out[r[0] ?? ""] = ItemDetail(cls: r[1] ?? "", grp: r[2] ?? "", icon: r[3], en: en, cn: cn, tw: tw)
+                out[r[0] ?? ""] = ItemDetail(cls: r[1] ?? "", grp: r[2] ?? "", icon: r[3], en: en, cn: cn, tw: tw, searchKey: keys[r[4] ?? ""])
             }
             return out
         }
@@ -113,7 +114,8 @@ final class GameDataApi: @unchecked Sendable {
     /// S6 传奇物品，追加基底所属分类 baseCls。
     func uniqueEntries() throws -> [UniqueEntry] {
         try cached("uniqueEntries") {
-            try db.rows("""
+            let keys = try itemSearchKeys()
+            return try db.rows("""
                 SELECT i.name_en, i.name_cn, i.name_tw, u.grp, u.icon, u.base_en, u.base_cn, u.base_tw, u.tt_en, u.tt_cn, u.tt_tw, b.cls
                 FROM item_unique_detail u JOIN item i ON i.id = u.item_id AND i.kind = 'unique'
                 LEFT JOIN item bi ON bi.name_en = u.base_en AND bi.kind = 'base'
@@ -121,7 +123,7 @@ final class GameDataApi: @unchecked Sendable {
                 """).map { r in
                 UniqueEntry(nameEn: r[0] ?? "", nameCn: r[1], nameTw: r[2], grp: r[3] ?? "", icon: r[4], base: r[5],
                             baseCn: r[6], baseTw: r[7], en: try json(r[8] ?? ""), cn: try r[9].map { try json($0) },
-                            tw: try r[10].map { try json($0) }, baseCls: r[11])
+                            tw: try r[10].map { try json($0) }, baseCls: r[11], searchKey: keys[r[0] ?? ""])
             }
         }
     }
@@ -161,6 +163,21 @@ final class GameDataApi: @unchecked Sendable {
                     WHERE EXISTS (SELECT 1 FROM item_ref r WHERE r.item_id = i.id AND r.source LIKE 'poe2db-%')
                     """) {
                 out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
+            }
+            return out
+        }
+    }
+
+    /// 物品英文名 → 搜索串（item.search_key；同名不同种类的行合并去重，同桌面 itemSearchKeys）。
+    func itemSearchKeys() throws -> [String: String] {
+        try cached("itemSearchKeys") {
+            var out: [String: String] = [:]
+            for r in try db.rows("SELECT name_en, search_key FROM item WHERE search_key IS NOT NULL ORDER BY id") {
+                let en = r[0] ?? "", key = r[1] ?? ""
+                out[en] = out[en].map { old in
+                    var seen = Set<Substring>()
+                    return (old.split(separator: "|") + key.split(separator: "|")).filter { seen.insert($0).inserted }.joined(separator: "|")
+                } ?? key
             }
             return out
         }
@@ -249,14 +266,15 @@ final class GameDataApi: @unchecked Sendable {
     /// S14 某基底可用的精髓与镶嵌物效果（item_currency_effect），通货名取英文原名。
     func simEffects(classCode: String) throws -> [SimEffect] {
         try cached("simEffects|" + classCode) {
-            try db.rows("""
-                SELECT e.id, e.kind, i.name_en, e.gen, e.is_perfect, e.stat_id, e.text_en, e.text_cn, e.text_tw, d.category_en
+            let keys = try itemSearchKeys()
+            return try db.rows("""
+                SELECT e.id, e.kind, i.name_en, e.gen, e.is_perfect, e.stat_id, e.text_en, e.text_cn, e.text_tw, d.category_en, e.search_key
                 FROM item_currency_effect e JOIN item i ON i.id = e.item_id
                 LEFT JOIN item_currency_detail d ON d.item_id = e.item_id WHERE e.class_code = ? ORDER BY e.id
                 """, [classCode]).map { r in
                 SimEffect(id: Int(r[0] ?? "") ?? 0, kind: r[1] == "essence" ? .essence : .socketable, itemName: r[2] ?? "",
                           side: r[3].flatMap { AffixSide(rawValue: $0) }, perfect: r[4] == "1", statId: r[5],
-                          textEn: r[6] ?? "", textCn: r[7], textTw: r[8], category: r[9])
+                          textEn: r[6] ?? "", textCn: r[7], textTw: r[8], category: r[9], searchKey: r[10], itemKey: keys[r[2] ?? ""])
             }
         }
     }
@@ -264,13 +282,14 @@ final class GameDataApi: @unchecked Sendable {
     /// S16 技能宝石，按物品页基础物品的形状给出：键 gem:<英文名>，分类 gem_<active|support|meta|lineage>，大组 gem。
     func gemDetails() throws -> [String: ItemDetail] {
         try cached("gemDetails") {
+            let keys = try itemSearchKeys()
             var out: [String: ItemDetail] = [:]
             for r in try db.rows("""
                 SELECT i.name_en, i.icon, g.gem_kind, g.tt_en, g.tt_cn, g.tt_tw
                 FROM item_gem_detail g JOIN item i ON i.id = g.item_id WHERE g.tt_en IS NOT NULL
                 """) {
                 out["gem:" + (r[0] ?? "")] = ItemDetail(cls: "gem_" + (r[2] ?? ""), grp: GEM_GROUP, icon: r[1], en: try json(r[3]!),
-                                                         cn: try r[4].map { try json($0) }, tw: try r[5].map { try json($0) })
+                                                         cn: try r[4].map { try json($0) }, tw: try r[5].map { try json($0) }, searchKey: keys[r[0] ?? ""])
             }
             return out
         }

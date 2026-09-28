@@ -47,13 +47,13 @@ struct ModsScreen: View {
         }
     }
 
-    /// 命中搜索的精髓与增幅器：匹配种类名与各档效果的三语文本（没有物品等级，不受等级区间影响）。
+    /// 命中搜索的精髓与增幅器：匹配种类名、各档效果与通货名的搜索串（没有物品等级，不受等级区间影响）。
     private func visibleEffects(_ part: String) -> [EffectGroup] {
         let query = normalizeForMatch(search)
         guard !query.isEmpty else { return effects[part] ?? [] }
-        let hit = { (s: String?) in s.map { normalizeForMatch($0).contains(query) } ?? false }
+        let hit = { (s: String?) in s?.contains(query) ?? false }
         return (effects[part] ?? []).filter { g in
-            hit(effectName(g)) || g.items.contains { hit($0.textEn) || hit($0.textCn) || hit($0.textTw) || hit(CraftText.currency($0.itemName, store)) }
+            hit(normalizeForMatch(effectName(g))) || g.items.contains { hit($0.searchKey) || hit($0.itemKey) }
         }
     }
 

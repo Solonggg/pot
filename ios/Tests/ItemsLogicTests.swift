@@ -24,10 +24,11 @@ private struct SlimItem: Decodable {
     let slug, cls: String
     let en: GemTooltip
     let cn, tw: Name?
+    let searchKey: String?
 
     var item: BaseItem {
         let tip = { (n: Name?) in n.map { GemTooltip(name: $0.name, headTag: nil, lines: []) } }
-        return BaseItem(slug: slug, detail: ItemDetail(cls: cls, grp: "", icon: nil, en: en, cn: tip(cn), tw: tip(tw)))
+        return BaseItem(slug: slug, detail: ItemDetail(cls: cls, grp: "", icon: nil, en: en, cn: tip(cn), tw: tip(tw), searchKey: searchKey))
     }
 }
 

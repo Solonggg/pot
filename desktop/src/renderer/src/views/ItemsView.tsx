@@ -29,7 +29,8 @@ import { UniqueHoverTooltip, uniqueDisplayName } from '../components/poe-tooltip
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
-import type { DisplayLang } from '../modifier/match'
+import { normalizeForMatch, type DisplayLang } from '../modifier/match'
+import { itemSearchKey } from '../modifier/craft'
 import { PageTabs } from '../components/PageTabs'
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同技能库）。 */
@@ -216,20 +217,14 @@ export function ItemsView(): JSX.Element {
     return ITEM_CLASS_GROUPS[selectedGroup].filter((cls) => (countByCls.get(cls) ?? 0) > 0)
   }, [selectedGroup, countByCls, uniqueCountByGrp])
 
-  const q = query.trim().toLowerCase()
+  const q = normalizeForMatch(query)
   const searching = q.length > 0
 
-  /** 三语 name 任一命中查询（基础物品）。 */
-  const hit = (detail: ItemDetail): boolean =>
-    detail.en.name.toLowerCase().includes(q) ||
-    (detail.cn?.name ?? '').toLowerCase().includes(q) ||
-    (detail.tw?.name ?? '').toLowerCase().includes(q)
+  /** 搜索串命中查询（简繁、拼音首字母、英文任一写法，基础物品）。 */
+  const hit = (detail: ItemDetail): boolean => itemSearchKey(detail.en.name).includes(q)
 
-  /** 三语 name 任一命中查询（传奇）。 */
-  const hitUnique = (u: UniqueEntry): boolean =>
-    u.nameEn.toLowerCase().includes(q) ||
-    (u.nameCn ?? '').toLowerCase().includes(q) ||
-    (u.nameTw ?? '').toLowerCase().includes(q)
+  /** 搜索串命中查询（传奇）。 */
+  const hitUnique = (u: UniqueEntry): boolean => itemSearchKey(u.nameEn).includes(q)
 
   // 搜索命中集（全局跨组）：基础物品 + 传奇，各按当前语言显示名排序。
   const searchBase = useMemo(() => {

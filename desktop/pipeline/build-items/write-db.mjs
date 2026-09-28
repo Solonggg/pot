@@ -10,6 +10,7 @@
  * author: wangjie
  */
 import { itemId } from '../lib/item-id.mjs'
+import { fillSearchKeys } from '../lib/search-key.mjs'
 import {
   POE2DB_CLS_TO_CLASS, GENERIC_CLS, GENERIC_CLS_NAME_FALLBACK, POE2DB_CLS_TO_COARSE
 } from '../build-item-graph/class-map.mjs'
@@ -76,5 +77,6 @@ export function writeItemDetails(db, items) {
   }
   db.exec('COMMIT')
   console.log(`[build-items] item_base_detail 写入 ${n} 行（通货行 tt_* 置空 ${currencyBlanked}，读侧 JOIN item_currency_detail 取单源）`)
+  fillSearchKeys(db)
   return n
 }
