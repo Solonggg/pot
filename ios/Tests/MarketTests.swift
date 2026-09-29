@@ -243,7 +243,7 @@ struct MarketLimiterTests {
 }
 
 struct MarketRatesTests {
-    @Test func 折算神圣石与异常低价() {
+    @Test func 折算神圣石() {
         let meta = PriceMeta(leagues: [PriceLeague(value: "L", isCurrent: true, divinePrice: 200)], currency: [], unique: [])
         let chaos = PriceEntry(id: "chaos", name: "Chaos Orb", baseType: nil, iconUrl: "", category: "currency", currentPrice: 10, quantity: nil, history: [])
         let cache = PricesCache(version: pricesCacheVersion, league: "L", syncedAt: "", meta: meta, data: ["currency|currency": [chaos]])
@@ -253,9 +253,5 @@ struct MarketRatesTests {
         #expect(rates.divine(TradePrice(type: nil, amount: 1, currency: "divine")) == 1)
         #expect(rates.divine(TradePrice(type: nil, amount: 1, currency: "mirror")) == nil)
         #expect(MarketRates(cache: cache, league: "Other").divine(TradePrice(type: nil, amount: 1, currency: "divine")) == nil)
-        let ref = [1.0, 1.1, 1.2, 1.3, 1.4, 1.5]
-        #expect(abnormalLow(0.2, reference: ref))
-        #expect(!abnormalLow(0.5, reference: ref))
-        #expect(!abnormalLow(0.01, reference: [1, 2, 3]))
     }
 }

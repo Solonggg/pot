@@ -1034,11 +1034,6 @@
   "tw": "按價格排序",
   "en": "Sort by price"
  },
- "ios.market.hideLow": {
-  "cn": "隐藏异常低价",
-  "tw": "隱藏異常低價",
-  "en": "Hide suspicious lows"
- },
  "ios.market.allShown": {
   "cn": "已显示全部 {n} 件",
   "tw": "已顯示全部 {n} 件",

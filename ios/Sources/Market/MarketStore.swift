@@ -130,18 +130,6 @@ struct MarketRates: Hashable {
     }
 }
 
-func median(_ xs: [Double]) -> Double? {
-    guard !xs.isEmpty else { return nil }
-    let s = xs.sorted()
-    return s.count % 2 == 1 ? s[s.count / 2] : (s[s.count / 2 - 1] + s[s.count / 2]) / 2
-}
-
-/// 异常低价：低于前 10 件中位价四分之一；样本少于 5 件不判
-func abnormalLow(_ value: Double?, reference: [Double]) -> Bool {
-    guard let value, reference.count >= 5, let mid = median(Array(reference.prefix(10))) else { return false }
-    return value < mid / 4
-}
-
 // MARK: - 搜索会话
 
 @MainActor

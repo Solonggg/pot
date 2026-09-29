@@ -9,17 +9,9 @@ struct MarketResultsView: View {
     let onBack: () -> Void
     let onEdit: () -> Void
     let onSimilar: (MarketQuery) -> Void
-    @State private var hideLow = true
 
     private var classCode: String? { session.query.classCode ?? session.query.category.flatMap(MarketText.classCode(for:)) }
     private var watched: Bool { store.market.watch(for: session.query, league: session.league) != nil }
-
-    /// 隐藏异常低价后的挂单
-    private var shown: [TradeResult] {
-        guard hideLow else { return session.results }
-        let values = session.divineValues
-        return session.results.filter { !abnormalLow(session.rates.divine($0.listing.price), reference: values) }
-    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -86,12 +78,15 @@ struct MarketResultsView: View {
                 LazyVStack(spacing: 0) {
                     summary
                     controls
-                    if !shown.isEmpty {
-                        Label(store.t("ios.market.sortTip"), systemImage: "hand.tap")
-                            .font(.system(size: 12.5)).foregroundStyle(Palette.muted)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 2)
+                    if !session.results.isEmpty {
+                        Text(store.t("ios.market.sortTip"))
+                            .font(.system(size: 12.5)).foregroundStyle(Palette.fg2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 12).padding(.vertical, 8)
+                            .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 8))
+                            .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 6)
                     }
-                    ForEach(shown) { r in
+                    ForEach(session.results) { r in
                         MarketListingCard(result: r, classCode: classCode, session: session,
                                           onSort: { key in rerun { await session.resort(store.tradeApi, key: key) } },
                                           onOpen: { open(r) })
@@ -166,7 +161,6 @@ struct MarketResultsView: View {
                 toggle(store.t("ios.market.collapse"), on: session.query.collapse) {
                     rerun { await session.setCollapse(store.tradeApi, !session.query.collapse) }
                 }
-                toggle(store.t("ios.market.hideLow"), on: hideLow) { hideLow.toggle() }
             }
             .padding(.horizontal, 16)
         }
