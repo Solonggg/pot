@@ -43,5 +43,11 @@
 - status: 待真机回归
 - depends: T6
 - evidence: ios/Tests/MarketTests.swift 新增 3 例（请求体与还原、换类别预选、按类别条件），138 测试全过；模拟器截图 evidence/T7-build-chest.png（按偏好预选闪避+护盾）、T7-results-chest.png（条件 chip）、T7-login.png（内嵌官网登录页）、T7-hideout-needlogin.png（未登录提示）；2026-09-29 发布版装到 iPhone 15 Pro Max（c8aee2c）
-- next: 用户真机登录官网后点「前往藏身处」看角色是否传送；不通时抓包核对传送凭据字段与请求地址（D11）
+- next: 常用条件、防御偏好待用户真机回归；前往藏身处真机不通，转 T8
+
+## T8 前往藏身处真机不传送（待修）
+- status: todo
+- depends: T7
+- evidence: 2026-09-29 用户真机：登录官网后点「前往藏身处」，角色没有传送，App 提示「请先登录官网」
+- next: 先确认设置页登录后是否显示账号名（判断 /api/profile 登录判定是否生效）；再由用户在电脑浏览器登录交易站，点一次 Travel to Hideout 抓包，核对挂单里传送凭据的字段名、传送请求的地址与请求体（现按推测：`listing.hideout_token`、`POST /api/trade2/whisper`、`{"token": …}`，见 D11）；按结果改 `TradeListing` 与 `TradeApi.travel`。排查期间把失败原因显示出来，别一律提示登录
 
