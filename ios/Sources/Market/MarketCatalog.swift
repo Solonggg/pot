@@ -60,16 +60,22 @@ struct MarketStat: Hashable, Identifiable {
     func text(_ lang: Lang) -> String { pick(lang, en: textEn, tw: textTw, cn: textCn) }
 }
 
+/// 词缀文字的一段；range 为跟在数值后的该阶范围
+struct MarketModSeg: Hashable {
+    let text: String
+    let range: Bool
+}
+
 /// 结果里的一行词缀
 struct MarketModLine: Hashable {
     let text: String
+    /// 数值后带上所在阶范围的文字
+    let segments: [MarketModSeg]
     /// prefix / suffix；其余种类为 nil
     let side: String?
     let tier: Int?
     /// 所在阶的数值范围（第一个数值）
     let range: ClosedRange<Double>?
-    /// 数值在该阶范围里的位置 0…1
-    let roll: Double?
     /// 按这条排序的键：stat.<statId>
     let sortKey: String?
 }
@@ -148,9 +154,15 @@ private func captures(_ line: String, poe2db: Bool, in plain: String) -> (values
     return values.count == slots.count ? (values, slots) : nil
 }
 
-/// 把译文里第 i 个数值位置换成 values[i]；位置数对不上返回 nil
-private func fill(_ text: String, poe2db: Bool, _ values: [String]) -> String? {
-    var out = "", rest = Substring(text), i = 0
+/// 范围写法：中文用全角括号，英文同游戏内 +36(30-39)
+private func rangeText(_ r: ClosedRange<Double>, lang: Lang) -> String {
+    let n = { (v: Double) in String(format: "%g", v) }
+    return lang == .en ? "(\(n(r.lowerBound))-\(n(r.upperBound)))" : "（\(n(r.lowerBound))–\(n(r.upperBound))）"
+}
+
+/// 把译文里第 i 个数值位置换成 values[i]，有 ranges 时数值后跟上该阶范围；位置数对不上返回 nil
+private func fill(_ text: String, poe2db: Bool, _ values: [String], ranges: [ClosedRange<Double>?] = [], lang: Lang = .cn) -> [MarketModSeg]? {
+    var out: [MarketModSeg] = [], rest = Substring(text), i = 0
     while true {
         let hit: Range<Substring.Index>? = poe2db ? rest.firstMatch(of: rangeRegex)?.range : rest.range(of: "#")
         guard let hit else { break }
@@ -158,11 +170,19 @@ private func fill(_ text: String, poe2db: Bool, _ values: [String]) -> String? {
         // 模板里数值前已有正负号时去掉数值自带的
         var v = values[i]
         if let last = rest[..<hit.lowerBound].last, last == "+" || last == "-", v.first == "+" || v.first == "-" { v.removeFirst() }
-        out += rest[..<hit.lowerBound] + v
+        out.append(MarketModSeg(text: rest[..<hit.lowerBound] + v, range: false))
+        if i < ranges.count, let r = ranges[i], r.lowerBound < r.upperBound {
+            out.append(MarketModSeg(text: rangeText(r, lang: lang), range: true))
+        }
         rest = rest[hit.upperBound...]
         i += 1
     }
-    return i == values.count ? out + rest : nil
+    out.append(MarketModSeg(text: String(rest), range: false))
+    return i == values.count ? out : nil
+}
+
+private func joined(_ segs: [MarketModSeg]) -> String {
+    segs.filter { !$0.range }.map(\.text).joined()
 }
 
 extension GameDataApi {
@@ -310,21 +330,18 @@ extension GameDataApi {
                       let (values, slots) = captures(enLines[i], poe2db: true, in: plain) else { continue }
                 let lines = local(row).components(separatedBy: "\n")
                 guard lines.count == enLines.count else { continue }
-                let text = lang == .en ? plain : fill(lines[i], poe2db: true, values)
-                guard let text else { continue }
-                let range = slots.first ?? nil
-                let roll = range.flatMap { r in Double(values[0]).map { r.upperBound > r.lowerBound ? min(1, max(0, (abs($0) - r.lowerBound) / (r.upperBound - r.lowerBound))) : 1 } }
-                return MarketModLine(text: text, side: side, tier: tier, range: range, roll: roll, sortKey: sortKey)
+                guard let segs = fill(lines[i], poe2db: true, values, ranges: slots, lang: lang) else { continue }
+                return MarketModLine(text: lang == .en ? plain : joined(segs), segments: segs, side: side, tier: tier, range: slots.first ?? nil, sortKey: sortKey)
             }
         }
         if lang != .en, let hash = mod.hash?.split(separator: ".").last.map(String.init),
            let rows = (try? statTexts())?[hash] {
             for row in rows {
-                guard let (values, _) = captures(row.en, poe2db: false, in: plain), let text = fill(local(row), poe2db: false, values) else { continue }
-                return MarketModLine(text: text, side: side, tier: tier, range: nil, roll: nil, sortKey: sortKey)
+                guard let (values, _) = captures(row.en, poe2db: false, in: plain), let segs = fill(local(row), poe2db: false, values) else { continue }
+                return MarketModLine(text: joined(segs), segments: segs, side: side, tier: tier, range: nil, sortKey: sortKey)
             }
         }
-        return MarketModLine(text: plain, side: side, tier: tier, range: nil, roll: nil, sortKey: sortKey)
+        return MarketModLine(text: plain, segments: [MarketModSeg(text: plain, range: false)], side: side, tier: tier, range: nil, sortKey: sortKey)
     }
 
     /// 交易站通货 id → 本地名与图标

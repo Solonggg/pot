@@ -343,11 +343,13 @@ struct MarketListingCard: View {
         }
         return Button { if let key = line.sortKey { onSort(key) } } label: {
             HStack(spacing: 8) {
-                Text(line.text).font(.system(size: 13.5, weight: sorted ? .semibold : .regular))
-                    .foregroundStyle(sorted ? Palette.goldBright : color).lineLimit(2).multilineTextAlignment(.leading)
+                line.segments.reduce(Text("")) { acc, seg in
+                    seg.range ? Text("\(acc)\(Text(seg.text).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.faint))") : Text("\(acc)\(seg.text)")
+                }
+                .font(.system(size: 13.5, weight: sorted ? .semibold : .regular))
+                .foregroundStyle(sorted ? Palette.goldBright : color).lineLimit(2).multilineTextAlignment(.leading)
                 if sorted { Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.gold) }
                 Spacer(minLength: 0)
-                if let roll = line.roll { RollBar(roll: roll) }
                 if let tier = line.tier {
                     Text("T\(tier)").font(.system(size: 11.5, weight: tier <= 2 ? .semibold : .regular).monospacedDigit())
                         .foregroundStyle(tier <= 2 ? Palette.goldBright : Palette.faint).frame(width: 28, alignment: .trailing)
@@ -361,15 +363,3 @@ struct MarketListingCard: View {
     }
 }
 
-/// 数值在该阶范围里的位置：34 宽细条，八成以上金色
-struct RollBar: View {
-    let roll: Double
-
-    var body: some View {
-        ZStack(alignment: .leading) {
-            Capsule().fill(Palette.borderSoft)
-            Capsule().fill(roll >= 0.8 ? Palette.gold : Palette.goldLine).frame(width: max(2, 34 * roll))
-        }
-        .frame(width: 34, height: 4)
-    }
-}

@@ -112,13 +112,16 @@ struct MarketTextTests {
         #expect(life.side == "prefix")
         #expect(life.tier == 8)
         #expect(life.range == 30...39)
-        #expect(abs((life.roll ?? 0) - 6.0 / 9) < 0.001)
+        #expect(life.segments.map(\.text).joined() == "+36（30–39） 生命上限")
+        #expect(life.segments.filter(\.range).map(\.text) == ["（30–39）"])
         #expect(life.sortKey == "stat.explicit.stat_3299347043")
         let fire = api.marketModLine(mods[3], classCode: "Belt", lang: .cn)
         #expect(fire.text == "火焰抗性 +11%")
         #expect(fire.side == "suffix" && fire.tier == 7)
+        #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .cn).segments.map(\.text).joined() == "火焰抗性 +11（11–15）%")
         #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .tw).text == "+11%火焰抗性")
         #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .en).text == "+11% to Fire Resistance")
+        #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .en).segments.map(\.text).joined() == "+11(11-15)% to Fire Resistance")
     }
 
     @Test func 样本里的显性词缀都能译成中文() throws {
