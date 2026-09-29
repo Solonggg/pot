@@ -158,9 +158,6 @@ struct MarketResultsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 sortChip
-                toggle(store.t("ios.market.collapse"), on: session.query.collapse) {
-                    rerun { await session.setCollapse(store.tradeApi, !session.query.collapse) }
-                }
             }
             .padding(.horizontal, 16)
         }
@@ -190,21 +187,6 @@ struct MarketResultsView: View {
             .padding(.horizontal, 12).frame(height: 32)
             .background(Palette.goldTint, in: Capsule())
             .overlay(Capsule().strokeBorder(Palette.goldDim, lineWidth: 0.5))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private func toggle(_ title: String, on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                if on { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)) }
-                Text(title)
-            }
-            .font(.system(size: 13)).foregroundStyle(on ? Palette.goldBright : Palette.muted)
-            .padding(.horizontal, 12).frame(height: 32)
-            .background(on ? Palette.goldTint : .clear, in: Capsule())
-            .overlay(Capsule().strokeBorder(on ? Palette.goldDim : Palette.border, lineWidth: 0.5))
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -357,19 +339,31 @@ struct MarketListingCard: View {
     }
 }
 
-/// 结果卡上的价格与词缀：轻点打开详情，长按按它排序（同一键先由大到小，再按反过来），长按有震动
+/// 结果卡上的价格与词缀：轻点打开详情，长按按它排序（同一键先由大到小，再按反过来）；按住时该行渐亮并略微缩小，触发时震动并描金边
 private struct SortPress: ViewModifier {
     let title: String
     let onOpen: () -> Void
     let onSort: (() -> Void)?
+    @State private var pressing = false
+    @State private var fired = false
 
     func body(content: Content) -> some View {
         if let onSort {
             content
+                .background(
+                    RoundedRectangle(cornerRadius: 6).fill(Palette.goldTint)
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.gold, lineWidth: fired ? 1 : 0))
+                        .padding(.horizontal, -6).padding(.vertical, -2)
+                        .opacity(pressing || fired ? 1 : 0))
+                .scaleEffect(pressing ? 0.97 : 1)
                 .onTapGesture(perform: onOpen)
                 .onLongPressGesture(minimumDuration: 0.35) {
                     UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    fired = true
+                    withAnimation(.easeOut(duration: 0.3).delay(0.3)) { fired = false }
                     onSort()
+                } onPressingChanged: { on in
+                    withAnimation(on ? .easeIn(duration: 0.35) : .spring(duration: 0.25)) { pressing = on }
                 }
                 .accessibilityAction(named: title, onSort)
         } else {

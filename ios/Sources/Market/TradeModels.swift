@@ -54,8 +54,6 @@ struct MarketQuery: Codable, Hashable {
     /// 交易站价格选项：nil 为崇高石等价物，exalted_divine 为崇高石或神圣石，其余为单一通货
     var priceCurrency: String? = "exalted_divine"
     var ilvlMin: Int?
-    /// 同一卖家只看一件
-    var collapse = false
     /// 物品属性：键为「筛选组.筛选项」，如 equipment_filters.pdps、type_filters.quality、req_filters.lvl
     var ranges: [String: MarketRange]?
     /// 物品状态（misc_filters）：corrupted、sanctified 等，true 为是、false 为否
@@ -86,7 +84,6 @@ struct MarketQuery: Codable, Hashable {
         if let ilvlMin { typeFilters["ilvl"] = ["min": ilvlMin] }
         var tradeFilters: [String: Any] = [:]
         if let priceMax { tradeFilters["price"] = priceCurrency.map { ["option": $0, "max": priceMax] } ?? ["max": priceMax] }
-        if collapse { tradeFilters["collapse"] = ["option": "true"] }
         var groups: [String: [String: Any]] = ["type_filters": typeFilters, "trade_filters": tradeFilters]
         for (key, range) in ranges ?? [:] {
             let parts = key.split(separator: ".").map(String.init)
@@ -138,7 +135,6 @@ struct MarketQuery: Codable, Hashable {
             out.priceMax = (price["max"] as? NSNumber)?.doubleValue
             out.priceCurrency = price["option"] as? String
         }
-        out.collapse = sub("trade_filters", "collapse")?["option"] as? String == "true"
         var ranges: [String: MarketRange] = [:]
         for group in ["type_filters", "equipment_filters", "req_filters"] {
             for (id, v) in (filters[group] as? [String: Any])?["filters"] as? [String: Any] ?? [:] {

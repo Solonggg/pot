@@ -187,13 +187,6 @@ final class MarketSession {
         if let more = try? await api.fetch(ids: next, queryId: queryId) { results += more }
     }
 
-    func setCollapse(_ api: TradeApi, _ on: Bool) async {
-        var q = query
-        q.collapse = on
-        q.raw = nil
-        await run(api, query: q, league: league, sort: sort)
-    }
-
     /// 已加载各件折算成神圣石
     var divineValues: [Double] { results.compactMap { rates.divine($0.listing.price) } }
 

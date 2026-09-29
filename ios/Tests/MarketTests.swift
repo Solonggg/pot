@@ -18,7 +18,6 @@ struct MarketQueryTests {
                             conds: [MarketCond(statId: "explicit.stat_3299347043", min: 100), MarketCond(statId: "pseudo.pseudo_total_elemental_resistance")])
         q.priceMax = 2
         q.priceCurrency = "divine"
-        q.collapse = true
         let body = try json(q.body(MarketSort(key: "stat.explicit.stat_3299347043", desc: true)))
         #expect((body["sort"] as? [String: String]) == ["stat.explicit.stat_3299347043": "desc"])
         let query = try #require(body["query"] as? [String: Any])
@@ -32,16 +31,14 @@ struct MarketQueryTests {
         #expect(f["type_filters"]?["filters"]?["rarity"]?["option"] as? String == "rare")
         #expect(f["trade_filters"]?["filters"]?["price"]?["max"] as? Double == 2)
         #expect(f["trade_filters"]?["filters"]?["price"]?["option"] as? String == "divine")
-        #expect(f["trade_filters"]?["filters"]?["collapse"]?["option"] as? String == "true")
     }
 
-    @Test func 默认全部稀有度崇高石或神圣石且不按卖家收起() throws {
+    @Test func 默认全部稀有度崇高石或神圣石() throws {
         var q = MarketQuery(category: "accessory.belt")
-        #expect(q.rarity == nil && q.priceCurrency == "exalted_divine" && !q.collapse)
+        #expect(q.rarity == nil && q.priceCurrency == "exalted_divine")
         q.priceMax = 5
         var f = try #require((try json(q.body(.byPrice))["query"] as? [String: Any])?["filters"] as? [String: [String: [String: [String: Any]]]])
         #expect(f["type_filters"]?["filters"]?["rarity"] == nil)
-        #expect(f["trade_filters"]?["filters"]?["collapse"] == nil)
         #expect(f["trade_filters"]?["filters"]?["price"]?["option"] as? String == "exalted_divine")
         // 崇高石等价物不带 option
         q.priceCurrency = nil
@@ -97,12 +94,21 @@ struct MarketQueryTests {
     @Test func 按类别出常用条件() {
         let sword = marketFilterSet(classCode: "Two Hand Sword")
         #expect(sword.attrs.map(\.key) == ["equipment_filters.pdps", "equipment_filters.edps", "equipment_filters.rune_sockets", "type_filters.quality"])
-        #expect(sword.attrs[2].values == [1, 2, 3])
+        #expect(sword.attrs[2].values == [2, 3, 4, 5, 6] && sword.attrs[2].bounds == 2...6)
         #expect(sword.defense == nil)
         #expect(marketFilterSet(classCode: "Helmet").defense == .free)
-        #expect(marketFilterSet(classCode: "Helmet").attrs.first?.values == [1, 2])
+        #expect(marketFilterSet(classCode: "Helmet").attrs.first?.values == [2, 3, 4, 5, 6])
         #expect(marketFilterSet(classCode: "Ring").flags.map(\.id) == ["corrupted", "sanctified", "desecrated", "fractured_item"])
         #expect(marketFilterSet(classCode: nil).attrs.isEmpty)
+    }
+
+    @Test func 手填数字空为不限且收进范围() {
+        #expect(StepPicker.parse("", bounds: 2...6) == nil)
+        #expect(StepPicker.parse("1", bounds: 2...6) == 2)
+        #expect(StepPicker.parse("9", bounds: 2...6) == 6)
+        #expect(StepPicker.parse("83", bounds: 1...100) == 83)
+        #expect(StepPicker.parse("1,35", bounds: nil) == 1.35)
+        #expect(StepPicker.parse("250", bounds: nil) == 250)
     }
 
     @Test func 排序第一次由大到小再点由小到大() {

@@ -249,14 +249,9 @@ struct MarketBuildView: View {
                     Spacer()
                     StepPicker(values: [nil] + [60, 65, 70, 75, 78, 80, 81, 82, 83, 84, 85, 86].map(Double.init),
                                value: Binding(get: { draft.ilvlMin.map(Double.init) }, set: { v in edit { $0.ilvlMin = v.map { Int($0) } } }),
-                               none: store.t("ios.market.noLimit"))
+                               none: store.t("ios.market.noLimit"), title: store.t("ios.market.ilvlMin"), bounds: 1...100)
                 }
                 .padding(.horizontal, 14).frame(height: 54)
-                Hairline()
-                Toggle(isOn: Binding(get: { draft.collapse }, set: { v in edit { $0.collapse = v } })) {
-                    Text(store.t("ios.market.collapse")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
-                }
-                .tint(Palette.gold).padding(.horizontal, 14).frame(height: 54)
             }
             .padding(.bottom, 24)
         }
@@ -317,15 +312,12 @@ struct MarketBuildView: View {
                     $0.ranges = r.isEmpty ? nil : r
                 }
             })
+        let title = store.t(def.label) + (def.atMost ? " ≤" : " ≥")
         return HStack {
-            Text(store.t(def.label) + (def.segment ? "" : def.atMost ? " ≤" : " ≥")).font(.system(size: 14.5)).foregroundStyle(Palette.fg).lineLimit(1)
+            Text(title).font(.system(size: 14.5)).foregroundStyle(Palette.fg).lineLimit(1)
             Spacer(minLength: 8)
-            if def.segment {
-                PotSegment(options: [(0, store.t("ios.market.noLimit"))] + def.values.map { (Int($0), "≥\(Int($0))") },
-                           selection: Binding(get: { Int(value.wrappedValue ?? 0) }, set: { value.wrappedValue = $0 == 0 ? nil : Double($0) }))
-            } else {
-                StepPicker(values: [nil] + def.values, value: value, none: store.t("ios.market.noLimit"), suffix: def.percent ? "%" : "")
-            }
+            StepPicker(values: [nil] + def.values, value: value, none: store.t("ios.market.noLimit"), suffix: def.percent ? "%" : "",
+                       title: title, bounds: def.bounds)
         }
         .padding(.horizontal, 14).frame(height: 54)
     }
@@ -457,7 +449,7 @@ struct MarketBuildView: View {
         HStack(spacing: 8) {
             StepPicker(values: [nil, 0.5, 1, 2, 3, 5, 10, 20, 50, 100, 200, 500, 1000],
                        value: Binding(get: { draft.priceMax }, set: { v in edit { $0.priceMax = v } }),
-                       none: store.t("ios.market.noLimit"))
+                       none: store.t("ios.market.noLimit"), title: store.t("ios.market.priceMax"))
             Menu {
                 ForEach(marketPriceOptions, id: \.self) { id in
                     Button(MarketText.currency(id, store).name) { edit { $0.priceCurrency = id } }
@@ -586,15 +578,69 @@ struct StepPicker: View {
     @Binding var value: Double?
     let none: String
     var suffix = ""
+    /// 数字键盘上方显示的条件名
+    var title = ""
+    /// 手填时收进的范围
+    var bounds: ClosedRange<Double>?
+    @State private var text = ""
+    @FocusState private var typing: Bool
 
     var body: some View {
-        let i = values.firstIndex { $0 == value } ?? 0
+        let steps = values.compactMap { $0 }
+        let lower = value.flatMap { v in steps.last { $0 < v } }
+        let upper = steps.first { value == nil || $0 > value! }
         HStack(spacing: 6) {
-            step("minus", store.t("ios.stepper.decrease"), enabled: i > 0) { value = values[i - 1] }
-            Text(value.map { MarketText.num($0) + suffix } ?? none).font(.system(size: 16, weight: .semibold).monospacedDigit())
-                .foregroundStyle(value == nil ? Palette.muted : Palette.fg).frame(minWidth: 52)
-            step("plus", store.t("ios.stepper.increase"), enabled: i < values.count - 1) { value = values[i + 1] }
+            step("minus", store.t("ios.stepper.decrease"), enabled: value != nil) { value = lower }
+            ZStack {
+                TextField("", text: $text)
+                    .keyboardType(steps.contains { $0 != $0.rounded() } ? .decimalPad : .numberPad)
+                    .focused($typing)
+                    .multilineTextAlignment(.center)
+                    .font(.system(size: 16, weight: .semibold).monospacedDigit()).foregroundStyle(Palette.goldBright).tint(Palette.gold)
+                    .opacity(typing ? 1 : 0)
+                if !typing {
+                    Button {
+                        text = value.map { MarketText.num($0) } ?? ""
+                        typing = true
+                    } label: {
+                        Text(value.map { MarketText.num($0) + suffix } ?? none).font(.system(size: 16, weight: .semibold).monospacedDigit())
+                            .foregroundStyle(value == nil ? Palette.muted : Palette.fg)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .frame(width: 60, height: 36)
+            .background(typing ? Palette.surface2 : .clear, in: RoundedRectangle(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.gold, lineWidth: typing ? 1 : 0))
+            step("plus", store.t("ios.stepper.increase"), enabled: upper != nil) { value = upper }
         }
+        .onChange(of: typing) { was, now in
+            if was && !now { value = Self.parse(text, bounds: bounds) }
+        }
+        .toolbar {
+            if typing {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Text(title).font(.system(size: 14)).foregroundStyle(Palette.muted)
+                    Text(text.isEmpty ? none : text + suffix).font(.system(size: 16, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(text.isEmpty ? Palette.muted : Palette.goldBright)
+                    if let bounds {
+                        Text(store.t("ios.stepper.bounds", ["min": MarketText.num(bounds.lowerBound), "max": MarketText.num(bounds.upperBound)]))
+                            .font(.system(size: 12.5)).foregroundStyle(Palette.faint)
+                    }
+                    Spacer()
+                    Button(none) { text = ""; typing = false }.foregroundStyle(Palette.muted)
+                    Button(store.t("ios.stepper.done")) { typing = false }.fontWeight(.semibold).foregroundStyle(Palette.gold)
+                }
+            }
+        }
+    }
+
+    /// 手填的数字：空或认不出为不限，超出范围收进范围
+    static func parse(_ text: String, bounds: ClosedRange<Double>?) -> Double? {
+        guard let v = Double(text.replacingOccurrences(of: ",", with: ".")) else { return nil }
+        guard let bounds else { return v }
+        return min(max(v, bounds.lowerBound), bounds.upperBound)
     }
 
     private func step(_ icon: String, _ label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {

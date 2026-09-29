@@ -1,4 +1,4 @@
-// 市集按类别的常用条件：物品属性（区间档位、插槽数）、物品状态（不限 / 是 / 否）、更多里的补充项与防御类型。
+// 市集按类别的常用条件：物品属性（常用档位，也可手填）、物品状态（不限 / 是 / 否）、更多里的补充项与防御类型。
 // 取舍依据 2026-09-29 国际服近一天挂单量，见 .vibeflow/specs/2026-09-28-iOS市集/decisions.md D9。
 // author: wangjie
 import Foundation
@@ -9,9 +9,9 @@ struct MarketRangeDef: Hashable {
     let label: String
     let values: [Double]
     var atMost = false
-    /// 档位少、适合分段显示（插槽数）
-    var segment = false
     var percent = false
+    /// 手填时收进的范围；nil 不限制
+    var bounds: ClosedRange<Double>?
 }
 
 /// 一个物品状态：id 为 misc_filters 的筛选项；twice 为已腐化多出的「双倍」
@@ -42,7 +42,6 @@ let marketShieldDefenses: [[String]] = [["ar"], ["ar", "ev"], ["ar", "es"]]
 
 private let attackWeapons: Set<String> = ["Claw", "Dagger", "One Hand Sword", "One Hand Axe", "One Hand Mace", "Spear", "Flail",
                                           "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Warstaff", "Bow", "Crossbow", "Talisman"]
-private let twoHanded: Set<String> = ["Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Warstaff", "Bow", "Crossbow", "Staff", "Body Armour"]
 private let armours: Set<String> = ["Body Armour", "Helmet", "Gloves", "Boots"]
 private let jewellery: Set<String> = ["Ring", "Amulet", "Belt"]
 private let jewels: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond"]
@@ -52,15 +51,14 @@ private func range(_ id: String, _ label: String, _ values: [Double], group: Str
 }
 
 private let quality = range("quality", "ios.market.f.quality", [10, 15, 20], group: "type_filters")
-private let reqLevel = MarketRangeDef(key: "req_filters.lvl", label: "ios.market.f.reqLevel", values: [40, 50, 60, 70, 80], atMost: true)
+private let reqLevel = MarketRangeDef(key: "req_filters.lvl", label: "ios.market.f.reqLevel", values: [40, 50, 60, 70, 80], atMost: true, bounds: 1...100)
 private let corrupted = MarketFlagDef(id: "corrupted", label: "ios.market.f.corrupted", twice: true)
 private let sanctified = MarketFlagDef(id: "sanctified", label: "ios.market.f.sanctified")
 private let desecrated = MarketFlagDef(id: "desecrated", label: "ios.market.f.desecrated")
 private let fractured = MarketFlagDef(id: "fractured_item", label: "ios.market.f.fractured")
 
-private func sockets(_ code: String) -> MarketRangeDef {
-    MarketRangeDef(key: "equipment_filters.rune_sockets", label: "ios.market.f.sockets", values: twoHanded.contains(code) ? [1, 2, 3] : [1, 2], segment: true)
-}
+/// 能开插槽的至少有 1 个，从 2 起才有筛选意义
+private let sockets = MarketRangeDef(key: "equipment_filters.rune_sockets", label: "ios.market.f.sockets", values: [2, 3, 4, 5, 6], bounds: 2...6)
 
 /// 物品类别 → 常用条件；没有类别时为空
 func marketFilterSet(classCode: String?) -> MarketFilterSet {
@@ -68,27 +66,27 @@ func marketFilterSet(classCode: String?) -> MarketFilterSet {
     let gear = [corrupted, sanctified, fractured]
     if attackWeapons.contains(code) {
         return MarketFilterSet(
-            attrs: [range("pdps", "ios.market.f.pdps", [100, 200, 300, 400, 500]), range("edps", "ios.market.f.edps", [100, 200, 300]), sockets(code), quality],
+            attrs: [range("pdps", "ios.market.f.pdps", [100, 200, 300, 400, 500]), range("edps", "ios.market.f.edps", [100, 200, 300]), sockets, quality],
             flags: gear,
             more: [range("aps", "ios.market.f.aps", [1.2, 1.3, 1.4, 1.5]),
                    MarketRangeDef(key: "equipment_filters.crit", label: "ios.market.f.crit", values: [6, 8, 10], percent: true), reqLevel])
     }
     switch code {
     case "Wand", "Staff":
-        return MarketFilterSet(attrs: [sockets(code), quality], flags: gear, more: [reqLevel])
+        return MarketFilterSet(attrs: [sockets, quality], flags: gear, more: [reqLevel])
     case "Sceptre":
-        return MarketFilterSet(attrs: [range("spirit", "ios.market.f.spirit", [100, 120, 140, 160]), sockets(code), quality], flags: gear, more: [reqLevel])
+        return MarketFilterSet(attrs: [range("spirit", "ios.market.f.spirit", [100, 120, 140, 160]), sockets, quality], flags: gear, more: [reqLevel])
     case _ where armours.contains(code):
-        return MarketFilterSet(attrs: [sockets(code), quality], flags: gear,
+        return MarketFilterSet(attrs: [sockets, quality], flags: gear,
                                more: [range("ward", "ios.market.f.ward", [100, 200, 300]), reqLevel], defense: .free)
     case "Shield":
-        return MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true), sockets(code), quality],
+        return MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true), sockets, quality],
                                flags: gear, more: [reqLevel], defense: .shield)
     case "Buckler":
         return MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true),
-                                       range("ev", "ios.market.f.ev", [100, 200, 300, 400]), sockets(code), quality], flags: gear, more: [reqLevel])
+                                       range("ev", "ios.market.f.ev", [100, 200, 300, 400]), sockets, quality], flags: gear, more: [reqLevel])
     case "Focus":
-        return MarketFilterSet(attrs: [range("es", "ios.market.f.es", [50, 100, 150, 200]), sockets(code), quality], flags: gear, more: [reqLevel])
+        return MarketFilterSet(attrs: [range("es", "ios.market.f.es", [50, 100, 150, 200]), sockets, quality], flags: gear, more: [reqLevel])
     case "Quiver":
         return MarketFilterSet(flags: gear, more: [reqLevel])
     case _ where jewellery.contains(code):

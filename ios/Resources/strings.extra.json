@@ -149,6 +149,16 @@
   "tw": "增加",
   "en": "Increase"
  },
+ "ios.stepper.bounds": {
+  "cn": "可填 {min}–{max}",
+  "tw": "可填 {min}–{max}",
+  "en": "{min}–{max}"
+ },
+ "ios.stepper.done": {
+  "cn": "完成",
+  "tw": "完成",
+  "en": "Done"
+ },
  "ios.db.unavailable": {
   "cn": "数据库不可用，请重新安装应用。",
   "tw": "資料庫無法使用，請重新安裝應用。",
@@ -918,11 +928,6 @@
   "cn": "不限",
   "tw": "不限",
   "en": "Any"
- },
- "ios.market.collapse": {
-  "cn": "同卖家只看一件",
-  "tw": "同賣家只看一件",
-  "en": "One per seller"
  },
  "ios.market.custom": {
   "cn": "自定",
