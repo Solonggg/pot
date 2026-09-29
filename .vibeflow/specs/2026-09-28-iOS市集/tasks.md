@@ -34,7 +34,7 @@
 - next: 无
 
 ## T6 截图核验、文档、真机安装
-- status: doing
+- status: 待真机回归
 - depends: T4, T5
-- evidence: doc/product/ios-app.md「市集」一节、doc/architecture/database/design.md 更新
-- next: 全量单测、真机安装，等用户真机回归
+- evidence: evidence/T6-ios-test.txt（134 测试全过）；doc/product/ios-app.md「市集」一节、doc/architecture/database/design.md 更新；2026-09-29 发布版装到 iPhone 15 Pro Max（e845df3）
+- next: 等用户真机试用市集（搜索、排序、关注、查市价、放进做装），回复后改 done 并归档
