@@ -541,10 +541,7 @@ struct DefensePicker: View {
                     if on { d.remove(id) } else { d.insert(id) }
                     selection = ["ar", "ev", "es"].filter(d.contains)
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: on ? "checkmark.square.fill" : "square").font(.system(size: 15))
-                        Text(store.t("ios.market.f." + id)).font(.system(size: 14, weight: on ? .semibold : .regular)).lineLimit(1)
-                    }
+                    Text(store.t("ios.market.f." + id)).font(.system(size: 14, weight: on ? .semibold : .regular)).lineLimit(1)
                     .foregroundStyle(on ? Palette.goldBright : Palette.muted)
                     .frame(maxWidth: .infinity).frame(height: 44)
                     .background(on ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
