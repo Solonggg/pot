@@ -1,5 +1,5 @@
 // 市集结果页：条件 chip（点了回条件页）→ 汇总（在售、最低、价格分布）→ 排序与开关 → 挂单卡片，下滑自动再取 10 件。
-// 点某件的价格按价格排序，点某条词缀按该词缀排序；同一个键第一次由大到小，再点由小到大。点卡片其余位置看详情。
+// 轻点卡片任意位置看详情；长按价格按价格排序，长按某条词缀按该词缀排序；同一个键第一次由大到小，再长按由小到大。首张卡片上方有提示。
 // author: wangjie
 import SwiftUI
 
@@ -86,6 +86,11 @@ struct MarketResultsView: View {
                 LazyVStack(spacing: 0) {
                     summary
                     controls
+                    if !shown.isEmpty {
+                        Label(store.t("ios.market.sortTip"), systemImage: "hand.tap")
+                            .font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.top, 4).padding(.bottom, 2)
+                    }
                     ForEach(shown) { r in
                         MarketListingCard(result: r, classCode: classCode, session: session,
                                           onSort: { key in rerun { await session.resort(store.tradeApi, key: key) } },
@@ -291,21 +296,18 @@ struct MarketListingCard: View {
         return HStack(spacing: 8) {
             if let p = l.price {
                 let cur = MarketText.currency(p.currency, store)
-                Button { onSort("price") } label: {
-                    HStack(spacing: 6) {
-                        BundleImage(path: cur.icon, size: 24)
-                        Text(MarketText.num(p.amount)).font(.system(size: 18, weight: .bold).monospacedDigit()).foregroundStyle(Palette.goldBright)
-                        Text(cur.name).font(.system(size: 13)).foregroundStyle(Palette.fg2)
-                        if p.currency != "divine", let d = session.rates.divine(p) {
-                            Text("≈ \(MarketText.num(d)) " + MarketText.currency("divine", store).name).font(.system(size: 12)).foregroundStyle(Palette.faint)
-                        }
-                        if sorted { Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.gold) }
+                HStack(spacing: 6) {
+                    BundleImage(path: cur.icon, size: 24)
+                    Text(MarketText.num(p.amount)).font(.system(size: 18, weight: .bold).monospacedDigit()).foregroundStyle(Palette.goldBright)
+                    Text(cur.name).font(.system(size: 13)).foregroundStyle(Palette.fg2)
+                    if p.currency != "divine", let d = session.rates.divine(p) {
+                        Text("≈ \(MarketText.num(d)) " + MarketText.currency("divine", store).name).font(.system(size: 12)).foregroundStyle(Palette.faint)
                     }
-                    .frame(minHeight: 32)
-                    .contentShape(Rectangle())
+                    if sorted { Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.gold) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(store.t("ios.market.sortByThis"))
+                .frame(minHeight: 32)
+                .contentShape(Rectangle())
+                .modifier(SortPress(title: store.t("ios.market.sortByThis"), onOpen: onOpen) { onSort("price") })
             }
             Spacer(minLength: 0)
             statusTag(l)
@@ -342,25 +344,42 @@ struct MarketListingCard: View {
         case ("explicit", _): Palette.fg
         default: Palette.muted
         }
-        return Button { if let key = line.sortKey { onSort(key) } } label: {
-            HStack(spacing: 8) {
-                line.segments.reduce(Text("")) { acc, seg in
-                    seg.range ? Text("\(acc)\(Text(seg.text).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.faint))") : Text("\(acc)\(seg.text)")
-                }
-                .font(.system(size: 13.5, weight: sorted ? .semibold : .regular))
-                .foregroundStyle(sorted ? Palette.goldBright : color).lineLimit(2).multilineTextAlignment(.leading)
-                if sorted { Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.gold) }
-                Spacer(minLength: 0)
-                if let tier = line.tier {
-                    Text("T\(tier)").font(.system(size: 11.5, weight: tier <= 2 ? .semibold : .regular).monospacedDigit())
-                        .foregroundStyle(tier <= 2 ? Palette.goldBright : Palette.faint).frame(width: 28, alignment: .trailing)
-                }
+        return HStack(spacing: 8) {
+            line.segments.reduce(Text("")) { acc, seg in
+                seg.range ? Text("\(acc)\(Text(seg.text).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.faint))") : Text("\(acc)\(seg.text)")
             }
-            .frame(minHeight: 24)
-            .contentShape(Rectangle())
+            .font(.system(size: 13.5, weight: sorted ? .semibold : .regular))
+            .foregroundStyle(sorted ? Palette.goldBright : color).lineLimit(2).multilineTextAlignment(.leading)
+            if sorted { Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.gold) }
+            Spacer(minLength: 0)
+            if let tier = line.tier {
+                Text("T\(tier)").font(.system(size: 11.5, weight: tier <= 2 ? .semibold : .regular).monospacedDigit())
+                    .foregroundStyle(tier <= 2 ? Palette.goldBright : Palette.faint).frame(width: 28, alignment: .trailing)
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(line.sortKey == nil)
+        .frame(minHeight: 24)
+        .contentShape(Rectangle())
+        .modifier(SortPress(title: store.t("ios.market.sortByThis"), onOpen: onOpen, onSort: line.sortKey.map { key in { onSort(key) } }))
     }
 }
 
+/// 结果卡上的价格与词缀：轻点打开详情，长按按它排序（同一键先由大到小，再按反过来），长按有震动
+private struct SortPress: ViewModifier {
+    let title: String
+    let onOpen: () -> Void
+    let onSort: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        if let onSort {
+            content
+                .onTapGesture(perform: onOpen)
+                .onLongPressGesture(minimumDuration: 0.35) {
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                    onSort()
+                }
+                .accessibilityAction(named: title, onSort)
+        } else {
+            content
+        }
+    }
+}

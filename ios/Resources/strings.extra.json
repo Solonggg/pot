@@ -1393,5 +1393,10 @@
   "cn": "说明",
   "tw": "說明",
   "en": "Notes"
+ },
+ "ios.market.sortTip": {
+  "cn": "长按词缀或价格进行排序",
+  "tw": "長按詞綴或價格進行排序",
+  "en": "Long-press a modifier or price to sort by it"
  }
 }
