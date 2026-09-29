@@ -163,7 +163,9 @@ CREATE TABLE modifier (
   name TEXT NOT NULL, tier INTEGER NOT NULL, ilvl INTEGER NOT NULL, weight INTEGER NOT NULL,
   stat_scope TEXT, stat_hash TEXT,
   text_en TEXT NOT NULL, text_cn TEXT, text_tw TEXT,
-  search_key TEXT
+  search_key TEXT,
+  -- 1：数值是固定值（上下限相同的范围，poe2db 直接写成数字，如「+3 to Level of all Minion Skills」）
+  fixed INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE modifier_exclusion (

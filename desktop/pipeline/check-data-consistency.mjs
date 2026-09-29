@@ -251,6 +251,18 @@ if (existing.has('modifier') && existing.has('modifier_pool')) {
   else fail(`modifier_pool 缺少池：${miss.join('、')}`)
 }
 
+// 4.4 固定值词缀：各阶只写一个数的词缀要打上 fixed（如项链「+3 to Level of all Minion Skills」），带 (a—b) 范围的不能打
+if (existing.has('modifier')) {
+  const { n, ranged, minion } = db
+    .prepare(
+      `SELECT COUNT(*) n, SUM(text_en LIKE '%—%') ranged,
+         SUM(class_code = 'Amulet' AND stat_hash = 'stat_2162097452') minion FROM modifier WHERE fixed = 1`
+    )
+    .get()
+  if (n > 0 && !ranged && minion > 0) console.log(`[check-data] ✓ 固定值词缀 ${n} 行（modifier.fixed）`)
+  else fail(`modifier.fixed 标记异常：共 ${n} 行，带范围 ${ranged ?? 0} 行，项链召唤生物技能等级 ${minion ?? 0} 行`)
+}
+
 // 4.4 搜索串：item / modifier / item_currency_effect / item_class / modifier_stat 每行都要有 search_key（两端搜索框只查这一列）
 for (const t of ['item', 'modifier', 'item_currency_effect', 'item_class', 'modifier_stat']) {
   if (!existing.has(t)) continue

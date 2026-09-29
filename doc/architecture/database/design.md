@@ -70,7 +70,7 @@ flowchart LR
 | `modifier_stat_group` | trade2 词缀组 |
 | `modifier_stat` | 可搜索词缀全集；复合主键保留同 hash 多文本粒度 |
 | `modifier_family` | 可打造词缀家族 |
-| `modifier` | 可打造子集的 class、pool、前后缀、tier、ilvl 和 weight；pool 除 normal/desecrated/corrupted（参与做装模拟）外，还收 poe2db 类别页上的其余池（起源之树、探险符文、液化情感、Orb of Sacrifice 等，只进词缀库，权重为占位值） |
+| `modifier` | 可打造子集的 class、pool、前后缀、tier、ilvl 和 weight；pool 除 normal/desecrated/corrupted（参与做装模拟）外，还收 poe2db 类别页上的其余池（起源之树、探险符文、液化情感、Orb of Sacrifice 等，只进词缀库，权重为占位值）；`fixed = 1` 表示数值是固定值（上下限相同的范围，poe2db 直接写成数字，如「+3 to Level of all Minion Skills」），同步时按「文字里没有 (a—b) 范围、数字个数与交易站该 stat 模板的 # 个数一致」判定 |
 | `modifier_pool` | 词缀池名与 poe2db 页面三语标题、页面顺序（词缀页段名）；繁中标题每个池抓一次 poe2db 繁中页 |
 | `modifier_tag` | trade2 与 poe2db 两来源 tag，同表用 `source` 隔离；poe2db 侧由词缀页逐条 `fossil_no` 聚合（stat 键行级精确、family 键并集兜底） |
 | `modifier_exclusion` | 跨 family 互斥组——本地维护的游戏机制知识（`desktop/pipeline/lib/data/craft-exclusions-local.json`），poe2db `ModFamilyList` 表达不了 |
@@ -131,7 +131,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 | `meta` | `key`、`value` |
 | `league` | `id`、`realm`、`text`、`sort` |
 | `item_class` | `code`、`group_code`、`name_en`、`name_cn`、`name_tw`、`sort`、`search_key`（市集类别搜索） |
-| `modifier` | `id`、`gen`、`family`、`name`、`tier`、`ilvl`、`weight`、`stat_scope`、`stat_hash`、`text_en`、`text_cn`、`text_tw`、`class_code`、`pool`、`search_key` |
+| `modifier` | `id`、`gen`、`family`、`name`、`tier`、`ilvl`、`weight`、`stat_scope`、`stat_hash`、`text_en`、`text_cn`、`text_tw`、`class_code`、`pool`、`search_key`、`fixed`（固定值词缀） |
 | `modifier_pool` | `pool`、`sort`、`name_en`、`name_cn`、`name_tw`（词缀页其余词缀池段名） |
 | `item` | `id`、`name_en`、`kind`、`class_code`、`base_type_en`、`name_cn`、`name_tw`、`market_id`、`market_sort`、`market_name_cn`、`market_name_tw`、`icon`、`sort`、`search_key` |
 | `modifier_stat` | `hash`、`text_en`、`text_cn`、`text_tw`、`translated`、`sort`、`search_key`（市集合计属性与结果译文兜底） |

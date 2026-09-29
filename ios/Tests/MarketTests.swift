@@ -183,6 +183,16 @@ struct MarketTextTests {
         #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .en).segments.map(\.text).joined() == "+11(11-15)% to Fire Resistance")
     }
 
+    @Test func 固定值词缀按上下限相同的范围处理() throws {
+        let mod = TradeMod(description: "+2 to Level of all Minion Skills", hash: "stat.explicit.stat_2162097452",
+                           mods: [TradeModInfo(name: "of the Despot", tier: "S2", level: 41)])
+        let line = api.marketModLine(mod, classCode: "Amulet", lang: .cn)
+        #expect(line.text == "所有召唤生物技能等级 +2")
+        #expect(line.range == 2...2)
+        #expect(line.segments.filter(\.range).isEmpty)
+        #expect(line.tier == 2 && line.side == "suffix")
+    }
+
     @Test func 样本里的显性词缀都能译成中文() throws {
         for r in try fetchFixture("fetch-belt-rare") + fetchFixture("fetch-belt-life-desc") + fetchFixture("fetch-belt-instant") {
             for m in r.item.explicitMods ?? [] {

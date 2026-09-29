@@ -158,13 +158,14 @@ struct MarketFromCraftSheet: View {
         }
     }
 
-    /// 做装物品当前词缀 → 条件：取所在阶的数值下限（「附加 a—b 至 c—d」取两下限平均）
+    /// 做装物品当前词缀 → 条件：取所在阶的数值下限（「附加 a—b 至 c—d」取两下限平均；固定值词缀取该阶阶位）
     @MainActor static func conds(_ item: CraftItem, api: GameDataApi?) -> [(cond: MarketCond, stat: MarketStat?)] {
         item.affixes.compactMap { a in
             guard let statId = a.mod.statId, statId.hasPrefix("explicit."), !a.mod.textEn.contains("\n") else { return nil }
+            let stat = api?.marketStat(statId, classCode: item.classCode)
             let lows = a.mod.textEn.matches(of: /\((-?\d+(?:\.\d+)?)—/).compactMap { Double($0.1) }
-            let min = lows.isEmpty ? nil : lows.count == 2 ? (lows[0] + lows[1]) / 2 : lows[0]
-            return (MarketCond(statId: statId, min: min), api?.marketStat(statId, classCode: item.classCode))
+            let min = lows.isEmpty ? stat?.tiers.first { $0.tier == a.mod.tier }?.min : lows.count == 2 ? (lows[0] + lows[1]) / 2 : lows[0]
+            return (MarketCond(statId: statId, min: min), stat)
         }
     }
 }

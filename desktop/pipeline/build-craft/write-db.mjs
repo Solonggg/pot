@@ -287,9 +287,20 @@ export function writeCraftDb(db, craftObj, aux) {
   }
 
   // ---- modifier（现 craft_mod：normal/desecrated/corrupted 三池统一；stat_id 拆 stat_scope+stat_hash）----
+  // 旧库没有 fixed 列时补上
+  if (!db.prepare('PRAGMA table_info(modifier)').all().some((c) => c.name === 'fixed'))
+    db.exec('ALTER TABLE modifier ADD COLUMN fixed INTEGER NOT NULL DEFAULT 0')
   const insMod = db.prepare(
-    'INSERT INTO modifier (class_code, pool, gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)'
+    'INSERT INTO modifier (class_code, pool, gen, family, name, tier, ilvl, weight, stat_scope, stat_hash, text_en, text_cn, text_tw, fixed) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
   )
+  const statTemplate = db.prepare('SELECT text_en FROM modifier_stat WHERE hash = ?')
+  // 固定值：文字里没有 (a—b) 范围，且数字个数与交易站该 stat 模板的 # 个数一致
+  const isFixed = (hash, textEn) => {
+    if (hash == null || textEn.includes('\n') || textEn.includes('—')) return 0
+    const nums = textEn.match(/\d+(?:\.\d+)?/g)?.length ?? 0
+    const slots = statTemplate.get(hash)?.text_en?.split('#').length - 1
+    return nums > 0 && nums === slots ? 1 : 0
+  }
   const splitStat = (statId) => {
     if (statId == null) return [null, null]
     const i = statId.indexOf('.')
@@ -302,7 +313,7 @@ export function writeCraftDb(db, craftObj, aux) {
     const cn = aux.textCn ? aux.textCn[textEn] ?? null : translate(textEn, 'cn')
     const tw = translate(textEn, 'tw')
     const [scope, hash] = splitStat(statId ?? null)
-    insMod.run(code, pool, gen, family, name, tier, ilvl, weight, scope, hash, textEn, cn, tw)
+    insMod.run(code, pool, gen, family, name, tier, ilvl, weight, scope, hash, textEn, cn, tw, isFixed(hash, textEn))
     st.mod++
     st.modTotal++
     if (cn != null) st.modCn++
