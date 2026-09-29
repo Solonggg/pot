@@ -28,6 +28,9 @@ struct MarketSort: Codable, Hashable {
 }
 
 /// 搜索条件。raw 为从链接导入且没改过的原始 query，搜索时原样发出；改过条件后清空，按字段重新拼。
+/// 价格通货下拉项，与交易站同序；nil 为崇高石等价物
+let marketPriceOptions: [String?] = [nil, "exalted_divine", "aug", "transmute", "exalted", "regal", "chaos", "vaal", "alch", "divine", "annul", "mirror"]
+
 struct MarketQuery: Codable, Hashable {
     /// 交易站类别，如 accessory.belt
     var category: String?
@@ -42,10 +45,11 @@ struct MarketQuery: Codable, Hashable {
     var conds: [MarketCond] = []
     var mode: TradeMode = .securable
     var priceMax: Double?
-    var priceCurrency = "divine"
+    /// 交易站价格选项：nil 为崇高石等价物，exalted_divine 为崇高石或神圣石，其余为单一通货
+    var priceCurrency: String? = "exalted_divine"
     var ilvlMin: Int?
     /// 同一卖家只看一件
-    var collapse = true
+    var collapse = false
     var raw: String?
 
     var isEmpty: Bool { category == nil && type == nil && name == nil && conds.isEmpty && raw == nil }
@@ -69,7 +73,7 @@ struct MarketQuery: Codable, Hashable {
         if let rarity { typeFilters["rarity"] = ["option": rarity] }
         if let ilvlMin { typeFilters["ilvl"] = ["min": ilvlMin] }
         var tradeFilters: [String: Any] = [:]
-        if let priceMax { tradeFilters["price"] = ["option": priceCurrency, "max": priceMax] }
+        if let priceMax { tradeFilters["price"] = priceCurrency.map { ["option": $0, "max": priceMax] } ?? ["max": priceMax] }
         if collapse { tradeFilters["collapse"] = ["option": "true"] }
         var filters: [String: Any] = [:]
         if !typeFilters.isEmpty { filters["type_filters"] = ["filters": typeFilters] }
@@ -108,7 +112,7 @@ struct MarketQuery: Codable, Hashable {
         out.ilvlMin = (sub("type_filters", "ilvl")?["min"] as? NSNumber)?.intValue
         if let price = sub("trade_filters", "price") {
             out.priceMax = (price["max"] as? NSNumber)?.doubleValue
-            out.priceCurrency = price["option"] as? String ?? "divine"
+            out.priceCurrency = price["option"] as? String
         }
         out.collapse = sub("trade_filters", "collapse")?["option"] as? String == "true"
         return out

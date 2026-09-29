@@ -88,7 +88,7 @@ struct MarketBuildView: View {
         guard let data = store.gameData else { return [] }
         let classes = ((try? data.marketClasses()) ?? []).filter { $0.searchKey.contains(q) }.prefix(3).map { c in
             (id: "c|" + c.code, icon: c.icon, title: c.name(store.lang), meta: store.t("ios.market.kindClass"), pick: {
-                edit { $0.category = c.category; $0.classCode = c.code; $0.type = nil; $0.name = nil; if $0.rarity == "unique" { $0.rarity = "rare" } }
+                edit { $0.category = c.category; $0.classCode = c.code; $0.type = nil; $0.name = nil; if $0.rarity == "unique" { $0.rarity = nil } }
                 text = ""
             })
         }
@@ -98,7 +98,7 @@ struct MarketBuildView: View {
                     $0.classCode = it.classCode
                     $0.category = marketCategories[it.classCode]
                     if it.unique { $0.name = it.nameEn; $0.type = it.baseEn; $0.rarity = "unique" }
-                    else { $0.type = it.nameEn; $0.name = nil; if $0.rarity == "unique" { $0.rarity = "rare" } }
+                    else { $0.type = it.nameEn; $0.name = nil; if $0.rarity == "unique" { $0.rarity = nil } }
                 }
                 text = ""
             })
@@ -258,8 +258,8 @@ struct MarketBuildView: View {
                 HStack {
                     Text(store.t("ios.market.rarity")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
                     Spacer()
-                    PotSegment(options: [("rare", store.t("ios.market.rarityRare")), ("nonunique", store.t("ios.market.rarityNonUnique")),
-                                         ("any", store.t("ios.market.rarityAny"))],
+                    PotSegment(options: [("any", store.t("ios.market.rarityAny")), ("rare", store.t("ios.market.rarityRare")),
+                                         ("nonunique", store.t("ios.market.rarityNonUnique"))],
                                selection: Binding(get: { draft.rarity ?? "any" }, set: { v in edit { $0.rarity = v == "any" ? nil : v } }))
                 }
                 .padding(.horizontal, 14).frame(height: 50)
@@ -335,7 +335,7 @@ struct MarketBuildView: View {
                        value: Binding(get: { draft.priceMax }, set: { v in edit { $0.priceMax = v } }),
                        none: store.t("ios.market.noLimit"))
             Menu {
-                ForEach(["divine", "exalted", "chaos"], id: \.self) { id in
+                ForEach(marketPriceOptions, id: \.self) { id in
                     Button(MarketText.currency(id, store).name) { edit { $0.priceCurrency = id } }
                 }
             } label: {

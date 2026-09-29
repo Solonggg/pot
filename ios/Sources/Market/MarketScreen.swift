@@ -62,7 +62,10 @@ enum MarketText {
     }
 
     /// 通货名与图标
-    @MainActor static func currency(_ id: String, _ store: AppStore) -> (name: String, icon: String?) {
+    @MainActor static func currency(_ id: String?, _ store: AppStore) -> (name: String, icon: String?) {
+        let icon = { (id: String) in (try? store.gameData?.marketCurrencies())?[id]?.icon ?? nil }
+        guard let id else { return (store.t("ios.market.priceExaltedEq"), icon("exalted")) }
+        if id == "exalted_divine" { return (store.t("ios.market.priceExaltedDivine"), icon("divine")) }
         guard let c = (try? store.gameData?.marketCurrencies())?[id] else { return (id, nil) }
         return (pick(store.lang, en: c.name.en, tw: c.name.tw, cn: c.name.cn), c.icon)
     }
@@ -100,7 +103,7 @@ struct MarketScreen: View {
     var body: some View {
         ZStack {
             MarketHome(onNew: { openBuild(MarketQuery(), fresh: true) },
-                       onCategory: { c in openBuild(MarketQuery(category: c.category, classCode: c.code, rarity: "rare"), fresh: false) },
+                       onCategory: { c in openBuild(MarketQuery(category: c.category, classCode: c.code), fresh: false) },
                        onRun: { q, league in run(q, league: league) })
             ForEach(stack, id: \.self) { page in
                 Group {
@@ -131,7 +134,7 @@ struct MarketScreen: View {
                 q.classCode = q.category.flatMap(MarketText.classCode(for:))
                 run(q, league: league)
             } else if d.bool(forKey: "pot.marketBuild") {
-                openBuild(MarketQuery(category: "accessory.belt", classCode: "Belt", rarity: "rare"), fresh: false)
+                openBuild(MarketQuery(category: "accessory.belt", classCode: "Belt"), fresh: false)
             }
         }
         #endif

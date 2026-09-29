@@ -1148,5 +1148,15 @@
   "cn": "看全部 {n} 件",
   "tw": "看全部 {n} 件",
   "en": "See all {n}"
+ },
+ "ios.market.priceExaltedEq": {
+  "cn": "崇高石等价物",
+  "tw": "等同崇高石",
+  "en": "Exalted Orb Equivalent"
+ },
+ "ios.market.priceExaltedDivine": {
+  "cn": "崇高石或神圣石",
+  "tw": "崇高石或神聖石",
+  "en": "Exalted or Divine Orbs"
  }
 }

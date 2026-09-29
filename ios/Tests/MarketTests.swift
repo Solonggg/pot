@@ -17,6 +17,8 @@ struct MarketQueryTests {
         var q = MarketQuery(category: "accessory.belt", classCode: "Belt", rarity: "rare",
                             conds: [MarketCond(statId: "explicit.stat_3299347043", min: 100), MarketCond(statId: "pseudo.pseudo_total_elemental_resistance")])
         q.priceMax = 2
+        q.priceCurrency = "divine"
+        q.collapse = true
         let body = try json(q.body(MarketSort(key: "stat.explicit.stat_3299347043", desc: true)))
         #expect((body["sort"] as? [String: String]) == ["stat.explicit.stat_3299347043": "desc"])
         let query = try #require(body["query"] as? [String: Any])
@@ -29,7 +31,25 @@ struct MarketQueryTests {
         #expect(f["type_filters"]?["filters"]?["category"]?["option"] as? String == "accessory.belt")
         #expect(f["type_filters"]?["filters"]?["rarity"]?["option"] as? String == "rare")
         #expect(f["trade_filters"]?["filters"]?["price"]?["max"] as? Double == 2)
+        #expect(f["trade_filters"]?["filters"]?["price"]?["option"] as? String == "divine")
         #expect(f["trade_filters"]?["filters"]?["collapse"]?["option"] as? String == "true")
+    }
+
+    @Test func 默认全部稀有度崇高石或神圣石且不按卖家收起() throws {
+        var q = MarketQuery(category: "accessory.belt")
+        #expect(q.rarity == nil && q.priceCurrency == "exalted_divine" && !q.collapse)
+        q.priceMax = 5
+        var f = try #require((try json(q.body(.byPrice))["query"] as? [String: Any])?["filters"] as? [String: [String: [String: [String: Any]]]])
+        #expect(f["type_filters"]?["filters"]?["rarity"] == nil)
+        #expect(f["trade_filters"]?["filters"]?["collapse"] == nil)
+        #expect(f["trade_filters"]?["filters"]?["price"]?["option"] as? String == "exalted_divine")
+        // 崇高石等价物不带 option
+        q.priceCurrency = nil
+        f = try #require((try json(q.body(.byPrice))["query"] as? [String: Any])?["filters"] as? [String: [String: [String: [String: Any]]]])
+        #expect(f["trade_filters"]?["filters"]?["price"]?.keys.sorted() == ["max"])
+        let raw = try JSONSerialization.data(withJSONObject: try #require(try json(q.body(.byPrice))["query"]))
+        let back = try #require(MarketQuery.parse(String(decoding: raw, as: UTF8.self)))
+        #expect(back.priceMax == 5 && back.priceCurrency == nil)
     }
 
     @Test func 排序第一次由大到小再点由小到大() {
