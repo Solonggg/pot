@@ -48,6 +48,13 @@ struct MarketTier: Hashable {
     let min: Double
 }
 
+/// 可镶嵌物（符文、灵魂核心等）的三语名与图标
+struct MarketSocketable: Hashable {
+    let nameEn: String
+    let nameCn, nameTw, icon: String?
+    func name(_ lang: Lang) -> String { pick(lang, en: nameEn, tw: nameTw, cn: nameCn) }
+}
+
 /// 能做条件的词缀：side 为 prefix / suffix / pseudo；文字把数值换成 #
 struct MarketStat: Hashable, Identifiable {
     let statId: String
@@ -218,6 +225,15 @@ extension GameDataApi {
                 return MarketItem(nameEn: en, nameCn: r[1], nameTw: r[2], classCode: code, icon: r[4], unique: r[5] == "unique",
                                   baseEn: r[6], searchKey: r[7] ?? "")
             }
+        }
+    }
+
+    /// 通货类物品英文名 → 三语名与图标，查挂单里已插的符文
+    func marketSocketables() throws -> [String: MarketSocketable] {
+        try cached("marketSocketables") {
+            Dictionary(try db.rows("SELECT name_en, name_cn, name_tw, icon FROM item WHERE kind = 'currency'").compactMap { r in
+                r[0].map { ($0, MarketSocketable(nameEn: $0, nameCn: r[1], nameTw: r[2], icon: r[3])) }
+            }, uniquingKeysWith: { a, _ in a })
         }
     }
 

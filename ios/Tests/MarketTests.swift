@@ -193,6 +193,20 @@ struct MarketTextTests {
         #expect(line.tier == 2 && line.side == "suffix")
     }
 
+    @Test func 挂单带需求插槽与已插符文() throws {
+        let items = try fetchFixture("fetch-chest-sockets").map(\.item)
+        let coat = items[0]
+        #expect(coat.requirements?.map(\.type) == [62, 64])
+        #expect(coat.requirements?.map(\.value) == ["75", "121"])
+        #expect(coat.sockets?.count == 2)
+        #expect(coat.socketedItems?.map(\.typeLine) == ["Greater Mind Rune", "Greater Glacial Rune"])
+        #expect(try api.marketSocketables()["Greater Mind Rune"]?.name(.cn) == "高级心灵符文")
+        let runes = try #require(coat.runeMods)
+        #expect(api.marketModLine(runes[1], classCode: "Body Armour", lang: .cn).text.contains("冰冷抗性"))
+        // 两个插槽都空着
+        #expect(items[2].sockets?.count == 2 && (items[2].socketedItems ?? []).isEmpty)
+    }
+
     @Test func 样本里的显性词缀都能译成中文() throws {
         for r in try fetchFixture("fetch-belt-rare") + fetchFixture("fetch-belt-life-desc") + fetchFixture("fetch-belt-instant") {
             for m in r.item.explicitMods ?? [] {

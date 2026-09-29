@@ -46,6 +46,8 @@ enum Palette {
 enum PoeColor {
     static let crafted = Color(hex: 0xb4b4ff)
     static let lightning = Color(hex: 0xffd700)
+    /// 符文等插槽生效的词缀
+    static let rune = Color(hex: 0x8fc0e8)
 }
 
 // MARK: - 基础件

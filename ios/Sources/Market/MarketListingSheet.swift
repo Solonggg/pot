@@ -26,7 +26,12 @@ struct MarketListingSheet: View {
         let groups: [(String, [TradeMod]?)] = [("implicit", item.implicitMods), ("rune", item.runeMods), ("enchant", item.enchantMods),
                                                ("fractured", item.fracturedMods), ("explicit", item.explicitMods),
                                                ("desecrated", item.desecratedMods), ("crafted", item.craftedMods), ("pseudo", item.pseudoMods)]
-        return groups.flatMap { kind, mods in (mods ?? []).map { (data.marketModLine($0, classCode: classCode, lang: store.lang), kind) } }
+        // 萨满专属的「命定」符文词缀 kind 为 bonded
+        return groups.flatMap { kind, mods in
+            (mods ?? []).map { m in
+                (data.marketModLine(m, classCode: classCode, lang: store.lang), kind == "rune" && m.description.contains("ShamanOnlyMods") ? "bonded" : kind)
+            }
+        }
     }
 
     var body: some View {
@@ -45,6 +50,9 @@ struct MarketListingSheet: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(title).font(.system(size: 18, weight: .semibold)).foregroundStyle(item.rarity == "Unique" ? Palette.unique : Palette.goldBright)
                 Text(subtitle).font(.system(size: 12.5)).foregroundStyle(Palette.muted).lineLimit(2)
+                if let req = MarketText.requirements(item, store) {
+                    Text(req).font(.system(size: 12.5)).foregroundStyle(Palette.faint).lineLimit(1)
+                }
             }
             Spacer(minLength: 0)
         }
@@ -90,29 +98,50 @@ struct MarketListingSheet: View {
         let all = lines
         let prefixes = all.filter { $0.line.side == "prefix" && ($0.kind == "explicit" || $0.kind == "fractured" || $0.kind == "desecrated") }
         let suffixes = all.filter { $0.line.side == "suffix" && ($0.kind == "explicit" || $0.kind == "fractured" || $0.kind == "desecrated") }
-        let implicits = all.filter { ["implicit", "rune", "enchant"].contains($0.kind) }
-        let rest = all.filter { e in !prefixes.contains { $0 == e } && !suffixes.contains { $0 == e } && !implicits.contains { $0 == e } }
+        let implicits = all.filter { ["implicit", "enchant"].contains($0.kind) }
+        let runes = all.filter { ["rune", "bonded"].contains($0.kind) }
+        let rest = all.filter { e in !prefixes.contains { $0 == e } && !suffixes.contains { $0 == e } && !implicits.contains { $0 == e } && !runes.contains { $0 == e } }
         // 稀有物品前后缀各 3 条，显示空位
         let rare = item.rarity == "Rare"
         let showImplicit = !implicits.isEmpty
+        let showSockets = !(item.sockets ?? []).isEmpty || !runes.isEmpty
         let showPrefix = rare || !prefixes.isEmpty
         let showSuffix = rare || !suffixes.isEmpty
         return VStack(spacing: 0) {
             if showImplicit { group(store.t("ios.market.implicit"), implicits, empty: 0, color: Palette.muted, divider: false) }
+            if showSockets { socketGroup(runes, divider: showImplicit) }
             if showPrefix {
                 group(store.t("ios.craft.prefix") + (rare ? " \(prefixes.count)/3" : ""), prefixes, empty: rare ? max(0, 3 - prefixes.count) : 0,
-                      color: Palette.magic, divider: showImplicit)
+                      color: Palette.magic, divider: showImplicit || showSockets)
             }
             if showSuffix {
                 group(store.t("ios.craft.suffix") + (rare ? " \(suffixes.count)/3" : ""), suffixes, empty: rare ? max(0, 3 - suffixes.count) : 0,
-                      color: Palette.gold, divider: showImplicit || showPrefix)
+                      color: Palette.gold, divider: showImplicit || showSockets || showPrefix)
             }
-            if !rest.isEmpty { group(store.t("ios.market.otherMods"), rest, empty: 0, color: Palette.fg2, divider: showImplicit || showPrefix || showSuffix) }
+            if !rest.isEmpty {
+                group(store.t("ios.market.otherMods"), rest, empty: 0, color: Palette.fg2, divider: showImplicit || showSockets || showPrefix || showSuffix)
+            }
         }
         .padding(.top, 4).padding(.bottom, 6)
         .background(Palette.bgDeep.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 0.5))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// 插槽段：插槽行代替标题，下面是符文生效的词缀（命定词缀暗一档、小一号）
+    private func socketGroup(_ rows: [(line: MarketModLine, kind: String)], divider: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if divider { Hairline().padding(.top, 4) }
+            if !(item.sockets ?? []).isEmpty {
+                MarketSocketsRow(item: item).padding(.horizontal, 12).padding(.top, divider ? 8 : 6).padding(.bottom, 2)
+            }
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, e in
+                Text(e.line.text).font(.system(size: e.kind == "bonded" ? 12.5 : 14))
+                    .foregroundStyle(e.kind == "bonded" ? PoeColor.rune.opacity(0.6) : PoeColor.rune)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.vertical, 5)
+            }
+        }
     }
 
     /// 一段词缀：标题紧贴本段词缀；divider 为在标题上方画线，与上一段隔开

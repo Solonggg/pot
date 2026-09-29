@@ -243,9 +243,19 @@ struct MarketListingCard: View {
                 Text(meta(item)).font(.system(size: 12)).foregroundStyle(Palette.faint).lineLimit(1)
                 Spacer(minLength: 0)
             }
+            if let req = MarketText.requirements(item, store) {
+                Text(req).font(.system(size: 12)).foregroundStyle(Palette.faint).lineLimit(1)
+            }
+            // 固有、附魔、插槽与符文词缀在细线上方，前后缀等在下方
             let mods = lines(item, code)
-            if !mods.isEmpty { Hairline().padding(.vertical, 4) }
-            ForEach(Array(mods.enumerated()), id: \.offset) { _, line in modRow(line) }
+            let above = mods.filter { $0.kind == "implicit" || $0.kind == "enchant" }
+            let runes = mods.filter { $0.kind == "rune" || $0.kind == "bonded" }
+            let rest = mods.filter { !["implicit", "enchant", "rune", "bonded"].contains($0.kind) }
+            ForEach(Array(above.enumerated()), id: \.offset) { _, line in modRow(line) }
+            if !(item.sockets ?? []).isEmpty { MarketSocketsRow(item: item) }
+            ForEach(Array(runes.enumerated()), id: \.offset) { _, line in modRow(line) }
+            if !rest.isEmpty { Hairline().padding(.vertical, 4) }
+            ForEach(Array(rest.enumerated()), id: \.offset) { _, line in modRow(line) }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)
@@ -302,11 +312,17 @@ struct MarketListingCard: View {
             .background(color.opacity(0.14), in: Capsule())
     }
 
-    /// 固有、符文、附魔在前；分裂、显性、渎灵、工艺词缀按返回里的阶标记（P / S）排成先前缀后后缀，同侧保持原顺序；合计在最后
+    /// 固有、符文、附魔在前；分裂、显性、渎灵、工艺词缀按返回里的阶标记（P / S）排成先前缀后后缀，同侧保持原顺序；合计在最后。
+    /// 萨满专属的「命定」符文词缀 kind 为 bonded
     private func lines(_ item: TradeItem, _ code: String?) -> [(line: MarketModLine, kind: String)] {
         guard let data = store.gameData else { return [] }
         let map = { (groups: [(String, [TradeMod]?)]) in
-            groups.flatMap { kind, mods in (mods ?? []).map { (line: data.marketModLine($0, classCode: code, lang: store.lang), kind: kind) } }
+            groups.flatMap { kind, mods in
+                (mods ?? []).map { m in
+                    (line: data.marketModLine(m, classCode: code, lang: store.lang),
+                     kind: kind == "rune" && m.description.contains("ShamanOnlyMods") ? "bonded" : kind)
+                }
+            }
         }
         let rank = { (side: String?) in side == "prefix" ? 0 : side == "suffix" ? 1 : 2 }
         let affixes = map([("fractured", item.fracturedMods), ("explicit", item.explicitMods), ("desecrated", item.desecratedMods), ("crafted", item.craftedMods)])
@@ -321,6 +337,8 @@ struct MarketListingCard: View {
         case ("explicit", "prefix"), ("fractured", "prefix"): Palette.magic
         case ("explicit", "suffix"), ("fractured", "suffix"), ("desecrated", _): Palette.gold
         case ("crafted", _): PoeColor.crafted
+        case ("rune", _): PoeColor.rune
+        case ("bonded", _): PoeColor.rune.opacity(0.6)
         case ("explicit", _): Palette.fg
         default: Palette.muted
         }
@@ -328,7 +346,7 @@ struct MarketListingCard: View {
             line.segments.reduce(Text("")) { acc, seg in
                 seg.range ? Text("\(acc)\(Text(seg.text).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.faint))") : Text("\(acc)\(seg.text)")
             }
-            .font(.system(size: 13.5, weight: sorted ? .semibold : .regular))
+            .font(.system(size: entry.kind == "bonded" ? 12.5 : 13.5, weight: sorted ? .semibold : .regular))
             .foregroundStyle(sorted ? Palette.goldBright : color).lineLimit(2).multilineTextAlignment(.leading)
             if sorted { Image(systemName: session.sort.desc ? "arrow.down" : "arrow.up").font(.system(size: 11, weight: .semibold)).foregroundStyle(Palette.gold) }
             Spacer(minLength: 0)
@@ -373,5 +391,39 @@ private struct SortPress: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// 增幅器插槽一行：插槽数、已插的符文（图标与国服名）、空几个；太长时换行
+struct MarketSocketsRow: View {
+    @Environment(AppStore.self) private var store
+    let item: TradeItem
+
+    var body: some View {
+        let total = item.sockets?.count ?? 0
+        let filled = item.socketedItems ?? []
+        let table = (try? store.gameData?.marketSocketables()) ?? [:]
+        FlowLayout(spacing: 6) {
+            Text(store.t("ios.market.f.sockets") + " \(total)")
+            ForEach(Array(filled.enumerated()), id: \.offset) { _, s in
+                let hit = s.typeLine.flatMap { table[$0] }
+                HStack(spacing: 4) {
+                    Text("·").foregroundStyle(Palette.faint)
+                    BundleImage(path: hit?.icon, size: 18)
+                    Text(hit?.name(store.lang) ?? s.typeLine ?? "")
+                }
+            }
+            if total > filled.count {
+                HStack(spacing: 4) {
+                    Text("·").foregroundStyle(Palette.faint)
+                    ForEach(0..<(total - filled.count), id: \.self) { _ in
+                        Circle().strokeBorder(Palette.faint, lineWidth: 1).frame(width: 10, height: 10)
+                    }
+                    Text(store.t("ios.market.socketsEmpty", ["n": "\(total - filled.count)"]))
+                }
+            }
+        }
+        .font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+        .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
     }
 }

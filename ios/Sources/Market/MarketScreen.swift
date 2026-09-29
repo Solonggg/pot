@@ -87,6 +87,15 @@ enum MarketText {
         return (pick(store.lang, en: c.name.en, tw: c.name.tw, cn: c.name.cn), c.icon)
     }
 
+    /// 需求行，写法同游戏提示框「需求：等级 75, 121 敏捷」；没有需求返回 nil
+    @MainActor static func requirements(_ item: TradeItem, _ store: AppStore) -> String? {
+        let keys = [62: "ios.market.reqLevel", 63: "ios.market.reqStr", 64: "ios.market.reqDex", 65: "ios.market.reqInt"]
+        let parts = (item.requirements ?? []).compactMap { r in
+            r.type.flatMap { keys[$0] }.flatMap { key in r.value.map { store.t(key, ["n": $0]) } }
+        }
+        return parts.isEmpty ? nil : store.t("ios.market.requires", ["v": parts.joined(separator: ", ")])
+    }
+
     @MainActor static func relative(_ iso: String?, _ store: AppStore) -> String {
         guard let iso else { return "" }
         let r = relativeTime(iso)

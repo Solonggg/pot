@@ -272,6 +272,41 @@ struct TradeItem: Decodable, Hashable {
     let enchantMods: [TradeMod]?
     let craftedMods: [TradeMod]?
     let pseudoMods: [TradeMod]?
+    let requirements: [TradeRequirement]?
+    /// 插槽，type 为 rune 等
+    let sockets: [TradeSocket]?
+    /// 已插的符文等，不标在第几格
+    let socketedItems: [TradeSocketed]?
+}
+
+/// 一项需求：type 62 等级、63 力量、64 敏捷、65 智慧；value 取 values 里第一个数
+struct TradeRequirement: Decodable, Hashable {
+    let type: Int?
+    let value: String?
+
+    private enum Keys: String, CodingKey { case type, values }
+
+    init(type: Int?, value: String?) { (self.type, self.value) = (type, value) }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        type = try c.decodeIfPresent(Int.self, forKey: .type)
+        // values 形如 [["75", 0]]
+        if var outer = try? c.nestedUnkeyedContainer(forKey: .values), !outer.isAtEnd,
+           var inner = try? outer.nestedUnkeyedContainer(), !inner.isAtEnd {
+            value = try? inner.decode(String.self)
+        } else {
+            value = nil
+        }
+    }
+}
+
+struct TradeSocket: Decodable, Hashable {
+    let type: String?
+}
+
+struct TradeSocketed: Decodable, Hashable {
+    let typeLine: String?
 }
 
 /// 一行词缀：description 是带 [标签|文字] 标记的英文；新格式带 hash 与词缀名、阶，旧格式只是字符串

@@ -1254,6 +1254,36 @@
   "tw": "可增幅插槽",
   "en": "Augmentable Sockets"
  },
+ "ios.market.requires": {
+  "cn": "需求：{v}",
+  "tw": "需求: {v}",
+  "en": "Requires: {v}"
+ },
+ "ios.market.reqLevel": {
+  "cn": "等级 {n}",
+  "tw": "等級 {n}",
+  "en": "Level {n}"
+ },
+ "ios.market.reqStr": {
+  "cn": "{n} 力量",
+  "tw": "{n} 力量",
+  "en": "{n} Str"
+ },
+ "ios.market.reqDex": {
+  "cn": "{n} 敏捷",
+  "tw": "{n} 敏捷",
+  "en": "{n} Dex"
+ },
+ "ios.market.reqInt": {
+  "cn": "{n} 智慧",
+  "tw": "{n} 智慧",
+  "en": "{n} Int"
+ },
+ "ios.market.socketsEmpty": {
+  "cn": "空 {n}",
+  "tw": "空 {n}",
+  "en": "{n} empty"
+ },
  "ios.market.f.pdps": {
   "cn": "每秒物理伤害",
   "tw": "物理傷害",
