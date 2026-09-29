@@ -1,0 +1,1289 @@
+{
+ "result": [
+  {
+   "id": "7a3413a4bf3d036740a2273b9ac8a093fe0ef8ce254f6a4f42ac0ba1316fdaf8",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-28T07:27:21Z",
+    "stash": {
+     "name": "1",
+     "x": 2,
+     "y": 4
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "transmute"
+    },
+    "fee": 37202,
+    "account": {
+     "name": "Seller#0001",
+     "online": null
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 4,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Dcm9zc2Jvd3MvMkhDcm9zc2JvdzAyIiwidyI6MiwiaCI6NCwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/68b7ea1492/2HCrossbow02.png",
+    "league": "Runes of Aldur",
+    "id": "7a3413a4bf3d036740a2273b9ac8a093fe0ef8ce254f6a4f42ac0ba1316fdaf8",
+    "name": "Spirit Core",
+    "typeLine": "Flexed Crossbow",
+    "baseType": "Flexed Crossbow",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "identified": true,
+    "note": "~b/o 1 transmute",
+    "properties": [
+     {
+      "name": "[Crossbow]",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Physical] Damage",
+      "values": [
+       [
+        "49-194",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 9
+     },
+     {
+      "name": "Fire Damage",
+      "values": [
+       [
+        "22-40",
+        4
+       ]
+      ],
+      "displayMode": 0,
+      "type": 10
+     },
+     {
+      "name": "[Critical|Critical Hit] Chance",
+      "values": [
+       [
+        "5.00%",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 12
+     },
+     {
+      "name": "Attacks per Second",
+      "values": [
+       [
+        "1.60",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 13
+     },
+     {
+      "name": "Reload Time",
+      "values": [
+       [
+        "0.85",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 97
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "77",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Strength|Str]",
+      "values": [
+       [
+        "75",
+        1
+       ]
+      ],
+      "displayMode": 1,
+      "type": 63
+     },
+     {
+      "name": "[Dexterity|Dex]",
+      "values": [
+       [
+        "75",
+        1
+       ]
+      ],
+      "displayMode": 1,
+      "type": 64
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "25% increased Bolt Speed",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1803308202",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "30"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "53% increased [Physical] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1509134228",
+      "mods": [
+       {
+        "name": "Champion's",
+        "tier": "P4",
+        "level": 54,
+        "magnitudes": [
+         {
+          "min": "45",
+          "max": "54"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Adds 22 to 40 [Fire|Fire] Damage",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_709508406",
+      "mods": [
+       {
+        "name": "Burning",
+        "tier": "P7",
+        "level": 33,
+        "magnitudes": [
+         {
+          "min": "19",
+          "max": "27"
+         },
+         {
+          "min": "30",
+          "max": "42"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+223 to [Accuracy|Accuracy] Rating",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_691932474",
+      "mods": [
+       {
+        "name": "Deliberate",
+        "tier": "P7",
+        "level": 26,
+        "magnitudes": [
+         {
+          "min": "85",
+          "max": "123"
+         }
+        ]
+       },
+       {
+        "name": "Champion's",
+        "tier": "P4",
+        "level": 54,
+        "magnitudes": [
+         {
+          "min": "98",
+          "max": "123"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "15% reduced [Attributes|Attribute] Requirements",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3639275092",
+      "mods": [
+       {
+        "name": "of the Worthy",
+        "tier": "S5",
+        "level": 24,
+        "magnitudes": [
+         {
+          "min": "-15",
+          "max": "-15"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "dps": 283.2,
+     "pdps": 233.6,
+     "edps": 49.6,
+     "dps_aug": true,
+     "pdps_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1509134228",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_709508406",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_691932474",
+        [
+         0,
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3639275092",
+        [
+         1
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1803308202",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "29fa98c4fcf57846504b797398fba63b9a195be00235fe1da24f8e65b5ad741f",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-06-18T00:32:03Z",
+    "stash": {
+     "name": "CrazySlot",
+     "x": 10,
+     "y": 8
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 100,
+     "currency": "divine"
+    },
+    "account": {
+     "name": "Seller#0002",
+     "online": false
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 4,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvV2VhcG9ucy9Ud29IYW5kV2VhcG9ucy9Cb3dzL0Jhc2V0eXBlcy9Cb3cwOCIsInciOjIsImgiOjQsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/90f84002ea/Bow08.png",
+    "league": "Runes of Aldur",
+    "id": "29fa98c4fcf57846504b797398fba63b9a195be00235fe1da24f8e65b5ad741f",
+    "sockets": [
+     {
+      "group": 0,
+      "type": "rune"
+     },
+     {
+      "group": 1,
+      "type": "rune"
+     },
+     {
+      "group": 2,
+      "type": "rune"
+     }
+    ],
+    "name": "Behemoth Song",
+    "typeLine": "Militant Bow",
+    "baseType": "Militant Bow",
+    "rarity": "Rare",
+    "ilvl": 84,
+    "identified": true,
+    "note": "~b/o 100 divine",
+    "properties": [
+     {
+      "name": "[Bow]",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Quality]",
+      "values": [
+       [
+        "+20%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     },
+     {
+      "name": "[Physical] Damage",
+      "values": [
+       [
+        "55-83",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 9
+     },
+     {
+      "name": "[Critical|Critical Hit] Chance",
+      "values": [
+       [
+        "10.00%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 12
+     },
+     {
+      "name": "Attacks per Second",
+      "values": [
+       [
+        "1.20",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 13
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "64",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Dexterity|Dex]",
+      "values": [
+       [
+        "109",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 64
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "87% increased [ElementalDamage|Elemental] Damage with [Attack|Attacks]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_387439868",
+      "mods": [
+       {
+        "name": "Devastating",
+        "tier": "P1",
+        "level": 81,
+        "magnitudes": [
+         {
+          "min": "87",
+          "max": "100"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+5% to [Critical|Critical Hit] Chance",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_518292764",
+      "mods": [
+       {
+        "name": "of Unmaking",
+        "tier": "S1",
+        "level": 73,
+        "magnitudes": [
+         {
+          "min": "4.41",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Grants 5 Life per Enemy [Hit]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_821021828",
+      "mods": [
+       {
+        "name": "of Nourishment",
+        "tier": "S1",
+        "level": 40,
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "veiledMods": [
+     {
+      "description": "Prefix05"
+     }
+    ],
+    "desecrated": true,
+    "foreseeing": true,
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "socketedItems": [],
+    "extended": {
+     "dps": 82.8,
+     "pdps": 82.8,
+     "edps": 0,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_387439868",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_518292764",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_821021828",
+        [
+         2
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "d927a67ff4d7ed6dcf0a389fb646eeab2bff804eda1245303f9961ac59015746",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-24T23:14:48Z",
+    "stash": {
+     "name": "9",
+     "x": 6,
+     "y": 3
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 180,
+     "currency": "divine"
+    },
+    "fee": 24904,
+    "account": {
+     "name": "Seller#0003",
+     "online": null,
+     "lastCharacterName": "SellerChar3"
+    },
+    "whisper": "@SellerChar3 Здравствуйте, хочу купить у вас Бушующий хват Мнемоническое кольцо за 180 divine в лиге Runes of Aldur (секция \"9\"; позиция: 7 столбец, 4 ряд)"
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 1,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvUmluZ3MvQnJlYWNobG9yZFJpbmdfRXNoIiwidyI6MSwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/201c189905/BreachlordRing_Esh.png",
+    "league": "Runes of Aldur",
+    "id": "d927a67ff4d7ed6dcf0a389fb646eeab2bff804eda1245303f9961ac59015746",
+    "fractured": true,
+    "name": "Storm Grasp",
+    "typeLine": "Mnemonic Ring",
+    "baseType": "Mnemonic Ring",
+    "rarity": "Rare",
+    "ilvl": 79,
+    "identified": true,
+    "note": "~b/o 180 divine",
+    "properties": [
+     {
+      "name": "Ring",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "Quality (Mana Modifiers)",
+      "values": [
+       [
+        "+40%",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 6
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "61",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "8% increased maximum Mana",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_2748665614",
+      "mods": [
+       {
+        "level": 50,
+        "magnitudes": [
+         {
+          "min": "4",
+          "max": "6"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "36% increased Mana Cost [Efficiency] of [Spell|Spells]",
+      "flags": {
+       "fractured": true
+      },
+      "domain": "fractured",
+      "hash": "stat.fractured.stat_2653231923",
+      "mods": [
+       {
+        "name": "Calculating",
+        "tier": "P0",
+        "level": 77,
+        "magnitudes": [
+         {
+          "min": "23",
+          "max": "26"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+239 to maximum Mana",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_1050105434",
+      "mods": [
+       {
+        "name": "Zaffre",
+        "tier": "P1",
+        "level": 75,
+        "magnitudes": [
+         {
+          "min": "165",
+          "max": "179"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "24% increased Cast Speed",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2891184298",
+      "mods": [
+       {
+        "name": "of Legerdemain",
+        "tier": "S1",
+        "level": 60,
+        "magnitudes": [
+         {
+          "min": "22",
+          "max": "24"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+31 to [Dexterity|Dexterity]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3261801346",
+      "mods": [
+       {
+        "name": "of the Phantom",
+        "tier": "S1",
+        "level": 74,
+        "magnitudes": [
+         {
+          "min": "31",
+          "max": "33"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "8% increased maximum Mana",
+      "flags": {
+       "crafted": true
+      },
+      "domain": "crafted",
+      "hash": "stat.crafted.stat_2748665614",
+      "mods": [
+       {
+        "name": "Essences",
+        "tier": "P0",
+        "level": 72,
+        "magnitudes": [
+         {
+          "min": "4",
+          "max": "6"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+14% to all [ElementalDamage|Elemental] [Resistances]",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_2901986750",
+      "mods": [
+       {
+        "name": "of Variegation",
+        "tier": "S2",
+        "level": 54,
+        "magnitudes": [
+         {
+          "min": "12",
+          "max": "14"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "desecrated": true,
+    "flavourText": [
+     "Build the mind, so that it may serve."
+    ],
+    "foreseeing": true,
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_1050105434",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_2891184298",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_3261801346",
+        [
+         1
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_2748665614",
+        [
+         0
+        ]
+       ]
+      ],
+      "fractured": [
+       [
+        "fractured.stat_2653231923",
+        [
+         0
+        ]
+       ]
+      ],
+      "crafted": [
+       [
+        "crafted.stat_2748665614",
+        [
+         0
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_2901986750",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "1c0d9d3172cd1d67d4c2783e675e916c188e42920c8bec4f590a84cdb63fa1d8",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-09-18T13:10:50Z",
+    "stash": {
+     "name": "7",
+     "x": 8,
+     "y": 3
+    },
+    "price": {
+     "type": "~b/o",
+     "amount": 1,
+     "currency": "regal"
+    },
+    "fee": 5589,
+    "account": {
+     "name": "Seller#0004",
+     "online": null
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 1,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQmVsdHMvVW5pcXVlcy9Tb3VsVGV0aGVyIiwidyI6MiwiaCI6MSwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/3a7bb8985a/SoulTether.png",
+    "league": "Runes of Aldur",
+    "id": "1c0d9d3172cd1d67d4c2783e675e916c188e42920c8bec4f590a84cdb63fa1d8",
+    "mutated": true,
+    "name": "Soul Tether",
+    "typeLine": "Long Belt",
+    "baseType": "Long Belt",
+    "rarity": "Unique",
+    "ilvl": 81,
+    "identified": true,
+    "note": "~b/o 1 regal",
+    "corrupted": true,
+    "properties": [
+     {
+      "name": "Vaal Belt",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "20",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     }
+    ],
+    "enchantMods": [
+     {
+      "description": "+20% to [Resistances|Fire Resistance]",
+      "domain": "enchant",
+      "hash": "stat.enchant.stat_3372524247",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "20",
+          "max": "25"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "implicitMods": [
+     {
+      "description": "15% increased [Charm] Effect Duration",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1389754388",
+      "mods": [
+       {
+        "level": 25,
+        "magnitudes": [
+         {
+          "min": "15",
+          "max": "20"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Has 3 [Charm] Slots",
+      "domain": "implicit",
+      "hash": "stat.implicit.stat_1416292992",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "3"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "11% increased [EnergyShield|Energy Shield] Recovery rate",
+      "flags": {
+       "mutated": true
+      },
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3489782002",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "40",
+          "max": "60"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+43 to maximum [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2350411833",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "5",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "You lose 5% of maximum [EnergyShield|Energy Shield] per second",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_999436592",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "1",
+          "max": "1"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Excess Life Recovery from [LifeLeech|Leech] is applied to [EnergyShield|Energy Shield]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_988575597",
+      "mods": [
+       {
+        "magnitudes": [
+         {
+          "min": "10",
+          "max": "15"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "flavourText": [
+     "Vaal bloodpriests were among the earliest intellectuals on record.\r",
+     "It was they who found that a newly freed soul would\r",
+     "desperately cling to any other source of life."
+    ],
+    "frameType": 3,
+    "frameTypeId": "Unique",
+    "extended": {
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_3489782002",
+        [
+         1
+        ]
+       ],
+       [
+        "explicit.stat_2350411833",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_999436592",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_988575597",
+        [
+         0
+        ]
+       ]
+      ],
+      "implicit": [
+       [
+        "implicit.stat_1389754388",
+        [
+         0
+        ]
+       ],
+       [
+        "implicit.stat_1416292992",
+        [
+         1
+        ]
+       ]
+      ],
+      "enchant": [
+       [
+        "enchant.stat_3372524247",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "1e51fd56c3aadcda1201cd4e7a79b3c270f5562084ad4c741f59f0023522c2a7",
+   "listing": {
+    "method": "psapi",
+    "indexed": "2026-07-15T18:43:39Z",
+    "stash": {
+     "name": "~price 1 transmute",
+     "x": 8,
+     "y": 2
+    },
+    "price": {
+     "type": "~price",
+     "amount": 1,
+     "currency": "transmute"
+    },
+    "account": {
+     "name": "Seller#0005",
+     "online": false
+    }
+   },
+   "item": {
+    "realm": "poe2",
+    "verified": true,
+    "w": 2,
+    "h": 2,
+    "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvQXJtb3Vycy9HbG92ZXMvQmFzZXR5cGVzL0dsb3Zlc1N0ckRleDAxIiwidyI6MiwiaCI6Miwic2NhbGUiOjEsInJlYWxtIjoicG9lMiJ9XQ/b26babb5f6/GlovesStrDex01.png",
+    "league": "Runes of Aldur",
+    "id": "1e51fd56c3aadcda1201cd4e7a79b3c270f5562084ad4c741f59f0023522c2a7",
+    "name": "Morbid Paw",
+    "typeLine": "Steelmail Gauntlets",
+    "baseType": "Steelmail Gauntlets",
+    "rarity": "Rare",
+    "ilvl": 77,
+    "identified": true,
+    "properties": [
+     {
+      "name": "Gloves",
+      "values": [],
+      "displayMode": 0,
+      "type": 109
+     },
+     {
+      "name": "[Armour]",
+      "values": [
+       [
+        "142",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 16
+     },
+     {
+      "name": "[Evasion|Evasion Rating]",
+      "values": [
+       [
+        "130",
+        1
+       ]
+      ],
+      "displayMode": 0,
+      "type": 17
+     }
+    ],
+    "requirements": [
+     {
+      "name": "Level",
+      "values": [
+       [
+        "65",
+        0
+       ]
+      ],
+      "displayMode": 0,
+      "type": 62
+     },
+     {
+      "name": "[Strength|Str]",
+      "values": [
+       [
+        "44",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 63
+     },
+     {
+      "name": "[Dexterity|Dex]",
+      "values": [
+       [
+        "44",
+        0
+       ]
+      ],
+      "displayMode": 1,
+      "type": 64
+     }
+    ],
+    "explicitMods": [
+     {
+      "description": "60% increased [Armour|Armour] and [Evasion|Evasion]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_2451402625",
+      "mods": [
+       {
+        "name": "Gladiator's",
+        "tier": "P4",
+        "level": 46,
+        "magnitudes": [
+         {
+          "min": "56",
+          "max": "67"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Adds 15 to 29 [Physical|Physical] Damage to [Attack|Attacks]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3032590688",
+      "mods": [
+       {
+        "name": "Flaring",
+        "tier": "P1",
+        "level": 75,
+        "magnitudes": [
+         {
+          "min": "12",
+          "max": "19"
+         },
+         {
+          "min": "22",
+          "max": "32"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+143 to maximum Life",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3299347043",
+      "mods": [
+       {
+        "name": "Athlete's",
+        "tier": "P1",
+        "level": 60,
+        "magnitudes": [
+         {
+          "min": "120",
+          "max": "149"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+24 to [Strength|Strength]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_4080418644",
+      "mods": [
+       {
+        "name": "of the Gorilla",
+        "tier": "S4",
+        "level": 44,
+        "magnitudes": [
+         {
+          "min": "21",
+          "max": "24"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "+42% of [Armour|Armour] also applies to [ElementalDamage|Elemental Damage]",
+      "domain": "explicit",
+      "hash": "stat.explicit.stat_3362812763",
+      "mods": [
+       {
+        "name": "of Furring",
+        "tier": "S1",
+        "level": 66,
+        "magnitudes": [
+         {
+          "min": "38",
+          "max": "43"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "description": "Gain 5 Mana per enemy killed",
+      "flags": {
+       "desecrated": true
+      },
+      "domain": "desecrated",
+      "hash": "stat.desecrated.stat_1368271171",
+      "mods": [
+       {
+        "name": "of Osmosis",
+        "tier": "S7",
+        "level": 12,
+        "magnitudes": [
+         {
+          "min": "4",
+          "max": "5"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "desecrated": true,
+    "frameType": 2,
+    "frameTypeId": "Rare",
+    "extended": {
+     "ev": 156,
+     "ev_aug": true,
+     "ar": 171,
+     "ar_aug": true,
+     "hashes": {
+      "explicit": [
+       [
+        "explicit.stat_2451402625",
+        [
+         3
+        ]
+       ],
+       [
+        "explicit.stat_3032590688",
+        [
+         0
+        ]
+       ],
+       [
+        "explicit.stat_3299347043",
+        [
+         2
+        ]
+       ],
+       [
+        "explicit.stat_4080418644",
+        [
+         4
+        ]
+       ],
+       [
+        "explicit.stat_3362812763",
+        [
+         1
+        ]
+       ]
+      ],
+      "desecrated": [
+       [
+        "desecrated.stat_1368271171",
+        [
+         0
+        ]
+       ]
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

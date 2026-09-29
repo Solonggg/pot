@@ -243,6 +243,16 @@ struct TradeAccount: Decodable, Hashable {
     let name: String
     let online: TradeOnline?
     let lastCharacterName: String?
+
+    private enum Keys: String, CodingKey { case name, online, lastCharacterName }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        name = try c.decode(String.self, forKey: .name)
+        // 离线卖家的 online 是 false 不是对象
+        online = try? c.decodeIfPresent(TradeOnline.self, forKey: .online)
+        lastCharacterName = try c.decodeIfPresent(String.self, forKey: .lastCharacterName)
+    }
 }
 
 struct TradeOnline: Decodable, Hashable {
@@ -263,15 +273,27 @@ struct TradeItem: Decodable, Hashable {
     let rarity: String?
     let ilvl: Int?
     let icon: String?
+    let identified: Bool?
     let corrupted: Bool?
+    let doubleCorrupted: Bool?
+    let sanctified: Bool?
+    /// 卡兰德的魔镜复制品
+    let duplicated: Bool?
+    let foreseeing: Bool?
+    /// 已培育的瓦尔传奇
+    let mutated: Bool?
     let implicitMods: [TradeMod]?
+    /// 显性词缀，分裂、渎灵、工艺、培育词缀也在这里，靠 domain 与 flags 区分
     let explicitMods: [TradeMod]?
-    let desecratedMods: [TradeMod]?
-    let fracturedMods: [TradeMod]?
     let runeMods: [TradeMod]?
+    /// 腐化等得到的附魔
     let enchantMods: [TradeMod]?
-    let craftedMods: [TradeMod]?
+    /// 未显现的渎灵词缀，description 只有 Prefix05、Suffix01 这类编号
+    let veiledMods: [TradeMod]?
     let pseudoMods: [TradeMod]?
+    /// 物品属性：护甲、闪避、伤害、暴击率等
+    let properties: [TradeProperty]?
+    let extended: TradeExtended?
     let requirements: [TradeRequirement]?
     /// 插槽，type 为 rune 等
     let sockets: [TradeSocket]?
@@ -301,6 +323,42 @@ struct TradeRequirement: Decodable, Hashable {
     }
 }
 
+/// 一项物品属性：type 9 物理伤害、10 元素伤害、12 暴击率、13 每秒攻击次数、15 格挡、16 护甲、17 闪避、18 能量护盾、25 精魂、97 装填时间等（2026-09-29 实测）；
+/// values 每项是 [数值, 颜色]，颜色 1 为被词缀加过，4 / 5 / 6 为火焰 / 冰霜 / 闪电
+struct TradeProperty: Decodable, Hashable {
+    let type: Int?
+    let values: [TradePropertyValue]
+
+    private enum Keys: String, CodingKey { case type, values }
+
+    init(type: Int?, values: [TradePropertyValue]) { (self.type, self.values) = (type, values) }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        type = try c.decodeIfPresent(Int.self, forKey: .type)
+        var out: [TradePropertyValue] = []
+        if var outer = try? c.nestedUnkeyedContainer(forKey: .values) {
+            while !outer.isAtEnd {
+                guard var inner = try? outer.nestedUnkeyedContainer(), let text = try? inner.decode(String.self) else { break }
+                out.append(TradePropertyValue(text: text, color: (try? inner.decode(Int.self)) ?? 0))
+            }
+        }
+        values = out
+    }
+}
+
+struct TradePropertyValue: Hashable {
+    let text: String
+    let color: Int
+}
+
+/// 交易站算好的每秒伤害
+struct TradeExtended: Decodable, Hashable {
+    let dps: Double?
+    let pdps: Double?
+    let edps: Double?
+}
+
 struct TradeSocket: Decodable, Hashable {
     let type: String?
 }
@@ -314,11 +372,20 @@ struct TradeMod: Decodable, Hashable {
     let description: String
     let hash: String?
     let mods: [TradeModInfo]
+    /// explicit / fractured / desecrated / crafted 等
+    let domain: String?
+    /// fractured、desecrated、crafted、mutated 为 true 的标记
+    let flags: [String: Bool]?
 
-    private enum Keys: String, CodingKey { case description, hash, mods }
+    private enum Keys: String, CodingKey { case description, hash, mods, domain, flags }
 
-    init(description: String, hash: String? = nil, mods: [TradeModInfo] = []) {
-        (self.description, self.hash, self.mods) = (description, hash, mods)
+    init(description: String, hash: String? = nil, mods: [TradeModInfo] = [], domain: String? = nil, flags: [String: Bool]? = nil) {
+        (self.description, self.hash, self.mods, self.domain, self.flags) = (description, hash, mods, domain, flags)
+    }
+
+    /// 词缀来源：分裂、渎灵、工艺、培育（瓦尔传奇被替换进来的那条），普通词缀为 nil
+    var source: String? {
+        ["mutated", "fractured", "desecrated", "crafted"].first { flags?[$0] == true || domain == $0 }
     }
 
     init(from decoder: Decoder) throws {
@@ -329,7 +396,9 @@ struct TradeMod: Decodable, Hashable {
         let c = try decoder.container(keyedBy: Keys.self)
         self.init(description: try c.decode(String.self, forKey: .description),
                   hash: try c.decodeIfPresent(String.self, forKey: .hash),
-                  mods: try c.decodeIfPresent([TradeModInfo].self, forKey: .mods) ?? [])
+                  mods: try c.decodeIfPresent([TradeModInfo].self, forKey: .mods) ?? [],
+                  domain: try c.decodeIfPresent(String.self, forKey: .domain),
+                  flags: try? c.decodeIfPresent([String: Bool].self, forKey: .flags))
     }
 
     /// 去掉 [标签|文字] 标记后的英文

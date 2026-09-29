@@ -14,7 +14,7 @@ struct MarketRangeDef: Hashable {
     var bounds: ClosedRange<Double>?
 }
 
-/// 一个物品状态：id 为 misc_filters 的筛选项；twice 为已腐化多出的「双倍」
+/// 一个物品状态：id 为 misc_filters 的筛选项；twice 为被腐化多出的「双重」
 struct MarketFlagDef: Hashable {
     let id: String
     let label: String

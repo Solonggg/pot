@@ -167,10 +167,10 @@ private func captures(_ line: String, poe2db: Bool, in plain: String) -> (values
     return values.count == slots.count ? (values, slots) : nil
 }
 
-/// 范围写法：中文用全角括号，英文同游戏内 +36(30-39)
+/// 范围写法：英文同游戏内 +36(30-39)；中文用半角括号，前面留一个窄空格，如 +36 (30–39)
 private func rangeText(_ r: ClosedRange<Double>, lang: Lang) -> String {
     let n = { (v: Double) in String(format: "%g", v) }
-    return lang == .en ? "(\(n(r.lowerBound))-\(n(r.upperBound)))" : "（\(n(r.lowerBound))–\(n(r.upperBound))）"
+    return lang == .en ? "(\(n(r.lowerBound))-\(n(r.upperBound)))" : "\u{2009}(\(n(r.lowerBound))–\(n(r.upperBound)))"
 }
 
 /// 把译文里第 i 个数值位置换成 values[i]，有 ranges 时数值后跟上该阶范围；位置数对不上返回 nil

@@ -1044,20 +1044,10 @@
   "tw": "已顯示全部 {n} 件",
   "en": "All {n} shown"
  },
- "ios.market.ilvlShort": {
-  "cn": "物等 {n}",
-  "tw": "物等 {n}",
-  "en": "ilvl {n}"
- },
  "ios.market.ilvl": {
   "cn": "物品等级 {n}",
   "tw": "物品等級 {n}",
   "en": "Item level {n}"
- },
- "ios.market.corrupted": {
-  "cn": "已腐化",
-  "tw": "已汙染",
-  "en": "Corrupted"
  },
  "ios.market.fee": {
   "cn": "另付 {n} 金币",
@@ -1195,7 +1185,7 @@
   "en": "No"
  },
  "ios.market.twice": {
-  "cn": "双倍",
+  "cn": "双重",
   "tw": "雙重",
   "en": "Twice"
  },
@@ -1225,17 +1215,17 @@
   "en": "Required Level"
  },
  "ios.market.f.corrupted": {
-  "cn": "已腐化",
+  "cn": "被腐化",
   "tw": "已汙染",
   "en": "Corrupted"
  },
  "ios.market.f.twiceCorrupted": {
-  "cn": "双倍腐化",
+  "cn": "双重腐化",
   "tw": "雙重腐化",
   "en": "Twice Corrupted"
  },
  "ios.market.f.sanctified": {
-  "cn": "已圣化",
+  "cn": "圣化",
   "tw": "聖化",
   "en": "Sanctified"
  },
@@ -1253,11 +1243,6 @@
   "cn": "增幅器插槽",
   "tw": "可增幅插槽",
   "en": "Augmentable Sockets"
- },
- "ios.market.requires": {
-  "cn": "需求：{v}",
-  "tw": "需求: {v}",
-  "en": "Requires: {v}"
  },
  "ios.market.reqLevel": {
   "cn": "等级 {n}",
@@ -1428,5 +1413,130 @@
   "cn": "长按词缀或价格进行排序",
   "tw": "長按詞綴或價格進行排序",
   "en": "Long-press a modifier or price to sort by it"
+ },
+ "ios.market.st.mirrored": {
+  "cn": "已复制",
+  "tw": "已複製",
+  "en": "Mirrored"
+ },
+ "ios.market.st.foreseeing": {
+  "cn": "预见",
+  "tw": "預見",
+  "en": "Foreseeing"
+ },
+ "ios.market.st.mutated": {
+  "cn": "已培育的瓦尔传奇",
+  "tw": "已培育的瓦爾傳奇",
+  "en": "Cultivated Vaal Unique"
+ },
+ "ios.market.st.unidentified": {
+  "cn": "未鉴定",
+  "tw": "未鑑定",
+  "en": "Unidentified"
+ },
+ "ios.market.sec.props": {
+  "cn": "属性",
+  "tw": "屬性",
+  "en": "Properties"
+ },
+ "ios.market.sec.sockets": {
+  "cn": "插槽",
+  "tw": "插槽",
+  "en": "Sockets"
+ },
+ "ios.market.sec.mods": {
+  "cn": "词缀",
+  "tw": "詞綴",
+  "en": "Modifiers"
+ },
+ "ios.market.req": {
+  "cn": "需求",
+  "tw": "需求",
+  "en": "Requires"
+ },
+ "ios.market.dps": {
+  "cn": "每秒伤害",
+  "tw": "每秒傷害",
+  "en": "Damage per Second"
+ },
+ "ios.market.src.crafted": {
+  "cn": "工艺",
+  "tw": "工藝",
+  "en": "Crafted"
+ },
+ "ios.market.src.mutated": {
+  "cn": "培育",
+  "tw": "培育",
+  "en": "Mutated"
+ },
+ "ios.market.src.enchant": {
+  "cn": "附魔",
+  "tw": "附魔",
+  "en": "Enchant"
+ },
+ "ios.market.prop.phys": {
+  "cn": "物理伤害",
+  "tw": "物理傷害",
+  "en": "Physical Damage"
+ },
+ "ios.market.prop.fire": {
+  "cn": "火焰伤害",
+  "tw": "火焰傷害",
+  "en": "Fire Damage"
+ },
+ "ios.market.prop.cold": {
+  "cn": "冰霜伤害",
+  "tw": "冰冷傷害",
+  "en": "Cold Damage"
+ },
+ "ios.market.prop.lightning": {
+  "cn": "闪电伤害",
+  "tw": "閃電傷害",
+  "en": "Lightning Damage"
+ },
+ "ios.market.prop.chaos": {
+  "cn": "混沌伤害",
+  "tw": "混沌傷害",
+  "en": "Chaos Damage"
+ },
+ "ios.market.prop.crit": {
+  "cn": "暴击率",
+  "tw": "暴擊率",
+  "en": "Critical Hit Chance"
+ },
+ "ios.market.prop.aps": {
+  "cn": "每秒攻击次数",
+  "tw": "每秒攻擊次數",
+  "en": "Attacks per Second"
+ },
+ "ios.market.prop.reload": {
+  "cn": "装填时间",
+  "tw": "重新裝填時間",
+  "en": "Reload Time"
+ },
+ "ios.market.prop.block": {
+  "cn": "格挡几率",
+  "tw": "格擋機率",
+  "en": "Block chance"
+ },
+ "ios.market.prop.armour": {
+  "cn": "护甲",
+  "tw": "護甲值",
+  "en": "Armour"
+ },
+ "ios.market.prop.evasion": {
+  "cn": "闪避值",
+  "tw": "閃避值",
+  "en": "Evasion Rating"
+ },
+ "ios.market.prop.es": {
+  "cn": "能量护盾",
+  "tw": "能量護盾",
+  "en": "Energy Shield"
+ },
+ "ios.market.prop.spirit": {
+  "cn": "精魂",
+  "tw": "精魂",
+  "en": "Spirit"
  }
 }

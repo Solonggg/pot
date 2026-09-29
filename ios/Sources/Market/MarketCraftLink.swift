@@ -27,7 +27,7 @@ struct CraftImport: Hashable {
         }
         guard let rarity, let pool = try? data.simMods(classCode: base.classCode) else { return nil }
         var keys: [Key] = []
-        for mod in (item.explicitMods ?? []) + (item.desecratedMods ?? []) + (item.fracturedMods ?? []) {
+        for mod in item.explicitMods ?? [] {
             guard let info = mod.mods.first, let name = info.name, let tag = info.tier, let tier = Int(tag.dropFirst()) else { return nil }
             let side: AffixSide = tag.hasPrefix("P") ? .prefix : .suffix
             let key = Key(side: side, name: name, tier: tier)

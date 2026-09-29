@@ -171,13 +171,13 @@ struct MarketTextTests {
         #expect(life.side == "prefix")
         #expect(life.tier == 8)
         #expect(life.range == 30...39)
-        #expect(life.segments.map(\.text).joined() == "+36（30–39） 生命上限")
-        #expect(life.segments.filter(\.range).map(\.text) == ["（30–39）"])
+        #expect(life.segments.map(\.text).joined() == "+36\u{2009}(30–39) 生命上限")
+        #expect(life.segments.filter(\.range).map(\.text) == ["\u{2009}(30–39)"])
         #expect(life.sortKey == "stat.explicit.stat_3299347043")
         let fire = api.marketModLine(mods[3], classCode: "Belt", lang: .cn)
         #expect(fire.text == "火焰抗性 +11%")
         #expect(fire.side == "suffix" && fire.tier == 7)
-        #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .cn).segments.map(\.text).joined() == "火焰抗性 +11（11–15）%")
+        #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .cn).segments.map(\.text).joined() == "火焰抗性 +11\u{2009}(11–15)%")
         #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .tw).text == "+11%火焰抗性")
         #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .en).text == "+11% to Fire Resistance")
         #expect(api.marketModLine(mods[3], classCode: "Belt", lang: .en).segments.map(\.text).joined() == "+11(11-15)% to Fire Resistance")
@@ -205,6 +205,34 @@ struct MarketTextTests {
         #expect(api.marketModLine(runes[1], classCode: "Body Armour", lang: .cn).text.contains("冰冷抗性"))
         // 两个插槽都空着
         #expect(items[2].sockets?.count == 2 && (items[2].socketedItems ?? []).isEmpty)
+    }
+
+    @Test func 挂单带物品属性与每秒伤害() throws {
+        let bow = try fetchFixture("fetch-item-states")[0].item
+        let props = try #require(bow.properties)
+        let phys = try #require(props.first { $0.type == 9 })
+        #expect(phys.values == [TradePropertyValue(text: "49-194", color: 1)])
+        #expect(props.first { $0.type == 10 }?.values == [TradePropertyValue(text: "22-40", color: 4)])
+        #expect(props.first { $0.type == 12 }?.values.first?.text == "5.00%")
+        #expect(bow.extended?.dps == 283.2)
+        #expect(bow.requirements?.map(\.value) == ["77", "75", "75"])
+    }
+
+    @Test func 词缀来源与整件状态() throws {
+        let items = try fetchFixture("fetch-item-states").map(\.item)
+        // 未显现的渎灵词缀只有编号
+        #expect(items[1].foreseeing == true)
+        #expect(items[1].veiledMods?.map(\.description) == ["Prefix05"])
+        // 分裂、工艺、渎灵都在显性词缀里，靠 domain 与 flags 区分
+        let ring = try #require(items[2].explicitMods)
+        #expect(ring.compactMap(\.source) == ["fractured", "crafted", "desecrated"])
+        #expect(ring.filter { $0.source == nil }.count == 3)
+        // 瓦尔传奇：腐化附魔、被替换进来的培育词缀
+        let belt = items[3]
+        #expect(belt.corrupted == true && belt.mutated == true && belt.doubleCorrupted == nil)
+        #expect(belt.enchantMods?.count == 1)
+        #expect(belt.explicitMods?.compactMap(\.source) == ["mutated"])
+        #expect(items[4].explicitMods?.last?.source == "desecrated")
     }
 
     @Test func 样本里的显性词缀都能译成中文() throws {
