@@ -42,6 +42,6 @@
 ## T7 常用条件、防御偏好、官网登录与前往藏身处
 - status: 待真机回归
 - depends: T6
-- evidence: ios/Tests/MarketTests.swift 新增 3 例（请求体与还原、换类别预选、按类别条件），138 测试全过；模拟器截图 evidence/T7-build-chest.png（按偏好预选闪避+护盾）、T7-results-chest.png（条件 chip）、T7-login.png（内嵌官网登录页）、T7-hideout-needlogin.png（未登录提示）
+- evidence: ios/Tests/MarketTests.swift 新增 3 例（请求体与还原、换类别预选、按类别条件），138 测试全过；模拟器截图 evidence/T7-build-chest.png（按偏好预选闪避+护盾）、T7-results-chest.png（条件 chip）、T7-login.png（内嵌官网登录页）、T7-hideout-needlogin.png（未登录提示）；2026-09-29 发布版装到 iPhone 15 Pro Max（c8aee2c）
 - next: 用户真机登录官网后点「前往藏身处」看角色是否传送；不通时抓包核对传送凭据字段与请求地址（D11）
 
