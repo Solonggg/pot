@@ -1,4 +1,4 @@
-// 设置（物价页左上角齿轮推入，左上角返回）。分组行（组间 8 间隔带）：显示语言 / 联盟 / 市集（官网账号、防御偏好）/ 数据版本 / 说明，页脚应用版本；改动即时保存。物价同步与上次同步时间在物价页。
+// 设置（物价页左上角齿轮推入，左上角返回）。卡片分组，组上有小标题：通用（显示语言、联盟）/ 市集（官网账号、防御偏好）/ 数据（数据版本）/ 说明，页脚应用版本；改动即时保存。物价同步与上次同步时间在物价页。
 // 联盟只在这里选，选中后写回设置，其他页随之刷新。DEBUG 下启动参数 -pot.sheet league 直接打开联盟弹层。
 // author: wangjie
 import SwiftUI
@@ -17,13 +17,12 @@ struct SettingsScreen: View {
                 }
             ScrollView {
                 VStack(spacing: 0) {
-                    group {
+                    group(store.t("ios.settings.section.general")) {
                         row(store.t("ios.settings.displayLang")) {
                             PotSegment(options: [(Lang.cn, "简中"), (Lang.tw, "繁中"), (Lang.en, "English")],
                                        selection: Binding(get: { store.lang }, set: { store.setLang($0) }))
                         }
-                    }
-                    group {
+                        Hairline(indent: 14)
                         Button { showLeagues() } label: {
                             row(store.t("app.league")) {
                                 Text(store.league).font(.system(size: 15).monospacedDigit()).foregroundStyle(Palette.fg2)
@@ -35,21 +34,21 @@ struct SettingsScreen: View {
                         }
                         .buttonStyle(RowPressStyle())
                     }
-                    group {
+                    group(store.t("ios.settings.section.market")) {
                         accountRow
-                        Hairline(indent: 16)
+                        Hairline(indent: 14)
                         defenseRow
                     }
-                    group {
+                    group(store.t("ios.settings.section.dataShort")) {
                         infoRow(store.t("ios.settings.data.modifier"), version("modifier"))
-                        Hairline(indent: 16)
+                        Hairline(indent: 14)
                         infoRow(store.t("ios.settings.data.craft"), version("craft"))
-                        Hairline(indent: 16)
+                        Hairline(indent: 14)
                         infoRow(store.t("ios.settings.data.schema"), "v\(meta["user_version"] ?? "-")")
                     }
-                    group {
+                    group(store.t("ios.settings.section.notes")) {
                         textRow(store.t("settings.system.sourcesTitle"), store.t("settings.system.sourcesDesc"))
-                        Hairline(indent: 16)
+                        Hairline(indent: 14)
                         textRow(store.t("settings.system.disclaimerTitle"), store.t("settings.system.disclaimerDesc"))
                     }
                     FootNote(lines: ["Pot \(appVersion)"])
@@ -57,7 +56,7 @@ struct SettingsScreen: View {
             }
             .scrollPosition($position)
         }
-        .background(Palette.bgDeep)
+        .background(Palette.bg)
         .onChange(of: store.topTick["settings"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task {
             meta = (try? store.gameData?.meta()) ?? [:]
@@ -85,7 +84,7 @@ struct SettingsScreen: View {
                 }
                 .buttonStyle(.plain)
             }
-            .padding(.horizontal, 16).padding(.vertical, 8)
+            .padding(.horizontal, 14).padding(.vertical, 8)
         } else {
             Button { store.tradeLoginShown = true } label: {
                 HStack(spacing: 10) {
@@ -97,7 +96,7 @@ struct SettingsScreen: View {
                     Text(store.t("ios.settings.tradeLogin")).font(.system(size: 14)).foregroundStyle(Palette.gold).fixedSize()
                     chevron
                 }
-                .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
+                .padding(.horizontal, 14).padding(.vertical, 8).contentShape(Rectangle())
             }
             .buttonStyle(RowPressStyle())
         }
@@ -112,7 +111,7 @@ struct SettingsScreen: View {
             Text(store.t("ios.settings.defensePrefHint")).font(.system(size: 12.5)).foregroundStyle(Palette.faint)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
+        .padding(.horizontal, 14).padding(.vertical, 12)
     }
 
     private var chevron: some View {
@@ -124,13 +123,17 @@ struct SettingsScreen: View {
         return "\(info?["CFBundleShortVersionString"] as? String ?? "-") (\(info?["CFBundleVersion"] as? String ?? "-"))"
     }
 
-    /// 设置分组：上方 8 间隔带，上下 0.5 分隔线。
-    private func group<V: View>(@ViewBuilder _ content: () -> V) -> some View {
-        VStack(spacing: 0) { content() }
-            .background(Palette.surface)
-            .overlay(alignment: .top) { Hairline() }
-            .overlay(alignment: .bottom) { Hairline() }
-            .padding(.top, 8)
+    /// 设置分组：13 灰小标题 + 圆角 14 卡片，左右留 16。
+    private func group<V: View>(_ title: String, @ViewBuilder _ content: () -> V) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(.system(size: 13)).foregroundStyle(Palette.muted).padding(.horizontal, 16)
+            VStack(spacing: 0) { content() }
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+                .padding(.horizontal, 16)
+        }
+        .padding(.top, 16)
     }
 
     /// 设置行 48：左标题 15，右侧控件。
@@ -140,9 +143,8 @@ struct SettingsScreen: View {
             Spacer(minLength: 8)
             trailing()
         }
-        .padding(.horizontal, 16)
-        .frame(height: 48)
-        .background(Palette.surface)
+        .padding(.horizontal, 14)
+        .frame(height: 50)
     }
 
     /// 信息行 44：右侧 13 灰值。
@@ -152,9 +154,8 @@ struct SettingsScreen: View {
             Spacer(minLength: 8)
             Text(value).font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.muted).lineLimit(1)
         }
-        .padding(.horizontal, 16)
-        .frame(height: 44)
-        .background(Palette.surface)
+        .padding(.horizontal, 14)
+        .frame(height: 48)
     }
 
     /// 说明行 44：点开弹层看全文。
@@ -173,9 +174,9 @@ struct SettingsScreen: View {
                 Spacer(minLength: 8)
                 chevron
             }
-            .padding(.horizontal, 16)
-            .frame(height: 44)
-            .background(Palette.surface)
+            .padding(.horizontal, 14)
+            .frame(height: 48)
+            .contentShape(Rectangle())
         }
         .buttonStyle(RowPressStyle())
     }

@@ -1,4 +1,4 @@
-// 市集与模拟做装互通：市集物品「放进做装」（词缀按词缀名与阶对上本地池）；做装页「查市价」（按当前词缀出条件，勾选即重新统计）。
+// 市集与模拟做装互通：市集物品「放进做装」（词缀按词缀名与阶对上本地池）；做装页「查市价」（按当前词缀出条件，点条件行选中或取消即重新统计）。
 // author: wangjie
 import SwiftUI
 
@@ -92,8 +92,6 @@ struct MarketFromCraftSheet: View {
                         if checked { on.remove(c.cond.statId) } else { on.insert(c.cond.statId) }
                     } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: checked ? "checkmark.square.fill" : "square")
-                                .font(.system(size: 20)).foregroundStyle(checked ? Palette.gold : Palette.goldLine)
                             MarketSideTag(side: c.stat?.side ?? "")
                             Text(c.stat?.text(store.lang) ?? c.cond.statId).font(.system(size: 14))
                                 .foregroundStyle(checked ? Palette.fg : Palette.faint).lineLimit(2)
@@ -101,11 +99,14 @@ struct MarketFromCraftSheet: View {
                             Text(MarketText.condValue(c.cond)).font(.system(size: 13).monospacedDigit())
                                 .foregroundStyle(checked ? Palette.goldBright : Palette.faint)
                         }
-                        .padding(.horizontal, 12).frame(minHeight: 48).contentShape(Rectangle())
+                        .padding(.horizontal, 12).frame(minHeight: 48)
+                        .background(checked ? Palette.goldTint : .clear)
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 0.5))
             HStack(spacing: 8) {
                 stat(store.t("ios.market.onSaleLabel"), total.map { MarketText.num(Double($0)) } ?? "—")
@@ -124,7 +125,7 @@ struct MarketFromCraftSheet: View {
         }
         .onAppear { on = Set(conds.map(\.cond.statId)) }
         .task(id: on) {
-            // 连续勾选时等停手再搜，省限流次数
+            // 连续点选时等停手再搜，省限流次数
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled, !on.isEmpty else { return }
             await count()

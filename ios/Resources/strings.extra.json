@@ -1009,11 +1009,6 @@
   "tw": "沒有符合條件的物品",
   "en": "No matching listings"
  },
- "ios.market.median": {
-  "cn": "前 10 件中位 {v} 神圣石",
-  "tw": "前 10 件中位 {v} 神聖石",
-  "en": "Median of first 10: {v} div"
- },
  "ios.market.desc": {
   "cn": "从高到低",
   "tw": "從高到低",
@@ -1378,5 +1373,25 @@
   "cn": "搜胸甲、头盔、手套、鞋子、盾牌时，默认只看勾选的防御类型并排除其他防御，每次搜索时可以临时改；都不选则不限。",
   "tw": "搜胸甲、頭盔、手套、鞋子、盾牌時，預設只看勾選的防禦類型並排除其他防禦，每次搜尋時可以臨時改；都不選則不限。",
   "en": "When searching body armour, helmets, gloves, boots or shields, only the ticked defence types are shown and others are excluded; change it per search. Tick none for any."
+ },
+ "ios.settings.section.general": {
+  "cn": "通用",
+  "tw": "通用",
+  "en": "General"
+ },
+ "ios.settings.section.market": {
+  "cn": "市集",
+  "tw": "市集",
+  "en": "Market"
+ },
+ "ios.settings.section.dataShort": {
+  "cn": "数据",
+  "tw": "資料",
+  "en": "Data"
+ },
+ "ios.settings.section.notes": {
+  "cn": "说明",
+  "tw": "說明",
+  "en": "Notes"
  }
 }

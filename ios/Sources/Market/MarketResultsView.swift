@@ -1,4 +1,4 @@
-// 市集结果页：条件 chip（点了回条件页）→ 汇总（在售、最低、前 10 件中位、价格分布）→ 排序与开关 → 挂单卡片，下滑自动再取 10 件。
+// 市集结果页：条件 chip（点了回条件页）→ 汇总（在售、最低、价格分布）→ 排序与开关 → 挂单卡片，下滑自动再取 10 件。
 // 点某件的价格按价格排序，点某条词缀按该词缀排序；同一个键第一次由大到小，再点由小到大。点卡片其余位置看详情。
 // author: wangjie
 import SwiftUI
@@ -112,7 +112,6 @@ struct MarketResultsView: View {
     private var summary: some View {
         let values = session.divineValues
         let lowest = session.results.first?.listing.price
-        let mid = median(Array(values.prefix(10)))
         return HStack(alignment: .bottom, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(store.t("ios.market.onSale", ["n": MarketText.num(Double(session.total))])).font(.system(size: 12)).foregroundStyle(Palette.muted)
@@ -123,9 +122,6 @@ struct MarketResultsView: View {
                         Text(MarketText.num(lowest.amount)).font(.system(size: 22, weight: .bold).monospacedDigit()).foregroundStyle(Palette.goldBright)
                         Text(cur.name).font(.system(size: 13)).foregroundStyle(Palette.fg2)
                     }
-                }
-                if let mid {
-                    Text(store.t("ios.market.median", ["v": MarketText.num(mid)])).font(.system(size: 12)).foregroundStyle(Palette.muted)
                 }
             }
             .layoutPriority(1)
@@ -324,12 +320,16 @@ struct MarketListingCard: View {
             .background(color.opacity(0.14), in: Capsule())
     }
 
+    /// 固有、符文、附魔在前；分裂、显性、渎灵、工艺词缀按返回里的阶标记（P / S）排成先前缀后后缀，同侧保持原顺序；合计在最后
     private func lines(_ item: TradeItem, _ code: String?) -> [(line: MarketModLine, kind: String)] {
         guard let data = store.gameData else { return [] }
-        let groups: [(String, [TradeMod]?)] = [("implicit", item.implicitMods), ("rune", item.runeMods), ("enchant", item.enchantMods),
-                                               ("fractured", item.fracturedMods), ("explicit", item.explicitMods),
-                                               ("desecrated", item.desecratedMods), ("crafted", item.craftedMods), ("pseudo", item.pseudoMods)]
-        return groups.flatMap { kind, mods in (mods ?? []).map { (data.marketModLine($0, classCode: code, lang: store.lang), kind) } }
+        let map = { (groups: [(String, [TradeMod]?)]) in
+            groups.flatMap { kind, mods in (mods ?? []).map { (line: data.marketModLine($0, classCode: code, lang: store.lang), kind: kind) } }
+        }
+        let rank = { (side: String?) in side == "prefix" ? 0 : side == "suffix" ? 1 : 2 }
+        let affixes = map([("fractured", item.fracturedMods), ("explicit", item.explicitMods), ("desecrated", item.desecratedMods), ("crafted", item.craftedMods)])
+            .enumerated().sorted { (rank($0.element.line.side), $0.offset) < (rank($1.element.line.side), $1.offset) }.map(\.element)
+        return map([("implicit", item.implicitMods), ("rune", item.runeMods), ("enchant", item.enchantMods)]) + affixes + map([("pseudo", item.pseudoMods)])
     }
 
     private func modRow(_ entry: (line: MarketModLine, kind: String)) -> some View {
