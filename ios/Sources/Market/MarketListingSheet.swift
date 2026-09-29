@@ -94,37 +94,44 @@ struct MarketListingSheet: View {
         let rest = all.filter { e in !prefixes.contains { $0 == e } && !suffixes.contains { $0 == e } && !implicits.contains { $0 == e } }
         // 稀有物品前后缀各 3 条，显示空位
         let rare = item.rarity == "Rare"
+        let showImplicit = !implicits.isEmpty
+        let showPrefix = rare || !prefixes.isEmpty
+        let showSuffix = rare || !suffixes.isEmpty
         return VStack(spacing: 0) {
-            if !implicits.isEmpty { group(store.t("ios.market.implicit"), implicits, empty: 0, color: Palette.muted) }
-            if rare || !prefixes.isEmpty {
-                group(store.t("ios.craft.prefix") + (rare ? " \(prefixes.count)/3" : ""), prefixes, empty: rare ? max(0, 3 - prefixes.count) : 0, color: Palette.magic)
+            if showImplicit { group(store.t("ios.market.implicit"), implicits, empty: 0, color: Palette.muted, divider: false) }
+            if showPrefix {
+                group(store.t("ios.craft.prefix") + (rare ? " \(prefixes.count)/3" : ""), prefixes, empty: rare ? max(0, 3 - prefixes.count) : 0,
+                      color: Palette.magic, divider: showImplicit)
             }
-            if rare || !suffixes.isEmpty {
-                group(store.t("ios.craft.suffix") + (rare ? " \(suffixes.count)/3" : ""), suffixes, empty: rare ? max(0, 3 - suffixes.count) : 0, color: Palette.gold)
+            if showSuffix {
+                group(store.t("ios.craft.suffix") + (rare ? " \(suffixes.count)/3" : ""), suffixes, empty: rare ? max(0, 3 - suffixes.count) : 0,
+                      color: Palette.gold, divider: showImplicit || showPrefix)
             }
-            if !rest.isEmpty { group(store.t("ios.market.otherMods"), rest, empty: 0, color: Palette.fg2) }
+            if !rest.isEmpty { group(store.t("ios.market.otherMods"), rest, empty: 0, color: Palette.fg2, divider: showImplicit || showPrefix || showSuffix) }
         }
+        .padding(.top, 4).padding(.bottom, 6)
         .background(Palette.bgDeep.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 0.5))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
-    private func group(_ title: String, _ rows: [(line: MarketModLine, kind: String)], empty: Int, color: Color) -> some View {
+    /// 一段词缀：标题紧贴本段词缀；divider 为在标题上方画线，与上一段隔开
+    private func group(_ title: String, _ rows: [(line: MarketModLine, kind: String)], empty: Int, color: Color, divider: Bool) -> some View {
         VStack(spacing: 0) {
+            if divider { Hairline().padding(.top, 4) }
             HStack {
-                Text(title).font(.system(size: 12)).foregroundStyle(color)
+                Text(title).font(.system(size: 11)).foregroundStyle(color)
                 Spacer()
             }
-            .padding(.horizontal, 12).frame(height: 30)
-            .overlay(alignment: .bottom) { Hairline() }
+            .padding(.horizontal, 12).padding(.top, divider ? 10 : 6).padding(.bottom, 2)
             ForEach(Array(rows.enumerated()), id: \.offset) { _, e in
                 HStack(spacing: 8) {
-                    Text(e.line.text).font(.system(size: 14)).foregroundStyle(e.kind == "crafted" ? PoeColor.crafted : color == Palette.muted ? Palette.fg2 : color)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if let r = e.line.range {
-                        Text(MarketText.num(r.lowerBound) + "—" + MarketText.num(r.upperBound)).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Palette.faint)
+                    e.line.segments.reduce(Text("")) { acc, seg in
+                        seg.range ? Text("\(acc)\(Text(seg.text).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.faint))") : Text("\(acc)\(seg.text)")
                     }
+                    .font(.system(size: 14)).foregroundStyle(e.kind == "crafted" ? PoeColor.crafted : color == Palette.muted ? Palette.fg2 : color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
                     if let tier = e.line.tier {
                         Text("T\(tier)").font(.system(size: 12, weight: tier <= 2 ? .semibold : .regular)).foregroundStyle(tier <= 2 ? Palette.goldBright : Palette.faint)
                             .frame(width: 28, alignment: .trailing)

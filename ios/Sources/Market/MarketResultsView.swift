@@ -84,13 +84,13 @@ struct MarketResultsView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 12).padding(.vertical, 8)
                             .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 8))
-                            .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 6)
+                            .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 10)
                     }
                     ForEach(session.results) { r in
                         MarketListingCard(result: r, classCode: classCode, session: session,
                                           onSort: { key in rerun { await session.resort(store.tradeApi, key: key) } },
                                           onOpen: { open(r) })
-                        Hairline()
+                            .padding(.horizontal, 16).padding(.bottom, 12)
                     }
                     footer
                 }
@@ -243,11 +243,15 @@ struct MarketListingCard: View {
                 Text(meta(item)).font(.system(size: 12)).foregroundStyle(Palette.faint).lineLimit(1)
                 Spacer(minLength: 0)
             }
-            ForEach(Array(lines(item, code).enumerated()), id: \.offset) { _, line in modRow(line) }
+            let mods = lines(item, code)
+            if !mods.isEmpty { Hairline().padding(.vertical, 4) }
+            ForEach(Array(mods.enumerated()), id: \.offset) { _, line in modRow(line) }
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 14)
         .padding(.vertical, 12)
-        .contentShape(Rectangle())
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+        .contentShape(RoundedRectangle(cornerRadius: 14))
         .onTapGesture(perform: onOpen)
     }
 
