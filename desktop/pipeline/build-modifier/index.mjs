@@ -68,7 +68,7 @@ const tw2cn = OpenCC.Converter({ from: 'tw', to: 'cn' })
 const cn = (text) => (text == null ? null : tw2cn(text))
 
 console.log('== pot 词库构建 ==')
-const version = `poe2-${new Date().toISOString().slice(0, 10)}`
+const version = `poe2-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}`
 console.log(`词库版本: ${version}`)
 
 // ---- 1. 拉取官方 trade2 五端点（EN + TW）——共享抓取层 ----

@@ -103,9 +103,9 @@ private let pseudoDefs: [(id: String, hash: String?, quick: [Double])] = [
 nonisolated(unsafe) private let rangeRegex = /\((-?\d+(?:\.\d+)?)—(-?\d+(?:\.\d+)?)\)/
 private let numberCapture = "([-+]?\\d+(?:\\.\\d+)?)"
 
-/// poe2db 文本里的数值范围换成 #
+/// poe2db 文本里的数值范围换成 #；紧挨范围的正负号算在数值里，同交易站模板（# to maximum Life）
 func hashTemplate(_ text: String) -> String {
-    text.replacing(rangeRegex) { _ in "#" }
+    text.replacing(/[+\-]?\((-?\d+(?:\.\d+)?)—(-?\d+(?:\.\d+)?)\)/) { _ in "#" }
 }
 
 /// 固定值词缀（modifier.fixed）的每个数写成上下限相同的范围 (n—n)，与其他词缀同样处理

@@ -166,7 +166,7 @@ const enToStat = new Map()
 }
 
 console.log('== 做装词缀库构建 ==')
-const version = `poe2-craft-${new Date().toISOString().slice(0, 10)}`
+const version = `poe2-craft-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}`
 const report = { version, builtAt: new Date().toISOString(), classes: {}, unmappedClasses: [], statLinked: 0, statTotal: 0 }
 
 // ---- 1-2. 抓取 + 按 ItemClassesCode × 池类型聚合 + tier 推导 + 三语 stat 关联 ----

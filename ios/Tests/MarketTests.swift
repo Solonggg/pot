@@ -219,7 +219,7 @@ struct MarketTextTests {
         let stats = try api.marketStats(classCode: "Belt")
         let life = try #require(stats.first { $0.statId == "explicit.stat_3299347043" })
         #expect(life.side == "prefix")
-        #expect(life.textCn == "+# 生命上限")
+        #expect(life.textCn == "# 生命上限")
         #expect(life.tiers.first == MarketTier(tier: 1, min: 150))
         #expect(life.searchKey.contains("sm"))
         let hits = stats.filter { $0.searchKey.contains(normalizeForMatch("sm")) }.map(\.statId)
@@ -228,14 +228,14 @@ struct MarketTextTests {
 
     @Test func 各阶固定数值的词缀也换成井号并出阶位() throws {
         let minion = try #require(try api.marketStats(classCode: "Amulet").first { $0.statId == "explicit.stat_2162097452" })
-        #expect(minion.textCn == "所有召唤生物技能等级 +#")
-        #expect(minion.textEn == "+# to Level of all Minion Skills")
+        #expect(minion.textCn == "所有召唤生物技能等级 #")
+        #expect(minion.textEn == "# to Level of all Minion Skills")
         #expect(minion.tiers == [MarketTier(tier: 1, min: 3), MarketTier(tier: 2, min: 2), MarketTier(tier: 3, min: 1)])
     }
 
     @Test func 合计属性优先用poe2db文字() throws {
         let pseudo = try api.marketPseudoStats()
-        #expect(pseudo.first { $0.statId == "pseudo.pseudo_total_cold_resistance" }?.textCn == "冰霜抗性 +#%")
+        #expect(pseudo.first { $0.statId == "pseudo.pseudo_total_cold_resistance" }?.textCn == "冰霜抗性 #%")
         let ele = try #require(pseudo.first { $0.statId == "pseudo.pseudo_total_elemental_resistance" })
         #expect(ele.textCn == "+#% 元素抗性")
         #expect(ele.searchKey.contains("yskx"))
