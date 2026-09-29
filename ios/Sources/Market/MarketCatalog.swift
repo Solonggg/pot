@@ -108,6 +108,17 @@ func hashTemplate(_ text: String) -> String {
     text.replacing(rangeRegex) { _ in "#" }
 }
 
+/// 各阶是固定数值的词缀（如 +3 / +2 / +1 召唤生物技能等级）：阶与阶之间不同的数字换成 #，并取出每条文字里这些数字
+private func fixedTemplate(_ texts: [String]) -> (template: String, values: [[Double]])? {
+    let all = texts.map { $0.matches(of: /\d+(?:\.\d+)?/) }
+    guard texts.count > 1, let first = all.first, !first.isEmpty, all.allSatisfy({ $0.count == first.count }) else { return nil }
+    let vary = first.indices.filter { i in Set(all.map { String($0[i].output) }).count > 1 }
+    guard !vary.isEmpty else { return nil }
+    var template = texts[0]
+    for i in vary.reversed() { template.replaceSubrange(first[i].range, with: "#") }
+    return (template, all.map { m in vary.compactMap { Double(m[$0].output) } })
+}
+
 /// 合并搜索串并去重
 private func mergeKeys(_ keys: [String?]) -> String {
     var seen = Set<Substring>()
@@ -225,7 +236,9 @@ extension GameDataApi {
     /// 某类别能做条件的词缀：普通、渎灵、精华等池里带交易站 stat 的单行词缀，按 stat 合并；阶位取普通池各阶下限
     func marketStats(classCode: String) throws -> [MarketStat] {
         try cached("marketStats|" + classCode) {
-            struct Acc { var side: String; var en, cn, tw: String?; var normal: Bool; var tiers: [Int: Double]; var keys: [String?] }
+            struct Acc { var side: String; var en, cn, tw: String?; var normal: Bool; var tiers: [Int: Double]; var keys: [String?]
+                /// 普通词缀池里没有数值范围的各阶文字
+                var fixed: [(tier: Int, en: String, cn: String?, tw: String?)] = [] }
             var order: [String] = []
             var acc: [String: Acc] = [:]
             for r in try db.rows("""
@@ -242,14 +255,25 @@ extension GameDataApi {
                     // 「附加 a—b 至 c—d」交易站按两数平均过滤
                     let lows = en.matches(of: rangeRegex).compactMap { Double($0.1) }
                     if !lows.isEmpty { a.tiers[tier] = lows.count == 2 ? (lows[0] + lows[1]) / 2 : lows[0] }
+                    else { a.fixed.append((tier, en, r[5], r[6])) }
                 }
                 a.keys.append(r[7])
                 acc[statId] = a
             }
             return order.compactMap { id in
-                guard let a = acc[id], let en = a.en else { return nil }
-                return MarketStat(statId: id, side: a.side, textEn: hashTemplate(en), textCn: a.cn.map(hashTemplate),
-                                  textTw: a.tw.map(hashTemplate),
+                guard var a = acc[id], let en = a.en else { return nil }
+                var (textEn, textCn, textTw) = (hashTemplate(en), a.cn.map(hashTemplate), a.tw.map(hashTemplate))
+                if let f = fixedTemplate(a.fixed.map(\.en)) {
+                    for (t, v) in zip(a.fixed, f.values) where a.tiers[t.tier] == nil && !v.isEmpty {
+                        a.tiers[t.tier] = v.count == 2 ? (v[0] + v[1]) / 2 : v[0]
+                    }
+                    if a.fixed.contains(where: { $0.en == en }) {
+                        textEn = f.template
+                        textCn = fixedTemplate(a.fixed.compactMap(\.cn))?.template ?? textCn
+                        textTw = fixedTemplate(a.fixed.compactMap(\.tw))?.template ?? textTw
+                    }
+                }
+                return MarketStat(statId: id, side: a.side, textEn: textEn, textCn: textCn, textTw: textTw,
                                   tiers: a.tiers.sorted { $0.key < $1.key }.map { MarketTier(tier: $0.key, min: $0.value) },
                                   searchKey: mergeKeys(a.keys))
             }

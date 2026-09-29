@@ -216,6 +216,13 @@ struct MarketTextTests {
         #expect(hits.contains("explicit.stat_3299347043"))
     }
 
+    @Test func 各阶固定数值的词缀也换成井号并出阶位() throws {
+        let minion = try #require(try api.marketStats(classCode: "Amulet").first { $0.statId == "explicit.stat_2162097452" })
+        #expect(minion.textCn == "所有召唤生物技能等级 +#")
+        #expect(minion.textEn == "+# to Level of all Minion Skills")
+        #expect(minion.tiers == [MarketTier(tier: 1, min: 3), MarketTier(tier: 2, min: 2), MarketTier(tier: 3, min: 1)])
+    }
+
     @Test func 合计属性优先用poe2db文字() throws {
         let pseudo = try api.marketPseudoStats()
         #expect(pseudo.first { $0.statId == "pseudo.pseudo_total_cold_resistance" }?.textCn == "冰霜抗性 +#%")
