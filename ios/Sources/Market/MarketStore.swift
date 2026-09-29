@@ -31,18 +31,21 @@ struct MarketPriceTag: Codable, Hashable {
 final class MarketStore {
     private(set) var watches: [MarketWatch] = []
     private(set) var recents: [MarketRecent] = []
+    /// 防御偏好：ar / ev / es 的子集，搜护甲类时预选
+    var defensePref: [String] = [] { didSet { save() } }
     private let defaults: UserDefaults
     private static let key = "pot.market"
 
     private struct Saved: Codable {
         var watches: [MarketWatch]
         var recents: [MarketRecent]
+        var defensePref: [String]?
     }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         if let data = defaults.data(forKey: Self.key), let saved = try? JSONDecoder().decode(Saved.self, from: data) {
-            (watches, recents) = (saved.watches, saved.recents)
+            (watches, recents, defensePref) = (saved.watches, saved.recents, saved.defensePref ?? [])
         }
     }
 
@@ -97,7 +100,7 @@ final class MarketStore {
     }
 
     private func save() {
-        if let data = try? JSONEncoder().encode(Saved(watches: watches, recents: recents)) { defaults.set(data, forKey: Self.key) }
+        if let data = try? JSONEncoder().encode(Saved(watches: watches, recents: recents, defensePref: defensePref)) { defaults.set(data, forKey: Self.key) }
     }
 }
 

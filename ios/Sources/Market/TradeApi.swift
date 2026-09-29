@@ -89,6 +89,8 @@ final class TradeLimiter: @unchecked Sendable {
 final class TradeApi: @unchecked Sendable {
     static let base = "https://www.pathofexile.com/api/trade2/"
     let limiter = TradeLimiter()
+    /// 已登录官网时请求改由网页以官网身份发出，挂单才带传送凭据
+    weak var web: TradeSession?
     private let session: URLSession
 
     /// protocols：测试注入的假 URLProtocol
@@ -125,8 +127,19 @@ final class TradeApi: @unchecked Sendable {
         catch { throw TradeError.http(200, "返回格式无法识别") }
     }
 
+    /// 前往藏身处：请官网把游戏里的角色传送到卖家藏身处（即刻购买挂单，需登录）
+    func travel(token: String) async throws {
+        _ = try await send("whisper", path: "whisper", body: try JSONSerialization.data(withJSONObject: ["token": token]))
+    }
+
     private func send(_ policy: String, path: String, body: Data?) async throws -> Data {
         if let until = limiter.blockedUntil(policy) { throw TradeError.limited(until: until) }
+        if let web, await web.loggedIn {
+            limiter.record(policy)
+            let r = try await web.fetch(body == nil ? "GET" : "POST", TradeApi.base + path, body: body)
+            return try check(policy, status: r.status, data: r.data,
+                             header: { r.headers[$0.lowercased()] })
+        }
         var request = URLRequest(url: URL(string: TradeApi.base + path)!, timeoutInterval: 15)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         if let body {
@@ -143,16 +156,18 @@ final class TradeApi: @unchecked Sendable {
             throw TradeError.network(reason)
         }
         let http = result.1 as? HTTPURLResponse
-        limiter.update(policy, rulesHeader: http?.value(forHTTPHeaderField: "X-Rate-Limit-Ip"),
-                       stateHeader: http?.value(forHTTPHeaderField: "X-Rate-Limit-Ip-State"),
-                       retryAfter: http?.value(forHTTPHeaderField: "Retry-After"))
-        let status = http?.statusCode ?? 0
+        return try check(policy, status: http?.statusCode ?? 0, data: result.0, header: { http?.value(forHTTPHeaderField: $0) })
+    }
+
+    /// 按响应头更新限流，非 2xx 抛错
+    private func check(_ policy: String, status: Int, data: Data, header: (String) -> String?) throws -> Data {
+        limiter.update(policy, rulesHeader: header("X-Rate-Limit-Ip"), stateHeader: header("X-Rate-Limit-Ip-State"), retryAfter: header("Retry-After"))
         if status == 429, let until = limiter.blockedUntil(policy) { throw TradeError.limited(until: until) }
         guard (200..<300).contains(status) else {
-            let message = (try? JSONDecoder().decode(TradeErrorBody.self, from: result.0))?.error.message ?? "交易站返回 \(status)"
+            let message = (try? JSONDecoder().decode(TradeErrorBody.self, from: data))?.error.message ?? "交易站返回 \(status)"
             throw TradeError.http(status, message)
         }
-        return result.0
+        return data
     }
 }
 

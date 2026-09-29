@@ -52,6 +52,59 @@ struct MarketQueryTests {
         #expect(back.priceMax == 5 && back.priceCurrency == nil)
     }
 
+    @Test func 物品属性状态与防御类型写进请求体并能还原() throws {
+        var q = MarketQuery(category: "armour.chest", classCode: "Body Armour")
+        q.ranges = ["equipment_filters.rune_sockets": MarketRange(min: 2), "req_filters.lvl": MarketRange(max: 60), "type_filters.quality": MarketRange(min: 20)]
+        q.flags = ["corrupted": false, "sanctified": true]
+        q.defense = ["ev", "es"]
+        let query = try #require(try json(q.body(.byPrice))["query"] as? [String: Any])
+        let f = try #require(query["filters"] as? [String: [String: [String: [String: Any]]]])
+        #expect(f["equipment_filters"]?["filters"]?["rune_sockets"]?["min"] as? Double == 2)
+        #expect(f["equipment_filters"]?["filters"]?["ev"]?["min"] as? Double == 1)
+        #expect(f["equipment_filters"]?["filters"]?["es"]?["min"] as? Double == 1)
+        #expect(f["equipment_filters"]?["filters"]?["ar"]?["max"] as? Double == 0)
+        #expect(f["req_filters"]?["filters"]?["lvl"]?["max"] as? Double == 60)
+        #expect(f["type_filters"]?["filters"]?["quality"]?["min"] as? Double == 20)
+        #expect(f["type_filters"]?["filters"]?["category"]?["option"] as? String == "armour.chest")
+        #expect(f["misc_filters"]?["filters"]?["corrupted"]?["option"] as? String == "false")
+        #expect(f["misc_filters"]?["filters"]?["sanctified"]?["option"] as? String == "true")
+        let raw = try JSONSerialization.data(withJSONObject: query)
+        let back = try #require(MarketQuery.parse(String(decoding: raw, as: UTF8.self)))
+        #expect(back.defense == ["ev", "es"])
+        #expect(back.ranges == q.ranges)
+        #expect(back.flags == q.flags)
+    }
+
+    @Test func 换类别按防御偏好预选并去掉用不上的条件() {
+        var q = MarketQuery(category: "weapon.twosword", classCode: "Two Hand Sword")
+        q.ranges = ["equipment_filters.pdps": MarketRange(min: 300), "type_filters.quality": MarketRange(min: 20)]
+        q.flags = ["corrupted": false]
+        q.applyClass("Body Armour", defensePref: ["es", "ev"])
+        #expect(q.defense == ["ev", "es"])
+        #expect(q.ranges == ["type_filters.quality": MarketRange(min: 20)])
+        #expect(q.flags == ["corrupted": false])
+        q.applyClass("Shield", defensePref: ["ev", "es"])
+        #expect(q.defense == nil)
+        q.applyClass("Shield", defensePref: ["ar", "es"])
+        #expect(q.defense == ["ar", "es"])
+        q.applyClass("Ruby", defensePref: ["ar"])
+        #expect(q.defense == nil && q.ranges == nil)
+        q.type = "Vile Robe"
+        q.applyClass("Body Armour", defensePref: ["es"])
+        #expect(q.defense == nil)
+    }
+
+    @Test func 按类别出常用条件() {
+        let sword = marketFilterSet(classCode: "Two Hand Sword")
+        #expect(sword.attrs.map(\.key) == ["equipment_filters.pdps", "equipment_filters.edps", "equipment_filters.rune_sockets", "type_filters.quality"])
+        #expect(sword.attrs[2].values == [1, 2, 3])
+        #expect(sword.defense == nil)
+        #expect(marketFilterSet(classCode: "Helmet").defense == .free)
+        #expect(marketFilterSet(classCode: "Helmet").attrs.first?.values == [1, 2])
+        #expect(marketFilterSet(classCode: "Ring").flags.map(\.id) == ["corrupted", "sanctified", "desecrated", "fractured_item"])
+        #expect(marketFilterSet(classCode: nil).attrs.isEmpty)
+    }
+
     @Test func 排序第一次由大到小再点由小到大() {
         let byPrice = MarketSort.byPrice
         #expect(!byPrice.desc && byPrice.key == "price")

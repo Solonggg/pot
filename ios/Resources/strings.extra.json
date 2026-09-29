@@ -1119,11 +1119,6 @@
   "tw": "已複製私聊",
   "en": "Whisper copied"
  },
- "ios.market.sendToPC": {
-  "cn": "发到电脑，在游戏里买",
-  "tw": "傳到電腦，在遊戲裡買",
-  "en": "Send to PC, buy in game"
- },
  "ios.market.checkPrice": {
   "cn": "查市价",
   "tw": "查市價",
@@ -1158,5 +1153,230 @@
   "cn": "崇高石或神圣石",
   "tw": "崇高石或神聖石",
   "en": "Exalted or Divine Orbs"
+ },
+ "ios.market.attrs": {
+  "cn": "物品属性",
+  "tw": "物品屬性",
+  "en": "Properties"
+ },
+ "ios.market.flags": {
+  "cn": "物品状态",
+  "tw": "物品狀態",
+  "en": "Status"
+ },
+ "ios.market.defense": {
+  "cn": "防御类型",
+  "tw": "防禦類型",
+  "en": "Defence Type"
+ },
+ "ios.market.defensePref": {
+  "cn": "防御偏好：{v}",
+  "tw": "防禦偏好：{v}",
+  "en": "Preference: {v}"
+ },
+ "ios.market.defenseAny": {
+  "cn": "都不选：不限防御类型",
+  "tw": "都不選：不限防禦類型",
+  "en": "None selected: any defence type"
+ },
+ "ios.market.defenseOnly": {
+  "cn": "只看带 {on} 的底材，排除带 {off} 的（含三防底材）",
+  "tw": "只看帶 {on} 的基底，排除帶 {off} 的（含三防基底）",
+  "en": "Only bases with {on}; excludes any with {off} (incl. triple-defence bases)"
+ },
+ "ios.market.shieldNoMatch": {
+  "cn": "盾牌没有「{v}」这种底材，按偏好对不上，默认不限",
+  "tw": "盾牌沒有「{v}」這種基底，與偏好對不上，預設不限",
+  "en": "No shield base has {v}, so this defaults to any"
+ },
+ "ios.market.yes": {
+  "cn": "是",
+  "tw": "是",
+  "en": "Yes"
+ },
+ "ios.market.no": {
+  "cn": "否",
+  "tw": "否",
+  "en": "No"
+ },
+ "ios.market.twice": {
+  "cn": "双倍",
+  "tw": "雙重",
+  "en": "Twice"
+ },
+ "ios.market.f.ar": {
+  "cn": "护甲",
+  "tw": "護甲",
+  "en": "Armour"
+ },
+ "ios.market.f.ev": {
+  "cn": "闪避",
+  "tw": "閃避",
+  "en": "Evasion"
+ },
+ "ios.market.f.es": {
+  "cn": "能量护盾",
+  "tw": "能量護盾",
+  "en": "Energy Shield"
+ },
+ "ios.market.f.quality": {
+  "cn": "物品品质",
+  "tw": "道具品質",
+  "en": "Item Quality"
+ },
+ "ios.market.f.reqLevel": {
+  "cn": "需求等级",
+  "tw": "需求等級",
+  "en": "Required Level"
+ },
+ "ios.market.f.corrupted": {
+  "cn": "已腐化",
+  "tw": "已汙染",
+  "en": "Corrupted"
+ },
+ "ios.market.f.twiceCorrupted": {
+  "cn": "双倍腐化",
+  "tw": "雙重腐化",
+  "en": "Twice Corrupted"
+ },
+ "ios.market.f.sanctified": {
+  "cn": "已圣化",
+  "tw": "聖化",
+  "en": "Sanctified"
+ },
+ "ios.market.f.desecrated": {
+  "cn": "渎灵",
+  "tw": "褻瀆",
+  "en": "Desecrated"
+ },
+ "ios.market.f.fractured": {
+  "cn": "分裂的",
+  "tw": "破裂",
+  "en": "Fractured"
+ },
+ "ios.market.f.sockets": {
+  "cn": "增幅器插槽",
+  "tw": "可增幅插槽",
+  "en": "Augmentable Sockets"
+ },
+ "ios.market.f.pdps": {
+  "cn": "每秒物理伤害",
+  "tw": "物理傷害",
+  "en": "Physical DPS"
+ },
+ "ios.market.f.edps": {
+  "cn": "每秒元素伤害",
+  "tw": "元素傷害",
+  "en": "Elemental DPS"
+ },
+ "ios.market.f.aps": {
+  "cn": "每秒攻击次数",
+  "tw": "每秒攻擊速度",
+  "en": "Attacks per Second"
+ },
+ "ios.market.f.crit": {
+  "cn": "暴击几率",
+  "tw": "暴擊機率",
+  "en": "Critical Chance"
+ },
+ "ios.market.f.spirit": {
+  "cn": "精魂",
+  "tw": "精魂",
+  "en": "Spirit"
+ },
+ "ios.market.f.ward": {
+  "cn": "符文结界",
+  "tw": "符文保護",
+  "en": "Runic Ward"
+ },
+ "ios.market.f.block": {
+  "cn": "格挡",
+  "tw": "格擋",
+  "en": "Block"
+ },
+ "ios.market.hideout": {
+  "cn": "前往藏身处",
+  "tw": "前往藏身處",
+  "en": "Travel to Hideout"
+ },
+ "ios.market.hideoutSending": {
+  "cn": "正在请求传送…",
+  "tw": "正在請求傳送…",
+  "en": "Requesting travel…"
+ },
+ "ios.market.hideoutSent": {
+  "cn": "已请求传送",
+  "tw": "已請求傳送",
+  "en": "Travel requested"
+ },
+ "ios.market.hideoutHint": {
+  "cn": "电脑上角色在线时，点了直接传送到卖家藏身处",
+  "tw": "電腦上角色在線時，點了直接傳送到賣家藏身處",
+  "en": "With your character online, this sends it to the seller's hideout"
+ },
+ "ios.market.hideoutSentHint": {
+  "cn": "切到游戏里，在卖家的商人页买下紫框物品",
+  "tw": "切到遊戲裡，在賣家的商人頁買下紫框物品",
+  "en": "Switch to the game and buy the item with the purple border"
+ },
+ "ios.market.needLogin": {
+  "cn": "请先登录官网",
+  "tw": "請先登入官網",
+  "en": "Log in to pathofexile.com first"
+ },
+ "ios.market.needLoginDetail": {
+  "cn": "前往藏身处需要登录官方交易站，用你平时在网页上登录的账号即可。",
+  "tw": "前往藏身處需要登入官方交易站，用你平時在網頁上登入的帳號即可。",
+  "en": "Travel to Hideout needs you to be logged in to the official trade site with your own account."
+ },
+ "ios.market.loginAction": {
+  "cn": "登录官网",
+  "tw": "登入官網",
+  "en": "Log In"
+ },
+ "ios.login.title": {
+  "cn": "登录官网",
+  "tw": "登入官網",
+  "en": "Log in to pathofexile.com"
+ },
+ "ios.login.note": {
+  "cn": "账号密码只在官网页面里输入，Pot 不读取。登录成功后自动关闭，登录状态只保存在本机。",
+  "tw": "帳號密碼只在官網頁面裡輸入，Pot 不讀取。登入成功後自動關閉，登入狀態只保存在本機。",
+  "en": "Your password is entered on the official page only; Pot never reads it. This closes once you're logged in, and the session stays on this device."
+ },
+ "ios.settings.tradeAccount": {
+  "cn": "官网账号",
+  "tw": "官網帳號",
+  "en": "Trade Site Account"
+ },
+ "ios.settings.tradeLogin": {
+  "cn": "登录",
+  "tw": "登入",
+  "en": "Log In"
+ },
+ "ios.settings.tradeLogout": {
+  "cn": "退出登录",
+  "tw": "登出",
+  "en": "Log Out"
+ },
+ "ios.settings.tradeLoginHint": {
+  "cn": "登录后，即刻购买的物品可在手机上一键前往藏身处",
+  "tw": "登入後，即刻購買的物品可在手機上一鍵前往藏身處",
+  "en": "Log in to travel to a seller's hideout from your phone"
+ },
+ "ios.settings.tradeLoggedHint": {
+  "cn": "登录状态只保存在本机，只发往 pathofexile.com",
+  "tw": "登入狀態只保存在本機，只發往 pathofexile.com",
+  "en": "Session stays on this device and is only sent to pathofexile.com"
+ },
+ "ios.settings.defensePref": {
+  "cn": "防御偏好",
+  "tw": "防禦偏好",
+  "en": "Defence Preference"
+ },
+ "ios.settings.defensePrefHint": {
+  "cn": "搜胸甲、头盔、手套、鞋子、盾牌时，默认只看勾选的防御类型并排除其他防御，每次搜索时可以临时改；都不选则不限。",
+  "tw": "搜胸甲、頭盔、手套、鞋子、盾牌時，預設只看勾選的防禦類型並排除其他防禦，每次搜尋時可以臨時改；都不選則不限。",
+  "en": "When searching body armour, helmets, gloves, boots or shields, only the ticked defence types are shown and others are excluded; change it per search. Tick none for any."
  }
 }

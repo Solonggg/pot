@@ -1,6 +1,6 @@
 // 市集（国际服交易站）。首页：搜索入口 → 剪贴板链接 → 关注（新上架、最低价）→ 最近搜索 → 按类别开始；
 // 条件页与结果页在本页内推入，结果页上改条件再推入条件页。进入首页时对超过 10 分钟没刷新的关注按限流余量刷新。
-// DEBUG 下启动参数 -pot.market <交易站搜索链接> 直接搜索并进入结果页，-pot.marketBuild YES 直接打开条件页。
+// DEBUG 下启动参数 -pot.market <交易站搜索链接> 直接搜索并进入结果页，-pot.marketBuild YES 直接打开条件页（-pot.marketClass 指定类别，默认腰带）。
 // author: wangjie
 import SwiftUI
 
@@ -57,6 +57,23 @@ enum MarketText {
         ([target(q, store)] + q.conds.map { cond($0, store, classCode: q.classCode) }).joined(separator: " · ")
     }
 
+    /// 防御类型、物品属性、物品状态的短标签：「闪避+能量护盾」「每秒物理伤害 ≥ 300」「已腐化 · 否」
+    @MainActor static func filterChips(_ q: MarketQuery, _ store: AppStore) -> [String] {
+        let set = marketFilterSet(classCode: q.classCode ?? q.category.flatMap(classCode(for:)))
+        var out: [String] = []
+        if let d = q.defense { out.append(d.map { store.t("ios.market.f." + $0) }.joined(separator: "+")) }
+        for def in set.attrs + set.more {
+            guard let r = q.ranges?[def.key], let v = def.atMost ? r.max : r.min else { continue }
+            out.append(store.t(def.label) + (def.atMost ? " ≤ " : " ≥ ") + num(v) + (def.percent ? "%" : ""))
+        }
+        if q.flags?["twice_corrupted"] == true { out.append(store.t("ios.market.f.twiceCorrupted")) }
+        for def in set.flags {
+            guard let on = q.flags?[def.id] else { continue }
+            out.append(store.t(def.label) + " · " + store.t(on ? "ios.market.yes" : "ios.market.no"))
+        }
+        return out
+    }
+
     @MainActor static func mode(_ m: TradeMode, _ store: AppStore) -> String {
         store.t(m == .securable ? "ios.market.modeInstant" : m == .online ? "ios.market.modeOnline" : "ios.market.modeAll")
     }
@@ -103,7 +120,11 @@ struct MarketScreen: View {
     var body: some View {
         ZStack {
             MarketHome(onNew: { openBuild(MarketQuery(), fresh: true) },
-                       onCategory: { c in openBuild(MarketQuery(category: c.category, classCode: c.code), fresh: false) },
+                       onCategory: { c in
+                           var q = MarketQuery(category: c.category, classCode: c.code)
+                           q.applyClass(c.code, defensePref: store.market.defensePref)
+                           openBuild(q, fresh: false)
+                       },
                        onRun: { q, league in run(q, league: league) })
             ForEach(stack, id: \.self) { page in
                 Group {
@@ -134,7 +155,10 @@ struct MarketScreen: View {
                 q.classCode = q.category.flatMap(MarketText.classCode(for:))
                 run(q, league: league)
             } else if d.bool(forKey: "pot.marketBuild") {
-                openBuild(MarketQuery(category: "accessory.belt", classCode: "Belt"), fresh: false)
+                let code = d.string(forKey: "pot.marketClass") ?? "Belt"
+                var q = MarketQuery(category: marketCategories[code], classCode: code)
+                q.applyClass(code, defensePref: store.market.defensePref)
+                openBuild(q, fresh: false)
             }
         }
         #endif

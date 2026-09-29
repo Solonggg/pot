@@ -44,6 +44,7 @@ struct MarketResultsView: View {
             HStack(spacing: 8) {
                 chip(MarketText.target(session.query, store))
                 ForEach(session.query.conds, id: \.statId) { c in chip(MarketText.cond(c, store, classCode: classCode)) }
+                ForEach(MarketText.filterChips(session.query, store), id: \.self) { chip($0) }
                 chip(MarketText.mode(session.query.mode, store))
                 if let max = session.query.priceMax {
                     chip("≤ \(MarketText.num(max)) \(MarketText.currency(session.query.priceCurrency, store).name)")

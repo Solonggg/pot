@@ -416,6 +416,8 @@ struct FootNote: View {
 struct PotSegment<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
+    /// 选中项文字色，默认金色
+    var accent: (Value) -> Color = { _ in Palette.gold }
     @Namespace private var thumb
 
     var body: some View {
@@ -425,7 +427,7 @@ struct PotSegment<Value: Hashable>: View {
                 Button { selection = option.value } label: {
                     Text(option.title)
                         .font(.system(size: 13, weight: on ? .medium : .regular))
-                        .foregroundStyle(on ? Palette.gold : Palette.fg2)
+                        .foregroundStyle(on ? accent(option.value) : Palette.fg2)
                         .padding(.horizontal, 10)
                         .frame(height: 24)
                         .background {

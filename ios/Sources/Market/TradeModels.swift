@@ -12,6 +12,12 @@ struct MarketCond: Codable, Hashable {
     var max: Double?
 }
 
+/// 属性区间，如每秒物理伤害 ≥ 300、需求等级 ≤ 60
+struct MarketRange: Codable, Hashable {
+    var min: Double?
+    var max: Double?
+}
+
 /// 排序键：price 或 stat.<statId>
 struct MarketSort: Codable, Hashable {
     var key = "price"
@@ -50,6 +56,12 @@ struct MarketQuery: Codable, Hashable {
     var ilvlMin: Int?
     /// 同一卖家只看一件
     var collapse = false
+    /// 物品属性：键为「筛选组.筛选项」，如 equipment_filters.pdps、type_filters.quality、req_filters.lvl
+    var ranges: [String: MarketRange]?
+    /// 物品状态（misc_filters）：corrupted、sanctified 等，true 为是、false 为否
+    var flags: [String: Bool]?
+    /// 防御类型：ar / ev / es 的子集，选中的 ≥1、没选的 ≤0；nil 为不限
+    var defense: [String]?
     var raw: String?
 
     var isEmpty: Bool { category == nil && type == nil && name == nil && conds.isEmpty && raw == nil }
@@ -75,9 +87,21 @@ struct MarketQuery: Codable, Hashable {
         var tradeFilters: [String: Any] = [:]
         if let priceMax { tradeFilters["price"] = priceCurrency.map { ["option": $0, "max": priceMax] } ?? ["max": priceMax] }
         if collapse { tradeFilters["collapse"] = ["option": "true"] }
+        var groups: [String: [String: Any]] = ["type_filters": typeFilters, "trade_filters": tradeFilters]
+        for (key, range) in ranges ?? [:] {
+            let parts = key.split(separator: ".").map(String.init)
+            guard parts.count == 2 else { continue }
+            var value: [String: Any] = [:]
+            if let v = range.min { value["min"] = v }
+            if let v = range.max { value["max"] = v }
+            if !value.isEmpty { groups[parts[0], default: [:]][parts[1]] = value }
+        }
+        for (id, on) in flags ?? [:] { groups["misc_filters", default: [:]][id] = ["option": on ? "true" : "false"] }
+        if let defense {
+            for id in ["ar", "ev", "es"] { groups["equipment_filters", default: [:]][id] = defense.contains(id) ? ["min": 1] : ["max": 0] }
+        }
         var filters: [String: Any] = [:]
-        if !typeFilters.isEmpty { filters["type_filters"] = ["filters": typeFilters] }
-        if !tradeFilters.isEmpty { filters["trade_filters"] = ["filters": tradeFilters] }
+        for (group, f) in groups where !f.isEmpty { filters[group] = ["filters": f] }
         if !filters.isEmpty { q["filters"] = filters }
         return q
     }
@@ -115,6 +139,26 @@ struct MarketQuery: Codable, Hashable {
             out.priceCurrency = price["option"] as? String
         }
         out.collapse = sub("trade_filters", "collapse")?["option"] as? String == "true"
+        var ranges: [String: MarketRange] = [:]
+        for group in ["type_filters", "equipment_filters", "req_filters"] {
+            for (id, v) in (filters[group] as? [String: Any])?["filters"] as? [String: Any] ?? [:] {
+                guard let v = v as? [String: Any], v["option"] == nil, !(group == "type_filters" && id == "ilvl") else { continue }
+                let range = MarketRange(min: (v["min"] as? NSNumber)?.doubleValue, max: (v["max"] as? NSNumber)?.doubleValue)
+                if range.min != nil || range.max != nil { ranges[group + "." + id] = range }
+            }
+        }
+        // 护甲、闪避、护盾都是「≥1 或 ≤0」时还原成防御类型
+        let defs = ["ar", "ev", "es"].map { ranges["equipment_filters." + $0] }
+        if defs.allSatisfy({ $0 == MarketRange(min: 1) || $0 == MarketRange(max: 0) }) {
+            out.defense = ["ar", "ev", "es"].filter { ranges["equipment_filters." + $0]?.min == 1 }
+            for id in ["ar", "ev", "es"] { ranges["equipment_filters." + id] = nil }
+        }
+        out.ranges = ranges.isEmpty ? nil : ranges
+        var flags: [String: Bool] = [:]
+        for (id, v) in (filters["misc_filters"] as? [String: Any])?["filters"] as? [String: Any] ?? [:] {
+            if let option = (v as? [String: Any])?["option"] as? String, option == "true" || option == "false" { flags[id] = option == "true" }
+        }
+        out.flags = flags.isEmpty ? nil : flags
         return out
     }
 }
@@ -182,10 +226,17 @@ struct TradeResult: Decodable, Hashable, Identifiable {
 }
 
 struct TradeListing: Decodable, Hashable {
+    private enum CodingKeys: String, CodingKey {
+        case indexed, price, fee, whisper, account
+        case hideoutToken = "hideout_token"
+    }
+
     let indexed: String?
     let price: TradePrice?
     /// 即时购买要付的金币，只有即时购买挂单才有
     let fee: Int?
+    /// 登录官网后即刻购买挂单带的传送凭据，未登录时没有
+    let hideoutToken: String?
     let whisper: String?
     let account: TradeAccount
 

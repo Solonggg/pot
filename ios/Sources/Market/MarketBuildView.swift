@@ -1,5 +1,6 @@
 // 市集条件页：一个框搜物品与词缀（简繁英、拼音首字母，按 search_key 匹配），点 ⊕ 加成条件；
-// 条件下是阶位按钮（本地词缀库各阶下限）与合计属性常用档，「自定」才打字；交易方式、价格上限、物品等级、同卖家只看一件；搜索按钮贴底。
+// 条件下是阶位按钮（本地词缀库各阶下限）与合计属性常用档，「自定」才打字；按类别出防御类型（护甲类按防御偏好预选）、物品属性、物品状态；
+// 交易方式、价格上限、更多（类别补充项、物品等级、同卖家只看一件）；搜索按钮贴底。
 // author: wangjie
 import SwiftUI
 
@@ -88,7 +89,11 @@ struct MarketBuildView: View {
         guard let data = store.gameData else { return [] }
         let classes = ((try? data.marketClasses()) ?? []).filter { $0.searchKey.contains(q) }.prefix(3).map { c in
             (id: "c|" + c.code, icon: c.icon, title: c.name(store.lang), meta: store.t("ios.market.kindClass"), pick: {
-                edit { $0.category = c.category; $0.classCode = c.code; $0.type = nil; $0.name = nil; if $0.rarity == "unique" { $0.rarity = nil } }
+                edit {
+                    $0.category = c.category; $0.classCode = c.code; $0.type = nil; $0.name = nil
+                    if $0.rarity == "unique" { $0.rarity = nil }
+                    $0.applyClass(c.code, defensePref: store.market.defensePref)
+                }
                 text = ""
             })
         }
@@ -99,6 +104,7 @@ struct MarketBuildView: View {
                     $0.category = marketCategories[it.classCode]
                     if it.unique { $0.name = it.nameEn; $0.type = it.baseEn; $0.rarity = "unique" }
                     else { $0.type = it.nameEn; $0.name = nil; if $0.rarity == "unique" { $0.rarity = nil } }
+                    $0.applyClass(it.classCode, defensePref: store.market.defensePref)
                 }
                 text = ""
             })
@@ -204,6 +210,28 @@ struct MarketBuildView: View {
                     condRow(i, c)
                 }
             }
+            let set = marketFilterSet(classCode: classCode)
+            if let kind = set.defense, draft.type == nil, draft.name == nil {
+                defenseSection(kind)
+            }
+            if !set.attrs.isEmpty {
+                label(store.t("ios.market.attrs"))
+                card {
+                    ForEach(Array(set.attrs.enumerated()), id: \.element.key) { i, def in
+                        if i > 0 { Hairline() }
+                        rangeRow(def)
+                    }
+                }
+            }
+            if !set.flags.isEmpty {
+                label(store.t("ios.market.flags"))
+                card {
+                    ForEach(Array(set.flags.enumerated()), id: \.element.id) { i, def in
+                        if i > 0 { Hairline() }
+                        flagRow(def)
+                    }
+                }
+            }
             label(store.t("ios.market.mode"))
             BigSegment(options: TradeMode.allCases.map { ($0, MarketText.mode($0, store)) },
                        selection: Binding(get: { draft.mode }, set: { m in edit { $0.mode = m } }))
@@ -212,6 +240,10 @@ struct MarketBuildView: View {
             priceRow
             label(store.t("ios.market.more"))
             card {
+                ForEach(set.more, id: \.key) { def in
+                    rangeRow(def)
+                    Hairline()
+                }
                 HStack {
                     Text(store.t("ios.market.ilvlMin")).font(.system(size: 14.5)).foregroundStyle(Palette.fg)
                     Spacer()
@@ -228,6 +260,98 @@ struct MarketBuildView: View {
             }
             .padding(.bottom, 24)
         }
+    }
+
+    // MARK: - 防御类型、物品属性、物品状态
+
+    @ViewBuilder private func defenseSection(_ kind: MarketDefenseKind) -> some View {
+        let names = ["ar": store.t("ios.market.f.ar"), "ev": store.t("ios.market.f.ev"), "es": store.t("ios.market.f.es")]
+        let pref = store.market.defensePref.compactMap { names[$0] }.joined(separator: "+")
+        HStack {
+            Text(store.t("ios.market.defense")).font(.system(size: 13)).foregroundStyle(Palette.muted)
+            Spacer()
+            Button { leave { store.settingsShown = true } } label: {
+                Text(store.t("ios.market.defensePref", ["v": pref.isEmpty ? store.t("ios.market.noLimit") : pref]) + " ›")
+                    .font(.system(size: 12.5)).foregroundStyle(Palette.gold).frame(height: 32).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 16).padding(.top, 12)
+        card {
+            VStack(alignment: .leading, spacing: 10) {
+                switch kind {
+                case .free:
+                    DefensePicker(selection: Binding(get: { draft.defense ?? [] }, set: { v in edit { $0.defense = v.isEmpty ? nil : v } }))
+                case .shield:
+                    let options: [(value: String, title: String)] = [("any", store.t("ios.market.noLimit"))]
+                        + marketShieldDefenses.map { d in (d.joined(separator: "+"), d.compactMap { names[$0] }.joined(separator: "+")) }
+                    PotSegment(options: options, selection: Binding(get: { draft.defense?.joined(separator: "+") ?? "any" },
+                                                                    set: { v in edit { $0.defense = v == "any" ? nil : v.components(separatedBy: "+") } }))
+                }
+                Text(defenseHint(kind, names: names, pref: pref)).font(.system(size: 12.5)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(12)
+        }
+    }
+
+    private func defenseHint(_ kind: MarketDefenseKind, names: [String: String], pref: String) -> String {
+        guard let d = draft.defense else {
+            if kind == .shield, !store.market.defensePref.isEmpty, !marketShieldDefenses.contains(store.market.defensePref) {
+                return store.t("ios.market.shieldNoMatch", ["v": pref])
+            }
+            return store.t("ios.market.defenseAny")
+        }
+        let on = d.compactMap { names[$0] }.joined(separator: "+")
+        let off = ["ar", "ev", "es"].filter { !d.contains($0) }.compactMap { names[$0] }.joined(separator: "、")
+        return store.t("ios.market.defenseOnly", ["on": on, "off": off])
+    }
+
+    private func rangeRow(_ def: MarketRangeDef) -> some View {
+        let value = Binding<Double?>(
+            get: { def.atMost ? draft.ranges?[def.key]?.max : draft.ranges?[def.key]?.min },
+            set: { v in
+                edit {
+                    var r = $0.ranges ?? [:]
+                    r[def.key] = v.map { def.atMost ? MarketRange(max: $0) : MarketRange(min: $0) }
+                    $0.ranges = r.isEmpty ? nil : r
+                }
+            })
+        return HStack {
+            Text(store.t(def.label) + (def.segment ? "" : def.atMost ? " ≤" : " ≥")).font(.system(size: 14.5)).foregroundStyle(Palette.fg).lineLimit(1)
+            Spacer(minLength: 8)
+            if def.segment {
+                PotSegment(options: [(0, store.t("ios.market.noLimit"))] + def.values.map { (Int($0), "≥\(Int($0))") },
+                           selection: Binding(get: { Int(value.wrappedValue ?? 0) }, set: { value.wrappedValue = $0 == 0 ? nil : Double($0) }))
+            } else {
+                StepPicker(values: [nil] + def.values, value: value, none: store.t("ios.market.noLimit"), suffix: def.percent ? "%" : "")
+            }
+        }
+        .padding(.horizontal, 14).frame(height: 54)
+    }
+
+    private func flagRow(_ def: MarketFlagDef) -> some View {
+        var options: [(value: String, title: String)] = [("any", store.t("ios.market.noLimit")), ("yes", store.t("ios.market.yes")), ("no", store.t("ios.market.no"))]
+        if def.twice { options.append(("twice", store.t("ios.market.twice"))) }
+        let selection = Binding<String>(
+            get: {
+                if def.twice, draft.flags?["twice_corrupted"] == true { return "twice" }
+                return draft.flags?[def.id].map { $0 ? "yes" : "no" } ?? "any"
+            },
+            set: { v in
+                edit {
+                    var f = $0.flags ?? [:]
+                    f[def.id] = v == "yes" ? true : v == "no" ? false : nil
+                    if def.twice { f["twice_corrupted"] = v == "twice" ? true : nil }
+                    $0.flags = f.isEmpty ? nil : f
+                }
+            })
+        return HStack {
+            Text(store.t(def.label)).font(.system(size: 14.5)).foregroundStyle(Palette.fg).lineLimit(1)
+            Spacer(minLength: 8)
+            PotSegment(options: options, selection: selection, accent: { $0 == "no" ? Palette.dangerText : Palette.gold })
+        }
+        .padding(.horizontal, 14).frame(height: 50)
     }
 
     private func label(_ text: String) -> some View {
@@ -403,6 +527,36 @@ struct MarketSideTag: View {
     }
 }
 
+/// 防御类型多选：护甲 / 闪避 / 能量护盾，按固定顺序写回
+struct DefensePicker: View {
+    @Environment(AppStore.self) private var store
+    @Binding var selection: [String]
+
+    var body: some View {
+        HStack(spacing: 8) {
+            ForEach(["ar", "ev", "es"], id: \.self) { id in
+                let on = selection.contains(id)
+                Button {
+                    var d = Set(selection)
+                    if on { d.remove(id) } else { d.insert(id) }
+                    selection = ["ar", "ev", "es"].filter(d.contains)
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: on ? "checkmark.square.fill" : "square").font(.system(size: 15))
+                        Text(store.t("ios.market.f." + id)).font(.system(size: 14, weight: on ? .semibold : .regular)).lineLimit(1)
+                    }
+                    .foregroundStyle(on ? Palette.goldBright : Palette.muted)
+                    .frame(maxWidth: .infinity).frame(height: 44)
+                    .background(on ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(on ? Palette.gold : Palette.border, lineWidth: 0.5))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+}
+
 /// 大号分段：36 高，拇指好点
 struct BigSegment<Value: Hashable>: View {
     let options: [(Value, String)]
@@ -434,12 +588,13 @@ struct StepPicker: View {
     let values: [Double?]
     @Binding var value: Double?
     let none: String
+    var suffix = ""
 
     var body: some View {
         let i = values.firstIndex { $0 == value } ?? 0
         HStack(spacing: 6) {
             step("minus", store.t("ios.stepper.decrease"), enabled: i > 0) { value = values[i - 1] }
-            Text(value.map(MarketText.num) ?? none).font(.system(size: 16, weight: .semibold).monospacedDigit())
+            Text(value.map { MarketText.num($0) + suffix } ?? none).font(.system(size: 16, weight: .semibold).monospacedDigit())
                 .foregroundStyle(value == nil ? Palette.muted : Palette.fg).frame(minWidth: 52)
             step("plus", store.t("ios.stepper.increase"), enabled: i < values.count - 1) { value = values[i + 1] }
         }

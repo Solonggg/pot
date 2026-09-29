@@ -1,4 +1,4 @@
-// 设置（物价页左上角齿轮推入，左上角返回）。分组行（组间 8 间隔带）：显示语言 / 联盟 / 数据版本 / 说明，页脚应用版本；改动即时保存。物价同步与上次同步时间在物价页。
+// 设置（物价页左上角齿轮推入，左上角返回）。分组行（组间 8 间隔带）：显示语言 / 联盟 / 市集（官网账号、防御偏好）/ 数据版本 / 说明，页脚应用版本；改动即时保存。物价同步与上次同步时间在物价页。
 // 联盟只在这里选，选中后写回设置，其他页随之刷新。DEBUG 下启动参数 -pot.sheet league 直接打开联盟弹层。
 // author: wangjie
 import SwiftUI
@@ -36,6 +36,11 @@ struct SettingsScreen: View {
                         .buttonStyle(RowPressStyle())
                     }
                     group {
+                        accountRow
+                        Hairline(indent: 16)
+                        defenseRow
+                    }
+                    group {
                         infoRow(store.t("ios.settings.data.modifier"), version("modifier"))
                         Hairline(indent: 16)
                         infoRow(store.t("ios.settings.data.craft"), version("craft"))
@@ -61,6 +66,53 @@ struct SettingsScreen: View {
             #endif
             await leagues.load(store)
         }
+    }
+
+    /// 官网账号：未登录点了打开登录页；已登录显示账号名与退出
+    @ViewBuilder private var accountRow: some View {
+        let subtitle = { (key: String) in Text(store.t(key)).font(.system(size: 12.5)).foregroundStyle(Palette.faint).lineLimit(2) }
+        if let name = store.trade.accountName {
+            HStack(spacing: 10) {
+                Circle().fill(Palette.success).frame(width: 8, height: 8)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(store.t("ios.settings.tradeAccount") + " · " + name).font(.system(size: 15)).foregroundStyle(Palette.fg).lineLimit(1)
+                    subtitle("ios.settings.tradeLoggedHint")
+                }
+                Spacer(minLength: 8)
+                Button { Task { await store.trade.logout() } } label: {
+                    Text(store.t("ios.settings.tradeLogout")).font(.system(size: 14)).foregroundStyle(Palette.dangerText)
+                        .fixedSize().frame(height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 8)
+        } else {
+            Button { store.tradeLoginShown = true } label: {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.t("ios.settings.tradeAccount")).font(.system(size: 15)).foregroundStyle(Palette.fg)
+                        subtitle("ios.settings.tradeLoginHint")
+                    }
+                    Spacer(minLength: 8)
+                    Text(store.t("ios.settings.tradeLogin")).font(.system(size: 14)).foregroundStyle(Palette.gold).fixedSize()
+                    chevron
+                }
+                .padding(.horizontal, 16).padding(.vertical, 8).contentShape(Rectangle())
+            }
+            .buttonStyle(RowPressStyle())
+        }
+    }
+
+    /// 防御偏好：护甲 / 闪避 / 能量护盾多选
+    private var defenseRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(store.t("ios.settings.defensePref")).font(.system(size: 15)).foregroundStyle(Palette.fg)
+            @Bindable var market = store.market
+            DefensePicker(selection: $market.defensePref)
+            Text(store.t("ios.settings.defensePrefHint")).font(.system(size: 12.5)).foregroundStyle(Palette.faint)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
     }
 
     private var chevron: some View {

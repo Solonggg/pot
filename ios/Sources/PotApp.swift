@@ -62,6 +62,7 @@ struct PotApp: App {
             SheetHost().zIndex(2)
         }
         .animation(.easeOut(duration: 0.25), value: store.settingsShown)
+        .sheet(isPresented: $store.tradeLoginShown) { TradeLoginView() }
     }
 
     private func page<V: View>(_ id: String, @ViewBuilder _ content: () -> V) -> some View {

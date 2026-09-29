@@ -19,8 +19,12 @@ final class AppStore {
     let pricesApi: PricesApi
     /// 物价缓存优先读取与同步，同步进度看 progress / isSyncing
     let pricesSync: PricesSync
-    /// 国际服交易站
+    /// 国际服交易站；登录官网后请求经 trade 以官网身份发出
     let tradeApi = TradeApi()
+    /// 官网登录
+    let trade = TradeSession()
+    /// 官网登录页是否打开
+    var tradeLoginShown = false
     /// 市集关注与最近搜索
     let market = MarketStore()
     /// 当前底部标签
@@ -81,6 +85,7 @@ final class AppStore {
         if let v = UserDefaults.standard.string(forKey: "pot.lang").flatMap(Lang.init(rawValue:)) { lang = v }
         if let v = UserDefaults.standard.string(forKey: "pot.league") { league = v }
         #endif
+        tradeApi.web = trade
     }
 
     func setLang(_ value: Lang) {

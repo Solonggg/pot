@@ -1,5 +1,6 @@
 // 市集挂单详情（底部弹层）：物品头、价格（折算神圣石、即时购买的金币）、词缀按固有 / 前缀 / 后缀 / 其余分组并标出空位、卖家；
-// 底部操作：找相似、放进做装、复制链接；主按钮即时购买为「发到电脑」（系统分享交易站链接），在线面交为「复制私聊」。
+// 底部操作：找相似、放进做装、复制链接；主按钮即刻购买为「前往藏身处」（登录官网后请官网把角色传送到卖家藏身处，未登录或失败提示先登录），
+// 面对面交易为「复制私聊」。
 // author: wangjie
 import SwiftUI
 
@@ -12,6 +13,9 @@ struct MarketListingSheet: View {
     let league: String
     let onSimilar: (MarketQuery) -> Void
     @State private var copied: String?
+    /// 前往藏身处：nil 未点，false 请求中，true 已请求
+    @State private var traveled: Bool?
+    @State private var askLogin = false
 
     private var item: TradeItem { result.item }
     private var listing: TradeListing { result.listing }
@@ -190,9 +194,41 @@ struct MarketListingSheet: View {
                 copied = "whisper"
             } label: { label(store.t(copied == "whisper" ? "ios.market.whisperCopied" : "ios.market.copyWhisper"), copied == "whisper") }
             .buttonStyle(.plain)
-        } else if let link {
-            ShareLink(item: link) { label(store.t("ios.market.sendToPC"), false) }
+        } else if listing.instant {
+            VStack(spacing: 6) {
+                Button { Task { await travel() } } label: {
+                    label(store.t(traveled == true ? "ios.market.hideoutSent" : traveled == false ? "ios.market.hideoutSending" : "ios.market.hideout"), traveled == true)
+                }
                 .buttonStyle(.plain)
+                .disabled(traveled != nil)
+                Text(store.t(traveled == true ? "ios.market.hideoutSentHint" : "ios.market.hideoutHint"))
+                    .font(.system(size: 12)).foregroundStyle(Palette.faint)
+            }
+            .confirmationDialog(store.t("ios.market.needLogin"), isPresented: $askLogin, titleVisibility: .visible) {
+                Button(store.t("ios.market.loginAction")) { store.tradeLoginShown = true }
+                Button(store.t("ios.market.cancel"), role: .cancel) {}
+            } message: {
+                Text(store.t("ios.market.needLoginDetail"))
+            }
+        }
+    }
+
+    /// 前往藏身处：挂单没带传送凭据时（搜索时未登录）按 id 重取一次；取不到或请求失败都提示先登录
+    private func travel() async {
+        guard store.trade.loggedIn else { askLogin = true; return }
+        traveled = false
+        var token = listing.hideoutToken
+        if token == nil, let queryId = link?.lastPathComponent {
+            token = try? await store.tradeApi.fetch(ids: [result.id], queryId: queryId).first?.listing.hideoutToken
+        }
+        do {
+            guard let token else { throw TradeError.http(401, "") }
+            try await store.tradeApi.travel(token: token)
+            traveled = true
+        } catch {
+            traveled = nil
+            store.trade.markLoggedOut()
+            askLogin = true
         }
     }
 

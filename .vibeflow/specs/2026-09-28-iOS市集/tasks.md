@@ -38,3 +38,10 @@
 - depends: T4, T5
 - evidence: evidence/T6-ios-test.txt（134 测试全过）；doc/product/ios-app.md「市集」一节、doc/architecture/database/design.md 更新；2026-09-29 发布版装到 iPhone 15 Pro Max（e845df3）
 - next: 等用户真机试用市集（搜索、排序、关注、查市价、放进做装），回复后改 done 并归档
+
+## T7 常用条件、防御偏好、官网登录与前往藏身处
+- status: 待真机回归
+- depends: T6
+- evidence: ios/Tests/MarketTests.swift 新增 3 例（请求体与还原、换类别预选、按类别条件），138 测试全过；模拟器截图 evidence/T7-build-chest.png（按偏好预选闪避+护盾）、T7-results-chest.png（条件 chip）、T7-login.png（内嵌官网登录页）、T7-hideout-needlogin.png（未登录提示）
+- next: 用户真机登录官网后点「前往藏身处」看角色是否传送；不通时抓包核对传送凭据字段与请求地址（D11）
+
