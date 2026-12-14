@@ -6,6 +6,7 @@
 import {
   CURRENCY_CATEGORY_LABELS,
   UNIQUE_CATEGORY_LABELS,
+  normalizePriceLeagues,
   type PriceCategory,
   type PriceEntry,
   type PriceLeague,
@@ -119,11 +120,13 @@ export class PricesClient {
       IsCurrent: boolean
       DivinePrice?: number
     }[]
-    const leagues: PriceLeague[] = rawLeagues.map((l) => ({
-      value: l.Value,
-      isCurrent: !!l.IsCurrent,
-      divinePrice: l.DivinePrice ?? 0
-    }))
+    const leagues: PriceLeague[] = normalizePriceLeagues(
+      rawLeagues.map((l) => ({
+        value: l.Value,
+        isCurrent: !!l.IsCurrent,
+        divinePrice: l.DivinePrice ?? 0
+      }))
+    )
     const current =
       leagues.find((l) => l.value === preferLeague) ?? leagues.find((l) => l.isCurrent) ?? leagues[0]
     const cats = (await this.get(

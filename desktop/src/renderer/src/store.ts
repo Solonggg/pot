@@ -196,8 +196,14 @@ export const useAppStore = create<AppState>((set, get) => {
           const defaultLeague =
             storedLeague && (validIds.size === 0 || validIds.has(storedLeague)) ? storedLeague : latestLeague()
           const nextLang = langParam ? initialLang : s.displayLang || 'cn'
-          set({ settings: { ...s, defaultLeague }, league: defaultLeague, lang: nextLang })
+          const nextSettings = { ...s, defaultLeague }
+          set({ settings: nextSettings, league: defaultLeague, lang: nextLang })
           applyTheme(s.theme)
+          // 旧联盟已下线时同步写回设置并通知后台物价切换，避免主进程仍沿用失效联盟
+          if (validIds.size > 0 && defaultLeague !== storedLeague) {
+            void window.pot.settings.save(nextSettings).catch(() => {})
+            window.pot.prices.leagueChanged(defaultLeague)
+          }
         })
         .catch(() => {})
       // macOS 红绿灯避让

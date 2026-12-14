@@ -133,11 +133,14 @@ final class PricesApi {
         return result.0
     }
 
-    /// 联盟 + 通货/暗金分类。分类按 preferLeague 取（未命中回退 IsCurrent，再取首个）：各联盟分类可能不同，须用实际要同步的联盟取
+    /// 联盟 + 通货/暗金分类。联盟只保留当前赛季与永久联盟并按 SC → HC → Standard → Hardcore 排序；
+    /// 分类按 preferLeague 取（未命中回退 IsCurrent，再取首个）：各联盟分类可能不同，须用实际要同步的联盟取。
     func meta(preferLeague: String?) async throws -> PriceMeta {
-        let leagues = try JSONDecoder().decode([RawLeague].self, from: await get("/\(realm)/Leagues")).map {
-            PriceLeague(value: $0.Value, isCurrent: $0.IsCurrent, divinePrice: $0.DivinePrice ?? 0)
-        }
+        let leagues = normalizePriceLeagues(
+            try JSONDecoder().decode([RawLeague].self, from: await get("/\(realm)/Leagues")).map {
+                PriceLeague(value: $0.Value, isCurrent: $0.IsCurrent, divinePrice: $0.DivinePrice ?? 0)
+            }
+        )
         let current = leagues.first { $0.value == preferLeague } ?? leagues.first { $0.isCurrent } ?? leagues.first
         let cats = try JSONDecoder().decode(RawCategories.self, from: await get(
             "/\(realm)/Leagues/\(encode(current?.value ?? "Standard"))/Items/Categories"))

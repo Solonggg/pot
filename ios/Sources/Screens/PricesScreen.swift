@@ -309,8 +309,10 @@ struct PricesScreen: View {
         let sync = store.pricesSync
         if meta == nil, let cached = sync.cachedMeta() { meta = cached }
         do {
-            meta = try await store.pricesApi.meta(preferLeague: store.league)
+            let fresh = try await store.pricesApi.meta(preferLeague: store.league)
+            meta = fresh
             offline = false
+            store.reconcileLeague(validLeagues: fresh.leagues.map(\.value))
             if category != "all", !cats.contains(where: { $0.apiId == category }) { category = "all" }
         } catch {
             guard !Task.isCancelled else { return }

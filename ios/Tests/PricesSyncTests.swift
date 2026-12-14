@@ -172,6 +172,19 @@ extension PricesNetworkTests {
                 iconUrl: "https://web.poecdn.com/a.png", category: "currency", currentPrice: 487.4, quantity: nil, history: [480, 487.4]))
         }
 
+        @Test("读取历史缓存：自动过滤旧赛季并按新赛季优先排序；若缓存本身属于已下线旧赛季则返回 nil")
+        func filtersEndedLeaguesFromLegacyCache() throws {
+            let activeJSON = #"{"version":1,"league":"Conquerors of Wraeclast","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Hardcore","isCurrent":false,"divinePrice":80},{"value":"HC Conquerors of Wraeclast","isCurrent":true,"divinePrice":120},{"value":"Standard","isCurrent":false,"divinePrice":157},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260}],"currency":[],"unique":[]},"data":{}}"#
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try Data(activeJSON.utf8).write(to: cacheURL)
+            let active = try #require(PricesCache.read(from: cacheURL))
+            #expect(active.meta.leagues.map(\.value) == ["Conquerors of Wraeclast", "HC Conquerors of Wraeclast", "Standard", "Hardcore"])
+
+            let endedJSON = #"{"version":1,"league":"Forbidden Rites","syncedAt":"2026-12-14T08:00:00.000Z","meta":{"leagues":[{"value":"Forbidden Rites","isCurrent":false,"divinePrice":487},{"value":"Conquerors of Wraeclast","isCurrent":true,"divinePrice":260},{"value":"Standard","isCurrent":false,"divinePrice":157}],"currency":[],"unique":[]},"data":{}}"#
+            try Data(endedJSON.utf8).write(to: cacheURL)
+            #expect(PricesCache.read(from: cacheURL) == nil)
+        }
+
         @Test("启动参数 -pot.offline：所有请求立即失败")
         func offlineLaunchArgument() async {
             UserDefaults.standard.set(true, forKey: "pot.offline")

@@ -34,11 +34,18 @@ extension PricesCache {
             }
         }
         guard let data = try? Data(contentsOf: key),
-              let cache = try? JSONDecoder().decode(PricesCache.self, from: data),
+              var cache = try? JSONDecoder().decode(PricesCache.self, from: data),
               cache.version == pricesCacheVersion else {
-            pricesCacheLock.withLock { pricesCacheMemo.removeValue(forKey: key) }
+            _ = pricesCacheLock.withLock { pricesCacheMemo.removeValue(forKey: key) }
             return nil
         }
+        let leagues = normalizePriceLeagues(cache.meta.leagues)
+        // 旧赛季缓存已下线（不在有效联盟清单中）视为失效，避免继续展示已结束赛季数据
+        if !leagues.isEmpty, !leagues.contains(where: { $0.value == cache.league }) {
+            _ = pricesCacheLock.withLock { pricesCacheMemo.removeValue(forKey: key) }
+            return nil
+        }
+        cache.meta = PriceMeta(leagues: leagues, currency: cache.meta.currency, unique: cache.meta.unique)
         if let size, let mtime {
             pricesCacheLock.withLock { pricesCacheMemo[key] = CachedPricesEntry(size: size, mtime: mtime, cache: cache) }
         }

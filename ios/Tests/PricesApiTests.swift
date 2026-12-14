@@ -105,7 +105,7 @@ extension PricesNetworkTests {
 
         @Test func fixtureLoaded() throws {
             let names = try JSONCase.all().map { $0.name.split(separator: " ")[0] }
-            #expect(names.count == 601)
+            #expect(names.count == 602)
             for prefix in ["toHistory", "mapCurrency", "mapUnique", "meta", "list", "error", "cacheKey"] {
                 #expect(names.contains(Substring(prefix)), "缺少 \(prefix) 用例")
             }

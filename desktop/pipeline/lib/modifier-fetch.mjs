@@ -54,12 +54,31 @@ export async function fetchModifierEndpoints(opts = {}) {
 }
 
 /**
+ * 官方 trade2 联盟列表排序：当前挑战赛季（SC → HC）→ Standard → Hardcore（同档保持原序）。
+ * 防止上游返回顺序变动时把永久联盟排到最新赛季前面。
+ * @template {{ id: string }} T
+ * @param {T[]} leagues
+ * @returns {T[]}
+ */
+export function sortOfficialLeagues(leagues) {
+  const rank = (id) => {
+    if (id === 'Standard') return 2
+    if (id === 'Hardcore') return 3
+    return id.startsWith('HC ') ? 1 : 0
+  }
+  return leagues
+    .map((league, idx) => ({ league, idx }))
+    .sort((a, b) => rank(a.league.id) - rank(b.league.id) || a.idx - b.idx)
+    .map((x) => x.league)
+}
+
+/**
  * 仅抓联盟端点（EN 侧，datasync leagues 域用）——词库整域重建太重，联盟表随赛季轮换需单独刷新。
  * @param {{ fetchImpl?: typeof fetch, ua?: string }} [opts]
- * @returns {Promise<{ id: string, realm: string, text: string }[]>} 官方顺序原样透视
+ * @returns {Promise<{ id: string, realm: string, text: string }[]>} 按「当前赛季 SC → HC → Standard → Hardcore」排序
  */
 export async function fetchLeagues(opts = {}) {
   const { fetchImpl = fetch, ua = UA } = opts
   const raw = await fetchJson(`${EN_BASE}/leagues`, { fetchImpl, ua })
-  return (raw?.result ?? []).map((l) => ({ id: l.id, realm: l.realm, text: l.text }))
+  return sortOfficialLeagues((raw?.result ?? []).map((l) => ({ id: l.id, realm: l.realm, text: l.text })))
 }

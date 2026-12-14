@@ -125,4 +125,23 @@ describe('transformModifier', () => {
     expect(stats.itemTotal).toBe(1)
     expect(stats.leagues).toEqual(['Standard'])
   })
+
+  it('leagues 按当前赛季（SC → HC）→ Standard → Hardcore 稳定排序', () => {
+    const raw = fakeRaw()
+    raw.en_leagues = {
+      result: [
+        { id: 'Hardcore', realm: 'poe2', text: 'Hardcore' },
+        { id: 'Standard', realm: 'poe2', text: 'Standard' },
+        { id: 'HC Conquerors of Wraeclast', realm: 'poe2', text: 'HC Conquerors of Wraeclast' },
+        { id: 'Conquerors of Wraeclast', realm: 'poe2', text: 'Conquerors of Wraeclast' }
+      ]
+    }
+    const res = transformModifier(raw, { cn, version: 'poe2-test' })
+    expect(res.modifierJson.leagues.map((l: { id: string }) => l.id)).toEqual([
+      'Conquerors of Wraeclast',
+      'HC Conquerors of Wraeclast',
+      'Standard',
+      'Hardcore'
+    ])
+  })
 })

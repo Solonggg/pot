@@ -88,6 +88,33 @@ func trendClass(_ pct: Double?) -> Trend {
     return pct > 0.5 ? .up : pct < -0.5 ? .down : .flat
 }
 
+/// 永久联盟名：旧赛季结束后官方合入此处，始终保留在列表中。
+private let permanentLeagues: Set<String> = ["Standard", "Hardcore"]
+
+private func isHardcoreLeague(_ value: String) -> Bool {
+    value == "Hardcore" || value.hasPrefix("HC ")
+}
+
+private func priceLeagueRank(_ league: PriceLeague) -> Int {
+    if league.isCurrent { return isHardcoreLeague(league.value) ? 1 : 0 }
+    if league.value == "Standard" { return 2 }
+    if league.value == "Hardcore" { return 3 }
+    return 4
+}
+
+/// 过滤已结束旧赛季并按「当前赛季（SC → HC）→ Standard → Hardcore」排序（桌面 normalizePriceLeagues）。
+/// 若接口异常导致全部被过滤，兜底保留原列表，避免列表变空。
+func normalizePriceLeagues(_ leagues: [PriceLeague]) -> [PriceLeague] {
+    let active = leagues.filter { $0.isCurrent || permanentLeagues.contains($0.value) }
+    let list = active.isEmpty ? leagues : active
+    return list.enumerated()
+        .sorted {
+            let r0 = priceLeagueRank($0.element), r1 = priceLeagueRank($1.element)
+            return r0 != r1 ? r0 < r1 : $0.offset < $1.offset
+        }
+        .map(\.element)
+}
+
 /// 物价页联盟：全局联盟在接口列表里就用它，否则回退当前联盟（没有则取第一个）并标记回退。
 func resolveLeague(_ meta: PriceMeta?, _ globalLeague: String) -> (value: String, fellBack: Bool) {
     guard let leagues = meta?.leagues, let first = leagues.first else { return ("", false) }

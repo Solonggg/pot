@@ -11,6 +11,8 @@
  * author: wangjie
  */
 
+import { sortOfficialLeagues } from './modifier-fetch.mjs'
+
 /** 二级语义标签规则（对齐官方 Advanced Mod tags 体系，规则推断，一条词缀可多标签）。 */
 export const TAG_RULES = [
   ['physical', /Physical/i],
@@ -211,8 +213,8 @@ export function transformModifier(raw, options = {}) {
   }
 
   // ---- leagues ----
-  const leagues = raw.en_leagues.result.map((l) => ({ id: l.id, realm: l.realm, text: l.text }))
-  for (const l of raw.en_leagues.result) terms.push({ en: l.text, tw: null, cn: null })
+  const leagues = sortOfficialLeagues(raw.en_leagues.result.map((l) => ({ id: l.id, realm: l.realm, text: l.text })))
+  for (const l of leagues) terms.push({ en: l.text, tw: null, cn: null })
 
   const modifierJson = { version, statGroups, stats, filters, currencies, items, leagues }
 

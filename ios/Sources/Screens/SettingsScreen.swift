@@ -280,13 +280,19 @@ private final class LeagueList {
     func load(_ store: AppStore) async {
         // 先读本地磁盘缓存，避免在紧接着联网取 meta 之前多发一次 HTTP 请求
         let cached = store.pricesSync.cachedMeta()
-        if let cached { items = cached.leagues }
+        if let cached { items = normalizePriceLeagues(cached.leagues) }
         do {
-            items = try await store.pricesApi.meta(preferLeague: store.league).leagues
+            let fresh = try await store.pricesApi.meta(preferLeague: store.league).leagues
+            items = fresh
             stale = false
+            store.reconcileLeague(validLeagues: fresh.map(\.value))
         } catch {
             guard cached == nil else { return }
-            items = ((try? store.gameData?.leagues()) ?? []).map { PriceLeague(value: $0.id, isCurrent: false, divinePrice: 0) }
+            items = normalizePriceLeagues(
+                ((try? store.gameData?.leagues()) ?? []).map {
+                    PriceLeague(value: $0.id, isCurrent: $0.id != "Standard" && $0.id != "Hardcore", divinePrice: 0)
+                }
+            )
             stale = true
         }
     }

@@ -12,6 +12,7 @@ import { statSync } from 'fs'
 import { app } from 'electron'
 import {
   cacheKey,
+  normalizePriceLeagues,
   shouldSync,
   PRICES_CACHE_VERSION,
   SYNC_INTERVAL_MS,
@@ -46,8 +47,15 @@ export function readCache(): PricesCache | null {
       memCache = null
       return null
     }
-    memCache = { file, mtimeMs: st.mtimeMs, size: st.size, value: c }
-    return c
+    const normalizedLeagues = normalizePriceLeagues(c.meta?.leagues ?? [])
+    // 旧赛季缓存已下线（不在有效联盟清单中）视为失效，触发重新同步最新赛季
+    if (normalizedLeagues.length > 0 && !normalizedLeagues.some((l) => l.value === c.league)) {
+      memCache = null
+      return null
+    }
+    const normalized: PricesCache = { ...c, meta: { ...c.meta, leagues: normalizedLeagues } }
+    memCache = { file, mtimeMs: st.mtimeMs, size: st.size, value: normalized }
+    return normalized
   } catch {
     memCache = null
     return null

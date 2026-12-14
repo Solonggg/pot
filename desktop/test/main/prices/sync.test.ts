@@ -7,10 +7,10 @@
  * author: wangjie
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { shouldSync, SYNC_INTERVAL_MS, type PriceMeta, type PriceSnapshot } from '@shared/prices'
+import { PRICES_CACHE_VERSION, shouldSync, SYNC_INTERVAL_MS, type PriceMeta, type PriceSnapshot } from '@shared/prices'
 
 // electron.app.getPath → 临时 userData 目录（sync.ts 落 prices-cache.json 于此）
 const TMP = mkdtempSync(join(tmpdir(), 'pot-sync-'))
@@ -159,5 +159,53 @@ describe('PricesSync 调度', () => {
     const before = fc.listCalls.length
     sync.onLeagueChanged('Runes of Aldur')
     await vi.waitFor(() => expect(fc.listCalls.length).toBeGreaterThan(before))
+  })
+
+  it('readCache：剔除历史缓存中的旧赛季并重排；若缓存本身属于已下线旧赛季则视为失效', () => {
+    const file = join(TMP, 'prices-cache.json')
+    writeFileSync(
+      file,
+      JSON.stringify({
+        version: PRICES_CACHE_VERSION,
+        league: 'Conquerors of Wraeclast',
+        syncedAt: '2026-12-14T08:00:00.000Z',
+        meta: {
+          leagues: [
+            { value: 'Forbidden Rites', isCurrent: false, divinePrice: 487 },
+            { value: 'Standard', isCurrent: false, divinePrice: 157 },
+            { value: 'HC Conquerors of Wraeclast', isCurrent: true, divinePrice: 120 },
+            { value: 'Conquerors of Wraeclast', isCurrent: true, divinePrice: 260 }
+          ],
+          currency: [],
+          unique: []
+        },
+        data: {}
+      })
+    )
+    expect(readCache()?.meta.leagues.map((l) => l.value)).toEqual([
+      'Conquerors of Wraeclast',
+      'HC Conquerors of Wraeclast',
+      'Standard'
+    ])
+
+    writeFileSync(
+      file,
+      JSON.stringify({
+        version: PRICES_CACHE_VERSION,
+        league: 'Forbidden Rites',
+        syncedAt: '2026-12-14T08:00:00.000Z',
+        meta: {
+          leagues: [
+            { value: 'Forbidden Rites', isCurrent: false, divinePrice: 487 },
+            { value: 'Conquerors of Wraeclast', isCurrent: true, divinePrice: 260 },
+            { value: 'Standard', isCurrent: false, divinePrice: 157 }
+          ],
+          currency: [],
+          unique: []
+        },
+        data: {}
+      })
+    )
+    expect(readCache()).toBeNull()
   })
 })

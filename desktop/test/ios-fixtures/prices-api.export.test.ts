@@ -100,6 +100,21 @@ describe.runIf(EXPORT)('iOS 比对样例 prices-api', () => {
     await metaCase('无当前联盟取首个', 'Nope', [{ Value: 'Alpha', IsCurrent: false }, { Value: 'Beta', IsCurrent: false, DivinePrice: 3 }], 'categories.json')
     await metaCase('联盟为空回退 Standard', undefined, [], { CurrencyCategories: [{ ApiId: 'currency' }] })
     await metaCase('分类缺字段与未知分类', "Beta & Co's (1/2)?", [{ Value: "Beta & Co's (1/2)?", IsCurrent: true }], { UniqueCategories: [{ ApiId: 'relic' }, { ApiId: 'jewel' }] })
+    await metaCase(
+      '剔除旧赛季并按新赛季优先排序',
+      'Forbidden Rites',
+      [
+        { Value: 'Runes of Aldur', IsCurrent: false, DivinePrice: 414 },
+        { Value: 'HC Runes of Aldur', IsCurrent: false, DivinePrice: 312 },
+        { Value: 'Forbidden Rites', IsCurrent: false, DivinePrice: 487 },
+        { Value: 'Hardcore', IsCurrent: false, DivinePrice: 80 },
+        { Value: 'HC Conquerors of Wraeclast', IsCurrent: true, DivinePrice: 120 },
+        { Value: 'Standard', IsCurrent: false, DivinePrice: 157 },
+        { Value: 'Conquerors of Wraeclast', IsCurrent: true, DivinePrice: 260 },
+        { Value: 'Dawn of the Hunt', IsCurrent: false, DivinePrice: 1828 }
+      ],
+      'categories.json'
+    )
 
     // P5 list：按现价降序；记录请求 URL
     const listCase = async (name: string, league: string, kind: 'currency' | 'unique', category: string, file?: string, body?: Raw): Promise<void> => {

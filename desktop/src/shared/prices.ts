@@ -74,6 +74,34 @@ export const PRICES_CACHE_VERSION = 1
 /** 后台同步间隔下限：4 小时 */
 export const SYNC_INTERVAL_MS = 4 * 60 * 60 * 1000
 
+/** 永久联盟名：旧赛季结束后官方合入此处，始终保留在列表中 */
+const PERMANENT_LEAGUES = new Set(['Standard', 'Hardcore'])
+
+function isHardcoreLeague(value: string): boolean {
+  return value === 'Hardcore' || value.startsWith('HC ')
+}
+
+function priceLeagueRank(league: PriceLeague): number {
+  if (league.isCurrent) return isHardcoreLeague(league.value) ? 1 : 0
+  if (league.value === 'Standard') return 2
+  if (league.value === 'Hardcore') return 3
+  return 4
+}
+
+/**
+ * 过滤已结束的历史赛季，并按「当前赛季（SC → HC）→ Standard → Hardcore」排序。
+ * poe2scout 会长期保留全部已结束旧联盟且顺序不固定；新赛季开启时旧联盟已合入 Standard/Hardcore，
+ * 只保留当前赛季与永久联盟（全被过滤时兜底保留原列表，避免异常数据导致列表为空）。
+ */
+export function normalizePriceLeagues(leagues: PriceLeague[]): PriceLeague[] {
+  const active = leagues.filter((l) => l.isCurrent || PERMANENT_LEAGUES.has(l.value))
+  const list = active.length > 0 ? active : leagues
+  return list
+    .map((league, idx) => ({ league, idx }))
+    .sort((a, b) => priceLeagueRank(a.league) - priceLeagueRank(b.league) || a.idx - b.idx)
+    .map((x) => x.league)
+}
+
 /** 缓存 data 的键：kind|category */
 export function cacheKey(kind: PriceKind, category: string): string {
   return `${kind}|${category}`

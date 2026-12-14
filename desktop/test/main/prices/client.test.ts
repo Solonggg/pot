@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { mapCurrency, mapUnique } from '@main/prices/client'
-import { formatPrice, trendPct } from '@shared/prices'
+import { formatPrice, normalizePriceLeagues, trendPct } from '@shared/prices'
 
 describe('poe2scout 行情映射', () => {
   it('通货：PriceLogs 新→旧反转为旧→新，CurrentPrice 优先', () => {
@@ -73,5 +73,35 @@ describe('7 天趋势', () => {
   })
   it('过滤非正数后计算有效区间', () => {
     expect(trendPct([0, 100, 150])).toBeCloseTo(50)
+  })
+})
+
+describe('联盟过滤与排序（normalizePriceLeagues）', () => {
+  it('剔除全部已结束旧赛季，按「当前 SC → 当前 HC → Standard → Hardcore」倒序排列', () => {
+    const raw = [
+      { value: 'Runes of Aldur', isCurrent: false, divinePrice: 414 },
+      { value: 'HC Runes of Aldur', isCurrent: false, divinePrice: 312 },
+      { value: 'Forbidden Rites', isCurrent: false, divinePrice: 487 },
+      { value: 'Hardcore', isCurrent: false, divinePrice: 80 },
+      { value: 'HC Conquerors of Wraeclast', isCurrent: true, divinePrice: 120 },
+      { value: 'Dawn of the Hunt', isCurrent: false, divinePrice: 1828 },
+      { value: 'Standard', isCurrent: false, divinePrice: 157 },
+      { value: 'Conquerors of Wraeclast', isCurrent: true, divinePrice: 260 },
+      { value: 'Fate of the Vaal', isCurrent: false, divinePrice: 187 }
+    ]
+    expect(normalizePriceLeagues(raw).map((l) => l.value)).toEqual([
+      'Conquerors of Wraeclast',
+      'HC Conquerors of Wraeclast',
+      'Standard',
+      'Hardcore'
+    ])
+  })
+
+  it('无当前联盟且无永久联盟时兜底保留原列表，避免列表变空', () => {
+    const raw = [
+      { value: 'Alpha', isCurrent: false, divinePrice: 1 },
+      { value: 'Beta', isCurrent: false, divinePrice: 2 }
+    ]
+    expect(normalizePriceLeagues(raw).map((l) => l.value)).toEqual(['Alpha', 'Beta'])
   })
 })

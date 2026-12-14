@@ -54,6 +54,8 @@ final class AppStore {
     private(set) var lang: Lang
     /// 当前联盟，改用 setLeague
     private(set) var league: String
+    /// DEBUG 启动参数 -pot.league 覆盖标记：开启时不自动校正覆盖本次运行联盟
+    private let hasLaunchLeagueOverride: Bool
     private(set) var sheet: SheetItem?
     /// 弹层是否在屏上，驱动升起与降下动画
     private(set) var sheetShown = false
@@ -78,12 +80,23 @@ final class AppStore {
         let s = settings.get()
         lang = s.displayLang
         league = s.defaultLeague
+        var leagueOverride = false
         #if DEBUG
         // 启动参数 -pot.lang、-pot.league 只覆盖本次运行，不写回设置
         if let v = UserDefaults.standard.string(forKey: "pot.lang").flatMap(Lang.init(rawValue:)) { lang = v }
-        if let v = UserDefaults.standard.string(forKey: "pot.league") { league = v }
+        if let v = UserDefaults.standard.string(forKey: "pot.league") {
+            league = v
+            leagueOverride = true
+        }
         #endif
+        hasLaunchLeagueOverride = leagueOverride
         tradeApi.web = trade
+        // 优先对照本地有效物价缓存联盟（兼容新赛季首日先于 game.db 切换），否则对照随包 game.db
+        if let cached = pricesSync.cachedMeta(), !cached.leagues.isEmpty {
+            reconcileLeague(validLeagues: cached.leagues.map(\.value))
+        } else {
+            reconcileLeagueFromGameData(data)
+        }
     }
 
     func setLang(_ value: Lang) {
@@ -99,6 +112,23 @@ final class AppStore {
         var s = settingsApi.get()
         s.defaultLeague = value
         settingsApi.save(s)
+    }
+
+    /// 校正当前联盟：空值或已下线的旧赛季自动迁移到有效清单首位（当前挑战赛季）；
+    /// DEBUG 启动参数 -pot.league 覆盖时不改动。
+    func reconcileLeague(validLeagues: [String]) {
+        guard !hasLaunchLeagueOverride, let fallback = validLeagues.first else { return }
+        if league.isEmpty || !validLeagues.contains(league) {
+            setLeague(fallback)
+        }
+    }
+
+    private func reconcileLeagueFromGameData(_ data: GameDataApi?) {
+        guard let rows = try? data?.leagues(), !rows.isEmpty else { return }
+        let ordered = normalizePriceLeagues(rows.map {
+            PriceLeague(value: $0.id, isCurrent: $0.id != "Standard" && $0.id != "Hardcore", divinePrice: 0)
+        }).map(\.value)
+        reconcileLeague(validLeagues: ordered)
     }
 
     /// 启动和回到前台时调：联盟未设置则取接口当前赛季并写回（await 后复检避免覆盖用户手动选择）
@@ -156,6 +186,7 @@ final class AppStore {
         gameData = next
         BundleImages.invalidate()
         Strings.reload()
+        reconcileLeagueFromGameData(next)
         dataRevision += 1
         Self.warmUp(next)
     }
