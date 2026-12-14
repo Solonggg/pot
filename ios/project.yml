@@ -62,5 +62,7 @@ targets:
       - target: Pot
     settings:
       base:
+        DEVELOPMENT_TEAM: V9J2RQGUPY
+        CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
         SWIFT_VERSION: "6.0"

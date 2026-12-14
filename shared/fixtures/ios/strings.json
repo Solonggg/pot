@@ -31,6 +31,36 @@
    "output": "12 天前"
   },
   {
+   "name": "interpolate cn settings.sync.manifestAvailable",
+   "input": {
+    "template": "发现新版本 {ver}",
+    "vars": {
+     "ver": "〈ver〉"
+    }
+   },
+   "output": "发现新版本 〈ver〉"
+  },
+  {
+   "name": "interpolate cn settings.sync.manifestUpToDate",
+   "input": {
+    "template": "已是最新（{ver}）",
+    "vars": {
+     "ver": "〈ver〉"
+    }
+   },
+   "output": "已是最新（〈ver〉）"
+  },
+  {
+   "name": "interpolate cn settings.sync.manifestIncompatible",
+   "input": {
+    "template": "需升级客户端（结构 v{v}）",
+    "vars": {
+     "v": "〈v〉"
+    }
+   },
+   "output": "需升级客户端（结构 v〈v〉）"
+  },
+  {
    "name": "interpolate cn prices.footCount",
    "input": {
     "template": "{n} 项 · 价格以崇高石（ex）计，大额折算神圣石（div）",
@@ -163,6 +193,36 @@
    "output": "12 天前"
   },
   {
+   "name": "interpolate tw settings.sync.manifestAvailable",
+   "input": {
+    "template": "發現新版本 {ver}",
+    "vars": {
+     "ver": "〈ver〉"
+    }
+   },
+   "output": "發現新版本 〈ver〉"
+  },
+  {
+   "name": "interpolate tw settings.sync.manifestUpToDate",
+   "input": {
+    "template": "已是最新（{ver}）",
+    "vars": {
+     "ver": "〈ver〉"
+    }
+   },
+   "output": "已是最新（〈ver〉）"
+  },
+  {
+   "name": "interpolate tw settings.sync.manifestIncompatible",
+   "input": {
+    "template": "需升級用戶端（結構 v{v}）",
+    "vars": {
+     "v": "〈v〉"
+    }
+   },
+   "output": "需升級用戶端（結構 v〈v〉）"
+  },
+  {
    "name": "interpolate tw prices.footCount",
    "input": {
     "template": "{n} 項 · 價格以崇高石（ex）計，大額折算神聖石（div）",
@@ -293,6 +353,36 @@
     }
    },
    "output": "12d ago"
+  },
+  {
+   "name": "interpolate en settings.sync.manifestAvailable",
+   "input": {
+    "template": "Update available ({ver})",
+    "vars": {
+     "ver": "〈ver〉"
+    }
+   },
+   "output": "Update available (〈ver〉)"
+  },
+  {
+   "name": "interpolate en settings.sync.manifestUpToDate",
+   "input": {
+    "template": "Up to date ({ver})",
+    "vars": {
+     "ver": "〈ver〉"
+    }
+   },
+   "output": "Up to date (〈ver〉)"
+  },
+  {
+   "name": "interpolate en settings.sync.manifestIncompatible",
+   "input": {
+    "template": "App update required (schema v{v})",
+    "vars": {
+     "v": "〈v〉"
+    }
+   },
+   "output": "App update required (schema v〈v〉)"
   },
   {
    "name": "interpolate en prices.footCount",

@@ -149,6 +149,7 @@ final class GameDataApi: @unchecked Sendable {
                 FROM item_unique_detail u JOIN item i ON i.id = u.item_id AND i.kind = 'unique'
                 LEFT JOIN item bi ON bi.name_en = u.base_en AND bi.kind = 'base'
                 LEFT JOIN item_base_detail b ON b.item_id = bi.id
+                ORDER BY i.name_en
                 """).map { r in
                 UniqueEntry(nameEn: r[0] ?? "", nameCn: r[1], nameTw: r[2], grp: r[3] ?? "", icon: r[4], base: r[5],
                             baseCn: r[6], baseTw: r[7], en: try json(r[8] ?? ""), cn: try r[9].map { try json($0) },

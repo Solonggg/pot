@@ -296,7 +296,8 @@ async function readUniqueEntries(): Promise<UniqueEntries> {
           db,
           `SELECT i.name_en, i.name_cn, i.name_tw, u.grp, u.icon, u.base_en, u.base_cn, u.base_tw, u.tt_en, u.tt_cn, u.tt_tw
            FROM item_unique_detail u
-           JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
+           JOIN item i ON i.id = u.item_id AND i.kind = 'unique'
+           ORDER BY i.name_en`
         )) {
           const e: UniqueEntries[number] = {
             nameEn: str(r[0]),
