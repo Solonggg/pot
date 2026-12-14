@@ -62,9 +62,9 @@ const HIDDEN_CLASS_CODES = new Set([
   'Two Hand Sword', 'Two Hand Axe', 'TrapTool'
 ])
 
-/** 注入做装数据（main 经 IPC 传入的 GameData.craft）；App 挂载前调用（须在 initModifier 之后） */
+/** 注入做装数据（main 经 IPC 传入的 GameData.craft）；优先遵循 game.db v5 的 craftable 字段，旧库回退 HIDDEN_CLASS_CODES */
 export function initCraft(data: CraftData): void {
-  craftClasses = data.classes.filter((c) => !HIDDEN_CLASS_CODES.has(c.code))
+  craftClasses = data.classes.filter((c) => (c.craftable !== undefined ? c.craftable : !HIDDEN_CLASS_CODES.has(c.code)))
   craftClassByCode = new Map(craftClasses.map((c) => [c.code, c]))
 
   // CRAFT_GROUPS：由 craft_class.group 派生（classes 已按 group_code+sort 排序，组内保序）

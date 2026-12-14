@@ -21,6 +21,9 @@
     "pipeline:atlas": "node pipeline/build-atlas-marks/index.mjs",
     "pipeline:items": "node pipeline/build-items/index.mjs",
     "pipeline:ui-assets": "node pipeline/fetch-ui-assets/index.mjs",
+    "pipeline:migrate-v5": "node pipeline/migrate-v5.mjs",
+    "pipeline:manifest": "node pipeline/build-manifest.mjs",
+    "patch:radar": "node pipeline/patch-radar.mjs",
     "export:ios-strings": "node pipeline/export-ios-strings.mjs"
   },
   "dependencies": {

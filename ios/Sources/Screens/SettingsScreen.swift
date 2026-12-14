@@ -40,11 +40,21 @@ struct SettingsScreen: View {
                         defenseRow
                     }
                     group(store.t("ios.settings.section.dataShort")) {
+                        if let gv = meta["game_version"], !gv.isEmpty {
+                            infoRow(store.t("ios.settings.data.gameVersion"), gv)
+                            Hairline(indent: 14)
+                        }
+                        if let rev = meta["data_rev"], !rev.isEmpty {
+                            infoRow(store.t("ios.settings.data.rev"), rev)
+                            Hairline(indent: 14)
+                        }
                         infoRow(store.t("ios.settings.data.modifier"), version("modifier"))
                         Hairline(indent: 14)
                         infoRow(store.t("ios.settings.data.craft"), version("craft"))
                         Hairline(indent: 14)
                         infoRow(store.t("ios.settings.data.schema"), "v\(meta["user_version"] ?? "-")")
+                        Hairline(indent: 14)
+                        manifestUpdateRow
                     }
                     group(store.t("ios.settings.section.notes")) {
                         textRow(store.t("settings.system.sourcesTitle"), store.t("settings.system.sourcesDesc"))
@@ -64,6 +74,73 @@ struct SettingsScreen: View {
             #endif
             await leagues.load(store)
         }
+    }
+
+    /// GitHub Manifest 手动热更新行：检查更新 → 有兼容新版本时点「立即更新」拉取并原子换库
+    @ViewBuilder private var manifestUpdateRow: some View {
+        let up = store.dataUpdater
+        let canInstall = up.checkResult?.hasUpdate == true && up.checkResult?.schemaCompatible == true
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.t("ios.settings.data.updateTitle")).font(.system(size: 15)).foregroundStyle(Palette.fg)
+                Text(manifestStatusText(up))
+                    .font(.system(size: 12.5))
+                    .foregroundStyle(up.error != nil || (up.checkResult?.hasUpdate == true && up.checkResult?.schemaCompatible == false) ? Palette.dangerText : Palette.muted)
+                    .lineLimit(2)
+            }
+            Spacer(minLength: 8)
+            if up.checking || up.updating {
+                ProgressView().controlSize(.small).tint(Palette.gold)
+            } else if canInstall {
+                Button {
+                    Task {
+                        if await up.update() {
+                            store.reloadGameData()
+                            meta = (try? store.gameData?.meta()) ?? [:]
+                        }
+                    }
+                } label: {
+                    Text(store.t("ios.settings.data.updateNow"))
+                        .font(.system(size: 13.5, weight: .semibold))
+                        .foregroundStyle(Palette.bgDeep)
+                        .padding(.horizontal, 12).frame(height: 32)
+                        .background(Palette.gold, in: RoundedRectangle(cornerRadius: 6))
+                }
+                .buttonStyle(.plain)
+            } else {
+                Button { Task { await up.check(currentMeta: meta) } } label: {
+                    Text(store.t("ios.settings.data.check"))
+                        .font(.system(size: 13.5, weight: .medium))
+                        .foregroundStyle(Palette.gold)
+                        .padding(.horizontal, 12).frame(height: 32)
+                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.goldDim, lineWidth: 1))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+
+    private func manifestStatusText(_ up: DataUpdater) -> String {
+        if up.updating {
+            if let p = up.progress, p.contains("/") {
+                return store.t("ios.settings.data.updatingAssets", ["progress": p])
+            }
+            return store.t("ios.settings.data.updating")
+        }
+        if up.checking { return store.t("ios.settings.data.checking") }
+        if let err = up.error { return err }
+        if let res = up.checkResult {
+            if res.hasUpdate && !res.schemaCompatible {
+                return store.t("ios.settings.data.incompatible", ["v": "\(res.remoteSchemaVersion)"])
+            }
+            if res.hasUpdate {
+                let ver = res.remoteGameVersion.isEmpty ? res.remoteDataRev : "\(res.remoteGameVersion) · \(res.remoteDataRev)"
+                return store.t("ios.settings.data.available", ["ver": ver])
+            }
+            return store.t("ios.settings.data.upToDate")
+        }
+        return store.t("ios.settings.data.updateHint")
     }
 
     /// 官网账号：未登录点了打开登录页；已登录显示账号名与退出

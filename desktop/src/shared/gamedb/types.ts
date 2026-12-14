@@ -111,6 +111,12 @@ export interface CraftClass {
   /** 组内展示序（craft_class.group_code + sort） */
   group: string
   label: { en: string; cn: string; tw: string }
+  /** Schema v5 item_class 扩展元数据（旧 v4 库可缺省，读侧优雅回退） */
+  craftable?: boolean
+  tradeCategory?: string | null
+  bonePart?: string | null
+  rareCap?: number | null
+  clsSlug?: string | null
   prefix: CraftMod[]
   suffix: CraftMod[]
   desecrated: { prefix: CraftMod[]; suffix: CraftMod[] }

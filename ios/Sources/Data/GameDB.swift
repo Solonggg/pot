@@ -15,8 +15,8 @@ final class GameDB: @unchecked Sendable {
     private var db: OpaquePointer?
     private let lock = NSLock()
 
-    /// 以 immutable 只读方式打开，path 默认取安装包内的 game.db。
-    init(path: String? = Bundle.main.path(forResource: "game", ofType: "db")) throws {
+    /// 以 immutable 只读方式打开，path 默认优先取热更新生效库，缺失或无效回退安装包内的 game.db。
+    init(path: String? = GameDataStore.activeDBPath()) throws {
         guard let path else { throw GameDBError.open("安装包内没有 game.db") }
         // 打开时不读文件，再读一次表清单确认是可用的数据库；对路径编码避免含空格/?/# 破坏 SQLite URI
         let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path

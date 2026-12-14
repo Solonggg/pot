@@ -207,12 +207,13 @@ private func joined(_ segs: [MarketModSeg]) -> String {
 extension GameDataApi {
     func marketClasses() throws -> [MarketClass] {
         try cached("marketClasses") {
+            let cats = try marketCategoryMap()
             var icons: [String: String] = [:]
             for r in try db.rows("SELECT class_code, icon FROM item WHERE kind = 'base' AND icon IS NOT NULL ORDER BY sort") where icons[r[0] ?? ""] == nil {
                 icons[r[0] ?? ""] = r[1]
             }
             return try db.rows("SELECT code, name_en, name_cn, name_tw, search_key FROM item_class ORDER BY sort").compactMap { r in
-                guard let code = r[0], let category = marketCategories[code] else { return nil }
+                guard let code = r[0], let category = cats[code] else { return nil }
                 return MarketClass(code: code, category: category, nameEn: r[1] ?? code, nameCn: r[2], nameTw: r[3],
                                    searchKey: r[4] ?? "", icon: icons[code])
             }
@@ -222,12 +223,13 @@ extension GameDataApi {
     /// 底材与传奇；传奇的类别取其底材的类别
     func marketItems() throws -> [MarketItem] {
         try cached("marketItems") {
-            try db.rows("""
+            let cats = try marketCategoryMap()
+            return try db.rows("""
                 SELECT i.name_en, i.name_cn, i.name_tw, COALESCE(b.class_code, i.class_code), i.icon, i.kind, i.base_type_en, i.search_key
                 FROM item i LEFT JOIN item b ON i.kind = 'unique' AND b.kind = 'base' AND b.name_en = i.base_type_en
                 WHERE i.kind IN ('base', 'unique') ORDER BY i.kind, i.sort
                 """).compactMap { r in
-                guard let en = r[0], !isDNT(en), let code = r[3], marketCategories[code] != nil else { return nil }
+                guard let en = r[0], !isDNT(en), let code = r[3], cats[code] != nil else { return nil }
                 return MarketItem(nameEn: en, nameCn: r[1], nameTw: r[2], classCode: code, icon: r[4], unique: r[5] == "unique",
                                   baseEn: r[6], searchKey: r[7] ?? "")
             }

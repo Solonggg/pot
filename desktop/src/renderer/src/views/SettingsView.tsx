@@ -295,6 +295,12 @@ function DataSyncCard(): JSX.Element {
   const loadSyncStatus = useAppStore((s) => s.loadSyncStatus)
   const runSyncDomain = useAppStore((s) => s.runSyncDomain)
   const runSyncAll = useAppStore((s) => s.runSyncAll)
+  const manifestChecking = useAppStore((s) => s.manifestChecking)
+  const manifestApplying = useAppStore((s) => s.manifestApplying)
+  const manifestCheck = useAppStore((s) => s.manifestCheck)
+  const manifestError = useAppStore((s) => s.manifestError)
+  const checkManifest = useAppStore((s) => s.checkManifest)
+  const applyManifest = useAppStore((s) => s.applyManifest)
 
   useEffect(() => {
     loadSyncStatus()
@@ -315,7 +321,41 @@ function DataSyncCard(): JSX.Element {
     return t('settings.sync.syncing')
   }
 
-  const anyBusy = running != null || allRunning
+  const anyBusy = running != null || allRunning || manifestApplying
+
+  const manifestSummary = (): JSX.Element => {
+    if (manifestApplying) return <span className="sync-progress">{progressText('manifest')}</span>
+    if (manifestChecking) return <span className="sync-progress">{t('settings.sync.manifestChecking')}</span>
+    if (manifestError) {
+      return (
+        <span className="sync-error" title={manifestError}>
+          {t('settings.sync.failed')}
+        </span>
+      )
+    }
+    if (manifestCheck?.ok) {
+      if (manifestCheck.hasUpdate && manifestCheck.schemaCompatible === false) {
+        return <span className="sync-error">{t('settings.sync.manifestIncompatible', { v: manifestCheck.remoteSchemaVersion ?? '' })}</span>
+      }
+      if (manifestCheck.hasUpdate) {
+        return (
+          <span className="sync-progress">
+            {t('settings.sync.manifestAvailable', {
+              ver: manifestCheck.remoteGameVersion || manifestCheck.remoteDataRev || ''
+            })}
+          </span>
+        )
+      }
+      return (
+        <span>
+          {t('settings.sync.manifestUpToDate', {
+            ver: manifestCheck.localGameVersion || manifestCheck.localDataRev || ''
+          })}
+        </span>
+      )
+    }
+    return <span>{syncAt.manifest ? `${t('settings.sync.lastLabel')} ${relativeTime(syncAt.manifest, t)}` : t('settings.sync.manifestHint')}</span>
+  }
 
   return (
     <section className="settings-card">
@@ -327,6 +367,20 @@ function DataSyncCard(): JSX.Element {
       </div>
       <p>{t('settings.sync.desc')}</p>
       <div className="sync-list">
+        {/* GitHub Manifest 整包手动热更新（含异界/物品/技能/词缀全库 + 差量新图标） */}
+        <div className="sync-row">
+          <span className="sync-name">{t('settings.sync.manifest')}</span>
+          <span className="sync-time">{manifestSummary()}</span>
+          {manifestCheck?.ok && manifestCheck.hasUpdate && manifestCheck.schemaCompatible !== false ? (
+            <button className="btn primary" disabled={anyBusy} onClick={() => void applyManifest()}>
+              {manifestApplying ? t('settings.sync.syncing') : t('settings.sync.manifestUpdate')}
+            </button>
+          ) : (
+            <button className="btn ghost" disabled={anyBusy || manifestChecking} onClick={() => void checkManifest()}>
+              {manifestChecking ? t('settings.sync.manifestChecking') : t('settings.sync.manifestCheck')}
+            </button>
+          )}
+        </div>
         {domains.map((d) => (
           <div key={d.key} className="sync-row">
             <span className="sync-name">{d.label}</span>

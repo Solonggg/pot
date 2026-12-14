@@ -13,7 +13,8 @@
  *   本地词典/站点差异名 → item_term（source=local/poe2scout，读侧覆盖 feed 名；manual 常量优先级最高）
  * author: wangjie
  */
-import { SCHEMA_SQL } from '../lib/schema.mjs'
+import { SCHEMA_SQL, SCHEMA_VERSION } from '../lib/schema.mjs'
+import { enrichItemClasses } from '../lib/class-metadata.mjs'
 import { POE2SCOUT_ALIASES } from '../lib/poe2scout-aliases.mjs'
 import { itemId } from '../lib/item-id.mjs'
 import { fillSearchKeys } from '../lib/search-key.mjs'
@@ -200,11 +201,15 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, opts =
   for (const [en, v] of Object.entries(EXTRA_CUR_MANUAL)) putTerm(en, v.cn, v.tw, 'local')
   stat.alias = db.prepare('SELECT COUNT(*) c FROM item_term').get().c
 
+  // ---- item_class v5 扩展元数据回填 ----
+  enrichItemClasses(db)
+
   // ---- meta ----
   const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)')
   insMeta.run('modifier_version', modifierObj.version ?? '')
   insMeta.run('modifier_built_at', new Date().toISOString())
-  insMeta.run('schema_note', 'v4 物品中心 26 表：item 脊柱(itemId hash) + modifier_stat/modifier_tag(source) + trade_item；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md')
+  insMeta.run('schema_version', String(SCHEMA_VERSION))
+  insMeta.run('schema_note', 'v5 物品中心 26 表：item_class 下沉双端分类元数据 + 5 热点二级索引 + meta 版本追踪；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md')
 
   db.exec('COMMIT')
   stat.searchKey = fillSearchKeys(db)

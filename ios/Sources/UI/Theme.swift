@@ -638,7 +638,7 @@ struct BundleImage: View {
     }
 }
 
-/// 包内图片按相对路径缓存（已解码 + 64MB 内存上限 + 缺失路径负缓存），避免重复磁盘 I/O 与主线程解码。
+/// 图片按相对路径缓存（优先读热更新差量目录 GameData/assets/，其次随包 Bundle.main；含 64MB 上限与负缓存）。
 @MainActor
 enum BundleImages {
     private static let cache: NSCache<NSString, UIImage> = {
@@ -648,11 +648,23 @@ enum BundleImages {
     }()
     private static var missing: Set<String> = []
 
+    static func invalidate() {
+        cache.removeAllObjects()
+        missing.removeAll()
+    }
+
     static func load(_ path: String) -> UIImage? {
         if let hit = cache.object(forKey: path as NSString) { return hit }
         if missing.contains(path) { return nil }
-        guard let url = Bundle.main.resourceURL?.appendingPathComponent(path),
-              let raw = UIImage(contentsOfFile: url.path) else {
+        let overlayURL = GameDataStore.assetsURL().appendingPathComponent(path)
+        let raw: UIImage? = if FileManager.default.fileExists(atPath: overlayURL.path) {
+            UIImage(contentsOfFile: overlayURL.path)
+        } else if let url = Bundle.main.resourceURL?.appendingPathComponent(path) {
+            UIImage(contentsOfFile: url.path)
+        } else {
+            nil
+        }
+        guard let raw else {
             missing.insert(path)
             return nil
         }

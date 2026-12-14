@@ -39,6 +39,8 @@ export const IPC = {
   gamefilesProgress: 'gamefiles:progress',
   datasyncRun: 'datasync:run',
   datasyncStatus: 'datasync:status',
+  datasyncCheckManifest: 'datasync:checkManifest',
+  datasyncApplyManifest: 'datasync:applyManifest',
   datasyncProgress: 'datasync:progress',
   datasyncChanged: 'datasync:changed',
   filterStatus: 'filter:status',
@@ -66,6 +68,30 @@ export interface DataSyncDomainStatus {
 export interface DataSyncRunResult {
   ok: boolean
   error?: string
+}
+
+/** GitHub Manifest 检查结果（不触发下载，仅比对版本号与 schema 兼容性）。 */
+export interface ManifestCheckResult {
+  ok: boolean
+  error?: string
+  localGameVersion?: string
+  localDataRev?: string
+  localSchemaVersion?: number
+  remoteGameVersion?: string
+  remoteDataRev?: string
+  remoteSchemaVersion?: number
+  hasUpdate?: boolean
+  schemaCompatible?: boolean
+  dbSize?: number
+}
+
+/** GitHub Manifest 热更新应用结果。 */
+export interface ManifestApplyResult {
+  ok: boolean
+  error?: string
+  dataRev?: string
+  gameVersion?: string
+  assetsUpdated?: number
 }
 
 import type { RegexPreset } from './regex-presets'
@@ -170,6 +196,10 @@ export interface PotApi {
     run(domain: string): Promise<DataSyncRunResult>
     /** 读各域上次同步时刻 / 上次错误（不触发同步） */
     status(): Promise<Record<string, DataSyncDomainStatus>>
+    /** 检查 GitHub 仓库最新 data-manifest.json（只读检查，不下载大文件） */
+    checkManifest(): Promise<ManifestCheckResult>
+    /** 手动拉取 GitHub 最新 game.db 与差量图标并校验后原子热切换 */
+    applyManifest(): Promise<ManifestApplyResult>
     /** 订阅同步进度，返回取消订阅函数 */
     onProgress(cb: (ev: DataSyncProgress) => void): () => void
     /** 订阅「同步完成、生效库已换新」通知（渲染层可据此按需刷新），返回取消订阅函数 */

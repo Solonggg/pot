@@ -60,6 +60,8 @@ const api: PotApi = {
   datasync: {
     run: (domain: string) => ipcRenderer.invoke(IPC.datasyncRun, domain),
     status: () => ipcRenderer.invoke(IPC.datasyncStatus),
+    checkManifest: () => ipcRenderer.invoke(IPC.datasyncCheckManifest),
+    applyManifest: () => ipcRenderer.invoke(IPC.datasyncApplyManifest),
     onProgress: (cb) => {
       const handler = (_e: unknown, ev: unknown): void => cb(ev as never)
       ipcRenderer.on(IPC.datasyncProgress, handler)

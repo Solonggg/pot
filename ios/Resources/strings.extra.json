@@ -109,6 +109,66 @@
   "tw": "{date} 構建",
   "en": "Built {date}"
  },
+ "ios.settings.data.gameVersion": {
+  "cn": "游戏版本",
+  "tw": "遊戲版本",
+  "en": "Game version"
+ },
+ "ios.settings.data.rev": {
+  "cn": "数据修订",
+  "tw": "資料修訂",
+  "en": "Data revision"
+ },
+ "ios.settings.data.updateTitle": {
+  "cn": "数据包热更新",
+  "tw": "資料包熱更新",
+  "en": "Data pack update"
+ },
+ "ios.settings.data.updateHint": {
+  "cn": "从 GitHub 手动拉取最新游戏数据与图标",
+  "tw": "從 GitHub 手動拉取最新遊戲資料與圖示",
+  "en": "Fetch latest game.db and new icons from GitHub"
+ },
+ "ios.settings.data.check": {
+  "cn": "检查更新",
+  "tw": "檢查更新",
+  "en": "Check"
+ },
+ "ios.settings.data.checking": {
+  "cn": "正在检查…",
+  "tw": "正在檢查…",
+  "en": "Checking…"
+ },
+ "ios.settings.data.updateNow": {
+  "cn": "立即更新",
+  "tw": "立即更新",
+  "en": "Update"
+ },
+ "ios.settings.data.updating": {
+  "cn": "正在下载并校验数据…",
+  "tw": "正在下載並校驗資料…",
+  "en": "Downloading & verifying…"
+ },
+ "ios.settings.data.updatingAssets": {
+  "cn": "同步新增图标 {progress}",
+  "tw": "同步新增圖示 {progress}",
+  "en": "Syncing new icons {progress}"
+ },
+ "ios.settings.data.available": {
+  "cn": "发现新版本（{ver}）",
+  "tw": "發現新版本（{ver}）",
+  "en": "Update available ({ver})"
+ },
+ "ios.settings.data.upToDate": {
+  "cn": "当前已是最新数据",
+  "tw": "目前已是最新資料",
+  "en": "Up to date"
+ },
+ "ios.settings.data.incompatible": {
+  "cn": "远端数据结构 v{v} 需升级应用",
+  "tw": "遠端資料結構 v{v} 需升級應用",
+  "en": "Schema v{v} requires an app update"
+ },
  "ios.stepper.decrease": {
   "cn": "减少",
   "tw": "減少",

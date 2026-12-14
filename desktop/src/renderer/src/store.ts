@@ -8,6 +8,7 @@ import { modifier } from './modifier'
 import type { DisplayLang } from './modifier/match'
 import type { PatchEntry } from '@shared/patches'
 import type { AppSettings } from '@shared/auth'
+import type { ManifestCheckResult } from '@shared/ipc'
 import { t } from './i18n'
 
 export type ViewKey =
@@ -81,6 +82,11 @@ interface AppState {
   syncAt: Record<string, string>
   syncErrors: Record<string, string>
   syncProgress: Record<string, SyncProgressState>
+  /** GitHub Manifest 手动热更新状态 */
+  manifestChecking: boolean
+  manifestApplying: boolean
+  manifestCheck: ManifestCheckResult | null
+  manifestError: string | null
   setView: (v: ViewKey) => void
   setLeague: (l: string) => void
   /** 联盟数据换新后校正当前选中联盟（见实现注释） */
@@ -95,6 +101,8 @@ interface AppState {
   loadSyncStatus: () => void
   runSyncDomain: (key: SyncDomainKey) => Promise<void>
   runSyncAll: () => Promise<void>
+  checkManifest: () => Promise<void>
+  applyManifest: () => Promise<void>
 }
 
 export const useAppStore = create<AppState>((set, get) => {
@@ -145,6 +153,10 @@ export const useAppStore = create<AppState>((set, get) => {
     syncAt: {},
     syncErrors: {},
     syncProgress: {},
+    manifestChecking: false,
+    manifestApplying: false,
+    manifestCheck: null,
+    manifestError: null,
 
     setView: (v) => set({ view: v }),
     // 切换全局联盟：更新状态 + 持久化为默认联盟 + 通知 main 对新联盟触发一次后台同步（不等待）。
@@ -255,7 +267,7 @@ export const useAppStore = create<AppState>((set, get) => {
         .then((st) => {
           const at: Record<string, string> = {}
           const err: Record<string, string> = {}
-          for (const key of ['leagues', 'modifier', 'craft', 'gamedetails', 'items']) {
+          for (const key of ['manifest', 'leagues', 'modifier', 'craft', 'gamedetails', 'items']) {
             const rec = st[key]
             if (rec?.lastSyncAt) at[key] = rec.lastSyncAt
             if (rec?.lastError) err[key] = rec.lastError
@@ -303,6 +315,55 @@ export const useAppStore = create<AppState>((set, get) => {
         }
       } finally {
         set({ syncRunning: null, syncAllRunning: false })
+      }
+    },
+
+    checkManifest: async () => {
+      if (get().manifestChecking || get().manifestApplying) return
+      set({ manifestChecking: true, manifestError: null })
+      try {
+        const res = await window.pot.datasync.checkManifest()
+        if (res.ok) set({ manifestCheck: res, manifestError: null })
+        else set({ manifestError: res.error ?? '检查失败' })
+      } catch (err) {
+        set({ manifestError: err instanceof Error ? err.message : String(err) })
+      } finally {
+        set({ manifestChecking: false })
+      }
+    },
+
+    applyManifest: async () => {
+      if (get().manifestApplying || get().syncRunning || get().syncAllRunning) return
+      set((s) => ({
+        manifestApplying: true,
+        manifestError: null,
+        syncProgress: { ...s.syncProgress, manifest: { phase: 'start' } }
+      }))
+      try {
+        const res = await window.pot.datasync.applyManifest()
+        if (res.ok) {
+          set((s) => ({
+            manifestError: null,
+            manifestCheck: s.manifestCheck
+              ? {
+                  ...s.manifestCheck,
+                  localDataRev: res.dataRev ?? s.manifestCheck.remoteDataRev,
+                  localGameVersion: res.gameVersion ?? s.manifestCheck.remoteGameVersion,
+                  hasUpdate: false
+                }
+              : null,
+            syncAt: { ...s.syncAt, manifest: new Date().toISOString() }
+          }))
+        } else {
+          set({ manifestError: res.error ?? '更新失败' })
+        }
+      } catch (err) {
+        set({ manifestError: err instanceof Error ? err.message : String(err) })
+      } finally {
+        set((s) => ({
+          manifestApplying: false,
+          syncProgress: { ...s.syncProgress, manifest: { phase: 'done' } }
+        }))
       }
     }
   }

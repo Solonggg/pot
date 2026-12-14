@@ -43,6 +43,7 @@ struct PotApp: App {
                     page("craft") { CraftScreen() }
                     page("items") { ItemsScreen() }
                 }
+                .id(store.dataRevision)
                 .animation(.easeOut(duration: 0.15), value: store.tab)
                 TabBar(selection: $store.tab, onReselect: store.scrollToTop, items: [
                     ("prices", store.t("ios.prices.tab"), "chart.line.uptrend.xyaxis"),

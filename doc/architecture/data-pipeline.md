@@ -1,6 +1,6 @@
 # 数据与管线架构
 
-> 状态：现行。作者：wangjie。数据库事实基准：`shared/data/game.db`，`PRAGMA user_version = 4`。
+> 状态：现行。作者：wangjie。数据库事实基准：`shared/data/game.db`，`PRAGMA user_version = 5`。
 
 ## 设计目标
 
@@ -31,9 +31,12 @@ flowchart LR
 
 - `desktop/resources/terms.json`：翻译术语覆盖。
 - `shared/data/patches.json`：官方公告缓存。
+- `shared/data/dat-schema.json`：`.datc64` 12 张核心游戏表的列偏移与金丝雀校验表，由开发者在版本更新时对照社区 `poe-tool-dev/dat-schema` 维护，PC 客户端可通过 Manifest 热更新同步。
+- `shared/data/baseline-counts.json`：`check:data` 的上版基线行数快照，用于相对跌幅门控（允许正常涨跌，阻断解析坍塌），确认新版本正常变化后用 `check:data --accept-baseline` 更新。
+- `shared/data/data-manifest.json` 与 `shared/data/assets-manifest.json`：由 `npm run pipeline:manifest` 生成的双端 GitHub 手动热更新清单与图标哈希索引（随仓库公开托管于 GitHub，无额外分发服务）。
 - `shared/assets/**/manifest.json`：本地素材索引。
 - `desktop/pipeline/**/data/*.json`：构建输入或机制配置，不是 renderer 直接消费的运行时内容。
-- Electron `userData`：设置、收藏、历史、自定义策略和校准数据。
+- Electron `userData` / iOS `Application Support/GameData/`：设置、收藏、历史、自定义策略、校准数据及热更新数据副本。
 
 新增例外必须说明为什么不属于游戏内容、谁负责更新以及生命周期；不能只因为写 JSON 更方便而绕过 schema。
 
@@ -90,11 +93,14 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 
 | 命令 | 主要职责 |
 |---|---|
+| `npm run patch:radar` | 新版本变化雷达：无副作用对比 trade2、poe2scout、社区 `dat-schema` 与本地解包目录，输出新增赛季/基底/暗金/通货/词缀/筛选器与 `.datc64` 列偏移变化报告 |
 | `npm run pipeline:modifier` | trade2 词缀、筛选、通货和三语数据 |
 | `npm run pipeline:craft` | poe2db 做装词缀、tag、变体权重与物品效果 |
 | `npm run pipeline:atlas` | 异界标记：从解包的游戏文件生成换界石 / 碑牌词缀池与岛屿传言，写入预设 |
 | `npm run pipeline:items` | 物品目录与详情 |
 | `node desktop/pipeline/build-fx-skills/index.mjs` | 宝石、特效、通货/暗金详情和本地 UI 素材 |
+| `npm run pipeline:migrate-v5` | 幂等回填 Schema v5 所需 `item_class` 元数据列、5 个二级索引与 `meta` 版本标识（`game_version`/`data_rev`/`schema_version`），支持 `--game-version` 与 `--data-rev` |
+| `npm run pipeline:manifest` | 生成 `shared/data/data-manifest.json` 与 `shared/data/assets-manifest.json`（供 PC 与 iOS 手动热更新消费） |
 
 抓取脚本应使用已有 HTTP 缓存与 Referer 规则，避免重复消耗外部站点。写库 schema 统一由 `desktop/pipeline/lib/schema.mjs` 定义。
 
@@ -102,16 +108,20 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 
 `pipeline:modifier` 会新建空库，其余管线按顺序往里写，所以必须全部按序重跑：
 
-1. `node pipeline/build-patches/index.mjs`：补丁公告，读论坛前 3 页，大版本帖按新闻版式取正文。
-2. `npm run pipeline:modifier`：旧库改名为 `shared/data/game.db.prev`（不入库）再建新库。
-3. `POT_REFRESH=1 npm run pipeline:craft`：`POT_REFRESH=1` 忽略旧的 poe2db 缓存重新抓取，不加会沿用旧页面。
-4. 用 `node tools/unpack-game.mjs` 解包新版游戏文件后跑 `npm run pipeline:atlas [解包目录]`：预设词缀或传言在新数据里找不到会直接报错，按 `doc/research/game/tablet-presets.md` 的方法复核后改 `pipeline/build-atlas-marks/presets.mjs`。
-5. `POT_REFRESH=1 npm run pipeline:items`：物品区解析数与页面标注的「/N」相差过大会直接报错、不写库（poe2db 改版的信号）。
-6. `POT_REFRESH=1 node pipeline/build-fx-skills/index.mjs`：本机没有 Bundles2 时，技能特效表与宝石颜色从 `game.db.prev` 恢复。
-7. `npm run check:data`、`npm run typecheck`、`npm test`；`modifier_stat` 等精确行数是对账快照，确认变化来自新数据后同步更新检查脚本与测试。
-8. `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures/` 重新导出 iOS 比对样例，再跑 `cd ios && scripts/test.sh`。
+1. `npm run patch:radar -- [解包目录]`：先运行无副作用的新版本变化雷达，确认新增联盟/基底/暗金/通货/词缀/筛选器以及 `.datc64` 列偏移是否有变动；若有偏移变化，先同步更新 `shared/data/dat-schema.json`。
+2. `node pipeline/build-patches/index.mjs`：补丁公告，读论坛前 3 页，大版本帖按新闻版式取正文。
+3. `npm run pipeline:modifier`：旧库改名为 `shared/data/game.db.prev`（不入库）再建新库。
+4. `POT_REFRESH=1 npm run pipeline:craft`：`POT_REFRESH=1` 忽略旧的 poe2db 缓存重新抓取，不加会沿用旧页面。
+5. 用 `node tools/unpack-game.mjs` 解包新版游戏文件后跑 `npm run pipeline:atlas [解包目录]`：预设词缀或传言在新数据里找不到会直接报错，按 `doc/research/game/tablet-presets.md` 的方法复核后改 `pipeline/build-atlas-marks/presets.mjs`。
+6. `POT_REFRESH=1 npm run pipeline:items`：物品区解析数与页面标注的「/N」相差过大会直接报错、不写库（poe2db 改版的信号）。
+7. `POT_REFRESH=1 node pipeline/build-fx-skills/index.mjs`：本机没有 Bundles2 时，技能特效表与宝石颜色从 `game.db.prev` 恢复。
+8. `npm run pipeline:migrate-v5 -- --game-version <新版本号>`：写入新版 `game_version` / `data_rev`、`item_class` 元数据列、二级索引并 `ANALYZE`/`VACUUM`。
+9. `npm run check:data`（确认变动符合预期后执行 `node pipeline/check-data-consistency.mjs --accept-baseline` 更新 `shared/data/baseline-counts.json`）、`npm run typecheck`、`npm test`。
+10. `POT_EXPORT_IOS_FIXTURES=1 npx vitest run test/ios-fixtures/` 重新导出 iOS 比对样例，跑 `npm run export:ios-strings` 同步三语资源，最后跑 `npm run pipeline:manifest` 生成 `shared/data/data-manifest.json` 与 `assets-manifest.json`，推送至 GitHub `main` 后双端点击「检查更新」即可拉取。
 
-## 应用内同步
+## 应用内同步与 GitHub Manifest 手动热更新
+
+### 1. PC 桌面端分域直抓（datasync）
 
 `desktop/src/main/datasync/index.ts` 注册五个同步域：
 
@@ -125,21 +135,30 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 同时刷新物价缓存内嵌的 `meta`（poe2scout 联盟含 `isCurrent` 与 `divinePrice`），
 使标题栏联盟下拉与物价换算同时拿到新赛季；物价站不可用时不影响官方联盟表写入。
 
+### 2. 双端 GitHub Manifest 手动热更新（推荐用于大版本全量更新）
+
+仓库 `Solonggg/pot` 公开托管 `shared/data/data-manifest.json`、`shared/data/game.db`、`shared/data/dat-schema.json`、`ios/Resources/strings.json` 与 `shared/data/assets-manifest.json`。PC 与 iOS 均在「设置」页提供**手动**「检查更新 / 立即更新」入口，不后台静默下载：
+
+- **PC 端**（`desktop/src/main/datasync/manifest-update.ts`）：校验 `schemaVersion <= 5`、`game.db` SHA-256 及 `PRAGMA quick_check` / `user_version`；可选同步 `dat-schema.json` 至 `userData/`；按 `assets-manifest.json` 差量下载新增/变更图标至 `userData/fx-assets/`（`pot-icon://` 优先读取）；通过单飞锁原子替换 `userData/game.db` 并触发缓存失效与 `datasync:changed` 广播。
+- **iOS 端**（`ios/Sources/Data/DataUpdater.swift`）：校验 `schemaVersion <= 5`、CryptoKit SHA-256 及只读打开 `PRAGMA quick_check`；将新库与可选 `strings.json` 原子落盘至 `Application Support/GameData/releases/<rev>/`，差量图标落盘至 `Application Support/GameData/assets/`（`BundleImages` 与 `Strings` 均优先读叠加目录），原子更新 `current.json` 指针并调用 `AppStore.reloadGameData()` 无重启切换。当 App 重新安装/随包 `game.db` 的 `data_rev` 变化时，旧热更新指针自动失效回退至新包内数据。
+
 同一时刻只允许一个同步任务。同步成功后必须：
 
-1. 原子替换生效库。
+1. 原子替换生效库或切换版本指针。
 2. 记录域的 `lastSyncAt`，失败时记录 `lastError`。
-3. 失效 `GameData`、物价详情和 gamefiles 详情缓存。
-4. 广播 `datasync:changed`，由 renderer 按需刷新。
+3. 失效 `GameData`、物价详情、图标/译文和 gamefiles 详情缓存。
+4. 广播 `datasync:changed`（PC）或递增 `dataRevision`（iOS），由界面按需刷新。
 
 物价和补丁有独立同步通道，不并入上述域注册表。
 
 ## 数据健康检查
 
-`npm run check:data` 由 `desktop/pipeline/check-data-consistency.mjs` 执行，至少覆盖：
+`npm run check:data` 由 `desktop/pipeline/check-data-consistency.mjs` 执行，采用「结构不变量 + 基线相对跌幅门控（`shared/data/baseline-counts.json`）」替代脆弱的固定精确行数断言，至少覆盖：
 
-- 25 张预期表存在且非空，关键表行数或下限满足要求。
-- `modifier_stat` 的归属布尔列与历史总量对账。
+- `PRAGMA user_version = 5` 与 5 个热点二级索引全部存在。
+- 26 张预期表存在且非空，关键表行数相对基线不出现异常暴跌（单表跌幅超阈值即拦截）。
+- `item_class` v5 元数据列（可打造类、市集映射类）与 `meta` 版本标识（`game_version`、`data_rev`、`schema_version`）完整。
+- `modifier_stat` 的 10 个 `in_*` 归属列均非空且无孤立行。
 - `PRAGMA foreign_key_check` 无违规。
 - 词缀简中覆盖率达到阈值。
 - tooltip JSON 可解析，物品/宝石分组值域合法。

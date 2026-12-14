@@ -7,7 +7,14 @@
  * author: wangjie
  */
 import { BrowserWindow, ipcMain } from 'electron'
-import { IPC, type DataSyncDomainStatus, type DataSyncProgress, type DataSyncRunResult } from '@shared/ipc'
+import {
+  IPC,
+  type DataSyncDomainStatus,
+  type DataSyncProgress,
+  type DataSyncRunResult,
+  type ManifestApplyResult,
+  type ManifestCheckResult
+} from '@shared/ipc'
 import { readMeta, writeMeta, closeSharedGameDb } from '../gamedata/sqlite'
 import { invalidateGameData } from '../gamedata'
 import { invalidatePricesDetailCache } from '../prices'
@@ -18,6 +25,7 @@ import { runCraftSync } from './craft-domain'
 import { runGameDetailsSync } from './gamedetails-domain'
 import { runItemsSync } from './items-domain'
 import { runLeaguesSync } from './leagues-domain'
+import { applyManifestUpdate, checkManifestUpdate } from './manifest-update'
 
 /** 域注册表：domain key → 执行器（接收进度回调）。 */
 const DOMAINS: Record<string, (push: (ev: DataSyncProgress) => void) => Promise<void>> = {
@@ -94,8 +102,32 @@ export async function runDomain(domain: string): Promise<DataSyncRunResult> {
   }
 }
 
+/** 手动执行 GitHub Manifest 热更新（与单域同步共用 inFlight 互斥锁，成功后全量失效缓存并广播）。 */
+export async function runManifestApply(): Promise<ManifestApplyResult> {
+  if (inFlight) return { ok: false, error: 'IN_PROGRESS' }
+  inFlight = 'manifest'
+  try {
+    const res = await applyManifestUpdate(broadcastProgress)
+    if (res.ok) {
+      invalidateGameDb()
+      broadcastChanged('manifest')
+    } else if (res.error) {
+      recordError('manifest', res.error)
+    }
+    return res
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err)
+    recordError('manifest', msg)
+    return { ok: false, error: msg }
+  } finally {
+    inFlight = null
+  }
+}
+
 /** 注册数据同步 IPC。 */
 export function registerDataSyncIpc(): void {
   ipcMain.handle(IPC.datasyncRun, (_e, domain: string): Promise<DataSyncRunResult> => runDomain(domain))
   ipcMain.handle(IPC.datasyncStatus, (): Record<string, DataSyncDomainStatus> => readMeta().domains)
+  ipcMain.handle(IPC.datasyncCheckManifest, (): Promise<ManifestCheckResult> => checkManifestUpdate())
+  ipcMain.handle(IPC.datasyncApplyManifest, (): Promise<ManifestApplyResult> => runManifestApply())
 }

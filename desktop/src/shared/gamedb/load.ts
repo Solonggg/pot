@@ -152,23 +152,47 @@ const COARSE_CODES = new Set(['Gem', 'Currency', 'Charm', 'Map Fragment', 'Vault
 
 /** 组装做装区块 */
 function loadCraft(db: SqlJsDatabase, meta: Record<string, string>): CraftData {
-  // item_class（原 craft_class 升格，剔除 8 个新增粗类还原 58 装备类）：按 sort 展示序
-  const classList = rows(
-    db,
-    'SELECT code, group_code, name_en, name_cn, name_tw FROM item_class ORDER BY sort'
-  )
-    .filter((r) => !COARSE_CODES.has(s(r[0])))
-    .map((r) => ({
-      code: s(r[0]),
-      group: s(r[1]),
-      label: { en: s(r[2]), cn: s(r[3]) || s(r[2]), tw: s(r[4]) || s(r[2]) }
-    }))
+  // 优先按 Schema v5 列读 item_class 元数据（is_coarse / craftable / trade_category / bone_part / rare_cap / cls_slug），
+  // 兼容旧 v4 工作副本（缺列时退回 COARSE_CODES 过滤）。
+  const classCols = new Set(rows(db, 'PRAGMA table_info(item_class)').map((r) => s(r[1])))
+  const hasV5Cols = classCols.has('is_coarse') && classCols.has('craftable')
+  const classList = hasV5Cols
+    ? rows(
+        db,
+        'SELECT code, group_code, name_en, name_cn, name_tw, craftable, trade_category, bone_part, rare_cap, cls_slug FROM item_class WHERE is_coarse = 0 ORDER BY sort'
+      ).map((r) => ({
+        code: s(r[0]),
+        group: s(r[1]),
+        label: { en: s(r[2]), cn: s(r[3]) || s(r[2]), tw: s(r[4]) || s(r[2]) },
+        craftable: num(r[5]) === 1,
+        tradeCategory: sn(r[6]),
+        bonePart: sn(r[7]),
+        rareCap: r[8] == null ? null : num(r[8]),
+        clsSlug: sn(r[9])
+      }))
+    : rows(db, 'SELECT code, group_code, name_en, name_cn, name_tw FROM item_class ORDER BY sort')
+        .filter((r) => !COARSE_CODES.has(s(r[0])))
+        .map((r) => ({
+          code: s(r[0]),
+          group: s(r[1]),
+          label: { en: s(r[2]), cn: s(r[3]) || s(r[2]), tw: s(r[4]) || s(r[2]) },
+          craftable: undefined as boolean | undefined,
+          tradeCategory: undefined as string | null | undefined,
+          bonePart: undefined as string | null | undefined,
+          rareCap: undefined as number | null | undefined,
+          clsSlug: undefined as string | null | undefined
+        }))
   const classByCode = new Map<string, CraftClass>()
   for (const c of classList) {
     classByCode.set(c.code, {
       code: c.code,
       group: c.group,
       label: c.label,
+      ...(c.craftable !== undefined ? { craftable: c.craftable } : {}),
+      ...(c.tradeCategory !== undefined ? { tradeCategory: c.tradeCategory } : {}),
+      ...(c.bonePart !== undefined ? { bonePart: c.bonePart } : {}),
+      ...(c.rareCap !== undefined ? { rareCap: c.rareCap } : {}),
+      ...(c.clsSlug !== undefined ? { clsSlug: c.clsSlug } : {}),
       prefix: [],
       suffix: [],
       desecrated: { prefix: [], suffix: [] },

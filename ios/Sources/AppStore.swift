@@ -13,8 +13,12 @@ struct SheetItem: Identifiable {
 @MainActor
 @Observable
 final class AppStore {
-    /// game.db 查询；随包库打不开时为 nil，此时各页不显示
-    let gameData: GameDataApi?
+    /// game.db 查询；随包库打不开时为 nil，此时各页不显示（热更新后由 reloadGameData 替换）
+    private(set) var gameData: GameDataApi?
+    /// GitHub Manifest 手动热更新器
+    let dataUpdater = DataUpdater()
+    /// 热更新换库后递增，驱动全部标签页重建并重读最新 game.db
+    private(set) var dataRevision = 0
     let settingsApi: SettingsApi
     let pricesApi: PricesApi
     /// 物价缓存优先读取与同步，同步进度看 progress / isSyncing
@@ -62,18 +66,12 @@ final class AppStore {
     init() {
         let settings = SettingsApi()
         let api = PricesApi()
-        let data = try? GameDataApi(db: GameDB())
+        // 优先打开热更新生效库，失败回退随包 game.db
+        let db = (try? GameDB(path: GameDataStore.activeDBPath()))
+            ?? (try? GameDB(path: Bundle.main.path(forResource: "game", ofType: "db")))
+        let data = db.map(GameDataApi.init)
         gameData = data
-        // 后台预读物价页、物品页用到的大表（首次解析 0.1–0.3 秒），避免在界面线程卡住动画
-        if let data {
-            Task.detached(priority: .utility) {
-                _ = try? data.currencyAlias()
-                _ = try? data.tradeItemRows()
-                _ = try? data.currencyDetails()
-                _ = try? data.uniqueDetails()
-                _ = try? data.itemDetails()
-            }
-        }
+        Self.warmUp(data)
         settingsApi = settings
         pricesApi = api
         pricesSync = PricesSync(api: api, settings: { settings.get() })
@@ -144,5 +142,29 @@ final class AppStore {
     /// 按当前显示语言取文案，{name} 占位用 vars 替换。
     func t(_ key: String, _ vars: [String: String] = [:]) -> String {
         Strings.t(key, lang, vars)
+    }
+
+    /// 热更新完成后重新打开生效 game.db，刷新图片与文案缓存并递增 dataRevision 通知全界面重读
+    func reloadGameData() {
+        let db = (try? GameDB(path: GameDataStore.activeDBPath()))
+            ?? (try? GameDB(path: Bundle.main.path(forResource: "game", ofType: "db")))
+        let next = db.map(GameDataApi.init)
+        gameData = next
+        BundleImages.invalidate()
+        Strings.reload()
+        dataRevision += 1
+        Self.warmUp(next)
+    }
+
+    /// 后台预读物价页、物品页用到的大表（首次解析 0.1–0.3 秒），避免在界面线程卡住动画
+    private static func warmUp(_ data: GameDataApi?) {
+        guard let data else { return }
+        Task.detached(priority: .utility) {
+            _ = try? data.currencyAlias()
+            _ = try? data.tradeItemRows()
+            _ = try? data.currencyDetails()
+            _ = try? data.uniqueDetails()
+            _ = try? data.itemDetails()
+        }
     }
 }

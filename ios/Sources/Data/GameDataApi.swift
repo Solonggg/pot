@@ -31,19 +31,36 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
-    /// S3 词缀基底：剔除粗类和未实装类；中文名为空回退英文（同桌面 loadCraft）。
+    /// S3 词缀基底：优先按 Schema v5 列（is_coarse = 0 AND craftable = 1）动态读取，兼容旧 v4 库回退过滤；中文名为空回退英文。
     func craftClasses() throws -> [CraftClass] {
         try cached("craftClasses") {
-            try db.rows("""
-                SELECT code, group_code, name_en, name_cn, name_tw FROM item_class
-                WHERE code NOT IN ('Gem','Currency','Charm','Map Fragment','Vault Key','Jewel','Unique','Wombgift')
-                  AND code NOT IN ('Claw','Dagger','One Hand Sword','One Hand Axe','Flail','Two Hand Sword','Two Hand Axe','TrapTool')
-                ORDER BY sort
-                """).map { r in
+            let cols = Set((try? db.rows("PRAGMA table_info(item_class)"))?.compactMap { $0[1] } ?? [])
+            let sql = cols.contains("is_coarse") && cols.contains("craftable")
+                ? "SELECT code, group_code, name_en, name_cn, name_tw FROM item_class WHERE is_coarse = 0 AND craftable = 1 ORDER BY sort"
+                : """
+                  SELECT code, group_code, name_en, name_cn, name_tw FROM item_class
+                  WHERE code NOT IN ('Gem','Currency','Charm','Map Fragment','Vault Key','Jewel','Unique','Wombgift')
+                    AND code NOT IN ('Claw','Dagger','One Hand Sword','One Hand Axe','Flail','Two Hand Sword','Two Hand Axe','TrapTool')
+                  ORDER BY sort
+                  """
+            return try db.rows(sql).map { r in
                 let en = r[2] ?? ""
                 let or = { (s: String?) in s?.isEmpty == false ? s! : en }
                 return CraftClass(code: r[0] ?? "", group: r[1] ?? "", label: .init(en: en, cn: or(r[3]), tw: or(r[4])))
             }
+        }
+    }
+
+    /// Schema v5 item_class.trade_category 动态映射（兼容旧 v4 库回退静态 marketCategories 字典）
+    func marketCategoryMap() throws -> [String: String] {
+        try cached("marketCategoryMap") {
+            let cols = Set((try? db.rows("PRAGMA table_info(item_class)"))?.compactMap { $0[1] } ?? [])
+            guard cols.contains("trade_category") else { return marketCategories }
+            var out: [String: String] = [:]
+            for r in try db.rows("SELECT code, trade_category FROM item_class WHERE trade_category IS NOT NULL") {
+                if let code = r[0], let cat = r[1] { out[code] = cat }
+            }
+            return out.isEmpty ? marketCategories : out
         }
     }
 

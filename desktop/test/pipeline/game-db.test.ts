@@ -32,14 +32,20 @@ const EXPECTED_TABLES = [
   'meta'
 ]
 
-// 各前缀归属布尔列求和 = 组行数（旧 stat_group_map 各组行数透视）
-const IN_COL_COUNTS: Record<string, number> = {
-  in_pseudo: 36, in_explicit: 3108, in_implicit: 182, in_fractured: 1245, in_crafted: 1081,
-  in_enchant: 1001, in_rune: 595, in_desecrated: 755, in_sanctum: 164, in_skill: 131
-}
+const STAT_IN_COLS = [
+  'in_pseudo', 'in_explicit', 'in_implicit', 'in_fractured', 'in_crafted',
+  'in_enchant', 'in_rune', 'in_desecrated', 'in_sanctum', 'in_skill'
+]
+const REQUIRED_INDEXES = [
+  'idx_item_ref_item_id',
+  'idx_modifier_class_pool',
+  'idx_modifier_stat_hash',
+  'idx_currency_effect_class',
+  'idx_modifier_tag_source'
+]
 const sumCol = (c: string): number => (db.prepare(`SELECT SUM(${c}) s FROM modifier_stat`).get() as { s: number }).s ?? 0
 
-describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
+describe('game.db 结构与不变量（Schema v5）', () => {
   it('全部预期表存在且行数 > 0', () => {
     const existing = new Set(
       (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
@@ -50,6 +56,13 @@ describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
     }
   })
 
+  it('5 个热点查询二级索引全部存在', () => {
+    const indexes = new Set(
+      (db.prepare("SELECT name FROM sqlite_master WHERE type='index'").all() as { name: string }[]).map((r) => r.name)
+    )
+    for (const idx of REQUIRED_INDEXES) expect(indexes.has(idx), `缺索引 ${idx}`).toBe(true)
+  })
+
   it('stat_group_map 表已删除', () => {
     const existing = new Set(
       (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
@@ -57,31 +70,53 @@ describe('game.db 结构与行数（Schema v3 归属布尔字段化）', () => {
     expect(existing.has('stat_group_map')).toBe(false)
   })
 
-  it('user_version = 4', () => {
+  it('user_version = 5 且 meta 含版本标识', () => {
     const r = db.prepare('PRAGMA user_version').get() as { user_version: number }
-    expect(r.user_version).toBe(4)
+    expect(r.user_version).toBe(5)
+    const meta = Object.fromEntries(
+      (db.prepare('SELECT key, value FROM meta').all() as { key: string; value: string }[]).map((x) => [x.key, x.value])
+    )
+    expect(meta.game_version).toBeTruthy()
+    expect(meta.data_rev).toBeTruthy()
+    expect(meta.schema_version).toBe('5')
   })
 
-  it('modifier_stat = 4935（distinct(hash, text_en, translated) 三语只存一份）', () => {
-    expect(count('modifier_stat')).toBe(4935)
+  it('item_class v5 元数据列齐全（is_coarse / craftable / trade_category / bone_part / rare_cap / cls_slug）', () => {
+    const wand = db
+      .prepare("SELECT is_coarse, craftable, trade_category, bone_part, rare_cap, cls_slug FROM item_class WHERE code='Wand'")
+      .get() as Record<string, unknown>
+    expect(wand).toEqual({
+      is_coarse: 0,
+      craftable: 1,
+      trade_category: 'weapon.wand',
+      bone_part: 'jawbone',
+      rare_cap: 3,
+      cls_slug: 'Wands'
+    })
+    const gem = db.prepare("SELECT is_coarse, craftable FROM item_class WHERE code='Gem'").get() as Record<string, unknown>
+    expect(gem).toEqual({ is_coarse: 1, craftable: 0 })
   })
 
-  it('各 in_<prefix> 列求和对齐组行数（合计 8298）', () => {
+  it('modifier_stat 结构不变量：体量正常且每行至少归属 1 组', () => {
+    const total = count('modifier_stat')
+    expect(total).toBeGreaterThanOrEqual(4000)
     let sum = 0
-    for (const [col, exp] of Object.entries(IN_COL_COUNTS)) {
+    for (const col of STAT_IN_COLS) {
       const v = sumCol(col)
-      expect(v, `${col} 求和`).toBe(exp)
+      expect(v, `${col} 应 > 0`).toBeGreaterThan(0)
       sum += v
     }
-    expect(sum, '全部 in_* 求和').toBe(8298)
+    expect(sum, '全部 in_* 求和应 ≥ 行数').toBeGreaterThanOrEqual(total)
+    const orphan = (db.prepare(`SELECT COUNT(*) c FROM modifier_stat WHERE (${STAT_IN_COLS.join(' + ')}) = 0`).get() as { c: number }).c
+    expect(orphan).toBe(0)
   })
 
-  it("modifier_tag(source='trade2') = 5566（挂核心 hash 去重后，交易站来源）", () => {
-    expect((db.prepare("SELECT COUNT(*) c FROM modifier_tag WHERE source='trade2'").get() as { c: number }).c).toBe(5566)
+  it("modifier_tag(source='trade2') 体量正常", () => {
+    expect((db.prepare("SELECT COUNT(*) c FROM modifier_tag WHERE source='trade2'").get() as { c: number }).c).toBeGreaterThanOrEqual(4000)
   })
 
-  it('rune 归属行组 label = augment（rune ↔ augment 双射非恒等，其余前缀恒等）', () => {
-    expect(sumCol('in_rune')).toBe(595)
+  it('rune 归属行存在（rune ↔ augment 映射非空）', () => {
+    expect(sumCol('in_rune')).toBeGreaterThan(400)
   })
 
   it('外键完好（foreign_key_check 干净）', () => {

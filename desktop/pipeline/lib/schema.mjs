@@ -20,13 +20,17 @@
  * author: wangjie
  */
 
+/** 当前数据库 Schema 版本号（PRAGMA user_version），PC/iOS 均据此做热更新兼容性门控。 */
+export const SCHEMA_VERSION = 5
+
 // 库头：PRAGMA。meta 单行表在 SINGLE_DDL。
 const HEAD_DDL = `
-PRAGMA user_version = 4;
+PRAGMA user_version = ${SCHEMA_VERSION};
 `
 
 /**
- * 物品脊柱域（9 表）。item_class 为全库物品分类主数据；item 为规范物品脊柱（跨来源 name_en 归并，
+ * 物品脊柱域（9 表）。item_class 为全库物品分类主数据（v5 下沉 is_coarse / craftable / trade_category /
+ * bone_part / rare_cap / cls_slug，消除双端 11 处硬编码）；item 为规范物品脊柱（跨来源 name_en 归并，
  * id 稳定 hash）；item_ref 消灭 name_en 软连接；1:1 detail 子表 tt_* 存 tooltip JSON 快照。
  * 各 writer 建库时随 SCHEMA_SQL 创建一次，datasync 单域同步不 DROP（被跨域 FK 引用）。
  */
@@ -34,7 +38,13 @@ const ITEM_DDL = `
 CREATE TABLE item_class (
   code TEXT PRIMARY KEY, group_code TEXT NOT NULL, sort INTEGER NOT NULL,
   name_en TEXT NOT NULL, name_cn TEXT, name_tw TEXT,
-  search_key TEXT
+  search_key TEXT,
+  is_coarse INTEGER NOT NULL DEFAULT 0,
+  craftable INTEGER NOT NULL DEFAULT 1,
+  trade_category TEXT,
+  bone_part TEXT,
+  rare_cap INTEGER,
+  cls_slug TEXT
 ) WITHOUT ROWID;
 
 CREATE TABLE item (

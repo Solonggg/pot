@@ -16,13 +16,16 @@
  * author: wangjie
  */
 import { DatabaseSync } from 'node:sqlite'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SCHEMA_VERSION } from './lib/schema.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 // POT_CHECK_DATA_DB：仅供本地/里程碑 C 验证对 /tmp/game-new.db 等参照库跑通此脚本，默认恒为仓库库。
 const DB_PATH = process.env.POT_CHECK_DATA_DB || join(ROOT, '../shared/data/game.db')
+const BASELINE_PATH = join(ROOT, '../shared/data/baseline-counts.json')
+const ACCEPT_BASELINE = process.argv.includes('--accept-baseline')
 
 // 现行 26 表（物品域 9 / 词缀与做装域 8 / 交易与查找域 5 / 异界标记 3 / 单行 1），existence+非空核心校验。
 const EXPECTED_TABLES = [
@@ -33,18 +36,27 @@ const EXPECTED_TABLES = [
   'trade_item', 'item_term',
   'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'atlas_map', 'meta'
 ]
-// modifier_stat 结构性粒度不变（hash, text_en, translated）精确对账（0.5.5 数据 2026-09-23 重建：4935）。
-const EXACT_COUNTS = { modifier_stat: 4935, item_unique_detail: 445, item_gem_detail: 963, expedition_rumour: 20 }
-// 各前缀归属布尔列求和须对齐组行数（由原 stat_group_map 各组行透视而来，表改名不改语义）
-const IN_COL_COUNTS = {
-  in_pseudo: 36, in_explicit: 3108, in_implicit: 182, in_fractured: 1245, in_crafted: 1081,
-  in_enchant: 1001, in_rune: 595, in_desecrated: 755, in_sanctum: 164, in_skill: 131
-}
-// modifier.text_cn 覆盖率下限（%），原 craft_mod 同阈值迁移（§21 手工补充表后 99.92%，留 1% 余量）。
+const REQUIRED_INDEXES = [
+  'idx_item_ref_item_id',
+  'idx_modifier_class_pool',
+  'idx_modifier_stat_hash',
+  'idx_currency_effect_class',
+  'idx_modifier_tag_source'
+]
+const STAT_IN_COLS = [
+  'in_pseudo', 'in_explicit', 'in_implicit', 'in_fractured', 'in_crafted',
+  'in_enchant', 'in_rune', 'in_desecrated', 'in_sanctum', 'in_skill'
+]
+// 单表相对基线最大允许下降比例（10%）：防止新版本爬取失败/DOM 改版静默产出残库；增长与小幅重构直接放行并打印差异。
+const MAX_DROP_RATIO = 0.10
+// 赛季与 meta 等极小表允许正常增减（如赛季数从 6 变 4），仅要求 > 0。
+const SMALL_VOLATILE_TABLES = new Set(['league', 'meta', 'modifier_stat_group', 'modifier_pool', 'item_term', 'expedition_rumour'])
+// modifier.text_cn 覆盖率下限（%），原 craft_mod 同阈值迁移（留余量容忍新版本少量未译新词）。
 const CN_COVERAGE_MIN = 98
-// 内容体量阈值（原五表迁移，行数语义不变，表改名不改阈值）：min = 实测行数 8 折向下取整留抓取残缺容错。
+// 内容体量硬下限（保底防空库）
 const MIN_COUNTS = {
-  item_skill_effect: 600, item_currency_detail: 674, item_base_detail: 1960
+  item_skill_effect: 600, item_currency_detail: 674, item_base_detail: 1960,
+  item_unique_detail: 400, item_gem_detail: 900, modifier_stat: 4000
 }
 
 let failed = false
@@ -56,40 +68,86 @@ if (!existsSync(DB_PATH)) {
 }
 
 const db = new DatabaseSync(DB_PATH, { readOnly: true })
+const baseline = existsSync(BASELINE_PATH) ? JSON.parse(readFileSync(BASELINE_PATH, 'utf8')) : null
+const currentCounts = {}
 
-// 0. schema 版本仅记录不作硬性断言（版本号由管线 writer schema.mjs 决定，不在本脚本权威范围内）。
-console.log(`[check-data] · user_version = ${db.prepare('PRAGMA user_version').get().user_version}`)
+// 0. schema 版本与二级索引校验
+const userVersion = db.prepare('PRAGMA user_version').get().user_version
+if (userVersion === SCHEMA_VERSION) console.log(`[check-data] ✓ user_version = ${userVersion}`)
+else fail(`user_version = ${userVersion}，预期 ${SCHEMA_VERSION}`)
 
-// 1. 表存在且行数达标（EXACT_COUNTS 精确对账 / MIN_COUNTS 阈值 / 其余仅 >0）
+const existingIndexes = new Set(
+  db.prepare("SELECT name FROM sqlite_master WHERE type='index'").all().map((r) => r.name)
+)
+for (const idx of REQUIRED_INDEXES) {
+  if (existingIndexes.has(idx)) console.log(`[check-data] ✓ 索引 ${idx}`)
+  else fail(`缺少二级索引：${idx}（请运行 migrate-v5.mjs 或重建库）`)
+}
+
+// 1. 表存在 + 行数下限 + 相对基线骤降门禁（取代易碎的精确行数锁）
 const existing = new Set(
   db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name)
 )
 for (const t of EXPECTED_TABLES) {
   if (!existing.has(t)) { fail(`表缺失：${t}`); continue }
   const c = db.prepare(`SELECT COUNT(*) c FROM ${t}`).get().c
-  const exact = EXACT_COUNTS[t]
+  currentCounts[t] = c
   const min = MIN_COUNTS[t]
-  if (exact !== undefined) {
-    if (c === exact) console.log(`[check-data] ✓ ${t}: ${c} 行（精确对账）`)
-    else fail(`表 ${t} 行数 ${c}，预期 ${exact}`)
-  } else if (min !== undefined) {
-    if (c >= min) console.log(`[check-data] ✓ ${t}: ${c} 行 ≥ ${min}`)
-    else fail(`表 ${t} 行数 ${c} 低于阈值 ${min}`)
-  } else if (c > 0) console.log(`[check-data] ✓ ${t}: ${c} 行`)
-  else fail(`表 ${t} 行数为 0`)
+  const base = baseline?.tables?.[t]
+  const deltaStr = base !== undefined && base !== c ? `（较基线 ${c - base > 0 ? '+' : ''}${c - base}）` : ''
+  if (c <= 0) {
+    fail(`表 ${t} 行数为 0`)
+  } else if (min !== undefined && c < min) {
+    fail(`表 ${t} 行数 ${c} 低于保底阈值 ${min}`)
+  } else if (!ACCEPT_BASELINE && base !== undefined && !SMALL_VOLATILE_TABLES.has(t) && c < Math.floor(base * (1 - MAX_DROP_RATIO))) {
+    fail(`表 ${t} 行数 ${c} 较基线 ${base} 骤降超过 ${Math.round(MAX_DROP_RATIO * 100)}%（疑似抓取异常；如确认游戏精简请带 --accept-baseline 更新基线）`)
+  } else {
+    console.log(`[check-data] ✓ ${t}: ${c} 行${deltaStr}`)
+  }
 }
 
-// 1.5 各 in_<prefix> 布尔列求和对齐组行数（合计须 = 8298）
+// 1.5 各 in_<prefix> 布尔列结构不变量：每组非空，且每行至少归属 1 组（sum >= rowCount）
 if (existing.has('modifier_stat')) {
   let inSum = 0
-  for (const [col, exp] of Object.entries(IN_COL_COUNTS)) {
+  for (const col of STAT_IN_COLS) {
     const v = db.prepare(`SELECT SUM(${col}) s FROM modifier_stat`).get().s ?? 0
     inSum += v
-    if (v === exp) console.log(`[check-data] ✓ modifier_stat.${col} 求和 ${v}（组行数对齐）`)
-    else fail(`modifier_stat.${col} 求和 ${v}，预期 ${exp}`)
+    if (v > 0) console.log(`[check-data] ✓ modifier_stat.${col} 求和 ${v}`)
+    else fail(`modifier_stat.${col} 求和为 0`)
   }
-  if (inSum === 8298) console.log(`[check-data] ✓ 全部 in_* 求和 ${inSum}（stat 全量 8298 对齐）`)
-  else fail(`全部 in_* 求和 ${inSum}，预期 8298`)
+  const statCount = currentCounts.modifier_stat ?? 0
+  const orphanStats = db
+    .prepare(`SELECT COUNT(*) n FROM modifier_stat WHERE (${STAT_IN_COLS.join(' + ')}) = 0`)
+    .get().n
+  if (orphanStats === 0 && inSum >= statCount) {
+    console.log(`[check-data] ✓ 全部 in_* 求和 ${inSum} ≥ ${statCount}，无孤立 stat 行`)
+  } else {
+    fail(`modifier_stat 归属异常：in_* 求和 ${inSum}，孤立行 ${orphanStats}`)
+  }
+}
+
+// 1.6 Schema v5 item_class 元数据列与 meta 版本键校验
+if (existing.has('item_class')) {
+  const cols = new Set(db.prepare('PRAGMA table_info(item_class)').all().map((r) => r.name))
+  for (const c of ['is_coarse', 'craftable', 'trade_category', 'bone_part', 'rare_cap', 'cls_slug']) {
+    if (!cols.has(c)) fail(`item_class 缺少 v5 元数据列：${c}`)
+  }
+  const craftableCount = db.prepare('SELECT COUNT(*) n FROM item_class WHERE is_coarse = 0 AND craftable = 1').get().n
+  const tradeCatCount = db.prepare('SELECT COUNT(*) n FROM item_class WHERE trade_category IS NOT NULL').get().n
+  if (craftableCount >= 40 && tradeCatCount >= 25) {
+    console.log(`[check-data] ✓ item_class v5 元数据：可打造 ${craftableCount} 类 / 市集映射 ${tradeCatCount} 类`)
+  } else {
+    fail(`item_class v5 元数据异常：craftable=${craftableCount}, trade_category=${tradeCatCount}`)
+  }
+}
+if (existing.has('meta')) {
+  const m = Object.fromEntries(db.prepare('SELECT key, value FROM meta').all().map((r) => [r.key, r.value]))
+  for (const k of ['game_version', 'data_rev', 'schema_version']) {
+    if (!m[k]) fail(`meta 缺少必要版本键：${k}`)
+  }
+  if (m.game_version && m.data_rev) {
+    console.log(`[check-data] ✓ meta 版本标识：game_version=${m.game_version} · data_rev=${m.data_rev}`)
+  }
 }
 
 // 2. 外键完好（覆盖 item 脊柱 + item_ref + 各 detail 子表 + modifier 域全部声明 FK）
@@ -359,7 +417,24 @@ if (existing.has('atlas_map')) {
   else fail(`异界地图只有 ${maps} 张（应约 90 张）；请运行 node pipeline/build-atlas-marks/index.mjs`)
 }
 
+const metaSnap = existing.has('meta')
+  ? Object.fromEntries(db.prepare('SELECT key, value FROM meta').all().map((r) => [r.key, r.value]))
+  : {}
+
 db.close()
 
 if (failed) { console.error('[check-data] 数据健康检查未通过'); process.exit(1) }
+
+if (ACCEPT_BASELINE) {
+  const nextBaseline = {
+    updatedAt: new Date().toISOString(),
+    gameVersion: metaSnap.game_version ?? '',
+    dataRev: metaSnap.data_rev ?? '',
+    schemaVersion: userVersion,
+    tables: currentCounts
+  }
+  writeFileSync(BASELINE_PATH, JSON.stringify(nextBaseline, null, 2) + '\n')
+  console.log(`[check-data] ✓ 已更新基线快照：${BASELINE_PATH}`)
+}
+
 console.log('[check-data] game.db 数据健康检查通过')

@@ -1,6 +1,8 @@
 # game.db 当前设计
 
-> 状态：现行。作者：wangjie。Schema 版本：v7，26 张业务表（`schema.mjs` 同步声明 5 个热点二级索引）。
+> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 5`（逻辑设计 v8），26 张业务表 + 5 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+>
+> `user_version = 5` / v8 变更（2026-12-14）：`item_class` 新增 6 个数据驱动元数据列（`is_coarse`、`craftable`、`trade_category`、`bone_part`、`rare_cap`、`cls_slug`），由 `desktop/pipeline/lib/class-metadata.mjs` 统一生成，消除双端代码对装备分类的硬编码；落盘 5 个热点二级索引；`meta` 新增 `game_version`、`data_rev`、`schema_version` 版本标识供双端 Manifest 热更新比对。
 >
 > v7 变更（2026-09-27）：新增 `atlas_map`（异界地图页可标记的普通地图）。
 >
@@ -47,7 +49,7 @@ flowchart LR
 
 | 表 | 关键职责 |
 |---|---|
-| `item_class` | 全库物品分类主数据 |
+| `item_class` | 全库物品分类主数据；v5 扩展 `is_coarse`（粗粒度过滤项）、`craftable`（是否进入做装类别）、`trade_category`（trade2 交易大类映射）、`bone_part`（渎灵遗骨部位）、`rare_cap`（稀有词缀上限）、`cls_slug`（poe2db 路由段），由 `desktop/pipeline/lib/class-metadata.mjs` 统一填充 |
 | `item` | 规范物品；kind 为 `base`、`unique`、`currency`、`gem` 或 `socketable`。`market_*` 列为 trade2 官方镜像（API 通货标识 / 官方排序 / trade2 官方译名 / CDN 图标），与 poe2db 系 `name_cn/tw` 是两套并存的官方译名体系 |
 | `item_ref` | `source + ext_key` 到 `item.id` 的硬连接 |
 | `item_base_detail` | 基础物品与 poe2db 目录维度 |
@@ -101,7 +103,15 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 
 ### 单行域
 
-- `meta`：各来源版本与构建时间。
+- `meta`：各来源版本、构建时间与双端热更新版本标识（`game_version`、`data_rev`、`schema_version`）。
+
+### 二级索引（`INDEX_DDL`）
+
+- `idx_item_ref_item_id`：`item_ref(item_id, source)`
+- `idx_modifier_class_pool`：`modifier(class_code, pool)`
+- `idx_modifier_stat_hash`：`modifier(stat_hash)`
+- `idx_currency_effect_class`：`item_currency_effect(class_code, kind)`
+- `idx_modifier_tag_source`：`modifier_tag(source, kind, key)`
 
 ## 写入所有权
 
@@ -130,7 +140,7 @@ poe2db/poe2wiki 出处）。机制参数变化必然伴随行为代码改版，�
 |---|---|
 | `meta` | `key`、`value` |
 | `league` | `id`、`realm`、`text`、`sort` |
-| `item_class` | `code`、`group_code`、`name_en`、`name_cn`、`name_tw`、`sort`、`search_key`（市集类别搜索） |
+| `item_class` | `code`、`group_code`、`name_en`、`name_cn`、`name_tw`、`sort`、`search_key`（市集类别搜索）、`is_coarse`、`craftable`、`trade_category`（v5 数据驱动做装与市集类别映射，向下兼容 v4 兜底） |
 | `modifier` | `id`、`gen`、`family`、`name`、`tier`、`ilvl`、`weight`、`stat_scope`、`stat_hash`、`text_en`、`text_cn`、`text_tw`、`class_code`、`pool`、`search_key`、`fixed`（固定值词缀） |
 | `modifier_pool` | `pool`、`sort`、`name_en`、`name_cn`、`name_tw`（词缀页其余词缀池段名） |
 | `item` | `id`、`name_en`、`kind`、`class_code`、`base_type_en`、`name_cn`、`name_tw`、`market_id`、`market_sort`、`market_name_cn`、`market_name_tw`、`icon`、`sort`、`search_key` |

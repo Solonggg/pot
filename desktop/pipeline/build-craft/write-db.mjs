@@ -19,6 +19,7 @@
  * author: wangjie
  */
 import { CRAFT_TABLES, statStreamSql } from '../lib/schema.mjs'
+import { enrichItemClasses } from '../lib/class-metadata.mjs'
 import { createTranslator } from '../lib/translate-stats.mjs'
 import { createManualFiller } from '../lib/manual-mod-translations.mjs'
 import { itemId } from '../lib/item-id.mjs'
@@ -415,6 +416,9 @@ export function writeCraftDb(db, craftObj, aux) {
   for (const [key, arr] of Object.entries(tags.byFamily ?? {})) {
     for (const tag of arr) { const info = insTag.run('family', key, tag); if (info.changes) st.tag++ }
   }
+
+  // ---- item_class v5 扩展元数据回填 ----
+  enrichItemClasses(db)
 
   // ---- meta ----
   const insMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)')

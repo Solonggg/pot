@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "gameVersion": "0.5.5",
+  "note": "Pot 依赖的 PoE2 .datc64 表列偏移单一真相源（可随 GitHub Manifest 热更新同步到 PC 端）。运行 npm run patch:radar 可自动与 poe-tool-dev/dat-schema 社区最新版比对偏移漂移。",
+  "tables": {
+    "WorldAreas": {
+      "path": "data/balance/worldareas.datc64",
+      "minRows": 100,
+      "canary": { "stringCol": "Id", "anchors": ["Map"] },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" },
+        "Name": { "offset": 8, "type": "string", "localized": true }
+      }
+    },
+    "EndgameMaps": {
+      "path": "data/balance/endgamemaps.datc64",
+      "minRows": 50,
+      "canary": { "stringCol": "Rumour", "allowEmpty": true },
+      "columns": {
+        "WorldArea": { "offset": 0, "type": "foreignrow" },
+        "MapPin": { "offset": 60, "type": "foreignrow" },
+        "CorruptedPin": { "offset": 108, "type": "foreignrow" },
+        "CompletedPin": { "offset": 132, "type": "foreignrow" },
+        "Rumour": { "offset": 227, "type": "string", "localized": true }
+      }
+    },
+    "EndgameMapPins": {
+      "path": "data/balance/endgamemappins.datc64",
+      "minRows": 5,
+      "canary": { "stringCol": "Id", "anchors": ["DefaultTower"] },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" },
+        "UnreachablePin": { "offset": 8, "type": "foreignrow" },
+        "ReachablePin": { "offset": 24, "type": "foreignrow" },
+        "SelectedPin": { "offset": 40, "type": "foreignrow" },
+        "FailedPin": { "offset": 56, "type": "foreignrow" },
+        "CompletedPin": { "offset": 72, "type": "foreignrow" }
+      }
+    },
+    "EndgameMapLocations": {
+      "path": "data/balance/endgamemaplocations.datc64",
+      "minRows": 50,
+      "columns": {
+        "EndgameMap": { "offset": 0, "type": "foreignrow" },
+        "Biomes": { "offset": 20, "type": "array:foreignrow" }
+      }
+    },
+    "EndgameMapAtlas": {
+      "path": "data/balance/endgamemapatlas.datc64",
+      "minRows": 10,
+      "columns": {
+        "OverridePin": { "offset": 104, "type": "foreignrow" }
+      }
+    },
+    "MiscAnimated": {
+      "path": "data/balance/miscanimated.datc64",
+      "minRows": 100,
+      "canary": { "stringCol": "AOFile", "anchors": [".ao"] },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" },
+        "AOFile": { "offset": 8, "type": "string" },
+        "Hash": { "offset": 40, "type": "u32" }
+      }
+    },
+    "Mods": {
+      "path": "data/balance/mods.datc64",
+      "minRows": 1000,
+      "canary": { "stringCol": "Id" },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" },
+        "Stat1": { "offset": 30, "type": "foreignrow" },
+        "Stat2": { "offset": 46, "type": "foreignrow" },
+        "Stat3": { "offset": 62, "type": "foreignrow" },
+        "Stat4": { "offset": 78, "type": "foreignrow" },
+        "Domain": { "offset": 94, "type": "u32" },
+        "GenerationType": { "offset": 106, "type": "u32" },
+        "Stat1Min": { "offset": 126, "type": "i32" },
+        "SpawnWeight_Tags": { "offset": 158, "type": "array:foreignrow" },
+        "SpawnWeight_Values": { "offset": 677, "type": "array:i32" }
+      }
+    },
+    "Stats": {
+      "path": "data/balance/stats.datc64",
+      "minRows": 1000,
+      "canary": { "stringCol": "Id" },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" }
+      }
+    },
+    "Tags": {
+      "path": "data/balance/tags.datc64",
+      "minRows": 100,
+      "canary": { "stringCol": "Id", "anchors": ["default"] },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" }
+      }
+    },
+    "BaseItemTypes": {
+      "path": "data/balance/baseitemtypes.datc64",
+      "minRows": 500,
+      "canary": { "stringCol": "Name" },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" },
+        "Name": { "offset": 32, "type": "string", "localized": true }
+      }
+    },
+    "Words": {
+      "path": "data/balance/words.datc64",
+      "minRows": 500,
+      "canary": { "stringCol": "Text" },
+      "columns": {
+        "Text": { "offset": 48, "type": "string", "localized": true }
+      }
+    },
+    "CurrencyExchangeCategories": {
+      "path": "data/balance/currencyexchangecategories.datc64",
+      "minRows": 5,
+      "canary": { "stringCol": "Id", "anchors": ["Currency"] },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" },
+        "Name": { "offset": 8, "type": "string", "localized": true }
+      }
+    }
+  }
+}
