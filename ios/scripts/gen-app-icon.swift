@@ -1,12 +1,11 @@
 #!/usr/bin/env swift
-// 生成 Pot iOS 极简风格应用图标（1024×1024 无透明通道 PNG，含默认 / 深色 / 色调三套 iOS 18+ 外观）。
-// 设计语言：暖黑曜石基底（对齐 Palette.bgDeep #15110B）× 四面锻金棱晶 × 镂空暗核 × 细金光环。
+// 生成 Pot iOS 应用图标（1024×1024 无透明通道 RGB PNG，支持默认 / 深色 / 色调三套 iOS 18+ 外观）。
+// 图形来源：开源图标库 Phosphor Icons（MIT License）`flask-duotone.svg`（https://phosphoricons.com）。
+// 配色对齐 Pot 视觉规范（Palette.bgDeep #15110B、surface #241E16、gold #C6AD78 / #FFE6A0）。
 // 用法：swift ios/scripts/gen-app-icon.swift [输出目录，默认 ios/Sources/Assets.xcassets/AppIcon.appiconset]
 // author: wangjie
 import Cocoa
 import CoreGraphics
-
-enum Appearance { case standard, dark, tinted }
 
 let defaultOut = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
@@ -16,283 +15,122 @@ let defaultOut = URL(fileURLWithPath: #filePath)
 let outDir = CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : defaultOut
 try FileManager.default.createDirectory(atPath: outDir, withIntermediateDirectories: true)
 
+// Phosphor Icons (MIT License) — assets/duotone/flask-duotone.svg (256x256 viewBox)
+let liquidPath = "M208,216H48a8,8,0,0,1-6.86-12.12l30.48-50.8h0c13.23-2.48,32-1.41,56.37,10.92,32.25,16.33,54.75,12.91,67.5,7.65h0l19.34,32.23A8,8,0,0,1,208,216Z"
+let outlinePath = "M221.69,199.77,160,96.92V40h8a8,8,0,0,0,0-16H88a8,8,0,0,0,0,16h8V96.92L34.31,199.77A16,16,0,0,0,48,224H208a16,16,0,0,0,13.72-24.23ZM110.86,103.25A7.93,7.93,0,0,0,112,99.14V40h32V99.14a7.93,7.93,0,0,0,1.14,4.11L183.36,167c-12,2.37-29.07,1.37-51.75-10.11-15.91-8.05-31.05-12.32-45.22-12.81ZM48,208l28.54-47.58c14.25-1.73,30.31,1.85,47.82,10.72,19,9.61,35,12.88,48,12.88a69.89,69.89,0,0,0,19.55-2.7L208,208Z"
+
+struct Theme {
+    let filename: String
+    let bgTop: String
+    let bgBot: String
+    let glowColor: String
+    let glowOpacity: String
+    let liquidTop: String
+    let liquidBot: String
+    let liquidOpacity: String
+    let strokeTop: String
+    let strokeMid: String
+    let strokeBot: String
+}
+
+let themes: [Theme] = [
+    Theme(
+        filename: "AppIcon.png",
+        bgTop: "#241E16", bgBot: "#120E09",
+        glowColor: "#D4B26A", glowOpacity: "0.18",
+        liquidTop: "#F5C663", liquidBot: "#C6862C", liquidOpacity: "0.42",
+        strokeTop: "#FDEEC4", strokeMid: "#D4B97E", strokeBot: "#A68649"
+    ),
+    Theme(
+        filename: "AppIcon-Dark.png",
+        bgTop: "#18140F", bgBot: "#090705",
+        glowColor: "#E8C77C", glowOpacity: "0.20",
+        liquidTop: "#FBD070", liquidBot: "#D29234", liquidOpacity: "0.46",
+        strokeTop: "#FFF5D6", strokeMid: "#E2C78C", strokeBot: "#B49354"
+    ),
+    Theme(
+        filename: "AppIcon-Tinted.png",
+        bgTop: "#222222", bgBot: "#101010",
+        glowColor: "#FFFFFF", glowOpacity: "0.10",
+        liquidTop: "#FFFFFF", liquidBot: "#CFCFCF", liquidOpacity: "0.30",
+        strokeTop: "#FFFFFF", strokeMid: "#DFDFDF", strokeBot: "#B5B5B5"
+    )
+]
+
+func svgContent(for t: Theme) -> String {
+    """
+    <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+      <defs>
+        <linearGradient id="bg" x1="0.15" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stop-color="\(t.bgTop)"/>
+          <stop offset="100%" stop-color="\(t.bgBot)"/>
+        </linearGradient>
+        <radialGradient id="glow" cx="50%" cy="56%" r="48%">
+          <stop offset="0%" stop-color="\(t.glowColor)" stop-opacity="\(t.glowOpacity)"/>
+          <stop offset="100%" stop-color="\(t.glowColor)" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="\(t.liquidTop)"/>
+          <stop offset="100%" stop-color="\(t.liquidBot)"/>
+        </linearGradient>
+        <linearGradient id="fg" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="\(t.strokeTop)"/>
+          <stop offset="52%" stop-color="\(t.strokeMid)"/>
+          <stop offset="100%" stop-color="\(t.strokeBot)"/>
+        </linearGradient>
+        <filter id="shadow" x="-15%" y="-15%" width="130%" height="140%">
+          <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+        </filter>
+      </defs>
+      <rect width="1024" height="1024" fill="url(#bg)"/>
+      <rect width="1024" height="1024" fill="url(#glow)"/>
+      <g transform="translate(192, 186) scale(2.5)" filter="url(#shadow)">
+        <path d="\(liquidPath)" fill="url(#liq)" opacity="\(t.liquidOpacity)"/>
+        <path d="\(outlinePath)" fill="url(#fg)"/>
+      </g>
+    </svg>
+    """
+}
+
+let tmpDir = FileManager.default.temporaryDirectory.appendingPathComponent("pot-icon-\(UUID().uuidString)")
+try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
+defer { try? FileManager.default.removeItem(at: tmpDir) }
+
 let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
 
-func cgColor(_ hex: UInt32, _ alpha: CGFloat = 1.0) -> CGColor {
-    let r = CGFloat((hex >> 16) & 0xFF) / 255.0
-    let g = CGFloat((hex >> 8) & 0xFF) / 255.0
-    let b = CGFloat(hex & 0xFF) / 255.0
-    return CGColor(colorSpace: sRGB, components: [r, g, b, alpha])!
-}
+for t in themes {
+    let svgURL = tmpDir.appendingPathComponent(t.filename + ".svg")
+    try svgContent(for: t).write(to: svgURL, atomically: true, encoding: .utf8)
 
-func makeContext(width: Int = 1024, height: Int = 1024) -> CGContext {
-    let ctx = CGContext(
-        data: nil,
-        width: width,
-        height: height,
-        bitsPerComponent: 8,
-        bytesPerRow: 0,
-        space: sRGB,
+    let proc = Process()
+    proc.executableURL = URL(fileURLWithPath: "/usr/bin/qlmanage")
+    proc.arguments = ["-t", "-s", "1024", "-o", tmpDir.path, svgURL.path]
+    proc.standardOutput = Pipe()
+    proc.standardError = Pipe()
+    try proc.run()
+    proc.waitUntilExit()
+    guard proc.terminationStatus == 0 else { fatalError("qlmanage failed for \(t.filename)") }
+
+    let renderedURL = tmpDir.appendingPathComponent(svgURL.lastPathComponent + ".png")
+    guard let nsImg = NSImage(contentsOf: renderedURL),
+          let cg = nsImg.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
+        fatalError("Failed to load rasterized PNG for \(t.filename)")
+    }
+
+    // 重绘到无透明通道 8-bit sRGB PNG（App Store 要求 AppIcon 不可带 alpha）
+    guard let ctx = CGContext(
+        data: nil, width: 1024, height: 1024,
+        bitsPerComponent: 8, bytesPerRow: 0, space: sRGB,
         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
-    )!
-    ctx.setAllowsAntialiasing(true)
-    ctx.setShouldAntialias(true)
+    ) else { fatalError("Failed to create CGContext") }
     ctx.interpolationQuality = .high
-    return ctx
+    ctx.draw(cg, in: CGRect(x: 0, y: 0, width: 1024, height: 1024))
+
+    guard let flat = ctx.makeImage(),
+          let png = NSBitmapImageRep(cgImage: flat).representation(using: .png, properties: [:]) else {
+        fatalError("Failed to encode opaque PNG for \(t.filename)")
+    }
+    try png.write(to: URL(fileURLWithPath: "\(outDir)/\(t.filename)"))
 }
 
-func savePNG(_ ctx: CGContext, to path: String) throws {
-    guard let img = ctx.makeImage() else { fatalError("Failed to create CGImage") }
-    let rep = NSBitmapImageRep(cgImage: img)
-    guard let data = rep.representation(using: .png, properties: [:]) else {
-        fatalError("Failed to encode PNG")
-    }
-    try data.write(to: URL(fileURLWithPath: path))
-}
-
-func drawLinearGradient(_ ctx: CGContext, colors: [CGColor], locs: [CGFloat], start: CGPoint, end: CGPoint) {
-    let grad = CGGradient(colorsSpace: sRGB, colors: colors as CFArray, locations: locs)!
-    ctx.drawLinearGradient(grad, start: start, end: end, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
-}
-
-func drawRadialGradient(_ ctx: CGContext, colors: [CGColor], locs: [CGFloat], center: CGPoint, radius: CGFloat) {
-    let grad = CGGradient(colorsSpace: sRGB, colors: colors as CFArray, locations: locs)!
-    ctx.drawRadialGradient(grad, startCenter: center, startRadius: 0, endCenter: center, endRadius: radius, options: [.drawsAfterEndLocation])
-}
-
-func roundedPolygonPath(points: [CGPoint], radius: CGFloat) -> CGPath {
-    let path = CGMutablePath()
-    let count = points.count
-    for i in 0..<count {
-        let prev = points[(i + count - 1) % count]
-        let curr = points[i]
-        let next = points[(i + 1) % count]
-        let v1 = CGVector(dx: prev.x - curr.x, dy: prev.y - curr.y)
-        let v2 = CGVector(dx: next.x - curr.x, dy: next.y - curr.y)
-        let len1 = hypot(v1.dx, v1.dy)
-        let len2 = hypot(v2.dx, v2.dy)
-        let r = min(radius, min(len1, len2) * 0.45)
-        let p1 = CGPoint(x: curr.x + v1.dx / len1 * r, y: curr.y + v1.dy / len1 * r)
-        let p2 = CGPoint(x: curr.x + v2.dx / len2 * r, y: curr.y + v2.dy / len2 * r)
-        if i == 0 {
-            path.move(to: p1)
-        } else {
-            path.addLine(to: p1)
-        }
-        path.addQuadCurve(to: p2, control: curr)
-    }
-    path.closeSubpath()
-    return path
-}
-
-func drawBackground(_ ctx: CGContext, appearance: Appearance) {
-    switch appearance {
-    case .standard:
-        // 暖黑曜石微梯度底（对齐 Pot Palette.bgDeep #15110B 与 surface #241E16）
-        drawLinearGradient(
-            ctx,
-            colors: [cgColor(0x272017), cgColor(0x18130D), cgColor(0x0D0A06)],
-            locs: [0.0, 0.52, 1.0],
-            start: CGPoint(x: 160, y: 1024),
-            end: CGPoint(x: 864, y: 0)
-        )
-        // 柔和中心暖金漫反射，突出棱晶浮雕层次
-        ctx.saveGState()
-        drawRadialGradient(
-            ctx,
-            colors: [cgColor(0xD4B87E, 0.17), cgColor(0x8C6B32, 0.05), cgColor(0x000000, 0.0)],
-            locs: [0.0, 0.46, 1.0],
-            center: CGPoint(x: 512, y: 544),
-            radius: 520
-        )
-        ctx.restoreGState()
-        // 边缘极淡暗角，贴合 iOS 26 玻璃高光边
-        ctx.saveGState()
-        drawRadialGradient(
-            ctx,
-            colors: [cgColor(0x000000, 0.0), cgColor(0x000000, 0.26)],
-            locs: [0.58, 1.0],
-            center: CGPoint(x: 512, y: 512),
-            radius: 740
-        )
-        ctx.restoreGState()
-
-    case .dark:
-        // 深色主屏：更深邃的暗黑曜石底，高对比暖金发光
-        drawLinearGradient(
-            ctx,
-            colors: [cgColor(0x191510), cgColor(0x0F0C08), cgColor(0x070504)],
-            locs: [0.0, 0.54, 1.0],
-            start: CGPoint(x: 180, y: 1024),
-            end: CGPoint(x: 844, y: 0)
-        )
-        ctx.saveGState()
-        drawRadialGradient(
-            ctx,
-            colors: [cgColor(0xE8CE96, 0.19), cgColor(0x8C6B32, 0.045), cgColor(0x000000, 0.0)],
-            locs: [0.0, 0.44, 1.0],
-            center: CGPoint(x: 512, y: 536),
-            radius: 490
-        )
-        ctx.restoreGState()
-
-    case .tinted:
-        // iOS 色调外观：中性深灰底 + 高对比单色白银几何主体，供系统着色
-        drawLinearGradient(
-            ctx,
-            colors: [cgColor(0x222222), cgColor(0x131313), cgColor(0x0B0B0B)],
-            locs: [0.0, 0.55, 1.0],
-            start: CGPoint(x: 200, y: 1024),
-            end: CGPoint(x: 824, y: 0)
-        )
-        ctx.saveGState()
-        drawRadialGradient(
-            ctx,
-            colors: [cgColor(0xFFFFFF, 0.10), cgColor(0x000000, 0.0)],
-            locs: [0.0, 1.0],
-            center: CGPoint(x: 512, y: 536),
-            radius: 460
-        )
-        ctx.restoreGState()
-    }
-}
-
-func renderIcon(appearance: Appearance, to path: String) throws {
-    let ctx = makeContext()
-    drawBackground(ctx, appearance: appearance)
-
-    let cx: CGFloat = 512
-    let cy: CGFloat = 512
-
-    // 1. 极细外环（呼应异界罗盘与宝石镶座，留足 >16% 安全边距）
-    let haloR: CGFloat = 344
-    ctx.saveGState()
-    ctx.addEllipse(in: CGRect(x: cx - haloR, y: cy - haloR, width: haloR * 2, height: haloR * 2))
-    let haloColor: CGColor = switch appearance {
-    case .standard: cgColor(0xC6AD78, 0.18)
-    case .dark:     cgColor(0xE0C68E, 0.22)
-    case .tinted:   cgColor(0xFFFFFF, 0.16)
-    }
-    ctx.setStrokeColor(haloColor)
-    ctx.setLineWidth(3.5)
-    ctx.strokePath()
-    ctx.restoreGState()
-
-    // 2. 四面锻金棱晶外轮廓（光学居中、黄金比例 0.78）
-    let pTop   = CGPoint(x: cx, y: cy + 302)
-    let pRight = CGPoint(x: cx + 234, y: cy)
-    let pBot   = CGPoint(x: cx, y: cy - 302)
-    let pLeft  = CGPoint(x: cx - 234, y: cy)
-    let pMid   = CGPoint(x: cx, y: cy)
-
-    let hull = roundedPolygonPath(points: [pTop, pRight, pBot, pLeft], radius: 34)
-
-    // 柔和悬浮投影
-    ctx.saveGState()
-    ctx.setShadow(
-        offset: CGSize(width: 0, height: -20),
-        blur: 50,
-        color: cgColor(0x000000, appearance == .tinted ? 0.52 : 0.68)
-    )
-    ctx.addPath(hull)
-    ctx.setFillColor(cgColor(0x0E0A06))
-    ctx.fillPath()
-    ctx.restoreGState()
-
-    // 3. 四面切面着色（左上主光 135°，四档明暗分明）
-    ctx.saveGState()
-    ctx.addPath(hull)
-    ctx.clip()
-
-    func fillFacet(_ pts: [CGPoint], colors: [CGColor], start: CGPoint, end: CGPoint) {
-        let p = CGMutablePath()
-        p.move(to: pts[0])
-        for pt in pts.dropFirst() { p.addLine(to: pt) }
-        p.closeSubpath()
-        ctx.saveGState()
-        ctx.addPath(p)
-        ctx.clip()
-        drawLinearGradient(ctx, colors: colors, locs: [0.0, 1.0], start: start, end: end)
-        ctx.restoreGState()
-    }
-
-    switch appearance {
-    case .standard:
-        fillFacet([pTop, pMid, pLeft],  colors: [cgColor(0xFFF7D8), cgColor(0xDFC487)], start: pTop, end: pLeft)
-        fillFacet([pTop, pRight, pMid], colors: [cgColor(0xD3B678), cgColor(0xA68545)], start: pTop, end: pRight)
-        fillFacet([pLeft, pMid, pBot],  colors: [cgColor(0xB69555), cgColor(0x7C5E2B)], start: pMid, end: pBot)
-        fillFacet([pRight, pBot, pMid], colors: [cgColor(0x84652E), cgColor(0x4E3916)], start: pMid, end: pBot)
-    case .dark:
-        fillFacet([pTop, pMid, pLeft],  colors: [cgColor(0xFFFBE6), cgColor(0xE9CE93)], start: pTop, end: pLeft)
-        fillFacet([pTop, pRight, pMid], colors: [cgColor(0xDEC184), cgColor(0xB3914F)], start: pTop, end: pRight)
-        fillFacet([pLeft, pMid, pBot],  colors: [cgColor(0xC2A05F), cgColor(0x886832)], start: pMid, end: pBot)
-        fillFacet([pRight, pBot, pMid], colors: [cgColor(0x8F6F36), cgColor(0x574019)], start: pMid, end: pBot)
-    case .tinted:
-        fillFacet([pTop, pMid, pLeft],  colors: [cgColor(0xFFFFFF), cgColor(0xDFDFDF)], start: pTop, end: pLeft)
-        fillFacet([pTop, pRight, pMid], colors: [cgColor(0xCFCFCF), cgColor(0xA6A6A6)], start: pTop, end: pRight)
-        fillFacet([pLeft, pMid, pBot],  colors: [cgColor(0xAEAEAE), cgColor(0x7E7E7E)], start: pMid, end: pBot)
-        fillFacet([pRight, pBot, pMid], colors: [cgColor(0x787878), cgColor(0x525252)], start: pMid, end: pBot)
-    }
-
-    // 棱脊微高光（上脊与左脊受光面）
-    ctx.saveGState()
-    ctx.setStrokeColor(appearance == .tinted ? cgColor(0xFFFFFF, 0.42) : cgColor(0xFFF9E2, 0.48))
-    ctx.setLineWidth(3.0)
-    ctx.setLineCap(.round)
-    ctx.move(to: pTop)
-    ctx.addLine(to: pMid)
-    ctx.move(to: pLeft)
-    ctx.addLine(to: pMid)
-    ctx.strokePath()
-    ctx.restoreGState()
-
-    // 4. 居中镂空暗核（严格以 (cx, cy) 对称，小尺寸下仍锐利清晰）
-    let innerHull = roundedPolygonPath(points: [
-        CGPoint(x: cx, y: cy + 116),
-        CGPoint(x: cx + 88, y: cy),
-        CGPoint(x: cx, y: cy - 116),
-        CGPoint(x: cx - 88, y: cy)
-    ], radius: 15)
-
-    ctx.saveGState()
-    ctx.addPath(innerHull)
-    ctx.clip()
-    let coreColors: [CGColor] = switch appearance {
-    case .standard: [cgColor(0x0D0A06), cgColor(0x1C160F)]
-    case .dark:     [cgColor(0x070504), cgColor(0x14100B)]
-    case .tinted:   [cgColor(0x0C0C0C), cgColor(0x1C1C1C)]
-    }
-    drawLinearGradient(
-        ctx,
-        colors: coreColors,
-        locs: [0.0, 1.0],
-        start: CGPoint(x: cx, y: cy + 116),
-        end: CGPoint(x: cx, y: cy - 116)
-    )
-    ctx.restoreGState()
-
-    // 暗核内切倒角细金线
-    ctx.saveGState()
-    ctx.addPath(innerHull)
-    ctx.setStrokeColor(appearance == .tinted ? cgColor(0xFFFFFF, 0.40) : cgColor(0xFFF0C8, 0.50))
-    ctx.setLineWidth(3.2)
-    ctx.strokePath()
-    ctx.restoreGState()
-
-    ctx.restoreGState() // end hull clip
-
-    // 外边缘微倒角亮边
-    ctx.saveGState()
-    ctx.addPath(hull)
-    ctx.setStrokeColor(appearance == .tinted ? cgColor(0xFFFFFF, 0.22) : cgColor(0xFFF3CA, 0.26))
-    ctx.setLineWidth(2.4)
-    ctx.strokePath()
-    ctx.restoreGState()
-
-    try savePNG(ctx, to: path)
-}
-
-try renderIcon(appearance: .standard, to: "\(outDir)/AppIcon.png")
-try renderIcon(appearance: .dark,     to: "\(outDir)/AppIcon-Dark.png")
-try renderIcon(appearance: .tinted,   to: "\(outDir)/AppIcon-Tinted.png")
-print("Generated AppIcon.png, AppIcon-Dark.png, AppIcon-Tinted.png in \(outDir)")
+print("Generated Phosphor Icons (MIT) AppIcon set in \(outDir)")
