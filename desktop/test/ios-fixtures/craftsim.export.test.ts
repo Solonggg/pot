@@ -6,7 +6,7 @@
  * author: wangjie
  */
 import { describe, it } from 'vitest'
-import { categoryDefSet, filterModsByCategory, tagFor, weightFor, weightsBaseFor, type CraftMod } from '@/modifier/craft'
+import { effectiveDefSet, filterModsByCategory, tagFor, weightFor, weightsBaseFor, type CraftMod } from '@/modifier/craft'
 import { initRenderer } from '../helpers/game-data'
 import { EXPORT, privateFns, writeFixture, type Case } from './fixture'
 
@@ -29,15 +29,18 @@ describe.runIf(EXPORT)('iOS 比对样例 craftsim', () => {
     const cases: Case[] = []
     for (const { code, category } of BASES) {
       const cls = data.craft.classes.find((c) => c.code === code)!
-      const allowed = categoryDefSet(category)
+      const allowed = effectiveDefSet(code, category)
       const fit = (list: CraftMod[]): CraftMod[] => (allowed ? filterModsByCategory(list, allowed) : list)
       const base = weightsBaseFor(code, category)
       const pools = {
         prefix: fit(cls.prefix), suffix: fit(cls.suffix),
         dPrefix: fit(cls.desecrated.prefix), dSuffix: fit(cls.desecrated.suffix)
       }
-      const wsum = (list: CraftMod[], gen: 'prefix' | 'suffix'): number =>
-        list.reduce((a, m) => a + (weightFor(base, gen, m.textEn, m.tier) ?? m.weight), 0)
+      const wOf = (m: CraftMod, gen: 'prefix' | 'suffix'): number => weightFor(base, gen, m.textEn, m.tier) ?? m.weight
+      const rawNormalW = [...pools.prefix.map((m) => wOf(m, 'prefix')), ...pools.suffix.map((m) => wOf(m, 'suffix'))]
+      const normalUniform = rawNormalW.length > 0 && rawNormalW.every((w) => w <= 1)
+      const wsum = (list: CraftMod[], gen: 'prefix' | 'suffix', isNormal: boolean): number =>
+        list.reduce((a, m) => a + (isNormal && normalUniform ? 1000 : wOf(m, gen)), 0)
       const all = [...pools.prefix, ...pools.suffix, ...pools.dPrefix, ...pools.dSuffix]
       const p0 = pools.prefix[0]
       cases.push({
@@ -47,8 +50,8 @@ describe.runIf(EXPORT)('iOS 比对样例 craftsim', () => {
           normal: { prefix: pools.prefix.length, suffix: pools.suffix.length },
           desecrated: { prefix: pools.dPrefix.length, suffix: pools.dSuffix.length },
           weightSum: {
-            prefix: wsum(pools.prefix, 'prefix'), suffix: wsum(pools.suffix, 'suffix'),
-            dPrefix: wsum(pools.dPrefix, 'prefix'), dSuffix: wsum(pools.dSuffix, 'suffix')
+            prefix: wsum(pools.prefix, 'prefix', true), suffix: wsum(pools.suffix, 'suffix', true),
+            dPrefix: wsum(pools.dPrefix, 'prefix', false), dSuffix: wsum(pools.dSuffix, 'suffix', false)
           },
           essence: { normal: cls.essence.filter((e) => !e.isPerfect).length, perfect: cls.essence.filter((e) => e.isPerfect).length },
           socketable: cls.socketable.length,

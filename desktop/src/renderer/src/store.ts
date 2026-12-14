@@ -284,7 +284,7 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     runSyncDomain: async (key) => {
-      if (get().syncRunning || get().syncAllRunning) return
+      if (get().syncRunning || get().syncAllRunning || get().manifestApplying) return
       set((s) => ({ syncRunning: key, syncProgress: { ...s.syncProgress, [key]: { phase: 'start' } } }))
       try {
         await execSyncDomain(key)
@@ -298,7 +298,7 @@ export const useAppStore = create<AppState>((set, get) => {
     },
 
     runSyncAll: async () => {
-      if (get().syncRunning || get().syncAllRunning) return
+      if (get().syncRunning || get().syncAllRunning || get().manifestApplying) return
       set({ syncAllRunning: true })
       try {
         for (const key of SYNC_DOMAIN_ORDER) {
@@ -323,7 +323,7 @@ export const useAppStore = create<AppState>((set, get) => {
       set({ manifestChecking: true, manifestError: null })
       try {
         const res = await window.pot.datasync.checkManifest()
-        if (res.ok) set({ manifestCheck: res, manifestError: null })
+        if (res.ok) set((s) => ({ manifestCheck: res, manifestError: null, syncErrors: { ...s.syncErrors, manifest: '' } }))
         else set({ manifestError: res.error ?? '检查失败' })
       } catch (err) {
         set({ manifestError: err instanceof Error ? err.message : String(err) })
@@ -344,6 +344,7 @@ export const useAppStore = create<AppState>((set, get) => {
         if (res.ok) {
           set((s) => ({
             manifestError: null,
+            syncErrors: { ...s.syncErrors, manifest: '' },
             manifestCheck: s.manifestCheck
               ? {
                   ...s.manifestCheck,

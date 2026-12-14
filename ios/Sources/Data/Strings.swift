@@ -40,8 +40,9 @@ enum Strings {
         return interpolate(tbl[lang.rawValue]?[key] ?? tbl["cn"]?[key] ?? key, vars)
     }
 
-    /// {name} 占位替换；vars 里没有的占位保留原样。
+    /// {name} 占位替换；vars 为空直接跳过正则，vars 里没有的占位保留原样。
     static func interpolate(_ s: String, _ vars: [String: String]) -> String {
-        s.replacing(/\{([A-Za-z0-9_]+)\}/) { m in vars[String(m.1)] ?? String(m.0) }
+        guard !vars.isEmpty else { return s }
+        return s.replacing(/\{([A-Za-z0-9_]+)\}/) { m in vars[String(m.1)] ?? String(m.0) }
     }
 }

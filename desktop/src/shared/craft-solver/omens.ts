@@ -19,8 +19,6 @@ export const OMEN_CRYSTAL: Record<Gen, string> = {
   prefix: 'Omen of Sinistral Crystallisation',
   suffix: 'Omen of Dextral Crystallisation'
 }
-/** 该侧定向预兆对应的「手别」文案（前缀=左手 Sinistral，后缀=右手 Dextral），静态非数据派生 */
-export const OMEN_HAND: Record<Gen, string> = { prefix: '左', suffix: '右' }
 /** 同化预兆：崇高石只新增与现有词缀「同 tag」的词，缩小词池、提高命中(design §2.7) */
 export const OMEN_HOMOGENISING = 'Omen of Homogenising Exaltation'
 /** 混沌石删词定向（抹除）：只删指定一侧 */

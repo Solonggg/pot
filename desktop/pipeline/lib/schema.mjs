@@ -1,5 +1,5 @@
 /**
- * game.db 单库 Schema（PRAGMA user_version=4；现行逻辑结构 v6、26 表 · 见 doc/architecture/database/design.md）
+ * game.db 单库 Schema（PRAGMA user_version=5；现行逻辑结构 v8、26 表 + 5 热点二级索引 · 见 doc/architecture/database/design.md）
  * 表定义源自 v4 一次性重建迁移的 NEW_SCHEMA（迁移脚本已随迁移完成删除，过程见
  * doc/archive/designs/20260714-game-db-redesign.md），现以本文件为真相源。
  *

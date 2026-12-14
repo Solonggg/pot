@@ -9,6 +9,8 @@ private let spaces = Set<UInt32>([0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20, 0xA0, 0x16
 /// 匹配时剥离的字符：# % + - – — 数字 ( ) . , : ： ， 。 ' "
 private let matchSymbols = Set("#%+-–—0123456789().,:：，。'\"".unicodeScalars)
 
+private let posixLocale = Locale(identifier: "en_US_POSIX")
+
 /// 归一化：去空格、全角转半角、统一小写。
 func normalize(_ input: String) -> String {
     var out = String.UnicodeScalarView()
@@ -17,7 +19,7 @@ func normalize(_ input: String) -> String {
         out.append((0xFF01...0xFF5E).contains(s.value) ? Unicode.Scalar(s.value - 0xFEE0)! : s)
     }
     // 带 locale 的小写与 JS toLowerCase 一致（含希腊词尾 Σ→ς）
-    return String(out).lowercased(with: Locale(identifier: "en_US_POSIX"))
+    return String(out).lowercased(with: posixLocale)
 }
 
 /// 匹配用归一化：剥离 #/%/数字/符号后再做包含匹配；剥完为空（纯符号查询）回退 normalize 结果。

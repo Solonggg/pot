@@ -82,9 +82,16 @@ func displayPriceBase(_ rows: ItemRowIndex, _ en: String, _ lang: Lang, alias: [
 /// 搜索：查询串与显示名、英文名、英文基底各自 normalizeForMatch 后做包含匹配，再查物品搜索串
 /// （按英文名查，未切割宝石去掉等级后缀再查）；空查询恒真。
 func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, _ query: String, keys: [String: String]) -> Bool {
-    let q = normalizeForMatch(query)
+    priceSearchMatches(displayName, en, baseEn, normalizedQuery: normalizeForMatch(query), keys: keys)
+}
+
+/// 已归一查询串的匹配版本，供列表循环复用避免重复规范化与重复编译正则。
+func priceSearchMatches(_ displayName: String, _ en: String, _ baseEn: String?, normalizedQuery q: String, keys: [String: String]) -> Bool {
     if q.isEmpty { return true }
-    let key = keys[en.replacing(#/ \(Level \d+\)$/#, with: "")] ?? ""
-    // 按 UTF-16 码元包含，与 JS includes 一致
-    return ([displayName, en, baseEn ?? ""].map(normalizeForMatch) + [key]).contains { $0.utf16.firstRange(of: q.utf16) != nil }
+    let q16 = q.utf16
+    if normalizeForMatch(displayName).utf16.firstRange(of: q16) != nil { return true }
+    if normalizeForMatch(en).utf16.firstRange(of: q16) != nil { return true }
+    if let baseEn, !baseEn.isEmpty, normalizeForMatch(baseEn).utf16.firstRange(of: q16) != nil { return true }
+    if let key = keys[detailKey(en)], key.utf16.firstRange(of: q16) != nil { return true }
+    return false
 }

@@ -8,8 +8,6 @@
 import { modifier } from './data'
 import { pick } from './labels'
 import type { DisplayLang } from './match'
-/** 物品做装标签(按基底类别门控终调通货:磨刀石/护甲片/催化剂),classTags 派生 */
-type ItemTag = 'weapon' | 'armour' | 'jewellery' | 'jewel' | 'flask'
 import type {
   CraftData,
   CraftClass,
@@ -107,14 +105,6 @@ export function initCraft(data: CraftData): void {
     const base = currencyBaseName(en)
     if (base && !curEffectByBase.has(base)) curEffectByBase.set(base, eff)
   }
-
-  // WEAPON/ARMOUR 集合依赖 CRAFT_GROUPS，重算（终调材料按此选磨刀石/护甲片）。
-  // §22 分组对齐 poe2db 后护甲拆为 bodyArmour/helmet/gloves/boots/belt 独立组，武器为 weapon1h/weapon2h，
-  // 副手(offhand)可镶护甲片。以组集合并集判定，避免硬编码单一 armour 组。
-  const codesOf = (...groups: string[]): string[] =>
-    groups.flatMap((g) => CRAFT_GROUPS.find((x) => x.group === g)?.codes ?? [])
-  WEAPON_CODES = new Set(codesOf('weapon1h', 'weapon2h'))
-  ARMOUR_CODES = new Set(codesOf('bodyArmour', 'helmet', 'gloves', 'boots', 'belt', 'offhand'))
 }
 
 /**
@@ -202,7 +192,7 @@ function normWeightKey(s: string): string {
 }
 const WEIGHT_CAT: Record<string, string> = { str: 'STR', dex: 'DEX', int: 'INT', str_dex: 'STR/DEX', str_int: 'STR/INT', dex_int: 'DEX/INT', str_dex_int: 'STR/DEX/INT' }
 const WEIGHT_CLASS: Record<string, string> = {
-  Boots: 'BOOTS', Helmet: 'HELMET', 'Body Armour': 'BODY ARMOUR', Gloves: 'GLOVES', Shield: 'SHIELD',
+  Boots: 'BOOTS', Helmet: 'HELMET', 'Body Armour': 'BODY ARMOUR', Gloves: 'GLOVES',
   TowerShield: 'TOWERSHIELD', Targe: 'TARGE', CrestShield: 'CRESTSHIELD', Buckler: 'BUCKLER',
   Amulet: 'AMULET', Ring: 'RING', Belt: 'BELT', Talisman: 'TALISMAN',
   Bow: 'BOW', Crossbow: 'CROSSBOW', Quiver: 'QUIVER', Wand: 'WAND', Staff: 'STAFF', Warstaff: 'WARSTAFF',
@@ -211,15 +201,13 @@ const WEIGHT_CLASS: Record<string, string> = {
   'One Hand Axe': 'ONE HAND AXE', 'Two Hand Axe': 'TWO HAND AXE', Flail: 'FLAIL', TrapTool: 'TRAPTOOL'
 }
 /**
- * 物品类别+属性类别 → modifier_weight 基底名（护甲/盾分属性变体；饰品/武器无属性）。
+ * 物品类别+属性类别 → modifier_weight 基底名（护甲分属性变体；盾牌/饰品/武器无属性变体）。
  * v5 换源后基底名 = poe2db 变体页命名（cls 大写 + 变体括注）；全属胸甲页 Body_Armours_str_dex_int
- * 在 poe2db 存在，STR/DEX/INT 变体不再返回 null（旧社区数据缺此变体的限制已随换源解除）。
+ * 在 poe2db 存在，STR/DEX/INT 变体不再返回 null。
  */
 export function weightsBaseFor(code: string, category: string | null): string | null {
   const cls = WEIGHT_CLASS[code]; if (!cls) return null
   const cat = category ? WEIGHT_CAT[category] : null
-  // 盾牌仅 str/str_dex/str_int 三变体（对应 modifier_weight 三基底），无 category 时兜底 STR
-  if (cls === 'SHIELD') return `SHIELD (${cat ?? 'STR'})`
   if (cls === 'BOOTS' || cls === 'HELMET' || cls === 'BODY ARMOUR' || cls === 'GLOVES') {
     return cat ? `${cls} (${cat})` : null
   }
@@ -270,15 +258,20 @@ export function groupStripsBasePrefix(codes: string[]): boolean {
 
 /**
  * 各防具族变体的属性类别集合（序同 poe2db /Modifiers 索引页：str,dex,int,str_dex,str_int,dex_int,(str_dex_int)）。
- * 手套/鞋子/头盔 6 变体；护甲另含 str_dex_int（全属）；盾牌仅 str/str_dex/str_int 三变体；
- * 轻盾 Buckler、法器 Focus、箭袋 Quiver 等不变体（不在此表）。
+ * 手套/鞋子/头盔 6 变体；护甲另含 str_dex_int（全属）；1.0.0 盾牌已拆为 TowerShield/Targe 独立基底，不再作为变体族。
  */
 const ARMOUR_VARIANT_CATS: Record<string, string[]> = {
   Gloves: ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'],
   Boots: ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'],
   Helmet: ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'],
-  'Body Armour': ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'],
-  Shield: ['str', 'str_dex', 'str_int']
+  'Body Armour': ['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int']
+}
+
+/** 固定防御属性的单基底（TowerShield/Targe/CrestShield 共用防御词缀池，按基底固有防御过滤无效闪避/能护词缀）。 */
+export const FIXED_DEFENCE_CAT: Record<string, string> = {
+  TowerShield: 'str',
+  Targe: 'str_dex',
+  CrestShield: 'str_int'
 }
 
 /** 分类条上一枚基底/变体按钮：code 定基底，category 定属性变体（非变体基底为 null） */
@@ -322,6 +315,11 @@ export function categoryDefSet(category: string | null): Set<string> | null {
   if (!category) return null
   const c = CATEGORY_BY_ID.get(category)
   return c ? new Set(c.def) : null
+}
+
+/** 基底 + 变体的有效防御 stat 集合：优先用显式属性变体，否则回退基底固有防御属性（如 TowerShield → armour）。 */
+export function effectiveDefSet(code: string, category: string | null): Set<string> | null {
+  return categoryDefSet(category ?? FIXED_DEFENCE_CAT[code] ?? null)
 }
 
 /**
@@ -406,18 +404,6 @@ export function currencyMeta(en: string): CurrencyMeta {
   const image = curImages[en] ?? curImageByBase.get(currencyBaseName(en))
   const effect = curEffects[en] ?? curEffectByBase.get(currencyBaseName(en))
   return { image, effect }
-}
-
-// ---- 基底类别 → 做装标签（供 solver 终调按基底选磨刀石/护甲片/催化剂） ----
-let WEAPON_CODES = new Set<string>()
-let ARMOUR_CODES = new Set<string>()
-
-/** 基底类别代码 → 标签；催化剂限戒指/项链，磨刀石限武器，护甲片限护甲/副手 */
-export function classTags(code: string): ItemTag[] {
-  if (code === 'Ring' || code === 'Amulet') return ['jewellery']
-  if (WEAPON_CODES.has(code)) return ['weapon']
-  if (ARMOUR_CODES.has(code)) return ['armour']
-  return []
 }
 
 /** 词缀显示文本：取预翻译 textCn/textTw 回退 textEn */

@@ -62,8 +62,14 @@ enum CraftLogic {
         "Gloves": ["str", "dex", "int", "str_dex", "str_int", "dex_int"],
         "Boots": ["str", "dex", "int", "str_dex", "str_int", "dex_int"],
         "Helmet": ["str", "dex", "int", "str_dex", "str_int", "dex_int"],
-        "Body Armour": ["str", "dex", "int", "str_dex", "str_int", "dex_int", "str_dex_int"],
-        "Shield": ["str", "str_dex", "str_int"]
+        "Body Armour": ["str", "dex", "int", "str_dex", "str_int", "dex_int", "str_dex_int"]
+    ]
+
+    /// 固定防御属性的单基底（1.0.0 盾牌已拆成塔盾/圆盾/纹章盾，但 modifier 表仍共用全部防御词缀，按基底固有防御属性过滤）。
+    static let fixedDefenceCat: [String: String] = [
+        "TowerShield": "str",
+        "Targe": "str_dex",
+        "CrestShield": "str_int"
     ]
 
     // MARK: - 基底与变体
@@ -143,12 +149,19 @@ enum CraftLogic {
         return Set(c.def)
     }
 
+    /// 基底+变体的有效防御 stat 集合：优先用显式变体，否则回退基底固有防御属性（如 TowerShield → armour）。
+    static func effectiveDefSet(code: String, category: String?) -> Set<String>? {
+        categoryDefSet(category ?? fixedDefenceCat[code])
+    }
+
     // MARK: - 分块与标题
+
+    private static let posixLocale = Locale(identifier: "en_US_POSIX")
 
     /// 词缀身份键：有 statId 用 statId，否则用去数字、去符号的英文小写文本。
     static func modKey(_ m: CraftMod) -> String {
         if let id = m.statId, !id.isEmpty { return id }
-        var p = m.textEn.lowercased(with: Locale(identifier: "en_US_POSIX"))
+        var p = m.textEn.lowercased(with: posixLocale)
         p = replace(p, digit, "")
         p = replace(p, keySymbol, " ")
         return "t:" + jsTrim(replace(p, spaces, " "))

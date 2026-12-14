@@ -66,12 +66,13 @@ extension PricesNetworkTests {
             let dbBytes = try makeSQLiteBytes(userVersion: 5, dataRev: "20261215.1")
             let dbSha = GameDataStore.sha256Hex(dbBytes)
             let iconBytes = Data([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50])
-            let assetsIdx = #"{"version":1,"dataRev":"20261215.1","count":2,"files":{"item-icons/new-orb.webp":"aaaa1111bbbb2222","../evil.webp":"bad"}}"#
+            let iconHash = String(GameDataStore.sha256Hex(iconBytes).prefix(16))
+            let assetsIdx = #"{"version":1,"dataRev":"20261215.1","count":3,"files":{"item-icons/new-orb.webp":"\#(iconHash)","item-icons/bad-orb.webp":"0000000000000000","../evil.webp":"bad"}}"#
             let assetsSha = GameDataStore.sha256Hex(Data(assetsIdx.utf8))
             let manifest = """
             {"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":5,
              "db":{"path":"shared/data/game.db","sha256":"\(dbSha)","size":\(dbBytes.count)},
-             "assets":{"indexPath":"shared/data/assets-manifest.json","sha256":"\(assetsSha)","size":\(assetsIdx.utf8.count),"count":2}}
+             "assets":{"indexPath":"shared/data/assets-manifest.json","sha256":"\(assetsSha)","size":\(assetsIdx.utf8.count),"count":3}}
             """
             Stub.route { req in
                 let p = req.url!.path
@@ -79,6 +80,7 @@ extension PricesNetworkTests {
                 if p.hasSuffix("game.db") { return .success(.init(body: dbBytes)) }
                 if p.hasSuffix("assets-manifest.json") { return .success(.init(body: Data(assetsIdx.utf8))) }
                 if p.hasSuffix("item-icons/new-orb.webp") { return .success(.init(body: iconBytes)) }
+                if p.hasSuffix("item-icons/bad-orb.webp") { return .success(.init(body: Data("tampered".utf8))) }
                 return .success(.init(status: 404))
             }
 
@@ -92,8 +94,9 @@ extension PricesNetworkTests {
             let activePath = try #require(GameDataStore.activeDBPath(base: dir, bundledRev: "20261214.1"))
             #expect(activePath.contains("20261215.1/game.db"))
 
-            // 新图标已落盘且非法穿越路径被拦截
+            // 新图标已落盘且非法穿越路径与哈希篡改图标均被拦截
             #expect(FileManager.default.fileExists(atPath: GameDataStore.assetsURL(base: dir).appendingPathComponent("item-icons/new-orb.webp").path))
+            #expect(!FileManager.default.fileExists(atPath: GameDataStore.assetsURL(base: dir).appendingPathComponent("item-icons/bad-orb.webp").path))
             #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("evil.webp").path))
 
             // 随包版本前进后旧热更指针自动失效

@@ -10,13 +10,13 @@ struct MarketListingSheet: View {
     let classCode: String?
     let rates: MarketRates
     let link: URL?
-    let league: String
     let onSimilar: (MarketQuery) -> Void
     @State private var copied: String?
     /// 前往藏身处：nil 未点，false 请求中，true 已请求
     @State private var traveled: Bool?
     @State private var travelError: String?
     @State private var askLogin = false
+    @State private var travelTask: Task<Void, Never>?
 
     private var item: TradeItem { result.item }
     private var listing: TradeListing { result.listing }
@@ -32,16 +32,18 @@ struct MarketListingSheet: View {
             seller
             actions
         }
+        .onDisappear { travelTask?.cancel() }
     }
 
     private var header: some View {
-        HStack(spacing: 12) {
+        let flags = MarketItemFlags.of(item, store)
+        return HStack(spacing: 12) {
             BundleImage(path: MarketItemTitle.icon(item, base, store), size: 44)
             VStack(alignment: .leading, spacing: 3) {
                 Text(MarketItemTitle.name(item, base, store)).font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(item.rarity == "Unique" ? Palette.unique : Palette.goldBright)
                 Text(subtitle).font(.system(size: 12.5)).foregroundStyle(Palette.muted).lineLimit(2)
-                if !MarketItemFlags.of(item, store).isEmpty { MarketItemFlagsView(item: item).padding(.top, 2) }
+                if !flags.isEmpty { MarketItemFlagsView(item: item).padding(.top, 2) }
             }
             Spacer(minLength: 0)
         }
@@ -77,7 +79,7 @@ struct MarketListingSheet: View {
     }
 
     private var mods: some View {
-        MarketItemSections(item: item, lines: lines, showEmpty: true)
+        MarketItemSections(item: item, lines: lines, classCode: classCode, showEmpty: true)
             .padding(12)
             .background(Palette.bgDeep.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 0.5))
@@ -94,11 +96,12 @@ struct MarketListingSheet: View {
     }
 
     private var actions: some View {
-        VStack(spacing: 10) {
+        let importable = craftImport
+        return VStack(spacing: 10) {
             HStack(spacing: 8) {
                 action("plus.magnifyingglass", store.t("ios.market.similar")) { onSimilar(similarQuery()) }
-                action("hammer", store.t("ios.market.toCraft")) { toCraft() }
-                    .disabled(craftImport == nil).opacity(craftImport == nil ? 0.4 : 1)
+                action("hammer", store.t("ios.market.toCraft")) { if let importable { toCraft(importable) } }
+                    .disabled(importable == nil).opacity(importable == nil ? 0.4 : 1)
                 action(copied == "link" ? "checkmark" : "link", store.t(copied == "link" ? "ios.market.copied" : "ios.market.copyLink")) {
                     UIPasteboard.general.url = link
                     copied = "link"
@@ -139,7 +142,10 @@ struct MarketListingSheet: View {
             .buttonStyle(.plain)
         } else if listing.instant {
             VStack(spacing: 6) {
-                Button { Task { await travel() } } label: {
+                Button {
+                    travelTask?.cancel()
+                    travelTask = Task { await travel() }
+                } label: {
                     label(store.t(traveled == true ? "ios.market.hideoutSent" : traveled == false ? "ios.market.hideoutSending" : "ios.market.hideout"), traveled == true)
                 }
                 .buttonStyle(.plain)
@@ -160,19 +166,27 @@ struct MarketListingSheet: View {
         }
     }
 
-    /// 前往藏身处：挂单没带传送凭据时（搜索时未登录）按 id 重取一次；仅 401/403 或缺凭据提示重新登录，其余错误原样展示
+    /// 前往藏身处：挂单没带传送凭据时（搜索时未登录）按 id 重取一次；仅 401/403 或确认为已登录却无凭据时提示重新登录，网络/限流/已售错不登出
     private func travel() async {
         guard store.trade.loggedIn else { askLogin = true; return }
         traveled = false
         travelError = nil
-        var token = listing.hideoutToken
-        if token == nil, let queryId = link?.lastPathComponent {
-            token = try? await store.tradeApi.fetch(ids: [result.id], queryId: queryId).first?.listing.hideoutToken
-        }
         do {
+            var token = listing.hideoutToken
+            if token == nil, let queryId = link?.lastPathComponent {
+                let fetched = try await store.tradeApi.fetch(ids: [result.id], queryId: queryId)
+                guard let latest = fetched.first else {
+                    traveled = nil
+                    travelError = store.t("ios.market.failed")
+                    return
+                }
+                token = latest.listing.hideoutToken
+            }
             guard let token else { throw TradeError.http(401, "") }
             try await store.tradeApi.travel(token: token)
             traveled = true
+        } catch is CancellationError {
+            traveled = nil
         } catch let e as TradeError {
             traveled = nil
             switch e {
@@ -196,7 +210,7 @@ struct MarketListingSheet: View {
     private func similarQuery() -> MarketQuery {
         var q = MarketQuery()
         q.classCode = classCode
-        q.category = classCode.flatMap { marketCategories[$0] }
+        q.category = classCode.flatMap { store.gameData?.marketCategory(for: $0) ?? marketCategories[$0] }
         if item.rarity == "Unique" {
             q.name = item.name
             q.type = item.baseType
@@ -217,9 +231,8 @@ struct MarketListingSheet: View {
         return CraftImport.from(item, base: base, data: data)
     }
 
-    private func toCraft() {
-        guard let craftImport else { return }
-        store.craftImport = craftImport
+    private func toCraft(_ imp: CraftImport) {
+        store.craftImport = imp
         store.dismissSheet()
         store.tab = "craft"
     }

@@ -80,9 +80,11 @@ struct MarketQueryTests {
         #expect(q.defense == ["ev", "es"])
         #expect(q.ranges == ["type_filters.quality": MarketRange(min: 20)])
         #expect(q.flags == ["corrupted": false])
-        q.applyClass("Shield", defensePref: ["ev", "es"])
-        #expect(q.defense == nil)
-        q.applyClass("Shield", defensePref: ["ar", "es"])
+        q.applyClass("TowerShield", defensePref: ["ev", "es"])
+        #expect(q.defense == ["ar"])
+        q.applyClass("Targe", defensePref: ["es"])
+        #expect(q.defense == ["ar", "ev"])
+        q.applyClass("CrestShield", defensePref: ["ev"])
         #expect(q.defense == ["ar", "es"])
         q.applyClass("Ruby", defensePref: ["ar"])
         #expect(q.defense == nil && q.ranges == nil)
@@ -266,11 +268,17 @@ struct MarketTextTests {
         #expect(life.textCn == "# 生命上限")
         #expect(life.tiers.first?.tier == 1)
         #expect((life.tiers.first?.min ?? 0) >= 150)
-        // 1.0.0 新实装武器/拆分盾牌与暗金珠宝均可进入市集搜索
+        // 1.0.0 新实装武器/拆分盾牌与暗金珠宝均可进入市集搜索，隐藏未实装 Claw / 0 词缀 CrestShield / 粗类 Jewel
         let classCodes = Set(try api.marketClasses().map(\.code))
-        for code in ["TowerShield", "Targe", "Dagger", "One Hand Sword", "Two Hand Axe", "Flail"] {
+        for code in ["TowerShield", "Targe", "Dagger", "One Hand Sword", "Two Hand Axe", "Flail", "TrapTool"] {
             #expect(classCodes.contains(code), "1.0.0 市集类别缺失：\(code)")
         }
+        #expect(!classCodes.contains("Claw"))
+        #expect(!classCodes.contains("CrestShield"))
+        #expect(!classCodes.contains("Jewel"))
+        // 圣物包含 sanctum 词缀，护符映射到 UtilityFlask 词缀
+        #expect(try api.marketStats(classCode: "Urn Relic").contains { $0.statId.hasPrefix("sanctum.") })
+        #expect(try !api.marketStats(classCode: "Charm").isEmpty)
         let itemNames = Set(try api.marketItems().map(\.nameEn))
         for name in ["Against the Darkness", "Heroic Tragedy", "Abyssus"] {
             #expect(itemNames.contains(name), "1.0.0 市集物品缺失：\(name)")
@@ -316,6 +324,27 @@ struct MarketLimiterTests {
         #expect(l.remaining("search", now: now + 5) == 0)
         #expect(l.blockedUntil("search", now: now + 5) == now + 10)
         #expect(l.blockedUntil("search", now: now + 10.5) == nil)
+    }
+
+    @Test func 本机记录滑出窗口后不再被旧服务器快照多锁一整段() {
+        let l = TradeLimiter()
+        let t0 = Date(timeIntervalSince1970: 3_000)
+        for i in 0..<5 { l.record("search", at: t0 + Double(i)) }
+        l.update("search", rulesHeader: "5:10:60", stateHeader: "5:10:0", retryAfter: nil, bucket: "account", now: t0 + 4)
+        #expect(l.remaining("search", now: t0 + 5) == 0)
+        #expect(l.blockedUntil("search", now: t0 + 5) == t0 + 10)
+        // 第 0 条在 t0 + 10 滑出后，t0 + 10.5 应立即释放 1 次余量，而非继续锁到 t0 + 14
+        #expect(l.remaining("search", now: t0 + 10.5) == 1)
+        #expect(l.blockedUntil("search", now: t0 + 10.5) == nil)
+    }
+
+    @Test func 同时遵守账号与IP两个限流桶() {
+        let l = TradeLimiter()
+        let now = Date(timeIntervalSince1970: 4_000)
+        l.update("search", rulesHeader: "10:10:60", stateHeader: "2:10:0", retryAfter: nil, bucket: "account", now: now)
+        l.update("search", rulesHeader: "5:10:60", stateHeader: "5:10:0", retryAfter: nil, bucket: "ip", now: now)
+        #expect(l.remaining("search", now: now) == 0)
+        #expect(l.blockedUntil("search", now: now) == now + 10)
     }
 }
 

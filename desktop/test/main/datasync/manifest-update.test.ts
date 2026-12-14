@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import {
   diffAssetHashes,
   evaluateManifestCheck,
+  isNewerDataRev,
   isSafeAssetRelPath,
   type RemoteManifest
 } from '../../../src/main/datasync/manifest-update'
@@ -29,6 +30,11 @@ describe('manifest-update 纯逻辑', () => {
     expect(same.hasUpdate).toBe(false)
     expect(same.schemaCompatible).toBe(true)
 
+    const olderRemote = evaluateManifestCheck({ gameVersion: '1.0.0', dataRev: '20261216.1', schemaVersion: 5 }, REMOTE_BASE, 5)
+    expect(olderRemote.hasUpdate).toBe(false)
+    expect(isNewerDataRev('20261214.10', '20261214.2')).toBe(true)
+    expect(isNewerDataRev('20261214.2', '20261214.10')).toBe(false)
+
     const newerSchema = evaluateManifestCheck(
       { gameVersion: '0.5.5', dataRev: '20261214.1', schemaVersion: 5 },
       { ...REMOTE_BASE, schemaVersion: 6 },
@@ -42,6 +48,7 @@ describe('manifest-update 纯逻辑', () => {
     expect(isSafeAssetRelPath('item-icons/foo.webp')).toBe(true)
     expect(isSafeAssetRelPath('unique-icons/bar.webp')).toBe(true)
     expect(isSafeAssetRelPath('skill-icons/baz.webp')).toBe(true)
+    expect(isSafeAssetRelPath('hover-art/qux.webp')).toBe(true)
     expect(isSafeAssetRelPath('../secret.txt')).toBe(false)
     expect(isSafeAssetRelPath('item-icons/../../evil.webp')).toBe(false)
     expect(isSafeAssetRelPath('unknown-dir/a.webp')).toBe(false)

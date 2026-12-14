@@ -11,11 +11,28 @@ let marketCategories: [String: String] = [
     "Crossbow": "weapon.crossbow", "TrapTool": "weapon.trap", "Talisman": "weapon.talisman",
     "Amulet": "accessory.amulet", "Ring": "accessory.ring", "Belt": "accessory.belt",
     "Gloves": "armour.gloves", "Boots": "armour.boots", "Body Armour": "armour.chest", "Helmet": "armour.helmet",
-    "Quiver": "armour.quiver", "Shield": "armour.shield", "TowerShield": "armour.shield", "Targe": "armour.shield", "CrestShield": "armour.shield", "Buckler": "armour.buckler", "Focus": "armour.focus",
+    "Quiver": "armour.quiver", "TowerShield": "armour.shield", "Targe": "armour.shield", "CrestShield": "armour.shield", "Buckler": "armour.buckler", "Focus": "armour.focus",
     "Ruby": "jewel", "Emerald": "jewel", "Sapphire": "jewel", "Diamond": "jewel",
     "Time-Lost Ruby": "jewel", "Time-Lost Emerald": "jewel", "Time-Lost Sapphire": "jewel", "Time-Lost Diamond": "jewel", "Jewel": "jewel",
     "LifeFlask": "flask.life", "ManaFlask": "flask.mana", "Charm": "flask.charm"
 ]
+
+/// 多个本地类别共用同一个 trade_category 时的规范代表（避免 Dictionary.first 哈希随机）
+private let canonicalClassByCategory: [String: String] = [
+    "armour.shield": "TowerShield",
+    "jewel": "Ruby",
+    "map.tablet": "Breach Tablet",
+    "sanctum.relic": "Urn Relic",
+    "map.waystone": "Waystone Top",
+]
+
+/// 交易站类别 → 确定的本地类别代码（多对一时按规范表优先，否则按字母序取首项）
+func canonicalMarketClassCode(for category: String, in map: [String: String] = marketCategories) -> String? {
+    if let canon = canonicalClassByCategory[category], map[canon] == category { return canon }
+    return map.keys.sorted().first { map[$0] == category }
+}
+
+private let camelCaseRegex = try! NSRegularExpression(pattern: "([a-z])([A-Z])")
 
 /// 首页「按类别开始」的前七格
 let marketQuickClasses = ["Belt", "Amulet", "Ring", "Helmet", "Gloves", "Boots", "Body Armour"]
@@ -26,7 +43,11 @@ struct MarketClass: Hashable, Identifiable {
     let searchKey: String
     let icon: String?
     var id: String { code }
-    func name(_ lang: Lang) -> String { pick(lang, en: nameEn, tw: nameTw, cn: nameCn) }
+    func name(_ lang: Lang) -> String {
+        let raw = pick(lang, en: nameEn, tw: nameTw, cn: nameCn)
+        guard lang == .en else { return raw }
+        return camelCaseRegex.stringByReplacingMatches(in: raw, range: NSRange(location: 0, length: raw.utf16.count), withTemplate: "$1 $2")
+    }
 }
 
 /// 底材或传奇
@@ -205,7 +226,22 @@ private func joined(_ segs: [MarketModSeg]) -> String {
     segs.filter { !$0.range }.map(\.text).joined()
 }
 
+private struct StatBox { let stat: MarketStat? }
+
+/// 市集类别选择器里隐藏的未实装/已拆粗类（仍留在 marketCategoryMap，确保传奇珠宝、纹章盾等物品可搜）
+private let hiddenMarketClasses: Set<String> = ["Claw", "CrestShield", "Jewel"]
+
 extension GameDataApi {
+    /// 动态读取本地类别对应的交易站类别（走 game.db 的 item_class.trade_category，兜底静态表）
+    func marketCategory(for classCode: String) -> String? {
+        (try? marketCategoryMap())?[classCode] ?? marketCategories[classCode]
+    }
+
+    /// 交易站类别反查确定的本地类别代码（走 game.db，避免静态表漏掉新版本类别）
+    func marketClassCode(for category: String) -> String? {
+        canonicalMarketClassCode(for: category, in: (try? marketCategoryMap()) ?? marketCategories)
+    }
+
     func marketClasses() throws -> [MarketClass] {
         try cached("marketClasses") {
             let cats = try marketCategoryMap()
@@ -214,10 +250,17 @@ extension GameDataApi {
                 icons[r[0] ?? ""] = r[1]
             }
             return try db.rows("SELECT code, name_en, name_cn, name_tw, search_key FROM item_class ORDER BY sort").compactMap { r in
-                guard let code = r[0], let category = cats[code] else { return nil }
+                guard let code = r[0], !hiddenMarketClasses.contains(code), let category = cats[code] else { return nil }
                 return MarketClass(code: code, category: category, nameEn: r[1] ?? code, nameCn: r[2], nameTw: r[3],
                                    searchKey: r[4] ?? "", icon: icons[code])
             }
+        }
+    }
+
+    /// 类别 code → MarketClass 索引
+    func marketClassIndex() throws -> [String: MarketClass] {
+        try cached("marketClassIndex") {
+            Dictionary(try marketClasses().map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
         }
     }
 
@@ -253,21 +296,31 @@ extension GameDataApi {
         }
     }
 
-    /// 某类别能做条件的词缀：普通、渎灵、精华等池里带交易站 stat 的单行词缀，按 stat 合并；阶位取普通池各阶下限
+    /// 传奇英文名 → 物品（O(1) 查表，避免在卡片渲染里线性扫 2000+ 物品）
+    func marketUniqueIndex() throws -> [String: MarketItem] {
+        try cached("marketUniqueIndex") {
+            Dictionary(try marketItems().filter(\.unique).map { ($0.nameEn, $0) }, uniquingKeysWith: { a, _ in a })
+        }
+    }
+
+    /// 某类别能做条件的词缀：普通、渎灵、精华、圣物等池里带交易站 stat 的单行词缀，按 stat 合并；阶位取普通池各阶下限
     func marketStats(classCode: String) throws -> [MarketStat] {
         try cached("marketStats|" + classCode) {
+            // 护符词缀在 modifier 表挂在 UtilityFlask 下
+            let queryCode = classCode == "Charm" ? "UtilityFlask" : classCode
             struct Acc { var side: String; var en, cn, tw: String?; var normal: Bool; var tiers: [Int: Double]; var keys: [String?] }
             var order: [String] = []
             var acc: [String: Acc] = [:]
             for r in try db.rows("""
-                SELECT pool, gen, tier, stat_hash, text_en, text_cn, text_tw, search_key, fixed FROM modifier
-                WHERE class_code = ? AND stat_scope = 'explicit' AND stat_hash IS NOT NULL AND gen IN ('prefix', 'suffix')
+                SELECT pool, gen, tier, stat_hash, text_en, text_cn, text_tw, search_key, fixed, stat_scope FROM modifier
+                WHERE class_code = ? AND stat_scope IN ('explicit', 'sanctum') AND stat_hash IS NOT NULL AND gen IN ('prefix', 'suffix')
                 ORDER BY id
-                """, [classCode]) {
+                """, [queryCode]) {
                 let fixed = r[8] == "1"
                 guard let hash = r[3], let en = ranged(r[4], fixed: fixed), !en.contains("\n") else { continue }
                 let (cn, tw) = (ranged(r[5], fixed: fixed), ranged(r[6], fixed: fixed))
-                let statId = "explicit." + hash
+                let scope = r[9] ?? "explicit"
+                let statId = scope + "." + hash
                 let normal = r[0] == "normal"
                 var a = acc[statId] ?? { order.append(statId); return Acc(side: r[1] ?? "prefix", normal: false, tiers: [:], keys: []) }()
                 if a.en == nil || (normal && !a.normal) { (a.en, a.cn, a.tw, a.normal) = (en, cn, tw, normal) }
@@ -310,15 +363,18 @@ extension GameDataApi {
         }
     }
 
-    /// 条件里的 statId → 词缀（本类别词缀、合计属性，都没有时用交易站目录文字）
+    /// 条件里的 statId → 词缀（本类别词缀、合计属性，都没有时查交易站目录并按 statId 缓存）
     func marketStat(_ statId: String, classCode: String?) -> MarketStat? {
         if let code = classCode, let hit = (try? marketStats(classCode: code))?.first(where: { $0.statId == statId }) { return hit }
         if let hit = (try? marketPseudoStats())?.first(where: { $0.statId == statId }) { return hit }
-        let hash = statId.split(separator: ".").last.map(String.init) ?? statId
-        guard let r = (try? db.rows("SELECT text_en, text_cn, text_tw, search_key FROM modifier_stat WHERE hash = ? ORDER BY translated DESC LIMIT 1", [hash]))?.first,
-              let en = r[0] else { return nil }
-        return MarketStat(statId: statId, side: statId.hasPrefix("pseudo.") ? "pseudo" : "", textEn: en, textCn: r[1], textTw: r[2],
-                          tiers: [], searchKey: r[3] ?? "")
+        let box = try? cached("marketStatFallback|" + statId) { () -> StatBox in
+            let hash = statId.split(separator: ".").last.map(String.init) ?? statId
+            guard let r = try db.rows("SELECT text_en, text_cn, text_tw, search_key FROM modifier_stat WHERE hash = ? ORDER BY translated DESC LIMIT 1", [hash]).first,
+                  let en = r[0] else { return StatBox(stat: nil) }
+            return StatBox(stat: MarketStat(statId: statId, side: statId.hasPrefix("pseudo.") ? "pseudo" : "", textEn: en, textCn: r[1], textTw: r[2],
+                                            tiers: [], searchKey: r[3] ?? ""))
+        }
+        return box?.stat
     }
 
     // MARK: - 结果译文

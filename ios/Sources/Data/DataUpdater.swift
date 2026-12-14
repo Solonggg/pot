@@ -49,14 +49,11 @@ struct ActiveReleasePointer: Codable, Equatable, Sendable {
 }
 
 struct DataUpdateCheck: Equatable, Sendable {
-    let localGameVersion: String
-    let localDataRev: String
     let remoteGameVersion: String
     let remoteDataRev: String
     let remoteSchemaVersion: Int
     let hasUpdate: Bool
     let schemaCompatible: Bool
-    let dbSize: Int
 }
 
 // MARK: - 本地版本化目录
@@ -88,8 +85,10 @@ enum GameDataStore {
 
     static func isSafeAssetRelPath(_ rel: String) -> Bool {
         guard !rel.isEmpty, !rel.contains("\\"), !rel.contains(":"), !rel.contains(".."), !rel.contains("\0") else { return false }
-        let parts = rel.split(separator: "/")
-        return parts.count == 2 && allowedAssetDirs.contains(String(parts[0])) && !parts[1].isEmpty
+        let parts = rel.split(separator: "/", omittingEmptySubsequences: false)
+        guard parts.count == 2 else { return false }
+        let dir = String(parts[0]), name = String(parts[1])
+        return allowedAssetDirs.contains(dir) && !name.isEmpty && name != "." && name != ".."
     }
 
     static func isSafeDataRev(_ rev: String) -> Bool {
@@ -100,14 +99,35 @@ enum GameDataStore {
         }
     }
 
-    /// 随包 game.db 的 data_rev（缓存只读一次）
-    static func bundledDataRev() -> String {
+    /// 比较 data_rev（格式 YYYYMMDD.N）：remote 严格大于 local 时返回 true，防止意外降级。
+    static func isNewerDataRev(remote: String, local: String) -> Bool {
+        guard !remote.isEmpty else { return false }
+        guard !local.isEmpty else { return true }
+        let parse: (String) -> [Int]? = { s in
+            let parts = s.split(separator: ".").compactMap { Int($0) }
+            return parts.isEmpty ? nil : parts
+        }
+        if let r = parse(remote), let l = parse(local) {
+            for i in 0..<max(r.count, l.count) {
+                let rv = i < r.count ? r[i] : 0
+                let lv = i < l.count ? l[i] : 0
+                if rv != lv { return rv > lv }
+            }
+            return false
+        }
+        return remote > local
+    }
+
+    /// 随包 game.db 的 data_rev（进程期内 Bundle.main 不变，仅首次打开读取一次）
+    private static let cachedBundledRev: String = {
         guard let path = Bundle.main.path(forResource: "game", ofType: "db"),
               let db = try? GameDB(path: path),
               let rows = try? db.rows("SELECT value FROM meta WHERE key = 'data_rev' LIMIT 1"),
               let rev = rows.first?.first else { return "" }
         return rev ?? ""
-    }
+    }()
+
+    static func bundledDataRev() -> String { cachedBundledRev }
 
     /// 读取当前有效热更指针（若随包库已更新或结构不兼容则返回 nil）
     static func activePointer(base: URL = defaultBaseURL, bundledRev: String? = nil) -> ActiveReleasePointer? {
@@ -176,6 +196,10 @@ final class DataUpdater {
         self.bundledRevProvider = bundledRevProvider
     }
 
+    deinit {
+        session.finishTasksAndInvalidate()
+    }
+
     /// 仅检查 GitHub 最新 data-manifest.json，不下载 game.db
     func check(currentMeta: [String: String]) async {
         guard !checking, !updating else { return }
@@ -184,17 +208,13 @@ final class DataUpdater {
         defer { checking = false }
         do {
             let remote = try await fetchManifest()
-            let localGame = currentMeta["game_version"] ?? ""
             let localRev = currentMeta["data_rev"] ?? ""
             checkResult = DataUpdateCheck(
-                localGameVersion: localGame,
-                localDataRev: localRev,
                 remoteGameVersion: remote.gameVersion,
                 remoteDataRev: remote.dataRev,
                 remoteSchemaVersion: remote.schemaVersion,
-                hasUpdate: !remote.dataRev.isEmpty && remote.dataRev != localRev,
-                schemaCompatible: remote.schemaVersion <= GameDataStore.supportedSchemaVersion,
-                dbSize: remote.db.size
+                hasUpdate: GameDataStore.isNewerDataRev(remote: remote.dataRev, local: localRev),
+                schemaCompatible: remote.schemaVersion <= GameDataStore.supportedSchemaVersion
             )
         } catch {
             self.error = error.localizedDescription
@@ -213,75 +233,78 @@ final class DataUpdater {
             progress = nil
         }
 
-        let fm = FileManager.default
         let stagingDir = storeBase
             .appendingPathComponent("staging", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        defer { try? fm.removeItem(at: stagingDir) }
+        defer { try? FileManager.default.removeItem(at: stagingDir) }
 
         do {
-            progress = "manifest"
             let remote = try await fetchManifest()
-            guard remote.schemaVersion <= GameDataStore.supportedSchemaVersion else {
+            guard remote.schemaVersion >= 1, remote.schemaVersion <= GameDataStore.supportedSchemaVersion else {
                 throw DataUpdateError.incompatibleSchema(remote.schemaVersion)
             }
 
-            try fm.createDirectory(at: stagingDir, withIntermediateDirectories: true)
-
-            // 1. 下载并校验 game.db
-            progress = "db"
+            // 1. 下载 game.db，并在后台线程完成 SHA-256、落盘与只读 SQLite 完整性校验（避免阻塞主线程）
             let dbData = try await fetchData(relPath: remote.db.path, timeout: 90)
-            let actualSha = GameDataStore.sha256Hex(dbData)
-            guard actualSha == remote.db.sha256 else {
-                throw DataUpdateError.checksumMismatch("game.db")
-            }
-            let stagedDb = stagingDir.appendingPathComponent("game.db")
-            try dbData.write(to: stagedDb, options: .atomic)
-
-            // 2. 用只读 SQLite 校验 PRAGMA user_version 与 quick_check
-            progress = "verify"
-            try verifySQLite(at: stagedDb.path)
-
-            // 3. 可选下载 strings.json 叠加译文
-            if let sRef = remote.strings {
-                if let sData = try? await fetchData(relPath: sRef.path, timeout: 30),
-                   GameDataStore.sha256Hex(sData) == sRef.sha256 {
-                    try sData.write(to: stagingDir.appendingPathComponent("strings.json"), options: .atomic)
+            let expectedSha = remote.db.sha256
+            let expectedSchema = remote.schemaVersion
+            try await Task.detached(priority: .userInitiated) {
+                let actualSha = GameDataStore.sha256Hex(dbData)
+                guard actualSha == expectedSha else {
+                    throw DataUpdateError.checksumMismatch("game.db")
                 }
+                let fm = FileManager.default
+                try fm.createDirectory(at: stagingDir, withIntermediateDirectories: true)
+                let stagedDb = stagingDir.appendingPathComponent("game.db")
+                try dbData.write(to: stagedDb, options: .atomic)
+                try Self.verifySQLite(at: stagedDb.path, expectedSchema: expectedSchema)
+            }.value
+
+            // 2. 可选下载 strings.json 叠加译文（仅校验通过时落盘）
+            if let sRef = remote.strings {
+                let sData = try await fetchData(relPath: sRef.path, timeout: 30)
+                let expectedStrSha = sRef.sha256
+                try await Task.detached(priority: .userInitiated) {
+                    guard GameDataStore.sha256Hex(sData) == expectedStrSha else {
+                        throw DataUpdateError.checksumMismatch("strings.json")
+                    }
+                    try sData.write(to: stagingDir.appendingPathComponent("strings.json"), options: .atomic)
+                }.value
             }
 
-            // 4. 按 assets-manifest.json 仅差量拉取新增/变更图标
+            // 3. 按 assets-manifest.json 仅差量拉取新增/变更图标（逐文件校验 16 位 SHA-256 前缀）
             if let aRef = remote.assets {
                 try? await syncDeltaAssets(aRef)
             }
 
-            // 5. 原子移入 releases/<rev>/ 并切换 current.json 指针
-            let releaseDir = GameDataStore.releasesURL(base: storeBase).appendingPathComponent(remote.dataRev, isDirectory: true)
-            try fm.createDirectory(at: releaseDir.deletingLastPathComponent(), withIntermediateDirectories: true)
-            if fm.fileExists(atPath: releaseDir.path) { try fm.removeItem(at: releaseDir) }
-            try fm.moveItem(at: stagingDir, to: releaseDir)
+            // 4. 在后台原子移入 releases/<rev>/、切换 current.json 指针并清理旧版本
+            let storeBase = self.storeBase
+            let bundledRev = bundledRevProvider()
+            try await Task.detached(priority: .userInitiated) {
+                let fm = FileManager.default
+                let releaseDir = GameDataStore.releasesURL(base: storeBase).appendingPathComponent(remote.dataRev, isDirectory: true)
+                try fm.createDirectory(at: releaseDir.deletingLastPathComponent(), withIntermediateDirectories: true)
+                if fm.fileExists(atPath: releaseDir.path) { try fm.removeItem(at: releaseDir) }
+                try fm.moveItem(at: stagingDir, to: releaseDir)
 
-            let pointer = ActiveReleasePointer(
-                dataRev: remote.dataRev,
-                gameVersion: remote.gameVersion,
-                schemaVersion: remote.schemaVersion,
-                updatedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)),
-                bundledRev: bundledRevProvider()
-            )
-            let ptrData = try JSONEncoder().encode(pointer)
-            try ptrData.write(to: GameDataStore.pointerURL(base: storeBase), options: .atomic)
-
-            pruneOldReleases(keeping: remote.dataRev)
+                let pointer = ActiveReleasePointer(
+                    dataRev: remote.dataRev,
+                    gameVersion: remote.gameVersion,
+                    schemaVersion: remote.schemaVersion,
+                    updatedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)),
+                    bundledRev: bundledRev
+                )
+                let ptrData = try JSONEncoder().encode(pointer)
+                try ptrData.write(to: GameDataStore.pointerURL(base: storeBase), options: .atomic)
+                Self.pruneOldReleases(base: storeBase, keeping: remote.dataRev)
+            }.value
 
             checkResult = DataUpdateCheck(
-                localGameVersion: remote.gameVersion,
-                localDataRev: remote.dataRev,
                 remoteGameVersion: remote.gameVersion,
                 remoteDataRev: remote.dataRev,
                 remoteSchemaVersion: remote.schemaVersion,
                 hasUpdate: false,
-                schemaCompatible: true,
-                dbSize: remote.db.size
+                schemaCompatible: true
             )
             return true
         } catch {
@@ -289,6 +312,13 @@ final class DataUpdater {
             return false
         }
     }
+
+    /// 路径段编码字符集：与 URLPathAllowed 相同但排除 %，确保含字面 "%20" 的文件名（如 the%20auspex.webp）编码为 %2520
+    nonisolated private static let rawSegmentAllowed: CharacterSet = {
+        var cs = CharacterSet.urlPathAllowed
+        cs.remove(charactersIn: "%/")
+        return cs
+    }()
 
     private func fetchManifest() async throws -> RemoteDataManifest {
         let data = try await Self.fetchData(session: session, rawBase: rawBase, relPath: "shared/data/data-manifest.json", timeout: 20)
@@ -307,7 +337,10 @@ final class DataUpdater {
 
     nonisolated private static func fetchData(session: URLSession, rawBase: String, relPath: String, timeout: TimeInterval) async throws -> Data {
         let clean = relPath.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
-        guard let url = URL(string: "\(rawBase)/\(clean)") else { throw DataUpdateError.badURL(relPath) }
+        let encoded = clean.split(separator: "/").map { seg in
+            String(seg).addingPercentEncoding(withAllowedCharacters: rawSegmentAllowed) ?? String(seg)
+        }.joined(separator: "/")
+        guard let url = URL(string: "\(rawBase)/\(encoded)") else { throw DataUpdateError.badURL(relPath) }
         var req = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: timeout)
         req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let (data, resp) = try await session.data(for: req)
@@ -318,11 +351,11 @@ final class DataUpdater {
         return data
     }
 
-    private func verifySQLite(at path: String) throws {
+    nonisolated private static func verifySQLite(at path: String, expectedSchema: Int) throws {
         let db = try GameDB(path: path)
         let uvStr = try db.rows("PRAGMA user_version").first?.first ?? nil
         let uv = uvStr.flatMap(Int.init) ?? 0
-        guard uv <= GameDataStore.supportedSchemaVersion else {
+        guard uv >= 1, uv <= GameDataStore.supportedSchemaVersion, uv == expectedSchema else {
             throw DataUpdateError.incompatibleSchema(uv)
         }
         let qc = try db.rows("PRAGMA quick_check").first?.first ?? nil
@@ -331,27 +364,35 @@ final class DataUpdater {
 
     private func syncDeltaAssets(_ ref: RemoteAssetsRef) async throws {
         let idxData = try await fetchData(relPath: ref.indexPath, timeout: 30)
-        guard ref.sha256.isEmpty || GameDataStore.sha256Hex(idxData) == ref.sha256 else { return }
-        let remoteIdx = try JSONDecoder().decode(RemoteAssetsIndex.self, from: idxData)
+        let expectedIdxSha = ref.sha256
+        let storeBase = self.storeBase
 
-        let fm = FileManager.default
+        // 在后台线程校验索引、扫描本地缺失图标（避免在主线程执行 2800+ 次 stat 系统调用）
+        let prep: (remoteRev: String, localFiles: [String: String], pending: [(rel: String, hash: String)])? =
+            try await Task.detached(priority: .utility) {
+                guard expectedIdxSha.isEmpty || GameDataStore.sha256Hex(idxData) == expectedIdxSha else { return nil }
+                let remoteIdx = try JSONDecoder().decode(RemoteAssetsIndex.self, from: idxData)
+                let fm = FileManager.default
+                let assetsRoot = GameDataStore.assetsURL(base: storeBase)
+                let localManifestURL = GameDataStore.assetsManifestURL(base: storeBase)
+                let localFiles: [String: String] = (try? Data(contentsOf: localManifestURL))
+                    .flatMap { try? JSONDecoder().decode(RemoteAssetsIndex.self, from: $0) }?.files ?? [:]
+
+                var pending: [(rel: String, hash: String)] = []
+                for (rel, hash) in remoteIdx.files where GameDataStore.isSafeAssetRelPath(rel) {
+                    if localFiles[rel] == hash, fm.fileExists(atPath: assetsRoot.appendingPathComponent(rel).path) { continue }
+                    if localFiles[rel] == nil, let bundled = Bundle.main.resourceURL?.appendingPathComponent(rel), fm.fileExists(atPath: bundled.path) {
+                        continue
+                    }
+                    pending.append((rel, hash))
+                }
+                return (remoteIdx.dataRev, localFiles, pending)
+            }.value
+
+        guard let prep, !prep.pending.isEmpty else { return }
+        var localFiles = prep.localFiles
+        let pending = prep.pending
         let assetsRoot = GameDataStore.assetsURL(base: storeBase)
-        let localManifestURL = GameDataStore.assetsManifestURL(base: storeBase)
-        var localFiles: [String: String] = (try? Data(contentsOf: localManifestURL))
-            .flatMap { try? JSONDecoder().decode(RemoteAssetsIndex.self, from: $0) }?.files ?? [:]
-
-        // 仅拉取：路径合法 && 本地缓存未匹配同哈希 &&（未随包自带或已随版本变更）
-        var pending: [(rel: String, hash: String)] = []
-        for (rel, hash) in remoteIdx.files where GameDataStore.isSafeAssetRelPath(rel) {
-            if localFiles[rel] == hash, fm.fileExists(atPath: assetsRoot.appendingPathComponent(rel).path) { continue }
-            if localFiles[rel] == nil, let bundled = Bundle.main.resourceURL?.appendingPathComponent(rel), fm.fileExists(atPath: bundled.path) {
-                // 已随包内置且历史无覆盖记录：先跳过避免首次全量下载 2400+ 旧图标
-                continue
-            }
-            pending.append((rel, hash))
-        }
-        guard !pending.isEmpty else { return }
-
         let session = self.session
         let rawBase = self.rawBase
         let total = pending.count
@@ -361,37 +402,42 @@ final class DataUpdater {
         while idx < pending.count {
             let slice = Array(pending[idx..<min(pending.count, idx + batchSize)])
             idx += slice.count
-            await withTaskGroup(of: (String, String, Data?).self) { group in
+            await withTaskGroup(of: (String, String, Bool).self) { group in
                 for item in slice {
                     group.addTask {
-                        let data = try? await Self.fetchData(session: session, rawBase: rawBase, relPath: "shared/assets/\(item.rel)", timeout: 20)
-                        return (item.rel, item.hash, data)
+                        guard let data = try? await Self.fetchData(session: session, rawBase: rawBase, relPath: "shared/assets/\(item.rel)", timeout: 20),
+                              !data.isEmpty,
+                              GameDataStore.sha256Hex(data).hasPrefix(item.hash) else {
+                            return (item.rel, item.hash, false)
+                        }
+                        let fm = FileManager.default
+                        let target = assetsRoot.appendingPathComponent(item.rel)
+                        try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+                        let wrote = (try? data.write(to: target, options: .atomic)) != nil
+                        return (item.rel, item.hash, wrote)
                     }
                 }
-                for await (rel, hash, data) in group {
-                    if let data {
-                        let target = assetsRoot.appendingPathComponent(rel)
-                        try? fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-                        if (try? data.write(to: target, options: .atomic)) != nil {
-                            localFiles[rel] = hash
-                        }
-                    }
+                for await (rel, hash, ok) in group {
+                    if ok { localFiles[rel] = hash }
                     done += 1
                     progress = "\(done)/\(total)"
                 }
             }
         }
 
-        let updatedIdx = RemoteAssetsIndex(version: 1, dataRev: remoteIdx.dataRev, count: localFiles.count, files: localFiles)
-        if let encoded = try? JSONEncoder().encode(updatedIdx) {
-            try? fm.createDirectory(at: storeBase, withIntermediateDirectories: true)
-            try? encoded.write(to: localManifestURL, options: .atomic)
-        }
+        let updatedIdx = RemoteAssetsIndex(version: 1, dataRev: prep.remoteRev, count: localFiles.count, files: localFiles)
+        let localManifestURL = GameDataStore.assetsManifestURL(base: storeBase)
+        await Task.detached(priority: .utility) {
+            if let encoded = try? JSONEncoder().encode(updatedIdx) {
+                try? FileManager.default.createDirectory(at: storeBase, withIntermediateDirectories: true)
+                try? encoded.write(to: localManifestURL, options: .atomic)
+            }
+        }.value
     }
 
-    private func pruneOldReleases(keeping currentRev: String) {
+    nonisolated private static func pruneOldReleases(base: URL, keeping currentRev: String) {
         let fm = FileManager.default
-        let root = GameDataStore.releasesURL(base: storeBase)
+        let root = GameDataStore.releasesURL(base: base)
         guard let dirs = try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.contentModificationDateKey], options: .skipsHiddenFiles) else { return }
         let sorted = dirs.filter { $0.lastPathComponent != currentRev }.sorted {
             let a = (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast

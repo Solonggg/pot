@@ -339,4 +339,41 @@ struct CraftEngineStressTests {
         }
         #expect(applied > 50)
     }
+
+    @Test func edgeCases100AndPlaceholderWeights() throws {
+        let api = GameDataApi(db: try GameDB())
+        // 1. 药剂与异界地图（modifier.weight 全为 0）归一后可正常做装
+        let flaskPools = try CraftPools.load(api, classCode: "LifeFlask", category: nil)
+        #expect(!flaskPools.normal.isEmpty && flaskPools.normal.allSatisfy { $0.weight == 1000 })
+        let flaskEng = CraftEngine(pools: flaskPools)
+        #expect(flaskEng.check(.transmute(grade: 0), CraftItem(classCode: "LifeFlask", itemLevel: 82)) == nil)
+
+        let waystonePools = try CraftPools.load(api, classCode: "Waystone Top", category: nil)
+        #expect(!waystonePools.normal.isEmpty && waystonePools.normal.allSatisfy { $0.weight == 1000 })
+        let wsEng = CraftEngine(pools: waystonePools)
+        #expect(wsEng.check(.alchemy(side: nil), CraftItem(classCode: "Waystone Top", itemLevel: 82)) == nil)
+
+        // 2. 碑牌不可亵渎且无领主预兆
+        #expect(CraftCatalog.bonePart("Breach Tablet") == nil)
+        #expect(CraftCatalog.boneGrades("Breach Tablet").isEmpty)
+        #expect(!CraftCatalog.lordAllowed("Breach Tablet"))
+        let tabletPools = try CraftPools.load(api, classCode: "Breach Tablet", category: nil)
+        var rareTablet = CraftItem(classCode: "Breach Tablet", itemLevel: 82)
+        rareTablet.rarity = .rare
+        #expect(CraftEngine(pools: tabletPools).check(.desecrate(grade: .preserved, side: nil, lord: nil, echoes: false), rareTablet) == .notForBase)
+
+        // 3. 塔盾只保留护甲防御词缀，不含闪避/能量护盾
+        let shieldPools = try CraftPools.load(api, classCode: "TowerShield", category: nil)
+        #expect(!shieldPools.normal.isEmpty)
+        for m in shieldPools.normal {
+            let ds = CraftLogic.modDefenceStats(m.textEn)
+            #expect(ds.isEmpty || ds == ["armour"], "塔盾不应出现非护甲词缀：\(m.textEn)")
+        }
+
+        // 4. 低物等稀有物品不能用完美混沌石（避免只删词不加词）
+        var lowRare = CraftItem(classCode: "Wand", itemLevel: 30)
+        lowRare.rarity = .rare
+        engine.add(pools.normal[0], to: &lowRare)
+        #expect(engine.check(.chaos(grade: 2, removal: nil), lowRare) == .poolEmpty)
+    }
 }

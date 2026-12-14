@@ -159,17 +159,20 @@ final class CraftModel {
 
     var pools: CraftPools? { engine?.pools }
 
-    /// 按当前基底与物品等级重新开始：词缀池在后台读库组装。
+    /// 按当前基底与物品等级重新开始：词缀池、图标表与物价缓存均在后台读取，避免阻塞主线程。
     func load(_ api: GameDataApi?, then: @escaping () -> Void = {}) {
         guard let api, let variant else { return }
-        let level = itemLevel, base = capBase
+        let level = itemLevel, base = capBase, needIcons = icons.isEmpty
         loadTask?.cancel()
         loadTask = Task {
-            let pools = await Task.detached(priority: .userInitiated) {
-                try? CraftPools.load(api, classCode: variant.code, category: variant.category)
+            let loaded = await Task.detached(priority: .userInitiated) {
+                let pools = try? CraftPools.load(api, classCode: variant.code, category: variant.category)
+                let fetchedIcons = needIcons ? ((try? api.itemIcons()) ?? [:]) : nil
+                let cache = PricesCache.read(from: PricesCache.defaultURL)
+                return (pools, fetchedIcons, cache)
             }.value
             guard !Task.isCancelled else { return }
-            engine = pools.map(CraftEngine.init)
+            engine = loaded.0.map(CraftEngine.init)
             item = CraftItem(classCode: variant.code, itemLevel: level)
             item.prefixBonus = base?.prefix ?? 0
             item.suffixBonus = base?.suffix ?? 0
@@ -177,15 +180,15 @@ final class CraftModel {
             steps = []
             lastEvents = []
             blocked = nil
-            if icons.isEmpty { icons = (try? api.itemIcons()) ?? [:] }
-            loadPrices()
+            if let fetchedIcons = loaded.1 { icons = fetchedIcons }
+            applyPrices(loaded.2)
             then()
         }
     }
 
-    /// 物价读本机缓存；每次重新开始时重读，同步后的新价随之生效。
-    private func loadPrices() {
-        guard let cache = PricesCache.read(from: PricesCache.defaultURL) else { return }
+    /// 写入后台读出的本机物价缓存；每次重新开始时重读，同步后的新价随之生效。
+    private func applyPrices(_ cache: PricesCache?) {
+        guard let cache else { return }
         prices = [:]
         for e in cache.data.values.joined() { prices[e.name] = e.currentPrice }
         divinePrice = cache.meta.leagues.first { $0.value == cache.league }?.divinePrice ?? 0
@@ -209,14 +212,16 @@ final class CraftModel {
             }
             return first ?? .notForBase
         case .bone:
-            // 任一可用档位能用即可
+            // 任一可用档位能用即可；无可用档位（药剂/圣物/碑牌）返 notForBase
+            let grades = CraftCatalog.boneGrades(item.classCode)
+            guard !grades.isEmpty else { return .notForBase }
             var first: CraftBlock?
-            for g in CraftCatalog.boneGrades(item.classCode) {
+            for g in grades {
                 cfg.boneGrade = g
                 guard let b = engine.check(cfg.action(.bone)!, item) else { return nil }
                 first = first ?? b
             }
-            return first
+            return first ?? .notForBase
         default:
             guard let a = cfg.action(t.kind) else { return .notForBase }
             return engine.check(a, item)
@@ -445,12 +450,13 @@ struct CraftScreen: View {
             ScrollViewReader { proxy in
                 ScrollView {
                     VStack(spacing: 16) {
-                        if model.engine != nil {
+                        if let engine = model.engine {
+                            let chances = engine.addChances(model.item)
                             CraftItemCard(model: model, className: variantTitle)
                             if !model.item.affixes.isEmpty { marketButton }
                             removedList
-                            CraftChancePanel(title: store.t("ios.craft.chanceTitle"), summary: poolSummary,
-                                             list: (model.engine?.addChances(model.item) ?? []).map { (mod: $0.mod, chance: Optional($0.chance)) })
+                            CraftChancePanel(title: store.t("ios.craft.chanceTitle"), summary: poolSummary(engine: engine, chances: chances),
+                                             list: chances.map { (mod: $0.mod, chance: Optional($0.chance)) })
                             tray.id("tray")
                             stepLog.id("steps")
                         }
@@ -478,7 +484,8 @@ struct CraftScreen: View {
             Button {
                 let conds = MarketFromCraftSheet.conds(model.item, api: store.gameData)
                 let spent = model.totalCost.flatMap { $0 > 0 ? formatPrice($0, model.divinePrice) : nil }
-                store.present { MarketFromCraftSheet(classCode: model.item.classCode, conds: conds, spent: spent) }
+                let rarity = model.item.rarity
+                store.present { MarketFromCraftSheet(classCode: model.item.classCode, rarity: rarity, conds: conds, spent: spent) }
             } label: {
                 Label(store.t("ios.market.checkPrice"), systemImage: "storefront")
                     .font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.goldBright)
@@ -555,12 +562,11 @@ struct CraftScreen: View {
         return short.isEmpty ? className(v.code) : "\(className(v.code))·\(short)"
     }
 
-    /// 剩余词缀池计数：「前缀 6 · 后缀已满」；按物品能做到的最高稀有度算上限
-    private var poolSummary: String {
-        guard let engine = model.engine else { return "" }
+    /// 剩余词缀池计数：「前缀 6 · 后缀已满」；复用已算好的 addChances 结果，避免 body 重复算两遍
+    private func poolSummary(engine: CraftEngine, chances: [(mod: SimMod, chance: Double)]) -> String {
         var it = model.item
         it.rarity = engine.topRarity(it)
-        let fams = engine.addChances(it).map(\.mod)
+        let fams = chances.map(\.mod)
         return AffixSide.allCases.map { s in
             let name = store.t(s == .prefix ? "ios.craft.prefix" : "ios.craft.suffix")
             guard engine.isOpen(it, s) else { return store.t("ios.craft.chanceSideFull", ["side": name]) }
@@ -595,9 +601,11 @@ struct CraftScreen: View {
     private var tray: some View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(CraftKind.sections, id: \.key) { section in
-                // 液态怨恨只对珠宝显示；当前基底没有的镶嵌物类别不显示
+                // 液态怨恨只对珠宝显示；遗骨只对可亵渎基底显示；当前基底没有的镶嵌物类别不显示
                 let kinds = section.kinds.filter {
-                    ($0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil) && ($0.socketCategory == nil || !model.options($0).isEmpty)
+                    ($0 != .contempt || CraftCatalog.contemptName(model.item.classCode) != nil)
+                        && ($0 != .bone || !CraftCatalog.boneGrades(model.item.classCode).isEmpty)
+                        && ($0.socketCategory == nil || !model.options($0).isEmpty)
                 }
                 let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
                 // 同一通货的各档竖排：第 g 行放各通货的第 g 档，没有这一档的留空；一行超过 4 格换行

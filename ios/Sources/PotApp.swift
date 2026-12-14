@@ -66,6 +66,7 @@ struct PotApp: App {
         }
         .animation(.easeOut(duration: 0.25), value: store.settingsShown)
         .onChange(of: store.tab, initial: true) { _, tab in visitedTabs.insert(tab) }
+        .onChange(of: store.dataRevision) { _, _ in visitedTabs = [store.tab] }
         .sheet(isPresented: $store.tradeLoginShown) { TradeLoginView() }
     }
 

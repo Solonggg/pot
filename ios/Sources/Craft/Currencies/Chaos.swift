@@ -2,10 +2,25 @@
 // 削切之兆删需求等级最低的一条（未揭示的亵渎词缀按 1 级，并列时随机）（对应桌面 behaviors/chaos.ts）。
 // author: wangjie
 extension CraftEngine {
-    func checkChaos(_ item: CraftItem, removal: CraftAction.Removal?) -> CraftBlock? {
+    func checkChaos(_ item: CraftItem, grade: Int, removal: CraftAction.Removal?) -> CraftBlock? {
         if item.rarity != .rare { return .rarity([.rare]) }
-        if case let .side(s) = removal { return removable(item, side: s).isEmpty ? .nothingToRemove : nil }
-        return removable(item).isEmpty ? .nothingToRemove : nil
+        let list: [Removable]
+        switch removal {
+        case let .side(s): list = removable(item, side: s)
+        case .whittle:
+            let all = removable(item)
+            let low = all.map(\.level).min() ?? 0
+            list = all.filter { $0.level == low }
+        case nil: list = removable(item)
+        }
+        if list.isEmpty { return .nothingToRemove }
+        let floor = CraftCatalog.chaos[grade].floor
+        let canAdd = list.contains { r in
+            var probe = item, log: [CraftEvent] = []
+            remove(r, from: &probe, &log)
+            return AffixSide.allCases.contains { isOpen(probe, $0) && !candidates(probe, $0, floor: floor, homogenising: false).isEmpty }
+        }
+        return canAdd ? nil : .poolEmpty
     }
 
     func applyChaos(_ item: inout CraftItem, _ log: inout [CraftEvent], _ rng: inout CraftRandom, grade: Int, removal: CraftAction.Removal?) {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "gameVersion": "0.5.5",
+  "gameVersion": "1.0.0",
   "note": "Pot 依赖的 PoE2 .datc64 表列偏移单一真相源（可随 GitHub Manifest 热更新同步到 PC 端）。运行 npm run patch:radar 可自动与 poe-tool-dev/dat-schema 社区最新版比对偏移漂移。",
   "tables": {
     "WorldAreas": {

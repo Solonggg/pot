@@ -33,7 +33,6 @@ enum Palette {
     static let chipBg = Color.black.opacity(0.3)
     static let scrim = Color.black.opacity(0.62)
     static let success = Color(hex: 0x7fbd87)
-    static let danger = Color(hex: 0xa8423c)
     static let dangerText = Color(hex: 0xe07269)
     static let warn = Color(hex: 0xc08a3e)
     static let warnTint = Color(hex: 0xc08a3e, alpha: 0.12)
@@ -498,9 +497,9 @@ struct SheetHost: View {
                 Color.clear.frame(height: 0)
                 if let item = store.sheet {
                     if item.floating {
-                        FloatingCard(onClose: store.dismissSheet) { item.view }.padding(.top, 96).padding(.bottom, 49)
+                        FloatingCard(onClose: store.dismissSheet) { item.view }.id(item.id).padding(.top, 96).padding(.bottom, 49)
                     } else {
-                        BottomSheet(onClose: store.dismissSheet) { item.view }.padding(.top, 96)
+                        BottomSheet(onClose: store.dismissSheet) { item.view }.id(item.id).padding(.top, 96)
                     }
                 }
             }
@@ -551,8 +550,11 @@ struct BottomSheet<Content: View>: View {
             DragGesture()
                 .onChanged { drag = max(0, $0.translation.height) }
                 .onEnded { v in
-                    if v.translation.height > 100 || v.predictedEndTranslation.height > 240 { onClose() }
-                    withAnimation(.easeOut(duration: 0.2)) { drag = 0 }
+                    if v.translation.height > 100 || v.predictedEndTranslation.height > 240 {
+                        onClose()
+                    } else {
+                        withAnimation(.easeOut(duration: 0.2)) { drag = 0 }
+                    }
                 }
         )
     }
@@ -576,8 +578,11 @@ struct FloatingCard<Content: View>: View {
             DragGesture(minimumDistance: 12)
                 .onChanged { drag = max(0, $0.translation.height) }
                 .onEnded { v in
-                    if v.translation.height > 100 || v.predictedEndTranslation.height > 240 { onClose() }
-                    withAnimation(.easeOut(duration: 0.2)) { drag = 0 }
+                    if v.translation.height > 100 || v.predictedEndTranslation.height > 240 {
+                        onClose()
+                    } else {
+                        withAnimation(.easeOut(duration: 0.2)) { drag = 0 }
+                    }
                 }
         )
     }
@@ -624,21 +629,34 @@ struct IconPlaceholder: View {
     }
 }
 
-/// 随包图片（item-icons/xxx.webp 这类相对路径）。
+/// 随包图片（item-icons/xxx.webp 这类相对路径）：缓存命中同步呈现，未命中走后台线程解码不掉帧。
 struct BundleImage: View {
     let path: String?
     var size: CGFloat = 32
+    @State private var loaded: UIImage?
 
     var body: some View {
-        if let path, let image = BundleImages.load(path) {
-            Image(uiImage: image).resizable().scaledToFit().frame(width: size, height: size)
-        } else {
-            IconPlaceholder(size: size)
+        let img = path.flatMap { BundleImages.cached($0) } ?? loaded
+        Group {
+            if let img {
+                Image(uiImage: img).resizable().scaledToFit().frame(width: size, height: size)
+            } else {
+                IconPlaceholder(size: size)
+            }
+        }
+        .task(id: path) {
+            guard let path else { loaded = nil; return }
+            if let hit = BundleImages.cached(path) {
+                loaded = hit
+            } else {
+                loaded = nil
+                loaded = await BundleImages.loadAsync(path)
+            }
         }
     }
 }
 
-/// 图片按相对路径缓存（优先读热更新差量目录 GameData/assets/，其次随包 Bundle.main；含 64MB 上限与负缓存）。
+/// 图片按相对路径缓存（仅热更新指针有效时优先读 GameData/assets/，否则读随包 Bundle.main；含 64MB 上限与负缓存）。
 @MainActor
 enum BundleImages {
     private static let cache: NSCache<NSString, UIImage> = {
@@ -647,31 +665,65 @@ enum BundleImages {
         return c
     }()
     private static var missing: Set<String> = []
+    private static var overlayEnabled: Bool = GameDataStore.activePointer() != nil
 
     static func invalidate() {
         cache.removeAllObjects()
         missing.removeAll()
+        overlayEnabled = GameDataStore.activePointer() != nil
     }
 
-    static func load(_ path: String) -> UIImage? {
+    /// 内存缓存命中即返回（零 I/O），未命中返回 nil
+    static func cached(_ path: String) -> UIImage? {
+        cache.object(forKey: path as NSString)
+    }
+
+    /// 后台线程解码并预光栅化图片，避免滚动时阻塞主线程
+    static func loadAsync(_ path: String) async -> UIImage? {
         if let hit = cache.object(forKey: path as NSString) { return hit }
         if missing.contains(path) { return nil }
-        let overlayURL = GameDataStore.assetsURL().appendingPathComponent(path)
-        let raw: UIImage? = if FileManager.default.fileExists(atPath: overlayURL.path) {
-            UIImage(contentsOfFile: overlayURL.path)
-        } else if let url = Bundle.main.resourceURL?.appendingPathComponent(path) {
-            UIImage(contentsOfFile: url.path)
-        } else {
-            nil
-        }
-        guard let raw else {
+        let useOverlay = overlayEnabled
+        let overlayPath = useOverlay ? GameDataStore.assetsURL().appendingPathComponent(path).path : nil
+        let bundlePath = Bundle.main.resourceURL?.appendingPathComponent(path).path
+        let decoded: UIImage? = await Task.detached(priority: .userInitiated) {
+            Self.decodeFile(overlayPath: overlayPath, bundlePath: bundlePath)
+        }.value
+        guard let decoded else {
             missing.insert(path)
             return nil
         }
-        let image = raw.preparingForDisplay() ?? raw
+        store(decoded, for: path)
+        return decoded
+    }
+
+    /// 同步读取（保留给需要即刻绘制的同步路径与单测）
+    static func load(_ path: String) -> UIImage? {
+        if let hit = cache.object(forKey: path as NSString) { return hit }
+        if missing.contains(path) { return nil }
+        let overlayPath = overlayEnabled ? GameDataStore.assetsURL().appendingPathComponent(path).path : nil
+        let bundlePath = Bundle.main.resourceURL?.appendingPathComponent(path).path
+        guard let decoded = Self.decodeFile(overlayPath: overlayPath, bundlePath: bundlePath) else {
+            missing.insert(path)
+            return nil
+        }
+        store(decoded, for: path)
+        return decoded
+    }
+
+    private static func store(_ image: UIImage, for path: String) {
         let cost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
         cache.setObject(image, forKey: path as NSString, cost: max(1, cost))
-        return image
+    }
+
+    nonisolated private static func decodeFile(overlayPath: String?, bundlePath: String?) -> UIImage? {
+        let raw: UIImage? = if let overlayPath, FileManager.default.fileExists(atPath: overlayPath) {
+            UIImage(contentsOfFile: overlayPath)
+        } else if let bundlePath {
+            UIImage(contentsOfFile: bundlePath)
+        } else {
+            nil
+        }
+        return raw?.preparingForDisplay() ?? raw
     }
 }
 

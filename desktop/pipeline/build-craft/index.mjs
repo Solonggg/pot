@@ -19,7 +19,6 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const CACHE_DIR = resolve(ROOT, 'pipeline/build-craft/cache')
 // 产物默认写 shared/data/game.db；POT_CRAFT_DB 可重定向到临时路径做非破坏性验证（不覆盖已含各域的实库）。
 const GAME_DB_PATH = process.env.POT_CRAFT_DB ? resolve(process.env.POT_CRAFT_DB) : resolve(ROOT, '../shared/data/game.db')
-const CRAFT_JSON = resolve(ROOT, 'src/renderer/src/assets/craft.json')
 const EXCLUSIONS_JSON = resolve(ROOT, 'pipeline/lib/data/craft-exclusions-local.json')
 const REPORT = resolve(ROOT, 'pipeline/build-craft/report.json')
 const POE2DB_ROOT = 'https://poe2db.tw'
@@ -204,13 +203,6 @@ if (prevReport) {
     process.exit(1)
   }
 }
-// 子集运行：合并既有 craft.json 的其余类目，避免覆盖丢失（历史事故：子集验证曾覆盖全量数据）
-if (isSubset && existsSync(CRAFT_JSON)) {
-  const old = JSON.parse(readFileSync(CRAFT_JSON, 'utf8'))
-  for (const [k, v] of Object.entries(old.classes ?? {})) if (!classes[k]) { classes[k] = v }
-  console.log(`子集运行：保留既有 ${Object.keys(old.classes ?? {}).length} 类目中未重抓的部分`)
-}
-
 // 附加数据：weights/tags 用本次聚合产出；子集运行时以现库既有数据兜底合并（聚合结果优先），
 // 否则 writeCraftDb 全清重写会丢未重抓类目的 weight/tag。exclusions 恒为本地维护 JSON。
 const aux = { weights: agg.weights, tags: agg.tags, exclusions: loadExclusions(), textCn: agg.textCn, pools: agg.pools }

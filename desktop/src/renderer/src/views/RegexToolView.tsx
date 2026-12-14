@@ -3,7 +3,7 @@ import { modifier } from '../modifier'
 import { craftClasses, classLabel } from '../modifier/craft'
 import type { DisplayLang, StatSuggestion } from '../modifier/match'
 import { GAME_SEARCH_LIMIT } from '@shared/regex-tool'
-import { compileGroups, previewGroups, type ConditionGroup } from '@shared/regex-tool/groups'
+import { compileGroups, previewCompiledGroups, type ConditionGroup } from '@shared/regex-tool/groups'
 import { buildScenePool, poolCorpus, POOL_CLASS_CODES } from '@shared/regex-tool/pool'
 import {
   buildVendorRegex,
@@ -156,8 +156,8 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   )
 
   const preview = useMemo(
-    () => (previewText.trim() ? previewGroups(previewText, groups, corpus, roundTo10) : null),
-    [previewText, groups, corpus, roundTo10]
+    () => (previewText.trim() ? previewCompiledGroups(previewText, groupResult.compiled) : null),
+    [previewText, groupResult]
   )
 
   /** 词库建议项 → 客户端语言文本（tw 客户端无此词缀文本则不可加入） */

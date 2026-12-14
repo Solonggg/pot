@@ -115,6 +115,10 @@ final class PricesApi {
         let result: (Data, URLResponse)
         do {
             result = try await session.data(for: request)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let err as URLError where err.code == .cancelled {
+            throw CancellationError()
         } catch {
             let reason = (error as? URLError)?.code == .timedOut ? "请求超时" : error.localizedDescription
             throw PricesError.network("网络错误：\(reason)")
@@ -123,7 +127,7 @@ final class PricesApi {
         let status = http?.statusCode ?? 0
         guard (200..<300).contains(status) else { throw PricesError.http("poe2scout 返回 \(status)") }
         // 接口迁址时旧路径会回 200 + 网页，需显式识别
-        guard http?.value(forHTTPHeaderField: "Content-Type")?.contains("json") == true else {
+        guard http?.value(forHTTPHeaderField: "Content-Type")?.localizedCaseInsensitiveContains("json") == true else {
             throw PricesError.http("poe2scout 返回非 JSON 响应（接口地址可能已变更）：\(path)")
         }
         return result.0

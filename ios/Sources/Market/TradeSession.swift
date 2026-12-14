@@ -16,7 +16,7 @@ final class TradeSession: NSObject, WKNavigationDelegate {
     var loggedIn: Bool { accountName != nil }
 
     @ObservationIgnored private var web: WKWebView?
-    @ObservationIgnored private var loading: [CheckedContinuation<WKWebView, any Error>] = []
+    @ObservationIgnored private var loading: [UUID: CheckedContinuation<WKWebView, any Error>] = [:]
 
     override init() {
         accountName = UserDefaults.standard.string(forKey: Self.nameKey)
@@ -76,6 +76,8 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         let value: Any?
         do {
             value = try await page.callAsyncJavaScript(js, arguments: args, contentWorld: .defaultClient)
+        } catch is CancellationError {
+            throw CancellationError()
         } catch {
             throw TradeError.network(error.localizedDescription)
         }
@@ -83,7 +85,7 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         return (status, obj["headers"] as? [String: String] ?? [:], Data((obj["body"] as? String ?? "").utf8))
     }
 
-    /// 隐藏网页：打开一个官网小页面取得同源环境
+    /// 隐藏网页：打开一个官网小页面取得同源环境，支持任务取消与 WebContent 进程崩溃恢复
     private func hiddenPage() async throws -> WKWebView {
         if let web, !web.isLoading, web.url?.host()?.hasSuffix("pathofexile.com") == true { return web }
         if web == nil || (!web!.isLoading && web?.url?.host()?.hasSuffix("pathofexile.com") != true) {
@@ -96,7 +98,22 @@ final class TradeSession: NSObject, WKNavigationDelegate {
             web = view
             view.load(URLRequest(url: URL(string: Self.origin + "/api/trade2/data/leagues")!, timeoutInterval: 15))
         }
-        return try await withCheckedThrowingContinuation { loading.append($0) }
+        let id = UUID()
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { cont in
+                if Task.isCancelled {
+                    cont.resume(throwing: CancellationError())
+                    return
+                }
+                loading[id] = cont
+            }
+        } onCancel: {
+            Task { @MainActor in
+                if let cont = self.loading.removeValue(forKey: id) {
+                    cont.resume(throwing: CancellationError())
+                }
+            }
+        }
     }
 
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
@@ -111,11 +128,26 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         Task { @MainActor in self.handleLoadFailure(webView, error: error) }
     }
 
+    nonisolated func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        Task { @MainActor in
+            guard self.web === webView else { return }
+            webView.navigationDelegate = nil
+            self.web = nil
+            self.failLoading(TradeError.network("网页进程已中止，请重试"))
+        }
+    }
+
     private func finishLoading(_ webView: WKWebView) {
         guard web === webView else { return }
+        guard webView.url?.host()?.hasSuffix("pathofexile.com") == true else {
+            webView.navigationDelegate = nil
+            web = nil
+            failLoading(TradeError.network("官网页面加载异常"))
+            return
+        }
         let waiting = loading
-        loading = []
-        waiting.forEach { $0.resume(returning: webView) }
+        loading = [:]
+        waiting.values.forEach { $0.resume(returning: webView) }
     }
 
     private func handleLoadFailure(_ webView: WKWebView, error: Error) {
@@ -129,8 +161,8 @@ final class TradeSession: NSObject, WKNavigationDelegate {
 
     private func failLoading(_ error: Error) {
         let waiting = loading
-        loading = []
-        waiting.forEach { $0.resume(throwing: error) }
+        loading = [:]
+        waiting.values.forEach { $0.resume(throwing: error) }
     }
 }
 

@@ -29,8 +29,6 @@ struct MarketSort: Codable, Hashable {
     func tapped(_ key: String) -> MarketSort {
         key == self.key ? MarketSort(key: key, desc: !desc) : MarketSort(key: key, desc: true)
     }
-
-    static func stat(_ statId: String) -> String { "stat." + statId }
 }
 
 /// 搜索条件。raw 为从链接导入且没改过的原始 query，搜索时原样发出；改过条件后清空，按字段重新拼。
@@ -136,7 +134,7 @@ struct MarketQuery: Codable, Hashable {
             out.priceCurrency = price["option"] as? String
         }
         var ranges: [String: MarketRange] = [:]
-        for group in ["type_filters", "equipment_filters", "req_filters"] {
+        for group in ["type_filters", "equipment_filters", "req_filters", "map_filters"] {
             for (id, v) in (filters[group] as? [String: Any])?["filters"] as? [String: Any] ?? [:] {
                 guard let v = v as? [String: Any], v["option"] == nil, !(group == "type_filters" && id == "ilvl") else { continue }
                 let range = MarketRange(min: (v["min"] as? NSNumber)?.doubleValue, max: (v["max"] as? NSNumber)?.doubleValue)

@@ -8,6 +8,8 @@ struct CraftImport: Hashable {
     let baseEn: String
     let itemLevel: Int
     let rarity: Rarity
+    /// 护甲防御属性推导的变体提示（str / dex / int / str_dex …），优先匹配正确变体
+    let defHint: String?
     /// 前后缀、词缀名、阶
     let mods: [Key]
 
@@ -17,7 +19,7 @@ struct CraftImport: Hashable {
         let tier: Int
     }
 
-    /// 普通、魔法、稀有物品，显性词缀全部带着词缀名与阶、且都在本地普通或渎灵池里，才能带入
+    /// 普通、魔法、稀有物品，底材本地有词缀池且显性词缀全部带着词缀名与阶、且都在本地普通或渎灵池里，才能带入
     @MainActor static func from(_ item: TradeItem, base: MarketItem, data: GameDataApi) -> CraftImport? {
         let rarity: Rarity? = switch item.rarity {
         case "Normal": .normal
@@ -25,7 +27,7 @@ struct CraftImport: Hashable {
         case "Rare": .rare
         default: nil
         }
-        guard let rarity, let pool = try? data.simMods(classCode: base.classCode) else { return nil }
+        guard let rarity, let pool = try? data.simMods(classCode: base.classCode), !pool.isEmpty else { return nil }
         var keys: [Key] = []
         for mod in item.explicitMods ?? [] {
             guard let info = mod.mods.first, let name = info.name, let tag = info.tier, let tier = Int(tag.dropFirst()) else { return nil }
@@ -36,18 +38,27 @@ struct CraftImport: Hashable {
             guard pool.contains(where: { $0.side == side && $0.name == name && $0.tier == tier }) else { return nil }
             keys.append(key)
         }
-        return CraftImport(classCode: base.classCode, baseEn: base.nameEn, itemLevel: item.ilvl ?? 82, rarity: rarity, mods: keys)
+        let propTypes = Set((item.properties ?? []).compactMap(\.type))
+        var defParts: [String] = []
+        if propTypes.contains(16) { defParts.append("str") }
+        if propTypes.contains(17) { defParts.append("dex") }
+        if propTypes.contains(18) { defParts.append("int") }
+        let defHint = defParts.isEmpty ? nil : defParts.joined(separator: "_")
+        return CraftImport(classCode: base.classCode, baseEn: base.nameEn, itemLevel: item.ilvl ?? 82, rarity: rarity, defHint: defHint, mods: keys)
     }
 }
 
 extension CraftModel {
-    /// 带入市集物品：防具按词缀能全部对上的属性变体选，戒指、护身符带上基底自带的上限增减
+    /// 带入市集物品：防具优先匹配防御属性推导的变体，再找词缀全部对上的变体；戒指、护身符带上基底自带的上限增减
     func importItem(_ imp: CraftImport, api: GameDataApi?) {
         guard let api else { return }
-        let variants = CraftLogic.variantsFor(imp.classCode)
-        var chosen = variants[0]
+        let allVariants = CraftLogic.variantsFor(imp.classCode)
+        let ordered = imp.defHint.flatMap { hint in
+            allVariants.first(where: { $0.category == hint }).map { [$0] + allVariants.filter { $0.category != hint } }
+        } ?? allVariants
+        var chosen = ordered[0]
         var picked: [SimMod] = []
-        for v in variants {
+        for v in ordered {
             guard let pools = try? CraftPools.load(api, classCode: v.code, category: v.category) else { continue }
             let all = pools.normal + pools.desecrated
             let mods = imp.mods.compactMap { k in all.first { $0.side == k.side && $0.name == k.name && $0.tier == k.tier } }
@@ -65,6 +76,7 @@ extension CraftModel {
 struct MarketFromCraftSheet: View {
     @Environment(AppStore.self) private var store
     let classCode: String
+    let rarity: Rarity
     let conds: [(cond: MarketCond, stat: MarketStat?)]
     let spent: String?
     @State private var on: Set<String> = []
@@ -74,8 +86,14 @@ struct MarketFromCraftSheet: View {
     @State private var error: String?
 
     private var query: MarketQuery {
-        MarketQuery(category: marketCategories[classCode], classCode: classCode, rarity: "rare",
-                    conds: conds.map(\.cond).filter { on.contains($0.statId) })
+        let tradeRarity: String? = switch rarity {
+        case .rare: "rare"
+        case .magic: "magic"
+        case .normal: "nonunique"
+        }
+        return MarketQuery(category: store.gameData?.marketCategory(for: classCode) ?? marketCategories[classCode],
+                           classCode: classCode, rarity: tradeRarity,
+                           conds: conds.map(\.cond).filter { on.contains($0.statId) })
     }
 
     var body: some View {
@@ -125,6 +143,12 @@ struct MarketFromCraftSheet: View {
         }
         .onAppear { on = Set(conds.map(\.cond.statId)) }
         .task(id: on) {
+            if on.isEmpty {
+                total = nil
+                lowest = nil
+                error = nil
+                return
+            }
             // 连续点选时等停手再搜，省限流次数
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled, !on.isEmpty else { return }
@@ -149,8 +173,9 @@ struct MarketFromCraftSheet: View {
             let r = try await store.tradeApi.search(league: store.league, query: query, sort: .byPrice)
             total = r.total
             lowest = try await store.tradeApi.fetch(ids: Array(r.result.prefix(1)), queryId: r.id).first?.listing.price
-            if r.result.isEmpty { lowest = nil }
             error = nil
+        } catch is CancellationError {
+            return
         } catch TradeError.limited(let until) {
             error = store.t("ios.market.limited", ["n": "\(max(1, Int(until.timeIntervalSinceNow.rounded(.up))))"])
         } catch {
@@ -161,7 +186,7 @@ struct MarketFromCraftSheet: View {
     /// 做装物品当前词缀 → 条件：取所在阶的数值下限（「附加 a—b 至 c—d」取两下限平均；固定值词缀取该阶阶位）
     @MainActor static func conds(_ item: CraftItem, api: GameDataApi?) -> [(cond: MarketCond, stat: MarketStat?)] {
         item.affixes.compactMap { a in
-            guard let statId = a.mod.statId, statId.hasPrefix("explicit."), !a.mod.textEn.contains("\n") else { return nil }
+            guard let statId = a.mod.statId, (statId.hasPrefix("explicit.") || statId.hasPrefix("sanctum.")), !a.mod.textEn.contains("\n") else { return nil }
             let stat = api?.marketStat(statId, classCode: item.classCode)
             let lows = a.mod.textEn.matches(of: /\((-?\d+(?:\.\d+)?)—/).compactMap { Double($0.1) }
             let min = lows.isEmpty ? stat?.tiers.first { $0.tier == a.mod.tier }?.min : lows.count == 2 ? (lows[0] + lows[1]) / 2 : lows[0]

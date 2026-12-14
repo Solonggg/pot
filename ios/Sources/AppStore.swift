@@ -101,10 +101,11 @@ final class AppStore {
         settingsApi.save(s)
     }
 
-    /// 启动和回到前台时调：联盟未设置则取接口当前赛季并写回
+    /// 启动和回到前台时调：联盟未设置则取接口当前赛季并写回（await 后复检避免覆盖用户手动选择）
     func becameActive() {
+        guard league.isEmpty else { return }
         Task {
-            if league.isEmpty, let meta = try? await pricesSync.meta(),
+            if let meta = try? await pricesSync.meta(), league.isEmpty,
                let current = (meta.leagues.first { $0.isCurrent } ?? meta.leagues.first)?.value {
                 setLeague(current)
             }
@@ -131,10 +132,13 @@ final class AppStore {
 
     /// 弹出全局弹层：floating 为 true 是贴底悬浮卡，否则是底部弹层；关闭用 dismissSheet
     func present<V: View>(floating: Bool = false, @ViewBuilder _ content: () -> V) {
-        sheet = SheetItem(view: AnyView(content()), floating: floating)
+        let item = SheetItem(view: AnyView(content()), floating: floating)
+        sheet = item
         sheetShown = false
-        // 先在屏幕下方画出内容，下一轮再升起，否则会并进同一帧不播放
-        DispatchQueue.main.async {
+        // 先在屏幕下方画出内容，下一轮再升起；捕获 id 防止在排队期间 dismissSheet 后被误置回 true
+        let id = item.id
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.sheet?.id == id else { return }
             withAnimation(.easeOut(duration: 0.25)) { self.sheetShown = true }
         }
     }
@@ -156,7 +160,7 @@ final class AppStore {
         Self.warmUp(next)
     }
 
-    /// 后台预读物价页、物品页用到的大表（首次解析 0.1–0.3 秒），避免在界面线程卡住动画
+    /// 后台预读物价页、物品页、市集页用到的大表（首次解析 0.1–0.3 秒），避免在界面线程卡住动画
     private static func warmUp(_ data: GameDataApi?) {
         guard let data else { return }
         Task.detached(priority: .utility) {
@@ -165,6 +169,9 @@ final class AppStore {
             _ = try? data.currencyDetails()
             _ = try? data.uniqueDetails()
             _ = try? data.itemDetails()
+            _ = try? data.marketClasses()
+            _ = try? data.marketItems()
+            _ = try? data.marketPseudoStats()
         }
     }
 }

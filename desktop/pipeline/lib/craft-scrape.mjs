@@ -414,10 +414,20 @@ export async function aggregateCraftClasses({ targets, fetchPage, fetchPageCn, f
 
   // ---- 2a. 权重结构（modifier_weight 同形状）：{ 变体基底: { gen: { 归一化模板: [T1w,T2w,...] } } }
   // 组内序与 write-db recomputeTiers 一致（ilvl 降序 → 数值上界降序），保证 weightFor(tier) 对位。
+  // 跳过全部权重均为占位值（max <= 1）的基底（如 poe2db 暂缺真实 DropChance 的 1.0.0 新武器/三属胸甲），
+  // 避免 1 覆盖 modifier.weight=1000 造成 1000× 概率扭曲或在界面显示无意义权重 "1"。
   const weights = {}
+  const baseMaxW = new Map()
+  for (const [k, map] of wRows) {
+    const wBase = k.slice(0, k.indexOf('\u0000'))
+    let mx = baseMaxW.get(wBase) ?? 0
+    for (const r of map.values()) if (r.weight > mx) mx = r.weight
+    baseMaxW.set(wBase, mx)
+  }
   for (const [k, map] of wRows) {
     const i = k.indexOf('\u0000')
     const wBase = k.slice(0, i)
+    if ((baseMaxW.get(wBase) ?? 0) <= 1) continue
     const genName = k.slice(i + 1)
     const byTmpl = new Map()
     for (const r of map.values()) {

@@ -101,19 +101,16 @@ export function compileGroups(
 }
 
 /**
- * 条件组预览：物品文本逐行按组验证（include 组=组内任一片段命中任意行；exclude 组=命中即淘汰）。
- * 片段含数字正则，须按正则匹配（大小写不敏感，与游戏一致）。
+ * 条件组预览（直接复用已编译的 CompiledGroup，避免输入框每次按键重复跑 bestToken 语料编译）。
  */
-export function previewGroups(
+export function previewCompiledGroups(
   itemText: string,
-  groups: ConditionGroup[],
-  corpus: Corpus,
-  roundTo10 = false
+  compiledGroups: CompiledGroup[]
 ): { lines: { text: string; hit: boolean; excluded: boolean }[]; includeHit: number; includeTotal: number; excluded: boolean } {
-  const compiled = groups.map((g) => ({
+  const compiled = compiledGroups.map((g) => ({
     mode: g.mode,
-    regexes: g.affixes
-      .map((a) => compileAffix(a, corpus, roundTo10).token)
+    regexes: g.details
+      .map((d) => d.token)
       .filter((t): t is string => !!t)
       .map((t) => {
         try {
@@ -138,4 +135,17 @@ export function previewGroups(
   ).length
   const excluded = lines.some((l) => l.excluded)
   return { lines, includeHit, includeTotal: includeGroups.length, excluded }
+}
+
+/**
+ * 条件组预览：物品文本逐行按组验证（include 组=组内任一片段命中任意行；exclude 组=命中即淘汰）。
+ * 片段含数字正则，须按正则匹配（大小写不敏感，与游戏一致）。
+ */
+export function previewGroups(
+  itemText: string,
+  groups: ConditionGroup[],
+  corpus: Corpus,
+  roundTo10 = false
+): { lines: { text: string; hit: boolean; excluded: boolean }[]; includeHit: number; includeTotal: number; excluded: boolean } {
+  return previewCompiledGroups(itemText, compileGroups(groups, corpus, roundTo10).compiled)
 }

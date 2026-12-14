@@ -72,32 +72,22 @@ struct ItemsScreen: View {
     @State private var cls = "all"
     @State private var search = ""
     @State private var position = ScrollPosition(edge: .top)
+    /// 缓存当前展示分区与条数，避免 body 重绘时对 3000+ 条目重复执行正则匹配与排序
+    @State private var shownSections: [(cls: String, items: [ItemEntry])] = []
+    @State private var shownCount = 0
+    @State private var bucketRev = 0
     /// 单独放第二行的大组
     private static let secondRow = ["gem", "currency", "other"]
-
-    /// 当前要显示的分区：搜索时跨全部大组按扁平分类序分组，否则取当前大组全部分类或单个分类。
-    private var sections: [(cls: String, items: [ItemEntry])] {
-        let q = itemsQuery(search)
-        if !q.isEmpty {
-            return searchBaseGroups(items, q, store.lang).map { (cls: $0.cls, items: $0.items.map(ItemEntry.base)) }
-                + searchUniqueGroups(uniques, q, store.lang).map { (cls: "unique_" + $0.grp, items: $0.items.map(ItemEntry.unique)) }
-        }
-        return (cls == "all" ? counts.subClasses(group) : [cls]).map { c in
-            c.hasPrefix("unique_")
-                ? (cls: c, items: (uniqueBuckets[String(c.dropFirst("unique_".count))] ?? []).map(ItemEntry.unique))
-                : (cls: c, items: (baseBuckets[c] ?? []).map(ItemEntry.base))
-        }
-    }
 
     private func count(_ c: String) -> Int {
         c.hasPrefix("unique_") ? counts.byGrp[String(c.dropFirst("unique_".count))] ?? 0 : counts.byCls[c] ?? 0
     }
 
     var body: some View {
-        let shown = sections
+        let shown = shownSections
         VStack(spacing: 0) {
             NavBar(title: store.t("view.items.title")) {
-                Text("\(shown.reduce(0) { $0 + $1.items.count }) / \(items.count + uniques.count)")
+                Text("\(shownCount) / \(items.count + uniques.count)")
                     .font(.system(size: 12).monospacedDigit())
                     .foregroundStyle(Palette.muted)
                     .padding(.trailing, 16)
@@ -167,7 +157,8 @@ struct ItemsScreen: View {
         .animation(.easeOut(duration: 0.2), value: loaded)
         .onChange(of: store.topTick["items"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task { await load() }
-        .onChange(of: store.lang) { sortBuckets() }
+        .task(id: store.lang) { await sortBucketsAsync() }
+        .task(id: "\(loaded)|\(group)|\(cls)|\(search)|\(store.lang.rawValue)|\(bucketRev)") { await updateShown() }
     }
 
     /// 分区标题 28：名称金 500 + 计数灰。
@@ -205,9 +196,39 @@ struct ItemsScreen: View {
         store.present(floating: true) { ItemCardView(card: card, category: category) }
     }
 
-    private func sortBuckets() {
-        baseBuckets = baseByCls(items, store.lang)
-        uniqueBuckets = uniqueByGrp(uniques, store.lang)
+    /// 切语言时在后台重排分类桶，避免阻塞主线程。
+    private func sortBucketsAsync() async {
+        guard loaded else { return }
+        let curItems = items, curUniques = uniques, lang = store.lang
+        let sorted = await Task.detached(priority: .userInitiated) {
+            (baseByCls(curItems, lang), uniqueByGrp(curUniques, lang))
+        }.value
+        guard !Task.isCancelled else { return }
+        (baseBuckets, uniqueBuckets) = sorted
+        bucketRev += 1
+    }
+
+    /// 刷新展示分区：无搜索词时直接取预排好的分桶，有搜索词时放后台跨全部分类检索。
+    private func updateShown() async {
+        guard loaded else { return }
+        let q = itemsQuery(search)
+        let next: [(cls: String, items: [ItemEntry])]
+        if !q.isEmpty {
+            let curItems = items, curUniques = uniques, lang = store.lang
+            next = await Task.detached(priority: .userInitiated) {
+                searchBaseGroups(curItems, q, lang).map { (cls: $0.cls, items: $0.items.map(ItemEntry.base)) }
+                    + searchUniqueGroups(curUniques, q, lang).map { (cls: "unique_" + $0.grp, items: $0.items.map(ItemEntry.unique)) }
+            }.value
+            guard !Task.isCancelled else { return }
+        } else {
+            next = (cls == "all" ? counts.subClasses(group) : [cls]).map { c in
+                c.hasPrefix("unique_")
+                    ? (cls: c, items: (uniqueBuckets[String(c.dropFirst("unique_".count))] ?? []).map(ItemEntry.unique))
+                    : (cls: c, items: (baseBuckets[c] ?? []).map(ItemEntry.base))
+            }
+        }
+        shownSections = next
+        shownCount = next.reduce(0) { $0 + $1.items.count }
     }
 
     /// 读基础物品与传奇并剔除 [DNT]；基础物品先按 slug 排好，排序并列时顺序稳定。
@@ -230,8 +251,9 @@ struct ItemsScreen: View {
         if let g = args.string(forKey: "pot.itemsGroup") { group = g }
         #endif
         loaded = true
+        await updateShown()
         #if DEBUG
-        if args.bool(forKey: "pot.detail"), args.string(forKey: "pot.tab") == "items", let first = sections.first?.items.first { showDetail(first) }
+        if args.bool(forKey: "pot.detail"), args.string(forKey: "pot.tab") == "items", let first = shownSections.first?.items.first { showDetail(first) }
         #endif
     }
 }

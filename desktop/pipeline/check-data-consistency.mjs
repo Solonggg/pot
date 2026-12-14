@@ -1,9 +1,8 @@
 /**
- * game.db 健康检查（现行逻辑结构 v6、24 表；PRAGMA user_version=4；设计见 doc/architecture/database/design.md；
- * 迁移依据 doc/archive/designs/20260714-game-db-redesign.md §5/§9.7）——替代旧双副本 MD5 校验。
- * 表清单/结构以 pipeline/lib/schema.mjs 为准（硬验收项源自迁移期 rebuild 脚本，脚本已随迁移完成删除）。
+ * game.db 健康检查（Schema v5、26 表 + 5 热点二级索引；PRAGMA user_version=5；设计见 doc/architecture/database/design.md）
+ * 表清单/结构以 pipeline/lib/schema.mjs 为准，采用结构不变量 + 基线相对跌幅门控（baseline-counts.json）。
  * 校验项：
- *   1. 24 张表存在且行数 > 0；modifier_stat=4935 精确对账；各 in_* 列求和对齐组行数（合计 8298）；
+ *   1. user_version=5、5 个热点二级索引、26 张表存在且行数相对基线无异常跌幅；modifier_stat 各 in_* 列非空且无孤立行；
  *   2. PRAGMA foreign_key_check 干净（无外键违规，覆盖 item 脊柱 + item_ref + 各 detail 子表 + modifier 域）；
  *   3. modifier.text_cn 覆盖率阈值（低于即失败，退出码 1）；
  *   4. 物品域详情表（item_skill_effect/item_gem_detail/item_currency_detail/item_unique_detail/

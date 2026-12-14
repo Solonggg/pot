@@ -153,18 +153,24 @@ final class MarketSession {
 
     var hasMore: Bool { fetchedCount < ids.count }
 
-    /// 新搜索或换排序后重新搜
+    /// 新搜索或换排序后重新搜；换到不同查询或联盟时立即清空旧结果，避免新请求返回前闪现上次结果
     func run(_ api: TradeApi, query: MarketQuery, league: String, sort: MarketSort = .byPrice) async {
         runGen += 1
         let gen = runGen
+        let changed = self.query != query || self.league != league
         self.query = query
         self.league = league
         self.sort = sort
+        if changed { (queryId, ids, total, results, fetchedCount) = (nil, [], 0, [], 0) }
         loading = true
         loadingMore = false
         error = nil
         loadMoreError = nil
-        rates = MarketRates(cache: PricesCache.read(from: PricesCache.defaultURL), league: league)
+        let cachedRates = await Task.detached(priority: .utility) {
+            MarketRates(cache: PricesCache.read(from: PricesCache.defaultURL), league: league)
+        }.value
+        guard gen == runGen else { return }
+        rates = cachedRates
         defer { if gen == runGen { loading = false } }
         do {
             let r = try await api.search(league: league, query: query, sort: sort)
@@ -173,6 +179,8 @@ final class MarketSession {
             let fetched = try await api.fetch(ids: first, queryId: r.id)
             guard gen == runGen else { return }
             (queryId, ids, total, results, fetchedCount) = (r.id, r.result, r.total, fetched, first.count)
+        } catch is CancellationError {
+            return
         } catch let e as TradeError {
             guard gen == runGen else { return }
             error = e
@@ -192,19 +200,26 @@ final class MarketSession {
         await run(api, query: query, league: league, sort: .byPrice)
     }
 
-    /// 下滑到底：再取 10 件
+    /// 下滑到底：再取 10 件；若整批已售空则继续推进下一批（最多 3 批），避免分页停滞
     func loadMore(_ api: TradeApi) async {
         guard hasMore, !loadingMore, !loading, let queryId else { return }
         let gen = runGen
         loadingMore = true
         loadMoreError = nil
         defer { if gen == runGen { loadingMore = false } }
-        let next = Array(ids[fetchedCount..<min(ids.count, fetchedCount + 10)])
         do {
-            let more = try await api.fetch(ids: next, queryId: queryId)
-            guard gen == runGen else { return }
-            fetchedCount += next.count
-            results += more
+            for _ in 0..<3 where fetchedCount < ids.count {
+                let next = Array(ids[fetchedCount..<min(ids.count, fetchedCount + 10)])
+                let more = try await api.fetch(ids: next, queryId: queryId)
+                guard gen == runGen else { return }
+                fetchedCount += next.count
+                if !more.isEmpty {
+                    results += more
+                    break
+                }
+            }
+        } catch is CancellationError {
+            return
         } catch let e as TradeError {
             guard gen == runGen else { return }
             loadMoreError = e

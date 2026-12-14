@@ -248,7 +248,7 @@ export function ItemsView(): JSX.Element {
       .filter(({ detail }) => hit(detail))
       .sort(
         (a, b) =>
-          parseReqLevel(a.detail.en.lines) - parseReqLevel(b.detail.en.lines) ||
+          a.reqLevel - b.reqLevel ||
           compareNumericName(itemName(a.detail, lang), itemName(b.detail, lang))
       )
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -262,11 +262,11 @@ export function ItemsView(): JSX.Element {
       .sort(
         (a, b) =>
           classRank(baseClsByName.get(a.base ?? '')) - classRank(baseClsByName.get(b.base ?? '')) ||
-          parseReqLevel(a.en.lines) - parseReqLevel(b.en.lines) ||
+          (uniqueReqLevel.get(a) ?? 0) - (uniqueReqLevel.get(b) ?? 0) ||
           compareNumericName(uniqueDisplayName(a, lang), uniqueDisplayName(b, lang))
       )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [uniqueItems, searching, q, lang, baseClsByName])
+  }, [uniqueItems, uniqueReqLevel, searching, q, lang, baseClsByName])
 
   // 搜索结果按分类分组（基础物品扁平分类序 + 传奇四分组，空组略过），供网格分组标题渲染。
   const searchBaseGroups = useMemo(() => {

@@ -27,6 +27,8 @@ struct PricesScreen: View {
     @State private var uniqueDetails: [String: UniqueDetail] = [:]
     /// 物品英文名 → 搜索串
     @State private var searchKeys: [String: String] = [:]
+    /// 预构建的本地化行列表（仅在行情、语言或译名表变化时重建，避免同步进度刷新反复跑 800 次名称映射）
+    @State private var builtRows: [Row] = []
     @State private var position = ScrollPosition(edge: .top)
     /// 详情卡读的最新行情
     @State private var live = PriceLive()
@@ -49,11 +51,16 @@ struct PricesScreen: View {
     }
 
     private var shown: [Row] {
-        entries.map { e in
+        let q = normalizeForMatch(search)
+        guard !q.isEmpty else { return builtRows }
+        return builtRows.filter { priceSearchMatches($0.name, $0.entry.name, $0.entry.baseType, normalizedQuery: q, keys: searchKeys) }
+    }
+
+    private func rebuildRows() {
+        builtRows = entries.map { e in
             Row(entry: e, name: displayPriceName(rows, e.name, store.lang, alias: alias, details: currencyDetails),
                 base: e.baseType.map { displayPriceBase(rows, $0, store.lang, alias: alias) })
         }
-        .filter { priceSearchMatches($0.name, $0.entry.name, $0.entry.baseType, search, keys: searchKeys) }
     }
 
     var body: some View {
@@ -80,6 +87,7 @@ struct PricesScreen: View {
                 unique = id == "unique"
                 category = "all"
                 entries = []
+                builtRows = []
             }
             if meta == nil && loading {
                 ChipRow {
@@ -105,15 +113,19 @@ struct PricesScreen: View {
         .animation(.easeOut(duration: 0.2), value: league.fellBack)
         .onChange(of: store.topTick["prices"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task { await loadNames() }
-        .task(id: token) { await loadMeta() }
+        .task(id: "\(token)|\(store.league)") { await loadMeta() }
         .task(id: "\(league.value)|\(unique)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
+        .onChange(of: store.league) {
+            entries = []
+            builtRows = []
+            category = "all"
+        }
+        .onChange(of: store.lang) { rebuildRows() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { token += 1 } }
         .onChange(of: divinePrice, initial: true) { _, p in live.divinePrice = p }
-        .onChange(of: syncing) { _, now in
-            // 同步成功后刷新；此刻同步仍在进行，syncAll 拿到的是进行中的那次
-            guard now, store.pricesSync.isSyncing else { return }
-            let task = store.pricesSync.syncAll()
-            Task { if (try? await task.value) != nil { token += 1 } }
+        .onChange(of: syncing) { was, now in
+            // 后台自动同步完成（true → false）且写入了新同步时间时刷新列表，不重复触发 syncAll()
+            if was, !now, store.pricesSync.syncStatus().syncedAt != syncedAt { token += 1 }
         }
     }
 
@@ -289,15 +301,17 @@ struct PricesScreen: View {
              (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:], (try? db.itemSearchKeys()) ?? [:])
         }.value
         (alias, rows, currencyDetails, uniqueDetails, searchKeys) = loaded
+        rebuildRows()
     }
 
     /// 有缓存先用缓存里的联盟与分类，再联网取一次：成功换新，网络失败判定离线，其他失败且没有可用分类时显示错误
     private func loadMeta() async {
         let sync = store.pricesSync
-        if meta == nil, sync.syncStatus().syncedAt != nil { meta = try? await sync.meta() }
+        if meta == nil, let cached = sync.cachedMeta() { meta = cached }
         do {
             meta = try await store.pricesApi.meta(preferLeague: store.league)
             offline = false
+            if category != "all", !cats.contains(where: { $0.apiId == category }) { category = "all" }
         } catch {
             guard !Task.isCancelled else { return }
             if isNetwork(error) { offline = true } else if meta == nil { self.error = message(error) }
@@ -312,6 +326,7 @@ struct PricesScreen: View {
         let targets = category == "all" ? cats.map(\.apiId) : [category]
         guard !value.isEmpty, !targets.isEmpty else {
             entries = []
+            builtRows = []
             loading = false
             return
         }
@@ -337,14 +352,19 @@ struct PricesScreen: View {
         let failures = results.compactMap { r -> (any Error)? in
             if case .failure(let e) = r { e } else { nil }
         }
-        if failures.contains(where: isNetwork) { offline = true }
         let oks = results.compactMap { try? $0.get() }
+        if failures.contains(where: isNetwork) {
+            offline = true
+        } else if oks.contains(where: { !$0.fromCache }) {
+            offline = false
+        }
         if oks.isEmpty, let e = failures.first(where: { !isNetwork($0) }) { error = message(e) }
         // 同价保持分类顺序
         entries = oks.flatMap(\.entries).enumerated().sorted {
             $0.element.currentPrice != $1.element.currentPrice
                 ? $0.element.currentPrice > $1.element.currentPrice : $0.offset < $1.offset
         }.map(\.element)
+        rebuildRows()
         live.entries = Dictionary(entries.map { ($0.category + "|" + $0.id, $0) }) { a, _ in a }
         loading = false
         #if DEBUG
@@ -355,11 +375,12 @@ struct PricesScreen: View {
         #endif
     }
 
-    /// 全量同步当前联盟：网络失败判定离线（有缓存继续显示缓存），其他失败显示错误；成功后由 onChange(of: syncing) 刷新
+    /// 全量同步当前联盟：网络失败判定离线（有缓存继续显示缓存），其他失败显示错误；成功后主动递增 token 刷新列表
     private func sync() async {
         do {
             _ = try await store.pricesSync.syncAll(league.value.isEmpty ? nil : league.value).value
             offline = false
+            token += 1
         } catch {
             if isNetwork(error) { offline = true } else { self.error = message(error) }
         }
@@ -382,8 +403,10 @@ private func trendLabel(_ pct: Double) -> String {
     (pct > 0 ? "+" : "") + toFixed(pct, 1) + "%"
 }
 
+private let enUSLocale = Locale(identifier: "en_US")
+
 /// 千分位整数
-private func grouped(_ n: Int) -> String { n.formatted(.number.locale(Locale(identifier: "en_US"))) }
+private func grouped(_ n: Int) -> String { n.formatted(.number.locale(enUSLocale)) }
 
 /// 物价页当前行情：详情卡按行 id 取最新一条，列表刷新（联网、同步）后详情跟着变。
 @MainActor

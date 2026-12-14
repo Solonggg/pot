@@ -26,12 +26,17 @@ function Root(): JSX.Element {
   useEffect(
     () =>
       window.pot.datasync.onChanged(() => {
-        void window.pot.gameData().then((data) => {
-          initGameData(data)
-          // 联盟域同步可能换掉整份联盟清单：重挂载前校正选中联盟，避免下拉落到已不存在的赛季
-          useAppStore.getState().reconcileLeagues()
-          setDataEpoch((n) => n + 1)
-        })
+        void window.pot
+          .gameData()
+          .then((data) => {
+            initGameData(data)
+            // 联盟域同步可能换掉整份联盟清单：重挂载前校正选中联盟，避免下拉落到已不存在的赛季
+            useAppStore.getState().reconcileLeagues()
+            setDataEpoch((n) => n + 1)
+          })
+          .catch((err) => {
+            console.error('[bootstrap] 换库重载 gameData 失败：', err)
+          })
       }),
     []
   )

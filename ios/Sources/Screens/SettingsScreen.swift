@@ -7,7 +7,6 @@ struct SettingsScreen: View {
     @Environment(AppStore.self) private var store
     @State private var meta: [String: String] = [:]
     @State private var leagues = LeagueList()
-    @State private var position = ScrollPosition(edge: .top)
 
     var body: some View {
         VStack(spacing: 0) {
@@ -64,7 +63,6 @@ struct SettingsScreen: View {
                     FootNote(lines: ["Pot \(appVersion)"])
                 }
             }
-            .scrollPosition($position)
         }
         .background(Palette.bg)
         .task {
@@ -280,13 +278,14 @@ private final class LeagueList {
     var stale = false
 
     func load(_ store: AppStore) async {
-        let hasCache = store.pricesSync.syncStatus().syncedAt != nil
-        if hasCache, let meta = try? await store.pricesSync.meta() { items = meta.leagues }
+        // 先读本地磁盘缓存，避免在紧接着联网取 meta 之前多发一次 HTTP 请求
+        let cached = store.pricesSync.cachedMeta()
+        if let cached { items = cached.leagues }
         do {
             items = try await store.pricesApi.meta(preferLeague: store.league).leagues
             stale = false
         } catch {
-            guard !hasCache else { return }
+            guard cached == nil else { return }
             items = ((try? store.gameData?.leagues()) ?? []).map { PriceLeague(value: $0.id, isCurrent: false, divinePrice: 0) }
             stale = true
         }

@@ -60,7 +60,7 @@ struct CraftEngine: Sendable {
         case let .regal(grade, side, homo): checkRegal(item, grade: grade, side: side, homogenising: homo)
         case .alchemy: checkAlchemy(item)
         case let .exalt(grade, side, double, homo): checkExalt(item, grade: grade, side: side, double: double, homogenising: homo)
-        case let .chaos(_, removal): checkChaos(item, removal: removal)
+        case let .chaos(grade, removal): checkChaos(item, grade: grade, removal: removal)
         case let .annul(side, _, light): checkAnnul(item, side: side, light: light)
         case let .essence(e): checkEssence(item, e)
         case let .perfectEssence(e, side): checkPerfectEssence(item, e, removeSide: side)

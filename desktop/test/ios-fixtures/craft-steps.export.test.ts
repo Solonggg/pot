@@ -7,7 +7,7 @@
  * author: wangjie
  */
 import { describe, it } from 'vitest'
-import { categoryDefSet, filterModsByCategory, modKey, tagFor, weightFor, weightsBaseFor, type CraftMod } from '@/modifier/craft'
+import { effectiveDefSet, filterModsByCategory, modKey, tagFor, weightFor, weightsBaseFor, type CraftMod } from '@/modifier/craft'
 import type { CraftRoutePools, SolMod, TargetAffixSpec } from '@shared/craft-solver'
 import { abstractSignature, packState, type AbstractState } from '@shared/craft-solver/mdp/state'
 import { enumerateActions, type MdpAction } from '@shared/craft-solver/mdp/actions'
@@ -55,7 +55,7 @@ describe.runIf(EXPORT)('iOS 比对样例 craft-steps', () => {
     const cases: Case[] = []
     for (const { code, category, t1 } of BASES) {
       const cls = data.craft.classes.find((c) => c.code === code)!
-      const allowed = categoryDefSet(category)
+      const allowed = effectiveDefSet(code, category)
       const fit = (list: CraftMod[]): CraftMod[] => (allowed ? filterModsByCategory(list, allowed) : list)
       const wBase = weightsBaseFor(code, category)
       const sol = (list: CraftMod[], gen: Gen): SolMod[] =>

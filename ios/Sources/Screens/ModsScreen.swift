@@ -24,8 +24,28 @@ struct ModsScreen: View {
     @State private var maxRaw = ""
     /// 当前基底的其余词缀池段（段 id 为池名，合并的池用「+」连接）
     @State private var extraSections: [(id: String, parts: [String], title: [ModPool])] = []
+    /// 通货译名缓存，load() 读一次后复用，避免渲染每一条精髓/增幅器时反复抢库锁
+    @State private var currencyAlias: [String: CurrencyAliasEntry] = [:]
+    /// 异步切换基底序号：丢弃过期后台结果
+    @State private var selectGen = 0
 
     private var range: IlvlRange { CraftLogic.parseIlvlRange(minRaw, maxRaw) }
+
+    /// 单次渲染预计算好的可见段与子部分，避免 list / sectionHeader / partView 重复过滤。
+    private struct RenderedPart: Identifiable {
+        let id: String
+        let pool: String
+        let gen: String
+        let blocks: [ModBlock]
+        let effects: [EffectGroup]
+        var isEffect: Bool { pool == "essence" || pool == "perfect" || pool == "socket" }
+        var count: Int { isEffect ? effects.count : blocks.count }
+    }
+
+    private struct RenderedSection: Identifiable {
+        let id: String
+        let parts: [RenderedPart]
+    }
 
     /// 段：id、各部分的键（池|侧）。
     private static let sections: [(id: String, parts: [String])] = [
@@ -35,16 +55,14 @@ struct ModsScreen: View {
     ]
     private static let sectionsCollapsedByDefault = Set(sections.map(\.id).filter { $0 != "normal" })
     /// 合成一段显示的池（poe2db 上起源之树分召唤生物、施法两个池）
-    private static let mergedPools = [["breach_minion", "breach_caster"]]
+    private nonisolated static let mergedPools = [["breach_minion", "breach_caster"]]
 
     /// 基础段词缀条数（变体过滤后，不受等级区间与搜索影响，同桌面列头）。
     private var normalCount: Int { ["normal|prefix", "normal|suffix"].reduce(0) { $0 + (blocks[$1] ?? []).reduce(0) { $0 + $1.mods.count } } }
 
     /// 按等级区间与搜索过滤后仍可见的块，块内只留区间内的行（同桌面 FamilyBlock）。
-    private func visibleBlocks(_ part: String) -> [ModBlock] {
-        let range = self.range
-        let query = normalizeForMatch(search)
-        return (blocks[part] ?? []).compactMap { b in
+    private func visibleBlocks(_ part: String, range: IlvlRange, query: String) -> [ModBlock] {
+        (blocks[part] ?? []).compactMap { b in
             let rows = CraftLogic.filterByIlvl(b.mods, range)
             guard !rows.isEmpty, CraftLogic.blockMatches(rows, store.lang, query) else { return nil }
             return ModBlock(key: b.key, family: b.family, statId: b.statId, mods: rows)
@@ -52,8 +70,7 @@ struct ModsScreen: View {
     }
 
     /// 命中搜索的精髓与增幅器：匹配种类名、各档效果与通货名的搜索串（没有物品等级，不受等级区间影响）。
-    private func visibleEffects(_ part: String) -> [EffectGroup] {
-        let query = normalizeForMatch(search)
+    private func visibleEffects(_ part: String, query: String) -> [EffectGroup] {
         guard !query.isEmpty else { return effects[part] ?? [] }
         let hit = { (s: String?) in s?.contains(query) ?? false }
         return (effects[part] ?? []).filter { g in
@@ -61,9 +78,23 @@ struct ModsScreen: View {
         }
     }
 
-    /// 一部分可见条数
-    private func visibleCount(_ part: String) -> Int {
-        part.hasPrefix("essence") || part.hasPrefix("perfect") || part.hasPrefix("socket") ? visibleEffects(part).count : visibleBlocks(part).count
+    /// 单次渲染统一构建全部可见段及其已过滤内容（每部分只算一次）。
+    private func buildRenderedSections() -> [RenderedSection] {
+        let range = self.range
+        let query = normalizeForMatch(search)
+        let all = Self.sections + extraSections.map { (id: $0.id, parts: $0.parts) }
+        return all.compactMap { sec in
+            let parts: [RenderedPart] = sec.parts.compactMap { part in
+                let pieces = part.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+                let pool = pieces.first ?? "", gen = pieces.count > 1 ? pieces[1] : ""
+                let isEffect = pool == "essence" || pool == "perfect" || pool == "socket"
+                let visEffects = isEffect ? visibleEffects(part, query: query) : []
+                let visBlocks = isEffect ? [] : visibleBlocks(part, range: range, query: query)
+                guard (isEffect ? visEffects.count : visBlocks.count) > 0 else { return nil }
+                return RenderedPart(id: part, pool: pool, gen: gen, blocks: visBlocks, effects: visEffects)
+            }
+            return parts.isEmpty ? nil : RenderedSection(id: sec.id, parts: parts)
+        }
     }
 
     var body: some View {
@@ -93,7 +124,7 @@ struct ModsScreen: View {
         }
         .background(Palette.bg)
         .onChange(of: store.topTick["mods"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
-        .task { load() }
+        .task { await load() }
         .onChange(of: search) { _, q in if !q.isEmpty { panelOpen = false } }
     }
 
@@ -195,20 +226,20 @@ struct ModsScreen: View {
     // MARK: 分段列表
 
     private var list: some View {
-        let shown = (Self.sections + extraSections.map { (id: $0.id, parts: $0.parts) }).filter { sec in sec.parts.contains { visibleCount($0) > 0 } }
+        let shown = buildRenderedSections()
         return ScrollView {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
-                ForEach(shown, id: \.id) { sec in
+                ForEach(shown) { sec in
                     // 搜索时全部展开
                     let open = !collapsed.contains(sec.id) || !search.isEmpty
                     Section {
                         if open {
-                            ForEach(sec.parts, id: \.self) { part in
-                                if visibleCount(part) > 0 { partView(part) }
+                            ForEach(sec.parts) { part in
+                                partView(part)
                             }
                         }
                     } header: {
-                        sectionHeader(sec.id, sec.parts, open: open)
+                        sectionHeader(sec, open: open)
                     }
                 }
                 if shown.isEmpty { FootNote(lines: [store.t("mods.noMatch")]) }
@@ -240,24 +271,23 @@ struct ModsScreen: View {
         return common.isEmpty ? names[0] : common.joined(separator: " ")
     }
 
-    /// 段头 46：名称 + 各侧条数，点击收起、展开。
-    private func sectionHeader(_ id: String, _ parts: [String], open: Bool) -> some View {
-        let counts = parts.compactMap { part -> String? in
-            let n = visibleCount(part)
-            guard n > 0 else { return nil }
-            switch part.split(separator: "|", omittingEmptySubsequences: false).last {
-            case "prefix": return "\(store.t("mods.prefix")) \(n)"
-            case "suffix": return "\(store.t("mods.suffix")) \(n)"
-            default: return store.t("ios.mods.count", ["n": "\(n)"])
+    /// 段头 46：名称 + 各侧条数，点击收起、展开。搜索态强制全展开，点击不污染折叠状态。
+    private func sectionHeader(_ sec: RenderedSection, open: Bool) -> some View {
+        let counts = sec.parts.map { part -> String in
+            switch part.gen {
+            case "prefix": return "\(store.t("mods.prefix")) \(part.count)"
+            case "suffix": return "\(store.t("mods.suffix")) \(part.count)"
+            default: return store.t("ios.mods.count", ["n": "\(part.count)"])
             }
         }
         return Button {
+            guard search.isEmpty else { return }
             withAnimation(.easeOut(duration: 0.2)) {
-                if collapsed.contains(id) { collapsed.remove(id) } else { collapsed.insert(id) }
+                if collapsed.contains(sec.id) { collapsed.remove(sec.id) } else { collapsed.insert(sec.id) }
             }
         } label: {
             HStack(spacing: 8) {
-                Text(sectionTitle(id)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
+                Text(sectionTitle(sec.id)).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
                 Text(counts.joined(separator: " · ")).font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.muted)
                 Spacer()
                 Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Palette.muted)
@@ -274,13 +304,12 @@ struct ModsScreen: View {
     }
 
     @ViewBuilder
-    private func partView(_ part: String) -> some View {
-        let pieces = part.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-        if pieces[1] == "prefix" || pieces[1] == "suffix" { genHeader(pieces[1], visibleCount(part)) }
-        if ["essence", "perfect", "socket"].contains(pieces[0]) {
-            ForEach(visibleEffects(part), id: \.self) { effectRow(part, $0) }
+    private func partView(_ part: RenderedPart) -> some View {
+        if part.gen == "prefix" || part.gen == "suffix" { genHeader(part.gen, part.count) }
+        if part.isEffect {
+            ForEach(part.effects, id: \.self) { effectRow(part.id, $0) }
         } else {
-            ForEach(visibleBlocks(part), id: \.key) { blockRow(part, $0, weights: pieces[0] == "normal") }
+            ForEach(part.blocks, id: \.key) { blockRow(part.id, $0, weights: part.pool == "normal") }
         }
     }
 
@@ -308,11 +337,12 @@ struct ModsScreen: View {
         return "\(store.t("mods.tierCount", ["n": "\(mods.count)"])) · \(range)"
     }
 
-    /// 可展开的一行：箭头 + 标题 + 行尾说明，展开内容由调用方给出。
+    /// 可展开的一行：箭头 + 标题 + 行尾说明，展开内容由调用方给出。搜索态强制全展开，点击不污染展开态。
     @ViewBuilder
     private func expandableRow<Detail: View>(_ id: String, title: String, trailing: String, @ViewBuilder detail: () -> Detail) -> some View {
         let open = expanded.contains(id) || !search.isEmpty
         Button {
+            guard search.isEmpty else { return }
             withAnimation(.easeOut(duration: 0.2)) {
                 if expanded.contains(id) { expanded.remove(id) } else { expanded.insert(id) }
             }
@@ -370,8 +400,7 @@ struct ModsScreen: View {
 
     /// 种类名：多档合并且去档位名有官方译名时用它，否则用组内第一档的译名。
     private func effectName(_ g: EffectGroup) -> String {
-        let alias = (try? store.gameData?.currencyAlias()) ?? [:]
-        return CraftText.currency(g.items.count > 1 && alias[g.key] != nil ? g.key : g.items[0].itemName, store)
+        CraftText.currency(g.items.count > 1 && currencyAlias[g.key] != nil ? g.key : g.items[0].itemName, store)
     }
 
     private func effectText(_ e: SimEffect) -> String {
@@ -397,32 +426,54 @@ struct ModsScreen: View {
         }
     }
 
-    /// 切基底或变体：按防御属性过滤后分前后缀分块；展开态、搜索、等级区间都重置（同桌面）。
-    private func select(_ v: CraftVariant) {
+    /// 切基底或变体：后台查询并按防御属性过滤分块；展开态、搜索、等级区间都重置（同桌面）。
+    private func select(_ v: CraftVariant, closePanel: Bool = true) {
         selected = v
-        let allowed = CraftLogic.categoryDefSet(v.category)
+        expanded = []
+        search = ""
+        minRaw = ""
+        maxRaw = ""
+        if closePanel { withAnimation(.easeOut(duration: 0.2)) { panelOpen = false } }
+        guard let api = store.gameData else { return }
+        selectGen += 1
+        let gen = selectGen
+        Task {
+            let loaded = await Task.detached(priority: .userInitiated) {
+                Self.loadVariantData(api: api, variant: v)
+            }.value
+            guard gen == selectGen else { return }
+            collapsed.formUnion(loaded.sections.map(\.id))
+            extraSections = loaded.sections
+            blocks = loaded.blocks
+            effects = loaded.effects
+        }
+    }
+
+    private nonisolated static func loadVariantData(api: GameDataApi, variant v: CraftVariant) -> (
+        blocks: [String: [ModBlock]],
+        effects: [String: [EffectGroup]],
+        sections: [(id: String, parts: [String], title: [ModPool])]
+    ) {
+        let allowed = CraftLogic.effectiveDefSet(code: v.code, category: v.category)
         var nextBlocks: [String: [ModBlock]] = [:]
         for pool in ["normal", "desecrated", "corrupted"] {
-            let mods = (try? store.gameData?.craftMods(classCode: v.code, pool: pool)) ?? []
+            let mods = (try? api.craftMods(classCode: v.code, pool: pool)) ?? []
             let filtered = allowed.map { CraftLogic.filterModsByCategory(mods, $0) } ?? mods
             for g in Set(filtered.map(\.gen)) { nextBlocks["\(pool)|\(g)"] = CraftLogic.groupByMod(filtered.filter { $0.gen == g }) }
         }
         // 其余词缀池：每个池（或合并的几个池）一段，默认收起
-        let pools = (try? store.gameData?.extraPools(classCode: v.code)) ?? []
+        let pools = (try? api.extraPools(classCode: v.code)) ?? []
         var sections: [(id: String, parts: [String], title: [ModPool])] = []
         for p in pools where !sections.contains(where: { $0.title.contains(p) }) {
-            let group = Self.mergedPools.first { $0.contains(p.pool) }.map { g in pools.filter { g.contains($0.pool) } } ?? [p]
+            let group = mergedPools.first { $0.contains(p.pool) }.map { g in pools.filter { g.contains($0.pool) } } ?? [p]
             let id = group.map(\.pool).joined(separator: "+")
-            let mods = group.flatMap { (try? store.gameData?.craftMods(classCode: v.code, pool: $0.pool)) ?? [] }
+            let mods = group.flatMap { (try? api.craftMods(classCode: v.code, pool: $0.pool)) ?? [] }
             let filtered = allowed.map { CraftLogic.filterModsByCategory(mods, $0) } ?? mods
             let gens = ["prefix", "suffix", "implicit"].filter { g in filtered.contains { $0.gen == g } }
             for g in gens { nextBlocks["\(id)|\(g)"] = CraftLogic.groupByMod(filtered.filter { $0.gen == g }) }
             sections.append((id: id, parts: gens.map { "\(id)|\($0)" }, title: group))
         }
-        collapsed.formUnion(sections.map(\.id))
-        extraSections = sections
-        blocks = nextBlocks
-        let list = ((try? store.gameData?.simEffects(classCode: v.code)) ?? []).filter { e in
+        let list = ((try? api.simEffects(classCode: v.code)) ?? []).filter { e in
             allowed.map { a in CraftLogic.modDefenceStats(e.textEn).allSatisfy(a.contains) } ?? true
         }
         var nextEffects: [String: [EffectGroup]] = [:]
@@ -431,26 +482,43 @@ struct ModsScreen: View {
             nextEffects["perfect|\(side.rawValue)"] = CraftLogic.groupEffects(list.filter { $0.kind == .essence && $0.perfect && $0.side == side })
         }
         nextEffects["socket|"] = CraftLogic.groupEffects(list.filter { $0.kind == .socketable })
-        effects = nextEffects
-        expanded = []
-        search = ""
-        minRaw = ""
-        maxRaw = ""
-        withAnimation(.easeOut(duration: 0.2)) { panelOpen = false }
+        return (nextBlocks, nextEffects, sections)
     }
 
-    private func load() {
-        let list = (try? store.gameData?.craftClasses()) ?? []
-        groups = CraftLogic.craftGroups(list)
-        classes = Dictionary(list.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
-        if let first = CraftLogic.firstAvailableVariant(groups: groups, available: list.map(\.code)) { select(first) }
+    private func load() async {
+        guard let api = store.gameData else { return }
+        #if DEBUG
+        let pickArg = UserDefaults.standard.string(forKey: "pot.modsBase")
+        #else
+        let pickArg: String? = nil
+        #endif
+        let initData = await Task.detached(priority: .userInitiated) {
+            let list = (try? api.craftClasses()) ?? []
+            let groups = CraftLogic.craftGroups(list)
+            let classes = Dictionary(list.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
+            let alias = (try? api.currencyAlias()) ?? [:]
+            var initial = CraftLogic.firstAvailableVariant(groups: groups, available: list.map(\.code))
+            if let pick = pickArg {
+                let parts = pick.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+                let category = parts.count > 1 && !parts[1].isEmpty ? parts[1] : nil
+                if let v = CraftLogic.variantsFor(parts[0]).first(where: { $0.category == category }) { initial = v }
+            }
+            let firstLoaded = initial.map { Self.loadVariantData(api: api, variant: $0) }
+            return (groups, classes, alias, initial, firstLoaded)
+        }.value
+        guard !Task.isCancelled else { return }
+        groups = initData.0
+        classes = initData.1
+        currencyAlias = initData.2
+        if let v = initData.3, let d = initData.4 {
+            selected = v
+            collapsed.formUnion(d.sections.map(\.id))
+            extraSections = d.sections
+            blocks = d.blocks
+            effects = d.effects
+        }
         #if DEBUG
         let args = UserDefaults.standard
-        if let pick = args.string(forKey: "pot.modsBase") {
-            let parts = pick.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-            let category = parts.count > 1 && !parts[1].isEmpty ? parts[1] : nil
-            if let v = CraftLogic.variantsFor(parts[0]).first(where: { $0.category == category }) { select(v) }
-        }
         if let open = args.string(forKey: "pot.modsOpen") {
             collapsed = Set((Self.sections.map(\.id) + extraSections.map(\.id))).subtracting(open.split(separator: ",").map(String.init))
         }

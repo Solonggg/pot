@@ -15,7 +15,7 @@
 import { useMemo, useState } from 'react'
 import {
   craftClasses, craftClassByCode, CRAFT_GROUPS, groupByMod, groupTitle, modText, modTemplate, modDefenceStats, currencyName,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftMod
+  variantsFor, isArmourVariantClass, effectiveDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftMod
 } from '../../modifier/craft'
 import type { CraftClass, CraftExtraPool } from '@shared/gamedb/types'
 import { normalizeForMatch, type DisplayLang } from '../../modifier/match'
@@ -69,26 +69,19 @@ function blockMatches(mods: CraftMod[], lang: DisplayLang, query: string): boole
  * open 时展开 tier 表。搜索/ilvl 过滤后 0 行则整块隐藏（返回 null）。
  */
 function FamilyBlock({
-  mods,
+  rows,
   lang,
-  range,
-  query,
   open,
   weights,
   onToggle
 }: {
-  mods: CraftMod[]
+  rows: CraftMod[]
   lang: DisplayLang
-  range: IlvlRange
-  query: string
   open: boolean
   /** 基础池才显示权重（其余池权重是占位值） */
   weights: boolean
   onToggle: () => void
-}): JSX.Element | null {
-  const rows = filterByIlvl(mods, range)
-  if (!rows.length) return null // ilvl 过滤后无行，整块隐藏
-  if (!blockMatches(rows, lang, query)) return null // 搜索未命中（对过滤后仍在的行判定），整块隐藏
+}): JSX.Element {
   const title = groupTitle(rows, lang)
   const hi = rows[0].ilvl // 组内按 tier 升序，T1 ilvl 最高
   const lo = rows[rows.length - 1].ilvl
@@ -219,16 +212,22 @@ function CraftColumn({
   const [closedCats, setClosedCats] = useState<Set<string>>(new Set()) // 收起的分类，默认全展开
   const range = parseIlvlRange(minRaw, maxRaw)
 
-  // 经搜索/区间过滤后每个分类实际会渲染的块 key（供计数与「全部展开」精确覆盖可见块）
-  const visible = useMemo(
+  // 经搜索/区间过滤后每个分类实际会渲染的词缀块与效果组（一次过滤供计数、全部展开与渲染共用）
+  const filteredCats = useMemo(
     () =>
-      cats.map((c) => [
-        ...c.fams.filter((f) => filterByIlvl(f.mods, range).length > 0 && blockMatches(filterByIlvl(f.mods, range), lang, query)).map((f) => `${c.id}|${f.key}`),
-        ...c.effects.filter((g) => effectsMatch(g.items, lang, query)).map((g) => `${c.id}|${g.key}`)
-      ]),
+      cats.map((c) => {
+        const fams: { key: string; rows: CraftMod[] }[] = []
+        for (const f of c.fams) {
+          const rows = filterByIlvl(f.mods, range)
+          if (rows.length > 0 && blockMatches(rows, lang, query)) fams.push({ key: f.key, rows })
+        }
+        const effects = c.effects.filter((g) => effectsMatch(g.items, lang, query))
+        const keys = [...fams.map((f) => `${c.id}|${f.key}`), ...effects.map((g) => `${c.id}|${g.key}`)]
+        return { cat: c, fams, effects, keys }
+      }),
     [cats, range.min, range.max, query, lang]
   )
-  const visibleKeys = visible.flat()
+  const visibleKeys = useMemo(() => filteredCats.flatMap((x) => x.keys), [filteredCats])
   const allExpanded = visibleKeys.length > 0 && visibleKeys.every((k) => openKeys.has(k))
 
   const toggleAll = (): void => {
@@ -278,35 +277,31 @@ function CraftColumn({
           {t(allExpanded ? 'mods.collapseAll' : 'mods.expandAll', lang)}
         </button>
       </div>
-      {cats.map((c, i) => {
-        if (visible[i].length === 0) return null
+      {filteredCats.map(({ cat: c, fams, effects, keys }) => {
+        if (keys.length === 0) return null
         const open = !closedCats.has(c.id)
         return (
           <div key={c.id} className="craft-cat" data-cat={c.id}>
             <button type="button" className="craft-cat-head" onClick={() => toggle(setClosedCats, c.id)} aria-expanded={open}>
               <span className="craft-fam-caret" aria-hidden>{open ? '▾' : '▸'}</span>
               <span className="craft-cat-title">{c.title}</span>
-              <i>{visible[i].length}</i>
+              <i>{keys.length}</i>
             </button>
             {open && (
               <div className={flat ? 'craft-cat-grid' : undefined}>
-                {c.fams.map((f) => (
+                {fams.map((f) => (
                   <FamilyBlock
                     key={f.key}
-                    mods={f.mods}
+                    rows={f.rows}
                     lang={lang}
-                    range={range}
-                    query={query}
                     weights={c.weights}
                     open={openKeys.has(`${c.id}|${f.key}`)}
                     onToggle={() => toggle(setOpenKeys, `${c.id}|${f.key}`)}
                   />
                 ))}
-                {c.effects.map((g) =>
-                  effectsMatch(g.items, lang, query) ? (
-                    <EffectBlock key={g.key} group={g} lang={lang} open={openKeys.has(`${c.id}|${g.key}`)} onToggle={() => toggle(setOpenKeys, `${c.id}|${g.key}`)} />
-                  ) : null
-                )}
+                {effects.map((g) => (
+                  <EffectBlock key={g.key} group={g} lang={lang} open={openKeys.has(`${c.id}|${g.key}`)} onToggle={() => toggle(setOpenKeys, `${c.id}|${g.key}`)} />
+                ))}
               </div>
             )}
           </div>
@@ -386,11 +381,15 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
   const [collapsed, setCollapsed] = useState(false) // 分类条折叠态（设计 §25.3，组件内 state）
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
 
-  // 防具族按选中变体的属性类别过滤防御词缀（filterModsByCategory）；其余类目不过滤
-  const allowed = rawSel && isArmourVariantClass(rawSel.code) ? categoryDefSet(category) : null
-  const prefixMods = useMemo(() => (rawSel ? (allowed ? filterModsByCategory(rawSel.prefix, allowed) : rawSel.prefix) : []), [rawSel, category])
-  const suffixMods = useMemo(() => (rawSel ? (allowed ? filterModsByCategory(rawSel.suffix, allowed) : rawSel.suffix) : []), [rawSel, category])
+  // 防具族按选中变体过滤防御词缀，独立盾牌按固有防御过滤；复用于表头计数，不再重复跑 filterModsByCategory
+  const allowed = rawSel ? effectiveDefSet(rawSel.code, isArmourVariantClass(rawSel.code) ? category : null) : null
   const cats = useMemo(() => (rawSel ? buildCategories(rawSel, allowed, lang) : null), [rawSel, category, lang])
+  const normalCount = useMemo(() => {
+    if (!cats) return 0
+    const countNormal = (list: Category[]): number =>
+      list.find((c) => c.id.startsWith('normal-'))?.fams.reduce((s, f) => s + f.mods.length, 0) ?? 0
+    return countNormal(cats.prefix) + countNormal(cats.suffix)
+  }, [cats])
   const query = normalizeForMatch(search) // 空串归一后仍为空=不过滤
 
   /** 点分类条变体按钮：同时定 code+category，清空搜索（列内 ilvl/折叠态由 CraftColumn 的 key 重挂载重置） */
@@ -464,7 +463,7 @@ export function ModsCraftBrowser({ lang }: { lang: DisplayLang }): JSX.Element {
           <>
             <div className="craft-head">
               <h4>{selVariantLabel}</h4>
-              <span className="craft-head-meta">{t('mods.affixCount', lang, { n: prefixMods.length + suffixMods.length })}</span>
+              <span className="craft-head-meta">{t('mods.affixCount', lang, { n: normalCount })}</span>
               <input
                 type="search"
                 className="input craft-search"

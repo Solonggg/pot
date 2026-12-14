@@ -13,8 +13,8 @@ extension CraftEngine {
     }
 
     /// 物品上是否已有与该词条同族的词缀。
-    func familyTaken(_ item: CraftItem, _ mod: SimMod, except: Affix? = nil) -> Bool {
-        let families = Set(item.affixes.filter { $0.id != except?.id }.flatMap(\.mod.families))
+    func familyTaken(_ item: CraftItem, _ mod: SimMod) -> Bool {
+        let families = Set(item.affixes.flatMap(\.mod.families))
         return !families.isDisjoint(with: mod.families)
     }
 

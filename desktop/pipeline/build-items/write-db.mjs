@@ -96,6 +96,6 @@ export function writeItemDetails(db, items) {
   }
   console.log(`[build-items] item_base_detail 写入 ${n} 行（通货行 tt_* 置空 ${currencyBlanked}，读侧 JOIN item_currency_detail 取单源）`)
   enrichItemClasses(db)
-  fillSearchKeys(db)
+  fillSearchKeys(db, ['item', 'item_class'])
   return n
 }

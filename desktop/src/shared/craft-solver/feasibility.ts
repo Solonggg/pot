@@ -11,14 +11,19 @@ export interface CraftFeasibility {
   reasons: string[]
 }
 
-export function craftFeasibility(targets: TargetAffixSpec[], pools: CraftRoutePools, itemLevel: number): CraftFeasibility {
+export function craftFeasibility(
+  targets: TargetAffixSpec[],
+  pools: CraftRoutePools,
+  itemLevel: number,
+  sideCap = 3
+): CraftFeasibility {
   const reasons: string[] = []
   if (!targets.length) return { legal: false, reasons: ['未选择目标词缀'] }
 
   const pre = targets.filter((t) => t.gen === 'prefix')
   const suf = targets.filter((t) => t.gen === 'suffix')
-  if (pre.length > 3) reasons.push('前缀目标超过 3 条（稀有物品最多 3 前缀）')
-  if (suf.length > 3) reasons.push('后缀目标超过 3 条（稀有物品最多 3 后缀）')
+  if (pre.length > sideCap) reasons.push(`前缀目标超过 ${sideCap} 条（该基底最多 ${sideCap} 前缀）`)
+  if (suf.length > sideCap) reasons.push(`后缀目标超过 ${sideCap} 条（该基底最多 ${sideCap} 后缀）`)
 
   for (const side of [pre, suf]) {
     const seen = new Set<string>()

@@ -160,7 +160,7 @@ struct CraftUseSheet: View {
         if kind == .bone {
             // 上次的档位这件物品用不了时，换成第一个用得了的
             let grades = CraftCatalog.boneGrades(model.item.classCode)
-            if !grades.contains(c.boneGrade) || check(c) != nil {
+            if !grades.isEmpty, (!grades.contains(c.boneGrade) || check(c) != nil) {
                 c.boneGrade = grades.first { g in var x = c; x.boneGrade = g; return check(x) == nil } ?? grades[0]
             }
         }
@@ -286,17 +286,18 @@ struct CraftUseSheet: View {
         return store.t(sides == [.prefix] ? "ios.craft.removesPrefix" : sides == [.suffix] ? "ios.craft.removesSuffix" : "ios.craft.removesAny")
     }
 
-    /// 精髓 / 合金 / 镶嵌物列表：分组标题下列出，可用的在前、不可用的置灰
+    /// 精髓 / 合金 / 镶嵌物列表：分组标题下列出，可用的在前、不可用的置灰（预计算可用性，避免排序比较器 O(N log N) 重复 check）
     private var effectList: some View {
-        let usable = { (e: SimEffect) -> Bool in
+        let opts = model.options(kind)
+        let usableById = Dictionary(uniqueKeysWithValues: opts.map { e -> (Int, Bool) in
             var c = cfg
             c.effect = e
-            return check(c) == nil
-        }
-        let list = model.options(kind).sorted { usable($0) && !usable($1) }
+            return (e.id, check(c) == nil)
+        })
+        let list = opts.sorted { (usableById[$0.id] ?? false) && !(usableById[$1.id] ?? false) }
         return section(kind.title(store, classCode: model.item.classCode, grade: tile.grade)) {
             VStack(spacing: 6) {
-                ForEach(list, id: \.id) { e in effectRow(e, usable: usable(e)) }
+                ForEach(list, id: \.id) { e in effectRow(e, usable: usableById[e.id] ?? false) }
             }
         }
     }
@@ -372,6 +373,7 @@ struct CraftBaseSheet: View {
     var body: some View {
         let classes = (try? store.gameData?.craftClasses()) ?? []
         let byCode = Dictionary(classes.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
+        let capByClass = Dictionary(grouping: capBases, by: \.classCode)
         VStack(alignment: .leading, spacing: 12) {
             Text(store.t("ios.craft.pickBase")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg).frame(maxWidth: .infinity)
             HStack(spacing: 6) {
@@ -407,7 +409,7 @@ struct CraftBaseSheet: View {
                                 store.dismissSheet()
                             }
                             // 戒指、护身符里自带前后缀上限增减的基底，跟在类别后面
-                            ForEach(capBases.filter { $0.classCode == v.code }, id: \.nameEn) { b in
+                            ForEach(capByClass[v.code] ?? [], id: \.nameEn) { b in
                                 Chip(title: capBaseLabel(b), selected: model.capBase == b) {
                                     model.variant = v
                                     model.capBase = b

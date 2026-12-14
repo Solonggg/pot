@@ -67,14 +67,14 @@ enum MarketText {
         return v.isEmpty ? name : name + " " + v
     }
 
-    /// 搜索对象：传奇名 / 底材名 / 类别名
+    /// 搜索对象：传奇名 / 底材名 / 类别名（走 O(1) 缓存索引）
     @MainActor static func target(_ q: MarketQuery, _ store: AppStore) -> String {
         let data = store.gameData
-        if let name = q.name, let u = (try? data?.marketItems())?.first(where: { $0.unique && $0.nameEn == name }) { return u.name(store.lang) }
+        if let name = q.name, let u = (try? data?.marketUniqueIndex())?[name] { return u.name(store.lang) }
         if let type = q.type, let b = (try? data?.marketBaseIndex())?[type] { return b.name(store.lang) }
         if let type = q.type { return type }
-        if let code = q.classCode ?? q.category.flatMap(classCode(for:)),
-           let c = (try? data?.marketClasses())?.first(where: { $0.code == code }) { return c.name(store.lang) }
+        if let code = q.classCode ?? q.category.flatMap({ classCode(for: $0, data: data) }),
+           let c = (try? data?.marketClassIndex())?[code] { return c.name(store.lang) }
         return store.t("ios.market.anyItem")
     }
 
@@ -85,7 +85,7 @@ enum MarketText {
 
     /// 防御类型、物品属性、物品状态的短标签：「闪避+能量护盾」「每秒物理伤害 ≥ 300」「已腐化 · 否」
     @MainActor static func filterChips(_ q: MarketQuery, _ store: AppStore) -> [String] {
-        let set = marketFilterSet(classCode: q.classCode ?? q.category.flatMap(classCode(for:)))
+        let set = marketFilterSet(classCode: q.classCode ?? q.category.flatMap { classCode(for: $0, data: store.gameData) })
         var out: [String] = []
         if let d = q.defense { out.append(d.map { store.t("ios.market.f." + $0) }.joined(separator: "+")) }
         for def in set.attrs + set.more {
@@ -131,14 +131,15 @@ enum MarketText {
     /// 类别图标：底材 / 传奇的图标，没有则取类别第一件底材
     @MainActor static func icon(_ q: MarketQuery, _ store: AppStore) -> String? {
         let data = store.gameData
-        if let name = q.name, let u = (try? data?.marketItems())?.first(where: { $0.unique && $0.nameEn == name }) { return u.icon }
+        if let name = q.name, let u = (try? data?.marketUniqueIndex())?[name] { return u.icon }
         if let type = q.type, let b = (try? data?.marketBaseIndex())?[type] { return b.icon }
-        let code = q.classCode ?? q.category.flatMap(classCode(for:))
-        return (try? data?.marketClasses())?.first { $0.code == code }?.icon
+        let code = q.classCode ?? q.category.flatMap { classCode(for: $0, data: data) }
+        return code.flatMap { (try? data?.marketClassIndex())?[$0]?.icon }
     }
 
-    static func classCode(for category: String) -> String? {
-        marketCategories.first { $0.value == category }?.key
+    /// 交易站类别 → 确定的本地类别代码（优先走 game.db，绝不依赖无序 Dictionary.first）
+    static func classCode(for category: String, data: GameDataApi? = nil) -> String? {
+        data?.marketClassCode(for: category) ?? canonicalMarketClassCode(for: category)
     }
 }
 
@@ -151,6 +152,7 @@ struct MarketScreen: View {
     @State private var session = MarketSession()
     @State private var draft = MarketQuery()
     @State private var newSearch = true
+    @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
         ZStack {
@@ -187,11 +189,11 @@ struct MarketScreen: View {
             let d = UserDefaults.standard
             if let link = d.string(forKey: "pot.market"), let (league, parsed) = TradeLink.parse(link) {
                 var q = parsed
-                q.classCode = q.category.flatMap(MarketText.classCode(for:))
+                q.classCode = q.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) }
                 run(q, league: league)
             } else if d.bool(forKey: "pot.marketBuild") {
                 let code = d.string(forKey: "pot.marketClass") ?? "Belt"
-                var q = MarketQuery(category: marketCategories[code], classCode: code)
+                var q = MarketQuery(category: store.gameData?.marketCategory(for: code) ?? marketCategories[code], classCode: code)
                 q.applyClass(code, defensePref: store.market.defensePref)
                 openBuild(q, fresh: false)
             }
@@ -211,11 +213,11 @@ struct MarketScreen: View {
     private func run(_ q: MarketQuery, league: String) {
         store.market.addRecent(q)
         stack = [.results]
-        Task {
+        searchTask?.cancel()
+        searchTask = Task {
             await session.run(store.tradeApi, query: q, league: league)
-            if session.error == nil {
-                store.market.markSeen(q, league: league, ids: session.ids)
-            }
+            guard !Task.isCancelled, session.error == nil, session.query == q, session.league == league else { return }
+            store.market.markSeen(q, league: league, ids: session.ids)
         }
     }
 }
@@ -305,7 +307,7 @@ private struct MarketHome: View {
             return
         }
         var q = parsed
-        q.classCode = q.category.flatMap(MarketText.classCode(for:))
+        q.classCode = q.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) }
         linkError = false
         hasLink = false
         onRun(q, league)
@@ -434,10 +436,13 @@ private struct MarketHome: View {
         refreshing = true
         defer { refreshing = false }
         for w in store.market.watches {
+            guard !Task.isCancelled else { break }
             if !force, let at = w.refreshedAt, Date().timeIntervalSince(at) < 600 { continue }
             guard store.tradeApi.limiter.remaining("search") > 3 else { break }
             guard let r = try? await store.tradeApi.search(league: w.league, query: w.query, sort: .byPrice) else { continue }
+            guard !Task.isCancelled else { break }
             let first = (try? await store.tradeApi.fetch(ids: Array(r.result.prefix(1)), queryId: r.id))?.first
+            guard !Task.isCancelled else { break }
             let lowest = first?.listing.price.map { MarketPriceTag(amount: $0.amount, currency: $0.currency) }
             store.market.updateWatch(w.id, ids: r.result, total: r.total, lowest: lowest)
         }

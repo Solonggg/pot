@@ -25,66 +25,90 @@ final class TradeLimiter: @unchecked Sendable {
         "whisper": [RateRule(hits: 10, period: 60, penalty: 60)]
     ]
 
-    private let lock = NSLock()
-    private var rules = TradeLimiter.defaults
-    private var server: [String: (counts: [Int], at: Date)] = [:]
-    private var sent: [String: [Date]] = [:]
-    private var banned: [String: Date] = [:]
+    private struct Bucket {
+        var rules: [RateRule]
+        var server: (counts: [Int], at: Date)?
+        var banned: Date?
+    }
 
-    /// 各规则里最少的剩余次数；处于封禁期时为 0
+    private let lock = NSLock()
+    /// policy → bucket("default" / "account" / "ip") → 限流规则与服务器状态，支持同时遵守账号与 IP 两条限流头
+    private var buckets: [String: [String: Bucket]] = [:]
+    private var sent: [String: [Date]] = [:]
+
+    private func activeBuckets(_ policy: String) -> [Bucket] {
+        if let map = buckets[policy], !map.isEmpty { return Array(map.values) }
+        return [Bucket(rules: Self.defaults[policy] ?? [])]
+    }
+
+    /// 各规则与各限流桶里最少的剩余次数；任一桶处于封禁期时为 0
     func remaining(_ policy: String, now: Date = Date()) -> Int {
         lock.withLock {
-            if let until = banned[policy], until > now { return 0 }
-            return used(policy, now).map { max(0, $0.rule.hits - $0.used) }.min() ?? 0
+            let list = activeBuckets(policy)
+            if list.contains(where: { ($0.banned ?? .distantPast) > now }) { return 0 }
+            return list.flatMap { used(policy, bucket: $0, now: now) }.map { max(0, $0.rule.hits - $0.used) }.min() ?? 0
         }
     }
 
-    /// 现在不能请求时返回可再请求的时间
+    /// 现在不能请求时返回最晚的可再请求时间
     func blockedUntil(_ policy: String, now: Date = Date()) -> Date? {
         lock.withLock {
-            if let until = banned[policy], until > now { return until }
-            let full = used(policy, now).filter { $0.used >= $0.rule.hits }
-            guard !full.isEmpty else { return nil }
             let local = (sent[policy] ?? []).sorted()
-            return full.map { u -> Date in
-                let window = local.filter { now.timeIntervalSince($0) < u.rule.period }
-                // 本机记录够数时，等最早那次滑出窗口；否则按服务器计数的时刻算
-                if window.count >= u.rule.hits { return window[window.count - u.rule.hits] + u.rule.period }
-                return (server[policy]?.at ?? now) + u.rule.period
-            }.max()
+            var latest: Date?
+            for b in activeBuckets(policy) {
+                if let until = b.banned, until > now { latest = max(latest ?? until, until) }
+                for u in used(policy, bucket: b, now: now) where u.used >= u.rule.hits {
+                    let window = local.filter { now.timeIntervalSince($0) < u.rule.period }
+                    let until = window.count >= u.rule.hits
+                        ? window[window.count - u.rule.hits] + u.rule.period
+                        : (b.server?.at ?? now) + u.rule.period
+                    latest = max(latest ?? until, until)
+                }
+            }
+            return latest
         }
     }
 
     func record(_ policy: String, at now: Date = Date()) {
         lock.withLock {
-            let keep = (rules[policy] ?? []).map(\.period).max() ?? 300
+            let keep = (activeBuckets(policy).flatMap(\.rules).map(\.period).max() ?? 300) * 2
             sent[policy] = (sent[policy] ?? []).filter { now.timeIntervalSince($0) < keep } + [now]
         }
     }
 
-    /// 读响应头 X-Rate-Limit-Ip（hits:period:penalty,…）与 X-Rate-Limit-Ip-State（已用:period:剩余封禁秒,…）
-    func update(_ policy: String, rulesHeader: String?, stateHeader: String?, retryAfter: String?, now: Date = Date()) {
+    /// 读响应头 X-Rate-Limit-Account / X-Rate-Limit-Ip（hits:period:penalty,…）及其 State 头
+    func update(_ policy: String, rulesHeader: String?, stateHeader: String?, retryAfter: String?, bucket: String = "default", now: Date = Date()) {
         let parse = { (s: String?) -> [[Double]] in
             (s ?? "").split(separator: ",").map { $0.split(separator: ":").compactMap { Double($0) } }.filter { $0.count == 3 }
         }
         lock.withLock {
+            var map = buckets[policy] ?? [:]
+            if bucket != "default" { map.removeValue(forKey: "default") }
+            var b = map[bucket] ?? Bucket(rules: Self.defaults[policy] ?? [])
             let r = parse(rulesHeader)
-            if !r.isEmpty { rules[policy] = r.map { RateRule(hits: Int($0[0]), period: $0[1], penalty: $0[2]) } }
+            if !r.isEmpty { b.rules = r.map { RateRule(hits: Int($0[0]), period: $0[1], penalty: $0[2]) } }
             let st = parse(stateHeader)
             if !st.isEmpty {
-                server[policy] = (st.map { Int($0[0]) }, now)
-                if let wait = st.map({ $0[2] }).max(), wait > 0 { banned[policy] = now + wait }
+                b.server = (st.map { Int($0[0]) }, now)
+                if let wait = st.map({ $0[2] }).max(), wait > 0 { b.banned = now + wait }
             }
-            if let wait = retryAfter.flatMap(Double.init), wait > 0 { banned[policy] = max(banned[policy] ?? now, now + wait) }
+            if let wait = retryAfter.flatMap(Double.init), wait > 0 { b.banned = max(b.banned ?? now, now + wait) }
+            map[bucket] = b
+            buckets[policy] = map
         }
     }
 
-    private func used(_ policy: String, _ now: Date) -> [(rule: RateRule, used: Int)] {
+    /// 结合服务器计数与本机时间戳算滑动窗口占用：已滑出窗口的本机记录从服务器快照扣减，避免解封后多等一整段 period
+    private func used(_ policy: String, bucket: Bucket, now: Date) -> [(rule: RateRule, used: Int)] {
         let local = sent[policy] ?? []
-        let srv = server[policy]
-        return (rules[policy] ?? []).enumerated().map { i, rule in
+        let srv = bucket.server
+        return bucket.rules.enumerated().map { i, rule in
             var n = local.filter { now.timeIntervalSince($0) < rule.period }.count
-            if let srv, i < srv.counts.count, now.timeIntervalSince(srv.at) < rule.period { n = max(n, srv.counts[i]) }
+            if let srv, i < srv.counts.count, now.timeIntervalSince(srv.at) < rule.period {
+                let expiredSinceSrv = local.filter { $0 <= srv.at && now.timeIntervalSince($0) >= rule.period }.count
+                let activeAfterSrv = local.filter { $0 > srv.at && now.timeIntervalSince($0) < rule.period }.count
+                n = max(n, max(0, srv.counts[i] - expiredSinceSrv) + activeAfterSrv)
+            }
             return (rule, n)
         }
     }
@@ -107,6 +131,10 @@ final class TradeApi: @unchecked Sendable {
         #endif
         config.protocolClasses = extra + (config.protocolClasses ?? [])
         session = URLSession(configuration: config)
+    }
+
+    deinit {
+        session.finishTasksAndInvalidate()
     }
 
     private static let leaguePathAllowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))
@@ -143,6 +171,7 @@ final class TradeApi: @unchecked Sendable {
         if let web, await web.loggedIn {
             limiter.record(policy)
             let r = try await web.fetch(body == nil ? "GET" : "POST", TradeApi.base + path, body: body)
+            if r.status == 401 { await web.markLoggedOut() }
             return try check(policy, status: r.status, data: r.data,
                              header: { r.headers[$0.lowercased()] })
         }
@@ -158,6 +187,10 @@ final class TradeApi: @unchecked Sendable {
         let result: (Data, URLResponse)
         do {
             result = try await session.data(for: request)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch let e as URLError where e.code == .cancelled {
+            throw CancellationError()
         } catch {
             let reason = (error as? URLError)?.code == .timedOut ? "请求超时" : error.localizedDescription
             throw TradeError.network(reason)
@@ -166,12 +199,23 @@ final class TradeApi: @unchecked Sendable {
         return try check(policy, status: http?.statusCode ?? 0, data: result.0, header: { http?.value(forHTTPHeaderField: $0) })
     }
 
-    /// 按响应头更新限流，非 2xx 抛错（已登录请求以 Account 限流头为主，未登录用 Ip 限流头）
+    /// 按响应头同时更新 Account 与 Ip 限流桶；429 一律转成 limited，其余非 2xx 抛 http 错误
     private func check(_ policy: String, status: Int, data: Data, header: (String) -> String?) throws -> Data {
-        let rulesHeader = header("X-Rate-Limit-Account") ?? header("X-Rate-Limit-Ip")
-        let stateHeader = header("X-Rate-Limit-Account-State") ?? header("X-Rate-Limit-Ip-State")
-        limiter.update(policy, rulesHeader: rulesHeader, stateHeader: stateHeader, retryAfter: header("Retry-After"))
-        if status == 429, let until = limiter.blockedUntil(policy) { throw TradeError.limited(until: until) }
+        let retry = header("Retry-After")
+        let accRules = header("X-Rate-Limit-Account"), accState = header("X-Rate-Limit-Account-State")
+        let ipRules = header("X-Rate-Limit-Ip"), ipState = header("X-Rate-Limit-Ip-State")
+        if accRules != nil || accState != nil {
+            limiter.update(policy, rulesHeader: accRules, stateHeader: accState, retryAfter: retry, bucket: "account")
+        }
+        if ipRules != nil || ipState != nil {
+            limiter.update(policy, rulesHeader: ipRules, stateHeader: ipState, retryAfter: retry, bucket: "ip")
+        }
+        if accRules == nil && accState == nil && ipRules == nil && ipState == nil && retry != nil {
+            limiter.update(policy, rulesHeader: nil, stateHeader: nil, retryAfter: retry)
+        }
+        if status == 429 {
+            throw TradeError.limited(until: limiter.blockedUntil(policy) ?? Date().addingTimeInterval(10))
+        }
         guard (200..<300).contains(status) else {
             let message = (try? JSONDecoder().decode(TradeErrorBody.self, from: data))?.error.message ?? "交易站返回 \(status)"
             throw TradeError.http(status, message)

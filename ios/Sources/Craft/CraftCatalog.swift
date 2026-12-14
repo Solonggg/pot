@@ -42,7 +42,7 @@ enum CraftCatalog {
     /// 遗骨档位：被啃咬的只能用在物品等级 ≤ 64 的物品；古老的最低词缀等级 40
     enum BoneGrade: String, Sendable, CaseIterable { case gnawed = "Gnawed", preserved = "Preserved", ancient = "Ancient" }
 
-    private static let armour: Set<String> = ["Buckler", "Focus", "Shield", "TowerShield", "Targe", "CrestShield", "Helmet", "Body Armour", "Gloves", "Boots"]
+    private static let armour: Set<String> = ["Buckler", "Focus", "TowerShield", "Targe", "CrestShield", "Helmet", "Body Armour", "Gloves", "Boots"]
     private static let jewellery: Set<String> = ["Amulet", "Ring", "Belt", "Talisman"]
     private static let jewel: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond"]
     private static let waystone: Set<String> = ["Waystone Low", "Waystone Mid", "Waystone Top"]
@@ -68,7 +68,9 @@ enum CraftCatalog {
                statId: "stat_3182714256", textEn: "+1 Prefix Modifier allowed", textCn: "允许的前缀 +1", textTw: "允許前綴+1"),
     ]
 
-    static func bonePart(_ classCode: String) -> BonePart {
+    /// 遗骨部位（与 item_class.bone_part 对齐）：药剂、圣物、碑牌、护符不可亵渎，返回 nil。
+    static func bonePart(_ classCode: String) -> BonePart? {
+        if classCode.hasSuffix("Flask") || classCode.hasSuffix("Relic") || classCode.hasSuffix("Tablet") || classCode == "Charm" { return nil }
         if armour.contains(classCode) { return .rib }
         if jewellery.contains(classCode) { return .collarbone }
         if jewel.contains(classCode) { return .cranium }
@@ -76,21 +78,25 @@ enum CraftCatalog {
         return .jawbone
     }
 
-    /// 该基底可用的遗骨档位：颅骨、椎骨只有保存的
+    /// 该基底可用的遗骨档位：不可亵渎基底返回空数组；颅骨、椎骨只有保存的。
     static func boneGrades(_ classCode: String) -> [BoneGrade] {
-        switch bonePart(classCode) {
-        case .cranium, .vertebrae: [.preserved]
-        default: BoneGrade.allCases
+        guard let part = bonePart(classCode) else { return [] }
+        switch part {
+        case .cranium, .vertebrae: return [.preserved]
+        default: return BoneGrade.allCases
         }
     }
 
-    static func boneName(_ grade: BoneGrade, _ classCode: String) -> String { "\(grade.rawValue) \(bonePart(classCode).rawValue)" }
+    static func boneName(_ grade: BoneGrade, _ classCode: String) -> String {
+        guard let part = bonePart(classCode) else { return "" }
+        return "\(grade.rawValue) \(part.rawValue)"
+    }
 
     static func boneFloor(_ grade: BoneGrade) -> Int { grade == .ancient ? 40 : 0 }
 
     /// 领主系预兆只对武器与饰品的亵渎生效
     static func lordAllowed(_ classCode: String) -> Bool {
-        let p = bonePart(classCode)
+        guard let p = bonePart(classCode) else { return false }
         return p == .jawbone || p == .collarbone
     }
 
@@ -98,19 +104,11 @@ enum CraftCatalog {
     private static let weightCategory: [String: String] = [
         "str": "STR", "dex": "DEX", "int": "INT", "str_dex": "STR/DEX", "str_int": "STR/INT", "dex_int": "DEX/INT", "str_dex_int": "STR/DEX/INT",
     ]
-    private static let weightClass: Set<String> = [
-        "Boots", "Helmet", "Body Armour", "Gloves", "Shield", "TowerShield", "Targe", "CrestShield", "Buckler",
-        "Amulet", "Ring", "Belt", "Talisman", "Bow", "Crossbow", "Quiver", "Wand", "Staff", "Warstaff",
-        "Sceptre", "Spear", "Focus", "One Hand Mace", "Two Hand Mace",
-        "Dagger", "One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe", "Flail", "TrapTool",
-    ]
 
-    /// 基底 + 属性变体 → 真实权重表的基底名（同桌面 weightsBaseFor）；没有权重表返回 nil。
+    /// 基底 + 属性变体 → 真实权重表的基底名（同桌面 weightsBaseFor）；不维护静态白名单，避免新版本新增基底漏配。
     static func weightBase(_ classCode: String, _ category: String?) -> String? {
-        guard weightClass.contains(classCode) else { return nil }
         let cls = classCode.uppercased(), cat = category.flatMap { weightCategory[$0] }
         switch classCode {
-        case "Shield": return "\(cls) (\(cat ?? "STR"))"
         case "Boots", "Helmet", "Body Armour", "Gloves": return cat.map { "\(cls) (\($0))" }
         default: return cls
         }

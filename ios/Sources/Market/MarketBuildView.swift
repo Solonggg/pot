@@ -83,7 +83,7 @@ struct MarketBuildView: View {
 
     // MARK: - 建议
 
-    private var classCode: String? { draft.classCode ?? draft.category.flatMap(MarketText.classCode(for:)) }
+    private var classCode: String? { draft.classCode ?? draft.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) } }
 
     private var itemHits: [(id: String, icon: String?, title: String, meta: String, pick: () -> Void)] {
         guard let data = store.gameData else { return [] }
@@ -101,7 +101,7 @@ struct MarketBuildView: View {
             (id: it.id, icon: it.icon, title: it.name(store.lang), meta: store.t(it.unique ? "ios.market.kindUnique" : "ios.market.kindBase"), pick: {
                 edit {
                     $0.classCode = it.classCode
-                    $0.category = marketCategories[it.classCode]
+                    $0.category = data.marketCategory(for: it.classCode)
                     if it.unique { $0.name = it.nameEn; $0.type = it.baseEn; $0.rarity = "unique" }
                     else { $0.type = it.nameEn; $0.name = nil; if $0.rarity == "unique" { $0.rarity = nil } }
                     $0.applyClass(it.classCode, defensePref: store.market.defensePref)
@@ -207,7 +207,7 @@ struct MarketBuildView: View {
                 }
                 ForEach(Array(draft.conds.enumerated()), id: \.element.statId) { i, c in
                     if i > 0 { Hairline() }
-                    condRow(i, c)
+                    condRow(c)
                 }
             }
             let set = marketFilterSet(classCode: classCode)
@@ -383,7 +383,7 @@ struct MarketBuildView: View {
         }
     }
 
-    private func condRow(_ i: Int, _ c: MarketCond) -> some View {
+    private func condRow(_ c: MarketCond) -> some View {
         let stat = store.gameData?.marketStat(c.statId, classCode: classCode)
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
@@ -645,7 +645,7 @@ struct StepPicker: View {
     }
 
     /// 手填的数字：空或认不出为不限，超出范围收进范围；同时兼容千分位 "1,000" 与小数逗号 "1,35"
-    static func parse(_ text: String, bounds: ClosedRange<Double>?) -> Double? {
+    nonisolated static func parse(_ text: String, bounds: ClosedRange<Double>?) -> Double? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return nil }
         let normalized: String

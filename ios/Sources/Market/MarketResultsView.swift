@@ -10,7 +10,7 @@ struct MarketResultsView: View {
     let onEdit: () -> Void
     let onSimilar: (MarketQuery) -> Void
 
-    private var classCode: String? { session.query.classCode ?? session.query.category.flatMap(MarketText.classCode(for:)) }
+    private var classCode: String? { session.query.classCode ?? session.query.category.flatMap { MarketText.classCode(for: $0, data: store.gameData) } }
     private var watched: Bool { store.market.watch(for: session.query, league: session.league) != nil }
 
     var body: some View {
@@ -78,14 +78,12 @@ struct MarketResultsView: View {
                 LazyVStack(spacing: 0) {
                     summary
                     controls
-                    if !session.results.isEmpty {
-                        Text(store.t("ios.market.sortTip"))
-                            .font(.system(size: 12.5)).foregroundStyle(Palette.fg2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 12).padding(.vertical, 8)
-                            .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 8))
-                            .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 10)
-                    }
+                    Text(store.t("ios.market.sortTip"))
+                        .font(.system(size: 12.5)).foregroundStyle(Palette.fg2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 8))
+                        .padding(.horizontal, 16).padding(.top, 2).padding(.bottom, 10)
                     ForEach(session.results) { r in
                         MarketListingCard(result: r, classCode: classCode, session: session,
                                           onSort: { key in rerun { await session.resort(store.tradeApi, key: key) } },
@@ -209,9 +207,9 @@ struct MarketResultsView: View {
     }
 
     private func open(_ r: TradeResult) {
-        let league = session.league, link = session.link, rates = session.rates, code = MarketListingCard.classCode(r, fallback: classCode, store)
+        let link = session.link, rates = session.rates, code = MarketListingCard.classCode(r, fallback: classCode, store)
         store.present {
-            MarketListingSheet(result: r, classCode: code, rates: rates, link: link, league: league,
+            MarketListingSheet(result: r, classCode: code, rates: rates, link: link,
                                onSimilar: { q in store.dismissSheet(); onSimilar(q) })
         }
     }
@@ -243,7 +241,7 @@ struct MarketListingCard: View {
         let base = item.baseType.flatMap { (try? store.gameData?.marketBaseIndex())?[$0] }
         VStack(alignment: .leading, spacing: 8) {
             header(item, base)
-            MarketItemSections(item: item, lines: MarketItemLines.of(item, classCode: code, store), sort: session.sort,
+            MarketItemSections(item: item, lines: MarketItemLines.of(item, classCode: code, store), classCode: code, sort: session.sort,
                                onSort: onSort, onOpen: onOpen)
             HStack(alignment: .center, spacing: 8) {
                 MarketItemFlagsView(item: item)
@@ -316,7 +314,7 @@ struct MarketListingCard: View {
 enum MarketItemTitle {
     @MainActor static func unique(_ item: TradeItem, _ store: AppStore) -> MarketItem? {
         guard item.rarity == "Unique", let name = item.name else { return nil }
-        return (try? store.gameData?.marketItems())?.first { $0.unique && $0.nameEn == name }
+        return (try? store.gameData?.marketUniqueIndex())?[name]
     }
 
     @MainActor static func name(_ item: TradeItem, _ base: MarketItem?, _ store: AppStore) -> String {

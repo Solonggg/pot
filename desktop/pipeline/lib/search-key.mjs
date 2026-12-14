@@ -70,21 +70,29 @@ const TABLES = [
 ]
 
 /**
- * 重算 item / modifier / item_currency_effect / item_class / modifier_stat 五张表的 search_key
+ * 重算 item / modifier / item_currency_effect / item_class / modifier_stat 表的 search_key；
+ * 传入 tables 时仅重算指定表，避免单域同步时白扫未改动的两万行。
  * @param {import('node:sqlite').DatabaseSync} db
+ * @param {string[]} [tables]
  * @returns {Record<string, number>} 每张表写入的行数
  */
-export function fillSearchKeys(db) {
+export function fillSearchKeys(db, tables) {
   const present = new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map((r) => r.name))
+  const filter = tables ? new Set(tables) : null
   const counts = {}
   db.exec('BEGIN')
-  for (const [table, pk, cols, key] of TABLES) {
-    if (!present.has(table)) continue
-    const up = db.prepare(`UPDATE ${table} SET search_key = ? WHERE ${pk.map((c) => `${c} = ?`).join(' AND ')}`)
-    const rows = db.prepare(`SELECT ${[...new Set([...pk, ...cols.split(', ')])].join(', ')} FROM ${table}`).all()
-    for (const r of rows) up.run(key(r), ...pk.map((c) => r[c]))
-    counts[table] = rows.length
+  try {
+    for (const [table, pk, cols, key] of TABLES) {
+      if (!present.has(table) || (filter && !filter.has(table))) continue
+      const up = db.prepare(`UPDATE ${table} SET search_key = ? WHERE ${pk.map((c) => `${c} = ?`).join(' AND ')}`)
+      const rows = db.prepare(`SELECT ${[...new Set([...pk, ...cols.split(', ')])].join(', ')} FROM ${table}`).all()
+      for (const r of rows) up.run(key(r), ...pk.map((c) => r[c]))
+      counts[table] = rows.length
+    }
+    db.exec('COMMIT')
+  } catch (err) {
+    db.exec('ROLLBACK')
+    throw err
   }
-  db.exec('COMMIT')
   return counts
 }

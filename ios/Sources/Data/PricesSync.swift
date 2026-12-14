@@ -10,6 +10,7 @@ final class PricesSync {
     /// 同步中的进度（已完成分类数, 分类总数），空闲为 nil
     private(set) var progress: (done: Int, total: Int)?
     private var inFlight: Task<PricesCache, any Error>?
+    private var inFlightId: UUID?
     private var inFlightLeague: String?
     private let cacheURL: URL
     private let settings: () -> AppSettings
@@ -55,6 +56,11 @@ final class PricesSync {
         return PriceSnapshot(entries: snap.entries, fromCache: snap.fromCache, fetchedAt: snap.fetchedAt, syncedAt: base.syncedAt)
     }
 
+    /// 仅读本地缓存的联盟与分类，不发网络请求
+    func cachedMeta() -> PriceMeta? {
+        PricesCache.read(from: cacheURL)?.meta
+    }
+
     /// 上次全量同步时刻与联盟，只读缓存不联网
     func syncStatus() -> (syncedAt: String?, league: String?) {
         let cache = PricesCache.read(from: cacheURL)
@@ -67,11 +73,13 @@ final class PricesSync {
         let target = league ?? settings().defaultLeague
         if let inFlight, inFlightLeague == target { return inFlight }
         let prev = inFlight
+        let taskId = UUID()
         let task = Task {
             if let prev { _ = try? await prev.value }
             defer {
-                if self.inFlightLeague == target {
+                if self.inFlightId == taskId {
                     self.inFlight = nil
+                    self.inFlightId = nil
                     self.inFlightLeague = nil
                     self.progress = nil
                 }
@@ -79,6 +87,7 @@ final class PricesSync {
             return try await doSync(target)
         }
         inFlight = task
+        inFlightId = taskId
         inFlightLeague = target
         return task
     }

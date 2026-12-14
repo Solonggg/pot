@@ -16,6 +16,7 @@ import { dirname, join } from 'path'
 import type { DataSyncProgress, ManifestApplyResult, ManifestCheckResult } from '@shared/ipc'
 import {
   bundledDbPath,
+  fingerprintMatches,
   fingerprintOf,
   openWritableSqlJs,
   readMeta,
@@ -30,7 +31,7 @@ import { sharedPath } from '../lib/paths'
 export const SUPPORTED_SCHEMA_VERSION = 5
 
 const DEFAULT_RAW_BASE = 'https://raw.githubusercontent.com/Solonggg/pot/main'
-const ALLOWED_ASSET_DIRS = new Set(['item-icons', 'unique-icons', 'skill-icons'])
+const ALLOWED_ASSET_DIRS = new Set(['item-icons', 'unique-icons', 'skill-icons', 'hover-art'])
 const UA = 'Pot/0.1 (manifest-updater)'
 
 export interface RemoteManifest {
@@ -71,11 +72,35 @@ function writeBytesAtomic(file: string, bytes: Uint8Array): void {
   renameSync(tmp, file)
 }
 
+/** 比较 YYYYMMDD.N 格式的 dataRev：仅当 remote 严格大于 local 时视为有更新，防止远端旧清单覆盖新版随包库。 */
+export function isNewerDataRev(remote: string, local: string): boolean {
+  if (!remote) return false
+  if (!local) return true
+  if (remote === local) return false
+  const parse = (s: string): number[] | null => {
+    const parts = s.split('.')
+    if (parts.length < 1 || parts.some((p) => !/^\d+$/.test(p))) return null
+    return parts.map(Number)
+  }
+  const r = parse(remote)
+  const l = parse(local)
+  if (r && l) {
+    const len = Math.max(r.length, l.length)
+    for (let i = 0; i < len; i++) {
+      const a = r[i] ?? 0
+      const b = l[i] ?? 0
+      if (a !== b) return a > b
+    }
+    return false
+  }
+  return remote > local
+}
+
 /** 校验资产相对路径安全（只允许白名单一级目录/文件名，拒绝路径穿越）。 */
 export function isSafeAssetRelPath(rel: string): boolean {
   if (!rel || /[\\:\0]|\.\./.test(rel)) return false
   const parts = rel.split('/')
-  return parts.length === 2 && ALLOWED_ASSET_DIRS.has(parts[0]) && parts[1].length > 0
+  return parts.length === 2 && ALLOWED_ASSET_DIRS.has(parts[0]) && parts[1].length > 0 && parts[1] !== '.' && parts[1] !== '..'
 }
 
 /** 纯函数：根据本地与远端 manifest 计算检查结果（供单测直接调用）。 */
@@ -84,8 +109,8 @@ export function evaluateManifestCheck(
   remote: RemoteManifest,
   maxSchema = SUPPORTED_SCHEMA_VERSION
 ): ManifestCheckResult {
-  const schemaCompatible = remote.schemaVersion <= maxSchema
-  const hasUpdate = Boolean(remote.dataRev && remote.dataRev !== local.dataRev)
+  const schemaCompatible = remote.schemaVersion >= 1 && remote.schemaVersion <= maxSchema
+  const hasUpdate = isNewerDataRev(remote.dataRev, local.dataRev)
   return {
     ok: true,
     localGameVersion: local.gameVersion,
@@ -149,22 +174,27 @@ async function fetchRemoteManifest(): Promise<RemoteManifest> {
   return data as RemoteManifest
 }
 
-/** 读取本地已记录的资产哈希（优先 userData/assets-manifest.json，其次随包 shared/data/assets-manifest.json）。 */
+/**
+ * 读取本地已记录的资产哈希：仅当工作副本仍在生效（bundledFingerprint 与当前随包库一致）时才合并 userData/assets-manifest.json，
+ * 避免 App 升级更新了随包图标后被旧的 userData 清单遮蔽。
+ */
 function readLocalAssetHashes(): Record<string, string> {
-  const candidates = [
-    join(app.getPath('userData'), 'assets-manifest.json'),
-    sharedPath('data', 'assets-manifest.json')
-  ]
-  for (const file of candidates) {
-    if (!existsSync(file)) continue
+  const bundledFile = sharedPath('data', 'assets-manifest.json')
+  const userFile = join(app.getPath('userData'), 'assets-manifest.json')
+  const readOne = (file: string): Record<string, string> => {
+    if (!existsSync(file)) return {}
     try {
       const parsed = JSON.parse(readFileSync(file, 'utf8')) as Partial<AssetsIndex>
       if (parsed.files && typeof parsed.files === 'object') return parsed.files
     } catch {
       /* 忽略损坏文件 */
     }
+    return {}
   }
-  return {}
+  const bundled = readOne(bundledFile)
+  const meta = readMeta()
+  const workingActive = existsSync(workingDbPath()) && fingerprintMatches(meta.bundledFingerprint, fingerprintOf(bundledDbPath()))
+  return workingActive ? { ...bundled, ...readOne(userFile) } : bundled
 }
 
 /** 检查 GitHub 上是否有新版数据包。 */
@@ -184,10 +214,10 @@ export async function checkManifestUpdate(): Promise<ManifestCheckResult> {
 export async function applyManifestUpdate(push: (ev: DataSyncProgress) => void): Promise<ManifestApplyResult> {
   push({ domain: 'manifest', phase: 'checking' })
   const remote = await fetchRemoteManifest()
-  if (remote.schemaVersion > SUPPORTED_SCHEMA_VERSION) {
+  if (remote.schemaVersion < 1 || remote.schemaVersion > SUPPORTED_SCHEMA_VERSION) {
     return {
       ok: false,
-      error: `远端数据结构 v${remote.schemaVersion} 高于当前客户端支持上限 v${SUPPORTED_SCHEMA_VERSION}，请先升级 Pot 客户端`
+      error: `远端数据结构 v${remote.schemaVersion} 不在当前客户端支持范围（v1–v${SUPPORTED_SCHEMA_VERSION}），请先升级 Pot 客户端`
     }
   }
 
@@ -211,8 +241,8 @@ export async function applyManifestUpdate(push: (ev: DataSyncProgress) => void):
     const uvObj = uv.getAsObject()
     uv.free()
     const uvVal = Number(uvObj.user_version ?? Object.values(uvObj)[0] ?? 0)
-    if (uvVal > SUPPORTED_SCHEMA_VERSION) {
-      throw new Error(`下载的 game.db 结构版本 v${uvVal} 不兼容`)
+    if (uvVal < 1 || uvVal > SUPPORTED_SCHEMA_VERSION || uvVal !== remote.schemaVersion) {
+      throw new Error(`下载的 game.db 结构版本 v${uvVal} 与清单 v${remote.schemaVersion} 不匹配或不兼容`)
     }
     const qc = rawDb.prepare('PRAGMA quick_check')
     qc.step()
@@ -265,13 +295,17 @@ export async function applyManifestUpdate(push: (ev: DataSyncProgress) => void):
             const worker = async (): Promise<void> => {
               while (cursor < toFetch.length) {
                 const rel = toFetch[cursor++]
+                const expectedHash = remoteIdx.files[rel]
                 try {
-                  const r = await fetchWithTimeout(`${rawBase()}/shared/assets/${rel}`, { headers: { 'User-Agent': UA } }, 20_000)
+                  const encodedRel = rel.split('/').map(encodeURIComponent).join('/')
+                  const r = await fetchWithTimeout(`${rawBase()}/shared/assets/${encodedRel}`, { headers: { 'User-Agent': UA }, cache: 'no-store' }, 20_000)
                   if (r.ok) {
                     const bytes = new Uint8Array(await r.arrayBuffer())
-                    writeBytesAtomic(join(userAssetsRoot, rel), bytes)
-                    nextHashes[rel] = remoteIdx.files[rel]
-                    assetsUpdated++
+                    if (bytes.length > 0 && (!expectedHash || sha256Hex(bytes).startsWith(expectedHash))) {
+                      writeBytesAtomic(join(userAssetsRoot, rel), bytes)
+                      nextHashes[rel] = expectedHash
+                      assetsUpdated++
+                    }
                   }
                 } catch {
                   /* 单图标失败不中断整体更新 */

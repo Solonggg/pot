@@ -151,13 +151,20 @@ export async function openGameDb(): Promise<OpenedGameDb> {
 /**
  * 短生命周期只读共享句柄池：启动与切页的多个 IPC 并发/连续读库时共用同一份 WASM 实例
  * （避免 7-9 次重复读 21MB 盘 + 重复 WASM 分配），空闲 10s 或 datasync 换库时自动释放。
+ * 每条句柄独立持有引用计数与 retired 标记，避免换库与在途 openGameDb 并发竞态导致的句柄泄漏或提前关闭。
  */
 const SHARED_IDLE_MS = 10_000
-let sharedDbPromise: Promise<OpenedGameDb> | null = null
-let sharedDbInstance: OpenedGameDb | null = null
-let sharedActiveUsers = 0
+
+interface SharedHandle {
+  promise: Promise<OpenedGameDb>
+  db: OpenedGameDb | null
+  users: number
+  retired: boolean
+  closed: boolean
+}
+
+let currentHandle: SharedHandle | null = null
 let sharedIdleTimer: ReturnType<typeof setTimeout> | null = null
-let sharedCloseRequested = false
 
 function clearSharedIdleTimer(): void {
   if (sharedIdleTimer) {
@@ -166,75 +173,86 @@ function clearSharedIdleTimer(): void {
   }
 }
 
-function disposeSharedNow(): void {
-  clearSharedIdleTimer()
-  const inst = sharedDbInstance
-  sharedDbInstance = null
-  sharedDbPromise = null
-  sharedCloseRequested = false
-  if (inst) {
-    try {
-      inst.close()
-    } catch {
-      /* 忽略重复关闭 */
-    }
+function closeHandleDb(h: SharedHandle): void {
+  if (h.closed || !h.db) return
+  h.closed = true
+  const inst = h.db
+  h.db = null
+  try {
+    inst.close()
+  } catch {
+    /* 忽略重复关闭 */
   }
 }
 
-function scheduleSharedIdleClose(): void {
+function scheduleSharedIdleClose(h: SharedHandle): void {
   clearSharedIdleTimer()
   sharedIdleTimer = setTimeout(() => {
     sharedIdleTimer = null
-    if (sharedActiveUsers === 0) disposeSharedNow()
+    if (currentHandle === h && h.users === 0) {
+      h.retired = true
+      currentHandle = null
+      closeHandleDb(h)
+    }
   }, SHARED_IDLE_MS)
   sharedIdleTimer.unref?.()
 }
 
-/** 立即关闭/失效共享只读句柄（datasync 换库后调用，保证下次读到新库）。 */
+/** 立即关闭/失效共享只读句柄（datasync 换库后调用，保证下次读到新库；在途查询结束后自行释放旧句柄）。 */
 export function closeSharedGameDb(): void {
   clearSharedIdleTimer()
-  if (sharedActiveUsers === 0) {
-    disposeSharedNow()
-  } else {
-    sharedCloseRequested = true
-    sharedDbPromise = null
-  }
+  const h = currentHandle
+  if (!h) return
+  h.retired = true
+  currentHandle = null
+  if (h.users === 0) closeHandleDb(h)
 }
 
-/** 借用共享只读 game.db 执行查询；无调用方后空闲自动关闭，换库时强制关闭。 */
+/** 借用共享只读 game.db 执行查询；无调用方后空闲自动关闭，换库时强制隔离并延迟安全关闭旧句柄。 */
 export async function withGameDb<T>(fn: (db: OpenedGameDb) => T | Promise<T>): Promise<T> {
   clearSharedIdleTimer()
-  if (!sharedDbPromise) {
-    sharedCloseRequested = false
-    sharedDbPromise = openGameDb()
+  let h = currentHandle
+  if (!h || h.retired) {
+    const created: SharedHandle = {
+      promise: null as unknown as Promise<OpenedGameDb>,
+      db: null,
+      users: 0,
+      retired: false,
+      closed: false
+    }
+    created.promise = openGameDb()
       .then((db) => {
-        sharedDbInstance = db
+        created.db = db
+        // 若在 openGameDb 完成前已 retired 且无活跃借用者，立即释放避免 25MB WASM 泄漏
+        if (created.retired && created.users === 0) closeHandleDb(created)
         return db
       })
       .catch((err) => {
-        sharedDbPromise = null
+        created.retired = true
+        if (currentHandle === created) currentHandle = null
         throw err
       })
+    currentHandle = created
+    h = created
   }
-  const promiseRef = sharedDbPromise
-  const db = await promiseRef
-  sharedActiveUsers++
+  // 在 await 之前先递增引用计数，确保换库并发时不会提前 close
+  h.users++
+  let db: OpenedGameDb
+  try {
+    db = await h.promise
+  } catch (err) {
+    h.users--
+    throw err
+  }
   try {
     return await fn(db)
   } finally {
-    sharedActiveUsers--
-    if (sharedActiveUsers === 0) {
-      if (sharedCloseRequested || sharedDbPromise !== promiseRef) {
-        try {
-          db.close()
-        } catch {
-          /* 忽略 */
-        }
-        if (sharedDbInstance === db) sharedDbInstance = null
-        if (sharedDbPromise === promiseRef) sharedDbPromise = null
-        sharedCloseRequested = false
+    h.users--
+    if (h.users === 0) {
+      if (h.retired || currentHandle !== h) {
+        closeHandleDb(h)
       } else {
-        scheduleSharedIdleClose()
+        scheduleSharedIdleClose(h)
       }
     }
   }

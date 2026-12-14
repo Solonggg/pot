@@ -258,8 +258,13 @@ export function writeCraftDb(db, craftObj, aux) {
   // modifier_tag 与 trade2 共表，只清 poe2db 行（trade2 行由 modifier writer 维护）。
   db.exec("DELETE FROM modifier_tag WHERE source='poe2db'")
 
-  // ---- item_class（升格全库物品分类主数据）：58 装备类 + 8 粗类（INSERT OR IGNORE，跨域共享不清空）----
-  const insClass = db.prepare('INSERT OR IGNORE INTO item_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
+  // ---- item_class（升格全库物品分类主数据）：装备类由 CRAFT_GROUPS 权威排序/分组（覆盖 build-items 先行占位）；粗类 INSERT OR IGNORE ----
+  const upClass = db.prepare(
+    `INSERT INTO item_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)
+     ON CONFLICT(code) DO UPDATE SET group_code=excluded.group_code, sort=excluded.sort,
+       name_en=excluded.name_en, name_cn=excluded.name_cn, name_tw=excluded.name_tw`
+  )
+  const insCoarse = db.prepare('INSERT OR IGNORE INTO item_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)')
   const classes = craftObj.classes ?? {}
   for (const [code, c] of Object.entries(classes)) {
     const gi = grpIdx.get(code) ?? { group: 'other', sort: 9999 }
@@ -267,10 +272,10 @@ export function writeCraftDb(db, craftObj, aux) {
     const lbl = CLASS_LABELS[code]
     const nameCn = lbl ? lbl[0] : c.label?.cn ?? null
     const nameTw = lbl ? lbl[1] : c.label?.tw ?? null
-    insClass.run(code, gi.group, gi.sort, c.label?.en ?? code, nameCn, nameTw)
+    upClass.run(code, gi.group, gi.sort, c.label?.en ?? code, nameCn, nameTw)
     st.classes++
   }
-  for (const cc of COARSE_CLASSES) insClass.run(cc.code, cc.group_code, cc.sort, cc.name_en, cc.name_cn, cc.name_tw)
+  for (const cc of COARSE_CLASSES) insCoarse.run(cc.code, cc.group_code, cc.sort, cc.name_en, cc.name_cn, cc.name_tw)
 
   // ---- modifier_family（全量维度：所有 mod 行去重 family + FAMILY_LABEL_OVERRIDE 标签）----
   // FK：modifier.family 引用本表，须先建。
@@ -429,7 +434,7 @@ export function writeCraftDb(db, craftObj, aux) {
   db.exec('COMMIT')
   // 精髓 / 镶嵌物效果译文改取 poe2db 详情页原文（通货详情已在库时生效；全量重建时由通货详情写库后再取一次）
   st.effectText = fillEffectTextsFromTooltip(db)
-  st.searchKey = fillSearchKeys(db)
+  st.searchKey = fillSearchKeys(db, ['item', 'item_class', 'modifier', 'item_currency_effect'])
 
   st.cnPct = st.modTotal ? Number(((st.modCn / st.modTotal) * 100).toFixed(2)) : 0
   st.twPct = st.modTotal ? Number(((st.modTw / st.modTotal) * 100).toFixed(2)) : 0

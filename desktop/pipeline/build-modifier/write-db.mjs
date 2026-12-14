@@ -212,7 +212,7 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, opts =
   insMeta.run('schema_note', 'v5 物品中心 26 表：item_class 下沉双端分类元数据 + 5 热点二级索引 + meta 版本追踪；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md')
 
   db.exec('COMMIT')
-  stat.searchKey = fillSearchKeys(db)
+  stat.searchKey = fillSearchKeys(db, ['item', 'item_class', 'modifier_stat'])
   return stat
 }
 

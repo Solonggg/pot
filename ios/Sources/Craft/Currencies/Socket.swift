@@ -6,7 +6,7 @@ extension CraftEngine {
     static let serleName = "Serle's Triumph"
     static let astridName = "Astrid's Creativity"
     private static let twoSockets: Set<String> = [
-        "Bow", "Crossbow", "Staff", "Warstaff", "Two Hand Axe", "Two Hand Mace", "Two Hand Sword", "Body Armour",
+        "Bow", "Crossbow", "Staff", "Warstaff", "Two Hand Axe", "Two Hand Mace", "Two Hand Sword", "Talisman", "TrapTool", "Body Armour",
     ]
 
     func socketCap(_ item: CraftItem) -> Int {

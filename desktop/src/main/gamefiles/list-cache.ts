@@ -116,8 +116,3 @@ export async function cachedList(
   }
   return out.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
 }
-
-/** 供测试/维护：清除缓存文件。 */
-export function clearListCache(userDataDir: string): void {
-  rmSync(cacheFile(userDataDir), { force: true })
-}

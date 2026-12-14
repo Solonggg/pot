@@ -8,8 +8,7 @@ import SwiftUI
 enum HeaderStyle { case normal, unique, currency, gem }
 
 /// 一张详情卡的内容：名称、传奇基底、图标（包内或远程）、着色与正文行。
-struct TooltipCard: Identifiable, Hashable {
-    let id = UUID()
+struct TooltipCard: Hashable {
     let name: String
     let base: String?
     let icon: String?

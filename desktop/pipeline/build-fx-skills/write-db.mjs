@@ -48,30 +48,35 @@ export function writeFxGemDetails(db, details, colorByGem = {}, opts = {}) {
     db.exec('ROLLBACK')
     throw err
   }
-  if (!opts.skipSearchKeys) fillSearchKeys(db)
+  if (!opts.skipSearchKeys) fillSearchKeys(db, ['item'])
   return n
 }
 
 /** 技能特效表（目录 → 三语名 + 常用标记 + 关联宝石 item_id + 图标）。color 去除；item_id 经宝石存在性挂接。 */
 export function writeFxSkills(db, skills) {
-  db.exec('DELETE FROM item_skill_effect')
   const hasItem = db.prepare('SELECT 1 FROM item WHERE id=?')
   const ins = db.prepare(
     'INSERT OR IGNORE INTO item_skill_effect (dir, item_id, name_en, name_cn, name_tw, common, icon) VALUES (?,?,?,?,?,?,?)'
   )
   let n = 0
   db.exec('BEGIN')
-  for (const s of skills) {
-    // gemId → 宝石 item（gemId 下划线转空格取名）；命中已存在脊柱物品才挂，否则 NULL（同 迁移期 rebuild 脚本 idOf 语义）。
-    let itemIdVal = null
-    if (s.gemId) {
-      const cand = itemId('gem', String(s.gemId).replace(/_/g, ' '))
-      if (hasItem.get(cand)) itemIdVal = cand
+  try {
+    db.exec('DELETE FROM item_skill_effect')
+    for (const s of skills) {
+      // gemId → 宝石 item（gemId 下划线转空格取名）；命中已存在脊柱物品才挂，否则 NULL（同 迁移期 rebuild 脚本 idOf 语义）。
+      let itemIdVal = null
+      if (s.gemId) {
+        const cand = itemId('gem', String(s.gemId).replace(/_/g, ' '))
+        if (hasItem.get(cand)) itemIdVal = cand
+      }
+      const info = ins.run(s.dir, itemIdVal, s.nameEn, s.nameCn ?? null, s.nameTw ?? null, s.common ? 1 : 0, s.icon ?? null)
+      if (info.changes) n++
     }
-    const info = ins.run(s.dir, itemIdVal, s.nameEn, s.nameCn ?? null, s.nameTw ?? null, s.common ? 1 : 0, s.icon ?? null)
-    if (info.changes) n++
+    db.exec('COMMIT')
+  } catch (err) {
+    db.exec('ROLLBACK')
+    throw err
   }
-  db.exec('COMMIT')
   return n
 }
 
@@ -119,7 +124,7 @@ export function writeCurrencyDetails(db, details, opts = {}) {
   }
   // 精髓 / 镶嵌物效果译文取自刚写入的 poe2db 详情页原文
   fillEffectTextsFromTooltip(db)
-  if (!opts.skipSearchKeys) fillSearchKeys(db)
+  if (!opts.skipSearchKeys) fillSearchKeys(db, ['item'])
   return n
 }
 
@@ -159,6 +164,6 @@ export function writeUniqueDetails(db, details, opts = {}) {
     db.exec('ROLLBACK')
     throw err
   }
-  if (!opts.skipSearchKeys) fillSearchKeys(db)
+  if (!opts.skipSearchKeys) fillSearchKeys(db, ['item'])
   return n
 }

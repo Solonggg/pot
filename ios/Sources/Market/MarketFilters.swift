@@ -41,7 +41,7 @@ struct MarketFilterSet {
 let marketShieldDefenses: [[String]] = [["ar"], ["ar", "ev"], ["ar", "es"]]
 
 private let attackWeapons: Set<String> = ["Claw", "Dagger", "One Hand Sword", "One Hand Axe", "One Hand Mace", "Spear", "Flail",
-                                          "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Warstaff", "Bow", "Crossbow", "Talisman"]
+                                          "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Warstaff", "Bow", "Crossbow", "TrapTool", "Talisman"]
 private let armours: Set<String> = ["Body Armour", "Helmet", "Gloves", "Boots"]
 private let jewellery: Set<String> = ["Ring", "Amulet", "Belt"]
 private let jewels: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond", "Jewel"]
@@ -72,14 +72,14 @@ func marketFilterSet(classCode: String?) -> MarketFilterSet {
                    MarketRangeDef(key: "equipment_filters.crit", label: "ios.market.f.crit", values: [6, 8, 10], percent: true), reqLevel])
     }
     switch code {
-    case "Wand", "Staff", "TrapTool":
+    case "Wand", "Staff":
         return MarketFilterSet(attrs: [sockets, quality], flags: gear, more: [reqLevel])
     case "Sceptre":
         return MarketFilterSet(attrs: [range("spirit", "ios.market.f.spirit", [100, 120, 140, 160]), sockets, quality], flags: gear, more: [reqLevel])
     case _ where armours.contains(code):
         return MarketFilterSet(attrs: [sockets, quality], flags: gear,
                                more: [range("ward", "ios.market.f.ward", [100, 200, 300]), reqLevel], defense: .free)
-    case "Shield", "TowerShield", "Targe", "CrestShield":
+    case "TowerShield", "Targe", "CrestShield":
         return MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true), sockets, quality],
                                flags: gear, more: [reqLevel], defense: .shield)
     case "Buckler":
@@ -97,13 +97,24 @@ func marketFilterSet(classCode: String?) -> MarketFilterSet {
         return MarketFilterSet(attrs: [quality])
     case "Charm":
         return MarketFilterSet(attrs: [quality], flags: [corrupted])
+    case _ where code.hasSuffix("Tablet") || code.hasSuffix("Relic"):
+        return MarketFilterSet(flags: [corrupted])
+    case _ where code.hasPrefix("Waystone"):
+        return MarketFilterSet(attrs: [quality], flags: [corrupted, desecrated])
     default:
         return MarketFilterSet()
     }
 }
 
+/// 拆分后的盾牌大类各自固定的防御组合（与交易站 armour.shield 配合精准限定塔盾/圆盾/纹章盾）
+private let fixedShieldDefense: [String: [String]] = [
+    "TowerShield": ["ar"],
+    "Targe": ["ar", "ev"],
+    "CrestShield": ["ar", "es"],
+]
+
 extension MarketQuery {
-    /// 换类别时：去掉新类别用不上的属性与状态；护甲类按防御偏好预选（选了底材或传奇不预选），盾牌对不上偏好时不限
+    /// 换类别时：去掉新类别用不上的属性与状态；护甲类按防御偏好预选（选了底材或传奇不预选），独立盾牌类锁定自身固有防御组合
     mutating func applyClass(_ code: String?, defensePref: [String]) {
         let set = marketFilterSet(classCode: code)
         let keys = set.rangeKeys
@@ -115,7 +126,12 @@ extension MarketQuery {
         let pref = ["ar", "ev", "es"].filter(defensePref.contains)
         switch (set.defense, type == nil && name == nil) {
         case (.free?, true): defense = pref.isEmpty ? nil : pref
-        case (.shield?, true): defense = marketShieldDefenses.contains(pref) ? pref : nil
+        case (.shield?, true):
+            if let fixed = code.flatMap({ fixedShieldDefense[$0] }) {
+                defense = fixed
+            } else {
+                defense = marketShieldDefenses.contains(pref) ? pref : nil
+            }
         default: defense = nil
         }
     }

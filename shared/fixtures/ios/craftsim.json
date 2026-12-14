@@ -119,25 +119,25 @@
    },
    "output": {
     "normal": {
-     "prefix": 27,
+     "prefix": 22,
      "suffix": 59
     },
     "desecrated": {
      "prefix": 0,
-     "suffix": 20
+     "suffix": 18
     },
     "weightSum": {
-     "prefix": 27,
-     "suffix": 59,
+     "prefix": 22000,
+     "suffix": 59000,
      "dPrefix": 0,
-     "dSuffix": 20
+     "dSuffix": 18
     },
     "essence": {
      "normal": 21,
      "perfect": 6
     },
     "socketable": 175,
-    "withTags": 91,
+    "withTags": 84,
     "withExclusion": 9,
     "firstPrefix": {
      "family": "DefencesPercent",

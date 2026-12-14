@@ -39,6 +39,8 @@ struct MarketItemSections: View {
     @Environment(AppStore.self) private var store
     let item: TradeItem
     let lines: [MarketItemLine]
+    /// 本地物品类别，用于推导稀有前后缀槽位上限（珠宝/碑牌 2，其余 3）
+    var classCode: String? = nil
     /// 当前排序键，命中的词缀加粗并带箭头
     var sort: MarketSort? = nil
     /// 详情里稀有物品前后缀补空位
@@ -55,6 +57,7 @@ struct MarketItemSections: View {
         let suffixes = unique ? [] : explicit.filter { $0.line.side == "suffix" }
         let others = explicit.filter { l in unique || l.line.side == nil }
         let rare = item.rarity == "Rare" && showEmpty
+        let rareSlots = classCode.flatMap(CraftCatalog.rareCap) ?? 3
         VStack(alignment: .leading, spacing: 8) {
             if props != nil || requirements != nil { section("ios.market.sec.props") { propsView } }
             if !(item.sockets ?? []).isEmpty || lines.contains(where: { $0.kind == "rune" }) {
@@ -72,10 +75,10 @@ struct MarketItemSections: View {
                 }
             }
             if !prefixes.isEmpty || rare {
-                section("ios.craft.prefix", color: Palette.magic.opacity(0.8)) { modRows(prefixes, color: Palette.magic, empty: rare ? 3 - slots(prefixes) : 0) }
+                section("ios.craft.prefix", color: Palette.magic.opacity(0.8)) { modRows(prefixes, color: Palette.magic, empty: rare ? rareSlots - slots(prefixes) : 0) }
             }
             if !suffixes.isEmpty || rare {
-                section("ios.craft.suffix", color: Palette.gold.opacity(0.8)) { modRows(suffixes, color: Palette.gold, empty: rare ? 3 - slots(suffixes) : 0) }
+                section("ios.craft.suffix", color: Palette.gold.opacity(0.8)) { modRows(suffixes, color: Palette.gold, empty: rare ? rareSlots - slots(suffixes) : 0) }
             }
             if !others.isEmpty { section("ios.market.sec.mods") { modRows(others, color: unique ? Palette.magic : Palette.fg, empty: 0) } }
             let pseudo = lines.filter { $0.kind == "pseudo" }
@@ -124,7 +127,7 @@ struct MarketItemSections: View {
             .font(.system(size: 12))
         }
         if let requirements {
-            (Text(store.t("ios.market.req") + " ").foregroundStyle(Palette.faint) + Text(requirements).foregroundStyle(Palette.fg2))
+            Text("\(Text(store.t("ios.market.req") + " ").foregroundStyle(Palette.faint))\(Text(requirements).foregroundStyle(Palette.fg2))")
                 .font(.system(size: 12)).padding(.top, props == nil ? 0 : 2)
         }
     }
@@ -321,8 +324,9 @@ private struct EmptySocket: View {
     }
 }
 
-/// 未显现的渎灵词缀：播官方交易站的乱码古文字动画（20 帧横排在一张图里，每帧 299×53）
+/// 未显现的渎灵词缀：播官方交易站的乱码古文字动画（20 帧横排在一张图里，每帧 299×53）；离开市集页签时暂停计时器省电
 struct MarketVeil: View {
+    @Environment(AppStore.self) private var store
     let label: String
     private static let frames = 20
     private static let size = CGSize(width: 299, height: 53)
@@ -330,7 +334,7 @@ struct MarketVeil: View {
     var body: some View {
         let h: CGFloat = 18
         let w = h * Self.size.width / Self.size.height
-        TimelineView(.periodic(from: .now, by: 0.12)) { ctx in
+        TimelineView(.animation(minimumInterval: 0.12, paused: store.tab != "market")) { ctx in
             let i = Int(ctx.date.timeIntervalSinceReferenceDate / 0.12) % Self.frames
             if let sprite = BundleImages.load("veil-desecrated.png") {
                 Image(uiImage: sprite).resizable().interpolation(.medium)

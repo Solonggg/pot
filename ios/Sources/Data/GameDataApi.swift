@@ -270,7 +270,7 @@ final class GameDataApi: @unchecked Sendable {
         try cached("simWeights|" + base) {
             var out: [String: [Int]] = [:]
             for r in try db.rows("SELECT gen, tmpl_key, tier, weight FROM modifier_weight WHERE base = ? ORDER BY gen, tmpl_key, tier", [base]) {
-                let key = "\(r[0] ?? "")|\(r[1] ?? "")", tier = Int(r[2] ?? "") ?? 1
+                let key = "\(r[0] ?? "")|\(r[1] ?? "")", tier = max(1, Int(r[2] ?? "") ?? 1)
                 var list = out[key] ?? []
                 while list.count < tier { list.append(0) }
                 list[tier - 1] = Int(r[3] ?? "") ?? 0

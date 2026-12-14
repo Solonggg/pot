@@ -324,11 +324,12 @@ function DataSyncCard(): JSX.Element {
   const anyBusy = running != null || allRunning || manifestApplying
 
   const manifestSummary = (): JSX.Element => {
+    const errMsg = manifestError || errors.manifest || ''
     if (manifestApplying) return <span className="sync-progress">{progressText('manifest')}</span>
     if (manifestChecking) return <span className="sync-progress">{t('settings.sync.manifestChecking')}</span>
-    if (manifestError) {
+    if (errMsg) {
       return (
-        <span className="sync-error" title={manifestError}>
+        <span className="sync-error" title={errMsg}>
           {t('settings.sync.failed')}
         </span>
       )

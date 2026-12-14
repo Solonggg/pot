@@ -8,7 +8,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   craftClassByCode, CRAFT_GROUPS, groupByMod, modKey, weightsBaseFor, weightFor, tagFor, targetsConflict, groupTitle, currencyName, currencyMeta, modText,
-  variantsFor, isArmourVariantClass, categoryDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftClass, type CraftMod
+  variantsFor, isArmourVariantClass, effectiveDefSet, filterModsByCategory, variantShortLabel, groupStripsBasePrefix, classLabel, type CraftClass, type CraftMod
 } from '../modifier/craft'
 import { tagLabel, TAG_LABELS } from '../modifier/labels'
 import { currencyIconSrc } from '../lib/icon'
@@ -36,8 +36,8 @@ function reTierMods(mods: CraftMod[]): CraftMod[] {
   return out
 }
 function filteredClass(cls: CraftClass, category: string | null): CraftClass {
-  // 防具族按选中变体的属性类别过滤防御词缀；其余类目 category 恒为 null（不过滤）
-  const allowed = isArmourVariantClass(cls.code) ? categoryDefSet(category) : null
+  // 防具族按选中变体过滤防御词缀，固定防御盾牌（塔盾/圆盾/纹章盾）按固有防御过滤；其余不过滤
+  const allowed = effectiveDefSet(cls.code, isArmourVariantClass(cls.code) ? category : null)
   const f = (mods: CraftMod[]): CraftMod[] => reTierMods(allowed ? filterModsByCategory(mods, allowed) : mods)
   return {
     ...cls,
@@ -46,16 +46,30 @@ function filteredClass(cls: CraftClass, category: string | null): CraftClass {
   }
 }
 
+/** 该基底单侧最大词缀数：珠宝/石板稀有最多 2，药剂/圣物仅魔法 1，其余稀有 3。 */
+function sideCapFor(cls: CraftClass): number {
+  if (cls.group === 'jewel' || cls.group === 'tablet' || cls.code.endsWith('Tablet')) return 2
+  if (cls.group === 'flask' || cls.group === 'relic' || cls.code.endsWith('Flask') || cls.code.endsWith('Relic')) return 1
+  return 3
+}
+
 const essenceRoot = (name: string): string => name.replace(/^(Lesser|Greater|Perfect)\s+/i, '').trim()
 
 /**
- * 类目是否有可信权重数据:craft-weights(社区分基底表)命中任意一条,或 craft.json 的 poe2db
- * DropChance 存在真实分布(distinct>1)。匕首/爪/剑/斧/珠宝全 DC=1、药剂/护符/圣物全 0 属
- * 占位无数据 → 求解按全部词缀等权重算,UI 不再显示权重数字(用户约定 2026-07-02)。
+ * 类目是否有可信权重数据：合并真实权重表与行级 weight 后必须存在真实分布（distinct > 1 且非全 ≤ 1 占位值）。
+ * 匕首/剑/斧/珠宝全 DC=1、药剂/圣物全 0 属占位无数据 → 按等权重算，UI 不显示占位数字。
  */
 function classHasWeightData(cls: CraftClass, weightsBase: string | null): boolean {
-  if (weightsBase && (['prefix', 'suffix'] as const).some((gen) => cls[gen].some((x) => weightFor(weightsBase, gen, x.textEn, x.tier) != null))) return true
-  return new Set([...cls.prefix, ...cls.suffix].map((x) => x.weight)).size > 1
+  const vals = new Set<number>()
+  let hasReal = false
+  for (const gen of ['prefix', 'suffix'] as const) {
+    for (const x of cls[gen]) {
+      const w = (weightsBase ? weightFor(weightsBase, gen, x.textEn, x.tier) : null) ?? x.weight
+      vals.add(w)
+      if (w > 1) hasReal = true
+    }
+  }
+  return hasReal && vals.size > 1
 }
 
 /**
@@ -143,12 +157,14 @@ const VariantShort = ({ category, lang }: { category: string | null; lang: Displ
 }
 
 export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
-  const [code, setCode] = useState<string | null>(persisted.code)
-  const [category, setCategory] = useState<string | null>(persisted.category)
+  // 热更新换库后若旧 persisted.code 已不存在（如 1.0.0 拆掉旧 Shield），自动重置避免停在空白态
+  const initValid = persisted.code && craftClassByCode.has(persisted.code)
+  const [code, setCode] = useState<string | null>(initValid ? persisted.code : null)
+  const [category, setCategory] = useState<string | null>(initValid ? persisted.category : null)
   const [ilvl, setIlvl] = useState(persisted.ilvl)
-  const [rowTier, setRowTier] = useState<Record<string, number>>(persisted.rowTier)
-  const [targetKeys, setTargetKeys] = useState<string[]>(persisted.targetKeys)
-  const [existingKeys, setExistingKeys] = useState<string[]>(persisted.existingKeys)
+  const [rowTier, setRowTier] = useState<Record<string, number>>(initValid ? persisted.rowTier : {})
+  const [targetKeys, setTargetKeys] = useState<string[]>(initValid ? persisted.targetKeys : [])
+  const [existingKeys, setExistingKeys] = useState<string[]>(initValid ? persisted.existingKeys : [])
   // 分类条折叠态（设计 §25.3）：手动折叠/展开，随 persisted 存续（不自动折叠）
   const [collapsed, setCollapsed] = useState(persisted.collapsed)
   // 标签点击过滤（设计 §23）：多选 AND——词缀 cardTags 须含全部选中 tag 才显示；切基底重置
@@ -258,7 +274,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const existingAffixes = useMemo<CraftAffixInstance[]>(() => existingKeys.map((k) => { const info = famByKey.get(k); return info ? makeExisting(info, rowTier[k] ?? info.bestTier) : null }).filter((x): x is CraftAffixInstance => !!x), [existingKeys, famByKey, rowTier])
   const startState = useMemo(() => buildStart(sel?.code ?? '', ilvl, existingAffixes), [sel, ilvl, existingAffixes])
 
-  const feasibility = useMemo(() => (pools && targets.length ? craftFeasibility(targets, pools, ilvl) : null), [pools, targets, ilvl])
+  const feasibility = useMemo(() => (pools && sel && targets.length ? craftFeasibility(targets, pools, ilvl, sideCapFor(sel)) : null), [pools, sel, targets, ilvl])
   const exclusionReasons = useMemo(() => {
     const fams = targetKeys.map((k) => famByKey.get(k)).filter((x): x is FamInfo => !!x)
     const out: string[] = []

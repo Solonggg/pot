@@ -23,13 +23,14 @@ const WAYSTONES = cls('Waystones')
 const FLASKS = cls('Life Flasks', 'Mana Flasks')
 const JEWELLERY = cls('Amulets', 'Belts', 'Rings')
 const GEAR_CLASSES = [
-  'Amulets', 'Belts', 'Body Armours', 'Boots', 'Bows', 'Bucklers', 'Crossbows', 'Foci', 'Gloves', 'Helmets', 'One Hand Maces',
-  'Quarterstaves', 'Quivers', 'Rings', 'Sceptres', 'Shields', 'Spears', 'Staves', 'Talismans', 'Two Hand Maces', 'Wands'
+  'Amulets', 'Belts', 'Body Armours', 'Boots', 'Bows', 'Bucklers', 'Crossbows', 'Daggers', 'Flails', 'Foci', 'Gloves', 'Helmets',
+  'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Quarterstaves', 'Quivers', 'Rings', 'Sceptres', 'Shields', 'Spears',
+  'Staves', 'Talismans', 'Traps', 'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords', 'Wands'
 ]
 const GEAR = cls(...GEAR_CLASSES)
 /** 满孔：双手武器与胸甲 3 孔，其余 2 孔。 */
-const TWO_SLOT = cls('Body Armours', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'Talismans', 'Two Hand Maces')
-const ONE_SLOT = cls('Boots', 'Bucklers', 'Foci', 'Gloves', 'Helmets', 'One Hand Maces', 'Sceptres', 'Shields', 'Spears', 'Wands')
+const TWO_SLOT = cls('Body Armours', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'Talismans', 'Traps', 'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords')
+const ONE_SLOT = cls('Boots', 'Bucklers', 'Daggers', 'Flails', 'Foci', 'Gloves', 'Helmets', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Sceptres', 'Shields', 'Spears', 'Wands')
 const NOT_CORRUPTED: Cond = { key: 'corrupted', value: false }
 const NOT_MIRRORED: Cond = { key: 'mirrored', value: false }
 const SPLINTERS = base('Breach Splinter', 'Petition Splinter', 'Runic Splinter', 'Simulacrum Splinter')
@@ -114,7 +115,7 @@ export const RULES: Rule[] = [
   { id: 'unid-5', section: 'gear', name: t('未鉴定 · 词缀阶级 5', '未鑑定 · 詞綴階級 5', 'Unidentified · mod tier 5'), icon: I('solaramulet'), conds: [GEAR, rarity('Rare'), num('unidTier', '>=', 5)], cells: cells('off', 'A', 'A', 'B') },
   { id: 'unid-4', section: 'gear', name: t('未鉴定 · 词缀阶级 4', '未鑑定 · 詞綴階級 4', 'Unidentified · mod tier 4'), icon: I('solaramulet'), conds: [GEAR, rarity('Rare'), num('unidTier', '>=', 4)], cells: cells('off', 'B', 'C', 'hide') },
   { id: 'unid-3', section: 'gear', name: t('未鉴定 · 词缀阶级 3', '未鑑定 · 詞綴階級 3', 'Unidentified · mod tier 3'), icon: I('solaramulet'), conds: [GEAR, rarity('Rare'), num('unidTier', '>=', 3)], cells: cells('off', 'C', 'hide', 'hide') },
-  { id: 'mods-weapon', section: 'gear', name: t('已鉴定 · 武器好词缀', '已鑑定 · 武器好詞綴', 'Identified · weapon mods'), icon: I('bow13'), conds: [cls('Bows', 'Crossbows', 'Spears', 'Quarterstaves', 'Talismans', 'Two Hand Maces'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, 'Merciless', 'of the Sniper', 'of Many', 'Flaring', "Amazon's", 'of War'), NOT_CORRUPTED], cells: cells('off', 'B', 'B', 'hide') },
+  { id: 'mods-weapon', section: 'gear', name: t('已鉴定 · 武器好词缀', '已鑑定 · 武器好詞綴', 'Identified · weapon mods'), icon: I('bow13'), conds: [cls('Bows', 'Crossbows', 'Daggers', 'Flails', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Quarterstaves', 'Spears', 'Talismans', 'Traps', 'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, 'Merciless', 'of the Sniper', 'of Many', 'Flaring', "Amazon's", 'of War'), NOT_CORRUPTED], cells: cells('off', 'B', 'B', 'hide') },
   { id: 'mods-caster', section: 'gear', name: t('已鉴定 · 法系好词缀', '已鑑定 · 法系好詞綴', 'Identified · caster mods'), icon: I('focus08'), conds: [cls('Staves', 'Wands', 'Sceptres'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, 'Runic', 'of the Wizard', 'of Inferno', 'of Frostbite', 'of Thunder', 'of Armageddon', 'of Grief', "King's", 'Empowering'), NOT_CORRUPTED], cells: cells('off', 'B', 'B', 'hide') },
   { id: 'mods-boots', section: 'gear', name: t('已鉴定 · 移速鞋子', '已鑑定 · 移速鞋子', 'Identified · speed boots'), icon: I('focus08'), conds: [cls('Boots'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, "Hellion's"), NOT_CORRUPTED], cells: cells('C', 'B', 'B', 'hide') },
   { id: 'rare-jewel-82', section: 'gear', name: t('稀有首饰 · 物等 82', '稀有飾品 · 物等 82', 'Rare jewellery · ilvl 82'), icon: I('goldring'), conds: [base(...P.jewelT1, ...P.jewelT2), rarity('Rare'), num('itemLevel', '>=', 82)], cells: cells('off', 'C', 'C', 'hide') },
