@@ -217,17 +217,26 @@ export async function buildFxPlan(input: FxPlanInput): Promise<FxPlanResult> {
   const catDists = input.categories.map((cat, i) => distributeCategory(files, cat, i))
   const skillDist = distributeSkills(files, input.skillDirs, input.skillDims)
 
-  // ---- 3. 全局去重（大类顺序在前、技能在后）：同路径只进一次 plan，changed 归属首个命中桶 ----
+  // ---- 3. 同路径变换组合（大类顺序在前、技能在后）：
+  // 同一文件被多个类别命中（如 effects + skillSounds/allSounds）时按顺序管道叠加，
+  // 避免后一个类别的静音/去效变换被静默丢弃；changed 归属首个命中桶。 ----
   const ordered: Target[] = []
   for (const d of catDists) ordered.push(...d.targets)
   ordered.push(...skillDist.targets)
-  const seen = new Set<string>()
+  const byKey = new Map<string, Target>()
   const deduped: Target[] = []
   for (const t of ordered) {
     const key = normalizePath(t.path)
-    if (seen.has(key)) continue
-    seen.add(key)
-    deduped.push(t)
+    const prev = byKey.get(key)
+    if (!prev) {
+      const entry = { ...t }
+      byKey.set(key, entry)
+      deduped.push(entry)
+    } else {
+      const first = prev.transform
+      const next = t.transform
+      prev.transform = (bytes, path) => next(first(bytes, path), path)
+    }
   }
 
   // ---- 4. 一次提取全部去重 targets ----

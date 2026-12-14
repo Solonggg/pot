@@ -68,7 +68,7 @@ export function condLine(c: Cond): string | null {
     if (c.key === 'mods') return `HasExplicitMod >=${c.count} ${q(c.values)}`
     if (c.key === 'rarity') return `Rarity ${c.values.join(' ')}`
     if (c.key === 'base' && c.partial) return `BaseType ${q(c.values)}`
-    if (c.key === 'class' && c.values.every((v) => FILTER_CLASSES[v]?.partial)) return `Class ${q(c.values)}`
+    if (c.key === 'class' && c.values.some((v) => FILTER_CLASSES[v]?.partial)) return `Class ${q(c.values)}`
     return `${syntax} == ${q(c.values)}`
   }
   if (typeof c.value === 'boolean') return `${syntax} ${c.value ? 'True' : 'False'}`

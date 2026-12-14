@@ -133,14 +133,14 @@
   --btn-bg: linear-gradient(180deg, #332b20, #2a2319);
   --btn-bg-hover: linear-gradient(180deg, #3d3426, #31291e);
   --btn-primary-bg: linear-gradient(180deg, #ddb672, #b08646 52%, #ac9563);
-  --btn-primary-bg-hover: var(--btn-primary-bg-hover);
+  --btn-primary-bg-hover: linear-gradient(180deg, #ebd094, #c59b56 52%, #bfa670);
   --btn-primary-line: #5e4a23;
   --titlebar-bg: linear-gradient(180deg, #221c14, #1b1610);
   --sidebar-bg: linear-gradient(180deg, #1f1a13, #19150f);
   --popover-bg: #221d16;
   --toast-bg: #241e17;
   --drawer-bg: linear-gradient(180deg, #241e16, #1d1812);
-  --backdrop: var(--backdrop);
+  --backdrop: rgba(10, 8, 5, 0.62);
   --scrollbar-thumb: #4a4033;
   --on-gold: #1a1206;
   --danger-text: #d98a85;

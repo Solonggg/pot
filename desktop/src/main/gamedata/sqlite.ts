@@ -11,7 +11,8 @@
  */
 import { app } from 'electron'
 import { join } from 'path'
-import { readFileSync, existsSync, statSync, rmSync } from 'fs'
+import { existsSync, statSync, rmSync } from 'fs'
+import { readFile } from 'fs/promises'
 import initSqlJs from 'sql.js'
 import type { SqlJsDatabase } from '@shared/gamedb/load'
 import { readJson, writeJsonAtomic } from '../lib/storage'
@@ -123,27 +124,120 @@ export function resolveEffectiveDbPath(): string {
   return decision.use === 'working' ? working : bundled
 }
 
-/** sql.js 实例单例（wasm 只初始化一次，跨多次 openGameDb 复用）。 */
+/** sql.js 实例单例（wasm 只初始化一次，跨多次 openGameDb 复用；失败清缓存允许重试）。 */
 let sqlPromise: Promise<{ Database: new (bytes: Uint8Array) => OpenedGameDb }> | null = null
 
 function getSql(): Promise<{ Database: new (bytes: Uint8Array) => OpenedGameDb }> {
   if (!sqlPromise) {
-    const wasmBinary = readFileSync(join(app.getAppPath(), 'resources/sql-wasm.wasm'))
-    sqlPromise = initSqlJs({ wasmBinary }) as unknown as Promise<{
-      Database: new (bytes: Uint8Array) => OpenedGameDb
-    }>
+    sqlPromise = readFile(join(app.getAppPath(), 'resources/sql-wasm.wasm'))
+      .then((wasmBinary) => initSqlJs({ wasmBinary }) as unknown as { Database: new (bytes: Uint8Array) => OpenedGameDb })
+      .catch((err) => {
+        sqlPromise = null
+        throw err
+      })
   }
   return sqlPromise
 }
 
 /**
- * 打开当前生效的 game.db（工作副本优先，全量读入内存）。用完必须 db.close()。
+ * 打开当前生效的 game.db（工作副本优先，异步读盘，全量读入内存）。用完必须 db.close()。
  * 失败（缺文件/wasm 加载失败）由调用方 try/catch 处理并回退。
  */
 export async function openGameDb(): Promise<OpenedGameDb> {
-  const SQL = await getSql()
-  const dbBytes = readFileSync(resolveEffectiveDbPath())
+  const [SQL, dbBytes] = await Promise.all([getSql(), readFile(resolveEffectiveDbPath())])
   return new SQL.Database(dbBytes)
+}
+
+/**
+ * 短生命周期只读共享句柄池：启动与切页的多个 IPC 并发/连续读库时共用同一份 WASM 实例
+ * （避免 7-9 次重复读 21MB 盘 + 重复 WASM 分配），空闲 10s 或 datasync 换库时自动释放。
+ */
+const SHARED_IDLE_MS = 10_000
+let sharedDbPromise: Promise<OpenedGameDb> | null = null
+let sharedDbInstance: OpenedGameDb | null = null
+let sharedActiveUsers = 0
+let sharedIdleTimer: ReturnType<typeof setTimeout> | null = null
+let sharedCloseRequested = false
+
+function clearSharedIdleTimer(): void {
+  if (sharedIdleTimer) {
+    clearTimeout(sharedIdleTimer)
+    sharedIdleTimer = null
+  }
+}
+
+function disposeSharedNow(): void {
+  clearSharedIdleTimer()
+  const inst = sharedDbInstance
+  sharedDbInstance = null
+  sharedDbPromise = null
+  sharedCloseRequested = false
+  if (inst) {
+    try {
+      inst.close()
+    } catch {
+      /* 忽略重复关闭 */
+    }
+  }
+}
+
+function scheduleSharedIdleClose(): void {
+  clearSharedIdleTimer()
+  sharedIdleTimer = setTimeout(() => {
+    sharedIdleTimer = null
+    if (sharedActiveUsers === 0) disposeSharedNow()
+  }, SHARED_IDLE_MS)
+  sharedIdleTimer.unref?.()
+}
+
+/** 立即关闭/失效共享只读句柄（datasync 换库后调用，保证下次读到新库）。 */
+export function closeSharedGameDb(): void {
+  clearSharedIdleTimer()
+  if (sharedActiveUsers === 0) {
+    disposeSharedNow()
+  } else {
+    sharedCloseRequested = true
+    sharedDbPromise = null
+  }
+}
+
+/** 借用共享只读 game.db 执行查询；无调用方后空闲自动关闭，换库时强制关闭。 */
+export async function withGameDb<T>(fn: (db: OpenedGameDb) => T | Promise<T>): Promise<T> {
+  clearSharedIdleTimer()
+  if (!sharedDbPromise) {
+    sharedCloseRequested = false
+    sharedDbPromise = openGameDb()
+      .then((db) => {
+        sharedDbInstance = db
+        return db
+      })
+      .catch((err) => {
+        sharedDbPromise = null
+        throw err
+      })
+  }
+  const promiseRef = sharedDbPromise
+  const db = await promiseRef
+  sharedActiveUsers++
+  try {
+    return await fn(db)
+  } finally {
+    sharedActiveUsers--
+    if (sharedActiveUsers === 0) {
+      if (sharedCloseRequested || sharedDbPromise !== promiseRef) {
+        try {
+          db.close()
+        } catch {
+          /* 忽略 */
+        }
+        if (sharedDbInstance === db) sharedDbInstance = null
+        if (sharedDbPromise === promiseRef) sharedDbPromise = null
+        sharedCloseRequested = false
+      } else {
+        scheduleSharedIdleClose()
+      }
+    }
+  }
 }
 
 /** sql.js Statement 的写侧最小接口（datasync db-writer 适配 node:sqlite DatabaseSync 用）。 */

@@ -23,7 +23,7 @@ import type {
   GamePatchStatus,
   ProgressEvent
 } from '@shared/gamefiles'
-import { openGameDb } from '../gamedata/sqlite'
+import { withGameDb } from '../gamedata/sqlite'
 import type { SqlJsDatabase } from '@shared/gamedb/load'
 
 /** sql.js 值类型（与 load.ts 内部一致，避免依赖缺失的 @types/sql.js）。 */
@@ -63,18 +63,29 @@ import { loadFxDimsCache, scanFxDims } from '../fx/dims'
 import type { FxCategory } from '../fx/categories'
 import { buildQolPlan, type QolPlanIO } from '../qol/plan'
 
-// game.db 读取结果模块级缓存（与旧 JSON 读取一致：首查后复用，避免重复开库）
+// game.db 读取结果模块级缓存 + 在途单飞去重（避免并发/重复开库）
 let fxSkillsCache: FxSkillEntry[] | null = null
+let fxSkillsInFlight: Promise<FxSkillEntry[]> | null = null
 let fxGemCache: FxGemDetails | null = null
+let fxGemInFlight: Promise<FxGemDetails> | null = null
 let itemCache: ItemDetails | null = null
+let itemInFlight: Promise<ItemDetails> | null = null
 let uniqueCache: UniqueEntries | null = null
+let uniqueInFlight: Promise<UniqueEntries> | null = null
+
+let fxCacheEpoch = 0
 
 /** 失效 fx 详情表缓存（运行时数据同步换库后调用）：下次读重新查生效库。 */
 export function invalidateFxCache(): void {
+  fxCacheEpoch++
   fxSkillsCache = null
+  fxSkillsInFlight = null
   fxGemCache = null
+  fxGemInFlight = null
   itemCache = null
+  itemInFlight = null
   uniqueCache = null
+  uniqueInFlight = null
 }
 
 /**
@@ -110,34 +121,40 @@ const str = (v: SqlValue): string => (v == null ? '' : String(v))
  */
 async function readFxSkills(): Promise<FxSkillEntry[]> {
   if (fxSkillsCache) return fxSkillsCache
-  try {
-    const db = await openGameDb()
+  if (fxSkillsInFlight) return fxSkillsInFlight
+  const epoch = fxCacheEpoch
+  const p = (async () => {
     try {
-      const out: FxSkillEntry[] = []
-      for (const r of dbRows(
-        db,
-        `SELECT s.dir, s.name_en, s.name_tw, s.name_cn, s.common, r.ext_key, s.icon, g.color
-         FROM item_skill_effect s
-         LEFT JOIN item_ref r ON r.item_id = s.item_id AND r.source = 'poe2db-gem'
-         LEFT JOIN item_gem_detail g ON g.item_id = s.item_id
-         ORDER BY s.dir`
-      )) {
-        const e: FxSkillEntry = { dir: str(r[0]), nameEn: str(r[1]), common: Number(r[4]) === 1 }
-        if (r[2] != null) e.nameTw = str(r[2])
-        if (r[3] != null) e.nameCn = str(r[3])
-        if (r[5] != null) e.gemId = str(r[5])
-        if (r[6] != null) e.icon = str(r[6])
-        if (r[7] != null) e.color = str(r[7]) as FxSkillEntry['color']
-        out.push(e)
-      }
-      fxSkillsCache = out
+      const out = await withGameDb((db) => {
+        const list: FxSkillEntry[] = []
+        for (const r of dbRows(
+          db,
+          `SELECT s.dir, s.name_en, s.name_tw, s.name_cn, s.common, r.ext_key, s.icon, g.color
+           FROM item_skill_effect s
+           LEFT JOIN item_ref r ON r.item_id = s.item_id AND r.source = 'poe2db-gem'
+           LEFT JOIN item_gem_detail g ON g.item_id = s.item_id
+           ORDER BY s.dir`
+        )) {
+          const e: FxSkillEntry = { dir: str(r[0]), nameEn: str(r[1]), common: Number(r[4]) === 1 }
+          if (r[2] != null) e.nameTw = str(r[2])
+          if (r[3] != null) e.nameCn = str(r[3])
+          if (r[5] != null) e.gemId = str(r[5])
+          if (r[6] != null) e.icon = str(r[6])
+          if (r[7] != null) e.color = str(r[7]) as FxSkillEntry['color']
+          list.push(e)
+        }
+        return list
+      })
+      if (fxCacheEpoch === epoch) fxSkillsCache = out
       return out
-    } finally {
-      db.close()
+    } catch {
+      return []
     }
-  } catch {
-    return []
-  }
+  })().finally(() => {
+    if (fxCacheEpoch === epoch) fxSkillsInFlight = null
+  })
+  fxSkillsInFlight = p
+  return p
 }
 
 /**
@@ -148,38 +165,44 @@ async function readFxSkills(): Promise<FxSkillEntry[]> {
  */
 async function readFxGemDetails(): Promise<FxGemDetails> {
   if (fxGemCache) return fxGemCache
-  try {
-    const db = await openGameDb()
+  if (fxGemInFlight) return fxGemInFlight
+  const epoch = fxCacheEpoch
+  const p = (async () => {
     try {
-      const out: FxGemDetails = {}
-      for (const r of dbRows(
-        db,
-        `SELECT r.ext_key, i.icon, g.color, g.attr, g.gem_kind, g.hover_bg, g.tt_en, g.tt_cn, g.tt_tw
-         FROM item_gem_detail g
-         JOIN item i ON i.id = g.item_id
-         JOIN item_ref r ON r.item_id = g.item_id AND r.source = 'poe2db-gem'`
-      )) {
-        const gemId = str(r[0])
-        const d: FxGemDetail = {
-          icon: str(r[1]),
-          color: (r[2] != null ? str(r[2]) : 'blue') as FxGemDetail['color'],
-          attr: str(r[3]) as FxGemDetail['attr'],
-          kind: str(r[4]) as FxGemDetail['kind'],
-          en: JSON.parse(str(r[6]))
+      const out = await withGameDb((db) => {
+        const map: FxGemDetails = {}
+        for (const r of dbRows(
+          db,
+          `SELECT r.ext_key, i.icon, g.color, g.attr, g.gem_kind, g.hover_bg, g.tt_en, g.tt_cn, g.tt_tw
+           FROM item_gem_detail g
+           JOIN item i ON i.id = g.item_id
+           JOIN item_ref r ON r.item_id = g.item_id AND r.source = 'poe2db-gem'`
+        )) {
+          const gemId = str(r[0])
+          const d: FxGemDetail = {
+            icon: str(r[1]),
+            color: (r[2] != null ? str(r[2]) : 'blue') as FxGemDetail['color'],
+            attr: str(r[3]) as FxGemDetail['attr'],
+            kind: str(r[4]) as FxGemDetail['kind'],
+            en: JSON.parse(str(r[6]))
+          }
+          if (r[5] != null) d.hoverBg = str(r[5])
+          if (r[7] != null) d.cn = JSON.parse(str(r[7]))
+          if (r[8] != null) d.tw = JSON.parse(str(r[8]))
+          map[gemId] = d
         }
-        if (r[5] != null) d.hoverBg = str(r[5])
-        if (r[7] != null) d.cn = JSON.parse(str(r[7]))
-        if (r[8] != null) d.tw = JSON.parse(str(r[8]))
-        out[gemId] = d
-      }
-      fxGemCache = out
+        return map
+      })
+      if (fxCacheEpoch === epoch) fxGemCache = out
       return out
-    } finally {
-      db.close()
+    } catch {
+      return {}
     }
-  } catch {
-    return {}
-  }
+  })().finally(() => {
+    if (fxCacheEpoch === epoch) fxGemInFlight = null
+  })
+  fxGemInFlight = p
+  return p
 }
 
 /**
@@ -197,56 +220,62 @@ async function readFxGemDetails(): Promise<FxGemDetails> {
  */
 async function readItemDetails(): Promise<ItemDetails> {
   if (itemCache) return itemCache
-  try {
-    const db = await openGameDb()
+  if (itemInFlight) return itemInFlight
+  const epoch = fxCacheEpoch
+  const p = (async () => {
     try {
-      const out: ItemDetails = {}
-      // 组装 currency 侧正文为 GemTooltip：{ lines, headTag? } + 注入 name（名缺省回退英文名）。
-      const fromCurrency = (ttJson: string, name: string): unknown => {
-        const t = JSON.parse(ttJson) as { lines: unknown; headTag?: unknown }
-        const g: Record<string, unknown> = { name, lines: t.lines }
-        if (t.headTag != null) g.headTag = t.headTag
-        return g
-      }
-      for (const r of dbRows(
-        db,
-        `SELECT b.slug, b.cls, b.grp, b.icon, i.name_en,
-                b.tt_en, b.tt_cn, b.tt_tw,
-                c.tt_en, c.tt_cn, c.tt_tw, ci.name_cn, ci.name_tw
-         FROM item_base_detail b
-         JOIN item i ON i.id = b.item_id
-         LEFT JOIN item ci ON ci.name_en = i.name_en AND ci.kind = 'currency'
-         LEFT JOIN item_currency_detail c ON c.item_id = ci.id`
-      )) {
-        const slug = str(r[0])
-        const nameEn = str(r[4])
-        const cls = str(r[1])
-        const grp = str(r[2])
-        let d: ItemDetails[string]
-        if (r[5] != null) {
-          // 本表有自带详情（普通物品）：直接反序列化，行为不变。
-          d = { cls, grp, en: JSON.parse(str(r[5])) }
-          if (r[6] != null) d.cn = JSON.parse(str(r[6]))
-          if (r[7] != null) d.tw = JSON.parse(str(r[7]))
-        } else if (r[8] != null) {
-          // 通货单源行（tt_* 置空）：从 item_currency_detail 取全量详情，注入三语显示名。
-          d = { cls, grp, en: fromCurrency(str(r[8]), nameEn) as ItemDetails[string]['en'] }
-          if (r[9] != null) d.cn = fromCurrency(str(r[9]), r[11] != null ? str(r[11]) : nameEn) as ItemDetails[string]['cn']
-          if (r[10] != null) d.tw = fromCurrency(str(r[10]), r[12] != null ? str(r[12]) : nameEn) as ItemDetails[string]['tw']
-        } else {
-          continue // COALESCE 后仍无详情（断链坏数据）：容错跳过，不进结果集。
+      const out = await withGameDb((db) => {
+        const map: ItemDetails = {}
+        // 组装 currency 侧正文为 GemTooltip：{ lines, headTag? } + 注入 name（名缺省回退英文名）。
+        const fromCurrency = (ttJson: string, name: string): unknown => {
+          const t = JSON.parse(ttJson) as { lines: unknown; headTag?: unknown }
+          const g: Record<string, unknown> = { name, lines: t.lines }
+          if (t.headTag != null) g.headTag = t.headTag
+          return g
         }
-        if (r[3] != null) d.icon = str(r[3])
-        out[slug] = d
-      }
-      itemCache = out
+        for (const r of dbRows(
+          db,
+          `SELECT b.slug, b.cls, b.grp, b.icon, i.name_en,
+                  b.tt_en, b.tt_cn, b.tt_tw,
+                  c.tt_en, c.tt_cn, c.tt_tw, ci.name_cn, ci.name_tw
+           FROM item_base_detail b
+           JOIN item i ON i.id = b.item_id
+           LEFT JOIN item ci ON ci.name_en = i.name_en AND ci.kind = 'currency'
+           LEFT JOIN item_currency_detail c ON c.item_id = ci.id`
+        )) {
+          const slug = str(r[0])
+          const nameEn = str(r[4])
+          const cls = str(r[1])
+          const grp = str(r[2])
+          let d: ItemDetails[string]
+          if (r[5] != null) {
+            // 本表有自带详情（普通物品）：直接反序列化，行为不变。
+            d = { cls, grp, en: JSON.parse(str(r[5])) }
+            if (r[6] != null) d.cn = JSON.parse(str(r[6]))
+            if (r[7] != null) d.tw = JSON.parse(str(r[7]))
+          } else if (r[8] != null) {
+            // 通货单源行（tt_* 置空）：从 item_currency_detail 取全量详情，注入三语显示名。
+            d = { cls, grp, en: fromCurrency(str(r[8]), nameEn) as ItemDetails[string]['en'] }
+            if (r[9] != null) d.cn = fromCurrency(str(r[9]), r[11] != null ? str(r[11]) : nameEn) as ItemDetails[string]['cn']
+            if (r[10] != null) d.tw = fromCurrency(str(r[10]), r[12] != null ? str(r[12]) : nameEn) as ItemDetails[string]['tw']
+          } else {
+            continue // COALESCE 后仍无详情（断链坏数据）：容错跳过，不进结果集。
+          }
+          if (r[3] != null) d.icon = str(r[3])
+          map[slug] = d
+        }
+        return map
+      })
+      if (fxCacheEpoch === epoch) itemCache = out
       return out
-    } finally {
-      db.close()
+    } catch {
+      return {}
     }
-  } catch {
-    return {}
-  }
+  })().finally(() => {
+    if (fxCacheEpoch === epoch) itemInFlight = null
+  })
+  itemInFlight = p
+  return p
 }
 
 /**
@@ -257,39 +286,45 @@ async function readItemDetails(): Promise<ItemDetails> {
  */
 async function readUniqueEntries(): Promise<UniqueEntries> {
   if (uniqueCache) return uniqueCache
-  try {
-    const db = await openGameDb()
+  if (uniqueInFlight) return uniqueInFlight
+  const epoch = fxCacheEpoch
+  const p = (async () => {
     try {
-      const out: UniqueEntries = []
-      for (const r of dbRows(
-        db,
-        `SELECT i.name_en, i.name_cn, i.name_tw, u.grp, u.icon, u.base_en, u.base_cn, u.base_tw, u.tt_en, u.tt_cn, u.tt_tw
-         FROM item_unique_detail u
-         JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
-      )) {
-        const e: UniqueEntries[number] = {
-          nameEn: str(r[0]),
-          grp: str(r[3]),
-          en: JSON.parse(str(r[8]))
+      const out = await withGameDb((db) => {
+        const list: UniqueEntries = []
+        for (const r of dbRows(
+          db,
+          `SELECT i.name_en, i.name_cn, i.name_tw, u.grp, u.icon, u.base_en, u.base_cn, u.base_tw, u.tt_en, u.tt_cn, u.tt_tw
+           FROM item_unique_detail u
+           JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
+        )) {
+          const e: UniqueEntries[number] = {
+            nameEn: str(r[0]),
+            grp: str(r[3]),
+            en: JSON.parse(str(r[8]))
+          }
+          if (r[1] != null) e.nameCn = str(r[1])
+          if (r[2] != null) e.nameTw = str(r[2])
+          if (r[4] != null) e.icon = str(r[4])
+          if (r[5] != null) e.base = str(r[5])
+          if (r[6] != null) e.baseCn = str(r[6])
+          if (r[7] != null) e.baseTw = str(r[7])
+          if (r[9] != null) e.cn = JSON.parse(str(r[9]))
+          if (r[10] != null) e.tw = JSON.parse(str(r[10]))
+          list.push(e)
         }
-        if (r[1] != null) e.nameCn = str(r[1])
-        if (r[2] != null) e.nameTw = str(r[2])
-        if (r[4] != null) e.icon = str(r[4])
-        if (r[5] != null) e.base = str(r[5])
-        if (r[6] != null) e.baseCn = str(r[6])
-        if (r[7] != null) e.baseTw = str(r[7])
-        if (r[9] != null) e.cn = JSON.parse(str(r[9]))
-        if (r[10] != null) e.tw = JSON.parse(str(r[10]))
-        out.push(e)
-      }
-      uniqueCache = out
+        return list
+      })
+      if (fxCacheEpoch === epoch) uniqueCache = out
       return out
-    } finally {
-      db.close()
+    } catch {
+      return []
     }
-  } catch {
-    return []
-  }
+  })().finally(() => {
+    if (fxCacheEpoch === epoch) uniqueInFlight = null
+  })
+  uniqueInFlight = p
+  return p
 }
 
 /**
@@ -381,14 +416,9 @@ function makeL10nIo(gamePath: string, workDir: string, indexFile: string | null)
   }
 }
 
-/** 读 game.db 的异界标记数据（每次应用读一次；缺表返回空）。 */
+/** 读 game.db 的异界标记数据（共享读句柄；缺表返回空）。 */
 async function readAtlasMarksData(): Promise<AtlasMarksData> {
-  const db = await openGameDb()
-  try {
-    return loadAtlasMarks(db)
-  } finally {
-    db.close()
-  }
+  return withGameDb((db) => loadAtlasMarks(db))
 }
 
 /** 组装真实编排依赖（导出供 E2E 验收测试直接走生产装配）。 */
@@ -597,12 +627,13 @@ async function runPatchOp(
     return { ok: false, errorCode: 'op-in-flight', errorMessage: '已有补丁操作进行中，请等待其完成' }
   }
   patchOpInFlight = true
-  const deps = makeDeps(sender)
+  let deps: ApplyDeps | undefined
   try {
+    deps = makeDeps(sender)
     return await op(deps)
   } finally {
     patchOpInFlight = false
-    if (deps.workDir) rmSync(deps.workDir, { recursive: true, force: true })
+    if (deps?.workDir) rmSync(deps.workDir, { recursive: true, force: true })
   }
 }
 

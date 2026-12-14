@@ -13,10 +13,16 @@ import {
 import { tagLabel, TAG_LABELS } from '../modifier/labels'
 import { currencyIconSrc } from '../lib/icon'
 import type { DisplayLang } from '../modifier/match'
-import {
-  analyzeTargets, craftFeasibility,
-  type CraftAffixInstance, type CraftItemState, type CraftRoutePools, type Gen, type SolEssence, type SolMod, type SolSocket, type TargetAffixSpec
-} from '@shared/craft-solver'
+// 直接引用子模块而非 barrel，避免把仅测试/iOS 样例用的 mdp/ 规则栈（~800 行）打进渲染层生产包
+import { analyzeTargets } from '@shared/craft-solver/state'
+import { craftFeasibility } from '@shared/craft-solver/feasibility'
+import type {
+  CraftAffixInstance,
+  CraftItemState,
+  CraftRoutePools,
+  TargetAffixSpec
+} from '@shared/craft-solver/types'
+import type { Gen, SolEssence, SolMod, SolSocket } from '@shared/craft-solver/index'
 import { t } from '../i18n'
 
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
@@ -147,7 +153,15 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [collapsed, setCollapsed] = useState(persisted.collapsed)
   // 标签点击过滤（设计 §23）：多选 AND——词缀 cardTags 须含全部选中 tag 才显示；切基底重置
   const [tagFilter, setTagFilter] = useState<Set<string>>(new Set())
-  useEffect(() => { persisted.code = code; persisted.category = category; persisted.ilvl = ilvl; persisted.rowTier = rowTier; persisted.targetKeys = targetKeys; persisted.existingKeys = existingKeys; persisted.collapsed = collapsed })
+  useEffect(() => {
+    persisted.code = code
+    persisted.category = category
+    persisted.ilvl = ilvl
+    persisted.rowTier = rowTier
+    persisted.targetKeys = targetKeys
+    persisted.existingKeys = existingKeys
+    persisted.collapsed = collapsed
+  }, [code, category, ilvl, rowTier, targetKeys, existingKeys, collapsed])
 
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
   const sel = useMemo(() => (rawSel ? filteredClass(rawSel, category) : null), [rawSel, category])
@@ -359,7 +373,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
                   {ILVL_PRESETS.map((L) => (
                     <button key={L} type="button" className={`chip cs2-pick-btn${ilvl === L ? ' active' : ''}`} aria-pressed={ilvl === L} onClick={() => setIlvl(L)} data-ilvl={L}>{L}</button>
                   ))}
-                  <input className="input cs2-ilvl" type="number" min={1} max={100} value={ilvl} onChange={(e) => setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} />
+                  <input className="input cs2-ilvl" type="number" min={1} max={100} aria-label={t('craftsim.ilvl', lang)} value={ilvl} onChange={(e) => setIlvl(Math.max(1, Math.min(100, Number(e.target.value) || 1)))} />
                 </div>
               </div>
             </>

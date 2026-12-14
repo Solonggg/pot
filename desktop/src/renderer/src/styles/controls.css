@@ -132,6 +132,17 @@ input[type='checkbox'] {
   background: var(--btn-bg-hover);
 }
 
+/* 通用空态/提示块（PricesView / PatchesView 共用） */
+.empty-note {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-ctl);
+  background: var(--surface);
+}
+
 /* ---- 下划线 tab（页面级分区导航）：0 圆角、仅底线，激活金字 + ::after 金色下划线 + glow ---- */
 .tabs {
   display: flex;
@@ -166,8 +177,8 @@ input[type='checkbox'] {
   background: var(--gold);
   box-shadow: 0 0 6px color-mix(in srgb, var(--gold) 60%, transparent);
 }
-/* 页面第一层页签（PageTabs，同异界）：带 22px 游戏图标；与下方内容隔一个区块间距 */
-.page-tabs { margin-bottom: var(--block-gap); border-bottom: 0; }
+/* 页面第一层页签（PageTabs，同异界）：带 22px 游戏图标；与下方内容隔一个区块间距；窄窗自动换行防溢出 */
+.page-tabs { flex-wrap: wrap; row-gap: 4px; margin-bottom: var(--block-gap); border-bottom: 0; }
 /* 底光：不画整行底线，未选中无标记；选中项自下而上一层淡金光晕 + 底部 2px 金线，hover 更淡的光晕 */
 .page-tabs > button {
   border-radius: 4px 4px 0 0;
@@ -480,4 +491,18 @@ details.filter-section[open] {
 .switch.on .switch-thumb {
   transform: translateX(18px);
   background: var(--gold-bright);
+}
+
+/* ---- 词缀分组徽标（正则工具联想项共用） ---- */
+.type-tag {
+  display: inline-block;
+  border: 1px solid var(--gold-line);
+  border-radius: 2px;
+  color: var(--gold);
+  padding: 0 5px;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  margin-right: 6px;
+  vertical-align: 1px;
+  background: color-mix(in srgb, var(--gold) 6%, transparent);
 }

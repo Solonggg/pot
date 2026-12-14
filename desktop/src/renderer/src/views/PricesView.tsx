@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Pager } from '../components/Pager'
 import { iconSrc } from '../lib/icon'
+import {
+  getPricesCurrencyDetails,
+  getPricesUniqueDetails,
+  peekPricesCurrencyDetails,
+  peekPricesUniqueDetails
+} from '../lib/gamedataCache'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
 import { itemRows } from '../modifier'
@@ -127,18 +133,18 @@ export function PricesView(): JSX.Element {
   const lang = useAppStore((s) => s.lang)
   const globalLeague = useAppStore((s) => s.league)
   const [meta, setMeta] = useState<Meta | null>(null)
-  // 通货悬浮详情表（挂载时拉一次；缺文件返回空表，未命中回退现价视图）。
-  const [currencyDetails, setCurrencyDetails] = useState<CurrencyDetails>({})
-  // 暗金悬浮详情表（同上，供暗金页悬浮渲染游戏内 tooltip）。
-  const [uniqueDetails, setUniqueDetails] = useState<UniqueDetails>({})
+  // 通货 / 暗金悬浮详情表走渲染层记忆化缓存，切页返回免重复跨进程克隆数 MB
+  const [currencyDetails, setCurrencyDetails] = useState<CurrencyDetails>(() => peekPricesCurrencyDetails() ?? {})
+  const [uniqueDetails, setUniqueDetails] = useState<UniqueDetails>(() => peekPricesUniqueDetails() ?? {})
   const [kind, setKind] = useState<PriceKind>('currency')
   const [category, setCategory] = useState('')
   const [entries, setEntries] = useState<PriceEntry[]>([])
   const [syncedAt, setSyncedAt] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
+  const deferredSearch = useDeferredValue(search)
   const [page, setPage] = useState(0)
   const [nonce, setNonce] = useState(0)
   // 行悬浮官方 tooltip 态 + 延时句柄（卸载/滚动/离开时清理）。
@@ -150,13 +156,31 @@ export function PricesView(): JSX.Element {
   const divinePrice = meta?.leagues.find((l) => l.value === league)?.divinePrice ?? 0
 
   useEffect(() => {
+    let alive = true
     window.pot.prices
       .meta()
-      .then(setMeta)
-      .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
-    // 通货 / 暗金详情表：挂载并行拉一次，失败静默留空表（tooltip 回退现价视图）。
-    window.pot.prices.currencyDetails().then(setCurrencyDetails).catch(() => {})
-    window.pot.prices.uniqueDetails().then(setUniqueDetails).catch(() => {})
+      .then((m) => {
+        if (alive) setMeta(m)
+      })
+      .catch((e) => {
+        if (alive) {
+          setError(parseErr(e, t('prices.loadFail')))
+          setLoading(false)
+        }
+      })
+    getPricesCurrencyDetails()
+      .then((d) => {
+        if (alive) setCurrencyDetails(d)
+      })
+      .catch(() => {})
+    getPricesUniqueDetails()
+      .then((d) => {
+        if (alive) setUniqueDetails(d)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -204,37 +228,55 @@ export function PricesView(): JSX.Element {
       .finally(() => {
         if (seq === reqSeq.current) setLoading(false)
       })
+    return () => {
+      reqSeq.current++
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [league, kind, category, nonce, meta])
 
-  // 手动全量同步（走 main 单飞）：完成后刷新当前分类
+  // 手动全量同步（走 main 单飞）：完成后刷新 meta（含 divinePrice）与当前分类
   const syncNow = (): void => {
     if (!league || syncing) return
     setSyncing(true)
     setError('')
     window.pot.prices
       .sync(league)
-      .then(() => setNonce((n) => n + 1))
+      .then(async () => {
+        try {
+          const freshMeta = await window.pot.prices.meta()
+          setMeta(freshMeta)
+        } catch {
+          /* meta 刷新失败不阻断列表重拉 */
+        }
+        setNonce((n) => n + 1)
+      })
       .catch((e) => setError(parseErr(e, t('prices.loadFail'))))
       .finally(() => setSyncing(false))
   }
 
-  /** 预翻译显示名/基底 + 归一化搜索匹配（依赖 entries/lang/search） */
-  const shown = useMemo(() => {
-    const list = entries.map((e) => ({
-      entry: e,
-      name: displayPriceName(itemRows, e.name, lang, currencyDetails),
-      base: e.baseType ? displayPriceBase(itemRows, e.baseType, lang) : undefined
-    }))
-    const q = search.trim()
-    if (!q) return list
-    return list.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
-  }, [entries, lang, search, currencyDetails])
+  /** 预翻译显示名/基底（与搜索解耦，打字时不重跑全量名称映射） */
+  const translated = useMemo(
+    () =>
+      entries.map((e) => ({
+        entry: e,
+        name: displayPriceName(itemRows, e.name, lang, currencyDetails),
+        base: e.baseType ? displayPriceBase(itemRows, e.baseType, lang) : undefined
+      })),
+    [entries, lang, currencyDetails]
+  )
 
-  // 过滤后分页：切换大类/分类/搜索/重取数据时 page 归 0，避免停在越界页
+  /** 归一化搜索匹配（延后消费 deferredSearch 保持输入顺滑） */
+  const shown = useMemo(() => {
+    const q = deferredSearch.trim()
+    if (!q) return translated
+    return translated.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
+  }, [translated, deferredSearch])
+
+  // 过滤后分页：切换大类/分类/搜索/重取数据时 page 归 0 并隐藏旧悬浮卡
   useEffect(() => {
     setPage(0)
-  }, [kind, category, search, entries])
+    setHover(null)
+  }, [kind, category, deferredSearch, entries])
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE))
   const safePage = Math.min(page, pageCount - 1)
@@ -278,6 +320,8 @@ export function PricesView(): JSX.Element {
       >
         <input
           className="input"
+          type="search"
+          aria-label={t('prices.searchPlaceholder')}
           style={{ width: 240 }}
           placeholder={t('prices.searchPlaceholder')}
           value={search}

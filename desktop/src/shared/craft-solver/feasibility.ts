@@ -38,7 +38,7 @@ export function craftFeasibility(targets: TargetAffixSpec[], pools: CraftRoutePo
       continue
     }
     const candidates = [
-      ...pools.normal,
+      ...(t.source === 'desecrated' ? [] : pools.normal),
       ...(t.source === 'desecrated' || t.source === 'any' ? pools.desecrated : [])
     ].filter((m) => (m.statId === t.statId || m.family === t.family) && m.gen === t.gen)
     if (!candidates.length) { reasons.push(`${t.label}：该基底的词缀池里没有这条词缀`); continue }

@@ -23,7 +23,6 @@ desktop/src/shared/craft-solver/
 ├── types.ts / state.ts / pool.ts     领域输入、目标分析和词缀池
 ├── feasibility.ts                     目标组合可行性检查（页面在用）
 ├── catalog.ts / omens.ts             通货变体参数与定向预兆常量
-├── search.ts / guaranteed.ts / markov.ts / propagators.ts   早期路线搜索与保底建议（页面未使用）
 └── mdp/                               通货单步规则（目录名沿用）
     ├── state.ts                       抽象状态与签名
     ├── actions.ts                     某状态下的合法动作枚举

@@ -5,6 +5,7 @@ import { useT } from '../i18n'
 /** 官方补丁：主从视图 + 原文/译文 tab，见 doc/standards/ui-design.md */
 export function PatchesView({
   patches,
+  loaded = true,
   refreshing,
   onRefresh,
   onTranslate,
@@ -12,17 +13,21 @@ export function PatchesView({
   translateError
 }: {
   patches: PatchEntry[]
+  loaded?: boolean
   refreshing: boolean
   onRefresh(): void
   onTranslate(threadId: string): void
   translatingId: string | null
-  translateError: string | null
+  translateError: { threadId: string; message: string } | string | null
 }): JSX.Element {
   const t = useT()
   const [activeIdx, setActiveIdx] = useState(0)
   const [tab, setTab] = useState<'cn' | 'en'>('cn')
 
   if (patches.length === 0) {
+    if (!loaded) {
+      return <div className="empty-note">{t('patches.refreshing')}</div>
+    }
     return (
       <div className="empty-note">
         {t('patches.empty')}
@@ -33,9 +38,16 @@ export function PatchesView({
     )
   }
 
-  const active = patches[Math.min(activeIdx, patches.length - 1)]
+  const safeIdx = Math.min(activeIdx, patches.length - 1)
+  const active = patches[safeIdx]
   const hasCn = !!active.htmlCn
   const showTab = hasCn ? tab : 'en'
+  const activeTranslateError =
+    typeof translateError === 'string'
+      ? translateError
+      : translateError && translateError.threadId === active.threadId
+        ? translateError.message
+        : null
 
   return (
     <div className="patch-layout">
@@ -48,11 +60,11 @@ export function PatchesView({
             {active.date ?? ''}
             {active.author ? ` · ${active.author}` : ''}
           </div>
-          <div className="tabs patch-tabs">
-            <button className={showTab === 'cn' ? 'active' : ''} disabled={!hasCn} onClick={() => setTab('cn')}>
+          <div className="tabs patch-tabs" role="tablist">
+            <button role="tab" aria-selected={showTab === 'cn'} className={showTab === 'cn' ? 'active' : ''} disabled={!hasCn} onClick={() => setTab('cn')}>
               {t('patches.translation')}
             </button>
-            <button className={showTab === 'en' ? 'active' : ''} onClick={() => setTab('en')}>
+            <button role="tab" aria-selected={showTab === 'en'} className={showTab === 'en' ? 'active' : ''} onClick={() => setTab('en')}>
               {t('patches.original')}
             </button>
             {!hasCn &&
@@ -68,7 +80,7 @@ export function PatchesView({
                   {t('patches.translateWith')}
                 </button>
               ))}
-            {translateError && translatingId === null && <span className="pending-hint">{translateError}</span>}
+            {activeTranslateError && translatingId === null && <span className="pending-hint">{activeTranslateError}</span>}
           </div>
           {/* 正文来源：官方论坛首楼，经管线/服务白名单清洗；渲染时剥掉与页头重复的开头标题行（兼容本地已缓存的旧译文） */}
           <div
@@ -89,7 +101,7 @@ export function PatchesView({
       </div>
       <div className="patch-list">
         {patches.map((p, i) => (
-          <button key={p.threadId} className={`patch-item${i === activeIdx ? ' active' : ''}`} onClick={() => setActiveIdx(i)}>
+          <button key={p.threadId} className={`patch-item${i === safeIdx ? ' active' : ''}`} onClick={() => setActiveIdx(i)}>
             <span className="patch-version">{p.version ?? '—'}</span>
             <span className="patch-date">{p.date?.replace(/,.*$/, '') ?? ''}</span>
             <h3>

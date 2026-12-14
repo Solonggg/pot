@@ -17,12 +17,11 @@ const BOM: readonly number[] = [0xff, 0xfe]
 
 /** 将 JS 字符串编码为「BOM + UTF-16 LE」字节。对照 patches.rs::encode_utf16_bom。 */
 export function encodeUtf16Bom(text: string): Buffer {
-  const out: number[] = [...BOM]
-  for (let i = 0; i < text.length; i++) {
-    const unit = text.charCodeAt(i)
-    out.push(unit & 0xff, (unit >> 8) & 0xff)
-  }
-  return Buffer.from(out)
+  const buf = Buffer.allocUnsafe(2 + text.length * 2)
+  buf[0] = BOM[0]
+  buf[1] = BOM[1]
+  buf.write(text, 2, 'utf16le')
+  return buf
 }
 
 /**
@@ -267,6 +266,7 @@ export function emptyNamedBlocks(data: string, names: readonly string[]): string
  * 对照 patches.rs::effects（保护白名单过滤由上层 categories 负责，此处只做变换）。
  */
 export function aoStripClient(bytes: Buffer): Buffer {
+  if (bytes.length % 2 !== 0) return bytes
   const text = decodeUtf16(bytes)
   return encodeUtf16Bom(stripClientBlocks(text, EFFECT_KEEP_BLOCKS))
 }
@@ -384,8 +384,9 @@ export function envCalm(content: string): string {
   return text
 }
 
-/** .env 变换器（字节版本）：解码 → envCalm → 编码。 */
+/** .env 变换器（字节版本）：解码 → envCalm → 编码；奇数非法字节原样回退。 */
 export function envEmpty(bytes: Buffer): Buffer {
+  if (bytes.length % 2 !== 0) return bytes
   const text = decodeUtf16(bytes)
   return encodeUtf16Bom(envCalm(text))
 }

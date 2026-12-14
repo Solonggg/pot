@@ -12,7 +12,8 @@
 import { app, protocol } from 'electron'
 import { createHash } from 'crypto'
 import { join } from 'path'
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync } from 'fs'
+import { readFile, rename, writeFile } from 'fs/promises'
 import { fetchWithTimeout } from '../lib/http'
 import { sharedPath } from '../lib/paths'
 
@@ -70,20 +71,52 @@ function assetContentType(name: string): string {
   return 'image/webp'
 }
 
+/** 按文件头魔数识别缓存图片类型（避免 webp/jpeg 被硬标为 image/png）。 */
+function sniffImageContentType(buf: Buffer): string {
+  if (buf.length >= 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
+    return 'image/webp'
+  }
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg'
+  if (buf.length >= 6 && buf.toString('ascii', 0, 3) === 'GIF') return 'image/gif'
+  return 'image/png'
+}
+
 /**
  * 处理 `pot-icon://r/<name>` 本地素材请求：
  * decodeURIComponent 还原路径，safeAssetName 校验（裸名或一级白名单子目录），
- * 命中读盘返回（长缓存 + 按扩展名 content-type），不存在返回 404。
+ * 命中异步读盘返回（长缓存 + 按扩展名 content-type），不存在返回 404。
  */
-function handleLocalAsset(request: Request): Response {
+async function handleLocalAsset(request: Request): Promise<Response> {
   const enc = request.url.replace(new RegExp(`^${ICON_SCHEME}://r/`), '')
   const name = decodeURIComponent(enc)
   if (!safeAssetName(name)) return new Response('forbidden', { status: 403 })
   const file = resolveAssetFile(name) // userData 优先→随包 shared/assets 回退
   if (!file) return new Response('not found', { status: 404 })
-  return new Response(readFileSync(file), {
+  const data = await readFile(file)
+  return new Response(new Uint8Array(data), {
     headers: { 'content-type': assetContentType(name), 'cache-control': 'max-age=31536000' }
   })
+}
+
+/** CDN 下载在途单飞：同一 URL 并发请求只发一次网络并原子落盘，避免半截文件。 */
+const cdnInFlight = new Map<string, Promise<{ buf: Buffer; contentType: string } | null>>()
+
+async function fetchAndCacheCdn(url: string, file: string): Promise<{ buf: Buffer; contentType: string } | null> {
+  const existing = cdnInFlight.get(url)
+  if (existing) return existing
+  const p = (async () => {
+    const res = await fetchWithTimeout(url)
+    if (!res.ok) return null
+    const buf = Buffer.from(await res.arrayBuffer())
+    const tmp = `${file}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`
+    await writeFile(tmp, buf)
+    await rename(tmp, file)
+    return { buf, contentType: res.headers.get('content-type') ?? sniffImageContentType(buf) }
+  })().finally(() => {
+    cdnInFlight.delete(url)
+  })
+  cdnInFlight.set(url, p)
+  return p
 }
 
 /** app ready 前声明 scheme（standard + secure，使其可被 CSP img-src 接受） */
@@ -93,28 +126,32 @@ export function registerIconScheme(): void {
   ])
 }
 
-/** app ready 后接管协议请求：本地命中直返，否则下载并落盘 */
+/** app ready 后接管协议请求：本地命中直返，否则下载并原子落盘 */
 export function registerIconProtocol(): void {
   const dir = cacheDir()
   mkdirSync(dir, { recursive: true })
   protocol.handle(ICON_SCHEME, async (request) => {
     try {
       // 本地素材分支：`r/<name>` 直接读盘，不走网络缓存逻辑。
-      if (new RegExp(`^${ICON_SCHEME}://r/`).test(request.url)) return handleLocalAsset(request)
+      if (new RegExp(`^${ICON_SCHEME}://r/`).test(request.url)) return await handleLocalAsset(request)
 
       const enc = request.url.replace(new RegExp(`^${ICON_SCHEME}://i/`), '')
       const url = Buffer.from(enc, 'base64').toString('utf8')
       if (!ALLOW.test(url)) return new Response('forbidden', { status: 403 })
 
       const file = join(dir, createHash('sha1').update(url).digest('hex') + '.img')
-      const headers = { 'content-type': 'image/png', 'cache-control': 'max-age=31536000' }
-      if (existsSync(file)) return new Response(readFileSync(file), { headers })
+      if (existsSync(file)) {
+        const buf = await readFile(file)
+        return new Response(new Uint8Array(buf), {
+          headers: { 'content-type': sniffImageContentType(buf), 'cache-control': 'max-age=31536000' }
+        })
+      }
 
-      const res = await fetchWithTimeout(url)
-      if (!res.ok) return new Response('upstream error', { status: 502 })
-      const buf = Buffer.from(await res.arrayBuffer())
-      writeFileSync(file, buf)
-      return new Response(buf, { headers: { ...headers, 'content-type': res.headers.get('content-type') ?? 'image/png' } })
+      const fetched = await fetchAndCacheCdn(url, file)
+      if (!fetched) return new Response('upstream error', { status: 502 })
+      return new Response(new Uint8Array(fetched.buf), {
+        headers: { 'content-type': fetched.contentType, 'cache-control': 'max-age=31536000' }
+      })
     } catch (err) {
       return new Response(`icon error: ${(err as Error).message}`, { status: 500 })
     }

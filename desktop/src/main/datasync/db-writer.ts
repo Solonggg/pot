@@ -103,10 +103,10 @@ export function createWriterDb(raw: RawSqlJsDatabase): WriterDb & { freeAll(): v
   return new DbAdapter(raw)
 }
 
-/** 原子写字节（tmp + rename），避免半截文件。 */
+/** 原子写字节（唯一 tmp + rename），避免并发碰撞或半截文件。 */
 function writeBytesAtomic(file: string, bytes: Uint8Array): void {
   mkdirSync(dirname(file), { recursive: true })
-  const tmp = file + '.tmp'
+  const tmp = `${file}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`
   writeFileSync(tmp, bytes)
   renameSync(tmp, file)
 }

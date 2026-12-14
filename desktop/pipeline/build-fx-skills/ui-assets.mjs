@@ -242,13 +242,13 @@ export async function buildUiAssets({ assetsDir, log = () => {} }) {
 
   writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
 
-  // —— 自愈：ui/ 目录只应含 manifest 描述的切片 + manifest.json；
-  //    删除任何非清单内的遗留文件，保证重跑目录确定、无历史残留 ——
+  // —— 自愈：ui/ 目录保留 manifest 描述的切片、manifest.json 与异界静态图标（atlas-*）；
+  //    删除其余未登记的遗留文件，避免误删手工维护的异界图标 ——
   const keep = new Set([...Object.values(manifest), 'manifest.json'])
   let pruned = 0
   for (const name of readdirSync(assetsDir)) {
     const p = resolve(assetsDir, name)
-    if (statSync(p).isFile() && !keep.has(name)) {
+    if (statSync(p).isFile() && !keep.has(name) && !name.startsWith('atlas-')) {
       rmSync(p)
       pruned++
     }

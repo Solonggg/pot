@@ -1,7 +1,6 @@
 // 视觉规范：颜色、字号、间距与自绘控件（不用系统导航栏、标签栏、搜索框、分段等原生控件）。
 // author: wangjie
 import SwiftUI
-import CoreText
 
 extension Color {
     init(hex: UInt32, alpha: Double = 1) {
@@ -450,42 +449,6 @@ struct PotSegment<Value: Hashable>: View {
     }
 }
 
-/// 步进器：28 高，减/值/加三格，0.5 描边。
-struct PotStepper: View {
-    @Environment(AppStore.self) private var store
-    @Binding var value: Int
-    let range: ClosedRange<Int>
-    let format: (Int) -> String
-    var disabled = false
-
-    var body: some View {
-        HStack(spacing: 0) {
-            stepButton("minus", label: store.t("ios.stepper.decrease")) { value = max(range.lowerBound, value - 1) }
-            Text(format(value))
-                .font(.system(size: 14).monospacedDigit())
-                .foregroundStyle(Palette.fg)
-                .frame(width: 56, height: 28)
-                .overlay(alignment: .leading) { Rectangle().fill(Palette.border).frame(width: 0.5) }
-                .overlay(alignment: .trailing) { Rectangle().fill(Palette.border).frame(width: 0.5) }
-            stepButton("plus", label: store.t("ios.stepper.increase")) { value = min(range.upperBound, value + 1) }
-        }
-        .background(Palette.surface2)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
-        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 0.5))
-        .opacity(disabled ? 0.4 : 1)
-        .disabled(disabled)
-    }
-
-    private func stepButton(_ icon: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon).font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.gold)
-                .frame(width: 32, height: 28).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
 // MARK: - 底部标签栏
 
 struct TabBar: View {
@@ -541,7 +504,7 @@ struct SheetHost: View {
                     }
                 }
             }
-            .offset(y: store.sheetShown ? 0 : 800)
+            .offset(y: store.sheetShown ? 0 : 1200)
         }
     }
 }
@@ -675,17 +638,27 @@ struct BundleImage: View {
     }
 }
 
-/// 包内图片按相对路径缓存（已解码），避免每次绘制都从磁盘读取、在主线程解码。
+/// 包内图片按相对路径缓存（已解码 + 64MB 内存上限 + 缺失路径负缓存），避免重复磁盘 I/O 与主线程解码。
 @MainActor
 enum BundleImages {
-    private static let cache = NSCache<NSString, UIImage>()
+    private static let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.totalCostLimit = 64 * 1024 * 1024
+        return c
+    }()
+    private static var missing: Set<String> = []
 
     static func load(_ path: String) -> UIImage? {
         if let hit = cache.object(forKey: path as NSString) { return hit }
+        if missing.contains(path) { return nil }
         guard let url = Bundle.main.resourceURL?.appendingPathComponent(path),
-              let raw = UIImage(contentsOfFile: url.path) else { return nil }
+              let raw = UIImage(contentsOfFile: url.path) else {
+            missing.insert(path)
+            return nil
+        }
         let image = raw.preparingForDisplay() ?? raw
-        cache.setObject(image, forKey: path as NSString)
+        let cost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
+        cache.setObject(image, forKey: path as NSString, cost: max(1, cost))
         return image
     }
 }

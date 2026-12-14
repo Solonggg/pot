@@ -16,10 +16,10 @@ export function readJson<T>(file: string, fallback: T): T {
   }
 }
 
-/** 原子写 JSON：先写临时文件再 rename，避免半截文件 */
+/** 原子写 JSON：先写唯一临时文件再 rename，避免并发覆盖或半截文件 */
 export function writeJsonAtomic(file: string, data: unknown): void {
   mkdirSync(dirname(file), { recursive: true })
-  const tmp = file + '.tmp'
+  const tmp = `${file}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 8)}.tmp`
   writeFileSync(tmp, JSON.stringify(data))
   renameSync(tmp, file)
 }

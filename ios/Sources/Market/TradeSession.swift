@@ -16,7 +16,7 @@ final class TradeSession: NSObject, WKNavigationDelegate {
     var loggedIn: Bool { accountName != nil }
 
     @ObservationIgnored private var web: WKWebView?
-    @ObservationIgnored private var loading: [CheckedContinuation<Void, Never>] = []
+    @ObservationIgnored private var loading: [CheckedContinuation<WKWebView, any Error>] = []
 
     override init() {
         accountName = UserDefaults.standard.string(forKey: Self.nameKey)
@@ -44,7 +44,10 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         for cookie in await store.allCookies() where cookie.domain.hasSuffix("pathofexile.com") {
             await store.deleteCookie(cookie)
         }
+        web?.stopLoading()
+        web?.navigationDelegate = nil
         web = nil
+        failLoading(TradeError.network("已退出登录"))
         setAccount(nil)
     }
 
@@ -56,12 +59,18 @@ final class TradeSession: NSObject, WKNavigationDelegate {
     /// 在官网页面里发请求；view 为空时用隐藏网页
     func fetch(_ method: String, _ url: String, body: Data?, in view: WKWebView? = nil) async throws -> (status: Int, headers: [String: String], data: Data) {
         let page: WKWebView
-        if let view { page = view } else { page = await hiddenPage() }
+        if let view { page = view } else { page = try await hiddenPage() }
         let js = """
-        const r = await fetch(url, { method, credentials: 'include', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body || undefined });
-        const headers = {};
-        r.headers.forEach((v, k) => { headers[k] = v; });
-        return { status: r.status, headers, body: await r.text() };
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 15000);
+        try {
+            const r = await fetch(url, { method, credentials: 'include', signal: ac.signal, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body || undefined });
+            const headers = {};
+            r.headers.forEach((v, k) => { headers[k] = v; });
+            return { status: r.status, headers, body: await r.text() };
+        } finally {
+            clearTimeout(timer);
+        }
         """
         let args: [String: Any] = ["url": url, "method": method, "body": body.flatMap { String(data: $0, encoding: .utf8) } ?? ""]
         let value: Any?
@@ -75,36 +84,53 @@ final class TradeSession: NSObject, WKNavigationDelegate {
     }
 
     /// 隐藏网页：打开一个官网小页面取得同源环境
-    private func hiddenPage() async -> WKWebView {
-        if let web, !web.isLoading { return web }
-        if web == nil {
+    private func hiddenPage() async throws -> WKWebView {
+        if let web, !web.isLoading, web.url?.host()?.hasSuffix("pathofexile.com") == true { return web }
+        if web == nil || (!web!.isLoading && web?.url?.host()?.hasSuffix("pathofexile.com") != true) {
+            web?.stopLoading()
+            web?.navigationDelegate = nil
             let config = WKWebViewConfiguration()
             config.websiteDataStore = .default()
             let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 1, height: 1), configuration: config)
             view.navigationDelegate = self
             web = view
-            view.load(URLRequest(url: URL(string: Self.origin + "/api/trade2/data/leagues")!))
+            view.load(URLRequest(url: URL(string: Self.origin + "/api/trade2/data/leagues")!, timeoutInterval: 15))
         }
-        await withCheckedContinuation { loading.append($0) }
-        return web!
+        return try await withCheckedThrowingContinuation { loading.append($0) }
     }
 
     nonisolated func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        Task { @MainActor in self.finishLoading() }
+        Task { @MainActor in self.finishLoading(webView) }
     }
 
     nonisolated func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in self.finishLoading() }
+        Task { @MainActor in self.handleLoadFailure(webView, error: error) }
     }
 
     nonisolated func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        Task { @MainActor in self.finishLoading() }
+        Task { @MainActor in self.handleLoadFailure(webView, error: error) }
     }
 
-    private func finishLoading() {
+    private func finishLoading(_ webView: WKWebView) {
+        guard web === webView else { return }
         let waiting = loading
         loading = []
-        waiting.forEach { $0.resume() }
+        waiting.forEach { $0.resume(returning: webView) }
+    }
+
+    private func handleLoadFailure(_ webView: WKWebView, error: Error) {
+        guard web === webView else { return }
+        if webView.url?.host()?.hasSuffix("pathofexile.com") != true {
+            webView.navigationDelegate = nil
+            web = nil
+        }
+        failLoading(TradeError.network(error.localizedDescription))
+    }
+
+    private func failLoading(_ error: Error) {
+        let waiting = loading
+        loading = []
+        waiting.forEach { $0.resume(throwing: error) }
     }
 }
 

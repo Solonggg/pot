@@ -11,6 +11,7 @@ import { transformModifier } from '../../../pipeline/lib/modifier-transform.mjs'
 import { writeModifierDb } from '../../../pipeline/build-modifier/write-db.mjs'
 import { MODIFIER_DDL, MODIFIER_TABLES } from '../../../pipeline/lib/schema.mjs'
 import { tw2s } from '../l10n/opencc'
+import { fetchWithTimeout } from '../lib/http'
 import { withWritableDb, type WriterDb } from './db-writer'
 import type { DataSyncProgress } from '@shared/ipc'
 
@@ -30,8 +31,9 @@ function snapshotCraftNames(db: WriterDb): Record<string, { cn: string; tw: stri
  * @param push 进度回调（datasync 注册表注入，广播到全部窗口）
  */
 export async function runModifierSync(push: (ev: DataSyncProgress) => void): Promise<void> {
-  // 1. 抓取五端点（EN + TW），任一失败抛错整域中止
+  // 1. 抓取五端点（EN + TW，带 30s 超时），任一失败抛错整域中止
   const raw = await fetchModifierEndpoints({
+    fetchImpl: (url, init) => fetchWithTimeout(String(url), init, 30_000),
     onEndpoint: ({ done, total }) => push({ domain: 'modifier', phase: 'fetch', done, total })
   })
 

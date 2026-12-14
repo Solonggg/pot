@@ -31,7 +31,6 @@ flowchart LR
 
 - `desktop/resources/terms.json`：翻译术语覆盖。
 - `shared/data/patches.json`：官方公告缓存。
-- `desktop/resources/dat-schema-slim.json`：游戏数据解析 schema。
 - `shared/assets/**/manifest.json`：本地素材索引。
 - `desktop/pipeline/**/data/*.json`：构建输入或机制配置，不是 renderer 直接消费的运行时内容。
 - Electron `userData`：设置、收藏、历史、自定义策略和校准数据。
@@ -40,7 +39,7 @@ flowchart LR
 
 ## Schema v5 分区
 
-当前数据库共有 23 张业务表，详细字段和关系见[数据库设计](database/design.md)，精确 DDL 见 `desktop/pipeline/lib/schema.mjs`。以下行数是 2026-07-15 仓库库的实查快照，重跑管线后允许变化。
+当前数据库共有 26 张业务表（建表与热点二级索引 `INDEX_DDL` 见 `desktop/pipeline/lib/schema.mjs`），详细字段和关系见[数据库设计](database/design.md)。以下行数是历史仓库库快照，重跑管线后允许变化。
 
 ### 物品域
 
@@ -81,6 +80,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 
 - `atlas_mark_affix`：换界石与碑牌的可标记词缀池（含 Pot 预设）。
 - `expedition_rumour`：岛屿传言 ↔ 地图与社区评级。
+- `atlas_map`：异界地图页可标记地图目录（普通地图、异界塔、传奇与隐藏地图）。
 
 ### 单行域
 

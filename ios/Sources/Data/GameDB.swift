@@ -18,8 +18,9 @@ final class GameDB: @unchecked Sendable {
     /// 以 immutable 只读方式打开，path 默认取安装包内的 game.db。
     init(path: String? = Bundle.main.path(forResource: "game", ofType: "db")) throws {
         guard let path else { throw GameDBError.open("安装包内没有 game.db") }
-        // 打开时不读文件，再读一次表清单确认是可用的数据库
-        guard sqlite3_open_v2("file:\(path)?immutable=1", &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK,
+        // 打开时不读文件，再读一次表清单确认是可用的数据库；对路径编码避免含空格/?/# 破坏 SQLite URI
+        let encoded = path.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? path
+        guard sqlite3_open_v2("file:\(encoded)?immutable=1", &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK,
               (try? rows("SELECT 1 FROM sqlite_master LIMIT 1")) != nil else {
             let msg = String(cString: sqlite3_errmsg(db))
             sqlite3_close(db)

@@ -109,7 +109,8 @@ final class PricesApi {
 
     /// GET 并校验：网络失败 → network；非 2xx 或非 JSON → http（文案同桌面）
     private func get(_ path: String) async throws -> Data {
-        var request = URLRequest(url: URL(string: base + path)!, timeoutInterval: 15)
+        guard let url = URL(string: base + path) else { throw PricesError.network("无效的物价接口地址") }
+        var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         let result: (Data, URLResponse)
         do {
@@ -147,10 +148,10 @@ final class PricesApi {
             })
     }
 
-    /// 某联盟某分类行情：只取第 1 页，按现价降序（同价保持接口顺序）；10 分钟内同键复用
-    func list(league: String, kind: PriceKind, category: String) async throws -> PriceSnapshot {
+    /// 某联盟某分类行情：只取第 1 页，按现价降序（同价保持接口顺序）；默认 10 分钟内同键复用，bypassMemo 时强制回源
+    func list(league: String, kind: PriceKind, category: String, bypassMemo: Bool = false) async throws -> PriceSnapshot {
         let key = "\(league)|\(kind.rawValue)|\(category)"
-        if let hit = memo[key], Date().timeIntervalSince(hit.at) < memoTTL {
+        if !bypassMemo, let hit = memo[key], Date().timeIntervalSince(hit.at) < memoTTL {
             return PriceSnapshot(entries: hit.snapshot.entries, fromCache: true, fetchedAt: hit.snapshot.fetchedAt, syncedAt: nil)
         }
         let seg = kind == .currency ? "Currencies" : "Uniques"

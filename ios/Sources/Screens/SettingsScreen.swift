@@ -57,7 +57,6 @@ struct SettingsScreen: View {
             .scrollPosition($position)
         }
         .background(Palette.bg)
-        .onChange(of: store.topTick["settings"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .task {
             meta = (try? store.gameData?.meta()) ?? [:]
             #if DEBUG

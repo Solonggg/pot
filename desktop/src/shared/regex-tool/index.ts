@@ -33,6 +33,17 @@ export interface TokenResult {
   collisions: string[]
 }
 
+const normCorpusCache = new WeakMap<Corpus, string[]>()
+
+function normalizedCorpus(corpus: Corpus): string[] {
+  let cached = normCorpusCache.get(corpus)
+  if (!cached || cached.length !== corpus.length) {
+    cached = corpus.map(normalize)
+    normCorpusCache.set(corpus, cached)
+  }
+  return cached
+}
+
 /**
  * 为目标词缀生成最优片段：优先零误命中的最短子串；
  * 无法完全区分时（词缀家族文本互相包含，游戏内亦然），给出误命中最少的最短子串
@@ -40,7 +51,7 @@ export interface TokenResult {
 export function bestToken(target: string, targetSet: Set<string>, corpus: Corpus): TokenResult | null {
   const segments = displaySegments(target)
   if (segments.length === 0) return null
-  const corpusNorm = corpus.map(normalize)
+  const corpusNorm = normalizedCorpus(corpus)
   const targetNormSet = new Set([...targetSet].map(normalize))
 
   let best: { sub: string; collisions: number[] } | null = null
@@ -52,9 +63,19 @@ export function bestToken(target: string, targetSet: Set<string>, corpus: Corpus
         const sub = segNorm.slice(i, i + len)
         if (SPECIAL.test(sub)) continue
         const collisions: number[] = []
+        // 剪枝：若碰撞数已不优于当前最优（更长或等长时 ≥ best，更短时 > best），提前中止扫描
+        const limit = best ? (sub.length < best.sub.length ? best.collisions.length + 1 : best.collisions.length) : Infinity
+        let pruned = false
         for (let c = 0; c < corpusNorm.length; c++) {
-          if (corpusNorm[c].includes(sub) && !targetNormSet.has(corpusNorm[c])) collisions.push(c)
+          if (corpusNorm[c].includes(sub) && !targetNormSet.has(corpusNorm[c])) {
+            collisions.push(c)
+            if (collisions.length >= limit) {
+              pruned = true
+              break
+            }
+          }
         }
+        if (pruned) continue
         // 优先级：误命中更少 > 更短
         if (!best || collisions.length < best.collisions.length || (collisions.length === best.collisions.length && sub.length < best.sub.length)) {
           best = { sub, collisions }

@@ -133,8 +133,13 @@ private func literal(_ text: Substring, plural: Bool) -> String {
     return plural ? escaped.replacing(/([A-Za-z])(?=\s|$)/) { $0.1 + "s?" } : escaped
 }
 
-/// 模板一行 → 整行匹配的正则：slots 为数值位置（poe2db 的 (a—b) 或交易站的 #），其余字面匹配
+private let regexCacheLock = NSLock()
+nonisolated(unsafe) private var lineRegexCache: [String: (NSRegularExpression, [ClosedRange<Double>?])?] = [:]
+
+/// 模板一行 → 整行匹配的正则（带缓存）：slots 为数值位置（poe2db 的 (a—b) 或交易站的 #），其余字面匹配
 private func lineRegex(_ line: String, poe2db: Bool) -> (NSRegularExpression, [ClosedRange<Double>?])? {
+    let key = (poe2db ? "1|" : "0|") + line
+    if let cached = regexCacheLock.withLock({ lineRegexCache[key] }) { return cached }
     var pattern = "^"
     var slots: [ClosedRange<Double>?] = []
     var rest = Substring(line)
@@ -155,8 +160,9 @@ private func lineRegex(_ line: String, poe2db: Bool) -> (NSRegularExpression, [C
         rest = rest[hit.upperBound...]
     }
     pattern += literal(rest, plural: !poe2db) + "$"
-    guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
-    return (re, slots)
+    let built: (NSRegularExpression, [ClosedRange<Double>?])? = (try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive])).map { ($0, slots) }
+    regexCacheLock.withLock { lineRegexCache[key] = built }
+    return built
 }
 
 /// 用英文模板一行去匹配描述，取出各数值原文
@@ -314,11 +320,11 @@ extension GameDataApi {
 
     // MARK: - 结果译文
 
-    /// 某类别全部词缀：词缀名|阶 → 三语文字
+    /// 某类别全部词缀：词缀名|阶 → 三语文字（仅收录有阶词缀）
     private func modTexts(classCode: String) throws -> [String: [(en: String, cn: String?, tw: String?)]] {
         try cached("marketModTexts|" + classCode) {
             var out: [String: [(en: String, cn: String?, tw: String?)]] = [:]
-            for r in try db.rows("SELECT name, tier, text_en, text_cn, text_tw, fixed FROM modifier WHERE class_code = ? ORDER BY id", [classCode]) {
+            for r in try db.rows("SELECT name, tier, text_en, text_cn, text_tw, fixed FROM modifier WHERE class_code = ? AND tier > 0 ORDER BY id", [classCode]) {
                 let fixed = r[5] == "1"
                 out["\(r[0] ?? "")|\(r[1] ?? "")", default: []].append((ranged(r[2], fixed: fixed) ?? "", ranged(r[3], fixed: fixed), ranged(r[4], fixed: fixed)))
             }
@@ -351,12 +357,18 @@ extension GameDataApi {
         if let code = classCode, let name = info?.name, let tier, let rows = (try? modTexts(classCode: code))?["\(name)|\(tier)"] {
             for row in rows {
                 let enLines = row.en.components(separatedBy: "\n")
-                guard let i = enLines.firstIndex(where: { captures($0, poe2db: true, in: plain) != nil }),
-                      let (values, slots) = captures(enLines[i], poe2db: true, in: plain) else { continue }
+                var matched: (index: Int, values: [String], slots: [ClosedRange<Double>?])?
+                for (idx, enLine) in enLines.enumerated() {
+                    if let hit = captures(enLine, poe2db: true, in: plain) {
+                        matched = (idx, hit.values, hit.slots)
+                        break
+                    }
+                }
+                guard let matched else { continue }
                 let lines = local(row).components(separatedBy: "\n")
                 guard lines.count == enLines.count else { continue }
-                guard let segs = fill(lines[i], poe2db: true, values, ranges: slots, lang: lang) else { continue }
-                return MarketModLine(text: lang == .en ? plain : joined(segs), segments: segs, side: side, tier: tier, range: slots.first ?? nil, sortKey: sortKey)
+                guard let segs = fill(lines[matched.index], poe2db: true, matched.values, ranges: matched.slots, lang: lang) else { continue }
+                return MarketModLine(text: lang == .en ? plain : joined(segs), segments: segs, side: side, tier: tier, range: matched.slots.first ?? nil, sortKey: sortKey)
             }
         }
         if lang != .en, let hash = mod.hash?.split(separator: ".").last.map(String.init),

@@ -40,7 +40,7 @@
   display: inline-block;
   height: 14px;
   border-radius: 3px;
-  background: color-mix(in srgb, var(--lift) 5%, transparent);
+  background: color-mix(in srgb, var(--border) 55%, transparent);
 }
 .skel-icon { width: 22px; height: 22px; border-radius: 4px; }
 .skel-name { flex: 1; max-width: 320px; }

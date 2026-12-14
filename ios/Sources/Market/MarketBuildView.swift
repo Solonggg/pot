@@ -401,11 +401,15 @@ struct MarketBuildView: View {
                 HStack(spacing: 6) {
                     ForEach(stat?.tiers ?? [], id: \.self) { t in
                         tierButton(t.tier > 0 ? "T\(t.tier) \(MarketText.num(t.min))+" : "≥ \(MarketText.num(t.min))", on: c.min == t.min) {
-                            edit { $0.conds[i].min = t.min }
+                            edit {
+                                if let idx = $0.conds.firstIndex(where: { $0.statId == c.statId }) {
+                                    $0.conds[idx].min = t.min
+                                }
+                            }
                         }
                     }
                     tierButton(store.t("ios.market.custom"), on: custom == c.statId) {
-                        customText = c.min.map(MarketText.num) ?? ""
+                        customText = c.min.map(MarketText.editableNum) ?? ""
                         custom = c.statId
                         customFocused = true
                     }
@@ -419,7 +423,11 @@ struct MarketBuildView: View {
                         .padding(.horizontal, 12).frame(height: 40)
                         .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
                     Button {
-                        edit { $0.conds[i].min = Double(customText.replacingOccurrences(of: ",", with: "")) }
+                        edit {
+                            if let idx = $0.conds.firstIndex(where: { $0.statId == c.statId }) {
+                                $0.conds[idx].min = StepPicker.parse(customText, bounds: nil)
+                            }
+                        }
                         custom = nil
                         customFocused = false
                     } label: {
@@ -600,7 +608,7 @@ struct StepPicker: View {
                     .opacity(typing ? 1 : 0)
                 if !typing {
                     Button {
-                        text = value.map { MarketText.num($0) } ?? ""
+                        text = value.map(MarketText.editableNum) ?? ""
                         typing = true
                     } label: {
                         Text(value.map { MarketText.num($0) + suffix } ?? none).font(.system(size: 16, weight: .semibold).monospacedDigit())
@@ -636,9 +644,17 @@ struct StepPicker: View {
         }
     }
 
-    /// 手填的数字：空或认不出为不限，超出范围收进范围
+    /// 手填的数字：空或认不出为不限，超出范围收进范围；同时兼容千分位 "1,000" 与小数逗号 "1,35"
     static func parse(_ text: String, bounds: ClosedRange<Double>?) -> Double? {
-        guard let v = Double(text.replacingOccurrences(of: ",", with: ".")) else { return nil }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        let normalized: String
+        if trimmed.wholeMatch(of: /^-?\d{1,3}(?:,\d{3})+(?:\.\d+)?$/) != nil {
+            normalized = trimmed.replacingOccurrences(of: ",", with: "")
+        } else {
+            normalized = trimmed.replacingOccurrences(of: ",", with: ".")
+        }
+        guard let v = Double(normalized) else { return nil }
         guard let bounds else { return v }
         return min(max(v, bounds.lowerBound), bounds.upperBound)
     }

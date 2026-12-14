@@ -7,12 +7,38 @@ import SwiftUI
 // MARK: - 文字
 
 enum MarketText {
-    /// 数值：大额取整带千分位，小额最多两位小数
-    static func num(_ x: Double) -> String {
+    private static let formatterLock = NSLock()
+    private static let formatters: [Int: NumberFormatter] = {
+        var map: [Int: NumberFormatter] = [:]
+        for digits in 0...2 {
+            let f = NumberFormatter()
+            f.numberStyle = .decimal
+            f.maximumFractionDigits = digits
+            map[digits] = f
+        }
+        return map
+    }()
+    private static let plainFormatter: NumberFormatter = {
         let f = NumberFormatter()
         f.numberStyle = .decimal
-        f.maximumFractionDigits = x >= 100 ? 0 : x >= 10 ? 1 : 2
-        return f.string(from: NSNumber(value: x)) ?? "\(x)"
+        f.usesGroupingSeparator = false
+        f.maximumFractionDigits = 2
+        return f
+    }()
+
+    /// 数值：大额取整带千分位，小额最多两位小数
+    static func num(_ x: Double) -> String {
+        let digits = x >= 100 ? 0 : x >= 10 ? 1 : 2
+        return formatterLock.withLock {
+            formatters[digits]?.string(from: NSNumber(value: x))
+        } ?? "\(x)"
+    }
+
+    /// 可编辑数值：不带千分位分隔符，避免把 "1,000" 误解析成 1.0
+    static func editableNum(_ x: Double) -> String {
+        formatterLock.withLock {
+            plainFormatter.string(from: NSNumber(value: x))
+        } ?? "\(x)"
     }
 
     /// 词缀文字去掉 # 和紧挨的正负号、百分号，做条件的短名
@@ -187,7 +213,9 @@ struct MarketScreen: View {
         stack = [.results]
         Task {
             await session.run(store.tradeApi, query: q, league: league)
-            store.market.markSeen(q, league: league, ids: session.ids)
+            if session.error == nil {
+                store.market.markSeen(q, league: league, ids: session.ids)
+            }
         }
     }
 }

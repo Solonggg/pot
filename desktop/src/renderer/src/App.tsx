@@ -17,7 +17,6 @@ import { useAppStore, type ViewKey } from './store'
 import type { DisplayLang } from './modifier/match'
 import { t } from './i18n'
 import './styles/controls.css'
-import './styles/modifier.css'
 import './styles/pager.css'
 import './styles/patches.css'
 import './styles/prices.css'
@@ -123,16 +122,30 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
 }
 
 export default function App(): JSX.Element {
-  const s = useAppStore()
-  const { view, lang, league } = s
+  const view = useAppStore((s) => s.view)
+  const lang = useAppStore((s) => s.lang)
+  const league = useAppStore((s) => s.league)
+  const setView = useAppStore((s) => s.setView)
+  const setLeague = useAppStore((s) => s.setLeague)
+  const setLang = useAppStore((s) => s.setLang)
+  const init = useAppStore((s) => s.init)
+  const settings = useAppStore((s) => s.settings)
+  const saveSettings = useAppStore((s) => s.saveSettings)
+  const patches = useAppStore((s) => s.patches)
+  const patchesLoaded = useAppStore((s) => s.patchesLoaded)
+  const patchesRefreshing = useAppStore((s) => s.patchesRefreshing)
+  const refreshPatches = useAppStore((s) => s.refreshPatches)
+  const translatePatch = useAppStore((s) => s.translatePatch)
+  const translatingId = useAppStore((s) => s.translatingId)
+  const translateError = useAppStore((s) => s.translateError)
 
   // 联盟下拉选项：联盟同步换库后整树重挂载，useMemo([]) 随新实例重新求值（模块级常量会锁死旧清单）
   const poe2Leagues = useMemo(() => modifier.leagues.filter((l) => l.realm === 'poe2'), [])
+  const isMac = window.pot?.platform === 'darwin'
 
   useEffect(() => {
-    s.init()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    init()
+  }, [init])
 
   return (
     <div className="app-shell">
@@ -145,7 +158,7 @@ export default function App(): JSX.Element {
           <Select
             ariaLabel={t('app.league', lang)}
             value={league}
-            onChange={s.setLeague}
+            onChange={setLeague}
             options={poe2Leagues.map((l) => ({ value: l.id, label: l.text }))}
           />
         </div>
@@ -156,21 +169,24 @@ export default function App(): JSX.Element {
           <Select
             ariaLabel={t('app.langSwitch', lang)}
             value={lang}
-            onChange={(v) => s.setLang(v as DisplayLang)}
+            onChange={(v) => setLang(v as DisplayLang)}
             options={LANGS.map((l) => ({ value: l.id, label: l.label }))}
           />
         </div>
-        <div className="window-actions" aria-label={t('app.windowControls', lang)}>
-          <button aria-label={t('app.min', lang)} onClick={() => window.pot.window.action('minimize')}>
-            —
-          </button>
-          <button aria-label={t('app.max', lang)} onClick={() => window.pot.window.action('maximize')}>
-            □
-          </button>
-          <button className="close" aria-label={t('app.close', lang)} onClick={() => window.pot.window.action('close')}>
-            ×
-          </button>
-        </div>
+        {/* macOS 原生左上角红绿灯已承担窗口控制，仅在非 macOS 渲染右上角窗口钮 */}
+        {!isMac && (
+          <div className="window-actions" aria-label={t('app.windowControls', lang)}>
+            <button aria-label={t('app.min', lang)} onClick={() => window.pot.window.action('minimize')}>
+              —
+            </button>
+            <button aria-label={t('app.max', lang)} onClick={() => window.pot.window.action('maximize')}>
+              □
+            </button>
+            <button className="close" aria-label={t('app.close', lang)} onClick={() => window.pot.window.action('close')}>
+              ×
+            </button>
+          </div>
+        )}
       </header>
 
       <aside className="sidebar">
@@ -180,7 +196,7 @@ export default function App(): JSX.Element {
               <div key={group} className="nav-group">
                 <div className="sidebar-label">{t(`nav.group.${group}`, lang)}</div>
                 {views.map((key) => (
-                  <button key={key} className={`nav-button${view === key ? ' active' : ''}`} onClick={() => s.setView(key)}>
+                  <button key={key} className={`nav-button${view === key ? ' active' : ''}`} onClick={() => setView(key)}>
                     {NAV_ICONS[key]}
                     <span>{t(`view.${key}.title`, lang)}</span>
                   </button>
@@ -190,7 +206,7 @@ export default function App(): JSX.Element {
           })}
         </nav>
         <div className="sidebar-foot">
-          <button className={`nav-button${view === 'settings' ? ' active' : ''}`} onClick={() => s.setView('settings')}>
+          <button className={`nav-button${view === 'settings' ? ' active' : ''}`} onClick={() => setView('settings')}>
             {NAV_ICONS['settings']}
             <span>{t('view.settings.title', lang)}</span>
           </button>
@@ -205,21 +221,22 @@ export default function App(): JSX.Element {
           {view === 'items' && <ItemsView />}
           {view === 'craftsim' && <CraftSimView lang={lang} />}
           {view === 'filter' && <FilterView />}
-          {view === 'atlas' && <AtlasMarksView lang={lang} settings={s.settings} onSaveSettings={s.saveSettings} />}
+          {view === 'atlas' && <AtlasMarksView lang={lang} settings={settings} onSaveSettings={saveSettings} />}
           {view === 'regex' && <RegexToolView lang={lang} />}
           {view === 'patches' && (
             <PatchesView
-              patches={s.patches}
-              refreshing={s.patchesRefreshing}
-              onRefresh={s.refreshPatches}
-              onTranslate={s.translatePatch}
-              translatingId={s.translatingId}
-              translateError={s.translateError}
+              patches={patches}
+              loaded={patchesLoaded}
+              refreshing={patchesRefreshing}
+              onRefresh={refreshPatches}
+              onTranslate={translatePatch}
+              translatingId={translatingId}
+              translateError={translateError}
             />
           )}
-          {view === 'settings' && <SettingsView settings={s.settings} onSaveSettings={s.saveSettings} />}
-          {view === 'l10n' && <L10nView settings={s.settings} onSaveSettings={s.saveSettings} />}
-          {view === 'fx' && <FxView settings={s.settings} onSaveSettings={s.saveSettings} />}
+          {view === 'settings' && <SettingsView settings={settings} onSaveSettings={saveSettings} />}
+          {view === 'l10n' && <L10nView settings={settings} onSaveSettings={saveSettings} />}
+          {view === 'fx' && <FxView settings={settings} onSaveSettings={saveSettings} />}
         </section>
       </main>
     </div>

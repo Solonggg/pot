@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import { FilterView } from '@/views/FilterView'
+import { invalidateGameDataCache } from '@/lib/gamedataCache'
 import { useAppStore } from '@/store'
 import type { AppSettings } from '@shared/auth'
 import type { ItemFilterStatus } from '@shared/filter/model'
@@ -28,6 +29,7 @@ let saveMock: ReturnType<typeof vi.fn>
 let applyMock: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
+  invalidateGameDataCache()
   saveMock = vi.fn(async (s: AppSettings) => s)
   applyMock = vi.fn(async () => ({ ok: true }))
   ;(window as unknown as { pot: unknown }).pot = {
@@ -78,8 +80,10 @@ describe('FilterView', () => {
     render(<FilterView />)
     await vi.waitFor(() => expect(window.pot.filter.catalog).toHaveBeenCalled())
     fireEvent.change(screen.getByRole('textbox', { name: '搜索规则或物品：中/繁/英' }), { target: { value: '神圣' } })
-    await vi.waitFor(() => expect(screen.queryByText('知识卷轴')).toBeNull())
-    expect(screen.getByText('顶级通货')).toBeTruthy()
+    await vi.waitFor(() => {
+      expect(screen.queryByText('知识卷轴')).toBeNull()
+      expect(screen.getByText('顶级通货')).toBeTruthy()
+    })
   })
 
   it('切换分类后分组标题不残留', () => {

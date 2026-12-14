@@ -9,7 +9,6 @@ export type WindowAction = 'minimize' | 'maximize' | 'close'
 /** IPC 通道名（集中定义，禁止散落字符串） */
 export const IPC = {
   windowAction: 'window:action',
-  windowIsMaximized: 'window:is-maximized',
   regexPresetsList: 'regexPresets:list',
   regexPresetsSave: 'regexPresets:save',
   regexPresetsRemove: 'regexPresets:remove',
@@ -98,7 +97,6 @@ export interface PotApi {
   gameData(): Promise<GameData>
   window: {
     action(action: WindowAction): void
-    isMaximized(): Promise<boolean>
   }
   regexPresets: {
     list(): Promise<RegexPreset[]>

@@ -10,20 +10,40 @@ import { execFile } from 'child_process'
 import { createHash } from 'crypto'
 import {
   copyFileSync,
+  createReadStream,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
-  writeFileSync
+  statSync
 } from 'fs'
 import { join } from 'path'
+import { writeJsonAtomic } from '../lib/storage'
 import { readIndex, restoreGgpk } from './sidecar'
 import type { BackupMeta } from './types'
 
-/** 计算文件 sha256（十六进制小写全量）。 */
+/** 计算文件 sha256（十六进制小写全量，同步版本保留兼容）。 */
 export function sha256File(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex')
+}
+
+/** 异步流式 sha256 + 按 (path, size, mtimeMs) 记忆化，避免 110MB _.index.bin 反复阻塞主线程。 */
+const shaCache = new Map<string, { size: number; mtimeMs: number; sha: string }>()
+
+export async function sha256FileAsync(file: string): Promise<string> {
+  const st = statSync(file)
+  const hit = shaCache.get(file)
+  if (hit && hit.size === st.size && hit.mtimeMs === st.mtimeMs) return hit.sha
+  const sha = await new Promise<string>((resolve, reject) => {
+    const hash = createHash('sha256')
+    const stream = createReadStream(file)
+    stream.on('data', (chunk) => hash.update(chunk))
+    stream.on('end', () => resolve(hash.digest('hex')))
+    stream.on('error', reject)
+  })
+  shaCache.set(file, { size: st.size, mtimeMs: st.mtimeMs, sha })
+  return sha
 }
 
 /**
@@ -119,7 +139,7 @@ export async function currentIndexSha(gamePath: string): Promise<string> {
     return (await readIndex(st.root)).sha256
   }
   const idx = indexPath(gamePath)
-  return existsSync(idx) ? sha256File(idx) : ''
+  return existsSync(idx) ? await sha256FileAsync(idx) : ''
 }
 
 /**
@@ -152,7 +172,7 @@ export async function createBackup(
       bundleName,
       storage: 'ggpk'
     }
-    writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
+    writeJsonAtomic(metaFile, meta)
     return { dir, meta }
   }
 
@@ -161,7 +181,7 @@ export async function createBackup(
   if (!existsSync(idx)) {
     throw new Error(`找不到 _.index.bin：${idx}`)
   }
-  const sha = sha256File(idx)
+  const sha = await sha256FileAsync(idx)
   // 已有「同 sha 且同 gamePath」基线备份则复用（不覆盖首个干净基线）；同 sha 异路径不复用。
   const reusable = findReusableBackup(userDataDir, sha, gamePath)
   if (reusable) return reusable
@@ -179,7 +199,7 @@ export async function createBackup(
     bundleName,
     storage: 'loose'
   }
-  writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
+  writeJsonAtomic(metaFile, meta)
   return { dir, meta }
 }
 
@@ -198,7 +218,7 @@ export async function stampPatchedHash(
   meta.patchedIndexSha256 = await currentIndexSha(gamePath)
   meta.patchedAt = new Date().toISOString()
   if (ggpkMeta) meta.ggpkMeta = ggpkMeta
-  writeFileSync(metaFile, JSON.stringify(meta, null, 2), 'utf8')
+  writeJsonAtomic(metaFile, meta)
   return meta
 }
 

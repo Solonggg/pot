@@ -68,9 +68,9 @@ function createMainWindow(): BrowserWindow {
     if (process.platform !== 'darwin') app.quit()
   })
 
-  // 外部链接一律走系统浏览器
+  // 外部链接只放行 http/https 并走系统浏览器
   win.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url)
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url)
     return { action: 'deny' }
   })
 
@@ -106,14 +106,15 @@ app.whenReady().then(() => {
   ensureGameData().catch(() => {})
   // 物价后台同步调度：读 settings，缺失/超 4h 立即异步同步 + 30min tick（autoSyncPrices=false 不调度）
   pricesSync.schedule()
-  const win = createMainWindow()
+  createMainWindow()
 
-  ipcMain.on(IPC.windowAction, (_event, action: WindowAction) => {
-    if (action === 'minimize') win.minimize()
-    else if (action === 'maximize') win.isMaximized() ? win.unmaximize() : win.maximize()
-    else if (action === 'close') win.close()
+  ipcMain.on(IPC.windowAction, (event, action: WindowAction) => {
+    const target = BrowserWindow.fromWebContents(event.sender)
+    if (!target || target.isDestroyed()) return
+    if (action === 'minimize') target.minimize()
+    else if (action === 'maximize') target.isMaximized() ? target.unmaximize() : target.maximize()
+    else if (action === 'close') target.close()
   })
-  ipcMain.handle(IPC.windowIsMaximized, () => win.isMaximized())
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()

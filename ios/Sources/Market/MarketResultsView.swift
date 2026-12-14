@@ -193,7 +193,13 @@ struct MarketResultsView: View {
     }
 
     @ViewBuilder private var footer: some View {
-        if session.hasMore {
+        if let err = session.loadMoreError {
+            VStack(spacing: 8) {
+                Text(errorText(err)).font(.system(size: 12.5)).foregroundStyle(Palette.dangerText).multilineTextAlignment(.center)
+                SecondaryButton(title: store.t("ios.error.retry")) { rerun { await session.loadMore(store.tradeApi) } }
+            }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+        } else if session.hasMore {
             ProgressView().tint(Palette.gold).frame(height: 60)
                 .onAppear { rerun { await session.loadMore(store.tradeApi) } }
         } else {

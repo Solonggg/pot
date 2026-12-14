@@ -74,40 +74,10 @@
   "tw": "收起基底面板",
   "en": "Collapse base panel"
  },
- "ios.items.detail": {
-  "cn": "详情",
-  "tw": "詳情",
-  "en": "Details"
- },
  "ios.settings.displayLang": {
   "cn": "显示语言",
   "tw": "顯示語言",
   "en": "Language"
- },
- "ios.settings.section.display": {
-  "cn": "显示",
-  "tw": "顯示",
-  "en": "Display"
- },
- "ios.settings.section.league": {
-  "cn": "联盟",
-  "tw": "聯盟",
-  "en": "League"
- },
- "ios.settings.section.prices": {
-  "cn": "物价同步",
-  "tw": "物價同步",
-  "en": "Price Sync"
- },
- "ios.settings.section.data": {
-  "cn": "数据版本",
-  "tw": "資料版本",
-  "en": "Data Version"
- },
- "ios.settings.section.about": {
-  "cn": "关于",
-  "tw": "關於",
-  "en": "About"
  },
  "ios.settings.leagueCurrent": {
   "cn": "当前赛季",
@@ -405,9 +375,9 @@
   "en": "Suffixes are full"
  },
  "ios.craft.blockNothingToRemove": {
-  "cn": "没有可移除的词缀（分裂、工艺词缀不可移除）",
-  "tw": "沒有可移除的詞綴（分裂、工藝詞綴不可移除）",
-  "en": "Nothing to remove (fractured and crafted modifiers stay)"
+  "cn": "没有可移除的词缀（分裂词缀不可移除）",
+  "tw": "沒有可移除的詞綴（分裂詞綴不可移除）",
+  "en": "Nothing to remove (fractured modifiers stay)"
  },
  "ios.craft.blockPoolEmpty": {
   "cn": "词缀池里没有可以出的词缀",

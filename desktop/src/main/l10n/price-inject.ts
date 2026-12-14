@@ -30,8 +30,9 @@ export function formatPrice(priceInExalted: number, divinePrice: number): string
     const shown = div >= 10 ? Math.round(div).toString() : div.toFixed(1)
     return `${shown}D`
   }
-  // < 1 Divine：以崇高石取整展示。
-  return `${Math.round(priceInExalted)}E`
+  // < 1 Divine：以崇高石取整展示；不足 0.5 崇高不注入 "0E"
+  const ex = Math.round(priceInExalted)
+  return ex > 0 ? `${ex}E` : ''
 }
 
 /** 从缓存取某 kind 的全部条目（合并各分类；同名取价格更高者以防重复，
@@ -59,13 +60,13 @@ export function uniqueEntries(cache: PricesCache): PriceEntry[] {
   return entriesOf(cache, 'unique')
 }
 
-/** 当前联盟的 divinePrice（1 Divine = N Exalted）；缺失回退 1（则 div 恒 <1 走 E 分支）。 */
+/** 当前联盟的 divinePrice（1 Divine = N Exalted）；缺失返回 0（formatPrice 跳过注入，避免误把崇高标成神圣）。 */
 export function divinePriceOf(cache: PricesCache): number {
   const lg =
     cache.meta.leagues.find((l) => l.value === cache.league) ??
     cache.meta.leagues.find((l) => l.isCurrent) ??
     cache.meta.leagues[0]
-  return lg && lg.divinePrice > 0 ? lg.divinePrice : 1
+  return lg && lg.divinePrice > 0 ? lg.divinePrice : 0
 }
 
 function toSuffixMap(cache: PricesCache, entries: PriceEntry[]): Map<string, string> {

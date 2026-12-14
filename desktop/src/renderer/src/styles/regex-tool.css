@@ -4,7 +4,7 @@
 .regex-scenebar { padding: var(--page-pad) var(--page-pad-r) 0 var(--page-pad); }
 .regex-scenebar + .regex-layout { padding-top: 0; }
 
-.regex-layout { min-height: 100%; display: grid; grid-template-columns: minmax(560px, 1fr) 380px; gap: var(--block-gap); padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); align-items: start; }
+.regex-layout { min-height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--block-gap); padding: var(--page-pad) var(--page-pad-r) var(--page-pad) var(--page-pad); align-items: start; }
 .regex-left { display: grid; gap: var(--block-gap); }
 .regex-panel { border: 1px solid var(--border); border-radius: 3px; background: var(--surface); padding: 14px; }
 .regex-panel h4 { margin: 0 0 10px; font: 600 14px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); }

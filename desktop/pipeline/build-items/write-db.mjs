@@ -23,8 +23,6 @@ import {
  * @returns {number} item_base_detail 写入行数
  */
 export function writeItemDetails(db, items) {
-  db.exec('DELETE FROM item_base_detail')
-
   // craft_class 58 细类码（item_class 剔除粗类）——base class_code 名匹配用（同 迁移期 rebuild 脚本 resolveBase）。
   const COARSE = new Set(['Gem', 'Currency', 'Charm', 'Map Fragment', 'Vault Key', 'Jewel', 'Unique', 'Wombgift'])
   const craftClassCodes = new Set(
@@ -57,25 +55,31 @@ export function writeItemDetails(db, items) {
   let n = 0
   let currencyBlanked = 0
   db.exec('BEGIN')
-  for (const [slug, d] of Object.entries(items)) {
-    const nameEn = d.en.name
-    const isCurrency = d.group === 'currency'
-    const kind = isCurrency ? 'currency' : 'base'
-    const classCode = isCurrency ? 'Currency' : resolveBase(d.cls, nameEn) ?? 'Currency'
-    const id = itemId(kind, nameEn)
-    const icon = d.icon ?? null
-    // 三语名取自同页 cn/tw 的 tooltip 标题（先写入的域已有名称时不覆盖）
-    upItem.run(id, kind, classCode, nameEn, d.cn?.name ?? null, d.tw?.name ?? null, null, null, null, icon, id)
-    if (!isCurrency) insRef.run(slug, id)
-    // 通货行 tt_* 置 NULL（读侧 JOIN item_currency_detail 取单源）；base 行存 tooltip JSON。
-    const ttEn = isCurrency ? null : JSON.stringify(d.en)
-    const ttCn = isCurrency ? null : d.cn ? JSON.stringify(d.cn) : null
-    const ttTw = isCurrency ? null : d.tw ? JSON.stringify(d.tw) : null
-    if (isCurrency) currencyBlanked++
-    const info = insBase.run(id, slug, d.cls, d.group, icon, ttEn, ttCn, ttTw)
-    if (info.changes) n++
+  try {
+    db.exec('DELETE FROM item_base_detail')
+    for (const [slug, d] of Object.entries(items)) {
+      const nameEn = d.en.name
+      const isCurrency = d.group === 'currency'
+      const kind = isCurrency ? 'currency' : 'base'
+      const classCode = isCurrency ? 'Currency' : resolveBase(d.cls, nameEn) ?? 'Currency'
+      const id = itemId(kind, nameEn)
+      const icon = d.icon ?? null
+      // 三语名取自同页 cn/tw 的 tooltip 标题（先写入的域已有名称时不覆盖）
+      upItem.run(id, kind, classCode, nameEn, d.cn?.name ?? null, d.tw?.name ?? null, null, null, null, icon, id)
+      if (!isCurrency) insRef.run(slug, id)
+      // 通货行 tt_* 置 NULL（读侧 JOIN item_currency_detail 取单源）；base 行存 tooltip JSON。
+      const ttEn = isCurrency ? null : JSON.stringify(d.en)
+      const ttCn = isCurrency ? null : d.cn ? JSON.stringify(d.cn) : null
+      const ttTw = isCurrency ? null : d.tw ? JSON.stringify(d.tw) : null
+      if (isCurrency) currencyBlanked++
+      const info = insBase.run(id, slug, d.cls, d.group, icon, ttEn, ttCn, ttTw)
+      if (info.changes) n++
+    }
+    db.exec('COMMIT')
+  } catch (err) {
+    db.exec('ROLLBACK')
+    throw err
   }
-  db.exec('COMMIT')
   console.log(`[build-items] item_base_detail 写入 ${n} 行（通货行 tt_* 置空 ${currencyBlanked}，读侧 JOIN item_currency_detail 取单源）`)
   fillSearchKeys(db)
   return n

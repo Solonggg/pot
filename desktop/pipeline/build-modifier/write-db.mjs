@@ -154,11 +154,11 @@ export function writeModifierDb(db, modifierObj, craftCurrencyNames = {}, opts =
   // 脊柱行不存在时新建（INSERT OR IGNORE 与既有 poe2db 行收敛），market_name_* 存 feed 原文三语。
   db.exec('UPDATE item SET market_id=NULL, market_sort=NULL, market_name_cn=NULL, market_name_tw=NULL, market_image=NULL WHERE market_id IS NOT NULL')
   const upMarket = db.prepare(
-    "UPDATE item SET market_id=?, market_sort=?, market_name_cn=?, market_name_tw=?, market_image=? WHERE kind='currency' AND name_en=?"
+    'UPDATE item SET market_id=?, market_sort=?, market_name_cn=?, market_name_tw=?, market_image=? WHERE id=?'
   )
   ;(modifierObj.currencies ?? []).forEach((c, i) => {
     const id = spine('currency', 'Currency', c.en, c.cn, c.tw)
-    upMarket.run(c.id, i, c.cn ?? null, c.tw ?? null, c.image ?? null, c.en)
+    upMarket.run(c.id, i, c.cn ?? null, c.tw ?? null, c.image ?? null, id)
     stat.currencies++
     insRef.run('trade2-currency', c.id, id)
   })

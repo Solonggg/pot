@@ -218,6 +218,7 @@ const tw: Record<string, string> = {
   'patches.checking': '檢查中…',
   'patches.checkNew': '檢查新補丁',
   'patches.translated': '已譯',
+  'patches.translateFailed': '翻譯失敗',
   'favorites.empty': '還沒有收藏。在搜索結果的物品詳情裡點星標即可收藏快照。',
   'favorites.goSearch': '去市場搜索',
   'favorites.count': '共 {n} 條收藏快照',

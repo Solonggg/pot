@@ -3,6 +3,7 @@ import { Select } from '../components/Select'
 import { Switch } from '../components/Switch'
 import { modifier } from '../modifier'
 import { type AppSettings, type GameClientKind, type GameClientLang, type GamePathCandidate } from '@shared/auth'
+import { useAppStore, SYNC_DOMAIN_ORDER } from '../store'
 import { useT } from '../i18n'
 
 /** 客户端类型文案 */
@@ -282,93 +283,28 @@ function relativeTime(iso: string, t: (key: string, vars?: Record<string, string
   return t('time.daysAgo', { n: Math.floor(hr / 24) })
 }
 
-/** 单域同步进度（datasync:progress 通道推送）：done/total 或阶段文案。 */
-interface SyncProgress {
-  phase: string
-  done?: number
-  total?: number
-}
-
-/** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；每域显示上次同步时间、进行中进度与失败提示。
- *  可同步域（全部同步串行序）：联盟 → 词缀词库 → 做装数据 → 技能/通货/暗金详情 → 实时物价 → 官方补丁公告。
- *  词库/做装/详情走 datasync 通道（落 userData/game.db 工作副本）；物价/补丁走各自既有通道。
- *  异界无网络管线，数据随 App 版本内置更新，不在此提供同步。 */
-function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
+/** 卡片三「数据同步」：逐域手动同步 + 顶部「全部同步」批量串行；同步态托管在 zustand，
+ *  避免 datasync:changed 触发 <App key={dataEpoch} /> 重挂载后丢失进度或允许重复触发。 */
+function DataSyncCard(): JSX.Element {
   const t = useT()
-  const [pricesAt, setPricesAt] = useState('')
-  const [patchesAt, setPatchesAt] = useState('')
-  // 特效分类上次同步时刻（读只读维度缓存 builtAt，无扫描开销）
-  const [fxdimsAt, setFxdimsAt] = useState('')
-  // datasync 各域上次同步时刻（读 datasync 状态）
-  const [syncAt, setSyncAt] = useState<Record<string, string>>({})
-  // 各域上次失败文案（金色纪律：警示用 --warn 暖橙，不引入红色）；成功即清空
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  // 各域进行中进度（datasync:progress 推送；同步结束清空）
-  const [progress, setProgress] = useState<Record<string, SyncProgress>>({})
-  // 当前正在同步的域 key（串行，同一时刻至多一个）；批量时逐域点亮
-  const [running, setRunning] = useState<string | null>(null)
-  const [allRunning, setAllRunning] = useState(false)
+  const running = useAppStore((s) => s.syncRunning)
+  const allRunning = useAppStore((s) => s.syncAllRunning)
+  const syncAt = useAppStore((s) => s.syncAt)
+  const errors = useAppStore((s) => s.syncErrors)
+  const progress = useAppStore((s) => s.syncProgress)
+  const loadSyncStatus = useAppStore((s) => s.loadSyncStatus)
+  const runSyncDomain = useAppStore((s) => s.runSyncDomain)
+  const runSyncAll = useAppStore((s) => s.runSyncAll)
 
-  // 上次同步时刻：物价读持久缓存（不触发网络）；datasync 各域读 datasync 状态；补丁仅本会话内更新
   useEffect(() => {
-    window.pot.prices.syncStatus().then((s) => {
-      if (s.syncedAt) setPricesAt(s.syncedAt)
-    })
-    window.pot.datasync.status().then((st) => {
-      const at: Record<string, string> = {}
-      const err: Record<string, string> = {}
-      for (const key of ['leagues', 'modifier', 'craft', 'gamedetails', 'items']) {
-        const rec = st[key]
-        if (rec?.lastSyncAt) at[key] = rec.lastSyncAt
-        if (rec?.lastError) err[key] = rec.lastError
-      }
-      setSyncAt((s) => ({ ...s, ...at }))
-      setErrors((e) => ({ ...e, ...err }))
-    })
-    // 特效分类上次同步时刻：只读维度缓存（绝不哈希、绝不扫描），取 builtAt
-    window.pot.gamefiles.fxDims().then((r) => {
-      if (r.builtAt) setFxdimsAt(r.builtAt)
-    })
-    // 订阅进度：仅记录当前进行中域的最新进度
-    const off = window.pot.datasync.onProgress((ev) => {
-      setProgress((p) => ({ ...p, [ev.domain]: { phase: ev.phase, done: ev.done, total: ev.total } }))
-    })
-    return off
-  }, [])
+    loadSyncStatus()
+  }, [loadSyncStatus])
 
-  const syncPrices = async (): Promise<void> => {
-    const r = await window.pot.prices.sync(settings.defaultLeague)
-    setPricesAt(r.syncedAt)
-  }
-  const syncPatches = async (): Promise<void> => {
-    await window.pot.patches.refresh()
-    setPatchesAt(new Date().toISOString())
-  }
-  // datasync 域通道：run 返回 { ok, error }，失败抛错交 runOne 统一记录；成功更新该域时刻
-  const syncDatasync = (key: string) => async (): Promise<void> => {
-    const r = await window.pot.datasync.run(key)
-    if (!r.ok) throw new Error(r.error || 'sync failed')
-    setSyncAt((s) => ({ ...s, [key]: new Date().toISOString() }))
-  }
-  // 特效分类：主动扫描重建维度缓存（用户主动路径）；失败抛错交 runOne 统一记录，成功记 builtAt
-  const syncFxDims = async (): Promise<void> => {
-    const r = await window.pot.gamefiles.fxDimsSync()
-    if (!r.ok) throw new Error(r.error || 'sync failed')
-    setFxdimsAt(r.builtAt ?? new Date().toISOString())
-  }
-
-  // 全部同步串行序：联盟 → 词库 → 做装 → 详情 → 物价 → 补丁（新域插在游戏数据侧，物价/补丁殿后）
-  // 联盟打头：物价与搜索都按联盟取数，先拿到最新赛季再同步其余域
-  const domains: { key: string; label: string; at: string; run: () => Promise<void> }[] = [
-    { key: 'leagues', label: t('settings.sync.leagues'), at: syncAt.leagues ?? '', run: syncDatasync('leagues') },
-    { key: 'modifier', label: t('settings.sync.modifier'), at: syncAt.modifier ?? '', run: syncDatasync('modifier') },
-    { key: 'craft', label: t('settings.sync.craft'), at: syncAt.craft ?? '', run: syncDatasync('craft') },
-    { key: 'gamedetails', label: t('settings.sync.gamedetails'), at: syncAt.gamedetails ?? '', run: syncDatasync('gamedetails') },
-    { key: 'items', label: t('settings.sync.items'), at: syncAt.items ?? '', run: syncDatasync('items') },
-    { key: 'fxdims', label: t('settings.sync.fxdims'), at: fxdimsAt, run: syncFxDims },
-    { key: 'prices', label: t('settings.sync.prices'), at: pricesAt, run: syncPrices },
-    { key: 'patches', label: t('settings.sync.patches'), at: patchesAt, run: syncPatches }
-  ]
+  const domains = SYNC_DOMAIN_ORDER.map((key) => ({
+    key,
+    label: t(`settings.sync.${key}`),
+    at: syncAt[key] ?? ''
+  }))
 
   /** 进行中域的进度文案：有 done/total 显示计数，否则回退「同步中…」。 */
   const progressText = (key: string): string => {
@@ -379,44 +315,13 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
     return t('settings.sync.syncing')
   }
 
-  const runOne = async (key: string, run: () => Promise<void>): Promise<void> => {
-    setRunning(key)
-    setProgress((p) => ({ ...p, [key]: { phase: 'start' } }))
-    try {
-      await run()
-      setErrors((e) => ({ ...e, [key]: '' })) // 成功清除该域错误
-    } catch (err) {
-      // 单域失败不阻塞其它；错误不再静默，记入该域行内提示（网络波动时可重试）
-      setErrors((e) => ({ ...e, [key]: err instanceof Error ? err.message : String(err) }))
-    } finally {
-      setRunning(null)
-      setProgress((p) => ({ ...p, [key]: { phase: 'done' } }))
-    }
-  }
-
-  const runAll = async (): Promise<void> => {
-    setAllRunning(true)
-    for (const d of domains) {
-      setRunning(d.key)
-      setProgress((p) => ({ ...p, [d.key]: { phase: 'start' } }))
-      try {
-        await d.run()
-        setErrors((e) => ({ ...e, [d.key]: '' }))
-      } catch (err) {
-        setErrors((e) => ({ ...e, [d.key]: err instanceof Error ? err.message : String(err) }))
-      }
-    }
-    setRunning(null)
-    setAllRunning(false)
-  }
-
   const anyBusy = running != null || allRunning
 
   return (
     <section className="settings-card">
       <div className="settings-card-head">
         <h3>{t('settings.section.sync')}</h3>
-        <button className="btn primary" disabled={anyBusy} onClick={runAll}>
+        <button className="btn primary" disabled={anyBusy} onClick={() => void runSyncAll()}>
           {allRunning ? t('settings.sync.allRunning') : t('settings.sync.all')}
         </button>
       </div>
@@ -438,7 +343,7 @@ function DataSyncCard({ settings }: { settings: AppSettings }): JSX.Element {
                 t('settings.sync.never')
               )}
             </span>
-            <button className="btn ghost" disabled={anyBusy} onClick={() => runOne(d.key, d.run)}>
+            <button className="btn ghost" disabled={anyBusy} onClick={() => void runSyncDomain(d.key)}>
               {running === d.key ? t('settings.sync.syncing') : t('settings.sync.action')}
             </button>
           </div>
@@ -486,7 +391,7 @@ export function SettingsView({
     <div className="settings-layout">
       <div className="settings-main">
         <GameCard settings={settings} onSaveSettings={onSaveSettings} />
-        <DataSyncCard settings={settings} />
+        <DataSyncCard />
         <AppSettingsCard settings={settings} onSaveSettings={onSaveSettings} />
       </div>
       <aside className="settings-side">

@@ -26,8 +26,8 @@ const EXPECTED_TABLES = [
   'modifier_exclusion', 'modifier_weight', 'modifier_pool',
   // trade / 通货查找 7
   'trade_item', 'item_term', 'market_filter', 'market_filter_option', 'league',
-  // 异界标记 2
-  'atlas_mark_affix', 'expedition_rumour',
+  // 异界标记 3
+  'atlas_mark_affix', 'expedition_rumour', 'atlas_map',
   // 单行 1
   'meta'
 ]

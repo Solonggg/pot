@@ -171,8 +171,9 @@ final class GameDataApi: @unchecked Sendable {
             for r in try db.rows("SELECT name_en, NULL, market_name_tw FROM item WHERE market_id IS NOT NULL")
                 + db.rows("SELECT term_en, NULL, term_tw FROM item_term")
                 + db.rows("""
-                    SELECT i.name_en, i.name_cn, i.name_tw FROM item i
-                    WHERE EXISTS (SELECT 1 FROM item_ref r WHERE r.item_id = i.id AND r.source LIKE 'poe2db-%')
+                    SELECT DISTINCT i.name_en, i.name_cn, i.name_tw, i.id
+                    FROM item_ref r JOIN item i ON i.id = r.item_id
+                    WHERE r.source LIKE 'poe2db-%' ORDER BY i.id
                     """) {
                 out[r[0] ?? ""] = CurrencyAliasEntry(cn: r[1], tw: r[2])
             }
@@ -311,7 +312,7 @@ final class GameDataApi: @unchecked Sendable {
     func itemIcons() throws -> [String: String] {
         try cached("itemIcons") {
             var out: [String: String] = [:]
-            for r in try db.rows("SELECT name_en, icon FROM item WHERE icon IS NOT NULL") { out[r[0] ?? ""] = r[1] }
+            for r in try db.rows("SELECT name_en, icon FROM item WHERE icon IS NOT NULL ORDER BY id") { out[r[0] ?? ""] = r[1] }
             return out
         }
     }

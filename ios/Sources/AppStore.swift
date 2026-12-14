@@ -123,10 +123,12 @@ final class AppStore {
     /// 再点当前底部标签：通知该页滚回顶部
     func scrollToTop(_ tab: String) { topTick[tab, default: 0] += 1 }
 
-    /// 降下当前弹层，动画结束后清空
+    /// 降下当前弹层，动画结束后仅清空对应那一层（避免快速连续弹出新弹层被旧回调误清）
     func dismissSheet() {
-        guard sheet != nil else { return }
-        withAnimation(.easeIn(duration: 0.2)) { sheetShown = false } completion: { self.sheet = nil }
+        guard let currentId = sheet?.id else { return }
+        withAnimation(.easeIn(duration: 0.2)) { sheetShown = false } completion: {
+            if self.sheet?.id == currentId { self.sheet = nil }
+        }
     }
 
     /// 弹出全局弹层：floating 为 true 是贴底悬浮卡，否则是底部弹层；关闭用 dismissSheet

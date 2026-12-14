@@ -13,7 +13,6 @@ import '@fontsource-variable/noto-serif-sc'
 import App from './App'
 import { useAppStore } from './store'
 import './styles/tokens.css'
-import './styles/poe2-ui.css'
 import './styles/shell.css'
 
 /**

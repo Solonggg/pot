@@ -8,6 +8,7 @@
  * author: wangjie
  */
 import { join } from 'path'
+import { statSync } from 'fs'
 import { app } from 'electron'
 import {
   cacheKey,
@@ -29,16 +30,40 @@ const TICK_MS = 30 * 60 * 1000
 
 const cacheFile = (): string => join(app.getPath('userData'), 'prices-cache.json')
 
+/** 内存缓存（按 path + mtimeMs + size 校验），避免 PricesView 打开时 17 次同步重读解析大 JSON。 */
+let memCache: { file: string; mtimeMs: number; size: number; value: PricesCache } | null = null
+
 /** 读持久缓存（结构版本不符视为缺失，返回 null 触发重新同步） */
 export function readCache(): PricesCache | null {
-  const c = readJson<PricesCache | null>(cacheFile(), null)
-  if (!c || c.version !== PRICES_CACHE_VERSION) return null
-  return c
+  const file = cacheFile()
+  try {
+    const st = statSync(file)
+    if (memCache && memCache.file === file && memCache.mtimeMs === st.mtimeMs && memCache.size === st.size) {
+      return memCache.value
+    }
+    const c = readJson<PricesCache | null>(file, null)
+    if (!c || c.version !== PRICES_CACHE_VERSION) {
+      memCache = null
+      return null
+    }
+    memCache = { file, mtimeMs: st.mtimeMs, size: st.size, value: c }
+    return c
+  } catch {
+    memCache = null
+    return null
+  }
 }
 
 /** 原子落盘持久缓存 */
 export function writeCache(cache: PricesCache): void {
-  writeJsonAtomic(cacheFile(), cache)
+  const file = cacheFile()
+  writeJsonAtomic(file, cache)
+  try {
+    const st = statSync(file)
+    memCache = { file, mtimeMs: st.mtimeMs, size: st.size, value: cache }
+  } catch {
+    memCache = null
+  }
 }
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms))
@@ -50,6 +75,7 @@ const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
  */
 export class PricesSync {
   private inFlight: Promise<PricesCache> | null = null
+  private inFlightLeague: string | null = null
   private timer: ReturnType<typeof setInterval> | null = null
 
   constructor(
@@ -64,12 +90,19 @@ export class PricesSync {
 
   /**
    * 全量同步当前（或指定）联盟：串行 kind×category + 类间延迟，单飞。
-   * 完成即原子落盘并返回缓存。并发调用复用同一在途 promise。
+   * 同联盟并发调用复用同一在途 promise；若切换了联盟，则等在途结束后自动对新联盟执行一次同步。
    */
   syncAll(leagueOverride?: string): Promise<PricesCache> {
-    if (this.inFlight) return this.inFlight
-    this.inFlight = this.doSync(leagueOverride ?? this.getLeague()).finally(() => {
+    const requested = leagueOverride ?? this.getLeague()
+    if (this.inFlight) {
+      if (this.inFlightLeague === requested) return this.inFlight
+      const prev = this.inFlight
+      return prev.catch(() => null).then(() => this.syncAll(requested))
+    }
+    this.inFlightLeague = requested
+    this.inFlight = this.doSync(requested).finally(() => {
       this.inFlight = null
+      this.inFlightLeague = null
     })
     return this.inFlight
   }
@@ -83,21 +116,31 @@ export class PricesSync {
       meta.leagues[0]?.value ??
       league
 
-    const data: Record<string, PriceEntry[]> = {}
+    const prev = readCache()
+    // 同联盟增量兜底：单类失败时保留上次有效缓存，不把已有物价清成空白
+    const data: Record<string, PriceEntry[]> = prev && prev.league === target ? { ...prev.data } : {}
+    let succeeded = 0
+    let attempted = 0
     const kinds: { kind: PriceKind; cats: string[] }[] = [
       { kind: 'currency', cats: meta.currency.map((c) => c.apiId) },
       { kind: 'unique', cats: meta.unique.map((c) => c.apiId) }
     ]
     for (const { kind, cats } of kinds) {
       for (const cat of cats) {
+        attempted++
         if (this.categoryDelayMs > 0) await sleep(this.categoryDelayMs)
         try {
-          const snap = await this.client.list(target, kind, cat)
+          const snap = await this.client.list(target, kind, cat, true)
           data[cacheKey(kind, cat)] = snap.entries
+          succeeded++
         } catch {
-          // 单类失败不中断全量：留空该键，下轮同步补齐（renderer 侧缺键按需兜底拉取）
+          // 单类失败不中断全量，并保留同联盟既有缓存条目
         }
       }
+    }
+    // 全部类目都失败时绝不覆盖旧缓存或刷新 syncedAt
+    if (attempted > 0 && succeeded === 0) {
+      throw { code: 'NETWORK', message: '所有物价分类同步均失败，已保留原有缓存' }
     }
 
     const cache: PricesCache = {

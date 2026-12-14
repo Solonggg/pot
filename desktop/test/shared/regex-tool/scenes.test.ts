@@ -33,8 +33,11 @@ describe('buildWaystoneRegex（poe2.re 0.5 token 对照）', () => {
   it('T15-16 阶级区间 = "er 1[5-6]\\)"（游戏物品名行 "(Tier 15)"）', () => {
     expect(tierToken({ min: 15, max: 16 })).toBe('er 1[5-6]\\)')
     expect(tierToken({ min: 15, max: 15 })).toBe('er 15\\)')
-    // 跨位数：单位数与两位数分段（位数不同不可共用字符类）
-    expect(tierToken({ min: 8, max: 12 })).toBe('er [8-9]\\)|1[0-2]\\)')
+    // 跨位数：单位数与两位数分段并用括号分组，防止 | 拆开 er 前缀导致误匹配非阶级文本
+    const cross = tierToken({ min: 8, max: 12 })!
+    expect(cross).toBe('er ([8-9]\\)|1[0-2]\\))')
+    expect(new RegExp(cross).test('(Tier 11)')).toBe(true)
+    expect(new RegExp(cross).test('(Level 11)')).toBe(false)
     expect(tierToken({ min: 1, max: 16 })).toBeNull()
   })
 

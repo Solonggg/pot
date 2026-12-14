@@ -119,6 +119,8 @@ extension CraftEngine {
     static func medianTries(_ p: Double) -> Int? {
         if p >= 1 { return 1 }
         guard p > 0 else { return nil }
-        return Int((log(0.5) / log(1 - p)).rounded(.up))
+        let raw = (log(0.5) / log1p(-p)).rounded(.up)
+        guard raw.isFinite, raw < Double(Int.max) else { return Int.max }
+        return max(1, Int(raw))
     }
 }

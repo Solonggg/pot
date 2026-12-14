@@ -8,10 +8,11 @@
  */
 import { BrowserWindow, ipcMain } from 'electron'
 import { IPC, type DataSyncDomainStatus, type DataSyncProgress, type DataSyncRunResult } from '@shared/ipc'
-import { readMeta, writeMeta } from '../gamedata/sqlite'
+import { readMeta, writeMeta, closeSharedGameDb } from '../gamedata/sqlite'
 import { invalidateGameData } from '../gamedata'
 import { invalidatePricesDetailCache } from '../prices'
 import { invalidateFxCache } from '../gamefiles'
+import { invalidateFilterCatalogCache } from '../filter/service'
 import { runModifierSync } from './modifier-domain'
 import { runCraftSync } from './craft-domain'
 import { runGameDetailsSync } from './gamedetails-domain'
@@ -36,9 +37,11 @@ let inFlight: string | null = null
  * 逐处 reset 函数统一在此调用——任一域换库后所有 game.db 读缓存均需失效。
  */
 export function invalidateGameDb(): void {
+  closeSharedGameDb()
   invalidateGameData()
   invalidatePricesDetailCache()
   invalidateFxCache()
+  invalidateFilterCatalogCache()
 }
 
 /** 广播进度到全部窗口。 */

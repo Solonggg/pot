@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { modifier } from '../modifier'
 import { craftClasses, classLabel } from '../modifier/craft'
 import type { DisplayLang, StatSuggestion } from '../modifier/match'
@@ -74,16 +74,28 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [waystone, setWaystone] = useState<WaystoneFilters>({ roundTo10: true })
   const [tablet, setTablet] = useState<TabletFilters>({})
   const [relicCats, setRelicCats] = useState<string[]>([])
-  const [copied, setCopied] = useState(false)
+  const [copiedKey, setCopiedKey] = useState<string | null>(null)
+  const copyTimer = useRef<number | null>(null)
   const [previewText, setPreviewText] = useState('')
   // 收藏（我的）
   const [presets, setPresets] = useState<RegexPreset[]>([])
   const [saveName, setSaveName] = useState('')
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [renameText, setRenameText] = useState('')
+  const skipRenameBlur = useRef(false)
 
   useEffect(() => {
-    window.pot.regexPresets.list().then(setPresets)
+    let alive = true
+    window.pot.regexPresets
+      .list()
+      .then((list) => {
+        if (alive) setPresets(list)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+      if (copyTimer.current !== null) window.clearTimeout(copyTimer.current)
+    }
   }, [])
 
   // 深链 ?rload=内置 key：settings 异步就绪会改变 clientLang，跟随重载保证词缀文本与语料同语言（幂等覆盖）
@@ -155,10 +167,15 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     return clientLang === 'en' ? row[2] : (row[3] ?? null)
   }
 
-  const copy = async (text: string): Promise<void> => {
-    await navigator.clipboard.writeText(text)
-    setCopied(true)
-    window.setTimeout(() => setCopied(false), 1400)
+  const copy = async (text: string, key = 'output'): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      return
+    }
+    setCopiedKey(key)
+    if (copyTimer.current !== null) window.clearTimeout(copyTimer.current)
+    copyTimer.current = window.setTimeout(() => setCopiedKey(null), 1400)
   }
 
   // —— vendor 条件操作（沿用 v2）——
@@ -247,10 +264,10 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const loadPreset = (p: RegexPreset): void => {
     setScene(p.scene)
     setGroupsByScene((m) => ({ ...m, [p.scene]: p.groups }))
-    if (p.vendor) setVendor(p.vendor)
-    if (p.waystone) setWaystone(p.waystone)
-    if (p.tablet) setTablet(p.tablet)
-    if (p.relicCategories) setRelicCats(p.relicCategories)
+    setVendor(p.vendor ?? {})
+    setWaystone(p.waystone ?? { roundTo10: true })
+    setTablet(p.tablet ?? {})
+    setRelicCats(p.relicCategories ?? [])
   }
 
   /** 内置收藏词缀为英文模板；繁中客户端载入时按池/词库映射为繁中文本（缺译保留英文，token 会退化，风险已记） */
@@ -282,10 +299,10 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     if (!f.state) return
     setScene(f.scene)
     setGroupsByScene((m) => ({ ...m, [f.scene]: translateBuiltinGroups(f) }))
-    if (f.state.vendor) setVendor(f.state.vendor)
-    if (f.state.waystone) setWaystone({ roundTo10: true, ...f.state.waystone })
-    if (f.state.tablet) setTablet(f.state.tablet)
-    if (f.state.relicCategories) setRelicCats(f.state.relicCategories)
+    setVendor(f.state.vendor ?? {})
+    setWaystone({ roundTo10: true, ...(f.state.waystone ?? {}) })
+    setTablet(f.state.tablet ?? {})
+    setRelicCats(f.state.relicCategories ?? [])
   }
 
   const saveBuiltinAsMine = async (f: BuiltinFavorite): Promise<void> => {
@@ -608,8 +625,8 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
             </div>
             <div className="regex-preset-out">{f.output}</div>
             <div className="regex-preset-actions">
-              <button className="btn small primary" onClick={() => copy(f.output)}>
-                {copied ? t('item.copied', lang) : t('regex.copy', lang)}
+              <button className="btn small primary" onClick={() => copy(f.output, `builtin:${f.key}`)}>
+                {copiedKey === `builtin:${f.key}` ? t('item.copied', lang) : t('regex.copy', lang)}
               </button>
               {f.state ? (
                 <button className="btn small" onClick={() => loadBuiltin(f)}>
@@ -641,10 +658,22 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
                 autoFocus
                 onChange={(e) => setRenameText(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') commitRename(p)
-                  if (e.key === 'Escape') setRenamingId(null)
+                  if (e.key === 'Enter') {
+                    skipRenameBlur.current = true
+                    void commitRename(p)
+                  }
+                  if (e.key === 'Escape') {
+                    skipRenameBlur.current = true
+                    setRenamingId(null)
+                  }
                 }}
-                onBlur={() => commitRename(p)}
+                onBlur={() => {
+                  if (skipRenameBlur.current) {
+                    skipRenameBlur.current = false
+                    return
+                  }
+                  void commitRename(p)
+                }}
               />
             ) : (
               <>
@@ -656,7 +685,9 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <div className="regex-preset-out">{p.output || t('regex.outputEmpty', lang)}</div>
                 <div className="regex-preset-actions">
                   <button className="btn small" onClick={() => loadPreset(p)}>{t('regex.preset.load', lang)}</button>
-                  <button className="btn small" onClick={() => copy(p.output)}>{t('regex.copy', lang)}</button>
+                  <button className="btn small" onClick={() => copy(p.output, `preset:${p.id}`)}>
+                    {copiedKey === `preset:${p.id}` ? t('item.copied', lang) : t('regex.copy', lang)}
+                  </button>
                   <button className="btn small" onClick={() => { setRenamingId(p.id); setRenameText(p.name) }}>{t('regex.preset.rename', lang)}</button>
                   <button className="btn small" onClick={() => removePreset(p.id)}>{t('regex.preset.delete', lang)}</button>
                 </div>
@@ -723,8 +754,8 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
                 <b>{compose.length}</b> / {GAME_SEARCH_LIMIT}
                 {compose.overLimit ? t('regex.overLimit', lang) : ''}
               </span>
-              <button className="btn primary small" disabled={!compose.output} onClick={() => copy(compose.output)}>
-                {copied ? t('item.copied', lang) : t('regex.copy', lang)}
+              <button className="btn primary small" disabled={!compose.output} onClick={() => copy(compose.output, 'output')}>
+                {copiedKey === 'output' ? t('item.copied', lang) : t('regex.copy', lang)}
               </button>
             </div>
 

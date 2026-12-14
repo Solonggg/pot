@@ -82,6 +82,14 @@ export function useGamePatch(): UseGamePatch {
         const res = await window.pot.gamefiles.apply(req)
         if (mounted.current) setLastResult(res)
         await refresh()
+      } catch (err) {
+        if (mounted.current) {
+          setLastResult({
+            ok: false,
+            errorCode: 'failed',
+            errorMessage: err instanceof Error ? err.message : String(err)
+          })
+        }
       } finally {
         if (mounted.current) {
           setBusy(false)
@@ -100,6 +108,14 @@ export function useGamePatch(): UseGamePatch {
         const res = await window.pot.gamefiles.restore(domain)
         if (mounted.current) setLastResult(res)
         await refresh()
+      } catch (err) {
+        if (mounted.current) {
+          setLastResult({
+            ok: false,
+            errorCode: 'failed',
+            errorMessage: err instanceof Error ? err.message : String(err)
+          })
+        }
       } finally {
         if (mounted.current) {
           setBusy(false)

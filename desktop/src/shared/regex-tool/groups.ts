@@ -59,14 +59,18 @@ export function compileAffix(affix: AffixCondition, corpus: Corpus, roundTo10 = 
   const num = numberGte(gte, roundTo10)
   if (!num) return { text, gte, token: base.token, collisions: base.collisions }
   const before = text.slice(0, hashAt)
-  // # 前有 ≥3 字符的文本：片段.*数字（片段限定在 # 前部分生成，保证顺序与游戏行一致）
+  // # 前有 ≥3 字符的文本：片段.*数字（片段限定在 # 前部分生成，保证顺序与游戏行一致；targetSet 传完整词缀避免自身误判碰撞）
   if (before.trim().length >= 3) {
-    const beforeToken = bestToken(before, new Set([before]), corpus)
+    const beforeToken = bestToken(before, new Set([text, before]), corpus)
     if (beforeToken) return { text, gte, token: `${beforeToken.token}.*${num}`, collisions: beforeToken.collisions }
   }
-  // # 领头：数字 + 后随字面量前缀（截到下个 # 或 12 字符，够锚定即可）
+  // # 领头：数字 + 后随字面量前缀（截到下个 # 或 12 字符，转义正则元字符避免非法正则）
   const after = text.slice(hashAt + 1)
-  const literal = after.split('#')[0].slice(0, 12).toLowerCase()
+  const literal = after
+    .split('#')[0]
+    .slice(0, 12)
+    .toLowerCase()
+    .replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   return { text, gte, token: `${num}${literal}`, collisions: base.collisions }
 }
 

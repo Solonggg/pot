@@ -109,10 +109,10 @@
 /* ===== 词缀选择 + 自动方案 ===== */
 .cs2-affpanel .cs2-hint { margin-bottom: 8px; }
 .cs2-aff-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-.craft-col-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; margin: 0 0 6px; color: var(--fg-2); }
-.craft-col-head.prefix { color: var(--mod-blue); }
-.craft-col-head.suffix { color: var(--gold-bright); }
-.craft-col-head i { font-style: normal; font: 10px var(--font-mono); color: var(--faint); }
+.cs2-affpanel .craft-col-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; letter-spacing: .04em; margin: 0 0 6px; color: var(--fg-2); }
+.cs2-affpanel .craft-col-head.prefix { color: var(--mod-blue); }
+.cs2-affpanel .craft-col-head.suffix { color: var(--gold-bright); }
+.cs2-affpanel .craft-col-head i { font-style: normal; font: 10px var(--font-mono); color: var(--faint); }
 .cs2-aff-list { display: grid; gap: 3px; max-height: 460px; overflow: auto; padding-right: 2px; }
 .cs2-aff { border: 1px solid var(--border); border-radius: 3px; background: color-mix(in srgb, var(--well) 20%, transparent); }
 .cs2-aff.target { border-color: var(--gold-line); background: color-mix(in srgb, var(--gold) 12%, transparent); }

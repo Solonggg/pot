@@ -7,7 +7,7 @@ extension CraftEngine {
         if item.rarity != .rare { return .rarity([.rare]) }
         let sides = side.map { [$0] } ?? AffixSide.allCases
         if !sides.contains(where: { isOpen(item, $0) }) { return .noOpenSlot(side) }
-        if double && sides.reduce(0, { $0 + cap(item, $1) - used(item, $1) }) < 2 { return .needTwoSlots }
+        if double && sides.reduce(0, { $0 + max(0, cap(item, $1) - used(item, $1)) }) < 2 { return .needTwoSlots }
         if homogenising && itemTags(item).isEmpty { return .noAnchor }
         let floor = CraftCatalog.exalts[grade].floor
         let pool = sides.filter { isOpen(item, $0) }.flatMap { candidates(item, $0, floor: floor, homogenising: homogenising) }

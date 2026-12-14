@@ -128,8 +128,13 @@ function FxDimsPopover({
   }
 
   const W = 260
+  const EST_H = 220
   const left = Math.max(8, Math.min(anchor.left, window.innerWidth - W - 8))
-  const top = Math.min(anchor.bottom + 6, window.innerHeight - 8)
+  // 底部放不下时优先翻到锚点上方，避免被视口底缘裁切
+  const top =
+    anchor.bottom + 6 + EST_H > window.innerHeight - 8
+      ? Math.max(8, anchor.top - EST_H - 6)
+      : Math.max(8, anchor.bottom + 6)
 
   return (
     <div
@@ -370,27 +375,31 @@ export function FxView({
     return [...map.values()]
   }, [aligned])
 
-  // 搜索 + 分段过滤叠加（组级）；纯按显示名排序（收藏不置顶，避免点星时单元格跳位）。
+  // 仅按显示名预排序一次（勾选/点星时不重跑 667 条 localeCompare）
+  const sortedGrouped = useMemo(
+    () => [...grouped].sort((a, b) => skillLabel(a.rep, lang).localeCompare(skillLabel(b.rep, lang))),
+    [grouped, lang]
+  )
+  // 仅在 fav/selected 模式下依赖 favs/skillDirs，避免「全部」模式下勾选单技能触发整表重筛
+  const activeDirs = filterMode === 'selected' ? skillDirs : null
+  const activeFavs = filterMode === 'fav' ? favs : null
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const selectedSet = new Set(skillDirs)
-    const favSet = new Set(favs)
-    const match = (g: SkillGroup): boolean => {
-      // fav/selected 模式按「组内任一目录命中」判定：部分选中也归入「已选」，便于发现并补齐。
-      if (filterMode === 'fav' && !g.dirs.some((d) => favSet.has(d))) return false
-      if (filterMode === 'selected' && !g.dirs.some((d) => selectedSet.has(d))) return false
+    const selectedSet = activeDirs ? new Set(activeDirs) : null
+    const favSet = activeFavs ? new Set(activeFavs) : null
+    return sortedGrouped.filter((g) => {
+      if (favSet && !g.dirs.some((d) => favSet.has(d))) return false
+      if (selectedSet && !g.dirs.some((d) => selectedSet.has(d))) return false
+      if (!q) return true
       const rep = g.rep
       return (
-        !q ||
         rep.nameEn.toLowerCase().includes(q) ||
         (rep.nameCn ?? '').toLowerCase().includes(q) ||
         (rep.nameTw ?? '').toLowerCase().includes(q) ||
         g.dirs.some((d) => d.toLowerCase().includes(q))
       )
-    }
-    const list = grouped.filter(match)
-    return list.sort((a, b) => skillLabel(a.rep, lang).localeCompare(skillLabel(b.rep, lang)))
-  }, [grouped, query, filterMode, skillDirs, favs, lang])
+    })
+  }, [sortedGrouped, query, activeDirs, activeFavs])
 
   // 全选：把当前筛选可见组的所有 dirs 并入已选。
   const selectAllVisible = (): void => {

@@ -5,8 +5,7 @@ const api: PotApi = {
   platform: process.platform,
   gameData: () => ipcRenderer.invoke(IPC.gameData),
   window: {
-    action: (action: WindowAction) => ipcRenderer.send(IPC.windowAction, action),
-    isMaximized: () => ipcRenderer.invoke(IPC.windowIsMaximized)
+    action: (action: WindowAction) => ipcRenderer.send(IPC.windowAction, action)
   },
   regexPresets: {
     list: () => ipcRenderer.invoke(IPC.regexPresetsList),

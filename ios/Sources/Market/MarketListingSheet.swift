@@ -15,6 +15,7 @@ struct MarketListingSheet: View {
     @State private var copied: String?
     /// 前往藏身处：nil 未点，false 请求中，true 已请求
     @State private var traveled: Bool?
+    @State private var travelError: String?
     @State private var askLogin = false
 
     private var item: TradeItem { result.item }
@@ -143,8 +144,12 @@ struct MarketListingSheet: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(traveled != nil)
-                Text(store.t(traveled == true ? "ios.market.hideoutSentHint" : "ios.market.hideoutHint"))
-                    .font(.system(size: 12)).foregroundStyle(Palette.faint)
+                if let travelError {
+                    Text(travelError).font(.system(size: 12)).foregroundStyle(Palette.dangerText)
+                } else {
+                    Text(store.t(traveled == true ? "ios.market.hideoutSentHint" : "ios.market.hideoutHint"))
+                        .font(.system(size: 12)).foregroundStyle(Palette.faint)
+                }
             }
             .confirmationDialog(store.t("ios.market.needLogin"), isPresented: $askLogin, titleVisibility: .visible) {
                 Button(store.t("ios.market.loginAction")) { store.tradeLoginShown = true }
@@ -155,10 +160,11 @@ struct MarketListingSheet: View {
         }
     }
 
-    /// 前往藏身处：挂单没带传送凭据时（搜索时未登录）按 id 重取一次；取不到或请求失败都提示先登录
+    /// 前往藏身处：挂单没带传送凭据时（搜索时未登录）按 id 重取一次；仅 401/403 或缺凭据提示重新登录，其余错误原样展示
     private func travel() async {
         guard store.trade.loggedIn else { askLogin = true; return }
         traveled = false
+        travelError = nil
         var token = listing.hideoutToken
         if token == nil, let queryId = link?.lastPathComponent {
             token = try? await store.tradeApi.fetch(ids: [result.id], queryId: queryId).first?.listing.hideoutToken
@@ -167,10 +173,20 @@ struct MarketListingSheet: View {
             guard let token else { throw TradeError.http(401, "") }
             try await store.tradeApi.travel(token: token)
             traveled = true
+        } catch let e as TradeError {
+            traveled = nil
+            switch e {
+            case .http(401, _), .http(403, _):
+                store.trade.markLoggedOut()
+                askLogin = true
+            case .limited(let until):
+                travelError = store.t("ios.market.limited", ["n": "\(max(1, Int(until.timeIntervalSinceNow.rounded(.up))))"])
+            case .network(let msg), .http(_, let msg):
+                travelError = msg
+            }
         } catch {
             traveled = nil
-            store.trade.markLoggedOut()
-            askLogin = true
+            travelError = error.localizedDescription
         }
     }
 

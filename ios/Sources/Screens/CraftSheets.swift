@@ -61,7 +61,7 @@ extension CraftModel {
         switch t.kind {
         case .exalt:
             side((CraftCatalog.omenExalt(.prefix), CraftCatalog.omenExalt(.suffix)), AffixSide.allCases.allSatisfy { canAdd(it, $0, false) })
-            toggle(.greaterExalt, AffixSide.allCases.reduce(0) { $0 + engine.cap(it, $1) - engine.used(it, $1) } >= 2)
+            toggle(.greaterExalt, AffixSide.allCases.reduce(0) { $0 + max(0, engine.cap(it, $1) - engine.used(it, $1)) } >= 2)
             toggle(.homoExalt, !engine.itemTags(it).isEmpty && AffixSide.allCases.contains { canAdd(it, $0, true) })
         case .regal:
             var rare = it

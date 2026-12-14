@@ -26,45 +26,43 @@ export function numberGte(n: number, round10 = false): string {
   if (quant > 999) quant = 999
   if (quant >= 100) return threeDigitMin(quant)
   if (quant > 9) return twoDigitMin(quant)
-  // 1..9：单数字位 [n-9]，或任意 2 位/3 位数（都 ≥ 该值）
-  return `([${quant}-9]|\\d\\d\\d?)`
+  // 1..9：单数字位 digitRange(n, 9)，或任意 2 位/3 位数（都 ≥ 该值）
+  return `(${digitRange(quant, 9)}|\\d\\d\\d?)`
 }
 
 /** ≥ 两位数 n（10..99） */
 function twoDigitMin(n: number): string {
   const str = n.toString()
-  const d0 = str[0]
-  const d1 = str[1]
+  const d0 = Number(str[0])
+  const d1 = Number(str[1])
   // 十位相同则个位 ≥d1；十位更大则任意个位；再或任意三位数
-  if (d1 === '0') return d0 === '9' ? `(9.|\\d\\d\\d)` : `([${d0}-9].|\\d\\d\\d)`
-  if (d0 === '9') return `(${d0}[${d1}-9]|\\d\\d\\d)`
-  return `(${d0}[${d1}-9]|[${Number(d0) + 1}-9].|\\d\\d\\d)`
+  if (d1 === 0) return `(${digitRange(d0, 9)}.|\\d\\d\\d)`
+  if (d0 === 9) return `(9${digitRange(d1, 9)}|\\d\\d\\d)`
+  return `(${d0}${digitRange(d1, 9)}|${digitRange(d0 + 1, 9)}.|\\d\\d\\d)`
 }
 
 /** ≥ 三位数 n（100..999） */
 function threeDigitMin(n: number): string {
   const str = n.toString()
-  const d0 = str[0]
-  const d1 = str[1]
-  const d2 = str[2]
-  const D0 = Number(d0)
-  const D1 = Number(d1)
-  if (d1 === '0' && d2 === '0') {
-    return D0 === 9 ? `${d0}..` : `[${d0}-9]..`
+  const D0 = Number(str[0])
+  const D1 = Number(str[1])
+  const D2 = Number(str[2])
+  if (D1 === 0 && D2 === 0) {
+    return `${digitRange(D0, 9)}..`
   }
   let head: string
-  if (d2 === '0') {
-    head = d1 === '9' ? `${d0}9.` : `${d0}[${d1}-9].`
-  } else if (d1 === '0') {
-    head = `${d0}(0[${d2}-9]|[1-9].)`
-  } else if (d1 === '9' && d2 === '9') {
-    head = `${d0}99`
-  } else if (d1 === '9') {
-    head = `${d0}9[${d2}-9]`
+  if (D2 === 0) {
+    head = `${D0}${digitRange(D1, 9)}.`
+  } else if (D1 === 0) {
+    head = `${D0}(0${digitRange(D2, 9)}|[1-9].)`
+  } else if (D1 === 9 && D2 === 9) {
+    head = `${D0}99`
+  } else if (D1 === 9) {
+    head = `${D0}9${digitRange(D2, 9)}`
   } else {
-    head = `${d0}(${d1}[${d2}-9]|[${D1 + 1}-9].)`
+    head = `${D0}(${D1}${digitRange(D2, 9)}|${digitRange(D1 + 1, 9)}.)`
   }
-  return D0 === 9 ? head : `(${head}|[${D0 + 1}-9]..)`
+  return D0 === 9 ? head : `(${head}|${digitRange(D0 + 1, 9)}..)`
 }
 
 /**

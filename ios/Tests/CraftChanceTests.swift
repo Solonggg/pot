@@ -181,5 +181,7 @@ struct CraftChanceTests {
         #expect(CraftEngine.medianTries(1000.0 / 89725) == 62)
         #expect(CraftEngine.medianTries(1) == 1)
         #expect(CraftEngine.medianTries(0) == nil)
+        // 极小概率不溢出或触发 Int(inf) 崩溃
+        #expect((CraftEngine.medianTries(1e-18) ?? 0) > 0)
     }
 }

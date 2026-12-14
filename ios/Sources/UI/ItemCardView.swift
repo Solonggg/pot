@@ -118,8 +118,8 @@ struct ItemCardView<Footer: View>: View {
                     if i > 0 { Hairline() }
                     propRow(p.label.isEmpty ? nil : styled(p.label, "label"), styled(p.value, "prop"))
                 }
-                ForEach(Array(reqs.enumerated()), id: \.offset) { _, r in
-                    if !s.props.isEmpty { Hairline() }
+                ForEach(Array(reqs.enumerated()), id: \.offset) { i, r in
+                    if !s.props.isEmpty || i > 0 { Hairline() }
                     propRow(Text(r.label), Text(r.items.joined(separator: " · ")))
                 }
             }

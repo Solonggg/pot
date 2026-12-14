@@ -8,6 +8,7 @@ import { modifier } from './modifier'
 import type { DisplayLang } from './modifier/match'
 import type { PatchEntry } from '@shared/patches'
 import type { AppSettings } from '@shared/auth'
+import { t } from './i18n'
 
 export type ViewKey =
   | 'prices'
@@ -25,7 +26,6 @@ export type ViewKey =
 
 export const VIEW_KEYS: ViewKey[] = ['prices', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'l10n', 'fx', 'filter', 'settings']
 
-/** main 侧以 TRADE_ERR:{json} 形式抛出结构化 TradeError；解析失败退化为 NETWORK */
 /** 当前词库中的 poe2 联盟（modifier 是 live binding：联盟同步换库后须重新求值，不能模块级锁定） */
 function poe2Leagues(): { id: string }[] {
   return modifier.leagues.filter((l) => l.realm === 'poe2')
@@ -48,21 +48,39 @@ const initialLang: DisplayLang = langParam === 'tw' || langParam === 'en' ? lang
 /** 界面主题：?theme= 参数（截图/显式）优先，否则跟随 settings.theme；写在 <html data-theme>，缺省即深色 */
 const themeParam = new URLSearchParams(window.location.search).get('theme')
 function applyTheme(theme: AppSettings['theme']): void {
-  const t = themeParam === 'light' || themeParam === 'dark' ? themeParam : theme
-  if (t === 'light') document.documentElement.dataset.theme = 'light'
+  const tMode = themeParam === 'light' || themeParam === 'dark' ? themeParam : theme
+  if (tMode === 'light') document.documentElement.dataset.theme = 'light'
   else delete document.documentElement.dataset.theme
 }
+
+export interface SyncProgressState {
+  phase: string
+  done?: number
+  total?: number
+}
+
+export const SYNC_DOMAIN_ORDER = ['leagues', 'modifier', 'craft', 'gamedetails', 'items', 'fxdims', 'prices', 'patches'] as const
+export type SyncDomainKey = (typeof SYNC_DOMAIN_ORDER)[number]
+
+let syncProgressBound = false
 
 interface AppState {
   view: ViewKey
   lang: DisplayLang
   league: string
   patches: PatchEntry[]
+  patchesLoaded: boolean
   patchesRefreshing: boolean
-  /** 正在翻译的公告 threadId（null 表示无）；翻译失败信息 */
+  /** 正在翻译的公告 threadId（null 表示无）；翻译失败信息按 threadId 作用域隔离 */
   translatingId: string | null
-  translateError: string | null
+  translateError: { threadId: string; message: string } | null
   settings: AppSettings
+  /** 数据同步跨重挂载状态（放进 zustand，避免 datasync:changed 重挂 <App> 打断「全部同步」进度显示） */
+  syncRunning: string | null
+  syncAllRunning: boolean
+  syncAt: Record<string, string>
+  syncErrors: Record<string, string>
+  syncProgress: Record<string, SyncProgressState>
   setView: (v: ViewKey) => void
   setLeague: (l: string) => void
   /** 联盟数据换新后校正当前选中联盟（见实现注释） */
@@ -74,96 +92,218 @@ interface AppState {
   saveSettings: (next: AppSettings) => Promise<void>
   /** 重新读取 main 侧设置（补丁应用后「上次实际应用」记录由 main 写入，需拉回） */
   reloadSettings: () => Promise<void>
+  loadSyncStatus: () => void
+  runSyncDomain: (key: SyncDomainKey) => Promise<void>
+  runSyncAll: () => Promise<void>
 }
 
-export const useAppStore = create<AppState>((set, get) => ({
-  view: initialView,
-  lang: initialLang,
-  league: latestLeague(),
-  patches: [],
-  patchesRefreshing: false,
-  translatingId: null,
-  translateError: null,
-  settings: { defaultLeague: latestLeague(), displayLang: 'cn', translator: 'claude', autoSyncPrices: true, priceSyncHours: 3, gamePath: '', gameClient: 'unknown', clientLang: 'traditional chinese' },
-
-  setView: (v) => set({ view: v }),
-  // 切换全局联盟：更新状态 + 持久化为默认联盟 + 通知 main 对新联盟触发一次后台同步（不等待）。
-  // 持久化是联动关键：main 侧物价后台同步读 settings.defaultLeague，
-  // 只改渲染层状态会让两侧按不同联盟取数。
-  setLeague: (l) => {
-    if (l === get().league) return
-    set({ league: l })
-    void get().saveSettings({ ...get().settings, defaultLeague: l })
-    window.pot.prices.leagueChanged(l)
-  },
-  // 联盟同步换库后（赛季轮换、联盟更名）：选中联盟已不在新清单时回落最新赛季，
-  // 否则下拉显示空值、搜索与物价仍按不存在的联盟取数。
-  reconcileLeagues: () => {
-    const ids = new Set(poe2Leagues().map((l) => l.id))
-    if (!ids.size) return
-    const { league, settings } = get()
-    if (ids.has(league) && ids.has(settings.defaultLeague)) return
-    const next = ids.has(league) ? league : latestLeague()
-    set({ league: next })
-    void get().saveSettings({ ...settings, defaultLeague: next })
-    window.pot.prices.leagueChanged(next)
-  },
-  // 切语言即时生效，并持久化到 settings.displayLang（下次启动记住）
-  setLang: (l) => {
-    set({ lang: l })
-    void window.pot.settings.save({ ...get().settings, displayLang: l })
-  },
-  init: () => {
-    window.pot.patches.list().then((patches) => set({ patches }))
-    // 默认联盟：未设置过则回退最新赛季，并同步给查价页 league（重启后已存的默认联盟也生效）
-    window.pot.settings.get().then((s) => {
-      const defaultLeague = s.defaultLeague || latestLeague()
-      // ?lang= 显式覆盖时锁定，否则采用已存的显示语言偏好
-      set({ settings: { ...s, defaultLeague }, league: defaultLeague, lang: langParam ? initialLang : s.displayLang || 'cn' })
-      applyTheme(s.theme)
-    })
-    // macOS 红绿灯避让
-    if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
-  },
-
-  refreshPatches: async () => {
-    set({ patchesRefreshing: true })
-    try {
-      const res = await window.pot.patches.refresh()
-      set({ patches: res.patches })
-    } finally {
-      set({ patchesRefreshing: false })
+export const useAppStore = create<AppState>((set, get) => {
+  const execSyncDomain = async (key: SyncDomainKey): Promise<void> => {
+    if (key === 'prices') {
+      const targetLeague = get().league || get().settings.defaultLeague || latestLeague()
+      const r = await window.pot.prices.sync(targetLeague)
+      set((s) => ({ syncAt: { ...s.syncAt, prices: r.syncedAt } }))
+      return
     }
-  },
+    if (key === 'patches') {
+      await get().refreshPatches()
+      set((s) => ({ syncAt: { ...s.syncAt, patches: new Date().toISOString() } }))
+      return
+    }
+    if (key === 'fxdims') {
+      const r = await window.pot.gamefiles.fxDimsSync()
+      if (!r.ok) throw new Error(r.error || 'sync failed')
+      set((s) => ({ syncAt: { ...s.syncAt, fxdims: r.builtAt ?? new Date().toISOString() } }))
+      return
+    }
+    const r = await window.pot.datasync.run(key)
+    if (!r.ok) throw new Error(r.error || 'sync failed')
+    set((s) => ({ syncAt: { ...s.syncAt, [key]: new Date().toISOString() } }))
+  }
 
-  translatePatch: async (threadId) => {
-    set({ translatingId: threadId, translateError: null })
-    try {
-      const res = await window.pot.patches.translate(threadId)
-      if (res.ok && res.entry) {
-        set((s) => ({ patches: s.patches.map((p) => (p.threadId === threadId ? res.entry! : p)) }))
-      } else {
-        set({ translateError: res.error ?? '翻译失败' })
+  return {
+    view: initialView,
+    lang: initialLang,
+    league: latestLeague(),
+    patches: [],
+    patchesLoaded: false,
+    patchesRefreshing: false,
+    translatingId: null,
+    translateError: null,
+    settings: {
+      defaultLeague: latestLeague(),
+      displayLang: 'cn',
+      translator: 'claude',
+      autoSyncPrices: true,
+      priceSyncHours: 3,
+      gamePath: '',
+      gameClient: 'unknown',
+      clientLang: 'traditional chinese'
+    },
+    syncRunning: null,
+    syncAllRunning: false,
+    syncAt: {},
+    syncErrors: {},
+    syncProgress: {},
+
+    setView: (v) => set({ view: v }),
+    // 切换全局联盟：更新状态 + 持久化为默认联盟 + 通知 main 对新联盟触发一次后台同步（不等待）。
+    setLeague: (l) => {
+      if (l === get().league) return
+      set((s) => ({ league: l, settings: { ...s.settings, defaultLeague: l } }))
+      void get().saveSettings({ ...get().settings, defaultLeague: l })
+      window.pot.prices.leagueChanged(l)
+    },
+    // 联盟同步换库后（赛季轮换、联盟更名）：选中联盟已不在新清单时回落最新赛季
+    reconcileLeagues: () => {
+      const ids = new Set(poe2Leagues().map((l) => l.id))
+      if (!ids.size) return
+      const { league, settings } = get()
+      if (ids.has(league) && ids.has(settings.defaultLeague)) return
+      const next = ids.has(league) ? league : latestLeague()
+      set({ league: next, settings: { ...settings, defaultLeague: next } })
+      void get().saveSettings({ ...settings, defaultLeague: next })
+      window.pot.prices.leagueChanged(next)
+    },
+    // 切语言即时生效，并同步更新 store.settings.displayLang + 持久化（避免后续保存其它设置把语言覆盖回旧值）
+    setLang: (l) => {
+      const nextSettings = { ...get().settings, displayLang: l }
+      set({ lang: l, settings: nextSettings })
+      void window.pot.settings.save(nextSettings).catch(() => {})
+    },
+    init: () => {
+      window.pot.patches
+        .list()
+        .then((patches) => set({ patches, patchesLoaded: true }))
+        .catch(() => set({ patchesLoaded: true }))
+      window.pot.settings
+        .get()
+        .then((s) => {
+          const validIds = new Set(poe2Leagues().map((l) => l.id))
+          const storedLeague = s.defaultLeague
+          const defaultLeague =
+            storedLeague && (validIds.size === 0 || validIds.has(storedLeague)) ? storedLeague : latestLeague()
+          const nextLang = langParam ? initialLang : s.displayLang || 'cn'
+          set({ settings: { ...s, defaultLeague }, league: defaultLeague, lang: nextLang })
+          applyTheme(s.theme)
+        })
+        .catch(() => {})
+      // macOS 红绿灯避让
+      if (window.pot.platform === 'darwin') document.body.classList.add('darwin')
+    },
+
+    refreshPatches: async () => {
+      set({ patchesRefreshing: true })
+      try {
+        const res = await window.pot.patches.refresh()
+        set({ patches: res.patches, patchesLoaded: true })
+      } finally {
+        set({ patchesRefreshing: false })
       }
-    } catch (err) {
-      set({ translateError: (err as Error).message })
-    } finally {
-      set({ translatingId: null })
+    },
+
+    translatePatch: async (threadId) => {
+      set({ translatingId: threadId, translateError: null })
+      try {
+        const res = await window.pot.patches.translate(threadId)
+        if (res.ok && res.entry) {
+          set((s) => ({ patches: s.patches.map((p) => (p.threadId === threadId ? res.entry! : p)) }))
+        } else {
+          set({ translateError: { threadId, message: res.error ?? t('patches.translateFailed', get().lang) } })
+        }
+      } catch (err) {
+        set({ translateError: { threadId, message: (err as Error).message } })
+      } finally {
+        set({ translatingId: null })
+      }
+    },
+
+    saveSettings: async (next) => {
+      const prevLeague = get().league
+      const saved = await window.pot.settings.save(next)
+      const nextLang = langParam ? initialLang : saved.displayLang || get().lang
+      const nextLeague = saved.defaultLeague || get().league
+      set({ settings: saved, lang: nextLang, league: nextLeague })
+      applyTheme(saved.theme)
+      if (nextLeague && nextLeague !== prevLeague) {
+        window.pot.prices.leagueChanged(nextLeague)
+      }
+    },
+
+    reloadSettings: async () => {
+      const saved = await window.pot.settings.get()
+      set({ settings: saved })
+    },
+
+    loadSyncStatus: () => {
+      if (!syncProgressBound && window.pot?.datasync?.onProgress) {
+        syncProgressBound = true
+        window.pot.datasync.onProgress((ev) => {
+          set((s) => ({
+            syncProgress: { ...s.syncProgress, [ev.domain]: { phase: ev.phase, done: ev.done, total: ev.total } }
+          }))
+        })
+      }
+      window.pot.prices
+        .syncStatus()
+        .then((st) => {
+          if (st.syncedAt) set((s) => ({ syncAt: { ...s.syncAt, prices: st.syncedAt! } }))
+        })
+        .catch(() => {})
+      window.pot.datasync
+        .status()
+        .then((st) => {
+          const at: Record<string, string> = {}
+          const err: Record<string, string> = {}
+          for (const key of ['leagues', 'modifier', 'craft', 'gamedetails', 'items']) {
+            const rec = st[key]
+            if (rec?.lastSyncAt) at[key] = rec.lastSyncAt
+            if (rec?.lastError) err[key] = rec.lastError
+          }
+          set((s) => ({ syncAt: { ...s.syncAt, ...at }, syncErrors: { ...s.syncErrors, ...err } }))
+        })
+        .catch(() => {})
+      window.pot.gamefiles
+        .fxDims()
+        .then((r) => {
+          if (r.builtAt) set((s) => ({ syncAt: { ...s.syncAt, fxdims: r.builtAt! } }))
+        })
+        .catch(() => {})
+    },
+
+    runSyncDomain: async (key) => {
+      if (get().syncRunning || get().syncAllRunning) return
+      set((s) => ({ syncRunning: key, syncProgress: { ...s.syncProgress, [key]: { phase: 'start' } } }))
+      try {
+        await execSyncDomain(key)
+        set((s) => ({ syncErrors: { ...s.syncErrors, [key]: '' } }))
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err)
+        set((s) => ({ syncErrors: { ...s.syncErrors, [key]: msg } }))
+      } finally {
+        set((s) => ({ syncRunning: null, syncProgress: { ...s.syncProgress, [key]: { phase: 'done' } } }))
+      }
+    },
+
+    runSyncAll: async () => {
+      if (get().syncRunning || get().syncAllRunning) return
+      set({ syncAllRunning: true })
+      try {
+        for (const key of SYNC_DOMAIN_ORDER) {
+          set((s) => ({ syncRunning: key, syncProgress: { ...s.syncProgress, [key]: { phase: 'start' } } }))
+          try {
+            await execSyncDomain(key)
+            set((s) => ({ syncErrors: { ...s.syncErrors, [key]: '' } }))
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err)
+            set((s) => ({ syncErrors: { ...s.syncErrors, [key]: msg } }))
+          } finally {
+            set((s) => ({ syncProgress: { ...s.syncProgress, [key]: { phase: 'done' } } }))
+          }
+        }
+      } finally {
+        set({ syncRunning: null, syncAllRunning: false })
+      }
     }
-  },
-
-
-
-  saveSettings: async (next) => {
-    const saved = await window.pot.settings.save(next)
-    set({ settings: saved })
-    applyTheme(saved.theme)
-    if (saved.defaultLeague) set({ league: saved.defaultLeague })
-  },
-
-  reloadSettings: async () => {
-    set({ settings: await window.pot.settings.get() })
-  },
-
-  // 结果卡「校准此词缀」：记录目标 stat id 并切到市场汉化（工作台 mount/变更时消费定位）
-}))
+  }
+})

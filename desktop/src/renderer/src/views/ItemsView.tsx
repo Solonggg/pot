@@ -15,7 +15,7 @@
  * 全局搜更实用；因此搜索态下大组按钮/子分类 chip 不参与过滤。点击大组/子分类会顺带清空搜索框（退出搜索、
  * 回到该分类浏览），保证两套交互互不打架。author: wangjie
  */
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { ItemDetail, ItemDetails, UniqueEntries, UniqueEntry } from '@shared/gamefiles'
 import { ITEM_CLASS_GROUPS, ITEM_GROUP_ORDER } from '@shared/items'
 import {
@@ -29,6 +29,12 @@ import { UniqueHoverTooltip, uniqueDisplayName } from '../components/poe-tooltip
 import { useT } from '../i18n'
 import { useAppStore } from '../store'
 import { fxAssetSrc } from '../lib/icon'
+import {
+  getItemDetails,
+  getUniqueEntries,
+  peekItemDetails,
+  peekUniqueEntries
+} from '../lib/gamedataCache'
 import { normalizeForMatch, type DisplayLang } from '../modifier/match'
 import { itemSearchKey } from '../modifier/craft'
 import { PageTabs } from '../components/PageTabs'
@@ -69,8 +75,8 @@ type HoverState =
   | { kind: 'item'; detail: ItemDetail; anchor: DOMRect }
   | { kind: 'unique'; entry: UniqueEntry; anchor: DOMRect }
 
-/** 一条物品：slug + 详情。 */
-type Item = { slug: string; detail: ItemDetail }
+/** 一条物品：slug + 详情 + 预计算需求等级（避免排序比较器内重复扫描 tooltip）。 */
+type Item = { slug: string; detail: ItemDetail; reqLevel: number }
 
 /** 物品三语显示名（按当前显示语言优先，回退英文名）。 */
 function itemName(detail: ItemDetail, lang: DisplayLang): string {
@@ -83,9 +89,10 @@ export function ItemsView(): JSX.Element {
   const t = useT()
   const lang = useAppStore((s) => s.lang)
 
-  const [details, setDetails] = useState<ItemDetails>({})
-  const [uniques, setUniques] = useState<UniqueEntries>([])
+  const [details, setDetails] = useState<ItemDetails>(() => peekItemDetails() ?? {})
+  const [uniques, setUniques] = useState<UniqueEntries>(() => peekUniqueEntries() ?? [])
   const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
   // 当前大组（GROUP_ORDER 之一，默认 weapon）与子分类（null = 该组「全部」；非空为具体分类/传奇伪分类）。
   const [selectedGroup, setSelectedGroup] = useState<string>('weapon')
   const [selectedCls, setSelectedCls] = useState<string | null>(null)
@@ -94,15 +101,21 @@ export function ItemsView(): JSX.Element {
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    // 挂载拉一次物品详情表 + 传奇详情表，缺失或失败均返回空，不阻塞网格渲染。
-    const load = (): void => {
-      window.pot.gamefiles.itemDetails().then(setDetails).catch(() => {})
-      window.pot.gamefiles.uniqueDetails().then(setUniques).catch(() => {})
+    // 走渲染层记忆化缓存：切页复用，datasync 换库时 gamedataCache 自动失效且 Root 重挂载。
+    let alive = true
+    getItemDetails()
+      .then((d) => {
+        if (alive) setDetails(d)
+      })
+      .catch(() => {})
+    getUniqueEntries()
+      .then((u) => {
+        if (alive) setUniques(u)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
     }
-    load()
-    // datasync 换库后重拉（items / gamedetails 域同步落 userData/game.db 工作副本，主进程缓存已失效）。
-    const off = window.pot.datasync.onChanged(() => load())
-    return off
   }, [])
 
   // 卸载时清掉悬浮定时器。
@@ -112,20 +125,25 @@ export function ItemsView(): JSX.Element {
     }
   }, [])
 
-  // 全量条目：剔除 [DNT] 内部测试物品（poe2db 带出的未发布数据）。
+  // 全量条目：剔除 [DNT] 内部测试物品，并一次性预解析 reqLevel（避免 O(N log N) 重复正则扫描）。
   const items = useMemo<Item[]>(
     () =>
       Object.entries(details)
-        .map(([slug, detail]) => ({ slug, detail }))
-        .filter(({ detail }) => !detail.en.name.startsWith('[DNT]')),
+        .filter(([, detail]) => !detail.en.name.startsWith('[DNT]'))
+        .map(([slug, detail]) => ({ slug, detail, reqLevel: parseReqLevel(detail.en.lines) })),
     [details]
   )
 
-  // 传奇全量：同样剔除 [DNT]。
+  // 传奇全量：同样剔除 [DNT] 并预计算需求等级映射。
   const uniqueItems = useMemo<UniqueEntry[]>(
     () => uniques.filter((u) => !u.nameEn.startsWith('[DNT]')),
     [uniques]
   )
+  const uniqueReqLevel = useMemo(() => {
+    const m = new Map<UniqueEntry, number>()
+    for (const u of uniqueItems) m.set(u, parseReqLevel(u.en.lines))
+    return m
+  }, [uniqueItems])
 
   // 传奇基底名 → poe2db 分类 slug 映射（detail.en.name → detail.cls，覆盖全部基础物品）。
   // 供传奇分组桶按基底类型排序：u.base 是英文基底名，查此表得其分类再取 classRank。
@@ -158,11 +176,7 @@ export function ItemsView(): JSX.Element {
       else m.set(it.detail.cls, [it])
     }
     for (const arr of m.values())
-      arr.sort(
-        (a, b) =>
-          parseReqLevel(a.detail.en.lines) - parseReqLevel(b.detail.en.lines) ||
-          compareNumericName(itemName(a.detail, lang), itemName(b.detail, lang))
-      )
+      arr.sort((a, b) => a.reqLevel - b.reqLevel || compareNumericName(itemName(a.detail, lang), itemName(b.detail, lang)))
     return m
   }, [items, lang])
 
@@ -178,11 +192,11 @@ export function ItemsView(): JSX.Element {
       arr.sort(
         (a, b) =>
           classRank(baseClsByName.get(a.base ?? '')) - classRank(baseClsByName.get(b.base ?? '')) ||
-          parseReqLevel(a.en.lines) - parseReqLevel(b.en.lines) ||
+          (uniqueReqLevel.get(a) ?? 0) - (uniqueReqLevel.get(b) ?? 0) ||
           compareNumericName(uniqueDisplayName(a, lang), uniqueDisplayName(b, lang))
       )
     return m
-  }, [uniqueItems, lang, baseClsByName])
+  }, [uniqueItems, uniqueReqLevel, lang, baseClsByName])
 
   /** 某大组的总条数（决定大组按钮是否显示；空组不出按钮）。 */
   const groupCount = (group: string): number =>
@@ -217,7 +231,7 @@ export function ItemsView(): JSX.Element {
     return ITEM_CLASS_GROUPS[selectedGroup].filter((cls) => (countByCls.get(cls) ?? 0) > 0)
   }, [selectedGroup, countByCls, uniqueCountByGrp])
 
-  const q = normalizeForMatch(query)
+  const q = normalizeForMatch(deferredQuery)
   const searching = q.length > 0
 
   /** 搜索串命中查询（简繁、拼音首字母、英文任一写法，基础物品）。 */

@@ -10,6 +10,7 @@ final class PricesSync {
     /// 同步中的进度（已完成分类数, 分类总数），空闲为 nil
     private(set) var progress: (done: Int, total: Int)?
     private var inFlight: Task<PricesCache, any Error>?
+    private var inFlightLeague: String?
     private let cacheURL: URL
     private let settings: () -> AppSettings
     private let categoryDelay: Duration
@@ -25,10 +26,17 @@ final class PricesSync {
 
     var isSyncing: Bool { inFlight != nil }
 
-    /// 联盟与分类：有缓存用缓存里的，否则按设置联盟联网取
+    /// 联盟与分类：同联盟缓存命中直接返回；切联盟后优先联网刷新，失败时回退已有缓存
     func meta() async throws -> PriceMeta {
-        if let meta = PricesCache.read(from: cacheURL)?.meta { return meta }
-        return try await api.meta(preferLeague: settings().defaultLeague)
+        let prefer = settings().defaultLeague
+        let cached = PricesCache.read(from: cacheURL)
+        if let cached, prefer.isEmpty || cached.league == prefer { return cached.meta }
+        do {
+            return try await api.meta(preferLeague: prefer)
+        } catch {
+            if let cached { return cached.meta }
+            throw error
+        }
     }
 
     /// 某分类行情：同联盟缓存有该键直接返回；否则联网拉一次，同联盟缓存存在则并入写回
@@ -53,37 +61,56 @@ final class PricesSync {
         return (cache?.syncedAt, cache?.league)
     }
 
-    /// 全量同步指定联盟（缺省取设置联盟）；同一时刻只有一个同步，重复调用拿到同一个任务
+    /// 全量同步指定联盟（缺省取设置联盟）；同联盟并发调用复用同一任务，不同联盟则等待或接替同步
     @discardableResult
     func syncAll(_ league: String? = nil) -> Task<PricesCache, any Error> {
-        if let inFlight { return inFlight }
         let target = league ?? settings().defaultLeague
+        if let inFlight, inFlightLeague == target { return inFlight }
+        let prev = inFlight
         let task = Task {
+            if let prev { _ = try? await prev.value }
             defer {
-                inFlight = nil
-                progress = nil
+                if self.inFlightLeague == target {
+                    self.inFlight = nil
+                    self.inFlightLeague = nil
+                    self.progress = nil
+                }
             }
             return try await doSync(target)
         }
         inFlight = task
+        inFlightLeague = target
         return task
     }
 
-    /// 串行拉全部 kind×category，类间留间隔；单类失败留空不中断，下次同步补齐
+    /// 串行拉全部 kind×category（绕过 10 分钟内存缓存），类间留间隔；单类失败保留同联盟旧缓存，全败不覆盖旧缓存
     private func doSync(_ league: String) async throws -> PricesCache {
         let meta = try await api.meta(preferLeague: league)
         // 联盟不在接口联盟表时回退：精确匹配 → IsCurrent → 首个
         let target = meta.leagues.first { $0.value == league }?.value
             ?? meta.leagues.first { $0.isCurrent }?.value ?? meta.leagues.first?.value ?? league
         let cats = meta.currency + meta.unique
+        let prevCache = PricesCache.read(from: cacheURL)
+        let prevData = prevCache?.league == target ? prevCache?.data : nil
         var data: [String: [PriceEntry]] = [:]
+        var succeeded = 0
+        var lastError: (any Error)?
         progress = (0, cats.count)
         for (i, cat) in cats.enumerated() {
             if categoryDelay > .zero { try? await Task.sleep(for: categoryDelay) }
-            if let snap = try? await api.list(league: target, kind: cat.kind, category: cat.apiId) {
-                data[cacheKey(cat.kind, cat.apiId)] = snap.entries
+            let key = cacheKey(cat.kind, cat.apiId)
+            do {
+                let snap = try await api.list(league: target, kind: cat.kind, category: cat.apiId, bypassMemo: true)
+                data[key] = snap.entries
+                succeeded += 1
+            } catch {
+                lastError = error
+                if let old = prevData?[key] { data[key] = old }
             }
             progress = (i + 1, cats.count)
+        }
+        if !cats.isEmpty, succeeded == 0 {
+            throw lastError ?? PricesError.network("物价同步失败")
         }
         let cache = PricesCache(version: pricesCacheVersion, league: target,
                                 syncedAt: Date().ISO8601Format(.init(includingFractionalSeconds: true)), meta: meta, data: data)

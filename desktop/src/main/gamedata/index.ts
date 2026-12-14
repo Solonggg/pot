@@ -8,13 +8,18 @@ import { ipcMain } from 'electron'
 import { IPC } from '@shared/ipc'
 import { loadGameData } from '@shared/gamedb/load'
 import type { GameData } from '@shared/gamedb/types'
-import { openGameDb } from './sqlite'
+import { withGameDb } from './sqlite'
 
 let cache: Promise<GameData> | null = null
 
-/** 首次调用发起加载（后续复用同一 Promise）；失败会打印日志并使 Promise reject */
+/** 首次调用发起加载（后续复用同一 Promise）；失败时清缓存以允许重试 */
 export function ensureGameData(): Promise<GameData> {
-  if (!cache) cache = loadOnce()
+  if (!cache) {
+    cache = loadOnce().catch((err) => {
+      cache = null
+      throw err
+    })
+  }
   return cache
 }
 
@@ -28,16 +33,13 @@ export function invalidateGameData(): void {
 
 async function loadOnce(): Promise<GameData> {
   try {
-    const db = await openGameDb()
-    try {
+    return await withGameDb((db) => {
       const data = loadGameData(db)
       console.log(
         `[gamedata] 加载完成：stats=${data.modifier.stats.length} items=${data.modifier.items.length} craftClasses=${data.craft.classes.length} atlasMarks=${data.atlasMarks.affixes.length}词缀/${data.atlasMarks.rumours.length}传言/${data.atlasMarks.maps.length}地图`
       )
       return data
-    } finally {
-      db.close()
-    }
+    })
   } catch (err) {
     console.error('[gamedata] 加载 game.db 失败（词库/做装数据不可用）:', err)
     throw err

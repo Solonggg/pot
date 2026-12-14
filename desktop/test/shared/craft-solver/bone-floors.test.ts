@@ -1,6 +1,6 @@
 /**
  * 深渊遗骨缩池（Ancient 档「最低词缀等级 40」）单测：与崇高 EXALT_FLOORS 缩池同构。
- * 覆盖 catalog 派生（BONE_FLOORS / bonesForBase / 部位映射）与 propagators 亵渎揭示池按 floor 过滤的行为。
+ * 覆盖 catalog 派生（BONE_FLOORS / bonesForBase / 部位映射）与 MDP 亵渎揭示池按 floor 过滤的行为。
  * author: wangjie
  */
 import { describe, expect, it } from 'vitest'
@@ -9,7 +9,9 @@ import {
   bonesForBase,
   bonePartFor,
   boneLichOk,
-  solveCraftRoutes,
+  toAbstract,
+  enumerateActions,
+  mdpCostItems,
   type CraftItemState,
   type CraftRoutePools,
   type SolMod,
@@ -52,34 +54,44 @@ describe('BONE_FLOORS 缩池（Ancient 遗骨最低词缀等级 40）', () => {
     expect(cranium.map((v) => [v.name, v.floor])).toEqual([['Preserved Cranium', 0]])
   })
 
-  it('Ancient 档缩掉低阶竞争词 → 高阶目标揭示命中更高（Ancient Rib 优于 Preserved Rib）', () => {
+  it('Ancient 档缩掉低阶竞争词 → 高阶目标揭示期望轮数显著低于 Preserved 档', () => {
     // life T1 在 ilvl 80；mana(ilvl 1) 是低阶竞争词。Ancient floor=40 缩掉 mana → life 命中占比升高。
-    const normal = [mod('life', 80, 100), mod('mana', 1, 900)]
+    const p = pools({ normal: [mod('life', 80, 100), mod('mana', 1, 900)] })
     const targets = [T({ targetId: 'p|life', statId: 'life', family: 'life' })]
-    const result = solveCraftRoutes({ state: item(), targets, pools: pools({ normal }) }, { topN: 3, maxDepth: 1 })
-    const anc = result.routes.find((r) => r.steps[0]?.action === 'Ancient Rib')
-    const pre = result.routes.find((r) => r.steps[0]?.action === 'Preserved Rib')
+    const abs = toAbstract(item(), targets)
+    const acts = enumerateActions(abs, targets, p, false, [0, 40]).filter((a) => a.kind === 'desecrate' && !a.echoes)
+    const anc = acts.find((a) => a.minFloor === 40)
+    const pre = acts.find((a) => !a.minFloor)
     expect(anc).toBeTruthy()
     expect(pre).toBeTruthy()
-    // Ancient 缩池后命中更高 → 期望次数更少，排在 Preserved 之前
-    expect(anc!.successRate).toBeGreaterThan(pre!.successRate)
-    expect(result.routes[0].steps[0].action).toBe('Ancient Rib')
+    const ancBone = mdpCostItems(anc!, targets, p, 'Body Armour')[0]
+    const preBone = mdpCostItems(pre!, targets, p, 'Body Armour')[0]
+    expect(ancBone.currency).toBe('Ancient Rib')
+    expect(preBone.currency).toBe('Preserved Rib')
+    // Ancient 缩池后命中率 100%（1 轮），Preserved 仅 10% 权重（3 选 1 期望 > 3 轮）
+    expect(ancBone.count).toBe(1)
+    expect(preBone.count).toBeGreaterThan(ancBone.count)
   })
 
-  it('Ancient 档揭示池为空（全部竞争词与目标均 ilvl<40）→ 剪掉该档，只留 Preserved', () => {
-    const normal = [mod('life', 10, 100), mod('mana', 1, 900)] // 目标 life 也在 ilvl 10 < 40
+  it('Ancient 档揭示池不含目标（目标本身 ilvl<40）→ 剪掉该档，只留 Preserved', () => {
+    const p = pools({ normal: [mod('life', 10, 100), mod('mana', 1, 900)] })
     const targets = [T({ targetId: 'p|life', statId: 'life', family: 'life' })]
-    const result = solveCraftRoutes({ state: item(), targets, pools: pools({ normal }) }, { topN: 3, maxDepth: 1 })
-    expect(result.routes.some((r) => r.steps[0]?.action === 'Preserved Rib')).toBe(true)
-    expect(result.routes.some((r) => r.steps[0]?.action === 'Ancient Rib')).toBe(false)
+    const abs = toAbstract(item(), targets)
+    const acts = enumerateActions(abs, targets, p, false, [0, 40]).filter((a) => a.kind === 'desecrate')
+    expect(acts.some((a) => !a.minFloor)).toBe(true)
+    expect(acts.some((a) => a.minFloor === 40)).toBe(false)
   })
 
-  it('Ancient 不改变命中（无低于 floor 的竞争词）→ 去重跳过，只保留 Preserved', () => {
-    // 全部词 ilvl≥40，Ancient floor=40 过滤后池不变 → 命中与 Preserved 相同 → 不重复产出 Ancient 候选
-    const normal = [mod('life', 80, 100), mod('mana', 50, 900)]
+  it('Ancient 不缩掉任何竞争词（全池 ilvl≥40）→ 揭示期望轮数与 Preserved 相等', () => {
+    const p = pools({ normal: [mod('life', 80, 100), mod('mana', 50, 900)] })
     const targets = [T({ targetId: 'p|life', statId: 'life', family: 'life' })]
-    const result = solveCraftRoutes({ state: item(), targets, pools: pools({ normal }) }, { topN: 3, maxDepth: 1 })
-    expect(result.routes.some((r) => r.steps[0]?.action === 'Preserved Rib')).toBe(true)
-    expect(result.routes.some((r) => r.steps[0]?.action === 'Ancient Rib')).toBe(false)
+    const abs = toAbstract(item(), targets)
+    const acts = enumerateActions(abs, targets, p, false, [0, 40]).filter((a) => a.kind === 'desecrate' && !a.echoes)
+    const anc = acts.find((a) => a.minFloor === 40)!
+    const pre = acts.find((a) => !a.minFloor)!
+    expect(mdpCostItems(anc, targets, p, 'Body Armour')[0].count).toBeCloseTo(
+      mdpCostItems(pre, targets, p, 'Body Armour')[0].count,
+      6,
+    )
   })
 })

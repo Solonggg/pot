@@ -6,6 +6,8 @@ import SwiftUI
 @main
 struct PotApp: App {
     @State private var store = AppStore()
+    /// 懒挂载已访问的标签页：首次打开只挂当前页降低冷启动开销，访问后常驻以保留滚动位置
+    @State private var visitedTabs: Set<String> = []
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -62,12 +64,17 @@ struct PotApp: App {
             SheetHost().zIndex(2)
         }
         .animation(.easeOut(duration: 0.25), value: store.settingsShown)
+        .onChange(of: store.tab, initial: true) { _, tab in visitedTabs.insert(tab) }
         .sheet(isPresented: $store.tradeLoginShown) { TradeLoginView() }
     }
 
+    @ViewBuilder
     private func page<V: View>(_ id: String, @ViewBuilder _ content: () -> V) -> some View {
-        content()
-            .opacity(store.tab == id ? 1 : 0)
-            .allowsHitTesting(store.tab == id)
+        if visitedTabs.contains(id) || store.tab == id {
+            content()
+                .opacity(store.tab == id ? 1 : 0)
+                .allowsHitTesting(store.tab == id)
+                .accessibilityHidden(store.tab != id)
+        }
     }
 }

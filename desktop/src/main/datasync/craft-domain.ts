@@ -12,7 +12,8 @@
 import { aggregateCraftClasses, BASES, normKey } from '../../../pipeline/lib/craft-scrape.mjs'
 import { writeCraftDb, type CraftAux } from '../../../pipeline/build-craft/write-db.mjs'
 import { statStreamSql } from '../../../pipeline/lib/schema.mjs'
-import { openGameDb } from '../gamedata/sqlite'
+import { fetchWithTimeout } from '../lib/http'
+import { withGameDb } from '../gamedata/sqlite'
 import { withWritableDb } from './db-writer'
 import type { DataSyncProgress } from '@shared/ipc'
 
@@ -48,14 +49,14 @@ export function exportCraftExclusions(db: SqlJsReadDb): string[][] {
   return [...exclMap.keys()].sort((a, b) => a - b).map((k) => exclMap.get(k) as string[])
 }
 
-/** 抓单类别页（不缓存，取最新；lang 为 us 英文或 cn 简中）；404 视为正常缺页返回 null，网络/HTTP 错误重试后仍失败则抛错。 */
+/** 抓单类别页（不缓存，带 25s 超时）；404 视为正常缺页返回 null，网络/HTTP 错误重试后仍失败则抛错。 */
 async function fetchCraftPage(page: string, lang = 'us'): Promise<string | null> {
   let lastErr = ''
   for (let attempt = 1; attempt <= 3; attempt++) {
     await sleep(400 * attempt) // 礼貌限速 + 退避
     let res: Response
     try {
-      res = await fetch(`${POE2DB}/${lang}/${page}`, { headers: { 'User-Agent': UA } })
+      res = await fetchWithTimeout(`${POE2DB}/${lang}/${page}`, { headers: { 'User-Agent': UA } }, 25_000)
     } catch (e) {
       lastErr = e instanceof Error ? e.message : String(e)
       continue
@@ -74,9 +75,7 @@ async function fetchCraftPage(page: string, lang = 'us'): Promise<string | null>
 export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promise<void> {
   // 1. 读当前生效库：英文模板→stat id 索引 + 互斥组快照（本地机制知识，写回前先导出，绝不丢）
   const enToStat = new Map<string, string>()
-  let exclusions: string[][]
-  const rdb = (await openGameDb()) as unknown as SqlJsReadDb & { close(): void }
-  try {
+  const exclusions = await withGameDb((rdb) => {
     const res = rdb.exec(statStreamSql())
     if (res.length) {
       const { columns, values } = res[0]
@@ -88,10 +87,8 @@ export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promis
         if (k && !enToStat.has(k)) enToStat.set(k, id)
       }
     }
-    exclusions = exportCraftExclusions(rdb)
-  } finally {
-    rdb.close()
-  }
+    return exportCraftExclusions(rdb)
+  })
 
   // 2. 抓取 poe2db 各类别页 + 聚合（任一网络失败抛错整域中止）；tags/weights 随聚合直出（v5 换源）
   const statId = (textEn: string): string | null => enToStat.get(normKey(textEn)) ?? null
@@ -103,6 +100,15 @@ export async function runCraftSync(push: (ev: DataSyncProgress) => void): Promis
     statId,
     onPage: ({ done, total }) => push({ domain: 'craft', phase: 'fetch', done, total })
   })
+
+  // 产出守卫：poe2db 结构变更导致空产出或大量类别缺失时中止，绝不把空库覆盖到 userData/game.db
+  const totalMods = Object.values(classes as Record<string, { prefix?: unknown[]; suffix?: unknown[] }>).reduce(
+    (sum, c) => sum + (c.prefix?.length ?? 0) + (c.suffix?.length ?? 0),
+    0
+  )
+  if (Object.keys(classes).length < 10 || totalMods < 500) {
+    throw new Error(`做装数据异常（仅 ${Object.keys(classes).length} 类 / ${totalMods} 条词缀），疑似 poe2db 页面改版，整域中止`)
+  }
 
   // 3. 写库：清空做装 8 表 + 重写；tags/weights 用本次聚合，互斥组由第 1 步导出快照回灌
   push({ domain: 'craft', phase: 'write' })

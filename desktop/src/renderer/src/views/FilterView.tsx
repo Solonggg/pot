@@ -4,7 +4,7 @@
  * 截图深链：?fltSel=规则 id 选中规则；?fltScroll=像素 滚动页面。
  * author: wangjie
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import {
   normalizeItemFilter,
   PROFILES,
@@ -23,6 +23,7 @@ import { useAppStore } from '../store'
 import { useT } from '../i18n'
 import { Select } from '../components/Select'
 import { fxAssetSrc } from '../lib/icon'
+import { getFilterCatalog, peekFilterCatalog } from '../lib/gamedataCache'
 import { RuleDetail } from './filter/RuleDetail'
 import { FilterApplyPanel, VoicePackPanel } from './filter/FilterSide'
 import { cellOptions, condChip, groupChip, itemName, PlayIcon, playVoice, resolvedVoice, tierVars, tri, voiceLabel } from './filter/shared'
@@ -45,17 +46,31 @@ export function FilterView(): JSX.Element {
   const saveSettings = useAppStore((s) => s.saveSettings)
   const config = useMemo(() => normalizeItemFilter(settings.itemFilter), [settings.itemFilter])
   const [status, setStatus] = useState<ItemFilterStatus | null>(null)
-  const [items, setItems] = useState<Map<string, FilterCatalogItem>>(new Map())
+  const [items, setItems] = useState<Map<string, FilterCatalogItem>>(() => {
+    const cached = peekFilterCatalog()
+    return cached ? new Map(cached.map((i) => [i.en, i])) : new Map()
+  })
   const [sel, setSel] = useState(initialSel)
   const [section, setSection] = useState<SectionId | 'all'>('all')
   const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const pageRef = useRef<HTMLDivElement>(null)
 
-  const refresh = useCallback(() => void window.pot.filter.status().then(setStatus), [])
+  const refresh = useCallback(() => {
+    void window.pot.filter.status().then(setStatus).catch(() => {})
+  }, [])
   useEffect(() => {
-    void window.pot.filter.catalog().then((list) => setItems(new Map(list.map((i) => [i.en, i]))))
+    let alive = true
+    void getFilterCatalog()
+      .then((list) => {
+        if (alive) setItems(new Map(list.map((i) => [i.en, i])))
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
   }, [])
   useEffect(() => {
     const id = setTimeout(refresh, 200)
@@ -87,25 +102,35 @@ export function FilterView(): JSX.Element {
 
   const pack = status ? effectivePack(config, status.packs) : null
   const files = useMemo(() => new Set(pack?.files ?? []), [pack])
-  const voiced = RULES.filter((r) => r.voice?.length)
-  const matched = voiced.filter((r) => resolvedVoice(r, config.rules[r.id], files)).length
+  const voiced = useMemo(() => RULES.filter((r) => r.voice?.length), [])
+  const matched = useMemo(
+    () => voiced.filter((r) => resolvedVoice(r, config.rules[r.id], files)).length,
+    [voiced, config.rules, files]
+  )
 
-  const q = query.trim().toLowerCase()
-  const visible = RULES.filter((r) => {
-    if (section !== 'all' && r.section !== section) return false
-    if (!q) return true
-    if (Object.values(r.name).some((n) => n.toLowerCase().includes(q))) return true
-    const names = [...ruleConds(r, config.rules[r.id]).flatMap((c) => (c.key === 'base' ? c.values : [])), ...TIERS.flatMap((x) => r.groups?.[x] ?? [])]
-    return names.some((en) => en.toLowerCase().includes(q) || itemName(en, items, lang).toLowerCase().includes(q))
-  })
+  const visible = useMemo(() => {
+    const q = deferredQuery.trim().toLowerCase()
+    return RULES.filter((r) => {
+      if (section !== 'all' && r.section !== section) return false
+      if (!q) return true
+      if (Object.values(r.name).some((n) => n.toLowerCase().includes(q))) return true
+      const names = [...ruleConds(r, config.rules[r.id]).flatMap((c) => (c.key === 'base' ? c.values : [])), ...TIERS.flatMap((x) => r.groups?.[x] ?? [])]
+      return names.some((en) => en.toLowerCase().includes(q) || itemName(en, items, lang).toLowerCase().includes(q))
+    })
+  }, [section, deferredQuery, config.rules, items, lang])
 
   const run = async (fn: () => Promise<{ ok: boolean; error?: string }>): Promise<void> => {
     setBusy(true)
     setError(null)
-    const r = await fn()
-    if (!r.ok) setError(r.error === 'no-dir' ? t('filter.apply.noDir') : (r.error ?? ''))
-    setBusy(false)
-    refresh()
+    try {
+      const r = await fn()
+      if (!r.ok) setError(r.error === 'no-dir' ? t('filter.apply.noDir') : (r.error ?? ''))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+      refresh()
+    }
   }
 
   const rule = RULE_BY_ID[sel]

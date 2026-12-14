@@ -296,8 +296,10 @@ final class CraftModel {
         var it = item
         it.rarity = rarity
         for m in mods {
-            let a = Affix(id: it.nextId, mod: m, desecrated: m.pool == "desecrated")
+            let isDesecrated = m.pool == "desecrated"
+            let a = Affix(id: it.nextId, mod: m, desecrated: isDesecrated)
             it.nextId += 1
+            if isDesecrated { it.desecratedUsed = true }
             if m.side == .prefix { it.prefixes.append(a) } else { it.suffixes.append(a) }
         }
         item = it

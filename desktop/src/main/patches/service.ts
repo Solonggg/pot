@@ -103,6 +103,7 @@ export function refresh(): Promise<number> {
 /** 隐藏窗口过 Cloudflare 抓列表页，新帖抓原文入运行时缓存；返回新帖数 */
 async function doRefresh(): Promise<number> {
   const win = new BrowserWindow({ show: false, webPreferences: { partition: PARTITION, images: false } })
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   try {
     const list = parseList(await loadHtml(win, FORUM))
     const knownIds = new Set(merged().map((p) => p.threadId))

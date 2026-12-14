@@ -61,16 +61,21 @@ export const desecrate: CurrencyBehavior = {
     if (s.rarity !== 'rare' || s.desecratedUsed) return []
     const acts: MdpAction[] = []
     const openOn = (gen: 'prefix' | 'suffix'): boolean => (gen === 'prefix' ? ctx.openPrefix : ctx.openSuffix)
+    const allPool = [...ctx.pools.normal, ...ctx.pools.desecrated]
     // 覆盖判定同用 normal+专属并集：normal 池难词同样能被 Well of Souls 揭示到（合法亵渎锚路线，不漏枚举）
-    for (const t of ctx.missing) if (openOn(t.gen) && desecrateCoversTarget([...ctx.pools.normal, ...ctx.pools.desecrated], t)) {
-      for (const floor of ctx.boneFloors) for (const echoes of [false, true]) {
-        acts.push({
-          kind: 'desecrate',
-          label: '遗骨亵渎' + (floor ? '·古老' : '') + (echoes ? '·回响' : ''),
-          gen: t.gen, targetId: t.targetId,
-          ...(floor ? { minFloor: floor } : {}),
-          ...(echoes ? { echoes: true } : {}),
-        })
+    for (const t of ctx.missing) if (openOn(t.gen) && desecrateCoversTarget(allPool, t)) {
+      for (const floor of ctx.boneFloors) {
+        // Ancient 档保底 mod level≥floor：若目标本身低于 floor 则揭示池无法出目标，必须剪掉
+        if (floor > 0 && !desecrateCoversTarget(allPool.filter((m) => m.ilvl >= floor), t)) continue
+        for (const echoes of [false, true]) {
+          acts.push({
+            kind: 'desecrate',
+            label: '遗骨亵渎' + (floor ? '·古老' : '') + (echoes ? '·回响' : ''),
+            gen: t.gen, targetId: t.targetId,
+            ...(floor ? { minFloor: floor } : {}),
+            ...(echoes ? { echoes: true } : {}),
+          })
+        }
       }
     }
     return acts

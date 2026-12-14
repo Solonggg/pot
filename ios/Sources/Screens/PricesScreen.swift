@@ -317,9 +317,20 @@ struct PricesScreen: View {
         }
         loading = true
         error = nil
-        let tasks = targets.map { c in Task { try await sync.list(league: value, kind: kind, category: c) } }
-        var results: [Result<PriceSnapshot, any Error>] = []
-        for t in tasks { results.append(await t.result) }
+        let results: [Result<PriceSnapshot, any Error>] = await withTaskGroup(of: (Int, Result<PriceSnapshot, any Error>).self) { group in
+            for (idx, c) in targets.enumerated() {
+                group.addTask {
+                    do {
+                        return (idx, .success(try await sync.list(league: value, kind: kind, category: c)))
+                    } catch {
+                        return (idx, .failure(error))
+                    }
+                }
+            }
+            var ordered = Array<Result<PriceSnapshot, any Error>?>(repeating: nil, count: targets.count)
+            for await (idx, res) in group { ordered[idx] = res }
+            return ordered.compactMap { $0 }
+        }
         guard !Task.isCancelled else { return }
         let status = sync.syncStatus()
         syncedAt = status.league == value ? status.syncedAt : nil

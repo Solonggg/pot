@@ -13,20 +13,27 @@ import { cacheKey, type PriceKind, type PriceSnapshot } from '@shared/prices'
 import { PricesClient } from './client'
 import { PricesSync, readCache, writeCache } from './sync'
 import { loadSettings } from '../settings'
-import { openGameDb } from '../gamedata/sqlite'
+import { withGameDb } from '../gamedata/sqlite'
 import type { SqlJsDatabase } from '@shared/gamedb/load'
 
 /** sql.js 值类型（避免依赖缺失的 @types/sql.js）。 */
 type SqlValue = string | number | Uint8Array | null
 
-// game.db 读取结果模块级缓存（与旧 JSON 读取一致：首查后复用）
+// game.db 读取结果模块级缓存 + 在途单飞去重
 let currencyCache: CurrencyDetails | null = null
+let currencyInFlight: Promise<CurrencyDetails> | null = null
 let uniqueCache: UniqueDetails | null = null
+let uniqueInFlight: Promise<UniqueDetails> | null = null
+
+let pricesDetailEpoch = 0
 
 /** 失效物价详情表缓存（运行时数据同步换库后调用）：下次读重新查生效库。 */
 export function invalidatePricesDetailCache(): void {
+  pricesDetailEpoch++
   currencyCache = null
+  currencyInFlight = null
   uniqueCache = null
+  uniqueInFlight = null
 }
 
 /** exec 取首结果集行（无结果=空数组）。 */
@@ -42,32 +49,38 @@ const str = (v: SqlValue): string => (v == null ? '' : String(v))
  */
 async function readCurrencyDetails(): Promise<CurrencyDetails> {
   if (currencyCache) return currencyCache
-  try {
-    const db = await openGameDb()
+  if (currencyInFlight) return currencyInFlight
+  const epoch = pricesDetailEpoch
+  const p = (async () => {
     try {
-      const out: CurrencyDetails = {}
-      for (const r of dbRows(
-        db,
-        `SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw
-         FROM item_currency_detail d JOIN item i ON i.id = d.item_id`
-      )) {
-        const d: CurrencyDetail = { en: JSON.parse(str(r[5])) }
-        if (r[1] != null) d.stackMax = Number(r[1])
-        if (r[2] != null) d.nameCn = str(r[2])
-        if (r[3] != null) d.nameTw = str(r[3])
-        if (r[4] != null) d.variant = str(r[4]) as CurrencyDetail['variant']
-        if (r[6] != null) d.cn = JSON.parse(str(r[6]))
-        if (r[7] != null) d.tw = JSON.parse(str(r[7]))
-        out[str(r[0])] = d
-      }
-      currencyCache = out
+      const out = await withGameDb((db) => {
+        const map: CurrencyDetails = {}
+        for (const r of dbRows(
+          db,
+          `SELECT i.name_en, d.stack_max, i.name_cn, i.name_tw, d.variant, d.tt_en, d.tt_cn, d.tt_tw
+           FROM item_currency_detail d JOIN item i ON i.id = d.item_id`
+        )) {
+          const d: CurrencyDetail = { en: JSON.parse(str(r[5])) }
+          if (r[1] != null) d.stackMax = Number(r[1])
+          if (r[2] != null) d.nameCn = str(r[2])
+          if (r[3] != null) d.nameTw = str(r[3])
+          if (r[4] != null) d.variant = str(r[4]) as CurrencyDetail['variant']
+          if (r[6] != null) d.cn = JSON.parse(str(r[6]))
+          if (r[7] != null) d.tw = JSON.parse(str(r[7]))
+          map[str(r[0])] = d
+        }
+        return map
+      })
+      if (pricesDetailEpoch === epoch) currencyCache = out
       return out
-    } finally {
-      db.close()
+    } catch {
+      return {}
     }
-  } catch {
-    return {}
-  }
+  })().finally(() => {
+    if (pricesDetailEpoch === epoch) currencyInFlight = null
+  })
+  currencyInFlight = p
+  return p
 }
 
 /**
@@ -76,29 +89,35 @@ async function readCurrencyDetails(): Promise<CurrencyDetails> {
  */
 async function readUniqueDetails(): Promise<UniqueDetails> {
   if (uniqueCache) return uniqueCache
-  try {
-    const db = await openGameDb()
+  if (uniqueInFlight) return uniqueInFlight
+  const epoch = pricesDetailEpoch
+  const p = (async () => {
     try {
-      const out: UniqueDetails = {}
-      for (const r of dbRows(
-        db,
-        `SELECT i.name_en, u.base_en, u.tt_en, u.tt_cn, u.tt_tw
-         FROM item_unique_detail u JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
-      )) {
-        const d: UniqueDetail = { en: JSON.parse(str(r[2])) }
-        if (r[1] != null) d.base = str(r[1])
-        if (r[3] != null) d.cn = JSON.parse(str(r[3]))
-        if (r[4] != null) d.tw = JSON.parse(str(r[4]))
-        out[str(r[0])] = d
-      }
-      uniqueCache = out
+      const out = await withGameDb((db) => {
+        const map: UniqueDetails = {}
+        for (const r of dbRows(
+          db,
+          `SELECT i.name_en, u.base_en, u.tt_en, u.tt_cn, u.tt_tw
+           FROM item_unique_detail u JOIN item i ON i.id = u.item_id AND i.kind = 'unique'`
+        )) {
+          const d: UniqueDetail = { en: JSON.parse(str(r[2])) }
+          if (r[1] != null) d.base = str(r[1])
+          if (r[3] != null) d.cn = JSON.parse(str(r[3]))
+          if (r[4] != null) d.tw = JSON.parse(str(r[4]))
+          map[str(r[0])] = d
+        }
+        return map
+      })
+      if (pricesDetailEpoch === epoch) uniqueCache = out
       return out
-    } finally {
-      db.close()
+    } catch {
+      return {}
     }
-  } catch {
-    return {}
-  }
+  })().finally(() => {
+    if (pricesDetailEpoch === epoch) uniqueInFlight = null
+  })
+  uniqueInFlight = p
+  return p
 }
 
 export const client = new PricesClient()
@@ -133,20 +152,25 @@ async function listWithCache(league: string, kind: PriceKind, category: string):
   return snap
 }
 
+function serializePricesErr(err: unknown): Error {
+  if (err instanceof Error) return new Error('PRICES_ERR:' + JSON.stringify({ code: 'UNKNOWN', message: err.message }))
+  return new Error('PRICES_ERR:' + JSON.stringify(err))
+}
+
 export function registerPricesIpc(): void {
   ipcMain.handle(IPC.pricesMeta, async () => {
     try {
       // 有缓存优先返回缓存 meta（免二次网络），否则实时拉
       return readCache()?.meta ?? (await client.meta(loadSettings().defaultLeague))
     } catch (err) {
-      throw new Error('PRICES_ERR:' + JSON.stringify(err))
+      throw serializePricesErr(err)
     }
   })
   ipcMain.handle(IPC.pricesList, async (_e, league: string, kind: PriceKind, category: string) => {
     try {
       return await listWithCache(league, kind, category)
     } catch (err) {
-      throw new Error('PRICES_ERR:' + JSON.stringify(err))
+      throw serializePricesErr(err)
     }
   })
   ipcMain.handle(IPC.pricesSync, async (_e, league: string) => {
@@ -154,7 +178,7 @@ export function registerPricesIpc(): void {
       const cache = await sync.syncAll(league)
       return { syncedAt: cache.syncedAt, league: cache.league }
     } catch (err) {
-      throw new Error('PRICES_ERR:' + JSON.stringify(err))
+      throw serializePricesErr(err)
     }
   })
   // 只读上次全量同步时刻（读持久缓存，不触发网络）；无缓存返回 null

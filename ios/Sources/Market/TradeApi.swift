@@ -21,7 +21,8 @@ final class TradeLimiter: @unchecked Sendable {
     /// 没收到响应头前按 2026-09-28 实测值
     static let defaults: [String: [RateRule]] = [
         "search": [RateRule(hits: 5, period: 10, penalty: 60), RateRule(hits: 15, period: 60, penalty: 300), RateRule(hits: 30, period: 300, penalty: 1800)],
-        "fetch": [RateRule(hits: 12, period: 4, penalty: 10), RateRule(hits: 16, period: 12, penalty: 300), RateRule(hits: 50, period: 300, penalty: 300)]
+        "fetch": [RateRule(hits: 12, period: 4, penalty: 10), RateRule(hits: 16, period: 12, penalty: 300), RateRule(hits: 50, period: 300, penalty: 300)],
+        "whisper": [RateRule(hits: 10, period: 60, penalty: 60)]
     ]
 
     private let lock = NSLock()
@@ -30,9 +31,12 @@ final class TradeLimiter: @unchecked Sendable {
     private var sent: [String: [Date]] = [:]
     private var banned: [String: Date] = [:]
 
-    /// 各规则里最少的剩余次数
+    /// 各规则里最少的剩余次数；处于封禁期时为 0
     func remaining(_ policy: String, now: Date = Date()) -> Int {
-        lock.withLock { used(policy, now).map { $0.rule.hits - $0.used }.min() ?? 0 }
+        lock.withLock {
+            if let until = banned[policy], until > now { return 0 }
+            return used(policy, now).map { max(0, $0.rule.hits - $0.used) }.min() ?? 0
+        }
     }
 
     /// 现在不能请求时返回可再请求的时间
@@ -105,9 +109,11 @@ final class TradeApi: @unchecked Sendable {
         session = URLSession(configuration: config)
     }
 
+    private static let leaguePathAllowed = CharacterSet.urlPathAllowed.subtracting(CharacterSet(charactersIn: "/"))
+
     /// 搜索：返回查询 id、总件数与按排序的前 100 个挂单 id
     func search(league: String, query: MarketQuery, sort: MarketSort) async throws -> TradeSearchResponse {
-        let path = "search/poe2/" + (league.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? league)
+        let path = "search/poe2/" + (league.addingPercentEncoding(withAllowedCharacters: Self.leaguePathAllowed) ?? league)
         let data = try await send("search", path: path, body: query.body(sort))
         do { return try JSONDecoder().decode(TradeSearchResponse.self, from: data) }
         catch { throw TradeError.http(200, "返回格式无法识别") }
@@ -140,7 +146,8 @@ final class TradeApi: @unchecked Sendable {
             return try check(policy, status: r.status, data: r.data,
                              header: { r.headers[$0.lowercased()] })
         }
-        var request = URLRequest(url: URL(string: TradeApi.base + path)!, timeoutInterval: 15)
+        guard let url = URL(string: TradeApi.base + path) else { throw TradeError.network("无效的交易站请求地址") }
+        var request = URLRequest(url: url, timeoutInterval: 15)
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         if let body {
             request.httpMethod = "POST"
@@ -159,9 +166,11 @@ final class TradeApi: @unchecked Sendable {
         return try check(policy, status: http?.statusCode ?? 0, data: result.0, header: { http?.value(forHTTPHeaderField: $0) })
     }
 
-    /// 按响应头更新限流，非 2xx 抛错
+    /// 按响应头更新限流，非 2xx 抛错（已登录请求以 Account 限流头为主，未登录用 Ip 限流头）
     private func check(_ policy: String, status: Int, data: Data, header: (String) -> String?) throws -> Data {
-        limiter.update(policy, rulesHeader: header("X-Rate-Limit-Ip"), stateHeader: header("X-Rate-Limit-Ip-State"), retryAfter: header("Retry-After"))
+        let rulesHeader = header("X-Rate-Limit-Account") ?? header("X-Rate-Limit-Ip")
+        let stateHeader = header("X-Rate-Limit-Account-State") ?? header("X-Rate-Limit-Ip-State")
+        limiter.update(policy, rulesHeader: rulesHeader, stateHeader: stateHeader, retryAfter: header("Retry-After"))
         if status == 429, let until = limiter.blockedUntil(policy) { throw TradeError.limited(until: until) }
         guard (200..<300).contains(status) else {
             let message = (try? JSONDecoder().decode(TradeErrorBody.self, from: data))?.error.message ?? "交易站返回 \(status)"

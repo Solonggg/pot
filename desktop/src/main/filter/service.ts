@@ -16,7 +16,7 @@ import {
   type ItemFilterConfig,
   type ItemFilterStatus
 } from '@shared/filter/model'
-import { openGameDb } from '../gamedata/sqlite'
+import { withGameDb } from '../gamedata/sqlite'
 import { loadSettings } from '../settings/service'
 
 export function filterDir(): string {
@@ -40,29 +40,44 @@ export function listPacks(dir: string): ItemFilterStatus['packs'] {
 }
 
 let catalogCache: FilterCatalogItem[] | null = null
+let catalogInFlight: Promise<FilterCatalogItem[]> | null = null
+let catalogEpoch = 0
+
+/** 失效过滤器物品目录缓存（datasync 换库后由 invalidateGameDb 调用）。 */
+export function invalidateFilterCatalogCache(): void {
+  catalogEpoch++
+  catalogCache = null
+  catalogInFlight = null
+}
 
 /** 物品名目录：game.db item 表的英文名 → 中文名与图标（传奇只取底材名，且不覆盖同名的普通物品）。 */
 export async function catalog(): Promise<FilterCatalogItem[]> {
   if (catalogCache) return catalogCache
-  const map = new Map<string, FilterCatalogItem>()
-  try {
-    const db = await openGameDb()
+  if (catalogInFlight) return catalogInFlight
+  const epoch = catalogEpoch
+  const p = (async () => {
+    const map = new Map<string, FilterCatalogItem>()
     try {
-      const r = db.exec('SELECT kind, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon FROM item')
-      for (const [kind, en, cn, tw, ben, bcn, btw, icon] of (r[0]?.values ?? []) as (string | null)[][]) {
-        const unique = kind === 'unique'
-        const key = unique ? ben : en
-        if (!key || (unique && map.has(key))) continue
-        map.set(key, { en: key, cn: (unique ? bcn : cn) ?? key, tw: (unique ? btw : tw) ?? key, icon: unique ? '' : (icon ?? '') })
-      }
-    } finally {
-      db.close()
+      await withGameDb((db) => {
+        const r = db.exec('SELECT kind, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon FROM item')
+        for (const [kind, en, cn, tw, ben, bcn, btw, icon] of (r[0]?.values ?? []) as (string | null)[][]) {
+          const unique = kind === 'unique'
+          const key = unique ? ben : en
+          if (!key || (unique && map.has(key))) continue
+          map.set(key, { en: key, cn: (unique ? bcn : cn) ?? key, tw: (unique ? btw : tw) ?? key, icon: unique ? '' : (icon ?? '') })
+        }
+      })
+    } catch {
+      return []
     }
-  } catch {
-    return []
-  }
-  catalogCache = [...map.values()]
-  return catalogCache
+    const list = [...map.values()]
+    if (catalogEpoch === epoch) catalogCache = list
+    return list
+  })().finally(() => {
+    if (catalogEpoch === epoch) catalogInFlight = null
+  })
+  catalogInFlight = p
+  return p
 }
 
 async function voiceContext(config: ItemFilterConfig, packs: ItemFilterStatus['packs']): Promise<VoiceContext> {
@@ -121,9 +136,11 @@ export function remove(): ItemFilterApplyResult {
   }
 }
 
-/** 试听：读语音包里的一个文件，返回 data URL（名称不允许带路径）。 */
+/** 试听：读语音包里的一个文件，返回 data URL（pack 与 file 均须为安全裸名，防路径穿越）。 */
+const SAFE_SEGMENT = /^[^\\/:\0]+$/
 export function sound(pack: string, file: string): string | null {
-  if (/[\\/]|\.\./.test(pack + file)) return null
+  if (!pack || !file || pack === '.' || pack === '..' || file === '.' || file === '..') return null
+  if (!SAFE_SEGMENT.test(pack) || !SAFE_SEGMENT.test(file) || pack.includes('..') || file.includes('..')) return null
   const f = join(filterDir(), pack, `${file}.mp3`)
   if (!existsSync(f)) return null
   return `data:audio/mpeg;base64,${readFileSync(f).toString('base64')}`

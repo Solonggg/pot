@@ -142,31 +142,45 @@ final class MarketSession {
     private(set) var ids: [String] = []
     private(set) var total = 0
     private(set) var results: [TradeResult] = []
+    /// 已尝试向 fetch 接口拉取过的 id 数量（不等于 results.count，避免已售空项触发重复拉取或死循环）
+    private(set) var fetchedCount = 0
     private(set) var loading = false
     private(set) var loadingMore = false
     private(set) var error: TradeError?
+    private(set) var loadMoreError: TradeError?
     private(set) var rates = MarketRates()
+    private var runGen = 0
 
-    var hasMore: Bool { results.count < ids.count }
+    var hasMore: Bool { fetchedCount < ids.count }
 
     /// 新搜索或换排序后重新搜
     func run(_ api: TradeApi, query: MarketQuery, league: String, sort: MarketSort = .byPrice) async {
+        runGen += 1
+        let gen = runGen
         self.query = query
         self.league = league
         self.sort = sort
         loading = true
+        loadingMore = false
         error = nil
+        loadMoreError = nil
         rates = MarketRates(cache: PricesCache.read(from: PricesCache.defaultURL), league: league)
-        defer { loading = false }
+        defer { if gen == runGen { loading = false } }
         do {
             let r = try await api.search(league: league, query: query, sort: sort)
-            (queryId, ids, total) = (r.id, r.result, r.total)
-            results = try await api.fetch(ids: Array(r.result.prefix(10)), queryId: r.id)
+            guard gen == runGen else { return }
+            let first = Array(r.result.prefix(10))
+            let fetched = try await api.fetch(ids: first, queryId: r.id)
+            guard gen == runGen else { return }
+            (queryId, ids, total, results, fetchedCount) = (r.id, r.result, r.total, fetched, first.count)
         } catch let e as TradeError {
+            guard gen == runGen else { return }
             error = e
-            (queryId, ids, total, results) = (nil, [], 0, [])
+            (queryId, ids, total, results, fetchedCount) = (nil, [], 0, [], 0)
         } catch {
+            guard gen == runGen else { return }
             self.error = .network(error.localizedDescription)
+            (queryId, ids, total, results, fetchedCount) = (nil, [], 0, [], 0)
         }
     }
 
@@ -181,10 +195,23 @@ final class MarketSession {
     /// 下滑到底：再取 10 件
     func loadMore(_ api: TradeApi) async {
         guard hasMore, !loadingMore, !loading, let queryId else { return }
+        let gen = runGen
         loadingMore = true
-        defer { loadingMore = false }
-        let next = Array(ids[results.count..<min(ids.count, results.count + 10)])
-        if let more = try? await api.fetch(ids: next, queryId: queryId) { results += more }
+        loadMoreError = nil
+        defer { if gen == runGen { loadingMore = false } }
+        let next = Array(ids[fetchedCount..<min(ids.count, fetchedCount + 10)])
+        do {
+            let more = try await api.fetch(ids: next, queryId: queryId)
+            guard gen == runGen else { return }
+            fetchedCount += next.count
+            results += more
+        } catch let e as TradeError {
+            guard gen == runGen else { return }
+            loadMoreError = e
+        } catch {
+            guard gen == runGen else { return }
+            loadMoreError = .network(error.localizedDescription)
+        }
     }
 
     /// 已加载各件折算成神圣石

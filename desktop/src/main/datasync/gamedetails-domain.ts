@@ -11,10 +11,6 @@
  *   随包 shared/assets 的不重复下载。读侧 icons/index.ts 按 userData 优先→shared/assets 回退解析。
  * author: wangjie
  */
-import { app } from 'electron'
-import { createHash } from 'crypto'
-import { existsSync, mkdirSync, statSync, writeFileSync } from 'fs'
-import { dirname, join } from 'path'
 import { pool } from '../../../pipeline/lib/pool.mjs'
 import { buildGemDetails } from '../../../pipeline/lib/fx-gems.mjs'
 import { buildCurrencyDetailsData } from '../../../pipeline/lib/fx-currency.mjs'
@@ -25,99 +21,40 @@ import {
   writeCurrencyDetails,
   writeUniqueDetails
 } from '../../../pipeline/build-fx-skills/write-db.mjs'
+import { fetchWithTimeout } from '../lib/http'
+import {
+  POE2DB_UA,
+  assetExists,
+  fetchAssetBinary,
+  mapCategoryIcons,
+  writeUserAssetAtomic
+} from './assets'
 import { withWritableDb } from './db-writer'
-import { sharedPath } from '../lib/paths'
 import type { DataSyncProgress } from '@shared/ipc'
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36'
 /** 解析失败率上限：任一区块超过即整域中止不落盘。 */
 const MAX_FAIL_RATE = 0.05
 
-/** userData 侧素材根（运行时同步下载目标，读侧优先）。 */
-function userFxAssetsDir(): string {
-  return join(app.getPath('userData'), 'fx-assets')
-}
-/** 随包素材根 shared/assets（读侧回退；与 icons/index.ts fxAssetsDir 一致）。 */
-function bundledFxAssetsDir(): string {
-  return sharedPath('assets')
-}
-
 /**
- * 抓单页文本（不缓存，取最新）。失败重试一次；仍失败返回空串（交解析层判失败，计入失败率），
+ * 抓单页文本（不缓存，带 25s 超时）。失败重试一次；仍失败返回空串（交解析层判失败，计入失败率），
  * 不抛错——单条网络抖动不中止整域，系统性故障由失败率阈值拦截。
  */
 async function fetchText(url: string): Promise<{ text: string; cached: boolean }> {
   for (let attempt = 0; attempt <= 1; attempt++) {
     try {
-      const res = await fetch(url, {
-        headers: { 'user-agent': UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'en-US,en;q=0.9' }
-      })
+      const res = await fetchWithTimeout(
+        url,
+        {
+          headers: { 'user-agent': POE2DB_UA, accept: 'text/html,application/xhtml+xml', 'accept-language': 'en-US,en;q=0.9' }
+        },
+        25_000
+      )
       if (res.ok) return { text: await res.text(), cached: false }
     } catch {
       /* 重试 */
     }
   }
   return { text: '', cached: false }
-}
-
-/** 下载二进制素材（图标 / 悬浮底图）；失败重试一次，仍失败返回 null（该字段回退省略）。 */
-async function fetchBinary(url: string): Promise<Buffer | null> {
-  for (let attempt = 0; attempt <= 1; attempt++) {
-    try {
-      const res = await fetch(url, {
-        headers: {
-          'user-agent': UA,
-          accept: 'image/webp,image/*,*/*;q=0.8',
-          // CDN 防盗链：无同源 Referer 返回 403。
-          referer: 'https://poe2db.tw/'
-        }
-      })
-      if (!res.ok) continue
-      const buf = Buffer.from(await res.arrayBuffer())
-      if (buf.length > 0) return buf
-    } catch {
-      /* 重试 */
-    }
-  }
-  return null
-}
-
-/** 某素材相对路径是否已存在于任一根（userData 优先 / 打包回退），非空即视作已就绪。 */
-function assetExists(rel: string): boolean {
-  for (const root of [userFxAssetsDir(), bundledFxAssetsDir()]) {
-    const p = join(root, rel)
-    try {
-      if (existsSync(p) && statSync(p).size > 0) return true
-    } catch {
-      /* 忽略 */
-    }
-  }
-  return false
-}
-
-/**
- * 暗金图标 URL 集合 → "unique-icons/<文件名>" 映射（basename 全小写；同名不同 URL 撞名加 sha1 前 8 位前缀）。
- * 与 pipeline/build-fx-skills/uniques.mjs mapUniqueIcons 逻辑一致（素材文件名契约零漂移）。
- */
-function mapUniqueIcons(urls: Iterable<string>): Map<string, string> {
-  const byBn = new Map<string, string[]>()
-  for (const u of urls) {
-    const bn = (u.split('/').pop() ?? '').toLowerCase()
-    if (!byBn.has(bn)) byBn.set(bn, [])
-    byBn.get(bn)!.push(u)
-  }
-  const urlToRel = new Map<string, string>()
-  for (const [bn, us] of byBn) {
-    if (us.length === 1) {
-      urlToRel.set(us[0], `unique-icons/${bn}`)
-    } else {
-      for (const u of us) {
-        const h = createHash('sha1').update(u).digest('hex').slice(0, 8)
-        urlToRel.set(u, `unique-icons/${h}_${bn}`)
-      }
-    }
-  }
-  return urlToRel
 }
 
 /** 校验解析失败率；超阈值或零产出即抛错（整域中止，磁盘副本不变）。 */
@@ -183,21 +120,19 @@ export async function runGameDetailsSync(push: (ev: DataSyncProgress) => void): 
   //    暗金图标下载到 userData/fx-assets/unique-icons。已存在于任一根的不重复下载。
   push({ domain: 'gamedetails', phase: 'assets' })
   const urlToRel = mapAssetUrls(gem.iconUrls, gem.hoverUrls)
-  const uniqueUrlToRel = mapUniqueIcons(unique.iconUrls as Set<string>)
+  const uniqueUrlToRel = mapCategoryIcons('unique-icons', unique.iconUrls as Set<string>)
   const failedUrls = new Set<string>()
   const allAssetUrls = [...urlToRel.keys(), ...uniqueUrlToRel.keys()]
   const relOf = (url: string): string | undefined => urlToRel.get(url) ?? uniqueUrlToRel.get(url)
   await pool(allAssetUrls, async (url) => {
     const rel = relOf(url) as string
     if (assetExists(rel)) return // 两根任一已有非空文件即跳过，不重复下载
-    const buf = await fetchBinary(url)
+    const buf = await fetchAssetBinary(url)
     if (!buf) {
       failedUrls.add(url)
       return
     }
-    const target = join(userFxAssetsDir(), rel)
-    mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, buf)
+    writeUserAssetAtomic(rel, buf)
   })
 
   // 改写 details 的 icon / hoverBg：URL → "<分类>/<文件名>"；下载失败且两根均无 → 删字段（回退省略）
@@ -228,8 +163,8 @@ export async function runGameDetailsSync(push: (ev: DataSyncProgress) => void): 
       )
       .all())
       colorByGem[String(r.g)] = String(r.c)
-    writeFxGemDetails(db, gem.details, colorByGem)
-    writeCurrencyDetails(db, currency.details)
+    writeFxGemDetails(db, gem.details, colorByGem, { skipSearchKeys: true })
+    writeCurrencyDetails(db, currency.details, { skipSearchKeys: true })
     writeUniqueDetails(db, unique.details)
   })
 }

@@ -14,9 +14,8 @@ import { itemId } from '../lib/item-id.mjs'
 import { fillEffectTextsFromTooltip } from '../lib/effect-text-from-tooltip.mjs'
 import { fillSearchKeys } from '../lib/search-key.mjs'
 
-/** 宝石详情表（gemId → 三语 tooltip + 属性/类别 + color/hover_bg）。color 从 skills 上移（gemId→color 映射）。 */
-export function writeFxGemDetails(db, details, colorByGem = {}) {
-  db.exec('DELETE FROM item_gem_detail')
+/** 宝石详情表（gemId → 三语 tooltip + 属性/类别 + color/hover_bg）。color 优先用 sidecar 映射，缺省回退 poe2db 解析色。 */
+export function writeFxGemDetails(db, details, colorByGem = {}, opts = {}) {
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,'Gem',?,?,?,?,?,?,?,?)
@@ -29,21 +28,27 @@ export function writeFxGemDetails(db, details, colorByGem = {}) {
   )
   let n = 0
   db.exec('BEGIN')
-  for (const [gemId, d] of Object.entries(details)) {
-    const nameEn = gemId.replace(/_/g, ' ')
-    const id = itemId('gem', nameEn)
-    const icon = d.icon ?? null
-    // 三语名取自 cn/tw 详情页的 tooltip 标题
-    upItem.run(id, 'gem', nameEn, d.cn?.name ?? null, d.tw?.name ?? null, null, null, null, icon, id)
-    insRef.run(gemId, id)
-    const info = insGem.run(
-      id, d.attr ?? 'none', d.kind ?? 'active', colorByGem[gemId] ?? null, d.hoverBg ?? null,
-      JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null
-    )
-    if (info.changes) n++
+  try {
+    db.exec('DELETE FROM item_gem_detail')
+    for (const [gemId, d] of Object.entries(details)) {
+      const nameEn = gemId.replace(/_/g, ' ')
+      const id = itemId('gem', nameEn)
+      const icon = d.icon ?? null
+      // 三语名取自 cn/tw 详情页的 tooltip 标题
+      upItem.run(id, 'gem', nameEn, d.cn?.name ?? null, d.tw?.name ?? null, null, null, null, icon, id)
+      insRef.run(gemId, id)
+      const info = insGem.run(
+        id, d.attr ?? 'none', d.kind ?? 'active', colorByGem[gemId] ?? d.color ?? null, d.hoverBg ?? null,
+        JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null
+      )
+      if (info.changes) n++
+    }
+    db.exec('COMMIT')
+  } catch (err) {
+    db.exec('ROLLBACK')
+    throw err
   }
-  db.exec('COMMIT')
-  fillSearchKeys(db)
+  if (!opts.skipSearchKeys) fillSearchKeys(db)
   return n
 }
 
@@ -82,8 +87,7 @@ export function restoreFxSkills(db, schema) {
 }
 
 /** 通货详情表（nameEn → 堆叠上限 + variant + 三语 tooltip）。currency 身份进 item 脊柱 + item_ref。 */
-export function writeCurrencyDetails(db, details) {
-  db.exec('DELETE FROM item_currency_detail')
+export function writeCurrencyDetails(db, details, opts = {}) {
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
      VALUES (?,?,'Currency',?,?,?,?,?,?,?,?)
@@ -95,21 +99,27 @@ export function writeCurrencyDetails(db, details) {
   )
   let n = 0
   db.exec('BEGIN')
-  for (const [nameEn, d] of Object.entries(details)) {
-    const id = itemId('currency', nameEn)
-    upItem.run(id, 'currency', nameEn, d.nameCn ?? null, d.nameTw ?? null, null, null, null, null, id)
-    insRef.run(nameEn, id)
-    const info = insCur.run(
-      id, d.stackMax ?? null, d.variant ?? null,
-      JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null,
-      d.category?.en ?? null, d.category?.cn ?? null, d.category?.tw ?? null
-    )
-    if (info.changes) n++
+  try {
+    db.exec('DELETE FROM item_currency_detail')
+    for (const [nameEn, d] of Object.entries(details)) {
+      const id = itemId('currency', nameEn)
+      upItem.run(id, 'currency', nameEn, d.nameCn ?? null, d.nameTw ?? null, null, null, null, null, id)
+      insRef.run(nameEn, id)
+      const info = insCur.run(
+        id, d.stackMax ?? null, d.variant ?? null,
+        JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null,
+        d.category?.en ?? null, d.category?.cn ?? null, d.category?.tw ?? null
+      )
+      if (info.changes) n++
+    }
+    db.exec('COMMIT')
+  } catch (err) {
+    db.exec('ROLLBACK')
+    throw err
   }
-  db.exec('COMMIT')
   // 精髓 / 镶嵌物效果译文取自刚写入的 poe2db 详情页原文
   fillEffectTextsFromTooltip(db)
-  fillSearchKeys(db)
+  if (!opts.skipSearchKeys) fillSearchKeys(db)
   return n
 }
 
@@ -117,8 +127,7 @@ export function writeCurrencyDetails(db, details) {
  * 暗金详情表（nameEn → 分组/图标 + 三语基底 + 三语 tooltip）。unique 身份进 item 脊柱 + item_ref。
  * 设计 §9.7 修正 4：grp（weapon/armour/other/cultivated）/base_/icon 目录维度无损保留（ItemsView 暗金分组）。
  */
-export function writeUniqueDetails(db, details) {
-  db.exec('DELETE FROM item_unique_detail')
+export function writeUniqueDetails(db, details, opts = {}) {
   // class_code：modifier 已插入 trade2 暗金为 'Unique' 兜底；poe2db-only 暗金新插 'Unique'（细类归属留里程碑 C）。
   const upItem = db.prepare(
     `INSERT INTO item (id, kind, class_code, name_en, name_cn, name_tw, base_type_en, base_type_cn, base_type_tw, icon, sort)
@@ -132,18 +141,24 @@ export function writeUniqueDetails(db, details) {
   )
   let n = 0
   db.exec('BEGIN')
-  for (const [nameEn, d] of Object.entries(details)) {
-    const id = itemId('unique', nameEn)
-    const icon = d.icon ?? null
-    upItem.run(id, 'unique', nameEn, d.nameCn ?? null, d.nameTw ?? null, d.base ?? null, d.baseCn ?? null, d.baseTw ?? null, icon, id)
-    insRef.run(nameEn, id)
-    const info = insUniq.run(
-      id, d.grp ?? 'other', d.base ?? null, d.baseCn ?? null, d.baseTw ?? null, icon,
-      JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null
-    )
-    if (info.changes) n++
+  try {
+    db.exec('DELETE FROM item_unique_detail')
+    for (const [nameEn, d] of Object.entries(details)) {
+      const id = itemId('unique', nameEn)
+      const icon = d.icon ?? null
+      upItem.run(id, 'unique', nameEn, d.nameCn ?? null, d.nameTw ?? null, d.base ?? null, d.baseCn ?? null, d.baseTw ?? null, icon, id)
+      insRef.run(nameEn, id)
+      const info = insUniq.run(
+        id, d.grp ?? 'other', d.base ?? null, d.baseCn ?? null, d.baseTw ?? null, icon,
+        JSON.stringify(d.en), d.cn ? JSON.stringify(d.cn) : null, d.tw ? JSON.stringify(d.tw) : null
+      )
+      if (info.changes) n++
+    }
+    db.exec('COMMIT')
+  } catch (err) {
+    db.exec('ROLLBACK')
+    throw err
   }
-  db.exec('COMMIT')
-  fillSearchKeys(db)
+  if (!opts.skipSearchKeys) fillSearchKeys(db)
   return n
 }

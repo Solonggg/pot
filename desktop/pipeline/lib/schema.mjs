@@ -260,14 +260,24 @@ const SINGLE_DDL = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 `
 
+/** 查询热路径二级索引（消除 Desktop/iOS 对 modifier / item_ref / item_currency_effect / modifier_tag 的全表扫描）。 */
+export const INDEX_DDL = `
+CREATE INDEX IF NOT EXISTS idx_item_ref_item_id ON item_ref(item_id, source);
+CREATE INDEX IF NOT EXISTS idx_modifier_class_pool ON modifier(class_code, pool);
+CREATE INDEX IF NOT EXISTS idx_modifier_stat_hash ON modifier(stat_hash);
+CREATE INDEX IF NOT EXISTS idx_currency_effect_class ON item_currency_effect(class_code);
+CREATE INDEX IF NOT EXISTS idx_modifier_tag_source ON modifier_tag(source, kind, key);
+`
+
 /**
  * 词库域 DDL（datasync modifier 域先 DROP MODIFIER_TABLES 再重建这些表用）：stat 目录 + 交易/通货查找。
  * modifier_tag 与 item 脊柱不在此（跨 source/跨域共享，datasync 不整表 DROP）。与 SCHEMA_SQL 同一字符串来源，零漂移。
  */
 export const MODIFIER_DDL = STAT_DDL + TRADE_DDL
 
-/** 单库 Schema v4 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 单行）。build-modifier 首建库执行。 */
-export const SCHEMA_SQL = HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + SINGLE_DDL
+/** 单库 Schema v4 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 异界 + 单行 + 二级索引）。build-modifier 首建库执行。 */
+export const SCHEMA_SQL =
+  HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + SINGLE_DDL + INDEX_DDL
 
 /**
  * 词库域表名（datasync modifier 同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。

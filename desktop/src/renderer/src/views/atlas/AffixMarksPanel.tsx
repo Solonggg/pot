@@ -53,11 +53,29 @@ export function AffixMarksPanel({
       onChange({ ...config, custom: { ...config.custom, [a.key]: { min: null } } })
     }
   }
+  const [minDrafts, setMinDrafts] = useState<Record<string, string>>({})
   const setMin = (a: AtlasMarkAffix, raw: string): void => {
-    const n = raw.trim() === '' ? null : Number(raw)
-    if (n !== null && !Number.isFinite(n)) return
+    // 保留中间输入态（如 "-"、"1."、"-10."），避免无法输入负数与小数；合法有限数再同步保存
+    setMinDrafts((d) => ({ ...d, [a.key]: raw }))
+    const trimmed = raw.trim()
+    if (trimmed === '') {
+      if (a.preset) onChange({ ...config, presetMin: { ...config.presetMin, [a.key]: null } })
+      else onChange({ ...config, custom: { ...config.custom, [a.key]: { ...config.custom[a.key], min: null } } })
+      return
+    }
+    if (trimmed === '-' || trimmed === '.' || trimmed === '-.' || trimmed.endsWith('.')) return
+    const n = Number(trimmed)
+    if (!Number.isFinite(n)) return
     if (a.preset) onChange({ ...config, presetMin: { ...config.presetMin, [a.key]: n } })
     else onChange({ ...config, custom: { ...config.custom, [a.key]: { ...config.custom[a.key], min: n } } })
+  }
+  const clearMinDraft = (key: string): void => {
+    setMinDrafts((d) => {
+      if (!(key in d)) return d
+      const next = { ...d }
+      delete next[key]
+      return next
+    })
   }
   /** 恢复本页预设：重新启用本页预设、下限回到预设值。 */
   const restore = (): void => {
@@ -93,10 +111,11 @@ export function AffixMarksPanel({
               <input
                 className="input"
                 inputMode="decimal"
-                value={min ?? ''}
+                value={a.key in minDrafts ? minDrafts[a.key] : (min ?? '')}
                 placeholder={t('atlasMarks.any')}
                 aria-label={t('atlasMarks.min')}
                 onChange={(e) => setMin(a, e.target.value)}
+                onBlur={() => clearMinDraft(a.key)}
               />
               {a.text.en.includes('#%') ? '%' : ''}
             </label>

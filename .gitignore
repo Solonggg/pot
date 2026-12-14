@@ -9,8 +9,9 @@ desktop/pipeline/**/cache/
 shared/data/game.db.prev
 .research/
 desktop/tools/*
-# bundle-compress sidecar 源码需入库（产物 exe 另在 desktop/resources/bin），仅忽略其 Rust 构建目录
+# bundle-compress sidecar 源码与解包工具需入库（产物 exe 另在 desktop/resources/bin），仅忽略其 Rust 构建目录
 !desktop/tools/bundle-compress/
+!desktop/tools/unpack-game.mjs
 desktop/tools/bundle-compress/target/
 .codex_external/
 .craft-data-round2-input.json

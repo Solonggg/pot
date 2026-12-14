@@ -8,7 +8,7 @@
  * 悬浮弹出还原游戏内的宝石 tooltip（GemTooltip）。纯浏览，无勾选/收藏。
  * 数据源 window.pot.gamefiles.fxGemDetails()，与特效屏蔽页共用宝石详情表。author: wangjie
  */
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import type { FxGemDetail, FxGemDetails } from '@shared/gamefiles'
 import { GemTooltip } from '../components/poe-tooltip/GemTooltip'
 import { useT } from '../i18n'
@@ -34,8 +34,8 @@ const ATTR_GROUP_ORDER: Exclude<AttrFilter, 'all'>[] = ['str', 'dex', 'int', 'sp
 /** 悬浮态：当前展示 tooltip 的宝石详情 + 触发卡片矩形。 */
 type HoverState = { detail: FxGemDetail; anchor: DOMRect }
 
-/** 一条技能：gemId + 宝石详情。 */
-type SkillItem = { gemId: string; detail: FxGemDetail }
+/** 一条技能：gemId + 宝石详情 + 预计算等阶（避免排序比较器反复扫描 tooltip 行）。 */
+type SkillItem = { gemId: string; detail: FxGemDetail; tier: number; tierStrict: number }
 
 /**
  * 一个网格分组：tier 模式（技能/辅助宝石，按解锁等阶）带 tier，attr 模式（血脉/元技能）带 attr。
@@ -57,6 +57,7 @@ export function SkillsView(): JSX.Element {
   // 初始值同步取模块缓存已解析值：缓存命中时首帧即完整网格，消除空白首帧。
   const [gemDetails, setGemDetails] = useState<FxGemDetails>(() => peekFxGemDetails() ?? {})
   const [query, setQuery] = useState('')
+  const deferredQuery = useDeferredValue(query)
   const [attrFilter, setAttrFilter] = useState<AttrFilter>('all')
   const [kindFilter, setKindFilter] = useState<KindFilter>('active')
   const [hover, setHover] = useState<HoverState | null>(null)
@@ -79,13 +80,14 @@ export function SkillsView(): JSX.Element {
   // 排序（属性分组内继承此序）：按解锁阶级/需求等级升序 → 显示名 numeric，无解锁键的装备赋予技排组尾。
   const items = useMemo<SkillItem[]>(() => {
     const list = Object.entries(gemDetails)
-      .map(([gemId, detail]) => ({ gemId, detail }))
-      .filter(({ detail }) => !detail.en.name.startsWith('[DNT]'))
-    return list.sort(
-      (a, b) =>
-        parseGemTier(a.detail.en.lines) - parseGemTier(b.detail.en.lines) ||
-        compareNumericName(gemName(a.detail, lang), gemName(b.detail, lang))
-    )
+      .filter(([, detail]) => !detail.en.name.startsWith('[DNT]'))
+      .map(([gemId, detail]) => ({
+        gemId,
+        detail,
+        tier: parseGemTier(detail.en.lines),
+        tierStrict: parseGemTierStrict(detail.en.lines)
+      }))
+    return list.sort((a, b) => a.tier - b.tier || compareNumericName(gemName(a.detail, lang), gemName(b.detail, lang)))
   }, [gemDetails, lang])
 
   // 当前分类标签下的全部条目（仅按 kind 过滤，供 stats 的 total）。
@@ -96,7 +98,7 @@ export function SkillsView(): JSX.Element {
 
   // 在分类标签基础上再叠加搜索（三语 name 任一命中）+ 属性档过滤取交集。
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = deferredQuery.trim().toLowerCase()
     return kindItems.filter(({ detail }) => {
       if (attrFilter !== 'all' && detail.attr !== attrFilter) return false
       if (!q) return true
@@ -106,28 +108,18 @@ export function SkillsView(): JSX.Element {
         (detail.tw?.name ?? '').toLowerCase().includes(q)
       )
     })
-  }, [kindItems, query, attrFilter])
+  }, [kindItems, deferredQuery, attrFilter])
 
-  // 分组维度按分类切换：
-  // - 技能宝石(active)/辅助宝石(support)：按解锁等阶分组。组键用 parseGemTierStrict——只认显式
-  //   「Tier: N」属性行，仅有需求等级（如 Requires: Level 65）或两者皆无的宝石返回哨兵
-  //   MAX_SAFE_INTEGER 归「其他」组置尾（避免等级回退产生伪「第 65 阶」组）。
-  //   等阶桶内用显式比较器重排：属性档聚类（力→敏→智→精神→其他，gemAttrRank）→
-  //   解锁阶级/需求等级升序（parseGemTier）→ 显示名 numeric（compareNumericName）。
-  // - 血脉宝石(lineage)/元技能宝石(meta)：维持属性档分组（固定组序 str/dex/int/spirit/none），
-  //   组内沿用 filtered 的既有序（parseGemTier 含等级回退升序 → 名称 numeric）。
   const groupByTier = kindFilter === 'active' || kindFilter === 'support'
   const groups = useMemo<SkillGroup[]>(() => {
     if (groupByTier) {
       const map = new Map<number, SkillItem[]>()
       for (const it of filtered) {
-        const ti = parseGemTierStrict(it.detail.en.lines)
+        const ti = it.tierStrict
         const arr = map.get(ti)
         if (arr) arr.push(it)
         else map.set(ti, [it])
       }
-      // 升序遍历阶级键（哨兵 MAX_SAFE_INTEGER 天然排末 → 「其他」组置尾）；
-      // 每桶内先按属性档聚类，再按解锁等级、名称升序（显式完整比较器，不依赖 sort 稳定性继承既有序）。
       return [...map.keys()]
         .sort((a, b) => a - b)
         .map((ti) => ({
@@ -136,7 +128,7 @@ export function SkillsView(): JSX.Element {
           rows: map.get(ti)!.sort(
             (a, b) =>
               gemAttrRank(a.detail.attr) - gemAttrRank(b.detail.attr) ||
-              parseGemTier(a.detail.en.lines) - parseGemTier(b.detail.en.lines) ||
+              a.tier - b.tier ||
               compareNumericName(gemName(a.detail, lang), gemName(b.detail, lang))
           )
         }))

@@ -18,13 +18,16 @@ export function Pager({
   const t = useT()
   const [jumpInput, setJumpInput] = useState('') // 页码跳转输入（回车确认）
 
+  const safeCount = Math.max(1, pageCount)
+  const safePage = Math.min(Math.max(0, page), safeCount - 1)
+
   return (
     <span className="pager-controls">
-      <button className="btn small ghost" disabled={page === 0} onClick={() => onPage(0)}>{t('pager.first')}</button>
-      <button className="btn small ghost" disabled={page === 0} onClick={() => onPage(page - 1)}>{t('pager.prev')}</button>
-      <span className="pager-info">{page + 1} / {pageCount}</span>
-      <button className="btn small ghost" disabled={page >= pageCount - 1} onClick={() => onPage(page + 1)}>{t('pager.next')}</button>
-      <button className="btn small ghost" disabled={page >= pageCount - 1} onClick={() => onPage(pageCount - 1)}>{t('pager.last')}</button>
+      <button className="btn small ghost" disabled={safePage === 0} onClick={() => onPage(0)}>{t('pager.first')}</button>
+      <button className="btn small ghost" disabled={safePage === 0} onClick={() => onPage(safePage - 1)}>{t('pager.prev')}</button>
+      <span className="pager-info">{safePage + 1} / {safeCount}</span>
+      <button className="btn small ghost" disabled={safePage >= safeCount - 1} onClick={() => onPage(safePage + 1)}>{t('pager.next')}</button>
+      <button className="btn small ghost" disabled={safePage >= safeCount - 1} onClick={() => onPage(safeCount - 1)}>{t('pager.last')}</button>
       <input
         className="input pager-jump"
         type="text"
@@ -38,7 +41,7 @@ export function Pager({
           const raw = jumpInput.trim()
           // 非法输入（空/非纯数字）忽略；合法则钳到 [1, 总页数]
           if (!/^\d+$/.test(raw)) return
-          const target = Math.min(pageCount, Math.max(1, parseInt(raw, 10)))
+          const target = Math.min(safeCount, Math.max(1, parseInt(raw, 10)))
           onPage(target - 1)
           setJumpInput('')
         }}

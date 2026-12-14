@@ -96,9 +96,11 @@ mkdirSync(CACHE_DIR, { recursive: true })
 const decodeEntities = (s) =>
   s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').trim()
 
+const REFRESH = process.env.POT_REFRESH === '1'
+
 async function fetchPoe2db(lang, page) {
   const cacheFile = resolve(CACHE_DIR, `${lang}-${page}.html`)
-  if (existsSync(cacheFile)) return readFileSync(cacheFile, 'utf8')
+  if (!REFRESH && existsSync(cacheFile)) return readFileSync(cacheFile, 'utf8')
   for (let attempt = 1; attempt <= 4; attempt++) {
     await new Promise((r) => setTimeout(r, 500 * attempt)) // 限速礼貌抓取，被限流时退避
     const res = await fetch(`${POE2DB}/${lang}/${page}`, { headers: { 'User-Agent': 'Mozilla/5.0' } })

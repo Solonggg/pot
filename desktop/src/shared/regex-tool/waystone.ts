@@ -57,7 +57,7 @@ export function tierToken(tier: WaystoneFilters['tier']): string | null {
     const hiStart = Math.max(min, 10)
     parts.push(hiStart === max ? `${max}\\)` : `1[${hiStart % 10}-${max % 10}]\\)`)
   }
-  return `er ${parts.join('|')}`
+  return parts.length > 1 ? `er (${parts.join('|')})` : `er ${parts[0]}`
 }
 
 /** 复活次数区间 token：`le: N` / `le: [a-b]`（0-6；全区间=不筛） */

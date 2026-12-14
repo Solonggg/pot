@@ -1,8 +1,6 @@
 /**
- * craft-solver 模块出口（barrel）：汇总并重导出各子模块公共 API
- * （状态分析 state / 词缀池 pool / 动作扩展 propagators / 路线搜索 search /
- *  可行性 feasibility / 必成方案 guaranteed），并定义求解器输入用的精简词缀类型。
- * 活跃入口：solveCraftRoutes（候选路线）与 solveGuaranteedPlan（必成方案）。
+ * craft-solver 模块出口（barrel）：汇总并重导出当前保留的规则层与可行性分析 API
+ * （状态分析 state / 词缀池 pool / 可行性 feasibility / 通货常量 catalog & omens / 单步规则 mdp）。
  * author: wangjie
  */
 export type {
@@ -26,14 +24,10 @@ export type {
   CraftRouteResult,
   CraftRouteStep
 } from './types'
-export { propagateCraftActions } from './propagators'
-export { expectedVisits, type MarkovStep } from './markov'
 export { OMEN_HOMOGENISING } from './omens'
 // 机制参数（崇高/混沌缩池、遗骨变体、预兆名）为代码常量（catalog/omens），随行为代码走，无需注入
 export { EXALT_VARIANTS, EXALT_FLOORS, PERFECT_EXALT_MIN_LEVEL, BONE_VARIANTS, BONE_FLOORS, bonesForBase, bonePartFor, boneLichOk, type BonePart, type BoneVariant } from './catalog'
-export { solveCraftRoutes } from './search'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
-export { solveGuaranteedPlan, GUARANTEE_CURRENCY, type GuaranteedPlan, type GuaranteedStep, type GuaranteeMethod, type BuyAdvice } from './guaranteed'
 // 通货单步规则（抽象状态、合法动作、单步转移、通货组合）：见 doc/architecture/crafting-solver.md
 export type { StructuredEffect } from './mdp/behaviors/types'
 export { toAbstract, abstractSignature, packState, isGoal, type AbstractState } from './mdp/state'

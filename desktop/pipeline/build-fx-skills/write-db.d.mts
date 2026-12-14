@@ -6,11 +6,24 @@ export interface FxWritableDb {
   prepare(sql: string): { run(...params: unknown[]): { changes: number } }
 }
 
+export interface WriteDetailOptions {
+  skipSearchKeys?: boolean
+}
+
 export declare function writeFxSkills(db: FxWritableDb, skills: unknown[]): number
 export declare function writeFxGemDetails(
   db: FxWritableDb,
   details: Record<string, unknown>,
-  colorByGem?: Record<string, string>
+  colorByGem?: Record<string, string>,
+  opts?: WriteDetailOptions
 ): number
-export declare function writeCurrencyDetails(db: FxWritableDb, details: Record<string, unknown>): number
-export declare function writeUniqueDetails(db: FxWritableDb, details: Record<string, unknown>): number
+export declare function writeCurrencyDetails(
+  db: FxWritableDb,
+  details: Record<string, unknown>,
+  opts?: WriteDetailOptions
+): number
+export declare function writeUniqueDetails(
+  db: FxWritableDb,
+  details: Record<string, unknown>,
+  opts?: WriteDetailOptions
+): number

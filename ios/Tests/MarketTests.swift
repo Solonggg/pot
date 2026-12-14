@@ -108,6 +108,8 @@ struct MarketQueryTests {
         #expect(StepPicker.parse("9", bounds: 2...6) == 6)
         #expect(StepPicker.parse("83", bounds: 1...100) == 83)
         #expect(StepPicker.parse("1,35", bounds: nil) == 1.35)
+        #expect(StepPicker.parse("1,000", bounds: nil) == 1000)
+        #expect(StepPicker.parse("1,250.5", bounds: nil) == 1250.5)
         #expect(StepPicker.parse("250", bounds: nil) == 250)
     }
 

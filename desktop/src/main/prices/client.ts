@@ -99,7 +99,11 @@ export class PricesClient {
     if (!res.headers.get('content-type')?.includes('json')) {
       throw <PricesError>{ code: 'HTTP', message: `poe2scout 返回非 JSON 响应（接口地址可能已变更）：${path}` }
     }
-    return res.json()
+    try {
+      return await res.json()
+    } catch (err) {
+      throw <PricesError>{ code: 'HTTP', message: `poe2scout JSON 解析失败：${describeFetchError(err)}` }
+    }
   }
 
   /**
@@ -140,11 +144,13 @@ export class PricesClient {
     return { leagues, currency, unique }
   }
 
-  /** 拉取某联盟某分类的行情（10 分钟缓存，按价格降序） */
-  async list(league: string, kind: PriceKind, category: string): Promise<PriceSnapshot> {
+  /** 拉取某联盟某分类的行情（10 分钟缓存，按价格降序；bypassCache=true 跳过内存缓存，供手动/全量同步用） */
+  async list(league: string, kind: PriceKind, category: string, bypassCache = false): Promise<PriceSnapshot> {
     const key = `${league}|${kind}|${category}`
-    const hit = this.cache.get(key)
-    if (hit && Date.now() - hit.ts < CACHE_TTL_MS) return { ...hit.snapshot, fromCache: true }
+    if (!bypassCache) {
+      const hit = this.cache.get(key)
+      if (hit && Date.now() - hit.ts < CACHE_TTL_MS) return { ...hit.snapshot, fromCache: true }
+    }
 
     const seg = kind === 'currency' ? 'Currencies' : 'Uniques'
     const data = (await this.get(

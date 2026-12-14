@@ -14,6 +14,7 @@
  * author: wangjie
  */
 import { fetchLeagues } from '../../../pipeline/lib/modifier-fetch.mjs'
+import { fetchWithTimeout } from '../lib/http'
 import { client as pricesClient } from '../prices'
 import { readCache, writeCache } from '../prices/sync'
 import { withWritableDb } from './db-writer'
@@ -21,13 +22,15 @@ import type { DataSyncProgress } from '@shared/ipc'
 
 /**
  * 刷新物价缓存内嵌的 meta（联盟 + 分类）。无缓存时跳过——首次物价同步会带上最新 meta。
- * 只换 meta，不动 data：行情条目仍属旧联盟，由物价同步或联盟切换后台同步覆盖。
+ * 只换 meta，不动 data；写前重读最新缓存，避免覆盖 await 期间并发落盘的新行情。
  */
 async function refreshPricesMeta(): Promise<void> {
-  const cache = readCache()
-  if (!cache) return
-  const meta = await pricesClient.meta(cache.league)
-  writeCache({ ...cache, meta })
+  const initial = readCache()
+  if (!initial) return
+  const meta = await pricesClient.meta(initial.league)
+  const latest = readCache()
+  if (!latest) return
+  writeCache({ ...latest, meta })
 }
 
 /**
@@ -36,7 +39,9 @@ async function refreshPricesMeta(): Promise<void> {
  */
 export async function runLeaguesSync(push: (ev: DataSyncProgress) => void): Promise<void> {
   push({ domain: 'leagues', phase: 'fetch', done: 0, total: 2 })
-  const leagues = await fetchLeagues()
+  const leagues = await fetchLeagues({
+    fetchImpl: (url, init) => fetchWithTimeout(String(url), init, 25_000)
+  })
   // 空结果视为抓取异常：整域中止，宁可保留旧联盟表也不清空（清空会让联盟下拉与搜索全瘫）
   if (!leagues.length) throw new Error('EMPTY_LEAGUES')
   push({ domain: 'leagues', phase: 'fetch', done: 1, total: 2 })

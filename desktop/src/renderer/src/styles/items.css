@@ -64,6 +64,14 @@
   border-color: var(--gold-line);
   color: var(--fg);
 }
+.items-cell--unique {
+  color: var(--rarity-unique);
+  border-color: color-mix(in srgb, var(--rarity-unique) 32%, var(--border-soft));
+}
+.items-cell--unique:hover {
+  color: var(--rarity-unique);
+  border-color: color-mix(in srgb, var(--rarity-unique) 65%, transparent);
+}
 .items-icon {
   flex: 0 0 auto;
   width: 26px;
