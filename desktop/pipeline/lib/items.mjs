@@ -48,7 +48,7 @@ export const CLASS_GROUPS = {
     'Sceptres', 'Spears', 'Flails', 'Bows', 'Staves', 'Two_Hand_Swords', 'Two_Hand_Axes',
     'Two_Hand_Maces', 'Quarterstaves', 'Crossbows', 'Traps'
   ],
-  offhand: ['Quivers', 'Shields', 'Bucklers', 'Foci'],
+  offhand: ['Quivers', 'Tower_Shields', 'Targes', 'Crest_Shields', 'Bucklers', 'Foci'],
   armour: ['Gloves', 'Boots', 'Body_Armours', 'Helmets'],
   jewellery: ['Amulets', 'Rings', 'Belts', 'Talismans'],
   flask: ['Life_Flasks', 'Mana_Flasks', 'Charms'],
@@ -75,7 +75,7 @@ const HDR_RE = /<h5 class="card-header">([^<]*?\/\s*\d[^<]*)<\/h5>/g
  * Only Passives、怪物/饰品/夺宝、前哨塔。三语词并列。物品标签页文本（Item/物品/类名）均不含这些词。
  */
 const BLOCK_RE =
-  /Unique|传奇|傳奇|\bRef\b|参考|參考|mods|Passive|天赋|天賦|Minimap|小地图|小地圖|图标|图示|圖示|圖標|Vaal|瓦尔|瓦爾|Recipe|配方|Encounter|Skill|技能|Modifier|Calc|Device|装置|裝置|\bOnly\b|Monster|怪物|Trinket|Heist|夺宝|奪寶|Tower|前哨|Corrupt|腐化|附魔/i
+  /Unique|传奇|傳奇|\bRef\b|参考|參考|mods|Passive|天赋|天賦|Minimap|小地图|小地圖|图标|图示|圖示|圖標|Vaal|瓦尔|瓦爾|Recipe|配方|Encounter|Skill|技能|Gemcutting|\bGems?\b|宝石|寶石|精魂|Modifier|Calc|Device|装置|裝置|\bOnly\b|Monster|怪物|Trinket|Heist|夺宝|奪寶|Tower(?!\s+Shield)|前哨|Corrupt|腐化|附魔/i
 
 /**
  * 定位「物品」标签页网格区：取首个含「/N」且非屏蔽的 card-header，以及其后与它同名（去掉计数）的头，

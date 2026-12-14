@@ -1,6 +1,106 @@
 {
- "builtAt": "2026-09-23T01:51:26.773Z",
+ "builtAt": "2026-12-14T05:51:38.371Z",
  "patches": [
+  {
+   "threadId": "4023062",
+   "title": "Content Update 1.0.0 — Path of Exile 2: Full Release",
+   "version": "1.0.0",
+   "url": "https://www.pathofexile.com/forum/view-thread/4023062",
+   "author": "Stacey_GGG",
+   "date": "Dec 8, 2026, 9:49:05 AM",
+   "htmlEn": "We've just posted the 1.0.0 Full Release Patch Notes on the new Path of Exile 2 Patch Notes Forum!<br>\n<br>\nYou will find all Path of Exile 2 Patch Notes posted at this location going forward.",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4023015",
+   "title": "0.5.5h Restart",
+   "version": "0.5.5h",
+   "url": "https://www.pathofexile.com/forum/view-thread/4023015",
+   "author": "Adam_GGG",
+   "date": "Dec 8, 2026, 5:37:06 AM",
+   "htmlEn": "<h3>0.5.5h Restart Patch Notes</h3><br>\n<ul>\n<li>This is the end of the Runes of Aldur and Forbidden Rites Leagues. Your characters and their progress will be migrated over the next few hours following the patch, or you can use the migration options in the character selection menu. Thanks for playing!</li>\n</ul>",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4016665",
+   "title": "0.5.5h Patch Notes",
+   "version": "0.5.5h",
+   "url": "https://www.pathofexile.com/forum/view-thread/4016665",
+   "author": "Kieren_GGG",
+   "date": "Nov 18, 2026, 7:23:33 AM",
+   "htmlEn": "<h3>0.5.5h Patch Notes</h3><br>\n<ul>\n<li>Fixed a bug where you could not progress in the Atlas Delirium quest.</li>\n<li>Fixed a bug where some Expedition Runeforging Recipe Unlocks could be lost when migrating from Hardcore to Softcore or Solo Self-Found to non-Solo Self-Found outside of the Runes of Aldur leagues.</li>\n<li>Fixed Cinder Spider's leap not dealing damage</li>\n</ul>",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4013657",
+   "title": "0.5.5f Restart",
+   "version": "0.5.5f",
+   "url": "https://www.pathofexile.com/forum/view-thread/4013657",
+   "author": "Stacey_GGG",
+   "date": "Nov 11, 2026, 7:30:00 AM",
+   "htmlEn": "<h3>0.5.5f Restart</h3><br>\n<ul>\n<li>Fixed an issue introduced in 0.5.5f where certain Hideouts that players had previously unlocked through gameplay could become locked again; this notably affected Shoreline Hideout.</li>\n<li>Fixed a bug where Corrupted Precursor Beacon item rewards could be failed.</li>\n<li>Fixed a visual bug where the light beams on Maps affected by Corrupted Precursor Beacon item modifiers would sometimes not render temporarily</li>\n</ul>",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4013539",
+   "title": "0.5.5f Hotfix",
+   "version": "0.5.5f",
+   "url": "https://www.pathofexile.com/forum/view-thread/4013539",
+   "author": "Stacey_GGG",
+   "date": "Nov 10, 2026, 9:13:10 AM",
+   "htmlEn": "<h3>0.5.5f Hotfix</h3><br>\n<ul>\n<li>Fixed a bug where you did not receive your reward after completing the series of Maps affected by the Corrupted Precursor Beacon. This fix does not apply if you have already opened the original Map you chose to apply the Modifiers to.</li>\n<li>We are still investigating an issue where you will not get the reward if you fail the final Map and retry it.</li>\n</ul>",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4012719",
+   "title": "0.5.5f Patch Notes",
+   "version": "0.5.5f",
+   "url": "https://www.pathofexile.com/forum/view-thread/4012719",
+   "author": "Kieren_GGG",
+   "date": "Nov 6, 2026, 9:32:07 AM",
+   "htmlEn": "<h3>0.5.5f Patch Notes</h3><br>\n<ul>\n<li>Added support for the upcoming announcement and new Supporter Packs.</li>\n</ul><br>\nThanks very much for your support!<br>\n<br>\nEdit: Due to an unforeseen issue, unfortunately the 0.5.5f patch is not immediately available on Xbox. We are in contact with Xbox about this and are working to resolve it as soon as we can. Apologies for the inconvenience!",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4012026",
+   "title": "0.5.5e Hotfix 1",
+   "version": "0.5.5e",
+   "url": "https://www.pathofexile.com/forum/view-thread/4012026",
+   "author": "Alexander_GGG",
+   "date": "Oct 28, 2026, 11:39:28 AM",
+   "htmlEn": "<h3>0.5.5e Hotfix 1</h3><br>\n<ul>\n<li>Fixed a bug where minimap landscape geometry could fail to render correctly.</li>\n</ul><br>\nThis patch has been deployed without restarting the servers, you will need to restart your client to receive the update.",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4011458",
+   "title": "Server Maintenance",
+   "version": null,
+   "url": "https://www.pathofexile.com/forum/view-thread/4011458",
+   "author": "Stacey_GGG",
+   "date": "Oct 22, 2026, 9:00:00 AM",
+   "htmlEn": "We'll be taking the realm down for maintenance shortly.<br>\nDowntime should be about 15-20 minutes, sorry for the inconvenience.",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4009785",
+   "title": "0.5.5e Patch Notes",
+   "version": "0.5.5e",
+   "url": "https://www.pathofexile.com/forum/view-thread/4009785",
+   "author": "Alexander_GGG",
+   "date": "Oct 6, 2026, 7:32:07 AM",
+   "htmlEn": "<h3>0.5.5e Patch Notes</h3><br>\n<ul>\n<li>Added a new Texture Quality setting for machines with low VRAM.</li>\n<li>Fixed a bug where killing some specific bosses would prevent Ritual encounters from starting.</li>\n<li>Fixed a bug where the Tomb of the Fallen Knight could not be accessed.</li>\n<li>Fixed an issue where some areas were particularly slow to load.</li>\n<li>Fixed a bug where decorations from The Sovereign Hideout were missing 2D art.</li></ul>",
+   "htmlCn": null
+  },
+  {
+   "threadId": "4008534",
+   "title": "0.5.5d Patch Notes",
+   "version": "0.5.5d",
+   "url": "https://www.pathofexile.com/forum/view-thread/4008534",
+   "author": "Alexander_GGG",
+   "date": "Sep 28, 2026, 8:33:43 AM",
+   "htmlEn": "<h3>0.5.5d Patch Notes</h3><br>\n<ul>\n<li>Fixed a bug where Azmeri Spirits chance to manifest when released was increased by each possessing spirit, instead of being split between each spirit.</li>\n<li>Fixed a bug that prevented players from using currency on Strongboxes in the Barren Atoll Expedition while playing with a controller.</li>\n<li>Disease puddles left behind by the Plaguebearer Back Attachment MTX now fizzle away after a short period of time.</li>\n<li>The Plagueling which is birthed from Chetza, The Feathered Plague, no longer revives in Rituals.</li>\n<li>Precursor Tablets are no longer able to be Ctrl-Clicked into unavailable slots when opening non-regular maps, for example Matriarch/Patriarch Halls or a Grand Expedition. Precursor Tablets now have better feedback when the tablet is not applied to the map, greying out and showing their number in red.</li>\n<li>Fixed an issue where Ritual reward deferral cost could show incorrect values.</li>\n<li>Fixed a bug where Delirium progress would not pause while the player was in the Viridian Wildwood</li>\n<li>Fixed a bug where Manifest Weapon could not attack enemies while you had a Talisman equipped.</li>\n<li>Fixed a bug where Cryptic Keys were able to be used on Buried Strongboxes in Expeditions.</li>\n<li>Fixed a bug where Moor of Fallen Skies did not have a Verisium Remnant in the Runes of Aldur league.</li>\n<li>Fixed a bug where you could quick move a fourth tablet into a map when only three slots were available. This is purely a visual change, the fourth tablet was never consumed.</li>\n<li>Fixed a bug where Vampiric Mortar Cannon, Artillery Ballista, Siege Ballista could not be applied to skills through the cosmetics UI.</li>\n<li>Fixed a bug where Spark visuals had an incorrect appearance after passing through a Phantasmal Flame Wall.</li>\n<li>Fixed a visual bug where the Azmeri Noble Deer Pet was sometimes invisible.</li>\n<li>Fixed a bug where Arachnamagus Portal would pop in and out of existence without playing its effect properly.</li>\n<li>Fixed a client crash.</li></ul>",
+   "htmlCn": null
+  },
   {
    "threadId": "4006357",
    "title": "0.5.5c Patch Notes",

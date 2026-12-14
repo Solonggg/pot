@@ -18,7 +18,7 @@ import { CLASS_LABELS, normWeightKey, numUpperBound } from '../build-craft/write
 export const BASES = [
   'Wands', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'One_Hand_Maces', 'Two_Hand_Maces',
   'Sceptres', 'Spears', 'Daggers', 'Claws', 'One_Hand_Swords', 'Two_Hand_Swords', 'One_Hand_Axes', 'Two_Hand_Axes',
-  'Bucklers', 'Quivers', 'Foci', 'Shields',
+  'Bucklers', 'Quivers', 'Foci', 'Tower_Shields', 'Targes', 'Crest_Shields',
   'Helmets', 'Body_Armours', 'Gloves', 'Boots',
   'Amulets', 'Rings', 'Belts',
   'Life_Flasks', 'Mana_Flasks', 'Charms', 'Talismans',

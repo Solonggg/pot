@@ -1,18 +1,18 @@
 {
-  "builtAt": "2026-09-23T03:00:06.641Z",
+  "builtAt": "2026-12-14T06:45:46.645Z",
   "bundles2": "(未提供，跳过 fx_skill 重写)",
   "gems": {
-    "total": 964,
-    "active": 407,
-    "support": 557,
-    "withDetails": 963,
-    "withDetailsActive": 378,
-    "withDetailsSupport": 480,
-    "withDetailsLineage": 76,
-    "withDetailsMeta": 29,
+    "total": 1179,
+    "active": 537,
+    "support": 642,
+    "withDetails": 1174,
+    "withDetailsActive": 505,
+    "withDetailsSupport": 545,
+    "withDetailsLineage": 92,
+    "withDetailsMeta": 32,
     "tooltipParse": {
-      "total": 2892,
-      "ok": 2892,
+      "total": 3537,
+      "ok": 3537,
       "rate": "100.0%",
       "failCount": 0,
       "failSample": []
@@ -24,7 +24,7 @@
     "matched": 0,
     "matchRate": "n/a（跳过 sidecar）",
     "gemsCovered": 0,
-    "gemsTotal": 964,
+    "gemsTotal": 1179,
     "via": {
       "direct": 0,
       "strip": 0,
@@ -37,30 +37,30 @@
     "unmatchedSample": []
   },
   "assets": {
-    "totalUrls": 893,
-    "icons": 798,
+    "totalUrls": 1088,
+    "icons": 993,
     "hovers": 95,
-    "downloaded": 0,
-    "skipped": 893,
+    "downloaded": 212,
+    "skipped": 876,
     "failed": 0,
     "failSample": [],
     "flatRemoved": 0,
     "byDir": {
       "skill-icons": {
-        "files": 798,
-        "size": "1739.5 KB"
+        "files": 1010,
+        "size": "2158.4 KB"
       },
       "hover-art": {
         "files": 95,
         "size": "5164.6 KB"
       },
       "ui": {
-        "files": 29,
-        "size": "33.6 KB"
+        "files": 38,
+        "size": "128.8 KB"
       }
     },
-    "fileCount": 922,
-    "totalSize": "6.78 MB",
+    "fileCount": 1143,
+    "totalSize": "7.28 MB",
     "ui": {
       "logicalGroups": 14,
       "filesExpected": 30,
@@ -86,18 +86,190 @@
       "missing": [
         "ui_divider_gem_big"
       ],
-      "fileCount": 29,
-      "totalSize": "33.6 KB",
+      "fileCount": 38,
+      "totalSize": "128.8 KB",
       "manifestPath": "/Users/wangjie/workspace/pot/shared/assets/ui/manifest.json"
     }
   },
   "currency": {
-    "total": 767,
-    "ok": 767,
-    "written": 767,
-    "skipped": 0,
-    "failCount": 0,
-    "fails": [],
+    "total": 849,
+    "ok": 840,
+    "written": 840,
+    "skipped": 9,
+    "failCount": 36,
+    "fails": [
+      {
+        "slug": "Runeforged_Vaal_Cuirass",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Mitts",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Cuirass",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Gloves",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Wraps",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Mitts",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Cuirass",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Cuirass",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runeforged_Vaal_Gloves",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Tower_Shield",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Gloves",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Gloves",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runeforged_Vaal_Mitts",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Mitts",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runeforged_Vaal_Greaves",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Crest_Shield",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Wraps",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Tower_Shield",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runemastered_Vaal_Cuirass",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runemastered_Vaal_Tower_Shield",
+        "lang": "us",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Greaves",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Wraps",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Wraps",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runeforged_Vaal_Crest_Shield",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Tower_Shield",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Tower_Shield",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runemastered_Vaal_Cuirass",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runemastered_Vaal_Tower_Shield",
+        "lang": "cn",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runemastered_Vaal_Cuirass",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runemastered_Vaal_Cuirass",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runeforged_Vaal_Greaves",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Greaves",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runemastered_Vaal_Tower_Shield",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runemastered_Vaal_Tower_Shield",
+        "reason": "缺英文数据，整条跳过"
+      },
+      {
+        "slug": "Runeforged_Vaal_Crest_Shield",
+        "lang": "tw",
+        "reason": "CurrencyPopup / GemPopup 解析失败"
+      },
+      {
+        "slug": "Runeforged_Vaal_Crest_Shield",
+        "reason": "缺英文数据，整条跳过"
+      }
+    ],
     "listPages": [
       "Stackable_Currency",
       "Soul_Core",
@@ -112,62 +284,62 @@
       "Lineage_Supports"
     ],
     "perPage": {
-      "Stackable_Currency": 257,
+      "Stackable_Currency": 276,
       "Soul_Core": 53,
       "Omen": 50,
-      "Rune": 221,
+      "Rune": 226,
       "Idol": 35,
       "Abyss": 31,
-      "Map_Fragments": 19,
-      "Pinnacle_Keys": 10,
-      "Vaal": 5,
+      "Map_Fragments": 26,
+      "Pinnacle_Keys": 13,
+      "Vaal": 41,
       "Breachstone": 43,
-      "Lineage_Supports": 56
+      "Lineage_Supports": 72
     },
     "extraSlugs": 30,
     "fetch": {
-      "cacheHits": 2301,
-      "fetches": 0,
-      "listCacheHits": 11,
+      "cacheHits": 316,
+      "fetches": 2231,
+      "listCacheHits": 1,
       "listPages": 11
     },
     "output": {
-      "currency_detail": "767 行"
+      "currency_detail": "840 行"
     }
   },
   "unique": {
-    "total": 445,
-    "ok": 445,
-    "written": 445,
+    "total": 510,
+    "ok": 510,
+    "written": 510,
     "skipped": 0,
     "grpDist": {
-      "armour": 187,
-      "weapon": 83,
-      "other": 127,
+      "armour": 177,
+      "weapon": 113,
+      "other": 172,
       "cultivated": 48
     },
     "failCount": 0,
     "fails": [],
     "fetch": {
-      "cacheHits": 1335,
-      "fetches": 0,
-      "listCacheHits": 3
+      "cacheHits": 6,
+      "fetches": 1524,
+      "listCacheHits": 0
     },
     "icons": {
-      "covered": 445,
-      "downloaded": 0,
-      "skipped": 445,
+      "covered": 510,
+      "downloaded": 65,
+      "skipped": 443,
       "failed": 0,
       "failSample": []
     },
     "output": {
-      "unique_detail": "445 行",
-      "fx-assets/unique-icons/": "445 覆盖"
+      "unique_detail": "510 行",
+      "fx-assets/unique-icons/": "510 覆盖"
     }
   },
   "validation": {
-    "checked": 1058,
-    "ok": 1058,
+    "checked": 1270,
+    "ok": 1270,
     "bad": 0,
     "errors": []
   },
@@ -179,11 +351,11 @@
   },
   "output": {
     "game.db#fx_skill": "667 行",
-    "game.db#fx_gem_detail": "963 行",
-    "game.db#currency_detail": "767 行",
-    "game.db#unique_detail": "445 行",
-    "fx-assets/skill-icons/": "798 文件 / 1739.5 KB",
+    "game.db#fx_gem_detail": "1174 行",
+    "game.db#currency_detail": "840 行",
+    "game.db#unique_detail": "510 行",
+    "fx-assets/skill-icons/": "1010 文件 / 2158.4 KB",
     "fx-assets/hover-art/": "95 文件 / 5164.6 KB",
-    "fx-assets/ui/": "29 文件 / 33.6 KB"
+    "fx-assets/ui/": "38 文件 / 128.8 KB"
   }
 }

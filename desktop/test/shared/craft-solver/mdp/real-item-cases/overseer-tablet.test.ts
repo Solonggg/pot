@@ -14,6 +14,6 @@ runRealFullAffixCase("Overseer Tablet", [
   { gen: "prefix", family: "MapAdditionalChests", name: "Treasurer's", tier: 1 },
   { gen: "prefix", family: "MapAdditionalEssence", name: "Crystallised", tier: 1 },
   { gen: "suffix", family: "MapBossQuantity", name: "of Hoards", tier: 1 },
-  { gen: "suffix", family: "MapAdditionalShrine", name: "of the Devoted", tier: 1 },
+  { gen: "suffix", family: "MapAdditionalShrine", name: "of Shrines", tier: 1 },
   { gen: "suffix", family: "MapAdditionalExile", name: "of the Exile", tier: 1 },
 ])

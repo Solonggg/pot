@@ -13,7 +13,7 @@ runRealFullAffixCase("Ruby", [
   { gen: "prefix", family: "AreaOfEffect", name: "Blasting", tier: 1 },
   { gen: "prefix", family: "ArmourBreak", name: "Shattering", tier: 1 },
   { gen: "prefix", family: "AttackDamage", name: "Combat", tier: 1 },
-  { gen: "suffix", family: "ArmourBreakDuration", name: "Resonating", tier: 1 },
+  { gen: "suffix", family: "ArmourBreakDuration", name: "of Resonating", tier: 1 },
   { gen: "suffix", family: "BannerDuration", name: "of Inspiring", tier: 1 },
   { gen: "suffix", family: "BannerValourGained", name: "of Valour", tier: 1 },
 ])

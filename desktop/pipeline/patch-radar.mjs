@@ -320,7 +320,7 @@ function formatMarkdown(report) {
     lines.push(`- 怪物特效目录数：${gd.monsterFxSubdirsCount}`)
   }
 
-  lines.push(``, `## 5. 推荐标准同步顺序`, `1. \`npm run pipeline:modifier\``, `2. \`POT_REFRESH=1 npm run pipeline:craft\``, `3. \`npm run pipeline:atlas\`（有解包时）`, `4. \`POT_REFRESH=1 npm run pipeline:items\``, `5. \`POT_REFRESH=1 node pipeline/build-fx-skills/index.mjs\``, `6. \`node pipeline/migrate-v5.mjs --game-version <新版本号> --data-rev <YYYYMMDD.1>\``, `7. \`node pipeline/check-data-consistency.mjs --accept-baseline\``, `8. \`npm run export:ios-strings && npm run pipeline:manifest\``, `9. \`git add shared/ ios/Resources/strings.json && git commit && git push\``)
+  lines.push(``, `## 5. 推荐标准同步顺序`, `1. \`POT_REFRESH=1 npm run pipeline:modifier\``, `2. \`POT_REFRESH=1 npm run pipeline:craft\``, `3. \`npm run pipeline:atlas\`（有解包时）`, `4. \`POT_REFRESH=1 npm run pipeline:items\``, `5. \`POT_REFRESH=1 node pipeline/build-fx-skills/index.mjs\``, `6. \`node pipeline/migrate-v5.mjs --game-version <新版本号> --data-rev <YYYYMMDD.1>\``, `7. \`node pipeline/check-data-consistency.mjs --accept-baseline\``, `8. \`npm run export:ios-strings && npm run pipeline:manifest\``, `9. \`git add shared/ ios/Resources/strings.json && git commit && git push\``)
   return lines.join('\n') + '\n'
 }
 

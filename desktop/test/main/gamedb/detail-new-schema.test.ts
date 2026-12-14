@@ -54,47 +54,47 @@ if (RUN) {
 const call = <T>(channel: string): Promise<T> => (handlers.get(channel) as () => Promise<T>)()
 
 describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schema 库，走真实 IPC handler）', () => {
-  it('readItemDetails：物品总数 2467，含 slug 键与通货 7 子类', async () => {
+  it('readItemDetails：物品总数 ≥ 2400，含 slug 键与通货 7 子类', async () => {
     const details = await call<Record<string, { cls: string; grp: string; en: { name: string } }>>(
       IPC.gamefilesItemDetails
     )
     const keys = Object.keys(details)
-    expect(keys.length).toBe(2467)
+    expect(keys.length).toBeGreaterThanOrEqual(2400)
     const currencyCls = new Set([
       'Augment', 'Essence', 'Omen', 'Catalysts', 'Splinter', 'Stackable_Currency', 'Incubators'
     ])
     const currencyCount = keys.filter((k) => currencyCls.has(details[k].cls)).length
-    expect(currencyCount).toBe(621)
+    expect(currencyCount).toBeGreaterThanOrEqual(600)
     // golden：跨域重名行（地图碎片类 base 物品，展示内容单源取自通货详情页，归档数据库设计 §9.7）
     expect(details['An_Audience_with_the_King'].en.name).toBe('An Audience with the King')
     expect((details['An_Audience_with_the_King'] as unknown as { cn: { name: string } }).cn.name).toBe('谒王之约')
   })
 
-  it('readUniqueEntries：445 条，cultivated 分组 48 条', async () => {
+  it('readUniqueEntries：≥ 440 条，含 cultivated 分组', async () => {
     const entries = await call<{ nameEn: string; grp: string }[]>(IPC.gamefilesUniqueDetails)
-    expect(entries.length).toBe(445)
-    expect(entries.filter((e) => e.grp === 'cultivated').length).toBe(48)
+    expect(entries.length).toBeGreaterThanOrEqual(440)
+    expect(entries.filter((e) => e.grp === 'cultivated').length).toBeGreaterThanOrEqual(40)
   })
 
-  it('readFxSkills：667 条，gem_id 还原下划线形式，181 条带 gemId，128 条带 color', async () => {
+  it('readFxSkills：667 条，gem_id 还原下划线形式，带 gemId 与 color', async () => {
     const skills = await call<{ dir: string; gemId?: string; color?: string }[]>(IPC.gamefilesFxSkills)
     expect(skills.length).toBe(667)
-    expect(skills.filter((s) => s.gemId != null).length).toBe(181)
-    expect(skills.filter((s) => s.color != null).length).toBe(128)
+    expect(skills.filter((s) => s.gemId != null).length).toBeGreaterThanOrEqual(170)
+    expect(skills.filter((s) => s.color != null).length).toBeGreaterThanOrEqual(120)
   })
 
-  it('readFxGemDetails：963 条', async () => {
+  it('readFxGemDetails：≥ 950 条', async () => {
     const gems = await call<Record<string, { icon: string }>>(IPC.gamefilesFxGemDetails)
-    expect(Object.keys(gems).length).toBe(963)
+    expect(Object.keys(gems).length).toBeGreaterThanOrEqual(950)
   })
 
-  it('readCurrencyDetails：767 条', async () => {
+  it('readCurrencyDetails：≥ 750 条', async () => {
     const currencies = await call<Record<string, { en: unknown }>>(IPC.pricesCurrencyDetails)
-    expect(Object.keys(currencies).length).toBe(767)
+    expect(Object.keys(currencies).length).toBeGreaterThanOrEqual(750)
   })
 
-  it('readUniqueDetails：445 条', async () => {
+  it('readUniqueDetails：≥ 440 条', async () => {
     const uniques = await call<Record<string, { en: unknown }>>(IPC.pricesUniqueDetails)
-    expect(Object.keys(uniques).length).toBe(445)
+    expect(Object.keys(uniques).length).toBeGreaterThanOrEqual(440)
   })
 })

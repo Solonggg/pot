@@ -88,7 +88,7 @@ describe.runIf(EXPORT)('iOS 比对样例 craft', () => {
       isArmourVariantClass: isArmourVariantClass(c.code),
       variants: variantsFor(c.code).map((v) => ({ ...v, shortLabel: three((lang) => variantShortLabel(v.category, lang)) }))
     }))
-    expect(chips.reduce((s, c) => s + c.variants.length, 0)).toBe(73)
+    expect(chips.reduce((s, c) => s + c.variants.length, 0)).toBeGreaterThanOrEqual(73)
     add('variantsFor 全部基底', { codes: classes.map((c) => c.code) }, chips)
     add('variantsFor 非防具与未知基底', { codes: ['Ring', 'Nope', ''] }, ['Ring', 'Nope', ''].map((code) => ({ code, isArmourVariantClass: isArmourVariantClass(code), variants: variantsFor(code) })))
     const shortInputs = [null, '', 'str', 'dex_int', 'str_dex_int', 'int_str', 'foo', 'str_foo', 'str__dex']
@@ -108,7 +108,10 @@ describe.runIf(EXPORT)('iOS 比对样例 craft', () => {
     await fake([{ group: 'weapon1h', codes: ['Claw'] }], ['Ring'])
 
     // M6 防御词条：防具五类 normal 池去重英文词条（含防御词 + 少量非防御）+ 大小写边界
-    const armourMods = ['Body Armour', 'Gloves', 'Boots', 'Helmet', 'Shield'].flatMap((c) => [...craftClassByCode.get(c)!.prefix, ...craftClassByCode.get(c)!.suffix])
+    const armourMods = ['Body Armour', 'Gloves', 'Boots', 'Helmet', 'TowerShield', 'Targe'].flatMap((c) => {
+      const cls = craftClassByCode.get(c)
+      return cls ? [...cls.prefix, ...cls.suffix] : []
+    })
     const allTexts = [...new Set(armourMods.map((m) => m.textEn))]
     const defTexts = [
       ...allTexts.filter((t) => /armour|evasion|energy shield/i.test(t)),

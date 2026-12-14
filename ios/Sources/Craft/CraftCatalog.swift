@@ -42,7 +42,7 @@ enum CraftCatalog {
     /// 遗骨档位：被啃咬的只能用在物品等级 ≤ 64 的物品；古老的最低词缀等级 40
     enum BoneGrade: String, Sendable, CaseIterable { case gnawed = "Gnawed", preserved = "Preserved", ancient = "Ancient" }
 
-    private static let armour: Set<String> = ["Buckler", "Focus", "Shield", "Helmet", "Body Armour", "Gloves", "Boots"]
+    private static let armour: Set<String> = ["Buckler", "Focus", "Shield", "TowerShield", "Targe", "CrestShield", "Helmet", "Body Armour", "Gloves", "Boots"]
     private static let jewellery: Set<String> = ["Amulet", "Ring", "Belt", "Talisman"]
     private static let jewel: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond"]
     private static let waystone: Set<String> = ["Waystone Low", "Waystone Mid", "Waystone Top"]
@@ -99,8 +99,10 @@ enum CraftCatalog {
         "str": "STR", "dex": "DEX", "int": "INT", "str_dex": "STR/DEX", "str_int": "STR/INT", "dex_int": "DEX/INT", "str_dex_int": "STR/DEX/INT",
     ]
     private static let weightClass: Set<String> = [
-        "Boots", "Helmet", "Body Armour", "Gloves", "Shield", "Buckler", "Amulet", "Ring", "Belt", "Talisman", "Bow", "Crossbow",
-        "Quiver", "Wand", "Staff", "Warstaff", "Sceptre", "Spear", "Focus", "One Hand Mace", "Two Hand Mace",
+        "Boots", "Helmet", "Body Armour", "Gloves", "Shield", "TowerShield", "Targe", "CrestShield", "Buckler",
+        "Amulet", "Ring", "Belt", "Talisman", "Bow", "Crossbow", "Quiver", "Wand", "Staff", "Warstaff",
+        "Sceptre", "Spear", "Focus", "One Hand Mace", "Two Hand Mace",
+        "Dagger", "One Hand Sword", "Two Hand Sword", "One Hand Axe", "Two Hand Axe", "Flail", "TrapTool",
     ]
 
     /// 基底 + 属性变体 → 真实权重表的基底名（同桌面 weightsBaseFor）；没有权重表返回 nil。

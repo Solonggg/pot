@@ -369,13 +369,14 @@ describe('顶部分组顺序与标签（设计 §22：对齐 poe2db /Modifiers �
 
 // §25 防具属性变体平铺进分类条 + 基底选择区折叠
 describe('防具属性变体平铺（设计 §25）', () => {
-  it('分类条变体按钮数量与序：手套 6 / 护甲 7 / 盾牌 3（序同 poe2db）', () => {
+  it('分类条变体按钮数量与序：手套 6 / 护甲 7 / 塔盾与圆盾独立（1.0.0 盾牌拆分）', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     const cats = (code: string): string[] =>
       [...container.querySelectorAll(`.craft-base-btn[data-base="${code}"]`)].map((b) => b.getAttribute('data-cat') ?? '')
     expect(cats('Gloves')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'])
     expect(cats('Body Armour')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'])
-    expect(cats('Shield')).toEqual(['str', 'str_dex', 'str_int'])
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="TowerShield"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
+    expect([...container.querySelectorAll('.craft-base-btn[data-base="Targe"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
     // 非防具族/轻盾/法器不变体：单按钮 data-cat 为空
     expect([...container.querySelectorAll('.craft-base-btn[data-base="Buckler"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
     expect([...container.querySelectorAll('.craft-base-btn[data-base="Focus"]')].map((b) => b.getAttribute('data-cat'))).toEqual([null])
@@ -448,10 +449,10 @@ describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
     expect(short.querySelectorAll('span').length).toBe(0)
   })
 
-  it('副手盾牌（多基底组）保留「盾牌·」前缀；箭袋/轻盾/法器为纯基底名', () => {
+  it('副手按钮：箭袋/塔盾/圆盾/轻盾/法器为纯基底名（1.0.0 盾牌拆分）', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     expect(grpBtnTexts(container as HTMLElement, '副手')).toEqual([
-      '箭袋', '盾牌·力', '盾牌·力敏', '盾牌·力智', '轻盾', '法器'
+      '箭袋', '塔盾', '圆盾', '轻盾', '法器'
     ])
   })
 
@@ -470,9 +471,9 @@ describe('按词缀池分类（基础、渎灵、精华、其余池默认展开�
   }
   const catTitles = (scope: HTMLElement): string[] => [...scope.querySelectorAll('.craft-cat-title')].map((e) => e.textContent ?? '')
 
-  it('腰带：前后缀两列依次是基础、渎灵、精华、完美精华·合金，再接异界的、起源之树（两池合一），分类默认展开、T 阶收起', () => {
+  it('腰带：前后缀两列依次是基础、渎灵、精华、完美精华·合金，再接鲜血印记、异界的、起源之树（两池合一），分类默认展开、T 阶收起', () => {
     const container = enterBelt()
-    expect(catTitles(col(container, 1))).toEqual(['基础', '渎灵', '精华', '完美精华·合金', '异界的', '起源之树'])
+    expect(catTitles(col(container, 1))).toEqual(['基础', '渎灵', '精华', '完美精华·合金', '鲜血印记', '异界的', '起源之树'])
     const other = col(container, 1).querySelector('.craft-cat[data-cat="breach_otherworldly-suffix"]') as HTMLElement
     expect([...other.querySelectorAll('.craft-fam-title')].map((e) => e.textContent)).toContain('召唤生物的打击造成近战溅射伤害')
     expect(container.querySelectorAll('.craft-tier-row').length).toBe(0)

@@ -10,9 +10,9 @@ import { runRealFullAffixCase } from './helpers'
 // - of Ferocity: +(30—34)% to Critical Damage Bonus with Traps
 // - of the Leopard: +(25—27) to Dexterity
 runRealFullAffixCase("TrapTool", [
-  { gen: "prefix", family: "IncreasedMana", name: "Blue", tier: 1 },
-  { gen: "prefix", family: "TrapDamageAndMana", name: "Inventor's", tier: 2 },
-  { gen: "prefix", family: "WeaponCasterDamagePrefix", name: "Demolishing", tier: 3 },
+  { gen: "prefix", family: "ColdDamage", name: "Crystalising", tier: 1 },
+  { gen: "prefix", family: "FireDamage", name: "Cremating", tier: 2 },
+  { gen: "prefix", family: "IncreasedAccuracy", name: "Ranger's", tier: 3 },
   { gen: "suffix", family: "CriticalStrikeChanceIncrease", name: "of Unmaking", tier: 1 },
   { gen: "suffix", family: "CriticalStrikeMultiplier", name: "of Ferocity", tier: 2 },
   { gen: "suffix", family: "Dexterity", name: "of the Leopard", tier: 3 },

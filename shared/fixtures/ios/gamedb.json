@@ -5,13 +5,13 @@
    "input": null,
    "output": {
     "meta": {
-     "craft_built_at": "2026-09-29T09:04:22.397Z",
-     "craft_version": "poe2-craft-20260929",
-     "data_rev": "20261214.1",
-     "data_updated_at": "2026-12-14T03:19:06.280Z",
-     "game_version": "0.5.5",
-     "modifier_built_at": "2026-09-23T02:59:24.002Z",
-     "modifier_version": "poe2-20260923",
+     "craft_built_at": "2026-12-14T06:12:55.460Z",
+     "craft_version": "poe2-craft-20261214",
+     "data_rev": "20261214.2",
+     "data_updated_at": "2026-12-14T06:52:01.984Z",
+     "game_version": "1.0.0",
+     "modifier_built_at": "2026-12-14T06:12:33.028Z",
+     "modifier_version": "poe2-20261214",
      "schema_note": "v5 物品中心 26 表：item_class 下沉双端分类元数据 + 5 热点二级索引 + meta 版本追踪；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md",
      "schema_version": "5"
     },
@@ -22,27 +22,17 @@
    "name": "leagues S2",
    "input": null,
    "output": {
-    "count": 6,
+    "count": 4,
     "rows": [
      {
-      "id": "Forbidden Rites",
+      "id": "Conquerors of Wraeclast",
       "realm": "poe2",
-      "text": "Forbidden Rites"
+      "text": "Conquerors of Wraeclast"
      },
      {
-      "id": "HC Forbidden Rites",
+      "id": "HC Conquerors of Wraeclast",
       "realm": "poe2",
-      "text": "HC Forbidden Rites"
-     },
-     {
-      "id": "Runes of Aldur",
-      "realm": "poe2",
-      "text": "Runes of Aldur"
-     },
-     {
-      "id": "HC Runes of Aldur",
-      "realm": "poe2",
-      "text": "HC Runes of Aldur"
+      "text": "HC Conquerors of Wraeclast"
      },
      {
       "id": "Standard",
@@ -61,8 +51,17 @@
    "name": "craftClasses S3",
    "input": null,
    "output": {
-    "count": 50,
+    "count": 58,
     "rows": [
+     {
+      "code": "Dagger",
+      "group": "weapon1h",
+      "label": {
+       "en": "Dagger",
+       "cn": "匕首",
+       "tw": "匕首"
+      }
+     },
      {
       "code": "Wand",
       "group": "weapon1h",
@@ -70,6 +69,24 @@
        "en": "Wand",
        "cn": "法杖",
        "tw": "法杖"
+      }
+     },
+     {
+      "code": "One Hand Sword",
+      "group": "weapon1h",
+      "label": {
+       "en": "One Hand Sword",
+       "cn": "单手剑",
+       "tw": "單手劍"
+      }
+     },
+     {
+      "code": "One Hand Axe",
+      "group": "weapon1h",
+      "label": {
+       "en": "One Hand Axe",
+       "cn": "单手斧",
+       "tw": "單手斧"
       }
      },
      {
@@ -100,6 +117,15 @@
       }
      },
      {
+      "code": "Flail",
+      "group": "weapon1h",
+      "label": {
+       "en": "Flail",
+       "cn": "连枷",
+       "tw": "鏈錘"
+      }
+     },
+     {
       "code": "Bow",
       "group": "weapon2h",
       "label": {
@@ -115,6 +141,24 @@
        "en": "Staff",
        "cn": "长杖",
        "tw": "長杖"
+      }
+     },
+     {
+      "code": "Two Hand Sword",
+      "group": "weapon2h",
+      "label": {
+       "en": "Two Hand Sword",
+       "cn": "双手剑",
+       "tw": "雙手劍"
+      }
+     },
+     {
+      "code": "Two Hand Axe",
+      "group": "weapon2h",
+      "label": {
+       "en": "Two Hand Axe",
+       "cn": "双手斧",
+       "tw": "雙手斧"
       }
      },
      {
@@ -142,6 +186,15 @@
        "en": "Crossbow",
        "cn": "战弩",
        "tw": "十字弓"
+      }
+     },
+     {
+      "code": "TrapTool",
+      "group": "weapon2h",
+      "label": {
+       "en": "TrapTool",
+       "cn": "陷阱",
+       "tw": "陷阱"
       }
      },
      {
@@ -226,12 +279,21 @@
       }
      },
      {
-      "code": "Shield",
+      "code": "TowerShield",
       "group": "offhand",
       "label": {
-       "en": "Shield",
-       "cn": "盾牌",
-       "tw": "盾"
+       "en": "TowerShield",
+       "cn": "塔盾",
+       "tw": "塔盾"
+      }
+     },
+     {
+      "code": "Targe",
+      "group": "offhand",
+      "label": {
+       "en": "Targe",
+       "cn": "圆盾",
+       "tw": "圓盾"
       }
      },
      {
@@ -522,58 +584,86 @@
     "firstRowsOf": "Ring"
    },
    "output": {
-    "total": 5320,
+    "total": 6297,
     "counts": {
+     "Dagger": {
+      "prefix": 70,
+      "suffix": 87
+     },
      "Wand": {
-      "prefix": 84,
-      "suffix": 101
+      "prefix": 67,
+      "suffix": 85
+     },
+     "One Hand Sword": {
+      "prefix": 70,
+      "suffix": 91
+     },
+     "One Hand Axe": {
+      "prefix": 70,
+      "suffix": 74
      },
      "One Hand Mace": {
       "prefix": 70,
-      "suffix": 80
+      "suffix": 85
      },
      "Sceptre": {
-      "prefix": 70,
-      "suffix": 80
+      "prefix": 74,
+      "suffix": 76
      },
      "Spear": {
       "prefix": 70,
-      "suffix": 92
+      "suffix": 90
+     },
+     "Flail": {
+      "prefix": 70,
+      "suffix": 82
      },
      "Bow": {
       "prefix": 71,
-      "suffix": 69
+      "suffix": 73
      },
      "Staff": {
-      "prefix": 84,
-      "suffix": 101
+      "prefix": 73,
+      "suffix": 85
+     },
+     "Two Hand Sword": {
+      "prefix": 70,
+      "suffix": 91
+     },
+     "Two Hand Axe": {
+      "prefix": 70,
+      "suffix": 74
      },
      "Two Hand Mace": {
       "prefix": 70,
-      "suffix": 80
+      "suffix": 85
      },
      "Warstaff": {
       "prefix": 70,
-      "suffix": 88
+      "suffix": 83
      },
      "Crossbow": {
       "prefix": 71,
-      "suffix": 75
+      "suffix": 80
+     },
+     "TrapTool": {
+      "prefix": 71,
+      "suffix": 78
      },
      "Talisman": {
       "prefix": 70,
-      "suffix": 88
+      "suffix": 91
      },
      "Amulet": {
       "prefix": 81,
-      "suffix": 128
+      "suffix": 131
      },
      "Ring": {
       "prefix": 100,
       "suffix": 103
      },
      "Belt": {
-      "prefix": 53,
+      "prefix": 58,
       "suffix": 82
      },
      "Gloves": {
@@ -593,52 +683,56 @@
       "suffix": 92
      },
      "Quiver": {
-      "prefix": 56,
+      "prefix": 53,
       "suffix": 44
      },
-     "Shield": {
-      "prefix": 87,
-      "suffix": 114
+     "TowerShield": {
+      "prefix": 27,
+      "suffix": 59
+     },
+     "Targe": {
+      "prefix": 27,
+      "suffix": 59
      },
      "Buckler": {
       "prefix": 45,
       "suffix": 73
      },
      "Focus": {
-      "prefix": 70,
-      "suffix": 70
+      "prefix": 40,
+      "suffix": 68
      },
      "Ruby": {
       "prefix": 29,
-      "suffix": 21
+      "suffix": 24
      },
      "Emerald": {
-      "prefix": 30,
-      "suffix": 44
+      "prefix": 34,
+      "suffix": 42
      },
      "Sapphire": {
-      "prefix": 23,
-      "suffix": 35
+      "prefix": 26,
+      "suffix": 34
      },
      "Diamond": {
-      "prefix": 70,
-      "suffix": 90
+      "prefix": 75,
+      "suffix": 83
      },
      "Time-Lost Ruby": {
       "prefix": 31,
-      "suffix": 22
+      "suffix": 25
      },
      "Time-Lost Emerald": {
-      "prefix": 32,
-      "suffix": 45
+      "prefix": 35,
+      "suffix": 43
      },
      "Time-Lost Sapphire": {
-      "prefix": 25,
+      "prefix": 28,
       "suffix": 35
      },
      "Time-Lost Diamond": {
-      "prefix": 72,
-      "suffix": 88
+      "prefix": 76,
+      "suffix": 82
      },
      "LifeFlask": {
       "prefix": 33,
@@ -813,7 +907,7 @@
    "name": "itemDetails S5",
    "input": null,
    "output": {
-    "count": 2467,
+    "count": 2560,
     "slugs": [
      "Omen_of_Resurgence",
      "Lesser_Essence_of_Insulation",
@@ -835,6 +929,7 @@
      "Aberrant_Sledge",
      "Runeforged_Ringed_Buckler",
      "Ancient_Rune_of_Shattering",
+     "Legacy_of_Seskes_Spoon",
      "Feathered_Robe",
      "Massive_Spear",
      "Crescent_Targe",
@@ -852,6 +947,7 @@
      "Perfect_Essence_of_the_Mind",
      "Runeforged_Bound_Cuffs",
      "Runeforged_Divine_Crown",
+     "Druidic_Staff",
      "Pelage_Targe",
      "Lesser_Essence_of_Ice",
      "Runemastered_Wicker_Tiara",
@@ -901,10 +997,11 @@
      "Secondary_Calamity_Fragment",
      "Saqawals_Rune_of_Memory",
      "Runeforged_Gleaming_Cuffs",
+     "Amphora_Trap",
      "Dreaming_Quarterstaff",
      "Ancient_Rune_of_the_Titan",
+     "Bloodvial_of_Sevira",
      "Runemastered_Explorer_Armour",
-     "Runeforged_Devout_Garb",
      "Runeforged_Sturdy_Crossbow",
      "Perfect_Essence_of_Command",
      "Runemastered_Goldcast_Cuffs",
@@ -924,6 +1021,7 @@
      "Runemastered_Vermeil_Circlet",
      "Keth_Raiment",
      "Legacy_of_Svalinn",
+     "Crimson_Copper",
      "Time-Lost_Ruby",
      "Ancient_Infuser",
      "Descry_Crest_Shield",
@@ -932,19 +1030,17 @@
      "Silk_Slippers",
      "Runeforged_Avian_Mask",
      "Runemastered_Tonal_Focus",
-     "Runeforged_Steeltoe_Boots",
-     "Shrapnel_Trap",
      "Runemastered_Burnished_Gauntlets",
-     "DNT-Unused_Rune_of_Chance",
      "Bandit_Hatchet",
      "Warding_Rune_of_Courage",
      "Sectarian_Crest_Shield",
      "Bound_Cuffs",
      "Painted_Tower_Shield",
      "Zealot_Gauntlets",
-     "Runeforged_Slayer_Armour",
+     "Temporal_Blade",
      "Runeforged_Ceremonial_Robe",
      "Decorated_Helm",
+     "Aeonic_Quarterstaff",
      "Warden_Bow",
      "Portent_Amulet",
      "Runeforged_Desert_Buckler",
@@ -961,10 +1057,11 @@
      "Runemastered_Stacked_Sabatons",
      "Tapestry_Relic",
      "Runemastered_Waxed_Jacket",
-     "Ancient_Greatblade",
      "Runeforged_Pathfinder_Coat",
      "Lesser_Vision_Rune",
+     "Legacy_of_Greentusk",
      "Treerunner_Shoes",
+     "Sanguine_Iron",
      "Studded_Vest",
      "Steelhead_Spear",
      "Perfect_Essence_of_Insulation",
@@ -975,7 +1072,6 @@
      "Ironmail_Gauntlets",
      "Hardwood_Spear",
      "Primal_Markings",
-     "Legacy_of_A_Worthy_Foe",
      "Runeforged_Stoic_Crest_Shield",
      "Torn_Gloves",
      "Runemastered_Vaal_Tower_Shield",
@@ -1000,6 +1096,7 @@
      "Runemastered_Straw_Sandals",
      "Estazuntis_Soul_Core_of_Convalescence",
      "Runeforged_Quilted_Vest",
+     "Runemastered_Buckled_Wraps",
      "Runemastered_Death_Mask",
      "Baroque_Targe",
      "Mail_Breaker",
@@ -1019,6 +1116,7 @@
      "Hunter_Hood",
      "Coffer_Relic",
      "Runeforged_Buckled_Wraps",
+     "Mortuary_Sword",
      "Masked_Greathelm",
      "Blacksteel_Sabatons",
      "Runeforged_Ornate_Mitts",
@@ -1070,6 +1168,7 @@
      "Runemastered_Keth_Raiment",
      "Perfect_Essence_of_Opulence",
      "Jiquanis_Soul_Core_of_Rallying",
+     "Oracular_Focus",
      "Moulded_Mitts",
      "Cultist_Greathammer",
      "Gloam_Amulet",
@@ -1132,6 +1231,7 @@
      "Stone_Cuirass",
      "Runeforged_Waxed_Jacket",
      "Runemastered_Iron_Buckler",
+     "Legacy_of_Shiversting",
      "Atziris_Soul_Core_of_Inoculation",
      "Embossed_Boots",
      "Runeforged_Wooden_Buckler",
@@ -1165,8 +1265,8 @@
      "Slicing_Quarterstaff",
      "Runeforged_Blacksteel_Crest_Shield",
      "Cryptic_Leggings",
-     "Ultra_Greatsword",
      "Runeforged_Clandestine_Jacket",
+     "Storm_Dagger",
      "Runeforged_Plated_Buckler",
      "Diluted_Liquid_Ire",
      "Legacy_of_Trenchtimbre",
@@ -1213,12 +1313,14 @@
      "Guardian_Spear",
      "Shortsword",
      "Runemastered_Primal_Markings",
+     "Midnight_Dirk",
      "Runeforged_Chieftain_Cuirass",
      "Skittering_Catalyst",
      "Runemastered_Cinched_Boots",
      "Gold_Gloves",
      "Elite_Greathelm",
      "Wreath_Focus",
+     "Runeforged_Overclad_Armour",
      "Idol_of_Yeena",
      "Runeforged_Weaver_Leggings",
      "Scouts_Vest",
@@ -1236,6 +1338,7 @@
      "Runeforged_Flared_Boots",
      "Warrior_Greathelm",
      "Maji_Talisman",
+     "Kalguuran_Shortsword",
      "Esoteric_Crossbow",
      "Chain_Mail",
      "Farruls_Rune_of_Grace",
@@ -1245,18 +1348,21 @@
      "Runeforged_Monastic_Garb",
      "Bloodletting_Dagger",
      "Wolfskin_Mantle",
+     "Heavy_Trap",
      "Feathered_Targe",
      "Idol_of_Ralakesh",
      "Vile_Greataxe",
      "Stone_Flail",
      "Silverbuckled_Shoes",
      "Lesser_Essence_of_Sorcery",
+     "Chieftain_Sword",
      "Runeforged_Lattice_Sandals",
      "Runeforged_Leather_Buckler",
      "Essence_of_the_Abyss",
      "Runemastered_Firm_Bracers",
      "Nettle_Talisman",
      "Greater_Robust_Rune",
+     "Seviras_Second_Signet",
      "Sapphire_Ring",
      "Runeforged_Wrapped_Cap",
      "Penumbra_Ring",
@@ -1270,13 +1376,16 @@
      "Double_Limb_Bow",
      "Runemastered_Bone_Raiment",
      "Ire_of_Aldur",
+     "Ritual_Dagger",
      "Doubled_Gauntlets",
      "Omen_of_Amelioration",
      "Stalking_Belt",
      "Cabalist_Helm",
+     "Scholars_Raiment",
      "Runemastered_Silk_Slippers",
      "Condemned_Talisman",
      "Legacy_of_Foxshade",
+     "Khanda",
      "Runemastered_Heraldric_Tower_Shield",
      "Runemastered_Fierce_Greathelm",
      "Avian_Robe",
@@ -1302,9 +1411,11 @@
      "Woven_Cap",
      "Ochre_Sceptre",
      "Runeforged_Sectarian_Crest_Shield",
+     "Loaded_Belt",
      "Prismatic_Ring",
      "Dueling_Wand",
      "Fracturing_Orb",
+     "Runeforged_Destroyer_Mitts",
      "Runeforged_Sandsworn_Tiara",
      "Greater_Chaos_Orb",
      "Runeforged_Marabout_Garb",
@@ -1314,6 +1425,7 @@
      "Corvus_Mantle",
      "Ancient_Rune_of_Decay",
      "Breath_of_Aldur",
+     "Conduit_Trap",
      "Runemastered_Moulded_Mitts",
      "Primal_Talisman",
      "Panther_Idol",
@@ -1323,10 +1435,10 @@
      "Leather_Vest",
      "Legacy_of_Deathblow",
      "Runeforged_Secured_Wraps",
-     "DNT-Unused_Rune_of_Reverberation",
      "Runeforged_Seer_Crest_Shield",
      "Olroths_Saga",
      "Vaal_Reliquary_Key",
+     "Searing_Wand",
      "Plated_Claw",
      "Warding_Rune_of_Protection",
      "Farruls_Rune_of_the_Hunt",
@@ -1335,16 +1447,18 @@
      "Ornate_Mitts",
      "Luxurious_Robe",
      "Desert_Buckler",
+     "Legacy_of_The_Fallen_Formation",
      "Azmeri_Reliquary_Key",
      "Twisted_Wand",
      "Golden_Wreath",
+     "Overclad_Armour",
      "Greater_Storm_Rune",
      "Two-Stone_Ring",
      "Runeforged_Rampart_Tower_Shield",
      "Lesser_Essence_of_Haste",
      "Runemastered_Ornate_Buckler",
      "Ancient_Buckler",
-     "Runemastered_Steeltoe_Boots",
+     "Lithe_Blade",
      "Sekhema_Sandals",
      "Warding_Starlit_Ore",
      "Trapper_Hood",
@@ -1356,16 +1470,16 @@
      "Runemastered_Scalpers_Jacket",
      "Irradiated_Tablet",
      "Rune_of_Reach",
-     "Rune_of_Acrobatics",
      "Essence_of_Insulation",
      "Runeforged_Burnished_Gauntlets",
      "Runemastered_Braced_Tower_Shield",
+     "Voltaic_Trap",
      "Runeforged_Kamasan_Tiara",
+     "Vermilion_Gold",
      "Omen_of_Sinistral_Erasure",
      "Barrier_Quarterstaff",
      "Laminate_Buckler",
      "Saqawals_Rune_of_the_Sky",
-     "Sword_Spear",
      "Twig_Circlet",
      "Runeforged_Scoundrel_Jacket",
      "Runeforged_Mystic_Raiment",
@@ -1378,12 +1492,14 @@
      "Vaal_Mitts",
      "Refined_Xophs_Catalyst",
      "Runeforged_Mail_Sabatons",
+     "Saw_Blade",
      "Legacy_of_Keeper_of_the_Arc",
      "Domed_Helm",
      "Crescent_Quarterstaff",
      "Idol_of_Alira",
      "Cannonade_Crossbow",
      "Champion_Helm",
+     "Primordial_Blade",
      "Edged_Claw",
      "Runeforged_Gallant_Helm",
      "Braced_Tower_Shield",
@@ -1411,22 +1527,20 @@
      "Potent_Liquid_Melancholy",
      "Runner_Vest",
      "Vaal_Siphoner",
+     "Arsonists_Trap",
      "Visored_Helm",
      "Omen_of_Abyssal_Echoes",
      "Cloaked_Mail",
      "Wrapped_Greathelm",
      "Warding_Rune_of_Bodyguards",
-     "Arcane_Dirk",
      "Runemastered_Vagabond_Armour",
      "Greater_Essence_of_the_Mind",
      "Plated_Greaves",
      "Spiked_Spear",
      "Legacy_of_Chernobogs_Pillar",
      "Runeforged_Wrapped_Quarterstaff",
-     "DNT-Unused_Rune_of_Duplication",
      "Cutlass",
      "Imperial_Robe",
-     "Steeltoe_Boots",
      "Adept_Rune",
      "Hermit_Garb",
      "Goldworked_Tower_Shield",
@@ -1454,12 +1568,13 @@
      "Essence_of_Battle",
      "Runeforged_Feathered_Robe",
      "Carved_Targe",
+     "Covetous_Blade",
      "Runeforged_Twig_Circlet",
+     "Destroyer_Mitts",
      "Adorned_Gloves",
      "Runeforged_Crucible_Tower_Shield",
      "Gnawed_Jawbone",
      "Wingbeat_Talisman",
-     "Spriggan_Staff",
      "Neural_Catalyst",
      "Battle_Axe",
      "Deadly_Fate",
@@ -1474,7 +1589,6 @@
      "Runemastered_Pauascale_Gloves",
      "Runeforged_Magus_Focus",
      "Sanctified_Staff",
-     "DNT-Unused_Rune_of_Vital_Flame",
      "Hefty_Quarterstaff",
      "Runeforged_Empyreal_Crest_Shield",
      "Refined_Sibilant_Catalyst",
@@ -1487,6 +1601,7 @@
      "Runeforged_Polished_Targe",
      "Attuned_Wand",
      "Runeforged_Conqueror_Plate",
+     "Molten_Shortsword",
      "Runeforged_Steelpoint_Quarterstaff",
      "Guardian_Bow",
      "Runemastered_Beaded_Circlet",
@@ -1522,8 +1637,10 @@
      "Detailed_Mitts",
      "Order_Artifact",
      "Runeforged_Stone_Greaves",
+     "DNT-UNUSED_Venerable_Defender",
      "Runeforged_Trailblazer_Armour",
      "Runeforged_Plated_Vestments",
+     "Gothic_Sword",
      "War_Spear",
      "Runeforged_Grasping_Mail",
      "Essence_of_Insanity",
@@ -1558,15 +1675,19 @@
      "Flesh_Catalyst",
      "Runemastered_Wrapped_Greathelm",
      "Runic_Splinter",
+     "Seviras_Third_Signet",
      "Runeforged_Corsair_Vest",
+     "Hook_Trap",
      "Essence_of_the_Body",
      "Legacy_of_Bramblejack",
      "Runeforged_Veiled_Mask",
      "Colossal_Life_Flask",
      "Jiquanis_Thesis",
      "Diluted_Liquid_Greed",
+     "Legacy_of_Eyes_of_the_Runefather",
      "Runemastered_Rhoahide_Coat",
      "Runeforged_Oak_Greathammer",
+     "Chronal_Sceptre",
      "Runeforged_Brigand_Mask",
      "Regalia_Longsword",
      "Runeforged_Warlord_Cuirass",
@@ -1582,11 +1703,13 @@
      "Runeforged_Garment",
      "Time-Lost_Sapphire",
      "Aromatic_Sceptre",
+     "Legacy_of_Aegis_Aurora",
      "Golden_Blade",
      "Solid_Mask",
      "Runeforged_Stacked_Sabatons",
      "Runeforged_Champion_Cuirass",
      "Perfect_Storm_Rune",
+     "Clockwork_Trap",
      "Lapis_Amulet",
      "Idol_of_Sirrius",
      "Giant_Mana_Flask",
@@ -1626,7 +1749,6 @@
      "Runeforged_Morning_Star",
      "Dyad_Crossbow",
      "Potent_Liquid_Ferocity",
-     "Arced_Longsword",
      "Runeforged_Bulwark_Tower_Shield",
      "Piercing_Crossbow",
      "Lesser_Essence_of_the_Body",
@@ -1636,6 +1758,7 @@
      "Omen_of_the_Hunt",
      "Runemastered_Hunter_Hood",
      "Runemastered_Threaded_Shoes",
+     "Runeforged_Scholars_Raiment",
      "Runeforged_Blacksteel_Sabatons",
      "Embellished_Gloves",
      "Clay_Trap",
@@ -1663,20 +1786,21 @@
      "Bearded_Axe",
      "Tawhoan_Tower_Shield",
      "Omen_of_Chaotic_Monsters",
-     "Slayer_Armour",
      "Silver_Charm",
      "Dusk_Ring",
      "Stag_Idol",
      "Runeforged_Warmonger_Greathelm",
      "Hunting_Bracers",
      "Secured_Wraps",
-     "Grand_Mitts",
+     "Featherweight_Boots",
+     "Crimson_Leather",
      "Slender_Flail",
      "Armourers_Scrap",
      "Greater_Essence_of_Alacrity",
      "Iron_Cuirass",
      "Stone_Rune",
      "Magus_Tiara",
+     "Crimson_Silver",
      "Elegant_Greaves",
      "Crown_Mace",
      "Inspiration_Rune",
@@ -1688,6 +1812,7 @@
      "Runeforged_Smuggler_Coat",
      "Lumen_Mace",
      "Runeforged_Vile_Robe",
+     "Winged_Dagger",
      "Runeforged_Inquisitor_Crown",
      "Runeforged_Moulded_Mitts",
      "Ironwood_Greathammer",
@@ -1695,6 +1820,7 @@
      "Runeforged_Leyline_Focus",
      "Ritualistic_Reliquary_Key",
      "Full_Plate",
+     "Slaughter_Blade",
      "Runemastered_Suede_Bracers",
      "Xopecs_Soul_Core_of_Power",
      "Greater_Essence_of_Enhancement",
@@ -1720,6 +1846,7 @@
      "Runeforged_Iron_Crown",
      "Breach_Ring",
      "Golden_Hoop",
+     "Honed_Dagger",
      "Execratus_Hammer",
      "Serpentscale_Coat",
      "Runemastered_Omen_Crest_Shield",
@@ -1730,17 +1857,21 @@
      "Breach_Splinter",
      "Voltfang_Talisman",
      "Greater_Mind_Rune",
+     "Maji_Platemail",
      "Invoking_Belt",
      "Desolate_Crossbow",
      "Runeforged_Feathered_Mitts",
      "Steelpoint_Quarterstaff",
      "Runeforged_Jingling_Crest_Shield",
+     "Runemastered_Vampiric_Longsword",
+     "Runeforged_Belted_Coat",
      "Iron_Rune",
      "Citaqualotls_Thesis",
      "Runemastered_Riveted_Mitts",
      "Concentrated_Liquid_Suffering",
      "Soul_Core_of_Cholotl",
      "Runeforged_Antler_Focus",
+     "Legacy_of_Bluetongue",
      "Sinew_Belt",
      "Jewelled_Gloves",
      "Bone_Wand",
@@ -1760,12 +1891,12 @@
      "Ancestral_Mail",
      "Runeforged_Vaal_Mitts",
      "Runeforged_War_Wraps",
+     "Eternal_Gold",
      "Runeforged_Druidic_Crown",
      "Breach_Tablet",
      "Fang_Talisman",
      "Runeforged_Threaded_Shoes",
      "Runemastered_Feathered_Tiara",
-     "Runeforged_Mail_Coat",
      "Itinerant_Jacket",
      "Stout_Crossbow",
      "Omen_of_Dextral_Crystallisation",
@@ -1782,6 +1913,7 @@
      "Runemastered_Shrouded_Vest",
      "Striking_Quarterstaff",
      "Cadigans_Epiphany",
+     "Runeforged_Umbral_Garb",
      "Runeforged_Kalguuran_Forgehammer",
      "Slipstrike_Vest",
      "Kamasas_Orb_of_Sacrifice",
@@ -1792,10 +1924,12 @@
      "Runemastered_Plated_Buckler",
      "Resolve_Rune",
      "Waystone_%28Tier_13%29",
+     "Runeforged_Reckoner_Jacket",
      "Waystone_%28Tier_12%29",
      "Ancient_Potent_Liquid_Contempt",
      "Waystone_%28Tier_11%29",
      "Waystone_%28Tier_10%29",
+     "Sovereign_Iron",
      "Runemastered_Titan_Mitts",
      "Waystone_%28Tier_16%29",
      "Waystone_%28Tier_15%29",
@@ -1811,12 +1945,13 @@
      "Runeforged_Death_Mail",
      "Runeforged_Heroic_Armour",
      "Aldurs_Legacy",
+     "Ancient_Rune_of_Mechanism",
      "Archive_Reliquary_Key",
      "Runemastered_Woven_Focus",
+     "Ritual_Sword",
      "Swift_Spear",
      "Runeforged_Commander_Gauntlets",
      "Runeforged_Trimmed_Greaves",
-     "DNT-Unused_Rune_of_Wild_Ferocity",
      "Soul_Core_of_Atmohua",
      "Xeshts_Reliquary_Key",
      "Mosaic_Targe",
@@ -1831,7 +1966,6 @@
      "Grand_Manchettes",
      "Colosseum_Plate",
      "Greater_Stone_Rune",
-     "Runeforged_Armoured_Vest",
      "Homeguard_Greathelm",
      "Studded_Targe",
      "Runemastered_Embroidered_Gloves",
@@ -1853,7 +1987,6 @@
      "Runemastered_Rogue_Armour",
      "Runeforged_Sombre_Gloves",
      "Farruls_Rune_of_the_Chase",
-     "Runemastered_Armoured_Cap",
      "Monastic_Garb",
      "Twisted_Amulet",
      "Heroic_Armour",
@@ -1877,7 +2010,6 @@
      "Boar_Idol",
      "Engraved_Helm",
      "Runeforged_Swathed_Cap",
-     "Runeforged_Torment_Jacket",
      "Zealot_Greathammer",
      "Quipolatls_Thesis",
      "Venerable_Defender",
@@ -1887,6 +2019,7 @@
      "Omen_of_the_Ancients",
      "Wooden_Buckler",
      "Warding_Rune_of_Salvaging",
+     "Runemastered_Torment_Jacket",
      "Greater_Orb_of_Transmutation",
      "Gladiatorial_Helm",
      "Jiquanis_Soul_Core_of_Munitions",
@@ -1895,7 +2028,6 @@
      "Runemastered_Venerable_Defender",
      "Winged_Spear",
      "Shielded_Helm",
-     "Pious_Sceptre",
      "Runeforged_Stone_Tower_Shield",
      "Lunar_Amulet",
      "Runeforged_Elegant_Focus",
@@ -1942,6 +2074,7 @@
      "Legacy_of_Dusk_Vigil",
      "Idol_of_Grold",
      "Razorglass_Claw",
+     "Rune_of_Liberation",
      "Runeforged_Scale_Mail",
      "Greater_Essence_of_Sorcery",
      "Guardian_Quarterstaff",
@@ -1950,7 +2083,6 @@
      "Xipocados_Soul_Core_of_Dominion",
      "Runeforged_Winged_Spear",
      "Runeforged_Heartcarver_Mantle",
-     "Wyrm_Quarterstaff",
      "Essence_of_Alacrity",
      "Runeforged_Twilight_Tiara",
      "Runeforged_Vaal_Greaves",
@@ -1972,9 +2104,7 @@
      "Runeforged_Vaal_Crest_Shield",
      "Rune_of_Confrontation",
      "Barbed_Bracers",
-     "Plated_Raiment",
      "Sandsworn_Cuirass",
-     "Blessed_Claymore",
      "Reefsteel_Greaves",
      "Vision_Rune",
      "Sorcerous_Tiara",
@@ -1983,6 +2113,8 @@
      "Hunting_Coat",
      "Omen_of_Corruption",
      "Solar_Amulet",
+     "DNT-UNUSED_Unused_Staff",
+     "Plate_Piercer",
      "Thruds_Might",
      "Perfect_Essence_of_Seeking",
      "War_Wraps",
@@ -1990,6 +2122,7 @@
      "The_Trialmasters_Reliquary_Key",
      "Runeforged_Golden_Targe",
      "Lesser_Essence_of_Grounding",
+     "Flamberge",
      "Giant_Life_Flask",
      "Imperial_Greathelm",
      "Forest_Crown",
@@ -2003,7 +2136,6 @@
      "Runemastered_Elementalist_Robe",
      "Runeforged_Iron_Greaves",
      "Orb_of_Extraction",
-     "Runemastered_Enlightened_Robe",
      "Twin_Bow",
      "Runeforged_Long_Quarterstaff",
      "Ornate_Ringmail",
@@ -2031,6 +2163,7 @@
      "Runeforged_Flax_Sandals",
      "Orichalcum_Spear",
      "Runeforged_Rhoahide_Coat",
+     "Vampiric_Longsword",
      "Runeforged_Shamanistic_Leggings",
      "Kolrs_Hunt",
      "Tawhoan_Greatclub",
@@ -2059,6 +2192,7 @@
      "Heavy_Crown",
      "Wayward_Crest_Shield",
      "Runeforged_Zealot_Bow",
+     "Incurable_Hide",
      "Runeforged_Bold_Sabatons",
      "Runemastered_Intricate_Crest_Shield",
      "Crackling_Flux",
@@ -2073,7 +2207,6 @@
      "Gargantuan_Life_Flask",
      "Runemastered_Hunting_Shoes",
      "Perfect_Jewellers_Orb",
-     "Incense_Trap",
      "Feathered_Sandals",
      "Runemastered_Viper_Cap",
      "Runeforged_Sectioned_Bracers",
@@ -2118,7 +2251,6 @@
      "Time-Lost_Emerald",
      "Runemastered_Warding_Quarterstaff",
      "Tasalian_Greaves",
-     "Legacy_of_Horns_of_Bynden",
      "Zalatls_Soul_Core_of_Insulation",
      "Xophs_Catalyst",
      "Cavalry_Bow",
@@ -2129,6 +2261,7 @@
      "Legacy_of_Northpaw",
      "Vase_Relic",
      "Runeforged_Soaring_Targe",
+     "Flourished_Longsword",
      "Hexers_Robe",
      "Emergent_Possibility",
      "Energy_Blade",
@@ -2140,7 +2273,6 @@
      "Veiled_Mask",
      "Runeforged_Recurve_Bow",
      "Flared_Boots",
-     "DNT-Unused_Rune_of_Confidence",
      "Construct_Crossbow",
      "Idol_of_Eramir",
      "Empyreal_Crest_Shield",
@@ -2154,8 +2286,8 @@
      "Zealot_Bow",
      "Runeforged_Commander_Greathelm",
      "Runemastered_Horned_Crown",
-     "DNT-Unused_Rune_of_Partnership",
      "Studded_Boots",
+     "Chieftain_Bow",
      "Golden_Visage",
      "Stitched_Gloves",
      "Charmed_Shoes",
@@ -2165,9 +2297,14 @@
      "Incense_Relic",
      "Bulwark_Tower_Shield",
      "Runeforged_Dekharan_Crest_Shield",
+     "Snare_Trap",
      "Guatelitzis_Soul_Core_of_Endurance",
      "Ironhead_Spear",
+     "Ancestral_Sword",
      "Broken_Circle_Artifact",
+     "Jaw_Trap",
+     "Mechanised_Trap",
+     "Scarlet_Hide",
      "Corsair_Coat",
      "Greater_Essence_of_Battle",
      "Runeforged_Spiked_Buckler",
@@ -2180,13 +2317,14 @@
      "Runemastered_Bronze_Greaves",
      "Runeforged_Spikeward_Buckler",
      "Stratified_Targe",
+     "Runeforged_Bastard_Sword",
      "Runeforged_Enlightened_Robe",
-     "Vampiric_Blade",
      "Shamanistic_Leggings",
      "Idol_of_Eeshta",
      "Voranas_Saga",
      "Quickslip_Shoes",
      "Swift_Bracers",
+     "Rippled_Longsword",
      "Runeforged_Full_Plate",
      "Liquid_Despair",
      "Runeforged_Ancestor_Tower_Shield",
@@ -2219,8 +2357,8 @@
      "Runemastered_Ancient_Visor",
      "Runeforged_Flexile_Sabatons",
      "Idol_of_Greust",
+     "Brazier_Trap",
      "Sacred_Maul",
-     "Broad_Greatsword",
      "Chance_Shard",
      "Forked_Claw",
      "Reaver_Catalyst",
@@ -2233,10 +2371,12 @@
      "Strife_Pick",
      "Runeforged_Utility_Wraps",
      "Idol_of_Oak",
+     "Tyrant_Blade",
      "Rune_of_Consistency",
      "Grand_Visage",
      "Runemastered_Steel_Plate",
      "Runeforged_Bastion_Sabatons",
+     "Sanctuary_Sword",
      "Olroths_Reliquary_Key",
      "Heavy_Belt",
      "Runemastered_Cowled_Helm",
@@ -2244,6 +2384,7 @@
      "Great_Flail",
      "Bladed_Trap",
      "Courtesan_Mannans_Rune_of_Cruelty",
+     "Ornate_Longsword",
      "Runeforged_Shortbow",
      "Conqueror_Plate",
      "Veridical_Chain",
@@ -2257,6 +2398,7 @@
      "Spikeward_Buckler",
      "Ancient_Diluted_Liquid_Guilt",
      "Runemastered_Anchorite_Garb",
+     "Balanced_Longsword",
      "Avian_Tiara",
      "Twin_Crossbow",
      "Runemastered_Dyad_Crossbow",
@@ -2292,18 +2434,18 @@
      "Ascetic_Garb",
      "Lesser_Essence_of_Command",
      "Runemastered_Maraketh_Cuirass",
-     "Runeforged_Armoured_Cap",
+     "Spectral_Kris",
      "Ancient_Rune_of_Animosity",
      "Shrouded_Vest",
      "Chieftain_Cuirass",
-     "Runeforged_Grand_Mitts",
      "Runeforged_Noble_Sabatons",
      "Ringmail_Gauntlets",
      "Dragonscale_Boots",
+     "Claymore",
      "Greater_Exalted_Orb",
+     "Runeforged_Plumed_Cap",
      "Runeforged_Slipstrike_Vest",
      "Runeforged_Defiant_Tower_Shield",
-     "Mail_Coat",
      "Pearlescent_Amulet",
      "The_Greatwolfs_Rune_of_Claws",
      "Ancient_Rune_of_the_Horde",
@@ -2337,6 +2479,7 @@
      "Runeforged_Elegant_Plate",
      "Orb_of_Transmutation",
      "Runemastered_Solid_Mask",
+     "Basket_Trap",
      "Blacksteel_Gauntlets",
      "Rune_of_Accumulation",
      "Brigand_Mace",
@@ -2354,6 +2497,7 @@
      "Runemastered_Ringmail_Gauntlets",
      "Runeforged_Grand_Regalia",
      "Cat_Idol",
+     "Raw_Bloodstone",
      "Spired_Greathelm",
      "Voidborn_Reliquary_Key",
      "Cowled_Helm",
@@ -2377,7 +2521,6 @@
      "Druidic_Circlet",
      "Fanatic_Bow",
      "Runeforged_Gold_Circlet",
-     "Intricate_Trap",
      "Runemastered_Rampart_Tower_Shield",
      "Sombre_Gloves",
      "Ironclad_Vestments",
@@ -2385,6 +2528,7 @@
      "Runeforged_Freebooter_Cap",
      "Lesser_Adept_Rune",
      "Runeforged_Grand_Cuisses",
+     "Temple_Spear",
      "Flared_Mace",
      "Runeforged_Soldier_Greathelm",
      "Chain_Vestments",
@@ -2395,7 +2539,6 @@
      "Runeforged_Tonal_Focus",
      "Grasping_Ring",
      "Riveted_Mitts",
-     "Flanged_Greatblade",
      "Runeforged_Bone_Raiment",
      "Voranas_Carnage",
      "Metalworked_Tower_Shield",
@@ -2422,6 +2565,7 @@
      "Spike_Trap",
      "Barbed_Spear",
      "Double_Belt",
+     "Ancient_Rune_of_Extraction",
      "Dualstring_Bow",
      "Runeforged_Glorious_Plate",
      "Vermeil_Circlet",
@@ -2436,11 +2580,13 @@
      "Altar_Robe",
      "Runemastered_Layered_Gauntlets",
      "Runeforged_Dyad_Crossbow",
+     "Ornate_Knife",
      "Crackling_Quarterstaff",
      "Ultimate_Life_Flask",
      "Faded_Crisis_Fragment",
      "Thane_Lelds_Rune_of_Spring",
      "Sigil_Crest_Shield",
+     "Arming_Longsword",
      "Horned_Crown",
      "Adaptive_Catalyst",
      "Graceful_Quarterstaff",
@@ -2470,6 +2616,7 @@
      "Righteous_Cuffs",
      "Runeforged_Jingling_Buckler",
      "Adherent_Bow",
+     "Reckoner_Jacket",
      "Hatungo_Garb",
      "Amanamus_Gaze",
      "Sturdy_Crossbow",
@@ -2484,7 +2631,9 @@
      "Martyr_Crown",
      "Ancient_Gauntlets",
      "Shortbow",
+     "Runemastered_Lace_Hood",
      "Runeforged_Faithful_Leggings",
+     "Bladed_Spear",
      "Jingling_Buckler",
      "Commander_Greathelm",
      "Branched_Spear",
@@ -2499,6 +2648,7 @@
      "Runeforged_Baroque_Targe",
      "Runemastered_Havoc_Raiment",
      "Felled_Greatclub",
+     "Adorned_Coat",
      "Runemastered_Barricade_Tower_Shield",
      "Simple_Dagger",
      "Taut_Crossbow",
@@ -2508,9 +2658,10 @@
      "Chilling_Flux",
      "Lesser_Essence_of_Opulence",
      "Quipolatls_Soul_Core_of_Flow",
+     "Runeforged_Adorned_Coat",
      "Runeforged_Array_Buckler",
-     "Magus_Focus",
      "Chaos_Orb",
+     "Arced_Blade",
      "Hardleather_Coat",
      "Chain_Flail",
      "Abyssal_Cuirass",
@@ -2527,6 +2678,7 @@
      "Sun_Artifact",
      "Fenumus_Rune_of_Agony",
      "Runeforged_Fine_Bracers",
+     "Masterwork_Trap",
      "Anvil_Maul",
      "Perfect_Ward_Rune",
      "Makeshift_Crossbow",
@@ -2540,11 +2692,13 @@
      "Runemastered_Votive_Raiment",
      "Runeforged_Pointed_Maul",
      "Warding_Rune_of_Hollowing",
+     "Hungering_Longsword",
      "Commander_Sword",
      "Legacy_of_Edyrns_Tusks",
      "Runeforged_Thane_Mail",
      "Runemastered_Laced_Boots",
      "Skulking_Mask",
+     "Belted_Coat",
      "Runemastered_Runic_Fork",
      "Straw_Sandals",
      "Ancient_Potent_Liquid_Melancholy",
@@ -2556,7 +2710,6 @@
      "Petition_Splinter",
      "Siphoning_Wand",
      "Desert_Cap",
-     "DNT-Unused_Rune_of_Confrontation",
      "Alpha_Talisman",
      "Lesser_Robust_Rune",
      "Runic_Shortsword",
@@ -2596,24 +2749,25 @@
      "Jiquanis_Soul_Core_of_Radiance",
      "Owl_Idol",
      "Greatbow",
-     "Kris_Knife",
      "Runemastered_Stitched_Gloves",
      "Legacy_of_The_Vile_Knight",
      "Engraved_Knife",
      "Iron_Greaves",
      "Heartwood_Shortbow",
+     "Montante",
      "Runeforged_Ornate_Gauntlets",
      "Uul-Netols_Catalyst",
      "Utility_Wraps",
      "Runeforged_Hermit_Garb",
      "Runeforged_Bound_Bracers",
+     "Legacy_of_Winters_Bite",
      "Long_Quarterstaff",
      "Runeforged_Rusted_Greathelm",
      "Bound_Bracers",
      "Trimmed_Greaves",
      "Runeforged_Ornate_Cuffs",
      "Zarokhs_Reliquary_Key%3A_Sandstorm_Visage",
-     "Obsidian_Greatsword",
+     "Greatsword",
      "Runemastered_Wooden_Buckler",
      "Mystic_Raiment",
      "Soul_Core_of_Azcapa",
@@ -2661,9 +2815,11 @@
      "Jade_Amulet",
      "Runeforged_Ancient_Cuffs",
      "Arched_Greataxe",
+     "Runemastered_Scholars_Raiment",
      "Refined_Flesh_Catalyst",
      "Runeforged_Chiseled_Targe",
      "Steel_Plate",
+     "Phantom_Kris",
      "Runemastered_Mail_Sabatons",
      "Weathered_Crisis_Fragment",
      "Ancient_Rib",
@@ -2674,6 +2830,7 @@
      "Runemastered_Corsair_Cap",
      "Runeforged_Carved_Targe",
      "Tangmazus_Reliquary_Key",
+     "Legacy_of_Horns_of_Brynden",
      "Sovereign_Alloy",
      "Construct_Hammer",
      "Torment_Club",
@@ -2691,7 +2848,6 @@
      "Ancient_Rune_of_Witchcraft",
      "Stone_Tower_Shield",
      "Oneiric_Ring",
-     "Runemastered_Armoured_Vest",
      "Runemastered_Crystal_Focus",
      "Grand_Life_Flask",
      "Runemastered_Grand_Regalia",
@@ -2700,6 +2856,7 @@
      "Refined_Tuls_Catalyst",
      "Twilight_Tiara",
      "Skinning_Knife",
+     "Infernal_Crossbow",
      "Orb_of_Chance",
      "Swiftstalker_Coat",
      "Sharktooth_Claw",
@@ -2715,6 +2872,7 @@
      "Greater_Rebirth_Rune",
      "Velvet_Cap",
      "Greater_Iron_Rune",
+     "Vampiric_Sword",
      "Broadhead_Quiver",
      "Voranas_Crest_of_the_Scythe",
      "Yuguls_Orb_of_Sacrifice",
@@ -2728,17 +2886,17 @@
      "Lesser_Essence_of_Battle",
      "Wanderer_Armour",
      "Jiquanis_Soul_Core_of_Quaking",
-     "Iron_Greatsword",
      "Withered_Wand",
      "Bastion_Sabatons",
      "Essence_of_Seeking",
+     "Runemastered_Adorned_Coat",
      "Emerald_Ring",
      "Legacy_of_Deidbell",
      "Lazuli_Ring",
      "Runeforged_Avian_Targe",
+     "Bloodstone_of_Sevira",
      "Yaomacs_Orb_of_Sacrifice",
      "Primed_Quiver",
-     "Torment_Jacket",
      "Engraved_Crossbow",
      "Transcendent_Alloy",
      "Messer",
@@ -2747,6 +2905,7 @@
      "Call_of_the_Shadows",
      "Warding_Rune_of_Annihilation",
      "Lesser_Tempered_Rune",
+     "Warbow",
      "Legacy_of_Trampletoe",
      "Runemastered_Face_Mask",
      "Shrine_Sceptre",
@@ -2769,17 +2928,18 @@
      "Stoic_Sceptre",
      "Runeforged_Studded_Greatclub",
      "Furtive_Wraps",
-     "Armoured_Vest",
      "Runeforged_Warpick",
      "Lesser_Essence_of_Thawing",
      "Plated_Mitts",
      "Runeforged_Warded_Helm",
      "Runeforged_Cowled_Helm",
+     "Pious_Quarterstaff",
      "Runeforged_Wanderer_Shoes",
      "Soaring_Mask",
      "Pearl_Ring",
      "Tzamotos_Soul_Core_of_Ferocity",
      "Omen_of_Bartering",
+     "Scarlet_Pendant",
      "Runeforged_Massive_Mitts",
      "Runemastered_Blacksteel_Tower_Shield",
      "Ancient_Liquid_Despair",
@@ -2813,8 +2973,6 @@
      "Runeforged_Vicious_Talisman",
      "Faridun_Mask",
      "Narrow_Hood",
-     "Dart_Trap",
-     "Devout_Garb",
      "Bandage_Wraps",
      "Runemastered_Mail_Vestments",
      "Flying_Spear",
@@ -2844,6 +3002,7 @@
      "Thaumaturgic_Flux_%28Level_19%29",
      "Runeforged_Hatungo_Garb",
      "Runemastered_Full_Plate",
+     "Runemastered_Plumed_Cap",
      "Lesser_Jewellers_Orb",
      "Voltaic_Staff",
      "Idol_of_Silk",
@@ -2861,6 +3020,7 @@
      "Runeforged_Sorcerous_Tiara",
      "Wolf_Idol",
      "Runemastered_Tempered_Mitts",
+     "Dread_Longsword",
      "Flexile_Sabatons",
      "Profane_Cleaver",
      "Runeforged_Gilded_Vestments",
@@ -2869,7 +3029,7 @@
      "Runemastered_Hooded_Mask",
      "Wrapped_Quarterstaff",
      "Warlord_Cuirass",
-     "Stone_Greatsword",
+     "Runeforged_Arced_Blade",
      "Death_Mail",
      "Ruination_Maul",
      "Wyrmscale_Coat",
@@ -2900,9 +3060,12 @@
      "Apostle_Leggings",
      "Runeforged_Plumed_Focus",
      "Lesser_Inspiration_Rune",
+     "Hexed_Blade",
      "Runeforged_Detailed_Mitts",
      "Clandestine_Jacket",
      "Runemastered_Heavy_Belt",
+     "Charged_Dirk",
+     "Lethal_Trap",
      "Runeforged_Soldier_Cuirass",
      "Simulacrum",
      "Coiled_Buckler",
@@ -2951,6 +3114,8 @@
      "Transcendent_Mana_Flask",
      "Runemastered_Chain_Tiara",
      "Seaglass_Spear",
+     "Legacy_of_Ervigs_Cane",
+     "Extravagant_Crossbow",
      "Arcing_Quarterstaff",
      "Runeforged_Effigial_Tower_Shield",
      "Greater_Essence_of_Ice",
@@ -2958,13 +3123,16 @@
      "Broadsword",
      "Runemastered_Ironhead_Spear",
      "Runeforged_Ancient_Mitts",
-     "Elegant_Focus",
+     "Twilight_Longsword",
+     "Seviras_First_Signet",
+     "Crimson_Iron",
      "Ruby_Charm",
      "Greater_Essence_of_Abrasion",
      "The_Runefathers_Alloy",
      "Omen_of_Recombination",
      "Engraved_Crest_Shield",
      "Studded_Greatclub",
+     "Ancient_Rune_of_Blades",
      "Rusted_Greathelm",
      "Perfect_Rebirth_Rune",
      "Emblem_Crest_Shield",
@@ -2973,7 +3141,6 @@
      "Attuned_Focus",
      "Gladiator_Armour",
      "Ancient_Mail",
-     "Keen_Greatsword",
      "Runeforged_Treerunner_Shoes",
      "Tasalian_Focus",
      "Runeforged_Abyssal_Cuirass",
@@ -2991,7 +3158,9 @@
      "Ceremonial_Halberd",
      "Ruby_Ring",
      "Elementalist_Robe",
+     "Bloodvial_of_Komaki",
      "Topaz_Charm",
+     "Imperial_Sword",
      "Preserved_Collarbone",
      "Aureate_Targe",
      "Antler_Focus",
@@ -3005,6 +3174,7 @@
      "Blacksteel_Crest_Shield",
      "Talon_Claw",
      "Bound_Leggings",
+     "Legacy_of_Redbeak",
      "Refined_Eshs_Catalyst",
      "Runeforged_Dastard_Armour",
      "Omen_of_Chaotic_Quantity",
@@ -3046,8 +3216,8 @@
      "Forking_Belt",
      "Runeforged_Studded_Sandals",
      "The_Triskelion_Reforged",
-     "Runemastered_Plated_Raiment",
      "Perfect_Resolve_Rune",
+     "Plumed_Cap",
      "Heavy_Greathammer",
      "Delirium_Tablet",
      "Runeforged_Zealot_Gauntlets",
@@ -3063,6 +3233,7 @@
      "Twilight_Reliquary_Key",
      "Barbarian_Plate",
      "Runeforged_Deerstalker_Hood",
+     "Runemastered_Arcane_Raiment",
      "Soul_Core_of_Tacati",
      "Riding_Coat",
      "Sacred_Bloom",
@@ -3076,7 +3247,9 @@
      "Tattered_Robe",
      "Mail_Sabatons",
      "Obsidian_Dagger",
+     "Crescent_Dagger",
      "Marauding_Mace",
+     "Auric_Gold",
      "Starlit_Ore",
      "Voodoo_Focus",
      "Linen_Belt",
@@ -3098,6 +3271,7 @@
      "Zarokhs_Reliquary_Key%3A_Blessed_Bonds",
      "Orb_of_Augmentation",
      "Amphora_Relic",
+     "Legacy_of_Gatecrasher",
      "Runemastered_Voodoo_Focus",
      "Runemastered_Tenebrous_Crown",
      "Overseer_Tablet",
@@ -3124,6 +3298,7 @@
      "Medveds_Crest_of_the_Circle",
      "Atmohuas_Soul_Core_of_Retreat",
      "Runeforged_Tense_Crossbow",
+     "Radiant_Focus",
      "Morning_Star",
      "Wrath_Sceptre",
      "Runeforged_Gold_Gloves",
@@ -3138,18 +3313,26 @@
      "Runemastered_Twig_Focus",
      "Goldwork_Sabatons",
      "Soul_Core_of_Xopec",
+     "Kopis",
+     "Conscripted_Instrument",
      "Legacy_of_Brynhands_Mark",
      "Runeforged_Rawhide_Boots",
      "Runeforged_Quickslip_Shoes",
+     "Bloodvial_of_Eldra",
      "Frayed_Shoes",
+     "Rotwood_Oar",
      "Runeforged_Deified_Crest_Shield",
      "Runeforged_Cryptic_Leggings",
      "Runemastered_Covered_Sabatons",
      "Charred_Shortsword",
      "Emergent_Protection",
+     "Sabre",
      "Warding_Rune_of_Glancing",
      "Runeforged_Mammoth_Targe",
+     "Anemic_Flask",
      "Crude_Bow",
+     "Umbral_Garb",
+     "Mark_of_Silas",
      "Omen_of_Whittling",
      "Runeforged_Explorer_Armour",
      "Clamping_Trap",
@@ -3178,11 +3361,13 @@
      "Royal_Tower_Shield",
      "Perfect_Essence_of_Alacrity",
      "Idol_of_the_Sycophant",
+     "Runemastered_Studded_Boots",
      "Grand_Regalia",
      "Ultimate_Mana_Flask",
      "Perfect_Flux",
      "Uhtreds_Sidereus",
      "Runeforged_Adherents_Raiment",
+     "Machete",
      "Runeforged_Firm_Bracers",
      "Tournament_Mail",
      "Cultist_Gauntlets",
@@ -3198,15 +3383,14 @@
      "Lead_Trap",
      "Fenumus_Rune_of_Spinning",
      "Runeforged_Brimmed_Helm",
-     "Runeforged_Plated_Raiment",
      "Emergent_Instinct",
      "Abyssal_Signet",
      "Runeforged_Ringmail_Gauntlets",
      "Omen_of_Gambling",
      "Bulwark_Greaves",
-     "Rippled_Greatsword",
      "Body_Rune",
      "Runemastered_Cleric_Vestments",
+     "Undying_Hide",
      "Runemastered_Familial_Talisman",
      "Elegant_Wraps",
      "Jade_Talisman",
@@ -3221,11 +3405,10 @@
      "Greater_Essence_of_Command",
      "Runeforged_Juggernaut_Plate",
      "Havoc_Raiment",
-     "Coiled_Trap",
      "Runemastered_Scale_Mail",
      "Swift_Alloy",
      "Unset_Ring",
-     "Armoured_Cap",
+     "Bloodvial_of_Rithva",
      "Lesser_Ward_Rune",
      "Runeforged_Composite_Bow",
      "Omen_of_Dextral_Annulment",
@@ -3242,6 +3425,7 @@
      "Array_Buckler",
      "Snake_Idol",
      "Kinetic_Ring",
+     "Intricate_Crossbow",
      "Origin_Cradle",
      "Runemastered_Altar_Robe",
      "Runic_Alloy",
@@ -3253,6 +3437,7 @@
      "Splitting_Greataxe",
      "Sectioned_Bracers",
      "Siege_Crossbow",
+     "Bastard_Sword",
      "Runeforged_Tempered_Mitts",
      "Greater_Body_Rune",
      "Runeforged_Votive_Raiment",
@@ -3270,11 +3455,13 @@
      "Lesser_Desert_Rune",
      "Howling_Talisman",
      "Staunching_Charm",
+     "Cursed_Blade",
      "Runeforged_Tasalian_Greaves",
      "Gemini_Bow",
      "Legacy_of_Runeseekers_Call",
      "Runeforged_Corvus_Mantle",
      "Jiquanis_Soul_Core_of_Targeting",
+     "Holy_Longsword",
      "Soul_Core_of_Citaqualotl",
      "Carved_Cunning",
      "Runeforged_Covert_Hood",
@@ -3283,86 +3470,88 @@
      "Runeforged_Runed_Focus",
      "Runemastered_Hewn_Mask"
     ],
-    "currencySourced": 621,
+    "currencySourced": 645,
     "byCls": {
-     "Amulets": 23,
-     "Augment": 313,
-     "Belts": 17,
-     "Body_Armours": 348,
-     "Boots": 192,
-     "Bows": 34,
+     "Amulets": 24,
+     "Augment": 318,
+     "Belts": 18,
+     "Body_Armours": 350,
+     "Boots": 191,
+     "Bows": 36,
      "Bucklers": 49,
      "Catalysts": 26,
      "Charms": 13,
      "Claws": 13,
-     "Crossbows": 34,
-     "Daggers": 14,
+     "Crest_Shields": 45,
+     "Crossbows": 38,
+     "Daggers": 24,
      "Essence": 82,
      "Flails": 13,
      "Foci": 51,
-     "Gloves": 202,
-     "Helmets": 257,
+     "Gloves": 203,
+     "Helmets": 258,
      "Incubators": 1,
      "Inscribed_Ultimatum": 1,
      "Jewels": 9,
      "Life_Flasks": 9,
-     "Mana_Flasks": 9,
+     "Mana_Flasks": 10,
      "Map_Fragments": 12,
      "Omen": 50,
      "One_Hand_Axes": 13,
      "One_Hand_Maces": 36,
-     "One_Hand_Swords": 15,
-     "Pinnacle_Keys": 10,
-     "Quarterstaves": 36,
+     "One_Hand_Swords": 26,
+     "Pinnacle_Keys": 13,
+     "Quarterstaves": 37,
      "Quivers": 11,
      "Relics": 7,
      "Rings": 27,
      "Sceptres": 13,
-     "Shields": 145,
-     "Spears": 36,
+     "Spears": 37,
      "Splinter": 4,
-     "Stackable_Currency": 145,
-     "Staves": 17,
+     "Stackable_Currency": 164,
+     "Staves": 19,
      "Tablet": 8,
      "Talismans": 31,
-     "Traps": 13,
+     "Targes": 44,
+     "Tower_Shields": 57,
+     "Traps": 22,
      "Trial_Coins": 5,
      "Two_Hand_Axes": 13,
      "Two_Hand_Maces": 40,
-     "Two_Hand_Swords": 13,
+     "Two_Hand_Swords": 31,
      "Vault_Keys": 25,
-     "Wands": 16,
+     "Wands": 17,
      "Waystones": 16
     },
     "byGrp": {
-     "armour": 999,
-     "currency": 621,
-     "flask": 31,
+     "armour": 1002,
+     "currency": 645,
+     "flask": 32,
      "jewel": 9,
-     "jewellery": 98,
-     "map": 52,
-     "offhand": 256,
+     "jewellery": 100,
+     "map": 55,
+     "offhand": 257,
      "other": 32,
-     "weapon": 369
+     "weapon": 428
     },
-    "withIcon": 2467,
-    "withCn": 2467,
-    "withTw": 2467,
+    "withIcon": 2560,
+    "withCn": 2560,
+    "withTw": 2560,
     "withHeadTag": 0,
     "en": {
-     "lines": 14691,
-     "segs": 33861,
-     "chars": 365988
+     "lines": 15791,
+     "segs": 27493,
+     "chars": 388809
     },
     "cn": {
-     "lines": 14680,
-     "segs": 33642,
-     "chars": 162343
+     "lines": 15779,
+     "segs": 27506,
+     "chars": 172416
     },
     "tw": {
-     "lines": 14676,
-     "segs": 32663,
-     "chars": 159626
+     "lines": 15774,
+     "segs": 27619,
+     "chars": 169255
     },
     "samples": {
      "Omen_of_Resurgence": {
@@ -3396,18 +3585,7 @@
            "t": "\n"
           },
           {
-           "t": "fully recover your Life, Mana and "
-          },
-          {
-           "t": "Energy Shield",
-           "u": 1
-          },
-          {
-           "t": " when you reach "
-          },
-          {
-           "t": "Low Life",
-           "u": 1
+           "t": "fully recover your Life, Mana and Energy Shield when you reach Low Life"
           }
          ]
         },
@@ -3460,18 +3638,7 @@
            "t": "\n"
           },
           {
-           "t": "你达到"
-          },
-          {
-           "t": "低血",
-           "u": 1
-          },
-          {
-           "t": "状态时会完全回复生命、魔力和"
-          },
-          {
-           "t": "能量护盾",
-           "u": 1
+           "t": "你达到低血状态时会完全回复生命、魔力和能量护盾"
           }
          ]
         },
@@ -3524,18 +3691,7 @@
            "t": "\n"
           },
           {
-           "t": "在你達到"
-          },
-          {
-           "t": "貧血狀態",
-           "u": 1
-          },
-          {
-           "t": "時，就會完全恢復你的生命、魔力和"
-          },
-          {
-           "t": "能量護盾",
-           "u": 1
+           "t": "在你達到貧血狀態時，就會完全恢復你的生命、魔力和能量護盾"
           }
          ]
         },
@@ -3588,21 +3744,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "Upgrades a "
-          },
-          {
-           "t": "Magic",
-           "u": 1
-          },
-          {
-           "t": " item to a "
-          },
-          {
-           "t": "Rare",
-           "u": 1
-          },
-          {
-           "t": " item, adding a guaranteed modifier"
+           "t": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier"
           }
          ]
         },
@@ -3610,29 +3752,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Armour",
-           "u": 1
-          },
-          {
-           "t": ", Belt or "
-          },
-          {
-           "t": "Jewellery",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "Armour, Belt or Jewellery: "
           },
           {
            "t": "+(11–15)",
            "hl": 1
           },
           {
-           "t": "% to "
-          },
-          {
-           "t": "Fire Resistance",
-           "u": 1
+           "t": "% to Fire Resistance"
           }
          ]
         },
@@ -3679,21 +3806,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "将一件"
-          },
-          {
-           "t": "魔法",
-           "u": 1
-          },
-          {
-           "t": "物品升级为"
-          },
-          {
-           "t": "稀有",
-           "u": 1
-          },
-          {
-           "t": "物品，必定增加一项词缀"
+           "t": "将一件魔法物品升级为稀有物品，必定增加一项词缀"
           }
          ]
         },
@@ -3701,25 +3814,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "护甲",
-           "u": 1
-          },
-          {
-           "t": "、腰带或"
-          },
-          {
-           "t": "饰品",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "火焰抗性",
-           "u": 1
-          },
-          {
-           "t": " "
+           "t": "护甲、腰带或饰品: 火焰抗性 "
           },
           {
            "t": "+(11–15)",
@@ -3773,21 +3868,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "將一件"
-          },
-          {
-           "t": "魔法",
-           "u": 1
-          },
-          {
-           "t": "物品升級成"
-          },
-          {
-           "t": "稀有",
-           "u": 1
-          },
-          {
-           "t": "物品，且必定新增 1 條詞綴"
+           "t": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
           }
          ]
         },
@@ -3795,29 +3876,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "護甲",
-           "u": 1
-          },
-          {
-           "t": "、腰帶或"
-          },
-          {
-           "t": "飾品",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "護甲、腰帶或飾品: "
           },
           {
            "t": "+(11–15)",
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "火焰抗性",
-           "u": 1
+           "t": "%火焰抗性"
           }
          ]
         },
@@ -3889,21 +3955,7 @@
            "u": 1
           },
           {
-           "t": ": All damage taken bypasses "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
-          },
-          {
-           "t": " Regeneration Rate is doubled"
+           "t": ": All damage taken bypasses Runic Ward, Runic Ward Regeneration Rate is doubled"
           }
          ]
         },
@@ -3914,11 +3966,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "Bonded",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "Bonded:"
           }
          ]
         },
@@ -3937,11 +3985,7 @@
            "hl": 1
           },
           {
-           "t": "% increased maximum "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
+           "t": "% increased maximum Runic Ward"
           }
          ]
         },
@@ -4007,21 +4051,7 @@
            "u": 1
           },
           {
-           "t": ": 承受的所有伤害穿透"
-          },
-          {
-           "t": "符文结界",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "符文结界",
-           "u": 1
-          },
-          {
-           "t": "回复速度翻倍"
+           "t": ": 承受的所有伤害穿透符文结界, 符文结界回复速度翻倍"
           }
          ]
         },
@@ -4032,11 +4062,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "羁绊",
-           "u": 1
-          },
-          {
-           "t": "："
+           "t": "羁绊："
           }
          ]
         },
@@ -4048,14 +4074,7 @@
            "u": 1
           },
           {
-           "t": ": "
-          },
-          {
-           "t": "符文结界",
-           "u": 1
-          },
-          {
-           "t": "上限提高 "
+           "t": ": 符文结界上限提高 "
           },
           {
            "t": "12",
@@ -4128,21 +4147,7 @@
            "u": 1
           },
           {
-           "t": ": 所有受到的傷害穿透"
-          },
-          {
-           "t": "符文保護",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "符文保護",
-           "u": 1
-          },
-          {
-           "t": "回復率翻倍"
+           "t": ": 所有受到的傷害穿透符文保護, 符文保護回復率翻倍"
           }
          ]
         },
@@ -4153,11 +4158,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "命定",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "命定:"
           }
          ]
         },
@@ -4176,11 +4177,7 @@
            "hl": 1
           },
           {
-           "t": "%最大"
-          },
-          {
-           "t": "符文保護",
-           "u": 1
+           "t": "%最大符文保護"
           }
          ]
         },
@@ -4208,11 +4205,11 @@
       "icon": "item-icons/runicward19.webp",
       "searchKey": "wardingruneofobsession|痴迷之结界符文|痴迷之結界符文|执念保护符文|執念保護符文|cmzjjfw|znbhfw"
      },
-     "Perfect_Storm_Rune": {
-      "cls": "Augment",
+     "Prismatic_Alloy": {
+      "cls": "Stackable_Currency",
       "grp": "currency",
       "en": {
-       "name": "Perfect Storm Rune",
+       "name": "Prismatic Alloy",
        "lines": [
         {
          "k": "prop",
@@ -4229,6 +4226,318 @@
         {
          "k": "sep"
         },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Removes a random modifier and augments a Rare item with a new guaranteed modifier"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Gloves: Damage Penetrates "
+          },
+          {
+           "t": "(9–15)",
+           "hl": 1
+          },
+          {
+           "t": "% Elemental Resistances"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Martial Weapon: "
+          },
+          {
+           "t": "(20–30)",
+           "hl": 1
+          },
+          {
+           "t": "% increased Magnitude of Ailments you inflict"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Focus, Staff or Wand: "
+          },
+          {
+           "t": "(40–50)",
+           "hl": 1
+          },
+          {
+           "t": "% increased Exposure Effect"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Sceptre: Minions have "
+          },
+          {
+           "t": "(40–49)",
+           "hl": 1
+          },
+          {
+           "t": "% increased Magnitude of Damaging Ailments"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "Right click this item then left click a Rare item to apply it."
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "Shift click to unstack."
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "棱镜合金",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆叠数量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "移除一条随机词缀，并为一件稀有物品添加一条新的必定出现的词缀。"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: 伤害穿透 "
+          },
+          {
+           "t": "(9–15)",
+           "hl": 1
+          },
+          {
+           "t": "% 元素抗性"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "战斗武器: 你造成的异常状态强度提高 "
+          },
+          {
+           "t": "(20–30)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "法器、长杖或法杖: 曝露效果提高 "
+          },
+          {
+           "t": "(40–50)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "权杖: 召唤生物的伤害性异常状态强度提高 "
+          },
+          {
+           "t": "(40–49)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "右键点击该物品，再左键点击一件稀有物品以使用。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 点击以分开堆叠"
+          }
+         ]
+        }
+       ]
+      },
+      "tw": {
+       "name": "煥彩合金",
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "堆疊數量: "
+          },
+          {
+           "t": "1 / 10",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "移除一條隨機詞綴，且必定為一件稀有物品新增一條詞綴"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "手套: 傷害穿透"
+          },
+          {
+           "t": "(9–15)",
+           "hl": 1
+          },
+          {
+           "t": "%元素抗性"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "軍用武器: 增加"
+          },
+          {
+           "t": "(20–30)",
+           "hl": 1
+          },
+          {
+           "t": "%你所施加之異常狀態的幅度"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "法器、長杖或法杖: 增加"
+          },
+          {
+           "t": "(40–50)",
+           "hl": 1
+          },
+          {
+           "t": "%曝曬效果"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "權杖: 增加"
+          },
+          {
+           "t": "(40–49)",
+           "hl": 1
+          },
+          {
+           "t": "%召喚物所施加之傷害型異常狀態的幅度"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "右鍵點擊此物品，再左鍵點擊一件稀有物品來使用。"
+          }
+         ]
+        },
+        {
+         "k": "hint",
+         "s": [
+          {
+           "t": "按住 Shift 點擊以分開堆疊"
+          }
+         ]
+        }
+       ]
+      },
+      "icon": "item-icons/sovereignverisium.webp",
+      "searchKey": "prismaticalloy|棱镜合金|稜鏡合金|焕彩合金|煥彩合金|ljhj|ljgj|hchj|hcgj"
+     },
+     "Legacy_of_Wulfsbane": {
+      "cls": "Augment",
+      "grp": "currency",
+      "en": {
+       "name": "Legacy of Wulfsbane",
+       "lines": [
         {
          "k": "req",
          "s": [
@@ -4236,7 +4545,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 50",
+           "t": "Level 65",
            "hl": 1
           }
          ]
@@ -4248,80 +4557,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Martial Weapon",
-           "u": 1
+           "t": "Shields: Intimidate Enemies on Block for "
           },
           {
-           "t": ": Adds "
-          },
-          {
-           "t": "1",
+           "t": "8",
            "hl": 1
           },
           {
-           "t": " to "
-          },
-          {
-           "t": "40",
-           "hl": 1
-          },
-          {
-           "t": " "
-          },
-          {
-           "t": "Lightning",
-           "u": 1
-          },
-          {
-           "t": " Damage"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Wand or Staff: "
-          },
-          {
-           "t": "Gain",
-           "u": 1
-          },
-          {
-           "t": " "
-          },
-          {
-           "t": "12",
-           "hl": 1
-          },
-          {
-           "t": "% of Damage as Extra "
-          },
-          {
-           "t": "Lightning",
-           "u": 1
-          },
-          {
-           "t": " Damage"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Armour: "
-          },
-          {
-           "t": "+22",
-           "hl": 1
-          },
-          {
-           "t": "% to "
-          },
-          {
-           "t": "Lightning Resistance",
-           "u": 1
+           "t": " seconds"
           }
          ]
         },
@@ -4332,11 +4575,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "Bonded",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "Bonded:"
           }
          ]
         },
@@ -4344,83 +4583,33 @@
          "k": "mod",
          "s": [
           {
-           "t": "Martial Weapon",
-           "u": 1
+           "t": "Shields: "
           },
           {
-           "t": ": "
-          },
-          {
-           "t": "30",
+           "t": "+25",
            "hl": 1
           },
           {
-           "t": "% increased "
-          },
-          {
-           "t": "Magnitude",
-           "u": 1
-          },
-          {
-           "t": " of "
-          },
-          {
-           "t": "Shock",
-           "u": 1
-          },
-          {
-           "t": " you inflict"
+           "t": " to Strength"
           }
          ]
         },
         {
-         "k": "mod",
+         "k": "sep"
+        },
+        {
+         "k": "flavour",
          "s": [
           {
-           "t": "Wand or Staff: "
-          },
-          {
-           "t": "30",
-           "hl": 1
-          },
-          {
-           "t": "% increased "
-          },
-          {
-           "t": "Magnitude",
-           "u": 1
-          },
-          {
-           "t": " of "
-          },
-          {
-           "t": "Shock",
-           "u": 1
-          },
-          {
-           "t": " you inflict"
+           "t": "\"Descendants of the Chosen could do"
           }
          ]
         },
         {
-         "k": "mod",
+         "k": "flavour",
          "s": [
           {
-           "t": "Armour: "
-          },
-          {
-           "t": "+20",
-           "hl": 1
-          },
-          {
-           "t": " to maximum Life, "
-          },
-          {
-           "t": "+20",
-           "hl": 1
-          },
-          {
-           "t": " to maximum Mana"
+           "t": "far more than mimic the Greatwolf...\""
           }
          ]
         },
@@ -4431,38 +4620,15 @@
          "k": "hint",
          "s": [
           {
-           "t": "Place into an empty Augment Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Shift click to unstack."
+           "t": "Place into an empty Augment Socket in a Shield to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
           }
          ]
         }
        ]
       },
       "cn": {
-       "name": "完美风暴符文",
+       "name": "伍夫之难之遗产",
        "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆叠数量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
         {
          "k": "req",
          "s": [
@@ -4470,7 +4636,7 @@
            "t": "需求： "
           },
           {
-           "t": "等级 50",
+           "t": "等级 65",
            "hl": 1
           }
          ]
@@ -4482,83 +4648,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "战斗武器",
-           "u": 1
+           "t": "盾牌: 格挡时威吓敌人 "
           },
           {
-           "t": ": 附加 "
-          },
-          {
-           "t": "1",
+           "t": "8",
            "hl": 1
           },
           {
-           "t": " - "
-          },
-          {
-           "t": "40",
-           "hl": 1
-          },
-          {
-           "t": " "
-          },
-          {
-           "t": "闪电",
-           "u": 1
-          },
-          {
-           "t": "伤害"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "法杖或长杖: "
-          },
-          {
-           "t": "获得",
-           "u": 1
-          },
-          {
-           "t": "相当于伤害 "
-          },
-          {
-           "t": "12",
-           "hl": 1
-          },
-          {
-           "t": "% 的额外"
-          },
-          {
-           "t": "闪电",
-           "u": 1
-          },
-          {
-           "t": "伤害"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "护甲: "
-          },
-          {
-           "t": "闪电抗性",
-           "u": 1
-          },
-          {
-           "t": " "
-          },
-          {
-           "t": "+22",
-           "hl": 1
-          },
-          {
-           "t": "%"
+           "t": " 秒"
           }
          ]
         },
@@ -4569,11 +4666,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "羁绊",
-           "u": 1
-          },
-          {
-           "t": "："
+           "t": "羁绊："
           }
          ]
         },
@@ -4581,69 +4674,33 @@
          "k": "mod",
          "s": [
           {
-           "t": "战斗武器",
-           "u": 1
+           "t": "盾牌: "
           },
           {
-           "t": ": 你造成的"
-          },
-          {
-           "t": "感电强度",
-           "u": 1
-          },
-          {
-           "t": "提高 "
-          },
-          {
-           "t": "30",
+           "t": "+25",
            "hl": 1
           },
           {
-           "t": "%"
+           "t": " 力量"
           }
          ]
         },
         {
-         "k": "mod",
+         "k": "sep"
+        },
+        {
+         "k": "flavour",
          "s": [
           {
-           "t": "法杖或长杖: 你造成的"
-          },
-          {
-           "t": "感电强度",
-           "u": 1
-          },
-          {
-           "t": "提高 "
-          },
-          {
-           "t": "30",
-           "hl": 1
-          },
-          {
-           "t": "%"
+           "t": "“被选中者的后代能做的"
           }
          ]
         },
         {
-         "k": "mod",
+         "k": "flavour",
          "s": [
           {
-           "t": "护甲: "
-          },
-          {
-           "t": "+20",
-           "hl": 1
-          },
-          {
-           "t": " 生命上限, "
-          },
-          {
-           "t": "+20",
-           "hl": 1
-          },
-          {
-           "t": " 魔力上限"
+           "t": "远不止模仿巨狼……”"
           }
          ]
         },
@@ -4654,38 +4711,15 @@
          "k": "hint",
          "s": [
           {
-           "t": "放入武器或护甲的一个空的增幅器插槽中，即可将其效果应用于此物品。一旦放入插槽，无法再被移除，但可以被其他增幅器物品替换。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 点击以分开堆叠"
+           "t": "放入盾牌的空置增幅器插槽中，对物品产生该效果。一旦放入插槽，无法再被移除或替换。"
           }
          ]
         }
        ]
       },
       "tw": {
-       "name": "完美暴風符文",
+       "name": "傳承．狼之禍",
        "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆疊數量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
         {
          "k": "req",
          "s": [
@@ -4693,7 +4727,7 @@
            "t": "需求: "
           },
           {
-           "t": "等級 50",
+           "t": "等級 65",
            "hl": 1
           }
          ]
@@ -4705,77 +4739,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "軍用武器",
-           "u": 1
+           "t": "盾牌: 格擋時威嚇敵人，持續"
           },
           {
-           "t": ": 附加"
-          },
-          {
-           "t": "1",
+           "t": "8",
            "hl": 1
           },
           {
-           "t": "至"
-          },
-          {
-           "t": "40",
-           "hl": 1
-          },
-          {
-           "t": "閃電",
-           "u": 1
-          },
-          {
-           "t": "傷害"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "法杖或長杖: "
-          },
-          {
-           "t": "獲得",
-           "u": 1
-          },
-          {
-           "t": "等同於傷害"
-          },
-          {
-           "t": "12",
-           "hl": 1
-          },
-          {
-           "t": "%的額外"
-          },
-          {
-           "t": "閃電",
-           "u": 1
-          },
-          {
-           "t": "傷害"
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "護甲: "
-          },
-          {
-           "t": "+22",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          },
-          {
-           "t": "閃電抗性",
-           "u": 1
+           "t": "秒"
           }
          ]
         },
@@ -4786,11 +4757,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "命定",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "命定:"
           }
          ]
         },
@@ -4798,77 +4765,25 @@
          "k": "mod",
          "s": [
           {
-           "t": "軍用武器",
-           "u": 1
+           "t": "盾牌: "
           },
           {
-           "t": ": 增加"
-          },
-          {
-           "t": "30",
+           "t": "+25",
            "hl": 1
           },
           {
-           "t": "%你所施加之"
-          },
-          {
-           "t": "感電",
-           "u": 1
-          },
-          {
-           "t": "的"
-          },
-          {
-           "t": "幅度",
-           "u": 1
+           "t": "點力量"
           }
          ]
         },
         {
-         "k": "mod",
-         "s": [
-          {
-           "t": "法杖或長杖: 增加"
-          },
-          {
-           "t": "30",
-           "hl": 1
-          },
-          {
-           "t": "%你所施加之"
-          },
-          {
-           "t": "感電",
-           "u": 1
-          },
-          {
-           "t": "的"
-          },
-          {
-           "t": "幅度",
-           "u": 1
-          }
-         ]
+         "k": "sep"
         },
         {
-         "k": "mod",
+         "k": "flavour",
          "s": [
           {
-           "t": "護甲: "
-          },
-          {
-           "t": "+20",
-           "hl": 1
-          },
-          {
-           "t": "最大生命, "
-          },
-          {
-           "t": "+20",
-           "hl": 1
-          },
-          {
-           "t": "最大魔力"
+           "t": "\"神選者的後裔能做到的，遠不止於模仿巨狼……\""
           }
          ]
         },
@@ -4879,235 +4794,20 @@
          "k": "hint",
          "s": [
           {
-           "t": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 點擊以分開堆疊"
+           "t": "將此放置於盾牌上的一個空增幅插槽，以將其效果套用於該物品。一旦鑲嵌便無法取出或替換。"
           }
          ]
         }
        ]
       },
-      "icon": "item-icons/perfectrunelightning.webp",
-      "searchKey": "perfectstormrune|完美风暴符文|完美風暴符文|完美暴风符文|完美暴風符文|wmfbfw|wmfpfw|wmbffw|wmpffw"
+      "icon": "item-icons/gamewarpruneuniquefragment.webp",
+      "searchKey": "legacyofwulfsbane|伍夫之难之遗产|伍夫之難之遺產|傳承狼之禍|传承狼之祸|wfznzyc|wfznzwc|cclzh|zclzh"
      },
-     "Adaptive_Catalyst": {
-      "cls": "Catalysts",
-      "grp": "currency",
-      "en": {
-       "name": "Adaptive Catalyst",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "Stack Size: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Adds "
-          },
-          {
-           "t": "quality",
-           "u": 1
-          },
-          {
-           "t": " that enhances "
-          },
-          {
-           "t": "Attribute",
-           "u": 1
-          },
-          {
-           "t": " modifiers on a ring or amulet"
-          },
-          {
-           "t": "\n"
-          },
-          {
-           "t": "Replaces other quality types"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Right click this item then left click a ring or amulet to apply it."
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Shift click to unstack."
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "应变催化剂",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆叠数量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "给戒指或项链添加"
-          },
-          {
-           "t": "品质",
-           "u": 1
-          },
-          {
-           "t": "，强化"
-          },
-          {
-           "t": "属性",
-           "u": 1
-          },
-          {
-           "t": "类词缀。"
-          },
-          {
-           "t": "\n"
-          },
-          {
-           "t": "取代其它品质类型"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "右键点击此物品，再左键点击一个戒指或项链以使用。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 点击以分开堆叠"
-          }
-         ]
-        }
-       ]
-      },
-      "tw": {
-       "name": "適性催化劑",
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "堆疊數量: "
-          },
-          {
-           "t": "1 / 10",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "附加"
-          },
-          {
-           "t": "品質",
-           "u": 1
-          },
-          {
-           "t": "以增強戒指或項鍊上的"
-          },
-          {
-           "t": "能力值",
-           "u": 1
-          },
-          {
-           "t": "詞綴"
-          },
-          {
-           "t": "\n"
-          },
-          {
-           "t": "取代其他品質類型"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "右鍵點擊此物品，再左鍵點擊一個戒指或項鍊來使用。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 點擊以分開堆疊"
-          }
-         ]
-        }
-       ]
-      },
-      "icon": "item-icons/breachcatalystattribute.webp",
-      "searchKey": "adaptivecatalyst|应变催化剂|應變催化劑|适性催化剂|適性催化劑|ybchj|sxchj|kxchj"
-     },
-     "Charging_Rune": {
+     "Soul_Core_of_Xopec": {
       "cls": "Augment",
       "grp": "currency",
       "en": {
-       "name": "Charging Rune",
+       "name": "Soul Core of Xopec",
        "lines": [
         {
          "k": "prop",
@@ -5125,54 +4825,17 @@
          "k": "sep"
         },
         {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 15",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
          "k": "mod",
          "s": [
           {
-           "t": "Armour: "
+           "t": "Martial Weapon: "
           },
           {
-           "t": "12",
+           "t": "25",
            "hl": 1
           },
           {
-           "t": "% increased "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
-          },
-          {
-           "t": " Regeneration Rate"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "Bonded",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "% increased Magnitude of Shock you inflict"
           }
          ]
         },
@@ -5180,21 +4843,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Armour: Regenerate "
+           "t": "Boots: "
           },
           {
-           "t": "15",
+           "t": "+2",
            "hl": 1
           },
           {
-           "t": " "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
-          },
-          {
-           "t": " per second"
+           "t": "% to Maximum Lightning Resistance"
           }
          ]
         },
@@ -5205,22 +4861,14 @@
          "k": "hint",
          "s": [
           {
-           "t": "Place into an empty Augment Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "Shift click to unstack."
+           "t": "Place into an empty Augment Socket in a Weapon or a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
           }
          ]
         }
        ]
       },
       "cn": {
-       "name": "充能符文",
+       "name": "肖佩克的灵核",
        "lines": [
         {
          "k": "prop",
@@ -5238,35 +4886,13 @@
          "k": "sep"
         },
         {
-         "k": "req",
-         "s": [
-          {
-           "t": "需求： "
-          },
-          {
-           "t": "等级 15",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
          "k": "mod",
          "s": [
           {
-           "t": "护甲: "
+           "t": "战斗武器: 你造成的感电强度提高 "
           },
           {
-           "t": "符文结界",
-           "u": 1
-          },
-          {
-           "t": "再生率提高 "
-          },
-          {
-           "t": "12",
+           "t": "25",
            "hl": 1
           },
           {
@@ -5275,36 +4901,17 @@
          ]
         },
         {
-         "k": "sep"
-        },
-        {
          "k": "mod",
          "s": [
           {
-           "t": "羁绊",
-           "u": 1
+           "t": "鞋子: "
           },
           {
-           "t": "："
-          }
-         ]
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "护甲: 每秒回复 "
-          },
-          {
-           "t": "15",
+           "t": "+2",
            "hl": 1
           },
           {
-           "t": " "
-          },
-          {
-           "t": "符文结界",
-           "u": 1
+           "t": "%闪电抗性上限"
           }
          ]
         },
@@ -5315,22 +4922,14 @@
          "k": "hint",
          "s": [
           {
-           "t": "放入武器或护甲的一个空的增幅器插槽中，即可将其效果应用于此物品。一旦放入插槽，无法再被移除，但可以被其他增幅器物品替换。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 点击以分开堆叠"
+           "t": "放入武器或靴子的空置增幅器插槽中，对物品产生该效果。一旦放入插槽，无法再被移除，但可以被其他增幅器物品替换。"
           }
          ]
         }
        ]
       },
       "tw": {
-       "name": "充能符文",
+       "name": "柔派克靈魂核心",
        "lines": [
         {
          "k": "prop",
@@ -5348,54 +4947,17 @@
          "k": "sep"
         },
         {
-         "k": "req",
-         "s": [
-          {
-           "t": "需求: "
-          },
-          {
-           "t": "等級 15",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
          "k": "mod",
          "s": [
           {
-           "t": "護甲: 增加"
+           "t": "軍用武器: 增加"
           },
           {
-           "t": "12",
+           "t": "25",
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "符文保護",
-           "u": 1
-          },
-          {
-           "t": "回復率"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "mod",
-         "s": [
-          {
-           "t": "命定",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "%你所施加之感電的幅度"
           }
          ]
         },
@@ -5403,18 +4965,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "護甲: 每秒回復"
+           "t": "鞋子: "
           },
           {
-           "t": "15",
+           "t": "+2",
            "hl": 1
           },
           {
-           "t": "點"
-          },
-          {
-           "t": "符文保護",
-           "u": 1
+           "t": "%最大閃電抗性"
           }
          ]
         },
@@ -5425,22 +4983,14 @@
          "k": "hint",
          "s": [
           {
-           "t": "放入武器或護甲的一個空白符文插槽，將其效果套用至該物品。放入插槽後將無法取出，但可以使用其他的可鑲嵌物品取代。"
-          }
-         ]
-        },
-        {
-         "k": "hint",
-         "s": [
-          {
-           "t": "按住 Shift 點擊以分開堆疊"
+           "t": "將此放置於武器或長靴的一個增幅插槽，將其效果套用至該物品。一旦鑲嵌便無法取出，但可以使用其他的增幅物品替換。"
           }
          ]
         }
        ]
       },
-      "icon": "item-icons/wardregenerationnormal.webp",
-      "searchKey": "chargingrune|充能符文|cnfw"
+      "icon": "item-icons/greatersoulcorelightning.webp",
+      "searchKey": "soulcoreofxopec|肖佩克的灵核|肖佩克的靈核|柔派克灵魂核心|柔派克靈魂核心|xpkdlh|rpklhhx"
      },
      "An_Audience_with_the_King": {
       "cls": "Map_Fragments",
@@ -5549,11 +5099,7 @@
            "hl": 1
           },
           {
-           "t": "% to "
-          },
-          {
-           "t": "Lightning Resistance",
-           "u": 1
+           "t": "% to Lightning Resistance"
           }
          ]
         }
@@ -5581,11 +5127,7 @@
          "k": "implicit",
          "s": [
           {
-           "t": "闪电抗性",
-           "u": 1
-          },
-          {
-           "t": " "
+           "t": "闪电抗性 "
           },
           {
            "t": "+(20–30)",
@@ -5624,11 +5166,7 @@
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "閃電抗性",
-           "u": 1
+           "t": "%閃電抗性"
           }
          ]
         }
@@ -5644,20 +5182,25 @@
    "name": "uniqueEntries S6",
    "input": null,
    "output": {
-    "count": 445,
+    "count": 510,
     "names": [
      "Ab Aeterno",
+     "Abyssus",
      "Adonia's Ego",
-     "Aerisvane's Wings",
+     "Aegis Aurora",
      "Against the Darkness",
+     "Agnar",
+     "Ako's Answer",
      "Alkem Eira",
      "Alpha's Howl",
      "Amor Mandragora",
+     "Ancestral Arbalest",
      "Andvarius",
      "Apep's Supremacy",
      "Apron of Emiran",
      "Arakaali's Gift",
      "Arvil's Wheel",
+     "Ashcaller",
      "Ashrend",
      "Asphyxia's Wrath",
      "Assailum",
@@ -5674,6 +5217,9 @@
      "Beetlebite",
      "Beira's Anguish",
      "Belly of the Beast",
+     "Belmund's Bandolier",
+     "Belmund's Bane",
+     "Benevolence",
      "Berek's Grip",
      "Berek's Pass",
      "Berek's Respite",
@@ -5692,6 +5238,8 @@
      "Blood of the Warrior",
      "Bloodbarrier",
      "Blueflame Bracers",
+     "Bluetongue",
+     "Bonemeld",
      "Bones of Ullr",
      "Brain Rattler",
      "Bramblejack",
@@ -5706,6 +5254,7 @@
      "Bushwhack",
      "Byrnabas",
      "Cadiro's Gambit",
+     "Caged Mammoth",
      "Calgyra's Arc",
      "Call of the Brotherhood",
      "Candlemaker",
@@ -5730,6 +5279,7 @@
      "Couture of Crimson",
      "Coward's Legacy",
      "Cracklecreep",
+     "Cradle of Blood",
      "Crest of Ardura",
      "Crown of Eyes",
      "Crown of Thorns",
@@ -5738,10 +5288,12 @@
      "Cruel Hegemony",
      "Cursecarver",
      "Daevata's Wind",
+     "Daresso's Defiance",
      "Darkness Enthroned",
      "Darkray Vectors",
      "Death Articulated",
      "Death Rush",
+     "Death's Hand",
      "Death's Harp",
      "Deathblow",
      "Deathrattle",
@@ -5759,20 +5311,26 @@
      "Doryani's Prototype",
      "Double Vision",
      "Dreadfist",
+     "Dreadroar",
      "Dream Fragments",
+     "Dreamer's Benediction",
      "Drillneck",
      "Duality",
      "Dunkelhalt",
      "Dusk Vigil",
+     "Duskblight",
      "Dustbloom",
      "Earthbound",
+     "Edge of Confluence",
      "Edyrn's Tusks",
      "Effigy of Cruelty",
      "Elevore",
+     "Elysium",
      "Empire's Grasp",
      "Enezun's Charge",
      "Enfolding Dawn",
      "Erian's Cobble",
+     "Ervig's Cane",
      "Eshtera's Path",
      "Essentia Sanguis",
      "Eventide Petals",
@@ -5783,6 +5341,8 @@
      "Facebreaker",
      "Fairgraves' Curse",
      "Feathered Fortress",
+     "Fellflight",
+     "Fidelio",
      "Fireflower",
      "Fixation of Yix",
      "Flesh Crucible",
@@ -5792,7 +5352,6 @@
      "Forsaken Bangle",
      "Foxshade",
      "Freedom of Faith",
-     "From Nothing",
      "Frostbreath",
      "Fury of the King",
      "Gamblesprint",
@@ -5807,14 +5366,17 @@
      "Goldrim",
      "Goregirdle",
      "Grand Spectrum",
+     "Grasp of Undeath",
      "Gravebind",
      "Greed's Embrace",
+     "Greentusk",
      "Greymake",
      "Grip of Kulemak",
      "Grip of Winter",
      "Guiding Palm of the Eye",
      "Guiding Palm of the Heart",
      "Guiding Palm of the Mind",
+     "Hand of Weeping Black",
      "Hand of Wisdom and Action",
      "Hateforge",
      "Headhunter",
@@ -5822,8 +5384,11 @@
      "Heartbound Loop",
      "Heatshiver",
      "Heroic Tragedy",
+     "Hiltless",
      "Hinekora's Sight",
+     "Hinekora's Will",
      "Hoghunt",
+     "Horns of Brynden",
      "Horns of Bynden",
      "Horror's Flight",
      "Hrimnor's Hymn",
@@ -5845,10 +5410,10 @@
      "Kalandra's Touch",
      "Kaltenhalt",
      "Kaom's Heart",
+     "Kaom's Roots",
      "Keelhaul",
      "Keeper of the Arc",
      "Killjoy",
-     "Kingsguard",
      "Kitoko's Current",
      "Lavianga's Spirits",
      "Leer Cast",
@@ -5866,13 +5431,13 @@
      "Lycosidae",
      "Mageblood",
      "Mahuxotl's Machination",
+     "Makoto",
      "Maligaro's Virtuosity",
      "Marohi Erqi",
      "Mask of the Sanguimancer",
      "Mask of the Stitched Demon",
      "Mastered Domain",
      "Matsya",
-     "Megalomaniac",
      "Meginord's Girdle",
      "Melting Maelstrom",
      "Midnight Braid",
@@ -5880,6 +5445,7 @@
      "Ming's Heart",
      "Mist Whisper",
      "Mjölner",
+     "Molten Tenet",
      "Morior Invictus",
      "Murkshaft",
      "Myris Uxor",
@@ -5889,7 +5455,9 @@
      "Necromantle",
      "Ngamahu's Chosen",
      "Nightfall",
+     "Nighthowl",
      "Nightscale",
+     "Nightwalker",
      "Nocturne",
      "Northpaw",
      "Oaksworn",
@@ -5898,14 +5466,18 @@
      "Olrovasara",
      "Opportunity",
      "Original Sin",
+     "Oro's Sacrifice",
      "Painter's Servant",
+     "Pale Sovereign's Demand",
      "Palm of the Dreamer",
      "Pariah's Embrace",
+     "Penance",
      "Perandus Seal",
      "Perfidy",
      "Periphery",
      "Pillar of the Caged God",
      "Plaguefinger",
+     "Pledge of Absolution",
      "Polcirkeln",
      "Powertread",
      "Pragmatism",
@@ -5921,17 +5493,21 @@
      "Rampart Raptor",
      "Rathpith Globe",
      "Rearguard",
+     "Redbeak",
      "Redblade Banner",
      "Redemption",
      "Redflare Conduit",
+     "Reins of the Lord",
      "Revered Resin",
      "Reverie",
+     "Riptide",
      "Rise of the Phoenix",
      "Rite of Passage",
      "Rondel de Ezo",
      "Rondel of Fragility",
      "Runeseeker's Call",
      "Ryslatha's Coil",
+     "Sable Edge",
      "Sacred Flame",
      "Sacrosanctum",
      "Sadist's Mercy",
@@ -5943,6 +5519,7 @@
      "Sanguine Diviner",
      "Sanguis Heroum",
      "Scold's Bridle",
+     "Screamcatcher",
      "Sculpted Suffering",
      "Season of the Hunt",
      "Seed of Cataclysm",
@@ -5950,10 +5527,15 @@
      "Serle's Grit",
      "Serpent's Egg",
      "Serpent's Lesson",
+     "Seske's Spoon",
+     "Seven-League Step",
      "Shackles of the Wretched",
      "Shankgonne",
+     "Shattered Moon",
      "Shavronne's Satchel",
+     "Shiversting",
      "Shyaba",
+     "Siegebreaker",
      "Sierran Inheritance",
      "Silks of Veneration",
      "Silverthorne",
@@ -5964,14 +5546,18 @@
      "Slivertongue",
      "Snakebite",
      "Snakepit",
+     "Solerai's Radiance",
      "Solus Ipse",
+     "Sorrowshroud",
      "Soul Mantle",
      "Soul Tether",
+     "Spinehail",
      "Spire of Ire",
      "Spiteful Floret",
      "Splinter of Lorrata",
      "Splinterheart",
      "Split Personality",
+     "Stalwart Ode",
      "Starkonja's Head",
      "Stone of Lazhwar",
      "Strugglescream",
@@ -5989,6 +5575,7 @@
      "The Anvil",
      "The Auspex",
      "The Barrow Dweller",
+     "The Biting Gale",
      "The Black Cat",
      "The Black Doubt",
      "The Black Insignia",
@@ -5998,10 +5585,10 @@
      "The Burden of Leadership",
      "The Burden of Shadows",
      "The Burrower",
+     "The Celestial Brace",
      "The Changing Seasons",
      "The Coming Calamity",
      "The Covenant",
-     "The Dancing Mirage",
      "The Dark Defiler",
      "The Desperate Alliance",
      "The Devouring Diadem",
@@ -6009,16 +5596,21 @@
      "The Eternal Spark",
      "The Everlasting Gaze",
      "The Fall of the Axe",
+     "The Fallen Formation",
+     "The Flame of Hope",
      "The Flesh Poppet",
      "The Gnashing Sash",
      "The Grand Project",
+     "The Hallowed Monarch",
      "The Hammer of Faith",
      "The Hollow Mask",
+     "The Honoured Dead",
      "The Infinite Pursuit",
      "The Knight-errant",
      "The Last Flame",
      "The Last Lament",
      "The Lethal Draw",
+     "The Leviathan",
      "The Master's Reach",
      "The Mutable Star",
      "The Ordained",
@@ -6027,25 +5619,31 @@
      "The Prisoner's Manacles",
      "The Rat Cage",
      "The Raven's Flock",
+     "The Sands of Time",
      "The Searing Touch",
      "The Sentry",
      "The Smiling Knight",
      "The Sunken Vessel",
      "The Surrender",
      "The Taming",
+     "The Thaumic Draw",
      "The Three Dragons",
      "The Unborn Lich",
      "The Unleashed",
      "The Vertex",
      "The Vile Knight",
+     "The Wanderer",
+     "The Watcher in the Dark",
      "The Whispering Ice",
      "The Wicked Quill",
      "Thief's Torment",
      "Threaded Light",
      "Thrillsteel",
      "Thunderfist",
+     "Thunderstep",
      "Tidebreaker",
      "Titanrot Cataphract",
+     "Torchoak Step",
      "Trampletoe",
      "Treefingers",
      "Trenchtimbre",
@@ -6065,12 +5663,16 @@
      "Ventor's Gamble",
      "Vestige of Darkness",
      "Vigilant View",
+     "Vile Communion",
+     "Viper's Pledge",
      "Vis Mortis",
      "Visage of Ayah",
      "Visions of Paradise",
      "Voices",
      "Voll's Protector",
      "Voltaxic Rift",
+     "Vow of Naoma",
+     "Vow of Noama",
      "Waistgate",
      "Wake of Destruction",
      "Wandering Reliquary",
@@ -6082,6 +5684,7 @@
      "Window to Paradise",
      "Windscream",
      "Wings of Caelyn",
+     "Winter's Bite",
      "Wondertrap",
      "Wraeclast Besieged",
      "Wulfsbane",
@@ -6093,62 +5696,67 @@
      "Zerphi's Serape"
     ],
     "byGrp": {
-     "armour": 187,
+     "armour": 177,
      "cultivated": 48,
-     "other": 127,
-     "weapon": 83
+     "other": 172,
+     "weapon": 113
     },
     "byBaseCls": {
-     "Amulets": 26,
-     "Belts": 20,
-     "Body_Armours": 71,
-     "Boots": 24,
-     "Bows": 11,
-     "Bucklers": 8,
+     "Amulets": 33,
+     "Belts": 24,
+     "Body_Armours": 77,
+     "Boots": 30,
+     "Bows": 12,
+     "Bucklers": 9,
      "Charms": 12,
-     "Crossbows": 5,
+     "Crest_Shields": 8,
+     "Crossbows": 7,
+     "Daggers": 4,
      "Foci": 8,
-     "Gloves": 37,
-     "Helmets": 51,
-     "Jewels": 13,
+     "Gloves": 40,
+     "Helmets": 56,
+     "Jewels": 12,
      "Life_Flasks": 3,
-     "Mana_Flasks": 3,
+     "Mana_Flasks": 4,
      "One_Hand_Maces": 11,
-     "Quarterstaves": 7,
-     "Quivers": 8,
+     "One_Hand_Swords": 5,
+     "Quarterstaves": 8,
+     "Quivers": 10,
      "Relics": 5,
      "Rings": 39,
-     "Sceptres": 8,
-     "Shields": 20,
-     "Spears": 10,
-     "Staves": 10,
+     "Sceptres": 11,
+     "Spears": 11,
+     "Staves": 13,
      "Tablet": 9,
      "Talismans": 6,
+     "Targes": 3,
+     "Tower_Shields": 10,
      "Two_Hand_Maces": 12,
-     "Wands": 8
+     "Two_Hand_Swords": 7,
+     "Wands": 11
     },
-    "withNameCn": 445,
-    "withNameTw": 445,
-    "withIcon": 445,
-    "withBase": 445,
-    "withBaseCn": 445,
-    "withBaseTw": 445,
-    "withCn": 445,
-    "withTw": 445,
+    "withNameCn": 510,
+    "withNameTw": 510,
+    "withIcon": 510,
+    "withBase": 510,
+    "withBaseCn": 510,
+    "withBaseTw": 510,
+    "withCn": 510,
+    "withTw": 510,
     "en": {
-     "lines": 6484,
-     "segs": 13935,
-     "chars": 159806
+     "lines": 8255,
+     "segs": 12645,
+     "chars": 208778
     },
     "cn": {
-     "lines": 6466,
-     "segs": 14247,
-     "chars": 67928
+     "lines": 8175,
+     "segs": 13157,
+     "chars": 89097
     },
     "tw": {
-     "lines": 6459,
-     "segs": 14120,
-     "chars": 66630
+     "lines": 8192,
+     "segs": 13413,
+     "chars": 87880
     },
     "samples": [
      {
@@ -6168,11 +5776,23 @@
          "k": "prop",
          "s": [
           {
-           "t": "Armour",
+           "t": "Quality",
            "u": 1
           },
           {
            "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Armour: "
           },
           {
            "t": "89",
@@ -6184,11 +5804,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "Evasion Rating",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "Evasion Rating: "
           },
           {
            "t": "81",
@@ -6200,11 +5816,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "Energy Shield",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "Energy Shield: "
           },
           {
            "t": "25",
@@ -6255,7 +5867,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "(15–30)",
+           "t": "30",
            "hl": 1
           },
           {
@@ -6271,25 +5883,7 @@
            "hl": 1
           },
           {
-           "t": "% increased "
-          },
-          {
-           "t": "Armour",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "Evasion",
-           "u": 1
-          },
-          {
-           "t": " and "
-          },
-          {
-           "t": "Energy Shield",
-           "u": 1
+           "t": "% increased Armour, Evasion and Energy Shield"
           }
          ]
         },
@@ -6297,11 +5891,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "Dodge Roll avoids all "
-          },
-          {
-           "t": "Hits",
-           "u": 1
+           "t": "Dodge Roll avoids all Hits"
           }
          ]
         },
@@ -6309,14 +5899,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "Gain "
-          },
-          {
-           "t": "Overencumbrance",
-           "u": 1
-          },
-          {
-           "t": " for 4 seconds when you Dodge Roll"
+           "t": "Gain Overencumbrance for 4 seconds when you Dodge Roll"
           }
          ]
         },
@@ -6324,21 +5907,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "Your speed is "
-          },
-          {
-           "t": "Unaffected",
-           "u": 1
-          },
-          {
-           "t": " by "
-          },
-          {
-           "t": "Slows",
-           "u": 1
-          },
-          {
-           "t": " while Sprinting"
+           "t": "Your speed is unaffected by Slows while Sprinting"
           }
          ]
         },
@@ -6375,11 +5944,19 @@
          "k": "prop",
          "s": [
           {
-           "t": "护甲",
-           "u": 1
+           "t": "[品质]: "
           },
           {
-           "t": ": "
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "护甲: "
           },
           {
            "t": "89",
@@ -6391,11 +5968,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "闪避值",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "闪避值: "
           },
           {
            "t": "81",
@@ -6407,11 +5980,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "能量护盾",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "能量护盾: "
           },
           {
            "t": "25",
@@ -6465,7 +6034,7 @@
            "t": "移动速度提高 "
           },
           {
-           "t": "(15–30)",
+           "t": "30",
            "hl": 1
           },
           {
@@ -6477,25 +6046,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "护甲",
-           "u": 1
-          },
-          {
-           "t": "、"
-          },
-          {
-           "t": "闪避",
-           "u": 1
-          },
-          {
-           "t": "和"
-          },
-          {
-           "t": "能量护盾",
-           "u": 1
-          },
-          {
-           "t": "提高 "
+           "t": "护甲、闪避和能量护盾提高 "
           },
           {
            "t": "(200–250)",
@@ -6510,11 +6061,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "闪避翻滚回避所有"
-          },
-          {
-           "t": "击中",
-           "u": 1
+           "t": "闪避翻滚回避所有击中"
           }
          ]
         },
@@ -6522,11 +6069,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "闪避翻滚时，获得 4 秒"
-          },
-          {
-           "t": "过量累赘",
-           "u": 1
+           "t": "闪避翻滚时，获得 4 秒过量累赘"
           }
          ]
         },
@@ -6534,18 +6077,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "冲刺时，你的速度"
-          },
-          {
-           "t": "不受影响",
-           "u": 1
-          },
-          {
-           "t": "且不会"
-          },
-          {
-           "t": "减速",
-           "u": 1
+           "t": "奔跑时，你的速度不受减速影响"
           }
          ]
         },
@@ -6576,11 +6108,23 @@
          "k": "prop",
          "s": [
           {
-           "t": "護甲值",
+           "t": "品質",
            "u": 1
           },
           {
            "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "護甲值: "
           },
           {
            "t": "89",
@@ -6592,11 +6136,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "閃避值",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "閃避值: "
           },
           {
            "t": "81",
@@ -6608,11 +6148,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "能量護盾",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "能量護盾: "
           },
           {
            "t": "25",
@@ -6666,7 +6202,7 @@
            "t": "增加"
           },
           {
-           "t": "(15–30)",
+           "t": "30",
            "hl": 1
           },
           {
@@ -6685,25 +6221,7 @@
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "護甲值",
-           "u": 1
-          },
-          {
-           "t": "、"
-          },
-          {
-           "t": "閃避",
-           "u": 1
-          },
-          {
-           "t": "和"
-          },
-          {
-           "t": "能量護盾",
-           "u": 1
+           "t": "%護甲值、閃避和能量護盾"
           }
          ]
         },
@@ -6711,11 +6229,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "閃避翻滾會躲避所有"
-          },
-          {
-           "t": "擊中",
-           "u": 1
+           "t": "閃避翻滾會躲避所有擊中"
           }
          ]
         },
@@ -6723,14 +6237,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "當你閃避翻滾時獲得"
-          },
-          {
-           "t": "超重",
-           "u": 1
-          },
-          {
-           "t": "，持續4秒"
+           "t": "當你閃避翻滾時獲得超重，持續4秒"
           }
          ]
         },
@@ -6738,14 +6245,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "你的速度在衝刺時"
-          },
-          {
-           "t": "不受緩速",
-           "u": 1
-          },
-          {
-           "t": "影響"
+           "t": "當你衝刺時，你的速度不受緩速影響"
           }
          ]
         },
@@ -6766,6 +6266,558 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
+      "nameEn": "Abyssus",
+      "grp": "armour",
+      "en": {
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Helmets"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Quality",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Armour: "
+          },
+          {
+           "t": "(1054-1406)",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "82 Str",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "(200–300)",
+           "hl": 1
+          },
+          {
+           "t": "% increased Armour"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "(30–40)",
+           "hl": 1
+          },
+          {
+           "t": "% increased Critical Hit Chance"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "+(10–20)",
+           "hl": 1
+          },
+          {
+           "t": " to all Attributes"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "Every Rage also grants "
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": " to "
+          },
+          {
+           "t": "3",
+           "hl": 1
+          },
+          {
+           "t": " Added Physical Damage to Melee Attacks"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "Every Rage also grants "
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": "% increased physical Damage Taken"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "Every Rage also grants "
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": " Life gained per enemy killed"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "Extra gore"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "flavour",
+         "s": [
+          {
+           "t": "When you have slain all of your enemies,"
+          }
+         ]
+        },
+        {
+         "k": "flavour",
+         "s": [
+          {
+           "t": "what is left to fear?"
+          }
+         ]
+        }
+       ]
+      },
+      "nameCn": "深渊之唤",
+      "nameTw": "深淵之喚",
+      "icon": "unique-icons/abyssus.webp",
+      "base": "Goliath Greathelm",
+      "baseCn": "歌利亚巨盔",
+      "baseTw": "巨靈巨盔",
+      "cn": {
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "头盔"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "[品质]: "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "护甲: "
+          },
+          {
+           "t": "(1054-1406)",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "需求： "
+          },
+          {
+           "t": "等级 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "82 力量",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "护甲提高 "
+          },
+          {
+           "t": "(200–300)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "暴击率提高 "
+          },
+          {
+           "t": "(30–40)",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "+(10–20)",
+           "hl": 1
+          },
+          {
+           "t": " 全属性"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "每点怒火还会为近战攻击附加 "
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": " 到 "
+          },
+          {
+           "t": "3",
+           "hl": 1
+          },
+          {
+           "t": " 点物理伤害"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "每点怒火还会使受到的物理伤害提高 "
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": "%"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "每击败一个敌人，每点怒火还会使你获得 "
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": " 点生命"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "更明显打击效果"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "flavour",
+         "s": [
+          {
+           "t": "除去所有的敌人之后，"
+          }
+         ]
+        },
+        {
+         "k": "flavour",
+         "s": [
+          {
+           "t": "还剩下什么会让你感到恐惧？"
+          }
+         ]
+        }
+       ]
+      },
+      "tw": {
+       "lines": [
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "頭部"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "品質",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "護甲值: "
+          },
+          {
+           "t": "(1054-1406)",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "需求: "
+          },
+          {
+           "t": "等級 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "82 力量",
+           "hl": 1
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "增加"
+          },
+          {
+           "t": "(200–300)",
+           "hl": 1
+          },
+          {
+           "t": "%護甲值"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "增加"
+          },
+          {
+           "t": "(30–40)",
+           "hl": 1
+          },
+          {
+           "t": "%暴擊率"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "+(10–20)",
+           "hl": 1
+          },
+          {
+           "t": "點全部能力值"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "每1盛怒同時會賦予近戰攻擊附加"
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": "至"
+          },
+          {
+           "t": "3",
+           "hl": 1
+          },
+          {
+           "t": "物理傷害"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "每點盛怒也會使你增加"
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": "%承受物理傷害"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "每1盛怒同時會賦予擊殺敵人時獲得"
+          },
+          {
+           "t": "1",
+           "hl": 1
+          },
+          {
+           "t": "生命"
+          }
+         ]
+        },
+        {
+         "k": "explicit",
+         "s": [
+          {
+           "t": "更多鮮血"
+          }
+         ]
+        },
+        {
+         "k": "sep"
+        },
+        {
+         "k": "flavour",
+         "s": [
+          {
+           "t": "除去所有的敵人之後，還剩下什麼會讓你感到恐懼？"
+          }
+         ]
+        }
+       ]
+      },
+      "baseCls": "Helmets",
+      "searchKey": "abyssus|深渊之唤|深淵之喚|syzh"
+     },
+     {
       "nameEn": "Adonia's Ego",
       "grp": "weapon",
       "en": {
@@ -6775,6 +6827,22 @@
          "s": [
           {
            "t": "Ezomyte Wands"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Quality",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
           }
          ]
         },
@@ -6842,14 +6910,7 @@
            "hl": 1
           },
           {
-           "t": " to Level of all "
-          },
-          {
-           "t": "Spell",
-           "u": 1
-          },
-          {
-           "t": " Skills"
+           "t": " to Level of all Spell Skills"
           }
          ]
         },
@@ -6873,41 +6934,7 @@
            "hl": 1
           },
           {
-           "t": "% to all "
-          },
-          {
-           "t": "Elemental",
-           "u": 1
-          },
-          {
-           "t": " "
-          },
-          {
-           "t": "Resistances",
-           "u": 1
-          },
-          {
-           "t": " per "
-          },
-          {
-           "t": "Power Charge",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "(-1–1)",
-           "hl": 1
-          },
-          {
-           "t": " to Maximum "
-          },
-          {
-           "t": "Power Charges",
-           "u": 1
+           "t": "% to all Elemental Resistances per Power Charge"
           }
          ]
         },
@@ -6973,6 +7000,18 @@
          ]
         },
         {
+         "k": "prop",
+         "s": [
+          {
+           "t": "[品质]: "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
          "k": "sep"
         },
         {
@@ -7032,14 +7071,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "所有"
-          },
-          {
-           "t": "法术",
-           "u": 1
-          },
-          {
-           "t": "技能等级 "
+           "t": "所有法术技能等级 "
           },
           {
            "t": "+3",
@@ -7066,21 +7098,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "每个"
-          },
-          {
-           "t": "暴击球",
-           "u": 1
-          },
-          {
-           "t": "使所有"
-          },
-          {
-           "t": "元素抗性",
-           "u": 1
-          },
-          {
-           "t": " "
+           "t": "每个暴击球使所有元素抗性 "
           },
           {
            "t": "-10",
@@ -7088,22 +7106,6 @@
           },
           {
            "t": "%"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "暴击球",
-           "u": 1
-          },
-          {
-           "t": "数量上限 "
-          },
-          {
-           "t": "(-1–1)",
-           "hl": 1
           }
          ]
         },
@@ -7159,6 +7161,22 @@
          "s": [
           {
            "t": "艾茲麥法杖"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "品質",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
           }
          ]
         },
@@ -7222,18 +7240,11 @@
          "k": "explicit",
          "s": [
           {
-           "t": "全部"
-          },
-          {
-           "t": "法術",
-           "u": 1
-          },
-          {
-           "t": "技能等級"
-          },
-          {
            "t": "+3",
            "hl": 1
+          },
+          {
+           "t": "全部法術技能等級"
           }
          ]
         },
@@ -7256,41 +7267,14 @@
          "k": "explicit",
          "s": [
           {
-           "t": "每有一顆"
-          },
-          {
-           "t": "暴擊球",
-           "u": 1
+           "t": "每有一顆暴擊球"
           },
           {
            "t": "-10",
            "hl": 1
           },
           {
-           "t": "%全"
-          },
-          {
-           "t": "元素抗性",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "(-1–1)",
-           "hl": 1
-          },
-          {
-           "t": "最大"
-          },
-          {
-           "t": "暴擊球",
-           "u": 1
-          },
-          {
-           "t": "數量"
+           "t": "%全元素抗性"
           }
          ]
         },
@@ -7335,489 +7319,6 @@
       "searchKey": "adoniasego|阿多尼娅的自我|阿多尼婭的自我|艾多尼亞的自負|艾多尼亚的自负|adnydzw|ednydzw|adnydzf|ydnydzf"
      },
      {
-      "nameEn": "Aerisvane's Wings",
-      "grp": "armour",
-      "en": {
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "Gloves"
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "Armour",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "(109-124)",
-           "v": "aug"
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "Evasion Rating",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "(99-112)",
-           "v": "aug"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 52",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "36 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "36 Dex",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "(50–70)",
-           "hl": 1
-          },
-          {
-           "t": "% increased "
-          },
-          {
-           "t": "Armour",
-           "u": 1
-          },
-          {
-           "t": " and "
-          },
-          {
-           "t": "Evasion",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "(5–10)",
-           "hl": 1
-          },
-          {
-           "t": "% increased "
-          },
-          {
-           "t": "Attack",
-           "u": 1
-          },
-          {
-           "t": " Speed"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "+(20–30)",
-           "hl": 1
-          },
-          {
-           "t": " to "
-          },
-          {
-           "t": "Intelligence",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "Decimating Strike",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "The strongest souls are forged through struggle and defeat."
-          }
-         ]
-        }
-       ]
-      },
-      "nameCn": "艾瑞斯维恩之翼",
-      "nameTw": "艾瑞斯凡恩之翼",
-      "icon": "unique-icons/aerisvaneswings.webp",
-      "base": "Burnished Gauntlets",
-      "baseCn": "冷芒手甲",
-      "baseTw": "拋光護手",
-      "cn": {
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "手套"
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "护甲",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "(109-124)",
-           "v": "aug"
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "闪避值",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "(99-112)",
-           "v": "aug"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "需求： "
-          },
-          {
-           "t": "等级 52",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "36 力量",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "36 敏捷",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "护甲",
-           "u": 1
-          },
-          {
-           "t": "与"
-          },
-          {
-           "t": "闪避",
-           "u": 1
-          },
-          {
-           "t": "提高 "
-          },
-          {
-           "t": "(50–70)",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "攻击",
-           "u": 1
-          },
-          {
-           "t": "速度提高 "
-          },
-          {
-           "t": "(5–10)",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "+(20–30)",
-           "hl": 1
-          },
-          {
-           "t": " "
-          },
-          {
-           "t": "智慧",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "破灭打击",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "苦难与挫折的锤炼，造就了最坚强的灵魂。"
-          }
-         ]
-        }
-       ]
-      },
-      "tw": {
-       "lines": [
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "手套"
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "護甲值",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "(109-124)",
-           "v": "aug"
-          }
-         ]
-        },
-        {
-         "k": "prop",
-         "s": [
-          {
-           "t": "閃避值",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "(99-112)",
-           "v": "aug"
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "需求: "
-          },
-          {
-           "t": "等級 52",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "36 力量",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "36 敏捷",
-           "hl": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "增加"
-          },
-          {
-           "t": "(50–70)",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          },
-          {
-           "t": "護甲值",
-           "u": 1
-          },
-          {
-           "t": "和"
-          },
-          {
-           "t": "閃避",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "增加"
-          },
-          {
-           "t": "(5–10)",
-           "hl": 1
-          },
-          {
-           "t": "%"
-          },
-          {
-           "t": "攻擊",
-           "u": 1
-          },
-          {
-           "t": "速度"
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "+(20–30)",
-           "hl": 1
-          },
-          {
-           "t": "點"
-          },
-          {
-           "t": "智慧",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "explicit",
-         "s": [
-          {
-           "t": "屠戮打擊",
-           "u": 1
-          }
-         ]
-        },
-        {
-         "k": "sep"
-        },
-        {
-         "k": "flavour",
-         "s": [
-          {
-           "t": "最堅強的靈魂皆出自於掙扎與失敗之中。"
-          }
-         ]
-        }
-       ]
-      },
-      "baseCls": "Gloves",
-      "searchKey": "aerisvaneswings|艾瑞斯维恩之翼|艾瑞斯維恩之翼|艾瑞斯凡恩之翼|arswezy|yrswezy|arsfezy|yrsfezy"
-     },
-     {
       "nameEn": "Apep's Supremacy",
       "grp": "cultivated",
       "en": {
@@ -7834,14 +7335,26 @@
          "k": "prop",
          "s": [
           {
-           "t": "Energy Shield",
+           "t": "Quality",
            "u": 1
           },
           {
            "t": ": "
           },
           {
-           "t": "(68-102)",
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Energy Shield: "
+          },
+          {
+           "t": "(81-122)",
            "v": "aug"
           }
          ]
@@ -7879,11 +7392,7 @@
            "hl": 1
           },
           {
-           "t": "% increased "
-          },
-          {
-           "t": "Energy Shield",
-           "u": 1
+           "t": "% increased Energy Shield"
           }
          ]
         },
@@ -7895,11 +7404,7 @@
            "hl": 1
           },
           {
-           "t": "% increased "
-          },
-          {
-           "t": "Energy Shield Recharge Rate",
-           "u": 1
+           "t": "% increased Energy Shield Recharge Rate"
           }
          ]
         },
@@ -7911,28 +7416,7 @@
            "hl": 1
           },
           {
-           "t": "% of "
-          },
-          {
-           "t": "Elemental",
-           "u": 1
-          },
-          {
-           "t": " damage from "
-          },
-          {
-           "t": "Hits",
-           "u": 1
-          },
-          {
-           "t": " taken as "
-          },
-          {
-           "t": "Chaos",
-           "u": 1
-          },
-          {
-           "t": " damage"
+           "t": "% of Elemental damage from Hits taken as Chaos damage"
           }
          ]
         },
@@ -7944,11 +7428,7 @@
            "hl": 1
           },
           {
-           "t": "% chance to be "
-          },
-          {
-           "t": "Poisoned",
-           "u": 1
+           "t": "% chance to be Poisoned"
           }
          ]
         },
@@ -7960,28 +7440,7 @@
            "hl": 1
           },
           {
-           "t": "% chance to "
-          },
-          {
-           "t": "Poison",
-           "u": 1
-          },
-          {
-           "t": " on "
-          },
-          {
-           "t": "Hit",
-           "u": 1
-          },
-          {
-           "t": " with "
-          },
-          {
-           "t": "Spell",
-           "u": 1
-          },
-          {
-           "t": " Damage"
+           "t": "% chance to Poison on Hit with Spell Damage"
           }
          ]
         },
@@ -8018,14 +7477,22 @@
          "k": "prop",
          "s": [
           {
-           "t": "能量护盾",
-           "u": 1
+           "t": "[品质]: "
           },
           {
-           "t": ": "
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "能量护盾: "
           },
           {
-           "t": "(68-102)",
+           "t": "(81-122)",
            "v": "aug"
           }
          ]
@@ -8059,11 +7526,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "能量护盾",
-           "u": 1
-          },
-          {
-           "t": "提高 "
+           "t": "能量护盾提高 "
           },
           {
            "t": "(100–200)",
@@ -8078,11 +7541,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "能量护盾充能率",
-           "u": 1
-          },
-          {
-           "t": "提高 "
+           "t": "能量护盾充能率提高 "
           },
           {
            "t": "(30–50)",
@@ -8097,28 +7556,14 @@
          "k": "explicit",
          "s": [
           {
-           "t": "受到"
-          },
-          {
-           "t": "击中元素",
-           "u": 1
-          },
-          {
-           "t": "伤害的 "
+           "t": "受到击中元素伤害的 "
           },
           {
            "t": "20",
            "hl": 1
           },
           {
-           "t": "% 转换为"
-          },
-          {
-           "t": "混沌",
-           "u": 1
-          },
-          {
-           "t": "伤害"
+           "t": "% 转换为混沌伤害"
           }
          ]
         },
@@ -8130,11 +7575,7 @@
            "hl": 1
           },
           {
-           "t": "% 的几率"
-          },
-          {
-           "t": "中毒",
-           "u": 1
+           "t": "% 的几率中毒"
           }
          ]
         },
@@ -8142,29 +7583,14 @@
          "k": "explicit",
          "s": [
           {
-           "t": "法术",
-           "u": 1
-          },
-          {
-           "t": "伤害"
-          },
-          {
-           "t": "击中",
-           "u": 1
-          },
-          {
-           "t": "有 "
+           "t": "法术伤害击中有 "
           },
           {
            "t": "100",
            "hl": 1
           },
           {
-           "t": "% 的几率施加"
-          },
-          {
-           "t": "中毒",
-           "u": 1
+           "t": "% 的几率施加中毒"
           }
          ]
         },
@@ -8195,14 +7621,26 @@
          "k": "prop",
          "s": [
           {
-           "t": "能量護盾",
+           "t": "品質",
            "u": 1
           },
           {
            "t": ": "
           },
           {
-           "t": "(68-102)",
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "能量護盾: "
+          },
+          {
+           "t": "(81-122)",
            "v": "aug"
           }
          ]
@@ -8243,11 +7681,7 @@
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "能量護盾",
-           "u": 1
+           "t": "%能量護盾"
           }
          ]
         },
@@ -8262,11 +7696,7 @@
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "能量護盾充能率",
-           "u": 1
+           "t": "%能量護盾充能率"
           }
          ]
         },
@@ -8281,21 +7711,7 @@
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "擊中元素",
-           "u": 1
-          },
-          {
-           "t": "傷害視為"
-          },
-          {
-           "t": "混沌",
-           "u": 1
-          },
-          {
-           "t": "傷害"
+           "t": "%擊中元素傷害視為混沌傷害"
           }
          ]
         },
@@ -8307,11 +7723,7 @@
            "hl": 1
           },
           {
-           "t": "%機率"
-          },
-          {
-           "t": "中毒",
-           "u": 1
+           "t": "%機率中毒"
           }
          ]
         },
@@ -8319,29 +7731,14 @@
          "k": "explicit",
          "s": [
           {
-           "t": "法術",
-           "u": 1
-          },
-          {
-           "t": "傷害"
-          },
-          {
-           "t": "擊中",
-           "u": 1
-          },
-          {
-           "t": "時有"
+           "t": "法術傷害擊中時有"
           },
           {
            "t": "100",
            "hl": 1
           },
           {
-           "t": "%機率造成"
-          },
-          {
-           "t": "中毒",
-           "u": 1
+           "t": "%機率造成中毒"
           }
          ]
         },
@@ -8368,10 +7765,10 @@
    "name": "uniqueDetails 由 S6 派生",
    "input": null,
    "output": {
-    "count": 445,
-    "withBase": 445,
-    "withCn": 445,
-    "withTw": 445,
+    "count": 510,
+    "withBase": 510,
+    "withCn": 510,
+    "withTw": 510,
     "samples": {
      "Killjoy": {
       "en": {
@@ -8388,14 +7785,14 @@
          "k": "prop",
          "s": [
           {
-           "t": "Evasion Rating",
+           "t": "Quality",
            "u": 1
           },
           {
            "t": ": "
           },
           {
-           "t": "(29-36)",
+           "t": "+20%",
            "v": "aug"
           }
          ]
@@ -8404,14 +7801,22 @@
          "k": "prop",
          "s": [
           {
-           "t": "Energy Shield",
-           "u": 1
+           "t": "Evasion Rating: "
           },
           {
-           "t": ": "
+           "t": "(118-139)",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Energy Shield: "
           },
           {
-           "t": "(13-16)",
+           "t": "(38-45)",
            "v": "aug"
           }
          ]
@@ -8426,21 +7831,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 16",
+           "t": "Level 45",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "13 Dex",
+           "t": "32 Dex",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "13 Int",
+           "t": "32 Int",
            "hl": 1
           }
          ]
@@ -8452,22 +7857,11 @@
          "k": "explicit",
          "s": [
           {
-           "t": "(30–60)",
+           "t": "(70–100)",
            "hl": 1
           },
           {
-           "t": "% increased "
-          },
-          {
-           "t": "Evasion",
-           "u": 1
-          },
-          {
-           "t": " and "
-          },
-          {
-           "t": "Energy Shield",
-           "u": 1
+           "t": "% increased Evasion and Energy Shield"
           }
          ]
         },
@@ -8475,7 +7869,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "+(30–50)",
+           "t": "+(60–90)",
            "hl": 1
           },
           {
@@ -8491,11 +7885,7 @@
            "hl": 1
           },
           {
-           "t": "% increased "
-          },
-          {
-           "t": "Critical Damage Bonus",
-           "u": 1
+           "t": "% increased Critical Damage Bonus"
           }
          ]
         },
@@ -8503,11 +7893,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "Flasks",
-           "u": 1
-          },
-          {
-           "t": " do not recover Life"
+           "t": "Flasks do not recover Life"
           }
          ]
         },
@@ -8540,7 +7926,7 @@
         }
        ]
       },
-      "base": "Linen Wraps",
+      "base": "Buckled Wraps",
       "cn": {
        "lines": [
         {
@@ -8555,14 +7941,10 @@
          "k": "prop",
          "s": [
           {
-           "t": "闪避值",
-           "u": 1
+           "t": "[品质]: "
           },
           {
-           "t": ": "
-          },
-          {
-           "t": "(29-36)",
+           "t": "+20%",
            "v": "aug"
           }
          ]
@@ -8571,14 +7953,22 @@
          "k": "prop",
          "s": [
           {
-           "t": "能量护盾",
-           "u": 1
+           "t": "闪避值: "
           },
           {
-           "t": ": "
+           "t": "(118-139)",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "能量护盾: "
           },
           {
-           "t": "(13-16)",
+           "t": "(38-45)",
            "v": "aug"
           }
          ]
@@ -8593,21 +7983,21 @@
            "t": "需求： "
           },
           {
-           "t": "等级 16",
+           "t": "等级 45",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "13 敏捷",
+           "t": "32 敏捷",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "13 智慧",
+           "t": "32 智慧",
            "hl": 1
           }
          ]
@@ -8619,21 +8009,10 @@
          "k": "explicit",
          "s": [
           {
-           "t": "闪避",
-           "u": 1
+           "t": "闪避与能量护盾提高 "
           },
           {
-           "t": "与"
-          },
-          {
-           "t": "能量护盾",
-           "u": 1
-          },
-          {
-           "t": "提高 "
-          },
-          {
-           "t": "(30–60)",
+           "t": "(70–100)",
            "hl": 1
           },
           {
@@ -8645,7 +8024,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "+(30–50)",
+           "t": "+(60–90)",
            "hl": 1
           },
           {
@@ -8657,11 +8036,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "暴击伤害加成",
-           "u": 1
-          },
-          {
-           "t": "提高 "
+           "t": "暴击伤害加成提高 "
           },
           {
            "t": "(20–30)",
@@ -8676,11 +8051,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "药剂",
-           "u": 1
-          },
-          {
-           "t": "无法回复生命"
+           "t": "药剂无法回复生命"
           }
          ]
         },
@@ -8727,14 +8098,14 @@
          "k": "prop",
          "s": [
           {
-           "t": "閃避值",
+           "t": "品質",
            "u": 1
           },
           {
            "t": ": "
           },
           {
-           "t": "(29-36)",
+           "t": "+20%",
            "v": "aug"
           }
          ]
@@ -8743,14 +8114,22 @@
          "k": "prop",
          "s": [
           {
-           "t": "能量護盾",
-           "u": 1
+           "t": "閃避值: "
           },
           {
-           "t": ": "
+           "t": "(118-139)",
+           "v": "aug"
+          }
+         ]
+        },
+        {
+         "k": "prop",
+         "s": [
+          {
+           "t": "能量護盾: "
           },
           {
-           "t": "(13-16)",
+           "t": "(38-45)",
            "v": "aug"
           }
          ]
@@ -8765,21 +8144,21 @@
            "t": "需求: "
           },
           {
-           "t": "等級 16",
+           "t": "等級 45",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "13 敏捷",
+           "t": "32 敏捷",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "13 智慧",
+           "t": "32 智慧",
            "hl": 1
           }
          ]
@@ -8794,22 +8173,11 @@
            "t": "增加"
           },
           {
-           "t": "(30–60)",
+           "t": "(70–100)",
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "閃避",
-           "u": 1
-          },
-          {
-           "t": "和"
-          },
-          {
-           "t": "能量護盾",
-           "u": 1
+           "t": "%閃避和能量護盾"
           }
          ]
         },
@@ -8817,7 +8185,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "+(30–50)",
+           "t": "+(60–90)",
            "hl": 1
           },
           {
@@ -8836,11 +8204,7 @@
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "暴擊傷害加成",
-           "u": 1
+           "t": "%暴擊傷害加成"
           }
          ]
         },
@@ -8848,11 +8212,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "藥劑",
-           "u": 1
-          },
-          {
-           "t": "無法恢復生命"
+           "t": "藥劑無法恢復生命"
           }
          ]
         },
@@ -8898,6 +8258,22 @@
          ]
         },
         {
+         "k": "prop",
+         "s": [
+          {
+           "t": "Quality",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
          "k": "sep"
         },
         {
@@ -8923,11 +8299,7 @@
            "hl": 1
           },
           {
-           "t": "% to "
-          },
-          {
-           "t": "Chaos Resistance",
-           "u": 1
+           "t": "% to Chaos Resistance"
           }
          ]
         },
@@ -8954,11 +8326,7 @@
            "hl": 1
           },
           {
-           "t": " to "
-          },
-          {
-           "t": "Intelligence",
-           "u": 1
+           "t": " to Intelligence"
           }
          ]
         },
@@ -8966,18 +8334,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "Curses",
-           "u": 1
-          },
-          {
-           "t": " you inflict can affect "
-          },
-          {
-           "t": "Hexproof",
-           "u": 1
-          },
-          {
-           "t": " Enemies"
+           "t": "Curses you inflict can affect Hexproof Enemies"
           }
          ]
         },
@@ -8985,18 +8342,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "Curses",
-           "u": 1
-          },
-          {
-           "t": " you inflict spread to enemies within 3 metres when "
-          },
-          {
-           "t": "Cursed",
-           "u": 1
-          },
-          {
-           "t": " enemy dies"
+           "t": "Curses you inflict spread to enemies within 3 metres when Cursed enemy dies"
           }
          ]
         },
@@ -9004,25 +8350,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "Gain 1 "
-          },
-          {
-           "t": "Dark Whisper",
-           "u": 1
-          },
-          {
-           "t": " every second there is a "
-          },
-          {
-           "t": "Cursed",
-           "u": 1
-          },
-          {
-           "t": " Enemy in your "
-          },
-          {
-           "t": "Presence",
-           "u": 1
+           "t": "Gain 1 Dark Whisper every second there is a Cursed Enemy in your Presence"
           }
          ]
         },
@@ -9034,18 +8362,7 @@
            "hl": 1
           },
           {
-           "t": "% increased Damage with "
-          },
-          {
-           "t": "Hits",
-           "u": 1
-          },
-          {
-           "t": " against targets in your "
-          },
-          {
-           "t": "Presence",
-           "u": 1
+           "t": "% increased Damage with Hits against targets in your Presence"
           }
          ]
         },
@@ -9090,6 +8407,18 @@
          ]
         },
         {
+         "k": "prop",
+         "s": [
+          {
+           "t": "[品质]: "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
          "k": "sep"
         },
         {
@@ -9111,11 +8440,7 @@
          "k": "implicit",
          "s": [
           {
-           "t": "混沌抗性",
-           "u": 1
-          },
-          {
-           "t": " "
+           "t": "混沌抗性 "
           },
           {
            "t": "+(7–13)",
@@ -9149,11 +8474,7 @@
            "hl": 1
           },
           {
-           "t": " "
-          },
-          {
-           "t": "智慧",
-           "u": 1
+           "t": " 智慧"
           }
          ]
         },
@@ -9161,21 +8482,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "你的"
-          },
-          {
-           "t": "诅咒",
-           "u": 1
-          },
-          {
-           "t": "可以影响"
-          },
-          {
-           "t": "无咒",
-           "u": 1
-          },
-          {
-           "t": "的敌人"
+           "t": "你的诅咒可以影响无咒的敌人"
           }
          ]
         },
@@ -9183,18 +8490,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "被诅咒",
-           "u": 1
-          },
-          {
-           "t": "的敌人被击败时，你施加的"
-          },
-          {
-           "t": "诅咒",
-           "u": 1
-          },
-          {
-           "t": "传播给 3 米内的敌人"
+           "t": "被诅咒的敌人被击败时，你施加的诅咒传播给 3 米内的敌人"
           }
          ]
         },
@@ -9202,25 +8498,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "若你"
-          },
-          {
-           "t": "在场",
-           "u": 1
-          },
-          {
-           "t": "范围内有一个"
-          },
-          {
-           "t": "被诅咒",
-           "u": 1
-          },
-          {
-           "t": "的敌人，则每秒获得 1 个"
-          },
-          {
-           "t": "暗言",
-           "u": 1
+           "t": "若你在场范围内有一个被诅咒的敌人，则每秒获得 1 个暗言"
           }
          ]
         },
@@ -9228,21 +8506,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "对你"
-          },
-          {
-           "t": "在场",
-           "u": 1
-          },
-          {
-           "t": "范围内的目标造成的"
-          },
-          {
-           "t": "击中",
-           "u": 1
-          },
-          {
-           "t": "伤害提高 "
+           "t": "对你在场范围内的目标造成的击中伤害提高 "
           },
           {
            "t": "(20–40)",
@@ -9293,6 +8557,22 @@
          ]
         },
         {
+         "k": "prop",
+         "s": [
+          {
+           "t": "品質",
+           "u": 1
+          },
+          {
+           "t": ": "
+          },
+          {
+           "t": "+20%",
+           "v": "aug"
+          }
+         ]
+        },
+        {
          "k": "sep"
         },
         {
@@ -9318,11 +8598,7 @@
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "混沌抗性",
-           "u": 1
+           "t": "%混沌抗性"
           }
          ]
         },
@@ -9349,11 +8625,7 @@
            "hl": 1
           },
           {
-           "t": "點"
-          },
-          {
-           "t": "智慧",
-           "u": 1
+           "t": "點智慧"
           }
          ]
         },
@@ -9361,21 +8633,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "你所施加的"
-          },
-          {
-           "t": "詛咒",
-           "u": 1
-          },
-          {
-           "t": "能夠影響"
-          },
-          {
-           "t": "無咒",
-           "u": 1
-          },
-          {
-           "t": "的敵人"
+           "t": "你所施加的詛咒能夠影響無咒的敵人"
           }
          ]
         },
@@ -9383,21 +8641,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "受"
-          },
-          {
-           "t": "詛咒",
-           "u": 1
-          },
-          {
-           "t": "的敵人死亡時，你施加的"
-          },
-          {
-           "t": "詛咒",
-           "u": 1
-          },
-          {
-           "t": "擴散至3公尺內的敵人"
+           "t": "受詛咒的敵人死亡時，你施加的詛咒擴散至3公尺內的敵人"
           }
          ]
         },
@@ -9405,25 +8649,7 @@
          "k": "explicit",
          "s": [
           {
-           "t": "當你"
-          },
-          {
-           "t": "存在範圍",
-           "u": 1
-          },
-          {
-           "t": "內有受"
-          },
-          {
-           "t": "詛咒",
-           "u": 1
-          },
-          {
-           "t": "的敵人時，每秒獲得1層"
-          },
-          {
-           "t": "黑暗低語",
-           "u": 1
+           "t": "當你存在範圍內有受詛咒的敵人時，每秒獲得1層黑暗低語"
           }
          ]
         },
@@ -9431,28 +8657,14 @@
          "k": "explicit",
          "s": [
           {
-           "t": "對你"
-          },
-          {
-           "t": "存在範圍",
-           "u": 1
-          },
-          {
-           "t": "內的目標，增加"
+           "t": "對你存在範圍內的目標，增加"
           },
           {
            "t": "(20–40)",
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "擊中",
-           "u": 1
-          },
-          {
-           "t": "傷害"
+           "t": "%擊中傷害"
           }
          ]
         },
@@ -9493,7 +8705,7 @@
    "name": "currencyDetails S7",
    "input": null,
    "output": {
-    "count": 767,
+    "count": 840,
     "keys": [
      "Omen of Resurgence",
      "Lesser Essence of Insulation",
@@ -9506,7 +8718,9 @@
      "Uncut Support Gem",
      "Liquid Paranoia",
      "Ancient Rune of Shattering",
+     "Legacy of Seske's Spoon",
      "Lesser Mind Rune",
+     "Vaal Reliquary Key",
      "Lesser Essence of Ruin",
      "Cirel's Cultivation",
      "Legacy of Alkem Eira",
@@ -9526,26 +8740,30 @@
      "Omen of Chaotic Rarity",
      "Saqawal's Rune of Memory",
      "Ancient Rune of the Titan",
+     "Bloodvial of Sevira",
      "Perfect Essence of Command",
      "Tertiary Calamity Fragment",
      "Omen of Light",
      "Warding Rune of Heart",
      "Legacy of Svalinn",
+     "Crimson Copper",
      "Tul's Stillness",
      "Ancient Infuser",
      "Medved's Saga",
      "Oisín's Oath",
-     "[DNT-Unused] Rune of Chance",
      "Warding Rune of Courage",
      "Simulacrum",
      "Tul's Avalanche",
      "Twilight Reliquary Key",
      "Perfect Regal Orb",
+     "Timeless Vaal Splinter",
      "Lesser Vision Rune",
+     "Legacy of Greentusk",
+     "Sanguine Iron",
      "Uhtred's Omen",
      "Perfect Essence of Insulation",
      "Legacy of Lifesprig",
-     "Legacy of A Worthy Foe",
+     "Rusted Elder Scarab",
      "Soul Core of Zalatl",
      "Greater Jeweller's Orb",
      "Styrn's Ferocity",
@@ -9561,6 +8779,7 @@
      "Estazunti's Soul Core of Convalescence",
      "Legacy of The Smiling Knight",
      "Warding Rune of Symbiosis",
+     "Crested Golden Idol",
      "Lesser Resolve Rune",
      "Concentrated Liquid Fear",
      "Greater Essence of Haste",
@@ -9569,6 +8788,7 @@
      "Preserved Vertebrae",
      "Atziri's Impatience",
      "Ancient Diluted Liquid Ire",
+     "Atziri's Call",
      "Liquid Envy",
      "Ancient Rune of Dueling",
      "Protective Alloy",
@@ -9590,11 +8810,12 @@
      "Exceptional Verisium",
      "Soul Core of Quipolatl",
      "Perfect Essence of the Infinite",
-     "[DNT] From the Grave",
      "Greater Essence of the Body",
+     "Vaal Cuirass",
      "Ice-Tipped Arrows",
      "Ancient Liquid Envy",
      "Arakaali's Lust",
+     "Legacy of Shiversting",
      "Atziri's Soul Core of Inoculation",
      "Warding Rune of Disintegration",
      "Essence of Opulence",
@@ -9613,6 +8834,7 @@
      "Esh's Breachstone",
      "Ancient Concentrated Liquid Fear",
      "Chayula's Charged Breachstone",
+     "Vaal Tower Shield",
      "Omen of Sinistral Crystallisation",
      "Revelatory Wombgift",
      "Legacy of Facebreaker",
@@ -9622,6 +8844,7 @@
      "Skittering Catalyst",
      "Kalisa's Crescendo",
      "Idol of Yeena",
+     "Dismember I",
      "Mirror of Kalandra",
      "Legacy of Rondel de Ezo",
      "Perfect Essence of Flames",
@@ -9653,18 +8876,19 @@
      "Panther Idol",
      "Atziri's Allure",
      "Legacy of Deathblow",
-     "[DNT-Unused] Rune of Reverberation",
      "Olroth's Saga",
      "Warding Rune of Protection",
      "Farrul's Rune of the Hunt",
      "Legacy of Blackbraid",
+     "Legacy of The Fallen Formation",
      "Greater Storm Rune",
      "Lesser Essence of Haste",
      "Warding Starlit Ore",
      "Omen of Sinistral Alchemy",
      "Rune of Reach",
-     "Rune of Acrobatics",
+     "Vaal Mitts",
      "Essence of Insulation",
+     "Vermilion Gold",
      "Omen of Sinistral Erasure",
      "Saqawal's Rune of the Sky",
      "Ancient Diluted Liquid Greed",
@@ -9686,7 +8910,6 @@
      "Greater Essence of the Mind",
      "Legacy of Chernobog's Pillar",
      "Esh's Pure Breachstone",
-     "[DNT-Unused] Rune of Duplication",
      "Adept Rune",
      "Liquid Disgust",
      "Perfect Stone Rune",
@@ -9697,10 +8920,10 @@
      "Tecrod's Gaze",
      "Ancient Potent Liquid Ferocity",
      "Essence of Battle",
+     "Sevira's Second Signet",
      "Gnawed Jawbone",
      "Neural Catalyst",
      "Omen of Dextral Exaltation",
-     "[DNT-Unused] Rune of Vital Flame",
      "Refined Sibilant Catalyst",
      "Hedgewitch Assandra's Rune of Wisdom",
      "Primate Idol",
@@ -9726,17 +8949,20 @@
      "Greater Desert Rune",
      "Rune of the Hunt",
      "Serle's Triumph",
+     "Dreamer's Knell",
      "Flesh Catalyst",
      "Runic Splinter",
      "Essence of the Body",
      "Legacy of Bramblejack",
      "Jiquani's Thesis",
      "Diluted Liquid Greed",
+     "Legacy of Eyes of the Runefather",
      "Greater Ward Rune",
      "Ancient Rune of Control",
      "Prismatic Alloy",
      "Diluted Liquid Guilt",
      "Greater Essence of Ruin",
+     "Legacy of Aegis Aurora",
      "Perfect Storm Rune",
      "Idol of Sirrius",
      "Emergent Vigour",
@@ -9761,13 +8987,16 @@
      "Opiloti's Soul Core of Assault",
      "Omen of the Blackblooded",
      "Refined Uul-Netol's Catalyst",
+     "Sacrifice at Dusk",
      "Omen of Chaotic Monsters",
      "Stag Idol",
+     "Crimson Leather",
      "Trickster's Shard",
      "Armourer's Scrap",
      "Kaom's Madness",
      "Greater Essence of Alacrity",
      "Stone Rune",
+     "Crimson Silver",
      "Inspiration Rune",
      "Perfect Essence of Grounding",
      "Xoph's Pure Breachstone",
@@ -9791,6 +9020,10 @@
      "Citaqualotl's Thesis",
      "Concentrated Liquid Suffering",
      "Soul Core of Cholotl",
+     "Legacy of Bluetongue",
+     "Captured Soul of Hybrid Widow",
+     "Heart Coil",
+     "Eternal Gold",
      "Omen of Dextral Crystallisation",
      "Legacy of Obern's Bastion",
      "Legacy of Twisted Empyrean",
@@ -9803,9 +9036,11 @@
      "Expedition Logbook",
      "Breachstone",
      "Ancient Potent Liquid Contempt",
+     "Sovereign Iron",
      "Aldur's Legacy",
      "Her Declaration",
-     "[DNT-Unused] Rune of Wild Ferocity",
+     "Ancient Rune of Mechanism",
+     "Mirror of Refraction",
      "Soul Core of Atmohua",
      "Vilenta's Propulsion",
      "Rune of Renown",
@@ -9848,11 +9083,13 @@
      "Idol of the Martyr",
      "Legacy of Dusk Vigil",
      "Idol of Grold",
+     "Rune of Liberation",
      "Greater Essence of Sorcery",
      "Khatal's Rejuvenation",
      "Tempered Rune",
      "Esh's Flawless Breachstone",
      "Xipocado's Soul Core of Dominion",
+     "Lundara's Gale",
      "Guatelitzi's Ablation",
      "Essence of Alacrity",
      "Omen of Sinistral Necromancy",
@@ -9865,7 +9102,9 @@
      "Omen of Corruption",
      "Thrud's Might",
      "Perfect Essence of Seeking",
+     "Ngamahu's Fire",
      "Lesser Essence of Grounding",
+     "Gouge",
      "Orb of Extraction",
      "Necrotic Catalyst",
      "Storm Rune",
@@ -9882,6 +9121,7 @@
      "Einhar's Beastrite",
      "Lesser Essence of Electricity",
      "Essence of Enhancement",
+     "Incurable Hide",
      "Origin Cradle",
      "Crackling Flux",
      "Hawk Idol",
@@ -9897,34 +9137,37 @@
      "Omen of Sanctification",
      "Omen of Greater Exaltation",
      "Legacy of Bushwhack",
-     "Legacy of Horns of Bynden",
      "Zalatl's Soul Core of Insulation",
      "Xoph's Catalyst",
+     "Captured Soul of Maligaro the Mutilator",
      "Glacial Rune",
      "Legacy of Northpaw",
+     "Innocence's Ambition",
      "Emergent Possibility",
      "Tasalio's Rhythm",
      "Ancient Rune of Splinters",
      "Essence of Grounding",
      "Perfect Essence of Electricity",
      "Zerphi's Infamy",
-     "[DNT-Unused] Rune of Confidence",
      "Morgana's Tempest",
      "Idol of Eramir",
      "Frozen Spite",
      "Ox Idol",
      "Kulemak's Invitation",
-     "[DNT-Unused] Rune of Partnership",
+     "Sevira's Third Signet",
      "Arbiter's Reach",
      "Legacy of Starkonja's Head",
      "Kulemak's Dominion",
+     "Darktongue's Reproach",
      "Guatelitzi's Soul Core of Endurance",
      "Broken Circle Artifact",
+     "Scarlet Hide",
      "Greater Essence of Battle",
      "Exalted Orb",
      "Xoph's Charged Breachstone",
      "Idol of Kraityn",
      "Legacy of Dunkelhalt",
+     "Arohongui's Bloodmoon",
      "Idol of Eeshta",
      "Olroth's Hubris",
      "Tul's Pure Breachstone",
@@ -9944,6 +9187,7 @@
      "Perfect Charging Rune",
      "Idol of Oak",
      "Rune of Consistency",
+     "Vaal Scouting Report",
      "Uncut Skill Gem",
      "Courtesan Mannan's Rune of Cruelty",
      "Primary Calamity Fragment",
@@ -9951,14 +9195,17 @@
      "Essence of Hysteria",
      "Ancient Diluted Liquid Guilt",
      "Sibilant Catalyst",
+     "Convention Treasure",
      "Rabbit Idol",
      "Essence of Flames",
+     "Meginord's Pride",
      "Perfect Robust Rune",
      "Refined Chayula's Catalyst",
      "Soul Core of Tzamoto",
      "Blazing Flux",
      "Lesser Essence of Command",
      "Ancient Rune of Animosity",
+     "Captured Soul of Queen of the Great Tangle",
      "Greater Exalted Orb",
      "The Greatwolf's Rune of Claws",
      "Ancient Rune of the Horde",
@@ -9977,9 +9224,11 @@
      "Soul Core of Ticaba",
      "Ancient Liquid Paranoia",
      "Cat Idol",
+     "Raw Bloodstone",
      "Jiquani's Soul Core of Rippling",
      "Legacy of Wulfsbane",
      "Warding Rune of Equinox",
+     "Splintering Ice",
      "Medved's Felling",
      "Glacial Lance",
      "Lesser Adept Rune",
@@ -9989,6 +9238,7 @@
      "Olroth's Conviction",
      "Warding Rune of Nourishment",
      "Jiquani's Soul Core of Malediction",
+     "Ancient Rune of Extraction",
      "Uhtred's Exodus",
      "Gnawed Collarbone",
      "Thane Myrk's Rune of Summer",
@@ -10006,6 +9256,7 @@
      "Legacy of Adonia's Ego",
      "Legacy of Mjölner",
      "Catha's Brilliance",
+     "Greatwolf's Bane",
      "Legacy of Hoghunt",
      "Chilling Flux",
      "Lesser Essence of Opulence",
@@ -10020,19 +9271,20 @@
      "Bear Idol",
      "Soul Core of Topotante",
      "Perfect Essence of Ruin",
+     "Vaal Greaves",
      "Warding Rune of Hollowing",
      "Legacy of Edyrn's Tusks",
      "Ancient Potent Liquid Melancholy",
      "Idol of Egrin",
      "Gold",
      "Petition Splinter",
-     "[DNT-Unused] Rune of Confrontation",
      "Lesser Robust Rune",
      "Perfect Glacial Rune",
      "Rune of Vital Flame",
      "Legacy of Greymake",
      "Shattered Triskelion",
      "Vaal Catalysing Infuser",
+     "Hyrri's Draw",
      "Medved's Tending",
      "Rune of Vitality",
      "Legacy of The Unleashed",
@@ -10045,13 +9297,17 @@
      "Owl Idol",
      "Styrn's Mountain",
      "Legacy of The Vile Knight",
+     "Sevira's First Signet",
      "Uul-Netol's Catalyst",
+     "Legacy of Winter's Bite",
+     "Shard of Winter",
      "Soul Core of Azcapa",
      "Omen of Reinforcements",
      "Revered Starlit Ore",
      "Mind Rune",
      "Uncut Spirit Gem",
      "Omen of Homogenising Exaltation",
+     "[DNT] Viridi's Fang",
      "Legacy of The Blood Thorn",
      "Legacy of Dionadair",
      "Preserved Jawbone",
@@ -10059,10 +9315,15 @@
      "Kurgal's Gaze",
      "Betrayal of Aldur",
      "Refined Flesh Catalyst",
+     "Viridi's Lead",
+     "Sevira's Malice",
      "Ancient Rib",
      "Rakiata's Flow",
      "Faded Crisis Fragment",
+     "Haemocrystals",
+     "Legacy of Horns of Brynden",
      "Sovereign Alloy",
+     "Timeless Vaal Emblem",
      "Essence of Ice",
      "Ancient Rune of Witchcraft",
      "Breachlord Sac",
@@ -10086,6 +9347,7 @@
      "Essence of Seeking",
      "Legacy of Deidbell",
      "Paquate's Pact",
+     "Bloodstone of Sevira",
      "Yaomac's Orb of Sacrifice",
      "Transcendent Alloy",
      "Soul Core of Puhuarte",
@@ -10107,6 +9369,8 @@
      "Stoat Idol",
      "Amanamu's Tithe",
      "Uruk's Smelting",
+     "Dismember II",
+     "Sin's Lament",
      "Legacy of Candlemaker",
      "Tecrod's Revenge",
      "Cyclonic Alloy",
@@ -10124,6 +9388,7 @@
      "Lesser Jeweller's Orb",
      "Idol of Silk",
      "Chayula's Catalyst",
+     "Silas' Hunger",
      "Omen of the Liege",
      "Legacy of Serle's Grit",
      "Omen of Dextral Alchemy",
@@ -10144,7 +9409,10 @@
      "Essence of Thawing",
      "Chayula's Flawless Breachstone",
      "Lesser Inspiration Rune",
+     "Vaal Gloves",
+     "Serpent Bearer",
      "Ulaman's Gaze",
+     "[DNT] Tangmazu Lineage",
      "Ancient Rune of Detonation",
      "Simulacrum Splinter",
      "Legacy of Legionstride",
@@ -10161,19 +9429,26 @@
      "Perfect Iron Rune",
      "Uhtred's Crest of the Chalice",
      "Esh's Radiance",
+     "Legacy of Ervig's Cane",
      "Greater Essence of Ice",
      "Omen of the Sovereign",
+     "[DNT-UNUSED] From the Grave",
      "Feast of Flesh",
      "Freezing Salvo",
+     "Crimson Iron",
      "Greater Essence of Abrasion",
      "The Runefather's Alloy",
      "Omen of Recombination",
+     "Ancient Rune of Blades",
      "Perfect Rebirth Rune",
      "Olroth's Crest of the Sun",
+     "Vaal Crest Shield",
      "Celestial Alloy",
+     "Bloodvial of Komaki",
      "Preserved Collarbone",
      "Soul Core of Zantipi",
      "Mystic Alloy",
+     "Legacy of Redbeak",
      "Refined Esh's Catalyst",
      "Omen of Chaotic Quantity",
      "Essence of Haste",
@@ -10191,14 +9466,18 @@
      "Greater Essence of Electricity",
      "Legacy of Duality",
      "Call of the Shadows",
+     "Golden Matatl Idol",
      "Soul Core of Tacati",
      "Perfect Chaos Orb",
+     "Unrelenting Timeless Vaal Emblem",
+     "Auric Gold",
      "Starlit Ore",
      "Omen of Answered Prayers",
      "Essence of the Infinite",
      "Uhtred's Rite",
      "Lesser Charging Rune",
      "Orb of Augmentation",
+     "Legacy of Gatecrasher",
      "Blacksmith's Whetstone",
      "Omen of Sinistral Annulment",
      "Perfect Vision Rune",
@@ -10212,9 +9491,11 @@
      "Origin Spark",
      "Soul Core of Xopec",
      "Legacy of Brynhand's Mark",
+     "Bloodvial of Eldra",
      "Daresso's Passion",
      "Emergent Protection",
      "Warding Rune of Glancing",
+     "Mark of Silas",
      "Omen of Whittling",
      "Omen of Chaotic Effectiveness",
      "Venerable Starlit Ore",
@@ -10226,11 +9507,13 @@
      "Idol of the Sycophant",
      "Perfect Flux",
      "Uhtred's Sidereus",
+     "Sevira's Devotion",
      "Fenumus' Rune of Spinning",
      "Deadly Fate",
      "Emergent Instinct",
      "Omen of Gambling",
      "Body Rune",
+     "Undying Hide",
      "Abyss Tablet",
      "Omen of Dextral Erasure",
      "The Triskelion Reforged",
@@ -10238,6 +9521,7 @@
      "Essence of Sorcery",
      "Greater Essence of Command",
      "Swift Alloy",
+     "Bloodvial of Rithva",
      "Lesser Ward Rune",
      "Omen of Dextral Annulment",
      "An Audience with the King",
@@ -10260,33 +9544,34 @@
      "Jiquani's Soul Core of Targeting",
      "Soul Core of Citaqualotl",
      "Kurgal's Leash",
+     "Vaal Wraps",
      "Carved Cunning",
      "Omen of Dextral Necromancy"
     ],
     "byVariant": {
-     "(null)": 682,
-     "gem": 85
+     "(null)": 730,
+     "gem": 110
     },
-    "withStackMax": 537,
-    "withNameCn": 767,
-    "withNameTw": 767,
-    "withCn": 767,
-    "withTw": 767,
-    "withHeadTag": 85,
+    "withStackMax": 553,
+    "withNameCn": 840,
+    "withNameTw": 840,
+    "withCn": 840,
+    "withTw": 840,
+    "withHeadTag": 110,
     "en": {
-     "lines": 6874,
-     "segs": 15756,
-     "chars": 270147
+     "lines": 7891,
+     "segs": 10845,
+     "chars": 308552
     },
     "cn": {
-     "lines": 6870,
-     "segs": 15432,
-     "chars": 101132
+     "lines": 7886,
+     "segs": 10763,
+     "chars": 122185
     },
     "tw": {
-     "lines": 6861,
-     "segs": 15113,
-     "chars": 99772
+     "lines": 7875,
+     "segs": 10849,
+     "chars": 121223
     },
     "samples": {
      "Omen of Resurgence": {
@@ -10317,18 +9602,7 @@
            "t": "\n"
           },
           {
-           "t": "fully recover your Life, Mana and "
-          },
-          {
-           "t": "Energy Shield",
-           "u": 1
-          },
-          {
-           "t": " when you reach "
-          },
-          {
-           "t": "Low Life",
-           "u": 1
+           "t": "fully recover your Life, Mana and Energy Shield when you reach Low Life"
           }
          ]
         },
@@ -10383,18 +9657,7 @@
            "t": "\n"
           },
           {
-           "t": "你达到"
-          },
-          {
-           "t": "低血",
-           "u": 1
-          },
-          {
-           "t": "状态时会完全回复生命、魔力和"
-          },
-          {
-           "t": "能量护盾",
-           "u": 1
+           "t": "你达到低血状态时会完全回复生命、魔力和能量护盾"
           }
          ]
         },
@@ -10446,18 +9709,7 @@
            "t": "\n"
           },
           {
-           "t": "在你達到"
-          },
-          {
-           "t": "貧血狀態",
-           "u": 1
-          },
-          {
-           "t": "時，就會完全恢復你的生命、魔力和"
-          },
-          {
-           "t": "能量護盾",
-           "u": 1
+           "t": "在你達到貧血狀態時，就會完全恢復你的生命、魔力和能量護盾"
           }
          ]
         },
@@ -10505,21 +9757,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "Upgrades a "
-          },
-          {
-           "t": "Magic",
-           "u": 1
-          },
-          {
-           "t": " item to a "
-          },
-          {
-           "t": "Rare",
-           "u": 1
-          },
-          {
-           "t": " item, adding a guaranteed modifier"
+           "t": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier"
           }
          ]
         },
@@ -10527,29 +9765,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Armour",
-           "u": 1
-          },
-          {
-           "t": ", Belt or "
-          },
-          {
-           "t": "Jewellery",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "Armour, Belt or Jewellery: "
           },
           {
            "t": "+(11–15)",
            "hl": 1
           },
           {
-           "t": "% to "
-          },
-          {
-           "t": "Fire Resistance",
-           "u": 1
+           "t": "% to Fire Resistance"
           }
          ]
         },
@@ -10598,21 +9821,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "将一件"
-          },
-          {
-           "t": "魔法",
-           "u": 1
-          },
-          {
-           "t": "物品升级为"
-          },
-          {
-           "t": "稀有",
-           "u": 1
-          },
-          {
-           "t": "物品，必定增加一项词缀"
+           "t": "将一件魔法物品升级为稀有物品，必定增加一项词缀"
           }
          ]
         },
@@ -10620,25 +9829,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "护甲",
-           "u": 1
-          },
-          {
-           "t": "、腰带或"
-          },
-          {
-           "t": "饰品",
-           "u": 1
-          },
-          {
-           "t": ": "
-          },
-          {
-           "t": "火焰抗性",
-           "u": 1
-          },
-          {
-           "t": " "
+           "t": "护甲、腰带或饰品: 火焰抗性 "
           },
           {
            "t": "+(11–15)",
@@ -10691,21 +9882,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "將一件"
-          },
-          {
-           "t": "魔法",
-           "u": 1
-          },
-          {
-           "t": "物品升級成"
-          },
-          {
-           "t": "稀有",
-           "u": 1
-          },
-          {
-           "t": "物品，且必定新增 1 條詞綴"
+           "t": "將一件魔法物品升級成稀有物品，且必定新增 1 條詞綴"
           }
          ]
         },
@@ -10713,29 +9890,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "護甲",
-           "u": 1
-          },
-          {
-           "t": "、腰帶或"
-          },
-          {
-           "t": "飾品",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "護甲、腰帶或飾品: "
           },
           {
            "t": "+(11–15)",
            "hl": 1
           },
           {
-           "t": "%"
-          },
-          {
-           "t": "火焰抗性",
-           "u": 1
+           "t": "%火焰抗性"
           }
          ]
         },
@@ -10802,21 +9964,7 @@
            "u": 1
           },
           {
-           "t": ": All damage taken bypasses "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
-          },
-          {
-           "t": " Regeneration Rate is doubled"
+           "t": ": All damage taken bypasses Runic Ward, Runic Ward Regeneration Rate is doubled"
           }
          ]
         },
@@ -10827,11 +9975,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "Bonded",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "Bonded:"
           }
          ]
         },
@@ -10850,11 +9994,7 @@
            "hl": 1
           },
           {
-           "t": "% increased maximum "
-          },
-          {
-           "t": "Runic Ward",
-           "u": 1
+           "t": "% increased maximum Runic Ward"
           }
          ]
         },
@@ -10922,21 +10062,7 @@
            "u": 1
           },
           {
-           "t": ": 承受的所有伤害穿透"
-          },
-          {
-           "t": "符文结界",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "符文结界",
-           "u": 1
-          },
-          {
-           "t": "回复速度翻倍"
+           "t": ": 承受的所有伤害穿透符文结界, 符文结界回复速度翻倍"
           }
          ]
         },
@@ -10947,11 +10073,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "羁绊",
-           "u": 1
-          },
-          {
-           "t": "："
+           "t": "羁绊："
           }
          ]
         },
@@ -10963,14 +10085,7 @@
            "u": 1
           },
           {
-           "t": ": "
-          },
-          {
-           "t": "符文结界",
-           "u": 1
-          },
-          {
-           "t": "上限提高 "
+           "t": ": 符文结界上限提高 "
           },
           {
            "t": "12",
@@ -11042,21 +10157,7 @@
            "u": 1
           },
           {
-           "t": ": 所有受到的傷害穿透"
-          },
-          {
-           "t": "符文保護",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "符文保護",
-           "u": 1
-          },
-          {
-           "t": "回復率翻倍"
+           "t": ": 所有受到的傷害穿透符文保護, 符文保護回復率翻倍"
           }
          ]
         },
@@ -11067,11 +10168,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "命定",
-           "u": 1
-          },
-          {
-           "t": ":"
+           "t": "命定:"
           }
          ]
         },
@@ -11090,11 +10187,7 @@
            "hl": 1
           },
           {
-           "t": "%最大"
-          },
-          {
-           "t": "符文保護",
-           "u": 1
+           "t": "%最大符文保護"
           }
          ]
         },
@@ -11127,15 +10220,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "Lineage",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "Totem",
-           "u": 1
+           "t": "Lineage, Totem"
           }
          ]
         },
@@ -11143,11 +10228,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "Category",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "Category: "
           },
           {
            "t": "Totemic Control",
@@ -11183,11 +10264,7 @@
          "k": "req",
          "s": [
           {
-           "t": "Support Requirements",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "Support Requirements: "
           },
           {
            "t": "+5 Str",
@@ -11202,42 +10279,7 @@
          "k": "desc",
          "s": [
           {
-           "t": "Supports Skills which create "
-          },
-          {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": ", preventing you from having more than one of that "
-          },
-          {
-           "t": "Totem",
-           "u": 1
-          },
-          {
-           "t": " but granting significant benefits for Supported "
-          },
-          {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " based how many allied "
-          },
-          {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " are near them. Does not Support Skills used by "
-          },
-          {
-           "t": "Minions",
-           "u": 1
-          },
-          {
-           "t": "."
+           "t": "Supports Skills which create Totems, preventing you from having more than one of that Totem but granting significant benefits for Supported Totems based how many allied Totems are near them. Does not Support Skills used by Minions."
           }
          ]
         },
@@ -11248,11 +10290,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "Supported Skills can only have one active "
-          },
-          {
-           "t": "Totem",
-           "u": 1
+           "t": "Supported Skills can only have one active Totem"
           }
          ]
         },
@@ -11260,25 +10298,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " created by Supported Skills have "
+           "t": "Totems created by Supported Skills have "
           },
           {
            "t": "5",
            "hl": 1
           },
           {
-           "t": "% increased area of effect per allied "
-          },
-          {
-           "t": "Totem",
-           "u": 1
-          },
-          {
-           "t": " in effect radius"
+           "t": "% increased area of effect per allied Totem in effect radius"
           }
          ]
         },
@@ -11286,25 +10313,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " created by Supported Skills deal "
+           "t": "Totems created by Supported Skills deal "
           },
           {
            "t": "10",
            "hl": 1
           },
           {
-           "t": "% more damage per allied "
-          },
-          {
-           "t": "Totem",
-           "u": 1
-          },
-          {
-           "t": " in effect radius"
+           "t": "% more damage per allied Totem in effect radius"
           }
          ]
         },
@@ -11312,25 +10328,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " created by supported Skills regenerate "
+           "t": "Totems created by supported Skills regenerate "
           },
           {
            "t": "1",
            "hl": 1
           },
           {
-           "t": "% of maximum Life per second per allied "
-          },
-          {
-           "t": "Totem",
-           "u": 1
-          },
-          {
-           "t": " in effect radius"
+           "t": "% of maximum Life per second per allied Totem in effect radius"
           }
          ]
         },
@@ -11338,14 +10343,22 @@
          "k": "mod",
          "s": [
           {
-           "t": "Counts allied "
+           "t": "Supported Totems can gain benefits for having upto "
           },
           {
-           "t": "Totems",
-           "u": 1
+           "t": "5",
+           "hl": 1
           },
           {
-           "t": " in radius of "
+           "t": " Totems in effect radius"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "Counts allied Totems in radius of "
           },
           {
            "t": "4",
@@ -11360,28 +10373,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "Supported "
-          },
-          {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " can gain benefits for having upto "
-          },
-          {
-           "t": "5",
-           "hl": 1
-          },
-          {
-           "t": " "
-          },
-          {
-           "t": "Totems",
-           "u": 1
-          },
-          {
-           "t": " in effect radius"
+           "t": "supported by greatwood [1]"
           }
          ]
         },
@@ -11411,15 +10403,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "血统",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "图腾",
-           "u": 1
+           "t": "血统, 图腾"
           }
          ]
         },
@@ -11427,11 +10411,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "类别",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "类别: "
           },
           {
            "t": "图腾掌控",
@@ -11443,7 +10423,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "消耗加成: "
+           "t": "消耗倍率: "
           },
           {
            "t": "115%",
@@ -11467,11 +10447,7 @@
          "k": "req",
          "s": [
           {
-           "t": "辅助宝石需求",
-           "u": 1
-          },
-          {
-           "t": "： "
+           "t": "辅助宝石需求： "
           },
           {
            "t": "+5 力量",
@@ -11486,42 +10462,7 @@
          "k": "desc",
          "s": [
           {
-           "t": "辅助可创建"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "的技能，但仅允许拥有一个该种"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "，但会依据周围友军拥有的"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "数量，为被辅助的"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "提供显著增益。无法辅助由"
-          },
-          {
-           "t": "召唤生物",
-           "u": 1
-          },
-          {
-           "t": "施放的技能。"
+           "t": "辅助可创建图腾的技能，但仅允许拥有一个该种图腾，但会依据周围友军拥有的图腾数量，为被辅助的图腾提供显著增益。无法辅助由召唤生物施放的技能。"
           }
          ]
         },
@@ -11532,11 +10473,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "被辅助技能只能激活一个"
-          },
-          {
-           "t": "图腾",
-           "u": 1
+           "t": "被辅助技能只能激活一个图腾"
           }
          ]
         },
@@ -11544,21 +10481,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "效果范围内每存在一个友方"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "，被辅助技能生成的"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "效果范围提高 "
+           "t": "效果范围内每存在一个友方图腾，被辅助技能生成的图腾效果范围提高 "
           },
           {
            "t": "5",
@@ -11573,21 +10496,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "效果范围内每存在一个友方"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "，被辅助技能生成的"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "造成的伤害总增 "
+           "t": "效果范围内每存在一个友方图腾，被辅助技能生成的图腾造成的伤害总增 "
           },
           {
            "t": "10",
@@ -11602,21 +10511,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "效果范围内每存在一个友方"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "，被辅助技能生成的"
-          },
-          {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "每秒回复生命上限的 "
+           "t": "效果范围内每存在一个友方图腾，被辅助技能生成的图腾每秒回复生命上限的 "
           },
           {
            "t": "1",
@@ -11631,18 +10526,14 @@
          "k": "mod",
          "s": [
           {
-           "t": "计入 "
+           "t": "被辅助图腾可因效果范围内最多 "
           },
           {
-           "t": "4",
+           "t": "5",
            "hl": 1
           },
           {
-           "t": " 米范围内的友方"
-          },
-          {
-           "t": "图腾",
-           "u": 1
+           "t": " 个友方图腾而获得增益"
           }
          ]
         },
@@ -11650,28 +10541,22 @@
          "k": "mod",
          "s": [
           {
-           "t": "被辅助"
+           "t": "计入 "
           },
           {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "可因效果范围内最多 "
-          },
-          {
-           "t": "5",
+           "t": "4",
            "hl": 1
           },
           {
-           "t": " 个友方"
-          },
+           "t": " 米范围内的友方图腾"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
           {
-           "t": "图腾",
-           "u": 1
-          },
-          {
-           "t": "而获得增益"
+           "t": "supported by greatwood [1]"
           }
          ]
         },
@@ -11698,15 +10583,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "族裔",
-           "u": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "圖騰",
-           "u": 1
+           "t": "族裔, 圖騰"
           }
          ]
         },
@@ -11714,11 +10591,7 @@
          "k": "prop",
          "s": [
           {
-           "t": "類別",
-           "u": 1
-          },
-          {
-           "t": ": "
+           "t": "類別: "
           },
           {
            "t": "圖騰掌控",
@@ -11754,11 +10627,7 @@
          "k": "req",
          "s": [
           {
-           "t": "輔助需求",
-           "u": 1
-          },
-          {
-           "t": "： "
+           "t": "輔助需求： "
           },
           {
            "t": "+5 力量",
@@ -11773,42 +10642,7 @@
          "k": "desc",
          "s": [
           {
-           "t": "輔助會創造"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "的技能，使你無法擁有超過一根該"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "，但是會根據周遭的友方"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "給予被輔助的"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "大量增益。無法輔助"
-          },
-          {
-           "t": "召喚物",
-           "u": 1
-          },
-          {
-           "t": "使用的技能。"
+           "t": "輔助會創造圖騰的技能，使你無法擁有超過一根該圖騰，但是會根據周遭的友方圖騰給予被輔助的圖騰大量增益。無法輔助召喚物使用的技能。"
           }
          ]
         },
@@ -11819,14 +10653,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "被輔助的技能只能有一個"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "生效"
+           "t": "被輔助的技能只能有一個圖騰生效"
           }
          ]
         },
@@ -11834,21 +10661,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "被輔助的技能所創造的"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "會根據範圍內的每根友方"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "數量增加"
+           "t": "被輔助的技能所創造的圖騰會根據範圍內的每根友方圖騰數量增加"
           },
           {
            "t": "5",
@@ -11863,21 +10676,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "被輔助的技能所創造的"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "會根據範圍內的每根友方"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "數量造成"
+           "t": "被輔助的技能所創造的圖騰會根據範圍內的每根友方圖騰數量造成"
           },
           {
            "t": "10",
@@ -11892,21 +10691,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "被輔助的技能所創造的"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "會根據範圍內的每根友方"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "數量每秒回復"
+           "t": "被輔助的技能所創造的圖騰會根據範圍內的每根友方圖騰數量每秒回復"
           },
           {
            "t": "1",
@@ -11921,14 +10706,22 @@
          "k": "mod",
          "s": [
           {
-           "t": "友方"
+           "t": "被輔助的圖騰可獲得範圍內最多"
           },
           {
-           "t": "圖騰",
-           "u": 1
+           "t": "5",
+           "hl": 1
           },
           {
-           "t": "的計算範圍半徑為"
+           "t": "根圖騰的增益效果"
+          }
+         ]
+        },
+        {
+         "k": "mod",
+         "s": [
+          {
+           "t": "友方圖騰的計算範圍半徑為"
           },
           {
            "t": "4",
@@ -11943,28 +10736,7 @@
          "k": "mod",
          "s": [
           {
-           "t": "被輔助的"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "可獲得範圍內最多"
-          },
-          {
-           "t": "5",
-           "hl": 1
-          },
-          {
-           "t": "根"
-          },
-          {
-           "t": "圖騰",
-           "u": 1
-          },
-          {
-           "t": "的增益效果"
+           "t": "supported by greatwood [1]"
           }
          ]
         },
@@ -12033,9 +10805,9 @@
    "name": "currencyAlias S8",
    "input": null,
    "output": {
-    "count": 4013,
-    "withCn": 3907,
-    "withTw": 4013,
+    "count": 4393,
+    "withCn": 4294,
+    "withTw": 4393,
     "first": {
      "Omen of Resurgence": {
       "cn": "复苏预兆",
@@ -12057,18 +10829,18 @@
    "name": "tradeItemRows S9",
    "input": null,
    "output": {
-    "count": 3900,
-    "unique": 771,
+    "count": 4365,
+    "unique": 843,
     "byCategory": {
-     "accessory": 153,
-     "armour": 1552,
-     "currency": 616,
-     "flask": 48,
-     "gem": 905,
-     "jewel": 24,
-     "map": 63,
+     "accessory": 168,
+     "armour": 1711,
+     "currency": 646,
+     "flask": 50,
+     "gem": 1044,
+     "jewel": 25,
+     "map": 64,
      "sanctum": 13,
-     "weapon": 521,
+     "weapon": 639,
      "wombgift": 5
     },
     "first": [
@@ -12096,8 +10868,8 @@
       "category": "accessory",
       "typeEn": "Pearlescent Amulet",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "珠光項鍊",
+      "typeCn": "珠光项链",
       "nameTw": null,
       "nameCn": null,
       "unique": false

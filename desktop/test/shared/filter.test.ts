@@ -11,8 +11,11 @@ import { FILTER_CLASSES, RARITIES, type ItemFilterConfig } from '@shared/filter/
 import { generateFilter, groupBuckets, type VoiceContext } from '@shared/filter/generate'
 
 const SHARED = resolve(__dirname, '../../../shared')
-/** game.db 里没有、但在游戏能正常加载的过滤器里出现过的名称（NeverSink 4.5.0）。 */
-const KNOWN_NAMES = new Set(['Bronze Key', 'Silver Key', 'Gold Key', 'Alchemy Shard', "Atziri's Call", "Dreamer's Knell"])
+/** game.db 里没有（含 1.0.0 下线/改名旧底材）、但在游戏能正常加载的过滤器里出现过的名称（NeverSink 4.5.0）。 */
+const KNOWN_NAMES = new Set([
+  'Bronze Key', 'Silver Key', 'Gold Key', 'Alchemy Shard', "Atziri's Call", "Dreamer's Knell",
+  'Rune of Acrobatics', 'Armoured Cap', 'Armoured Vest', 'Wyrm Quarterstaff', 'Plated Raiment', 'Steeltoe Boots'
+])
 
 let db: DatabaseSync
 beforeAll(() => {

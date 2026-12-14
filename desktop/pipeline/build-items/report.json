@@ -1,27 +1,28 @@
 {
-  "builtAt": "2026-09-23T09:20:47.649Z",
-  "classes": 50,
+  "builtAt": "2026-12-14T06:16:53.960Z",
+  "classes": 52,
   "groups": 9,
-  "rows": 2467,
+  "rows": 2560,
   "groupDist": {
-    "weapon": 369,
-    "offhand": 256,
-    "armour": 999,
-    "jewellery": 98,
-    "flask": 31,
+    "weapon": 428,
+    "offhand": 257,
+    "armour": 1002,
+    "jewellery": 100,
+    "flask": 32,
     "jewel": 9,
-    "currency": 621,
-    "map": 52,
+    "currency": 645,
+    "map": 55,
     "other": 32
   },
-  "cnJoined": 2467,
-  "twJoined": 2467,
-  "crossClassDup": 42,
+  "cnJoined": 2560,
+  "twJoined": 2560,
+  "crossClassDup": 41,
   "backfill": {
-    "attempted": 70,
-    "filled": 66,
-    "stillEmpty": 4,
+    "attempted": 74,
+    "filled": 69,
+    "stillEmpty": 5,
     "failSample": [
+      "Featherweight_Boots",
       "Golden_Greaves",
       "Garment",
       "Ring",
@@ -53,58 +54,50 @@
     {
       "cls": "Body_Armours",
       "group": "armour",
-      "count": 348,
-      "label": "Body Armours Item /369",
-      "parsed": 348,
-      "expected": 369
+      "count": 350,
+      "label": "Body Armours Item /371",
+      "parsed": 350,
+      "expected": 371
     },
     {
       "cls": "Augment",
       "group": "currency",
-      "count": 313,
-      "label": "Augment Item /313",
-      "parsed": 313,
-      "expected": 313
+      "count": 318,
+      "label": "Augment Item /318",
+      "parsed": 318,
+      "expected": 318
     },
     {
       "cls": "Helmets",
       "group": "armour",
-      "count": 257,
+      "count": 258,
       "label": "Helmets Item /262",
-      "parsed": 257,
+      "parsed": 258,
       "expected": 262
     },
     {
       "cls": "Gloves",
       "group": "armour",
-      "count": 202,
-      "label": "Gloves Item /203",
-      "parsed": 202,
-      "expected": 203
+      "count": 203,
+      "label": "Gloves Item /204",
+      "parsed": 203,
+      "expected": 204
     },
     {
       "cls": "Boots",
       "group": "armour",
-      "count": 192,
-      "label": "Boots Item /192",
-      "parsed": 192,
-      "expected": 192
-    },
-    {
-      "cls": "Shields",
-      "group": "offhand",
-      "count": 145,
-      "label": "Shields Item /150",
-      "parsed": 145,
-      "expected": 150
+      "count": 191,
+      "label": "Boots Item /193",
+      "parsed": 191,
+      "expected": 193
     },
     {
       "cls": "Stackable_Currency",
       "group": "currency",
-      "count": 145,
-      "label": "Stackable Currency Item /145",
-      "parsed": 145,
-      "expected": 145
+      "count": 164,
+      "label": "Stackable Currency Item /165",
+      "parsed": 164,
+      "expected": 165
     },
     {
       "cls": "Essence",
@@ -113,6 +106,14 @@
       "label": "Essence /95",
       "parsed": 95,
       "expected": 95
+    },
+    {
+      "cls": "Tower_Shields",
+      "group": "offhand",
+      "count": 57,
+      "label": "Tower Shields Item /60",
+      "parsed": 57,
+      "expected": 60
     },
     {
       "cls": "Foci",
@@ -134,9 +135,25 @@
       "cls": "Bucklers",
       "group": "offhand",
       "count": 49,
-      "label": "Bucklers Item /52",
-      "parsed": 50,
-      "expected": 52
+      "label": "Bucklers Item /51",
+      "parsed": 49,
+      "expected": 51
+    },
+    {
+      "cls": "Crest_Shields",
+      "group": "offhand",
+      "count": 45,
+      "label": "Crest Shields Item /45",
+      "parsed": 45,
+      "expected": 45
+    },
+    {
+      "cls": "Targes",
+      "group": "offhand",
+      "count": 44,
+      "label": "Targes Item /47",
+      "parsed": 44,
+      "expected": 47
     },
     {
       "cls": "Two_Hand_Maces",
@@ -147,6 +164,30 @@
       "expected": 43
     },
     {
+      "cls": "Crossbows",
+      "group": "weapon",
+      "count": 38,
+      "label": "Crossbows Item /38",
+      "parsed": 38,
+      "expected": 38
+    },
+    {
+      "cls": "Spears",
+      "group": "weapon",
+      "count": 37,
+      "label": "Spears Item /37",
+      "parsed": 37,
+      "expected": 37
+    },
+    {
+      "cls": "Quarterstaves",
+      "group": "weapon",
+      "count": 37,
+      "label": "Quarterstaves Item /39",
+      "parsed": 37,
+      "expected": 39
+    },
+    {
       "cls": "One_Hand_Maces",
       "group": "weapon",
       "count": 36,
@@ -155,36 +196,20 @@
       "expected": 44
     },
     {
-      "cls": "Spears",
-      "group": "weapon",
-      "count": 36,
-      "label": "Spears Item /36",
-      "parsed": 36,
-      "expected": 36
-    },
-    {
-      "cls": "Quarterstaves",
-      "group": "weapon",
-      "count": 36,
-      "label": "Quarterstaves Item /38",
-      "parsed": 36,
-      "expected": 38
-    },
-    {
       "cls": "Bows",
       "group": "weapon",
-      "count": 34,
-      "label": "Bows Item /35",
-      "parsed": 34,
-      "expected": 35
+      "count": 36,
+      "label": "Bows Item /37",
+      "parsed": 36,
+      "expected": 37
     },
     {
-      "cls": "Crossbows",
+      "cls": "Two_Hand_Swords",
       "group": "weapon",
-      "count": 34,
-      "label": "Crossbows Item /34",
-      "parsed": 34,
-      "expected": 34
+      "count": 31,
+      "label": "Two Hand Swords Item /36",
+      "parsed": 32,
+      "expected": 36
     },
     {
       "cls": "Talismans",
@@ -203,6 +228,14 @@
       "expected": 29
     },
     {
+      "cls": "One_Hand_Swords",
+      "group": "weapon",
+      "count": 26,
+      "label": "One Hand Swords Item /27",
+      "parsed": 26,
+      "expected": 27
+    },
+    {
       "cls": "Catalysts",
       "group": "currency",
       "count": 26,
@@ -219,36 +252,52 @@
       "expected": 25
     },
     {
+      "cls": "Daggers",
+      "group": "weapon",
+      "count": 24,
+      "label": "Daggers Item /24",
+      "parsed": 24,
+      "expected": 24
+    },
+    {
       "cls": "Amulets",
       "group": "jewellery",
-      "count": 23,
-      "label": "Amulets Item /25",
-      "parsed": 23,
-      "expected": 25
+      "count": 24,
+      "label": "Amulets Item /26",
+      "parsed": 24,
+      "expected": 26
+    },
+    {
+      "cls": "Traps",
+      "group": "weapon",
+      "count": 22,
+      "label": "Traps Item /22",
+      "parsed": 22,
+      "expected": 22
     },
     {
       "cls": "Staves",
       "group": "weapon",
-      "count": 17,
-      "label": "Staves Item /17",
-      "parsed": 17,
-      "expected": 17
+      "count": 19,
+      "label": "Staves Item /19",
+      "parsed": 19,
+      "expected": 19
     },
     {
       "cls": "Belts",
       "group": "jewellery",
-      "count": 17,
-      "label": "Belts Item /20",
-      "parsed": 17,
-      "expected": 20
+      "count": 18,
+      "label": "Belts Item /21",
+      "parsed": 18,
+      "expected": 21
     },
     {
       "cls": "Wands",
       "group": "weapon",
-      "count": 16,
-      "label": "Wands Item /18",
-      "parsed": 16,
-      "expected": 18
+      "count": 17,
+      "label": "Wands Item /19",
+      "parsed": 17,
+      "expected": 19
     },
     {
       "cls": "Waystones",
@@ -257,22 +306,6 @@
       "label": "Waystones Item /16",
       "parsed": 16,
       "expected": 16
-    },
-    {
-      "cls": "One_Hand_Swords",
-      "group": "weapon",
-      "count": 15,
-      "label": "One Hand Swords Item /16",
-      "parsed": 15,
-      "expected": 16
-    },
-    {
-      "cls": "Daggers",
-      "group": "weapon",
-      "count": 14,
-      "label": "Daggers Item /14",
-      "parsed": 14,
-      "expected": 14
     },
     {
       "cls": "Claws",
@@ -307,14 +340,6 @@
       "expected": 13
     },
     {
-      "cls": "Two_Hand_Swords",
-      "group": "weapon",
-      "count": 13,
-      "label": "Two Hand Swords Item /14",
-      "parsed": 14,
-      "expected": 14
-    },
-    {
       "cls": "Two_Hand_Axes",
       "group": "weapon",
       "count": 13,
@@ -323,18 +348,18 @@
       "expected": 13
     },
     {
-      "cls": "Traps",
-      "group": "weapon",
-      "count": 13,
-      "label": "Traps Item /13",
-      "parsed": 13,
-      "expected": 13
-    },
-    {
       "cls": "Charms",
       "group": "flask",
       "count": 13,
       "label": "Charms Item /13",
+      "parsed": 13,
+      "expected": 13
+    },
+    {
+      "cls": "Pinnacle_Keys",
+      "group": "map",
+      "count": 13,
+      "label": "Pinnacle Keys Item /13",
       "parsed": 13,
       "expected": 13
     },
@@ -355,10 +380,10 @@
       "expected": 11
     },
     {
-      "cls": "Pinnacle_Keys",
-      "group": "map",
+      "cls": "Mana_Flasks",
+      "group": "flask",
       "count": 10,
-      "label": "Pinnacle Keys Item /10",
+      "label": "Mana Flasks Item /10",
       "parsed": 10,
       "expected": 10
     },
@@ -367,14 +392,6 @@
       "group": "flask",
       "count": 9,
       "label": "Life Flasks Item /9",
-      "parsed": 9,
-      "expected": 9
-    },
-    {
-      "cls": "Mana_Flasks",
-      "group": "flask",
-      "count": 9,
-      "label": "Mana Flasks Item /9",
       "parsed": 9,
       "expected": 9
     },
@@ -451,29 +468,29 @@
     }
   ],
   "fetch": {
-    "listCacheHits": 357,
+    "listCacheHits": 375,
     "listFetches": 0
   },
   "assets": {
-    "iconUrls": 1197,
-    "downloaded": 1,
-    "skipped": 1196,
+    "iconUrls": 1278,
+    "downloaded": 24,
+    "skipped": 1254,
     "failed": 0,
     "failSample": [],
     "dir": {
       "item-icons": {
-        "files": 1197,
-        "size": "9821.8 KB"
+        "files": 1294,
+        "size": "10942.7 KB"
       }
     }
   },
   "validation": {
-    "checked": 2467,
+    "checked": 2560,
     "bad": 0,
     "errors": []
   },
   "output": {
-    "game.db#item_detail": "2467 行",
-    "fx-assets/item-icons/": "1197 文件 / 9821.8 KB"
+    "game.db#item_detail": "2560 行",
+    "fx-assets/item-icons/": "1294 文件 / 10942.7 KB"
   }
 }

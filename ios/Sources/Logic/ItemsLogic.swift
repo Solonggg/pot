@@ -15,7 +15,7 @@ let ITEM_CLASS_GROUPS: [String: [String]] = [
         "Sceptres", "Spears", "Flails", "Bows", "Staves", "Two_Hand_Swords", "Two_Hand_Axes",
         "Two_Hand_Maces", "Quarterstaves", "Crossbows", "Traps"
     ],
-    "offhand": ["Quivers", "Shields", "Bucklers", "Foci"],
+    "offhand": ["Quivers", "Tower_Shields", "Targes", "Crest_Shields", "Bucklers", "Foci"],
     "armour": ["Gloves", "Boots", "Body_Armours", "Helmets"],
     "jewellery": ["Amulets", "Rings", "Belts", "Talismans"],
     "flask": ["Life_Flasks", "Mana_Flasks", "Charms"],

@@ -44,7 +44,7 @@ private let attackWeapons: Set<String> = ["Claw", "Dagger", "One Hand Sword", "O
                                           "Two Hand Sword", "Two Hand Axe", "Two Hand Mace", "Warstaff", "Bow", "Crossbow", "Talisman"]
 private let armours: Set<String> = ["Body Armour", "Helmet", "Gloves", "Boots"]
 private let jewellery: Set<String> = ["Ring", "Amulet", "Belt"]
-private let jewels: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond"]
+private let jewels: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond", "Jewel"]
 
 private func range(_ id: String, _ label: String, _ values: [Double], group: String = "equipment_filters") -> MarketRangeDef {
     MarketRangeDef(key: group + "." + id, label: label, values: values)
@@ -72,14 +72,14 @@ func marketFilterSet(classCode: String?) -> MarketFilterSet {
                    MarketRangeDef(key: "equipment_filters.crit", label: "ios.market.f.crit", values: [6, 8, 10], percent: true), reqLevel])
     }
     switch code {
-    case "Wand", "Staff":
+    case "Wand", "Staff", "TrapTool":
         return MarketFilterSet(attrs: [sockets, quality], flags: gear, more: [reqLevel])
     case "Sceptre":
         return MarketFilterSet(attrs: [range("spirit", "ios.market.f.spirit", [100, 120, 140, 160]), sockets, quality], flags: gear, more: [reqLevel])
     case _ where armours.contains(code):
         return MarketFilterSet(attrs: [sockets, quality], flags: gear,
                                more: [range("ward", "ios.market.f.ward", [100, 200, 300]), reqLevel], defense: .free)
-    case "Shield":
+    case "Shield", "TowerShield", "Targe", "CrestShield":
         return MarketFilterSet(attrs: [MarketRangeDef(key: "equipment_filters.block", label: "ios.market.f.block", values: [20, 25, 30], percent: true), sockets, quality],
                                flags: gear, more: [reqLevel], defense: .shield)
     case "Buckler":

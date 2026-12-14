@@ -22,6 +22,7 @@ export const POE2DB_CLS_TO_CLASS = {
   Life_Flasks: 'LifeFlask', Mana_Flasks: 'ManaFlask',
   Amulets: 'Amulet', Belts: 'Belt', Rings: 'Ring', Talismans: 'Talisman',
   Bucklers: 'Buckler', Foci: 'Focus', Quivers: 'Quiver', Shields: 'Shield',
+  Tower_Shields: 'TowerShield', Targes: 'Targe', Crest_Shields: 'CrestShield',
   Bows: 'Bow', Claws: 'Claw', Crossbows: 'Crossbow', Daggers: 'Dagger', Flails: 'Flail',
   One_Hand_Axes: 'One Hand Axe', One_Hand_Maces: 'One Hand Mace', One_Hand_Swords: 'One Hand Sword',
   Quarterstaves: 'Warstaff', Sceptres: 'Sceptre', Spears: 'Spear', Staves: 'Staff', Traps: 'TrapTool',

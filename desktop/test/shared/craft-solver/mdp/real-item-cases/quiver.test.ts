@@ -10,9 +10,9 @@ import { runRealFullAffixCase } from './helpers'
 // - of Skewering: (21—23)% chance to Pierce an Enemy
 // - of Calamity: (25—29)% increased Critical Hit Chance for Attacks
 runRealFullAffixCase("Quiver", [
-  { gen: "prefix", family: "ColdDamage", name: "Entombing", tier: 1 },
+  { gen: "prefix", family: "ColdDamage", name: "Polar", tier: 1 },
   { gen: "prefix", family: "DamageWithWeaponTypeSkill", name: "Lacerating", tier: 2 },
-  { gen: "prefix", family: "FireDamage", name: "Incinerating", tier: 3 },
+  { gen: "prefix", family: "FireDamage", name: "Scorching", tier: 3 },
   { gen: "suffix", family: "AdditionalArrows", name: "of Splintering", tier: 1 },
   { gen: "suffix", family: "ChanceToPierce", name: "of Skewering", tier: 2 },
   { gen: "suffix", family: "CriticalStrikeChanceIncrease", name: "of Calamity", tier: 3 },

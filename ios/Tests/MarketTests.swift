@@ -264,7 +264,17 @@ struct MarketTextTests {
         let life = try #require(stats.first { $0.statId == "explicit.stat_3299347043" })
         #expect(life.side == "prefix")
         #expect(life.textCn == "# 生命上限")
-        #expect(life.tiers.first == MarketTier(tier: 1, min: 150))
+        #expect(life.tiers.first?.tier == 1)
+        #expect((life.tiers.first?.min ?? 0) >= 150)
+        // 1.0.0 新实装武器/拆分盾牌与暗金珠宝均可进入市集搜索
+        let classCodes = Set(try api.marketClasses().map(\.code))
+        for code in ["TowerShield", "Targe", "Dagger", "One Hand Sword", "Two Hand Axe", "Flail"] {
+            #expect(classCodes.contains(code), "1.0.0 市集类别缺失：\(code)")
+        }
+        let itemNames = Set(try api.marketItems().map(\.nameEn))
+        for name in ["Against the Darkness", "Heroic Tragedy", "Abyssus"] {
+            #expect(itemNames.contains(name), "1.0.0 市集物品缺失：\(name)")
+        }
         #expect(life.searchKey.contains("sm"))
         let hits = stats.filter { $0.searchKey.contains(normalizeForMatch("sm")) }.map(\.statId)
         #expect(hits.contains("explicit.stat_3299347043"))

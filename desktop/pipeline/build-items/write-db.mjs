@@ -11,6 +11,8 @@
  */
 import { itemId } from '../lib/item-id.mjs'
 import { fillSearchKeys } from '../lib/search-key.mjs'
+import { enrichItemClasses } from '../lib/class-metadata.mjs'
+import { CLASS_LABELS } from '../build-craft/write-db.mjs'
 import {
   POE2DB_CLS_TO_CLASS, GENERIC_CLS, GENERIC_CLS_NAME_FALLBACK, POE2DB_CLS_TO_COARSE
 } from '../build-item-graph/class-map.mjs'
@@ -52,6 +54,17 @@ export function writeItemDetails(db, items) {
     'INSERT OR IGNORE INTO item_base_detail (item_id, slug, cls, grp, icon, tt_en, tt_cn, tt_tw) VALUES (?,?,?,?,?,?,?,?)'
   )
 
+  const insClass = db.prepare(
+    'INSERT OR IGNORE INTO item_class (code, group_code, sort, name_en, name_cn, name_tw) VALUES (?,?,?,?,?,?)'
+  )
+  const existingClasses = new Set(db.prepare('SELECT code FROM item_class').all().map((r) => r.code))
+  const ensureClass = (code, groupCode) => {
+    if (existingClasses.has(code)) return
+    const [cn, tw] = CLASS_LABELS[code] ?? [code, code]
+    insClass.run(code, groupCode || 'other', 900 + existingClasses.size, code, cn, tw)
+    existingClasses.add(code)
+  }
+
   let n = 0
   let currencyBlanked = 0
   db.exec('BEGIN')
@@ -62,6 +75,7 @@ export function writeItemDetails(db, items) {
       const isCurrency = d.group === 'currency'
       const kind = isCurrency ? 'currency' : 'base'
       const classCode = isCurrency ? 'Currency' : resolveBase(d.cls, nameEn) ?? 'Currency'
+      ensureClass(classCode, d.group)
       const id = itemId(kind, nameEn)
       const icon = d.icon ?? null
       // 三语名取自同页 cn/tw 的 tooltip 标题（先写入的域已有名称时不覆盖）
@@ -81,6 +95,7 @@ export function writeItemDetails(db, items) {
     throw err
   }
   console.log(`[build-items] item_base_detail 写入 ${n} 行（通货行 tt_* 置空 ${currencyBlanked}，读侧 JOIN item_currency_detail 取单源）`)
+  enrichItemClasses(db)
   fillSearchKeys(db)
   return n
 }

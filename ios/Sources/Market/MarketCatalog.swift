@@ -8,11 +8,12 @@ let marketCategories: [String: String] = [
     "One Hand Axe": "weapon.oneaxe", "One Hand Mace": "weapon.onemace", "Sceptre": "weapon.sceptre", "Spear": "weapon.spear",
     "Flail": "weapon.flail", "Bow": "weapon.bow", "Staff": "weapon.staff", "Two Hand Sword": "weapon.twosword",
     "Two Hand Axe": "weapon.twoaxe", "Two Hand Mace": "weapon.twomace", "Warstaff": "weapon.warstaff",
-    "Crossbow": "weapon.crossbow", "Talisman": "weapon.talisman",
+    "Crossbow": "weapon.crossbow", "TrapTool": "weapon.trap", "Talisman": "weapon.talisman",
     "Amulet": "accessory.amulet", "Ring": "accessory.ring", "Belt": "accessory.belt",
     "Gloves": "armour.gloves", "Boots": "armour.boots", "Body Armour": "armour.chest", "Helmet": "armour.helmet",
-    "Quiver": "armour.quiver", "Shield": "armour.shield", "Buckler": "armour.buckler", "Focus": "armour.focus",
+    "Quiver": "armour.quiver", "Shield": "armour.shield", "TowerShield": "armour.shield", "Targe": "armour.shield", "CrestShield": "armour.shield", "Buckler": "armour.buckler", "Focus": "armour.focus",
     "Ruby": "jewel", "Emerald": "jewel", "Sapphire": "jewel", "Diamond": "jewel",
+    "Time-Lost Ruby": "jewel", "Time-Lost Emerald": "jewel", "Time-Lost Sapphire": "jewel", "Time-Lost Diamond": "jewel", "Jewel": "jewel",
     "LifeFlask": "flask.life", "ManaFlask": "flask.mana", "Charm": "flask.charm"
 ]
 

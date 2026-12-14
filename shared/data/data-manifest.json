@@ -2,14 +2,14 @@
   "manifestVersion": 1,
   "repo": "Solonggg/pot",
   "branch": "main",
-  "generatedAt": "2026-12-14T03:30:29.094Z",
-  "gameVersion": "0.5.5",
-  "dataRev": "20261214.1",
+  "generatedAt": "2026-12-14T06:52:04.999Z",
+  "gameVersion": "1.0.0",
+  "dataRev": "20261214.2",
   "schemaVersion": 5,
   "db": {
     "path": "shared/data/game.db",
-    "sha256": "fc98fe107268acb77278bad2a3ef1565c2b288db16413fdeed9b97f05fef275a",
-    "size": 23056384
+    "sha256": "8bbfbb333df3e16d79b17da459ea6932f956a5ec57bd8b197b13a36b0928308b",
+    "size": 25931776
   },
   "datSchema": {
     "path": "shared/data/dat-schema.json",
@@ -18,22 +18,22 @@
   },
   "strings": {
     "path": "ios/Resources/strings.json",
-    "sha256": "68704507d5487cbedf139f2bcd5a9652acea1f4922152b17b40aa6e9b2b32c64",
-    "size": 66460
+    "sha256": "eb24d76ae1ce0e01a08bbca9dd2fc292ae944ebd87039507e624aab6b209d26a",
+    "size": 66810
   },
   "assets": {
     "indexPath": "shared/data/assets-manifest.json",
-    "sha256": "5546451a38375d143e7308e72ddf12bae032883e543638b5fa99ccfed71655e3",
-    "size": 146823,
-    "count": 2444
+    "sha256": "46adc3eb7253cc2eacfc7010da4eb3b250fe686a28c84888a62394b6a808fe8d",
+    "size": 169114,
+    "count": 2814
   },
   "tables": {
-    "item_class": 66,
-    "item": 4213,
-    "item_unique_detail": 445,
-    "item_gem_detail": 963,
-    "modifier": 8680,
+    "item_class": 68,
+    "item": 4630,
+    "item_unique_detail": 510,
+    "item_gem_detail": 1174,
+    "modifier": 8428,
     "atlas_map": 103,
-    "league": 6
+    "league": 4
   }
 }

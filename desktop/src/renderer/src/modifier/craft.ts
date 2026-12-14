@@ -202,10 +202,13 @@ function normWeightKey(s: string): string {
 }
 const WEIGHT_CAT: Record<string, string> = { str: 'STR', dex: 'DEX', int: 'INT', str_dex: 'STR/DEX', str_int: 'STR/INT', dex_int: 'DEX/INT', str_dex_int: 'STR/DEX/INT' }
 const WEIGHT_CLASS: Record<string, string> = {
-  Boots: 'BOOTS', Helmet: 'HELMET', 'Body Armour': 'BODY ARMOUR', Gloves: 'GLOVES', Shield: 'SHIELD', Buckler: 'BUCKLER',
+  Boots: 'BOOTS', Helmet: 'HELMET', 'Body Armour': 'BODY ARMOUR', Gloves: 'GLOVES', Shield: 'SHIELD',
+  TowerShield: 'TOWERSHIELD', Targe: 'TARGE', CrestShield: 'CRESTSHIELD', Buckler: 'BUCKLER',
   Amulet: 'AMULET', Ring: 'RING', Belt: 'BELT', Talisman: 'TALISMAN',
   Bow: 'BOW', Crossbow: 'CROSSBOW', Quiver: 'QUIVER', Wand: 'WAND', Staff: 'STAFF', Warstaff: 'WARSTAFF',
-  Sceptre: 'SCEPTRE', Spear: 'SPEAR', Focus: 'FOCUS', 'One Hand Mace': 'ONE HAND MACE', 'Two Hand Mace': 'TWO HAND MACE'
+  Sceptre: 'SCEPTRE', Spear: 'SPEAR', Focus: 'FOCUS', 'One Hand Mace': 'ONE HAND MACE', 'Two Hand Mace': 'TWO HAND MACE',
+  Dagger: 'DAGGER', 'One Hand Sword': 'ONE HAND SWORD', 'Two Hand Sword': 'TWO HAND SWORD',
+  'One Hand Axe': 'ONE HAND AXE', 'Two Hand Axe': 'TWO HAND AXE', Flail: 'FLAIL', TrapTool: 'TRAPTOOL'
 }
 /**
  * 物品类别+属性类别 → modifier_weight 基底名（护甲/盾分属性变体；饰品/武器无属性）。

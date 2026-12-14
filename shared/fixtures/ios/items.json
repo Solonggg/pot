@@ -26,7 +26,9 @@
      ],
      "offhand": [
       "Quivers",
-      "Shields",
+      "Tower_Shields",
+      "Targes",
+      "Crest_Shields",
       "Bucklers",
       "Foci"
      ],
@@ -104,7 +106,9 @@
      "Crossbows",
      "Traps",
      "Quivers",
-     "Shields",
+     "Tower_Shields",
+     "Targes",
+     "Crest_Shields",
      "Bucklers",
      "Foci",
      "Gloves",
@@ -467,27 +471,6 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 52",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "64 Dex",
-         "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
-        },
-        {
          "t": "Level 16",
          "hl": 1
         },
@@ -565,21 +548,14 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 8",
+         "t": "Level 11",
          "hl": 1
         },
         {
          "t": ", "
         },
         {
-         "t": "9 Str",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "9 Dex",
+         "t": "23 Int",
          "hl": 1
         }
        ]
@@ -664,27 +640,6 @@
         },
         {
          "t": "83 Str",
-         "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
-        },
-        {
-         "t": "Level 11",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "23 Str",
          "hl": 1
         }
        ]
@@ -810,6 +765,34 @@
          "t": "Requires: "
         },
         {
+         "t": "Level 72",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "79 Dex",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "79 Int",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
          "t": "Level 78",
          "hl": 1
         },
@@ -838,21 +821,14 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 68",
+         "t": "Level 4",
          "hl": 1
         },
         {
          "t": ", "
         },
         {
-         "t": "67 Dex",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "67 Int",
+         "t": "10 Dex",
          "hl": 1
         }
        ]
@@ -866,14 +842,35 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 4",
+         "t": "Level 8",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 58",
          "hl": 1
         },
         {
          "t": ", "
         },
         {
-         "t": "10 Dex",
+         "t": "32 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "80 Dex",
          "hl": 1
         }
        ]
@@ -929,21 +926,21 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 10",
+         "t": "Level 52",
          "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
         },
         {
-         "t": "Level 15",
+         "t": ", "
+        },
+        {
+         "t": "36 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "36 Dex",
          "hl": 1
         }
        ]
@@ -985,6 +982,20 @@
          "t": "Requires: "
         },
         {
+         "t": "Level 15",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
          "t": "Level 6",
          "hl": 1
         },
@@ -1006,21 +1017,7 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 73",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "67 Str",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "67 Dex",
+         "t": "Level 76",
          "hl": 1
         }
        ]
@@ -1076,27 +1073,6 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 57",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "81 Str",
-         "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
-        },
-        {
          "t": "Level 12",
          "hl": 1
         },
@@ -1118,21 +1094,14 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 49",
+         "t": "Level 56",
          "hl": 1
         },
         {
          "t": ", "
         },
         {
-         "t": "49 Str",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "49 Dex",
+         "t": "79 Dex",
          "hl": 1
         }
        ]
@@ -1146,14 +1115,28 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 56",
+         "t": "Level 67",
          "hl": 1
         },
         {
          "t": ", "
         },
         {
-         "t": "79 Dex",
+         "t": "121 Int",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 10",
          "hl": 1
         }
        ]
@@ -1244,62 +1227,6 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 72",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "115 Dex",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "46 Int",
-         "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
-        },
-        {
-         "t": "Level 58",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "51 Str",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "51 Dex",
-         "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
-        },
-        {
          "t": "Level 34",
          "hl": 1
         },
@@ -1315,6 +1242,34 @@
         },
         {
          "t": "29 Int",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 73",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "67 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "67 Int",
          "hl": 1
         }
        ]
@@ -1356,6 +1311,34 @@
          "t": "Requires: "
         },
         {
+         "t": "Level 74",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "92 Dex",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "72 Int",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
          "t": "Level 79",
          "hl": 1
         },
@@ -1371,6 +1354,34 @@
         },
         {
          "t": "67 Int",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 47",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "54 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "39 Dex",
          "hl": 1
         }
        ]
@@ -1405,21 +1416,63 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 67",
+         "t": "Level 49",
          "hl": 1
         },
         {
          "t": ", "
         },
         {
-         "t": "104 Dex",
+         "t": "78 Int",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 90",
          "hl": 1
         },
         {
          "t": ", "
         },
         {
-         "t": "41 Int",
+         "t": "84 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "84 Dex",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 57",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "101 Int",
          "hl": 1
         }
        ]
@@ -1447,20 +1500,6 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 47",
-         "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
-        },
-        {
          "t": "Level 25",
          "hl": 1
         },
@@ -1469,34 +1508,6 @@
         },
         {
          "t": "46 Int",
-         "hl": 1
-        }
-       ]
-      }
-     ],
-     [
-      {
-       "k": "req",
-       "s": [
-        {
-         "t": "Requires: "
-        },
-        {
-         "t": "Level 46",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "53 Str",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "38 Int",
          "hl": 1
         }
        ]
@@ -1552,6 +1563,34 @@
          "t": "Requires: "
         },
         {
+         "t": "Level 71",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "87 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "62 Dex",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
          "t": "Level 43",
          "hl": 1
         },
@@ -1567,6 +1606,62 @@
         },
         {
          "t": "45 Int",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 9",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "14 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "11 Dex",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
+         "t": "Level 46",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "53 Str",
+         "hl": 1
+        },
+        {
+         "t": ", "
+        },
+        {
+         "t": "38 Dex",
          "hl": 1
         }
        ]
@@ -1608,6 +1703,20 @@
          "t": "Requires: "
         },
         {
+         "t": "Level 64",
+         "hl": 1
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "k": "req",
+       "s": [
+        {
+         "t": "Requires: "
+        },
+        {
          "t": "Level 66",
          "hl": 1
         }
@@ -1622,14 +1731,7 @@
          "t": "Requires: "
         },
         {
-         "t": "Level 64",
-         "hl": 1
-        },
-        {
-         "t": ", "
-        },
-        {
-         "t": "37 Int",
+         "t": "Level 53",
          "hl": 1
         }
        ]
@@ -1731,60 +1833,65 @@
     62,
     51,
     2,
-    52,
     16,
     38,
     75,
-    8,
+    11,
     55,
     60,
     36,
     59,
-    11,
     37,
     39,
     35,
     40,
     50,
+    72,
     78,
-    68,
     4,
+    8,
+    58,
     28,
     27,
-    10,
-    15,
+    52,
     20,
+    15,
     6,
-    73,
+    76,
     42,
     77,
-    57,
     12,
-    49,
     56,
+    67,
+    10,
     44,
     31,
     22,
     7,
-    72,
-    58,
     34,
+    73,
     63,
+    74,
     79,
-    21,
-    67,
-    23,
     47,
+    21,
+    49,
+    90,
+    57,
+    23,
     25,
-    46,
     32,
     14,
     18,
+    71,
     43,
+    9,
+    46,
     24,
     1,
-    66,
     64,
+    66,
+    53,
     0,
     0,
     0,
@@ -1818,7 +1925,9 @@
      "Crossbows",
      "Traps",
      "Quivers",
-     "Shields",
+     "Tower_Shields",
+     "Targes",
+     "Crest_Shields",
      "Bucklers",
      "Foci",
      "Gloves",
@@ -1907,8 +2016,10 @@
     48,
     49,
     50,
-    50,
-    50
+    51,
+    52,
+    52,
+    52
    ]
   },
   {
@@ -1916,17 +2027,22 @@
    "input": {
     "bases": [
      "Grand Cuisses",
+     "Goliath Greathelm",
      "Siphoning Wand",
-     "Burnished Gauntlets",
+     "Deified Crest Shield",
      "Time-Lost Diamond",
+     "Vampiric Longsword",
+     "Barrier Quarterstaff",
      "Blazon Crest Shield",
-     "Armoured Cap",
+     "Plumed Cap",
      "Changeling Talisman",
+     "Piercing Crossbow",
      "Gold Ring",
      "Voodoo Focus",
      "Hermit Garb",
      "Antidote Charm",
      "Hardwood Targe",
+     "Searing Wand",
      "Pathfinder Coat",
      "Broadhead Quiver",
      "Closed Helm",
@@ -1940,9 +2056,12 @@
      "Cinched Boots",
      "Layered Gauntlets",
      "Solar Amulet",
-     "Velour Shoes",
+     "Threaded Shoes",
      "Dousing Charm",
      "Explorer Armour",
+     "Loaded Belt",
+     "Winged Dagger",
+     "Commander Sword",
      "Two-Stone Ring",
      "Visceral Quiver",
      "Double Belt",
@@ -1959,6 +2078,8 @@
      "Gargantuan Life Flask",
      "Iron Buckler",
      "Goldcast Cuffs",
+     "Shortsword",
+     "Gold Amulet",
      "Lattice Sandals",
      "Studded Greatclub",
      "Rusted Cuirass",
@@ -1972,6 +2093,7 @@
      "Unset Ring",
      "Lizardscale Boots",
      "Primed Quiver",
+     "Titan Mitts",
      "Ornate Buckler",
      "Topaz Ring",
      "Sombre Gloves",
@@ -1986,7 +2108,7 @@
      "Havoc Raiment",
      "Silk Robe",
      "Chain Mail",
-     "Wyrm Quarterstaff",
+     "Aeonic Quarterstaff",
      "Viper Cap",
      "Diamond",
      "Heavy Crown",
@@ -1995,6 +2117,7 @@
      "Assassin Garb",
      "Gilded Vestments",
      "Mail Belt",
+     "Anemic Flask",
      "Jingling Crest Shield",
      "Vermeil Circlet",
      "Twig Circlet",
@@ -2003,10 +2126,12 @@
      "Overseer Tablet",
      "Acrid Wand",
      "War Spear",
+     "Gladiator Armour",
      "Fine Belt",
      "Braced Sabatons",
      "Ornate Gauntlets",
      "Emerald Ring",
+     "Clasped Sceptre",
      "Dualstring Bow",
      "Doubled Gauntlets",
      "Twig Focus",
@@ -2023,30 +2148,35 @@
      "Scale Mail",
      "Dyad Crossbow",
      "Bolstered Mitts",
+     "Bloodstone Amulet",
      "Sapphire Ring",
+     "Spiral Wraps",
      "Penetrating Quiver",
      "Warding Quarterstaff",
      "Leather Buckler",
      "Ashen Staff",
+     "Bold Sabatons",
      "Studded Vest",
      "Voltaic Staff",
+     "Arced Blade",
      "Iron Cuirass",
      "Antler Focus",
      "Hunter Hood",
-     "Titan Mitts",
+     "Sickle Sword",
      "Volatile Wand",
      "Pilgrim Vestments",
      "Guarded Helm",
+     "Druidic Staff",
      "Ring",
      "Furtive Wraps",
      "Veridical Chain",
      "Pearl Ring",
-     "Gold Amulet",
      "Venerable Defender",
      "Soldier Greathelm",
      "Stocky Mitts",
      "Artillery Bow",
      "Crescent Targe",
+     "Shaded Mask",
      "Omen Sceptre",
      "Stone Charm",
      "Primal Markings",
@@ -2057,7 +2187,6 @@
      "Ashbark Talisman",
      "Embossed Boots",
      "Revered Vestments",
-     "Threaded Shoes",
      "Tattered Robe",
      "Prismatic Ring",
      "Tribal Mask",
@@ -2066,13 +2195,15 @@
      "Felt Cap",
      "Plate Belt",
      "Ruby",
+     "Galvanic Wand",
      "Rope Cuffs",
      "Vaal Cuirass",
+     "Sanctuary Sword",
      "Brimmed Helm",
      "Abyssal Signet",
      "Firm Bracers",
      "Shrine Sceptre",
-     "Spiral Wraps",
+     "Rattling Sceptre",
      "Heavy Belt",
      "Velvet Cap",
      "Timeless Jewel",
@@ -2080,7 +2211,7 @@
      "Rusted Greathelm",
      "Engraved Bracers",
      "Oak Greathammer",
-     "Armoured Vest",
+     "Adorned Coat",
      "Familial Talisman",
      "Mail Vestments",
      "Sectioned Bracers",
@@ -2088,15 +2219,15 @@
      "Magus Tiara",
      "Shabby Hood",
      "Warden Bow",
-     "Vagabond Armour",
+     "Knight Armour",
      "Visored Helm",
      "Ringmail Gauntlets",
      "Ridged Buckler",
      "Conqueror Plate",
+     "Monument Greaves",
      "Linen Belt",
      "Spiritbone Crown",
-     "Linen Wraps",
-     "Full Plate",
+     "Buckled Wraps",
      "Jewelled Gloves",
      "Gargantuan Mana Flask",
      "Hooded Mask",
@@ -2112,6 +2243,7 @@
      "Straw Sandals",
      "Rampart Tower Shield",
      "Omen Crest Shield",
+     "Cursed Blade",
      "Fine Bracers",
      "Totemic Greatclub",
      "Face Mask",
@@ -2132,19 +2264,24 @@
      "Bone Raiment",
      "Ruby Charm",
      "Glacial Fortress",
+     "Lunar Amulet",
      "Pauascale Gloves",
+     "Frayed Shoes",
      "Wooden Buckler",
      "Suede Bracers",
      "Sigil Crest Shield",
      "Stacked Sabatons",
      "Ultimate Life Flask",
+     "Twilight Longsword",
      "Torn Gloves",
      "Cloaked Mail",
-     "Knight Armour",
+     "Conscripted Instrument",
      "Heartwood Shortbow",
      "Long Quarterstaff",
      "Gauze Wraps",
+     "Burnished Gauntlets",
      "Hunting Shoes",
+     "Maji Platemail",
      "Keth Raiment",
      "Intricate Crest Shield",
      "Serpentscale Coat",
@@ -2158,12 +2295,14 @@
      "Heraldric Tower Shield",
      "Trarthan Cannon",
      "Anchorite Garb",
+     "Scarlet Pendant",
      "Shaman Mantle",
+     "Seaglass Spear",
      "Golden Charm",
      "Plated Buckler",
-     "Lunar Amulet",
      "Runic Fork",
      "Ornate Belt",
+     "Covetous Blade",
      "Corvus Mantle",
      "Flanged Mace",
      "Emblem Crest Shield",
@@ -2173,15 +2312,20 @@
      "Bone Wand",
      "Staunching Charm",
      "Jade Tiara",
+     "Roaring Staff",
      "Warpick",
      "Marching Mace",
      "Kalguuran Forgehammer",
      "Tonal Focus",
+     "Crone Knife",
+     "Featherweight Boots",
      "Aged Cuffs",
      "Covered Sabatons",
+     "Frigid Wand",
+     "Bastard Sword",
      "Temple Maul",
      "Marabout Garb",
-     "Enlightened Robe",
+     "Arcane Raiment",
      "Spiked Buckler",
      "Grand Manchettes",
      "Chiming Staff",
@@ -2190,12 +2334,14 @@
      "Zealot Bow",
      "Spined Bracers",
      "Grand Visage",
+     "Ascetic Garb",
      "Sacrificial Mantle",
      "Long Belt",
      "Helix Spear",
      "Nettle Talisman",
      "Hardwood Spear",
      "Recurve Bow",
+     "Laminate Buckler",
      "Leatherbound Hood",
      "Array Buckler",
      "Lumbering Talisman",
@@ -2204,9 +2350,9 @@
      "Forked Spear",
      "Gelid Staff",
      "Votive Raiment",
-     "Bloodstone Amulet",
      "Exquisite Vest",
      "Rogue Armour",
+     "Full Plate",
      "Grounding Charm",
      "Hexer's Robe",
      "Corsair Cap",
@@ -2214,18 +2360,20 @@
      "Champion Cuirass",
      "Decorated Helm",
      "Tapestry Relic",
+     "Destroyer Mitts",
      "Seal Relic",
      "Heroic Armour",
      "Altar Robe",
-     "Wayfarer Jacket",
-     "Rattling Sceptre",
      "Vase Relic",
      "Wicker Tiara",
      "Cultist Greathammer",
      "Crystal Focus",
      "Azure Amulet",
      "Silver Charm",
+     "Lamellar Mail",
+     "Tribal Bow",
      "Vicious Talisman",
+     "Lavish Crown",
      "Giant Maul",
      "Hewn Mask",
      "Bronze Greaves",
@@ -2233,6 +2381,7 @@
      "Incense Relic",
      "Desolate Crossbow",
      "Sacral Quiver",
+     "Chieftain Cuirass",
      "Tethering Bands",
      "Cleric Vestments",
      "Grand Spear",
@@ -2240,20 +2389,25 @@
      "Kalguuran Cuffs",
      "Scout's Vest",
      "Perching Staff",
+     "Chronal Sceptre",
      "Pyrophyte Staff",
      "Gothic Quarterstaff",
      "Cowled Helm",
      "Vaal Tower Shield",
+     "Volant Quiver",
      "Solid Mask",
      "Ravenous Staff",
      "Shielded Helm",
+     "Rotwood Oar",
      "Permafrost Staff",
      "Withered Wand",
      "Woven Focus",
      "Spired Greathelm",
      "Utility Wraps",
+     "Studded Boots",
      "Pointed Maul",
      "Maraketh Cuirass",
+     "Reefsteel Greaves",
      "Trimmed Greaves",
      "Riveted Mitts",
      "Spiked Club",
@@ -2266,11 +2420,13 @@
      "Plate Gauntlets",
      "Martyr Crown",
      "Tenebrous Crown",
-     "Plated Raiment",
+     "Bloodletting Dagger",
+     "Scholar's Raiment",
      "Beaded Circlet",
      "Sapphire",
      "Plated Vestments",
      "Fanatic Bow",
+     "Wayfarer Jacket",
      "Secured Leggings",
      "Steel Plate",
      "Wrapped Sandals",
@@ -2278,26 +2434,32 @@
      "Crude Bow",
      "Barricade Tower Shield",
      "Feathered Sandals",
+     "Glass Shank",
      "Silk Slippers",
      "Breach Tablet",
      "Painted Tower Shield",
      "Strider Vest",
-     "Scalper's Jacket"
+     "Reckoner Jacket"
     ]
    },
    "output": [
     "Boots",
+    "Helmets",
     "Wands",
-    "Gloves",
+    "Crest_Shields",
     "Jewels",
-    "Shields",
+    "Two_Hand_Swords",
+    "Quarterstaves",
+    "Crest_Shields",
     "Helmets",
     "Talismans",
+    "Crossbows",
     "Rings",
     "Foci",
     "Body_Armours",
     "Charms",
-    "Shields",
+    "Targes",
+    "Wands",
     "Body_Armours",
     "Quivers",
     "Helmets",
@@ -2314,6 +2476,9 @@
     "Boots",
     "Charms",
     "Body_Armours",
+    "Belts",
+    "Daggers",
+    "One_Hand_Swords",
     "Rings",
     "Quivers",
     "Belts",
@@ -2330,6 +2495,8 @@
     "Life_Flasks",
     "Bucklers",
     "Gloves",
+    "One_Hand_Swords",
+    "Amulets",
     "Boots",
     "Two_Hand_Maces",
     "Body_Armours",
@@ -2343,6 +2510,7 @@
     "Rings",
     "Boots",
     "Quivers",
+    "Gloves",
     "Bucklers",
     "Rings",
     "Gloves",
@@ -2350,7 +2518,7 @@
     "Foci",
     "Belts",
     "Spears",
-    "Shields",
+    "Tower_Shields",
     "Two_Hand_Maces",
     "Amulets",
     "Tablet",
@@ -2366,7 +2534,8 @@
     "Body_Armours",
     "Body_Armours",
     "Belts",
-    "Shields",
+    "Mana_Flasks",
+    "Crest_Shields",
     "Helmets",
     "Helmets",
     "Helmets",
@@ -2374,10 +2543,12 @@
     "Tablet",
     "Wands",
     "Spears",
+    "Body_Armours",
     "Belts",
     "Boots",
     "Gloves",
     "Rings",
+    "Sceptres",
     "Bows",
     "Gloves",
     "Foci",
@@ -2386,38 +2557,43 @@
     "Body_Armours",
     "Helmets",
     "Gloves",
-    "Shields",
+    "Tower_Shields",
     "Rings",
     "Gloves",
     "Bows",
-    "Shields",
+    "Tower_Shields",
     "Body_Armours",
     "Crossbows",
     "Gloves",
+    "Amulets",
     "Rings",
+    "Gloves",
     "Quivers",
     "Quarterstaves",
     "Bucklers",
     "Staves",
+    "Boots",
     "Body_Armours",
     "Staves",
+    "Two_Hand_Swords",
     "Body_Armours",
     "Foci",
     "Helmets",
-    "Gloves",
+    "One_Hand_Swords",
     "Wands",
     "Body_Armours",
     "Helmets",
+    "Staves",
     "Rings",
     "Gloves",
     "Amulets",
     "Rings",
-    "Amulets",
-    "Shields",
+    "Targes",
     "Helmets",
     "Gloves",
     "Bows",
-    "Shields",
+    "Targes",
+    "Helmets",
     "Sceptres",
     "Charms",
     "Body_Armours",
@@ -2428,7 +2604,6 @@
     "Talismans",
     "Boots",
     "Body_Armours",
-    "Boots",
     "Body_Armours",
     "Rings",
     "Helmets",
@@ -2437,13 +2612,15 @@
     "Helmets",
     "Belts",
     "Jewels",
+    "Wands",
     "Gloves",
     "Body_Armours",
+    "One_Hand_Swords",
     "Helmets",
     "Rings",
     "Gloves",
     "Sceptres",
-    "Gloves",
+    "Sceptres",
     "Belts",
     "Helmets",
     "Jewels",
@@ -2464,10 +2641,10 @@
     "Gloves",
     "Bucklers",
     "Body_Armours",
+    "Boots",
     "Belts",
     "Helmets",
     "Gloves",
-    "Body_Armours",
     "Gloves",
     "Mana_Flasks",
     "Helmets",
@@ -2481,8 +2658,9 @@
     "Gloves",
     "Body_Armours",
     "Boots",
-    "Shields",
-    "Shields",
+    "Tower_Shields",
+    "Crest_Shields",
+    "Two_Hand_Swords",
     "Gloves",
     "Two_Hand_Maces",
     "Helmets",
@@ -2502,22 +2680,27 @@
     "One_Hand_Maces",
     "Body_Armours",
     "Charms",
-    "Shields",
+    "Tower_Shields",
+    "Amulets",
     "Gloves",
+    "Boots",
     "Bucklers",
     "Gloves",
-    "Shields",
+    "Crest_Shields",
     "Boots",
     "Life_Flasks",
+    "Two_Hand_Swords",
     "Gloves",
     "Body_Armours",
-    "Body_Armours",
+    "Crossbows",
     "Bows",
     "Quarterstaves",
     "Gloves",
+    "Gloves",
     "Boots",
     "Body_Armours",
-    "Shields",
+    "Body_Armours",
+    "Crest_Shields",
     "Body_Armours",
     "Two_Hand_Maces",
     "Body_Armours",
@@ -2526,30 +2709,37 @@
     "Crossbows",
     "Foci",
     "Quivers",
-    "Shields",
+    "Tower_Shields",
     "Crossbows",
     "Body_Armours",
+    "Amulets",
     "Body_Armours",
+    "Spears",
     "Charms",
     "Bucklers",
-    "Amulets",
     "Wands",
     "Belts",
+    "Two_Hand_Swords",
     "Body_Armours",
     "One_Hand_Maces",
-    "Shields",
+    "Crest_Shields",
     "Spears",
     "Body_Armours",
     "Helmets",
     "Wands",
     "Charms",
     "Helmets",
+    "Staves",
     "One_Hand_Maces",
     "One_Hand_Maces",
     "One_Hand_Maces",
     "Foci",
+    "Daggers",
+    "Boots",
     "Gloves",
     "Boots",
+    "Wands",
+    "Two_Hand_Swords",
     "Two_Hand_Maces",
     "Body_Armours",
     "Body_Armours",
@@ -2562,20 +2752,22 @@
     "Gloves",
     "Helmets",
     "Body_Armours",
+    "Body_Armours",
     "Belts",
     "Spears",
     "Talismans",
     "Spears",
     "Bows",
+    "Bucklers",
     "Helmets",
     "Bucklers",
     "Talismans",
-    "Shields",
+    "Tower_Shields",
     "Sceptres",
     "Spears",
     "Staves",
     "Body_Armours",
-    "Amulets",
+    "Body_Armours",
     "Body_Armours",
     "Body_Armours",
     "Charms",
@@ -2585,18 +2777,20 @@
     "Body_Armours",
     "Helmets",
     "Relics",
+    "Gloves",
     "Relics",
     "Body_Armours",
     "Body_Armours",
-    "Body_Armours",
-    "Sceptres",
     "Relics",
     "Helmets",
     "Two_Hand_Maces",
     "Foci",
     "Amulets",
     "Charms",
+    "Body_Armours",
+    "Bows",
     "Talismans",
+    "Helmets",
     "Two_Hand_Maces",
     "Helmets",
     "Boots",
@@ -2604,6 +2798,7 @@
     "Relics",
     "Crossbows",
     "Quivers",
+    "Body_Armours",
     "Gloves",
     "Body_Armours",
     "Spears",
@@ -2611,20 +2806,25 @@
     "Gloves",
     "Body_Armours",
     "Staves",
+    "Sceptres",
     "Staves",
     "Quarterstaves",
     "Helmets",
-    "Shields",
+    "Tower_Shields",
+    "Quivers",
     "Helmets",
     "Staves",
     "Helmets",
+    "Staves",
     "Staves",
     "Wands",
     "Foci",
     "Helmets",
     "Gloves",
+    "Boots",
     "Two_Hand_Maces",
     "Body_Armours",
+    "Boots",
     "Boots",
     "Gloves",
     "One_Hand_Maces",
@@ -2637,21 +2837,24 @@
     "Gloves",
     "Helmets",
     "Helmets",
+    "Daggers",
     "Body_Armours",
     "Helmets",
     "Jewels",
     "Body_Armours",
     "Bows",
+    "Body_Armours",
     "Boots",
     "Body_Armours",
     "Boots",
     "Body_Armours",
     "Bows",
-    "Shields",
+    "Tower_Shields",
     "Boots",
+    "Daggers",
     "Boots",
     "Tablet",
-    "Shields",
+    "Tower_Shields",
     "Body_Armours",
     "Body_Armours"
    ]
@@ -2926,251 +3129,251 @@
      ],
      [
       "秘术溶剂（等级20）",
-      "秘术短匕"
+      "秘法之衣"
      ],
      [
-      "秘术短匕",
+      "秘法之衣",
       "秘术溶剂（等级20）"
      ],
      [
-      "万用腰带",
-      "万用裹手"
+      "Horns of Bynden",
+      "Vow of Noama"
      ],
      [
-      "万用裹手",
-      "万用腰带"
+      "Vow of Noama",
+      "Horns of Bynden"
      ],
      [
-      "传家袖带",
-      "传道士束衣"
+      "优雅护手",
+      "优雅节杖"
      ],
      [
-      "传道士束衣",
-      "传家袖带"
+      "优雅节杖",
+      "优雅护手"
      ],
      [
-      "军官巨盔",
-      "军官手甲"
+      "冈姆的稳重之靴",
+      "军团的进击"
      ],
      [
-      "军官手甲",
-      "军官巨盔"
+      "军团的进击",
+      "冈姆的稳重之靴"
      ],
      [
-      "动能戒指",
-      "努葛玛呼的亲选"
+      "加固塔盾",
+      "加固战靴"
      ],
      [
-      "努葛玛呼的亲选",
-      "动能戒指"
+      "加固战靴",
+      "加固塔盾"
      ],
      [
-      "双联战弩",
-      "双臂弓"
+      "叉尖战矛",
+      "双刃弯刀"
      ],
      [
-      "双臂弓",
-      "双联战弩"
+      "双刃弯刀",
+      "叉尖战矛"
      ],
      [
-      "圣洁法器",
-      "圣洁王冠"
+      "回收之结界符文",
+      "困苦尖啸"
      ],
      [
-      "圣洁王冠",
-      "圣洁法器"
+      "困苦尖啸",
+      "回收之结界符文"
      ],
      [
-      "天选之人",
-      "天顶长衣"
+      "士兵胸甲",
+      "声望符文"
      ],
      [
-      "天顶长衣",
-      "天选之人"
+      "声望符文",
+      "士兵胸甲"
      ],
      [
-      "完美磐石符文",
-      "完美磨蚀精华"
+      "完美增幅石",
+      "完美富豪石"
      ],
      [
-      "完美磨蚀精华",
-      "完美磐石符文"
+      "完美富豪石",
+      "完美增幅石"
      ],
      [
-      "嵌板长衣",
-      "嵌饰背心"
+      "尖刺陷阱",
+      "尘封圣物厅钥匙"
      ],
      [
-      "嵌饰背心",
-      "嵌板长衣"
+      "尘封圣物厅钥匙",
+      "尖刺陷阱"
      ],
      [
-      "强效丰裕精华",
-      "强效冰霜精华"
+      "幽蓝毒舌",
+      "幽蓝毒舌之遗产"
      ],
      [
-      "强效冰霜精华",
-      "强效丰裕精华"
+      "幽蓝毒舌之遗产",
+      "幽蓝毒舌"
      ],
      [
-      "恢弘魔力药剂",
-      "恩吉尔的和谐"
+      "徽纹塔盾",
+      "心木短弓"
      ],
      [
-      "恩吉尔的和谐",
-      "恢弘魔力药剂"
+      "心木短弓",
+      "徽纹塔盾"
      ],
      [
-      "挖掘者",
-      "捷足便鞋"
+      "扩展合金",
+      "扭曲天穹"
      ],
      [
-      "捷足便鞋",
-      "挖掘者"
+      "扭曲天穹",
+      "扩展合金"
      ],
      [
-      "暗影呼唤",
-      "暗影的重负"
+      "施虐者的慈悲",
+      "族卫巨盔"
      ],
      [
-      "暗影的重负",
-      "暗影呼唤"
+      "族卫巨盔",
+      "施虐者的慈悲"
      ],
      [
-      "梦魇拟像裂片",
-      "棘体猪肤"
+      "束带外套",
+      "束带长靴"
      ],
      [
-      "棘体猪肤",
-      "梦魇拟像裂片"
+      "束带长靴",
+      "束带外套"
      ],
      [
-      "死神的袭击之遗产",
-      "死神铰链"
+      "次级行家符文",
+      "次级身躯符文"
      ],
      [
-      "死神铰链",
-      "死神的袭击之遗产"
+      "次级身躯符文",
+      "次级行家符文"
      ],
      [
-      "流丝之雕像",
-      "流光步履"
+      "沉重王冠",
+      "沉重节杖"
      ],
      [
-      "流光步履",
-      "流丝之雕像"
+      "沉重节杖",
+      "沉重王冠"
      ],
      [
-      "灌铅大锤",
-      "火灵箭袋"
+      "深渊石板",
+      "深渊精华"
      ],
      [
-      "火灵箭袋",
-      "灌铅大锤"
+      "深渊精华",
+      "深渊石板"
      ],
      [
-      "狼蛛",
-      "狼骨利爪"
+      "熔解精华",
+      "熔铸塔盾"
      ],
      [
-      "狼骨利爪",
-      "狼蛛"
+      "熔铸塔盾",
+      "熔解精华"
      ],
      [
-      "画师之侍",
-      "畸变巨锤"
+      "珠宝承载者",
+      "珠玉戒指"
      ],
      [
-      "畸变巨锤",
-      "画师之侍"
+      "珠玉戒指",
+      "珠宝承载者"
      ],
      [
-      "神圣之火",
-      "神圣之花"
+      "石拳",
+      "破军巨锤"
      ],
      [
-      "神圣之花",
-      "神圣之火"
+      "破军巨锤",
+      "石拳"
      ],
      [
-      "符文信徒袖带",
-      "符文修行束衣"
+      "稀释的液化愤怒",
+      "稀释的液化贪婪"
      ],
      [
-      "符文修行束衣",
-      "符文信徒袖带"
+      "稀释的液化贪婪",
+      "稀释的液化愤怒"
      ],
      [
-      "符文哥特节杖",
-      "符文哨卫巨盔"
+      "符文勇士头盔",
+      "符文包裹帽"
      ],
      [
-      "符文哨卫巨盔",
-      "符文哥特节杖"
+      "符文包裹帽",
+      "符文勇士头盔"
      ],
      [
-      "符文师匠丝质之袍",
-      "符文师匠亚麻裹手"
+      "符文宽沿之盔",
+      "符文密会手甲"
      ],
      [
-      "符文师匠亚麻裹手",
-      "符文师匠丝质之袍"
+      "符文密会手甲",
+      "符文宽沿之盔"
      ],
      [
-      "符文师匠掩护战靴",
-      "符文师匠掩面之盔"
+      "符文师匠守护节杖",
+      "符文师匠宝石手套"
      ],
      [
-      "符文师匠掩面之盔",
-      "符文师匠掩护战靴"
+      "符文师匠宝石手套",
+      "符文师匠守护节杖"
      ],
      [
-      "符文师匠织造法器",
-      "符文师匠绒皮护腕"
+      "符文师匠疾行者背心",
+      "符文师匠皮制轻盾"
      ],
      [
-      "符文师匠绒皮护腕",
-      "符文师匠织造法器"
+      "符文师匠皮制轻盾",
+      "符文师匠疾行者背心"
      ],
      [
-      "符文师匠骑士护甲",
-      "符文师匠鬼祟裹手"
+      "符文师匠锁子长衣",
+      "符文师匠锁链冠冕"
      ],
      [
-      "符文师匠鬼祟裹手",
-      "符文师匠骑士护甲"
+      "符文师匠锁链冠冕",
+      "符文师匠锁子长衣"
      ],
      [
-      "符文正义袖带",
-      "符文武装长衣"
+      "符文易形魔符",
+      "符文暮光冠冕"
      ],
      [
-      "符文武装长衣",
-      "符文正义袖带"
+      "符文暮光冠冕",
+      "符文易形魔符"
      ],
      [
-      "符文环锁甲",
-      "符文环锁轻盾"
+      "符文狂热弓",
+      "符文狂热者手套"
      ],
      [
-      "符文环锁轻盾",
-      "符文环锁甲"
+      "符文狂热者手套",
+      "符文狂热弓"
      ],
      [
-      "符文缚革护腕",
-      "符文缚革袖带"
+      "符文精锐巨盔",
+      "符文紧弦战弩"
      ],
      [
-      "符文缚革袖带",
-      "符文缚革护腕"
+      "符文紧弦战弩",
+      "符文精锐巨盔"
      ],
      [
-      "符文连身铠甲",
-      "符文遁世束衣"
+      "符文跑者背心",
+      "符文轰炸战弩"
      ],
      [
-      "符文遁世束衣",
-      "符文连身铠甲"
+      "符文轰炸战弩",
+      "符文跑者背心"
      ],
      [
       "符文骑士护手",
@@ -3181,28 +3384,28 @@
       "符文骑士护手"
      ],
      [
-      "细麻布裹手",
-      "织履绑腿"
+      "紫晶戒指",
+      "线缝便鞋"
      ],
      [
-      "织履绑腿",
-      "细麻布裹手"
+      "线缝便鞋",
+      "紫晶戒指"
      ],
      [
-      "能量之刃",
-      "能量辐照石板"
+      "肖佩克的灵核",
+      "肠刺轻盾"
      ],
      [
-      "能量辐照石板",
-      "能量之刃"
+      "肠刺轻盾",
+      "肖佩克的灵核"
+     ],
+     [
+      "萨满斗篷",
+      "萨满绑腿"
      ],
      [
       "萨满绑腿",
-      "萨芙琳的决心"
-     ],
-     [
-      "萨芙琳的决心",
-      "萨满绑腿"
+      "萨满斗篷"
      ],
      [
       "褪色危机碎片",
@@ -3213,44 +3416,44 @@
       "褪色危机碎片"
      ],
      [
-      "踏趾靴之遗产",
-      "蹒跚魔符"
+      "起源核心",
+      "起源火花"
      ],
      [
-      "蹒跚魔符",
-      "踏趾靴之遗产"
+      "起源火花",
+      "起源核心"
      ],
      [
-      "部族弓",
-      "部落之远古符文"
+      "遗弃手镯",
+      "遗忘守卫"
      ],
      [
-      "部落之远古符文",
-      "部族弓"
+      "遗忘守卫",
+      "遗弃手镯"
      ],
      [
-      "银扣便鞋",
-      "银芒荆棘"
+      "铃鸣纹章盾",
+      "铃鸣轻盾"
      ],
      [
-      "银芒荆棘",
-      "银扣便鞋"
+      "铃鸣轻盾",
+      "铃鸣纹章盾"
      ],
      [
-      "阿科扬战矛",
-      "阿维尔之轮"
+      "阿特莫瓦的灵核",
+      "阿特莫瓦的退却灵核"
      ],
      [
-      "阿维尔之轮",
-      "阿科扬战矛"
+      "阿特莫瓦的退却灵核",
+      "阿特莫瓦的灵核"
      ],
      [
-      "飞镖陷阱",
-      "饰印纹章盾"
+      "飞行法令",
+      "饥渴长剑"
      ],
      [
-      "饰印纹章盾",
-      "飞镖陷阱"
+      "饥渴长剑",
+      "飞行法令"
      ]
     ]
    },
@@ -3410,12 +3613,12 @@
    "input": {
     "pairs": [
      [
-      "奇多可之流",
+      "奇術凝矢",
       "奇術熔劑（等級5）"
      ],
      [
       "奇術熔劑（等級5）",
-      "奇多可之流"
+      "奇術凝矢"
      ],
      [
       "奇術熔劑（等級5）",
@@ -3682,220 +3885,220 @@
       "換界石（階級 16）"
      ],
      [
-      "[DNT-Unused] Rune of Chance",
-      "[DNT-Unused] Rune of Confidence"
+      "[DNT-UNUSED] Unused Staff",
+      "Caged Mammoth"
      ],
      [
-      "[DNT-Unused] Rune of Confidence",
-      "[DNT-Unused] Rune of Chance"
+      "Caged Mammoth",
+      "[DNT-UNUSED] Unused Staff"
      ],
      [
-      "低階鍛鐵符文",
-      "低階隔絕精髓"
+      "低階魔力藥劑",
+      "使徒護腿"
      ],
      [
-      "低階隔絕精髓",
-      "低階鍛鐵符文"
+      "使徒護腿",
+      "低階魔力藥劑"
      ],
      [
-      "傳承．神諭",
-      "傳承．突襲"
-     ],
-     [
-      "傳承．突襲",
+      "傳承．破門者",
       "傳承．神諭"
      ],
      [
-      "冰錐鏈錘",
-      "冰錐長杖"
+      "傳承．神諭",
+      "傳承．破門者"
      ],
      [
-      "冰錐長杖",
-      "冰錐鏈錘"
+      "冰冷法杖",
+      "冰寒熔劑"
      ],
      [
-      "卡爾葛腕帶",
-      "卡爾葛鍛造錘"
+      "冰寒熔劑",
+      "冰冷法杖"
      ],
      [
-      "卡爾葛鍛造錘",
-      "卡爾葛腕帶"
+      "卓越維里西姆",
+      "卓越魔力藥劑"
      ],
      [
-      "喪鐘",
-      "單手刀"
+      "卓越魔力藥劑",
+      "卓越維里西姆"
      ],
      [
-      "單手刀",
-      "喪鐘"
+      "咆哮長杖",
+      "咆哮魔符"
      ],
      [
-      "夜曲",
-      "夜梟魔偶"
+      "咆哮魔符",
+      "咆哮長杖"
      ],
      [
-      "夜梟魔偶",
-      "夜曲"
+      "夏烏拉之眼",
+      "夏烏拉的催化劑"
      ],
      [
-      "完美暴風符文",
-      "完美毀滅精髓"
+      "夏烏拉的催化劑",
+      "夏烏拉之眼"
      ],
      [
-      "完美毀滅精髓",
-      "完美暴風符文"
+      "完美心智精髓",
+      "完美心靈符文"
      ],
      [
-      "岩石塔盾",
-      "岩石巨劍"
+      "完美心靈符文",
+      "完美心智精髓"
      ],
      [
-      "岩石巨劍",
-      "岩石塔盾"
+      "層板護手",
+      "山地之息"
      ],
      [
-      "帝國巨盔",
-      "帝國長袍"
+      "山地之息",
+      "層板護手"
      ],
      [
-      "帝國長袍",
-      "帝國巨盔"
+      "帝國之劍",
+      "帝國之掌"
      ],
      [
-      "恆星項鍊",
-      "恆生之戒"
+      "帝國之掌",
+      "帝國之劍"
      ],
      [
-      "恆生之戒",
-      "恆星項鍊"
+      "怒火魔符",
+      "怒視紋章盾"
      ],
      [
-      "接地精髓",
-      "接地護符"
+      "怒視紋章盾",
+      "怒火魔符"
      ],
      [
-      "接地護符",
-      "接地精髓"
+      "排列輕盾",
+      "掘地者"
      ],
      [
-      "暴怒權杖",
-      "暴政之握"
+      "掘地者",
+      "排列輕盾"
      ],
      [
-      "暴政之握",
-      "暴怒權杖"
+      "暗影重擔",
+      "暗暮守夜"
      ],
      [
-      "死靈催化劑",
-      "殉難之冠"
+      "暗暮守夜",
+      "暗影重擔"
      ],
      [
-      "殉難之冠",
-      "死靈催化劑"
+      "歐洛瓦沙拉",
+      "歐派理堤的攻擊靈魂核心"
      ],
      [
-      "液態偏執",
-      "液態厭惡"
+      "歐派理堤的攻擊靈魂核心",
+      "歐洛瓦沙拉"
      ],
      [
-      "液態厭惡",
-      "液態偏執"
+      "流浪者護甲",
+      "流轉的季節"
      ],
      [
-      "烏特雷的傳奇",
-      "烏特雷的星空"
+      "流轉的季節",
+      "流浪者護甲"
      ],
      [
-      "烏特雷的星空",
-      "烏特雷的傳奇"
+      "灰燼行者",
+      "灰燼長杖"
      ],
      [
-      "獰笑之面",
-      "獵者之兜"
+      "灰燼長杖",
+      "灰燼行者"
      ],
      [
-      "獵者之兜",
-      "獰笑之面"
+      "狐狸魔偶",
+      "狡兔魔偶"
      ],
      [
-      "皇族塔盾",
-      "皮克特爪"
+      "狡兔魔偶",
+      "狐狸魔偶"
      ],
      [
-      "皮克特爪",
-      "皇族塔盾"
+      "生皮腰帶",
+      "生皮長靴"
      ],
      [
-      "神諭",
-      "神賜"
+      "生皮長靴",
+      "生皮腰帶"
      ],
      [
-      "神賜",
-      "神諭"
+      "祈雨禱言",
+      "祖靈之約"
      ],
      [
-      "符煉宏偉面紗",
-      "符煉家徽紋章盾"
+      "祖靈之約",
+      "祈雨禱言"
      ],
      [
-      "符煉家徽紋章盾",
-      "符煉宏偉面紗"
+      "符煉假面之盔",
+      "符煉元素使長袍"
      ],
      [
-      "符煉瓦爾胸甲",
-      "符煉生鏽胸甲"
+      "符煉元素使長袍",
+      "符煉假面之盔"
      ],
      [
-      "符煉生鏽胸甲",
-      "符煉瓦爾胸甲"
+      "符煉殘破長袍",
+      "符煉毒蛇便帽"
      ],
      [
-      "符煉重革腰帶",
-      "符煉野性標記"
+      "符煉毒蛇便帽",
+      "符煉殘破長袍"
      ],
      [
-      "符煉野性標記",
-      "符煉重革腰帶"
+      "符煉薩滿披肩",
+      "符煉蛇鱗外套"
      ],
      [
-      "符鍛元素使長袍",
-      "符鍛兇猛巨盔"
+      "符煉蛇鱗外套",
+      "符煉薩滿披肩"
      ],
      [
-      "符鍛兇猛巨盔",
-      "符鍛元素使長袍"
+      "符鍛伐倒巨棍棒",
+      "符鍛使徒護腿"
      ],
      [
-      "符鍛宏偉腿甲",
-      "符鍛宏偉華服"
+      "符鍛使徒護腿",
+      "符鍛伐倒巨棍棒"
      ],
      [
-      "符鍛宏偉華服",
-      "符鍛宏偉腿甲"
+      "符鍛奔走者背心",
+      "符鍛奢華之冠"
      ],
      [
-      "符鍛斗篷之盔",
-      "符鍛斗篷鎖甲"
+      "符鍛奢華之冠",
+      "符鍛奔走者背心"
      ],
      [
-      "符鍛斗篷鎖甲",
-      "符鍛斗篷之盔"
+      "符鍛挑腸輕盾",
+      "符鍛捷足輕鞋"
      ],
      [
-      "符鍛犄角之冠",
-      "符鍛狂戰者巨盔"
+      "符鍛捷足輕鞋",
+      "符鍛挑腸輕盾"
      ],
      [
-      "符鍛狂戰者巨盔",
-      "符鍛犄角之冠"
+      "符鍛潮汐先知披肩",
+      "符鍛烏鋼紋章盾"
      ],
      [
-      "符鍛精製護腕",
-      "符鍛紋刻法器"
+      "符鍛烏鋼紋章盾",
+      "符鍛潮汐先知披肩"
      ],
      [
-      "符鍛紋刻法器",
-      "符鍛精製護腕"
+      "符鍛精妙手套",
+      "符鍛精細長手套"
+     ],
+     [
+      "符鍛精細長手套",
+      "符鍛精妙手套"
      ],
      [
       "符鍛螺旋法器",
@@ -3906,36 +4109,36 @@
       "符鍛螺旋法器"
      ],
      [
-      "符鍛鎧甲護手",
-      "符鍛鏽蝕巨盔"
+      "符鍛鑲嵌圓盾",
+      "符鍛鑲邊脛甲"
      ],
      [
-      "符鍛鏽蝕巨盔",
-      "符鍛鎧甲護手"
+      "符鍛鑲邊脛甲",
+      "符鍛鑲嵌圓盾"
      ],
      [
-      "笨重十字弓",
-      "笨重魔符"
+      "粗劣血石",
+      "粗糙脛甲"
      ],
      [
-      "笨重魔符",
-      "笨重十字弓"
+      "粗糙脛甲",
+      "粗劣血石"
      ],
      [
-      "絲克瑪便鞋",
-      "絲克瑪紋章盾"
+      "綠寶石戒指",
+      "綠獠牙"
      ],
      [
-      "絲克瑪紋章盾",
-      "絲克瑪便鞋"
+      "綠獠牙",
+      "綠寶石戒指"
      ],
      [
-      "聖禮長袍",
-      "聖經聖物"
+      "背信忘義",
+      "能量之刃"
      ],
      [
-      "聖經聖物",
-      "聖禮長袍"
+      "能量之刃",
+      "背信忘義"
      ],
      [
       "華麗腰帶",
@@ -3946,12 +4149,12 @@
       "華麗腰帶"
      ],
      [
-      "裂痕斷片",
-      "裂痕碑牌"
+      "裂痕碑牌",
+      "裂痕精髓"
      ],
      [
-      "裂痕碑牌",
-      "裂痕斷片"
+      "裂痕精髓",
+      "裂痕碑牌"
      ],
      [
       "費爾羅的優雅符文",
@@ -3962,28 +4165,28 @@
       "費爾羅的優雅符文"
      ],
      [
-      "遠古護面盔",
-      "遠古輕盾"
+      "遠古稀釋的液態貪婪",
+      "遠古粉碎符文"
      ],
      [
-      "遠古輕盾",
-      "遠古護面盔"
+      "遠古粉碎符文",
+      "遠古稀釋的液態貪婪"
      ],
      [
-      "鋼尖細杖",
-      "鋼尖輕鞋"
+      "銀河眾星",
+      "銀白索恩"
      ],
      [
-      "鋼尖輕鞋",
-      "鋼尖細杖"
+      "銀白索恩",
+      "銀河眾星"
      ],
      [
-      "開拓者護甲",
-      "闇影呼喚"
+      "閃耀遺鑰",
+      "閃耀長靴"
      ],
      [
-      "闇影呼喚",
-      "開拓者護甲"
+      "閃耀長靴",
+      "閃耀遺鑰"
      ],
      [
       "雙生之弓",
@@ -4431,324 +4634,324 @@
       "Waystone (Tier 16)"
      ],
      [
-      "[DNT-Unused] Rune of Chance",
-      "[DNT-Unused] Rune of Confidence"
+      "[DNT-UNUSED] Unused Staff",
+      "[DNT-UNUSED] Venerable Defender"
      ],
      [
-      "[DNT-Unused] Rune of Confidence",
-      "[DNT-Unused] Rune of Chance"
+      "[DNT-UNUSED] Venerable Defender",
+      "[DNT-UNUSED] Unused Staff"
      ],
      [
-      "Ancient Liquid Envy",
-      "Ancient Liquid Paranoia"
+      "Ancient Mitts",
+      "Ancient Potent Liquid Contempt"
      ],
      [
-      "Ancient Liquid Paranoia",
-      "Ancient Liquid Envy"
+      "Ancient Potent Liquid Contempt",
+      "Ancient Mitts"
      ],
      [
-      "Atziri's Soul Core of Devotion",
-      "Atziri's Soul Core of Inoculation"
+      "Atziri's Splendour",
+      "Atziri's Step"
      ],
      [
-      "Atziri's Soul Core of Inoculation",
-      "Atziri's Soul Core of Devotion"
+      "Atziri's Step",
+      "Atziri's Splendour"
      ],
      [
-      "Blood Price",
-      "Bloodbarrier"
-     ],
-     [
-      "Bloodbarrier",
+      "Blood of the Warrior",
       "Blood Price"
      ],
      [
-      "Carved Majesty",
-      "Carved Mischief"
+      "Blood Price",
+      "Blood of the Warrior"
      ],
      [
-      "Carved Mischief",
-      "Carved Majesty"
+      "Carapace Catalyst",
+      "Carnage Heart"
      ],
      [
-      "Construct Hammer",
-      "Controlled Metamorphosis"
+      "Carnage Heart",
+      "Carapace Catalyst"
      ],
      [
-      "Controlled Metamorphosis",
-      "Construct Hammer"
+      "Concentrated Liquid Suffering",
+      "Condemned Talisman"
      ],
      [
-      "Dart Trap",
-      "Dastard Armour"
+      "Condemned Talisman",
+      "Concentrated Liquid Suffering"
      ],
      [
-      "Dastard Armour",
-      "Dart Trap"
+      "Cumbrous Crossbow",
+      "Cursecarver"
      ],
      [
-      "Dunkelhalt",
-      "Dusk Amulet"
+      "Cursecarver",
+      "Cumbrous Crossbow"
      ],
      [
-      "Dusk Amulet",
-      "Dunkelhalt"
+      "Dream Fragments",
+      "Dreamer's Benediction"
      ],
      [
-      "Essence of Sorcery",
-      "Essence of Thawing"
+      "Dreamer's Benediction",
+      "Dream Fragments"
      ],
      [
-      "Essence of Thawing",
-      "Essence of Sorcery"
+      "Essence of Enhancement",
+      "Essence of Flames"
      ],
      [
-      "Flying Spear",
-      "Font of Power"
+      "Essence of Flames",
+      "Essence of Enhancement"
      ],
      [
-      "Font of Power",
-      "Flying Spear"
+      "Firm Bracers",
+      "Fists of Stone"
      ],
      [
-      "Gold Amulet",
-      "Gold Circlet"
+      "Fists of Stone",
+      "Firm Bracers"
      ],
      [
-      "Gold Circlet",
-      "Gold Amulet"
+      "Gloamgown",
+      "Gloomform"
      ],
      [
-      "Greater Jeweller's Orb",
-      "Greater Life Flask"
+      "Gloomform",
+      "Gloamgown"
      ],
      [
-      "Greater Life Flask",
-      "Greater Jeweller's Orb"
+      "Greater Essence of the Infinite",
+      "Greater Essence of the Mind"
      ],
      [
-      "Heroic Armour",
-      "Heroic Tragedy"
+      "Greater Essence of the Mind",
+      "Greater Essence of the Infinite"
      ],
      [
-      "Heroic Tragedy",
-      "Heroic Armour"
+      "Hedgewitch Assandra's Rune of Wisdom",
+      "Hefty Quarterstaff"
      ],
      [
-      "Iron Ring",
-      "Iron Rune"
+      "Hefty Quarterstaff",
+      "Hedgewitch Assandra's Rune of Wisdom"
      ],
      [
-      "Iron Rune",
-      "Iron Ring"
+      "Inspiration Rune",
+      "Intricate Crest Shield"
      ],
      [
-      "Lattice Sandals",
-      "Lavianga's Spirits"
+      "Intricate Crest Shield",
+      "Inspiration Rune"
      ],
      [
-      "Lavianga's Spirits",
-      "Lattice Sandals"
+      "Kurgal's Gaze",
+      "Lace Hood"
      ],
      [
-      "Legacy of Twisted Empyrean",
-      "Legacy of Tyranny's Grip"
+      "Lace Hood",
+      "Kurgal's Gaze"
      ],
      [
-      "Legacy of Tyranny's Grip",
-      "Legacy of Twisted Empyrean"
+      "Legacy of Seske's Spoon",
+      "Legacy of Shiversting"
      ],
      [
-      "Lunar Quarterstaff",
-      "Lupine Sceptre"
+      "Legacy of Shiversting",
+      "Legacy of Seske's Spoon"
      ],
      [
-      "Lupine Sceptre",
-      "Lunar Quarterstaff"
+      "Liquid Paranoia",
+      "Liquid Verisium"
      ],
      [
-      "Nascent Hope",
-      "Nazir's Judgement"
+      "Liquid Verisium",
+      "Liquid Paranoia"
      ],
      [
-      "Nazir's Judgement",
-      "Nascent Hope"
+      "Molten Hammer",
+      "Molten Shortsword"
      ],
      [
-      "Omen of Sinistral Necromancy",
-      "Omen of the Ancients"
+      "Molten Shortsword",
+      "Molten Hammer"
      ],
      [
-      "Omen of the Ancients",
-      "Omen of Sinistral Necromancy"
+      "Omen of Homogenising Exaltation",
+      "Omen of Light"
      ],
      [
-      "Perfect Essence of Abrasion",
-      "Perfect Essence of Alacrity"
+      "Omen of Light",
+      "Omen of Homogenising Exaltation"
      ],
      [
-      "Perfect Essence of Alacrity",
-      "Perfect Essence of Abrasion"
+      "Pauascale Gloves",
+      "Pearl Buckler"
      ],
      [
-      "Preserved Collarbone",
-      "Preserved Cranium"
+      "Pearl Buckler",
+      "Pauascale Gloves"
      ],
      [
-      "Preserved Cranium",
-      "Preserved Collarbone"
+      "Plated Mitts",
+      "Plated Vestments"
      ],
      [
-      "Refined Uul-Netol's Catalyst",
-      "Refined Xoph's Catalyst"
+      "Plated Vestments",
+      "Plated Mitts"
      ],
      [
-      "Refined Xoph's Catalyst",
-      "Refined Uul-Netol's Catalyst"
+      "Redblade Banner",
+      "Redemption"
      ],
      [
-      "Runeforged Ancestral Mail",
-      "Runeforged Ancestral Tiara"
+      "Redemption",
+      "Redblade Banner"
      ],
      [
-      "Runeforged Ancestral Tiara",
-      "Runeforged Ancestral Mail"
+      "Rune of Liberation",
+      "Rune of Reach"
      ],
      [
-      "Runeforged Commander Greathelm",
-      "Runeforged Composite Bow"
+      "Rune of Reach",
+      "Rune of Liberation"
      ],
      [
-      "Runeforged Composite Bow",
-      "Runeforged Commander Greathelm"
+      "Runeforged Cavalry Boots",
+      "Runeforged Ceremonial Robe"
      ],
      [
-      "Runeforged Familial Talisman",
-      "Runeforged Faridun Mask"
+      "Runeforged Ceremonial Robe",
+      "Runeforged Cavalry Boots"
      ],
      [
-      "Runeforged Faridun Mask",
-      "Runeforged Familial Talisman"
+      "Runeforged Emblem Crest Shield",
+      "Runeforged Embossed Boots"
      ],
      [
-      "Runeforged Hermit Garb",
-      "Runeforged Heroic Armour"
+      "Runeforged Embossed Boots",
+      "Runeforged Emblem Crest Shield"
      ],
      [
-      "Runeforged Heroic Armour",
-      "Runeforged Hermit Garb"
+      "Runeforged Hardwood Targe",
+      "Runeforged Hatungo Garb"
      ],
      [
-      "Runeforged Mystic Raiment",
-      "Runeforged Nettle Talisman"
+      "Runeforged Hatungo Garb",
+      "Runeforged Hardwood Targe"
      ],
      [
-      "Runeforged Nettle Talisman",
-      "Runeforged Mystic Raiment"
+      "Runeforged Morning Star",
+      "Runeforged Mosaic Targe"
      ],
      [
-      "Runeforged Scale Mail",
-      "Runeforged Scalper's Jacket"
+      "Runeforged Mosaic Targe",
+      "Runeforged Morning Star"
      ],
      [
-      "Runeforged Scalper's Jacket",
+      "Runeforged Sandsworn Tiara",
       "Runeforged Scale Mail"
      ],
      [
-      "Runeforged Studded Vest",
-      "Runeforged Sturdy Crossbow"
+      "Runeforged Scale Mail",
+      "Runeforged Sandsworn Tiara"
      ],
      [
-      "Runeforged Sturdy Crossbow",
-      "Runeforged Studded Vest"
+      "Runeforged Swiftstalker Coat",
+      "Runeforged Tasalian Focus"
      ],
      [
-      "Runeforged Woven Cap",
-      "Runeforged Woven Focus"
+      "Runeforged Tasalian Focus",
+      "Runeforged Swiftstalker Coat"
      ],
      [
-      "Runeforged Woven Focus",
-      "Runeforged Woven Cap"
+      "Runeforged Zealot Gauntlets",
+      "Runeforged Zenith Vestments"
      ],
      [
-      "Runemastered Firm Bracers",
-      "Runemastered Full Plate"
+      "Runeforged Zenith Vestments",
+      "Runeforged Zealot Gauntlets"
      ],
      [
-      "Runemastered Full Plate",
-      "Runemastered Firm Bracers"
+      "Runemastered Grand Regalia",
+      "Runemastered Grand Visage"
      ],
      [
-      "Runemastered Primal Markings",
-      "Runemastered Quilted Vest"
+      "Runemastered Grand Visage",
+      "Runemastered Grand Regalia"
      ],
      [
-      "Runemastered Quilted Vest",
-      "Runemastered Primal Markings"
+      "Runemastered Sacrificial Mantle",
+      "Runemastered Sacrificial Regalia"
      ],
      [
-      "Runemastered Velour Shoes",
-      "Runemastered Velvet Cap"
+      "Runemastered Sacrificial Regalia",
+      "Runemastered Sacrificial Mantle"
      ],
      [
-      "Runemastered Velvet Cap",
-      "Runemastered Velour Shoes"
+      "Runemastered Wooden Club",
+      "Runemastered Woven Focus"
      ],
      [
-      "Seastorm Mantle",
-      "Secondary Calamity Fragment"
+      "Runemastered Woven Focus",
+      "Runemastered Wooden Club"
      ],
      [
-      "Secondary Calamity Fragment",
-      "Seastorm Mantle"
+      "Sekheman Crest Shield",
+      "Sentinel Greathelm"
      ],
      [
-      "Slipstrike Vest",
-      "Slivertongue"
+      "Sentinel Greathelm",
+      "Sekheman Crest Shield"
      ],
      [
-      "Slivertongue",
-      "Slipstrike Vest"
+      "Snakepit",
+      "Snakewood Greathammer"
      ],
      [
-      "Steel Plate",
-      "Steelhead Spear"
+      "Snakewood Greathammer",
+      "Snakepit"
      ],
      [
-      "Steelhead Spear",
-      "Steel Plate"
+      "Stellar Amulet",
+      "Stitched Gloves"
      ],
      [
-      "Tenebrous Amulet",
-      "Tenebrous Crown"
+      "Stitched Gloves",
+      "Stellar Amulet"
      ],
      [
-      "Tenebrous Crown",
-      "Tenebrous Amulet"
+      "Tethering Bands",
+      "Tetzlapokal's Desire"
      ],
      [
-      "The Triskelion Reforged",
-      "The Unborn Lich"
+      "Tetzlapokal's Desire",
+      "Tethering Bands"
      ],
      [
-      "The Unborn Lich",
-      "The Triskelion Reforged"
+      "The Wanderer",
+      "The Watcher in the Dark"
      ],
      [
-      "Ulaman's Gaze",
-      "Ultimate Life Flask"
+      "The Watcher in the Dark",
+      "The Wanderer"
      ],
      [
-      "Ultimate Life Flask",
-      "Ulaman's Gaze"
+      "Umbral Garb",
+      "Undying Hate"
      ],
      [
-      "Volatile Wand",
-      "Voll's Protector"
+      "Undying Hate",
+      "Umbral Garb"
      ],
      [
-      "Voll's Protector",
-      "Volatile Wand"
+      "Voltaic Trap",
+      "Voltaxic Rift"
+     ],
+     [
+      "Voltaxic Rift",
+      "Voltaic Trap"
      ]
     ]
    },
@@ -5061,46 +5264,48 @@
     "countByCls": {
      "Omen": 50,
      "Essence": 82,
-     "Augment": 313,
-     "Helmets": 257,
-     "Body_Armours": 348,
+     "Augment": 318,
+     "Helmets": 258,
+     "Body_Armours": 350,
      "Catalysts": 26,
-     "Quarterstaves": 36,
+     "Quarterstaves": 37,
      "Vault_Keys": 25,
      "Foci": 51,
-     "Stackable_Currency": 145,
-     "Boots": 192,
+     "Stackable_Currency": 164,
+     "Boots": 191,
      "Two_Hand_Maces": 40,
      "Bucklers": 49,
-     "Spears": 36,
-     "Shields": 145,
+     "Spears": 37,
+     "Targes": 44,
      "One_Hand_Maces": 36,
-     "Staves": 17,
-     "Gloves": 202,
+     "Staves": 19,
+     "Gloves": 203,
      "Trial_Coins": 5,
      "Rings": 27,
-     "Daggers": 14,
+     "Crest_Shields": 45,
+     "Daggers": 24,
+     "Tower_Shields": 57,
      "Jewels": 9,
      "Map_Fragments": 12,
-     "Amulets": 23,
+     "Amulets": 24,
      "Sceptres": 13,
      "One_Hand_Axes": 13,
-     "Pinnacle_Keys": 10,
-     "Crossbows": 34,
-     "Traps": 13,
-     "Bows": 34,
+     "Pinnacle_Keys": 13,
+     "Traps": 22,
+     "Crossbows": 38,
+     "One_Hand_Swords": 26,
+     "Bows": 36,
      "Talismans": 31,
      "Relics": 7,
-     "Two_Hand_Swords": 13,
-     "Mana_Flasks": 9,
+     "Mana_Flasks": 10,
      "Flails": 13,
      "Quivers": 11,
-     "Belts": 17,
+     "Belts": 18,
      "Life_Flasks": 9,
      "Two_Hand_Axes": 13,
      "Waystones": 16,
-     "One_Hand_Swords": 15,
-     "Wands": 16,
+     "Two_Hand_Swords": 31,
+     "Wands": 17,
      "Claws": 13,
      "Tablet": 8,
      "Incubators": 1,
@@ -5109,24 +5314,24 @@
      "Inscribed_Ultimatum": 1
     },
     "uniqueCountByGrp": {
-     "armour": 187,
-     "weapon": 83,
-     "other": 127,
+     "armour": 177,
+     "weapon": 113,
+     "other": 172,
      "cultivated": 48
     }
    },
    "output": {
     "groupCount": {
-     "weapon": 369,
-     "offhand": 256,
-     "armour": 999,
-     "jewellery": 98,
-     "flask": 31,
+     "weapon": 428,
+     "offhand": 257,
+     "armour": 1002,
+     "jewellery": 100,
+     "flask": 32,
      "jewel": 9,
-     "currency": 621,
-     "map": 52,
+     "currency": 645,
+     "map": 55,
      "other": 32,
-     "unique": 445
+     "unique": 510
     },
     "visibleGroups": [
      "weapon",
@@ -5162,7 +5367,9 @@
      ],
      "offhand": [
       "Quivers",
-      "Shields",
+      "Tower_Shields",
+      "Targes",
+      "Crest_Shields",
       "Bucklers",
       "Foci"
      ],
@@ -7770,7 +7977,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 55",
+           "t": "Level 54",
            "hl": 1
           }
          ]
@@ -7854,7 +8061,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 61",
            "hl": 1
           }
          ]
@@ -7938,7 +8145,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 61",
+           "t": "Level 58",
            "hl": 1
           }
          ]
@@ -8133,6 +8340,84 @@
       "searchKey": "adoniasego|阿多尼娅的自我|阿多尼婭的自我|艾多尼亞的自負|艾多尼亚的自负|adnydzw|ednydzw|adnydzf|ydnydzf"
      },
      {
+      "nameEn": "Agnar",
+      "nameCn": "阿格纳",
+      "nameTw": "艾格納",
+      "grp": "weapon",
+      "base": "Vampiric Longsword",
+      "baseCls": "Two_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 9",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "14 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "11 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "agnar|阿格纳|阿格納|艾格納|艾格纳|agn|egn|ygn"
+     },
+     {
+      "nameEn": "Ako's Answer",
+      "nameCn": "阿科的答案",
+      "nameTw": "艾寇的答案",
+      "grp": "weapon",
+      "base": "Barrier Quarterstaff",
+      "baseCls": "Quarterstaves",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 37",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "52 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "22 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "akosanswer|阿科的答案|艾寇的答案|akdda|ekdda|ykdda"
+     },
+     {
       "nameEn": "Amor Mandragora",
       "nameCn": "爱神曼陀罗",
       "nameTw": "阿莫爾．曼德拉戈拉",
@@ -8156,6 +8441,180 @@
        ]
       },
       "searchKey": "amormandragora|爱神曼陀罗|愛神曼陀羅|阿莫爾曼德拉戈拉|阿莫尔曼德拉戈拉|asmtl|amemdlgl|ememdlgl"
+     },
+     {
+      "nameEn": "Ancestral Arbalest",
+      "nameCn": "先祖劲弩",
+      "nameTw": "先祖鋼弩",
+      "grp": "weapon",
+      "base": "Piercing Crossbow",
+      "baseCls": "Crossbows",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "49 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "49 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "ancestralarbalest|先祖劲弩|先祖勁弩|先祖鋼弩|先祖钢弩|xzjn|xzgn"
+     },
+     {
+      "nameEn": "Ashcaller",
+      "nameCn": "灰烬行者",
+      "nameTw": "灰燼行者",
+      "grp": "weapon",
+      "base": "Searing Wand",
+      "baseCls": "Wands",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 45",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "80 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "ashcaller|灰烬行者|灰燼行者|hjxz|hjhz"
+     },
+     {
+      "nameEn": "Belmund's Bane",
+      "nameCn": "贝尔蒙德之厄",
+      "nameTw": "貝爾蒙德之災",
+      "grp": "weapon",
+      "base": "Winged Dagger",
+      "baseCls": "Daggers",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 61",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "69 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "49 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "belmundsbane|贝尔蒙德之厄|貝爾蒙德之厄|貝爾蒙德之災|贝尔蒙德之灾|bemdze|bemdzz"
+     },
+     {
+      "nameEn": "Benevolence",
+      "nameCn": "仁善之心",
+      "nameTw": "仁",
+      "grp": "weapon",
+      "base": "Commander Sword",
+      "baseCls": "One_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 54",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "44 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "62 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "benevolence|仁善之心|仁|rszx|r"
+     },
+     {
+      "nameEn": "Bluetongue",
+      "nameCn": "幽蓝毒舌",
+      "nameTw": "藍舌",
+      "grp": "weapon",
+      "base": "Shortsword",
+      "baseCls": "One_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 1",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "bluetongue|幽蓝毒舌|幽藍毒舌|藍舌|蓝舌|ylds|ls"
      },
      {
       "nameEn": "Brain Rattler",
@@ -8329,7 +8788,7 @@
       "nameCn": "崩塌视界",
       "nameTw": "崩塌的地平線",
       "grp": "weapon",
-      "base": "Wyrm Quarterstaff",
+      "base": "Aeonic Quarterstaff",
       "baseCls": "Quarterstaves",
       "en": {
        "lines": [
@@ -8340,21 +8799,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 61",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "89 Dex",
+           "t": "84 Dex",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "36 Int",
+           "t": "34 Int",
            "hl": 1
           }
          ]
@@ -8435,8 +8894,40 @@
       "searchKey": "daevataswind|戴瓦塔的幻风|戴瓦塔的幻風|德瓦塔之風|德瓦塔之风|dwtdhf|dwtzf"
      },
      {
+      "nameEn": "Death's Hand",
+      "nameCn": "死神之手",
+      "nameTw": "死神之手",
+      "grp": "weapon",
+      "base": "Clasped Sceptre",
+      "baseCls": "Sceptres",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 36",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "65 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "deathshand|死神之手|sszs"
+     },
+     {
       "nameEn": "Death's Harp",
-      "nameCn": "冥使之琴",
+      "nameCn": "冥使之弦",
       "nameTw": "冥使之琴",
       "grp": "weapon",
       "base": "Dualstring Bow",
@@ -8464,7 +8955,7 @@
         }
        ]
       },
-      "searchKey": "deathsharp|冥使之琴|mszq"
+      "searchKey": "deathsharp|冥使之弦|冥使之琴|mszx|mszq"
      },
      {
       "nameEn": "Doomfletch",
@@ -8617,7 +9108,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 2",
+           "t": "Level 55",
            "hl": 1
           }
          ]
@@ -8625,6 +9116,84 @@
        ]
       },
       "searchKey": "earthbound|地缚杖|地縛杖|地縛者|地缚者|dfz"
+     },
+     {
+      "nameEn": "Edge of Confluence",
+      "nameCn": "汇流之锋",
+      "nameTw": "匯流之刃",
+      "grp": "weapon",
+      "base": "Arced Blade",
+      "baseCls": "Two_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 27",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "33 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "24 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "edgeofconfluence|汇流之锋|匯流之鋒|匯流之刃|汇流之刃|hlzf|hlzr"
+     },
+     {
+      "nameEn": "Elysium",
+      "nameCn": "极乐世界",
+      "nameTw": "至福樂土",
+      "grp": "weapon",
+      "base": "Sickle Sword",
+      "baseCls": "One_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 27",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "24 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "33 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "elysium|极乐世界|極樂世界|至福樂土|至福乐土|jlsj|jysj|zflt|zfyt"
      },
      {
       "nameEn": "Enezun's Charge",
@@ -8657,6 +9226,45 @@
        ]
       },
       "searchKey": "enezunscharge|恩纳尊的职责|恩納尊的職責|艾尼尊的衝鋒|艾尼尊的冲锋|enzdzz|anzdcf|ynzdcf"
+     },
+     {
+      "nameEn": "Ervig's Cane",
+      "nameCn": "厄维格之杖",
+      "nameTw": "厄維格之杖",
+      "grp": "weapon",
+      "base": "Druidic Staff",
+      "baseCls": "Staves",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 11",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "23 Int",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "Str 20",
+           "v": "aug"
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "ervigscane|厄维格之杖|厄維格之杖|ewgzz"
      },
      {
       "nameEn": "Fairgraves' Curse",
@@ -8801,6 +9409,77 @@
       "searchKey": "furyoftheking|君王之怒|帝王之怒|jwzn|dwzn"
      },
      {
+      "nameEn": "Grasp of Undeath",
+      "nameCn": "不死之握",
+      "nameTw": "不死之握",
+      "grp": "weapon",
+      "base": "Galvanic Wand",
+      "baseCls": "Wands",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 25",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "46 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "graspofundeath|不死之握|bszw|fszw"
+     },
+     {
+      "nameEn": "Greentusk",
+      "nameCn": "翠绿獠牙",
+      "nameTw": "綠獠牙",
+      "grp": "weapon",
+      "base": "Sanctuary Sword",
+      "baseCls": "One_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 10",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "11 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "15 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "greentusk|翠绿獠牙|翠綠獠牙|綠獠牙|绿獠牙|clly|lly"
+     },
+     {
       "nameEn": "Guiding Palm of the Eye",
       "nameCn": "眼目之指引之掌",
       "nameTw": "引導之掌：眼",
@@ -8916,6 +9595,70 @@
        ]
       },
       "searchKey": "guidingpalmofthemind|意念之指引之掌|引導之掌靈|引导之掌灵|ynzzyzz|ydzzl"
+     },
+     {
+      "nameEn": "Hand of Weeping Black",
+      "nameCn": "漆黑鸣泣之手",
+      "nameTw": "潸黯之手",
+      "grp": "weapon",
+      "base": "Rattling Sceptre",
+      "baseCls": "Sceptres",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 26",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "handofweepingblack|漆黑鸣泣之手|漆黑鳴泣之手|潸黯之手|qhmqzs|sazs"
+     },
+     {
+      "nameEn": "Hiltless",
+      "nameCn": "无击",
+      "nameTw": "長卷",
+      "grp": "weapon",
+      "base": "Arced Blade",
+      "baseCls": "Two_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 27",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "33 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "24 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "hiltless|无击|無擊|長卷|长卷|wj|mj|cj|zj"
      },
      {
       "nameEn": "Hoghunt",
@@ -9118,14 +9861,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 61",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "114 Dex",
+           "t": "108 Dex",
            "hl": 1
           }
          ]
@@ -9133,6 +9876,45 @@
        ]
       },
       "searchKey": "lioneyesglare|狮眼的战弓|獅眼的戰弓|sydzg"
+     },
+     {
+      "nameEn": "Makoto",
+      "nameCn": "诚之刃",
+      "nameTw": "誠",
+      "grp": "weapon",
+      "base": "Cursed Blade",
+      "baseCls": "Two_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 65",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "79 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "57 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "makoto|诚之刃|誠之刃|誠|诚|czr|c"
      },
      {
       "nameEn": "Marohi Erqi",
@@ -9246,14 +10028,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 61",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "214 Str",
+           "t": "208 Str",
            "v": "aug"
           },
           {
@@ -9324,14 +10106,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 55",
+           "t": "Level 57",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "97 Str",
+           "t": "101 Str",
            "hl": 1
           }
          ]
@@ -9356,14 +10138,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 61",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "114 Str",
+           "t": "108 Str",
            "hl": 1
           }
          ]
@@ -9371,6 +10153,45 @@
        ]
       },
       "searchKey": "olrovasara|欧罗瓦萨拉|歐羅瓦薩拉|歐洛瓦沙拉|欧洛瓦沙拉|olwsl"
+     },
+     {
+      "nameEn": "Oro's Sacrifice",
+      "nameCn": "欧罗的贡品",
+      "nameTw": "歐羅的貢品",
+      "grp": "weapon",
+      "base": "Twilight Longsword",
+      "baseCls": "Two_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 54",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "62 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "44 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "orossacrifice|欧罗的贡品|歐羅的貢品|oldgp"
      },
      {
       "nameEn": "Palm of the Dreamer",
@@ -9410,6 +10231,45 @@
        ]
       },
       "searchKey": "palmofthedreamer|幻梦者之掌|幻夢者之掌|hmzzz"
+     },
+     {
+      "nameEn": "Penance",
+      "nameCn": "悔恨",
+      "nameTw": "贖罪",
+      "grp": "weapon",
+      "base": "Conscripted Instrument",
+      "baseCls": "Crossbows",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 65",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "89 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "89 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "penance|悔恨|贖罪|赎罪|hh|sz"
      },
      {
       "nameEn": "Periphery",
@@ -9523,21 +10383,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 4",
+           "t": "Level 5",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "8 Str",
+           "t": "9 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "8 Dex",
+           "t": "9 Dex",
            "hl": 1
           }
          ]
@@ -9545,6 +10405,31 @@
        ]
       },
       "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
+     },
+     {
+      "nameEn": "Redbeak",
+      "nameCn": "赤红短刃",
+      "nameTw": "赤紅短刃",
+      "grp": "weapon",
+      "base": "Shortsword",
+      "baseCls": "One_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 1",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "redbeak|赤红短刃|赤紅短刃|chdr|cgdr"
      },
      {
       "nameEn": "Redemption",
@@ -9569,14 +10454,14 @@
            "t": ", "
           },
           {
-           "t": "114 Str",
+           "t": "104 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "63 Dex",
+           "t": "52 Dex",
            "hl": 1
           }
          ]
@@ -9584,6 +10469,52 @@
        ]
       },
       "searchKey": "redemption|救赎|救贖|js"
+     },
+     {
+      "nameEn": "Riptide",
+      "nameCn": "激流猎手",
+      "nameTw": "碎浪",
+      "grp": "weapon",
+      "base": "Seaglass Spear",
+      "baseCls": "Spears",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 65",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "29 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "71 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "50 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "riptide|激流猎手|激流獵手|碎浪|jlls|sl"
      },
      {
       "nameEn": "Runeseeker's Call",
@@ -9616,6 +10547,45 @@
        ]
       },
       "searchKey": "runeseekerscall|符文猎手的呼唤|符文獵手的呼喚|符文探求者之喚|符文探求者之唤|fwlsdhh|fwtqzzh"
+     },
+     {
+      "nameEn": "Sable Edge",
+      "nameCn": "玄锋",
+      "nameTw": "漆黑之刃",
+      "grp": "weapon",
+      "base": "Covetous Blade",
+      "baseCls": "Two_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 65",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "84 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "59 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "sableedge|玄锋|玄鋒|漆黑之刃|xf|qhzr"
      },
      {
       "nameEn": "Sacred Flame",
@@ -9714,6 +10684,38 @@
       "searchKey": "sanguinediviner|赤红占卜师|赤紅占卜師|血色聖者|血色圣者|chzbs|chzps|cgzbs|cgzps|xssz"
      },
      {
+      "nameEn": "Screamcatcher",
+      "nameCn": "囚啸之杖",
+      "nameTw": "捕嘯者",
+      "grp": "weapon",
+      "base": "Roaring Staff",
+      "baseCls": "Staves",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 49",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "87 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "screamcatcher|囚啸之杖|囚嘯之杖|捕嘯者|捕啸者|qxzz|bxz"
+     },
+     {
       "nameEn": "Sculpted Suffering",
       "nameCn": "雕琢的苦难",
       "nameTw": "雕刻苦難",
@@ -9801,6 +10803,116 @@
        ]
       },
       "searchKey": "serlesgrit|瑟尔的坚毅|瑟爾的堅毅|瑟雷的毅力|sedjy|sldyl"
+     },
+     {
+      "nameEn": "Seske's Spoon",
+      "nameCn": "塞丝克的汤匙",
+      "nameTw": "瑟絲可的湯匙",
+      "grp": "weapon",
+      "base": "Crone Knife",
+      "baseCls": "Daggers",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 5",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "8 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "seskesspoon|塞丝克的汤匙|塞絲克的湯匙|瑟絲可的湯匙|瑟丝可的汤匙|sskdtc|sskdts|sskdsc|sskdss"
+     },
+     {
+      "nameEn": "Shattered Moon",
+      "nameCn": "裂月",
+      "nameTw": "破碎之月",
+      "grp": "weapon",
+      "base": "Frigid Wand",
+      "baseCls": "Wands",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 45",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "80 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "shatteredmoon|裂月|破碎之月|ly|pszy"
+     },
+     {
+      "nameEn": "Shiversting",
+      "nameCn": "寒光剑",
+      "nameTw": "寒光劍",
+      "grp": "weapon",
+      "base": "Bastard Sword",
+      "baseCls": "Two_Hand_Swords",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 5",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "8 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "shiversting|寒光剑|寒光劍|hgj"
      },
      {
       "nameEn": "Shyaba",
@@ -9960,21 +11072,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 61",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "36 Str",
+           "t": "34 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "89 Dex",
+           "t": "84 Dex",
            "hl": 1
           }
          ]
@@ -10329,6 +11441,38 @@
       "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      },
      {
+      "nameEn": "The Flame of Hope",
+      "nameCn": "希望之火",
+      "nameTw": "希望之火",
+      "grp": "weapon",
+      "base": "Tribal Bow",
+      "baseCls": "Bows",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "89 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "theflameofhope|希望之火|xwzh"
+     },
+     {
       "nameEn": "The Hammer of Faith",
       "nameCn": "信仰之锤",
       "nameTw": "信仰之錘",
@@ -10344,14 +11488,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 61",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "114 Str",
+           "t": "108 Str",
            "hl": 1
           }
          ]
@@ -10376,7 +11520,7 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 77",
+           "t": "Level 75",
            "hl": 1
           },
           {
@@ -10469,6 +11613,38 @@
        ]
       },
       "searchKey": "theravensflock|渡鸦之群|渡鴉之群|渡鴉集束|渡鸦集束|dyzq|dyjs"
+     },
+     {
+      "nameEn": "The Sands of Time",
+      "nameCn": "时之沙",
+      "nameTw": "時間之砂",
+      "grp": "weapon",
+      "base": "Chronal Sceptre",
+      "baseCls": "Sceptres",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "102 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "thesandsoftime|时之沙|時之沙|時間之砂|时间之砂|szs|sjzs"
      },
      {
       "nameEn": "The Searing Touch",
@@ -10572,6 +11748,38 @@
        ]
       },
       "searchKey": "theunbornlich|未生巫妖|未誕生的巫妖|未诞生的巫妖|wswy|wdsdwy"
+     },
+     {
+      "nameEn": "The Watcher in the Dark",
+      "nameCn": "黑暗守望者",
+      "nameTw": "黑暗中的看守者",
+      "grp": "weapon",
+      "base": "Rotwood Oar",
+      "baseCls": "Staves",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 65",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "114 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "thewatcherinthedark|黑暗守望者|黑暗中的看守者|haswz|hazdksz"
      },
      {
       "nameEn": "The Whispering Ice",
@@ -10791,6 +11999,45 @@
       "searchKey": "tyrannysgrip|暴政之握|bzzw|pzzw"
      },
      {
+      "nameEn": "Viper's Pledge",
+      "nameCn": "毒蛇之誓",
+      "nameTw": "毒蛇之誓",
+      "grp": "weapon",
+      "base": "Bloodletting Dagger",
+      "baseCls": "Daggers",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 39",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "46 Dex",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "33 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "viperspledge|毒蛇之誓|dszs|dyzs"
+     },
+     {
       "nameEn": "Voltaxic Rift",
       "nameCn": "魔暴之痕",
       "nameTw": "魔暴之痕",
@@ -10846,264 +12093,379 @@
        ]
       },
       "searchKey": "widowhail|遗孀之雹|遺孀之雹|鰥寡之托|鳏寡之托|yszb|wszb|ggzt"
+     },
+     {
+      "nameEn": "Winter's Bite",
+      "nameCn": "寒冬噬咬",
+      "nameTw": "寒冬嚙蝕",
+      "grp": "weapon",
+      "base": "Glass Shank",
+      "baseCls": "Daggers",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 1",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "wintersbite|寒冬噬咬|寒冬嚙蝕|寒冬啮蚀|hdsy|hdns"
      }
     ]
    },
    "output": {
     "cn": [
-     75,
-     28,
-     47,
-     16,
-     8,
-     44,
-     29,
-     0,
-     4,
-     19,
-     77,
-     48,
-     3,
-     50,
-     49,
-     36,
-     37,
-     34,
-     46,
-     65,
-     18,
-     45,
-     60,
-     38,
-     22,
-     23,
-     21,
-     57,
-     80,
-     5,
-     53,
-     9,
-     61,
-     55,
-     69,
-     82,
-     41,
-     27,
-     58,
-     11,
-     10,
-     54,
-     17,
-     30,
-     39,
-     81,
-     14,
-     15,
-     62,
-     71,
-     52,
+     112,
      73,
-     70,
-     74,
-     64,
-     24,
-     25,
-     78,
-     2,
-     66,
-     51,
+     109,
      6,
-     76,
-     31,
-     67,
-     79,
-     63,
-     40,
-     72,
-     32,
-     35,
-     13,
-     7,
-     33,
-     42,
-     12,
+     103,
      43,
      68,
-     1,
-     56,
      26,
+     32,
+     15,
+     5,
+     74,
+     64,
+     44,
+     0,
+     8,
+     61,
+     33,
+     25,
+     7,
+     11,
+     30,
+     105,
+     70,
+     10,
+     72,
+     71,
+     52,
+     53,
+     50,
+     67,
+     90,
+     29,
+     37,
+     17,
+     66,
+     97,
+     85,
+     55,
+     35,
+     36,
+     34,
+     82,
+     108,
+     12,
+     78,
+     16,
+     86,
+     80,
+     63,
+     95,
+     111,
      59,
-     20
+     42,
+     83,
+     19,
+     18,
+     79,
+     28,
+     92,
+     45,
+     57,
+     110,
+     22,
+     87,
+     27,
+     98,
+     77,
+     69,
+     23,
+     100,
+     96,
+     101,
+     102,
+     89,
+     75,
+     1,
+     38,
+     24,
+     54,
+     65,
+     46,
+     39,
+     40,
+     106,
+     9,
+     91,
+     76,
+     13,
+     104,
+     47,
+     93,
+     107,
+     88,
+     58,
+     99,
+     48,
+     51,
+     2,
+     14,
+     21,
+     49,
+     60,
+     20,
+     4,
+     56,
+     62,
+     94,
+     3,
+     81,
+     41,
+     84,
+     31
     ],
     "tw": [
-     75,
-     28,
-     47,
-     16,
-     8,
-     44,
-     29,
-     0,
-     4,
-     19,
-     77,
-     48,
-     3,
-     50,
-     49,
-     36,
-     37,
-     34,
-     46,
-     65,
-     18,
-     45,
-     60,
-     38,
-     22,
-     21,
-     23,
-     57,
-     80,
-     5,
-     53,
-     9,
-     61,
-     55,
-     69,
-     82,
-     41,
-     27,
-     58,
-     11,
-     10,
-     54,
-     17,
-     30,
-     39,
-     81,
-     14,
-     15,
-     62,
-     71,
-     52,
+     112,
      73,
-     70,
-     74,
-     64,
-     24,
-     25,
-     78,
-     2,
-     66,
-     51,
+     109,
      6,
-     76,
-     31,
-     67,
-     79,
-     63,
-     40,
-     72,
-     32,
-     35,
-     13,
-     7,
-     33,
-     42,
-     12,
+     103,
      43,
      68,
-     1,
-     56,
      26,
+     32,
+     15,
+     5,
+     74,
+     64,
+     44,
+     0,
+     8,
+     61,
+     33,
+     25,
+     7,
+     11,
+     30,
+     105,
+     70,
+     10,
+     72,
+     71,
+     52,
+     53,
+     50,
+     67,
+     90,
+     29,
+     37,
+     17,
+     66,
+     97,
+     85,
+     55,
+     35,
+     34,
+     36,
+     82,
+     108,
+     12,
+     78,
+     16,
+     86,
+     80,
+     63,
+     95,
+     111,
      59,
-     20
+     42,
+     83,
+     19,
+     18,
+     79,
+     28,
+     92,
+     45,
+     57,
+     110,
+     22,
+     87,
+     27,
+     98,
+     77,
+     69,
+     23,
+     100,
+     96,
+     101,
+     102,
+     89,
+     75,
+     1,
+     24,
+     38,
+     54,
+     65,
+     46,
+     39,
+     40,
+     106,
+     9,
+     91,
+     76,
+     13,
+     104,
+     47,
+     93,
+     107,
+     88,
+     58,
+     99,
+     48,
+     51,
+     2,
+     14,
+     21,
+     49,
+     60,
+     20,
+     4,
+     62,
+     56,
+     94,
+     3,
+     81,
+     41,
+     84,
+     31
     ],
     "en": [
-     75,
-     28,
-     47,
-     16,
-     8,
-     0,
-     29,
-     44,
-     4,
-     19,
-     77,
-     48,
-     3,
-     50,
-     49,
-     36,
-     34,
-     37,
-     46,
-     65,
-     18,
-     45,
-     60,
-     21,
-     22,
-     23,
-     38,
-     57,
-     80,
-     5,
-     53,
-     9,
-     61,
-     55,
-     69,
-     82,
-     41,
-     27,
-     58,
-     11,
-     10,
-     54,
-     17,
-     30,
-     39,
-     81,
-     14,
-     15,
-     62,
-     71,
-     52,
-     70,
+     112,
      73,
-     74,
-     64,
-     24,
-     25,
-     78,
-     2,
-     66,
-     51,
+     109,
      6,
-     76,
-     31,
-     67,
-     79,
-     63,
-     40,
-     72,
-     32,
-     35,
-     7,
-     13,
-     33,
-     42,
-     12,
+     103,
      43,
      68,
-     1,
-     56,
      26,
+     32,
+     15,
+     5,
+     74,
+     0,
+     44,
+     64,
+     8,
+     61,
+     33,
+     25,
+     7,
+     11,
+     30,
+     105,
+     70,
+     10,
+     72,
+     71,
+     52,
+     50,
+     53,
+     67,
+     90,
+     29,
+     37,
+     17,
+     66,
+     97,
+     85,
+     34,
+     35,
+     36,
+     55,
+     82,
+     108,
+     12,
+     78,
+     16,
+     86,
+     80,
+     63,
+     95,
+     111,
      59,
-     20
+     42,
+     83,
+     19,
+     18,
+     79,
+     28,
+     92,
+     45,
+     57,
+     110,
+     22,
+     87,
+     27,
+     98,
+     77,
+     69,
+     23,
+     96,
+     100,
+     101,
+     102,
+     89,
+     75,
+     1,
+     24,
+     38,
+     54,
+     46,
+     65,
+     39,
+     40,
+     106,
+     9,
+     91,
+     76,
+     13,
+     104,
+     47,
+     93,
+     107,
+     88,
+     58,
+     99,
+     48,
+     51,
+     2,
+     14,
+     21,
+     49,
+     60,
+     20,
+     4,
+     56,
+     62,
+     94,
+     3,
+     81,
+     41,
+     84,
+     31
     ]
    }
   },
@@ -11773,10 +13135,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Blunt_Quiver",
-      "cls": "Quivers",
+      "slug": "Corvus_Mantle",
+      "cls": "Body_Armours",
       "en": {
-       "name": "Blunt Quiver",
+       "name": "Corvus Mantle",
        "lines": [
         {
          "k": "req",
@@ -11785,77 +13147,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 33",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "钝矢箭袋"
-      },
-      "tw": {
-       "name": "鈍箭袋"
-      },
-      "searchKey": "bluntquiver|钝矢箭袋|鈍矢箭袋|鈍箭袋|钝箭袋|dsjd|djd"
-     },
-     {
-      "slug": "Obliterator_Bow",
-      "cls": "Bows",
-      "en": {
-       "name": "Obliterator Bow",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 78",
+           "t": "Level 67",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "163 Dex",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "毁灭者之弓"
-      },
-      "tw": {
-       "name": "毀滅者之弓"
-      },
-      "searchKey": "obliteratorbow|毁灭者之弓|毀滅者之弓|hmzzg"
-     },
-     {
-      "slug": "Runeforged_Armoured_Cap",
-      "cls": "Helmets",
-      "en": {
-       "name": "Runeforged Armoured Cap",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 65",
+           "t": "67 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "91 Dex",
+           "t": "67 Int",
            "hl": 1
           }
          ]
@@ -11863,27 +13169,90 @@
        ]
       },
       "cn": {
-       "name": "符文覆甲帽"
+       "name": "灵鸦斗篷"
       },
       "tw": {
-       "name": "符鍛裝甲便帽"
+       "name": "烏鴉披肩"
       },
-      "searchKey": "runeforgedarmouredcap|符文覆甲帽|符鍛裝甲便帽|符锻装甲便帽|fwfjm|fdzjbm|fdzjpm"
+      "searchKey": "corvusmantle|灵鸦斗篷|靈鴉斗篷|烏鴉披肩|乌鸦披肩|lydp|wypj"
      },
      {
-      "slug": "Cosmic_Reliquary_Key",
-      "cls": "Vault_Keys",
+      "slug": "Waystone_%28Tier_15%29",
+      "cls": "Waystones",
       "en": {
-       "name": "Cosmic Reliquary Key",
+       "name": "Waystone (Tier 15)",
        "lines": []
       },
       "cn": {
-       "name": "圣物厅钥匙：宇宙"
+       "name": "引路石（ 15 阶）"
       },
       "tw": {
-       "name": "宇宙遺鑰"
+       "name": "換界石（階級 15）"
       },
-      "searchKey": "cosmicreliquarykey|圣物厅钥匙宇宙|聖物廳鑰匙宇宙|宇宙遺鑰|宇宙遗钥|swtysyz|swtycyz|yzyy|yzwy"
+      "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
+     },
+     {
+      "slug": "Runeforged_Plumed_Cap",
+      "cls": "Helmets",
+      "en": {
+       "name": "Runeforged Plumed Cap",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 61",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "86 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "符文羽饰便帽"
+      },
+      "tw": {
+       "name": "符鍛羽毛便帽"
+      },
+      "searchKey": "runeforgedplumedcap|符文羽饰便帽|符文羽飾便帽|符鍛羽毛便帽|符锻羽毛便帽|fwysbm|fwyspm|fdymbm|fdympm"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "白鼬雕像"
+      },
+      "tw": {
+       "name": "白鼬魔偶"
+      },
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -11959,43 +13328,16 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Crown of the Victor",
-      "nameCn": "胜者桂冠",
-      "nameTw": "勝者之冠",
-      "grp": "armour",
-      "base": "Iron Crown",
-      "baseCls": "Helmets",
+      "nameEn": "Cruel Hegemony",
+      "nameCn": "残酷霸权",
+      "nameTw": "殘暴霸權",
+      "grp": "other",
+      "base": "Overseer Tablet",
+      "baseCls": "Tablet",
       "en": {
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 5",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "7 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "7 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
+       "lines": []
       },
-      "searchKey": "crownofthevictor|胜者桂冠|勝者桂冠|勝者之冠|胜者之冠|szgg|szzg"
+      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
      },
      {
       "nameEn": "Hoghunt",
@@ -12023,12 +13365,12 @@
       "searchKey": "hoghunt|猎猪大棒|獵豬大棒|獵豬|猎猪|lzdb|lz"
      },
      {
-      "nameEn": "Prism of Belief",
-      "nameCn": "信念的棱镜",
-      "nameTw": "信仰棱鏡",
-      "grp": "other",
-      "base": "Diamond",
-      "baseCls": "Jewels",
+      "nameEn": "Quill Rain",
+      "nameCn": "骤雨之弦",
+      "nameTw": "驟雨之弦",
+      "grp": "weapon",
+      "base": "Shortbow",
+      "baseCls": "Bows",
       "en": {
        "lines": [
         {
@@ -12038,22 +13380,29 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 20",
+           "t": "Level 5",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "12 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "prismofbelief|信念的棱镜|信念的稜鏡|信仰棱鏡|信仰棱镜|xndlj|sndlj|xylj|xalj|sylj|salj"
+      "searchKey": "quillrain|骤雨之弦|驟雨之弦|zyzx"
      },
      {
-      "nameEn": "The Coming Calamity",
-      "nameCn": "灵魂甲胄",
-      "nameTw": "災難臨頭",
-      "grp": "armour",
-      "base": "Heroic Armour",
-      "baseCls": "Body_Armours",
+      "nameEn": "The Dark Defiler",
+      "nameCn": "黑暗渎神",
+      "nameTw": "黑暗玷汙者",
+      "grp": "weapon",
+      "base": "Rattling Sceptre",
+      "baseCls": "Sceptres",
       "en": {
        "lines": [
         {
@@ -12063,28 +13412,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "67 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "67 Dex",
+           "t": "Level 1",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "thecomingcalamity|灵魂甲胄|靈魂甲冑|災難臨頭|灾难临头|lhjz|znlt"
+      "searchKey": "thedarkdefiler|黑暗渎神|黑暗瀆神|黑暗玷汙者|黑暗玷污者|hads|hadwz"
      }
     ]
    },
@@ -12541,6 +13876,41 @@
       "searchKey": "fracturingorb|破溃宝珠|破潰寶珠|破裂石|pkbz|phbz|pls|pld"
      },
      {
+      "slug": "Searing_Wand",
+      "cls": "Wands",
+      "en": {
+       "name": "Searing Wand",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 45",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "80 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "灼热法杖"
+      },
+      "tw": {
+       "name": "熾炎法杖"
+      },
+      "searchKey": "searingwand|灼热法杖|灼熱法杖|熾炎法杖|炽炎法杖|zrfz|cyfz"
+     },
+     {
       "slug": "Two-Stone_Ring",
       "cls": "Rings",
       "en": {
@@ -12831,7 +14201,7 @@
      },
      {
       "slug": "Soaring_Targe",
-      "cls": "Shields",
+      "cls": "Targes",
       "en": {
        "name": "Soaring Targe",
        "lines": [
@@ -12840,13 +14210,6 @@
          "s": [
           {
            "t": "Requires: "
-          },
-          {
-           "t": "Level 75",
-           "hl": 1
-          },
-          {
-           "t": ", "
           },
           {
            "t": "59 Str",
@@ -13013,7 +14376,7 @@
      },
      {
       "slug": "Runeforged_Glowering_Crest_Shield",
-      "cls": "Shields",
+      "cls": "Crest_Shields",
       "en": {
        "name": "Runeforged Glowering Crest Shield",
        "lines": [
@@ -13066,21 +14429,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 58",
+           "t": "Level 54",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "66 Str",
+           "t": "62 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "47 Int",
+           "t": "44 Int",
            "hl": 1
           }
          ]
@@ -13097,7 +14460,7 @@
      },
      {
       "slug": "Runeforged_Soaring_Targe",
-      "cls": "Shields",
+      "cls": "Targes",
       "en": {
        "name": "Runeforged Soaring Targe",
        "lines": [
@@ -13106,13 +14469,6 @@
          "s": [
           {
            "t": "Requires: "
-          },
-          {
-           "t": "Level 75",
-           "hl": 1
-          },
-          {
-           "t": ", "
           },
           {
            "t": "59 Str",
@@ -13476,8 +14832,50 @@
       "searchKey": "ironring|锻铁戒指|鍛鐵戒指|dtjz"
      },
      {
+      "slug": "Hungering_Longsword",
+      "cls": "Two_Hand_Swords",
+      "en": {
+       "name": "Hungering Longsword",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 67",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "78 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "56 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "饥渴长剑"
+      },
+      "tw": {
+       "name": "饑渴長劍"
+      },
+      "searchKey": "hungeringlongsword|饥渴长剑|飢渴長劍|饑渴長劍|jkcj|jkzj"
+     },
+     {
       "slug": "Glowering_Crest_Shield",
-      "cls": "Shields",
+      "cls": "Crest_Shields",
       "en": {
        "name": "Glowering Crest Shield",
        "lines": [
@@ -13728,21 +15126,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 52",
+           "t": "Level 54",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "72 Str",
+           "t": "75 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "29 Int",
+           "t": "30 Int",
            "hl": 1
           }
          ]
@@ -14089,53 +15487,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Blunt_Quiver",
-      "cls": "Quivers",
-      "en": {
-       "name": "Blunt Quiver",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 33",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "钝矢箭袋"
-      },
-      "tw": {
-       "name": "鈍箭袋"
-      },
-      "searchKey": "bluntquiver|钝矢箭袋|鈍矢箭袋|鈍箭袋|钝箭袋|dsjd|djd"
-     },
-     {
-      "slug": "Waystone_%28Tier_15%29",
-      "cls": "Waystones",
-      "en": {
-       "name": "Waystone (Tier 15)",
-       "lines": []
-      },
-      "cn": {
-       "name": "引路石（ 15 阶）"
-      },
-      "tw": {
-       "name": "換界石（階級 15）"
-      },
-      "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
-     },
-     {
-      "slug": "Runeforged_Armoured_Cap",
+      "slug": "Ancient_Visor",
       "cls": "Helmets",
       "en": {
-       "name": "Runeforged Armoured Cap",
+       "name": "Ancient Visor",
        "lines": [
         {
          "k": "req",
@@ -14151,7 +15506,14 @@
            "t": ", "
           },
           {
-           "t": "91 Dex",
+           "t": "59 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "59 Dex",
            "hl": 1
           }
          ]
@@ -14159,27 +15521,70 @@
        ]
       },
       "cn": {
-       "name": "符文覆甲帽"
+       "name": "远古面甲"
       },
       "tw": {
-       "name": "符鍛裝甲便帽"
+       "name": "遠古護面盔"
       },
-      "searchKey": "runeforgedarmouredcap|符文覆甲帽|符鍛裝甲便帽|符锻装甲便帽|fwfjm|fdzjbm|fdzjpm"
+      "searchKey": "ancientvisor|远古面甲|遠古面甲|遠古護面盔|远古护面盔|ygmj|yghmk"
      },
      {
-      "slug": "Omen_of_the_Blessed",
-      "cls": "Omen",
+      "slug": "Sovereign_Iron",
+      "cls": "Stackable_Currency",
       "en": {
-       "name": "Omen of the Blessed",
+       "name": "Sovereign Iron",
        "lines": []
       },
       "cn": {
-       "name": "祝福预兆"
+       "name": "君王之铁"
       },
       "tw": {
-       "name": "祝福之兆"
+       "name": "君王鐵錠"
       },
-      "searchKey": "omenoftheblessed|祝福预兆|祝福預兆|祝福之兆|zfyz|zfzz"
+      "searchKey": "sovereigniron|君王之铁|君王之鐵|君王铁锭|君王鐵錠|jwzt|jwtd"
+     },
+     {
+      "slug": "Greater_Exalted_Orb",
+      "cls": "Stackable_Currency",
+      "en": {
+       "name": "Greater Exalted Orb",
+       "lines": []
+      },
+      "cn": {
+       "name": "高级崇高石"
+      },
+      "tw": {
+       "name": "高階崇高石"
+      },
+      "searchKey": "greaterexaltedorb|高级崇高石|高級崇高石|高阶崇高石|高階崇高石|gjcgs|gjcgd"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "白鼬雕像"
+      },
+      "tw": {
+       "name": "白鼬魔偶"
+      },
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -14281,21 +15686,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 52",
+           "t": "Level 54",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "41 Str",
+           "t": "42 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "41 Dex",
+           "t": "42 Dex",
            "hl": 1
           }
          ]
@@ -14473,14 +15878,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 52",
+           "t": "Level 54",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "83 Dex",
+           "t": "86 Dex",
            "hl": 1
           }
          ]
@@ -14536,48 +15941,21 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Crown of the Victor",
-      "nameCn": "胜者桂冠",
-      "nameTw": "勝者之冠",
-      "grp": "armour",
-      "base": "Iron Crown",
-      "baseCls": "Helmets",
+      "nameEn": "Cruel Hegemony",
+      "nameCn": "残酷霸权",
+      "nameTw": "殘暴霸權",
+      "grp": "other",
+      "base": "Overseer Tablet",
+      "baseCls": "Tablet",
       "en": {
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 5",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "7 Str",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "7 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
+       "lines": []
       },
-      "searchKey": "crownofthevictor|胜者桂冠|勝者桂冠|勝者之冠|胜者之冠|szgg|szzg"
+      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
      },
      {
-      "nameEn": "Hinekora's Sight",
-      "nameCn": "辛格拉的凝视",
-      "nameTw": "悉妮蔻拉之眼",
+      "nameEn": "Hinekora's Will",
+      "nameCn": "辛格拉的旨意",
+      "nameTw": "悉妮蔻拉之志",
       "grp": "other",
       "base": "Stellar Amulet",
       "baseCls": "Amulets",
@@ -14597,14 +15975,46 @@
         }
        ]
       },
-      "searchKey": "hinekorassight|辛格拉的凝视|辛格拉的凝視|悉妮蔻拉之眼|xgldns|xnklzy"
+      "searchKey": "hinekoraswill|辛格拉的旨意|悉妮蔻拉之志|xgldzy|xnklzz"
      },
      {
-      "nameEn": "Prayers for Rain",
-      "nameCn": "祈雨祷告",
-      "nameTw": "祈雨禱言",
-      "grp": "armour",
-      "base": "Keth Raiment",
+      "nameEn": "Quecholli",
+      "nameCn": "重击之锤",
+      "nameTw": "重擊之錘",
+      "grp": "cultivated",
+      "base": "Crumbling Maul",
+      "baseCls": "Two_Hand_Maces",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 38",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "68 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "quecholli|重击之锤|重擊之錘|zjzc|cjzc"
+     },
+     {
+      "nameEn": "The Covenant",
+      "nameCn": "血誓",
+      "nameTw": "血誓",
+      "grp": "cultivated",
+      "base": "Altar Robe",
       "baseCls": "Body_Armours",
       "en": {
        "lines": [
@@ -14615,46 +16025,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 28",
+           "t": "Level 40",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "47 Int",
+           "t": "65 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "prayersforrain|祈雨祷告|祈雨禱告|祈雨禱言|祈雨祷言|qydg|qydy"
-     },
-     {
-      "nameEn": "The Changing Seasons",
-      "nameCn": "季节变迁",
-      "nameTw": "流轉的季節",
-      "grp": "other",
-      "base": "Seal Relic",
-      "baseCls": "Relics",
-      "en": {
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 64",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "searchKey": "thechangingseasons|季节变迁|季節變遷|流轉的季節|流转的季节|jjbq|lzdjj"
+      "searchKey": "thecovenant|血誓|xs"
      }
     ]
    },
@@ -14664,7 +16049,8 @@
       {
        "cls": "Wands",
        "slugs": [
-        "Offering_Wand"
+        "Offering_Wand",
+        "Searing_Wand"
        ]
       },
       {
@@ -14700,12 +16086,23 @@
        ]
       },
       {
-       "cls": "Shields",
+       "cls": "Two_Hand_Swords",
        "slugs": [
-        "Glowering_Crest_Shield",
-        "Runeforged_Glowering_Crest_Shield",
+        "Hungering_Longsword"
+       ]
+      },
+      {
+       "cls": "Targes",
+       "slugs": [
         "Runeforged_Soaring_Targe",
         "Soaring_Targe"
+       ]
+      },
+      {
+       "cls": "Crest_Shields",
+       "slugs": [
+        "Glowering_Crest_Shield",
+        "Runeforged_Glowering_Crest_Shield"
        ]
       },
       {
@@ -14846,7 +16243,8 @@
       {
        "cls": "Wands",
        "slugs": [
-        "Offering_Wand"
+        "Offering_Wand",
+        "Searing_Wand"
        ]
       },
       {
@@ -14882,12 +16280,23 @@
        ]
       },
       {
-       "cls": "Shields",
+       "cls": "Two_Hand_Swords",
        "slugs": [
-        "Glowering_Crest_Shield",
-        "Runeforged_Glowering_Crest_Shield",
+        "Hungering_Longsword"
+       ]
+      },
+      {
+       "cls": "Targes",
+       "slugs": [
         "Runeforged_Soaring_Targe",
         "Soaring_Targe"
+       ]
+      },
+      {
+       "cls": "Crest_Shields",
+       "slugs": [
+        "Glowering_Crest_Shield",
+        "Runeforged_Glowering_Crest_Shield"
        ]
       },
       {
@@ -15028,7 +16437,8 @@
       {
        "cls": "Wands",
        "slugs": [
-        "Offering_Wand"
+        "Offering_Wand",
+        "Searing_Wand"
        ]
       },
       {
@@ -15064,12 +16474,23 @@
        ]
       },
       {
-       "cls": "Shields",
+       "cls": "Two_Hand_Swords",
        "slugs": [
-        "Glowering_Crest_Shield",
-        "Runeforged_Glowering_Crest_Shield",
+        "Hungering_Longsword"
+       ]
+      },
+      {
+       "cls": "Targes",
+       "slugs": [
         "Runeforged_Soaring_Targe",
         "Soaring_Targe"
+       ]
+      },
+      {
+       "cls": "Crest_Shields",
+       "slugs": [
+        "Glowering_Crest_Shield",
+        "Runeforged_Glowering_Crest_Shield"
        ]
       },
       {
@@ -15503,25 +16924,10 @@
       "searchKey": "runemasteredmouldedmitts|符文师匠铸锻护手|符文師匠鑄鍛護手|符煉鑄模長手套|符炼铸模长手套|fwsjzdhs|flzmcst|flzmzst"
      },
      {
-      "slug": "Archive_Reliquary_Key",
-      "cls": "Vault_Keys",
+      "slug": "Viper_Cap",
+      "cls": "Helmets",
       "en": {
-       "name": "Archive Reliquary Key",
-       "lines": []
-      },
-      "cn": {
-       "name": "圣物厅钥匙：书库"
-      },
-      "tw": {
-       "name": "文書遺鑰"
-      },
-      "searchKey": "archivereliquarykey|圣物厅钥匙书库|聖物廳鑰匙書庫|文書遺鑰|文书遗钥|swtyssk|swtycsk|wsyy|wswy"
-     },
-     {
-      "slug": "Runeforged_Slipstrike_Vest",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Runeforged Slipstrike Vest",
+       "name": "Viper Cap",
        "lines": [
         {
          "k": "req",
@@ -15530,14 +16936,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 70",
+           "t": "Level 38",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "121 Dex",
+           "t": "54 Dex",
            "hl": 1
           }
          ]
@@ -15545,18 +16951,60 @@
        ]
       },
       "cn": {
-       "name": "符文滑击背心"
+       "name": "毒蝰帽"
       },
       "tw": {
-       "name": "符鍛快速打擊背心"
+       "name": "毒蛇便帽"
       },
-      "searchKey": "runeforgedslipstrikevest|符文滑击背心|符文滑擊背心|符鍛快速打擊背心|符锻快速打击背心|fwhjbx|fdksdjbx"
+      "searchKey": "vipercap|毒蝰帽|毒蛇便帽|dkm|dsbm|dspm|dybm|dypm"
      },
      {
-      "slug": "Ancestor_Tower_Shield",
-      "cls": "Shields",
+      "slug": "Quartered_Crest_Shield",
+      "cls": "Crest_Shields",
       "en": {
-       "name": "Ancestor Tower Shield",
+       "name": "Quartered Crest Shield",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 59",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "46 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "46 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "四分纹章盾"
+      },
+      "tw": {
+       "name": "四分紋章盾"
+      },
+      "searchKey": "quarteredcrestshield|四分纹章盾|四分紋章盾|sfwzd"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
        "lines": [
         {
          "k": "req",
@@ -15567,25 +17015,18 @@
           {
            "t": "Level 50",
            "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "71 Str",
-           "hl": 1
           }
          ]
         }
        ]
       },
       "cn": {
-       "name": "先祖塔盾"
+       "name": "白鼬雕像"
       },
       "tw": {
-       "name": "先祖塔盾"
+       "name": "白鼬魔偶"
       },
-      "searchKey": "ancestortowershield|先祖塔盾|xztd"
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -15636,12 +17077,12 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Cruel Hegemony",
-      "nameCn": "残酷霸权",
-      "nameTw": "殘暴霸權",
-      "grp": "other",
-      "base": "Overseer Tablet",
-      "baseCls": "Tablet",
+      "nameEn": "Cursecarver",
+      "nameCn": "刻咒",
+      "nameTw": "咒刻者",
+      "grp": "weapon",
+      "base": "Acrid Wand",
+      "baseCls": "Wands",
       "en": {
        "lines": [
         {
@@ -15651,17 +17092,24 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 33",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "60 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+      "searchKey": "cursecarver|刻咒|咒刻者|kz|zkz"
      },
      {
-      "nameEn": "Horns of Bynden",
+      "nameEn": "Horns of Brynden",
       "nameCn": "柏安登的犄角",
       "nameTw": "賓登之角",
       "grp": "armour",
@@ -15676,22 +17124,22 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 50",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
      },
      {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -15701,29 +17149,36 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 36",
+           "t": "Level 5",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "9 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "The Dark Defiler",
-      "nameCn": "黑暗渎神",
-      "nameTw": "黑暗玷汙者",
+      "nameEn": "The Empty Roar",
+      "nameCn": "空荡怒吼",
+      "nameTw": "空洞怒吼",
       "grp": "weapon",
-      "base": "Rattling Sceptre",
-      "baseCls": "Sceptres",
+      "base": "Cultist Greathammer",
+      "baseCls": "Two_Hand_Maces",
       "en": {
        "lines": [
         {
@@ -15733,14 +17188,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 22",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Str",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "thedarkdefiler|黑暗渎神|黑暗瀆神|黑暗玷汙者|黑暗玷污者|hads|hadwz"
+      "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      }
     ]
    },
@@ -16121,25 +17583,10 @@
       "searchKey": "runemasteredmouldedmitts|符文师匠铸锻护手|符文師匠鑄鍛護手|符煉鑄模長手套|符炼铸模长手套|fwsjzdhs|flzmcst|flzmzst"
      },
      {
-      "slug": "Archive_Reliquary_Key",
-      "cls": "Vault_Keys",
+      "slug": "Viper_Cap",
+      "cls": "Helmets",
       "en": {
-       "name": "Archive Reliquary Key",
-       "lines": []
-      },
-      "cn": {
-       "name": "圣物厅钥匙：书库"
-      },
-      "tw": {
-       "name": "文書遺鑰"
-      },
-      "searchKey": "archivereliquarykey|圣物厅钥匙书库|聖物廳鑰匙書庫|文書遺鑰|文书遗钥|swtyssk|swtycsk|wsyy|wswy"
-     },
-     {
-      "slug": "Runeforged_Slipstrike_Vest",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Runeforged Slipstrike Vest",
+       "name": "Viper Cap",
        "lines": [
         {
          "k": "req",
@@ -16148,14 +17595,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 70",
+           "t": "Level 38",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "121 Dex",
+           "t": "54 Dex",
            "hl": 1
           }
          ]
@@ -16163,18 +17610,60 @@
        ]
       },
       "cn": {
-       "name": "符文滑击背心"
+       "name": "毒蝰帽"
       },
       "tw": {
-       "name": "符鍛快速打擊背心"
+       "name": "毒蛇便帽"
       },
-      "searchKey": "runeforgedslipstrikevest|符文滑击背心|符文滑擊背心|符鍛快速打擊背心|符锻快速打击背心|fwhjbx|fdksdjbx"
+      "searchKey": "vipercap|毒蝰帽|毒蛇便帽|dkm|dsbm|dspm|dybm|dypm"
      },
      {
-      "slug": "Ancestor_Tower_Shield",
-      "cls": "Shields",
+      "slug": "Quartered_Crest_Shield",
+      "cls": "Crest_Shields",
       "en": {
-       "name": "Ancestor Tower Shield",
+       "name": "Quartered Crest Shield",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 59",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "46 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "46 Int",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "四分纹章盾"
+      },
+      "tw": {
+       "name": "四分紋章盾"
+      },
+      "searchKey": "quarteredcrestshield|四分纹章盾|四分紋章盾|sfwzd"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
        "lines": [
         {
          "k": "req",
@@ -16185,25 +17674,18 @@
           {
            "t": "Level 50",
            "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "71 Str",
-           "hl": 1
           }
          ]
         }
        ]
       },
       "cn": {
-       "name": "先祖塔盾"
+       "name": "白鼬雕像"
       },
       "tw": {
-       "name": "先祖塔盾"
+       "name": "白鼬魔偶"
       },
-      "searchKey": "ancestortowershield|先祖塔盾|xztd"
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -16254,12 +17736,12 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Cruel Hegemony",
-      "nameCn": "残酷霸权",
-      "nameTw": "殘暴霸權",
-      "grp": "other",
-      "base": "Overseer Tablet",
-      "baseCls": "Tablet",
+      "nameEn": "Cursecarver",
+      "nameCn": "刻咒",
+      "nameTw": "咒刻者",
+      "grp": "weapon",
+      "base": "Acrid Wand",
+      "baseCls": "Wands",
       "en": {
        "lines": [
         {
@@ -16269,17 +17751,24 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 33",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "60 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+      "searchKey": "cursecarver|刻咒|咒刻者|kz|zkz"
      },
      {
-      "nameEn": "Horns of Bynden",
+      "nameEn": "Horns of Brynden",
       "nameCn": "柏安登的犄角",
       "nameTw": "賓登之角",
       "grp": "armour",
@@ -16294,22 +17783,22 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 50",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
      },
      {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -16319,29 +17808,36 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 36",
+           "t": "Level 5",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "9 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "The Dark Defiler",
-      "nameCn": "黑暗渎神",
-      "nameTw": "黑暗玷汙者",
+      "nameEn": "The Empty Roar",
+      "nameCn": "空荡怒吼",
+      "nameTw": "空洞怒吼",
       "grp": "weapon",
-      "base": "Rattling Sceptre",
-      "baseCls": "Sceptres",
+      "base": "Cultist Greathammer",
+      "baseCls": "Two_Hand_Maces",
       "en": {
        "lines": [
         {
@@ -16351,14 +17847,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 22",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Str",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "thedarkdefiler|黑暗渎神|黑暗瀆神|黑暗玷汙者|黑暗玷污者|hads|hadwz"
+      "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      }
     ]
    },
@@ -16464,10 +17967,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Arced_Claw",
-      "cls": "Claws",
+      "slug": "Ancient_Visor",
+      "cls": "Helmets",
       "en": {
-       "name": "Arced Claw",
+       "name": "Ancient Visor",
        "lines": [
         {
          "k": "req",
@@ -16476,14 +17979,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 33",
+           "t": "Level 65",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "60 Dex",
+           "t": "59 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "59 Dex",
            "hl": 1
           }
          ]
@@ -16491,33 +18001,18 @@
        ]
       },
       "cn": {
-       "name": "弧形利爪"
+       "name": "远古面甲"
       },
       "tw": {
-       "name": "弧形爪"
+       "name": "遠古護面盔"
       },
-      "searchKey": "arcedclaw|弧形利爪|弧形爪|hxlz|hxz"
+      "searchKey": "ancientvisor|远古面甲|遠古面甲|遠古護面盔|远古护面盔|ygmj|yghmk"
      },
      {
-      "slug": "Waystone_%28Tier_14%29",
-      "cls": "Waystones",
+      "slug": "Painted_Crossbow",
+      "cls": "Crossbows",
       "en": {
-       "name": "Waystone (Tier 14)",
-       "lines": []
-      },
-      "cn": {
-       "name": "引路石（ 14 阶）"
-      },
-      "tw": {
-       "name": "換界石（階級 14）"
-      },
-      "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
-     },
-     {
-      "slug": "Shrouded_Vest",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Shrouded Vest",
+       "name": "Painted Crossbow",
        "lines": [
         {
          "k": "req",
@@ -16526,14 +18021,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 16",
+           "t": "Level 51",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "28 Dex",
+           "t": "50 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "50 Dex",
            "hl": 1
           }
          ]
@@ -16541,27 +18043,75 @@
        ]
       },
       "cn": {
-       "name": "蔽影背心"
+       "name": "彩绘战弩"
       },
       "tw": {
-       "name": "籠罩背心"
+       "name": "彩繪十字弓"
       },
-      "searchKey": "shroudedvest|蔽影背心|籠罩背心|笼罩背心|bybx|lzbx"
+      "searchKey": "paintedcrossbow|彩绘战弩|彩繪戰弩|彩繪十字弓|彩绘十字弓|chzn|chszg"
      },
      {
-      "slug": "Cosmic_Reliquary_Key",
-      "cls": "Vault_Keys",
+      "slug": "Runeforged_Defiant_Tower_Shield",
+      "cls": "Tower_Shields",
       "en": {
-       "name": "Cosmic Reliquary Key",
-       "lines": []
+       "name": "Runeforged Defiant Tower Shield",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "82 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
       },
       "cn": {
-       "name": "圣物厅钥匙：宇宙"
+       "name": "符文无畏塔盾"
       },
       "tw": {
-       "name": "宇宙遺鑰"
+       "name": "符鍛忤逆塔盾"
       },
-      "searchKey": "cosmicreliquarykey|圣物厅钥匙宇宙|聖物廳鑰匙宇宙|宇宙遺鑰|宇宙遗钥|swtysyz|swtycyz|yzyy|yzwy"
+      "searchKey": "runeforgeddefianttowershield|符文无畏塔盾|符文無畏塔盾|符鍛忤逆塔盾|符锻忤逆塔盾|fwwwtd|fwmwtd|fdwntd"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "白鼬雕像"
+      },
+      "tw": {
+       "name": "白鼬魔偶"
+      },
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -16708,12 +18258,49 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Crown of the Victor",
-      "nameCn": "胜者桂冠",
-      "nameTw": "勝者之冠",
+      "nameEn": "Cruel Hegemony",
+      "nameCn": "残酷霸权",
+      "nameTw": "殘暴霸權",
+      "grp": "other",
+      "base": "Overseer Tablet",
+      "baseCls": "Tablet",
+      "en": {
+       "lines": []
+      },
+      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+     },
+     {
+      "nameEn": "Horns of Brynden",
+      "nameCn": "柏安登的犄角",
+      "nameTw": "賓登之角",
       "grp": "armour",
-      "base": "Iron Crown",
+      "base": "Rusted Greathelm",
       "baseCls": "Helmets",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+     },
+     {
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -16730,28 +18317,28 @@
            "t": ", "
           },
           {
-           "t": "7 Str",
+           "t": "9 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "7 Int",
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "crownofthevictor|胜者桂冠|勝者桂冠|勝者之冠|胜者之冠|szgg|szzg"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "Horns of Bynden",
-      "nameCn": "柏安登的犄角",
-      "nameTw": "賓登之角",
+      "nameEn": "The Devouring Diadem",
+      "nameCn": "吞噬者王冠",
+      "nameTw": "吞噬之冠",
       "grp": "armour",
-      "base": "Rusted Greathelm",
+      "base": "Wicker Tiara",
       "baseCls": "Helmets",
       "en": {
        "lines": [
@@ -16762,85 +18349,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
-     },
-     {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
-      "en": {
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 36",
+           "t": "Level 10",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "17 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
-     },
-     {
-      "nameEn": "The Dancing Mirage",
-      "nameCn": "跃舞蜃影",
-      "nameTw": "舞動幻影",
-      "grp": "armour",
-      "base": "Wayfarer Jacket",
-      "baseCls": "Body_Armours",
-      "en": {
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 28",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "26 Dex",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "26 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "searchKey": "thedancingmirage|跃舞蜃影|躍舞蜃影|舞動幻影|舞动幻影|ywsy|wdhy"
+      "searchKey": "thedevouringdiadem|吞噬者王冠|吞噬之冠|tszwg|tszg"
      }
     ]
    },
@@ -16922,10 +18445,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Arced_Claw",
-      "cls": "Claws",
+      "slug": "Ancient_Visor",
+      "cls": "Helmets",
       "en": {
-       "name": "Arced Claw",
+       "name": "Ancient Visor",
        "lines": [
         {
          "k": "req",
@@ -16934,14 +18457,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 33",
+           "t": "Level 65",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "60 Dex",
+           "t": "59 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "59 Dex",
            "hl": 1
           }
          ]
@@ -16949,33 +18479,18 @@
        ]
       },
       "cn": {
-       "name": "弧形利爪"
+       "name": "远古面甲"
       },
       "tw": {
-       "name": "弧形爪"
+       "name": "遠古護面盔"
       },
-      "searchKey": "arcedclaw|弧形利爪|弧形爪|hxlz|hxz"
+      "searchKey": "ancientvisor|远古面甲|遠古面甲|遠古護面盔|远古护面盔|ygmj|yghmk"
      },
      {
-      "slug": "Waystone_%28Tier_14%29",
-      "cls": "Waystones",
+      "slug": "Painted_Crossbow",
+      "cls": "Crossbows",
       "en": {
-       "name": "Waystone (Tier 14)",
-       "lines": []
-      },
-      "cn": {
-       "name": "引路石（ 14 阶）"
-      },
-      "tw": {
-       "name": "換界石（階級 14）"
-      },
-      "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
-     },
-     {
-      "slug": "Shrouded_Vest",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Shrouded Vest",
+       "name": "Painted Crossbow",
        "lines": [
         {
          "k": "req",
@@ -16984,14 +18499,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 16",
+           "t": "Level 51",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "28 Dex",
+           "t": "50 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "50 Dex",
            "hl": 1
           }
          ]
@@ -16999,27 +18521,75 @@
        ]
       },
       "cn": {
-       "name": "蔽影背心"
+       "name": "彩绘战弩"
       },
       "tw": {
-       "name": "籠罩背心"
+       "name": "彩繪十字弓"
       },
-      "searchKey": "shroudedvest|蔽影背心|籠罩背心|笼罩背心|bybx|lzbx"
+      "searchKey": "paintedcrossbow|彩绘战弩|彩繪戰弩|彩繪十字弓|彩绘十字弓|chzn|chszg"
      },
      {
-      "slug": "Cosmic_Reliquary_Key",
-      "cls": "Vault_Keys",
+      "slug": "Runeforged_Defiant_Tower_Shield",
+      "cls": "Tower_Shields",
       "en": {
-       "name": "Cosmic Reliquary Key",
-       "lines": []
+       "name": "Runeforged Defiant Tower Shield",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "82 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
       },
       "cn": {
-       "name": "圣物厅钥匙：宇宙"
+       "name": "符文无畏塔盾"
       },
       "tw": {
-       "name": "宇宙遺鑰"
+       "name": "符鍛忤逆塔盾"
       },
-      "searchKey": "cosmicreliquarykey|圣物厅钥匙宇宙|聖物廳鑰匙宇宙|宇宙遺鑰|宇宙遗钥|swtysyz|swtycyz|yzyy|yzwy"
+      "searchKey": "runeforgeddefianttowershield|符文无畏塔盾|符文無畏塔盾|符鍛忤逆塔盾|符锻忤逆塔盾|fwwwtd|fwmwtd|fdwntd"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "白鼬雕像"
+      },
+      "tw": {
+       "name": "白鼬魔偶"
+      },
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -17120,6 +18690,38 @@
       "searchKey": "pariahsembrace|贱民之拥|賤民之擁|草民之擁|草民之拥|jmzy|cmzy"
      },
      {
+      "nameEn": "The Celestial Brace",
+      "nameCn": "天界拥怀",
+      "nameTw": "眾星援護",
+      "grp": "armour",
+      "base": "Destroyer Mitts",
+      "baseCls": "Gloves",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 61",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "76 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "thecelestialbrace|天界拥怀|天界擁懷|眾星援護|众星援护|tjyh|zxyh"
+     },
+     {
       "nameEn": "Ab Aeterno",
       "nameCn": "无始之时",
       "nameTw": "源於永恆",
@@ -17166,12 +18768,49 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Crown of the Victor",
-      "nameCn": "胜者桂冠",
-      "nameTw": "勝者之冠",
+      "nameEn": "Cruel Hegemony",
+      "nameCn": "残酷霸权",
+      "nameTw": "殘暴霸權",
+      "grp": "other",
+      "base": "Overseer Tablet",
+      "baseCls": "Tablet",
+      "en": {
+       "lines": []
+      },
+      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+     },
+     {
+      "nameEn": "Horns of Brynden",
+      "nameCn": "柏安登的犄角",
+      "nameTw": "賓登之角",
       "grp": "armour",
-      "base": "Iron Crown",
+      "base": "Rusted Greathelm",
       "baseCls": "Helmets",
+      "en": {
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+     },
+     {
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -17188,29 +18827,29 @@
            "t": ", "
           },
           {
-           "t": "7 Str",
+           "t": "9 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "7 Int",
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "crownofthevictor|胜者桂冠|勝者桂冠|勝者之冠|胜者之冠|szgg|szzg"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "Horns of Bynden",
-      "nameCn": "柏安登的犄角",
-      "nameTw": "賓登之角",
-      "grp": "armour",
-      "base": "Rusted Greathelm",
-      "baseCls": "Helmets",
+      "nameEn": "The Empty Roar",
+      "nameCn": "空荡怒吼",
+      "nameTw": "空洞怒吼",
+      "grp": "weapon",
+      "base": "Cultist Greathammer",
+      "baseCls": "Two_Hand_Maces",
       "en": {
        "lines": [
         {
@@ -17220,85 +18859,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
-     },
-     {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
-      "en": {
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 36",
+           "t": "Level 22",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "41 Str",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
-     },
-     {
-      "nameEn": "The Dancing Mirage",
-      "nameCn": "跃舞蜃影",
-      "nameTw": "舞動幻影",
-      "grp": "armour",
-      "base": "Wayfarer Jacket",
-      "baseCls": "Body_Armours",
-      "en": {
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 28",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "26 Dex",
-           "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "26 Int",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "searchKey": "thedancingmirage|跃舞蜃影|躍舞蜃影|舞動幻影|舞动幻影|ywsy|wdhy"
+      "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      }
     ]
    },
@@ -17309,6 +18884,7 @@
       {
        "grp": "armour",
        "idx": [
+        3,
         0,
         2
        ]
@@ -17327,6 +18903,7 @@
       {
        "grp": "armour",
        "idx": [
+        3,
         0,
         2
        ]
@@ -17345,6 +18922,7 @@
       {
        "grp": "armour",
        "idx": [
+        3,
         0,
         2
        ]
@@ -17425,10 +19003,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Arced_Claw",
-      "cls": "Claws",
+      "slug": "Ancient_Visor",
+      "cls": "Helmets",
       "en": {
-       "name": "Arced Claw",
+       "name": "Ancient Visor",
        "lines": [
         {
          "k": "req",
@@ -17437,49 +19015,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 33",
+           "t": "Level 65",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "60 Dex",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "弧形利爪"
-      },
-      "tw": {
-       "name": "弧形爪"
-      },
-      "searchKey": "arcedclaw|弧形利爪|弧形爪|hxlz|hxz"
-     },
-     {
-      "slug": "Obliterator_Bow",
-      "cls": "Bows",
-      "en": {
-       "name": "Obliterator Bow",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 78",
+           "t": "59 Str",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "163 Dex",
+           "t": "59 Dex",
            "hl": 1
           }
          ]
@@ -17487,18 +19037,33 @@
        ]
       },
       "cn": {
-       "name": "毁灭者之弓"
+       "name": "远古面甲"
       },
       "tw": {
-       "name": "毀滅者之弓"
+       "name": "遠古護面盔"
       },
-      "searchKey": "obliteratorbow|毁灭者之弓|毀滅者之弓|hmzzg"
+      "searchKey": "ancientvisor|远古面甲|遠古面甲|遠古護面盔|远古护面盔|ygmj|yghmk"
      },
      {
-      "slug": "Ancient_Rune_of_Animosity",
-      "cls": "Augment",
+      "slug": "Waystone_%28Tier_15%29",
+      "cls": "Waystones",
       "en": {
-       "name": "Ancient Rune of Animosity",
+       "name": "Waystone (Tier 15)",
+       "lines": []
+      },
+      "cn": {
+       "name": "引路石（ 15 阶）"
+      },
+      "tw": {
+       "name": "換界石（階級 15）"
+      },
+      "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
+     },
+     {
+      "slug": "Runeforged_Slipstrike_Vest",
+      "cls": "Body_Armours",
+      "en": {
+       "name": "Runeforged Slipstrike Vest",
        "lines": [
         {
          "k": "req",
@@ -17507,42 +19072,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 30",
-           "hl": 1
-          }
-         ]
-        }
-       ]
-      },
-      "cn": {
-       "name": "憎恨之远古符文"
-      },
-      "tw": {
-       "name": "遠古敵意符文"
-      },
-      "searchKey": "ancientruneofanimosity|憎恨之远古符文|憎恨之遠古符文|远古敌意符文|遠古敵意符文|zhzygfw|ygdyfw"
-     },
-     {
-      "slug": "Lizardscale_Boots",
-      "cls": "Boots",
-      "en": {
-       "name": "Lizardscale Boots",
-       "lines": [
-        {
-         "k": "req",
-         "s": [
-          {
-           "t": "Requires: "
-          },
-          {
-           "t": "Level 33",
+           "t": "Level 70",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "45 Dex",
+           "t": "121 Dex",
            "hl": 1
           }
          ]
@@ -17550,12 +19087,47 @@
        ]
       },
       "cn": {
-       "name": "蜥鳞靴"
+       "name": "符文滑击背心"
       },
       "tw": {
-       "name": "蜥蜴鱗長靴"
+       "name": "符鍛快速打擊背心"
       },
-      "searchKey": "lizardscaleboots|蜥鳞靴|蜥鱗靴|蜥蜴鱗長靴|蜥蜴鳞长靴|xlx|xylcx|xylzx"
+      "searchKey": "runeforgedslipstrikevest|符文滑击背心|符文滑擊背心|符鍛快速打擊背心|符锻快速打击背心|fwhjbx|fdksdjbx"
+     },
+     {
+      "slug": "Runeforged_Ornate_Buckler",
+      "cls": "Bucklers",
+      "en": {
+       "name": "Runeforged Ornate Buckler",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 54",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "77 Dex",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "符文华丽轻盾"
+      },
+      "tw": {
+       "name": "符鍛華麗輕盾"
+      },
+      "searchKey": "runeforgedornatebuckler|符文华丽轻盾|符文華麗輕盾|符鍛華麗輕盾|符锻华丽轻盾|fwhlqd|fdhlqd"
      }
     ],
     "uniques": [
@@ -17606,12 +19178,12 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Cruel Hegemony",
-      "nameCn": "残酷霸权",
-      "nameTw": "殘暴霸權",
-      "grp": "other",
-      "base": "Overseer Tablet",
-      "baseCls": "Tablet",
+      "nameEn": "Cursecarver",
+      "nameCn": "刻咒",
+      "nameTw": "咒刻者",
+      "grp": "weapon",
+      "base": "Acrid Wand",
+      "baseCls": "Wands",
       "en": {
        "lines": [
         {
@@ -17621,17 +19193,24 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 33",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "60 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+      "searchKey": "cursecarver|刻咒|咒刻者|kz|zkz"
      },
      {
-      "nameEn": "Horns of Bynden",
+      "nameEn": "Horns of Brynden",
       "nameCn": "柏安登的犄角",
       "nameTw": "賓登之角",
       "grp": "armour",
@@ -17646,22 +19225,22 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 50",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
      },
      {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -17671,29 +19250,36 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 36",
+           "t": "Level 5",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "9 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "The Dark Defiler",
-      "nameCn": "黑暗渎神",
-      "nameTw": "黑暗玷汙者",
+      "nameEn": "The Empty Roar",
+      "nameCn": "空荡怒吼",
+      "nameTw": "空洞怒吼",
       "grp": "weapon",
-      "base": "Rattling Sceptre",
-      "baseCls": "Sceptres",
+      "base": "Cultist Greathammer",
+      "baseCls": "Two_Hand_Maces",
       "en": {
        "lines": [
         {
@@ -17703,14 +19289,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 22",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Str",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "thedarkdefiler|黑暗渎神|黑暗瀆神|黑暗玷汙者|黑暗玷污者|hads|hadwz"
+      "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      }
     ]
    },
@@ -17822,10 +19415,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Arced_Claw",
-      "cls": "Claws",
+      "slug": "Blunt_Quiver",
+      "cls": "Quivers",
       "en": {
-       "name": "Arced Claw",
+       "name": "Blunt Quiver",
        "lines": [
         {
          "k": "req",
@@ -17836,46 +19429,39 @@
           {
            "t": "Level 33",
            "hl": 1
-          },
-          {
-           "t": ", "
-          },
-          {
-           "t": "60 Dex",
-           "hl": 1
           }
          ]
         }
        ]
       },
       "cn": {
-       "name": "弧形利爪"
+       "name": "钝矢箭袋"
       },
       "tw": {
-       "name": "弧形爪"
+       "name": "鈍箭袋"
       },
-      "searchKey": "arcedclaw|弧形利爪|弧形爪|hxlz|hxz"
+      "searchKey": "bluntquiver|钝矢箭袋|鈍矢箭袋|鈍箭袋|钝箭袋|dsjd|djd"
      },
      {
-      "slug": "Waystone_%28Tier_14%29",
+      "slug": "Waystone_%28Tier_16%29",
       "cls": "Waystones",
       "en": {
-       "name": "Waystone (Tier 14)",
+       "name": "Waystone (Tier 16)",
        "lines": []
       },
       "cn": {
-       "name": "引路石（ 14 阶）"
+       "name": "引路石（ 16 阶）"
       },
       "tw": {
-       "name": "換界石（階級 14）"
+       "name": "換界石（階級 16）"
       },
       "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
      },
      {
-      "slug": "Chieftain_Cuirass",
-      "cls": "Body_Armours",
+      "slug": "Runeforged_Plumed_Cap",
+      "cls": "Helmets",
       "en": {
-       "name": "Chieftain Cuirass",
+       "name": "Runeforged Plumed Cap",
        "lines": [
         {
          "k": "req",
@@ -17884,14 +19470,14 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 50",
+           "t": "Level 61",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "80 Str",
+           "t": "86 Dex",
            "hl": 1
           }
          ]
@@ -17899,27 +19485,40 @@
        ]
       },
       "cn": {
-       "name": "酋长胸甲"
+       "name": "符文羽饰便帽"
       },
       "tw": {
-       "name": "酋長胸甲"
+       "name": "符鍛羽毛便帽"
       },
-      "searchKey": "chieftaincuirass|酋长胸甲|酋長胸甲|qzxj|qcxj"
+      "searchKey": "runeforgedplumedcap|符文羽饰便帽|符文羽飾便帽|符鍛羽毛便帽|符锻羽毛便帽|fwysbm|fwyspm|fdymbm|fdympm"
      },
      {
-      "slug": "Test_of_Cunning_Barya",
-      "cls": "Trial_Coins",
+      "slug": "Legacy_of_Ironbound",
+      "cls": "Augment",
       "en": {
-       "name": "Test of Cunning Barya",
-       "lines": []
+       "name": "Legacy of Ironbound",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 65",
+           "hl": 1
+          }
+         ]
+        }
+       ]
       },
       "cn": {
-       "name": "灵巧测试硬币"
+       "name": "铁箍战弓之遗产"
       },
       "tw": {
-       "name": "計謀的測試代幣"
+       "name": "傳承．鐵縛者"
       },
-      "searchKey": "testofcunningbarya|灵巧测试硬币|靈巧測試硬幣|計謀的測試代幣|计谋的测试代币|lqcsyb|jmdcsdb"
+      "searchKey": "legacyofironbound|铁箍战弓之遗产|鐵箍戰弓之遺產|傳承鐵縛者|传承铁缚者|tgzgzyc|tgzgzwc|cctfz|zctfz"
      }
     ],
     "uniques": [
@@ -17970,12 +19569,12 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Cruel Hegemony",
-      "nameCn": "残酷霸权",
-      "nameTw": "殘暴霸權",
-      "grp": "other",
-      "base": "Overseer Tablet",
-      "baseCls": "Tablet",
+      "nameEn": "Cursecarver",
+      "nameCn": "刻咒",
+      "nameTw": "咒刻者",
+      "grp": "weapon",
+      "base": "Acrid Wand",
+      "baseCls": "Wands",
       "en": {
        "lines": [
         {
@@ -17985,17 +19584,24 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 33",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "60 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+      "searchKey": "cursecarver|刻咒|咒刻者|kz|zkz"
      },
      {
-      "nameEn": "Horns of Bynden",
+      "nameEn": "Horns of Brynden",
       "nameCn": "柏安登的犄角",
       "nameTw": "賓登之角",
       "grp": "armour",
@@ -18010,22 +19616,22 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 50",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
      },
      {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -18035,29 +19641,36 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 36",
+           "t": "Level 5",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "9 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "The Dark Defiler",
-      "nameCn": "黑暗渎神",
-      "nameTw": "黑暗玷汙者",
+      "nameEn": "The Empty Roar",
+      "nameCn": "空荡怒吼",
+      "nameTw": "空洞怒吼",
       "grp": "weapon",
-      "base": "Rattling Sceptre",
-      "baseCls": "Sceptres",
+      "base": "Cultist Greathammer",
+      "baseCls": "Two_Hand_Maces",
       "en": {
        "lines": [
         {
@@ -18067,14 +19680,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 22",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Str",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "thedarkdefiler|黑暗渎神|黑暗瀆神|黑暗玷汙者|黑暗玷污者|hads|hadwz"
+      "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      }
     ]
    },
@@ -18135,10 +19755,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Arced_Claw",
-      "cls": "Claws",
+      "slug": "Ancient_Visor",
+      "cls": "Helmets",
       "en": {
-       "name": "Arced Claw",
+       "name": "Ancient Visor",
        "lines": [
         {
          "k": "req",
@@ -18147,14 +19767,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 33",
+           "t": "Level 65",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "60 Dex",
+           "t": "59 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "59 Dex",
            "hl": 1
           }
          ]
@@ -18162,33 +19789,18 @@
        ]
       },
       "cn": {
-       "name": "弧形利爪"
+       "name": "远古面甲"
       },
       "tw": {
-       "name": "弧形爪"
+       "name": "遠古護面盔"
       },
-      "searchKey": "arcedclaw|弧形利爪|弧形爪|hxlz|hxz"
+      "searchKey": "ancientvisor|远古面甲|遠古面甲|遠古護面盔|远古护面盔|ygmj|yghmk"
      },
      {
-      "slug": "Waystone_%28Tier_14%29",
-      "cls": "Waystones",
+      "slug": "Painted_Crossbow",
+      "cls": "Crossbows",
       "en": {
-       "name": "Waystone (Tier 14)",
-       "lines": []
-      },
-      "cn": {
-       "name": "引路石（ 14 阶）"
-      },
-      "tw": {
-       "name": "換界石（階級 14）"
-      },
-      "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
-     },
-     {
-      "slug": "Shrouded_Vest",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Shrouded Vest",
+       "name": "Painted Crossbow",
        "lines": [
         {
          "k": "req",
@@ -18197,14 +19809,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 16",
+           "t": "Level 51",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "28 Dex",
+           "t": "50 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "50 Dex",
            "hl": 1
           }
          ]
@@ -18212,27 +19831,75 @@
        ]
       },
       "cn": {
-       "name": "蔽影背心"
+       "name": "彩绘战弩"
       },
       "tw": {
-       "name": "籠罩背心"
+       "name": "彩繪十字弓"
       },
-      "searchKey": "shroudedvest|蔽影背心|籠罩背心|笼罩背心|bybx|lzbx"
+      "searchKey": "paintedcrossbow|彩绘战弩|彩繪戰弩|彩繪十字弓|彩绘十字弓|chzn|chszg"
      },
      {
-      "slug": "Cosmic_Reliquary_Key",
-      "cls": "Vault_Keys",
+      "slug": "Runeforged_Defiant_Tower_Shield",
+      "cls": "Tower_Shields",
       "en": {
-       "name": "Cosmic Reliquary Key",
-       "lines": []
+       "name": "Runeforged Defiant Tower Shield",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "82 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
       },
       "cn": {
-       "name": "圣物厅钥匙：宇宙"
+       "name": "符文无畏塔盾"
       },
       "tw": {
-       "name": "宇宙遺鑰"
+       "name": "符鍛忤逆塔盾"
       },
-      "searchKey": "cosmicreliquarykey|圣物厅钥匙宇宙|聖物廳鑰匙宇宙|宇宙遺鑰|宇宙遗钥|swtysyz|swtycyz|yzyy|yzwy"
+      "searchKey": "runeforgeddefianttowershield|符文无畏塔盾|符文無畏塔盾|符鍛忤逆塔盾|符锻忤逆塔盾|fwwwtd|fwmwtd|fdwntd"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "白鼬雕像"
+      },
+      "tw": {
+       "name": "白鼬魔偶"
+      },
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -18283,12 +19950,12 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Cruel Hegemony",
-      "nameCn": "残酷霸权",
-      "nameTw": "殘暴霸權",
-      "grp": "other",
-      "base": "Overseer Tablet",
-      "baseCls": "Tablet",
+      "nameEn": "Cursecarver",
+      "nameCn": "刻咒",
+      "nameTw": "咒刻者",
+      "grp": "weapon",
+      "base": "Acrid Wand",
+      "baseCls": "Wands",
       "en": {
        "lines": [
         {
@@ -18298,17 +19965,24 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 33",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "60 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+      "searchKey": "cursecarver|刻咒|咒刻者|kz|zkz"
      },
      {
-      "nameEn": "Horns of Bynden",
+      "nameEn": "Horns of Brynden",
       "nameCn": "柏安登的犄角",
       "nameTw": "賓登之角",
       "grp": "armour",
@@ -18323,22 +19997,22 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 50",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
      },
      {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -18348,29 +20022,36 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 36",
+           "t": "Level 5",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "9 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "The Dark Defiler",
-      "nameCn": "黑暗渎神",
-      "nameTw": "黑暗玷汙者",
+      "nameEn": "The Empty Roar",
+      "nameCn": "空荡怒吼",
+      "nameTw": "空洞怒吼",
       "grp": "weapon",
-      "base": "Rattling Sceptre",
-      "baseCls": "Sceptres",
+      "base": "Cultist Greathammer",
+      "baseCls": "Two_Hand_Maces",
       "en": {
        "lines": [
         {
@@ -18380,14 +20061,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 22",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Str",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "thedarkdefiler|黑暗渎神|黑暗瀆神|黑暗玷汙者|黑暗玷污者|hads|hadwz"
+      "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      }
     ]
    },
@@ -18427,10 +20115,10 @@
       "searchKey": "omenofresurgence|复苏预兆|復甦預兆|复兴之兆|復興之兆|fsyz|fxzz"
      },
      {
-      "slug": "Arced_Claw",
-      "cls": "Claws",
+      "slug": "Ancient_Visor",
+      "cls": "Helmets",
       "en": {
-       "name": "Arced Claw",
+       "name": "Ancient Visor",
        "lines": [
         {
          "k": "req",
@@ -18439,14 +20127,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 33",
+           "t": "Level 65",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "60 Dex",
+           "t": "59 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "59 Dex",
            "hl": 1
           }
          ]
@@ -18454,33 +20149,18 @@
        ]
       },
       "cn": {
-       "name": "弧形利爪"
+       "name": "远古面甲"
       },
       "tw": {
-       "name": "弧形爪"
+       "name": "遠古護面盔"
       },
-      "searchKey": "arcedclaw|弧形利爪|弧形爪|hxlz|hxz"
+      "searchKey": "ancientvisor|远古面甲|遠古面甲|遠古護面盔|远古护面盔|ygmj|yghmk"
      },
      {
-      "slug": "Waystone_%28Tier_14%29",
-      "cls": "Waystones",
+      "slug": "Painted_Crossbow",
+      "cls": "Crossbows",
       "en": {
-       "name": "Waystone (Tier 14)",
-       "lines": []
-      },
-      "cn": {
-       "name": "引路石（ 14 阶）"
-      },
-      "tw": {
-       "name": "換界石（階級 14）"
-      },
-      "searchKey": "waystonetier|换界石阶级|換界石階級|hjsjj|hjdjj|引路石阶|引路石階|ylsj|yldj"
-     },
-     {
-      "slug": "Shrouded_Vest",
-      "cls": "Body_Armours",
-      "en": {
-       "name": "Shrouded Vest",
+       "name": "Painted Crossbow",
        "lines": [
         {
          "k": "req",
@@ -18489,14 +20169,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 16",
+           "t": "Level 51",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "28 Dex",
+           "t": "50 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "50 Dex",
            "hl": 1
           }
          ]
@@ -18504,27 +20191,75 @@
        ]
       },
       "cn": {
-       "name": "蔽影背心"
+       "name": "彩绘战弩"
       },
       "tw": {
-       "name": "籠罩背心"
+       "name": "彩繪十字弓"
       },
-      "searchKey": "shroudedvest|蔽影背心|籠罩背心|笼罩背心|bybx|lzbx"
+      "searchKey": "paintedcrossbow|彩绘战弩|彩繪戰弩|彩繪十字弓|彩绘十字弓|chzn|chszg"
      },
      {
-      "slug": "Cosmic_Reliquary_Key",
-      "cls": "Vault_Keys",
+      "slug": "Runeforged_Defiant_Tower_Shield",
+      "cls": "Tower_Shields",
       "en": {
-       "name": "Cosmic Reliquary Key",
-       "lines": []
+       "name": "Runeforged Defiant Tower Shield",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 58",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "82 Str",
+           "hl": 1
+          }
+         ]
+        }
+       ]
       },
       "cn": {
-       "name": "圣物厅钥匙：宇宙"
+       "name": "符文无畏塔盾"
       },
       "tw": {
-       "name": "宇宙遺鑰"
+       "name": "符鍛忤逆塔盾"
       },
-      "searchKey": "cosmicreliquarykey|圣物厅钥匙宇宙|聖物廳鑰匙宇宙|宇宙遺鑰|宇宙遗钥|swtysyz|swtycyz|yzyy|yzwy"
+      "searchKey": "runeforgeddefianttowershield|符文无畏塔盾|符文無畏塔盾|符鍛忤逆塔盾|符锻忤逆塔盾|fwwwtd|fwmwtd|fdwntd"
+     },
+     {
+      "slug": "Stoat_Idol",
+      "cls": "Augment",
+      "en": {
+       "name": "Stoat Idol",
+       "lines": [
+        {
+         "k": "req",
+         "s": [
+          {
+           "t": "Requires: "
+          },
+          {
+           "t": "Level 50",
+           "hl": 1
+          }
+         ]
+        }
+       ]
+      },
+      "cn": {
+       "name": "白鼬雕像"
+      },
+      "tw": {
+       "name": "白鼬魔偶"
+      },
+      "searchKey": "stoatidol|白鼬雕像|白鼬魔偶|bydx|bymo"
      }
     ],
     "uniques": [
@@ -18575,12 +20310,12 @@
       "searchKey": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh"
      },
      {
-      "nameEn": "Cruel Hegemony",
-      "nameCn": "残酷霸权",
-      "nameTw": "殘暴霸權",
-      "grp": "other",
-      "base": "Overseer Tablet",
-      "baseCls": "Tablet",
+      "nameEn": "Cursecarver",
+      "nameCn": "刻咒",
+      "nameTw": "咒刻者",
+      "grp": "weapon",
+      "base": "Acrid Wand",
+      "baseCls": "Wands",
       "en": {
        "lines": [
         {
@@ -18590,17 +20325,24 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 65",
+           "t": "Level 33",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "60 Int",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "cruelhegemony|残酷霸权|殘酷霸權|殘暴霸權|残暴霸权|ckbq|cbbq|cpbq"
+      "searchKey": "cursecarver|刻咒|咒刻者|kz|zkz"
      },
      {
-      "nameEn": "Horns of Bynden",
+      "nameEn": "Horns of Brynden",
       "nameCn": "柏安登的犄角",
       "nameTw": "賓登之角",
       "grp": "armour",
@@ -18615,22 +20357,22 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 50",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "hornsofbynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
+      "searchKey": "hornsofbrynden|柏安登的犄角|賓登之角|宾登之角|baddjj|bdzj"
      },
      {
-      "nameEn": "Quatl's Molt",
-      "nameCn": "羽蛇之带",
-      "nameTw": "夸特之帶",
-      "grp": "cultivated",
-      "base": "Serpentscale Coat",
-      "baseCls": "Body_Armours",
+      "nameEn": "Rampart Raptor",
+      "nameCn": "要塞的猛禽",
+      "nameTw": "壁壘猛禽",
+      "grp": "weapon",
+      "base": "Tense Crossbow",
+      "baseCls": "Crossbows",
       "en": {
        "lines": [
         {
@@ -18640,29 +20382,36 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 36",
+           "t": "Level 5",
            "hl": 1
           },
           {
            "t": ", "
           },
           {
-           "t": "59 Dex",
+           "t": "9 Str",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "9 Dex",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "quatlsmolt|羽蛇之带|羽蛇之帶|夸特之帶|夸特之带|yszd|yyzd|ktzd"
+      "searchKey": "rampartraptor|要塞的猛禽|壁壘猛禽|壁垒猛禽|ysdmq|blmq"
      },
      {
-      "nameEn": "The Dark Defiler",
-      "nameCn": "黑暗渎神",
-      "nameTw": "黑暗玷汙者",
+      "nameEn": "The Empty Roar",
+      "nameCn": "空荡怒吼",
+      "nameTw": "空洞怒吼",
       "grp": "weapon",
-      "base": "Rattling Sceptre",
-      "baseCls": "Sceptres",
+      "base": "Cultist Greathammer",
+      "baseCls": "Two_Hand_Maces",
       "en": {
        "lines": [
         {
@@ -18672,14 +20421,21 @@
            "t": "Requires: "
           },
           {
-           "t": "Level 1",
+           "t": "Level 22",
+           "hl": 1
+          },
+          {
+           "t": ", "
+          },
+          {
+           "t": "41 Str",
            "hl": 1
           }
          ]
         }
        ]
       },
-      "searchKey": "thedarkdefiler|黑暗渎神|黑暗瀆神|黑暗玷汙者|黑暗玷污者|hads|hadwz"
+      "searchKey": "theemptyroar|空荡怒吼|空蕩怒吼|空洞怒吼|kdnh|ktnh"
      }
     ]
    },

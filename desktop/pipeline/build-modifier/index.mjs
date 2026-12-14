@@ -82,13 +82,17 @@ const raw = await fetchModifierEndpoints({
 // 其 cn 是官方简中（腾讯版）翻译，质量高于 OpenCC 繁→简直译，故 cn 优先取 poe2db
 const POE2DB = 'https://poe2db.tw'
 const POE2DB_PAGES = [
-  'Unique_item', 'Skill_Gems', 'Support_Gems', 'Spirit_Gems',
-  'Wands', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'One_Hand_Maces', 'Two_Hand_Maces',
-  'Sceptres', 'Spears', 'Bucklers', 'Quivers',
-  'Helmets', 'Body_Armours', 'Gloves', 'Boots', 'Shields', 'Foci',
-  'Amulets', 'Rings', 'Belts', 'Life_Flasks', 'Mana_Flasks', 'Charms', 'Jewels', 'Waystones',
-  // 以下页面可能随版本增减，404 时跳过
-  'Tablets', 'Relics', 'Soul_Cores', 'Talismans'
+  'Unique_item', 'Skill_Gems', 'Support_Gems', 'Spirit_Gems', 'Lineage_Supports', 'Meta_Skill_Gem',
+  'Wands', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves',
+  'One_Hand_Maces', 'Two_Hand_Maces', 'One_Hand_Swords', 'Two_Hand_Swords',
+  'One_Hand_Axes', 'Two_Hand_Axes', 'Daggers', 'Claws', 'Flails', 'Traps',
+  'Sceptres', 'Spears', 'Bucklers', 'Quivers', 'Tower_Shields', 'Targes', 'Crest_Shields', 'Foci',
+  'Helmets', 'Body_Armours', 'Gloves', 'Boots',
+  'Amulets', 'Rings', 'Belts', 'Talismans',
+  'Life_Flasks', 'Mana_Flasks', 'Charms', 'Jewels',
+  'Stackable_Currency', 'Augment', 'Omen', 'Incubators', 'Liquid_Emotions', 'Essence', 'Splinter', 'Catalysts',
+  'Waystones', 'Tablet', 'Map_Fragments', 'Misc_Map_Items', 'Inscribed_Ultimatum', 'Trial_Coins', 'Pinnacle_Keys',
+  'Vault_Keys', 'Relics', 'Soul_Cores'
 ]
 const CACHE_DIR = resolve(ROOT, 'pipeline/build-modifier/cache')
 mkdirSync(CACHE_DIR, { recursive: true })
@@ -129,7 +133,14 @@ function parsePoe2db(html) {
     const key = m[1]
     if (!uniques.has(key)) uniques.set(key, { name: decodeEntities(m[2]), base: decodeEntities(m[3]) })
   }
-  // 基底/宝石：data-hover 携带 Data\ 内部键、链接文本为显示名（同 key 的 img 包装链接文本为空，自动跳过）
+  // 基底/通货/宝石：poe2db 已将 data-hover 迁至 CDN 哈希，但 href slug（如 Golden_Mantle / Divine_Orb / Unearth）
+  // 在 us/cn/tw 三语页严格一致；同时保留旧版 ?s=Data\... 兼容匹配。
+  const reSlugItem = /<a\s+class="(?:whiteitem|item_currency|gem_[a-z]+|magicitem|rareitem)[^"]*"[^>]*href="(?:\/[a-z]{2}\/)?([^"/#?]+)"[^>]*>(?:<img[^>]*>\s*)?([^<>]+)<\/a>/g
+  while ((m = reSlugItem.exec(html))) {
+    const key = `slug:${decodeURIComponent(m[1])}`
+    const text = decodeEntities(m[2])
+    if (text && !plains.has(key)) plains.set(key, text)
+  }
   const rePlain = /<a [^>]*data-hover="\?s=(Data%5C[^"]+)"[^>]*>([^<>]+)<\/a>/g
   while ((m = rePlain.exec(html))) {
     const key = decodeURIComponent(m[1].replace(/\+/g, ' '))
@@ -177,6 +188,20 @@ writeFileSync(TERMS_PATH, JSON.stringify({ version, terms }, null, 2))
   const gameDb = freshGameDb()
   const craftCurrencyNames = loadCraftCurrencyNames()
   writeModifierDb(gameDb, modifierJson, craftCurrencyNames)
+  // 若本机暂未重跑 build-atlas-marks，先从 game.db.prev 承接异界三表，避免空表；后续跑 pipeline:atlas 会全量覆盖
+  const prevPath = GAME_DB_PATH + '.prev'
+  if (existsSync(prevPath)) {
+    try {
+      gameDb.prepare('ATTACH DATABASE ? AS prev').run(prevPath)
+      for (const tbl of ['atlas_mark_affix', 'expedition_rumour', 'atlas_map']) {
+        const exists = gameDb.prepare("SELECT 1 FROM prev.sqlite_master WHERE type='table' AND name=?").get(tbl)
+        if (exists) gameDb.exec(`INSERT OR IGNORE INTO main.${tbl} SELECT * FROM prev.${tbl}`)
+      }
+      gameDb.exec('DETACH DATABASE prev')
+    } catch (e) {
+      console.warn('  ⚠ 从 game.db.prev 承接异界表失败（可后续重跑 pipeline:atlas）:', e instanceof Error ? e.message : e)
+    }
+  }
   gameDb.close()
 }
 

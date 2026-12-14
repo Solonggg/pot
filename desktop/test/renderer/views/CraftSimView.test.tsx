@@ -205,13 +205,12 @@ describe('词缀权重全阶统一显示（设计 §23.1）', () => {
   }
   const wText = (row: HTMLElement): string => (row.querySelector('.cs2-aff-w') as HTMLElement).textContent ?? ''
 
-  it('法杖前缀「增加#%火焰伤害」各阶权重不同（50~500）→ 卡片不显示数字', () => {
+  it('法杖后缀「施法速度」各阶权重不同（250~1000）→ 卡片不显示数字', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
-    const fire = affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!
-    expect(fire).toBeTruthy()
-    // 火伤 T1..T8 权重 = 50/100/200/300/400/500/500/500（存在差异）→ 卡片无权重数字
-    expect(wText(fire)).toBe('')
+    const cast = affByName(container, 'suffix', (n) => n.includes('施法速度'))!
+    expect(cast).toBeTruthy()
+    expect(wText(cast)).toBe('')
   })
 
   it('法杖前缀「+# 魔力上限」全阶权重相同（1000）→ 卡片显示 1000', () => {
@@ -222,15 +221,15 @@ describe('词缀权重全阶统一显示（设计 §23.1）', () => {
     expect(wText(mana)).toBe('1000')
   })
 
-  it('tip 权重列表头存在，各阶权重逐阶显示（火伤 T1..T8 = 50/100/200/300/400/500/500/500）', () => {
+  it('tip 权重列表头存在，各阶权重逐阶显示（施法速度 T1..T7 = 250/500/1000…）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     pickBase(container, 'Wand')
-    const fire = affByName(container, 'prefix', (n) => n.includes('火焰伤害'))!
-    const tip = fire.querySelector('.cs2-aff-tip') as HTMLElement
+    const cast = affByName(container, 'suffix', (n) => n.includes('施法速度'))!
+    const tip = cast.querySelector('.cs2-aff-tip') as HTMLElement
     expect(tip.className).toContain('has-w')
     expect(tip.querySelector('.cs2-tip-head em')?.textContent).toBe('权重')
     const ws = Array.from(tip.querySelectorAll('.cs2-tip-row:not(.cs2-tip-head) .cs2-tip-w')).map((e) => e.textContent)
-    expect(ws.slice(0, 8)).toEqual(['50', '100', '200', '300', '400', '500', '500', '500'])
+    expect(ws.slice(0, 4)).toEqual(['250', '500', '1000', '1000'])
   })
 
   it('weighted=false 类目（生命药剂）：卡片与 tip 权重列均不渲染', () => {
@@ -405,13 +404,14 @@ describe('§29 tip 表格化对齐 + §24 统一风格 hover-tip', () => {
 
 // §25 防具属性变体平铺进分类条 + 基底选择区折叠
 describe('防具属性变体平铺（设计 §25）', () => {
-  it('分类条变体按钮数量与序：手套 6 / 护甲 7 / 盾牌 3（序同 poe2db）', () => {
+  it('分类条变体按钮数量与序：手套 6 / 护甲 7 / 塔盾与圆盾为独立单按钮（1.0.0 盾牌拆分）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     const cats = (code: string): (string | null)[] =>
       [...container.querySelectorAll(`.cs2-pick-btn[data-base="${code}"]`)].map((b) => b.getAttribute('data-cat'))
     expect(cats('Gloves')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int'])
     expect(cats('Body Armour')).toEqual(['str', 'dex', 'int', 'str_dex', 'str_int', 'dex_int', 'str_dex_int'])
-    expect(cats('Shield')).toEqual(['str', 'str_dex', 'str_int'])
+    expect(cats('TowerShield')).toEqual([null])
+    expect(cats('Targe')).toEqual([null])
     // 轻盾/法器/武器不变体：单按钮无 data-cat
     expect(cats('Buckler')).toEqual([null])
     expect(cats('Focus')).toEqual([null])
@@ -500,13 +500,13 @@ describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
     expect(allBtn.textContent).toBe('力敏智') // 无前缀、无「全属」二字
   })
 
-  it('副手盾牌（多基底组）保留「盾牌·」前缀；箭袋/轻盾/法器为纯基底名', () => {
+  it('副手按钮：箭袋/塔盾/圆盾/轻盾/法器为纯基底名（1.0.0 盾牌拆分）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     const offhand = [...container.querySelectorAll('.cs2-base-group')].find(
       (g) => g.querySelector('.cs2-group-label')?.textContent === '副手'
     ) as HTMLElement
     const texts = [...offhand.querySelectorAll('.cs2-pick-btn')].map((b) => b.textContent ?? '')
-    expect(texts).toEqual(['箭袋', '盾牌·力', '盾牌·力敏', '盾牌·力智', '轻盾', '法器'])
+    expect(texts).toEqual(['箭袋', '塔盾', '圆盾', '轻盾', '法器'])
   })
 
   it('en：手套变体去前缀，STR/DEX/INT 斜杠分隔', () => {

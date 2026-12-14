@@ -1,107 +1,105 @@
 {
-  "version": "poe2-20260923",
-  "built_at": "2026-09-23T02:59:24.005Z",
+  "version": "poe2-20261214",
+  "built_at": "2026-12-14T06:12:33.234Z",
   "stats": {
-    "total": 8298,
-    "tw_covered": 5962,
-    "tw_coverage_pct": 71.8,
-    "missing": 2336
+    "total": 9313,
+    "tw_covered": 6570,
+    "tw_coverage_pct": 70.5,
+    "missing": 2743
   },
   "items": {
-    "total": 3900,
-    "aligned": 1120,
+    "total": 4365,
+    "aligned": 4076,
     "poe2db_dict": {
-      "names": 448,
-      "types": 372
+      "names": 511,
+      "types": 3453
     },
     "unaligned_categories": [
       {
         "category": "accessory",
-        "en": 153,
-        "tw": 155
+        "en": 168,
+        "tw": 165
       },
       {
         "category": "armour",
-        "en": 1552,
-        "tw": 1701
+        "en": 1711,
+        "tw": 1796
       },
       {
         "category": "currency",
-        "en": 616,
-        "tw": 548
+        "en": 646,
+        "tw": 574
       },
       {
         "category": "gem",
-        "en": 905,
-        "tw": 900
+        "en": 1044,
+        "tw": 974
       },
       {
         "category": "map",
-        "en": 63,
+        "en": 64,
         "tw": 62
       },
       {
         "category": "weapon",
-        "en": 521,
-        "tw": 495
+        "en": 639,
+        "tw": 635
       }
     ]
   },
   "filters": {
-    "total": 56
+    "total": 55
   },
   "static": {
-    "total": 771
+    "total": 647
   },
   "leagues": [
-    "Forbidden Rites",
-    "HC Forbidden Rites",
-    "Runes of Aldur",
-    "HC Runes of Aldur",
+    "Conquerors of Wraeclast",
+    "HC Conquerors of Wraeclast",
     "Standard",
     "Hardcore"
   ],
-  "terms_exported": 793,
+  "terms_exported": 667,
   "missing_tw_sample": [
     {
-      "id": "explicit.stat_4259875040",
-      "text_en": "#% increased Magnitude of Impales inflicted with Spells"
+      "id": "explicit.stat_2880392358",
+      "text_en": "Invocated Spells deal #% increased Damage"
     },
     {
-      "id": "explicit.stat_3206904707",
-      "text_en": "#% increased Explicit Cold Modifier magnitudes"
+      "id": "explicit.stat_102379172",
+      "text_en": "# to maximum number of Summoned Totems which use Melee Attacks"
+    },
+    {
+      "id": "explicit.stat_2957328852",
+      "text_en": "Your Strikes are Vampirically Boosted once every 6 seconds"
+    },
+    {
+      "id": "explicit.stat_2606784727",
+      "text_en": "On Freezing Enemies create Chilled Ground"
+    },
+    {
+      "id": "explicit.stat_1427421137",
+      "text_en": "Enemies in your Storms have #% to all Elemental Resistances"
+    },
+    {
+      "id": "explicit.stat_3710790978",
+      "text_en": "Invocated Spells deal #% more Damage"
+    },
+    {
+      "id": "explicit.stat_4191110791",
+      "text_en": "Companions gain added Attack damage equal to #% of your main hand Weapon's damage"
     },
     {
       "id": "explicit.stat_1138742368",
       "text_en": "Increases and Reductions to Light Radius also apply to Area of Effect at #% of their value"
     },
     {
-      "id": "explicit.stat_2954116742|50562",
-      "text_en": "Allocates Barbaric Strength"
+      "id": "explicit.stat_1867001943|16",
+      "text_en": "Grants Lesser Arcana Affinity"
     },
     {
-      "id": "explicit.stat_2954116742|20686",
-      "text_en": "Allocates Paragon"
-    },
-    {
-      "id": "explicit.stat_2954116742|11184",
-      "text_en": "Allocates Zarokh's Gift"
-    },
-    {
-      "id": "explicit.stat_2954116742|27303",
-      "text_en": "Allocates Vulgar Methods"
-    },
-    {
-      "id": "explicit.stat_2103621252",
-      "text_en": "Eat a Soul when you Hit a Unique Enemy, no more than once every second"
-    },
-    {
-      "id": "explicit.stat_3368921525",
-      "text_en": "Increases and Reductions to\n Fire and Lightning Damage in Radius are transformed to apply to Cold Damage"
-    },
-    {
-      "id": "explicit.stat_2954116742|7809",
-      "text_en": "Allocates Wild Storm"
+      "id": "explicit.stat_3419511257",
+      "text_en": "Break #% of Armour on Heavy Stunning an Enemy"
     }
   ]
 }

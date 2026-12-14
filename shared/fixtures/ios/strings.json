@@ -1456,34 +1456,64 @@
    "output": "Quiver"
   },
   {
-   "name": "pick cn 基底 Shield",
+   "name": "pick cn 基底 TowerShield",
    "input": {
     "lang": "cn",
-    "en": "Shield",
-    "tw": "盾",
-    "cn": "盾牌"
+    "en": "TowerShield",
+    "tw": "塔盾",
+    "cn": "塔盾"
    },
-   "output": "盾牌"
+   "output": "塔盾"
   },
   {
-   "name": "pick tw 基底 Shield",
+   "name": "pick tw 基底 TowerShield",
    "input": {
     "lang": "tw",
-    "en": "Shield",
-    "tw": "盾",
-    "cn": "盾牌"
+    "en": "TowerShield",
+    "tw": "塔盾",
+    "cn": "塔盾"
    },
-   "output": "盾"
+   "output": "塔盾"
   },
   {
-   "name": "pick en 基底 Shield",
+   "name": "pick en 基底 TowerShield",
    "input": {
     "lang": "en",
-    "en": "Shield",
-    "tw": "盾",
-    "cn": "盾牌"
+    "en": "TowerShield",
+    "tw": "塔盾",
+    "cn": "塔盾"
    },
-   "output": "Shield"
+   "output": "TowerShield"
+  },
+  {
+   "name": "pick cn 基底 Targe",
+   "input": {
+    "lang": "cn",
+    "en": "Targe",
+    "tw": "圓盾",
+    "cn": "圆盾"
+   },
+   "output": "圆盾"
+  },
+  {
+   "name": "pick tw 基底 Targe",
+   "input": {
+    "lang": "tw",
+    "en": "Targe",
+    "tw": "圓盾",
+    "cn": "圆盾"
+   },
+   "output": "圓盾"
+  },
+  {
+   "name": "pick en 基底 Targe",
+   "input": {
+    "lang": "en",
+    "en": "Targe",
+    "tw": "圓盾",
+    "cn": "圆盾"
+   },
+   "output": "Targe"
   },
   {
    "name": "pick cn 基底 Buckler",
@@ -2414,6 +2444,36 @@
     "cn": "引路石·高阶"
    },
    "output": "Waystone Top"
+  },
+  {
+   "name": "pick cn 基底 CrestShield",
+   "input": {
+    "lang": "cn",
+    "en": "CrestShield",
+    "tw": "紋章盾",
+    "cn": "纹章盾"
+   },
+   "output": "纹章盾"
+  },
+  {
+   "name": "pick tw 基底 CrestShield",
+   "input": {
+    "lang": "tw",
+    "en": "CrestShield",
+    "tw": "紋章盾",
+    "cn": "纹章盾"
+   },
+   "output": "紋章盾"
+  },
+  {
+   "name": "pick en 基底 CrestShield",
+   "input": {
+    "lang": "en",
+    "en": "CrestShield",
+    "tw": "紋章盾",
+    "cn": "纹章盾"
+   },
+   "output": "CrestShield"
   },
   {
    "name": "pick cn 分组 pseudo",

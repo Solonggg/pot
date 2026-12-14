@@ -8,10 +8,6 @@
       "cn": "复苏预兆",
       "tw": "復興之兆"
      },
-     "Lesser Essence of Insulation": {
-      "cn": "次级绝缘精华",
-      "tw": "低階隔絕精髓"
-     },
      "Perfect Orb of Transmutation": {
       "cn": "完美蜕变石",
       "tw": "完美蛻變石"
@@ -19,10 +15,6 @@
      "Vaal Orb": {
       "cn": "瓦尔宝珠",
       "tw": "瓦爾寶珠"
-     },
-     "Founders Verisium": {
-      "cn": null,
-      "tw": "始創維里西姆"
      },
      "Perfect Regal Orb": {
       "cn": "完美富豪石",
@@ -40,17 +32,13 @@
       "cn": null,
       "tw": "奢華之胎贈"
      },
-     "Legacy of Oaksworn": {
-      "cn": "橡木盟誓之遗产",
-      "tw": "傳承．橡誓者"
+     "Greater Essence of the Body": {
+      "cn": "强效身躯精华",
+      "tw": "高階肉體精髓"
      },
      "Regal Orb": {
       "cn": "富豪石",
       "tw": "富豪石"
-     },
-     "Vruun's Aftermath": {
-      "cn": "弗伦的余波",
-      "tw": "弗倫的餘波"
      },
      "Mirror of Kalandra": {
       "cn": "卡兰德的魔镜",
@@ -59,18 +47,6 @@
      "Uncut Spirit Gem (Level 20)": {
       "cn": null,
       "tw": "未切割的精魂寶石（等級 20）"
-     },
-     "Corrupted Verisium": {
-      "cn": null,
-      "tw": "汙染維里西姆"
-     },
-     "Essence of the Abyss": {
-      "cn": "深渊精华",
-      "tw": "深淵精髓"
-     },
-     "Ire of Aldur": {
-      "cn": "奥杜尔之忿怒",
-      "tw": "阿德爾的聖怒"
      },
      "Uncut Skill Gem (Level 16)": {
       "cn": null,
@@ -120,41 +96,41 @@
       "cn": "高级混沌石",
       "tw": "高階混沌石"
      },
-     "Rune of Acrobatics": {
-      "cn": "杂技符文",
-      "tw": "崇敬巧技符文"
-     },
      "Greater Orb of Augmentation": {
       "cn": "高级增幅石",
       "tw": "高階增幅石"
+     },
+     "Zarokh's Reliquary Key: Blessed Bonds": {
+      "cn": "扎洛卡的圣物厅钥匙：蒙福的羁绊",
+      "tw": "澤洛克的寶庫鑰匙：祝福之絆"
+     },
+     "Greater Essence of the Mind": {
+      "cn": "强效心灵精华",
+      "tw": "高階心智精髓"
      },
      "Transmutation Shard": {
       "cn": "蜕变石碎片",
       "tw": "蛻變石碎片"
      },
-     "Omen of Dextral Exaltation": {
-      "cn": "右旋崇高预兆",
-      "tw": "右旋提升之兆"
-     },
      "Hinekora's Lock": {
       "cn": "辛格拉的发辫",
       "tw": "悉妮蔻拉的髮絲"
-     },
-     "Vaal Arcanist's Infuser": {
-      "cn": "瓦尔秘术师注能装置",
-      "tw": "瓦爾奧術師的灌注器"
      },
      "Arcanist's Etcher": {
       "cn": "奥术师的铭刻",
       "tw": "奧術蝕刻師"
      },
+     "Xesht's Reliquary Key": {
+      "cn": "薛斯的圣物厅钥匙",
+      "tw": "烈許的寶庫鑰匙"
+     },
      "Perfect Exalted Orb": {
       "cn": "完美崇高石",
       "tw": "完美崇高石"
      },
-     "Refined Uul-Netol's Catalyst": {
-      "cn": "精炼乌尔尼多催化剂",
-      "tw": "精製烏爾尼多的催化劑"
+     "Opiloti's Soul Core of Assault": {
+      "cn": "欧佩罗蒂的突袭灵核",
+      "tw": "歐派理堤的攻擊靈魂核心"
      },
      "Armourer's Scrap": {
       "cn": "护甲片",
@@ -184,10 +160,6 @@
       "cn": "高级富豪石",
       "tw": "高階富豪石"
      },
-     "Lesser Essence of the Mind": {
-      "cn": "次级心灵精华",
-      "tw": "低階心智精髓"
-     },
      "Greater Orb of Transmutation": {
       "cn": "高级蜕变石",
       "tw": "高階蛻變石"
@@ -200,13 +172,21 @@
       "cn": "富豪石碎片",
       "tw": "富豪石碎片"
      },
-     "Idol of Grold": {
-      "cn": "格罗尔德之雕像",
-      "tw": "格羅德魔偶"
+     "Idol of Maxarius": {
+      "cn": "玛萨留斯之雕像",
+      "tw": "瑪薩里歐斯魔偶"
+     },
+     "Rebirth Rune": {
+      "cn": "重生符文",
+      "tw": "重生符文"
      },
      "Gemcutter's Prism": {
       "cn": "宝石匠的棱镜",
       "tw": "寶石匠的稜鏡"
+     },
+     "Kopec's Orb of Sacrifice": {
+      "cn": "科佩克之献祭宝珠",
+      "tw": "科佩克奉獻寶珠"
      },
      "Orb of Annulment": {
       "cn": "剥离石",
@@ -215,10 +195,6 @@
      "Perfect Jeweller's Orb": {
       "cn": "完美工匠石",
       "tw": "完美工匠石"
-     },
-     "Omen of Sanctification": {
-      "cn": "神圣预兆",
-      "tw": "聖化之兆"
      },
      "Uncut Spirit Gem (Level 10)": {
       "cn": null,
@@ -264,37 +240,45 @@
       "cn": "崇高石",
       "tw": "崇高石"
      },
+     "Idol of Kraityn": {
+      "cn": "克雷顿之雕像",
+      "tw": "克雷頓魔偶"
+     },
      "Chance Shard": {
       "cn": "机会石碎片",
       "tw": "機率碎片"
-     },
-     "Soul Core of Tzamoto": {
-      "cn": "提扎墨脱的灵核",
-      "tw": "薩摩特靈魂核心"
-     },
-     "Blazing Flux": {
-      "cn": "炽焰溶剂",
-      "tw": "烈火熔劑"
      },
      "Greater Exalted Orb": {
       "cn": "高级崇高石",
       "tw": "高階崇高石"
      },
+     "Greater Resolve Rune": {
+      "cn": "高级坚毅符文",
+      "tw": "高階決心符文"
+     },
      "Orb of Transmutation": {
       "cn": "蜕变石",
       "tw": "蛻變石"
+     },
+     "Warding Rune of Equinox": {
+      "cn": "分点之结界符文",
+      "tw": "均衡保護符文"
+     },
+     "Lesser Essence of Enhancement": {
+      "cn": "次级强化精华",
+      "tw": "低階強化精髓"
+     },
+     "Quipolatl's Soul Core of Flow": {
+      "cn": "奎波拉特尔的波流灵核",
+      "tw": "克特帕托的流動靈魂核心"
      },
      "Chaos Orb": {
       "cn": "混沌石",
       "tw": "混沌石"
      },
-     "Fenumus' Rune of Agony": {
-      "cn": "费努姆斯的痛苦符文",
-      "tw": "菲恩絲的苦痛符文"
-     },
-     "Lesser Robust Rune": {
-      "cn": "次级健壮符文",
-      "tw": "低階堅實符文"
+     "Warding Rune of Hollowing": {
+      "cn": "虚化之结界符文",
+      "tw": "空蝕保護符文"
      },
      "Perfect Orb of Augmentation": {
       "cn": "完美增幅石",
@@ -344,13 +328,9 @@
       "cn": null,
       "tw": "未切割的技能寶石（等級 8）"
      },
-     "Ancient Liquid Despair": {
-      "cn": "远古液化绝望",
-      "tw": "遠古液態絕望"
-     },
-     "Legacy of Ironbound": {
-      "cn": "铁箍战弓之遗产",
-      "tw": "傳承．鐵縛者"
+     "Thaumaturgic Flux (Level 17)": {
+      "cn": "秘术溶剂（等级17）",
+      "tw": "奇術熔劑（等級17）"
      },
      "Lesser Jeweller's Orb": {
       "cn": "低等工匠石",
@@ -396,17 +376,13 @@
       "cn": "玻璃弹珠",
       "tw": "玻璃彈珠"
      },
-     "Legacy of Olrovasara": {
-      "cn": "欧罗瓦萨拉之遗产",
-      "tw": "傳承．歐洛瓦沙拉"
+     "Perfect Resolve Rune": {
+      "cn": "完美坚毅符文",
+      "tw": "完美決心符文"
      },
      "Perfect Chaos Orb": {
       "cn": "完美混沌石",
       "tw": "完美混沌石"
-     },
-     "Omen of Answered Prayers": {
-      "cn": "有求必应预兆",
-      "tw": "回應祈禱之兆"
      },
      "Orb of Augmentation": {
       "cn": "增幅石",
@@ -416,33 +392,29 @@
       "cn": "磨刀石",
       "tw": "磨刀石"
      },
-     "Perfect Vision Rune": {
-      "cn": "完美幻象符文",
-      "tw": "完美遠見符文"
+     "Omen of Chaotic Effectiveness": {
+      "cn": "混沌效能预兆",
+      "tw": "混沌效用之兆"
      },
-     "Origin Spark": {
-      "cn": "起源火花",
-      "tw": "原初光輝"
-     },
-     "Omen of Whittling": {
-      "cn": "消减预兆",
-      "tw": "削切之兆"
+     "Omen of Gambling": {
+      "cn": "强运预兆",
+      "tw": "博弈之兆"
      },
      "Uncut Skill Gem (Level 20)": {
       "cn": null,
       "tw": "未切割的技能寶石（等級 20）"
      },
-     "Essence of Insulation (Fire Resistance)": {
+     "Essence": {
       "cn": null,
-      "tw": "火焰抗性精華"
+      "tw": "精華"
+     },
+     "Deatheater": {
+      "cn": "食死徒",
+      "tw": "噬亡者"
      },
      "Veilpiercer": {
       "cn": "破幕者",
       "tw": "破帷者"
-     },
-     "Plaguefinger": {
-      "cn": "毒疫之指",
-      "tw": "瘟疫之指"
      },
      "Uncut Support Gem": {
       "cn": "未切割的辅助宝石",
@@ -456,17 +428,21 @@
       "cn": "珠宝承载者",
       "tw": "寶石之源"
      },
+     "Mist Whisper": {
+      "cn": "迷雾低语者",
+      "tw": "迷霧低語者"
+     },
      "Feathered Robe": {
       "cn": "羽饰长袍",
       "tw": "羽毛長袍"
      },
+     "Massive Spear": {
+      "cn": "重型战矛",
+      "tw": "巨型長矛"
+     },
      "Crescent Targe": {
       "cn": "新月圆盾",
       "tw": "新月圓盾"
-     },
-     "Execute II": {
-      "cn": "处决 II",
-      "tw": "處刑 II"
      },
      "Luminous Pace": {
       "cn": "流光步履",
@@ -476,6 +452,10 @@
       "cn": "埃斯特拉的道路",
       "tw": "艾許特拉之路"
      },
+     "Runeforged Secured Leggings": {
+      "cn": "符文牢靠绑腿",
+      "tw": "符鍛牢固護腿"
+     },
      "Topaz Ring": {
       "cn": "黄玉戒指",
       "tw": "黃玉戒指"
@@ -483,6 +463,10 @@
      "Ring": {
       "cn": "戒指",
       "tw": "戒指"
+     },
+     "Cassis Helm": {
+      "cn": "海螺头盔",
+      "tw": "卡賽斯之盔"
      },
      "Secured Leggings": {
       "cn": "牢靠绑腿",
@@ -496,17 +480,25 @@
       "cn": "恢弘腿甲",
       "tw": "宏偉腿甲"
      },
+     "Grip of Winter": {
+      "cn": "凛冬之握",
+      "tw": "凜冬之握"
+     },
      "Wulfsbane": {
       "cn": "伍夫之难",
       "tw": "狼之禍"
+     },
+     "Eventide Petals": {
+      "cn": "黄昏花瓣",
+      "tw": "暮色瓣落"
      },
      "Scalper's Jacket": {
       "cn": "猎头者外衣",
       "tw": "投機者外衣"
      },
-     "Ruby": {
-      "cn": "红玉",
-      "tw": "紅寶石"
+     "Inferno": {
+      "cn": "炼狱火海",
+      "tw": "煉獄"
      },
      "Andvarius": {
       "cn": "贪欲之记",
@@ -532,6 +524,10 @@
       "cn": "菱纹背心",
       "tw": "襯墊背心"
      },
+     "Runeforged Voodoo Focus": {
+      "cn": "符文巫毒法器",
+      "tw": "符鍛巫毒法器"
+     },
      "Astramentis": {
       "cn": "均衡之符",
       "tw": "均衡之符"
@@ -544,6 +540,10 @@
       "cn": "帝国之掌",
       "tw": "帝國之掌"
      },
+     "Monument Greaves": {
+      "cn": "典范胫甲",
+      "tw": "豐碑脛甲"
+     },
      "Keth Raiment": {
       "cn": "克斯之衣",
       "tw": "凱斯之衣"
@@ -552,13 +552,13 @@
       "cn": "黑盗勋章",
       "tw": "漆黑徽章"
      },
-     "Rapid Attacks III": {
-      "cn": "快速攻击 III",
-      "tw": "疾速攻擊 III"
-     },
      "Silk Slippers": {
       "cn": "丝绸便鞋",
       "tw": "絲綢便鞋"
+     },
+     "Runemastered Burnished Gauntlets": {
+      "cn": "符文师匠冷芒手甲",
+      "tw": "符煉拋光護手"
      },
      "Legionstride": {
       "cn": "军团的进击",
@@ -572,10 +572,6 @@
       "cn": "灾变的种子",
       "tw": "浩劫種子"
      },
-     "Portent Amulet": {
-      "cn": "预兆项链",
-      "tw": "惡兆護身符"
-     },
      "Coward's Legacy": {
       "cn": "懦夫之遗",
       "tw": "懦夫的遺產"
@@ -587,6 +583,10 @@
      "Dream Fragments": {
       "cn": "梦语之痕",
       "tw": "夢語之痕"
+     },
+     "Runeforged Grim Gloves": {
+      "cn": "符文冷酷手套",
+      "tw": "符鍛冷酷手套"
      },
      "Smuggler Coat": {
       "cn": "走私者外套",
@@ -604,9 +604,13 @@
       "cn": "嵌饰背心",
       "tw": "鑲釘背心"
      },
-     "Steelhead Spear": {
-      "cn": "钢头战矛",
-      "tw": "鋼尖長矛"
+     "Primal Markings": {
+      "cn": "原始印记",
+      "tw": "野性標記"
+     },
+     "Leopold's Applause": {
+      "cn": "利奥波德的赞许",
+      "tw": "里歐波德的掌聲"
      },
      "Gilded Vestments": {
       "cn": "鎏金长衣",
@@ -620,33 +624,29 @@
       "cn": "忠诚之肤",
       "tw": "忠誠之膚"
      },
-     "The Vertex": {
-      "cn": "谜容",
-      "tw": "謎容"
+     "Crown of Thorns": {
+      "cn": "刺棘之冠",
+      "tw": "刺棘之冠"
      },
      "Waistgate": {
       "cn": "腰际之门",
       "tw": "腰閥"
      },
-     "Solus Ipse": {
-      "cn": "形单影只",
-      "tw": "唯我論"
-     },
      "The Covenant": {
       "cn": "血誓",
       "tw": "血誓"
      },
-     "Runeforged Painted Tower Shield": {
-      "cn": "符文彩绘塔盾",
-      "tw": "符鍛彩繪塔盾"
+     "Ethereal Knives": {
+      "cn": "虚空匕首",
+      "tw": "虛空匕首"
+     },
+     "Heart of the Well": {
+      "cn": "泉井之心",
+      "tw": "水井之心"
      },
      "Carnage Heart": {
       "cn": "屠戮之心",
       "tw": "屠戮之心"
-     },
-     "Runemastered Iron Crown": {
-      "cn": "符文师匠铁锻王冠",
-      "tw": "符煉鍛鐵之冠"
      },
      "Penetrating Quiver": {
       "cn": "穿射箭袋",
@@ -676,9 +676,17 @@
       "cn": "暗雷",
       "tw": "暗雷"
      },
+     "Armour Piercing Rounds": {
+      "cn": "贯甲弹药",
+      "tw": "穿甲彈藥"
+     },
+     "The Hallowed Monarch": {
+      "cn": "圣洁君临",
+      "tw": "受祈聖君"
+     },
      "Zerphi's Serape": {
       "cn": "泽佛伊的毛披肩",
-      "tw": "澤菲披肩"
+      "tw": "澤佛伊披肩"
      },
      "Rondel of Fragility": {
       "cn": "脆弱的诗文",
@@ -687,10 +695,6 @@
      "Anchorite Garb": {
       "cn": "隐士束衣",
       "tw": "隱者裝束"
-     },
-     "Profanity II": {
-      "cn": "不敬 II",
-      "tw": "褻瀆 II"
      },
      "Sierran Inheritance": {
       "cn": "山岭的传承",
@@ -704,13 +708,29 @@
       "cn": "铁锻王冠",
       "tw": "鍛鐵之冠"
      },
+     "Cultist Crown": {
+      "cn": "密教头冠",
+      "tw": "教徒之冠"
+     },
      "Cinched Boots": {
       "cn": "束带长靴",
       "tw": "繫帶長靴"
      },
+     "Arcane Parry": {
+      "cn": "奥术招架",
+      "tw": "祕法招架"
+     },
      "Utility Belt": {
       "cn": "万用腰带",
       "tw": "實用腰帶"
+     },
+     "Vaal Cuirass": {
+      "cn": "瓦尔胸甲",
+      "tw": "瓦爾胸甲"
+     },
+     "Spiral Wraps": {
+      "cn": "螺旋裹手",
+      "tw": "盤繞裹手"
      },
      "Plated Vestments": {
       "cn": "嵌板长衣",
@@ -720,13 +740,25 @@
       "cn": "泰坦护手",
       "tw": "泰坦長手套"
      },
-     "Wraeclast Besieged": {
-      "cn": "围困瓦尔克拉斯",
-      "tw": "被圍攻的瓦爾克拉斯"
+     "Corona of the Red Sun": {
+      "cn": "赤红艳阳之冠",
+      "tw": "紅日之冕"
+     },
+     "Runeforged Carved Greaves": {
+      "cn": "符文雕饰胫甲",
+      "tw": "符鍛雕刻脛甲"
      },
      "Embossed Boots": {
       "cn": "浮雕靴",
       "tw": "浮雕長靴"
+     },
+     "Rage III": {
+      "cn": "狂怒 III",
+      "tw": "盛怒 III"
+     },
+     "Runeseeker's Call": {
+      "cn": "符文猎手的呼唤",
+      "tw": "符文探求者之喚"
      },
      "Corsair Cap": {
       "cn": "海贼帽",
@@ -740,10 +772,6 @@
       "cn": "原初之罪",
       "tw": "原罪"
      },
-     "Hrimnor's Hymn": {
-      "cn": "雷姆诺的夺命凶器",
-      "tw": "雷姆諾的奪命樂具"
-     },
      "Hewn Mask": {
       "cn": "凿制之面",
       "tw": "粗製之面"
@@ -756,10 +784,6 @@
       "cn": "恐喙鸟皮外套",
       "tw": "恐喙鳥皮外套"
      },
-     "Lament Amulet": {
-      "cn": "哀悼项链",
-      "tw": "悼亡護身符"
-     },
      "Darkness Enthroned": {
       "cn": "夜临",
       "tw": "夜惡降臨"
@@ -768,21 +792,29 @@
       "cn": "困苦尖啸",
       "tw": "掙扎吶喊"
      },
+     "Reaping Staff": {
+      "cn": "收割长杖",
+      "tw": "死神長杖"
+     },
      "Fine Belt": {
       "cn": "精致腰带",
       "tw": "精良腰帶"
+     },
+     "Runeforged Altar Robe": {
+      "cn": "符文祭坛长袍",
+      "tw": "符鍛祭壇長袍"
      },
      "Crest of Ardura": {
       "cn": "阿杜拉荣徽",
       "tw": "阿杜拉之冠"
      },
+     "The Master's Reach": {
+      "cn": "主宰之握",
+      "tw": "主宰之觸"
+     },
      "Scout's Vest": {
       "cn": "斥候背心",
       "tw": "斥侯背心"
-     },
-     "The Searing Touch": {
-      "cn": "炽炎之使",
-      "tw": "熾炎之使"
      },
      "Kaom's Heart": {
       "cn": "冈姆的壮志",
@@ -799,6 +831,14 @@
      "Chain Mail": {
       "cn": "环锁甲",
       "tw": "鎖鍊鎖甲"
+     },
+     "Elemental Weakness": {
+      "cn": "元素要害",
+      "tw": "元素要害"
+     },
+     "Tawhoa's Tending": {
+      "cn": "塔赫亚的照料",
+      "tw": "塔赫亞的照顧"
      },
      "Tabula Rasa": {
       "cn": "无尽之衣",
@@ -828,21 +868,33 @@
       "cn": "金缕帽",
       "tw": "金縷帽"
      },
+     "Ashcaller": {
+      "cn": "灰烬行者",
+      "tw": "灰燼行者"
+     },
      "Bones of Ullr": {
       "cn": "灵骸之履",
       "tw": "烏勒爾之骨"
      },
-     "Cabalist Helm": {
-      "cn": "秘法家头盔",
-      "tw": "秘術師之盔"
+     "Nightfall": {
+      "cn": "夜临",
+      "tw": "夜墜"
      },
      "Soul Mantle": {
       "cn": "祖灵之约",
       "tw": "祖靈之約"
      },
-     "The Dancing Mirage": {
-      "cn": "跃舞蜃影",
-      "tw": "舞動幻影"
+     "Xoph's Pyre": {
+      "cn": "索伏的葬火",
+      "tw": "索伏的燃焰"
+     },
+     "Avian Robe": {
+      "cn": "飞羽长袍",
+      "tw": "飛羽長袍"
+     },
+     "Runeforged Shaded Mask": {
+      "cn": "符文影蔽之面",
+      "tw": "符鍛陰影之面"
      },
      "Prismatic Ring": {
       "cn": "三相戒指",
@@ -868,10 +920,6 @@
       "cn": "贱民之拥",
       "tw": "草民之擁"
      },
-     "Branching Fissures II": {
-      "cn": "分叉裂缝 II",
-      "tw": "分岔裂縫 II"
-     },
      "Evergrasping Ring": {
       "cn": "永恒紧缩之戒",
       "tw": "永恆之握戒指"
@@ -883,10 +931,6 @@
      "Tetzlapokal's Desire": {
       "cn": "特兹拉波卡尔的欲望",
       "tw": "特沙波卡爾之慾"
-     },
-     "Trapper Hood": {
-      "cn": "猎人兜帽",
-      "tw": "捕獵者之兜"
      },
      "Idol of Uldurn": {
       "cn": "乌尔顿的雕像",
@@ -900,21 +944,13 @@
       "cn": "塑烛者",
       "tw": "製燭者"
      },
-     "Twig Circlet": {
-      "cn": "细枝头冠",
-      "tw": "嫩枝頭環"
+     "Barrier Quarterstaff": {
+      "cn": "护身节杖",
+      "tw": "屏障細杖"
      },
-     "Runeforged Mail Sabatons": {
-      "cn": "符文锁链战靴",
-      "tw": "符鍛鎖甲鎧靴"
-     },
-     "Wildfire": {
-      "cn": "野火",
-      "tw": "燐火"
-     },
-     "Biting Frost II": {
-      "cn": "刺骨寒意 II",
-      "tw": "刺骨冰霜II"
+     "Champion Helm": {
+      "cn": "勇士头盔",
+      "tw": "勇士之盔"
      },
      "Mail Belt": {
       "cn": "环锁腰带",
@@ -923,10 +959,6 @@
      "Briarpatch": {
       "cn": "荆刺之缚",
       "tw": "荊棘叢"
-     },
-     "Runner Vest": {
-      "cn": "跑者背心",
-      "tw": "奔走者背心"
      },
      "Windscream": {
       "cn": "恶风足迹",
@@ -952,10 +984,6 @@
       "cn": "隐士束衣",
       "tw": "隱士裝束"
      },
-     "Corona Amulet": {
-      "cn": "日冕项链",
-      "tw": "日冕護身符"
-     },
      "Maraketh Cuirass": {
       "cn": "马拉克斯胸甲",
       "tw": "馬拉克斯胸甲"
@@ -963,6 +991,10 @@
      "Ryslatha's Coil": {
       "cn": "瑞斯拉萨的线圈",
       "tw": "瑞斯拉薩之纏"
+     },
+     "Valako's Vice": {
+      "cn": "瓦拉库的离奇",
+      "tw": "瓦拉庫之惡"
      },
      "Votive Raiment": {
       "cn": "奉愿之衣",
@@ -1000,17 +1032,9 @@
       "cn": "神圣树脂",
       "tw": "崇敬樹脂"
      },
-     "Runeforged Polished Targe": {
-      "cn": "符文抛光圆盾",
-      "tw": "符鍛拋光圓盾"
-     },
-     "Mind of the Council": {
-      "cn": "智者之秘",
-      "tw": "議會之心"
-     },
-     "Runemastered Beaded Circlet": {
-      "cn": "符文师匠珠饰头冠",
-      "tw": "符煉串珠頭環"
+     "Blackgleam": {
+      "cn": "黑炎之芒",
+      "tw": "黑炎之芒"
      },
      "Treefingers": {
       "cn": "树之指",
@@ -1020,6 +1044,10 @@
       "cn": "通灵披风",
       "tw": "亡者披肩"
      },
+     "Runeforged Sacramental Robe": {
+      "cn": "符文圣礼束衣",
+      "tw": "符鍛聖禮長袍"
+     },
      "Hinekora's Sight": {
       "cn": "辛格拉的凝视",
       "tw": "悉妮蔻拉之眼"
@@ -1027,10 +1055,6 @@
      "Reverie": {
       "cn": "幻梦曲",
       "tw": "綺夢"
-     },
-     "Chainsting": {
-      "cn": "缚链之针",
-      "tw": "鏈鎖之刺"
      },
      "Shavronne's Satchel": {
       "cn": "薛朗的背包",
@@ -1044,13 +1068,21 @@
       "cn": "法师之血",
       "tw": "魔血"
      },
+     "Runeforged Grasping Mail": {
+      "cn": "符文贪婪锁甲",
+      "tw": "符鍛貪婪鎧甲"
+     },
      "Thief's Torment": {
       "cn": "窃罪",
       "tw": "竊罪"
      },
-     "Rope Cuffs": {
-      "cn": "绳索袖带",
-      "tw": "繩索腕帶"
+     "Runeforged Face Mask": {
+      "cn": "符文覆颜面具",
+      "tw": "符鍛護臉之面"
+     },
+     "Thrill of the Kill I": {
+      "cn": "杀戮快感 I",
+      "tw": "殺戮渴望 I"
      },
      "Gamblesprint": {
       "cn": "博运步伐",
@@ -1080,17 +1112,25 @@
       "cn": "海玉项链",
       "tw": "海玉護身符"
      },
-     "Biting Frost I": {
-      "cn": "刺骨寒意 I",
-      "tw": "刺骨冰霜I"
+     "Giant Mana Flask": {
+      "cn": "巨型魔力药剂",
+      "tw": "巨型魔力藥劑"
      },
-     "Galvanic Wand": {
-      "cn": "电流法杖",
-      "tw": "電能法杖"
+     "Runeforged Scout's Vest": {
+      "cn": "符文斥候背心",
+      "tw": "符鍛斥侯背心"
      },
      "Brimmed Helm": {
       "cn": "宽沿之盔",
       "tw": "邊緣之盔"
+     },
+     "Decree of Loyalty": {
+      "cn": "忠诚法令",
+      "tw": "忠誠敕令"
+     },
+     "Runeforged Morning Star": {
+      "cn": "符文流星锤",
+      "tw": "符鍛晨星"
      },
      "Greymake": {
       "cn": "苍髯皓首",
@@ -1108,13 +1148,13 @@
       "cn": "星辉项链",
       "tw": "恆星項鍊"
      },
-     "Vaal Tower Shield": {
-      "cn": "瓦尔塔盾",
-      "tw": "瓦爾塔盾"
+     "Runeforged Desert Cap": {
+      "cn": "符文沙漠帽",
+      "tw": "符鍛沙漠便帽"
      },
-     "Living Bomb": {
-      "cn": "活动炸弹",
-      "tw": "活體炸彈"
+     "Runeforged Steelpoint Shoes": {
+      "cn": "符文钢缘便鞋",
+      "tw": "符鍛鋼尖輕鞋"
      },
      "Azure Amulet": {
       "cn": "碧蓝项链",
@@ -1123,6 +1163,10 @@
      "Wondertrap": {
       "cn": "回光之迹",
       "tw": "迴光之跡"
+     },
+     "Secured Wraps": {
+      "cn": "坚固裹手",
+      "tw": "牢固裹手"
      },
      "Iron Cuirass": {
       "cn": "铁锻胸甲",
@@ -1139,10 +1183,6 @@
      "Doedre's Damning": {
       "cn": "德瑞的魔具",
       "tw": "德瑞的魔具"
-     },
-     "Bloodhound's Mark": {
-      "cn": "血犬印记",
-      "tw": "鮮血獵犬印記"
      },
      "Full Plate": {
       "cn": "连身铠甲",
@@ -1180,6 +1220,10 @@
       "cn": "代笔人",
       "tw": "鬧鬼"
      },
+     "Solerai's Radiance": {
+      "cn": "索瑞的辉光",
+      "tw": "索拉萊的輝耀"
+     },
      "The Lethal Draw": {
       "cn": "攫命",
       "tw": "致命抽取"
@@ -1188,33 +1232,45 @@
       "cn": "阿兹里的蔑视",
       "tw": "阿茲里的蔑視"
      },
+     "Duplicity": {
+      "cn": "双面诡诈",
+      "tw": "複影瞬身"
+     },
+     "Font of Blood": {
+      "cn": "血脉源泉",
+      "tw": "鮮血器皿"
+     },
      "The Anvil": {
       "cn": "信念之砧",
       "tw": "信念之砧"
      },
-     "Bone Wand": {
-      "cn": "钙石法杖",
-      "tw": "骸骨法杖"
+     "Legacy of Bluetongue": {
+      "cn": "幽蓝毒舌之遗产",
+      "tw": "傳承．藍舌"
+     },
+     "Ervig's Cane": {
+      "cn": "厄维格之杖",
+      "tw": "厄維格之杖"
      },
      "Chain Tiara": {
       "cn": "锁链冠冕",
       "tw": "鎖鍊頭冠"
      },
-     "Gemini Crossbow": {
-      "cn": "双灵战弩",
-      "tw": "雙子十字弓"
+     "Unforeseen Consequences": {
+      "cn": "无常因果",
+      "tw": "始料未及的後果"
      },
-     "Buckled Wraps": {
-      "cn": "扣带裹手",
-      "tw": "帶扣裹手"
+     "Runemastered Stocky Mitts": {
+      "cn": "符文师匠敦实护手",
+      "tw": "符煉結實長手套"
      },
      "Lace Hood": {
       "cn": "花边兜帽",
       "tw": "綁帶兜帽"
      },
-     "Electromagnetism": {
-      "cn": "电磁力场",
-      "tw": "磁化電極"
+     "Viper Cap": {
+      "cn": "毒蝰帽",
+      "tw": "毒蛇便帽"
      },
      "Serpent's Egg": {
       "cn": "毒蛇之卵",
@@ -1244,17 +1300,17 @@
       "cn": "乱羽金城",
       "tw": "羽毛堡壘"
      },
-     "Homeguard Greathelm": {
-      "cn": "族卫巨盔",
-      "tw": "家園守衛巨盔"
+     "Saffell's Frame": {
+      "cn": "萨费尔的智慧",
+      "tw": "薩費爾的智慧"
      },
-     "Kitoko's Current": {
-      "cn": "奇托克的洪流",
-      "tw": "奇多可之流"
+     "Vestige of Darkness": {
+      "cn": "黑暗残迹",
+      "tw": "幽暗殘餘"
      },
-     "Golden Mail": {
-      "cn": "黄金锁甲",
-      "tw": "耀金鎖甲"
+     "Ornate Greaves": {
+      "cn": "华丽胫甲",
+      "tw": "華麗脛甲"
      },
      "Foxshade": {
       "cn": "狐毛铠",
@@ -1268,10 +1324,6 @@
       "cn": "加长腰带",
       "tw": "長腰帶"
      },
-     "Double Vision": {
-      "cn": "双生视界",
-      "tw": "雙重視界"
-     },
      "Wooden Buckler": {
       "cn": "木制轻盾",
       "tw": "木頭輕盾"
@@ -1279,6 +1331,14 @@
      "Bone Raiment": {
       "cn": "坠饰之衣",
       "tw": "骸骨之衣"
+     },
+     "Runemastered Venerable Defender": {
+      "cn": "符文师匠庄严护卫",
+      "tw": "符煉古老護衛盾"
+     },
+     "Blood Hunt": {
+      "cn": "猎血寻腥",
+      "tw": "鮮血狩獵"
      },
      "Lunar Amulet": {
       "cn": "月影项链",
@@ -1288,9 +1348,9 @@
       "cn": "血岩项链",
       "tw": "血石項鍊"
      },
-     "Minion Splash I": {
-      "cn": "召唤生物溅射伤害 I",
-      "tw": "召喚物擴散I"
+     "Polished Targe": {
+      "cn": "抛光圆盾",
+      "tw": "拋光圓盾"
      },
      "Marabout Garb": {
       "cn": "遁世束衣",
@@ -1308,17 +1368,29 @@
       "cn": "苦难羁绊",
       "tw": "磨難之軛"
      },
+     "Lundara's Gale": {
+      "cn": "兰拉之飓风",
+      "tw": "倫達之風"
+     },
+     "Execrate": {
+      "cn": "怨恨",
+      "tw": "咒怨"
+     },
      "Garment": {
       "cn": "华服装束",
       "tw": "服裝"
      },
-     "Runeforged Fur Plate": {
-      "cn": "符文覆皮之铠",
-      "tw": "符鍛毛皮鎧甲"
+     "Runeforged Vaal Crest Shield": {
+      "cn": "符文瓦尔纹章盾",
+      "tw": "符鍛瓦爾紋章盾"
      },
      "Enfolding Dawn": {
       "cn": "遍洒晨辉",
       "tw": "晨曦之擁"
+     },
+     "Hinekora's Will": {
+      "cn": "辛格拉的旨意",
+      "tw": "悉妮蔻拉之志"
      },
      "Stone Greaves": {
       "cn": "坚石胫甲",
@@ -1336,6 +1408,10 @@
       "cn": "宽大腰带",
       "tw": "寬大腰帶"
      },
+     "Runeforged Long Quarterstaff": {
+      "cn": "符文长柄节杖",
+      "tw": "符鍛加長細杖"
+     },
      "Cracklecreep": {
       "cn": "爆裂蔓延",
       "tw": "裂紋怪客"
@@ -1343,18 +1419,6 @@
      "Goregirdle": {
       "cn": "残血束腰",
       "tw": "血肉束腰"
-     },
-     "Studded Sandals": {
-      "cn": "镶钉鞋履",
-      "tw": "鑲釘便鞋"
-     },
-     "Orichalcum Spear": {
-      "cn": "奥利哈刚战矛",
-      "tw": "山銅長矛"
-     },
-     "Tawhoan Greatclub": {
-      "cn": "塔赫亚巨棍",
-      "tw": "塔赫亞巨棍棒"
      },
      "Rough Greaves": {
       "cn": "粗制胫甲",
@@ -1364,25 +1428,17 @@
       "cn": "公理不存",
       "tw": "無與倫比"
      },
-     "Fiery Death": {
-      "cn": "炽灭",
-      "tw": "火熱死寂"
+     "Runeforged Cultist Gauntlets": {
+      "cn": "符文密会手甲",
+      "tw": "符鍛教徒護手"
      },
      "Covert Hood": {
       "cn": "匿踪兜帽",
       "tw": "隱蔽兜帽"
      },
-     "Runemastered Heroic Armour": {
-      "cn": "符文师匠英武护甲",
-      "tw": "符煉英雄護甲"
-     },
-     "Runeforged Champion Helm": {
-      "cn": "符文勇士头盔",
-      "tw": "符鍛勇士之盔"
-     },
-     "Mastered Domain": {
-      "cn": "疆域主宰",
-      "tw": "主宰領地"
+     "Sorrowshroud": {
+      "cn": "哀痛裹纱",
+      "tw": "哀傷幽影"
      },
      "Feathered Sandals": {
       "cn": "羽饰鞋履",
@@ -1396,10 +1452,6 @@
       "cn": "盗贼护甲",
       "tw": "盜賊護甲"
      },
-     "Runeforged Omen Crest Shield": {
-      "cn": "符文噩兆纹章盾",
-      "tw": "符鍛預兆紋章盾"
-     },
      "Pilgrim Vestments": {
       "cn": "朝圣者长衣",
       "tw": "朝聖者法衣"
@@ -1408,53 +1460,33 @@
       "cn": "加固战靴",
       "tw": "加固鎧靴"
      },
-     "Bronzebeard": {
-      "cn": "青铜须髯",
-      "tw": "銅鬚"
-     },
-     "Runemastered Velour Shoes": {
-      "cn": "符文师匠鹅绒便鞋",
-      "tw": "符煉絲絨輕鞋"
-     },
      "Spined Bracers": {
       "cn": "精纺护腕",
       "tw": "棘刺護腕"
      },
-     "Palm of the Dreamer": {
-      "cn": "幻梦者之掌",
-      "tw": "幻夢者之掌"
+     "Time-Lost Emerald": {
+      "cn": "失落的翡翠",
+      "tw": "時迭綠寶石"
      },
-     "Redemption": {
-      "cn": "救赎",
-      "tw": "救贖"
+     "Runeforged Soaring Targe": {
+      "cn": "符文翱翔圆盾",
+      "tw": "符鍛翱翔圓盾"
      },
      "Hexer's Robe": {
       "cn": "魔蛊长袍",
       "tw": "咒術師長袍"
      },
-     "Amor Mandragora": {
-      "cn": "爱神曼陀罗",
-      "tw": "阿莫爾．曼德拉戈拉"
-     },
-     "Direstrike II": {
-      "cn": "蛮勇打击 II",
-      "tw": "極惡打擊 II"
-     },
-     "Crescendo III": {
-      "cn": "渐入佳境 III",
-      "tw": "逐漸增強 III"
-     },
-     "Emerald": {
-      "cn": "翡翠",
-      "tw": "綠寶石"
-     },
-     "Frostbreath": {
-      "cn": "霜息",
-      "tw": "霜息"
-     },
      "Knight Armour": {
       "cn": "骑士护甲",
       "tw": "騎士護甲"
+     },
+     "Frost Bomb": {
+      "cn": "寒霜爆",
+      "tw": "寒霜爆"
+     },
+     "Auto Reload": {
+      "cn": "自动装填",
+      "tw": "自動裝填"
      },
      "Stitched Gloves": {
       "cn": "缝合手套",
@@ -1463,6 +1495,10 @@
      "Threaded Shoes": {
       "cn": "线缝便鞋",
       "tw": "縫紉輕鞋"
+     },
+     "Viper's Pledge": {
+      "cn": "毒蛇之誓",
+      "tw": "毒蛇之誓"
      },
      "Cat O' Nine Tails": {
       "cn": "九尾灵猫",
@@ -1476,10 +1512,6 @@
       "cn": "马雷格罗的玫红手套",
       "tw": "馬雷葛蘿的血染手套"
      },
-     "Dread Hatchet": {
-      "cn": "恐惧手斧",
-      "tw": "驚懼符文"
-     },
      "Immaculate Adherence": {
       "cn": "完美信条",
       "tw": "完美契合"
@@ -1488,17 +1520,25 @@
       "cn": "兄弟会的耳语",
       "tw": "意志低語"
      },
+     "Guiding Palm of the Eye": {
+      "cn": "眼目之指引之掌",
+      "tw": "引導之掌：眼"
+     },
      "Toxic Quiver": {
       "cn": "淬毒箭袋",
       "tw": "劇毒箭袋"
      },
-     "The Adorned": {
-      "cn": "浮华",
-      "tw": "朝氣之靈"
+     "Bearskin Mantle": {
+      "cn": "熊皮斗篷",
+      "tw": "熊皮披肩"
      },
-     "Enezun's Charge": {
-      "cn": "恩纳尊的职责",
-      "tw": "艾尼尊的衝鋒"
+     "The Three Dragons": {
+      "cn": "三龙战纪",
+      "tw": "三龍戰紀"
+     },
+     "Boarding Hatchet": {
+      "cn": "跳帮手斧",
+      "tw": "登船斧"
      },
      "Gold Ring": {
       "cn": "金光戒指",
@@ -1512,13 +1552,25 @@
       "cn": "重革腰带",
       "tw": "重革腰帶"
      },
+     "Runeforged Shortbow": {
+      "cn": "符文短弓",
+      "tw": "符鍛短弓"
+     },
      "Conqueror Plate": {
       "cn": "霸王战铠",
       "tw": "征服者鎧甲"
      },
+     "Heightened Accuracy I": {
+      "cn": "精准增强 I",
+      "tw": "強化命中 I"
+     },
      "Feathered Tiara": {
       "cn": "羽饰冠冕",
       "tw": "羽毛頭冠"
+     },
+     "Hand of Chayula": {
+      "cn": "夏乌拉之手",
+      "tw": "夏烏拉之手"
      },
      "Doryani's Prototype": {
       "cn": "多里亚尼的试作甲",
@@ -1536,25 +1588,25 @@
       "cn": "恐惧之拳",
       "tw": "驚懼之拳"
      },
-     "Light Halberd": {
-      "cn": "轻装戟斧",
-      "tw": "輕巧斧槍"
+     "Life Leech II": {
+      "cn": "生命偷取 II",
+      "tw": "生命偷取 II"
      },
      "Spire of Ire": {
       "cn": "怨怒塔矛",
       "tw": "怒火之塔"
      },
-     "Cast on Dodge": {
-      "cn": "躲闪时施放",
-      "tw": "閃避時施放"
+     "Abundant Remnants I": {
+      "cn": "丰裕残片 I",
+      "tw": "豐沛痕跡 I"
+     },
+     "Periphery": {
+      "cn": "边缘",
+      "tw": "邊陲"
      },
      "Shrouded Vest": {
       "cn": "蔽影背心",
       "tw": "籠罩背心"
-     },
-     "Pearlescent Amulet": {
-      "cn": "珠光项链",
-      "tw": "珠光項鍊"
      },
      "Arakaali's Gift": {
       "cn": "阿拉卡力的礼物",
@@ -1564,21 +1616,13 @@
       "cn": "水晶法器",
       "tw": "水晶法器"
      },
-     "Life Drain": {
-      "cn": "生命榨取",
-      "tw": "生命吸取"
-     },
-     "Sentinel Greathelm": {
-      "cn": "哨卫巨盔",
-      "tw": "守望巨盔"
+     "Colossal Mana Flask": {
+      "cn": "高阶魔力药剂",
+      "tw": "高階魔力藥劑"
      },
      "Sunsplinter": {
       "cn": "烈阳残片",
       "tw": "烈日碎片"
-     },
-     "Runeforged Warlock Leggings": {
-      "cn": "符文术士护腿",
-      "tw": "符鍛術士護腿"
      },
      "Rusted Cuirass": {
       "cn": "锈蚀胸甲",
@@ -1586,19 +1630,31 @@
      },
      "Blood Price": {
       "cn": "血债",
-      "tw": "血償"
+      "tw": "血之代價"
+     },
+     "Season of the Hunt": {
+      "cn": "狩猎时节",
+      "tw": "狩獵季節"
+     },
+     "Brynhand's Mark": {
+      "cn": "布琳翰德印记",
+      "tw": "布林漢的印記"
      },
      "Explorer Armour": {
       "cn": "探索者护甲",
       "tw": "探索者護甲"
      },
-     "Ferocity": {
-      "cn": "狂暴",
-      "tw": "狂暴"
+     "Pearl Buckler": {
+      "cn": "珠光轻盾",
+      "tw": "珍珠輕盾"
      },
      "Sombre Gloves": {
       "cn": "肃穆手套",
       "tw": "暗淡手套"
+     },
+     "Pyromantic Pact": {
+      "cn": "纵火之契",
+      "tw": "火占誓約"
      },
      "Amethyst Ring": {
       "cn": "紫晶戒指",
@@ -1620,6 +1676,10 @@
       "cn": "青铜胫甲",
       "tw": "青銅脛甲"
      },
+     "Spike Trap": {
+      "cn": "尖刺陷阱",
+      "tw": "尖刺陷阱"
+     },
      "Barbed Spear": {
       "cn": "倒刺长矛",
       "tw": "鉤刺長矛"
@@ -1628,17 +1688,21 @@
       "cn": "双重腰带",
       "tw": "雙層腰帶"
      },
-     "Concussive Spells": {
-      "cn": "冲击法术",
-      "tw": "震盪法術"
-     },
      "Surefooted Sigil": {
       "cn": "稳步法印",
       "tw": "穩健印記"
      },
+     "Seething Metal": {
+      "cn": "沸腾金属",
+      "tw": "狂躁金屬"
+     },
      "Prism Guardian": {
       "cn": "元素的庇护",
       "tw": "元素的庇護"
+     },
+     "Rattling Sceptre": {
+      "cn": "罪孽权杖",
+      "tw": "雜響權杖"
      },
      "Altar Robe": {
       "cn": "祭坛长袍",
@@ -1653,8 +1717,8 @@
       "tw": "鬼行"
      },
      "Idle Hands": {
-      "cn": "光阴虚度",
-      "tw": "遊手好閒"
+      "cn": "闲置之手",
+      "tw": "兩手空空"
      },
      "Spiked Buckler": {
       "cn": "尖刺轻盾",
@@ -1672,13 +1736,13 @@
       "cn": "不朽系命",
       "tw": "不朽繫命"
      },
-     "Righteous Cuffs": {
-      "cn": "正义袖带",
-      "tw": "正義腕帶"
-     },
      "The Sunken Vessel": {
       "cn": "沉没之舟",
       "tw": "沉船"
+     },
+     "Martyr Crown": {
+      "cn": "英烈之冠",
+      "tw": "殉難之冠"
      },
      "Suede Bracers": {
       "cn": "绒皮护腕",
@@ -1688,37 +1752,53 @@
       "cn": "丝质之袍",
       "tw": "絲質之袍"
      },
-     "Sun Artifact": {
-      "cn": "烈日神器",
-      "tw": "豔陽文物"
+     "Armour Demolisher II": {
+      "cn": "护甲破坏者 II",
+      "tw": "護甲破壞者 II"
      },
      "Nocturne": {
       "cn": "夜曲",
       "tw": "夜曲"
      },
+     "Makeshift Crossbow": {
+      "cn": "拼凑战弩",
+      "tw": "臨時十字弓"
+     },
      "Wandering Reliquary": {
       "cn": "流浪圣柜",
       "tw": "流浪寶庫"
+     },
+     "Runemastered Runic Fork": {
+      "cn": "符文师匠符文之叉",
+      "tw": "符煉符文尖叉"
      },
      "Straw Sandals": {
       "cn": "稻草鞋履",
       "tw": "乾草便鞋"
      },
+     "Desert Cap": {
+      "cn": "沙漠帽",
+      "tw": "沙漠便帽"
+     },
      "Effigy of Cruelty": {
       "cn": "残酷雕塑",
       "tw": "殘酷塑像"
+     },
+     "Gallant Helm": {
+      "cn": "英武之盔",
+      "tw": "無畏之盔"
      },
      "Helix Spear": {
       "cn": "螺旋长矛",
       "tw": "螺旋長矛"
      },
-     "Swift Affliction I": {
-      "cn": "极速腐化 I",
-      "tw": "極速苦痛 I"
-     },
      "Fireflower": {
       "cn": "烈火繁花",
       "tw": "火焰之花"
+     },
+     "Tul's Breachstone": {
+      "cn": "托沃裂隙石",
+      "tw": "托沃裂痕石"
      },
      "Ab Aeterno": {
       "cn": "无始之时",
@@ -1727,6 +1807,10 @@
      "Iron Greaves": {
       "cn": "铁锻胫甲",
       "tw": "鐵鍛脛甲"
+     },
+     "Volcanic Fissure": {
+      "cn": "火山裂缝",
+      "tw": "炎火脈動"
      },
      "Perandus Seal": {
       "cn": "普兰德斯的印章",
@@ -1740,13 +1824,17 @@
       "cn": "未切割的精魂宝石",
       "tw": "精魂寶石"
      },
-     "Utzaal Cuirass": {
-      "cn": "乌扎尔胸甲",
-      "tw": "奧札爾胸甲"
+     "Practical Magic": {
+      "cn": "实用魔法",
+      "tw": "實用魔法"
      },
-     "Window to Paradise": {
-      "cn": "乐土之窗",
-      "tw": "通往天堂之窗"
+     "Runemastered Furtive Wraps": {
+      "cn": "符文师匠鬼祟裹手",
+      "tw": "符煉隱秘裹手"
+     },
+     "Stormchain": {
+      "cn": "风暴连锁",
+      "tw": "風暴之鏈"
      },
      "Doedre's Tenure": {
       "cn": "德瑞的精神手套",
@@ -1768,6 +1856,10 @@
       "cn": "元素之章",
       "tw": "元素之章"
      },
+     "Ring Flail": {
+      "cn": "环锁连枷",
+      "tw": "圓環鏈錘"
+     },
      "Engraved Focus": {
       "cn": "铭刻法器",
       "tw": "紋刻法器"
@@ -1784,10 +1876,6 @@
       "cn": "北境凶爪",
       "tw": "北方之爪"
      },
-     "Stoicism II": {
-      "cn": "坚忍 II",
-      "tw": "堅忍 II"
-     },
      "Edyrn's Tusks": {
       "cn": "艾丁的獠牙",
       "tw": "埃狄恩的曲牙"
@@ -1796,9 +1884,9 @@
       "cn": "警戒凝视",
       "tw": "警戒之視"
      },
-     "The Black Cat": {
-      "cn": "黑猫",
-      "tw": "黑貓"
+     "Thunderfist": {
+      "cn": "雷拳",
+      "tw": "雷拳"
      },
      "Emerald Ring": {
       "cn": "翡翠戒指",
@@ -1808,6 +1896,10 @@
       "cn": "卡兰德之触",
       "tw": "卡蘭德之觸"
      },
+     "Lundaras Gale": {
+      "cn": "兰拉之飓风",
+      "tw": "倫達之風"
+     },
      "Lazuli Ring": {
       "cn": "青金戒指",
       "tw": "青金石戒指"
@@ -1816,17 +1908,13 @@
       "cn": "覆皮之铠",
       "tw": "毛皮鎧甲"
      },
-     "Pin II": {
-      "cn": "定身 II",
-      "tw": "釘身 II"
+     "Legacy of Trampletoe": {
+      "cn": "踏趾靴之遗产",
+      "tw": "傳承．踐踏之鞋"
      },
-     "Lesser Tempered Rune": {
-      "cn": "次级淬炼符文",
-      "tw": "低階鍛煉符文"
-     },
-     "Unearth": {
-      "cn": "开掘",
-      "tw": "屍術矢"
+     "Runemastered Gilded Vestments": {
+      "cn": "符文师匠鎏金长衣",
+      "tw": "符煉鍍金法衣"
      },
      "The Eternal Spark": {
       "cn": "永恒火花",
@@ -1835,6 +1923,10 @@
      "Snakebite": {
       "cn": "蝮吻",
       "tw": "蝮吻"
+     },
+     "Plated Mitts": {
+      "cn": "坚铁护手",
+      "tw": "鎧甲長手套"
      },
      "Call of the Brotherhood": {
       "cn": "意志呼唤",
@@ -1848,6 +1940,10 @@
       "cn": "珠玉戒指",
       "tw": "珍珠戒指"
      },
+     "Runemastered Blacksteel Tower Shield": {
+      "cn": "符文师匠黑钢塔盾",
+      "tw": "符煉黑鋼塔盾"
+     },
      "Champion Cuirass": {
       "cn": "冠军胸甲",
       "tw": "冠軍胸甲"
@@ -1860,10 +1956,6 @@
       "cn": "烁金头冠",
       "tw": "黃金頭環"
      },
-     "Bleed III": {
-      "cn": "流血 III",
-      "tw": "流血 III"
-     },
      "Gifts from Above": {
       "cn": "神赐",
       "tw": "神賜"
@@ -1872,53 +1964,49 @@
       "cn": "烈炎之袍",
       "tw": "烈炎之袍"
      },
-     "Kingsguard": {
-      "cn": "皇家卫甲",
-      "tw": "皇家衛甲"
+     "Runeforged Hatungo Garb": {
+      "cn": "符文哈图纳格斯束衣",
+      "tw": "符鍛靈語者裝束"
      },
-     "Discipline": {
-      "cn": "纪律",
-      "tw": "紀律"
+     "Voltaic Staff": {
+      "cn": "雷霆长杖",
+      "tw": "電流長杖"
      },
      "Trampletoe": {
       "cn": "踏趾靴",
       "tw": "踐踏之鞋"
      },
-     "Hit and Run": {
-      "cn": "连打带跑",
-      "tw": "打帶跑"
-     },
-     "Ironride": {
-      "cn": "铁驭",
-      "tw": "鐵騎"
-     },
-     "Deidbell": {
-      "cn": "丧钟",
-      "tw": "喪鐘"
-     },
      "Mail Vestments": {
       "cn": "锁子长衣",
       "tw": "鎖甲法衣"
+     },
+     "Healing Runes": {
+      "cn": "治疗符文",
+      "tw": "治癒符文"
      },
      "Wake of Destruction": {
       "cn": "覆灭之兆",
       "tw": "覆滅之兆"
      },
-     "Coiled Buckler": {
-      "cn": "盘曲轻盾",
-      "tw": "盤繞輕盾"
+     "Clandestine Jacket": {
+      "cn": "无影外衣",
+      "tw": "隱蔽外衣"
      },
-     "Killing Palm": {
-      "cn": "终结掌",
-      "tw": "摧命之掌"
+     "Mask of the Sanguimancer": {
+      "cn": "血咒师面罩",
+      "tw": "占血之面"
+     },
+     "Scouring Flame": {
+      "cn": "涤罪之火",
+      "tw": "淨化烈焰"
+     },
+     "Sunder": {
+      "cn": "大地震击",
+      "tw": "大地震擊"
      },
      "Lattice Sandals": {
       "cn": "硬框鞋履",
       "tw": "格子便鞋"
-     },
-     "Absent Amulet": {
-      "cn": "失神项链",
-      "tw": "虛無護身符"
      },
      "Venopuncture": {
       "cn": "静脉穿刺",
@@ -1928,17 +2016,13 @@
       "cn": "恩吉尔的和谐",
       "tw": "恩吉爾的和諧"
      },
-     "The Coming Calamity": {
-      "cn": "灵魂甲胄",
-      "tw": "災難臨頭"
+     "Retreat III": {
+      "cn": "撤退 III",
+      "tw": "撤退 III"
      },
      "The Gnashing Sash": {
       "cn": "狂獠饰带",
       "tw": "憤恨飾帶"
-     },
-     "Seaglass Spear": {
-      "cn": "海琉长矛",
-      "tw": "海玻璃長矛"
      },
      "Glowswarm": {
       "cn": "微光虫",
@@ -1964,17 +2048,13 @@
       "cn": "黑阳之冠",
       "tw": "黑陽之冠"
      },
-     "Pursuit I": {
-      "cn": "迫近追逐 I",
-      "tw": "追擊 I"
+     "Vaal Crest Shield": {
+      "cn": "瓦尔纹章盾",
+      "tw": "瓦爾紋章盾"
      },
      "Ruby Ring": {
       "cn": "红玉戒指",
       "tw": "紅玉戒指"
-     },
-     "Elementalist Robe": {
-      "cn": "元素使长袍",
-      "tw": "元素使長袍"
      },
      "Beacon of Azis": {
       "cn": "阿吉斯的道标",
@@ -1988,10 +2068,6 @@
       "cn": "结魂之环",
       "tw": "結魂之環"
      },
-     "Runemastered Nettle Talisman": {
-      "cn": "符文师匠荨麻魔符",
-      "tw": "符煉蕁麻魔符"
-     },
      "Midnight Braid": {
       "cn": "午夜穗带",
       "tw": "午夜護鏈"
@@ -1999,10 +2075,6 @@
      "Blistering Bond": {
       "cn": "沸腾桎梏",
       "tw": "極熱護環"
-     },
-     "Vis Mortis": {
-      "cn": "兀鸣",
-      "tw": "兀鳴"
      },
      "Rawhide Belt": {
       "cn": "生皮腰带",
@@ -2016,21 +2088,33 @@
       "cn": "花边靴",
       "tw": "飾帶長靴"
      },
-     "Vaal Cuirass": {
-      "cn": "瓦尔胸甲",
-      "tw": "瓦爾胸甲"
+     "Doomfletch": {
+      "cn": "灭世",
+      "tw": "滅世"
+     },
+     "The Fall of the Axe": {
+      "cn": "落刃时刻",
+      "tw": "斧頭之隕"
+     },
+     "Runemastered Grand Manchettes": {
+      "cn": "符文师匠恢弘袖口",
+      "tw": "符煉宏偉手鐲"
      },
      "Sands of Silk": {
       "cn": "流丝之沙",
       "tw": "絲綢之沙"
      },
+     "Voices": {
+      "cn": "天神之音",
+      "tw": "嗓音"
+     },
      "Carrion Call": {
       "cn": "不洁召唤",
       "tw": "腐肉呼喚"
      },
-     "Spear of Solaris": {
-      "cn": "日耀之矛",
-      "tw": "日耀長矛"
+     "Delirium Tablet": {
+      "cn": "惊悸迷雾石板",
+      "tw": "譫妄碑牌"
      },
      "Sacral Quiver": {
       "cn": "圣骨箭袋",
@@ -2040,9 +2124,9 @@
       "cn": "穿心",
       "tw": "穿心"
      },
-     "Cospri's Will": {
-      "cn": "卡斯普里意志",
-      "tw": "卡斯普里意志"
+     "Thunderous Leap": {
+      "cn": "雷鸣飞跃",
+      "tw": "雷霆跳躍"
      },
      "Tattered Robe": {
       "cn": "破烂长袍",
@@ -2064,33 +2148,25 @@
       "cn": "亚麻腰带",
       "tw": "麻布腰帶"
      },
-     "Runeforged Ascetic Garb": {
-      "cn": "符文苦修束衣",
-      "tw": "符鍛苦行者裝束"
-     },
-     "From Nothing": {
-      "cn": "无根之源",
-      "tw": "從無到有"
-     },
      "Plate Belt": {
       "cn": "嵌板腰带",
       "tw": "板甲腰帶"
-     },
-     "Combat Frenzy": {
-      "cn": "战斗狂怒",
-      "tw": "戰鬥狂怒"
      },
      "Stone of Lazhwar": {
       "cn": "拉兹瓦的灵石",
       "tw": "拉茲瓦的靈石"
      },
+     "The Celestial Brace": {
+      "cn": "天界拥怀",
+      "tw": "眾星援護"
+     },
+     "Legacy of Erian's Cobble": {
+      "cn": "阿里安的拼凑之遗产",
+      "tw": "傳承．埃里安的鵝卵石"
+     },
      "Icetomb": {
       "cn": "冰息",
       "tw": "冰息"
-     },
-     "Biostatic Ring": {
-      "cn": "生息戒指",
-      "tw": "恆生之戒"
      },
      "Lochtonial Caress": {
       "cn": "意识之缘",
@@ -2100,9 +2176,21 @@
       "cn": "时空之肌",
       "tw": "時空之物"
      },
+     "Forge Hammer": {
+      "cn": "锻造之锤",
+      "tw": "鍛造之錘"
+     },
      "Choir of the Storm": {
       "cn": "暴风之语",
       "tw": "暴風之語"
+     },
+     "Pervasive Profanity": {
+      "cn": "弥漫亵渎",
+      "tw": "全境瀆神"
+     },
+     "Seeing Stars": {
+      "cn": "迷星之锤",
+      "tw": "見證群星"
      },
      "Defiance of Destiny": {
       "cn": "命运之抗争",
@@ -2124,10 +2212,6 @@
       "cn": "明恩的慧心",
       "tw": "明恩的慧心"
      },
-     "Runeforged Rawhide Boots": {
-      "cn": "符文生皮短靴",
-      "tw": "符鍛生皮長靴"
-     },
      "Bramblejack": {
       "cn": "刺棘宝甲",
       "tw": "刺棘寶甲"
@@ -2139,6 +2223,10 @@
      "Snakepit": {
       "cn": "蛇穴",
       "tw": "蛇巢"
+     },
+     "Arvil's Wheel": {
+      "cn": "阿维尔之轮",
+      "tw": "阿瓦爾之輪"
      },
      "Jingling Crest Shield": {
       "cn": "铃鸣纹章盾",
@@ -2152,10 +2240,6 @@
       "cn": "电光之石",
       "tw": "浮游石"
      },
-     "Ravenous Staff": {
-      "cn": "饕餮法杖",
-      "tw": "貪婪長杖"
-     },
      "Felt Cap": {
       "cn": "毛毡帽",
       "tw": "毛氈便帽"
@@ -2163,18 +2247,6 @@
      "Grand Regalia": {
       "cn": "恢弘盛装",
       "tw": "宏偉華服"
-     },
-     "Tornado Shot": {
-      "cn": "龙卷射击",
-      "tw": "龍捲射擊"
-     },
-     "Elegant Mitts": {
-      "cn": "优雅护手",
-      "tw": "優雅長手套"
-     },
-     "The Prisoner's Manacles": {
-      "cn": "囚徒的镣铐",
-      "tw": "囚犯的鐐銬"
      },
      "Mask of the Stitched Demon": {
       "cn": "缝合恶魔面罩",
@@ -2192,10 +2264,6 @@
       "cn": "消融漩涡",
       "tw": "融解漩渦"
      },
-     "Marohi Erqi": {
-      "cn": "尔奇的巨灵之锤",
-      "tw": "爾奇的巨靈之錘"
-     },
      "Unset Ring": {
       "cn": "潜能之戒",
       "tw": "潛能之戒"
@@ -2203,6 +2271,10 @@
      "Murkshaft": {
       "cn": "沉郁之棍",
       "tw": "陰暗通道"
+     },
+     "Stunforged": {
+      "cn": "晕眩锤锻",
+      "tw": "暈眩斷造"
      },
      "Tempered Mitts": {
       "cn": "淬炼护手",
@@ -2219,6 +2291,18 @@
      "Array Buckler": {
       "cn": "阵列轻盾",
       "tw": "排列輕盾"
+     },
+     "Kinetic Ring": {
+      "cn": "动能戒指",
+      "tw": "動力之戒"
+     },
+     "Intricate Crossbow": {
+      "cn": "精工战弩",
+      "tw": "錯綜十字弓"
+     },
+     "Elevore": {
+      "cn": "艾尔弗雷",
+      "tw": "愛勒弗"
      },
      "Ezomyte Peak": {
       "cn": "艾兹麦的荣光",
@@ -2243,20 +2327,12 @@
      "Widow's Reign": {
       "cn": "寡妇的统治",
       "tw": "寡婦統治"
-     },
-     "Runeforged Runed Focus": {
-      "cn": "符文符文法器",
-      "tw": "符鍛符文法器"
      }
     },
     "currencyDetails": {
      "Omen of Resurgence": {
       "nameCn": "复苏预兆",
       "nameTw": "復興之兆"
-     },
-     "Lesser Essence of Insulation": {
-      "nameCn": "次级绝缘精华",
-      "nameTw": "低階隔絕精髓"
      },
      "Perfect Orb of Transmutation": {
       "nameCn": "完美蜕变石",
@@ -2282,29 +2358,29 @@
       "nameCn": "巧匠石碎片",
       "nameTw": "工匠碎片"
      },
-     "Legacy of Oaksworn": {
-      "nameCn": "橡木盟誓之遗产",
-      "nameTw": "傳承．橡誓者"
+     "Greater Essence of the Body": {
+      "nameCn": "强效身躯精华",
+      "nameTw": "高階肉體精髓"
+     },
+     "Vaal Cuirass": {
+      "nameCn": "瓦尔胸甲",
+      "nameTw": "瓦爾胸甲"
      },
      "Regal Orb": {
       "nameCn": "富豪石",
       "nameTw": "富豪石"
      },
-     "Vruun's Aftermath": {
-      "nameCn": "弗伦的余波",
-      "nameTw": "弗倫的餘波"
-     },
      "Mirror of Kalandra": {
       "nameCn": "卡兰德的魔镜",
       "nameTw": "卡蘭德的魔鏡"
      },
-     "Essence of the Abyss": {
-      "nameCn": "深渊精华",
-      "nameTw": "深淵精髓"
+     "Tawhoa's Tending": {
+      "nameCn": "塔赫亚的照料",
+      "nameTw": "塔赫亞的照顧"
      },
-     "Ire of Aldur": {
-      "nameCn": "奥杜尔之忿怒",
-      "nameTw": "阿德爾的聖怒"
+     "Xoph's Pyre": {
+      "nameCn": "索伏的葬火",
+      "nameTw": "索伏的燃焰"
      },
      "Fracturing Orb": {
       "nameCn": "破溃宝珠",
@@ -2314,53 +2390,49 @@
       "nameCn": "高级混沌石",
       "nameTw": "高階混沌石"
      },
-     "Rune of Acrobatics": {
-      "nameCn": "杂技符文",
-      "nameTw": "崇敬巧技符文"
-     },
      "Greater Orb of Augmentation": {
       "nameCn": "高级增幅石",
       "nameTw": "高階增幅石"
+     },
+     "Greater Essence of the Mind": {
+      "nameCn": "强效心灵精华",
+      "nameTw": "高階心智精髓"
      },
      "Transmutation Shard": {
       "nameCn": "蜕变石碎片",
       "nameTw": "蛻變石碎片"
      },
-     "Omen of Dextral Exaltation": {
-      "nameCn": "右旋崇高预兆",
-      "nameTw": "右旋提升之兆"
-     },
      "Hinekora's Lock": {
       "nameCn": "辛格拉的发辫",
       "nameTw": "悉妮蔻拉的髮絲"
-     },
-     "Vaal Arcanist's Infuser": {
-      "nameCn": "瓦尔秘术师注能装置",
-      "nameTw": "瓦爾奧術師的灌注器"
      },
      "Arcanist's Etcher": {
       "nameCn": "奥术师的铭刻",
       "nameTw": "奧術蝕刻師"
      },
+     "Xesht's Reliquary Key": {
+      "nameCn": "薛斯的圣物厅钥匙",
+      "nameTw": "烈許的寶庫鑰匙"
+     },
      "Perfect Exalted Orb": {
       "nameCn": "完美崇高石",
       "nameTw": "完美崇高石"
      },
-     "Refined Uul-Netol's Catalyst": {
-      "nameCn": "精炼乌尔尼多催化剂",
-      "nameTw": "精製烏爾尼多的催化劑"
+     "Opiloti's Soul Core of Assault": {
+      "nameCn": "欧佩罗蒂的突袭灵核",
+      "nameTw": "歐派理堤的攻擊靈魂核心"
      },
      "Armourer's Scrap": {
       "nameCn": "护甲片",
       "nameTw": "護甲片"
      },
+     "Legacy of Bluetongue": {
+      "nameCn": "幽蓝毒舌之遗产",
+      "nameTw": "傳承．藍舌"
+     },
      "Greater Regal Orb": {
       "nameCn": "高级富豪石",
       "nameTw": "高階富豪石"
-     },
-     "Lesser Essence of the Mind": {
-      "nameCn": "次级心灵精华",
-      "nameTw": "低階心智精髓"
      },
      "Greater Orb of Transmutation": {
       "nameCn": "高级蜕变石",
@@ -2374,13 +2446,25 @@
       "nameCn": "富豪石碎片",
       "nameTw": "富豪石碎片"
      },
-     "Idol of Grold": {
-      "nameCn": "格罗尔德之雕像",
-      "nameTw": "格羅德魔偶"
+     "Idol of Maxarius": {
+      "nameCn": "玛萨留斯之雕像",
+      "nameTw": "瑪薩里歐斯魔偶"
+     },
+     "Rebirth Rune": {
+      "nameCn": "重生符文",
+      "nameTw": "重生符文"
+     },
+     "Lundara's Gale": {
+      "nameCn": "兰拉之飓风",
+      "nameTw": "倫達之風"
      },
      "Gemcutter's Prism": {
       "nameCn": "宝石匠的棱镜",
       "nameTw": "寶石匠的稜鏡"
+     },
+     "Kopec's Orb of Sacrifice": {
+      "nameCn": "科佩克之献祭宝珠",
+      "nameTw": "科佩克奉獻寶珠"
      },
      "Orb of Annulment": {
       "nameCn": "剥离石",
@@ -2390,13 +2474,13 @@
       "nameCn": "完美工匠石",
       "nameTw": "完美工匠石"
      },
-     "Omen of Sanctification": {
-      "nameCn": "神圣预兆",
-      "nameTw": "聖化之兆"
-     },
      "Exalted Orb": {
       "nameCn": "崇高石",
       "nameTw": "崇高石"
+     },
+     "Idol of Kraityn": {
+      "nameCn": "克雷顿之雕像",
+      "nameTw": "克雷頓魔偶"
      },
      "Chance Shard": {
       "nameCn": "机会石碎片",
@@ -2406,41 +2490,45 @@
       "nameCn": "未切割的技能宝石",
       "nameTw": "未切割的技能寶石"
      },
-     "Soul Core of Tzamoto": {
-      "nameCn": "提扎墨脱的灵核",
-      "nameTw": "薩摩特靈魂核心"
-     },
-     "Blazing Flux": {
-      "nameCn": "炽焰溶剂",
-      "nameTw": "烈火熔劑"
-     },
      "Greater Exalted Orb": {
       "nameCn": "高级崇高石",
       "nameTw": "高階崇高石"
+     },
+     "Greater Resolve Rune": {
+      "nameCn": "高级坚毅符文",
+      "nameTw": "高階決心符文"
      },
      "Orb of Transmutation": {
       "nameCn": "蜕变石",
       "nameTw": "蛻變石"
      },
+     "Warding Rune of Equinox": {
+      "nameCn": "分点之结界符文",
+      "nameTw": "均衡保護符文"
+     },
+     "Lesser Essence of Enhancement": {
+      "nameCn": "次级强化精华",
+      "nameTw": "低階強化精髓"
+     },
+     "Quipolatl's Soul Core of Flow": {
+      "nameCn": "奎波拉特尔的波流灵核",
+      "nameTw": "克特帕托的流動靈魂核心"
+     },
      "Chaos Orb": {
       "nameCn": "混沌石",
       "nameTw": "混沌石"
      },
-     "Sun Artifact": {
-      "nameCn": "烈日神器",
-      "nameTw": "豔陽文物"
-     },
-     "Fenumus' Rune of Agony": {
-      "nameCn": "费努姆斯的痛苦符文",
-      "nameTw": "菲恩絲的苦痛符文"
-     },
-     "Lesser Robust Rune": {
-      "nameCn": "次级健壮符文",
-      "nameTw": "低階堅實符文"
+     "Warding Rune of Hollowing": {
+      "nameCn": "虚化之结界符文",
+      "nameTw": "空蝕保護符文"
      },
      "Perfect Orb of Augmentation": {
       "nameCn": "完美增幅石",
       "nameTw": "完美增幅石"
+     },
+     "Tul's Breachstone": {
+      "nameCn": "托沃裂隙石",
+      "nameTw": "托沃裂痕石"
      },
      "Uncut Spirit Gem": {
       "nameCn": "未切割的精魂宝石",
@@ -2454,17 +2542,13 @@
       "nameCn": "机会石",
       "nameTw": "機會石"
      },
-     "Lesser Tempered Rune": {
-      "nameCn": "次级淬炼符文",
-      "nameTw": "低階鍛煉符文"
+     "Legacy of Trampletoe": {
+      "nameCn": "踏趾靴之遗产",
+      "nameTw": "傳承．踐踏之鞋"
      },
-     "Ancient Liquid Despair": {
-      "nameCn": "远古液化绝望",
-      "nameTw": "遠古液態絕望"
-     },
-     "Legacy of Ironbound": {
-      "nameCn": "铁箍战弓之遗产",
-      "nameTw": "傳承．鐵縛者"
+     "Thaumaturgic Flux (Level 17)": {
+      "nameCn": "秘术溶剂（等级17）",
+      "nameTw": "奇術熔劑（等級17）"
      },
      "Lesser Jeweller's Orb": {
       "nameCn": "低等工匠石",
@@ -2486,17 +2570,17 @@
       "nameCn": "玻璃弹珠",
       "nameTw": "玻璃彈珠"
      },
-     "Legacy of Olrovasara": {
-      "nameCn": "欧罗瓦萨拉之遗产",
-      "nameTw": "傳承．歐洛瓦沙拉"
+     "Vaal Crest Shield": {
+      "nameCn": "瓦尔纹章盾",
+      "nameTw": "瓦爾紋章盾"
+     },
+     "Perfect Resolve Rune": {
+      "nameCn": "完美坚毅符文",
+      "nameTw": "完美決心符文"
      },
      "Perfect Chaos Orb": {
       "nameCn": "完美混沌石",
       "nameTw": "完美混沌石"
-     },
-     "Omen of Answered Prayers": {
-      "nameCn": "有求必应预兆",
-      "nameTw": "回應祈禱之兆"
      },
      "Orb of Augmentation": {
       "nameCn": "增幅石",
@@ -2506,17 +2590,17 @@
       "nameCn": "磨刀石",
       "nameTw": "磨刀石"
      },
-     "Perfect Vision Rune": {
-      "nameCn": "完美幻象符文",
-      "nameTw": "完美遠見符文"
+     "Legacy of Erian's Cobble": {
+      "nameCn": "阿里安的拼凑之遗产",
+      "nameTw": "傳承．埃里安的鵝卵石"
      },
-     "Origin Spark": {
-      "nameCn": "起源火花",
-      "nameTw": "原初光輝"
+     "Omen of Chaotic Effectiveness": {
+      "nameCn": "混沌效能预兆",
+      "nameTw": "混沌效用之兆"
      },
-     "Omen of Whittling": {
-      "nameCn": "消减预兆",
-      "nameTw": "削切之兆"
+     "Omen of Gambling": {
+      "nameCn": "强运预兆",
+      "nameTw": "博弈之兆"
      }
     },
     "itemRows": [
@@ -2536,16 +2620,6 @@
       "nameEn": null,
       "typeTw": "帝金護身符",
       "typeCn": "帝金项链",
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "accessory",
-      "typeEn": "Pearlescent Amulet",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -2632,37 +2706,7 @@
      },
      {
       "category": "accessory",
-      "typeEn": "Lament Amulet",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "accessory",
-      "typeEn": "Portent Amulet",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "accessory",
-      "typeEn": "Absent Amulet",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "accessory",
-      "typeEn": "Corona Amulet",
+      "typeEn": "Prospero's Coin",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -2892,10 +2936,10 @@
      },
      {
       "category": "accessory",
-      "typeEn": "Biostatic Ring",
+      "typeEn": "Kinetic Ring",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "動力之戒",
+      "typeCn": "动能戒指",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -3122,6 +3166,16 @@
      },
      {
       "category": "accessory",
+      "typeEn": "Veridical Chain",
+      "nameEn": "Eventide Petals",
+      "typeTw": "幻象鎖鏈",
+      "typeCn": "真相之链",
+      "nameTw": "暮色瓣落",
+      "nameCn": "黄昏花瓣",
+      "unique": true
+     },
+     {
+      "category": "accessory",
       "typeEn": "Pearl Ring",
       "nameEn": "Evergrasping Ring",
       "typeTw": "珍珠戒指",
@@ -3218,6 +3272,16 @@
       "typeCn": "星辉项链",
       "nameTw": "悉妮蔻拉之眼",
       "nameCn": "辛格拉的凝视",
+      "unique": true
+     },
+     {
+      "category": "accessory",
+      "typeEn": "Stellar Amulet",
+      "nameEn": "Hinekora's Will",
+      "typeTw": "恆星項鍊",
+      "typeCn": "星辉项链",
+      "nameTw": "悉妮蔻拉之志",
+      "nameCn": "辛格拉的旨意",
       "unique": true
      },
      {
@@ -3332,10 +3396,10 @@
      },
      {
       "category": "accessory",
-      "typeEn": "Rawhide Belt",
+      "typeEn": "Linen Belt",
       "nameEn": "Midnight Braid",
-      "typeTw": "生皮腰帶",
-      "typeCn": "生皮腰带",
+      "typeTw": "麻布腰帶",
+      "typeCn": "亚麻腰带",
       "nameTw": "午夜護鏈",
       "nameCn": "午夜穗带",
       "unique": true
@@ -3492,6 +3556,16 @@
      },
      {
       "category": "accessory",
+      "typeEn": "Plate Belt",
+      "nameEn": "Solerai's Radiance",
+      "typeTw": "板甲腰帶",
+      "typeCn": "嵌板腰带",
+      "nameTw": "索拉萊的輝耀",
+      "nameCn": "索瑞的辉光",
+      "unique": true
+     },
+     {
+      "category": "accessory",
       "typeEn": "Long Belt",
       "nameEn": "Soul Tether",
       "typeTw": "長腰帶",
@@ -3602,10 +3676,10 @@
      },
      {
       "category": "accessory",
-      "typeEn": "Linen Belt",
+      "typeEn": "Rawhide Belt",
       "nameEn": "Umbilicus Immortalis",
-      "typeTw": "麻布腰帶",
-      "typeCn": "亚麻腰带",
+      "typeTw": "生皮腰帶",
+      "typeCn": "生皮腰带",
       "nameTw": "不朽繫命",
       "nameCn": "不朽系命",
       "unique": true
@@ -3792,10 +3866,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runner Vest",
+      "typeEn": "Runeforged Scout's Vest",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符鍛斥侯背心",
+      "typeCn": "符文斥候背心",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -3862,6 +3936,16 @@
      },
      {
       "category": "armour",
+      "typeEn": "Runeforged Hatungo Garb",
+      "nameEn": null,
+      "typeTw": "符鍛靈語者裝束",
+      "typeCn": "符文哈图纳格斯束衣",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
       "typeEn": "Scalper's Jacket",
       "nameEn": null,
       "typeTw": "投機者外衣",
@@ -3872,10 +3956,20 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Ascetic Garb",
+      "typeEn": "Clandestine Jacket",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "隱蔽外衣",
+      "typeCn": "无影外衣",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Primal Markings",
+      "nameEn": null,
+      "typeTw": "野性標記",
+      "typeCn": "原始印记",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -3906,6 +4000,16 @@
       "nameEn": null,
       "typeTw": "羽毛長袍",
       "typeCn": "羽饰长袍",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Avian Robe",
+      "nameEn": null,
+      "typeTw": "飛羽長袍",
+      "typeCn": "飞羽长袍",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -3972,10 +4076,20 @@
      },
      {
       "category": "armour",
-      "typeEn": "Elementalist Robe",
+      "typeEn": "Runeforged Sacramental Robe",
       "nameEn": null,
-      "typeTw": "元素使長袍",
-      "typeCn": "元素使长袍",
+      "typeTw": "符鍛聖禮長袍",
+      "typeCn": "符文圣礼束衣",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runeforged Altar Robe",
+      "nameEn": null,
+      "typeTw": "符鍛祭壇長袍",
+      "typeCn": "符文祭坛长袍",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4016,16 +4130,6 @@
       "nameEn": null,
       "typeTw": "毛皮鎧甲",
       "typeCn": "覆皮之铠",
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "armour",
-      "typeEn": "Runeforged Fur Plate",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4082,30 +4186,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Utzaal Cuirass",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "armour",
       "typeEn": "Chain Mail",
       "nameEn": null,
       "typeTw": "鎖鍊鎖甲",
       "typeCn": "环锁甲",
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "armour",
-      "typeEn": "Runemastered Heroic Armour",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4162,16 +4246,6 @@
      },
      {
       "category": "armour",
-      "typeEn": "Golden Mail",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "armour",
       "typeEn": "Knight Armour",
       "nameEn": null,
       "typeTw": "騎士護甲",
@@ -4192,6 +4266,16 @@
      },
      {
       "category": "armour",
+      "typeEn": "Runeforged Grasping Mail",
+      "nameEn": null,
+      "typeTw": "符鍛貪婪鎧甲",
+      "typeCn": "符文贪婪锁甲",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
       "typeEn": "Garment",
       "nameEn": null,
       "typeTw": "服裝",
@@ -4204,8 +4288,8 @@
       "category": "armour",
       "typeEn": "Runeforged Garment",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符鍛服裝",
+      "typeCn": "符文华服装束",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4226,6 +4310,16 @@
       "nameEn": null,
       "typeTw": "烏鴉披肩",
       "typeCn": "灵鸦斗篷",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Bearskin Mantle",
+      "nameEn": null,
+      "typeTw": "熊皮披肩",
+      "typeCn": "熊皮斗篷",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4282,10 +4376,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Rawhide Boots",
+      "typeEn": "Runemastered Gilded Vestments",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符煉鍍金法衣",
+      "typeCn": "符文师匠鎏金长衣",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4342,10 +4436,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runemastered Velour Shoes",
+      "typeEn": "Runeforged Steelpoint Shoes",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符鍛鋼尖輕鞋",
+      "typeCn": "符文钢缘便鞋",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4442,6 +4536,16 @@
      },
      {
       "category": "armour",
+      "typeEn": "Ornate Greaves",
+      "nameEn": null,
+      "typeTw": "華麗脛甲",
+      "typeCn": "华丽胫甲",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
       "typeEn": "Stone Greaves",
       "nameEn": null,
       "typeTw": "岩石脛甲",
@@ -4452,20 +4556,30 @@
      },
      {
       "category": "armour",
-      "typeEn": "Mail Sabatons",
+      "typeEn": "Runeforged Carved Greaves",
       "nameEn": null,
-      "typeTw": "鎖甲鎧靴",
-      "typeCn": "锁链战靴",
+      "typeTw": "符鍛雕刻脛甲",
+      "typeCn": "符文雕饰胫甲",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Mail Sabatons",
+      "typeEn": "Monument Greaves",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "豐碑脛甲",
+      "typeCn": "典范胫甲",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Mail Sabatons",
+      "nameEn": null,
+      "typeTw": "鎖甲鎧靴",
+      "typeCn": "锁链战靴",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4512,10 +4626,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Warlock Leggings",
+      "typeEn": "Runeforged Secured Leggings",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符鍛牢固護腿",
+      "typeCn": "符文牢靠绑腿",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4562,10 +4676,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Runed Focus",
+      "typeEn": "Runeforged Voodoo Focus",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符鍛巫毒法器",
+      "typeCn": "符文巫毒法器",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4612,10 +4726,30 @@
      },
      {
       "category": "armour",
-      "typeEn": "Buckled Wraps",
+      "typeEn": "Spiral Wraps",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "盤繞裹手",
+      "typeCn": "螺旋裹手",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Secured Wraps",
+      "nameEn": null,
+      "typeTw": "牢固裹手",
+      "typeCn": "坚固裹手",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runemastered Furtive Wraps",
+      "nameEn": null,
+      "typeTw": "符煉隱秘裹手",
+      "typeCn": "符文师匠鬼祟裹手",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4632,10 +4766,30 @@
      },
      {
       "category": "armour",
+      "typeEn": "Runeforged Grim Gloves",
+      "nameEn": null,
+      "typeTw": "符鍛冷酷手套",
+      "typeCn": "符文冷酷手套",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
       "typeEn": "Stitched Gloves",
       "nameEn": null,
       "typeTw": "縫合手套",
       "typeCn": "缝合手套",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runemastered Stocky Mitts",
+      "nameEn": null,
+      "typeTw": "符煉結實長手套",
+      "typeCn": "符文师匠敦实护手",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4652,20 +4806,20 @@
      },
      {
       "category": "armour",
-      "typeEn": "Tempered Mitts",
+      "typeEn": "Plated Mitts",
       "nameEn": null,
-      "typeTw": "淬鍊長手套",
-      "typeCn": "淬炼护手",
+      "typeTw": "鎧甲長手套",
+      "typeCn": "坚铁护手",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "armour",
-      "typeEn": "Elegant Mitts",
+      "typeEn": "Tempered Mitts",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "淬鍊長手套",
+      "typeCn": "淬炼护手",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4682,6 +4836,26 @@
      },
      {
       "category": "armour",
+      "typeEn": "Runeforged Cultist Gauntlets",
+      "nameEn": null,
+      "typeTw": "符鍛教徒護手",
+      "typeCn": "符文密会手甲",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runemastered Burnished Gauntlets",
+      "nameEn": null,
+      "typeTw": "符煉拋光護手",
+      "typeCn": "符文师匠冷芒手甲",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
       "typeEn": "Grand Manchettes",
       "nameEn": null,
       "typeTw": "宏偉手鐲",
@@ -4692,10 +4866,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Rope Cuffs",
+      "typeEn": "Runemastered Grand Manchettes",
       "nameEn": null,
-      "typeTw": "繩索腕帶",
-      "typeCn": "绳索袖带",
+      "typeTw": "符煉宏偉手鐲",
+      "typeCn": "符文师匠恢弘袖口",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4732,10 +4906,30 @@
      },
      {
       "category": "armour",
-      "typeEn": "Trapper Hood",
+      "typeEn": "Desert Cap",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "沙漠便帽",
+      "typeCn": "沙漠帽",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runeforged Desert Cap",
+      "nameEn": null,
+      "typeTw": "符鍛沙漠便帽",
+      "typeCn": "符文沙漠帽",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Viper Cap",
+      "nameEn": null,
+      "typeTw": "毒蛇便帽",
+      "typeCn": "毒蝰帽",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4762,20 +4956,20 @@
      },
      {
       "category": "armour",
-      "typeEn": "Twig Circlet",
+      "typeEn": "Runeforged Face Mask",
       "nameEn": null,
-      "typeTw": "嫩枝頭環",
-      "typeCn": "细枝头冠",
+      "typeTw": "符鍛護臉之面",
+      "typeCn": "符文覆颜面具",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "armour",
-      "typeEn": "Runemastered Beaded Circlet",
+      "typeEn": "Runeforged Shaded Mask",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符鍛陰影之面",
+      "typeCn": "符文影蔽之面",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4832,16 +5026,6 @@
      },
      {
       "category": "armour",
-      "typeEn": "Homeguard Greathelm",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "armour",
       "typeEn": "Fierce Greathelm",
       "nameEn": null,
       "typeTw": "兇猛巨盔",
@@ -4862,20 +5046,30 @@
      },
      {
       "category": "armour",
-      "typeEn": "Cabalist Helm",
+      "typeEn": "Cassis Helm",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "卡賽斯之盔",
+      "typeCn": "海螺头盔",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Champion Helm",
+      "typeEn": "Champion Helm",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "勇士之盔",
+      "typeCn": "勇士头盔",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Gallant Helm",
+      "nameEn": null,
+      "typeTw": "無畏之盔",
+      "typeCn": "英武之盔",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4892,10 +5086,30 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runemastered Iron Crown",
+      "typeEn": "Cultist Crown",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "教徒之冠",
+      "typeCn": "密教头冠",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Martyr Crown",
+      "nameEn": null,
+      "typeTw": "殉難之冠",
+      "typeCn": "英烈之冠",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Pearl Buckler",
+      "nameEn": null,
+      "typeTw": "珍珠輕盾",
+      "typeCn": "珠光轻盾",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4932,20 +5146,20 @@
      },
      {
       "category": "armour",
-      "typeEn": "Coiled Buckler",
+      "typeEn": "Spiked Buckler",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "尖刺輕盾",
+      "typeCn": "尖刺轻盾",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "armour",
-      "typeEn": "Spiked Buckler",
+      "typeEn": "Runemastered Blacksteel Tower Shield",
       "nameEn": null,
-      "typeTw": "尖刺輕盾",
-      "typeCn": "尖刺轻盾",
+      "typeTw": "符煉黑鋼塔盾",
+      "typeCn": "符文师匠黑钢塔盾",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -4962,26 +5176,6 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Painted Tower Shield",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "armour",
-      "typeEn": "Vaal Tower Shield",
-      "nameEn": null,
-      "typeTw": "瓦爾塔盾",
-      "typeCn": "瓦尔塔盾",
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "armour",
       "typeEn": "Crescent Targe",
       "nameEn": null,
       "typeTw": "新月圓盾",
@@ -4992,10 +5186,30 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Polished Targe",
+      "typeEn": "Polished Targe",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "拋光圓盾",
+      "typeCn": "抛光圆盾",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runeforged Soaring Targe",
+      "nameEn": null,
+      "typeTw": "符鍛翱翔圓盾",
+      "typeCn": "符文翱翔圆盾",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runemastered Venerable Defender",
+      "nameEn": null,
+      "typeTw": "符煉古老護衛盾",
+      "typeCn": "符文师匠庄严护卫",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -5022,10 +5236,20 @@
      },
      {
       "category": "armour",
-      "typeEn": "Runeforged Omen Crest Shield",
+      "typeEn": "Vaal Crest Shield",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "瓦爾紋章盾",
+      "typeCn": "瓦尔纹章盾",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "armour",
+      "typeEn": "Runeforged Vaal Crest Shield",
+      "nameEn": null,
+      "typeTw": "符鍛瓦爾紋章盾",
+      "typeCn": "符文瓦尔纹章盾",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -5078,6 +5302,16 @@
       "typeCn": "隐士束衣",
       "nameTw": "埃米蘭之裙",
       "nameCn": "艾米兰的兜裙",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Hardwood Targe",
+      "nameEn": "Arvil's Wheel",
+      "typeTw": "硬木圓盾",
+      "typeCn": "硬木圆盾",
+      "nameTw": "阿瓦爾之輪",
+      "nameCn": "阿维尔之轮",
       "unique": true
      },
      {
@@ -5152,6 +5386,16 @@
      },
      {
       "category": "armour",
+      "typeEn": "Fire Quiver",
+      "nameEn": "Blackgleam",
+      "typeTw": "火焰箭袋",
+      "typeCn": "火灵箭袋",
+      "nameTw": "黑炎之芒",
+      "nameCn": "黑炎之芒",
+      "unique": true
+     },
+     {
+      "category": "armour",
       "typeEn": "Wrapped Greathelm",
       "nameEn": "Black Sun Crest",
       "typeTw": "纏繞巨盔",
@@ -5186,7 +5430,7 @@
       "nameEn": "Blood Price",
       "typeTw": "兇猛巨盔",
       "typeCn": "刚烈巨盔",
-      "nameTw": "血償",
+      "nameTw": "血之代價",
       "nameCn": "血债",
       "unique": true
      },
@@ -5238,16 +5482,6 @@
       "typeCn": "皮革背心",
       "nameTw": "鬃豬",
       "nameCn": "棘体猪肤",
-      "unique": true
-     },
-     {
-      "category": "armour",
-      "typeEn": "Horned Crown",
-      "nameEn": "Bronzebeard",
-      "typeTw": "犄角之冠",
-      "typeCn": "犄角王冠",
-      "nameTw": "銅鬚",
-      "nameCn": "青铜须髯",
       "unique": true
      },
      {
@@ -5312,22 +5546,22 @@
      },
      {
       "category": "armour",
+      "typeEn": "Warrior Greathelm",
+      "nameEn": "Corona of the Red Sun",
+      "typeTw": "戰士巨盔",
+      "typeCn": "战士巨盔",
+      "nameTw": "紅日之冕",
+      "nameCn": "赤红艳阳之冠",
+      "unique": true
+     },
+     {
+      "category": "armour",
       "typeEn": "Iron Greaves",
       "nameEn": "Corpsewade",
       "typeTw": "鐵鍛脛甲",
       "typeCn": "铁锻胫甲",
       "nameTw": "屍骨之靴",
       "nameCn": "涉灵",
-      "unique": true
-     },
-     {
-      "category": "armour",
-      "typeEn": "Assassin Garb",
-      "nameEn": "Cospri's Will",
-      "typeTw": "刺客裝束",
-      "typeCn": "刺客束衣",
-      "nameTw": "卡斯普里意志",
-      "nameCn": "卡斯普里意志",
       "unique": true
      },
      {
@@ -5362,6 +5596,16 @@
      },
      {
       "category": "armour",
+      "typeEn": "Twig Circlet",
+      "nameEn": "Crown of Thorns",
+      "typeTw": "嫩枝頭環",
+      "typeCn": "细枝头冠",
+      "nameTw": "刺棘之冠",
+      "nameCn": "刺棘之冠",
+      "unique": true
+     },
+     {
+      "category": "armour",
       "typeEn": "Braced Sabatons",
       "nameEn": "Darkray Vectors",
       "typeTw": "加固鎧靴",
@@ -5382,20 +5626,20 @@
      },
      {
       "category": "armour",
-      "typeEn": "Elite Greathelm",
-      "nameEn": "Deidbell",
-      "typeTw": "菁英巨盔",
-      "typeCn": "精锐巨盔",
-      "nameTw": "喪鐘",
-      "nameCn": "丧钟",
+      "typeEn": "Ancient Mail",
+      "nameEn": "Decree of Loyalty",
+      "typeTw": "遠古鎖甲",
+      "typeCn": "远古链甲",
+      "nameTw": "忠誠敕令",
+      "nameCn": "忠诚法令",
       "unique": true
      },
      {
       "category": "armour",
       "typeEn": "Golden Visage",
       "nameEn": "Demigod's Virtue",
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "黃金面紗",
+      "typeCn": "金色面具",
       "nameTw": null,
       "nameCn": null,
       "unique": true
@@ -5468,6 +5712,16 @@
       "typeCn": "鹿角法器",
       "nameTw": "殘酷塑像",
       "nameCn": "残酷雕塑",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Hunter Hood",
+      "nameEn": "Elevore",
+      "typeTw": "獵者之兜",
+      "typeCn": "猎者兜帽",
+      "nameTw": "愛勒弗",
+      "nameCn": "艾尔弗雷",
       "unique": true
      },
      {
@@ -5602,6 +5856,16 @@
      },
      {
       "category": "armour",
+      "typeEn": "Firm Bracers",
+      "nameEn": "Grip of Winter",
+      "typeTw": "穩固護腕",
+      "typeCn": "牢固护腕",
+      "nameTw": "凜冬之握",
+      "nameCn": "凛冬之握",
+      "unique": true
+     },
+     {
+      "category": "armour",
       "typeEn": "Shaman Mantle",
       "nameEn": "Reverie",
       "typeTw": "薩滿披肩",
@@ -5632,22 +5896,12 @@
      },
      {
       "category": "armour",
-      "typeEn": "Vagabond Armour",
+      "typeEn": "Knight Armour",
       "nameEn": "Irongrasp",
-      "typeTw": "流浪者護甲",
-      "typeCn": "漂泊者护甲",
+      "typeTw": "騎士護甲",
+      "typeCn": "骑士护甲",
       "nameTw": "鐵握",
       "nameCn": "铁腕",
-      "unique": true
-     },
-     {
-      "category": "armour",
-      "typeEn": "Visored Helm",
-      "nameEn": "Ironride",
-      "typeTw": "假面之盔",
-      "typeCn": "护面之盔",
-      "nameTw": "鐵騎",
-      "nameCn": "铁驭",
       "unique": true
      },
      {
@@ -5662,32 +5916,22 @@
      },
      {
       "category": "armour",
-      "typeEn": "Full Plate",
-      "nameEn": "Kingsguard",
-      "typeTw": "連身鎧甲",
-      "typeCn": "连身铠甲",
-      "nameTw": "皇家衛甲",
-      "nameCn": "皇家卫甲",
-      "unique": true
-     },
-     {
-      "category": "armour",
-      "typeEn": "Jewelled Gloves",
-      "nameEn": "Kitoko's Current",
-      "typeTw": "寶石手套",
-      "typeCn": "宝石手套",
-      "nameTw": "奇多可之流",
-      "nameCn": "奇托克的洪流",
-      "unique": true
-     },
-     {
-      "category": "armour",
       "typeEn": "Rough Greaves",
       "nameEn": "Legionstride",
       "typeTw": "粗糙脛甲",
       "typeCn": "粗制胫甲",
       "nameTw": "帝國之靴",
       "nameCn": "军团的进击",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Embroidered Gloves",
+      "nameEn": "Leopold's Applause",
+      "typeTw": "刺繡手套",
+      "typeCn": "刺绣手套",
+      "nameTw": "里歐波德的掌聲",
+      "nameCn": "利奥波德的赞许",
       "unique": true
      },
      {
@@ -5722,6 +5966,16 @@
      },
      {
       "category": "armour",
+      "typeEn": "Face Mask",
+      "nameEn": "Mask of the Sanguimancer",
+      "typeTw": "護臉之面",
+      "typeCn": "覆颜面具",
+      "nameTw": "占血之面",
+      "nameCn": "血咒师面罩",
+      "unique": true
+     },
+     {
+      "category": "armour",
       "typeEn": "Feathered Tiara",
       "nameEn": "Mask of the Stitched Demon",
       "typeTw": "羽毛頭冠",
@@ -5734,20 +5988,10 @@
       "category": "armour",
       "typeEn": "Pelage Targe",
       "nameEn": "Merit of Service",
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "毛皮圓盾",
+      "typeCn": "毛皮圆盾",
       "nameTw": null,
       "nameCn": null,
-      "unique": true
-     },
-     {
-      "category": "armour",
-      "typeEn": "Death Mask",
-      "nameEn": "Mind of the Council",
-      "typeTw": "死亡之面",
-      "typeCn": "死神之面",
-      "nameTw": "議會之心",
-      "nameCn": "智者之秘",
       "unique": true
      },
      {
@@ -5788,6 +6032,16 @@
       "typeCn": "坠饰之衣",
       "nameTw": "亡者披肩",
       "nameCn": "通灵披风",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Glacial Fortress",
+      "nameEn": "Nightfall",
+      "typeTw": "冰川堡壘",
+      "typeCn": "冰川要塞",
+      "nameTw": "夜墜",
+      "nameCn": "夜临",
       "unique": true
      },
      {
@@ -5842,20 +6096,10 @@
      },
      {
       "category": "armour",
-      "typeEn": "Gauze Wraps",
-      "nameEn": "Plaguefinger",
-      "typeTw": "紗布裹手",
-      "typeCn": "薄纱裹手",
-      "nameTw": "瘟疫之指",
-      "nameCn": "毒疫之指",
-      "unique": true
-     },
-     {
-      "category": "armour",
-      "typeEn": "Explorer Armour",
+      "typeEn": "Maji Platemail",
       "nameEn": "Pragmatism",
-      "typeTw": "探索者護甲",
-      "typeCn": "探索者护甲",
+      "typeTw": "聖賢重鎧",
+      "typeCn": "众神板甲",
       "nameTw": "務實主義",
       "nameCn": "独断专行",
       "unique": true
@@ -5928,6 +6172,16 @@
       "typeCn": "灵鸦斗篷",
       "nameTw": "神聖殿堂",
       "nameCn": "奉圣庇护所",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Emblem Crest Shield",
+      "nameEn": "Saffell's Frame",
+      "typeTw": "徽印紋章盾",
+      "typeCn": "圣徽纹章盾",
+      "nameTw": "薩費爾的智慧",
+      "nameCn": "萨费尔的智慧",
       "unique": true
      },
      {
@@ -6012,12 +6266,12 @@
      },
      {
       "category": "armour",
-      "typeEn": "Grand Visage",
-      "nameEn": "Solus Ipse",
-      "typeTw": "宏偉面紗",
-      "typeCn": "恢弘面罩",
-      "nameTw": "唯我論",
-      "nameCn": "形单影只",
+      "typeEn": "Ascetic Garb",
+      "nameEn": "Sorrowshroud",
+      "typeTw": "苦行者裝束",
+      "typeCn": "苦修束衣",
+      "nameTw": "哀傷幽影",
+      "nameCn": "哀痛裹纱",
       "unique": true
      },
      {
@@ -6112,12 +6366,12 @@
      },
      {
       "category": "armour",
-      "typeEn": "Heroic Armour",
-      "nameEn": "The Coming Calamity",
-      "typeTw": "英雄護甲",
-      "typeCn": "英武护甲",
-      "nameTw": "災難臨頭",
-      "nameCn": "灵魂甲胄",
+      "typeEn": "Destroyer Mitts",
+      "nameEn": "The Celestial Brace",
+      "typeTw": "殘毀手套",
+      "typeCn": "毁灭护手",
+      "nameTw": "眾星援護",
+      "nameCn": "天界拥怀",
       "unique": true
      },
      {
@@ -6128,16 +6382,6 @@
       "typeCn": "祭坛长袍",
       "nameTw": "血誓",
       "nameCn": "血誓",
-      "unique": true
-     },
-     {
-      "category": "armour",
-      "typeEn": "Wayfarer Jacket",
-      "nameEn": "The Dancing Mirage",
-      "typeTw": "旅人外衣",
-      "typeCn": "远行者外衣",
-      "nameTw": "舞動幻影",
-      "nameCn": "跃舞蜃影",
       "unique": true
      },
      {
@@ -6158,6 +6402,16 @@
       "typeCn": "水晶法器",
       "nameTw": "永恆火花",
       "nameCn": "永恒火花",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Lavish Crown",
+      "nameEn": "The Hallowed Monarch",
+      "typeTw": "奢華之冠",
+      "typeCn": "奢华王冠",
+      "nameTw": "受祈聖君",
+      "nameCn": "圣洁君临",
       "unique": true
      },
      {
@@ -6202,12 +6456,12 @@
      },
      {
       "category": "armour",
-      "typeEn": "Kalguuran Cuffs",
-      "nameEn": "The Prisoner's Manacles",
-      "typeTw": "卡爾葛腕帶",
-      "typeCn": "卡古兰袖带",
-      "nameTw": "囚犯的鐐銬",
-      "nameCn": "囚徒的镣铐",
+      "typeEn": "Tethering Bands",
+      "nameEn": "The Master's Reach",
+      "typeTw": "解脫纏帶",
+      "typeCn": "锁魂束带",
+      "nameTw": "主宰之觸",
+      "nameCn": "主宰之握",
       "unique": true
      },
      {
@@ -6232,12 +6486,22 @@
      },
      {
       "category": "armour",
-      "typeEn": "Tribal Mask",
-      "nameEn": "The Vertex",
-      "typeTw": "部落之面",
-      "typeCn": "部族之面",
-      "nameTw": "謎容",
-      "nameCn": "谜容",
+      "typeEn": "Solid Mask",
+      "nameEn": "The Three Dragons",
+      "typeTw": "堅固之面",
+      "typeCn": "坚固之面",
+      "nameTw": "三龍戰紀",
+      "nameCn": "三龙战纪",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Utility Wraps",
+      "nameEn": "Thunderfist",
+      "typeTw": "實用裹手",
+      "typeCn": "万用裹手",
+      "nameTw": "雷拳",
+      "nameCn": "雷拳",
       "unique": true
      },
      {
@@ -6272,12 +6536,22 @@
      },
      {
       "category": "armour",
-      "typeEn": "Plated Raiment",
-      "nameEn": "Vis Mortis",
-      "typeTw": "鎧甲之衣",
-      "typeCn": "嵌板之衣",
-      "nameTw": "兀鳴",
-      "nameCn": "兀鸣",
+      "typeEn": "Plate Gauntlets",
+      "nameEn": "Valako's Vice",
+      "typeTw": "鎧甲護手",
+      "typeCn": "铁板护手",
+      "nameTw": "瓦拉庫之惡",
+      "nameCn": "瓦拉库的离奇",
+      "unique": true
+     },
+     {
+      "category": "armour",
+      "typeEn": "Tenebrous Crown",
+      "nameEn": "Vestige of Darkness",
+      "typeTw": "幽暗寶冠",
+      "typeCn": "阴暗王冠",
+      "nameTw": "幽暗殘餘",
+      "nameCn": "黑暗残迹",
       "unique": true
      },
      {
@@ -6332,16 +6606,6 @@
      },
      {
       "category": "armour",
-      "typeEn": "Barricade Tower Shield",
-      "nameEn": "Window to Paradise",
-      "typeTw": "障壁塔盾",
-      "typeCn": "障壁塔盾",
-      "nameTw": "通往天堂之窗",
-      "nameCn": "乐土之窗",
-      "unique": true
-     },
-     {
-      "category": "armour",
       "typeEn": "Feathered Sandals",
       "nameEn": "Windscream",
       "typeTw": "羽毛便鞋",
@@ -6372,11 +6636,11 @@
      },
      {
       "category": "armour",
-      "typeEn": "Scalper's Jacket",
+      "typeEn": "Reckoner Jacket",
       "nameEn": "Zerphi's Serape",
-      "typeTw": "投機者外衣",
-      "typeCn": "猎头者外衣",
-      "nameTw": "澤菲披肩",
+      "typeTw": "制裁者外衣",
+      "typeCn": "清算外衣",
+      "nameTw": "澤佛伊披肩",
       "nameCn": "泽佛伊的毛披肩",
       "unique": true
      },
@@ -6384,8 +6648,8 @@
       "category": "currency",
       "typeEn": "Artificer's Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "巧匠石",
+      "typeCn": "巧匠石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6394,8 +6658,8 @@
       "category": "currency",
       "typeEn": "Artificer's Shard",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "工匠碎片",
+      "typeCn": "巧匠石碎片",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6404,8 +6668,8 @@
       "category": "currency",
       "typeEn": "Orb of Augmentation",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "增幅石",
+      "typeCn": "增幅石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6414,8 +6678,8 @@
       "category": "currency",
       "typeEn": "Greater Orb of Augmentation",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "高階增幅石",
+      "typeCn": "高级增幅石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6424,8 +6688,8 @@
       "category": "currency",
       "typeEn": "Perfect Orb of Augmentation",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "完美增幅石",
+      "typeCn": "完美增幅石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6434,8 +6698,8 @@
       "category": "currency",
       "typeEn": "Exalted Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "崇高石",
+      "typeCn": "崇高石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6444,8 +6708,8 @@
       "category": "currency",
       "typeEn": "Greater Exalted Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "高階崇高石",
+      "typeCn": "高级崇高石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6454,8 +6718,8 @@
       "category": "currency",
       "typeEn": "Perfect Exalted Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "完美崇高石",
+      "typeCn": "完美崇高石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6464,8 +6728,8 @@
       "category": "currency",
       "typeEn": "Lesser Jeweller's Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "低階工匠石",
+      "typeCn": "低等工匠石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6474,8 +6738,8 @@
       "category": "currency",
       "typeEn": "Greater Jeweller's Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "高階工匠石",
+      "typeCn": "高等工匠石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6484,18 +6748,8 @@
       "category": "currency",
       "typeEn": "Perfect Jeweller's Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "currency",
-      "typeEn": "Blazing Flux",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "完美工匠石",
+      "typeCn": "完美工匠石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6504,8 +6758,8 @@
       "category": "currency",
       "typeEn": "Armourer's Scrap",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "護甲片",
+      "typeCn": "护甲片",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6514,18 +6768,8 @@
       "category": "currency",
       "typeEn": "Vaal Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "currency",
-      "typeEn": "Essence of the Abyss",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "瓦爾寶珠",
+      "typeCn": "瓦尔宝珠",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6534,8 +6778,8 @@
       "category": "currency",
       "typeEn": "Mirror of Kalandra",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "卡蘭德的魔鏡",
+      "typeCn": "卡兰德的魔镜",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6544,8 +6788,8 @@
       "category": "currency",
       "typeEn": "Glassblower's Bauble",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "玻璃彈珠",
+      "typeCn": "玻璃弹珠",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6554,8 +6798,8 @@
       "category": "currency",
       "typeEn": "Fracturing Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "破裂石",
+      "typeCn": "破溃宝珠",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6564,8 +6808,28 @@
       "category": "currency",
       "typeEn": "Gemcutter's Prism",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "寶石匠的稜鏡",
+      "typeCn": "宝石匠的棱镜",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "currency",
+      "typeEn": "Greater Essence of the Body",
+      "nameEn": null,
+      "typeTw": "高階肉體精髓",
+      "typeCn": "强效身躯精华",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "currency",
+      "typeEn": "Greater Essence of the Mind",
+      "nameEn": null,
+      "typeTw": "高階心智精髓",
+      "typeCn": "强效心灵精华",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6574,8 +6838,8 @@
       "category": "currency",
       "typeEn": "Hinekora's Lock",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "悉妮蔻拉的髮絲",
+      "typeCn": "辛格拉的发辫",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6584,15 +6848,15 @@
       "category": "currency",
       "typeEn": "Scroll of Wisdom",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "知識卷軸",
+      "typeCn": "知识卷轴",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Vaal Arcanist's Infuser",
+      "typeEn": "[DNT] Incursion Gemcutter's Prism (not visible to players)",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -6602,7 +6866,17 @@
      },
      {
       "category": "currency",
-      "typeEn": "Refined Uul-Netol's Catalyst",
+      "typeEn": "Kopec's Orb of Sacrifice",
+      "nameEn": null,
+      "typeTw": "科佩克奉獻寶珠",
+      "typeCn": "科佩克之献祭宝珠",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "currency",
+      "typeEn": "[DNT] Not Shown To Players",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -6612,20 +6886,10 @@
      },
      {
       "category": "currency",
-      "typeEn": "Lesser Essence of Insulation",
+      "typeEn": "Lesser Essence of Enhancement",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "currency",
-      "typeEn": "Lesser Essence of the Mind",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "低階強化精髓",
+      "typeCn": "次级强化精华",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6634,8 +6898,8 @@
       "category": "currency",
       "typeEn": "Arcanist's Etcher",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "奧術蝕刻師",
+      "typeCn": "奥术师的铭刻",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6644,8 +6908,8 @@
       "category": "currency",
       "typeEn": "Divine Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "神聖石",
+      "typeCn": "神圣石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6654,8 +6918,8 @@
       "category": "currency",
       "typeEn": "Orb of Annulment",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "無效石",
+      "typeCn": "剥离石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6664,8 +6928,8 @@
       "category": "currency",
       "typeEn": "Chaos Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "混沌石",
+      "typeCn": "混沌石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6674,8 +6938,8 @@
       "category": "currency",
       "typeEn": "Greater Chaos Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "高階混沌石",
+      "typeCn": "高级混沌石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6684,8 +6948,18 @@
       "category": "currency",
       "typeEn": "Perfect Chaos Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "完美混沌石",
+      "typeCn": "完美混沌石",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "currency",
+      "typeEn": "Thaumaturgic Flux (Level 17)",
+      "nameEn": null,
+      "typeTw": "奇術熔劑（等級17）",
+      "typeCn": "秘术溶剂（等级17）",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6694,8 +6968,8 @@
       "category": "currency",
       "typeEn": "Regal Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "富豪石",
+      "typeCn": "富豪石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6704,8 +6978,8 @@
       "category": "currency",
       "typeEn": "Greater Regal Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "高階富豪石",
+      "typeCn": "高级富豪石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6714,8 +6988,8 @@
       "category": "currency",
       "typeEn": "Perfect Regal Orb",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "完美富豪石",
+      "typeCn": "完美富豪石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6724,8 +6998,8 @@
       "category": "currency",
       "typeEn": "Regal Shard",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "富豪石碎片",
+      "typeCn": "富豪石碎片",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6734,8 +7008,8 @@
       "category": "currency",
       "typeEn": "Orb of Chance",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "機會石",
+      "typeCn": "机会石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6744,8 +7018,8 @@
       "category": "currency",
       "typeEn": "Chance Shard",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "機率碎片",
+      "typeCn": "机会石碎片",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6754,8 +7028,8 @@
       "category": "currency",
       "typeEn": "Orb of Transmutation",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "蛻變石",
+      "typeCn": "蜕变石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6764,8 +7038,8 @@
       "category": "currency",
       "typeEn": "Greater Orb of Transmutation",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "高階蛻變石",
+      "typeCn": "高级蜕变石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6774,8 +7048,8 @@
       "category": "currency",
       "typeEn": "Perfect Orb of Transmutation",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "完美蛻變石",
+      "typeCn": "完美蜕变石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6784,8 +7058,8 @@
       "category": "currency",
       "typeEn": "Transmutation Shard",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "蛻變石碎片",
+      "typeCn": "蜕变石碎片",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6794,8 +7068,8 @@
       "category": "currency",
       "typeEn": "Orb of Alchemy",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "點金石",
+      "typeCn": "点金石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6804,48 +7078,28 @@
       "category": "currency",
       "typeEn": "Blacksmith's Whetstone",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "磨刀石",
+      "typeCn": "磨刀石",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Ancient Liquid Despair",
+      "typeEn": "Omen of Gambling",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "博弈之兆",
+      "typeCn": "强运预兆",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Omen of Whittling",
+      "typeEn": "Omen of Chaotic Effectiveness",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "currency",
-      "typeEn": "Omen of Sanctification",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "currency",
-      "typeEn": "Omen of Dextral Exaltation",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "混沌效用之兆",
+      "typeCn": "混沌效能预兆",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6854,18 +7108,8 @@
       "category": "currency",
       "typeEn": "Omen of Resurgence",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "currency",
-      "typeEn": "Omen of Answered Prayers",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "復興之兆",
+      "typeCn": "复苏预兆",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -6874,118 +7118,158 @@
       "category": "currency",
       "typeEn": "Cryptic Key",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "晦澀之鑰",
+      "typeCn": "神秘钥匙",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Sun Artifact",
+      "typeEn": "Xesht's Reliquary Key",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "烈許的寶庫鑰匙",
+      "typeCn": "薛斯的圣物厅钥匙",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Perfect Vision Rune",
+      "typeEn": "Idol of Kraityn",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "克雷頓魔偶",
+      "typeCn": "克雷顿之雕像",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Ire of Aldur",
+      "typeEn": "Greater Resolve Rune",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "高階決心符文",
+      "typeCn": "高级坚毅符文",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Rune of Acrobatics",
+      "typeEn": "Perfect Resolve Rune",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "完美決心符文",
+      "typeCn": "完美坚毅符文",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Legacy of Ironbound",
+      "typeEn": "Rebirth Rune",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "重生符文",
+      "typeCn": "重生符文",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Legacy of Oaksworn",
+      "typeEn": "Legacy of Bluetongue",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "傳承．藍舌",
+      "typeCn": "幽蓝毒舌之遗产",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Legacy of Olrovasara",
+      "typeEn": "Legacy of Erian's Cobble",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "傳承．埃里安的鵝卵石",
+      "typeCn": "阿里安的拼凑之遗产",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Fenumus' Rune of Agony",
+      "typeEn": "Legacy of Trampletoe",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "傳承．踐踏之鞋",
+      "typeCn": "踏趾靴之遗产",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Lesser Robust Rune",
+      "typeEn": "Warding Rune of Equinox",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "均衡保護符文",
+      "typeCn": "分点之结界符文",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Soul Core of Tzamoto",
+      "typeEn": "Warding Rune of Hollowing",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "空蝕保護符文",
+      "typeCn": "虚化之结界符文",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "currency",
-      "typeEn": "Idol of Grold",
+      "typeEn": "Quipolatl's Soul Core of Flow",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "克特帕托的流動靈魂核心",
+      "typeCn": "奎波拉特尔的波流灵核",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "currency",
+      "typeEn": "Opiloti's Soul Core of Assault",
+      "nameEn": null,
+      "typeTw": "歐派理堤的攻擊靈魂核心",
+      "typeCn": "欧佩罗蒂的突袭灵核",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "currency",
+      "typeEn": "Idol of Maxarius",
+      "nameEn": null,
+      "typeTw": "瑪薩里歐斯魔偶",
+      "typeCn": "玛萨留斯之雕像",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "flask",
+      "typeEn": "Giant Mana Flask",
+      "nameEn": null,
+      "typeTw": "巨型魔力藥劑",
+      "typeCn": "巨型魔力药剂",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "flask",
+      "typeEn": "Colossal Mana Flask",
+      "nameEn": null,
+      "typeTw": "高階魔力藥劑",
+      "typeCn": "高阶魔力药剂",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -7012,17 +7296,17 @@
      },
      {
       "category": "flask",
-      "typeEn": "Grounding Charm",
-      "nameEn": "The Black Cat",
-      "typeTw": "接地護符",
-      "typeCn": "根基咒符",
-      "nameTw": "黑貓",
-      "nameCn": "黑猫",
+      "typeEn": "Silver Charm",
+      "nameEn": "The Fall of the Axe",
+      "typeTw": "白銀護符",
+      "typeCn": "真银咒符",
+      "nameTw": "斧頭之隕",
+      "nameCn": "落刃时刻",
       "unique": true
      },
      {
       "category": "gem",
-      "typeEn": "Bloodhound's Mark",
+      "typeEn": "Arcane Parry",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -7032,7 +7316,7 @@
      },
      {
       "category": "gem",
-      "typeEn": "Combat Frenzy",
+      "typeEn": "Armour Piercing Rounds",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -7042,7 +7326,27 @@
      },
      {
       "category": "gem",
-      "typeEn": "Living Bomb",
+      "typeEn": "Elemental Weakness",
+      "nameEn": null,
+      "typeTw": "元素要害",
+      "typeCn": "元素要害",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Forge Hammer",
+      "nameEn": null,
+      "typeTw": "鍛造之錘",
+      "typeCn": "锻造之锤",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Hand of Chayula",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -7052,30 +7356,10 @@
      },
      {
       "category": "gem",
-      "typeEn": "Spear of Solaris",
+      "typeEn": "Thunderous Leap",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Tornado Shot",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Unearth",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "雷霆跳躍",
+      "typeCn": "雷鸣飞跃",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -7262,6 +7546,16 @@
      },
      {
       "category": "gem",
+      "typeEn": "Blood Hunt",
+      "nameEn": null,
+      "typeTw": "鮮血狩獵",
+      "typeCn": "猎血寻腥",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
       "typeEn": "Briarpatch",
       "nameEn": null,
       "typeTw": null,
@@ -7272,7 +7566,7 @@
      },
      {
       "category": "gem",
-      "typeEn": "Cast on Dodge",
+      "typeEn": "Duplicity",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -7282,10 +7576,40 @@
      },
      {
       "category": "gem",
-      "typeEn": "Killing Palm",
+      "typeEn": "Ethereal Knives",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Frost Bomb",
+      "nameEn": null,
+      "typeTw": "寒霜爆",
+      "typeCn": "寒霜爆",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Seething Metal",
+      "nameEn": null,
+      "typeTw": null,
+      "typeCn": null,
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Sunder",
+      "nameEn": null,
+      "typeTw": "大地震擊",
+      "typeCn": "大地震击",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -7502,7 +7826,67 @@
      },
      {
       "category": "gem",
-      "typeEn": "Biting Frost I",
+      "typeEn": "Volcanic Fissure",
+      "nameEn": null,
+      "typeTw": "炎火脈動",
+      "typeCn": "火山裂缝",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Abundant Remnants I",
+      "nameEn": null,
+      "typeTw": "豐沛痕跡 I",
+      "typeCn": "丰裕残片 I",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Heightened Accuracy I",
+      "nameEn": null,
+      "typeTw": "強化命中 I",
+      "typeCn": "精准增强 I",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Armour Demolisher II",
+      "nameEn": null,
+      "typeTw": "護甲破壞者 II",
+      "typeCn": "护甲破坏者 II",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Inferno",
+      "nameEn": null,
+      "typeTw": "煉獄",
+      "typeCn": "炼狱火海",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Font of Blood",
+      "nameEn": null,
+      "typeTw": "鮮血器皿",
+      "typeCn": "血脉源泉",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Healing Runes",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -7512,7 +7896,37 @@
      },
      {
       "category": "gem",
-      "typeEn": "Biting Frost II",
+      "typeEn": "Life Leech II",
+      "nameEn": null,
+      "typeTw": "生命偷取 II",
+      "typeCn": "生命偷取 II",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Practical Magic",
+      "nameEn": null,
+      "typeTw": "實用魔法",
+      "typeCn": "实用魔法",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Rage III",
+      "nameEn": null,
+      "typeTw": "盛怒 III",
+      "typeCn": "狂怒 III",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "gem",
+      "typeEn": "Scouring Flame",
       "nameEn": null,
       "typeTw": null,
       "typeCn": null,
@@ -7522,90 +7936,20 @@
      },
      {
       "category": "gem",
-      "typeEn": "Concussive Spells",
+      "typeEn": "Stunforged",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "暈眩斷造",
+      "typeCn": "晕眩锤锻",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Crescendo III",
+      "typeEn": "Thrill of the Kill I",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Execute II",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Fiery Death",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Bleed III",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Life Drain",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Rapid Attacks III",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Minion Splash I",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Pin II",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "殺戮渴望 I",
+      "typeCn": "杀戮快感 I",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -7672,130 +8016,100 @@
      },
      {
       "category": "gem",
-      "typeEn": "Wildfire",
+      "typeEn": "Auto Reload",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "自動裝填",
+      "typeCn": "自动装填",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Branching Fissures II",
+      "typeEn": "Deatheater",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "噬亡者",
+      "typeCn": "食死徒",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Direstrike II",
+      "typeEn": "Execrate",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "咒怨",
+      "typeCn": "怨恨",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Ferocity",
+      "typeEn": "Tawhoa's Tending",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "塔赫亞的照顧",
+      "typeCn": "塔赫亚的照料",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Hit and Run",
+      "typeEn": "Pervasive Profanity",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "全境瀆神",
+      "typeCn": "弥漫亵渎",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Profanity II",
+      "typeEn": "Retreat III",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "撤退 III",
+      "typeCn": "撤退 III",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Pursuit I",
+      "typeEn": "Stormchain",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "風暴之鏈",
+      "typeCn": "风暴连锁",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Electromagnetism",
+      "typeEn": "Untouchable",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "無法觸碰",
+      "typeCn": "不可触及",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "gem",
-      "typeEn": "Stoicism II",
+      "typeEn": "Xoph's Pyre",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Swift Affliction I",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "gem",
-      "typeEn": "Vruun's Aftermath",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "索伏的燃焰",
+      "typeCn": "索伏的葬火",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "jewel",
-      "typeEn": "Emerald",
+      "typeEn": "Time-Lost Emerald",
       "nameEn": null,
-      "typeTw": "綠寶石",
-      "typeCn": "绿宝石",
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "jewel",
-      "typeEn": "Ruby",
-      "nameEn": null,
-      "typeTw": "紅寶石",
-      "typeCn": "红玉",
+      "typeTw": "時迭綠寶石",
+      "typeCn": "失落的翡翠",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -7803,69 +8117,79 @@
      {
       "category": "jewel",
       "typeEn": "Diamond",
-      "nameEn": "From Nothing",
+      "nameEn": "Heart of the Well",
       "typeTw": "鑽石",
       "typeCn": "宝钻",
-      "nameTw": "從無到有",
-      "nameCn": "无根之源",
+      "nameTw": "水井之心",
+      "nameCn": "泉井之心",
       "unique": true
      },
      {
       "category": "jewel",
-      "typeEn": "Diamond",
-      "nameEn": "The Adorned",
-      "typeTw": "鑽石",
-      "typeCn": "宝钻",
-      "nameTw": "朝氣之靈",
-      "nameCn": "浮华",
+      "typeEn": "Sapphire",
+      "nameEn": "Voices",
+      "typeTw": "藍寶石",
+      "typeCn": "蓝玉",
+      "nameTw": "嗓音",
+      "nameCn": "天神之音",
       "unique": true
      },
      {
       "category": "map",
-      "typeEn": "Origin Spark",
+      "typeEn": "Delirium Tablet",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "譫妄碑牌",
+      "typeCn": "惊悸迷雾石板",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "map",
-      "typeEn": "Irradiated Tablet",
-      "nameEn": "Mastered Domain",
-      "typeTw": "輻照碑牌",
-      "typeCn": "能量辐照石板",
-      "nameTw": "主宰領地",
-      "nameCn": "疆域主宰",
+      "typeEn": "Overseer Tablet",
+      "nameEn": "Season of the Hunt",
+      "typeTw": "總督碑牌",
+      "typeCn": "霸主石板",
+      "nameTw": "狩獵季節",
+      "nameCn": "狩猎时节",
       "unique": true
      },
      {
       "category": "map",
-      "typeEn": "Breach Tablet",
-      "nameEn": "Wraeclast Besieged",
-      "typeTw": "裂痕碑牌",
-      "typeCn": "裂隙石板",
-      "nameTw": "被圍攻的瓦爾克拉斯",
-      "nameCn": "围困瓦尔克拉斯",
+      "typeEn": "Abyss Tablet",
+      "nameEn": "Unforeseen Consequences",
+      "typeTw": "深淵碑牌",
+      "typeCn": "深渊石板",
+      "nameTw": "始料未及的後果",
+      "nameCn": "无常因果",
       "unique": true
      },
      {
       "category": "weapon",
-      "typeEn": "Dread Hatchet",
+      "typeEn": "Ring Flail",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "圓環鏈錘",
+      "typeCn": "环锁连枷",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Seaglass Spear",
+      "typeEn": "Boarding Hatchet",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "登船斧",
+      "typeCn": "跳帮手斧",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Runeforged Morning Star",
+      "nameEn": null,
+      "typeTw": "符鍛晨星",
+      "typeCn": "符文流星锤",
       "nameTw": null,
       "nameCn": null,
       "unique": false
@@ -7882,26 +8206,6 @@
      },
      {
       "category": "weapon",
-      "typeEn": "Steelhead Spear",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "weapon",
-      "typeEn": "Orichalcum Spear",
-      "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
-      "nameTw": null,
-      "nameCn": null,
-      "unique": false
-     },
-     {
-      "category": "weapon",
       "typeEn": "Barbed Spear",
       "nameEn": null,
       "typeTw": "鉤刺長矛",
@@ -7912,162 +8216,202 @@
      },
      {
       "category": "weapon",
-      "typeEn": "Bone Wand",
+      "typeEn": "Massive Spear",
       "nameEn": null,
-      "typeTw": "骸骨法杖",
-      "typeCn": "钙石法杖",
+      "typeTw": "巨型長矛",
+      "typeCn": "重型战矛",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Galvanic Wand",
+      "typeEn": "Rattling Sceptre",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "雜響權杖",
+      "typeCn": "罪孽权杖",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Gemini Crossbow",
+      "typeEn": "Runemastered Runic Fork",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "符煉符文尖叉",
+      "typeCn": "符文师匠符文之叉",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Ravenous Staff",
+      "typeEn": "Runeforged Shortbow",
       "nameEn": null,
-      "typeTw": "貪婪長杖",
-      "typeCn": "饕餮法杖",
+      "typeTw": "符鍛短弓",
+      "typeCn": "符文短弓",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Runemastered Nettle Talisman",
+      "typeEn": "Makeshift Crossbow",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "臨時十字弓",
+      "typeCn": "拼凑战弩",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Light Halberd",
+      "typeEn": "Intricate Crossbow",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "錯綜十字弓",
+      "typeCn": "精工战弩",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Tawhoan Greatclub",
+      "typeEn": "Barrier Quarterstaff",
       "nameEn": null,
-      "typeTw": null,
-      "typeCn": null,
+      "typeTw": "屏障細杖",
+      "typeCn": "护身节杖",
       "nameTw": null,
       "nameCn": null,
       "unique": false
      },
      {
       "category": "weapon",
-      "typeEn": "Changeling Talisman",
-      "nameEn": "Amor Mandragora",
-      "typeTw": "變形魔符",
-      "typeCn": "易形魔符",
-      "nameTw": "阿莫爾．曼德拉戈拉",
-      "nameCn": "爱神曼陀罗",
+      "typeEn": "Runeforged Long Quarterstaff",
+      "nameEn": null,
+      "typeTw": "符鍛加長細杖",
+      "typeCn": "符文长柄节杖",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Voltaic Staff",
+      "nameEn": null,
+      "typeTw": "電流長杖",
+      "typeCn": "雷霆长杖",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Reaping Staff",
+      "nameEn": null,
+      "typeTw": "死神長杖",
+      "typeCn": "收割长杖",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Spike Trap",
+      "nameEn": null,
+      "typeTw": "尖刺陷阱",
+      "typeCn": "尖刺陷阱",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": false
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Searing Wand",
+      "nameEn": "Ashcaller",
+      "typeTw": "熾炎法杖",
+      "typeCn": "灼热法杖",
+      "nameTw": "灰燼行者",
+      "nameCn": "灰烬行者",
       "unique": true
      },
      {
       "category": "weapon",
-      "typeEn": "Hunting Spear",
-      "nameEn": "Chainsting",
-      "typeTw": "狩獵長矛",
-      "typeCn": "狩猎长矛",
-      "nameTw": "鏈鎖之刺",
-      "nameCn": "缚链之针",
+      "typeEn": "Wooden Club",
+      "nameEn": "Brynhand's Mark",
+      "typeTw": "木製棍棒",
+      "typeCn": "木棒",
+      "nameTw": "布林漢的印記",
+      "nameCn": "布琳翰德印记",
       "unique": true
      },
      {
       "category": "weapon",
-      "typeEn": "Dyad Crossbow",
-      "nameEn": "Double Vision",
-      "typeTw": "雙生十字弓",
-      "typeCn": "双联战弩",
-      "nameTw": "雙重視界",
-      "nameCn": "双生视界",
+      "typeEn": "Composite Bow",
+      "nameEn": "Doomfletch",
+      "typeTw": "合成弓",
+      "typeCn": "复合弓",
+      "nameTw": "滅世",
+      "nameCn": "灭世",
       "unique": true
      },
      {
       "category": "weapon",
-      "typeEn": "Volatile Wand",
-      "nameEn": "Enezun's Charge",
-      "typeTw": "失衡法杖",
-      "typeCn": "易变法杖",
-      "nameTw": "艾尼尊的衝鋒",
-      "nameCn": "恩纳尊的职责",
-      "unique": true
-     },
-     {
-      "category": "weapon",
-      "typeEn": "Slim Mace",
-      "nameEn": "Frostbreath",
-      "typeTw": "纖細之錘",
-      "typeCn": "细柄钉锤",
-      "nameTw": "霜息",
-      "nameCn": "霜息",
-      "unique": true
-     },
-     {
-      "category": "weapon",
-      "typeEn": "Oak Greathammer",
-      "nameEn": "Hrimnor's Hymn",
-      "typeTw": "橡木巨錘",
-      "typeCn": "橡木大锤",
-      "nameTw": "雷姆諾的奪命樂具",
-      "nameCn": "雷姆诺的夺命凶器",
-      "unique": true
-     },
-     {
-      "category": "weapon",
-      "typeEn": "Totemic Greatclub",
-      "nameEn": "Marohi Erqi",
-      "typeTw": "圖騰巨棍棒",
-      "typeCn": "图腾巨棍",
-      "nameTw": "爾奇的巨靈之錘",
-      "nameCn": "尔奇的巨灵之锤",
+      "typeEn": "Druidic Staff",
+      "nameEn": "Ervig's Cane",
+      "typeTw": "德魯伊長杖",
+      "typeCn": "德鲁伊长杖",
+      "nameTw": "厄維格之杖",
+      "nameCn": "厄维格之杖",
       "unique": true
      },
      {
       "category": "weapon",
       "typeEn": "Shrine Sceptre",
-      "nameEn": "Palm of the Dreamer",
+      "nameEn": "Guiding Palm of the Eye",
       "typeTw": "神殿權杖",
       "typeCn": "圣地权杖",
-      "nameTw": "幻夢者之掌",
-      "nameCn": "幻梦者之掌",
+      "nameTw": "引導之掌：眼",
+      "nameCn": "眼目之指引之掌",
       "unique": true
      },
      {
       "category": "weapon",
-      "typeEn": "Trarthan Cannon",
-      "nameEn": "Redemption",
-      "typeTw": "特拉特斯巨砲",
-      "typeCn": "特拉珊火炮",
-      "nameTw": "救贖",
-      "nameCn": "救赎",
+      "typeEn": "Charred Shortsword",
+      "nameEn": "INCOMPLETE",
+      "typeTw": "焦黑短劍",
+      "typeCn": "焦痕短剑",
+      "nameTw": null,
+      "nameCn": null,
+      "unique": true
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Makeshift Crossbow",
+      "nameEn": "Mist Whisper",
+      "typeTw": "臨時十字弓",
+      "typeCn": "拼凑战弩",
+      "nameTw": "迷霧低語者",
+      "nameCn": "迷雾低语者",
+      "unique": true
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Heartwood Shortbow",
+      "nameEn": "Periphery",
+      "typeTw": "赤木之弓",
+      "typeCn": "心木短弓",
+      "nameTw": "邊陲",
+      "nameCn": "边缘",
+      "unique": true
+     },
+     {
+      "category": "weapon",
+      "typeEn": "Runemastered Runic Fork",
+      "nameEn": "Runeseeker's Call",
+      "typeTw": "符煉符文尖叉",
+      "typeCn": "符文师匠符文之叉",
+      "nameTw": "符文探求者之喚",
+      "nameCn": "符文猎手的呼唤",
       "unique": true
      },
      {
@@ -8082,6 +8426,16 @@
      },
      {
       "category": "weapon",
+      "typeEn": "Marching Mace",
+      "nameEn": "Seeing Stars",
+      "typeTw": "行軍之錘",
+      "typeCn": "行军之锤",
+      "nameTw": "見證群星",
+      "nameCn": "迷星之锤",
+      "unique": true
+     },
+     {
+      "category": "weapon",
       "typeEn": "Helix Spear",
       "nameEn": "Spire of Ire",
       "typeTw": "螺旋長矛",
@@ -8092,12 +8446,12 @@
      },
      {
       "category": "weapon",
-      "typeEn": "Pyrophyte Staff",
-      "nameEn": "The Searing Touch",
-      "typeTw": "炎植長杖",
-      "typeCn": "耐火长杖",
-      "nameTw": "熾炎之使",
-      "nameCn": "炽炎之使",
+      "typeEn": "Bloodletting Dagger",
+      "nameEn": "Viper's Pledge",
+      "typeTw": "出血匕首",
+      "typeCn": "放血匕首",
+      "nameTw": "毒蛇之誓",
+      "nameCn": "毒蛇之誓",
       "unique": true
      },
      {
@@ -8113,9 +8467,9 @@
     ]
    },
    "output": {
-    "currencyAlias": 561,
-    "currencyDetails": 67,
-    "itemRows": 559
+    "currencyAlias": 581,
+    "currencyDetails": 68,
+    "itemRows": 586
    }
   },
   {
@@ -8123,75 +8477,75 @@
    "input": {
     "names": [
      "Omen of Resurgence",
-     "Legacy of Oaksworn",
-     "Ire of Aldur",
-     "Omen of Dextral Exaltation",
-     "Refined Uul-Netol's Catalyst",
-     "Lesser Essence of the Mind",
-     "Omen of Sanctification",
-     "Blazing Flux",
-     "Lesser Robust Rune",
-     "Uncut Skill Gem (Level 4)",
-     "Legacy of Olrovasara",
-     "Omen of Whittling",
-     "Essence of Insulation (Fire Resistance)",
-     "Execute II",
-     "Ruby",
-     "Rapid Attacks III",
-     "Steelhead Spear",
-     "Runemastered Iron Crown",
-     "Profanity II",
-     "Wraeclast Besieged",
-     "Vagabond Armour",
-     "The Searing Touch",
-     "Cabalist Helm",
-     "Pariah's Embrace",
-     "Runeforged Mail Sabatons",
-     "Corona Amulet",
-     "Runemastered Beaded Circlet",
-     "Thief's Torment",
-     "Biting Frost I",
-     "Vaal Tower Shield",
-     "Queen of the Forest",
-     "Bone Wand",
-     "Electromagnetism",
-     "Golden Mail",
-     "Minion Splash I",
-     "Runeforged Fur Plate",
-     "Studded Sandals",
-     "Feathered Sandals",
-     "Redemption",
-     "Immaculate Adherence",
-     "Enezun's Charge",
-     "Light Halberd",
-     "Sentinel Greathelm",
-     "Ferocity",
-     "Concussive Spells",
-     "Righteous Cuffs",
-     "Sun Artifact",
-     "Swift Affliction I",
-     "Utzaal Cuirass",
-     "Blackbraid",
-     "Lesser Tempered Rune",
-     "Bleed III",
-     "Discipline",
-     "Coiled Buckler",
-     "Seaglass Spear",
-     "Runemastered Nettle Talisman",
-     "Spear of Solaris",
-     "Combat Frenzy",
-     "Soldier Greathelm",
-     "Tornado Shot",
-     "Founders Verisium",
+     "Greater Essence of the Body",
+     "Zarokh's Reliquary Key: Blessed Bonds",
+     "Opiloti's Soul Core of Assault",
+     "Rebirth Rune",
+     "Idol of Kraityn",
+     "Warding Rune of Hollowing",
+     "Thaumaturgic Flux (Level 17)",
+     "Perfect Resolve Rune",
+     "Essence",
+     "Massive Spear",
+     "Eventide Petals",
+     "Monument Greaves",
+     "Runeforged Grim Gloves",
+     "Ethereal Knives",
+     "The Everlasting Gaze",
+     "Cultist Crown",
+     "Rage III",
+     "Reaping Staff",
+     "Elemental Weakness",
+     "Avian Robe",
+     "Evergrasping Ring",
+     "Champion Helm",
+     "Valako's Vice",
+     "Runeforged Sacramental Robe",
+     "Runeforged Face Mask",
+     "Giant Mana Flask",
+     "Runeforged Desert Cap",
+     "Full Plate",
+     "Duplicity",
+     "Runemastered Stocky Mitts",
+     "Saffell's Frame",
+     "Runemastered Venerable Defender",
+     "Lundara's Gale",
+     "Runeforged Long Quarterstaff",
+     "Runeforged Cultist Gauntlets",
+     "Time-Lost Emerald",
+     "Viper's Pledge",
+     "Bearskin Mantle",
+     "Runeforged Shortbow",
+     "Abundant Remnants I",
+     "Season of the Hunt",
+     "Pyromantic Pact",
+     "Rattling Sceptre",
+     "Martyr Crown",
+     "Makeshift Crossbow",
+     "Tul's Breachstone",
+     "Runemastered Furtive Wraps",
+     "Ring Flail",
+     "Lundaras Gale",
+     "Champion Cuirass",
+     "Runeforged Hatungo Garb",
+     "Healing Runes",
+     "Retreat III",
+     "Vaal Crest Shield",
+     "Runemastered Grand Manchettes",
+     "Linen Belt",
+     "Forge Hammer",
+     "Pragmatism",
+     "Stunforged",
      "Lavish Wombgift",
      "Uncut Spirit Gem (Level 20)",
-     "Corrupted Verisium",
      "Uncut Skill Gem (Level 16)",
      "Uncut Skill Gem (Level 17)",
      "Uncut Skill Gem (Level 14)",
      "Uncut Skill Gem (Level 15)",
      "Uncut Skill Gem (Level 12)",
      "Uncut Skill Gem (Level 13)",
+     "Uncut Skill Gem (Level 10)",
+     "Uncut Skill Gem (Level 11)",
      "Not A Currency",
      ""
     ]
@@ -8199,223 +8553,223 @@
    "output": {
     "cn": [
      "复苏预兆",
-     "橡木盟誓之遗产",
-     "奥杜尔之忿怒",
-     "右旋崇高预兆",
-     "精炼乌尔尼多催化剂",
-     "次级心灵精华",
-     "神圣预兆",
-     "炽焰溶剂",
-     "次级健壮符文",
-     "Uncut Skill Gem (Level 4)",
-     "欧罗瓦萨拉之遗产",
-     "消减预兆",
-     "Essence of Insulation (Fire Resistance)",
-     "处决 II",
-     "红玉",
-     "快速攻击 III",
-     "钢头战矛",
-     "符文师匠铁锻王冠",
-     "不敬 II",
-     "围困瓦尔克拉斯",
-     "漂泊者护甲",
-     "炽炎之使",
-     "秘法家头盔",
-     "贱民之拥",
-     "符文锁链战靴",
-     "日冕项链",
-     "符文师匠珠饰头冠",
-     "窃罪",
-     "刺骨寒意 I",
-     "瓦尔塔盾",
-     "森林之后",
-     "钙石法杖",
-     "电磁力场",
-     "黄金锁甲",
-     "召唤生物溅射伤害 I",
-     "符文覆皮之铠",
-     "镶钉鞋履",
-     "羽饰鞋履",
-     "救赎",
-     "完美信条",
-     "恩纳尊的职责",
-     "轻装戟斧",
-     "哨卫巨盔",
-     "狂暴",
-     "冲击法术",
-     "正义袖带",
-     "烈日神器",
-     "极速腐化 I",
-     "乌扎尔胸甲",
-     "黑髻",
-     "次级淬炼符文",
-     "流血 III",
-     "纪律",
-     "盘曲轻盾",
-     "海琉长矛",
-     "符文师匠荨麻魔符",
-     "日耀之矛",
-     "战斗狂怒",
-     "兵卒巨盔",
-     "龙卷射击",
-     "Founders Verisium",
+     "强效身躯精华",
+     "扎洛卡的圣物厅钥匙：蒙福的羁绊",
+     "欧佩罗蒂的突袭灵核",
+     "重生符文",
+     "克雷顿之雕像",
+     "虚化之结界符文",
+     "秘术溶剂（等级17）",
+     "完美坚毅符文",
+     "Essence",
+     "重型战矛",
+     "黄昏花瓣",
+     "典范胫甲",
+     "符文冷酷手套",
+     "虚空匕首",
+     "永恒凝望",
+     "密教头冠",
+     "狂怒 III",
+     "收割长杖",
+     "元素要害",
+     "飞羽长袍",
+     "永恒紧缩之戒",
+     "勇士头盔",
+     "瓦拉库的离奇",
+     "符文圣礼束衣",
+     "符文覆颜面具",
+     "巨型魔力药剂",
+     "符文沙漠帽",
+     "连身铠甲",
+     "双面诡诈",
+     "符文师匠敦实护手",
+     "萨费尔的智慧",
+     "符文师匠庄严护卫",
+     "兰拉之飓风",
+     "符文长柄节杖",
+     "符文密会手甲",
+     "失落的翡翠",
+     "毒蛇之誓",
+     "熊皮斗篷",
+     "符文短弓",
+     "丰裕残片 I",
+     "狩猎时节",
+     "纵火之契",
+     "罪孽权杖",
+     "英烈之冠",
+     "拼凑战弩",
+     "托沃裂隙石",
+     "符文师匠鬼祟裹手",
+     "环锁连枷",
+     "兰拉之飓风",
+     "冠军胸甲",
+     "符文哈图纳格斯束衣",
+     "治疗符文",
+     "撤退 III",
+     "瓦尔纹章盾",
+     "符文师匠恢弘袖口",
+     "亚麻腰带",
+     "锻造之锤",
+     "独断专行",
+     "晕眩锤锻",
      "Lavish Wombgift",
      "Uncut Spirit Gem (Level 20)",
-     "Corrupted Verisium",
      "Uncut Skill Gem (Level 16)",
      "Uncut Skill Gem (Level 17)",
      "Uncut Skill Gem (Level 14)",
      "Uncut Skill Gem (Level 15)",
      "Uncut Skill Gem (Level 12)",
      "Uncut Skill Gem (Level 13)",
+     "Uncut Skill Gem (Level 10)",
+     "Uncut Skill Gem (Level 11)",
      "",
      ""
     ],
     "tw": [
      "復興之兆",
-     "傳承．橡誓者",
-     "阿德爾的聖怒",
-     "右旋提升之兆",
-     "精製烏爾尼多的催化劑",
-     "低階心智精髓",
-     "聖化之兆",
-     "烈火熔劑",
-     "低階堅實符文",
-     "未切割的技能寶石（等級 4）",
-     "傳承．歐洛瓦沙拉",
-     "削切之兆",
-     "火焰抗性精華",
-     "處刑 II",
-     "紅寶石",
-     "疾速攻擊 III",
-     "鋼尖長矛",
-     "符煉鍛鐵之冠",
-     "褻瀆 II",
-     "被圍攻的瓦爾克拉斯",
-     "流浪者護甲",
-     "熾炎之使",
-     "秘術師之盔",
-     "草民之擁",
-     "符鍛鎖甲鎧靴",
-     "日冕護身符",
-     "符煉串珠頭環",
-     "竊罪",
-     "刺骨冰霜I",
-     "瓦爾塔盾",
-     "森林之后",
-     "骸骨法杖",
-     "磁化電極",
-     "耀金鎖甲",
-     "召喚物擴散I",
-     "符鍛毛皮鎧甲",
-     "鑲釘便鞋",
-     "羽毛便鞋",
-     "救贖",
-     "完美契合",
-     "艾尼尊的衝鋒",
-     "輕巧斧槍",
-     "守望巨盔",
-     "狂暴",
-     "震盪法術",
-     "正義腕帶",
-     "豔陽文物",
-     "極速苦痛 I",
-     "奧札爾胸甲",
-     "黑辮",
-     "低階鍛煉符文",
-     "流血 III",
-     "紀律",
-     "盤繞輕盾",
-     "海玻璃長矛",
-     "符煉蕁麻魔符",
-     "日耀長矛",
-     "戰鬥狂怒",
-     "士兵巨盔",
-     "龍捲射擊",
-     "始創維里西姆",
+     "高階肉體精髓",
+     "澤洛克的寶庫鑰匙：祝福之絆",
+     "歐派理堤的攻擊靈魂核心",
+     "重生符文",
+     "克雷頓魔偶",
+     "空蝕保護符文",
+     "奇術熔劑（等級17）",
+     "完美決心符文",
+     "精華",
+     "巨型長矛",
+     "暮色瓣落",
+     "豐碑脛甲",
+     "符鍛冷酷手套",
+     "虛空匕首",
+     "永恆凝視",
+     "教徒之冠",
+     "盛怒 III",
+     "死神長杖",
+     "元素要害",
+     "飛羽長袍",
+     "永恆之握戒指",
+     "勇士之盔",
+     "瓦拉庫之惡",
+     "符鍛聖禮長袍",
+     "符鍛護臉之面",
+     "巨型魔力藥劑",
+     "符鍛沙漠便帽",
+     "連身鎧甲",
+     "複影瞬身",
+     "符煉結實長手套",
+     "薩費爾的智慧",
+     "符煉古老護衛盾",
+     "倫達之風",
+     "符鍛加長細杖",
+     "符鍛教徒護手",
+     "時迭綠寶石",
+     "毒蛇之誓",
+     "熊皮披肩",
+     "符鍛短弓",
+     "豐沛痕跡 I",
+     "狩獵季節",
+     "火占誓約",
+     "雜響權杖",
+     "殉難之冠",
+     "臨時十字弓",
+     "托沃裂痕石",
+     "符煉隱秘裹手",
+     "圓環鏈錘",
+     "倫達之風",
+     "冠軍胸甲",
+     "符鍛靈語者裝束",
+     "治癒符文",
+     "撤退 III",
+     "瓦爾紋章盾",
+     "符煉宏偉手鐲",
+     "麻布腰帶",
+     "鍛造之錘",
+     "務實主義",
+     "暈眩斷造",
      "奢華之胎贈",
      "未切割的精魂寶石（等級 20）",
-     "汙染維里西姆",
      "未切割的技能寶石（等級 16）",
      "未切割的技能寶石（等級 17）",
      "未切割的技能寶石（等級 14）",
      "未切割的技能寶石（等級 15）",
      "未切割的技能寶石（等級 12）",
      "未切割的技能寶石（等級 13）",
+     "未切割的技能寶石（等級 10）",
+     "未切割的技能寶石（等級 11）",
      "",
      ""
     ],
     "en": [
      "Omen of Resurgence",
-     "Legacy of Oaksworn",
-     "Ire of Aldur",
-     "Omen of Dextral Exaltation",
-     "Refined Uul-Netol's Catalyst",
-     "Lesser Essence of the Mind",
-     "Omen of Sanctification",
-     "Blazing Flux",
-     "Lesser Robust Rune",
-     "Uncut Skill Gem (Level 4)",
-     "Legacy of Olrovasara",
-     "Omen of Whittling",
-     "Essence of Insulation (Fire Resistance)",
-     "Execute II",
-     "Ruby",
-     "Rapid Attacks III",
-     "Steelhead Spear",
-     "Runemastered Iron Crown",
-     "Profanity II",
-     "Wraeclast Besieged",
-     "Vagabond Armour",
-     "The Searing Touch",
-     "Cabalist Helm",
-     "Pariah's Embrace",
-     "Runeforged Mail Sabatons",
-     "Corona Amulet",
-     "Runemastered Beaded Circlet",
-     "Thief's Torment",
-     "Biting Frost I",
-     "Vaal Tower Shield",
-     "Queen of the Forest",
-     "Bone Wand",
-     "Electromagnetism",
-     "Golden Mail",
-     "Minion Splash I",
-     "Runeforged Fur Plate",
-     "Studded Sandals",
-     "Feathered Sandals",
-     "Redemption",
-     "Immaculate Adherence",
-     "Enezun's Charge",
-     "Light Halberd",
-     "Sentinel Greathelm",
-     "Ferocity",
-     "Concussive Spells",
-     "Righteous Cuffs",
-     "Sun Artifact",
-     "Swift Affliction I",
-     "Utzaal Cuirass",
-     "Blackbraid",
-     "Lesser Tempered Rune",
-     "Bleed III",
-     "Discipline",
-     "Coiled Buckler",
-     "Seaglass Spear",
-     "Runemastered Nettle Talisman",
-     "Spear of Solaris",
-     "Combat Frenzy",
-     "Soldier Greathelm",
-     "Tornado Shot",
-     "Founders Verisium",
+     "Greater Essence of the Body",
+     "Zarokh's Reliquary Key: Blessed Bonds",
+     "Opiloti's Soul Core of Assault",
+     "Rebirth Rune",
+     "Idol of Kraityn",
+     "Warding Rune of Hollowing",
+     "Thaumaturgic Flux (Level 17)",
+     "Perfect Resolve Rune",
+     "Essence",
+     "Massive Spear",
+     "Eventide Petals",
+     "Monument Greaves",
+     "Runeforged Grim Gloves",
+     "Ethereal Knives",
+     "The Everlasting Gaze",
+     "Cultist Crown",
+     "Rage III",
+     "Reaping Staff",
+     "Elemental Weakness",
+     "Avian Robe",
+     "Evergrasping Ring",
+     "Champion Helm",
+     "Valako's Vice",
+     "Runeforged Sacramental Robe",
+     "Runeforged Face Mask",
+     "Giant Mana Flask",
+     "Runeforged Desert Cap",
+     "Full Plate",
+     "Duplicity",
+     "Runemastered Stocky Mitts",
+     "Saffell's Frame",
+     "Runemastered Venerable Defender",
+     "Lundara's Gale",
+     "Runeforged Long Quarterstaff",
+     "Runeforged Cultist Gauntlets",
+     "Time-Lost Emerald",
+     "Viper's Pledge",
+     "Bearskin Mantle",
+     "Runeforged Shortbow",
+     "Abundant Remnants I",
+     "Season of the Hunt",
+     "Pyromantic Pact",
+     "Rattling Sceptre",
+     "Martyr Crown",
+     "Makeshift Crossbow",
+     "Tul's Breachstone",
+     "Runemastered Furtive Wraps",
+     "Ring Flail",
+     "Lundaras Gale",
+     "Champion Cuirass",
+     "Runeforged Hatungo Garb",
+     "Healing Runes",
+     "Retreat III",
+     "Vaal Crest Shield",
+     "Runemastered Grand Manchettes",
+     "Linen Belt",
+     "Forge Hammer",
+     "Pragmatism",
+     "Stunforged",
      "Lavish Wombgift",
      "Uncut Spirit Gem (Level 20)",
-     "Corrupted Verisium",
      "Uncut Skill Gem (Level 16)",
      "Uncut Skill Gem (Level 17)",
      "Uncut Skill Gem (Level 14)",
      "Uncut Skill Gem (Level 15)",
      "Uncut Skill Gem (Level 12)",
      "Uncut Skill Gem (Level 13)",
+     "Uncut Skill Gem (Level 10)",
+     "Uncut Skill Gem (Level 11)",
      "",
      ""
     ]
@@ -8426,75 +8780,75 @@
    "input": {
     "names": [
      "Omen of Resurgence",
-     "Legacy of Oaksworn",
-     "Ire of Aldur",
-     "Omen of Dextral Exaltation",
-     "Refined Uul-Netol's Catalyst",
-     "Lesser Essence of the Mind",
-     "Omen of Sanctification",
-     "Blazing Flux",
-     "Lesser Robust Rune",
-     "Uncut Skill Gem (Level 4)",
-     "Legacy of Olrovasara",
-     "Omen of Whittling",
-     "Essence of Insulation (Fire Resistance)",
-     "Execute II",
-     "Ruby",
-     "Rapid Attacks III",
-     "Steelhead Spear",
-     "Runemastered Iron Crown",
-     "Profanity II",
-     "Wraeclast Besieged",
-     "Vagabond Armour",
-     "The Searing Touch",
-     "Cabalist Helm",
-     "Pariah's Embrace",
-     "Runeforged Mail Sabatons",
-     "Corona Amulet",
-     "Runemastered Beaded Circlet",
-     "Thief's Torment",
-     "Biting Frost I",
-     "Vaal Tower Shield",
-     "Queen of the Forest",
-     "Bone Wand",
-     "Electromagnetism",
-     "Golden Mail",
-     "Minion Splash I",
-     "Runeforged Fur Plate",
-     "Studded Sandals",
-     "Feathered Sandals",
-     "Redemption",
-     "Immaculate Adherence",
-     "Enezun's Charge",
-     "Light Halberd",
-     "Sentinel Greathelm",
-     "Ferocity",
-     "Concussive Spells",
-     "Righteous Cuffs",
-     "Sun Artifact",
-     "Swift Affliction I",
-     "Utzaal Cuirass",
-     "Blackbraid",
-     "Lesser Tempered Rune",
-     "Bleed III",
-     "Discipline",
-     "Coiled Buckler",
-     "Seaglass Spear",
-     "Runemastered Nettle Talisman",
-     "Spear of Solaris",
-     "Combat Frenzy",
-     "Soldier Greathelm",
-     "Tornado Shot",
-     "Founders Verisium",
+     "Greater Essence of the Body",
+     "Zarokh's Reliquary Key: Blessed Bonds",
+     "Opiloti's Soul Core of Assault",
+     "Rebirth Rune",
+     "Idol of Kraityn",
+     "Warding Rune of Hollowing",
+     "Thaumaturgic Flux (Level 17)",
+     "Perfect Resolve Rune",
+     "Essence",
+     "Massive Spear",
+     "Eventide Petals",
+     "Monument Greaves",
+     "Runeforged Grim Gloves",
+     "Ethereal Knives",
+     "The Everlasting Gaze",
+     "Cultist Crown",
+     "Rage III",
+     "Reaping Staff",
+     "Elemental Weakness",
+     "Avian Robe",
+     "Evergrasping Ring",
+     "Champion Helm",
+     "Valako's Vice",
+     "Runeforged Sacramental Robe",
+     "Runeforged Face Mask",
+     "Giant Mana Flask",
+     "Runeforged Desert Cap",
+     "Full Plate",
+     "Duplicity",
+     "Runemastered Stocky Mitts",
+     "Saffell's Frame",
+     "Runemastered Venerable Defender",
+     "Lundara's Gale",
+     "Runeforged Long Quarterstaff",
+     "Runeforged Cultist Gauntlets",
+     "Time-Lost Emerald",
+     "Viper's Pledge",
+     "Bearskin Mantle",
+     "Runeforged Shortbow",
+     "Abundant Remnants I",
+     "Season of the Hunt",
+     "Pyromantic Pact",
+     "Rattling Sceptre",
+     "Martyr Crown",
+     "Makeshift Crossbow",
+     "Tul's Breachstone",
+     "Runemastered Furtive Wraps",
+     "Ring Flail",
+     "Lundaras Gale",
+     "Champion Cuirass",
+     "Runeforged Hatungo Garb",
+     "Healing Runes",
+     "Retreat III",
+     "Vaal Crest Shield",
+     "Runemastered Grand Manchettes",
+     "Linen Belt",
+     "Forge Hammer",
+     "Pragmatism",
+     "Stunforged",
      "Lavish Wombgift",
      "Uncut Spirit Gem (Level 20)",
-     "Corrupted Verisium",
      "Uncut Skill Gem (Level 16)",
      "Uncut Skill Gem (Level 17)",
      "Uncut Skill Gem (Level 14)",
      "Uncut Skill Gem (Level 15)",
      "Uncut Skill Gem (Level 12)",
      "Uncut Skill Gem (Level 13)",
+     "Uncut Skill Gem (Level 10)",
+     "Uncut Skill Gem (Level 11)",
      "Not A Currency",
      ""
     ]
@@ -8502,223 +8856,223 @@
    "output": {
     "cn": [
      "复苏预兆",
-     "橡木盟誓之遗产",
-     "奥杜尔之忿怒",
-     "右旋崇高预兆",
-     "精炼乌尔尼多催化剂",
-     "次级心灵精华",
-     "神圣预兆",
-     "炽焰溶剂",
-     "次级健壮符文",
-     "Uncut Skill Gem (Level 4)",
-     "欧罗瓦萨拉之遗产",
-     "消减预兆",
-     "Essence of Insulation (Fire Resistance)",
-     "处决 II",
-     "红玉",
-     "快速攻击 III",
-     "钢头战矛",
-     "符文师匠铁锻王冠",
-     "不敬 II",
-     "围困瓦尔克拉斯",
-     "漂泊者护甲",
-     "炽炎之使",
-     "秘法家头盔",
-     "贱民之拥",
-     "符文锁链战靴",
-     "日冕项链",
-     "符文师匠珠饰头冠",
-     "窃罪",
-     "刺骨寒意 I",
-     "瓦尔塔盾",
-     "森林之后",
-     "钙石法杖",
-     "电磁力场",
-     "黄金锁甲",
-     "召唤生物溅射伤害 I",
-     "符文覆皮之铠",
-     "镶钉鞋履",
-     "羽饰鞋履",
-     "救赎",
-     "完美信条",
-     "恩纳尊的职责",
-     "轻装戟斧",
-     "哨卫巨盔",
-     "狂暴",
-     "冲击法术",
-     "正义袖带",
-     "烈日神器",
-     "极速腐化 I",
-     "乌扎尔胸甲",
-     "黑髻",
-     "次级淬炼符文",
-     "流血 III",
-     "纪律",
-     "盘曲轻盾",
-     "海琉长矛",
-     "符文师匠荨麻魔符",
-     "日耀之矛",
-     "战斗狂怒",
-     "兵卒巨盔",
-     "龙卷射击",
-     "Founders Verisium",
+     "强效身躯精华",
+     "扎洛卡的圣物厅钥匙：蒙福的羁绊",
+     "欧佩罗蒂的突袭灵核",
+     "重生符文",
+     "克雷顿之雕像",
+     "虚化之结界符文",
+     "秘术溶剂（等级17）",
+     "完美坚毅符文",
+     "Essence",
+     "重型战矛",
+     "黄昏花瓣",
+     "典范胫甲",
+     "符文冷酷手套",
+     "虚空匕首",
+     "永恒凝望",
+     "密教头冠",
+     "狂怒 III",
+     "收割长杖",
+     "元素要害",
+     "飞羽长袍",
+     "永恒紧缩之戒",
+     "勇士头盔",
+     "瓦拉库的离奇",
+     "符文圣礼束衣",
+     "符文覆颜面具",
+     "巨型魔力药剂",
+     "符文沙漠帽",
+     "连身铠甲",
+     "双面诡诈",
+     "符文师匠敦实护手",
+     "萨费尔的智慧",
+     "符文师匠庄严护卫",
+     "兰拉之飓风",
+     "符文长柄节杖",
+     "符文密会手甲",
+     "失落的翡翠",
+     "毒蛇之誓",
+     "熊皮斗篷",
+     "符文短弓",
+     "丰裕残片 I",
+     "狩猎时节",
+     "纵火之契",
+     "罪孽权杖",
+     "英烈之冠",
+     "拼凑战弩",
+     "托沃裂隙石",
+     "符文师匠鬼祟裹手",
+     "环锁连枷",
+     "兰拉之飓风",
+     "冠军胸甲",
+     "符文哈图纳格斯束衣",
+     "治疗符文",
+     "撤退 III",
+     "瓦尔纹章盾",
+     "符文师匠恢弘袖口",
+     "亚麻腰带",
+     "锻造之锤",
+     "独断专行",
+     "晕眩锤锻",
      "Lavish Wombgift",
      "Uncut Spirit Gem (Level 20)",
-     "Corrupted Verisium",
      "Uncut Skill Gem (Level 16)",
      "Uncut Skill Gem (Level 17)",
      "Uncut Skill Gem (Level 14)",
      "Uncut Skill Gem (Level 15)",
      "Uncut Skill Gem (Level 12)",
      "Uncut Skill Gem (Level 13)",
+     "Uncut Skill Gem (Level 10)",
+     "Uncut Skill Gem (Level 11)",
      "Not A Currency",
      ""
     ],
     "tw": [
      "復興之兆",
-     "傳承．橡誓者",
-     "阿德爾的聖怒",
-     "右旋提升之兆",
-     "精製烏爾尼多的催化劑",
-     "低階心智精髓",
-     "聖化之兆",
-     "烈火熔劑",
-     "低階堅實符文",
-     "未切割的技能寶石（等級 4）",
-     "傳承．歐洛瓦沙拉",
-     "削切之兆",
-     "火焰抗性精華",
-     "處刑 II",
-     "紅寶石",
-     "疾速攻擊 III",
-     "鋼尖長矛",
-     "符煉鍛鐵之冠",
-     "褻瀆 II",
-     "被圍攻的瓦爾克拉斯",
-     "流浪者護甲",
-     "熾炎之使",
-     "秘術師之盔",
-     "草民之擁",
-     "符鍛鎖甲鎧靴",
-     "日冕護身符",
-     "符煉串珠頭環",
-     "竊罪",
-     "刺骨冰霜I",
-     "瓦爾塔盾",
-     "森林之后",
-     "骸骨法杖",
-     "磁化電極",
-     "耀金鎖甲",
-     "召喚物擴散I",
-     "符鍛毛皮鎧甲",
-     "鑲釘便鞋",
-     "羽毛便鞋",
-     "救贖",
-     "完美契合",
-     "艾尼尊的衝鋒",
-     "輕巧斧槍",
-     "守望巨盔",
-     "狂暴",
-     "震盪法術",
-     "正義腕帶",
-     "豔陽文物",
-     "極速苦痛 I",
-     "奧札爾胸甲",
-     "黑辮",
-     "低階鍛煉符文",
-     "流血 III",
-     "紀律",
-     "盤繞輕盾",
-     "海玻璃長矛",
-     "符煉蕁麻魔符",
-     "日耀長矛",
-     "戰鬥狂怒",
-     "士兵巨盔",
-     "龍捲射擊",
-     "始創維里西姆",
+     "高階肉體精髓",
+     "澤洛克的寶庫鑰匙：祝福之絆",
+     "歐派理堤的攻擊靈魂核心",
+     "重生符文",
+     "克雷頓魔偶",
+     "空蝕保護符文",
+     "奇術熔劑（等級17）",
+     "完美決心符文",
+     "精華",
+     "巨型長矛",
+     "暮色瓣落",
+     "豐碑脛甲",
+     "符鍛冷酷手套",
+     "虛空匕首",
+     "永恆凝視",
+     "教徒之冠",
+     "盛怒 III",
+     "死神長杖",
+     "元素要害",
+     "飛羽長袍",
+     "永恆之握戒指",
+     "勇士之盔",
+     "瓦拉庫之惡",
+     "符鍛聖禮長袍",
+     "符鍛護臉之面",
+     "巨型魔力藥劑",
+     "符鍛沙漠便帽",
+     "連身鎧甲",
+     "複影瞬身",
+     "符煉結實長手套",
+     "薩費爾的智慧",
+     "符煉古老護衛盾",
+     "倫達之風",
+     "符鍛加長細杖",
+     "符鍛教徒護手",
+     "時迭綠寶石",
+     "毒蛇之誓",
+     "熊皮披肩",
+     "符鍛短弓",
+     "豐沛痕跡 I",
+     "狩獵季節",
+     "火占誓約",
+     "雜響權杖",
+     "殉難之冠",
+     "臨時十字弓",
+     "托沃裂痕石",
+     "符煉隱秘裹手",
+     "圓環鏈錘",
+     "倫達之風",
+     "冠軍胸甲",
+     "符鍛靈語者裝束",
+     "治癒符文",
+     "撤退 III",
+     "瓦爾紋章盾",
+     "符煉宏偉手鐲",
+     "麻布腰帶",
+     "鍛造之錘",
+     "務實主義",
+     "暈眩斷造",
      "奢華之胎贈",
      "未切割的精魂寶石（等級 20）",
-     "汙染維里西姆",
      "未切割的技能寶石（等級 16）",
      "未切割的技能寶石（等級 17）",
      "未切割的技能寶石（等級 14）",
      "未切割的技能寶石（等級 15）",
      "未切割的技能寶石（等級 12）",
      "未切割的技能寶石（等級 13）",
+     "未切割的技能寶石（等級 10）",
+     "未切割的技能寶石（等級 11）",
      "Not A Currency",
      ""
     ],
     "en": [
      "Omen of Resurgence",
-     "Legacy of Oaksworn",
-     "Ire of Aldur",
-     "Omen of Dextral Exaltation",
-     "Refined Uul-Netol's Catalyst",
-     "Lesser Essence of the Mind",
-     "Omen of Sanctification",
-     "Blazing Flux",
-     "Lesser Robust Rune",
-     "Uncut Skill Gem (Level 4)",
-     "Legacy of Olrovasara",
-     "Omen of Whittling",
-     "Essence of Insulation (Fire Resistance)",
-     "Execute II",
-     "Ruby",
-     "Rapid Attacks III",
-     "Steelhead Spear",
-     "Runemastered Iron Crown",
-     "Profanity II",
-     "Wraeclast Besieged",
-     "Vagabond Armour",
-     "The Searing Touch",
-     "Cabalist Helm",
-     "Pariah's Embrace",
-     "Runeforged Mail Sabatons",
-     "Corona Amulet",
-     "Runemastered Beaded Circlet",
-     "Thief's Torment",
-     "Biting Frost I",
-     "Vaal Tower Shield",
-     "Queen of the Forest",
-     "Bone Wand",
-     "Electromagnetism",
-     "Golden Mail",
-     "Minion Splash I",
-     "Runeforged Fur Plate",
-     "Studded Sandals",
-     "Feathered Sandals",
-     "Redemption",
-     "Immaculate Adherence",
-     "Enezun's Charge",
-     "Light Halberd",
-     "Sentinel Greathelm",
-     "Ferocity",
-     "Concussive Spells",
-     "Righteous Cuffs",
-     "Sun Artifact",
-     "Swift Affliction I",
-     "Utzaal Cuirass",
-     "Blackbraid",
-     "Lesser Tempered Rune",
-     "Bleed III",
-     "Discipline",
-     "Coiled Buckler",
-     "Seaglass Spear",
-     "Runemastered Nettle Talisman",
-     "Spear of Solaris",
-     "Combat Frenzy",
-     "Soldier Greathelm",
-     "Tornado Shot",
-     "Founders Verisium",
+     "Greater Essence of the Body",
+     "Zarokh's Reliquary Key: Blessed Bonds",
+     "Opiloti's Soul Core of Assault",
+     "Rebirth Rune",
+     "Idol of Kraityn",
+     "Warding Rune of Hollowing",
+     "Thaumaturgic Flux (Level 17)",
+     "Perfect Resolve Rune",
+     "Essence",
+     "Massive Spear",
+     "Eventide Petals",
+     "Monument Greaves",
+     "Runeforged Grim Gloves",
+     "Ethereal Knives",
+     "The Everlasting Gaze",
+     "Cultist Crown",
+     "Rage III",
+     "Reaping Staff",
+     "Elemental Weakness",
+     "Avian Robe",
+     "Evergrasping Ring",
+     "Champion Helm",
+     "Valako's Vice",
+     "Runeforged Sacramental Robe",
+     "Runeforged Face Mask",
+     "Giant Mana Flask",
+     "Runeforged Desert Cap",
+     "Full Plate",
+     "Duplicity",
+     "Runemastered Stocky Mitts",
+     "Saffell's Frame",
+     "Runemastered Venerable Defender",
+     "Lundara's Gale",
+     "Runeforged Long Quarterstaff",
+     "Runeforged Cultist Gauntlets",
+     "Time-Lost Emerald",
+     "Viper's Pledge",
+     "Bearskin Mantle",
+     "Runeforged Shortbow",
+     "Abundant Remnants I",
+     "Season of the Hunt",
+     "Pyromantic Pact",
+     "Rattling Sceptre",
+     "Martyr Crown",
+     "Makeshift Crossbow",
+     "Tul's Breachstone",
+     "Runemastered Furtive Wraps",
+     "Ring Flail",
+     "Lundaras Gale",
+     "Champion Cuirass",
+     "Runeforged Hatungo Garb",
+     "Healing Runes",
+     "Retreat III",
+     "Vaal Crest Shield",
+     "Runemastered Grand Manchettes",
+     "Linen Belt",
+     "Forge Hammer",
+     "Pragmatism",
+     "Stunforged",
      "Lavish Wombgift",
      "Uncut Spirit Gem (Level 20)",
-     "Corrupted Verisium",
      "Uncut Skill Gem (Level 16)",
      "Uncut Skill Gem (Level 17)",
      "Uncut Skill Gem (Level 14)",
      "Uncut Skill Gem (Level 15)",
      "Uncut Skill Gem (Level 12)",
      "Uncut Skill Gem (Level 13)",
+     "Uncut Skill Gem (Level 10)",
+     "Uncut Skill Gem (Level 11)",
      "Not A Currency",
      ""
     ]
@@ -8731,88 +9085,88 @@
      "Andvarius",
      "Birthright Buckle",
      "Carnage Heart",
-     "Defiance of Destiny",
+     "Doedre's Damning",
      "Fixation of Yix",
-     "Hinekora's Sight",
-     "Kalandra's Touch",
-     "Ming's Heart",
-     "Ryslatha's Coil",
-     "Snakepit",
-     "The Everlasting Gaze",
-     "Veilpiercer",
-     "Yoke of Suffering",
-     "Apron of Emiran",
-     "Atziri's Disdain",
-     "Birth of Fury",
-     "Blood Price",
-     "Bronzebeard",
-     "Cloak of Defiance",
-     "Cospri's Will",
-     "Darkray Vectors",
-     "Deidbell",
+     "Hinekora's Will",
+     "Keelhaul",
+     "Original Sin",
+     "Seed of Cataclysm",
+     "Solerai's Radiance",
+     "The Gnashing Sash",
+     "Ventor's Gamble",
+     "Ab Aeterno",
+     "Arvil's Wheel",
+     "Atziri's Step",
+     "Blackgleam",
+     "Briarpatch",
+     "Candlemaker",
+     "Corona of the Red Sun",
+     "Crown of Thorns",
+     "Decree of Loyalty",
      "Dreadfist",
-     "Empire's Grasp",
+     "Elevore",
      "Feathered Fortress",
      "Ghostwrithe",
-     "Greymake",
-     "Reverie",
-     "Ironride",
-     "Kitoko's Current",
-     "Luminous Pace",
-     "Mind of the Council",
-     "Nocturne",
-     "Plaguefinger",
-     "Radiant Grief",
+     "Grip of Winter",
+     "Icetomb",
+     "Kaom's Heart",
+     "Leopold's Applause",
+     "Mask of the Sanguimancer",
+     "Nightfall",
+     "Pariah's Embrace",
+     "Queen of the Forest",
      "Sacrosanctum",
      "Shankgonne",
-     "Solus Ipse",
-     "Tetzlapokal's Desire",
-     "The Coming Calamity",
-     "The Hollow Mask",
-     "The Prisoner's Manacles",
-     "The Vertex",
-     "Titanrot Cataphract",
-     "Vis Mortis",
-     "Window to Paradise",
+     "Sorrowshroud",
+     "Temporalis",
+     "The Celestial Brace",
+     "The Hallowed Monarch",
+     "The Master's Reach",
+     "The Three Dragons",
+     "Thunderfist",
+     "Vestige of Darkness",
+     "Widow's Reign",
      "Arakaali's Gift",
      "Melting Maelstrom",
-     "The Black Cat",
-     "From Nothing",
-     "The Adorned",
-     "Mastered Domain",
-     "Amor Mandragora",
-     "Chainsting",
-     "Double Vision",
-     "Frostbreath",
-     "Hrimnor's Hymn",
-     "Marohi Erqi",
-     "Palm of the Dreamer",
-     "Redemption",
+     "The Fall of the Axe",
+     "Heart of the Well",
+     "Voices",
+     "Unforeseen Consequences",
+     "Ashcaller",
+     "Brynhand's Mark",
+     "Doomfletch",
+     "Ervig's Cane",
+     "Guiding Palm of the Eye",
+     "INCOMPLETE",
+     "Mist Whisper",
+     "Periphery",
+     "Runeseeker's Call",
+     "Seeing Stars",
      "Blessed Bonds",
      "Demigod's Virtue",
      "Forbidden Gaze",
      "Merit of Service",
      "The Deepest Tower",
      "Crimson Amulet",
-     "Runeforged Ascetic Garb",
+     "Primal Markings",
      "Runeforged Garment",
-     "Stone Greaves",
-     "Buckled Wraps",
-     "Trapper Hood",
-     "Runeforged Champion Helm",
-     "Runeforged Polished Targe",
-     "Vaal Arcanist's Infuser",
-     "Ancient Liquid Despair",
-     "Rune of Acrobatics",
-     "Soul Core of Tzamoto",
-     "Living Bomb",
-     "Killing Palm",
-     "Crescendo III",
-     "Pin II",
-     "Direstrike II",
-     "Stoicism II",
-     "Dread Hatchet",
-     "Gemini Crossbow",
+     "Runeforged Carved Greaves",
+     "Secured Wraps",
+     "Viper Cap",
+     "Gallant Helm",
+     "Runeforged Soaring Targe",
+     "Kopec's Orb of Sacrifice",
+     "Omen of Chaotic Effectiveness",
+     "Legacy of Erian's Cobble",
+     "Idol of Maxarius",
+     "Uncut Spirit Gem (Level 11)",
+     "Sunder",
+     "Inferno",
+     "Scouring Flame",
+     "Execrate",
+     "Untouchable",
+     "Runeforged Morning Star",
+     "Barrier Quarterstaff",
      "Not A Real Item"
     ]
    },
@@ -8821,264 +9175,264 @@
      "贪欲之记",
      "天赋扣带",
      "屠戮之心",
-     "命运之抗争",
+     "德瑞的魔具",
      "伊克斯的专注",
-     "辛格拉的凝视",
-     "卡兰德之触",
-     "明恩的慧心",
-     "瑞斯拉萨的线圈",
-     "蛇穴",
-     "永恒凝望",
-     "破幕者",
-     "苦难羁绊",
-     "艾米兰的兜裙",
-     "阿兹里的蔑视",
-     "怒火降生",
-     "血债",
-     "青铜须髯",
-     "卫道之袍",
-     "卡斯普里意志",
-     "暗雷",
-     "丧钟",
+     "辛格拉的旨意",
+     "罪罚拖绳",
+     "原初之罪",
+     "灾变的种子",
+     "索瑞的辉光",
+     "狂獠饰带",
+     "赌神芬多",
+     "无始之时",
+     "阿维尔之轮",
+     "阿兹里的金履",
+     "黑炎之芒",
+     "荆皮护靴",
+     "塑烛者",
+     "赤红艳阳之冠",
+     "刺棘之冠",
+     "忠诚法令",
      "恐惧之拳",
-     "帝国之掌",
+     "艾尔弗雷",
      "乱羽金城",
      "代笔人",
-     "苍髯皓首",
-     "幻梦曲",
-     "铁驭",
-     "奇托克的洪流",
-     "流光步履",
-     "智者之秘",
-     "夜曲",
-     "毒疫之指",
-     "辉煌遗恨",
+     "凛冬之握",
+     "冰息",
+     "冈姆的壮志",
+     "利奥波德的赞许",
+     "血咒师面罩",
+     "夜临",
+     "贱民之拥",
+     "森林之后",
      "奉圣庇护所",
      "藏锋",
-     "形单影只",
-     "特兹拉波卡尔的欲望",
-     "灵魂甲胄",
-     "空洞面罩",
-     "囚徒的镣铐",
-     "谜容",
-     "巨人灾星甲胄",
-     "兀鸣",
-     "乐土之窗",
+     "哀痛裹纱",
+     "时空之肌",
+     "天界拥怀",
+     "圣洁君临",
+     "主宰之握",
+     "三龙战纪",
+     "雷拳",
+     "黑暗残迹",
+     "寡妇的统治",
      "阿拉卡力的礼物",
      "消融漩涡",
-     "黑猫",
-     "无根之源",
-     "浮华",
-     "疆域主宰",
-     "爱神曼陀罗",
-     "缚链之针",
-     "双生视界",
-     "霜息",
-     "雷姆诺的夺命凶器",
-     "尔奇的巨灵之锤",
-     "幻梦者之掌",
-     "救赎",
+     "落刃时刻",
+     "泉井之心",
+     "天神之音",
+     "无常因果",
+     "灰烬行者",
+     "布琳翰德印记",
+     "灭世",
+     "厄维格之杖",
+     "眼目之指引之掌",
+     "INCOMPLETE",
+     "迷雾低语者",
+     "边缘",
+     "符文猎手的呼唤",
+     "迷星之锤",
      "Blessed Bonds",
      "Demigod's Virtue",
      "Forbidden Gaze",
      "Merit of Service",
      "The Deepest Tower",
      "赤红项链",
-     "Runeforged Ascetic Garb",
-     "Runeforged Garment",
-     "坚石胫甲",
-     "Buckled Wraps",
-     "Trapper Hood",
-     "Runeforged Champion Helm",
-     "Runeforged Polished Targe",
-     "Vaal Arcanist's Infuser",
-     "Ancient Liquid Despair",
-     "Rune of Acrobatics",
-     "Soul Core of Tzamoto",
-     "Living Bomb",
-     "Killing Palm",
-     "Crescendo III",
-     "Pin II",
-     "Direstrike II",
-     "Stoicism II",
-     "Dread Hatchet",
-     "Gemini Crossbow",
+     "原始印记",
+     "符文华服装束",
+     "符文雕饰胫甲",
+     "坚固裹手",
+     "毒蝰帽",
+     "英武之盔",
+     "符文翱翔圆盾",
+     "科佩克之献祭宝珠",
+     "混沌效能预兆",
+     "阿里安的拼凑之遗产",
+     "玛萨留斯之雕像",
+     "Uncut Spirit Gem (Level 11)",
+     "大地震击",
+     "炼狱火海",
+     "Scouring Flame",
+     "怨恨",
+     "不可触及",
+     "符文流星锤",
+     "护身节杖",
      "Not A Real Item"
     ],
     "tw": [
      "貪慾之記",
      "天生權利扣環",
      "屠戮之心",
-     "拒絕命運",
+     "德瑞的魔具",
      "伊克斯的依戀",
-     "悉妮蔻拉之眼",
-     "卡蘭德之觸",
-     "明恩的慧心",
-     "瑞斯拉薩之纏",
-     "蛇巢",
-     "永恆凝視",
-     "破帷者",
-     "磨難之軛",
-     "埃米蘭之裙",
-     "阿茲里的蔑視",
-     "憤怒的誕生",
-     "血償",
-     "銅鬚",
-     "衛道之袍",
-     "卡斯普里意志",
-     "暗雷",
-     "喪鐘",
+     "悉妮蔻拉之志",
+     "船拖刑",
+     "原罪",
+     "浩劫種子",
+     "索拉萊的輝耀",
+     "憤恨飾帶",
+     "賭神芬多",
+     "源於永恆",
+     "阿瓦爾之輪",
+     "阿茲里的金履",
+     "黑炎之芒",
+     "薔薇眼罩",
+     "製燭者",
+     "紅日之冕",
+     "刺棘之冠",
+     "忠誠敕令",
      "驚懼之拳",
-     "帝國之掌",
+     "愛勒弗",
      "羽毛堡壘",
      "鬧鬼",
-     "灰製",
-     "綺夢",
-     "鐵騎",
-     "奇多可之流",
-     "閃爍步伐",
-     "議會之心",
-     "夜曲",
-     "瘟疫之指",
-     "聖光哀痛",
+     "凜冬之握",
+     "冰息",
+     "岡姆的壯志",
+     "里歐波德的掌聲",
+     "占血之面",
+     "夜墜",
+     "草民之擁",
+     "森林之后",
      "神聖殿堂",
      "香克戈涅",
-     "唯我論",
-     "特沙波卡爾之慾",
-     "災難臨頭",
-     "聖潔面具",
-     "囚犯的鐐銬",
-     "謎容",
-     "泰坦腐化重騎兵",
-     "兀鳴",
-     "通往天堂之窗",
+     "哀傷幽影",
+     "時空之物",
+     "眾星援護",
+     "受祈聖君",
+     "主宰之觸",
+     "三龍戰紀",
+     "雷拳",
+     "幽暗殘餘",
+     "寡婦統治",
      "艾爾卡莉的贈禮",
      "融解漩渦",
-     "黑貓",
-     "從無到有",
-     "朝氣之靈",
-     "主宰領地",
-     "阿莫爾．曼德拉戈拉",
-     "鏈鎖之刺",
-     "雙重視界",
-     "霜息",
-     "雷姆諾的奪命樂具",
-     "爾奇的巨靈之錘",
-     "幻夢者之掌",
-     "救贖",
+     "斧頭之隕",
+     "水井之心",
+     "嗓音",
+     "始料未及的後果",
+     "灰燼行者",
+     "布林漢的印記",
+     "滅世",
+     "厄維格之杖",
+     "引導之掌：眼",
+     "INCOMPLETE",
+     "迷霧低語者",
+     "邊陲",
+     "符文探求者之喚",
+     "見證群星",
      "Blessed Bonds",
      "Demigod's Virtue",
      "Forbidden Gaze",
      "Merit of Service",
      "The Deepest Tower",
      "赤紅項鍊",
-     "Runeforged Ascetic Garb",
-     "Runeforged Garment",
-     "岩石脛甲",
-     "Buckled Wraps",
-     "Trapper Hood",
-     "Runeforged Champion Helm",
-     "Runeforged Polished Targe",
-     "Vaal Arcanist's Infuser",
-     "Ancient Liquid Despair",
-     "Rune of Acrobatics",
-     "Soul Core of Tzamoto",
-     "Living Bomb",
-     "Killing Palm",
-     "Crescendo III",
-     "Pin II",
-     "Direstrike II",
-     "Stoicism II",
-     "Dread Hatchet",
-     "Gemini Crossbow",
+     "野性標記",
+     "符鍛服裝",
+     "符鍛雕刻脛甲",
+     "牢固裹手",
+     "毒蛇便帽",
+     "無畏之盔",
+     "符鍛翱翔圓盾",
+     "科佩克奉獻寶珠",
+     "混沌效用之兆",
+     "傳承．埃里安的鵝卵石",
+     "瑪薩里歐斯魔偶",
+     "Uncut Spirit Gem (Level 11)",
+     "大地震擊",
+     "煉獄",
+     "Scouring Flame",
+     "咒怨",
+     "無法觸碰",
+     "符鍛晨星",
+     "屏障細杖",
      "Not A Real Item"
     ],
     "en": [
      "Andvarius",
      "Birthright Buckle",
      "Carnage Heart",
-     "Defiance of Destiny",
+     "Doedre's Damning",
      "Fixation of Yix",
-     "Hinekora's Sight",
-     "Kalandra's Touch",
-     "Ming's Heart",
-     "Ryslatha's Coil",
-     "Snakepit",
-     "The Everlasting Gaze",
-     "Veilpiercer",
-     "Yoke of Suffering",
-     "Apron of Emiran",
-     "Atziri's Disdain",
-     "Birth of Fury",
-     "Blood Price",
-     "Bronzebeard",
-     "Cloak of Defiance",
-     "Cospri's Will",
-     "Darkray Vectors",
-     "Deidbell",
+     "Hinekora's Will",
+     "Keelhaul",
+     "Original Sin",
+     "Seed of Cataclysm",
+     "Solerai's Radiance",
+     "The Gnashing Sash",
+     "Ventor's Gamble",
+     "Ab Aeterno",
+     "Arvil's Wheel",
+     "Atziri's Step",
+     "Blackgleam",
+     "Briarpatch",
+     "Candlemaker",
+     "Corona of the Red Sun",
+     "Crown of Thorns",
+     "Decree of Loyalty",
      "Dreadfist",
-     "Empire's Grasp",
+     "Elevore",
      "Feathered Fortress",
      "Ghostwrithe",
-     "Greymake",
-     "Reverie",
-     "Ironride",
-     "Kitoko's Current",
-     "Luminous Pace",
-     "Mind of the Council",
-     "Nocturne",
-     "Plaguefinger",
-     "Radiant Grief",
+     "Grip of Winter",
+     "Icetomb",
+     "Kaom's Heart",
+     "Leopold's Applause",
+     "Mask of the Sanguimancer",
+     "Nightfall",
+     "Pariah's Embrace",
+     "Queen of the Forest",
      "Sacrosanctum",
      "Shankgonne",
-     "Solus Ipse",
-     "Tetzlapokal's Desire",
-     "The Coming Calamity",
-     "The Hollow Mask",
-     "The Prisoner's Manacles",
-     "The Vertex",
-     "Titanrot Cataphract",
-     "Vis Mortis",
-     "Window to Paradise",
+     "Sorrowshroud",
+     "Temporalis",
+     "The Celestial Brace",
+     "The Hallowed Monarch",
+     "The Master's Reach",
+     "The Three Dragons",
+     "Thunderfist",
+     "Vestige of Darkness",
+     "Widow's Reign",
      "Arakaali's Gift",
      "Melting Maelstrom",
-     "The Black Cat",
-     "From Nothing",
-     "The Adorned",
-     "Mastered Domain",
-     "Amor Mandragora",
-     "Chainsting",
-     "Double Vision",
-     "Frostbreath",
-     "Hrimnor's Hymn",
-     "Marohi Erqi",
-     "Palm of the Dreamer",
-     "Redemption",
+     "The Fall of the Axe",
+     "Heart of the Well",
+     "Voices",
+     "Unforeseen Consequences",
+     "Ashcaller",
+     "Brynhand's Mark",
+     "Doomfletch",
+     "Ervig's Cane",
+     "Guiding Palm of the Eye",
+     "INCOMPLETE",
+     "Mist Whisper",
+     "Periphery",
+     "Runeseeker's Call",
+     "Seeing Stars",
      "Blessed Bonds",
      "Demigod's Virtue",
      "Forbidden Gaze",
      "Merit of Service",
      "The Deepest Tower",
      "Crimson Amulet",
-     "Runeforged Ascetic Garb",
+     "Primal Markings",
      "Runeforged Garment",
-     "Stone Greaves",
-     "Buckled Wraps",
-     "Trapper Hood",
-     "Runeforged Champion Helm",
-     "Runeforged Polished Targe",
-     "Vaal Arcanist's Infuser",
-     "Ancient Liquid Despair",
-     "Rune of Acrobatics",
-     "Soul Core of Tzamoto",
-     "Living Bomb",
-     "Killing Palm",
-     "Crescendo III",
-     "Pin II",
-     "Direstrike II",
-     "Stoicism II",
-     "Dread Hatchet",
-     "Gemini Crossbow",
+     "Runeforged Carved Greaves",
+     "Secured Wraps",
+     "Viper Cap",
+     "Gallant Helm",
+     "Runeforged Soaring Targe",
+     "Kopec's Orb of Sacrifice",
+     "Omen of Chaotic Effectiveness",
+     "Legacy of Erian's Cobble",
+     "Idol of Maxarius",
+     "Uncut Spirit Gem (Level 11)",
+     "Sunder",
+     "Inferno",
+     "Scouring Flame",
+     "Execrate",
+     "Untouchable",
+     "Runeforged Morning Star",
+     "Barrier Quarterstaff",
      "Not A Real Item"
     ]
    }
@@ -9088,280 +9442,276 @@
    "input": {
     "names": [
      "Crimson Amulet",
-     "Biostatic Ring",
-     "Runner Vest",
-     "Runeforged Ascetic Garb",
-     "Elementalist Robe",
-     "Runemastered Heroic Armour",
-     "Runeforged Garment",
-     "Runeforged Rawhide Boots",
-     "Runemastered Velour Shoes",
-     "Stone Greaves",
-     "Runeforged Warlock Leggings",
-     "Runeforged Runed Focus",
-     "Buckled Wraps",
-     "Elegant Mitts",
-     "Rope Cuffs",
-     "Trapper Hood",
-     "Twig Circlet",
-     "Homeguard Greathelm",
-     "Runeforged Champion Helm",
-     "Array Buckler",
-     "Runeforged Painted Tower Shield",
-     "Runeforged Polished Targe",
-     "Runeforged Omen Crest Shield",
-     "Essence of the Abyss",
-     "Vaal Arcanist's Infuser",
-     "Lesser Essence of Insulation",
-     "Regal Orb",
-     "Ancient Liquid Despair",
-     "Omen of Answered Prayers",
-     "Perfect Vision Rune",
-     "Rune of Acrobatics",
-     "Legacy of Ironbound",
-     "Fenumus' Rune of Agony",
-     "Soul Core of Tzamoto",
-     "Idol of Grold",
-     "Bloodhound's Mark",
-     "Living Bomb",
-     "Unearth",
-     "Cast on Dodge",
-     "Killing Palm",
-     "Uncut Skill Gem",
-     "Biting Frost II",
-     "Crescendo III",
-     "Fiery Death",
-     "Life Drain",
-     "Pin II",
-     "Wildfire",
-     "Branching Fissures II",
-     "Direstrike II",
-     "Hit and Run",
-     "Pursuit I",
-     "Stoicism II",
-     "Vruun's Aftermath",
-     "Origin Spark",
-     "Dread Hatchet",
-     "Orichalcum Spear",
-     "Galvanic Wand",
-     "Gemini Crossbow",
-     "Ravenous Staff",
-     "Tawhoan Greatclub",
-     "Emerald",
-     "Pearlescent Amulet",
-     "Lament Amulet",
-     "Portent Amulet",
-     "Absent Amulet",
-     "Corona Amulet",
+     "Kinetic Ring",
+     "Runeforged Scout's Vest",
+     "Clandestine Jacket",
+     "Runeforged Altar Robe",
+     "Chain Mail",
+     "Runeforged Grasping Mail",
+     "Runemastered Gilded Vestments",
+     "Runeforged Steelpoint Shoes",
+     "Ornate Greaves",
+     "Runeforged Secured Leggings",
+     "Runeforged Voodoo Focus",
+     "Spiral Wraps",
+     "Plated Mitts",
+     "Runemastered Burnished Gauntlets",
+     "Desert Cap",
+     "Runeforged Shaded Mask",
+     "Soldier Greathelm",
+     "Cassis Helm",
+     "Pearl Buckler",
+     "Runemastered Blacksteel Tower Shield",
+     "Polished Targe",
+     "Runeforged Vaal Crest Shield",
+     "Exalted Orb",
+     "Greater Essence of the Mind",
+     "Lesser Essence of Enhancement",
+     "Orb of Chance",
+     "Omen of Gambling",
+     "Xesht's Reliquary Key",
+     "Greater Resolve Rune",
+     "Legacy of Bluetongue",
+     "Legacy of Trampletoe",
+     "Warding Rune of Equinox",
+     "Quipolatl's Soul Core of Flow",
+     "Colossal Mana Flask",
+     "Hand of Chayula",
+     "Thunderous Leap",
+     "Blood Hunt",
+     "Frost Bomb",
+     "Seething Metal",
+     "Volcanic Fissure",
+     "Heightened Accuracy I",
+     "Armour Demolisher II",
+     "Font of Blood",
+     "Life Leech II",
+     "Practical Magic",
+     "Thrill of the Kill I",
+     "Auto Reload",
+     "Deatheater",
+     "Tawhoa's Tending",
+     "Pervasive Profanity",
+     "Stormchain",
+     "Xoph's Pyre",
+     "Delirium Tablet",
+     "Boarding Hatchet",
+     "Barbed Spear",
+     "Runemastered Runic Fork",
+     "Intricate Crossbow",
+     "Voltaic Staff",
+     "Spike Trap",
+     "Prospero's Coin",
+     "[DNT] Incursion Gemcutter's Prism (not visible to players)",
+     "[DNT] Not Shown To Players",
+     "Arcane Parry",
+     "Armour Piercing Rounds",
      "Not A Real Base"
     ]
    },
    "output": {
     "cn": [
      "赤红项链",
-     "Biostatic Ring",
-     "Runner Vest",
-     "Runeforged Ascetic Garb",
-     "元素使长袍",
-     "Runemastered Heroic Armour",
-     "Runeforged Garment",
-     "Runeforged Rawhide Boots",
-     "Runemastered Velour Shoes",
-     "坚石胫甲",
-     "Runeforged Warlock Leggings",
-     "Runeforged Runed Focus",
-     "Buckled Wraps",
-     "Elegant Mitts",
-     "绳索袖带",
-     "Trapper Hood",
-     "细枝头冠",
-     "Homeguard Greathelm",
-     "Runeforged Champion Helm",
-     "阵列轻盾",
-     "Runeforged Painted Tower Shield",
-     "Runeforged Polished Targe",
-     "Runeforged Omen Crest Shield",
-     "Essence of the Abyss",
-     "Vaal Arcanist's Infuser",
-     "Lesser Essence of Insulation",
-     "Regal Orb",
-     "Ancient Liquid Despair",
-     "Omen of Answered Prayers",
-     "Perfect Vision Rune",
-     "Rune of Acrobatics",
-     "Legacy of Ironbound",
-     "Fenumus' Rune of Agony",
-     "Soul Core of Tzamoto",
-     "Idol of Grold",
-     "Bloodhound's Mark",
-     "Living Bomb",
-     "Unearth",
-     "Cast on Dodge",
-     "Killing Palm",
-     "Uncut Skill Gem",
-     "Biting Frost II",
-     "Crescendo III",
-     "Fiery Death",
-     "Life Drain",
-     "Pin II",
-     "Wildfire",
-     "Branching Fissures II",
-     "Direstrike II",
-     "Hit and Run",
-     "Pursuit I",
-     "Stoicism II",
-     "Vruun's Aftermath",
-     "Origin Spark",
-     "Dread Hatchet",
-     "Orichalcum Spear",
-     "Galvanic Wand",
-     "Gemini Crossbow",
-     "饕餮法杖",
-     "Tawhoan Greatclub",
-     "绿宝石",
-     "Pearlescent Amulet",
-     "Lament Amulet",
-     "Portent Amulet",
-     "Absent Amulet",
-     "Corona Amulet",
+     "动能戒指",
+     "符文斥候背心",
+     "无影外衣",
+     "符文祭坛长袍",
+     "环锁甲",
+     "符文贪婪锁甲",
+     "符文师匠鎏金长衣",
+     "符文钢缘便鞋",
+     "华丽胫甲",
+     "符文牢靠绑腿",
+     "符文巫毒法器",
+     "螺旋裹手",
+     "坚铁护手",
+     "符文师匠冷芒手甲",
+     "沙漠帽",
+     "符文影蔽之面",
+     "兵卒巨盔",
+     "海螺头盔",
+     "珠光轻盾",
+     "符文师匠黑钢塔盾",
+     "抛光圆盾",
+     "符文瓦尔纹章盾",
+     "崇高石",
+     "强效心灵精华",
+     "次级强化精华",
+     "机会石",
+     "强运预兆",
+     "薛斯的圣物厅钥匙",
+     "高级坚毅符文",
+     "幽蓝毒舌之遗产",
+     "踏趾靴之遗产",
+     "分点之结界符文",
+     "奎波拉特尔的波流灵核",
+     "高阶魔力药剂",
+     "Hand of Chayula",
+     "雷鸣飞跃",
+     "猎血寻腥",
+     "寒霜爆",
+     "Seething Metal",
+     "火山裂缝",
+     "精准增强 I",
+     "护甲破坏者 II",
+     "血脉源泉",
+     "生命偷取 II",
+     "实用魔法",
+     "杀戮快感 I",
+     "自动装填",
+     "食死徒",
+     "塔赫亚的照料",
+     "弥漫亵渎",
+     "风暴连锁",
+     "索伏的葬火",
+     "惊悸迷雾石板",
+     "跳帮手斧",
+     "倒刺长矛",
+     "符文师匠符文之叉",
+     "精工战弩",
+     "雷霆长杖",
+     "尖刺陷阱",
+     "Prospero's Coin",
+     "[DNT] Incursion Gemcutter's Prism (not visible to players)",
+     "[DNT] Not Shown To Players",
+     "Arcane Parry",
+     "Armour Piercing Rounds",
      "Not A Real Base"
     ],
     "tw": [
      "赤紅項鍊",
-     "Biostatic Ring",
-     "Runner Vest",
-     "Runeforged Ascetic Garb",
-     "元素使長袍",
-     "Runemastered Heroic Armour",
-     "Runeforged Garment",
-     "Runeforged Rawhide Boots",
-     "Runemastered Velour Shoes",
-     "岩石脛甲",
-     "Runeforged Warlock Leggings",
-     "Runeforged Runed Focus",
-     "Buckled Wraps",
-     "Elegant Mitts",
-     "繩索腕帶",
-     "Trapper Hood",
-     "嫩枝頭環",
-     "Homeguard Greathelm",
-     "Runeforged Champion Helm",
-     "排列輕盾",
-     "Runeforged Painted Tower Shield",
-     "Runeforged Polished Targe",
-     "Runeforged Omen Crest Shield",
-     "Essence of the Abyss",
-     "Vaal Arcanist's Infuser",
-     "Lesser Essence of Insulation",
-     "Regal Orb",
-     "Ancient Liquid Despair",
-     "Omen of Answered Prayers",
-     "Perfect Vision Rune",
-     "Rune of Acrobatics",
-     "Legacy of Ironbound",
-     "Fenumus' Rune of Agony",
-     "Soul Core of Tzamoto",
-     "Idol of Grold",
-     "Bloodhound's Mark",
-     "Living Bomb",
-     "Unearth",
-     "Cast on Dodge",
-     "Killing Palm",
-     "Uncut Skill Gem",
-     "Biting Frost II",
-     "Crescendo III",
-     "Fiery Death",
-     "Life Drain",
-     "Pin II",
-     "Wildfire",
-     "Branching Fissures II",
-     "Direstrike II",
-     "Hit and Run",
-     "Pursuit I",
-     "Stoicism II",
-     "Vruun's Aftermath",
-     "Origin Spark",
-     "Dread Hatchet",
-     "Orichalcum Spear",
-     "Galvanic Wand",
-     "Gemini Crossbow",
-     "貪婪長杖",
-     "Tawhoan Greatclub",
-     "綠寶石",
-     "Pearlescent Amulet",
-     "Lament Amulet",
-     "Portent Amulet",
-     "Absent Amulet",
-     "Corona Amulet",
+     "動力之戒",
+     "符鍛斥侯背心",
+     "隱蔽外衣",
+     "符鍛祭壇長袍",
+     "鎖鍊鎖甲",
+     "符鍛貪婪鎧甲",
+     "符煉鍍金法衣",
+     "符鍛鋼尖輕鞋",
+     "華麗脛甲",
+     "符鍛牢固護腿",
+     "符鍛巫毒法器",
+     "盤繞裹手",
+     "鎧甲長手套",
+     "符煉拋光護手",
+     "沙漠便帽",
+     "符鍛陰影之面",
+     "士兵巨盔",
+     "卡賽斯之盔",
+     "珍珠輕盾",
+     "符煉黑鋼塔盾",
+     "拋光圓盾",
+     "符鍛瓦爾紋章盾",
+     "崇高石",
+     "高階心智精髓",
+     "低階強化精髓",
+     "機會石",
+     "博弈之兆",
+     "烈許的寶庫鑰匙",
+     "高階決心符文",
+     "傳承．藍舌",
+     "傳承．踐踏之鞋",
+     "均衡保護符文",
+     "克特帕托的流動靈魂核心",
+     "高階魔力藥劑",
+     "Hand of Chayula",
+     "雷霆跳躍",
+     "鮮血狩獵",
+     "寒霜爆",
+     "Seething Metal",
+     "炎火脈動",
+     "強化命中 I",
+     "護甲破壞者 II",
+     "鮮血器皿",
+     "生命偷取 II",
+     "實用魔法",
+     "殺戮渴望 I",
+     "自動裝填",
+     "噬亡者",
+     "塔赫亞的照顧",
+     "全境瀆神",
+     "風暴之鏈",
+     "索伏的燃焰",
+     "譫妄碑牌",
+     "登船斧",
+     "鉤刺長矛",
+     "符煉符文尖叉",
+     "錯綜十字弓",
+     "電流長杖",
+     "尖刺陷阱",
+     "Prospero's Coin",
+     "[DNT] Incursion Gemcutter's Prism (not visible to players)",
+     "[DNT] Not Shown To Players",
+     "Arcane Parry",
+     "Armour Piercing Rounds",
      "Not A Real Base"
     ],
     "en": [
      "Crimson Amulet",
-     "Biostatic Ring",
-     "Runner Vest",
-     "Runeforged Ascetic Garb",
-     "Elementalist Robe",
-     "Runemastered Heroic Armour",
-     "Runeforged Garment",
-     "Runeforged Rawhide Boots",
-     "Runemastered Velour Shoes",
-     "Stone Greaves",
-     "Runeforged Warlock Leggings",
-     "Runeforged Runed Focus",
-     "Buckled Wraps",
-     "Elegant Mitts",
-     "Rope Cuffs",
-     "Trapper Hood",
-     "Twig Circlet",
-     "Homeguard Greathelm",
-     "Runeforged Champion Helm",
-     "Array Buckler",
-     "Runeforged Painted Tower Shield",
-     "Runeforged Polished Targe",
-     "Runeforged Omen Crest Shield",
-     "Essence of the Abyss",
-     "Vaal Arcanist's Infuser",
-     "Lesser Essence of Insulation",
-     "Regal Orb",
-     "Ancient Liquid Despair",
-     "Omen of Answered Prayers",
-     "Perfect Vision Rune",
-     "Rune of Acrobatics",
-     "Legacy of Ironbound",
-     "Fenumus' Rune of Agony",
-     "Soul Core of Tzamoto",
-     "Idol of Grold",
-     "Bloodhound's Mark",
-     "Living Bomb",
-     "Unearth",
-     "Cast on Dodge",
-     "Killing Palm",
-     "Uncut Skill Gem",
-     "Biting Frost II",
-     "Crescendo III",
-     "Fiery Death",
-     "Life Drain",
-     "Pin II",
-     "Wildfire",
-     "Branching Fissures II",
-     "Direstrike II",
-     "Hit and Run",
-     "Pursuit I",
-     "Stoicism II",
-     "Vruun's Aftermath",
-     "Origin Spark",
-     "Dread Hatchet",
-     "Orichalcum Spear",
-     "Galvanic Wand",
-     "Gemini Crossbow",
-     "Ravenous Staff",
-     "Tawhoan Greatclub",
-     "Emerald",
-     "Pearlescent Amulet",
-     "Lament Amulet",
-     "Portent Amulet",
-     "Absent Amulet",
-     "Corona Amulet",
+     "Kinetic Ring",
+     "Runeforged Scout's Vest",
+     "Clandestine Jacket",
+     "Runeforged Altar Robe",
+     "Chain Mail",
+     "Runeforged Grasping Mail",
+     "Runemastered Gilded Vestments",
+     "Runeforged Steelpoint Shoes",
+     "Ornate Greaves",
+     "Runeforged Secured Leggings",
+     "Runeforged Voodoo Focus",
+     "Spiral Wraps",
+     "Plated Mitts",
+     "Runemastered Burnished Gauntlets",
+     "Desert Cap",
+     "Runeforged Shaded Mask",
+     "Soldier Greathelm",
+     "Cassis Helm",
+     "Pearl Buckler",
+     "Runemastered Blacksteel Tower Shield",
+     "Polished Targe",
+     "Runeforged Vaal Crest Shield",
+     "Exalted Orb",
+     "Greater Essence of the Mind",
+     "Lesser Essence of Enhancement",
+     "Orb of Chance",
+     "Omen of Gambling",
+     "Xesht's Reliquary Key",
+     "Greater Resolve Rune",
+     "Legacy of Bluetongue",
+     "Legacy of Trampletoe",
+     "Warding Rune of Equinox",
+     "Quipolatl's Soul Core of Flow",
+     "Colossal Mana Flask",
+     "Hand of Chayula",
+     "Thunderous Leap",
+     "Blood Hunt",
+     "Frost Bomb",
+     "Seething Metal",
+     "Volcanic Fissure",
+     "Heightened Accuracy I",
+     "Armour Demolisher II",
+     "Font of Blood",
+     "Life Leech II",
+     "Practical Magic",
+     "Thrill of the Kill I",
+     "Auto Reload",
+     "Deatheater",
+     "Tawhoa's Tending",
+     "Pervasive Profanity",
+     "Stormchain",
+     "Xoph's Pyre",
+     "Delirium Tablet",
+     "Boarding Hatchet",
+     "Barbed Spear",
+     "Runemastered Runic Fork",
+     "Intricate Crossbow",
+     "Voltaic Staff",
+     "Spike Trap",
+     "Prospero's Coin",
+     "[DNT] Incursion Gemcutter's Prism (not visible to players)",
+     "[DNT] Not Shown To Players",
+     "Arcane Parry",
+     "Armour Piercing Rounds",
      "Not A Real Base"
     ]
    }
@@ -9862,7 +10212,7 @@
      "艾米兰的兜裙",
      "幽邃之躯",
      "山岭的传承",
-     "跃舞蜃影",
+     "The Dancing Mirage",
      "赫耀导体",
      "苦涩之花",
      "疑心暗惑",
@@ -9875,7 +10225,7 @@
      "艾丁的獠牙",
      "巨人灾星甲胄",
      "流浪圣柜",
-     "皇家卫甲",
+     "Kingsguard",
      "贪婪之拥",
      "赤红外套",
      "荒坟寄主",
@@ -9901,7 +10251,7 @@
      "暗雷",
      "欧本的壁垒",
      "北境凶爪",
-     "光阴虚度",
+     "闲置之手",
      "蝮吻",
      "塑烛者",
      "德瑞的精神手套",
@@ -10127,7 +10477,7 @@
      "多里亞尼之型",
      "踐踏之鞋",
      "拂燼",
-     "澤菲披肩",
+     "澤佛伊披肩",
      "務實主義",
      "惡風足跡",
      "源於永恆",
@@ -10145,7 +10495,7 @@
      "埃米蘭之裙",
      "幽暗之衣",
      "錫耶拉的遺產",
-     "舞動幻影",
+     "The Dancing Mirage",
      "紅焰導體",
      "苦心花",
      "黑色之疑",
@@ -10158,7 +10508,7 @@
      "埃狄恩的曲牙",
      "泰坦腐化重騎兵",
      "流浪寶庫",
-     "皇家衛甲",
+     "Kingsguard",
      "貪婪之擁",
      "腥紅外衣",
      "遺塚居民",
@@ -10184,7 +10534,7 @@
      "暗雷",
      "歐伯恩的壁壘",
      "北方之爪",
-     "遊手好閒",
+     "兩手空空",
      "蝮吻",
      "製燭者",
      "德瑞的精神手套",
@@ -10202,7 +10552,7 @@
      "陰暗通道",
      "帝國之掌",
      "漆黑徽章",
-     "血償",
+     "血之代價",
      "夜曲",
      "鮮血屏障",
      "銀白索恩",
@@ -12395,7 +12745,7 @@
       "baseEn": "Marabout Garb"
      },
      {
-      "display": "跃舞蜃影",
+      "display": "The Dancing Mirage",
       "en": "The Dancing Mirage",
       "baseEn": "Wayfarer Jacket"
      },
@@ -12460,7 +12810,7 @@
       "baseEn": "Steel Plate"
      },
      {
-      "display": "皇家卫甲",
+      "display": "Kingsguard",
       "en": "Kingsguard",
       "baseEn": "Full Plate"
      },
@@ -12590,7 +12940,7 @@
       "baseEn": "Suede Bracers"
      },
      {
-      "display": "光阴虚度",
+      "display": "闲置之手",
       "en": "Idle Hands",
       "baseEn": "Sectioned Bracers"
      },
@@ -13094,7 +13444,7 @@
      "Doryani's Prototype": "doryanisprototype|多里亚尼的试作甲|多里亞尼的試作甲|多里亞尼之型|多里亚尼之型|dlyndszj|dlynzx",
      "Trampletoe": "trampletoe|踏趾靴|踐踏之鞋|践踏之鞋|tzx|jtzx",
      "Ashrend": "ashrend|拂烬|拂燼|fj|bj",
-     "Zerphi's Serape": "zerphisserape|泽佛伊的毛披肩|澤佛伊的毛披肩|澤菲披肩|泽菲披肩|zfydmpj|zbydmpj|sfydmpj|sbydmpj|zfpj|sfpj",
+     "Zerphi's Serape": "zerphisserape|泽佛伊的毛披肩|澤佛伊的毛披肩|澤佛伊披肩|泽佛伊披肩|zfydmpj|zbydmpj|sfydmpj|sbydmpj|zfypj|zbypj|sfypj|sbypj",
      "Pragmatism": "pragmatism|独断专行|獨斷專行|務實主義|务实主义|ddzx|ddzh|wszy",
      "Windscream": "windscream|恶风足迹|惡風足跡|efzj|wfzj",
      "Ab Aeterno": "abaeterno|无始之时|無始之時|源於永恆|源于永恒|wszs|mszs|yyyh",
@@ -13112,7 +13462,6 @@
      "Apron of Emiran": "apronofemiran|艾米兰的兜裙|艾米蘭的兜裙|埃米蘭之裙|埃米兰之裙|amlddq|ymlddq|amlzq",
      "Gloomform": "gloomform|幽邃之躯|幽邃之軀|幽暗之衣|yszq|yazy",
      "Sierran Inheritance": "sierraninheritance|山岭的传承|山嶺的傳承|錫耶拉的遺產|锡耶拉的遗产|sldcc|sldzc|xyldyc|xyldwc",
-     "The Dancing Mirage": "thedancingmirage|跃舞蜃影|躍舞蜃影|舞動幻影|舞动幻影|ywsy|wdhy",
      "Redflare Conduit": "redflareconduit|赫耀导体|赫耀導體|紅焰導體|红焰导体|hydt|gydt",
      "Bitterbloom": "bitterbloom|苦涩之花|苦澀之花|苦心花|kszh|kxh",
      "The Black Doubt": "theblackdoubt|疑心暗惑|黑色之疑|yxah|nxah|hszy|hszn",
@@ -13125,7 +13474,6 @@
      "Edyrn's Tusks": "edyrnstusks|艾丁的獠牙|埃狄恩的曲牙|addly|azdly|yddly|yzdly|adedqy",
      "Titanrot Cataphract": "titanrotcataphract|巨人灾星甲胄|巨人災星甲冑|泰坦腐化重騎兵|泰坦腐化重骑兵|jrzxjz|ttfhzqb|ttfhcqb",
      "Wandering Reliquary": "wanderingreliquary|流浪圣柜|流浪聖櫃|流浪寶庫|流浪宝库|llsg|llsj|llbk",
-     "Kingsguard": "kingsguard|皇家卫甲|皇家衛甲|hjwj",
      "Greed's Embrace": "greedsembrace|贪婪之拥|貪婪之擁|tlzy",
      "Coat of Red": "coatofred|赤红外套|赤紅外套|腥紅外衣|腥红外衣|chwt|cgwt|xhwy|xgwy",
      "The Barrow Dweller": "thebarrowdweller|荒坟寄主|荒墳寄主|遺塚居民|遗冢居民|hfjz|yzjm|wzjm",
@@ -13151,7 +13499,7 @@
      "Darkray Vectors": "darkrayvectors|暗雷|al",
      "Obern's Bastion": "obernsbastion|欧本的壁垒|歐本的壁壘|歐伯恩的壁壘|欧伯恩的壁垒|obdbl|obedbl",
      "Northpaw": "northpaw|北境凶爪|北境兇爪|北方之爪|bjxz|bfzz",
-     "Idle Hands": "idlehands|光阴虚度|光陰虛度|遊手好閒|游手好闲|gyxd|yshx",
+     "Idle Hands": "idlehands|光阴虚度|光陰虛度|遊手好閒|游手好闲|gyxd|yshx|闲置之手|閒置之手|兩手空空|两手空空|xzzs|lskk",
      "Snakebite": "snakebite|蝮吻|fw",
      "Candlemaker": "candlemaker|塑烛者|塑燭者|製燭者|制烛者|szz|zzz",
      "Doedre's Tenure": "doedrestenure|德瑞的精神手套|drdjsst",
@@ -13169,7 +13517,7 @@
      "Murkshaft": "murkshaft|沉郁之棍|沉鬱之棍|陰暗通道|阴暗通道|cyzg|cyzh|yatd",
      "Empire's Grasp": "empiresgrasp|帝国之掌|帝國之掌|dgzz",
      "The Black Insignia": "theblackinsignia|黑盗勋章|黑盜勳章|漆黑徽章|hdxz|qhhz",
-     "Blood Price": "bloodprice|血债|血債|血償|血偿|xz|xc",
+     "Blood Price": "bloodprice|血债|血債|血之代價|血之代价|xz|xzdj",
      "Nocturne": "nocturne|夜曲|yq",
      "Bloodbarrier": "bloodbarrier|血垒障壁|血壘障壁|鮮血屏障|鲜血屏障|xlzb|xxpz|xxbz",
      "Silverthorne": "silverthorne|银芒荆棘|銀芒荊棘|銀白索恩|银白索恩|ymjj|ybse",

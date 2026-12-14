@@ -110,7 +110,7 @@ feed 名 + `item_term` 词典补缺，官方已有译名的不进词典）；通
 
 1. `npm run patch:radar -- [解包目录]`：先运行无副作用的新版本变化雷达，确认新增联盟/基底/暗金/通货/词缀/筛选器以及 `.datc64` 列偏移是否有变动；若有偏移变化，先同步更新 `shared/data/dat-schema.json`。
 2. `node pipeline/build-patches/index.mjs`：补丁公告，读论坛前 3 页，大版本帖按新闻版式取正文。
-3. `npm run pipeline:modifier`：旧库改名为 `shared/data/game.db.prev`（不入库）再建新库。
+3. `POT_REFRESH=1 npm run pipeline:modifier`：忽略旧 HTML 缓存重抓 trade2 与 poe2db 三语词典，旧库改名为 `shared/data/game.db.prev`（不入库）再建新库，并自动承接异界三表。
 4. `POT_REFRESH=1 npm run pipeline:craft`：`POT_REFRESH=1` 忽略旧的 poe2db 缓存重新抓取，不加会沿用旧页面。
 5. 用 `node tools/unpack-game.mjs` 解包新版游戏文件后跑 `npm run pipeline:atlas [解包目录]`：预设词缀或传言在新数据里找不到会直接报错，按 `doc/research/game/tablet-presets.md` 的方法复核后改 `pipeline/build-atlas-marks/presets.mjs`。
 6. `POT_REFRESH=1 npm run pipeline:items`：物品区解析数与页面标注的「/N」相差过大会直接报错、不写库（poe2db 改版的信号）。

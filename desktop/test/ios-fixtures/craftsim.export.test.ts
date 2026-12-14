@@ -14,7 +14,7 @@ const BASES: { code: string; category: string | null }[] = [
   { code: 'Wand', category: null },
   { code: 'Ring', category: null },
   { code: 'Body Armour', category: 'str_dex' },
-  { code: 'Shield', category: null },
+  { code: 'TowerShield', category: null },
   { code: 'Warstaff', category: null }
 ]
 

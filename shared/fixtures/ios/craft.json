@@ -5,12 +5,39 @@
    "input": {
     "classes": [
      {
+      "code": "Dagger",
+      "group": "weapon1h",
+      "label": {
+       "en": "Dagger",
+       "cn": "匕首",
+       "tw": "匕首"
+      }
+     },
+     {
       "code": "Wand",
       "group": "weapon1h",
       "label": {
        "en": "Wand",
        "cn": "法杖",
        "tw": "法杖"
+      }
+     },
+     {
+      "code": "One Hand Sword",
+      "group": "weapon1h",
+      "label": {
+       "en": "One Hand Sword",
+       "cn": "单手剑",
+       "tw": "單手劍"
+      }
+     },
+     {
+      "code": "One Hand Axe",
+      "group": "weapon1h",
+      "label": {
+       "en": "One Hand Axe",
+       "cn": "单手斧",
+       "tw": "單手斧"
       }
      },
      {
@@ -41,6 +68,15 @@
       }
      },
      {
+      "code": "Flail",
+      "group": "weapon1h",
+      "label": {
+       "en": "Flail",
+       "cn": "连枷",
+       "tw": "鏈錘"
+      }
+     },
+     {
       "code": "Bow",
       "group": "weapon2h",
       "label": {
@@ -56,6 +92,24 @@
        "en": "Staff",
        "cn": "长杖",
        "tw": "長杖"
+      }
+     },
+     {
+      "code": "Two Hand Sword",
+      "group": "weapon2h",
+      "label": {
+       "en": "Two Hand Sword",
+       "cn": "双手剑",
+       "tw": "雙手劍"
+      }
+     },
+     {
+      "code": "Two Hand Axe",
+      "group": "weapon2h",
+      "label": {
+       "en": "Two Hand Axe",
+       "cn": "双手斧",
+       "tw": "雙手斧"
       }
      },
      {
@@ -83,6 +137,15 @@
        "en": "Crossbow",
        "cn": "战弩",
        "tw": "十字弓"
+      }
+     },
+     {
+      "code": "TrapTool",
+      "group": "weapon2h",
+      "label": {
+       "en": "TrapTool",
+       "cn": "陷阱",
+       "tw": "陷阱"
       }
      },
      {
@@ -167,12 +230,21 @@
       }
      },
      {
-      "code": "Shield",
+      "code": "TowerShield",
       "group": "offhand",
       "label": {
-       "en": "Shield",
-       "cn": "盾牌",
-       "tw": "盾"
+       "en": "TowerShield",
+       "cn": "塔盾",
+       "tw": "塔盾"
+      }
+     },
+     {
+      "code": "Targe",
+      "group": "offhand",
+      "label": {
+       "en": "Targe",
+       "cn": "圆盾",
+       "tw": "圓盾"
       }
      },
      {
@@ -460,10 +532,14 @@
     {
      "group": "weapon1h",
      "codes": [
+      "Dagger",
       "Wand",
+      "One Hand Sword",
+      "One Hand Axe",
       "One Hand Mace",
       "Sceptre",
-      "Spear"
+      "Spear",
+      "Flail"
      ]
     },
     {
@@ -471,9 +547,12 @@
      "codes": [
       "Bow",
       "Staff",
+      "Two Hand Sword",
+      "Two Hand Axe",
       "Two Hand Mace",
       "Warstaff",
       "Crossbow",
+      "TrapTool",
       "Talisman"
      ]
     },
@@ -518,7 +597,8 @@
      "group": "offhand",
      "codes": [
       "Quiver",
-      "Shield",
+      "TowerShield",
+      "Targe",
       "Buckler",
       "Focus"
      ]
@@ -584,12 +664,39 @@
    "input": {
     "classes": [
      {
+      "code": "Dagger",
+      "group": "weapon1h",
+      "label": {
+       "en": "Dagger",
+       "cn": "匕首",
+       "tw": "匕首"
+      }
+     },
+     {
       "code": "Wand",
       "group": "weapon1h",
       "label": {
        "en": "Wand",
        "cn": "法杖",
        "tw": "法杖"
+      }
+     },
+     {
+      "code": "One Hand Sword",
+      "group": "weapon1h",
+      "label": {
+       "en": "One Hand Sword",
+       "cn": "单手剑",
+       "tw": "單手劍"
+      }
+     },
+     {
+      "code": "One Hand Axe",
+      "group": "weapon1h",
+      "label": {
+       "en": "One Hand Axe",
+       "cn": "单手斧",
+       "tw": "單手斧"
       }
      },
      {
@@ -620,6 +727,15 @@
       }
      },
      {
+      "code": "Flail",
+      "group": "weapon1h",
+      "label": {
+       "en": "Flail",
+       "cn": "连枷",
+       "tw": "鏈錘"
+      }
+     },
+     {
       "code": "Bow",
       "group": "weapon2h",
       "label": {
@@ -635,6 +751,24 @@
        "en": "Staff",
        "cn": "长杖",
        "tw": "長杖"
+      }
+     },
+     {
+      "code": "Two Hand Sword",
+      "group": "weapon2h",
+      "label": {
+       "en": "Two Hand Sword",
+       "cn": "双手剑",
+       "tw": "雙手劍"
+      }
+     },
+     {
+      "code": "Two Hand Axe",
+      "group": "weapon2h",
+      "label": {
+       "en": "Two Hand Axe",
+       "cn": "双手斧",
+       "tw": "雙手斧"
       }
      },
      {
@@ -662,6 +796,15 @@
        "en": "Crossbow",
        "cn": "战弩",
        "tw": "十字弓"
+      }
+     },
+     {
+      "code": "TrapTool",
+      "group": "weapon2h",
+      "label": {
+       "en": "TrapTool",
+       "cn": "陷阱",
+       "tw": "陷阱"
       }
      },
      {
@@ -746,12 +889,21 @@
       }
      },
      {
-      "code": "Shield",
+      "code": "TowerShield",
       "group": "offhand",
       "label": {
-       "en": "Shield",
-       "cn": "盾牌",
-       "tw": "盾"
+       "en": "TowerShield",
+       "cn": "塔盾",
+       "tw": "塔盾"
+      }
+     },
+     {
+      "code": "Targe",
+      "group": "offhand",
+      "label": {
+       "en": "Targe",
+       "cn": "圆盾",
+       "tw": "圓盾"
       }
      },
      {
@@ -1037,9 +1189,24 @@
    },
    "output": [
     {
+     "cn": "匕首",
+     "tw": "匕首",
+     "en": "Dagger"
+    },
+    {
      "cn": "法杖",
      "tw": "法杖",
      "en": "Wand"
+    },
+    {
+     "cn": "单手剑",
+     "tw": "單手劍",
+     "en": "One Hand Sword"
+    },
+    {
+     "cn": "单手斧",
+     "tw": "單手斧",
+     "en": "One Hand Axe"
     },
     {
      "cn": "单手锤",
@@ -1057,6 +1224,11 @@
      "en": "Spear"
     },
     {
+     "cn": "连枷",
+     "tw": "鏈錘",
+     "en": "Flail"
+    },
+    {
      "cn": "弓类",
      "tw": "弓",
      "en": "Bow"
@@ -1065,6 +1237,16 @@
      "cn": "长杖",
      "tw": "長杖",
      "en": "Staff"
+    },
+    {
+     "cn": "双手剑",
+     "tw": "雙手劍",
+     "en": "Two Hand Sword"
+    },
+    {
+     "cn": "双手斧",
+     "tw": "雙手斧",
+     "en": "Two Hand Axe"
     },
     {
      "cn": "双手锤",
@@ -1080,6 +1262,11 @@
      "cn": "战弩",
      "tw": "十字弓",
      "en": "Crossbow"
+    },
+    {
+     "cn": "陷阱",
+     "tw": "陷阱",
+     "en": "Trap Tool"
     },
     {
      "cn": "魔符",
@@ -1127,9 +1314,14 @@
      "en": "Quiver"
     },
     {
-     "cn": "盾牌",
-     "tw": "盾",
-     "en": "Shield"
+     "cn": "塔盾",
+     "tw": "塔盾",
+     "en": "Tower Shield"
+    },
+    {
+     "cn": "圆盾",
+     "tw": "圓盾",
+     "en": "Targe"
     },
     {
      "cn": "轻盾",
@@ -1344,17 +1536,24 @@
    "input": {
     "groups": [
      [
+      "Dagger",
       "Wand",
+      "One Hand Sword",
+      "One Hand Axe",
       "One Hand Mace",
       "Sceptre",
-      "Spear"
+      "Spear",
+      "Flail"
      ],
      [
       "Bow",
       "Staff",
+      "Two Hand Sword",
+      "Two Hand Axe",
       "Two Hand Mace",
       "Warstaff",
       "Crossbow",
+      "TrapTool",
       "Talisman"
      ],
      [
@@ -1378,7 +1577,8 @@
      ],
      [
       "Quiver",
-      "Shield",
+      "TowerShield",
+      "Targe",
       "Buckler",
       "Focus"
      ],
@@ -1532,15 +1732,22 @@
    "name": "variantsFor 全部基底",
    "input": {
     "codes": [
+     "Dagger",
      "Wand",
+     "One Hand Sword",
+     "One Hand Axe",
      "One Hand Mace",
      "Sceptre",
      "Spear",
+     "Flail",
      "Bow",
      "Staff",
+     "Two Hand Sword",
+     "Two Hand Axe",
      "Two Hand Mace",
      "Warstaff",
      "Crossbow",
+     "TrapTool",
      "Talisman",
      "Amulet",
      "Ring",
@@ -1550,7 +1757,8 @@
      "Body Armour",
      "Helmet",
      "Quiver",
-     "Shield",
+     "TowerShield",
+     "Targe",
      "Buckler",
      "Focus",
      "Ruby",
@@ -1586,11 +1794,59 @@
    },
    "output": [
     {
+     "code": "Dagger",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "Dagger",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
      "code": "Wand",
      "isArmourVariantClass": false,
      "variants": [
       {
        "code": "Wand",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
+     "code": "One Hand Sword",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "One Hand Sword",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
+     "code": "One Hand Axe",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "One Hand Axe",
        "category": null,
        "short": null,
        "shortLabel": {
@@ -1650,6 +1906,22 @@
      ]
     },
     {
+     "code": "Flail",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "Flail",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
      "code": "Bow",
      "isArmourVariantClass": false,
      "variants": [
@@ -1671,6 +1943,38 @@
      "variants": [
       {
        "code": "Staff",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
+     "code": "Two Hand Sword",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "Two Hand Sword",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
+     "code": "Two Hand Axe",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "Two Hand Axe",
        "category": null,
        "short": null,
        "shortLabel": {
@@ -1719,6 +2023,22 @@
      "variants": [
       {
        "code": "Crossbow",
+       "category": null,
+       "short": null,
+       "shortLabel": {
+        "cn": "",
+        "tw": "",
+        "en": ""
+       }
+      }
+     ]
+    },
+    {
+     "code": "TrapTool",
+     "isArmourVariantClass": false,
+     "variants": [
+      {
+       "code": "TrapTool",
        "category": null,
        "short": null,
        "shortLabel": {
@@ -2184,49 +2504,33 @@
      ]
     },
     {
-     "code": "Shield",
-     "isArmourVariantClass": true,
+     "code": "TowerShield",
+     "isArmourVariantClass": false,
      "variants": [
       {
-       "code": "Shield",
-       "category": "str",
-       "short": {
-        "cn": "力",
-        "tw": "力",
-        "en": "STR"
-       },
+       "code": "TowerShield",
+       "category": null,
+       "short": null,
        "shortLabel": {
-        "cn": "力",
-        "tw": "力",
-        "en": "STR"
+        "cn": "",
+        "tw": "",
+        "en": ""
        }
-      },
+      }
+     ]
+    },
+    {
+     "code": "Targe",
+     "isArmourVariantClass": false,
+     "variants": [
       {
-       "code": "Shield",
-       "category": "str_dex",
-       "short": {
-        "cn": "力敏",
-        "tw": "力敏",
-        "en": "STR/DEX"
-       },
+       "code": "Targe",
+       "category": null,
+       "short": null,
        "shortLabel": {
-        "cn": "力敏",
-        "tw": "力敏",
-        "en": "STR/DEX"
-       }
-      },
-      {
-       "code": "Shield",
-       "category": "str_int",
-       "short": {
-        "cn": "力智",
-        "tw": "力智",
-        "en": "STR/INT"
-       },
-       "shortLabel": {
-        "cn": "力智",
-        "tw": "力智",
-        "en": "STR/INT"
+        "cn": "",
+        "tw": "",
+        "en": ""
        }
       }
      ]
@@ -2892,10 +3196,14 @@
      {
       "group": "weapon1h",
       "codes": [
+       "Dagger",
        "Wand",
+       "One Hand Sword",
+       "One Hand Axe",
        "One Hand Mace",
        "Sceptre",
-       "Spear"
+       "Spear",
+       "Flail"
       ]
      },
      {
@@ -2903,9 +3211,12 @@
       "codes": [
        "Bow",
        "Staff",
+       "Two Hand Sword",
+       "Two Hand Axe",
        "Two Hand Mace",
        "Warstaff",
        "Crossbow",
+       "TrapTool",
        "Talisman"
       ]
      },
@@ -2950,7 +3261,8 @@
       "group": "offhand",
       "codes": [
        "Quiver",
-       "Shield",
+       "TowerShield",
+       "Targe",
        "Buckler",
        "Focus"
       ]
@@ -3011,15 +3323,22 @@
      }
     ],
     "available": [
+     "Dagger",
      "Wand",
+     "One Hand Sword",
+     "One Hand Axe",
      "One Hand Mace",
      "Sceptre",
      "Spear",
+     "Flail",
      "Bow",
      "Staff",
+     "Two Hand Sword",
+     "Two Hand Axe",
      "Two Hand Mace",
      "Warstaff",
      "Crossbow",
+     "TrapTool",
      "Talisman",
      "Amulet",
      "Ring",
@@ -3029,7 +3348,8 @@
      "Body Armour",
      "Helmet",
      "Quiver",
-     "Shield",
+     "TowerShield",
+     "Targe",
      "Buckler",
      "Focus",
      "Ruby",
@@ -3064,7 +3384,7 @@
     ]
    },
    "output": {
-    "code": "Wand",
+    "code": "Dagger",
     "category": null
    }
   },
@@ -3187,15 +3507,15 @@
      "(6—13)% increased Armour and Energy Shield\n+(6—8) to maximum Mana",
      "(6—13)% increased Evasion and Energy Shield\n+(6—8) to maximum Mana",
      "+(57—61) to Spirit",
-     "+(20—23)% to Chaos Resistance",
-     "+(31—33) to Intelligence",
-     "25% reduced Attribute Requirements",
-     "+(125—163) to Stun Threshold",
-     "+(124—167) to Accuracy Rating",
-     "Adds (2—4) to (5—8) Physical Damage to Attacks",
-     "Gain 2 Life per Enemy Hit with Attacks",
-     "(46—50)% reduced Shock duration on you",
-     "+(15—16)% to all Elemental Resistances",
+     "(5—7) to (7—10) Physical Thorns damage",
+     "+(31—35)% to Fire Resistance",
+     "+(36—40)% to Lightning Resistance",
+     "(36—40)% reduced Ignite Duration on you",
+     "Adds (3—4) to (5—8) Cold damage to Attacks",
+     "+(25—34) to maximum Mana",
+     "+(34—36) to Dexterity",
+     "Gain (36—45) Mana per enemy killed",
+     "(46—50)% reduced Freeze Duration on you",
      "+10 to armour",
      "ARMOUR and EVASION",
      "Energy  Shield",
@@ -3609,107 +3929,107 @@
     "mods": [
      {
       "statId": null,
-      "textEn": "(45—49)% increased Spell Damage\n+(42—45) to maximum Mana"
+      "textEn": "(75—79)% increased Physical Damage\n+(175—200) to Accuracy Rating"
      },
      {
       "statId": null,
-      "textEn": "(8—12)% increased Mana Regeneration Rate\n5% increased Light Radius"
+      "textEn": "+(21—40) to Accuracy Rating\n10% increased Light Radius"
      },
      {
       "statId": null,
-      "textEn": "(45—54)% increased Physical Damage\n+(98—123) to Accuracy Rating"
+      "textEn": "(19—21)% more Spell Damage\n+(34—37) to maximum Mana"
      },
      {
       "statId": null,
-      "textEn": "(31—34)% increased Spirit\n+(38—41) to maximum Mana"
+      "textEn": "(35—38)% increased Spirit\n+(42—45) to maximum Mana"
      },
      {
       "statId": null,
-      "textEn": "(59—68)% increased Spell Damage\n+(57—66) to maximum Mana"
+      "textEn": "(31—34)% more Spell Damage\n+(75—82) to maximum Mana"
      },
      {
       "statId": null,
-      "textEn": "+(47—71) to Armour\n+(16—21) to maximum Energy Shield"
+      "textEn": "+(72—85) to Armour\n+(65—78) to Evasion Rating"
      },
      {
       "statId": null,
-      "textEn": "(39—42)% increased Evasion Rating\n+(42—49) to maximum Life"
+      "textEn": "+(9—16) to Armour\n+(6—10) to Evasion Rating"
      },
      {
       "statId": null,
-      "textEn": "(33—38)% increased Armour and Energy Shield\n+(33—41) to maximum Life"
+      "textEn": "(33—38)% increased Armour\n+(33—41) to maximum Life"
      },
      {
       "statId": null,
-      "textEn": "(21—26)% increased Evasion Rating\n+(20—25) to maximum Life"
+      "textEn": "(27—32)% increased Armour and Evasion\n+(26—32) to maximum Life"
      },
      {
       "statId": null,
-      "textEn": "(14—20)% increased Armour and Energy Shield\n+(11—19) to maximum Life"
+      "textEn": "(14—20)% increased Armour\n+(11—19) to maximum Life"
      },
      {
       "statId": null,
-      "textEn": "(39—42)% increased Evasion Rating\n+(95—136) to Stun Threshold"
+      "textEn": "(6—13)% increased Armour and Evasion\n+(7—10) to maximum Life"
      },
      {
       "statId": null,
-      "textEn": "(33—38)% increased Armour and Energy Shield\n+(64—94) to Stun Threshold"
+      "textEn": "(33—38)% increased Armour\n+(64—94) to Stun Threshold"
      },
      {
       "statId": null,
-      "textEn": "(21—26)% increased Evasion Rating\n+(25—40) to Stun Threshold"
+      "textEn": "(27—32)% increased Armour and Evasion\n+(41—63) to Stun Threshold"
      },
      {
       "statId": null,
-      "textEn": "(14—20)% increased Armour and Energy Shield\n+(14—24) to Stun Threshold"
+      "textEn": "(14—20)% increased Armour\n+(14—24) to Stun Threshold"
      },
      {
       "statId": null,
-      "textEn": "+(150—170) to Armour\n+(43—48) to maximum Energy Shield"
+      "textEn": "(6—13)% increased Armour and Evasion\n+(8—13) to Stun Threshold"
      },
      {
       "statId": null,
-      "textEn": "+(86—102) to Armour\n+(26—29) to maximum Energy Shield"
+      "textEn": "+(103—127) to Armour\n+(95—119) to Evasion Rating"
      },
      {
       "statId": null,
-      "textEn": "+(54—70) to Evasion Rating\n(33—38)% increased Evasion Rating"
+      "textEn": "+(42—52) to Armour\n+(40—50) to Evasion Rating\n(39—42)% increased Armour and Evasion"
      },
      {
       "statId": null,
-      "textEn": "+(24—32) to Armour\n+(9—10) to maximum Energy Shield\n(27—32)% increased Armour and Energy Shield"
+      "textEn": "+(42—57) to Armour\n(27—32)% increased Armour"
      },
      {
       "statId": null,
-      "textEn": "+(7—26) to Evasion Rating\n(14—20)% increased Evasion Rating"
+      "textEn": "+(17—23) to Armour\n+(15—21) to Evasion Rating\n(21—26)% increased Armour and Evasion"
      },
      {
       "statId": null,
-      "textEn": "+(3—5) to Armour\n+(2—4) to maximum Energy Shield\n(6—13)% increased Armour and Energy Shield"
+      "textEn": "+(5—9) to Armour\n(6—13)% increased Armour"
      },
      {
       "statId": null,
-      "textEn": "(41—45)% reduced Poison Duration on you"
+      "textEn": "(51—55)% reduced Poison Duration on you"
      },
      {
       "statId": null,
-      "textEn": "(33—38)% increased Armour\n+(27—32) to maximum Mana"
+      "textEn": "(39—42)% increased Energy Shield\n+(33—39) to maximum Mana"
      },
      {
       "statId": null,
-      "textEn": "(27—32)% increased Armour and Evasion\n+(21—26) to maximum Mana"
+      "textEn": "(33—38)% increased Evasion and Energy Shield\n+(27—32) to maximum Mana"
      },
      {
       "statId": null,
-      "textEn": "(14—20)% increased Armour\n+(9—16) to maximum Mana"
+      "textEn": "(21—26)% increased Energy Shield\n+(17—20) to maximum Mana"
      },
      {
       "statId": null,
-      "textEn": "(6—13)% increased Armour and Evasion\n+(6—8) to maximum Mana"
+      "textEn": "(14—20)% increased Evasion and Energy Shield\n+(9—16) to maximum Mana"
      },
      {
       "statId": null,
-      "textEn": "Small Passive Skills in Radius also grant 1% chance to Daze on Hit"
+      "textEn": "Upgrades Radius to Large\n25% reduced Effect of Small Passive Skills in Radius\nlocal jewel effect base radius [300]"
      },
      {
       "statId": null,
@@ -3737,35 +4057,35 @@
      },
      {
       "statId": null,
-      "textEn": "Expeditions contain (1—2) Additional Bosses encased in ice in Map"
+      "textEn": "(15—25)% increased Expedition Monster Rarity in Map\nexpedition elite pack size +% [20]"
      },
      {
       "statId": null,
-      "textEn": "Map contains (1—2) additional Essences"
+      "textEn": "Map contains (1—2) additional Shrines"
      },
      {
       "statId": null,
-      "textEn": "Monsters deal (5—9)% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area"
+      "textEn": "(10—14)% more Monster Life\n23% more Magic and Rare Monsters\nRare Monsters have 23% more chance of Monster Modifiers\n15% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Monsters have 50% increased Area of Effect\n20% more Waystones found in Area"
+      "textEn": "Monster have (60—79)% increased Elemental Ailment Application\n11% more Rarity of Items found in this Area\n15% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Players have (15—20)% less Cooldown Recovery Rate\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area"
+      "textEn": "Players are periodically Cursed with Elemental Weakness\n13% more Rarity of Items found in this Area\n20% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "Area has patches of Chilled Ground\n12% more Rarity of Items found in this Area\n15% more Waystones found in Area\nground ice art variation [1014]\nmap ground effect patches per 100 tiles [3]\nmap ground effect radius [26]"
+      "textEn": "Area has patches of Shocked Ground\n7% more Pack size\n15% more Waystones found in Area\nground lightning art variation [1011]\nmap ground effect patches per 100 tiles [5]\nmap ground effect radius [17]"
      },
      {
       "statId": null,
-      "textEn": "Monsters deal (10—14)% of Damage as Extra Lightning\n8% more Pack size\n15% more Waystones found in Area"
+      "textEn": "Monsters have (20—30)% increased Accuracy Rating\n7% more Pack size\n10% more Waystones found in Area"
      },
      {
       "statId": null,
-      "textEn": "(30—40)% less effect of Curses on Monsters\n10% more Rarity of Items found in this Area\n10% more Waystones found in Area"
+      "textEn": "Monsters have (50—59)% increased Ailment Threshold\nMonsters have (40—49)% increased Stun Threshold\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area"
      },
      {
       "statId": "explicit.stat_3299347043",
@@ -3786,46 +4106,46 @@
     ]
    },
    "output": [
-    "t:increased spell damage to maximum mana",
-    "t:increased mana regeneration rate increased light radius",
     "t:increased physical damage to accuracy rating",
+    "t:to accuracy rating increased light radius",
+    "t:more spell damage to maximum mana",
     "t:increased spirit to maximum mana",
-    "t:increased spell damage to maximum mana",
-    "t:to armour to maximum energy shield",
-    "t:increased evasion rating to maximum life",
-    "t:increased armour and energy shield to maximum life",
-    "t:increased evasion rating to maximum life",
-    "t:increased armour and energy shield to maximum life",
-    "t:increased evasion rating to stun threshold",
-    "t:increased armour and energy shield to stun threshold",
-    "t:increased evasion rating to stun threshold",
-    "t:increased armour and energy shield to stun threshold",
-    "t:to armour to maximum energy shield",
-    "t:to armour to maximum energy shield",
-    "t:to evasion rating increased evasion rating",
-    "t:to armour to maximum energy shield increased armour and energy shield",
-    "t:to evasion rating increased evasion rating",
-    "t:to armour to maximum energy shield increased armour and energy shield",
+    "t:more spell damage to maximum mana",
+    "t:to armour to evasion rating",
+    "t:to armour to evasion rating",
+    "t:increased armour to maximum life",
+    "t:increased armour and evasion to maximum life",
+    "t:increased armour to maximum life",
+    "t:increased armour and evasion to maximum life",
+    "t:increased armour to stun threshold",
+    "t:increased armour and evasion to stun threshold",
+    "t:increased armour to stun threshold",
+    "t:increased armour and evasion to stun threshold",
+    "t:to armour to evasion rating",
+    "t:to armour to evasion rating increased armour and evasion",
+    "t:to armour increased armour",
+    "t:to armour to evasion rating increased armour and evasion",
+    "t:to armour increased armour",
     "t:reduced poison duration on you",
-    "t:increased armour to maximum mana",
-    "t:increased armour and evasion to maximum mana",
-    "t:increased armour to maximum mana",
-    "t:increased armour and evasion to maximum mana",
-    "t:small passive skills in radius also grant chance to daze on hit",
+    "t:increased energy shield to maximum mana",
+    "t:increased evasion and energy shield to maximum mana",
+    "t:increased energy shield to maximum mana",
+    "t:increased evasion and energy shield to maximum mana",
+    "t:upgrades radius to large reduced effect of small passive skills in radius local jewel effect base radius",
     "t:reduced charges per use",
     "t:increased mana recovered removes of mana recovered from life when used",
     "t:metres to dodge roll distance",
     "t:rare monsters deal reduced damage",
     "t:monsters deal reduced damage",
     "t:map contains additional summoning circles",
-    "t:expeditions contain additional bosses encased in ice in map",
-    "t:map contains additional essences",
-    "t:monsters deal of damage as extra fire monsters have more effectiveness more waystones found in area",
-    "t:monsters have increased area of effect more waystones found in area",
-    "t:players have less cooldown recovery rate more rarity of items found in this area more waystones found in area",
-    "t:area has patches of chilled ground more rarity of items found in this area more waystones found in area ground ice art variation map ground effect patches per tiles map ground effect radius",
-    "t:monsters deal of damage as extra lightning more pack size more waystones found in area",
-    "t:less effect of curses on monsters more rarity of items found in this area more waystones found in area",
+    "t:increased expedition monster rarity in map expedition elite pack size",
+    "t:map contains additional shrines",
+    "t:more monster life more magic and rare monsters rare monsters have more chance of monster modifiers more waystones found in area",
+    "t:monster have increased elemental ailment application more rarity of items found in this area more waystones found in area",
+    "t:players are periodically cursed with elemental weakness more rarity of items found in this area more waystones found in area",
+    "t:area has patches of shocked ground more pack size more waystones found in area ground lightning art variation map ground effect patches per tiles map ground effect radius",
+    "t:monsters have increased accuracy rating more pack size more waystones found in area",
+    "t:monsters have increased ailment threshold monsters have increased stun threshold monsters have more effectiveness more waystones found in area",
     "explicit.stat_3299347043",
     "t:",
     "t:fire damage x a b",
@@ -3836,50 +4156,48 @@
    "name": "modTemplate",
    "input": {
     "texts": [
-     "获得相当于伤害 (28—30)% 的额外冰霜伤害",
-     "+(150—164) 魔力上限",
-     "法术伤害提高 (45—49)%\n+(42—45) 魔力上限",
-     "法术伤害提高 (105—119)%",
-     "(105—119)% 法术物理伤害提高",
-     "所有火焰法术技能等级 +5",
-     "每击败一名敌人获得 (69—84) 点生命",
-     "魔力再生率提高 (18—22)%\n照亮范围提高 15%",
-     "属性需求降低 35%",
      "附加 (72—81) - (110—123) 冰霜伤害",
+     "+(451—550) 命中值",
+     "攻击技能的元素伤害提高 (87—100)%",
      "附加 1 - (13—19) 闪电伤害",
-     "暴击几率 +(4.41—5)%",
-     "暴击几率 +(3.81—4.4)%",
+     "物理伤害提高 (75—79)%\n+(175—200) 命中值",
+     "+1 [shade|幽影]上限",
      "+(23—25)% 暴击伤害加成",
+     "所有近战技能等级 +4",
+     "每击败一名敌人获得 (69—84) 点生命",
      "每击中一名敌人获得 5 点生命",
      "物理伤害的 (9—9.9)% 转化为生命偷取",
      "+(41—60) 命中值\n照亮范围提高 15%",
+     "属性需求降低 35%",
+     "黑暗上限 +(7—10)",
+     "获得等同于(28—30)%伤害的额外冰霜伤害",
+     "获得暴击球时有 (30—50)% 的几率额外获得一个暴击球",
+     "魔力再生率提高 (18—22)%\n照亮范围提高 15%",
+     "法术技能有 (16—20)% 的几率发射 2 个额外投射物",
      "在场的友军的所有元素抗性 +(17—18)%",
      "在场的友军每秒再生 (29.1—33) 点生命",
-     "所有法术技能等级 +(5—6)",
+     "弓类攻击有 +(175—200)% 的溢出几率发射一个额外投射物",
      "额外装填一支弩箭",
-     "将所受伤害的(22—24)%吸纳为生命",
+     "榴弹技能拥有 +2 次冷却使用次数",
      "生命每秒再生 (29.1—33)",
      "生命每秒再生 (1—2)",
      "攻击附加 (1—2) - 3 基础火焰伤害",
+     "药剂每秒获得 (0.57—0.62) 次充能",
      "(101—151) - (152—220) 物理荆棘伤害",
      "+(72—85) 护甲\n+(65—78) 点闪避值",
      "攻击每击中一名敌人获得5点生命",
      "+(76—95) 护甲\n护甲提高 (39—42)%",
      "+(42—52) 护甲\n+(40—50) 点闪避值\n护甲与闪避提高 (39—42)%",
+     "(24—26)% 的几率穿透一个敌人",
      "+3% 混沌抗性上限",
      "+3%闪电抗性上限",
-     "8% 额外物理伤害减免",
-     "若你在过去 8 秒内造成过投射物攻击击中，近战伤害提高 (10—20)%",
-     "召唤生物有 +(7—13)% 混沌抗性",
-     "范围内的小型天赋同时提供 击中时有 1% 的几率造成流血",
+     "若你在过去 8 秒内造成过投射物攻击击中，近战伤害提高 (12—18)%",
+     "6% 的伤害优先从魔力扣除",
      "将范围升级为中型\nlocal jewel effect base radius [150]",
-     "范围内的核心天赋同时提供 +1 怒火上限",
+     "将范围升级为大型\n范围内的小型天赋效果降低 25%\nlocal jewel effect base radius [300]",
+     "范围内的核心天赋同时提供 1% 的伤害优先从魔力扣除",
      "每秒获得 0.25 次充能",
      "闪避翻滚距离 +(0.5—0.7) 米",
-     "如果你即将失去所有荣誉，有 (9—12)% 的几率改为保留 1 点荣誉",
-     "地图内找到的引路石数量提高 %\n地图包含 1 个额外的阿兹莫里之灵",
-     "地图包含 1 个额外的精华\n地图内找到的引路石数量提高 %",
-     "地图内怪物群规模降低 %\n地图内找到的引路石数量提高 %\n地图包含 1 个额外的神龛",
      "地图内的先祖秘藏怪物稀有度提高 (15—25)%\nexpedition elite pack size +% [20]",
      "怪物的击中有 (5—10)% 的几率造成流血\n怪物的效能总增 13%\n区域内找到的引路石数量总增 10%",
      "怪物暴击率提高 (80—120)%\n+(11—15)% 怪物暴击伤害加成\n怪物群规模总增 9%\n区域内找到的引路石数量总增 15%",
@@ -3891,68 +4209,66 @@
      "怪物的异常状态阈值提高 (30—39)%\n怪物的晕眩阈值提高 (30—39)%\n怪物的效能总增 13%\n区域内找到的引路石数量总增 10%",
      "玩家的抗性上限 (-4—-3)%\n怪物群规模总增 10%\n区域内找到的引路石数量总增 25%",
      "区域内有点燃地面\n怪物的效能总增 15%\n区域内找到的引路石数量总增 15%\nground fire art variation [1033]\nmap ground effect patches per 100 tiles [4]\nmap ground effect radius [20]",
-     "火焰伤害提高 (25—34)%",
-     "属性需求降低 20%",
-     "物理伤害提高 (15—19)%\n+(16—20) 命中值",
-     "在场的友军造成的伤害提高 (75—89)%",
+     "暴击率提高 (17—26)%",
+     "造成的晕眩积蓄值提高 (41—50)%",
+     "诅咒强度提高 (19—25)%",
+     "在场的友军附加 (21—24) - (32—37) 攻击冰霜伤害",
      "在场的友军的施法速度提高 (17—20)%",
-     "法术伤害提高 (39—48)%\n+(41—48) 魔力上限",
-     "魔力再生率提高 (90—104)%",
-     "闪避值提高 (10—14)%",
-     "暴击伤害加成提高 (35—39)%",
-     "混沌伤害提高 (27—30)%",
-     "获得的咒符充能提高 (29—34)%",
-     "护甲提高 (27—32)%\n+(26—32) 生命上限",
-     "攻击每击中一名敌人获得4点生命",
-     "+(120—141) 点闪避值\n+(37—42) 能量护盾上限",
-     "你被点燃的持续时间降低 (36—40)%",
-     "+1% 火焰抗性上限",
-     "命中值提高 (5—10)%",
-     "冻结阈值提高 (18—32)%",
-     "范围内的小型天赋同时提供 危害伤害提高 (2—3)%",
-     "范围内的核心天赋同时提供 法术暴击伤害加成提高 (5—10)%",
-     "魔力回复提高 (69—76)%\n使用时会扣除生命，等同于魔力回复值的 15%",
-     "对你的击中的暴击伤害加成降低 (12—15)%",
-     "试炼地图上揭晓 (2—3) 个额外的房间",
-     "地图中的深渊额外生成 (2—3) 个稀有怪物",
-     "獲得等同於傷害(28—30)%的額外冰冷傷害",
-     "+(150—164)最大魔力",
-     "增加(45—49)%法術傷害\n+(42—45)最大魔力",
-     "全部火焰法術技能等級+5",
-     "每個被擊殺的敵人，獲得(69—84)生命",
-     "增加(18—22)%魔力回復率\n增加15%照亮範圍",
-     "屬性需求降低 35%",
+     "法术伤害总增 (77—87)%",
+     "所有近战技能等级 +5",
+     "法术伤害提高 (27—32)%",
+     "闪电抗性 +(41—45)%",
+     "攻击附加 (5—7) - (9—13) 物理伤害",
+     "+(125—163) 晕眩阈值",
+     "闪避值提高 (92—100)%",
+     "护甲与能量护盾提高 (27—32)%\n+(41—63) 晕眩阈值",
+     "+(30—39) 点闪避值\n+(11—12) 能量护盾上限\n闪避与能量护盾提高 (33—38)%",
+     "护甲提高 (21—26)%\n+(17—20) 魔力上限",
+     "变形时伤害提高 (5—15)%",
+     "获得的药剂充能提高 (6—9)%",
+     "范围内的小型天赋同时提供 元素伤害提高 (1—2)%",
+     "范围内的小型天赋同时提供 元素异常状态阈值提高 (2—3)%",
+     "给召唤生物提供 (51—56)% 生命恢复效果",
+     "使用时回复 (55—75) 魔力",
+     "稀有怪物造成的伤害降低 (6—7)%",
+     "地图中的不稳定裂隙包含薛斯的元帅弗伦的几率提高 (20—50)%",
+     "怪物造成等同于 (5—9)% 伤害的额外火焰伤害\n怪物的效能总增 16%\n区域内找到的引路石数量总增 15%",
      "附加(72—81)至(110—123)冰冷傷害",
+     "+(451—550)命中值",
+     "增加(87—100)%攻擊元素傷害",
      "附加1至(13—19)閃電傷害",
-     "+(4.41—5)%暴擊率",
-     "+(3.81—4.4)%暴擊率",
+     "增加(75—79)%物理傷害\n+(175—200)命中值",
+     "+1幽影上限",
      "+(23—25)%的暴擊傷害加成",
+     "每個被擊殺的敵人，獲得(69—84)生命",
      "每擊中一名敵人，獲得5生命",
      "以(9—9.9)%物理傷害偷取生命",
      "+(41—60)命中值\n增加15%照亮範圍",
+     "屬性需求降低 35%",
+     "增加(18—22)%魔力回復率\n增加15%照亮範圍",
+     "法術技能有(16—20)%機率發射額外2個投射物",
      "處於你存在範圍中的友方每秒回復(29.1—33)生命",
+     "(10—20)% reduced Movement Speed Penalty from using Skills while moving",
      "攻擊附加(1—2)至3火焰傷害",
+     "藥劑每秒獲得(0.57—0.62)充能",
      "+(72—85)護甲值\n+(65—78)閃避值",
      "35% 增加移動速度",
      "+(76—95)護甲值\n增加(39—42)%護甲值",
      "+(42—52)護甲值\n+(40—50)閃避值\n增加(39—42)%護甲值和閃避",
      "+3%最大混沌抗性",
-     "額外8%物理傷害減免",
-     "如果你在過去8秒內以投射物攻擊擊中，增加(10—20)%近戰傷害",
-     "投射物分裂時有(10—15)%機率發射1個額外投射物",
-     "(1—2)% 增加移動速度",
+     "如果你在過去8秒內以投射物攻擊擊中，增加(12—18)%近戰傷害",
+     "減少6%你身上的減益效果緩速程度",
      "範圍內核心天賦也會賦予 增加(2—3)%範圍效果",
      "升級範圍至中\nlocal jewel effect base radius [150]",
+     "升級範圍至大\n25% reduced Effect of Small Passive Skills in Radius\nlocal jewel effect base radius [300]",
      "範圍內核心天賦也會賦予 +1層最大盛怒",
      "範圍內核心天賦也會賦予 遭敵人擊中時，獲得(1—2)層盛怒",
      "範圍內小型天賦也會賦予 如果你在過去8秒內以投射物攻擊擊中，增加(2—3)%近戰傷害",
+     "範圍內核心天賦也會賦予 有+(6—9)%滿溢機率穿透一名敵人",
      "範圍內核心天賦也會賦予 投射物分裂時有(5—7)%機率發射1個額外投射物",
-     "範圍內小型天賦也會賦予 召喚物+(1—2)%混沌抗性",
+     "範圍內核心天賦也會賦予 增加(3—4)%投擲陷阱的 冷卻時間恢復率",
      "每秒獲得0.25充能",
      "閃避翻滾距離+(0.5—0.7)公尺",
-     "增加%地圖內找到的換界石數量\n地圖內含有1個額外阿茲莫里魂靈s",
-     "地圖內含有額外的1個精髓\n增加%地圖內找到的換界石數量",
-     "減少%地圖內的怪物群大小\n增加%地圖內找到的換界石數量\n地圖內含有額外的1個神殿",
      "增加(15—25)%地圖中的探險怪物稀有度\nexpedition elite pack size +% [20]",
      "Expeditions contain (1—2) Vaal Relics in Map",
      "每有一個已關閉的坑洞，增加(8—12)%深淵怪物效用，最多100%",
@@ -3967,69 +4283,67 @@
      "怪物為閃避的\n6% more Pack size\n此區域找到15%更多換界石",
      "增加(30—39)%怪物異常狀態門檻\n增加(30—39)%怪物的暈眩門檻\nMonsters have 13% more Effectiveness\n此區域找到10%更多換界石",
      "(-4—玩家-3)%最大抗性\n10% more Pack size\n此區域找到25%更多換界石",
-     "稀有怪物有1個額外詞綴s\n25% increased number of Rare Monsters\n10% increased Waystones found in Area",
+     "稀有怪物有1個額外詞綴s\n10% increased Waystones found in Area\n25% increased Rare Monsters",
      "區域中有多個點燃地面\nMonsters have 15% more Effectiveness\n此區域找到15%更多換界石\nground fire art variation [1033]\nmap ground effect patches per 100 tiles [4]\nmap ground effect radius [20]",
-     "增加(25—34)%火焰傷害",
-     "屬性需求降低 20%",
-     "增加(15—19)%物理傷害\n+(16—20)命中值",
-     "增加(75—89)%處於你存在範圍中的友方所造成的傷害",
+     "增加(17—26)%暴擊率",
+     "增加(41—50)%暈眩累積",
+     "增加(19—25)%詛咒幅度",
+     "處於你存在範圍中的友方造成(21—24)至(32—37)額外攻擊冰冷傷害",
      "處於你存在範圍中的友方增加(17—20)%施法速度",
-     "增加(39—48)%法術傷害\n+(41—48)最大魔力",
-     "增加(90—104)%魔力回復率",
-     "增加(10—14)%閃避值",
-     "增加(35—39)%暴擊傷害加成",
-     "增加(27—30)%混沌傷害",
-     "增加(29—34)%護符充能獲取",
-     "增加(27—32)%護甲值\n+(26—32)最大生命",
-     "攻擊每擊中一名敵人，獲得4生命",
-     "+(120—141)閃避值\n+(37—42)最大能量護盾",
-     "減少(36—40)%你身上的點燃持續時間",
-     "+1%最大火焰抗性",
-     "增加(5—10)%命中值",
-     "增加(18—32)%冰凍門檻",
-     "範圍內小型天賦也會賦予 增加(2—3)%危險的傷害",
-     "範圍內核心天賦也會賦予 增加(5—10)%法術暴擊傷害加成",
-     "增加(69—76)%魔力恢復\n使用時，會扣除魔力恢復值15%的生命",
-     "對你的擊中減少(12—15)%暴擊傷害加成",
-     "試煉地圖額外揭露(2—3)個房間",
-     "地圖內的深淵生成(2—3)隻額外稀有怪物",
-     "Gain (28—30)% of Damage as Extra Cold Damage",
-     "+(150—164) to maximum Mana",
-     "(45—49)% increased Spell Damage\n+(42—45) to maximum Mana",
-     "(105—119)% increased Spell Damage",
-     "+5 to Level of all Fire Spell Skills",
-     "Gain (69—84) Life per enemy killed",
-     "(18—22)% increased Mana Regeneration Rate\n15% increased Light Radius",
-     "35% reduced Attribute Requirements",
+     "(77—87)%更多法術傷害",
+     "全部近戰技能的等級+5",
+     "增加(27—32)%法術傷害",
+     "+(41—45)%閃電抗性",
+     "攻擊附加(5—7)至(9—13)物理傷害",
+     "暈眩門檻+(125—163)",
+     "增加(92—100)%閃避值",
+     "增加(27—32)%護甲值和能量護盾\n暈眩門檻+(41—63)",
+     "+(30—39)閃避值\n+(11—12)最大能量護盾\n增加(33—38)%閃避和能量護盾",
+     "增加(21—26)%護甲值\n+(17—20)最大魔力",
+     "變形期間增加(5—15)%傷害",
+     "增加(6—9)%藥劑充能獲取",
+     "範圍內小型天賦也會賦予 增加(1—2)%元素傷害",
+     "範圍內小型天賦也會賦予 增加(2—3)%元素異常狀態門檻",
+     "得到(51—56)%召喚物生命恢復",
+     "使用後恢復(55—75)魔力",
+     "稀有怪物減少(6—7)%傷害",
+     "增加(20—50)%地圖內的不穩定裂痕含有烈許的統領．弗倫的機率",
+     "怪物造成等同於傷害(5—9)%的額外火焰傷害\nMonsters have 16% more Effectiveness\n此區域找到15%更多換界石",
      "Adds (72—81) to (110—123) Cold Damage",
+     "+(451—550) to Accuracy Rating",
+     "(87—100)% increased Elemental Damage with Attacks",
      "Adds 1 to (13—19) Lightning Damage",
-     "+(4.41—5)% to Critical Hit Chance",
-     "+(3.81—4.4)% to Critical Hit Chance",
+     "(75—79)% increased Physical Damage\n+(175—200) to Accuracy Rating",
+     "+1 to Shade Limit",
      "+(23—25)% to Critical Damage Bonus",
+     "Gain (69—84) Life per enemy killed",
      "Grants 5 Life per Enemy Hit",
      "Leeches (9—9.9)% of Physical Damage as Life",
      "+(41—60) to Accuracy Rating\n15% increased Light Radius",
+     "35% reduced Attribute Requirements",
+     "Causes (71—80)% increased Stun Buildup",
+     "(18—22)% increased Mana Regeneration Rate\n15% increased Light Radius",
+     "(16—20)% chance for Spell Skills to fire 2 additional Projectiles",
      "Allies in your Presence have +(17—18)% to all Elemental Resistances",
      "Allies in your Presence Regenerate (29.1—33) Life per second",
      "Loads an additional bolt",
+     "Grenade Skills have +2 Cooldown Uses",
      "(29.1—33) Life Regeneration per second",
      "(1—2) Life Regeneration per second",
      "Adds (1—2) to 3 Fire damage to Attacks",
+     "Flasks gain (0.57—0.62) charges per Second",
      "(101—151) to (152—220) Physical Thorns damage",
      "+(72—85) to Armour\n+(65—78) to Evasion Rating",
      "+(76—95) to Armour\n(39—42)% increased Armour",
      "+(42—52) to Armour\n+(40—50) to Evasion Rating\n(39—42)% increased Armour and Evasion",
      "+3% to Maximum Chaos Resistance",
-     "Small Passive Skills in Radius also grant 1% chance to inflict Bleeding on Hit",
+     "You can apply +(1—2) Maximum Impales on targets",
      "Upgrades Radius to Medium\nlocal jewel effect base radius [150]",
-     "Notable Passive Skills in Radius also grant +1 to Maximum Rage",
+     "Upgrades Radius to Large\n25% reduced Effect of Small Passive Skills in Radius\nlocal jewel effect base radius [300]",
+     "Notable Passive Skills in Radius also grant 1% increased Movement Speed",
      "Gains 0.25 Charges per Second",
      "+(0.5—0.7) metres to Dodge Roll distance",
      "2 additional Rooms are revealed on the Trial Map",
-     "(9—12)% chance if you were to lose all your Honour to have 1 Honour instead",
-     "% increased Quantity of Waystones found in Map\nMap contains 1 additional Azmeri Spirits",
-     "Map contains 1 additional Essences\n% increased Quantity of Waystones found in Map",
-     "% reduced Pack Size in Map\n% increased Quantity of Waystones found in Map\nMap contains 1 additional Shrines",
      "(15—25)% increased Expedition Monster Rarity in Map\nexpedition elite pack size +% [20]",
      "Abyssal Monsters have (8—12)% increased Effectiveness for each closed Pit, up to 100%",
      "Monsters have (5—10)% chance to inflict Bleeding on Hit\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
@@ -4044,30 +4358,30 @@
      "Monsters have (30—39)% increased Ailment Threshold\nMonsters have (30—39)% increased Stun Threshold\nMonsters have 13% more Effectiveness\n10% more Waystones found in Area",
      "(-4—-3)% maximum Player Resistances\n10% more Pack size\n25% more Waystones found in Area",
      "Area has patches of Ignited Ground\nMonsters have 15% more Effectiveness\n15% more Waystones found in Area\nground fire art variation [1033]\nmap ground effect patches per 100 tiles [4]\nmap ground effect radius [20]",
-     "(25—34)% increased Fire Damage",
-     "20% reduced Attribute Requirements",
-     "(15—19)% increased Physical Damage\n+(16—20) to Accuracy Rating",
-     "Allies in your Presence deal (75—89)% increased Damage",
+     "(17—26)% increased Critical Hit Chance",
+     "Causes (41—50)% increased Stun Buildup",
+     "(19—25)% increased Curse Magnitudes",
+     "Allies in your Presence deal (21—24) to (32—37) added Attack Cold Damage",
      "Allies in your Presence have (17—20)% increased Cast Speed",
-     "(39—48)% increased Spell Damage\n+(41—48) to maximum Mana",
-     "(90—104)% increased Mana Regeneration Rate",
-     "(10—14)% increased Evasion Rating",
-     "(35—39)% increased Critical Damage Bonus",
-     "(27—30)% increased Chaos Damage",
-     "(29—34)% increased Charm Charges gained",
-     "(27—32)% increased Armour\n+(26—32) to maximum Life",
-     "Gain 4 Life per Enemy Hit with Attacks",
-     "+(120—141) to Evasion Rating\n+(37—42) to maximum Energy Shield",
-     "(36—40)% reduced Ignite Duration on you",
-     "+1% to Maximum Fire Resistance",
-     "(5—10)% increased Accuracy Rating",
-     "(18—32)% increased Freeze Threshold",
-     "Small Passive Skills in Radius also grant (2—3)% increased Hazard Damage",
-     "Notable Passive Skills in Radius also grant (5—10)% increased Critical Spell Damage Bonus",
-     "(69—76)% increased Mana Recovered\nRemoves 15% of Mana Recovered from Life when used",
-     "Hits against you have (12—15)% reduced Critical Damage Bonus",
-     "(2—3) additional Rooms are revealed on the Trial Map",
-     "(2—3) additional Rare Monsters are spawned from Abysses in Map",
+     "(77—87)% more Spell Damage",
+     "+5 to Level of all Melee Skills",
+     "(27—32)% increased Spell Damage",
+     "+(41—45)% to Lightning Resistance",
+     "Adds (5—7) to (9—13) Physical Damage to Attacks",
+     "+(125—163) to Stun Threshold",
+     "(92—100)% increased Evasion Rating",
+     "(27—32)% increased Armour and Energy Shield\n+(41—63) to Stun Threshold",
+     "+(30—39) to Evasion Rating\n+(11—12) to maximum Energy Shield\n(33—38)% increased Evasion and Energy Shield",
+     "(21—26)% increased Armour\n+(17—20) to maximum Mana",
+     "(5—15)% increased Damage while Shapeshifted",
+     "(6—9)% increased Flask Charges gained",
+     "Small Passive Skills in Radius also grant (1—2)% increased Elemental Damage",
+     "Small Passive Skills in Radius also grant (2—3)% increased Elemental Ailment Threshold",
+     "Grants (51—56)% of Life Recovery to Minions",
+     "Recover (55—75) Mana when Used",
+     "Rare Monsters deal (6—7)% reduced Damage",
+     "Unstable Breaches in Map have (20—50)% increased chance to contain Vruun, Marshal of Xesht",
+     "Monsters deal (5—9)% of Damage as Extra Fire\nMonsters have 16% more Effectiveness\n15% more Waystones found in Area",
      "",
      "   ",
      "5",
@@ -4085,50 +4399,48 @@
     ]
    },
    "output": [
-    "获得相当于伤害 #% 的额外冰霜伤害",
-    "+# 魔力上限",
-    "法术伤害提高 #% +# 魔力上限",
-    "法术伤害提高 #%",
-    "#% 法术物理伤害提高",
-    "所有火焰法术技能等级 #",
-    "每击败一名敌人获得 # 点生命",
-    "魔力再生率提高 #% 照亮范围提高 #%",
-    "属性需求降低 #%",
     "附加 # - # 冰霜伤害",
+    "+# 命中值",
+    "攻击技能的元素伤害提高 #%",
     "附加 # - # 闪电伤害",
-    "暴击几率 +#%",
-    "暴击几率 +#%",
+    "物理伤害提高 #% +# 命中值",
+    "# [shade|幽影]上限",
     "+#% 暴击伤害加成",
+    "所有近战技能等级 #",
+    "每击败一名敌人获得 # 点生命",
     "每击中一名敌人获得 # 点生命",
     "物理伤害的 #% 转化为生命偷取",
     "+# 命中值 照亮范围提高 #%",
+    "属性需求降低 #%",
+    "黑暗上限 +#",
+    "获得等同于#%伤害的额外冰霜伤害",
+    "获得暴击球时有 #% 的几率额外获得一个暴击球",
+    "魔力再生率提高 #% 照亮范围提高 #%",
+    "法术技能有 #% 的几率发射 # 个额外投射物",
     "在场的友军的所有元素抗性 +#%",
     "在场的友军每秒再生 # 点生命",
-    "所有法术技能等级 +#",
+    "弓类攻击有 +#% 的溢出几率发射一个额外投射物",
     "额外装填一支弩箭",
-    "将所受伤害的#%吸纳为生命",
+    "榴弹技能拥有 # 次冷却使用次数",
     "生命每秒再生 #",
     "生命每秒再生 #",
     "攻击附加 # - # 基础火焰伤害",
+    "药剂每秒获得 # 次充能",
     "# - # 物理荆棘伤害",
     "+# 护甲 +# 点闪避值",
     "攻击每击中一名敌人获得#点生命",
     "+# 护甲 护甲提高 #%",
     "+# 护甲 +# 点闪避值 护甲与闪避提高 #%",
+    "#% 的几率穿透一个敌人",
     "#% 混沌抗性上限",
     "#%闪电抗性上限",
-    "#% 额外物理伤害减免",
     "若你在过去 # 秒内造成过投射物攻击击中，近战伤害提高 #%",
-    "召唤生物有 +#% 混沌抗性",
-    "范围内的小型天赋同时提供 击中时有 #% 的几率造成流血",
+    "#% 的伤害优先从魔力扣除",
     "将范围升级为中型 local jewel effect base radius [#]",
-    "范围内的核心天赋同时提供 # 怒火上限",
+    "将范围升级为大型 范围内的小型天赋效果降低 #% local jewel effect base radius [#]",
+    "范围内的核心天赋同时提供 #% 的伤害优先从魔力扣除",
     "每秒获得 # 次充能",
     "闪避翻滚距离 +# 米",
-    "如果你即将失去所有荣誉，有 #% 的几率改为保留 # 点荣誉",
-    "地图内找到的引路石数量提高 % 地图包含 # 个额外的阿兹莫里之灵",
-    "地图包含 # 个额外的精华 地图内找到的引路石数量提高 %",
-    "地图内怪物群规模降低 % 地图内找到的引路石数量提高 % 地图包含 # 个额外的神龛",
     "地图内的先祖秘藏怪物稀有度提高 #% expedition elite pack size +% [#]",
     "怪物的击中有 #% 的几率造成流血 怪物的效能总增 #% 区域内找到的引路石数量总增 #%",
     "怪物暴击率提高 #% +#% 怪物暴击伤害加成 怪物群规模总增 #% 区域内找到的引路石数量总增 #%",
@@ -4140,68 +4452,66 @@
     "怪物的异常状态阈值提高 #% 怪物的晕眩阈值提高 #% 怪物的效能总增 #% 区域内找到的引路石数量总增 #%",
     "玩家的抗性上限 (#—#)% 怪物群规模总增 #% 区域内找到的引路石数量总增 #%",
     "区域内有点燃地面 怪物的效能总增 #% 区域内找到的引路石数量总增 #% ground fire art variation [#] map ground effect patches per # tiles [#] map ground effect radius [#]",
-    "火焰伤害提高 #%",
-    "属性需求降低 #%",
-    "物理伤害提高 #% +# 命中值",
-    "在场的友军造成的伤害提高 #%",
+    "暴击率提高 #%",
+    "造成的晕眩积蓄值提高 #%",
+    "诅咒强度提高 #%",
+    "在场的友军附加 # - # 攻击冰霜伤害",
     "在场的友军的施法速度提高 #%",
-    "法术伤害提高 #% +# 魔力上限",
-    "魔力再生率提高 #%",
+    "法术伤害总增 #%",
+    "所有近战技能等级 #",
+    "法术伤害提高 #%",
+    "闪电抗性 +#%",
+    "攻击附加 # - # 物理伤害",
+    "+# 晕眩阈值",
     "闪避值提高 #%",
-    "暴击伤害加成提高 #%",
-    "混沌伤害提高 #%",
-    "获得的咒符充能提高 #%",
-    "护甲提高 #% +# 生命上限",
-    "攻击每击中一名敌人获得#点生命",
-    "+# 点闪避值 +# 能量护盾上限",
-    "你被点燃的持续时间降低 #%",
-    "#% 火焰抗性上限",
-    "命中值提高 #%",
-    "冻结阈值提高 #%",
-    "范围内的小型天赋同时提供 危害伤害提高 #%",
-    "范围内的核心天赋同时提供 法术暴击伤害加成提高 #%",
-    "魔力回复提高 #% 使用时会扣除生命，等同于魔力回复值的 #%",
-    "对你的击中的暴击伤害加成降低 #%",
-    "试炼地图上揭晓 # 个额外的房间",
-    "地图中的深渊额外生成 # 个稀有怪物",
-    "獲得等同於傷害#%的額外冰冷傷害",
-    "+#最大魔力",
-    "增加#%法術傷害 +#最大魔力",
-    "全部火焰法術技能等級#",
-    "每個被擊殺的敵人，獲得#生命",
-    "增加#%魔力回復率 增加#%照亮範圍",
-    "屬性需求降低 #%",
+    "护甲与能量护盾提高 #% +# 晕眩阈值",
+    "+# 点闪避值 +# 能量护盾上限 闪避与能量护盾提高 #%",
+    "护甲提高 #% +# 魔力上限",
+    "变形时伤害提高 #%",
+    "获得的药剂充能提高 #%",
+    "范围内的小型天赋同时提供 元素伤害提高 #%",
+    "范围内的小型天赋同时提供 元素异常状态阈值提高 #%",
+    "给召唤生物提供 #% 生命恢复效果",
+    "使用时回复 # 魔力",
+    "稀有怪物造成的伤害降低 #%",
+    "地图中的不稳定裂隙包含薛斯的元帅弗伦的几率提高 #%",
+    "怪物造成等同于 #% 伤害的额外火焰伤害 怪物的效能总增 #% 区域内找到的引路石数量总增 #%",
     "附加#至#冰冷傷害",
+    "+#命中值",
+    "增加#%攻擊元素傷害",
     "附加#至#閃電傷害",
-    "+#%暴擊率",
-    "+#%暴擊率",
+    "增加#%物理傷害 +#命中值",
+    "#幽影上限",
     "+#%的暴擊傷害加成",
+    "每個被擊殺的敵人，獲得#生命",
     "每擊中一名敵人，獲得#生命",
     "以#%物理傷害偷取生命",
     "+#命中值 增加#%照亮範圍",
+    "屬性需求降低 #%",
+    "增加#%魔力回復率 增加#%照亮範圍",
+    "法術技能有#%機率發射額外#個投射物",
     "處於你存在範圍中的友方每秒回復#生命",
+    "#% reduced Movement Speed Penalty from using Skills while moving",
     "攻擊附加#至#火焰傷害",
+    "藥劑每秒獲得#充能",
     "+#護甲值 +#閃避值",
     "#% 增加移動速度",
     "+#護甲值 增加#%護甲值",
     "+#護甲值 +#閃避值 增加#%護甲值和閃避",
     "#%最大混沌抗性",
-    "額外#%物理傷害減免",
     "如果你在過去#秒內以投射物攻擊擊中，增加#%近戰傷害",
-    "投射物分裂時有#%機率發射#個額外投射物",
-    "#% 增加移動速度",
+    "減少#%你身上的減益效果緩速程度",
     "範圍內核心天賦也會賦予 增加#%範圍效果",
     "升級範圍至中 local jewel effect base radius [#]",
+    "升級範圍至大 #% reduced Effect of Small Passive Skills in Radius local jewel effect base radius [#]",
     "範圍內核心天賦也會賦予 #層最大盛怒",
     "範圍內核心天賦也會賦予 遭敵人擊中時，獲得#層盛怒",
     "範圍內小型天賦也會賦予 如果你在過去#秒內以投射物攻擊擊中，增加#%近戰傷害",
+    "範圍內核心天賦也會賦予 有+#%滿溢機率穿透一名敵人",
     "範圍內核心天賦也會賦予 投射物分裂時有#%機率發射#個額外投射物",
-    "範圍內小型天賦也會賦予 召喚物+#%混沌抗性",
+    "範圍內核心天賦也會賦予 增加#%投擲陷阱的 冷卻時間恢復率",
     "每秒獲得#充能",
     "閃避翻滾距離+#公尺",
-    "增加%地圖內找到的換界石數量 地圖內含有#個額外阿茲莫里魂靈s",
-    "地圖內含有額外的#個精髓 增加%地圖內找到的換界石數量",
-    "減少%地圖內的怪物群大小 增加%地圖內找到的換界石數量 地圖內含有額外的#個神殿",
     "增加#%地圖中的探險怪物稀有度 expedition elite pack size +% [#]",
     "Expeditions contain # Vaal Relics in Map",
     "每有一個已關閉的坑洞，增加#%深淵怪物效用，最多#%",
@@ -4216,69 +4526,67 @@
     "怪物為閃避的 #% more Pack size 此區域找到#%更多換界石",
     "增加#%怪物異常狀態門檻 增加#%怪物的暈眩門檻 Monsters have #% more Effectiveness 此區域找到#%更多換界石",
     "(#—玩家#)%最大抗性 #% more Pack size 此區域找到#%更多換界石",
-    "稀有怪物有#個額外詞綴s #% increased number of Rare Monsters #% increased Waystones found in Area",
+    "稀有怪物有#個額外詞綴s #% increased Waystones found in Area #% increased Rare Monsters",
     "區域中有多個點燃地面 Monsters have #% more Effectiveness 此區域找到#%更多換界石 ground fire art variation [#] map ground effect patches per # tiles [#] map ground effect radius [#]",
-    "增加#%火焰傷害",
-    "屬性需求降低 #%",
-    "增加#%物理傷害 +#命中值",
-    "增加#%處於你存在範圍中的友方所造成的傷害",
+    "增加#%暴擊率",
+    "增加#%暈眩累積",
+    "增加#%詛咒幅度",
+    "處於你存在範圍中的友方造成#至#額外攻擊冰冷傷害",
     "處於你存在範圍中的友方增加#%施法速度",
-    "增加#%法術傷害 +#最大魔力",
-    "增加#%魔力回復率",
+    "#%更多法術傷害",
+    "全部近戰技能的等級#",
+    "增加#%法術傷害",
+    "+#%閃電抗性",
+    "攻擊附加#至#物理傷害",
+    "暈眩門檻+#",
     "增加#%閃避值",
-    "增加#%暴擊傷害加成",
-    "增加#%混沌傷害",
-    "增加#%護符充能獲取",
-    "增加#%護甲值 +#最大生命",
-    "攻擊每擊中一名敵人，獲得#生命",
-    "+#閃避值 +#最大能量護盾",
-    "減少#%你身上的點燃持續時間",
-    "#%最大火焰抗性",
-    "增加#%命中值",
-    "增加#%冰凍門檻",
-    "範圍內小型天賦也會賦予 增加#%危險的傷害",
-    "範圍內核心天賦也會賦予 增加#%法術暴擊傷害加成",
-    "增加#%魔力恢復 使用時，會扣除魔力恢復值#%的生命",
-    "對你的擊中減少#%暴擊傷害加成",
-    "試煉地圖額外揭露#個房間",
-    "地圖內的深淵生成#隻額外稀有怪物",
-    "Gain #% of Damage as Extra Cold Damage",
-    "+# to maximum Mana",
-    "#% increased Spell Damage +# to maximum Mana",
-    "#% increased Spell Damage",
-    "# to Level of all Fire Spell Skills",
-    "Gain # Life per enemy killed",
-    "#% increased Mana Regeneration Rate #% increased Light Radius",
-    "#% reduced Attribute Requirements",
+    "增加#%護甲值和能量護盾 暈眩門檻+#",
+    "+#閃避值 +#最大能量護盾 增加#%閃避和能量護盾",
+    "增加#%護甲值 +#最大魔力",
+    "變形期間增加#%傷害",
+    "增加#%藥劑充能獲取",
+    "範圍內小型天賦也會賦予 增加#%元素傷害",
+    "範圍內小型天賦也會賦予 增加#%元素異常狀態門檻",
+    "得到#%召喚物生命恢復",
+    "使用後恢復#魔力",
+    "稀有怪物減少#%傷害",
+    "增加#%地圖內的不穩定裂痕含有烈許的統領．弗倫的機率",
+    "怪物造成等同於傷害#%的額外火焰傷害 Monsters have #% more Effectiveness 此區域找到#%更多換界石",
     "Adds # to # Cold Damage",
+    "+# to Accuracy Rating",
+    "#% increased Elemental Damage with Attacks",
     "Adds # to # Lightning Damage",
-    "+#% to Critical Hit Chance",
-    "+#% to Critical Hit Chance",
+    "#% increased Physical Damage +# to Accuracy Rating",
+    "# to Shade Limit",
     "+#% to Critical Damage Bonus",
+    "Gain # Life per enemy killed",
     "Grants # Life per Enemy Hit",
     "Leeches #% of Physical Damage as Life",
     "+# to Accuracy Rating #% increased Light Radius",
+    "#% reduced Attribute Requirements",
+    "Causes #% increased Stun Buildup",
+    "#% increased Mana Regeneration Rate #% increased Light Radius",
+    "#% chance for Spell Skills to fire # additional Projectiles",
     "Allies in your Presence have +#% to all Elemental Resistances",
     "Allies in your Presence Regenerate # Life per second",
     "Loads an additional bolt",
+    "Grenade Skills have # Cooldown Uses",
     "# Life Regeneration per second",
     "# Life Regeneration per second",
     "Adds # to # Fire damage to Attacks",
+    "Flasks gain # charges per Second",
     "# to # Physical Thorns damage",
     "+# to Armour +# to Evasion Rating",
     "+# to Armour #% increased Armour",
     "+# to Armour +# to Evasion Rating #% increased Armour and Evasion",
     "#% to Maximum Chaos Resistance",
-    "Small Passive Skills in Radius also grant #% chance to inflict Bleeding on Hit",
+    "You can apply +# Maximum Impales on targets",
     "Upgrades Radius to Medium local jewel effect base radius [#]",
-    "Notable Passive Skills in Radius also grant # to Maximum Rage",
+    "Upgrades Radius to Large #% reduced Effect of Small Passive Skills in Radius local jewel effect base radius [#]",
+    "Notable Passive Skills in Radius also grant #% increased Movement Speed",
     "Gains # Charges per Second",
     "+# metres to Dodge Roll distance",
     "# additional Rooms are revealed on the Trial Map",
-    "#% chance if you were to lose all your Honour to have # Honour instead",
-    "% increased Quantity of Waystones found in Map Map contains # additional Azmeri Spirits",
-    "Map contains # additional Essences % increased Quantity of Waystones found in Map",
-    "% reduced Pack Size in Map % increased Quantity of Waystones found in Map Map contains # additional Shrines",
     "#% increased Expedition Monster Rarity in Map expedition elite pack size +% [#]",
     "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to #%",
     "Monsters have #% chance to inflict Bleeding on Hit Monsters have #% more Effectiveness #% more Waystones found in Area",
@@ -4293,30 +4601,30 @@
     "Monsters have #% increased Ailment Threshold Monsters have #% increased Stun Threshold Monsters have #% more Effectiveness #% more Waystones found in Area",
     "(#—#)% maximum Player Resistances #% more Pack size #% more Waystones found in Area",
     "Area has patches of Ignited Ground Monsters have #% more Effectiveness #% more Waystones found in Area ground fire art variation [#] map ground effect patches per # tiles [#] map ground effect radius [#]",
-    "#% increased Fire Damage",
-    "#% reduced Attribute Requirements",
-    "#% increased Physical Damage +# to Accuracy Rating",
-    "Allies in your Presence deal #% increased Damage",
+    "#% increased Critical Hit Chance",
+    "Causes #% increased Stun Buildup",
+    "#% increased Curse Magnitudes",
+    "Allies in your Presence deal # to # added Attack Cold Damage",
     "Allies in your Presence have #% increased Cast Speed",
-    "#% increased Spell Damage +# to maximum Mana",
-    "#% increased Mana Regeneration Rate",
+    "#% more Spell Damage",
+    "# to Level of all Melee Skills",
+    "#% increased Spell Damage",
+    "+#% to Lightning Resistance",
+    "Adds # to # Physical Damage to Attacks",
+    "+# to Stun Threshold",
     "#% increased Evasion Rating",
-    "#% increased Critical Damage Bonus",
-    "#% increased Chaos Damage",
-    "#% increased Charm Charges gained",
-    "#% increased Armour +# to maximum Life",
-    "Gain # Life per Enemy Hit with Attacks",
-    "+# to Evasion Rating +# to maximum Energy Shield",
-    "#% reduced Ignite Duration on you",
-    "#% to Maximum Fire Resistance",
-    "#% increased Accuracy Rating",
-    "#% increased Freeze Threshold",
-    "Small Passive Skills in Radius also grant #% increased Hazard Damage",
-    "Notable Passive Skills in Radius also grant #% increased Critical Spell Damage Bonus",
-    "#% increased Mana Recovered Removes #% of Mana Recovered from Life when used",
-    "Hits against you have #% reduced Critical Damage Bonus",
-    "# additional Rooms are revealed on the Trial Map",
-    "# additional Rare Monsters are spawned from Abysses in Map",
+    "#% increased Armour and Energy Shield +# to Stun Threshold",
+    "+# to Evasion Rating +# to maximum Energy Shield #% increased Evasion and Energy Shield",
+    "#% increased Armour +# to maximum Mana",
+    "#% increased Damage while Shapeshifted",
+    "#% increased Flask Charges gained",
+    "Small Passive Skills in Radius also grant #% increased Elemental Damage",
+    "Small Passive Skills in Radius also grant #% increased Elemental Ailment Threshold",
+    "Grants #% of Life Recovery to Minions",
+    "Recover # Mana when Used",
+    "Rare Monsters deal #% reduced Damage",
+    "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht",
+    "Monsters deal #% of Damage as Extra Fire Monsters have #% more Effectiveness #% more Waystones found in Area",
     "",
     "",
     "#",
@@ -4629,9 +4937,9 @@
       "tier": 1,
       "ilvl": 75,
       "weight": 500,
-      "textEn": "(27—30)% increased Cold Damage",
-      "textCn": "冰霜伤害提高 (27—30)%",
-      "textTw": "增加(27—30)%冰冷傷害",
+      "textEn": "(35—40)% increased Cold Damage",
+      "textCn": "冰霜伤害提高 (35—40)%",
+      "textTw": "增加(35—40)%冰冷傷害",
       "statId": "explicit.stat_3291658075",
       "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
@@ -4641,9 +4949,9 @@
       "tier": 2,
       "ilvl": 65,
       "weight": 500,
-      "textEn": "(23—26)% increased Cold Damage",
-      "textCn": "冰霜伤害提高 (23—26)%",
-      "textTw": "增加(23—26)%冰冷傷害",
+      "textEn": "(29—34)% increased Cold Damage",
+      "textCn": "冰霜伤害提高 (29—34)%",
+      "textTw": "增加(29—34)%冰冷傷害",
       "statId": "explicit.stat_3291658075",
       "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
@@ -4653,9 +4961,9 @@
       "tier": 3,
       "ilvl": 46,
       "weight": 500,
-      "textEn": "(18—22)% increased Cold Damage",
-      "textCn": "冰霜伤害提高 (18—22)%",
-      "textTw": "增加(18—22)%冰冷傷害",
+      "textEn": "(23—28)% increased Cold Damage",
+      "textCn": "冰霜伤害提高 (23—28)%",
+      "textTw": "增加(23—28)%冰冷傷害",
       "statId": "explicit.stat_3291658075",
       "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
@@ -4665,9 +4973,9 @@
       "tier": 4,
       "ilvl": 33,
       "weight": 500,
-      "textEn": "(13—17)% increased Cold Damage",
-      "textCn": "冰霜伤害提高 (13—17)%",
-      "textTw": "增加(13—17)%冰冷傷害",
+      "textEn": "(18—22)% increased Cold Damage",
+      "textCn": "冰霜伤害提高 (18—22)%",
+      "textTw": "增加(18—22)%冰冷傷害",
       "statId": "explicit.stat_3291658075",
       "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
@@ -4677,9 +4985,9 @@
       "tier": 5,
       "ilvl": 16,
       "weight": 500,
-      "textEn": "(8—12)% increased Cold Damage",
-      "textCn": "冰霜伤害提高 (8—12)%",
-      "textTw": "增加(8—12)%冰冷傷害",
+      "textEn": "(13—17)% increased Cold Damage",
+      "textCn": "冰霜伤害提高 (13—17)%",
+      "textTw": "增加(13—17)%冰冷傷害",
       "statId": "explicit.stat_3291658075",
       "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
@@ -4689,9 +4997,9 @@
       "tier": 6,
       "ilvl": 8,
       "weight": 500,
-      "textEn": "(3—7)% increased Cold Damage",
-      "textCn": "冰霜伤害提高 (3—7)%",
-      "textTw": "增加(3—7)%冰冷傷害",
+      "textEn": "(8—12)% increased Cold Damage",
+      "textCn": "冰霜伤害提高 (8—12)%",
+      "textTw": "增加(8—12)%冰冷傷害",
       "statId": "explicit.stat_3291658075",
       "searchKey": "increasedcolddamage|冰霜伤害提高|冰霜傷害提高|增加冰冷傷害|增加冰冷伤害|bsshtg|bsshdg|zjblsh"
      },
@@ -4809,9 +5117,9 @@
       "tier": 1,
       "ilvl": 75,
       "weight": 500,
-      "textEn": "(27—30)% increased Fire Damage",
-      "textCn": "火焰伤害提高 (27—30)%",
-      "textTw": "增加(27—30)%火焰傷害",
+      "textEn": "(35—40)% increased Fire Damage",
+      "textCn": "火焰伤害提高 (35—40)%",
+      "textTw": "增加(35—40)%火焰傷害",
       "statId": "explicit.stat_3962278098",
       "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
@@ -4821,9 +5129,9 @@
       "tier": 2,
       "ilvl": 65,
       "weight": 500,
-      "textEn": "(23—26)% increased Fire Damage",
-      "textCn": "火焰伤害提高 (23—26)%",
-      "textTw": "增加(23—26)%火焰傷害",
+      "textEn": "(29—34)% increased Fire Damage",
+      "textCn": "火焰伤害提高 (29—34)%",
+      "textTw": "增加(29—34)%火焰傷害",
       "statId": "explicit.stat_3962278098",
       "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
@@ -4833,9 +5141,9 @@
       "tier": 3,
       "ilvl": 46,
       "weight": 500,
-      "textEn": "(18—22)% increased Fire Damage",
-      "textCn": "火焰伤害提高 (18—22)%",
-      "textTw": "增加(18—22)%火焰傷害",
+      "textEn": "(23—28)% increased Fire Damage",
+      "textCn": "火焰伤害提高 (23—28)%",
+      "textTw": "增加(23—28)%火焰傷害",
       "statId": "explicit.stat_3962278098",
       "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
@@ -4845,9 +5153,9 @@
       "tier": 4,
       "ilvl": 33,
       "weight": 500,
-      "textEn": "(13—17)% increased Fire Damage",
-      "textCn": "火焰伤害提高 (13—17)%",
-      "textTw": "增加(13—17)%火焰傷害",
+      "textEn": "(18—22)% increased Fire Damage",
+      "textCn": "火焰伤害提高 (18—22)%",
+      "textTw": "增加(18—22)%火焰傷害",
       "statId": "explicit.stat_3962278098",
       "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
@@ -4857,9 +5165,9 @@
       "tier": 5,
       "ilvl": 16,
       "weight": 500,
-      "textEn": "(8—12)% increased Fire Damage",
-      "textCn": "火焰伤害提高 (8—12)%",
-      "textTw": "增加(8—12)%火焰傷害",
+      "textEn": "(13—17)% increased Fire Damage",
+      "textCn": "火焰伤害提高 (13—17)%",
+      "textTw": "增加(13—17)%火焰傷害",
       "statId": "explicit.stat_3962278098",
       "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
@@ -4869,9 +5177,9 @@
       "tier": 6,
       "ilvl": 8,
       "weight": 500,
-      "textEn": "(3—7)% increased Fire Damage",
-      "textCn": "火焰伤害提高 (3—7)%",
-      "textTw": "增加(3—7)%火焰傷害",
+      "textEn": "(8—12)% increased Fire Damage",
+      "textCn": "火焰伤害提高 (8—12)%",
+      "textTw": "增加(8—12)%火焰傷害",
       "statId": "explicit.stat_3962278098",
       "searchKey": "increasedfiredamage|火焰伤害提高|火焰傷害提高|增加火焰傷害|增加火焰伤害|hyshtg|hyshdg|zjhysh"
      },
@@ -4977,9 +5285,9 @@
       "tier": 1,
       "ilvl": 75,
       "weight": 500,
-      "textEn": "(27—30)% increased Chaos Damage",
-      "textCn": "混沌伤害提高 (27—30)%",
-      "textTw": "增加(27—30)%混沌傷害",
+      "textEn": "(35—40)% increased Chaos Damage",
+      "textCn": "混沌伤害提高 (35—40)%",
+      "textTw": "增加(35—40)%混沌傷害",
       "statId": "explicit.stat_736967255",
       "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
@@ -4989,9 +5297,9 @@
       "tier": 2,
       "ilvl": 65,
       "weight": 500,
-      "textEn": "(23—26)% increased Chaos Damage",
-      "textCn": "混沌伤害提高 (23—26)%",
-      "textTw": "增加(23—26)%混沌傷害",
+      "textEn": "(29—34)% increased Chaos Damage",
+      "textCn": "混沌伤害提高 (29—34)%",
+      "textTw": "增加(29—34)%混沌傷害",
       "statId": "explicit.stat_736967255",
       "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
@@ -5001,9 +5309,9 @@
       "tier": 3,
       "ilvl": 46,
       "weight": 500,
-      "textEn": "(18—22)% increased Chaos Damage",
-      "textCn": "混沌伤害提高 (18—22)%",
-      "textTw": "增加(18—22)%混沌傷害",
+      "textEn": "(23—28)% increased Chaos Damage",
+      "textCn": "混沌伤害提高 (23—28)%",
+      "textTw": "增加(23—28)%混沌傷害",
       "statId": "explicit.stat_736967255",
       "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
@@ -5013,9 +5321,9 @@
       "tier": 4,
       "ilvl": 33,
       "weight": 500,
-      "textEn": "(13—17)% increased Chaos Damage",
-      "textCn": "混沌伤害提高 (13—17)%",
-      "textTw": "增加(13—17)%混沌傷害",
+      "textEn": "(18—22)% increased Chaos Damage",
+      "textCn": "混沌伤害提高 (18—22)%",
+      "textTw": "增加(18—22)%混沌傷害",
       "statId": "explicit.stat_736967255",
       "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
@@ -5025,9 +5333,9 @@
       "tier": 5,
       "ilvl": 16,
       "weight": 500,
-      "textEn": "(8—12)% increased Chaos Damage",
-      "textCn": "混沌伤害提高 (8—12)%",
-      "textTw": "增加(8—12)%混沌傷害",
+      "textEn": "(13—17)% increased Chaos Damage",
+      "textCn": "混沌伤害提高 (13—17)%",
+      "textTw": "增加(13—17)%混沌傷害",
       "statId": "explicit.stat_736967255",
       "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
@@ -5037,9 +5345,9 @@
       "tier": 6,
       "ilvl": 8,
       "weight": 500,
-      "textEn": "(3—7)% increased Chaos Damage",
-      "textCn": "混沌伤害提高 (3—7)%",
-      "textTw": "增加(3—7)%混沌傷害",
+      "textEn": "(8—12)% increased Chaos Damage",
+      "textCn": "混沌伤害提高 (8—12)%",
+      "textTw": "增加(8—12)%混沌傷害",
       "statId": "explicit.stat_736967255",
       "searchKey": "increasedchaosdamage|混沌伤害提高|混沌傷害提高|增加混沌傷害|增加混沌伤害|hdshtg|hdshdg|hzshtg|hzshdg|zjhdsh|zjhzsh"
      },
@@ -5157,9 +5465,9 @@
       "tier": 1,
       "ilvl": 54,
       "weight": 1000,
-      "textEn": "+(100—119) to maximum Life",
-      "textCn": "+(100—119) 生命上限",
-      "textTw": "+(100—119)最大生命",
+      "textEn": "+(120—139) to maximum Life",
+      "textCn": "+(120—139) 生命上限",
+      "textTw": "+(120—139)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -5169,9 +5477,9 @@
       "tier": 2,
       "ilvl": 46,
       "weight": 1000,
-      "textEn": "+(85—99) to maximum Life",
-      "textCn": "+(85—99) 生命上限",
-      "textTw": "+(85—99)最大生命",
+      "textEn": "+(100—119) to maximum Life",
+      "textCn": "+(100—119) 生命上限",
+      "textTw": "+(100—119)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -5181,9 +5489,9 @@
       "tier": 3,
       "ilvl": 38,
       "weight": 1000,
-      "textEn": "+(70—84) to maximum Life",
-      "textCn": "+(70—84) 生命上限",
-      "textTw": "+(70—84)最大生命",
+      "textEn": "+(80—99) to maximum Life",
+      "textCn": "+(80—99) 生命上限",
+      "textTw": "+(80—99)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -5193,9 +5501,9 @@
       "tier": 4,
       "ilvl": 33,
       "weight": 1000,
-      "textEn": "+(60—69) to maximum Life",
-      "textCn": "+(60—69) 生命上限",
-      "textTw": "+(60—69)最大生命",
+      "textEn": "+(60—79) to maximum Life",
+      "textCn": "+(60—79) 生命上限",
+      "textTw": "+(60—79)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -5541,9 +5849,9 @@
       "tier": 1,
       "ilvl": 75,
       "weight": 500,
-      "textEn": "(27—30)% increased Lightning Damage",
-      "textCn": "闪电伤害提高 (27—30)%",
-      "textTw": "增加(27—30)%閃電傷害",
+      "textEn": "(35—40)% increased Lightning Damage",
+      "textCn": "闪电伤害提高 (35—40)%",
+      "textTw": "增加(35—40)%閃電傷害",
       "statId": "explicit.stat_2231156303",
       "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
@@ -5553,9 +5861,9 @@
       "tier": 2,
       "ilvl": 65,
       "weight": 500,
-      "textEn": "(23—26)% increased Lightning Damage",
-      "textCn": "闪电伤害提高 (23—26)%",
-      "textTw": "增加(23—26)%閃電傷害",
+      "textEn": "(29—34)% increased Lightning Damage",
+      "textCn": "闪电伤害提高 (29—34)%",
+      "textTw": "增加(29—34)%閃電傷害",
       "statId": "explicit.stat_2231156303",
       "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
@@ -5565,9 +5873,9 @@
       "tier": 3,
       "ilvl": 46,
       "weight": 500,
-      "textEn": "(18—22)% increased Lightning Damage",
-      "textCn": "闪电伤害提高 (18—22)%",
-      "textTw": "增加(18—22)%閃電傷害",
+      "textEn": "(23—28)% increased Lightning Damage",
+      "textCn": "闪电伤害提高 (23—28)%",
+      "textTw": "增加(23—28)%閃電傷害",
       "statId": "explicit.stat_2231156303",
       "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
@@ -5577,9 +5885,9 @@
       "tier": 4,
       "ilvl": 33,
       "weight": 500,
-      "textEn": "(13—17)% increased Lightning Damage",
-      "textCn": "闪电伤害提高 (13—17)%",
-      "textTw": "增加(13—17)%閃電傷害",
+      "textEn": "(18—22)% increased Lightning Damage",
+      "textCn": "闪电伤害提高 (18—22)%",
+      "textTw": "增加(18—22)%閃電傷害",
       "statId": "explicit.stat_2231156303",
       "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
@@ -5589,9 +5897,9 @@
       "tier": 5,
       "ilvl": 16,
       "weight": 500,
-      "textEn": "(8—12)% increased Lightning Damage",
-      "textCn": "闪电伤害提高 (8—12)%",
-      "textTw": "增加(8—12)%閃電傷害",
+      "textEn": "(13—17)% increased Lightning Damage",
+      "textCn": "闪电伤害提高 (13—17)%",
+      "textTw": "增加(13—17)%閃電傷害",
       "statId": "explicit.stat_2231156303",
       "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
@@ -5601,9 +5909,9 @@
       "tier": 6,
       "ilvl": 8,
       "weight": 500,
-      "textEn": "(3—7)% increased Lightning Damage",
-      "textCn": "闪电伤害提高 (3—7)%",
-      "textTw": "增加(3—7)%閃電傷害",
+      "textEn": "(8—12)% increased Lightning Damage",
+      "textCn": "闪电伤害提高 (8—12)%",
+      "textTw": "增加(8—12)%閃電傷害",
       "statId": "explicit.stat_2231156303",
       "searchKey": "increasedlightningdamage|闪电伤害提高|閃電傷害提高|增加閃電傷害|增加闪电伤害|sdshtg|sdshdg|zjsdsh"
      },
@@ -9381,9 +9689,9 @@
       "tier": 1,
       "ilvl": 80,
       "weight": 1000,
-      "textEn": "+(200—214) to maximum Life",
-      "textCn": "+(200—214) 生命上限",
-      "textTw": "+(200—214)最大生命",
+      "textEn": "+(225—250) to maximum Life",
+      "textCn": "+(225—250) 生命上限",
+      "textTw": "+(225—250)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9393,9 +9701,9 @@
       "tier": 2,
       "ilvl": 75,
       "weight": 1000,
-      "textEn": "+(190—199) to maximum Life",
-      "textCn": "+(190—199) 生命上限",
-      "textTw": "+(190—199)最大生命",
+      "textEn": "+(200—224) to maximum Life",
+      "textCn": "+(200—224) 生命上限",
+      "textTw": "+(200—224)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9405,9 +9713,9 @@
       "tier": 3,
       "ilvl": 70,
       "weight": 1000,
-      "textEn": "+(175—189) to maximum Life",
-      "textCn": "+(175—189) 生命上限",
-      "textTw": "+(175—189)最大生命",
+      "textEn": "+(180—199) to maximum Life",
+      "textCn": "+(180—199) 生命上限",
+      "textTw": "+(180—199)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9417,9 +9725,9 @@
       "tier": 4,
       "ilvl": 65,
       "weight": 1000,
-      "textEn": "+(150—174) to maximum Life",
-      "textCn": "+(150—174) 生命上限",
-      "textTw": "+(150—174)最大生命",
+      "textEn": "+(160—179) to maximum Life",
+      "textCn": "+(160—179) 生命上限",
+      "textTw": "+(160—179)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9429,9 +9737,9 @@
       "tier": 5,
       "ilvl": 60,
       "weight": 1000,
-      "textEn": "+(120—149) to maximum Life",
-      "textCn": "+(120—149) 生命上限",
-      "textTw": "+(120—149)最大生命",
+      "textEn": "+(140—159) to maximum Life",
+      "textCn": "+(140—159) 生命上限",
+      "textTw": "+(140—159)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9441,9 +9749,9 @@
       "tier": 6,
       "ilvl": 54,
       "weight": 1000,
-      "textEn": "+(100—119) to maximum Life",
-      "textCn": "+(100—119) 生命上限",
-      "textTw": "+(100—119)最大生命",
+      "textEn": "+(120—139) to maximum Life",
+      "textCn": "+(120—139) 生命上限",
+      "textTw": "+(120—139)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9453,9 +9761,9 @@
       "tier": 7,
       "ilvl": 46,
       "weight": 1000,
-      "textEn": "+(85—99) to maximum Life",
-      "textCn": "+(85—99) 生命上限",
-      "textTw": "+(85—99)最大生命",
+      "textEn": "+(100—119) to maximum Life",
+      "textCn": "+(100—119) 生命上限",
+      "textTw": "+(100—119)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9465,9 +9773,9 @@
       "tier": 8,
       "ilvl": 38,
       "weight": 1000,
-      "textEn": "+(70—84) to maximum Life",
-      "textCn": "+(70—84) 生命上限",
-      "textTw": "+(70—84)最大生命",
+      "textEn": "+(80—99) to maximum Life",
+      "textCn": "+(80—99) 生命上限",
+      "textTw": "+(80—99)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },
@@ -9477,9 +9785,9 @@
       "tier": 9,
       "ilvl": 33,
       "weight": 1000,
-      "textEn": "+(60—69) to maximum Life",
-      "textCn": "+(60—69) 生命上限",
-      "textTw": "+(60—69)最大生命",
+      "textEn": "+(60—79) to maximum Life",
+      "textCn": "+(60—79) 生命上限",
+      "textTw": "+(60—79)最大生命",
       "statId": "explicit.stat_3299347043",
       "searchKey": "tomaximumlife|生命上限|最大生命|smsx|zdsm"
      },

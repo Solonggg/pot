@@ -16,11 +16,8 @@ import { COARSE_CLASSES, POE2DB_CLS_TO_CLASS } from '../build-item-graph/class-m
 
 const COARSE_SET = new Set(COARSE_CLASSES.map((c) => c.code))
 
-/** 游戏内暂未实装的分类（PoE2 后续版本实装后只需从此表移除并重跑管线即可全端解锁）。 */
-export const UNRELEASED_CLASS_CODES = new Set([
-  'Claw', 'Dagger', 'One Hand Sword', 'One Hand Axe', 'Flail',
-  'Two Hand Sword', 'Two Hand Axe', 'TrapTool'
-])
+/** 游戏内暂未实装的分类（PoE2 1.0.0 已实装匕首/剑/斧/连枷/陷阱，仅爪类仍未实装）。 */
+export const UNRELEASED_CLASS_CODES = new Set(['Claw'])
 
 /** item_class.code → 官方 trade2 type_filters.category */
 export const TRADE_CATEGORY_BY_CLASS = {
@@ -40,6 +37,7 @@ export const TRADE_CATEGORY_BY_CLASS = {
   'Two Hand Mace': 'weapon.twomace',
   Warstaff: 'weapon.warstaff',
   Crossbow: 'weapon.crossbow',
+  TrapTool: 'weapon.trap',
   Talisman: 'weapon.talisman',
   Amulet: 'accessory.amulet',
   Ring: 'accessory.ring',
@@ -50,12 +48,20 @@ export const TRADE_CATEGORY_BY_CLASS = {
   Helmet: 'armour.helmet',
   Quiver: 'armour.quiver',
   Shield: 'armour.shield',
+  TowerShield: 'armour.shield',
+  Targe: 'armour.shield',
+  CrestShield: 'armour.shield',
   Buckler: 'armour.buckler',
   Focus: 'armour.focus',
   Ruby: 'jewel',
   Emerald: 'jewel',
   Sapphire: 'jewel',
   Diamond: 'jewel',
+  'Time-Lost Ruby': 'jewel',
+  'Time-Lost Emerald': 'jewel',
+  'Time-Lost Sapphire': 'jewel',
+  'Time-Lost Diamond': 'jewel',
+  Jewel: 'jewel',
   LifeFlask: 'flask.life',
   ManaFlask: 'flask.mana',
   Charm: 'flask.charm'
@@ -66,7 +72,7 @@ const CLASS_TO_CLS_SLUG = Object.fromEntries(
   Object.entries(POE2DB_CLS_TO_CLASS).map(([slug, code]) => [code, slug])
 )
 
-const BONE_ARMOUR = new Set(['Buckler', 'Focus', 'Shield', 'Helmet', 'Body Armour', 'Gloves', 'Boots'])
+const BONE_ARMOUR = new Set(['Buckler', 'Focus', 'Shield', 'TowerShield', 'Targe', 'CrestShield', 'Helmet', 'Body Armour', 'Gloves', 'Boots'])
 const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt', 'Talisman'])
 const BONE_JEWEL = new Set([
   'Ruby', 'Emerald', 'Sapphire', 'Diamond',
@@ -82,7 +88,13 @@ const BONE_WAYSTONE = new Set(['Waystone Low', 'Waystone Mid', 'Waystone Top'])
 export function classMetadataFor(code, groupCode = '') {
   const isCoarse = COARSE_SET.has(code) ? 1 : 0
   const craftable = isCoarse || UNRELEASED_CLASS_CODES.has(code) ? 0 : 1
-  const tradeCategory = TRADE_CATEGORY_BY_CLASS[code] ?? null
+  let tradeCategory = TRADE_CATEGORY_BY_CLASS[code] ?? null
+  if (!tradeCategory) {
+    if (code.startsWith('Time-Lost ') || groupCode === 'jewel') tradeCategory = 'jewel'
+    else if (code.endsWith('Tablet') || groupCode === 'tablet') tradeCategory = 'map.tablet'
+    else if (code.endsWith('Relic') || groupCode === 'relic') tradeCategory = 'sanctum.relic'
+    else if (code.startsWith('Waystone') || groupCode === 'waystone') tradeCategory = 'map.waystone'
+  }
 
   let bonePart = null
   if (!isCoarse) {
@@ -121,6 +133,10 @@ export function classMetadataFor(code, groupCode = '') {
 export function enrichItemClasses(db) {
   const cols = new Set(db.prepare('PRAGMA table_info(item_class)').all().map((r) => r.name))
   if (!cols.has('is_coarse') || !cols.has('craftable')) return 0
+  const hasModTable = Boolean(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='modifier'").get())
+  const modClasses = hasModTable
+    ? new Set(db.prepare('SELECT DISTINCT class_code FROM modifier').all().map((r) => r.class_code))
+    : null
   const rows = db.prepare('SELECT code, group_code FROM item_class').all()
   const upd = db.prepare(
     'UPDATE item_class SET is_coarse=?, craftable=?, trade_category=?, bone_part=?, rare_cap=?, cls_slug=? WHERE code=?'
@@ -128,7 +144,9 @@ export function enrichItemClasses(db) {
   let updated = 0
   for (const r of rows) {
     const m = classMetadataFor(r.code, r.group_code)
-    upd.run(m.is_coarse, m.craftable, m.trade_category, m.bone_part, m.rare_cap, m.cls_slug, r.code)
+    // 若 modifier 表已存在但该类尚无词缀池（如 1.0.0 CrestShield 暂缺词缀页），不标记为可打造避免渲染空词缀页
+    const craftable = m.craftable && (!modClasses || modClasses.size === 0 || modClasses.has(r.code)) ? 1 : 0
+    upd.run(m.is_coarse, craftable, m.trade_category, m.bone_part, m.rare_cap, m.cls_slug, r.code)
     updated++
   }
   return updated

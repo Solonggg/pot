@@ -14,6 +14,6 @@ runRealFullAffixCase("Diamond", [
   { gen: "prefix", family: "AllDamage", name: "Necromantic", tier: 1 },
   { gen: "prefix", family: "SpecificWeaponDamage", name: "Beating", tier: 1 },
   { gen: "suffix", family: "AilmentChance", name: "of Ailing", tier: 1 },
-  { gen: "suffix", family: "CriticalStrikeChanceIncrease", name: "of Annihilation", tier: 1 },
-  { gen: "suffix", family: "SpecificWeaponSpeed", name: "of the Wild", tier: 1 },
+  { gen: "suffix", family: "AilmentThreshold", name: "of Enduring", tier: 1 },
+  { gen: "suffix", family: "ArmourBreakDuration", name: "of Resonating", tier: 1 },
 ])

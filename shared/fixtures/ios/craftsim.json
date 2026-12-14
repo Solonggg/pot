@@ -8,16 +8,16 @@
    },
    "output": {
     "normal": {
-     "prefix": 84,
-     "suffix": 101
+     "prefix": 67,
+     "suffix": 85
     },
     "desecrated": {
      "prefix": 6,
      "suffix": 7
     },
     "weightSum": {
-     "prefix": 41400,
-     "suffix": 73000,
+     "prefix": 20038,
+     "suffix": 59513,
      "dPrefix": 6,
      "dSuffix": 7
     },
@@ -26,8 +26,8 @@
      "perfect": 12
     },
     "socketable": 178,
-    "withTags": 193,
-    "withExclusion": 110,
+    "withTags": 150,
+    "withExclusion": 56,
     "firstPrefix": {
      "family": "ColdDamage",
      "name": "Frostbound",
@@ -99,7 +99,7 @@
      "normal": 21,
      "perfect": 10
     },
-    "socketable": 218,
+    "socketable": 220,
     "withTags": 223,
     "withExclusion": 26,
     "firstPrefix": {
@@ -112,23 +112,23 @@
    }
   },
   {
-   "name": "pools Shield",
+   "name": "pools TowerShield",
    "input": {
-    "code": "Shield",
+    "code": "TowerShield",
     "category": null
    },
    "output": {
     "normal": {
-     "prefix": 87,
-     "suffix": 114
+     "prefix": 27,
+     "suffix": 59
     },
     "desecrated": {
      "prefix": 0,
      "suffix": 20
     },
     "weightSum": {
-     "prefix": 87000,
-     "suffix": 79675,
+     "prefix": 27,
+     "suffix": 59,
      "dPrefix": 0,
      "dSuffix": 20
     },
@@ -136,15 +136,15 @@
      "normal": 21,
      "perfect": 6
     },
-    "socketable": 173,
-    "withTags": 188,
-    "withExclusion": 27,
+    "socketable": 175,
+    "withTags": 91,
+    "withExclusion": 9,
     "firstPrefix": {
-     "family": "BaseLocalDefences",
-     "name": "Unmoving",
+     "family": "DefencesPercent",
+     "name": "Impenetrable",
      "tier": 1,
      "ilvl": 75,
-     "textEn": "+(249—277) to Armour"
+     "textEn": "(101—110)% increased Armour"
     }
    }
   },
@@ -157,7 +157,7 @@
    "output": {
     "normal": {
      "prefix": 70,
-     "suffix": 88
+     "suffix": 83
     },
     "desecrated": {
      "prefix": 6,
@@ -165,7 +165,7 @@
     },
     "weightSum": {
      "prefix": 44655,
-     "suffix": 66650,
+     "suffix": 56782,
      "dPrefix": 6,
      "dSuffix": 6
     },
@@ -175,13 +175,13 @@
     },
     "socketable": 171,
     "withTags": 153,
-    "withExclusion": 40,
+    "withExclusion": 34,
     "firstPrefix": {
      "family": "ColdDamage",
      "name": "Crystalising",
      "tier": 1,
      "ilvl": 81,
-     "textEn": "Adds (112—124) to (168—189) Cold Damage"
+     "textEn": "Adds (102—114) to (154—173) Cold Damage"
     }
    }
   },
