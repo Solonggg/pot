@@ -228,8 +228,8 @@ private func joined(_ segs: [MarketModSeg]) -> String {
 
 private struct StatBox { let stat: MarketStat? }
 
-/// 市集类别选择器里隐藏的未实装/已拆粗类（仍留在 marketCategoryMap，确保传奇珠宝、纹章盾等物品可搜）
-private let hiddenMarketClasses: Set<String> = ["Claw", "CrestShield", "Jewel"]
+/// 市集类别选择器里隐藏的未实装/已拆粗类（仍留在 marketCategoryMap，确保传奇珠宝等物品可搜）
+private let hiddenMarketClasses: Set<String> = ["Claw", "Jewel"]
 
 extension GameDataApi {
     /// 动态读取本地类别对应的交易站类别（走 game.db 的 item_class.trade_category，兜底静态表）

@@ -268,13 +268,12 @@ struct MarketTextTests {
         #expect(life.textCn == "# 生命上限")
         #expect(life.tiers.first?.tier == 1)
         #expect((life.tiers.first?.min ?? 0) >= 150)
-        // 1.0.0 新实装武器/拆分盾牌与暗金珠宝均可进入市集搜索，隐藏未实装 Claw / 0 词缀 CrestShield / 粗类 Jewel
+        // 1.0.0 新实装武器/拆分盾牌（含纹章盾）与暗金珠宝均可进入市集搜索，隐藏未实装 Claw / 粗类 Jewel
         let classCodes = Set(try api.marketClasses().map(\.code))
-        for code in ["TowerShield", "Targe", "Dagger", "One Hand Sword", "Two Hand Axe", "Flail", "TrapTool"] {
+        for code in ["TowerShield", "Targe", "CrestShield", "Dagger", "One Hand Sword", "Two Hand Axe", "Flail", "TrapTool"] {
             #expect(classCodes.contains(code), "1.0.0 市集类别缺失：\(code)")
         }
         #expect(!classCodes.contains("Claw"))
-        #expect(!classCodes.contains("CrestShield"))
         #expect(!classCodes.contains("Jewel"))
         // 圣物包含 sanctum 词缀，护符映射到 UtilityFlask 词缀
         #expect(try api.marketStats(classCode: "Urn Relic").contains { $0.statId.hasPrefix("sanctum.") })

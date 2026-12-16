@@ -112,8 +112,7 @@ struct CraftConfig: Equatable {
         case .annul: .annul(side: side, double: double, light: light)
         case .fracture: .fracture
         case .essence: effect.map { .essence($0) }
-        case .perfect: effect.map { .perfectEssence($0, removeSide: side) }
-        case .alloy: effect.map { .perfectEssence($0, removeSide: nil) }
+        case .perfect, .alloy: effect.map { .perfectEssence($0, removeSide: side) }
         case .bone: .desecrate(grade: boneGrade, side: side, lord: lord, echoes: echoes)
         case .contempt: .contempt
         case .artificer: .addSocket

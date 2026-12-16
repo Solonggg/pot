@@ -500,13 +500,13 @@ describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
     expect(allBtn.textContent).toBe('力敏智') // 无前缀、无「全属」二字
   })
 
-  it('副手按钮：箭袋/塔盾/圆盾/轻盾/法器为纯基底名（1.0.0 盾牌拆分）', () => {
+  it('副手按钮：箭袋/塔盾/圆盾/纹章盾/轻盾/法器为纯基底名（1.0.0 盾牌拆分）', () => {
     const { container } = render(<CraftSimView lang="cn" />)
     const offhand = [...container.querySelectorAll('.cs2-base-group')].find(
       (g) => g.querySelector('.cs2-group-label')?.textContent === '副手'
     ) as HTMLElement
     const texts = [...offhand.querySelectorAll('.cs2-pick-btn')].map((b) => b.textContent ?? '')
-    expect(texts).toEqual(['箭袋', '塔盾', '圆盾', '轻盾', '法器'])
+    expect(texts).toEqual(['箭袋', '塔盾', '圆盾', '纹章盾', '轻盾', '法器'])
   })
 
   it('en：手套变体去前缀，STR/DEX/INT 斜杠分隔', () => {

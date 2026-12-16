@@ -16,26 +16,65 @@ const OUT = resolve(ROOT, '../shared/data/patches.json')
 const TERMS = resolve(ROOT, 'resources/terms.json')
 
 const UA = 'pot/0.1'
-const FORUM = 'https://www.pathofexile.com/forum/view-forum/2212'
-const BASE = 'https://www.pathofexile.com'
+/** 1.0.0 正式版起官方补丁公告迁至 pathofexile2.com 社区接口。 */
+const COMMUNITY_API = 'https://pathofexile2.com/internal-api/community/posts'
+/** 旧 EA 论坛的 1.0.0 跳转占位帖（被真实 poe2:683 替代后自动移除避免重复标题）。 */
+const LEGACY_REDIRECT_IDS = new Set(['4023062'])
 
-async function fetchText(url, tries = 3) {
+async function fetchJson(url, tries = 3) {
   let lastErr
   for (let i = 0; i < tries; i++) {
     const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), 30000) // 30s 超时，避免单页挂起卡死整批
+    const timer = setTimeout(() => ctrl.abort(), 30000)
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': UA }, signal: ctrl.signal })
+      const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: ctrl.signal })
       if (!res.ok) throw new Error(`HTTP ${res.status} ${url}`)
-      return await res.text()
+      return await res.json()
     } catch (err) {
       lastErr = err
-      if (i < tries - 1) await new Promise((r) => setTimeout(r, 1000 * (i + 1))) // 线性退避后重试
+      if (i < tries - 1) await new Promise((r) => setTimeout(r, 1000 * (i + 1)))
     } finally {
       clearTimeout(timer)
     }
   }
   throw lastErr
+}
+
+const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+function renderProseMirrorHtml(node) {
+  const render = (n) => {
+    if (!n || typeof n !== 'object') return ''
+    const children = Array.isArray(n.content) ? n.content.map(render).join('') : ''
+    switch (n.type) {
+      case 'doc': return children
+      case 'text': {
+        let out = escHtml(n.text ?? '')
+        for (const m of n.marks ?? []) {
+          if (m?.type === 'bold' || m?.type === 'strong') out = `<strong>${out}</strong>`
+          else if (m?.type === 'italic' || m?.type === 'em') out = `<em>${out}</em>`
+        }
+        return out
+      }
+      case 'heading': {
+        const lvl = Math.min(4, Math.max(1, Number(n.attrs?.level) || 2))
+        return children ? `<h${lvl}>${children}</h${lvl}>\n` : ''
+      }
+      case 'paragraph': return children ? `<p>${children}</p>\n` : ''
+      case 'bulletList': return children ? `<ul>\n${children}</ul>\n` : ''
+      case 'orderedList': return children ? `<ol>\n${children}</ol>\n` : ''
+      case 'listItem': return children ? `<li>${children.replace(/^<p>([\s\S]*?)<\/p>\n?$/, '$1')}</li>\n` : ''
+      case 'hardBreak': return '<br>'
+      case 'horizontalRule': return '<hr>\n'
+      case 'spoiler': {
+        const label = typeof n.attrs?.title === 'string' && n.attrs.title.trim() ? `<p><strong>${escHtml(n.attrs.title.trim())}</strong></p>\n` : ''
+        return label + children
+      }
+      case 'image': return ''
+      default: return children
+    }
+  }
+  return sanitize(render(node))
 }
 
 /** 首楼 HTML 清洗：白名单标签，其余剥离 */
@@ -109,41 +148,44 @@ async function translate(title, htmlEn, terms) {
 }
 
 // ---- 主流程 ----
-console.log('== pot 补丁管线 ==')
+console.log('== pot 补丁管线（pathofexile2.com 社区接口） ==')
 const existing = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { patches: [] }
-const known = new Map(existing.patches.map((p) => [p.threadId, p]))
+const known = new Map(existing.patches.filter((p) => !LEGACY_REDIRECT_IDS.has(p.threadId)).map((p) => [p.threadId, p]))
 const terms = existsSync(TERMS) ? JSON.parse(readFileSync(TERMS, 'utf8')).terms : []
 
-// 读前 3 页列表（每页 30 帖）：两次运行间隔较久时，第 1 页之后的帖子也能补上；只有未入库的帖子才抓详情
+// 分页拉取新版补丁公告（每页 40 条，最多 3 页）
 const list = []
-for (let page = 1; page <= 3; page++) {
-  const items = parseList(await fetchText(page === 1 ? FORUM : `${FORUM}/page/${page}`))
-  for (const it of items) if (!list.some((x) => x.threadId === it.threadId)) list.push(it)
-  if (!items.length) break
+for (let page = 0; page < 3; page++) {
+  const payload = await fetchJson(`${COMMUNITY_API}?limit=40&offset=${page * 40}&sort=new&tags[]=patch-notes`)
+  const rows = Array.isArray(payload?.data) ? payload.data : []
+  for (const raw of rows) {
+    if (!raw || raw.id == null) continue
+    const threadId = `poe2:${raw.id}`
+    if (!list.some((x) => x.threadId === threadId)) list.push({ threadId, raw })
+  }
+  if (rows.length < 40) break
 }
-console.log(`论坛列表 ${list.length} 帖，已入库 ${known.size} 帖`)
+console.log(`社区列表 ${list.length} 帖，已入库 ${known.size} 帖`)
 
 let fetched = 0
 let translated = 0
 const patches = []
-for (const item of list) {
-  let entry = known.get(item.threadId)
+for (const { threadId, raw } of list) {
+  let entry = known.get(threadId)
   if (!entry) {
-    process.stdout.write(`抓取 ${item.title} ... `)
-    const detail = parseThread(await fetchText(`${BASE}/forum/view-thread/${item.threadId}`))
+    const title = (raw.title ?? '').trim()
     entry = {
-      threadId: item.threadId,
-      title: item.title,
-      version: item.title.match(/\d+\.\d+\.\d+[a-z]?/)?.[0] ?? null,
-      url: `${BASE}/forum/view-thread/${item.threadId}`,
-      author: detail.author,
-      date: detail.date,
-      htmlEn: detail.html,
+      threadId,
+      title,
+      version: title.match(/\d+\.\d+\.\d+[a-z]?/)?.[0] ?? null,
+      url: `https://pathofexile2.com/community/post/${raw.id}`,
+      author: (raw.author?.name ?? '').replace(/#\d+$/, '').trim() || null,
+      date: raw.createTime?.trim() || null,
+      htmlEn: renderProseMirrorHtml(raw.content),
       htmlCn: null
     }
     fetched++
-    console.log('OK')
-    await new Promise((r) => setTimeout(r, 1200)) // 抓取限速，对论坛友好
+    console.log(`抓取 ${title} OK`)
   }
   if (!entry.htmlCn && entry.htmlEn) {
     try {
@@ -160,8 +202,9 @@ for (const item of list) {
   patches.push(entry)
 }
 
-// 保留列表页之外的历史存量（翻页历史不丢）
+// 保留历史 EA 存量（按日期倒序）
 for (const [tid, p] of known) if (!patches.some((x) => x.threadId === tid)) patches.push(p)
+patches.sort((a, b) => (Date.parse(b.date ?? '') || 0) - (Date.parse(a.date ?? '') || 0))
 
 writeFileSync(OUT, JSON.stringify({ builtAt: new Date().toISOString(), patches }, null, 1))
 const pending = patches.filter((p) => !p.htmlCn).length

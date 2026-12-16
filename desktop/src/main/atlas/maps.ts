@@ -17,6 +17,7 @@
  * author: wangjie
  */
 import type { MapMark } from '@shared/atlas-marks'
+import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import {
   appendRow,
   copyRow,
@@ -30,6 +31,7 @@ import {
   type DatTable,
   type StringColumn
 } from '../l10n/datc64'
+import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
 import { decodeUtf16, encodeUtf16Bom } from '../fx/transforms'
 import { MARK_RGB } from './marks-csd'
 import { EGM_AREA_OFFSET, WA_ID_COL, WA_NAME_COL } from './rumours'
@@ -37,8 +39,6 @@ import { EGM_AREA_OFFSET, WA_ID_COL, WA_NAME_COL } from './rumours'
 export const EGM_MAP_PIN = 60
 /** 腐化后的图钉（异界上被腐化区域里的节点用它，不走 60）。 */
 export const EGM_CORRUPTED_PIN = 108
-/** 要换成光柱图钉的列：未完成图钉、腐化图钉（已完成图钉 132 不动）。 */
-const EGM_BEAM_PIN_COLS = [EGM_MAP_PIN, EGM_CORRUPTED_PIN]
 const PIN_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_ID_COL: StringColumn = { name: 'Id', offset: 0 }
 const MISC_AO_COL: StringColumn = { name: 'AOFile', offset: 8 }
@@ -196,17 +196,42 @@ export function mapTablePaths(clientLang: string): {
   }
 }
 
+function mapOffsets(schema?: DatSchemaFile | null) {
+  const egmMapPin = schemaColOffset('EndgameMaps', 'MapPin', EGM_MAP_PIN, schema)
+  const egmCorruptedPin = schemaColOffset('EndgameMaps', 'CorruptedPin', EGM_CORRUPTED_PIN, schema)
+  const egmArea = schemaColOffset('EndgameMaps', 'WorldArea', EGM_AREA_OFFSET, schema)
+  const pinIdCol: StringColumn = { name: 'Id', offset: schemaColOffset('EndgameMapPins', 'Id', PIN_ID_COL.offset, schema) }
+  const pinStateCols = [
+    schemaColOffset('EndgameMapPins', 'UnreachablePin', PIN_STATE_COLS[0], schema),
+    schemaColOffset('EndgameMapPins', 'ReachablePin', PIN_STATE_COLS[1], schema),
+    schemaColOffset('EndgameMapPins', 'SelectedPin', PIN_STATE_COLS[2], schema),
+    schemaColOffset('EndgameMapPins', 'FailedPin', PIN_STATE_COLS[3], schema)
+  ]
+  const miscIdCol: StringColumn = { name: 'Id', offset: schemaColOffset('MiscAnimated', 'Id', MISC_ID_COL.offset, schema) }
+  const miscAoCol: StringColumn = { name: 'AOFile', offset: schemaColOffset('MiscAnimated', 'AOFile', MISC_AO_COL.offset, schema) }
+  const miscHash = schemaColOffset('MiscAnimated', 'Hash', MISC_HASH, schema)
+  const atlasMapPin = schemaColOffset('EndgameMapAtlas', 'OverridePin', ATLAS_MAP_PIN, schema)
+  const waIdCol: StringColumn = { name: 'Id', offset: schemaColOffset('WorldAreas', 'Id', WA_ID_COL.offset, schema) }
+  const waNameCol: StringColumn = { name: 'Name', offset: schemaColOffset('WorldAreas', 'Name', WA_NAME_COL.offset, schema), localized: true }
+  return { egmMapPin, egmCorruptedPin, egmBeamCols: [egmMapPin, egmCorruptedPin], egmArea, pinIdCol, pinStateCols, miscIdCol, miscAoCol, miscHash, atlasMapPin, waIdCol, waNameCol }
+}
+
 /** 把玩法区域格子的覆盖图钉置空（全 0xFE 即 NULL），返回新字节；没有这类格子返回 null。 */
-export function clearLeaguePins(atlas: Buffer, pins: Buffer): Buffer | null {
+export function clearLeaguePins(atlas: Buffer, pins: Buffer, schema?: DatSchemaFile | null): Buffer | null {
+  const o = mapOffsets(schema)
   const t = parseDat(atlas)
   const p = parseDat(pins)
-  if (t.rowLen < ATLAS_MAP_PIN + 16) throw new Error(`布局表行宽不符：${t.rowLen}`)
+  if (schema) {
+    assertDatTableCanary('EndgameMapAtlas', t, schema)
+    assertDatTableCanary('EndgameMapPins', p, schema)
+  }
+  if (t.rowLen < o.atlasMapPin + 16) throw new Error(`布局表行宽不符：${t.rowLen}`)
   const out = Buffer.from(t.buffer)
   let n = 0
   for (let row = 0; row < t.rowCount; row++) {
-    const pin = readForeignRowId(t, row, ATLAS_MAP_PIN)
-    if (pin === null || pin >= p.rowCount || !LEAGUE_PINS.has(readCellString(p, pin, PIN_ID_COL))) continue
-    const at = t.fixedStart + row * t.rowLen + ATLAS_MAP_PIN
+    const pin = readForeignRowId(t, row, o.atlasMapPin)
+    if (pin === null || pin >= p.rowCount || !LEAGUE_PINS.has(readCellString(p, pin, o.pinIdCol))) continue
+    const at = t.fixedStart + row * t.rowLen + o.atlasMapPin
     out.fill(0xfe, at, at + 16)
     n++
   }
@@ -214,19 +239,25 @@ export function clearLeaguePins(atlas: Buffer, pins: Buffer): Buffer | null {
 }
 
 /** 区域 Id → worldareas 行号。 */
-function areaRows(waEn: DatTable): Map<string, number> {
+function areaRows(waEn: DatTable, waIdCol: StringColumn): Map<string, number> {
   const out = new Map<string, number>()
-  for (let r = 0; r < waEn.rowCount; r++) out.set(readCellString(waEn, r, WA_ID_COL), r)
+  for (let r = 0; r < waEn.rowCount; r++) out.set(readCellString(waEn, r, waIdCol), r)
   return out
 }
 
 /** endgamemaps 里重点地图的行号（按区域 Id）。 */
-function markedEgmRows(egm: DatTable, waEn: DatTable, maps: Record<string, MapMark>): Map<number, MapMark> {
+function markedEgmRows(
+  egm: DatTable,
+  waEn: DatTable,
+  maps: Record<string, MapMark>,
+  egmArea: number,
+  waIdCol: StringColumn
+): Map<number, MapMark> {
   const idByRow = new Map<number, string>()
-  for (const [id, r] of areaRows(waEn)) idByRow.set(r, id)
+  for (const [id, r] of areaRows(waEn, waIdCol)) idByRow.set(r, id)
   const out = new Map<number, MapMark>()
   for (let row = 0; row < egm.rowCount; row++) {
-    const area = readForeignRowId(egm, row, EGM_AREA_OFFSET)
+    const area = readForeignRowId(egm, row, egmArea)
     const id = area === null ? undefined : idByRow.get(area)
     if (id && maps[id]) out.set(row, maps[id])
   }
@@ -234,15 +265,28 @@ function markedEgmRows(egm: DatTable, waEn: DatTable, maps: Record<string, MapMa
 }
 
 /** 要加光柱的地图原来用的未完成图钉与腐化图钉行号（去重；异界塔除外）。 */
-export function beaconSourcePins(egmEn: Buffer, waEn: Buffer, pins: Buffer, maps: Record<string, MapMark>): number[] {
+export function beaconSourcePins(
+  egmEn: Buffer,
+  waEn: Buffer,
+  pins: Buffer,
+  maps: Record<string, MapMark>,
+  schema?: DatSchemaFile | null
+): number[] {
+  const o = mapOffsets(schema)
   const egm = parseDat(egmEn)
+  const wa = parseDat(waEn)
   const p = parseDat(pins)
+  if (schema) {
+    assertDatTableCanary('EndgameMaps', egm, schema)
+    assertDatTableCanary('WorldAreas', wa, schema)
+    assertDatTableCanary('EndgameMapPins', p, schema)
+  }
   const out = new Set<number>()
-  for (const [row, m] of markedEgmRows(egm, parseDat(waEn), maps)) {
+  for (const [row, m] of markedEgmRows(egm, wa, maps, o.egmArea, o.waIdCol)) {
     if (!m.beam) continue
-    const main = readForeignRowId(egm, row, EGM_MAP_PIN)
-    if (main === null || main >= p.rowCount || PINS_WITH_BEACON.has(readCellString(p, main, PIN_ID_COL))) continue
-    for (const col of EGM_BEAM_PIN_COLS) {
+    const main = readForeignRowId(egm, row, o.egmMapPin)
+    if (main === null || main >= p.rowCount || PINS_WITH_BEACON.has(readCellString(p, main, o.pinIdCol))) continue
+    for (const col of o.egmBeamCols) {
       const pin = readForeignRowId(egm, row, col)
       if (pin !== null && pin < p.rowCount) out.add(pin)
     }
@@ -251,14 +295,24 @@ export function beaconSourcePins(egmEn: Buffer, waEn: Buffer, pins: Buffer, maps
 }
 
 /** 这些图钉未完成各状态的 .ao 与光柱材质模板（index 路径，小写）；应用时先提取，作为光柱图钉的模板。 */
-export function beaconAoSources(pins: Buffer, misc: Buffer, sourcePins: number[]): string[] {
+export function beaconAoSources(
+  pins: Buffer,
+  misc: Buffer,
+  sourcePins: number[],
+  schema?: DatSchemaFile | null
+): string[] {
+  const o = mapOffsets(schema)
   const p = parseDat(pins)
   const m = parseDat(misc)
+  if (schema) {
+    assertDatTableCanary('EndgameMapPins', p, schema)
+    assertDatTableCanary('MiscAnimated', m, schema)
+  }
   const out = new Set<string>()
   for (const pin of sourcePins) {
-    for (const col of PIN_STATE_COLS) {
+    for (const col of o.pinStateCols) {
       const src = readForeignRowId(p, pin, col)
-      if (src !== null) out.add(readCellString(m, src, MISC_AO_COL).toLowerCase())
+      if (src !== null) out.add(readCellString(m, src, o.miscAoCol).toLowerCase())
     }
   }
   if (out.size) for (const mat of BEAM_MATS) out.add(mat.source.toLowerCase())
@@ -306,12 +360,18 @@ export function buildBeaconPins(
   pins: Buffer,
   misc: Buffer,
   sourcePins: number[],
-  readAo: (path: string) => Buffer
+  readAo: (path: string) => Buffer,
+  schema?: DatSchemaFile | null
 ): BeaconPins {
+  const o = mapOffsets(schema)
   let p = parseDat(pins)
   let m = parseDat(misc)
+  if (schema) {
+    assertDatTableCanary('EndgameMapPins', p, schema)
+    assertDatTableCanary('MiscAnimated', m, schema)
+  }
   const hashes = new Set<number>()
-  for (let r = 0; r < m.rowCount; r++) hashes.add(m.buffer.readUInt32LE(m.fixedStart + r * m.rowLen + MISC_HASH))
+  for (let r = 0; r < m.rowCount; r++) hashes.add(m.buffer.readUInt32LE(m.fixedStart + r * m.rowLen + o.miscHash))
   const newMisc = new Map<number, number>()
   const additions: { path: string; data: Buffer }[] = sourcePins.length
     ? [
@@ -327,22 +387,22 @@ export function buildBeaconPins(
   const markedMisc = (src: number): number => {
     const done = newMisc.get(src)
     if (done !== undefined) return done
-    const srcAo = readCellString(m, src, MISC_AO_COL)
+    const srcAo = readCellString(m, src, o.miscAoCol)
     const file = srcAo.split('/').pop() ?? ''
     const newAo = `${srcAo.slice(0, srcAo.length - file.length)}pot_marked_${file}`
     additions.push({ path: newAo.toLowerCase(), data: beaconPinAo(readAo(srcAo.toLowerCase())) })
-    const id = `${MARKED_PIN_PREFIX}${readCellString(m, src, MISC_ID_COL)}`
+    const id = `${MARKED_PIN_PREFIX}${readCellString(m, src, o.miscIdCol)}`
     let hash = fnv1a(id)
     while (hashes.has(hash)) hash = (hash + 1) >>> 0
     hashes.add(hash)
     const row = copyRow(m, src)
-    row.writeUInt32LE(hash, MISC_HASH)
+    row.writeUInt32LE(hash, o.miscHash)
     const target = m.rowCount
     m = parseDat(appendRow(m, row))
     m = parseDat(
       rewriteCells(m, [
-        { row: target, col: MISC_ID_COL, newValue: id },
-        { row: target, col: MISC_AO_COL, newValue: newAo }
+        { row: target, col: o.miscIdCol, newValue: id },
+        { row: target, col: o.miscAoCol, newValue: newAo }
       ])
     )
     newMisc.set(src, target)
@@ -351,14 +411,14 @@ export function buildBeaconPins(
 
   for (const pin of sourcePins) {
     const row = copyRow(p, pin)
-    for (const col of PIN_STATE_COLS) {
+    for (const col of o.pinStateCols) {
       const src = readForeignRowId(p, pin, col)
       if (src !== null) setRowForeignId(row, col, markedMisc(src))
     }
     const target = p.rowCount
     p = parseDat(appendRow(p, row))
     p = parseDat(
-      rewriteCells(p, [{ row: target, col: PIN_ID_COL, newValue: `${MARKED_PIN_PREFIX}${readCellString(p, pin, PIN_ID_COL)}` }])
+      rewriteCells(p, [{ row: target, col: o.pinIdCol, newValue: `${MARKED_PIN_PREFIX}${readCellString(p, pin, o.pinIdCol)}` }])
     )
     rows.set(pin, target)
   }
@@ -377,14 +437,21 @@ export function markEndgameMaps(
   egmBuf: Buffer,
   waEn: Buffer,
   maps: Record<string, MapMark>,
-  pinRows: Map<number, number>
+  pinRows: Map<number, number>,
+  schema?: DatSchemaFile | null
 ): Buffer | null {
+  const o = mapOffsets(schema)
   const egm = parseDat(egmBuf)
-  if (egm.rowLen < EGM_CORRUPTED_PIN + 16) throw new Error('endgamemaps 行宽不足，列偏移可能已变')
+  const wa = parseDat(waEn)
+  if (schema) {
+    assertDatTableCanary('EndgameMaps', egm, schema)
+    assertDatTableCanary('WorldAreas', wa, schema)
+  }
+  if (egm.rowLen < Math.max(...o.egmBeamCols) + 16) throw new Error('endgamemaps 行宽不足，列偏移可能已变')
   const edits: { row: number; colOffset: number; id: number }[] = []
-  for (const [row, m] of markedEgmRows(egm, parseDat(waEn), maps)) {
+  for (const [row, m] of markedEgmRows(egm, wa, maps, o.egmArea, o.waIdCol)) {
     if (!m.beam) continue
-    for (const col of EGM_BEAM_PIN_COLS) {
+    for (const col of o.egmBeamCols) {
       const pin = readForeignRowId(egm, row, col)
       const marked = pin === null ? undefined : pinRows.get(pin)
       if (marked !== undefined) edits.push({ row, colOffset: col, id: marked })
@@ -394,16 +461,26 @@ export function markEndgameMaps(
 }
 
 /** 改写客户端语言版 worldareas：重点地图名改为「★地图名 备注」，亮绿。 */
-export function markAreaNames(waLoc: Buffer, waEn: Buffer, maps: Record<string, MapMark>): Buffer | null {
+export function markAreaNames(
+  waLoc: Buffer,
+  waEn: Buffer,
+  maps: Record<string, MapMark>,
+  schema?: DatSchemaFile | null
+): Buffer | null {
+  const o = mapOffsets(schema)
   const waL = parseDat(waLoc)
   const waE = parseDat(waEn)
+  if (schema) {
+    assertDatTableCanary('WorldAreas', waE, schema)
+    if (waLoc !== waEn) assertDatTableCanary('WorldAreas', waL, schema)
+  }
   if (waL.rowCount !== waE.rowCount) throw new Error('worldareas 语言表与英文表行数不一致')
-  const rows = areaRows(waE)
+  const rows = areaRows(waE, o.waIdCol)
   const edits: CellEdit[] = []
   for (const id of Object.keys(maps)) {
     const r = rows.get(id)
     if (r === undefined) continue
-    edits.push({ row: r, col: WA_NAME_COL, newValue: markName(readCellString(waL, r, WA_NAME_COL), maps[id].note) })
+    edits.push({ row: r, col: o.waNameCol, newValue: markName(readCellString(waL, r, o.waNameCol), maps[id].note) })
   }
   return edits.length ? rewriteCells(waL, edits) : null
 }

@@ -1,20 +1,25 @@
 /**
- * 石板（Precursor Tablet）筛选正则：类型 + 剩余次数 → 游戏搜索片段内容（未加引号，视图统一 quote）。
- * 类型缩写与次数 token 移植自 poe2.re TabletResult.ts（0.5 已验证）：
- * 类型匹配物品名行（rra/tual/liri/eac/byss/empl/eer + 本地补 xped），次数匹配 "N us(es remaining)"。
- * 词缀部分统一走条件组（groups.ts）。纯函数、零依赖。
+ * 石板 / 碑牌（Tablet）筛选正则：类型 + 剩余次数 + 腐化 + 稀有度 → 游戏搜索片段内容（未加引号，视图统一 quote）。
+ * 同时支持英文客户端（en）与繁中原版客户端（tw，1.0.0 实机 `剩餘10次使用` / `裂痕碑牌` 校验）。
+ * 1.0.0 剩余次数上限放宽至 20。词缀部分统一走条件组（groups.ts）。纯函数、零依赖。
  * author: wangjie
  */
+import type { RegexClientLang } from '../regex-presets'
+import { rarityToken, type VendorRarity } from './vendor'
 
 /** 石板结构化条件 */
 export interface TabletFilters {
   /** 类型（item_class code 多选=OR；空/全选=不筛） */
   types?: string[]
-  /** 剩余使用次数 ≥N（1-18） */
+  /** 剩余使用次数 ≥N（1-20） */
   usesRemaining?: number
+  /** true=仅腐化 / false=仅未腐化 / 缺省=不限 */
+  corrupted?: boolean
+  /** 稀有度多选（全选/空=不筛） */
+  itemRarity?: VendorRarity[]
 }
 
-/** item_class code → 物品名行缩写（poe2.re 验证片段；Expedition 竞品缺失，按同法取最短区分段） */
+/** item_class code → 英文物品名行缩写 */
 export const TABLET_TYPE_ABBR: Record<string, string> = {
   'Irradiated Tablet': 'rra',
   'Ritual Tablet': 'tual',
@@ -26,22 +31,54 @@ export const TABLET_TYPE_ABBR: Record<string, string> = {
   'Expedition Tablet': 'xped'
 }
 
-/** 类型片段：单选 `rra` / 多选 `(rra|tual)`；空或全选（8 类）=不筛 */
-export function tabletTypeToken(types: string[] | undefined): string | null {
-  if (!types || types.length === 0) return null
-  const abbrs = types.map((t) => TABLET_TYPE_ABBR[t]).filter((a): a is string => !!a)
-  if (abbrs.length === 0 || abbrs.length >= Object.keys(TABLET_TYPE_ABBR).length) return null
-  return abbrs.length === 1 ? abbrs[0] : `(${abbrs.join('|')})`
+/** item_class code → 繁中原版碑牌类型前缀（拼「碑牌」精准锁定底材行，不与词缀正文碰撞） */
+export const TABLET_TYPE_TW: Record<string, string> = {
+  'Irradiated Tablet': '輻照',
+  'Ritual Tablet': '祭祀',
+  'Delirium Tablet': '譫妄',
+  'Breach Tablet': '裂痕',
+  'Abyss Tablet': '深淵',
+  'Temple Tablet': '神廟',
+  'Overseer Tablet': '總督',
+  'Expedition Tablet': '探險'
 }
 
-/** 剩余次数 ≥N 片段：`(N-9|1[0-8]) us`（上限 18，poe2.re 格式，比通用 numberGte 更紧） */
-export function usesToken(n: number | undefined): string | null {
-  if (n == null || n < 1 || n > 18) return null
-  if (n < 10) return `(${n === 9 ? '9' : `[${n}-9]`}|1[0-8]) us`
-  return n === 18 ? '18 us' : `1[${n % 10}-8] us`
+/** 类型片段：EN `rra` / `(rra|tual)`；TW `輻照碑牌` / `(輻照|祭祀)碑牌`；空或全选（8 类）=不筛 */
+export function tabletTypeToken(types: string[] | undefined, lang: RegexClientLang = 'en'): string | null {
+  if (!types || types.length === 0) return null
+  const table = lang === 'tw' ? TABLET_TYPE_TW : TABLET_TYPE_ABBR
+  const abbrs = types.map((t) => table[t]).filter((a): a is string => !!a)
+  if (abbrs.length === 0 || abbrs.length >= Object.keys(table).length) return null
+  const core = abbrs.length === 1 ? abbrs[0] : `(${abbrs.join('|')})`
+  return lang === 'tw' ? `${core}碑牌` : core
+}
+
+/** 剩余次数 ≥N 片段（上限 20）：EN `([n-9]|1\d|20) us` / TW `剩餘([n-9]|1\d|20)次` */
+export function usesToken(n: number | undefined, lang: RegexClientLang = 'en'): string | null {
+  if (n == null || n < 1 || n > 20) return null
+  const q = Math.floor(n)
+  let expr: string
+  if (q < 10) {
+    const unit = q === 9 ? '9' : `[${q}-9]`
+    expr = `(${unit}|1\\d|20)`
+  } else if (q === 10) {
+    expr = '(1\\d|20)'
+  } else if (q < 20) {
+    const d = q % 10
+    expr = `(${d === 9 ? '19' : `1[${d}-9]`}|20)`
+  } else {
+    expr = '20'
+  }
+  return lang === 'tw' ? `剩餘${expr}次` : `${expr} us`
 }
 
 /** 编译石板结构化条件为片段内容数组（不含词缀条件组） */
-export function buildTabletRegex(f: TabletFilters): string[] {
-  return [tabletTypeToken(f.types), usesToken(f.usesRemaining)].filter((s): s is string => s !== null)
+export function buildTabletRegex(f: TabletFilters, lang: RegexClientLang = 'en'): string[] {
+  const tw = lang === 'tw'
+  return [
+    tabletTypeToken(f.types, lang),
+    usesToken(f.usesRemaining, lang),
+    rarityToken(f.itemRarity, lang),
+    f.corrupted == null ? null : f.corrupted ? (tw ? '已汙染' : 'corr') : (tw ? '!已汙染' : '!corr')
+  ].filter((s): s is string => s !== null)
 }

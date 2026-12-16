@@ -5,7 +5,8 @@
 import { describe, it, expect } from 'vitest'
 import type { PricesCache } from '../../../src/shared/prices'
 import { parseDat, readColumn, type StringColumn } from '../../../src/main/l10n/datc64'
-import { buildNameEdits, generatePlan, type PlanIO, L10N_PATHS } from '../../../src/main/l10n/plan'
+import { buildNameEdits, generatePlan, l10nTablePaths, type PlanIO, L10N_PATHS } from '../../../src/main/l10n/plan'
+import { assertDatTableCanary, type DatSchemaFile } from '../../../src/main/l10n/dat-schema'
 import { buildPriceSuffixMap } from '../../../src/main/l10n/price-inject'
 import { buildDat } from './fixtures/build-dat'
 
@@ -90,5 +91,29 @@ describe('generatePlan', () => {
     const names = readColumn(parseDat(io.readFile(words.srcFile)), { name: 'Text', offset: 48 })
     expect(names[0]).toBe('時空之影 20D') // 2000 exalted / divine 100 = 20 Divine
     expect(names[1]).toBe('其他字') // 无价条目不动
+  })
+
+  it('l10nTablePaths 按 clientLang 拼接语言目录', () => {
+    expect(l10nTablePaths('english').baseLoc).toBe('data/balance/baseitemtypes.datc64')
+    expect(l10nTablePaths('traditional chinese').baseLoc).toBe('data/balance/traditional chinese/baseitemtypes.datc64')
+  })
+
+  it('dat-schema 金丝雀校验：列偏移错位时立即抛错阻止写盘', () => {
+    const schema: DatSchemaFile = {
+      schemaVersion: 1,
+      gameVersion: '1.0.0',
+      tables: {
+        BaseItemTypes: {
+          path: 'data/balance/baseitemtypes.datc64',
+          columns: { Name: { offset: 32, type: 'string' } },
+          canary: { stringCol: 'Name', anchors: ['Chaos Orb'] }
+        }
+      }
+    }
+    const okDat = parseDat(buildDat(1, 40, [{ offset: 32, values: ['Chaos Orb'] }]))
+    expect(() => assertDatTableCanary('BaseItemTypes', okDat, schema)).not.toThrow()
+
+    const badDat = parseDat(buildDat(1, 40, [{ offset: 32, values: ['Corrupted Garbage'] }]))
+    expect(() => assertDatTableCanary('BaseItemTypes', badDat, schema)).toThrow()
   })
 })

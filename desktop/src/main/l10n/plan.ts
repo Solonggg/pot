@@ -12,9 +12,11 @@
  * author: wangjie
  */
 import type { PricesCache } from '@shared/prices'
+import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { CellEdit, DatTable, StringColumn } from './datc64'
 import { parseDat, readColumn, rewriteCells } from './datc64'
+import { assertDatTableCanary, schemaColOffset } from './dat-schema'
 import { buildPriceSuffixMap, buildUniquePriceSuffixMap } from './price-inject'
 
 /** 汉化域开关。 */
@@ -40,9 +42,35 @@ export const L10N_PATHS = {
   wordsTw: 'data/balance/traditional chinese/words.datc64'
 } as const
 
-/** 名称表的显示名列定义（真实数据探针校准）。 */
+/** 按客户端语言解析名称表路径；英文客户端直接修改基准表。 */
+export function l10nTablePaths(clientLang = 'traditional chinese'): {
+  baseEn: string
+  baseLoc: string
+  wordsEn: string
+  wordsLoc: string
+} {
+  const lang = clientLang.trim().toLowerCase()
+  const loc = (name: string): string =>
+    !lang || lang === 'english' ? `data/balance/${name}.datc64` : `data/balance/${lang}/${name}.datc64`
+  return {
+    baseEn: L10N_PATHS.baseEn,
+    baseLoc: loc('baseitemtypes'),
+    wordsEn: L10N_PATHS.wordsEn,
+    wordsLoc: loc('words')
+  }
+}
+
+/** 名称表的显示名列定义（优先读取 dat-schema.json，缺省退回实测偏移）。 */
 export const nameColBase: StringColumn = { name: 'Name', offset: 32, localized: true }
 export const nameColWords: StringColumn = { name: 'Text', offset: 48, localized: true }
+
+function resolveBaseNameCol(schema?: DatSchemaFile | null): StringColumn {
+  return { name: 'Name', offset: schemaColOffset('BaseItemTypes', 'Name', 32, schema), localized: true }
+}
+
+function resolveWordsTextCol(schema?: DatSchemaFile | null): StringColumn {
+  return { name: 'Text', offset: schemaColOffset('Words', 'Text', 48, schema), localized: true }
+}
 
 /**
  * 计算名称表（BaseItemTypes / Words）繁中侧的替换单元格集合：英文名命中价格后缀 → 追加到繁中显示名。
@@ -76,6 +104,10 @@ export interface PlanIO {
   writeTemp(name: string, data: Buffer): string
   /** 价格缓存（可空）。 */
   priceCache: PricesCache | null
+  /** 客户端语言（缺省为 traditional chinese）。 */
+  clientLang?: string
+  /** 可选运行时 dat-schema（提供时在改写前执行金丝雀校验）。 */
+  datSchema?: DatSchemaFile | null
 }
 
 /** 完整生成 PatchPlan。无实际改动的文件不进 replacements。 */
@@ -83,41 +115,47 @@ export async function generatePlan(toggles: L10nToggles, io: PlanIO): Promise<Pa
   const replacements: Replacement[] = []
   if (!toggles.priceInject || !io.priceCache) return { replacements }
 
-  const extracted = await io.extract([
-    L10N_PATHS.baseTw,
-    L10N_PATHS.wordsTw,
-    L10N_PATHS.baseEn,
-    L10N_PATHS.wordsEn
-  ])
+  const paths = l10nTablePaths(io.clientLang)
+  const extractPaths = [...new Set([paths.baseLoc, paths.wordsLoc, paths.baseEn, paths.wordsEn])]
+  const extracted = await io.extract(extractPaths)
+  const schema = io.datSchema
   const nameTables: {
-    twPath: string
+    tableName: 'BaseItemTypes' | 'Words'
+    locPath: string
     enPath: string
     col: StringColumn
     tempName: string
     suffixMap: (cache: PricesCache) => Map<string, string>
   }[] = [
     {
-      twPath: L10N_PATHS.baseTw,
-      enPath: L10N_PATHS.baseEn,
-      col: nameColBase,
-      tempName: 'baseitemtypes.tw.datc64',
+      tableName: 'BaseItemTypes',
+      locPath: paths.baseLoc,
+      enPath: paths.baseEn,
+      col: resolveBaseNameCol(schema),
+      tempName: 'baseitemtypes.loc.datc64',
       suffixMap: buildPriceSuffixMap
     },
     {
-      twPath: L10N_PATHS.wordsTw,
-      enPath: L10N_PATHS.wordsEn,
-      col: nameColWords,
-      tempName: 'words.tw.datc64',
+      tableName: 'Words',
+      locPath: paths.wordsLoc,
+      enPath: paths.wordsEn,
+      col: resolveWordsTextCol(schema),
+      tempName: 'words.loc.datc64',
       suffixMap: buildUniquePriceSuffixMap
     }
   ]
   for (const t of nameTables) {
-    const tw = parseDat(io.readFile(extracted[t.twPath]))
-    const enNames = readColumn(parseDat(io.readFile(extracted[t.enPath])), t.col)
-    const edits = buildNameEdits(tw, enNames, t.col, t.suffixMap(io.priceCache))
+    const loc = parseDat(io.readFile(extracted[t.locPath]))
+    const en = t.locPath === t.enPath ? loc : parseDat(io.readFile(extracted[t.enPath]))
+    if (schema) {
+      assertDatTableCanary(t.tableName, en, schema)
+      if (loc !== en) assertDatTableCanary(t.tableName, loc, schema)
+    }
+    const enNames = readColumn(en, t.col)
+    const edits = buildNameEdits(loc, enNames, t.col, t.suffixMap(io.priceCache))
     if (edits.length > 0) {
-      const file = io.writeTemp(t.tempName, rewriteCells(tw, edits))
-      replacements.push({ path: t.twPath, srcFile: file })
+      const file = io.writeTemp(t.tempName, rewriteCells(loc, edits))
+      replacements.push({ path: t.locPath, srcFile: file })
     }
   }
   return { replacements }

@@ -54,6 +54,7 @@ import { appendOpLog, buildOpEntry, readOpLog } from './oplog'
 import { applyPatches, restorePatches, type ApplyDeps, type EffectiveOptions, type RestoreDomain } from './apply'
 import type { PatchPlan } from './types'
 import { generatePlan, type L10nToggles, type PlanIO } from '../l10n/plan'
+import { loadDatSchema } from '../l10n/dat-schema'
 import { buildAtlasPlan } from '../atlas/plan'
 import { loadAtlasMarks } from '@shared/gamedb/load'
 import { anyAtlasMarks, atlasSnapshot, normalizeAtlasMarks, type AtlasMarksConfig, type AtlasMarksData } from '@shared/atlas-marks'
@@ -413,7 +414,9 @@ function makeL10nIo(gamePath: string, workDir: string, indexFile: string | null)
       writeFileSync(file, data)
       return file
     },
-    priceCache: readPricesCache()
+    priceCache: readPricesCache(),
+    clientLang: loadSettings().clientLang,
+    datSchema: loadDatSchema()
   }
 }
 
@@ -499,7 +502,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           const file = join(workDir, `atlas_${name.replace(/[\/:*?"<>|]/g, '_')}`)
           writeFileSync(file, data)
           return file
-        }
+        },
+        datSchema: loadDatSchema()
       })
     },
     async buildFxPlan(
@@ -547,6 +551,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           cxTabIcons: !!toggles.cxTabIcons,
           clientLang: loadSettings().clientLang,
           overlay,
+          datSchema: loadDatSchema(),
           // 清场变换增量进度 → transform 阶段增量推送。
           onProgress: (done, total) => push({ stage: 'transform', done, total })
         },

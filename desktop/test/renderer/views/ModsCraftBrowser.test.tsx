@@ -449,10 +449,10 @@ describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
     expect(short.querySelectorAll('span').length).toBe(0)
   })
 
-  it('副手按钮：箭袋/塔盾/圆盾/轻盾/法器为纯基底名（1.0.0 盾牌拆分）', () => {
+  it('副手按钮：箭袋/塔盾/圆盾/纹章盾/轻盾/法器为纯基底名（1.0.0 盾牌拆分）', () => {
     const { container } = render(<ModsCraftBrowser lang="cn" />)
     expect(grpBtnTexts(container as HTMLElement, '副手')).toEqual([
-      '箭袋', '塔盾', '圆盾', '轻盾', '法器'
+      '箭袋', '塔盾', '圆盾', '纹章盾', '轻盾', '法器'
     ])
   })
 

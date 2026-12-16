@@ -25,6 +25,7 @@ import {
   writeMeta
 } from '../gamedata/sqlite'
 import { fetchWithTimeout } from '../lib/http'
+import { invalidateDatSchemaCache } from '../l10n/dat-schema'
 import { sharedPath } from '../lib/paths'
 
 /** 当前客户端支持的最高 game.db PRAGMA user_version。 */
@@ -266,6 +267,7 @@ export async function applyManifestUpdate(push: (ev: DataSyncProgress) => void):
         const dsBytes = new Uint8Array(await dsRes.arrayBuffer())
         if (sha256Hex(dsBytes) === remote.datSchema.sha256) {
           writeBytesAtomic(join(app.getPath('userData'), 'dat-schema.json'), dsBytes)
+          invalidateDatSchemaCache()
         }
       }
     } catch {

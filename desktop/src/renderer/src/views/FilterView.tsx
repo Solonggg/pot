@@ -12,8 +12,11 @@ import {
   TIERS,
   type Cell,
   type FilterCatalogItem,
+  type FilterPreviewResult,
+  type FilterRebalanceResult,
   type ItemFilterConfig,
   type ItemFilterStatus,
+  type ProfileId,
   type RuleOverride,
   type SectionId
 } from '@shared/filter/model'
@@ -25,8 +28,8 @@ import { Select } from '../components/Select'
 import { fxAssetSrc } from '../lib/icon'
 import { getFilterCatalog, peekFilterCatalog } from '../lib/gamedataCache'
 import { RuleDetail } from './filter/RuleDetail'
-import { FilterApplyPanel, VoicePackPanel } from './filter/FilterSide'
-import { cellOptions, condChip, groupChip, itemName, PlayIcon, playVoice, resolvedVoice, tierVars, tri, voiceLabel } from './filter/shared'
+import { FilterApplyPanel, PriceRebalancePanel, VoicePackPanel } from './filter/FilterSide'
+import { cellOptions, className, condChip, groupChip, itemName, PlayIcon, playVoice, resolvedVoice, tierVars, tri, voiceLabel } from './filter/shared'
 
 const params = new URLSearchParams(window.location.search)
 const initialSel = params.get('fltSel') && RULE_BY_ID[params.get('fltSel')!] ? params.get('fltSel')! : 'quest'
@@ -56,6 +59,15 @@ export function FilterView(): JSX.Element {
   const deferredQuery = useDeferredValue(query)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [keepManual, setKeepManual] = useState(true)
+  const [rebalanceBusy, setRebalanceBusy] = useState(false)
+  const [rebalanceResult, setRebalanceResult] = useState<FilterRebalanceResult | null>(null)
+  const [undoConfig, setUndoConfig] = useState<ItemFilterConfig | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const [previewProfile, setPreviewProfile] = useState<ProfileId>('late')
+  const [previewData, setPreviewData] = useState<FilterPreviewResult | null>(null)
+  const [previewBusy, setPreviewBusy] = useState(false)
+  const [previewCopied, setPreviewCopied] = useState(false)
   const pageRef = useRef<HTMLDivElement>(null)
 
   const refresh = useCallback(() => {
@@ -108,16 +120,71 @@ export function FilterView(): JSX.Element {
     [voiced, config.rules, files]
   )
 
+  useEffect(() => {
+    if (!previewOpen) return
+    let alive = true
+    setPreviewBusy(true)
+    void window.pot.filter
+      .preview(previewProfile, config)
+      .then((res) => {
+        if (alive) setPreviewData(res)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (alive) setPreviewBusy(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [previewOpen, previewProfile, config])
+
+  useEffect(() => {
+    if (!previewOpen) return
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setPreviewOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [previewOpen])
+
   const visible = useMemo(() => {
     const q = deferredQuery.trim().toLowerCase()
     return RULES.filter((r) => {
       if (section !== 'all' && r.section !== section) return false
       if (!q) return true
       if (Object.values(r.name).some((n) => n.toLowerCase().includes(q))) return true
-      const names = [...ruleConds(r, config.rules[r.id]).flatMap((c) => (c.key === 'base' ? c.values : [])), ...TIERS.flatMap((x) => r.groups?.[x] ?? [])]
+      const conds = ruleConds(r, config.rules[r.id])
+      for (const c of conds) {
+        if (c.key === 'class' && c.values.some((v) => v.toLowerCase().includes(q) || className(v, lang).toLowerCase().includes(q))) return true
+        if (c.key === 'mods' && c.values.some((v) => v.toLowerCase().includes(q))) return true
+      }
+      const names = [...conds.flatMap((c) => (c.key === 'base' ? c.values : [])), ...TIERS.flatMap((x) => r.groups?.[x] ?? [])]
       return names.some((en) => en.toLowerCase().includes(q) || itemName(en, items, lang).toLowerCase().includes(q))
     })
   }, [section, deferredQuery, config.rules, items, lang])
+
+  const handleRebalance = async (): Promise<void> => {
+    setRebalanceBusy(true)
+    try {
+      const res = await window.pot.filter.rebalanceByPrices(keepManual)
+      setRebalanceResult(res)
+      if (res.ok && res.nextConfig) {
+        setUndoConfig(config)
+        save(res.nextConfig)
+      }
+    } catch (err) {
+      setRebalanceResult({ ok: false, error: err instanceof Error ? err.message : String(err) })
+    } finally {
+      setRebalanceBusy(false)
+    }
+  }
+
+  const handleUndoRebalance = (): void => {
+    if (!undoConfig) return
+    save(undoConfig)
+    setUndoConfig(null)
+    setRebalanceResult(null)
+  }
 
   const run = async (fn: () => Promise<{ ok: boolean; error?: string }>): Promise<void> => {
     setBusy(true)
@@ -249,6 +316,16 @@ export function FilterView(): JSX.Element {
             <RuleDetail key={rule.id} rule={rule} ov={config.rules[rule.id]} items={items} lang={lang} pack={pack} t={t} onChange={(ov) => setRule(rule.id, ov)} />
           )}
           <VoicePackPanel status={status} value={pack?.name ?? null} matched={matched} total={voiced.length} t={t} onChange={(p) => save({ ...config, voicePack: p })} />
+          <PriceRebalancePanel
+            busy={rebalanceBusy}
+            keepManual={keepManual}
+            result={rebalanceResult}
+            canUndo={!!undoConfig}
+            t={t}
+            onKeepManualChange={setKeepManual}
+            onRebalance={() => void handleRebalance()}
+            onUndo={handleUndoRebalance}
+          />
           <FilterApplyPanel
             status={status}
             busy={busy}
@@ -256,9 +333,58 @@ export function FilterView(): JSX.Element {
             t={t}
             onApply={() => void run(() => window.pot.filter.apply())}
             onRemove={() => void run(() => window.pot.filter.remove())}
+            onPreview={() => setPreviewOpen(true)}
           />
         </aside>
       </div>
+      {previewOpen && (
+        <div className="flt-modal-backdrop" onClick={() => setPreviewOpen(false)}>
+          <div className="flt-modal" role="dialog" aria-modal="true" aria-label={t('filter.preview.title')} onClick={(e) => e.stopPropagation()}>
+            <div className="flt-modal-head">
+              <h4>{t('filter.preview.title')}</h4>
+              <div className="seg-group">
+                {PROFILES.map((p) => (
+                  <button key={p} type="button" className="seg-btn" aria-pressed={previewProfile === p} onClick={() => setPreviewProfile(p)}>
+                    {t(`filter.profile.${p}`)}
+                  </button>
+                ))}
+              </div>
+              <div className="flt-modal-actions">
+                <button
+                  type="button"
+                  className="btn sm"
+                  disabled={!previewData?.text}
+                  onClick={() => {
+                    if (!previewData?.text) return
+                    void navigator.clipboard.writeText(previewData.text)
+                    setPreviewCopied(true)
+                    setTimeout(() => setPreviewCopied(false), 1500)
+                  }}
+                >
+                  {previewCopied ? t('filter.apply.copied') : t('filter.preview.copy')}
+                </button>
+                <button type="button" className="btn ghost sm" onClick={() => setPreviewOpen(false)}>
+                  {t('filter.preview.close')}
+                </button>
+              </div>
+            </div>
+            {previewData && (
+              <div className="flt-modal-meta">
+                <span className="flt-file">{previewData.file}.filter</span>
+                <span>{t('filter.preview.stats', { blocks: previewData.blocks, lines: previewData.lines })}</span>
+              </div>
+            )}
+            {previewData && previewData.warnings.length > 0 && (
+              <div className="flt-modal-warn">
+                {t('filter.preview.warnings', { n: previewData.warnings.length })}
+                {': '}
+                {previewData.warnings.map((w) => `${w.ruleId}(${w.detail ?? w.code})`).join(' · ')}
+              </div>
+            )}
+            <pre className="flt-modal-code">{previewBusy ? t('filter.preview.loading') : (previewData?.text ?? '')}</pre>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

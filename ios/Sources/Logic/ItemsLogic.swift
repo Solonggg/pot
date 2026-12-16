@@ -13,11 +13,11 @@ let ITEM_CLASS_GROUPS: [String: [String]] = [
     "weapon": [
         "Claws", "Daggers", "Wands", "One_Hand_Swords", "One_Hand_Axes", "One_Hand_Maces",
         "Sceptres", "Spears", "Flails", "Bows", "Staves", "Two_Hand_Swords", "Two_Hand_Axes",
-        "Two_Hand_Maces", "Quarterstaves", "Crossbows", "Traps"
+        "Two_Hand_Maces", "Quarterstaves", "Crossbows", "Talismans", "Traps"
     ],
     "offhand": ["Quivers", "Tower_Shields", "Targes", "Crest_Shields", "Bucklers", "Foci"],
     "armour": ["Gloves", "Boots", "Body_Armours", "Helmets"],
-    "jewellery": ["Amulets", "Rings", "Belts", "Talismans"],
+    "jewellery": ["Amulets", "Rings", "Belts"],
     "flask": ["Life_Flasks", "Mana_Flasks", "Charms"],
     "jewel": ["Jewels"],
     "currency": [

@@ -13,6 +13,7 @@ import {
   TIERS,
   type Cell,
   type Cond,
+  type FilterValidationWarning,
   type ItemFilterConfig,
   type ListCond,
   type ProfileId,
@@ -22,11 +23,13 @@ import {
 } from './model'
 import { RULES } from './rules'
 
-/** 语音上下文：所选语音包的文件名集合，以及按英文名取中文名（用于按物品名匹配语音）。 */
+/** 语音上下文：所选语音包的文件名集合，以及按英文名取候选语音名（简中 / 市场别名 / 繁中 / 英文）。 */
 export interface VoiceContext {
   pack: string | null
   files: Set<string>
   cnName(en: string): string | undefined
+  /** 可选多候选名（优先于 cnName），用于兼容简中/繁中/市场译名差异。 */
+  voiceNames?(en: string): string[]
 }
 
 /** 实际使用的语音包：玩家选过就用所选（null 为不用）；没选过时取规则语音匹配最多的语音包。 */
@@ -88,11 +91,13 @@ function styleLines(tier: Tier | 'dim', rule: Rule): string[] {
   return out
 }
 
-/** 声音行：file 为语音包里的文件名，null 用内置提示音；返回空数组表示不播放。 */
+/** 声音行：file 为语音包里的文件名，使用 CustomAlertSoundOptional + PlayAlertSound 兜底（缺文件不会导致过滤器加载失败）。 */
 function soundLines(tier: Tier | 'dim', file: string | null, ctx: VoiceContext): string[] {
   const s = TIER_STYLE[tier].sound ?? [200, 2]
-  const line = file && ctx.pack ? `CustomAlertSound "${ctx.pack}/${file}.mp3" ${s[0]}` : `PlayAlertSound ${s[1]} ${s[0]}`
-  return [line, 'DisableDropSound']
+  if (file && ctx.pack) {
+    return [`PlayAlertSound ${s[1]} ${s[0]}`, `CustomAlertSoundOptional "${ctx.pack}/${file}.mp3" ${s[0]}`, 'DisableDropSound']
+  }
+  return [`PlayAlertSound ${s[1]} ${s[0]}`, 'DisableDropSound']
 }
 
 /** 规则在该档位用的语音：返回文件名、null（内置提示音）或 undefined（不播放）。 */
@@ -123,8 +128,12 @@ function showBlocks(rule: Rule, tier: Tier | 'dim', conds: string[], bases: stri
   const rest: string[] = []
   const auto = (ov?.voice ?? 'auto') === 'auto' && ctx.pack && TIER_STYLE[tier].sound
   for (const b of bases) {
-    const cn = auto ? ctx.cnName(b) : undefined
-    if (cn && ctx.files.has(cn)) own.set(cn, [...(own.get(cn) ?? []), b])
+    let matched: string | undefined
+    if (auto) {
+      const candidates = ctx.voiceNames ? ctx.voiceNames(b) : [ctx.cnName(b)].filter((x): x is string => !!x)
+      matched = candidates.find((name) => ctx.files.has(name))
+    }
+    if (matched) own.set(matched, [...(own.get(matched) ?? []), b])
     else rest.push(b)
   }
   const out = [...own].map(([file, names]) => block(true, rule, [...conds, `BaseType == ${q(names)}`], withSound(file)))
@@ -137,6 +146,8 @@ const rank = (t: Tier): number => TIERS.indexOf(t)
 function ruleBlocks(rule: Rule, cell: Cell, ov: RuleOverride | undefined, ctx: VoiceContext): string[] {
   if (cell === 'off') return []
   const all = ruleConds(rule, ov)
+  // 任何列表条件为空时跳过生成，避免无意产出全局无条件 Show/Hide 误伤全盘掉落
+  if (all.some((c) => 'values' in c && c.values.length === 0)) return []
   if (rule.groups) {
     const conds = all.map(condLine).filter((l): l is string => l !== null)
     const buckets = groupBuckets(rule, ov)
@@ -151,14 +162,35 @@ function ruleBlocks(rule: Rule, cell: Cell, ov: RuleOverride | undefined, ctx: V
     if (buckets.hide.length) out.push(block(false, rule, [...conds, `BaseType == ${q(buckets.hide)}`], []))
     return out
   }
-  // 普通规则：按全名列举的基底参与按物品名匹配语音，其余条件原样写出
-  const exact = all.find((c): c is ListCond => c.key === 'base' && !c.partial)
+  // 普通规则：合并多条全名 BaseType 条件（防同类条件重复 AND 导致永不命中），并参与按物品名匹配语音
+  const exactConds = all.filter((c): c is ListCond => c.key === 'base' && !c.partial)
+  const exactBases = [...new Set(exactConds.flatMap((c) => c.values))]
   const conds = all
-    .filter((c) => c !== exact)
+    .filter((c) => !(c.key === 'base' && !c.partial))
     .map(condLine)
     .filter((l): l is string => l !== null)
-  if (cell === 'hide') return [block(false, rule, exact && exact.values.length ? [...conds, `BaseType == ${q(exact.values)}`] : conds, [])]
-  return showBlocks(rule, cell, conds, exact && exact.values.length ? exact.values : null, ov, ctx)
+  if (cell === 'hide') return [block(false, rule, exactBases.length ? [...conds, `BaseType == ${q(exactBases)}`] : conds, [])]
+  return showBlocks(rule, cell, conds, exactBases.length ? exactBases : null, ov, ctx)
+}
+
+/** 静态检查配置问题（空列表条件、未知物品类别），供预览与写入前提示。 */
+export function validateFilter(config: ItemFilterConfig, rules: Rule[] = RULES): FilterValidationWarning[] {
+  const out: FilterValidationWarning[] = []
+  for (const r of rules) {
+    const ov = config.rules[r.id]
+    const all = ruleConds(r, ov)
+    for (const c of all) {
+      if ('values' in c && c.values.length === 0) {
+        out.push({ ruleId: r.id, code: 'empty-list-cond', detail: c.key })
+      }
+      if (c.key === 'class') {
+        for (const v of c.values) {
+          if (!FILTER_CLASSES[v]) out.push({ ruleId: r.id, code: 'unknown-class', detail: v })
+        }
+      }
+    }
+  }
+  return out
 }
 
 export function generateFilter(profile: ProfileId, config: ItemFilterConfig, ctx: VoiceContext, rules: Rule[] = RULES): string {

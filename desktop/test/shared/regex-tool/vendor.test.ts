@@ -36,18 +36,42 @@ describe('buildVendorRegex', () => {
     expect(buildVendorRegex({ rarity: [] })).toEqual([])
   })
 
-  it('品质 ≥min 生成 y: \\+数字正则', () => {
+  it('品质 ≥min 生成 y: \\+数字正则%，不误配个位品质', () => {
     const [frag] = buildVendorRegex({ quality: { min: 20 } })
     expect(frag.startsWith('y: \\+')).toBe(true)
-    // 内嵌数字正则匹配 ≥20
-    const num = frag.replace('y: \\+', '')
-    expect(new RegExp(`^(?:${num})$`).test('20')).toBe(true)
-    expect(new RegExp(`^(?:${num})$`).test('19')).toBe(false)
+    expect(frag.endsWith('%')).toBe(true)
+    const re = new RegExp(frag, 'i')
+    expect(re.test('Quality: +20%')).toBe(true)
+    expect(re.test('Quality: +5%')).toBe(false)
+    expect(re.test('Quality: +19%')).toBe(false)
   })
 
-  it('插槽 ≥min 生成 s: 数字正则', () => {
-    const [frag] = buildVendorRegex({ sockets: { min: 3 } })
-    expect(frag.startsWith('s: ')).toBe(true)
+  it('插槽 ≥min 匹配游戏内反复 S 字符（Sockets: S S / 插槽: S S）', () => {
+    expect(buildVendorRegex({ sockets: { min: 1 } })).toEqual(['ts: S'])
+    expect(buildVendorRegex({ sockets: { min: 2 } })).toEqual(['ts: S S'])
+    expect(buildVendorRegex({ sockets: { min: 3 } })).toEqual(['ts: S S S'])
+    expect(new RegExp(buildVendorRegex({ sockets: { min: 2 } })[0]).test('Sockets: S S')).toBe(true)
+    expect(new RegExp(buildVendorRegex({ sockets: { min: 2 } })[0]).test('Sockets: S S S')).toBe(true)
+    expect(new RegExp(buildVendorRegex({ sockets: { min: 2 } })[0]).test('Sockets: S')).toBe(false)
+  })
+
+  it('繁中原版客户端原生支持商店全部结构化条件', () => {
+    const frags = buildVendorRegex(
+      { categories: ['boots', 'crestShield'], rarity: ['rare'], quality: { min: 15 }, sockets: { min: 2 }, itemLevel: { min: 82 } },
+      'tw'
+    )
+    expect(frags[0]).toBe('類: (鞋子|紋章)')
+    expect(frags[1]).toBe('度: 稀')
+    expect(new RegExp(frags[2]).test('品質: +18%')).toBe(true)
+    expect(new RegExp(frags[2]).test('品質: +5%')).toBe(false)
+    expect(frags[3]).toBe('槽: S S')
+    expect(new RegExp(frags[4]).test('物品等級: 82')).toBe(true)
+    expect(new RegExp(frags[4]).test('物品等級: 79')).toBe(false)
+  })
+
+  it('兼容旧存档 shield 展开为三类 1.0.0 盾牌', () => {
+    expect(buildVendorRegex({ categories: ['shield'] }, 'en')).toEqual(['s: (tow|cre|tar)'])
+    expect(buildVendorRegex({ categories: ['shield'] }, 'tw')).toEqual(['類: (塔盾|紋章|圓盾)'])
   })
 
   it('物等区间 min+max → m level: 区间正则', () => {
@@ -83,10 +107,12 @@ describe('buildVendorRegex', () => {
     expect(frags[4].startsWith('m level: ')).toBe(true)
   })
 
-  it('所有类别缩写非空且无正则特殊字符', () => {
+  it('所有类别缩写（EN & TW）非空且无正则特殊字符', () => {
     for (const c of VENDOR_CATEGORIES) {
       expect(c.abbr.length).toBeGreaterThan(0)
+      expect(c.tw.length).toBeGreaterThan(0)
       expect(/[.*+?^${}()|[\]\\]/.test(c.abbr)).toBe(false)
+      expect(/[.*+?^${}()|[\]\\]/.test(c.tw)).toBe(false)
     }
   })
 })

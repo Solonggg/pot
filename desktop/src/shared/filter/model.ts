@@ -46,6 +46,7 @@ export type CondKey =
   | 'rarity'
   | 'itemLevel'
   | 'areaLevel'
+  | 'dropLevel'
   | 'stack'
   | 'quality'
   | 'sockets'
@@ -58,6 +59,8 @@ export type CondKey =
   | 'armour'
   | 'evasion'
   | 'energyShield'
+  | 'ward'
+  | 'defencePercentile'
   | 'identified'
   | 'corrupted'
   | 'twiceCorrupted'
@@ -72,6 +75,7 @@ export const COND_META: Record<CondKey, { kind: CondKind; syntax: string; min?: 
   rarity: { kind: 'list', syntax: 'Rarity', def: 0 },
   itemLevel: { kind: 'num', syntax: 'ItemLevel', min: 1, max: 100, def: 82 },
   areaLevel: { kind: 'num', syntax: 'AreaLevel', min: 1, max: 100, def: 65 },
+  dropLevel: { kind: 'num', syntax: 'DropLevel', min: 1, max: 100, def: 75 },
   stack: { kind: 'num', syntax: 'StackSize', min: 1, max: 50000, def: 2 },
   quality: { kind: 'num', syntax: 'Quality', min: 0, max: 30, def: 20 },
   sockets: { kind: 'num', syntax: 'Sockets', min: 0, max: 6, def: 2 },
@@ -84,6 +88,8 @@ export const COND_META: Record<CondKey, { kind: CondKind; syntax: string; min?: 
   armour: { kind: 'num', syntax: 'BaseArmour', min: 0, max: 5000, def: 1 },
   evasion: { kind: 'num', syntax: 'BaseEvasion', min: 0, max: 5000, def: 1 },
   energyShield: { kind: 'num', syntax: 'BaseEnergyShield', min: 0, max: 5000, def: 1 },
+  ward: { kind: 'num', syntax: 'BaseWard', min: 0, max: 5000, def: 1 },
+  defencePercentile: { kind: 'num', syntax: 'BaseDefencePercentile', min: 0, max: 100, def: 80 },
   identified: { kind: 'bool', syntax: 'Identified', def: true },
   corrupted: { kind: 'bool', syntax: 'Corrupted', def: false },
   twiceCorrupted: { kind: 'bool', syntax: 'TwiceCorrupted', def: true },
@@ -194,21 +200,31 @@ export const FILTER_CLASSES: Record<string, { cn: string; tw: string; partial?: 
   'Quest Items': { cn: '任务物品', tw: '任務物品' },
   'Instance Local Items': { cn: '区域物品', tw: '區域物品' },
   'Stackable Currency': { cn: '可堆叠通货', tw: '可堆疊通貨' },
-  Incubators: { cn: '孕赐', tw: '孕賜' },
+  Incubators: { cn: '培育器', tw: '培育器' },
+  Wombgifts: { cn: '胎赠', tw: '胎贈' },
   Omen: { cn: '预兆', tw: '預兆' },
   Augment: { cn: '符文 · 灵核 · 神像', tw: '符文 · 靈核 · 神像' },
+  Tablet: { cn: '石板', tw: '碑牌' },
   Waystones: { cn: '换界石', tw: '換界石' },
   'Map Fragments': { cn: '地图碎片', tw: '地圖碎片' },
   'Pinnacle Keys': { cn: '巅峰钥匙', tw: '巔峰鑰匙' },
   'Vault Keys': { cn: '保险库钥匙', tw: '保險庫鑰匙' },
   'Expedition Logbook': { cn: '探险日志', tw: '探險日誌' },
+  'Trial Coins': { cn: '试炼硬币', tw: '試煉硬幣' },
+  'Inscribed Ultimatum': { cn: '贪婪战书', tw: '銘刻最後通牒' },
+  Coin: { cn: '硬币', tw: '硬幣' },
   'Skill Gems': { cn: '技能宝石', tw: '技能寶石' },
   'Support Gems': { cn: '辅助宝石', tw: '輔助寶石' },
+  'Uncut Skill Gems': { cn: '未切割技能宝石', tw: '未切割技能寶石' },
+  'Uncut Support Gems': { cn: '未切割辅助宝石', tw: '未切割輔助寶石' },
+  'Uncut Spirit Gems': { cn: '未切割精魂宝石', tw: '未切割精魂寶石' },
   Jewels: { cn: '珠宝', tw: '珠寶' },
   Charms: { cn: '咒符', tw: '護符' },
   'Life Flasks': { cn: '生命药剂', tw: '生命藥劑' },
   'Mana Flasks': { cn: '魔力药剂', tw: '魔力藥劑' },
   Relics: { cn: '遗物', tw: '聖物', partial: true },
+  'Transcendent Arm': { cn: '超凡手臂', tw: '超凡手臂' },
+  'Transcendent Leg': { cn: '超凡腿部', tw: '超凡腿部' },
   Amulets: { cn: '项链', tw: '項鍊' },
   Rings: { cn: '戒指', tw: '戒指' },
   Belts: { cn: '腰带', tw: '腰帶' },
@@ -216,14 +232,17 @@ export const FILTER_CLASSES: Record<string, { cn: string; tw: string; partial?: 
   Boots: { cn: '鞋子', tw: '鞋子' },
   Gloves: { cn: '手套', tw: '手套' },
   Helmets: { cn: '头盔', tw: '頭部' },
-  Shields: { cn: '盾牌', tw: '盾' },
+  'Tower Shields': { cn: '塔盾', tw: '塔盾' },
+  'Crest Shields': { cn: '纹章盾', tw: '紋章盾' },
+  Targes: { cn: '圆盾', tw: '圓盾' },
   Bucklers: { cn: '轻盾', tw: '輕盾' },
   Foci: { cn: '法器', tw: '法器' },
   Bows: { cn: '弓', tw: '弓' },
   Crossbows: { cn: '战弩', tw: '十字弓' },
   Quivers: { cn: '箭袋', tw: '箭袋' },
+  Claws: { cn: '爪', tw: '爪' },
   Daggers: { cn: '匕首', tw: '匕首' },
-  Flails: { cn: '链枷', tw: '連枷' },
+  Flails: { cn: '链枷', tw: '鏈錘' },
   Spears: { cn: '战矛', tw: '長矛' },
   Quarterstaves: { cn: '节杖', tw: '細杖' },
   Staves: { cn: '长杖', tw: '長杖' },
@@ -252,6 +271,47 @@ export interface FilterCatalogItem {
   cn: string
   tw: string
   icon: string
+  /** 市场简中别名（用于语音包兜底匹配，可能与 name_cn 不同）。 */
+  marketCn?: string
+}
+
+/** 过滤器静态校验告警。 */
+export interface FilterValidationWarning {
+  ruleId: string
+  code: 'empty-list-cond' | 'unknown-class'
+  detail?: string
+}
+
+/** 预览 .filter 返回结构。 */
+export interface FilterPreviewResult {
+  profile: ProfileId
+  file: string
+  text: string
+  lines: number
+  blocks: number
+  warnings: FilterValidationWarning[]
+}
+
+/** 按实时物价重排分档组单项变更。 */
+export interface FilterPriceChange {
+  ruleId: string
+  item: string
+  from: Tier | 'hide'
+  to: Tier
+  priceEx: number
+}
+
+/** 按实时物价重排返回结果。 */
+export interface FilterRebalanceResult {
+  ok: boolean
+  error?: 'no-prices' | string
+  league?: string
+  syncedAt?: string
+  divinePrice?: number
+  pricedCount?: number
+  skippedManual?: number
+  changes?: FilterPriceChange[]
+  nextConfig?: ItemFilterConfig
 }
 
 /** 过滤器目录状态。 */

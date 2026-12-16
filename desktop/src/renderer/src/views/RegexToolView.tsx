@@ -15,7 +15,7 @@ import {
 } from '@shared/regex-tool/vendor'
 import { buildWaystoneRegex, type WaystoneFilters } from '@shared/regex-tool/waystone'
 import { buildTabletRegex, type TabletFilters } from '@shared/regex-tool/tablet'
-import { BUILTIN_FAVORITES, type BuiltinFavorite } from '@shared/regex-tool/builtin-favorites'
+import { BUILTIN_FAVORITES, builtinOutput, type BuiltinFavorite, type BuiltinStage } from '@shared/regex-tool/builtin-favorites'
 import type { RegexPreset, RegexScene, RegexClientLang } from '@shared/regex-presets'
 import { AffixPicker } from './regex/AffixPicker'
 import { PoolAffixPicker } from './regex/PoolAffixPicker'
@@ -79,6 +79,8 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [previewText, setPreviewText] = useState('')
   // 收藏（我的）
   const [presets, setPresets] = useState<RegexPreset[]>([])
+  const [favStage, setFavStage] = useState<'all' | BuiltinStage>('all')
+  const [favScene, setFavScene] = useState<'all' | RegexScene>('all')
   const [saveName, setSaveName] = useState('')
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [renameText, setRenameText] = useState('')
@@ -110,11 +112,12 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const groups = groupsByScene[editScene]
   const setGroups = (gs: ConditionGroup[]): void => setGroupsByScene((m) => ({ ...m, [editScene]: gs }))
 
-  // —— 场景语料与词缀池 ——
+  // —— 场景语料与词缀池（过滤 pseudo 虚拟汇总词缀，避免碰撞与污染繁中映射）——
   const tradeCorpus = useMemo(() => {
     const col = clientLang === 'en' ? 2 : 3
     const out: string[] = []
     for (const r of modifier.stats) {
+      if (r[1] === 'pseudo') continue
       const txt = r[col] as string | null
       if (txt) out.push(txt)
     }
@@ -133,20 +136,13 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   // 池场景数值取整开关跟 waystone.roundTo10（其余场景不取整）
   const roundTo10 = editScene === 'waystone' ? (waystone.roundTo10 ?? false) : false
 
-  // —— 编译：结构化片段 + 条件组片段 → 总串 ——
-  // 结构化 token（poe2.re 片段）基于英文物品行；繁中客户端不产出（需求风险预案：繁中首期仅词缀条件组），
-  // 但类型/类别的语料收窄不受影响。
-  const structuralOk = clientLang === 'en'
+  // —— 编译：结构化片段 + 条件组片段 → 总串（英文 & 繁中原版双客户端原生支持）——
   const structuralFragments = useMemo(() => {
-    if (!structuralOk) return []
-    if (scene === 'vendor') return buildVendorRegex(vendor).map(quoteVendorFragment)
-    if (scene === 'waystone') return buildWaystoneRegex(waystone).map(quoteVendorFragment)
-    if (scene === 'tablet') return buildTabletRegex(tablet).map(quoteVendorFragment)
+    if (scene === 'vendor') return buildVendorRegex(vendor, clientLang).map(quoteVendorFragment)
+    if (scene === 'waystone') return buildWaystoneRegex(waystone, clientLang).map(quoteVendorFragment)
+    if (scene === 'tablet') return buildTabletRegex(tablet, clientLang).map(quoteVendorFragment)
     return []
-  }, [structuralOk, scene, vendor, waystone, tablet])
-
-  /** 繁中客户端下结构化面板的降级标注 */
-  const enOnlyNote = structuralOk ? null : <div className="regex-enonly">{t('regex.enOnly', lang)}</div>
+  }, [clientLang, scene, vendor, waystone, tablet])
 
   const groupResult = useMemo(() => compileGroups(groups, corpus, roundTo10), [groups, corpus, roundTo10])
 
@@ -156,8 +152,8 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   )
 
   const preview = useMemo(
-    () => (previewText.trim() ? previewCompiledGroups(previewText, groupResult.compiled) : null),
-    [previewText, groupResult]
+    () => (previewText.trim() ? previewCompiledGroups(previewText, groupResult.compiled, structuralFragments) : null),
+    [previewText, groupResult, structuralFragments]
   )
 
   /** 词库建议项 → 客户端语言文本（tw 客户端无此词缀文本则不可加入） */
@@ -208,7 +204,10 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     })
 
   // —— waystone 条件操作 ——
-  const setWsNum = (field: 'quantity' | 'rarity' | 'packSize' | 'dropChance' | 'magicMonsters' | 'rareMonsters', raw: string): void =>
+  const setWsNum = (
+    field: 'monsterEffectiveness' | 'monsterRarity' | 'quantity' | 'rarity' | 'packSize' | 'dropChance' | 'magicMonsters' | 'rareMonsters',
+    raw: string
+  ): void =>
     setWaystone((w) => {
       const n = Number(raw)
       return { ...w, [field]: !raw || isNaN(n) || n <= 0 ? undefined : n }
@@ -235,8 +234,59 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
       cur.has(code) ? cur.delete(code) : cur.add(code)
       return { ...f, types: [...cur] }
     })
+  const toggleTabletRarity = (r: VendorRarity): void =>
+    setTablet((f) => {
+      const cur = new Set(f.itemRarity ?? [])
+      cur.has(r) ? cur.delete(r) : cur.add(r)
+      return { ...f, itemRarity: [...cur] }
+    })
   const toggleRelicCat = (code: string): void =>
     setRelicCats((cs) => (cs.includes(code) ? cs.filter((c) => c !== code) : [...cs, code]))
+
+  // —— 跨语言词缀映射（explicit 优先于 pseudo，支持 EN↔TW 双向翻译）——
+  const translateGroups = (
+    gs: ConditionGroup[],
+    targetScene: RegexScene,
+    fromLang: RegexClientLang,
+    toLang: RegexClientLang,
+    tabletTypes?: string[],
+    relicCategories?: string[]
+  ): ConditionGroup[] => {
+    if (fromLang === toLang || gs.length === 0) return gs
+    const dict = new Map<string, string>()
+    if (targetScene === 'waystone' || targetScene === 'tablet' || targetScene === 'relic') {
+      const scenePool = buildScenePool(
+        craftClasses,
+        targetScene,
+        targetScene === 'tablet' ? tabletTypes : targetScene === 'relic' ? relicCategories : undefined
+      )
+      for (const a of scenePool) {
+        const src = fromLang === 'en' ? a.linesEn[0] : a.linesTw[0]
+        const dst = toLang === 'en' ? a.linesEn[0] : a.linesTw[0]
+        if (src && dst && !dict.has(src)) dict.set(src, dst)
+      }
+    } else {
+      // 第一轮只收 explicit，第二轮兜底其余非 pseudo 词缀，避免 pseudo 误覆盖真实显式词缀
+      const srcCol = fromLang === 'en' ? 2 : 3
+      const dstCol = toLang === 'en' ? 2 : 3
+      for (const pass of [0, 1]) {
+        for (const r of modifier.stats) {
+          if (r[1] === 'pseudo') continue
+          if (pass === 0 && r[1] !== 'explicit') continue
+          const src = r[srcCol] as string | null
+          const dst = r[dstCol] as string | null
+          if (src && dst && !dict.has(src)) dict.set(src, dst)
+        }
+      }
+    }
+    return gs.map((g) => ({
+      ...g,
+      affixes: g.affixes.map((a) => {
+        const mapped = dict.get(a.text)
+        return mapped ? { ...a, text: mapped } : a
+      })
+    }))
+  }
 
   // —— 收藏操作 ——
   const doSave = async (): Promise<void> => {
@@ -263,42 +313,26 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   const loadPreset = (p: RegexPreset): void => {
     setScene(p.scene)
-    setGroupsByScene((m) => ({ ...m, [p.scene]: p.groups }))
+    const translated = translateGroups(p.groups, p.scene, p.clientLang, clientLang, p.tablet?.types, p.relicCategories)
+    setGroupsByScene((m) => ({ ...m, [p.scene]: translated }))
     setVendor(p.vendor ?? {})
-    setWaystone(p.waystone ?? { roundTo10: true })
+    setWaystone({ roundTo10: true, ...(p.waystone ?? {}) })
     setTablet(p.tablet ?? {})
     setRelicCats(p.relicCategories ?? [])
-  }
-
-  /** 内置收藏词缀为英文模板；繁中客户端载入时按池/词库映射为繁中文本（缺译保留英文，token 会退化，风险已记） */
-  const translateBuiltinGroups = (f: BuiltinFavorite): ConditionGroup[] => {
-    const gs = f.state?.groups ?? []
-    if (clientLang === 'en' || gs.length === 0) return gs
-    let enToTw: Map<string, string | null>
-    if (f.scene === 'waystone' || f.scene === 'tablet' || f.scene === 'relic') {
-      const scenePool = buildScenePool(
-        craftClasses,
-        f.scene,
-        f.scene === 'tablet' ? f.state?.tablet?.types : f.scene === 'relic' ? f.state?.relicCategories : undefined
-      )
-      enToTw = new Map(scenePool.map((a) => [a.linesEn[0], a.linesTw[0] ?? null]))
-    } else {
-      enToTw = new Map()
-      for (const r of modifier.stats) if (!enToTw.has(r[2] as string)) enToTw.set(r[2] as string, r[3] as string | null)
-    }
-    return gs.map((g) => ({
-      ...g,
-      affixes: g.affixes.map((a) => {
-        const tw = enToTw.get(a.text)
-        return tw ? { ...a, text: tw } : a
-      })
-    }))
   }
 
   const loadBuiltin = (f: BuiltinFavorite): void => {
     if (!f.state) return
     setScene(f.scene)
-    setGroupsByScene((m) => ({ ...m, [f.scene]: translateBuiltinGroups(f) }))
+    const translated = translateGroups(
+      f.state.groups ?? [],
+      f.scene,
+      'en',
+      clientLang,
+      f.state.tablet?.types,
+      f.state.relicCategories
+    )
+    setGroupsByScene((m) => ({ ...m, [f.scene]: translated }))
     setVendor(f.state.vendor ?? {})
     setWaystone({ roundTo10: true, ...(f.state.waystone ?? {}) })
     setTablet(f.state.tablet ?? {})
@@ -307,17 +341,25 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   const saveBuiltinAsMine = async (f: BuiltinFavorite): Promise<void> => {
     const now = Date.now()
+    const groupsForLang = translateGroups(
+      f.state?.groups ?? [],
+      f.scene,
+      'en',
+      clientLang,
+      f.state?.tablet?.types,
+      f.state?.relicCategories
+    )
     const entry: RegexPreset = {
       id: newId(),
       name: f.name[lang] ?? f.name.cn,
       scene: f.scene,
-      clientLang: 'en',
-      groups: f.state?.groups ?? [],
+      clientLang,
+      groups: groupsForLang,
       vendor: f.state?.vendor,
       waystone: f.state?.waystone,
       tablet: f.state?.tablet,
       relicCategories: f.state?.relicCategories,
-      output: f.output,
+      output: builtinOutput(f, clientLang),
       createdAt: now,
       updatedAt: now
     }
@@ -408,7 +450,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     <div className="regex-panel regex-vendor">
       <h4>{t('regex.vendor.title', lang)}</h4>
       <div className="hint">{t('regex.vendor.hint', lang)}</div>
-      {enOnlyNote}
       <div className="rv-group">
         <span className="rv-label">{t('regex.vendor.category', lang)}</span>
         <div className="rv-chips">
@@ -457,6 +498,8 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   )
 
   const WS_NUM_FIELDS = [
+    ['monsterEffectiveness', waystone.monsterEffectiveness],
+    ['monsterRarity', waystone.monsterRarity],
     ['quantity', waystone.quantity],
     ['rarity', waystone.rarity],
     ['packSize', waystone.packSize],
@@ -470,8 +513,7 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
       <div className="regex-panel regex-vendor">
         <h4>{t('regex.ws.title', lang)}</h4>
         <div className="hint">{t('regex.ws.hint', lang)}</div>
-        {enOnlyNote}
-        <div className="rv-nums rv-nums-3">
+        <div className="rv-nums rv-nums-4">
           {WS_NUM_FIELDS.map(([field, value]) => (
             <label key={field} className="rv-num">
               <span>{t(`regex.ws.${field}`, lang)}</span>
@@ -522,23 +564,63 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
             })}
           </div>
         </div>
-        <div className="rv-group">
-          <span className="rv-label">{t('regex.ws.corrupted', lang)}</span>
-          <div className="rv-chips">
-            {([
-              [undefined, 'regex.ws.corrAny'],
-              [false, 'regex.ws.corrNo'],
-              [true, 'regex.ws.corrYes']
-            ] as const).map(([val, key]) => (
-              <button
-                key={key}
-                type="button"
-                className={`rv-chip${waystone.corrupted === val ? ' active' : ''}`}
-                onClick={() => setWaystone((w) => ({ ...w, corrupted: val }))}
-              >
-                {t(key, lang)}
-              </button>
-            ))}
+        <div className="rv-flags-row">
+          <div className="rv-group">
+            <span className="rv-label">{t('regex.ws.corrupted', lang)}</span>
+            <div className="rv-chips">
+              {([
+                [undefined, 'regex.ws.corrAny'],
+                [false, 'regex.ws.corrNo'],
+                [true, 'regex.ws.corrYes']
+              ] as const).map(([val, key]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`rv-chip${waystone.corrupted === val ? ' active' : ''}`}
+                  onClick={() => setWaystone((w) => ({ ...w, corrupted: val }))}
+                >
+                  {t(key, lang)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="rv-group">
+            <span className="rv-label">{t('regex.ws.delirious', lang)}</span>
+            <div className="rv-chips">
+              {([
+                [undefined, 'regex.ws.corrAny'],
+                [false, 'regex.ws.delirNo'],
+                [true, 'regex.ws.delirYes']
+              ] as const).map(([val, key]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`rv-chip${waystone.delirious === val ? ' active' : ''}`}
+                  onClick={() => setWaystone((w) => ({ ...w, delirious: val }))}
+                >
+                  {t(key, lang)}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="rv-group">
+            <span className="rv-label">{t('regex.ws.unidentified', lang)}</span>
+            <div className="rv-chips">
+              {([
+                [undefined, 'regex.ws.corrAny'],
+                [false, 'regex.ws.unidNo'],
+                [true, 'regex.ws.unidYes']
+              ] as const).map(([val, key]) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`rv-chip${waystone.unidentified === val ? ' active' : ''}`}
+                  onClick={() => setWaystone((w) => ({ ...w, unidentified: val }))}
+                >
+                  {t(key, lang)}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -552,7 +634,6 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     <div className="regex-panel regex-vendor">
       <h4>{t('regex.tb.title', lang)}</h4>
       <div className="hint">{t('regex.tb.hint', lang)}</div>
-      {enOnlyNote}
       <div className="rv-group">
         <span className="rv-label">{t('regex.tb.types', lang)}</span>
         <div className="rv-chips">
@@ -566,20 +647,54 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
           })}
         </div>
       </div>
-      <label className="rv-num rv-uses">
-        <span>{t('regex.tb.uses', lang)}</span>
-        <input
-          className="input"
-          type="number"
-          min={0}
-          max={18}
-          value={tablet.usesRemaining ?? ''}
-          onChange={(e) => {
-            const n = Number(e.target.value)
-            setTablet((f) => ({ ...f, usesRemaining: !e.target.value || isNaN(n) || n <= 0 ? undefined : n }))
-          }}
-        />
-      </label>
+      <div className="rv-flags-row">
+        <label className="rv-num rv-uses">
+          <span>{t('regex.tb.uses', lang)}</span>
+          <input
+            className="input"
+            type="number"
+            min={0}
+            max={20}
+            value={tablet.usesRemaining ?? ''}
+            onChange={(e) => {
+              const n = Number(e.target.value)
+              setTablet((f) => ({ ...f, usesRemaining: !e.target.value || isNaN(n) || n <= 0 ? undefined : Math.min(20, Math.floor(n)) }))
+            }}
+          />
+        </label>
+        <div className="rv-group">
+          <span className="rv-label">{t('regex.vendor.rarity', lang)}</span>
+          <div className="rv-chips">
+            {RARITIES.map((r) => {
+              const on = (tablet.itemRarity ?? []).includes(r)
+              return (
+                <button key={r} type="button" className={`rv-chip${on ? ' active' : ''}`} onClick={() => toggleTabletRarity(r)}>
+                  {t(`regex.vendor.rarity.${r}`, lang)}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+        <div className="rv-group">
+          <span className="rv-label">{t('regex.ws.corrupted', lang)}</span>
+          <div className="rv-chips">
+            {([
+              [undefined, 'regex.ws.corrAny'],
+              [false, 'regex.ws.corrNo'],
+              [true, 'regex.ws.corrYes']
+            ] as const).map(([val, key]) => (
+              <button
+                key={key}
+                type="button"
+                className={`rv-chip${tablet.corrupted === val ? ' active' : ''}`}
+                onClick={() => setTablet((f) => ({ ...f, corrupted: val }))}
+              >
+                {t(key, lang)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
     </div>
   )
 
@@ -603,45 +718,106 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     </div>
   )
 
-  // —— 收藏页 ——
+  // —— 收藏页（按「开荒阶段 / 异界阶段」分栏 + 场景次级筛选）——
+  const campaignCount = BUILTIN_FAVORITES.filter((f) => f.stage === 'campaign').length
+  const endgameCount = BUILTIN_FAVORITES.filter((f) => f.stage === 'endgame').length
+  const filteredBuiltins = BUILTIN_FAVORITES.filter(
+    (f) => (favStage === 'all' || f.stage === favStage) && (favScene === 'all' || f.scene === favScene)
+  )
+  const builtinStages: BuiltinStage[] = favStage === 'all' ? ['campaign', 'endgame'] : [favStage]
+
+  const renderBuiltinCard = (f: BuiltinFavorite): JSX.Element => {
+    const out = builtinOutput(f, clientLang)
+    return (
+      <div key={f.key} className="regex-preset-item" data-builtin={f.key}>
+        <div className="regex-preset-head">
+          <span className={`builtin-tag stage-${f.stage}`}>{t(`regex.fav.stage.${f.stage}`, lang)}</span>
+          <span className={`regex-scene-tag ${f.scene}`}>{t(`regex.scene.${f.scene}`, lang)}</span>
+          <span className="regex-preset-name">{f.name[lang] ?? f.name.cn}</span>
+          <span className="regex-preset-len">{out.length} / {GAME_SEARCH_LIMIT}</span>
+        </div>
+        <div className="regex-preset-desc">
+          {f.desc[lang] ?? f.desc.cn} · {t('regex.fav.source', lang)}：{f.source[lang] ?? f.source.cn}
+        </div>
+        <div className="regex-preset-out">{out}</div>
+        <div className="regex-preset-actions">
+          <button className="btn small primary" onClick={() => copy(out, `builtin:${f.key}`)}>
+            {copiedKey === `builtin:${f.key}` ? t('item.copied', lang) : t('regex.copy', lang)}
+          </button>
+          {f.state ? (
+            <button className="btn small" onClick={() => loadBuiltin(f)}>
+              {t('regex.fav.loadEdit', lang)}
+            </button>
+          ) : (
+            <span className="fav-copy-only">{t('regex.fav.copyOnly', lang)}</span>
+          )}
+          <button className="btn small" onClick={() => saveBuiltinAsMine(f)}>
+            {t('regex.fav.saveAsMine', lang)}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
   const favoritesPanel = (
     <div className="regex-presets-panel regex-panel">
       <div className="fav-group-title">
         {t('regex.fav.builtin', lang)}
-        <span className="fav-count">{BUILTIN_FAVORITES.length}</span>
-        <span className="fav-note">{t('regex.fav.builtinNote', lang)}</span>
+        <span className="fav-count">{filteredBuiltins.length} / {BUILTIN_FAVORITES.length}</span>
+        <span className="fav-note">
+          {t('regex.fav.builtinNote', lang)} · {t(clientLang === 'en' ? 'regex.clientEn' : 'regex.clientTw', lang)}
+        </span>
       </div>
-      <div className="regex-preset-list">
-        {BUILTIN_FAVORITES.map((f) => (
-          <div key={f.key} className="regex-preset-item" data-builtin={f.key}>
-            <div className="regex-preset-head">
-              <span className="builtin-tag">{t('regex.fav.builtinTag', lang)}</span>
-              <span className={`regex-scene-tag ${f.scene}`}>{t(`regex.scene.${f.scene}`, lang)}</span>
-              <span className="regex-preset-name">{f.name[lang] ?? f.name.cn}</span>
-              <span className="regex-preset-len">{f.output.length}</span>
-            </div>
-            <div className="regex-preset-desc">
-              {f.desc[lang] ?? f.desc.cn} · {t('regex.fav.source', lang)}：{f.source}
-            </div>
-            <div className="regex-preset-out">{f.output}</div>
-            <div className="regex-preset-actions">
-              <button className="btn small primary" onClick={() => copy(f.output, `builtin:${f.key}`)}>
-                {copiedKey === `builtin:${f.key}` ? t('item.copied', lang) : t('regex.copy', lang)}
-              </button>
-              {f.state ? (
-                <button className="btn small" onClick={() => loadBuiltin(f)}>
-                  {t('regex.fav.loadEdit', lang)}
-                </button>
-              ) : (
-                <span className="fav-copy-only">{t('regex.fav.copyOnly', lang)}</span>
-              )}
-              <button className="btn small" onClick={() => saveBuiltinAsMine(f)}>
-                {t('regex.fav.saveAsMine', lang)}
-              </button>
-            </div>
-          </div>
-        ))}
+      <div className="fav-toolbar">
+        <div className="seg-group" role="group" aria-label={t('regex.fav.stageAria', lang)}>
+          {([
+            ['all', `${t('regex.fav.stage.all', lang)} (${BUILTIN_FAVORITES.length})`],
+            ['campaign', `${t('regex.fav.stage.campaign', lang)} (${campaignCount})`],
+            ['endgame', `${t('regex.fav.stage.endgame', lang)} (${endgameCount})`]
+          ] as const).map(([st, label]) => (
+            <button
+              key={st}
+              type="button"
+              className="seg-btn"
+              aria-pressed={favStage === st}
+              onClick={() => setFavStage(st)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="chip-list">
+          {(['all', 'vendor', 'waystone', 'tablet', 'relic'] as const).map((sc) => (
+            <button
+              key={sc}
+              type="button"
+              className="chip"
+              aria-pressed={favScene === sc}
+              onClick={() => setFavScene(sc)}
+            >
+              {sc === 'all' ? t('regex.fav.sceneAll', lang) : t(`regex.scene.${sc}`, lang)}
+            </button>
+          ))}
+        </div>
       </div>
+      {filteredBuiltins.length === 0 ? (
+        <div className="regex-empty">{t('regex.fav.emptyFilter', lang)}</div>
+      ) : (
+        builtinStages.map((st) => {
+          const stageItems = filteredBuiltins.filter((f) => f.stage === st)
+          if (stageItems.length === 0) return null
+          return (
+            <div key={st} className="fav-stage-block">
+              <div className="fav-stage-head">
+                <span className="fav-stage-title">{t(`regex.fav.stage.${st}`, lang)}</span>
+                <span className="fav-stage-sub">{t(`regex.fav.stageDesc.${st}`, lang)}</span>
+                <span className="fav-count">{stageItems.length}</span>
+              </div>
+              <div className="regex-preset-list">{stageItems.map(renderBuiltinCard)}</div>
+            </div>
+          )
+        })
+      )}
 
       <div className="fav-group-title fav-mine">
         {t('regex.fav.mine', lang)}

@@ -59,10 +59,13 @@ export function compileAffix(affix: AffixCondition, corpus: Corpus, roundTo10 = 
   const num = numberGte(gte, roundTo10)
   if (!num) return { text, gte, token: base.token, collisions: base.collisions }
   const before = text.slice(0, hashAt)
-  // # 前有 ≥3 字符的文本：片段.*数字（片段限定在 # 前部分生成，保证顺序与游戏行一致；targetSet 传完整词缀避免自身误判碰撞）
+  // # 前有 ≥3 字符的文本：片段.*数字（模板为 #% 时补 % 锚定，防无锚误配）
   if (before.trim().length >= 3) {
     const beforeToken = bestToken(before, new Set([text, before]), corpus)
-    if (beforeToken) return { text, gte, token: `${beforeToken.token}.*${num}`, collisions: beforeToken.collisions }
+    if (beforeToken) {
+      const pct = text[hashAt + 1] === '%' ? '%' : ''
+      return { text, gte, token: `${beforeToken.token}.*${num}${pct}`, collisions: beforeToken.collisions }
+    }
   }
   // # 领头：数字 + 后随字面量前缀（截到下个 # 或 12 字符，转义正则元字符避免非法正则）
   const after = text.slice(hashAt + 1)
@@ -100,27 +103,49 @@ export function compileGroups(
   return { fragments: compiled.filter((c) => c.fragment).map((c) => c.fragment!), compiled }
 }
 
+function parseStructuralFragment(raw: string): { mode: 'include' | 'exclude'; regex: RegExp } | null {
+  const trimmed = raw.trim().replace(/^"(.*)"$/, '$1')
+  if (!trimmed) return null
+  const exclude = trimmed.startsWith('!')
+  const body = exclude ? trimmed.slice(1) : trimmed
+  if (!body) return null
+  try {
+    return { mode: exclude ? 'exclude' : 'include', regex: new RegExp(body, 'i') }
+  } catch {
+    return null
+  }
+}
+
 /**
- * 条件组预览（直接复用已编译的 CompiledGroup，避免输入框每次按键重复跑 bestToken 语料编译）。
+ * 条件组预览（支持同时纳入结构化片段 structuralFragments，避免只测词缀不测阶级/腐化/类别等条件）。
  */
 export function previewCompiledGroups(
   itemText: string,
-  compiledGroups: CompiledGroup[]
+  compiledGroups: CompiledGroup[],
+  structuralFragments: string[] = []
 ): { lines: { text: string; hit: boolean; excluded: boolean }[]; includeHit: number; includeTotal: number; excluded: boolean } {
-  const compiled = compiledGroups.map((g) => ({
-    mode: g.mode,
-    regexes: g.details
-      .map((d) => d.token)
-      .filter((t): t is string => !!t)
-      .map((t) => {
-        try {
-          return new RegExp(t, 'i')
-        } catch {
-          return null
-        }
-      })
-      .filter((r): r is RegExp => !!r)
-  }))
+  const structural = structuralFragments
+    .map(parseStructuralFragment)
+    .filter((x): x is { mode: 'include' | 'exclude'; regex: RegExp } => !!x)
+    .map((x) => ({ mode: x.mode, regexes: [x.regex] }))
+
+  const compiled = [
+    ...structural,
+    ...compiledGroups.map((g) => ({
+      mode: g.mode,
+      regexes: g.details
+        .map((d) => d.token)
+        .filter((t): t is string => !!t)
+        .map((t) => {
+          try {
+            return new RegExp(t, 'i')
+          } catch {
+            return null
+          }
+        })
+        .filter((r): r is RegExp => !!r)
+    }))
+  ]
   const lines = itemText
     .split(/\r?\n/)
     .filter((l) => l.trim())

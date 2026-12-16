@@ -35,6 +35,13 @@ describe('numberGte（≥N）', () => {
     expect(matches(re, 40)).toBe(true)
     expect(matches(re, 44)).toBe(true)
   })
+
+  it('通配数字位严格使用 \\d，非锚定行中不误配 "5%" 或 "5 "', () => {
+    const re = new RegExp(numberGte(50))
+    expect(re.test('5%')).toBe(false)
+    expect(re.test('Quality: +5%')).toBe(false)
+    expect(re.test('Quality: +50%')).toBe(true)
+  })
 })
 
 describe('numberRange（[min,max]）', () => {

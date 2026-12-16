@@ -58,8 +58,8 @@ const EN_BOUNDARY = /(?<=[a-z%)\]])(?=[A-Z(+])|(?<=[a-z)\]])(?=\d)/g
 const EN_HIDDEN = /(?<=[a-z)\]])(?=(?:map|ground|art)\s)/g
 /** 中文列的未翻译英文块（≥10 连续拉丁字符段，无中文）→ 行边界 */
 const CJK_LATIN_BLOCK = /(?<![A-Za-z])[A-Za-z][A-Za-z0-9%+\-—()'’,.: ]{9,}/g
-/** 中文行边界：中文/%/）后紧跟 +（第二显示行以 + 开头的情形） */
-const CJK_BOUNDARY = /(?<=[一-鿿%）)])(?=[+＋]\()/g
+/** 中文行边界：%/）/) 后紧跟 +(（第二显示行以 + 开头的情形；不在汉字后切分，避免拆断「探險擁有+(30—40)%」等单行句） */
+const CJK_BOUNDARY = /(?<=[%）)])(?=[+＋]\()/g
 
 /** 数值 → # 模板：范围 (a—b)/（a—b） 与裸数字统一为 #；孤立 %（数值缺位）补 #%。
  * 范围两数之间容忍 ≤6 个杂字符：poe2db 繁中存在 "(-8—玩家-6)%" 这类范围内混入词的脏数据 */
@@ -109,11 +109,13 @@ function firstValueRange(rawLine: string): { min: number; max: number } | null {
   return null
 }
 
-/** 从 CraftClass 池位收集 mods（normal prefix/suffix + corrupted；换界石/石板/遗物无 desecrated/essence） */
+/** 从 CraftClass 池位收集 mods（normal prefix/suffix + desecrated prefix/suffix + corrupted） */
 function classMods(cls: CraftClass): { mod: CraftMod; gen: string }[] {
   return [
     ...cls.prefix.map((mod) => ({ mod, gen: 'prefix' })),
     ...cls.suffix.map((mod) => ({ mod, gen: 'suffix' })),
+    ...(cls.desecrated?.prefix ?? []).map((mod) => ({ mod, gen: 'desecrated' })),
+    ...(cls.desecrated?.suffix ?? []).map((mod) => ({ mod, gen: 'desecrated' })),
     ...cls.corrupted.map((mod) => ({ mod, gen: 'corrupted' }))
   ]
 }

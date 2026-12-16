@@ -73,7 +73,7 @@ const CLASS_TO_CLS_SLUG = Object.fromEntries(
 )
 
 const BONE_ARMOUR = new Set(['Buckler', 'Focus', 'Shield', 'TowerShield', 'Targe', 'CrestShield', 'Helmet', 'Body Armour', 'Gloves', 'Boots'])
-const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt', 'Talisman'])
+const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt'])
 const BONE_JEWEL = new Set([
   'Ruby', 'Emerald', 'Sapphire', 'Diamond',
   'Time-Lost Ruby', 'Time-Lost Emerald', 'Time-Lost Sapphire', 'Time-Lost Diamond'

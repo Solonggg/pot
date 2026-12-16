@@ -102,13 +102,16 @@
 
 /* 换界石/石板结构化面板补充 */
 .rv-nums-3 { grid-template-columns: repeat(3, 1fr); }
+.rv-nums-4 { grid-template-columns: repeat(4, 1fr); }
+.rv-flags-row { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-start; }
+.rv-flags-row .rv-group { margin-bottom: 0; }
 .rv-round10 { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); color: var(--fg-2); font-size: 12px; }
 .rv-round10 input { accent-color: var(--gold); }
 .rv-range { display: flex; align-items: center; gap: 8px; }
 .rv-range .input { width: 72px; min-height: 28px; }
 .rv-range-sep { color: var(--faint); }
 .rv-label-hint { color: var(--faint); font-weight: 400; margin-left: 8px; }
-.rv-uses { max-width: 180px; margin-top: 4px; }
+.rv-uses { max-width: 140px; }
 
 /* 输出面板客户端语言提示 */
 .regex-client-note { color: var(--faint); font-size: 11px; margin: -4px 0 8px; }
@@ -118,13 +121,18 @@
 .preview-partial { margin-top: 8px; color: var(--warn); font-size: 12px; }
 
 /* —— 收藏页 —— */
-.fav-group-title { display: flex; align-items: center; gap: 10px; font: 600 13px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); margin-bottom: 8px; }
-.fav-group-title.fav-mine { margin-top: 16px; }
+.fav-group-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font: 600 13px var(--font-display); letter-spacing: 0.05em; color: var(--gold-bright); margin-bottom: 10px; }
+.fav-group-title.fav-mine { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border); }
 .fav-count { color: var(--muted); font: 11px var(--font-mono); }
 .fav-note { color: var(--faint); font-size: 11px; font-weight: 400; font-family: var(--font-body); }
+.fav-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
+.fav-stage-block { margin-top: 14px; }
+.fav-stage-block:first-of-type { margin-top: 0; }
+.fav-stage-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.fav-stage-title { font: 600 13px var(--font-display); color: var(--fg); letter-spacing: 0.03em; }
+.fav-stage-sub { font-size: 11px; color: var(--muted); }
 .builtin-tag { font-size: 10px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--gold-dim); color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 12%, transparent); white-space: nowrap; }
+.builtin-tag.stage-campaign { border-color: color-mix(in srgb, var(--success) 55%, transparent); color: var(--success); background: color-mix(in srgb, var(--success) 10%, transparent); }
+.builtin-tag.stage-endgame { border-color: var(--gold-dim); color: var(--gold-bright); background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .regex-preset-desc { color: var(--muted); font-size: 11px; margin-bottom: 6px; }
 .fav-copy-only { color: var(--faint); font-size: 11px; align-self: center; }
-
-/* 繁中客户端下结构化面板降级标注 */
-.regex-enonly { color: var(--warn); font-size: 11px; margin: -4px 0 10px; }

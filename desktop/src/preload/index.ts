@@ -55,7 +55,9 @@ const api: PotApi = {
     catalog: () => ipcRenderer.invoke(IPC.filterCatalog),
     apply: () => ipcRenderer.invoke(IPC.filterApply),
     remove: () => ipcRenderer.invoke(IPC.filterRemove),
-    sound: (pack: string, file: string) => ipcRenderer.invoke(IPC.filterSound, pack, file)
+    sound: (pack: string, file: string) => ipcRenderer.invoke(IPC.filterSound, pack, file),
+    preview: (profile, config) => ipcRenderer.invoke(IPC.filterPreview, profile, config),
+    rebalanceByPrices: (keepManual) => ipcRenderer.invoke(IPC.filterRebalanceByPrices, keepManual)
   },
   datasync: {
     run: (domain: string) => ipcRenderer.invoke(IPC.datasyncRun, domain),

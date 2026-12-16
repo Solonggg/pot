@@ -27,11 +27,30 @@ const STATUS: ItemFilterStatus = {
 
 let saveMock: ReturnType<typeof vi.fn>
 let applyMock: ReturnType<typeof vi.fn>
+let previewMock: ReturnType<typeof vi.fn>
+let rebalanceMock: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
   invalidateGameDataCache()
   saveMock = vi.fn(async (s: AppSettings) => s)
   applyMock = vi.fn(async () => ({ ok: true }))
+  previewMock = vi.fn(async (profile: string) => ({
+    profile,
+    file: `Pot-${profile}`,
+    text: 'Show # Pot quest\r\n\tClass == "Quest Items"',
+    lines: 2,
+    blocks: 1,
+    warnings: []
+  }))
+  rebalanceMock = vi.fn(async () => ({
+    ok: true,
+    league: 'Conquerors',
+    divinePrice: 180,
+    pricedCount: 120,
+    skippedManual: 1,
+    changes: [{ ruleId: 'tablet', item: 'Delirium Tablet', from: 'D', to: 'A', priceEx: 50 }],
+    nextConfig: { rules: { tablet: { items: { 'Delirium Tablet': 'A' } } } }
+  }))
   ;(window as unknown as { pot: unknown }).pot = {
     settings: { save: saveMock, get: vi.fn() },
     filter: {
@@ -39,7 +58,9 @@ beforeEach(() => {
       catalog: vi.fn(async () => [{ en: 'Divine Orb', cn: '神圣石', tw: '神聖石', icon: '' }]),
       apply: applyMock,
       remove: vi.fn(async () => ({ ok: true })),
-      sound: vi.fn(async () => null)
+      sound: vi.fn(async () => null),
+      preview: previewMock,
+      rebalanceByPrices: rebalanceMock
     }
   }
   useAppStore.setState({ lang: 'cn', settings: { ...useAppStore.getState().settings, itemFilter: undefined } })
@@ -100,5 +121,18 @@ describe('FilterView', () => {
     await vi.waitFor(() => expect(screen.getByRole('combobox', { name: '语音包' }).textContent).toContain('音效'))
     fireEvent.click(screen.getByRole('button', { name: '应用' }))
     await vi.waitFor(() => expect(applyMock).toHaveBeenCalled())
+  })
+
+  it('支持按市价重排分档与预览生成的 .filter', async () => {
+    render(<FilterView />)
+    fireEvent.click(screen.getByRole('button', { name: '按市价重排分档' }))
+    await vi.waitFor(() => expect(rebalanceMock).toHaveBeenCalledWith(true))
+    await vi.waitFor(() => expect(saveMock).toHaveBeenCalled())
+    expect(screen.getByText(/Conquerors/)).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '预览代码' }))
+    await vi.waitFor(() => expect(previewMock).toHaveBeenCalled())
+    expect(screen.getByRole('dialog', { name: '预览生成的 .filter' })).toBeTruthy()
+    await vi.waitFor(() => expect(screen.getByText(/Show # Pot quest/)).toBeTruthy())
   })
 })

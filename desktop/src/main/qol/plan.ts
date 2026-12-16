@@ -13,6 +13,7 @@
  */
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import type { ViewDistance } from '@shared/gamefiles'
+import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import {
   applyCameraZoom,
   atlasDefog,
@@ -78,6 +79,8 @@ export interface QolPlanInput {
   bundleName?: string
   /** 清场变换进度增量回调（节流后每 ~200 文件或每 5% 推一次，最后推 done=total）。 */
   onProgress?: (done: number, total: number) => void
+  /** 可选运行时 dat-schema（提供时在改写 datc64 前做金丝雀校验）。 */
+  datSchema?: DatSchemaFile | null
 }
 
 /**
@@ -187,7 +190,12 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     const locDisk = ex[locPath]
     if (!enDisk || !locDisk) throw new Error('通货交换页签图标：游戏文件缺失，可能版本未适配，请关闭该开关或等待更新')
     const enBuf = io.readFile(enDisk)
-    const after = injectCxTabIcons(enBuf, locPath === CX_CATEGORIES_EN ? enBuf : io.readFile(locDisk))
+    const after = injectCxTabIcons(
+      enBuf,
+      locPath === CX_CATEGORIES_EN ? enBuf : io.readFile(locDisk),
+      undefined,
+      input.datSchema
+    )
     if (after) reps.push({ path: locPath, srcFile: io.writeTemp('currencyexchangecategories.datc64', after) })
   }
 

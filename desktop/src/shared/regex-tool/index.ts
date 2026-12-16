@@ -15,12 +15,14 @@ export type Corpus = string[]
 /** 正则特殊字符（生成的片段避开它们，免转义省字符） */
 const SPECIAL = /[.*+?^${}()|[\]\\\/]/
 
-/** 词缀模板 → 游戏内显示形态（# 在游戏内是数字，对匹配无用，切成文本片段） */
+const HAS_CJK = /[\u4e00-\u9fff]/
+
+/** 词缀模板 → 游戏内显示形态（# 在游戏内是数字，对匹配无用，切成文本片段；中文双字词如「精魂」「魔力」即有辨识度，英文保留 ≥3） */
 export function displaySegments(template: string): string[] {
   return template
     .split('#')
     .map((s) => s.trim())
-    .filter((s) => s.length >= 3) // 过短片段无区分度
+    .filter((s) => s.length >= (HAS_CJK.test(s) ? 2 : 3))
 }
 
 function normalize(s: string): string {
@@ -58,7 +60,8 @@ export function bestToken(target: string, targetSet: Set<string>, corpus: Corpus
   for (const seg of segments) {
     const segNorm = normalize(seg)
     const n = segNorm.length
-    for (let len = 3; len <= n; len++) {
+    const minLen = HAS_CJK.test(segNorm) ? 2 : 3
+    for (let len = minLen; len <= n; len++) {
       for (let i = 0; i + len <= n; i++) {
         const sub = segNorm.slice(i, i + len)
         if (SPECIAL.test(sub)) continue
@@ -80,7 +83,7 @@ export function bestToken(target: string, targetSet: Set<string>, corpus: Corpus
         if (!best || collisions.length < best.collisions.length || (collisions.length === best.collisions.length && sub.length < best.sub.length)) {
           best = { sub, collisions }
         }
-        if (best.collisions.length === 0 && best.sub.length === 3) break
+        if (best.collisions.length === 0 && best.sub.length === minLen) break
       }
       // 零误命中已达成：同片段更长子串不会更优
       if (best && best.collisions.length === 0) break

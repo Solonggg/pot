@@ -78,7 +78,7 @@ extension CraftModel {
             side((CraftCatalog.omenAnnul(.prefix), CraftCatalog.omenAnnul(.suffix)), bothRemovable)
             toggle(.greaterAnnul, engine.removable(it).count >= 2)
             toggle(.light, !engine.removable(it, desecratedOnly: true).isEmpty)
-        case .perfect:
+        case .perfect, .alloy:
             side((CraftCatalog.omenCrystal(.prefix), CraftCatalog.omenCrystal(.suffix)), bothRemovable)
         case .bone:
             var rareOpen = AffixSide.allCases.allSatisfy { engine.isOpen(it, $0) }

@@ -75,6 +75,13 @@ describe('cleanLinesCjk（中文列未翻译混排）', () => {
   it('范围内混词的脏数据归一（"(-8—玩家-6)%"）', () => {
     expect(normalizeTemplate('(-8—玩家-6)%最大抗性')).toBe('#%最大抗性')
   })
+
+  it('单行繁中词缀中汉字紧跟 +( 不被误截断', () => {
+    expect(cleanLinesCjk('探險擁有+(30—40)%滿溢機率複製地圖中的符文怪物')).toEqual([
+      '探險擁有+(30—40)%滿溢機率複製地圖中的符文怪物'
+    ])
+    expect(cleanLinesCjk('閃避翻滾距離+(0.5—0.7)公尺')).toEqual(['閃避翻滾距離+(0.5—0.7)公尺'])
+  })
 })
 
 describe('normalizeTemplate', () => {
@@ -97,11 +104,15 @@ describe('buildScenePool（真实库）', () => {
     }
   })
 
-  it('调研标定的 0.5 关键词缀在池中（少回复/穿透/暴击）', () => {
+  it('调研标定的 1.0.0 关键词缀（含 19 条渎灵换界石词缀）均在池中', () => {
     const first = waystonePool.map((a) => a.linesEn[0])
     expect(first).toContain('Players have #% less Recovery Rate of Life and Energy Shield')
     expect(first).toContain('Monster Damage Penetrates #% Elemental Resistances')
     expect(first).toContain('Monsters have #% increased Critical Hit Chance')
+    // 1.0.0 渎灵换界石词缀
+    expect(waystonePool.filter((a) => a.gen === 'desecrated').length).toBeGreaterThanOrEqual(15)
+    expect(first).toContain('Players and their Minions deal no damage for # out of every # seconds')
+    expect(first).toContain('Area contains # additional Abysses')
   })
 
   it('石板池按类型收窄', () => {

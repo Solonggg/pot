@@ -10,6 +10,7 @@
  */
 import type { AtlasMarksConfig, ExpeditionRumour, RumourGrade } from '@shared/atlas-marks'
 import { annotateRumourText, rumourGrade } from '@shared/atlas-marks'
+import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import { MARK_RGB } from './marks-csd'
 import {
   parseDat,
@@ -19,6 +20,7 @@ import {
   type CellEdit,
   type StringColumn
 } from '../l10n/datc64'
+import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
 
 export const EGM_RUMOUR_COL: StringColumn = { name: 'Rumour', offset: 227, localized: true }
 export const EGM_AREA_OFFSET = 0
@@ -69,32 +71,50 @@ export function injectRumours(
   waEn: Buffer,
   waLoc: Buffer,
   rumours: ExpeditionRumour[],
-  config: AtlasMarksConfig
+  config: AtlasMarksConfig,
+  schema?: DatSchemaFile | null
 ): Buffer | null {
+  const rumourCol: StringColumn = {
+    name: 'Rumour',
+    offset: schemaColOffset('EndgameMaps', 'Rumour', EGM_RUMOUR_COL.offset, schema),
+    localized: true
+  }
+  const areaOff = schemaColOffset('EndgameMaps', 'WorldArea', EGM_AREA_OFFSET, schema)
+  const waIdCol: StringColumn = { name: 'Id', offset: schemaColOffset('WorldAreas', 'Id', WA_ID_COL.offset, schema) }
+  const waNameCol: StringColumn = {
+    name: 'Name',
+    offset: schemaColOffset('WorldAreas', 'Name', WA_NAME_COL.offset, schema),
+    localized: true
+  }
   const egm = parseDat(egmLoc)
   const waE = parseDat(waEn)
   const waL = parseDat(waLoc)
+  if (schema) {
+    assertDatTableCanary('EndgameMaps', egm, schema)
+    assertDatTableCanary('WorldAreas', waE, schema)
+    if (waLoc !== waEn) assertDatTableCanary('WorldAreas', waL, schema)
+  }
   if (waE.rowCount !== waL.rowCount) throw new Error('岛屿传言：worldareas 语言表与英文表行数不一致')
-  if (egm.rowLen < EGM_RUMOUR_COL.offset + 8) throw new Error('岛屿传言：endgamemaps 行宽不足，列偏移可能已变')
+  if (egm.rowLen < rumourCol.offset + 8) throw new Error('岛屿传言：endgamemaps 行宽不足，列偏移可能已变')
   const known = new Map(rumours.map((r) => [r.areaId, r]))
   const edits: CellEdit[] = []
   let seen = 0
   for (let row = 0; row < egm.rowCount; row++) {
-    const text = readCellString(egm, row, EGM_RUMOUR_COL)
+    const text = readCellString(egm, row, rumourCol)
     if (!text) continue
-    const areaRow = readForeignRowId(egm, row, EGM_AREA_OFFSET)
+    const areaRow = readForeignRowId(egm, row, areaOff)
     if (areaRow === null || areaRow >= waE.rowCount) continue
-    const rumour = known.get(readCellString(waE, areaRow, WA_ID_COL))
+    const rumour = known.get(readCellString(waE, areaRow, waIdCol))
     if (!rumour || (text !== rumour.rumour.tw && text !== rumour.rumour.en)) continue
     seen++
     const next = annotateRumour(
       text,
-      readCellString(waL, areaRow, WA_NAME_COL),
+      readCellString(waL, areaRow, waNameCol),
       rumourGrade(rumour, config),
       config,
       config.rumour.notes[rumour.areaId]
     )
-    if (next !== text) edits.push({ row, col: EGM_RUMOUR_COL, newValue: next })
+    if (next !== text) edits.push({ row, col: rumourCol, newValue: next })
   }
   if (rumours.length > 0 && seen === 0) {
     throw new Error('岛屿传言：endgamemaps 里没有找到已知传言，列偏移可能已变')

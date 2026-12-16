@@ -6,6 +6,7 @@
  */
 import type { AtlasMarksConfig, AtlasMarksData } from '@shared/atlas-marks'
 import { mapMarksEnabled, resolveMarks, rumourEnabled } from '@shared/atlas-marks'
+import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import type { PatchPlan, Replacement } from '../gamefiles/types'
 import { decodeCsd, encodeCsd } from '../l10n/csd'
 import { buildMarkedCsd, markStyleFor } from './marks-csd'
@@ -24,6 +25,8 @@ export interface AtlasPlanIO {
   extract(paths: string[]): Promise<Record<string, string>>
   readFile(file: string): Buffer
   writeTemp(name: string, data: Buffer): string
+  /** 可选运行时 dat-schema（提供时在改写 .datc64 前做金丝雀校验）。 */
+  datSchema?: DatSchemaFile | null
 }
 
 export interface AtlasPlanResult {
@@ -96,7 +99,8 @@ export async function buildAtlasPlan(
         io.readFile(extracted[rt.waEn]),
         io.readFile(extracted[rt.waLoc]),
         data.rumours,
-        config
+        config,
+        io.datSchema
       )
       if (buf) egmLoc = buf
     } catch (e) {
@@ -112,15 +116,15 @@ export async function buildAtlasPlan(
       }
       const waEn = read(mt.waEn)
       let pinRows = new Map<number, number>()
-      const sources = beaconSourcePins(read(mt.egmEn), waEn, read(mt.pins), config.maps)
+      const sources = beaconSourcePins(read(mt.egmEn), waEn, read(mt.pins), config.maps, io.datSchema)
       if (sources.length) {
         // 光柱图钉的模板 .ao 要看重点地图原来用哪种图钉，第二次提取
-        const aos = await io.extract(beaconAoSources(read(mt.pins), read(mt.misc), sources))
+        const aos = await io.extract(beaconAoSources(read(mt.pins), read(mt.misc), sources, io.datSchema))
         const readAo = (p: string): Buffer => {
           if (!aos[p]) throw new Error(`游戏文件缺失 ${p}`)
           return io.readFile(aos[p])
         }
-        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo)
+        const pin = buildBeaconPins(read(mt.pins), read(mt.misc), sources, readAo, io.datSchema)
         pinRows = pin.rows
         replacements.push({ path: mt.pins, srcFile: io.writeTemp('endgamemappins.datc64', pin.pins) })
         replacements.push({ path: mt.misc, srcFile: io.writeTemp('miscanimated.datc64', pin.misc) })
@@ -128,16 +132,16 @@ export async function buildAtlasPlan(
           additions.push({ path: x.path, srcFile: io.writeTemp(x.path.split('/').pop() ?? 'pin.ao', x.data) })
         }
         // 玩法区域的格子退回地图自己的图钉，光柱在这些区域也生效
-        const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins))
+        const atlas = clearLeaguePins(read(mt.atlas), read(mt.pins), io.datSchema)
         if (atlas) replacements.push({ path: mt.atlas, srcFile: io.writeTemp('endgamemapatlas.datc64', atlas) })
       }
-      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows) ?? egmLoc
+      egmLoc = markEndgameMaps(egmLoc ?? read(mt.egmLoc), waEn, config.maps, pinRows, io.datSchema) ?? egmLoc
       // 非英文客户端：英文基准表也换图钉
       if (mt.egmEn !== mt.egmLoc && pinRows.size) {
-        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRows)
+        const en = markEndgameMaps(read(mt.egmEn), waEn, config.maps, pinRows, io.datSchema)
         if (en) replacements.push({ path: mt.egmEn, srcFile: io.writeTemp('endgamemaps_en.datc64', en) })
       }
-      const names = markAreaNames(read(mt.waLoc), waEn, config.maps)
+      const names = markAreaNames(read(mt.waLoc), waEn, config.maps, io.datSchema)
       if (names) replacements.push({ path: mt.waLoc, srcFile: io.writeTemp('worldareas.datc64', names) })
     } catch (e) {
       warnings.push(`已跳过重点地图：${e instanceof Error ? e.message : String(e)}`)

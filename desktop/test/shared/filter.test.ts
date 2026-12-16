@@ -8,13 +8,14 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { RULES } from '@shared/filter/rules'
 import { FILTER_CLASSES, RARITIES, type ItemFilterConfig } from '@shared/filter/model'
-import { generateFilter, groupBuckets, type VoiceContext } from '@shared/filter/generate'
+import { generateFilter, groupBuckets, validateFilter, type VoiceContext } from '@shared/filter/generate'
+import { normalizeScoutItemName, rebalanceFilterByPrices, tierForPrice } from '@shared/filter/price-tier'
+import type { PricesCache } from '@shared/prices'
 
 const SHARED = resolve(__dirname, '../../../shared')
-/** game.db 里没有（含 1.0.0 下线/改名旧底材）、但在游戏能正常加载的过滤器里出现过的名称（NeverSink 4.5.0）。 */
+/** game.db 里没有（如试炼钥匙等任务道具）、但在游戏能正常加载的过滤器里出现过的名称。 */
 const KNOWN_NAMES = new Set([
-  'Bronze Key', 'Silver Key', 'Gold Key', 'Alchemy Shard', "Atziri's Call", "Dreamer's Knell",
-  'Rune of Acrobatics', 'Armoured Cap', 'Armoured Vest', 'Wyrm Quarterstaff', 'Plated Raiment', 'Steeltoe Boots'
+  'Bronze Key', 'Silver Key', 'Gold Key', 'Alchemy Shard', "Atziri's Call", "Dreamer's Knell"
 ])
 
 let db: DatabaseSync
@@ -59,6 +60,22 @@ describe('规则表', () => {
     }
   })
 
+  it('1.0.0 合法物品类别：不含已废弃的 Shields，包含拆分的盾牌/胎赠/碑牌且不遮蔽传奇碑牌', () => {
+    expect(FILTER_CLASSES['Shields']).toBeUndefined()
+    expect(FILTER_CLASSES['Tower Shields']).toBeDefined()
+    expect(FILTER_CLASSES['Crest Shields']).toBeDefined()
+    expect(FILTER_CLASSES['Targes']).toBeDefined()
+    expect(FILTER_CLASSES['Wombgifts']).toBeDefined()
+    expect(FILTER_CLASSES['Tablet']).toBeDefined()
+    const tablet = RULES.find((r) => r.id === 'tablet')!
+    expect(tablet.conds).toContainEqual({ key: 'class', values: ['Tablet'] })
+    expect(tablet.conds).toContainEqual({ key: 'rarity', values: ['Normal', 'Magic', 'Rare'] })
+    const fragment = RULES.find((r) => r.id === 'fragment')!
+    expect(fragment.conds).toContainEqual({ key: 'class', values: ['Map Fragments'] })
+    const wombgift = RULES.find((r) => r.id === 'wombgift')!
+    expect(wombgift.conds).toContainEqual({ key: 'class', values: ['Wombgifts'] })
+  })
+
   it('分档组内同一物品只出现在一档', () => {
     for (const r of RULES.filter((x) => x.groups)) {
       const all = Object.values(r.groups ?? {}).flat()
@@ -79,10 +96,11 @@ describe('生成 .filter', () => {
     expect(text.includes('\r\n')).toBe(true)
     expect(/[^\r]\n/.test(text)).toBe(false)
     const keywords = new Set([
-      'Class', 'BaseType', 'Rarity', 'ItemLevel', 'AreaLevel', 'StackSize', 'Quality', 'Sockets', 'WaystoneTier', 'GemLevel',
-      'UnidentifiedItemTier', 'HasExplicitMod', 'Width', 'Height', 'BaseArmour', 'BaseEvasion', 'BaseEnergyShield', 'Identified',
-      'Corrupted', 'TwiceCorrupted', 'IsVaalUnique', 'Mirrored', 'AnyEnchantment', 'SetFontSize', 'SetTextColor', 'SetBorderColor',
-      'SetBackgroundColor', 'MinimapIcon', 'PlayEffect', 'PlayAlertSound', 'CustomAlertSound', 'DisableDropSound'
+      'Class', 'BaseType', 'Rarity', 'ItemLevel', 'AreaLevel', 'DropLevel', 'StackSize', 'Quality', 'Sockets', 'WaystoneTier', 'GemLevel',
+      'UnidentifiedItemTier', 'HasExplicitMod', 'Width', 'Height', 'BaseArmour', 'BaseEvasion', 'BaseEnergyShield', 'BaseWard',
+      'BaseDefencePercentile', 'Identified', 'Corrupted', 'TwiceCorrupted', 'IsVaalUnique', 'Mirrored', 'AnyEnchantment',
+      'SetFontSize', 'SetTextColor', 'SetBorderColor', 'SetBackgroundColor', 'MinimapIcon', 'PlayEffect', 'PlayAlertSound',
+      'CustomAlertSound', 'CustomAlertSoundOptional', 'DisableDropSound'
     ])
     for (const b of blocks(text)) {
       for (const line of b.split('\r\n').slice(1).filter(Boolean)) expect(keywords.has(line.trim().split(' ')[0]), line).toBe(true)
@@ -108,18 +126,32 @@ describe('生成 .filter', () => {
     expect(ess.find((b) => b.includes('"Greater Essence of Battle"'))!.startsWith('Hide')).toBe(true)
   })
 
-  it('按物品名匹配语音包文件，其余物品用规则语音', () => {
+  it('按物品名匹配语音包文件，使用 CustomAlertSoundOptional + PlayAlertSound 兜底', () => {
     const ctx: VoiceContext = {
       pack: '音效',
       files: new Set(['神圣石', '卡兰德的魔镜']),
       cnName: (en) => ({ 'Divine Orb': '神圣石', 'Mirror of Kalandra': '卡兰德的魔镜' })[en]
     }
     const cur = blocks(generateFilter('story', { voicePack: '音效', rules: {} }, ctx)).filter((b) => b.includes('# Pot cur-s'))
-    const divine = cur.find((b) => b.includes('CustomAlertSound "音效/神圣石.mp3" 300'))!
-    expect(divine).toContain('BaseType == "Divine Orb"')
-    expect(cur.some((b) => b.includes('BaseType == "Mirror of Kalandra"') && b.includes('卡兰德的魔镜.mp3'))).toBe(true)
+    const divine = cur.find((b) => b.includes('BaseType == "Divine Orb"'))!
+    expect(divine).toContain('CustomAlertSoundOptional "音效/神圣石.mp3" 300')
+    expect(divine).toContain('PlayAlertSound 6 300')
+    expect(cur.some((b) => b.includes('BaseType == "Mirror of Kalandra"') && b.includes('CustomAlertSoundOptional "音效/卡兰德的魔镜.mp3" 300'))).toBe(true)
     const rest = cur.find((b) => b.includes('"Orb of Annulment"'))!
-    expect(rest).toContain('CustomAlertSound "音效/神圣石.mp3" 300')
+    expect(rest).toContain('CustomAlertSoundOptional "音效/神圣石.mp3" 300')
+  })
+
+  it('空列表条件安全跳过并产出静态告警（绝不生成无条件 Hide）', () => {
+    const config: ItemFilterConfig = {
+      voicePack: null,
+      rules: {
+        wisdom: { cells: ['hide', 'hide', 'hide', 'hide'], conds: [{ key: 'base', values: [] }] }
+      }
+    }
+    const text = generateFilter('story', config, NO_VOICE)
+    expect(text).not.toContain('# Pot wisdom')
+    const warns = validateFilter(config)
+    expect(warns).toContainEqual({ ruleId: 'wisdom', code: 'empty-list-cond', detail: 'base' })
   })
 
   it('玩家修改：档位、条件、分档、语音', () => {
@@ -140,5 +172,61 @@ describe('生成 .filter', () => {
     expect(bs.find((b) => b.startsWith('Show # Pot quest\r\n'))).not.toContain('AlertSound')
     const essence = RULES.find((r) => r.id === 'essence')!
     expect(groupBuckets(essence, config.rules.essence).hide).toEqual(['Essence of Delirium'])
+  })
+})
+
+describe('按实时物价重排分档', () => {
+  const MOCK_CACHE: PricesCache = {
+    version: 1,
+    league: 'Conquerors',
+    syncedAt: '2026-12-16T00:00:00Z',
+    meta: {
+      leagues: [{ value: 'Conquerors', isCurrent: true, divinePrice: 200 }],
+      currency: [],
+      unique: []
+    },
+    data: {
+      'currency|essences': [
+        { id: '1', name: 'Essence of Delirium', iconUrl: '', category: 'essences', currentPrice: 250, quantity: 100, history: [] },
+        { id: '2', name: 'Greater Essence of Battle', iconUrl: '', category: 'essences', currentPrice: 12, quantity: 100, history: [] }
+      ],
+      'currency|fragments': [
+        { id: '3', name: 'Delirium Precursor Tablet', iconUrl: '', category: 'fragments', currentPrice: 60, quantity: 50, history: [] }
+      ],
+      'unique|accessory': [
+        // 同底材 Heavy Belt 有两个传奇：一个 2E，一个 500E → 必须按最高价归 S 档
+        { id: 'u1', name: 'Cheap Belt', baseType: 'Heavy Belt', iconUrl: '', category: 'accessory', currentPrice: 2, quantity: 100, history: [] },
+        { id: 'u2', name: 'Headhunter', baseType: 'Heavy Belt', iconUrl: '', category: 'accessory', currentPrice: 500, quantity: 5, history: [] }
+      ]
+    }
+  }
+
+  it('Precursor Tablet 别名与档位阈值正确', () => {
+    expect(normalizeScoutItemName('Delirium Precursor Tablet')).toBe('Delirium Tablet')
+    expect(tierForPrice(200, 200)).toBe('S')
+    expect(tierForPrice(45, 200)).toBe('A')
+    expect(tierForPrice(12, 200)).toBe('B')
+    expect(tierForPrice(2, 200)).toBe('C')
+    expect(tierForPrice(0.5, 200)).toBe('D')
+    expect(tierForPrice(0.1, 200)).toBe('E')
+  })
+
+  it('多暗金同底材按最高价归档，且默认保留用户手动调整', () => {
+    const config: ItemFilterConfig = {
+      voicePack: null,
+      rules: {
+        essence: { items: { 'Greater Essence of Battle': 'hide' } }
+      }
+    }
+    const res = rebalanceFilterByPrices(MOCK_CACHE, config, { keepManual: true })
+    expect(res.ok).toBe(true)
+    expect(res.skippedManual).toBe(1)
+    expect(res.nextConfig?.rules.essence?.items?.['Greater Essence of Battle']).toBe('hide')
+    expect(res.nextConfig?.rules.tablet?.items?.['Delirium Tablet']).toBe('A')
+    expect(res.nextConfig?.rules['uniq-base']?.items?.['Heavy Belt']).toBe('S')
+
+    const overwrite = rebalanceFilterByPrices(MOCK_CACHE, config, { keepManual: false })
+    expect(overwrite.skippedManual).toBe(0)
+    expect(overwrite.nextConfig?.rules.essence?.items?.['Greater Essence of Battle']).toBe('B')
   })
 })

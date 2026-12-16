@@ -42,7 +42,7 @@ export type BonePart = 'jawbone' | 'rib' | 'collarbone' | 'cranium' | 'vertebrae
 
 // 物品类目 code → 骨骼部位（propagators/guaranteed/mdp cost 共用，单一事实来源，消除各处重复表）
 const BONE_ARMOUR = new Set(['Buckler', 'Focus', 'Shield', 'TowerShield', 'Targe', 'CrestShield', 'Helmet', 'Body Armour', 'Gloves', 'Boots'])
-const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt', 'Talisman'])
+const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt'])
 const BONE_JEWEL = new Set(['Ruby', 'Emerald', 'Sapphire', 'Diamond', 'Time-Lost Ruby', 'Time-Lost Emerald', 'Time-Lost Sapphire', 'Time-Lost Diamond'])
 const BONE_MAP = new Set(['Waystone Low', 'Waystone Mid', 'Waystone Top'])
 

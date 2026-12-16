@@ -3,7 +3,7 @@
  * include="a|b" / exclude="!a|b" / 组间空格 AND / gte 数值拼接
  */
 import { describe, it, expect } from 'vitest'
-import { compileAffix, compileGroup, compileGroups, previewGroups } from '@shared/regex-tool/groups'
+import { compileAffix, compileGroup, compileGroups, previewCompiledGroups, previewGroups } from '@shared/regex-tool/groups'
 import type { ConditionGroup } from '@shared/regex-tool/groups'
 
 // 人造小语料：可控唯一性
@@ -61,16 +61,16 @@ describe('compileGroup 语义', () => {
 })
 
 describe('compileAffix 数值下限', () => {
-  it('文本在前：片段.*数字正则', () => {
+  it('文本在前：片段.*数字正则（#% 补 % 锚定）', () => {
     const r = compileAffix({ text: 'Players have #% less Recovery Rate of Life and Energy Shield', gte: 36 }, corpus)
-    expect(r.token).toMatch(/\.\*\(3\[6-9\]\|\[4-9\]\.\|\\d\\d\\d\)$/)
+    expect(r.token).toMatch(/\.\*\(3\[6-9\]\|\[4-9\]\\d\|\\d\\d\\d\)%$/)
     // 片段部分在数字前
     expect(r.token!.indexOf('.*')).toBeGreaterThan(0)
   })
 
   it('# 领头：数字正则 + 紧邻字面量锚定', () => {
     const r = compileAffix({ text: '#% increased Pack Size', gte: 20 }, corpus)
-    expect(r.token).toMatch(/^\(\[2-9\]\.\|\\d\\d\\d\)% increased/)
+    expect(r.token).toMatch(/^\(\[2-9\]\\d\|\\d\\d\\d\)% increased/)
   })
 
   it('roundTo10 向下取整省字符', () => {
@@ -106,5 +106,17 @@ describe('previewGroups 按组验证', () => {
     expect(r.includeHit).toBe(1)
     expect(r.excluded).toBe(true)
     expect(r.lines.find((l) => l.text.includes('Recovery'))!.excluded).toBe(true)
+  })
+
+  it('预览同时纳入结构化片段（含排除如 "!已汙染"）', () => {
+    const item = ['換界石（階級 15）', '可用的復活數: 0', '已汙染'].join('\n')
+    const r = previewGroups(item, [], corpus)
+    expect(r.excluded).toBe(false)
+    // 使用 previewCompiledGroups 传入结构化片段
+    const { compiled } = compileGroups([], corpus)
+    const full = previewCompiledGroups(item, compiled, ['"階級 1[5-6][)）]"', '"!已汙染"'])
+    expect(full.includeTotal).toBe(1)
+    expect(full.includeHit).toBe(1)
+    expect(full.excluded).toBe(true)
   })
 })

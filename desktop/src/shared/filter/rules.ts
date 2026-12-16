@@ -23,14 +23,15 @@ const WAYSTONES = cls('Waystones')
 const FLASKS = cls('Life Flasks', 'Mana Flasks')
 const JEWELLERY = cls('Amulets', 'Belts', 'Rings')
 const GEAR_CLASSES = [
-  'Amulets', 'Belts', 'Body Armours', 'Boots', 'Bows', 'Bucklers', 'Crossbows', 'Daggers', 'Flails', 'Foci', 'Gloves', 'Helmets',
-  'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Quarterstaves', 'Quivers', 'Rings', 'Sceptres', 'Shields', 'Spears',
-  'Staves', 'Talismans', 'Traps', 'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords', 'Wands'
+  'Amulets', 'Belts', 'Body Armours', 'Boots', 'Bows', 'Bucklers', 'Claws', 'Crest Shields', 'Crossbows', 'Daggers', 'Flails',
+  'Foci', 'Gloves', 'Helmets', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Quarterstaves', 'Quivers', 'Rings',
+  'Sceptres', 'Spears', 'Staves', 'Talismans', 'Targes', 'Tower Shields', 'Traps', 'Two Hand Axes', 'Two Hand Maces',
+  'Two Hand Swords', 'Wands'
 ]
 const GEAR = cls(...GEAR_CLASSES)
 /** 满孔：双手武器与胸甲 3 孔，其余 2 孔。 */
 const TWO_SLOT = cls('Body Armours', 'Bows', 'Crossbows', 'Quarterstaves', 'Staves', 'Talismans', 'Traps', 'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords')
-const ONE_SLOT = cls('Boots', 'Bucklers', 'Daggers', 'Flails', 'Foci', 'Gloves', 'Helmets', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Sceptres', 'Shields', 'Spears', 'Wands')
+const ONE_SLOT = cls('Boots', 'Bucklers', 'Claws', 'Crest Shields', 'Daggers', 'Flails', 'Foci', 'Gloves', 'Helmets', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Sceptres', 'Spears', 'Targes', 'Tower Shields', 'Wands')
 const NOT_CORRUPTED: Cond = { key: 'corrupted', value: false }
 const NOT_MIRRORED: Cond = { key: 'mirrored', value: false }
 const SPLINTERS = base('Breach Splinter', 'Petition Splinter', 'Runic Splinter', 'Simulacrum Splinter')
@@ -57,6 +58,10 @@ export const RULES: Rule[] = [
   { id: 'gold', section: 'currency', name: t('金币', '金幣', 'Gold'), icon: I('coinpiletier2'), conds: [base('Gold')], cells: cells('dim', 'hide', 'hide', 'hide') },
 
   // ---- 玩法通货：分档组 ----
+  { id: 'wombgift', section: 'league', name: t('胎赠', '胎贈', 'Wombgifts'), icon: I('incursionvaalsiphoner'), conds: [cls('Wombgifts')], cells: cells('A', 'A', 'A', 'A'), voice: ['孕赐', '胎赠'] },
+  { id: 'alloy', section: 'league', name: t('合金', '合金', 'Alloys'), icon: I('alloy4'), conds: [CURRENCY], groups: { S: P.alloyS, A: P.alloyA }, cells: cells('A', 'A', 'A', 'A'), voice: ['合金'] },
+  { id: 'flux', section: 'league', name: t('溶剂', '溶劑', 'Fluxes'), icon: I('arcaneflux'), conds: [CURRENCY], groups: { A: P.fluxA, B: P.fluxB, C: P.fluxC, D: P.fluxD }, cells: cells('D', 'D', 'C', 'B'), voice: ['溶剂'] },
+  { id: 'conq-mat', section: 'league', name: t('征服者锻材 · 星辉矿石', '征服者鍛材 · 星輝礦石', 'Conqueror mats · Starlit ore'), icon: I('verisiumore_starlit_2x2'), conds: [CURRENCY], groups: { A: P.conqMatA, B: P.conqMatB, C: P.conqMatC }, cells: cells('C', 'C', 'B', 'A') },
   { id: 'essence', section: 'league', name: t('精华', '精髓', 'Essences'), icon: I('corruptedessencehysteria'), conds: [CURRENCY], groups: { S: P.essS, B: P.essB, C: P.essC, D: P.essD, E: P.essE }, cells: cells('E', 'E', 'C', 'B'), voice: ['精华'] },
   { id: 'emotion', section: 'league', name: t('液化情感', '液化情緒', 'Liquid emotions'), icon: I('concentrateddistilledisolation'), conds: [CURRENCY], groups: { S: P.emoS, A: P.emoA, B: P.emoB, C: P.emoC, D: P.emoD, E: P.emoE }, cells: cells('E', 'E', 'C', 'B'), voice: ['液化情感', '液化通货'] },
   { id: 'catalyst', section: 'league', name: t('催化剂', '催化劑', 'Catalysts'), icon: I('jewelcatalystattack'), conds: [CURRENCY], groups: { S: P.catS, A: P.catA, B: P.catB, C: P.catC }, cells: cells('C', 'C', 'B', 'A'), voice: ['催化剂'] },
@@ -87,8 +92,8 @@ export const RULES: Rule[] = [
   { id: 'ws-13', section: 'maps', name: t('换界石 13–14 阶', '換界石 13–14 階', 'Waystones tier 13–14'), icon: I('endgamemap15'), conds: [WAYSTONES, num('waystoneTier', '>=', 13)], cells: cells('off', 'B', 'B', 'C') },
   { id: 'ws-7', section: 'maps', name: t('换界石 7–12 阶', '換界石 7–12 階', 'Waystones tier 7–12'), icon: I('endgamemap5'), conds: [WAYSTONES, num('waystoneTier', '>=', 7)], cells: cells('off', 'C', 'D', 'hide') },
   { id: 'ws-low', section: 'maps', name: t('换界石 1–6 阶', '換界石 1–6 階', 'Waystones tier 1–6'), icon: I('endgamemap5'), conds: [WAYSTONES], cells: cells('off', 'D', 'hide', 'hide') },
-  { id: 'tablet', section: 'maps', name: t('石板', '碑牌', 'Tablets'), icon: I('precursortabletbreach'), conds: [], groups: { A: P.tabletA, B: P.tabletB, D: P.tabletD }, cells: cells('off', 'E', 'B', 'A'), voice: ['先驱石板'] },
-  { id: 'fragment', section: 'maps', name: t('碎片 · 钥匙', '碎片 · 鑰匙', 'Fragments · keys'), icon: I('twilightorderreliquarykeyworld'), conds: [], groups: { S: P.fragS, A: [...P.fragA, ...P.reliquary], B: P.fragB }, cells: cells('B', 'B', 'B', 'A'), voice: ['地图碎片'] },
+  { id: 'tablet', section: 'maps', name: t('石板', '碑牌', 'Tablets'), icon: I('precursortabletbreach'), conds: [cls('Tablet'), rarity('Normal', 'Magic', 'Rare')], groups: { A: P.tabletA, B: P.tabletB, D: P.tabletD }, cells: cells('off', 'E', 'B', 'A'), voice: ['先驱石板'] },
+  { id: 'fragment', section: 'maps', name: t('地图碎片', '地圖碎片', 'Map fragments'), icon: I('twilightorderreliquarykeyworld'), conds: [cls('Map Fragments')], groups: { S: P.fragS, A: P.fragA, B: P.fragB }, cells: cells('B', 'B', 'B', 'A'), voice: ['地图碎片'] },
   { id: 'pinnacle', section: 'maps', name: t('巅峰钥匙', '巔峰鑰匙', 'Pinnacle keys'), icon: I('twilightorderreliquarykeyworld'), conds: [cls('Pinnacle Keys')], cells: cells('S', 'S', 'S', 'S'), voice: ['圣物厅钥匙', '宝库钥匙'] },
   { id: 'vault-key', section: 'maps', name: t('保险库钥匙', '保險庫鑰匙', 'Vault keys'), icon: I('twilightorderreliquarykeyworld'), conds: [cls('Vault Keys')], cells: cells('A', 'A', 'A', 'A'), voice: ['宝库钥匙', '圣物厅钥匙'] },
   { id: 'logbook', section: 'maps', name: t('探险日志', '探險日誌', 'Expedition logbooks'), icon: I('endgamemap5'), conds: [cls('Expedition Logbook')], cells: cells('A', 'A', 'A', 'A'), voice: ['先祖秘藏日志', '先祖密藏日志'] },
@@ -107,7 +112,7 @@ export const RULES: Rule[] = [
   { id: 'eco-a', section: 'gear', name: t('经济底材 · 物等 82', '經濟底材 · 物等 82', 'Crafting bases · ilvl 82'), icon: I('goldring'), conds: [base(...P.ecoA), rarity('Normal'), num('itemLevel', '>=', 82), NOT_CORRUPTED, NOT_MIRRORED], cells: cells('off', 'A', 'A', 'B'), voice: ['高物等装备'] },
   { id: 'eco-b', section: 'gear', name: t('次级底材 · 物等 82', '次級底材 · 物等 82', 'Secondary bases · ilvl 82'), icon: I('goldring'), conds: [base(...P.ecoB), rarity('Normal'), num('itemLevel', '>=', 82), NOT_CORRUPTED, NOT_MIRRORED], cells: cells('off', 'B', 'B', 'C'), voice: ['高物等装备'] },
   { id: 'exotic', section: 'gear', name: t('特殊底材', '特殊底材', 'Exotic bases'), icon: I('breachring'), conds: [base(...P.exotic), rarity('Normal', 'Magic', 'Rare')], cells: cells('B', 'B', 'B', 'B') },
-  { id: 'breach-ring', section: 'gear', name: t('裂隙戒指', '裂痕戒指', 'Breach Ring'), icon: I('breachring'), conds: [base('Breach Ring'), rarity('Normal', 'Magic')], cells: cells('C', 'C', 'C', 'D') },
+  { id: 'breach-ring', section: 'gear', name: t('裂隙戒指', '裂痕戒指', 'Breach Ring'), icon: I('breachring'), conds: [base('Breach Ring'), rarity('Normal', 'Magic', 'Rare')], cells: cells('C', 'C', 'C', 'D') },
   { id: 'over-quality', section: 'gear', name: t('超品质装备', '超品質裝備', 'Over-quality gear'), icon: I('bow13'), conds: [GEAR, rarity('Normal', 'Magic', 'Rare'), num('quality', '>=', 21), NOT_CORRUPTED], cells: cells('B', 'B', 'B', 'C'), voice: ['卓越品质装备', '卓越装备'] },
   { id: 'over-socket-2', section: 'gear', name: t('满孔装备 · 3 孔', '滿孔裝備 · 3 孔', 'Full sockets · 3'), icon: I('bow13'), conds: [TWO_SLOT, rarity('Normal', 'Magic', 'Rare'), num('sockets', '>=', 3), NOT_CORRUPTED], cells: cells('B', 'B', 'B', 'C'), voice: ['卓越三孔装备', '卓越装备'] },
   { id: 'over-socket-1', section: 'gear', name: t('满孔装备 · 2 孔', '滿孔裝備 · 2 孔', 'Full sockets · 2'), icon: I('focus08'), conds: [ONE_SLOT, rarity('Normal', 'Magic', 'Rare'), num('sockets', '>=', 2), NOT_CORRUPTED], cells: cells('B', 'B', 'B', 'C'), voice: ['卓越两孔装备', '卓越装备'] },
@@ -115,8 +120,8 @@ export const RULES: Rule[] = [
   { id: 'unid-5', section: 'gear', name: t('未鉴定 · 词缀阶级 5', '未鑑定 · 詞綴階級 5', 'Unidentified · mod tier 5'), icon: I('solaramulet'), conds: [GEAR, rarity('Rare'), num('unidTier', '>=', 5)], cells: cells('off', 'A', 'A', 'B') },
   { id: 'unid-4', section: 'gear', name: t('未鉴定 · 词缀阶级 4', '未鑑定 · 詞綴階級 4', 'Unidentified · mod tier 4'), icon: I('solaramulet'), conds: [GEAR, rarity('Rare'), num('unidTier', '>=', 4)], cells: cells('off', 'B', 'C', 'hide') },
   { id: 'unid-3', section: 'gear', name: t('未鉴定 · 词缀阶级 3', '未鑑定 · 詞綴階級 3', 'Unidentified · mod tier 3'), icon: I('solaramulet'), conds: [GEAR, rarity('Rare'), num('unidTier', '>=', 3)], cells: cells('off', 'C', 'hide', 'hide') },
-  { id: 'mods-weapon', section: 'gear', name: t('已鉴定 · 武器好词缀', '已鑑定 · 武器好詞綴', 'Identified · weapon mods'), icon: I('bow13'), conds: [cls('Bows', 'Crossbows', 'Daggers', 'Flails', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Quarterstaves', 'Spears', 'Talismans', 'Traps', 'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, 'Merciless', 'of the Sniper', 'of Many', 'Flaring', "Amazon's", 'of War'), NOT_CORRUPTED], cells: cells('off', 'B', 'B', 'hide') },
-  { id: 'mods-caster', section: 'gear', name: t('已鉴定 · 法系好词缀', '已鑑定 · 法系好詞綴', 'Identified · caster mods'), icon: I('focus08'), conds: [cls('Staves', 'Wands', 'Sceptres'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, 'Runic', 'of the Wizard', 'of Inferno', 'of Frostbite', 'of Thunder', 'of Armageddon', 'of Grief', "King's", 'Empowering'), NOT_CORRUPTED], cells: cells('off', 'B', 'B', 'hide') },
+  { id: 'mods-weapon', section: 'gear', name: t('已鉴定 · 武器好词缀', '已鑑定 · 武器好詞綴', 'Identified · weapon mods'), icon: I('bow13'), conds: [cls('Bows', 'Claws', 'Crossbows', 'Daggers', 'Flails', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords', 'Quarterstaves', 'Spears', 'Talismans', 'Traps', 'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, 'Merciless', "Dictator's", 'of the Sniper', 'of Many', 'Flaring', "Amazon's", 'of War', 'of Pyrotechnics'), NOT_CORRUPTED], cells: cells('off', 'B', 'B', 'hide') },
+  { id: 'mods-caster', section: 'gear', name: t('已鉴定 · 法系好词缀', '已鑑定 · 法系好詞綴', 'Identified · caster mods'), icon: I('focus08'), conds: [cls('Staves', 'Wands', 'Sceptres', 'Foci'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, 'Runic', "Sorceror's", 'Immolating', 'Glacial', 'Storming', 'Annihilating', 'Desolating', 'Infernal', "Winter's", 'Thunderous', 'Apocalyptic', 'Ravaging', "Slavedriver's", "King's", "Occultist's", "Mage's"), NOT_CORRUPTED], cells: cells('off', 'B', 'B', 'hide') },
   { id: 'mods-boots', section: 'gear', name: t('已鉴定 · 移速鞋子', '已鑑定 · 移速鞋子', 'Identified · speed boots'), icon: I('focus08'), conds: [cls('Boots'), { key: 'identified', value: true }, rarity('Magic', 'Rare'), mods(1, "Hellion's"), NOT_CORRUPTED], cells: cells('C', 'B', 'B', 'hide') },
   { id: 'rare-jewel-82', section: 'gear', name: t('稀有首饰 · 物等 82', '稀有飾品 · 物等 82', 'Rare jewellery · ilvl 82'), icon: I('goldring'), conds: [base(...P.jewelT1, ...P.jewelT2), rarity('Rare'), num('itemLevel', '>=', 82)], cells: cells('off', 'C', 'C', 'hide') },
   { id: 'jewel-base-82', section: 'gear', name: t('首饰底材 · 物等 82', '飾品底材 · 物等 82', 'Jewellery bases · ilvl 82'), icon: I('solaramulet'), conds: [base(...P.jewelT1), rarity('Normal', 'Magic'), num('itemLevel', '>=', 82), NOT_CORRUPTED], cells: cells('off', 'C', 'D', 'hide') },
@@ -124,9 +129,9 @@ export const RULES: Rule[] = [
   // ---- 药剂 · 咒符 · 珠宝 · 其他 ----
   { id: 'charm-quality', section: 'other', name: t('卓越咒符', '卓越護符', 'Quality charms'), icon: I('goldencharm'), conds: [cls('Charms'), num('quality', '>=', 18), NOT_CORRUPTED], cells: cells('B', 'B', 'B', 'C'), voice: ['卓越咒符', '高阶咒符'] },
   { id: 'flask-quality', section: 'other', name: t('卓越药剂', '卓越藥劑', 'Quality flasks'), icon: I('flasklife09'), conds: [FLASKS, num('quality', '>=', 20), NOT_CORRUPTED], cells: cells('B', 'B', 'B', 'C'), voice: ['卓越药剂', '高阶药剂'] },
-  { id: 'flask-83', section: 'other', name: t('终极药剂 · 物等 83', '終極藥劑 · 物等 83', 'Ultimate flasks · ilvl 83'), icon: I('flasklife09'), conds: [base('Ultimate Life Flask', 'Ultimate Mana Flask'), rarity('Normal', 'Magic'), num('itemLevel', '>=', 83)], cells: cells('off', 'D', 'hide', 'hide') },
+  { id: 'flask-83', section: 'other', name: t('终极药剂 · 物等 83', '終極藥劑 · 物等 83', 'Ultimate flasks · ilvl 83'), icon: I('flasklife09'), conds: [base('Ultimate Life Flask', 'Ultimate Mana Flask', 'Anemic Flask'), rarity('Normal', 'Magic'), num('itemLevel', '>=', 83)], cells: cells('off', 'D', 'hide', 'hide') },
   { id: 'charm-83', section: 'other', name: t('咒符 · 物等 83', '護符 · 物等 83', 'Charms · ilvl 83'), icon: I('goldencharm'), conds: [cls('Charms'), rarity('Normal', 'Magic'), num('itemLevel', '>=', 83)], cells: cells('off', 'D', 'E', 'hide') },
-  { id: 'jewel-timelost', section: 'other', name: t('失落珠宝', '時迭珠寶', 'Time-Lost jewels'), icon: I('specialrubyjewel'), conds: [base('Time-Lost Emerald', 'Time-Lost Ruby', 'Time-Lost Sapphire')], cells: cells('B', 'B', 'B', 'B'), voice: ['失落珠宝', '永恒珠宝'] },
+  { id: 'jewel-timelost', section: 'other', name: t('失落珠宝', '時迭珠寶', 'Time-Lost jewels'), icon: I('specialrubyjewel'), conds: [base('Time-Lost Emerald', 'Time-Lost Ruby', 'Time-Lost Sapphire', 'Time-Lost Diamond')], cells: cells('B', 'B', 'B', 'B'), voice: ['失落珠宝', '永恒珠宝'] },
   { id: 'jewel-rare', section: 'other', name: t('稀有珠宝', '稀有珠寶', 'Rare jewels'), icon: I('specialrubyjewel'), conds: [cls('Jewels'), rarity('Rare')], cells: cells('C', 'C', 'C', 'D'), voice: ['珠宝'] },
   { id: 'jewel', section: 'other', name: t('珠宝', '珠寶', 'Jewels'), icon: I('specialrubyjewel'), conds: [cls('Jewels')], cells: cells('D', 'D', 'E', 'hide') },
   { id: 'relic', section: 'other', name: t('遗物', '聖物', 'Relics'), icon: I('relicbase1x4'), conds: [cls('Relics')], cells: cells('D', 'D', 'E', 'hide'), voice: ['遗物'] },
@@ -139,6 +144,7 @@ export const RULES: Rule[] = [
   { id: 'lv-flask', section: 'leveling', name: t('生命 · 魔力药剂', '生命 · 魔力藥劑', 'Life · mana flasks'), icon: I('flasklife09'), conds: [FLASKS, rarity('Normal', 'Magic'), num('areaLevel', '<=', 64)], cells: cells('D', 'off', 'off', 'off') },
   { id: 'lv-charm', section: 'leveling', name: t('咒符', '護符', 'Charms'), icon: I('goldencharm'), conds: [cls('Charms'), rarity('Normal', 'Magic'), num('areaLevel', '<=', 64)], cells: cells('D', 'off', 'off', 'off') },
   { id: 'lv-quality', section: 'leveling', name: t('品质装备（可回收）', '品質裝備（可回收）', 'Quality gear (salvage)'), icon: I('bow13'), conds: [GEAR, rarity('Normal', 'Magic'), num('quality', '>=', 1), num('areaLevel', '<=', 64)], cells: cells('dim', 'off', 'off', 'off') },
+  { id: 'lv-socket', section: 'leveling', name: t('带孔装备（可回收）', '帶孔裝備（可回收）', 'Socketed gear (salvage)'), icon: I('bow13'), conds: [GEAR, rarity('Normal', 'Magic'), num('sockets', '>=', 1), num('areaLevel', '<=', 64)], cells: cells('dim', 'off', 'off', 'off') },
   { id: 'lv-magic', section: 'leveling', name: t('魔法装备 · 前期', '魔法裝備 · 前期', 'Magic gear · early'), icon: I('bow13'), conds: [GEAR, rarity('Magic'), num('areaLevel', '<=', 24)], cells: cells('E', 'off', 'off', 'off') },
   { id: 'lv-normal', section: 'leveling', name: t('普通装备 · 第一章', '普通裝備 · 第一章', 'Normal gear · act 1'), icon: I('bow13'), conds: [GEAR, rarity('Normal'), num('areaLevel', '<=', 12)], cells: cells('E', 'off', 'off', 'off') },
 

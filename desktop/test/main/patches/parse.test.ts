@@ -3,7 +3,7 @@
  */
 import { describe, it, expect } from 'vitest'
 import { readFileSync, existsSync } from 'fs'
-import { parseList, parseThread, sanitize, sortByCreatedDesc } from '@main/patches/parse'
+import { parseCommunityPosts, parseList, parseThread, renderProseMirrorHtml, sanitize, sortByCreatedDesc } from '@main/patches/parse'
 
 describe('parseList 容忍 href 非首属性（浏览器序列化 DOM）', () => {
   it('href 在 class 之后也能解析', () => {
@@ -64,5 +64,56 @@ describe('sanitize 白名单', () => {
   it('剥离非白名单标签并保留内容，白名单标签去属性', () => {
     const input = '<div class="x"><h3 style="a">T</h3><script>bad()</script><ul><li onclick="x">A</li></ul><span>S</span></div>'
     expect(sanitize(input)).toBe('<h3>T</h3><ul><li>A</li></ul>S')
+  })
+})
+
+describe('PoE2 1.0.0 Community API ProseMirror 解析', () => {
+  it('renderProseMirrorHtml 渲染标题/列表/粗斜体/折叠块并剔除脚本', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: 'General' }] },
+        {
+          type: 'bulletList',
+          content: [
+            {
+              type: 'listItem',
+              content: [
+                {
+                  type: 'paragraph',
+                  content: [
+                    { type: 'text', text: 'Fixed ', marks: [{ type: 'bold' }] },
+                    { type: 'text', text: '<script>x</script>crash', marks: [{ type: 'italic' }] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+    const html = renderProseMirrorHtml(doc)
+    expect(html).toContain('<h2>General</h2>')
+    expect(html).toContain('<li><strong>Fixed </strong><em>&lt;script&gt;x&lt;/script&gt;crash</em></li>')
+  })
+
+  it('parseCommunityPosts 提取 poe2:<id>、正文 HTML 与完整 URL', () => {
+    const posts = parseCommunityPosts([
+      {
+        id: 10735,
+        title: '1.0.0b Hotfix 3',
+        created_at: '2026-12-16T00:00:00Z',
+        author: { name: 'GGG' },
+        content: {
+          type: 'doc',
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Hotfix deployed.' }] }]
+        }
+      }
+    ])
+    expect(posts).toHaveLength(1)
+    expect(posts[0].threadId).toBe('poe2:10735')
+    expect(posts[0].url).toBe('https://pathofexile2.com/community/post/10735')
+    expect(posts[0].author).toBe('GGG')
+    expect(posts[0].html).toBe('<p>Hotfix deployed.</p>')
   })
 })

@@ -10,14 +10,16 @@ import { join } from 'path'
 import { readFileSync } from 'fs'
 import { stripLeadingTitle, type PatchEntry } from '@shared/patches'
 import type { TranslatorTool } from '@shared/auth'
-import { parseList, parseThread, sanitize, sortByCreatedDesc } from './parse'
+import { parseCommunityPosts, sanitize, sortByCreatedDesc } from './parse'
 import { readJson, writeJsonAtomic } from '../lib/storage'
 import { sharedPath } from '../lib/paths'
 import { translateHtml } from './translator'
 
-const FORUM = 'https://www.pathofexile.com/forum/view-forum/2212'
-const BASE = 'https://www.pathofexile.com'
-/** 复用登录窗的持久 session（含 cf_clearance），且 Chromium 能执行 Cloudflare JS 挑战 */
+/** 1.0.0 正式版起官方补丁公告迁至 pathofexile2.com/community/patch-notes（JSON API）。 */
+export const COMMUNITY_PATCH_NOTES_API =
+  'https://pathofexile2.com/internal-api/community/posts?limit=40&offset=0&sort=new&tags[]=patch-notes'
+const COMMUNITY_PATCH_NOTES_PAGE = 'https://pathofexile2.com/community/patch-notes'
+/** 复用登录窗的持久 session（含 cf_clearance），直连受限时回退 Chromium */
 const PARTITION = 'persist:poe'
 const runtimeFile = (): string => join(app.getPath('userData'), 'patches-runtime.json')
 const bundledFile = (): string => sharedPath('data', 'patches.json')
@@ -46,26 +48,52 @@ function loadRuntime(): PatchEntry[] {
 }
 
 /**
- * 用隐藏窗口加载页面并抓 HTML：论坛页受 Cloudflare JS 挑战保护，纯 fetch（任何 UA/cookie）
- * 都会被 429/挑战页拦截，只有 Chromium 执行挑战脚本后才能拿到真实内容
+ * 抓取新版 pathofexile2.com 社区补丁公告 JSON：优先直连 fetch（无挑战时毫秒返回），
+ * 若遇到 Cloudflare 拦截（403/429/非 JSON）再回退到隐藏窗口同源 fetch。
  */
-async function loadHtml(win: BrowserWindow, url: string): Promise<string> {
-  await win.loadURL(url).catch(() => undefined) // 挑战中途可能中断导航，忽略
-  const deadline = Date.now() + 25000
-  let ready = false
-  while (Date.now() < deadline) {
-    ready = await win.webContents
-      .executeJavaScript(
-        '!/just a moment|attention required|checking your browser/i.test(document.title || "") &&' +
-          '(document.querySelector(\'a[href*="/forum/view-thread/"]\') != null || document.querySelector(".content") != null)'
-      )
-      .catch(() => false)
-    if (ready) break
-    await new Promise((r) => setTimeout(r, 700))
+async function fetchCommunityPostsJson(): Promise<unknown> {
+  try {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), 15000)
+    try {
+      const res = await fetch(COMMUNITY_PATCH_NOTES_API, {
+        headers: { 'User-Agent': 'Pot/0.1', Accept: 'application/json' },
+        signal: ctrl.signal
+      })
+      if (res.ok && (res.headers.get('content-type') ?? '').includes('application/json')) {
+        return await res.json()
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+  } catch {
+    // 直连超时或网络受限时走下方隐藏窗口兜底
   }
-  // 超时仍未就绪：拿到的是 Cloudflare 挑战页 → 明确抛错，避免把挑战页当正常内容解析成「0 新帖」
-  if (!ready) throw new Error('论坛页加载超时或被 Cloudflare 拦截，未能获取真实内容，请稍后重试')
-  return win.webContents.executeJavaScript('document.documentElement.outerHTML')
+
+  const win = new BrowserWindow({ show: false, webPreferences: { partition: PARTITION, images: false } })
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
+  try {
+    await win.loadURL(COMMUNITY_PATCH_NOTES_PAGE).catch(() => undefined)
+    const deadline = Date.now() + 25000
+    while (Date.now() < deadline) {
+      const payload = await win.webContents
+        .executeJavaScript(
+          `(async () => {
+            if (/just a moment|attention required|checking your browser/i.test(document.title || '')) return null;
+            const r = await fetch(${JSON.stringify(COMMUNITY_PATCH_NOTES_API)}, { headers: { Accept: 'application/json' } });
+            if (!r.ok) return null;
+            const ct = r.headers.get('content-type') || '';
+            return ct.includes('application/json') ? await r.json() : null;
+          })()`
+        )
+        .catch(() => null)
+      if (payload) return payload
+      await new Promise((r) => setTimeout(r, 700))
+    }
+    throw new Error('补丁公告接口加载超时或被 Cloudflare 拦截，未能获取真实内容，请稍后重试')
+  } finally {
+    if (!win.isDestroyed()) win.destroy()
+  }
 }
 
 /** 合并视图：运行时新帖 + 打包数据（threadId 去重）；翻译覆盖 htmlCn；按创建时间倒序 */
@@ -100,33 +128,26 @@ export function refresh(): Promise<number> {
   return refreshInFlight
 }
 
-/** 隐藏窗口过 Cloudflare 抓列表页，新帖抓原文入运行时缓存；返回新帖数 */
+/** 从 pathofexile2.com 社区补丁接口增量拉取新公告写入运行时缓存；返回新帖数 */
 async function doRefresh(): Promise<number> {
-  const win = new BrowserWindow({ show: false, webPreferences: { partition: PARTITION, images: false } })
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
-  try {
-    const list = parseList(await loadHtml(win, FORUM))
-    const knownIds = new Set(merged().map((p) => p.threadId))
-    const fresh = list.filter((x) => !knownIds.has(x.threadId))
-    if (fresh.length === 0) return 0
+  const posts = parseCommunityPosts(await fetchCommunityPostsJson())
+  const knownIds = new Set(merged().map((p) => p.threadId))
+  const fresh = posts.filter((x) => !knownIds.has(x.threadId))
+  if (fresh.length === 0) return 0
 
-    const runtime = loadRuntime()
-    for (const item of fresh) {
-      const detail = parseThread(await loadHtml(win, `${BASE}/forum/view-thread/${item.threadId}`))
-      runtime.unshift({
-        threadId: item.threadId,
-        title: item.title,
-        version: item.title.match(/\d+\.\d+\.\d+[a-z]?/)?.[0] ?? null,
-        url: `${BASE}/forum/view-thread/${item.threadId}`,
-        author: detail.author,
-        date: detail.date,
-        htmlEn: detail.html,
-        htmlCn: null
-      })
-    }
-    writeJsonAtomic(runtimeFile(), runtime)
-    return fresh.length
-  } finally {
-    if (!win.isDestroyed()) win.destroy()
+  const runtime = loadRuntime()
+  for (const item of fresh) {
+    runtime.unshift({
+      threadId: item.threadId,
+      title: item.title,
+      version: item.version,
+      url: item.url,
+      author: item.author,
+      date: item.date,
+      htmlEn: item.html,
+      htmlCn: null
+    })
   }
+  writeJsonAtomic(runtimeFile(), runtime)
+  return fresh.length
 }

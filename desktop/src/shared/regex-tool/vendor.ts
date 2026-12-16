@@ -1,15 +1,15 @@
 /**
  * 商店（Vendor）筛选正则：把结构化条件（物品类别/稀有度/品质/插槽/物等）编译成
- * 游戏内商店物品行匹配片段。token 语料移植自社区工具 poe2.re VendorResult.ts
- * （已在游戏内验证的最短片段：`y: (n|m|r)` 稀有度、`s: 类别缩写`、`m level:` 物等等），
+ * 游戏内商店物品行匹配片段，同时支持英文客户端（en）与繁中原版客户端（tw，基于 1.0.0 实机字串）。
  * 数字区间复用 number.ts。每片段 = 一个带引号 token（空格分隔即 AND）。
  * 纯函数、零依赖。
  * author: wangjie
  */
+import type { RegexClientLang } from '../regex-presets'
 import { GAME_SEARCH_LIMIT } from './index'
 import { numberGte, numberRange } from './number'
 
-/** 稀有度（对应商店物品行 `y: n/m/r`） */
+/** 稀有度（EN `y: n/m/r` · TW `度: 普/魔/稀`） */
 export type VendorRarity = 'normal' | 'magic' | 'rare'
 
 /**
@@ -17,7 +17,7 @@ export type VendorRarity = 'normal' | 'magic' | 'rare'
  * - categories：物品类别键（见 VENDOR_CATEGORIES），多选 = OR
  * - rarity：稀有度多选（全选/空 = 不筛）
  * - quality：品质 ≥min
- * - sockets：插槽 ≥min
+ * - sockets：插槽 ≥min（匹配游戏内 `Sockets: S S` / `插槽: S S`）
  * - itemLevel：物品等级区间（min/max 可缺省）
  */
 export interface VendorFilters {
@@ -29,77 +29,99 @@ export interface VendorFilters {
 }
 
 /**
- * 物品类别 → 商店物品行类别缩写（`s: 缩写`）。
- * 缩写移植自竞品 VendorResult.itemClass（游戏内商店物品「类别: XXX」行的最短唯一前缀）。
+ * PoE2 1.0.0 物品类别 → 商店物品行类别最短无碰撞前缀（EN `Item Class: XXX` / TW `物品種類: XXX`）。
  * key 为稳定标识（i18n 键 regex.vendor.cat.<key>），label 由 UI 三语取词。
  */
-export const VENDOR_CATEGORIES: { key: string; abbr: string }[] = [
-  { key: 'amulet', abbr: 'am' },
-  { key: 'ring', abbr: 'ri' },
-  { key: 'belt', abbr: 'be' },
-  { key: 'dagger', abbr: 'da' },
-  { key: 'flail', abbr: 'flai' },
-  { key: 'wand', abbr: 'wa' },
-  { key: 'oneHandSword', abbr: 'one hand s' },
-  { key: 'oneHandAxe', abbr: 'one hand a' },
-  { key: 'oneHandMace', abbr: 'one hand m' },
-  { key: 'sceptre', abbr: 'sc' },
-  { key: 'bow', abbr: 'bow' },
-  { key: 'staff', abbr: 'st' },
-  { key: 'twoHandSword', abbr: 'two hand s' },
-  { key: 'twoHandAxe', abbr: 'two hand a' },
-  { key: 'twoHandMace', abbr: 'two hand m' },
-  { key: 'quarterstaff', abbr: 'qua' },
-  { key: 'spear', abbr: 'spe' },
-  { key: 'crossbow', abbr: 'cr' },
-  { key: 'talisman', abbr: 'tal' },
-  { key: 'trap', abbr: 'tr' },
-  { key: 'gloves', abbr: 'gl' },
-  { key: 'boots', abbr: 'boo' },
-  { key: 'bodyArmour', abbr: 'bod' },
-  { key: 'helmet', abbr: 'he' },
-  { key: 'quiver', abbr: 'qui' },
-  { key: 'focus', abbr: 'fo' },
-  { key: 'shield', abbr: 'sh' },
-  { key: 'buckler', abbr: 'bu' }
+export const VENDOR_CATEGORIES: { key: string; abbr: string; tw: string }[] = [
+  { key: 'amulet', abbr: 'am', tw: '項鍊' },
+  { key: 'ring', abbr: 'ri', tw: '戒指' },
+  { key: 'belt', abbr: 'be', tw: '腰帶' },
+  { key: 'claw', abbr: 'cl', tw: '爪' },
+  { key: 'dagger', abbr: 'da', tw: '匕首' },
+  { key: 'flail', abbr: 'flai', tw: '鏈錘' },
+  { key: 'wand', abbr: 'wan', tw: '法杖' },
+  { key: 'oneHandSword', abbr: 'one hand s', tw: '單手劍' },
+  { key: 'oneHandAxe', abbr: 'one hand a', tw: '單手斧' },
+  { key: 'oneHandMace', abbr: 'one hand m', tw: '單手錘' },
+  { key: 'sceptre', abbr: 'sc', tw: '權杖' },
+  { key: 'bow', abbr: 'bow', tw: '弓' },
+  { key: 'staff', abbr: 'stav', tw: '長杖' },
+  { key: 'twoHandSword', abbr: 'two hand s', tw: '雙手劍' },
+  { key: 'twoHandAxe', abbr: 'two hand a', tw: '雙手斧' },
+  { key: 'twoHandMace', abbr: 'two hand m', tw: '雙手錘' },
+  { key: 'quarterstaff', abbr: 'qua', tw: '細杖' },
+  { key: 'spear', abbr: 'spe', tw: '長矛' },
+  { key: 'crossbow', abbr: 'cro', tw: '十字弓' },
+  { key: 'talisman', abbr: 'tal', tw: '魔符' },
+  { key: 'trap', abbr: 'tr', tw: '陷阱' },
+  { key: 'gloves', abbr: 'gl', tw: '手套' },
+  { key: 'boots', abbr: 'boo', tw: '鞋子' },
+  { key: 'bodyArmour', abbr: 'bod', tw: '胸甲' },
+  { key: 'helmet', abbr: 'he', tw: '頭部' },
+  { key: 'quiver', abbr: 'qui', tw: '箭袋' },
+  { key: 'focus', abbr: 'fo', tw: '法器' },
+  { key: 'towerShield', abbr: 'tow', tw: '塔盾' },
+  { key: 'crestShield', abbr: 'cre', tw: '紋章' },
+  { key: 'targe', abbr: 'tar', tw: '圓盾' },
+  { key: 'buckler', abbr: 'bu', tw: '輕盾' }
 ]
 
-const CAT_ABBR = new Map(VENDOR_CATEGORIES.map((c) => [c.key, c.abbr]))
+const CAT_BY_KEY = new Map(VENDOR_CATEGORIES.map((c) => [c.key, c]))
 
-/** 稀有度 → 商店行 `y:` 值 */
-const RARITY_CODE: Record<VendorRarity, string> = { normal: 'n', magic: 'm', rare: 'r' }
+/** 旧存档兼容：0.x 单一 `shield` 键展开为 1.0.0 三类常规盾牌 */
+function expandCategoryKeys(keys: string[]): string[] {
+  const out: string[] = []
+  for (const k of keys) {
+    if (k === 'shield') out.push('towerShield', 'crestShield', 'targe')
+    else out.push(k)
+  }
+  return [...new Set(out)]
+}
 
-/** 类别片段：`s: 缩写`（单个）或 `s: (a|b|c)`（多选 OR）；空/无效返回 null */
-function categoryToken(keys: string[] | undefined): string | null {
+const RARITY_CODE_EN: Record<VendorRarity, string> = { normal: 'n', magic: 'm', rare: 'r' }
+const RARITY_CODE_TW: Record<VendorRarity, string> = { normal: '普', magic: '魔', rare: '稀' }
+
+/** 类别片段：EN `s: 缩写` / TW `類: 類別`；空/无效返回 null */
+function categoryToken(keys: string[] | undefined, lang: RegexClientLang): string | null {
   if (!keys || keys.length === 0) return null
-  const abbrs = keys.map((k) => CAT_ABBR.get(k)).filter((a): a is string => !!a)
+  const abbrs = expandCategoryKeys(keys)
+    .map((k) => {
+      const cat = CAT_BY_KEY.get(k)
+      return cat ? (lang === 'tw' ? cat.tw : cat.abbr) : null
+    })
+    .filter((a): a is string => !!a)
   if (abbrs.length === 0) return null
-  return abbrs.length === 1 ? `s: ${abbrs[0]}` : `s: (${abbrs.join('|')})`
+  const prefix = lang === 'tw' ? '類: ' : 's: '
+  return abbrs.length === 1 ? `${prefix}${abbrs[0]}` : `${prefix}(${abbrs.join('|')})`
 }
 
-/** 稀有度片段：`y: n`（单）或 `y: (n|m)`（多选）；全选或空 = 不筛返回 null（换界石场景复用） */
-export function rarityToken(rarity: VendorRarity[] | undefined): string | null {
+/** 稀有度片段：EN `y: (n|m)` / TW `度: (普|魔)`；全选或空 = 不筛返回 null（换界石/碑牌场景复用） */
+export function rarityToken(rarity: VendorRarity[] | undefined, lang: RegexClientLang = 'en'): string | null {
   if (!rarity || rarity.length === 0 || rarity.length >= 3) return null
-  const codes = rarity.map((r) => RARITY_CODE[r])
-  return codes.length === 1 ? `y: ${codes[0]}` : `y: (${codes.join('|')})`
+  const map = lang === 'tw' ? RARITY_CODE_TW : RARITY_CODE_EN
+  const prefix = lang === 'tw' ? '度: ' : 'y: '
+  const codes = rarity.map((r) => map[r])
+  return codes.length === 1 ? `${prefix}${codes[0]}` : `${prefix}(${codes.join('|')})`
 }
 
-/** 品质 ≥min 片段：`y: +数字正则`（品质行 `品质: +N%`）；min<=0 返回 null */
-function qualityToken(quality: VendorFilters['quality']): string | null {
+/** 品质 ≥min 片段：EN `y: \+数字正则%` / TW `質: \+数字正则%`；min<=0 返回 null */
+function qualityToken(quality: VendorFilters['quality'], lang: RegexClientLang): string | null {
   if (!quality || quality.min <= 0) return null
   const num = numberGte(quality.min)
-  return num ? `y: \\+${num}` : 'y: \\+'
+  const prefix = lang === 'tw' ? '質: \\+' : 'y: \\+'
+  return num ? `${prefix}${num}%` : prefix
 }
 
-/** 插槽 ≥min 片段：`s: 数字正则`（插槽数行）；min<=0 返回 null */
-function socketsToken(sockets: VendorFilters['sockets']): string | null {
+/** 插槽 ≥min 片段：游戏内插槽行格式为 `Sockets: S S` / `插槽: S S`（连续 N 个 S），不是数字 */
+function socketsToken(sockets: VendorFilters['sockets'], lang: RegexClientLang): string | null {
   if (!sockets || sockets.min <= 0) return null
-  const num = numberGte(sockets.min)
-  return num ? `s: ${num}` : null
+  const n = Math.min(6, Math.max(1, Math.floor(sockets.min)))
+  const slots = Array(n).fill('S').join(' ')
+  return lang === 'tw' ? `槽: ${slots}` : `ts: ${slots}`
 }
 
-/** 物等区间片段：`m level: 数字正则`；min/max 皆缺省或无效返回 null */
-function itemLevelToken(itemLevel: VendorFilters['itemLevel']): string | null {
+/** 物等区间片段：EN `m level: 数字正则` / TW `品等級: 数字正则`；min/max 皆缺省或无效返回 null */
+function itemLevelToken(itemLevel: VendorFilters['itemLevel'], lang: RegexClientLang): string | null {
   if (!itemLevel) return null
   const hasMin = typeof itemLevel.min === 'number' && itemLevel.min > 0
   const hasMax = typeof itemLevel.max === 'number' && itemLevel.max > 0
@@ -108,20 +130,20 @@ function itemLevelToken(itemLevel: VendorFilters['itemLevel']): string | null {
   else if (hasMin) num = numberGte(itemLevel.min!)
   else if (hasMax) num = numberRange(0, itemLevel.max!)
   if (!num) return null
-  return `m level: ${num}`
+  return lang === 'tw' ? `品等級: ${num}` : `m level: ${num}`
 }
 
 /**
  * 编译商店筛选为片段数组（结构化条件部分，不含词缀高亮/排除）。
  * 顺序：类别 → 稀有度 → 品质 → 插槽 → 物等。每片段是一个未加引号的 token 内容。
  */
-export function buildVendorRegex(filters: VendorFilters): string[] {
+export function buildVendorRegex(filters: VendorFilters, lang: RegexClientLang = 'en'): string[] {
   return [
-    categoryToken(filters.categories),
-    rarityToken(filters.rarity),
-    qualityToken(filters.quality),
-    socketsToken(filters.sockets),
-    itemLevelToken(filters.itemLevel)
+    categoryToken(filters.categories, lang),
+    rarityToken(filters.rarity, lang),
+    qualityToken(filters.quality, lang),
+    socketsToken(filters.sockets, lang),
+    itemLevelToken(filters.itemLevel, lang)
   ].filter((s): s is string => s !== null)
 }
 
@@ -164,7 +186,7 @@ export function composeSearchString(fragments: string[]): ComposeResult {
   }
 }
 
-/** 把 vendor 片段内容包装成搜索 token（含引号——vendor token 均含空格/特殊字符） */
+/** 把 vendor 片段内容包装成搜索 token（含引号——结构化 token 均含空格/特殊字符） */
 export function quoteVendorFragment(content: string): string {
   return `"${content}"`
 }

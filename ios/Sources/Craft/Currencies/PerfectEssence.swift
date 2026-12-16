@@ -1,15 +1,14 @@
 // 完美精髓 / 腐化精髓 / 合金：稀有物品先删一条，再加一条保证词缀，占工艺词缀位（对应桌面 behaviors/perfect-essence.ts）。
 // 保证词缀那一侧没满时在全部可删词缀里随机删，满了只删那一侧；左旋/右旋结晶之兆把删除限定在指定一侧，
-// 合金不受结晶之兆影响；该侧已满又指定另一侧则不能用。
+// 1.0.0 实装说明确认结晶之兆对合金（Alloy）同样生效；该侧已满又指定另一侧则不能用。
 // author: wangjie
 extension CraftEngine {
-    /// 合金（结晶之兆对它无效）
+    /// 合金（PoE2 1.0.0 起同样受左旋/右旋结晶之兆影响）
     static func isAlloy(_ e: SimEffect) -> Bool { e.itemName.hasSuffix("Alloy") }
 
     /// 这次会从哪些词缀里删：保证词缀一侧已满时只能删那一侧。
     func perfectEssenceRemovable(_ item: CraftItem, _ e: SimEffect, removeSide: AffixSide?) -> [Removable]? {
         let side = e.side ?? .prefix
-        let removeSide = Self.isAlloy(e) ? nil : removeSide
         if !isOpen(item, side) {
             if let removeSide, removeSide != side { return nil }
             return removable(item, side: side)

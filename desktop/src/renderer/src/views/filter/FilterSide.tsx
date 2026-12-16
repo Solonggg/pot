@@ -1,9 +1,9 @@
 /**
- * 过滤器右栏：语音包选择、应用到游戏。
+ * 过滤器右栏：语音包选择、实时物价重排、应用与预览。
  * author: wangjie
  */
 import { useState } from 'react'
-import type { ItemFilterStatus } from '@shared/filter/model'
+import type { FilterRebalanceResult, ItemFilterStatus } from '@shared/filter/model'
 import { Select } from '../../components/Select'
 import type { Tr } from './shared'
 
@@ -39,13 +39,71 @@ export function VoicePackPanel({
   )
 }
 
+export function PriceRebalancePanel({
+  busy,
+  keepManual,
+  result,
+  canUndo,
+  t,
+  onKeepManualChange,
+  onRebalance,
+  onUndo
+}: {
+  busy: boolean
+  keepManual: boolean
+  result: FilterRebalanceResult | null
+  canUndo: boolean
+  t: Tr
+  onKeepManualChange(v: boolean): void
+  onRebalance(): void
+  onUndo(): void
+}): JSX.Element {
+  return (
+    <section className="regex-panel">
+      <h4>{t('filter.price.title')}</h4>
+      <p className="flt-price-desc">{t('filter.price.desc')}</p>
+      <label className="flt-check">
+        <input type="checkbox" checked={keepManual} onChange={(e) => onKeepManualChange(e.target.checked)} />
+        <span>{t('filter.price.keepManual')}</span>
+      </label>
+      <div className="flt-side-actions">
+        <button type="button" className="btn" disabled={busy} onClick={onRebalance}>
+          {busy ? t('filter.price.running') : t('filter.price.action')}
+        </button>
+        {canUndo && (
+          <button type="button" className="btn ghost sm" disabled={busy} onClick={onUndo}>
+            {t('filter.price.undo')}
+          </button>
+        )}
+      </div>
+      {result && !result.ok && (
+        <div className="gp-restore-hint">
+          {result.error === 'no-prices' ? t('filter.price.noCache') : result.error}
+        </div>
+      )}
+      {result?.ok && (
+        <div className="flt-price-summary">
+          {t('filter.price.done', {
+            league: result.league ?? '',
+            div: Math.round(result.divinePrice ?? 0),
+            priced: result.pricedCount ?? 0,
+            changed: result.changes?.length ?? 0,
+            skipped: result.skippedManual ?? 0
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
+
 export function FilterApplyPanel({
   status,
   busy,
   error,
   t,
   onApply,
-  onRemove
+  onRemove,
+  onPreview
 }: {
   status: ItemFilterStatus | null
   busy: boolean
@@ -53,6 +111,7 @@ export function FilterApplyPanel({
   t: Tr
   onApply(): void
   onRemove(): void
+  onPreview(): void
 }): JSX.Element {
   const [copied, setCopied] = useState<string | null>(null)
   const files = status?.files ?? []
@@ -94,6 +153,9 @@ export function FilterApplyPanel({
         <div className="gp-buttons">
           <button type="button" className="btn primary" disabled={busy || !status?.dirExists} onClick={onApply}>
             {t('filter.apply.apply')}
+          </button>
+          <button type="button" className="btn" disabled={busy} onClick={onPreview}>
+            {t('filter.preview.open')}
           </button>
           <button type="button" className="btn" disabled={busy || written === 0} onClick={onRemove}>
             {t('filter.apply.remove')}

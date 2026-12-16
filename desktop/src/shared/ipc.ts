@@ -47,7 +47,9 @@ export const IPC = {
   filterCatalog: 'filter:catalog',
   filterApply: 'filter:apply',
   filterRemove: 'filter:remove',
-  filterSound: 'filter:sound'
+  filterSound: 'filter:sound',
+  filterPreview: 'filter:preview',
+  filterRebalanceByPrices: 'filter:rebalanceByPrices'
 } as const
 
 /** 运行时数据同步进度事件（modifier 按端点/写入；craft 按类别页；gamedetails 按 gems/currency/unique/assets/write）。 */
@@ -114,7 +116,15 @@ import type {
   ProgressEvent,
   RestoreDomain
 } from './gamefiles'
-import type { FilterCatalogItem, ItemFilterApplyResult, ItemFilterStatus } from './filter/model'
+import type {
+  FilterCatalogItem,
+  FilterPreviewResult,
+  FilterRebalanceResult,
+  ItemFilterApplyResult,
+  ItemFilterConfig,
+  ItemFilterStatus,
+  ProfileId
+} from './filter/model'
 
 /** preload 暴露给 renderer 的 API 形状 */
 export interface PotApi {
@@ -181,7 +191,7 @@ export interface PotApi {
     /** 订阅应用进度（四阶段），返回取消订阅函数 */
     onProgress(cb: (ev: ProgressEvent) => void): () => void
   }
-  /** 物品过滤器：状态、物品名目录、写入 / 移除 Pot 过滤器文件、语音试听 */
+  /** 物品过滤器：状态、物品名目录、写入 / 移除 Pot 过滤器文件、语音试听、预览与按物价重排 */
   filter: {
     status(): Promise<ItemFilterStatus>
     catalog(): Promise<FilterCatalogItem[]>
@@ -189,6 +199,10 @@ export interface PotApi {
     remove(): Promise<ItemFilterApplyResult>
     /** 读语音包里的一个文件，返回 data URL；不存在返回 null */
     sound(pack: string, file: string): Promise<string | null>
+    /** 预览指定阶段的生成 .filter 文本与校验告警 */
+    preview(profile: ProfileId, config?: ItemFilterConfig): Promise<FilterPreviewResult>
+    /** 基于本地 poe2scout 实时物价缓存重排全部可交易分档组 */
+    rebalanceByPrices(keepManual?: boolean): Promise<FilterRebalanceResult>
   }
   /** 应用内数据同步（modifier 词库 / craft 做装 / gamedetails 技能通货暗金详情；prices/patches 走各自既有通道） */
   datasync: {

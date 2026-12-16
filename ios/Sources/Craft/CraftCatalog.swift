@@ -43,7 +43,7 @@ enum CraftCatalog {
     enum BoneGrade: String, Sendable, CaseIterable { case gnawed = "Gnawed", preserved = "Preserved", ancient = "Ancient" }
 
     private static let armour: Set<String> = ["Buckler", "Focus", "TowerShield", "Targe", "CrestShield", "Helmet", "Body Armour", "Gloves", "Boots"]
-    private static let jewellery: Set<String> = ["Amulet", "Ring", "Belt", "Talisman"]
+    private static let jewellery: Set<String> = ["Amulet", "Ring", "Belt"]
     private static let jewel: Set<String> = ["Ruby", "Emerald", "Sapphire", "Diamond", "Time-Lost Ruby", "Time-Lost Emerald", "Time-Lost Sapphire", "Time-Lost Diamond"]
     private static let waystone: Set<String> = ["Waystone Low", "Waystone Mid", "Waystone Top"]
 

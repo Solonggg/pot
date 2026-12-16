@@ -137,7 +137,19 @@ function CondField({ c, items, lang, t, onChange }: { c: Cond; items: Map<string
         {c.key === 'mods' && (
           <span className="flt-inline">
             ≥
-            <input className="input flt-num" type="number" min={1} max={6} value={c.count} aria-label={t('filter.cond.modsCount')} onChange={(e) => onChange({ ...c, count: Math.max(1, Number(e.target.value) || 1) })} />
+            <input
+              className="input flt-num"
+              type="number"
+              min={1}
+              max={6}
+              value={c.count}
+              aria-label={t('filter.cond.modsCount')}
+              onChange={(e) => {
+                const raw = Number(e.target.value)
+                const clamped = Number.isFinite(raw) ? Math.min(6, Math.max(1, Math.trunc(raw))) : 1
+                onChange({ ...c, count: clamped })
+              }}
+            />
           </span>
         )}
         {c.values.map((v) => (
@@ -159,7 +171,13 @@ function CondField({ c, items, lang, t, onChange }: { c: Cond; items: Map<string
           max={m.max}
           value={c.value}
           aria-label={t(`filter.cond.${c.key}`)}
-          onChange={(e) => onChange({ ...c, value: Number(e.target.value) || 0 })}
+          onChange={(e) => {
+            const raw = Number(e.target.value)
+            const lo = m.min ?? 0
+            const hi = m.max ?? 999999
+            const next = Number.isFinite(raw) ? Math.min(hi, Math.max(lo, Math.trunc(raw))) : lo
+            onChange({ ...c, value: next })
+          }}
         />
       </span>
     )
@@ -184,8 +202,9 @@ export function RuleDetail({ rule, ov, items, lang, pack, t, onChange }: Props):
   const files = useMemo(() => new Set(pack?.files ?? []), [pack])
   const patch = (p: Partial<RuleOverride>): void => onChange({ ...ov, ...p })
   const setConds = (next: Cond[]): void => patch({ conds: next })
-  const sample = sampleName(rule, items, lang)
   const buckets = rule.groups ? groupBuckets(rule, ov) : null
+  const topGroupTier = buckets ? TIERS.find((x) => buckets[x].length > 0) : undefined
+  const sample = topGroupTier && buckets ? itemName(buckets[topGroupTier][0], items, lang) : sampleName(rule, items, lang)
   const voice = ov?.voice ?? 'auto'
   const playing = resolvedVoice(rule, ov, files)
 
@@ -202,10 +221,10 @@ export function RuleDetail({ rule, ov, items, lang, pack, t, onChange }: Props):
       <div className="flt-ground">
         {PROFILES.map((p, i) => {
           const cell = cells[i]
-          // 分档组：示例物品按自己的档位显示，低于显示下限时不显示
-          const own = buckets ? TIERS.find((x) => buckets[x].length) : undefined
+          // 分档组：取当前改后最高可见档的示例物品，低于该阶段显示下限则不显示
+          const own = topGroupTier
           const tier =
-            cell === 'dim' ? 'dim' : cell === 'hide' || cell === 'off' ? null : own ? (TIERS.indexOf(own) <= TIERS.indexOf(cell) ? own : null) : (cell as Tier)
+            cell === 'dim' ? 'dim' : cell === 'hide' || cell === 'off' ? null : buckets ? (own && TIERS.indexOf(own) <= TIERS.indexOf(cell) ? own : null) : (cell as Tier)
           return (
             <div key={p} className="flt-ground-row">
               <span className="flt-ground-name">{t(`filter.profile.${p}`)}</span>
