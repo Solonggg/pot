@@ -45,6 +45,7 @@ function fakeIo(index: Record<string, Buffer>): { io: QolPlanIO; store: Map<stri
 }
 
 const HLSL = ['float4 main() {', '\tres_color = float4(1.0f, 0.0f, 0.0f, 1.0f);', '}'].join('\r\n')
+const HLSL_BLEND = ['float4 main() {', '\twalkability_map_color.a *= walkability_opacity;', '}'].join('\r\n')
 const CHAR_OT = ['Character {', '\tteam = 1', '}'].join('\r\n')
 
 /** 取 plan 中某 path 的输出字节（经 store 反查 srcFile）。 */
@@ -55,12 +56,18 @@ function outOf(plan: PatchPlan, store: Map<string, Buffer>, path: string): Buffe
 const paths = (plan: PatchPlan): string[] => plan.replacements.map((r) => r.path).sort()
 
 describe('buildQolPlan 开关组合', () => {
-  it('仅小地图：只有 minimap.hlsl 进 plan', async () => {
-    const { io, store } = fakeIo({ [QOL_PATHS.minimap]: Buffer.from(HLSL, 'utf8') })
+  it('仅小地图：visibility 与 blending 两个 hlsl 进 plan', async () => {
+    const { io, store } = fakeIo({
+      [QOL_PATHS.minimap]: Buffer.from(HLSL, 'utf8'),
+      [QOL_PATHS.minimapBlend]: Buffer.from(HLSL_BLEND, 'utf8')
+    })
     const plan = await buildQolPlan({ minimapReveal: true, atlasReveal: false, viewDistance: 1 }, io)
-    expect(paths(plan)).toEqual([QOL_PATHS.minimap])
+    expect(paths(plan)).toEqual([QOL_PATHS.minimapBlend, QOL_PATHS.minimap])
     expect(outOf(plan, store, QOL_PATHS.minimap)!.toString('utf8')).toContain(
       'res_color = max(res_color, 0.18f);'
+    )
+    expect(outOf(plan, store, QOL_PATHS.minimapBlend)!.toString('utf8')).toContain(
+      'Uberblend(float4(0.42f, 0.62f, 0.90f, 0.22f * pot_unexplored), walkability_map_color);'
     )
   })
 
@@ -96,11 +103,27 @@ describe('buildQolPlan 开关组合', () => {
     expect(decodeUtf16(outOf(plan, store, 'metadata/monsters/a.ot')!)).not.toContain('FaceCamera(')
   })
 
-  it('锚点失配（小地图无锚点行）→ 构建期抛错', async () => {
-    const { io } = fakeIo({ [QOL_PATHS.minimap]: Buffer.from('no anchor here', 'utf8') })
+  it('锚点失配或文件缺失（小地图 visibility / blending）→ 构建期抛错', async () => {
+    const { io: badVis } = fakeIo({
+      [QOL_PATHS.minimap]: Buffer.from('no anchor here', 'utf8'),
+      [QOL_PATHS.minimapBlend]: Buffer.from(HLSL_BLEND, 'utf8')
+    })
     await expect(
-      buildQolPlan({ minimapReveal: true, atlasReveal: false, viewDistance: 1 }, io)
+      buildQolPlan({ minimapReveal: true, atlasReveal: false, viewDistance: 1 }, badVis)
     ).rejects.toThrow('小地图去迷雾')
+
+    const { io: badBlend } = fakeIo({
+      [QOL_PATHS.minimap]: Buffer.from(HLSL, 'utf8'),
+      [QOL_PATHS.minimapBlend]: Buffer.from('no anchor here', 'utf8')
+    })
+    await expect(
+      buildQolPlan({ minimapReveal: true, atlasReveal: false, viewDistance: 1 }, badBlend)
+    ).rejects.toThrow('小地图去迷雾')
+
+    const { io: missBlend } = fakeIo({ [QOL_PATHS.minimap]: Buffer.from(HLSL, 'utf8') })
+    await expect(
+      buildQolPlan({ minimapReveal: true, atlasReveal: false, viewDistance: 1 }, missBlend)
+    ).rejects.toThrow('游戏文件缺失')
   })
 })
 
@@ -108,6 +131,7 @@ describe('路径冲突审计：与 fx 的相交性', () => {
   it('小地图 .hlsl 与异界 .fxgraph 不被任何 fx 大类选择器命中（证明不相交）', () => {
     for (const rule of Object.values(CATEGORY_RULES)) {
       expect(rule.selects(QOL_PATHS.minimap)).toBe(false)
+      expect(rule.selects(QOL_PATHS.minimapBlend)).toBe(false)
       expect(rule.selects(QOL_PATHS.atlas)).toBe(false)
     }
   })

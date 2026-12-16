@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   minimapDefog,
+  minimapTintUnexplored,
   atlasDefog,
   clearJsonArray,
   applyCameraZoom,
@@ -50,6 +51,49 @@ describe('minimapDefog', () => {
 
   it('锚点行找不到 → 抛带功能名的锚点错误', () => {
     expect(() => minimapDefog(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图去迷雾')
+  })
+})
+
+const BLEND_HLSL = [
+  'float4 main() {',
+  '\tfloat4 walkability_map_color = float4(0.0f, 0.0f, 0.0f, 0.0f);',
+  '\twalkability_map_color.a *= walkability_opacity;',
+  '\treturn walkability_map_color;',
+  '}'
+].join('\r\n')
+
+describe('minimapTintUnexplored', () => {
+  it('在 walkability_opacity 缩放前插入未探索浅冰蓝底色，保留缩进、CRLF 且无 BOM', () => {
+    const buf = minimapTintUnexplored(Buffer.from(BLEND_HLSL, 'utf8'))
+    expect(buf[0]).toBe('f'.charCodeAt(0))
+    expect(buf.toString('utf8')).toBe(
+      [
+        'float4 main() {',
+        '\tfloat4 walkability_map_color = float4(0.0f, 0.0f, 0.0f, 0.0f);',
+        '\tfloat pot_unexplored = saturate(walkability_sample.g * 20.0f) * saturate((0.5f - walkability_sample.g) / 0.32f) * (1.0f - edge_to_unwalkable_ratio);',
+        '\twalkability_map_color = Uberblend(float4(0.42f, 0.62f, 0.90f, 0.22f * pot_unexplored), walkability_map_color);',
+        '\twalkability_map_color.a *= walkability_opacity;',
+        '\treturn walkability_map_color;',
+        '}'
+      ].join('\r\n')
+    )
+  })
+
+  it('输入为 LF 时保持 LF 换行', () => {
+    const lf = BLEND_HLSL.replace(/\r\n/g, '\n')
+    const out = minimapTintUnexplored(Buffer.from(lf, 'utf8')).toString('utf8')
+    expect(out).not.toContain('\r\n')
+    expect(out).toContain('\tfloat pot_unexplored = ')
+  })
+
+  it('幂等：已含 pot_unexplored 标记则原样返回', () => {
+    const once = minimapTintUnexplored(Buffer.from(BLEND_HLSL, 'utf8'))
+    const twice = minimapTintUnexplored(once)
+    expect(Buffer.compare(once, twice)).toBe(0)
+  })
+
+  it('锚点行找不到 → 抛带功能名的锚点错误', () => {
+    expect(() => minimapTintUnexplored(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图去迷雾')
   })
 })
 

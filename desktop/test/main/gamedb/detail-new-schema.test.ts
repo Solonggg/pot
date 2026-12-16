@@ -76,10 +76,10 @@ describeIf('gamefiles/prices detail 读侧新 schema 核验（对仓库新 schem
     expect(entries.filter((e) => e.grp === 'cultivated').length).toBeGreaterThanOrEqual(40)
   })
 
-  it('readFxSkills：667 条，gem_id 还原下划线形式，带 gemId 与 color', async () => {
+  it('readFxSkills：≥ 700 条，gem_id 还原下划线形式，带 gemId 与 color', async () => {
     const skills = await call<{ dir: string; gemId?: string; color?: string }[]>(IPC.gamefilesFxSkills)
-    expect(skills.length).toBe(667)
-    expect(skills.filter((s) => s.gemId != null).length).toBeGreaterThanOrEqual(170)
+    expect(skills.length).toBeGreaterThanOrEqual(700)
+    expect(skills.filter((s) => s.gemId != null).length).toBeGreaterThanOrEqual(240)
     expect(skills.filter((s) => s.color != null).length).toBeGreaterThanOrEqual(120)
   })
 

@@ -18,6 +18,7 @@ import {
   atlasDefog,
   bufferHasCameraFunc,
   minimapDefog,
+  minimapTintUnexplored,
   stripCameraCallsBytes
 } from './transforms'
 import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-icons'
@@ -25,6 +26,7 @@ import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-i
 /** index 内固定路径（小写正斜杠）。 */
 export const QOL_PATHS = {
   minimap: 'shaders/minimap_visibility_pixel.hlsl',
+  minimapBlend: 'shaders/minimap_blending_pixel.hlsl',
   atlas: 'metadata/materials/environment/worldmap/worldmap_fogofwar.fxgraph',
   character: 'metadata/characters/character.ot'
 } as const
@@ -92,16 +94,22 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     if (n.endsWith('.ot') || n.endsWith('.otc')) overlayOt.set(n, r.srcFile)
   }
 
-  // ---- A. 小地图去迷雾（独立文件，与 fx/l10n 不相交） ----
+  // ---- A. 小地图去迷雾 + 未探索浅色背景（独立文件，与 fx/l10n 不相交） ----
   if (input.minimapReveal) {
-    const ex = await io.extract([QOL_PATHS.minimap])
-    const disk = ex[QOL_PATHS.minimap]
+    const ex = await io.extract([QOL_PATHS.minimap, QOL_PATHS.minimapBlend])
+    const visDisk = ex[QOL_PATHS.minimap]
+    const blendDisk = ex[QOL_PATHS.minimapBlend]
     // 文件缺失视为版本未适配（锚点失配同级）。
-    if (!disk) throw new Error('小地图去迷雾：游戏文件缺失，可能版本未适配，请关闭该开关或等待更新')
-    const before = io.readFile(disk)
-    const after = minimapDefog(before) // 锚点失配内部抛错
-    if (Buffer.compare(before, after) !== 0) {
-      reps.push({ path: QOL_PATHS.minimap, srcFile: io.writeTemp('minimap_visibility.hlsl', after) })
+    if (!visDisk || !blendDisk) throw new Error('小地图去迷雾：游戏文件缺失，可能版本未适配，请关闭该开关或等待更新')
+    const visBefore = io.readFile(visDisk)
+    const visAfter = minimapDefog(visBefore) // 锚点失配内部抛错
+    if (Buffer.compare(visBefore, visAfter) !== 0) {
+      reps.push({ path: QOL_PATHS.minimap, srcFile: io.writeTemp('minimap_visibility.hlsl', visAfter) })
+    }
+    const blendBefore = io.readFile(blendDisk)
+    const blendAfter = minimapTintUnexplored(blendBefore) // 锚点失配内部抛错
+    if (Buffer.compare(blendBefore, blendAfter) !== 0) {
+      reps.push({ path: QOL_PATHS.minimapBlend, srcFile: io.writeTemp('minimap_blending.hlsl', blendAfter) })
     }
   }
 

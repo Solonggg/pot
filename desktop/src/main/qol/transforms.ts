@@ -17,18 +17,26 @@ export function anchorError(feature: string): Error {
   return new Error(`${feature}：游戏文件锚点失配，可能版本未适配，请关闭该开关或等待更新`)
 }
 
-// ============ A. 小地图去迷雾（minimap_visibility_pixel.hlsl，UTF-8 无 BOM，CRLF） ============
+// ============ A. 小地图去迷雾（minimap_visibility_pixel.hlsl + minimap_blending_pixel.hlsl，UTF-8 无 BOM，CRLF） ============
 
 /** 锚点行：可见性掩码写红通道处。 */
 const MINIMAP_ANCHOR = 'res_color = float4(1.0f, 0.0f, 0.0f, 1.0f);'
 /** 插入标记：未探索区域保底 18% 可见（幂等判据即此串）。 */
 const MINIMAP_MARKER = 'res_color = max(res_color, 0.18f);'
 
+/** 混合着色器锚点行：在应用小地图全局透明度前叠加未探索浅色背景。 */
+const MINIMAP_BLEND_ANCHOR = 'walkability_map_color.a *= walkability_opacity;'
+/** 混合着色器幂等标记与未探索浅冰蓝底色（方案 A：线性空间 RGBA，仅填充可行走未探索区域）。 */
+const MINIMAP_BLEND_MARKER = 'pot_unexplored'
+const MINIMAP_BLEND_LINES = [
+  'float pot_unexplored = saturate(walkability_sample.g * 20.0f) * saturate((0.5f - walkability_sample.g) / 0.32f) * (1.0f - edge_to_unwalkable_ratio);',
+  'walkability_map_color = Uberblend(float4(0.42f, 0.62f, 0.90f, 0.22f * pot_unexplored), walkability_map_color);'
+] as const
+
 /**
  * 小地图去迷雾：在锚点行后插入一行 `\tres_color = max(res_color, 0.18f);`（保留 CRLF）。
  * - 幂等：文件已含插入标记 → 原样返回。
  * - 锚点行找不到 → 抛锚点错误。
- * 不改 minimap_blending_pixel.hlsl（设计上明确不做颜色改动）。
  */
 export function minimapDefog(bytes: Buffer): Buffer {
   // HLSL 为 ASCII/UTF-8 无 BOM；ASCII 是合法 UTF-8，round-trip 无损。
@@ -46,6 +54,24 @@ export function minimapDefog(bytes: Buffer): Buffer {
   const eol = nl > 0 && text[nl - 1] === '\r' ? '\r\n' : '\n'
   const out = text.slice(0, nl + 1) + '\t' + MINIMAP_MARKER + eol + text.slice(nl + 1)
   return Buffer.from(out, 'utf8')
+}
+
+/**
+ * 小地图未探索区域浅色背景：在 minimap_blending_pixel.hlsl 的 walkability_opacity 缩放前，
+ * 按 walkability_sample.g 区分未探索(0.18)与已探索(1.0)，仅在可行走区域内叠加浅冰蓝半透明底色。
+ * - 幂等：文件已含 pot_unexplored 标记 → 原样返回。
+ * - 锚点行找不到 → 抛锚点错误。
+ */
+export function minimapTintUnexplored(bytes: Buffer): Buffer {
+  const text = bytes.toString('utf8')
+  if (text.includes(MINIMAP_BLEND_MARKER)) return bytes // 幂等
+  const idx = text.indexOf(MINIMAP_BLEND_ANCHOR)
+  if (idx < 0) throw anchorError('小地图去迷雾')
+  const b = lineBounds(text, idx)
+  const eol = b.hasCR ? '\r\n' : text.includes('\r\n') ? '\r\n' : '\n'
+  const indent = text.slice(b.start, idx)
+  const inserted = MINIMAP_BLEND_LINES.map((l) => indent + l + eol).join('')
+  return Buffer.from(text.slice(0, b.start) + inserted + text.slice(b.start), 'utf8')
 }
 
 // ============ B. 异界地图去迷雾（worldmap_fogofwar.fxgraph，UTF-16 LE + BOM） ============

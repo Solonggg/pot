@@ -39,12 +39,14 @@ const nameAt = (buf: Buffer, row: number): string =>
 const EN = buildTable([
   ['Currency', 'Currency'],
   ['CurrencyQuality', 'Quality Currency'],
-  ['Essences', 'Essences']
+  ['Essences', 'Essences'],
+  ['Conquerors', 'Conquerors']
 ])
 const TW = buildTable([
   ['Currency', '通貨'],
   ['CurrencyQuality', '品質通貨'],
-  ['Essences', '精髓']
+  ['Essences', '精髓'],
+  ['Conquerors', '征服者']
 ])
 
 describe('injectCxTabIcons', () => {
@@ -56,12 +58,13 @@ describe('injectCxTabIcons', () => {
     expect(nameAt(out!, 2)).toBe('<<itemvisual:CurrencyEssenceLife>>精髓')
   })
 
-  it('默认映射覆盖 14 个一级分类，子分类不加图标', () => {
-    expect(Object.keys(CX_TAB_ICONS)).toHaveLength(14)
+  it('默认映射覆盖 15 个一级分类（含 1.0.0 征服者），子分类不加图标', () => {
+    expect(Object.keys(CX_TAB_ICONS)).toHaveLength(15)
     const out = injectCxTabIcons(EN, TW)!
     expect(nameAt(out, 0)).toBe(iconToken('CurrencyAddModToRare') + '通貨')
     expect(nameAt(out, 1)).toBe('品質通貨')
     expect(nameAt(out, 2)).toBe(iconToken('CurrencyEssenceLife') + '精髓')
+    expect(nameAt(out, 3)).toBe(iconToken('ConquerorsBloodmoon') + '征服者')
   })
 
   it('英文客户端直接改基准表', () => {

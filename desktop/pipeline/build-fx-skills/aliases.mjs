@@ -61,6 +61,44 @@ export const DIR_TO_GEM = {
   crossbow_permafrost: 'Permafrost Bolts', // 永霜弩矢（冰冻）
   crossbow_stormblast: 'Stormblast Bolts', // 风暴弩矢（闪电）
   crossbow_stungrenade: 'Flash Grenade', // 眩晕手雷→闪光手雷（致盲+震慑）
+  crossbow_shock_grenade: 'Voltaic Grenade', // 闪电手雷（poe2db ActiveSkillsCode）
+  crossbow_toxic_grenade: 'Gas Grenade', // 毒气手雷（poe2db ActiveSkillsCode）
+  // 1.0.0 陷阱（traps_* → 对应 Trap 宝石，图标 shadow<x>trap 核对一致）
+  traps_cluster: 'Cluster Trap',
+  traps_concussive: 'Concussive Trap',
+  traps_fire: 'Fire Trap',
+  traps_freezing: 'Freezing Trap',
+  traps_noxious: 'Poison Trap',
+  traps_null: 'Null Trap',
+  traps_paralysis: 'Electrocution Trap',
+  traps_shrapnel: 'Shrapnel Trap',
+  // 1.0.0 暗影刺客（图标 / 拼写偏差 / 内部名核对）
+  shadow_darkwhispers: 'Whispers of the Damned', // icon=shadowdarkwhispers
+  shadow_ethererealknives: 'Ethereal Knives', // 客户端目录拼写 etherereal，icon=shadowetherealknives
+  shadow_machinations: 'Detonate', // icon=shadowmachinations
+  shadow_perstilentvolley: 'Pestilent Volley', // 客户端目录拼写 perstilent，icon=shadowpestilentvolley
+  shadow_cloakingdash: 'Shroud', // onact_cloakingshadow / charactershade（潜行幽影冲刺）
+  reservation_partsscavenger: 'Scrap Collector', // icon=shadowpartsscavenger
+  // 1.0.0 决斗者 / 剑系 / 战吼 / 羁绊（图标与内部 FX 文件名核对）
+  duelist_bloodloss: 'Haemorrhage', // icon=duelistbloodlossslash
+  duelist_chargedsword: 'Slicing Winds', // windblade_1h/2h.epk
+  duelist_galvanicblades: 'Shock and Awe', // weaponlightning.pet / boltsattract
+  duelist_gloriousprowess: "Gladiator's Prowess", // icon=duelistdualwildreadystanceglory
+  duelist_intimidate_warcry: 'Intimidate', // icon=duelistinsultingcry
+  warcry_insulting: 'Intimidate', // icon=duelistinsultingcry
+  duelist_lacerate: 'Slicing Winds', // slicingwinds_slash_01.trl
+  duelist_lightningassault: 'Charged Slash', // icon=duelistlightningassault
+  duelist_lightningsurge: 'Blade Conduit', // lightningsurge_weapon.epk / shocknova
+  duelist_openwounds: 'Skewer', // icon=duelistopenwound
+  duelist_plungingblades: 'Blade Plunge', // icon=duelistplungingblade
+  duelist_sandgrit: 'Sand Scour', // sandcone01.pet / coneslash
+  duelist_swordslam: 'Worldcutter', // coating_blood / coating_sand / bloodfinalstage
+  reservation_swordassault: 'Seething Metal', // liquifyblades.epk
+  flame_link: 'Holyflame Link', // icon=flamelink
+  chaos_blight: 'Soul Extraction', // icon=witchblight
+  chariot_charge: 'Liberators Chariot', // icon=knightchariotchargeskill
+  warrior_anvil: 'Molten Forge', // anvil.ao / anvil_slam.ao，icon=anviloffaithskill
+  warrior_tramplingslam: 'Stampede', // stampede_01.pet
   // 长矛（猎人系，多数走剥壳+压扁，此处仅改名例外）
   spear_solarisspear: 'Spear of Solaris', // 烈日之矛
   // 法杖 / 权杖

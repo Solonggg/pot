@@ -5,7 +5,7 @@
  * 解包方法见 doc/research/game/game-files-layout.md（desktop/tools/unpack-game.mjs）。
  *
  * 词缀池（调研：doc/research/game/affix-marks-csd.md、tablet-presets.md）：
- *   - 碑牌：mods Domain=34（Tower），生成类型 1/2（前缀/后缀），出现权重 > 0 的标签决定碑牌类别；
+ *   - 碑牌：mods Domain=36（Tower，0.5.5 原为 34，1.0.0 迁移至 36），生成类型 1/2（前缀/后缀），出现权重 > 0 的标签决定碑牌类别；
  *     含 default 标签的为所有碑牌共用的通用词缀。
  *   - 换界石：mods Domain=6（地图，出现标签 map_key_* / default）或 28（深渊/渎灵，出现标签 map），
  *     生成类型 1/2，对应标签权重 > 0。
@@ -198,7 +198,7 @@ for (let r = 0; r < mods.n; r++) {
   const gen = mods.u32(r, 106)
   if (gen !== 1 && gen !== 2) continue
   let target = null
-  if (domain === 34) target = 'tablet'
+  if (domain === 36) target = 'tablet'
   else if (domain === 6 || domain === 28) target = 'waystone'
   else continue
   const tagIds = mods.fkArr(r, 158).map((i) => tags.s(i, 0))

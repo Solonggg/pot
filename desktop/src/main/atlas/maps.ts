@@ -47,8 +47,19 @@ const MISC_HASH = 40
 const PIN_STATE_COLS = [8, 24, 40, 56]
 /** 布局表 endgamemapatlas 的覆盖图钉列（foreignrow → endgamemappins）。 */
 const ATLAS_MAP_PIN = 104
-/** 玩法区域格子的覆盖图钉：置空后节点退回地图自己的图钉。 */
-const LEAGUE_PINS = new Set(['Ritual', 'Breach', 'Abyss', 'Delirium', 'Incursion'])
+/** 玩法区域格子的覆盖图钉：置空后节点退回地图自己的图钉（含 1.0.0 征服者攻防玩法区）。 */
+const LEAGUE_PINS = new Set([
+  'Ritual',
+  'Breach',
+  'Abyss',
+  'Delirium',
+  'Incursion',
+  'Conquerors_Defend',
+  'Conquerors_AttackEzomyte',
+  'Conquerors_AttackMaraketh',
+  'Conquerors_AttackKarui',
+  'Conquerors_AttackNoFaction'
+])
 /** 本身已有光柱的图钉（异界塔），不再加。 */
 const PINS_WITH_BEACON = new Set(['DefaultTower'])
 /** 光柱模型（新增文件），挂到各状态图钉上。 */

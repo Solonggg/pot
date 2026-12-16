@@ -94,6 +94,13 @@ const PREFIXES = [
   'spell_',
   'spear_', // 长矛：spear_glaciallance→Glacial Lance 等（猎人系）
   'wand_', // 法杖：wand_wither→Wither、wand_power_siphon→Power Siphon
+  'sword_', // 剑系（1.0.0 决斗者）
+  'sceptre_', // 权杖连结
+  'scepter_',
+  'traps_', // 陷阱（1.0.0）
+  'reservation_', // 保留光环（1.0.0）
+  'warcry_', // 战吼
+  'totem_', // 图腾
   'blood_', // 血系变体：blood_reap→Reap
   'bone_',
   'berserk_'
@@ -102,6 +109,8 @@ const PREFIXES = [
 /** 职业 / 升华前缀（特效目录常带施法职业名，剥离后再匹配）。 */
 const CLASS_PREFIXES = [
   'assassin_',
+  'duelist_',
+  'shadow_',
   'necromancer_',
   'huntress_',
   'ranger_',

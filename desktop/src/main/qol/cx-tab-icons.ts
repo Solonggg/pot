@@ -37,7 +37,8 @@ export const CX_TAB_ICONS: Readonly<Record<string, string>> = {
   Idol: 'TalismanBear', // 魔偶：巨熊魔偶
   UncutGems: 'UncutSkillGem', // 未切割的寶石
   Expedition: 'ExpeditionSaga', // 死境探險：探險日誌
-  Gems: 'SupportGemAtaluiBloodletting' // 寶石
+  Gems: 'SupportGemAtaluiBloodletting', // 寶石
+  Conquerors: 'ConquerorsBloodmoon' // 征服者：賽拉斯之印
 }
 
 const COL_ID: StringColumn = { name: 'Id', offset: 0 }

@@ -139,13 +139,26 @@ describe('光柱图钉', () => {
     expect(readCellString(pins, 1, { name: 'Id', offset: 0 })).toBe('DefaultTower')
   })
 
-  it('玩法区域格子的覆盖图钉置空，先驱者城区与空格子不动', () => {
-    const pins = buildDat(4, 168, [{ offset: 0, values: ['DefaultMap', 'Ritual', 'Breach', 'PrecursorMap'] }])
-    // endgamemapatlas：覆盖图钉在偏移 104；行 4 本来就是空（全 0xFE）
-    const atlas = buildDat(5, 120, [], [{ offset: 104, values: [1, 2, 3, 0, 0] }])
-    atlas.fill(0xfe, 4 + 4 * 120 + 104, 4 + 4 * 120 + 120)
+  it('玩法区域与征服者格子的覆盖图钉置空，先驱者城区与空格子不动', () => {
+    const pins = buildDat(6, 168, [
+      {
+        offset: 0,
+        values: ['DefaultMap', 'Ritual', 'Breach', 'PrecursorMap', 'Conquerors_Defend', 'Conquerors_AttackEzomyte']
+      }
+    ])
+    // endgamemapatlas：覆盖图钉在偏移 104；行 6 本来就是空（全 0xFE）
+    const atlas = buildDat(7, 120, [], [{ offset: 104, values: [1, 2, 3, 0, 4, 5, 0] }])
+    atlas.fill(0xfe, 4 + 6 * 120 + 104, 4 + 6 * 120 + 120)
     const out = parseDat(clearLeaguePins(atlas, pins)!)
-    expect([0, 1, 2, 3, 4].map((r) => readForeignRowId(out, r, 104))).toEqual([null, null, 3, 0, null])
+    expect([0, 1, 2, 3, 4, 5, 6].map((r) => readForeignRowId(out, r, 104))).toEqual([
+      null,
+      null,
+      3,
+      0,
+      null,
+      null,
+      null
+    ])
     expect(out.buffer.subarray(4 + 104, 4 + 120).every((b) => b === 0xfe)).toBe(true)
     expect(clearLeaguePins(buildDat(1, 120, [], [{ offset: 104, values: [3] }]), pins)).toBeNull()
   })

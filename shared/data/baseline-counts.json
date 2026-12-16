@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-14T08:09:44.875Z",
+  "updatedAt": "2026-12-16T13:31:02.286Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261214.3",
+  "dataRev": "20261216.1",
   "schemaVersion": 5,
   "tables": {
     "item_class": 68,
@@ -12,7 +12,7 @@
     "item_gem_detail": 1174,
     "item_currency_detail": 840,
     "item_currency_effect": 5276,
-    "item_skill_effect": 667,
+    "item_skill_effect": 749,
     "modifier_stat_group": 11,
     "modifier_stat": 5782,
     "modifier_family": 616,
@@ -28,7 +28,7 @@
     "league": 4,
     "atlas_mark_affix": 141,
     "expedition_rumour": 20,
-    "atlas_map": 103,
+    "atlas_map": 131,
     "meta": 9
   }
 }
