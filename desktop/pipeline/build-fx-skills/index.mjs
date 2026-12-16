@@ -55,7 +55,11 @@ const GAME_DB = resolve(ROOT, '../shared/data/game.db')
 const PREV_DB = GAME_DB + '.prev'
 const ASSETS_DIR = resolve(ROOT, '../shared/assets')
 const REPORT = resolve(ROOT, 'pipeline/build-fx-skills/report.json')
-const SIDECAR = resolve(ROOT, 'resources/bin/pot-bundle.exe')
+const SIDECAR = resolve(
+  ROOT,
+  'resources/bin',
+  process.platform === 'win32' ? 'pot-bundle.exe' : 'pot-bundle'
+)
 
 // 列表 / 详情 URL 与列表解析 + 逐宝石详情组装已上移至 ../lib/fx-gems.mjs（与 datasync 运行时域共用）。
 // LANGS 仍在本入口用于报告统计（detailTotal = gems.length * LANGS.length）。

@@ -52,9 +52,13 @@ Bundles2 松散目录（loose）。两模式 list/extract/index 输出同形。
 ## 构建
 
 ```bash
-# 需要：Rust (x86_64-pc-windows-msvc)、VS BuildTools（cl.exe，供 cc 编译 ooz）
+# Windows：Rust (x86_64-pc-windows-msvc)、VS BuildTools（cl.exe，供 cc 编译 ooz）
 cargo build --release
 # 产物：target/release/pot-bundle.exe，拷到 ../../resources/bin/pot-bundle.exe
+
+# macOS (Apple Silicon)：brew install sse2neon + Rust (aarch64-apple-darwin)
+cargo build --release
+# 产物：target/release/pot-bundle，拷到 ../../resources/bin/pot-bundle（并可复制到 ~/.local/bin/pot-bundle）
 ```
 
 `.cargo/config.toml` 已开启 `crt-static`，产出无需 VC++ 运行库的独立 exe。

@@ -20,7 +20,11 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-const SIDECAR = resolve(HERE, '../resources/bin/pot-bundle.exe')
+const SIDECAR = resolve(
+  HERE,
+  '../resources/bin',
+  process.platform === 'win32' ? 'pot-bundle.exe' : 'pot-bundle'
+)
 
 /** 默认只解研究常用的文本与数据；贴图、模型、着色器缓存体积巨大且无文本价值。 */
 const DEFAULT_PREFIXES = ['data/', 'metadata/']

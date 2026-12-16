@@ -22,6 +22,20 @@ fn main() {
     // 源码含中文注释，强制 UTF-8 解析，避免 MSVC 按本地代码页(936)误判导致语法错误。
     if b.get_compiler().is_like_msvc() {
         b.flag("/utf-8");
+    } else {
+        // ooz 大量将 byte* 强转为 uint32*/uint64* 做类型双关（依赖 MSVC 语义），
+        // Clang/GCC -O3 默认开启 strict-aliasing 会误优化解压路径，必须关闭。
+        b.flag("-fno-strict-aliasing");
+        b.flag("-fwrapv");
+    }
+    if std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("aarch64") {
+        // Apple Silicon / ARM64 借 sse2neon.h 将 ooz 内 SSE2 内联指令映射到 NEON。
+        for dir in ["/opt/homebrew/include", "/usr/local/include"] {
+            if std::path::Path::new(dir).join("sse2neon.h").exists() {
+                b.include(dir);
+                break;
+            }
+        }
     }
     for s in srcs {
         b.file(format!("ooz/{s}"));

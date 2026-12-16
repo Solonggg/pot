@@ -27,11 +27,13 @@ const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000
 /** stdout 上限：list 全量输出可达数百 MB，放宽到 1GB 避免截断。 */
 const MAX_BUFFER = 1024 * 1024 * 1024
 
-/** 解析 sidecar 可执行文件路径（区分开发 / 打包）。 */
+const SIDECAR_BIN = process.platform === 'win32' ? 'pot-bundle.exe' : 'pot-bundle'
+
+/** 解析 sidecar 可执行文件路径（区分开发 / 打包，按平台选 .exe 或无后缀二进制）。 */
 export function sidecarPath(): string {
   return app.isPackaged
-    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'bin', 'pot-bundle.exe')
-    : join(app.getAppPath(), 'resources', 'bin', 'pot-bundle.exe')
+    ? join(process.resourcesPath, 'app.asar.unpacked', 'resources', 'bin', SIDECAR_BIN)
+    : join(app.getAppPath(), 'resources', 'bin', SIDECAR_BIN)
 }
 
 /** 底层执行：返回 stdout 文本；非 0 退出或无法启动抛 SidecarError。 */

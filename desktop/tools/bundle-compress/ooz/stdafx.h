@@ -29,11 +29,16 @@
 
 #ifndef __MINGW32__
 static inline uint32_t _rotl(uint32_t x, int n) {
-  return (((x) << (n)) | ((x) >> (32-(n))));
+  unsigned int s = (unsigned int)n & 31u;
+  return (x << s) | (x >> ((-s) & 31u));
 }
 #endif
 
+#if defined(__aarch64__) || defined(__arm64__)
+#include <sse2neon.h>
+#else
 #include <xmmintrin.h>
+#endif
 #endif
 
 #pragma warning (disable: 4244)
