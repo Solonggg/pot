@@ -29,7 +29,7 @@
  *
  * author: wangjie
  */
-import { stripText, toSegs } from './html.mjs'
+import { cleanTooltipLines, stripCollapsedHtml, stripText, toSegs } from './html.mjs'
 
 /**
  * 解析一张暗金列表页 → slug 有序去重数组（取图标锚 UniqueItems UniqueItem）。
@@ -135,7 +135,7 @@ const TOKEN_RE = new RegExp(
  * @param {string} html
  * @returns {null | {name:string, base?:string, lines:object[]}}
  */
-export function parseUniquePopup(html) {
+export function parseUniquePopup(html, lang) {
   const popM = html.match(/newItemPopup\s+UniquePopup/)
   if (!popM) return null
   const start = popM.index
@@ -156,7 +156,7 @@ export function parseUniquePopup(html) {
     const next = html.slice(start + 1).match(/newItemPopup\s+UniquePopup/)
     region = next ? start + 1 + next.index : html.length
   }
-  const body = html.slice(contentStart, region)
+  const body = stripCollapsedHtml(html.slice(contentStart, region))
 
   const lines = []
   // FlavourText 独立于 Stats（content 直属），先摘出并从 body 中剔除，避免误入 Stats 分词。
@@ -197,13 +197,5 @@ export function parseUniquePopup(html) {
     }
   }
 
-  // 归并分隔线：去掉行首行尾 sep 与连续 sep。
-  const compact = []
-  for (const l of lines) {
-    if (l.k === 'sep' && (!compact.length || compact[compact.length - 1].k === 'sep')) continue
-    compact.push(l)
-  }
-  while (compact.length && compact[compact.length - 1].k === 'sep') compact.pop()
-
-  return { name, base, lines: compact }
+  return { name, base, lines: cleanTooltipLines(lines, lang) }
 }

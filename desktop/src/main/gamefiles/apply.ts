@@ -127,13 +127,18 @@ function anyL10n(l10n: L10nToggles): boolean {
   return l10n.priceInject
 }
 
-/** qol 补丁（补丁工具页：小地图 / 异界去雾、视距）是否有任一启用。 */
+/** qol 补丁（补丁工具页：小地图 / 异界去雾、视距、世界地图永久奖励、客户端字体替换）是否有任一启用。 */
 function anyQol(l10n: L10nToggles): boolean {
+  const fontOn =
+    l10n.fontReplace?.preset === 'semibold' ||
+    (l10n.fontReplace?.preset === 'custom' && !!l10n.fontReplace.customPath?.trim())
   return (
     !!l10n.minimapReveal ||
     !!l10n.atlasReveal ||
     (l10n.viewDistance != null && l10n.viewDistance !== 1) ||
-    !!l10n.cxTabIcons
+    !!l10n.cxTabIcons ||
+    !!l10n.campaignRewards ||
+    fontOn
   )
 }
 
@@ -158,7 +163,9 @@ const L10N_ALL_OFF: L10nToggles = {
   minimapReveal: false,
   atlasReveal: false,
   viewDistance: 1,
-  cxTabIcons: false
+  cxTabIcons: false,
+  campaignRewards: false,
+  fontReplace: { preset: 'default' }
 }
 
 /**

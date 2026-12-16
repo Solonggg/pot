@@ -1,7 +1,7 @@
 {
-  "updatedAt": "2026-12-16T15:43:29.479Z",
+  "updatedAt": "2026-12-16T17:50:34.310Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261216.1",
+  "dataRev": "20261216.2",
   "schemaVersion": 5,
   "tables": {
     "item_class": 68,

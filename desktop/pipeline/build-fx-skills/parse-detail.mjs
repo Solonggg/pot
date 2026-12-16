@@ -22,7 +22,7 @@
  *
  * author: wangjie
  */
-import { stripText, toSegs } from './html.mjs'
+import { cleanTooltipLines, stripCollapsedHtml, stripText, toSegs } from './html.mjs'
 
 /** 从 popup 开标签 style 里取 gemhoverimage 背景图 URL。 */
 function extractHoverBg(openTag) {
@@ -53,7 +53,7 @@ const TOKEN_RE = new RegExp(
  * @param {string} html
  * @returns {null | {name:string, headTag?:string, lines:object[], hoverBg?:string}}
  */
-export function parseGemTooltip(html) {
+export function parseGemTooltip(html, lang) {
   const start = html.indexOf('newItemPopup GemPopup')
   if (start < 0) return null
   // popup 开标签：从 '<div' 到第一个 '>'
@@ -81,7 +81,7 @@ export function parseGemTooltip(html) {
     const nextPopup = html.indexOf('newItemPopup GemPopup', start + 1)
     region = nextPopup < 0 ? html.length : nextPopup
   }
-  const body = html.slice(contentStart, region)
+  const body = stripCollapsedHtml(html.slice(contentStart, region))
 
   const lines = []
   TOKEN_RE.lastIndex = 0
@@ -106,5 +106,5 @@ export function parseGemTooltip(html) {
       lines.push({ k: 'sep' })
     }
   }
-  return { name, headTag, lines, hoverBg }
+  return { name, headTag, lines: cleanTooltipLines(lines, lang), hoverBg }
 }

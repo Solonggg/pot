@@ -36,7 +36,7 @@
  *
  * author: wangjie
  */
-import { stripText, toSegs } from './html.mjs'
+import { cleanTooltipLines, stripCollapsedHtml, stripText, toSegs } from './html.mjs'
 
 /** slug 归一：去前导 / 与 us|cn|tw 语言前缀（不同页 href 或相对或含语言段）。 */
 function normSlug(raw) {
@@ -93,7 +93,7 @@ const MIN_MOD_LEVEL_RE = /data-keyword="BetterCurrencyMinimumLevel"/
  * @param {string} html
  * @returns {null | {name:string, stackMax?:number, category?:string, lines:object[]}}
  */
-export function parseCurrencyPopup(html) {
+export function parseCurrencyPopup(html, lang) {
   const popM = html.match(/newItemPopup\s+(?:[Cc]urrency|Normal)Popup/)
   if (!popM) return null
   const start = popM.index
@@ -113,7 +113,7 @@ export function parseCurrencyPopup(html) {
     const next = html.slice(start + 1).match(/newItemPopup\s+(?:[Cc]urrency|Normal)Popup/)
     region = next ? start + 1 + next.index : html.length
   }
-  const body = html.slice(contentStart, region)
+  const body = stripCollapsedHtml(html.slice(contentStart, region))
 
   let stackMax
   let category
@@ -166,15 +166,7 @@ export function parseCurrencyPopup(html) {
     }
   }
 
-  // 归并分隔线：去掉行首行尾 sep 与连续 sep（丢弃类别属性行后可能产生）
-  const compact = []
-  for (const l of lines) {
-    if (l.k === 'sep' && (!compact.length || compact[compact.length - 1].k === 'sep')) continue
-    compact.push(l)
-  }
-  while (compact.length && compact[compact.length - 1].k === 'sep') compact.pop()
-
-  const out = { name, lines: compact }
+  const out = { name, lines: cleanTooltipLines(lines, lang) }
   if (stackMax !== undefined && Number.isFinite(stackMax)) out.stackMax = stackMax
   if (category) out.category = category
   return out

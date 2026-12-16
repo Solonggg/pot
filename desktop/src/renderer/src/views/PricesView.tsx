@@ -35,6 +35,22 @@ import {
   type PriceLeague,
   type PriceKind
 } from '@shared/prices'
+import {
+  computeArbitrage,
+  computeMovers,
+  type ArbitrageCategory
+} from '@shared/prices-arbitrage'
+
+type PricesTab = PriceKind | 'radar'
+type RadarMode = 'all' | ArbitrageCategory | 'gainers' | 'losers'
+
+/** 带符号差额格式化（正数冠 '+'，负数冠 '-'，数值按 ex/div 自动换算）。 */
+function formatSignedPrice(profitEx: number, divinePrice: number): string {
+  const abs = Math.abs(profitEx)
+  if (abs < 0.005) return '0.00 ex'
+  const sign = profitEx > 0 ? '+' : '-'
+  return `${sign}${formatPrice(abs, divinePrice)}`
+}
 
 /** 悬浮显示延时（ms），避免快速划过时闪现（同 FxView 宝石悬浮）。 */
 const HOVER_DELAY = 150
@@ -136,7 +152,12 @@ export function PricesView(): JSX.Element {
   // 通货 / 暗金悬浮详情表走渲染层记忆化缓存，切页返回免重复跨进程克隆数 MB
   const [currencyDetails, setCurrencyDetails] = useState<CurrencyDetails>(() => peekPricesCurrencyDetails() ?? {})
   const [uniqueDetails, setUniqueDetails] = useState<UniqueDetails>(() => peekPricesUniqueDetails() ?? {})
-  const [kind, setKind] = useState<PriceKind>('currency')
+  const [tab, setTab] = useState<PricesTab>(() => {
+    const p = new URLSearchParams(window.location.search).get('ptab')
+    return p === 'radar' || p === 'unique' || p === 'currency' ? p : 'currency'
+  })
+  const [radarMode, setRadarMode] = useState<RadarMode>('all')
+  const [onlyProfit, setOnlyProfit] = useState(false)
   const [category, setCategory] = useState('')
   const [entries, setEntries] = useState<PriceEntry[]>([])
   const [syncedAt, setSyncedAt] = useState('')
@@ -151,7 +172,8 @@ export function PricesView(): JSX.Element {
   const [hover, setHover] = useState<PriceHover | null>(null)
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const categories = kind === 'currency' ? meta?.currency ?? [] : meta?.unique ?? []
+  const fetchKind: PriceKind = tab === 'unique' ? 'unique' : 'currency'
+  const categories = fetchKind === 'currency' ? meta?.currency ?? [] : meta?.unique ?? []
   const { value: league, fellBack } = resolveLeague(meta, globalLeague)
   const divinePrice = meta?.leagues.find((l) => l.value === league)?.divinePrice ?? 0
 
@@ -184,13 +206,13 @@ export function PricesView(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // 切换通货/暗金时，分类重置为「全部」；顺手清掉旧类目行，避免新页签下短暂显示旧数据
+  // 切换通货/暗金/套利雷达时，分类重置为「全部」；切离/进入暗金时清掉旧类目行，避免短暂显示旧数据
   useEffect(() => {
     if (!meta) return
     setCategory('')
-    setEntries([])
+    if (tab === 'unique') setEntries([])
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind])
+  }, [tab])
 
   // 请求序号：只采纳最新一次请求的响应，过期响应（含错误）直接丢弃。
   // 若无此保护，切换大类瞬间会先以「新 kind + 旧 category」发一次非法请求（缓存必 miss、
@@ -199,16 +221,17 @@ export function PricesView(): JSX.Element {
 
   useEffect(() => {
     if (!league || !meta) return
-    // category 为空 = 「全部」：并发取本大类全部分类后合并；否则单分类。
+    // radar 模式始终拉全量通货分类（已在 prices-cache.json 中，零额外网络请求）。
+    const effectiveCat = tab === 'radar' ? '' : category
     // 大类刚切换、category 还是旧类目时跳过；等分类重置 effect 落地后再发正确请求
-    if (category && !categories.some((c) => c.apiId === category)) return
-    const targets = category ? [category] : categories.map((c) => c.apiId)
+    if (effectiveCat && !categories.some((c) => c.apiId === effectiveCat)) return
+    const targets = effectiveCat ? [effectiveCat] : categories.map((c) => c.apiId)
     if (targets.length === 0) return
     const seq = ++reqSeq.current
     setLoading(true)
     setError('')
     // allSettled 合并：个别分类失败不拖垮整页，仅全军覆没时报错。
-    Promise.allSettled(targets.map((c) => window.pot.prices.list(league, kind, c)))
+    Promise.allSettled(targets.map((c) => window.pot.prices.list(league, fetchKind, c)))
       .then((results) => {
         if (seq !== reqSeq.current) return
         const oks = results.filter((r): r is PromiseFulfilledResult<Awaited<ReturnType<typeof window.pot.prices.list>>> => r.status === 'fulfilled')
@@ -232,7 +255,7 @@ export function PricesView(): JSX.Element {
       reqSeq.current++
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [league, kind, category, nonce, meta])
+  }, [league, fetchKind, tab, category, nonce, meta])
 
   // 手动全量同步（走 main 单飞）：完成后刷新 meta（含 divinePrice）与当前分类
   const syncNow = (): void => {
@@ -272,11 +295,54 @@ export function PricesView(): JSX.Element {
     return translated.filter((x) => priceSearchMatches(x.name, x.entry.name, x.entry.baseType, q))
   }, [translated, deferredSearch])
 
+  /** 套利机会（仅在 radar 页签下计算，零额外请求） */
+  const arbitrageRows = useMemo(() => {
+    if (tab !== 'radar') return []
+    const all = computeArbitrage(entries)
+    const q = deferredSearch.trim()
+    return all
+      .filter((op) => {
+        if (radarMode !== 'all' && radarMode !== 'gainers' && radarMode !== 'losers' && op.recipe.category !== radarMode) {
+          return false
+        }
+        if (onlyProfit && op.profitEx <= 0) return false
+        return true
+      })
+      .map((op) => ({
+        op,
+        inName: displayPriceName(itemRows, op.input.name, lang, currencyDetails),
+        outName: displayPriceName(itemRows, op.output.name, lang, currencyDetails)
+      }))
+      .filter((row) => {
+        if (!q) return true
+        return (
+          priceSearchMatches(row.inName, row.op.input.name, undefined, q) ||
+          priceSearchMatches(row.outName, row.op.output.name, undefined, q)
+        )
+      })
+  }, [tab, entries, radarMode, onlyProfit, deferredSearch, lang, currencyDetails])
+
+  /** 7 日异动榜（仅在 radar 的涨/跌幅子页签计算） */
+  const moverRows = useMemo(() => {
+    if (tab !== 'radar' || (radarMode !== 'gainers' && radarMode !== 'losers')) return []
+    const { gainers, losers } = computeMovers(entries)
+    const list = radarMode === 'gainers' ? gainers : losers
+    const q = deferredSearch.trim()
+    return list
+      .map((m) => ({
+        mover: m,
+        name: displayPriceName(itemRows, m.entry.name, lang, currencyDetails)
+      }))
+      .filter((row) => (!q ? true : priceSearchMatches(row.name, row.mover.entry.name, undefined, q)))
+  }, [tab, entries, radarMode, deferredSearch, lang, currencyDetails])
+
+  const isMoversMode = tab === 'radar' && (radarMode === 'gainers' || radarMode === 'losers')
+
   // 过滤后分页：切换大类/分类/搜索/重取数据时 page 归 0 并隐藏旧悬浮卡
   useEffect(() => {
     setPage(0)
     setHover(null)
-  }, [kind, category, deferredSearch, entries])
+  }, [tab, radarMode, onlyProfit, category, deferredSearch, entries])
 
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE))
   const safePage = Math.min(page, pageCount - 1)
@@ -295,7 +361,7 @@ export function PricesView(): JSX.Element {
   const onRowEnter = (entry: PriceEntry, name: string, base: string | undefined, el: HTMLElement): void => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current)
     const rect = (el.querySelector('.price-name span') ?? el).getBoundingClientRect()
-    const variant = kind === 'currency' ? 'currency' : 'unique'
+    const variant = fetchKind === 'currency' ? 'currency' : 'unique'
     hoverTimer.current = setTimeout(() => setHover({ entry, name, base, variant, anchor: rect }), HOVER_DELAY)
   }
 
@@ -311,11 +377,12 @@ export function PricesView(): JSX.Element {
     <div className="prices-layout">
       <PageTabs
         ariaLabel={t('prices.kindAria')}
-        value={kind}
-        onChange={setKind}
+        value={tab}
+        onChange={setTab}
         tabs={[
           { key: 'currency', label: t('prices.kindCurrency'), icon: 'item-icons/currencyaddmodtorare.webp' },
-          { key: 'unique', label: t('prices.kindUnique'), icon: 'unique-icons/mageblood.webp' }
+          { key: 'unique', label: t('prices.kindUnique'), icon: 'unique-icons/mageblood.webp' },
+          { key: 'radar', label: t('prices.kindRadar'), icon: 'item-icons/currencymodvalues.webp' }
         ]}
       >
         <input
@@ -332,26 +399,62 @@ export function PricesView(): JSX.Element {
         </button>
       </PageTabs>
 
-      {/* 横排分类条（二级，chip 小标签）：首个「全部」合并展示本大类所有分类，选具体分类即过滤（允许换行） */}
-      <div className="prices-cats" role="toolbar" aria-label={t('prices.categoryAria')}>
-        <button
-          className="chip"
-          aria-pressed={category === ''}
-          onClick={() => setCategory('')}
-        >
-          {t('prices.allCategories')}
-        </button>
-        {categories.map((c) => (
+      {tab === 'radar' ? (
+        <div className="prices-cats" role="toolbar" aria-label={t('prices.radar.modeAria')}>
+          {(
+            [
+              ['all', t('prices.radar.all')],
+              ['combine', t('prices.radar.combine')],
+              ['rune', t('prices.radar.rune')],
+              ['emotion', t('prices.radar.emotion')],
+              ['gainers', t('prices.radar.gainers')],
+              ['losers', t('prices.radar.losers')]
+            ] as const
+          ).map(([k, label]) => (
+            <button
+              key={k}
+              className="chip"
+              aria-pressed={radarMode === k}
+              onClick={() => setRadarMode(k)}
+            >
+              {label}
+            </button>
+          ))}
+          {!isMoversMode && (
+            <>
+              <span className="prices-cats-sep" aria-hidden="true" />
+              <button
+                className="chip"
+                aria-pressed={onlyProfit}
+                onClick={() => setOnlyProfit((v) => !v)}
+              >
+                {t('prices.radar.onlyProfit')}
+              </button>
+            </>
+          )}
+        </div>
+      ) : (
+        /* 横排分类条（二级，chip 小标签）：首个「全部」合并展示本大类所有分类，选具体分类即过滤（允许换行） */
+        <div className="prices-cats" role="toolbar" aria-label={t('prices.categoryAria')}>
           <button
-            key={c.apiId}
             className="chip"
-            aria-pressed={category === c.apiId}
-            onClick={() => setCategory(c.apiId)}
+            aria-pressed={category === ''}
+            onClick={() => setCategory('')}
           >
-            {categoryLabel(kind, c.apiId, lang, c.label)}
+            {t('prices.allCategories')}
           </button>
-        ))}
-      </div>
+          {categories.map((c) => (
+            <button
+              key={c.apiId}
+              className="chip"
+              aria-pressed={category === c.apiId}
+              onClick={() => setCategory(c.apiId)}
+            >
+              {categoryLabel(fetchKind, c.apiId, lang, c.label)}
+            </button>
+          ))}
+        </div>
+      )}
 
       {fellBack && league && (
         <div className="prices-notice">{t('prices.leagueFellBack', { global: globalLeague, league })}</div>
@@ -359,7 +462,7 @@ export function PricesView(): JSX.Element {
 
       {error ? (
         <div className="empty-note">{error}</div>
-      ) : loading && shown.length === 0 ? (
+      ) : loading && entries.length === 0 ? (
         /* 骨架屏：按最终表格行形占位，避免加载完成后布局跳动；静态灰块（项目纪律不用循环动画） */
         <div className="prices-table-wrap prices-skeleton" aria-label={t('prices.loadingList')}>
           {Array.from({ length: 10 }, (_, i) => (
@@ -372,6 +475,109 @@ export function PricesView(): JSX.Element {
             </div>
           ))}
         </div>
+      ) : tab === 'radar' ? (
+        isMoversMode ? (
+          moverRows.length === 0 ? (
+            <div className="empty-note">{t('prices.radar.empty')}</div>
+          ) : (
+            <div className="prices-table-wrap" onScroll={onRowLeave}>
+              <table className="prices-table">
+                <thead>
+                  <tr>
+                    <th>{t('prices.th.name')}</th>
+                    <th className="num">{t('prices.th.current')}</th>
+                    <th className="num">{t('prices.th.trend7d')}</th>
+                    <th className="num">{t('prices.th.vol24h')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {moverRows.map(({ mover, name }) => (
+                    <tr
+                      key={`mover-${mover.entry.id}`}
+                      onMouseEnter={(ev) => onRowEnter(mover.entry, name, undefined, ev.currentTarget)}
+                      onMouseLeave={onRowLeave}
+                    >
+                      <td className="price-name">
+                        <img src={iconSrc(mover.entry.iconUrl)} alt="" loading="lazy" />
+                        <span>{name}</span>
+                        <i className="price-cat">{categoryLabel('currency', mover.entry.category, lang)}</i>
+                      </td>
+                      <td className="num price-cur">{formatPrice(mover.entry.currentPrice, divinePrice)}</td>
+                      <td className="num">
+                        <span className={`trend ${mover.changePct > 0 ? 'up' : 'down'}`}>
+                          {mover.changePct > 0 ? '+' : ''}
+                          {mover.changePct.toFixed(1)}%
+                        </span>
+                      </td>
+                      <td className="num price-qty">{mover.entry.quantity ?? '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )
+        ) : arbitrageRows.length === 0 ? (
+          <div className="empty-note">{t('prices.radar.empty')}</div>
+        ) : (
+          <div className="prices-table-wrap" onScroll={onRowLeave}>
+            <table className="prices-table">
+              <thead>
+                <tr>
+                  <th>{t('prices.radar.thRecipe')}</th>
+                  <th className="num">{t('prices.radar.thCost')}</th>
+                  <th className="num">{t('prices.radar.thOutput')}</th>
+                  <th className="num">{t('prices.radar.thProfit')}</th>
+                  <th className="num">{t('prices.radar.thRoi')}</th>
+                  <th className="num">{t('prices.radar.thLiquidity')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {arbitrageRows.map(({ op, inName, outName }) => {
+                  const profitCls =
+                    op.profitEx > 0.005 ? 'arb-profit-pos' : op.profitEx < -0.005 ? 'arb-profit-neg' : 'arb-profit-flat'
+                  const roiCls = op.roiPct > 0.5 ? 'up' : op.roiPct < -0.5 ? 'down' : 'flat'
+                  return (
+                    <tr key={op.recipe.id}>
+                      <td>
+                        <div className="arb-pair">
+                          <span
+                            className="arb-side"
+                            onMouseEnter={(ev) => onRowEnter(op.input, inName, undefined, ev.currentTarget)}
+                            onMouseLeave={onRowLeave}
+                          >
+                            <span className="arb-mult">{op.recipe.inputCount}×</span>
+                            <img src={iconSrc(op.input.iconUrl)} alt="" loading="lazy" />
+                            <span>{inName}</span>
+                          </span>
+                          <span className="arb-arrow">→</span>
+                          <span
+                            className="arb-side"
+                            onMouseEnter={(ev) => onRowEnter(op.output, outName, undefined, ev.currentTarget)}
+                            onMouseLeave={onRowLeave}
+                          >
+                            <img src={iconSrc(op.output.iconUrl)} alt="" loading="lazy" />
+                            <span>{outName}</span>
+                          </span>
+                          <i className="price-cat">{t(`prices.radar.cat.${op.recipe.category}`)}</i>
+                        </div>
+                      </td>
+                      <td className="num price-qty">{formatPrice(op.inputCost, divinePrice)}</td>
+                      <td className="num price-cur">{formatPrice(op.outputValue, divinePrice)}</td>
+                      <td className={`num ${profitCls}`}>{formatSignedPrice(op.profitEx, divinePrice)}</td>
+                      <td className="num">
+                        <span className={`trend ${roiCls}`}>
+                          {op.roiPct > 0 ? '+' : ''}
+                          {op.roiPct.toFixed(1)}%
+                        </span>
+                      </td>
+                      <td className="num price-qty">{op.minVolume ?? '—'}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )
       ) : shown.length === 0 ? (
         <div className="empty-note">{t('prices.empty')}</div>
       ) : (
@@ -390,7 +596,7 @@ export function PricesView(): JSX.Element {
                 const tr = trendPct(e.history)
                 return (
                   <tr
-                    key={`${kind}-${e.id}`}
+                    key={`${fetchKind}-${e.id}`}
                     onMouseEnter={(ev) => onRowEnter(e, name, base, ev.currentTarget)}
                     onMouseLeave={onRowLeave}
                   >
@@ -401,7 +607,7 @@ export function PricesView(): JSX.Element {
                         {base && <i className="price-base">{base}</i>}
                       </span>
                       {/* 「全部」合并视图下标注条目所属分类，便于扫读与区分同名项 */}
-                      {!category && <i className="price-cat">{categoryLabel(kind, e.category, lang)}</i>}
+                      {!category && <i className="price-cat">{categoryLabel(fetchKind, e.category, lang)}</i>}
                     </td>
                     <td className="num price-cur">{formatPrice(e.currentPrice, divinePrice)}</td>
                     <td className="num">
@@ -425,9 +631,19 @@ export function PricesView(): JSX.Element {
 
       <div className="prices-foot">
         <span className="prices-foot-count">
-          {shown.length > 0 ? t('prices.footCount', { n: shown.length }) : ''}
+          {tab === 'radar'
+            ? isMoversMode
+              ? moverRows.length > 0
+                ? t('prices.radar.moversFoot', { n: moverRows.length })
+                : ''
+              : arbitrageRows.length > 0
+                ? t('prices.radar.footCount', { n: arbitrageRows.length })
+                : ''
+            : shown.length > 0
+              ? t('prices.footCount', { n: shown.length })
+              : ''}
         </span>
-        {shown.length > 0 && <Pager page={safePage} pageCount={pageCount} onPage={setPage} />}
+        {tab !== 'radar' && shown.length > 0 && <Pager page={safePage} pageCount={pageCount} onPage={setPage} />}
         <span className="prices-source">
           {t('prices.source')}
           {syncLabel ? t('prices.sync.lastAt', { time: syncLabel }) : ''}

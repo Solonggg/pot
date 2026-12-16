@@ -27,6 +27,7 @@ export const IPC = {
   gameData: 'game:data',
   gameDetectPath: 'game:detect-path',
   gameBrowsePath: 'game:browse-path',
+  gameBrowseFont: 'game:browse-font',
   gamefilesStatus: 'gamefiles:status',
   gamefilesApply: 'gamefiles:apply',
   gamefilesRestore: 'gamefiles:restore',
@@ -104,6 +105,7 @@ import type { GameData } from './gamedb/types'
 import type {
   ApplyRequest,
   CurrencyDetails,
+  FontFileInspectResult,
   UniqueDetails,
   FxDimsResult,
   FxDimsSyncResult,
@@ -168,6 +170,8 @@ export interface PotApi {
     detectPath(): Promise<GamePathCandidate[]>
     /** 弹目录选择框浏览游戏安装目录，取消返回 null，选中则按启发式分类并校验 exe */
     browsePath(): Promise<GamePathCandidate | null>
+    /** 弹文件选择框挑选本地 .ttf/.otf 字体并校验字体族名与繁中覆盖率，取消返回 null */
+    browseFont(): Promise<FontFileInspectResult | null>
   }
   /** 汉化补丁 + 特效屏蔽（一次写回；进度经 onProgress 推送） */
   gamefiles: {

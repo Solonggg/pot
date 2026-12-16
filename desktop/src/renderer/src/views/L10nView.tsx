@@ -6,7 +6,7 @@
  */
 import { useEffect, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
-import type { L10nOptions, ViewDistance } from '@shared/gamefiles'
+import type { FontFileInspectResult, FontPreset, FontReplaceConfig, L10nOptions, ViewDistance } from '@shared/gamefiles'
 import { normalizeAtlasMarks, resolveMarks, rumourEnabled } from '@shared/atlas-marks'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
@@ -16,19 +16,35 @@ import { useGamePatch } from './useGamePatch'
 import { useAppStore } from '../store'
 import { useT } from '../i18n'
 
+const DEFAULT_FONT: FontReplaceConfig = { preset: 'default' }
+
 const DEFAULT_L10N: L10nOptions = {
   priceInject: false,
   minimapReveal: false,
   atlasReveal: false,
   viewDistance: 1,
-  cxTabIcons: false
+  cxTabIcons: false,
+  campaignRewards: false,
+  fontReplace: DEFAULT_FONT
 }
 
 /** 补丁开关（顺序即渲染序）。 */
-const PATCH_TOGGLES = ['priceInject', 'minimapReveal', 'atlasReveal', 'cxTabIcons'] as const
+const PATCH_TOGGLES = ['priceInject', 'minimapReveal', 'atlasReveal', 'cxTabIcons', 'campaignRewards'] as const
 
 /** 视距倍率标签选项（1× 文案带「默认」后缀，取 i18n）。 */
 const VIEW_DISTANCES: readonly ViewDistance[] = [1, 1.1, 1.25, 1.5]
+
+/** 客户端字体替换模式选项。 */
+const FONT_PRESETS: readonly FontPreset[] = ['default', 'semibold', 'custom']
+
+function pickFont(f: Partial<FontReplaceConfig> | undefined): FontReplaceConfig {
+  const preset: FontPreset = f?.preset === 'semibold' || f?.preset === 'custom' ? f.preset : 'default'
+  return {
+    preset,
+    ...(f?.customPath ? { customPath: f.customPath } : {}),
+    ...(f?.customFamily ? { customFamily: f.customFamily } : {})
+  }
+}
 
 /** 只取本页字段（旧 settings.json 里已下线开关的残留键不带入提交）。 */
 function pickOpts(o: Partial<L10nOptions> | undefined): L10nOptions {
@@ -38,8 +54,15 @@ function pickOpts(o: Partial<L10nOptions> | undefined): L10nOptions {
     minimapReveal: !!v.minimapReveal,
     atlasReveal: !!v.atlasReveal,
     viewDistance: v.viewDistance ?? 1,
-    cxTabIcons: !!v.cxTabIcons
+    cxTabIcons: !!v.cxTabIcons,
+    campaignRewards: !!v.campaignRewards,
+    fontReplace: pickFont(v.fontReplace)
   }
+}
+
+function fileBasename(p: string): string {
+  const parts = p.split(/[\\/]/)
+  return parts[parts.length - 1] || p
 }
 
 export function L10nView({
@@ -52,6 +75,7 @@ export function L10nView({
   const t = useT()
   const gp = useGamePatch()
   const [opts, setOpts] = useState<L10nOptions>(() => pickOpts(settings.l10nOptions))
+  const [fontInspect, setFontInspect] = useState<FontFileInspectResult | null>(null)
 
   // 设置外部变更（如另一会话保存）时同步本地开关。
   useEffect(() => {
@@ -61,6 +85,20 @@ export function L10nView({
   const commit = (next: L10nOptions): void => {
     setOpts(next)
     onSaveSettings({ ...settings, l10nOptions: next })
+  }
+
+  const fontCfg = opts.fontReplace ?? DEFAULT_FONT
+
+  const onBrowseFont = async (): Promise<void> => {
+    const res = await window.pot.game.browseFont()
+    if (!res) return
+    setFontInspect(res)
+    if (res.ok && res.path) {
+      commit({
+        ...opts,
+        fontReplace: { preset: 'custom', customPath: res.path, customFamily: res.family }
+      })
+    }
   }
 
   const running = gp.status?.gameRunning ?? false
@@ -83,6 +121,7 @@ export function L10nView({
               disabled={gp.busy}
               onChange={(v) => commit({ ...opts, [k]: v })}
               label={t(`l10nView.toggle.${k}.title`)}
+              hint={k === 'campaignRewards' ? t('l10nView.toggle.campaignRewards.hint') : undefined}
             />
           ))}
         </div>
@@ -109,6 +148,77 @@ export function L10nView({
             ))}
           </div>
         </div>
+
+        {/* 客户端字体替换：复用 switch-row + chip-list 单选；custom 时展开本地 .ttf/.otf 选择行。 */}
+        <div className="switch-row gp-view-distance">
+          <span className="switch-text">
+            <strong>{t('l10nView.qol.font.label')}</strong>
+          </span>
+          <div className="chip-list" role="radiogroup" aria-label={t('l10nView.qol.font.label')}>
+            {FONT_PRESETS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                className="chip"
+                role="radio"
+                aria-checked={fontCfg.preset === p}
+                aria-pressed={fontCfg.preset === p}
+                disabled={gp.busy}
+                onClick={() => {
+                  setFontInspect(null)
+                  commit({ ...opts, fontReplace: { ...fontCfg, preset: p } })
+                }}
+              >
+                {t(`l10nView.qol.font.${p}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {fontCfg.preset === 'semibold' && <p className="gp-font-hint">{t('l10nView.qol.font.semiboldHint')}</p>}
+
+        {fontCfg.preset === 'custom' && (
+          <div className="gp-font-custom">
+            <div className="gp-font-meta">
+              {fontCfg.customPath ? (
+                <>
+                  <span className="gp-font-name">
+                    {fontCfg.customFamily || fileBasename(fontCfg.customPath)}
+                  </span>
+                  <span className="gp-font-path" title={fontCfg.customPath}>
+                    {fileBasename(fontCfg.customPath)}
+                  </span>
+                </>
+              ) : (
+                <span className="gp-font-path">{t('l10nView.qol.font.empty')}</span>
+              )}
+              {fontInspect && !fontInspect.ok && (
+                <span className="gp-font-status err">{fontInspect.error}</span>
+              )}
+              {fontInspect?.ok && fontInspect.twCoverage && (
+                <span className={`gp-font-status ${fontInspect.twCoverage.missing ? 'warn' : 'ok'}`}>
+                  {fontInspect.twCoverage.missing
+                    ? t('l10nView.qol.font.twWarn', {
+                        covered: fontInspect.twCoverage.covered,
+                        total: fontInspect.twCoverage.total
+                      })
+                    : t('l10nView.qol.font.twOk', {
+                        covered: fontInspect.twCoverage.covered,
+                        total: fontInspect.twCoverage.total
+                      })}
+                </span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="btn small"
+              disabled={gp.busy}
+              onClick={() => void onBrowseFont()}
+            >
+              {fontCfg.customPath ? t('l10nView.qol.font.change') : t('l10nView.qol.font.pick')}
+            </button>
+          </div>
+        )}
 
         <div className="gp-divider" />
         <div className="link-row">

@@ -144,3 +144,40 @@ describe('PricesView 同步时间与手动同步', () => {
     await vi.waitFor(() => expect(syncMock).toHaveBeenCalledWith('Runes of Aldur'))
   })
 })
+
+describe('PricesView 套利与异动雷达', () => {
+  it('切到「套利与异动」页签可展示正负收益配方、过滤正收益并切换 7 日涨跌幅榜', async () => {
+    listMock.mockImplementation(async () => ({
+      entries: [
+        { id: 'divine', name: 'Divine Orb', iconUrl: '', category: 'currency', currentPrice: 1000, quantity: 30, history: [800, 1000] },
+        { id: 'sim-sp', name: 'Simulacrum Splinter', iconUrl: '', category: 'delirium', currentPrice: 0.5, quantity: 500, history: [0.5, 0.5] },
+        { id: 'sim', name: 'Simulacrum', iconUrl: '', category: 'delirium', currentPrice: 180, quantity: 20, history: [200, 180] },
+        { id: 'ch-sh', name: 'Chance Shard', iconUrl: '', category: 'currency', currentPrice: 2, quantity: 60, history: [2, 2] },
+        { id: 'ch-orb', name: 'Orb of Chance', iconUrl: '', category: 'currency', currentPrice: 15, quantity: 80, history: [20, 15] }
+      ],
+      fromCache: true,
+      fetchedAt: '2026-07-05T10:00:00Z',
+      syncedAt: '2026-07-05T10:00:00Z'
+    }))
+
+    await renderReady()
+    fireEvent.click(screen.getByRole('tab', { name: '套利与异动' }))
+
+    // 正收益（+30.0 ex）与负收益（-5.00 ex）均展示
+    await vi.waitFor(() => expect(screen.getByText('+30.0 ex')).toBeTruthy())
+    expect(screen.getByText('-5.00 ex')).toBeTruthy()
+
+    // 开启「仅看正收益」后负收益配方隐藏
+    fireEvent.click(screen.getByRole('button', { name: '仅看正收益' }))
+    expect(screen.getByText('+30.0 ex')).toBeTruthy()
+    expect(screen.queryByText('-5.00 ex')).toBeNull()
+
+    // 切到 7 日涨幅榜看到神圣石 (+25.0%)
+    fireEvent.click(screen.getByRole('button', { name: '7日涨幅榜' }))
+    await vi.waitFor(() => expect(screen.getByText('+25.0%')).toBeTruthy())
+
+    // 切到 7 日跌幅榜看到机会石 (-25.0%)
+    fireEvent.click(screen.getByRole('button', { name: '7日跌幅榜' }))
+    await vi.waitFor(() => expect(screen.getByText('-25.0%')).toBeTruthy())
+  })
+})

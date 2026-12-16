@@ -164,3 +164,48 @@
   color: var(--fg-2);
   font-size: 12px;
 }
+
+/* 套利与异动雷达：复用 .prices-table 与 .chip，仅补合成路径排版与分隔符 */
+.prices-cats-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 2px 4px;
+  background: var(--border);
+}
+.arb-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.arb-side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--fg);
+}
+.arb-side img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex: none;
+}
+.arb-mult {
+  color: var(--gold);
+  font: 600 12px var(--font-mono);
+}
+.arb-arrow {
+  color: var(--faint);
+  font: 600 12px var(--font-mono);
+}
+.prices-table td.arb-profit-pos {
+  color: var(--success);
+  font: 600 13px var(--font-mono);
+}
+.prices-table td.arb-profit-neg {
+  color: var(--danger);
+  font: 600 13px var(--font-mono);
+}
+.prices-table td.arb-profit-flat {
+  color: var(--muted);
+  font: 600 13px var(--font-mono);
+}

@@ -2,19 +2,19 @@
   "manifestVersion": 1,
   "repo": "Solonggg/pot",
   "branch": "main",
-  "generatedAt": "2026-12-16T15:43:29.937Z",
+  "generatedAt": "2026-12-16T17:50:34.779Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261216.2",
+  "dataRev": "20261216.3",
   "schemaVersion": 5,
   "db": {
     "path": "shared/data/game.db",
-    "sha256": "31fd98409045d56d0eeeb55ea2857eb9dc438ad93e7437b7c068409020643146",
-    "size": 25837568
+    "sha256": "c346ab51e0b542731467c925f48160fa58b72b2577291b253702f09dc2ee4dd4",
+    "size": 24293376
   },
   "datSchema": {
     "path": "shared/data/dat-schema.json",
-    "sha256": "d7f8cbd88b77d29262a4f749a5fbbc5bac05d5f4f613b7a7673779c086e374db",
-    "size": 4483
+    "sha256": "1def9af675beb6857f0a7d4fd91a197715975fa361fb1815e2783cc1dc3bd9e2",
+    "size": 4857
   },
   "strings": {
     "path": "ios/Resources/strings.json",
@@ -23,7 +23,7 @@
   },
   "assets": {
     "indexPath": "shared/data/assets-manifest.json",
-    "sha256": "59a5ec5ee4d944c6f7ba6914b6a58ea8be54962519f754311540729e10a60244",
+    "sha256": "5cd8831aaea6d3b9333bd151cf63bfa14d5e1b7269ea2176299199376f9a5548",
     "size": 175530,
     "count": 2909
   },

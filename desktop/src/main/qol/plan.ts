@@ -12,7 +12,7 @@
  * author: wangjie
  */
 import type { PatchPlan, Replacement } from '../gamefiles/types'
-import type { ViewDistance } from '@shared/gamefiles'
+import type { FontReplaceConfig, ViewDistance } from '@shared/gamefiles'
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import {
   applyCameraZoom,
@@ -23,6 +23,14 @@ import {
   stripCameraCallsBytes
 } from './transforms'
 import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-icons'
+import { campaignRewardPaths, injectCampaignMapPins, injectCampaignWorldAreas } from './campaign-rewards'
+import {
+  inspectFontBuffer,
+  patchBaseUiSettingsXml,
+  patchLangUiSettingsXml,
+  resolveFontLangTarget,
+  SEMIBOLD_FONT_TYPEFACE
+} from './font'
 
 /** index 内固定路径（小写正斜杠）。 */
 export const QOL_PATHS = {
@@ -68,6 +76,10 @@ export interface QolPlanInput {
   viewDistance: ViewDistance
   /** 通货交换页签图标（改客户端语言的 currencyexchangecategories 名称列）。缺省视为关。 */
   cxTabIcons?: boolean
+  /** 战役世界地图永久奖励标记（改客户端语言的 worldareas + mappins）。缺省视为关。 */
+  campaignRewards?: boolean
+  /** 客户端字体替换（内置思源黑体加粗 / 本地自定义 .ttf/.otf）。缺省不替换。 */
+  fontReplace?: FontReplaceConfig
   /** 游戏客户端语言（settings.clientLang，如 "traditional chinese"），决定改哪份语言表。缺省为繁中。 */
   clientLang?: string
   /**
@@ -90,10 +102,12 @@ export interface QolPlanInput {
 export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<PatchPlan> {
   const reps: Replacement[] = []
 
-  // overlay 中 .ot/.otc 的变换产物（fx 侧）：norm(path) → 磁盘 srcFile。qol 以此为输入复合。
+  // overlay 中已改写的路径 → 磁盘 srcFile（fx .ot/.otc + atlas worldareas），供 qol 复合叠加。
+  const overlayByPath = new Map<string, string>()
   const overlayOt = new Map<string, string>()
   for (const r of input.overlay?.replacements ?? []) {
     const n = norm(r.path)
+    overlayByPath.set(n, r.srcFile)
     if (n.endsWith('.ot') || n.endsWith('.otc')) overlayOt.set(n, r.srcFile)
   }
 
@@ -197,6 +211,93 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       input.datSchema
     )
     if (after) reps.push({ path: locPath, srcFile: io.writeTemp('currencyexchangecategories.datc64', after) })
+  }
+
+  // ---- E. 战役世界地图永久奖励标记（A 方案：worldareas + mappins，复合 atlas 对 worldareas 的改动） ----
+  if (input.campaignRewards) {
+    const clientLang = input.clientLang ?? 'traditional chinese'
+    const p = campaignRewardPaths(clientLang)
+    const waLocOverlay = overlayByPath.get(norm(p.waLoc))
+    const needExtract = new Set<string>([p.waEn, p.pinsEn, p.pinsLoc])
+    if (!waLocOverlay) needExtract.add(p.waLoc)
+    const ex = await io.extract([...needExtract])
+    const waEnDisk = ex[p.waEn]
+    const waLocDisk = waLocOverlay ?? ex[p.waLoc]
+    const pinsEnDisk = ex[p.pinsEn]
+    const pinsLocDisk = ex[p.pinsLoc]
+    if (!waEnDisk || !waLocDisk || !pinsEnDisk || !pinsLocDisk) {
+      throw new Error('世界地图永久奖励：游戏文件缺失，可能版本未适配，请关闭该开关或等待更新')
+    }
+    const waEnBuf = io.readFile(waEnDisk)
+    const waLocBuf = p.waLoc === p.waEn && !waLocOverlay ? waEnBuf : io.readFile(waLocDisk)
+    const waAfter = injectCampaignWorldAreas(waEnBuf, waLocBuf, clientLang, undefined, input.datSchema)
+    if (waAfter) reps.push({ path: p.waLoc, srcFile: io.writeTemp('campaign_worldareas.datc64', waAfter) })
+
+    const pinsEnBuf = io.readFile(pinsEnDisk)
+    const pinsLocBuf = p.pinsLoc === p.pinsEn ? pinsEnBuf : io.readFile(pinsLocDisk)
+    const pinsAfter = injectCampaignMapPins(pinsEnBuf, pinsLocBuf, clientLang, undefined, input.datSchema)
+    if (pinsAfter) reps.push({ path: p.pinsLoc, srcFile: io.writeTemp('campaign_mappins.datc64', pinsAfter) })
+  }
+
+  // ---- F. 客户端字体替换（semibold 内置免导字体 / custom 本地 .ttf/.otf） ----
+  const fontCfg = input.fontReplace
+  if (fontCfg && (fontCfg.preset === 'semibold' || (fontCfg.preset === 'custom' && fontCfg.customPath?.trim()))) {
+    const target = resolveFontLangTarget(input.clientLang ?? 'traditional chinese')
+    let newTypeface: string
+    let customFontBytes: Buffer | null = null
+
+    if (fontCfg.preset === 'semibold') {
+      newTypeface = SEMIBOLD_FONT_TYPEFACE
+    } else {
+      const customPath = fontCfg.customPath!.trim()
+      try {
+        customFontBytes = io.readFile(customPath)
+      } catch {
+        throw new Error(`客户端字体替换：无法读取自定义字体文件（${customPath}），请重新选择`)
+      }
+      const info = inspectFontBuffer(customFontBytes, customPath)
+      if (!info.ok || !info.family) {
+        throw new Error(`客户端字体替换：${info.error ?? '自定义字体文件无效'}`)
+      }
+      newTypeface = info.family
+    }
+
+    const xmlPaths = target.langXml ? [target.baseXml, target.langXml] : [target.baseXml]
+    const ex = await io.extract(xmlPaths)
+    const baseDisk = ex[target.baseXml]
+    if (!baseDisk || (target.langXml && !ex[target.langXml])) {
+      throw new Error('客户端字体替换：游戏字体配置文件缺失，可能版本未适配，请关闭该选项或等待更新')
+    }
+
+    const baseBefore = io.readFile(baseDisk)
+    const baseAfter = patchBaseUiSettingsXml(baseBefore, {
+      mode: fontCfg.preset === 'semibold' ? 'semibold' : 'custom',
+      targetXmlFontValue: target.xmlFontValue,
+      newTypeface
+    })
+    if (Buffer.compare(baseBefore, baseAfter) !== 0) {
+      reps.push({ path: target.baseXml, srcFile: io.writeTemp('uisettings.xml', baseAfter) })
+    }
+
+    if (target.langXml) {
+      const langBefore = io.readFile(ex[target.langXml])
+      const langAfter = patchLangUiSettingsXml(langBefore, target.oldTypeface, newTypeface)
+      if (Buffer.compare(langBefore, langAfter) !== 0) {
+        reps.push({ path: target.langXml, srcFile: io.writeTemp('uisettings_lang.xml', langAfter) })
+      }
+    } else if (fontCfg.preset === 'custom') {
+      // 英文客户端无独立语言 XML，直接将 uisettings.xml 中的默认 Fontin 引用切到新字体族名
+      const baseCur = reps.find((r) => r.path === target.baseXml)
+      const srcBuf = baseCur ? io.readFile(baseCur.srcFile) : baseBefore
+      const enAfter = patchLangUiSettingsXml(srcBuf, target.oldTypeface, newTypeface)
+      const tempFile = io.writeTemp('uisettings.xml', enAfter)
+      if (baseCur) baseCur.srcFile = tempFile
+      else reps.push({ path: target.baseXml, srcFile: tempFile })
+    }
+
+    if (customFontBytes) {
+      reps.push({ path: target.bundleFontPath, srcFile: io.writeTemp('custom_font.ttf', customFontBytes) })
+    }
   }
 
   return { replacements: reps, bundleName: input.bundleName ?? 'Pot' }

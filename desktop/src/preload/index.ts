@@ -32,7 +32,8 @@ const api: PotApi = {
   },
   game: {
     detectPath: () => ipcRenderer.invoke(IPC.gameDetectPath),
-    browsePath: () => ipcRenderer.invoke(IPC.gameBrowsePath)
+    browsePath: () => ipcRenderer.invoke(IPC.gameBrowsePath),
+    browseFont: () => ipcRenderer.invoke(IPC.gameBrowseFont)
   },
   gamefiles: {
     status: () => ipcRenderer.invoke(IPC.gamefilesStatus),

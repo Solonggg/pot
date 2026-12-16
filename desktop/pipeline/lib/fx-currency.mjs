@@ -97,10 +97,11 @@ export async function buildCurrencyDetailsData({ fetchText, pool, log = () => {}
         fails.push({ slug, lang, reason: `抓取失败: ${e.message}` })
         continue
       }
-      let tt = parseCurrencyPopup(text)
+      const normLang = lang === 'us' ? 'en' : lang
+      let tt = parseCurrencyPopup(text, normLang)
       let isGem = false
       if (!tt) {
-        tt = parseGemTooltip(text)
+        tt = parseGemTooltip(text, normLang)
         isGem = true
       }
       if (!tt) {

@@ -44,6 +44,27 @@ export interface GamePatchStatus {
 /** 视距倍率（1 = 不打补丁；其余为 CreateCameraZoomNode 第三参缩放倍率）。 */
 export type ViewDistance = 1 | 1.1 | 1.25 | 1.5
 
+/** 客户端字体替换预设：default=不替换；semibold=客户端自带思源黑体加粗；custom=本地自定义 .ttf/.otf。 */
+export type FontPreset = 'default' | 'semibold' | 'custom'
+
+export interface FontReplaceConfig {
+  preset: FontPreset
+  /** preset==='custom' 时的本地 .ttf/.otf 绝对路径。 */
+  customPath?: string
+  /** 选中本地字体时解析出的字体族名（用于 UI 展示）。 */
+  customFamily?: string
+}
+
+/** 选择并校验本地字体文件（IPC game:browse-font）的返回结构。 */
+export interface FontFileInspectResult {
+  ok: boolean
+  path?: string
+  family?: string
+  sizeBytes?: number
+  twCoverage?: { covered: number; total: number; missing: string }
+  error?: string
+}
+
 /**
  * 「补丁工具」页选项集（域 key 仍为 'l10n'，语义已是"补丁工具页的选项集"）。
  * 约束：本对象是 l10n 域的完整提交单元——物价注入 + qol 补丁选项一起随 domain='l10n' 提交、
@@ -61,6 +82,10 @@ export interface L10nOptions {
   viewDistance?: ViewDistance
   /** 通货交换页签图标（分类名前加 <<itemvisual>> 占位符）。可选：缺省视为关。 */
   cxTabIcons?: boolean
+  /** 战役世界地图永久奖励标记（A 方案：仅标记 1–6 章永久角色奖励，改 worldareas + mappins）。可选：缺省视为关。 */
+  campaignRewards?: boolean
+  /** 客户端字体替换（内置思源黑体加粗 / 本地自定义 .ttf/.otf）。可选：缺省视为 default（不替换）。 */
+  fontReplace?: FontReplaceConfig
 }
 
 /** 特效大类开关键（与 main/fx/categories.ts 的 FxCategory 同集合）。 */

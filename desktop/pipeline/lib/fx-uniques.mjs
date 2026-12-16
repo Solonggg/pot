@@ -67,7 +67,7 @@ export async function buildUniqueDetailsData({ fetchText, pool, log = () => {}, 
         fails.push({ slug, lang, reason: `抓取失败: ${e.message}` })
         continue
       }
-      const tt = parseUniquePopup(text)
+      const tt = parseUniquePopup(text, lang === 'us' ? 'en' : lang)
       if (!tt) {
         fails.push({ slug, lang, reason: 'UniquePopup 解析失败' })
         continue

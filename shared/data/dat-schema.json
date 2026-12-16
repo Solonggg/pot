@@ -120,6 +120,16 @@
         "Id": { "offset": 0, "type": "string" },
         "Name": { "offset": 8, "type": "string", "localized": true }
       }
+    },
+    "MapPins": {
+      "path": "data/balance/mappins.datc64",
+      "minRows": 200,
+      "canary": { "stringCol": "Id", "anchors": ["G1_"] },
+      "columns": {
+        "Id": { "offset": 0, "type": "string" },
+        "Name": { "offset": 40, "type": "string", "localized": true },
+        "FlavourText": { "offset": 48, "type": "string", "localized": true }
+      }
     }
   }
 }

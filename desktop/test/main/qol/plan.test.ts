@@ -174,4 +174,71 @@ describe('overlay 复合（qol 以 fx 产物为输入，避免同路径互相覆
     expect(out).toContain('SoundEvents {}') // 来自 overlay
     expect(out).toContain('CreateCameraZoomNode(5000.0, 5000.0, 1.25);') // qol 追加
   })
+
+  it('世界地图永久奖励标记：与 atlas 的 worldareas overlay 复合，同时保留异界地图名标记与战役永久奖励标', async () => {
+    const boundary = Buffer.from([0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb, 0xbb])
+    const makeDat = (rowLen: number, rows: Array<Record<number, string>>): Buffer => {
+      const fixed = Buffer.alloc(4 + rows.length * rowLen)
+      fixed.writeUInt32LE(rows.length, 0)
+      const chunks: Buffer[] = [boundary]
+      let off = 8
+      for (let r = 0; r < rows.length; r++) {
+        for (const [k, v] of Object.entries(rows[r])) {
+          fixed.writeBigUInt64LE(BigInt(off), 4 + r * rowLen + Number(k))
+          const b = Buffer.from(`${v}\0`, 'utf16le')
+          chunks.push(b)
+          off += b.length
+        }
+      }
+      return Buffer.concat([fixed, ...chunks])
+    }
+    const waEn = makeDat(16, [
+      { 0: 'MapSavannah', 8: 'Savannah' },
+      { 0: 'G1_12', 8: 'Freythorn' }
+    ])
+    const waAtlasOverlay = makeDat(16, [
+      { 0: 'MapSavannah', 8: '<rgb(0,255,120)>{★草原 刷通货}' },
+      { 0: 'G1_12', 8: '弗雷索恩' }
+    ])
+    const pinsEn = makeDat(56, [{ 0: 'G1_12_KingInTheMists', 40: 'The King in the Mists', 48: '...voices...' }])
+    const pinsTw = makeDat(56, [{ 0: 'G1_12_KingInTheMists', 40: '迷霧之王', 48: '……低語……' }])
+
+    const { io, store } = fakeIo({
+      'data/balance/worldareas.datc64': waEn,
+      'data/balance/mappins.datc64': pinsEn,
+      'data/balance/traditional chinese/mappins.datc64': pinsTw
+    })
+    store.set('ov:wa', waAtlasOverlay)
+    const overlay: PatchPlan = {
+      replacements: [{ path: 'data/balance/traditional chinese/worldareas.datc64', srcFile: 'ov:wa' }]
+    }
+    const plan = await buildQolPlan(
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1, campaignRewards: true, overlay },
+      io
+    )
+    const waOut = outOf(plan, store, 'data/balance/traditional chinese/worldareas.datc64')!
+    const pinsOut = outOf(plan, store, 'data/balance/traditional chinese/mappins.datc64')!
+    expect(waOut.toString('utf16le')).toContain('★草原 刷通货')
+    expect(waOut.toString('utf16le')).toContain('★+30精魂')
+    expect(pinsOut.toString('utf16le')).toContain('★ 永久獎勵：+30 精魂')
+  })
+
+  it('客户端字体替换（semibold 预设）：同时生成 uisettings.xml 与繁中语言 XML 替换项', async () => {
+    const baseXml = encodeUtf16Bom(
+      '<Props>\r\n\t<InstalledFont id="NotoSansCJKTC" typeface="Noto Sans CJK TC" value="Art/2DArt/Fonts/NotoSansCJKtc-Regular.ttf"/>\r\n</Props>'
+    )
+    const twXml = encodeUtf16Bom('<Props>\r\n\t<Font id="Normal" typeface="Noto Sans CJK TC" size="38"/>\r\n</Props>')
+    const { io, store } = fakeIo({
+      'metadata/ui/uisettings.xml': baseXml,
+      'metadata/ui/uisettings.traditional chinese.xml': twXml
+    })
+    const plan = await buildQolPlan(
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1, fontReplace: { preset: 'semibold' } },
+      io
+    )
+    const outBase = decodeUtf16(outOf(plan, store, 'metadata/ui/uisettings.xml')!)
+    const outTw = decodeUtf16(outOf(plan, store, 'metadata/ui/uisettings.traditional chinese.xml')!)
+    expect(outBase).toContain('Art/2DArt/Fonts/NotoSansSC-SemiBold.ttf')
+    expect(outTw).toContain('typeface="Noto Sans SC SemiBold"')
+  })
 })

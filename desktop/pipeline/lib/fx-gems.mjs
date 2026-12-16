@@ -99,7 +99,7 @@ export async function buildGemDetails({ fetchText, pool, onProgress }) {
         g.code = attrOf(text, 'ActiveSkillsCode')
         g.skillId = attrOf(text, 'Id')
       }
-      const tt = parseGemTooltip(text)
+      const tt = parseGemTooltip(text, lang === 'us' ? 'en' : lang)
       if (!tt) {
         parseFail.push({ id: g.id, lang })
         continue

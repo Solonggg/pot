@@ -549,6 +549,8 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           atlasReveal: !!toggles.atlasReveal,
           viewDistance: toggles.viewDistance ?? 1,
           cxTabIcons: !!toggles.cxTabIcons,
+          campaignRewards: !!toggles.campaignRewards,
+          fontReplace: toggles.fontReplace,
           clientLang: loadSettings().clientLang,
           overlay,
           datSchema: loadDatSchema(),

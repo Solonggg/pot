@@ -31,6 +31,8 @@ export interface L10nToggles {
   atlasReveal?: boolean
   viewDistance?: import('@shared/gamefiles').ViewDistance
   cxTabIcons?: boolean
+  campaignRewards?: boolean
+  fontReplace?: import('@shared/gamefiles').FontReplaceConfig
 }
 
 /** index 内固定路径（小写正斜杠）。 */

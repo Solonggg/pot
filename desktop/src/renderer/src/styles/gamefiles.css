@@ -173,6 +173,57 @@
   cursor: default;
   opacity: 0.5;
 }
+/* 客户端字体替换自定义文件行与状态提示（复用 tokens 语义色） */
+.gp-font-hint {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.gp-font-custom {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.gp-font-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gp-font-name {
+  color: var(--fg);
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gp-font-path {
+  color: var(--muted);
+  font: 11px var(--font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gp-font-status {
+  font-size: 11px;
+}
+.gp-font-status.ok {
+  color: var(--success);
+}
+.gp-font-status.warn {
+  color: var(--gold-bright);
+}
+.gp-font-status.err {
+  color: var(--danger);
+}
 .gp-card-head {
   display: flex;
   align-items: center;
