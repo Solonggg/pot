@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "check:data": "node pipeline/check-data-consistency.mjs",
     "dist:mac": "npm run check:data && electron-vite build && electron-builder --mac --dir",
-    "dist:win": "npm run check:data && electron-vite build && powershell -NoProfile -ExecutionPolicy Bypass -Command \"$t=(Resolve-Path 'dist\\win-unpacked\\Pot.exe' -EA SilentlyContinue).Path; if($t){ $ps=Get-Process Pot -EA SilentlyContinue | Where-Object {$_.Path -eq $t}; if($ps){ $ps | Stop-Process -Force; Start-Sleep -Milliseconds 500 } }\" && electron-builder --win --x64 --dir && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/apply-win-icon.ps1",
+    "dist:win": "npm run check:data && electron-vite build && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/stop-win-app.ps1 && electron-builder --win --x64 --dir && powershell -NoProfile -ExecutionPolicy Bypass -File pipeline/apply-win-icon.ps1",
     "dist": "npm run check:data && electron-vite build && electron-builder --mac --win",
     "pipeline:modifier": "node pipeline/build-modifier/index.mjs",
     "pipeline:craft": "node pipeline/build-craft/index.mjs",
