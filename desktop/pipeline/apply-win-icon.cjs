@@ -10,7 +10,7 @@ const path = require('node:path')
 
 exports.default = async function (context) {
   if (context.electronPlatformName !== 'win32') return
-  const ResEdit = require('resedit')
+  const ResEdit = await import('resedit')
   const exePath = path.join(context.appOutDir, `${context.packager.appInfo.productFilename}.exe`)
   const icoPath = path.resolve(__dirname, '../build/icon.ico')
 
