@@ -185,6 +185,7 @@ final class AppStore {
         let next = db.map(GameDataApi.init)
         gameData = next
         BundleImages.invalidate()
+        PassiveTreeAtlasCache.shared.invalidate()
         Strings.reload()
         reconcileLeagueFromGameData(next)
         dataRevision += 1
@@ -204,6 +205,7 @@ final class AppStore {
             _ = try? data.marketItems()
             _ = try? data.marketPseudoStats()
             _ = try? data.buildsCatalog()
+            _ = try? data.passiveTree()
         }
     }
 }

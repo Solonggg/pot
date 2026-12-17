@@ -172,7 +172,7 @@ struct BuildsScreen: View {
             }
         }
         .animation(.easeOut(duration: 0.22), value: selectedEntry?.id)
-        .task { loadData() }
+        .task { await loadData() }
         .onChange(of: store.league) { _, _ in refreshPrices() }
         .onChange(of: query) { _, q in if !q.isEmpty { classPanelOpen = false } }
     }
@@ -409,14 +409,20 @@ struct BuildsScreen: View {
         .buttonStyle(RowPressStyle())
     }
 
-    private func loadData() {
-        if let loaded = try? store.gameData?.buildsCatalog() {
-            catalog = loaded
-        }
-        if let tree = try? store.gameData?.passiveTree() {
-            passiveTree = tree
-        }
+    private func loadData() async {
         refreshPrices()
+        guard let api = store.gameData else { return }
+        let (loadedCatalog, loadedTree) = await Task.detached(priority: .userInitiated) {
+            let c = (try? api.buildsCatalog()) ?? .empty
+            let t = (try? api.passiveTree()) ?? .empty
+            return (c, t)
+        }.value
+        catalog = loadedCatalog
+        passiveTree = loadedTree
+        if !loadedTree.nodes.isEmpty {
+            // 列表页浏览时即在后台异步解码官方图集并预烘 1536×1536 静态主树底图，进详情页 0ms 卡顿
+            PassiveTreeAtlasCache.shared.warmUpIfNeeded(tree: loadedTree)
+        }
     }
 
     private func refreshPrices() {
@@ -488,7 +494,7 @@ private struct BuildDetailView: View {
             Hairline()
 
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                LazyVStack(alignment: .leading, spacing: 12) {
                     heroCard
                     if let delta = entry.patchDelta { deltaCard(delta) }
                     if let stage = activeStage {
@@ -518,9 +524,21 @@ private struct BuildDetailView: View {
             if !entry.stages.contains(where: { $0.stageKey == stageKey }) {
                 stageKey = defaultStageKey
             }
+            if !passiveTree.nodes.isEmpty {
+                PassiveTreeAtlasCache.shared.warmUpIfNeeded(
+                    tree: passiveTree,
+                    ascendancyId: activeStage?.passiveMeta?.ascendancyId
+                )
+            }
         }
         .onChange(of: entry.id) { _, _ in
             stageKey = defaultStageKey
+            if !passiveTree.nodes.isEmpty {
+                PassiveTreeAtlasCache.shared.warmUpIfNeeded(
+                    tree: passiveTree,
+                    ascendancyId: activeStage?.passiveMeta?.ascendancyId
+                )
+            }
         }
     }
 

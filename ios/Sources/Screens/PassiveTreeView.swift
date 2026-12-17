@@ -1,18 +1,26 @@
-// 官方 PoE2 1.0 官网级天赋树三层渐进式视图（iOS 原生 SwiftUI Canvas + 官方图集）：
-//   - PassiveTreeAtlasCache：懒加载 shared/assets/passive-tree 官方图集与 27 升华油画圆盘，
-//     通过 CGImage.cropping 零拷贝缓存子图，120fps ProMotion 丝滑渲染；
-//   - PassiveTreeBlueprintCard（详情页第 3 节 · 技能 → 装备 → 天赋）：
-//     内嵌「主天赋星盘 / 固定升华圆盘」双视图官网级预览画布、1→4 阶升华顺序胶囊（带官方图标）、
-//     推荐项链涂油（3 颗情绪液）、基石/大点/武器套/珠宝建议与就地词条面板；
-//   - PassiveTreeFullScreenView：全屏官网级 120fps 交互星图，默认呈现完整 5,000+ 官方暗态星图与亮金弧线、
-//     中央 MainCircle 直接植入本 BD 固定升华油画圆盘（点按直达升华树）、阶段切换对比（开荒/异界/毕业）、
-//     武器套 I/II 切换、树内三语/拼音搜索定位与属性汇总抽屉。
+// 官方 PoE2 1.0 官网级天赋树三层渐进式视图（iOS 原生高性能版）：
+//   - PassiveTreeIndex：预解析主树/升华节点与连线、节点→邻接边索引、2D 空间网格（1600 世界单位/格）；
+//   - PassiveTreeAssetEngine + PassiveTreeAtlasCache：
+//       * 100% 后台线程解码官方图集 WebP（preparingForDisplay 预解压缩，主线程 0 I/O、0 解码）；
+//       * 后台一次性烘焙 1536×1536 静态主树底图（5,180 条暗态弧线 + 4,916 个未点节点 + 435 个簇心星纹），
+//         概览/中距缩放下整张 5,000 点底图仅需 1 次 GPU 贴图绘制，近距缩放由空间网格裁剪仅绘视口内 ~80 点；
+//       * 详情页 220pt 预览画布异步后台离屏渲染为 Retina UIImage 并进 NSCache，推入/滚动/点芯片 0ms 卡顿；
+//   - PassiveTreeFullScreenView：全屏 120fps ProMotion 双指缩放星图，彻底消除 drawLayer 离屏 Pass 与
+//     手势帧内的 computeVisible() 重算，支持中央固定升华圆盘直达、阶段切换、武器套 I/II、搜索与汇总抽屉。
 // author: wangjie
 import SwiftUI
 import UIKit
 
 private let mainCircleWorldSize: Double = 3620
 private let mainMedallionWorldRadius: Double = 1430
+
+/// 静态主树底图烘焙参数：覆盖主树完整外接矩形（实测 [-12800, 12638] × [-12392, 12655]）
+private let staticMainMin: Double = -13200
+private let staticMainSpan: Double = 26400
+private let staticMainPixelSize: Int = 1536
+/// 低于该缩放倍数时直接复用静态底图（1 次 GPU blit）；高于该值视口仅 ~60–150 点，切空间网格全分辨率实时绘制
+private let staticMainZoomCutoff: Double = 0.064
+private let spatialGridCell: Double = 1600
 
 private let classStartAngles: [String: Double] = [
     "Witch": 0,
@@ -29,9 +37,199 @@ private let classStartAngles: [String: Double] = [
     "Templar": .pi * 5 / 3
 ]
 
-// MARK: - 官方天赋树图集缓存（零拷贝 CGImage 子图裁剪）
+// MARK: - 空间网格与预计算天赋树索引（每棵树只构建一次）
 
-private struct PassiveAtlasMeta: Decodable {
+private struct ResolvedPassiveEdge: Sendable {
+    let edge: PassiveEdge
+    let na: PassiveNode
+    let nb: PassiveNode
+}
+
+private struct AscWheelBounds: Sendable {
+    let cx: Double
+    let cy: Double
+    let radius: Double
+}
+
+private final class PassiveTreeIndex: @unchecked Sendable {
+    let version: String
+    let nodeCount: Int
+    let edgeCount: Int
+
+    let mainNodes: [PassiveNode]
+    let mainKeystones: [PassiveNode]
+    let masteryNodes: [PassiveNode]
+    let mainEdges: [ResolvedPassiveEdge]
+    let mainEdgeIndicesByNode: [Int: [Int]]
+    let nodesByAsc: [String: [PassiveNode]]
+    let edgesByAsc: [String: [ResolvedPassiveEdge]]
+    let ascWheels: [String: AscWheelBounds]
+
+    private let mainGrid: [Int64: [PassiveNode]]
+    private let masteryGrid: [Int64: [PassiveNode]]
+
+    init(tree: PassiveTreeData) {
+        self.version = tree.version
+        self.nodeCount = tree.nodes.count
+        self.edgeCount = tree.edges.count
+
+        var mNodes: [PassiveNode] = []
+        var mKeystones: [PassiveNode] = []
+        var mastNodes: [PassiveNode] = []
+        var ascNodesMap: [String: [PassiveNode]] = [:]
+        var mGrid: [Int64: [PassiveNode]] = [:]
+        var mastGrid: [Int64: [PassiveNode]] = [:]
+
+        mNodes.reserveCapacity(5000)
+        mastNodes.reserveCapacity(460)
+
+        for n in tree.nodes.values {
+            if let asc = n.ascendancyId {
+                if n.kind != "mastery" {
+                    ascNodesMap[asc, default: []].append(n)
+                }
+            } else if n.kind == "mastery" {
+                mastNodes.append(n)
+                let k = Self.gridKey(x: n.x, y: n.y)
+                mastGrid[k, default: []].append(n)
+            } else {
+                mNodes.append(n)
+                if n.kind == "keystone" { mKeystones.append(n) }
+                let k = Self.gridKey(x: n.x, y: n.y)
+                mGrid[k, default: []].append(n)
+            }
+        }
+
+        // Witch3b 共用 Witch3 部分连线与节点
+        if let w3 = ascNodesMap["Witch3"], !w3.isEmpty {
+            var merged = ascNodesMap["Witch3b"] ?? []
+            let existing = Set(merged.map(\.skill))
+            for n in w3 where !existing.contains(n.skill) {
+                merged.append(n)
+            }
+            ascNodesMap["Witch3b"] = merged
+        }
+
+        var mEdges: [ResolvedPassiveEdge] = []
+        var mEdgesByNode: [Int: [Int]] = [:]
+        var ascEdgesMap: [String: [ResolvedPassiveEdge]] = [:]
+        mEdges.reserveCapacity(5400)
+
+        for e in tree.edges {
+            guard let na = tree.nodes[e.a], let nb = tree.nodes[e.b] else { continue }
+            if na.kind == "mastery" || nb.kind == "mastery" { continue }
+            if na.ascendancyId == nil && nb.ascendancyId == nil {
+                let idx = mEdges.count
+                mEdges.append(ResolvedPassiveEdge(edge: e, na: na, nb: nb))
+                mEdgesByNode[e.a, default: []].append(idx)
+                mEdgesByNode[e.b, default: []].append(idx)
+            } else if let aAsc = na.ascendancyId, let bAsc = nb.ascendancyId {
+                if aAsc == bAsc {
+                    ascEdgesMap[aAsc, default: []].append(ResolvedPassiveEdge(edge: e, na: na, nb: nb))
+                    if aAsc == "Witch3" {
+                        ascEdgesMap["Witch3b", default: []].append(ResolvedPassiveEdge(edge: e, na: na, nb: nb))
+                    }
+                } else if (aAsc == "Witch3" || aAsc == "Witch3b") && (bAsc == "Witch3" || bAsc == "Witch3b") {
+                    ascEdgesMap["Witch3b", default: []].append(ResolvedPassiveEdge(edge: e, na: na, nb: nb))
+                }
+            }
+        }
+
+        var wheels: [String: AscWheelBounds] = [:]
+        for (asc, nodes) in ascNodesMap {
+            guard let first = nodes.first else { continue }
+            var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
+            for n in nodes {
+                if n.x < minX { minX = n.x }
+                if n.x > maxX { maxX = n.x }
+                if n.y < minY { minY = n.y }
+                if n.y > maxY { maxY = n.y }
+            }
+            let cx = (minX + maxX) / 2.0
+            let cy = (minY + maxY) / 2.0
+            var maxD = 700.0
+            for n in nodes {
+                maxD = max(maxD, hypot(n.x - cx, n.y - cy))
+            }
+            wheels[asc] = AscWheelBounds(cx: cx, cy: cy, radius: maxD + 320.0)
+        }
+
+        self.mainNodes = mNodes
+        self.mainKeystones = mKeystones
+        self.masteryNodes = mastNodes
+        self.mainEdges = mEdges
+        self.mainEdgeIndicesByNode = mEdgesByNode
+        self.nodesByAsc = ascNodesMap
+        self.edgesByAsc = ascEdgesMap
+        self.ascWheels = wheels
+        self.mainGrid = mGrid
+        self.masteryGrid = mastGrid
+    }
+
+    func matches(_ tree: PassiveTreeData) -> Bool {
+        version == tree.version && nodeCount == tree.nodes.count && edgeCount == tree.edges.count
+    }
+
+    func ascNodes(for ascId: String?) -> [PassiveNode] {
+        guard let id = ascId else { return [] }
+        return nodesByAsc[id] ?? []
+    }
+
+    func ascEdges(for ascId: String?) -> [ResolvedPassiveEdge] {
+        guard let id = ascId else { return [] }
+        return edgesByAsc[id] ?? []
+    }
+
+    func ascWheel(for ascId: String?) -> AscWheelBounds? {
+        guard let id = ascId else { return nil }
+        return ascWheels[id]
+    }
+
+    func queryMain(minX: Double, maxX: Double, minY: Double, maxY: Double) -> [PassiveNode] {
+        Self.queryGrid(mainGrid, minX: minX, maxX: maxX, minY: minY, maxY: maxY)
+    }
+
+    func queryMastery(minX: Double, maxX: Double, minY: Double, maxY: Double) -> [PassiveNode] {
+        Self.queryGrid(masteryGrid, minX: minX, maxX: maxX, minY: minY, maxY: maxY)
+    }
+
+    private static func gridKey(x: Double, y: Double) -> Int64 {
+        let gx = Int32(floor(x / spatialGridCell))
+        let gy = Int32(floor(y / spatialGridCell))
+        return (Int64(gx) << 32) | Int64(UInt32(bitPattern: gy))
+    }
+
+    private static func queryGrid(
+        _ grid: [Int64: [PassiveNode]],
+        minX: Double,
+        maxX: Double,
+        minY: Double,
+        maxY: Double
+    ) -> [PassiveNode] {
+        let x0 = Int32(floor(minX / spatialGridCell))
+        let x1 = Int32(floor(maxX / spatialGridCell))
+        let y0 = Int32(floor(minY / spatialGridCell))
+        let y1 = Int32(floor(maxY / spatialGridCell))
+        var out: [PassiveNode] = []
+        out.reserveCapacity(160)
+        for gx in x0...x1 {
+            let hi = Int64(gx) << 32
+            for gy in y0...y1 {
+                let key = hi | Int64(UInt32(bitPattern: gy))
+                if let bucket = grid[key] {
+                    for n in bucket where n.x >= minX && n.x <= maxX && n.y >= minY && n.y <= maxY {
+                        out.append(n)
+                    }
+                }
+            }
+        }
+        return out
+    }
+}
+
+// MARK: - 线程安全的官方图集解码、静态底图烘焙与离屏预览引擎
+
+private struct PassiveAtlasMeta: Decodable, Sendable {
     let version: String
     let skillsSize: [Int]
     let frameSize: [Int]
@@ -42,26 +240,91 @@ private struct PassiveAtlasMeta: Decodable {
     let ascIds: [String]
 }
 
-@MainActor
-private final class PassiveTreeAtlasCache {
-    static let shared = PassiveTreeAtlasCache()
+private struct MiniPreviewRequest: Sendable {
+    let cacheKey: String
+    let tree: PassiveTreeData
+    let allocated: Set<Int>
+    let newlyAdded: Set<Int>
+    let ws1: Set<Int>
+    let ws2: Set<Int>
+    let anointSkill: Int?
+    let ascOrderMap: [Int: Int]
+    let classCode: String
+    let ascendancyId: String?
+    let isAsc: Bool
+    let lang: Lang
+    let width: Double
+    let height: Double
+}
 
-    private(set) var meta: PassiveAtlasMeta?
-    private(set) var skillsCG: CGImage?
-    private(set) var skillsDisabledCG: CGImage?
-    private(set) var frameCG: CGImage?
-    private(set) var masteryCG: CGImage?
-    private(set) var backgroundUI: UIImage?
-    private(set) var mainCircleUI: UIImage?
-    private(set) var mainCircleActiveUI: UIImage?
+private final class PassiveTreeAssetEngine: @unchecked Sendable {
+    static let shared = PassiveTreeAssetEngine()
 
-    private var ascImages: [String: UIImage] = [:]
-    private var croppedSkills: [String: UIImage] = [:]
-    private var croppedFrames: [String: UIImage] = [:]
-    private var croppedMastery: [String: UIImage] = [:]
-    private var loadedCore = false
+    private let lock = NSLock()
+    private let coreLoadLock = NSLock()
+    private let bakeLock = NSLock()
+    private var coreLoaded = false
+    private var meta: PassiveAtlasMeta?
+    private var skillsCG: CGImage?
+    private var skillsDisabledCG: CGImage?
+    private var frameCG: CGImage?
+    private var masteryCG: CGImage?
+    private var backgroundCG: CGImage?
+    private var backgroundUI: UIImage?
+    private var mainCircleCG: CGImage?
+    private var mainCircleUI: UIImage?
+    private var mainCircleActiveCG: CGImage?
+    private var mainCircleActiveUI: UIImage?
 
-    var isReady: Bool { meta != nil && skillsCG != nil && frameCG != nil }
+    private var ascCGs: [String: CGImage] = [:]
+    private var ascUIs: [String: UIImage] = [:]
+    private var croppedSkillCGs: [String: CGImage] = [:]
+    private var croppedSkillUIs: [String: UIImage] = [:]
+    private var croppedFrameCGs: [String: CGImage] = [:]
+    private var croppedFrameUIs: [String: UIImage] = [:]
+    private var croppedMasteryCGs: [String: CGImage] = [:]
+    private var croppedMasteryUIs: [String: UIImage] = [:]
+
+    private var cachedIndex: PassiveTreeIndex?
+    private var staticBackdropKey: String?
+    private var staticBackdropUI: UIImage?
+    private var staticBackdropCG: CGImage?
+
+    private let previewCache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.countLimit = 48
+        return c
+    }()
+
+    func invalidate() {
+        lock.lock()
+        coreLoaded = false
+        meta = nil
+        skillsCG = nil
+        skillsDisabledCG = nil
+        frameCG = nil
+        masteryCG = nil
+        backgroundCG = nil
+        backgroundUI = nil
+        mainCircleCG = nil
+        mainCircleUI = nil
+        mainCircleActiveCG = nil
+        mainCircleActiveUI = nil
+        ascCGs.removeAll()
+        ascUIs.removeAll()
+        croppedSkillCGs.removeAll()
+        croppedSkillUIs.removeAll()
+        croppedFrameCGs.removeAll()
+        croppedFrameUIs.removeAll()
+        croppedMasteryCGs.removeAll()
+        croppedMasteryUIs.removeAll()
+        cachedIndex = nil
+        staticBackdropKey = nil
+        staticBackdropUI = nil
+        staticBackdropCG = nil
+        lock.unlock()
+        previewCache.removeAllObjects()
+    }
 
     private func resolvePath(_ rel: String) -> String? {
         if GameDataStore.activePointer() != nil {
@@ -75,39 +338,267 @@ private final class PassiveTreeAtlasCache {
         return nil
     }
 
-    private func loadUIImage(_ rel: String) -> UIImage? {
-        guard let p = resolvePath(rel) else { return nil }
-        return UIImage(contentsOfFile: p)
+    /// 后台线程强制预解码 WebP（preparingForDisplay），彻底杜绝主线程首帧解压卡顿
+    private func decodeImageOffMain(_ rel: String) -> (ui: UIImage, cg: CGImage)? {
+        guard let p = resolvePath(rel), let raw = UIImage(contentsOfFile: p) else { return nil }
+        let decoded = raw.preparingForDisplay() ?? raw
+        guard let cg = decoded.cgImage ?? raw.cgImage else { return nil }
+        return (decoded, cg)
     }
 
-    func ensureCoreLoaded() {
-        guard !loadedCore else { return }
-        loadedCore = true
+    var isCoreReady: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return meta != nil && skillsCG != nil && frameCG != nil
+    }
+
+    var hasBackdrop: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return staticBackdropUI != nil
+    }
+
+    /// 仅由后台线程调用：解码全部 7 张核心图集与 atlas-meta.json（加串行锁避免并发重复解码）
+    func loadCoreBlocking() -> Bool {
+        lock.lock()
+        if coreLoaded {
+            let ready = meta != nil && skillsCG != nil && frameCG != nil
+            lock.unlock()
+            return ready
+        }
+        lock.unlock()
+
+        coreLoadLock.lock()
+        defer { coreLoadLock.unlock() }
+        lock.lock()
+        if coreLoaded {
+            let ready = meta != nil && skillsCG != nil && frameCG != nil
+            lock.unlock()
+            return ready
+        }
+        lock.unlock()
+
+        var decodedMeta: PassiveAtlasMeta?
         if let metaPath = resolvePath("passive-tree/atlas-meta.json"),
            let data = try? Data(contentsOf: URL(fileURLWithPath: metaPath)) {
-            meta = try? JSONDecoder().decode(PassiveAtlasMeta.self, from: data)
+            decodedMeta = try? JSONDecoder().decode(PassiveAtlasMeta.self, from: data)
         }
-        skillsCG = loadUIImage("passive-tree/skills.webp")?.cgImage
-        skillsDisabledCG = loadUIImage("passive-tree/skills-disabled.webp")?.cgImage
-        frameCG = loadUIImage("passive-tree/frame.webp")?.cgImage
-        masteryCG = loadUIImage("passive-tree/mastery.webp")?.cgImage
-        backgroundUI = loadUIImage("passive-tree/background.webp")
-        mainCircleUI = loadUIImage("passive-tree/main-circle.webp")
-        mainCircleActiveUI = loadUIImage("passive-tree/main-circle-active.webp")
+        let skills = decodeImageOffMain("passive-tree/skills.webp")
+        let skillsDis = decodeImageOffMain("passive-tree/skills-disabled.webp")
+        let frame = decodeImageOffMain("passive-tree/frame.webp")
+        let mastery = decodeImageOffMain("passive-tree/mastery.webp")
+        let bg = decodeImageOffMain("passive-tree/background.webp")
+        let mc = decodeImageOffMain("passive-tree/main-circle.webp")
+        let mca = decodeImageOffMain("passive-tree/main-circle-active.webp")
+
+        lock.lock()
+        coreLoaded = true
+        meta = decodedMeta
+        skillsCG = skills?.cg
+        skillsDisabledCG = skillsDis?.cg
+        frameCG = frame?.cg
+        masteryCG = mastery?.cg
+        backgroundCG = bg?.cg
+        backgroundUI = bg?.ui
+        mainCircleCG = mc?.cg
+        mainCircleUI = mc?.ui
+        mainCircleActiveCG = mca?.cg
+        mainCircleActiveUI = mca?.ui
+        let ready = meta != nil && skillsCG != nil && frameCG != nil
+        lock.unlock()
+        return ready
     }
 
-    func ascImage(_ ascendancyId: String?) -> UIImage? {
-        guard let id = ascendancyId, !id.isEmpty else { return nil }
-        if let hit = ascImages[id] { return hit }
-        if let img = loadUIImage("passive-tree/asc-\(id).webp") {
-            ascImages[id] = img
-            return img
+    /// 仅由后台线程调用：按需预解码单个固定升华油画圆盘
+    func loadAscBlocking(_ id: String) -> Bool {
+        guard !id.isEmpty else { return false }
+        lock.lock()
+        if ascUIs[id] != nil {
+            lock.unlock()
+            return false
         }
-        return nil
+        lock.unlock()
+        guard let decoded = decodeImageOffMain("passive-tree/asc-\(id).webp") else { return false }
+        lock.lock()
+        ascUIs[id] = decoded.ui
+        ascCGs[id] = decoded.cg
+        lock.unlock()
+        return true
     }
 
-    func skillSprite(icon: String?, kind: String, active: Bool) -> UIImage? {
-        guard let meta, let icon else { return nil }
+    func index(for tree: PassiveTreeData) -> PassiveTreeIndex {
+        lock.lock()
+        if let hit = cachedIndex, hit.matches(tree) {
+            lock.unlock()
+            return hit
+        }
+        lock.unlock()
+
+        let built = PassiveTreeIndex(tree: tree)
+        lock.lock()
+        if let existing = cachedIndex, existing.matches(tree) {
+            lock.unlock()
+            return existing
+        }
+        cachedIndex = built
+        lock.unlock()
+        return built
+    }
+
+    /// 仅由后台线程调用：一次性将 5,180 条暗态弧线 + 4,916 个未点节点 + 435 个簇心星纹烘焙为 1536×1536 静态底图
+    func bakeStaticMainBackdropIfNeeded(tree: PassiveTreeData) -> Bool {
+        guard !tree.nodes.isEmpty else { return false }
+        let key = "\(tree.version)|\(tree.nodes.count)|\(tree.edges.count)"
+        lock.lock()
+        if staticBackdropKey == key && staticBackdropUI != nil {
+            lock.unlock()
+            return false
+        }
+        lock.unlock()
+
+        bakeLock.lock()
+        defer { bakeLock.unlock() }
+        lock.lock()
+        if staticBackdropKey == key && staticBackdropUI != nil {
+            lock.unlock()
+            return false
+        }
+        let hasCore = meta != nil && skillsCG != nil && frameCG != nil
+        lock.unlock()
+        guard hasCore else { return false }
+
+        let idx = index(for: tree)
+        let scale = Double(staticMainPixelSize) / staticMainSpan
+        let ox = -staticMainMin * scale
+        let oy = -staticMainMin * scale
+
+        let fmt = UIGraphicsImageRendererFormat()
+        fmt.scale = 1.0
+        fmt.opaque = false
+        let renderer = UIGraphicsImageRenderer(
+            size: CGSize(width: staticMainPixelSize, height: staticMainPixelSize),
+            format: fmt
+        )
+
+        let rawImg = renderer.image { rctx in
+            let ctx = rctx.cgContext
+            ctx.interpolationQuality = .medium
+
+            // 1. 435 个暗态 Mastery 簇心星纹
+            let mSz = CGFloat(425.0 * scale)
+            ctx.saveGState()
+            ctx.setAlpha(0.14)
+            for mn in idx.masteryNodes {
+                guard let cg = masteryCG(mn.icon) else { continue }
+                let px = CGFloat(mn.x * scale + ox)
+                let py = CGFloat(mn.y * scale + oy)
+                drawCGImageYDown(ctx, cg, in: CGRect(x: px - mSz / 2, y: py - mSz / 2, width: mSz, height: mSz))
+            }
+            ctx.restoreGState()
+
+            // 2. 5,180 条暗态青铜官方弧线（合并单次 CGPath 描边）
+            let edgePath = CGMutablePath()
+            for re in idx.mainEdges {
+                appendCGEdge(edgePath, edge: re.edge, na: re.na, nb: re.nb, zoom: scale, panX: ox, panY: oy)
+            }
+            ctx.saveGState()
+            ctx.addPath(edgePath)
+            ctx.setStrokeColor(red: 0.46, green: 0.39, blue: 0.29, alpha: 0.34)
+            ctx.setLineWidth(max(1.0, CGFloat(24.0 * scale)))
+            ctx.setLineCap(.round)
+            ctx.strokePath()
+            ctx.restoreGState()
+
+            // 3. 4,916 个未点官方节点（先小点，再大点/珠宝，最后基石）
+            let sortedNodes = idx.mainNodes.sorted { a, b in
+                backdropPriority(a.kind) < backdropPriority(b.kind)
+            }
+            for n in sortedNodes {
+                if n.kind == "class_start" { continue }
+                let px = CGFloat(n.x * scale + ox)
+                let py = CGFloat(n.y * scale + oy)
+                let r = CGFloat(worldRadius(for: n.kind) * scale)
+
+                if n.kind == "small" {
+                    // 小点在 1536 纹理上直径约 7.4px：先画暗态图标圆章再叠官方小点青铜框
+                    if let iconCG = skillCG(icon: n.icon, kind: n.kind, active: false) {
+                        let ir = r * 0.68
+                        let iconRect = CGRect(x: px - ir, y: py - ir, width: ir * 2, height: ir * 2)
+                        ctx.saveGState()
+                        ctx.addEllipse(in: iconRect)
+                        ctx.clip()
+                        drawCGImageYDown(ctx, iconCG, in: iconRect)
+                        ctx.restoreGState()
+                    } else {
+                        let dotRect = CGRect(x: px - r * 0.72, y: py - r * 0.72, width: r * 1.44, height: r * 1.44)
+                        ctx.setFillColor(red: 0.15, green: 0.125, blue: 0.095, alpha: 1.0)
+                        ctx.fillEllipse(in: dotRect)
+                    }
+                    if let fCG = frameCG("PSSkillFrame") {
+                        let aspect = CGFloat(fCG.height) / max(1, CGFloat(fCG.width))
+                        let fw = r * 2.08
+                        let fh = fw * aspect
+                        drawCGImageYDown(ctx, fCG, in: CGRect(x: px - fw / 2, y: py - fh / 2, width: fw, height: fh))
+                    }
+                } else {
+                    if n.kind != "jewel",
+                       let iconCG = skillCG(icon: n.icon, kind: n.kind, active: false) {
+                        let ratio: CGFloat = n.kind == "keystone" ? 0.62 : 0.68
+                        let ir = r * ratio
+                        let iconRect = CGRect(x: px - ir, y: py - ir, width: ir * 2, height: ir * 2)
+                        ctx.saveGState()
+                        ctx.addEllipse(in: iconRect)
+                        ctx.clip()
+                        drawCGImageYDown(ctx, iconCG, in: iconRect)
+                        ctx.restoreGState()
+                    }
+                    let fKey = pickFrameKey(kind: n.kind, isActive: false, isAnoint: false, isBlighted: n.isBlighted)
+                    if let fCG = frameCG(fKey) {
+                        let aspect = CGFloat(fCG.height) / max(1, CGFloat(fCG.width))
+                        let fw = r * 2.08
+                        let fh = fw * aspect
+                        drawCGImageYDown(ctx, fCG, in: CGRect(x: px - fw / 2, y: py - fh / 2, width: fw, height: fh))
+                    }
+                }
+            }
+        }
+
+        let displayImg = rawImg.preparingForDisplay() ?? rawImg
+        let cg = displayImg.cgImage ?? rawImg.cgImage
+        lock.lock()
+        staticBackdropKey = key
+        staticBackdropUI = displayImg
+        staticBackdropCG = cg
+        lock.unlock()
+        return true
+    }
+
+    // MARK: - 零 I/O 内存缓存读取（主线程与后台线程均可安全调用）
+
+    var backgroundImageUI: UIImage? { lock.lock(); defer { lock.unlock() }; return backgroundUI }
+    var mainCircleImageUI: UIImage? { lock.lock(); defer { lock.unlock() }; return mainCircleUI }
+    var mainCircleActiveImageUI: UIImage? { lock.lock(); defer { lock.unlock() }; return mainCircleActiveUI }
+    var staticMainBackdropUI: UIImage? { lock.lock(); defer { lock.unlock() }; return staticBackdropUI }
+
+    func ascImageUI(_ id: String?) -> UIImage? {
+        guard let id, !id.isEmpty else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        return ascUIs[id]
+    }
+
+    func ascImageCG(_ id: String?) -> CGImage? {
+        guard let id, !id.isEmpty else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        return ascCGs[id]
+    }
+
+    func skillCG(icon: String?, kind: String, active: Bool) -> CGImage? {
+        guard let icon else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        guard let meta else { return nil }
         let key: String?
         if kind == "keystone" {
             key = ["keystoneActive:\(icon)", "notableActive:\(icon)", "normalActive:\(icon)"]
@@ -119,36 +610,516 @@ private final class PassiveTreeAtlasCache {
         }
         guard let k = key, let r = meta.skills[k], r.count == 4 else { return nil }
         let cacheKey = (active ? "1:" : "0:") + k
-        if let hit = croppedSkills[cacheKey] { return hit }
+        if let hit = croppedSkillCGs[cacheKey] { return hit }
         guard let sheet = active ? skillsCG : (skillsDisabledCG ?? skillsCG) else { return nil }
         let rect = CGRect(x: r[0], y: r[1], width: r[2], height: r[3])
         guard let cropped = sheet.cropping(to: rect) else { return nil }
-        let img = UIImage(cgImage: cropped)
-        croppedSkills[cacheKey] = img
-        return img
+        croppedSkillCGs[cacheKey] = cropped
+        return cropped
     }
 
-    func frameSprite(_ frameKey: String) -> UIImage? {
-        if let hit = croppedFrames[frameKey] { return hit }
+    func skillUI(icon: String?, kind: String, active: Bool) -> UIImage? {
+        guard let icon else { return nil }
+        lock.lock()
+        guard let meta else { lock.unlock(); return nil }
+        let key: String?
+        if kind == "keystone" {
+            key = ["keystoneActive:\(icon)", "notableActive:\(icon)", "normalActive:\(icon)"]
+                .first { meta.skills[$0] != nil }
+        } else if kind == "notable" || kind == "asc_notable" {
+            key = ["notableActive:\(icon)", "normalActive:\(icon)"].first { meta.skills[$0] != nil }
+        } else {
+            key = ["normalActive:\(icon)", "notableActive:\(icon)"].first { meta.skills[$0] != nil }
+        }
+        guard let k = key, let r = meta.skills[k], r.count == 4 else { lock.unlock(); return nil }
+        let cacheKey = (active ? "1:" : "0:") + k
+        if let hit = croppedSkillUIs[cacheKey] {
+            lock.unlock()
+            return hit
+        }
+        guard let sheet = active ? skillsCG : (skillsDisabledCG ?? skillsCG) else { lock.unlock(); return nil }
+        let cg = croppedSkillCGs[cacheKey] ?? sheet.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3]))
+        guard let cg else { lock.unlock(); return nil }
+        croppedSkillCGs[cacheKey] = cg
+        let ui = UIImage(cgImage: cg)
+        croppedSkillUIs[cacheKey] = ui
+        lock.unlock()
+        return ui
+    }
+
+    func frameCG(_ frameKey: String) -> CGImage? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = croppedFrameCGs[frameKey] { return hit }
         guard let meta, let sheet = frameCG, let r = meta.frames[frameKey], r.count == 4 else { return nil }
-        let rect = CGRect(x: r[0], y: r[1], width: r[2], height: r[3])
-        guard let cropped = sheet.cropping(to: rect) else { return nil }
-        let img = UIImage(cgImage: cropped)
-        croppedFrames[frameKey] = img
-        return img
+        guard let cropped = sheet.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3])) else { return nil }
+        croppedFrameCGs[frameKey] = cropped
+        return cropped
     }
 
-    func masterySprite(_ effectPath: String?) -> UIImage? {
+    func frameUI(_ frameKey: String) -> UIImage? {
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = croppedFrameUIs[frameKey] { return hit }
+        guard let meta, let sheet = frameCG, let r = meta.frames[frameKey], r.count == 4 else { return nil }
+        let cg = croppedFrameCGs[frameKey] ?? sheet.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3]))
+        guard let cg else { return nil }
+        croppedFrameCGs[frameKey] = cg
+        let ui = UIImage(cgImage: cg)
+        croppedFrameUIs[frameKey] = ui
+        return ui
+    }
+
+    func masteryCG(_ effectPath: String?) -> CGImage? {
         guard let path = effectPath else { return nil }
-        if let hit = croppedMastery[path] { return hit }
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = croppedMasteryCGs[path] { return hit }
         guard let meta, let sheet = masteryCG, let r = meta.mastery[path], r.count == 4 else { return nil }
-        let rect = CGRect(x: r[0], y: r[1], width: r[2], height: r[3])
-        guard let cropped = sheet.cropping(to: rect) else { return nil }
-        let img = UIImage(cgImage: cropped)
-        croppedMastery[path] = img
-        return img
+        guard let cropped = sheet.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3])) else { return nil }
+        croppedMasteryCGs[path] = cropped
+        return cropped
+    }
+
+    func masteryUI(_ effectPath: String?) -> UIImage? {
+        guard let path = effectPath else { return nil }
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = croppedMasteryUIs[path] { return hit }
+        guard let meta, let sheet = masteryCG, let r = meta.mastery[path], r.count == 4 else { return nil }
+        let cg = croppedMasteryCGs[path] ?? sheet.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3]))
+        guard let cg else { return nil }
+        croppedMasteryCGs[path] = cg
+        let ui = UIImage(cgImage: cg)
+        croppedMasteryUIs[path] = ui
+        return ui
+    }
+
+    // MARK: - 详情页 220pt 迷你预览离屏渲染 + NSCache
+
+    func cachedMiniPreview(key: String) -> UIImage? {
+        previewCache.object(forKey: key as NSString)
+    }
+
+    func renderMiniPreviewOffMain(_ req: MiniPreviewRequest) -> UIImage? {
+        if let hit = previewCache.object(forKey: req.cacheKey as NSString) {
+            return hit
+        }
+        guard req.width > 16, req.height > 16 else { return nil }
+
+        // 若核心或目标升华图集尚未就绪，顺手在当前后台线程补齐
+        _ = loadCoreBlocking()
+        if let ascId = req.ascendancyId { _ = loadAscBlocking(ascId) }
+        _ = bakeStaticMainBackdropIfNeeded(tree: req.tree)
+
+        let idx = index(for: req.tree)
+        let w = req.width
+        let h = req.height
+
+        lock.lock()
+        let bgCG = backgroundCG
+        let mcCG = mainCircleCG
+        let mcaCG = mainCircleActiveCG
+        let backdropCG = staticBackdropCG
+        let ascCG = req.ascendancyId.flatMap { ascCGs[$0] }
+        let hasAtlas = meta != nil && skillsCG != nil && frameCG != nil
+        lock.unlock()
+
+        // 计算相机视角
+        let zoom: Double
+        let panX: Double
+        let panY: Double
+        if req.isAsc, let wheel = idx.ascWheel(for: req.ascendancyId) {
+            zoom = min(w / (wheel.radius * 2.38), h / (wheel.radius * 2.38))
+            panX = w / 2.0 - wheel.cx * zoom
+            panY = h / 2.0 - wheel.cy * zoom
+        } else {
+            let bounds = computeMainBounds(
+                nodes: idx.mainNodes,
+                allocated: req.allocated,
+                ws1: req.ws1,
+                ws2: req.ws2,
+                includeOrigin: true
+            )
+            zoom = min(w / max(1.0, bounds.maxX - bounds.minX), h / max(1.0, bounds.maxY - bounds.minY)) * 0.94
+            let cx = (bounds.minX + bounds.maxX) / 2.0
+            let cy = (bounds.minY + bounds.maxY) / 2.0
+            panX = w / 2.0 - cx * zoom
+            panY = h / 2.0 - cy * zoom
+        }
+
+        let fmt = UIGraphicsImageRendererFormat.default()
+        fmt.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: w, height: h), format: fmt)
+
+        let img = renderer.image { rctx in
+            let ctx = rctx.cgContext
+            let fullRect = CGRect(x: 0, y: 0, width: w, height: h)
+
+            // 1. 黑曜石底 + 官方平铺星盘纹理 + 径向暗角
+            ctx.setFillColor(red: 0.047, green: 0.039, blue: 0.031, alpha: 1.0)
+            ctx.fill(fullRect)
+
+            if let bgCG {
+                ctx.saveGState()
+                ctx.setAlpha(0.85)
+                let step: CGFloat = 128
+                let ox = CGFloat(panX).truncatingRemainder(dividingBy: step)
+                let oy = CGFloat(panY).truncatingRemainder(dividingBy: step)
+                var x = ox - step
+                while x < CGFloat(w) + step {
+                    var y = oy - step
+                    while y < CGFloat(h) + step {
+                        drawCGImageYDown(ctx, bgCG, in: CGRect(x: x, y: y, width: step, height: step))
+                        y += step
+                    }
+                    x += step
+                }
+                ctx.restoreGState()
+            }
+
+            drawRadialGradient(
+                ctx,
+                colors: [
+                    CGColor(red: 0.11, green: 0.086, blue: 0.055, alpha: 0.08),
+                    CGColor(red: 0.024, green: 0.016, blue: 0.012, alpha: 0.62)
+                ],
+                locations: [0, 1],
+                center: CGPoint(x: w * 0.5, y: h * 0.5),
+                startRadius: CGFloat(min(w, h) * 0.12),
+                endRadius: CGFloat(max(w, h) * 0.78)
+            )
+
+            if !req.isAsc {
+                // 2a. 静态主树底图单次 blit（含全部暗态 5,180 弧线 + 4,916 未点节点 + 435 星纹）
+                if let backdropCG {
+                    let bx = CGFloat(staticMainMin * zoom + panX)
+                    let by = CGFloat(staticMainMin * zoom + panY)
+                    let bs = CGFloat(staticMainSpan * zoom)
+                    drawCGImageYDown(ctx, backdropCG, in: CGRect(x: bx, y: by, width: bs, height: bs))
+                }
+
+                // 2b. 中央固定升华油画圆盘 + MainCircle 金属环 + 职业起点光弧
+                let center = CGPoint(x: panX, y: panY)
+                let medR = CGFloat(mainMedallionWorldRadius * zoom)
+                let ringSize = CGFloat(mainCircleWorldSize * zoom)
+                if let ascCG, medR > 6 {
+                    let circleRect = CGRect(x: center.x - medR, y: center.y - medR, width: medR * 2, height: medR * 2)
+                    ctx.saveGState()
+                    ctx.addEllipse(in: circleRect)
+                    ctx.clip()
+                    drawCGImageYDown(ctx, ascCG, in: circleRect)
+                    drawRadialGradient(
+                        ctx,
+                        colors: [CGColor(gray: 0, alpha: 0), CGColor(gray: 0, alpha: 0.60)],
+                        locations: [0, 1],
+                        center: center,
+                        startRadius: medR * 0.55,
+                        endRadius: medR
+                    )
+                    ctx.restoreGState()
+                }
+                if let mcCG {
+                    drawCGImageYDown(ctx, mcCG, in: CGRect(x: center.x - ringSize / 2, y: center.y - ringSize / 2, width: ringSize, height: ringSize))
+                }
+                if let mcaCG, let angle = classStartAngles[req.classCode] {
+                    ctx.saveGState()
+                    ctx.translateBy(x: center.x, y: center.y)
+                    ctx.rotate(by: CGFloat(angle))
+                    drawCGImageYDown(ctx, mcaCG, in: CGRect(x: -ringSize / 2, y: -ringSize / 2, width: ringSize, height: ringSize))
+                    ctx.restoreGState()
+                }
+
+                // 3. 仅绘点亮的 Mastery 簇心星纹
+                var activeAll = req.allocated
+                activeAll.formUnion(req.ws1)
+                activeAll.formUnion(req.ws2)
+                if let a = req.anointSkill { activeAll.insert(a) }
+
+                if zoom > 0.015 {
+                    let mSz = CGFloat(425.0 * zoom)
+                    ctx.saveGState()
+                    ctx.setAlpha(0.72)
+                    for mn in idx.masteryNodes {
+                        guard mn.linkedSkills?.contains(where: { activeAll.contains($0) }) == true,
+                              let cg = masteryCG(mn.icon) else { continue }
+                        let px = CGFloat(mn.x * zoom + panX)
+                        let py = CGFloat(mn.y * zoom + panY)
+                        if px + mSz < 0 || px - mSz > CGFloat(w) || py + mSz < 0 || py - mSz > CGFloat(h) { continue }
+                        drawCGImageYDown(ctx, cg, in: CGRect(x: px - mSz / 2, y: py - mSz / 2, width: mSz, height: mSz))
+                    }
+                    ctx.restoreGState()
+                }
+
+                // 4. 仅扫描已点/武器套邻接边（~90 条而非 5,713 条）
+                let ws1Path = CGMutablePath()
+                let ws2Path = CGMutablePath()
+                let goldPath = CGMutablePath()
+                let newPath = CGMutablePath()
+                var visitedEdge = Set<Int>()
+                for sid in activeAll {
+                    guard let edgeIds = idx.mainEdgeIndicesByNode[sid] else { continue }
+                    for ei in edgeIds where visitedEdge.insert(ei).inserted {
+                        let re = idx.mainEdges[ei]
+                        let aAlloc = req.allocated.contains(re.edge.a)
+                        let bAlloc = req.allocated.contains(re.edge.b)
+                        if aAlloc && bAlloc {
+                            if req.newlyAdded.contains(re.edge.a) || req.newlyAdded.contains(re.edge.b) {
+                                appendCGEdge(newPath, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, panX: panX, panY: panY)
+                            } else {
+                                appendCGEdge(goldPath, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, panX: panX, panY: panY)
+                            }
+                        } else if (req.ws1.contains(re.edge.a) || aAlloc) && (req.ws1.contains(re.edge.b) || bAlloc) && (req.ws1.contains(re.edge.a) || req.ws1.contains(re.edge.b)) {
+                            appendCGEdge(ws1Path, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, panX: panX, panY: panY)
+                        } else if (req.ws2.contains(re.edge.a) || aAlloc) && (req.ws2.contains(re.edge.b) || bAlloc) && (req.ws2.contains(re.edge.a) || req.ws2.contains(re.edge.b)) {
+                            appendCGEdge(ws2Path, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, panX: panX, panY: panY)
+                        }
+                    }
+                }
+                strokeActiveEdgePathsCG(ctx, ws1Path: ws1Path, ws2Path: ws2Path, goldPath: goldPath, newPath: newPath, zoom: zoom)
+
+                // 5. 仅绘已点/武器套/涂油活跃节点（~90 个）
+                var activeNodes: [PassiveNode] = []
+                activeNodes.reserveCapacity(activeAll.count)
+                for sid in activeAll {
+                    if let n = req.tree.nodes[sid], n.ascendancyId == nil, n.kind != "mastery" {
+                        activeNodes.append(n)
+                    }
+                }
+                activeNodes.sort { miniNodePriority($0, anoint: req.anointSkill) < miniNodePriority($1, anoint: req.anointSkill) }
+
+                for n in activeNodes {
+                    if n.kind == "class_start" && hasAtlas && mcCG != nil { continue }
+                    let px = CGFloat(n.x * zoom + panX)
+                    let py = CGFloat(n.y * zoom + panY)
+                    if px < -40 || px > CGFloat(w) + 40 || py < -40 || py > CGFloat(h) + 40 { continue }
+                    let r = screenRadius(for: n.kind, zoom: zoom, isMini: true)
+                    let isNew = req.newlyAdded.contains(n.skill)
+                    let isWs1 = req.ws1.contains(n.skill)
+                    let isWs2 = req.ws2.contains(n.skill)
+                    let isAnoint = req.anointSkill == n.skill
+                    drawNodeCG(
+                        ctx,
+                        node: n,
+                        pt: CGPoint(x: px, y: py),
+                        r: r,
+                        isLit: true,
+                        isNew: isNew,
+                        isWs1: isWs1,
+                        isWs2: isWs2,
+                        isAnoint: isAnoint,
+                        hasAtlas: hasAtlas,
+                        engine: self
+                    )
+                }
+            } else if let wheel = idx.ascWheel(for: req.ascendancyId) {
+                // 升华圆盘预览（仅 ~14 个节点与 ~16 条边）
+                let center = CGPoint(x: wheel.cx * zoom + panX, y: wheel.cy * zoom + panY)
+                let r = CGFloat(wheel.radius * zoom)
+                let circleRect = CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)
+                if let ascCG, r > 12 {
+                    ctx.saveGState()
+                    ctx.addEllipse(in: circleRect)
+                    ctx.clip()
+                    drawCGImageYDown(ctx, ascCG, in: circleRect)
+                    drawRadialGradient(
+                        ctx,
+                        colors: [
+                            CGColor(gray: 0, alpha: 0.28),
+                            CGColor(gray: 0, alpha: 0.52),
+                            CGColor(gray: 0, alpha: 0.80)
+                        ],
+                        locations: [0, 0.55, 1],
+                        center: center,
+                        startRadius: r * 0.18,
+                        endRadius: r
+                    )
+                    ctx.restoreGState()
+                }
+                ctx.setStrokeColor(red: 0.85, green: 0.67, blue: 0.31, alpha: 0.68)
+                ctx.setLineWidth(max(1.5, CGFloat(22 * zoom)))
+                ctx.strokeEllipse(in: circleRect)
+                let outerR = r + max(4, CGFloat(50 * zoom))
+                ctx.setStrokeColor(red: 0.85, green: 0.67, blue: 0.31, alpha: 0.32)
+                ctx.setLineWidth(max(0.8, CGFloat(10 * zoom)))
+                ctx.strokeEllipse(in: CGRect(x: center.x - outerR, y: center.y - outerR, width: outerR * 2, height: outerR * 2))
+
+                let ascEdges = idx.ascEdges(for: req.ascendancyId)
+                let dimPath = CGMutablePath()
+                let goldPath = CGMutablePath()
+                for re in ascEdges {
+                    if req.allocated.contains(re.edge.a) && req.allocated.contains(re.edge.b) {
+                        appendCGEdge(goldPath, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, panX: panX, panY: panY)
+                    } else {
+                        appendCGEdge(dimPath, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, panX: panX, panY: panY)
+                    }
+                }
+                ctx.saveGState()
+                ctx.addPath(dimPath)
+                ctx.setStrokeColor(red: 0.69, green: 0.60, blue: 0.45, alpha: 0.40)
+                ctx.setLineWidth(max(0.85, CGFloat(24 * zoom)))
+                ctx.setLineCap(.round)
+                ctx.strokePath()
+                ctx.restoreGState()
+                strokeActiveEdgePathsCG(ctx, ws1Path: CGMutablePath(), ws2Path: CGMutablePath(), goldPath: goldPath, newPath: CGMutablePath(), zoom: zoom)
+
+                let ascNodes = idx.ascNodes(for: req.ascendancyId).sorted {
+                    backdropPriority($0.kind) < backdropPriority($1.kind)
+                }
+                var labelItems: [(node: PassiveNode, pt: CGPoint, r: CGFloat)] = []
+                for n in ascNodes {
+                    let pt = CGPoint(x: n.x * zoom + panX, y: n.y * zoom + panY)
+                    let nr = screenRadius(for: n.kind, zoom: zoom, isMini: true)
+                    let isAlloc = req.allocated.contains(n.skill)
+                    drawNodeCG(
+                        ctx,
+                        node: n,
+                        pt: pt,
+                        r: nr,
+                        isLit: isAlloc,
+                        isNew: false,
+                        isWs1: false,
+                        isWs2: false,
+                        isAnoint: false,
+                        hasAtlas: hasAtlas,
+                        engine: self
+                    )
+                    if n.kind == "asc_notable", let ord = req.ascOrderMap[n.skill] {
+                        let br: CGFloat = 7.5
+                        let bx = pt.x + nr * 0.78
+                        let by = pt.y - nr * 0.74
+                        let bRect = CGRect(x: bx - br, y: by - br, width: br * 2, height: br * 2)
+                        ctx.setFillColor(red: 0.16, green: 0.11, blue: 0.04, alpha: 1.0)
+                        ctx.fillEllipse(in: bRect)
+                        ctx.setStrokeColor(red: 1.0, green: 0.89, blue: 0.61, alpha: 1.0)
+                        ctx.setLineWidth(1.4)
+                        ctx.strokeEllipse(in: bRect)
+                        let attrs: [NSAttributedString.Key: Any] = [
+                            .font: UIFont.monospacedDigitSystemFont(ofSize: br * 1.25, weight: .bold),
+                            .foregroundColor: UIColor(red: 1.0, green: 0.94, blue: 0.75, alpha: 1.0)
+                        ]
+                        let str = "\(ord)" as NSString
+                        let sz = str.size(withAttributes: attrs)
+                        str.draw(at: CGPoint(x: bx - sz.width / 2, y: by - sz.height / 2), withAttributes: attrs)
+                    }
+                    if n.kind == "asc_notable" && isAlloc {
+                        labelItems.append((n, pt, nr))
+                    }
+                }
+
+                // 升华迷你预览标注已选 1→4 大点名称胶囊（防重叠）
+                var placed: [CGRect] = []
+                for item in labelItems {
+                    let raw = item.node.name.pick(req.lang)
+                    if raw.isEmpty { continue }
+                    let attrs: [NSAttributedString.Key: Any] = [
+                        .font: UIFont.systemFont(ofSize: 10, weight: .semibold),
+                        .foregroundColor: UIColor(red: 1.0, green: 0.89, blue: 0.61, alpha: 1.0)
+                    ]
+                    let str = raw as NSString
+                    let sz = str.size(withAttributes: attrs)
+                    let box = CGRect(x: item.pt.x - sz.width / 2 - 5, y: item.pt.y + item.r + 4, width: sz.width + 10, height: sz.height + 4)
+                    if placed.contains(where: { $0.intersects(box) }) { continue }
+                    placed.append(box)
+                    let pill = UIBezierPath(roundedRect: box, cornerRadius: 3)
+                    UIColor(red: 0.06, green: 0.05, blue: 0.035, alpha: 0.88).setFill()
+                    pill.fill()
+                    UIColor(red: 0.85, green: 0.67, blue: 0.31, alpha: 0.58).setStroke()
+                    pill.lineWidth = 0.7
+                    pill.stroke()
+                    str.draw(at: CGPoint(x: box.minX + 5, y: box.minY + 2), withAttributes: attrs)
+                }
+            }
+        }
+
+        let displayImg = img.preparingForDisplay() ?? img
+        previewCache.setObject(displayImg, forKey: req.cacheKey as NSString)
+        return displayImg
     }
 }
+
+// MARK: - 主线程 @Observable 轻量外观（0 阻塞、驱动视图在后台图集就绪后刷新）
+
+@MainActor
+@Observable
+final class PassiveTreeAtlasCache {
+    static let shared = PassiveTreeAtlasCache()
+
+    private(set) var readyRevision: Int = 0
+    private(set) var isCoreReady: Bool = false
+    private(set) var isBackdropReady: Bool = false
+
+    private var coreWarmTask: Task<Void, Never>?
+    private var loadingAscIds: Set<String> = []
+
+    var isReady: Bool { isCoreReady }
+
+    func warmUpIfNeeded(tree: PassiveTreeData, ascendancyId: String? = nil) {
+        if coreWarmTask == nil && (!isCoreReady || (!isBackdropReady && !tree.nodes.isEmpty)) {
+            coreWarmTask = Task {
+                let engine = PassiveTreeAssetEngine.shared
+                let coreOk = await Task.detached(priority: .utility) {
+                    engine.loadCoreBlocking()
+                }.value
+                if coreOk && !isCoreReady {
+                    isCoreReady = true
+                    readyRevision += 1
+                }
+                if coreOk && !tree.nodes.isEmpty {
+                    let baked = await Task.detached(priority: .utility) {
+                        engine.bakeStaticMainBackdropIfNeeded(tree: tree)
+                    }.value
+                    if baked || engine.hasBackdrop {
+                        isBackdropReady = true
+                        readyRevision += 1
+                    }
+                }
+                coreWarmTask = nil
+            }
+        }
+
+        if let ascId = ascendancyId, !ascId.isEmpty,
+           PassiveTreeAssetEngine.shared.ascImageUI(ascId) == nil,
+           !loadingAscIds.contains(ascId) {
+            loadingAscIds.insert(ascId)
+            Task {
+                let loaded = await Task.detached(priority: .userInitiated) {
+                    PassiveTreeAssetEngine.shared.loadAscBlocking(ascId)
+                }.value
+                loadingAscIds.remove(ascId)
+                if loaded { readyRevision += 1 }
+            }
+        }
+    }
+
+    func invalidate() {
+        coreWarmTask?.cancel()
+        coreWarmTask = nil
+        loadingAscIds.removeAll()
+        PassiveTreeAssetEngine.shared.invalidate()
+        isCoreReady = false
+        isBackdropReady = false
+        readyRevision += 1
+    }
+
+    // 以下 getter 均为纯内存 O(1) 读取，绝不在主线程做 I/O 或 WebP 解码
+    var backgroundUI: UIImage? { PassiveTreeAssetEngine.shared.backgroundImageUI }
+    var mainCircleUI: UIImage? { PassiveTreeAssetEngine.shared.mainCircleImageUI }
+    var mainCircleActiveUI: UIImage? { PassiveTreeAssetEngine.shared.mainCircleActiveImageUI }
+    var staticMainBackdropUI: UIImage? { PassiveTreeAssetEngine.shared.staticMainBackdropUI }
+
+    func ascImage(_ id: String?) -> UIImage? { PassiveTreeAssetEngine.shared.ascImageUI(id) }
+    func skillSprite(icon: String?, kind: String, active: Bool) -> UIImage? {
+        PassiveTreeAssetEngine.shared.skillUI(icon: icon, kind: kind, active: active)
+    }
+    func frameSprite(_ key: String) -> UIImage? { PassiveTreeAssetEngine.shared.frameUI(key) }
+    func masterySprite(_ path: String?) -> UIImage? { PassiveTreeAssetEngine.shared.masteryUI(path) }
+    fileprivate func index(for tree: PassiveTreeData) -> PassiveTreeIndex {
+        PassiveTreeAssetEngine.shared.index(for: tree)
+    }
+}
+
+// MARK: - 颜色表与几何/CoreGraphics 辅助函数
 
 private struct TreePalette {
     static let bgObsidian = Color(red: 0.047, green: 0.039, blue: 0.031)
@@ -165,107 +1136,6 @@ private struct TreePalette {
     static let anointGlow = Color(red: 0.76, green: 0.55, blue: 1.0)
     static let nodeDimFill = Color(red: 0.15, green: 0.125, blue: 0.095)
     static let nodeDimStroke = Color(red: 0.58, green: 0.50, blue: 0.38, opacity: 0.45)
-}
-
-private struct TreeRenderState {
-    let tree: PassiveTreeData
-    let allocated: Set<Int>
-    let newlyAdded: Set<Int>
-    let ws1: Set<Int>
-    let ws2: Set<Int>
-    let showWs1: Bool
-    let showWs2: Bool
-    let anointSkill: Int?
-    let ascOrderMap: [Int: Int]
-    let classCode: String?
-    let ascendancyId: String?
-    let isAscendancyMode: Bool
-    let focusOnly: Bool
-    let searchMatches: Set<Int>
-    let selectedSkill: Int?
-    let lang: Lang
-
-    func matchesAsc(_ n: PassiveNode) -> Bool {
-        guard let na = n.ascendancyId else { return false }
-        guard let ascId = ascendancyId else { return true }
-        if ascId == "Witch3b" { return na == "Witch3b" || na == "Witch3" }
-        return na == ascId
-    }
-
-    func isModeNode(_ n: PassiveNode) -> Bool {
-        isAscendancyMode ? matchesAsc(n) : (n.ascendancyId == nil)
-    }
-
-    func computeVisible() -> (nodes: [PassiveNode], masteries: [PassiveNode]) {
-        var activeAll = allocated
-        if showWs1 { activeAll.formUnion(ws1) }
-        if showWs2 { activeAll.formUnion(ws2) }
-        if !isAscendancyMode, let a = anointSkill { activeAll.insert(a) }
-
-        var focusSet = activeAll
-        if focusOnly && !isAscendancyMode {
-            for e in tree.edges {
-                if activeAll.contains(e.a), let nb = tree.nodes[e.b], isModeNode(nb) { focusSet.insert(e.b) }
-                else if activeAll.contains(e.b), let na = tree.nodes[e.a], isModeNode(na) { focusSet.insert(e.a) }
-            }
-        }
-        var out: [PassiveNode] = []
-        var masteries: [PassiveNode] = []
-        out.reserveCapacity(focusOnly ? activeAll.count * 2 : 5200)
-        for n in tree.nodes.values {
-            if !isModeNode(n) { continue }
-            if n.kind == "mastery" {
-                if !focusOnly || (n.linkedSkills?.contains(where: { activeAll.contains($0) }) == true) {
-                    masteries.append(n)
-                }
-                continue
-            }
-            if focusOnly && !isAscendancyMode && !focusSet.contains(n.skill) { continue }
-            out.append(n)
-        }
-        return (out, masteries)
-    }
-
-    func mainBounds(for nodes: [PassiveNode], includeOrigin: Bool) -> (minX: Double, maxX: Double, minY: Double, maxY: Double) {
-        let active = nodes.filter {
-            allocated.contains($0.skill) || (showWs1 && ws1.contains($0.skill)) || (showWs2 && ws2.contains($0.skill))
-        }
-        let src = active.isEmpty ? nodes : active
-        guard let first = src.first else { return (-1500, 1500, -1500, 1500) }
-        var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
-        for n in src {
-            if n.x < minX { minX = n.x }
-            if n.x > maxX { maxX = n.x }
-            if n.y < minY { minY = n.y }
-            if n.y > maxY { maxY = n.y }
-        }
-        if includeOrigin {
-            minX = min(minX, -1520)
-            maxX = max(maxX, 1520)
-            minY = min(minY, -1520)
-            maxY = max(maxY, 1520)
-        }
-        let pad = max(520.0, max(maxX - minX, maxY - minY) * 0.14)
-        return (minX - pad, maxX + pad, minY - pad, maxY + pad)
-    }
-
-    func ascWheel(for nodes: [PassiveNode]) -> (cx: Double, cy: Double, radius: Double)? {
-        guard let first = nodes.first else { return nil }
-        var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
-        for n in nodes {
-            if n.x < minX { minX = n.x }
-            if n.x > maxX { maxX = n.x }
-            if n.y < minY { minY = n.y }
-            if n.y > maxY { maxY = n.y }
-        }
-        let cx = (minX + maxX) / 2.0
-        let cy = (minY + maxY) / 2.0
-        var maxD = 700.0
-        for n in nodes {
-            maxD = max(maxD, hypot(n.x - cx, n.y - cy))
-        }
-        return (cx, cy, maxD + 320.0)
-    }
 }
 
 private func worldRadius(for kind: String) -> Double {
@@ -319,7 +1189,262 @@ private func pickFrameKey(kind: String, isActive: Bool, isAnoint: Bool, isBlight
     }
 }
 
-private func appendEdge(
+private func backdropPriority(_ kind: String) -> Int {
+    switch kind {
+    case "keystone": return 4
+    case "asc_notable": return 4
+    case "notable", "jewel": return 3
+    case "asc_start", "class_start": return 2
+    default: return 1
+    }
+}
+
+private func miniNodePriority(_ n: PassiveNode, anoint: Int?) -> Int {
+    if n.skill == anoint { return 80 }
+    if n.kind == "keystone" { return 72 }
+    if n.kind == "notable" || n.kind == "jewel" { return 56 }
+    if n.kind == "class_start" { return 60 }
+    return 40
+}
+
+private func computeMainBounds(
+    nodes: [PassiveNode],
+    allocated: Set<Int>,
+    ws1: Set<Int>,
+    ws2: Set<Int>,
+    includeOrigin: Bool
+) -> (minX: Double, maxX: Double, minY: Double, maxY: Double) {
+    let active = nodes.filter { allocated.contains($0.skill) || ws1.contains($0.skill) || ws2.contains($0.skill) }
+    let src = active.isEmpty ? nodes : active
+    guard let first = src.first else { return (-1500, 1500, -1500, 1500) }
+    var minX = first.x, maxX = first.x, minY = first.y, maxY = first.y
+    for n in src {
+        if n.x < minX { minX = n.x }
+        if n.x > maxX { maxX = n.x }
+        if n.y < minY { minY = n.y }
+        if n.y > maxY { maxY = n.y }
+    }
+    if includeOrigin {
+        minX = min(minX, -1520)
+        maxX = max(maxX, 1520)
+        minY = min(minY, -1520)
+        maxY = max(maxY, 1520)
+    }
+    let pad = max(520.0, max(maxX - minX, maxY - minY) * 0.14)
+    return (minX - pad, maxX + pad, minY - pad, maxY + pad)
+}
+
+private func drawCGImageYDown(_ ctx: CGContext, _ img: CGImage, in rect: CGRect) {
+    ctx.saveGState()
+    ctx.translateBy(x: rect.minX, y: rect.maxY)
+    ctx.scaleBy(x: 1, y: -1)
+    ctx.draw(img, in: CGRect(origin: .zero, size: rect.size))
+    ctx.restoreGState()
+}
+
+private func drawRadialGradient(
+    _ ctx: CGContext,
+    colors: [CGColor],
+    locations: [CGFloat],
+    center: CGPoint,
+    startRadius: CGFloat,
+    endRadius: CGFloat
+) {
+    guard let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: locations) else { return }
+    ctx.drawRadialGradient(grad, startCenter: center, startRadius: startRadius, endCenter: center, endRadius: endRadius, options: [.drawsAfterEndLocation])
+}
+
+private func appendCGEdge(
+    _ path: CGMutablePath,
+    edge: PassiveEdge,
+    na: PassiveNode,
+    nb: PassiveNode,
+    zoom: Double,
+    panX: Double,
+    panY: Double
+) {
+    let p1 = CGPoint(x: na.x * zoom + panX, y: na.y * zoom + panY)
+    let p2 = CGPoint(x: nb.x * zoom + panX, y: nb.y * zoom + panY)
+    if let cx = edge.arcCx, let cy = edge.arcCy {
+        let r = hypot(na.x - cx, na.y - cy) * zoom
+        if r > 1.0 && r < 40000.0 {
+            let a1 = atan2(na.y - cy, na.x - cx)
+            let a2 = atan2(nb.y - cy, nb.x - cx)
+            var da = a2 - a1
+            while da > .pi { da -= .pi * 2 }
+            while da < -.pi { da += .pi * 2 }
+            path.move(to: p1)
+            path.addArc(
+                center: CGPoint(x: cx * zoom + panX, y: cy * zoom + panY),
+                radius: CGFloat(r),
+                startAngle: CGFloat(a1),
+                endAngle: CGFloat(a2),
+                clockwise: da < 0
+            )
+            return
+        }
+    }
+    path.move(to: p1)
+    path.addLine(to: p2)
+}
+
+private func strokeActiveEdgePathsCG(
+    _ ctx: CGContext,
+    ws1Path: CGPath,
+    ws2Path: CGPath,
+    goldPath: CGPath,
+    newPath: CGPath,
+    zoom: Double
+) {
+    ctx.saveGState()
+    ctx.setLineCap(.round)
+    if !ws1Path.isEmpty {
+        ctx.addPath(ws1Path)
+        ctx.setStrokeColor(red: 0.42, green: 0.84, blue: 0.93, alpha: 0.24)
+        ctx.setLineWidth(max(4.5, CGFloat(90 * zoom)))
+        ctx.strokePath()
+        ctx.addPath(ws1Path)
+        ctx.setStrokeColor(red: 0.42, green: 0.84, blue: 0.93, alpha: 1.0)
+        ctx.setLineWidth(max(1.9, CGFloat(40 * zoom)))
+        ctx.strokePath()
+    }
+    if !ws2Path.isEmpty {
+        ctx.addPath(ws2Path)
+        ctx.setStrokeColor(red: 0.94, green: 0.51, blue: 0.44, alpha: 0.24)
+        ctx.setLineWidth(max(4.5, CGFloat(90 * zoom)))
+        ctx.strokePath()
+        ctx.addPath(ws2Path)
+        ctx.setStrokeColor(red: 0.94, green: 0.51, blue: 0.44, alpha: 1.0)
+        ctx.setLineWidth(max(1.9, CGFloat(40 * zoom)))
+        ctx.strokePath()
+    }
+    if !goldPath.isEmpty {
+        ctx.addPath(goldPath)
+        ctx.setStrokeColor(red: 0.91, green: 0.71, blue: 0.28, alpha: 0.24)
+        ctx.setLineWidth(max(5.2, CGFloat(112 * zoom)))
+        ctx.strokePath()
+        ctx.addPath(goldPath)
+        ctx.setStrokeColor(red: 0.85, green: 0.67, blue: 0.31, alpha: 1.0)
+        ctx.setLineWidth(max(2.1, CGFloat(46 * zoom)))
+        ctx.strokePath()
+        ctx.addPath(goldPath)
+        ctx.setStrokeColor(red: 1.0, green: 0.94, blue: 0.75, alpha: 1.0)
+        ctx.setLineWidth(max(0.85, CGFloat(18 * zoom)))
+        ctx.strokePath()
+    }
+    if !newPath.isEmpty {
+        ctx.addPath(newPath)
+        ctx.setStrokeColor(red: 0.45, green: 0.89, blue: 0.56, alpha: 0.26)
+        ctx.setLineWidth(max(5.6, CGFloat(116 * zoom)))
+        ctx.strokePath()
+        ctx.addPath(newPath)
+        ctx.setStrokeColor(red: 0.44, green: 0.89, blue: 0.55, alpha: 1.0)
+        ctx.setLineWidth(max(2.3, CGFloat(50 * zoom)))
+        ctx.strokePath()
+    }
+    ctx.restoreGState()
+}
+
+private func drawNodeCG(
+    _ ctx: CGContext,
+    node n: PassiveNode,
+    pt: CGPoint,
+    r: CGFloat,
+    isLit: Bool,
+    isNew: Bool,
+    isWs1: Bool,
+    isWs2: Bool,
+    isAnoint: Bool,
+    hasAtlas: Bool,
+    engine: PassiveTreeAssetEngine
+) {
+    if isAnoint {
+        let glowR = r * 1.8
+        ctx.saveGState()
+        ctx.addEllipse(in: CGRect(x: pt.x - glowR, y: pt.y - glowR, width: glowR * 2, height: glowR * 2))
+        ctx.clip()
+        drawRadialGradient(
+            ctx,
+            colors: [CGColor(red: 0.76, green: 0.55, blue: 1.0, alpha: 0.45), CGColor(red: 0.76, green: 0.55, blue: 1.0, alpha: 0)],
+            locations: [0, 1],
+            center: pt,
+            startRadius: r * 0.3,
+            endRadius: glowR
+        )
+        ctx.restoreGState()
+    } else if isLit && (n.kind == "keystone" || n.kind == "notable" || n.kind == "asc_notable") {
+        let glowR = r * 1.6
+        let c: (CGFloat, CGFloat, CGFloat) = isNew ? (0.44, 0.89, 0.55) : isWs1 ? (0.42, 0.84, 0.93) : isWs2 ? (0.94, 0.51, 0.44) : (1.0, 0.89, 0.61)
+        ctx.saveGState()
+        ctx.addEllipse(in: CGRect(x: pt.x - glowR, y: pt.y - glowR, width: glowR * 2, height: glowR * 2))
+        ctx.clip()
+        drawRadialGradient(
+            ctx,
+            colors: [CGColor(red: c.0, green: c.1, blue: c.2, alpha: 0.32), CGColor(red: c.0, green: c.1, blue: c.2, alpha: 0)],
+            locations: [0, 1],
+            center: pt,
+            startRadius: r * 0.3,
+            endRadius: glowR
+        )
+        ctx.restoreGState()
+    }
+
+    if hasAtlas && r >= 3.0 {
+        if n.kind != "jewel" && n.kind != "asc_start",
+           let iconCG = engine.skillCG(icon: n.icon, kind: n.kind, active: isLit) {
+            let ratio: CGFloat = (n.kind == "keystone" || n.kind == "asc_notable") ? 0.62 : 0.68
+            let ir = r * ratio
+            let iconRect = CGRect(x: pt.x - ir, y: pt.y - ir, width: ir * 2, height: ir * 2)
+            ctx.saveGState()
+            ctx.addEllipse(in: iconRect)
+            ctx.clip()
+            drawCGImageYDown(ctx, iconCG, in: iconRect)
+            ctx.restoreGState()
+        }
+        let fKey = pickFrameKey(kind: n.kind, isActive: isLit, isAnoint: isAnoint, isBlighted: n.isBlighted)
+        if let fCG = engine.frameCG(fKey) {
+            let aspect = CGFloat(fCG.height) / max(1, CGFloat(fCG.width))
+            let fw = r * 2.08
+            let fh = fw * aspect
+            drawCGImageYDown(ctx, fCG, in: CGRect(x: pt.x - fw / 2, y: pt.y - fh / 2, width: fw, height: fh))
+        }
+        if isNew || isWs1 || isWs2 {
+            let ringR = r * 1.04
+            let c: (CGFloat, CGFloat, CGFloat) = isNew ? (0.44, 0.89, 0.55) : isWs1 ? (0.42, 0.84, 0.93) : (0.94, 0.51, 0.44)
+            ctx.setStrokeColor(red: c.0, green: c.1, blue: c.2, alpha: 1.0)
+            ctx.setLineWidth(1.4)
+            ctx.strokeEllipse(in: CGRect(x: pt.x - ringR, y: pt.y - ringR, width: ringR * 2, height: ringR * 2))
+        }
+    } else {
+        let dotRect = CGRect(x: pt.x - r, y: pt.y - r, width: r * 2, height: r * 2)
+        if isNew {
+            ctx.setFillColor(red: 0.13, green: 0.28, blue: 0.17, alpha: 1.0)
+            ctx.setStrokeColor(red: 0.44, green: 0.89, blue: 0.55, alpha: 1.0)
+        } else if isAnoint {
+            ctx.setFillColor(red: 0.24, green: 0.15, blue: 0.35, alpha: 1.0)
+            ctx.setStrokeColor(red: 0.76, green: 0.55, blue: 1.0, alpha: 1.0)
+        } else if isWs1 {
+            ctx.setFillColor(red: 0.09, green: 0.24, blue: 0.28, alpha: 1.0)
+            ctx.setStrokeColor(red: 0.42, green: 0.84, blue: 0.93, alpha: 1.0)
+        } else if isWs2 {
+            ctx.setFillColor(red: 0.29, green: 0.13, blue: 0.11, alpha: 1.0)
+            ctx.setStrokeColor(red: 0.94, green: 0.51, blue: 0.44, alpha: 1.0)
+        } else if isLit {
+            ctx.setFillColor(red: 0.33, green: 0.24, blue: 0.09, alpha: 1.0)
+            ctx.setStrokeColor(red: 1.0, green: 0.89, blue: 0.61, alpha: 1.0)
+        } else {
+            ctx.setFillColor(red: 0.15, green: 0.125, blue: 0.095, alpha: 1.0)
+            ctx.setStrokeColor(red: 0.58, green: 0.50, blue: 0.38, alpha: 0.45)
+        }
+        ctx.fillEllipse(in: dotRect)
+        ctx.setLineWidth(isLit ? 1.4 : 0.9)
+        ctx.strokeEllipse(in: dotRect)
+    }
+}
+
+// MARK: - SwiftUI Canvas 实时绘制引擎（全屏 120fps，0 drawLayer 离屏 Pass）
+
+private func appendSwiftUIEdge(
     _ path: inout Path,
     edge: PassiveEdge,
     na: PassiveNode,
@@ -352,40 +1477,76 @@ private func appendEdge(
     path.addLine(to: p2)
 }
 
-/// 官网级矢量 + 官方图集混合绘制核心（迷你主树、升华圆盘与全屏星图共用）
+/// 全屏星图预计算数据包（仅在阶段/模式/武器套/搜索变化时刷新，120Hz 拖拽/缩放帧零重算）
+private struct FullScreenPreparedData {
+    let allocated: Set<Int>
+    let newlyAdded: Set<Int>
+    let ws1: Set<Int>
+    let ws2: Set<Int>
+    let activeAll: Set<Int>
+    let ascOrderMap: [Int: Int]
+    let searchMatches: Set<Int>
+    let activeMainEdges: [ResolvedPassiveEdge]
+    let activeMainNodes: [PassiveNode]
+    let litMasteries: [PassiveNode]
+    let focusNodes: [PassiveNode]
+    let focusEdges: [ResolvedPassiveEdge]
+
+    static let empty = FullScreenPreparedData(
+        allocated: [],
+        newlyAdded: [],
+        ws1: [],
+        ws2: [],
+        activeAll: [],
+        ascOrderMap: [:],
+        searchMatches: [],
+        activeMainEdges: [],
+        activeMainNodes: [],
+        litMasteries: [],
+        focusNodes: [],
+        focusEdges: []
+    )
+}
+
 @MainActor
-private func drawOfficialPassiveTree(
+private func drawFullScreenOfficialTree(
     context: inout GraphicsContext,
     size: CGSize,
-    state: TreeRenderState,
+    tree: PassiveTreeData,
+    index: PassiveTreeIndex,
+    prepared: FullScreenPreparedData,
     atlas: PassiveTreeAtlasCache,
-    visibleNodes: [PassiveNode],
-    masteryNodes: [PassiveNode],
+    classCode: String?,
+    ascendancyId: String?,
+    anointSkill: Int?,
+    isAscMode: Bool,
+    focusOnly: Bool,
+    showWs1: Bool,
+    showWs2: Bool,
+    selectedSkill: Int?,
+    lang: Lang,
     pan: CGPoint,
-    zoom: Double,
-    isMini: Bool,
-    showAscLabelsInMini: Bool = false
+    zoom: Double
 ) {
     let bgRect = CGRect(origin: .zero, size: size)
     context.fill(Path(bgRect), with: .color(TreePalette.bgObsidian))
 
-    // 1. 官网暗黑星盘纹理平铺背景 + 暗角
+    // 1. 官网暗黑星盘纹理平铺背景（值拷贝 context.opacity，0 离屏 Pass）
     if let bgUI = atlas.backgroundUI {
         let tile = Image(uiImage: bgUI)
         let step: CGFloat = 128
         let ox = pan.x.truncatingRemainder(dividingBy: step)
         let oy = pan.y.truncatingRemainder(dividingBy: step)
-        context.drawLayer { layer in
-            layer.opacity = 0.85
-            var x = ox - step
-            while x < size.width + step {
-                var y = oy - step
-                while y < size.height + step {
-                    layer.draw(tile, in: CGRect(x: x, y: y, width: step, height: step))
-                    y += step
-                }
-                x += step
+        var bgCtx = context
+        bgCtx.opacity = 0.85
+        var x = ox - step
+        while x < size.width + step {
+            var y = oy - step
+            while y < size.height + step {
+                bgCtx.draw(tile, in: CGRect(x: x, y: y, width: step, height: step))
+                y += step
             }
+            x += step
         }
     }
     context.fill(
@@ -402,10 +1563,20 @@ private func drawOfficialPassiveTree(
         CGPoint(x: x * zoom + pan.x, y: y * zoom + pan.y)
     }
 
-    let ascImg = atlas.ascImage(state.ascendancyId)
+    let ascImg = atlas.ascImage(ascendancyId)
+    let backdropUI = atlas.staticMainBackdropUI
+    let useBackdropFastPath = !isAscMode && !focusOnly && zoom < staticMainZoomCutoff && backdropUI != nil
 
-    // 2. 固定升华专属官方油画圆盘底图
-    if !state.isAscendancyMode {
+    // 2. 主树快路径：静态底图单次 blit（5,180 暗线 + 4,916 未点节点 + 435 暗星纹）
+    if useBackdropFastPath, let backdropUI {
+        let bx = CGFloat(staticMainMin * zoom) + pan.x
+        let by = CGFloat(staticMainMin * zoom) + pan.y
+        let bs = CGFloat(staticMainSpan * zoom)
+        context.draw(Image(uiImage: backdropUI), in: CGRect(x: bx, y: by, width: bs, height: bs))
+    }
+
+    // 3. 固定升华专属官方油画圆盘 + MainCircle 金属环（值拷贝 clip/rotate，0 离屏 Pass）
+    if !isAscMode {
         let center = toScreen(0, 0)
         let medR = CGFloat(mainMedallionWorldRadius * zoom)
         let ringSize = CGFloat(mainCircleWorldSize * zoom)
@@ -413,51 +1584,48 @@ private func drawOfficialPassiveTree(
            center.y + ringSize > -40 && center.y - ringSize < size.height + 40 {
             if let ascImg, medR > 6 {
                 let circleRect = CGRect(x: center.x - medR, y: center.y - medR, width: medR * 2, height: medR * 2)
-                context.drawLayer { layer in
-                    layer.clip(to: Path(ellipseIn: circleRect))
-                    layer.draw(Image(uiImage: ascImg), in: circleRect)
-                    layer.fill(
-                        Path(ellipseIn: circleRect),
-                        with: .radialGradient(
-                            Gradient(colors: [.clear, Color.black.opacity(0.60)]),
-                            center: center,
-                            startRadius: medR * 0.55,
-                            endRadius: medR
-                        )
+                var clipCtx = context
+                clipCtx.clip(to: Path(ellipseIn: circleRect))
+                clipCtx.draw(Image(uiImage: ascImg), in: circleRect)
+                clipCtx.fill(
+                    Path(ellipseIn: circleRect),
+                    with: .radialGradient(
+                        Gradient(colors: [.clear, Color.black.opacity(0.60)]),
+                        center: center,
+                        startRadius: medR * 0.55,
+                        endRadius: medR
                     )
-                }
+                )
             }
             if let mc = atlas.mainCircleUI {
                 let r = CGRect(x: center.x - ringSize / 2, y: center.y - ringSize / 2, width: ringSize, height: ringSize)
                 context.draw(Image(uiImage: mc), in: r)
             }
-            if let mca = atlas.mainCircleActiveUI, let cls = state.classCode, let angle = classStartAngles[cls] {
-                context.drawLayer { layer in
-                    layer.translateBy(x: center.x, y: center.y)
-                    layer.rotate(by: .radians(angle))
-                    let r = CGRect(x: -ringSize / 2, y: -ringSize / 2, width: ringSize, height: ringSize)
-                    layer.draw(Image(uiImage: mca), in: r)
-                }
+            if let mca = atlas.mainCircleActiveUI, let cls = classCode, let angle = classStartAngles[cls] {
+                var rotCtx = context
+                rotCtx.translateBy(x: center.x, y: center.y)
+                rotCtx.rotate(by: .radians(angle))
+                let r = CGRect(x: -ringSize / 2, y: -ringSize / 2, width: ringSize, height: ringSize)
+                rotCtx.draw(Image(uiImage: mca), in: r)
             }
         }
-    } else if let wheel = state.ascWheel(for: visibleNodes) {
+    } else if let wheel = index.ascWheel(for: ascendancyId) {
         let center = toScreen(wheel.cx, wheel.cy)
         let r = CGFloat(wheel.radius * zoom)
         let circleRect = CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)
         if let ascImg, r > 12 {
-            context.drawLayer { layer in
-                layer.clip(to: Path(ellipseIn: circleRect))
-                layer.draw(Image(uiImage: ascImg), in: circleRect)
-                layer.fill(
-                    Path(ellipseIn: circleRect),
-                    with: .radialGradient(
-                        Gradient(colors: [Color.black.opacity(0.28), Color.black.opacity(0.52), Color.black.opacity(0.80)]),
-                        center: center,
-                        startRadius: r * 0.18,
-                        endRadius: r
-                    )
+            var clipCtx = context
+            clipCtx.clip(to: Path(ellipseIn: circleRect))
+            clipCtx.draw(Image(uiImage: ascImg), in: circleRect)
+            clipCtx.fill(
+                Path(ellipseIn: circleRect),
+                with: .radialGradient(
+                    Gradient(colors: [Color.black.opacity(0.28), Color.black.opacity(0.52), Color.black.opacity(0.80)]),
+                    center: center,
+                    startRadius: r * 0.18,
+                    endRadius: r
                 )
-            }
+            )
         }
         context.stroke(Path(ellipseIn: circleRect), with: .color(TreePalette.goldEdge.opacity(0.68)), lineWidth: max(1.5, CGFloat(22 * zoom)))
         let outerR = r + max(4, CGFloat(50 * zoom))
@@ -465,27 +1633,43 @@ private func drawOfficialPassiveTree(
         context.stroke(Path(ellipseIn: outerRect), with: .color(TreePalette.goldEdge.opacity(0.32)), lineWidth: max(0.8, CGFloat(10 * zoom)))
     }
 
-    // 3. Mastery 官方簇心星纹底图
-    if !state.isAscendancyMode && zoom > 0.018 && !masteryNodes.isEmpty {
-        var activeAll = state.allocated
-        if state.showWs1 { activeAll.formUnion(state.ws1) }
-        if state.showWs2 { activeAll.formUnion(state.ws2) }
-        for mn in masteryNodes {
+    // 视口世界坐标边界（供空间网格裁剪）
+    let worldPad = max(500.0, 90.0 / zoom)
+    let wMinX = (0.0 - Double(pan.x)) / zoom - worldPad
+    let wMaxX = (Double(size.width) - Double(pan.x)) / zoom + worldPad
+    let wMinY = (0.0 - Double(pan.y)) / zoom - worldPad
+    let wMaxY = (Double(size.height) - Double(pan.y)) / zoom + worldPad
+
+    // 4. Mastery 簇心星纹层（快路径/仅看已点只绘点亮星纹；近距缩放由空间网格裁剪）
+    if !isAscMode && zoom > 0.018 {
+        let mSz = CGFloat(425.0 * zoom)
+        let masteriesToDraw: [PassiveNode]
+        if useBackdropFastPath || focusOnly {
+            masteriesToDraw = prepared.litMasteries
+        } else {
+            masteriesToDraw = index.queryMastery(minX: wMinX, maxX: wMaxX, minY: wMinY, maxY: wMaxY)
+        }
+        var litCtx = context
+        litCtx.opacity = 0.72
+        var dimCtx = context
+        dimCtx.opacity = 0.14
+        for mn in masteriesToDraw {
             guard let sprite = atlas.masterySprite(mn.icon) else { continue }
             let pt = toScreen(mn.x, mn.y)
-            let sz = CGFloat(425 * zoom)
-            if pt.x + sz < 0 || pt.x - sz > size.width || pt.y + sz < 0 || pt.y - sz > size.height { continue }
-            let isLit = mn.linkedSkills?.contains(where: { activeAll.contains($0) }) == true
-            if isMini && !isLit { continue }
-            context.drawLayer { layer in
-                layer.opacity = isLit ? 0.72 : 0.14
-                layer.draw(Image(uiImage: sprite), in: CGRect(x: pt.x - sz / 2, y: pt.y - sz / 2, width: sz, height: sz))
+            if pt.x + mSz < 0 || pt.x - mSz > size.width || pt.y + mSz < 0 || pt.y - mSz > size.height { continue }
+            let isLit = (useBackdropFastPath || focusOnly)
+                ? true
+                : (mn.linkedSkills?.contains(where: { prepared.activeAll.contains($0) }) == true)
+            let rect = CGRect(x: pt.x - mSz / 2, y: pt.y - mSz / 2, width: mSz, height: mSz)
+            if isLit {
+                litCtx.draw(Image(uiImage: sprite), in: rect)
+            } else {
+                dimCtx.draw(Image(uiImage: sprite), in: rect)
             }
         }
     }
 
-    // 4. 官方弧形连线层
-    let visSet = Set(visibleNodes.map(\.skill))
+    // 5. 官方弧形连线层
     var dimPath = Path()
     var ws1Path = Path()
     var ws2Path = Path()
@@ -493,31 +1677,65 @@ private func drawOfficialPassiveTree(
     var newPath = Path()
     let margin: CGFloat = 180
 
-    for e in state.tree.edges {
-        guard visSet.contains(e.a), visSet.contains(e.b),
-              let na = state.tree.nodes[e.a], let nb = state.tree.nodes[e.b] else { continue }
-        let p1 = toScreen(na.x, na.y)
-        let p2 = toScreen(nb.x, nb.y)
+    func classifyAndAppend(_ re: ResolvedPassiveEdge, drawDim: Bool) {
+        let p1 = toScreen(re.na.x, re.na.y)
+        let p2 = toScreen(re.nb.x, re.nb.y)
         if max(p1.x, p2.x) < -margin || min(p1.x, p2.x) > size.width + margin ||
-           max(p1.y, p2.y) < -margin || min(p1.y, p2.y) > size.height + margin { continue }
-        let aAlloc = state.allocated.contains(e.a)
-        let bAlloc = state.allocated.contains(e.b)
+           max(p1.y, p2.y) < -margin || min(p1.y, p2.y) > size.height + margin { return }
+        let aAlloc = prepared.allocated.contains(re.edge.a)
+        let bAlloc = prepared.allocated.contains(re.edge.b)
         if aAlloc && bAlloc {
-            if state.newlyAdded.contains(e.a) || state.newlyAdded.contains(e.b) {
-                appendEdge(&newPath, edge: e, na: na, nb: nb, zoom: zoom, pan: pan)
+            if prepared.newlyAdded.contains(re.edge.a) || prepared.newlyAdded.contains(re.edge.b) {
+                appendSwiftUIEdge(&newPath, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, pan: pan)
             } else {
-                appendEdge(&goldPath, edge: e, na: na, nb: nb, zoom: zoom, pan: pan)
+                appendSwiftUIEdge(&goldPath, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, pan: pan)
             }
-        } else if state.showWs1 && (state.ws1.contains(e.a) || aAlloc) && (state.ws1.contains(e.b) || bAlloc) && (state.ws1.contains(e.a) || state.ws1.contains(e.b)) {
-            appendEdge(&ws1Path, edge: e, na: na, nb: nb, zoom: zoom, pan: pan)
-        } else if state.showWs2 && (state.ws2.contains(e.a) || aAlloc) && (state.ws2.contains(e.b) || bAlloc) && (state.ws2.contains(e.a) || state.ws2.contains(e.b)) {
-            appendEdge(&ws2Path, edge: e, na: na, nb: nb, zoom: zoom, pan: pan)
-        } else {
-            appendEdge(&dimPath, edge: e, na: na, nb: nb, zoom: zoom, pan: pan)
+        } else if showWs1 && (prepared.ws1.contains(re.edge.a) || aAlloc) && (prepared.ws1.contains(re.edge.b) || bAlloc) && (prepared.ws1.contains(re.edge.a) || prepared.ws1.contains(re.edge.b)) {
+            appendSwiftUIEdge(&ws1Path, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, pan: pan)
+        } else if showWs2 && (prepared.ws2.contains(re.edge.a) || aAlloc) && (prepared.ws2.contains(re.edge.b) || bAlloc) && (prepared.ws2.contains(re.edge.a) || prepared.ws2.contains(re.edge.b)) {
+            appendSwiftUIEdge(&ws2Path, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, pan: pan)
+        } else if drawDim {
+            appendSwiftUIEdge(&dimPath, edge: re.edge, na: re.na, nb: re.nb, zoom: zoom, pan: pan)
         }
     }
 
-    context.stroke(dimPath, with: .color(state.isAscendancyMode ? TreePalette.dimAscEdge : TreePalette.dimEdge), style: StrokeStyle(lineWidth: max(0.85, CGFloat(24 * zoom)), lineCap: .round))
+    var viewportNodes: [PassiveNode]
+    if isAscMode {
+        for re in index.ascEdges(for: ascendancyId) { classifyAndAppend(re, drawDim: true) }
+        viewportNodes = index.ascNodes(for: ascendancyId)
+    } else if useBackdropFastPath {
+        // 底图已包含 5,180 条暗线与 4,916 个未点节点，此处只画 ~90 条活跃线与 ~100 个活跃/搜索/选中节点
+        for re in prepared.activeMainEdges { classifyAndAppend(re, drawDim: false) }
+        var extra = prepared.activeMainNodes
+        if !prepared.searchMatches.isEmpty || selectedSkill != nil {
+            var seen = Set(extra.map(\.skill))
+            for sid in prepared.searchMatches {
+                if seen.insert(sid).inserted, let n = tree.nodes[sid], n.ascendancyId == nil { extra.append(n) }
+            }
+            if let sel = selectedSkill, seen.insert(sel).inserted, let n = tree.nodes[sel], n.ascendancyId == nil {
+                extra.append(n)
+            }
+        }
+        viewportNodes = extra
+    } else if focusOnly {
+        for re in prepared.focusEdges { classifyAndAppend(re, drawDim: true) }
+        viewportNodes = prepared.focusNodes
+    } else {
+        // 近距放大或底图尚未烘焙完成：空间网格只取视口内节点及其邻接边
+        viewportNodes = index.queryMain(minX: wMinX, maxX: wMaxX, minY: wMinY, maxY: wMaxY)
+        var visitedEdge = Set<Int>()
+        visitedEdge.reserveCapacity(viewportNodes.count * 3)
+        for n in viewportNodes {
+            guard let edgeIds = index.mainEdgeIndicesByNode[n.skill] else { continue }
+            for ei in edgeIds where visitedEdge.insert(ei).inserted {
+                classifyAndAppend(index.mainEdges[ei], drawDim: true)
+            }
+        }
+    }
+
+    if !dimPath.isEmpty {
+        context.stroke(dimPath, with: .color(isAscMode ? TreePalette.dimAscEdge : TreePalette.dimEdge), style: StrokeStyle(lineWidth: max(0.85, CGFloat(24 * zoom)), lineCap: .round))
+    }
     if !ws1Path.isEmpty {
         context.stroke(ws1Path, with: .color(TreePalette.ws1Edge.opacity(0.24)), style: StrokeStyle(lineWidth: max(4.5, CGFloat(90 * zoom)), lineCap: .round))
         context.stroke(ws1Path, with: .color(TreePalette.ws1Edge), style: StrokeStyle(lineWidth: max(1.9, CGFloat(40 * zoom)), lineCap: .round))
@@ -536,14 +1754,14 @@ private func drawOfficialPassiveTree(
         context.stroke(newPath, with: .color(TreePalette.newEdge), style: StrokeStyle(lineWidth: max(2.3, CGFloat(50 * zoom)), lineCap: .round))
     }
 
-    // 5. 节点分层绘制（官方图标 + 金属雕花框 + 升华 1→4 徽章）
+    // 6. 节点分层绘制（0 drawLayer 离屏 Pass，使用值拷贝 context.clip）
     let hasAtlas = atlas.isReady
-    let drawUnallocSmallSprites = !isMini && zoom >= 0.042
+    let drawUnallocSmallSprites = zoom >= 0.042
 
     func prio(_ n: PassiveNode) -> Int {
-        if n.skill == state.selectedSkill { return 90 }
-        if !state.isAscendancyMode && n.skill == state.anointSkill { return 78 }
-        let lit = state.allocated.contains(n.skill) || (state.showWs1 && state.ws1.contains(n.skill)) || (state.showWs2 && state.ws2.contains(n.skill))
+        if n.skill == selectedSkill { return 90 }
+        if !isAscMode && n.skill == anointSkill { return 78 }
+        let lit = prepared.activeAll.contains(n.skill)
         if n.kind == "keystone" { return lit ? 72 : 35 }
         if n.kind == "asc_notable" { return lit ? 70 : 34 }
         if n.kind == "notable" || n.kind == "jewel" { return lit ? 56 : 22 }
@@ -552,7 +1770,8 @@ private func drawOfficialPassiveTree(
     }
 
     var inView: [PassiveNode] = []
-    for n in visibleNodes {
+    inView.reserveCapacity(viewportNodes.count)
+    for n in viewportNodes {
         let pt = toScreen(n.x, n.y)
         if pt.x < -56 || pt.x > size.width + 56 || pt.y < -56 || pt.y > size.height + 56 { continue }
         inView.append(n)
@@ -560,19 +1779,20 @@ private func drawOfficialPassiveTree(
     inView.sort { prio($0) < prio($1) }
 
     var labels: [(node: PassiveNode, pt: CGPoint, r: CGFloat)] = []
+    var labeledIds = Set<Int>()
 
     for n in inView {
         if n.kind == "class_start" && hasAtlas && atlas.mainCircleUI != nil { continue }
 
         let pt = toScreen(n.x, n.y)
-        let r = screenRadius(for: n.kind, zoom: zoom, isMini: isMini)
-        let isAlloc = state.allocated.contains(n.skill)
-        let isNew = state.newlyAdded.contains(n.skill)
-        let isWs1 = state.showWs1 && state.ws1.contains(n.skill)
-        let isWs2 = state.showWs2 && state.ws2.contains(n.skill)
-        let isAnoint = !state.isAscendancyMode && state.anointSkill == n.skill
-        let isMatch = state.searchMatches.contains(n.skill)
-        let isSel = state.selectedSkill == n.skill
+        let r = screenRadius(for: n.kind, zoom: zoom, isMini: false)
+        let isAlloc = prepared.allocated.contains(n.skill)
+        let isNew = prepared.newlyAdded.contains(n.skill)
+        let isWs1 = showWs1 && prepared.ws1.contains(n.skill)
+        let isWs2 = showWs2 && prepared.ws2.contains(n.skill)
+        let isAnoint = !isAscMode && anointSkill == n.skill
+        let isMatch = prepared.searchMatches.contains(n.skill)
+        let isSel = selectedSkill == n.skill
         let isLit = isAlloc || isWs1 || isWs2 || isAnoint || isMatch || isSel
 
         if isMatch {
@@ -602,10 +1822,9 @@ private func drawOfficialPassiveTree(
                 let ratio: CGFloat = (n.kind == "keystone" || n.kind == "asc_notable") ? 0.62 : 0.68
                 let ir = r * ratio
                 let iconRect = CGRect(x: pt.x - ir, y: pt.y - ir, width: ir * 2, height: ir * 2)
-                context.drawLayer { layer in
-                    layer.clip(to: Path(ellipseIn: iconRect))
-                    layer.draw(Image(uiImage: iconImg), in: iconRect)
-                }
+                var iconCtx = context
+                iconCtx.clip(to: Path(ellipseIn: iconRect))
+                iconCtx.draw(Image(uiImage: iconImg), in: iconRect)
             }
             let fKey = pickFrameKey(kind: n.kind, isActive: isLit, isAnoint: isAnoint, isBlighted: n.isBlighted)
             if let fImg = atlas.frameSprite(fKey) {
@@ -619,7 +1838,7 @@ private func drawOfficialPassiveTree(
                 context.stroke(
                     Path(ellipseIn: CGRect(x: pt.x - ringR, y: pt.y - ringR, width: ringR * 2, height: ringR * 2)),
                     with: .color(isNew ? TreePalette.newEdge : isWs1 ? TreePalette.ws1Edge : TreePalette.ws2Edge),
-                    lineWidth: isMini ? 1.4 : 1.9
+                    lineWidth: 1.9
                 )
             }
         } else {
@@ -649,9 +1868,8 @@ private func drawOfficialPassiveTree(
             )
         }
 
-        // 升华大点右上角 1→4 金色顺位徽章
-        if n.kind == "asc_notable", let ord = state.ascOrderMap[n.skill] {
-            let br: CGFloat = isMini ? 7.5 : max(8, min(11, r * 0.42))
+        if n.kind == "asc_notable", let ord = prepared.ascOrderMap[n.skill] {
+            let br: CGFloat = max(8, min(11, r * 0.42))
             let bx = pt.x + r * 0.78
             let by = pt.y - r * 0.74
             let bRect = CGRect(x: bx - br, y: by - br, width: br * 2, height: br * 2)
@@ -661,54 +1879,150 @@ private func drawOfficialPassiveTree(
             context.draw(resolved, at: CGPoint(x: bx, y: by), anchor: .center)
         }
 
-        let wantLabel = !isMini || (showAscLabelsInMini && state.isAscendancyMode && n.kind == "asc_notable" && isAlloc)
-        if wantLabel {
-            let important = n.kind == "keystone" || n.kind == "asc_notable" || isAnoint || isSel || isMatch
-                || ((n.kind == "notable" || n.kind == "jewel") && (isAlloc || isWs1 || isWs2 || zoom > 0.09))
-            if important && (state.isAscendancyMode || zoom > 0.046 || n.kind == "keystone" || isAnoint || isSel || isMatch) {
-                labels.append((n, pt, r))
-            }
+        let important = n.kind == "keystone" || n.kind == "asc_notable" || isAnoint || isSel || isMatch
+            || ((n.kind == "notable" || n.kind == "jewel") && (isAlloc || isWs1 || isWs2 || zoom > 0.09))
+        if important && (isAscMode || zoom > 0.046 || n.kind == "keystone" || isAnoint || isSel || isMatch) {
+            labels.append((n, pt, r))
+            labeledIds.insert(n.skill)
         }
     }
 
-    // 6. 防重叠官方风格名称胶囊
+    // 快路径补齐视口内未点基石标签（全树仅 ~25 个基石，O(1)）
+    if useBackdropFastPath {
+        let kr = screenRadius(for: "keystone", zoom: zoom, isMini: false)
+        for ks in index.mainKeystones where !labeledIds.contains(ks.skill) {
+            let pt = toScreen(ks.x, ks.y)
+            if pt.x < -30 || pt.x > size.width + 30 || pt.y < -30 || pt.y > size.height + 30 { continue }
+            labels.append((ks, pt, kr))
+        }
+    }
+
+    // 7. 防重叠官方风格名称胶囊
     if !labels.isEmpty {
         var placed: [CGRect] = []
-        labels.sort { a, b in prio(a.node) > prio(b.node) }
+        labels.sort { prio($0.node) > prio($1.node) }
         for item in labels {
-            let raw = item.node.name.pick(state.lang)
+            let raw = item.node.name.pick(lang)
             if raw.isEmpty { continue }
-            let isAn = !state.isAscendancyMode && state.anointSkill == item.node.skill
+            let isAn = !isAscMode && anointSkill == item.node.skill
             let title = isAn ? "✦ \(raw)" : raw
             let txtColor: Color = isAn ? Color(red: 0.91, green: 0.80, blue: 1.0)
-                : state.newlyAdded.contains(item.node.skill) ? TreePalette.newEdge
-                : state.allocated.contains(item.node.skill) ? TreePalette.goldBright : Color(white: 0.82)
-            let resolved = context.resolve(Text(title).font(.system(size: isMini ? 10 : 10.5, weight: .semibold)).foregroundStyle(txtColor))
+                : prepared.newlyAdded.contains(item.node.skill) ? TreePalette.newEdge
+                : prepared.allocated.contains(item.node.skill) ? TreePalette.goldBright : Color(white: 0.82)
+            let resolved = context.resolve(Text(title).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(txtColor))
             let sz = resolved.measure(in: CGSize(width: 170, height: 20))
             let box = CGRect(x: item.pt.x - sz.width / 2 - 5, y: item.pt.y + item.r + 4, width: sz.width + 10, height: sz.height + 4)
-            if item.node.skill != state.selectedSkill && placed.contains(where: { $0.intersects(box) }) { continue }
+            if item.node.skill != selectedSkill && placed.contains(where: { $0.intersects(box) }) { continue }
             placed.append(box)
             let pill = Path(roundedRect: box, cornerRadius: 3)
             context.fill(pill, with: .color(isAn ? Color(red: 0.16, green: 0.09, blue: 0.24, opacity: 0.92) : Color(red: 0.06, green: 0.05, blue: 0.035, opacity: 0.88)))
-            context.stroke(pill, with: .color(isAn ? TreePalette.anointGlow.opacity(0.68) : state.allocated.contains(item.node.skill) ? TreePalette.goldEdge.opacity(0.58) : Color.white.opacity(0.18)), lineWidth: 0.7)
+            context.stroke(pill, with: .color(isAn ? TreePalette.anointGlow.opacity(0.68) : prepared.allocated.contains(item.node.skill) ? TreePalette.goldEdge.opacity(0.58) : Color.white.opacity(0.18)), lineWidth: 0.7)
             context.draw(resolved, at: CGPoint(x: box.midX, y: box.midY), anchor: .center)
         }
     }
 }
 
-/// 用官方图集裁剪圆章渲染节点小图标（供升华/基石/大点/涂油胶囊与详情卡复用）
+/// 用官方图集裁剪圆章渲染节点小图标（零阻塞，后台图集就绪后自动刷新）
 private struct PassiveSpriteThumbView: View {
     let node: PassiveNode
     var size: CGFloat = 18
 
     var body: some View {
-        if let img = PassiveTreeAtlasCache.shared.skillSprite(icon: node.icon, kind: node.kind, active: true) {
+        let atlas = PassiveTreeAtlasCache.shared
+        let _ = atlas.readyRevision
+        if let img = atlas.skillSprite(icon: node.icon, kind: node.kind, active: true) {
             Image(uiImage: img)
                 .resizable()
                 .scaledToFill()
                 .frame(width: size, height: size)
                 .clipShape(Circle())
                 .overlay(Circle().strokeBorder(Palette.goldDim, lineWidth: 0.7))
+        }
+    }
+}
+
+/// 详情页 220pt 异步离屏渲染迷你星图（后台生成 Retina UIImage + NSCache 缓存，主线程 0 绘制开销）
+private struct AsyncMiniTreePreview: View {
+    let tree: PassiveTreeData
+    let stageId: String
+    let allocated: Set<Int>
+    let newlyAdded: Set<Int>
+    let ws1: Set<Int>
+    let ws2: Set<Int>
+    let anointSkill: Int?
+    let ascOrderMap: [Int: Int]
+    let classCode: String
+    let ascendancyId: String?
+    let isAsc: Bool
+    let lang: Lang
+
+    @State private var rendered: UIImage?
+    @State private var measuredWidth: CGFloat = 340
+
+    private var atlas: PassiveTreeAtlasCache { PassiveTreeAtlasCache.shared }
+
+    private var cacheKey: String {
+        let w = max(200, Int(measuredWidth.rounded()))
+        return "\(stageId)|\(isAsc ? "asc" : "main")|\(lang.rawValue)|\(w)x220"
+    }
+
+    var body: some View {
+        let cached = PassiveTreeAssetEngine.shared.cachedMiniPreview(key: cacheKey)
+        let displayImg = cached ?? rendered
+
+        GeometryReader { geo in
+            ZStack {
+                TreePalette.bgObsidian
+                if let displayImg {
+                    Image(uiImage: displayImg)
+                        .resizable()
+                        .interpolation(.high)
+                        .scaledToFill()
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                } else {
+                    ProgressView()
+                        .tint(TreePalette.goldEdge)
+                }
+            }
+            .onAppear {
+                if geo.size.width > 16 { measuredWidth = geo.size.width }
+            }
+            .onChange(of: geo.size.width) { _, w in
+                if w > 16 && abs(w - measuredWidth) > 8 { measuredWidth = w }
+            }
+        }
+        .frame(height: 220)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.goldLine, lineWidth: 0.7))
+        .task(id: cacheKey) {
+            atlas.warmUpIfNeeded(tree: tree, ascendancyId: ascendancyId)
+            if let hit = PassiveTreeAssetEngine.shared.cachedMiniPreview(key: cacheKey) {
+                rendered = hit
+                return
+            }
+            let req = MiniPreviewRequest(
+                cacheKey: cacheKey,
+                tree: tree,
+                allocated: allocated,
+                newlyAdded: newlyAdded,
+                ws1: ws1,
+                ws2: ws2,
+                anointSkill: anointSkill,
+                ascOrderMap: ascOrderMap,
+                classCode: classCode,
+                ascendancyId: ascendancyId,
+                isAsc: isAsc,
+                lang: lang,
+                width: Double(max(200, measuredWidth)),
+                height: 220
+            )
+            let img = await Task.detached(priority: .userInitiated) {
+                PassiveTreeAssetEngine.shared.renderMiniPreviewOffMain(req)
+            }.value
+            if !Task.isCancelled, let img {
+                rendered = img
+            }
         }
     }
 }
@@ -786,8 +2100,7 @@ struct PassiveTreeBlueprintCard: View {
     }
 
     var body: some View {
-        let _ = PassiveTreeAtlasCache.shared.ensureCoreLoaded()
-        return VStack(alignment: .leading, spacing: 11) {
+        VStack(alignment: .leading, spacing: 11) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(store.t("builds.passive.title"))
@@ -820,7 +2133,6 @@ struct PassiveTreeBlueprintCard: View {
                 }
             }
 
-            // 官网级交互预览切换：主天赋星盘（中央植入固定升华油画） ↔ 固定升华圆盘（带 ①②③④ 顺位）
             if hasTree {
                 if ascendancyId != nil {
                     PotSegment(
@@ -987,59 +2299,22 @@ struct PassiveTreeBlueprintCard: View {
     }
 
     private func officialMiniPreview(isAsc: Bool) -> some View {
-        let state = TreeRenderState(
-            tree: tree,
-            allocated: isAsc ? ascAllocatedSet : allocatedSet,
-            newlyAdded: isAsc ? [] : newlyAddedSet,
-            ws1: isAsc ? [] : ws1Set,
-            ws2: isAsc ? [] : ws2Set,
-            showWs1: !isAsc,
-            showWs2: !isAsc,
-            anointSkill: isAsc ? nil : meta?.anointSkill,
-            ascOrderMap: ascOrderMap,
-            classCode: classCode,
-            ascendancyId: ascendancyId,
-            isAscendancyMode: isAsc,
-            focusOnly: false,
-            searchMatches: [],
-            selectedSkill: inspectedSkill,
-            lang: store.lang
-        )
-        let vis = state.computeVisible()
-
-        return Button { openFull(asc: isAsc, skill: nil) } label: {
+        Button { openFull(asc: isAsc, skill: nil) } label: {
             ZStack {
-                Canvas { context, size in
-                    let w = max(1.0, Double(size.width))
-                    let h = max(1.0, Double(size.height))
-                    let zoom: Double
-                    let pan: CGPoint
-                    if isAsc, let wheel = state.ascWheel(for: vis.nodes) {
-                        zoom = min(w / (wheel.radius * 2.38), h / (wheel.radius * 2.38))
-                        pan = CGPoint(x: w / 2.0 - wheel.cx * zoom, y: h / 2.0 - wheel.cy * zoom)
-                    } else {
-                        let bounds = state.mainBounds(for: vis.nodes, includeOrigin: true)
-                        zoom = min(w / max(1.0, bounds.maxX - bounds.minX), h / max(1.0, bounds.maxY - bounds.minY)) * 0.94
-                        let cx = (bounds.minX + bounds.maxX) / 2.0
-                        let cy = (bounds.minY + bounds.maxY) / 2.0
-                        pan = CGPoint(x: w / 2.0 - cx * zoom, y: h / 2.0 - cy * zoom)
-                    }
-                    drawOfficialPassiveTree(
-                        context: &context,
-                        size: size,
-                        state: state,
-                        atlas: .shared,
-                        visibleNodes: vis.nodes,
-                        masteryNodes: vis.masteries,
-                        pan: pan,
-                        zoom: zoom,
-                        isMini: true,
-                        showAscLabelsInMini: isAsc
-                    )
-                }
-                .frame(height: 220)
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.goldLine, lineWidth: 0.7))
+                AsyncMiniTreePreview(
+                    tree: tree,
+                    stageId: stage.id,
+                    allocated: isAsc ? ascAllocatedSet : allocatedSet,
+                    newlyAdded: isAsc ? [] : newlyAddedSet,
+                    ws1: isAsc ? [] : ws1Set,
+                    ws2: isAsc ? [] : ws2Set,
+                    anointSkill: isAsc ? nil : meta?.anointSkill,
+                    ascOrderMap: ascOrderMap,
+                    classCode: classCode,
+                    ascendancyId: ascendancyId,
+                    isAsc: isAsc,
+                    lang: store.lang
+                )
 
                 VStack {
                     HStack {
@@ -1202,9 +2477,8 @@ private struct PassiveTreeFullScreenView: View {
     let initialFocusSkill: Int?
     let onSelectStage: (String) -> Void
 
-    @State private var stageKey: String = ""
-    @State private var isAscMode: Bool = false
-    /// 默认展示完整官方星图，保留「仅看已点」开关
+    @State private var stageKey: String
+    @State private var isAscMode: Bool
     @State private var focusOnly: Bool = false
     @State private var showWs1: Bool = true
     @State private var showWs2: Bool = true
@@ -1213,12 +2487,36 @@ private struct PassiveTreeFullScreenView: View {
     @State private var selectedSkill: Int?
     @State private var summaryOpen: Bool = false
 
+    @State private var prepared: FullScreenPreparedData = .empty
     @State private var canvasSize: CGSize = CGSize(width: 390, height: 660)
     @State private var pan: CGPoint = .zero
     @State private var zoom: Double = 0.05
     @State private var dragStartPan: CGPoint?
     @State private var pinchStartZoom: Double?
     @State private var pinchStartPan: CGPoint?
+
+    init(
+        tree: PassiveTreeData,
+        stages: [BuildStage],
+        initialStageKey: String,
+        classCode: String,
+        ascendancyLabel: String,
+        initialAscMode: Bool,
+        initialFocusSkill: Int?,
+        onSelectStage: @escaping (String) -> Void
+    ) {
+        self.tree = tree
+        self.stages = stages
+        self.initialStageKey = initialStageKey
+        self.classCode = classCode
+        self.ascendancyLabel = ascendancyLabel
+        self.initialAscMode = initialAscMode
+        self.initialFocusSkill = initialFocusSkill
+        self.onSelectStage = onSelectStage
+        _stageKey = State(initialValue: initialStageKey)
+        _isAscMode = State(initialValue: initialAscMode)
+        _selectedSkill = State(initialValue: initialFocusSkill)
+    }
 
     private var stage: BuildStage {
         stages.first { $0.stageKey == stageKey } ?? stages.last ?? stages.first!
@@ -1228,70 +2526,20 @@ private struct PassiveTreeFullScreenView: View {
         return stages[idx - 1]
     }
     private var ascendancyId: String? { stage.passiveMeta?.ascendancyId }
-    private var allocatedSet: Set<Int> {
-        Set(isAscMode ? stage.ascendancyNodes : stage.passiveNodes)
-    }
-    private var newlyAddedSet: Set<Int> {
-        guard let prev = prevStage else { return [] }
-        let prevIds = Set(isAscMode ? prev.ascendancyNodes : prev.passiveNodes)
-        return allocatedSet.subtracting(prevIds)
-    }
-    private var ws1Set: Set<Int> { isAscMode ? [] : Set(stage.passiveMeta?.weaponSet1 ?? []) }
-    private var ws2Set: Set<Int> { isAscMode ? [] : Set(stage.passiveMeta?.weaponSet2 ?? []) }
-
-    private var ascOrderMap: [Int: Int] {
-        let orderIdx = Dictionary(uniqueKeysWithValues: stage.ascendancyOrder.enumerated().map { ($1.lowercased(), $0) })
-        var out: [Int: Int] = [:]
-        for id in stage.ascendancyNodes {
-            guard let n = tree.nodes[id], n.kind == "asc_notable",
-                  let ord = orderIdx[n.name.en.lowercased()] else { continue }
-            out[n.skill] = ord + 1
-        }
-        return out
-    }
-
-    private var searchMatches: Set<Int> {
-        let q = normalizeForMatch(searchQuery.trimmingCharacters(in: .whitespacesAndNewlines))
-        if q.isEmpty { return [] }
-        var out = Set<Int>()
-        for n in tree.nodes.values {
-            if n.kind == "mastery" { continue }
-            if isAscMode && n.ascendancyId == nil { continue }
-            if !isAscMode && n.ascendancyId != nil { continue }
-            if n.searchKey.contains(q) { out.insert(n.skill) }
-        }
-        return out
-    }
-
-    private var renderState: TreeRenderState {
-        TreeRenderState(
-            tree: tree,
-            allocated: allocatedSet,
-            newlyAdded: newlyAddedSet,
-            ws1: ws1Set,
-            ws2: ws2Set,
-            showWs1: showWs1,
-            showWs2: showWs2,
-            anointSkill: stage.passiveMeta?.anointSkill,
-            ascOrderMap: ascOrderMap,
-            classCode: classCode,
-            ascendancyId: ascendancyId,
-            isAscendancyMode: isAscMode,
-            focusOnly: focusOnly,
-            searchMatches: searchMatches,
-            selectedSkill: selectedSkill,
-            lang: store.lang
-        )
-    }
+    private var hasWs1: Bool { !(stage.passiveMeta?.weaponSet1.isEmpty ?? true) }
+    private var hasWs2: Bool { !(stage.passiveMeta?.weaponSet2.isEmpty ?? true) }
 
     var body: some View {
+        let atlas = PassiveTreeAtlasCache.shared
+        let idx = atlas.index(for: tree)
+
         VStack(spacing: 0) {
             topControls
             if searchOpen {
                 SearchBar(text: $searchQuery, prompt: store.t("builds.passive.search"))
                     .overlay(alignment: .trailing) {
                         if !searchQuery.trimmingCharacters(in: .whitespaces).isEmpty {
-                            Text(store.t("builds.passive.matched", ["n": "\(searchMatches.count)"]))
+                            Text(store.t("builds.passive.matched", ["n": "\(prepared.searchMatches.count)"]))
                                 .font(.system(size: 11).monospacedDigit())
                                 .foregroundStyle(Palette.goldBright)
                                 .padding(.trailing, 46)
@@ -1301,19 +2549,27 @@ private struct PassiveTreeFullScreenView: View {
             Hairline()
 
             GeometryReader { geo in
-                let vis = renderState.computeVisible()
                 ZStack(alignment: .bottom) {
                     Canvas { context, size in
-                        drawOfficialPassiveTree(
+                        let _ = atlas.readyRevision
+                        drawFullScreenOfficialTree(
                             context: &context,
                             size: size,
-                            state: renderState,
-                            atlas: .shared,
-                            visibleNodes: vis.nodes,
-                            masteryNodes: vis.masteries,
+                            tree: tree,
+                            index: idx,
+                            prepared: prepared,
+                            atlas: atlas,
+                            classCode: classCode,
+                            ascendancyId: ascendancyId,
+                            anointSkill: stage.passiveMeta?.anointSkill,
+                            isAscMode: isAscMode,
+                            focusOnly: focusOnly,
+                            showWs1: showWs1,
+                            showWs2: showWs2,
+                            selectedSkill: selectedSkill,
+                            lang: store.lang,
                             pan: pan,
-                            zoom: zoom,
-                            isMini: false
+                            zoom: zoom
                         )
                     }
                     .gesture(
@@ -1349,12 +2605,12 @@ private struct PassiveTreeFullScreenView: View {
                     .simultaneousGesture(
                         SpatialTapGesture()
                             .onEnded { val in
-                                handleTap(at: val.location, visible: vis.nodes)
+                                handleTap(at: val.location, index: idx)
                             }
                     )
                     .onAppear {
                         canvasSize = geo.size
-                        fitCamera(to: initialFocusSkill.flatMap { tree.nodes[$0] }, size: geo.size)
+                        fitCamera(to: initialFocusSkill.flatMap { tree.nodes[$0] }, size: geo.size, index: idx)
                     }
                     .onChange(of: geo.size) { _, next in
                         canvasSize = next
@@ -1369,7 +2625,8 @@ private struct PassiveTreeFullScreenView: View {
                                 selectedSkill = nil
                             } label: {
                                 HStack(spacing: 7) {
-                                    if let img = PassiveTreeAtlasCache.shared.ascImage(ascId) {
+                                    let _ = atlas.readyRevision
+                                    if let img = atlas.ascImage(ascId) {
                                         Image(uiImage: img)
                                             .resizable()
                                             .scaledToFill()
@@ -1405,17 +2662,27 @@ private struct PassiveTreeFullScreenView: View {
         }
         .background(Palette.bgDeep.ignoresSafeArea())
         .onAppear {
-            PassiveTreeAtlasCache.shared.ensureCoreLoaded()
             stageKey = initialStageKey
             isAscMode = initialAscMode
             selectedSkill = initialFocusSkill
+            atlas.warmUpIfNeeded(tree: tree, ascendancyId: ascendancyId)
+            rebuildPrepared(index: idx)
+        }
+        .onChange(of: stageKey) { _, _ in
+            atlas.warmUpIfNeeded(tree: tree, ascendancyId: ascendancyId)
+            rebuildPrepared(index: idx)
         }
         .onChange(of: isAscMode) { _, _ in
-            fitCamera(to: nil, size: canvasSize)
+            rebuildPrepared(index: idx)
+            fitCamera(to: nil, size: canvasSize, index: idx)
         }
+        .onChange(of: focusOnly) { _, _ in rebuildPrepared(index: idx) }
+        .onChange(of: showWs1) { _, _ in rebuildPrepared(index: idx) }
+        .onChange(of: showWs2) { _, _ in rebuildPrepared(index: idx) }
         .onChange(of: searchQuery) { _, _ in
-            if let firstId = searchMatches.first, let node = tree.nodes[firstId] {
-                fitCamera(to: node, size: canvasSize)
+            rebuildPrepared(index: idx)
+            if let firstId = prepared.searchMatches.first, let node = tree.nodes[firstId] {
+                fitCamera(to: node, size: canvasSize, index: idx)
             }
         }
         .sheet(isPresented: $summaryOpen) {
@@ -1423,9 +2690,114 @@ private struct PassiveTreeFullScreenView: View {
         }
     }
 
+    private func rebuildPrepared(index: PassiveTreeIndex) {
+        let allocated = Set(isAscMode ? stage.ascendancyNodes : stage.passiveNodes)
+        let newlyAdded: Set<Int>
+        if let prev = prevStage {
+            newlyAdded = allocated.subtracting(Set(isAscMode ? prev.ascendancyNodes : prev.passiveNodes))
+        } else {
+            newlyAdded = []
+        }
+        let ws1: Set<Int> = isAscMode ? [] : Set(stage.passiveMeta?.weaponSet1 ?? [])
+        let ws2: Set<Int> = isAscMode ? [] : Set(stage.passiveMeta?.weaponSet2 ?? [])
+        var activeAll = allocated
+        if showWs1 { activeAll.formUnion(ws1) }
+        if showWs2 { activeAll.formUnion(ws2) }
+        if !isAscMode, let a = stage.passiveMeta?.anointSkill { activeAll.insert(a) }
+
+        let orderIdx = Dictionary(uniqueKeysWithValues: stage.ascendancyOrder.enumerated().map { ($1.lowercased(), $0) })
+        var ascOrderMap: [Int: Int] = [:]
+        for id in stage.ascendancyNodes {
+            guard let n = tree.nodes[id], n.kind == "asc_notable",
+                  let ord = orderIdx[n.name.en.lowercased()] else { continue }
+            ascOrderMap[n.skill] = ord + 1
+        }
+
+        var searchMatches = Set<Int>()
+        let q = normalizeForMatch(searchQuery.trimmingCharacters(in: .whitespacesAndNewlines))
+        if !q.isEmpty {
+            let pool = isAscMode ? index.ascNodes(for: ascendancyId) : index.mainNodes
+            for n in pool where n.searchKey.contains(q) {
+                searchMatches.insert(n.skill)
+            }
+        }
+
+        // 活跃主树边与节点（仅遍历 activeAll 邻接表，~90 条而非 5,713 条）
+        var activeMainEdges: [ResolvedPassiveEdge] = []
+        var activeMainNodes: [PassiveNode] = []
+        var litMasteries: [PassiveNode] = []
+        var focusNodes: [PassiveNode] = []
+        var focusEdges: [ResolvedPassiveEdge] = []
+
+        if !isAscMode {
+            activeMainNodes.reserveCapacity(activeAll.count)
+            for sid in activeAll {
+                if let n = tree.nodes[sid], n.ascendancyId == nil, n.kind != "mastery" {
+                    activeMainNodes.append(n)
+                }
+            }
+            var seenEdge = Set<Int>()
+            for sid in activeAll {
+                guard let edgeIds = index.mainEdgeIndicesByNode[sid] else { continue }
+                for ei in edgeIds where seenEdge.insert(ei).inserted {
+                    let re = index.mainEdges[ei]
+                    let aLit = activeAll.contains(re.edge.a)
+                    let bLit = activeAll.contains(re.edge.b)
+                    if aLit && bLit {
+                        activeMainEdges.append(re)
+                    }
+                }
+            }
+            for mn in index.masteryNodes {
+                if mn.linkedSkills?.contains(where: { activeAll.contains($0) }) == true {
+                    litMasteries.append(mn)
+                }
+            }
+            if focusOnly {
+                var focusSet = activeAll
+                var fEdgeSeen = Set<Int>()
+                for sid in activeAll {
+                    guard let edgeIds = index.mainEdgeIndicesByNode[sid] else { continue }
+                    for ei in edgeIds {
+                        let re = index.mainEdges[ei]
+                        focusSet.insert(re.edge.a)
+                        focusSet.insert(re.edge.b)
+                        if fEdgeSeen.insert(ei).inserted {
+                            focusEdges.append(re)
+                        }
+                    }
+                }
+                focusNodes.reserveCapacity(focusSet.count)
+                for sid in focusSet {
+                    if let n = tree.nodes[sid], n.ascendancyId == nil, n.kind != "mastery" {
+                        focusNodes.append(n)
+                    }
+                }
+            }
+        }
+
+        prepared = FullScreenPreparedData(
+            allocated: allocated,
+            newlyAdded: newlyAdded,
+            ws1: ws1,
+            ws2: ws2,
+            activeAll: activeAll,
+            ascOrderMap: ascOrderMap,
+            searchMatches: searchMatches,
+            activeMainEdges: activeMainEdges,
+            activeMainNodes: activeMainNodes,
+            litMasteries: litMasteries,
+            focusNodes: focusNodes,
+            focusEdges: focusEdges
+        )
+    }
+
     private var topControls: some View {
+        let atlas = PassiveTreeAtlasCache.shared
+        let _ = atlas.readyRevision
         let mainPts = max(0, stage.passiveNodes.count - 1)
         let ascPts = max(0, stage.ascendancyNodes.count - 1)
+        let idx = atlas.index(for: tree)
         return VStack(spacing: 8) {
             HStack(spacing: 8) {
                 Button { dismiss() } label: {
@@ -1437,7 +2809,7 @@ private struct PassiveTreeFullScreenView: View {
                 }
                 .buttonStyle(.plain)
 
-                if let ascId = ascendancyId, let img = PassiveTreeAtlasCache.shared.ascImage(ascId) {
+                if let ascId = ascendancyId, let img = atlas.ascImage(ascId) {
                     Image(uiImage: img)
                         .resizable()
                         .scaledToFill()
@@ -1476,7 +2848,7 @@ private struct PassiveTreeFullScreenView: View {
                 }
                 .buttonStyle(.plain)
 
-                Button { fitCamera(to: nil, size: canvasSize) } label: {
+                Button { fitCamera(to: nil, size: canvasSize, index: idx) } label: {
                     Image(systemName: "scope")
                         .font(.system(size: 14))
                         .foregroundStyle(Palette.fg2)
@@ -1533,7 +2905,7 @@ private struct PassiveTreeFullScreenView: View {
                         }
                         .buttonStyle(.plain)
 
-                        if !ws1Set.isEmpty {
+                        if hasWs1 {
                             Button { showWs1.toggle() } label: {
                                 Text(store.t("builds.passive.ws1"))
                                     .font(.system(size: 11.5, weight: showWs1 ? .semibold : .regular))
@@ -1545,7 +2917,7 @@ private struct PassiveTreeFullScreenView: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        if !ws2Set.isEmpty {
+                        if hasWs2 {
                             Button { showWs2.toggle() } label: {
                                 Text(store.t("builds.passive.ws2"))
                                     .font(.system(size: 11.5, weight: showWs2 ? .semibold : .regular))
@@ -1654,12 +3026,22 @@ private struct PassiveTreeFullScreenView: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func handleTap(at loc: CGPoint, visible: [PassiveNode]) {
+    private func handleTap(at loc: CGPoint, index: PassiveTreeIndex) {
         let wx = (Double(loc.x) - Double(pan.x)) / zoom
         let wy = (Double(loc.y) - Double(pan.y)) / zoom
+        let queryR = max(200.0, 28.0 / zoom)
+        let candidates: [PassiveNode]
+        if isAscMode {
+            candidates = index.ascNodes(for: ascendancyId)
+        } else if focusOnly {
+            candidates = prepared.focusNodes
+        } else {
+            candidates = index.queryMain(minX: wx - queryR, maxX: wx + queryR, minY: wy - queryR, maxY: wy + queryR)
+        }
+
         var best: PassiveNode?
         var bestDist = Double.infinity
-        for n in visible {
+        for n in candidates {
             if n.kind == "class_start" { continue }
             let hitR = max(worldRadius(for: n.kind) * 1.25, 24.0 / zoom)
             let d = hypot(n.x - wx, n.y - wy)
@@ -1672,7 +3054,6 @@ private struct PassiveTreeFullScreenView: View {
             withAnimation(.easeOut(duration: 0.14)) { selectedSkill = best.skill }
             return
         }
-        // 点按主树中央固定升华油画圆盘 → 直达升华树
         if !isAscMode && ascendancyId != nil && hypot(wx, wy) <= mainMedallionWorldRadius {
             selectedSkill = nil
             isAscMode = true
@@ -1681,7 +3062,7 @@ private struct PassiveTreeFullScreenView: View {
         withAnimation(.easeOut(duration: 0.14)) { selectedSkill = nil }
     }
 
-    private func fitCamera(to target: PassiveNode?, size: CGSize) {
+    private func fitCamera(to target: PassiveNode?, size: CGSize, index: PassiveTreeIndex) {
         let w = max(1.0, Double(size.width))
         let h = max(1.0, Double(size.height))
         if let target {
@@ -1690,14 +3071,22 @@ private struct PassiveTreeFullScreenView: View {
             pan = CGPoint(x: w / 2.0 - target.x * z, y: h / 2.0 - target.y * z)
             return
         }
-        let vis = renderState.computeVisible()
-        if isAscMode, let wheel = renderState.ascWheel(for: vis.nodes) {
+        if isAscMode, let wheel = index.ascWheel(for: ascendancyId) {
             let z = max(0.025, min(0.24, min(w, h) / (wheel.radius * 2.48)))
             zoom = z
             pan = CGPoint(x: w / 2.0 - wheel.cx * z, y: h / 2.0 - wheel.cy * z)
             return
         }
-        let bounds = renderState.mainBounds(for: vis.nodes, includeOrigin: true)
+        let allocated = Set(stage.passiveNodes)
+        let ws1 = Set(stage.passiveMeta?.weaponSet1 ?? [])
+        let ws2 = Set(stage.passiveMeta?.weaponSet2 ?? [])
+        let bounds = computeMainBounds(
+            nodes: index.mainNodes,
+            allocated: allocated,
+            ws1: ws1,
+            ws2: ws2,
+            includeOrigin: true
+        )
         let z = max(0.016, min(0.18, min(w / max(1.0, bounds.maxX - bounds.minX), h / max(1.0, bounds.maxY - bounds.minY)) * 0.88))
         let cx = (bounds.minX + bounds.maxX) / 2.0
         let cy = (bounds.minY + bounds.maxY) / 2.0
