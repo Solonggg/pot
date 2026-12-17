@@ -35,6 +35,9 @@ export { enumerateActions, MDP_CURRENCY, type MdpAction, type MdpActionKind } fr
 export { mdpCostItems, type MdpCostItem } from './mdp/cost'
 export { transition } from './mdp/step'
 export { type MdpContext, type Transition } from './mdp/transition'
+// 可插拔赛季通货插件 + 界限化成本最优求解器 + 交互做装沙盒
+export * from './plugins'
+export * from './planner'
 
 export type Gen = 'prefix' | 'suffix'
 

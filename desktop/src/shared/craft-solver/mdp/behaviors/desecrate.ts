@@ -13,7 +13,7 @@ import type { CraftRoutePools, TargetAffixSpec } from '../../types'
 import { tierMatches } from '../../state'
 import { revealHitChance } from '../../pool'
 import { bonesForBase, boneLichOk } from '../../catalog'
-import { OMEN_ECHOES, OMEN_LICH, OMEN_NECRO } from '../../omens'
+import { OMEN_ECHOES, OMEN_LICH, OMEN_LIGHT, OMEN_NECRO } from '../../omens'
 
 /**
  * 骨头部位按物品类目 + 档位选具体骨名(部位/档表在 catalog.bonesForBase,单一事实来源)。
@@ -93,6 +93,12 @@ export const desecrate: CurrencyBehavior = {
     if (t?.gen) items.push({ currency: OMEN_NECRO[t.gen], count: reveals }) // 死灵术定向:保证加到目标侧
     if (lich) items.push({ currency: lich, count: 1 })
     if (action.echoes && !lich) items.push({ currency: OMEN_ECHOES, count: reveals })
+    // 多轮揭示失败时需用 光明之兆 + 湮灭石 洗掉错误亵渎词再重揭（轮数 - 1 次清洗）
+    if (reveals > 1.0001) {
+      const retries = reveals - 1
+      items.push({ currency: OMEN_LIGHT, count: retries })
+      items.push({ currency: 'Orb of Annulment', count: retries })
+    }
     return items
   },
   effect(action: MdpAction) {

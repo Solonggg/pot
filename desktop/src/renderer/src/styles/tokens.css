@@ -62,7 +62,7 @@
 /* 深色主题（默认；2026-09-27 画布评审整体提亮为「暖炭」：底色、文字、金色、边框各亮一档）。同一组变量也声明在浅色主题下的游戏还原区（物品 tooltip、做装物品卡片与 tip），
    这些区域模拟游戏画面，任何主题下都保持深色；浅色主题见下方 [data-theme='light'] 块。 */
 :root,
-:root[data-theme='light'] :is(.poe-tt, .cs2-card, .cs2-tip) {
+:root[data-theme='light'] :is(.poe-tt, .cs2-card, .cs2-tip, .nav-hud) {
   /* 原生控件（select 弹出菜单/滚动条等）跟随暗色，macOS 弹出菜单尤其依赖此声明 */
   color-scheme: dark;
   /* 暖黑基底 */

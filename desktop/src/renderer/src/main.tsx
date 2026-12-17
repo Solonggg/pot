@@ -8,6 +8,12 @@
 import { initGameData } from './modifier/init'
 
 async function main(): Promise<void> {
+  // 图内开荒导航置顶浮窗（?mode=hud）：独立轻量入口，跳过 gameData / app-shell，避免主壳最小宽度与背景冲突
+  if (new URLSearchParams(window.location.search).get('mode') === 'hud') {
+    const { bootstrapHud } = await import('./hud/bootstrap')
+    bootstrapHud()
+    return
+  }
   try {
     const data = await window.pot.gameData()
     initGameData(data)

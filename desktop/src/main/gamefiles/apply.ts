@@ -138,6 +138,7 @@ function anyQol(l10n: L10nToggles): boolean {
     (l10n.viewDistance != null && l10n.viewDistance !== 1) ||
     !!l10n.cxTabIcons ||
     !!l10n.campaignRewards ||
+    !!l10n.minimapIconsBoost ||
     fontOn
   )
 }
@@ -165,6 +166,7 @@ const L10N_ALL_OFF: L10nToggles = {
   viewDistance: 1,
   cxTabIcons: false,
   campaignRewards: false,
+  minimapIconsBoost: false,
   fontReplace: { preset: 'default' }
 }
 

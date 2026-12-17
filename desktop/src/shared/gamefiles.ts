@@ -84,6 +84,8 @@ export interface L10nOptions {
   cxTabIcons?: boolean
   /** 战役世界地图永久奖励标记（A 方案：仅标记 1–6 章永久角色奖励，改 worldareas + mappins）。可选：缺省视为关。 */
   campaignRewards?: boolean
+  /** 图内小地图关键导航图标强化（放大出入口/传送点/任务/Boss 图标、开启边缘指针与全图可见距离）。可选：缺省视为关。 */
+  minimapIconsBoost?: boolean
   /** 客户端字体替换（内置思源黑体加粗 / 本地自定义 .ttf/.otf）。可选：缺省视为 default（不替换）。 */
   fontReplace?: FontReplaceConfig
 }

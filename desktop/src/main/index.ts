@@ -11,12 +11,15 @@ import { registerGameDataIpc, ensureGameData } from './gamedata'
 import { registerGamefilesIpc, warmFxCache } from './gamefiles'
 import { registerDataSyncIpc } from './datasync'
 import { registerIconScheme, registerIconProtocol } from './icons'
+import { registerNavIpc, reconfigureNavHud, openNavHud, closeNavHud, disposeNavHud } from './nav/hud-window'
 
 // scheme 必须在 app ready 前声明
 registerIconScheme()
 
-/** 开发静默截图模式：POT_SHOT=输出路径 [POT_SHOT_VIEW=视图] 离屏渲染截图后退出，不弹窗 */
+/** 开发静默截图模式：POT_SHOT=输出路径 [POT_SHOT_VIEW=视图] [POT_SHOT_HUD=1] 离屏渲染截图后退出，不弹窗 */
 const SHOT_PATH = process.env['POT_SHOT']
+const SHOT_HUD = process.env['POT_SHOT_HUD'] === '1'
+let mainWindow: BrowserWindow | null = null
 
 function createMainWindow(): BrowserWindow {
   const iconPath =
@@ -63,8 +66,10 @@ function createMainWindow(): BrowserWindow {
     win.on('ready-to-show', () => win.show())
   }
 
-  // 关主窗口即退出：隐藏窗口（如公告抓取窗口）还在时 window-all-closed 不触发，进程会残留后台
+  // 关主窗口即退出：隐藏窗口或浮窗还在时 window-all-closed 不触发，同步关闭 HUD 防残留后台
   win.on('closed', () => {
+    mainWindow = null
+    closeNavHud()
     if (process.platform !== 'darwin') app.quit()
   })
 
@@ -93,11 +98,15 @@ app.whenReady().then(() => {
   registerRegexPresetsIpc()
   registerPatchesIpc()
   registerPricesIpc()
-  // 保存设置后重新调度物价同步：改设置即生效（无需重启）
-  registerSettingsIpc(() => pricesSync.schedule())
+  // 保存设置后重新调度物价同步 + 导航 HUD 监听路径：改设置即生效（无需重启）
+  registerSettingsIpc(() => {
+    pricesSync.schedule()
+    reconfigureNavHud()
+  })
   registerGameIpc()
   registerGameDataIpc()
   registerGamefilesIpc()
+  registerNavIpc()
   // 空闲预热 fx 缓存：用户首开特效屏蔽/技能库前主缓存已就绪，省掉首开两次全量开库
   warmFxCache()
   registerDataSyncIpc()
@@ -106,7 +115,11 @@ app.whenReady().then(() => {
   ensureGameData().catch(() => {})
   // 物价后台同步调度：读 settings，缺失/超 4h 立即异步同步 + 30min tick（autoSyncPrices=false 不调度）
   pricesSync.schedule()
-  createMainWindow()
+  if (SHOT_PATH && SHOT_HUD) {
+    openNavHud(SHOT_PATH)
+  } else {
+    mainWindow = createMainWindow()
+  }
 
   ipcMain.on(IPC.windowAction, (event, action: WindowAction) => {
     const target = BrowserWindow.fromWebContents(event.sender)
@@ -117,7 +130,11 @@ app.whenReady().then(() => {
   })
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
+    if (!mainWindow || mainWindow.isDestroyed()) mainWindow = createMainWindow()
+  })
+
+  app.on('will-quit', () => {
+    disposeNavHud()
   })
 })
 

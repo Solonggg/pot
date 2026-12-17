@@ -3,10 +3,11 @@
  * author: wangjie
  */
 import type { AbstractState } from '../state'
+import { slotUsage } from '../state'
 import type { MdpAction } from '../actions'
 import type { MdpContext, Transition } from '../transition'
 import type { CurrencyBehavior, EnumerateCtx } from './types'
-import { addOneWordAnySide, mergeTransitions } from './shared'
+import { addOneWord, addOneWordAnySide, mergeTransitions } from './shared'
 
 export const augment: CurrencyBehavior = {
   kind: 'augment',
@@ -16,6 +17,10 @@ export const augment: CurrencyBehavior = {
     return []
   },
   transitions(s: AbstractState, _a: MdpAction, ctx: MdpContext): Transition[] {
+    // 魔法物品每侧上限 1 词：已有前缀则必补后缀，已有后缀则必补前缀
+    const use = slotUsage(s, ctx.targets)
+    if (use.prefix >= 1 && use.suffix === 0) return mergeTransitions(addOneWord(s, 'suffix', ctx))
+    if (use.suffix >= 1 && use.prefix === 0) return mergeTransitions(addOneWord(s, 'prefix', ctx))
     return mergeTransitions(addOneWordAnySide(s, ctx, (x) => x))
   },
   costItems() {

@@ -8,7 +8,7 @@ import { sideCap } from '../state'
 import type { MdpAction } from '../actions'
 import type { MdpContext, Transition } from '../transition'
 import type { CurrencyBehavior, EnumerateCtx, MdpCostItem } from './types'
-import { addOneWord, addTwoWords, lockItems, mergeTransitions } from './shared'
+import { addOneWord, addOneWordAnySide, addTwoWords, lockItems, mergeTransitions } from './shared'
 import { EXALT_FLOORS } from '../../catalog'
 import { OMEN_EXALT, OMEN_GREATER_EXALT, OMEN_HOMOGENISING } from '../../omens'
 
@@ -39,9 +39,21 @@ export const exalt: CurrencyBehavior = {
     return acts
   },
   transitions(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
+    if (!action.gen) {
+      // 无定向预兆的普通崇高（单加或盛大双加随机落空槽）
+      const first = addOneWordAnySide(s, ctx, (x) => x, action.minFloor ?? 0, !!action.homogenising)
+      if (!action.greater) return mergeTransitions(first)
+      const out: Transition[] = []
+      for (const f of first) {
+        const second = addOneWordAnySide(f.next, ctx, (x) => x, action.minFloor ?? 0, !!action.homogenising)
+        if (!second.length) out.push(f)
+        else for (const g of second) out.push({ prob: f.prob * g.prob, next: g.next })
+      }
+      return mergeTransitions(out)
+    }
     return action.greater
-      ? addTwoWords(s, action.gen!, ctx, action.minFloor ?? 0, !!action.homogenising)
-      : mergeTransitions(addOneWord(s, action.gen!, ctx, (x) => x, action.minFloor ?? 0, !!action.homogenising))
+      ? addTwoWords(s, action.gen, ctx, action.minFloor ?? 0, !!action.homogenising)
+      : mergeTransitions(addOneWord(s, action.gen, ctx, (x) => x, action.minFloor ?? 0, !!action.homogenising))
   },
   costItems(action: MdpAction): MdpCostItem[] {
     const orb = EXALT_FLOORS.find((v) => v.floor === action.minFloor)?.name ?? 'Exalted Orb'
@@ -54,7 +66,7 @@ export const exalt: CurrencyBehavior = {
   effect(action: MdpAction) {
     return {
       added: {
-        side: action.gen!,
+        side: action.gen ?? 'random',
         count: action.greater ? 2 : 1,
         ...(action.minFloor ? { minFloor: action.minFloor } : {}),
         ...(action.homogenising ? { homogenising: true } : {}),

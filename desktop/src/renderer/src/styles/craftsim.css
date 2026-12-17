@@ -404,3 +404,74 @@
   min-width: 0; max-width: 220px; padding: 5px 8px; font-size: 11px; line-height: 1.4;
   color: var(--fg-2); white-space: nowrap; pointer-events: none; }
 .cs2-hint:hover .cs2-hint-tip { display: block; }
+
+/* ===== 做装规划器 + 赛季通货插件 + 交互试做沙盒 ===== */
+.cs2-plancol { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
+.cs2-planner { display: flex; flex-direction: column; gap: 10px; }
+.cs2-planner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cs2-planner-head h4 { margin: 0; }
+.cs2-price-pill { font: 500 10px var(--font-mono); padding: 2px 6px; border-radius: 3px; border: 1px solid var(--border); color: var(--muted); }
+.cs2-price-pill.live { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+
+.cs2-plugin-bar { display: flex; flex-direction: column; gap: 5px; }
+.cs2-subhead { font-size: 11px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs2-plugin-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.cs2-plugin-chip { font-size: 11px; padding: 2px 8px; }
+.cs2-plugin-chip.locked { opacity: 0.78; cursor: default; }
+
+.cs2-cost-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cs2-base-cost-label { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fg-2); }
+.cs2-base-cost-input { width: 68px; padding: 3px 6px; font: 12px var(--font-mono); }
+.cs2-override-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 7px 8px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface-2); }
+.cs2-override-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--fg-2); min-width: 0; }
+.cs2-override-row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cs2-override-row input { width: 64px; padding: 2px 5px; font: 11px var(--font-mono); text-align: right; }
+
+.cs2-mode-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+.cs2-strat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; }
+.cs2-strat-card { text-align: left; padding: 8px 9px; border: 1px solid var(--border); border-radius: 3px; background: var(--surface-2); cursor: pointer; display: flex; flex-direction: column; gap: 3px; transition: border-color 0.12s, background 0.12s; }
+.cs2-strat-card:hover { border-color: var(--gold-line); }
+.cs2-strat-card.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--surface-2)); }
+.cs2-strat-title { font-size: 11px; font-weight: 600; color: var(--fg); display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.cs2-strat-cost { font: 700 14px var(--font-mono); color: var(--gold-bright); }
+.cs2-strat-sub { font: 10px var(--font-mono); color: var(--muted); }
+.cs2-vol-tag { font-size: 9px; padding: 0 4px; border-radius: 2px; border: 1px solid var(--border); font-weight: 500; }
+.cs2-vol-tag.low { color: var(--success); border-color: color-mix(in srgb, var(--success) 45%, transparent); }
+.cs2-vol-tag.medium { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+.cs2-vol-tag.high { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+
+.cs2-kpi-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.cs2-kpi-box { padding: 6px 7px; border: 1px solid var(--border-soft); border-radius: 3px; background: var(--surface); display: flex; flex-direction: column; gap: 2px; }
+.cs2-kpi-box span { font-size: 10px; color: var(--muted); }
+.cs2-kpi-box b { font: 600 12px var(--font-mono); color: var(--fg); }
+
+.cs2-steps-list { display: flex; flex-direction: column; gap: 6px; }
+.cs2-step-card { padding: 7px 9px; border: 1px solid var(--border-soft); border-left: 2px solid var(--gold-line); border-radius: 3px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; }
+.cs2-step-card.restart { border-left-color: var(--warn); }
+.cs2-step-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
+.cs2-step-num { font: 600 11px var(--font-mono); color: var(--gold); margin-right: 4px; }
+.cs2-step-state { font-size: 10px; color: var(--muted); }
+.cs2-step-curs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11px; }
+.cs2-step-note { font-size: 10px; color: var(--faint); line-height: 1.45; }
+
+.cs2-breakdown-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.cs2-breakdown-table th { text-align: left; padding: 4px 6px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); }
+.cs2-breakdown-table td { padding: 4px 6px; border-bottom: 1px solid var(--border-soft); color: var(--fg-2); }
+.cs2-breakdown-table .num { text-align: right; font-family: var(--font-mono); }
+
+/* 交互试做沙盒 */
+.cs2-sb-item { padding: 9px 11px; border: 1px solid var(--gold-line); border-radius: 3px; background: var(--surface-2); display: flex; flex-direction: column; gap: 4px; }
+.cs2-sb-item.done { border-color: var(--success); }
+.cs2-sb-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cs2-sb-rarity { font: 600 12px var(--font-display); }
+.cs2-sb-rarity.normal { color: var(--fg); }
+.cs2-sb-rarity.magic { color: var(--rarity-magic); }
+.cs2-sb-rarity.rare { color: var(--gold-bright); }
+.cs2-sb-spent { font: 600 11px var(--font-mono); color: var(--gold); }
+.cs2-sb-aff { font-size: 11px; color: var(--fg-2); display: flex; align-items: center; gap: 6px; }
+.cs2-sb-aff.hit { color: var(--success); font-weight: 600; }
+.cs2-sb-aff.fractured { color: var(--gold-bright); }
+.cs2-sb-rec { padding: 8px 10px; border: 1px solid var(--gold); border-radius: 3px; background: color-mix(in srgb, var(--gold) 9%, transparent); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cs2-sb-manual { display: flex; flex-wrap: wrap; gap: 5px; }
+.cs2-sb-log { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+.cs2-sb-log-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--border-soft); }

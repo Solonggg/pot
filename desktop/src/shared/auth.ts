@@ -35,6 +35,18 @@ export interface GamePathCandidate {
 /** 界面主题：dark=深色（默认）/ light=浅色 */
 export type AppTheme = 'dark' | 'light'
 
+/** 图内开荒导航 HUD 浮窗配置（零读内存，监听 Client.txt）。 */
+export interface CampaignHudConfig {
+  /** 鼠标穿透锁定（游戏内开启后点击不拦截操作，默认 false，热键 Alt+Shift+L 切换）。 */
+  clickThrough?: boolean
+  /** 浮窗透明度（0.55–1.0，默认 0.92）。 */
+  opacity?: number
+  /** 记忆窗口屏幕坐标。 */
+  bounds?: { x: number; y: number }
+  /** 可选手动指定 Client.txt 路径（留空则自动读 <gamePath>/logs/Client.txt）。 */
+  logPathOverride?: string
+}
+
 export interface AppSettings {
   defaultLeague: string
   displayLang: 'cn' | 'tw' | 'en'
@@ -61,6 +73,8 @@ export interface AppSettings {
   itemFilter?: import('./filter/model').ItemFilterConfig
   /** 补丁工具页选项持久化（UI 编辑态，视图开关即改即存；缺省视为全关，见 gamefiles 默认值） */
   l10nOptions?: import('./gamefiles').L10nOptions
+  /** 图内开荒导航 HUD 浮窗配置（鼠标穿透 / 透明度 / 窗口位置 / 自定义日志路径） */
+  campaignHud?: CampaignHudConfig
   /** 特效开关集合持久化（UI 编辑态，视图开关即改即存） */
   fxOptions?: import('./gamefiles').FxOptions
   /** 定向屏蔽技能目录持久化（UI 编辑态） */

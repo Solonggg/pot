@@ -50,8 +50,36 @@ export const IPC = {
   filterRemove: 'filter:remove',
   filterSound: 'filter:sound',
   filterPreview: 'filter:preview',
-  filterRebalanceByPrices: 'filter:rebalanceByPrices'
+  filterRebalanceByPrices: 'filter:rebalanceByPrices',
+  navStatus: 'nav:status',
+  navOpen: 'nav:open',
+  navClose: 'nav:close',
+  navToggle: 'nav:toggle',
+  navSetOptions: 'nav:set-options',
+  navBrowseLog: 'nav:browse-log',
+  navState: 'nav:state'
 } as const
+
+/** 图内开荒导航 HUD 状态快照（main 推送给主窗口与 HUD 浮窗）。 */
+export interface NavHudState {
+  open: boolean
+  clickThrough: boolean
+  opacity: number
+  logPath: string
+  logExists: boolean
+  /** 最近一次从 Client.txt 捕获到的原始区域名（未捕获为 null） */
+  detectedZone: string | null
+  /** 当前展示的战役区域 areaId（自动匹配或用户手动快选；null 表示未知/待进入战役图） */
+  areaId: string | null
+  lang: 'cn' | 'tw' | 'en'
+}
+
+export interface NavHudUpdate {
+  clickThrough?: boolean
+  opacity?: number
+  areaId?: string | null
+  logPathOverride?: string
+}
 
 /** 运行时数据同步进度事件（modifier 按端点/写入；craft 按类别页；gamedetails 按 gems/currency/unique/assets/write）。 */
 export interface DataSyncProgress {
@@ -222,5 +250,15 @@ export interface PotApi {
     onProgress(cb: (ev: DataSyncProgress) => void): () => void
     /** 订阅「同步完成、生效库已换新」通知（渲染层可据此按需刷新），返回取消订阅函数 */
     onChanged(cb: (domain: string) => void): () => void
+  }
+  /** 图内开荒导航 HUD（零读内存，Client.txt 实时进图追踪 + 置顶半透明浮窗） */
+  nav: {
+    status(): Promise<NavHudState>
+    open(): Promise<NavHudState>
+    close(): Promise<NavHudState>
+    toggle(): Promise<NavHudState>
+    setOptions(patch: NavHudUpdate): Promise<NavHudState>
+    browseLog(): Promise<string | null>
+    onState(cb: (state: NavHudState) => void): () => void
   }
 }

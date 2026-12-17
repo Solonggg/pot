@@ -75,6 +75,19 @@ const api: PotApi = {
       ipcRenderer.on(IPC.datasyncChanged, handler)
       return () => ipcRenderer.removeListener(IPC.datasyncChanged, handler)
     }
+  },
+  nav: {
+    status: () => ipcRenderer.invoke(IPC.navStatus),
+    open: () => ipcRenderer.invoke(IPC.navOpen),
+    close: () => ipcRenderer.invoke(IPC.navClose),
+    toggle: () => ipcRenderer.invoke(IPC.navToggle),
+    setOptions: (patch) => ipcRenderer.invoke(IPC.navSetOptions, patch),
+    browseLog: () => ipcRenderer.invoke(IPC.navBrowseLog),
+    onState: (cb) => {
+      const handler = (_e: unknown, st: unknown): void => cb(st as never)
+      ipcRenderer.on(IPC.navState, handler)
+      return () => ipcRenderer.removeListener(IPC.navState, handler)
+    }
   }
 }
 

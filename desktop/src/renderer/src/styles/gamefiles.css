@@ -237,6 +237,17 @@
   letter-spacing: 0.04em;
   color: var(--fg);
 }
+.gp-hud-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gp-hud-controls {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 /* .btn.sm 已收编至全局 controls.css */
 /* ---- 操作区 + 进度 ---- */
 .gp-actions {

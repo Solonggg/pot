@@ -550,6 +550,7 @@ export function makeDeps(sender: WebContents | null): ApplyDeps {
           viewDistance: toggles.viewDistance ?? 1,
           cxTabIcons: !!toggles.cxTabIcons,
           campaignRewards: !!toggles.campaignRewards,
+          minimapIconsBoost: !!toggles.minimapIconsBoost,
           fontReplace: toggles.fontReplace,
           clientLang: loadSettings().clientLang,
           overlay,

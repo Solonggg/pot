@@ -32,6 +32,7 @@ export interface L10nToggles {
   viewDistance?: import('@shared/gamefiles').ViewDistance
   cxTabIcons?: boolean
   campaignRewards?: boolean
+  minimapIconsBoost?: boolean
   fontReplace?: import('@shared/gamefiles').FontReplaceConfig
 }
 

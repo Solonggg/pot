@@ -56,6 +56,8 @@ export const OMEN_GREATER_ANNUL = 'Omen of Greater Annulment'
 export const OMEN_HOMO_CROWN = 'Omen of Homogenising Coronation'
 /** 深渊回响之兆：亵渎揭示选项可重掷一次 */
 export const OMEN_ECHOES = 'Omen of Abyssal Echoes'
+/** 光明之兆：湮灭石只移除亵渎词缀，用于亵渎未出目标时的清洗重洗 */
+export const OMEN_LIGHT = 'Omen of Light'
 /** 亵渎保证专属词预兆：Ulaman=领主 / Amanamu=诸侯 / Kurgal=黑血者（仅武器/饰品） */
 export const OMEN_LICH: Record<string, string> = {
   "Ulaman's": 'Omen of the Sovereign',

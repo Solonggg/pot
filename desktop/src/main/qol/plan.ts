@@ -24,6 +24,7 @@ import {
 } from './transforms'
 import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-icons'
 import { campaignRewardPaths, injectCampaignMapPins, injectCampaignWorldAreas } from './campaign-rewards'
+import { boostMinimapIcons, MINIMAP_ICONS_PATH } from './minimap-icons'
 import {
   inspectFontBuffer,
   patchBaseUiSettingsXml,
@@ -78,6 +79,8 @@ export interface QolPlanInput {
   cxTabIcons?: boolean
   /** 战役世界地图永久奖励标记（改客户端语言的 worldareas + mappins）。缺省视为关。 */
   campaignRewards?: boolean
+  /** 图内小地图关键导航图标强化（改 minimapicons.datc64）。缺省视为关。 */
+  minimapIconsBoost?: boolean
   /** 客户端字体替换（内置思源黑体加粗 / 本地自定义 .ttf/.otf）。缺省不替换。 */
   fontReplace?: FontReplaceConfig
   /** 游戏客户端语言（settings.clientLang，如 "traditional chinese"），决定改哪份语言表。缺省为繁中。 */
@@ -237,6 +240,15 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     const pinsLocBuf = p.pinsLoc === p.pinsEn ? pinsEnBuf : io.readFile(pinsLocDisk)
     const pinsAfter = injectCampaignMapPins(pinsEnBuf, pinsLocBuf, clientLang, undefined, input.datSchema)
     if (pinsAfter) reps.push({ path: p.pinsLoc, srcFile: io.writeTemp('campaign_mappins.datc64', pinsAfter) })
+  }
+
+  // ---- E2. 图内小地图关键导航图标强化（出入口/传送点/任务/Boss 放大 + 边缘指针 + 全图距离） ----
+  if (input.minimapIconsBoost) {
+    const ex = await io.extract([MINIMAP_ICONS_PATH])
+    const disk = ex[MINIMAP_ICONS_PATH]
+    if (!disk) throw new Error('小地图图标强化：minimapicons.datc64 缺失，可能版本未适配，请关闭该开关或等待更新')
+    const after = boostMinimapIcons(io.readFile(disk), undefined, input.datSchema)
+    if (after) reps.push({ path: MINIMAP_ICONS_PATH, srcFile: io.writeTemp('minimapicons.datc64', after) })
   }
 
   // ---- F. 客户端字体替换（semibold 内置免导字体 / custom 本地 .ttf/.otf） ----

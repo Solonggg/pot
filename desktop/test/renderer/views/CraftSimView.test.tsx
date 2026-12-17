@@ -523,4 +523,31 @@ describe('变体按钮去前缀 + 短名纯文本（设计 §27）', () => {
     const base = container.querySelector('.cs2-summary-base') as HTMLElement
     expect(base.textContent).toBe('手套·智') // 折叠态无组上下文，保留基底名
   })
+
+  it('右侧自动做装规划面板：可切换赛季插件、计算最优成本做法并切入交互试做沙盒', async () => {
+    const { container, findByText } = render(<CraftSimView lang="cn" />)
+    // 前一条用例把顶部基底栏置为折叠态（module-level persisted），先展开
+    const expandBtn = container.querySelector('[data-action="expand-setup"]')
+    if (expandBtn) fireEvent.click(expandBtn)
+    pickBase(container, 'Wand')
+    // 点选第一条前缀词作为目标
+    fireEvent.click(prefixRows(container)[0])
+    // 切换深渊插件开关
+    const abyssBtn = container.querySelector('[data-plugin="abyss"]') as HTMLButtonElement
+    expect(abyssBtn.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(abyssBtn)
+    expect(abyssBtn.getAttribute('aria-pressed')).toBe('false')
+    fireEvent.click(abyssBtn)
+    // 触发自动规划求解
+    fireEvent.click(container.querySelector('[data-action="solve-craft"]') as HTMLButtonElement)
+    expect(await findByText('期望总成本')).toBeTruthy()
+    expect(container.querySelectorAll('.cs2-strat-card').length).toBeGreaterThanOrEqual(1)
+    expect(container.querySelectorAll('.cs2-step-card').length).toBeGreaterThanOrEqual(1)
+    // 切到交互试做沙盒并看到推荐下一步
+    const sandboxTab = [...container.querySelectorAll('[role="tab"]')].find((el) =>
+      el.textContent?.includes('交互试做沙盒')
+    ) as HTMLButtonElement
+    fireEvent.click(sandboxTab)
+    expect(await findByText('当前推荐下一步')).toBeTruthy()
+  })
 })

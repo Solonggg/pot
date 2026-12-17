@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react'
 import type { AppSettings } from '@shared/auth'
 import type { FontFileInspectResult, FontPreset, FontReplaceConfig, L10nOptions, ViewDistance } from '@shared/gamefiles'
+import type { NavHudState } from '@shared/ipc'
 import { normalizeAtlasMarks, resolveMarks, rumourEnabled } from '@shared/atlas-marks'
 import { GamePatchStatusCard } from '../components/GamePatchStatusCard'
 import { GamePatchActions } from '../components/GamePatchActions'
@@ -25,11 +26,22 @@ const DEFAULT_L10N: L10nOptions = {
   viewDistance: 1,
   cxTabIcons: false,
   campaignRewards: false,
+  minimapIconsBoost: false,
   fontReplace: DEFAULT_FONT
 }
 
 /** 补丁开关（顺序即渲染序）。 */
-const PATCH_TOGGLES = ['priceInject', 'minimapReveal', 'atlasReveal', 'cxTabIcons', 'campaignRewards'] as const
+const PATCH_TOGGLES = [
+  'priceInject',
+  'minimapReveal',
+  'atlasReveal',
+  'cxTabIcons',
+  'campaignRewards',
+  'minimapIconsBoost'
+] as const
+
+/** 浮窗透明度档位。 */
+const HUD_OPACITIES: readonly number[] = [0.7, 0.8, 0.92, 1]
 
 /** 视距倍率标签选项（1× 文案带「默认」后缀，取 i18n）。 */
 const VIEW_DISTANCES: readonly ViewDistance[] = [1, 1.1, 1.25, 1.5]
@@ -56,6 +68,7 @@ function pickOpts(o: Partial<L10nOptions> | undefined): L10nOptions {
     viewDistance: v.viewDistance ?? 1,
     cxTabIcons: !!v.cxTabIcons,
     campaignRewards: !!v.campaignRewards,
+    minimapIconsBoost: !!v.minimapIconsBoost,
     fontReplace: pickFont(v.fontReplace)
   }
 }
@@ -76,6 +89,23 @@ export function L10nView({
   const gp = useGamePatch()
   const [opts, setOpts] = useState<L10nOptions>(() => pickOpts(settings.l10nOptions))
   const [fontInspect, setFontInspect] = useState<FontFileInspectResult | null>(null)
+  const [hud, setHud] = useState<NavHudState | null>(null)
+
+  useEffect(() => {
+    const api = window.pot?.nav
+    if (!api) return
+    let active = true
+    void api.status().then((s) => {
+      if (active) setHud(s)
+    })
+    const off = api.onState((s) => {
+      if (active) setHud(s)
+    })
+    return () => {
+      active = false
+      off()
+    }
+  }, [])
 
   // 设置外部变更（如另一会话保存）时同步本地开关。
   useEffect(() => {
@@ -121,7 +151,11 @@ export function L10nView({
               disabled={gp.busy}
               onChange={(v) => commit({ ...opts, [k]: v })}
               label={t(`l10nView.toggle.${k}.title`)}
-              hint={k === 'campaignRewards' ? t('l10nView.toggle.campaignRewards.hint') : undefined}
+              hint={
+                k === 'campaignRewards' || k === 'minimapIconsBoost'
+                  ? t(`l10nView.toggle.${k}.hint`)
+                  : undefined
+              }
             />
           ))}
         </div>
@@ -247,6 +281,86 @@ export function L10nView({
           onRestore={() => void gp.restore('l10n')}
           canRestore={gp.status?.state === 'patched'}
         />
+      </section>
+
+      {/* 图内开荒导航 HUD 控制卡（零读内存，Client.txt 实时联动） */}
+      <section className="settings-card">
+        <div className="gp-card-head">
+          <div className="gp-hud-title-row">
+            <h3>{t('l10nView.hud.title')}</h3>
+            <span className={`gp-badge${hud?.open ? ' on' : ''}`}>
+              <span className="state-dot" />
+              {hud?.open ? t('l10nView.hud.stateOpen') : t('l10nView.hud.stateClosed')}
+            </span>
+          </div>
+          <button
+            type="button"
+            className={`btn small${hud?.open ? '' : ' primary'}`}
+            onClick={() => void window.pot?.nav?.toggle().then(setHud)}
+          >
+            {hud?.open ? t('l10nView.hud.close') : t('l10nView.hud.open')}
+          </button>
+        </div>
+
+        <p className="gp-font-hint">{t('l10nView.hud.desc')}</p>
+
+        <div className="gp-hud-controls">
+          <Switch
+            checked={hud?.clickThrough ?? false}
+            onChange={(v) => void window.pot?.nav?.setOptions({ clickThrough: v }).then(setHud)}
+            label={t('l10nView.hud.clickThrough')}
+            hint={t('l10nView.hud.clickThroughHint')}
+          />
+
+          <div className="switch-row">
+            <span className="switch-text">
+              <strong>{t('l10nView.hud.opacity')}</strong>
+            </span>
+            <div className="chip-list" role="radiogroup" aria-label={t('l10nView.hud.opacity')}>
+              {HUD_OPACITIES.map((op) => {
+                const cur = hud?.opacity ?? 0.92
+                const active = Math.abs(cur - op) < 0.04
+                return (
+                  <button
+                    key={op}
+                    type="button"
+                    className="chip"
+                    role="radio"
+                    aria-checked={active}
+                    aria-pressed={active}
+                    onClick={() => void window.pot?.nav?.setOptions({ opacity: op }).then(setHud)}
+                  >
+                    {Math.round(op * 100)}%
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="gp-font-custom">
+            <div className="gp-font-meta">
+              <span className="gp-font-name">{t('l10nView.hud.logLabel')}</span>
+              <span className={`gp-font-status ${hud?.logExists ? 'ok' : 'warn'}`}>
+                {hud?.logExists ? t('l10nView.hud.logOk') : t('l10nView.hud.logMissing')}
+              </span>
+              {hud?.logPath && (
+                <span className="gp-font-path" title={hud.logPath}>
+                  {hud.logPath}
+                </span>
+              )}
+              {hud?.detectedZone && (
+                <span className="gp-font-hint">{t('l10nView.hud.detected', { zone: hud.detectedZone })}</span>
+              )}
+            </div>
+            <button
+              type="button"
+              className="btn small"
+              onClick={() => void window.pot?.nav?.browseLog()}
+            >
+              {t('l10nView.hud.logPick')}
+            </button>
+          </div>
+        </div>
       </section>
 
       {/* 状态卡紧跟应用区之后（与特效页右栏顺序一致）。 */}
