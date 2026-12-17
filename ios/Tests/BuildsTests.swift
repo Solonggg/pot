@@ -22,6 +22,12 @@ struct BuildsTests {
         #expect(!cat.gems.isEmpty)
         #expect(!cat.uniques.isEmpty)
 
+        // 每个原型的职业/升华头像路径均可映射到真实规范路径
+        for arch in cat.archetypes {
+            #expect(buildClassIconPath(arch.classCode).hasPrefix("class-icons/"))
+            #expect(buildAscendancyIconPath(arch.ascendancy.en, fallbackClass: arch.classCode).hasPrefix("class-icons/"))
+        }
+
         // 拼音首字母与中英文搜索均可命中锐眼闪电箭矢
         let hitCn = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "闪电箭")
         let hitPy = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "rys")

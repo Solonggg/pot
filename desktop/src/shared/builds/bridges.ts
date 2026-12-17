@@ -140,3 +140,26 @@ export function applyBuildFilterHighlight(
     uniqueBases
   }
 }
+
+const KNOWN_ASCENDANCY_SLUGS = new Set([
+  'deadeye', 'pathfinder', 'amazon', 'spirit_walker', 'ritualist',
+  'assassin', 'infiltrator', 'martial_artist', 'invoker', 'acolyte_of_chayula',
+  'infernalist', 'blood_mage', 'lich', 'abyssal_lich',
+  'stormweaver', 'chronomancer', 'disciple_of_varashta',
+  'titan', 'warbringer', 'smith_of_kitava',
+  'master_at_arms', 'knight', 'tactician', 'witchhunter', 'gemling_legionnaire',
+  'oracle', 'shaman'
+])
+
+const iconSlug = (name: string): string => name.trim().toLowerCase().replace(/\s+/g, '_')
+
+/** 基础职业头像路径（shared/assets/class-icons/<slug>.webp） */
+export function buildClassIconPath(classCode: string): string {
+  return `class-icons/${iconSlug(classCode)}.webp`
+}
+
+/** 升华头像路径（优先升华头像，未知升华回退基础职业头像） */
+export function buildAscendancyIconPath(ascendancyEn: string, fallbackClass: string): string {
+  const slug = iconSlug(ascendancyEn)
+  return KNOWN_ASCENDANCY_SLUGS.has(slug) ? `class-icons/${slug}.webp` : buildClassIconPath(fallbackClass)
+}

@@ -9,7 +9,7 @@
  * author: wangjie
  */
 import { describe, it, expect, beforeAll } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { deflateSync, inflateSync } from 'node:zlib'
 import initSqlJs from 'sql.js'
@@ -21,6 +21,8 @@ import { DEFAULT_ITEM_FILTER } from '@shared/filter/model'
 import { generateFilter, validateFilter } from '@shared/filter/generate'
 import {
   applyBuildFilterHighlight,
+  buildAscendancyIconPath,
+  buildClassIconPath,
   buildEntryToIngameFile,
   buildNinjaUrl,
   buildToRegexBridge,
@@ -38,6 +40,7 @@ import {
 } from '@shared/builds'
 
 const DB_PATH = resolve(__dirname, '../../../shared/data/game.db')
+const ASSETS_DIR = resolve(__dirname, '../../../shared/assets')
 
 let gameData: GameData
 
@@ -74,6 +77,14 @@ describe('热门 Build 真库加载与做装联动（Schema v6）', () => {
     expect(transitions.has('direct')).toBe(true)
     expect(transitions.has('pivot')).toBe(true)
     expect(transitions.has('endgame_only')).toBe(true)
+
+    // 全部流派的职业与升华官方立绘均存在于 shared/assets/class-icons/
+    for (const arch of archetypes) {
+      const clsIcon = buildClassIconPath(arch.classCode)
+      const ascIcon = buildAscendancyIconPath(arch.ascendancy.en, arch.classCode)
+      expect(existsSync(resolve(ASSETS_DIR, clsIcon)), `missing ${clsIcon}`).toBe(true)
+      expect(existsSync(resolve(ASSETS_DIR, ascIcon)), `missing ${ascIcon}`).toBe(true)
+    }
   })
 
   it('全部内置黄装槽在 CraftSim 真实词缀池中 100% 命中且可求解', () => {

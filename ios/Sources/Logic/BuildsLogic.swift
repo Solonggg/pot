@@ -133,3 +133,33 @@ func rareSlotMarketQuery(slot: BuildSlotItem, tradeCategoryByClass: [String: Str
         defense: defense
     )
 }
+
+private func iconSlug(_ name: String) -> String {
+    name.trimmingCharacters(in: .whitespacesAndNewlines)
+        .lowercased()
+        .replacingOccurrences(of: " ", with: "_")
+}
+
+/// 基础职业头像相对路径（shared/assets/class-icons/<slug>.webp）
+func buildClassIconPath(_ classCode: String) -> String {
+    "class-icons/\(iconSlug(classCode)).webp"
+}
+
+/// 升华职业头像相对路径（优先升华头像，未知升华回退基础职业头像）
+private let knownAscendancySlugs: Set<String> = [
+    "deadeye", "pathfinder", "amazon", "spirit_walker", "ritualist",
+    "assassin", "infiltrator", "martial_artist", "invoker", "acolyte_of_chayula",
+    "infernalist", "blood_mage", "lich", "abyssal_lich",
+    "stormweaver", "chronomancer", "disciple_of_varashta",
+    "titan", "warbringer", "smith_of_kitava",
+    "master_at_arms", "knight", "tactician", "witchhunter", "gemling_legionnaire",
+    "oracle", "shaman"
+]
+
+func buildAscendancyIconPath(_ ascendancyEn: String, fallbackClass: String) -> String {
+    let slug = iconSlug(ascendancyEn)
+    if knownAscendancySlugs.contains(slug) {
+        return "class-icons/\(slug).webp"
+    }
+    return buildClassIconPath(fallbackClass)
+}

@@ -47,7 +47,7 @@ function resolveAssetFile(name: string): string | null {
 }
 
 /** 允许作为一级子目录的分类名（与 shared/assets 结构一致）。 */
-const ASSET_DIRS = new Set(['skill-icons', 'hover-art', 'ui', 'ui-kit', 'item-icons', 'unique-icons'])
+const ASSET_DIRS = new Set(['skill-icons', 'hover-art', 'ui', 'ui-kit', 'item-icons', 'unique-icons', 'class-icons'])
 
 /**
  * 校验本地素材相对路径，防路径穿越：拒绝 `\` `:` `..`；

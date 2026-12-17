@@ -50,6 +50,16 @@
   gap: 5px;
   flex-wrap: wrap;
 }
+.bd-class-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.bd-class-chip-img {
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
 
 .bd-toast {
   padding: 7px 12px;
@@ -132,6 +142,46 @@
   display: flex;
   align-items: center;
   gap: 9px;
+}
+
+.bd-card-portraits {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.bd-portrait-img {
+  width: 36px;
+  height: 36px;
+  border-radius: 5px;
+  object-fit: cover;
+  border: 1px solid var(--gold-line);
+  background: var(--field-bg);
+}
+.bd-card-skill-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--field-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.bd-hero-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.bd-hero-portrait {
+  width: 46px;
+  height: 46px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--gold-line);
+  background: var(--field-bg);
 }
 
 .bd-card-icon {

@@ -49,6 +49,7 @@ describe('manifest-update 纯逻辑', () => {
     expect(isSafeAssetRelPath('unique-icons/bar.webp')).toBe(true)
     expect(isSafeAssetRelPath('skill-icons/baz.webp')).toBe(true)
     expect(isSafeAssetRelPath('hover-art/qux.webp')).toBe(true)
+    expect(isSafeAssetRelPath('class-icons/deadeye.webp')).toBe(true)
     expect(isSafeAssetRelPath('../secret.txt')).toBe(false)
     expect(isSafeAssetRelPath('item-icons/../../evil.webp')).toBe(false)
     expect(isSafeAssetRelPath('unknown-dir/a.webp')).toBe(false)

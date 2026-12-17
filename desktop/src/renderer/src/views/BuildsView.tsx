@@ -10,6 +10,8 @@
 import { useEffect, useMemo, useState, type MouseEvent } from 'react'
 import {
   applyBuildFilterHighlight,
+  buildAscendancyIconPath,
+  buildClassIconPath,
   buildEntryToIngameFile,
   buildNinjaUrl,
   buildToRegexBridge,
@@ -534,10 +536,11 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
             <button
               key={cls}
               type="button"
-              className={`chip${classFilter === cls ? ' active' : ''}`}
+              className={`chip bd-class-chip${classFilter === cls ? ' active' : ''}`}
               onClick={() => setClassFilter(cls)}
             >
-              {pickTri(CLASS_LABELS[cls], lang) || cls}
+              <img className="bd-class-chip-img" src={fxAssetSrc(buildClassIconPath(cls))} alt="" width={16} height={16} />
+              <span>{pickTri(CLASS_LABELS[cls], lang) || cls}</span>
             </button>
           ))}
         </div>
@@ -606,11 +609,18 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 }}
               >
                 <div className="bd-card-top">
-                  <span className="bd-card-icon">
-                    {mainGem?.icon ? (
-                      <img src={fxAssetSrc(mainGem.icon)} alt="" width={32} height={32} />
-                    ) : (
-                      <span className="bd-icon-fallback">B</span>
+                  <span className="bd-card-portraits">
+                    <img
+                      className="bd-portrait-img"
+                      src={fxAssetSrc(buildAscendancyIconPath(arch.ascendancy.en, arch.classCode))}
+                      alt=""
+                      width={34}
+                      height={34}
+                    />
+                    {mainGem?.icon && (
+                      <span className="bd-card-skill-badge">
+                        <img src={fxAssetSrc(mainGem.icon)} alt="" width={24} height={24} />
+                      </span>
                     )}
                   </span>
                   <div className="bd-card-head">
@@ -771,17 +781,26 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
               <div className="bd-hero">
                 <div className="bd-hero-top">
                   <div className="bd-hero-id">
-                    {activeEntry.mainSkillId != null && buildsCatalog.gems[activeEntry.mainSkillId]?.icon && (
+                    <div className="bd-hero-icons">
                       <img
-                        className="bd-hero-icon"
-                        src={fxAssetSrc(buildsCatalog.gems[activeEntry.mainSkillId].icon!)}
+                        className="bd-hero-portrait"
+                        src={fxAssetSrc(buildAscendancyIconPath(activeArch.ascendancy.en, activeArch.classCode))}
                         alt=""
                         width={46}
                         height={46}
-                        onMouseEnter={(ev) => handleGemHover(activeEntry.mainSkillId, ev)}
-                        onMouseLeave={() => setHoverTip(null)}
                       />
-                    )}
+                      {activeEntry.mainSkillId != null && buildsCatalog.gems[activeEntry.mainSkillId]?.icon && (
+                        <img
+                          className="bd-hero-icon"
+                          src={fxAssetSrc(buildsCatalog.gems[activeEntry.mainSkillId].icon!)}
+                          alt=""
+                          width={38}
+                          height={38}
+                          onMouseEnter={(ev) => handleGemHover(activeEntry.mainSkillId, ev)}
+                          onMouseLeave={() => setHoverTip(null)}
+                        />
+                      )}
+                    </div>
                     <div>
                       <div className="bd-hero-title-row">
                         <h2 className="bd-hero-title">{pickTri(activeEntry.title, lang)}</h2>

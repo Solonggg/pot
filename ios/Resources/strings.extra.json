@@ -734,6 +734,51 @@
   "tw": "Build",
   "en": "Builds"
  },
+ "ios.builds.switchStandard": {
+  "cn": "切换常驻经典库",
+  "tw": "切換常駐經典庫",
+  "en": "Switch to Standard"
+ },
+ "ios.builds.switchSeason": {
+  "cn": "返回当季验证库",
+  "tw": "返回當季驗證庫",
+  "en": "Back to Season"
+ },
+ "ios.builds.standardBanner": {
+  "cn": "当前为常驻经典库（跨赛季底稿）· 点右上角返回当季",
+  "tw": "目前為常駐經典庫（跨賽季底稿）· 點右上角返回當季",
+  "en": "Viewing Standard Library · tap top-right for Season"
+ },
+ "ios.builds.scope.all": {
+  "cn": "全部",
+  "tw": "全部",
+  "en": "All"
+ },
+ "ios.builds.scope.starter": {
+  "cn": "开荒",
+  "tw": "開荒",
+  "en": "Starter"
+ },
+ "ios.builds.scope.endgame": {
+  "cn": "后期",
+  "tw": "後期",
+  "en": "Endgame"
+ },
+ "ios.builds.trShort.direct": {
+  "cn": "开荒直通",
+  "tw": "開荒直通",
+  "en": "Direct"
+ },
+ "ios.builds.trShort.pivot": {
+  "cn": "平滑转型",
+  "tw": "平滑轉型",
+  "en": "Pivot"
+ },
+ "ios.builds.trShort.endgame_only": {
+  "cn": "仅后期",
+  "tw": "僅後期",
+  "en": "Endgame only"
+ },
  "ios.craft.capPrefix": {
   "cn": "前缀{n}",
   "tw": "前綴{n}",

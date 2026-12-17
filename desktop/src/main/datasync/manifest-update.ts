@@ -32,7 +32,7 @@ import { sharedPath } from '../lib/paths'
 export const SUPPORTED_SCHEMA_VERSION = 6
 
 const DEFAULT_RAW_BASE = 'https://raw.githubusercontent.com/Solonggg/pot/main'
-const ALLOWED_ASSET_DIRS = new Set(['item-icons', 'unique-icons', 'skill-icons', 'hover-art'])
+const ALLOWED_ASSET_DIRS = new Set(['item-icons', 'unique-icons', 'skill-icons', 'class-icons', 'hover-art'])
 const UA = 'Pot/0.1 (manifest-updater)'
 
 export interface RemoteManifest {
