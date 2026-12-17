@@ -651,6 +651,9 @@ struct CraftScreen: View {
         HStack(spacing: 8) {
             Button { store.present { CraftBaseSheet(model: model) } } label: {
                 HStack(spacing: 6) {
+                    Image(systemName: "line.3.horizontal.decrease")
+                        .font(.system(size: 11.5, weight: .medium))
+                        .foregroundStyle(Palette.muted)
                     Text(variantTitle.isEmpty ? store.t("ios.craft.pickBase") : variantTitle)
                         .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(Palette.fg)
@@ -660,9 +663,6 @@ struct CraftScreen: View {
                         .foregroundStyle(Palette.muted)
                         .lineLimit(1)
                     Spacer(minLength: 4)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundStyle(Palette.muted)
                 }
                 .padding(.horizontal, 12)
                 .frame(height: 36)
@@ -752,7 +752,12 @@ struct CraftScreen: View {
                 && ($0 != .bone || !CraftCatalog.boneGrades(model.item.classCode).isEmpty)
                 && ($0.socketCategory == nil || !model.options($0).isEmpty)
         }
+        let hasGradedFamily = kinds.contains { $0.grades.count > 1 }
         let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
+        let rowCount = hasGradedFamily
+            ? (kinds.map(\.grades.count).max() ?? 1)
+            : max(1, (tiles.count + 3) / 4)
+        let dockGridHeight: CGFloat = rowCount >= 3 ? 232 : rowCount == 2 ? 158 : 84
         let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
 
         return VStack(spacing: 0) {
@@ -793,15 +798,30 @@ struct CraftScreen: View {
 
             Hairline()
 
-            // 纯净透明通货台：去亮灰方块底，通货原画直接落于玄铁暗底之上
+            // 纯净透明通货台：含分档通货（基础/稀有）按同类别竖排（普通→高阶→完美一列），单档通货按 4 列网格
             ScrollView(showsIndicators: false) {
-                LazyVGrid(columns: cols, spacing: 6) {
-                    ForEach(tiles) { t in tile(t) }
+                Group {
+                    if hasGradedFamily {
+                        HStack(alignment: .top, spacing: 6) {
+                            ForEach(kinds) { k in
+                                VStack(spacing: 6) {
+                                    ForEach(k.grades.indices, id: \.self) { g in
+                                        tile(CraftTile(kind: k, grade: g))
+                                    }
+                                }
+                                .frame(maxWidth: .infinity)
+                            }
+                        }
+                    } else {
+                        LazyVGrid(columns: cols, spacing: 6) {
+                            ForEach(tiles) { t in tile(t) }
+                        }
+                    }
                 }
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
             }
-            .frame(height: tiles.count > 8 ? 232 : tiles.count > 4 ? 158 : 84)
+            .frame(height: dockGridHeight)
         }
         .background(Palette.bgDeep)
     }

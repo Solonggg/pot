@@ -23,19 +23,24 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         super.init()
     }
 
-    /// 用 /api/profile 确认登录，结果写回账号名
+    /// 用 /api/profile 确认登录，结果写回账号名；登录态刚恢复时重置隐藏网页以同步最新 Cookie
     @discardableResult
     func verify(in view: WKWebView? = nil) async -> Bool {
+        let wasLoggedIn = accountName != nil
         let result = try? await fetch("GET", Self.origin + "/api/profile", body: nil, in: view)
         let name = result.flatMap { r -> String? in
             guard r.status == 200 else { return nil }
             return (try? JSONSerialization.jsonObject(with: r.data) as? [String: Any])?["name"] as? String
         }
-        setAccount(name.flatMap { $0.isEmpty ? nil : $0 })
+        let next = name.flatMap { $0.isEmpty ? nil : $0 }
+        setAccount(next)
+        if view != nil, next != nil, !wasLoggedIn || web != nil {
+            resetHiddenPage()
+        }
         return accountName != nil
     }
 
-    /// 请求失败时视为未登录
+    /// 请求确认失活时视为未登录
     func markLoggedOut() { setAccount(nil) }
 
     /// 退出：清掉 pathofexile.com 的全部 Cookie
@@ -44,11 +49,16 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         for cookie in await store.allCookies() where cookie.domain.hasSuffix("pathofexile.com") {
             await store.deleteCookie(cookie)
         }
+        resetHiddenPage(reason: "已退出登录")
+        setAccount(nil)
+    }
+
+    private func resetHiddenPage(reason: String = "会话已刷新，请重试") {
         web?.stopLoading()
         web?.navigationDelegate = nil
+        web?.removeFromSuperview()
         web = nil
-        failLoading(TradeError.network("已退出登录"))
-        setAccount(nil)
+        failLoading(TradeError.network(reason))
     }
 
     private func setAccount(_ name: String?) {
@@ -56,15 +66,24 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         UserDefaults.standard.set(name, forKey: Self.nameKey)
     }
 
-    /// 在官网页面里发请求；view 为空时用隐藏网页
+    /// 在官网页面里发请求；view 为空时用隐藏网页（带官方 AJAX 必需的 X-Requested-With、Accept 与同源 trade2 Referer）
     func fetch(_ method: String, _ url: String, body: Data?, in view: WKWebView? = nil) async throws -> (status: Int, headers: [String: String], data: Data) {
         let page: WKWebView
+        let isHidden = view == nil
         if let view { page = view } else { page = try await hiddenPage() }
         let js = """
         const ac = new AbortController();
         const timer = setTimeout(() => ac.abort(), 15000);
         try {
-            const r = await fetch(url, { method, credentials: 'include', signal: ac.signal, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body || undefined });
+            if (isHidden && !location.pathname.startsWith('/trade2/')) {
+                try { history.replaceState(null, '', '/trade2/search/poe2'); } catch (_) {}
+            }
+            const reqHeaders = {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json, text/javascript, */*; q=0.01'
+            };
+            if (body) reqHeaders['Content-Type'] = 'application/json';
+            const r = await fetch(url, { method, credentials: 'include', signal: ac.signal, headers: reqHeaders, body: body || undefined });
             const headers = {};
             r.headers.forEach((v, k) => { headers[k] = v; });
             return { status: r.status, headers, body: await r.text() };
@@ -72,7 +91,12 @@ final class TradeSession: NSObject, WKNavigationDelegate {
             clearTimeout(timer);
         }
         """
-        let args: [String: Any] = ["url": url, "method": method, "body": body.flatMap { String(data: $0, encoding: .utf8) } ?? ""]
+        let args: [String: Any] = [
+            "url": url,
+            "method": method,
+            "body": body.flatMap { String(data: $0, encoding: .utf8) } ?? "",
+            "isHidden": isHidden
+        ]
         let value: Any?
         do {
             value = try await page.callAsyncJavaScript(js, arguments: args, contentWorld: .defaultClient)
@@ -85,18 +109,25 @@ final class TradeSession: NSObject, WKNavigationDelegate {
         return (status, obj["headers"] as? [String: String] ?? [:], Data((obj["body"] as? String ?? "").utf8))
     }
 
-    /// 隐藏网页：打开一个官网小页面取得同源环境，支持任务取消与 WebContent 进程崩溃恢复
+    /// 隐藏网页：挂载到当前窗口（0.01 透明不可点）防止 iOS 挂起 WebContent 进程，支持任务取消与崩溃恢复
     private func hiddenPage() async throws -> WKWebView {
-        if let web, !web.isLoading, web.url?.host()?.hasSuffix("pathofexile.com") == true { return web }
+        if let web, !web.isLoading, web.url?.host()?.hasSuffix("pathofexile.com") == true {
+            attachToKeyWindowIfNeeded(web)
+            return web
+        }
         if web == nil || (!web!.isLoading && web?.url?.host()?.hasSuffix("pathofexile.com") != true) {
             web?.stopLoading()
             web?.navigationDelegate = nil
+            web?.removeFromSuperview()
             let config = WKWebViewConfiguration()
             config.websiteDataStore = .default()
             let view = WKWebView(frame: CGRect(x: 0, y: 0, width: 1, height: 1), configuration: config)
+            view.alpha = 0.01
+            view.isUserInteractionEnabled = false
             view.navigationDelegate = self
+            attachToKeyWindowIfNeeded(view)
             web = view
-            view.load(URLRequest(url: URL(string: Self.origin + "/api/trade2/data/leagues")!, timeoutInterval: 15))
+            view.load(URLRequest(url: URL(string: Self.origin + "/api/profile")!, timeoutInterval: 15))
         }
         let id = UUID()
         return try await withTaskCancellationHandler {
@@ -157,6 +188,13 @@ final class TradeSession: NSObject, WKNavigationDelegate {
             web = nil
         }
         failLoading(TradeError.network(error.localizedDescription))
+    }
+
+    private func attachToKeyWindowIfNeeded(_ view: WKWebView) {
+        guard view.superview == nil else { return }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let window = scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.flatMap(\.windows).first
+        window?.addSubview(view)
     }
 
     private func failLoading(_ error: Error) {

@@ -167,33 +167,73 @@ struct MarketListingSheet: View {
         }
     }
 
-    /// 前往藏身处：挂单没带传送凭据时（搜索时未登录）按 id 重取一次；仅 401/403 或确认为已登录却无凭据时提示重新登录，网络/限流/已售错不登出
+    /// 前往藏身处：
+    /// - 本地无登录态时先静默校验一次 WebKit 会话，避免有效 Cookie 误弹登录；
+    /// - 缺少凭据或旧凭据过期（5 分钟 TTL）时按 queryId 重取最新 hideout_token 重试一次；
+    /// - 遇 401/403 先核实 /api/profile：仅会话真的失效才弹窗重新登录，已登录时透出官网真实原因，杜绝无限重登循环。
     private func travel() async {
-        guard store.trade.loggedIn else { askLogin = true; return }
         traveled = false
         travelError = nil
+        if !store.trade.loggedIn {
+            let ok = await store.trade.verify()
+            guard ok else {
+                traveled = nil
+                askLogin = true
+                return
+            }
+        }
+        let queryId = link?.lastPathComponent
+        func fetchFreshToken() async throws -> String? {
+            guard let queryId else { return nil }
+            let fetched = try await store.tradeApi.fetch(ids: [result.id], queryId: queryId)
+            return fetched.first?.listing.hideoutToken
+        }
         do {
             var token = listing.hideoutToken
-            if token == nil, let queryId = link?.lastPathComponent {
-                let fetched = try await store.tradeApi.fetch(ids: [result.id], queryId: queryId)
-                guard let latest = fetched.first else {
-                    traveled = nil
-                    travelError = store.t("ios.market.failed")
+            var refreshed = false
+            if token == nil {
+                token = try await fetchFreshToken()
+                refreshed = true
+            }
+            guard let activeToken = token else {
+                traveled = nil
+                let stillIn = await store.trade.verify()
+                if !stillIn {
+                    askLogin = true
+                } else {
+                    travelError = store.lang == .en
+                        ? "No hideout token returned. Item may be sold — try searching again."
+                        : store.lang == .tw
+                            ? "未取得傳送憑據，物品可能已售出，請重新搜尋再試"
+                            : "未获取到传送凭据，物品可能已售出，请重新搜索再试"
+                }
+                return
+            }
+            do {
+                try await store.tradeApi.travel(token: activeToken)
+                traveled = true
+            } catch let e as TradeError {
+                // 已有凭据超过 5 分钟 TTL 失效时，自动按 id 重取一次最新凭据并重试
+                if !refreshed, case .http(let code, _) = e, code == 400 || code == 403 || code == 404,
+                   let fresh = try? await fetchFreshToken(), fresh != activeToken {
+                    try await store.tradeApi.travel(token: fresh)
+                    traveled = true
                     return
                 }
-                token = latest.listing.hideoutToken
+                throw e
             }
-            guard let token else { throw TradeError.http(401, "") }
-            try await store.tradeApi.travel(token: token)
-            traveled = true
         } catch is CancellationError {
             traveled = nil
         } catch let e as TradeError {
             traveled = nil
             switch e {
-            case .http(401, _), .http(403, _):
-                store.trade.markLoggedOut()
-                askLogin = true
+            case .http(401, let msg), .http(403, let msg):
+                let stillIn = await store.trade.verify()
+                if !stillIn {
+                    askLogin = true
+                } else {
+                    travelError = msg.isEmpty ? store.t("ios.market.failed") : msg
+                }
             case .limited(let until):
                 travelError = store.t("ios.market.limited", ["n": "\(max(1, Int(until.timeIntervalSinceNow.rounded(.up))))"])
             case .network(let msg), .http(_, let msg):

@@ -171,7 +171,10 @@ final class TradeApi: @unchecked Sendable {
         if let web, await web.loggedIn {
             limiter.record(policy)
             let r = try await web.fetch(body == nil ? "GET" : "POST", TradeApi.base + path, body: body)
-            if r.status == 401 { await web.markLoggedOut() }
+            if r.status == 401 {
+                // 仅在 /api/profile 也确认失效时才清理登录态，避免单次接口误报把已登录用户踢出
+                _ = await web.verify()
+            }
             return try check(policy, status: r.status, data: r.data,
                              header: { r.headers[$0.lowercased()] })
         }

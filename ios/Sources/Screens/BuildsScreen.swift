@@ -128,7 +128,6 @@ struct BuildsScreen: View {
                     text: $query,
                     prompt: store.t("builds.search.placeholder"),
                     filterTitle: filterPillTitle,
-                    filterSystemImage: "line.3.horizontal.decrease",
                     filterActive: hasFilter,
                     onFilterTap: showFilterSheet
                 )

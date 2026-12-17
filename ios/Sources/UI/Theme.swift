@@ -271,17 +271,12 @@ struct CompactSearchFilterBar: View {
 
             if let filterTitle, let onFilterTap {
                 Button(action: onFilterTap) {
-                    HStack(spacing: 4) {
-                        if let icon = filterSystemImage {
-                            Image(systemName: icon)
-                                .font(.system(size: 11.5, weight: .medium))
-                        }
+                    HStack(spacing: 5) {
+                        Image(systemName: filterSystemImage ?? "line.3.horizontal.decrease")
+                            .font(.system(size: 11.5, weight: .medium))
                         Text(filterTitle)
                             .font(.system(size: 12.5, weight: filterActive ? .semibold : .medium))
                             .lineLimit(1)
-                        Image(systemName: "chevron.down")
-                            .font(.system(size: 9.5, weight: .semibold))
-                            .opacity(0.65)
                     }
                     .foregroundStyle(filterActive ? Palette.goldBright : Palette.fg2)
                     .padding(.horizontal, 11)
