@@ -226,10 +226,10 @@ struct ItemsScreen: View {
         }
     }
 
-    /// 详情：分组样式的物品卡，卡头带分类名。
+    /// 详情：融入全站统一 BottomSheet 的物品卡，卡头带分类名。
     private func showDetail(_ item: ItemEntry) {
         let card = item.card(store.lang), category = store.t("items.cls.\(item.cls)")
-        store.present(floating: true) { ItemCardView(card: card, category: category) }
+        store.present { ItemCardView(card: card, category: category) }
     }
 
     /// 切语言时在后台重排分类桶，避免阻塞主线程。

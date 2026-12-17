@@ -1,11 +1,11 @@
-// 物品详情弹窗（Pot iOS 3.0 · 低色块 · 精准结构线 · 透明物品图）：
-//   - 外壳升级为 surface2 浮层 + 顶部 7% 稀有度柔光 + 极轻稀有度微光棱边 + Elevation.modal 双层投影 + 22pt 连续圆角；
-//   - 物品图标背景全透明（无方块底，仅轻自然投影防暗图融底），本地小图同步直出、远程图直命内存缓存，0 帧占位闪烁；
-//   - 内部零灰方块、零逐行网格线，仅在「卡头下」与「底部附加区上」保留极轻 0.5pt 结构细线。
+// 物品详情内容（融入全站统一 BottomSheet 体系，与市集挂单/分类弹层共享同一哑光深层壳体）：
+//   - 无悬空浮卡、无四周发光彩框、无顶部聚光灯渐变、无重复把手，完全贴合全站低色块克制美学；
+//   - 物品图标背景全透明（无方块底，仅轻自然投影防暗图融底），本地小图同步直出、远程图直命内存缓存；
+//   - 词缀去除多余小圆点，与做装卡、市集详情及词缀页保持一致的无圆点纯净排版，仅在「卡头下」与「底部附加区上」留 0.5pt 轻结构线。
 // author: wangjie
 import SwiftUI
 
-/// 名字与顶光着色：普通、传奇、通货、宝石。
+/// 名字着色：普通、传奇、通货、宝石。
 enum HeaderStyle { case normal, unique, currency, gem }
 
 /// 一张详情卡的内容：名称、传奇基底、图标（包内或远程）、着色与正文行。
@@ -40,12 +40,6 @@ struct ItemCardView<Footer: View>: View {
     var body: some View {
         let s = sections
         VStack(alignment: .leading, spacing: 0) {
-            Capsule()
-                .fill(Color.white.opacity(0.16))
-                .frame(width: 34, height: 3.5)
-                .frame(maxWidth: .infinity)
-                .padding(.bottom, 14)
-
             header(s)
 
             if hasBodyContent {
@@ -56,8 +50,8 @@ struct ItemCardView<Footer: View>: View {
                     propsBlock(s)
                     if !s.implicits.isEmpty {
                         sectionBlock(store.t("ios.card.implicit")) {
-                            VStack(alignment: .leading, spacing: 6) {
-                                ForEach(Array(s.implicits.enumerated()), id: \.offset) { modRow($1, implicit: true) }
+                            VStack(alignment: .leading, spacing: 5) {
+                                ForEach(Array(s.implicits.enumerated()), id: \.offset) { modRow($1) }
                             }
                         }
                     }
@@ -65,13 +59,11 @@ struct ItemCardView<Footer: View>: View {
                     if card.style != .gem, !s.desc.isEmpty { descBlock(s.desc) }
                     if !s.flavour.isEmpty {
                         Text(s.flavour.joined(separator: "\n"))
-                            .font(.system(size: 12.5))
+                            .font(.system(size: 12.5).italic())
                             .lineSpacing(3)
-                            .foregroundStyle(Palette.unique.opacity(0.80))
-                            .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
+                            .foregroundStyle(Palette.unique.opacity(0.68))
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 2)
-                            .padding(.horizontal, 6)
                     }
                 }
             }
@@ -81,28 +73,7 @@ struct ItemCardView<Footer: View>: View {
                 footer
             }
         }
-        .padding(.horizontal, 18)
-        .padding(.top, 12)
-        .padding(.bottom, 18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            ZStack(alignment: .top) {
-                continuousRect(Radius.sheet).fill(Palette.surface2)
-                RadialGradient(
-                    colors: [accentColor.opacity(0.085), accentColor.opacity(0)],
-                    center: UnitPoint(x: 0.5, y: 0.0),
-                    startRadius: 4,
-                    endRadius: 210
-                )
-                .clipShape(continuousRect(Radius.sheet))
-            }
-        }
-        .overlay(
-            continuousRect(Radius.sheet)
-                .strokeBorder(rimColor, lineWidth: 0.5)
-        )
-        .shadow(color: .black.opacity(0.45), radius: 6, y: 4)
-        .shadow(color: .black.opacity(0.62), radius: 26, y: 14)
     }
 
     // MARK: 稀有度色彩
@@ -116,39 +87,23 @@ struct ItemCardView<Footer: View>: View {
         }
     }
 
-    private var accentColor: Color {
-        switch card.style {
-        case .unique: Palette.unique
-        case .currency: Palette.gold
-        case .gem: Palette.gem
-        case .normal: Palette.fg
-        }
-    }
-
-    private var rimColor: Color {
-        switch card.style {
-        case .normal: Palette.rimLight
-        default: accentColor.opacity(Alpha.accentRim)
-        }
-    }
-
-    // MARK: 卡头（透明物品图 + 标题 + 轻文字元信息，去灰胶囊与图框）
+    // MARK: 卡头（透明物品原画 + 稀有度标题 + 轻文字元信息，与市集详情同源）
 
     private func header(_ s: CardSections) -> some View {
         let sub = [card.base, category ?? s.category].compactMap { $0 }.filter { !$0.isEmpty }
         let meta = s.tags + (s.reqs.first?.items ?? [])
-        return HStack(alignment: .center, spacing: 14) {
+        return HStack(alignment: .center, spacing: 12) {
             Group {
                 if let icon = card.icon {
-                    BundleImage(path: icon, size: 54, sync: true)
+                    BundleImage(path: icon, size: 50, sync: true)
                 } else if let url = card.remoteIcon {
-                    RemoteIcon(url: url, size: 54)
+                    RemoteIcon(url: url, size: 50)
                 } else {
-                    IconPlaceholder(size: 54)
+                    IconPlaceholder(size: 50)
                 }
             }
-            .frame(width: 56, height: 56)
-            .shadow(color: .black.opacity(0.48), radius: 6, y: 3)
+            .frame(width: 52, height: 52)
+            .shadow(color: .black.opacity(0.42), radius: 5, y: 2)
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(card.name)
@@ -165,22 +120,22 @@ struct ItemCardView<Footer: View>: View {
                         .font(.system(size: 11.5))
                         .foregroundStyle(Palette.fg2)
                         .lineSpacing(2)
-                        .padding(.top, 2)
+                        .padding(.top, 1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    // MARK: 正文块（零嵌套灰块，纯留白与排版层级）
+    // MARK: 正文块（零嵌套灰块、零圆点装饰、纯留白与排版层级）
 
     private func sectionBlock<Content: View>(_ title: String?, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
+        VStack(alignment: .leading, spacing: 6) {
             if let title, !title.isEmpty {
                 Text(title)
                     .font(.system(size: 11, weight: .semibold))
                     .foregroundStyle(Palette.faint)
-                    .tracking(0.6)
+                    .tracking(0.5)
             }
             content()
         }
@@ -191,7 +146,7 @@ struct ItemCardView<Footer: View>: View {
         let reqs = Array(s.reqs.dropFirst())
         if !s.props.isEmpty || !reqs.isEmpty {
             sectionBlock(store.t("ios.card.props")) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 5) {
                     ForEach(Array(s.props.enumerated()), id: \.offset) { _, p in
                         propRow(p.label.isEmpty ? nil : styled(p.label, "label"), styled(p.value, "prop"))
                     }
@@ -220,27 +175,20 @@ struct ItemCardView<Footer: View>: View {
     private func modGroups(_ groups: [CardModGroup]) -> some View {
         ForEach(Array(groups.enumerated()), id: \.offset) { _, g in
             sectionBlock(g.title) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 5) {
                     ForEach(Array(g.lines.enumerated()), id: \.offset) { _, line in
-                        modRow(line, implicit: false)
+                        modRow(line)
                     }
                 }
             }
         }
     }
 
-    private func modRow(_ line: Line, implicit: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 9) {
-            Circle()
-                .strokeBorder(baseColor(line.k).opacity(0.85), lineWidth: implicit ? 1 : 0)
-                .background(Circle().fill(implicit ? .clear : baseColor(line.k).opacity(0.85)))
-                .frame(width: 5, height: 5)
-                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 1 }
-            styled(line.s ?? [], line.k)
-                .font(.system(size: 13.5))
-                .lineSpacing(2.5)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
+    private func modRow(_ line: Line) -> some View {
+        styled(line.s ?? [], line.k)
+            .font(.system(size: 13.5))
+            .lineSpacing(2.5)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func descBlock(_ lines: [Line]) -> some View {

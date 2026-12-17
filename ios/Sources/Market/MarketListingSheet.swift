@@ -80,9 +80,11 @@ struct MarketListingSheet: View {
     }
 
     private var mods: some View {
-        MarketItemSections(item: item, lines: lines, classCode: classCode, showEmpty: true)
-            .padding(12)
-            .background(Palette.surface3, in: continuousRect(Radius.md))
+        VStack(alignment: .leading, spacing: 12) {
+            Hairline()
+            MarketItemSections(item: item, lines: lines, classCode: classCode, showEmpty: true)
+            Hairline()
+        }
     }
 
     private var seller: some View {

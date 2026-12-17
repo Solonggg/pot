@@ -667,31 +667,38 @@ struct PotSegment<Value: Hashable>: View {
     }
 }
 
-// MARK: - 统一线宽的 4-Tab 矢量图标（24×24 光学栅格 · 统一线宽与圆角笔触）
+// MARK: - 统一线宽的 4-Tab 矢量图标（24×24 光学栅格 · 饱满圆角笔触 + 选中态暖金双色微填）
 
 enum TabGlyphKind: String {
     case economy, builds, craft, codex
 }
 
-/// 自绘 4 枚同源细线矢量图标，保证「行情走势 · 交叉双剑 · 锻造锤 · 百科书」线宽、圆头与视觉重量 100% 和谐一致。
+/// 自绘 4 枚同源矢量图标（行情走势 · 交叉双剑 · 锻造锤 · 百科典籍）：
+/// 未选 2.05pt 稳重等宽描边；选中 2.2pt 亮金描边 + 柔和暖金双色内填，四枚视觉重量与线条气质完全统一。
 struct TabGlyph: View {
     let kind: TabGlyphKind
     let active: Bool
 
     var body: some View {
-        TabGlyphShape(kind: kind)
-            .stroke(
-                style: StrokeStyle(
-                    lineWidth: active ? 1.85 : 1.5,
-                    lineCap: .round,
-                    lineJoin: .round
+        ZStack {
+            if active {
+                TabGlyphFillShape(kind: kind)
+                    .fill(Palette.gold.opacity(0.26))
+            }
+            TabGlyphStrokeShape(kind: kind)
+                .stroke(
+                    style: StrokeStyle(
+                        lineWidth: active ? 2.2 : 2.05,
+                        lineCap: .round,
+                        lineJoin: .round
+                    )
                 )
-            )
-            .frame(width: 22, height: 22)
+        }
+        .frame(width: 23, height: 23)
     }
 }
 
-private struct TabGlyphShape: Shape {
+private struct TabGlyphStrokeShape: Shape {
     let kind: TabGlyphKind
 
     func path(in rect: CGRect) -> Path {
@@ -703,63 +710,129 @@ private struct TabGlyphShape: Shape {
         var p = Path()
         switch kind {
         case .economy:
-            // 行情：折线走势 + 右上箭头 + 轻底轴
-            p.move(to: pt(3.5, 19.5))
-            p.addLine(to: pt(20.5, 19.5))
-            p.move(to: pt(4.0, 15.0))
-            p.addLine(to: pt(9.0, 10.2))
-            p.addLine(to: pt(12.8, 13.4))
-            p.addLine(to: pt(19.5, 6.2))
-            p.move(to: pt(15.2, 6.2))
-            p.addLine(to: pt(19.5, 6.2))
-            p.addLine(to: pt(19.5, 10.5))
+            // 行情：稳重折线走势 + 清晰右上箭头 + 基准底轴
+            p.move(to: pt(3.6, 19.6))
+            p.addLine(to: pt(20.4, 19.6))
+            p.move(to: pt(4.2, 14.8))
+            p.addLine(to: pt(9.0, 9.8))
+            p.addLine(to: pt(12.8, 13.0))
+            p.addLine(to: pt(19.6, 5.4))
+            p.move(to: pt(14.8, 5.4))
+            p.addLine(to: pt(19.6, 5.4))
+            p.addLine(to: pt(19.6, 10.2))
 
         case .builds:
-            // BD：极简交叉双剑（剑身 + 剑格 + 剑柄，与其余三枚同 3.5..20.5 光学边界）
-            // 左上 → 右下长剑
-            p.move(to: pt(4.5, 4.5))
-            p.addLine(to: pt(17.0, 17.0))
-            p.move(to: pt(13.8, 18.2))
-            p.addLine(to: pt(18.2, 13.8))
-            p.move(to: pt(16.2, 16.2))
-            p.addLine(to: pt(19.5, 19.5))
-            // 右上 → 左下长剑
-            p.move(to: pt(19.5, 4.5))
-            p.addLine(to: pt(7.0, 17.0))
-            p.move(to: pt(5.8, 13.8))
-            p.addLine(to: pt(10.2, 18.2))
-            p.move(to: pt(7.8, 16.2))
-            p.addLine(to: pt(4.5, 19.5))
+            // BD：真实剑身轮廓交叉双剑（前景剑完整，背景剑精准穿背避让，双护手干净分离）
+            // 前景剑（左上 → 右下）剑身
+            p.move(to: pt(3.7, 3.7))
+            p.addLine(to: pt(7.6, 4.1))
+            p.addLine(to: pt(16.6, 13.1))
+            p.addLine(to: pt(13.1, 16.6))
+            p.addLine(to: pt(4.1, 7.6))
+            p.closeSubpath()
+            // 前景剑护手 + 剑柄
+            p.move(to: pt(12.3, 17.6))
+            p.addLine(to: pt(17.6, 12.3))
+            p.move(to: pt(15.3, 15.3))
+            p.addLine(to: pt(19.7, 19.7))
+
+            // 背景剑（右上 → 左下）上半剑身（至前景剑上沿）
+            p.move(to: pt(20.3, 3.7))
+            p.addLine(to: pt(16.4, 4.1))
+            p.addLine(to: pt(12.0, 8.5))
+            p.move(to: pt(20.3, 3.7))
+            p.addLine(to: pt(19.9, 7.6))
+            p.addLine(to: pt(15.5, 12.0))
+            // 背景剑下半剑身（从前景剑下沿穿出至护手）
+            p.move(to: pt(8.5, 12.0))
+            p.addLine(to: pt(7.4, 13.1))
+            p.move(to: pt(12.0, 15.5))
+            p.addLine(to: pt(10.9, 16.6))
+            // 背景剑护手 + 剑柄
+            p.move(to: pt(6.4, 12.3))
+            p.addLine(to: pt(11.7, 17.6))
+            p.move(to: pt(8.7, 15.3))
+            p.addLine(to: pt(4.3, 19.7))
 
         case .craft:
-            // 做装：锻造锤（45° 锤头 + 细柄）
-            p.move(to: pt(13.8, 4.2))
-            p.addLine(to: pt(19.8, 10.2))
-            p.addLine(to: pt(16.6, 13.4))
-            p.addLine(to: pt(10.6, 7.4))
+            // 做装：厚实 45° 锻造战锤（饱满锤头 + 稳健斜柄）
+            p.move(to: pt(13.2, 3.6))
+            p.addLine(to: pt(20.4, 10.8))
+            p.addLine(to: pt(16.4, 14.8))
+            p.addLine(to: pt(9.2, 7.6))
             p.closeSubpath()
-            p.move(to: pt(12.2, 11.8))
-            p.addLine(to: pt(4.8, 19.2))
-            p.move(to: pt(10.4, 10.0))
-            p.addLine(to: pt(13.6, 6.8))
+            p.move(to: pt(11.6, 10.0))
+            p.addLine(to: pt(4.0, 17.6))
+            p.addLine(to: pt(6.4, 20.0))
+            p.addLine(to: pt(14.0, 12.4))
 
         case .codex:
-            // 百科：典籍书本（书脊 + 书页底弧 + 书签短线）
-            p.move(to: pt(6.5, 4.0))
-            p.addLine(to: pt(18.0, 4.0))
-            p.addQuadCurve(to: pt(19.5, 5.5), control: pt(19.5, 4.0))
-            p.addLine(to: pt(19.5, 16.5))
-            p.addLine(to: pt(7.0, 16.5))
-            p.addQuadCurve(to: pt(4.5, 18.2), control: pt(4.5, 16.5))
+            // 百科：精装典籍书卷（厚实书脊 + 圆润翻页底弧 + 封面题签）
+            p.move(to: pt(6.8, 3.8))
+            p.addLine(to: pt(18.0, 3.8))
+            p.addQuadCurve(to: pt(19.5, 5.3), control: pt(19.5, 3.8))
+            p.addLine(to: pt(19.5, 16.6))
+            p.addLine(to: pt(6.8, 16.6))
+            p.addQuadCurve(to: pt(4.5, 18.4), control: pt(4.5, 16.6))
             p.addLine(to: pt(4.5, 6.0))
-            p.addQuadCurve(to: pt(6.5, 4.0), control: pt(4.5, 4.0))
-            // 底部书页厚度折边
-            p.move(to: pt(4.5, 18.0))
-            p.addQuadCurve(to: pt(7.0, 20.0), control: pt(4.5, 20.0))
-            p.addLine(to: pt(19.5, 20.0))
-            // 封面小标题装饰短横
-            p.move(to: pt(9.0, 9.0))
-            p.addLine(to: pt(15.2, 9.0))
+            p.addQuadCurve(to: pt(6.8, 3.8), control: pt(4.5, 3.8))
+            p.move(to: pt(4.5, 18.2))
+            p.addQuadCurve(to: pt(6.8, 20.2), control: pt(4.5, 20.2))
+            p.addLine(to: pt(19.2, 20.2))
+            p.move(to: pt(8.4, 4.0))
+            p.addLine(to: pt(8.4, 16.4))
+            p.move(to: pt(11.6, 8.8))
+            p.addLine(to: pt(16.0, 8.8))
+        }
+        return p
+    }
+}
+
+private struct TabGlyphFillShape: Shape {
+    let kind: TabGlyphKind
+
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24.0
+        let sy = rect.height / 24.0
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
+        }
+        var p = Path()
+        switch kind {
+        case .economy:
+            p.move(to: pt(4.2, 14.8))
+            p.addLine(to: pt(9.0, 9.8))
+            p.addLine(to: pt(12.8, 13.0))
+            p.addLine(to: pt(19.6, 5.4))
+            p.addLine(to: pt(19.6, 19.4))
+            p.addLine(to: pt(4.2, 19.4))
+            p.closeSubpath()
+        case .builds:
+            p.move(to: pt(3.7, 3.7))
+            p.addLine(to: pt(7.6, 4.1))
+            p.addLine(to: pt(16.6, 13.1))
+            p.addLine(to: pt(13.1, 16.6))
+            p.addLine(to: pt(4.1, 7.6))
+            p.closeSubpath()
+            p.move(to: pt(20.3, 3.7))
+            p.addLine(to: pt(16.4, 4.1))
+            p.addLine(to: pt(12.0, 8.5))
+            p.addLine(to: pt(15.5, 12.0))
+            p.addLine(to: pt(19.9, 7.6))
+            p.closeSubpath()
+        case .craft:
+            p.move(to: pt(13.2, 3.6))
+            p.addLine(to: pt(20.4, 10.8))
+            p.addLine(to: pt(16.4, 14.8))
+            p.addLine(to: pt(9.2, 7.6))
+            p.closeSubpath()
+        case .codex:
+            p.move(to: pt(8.4, 3.8))
+            p.addLine(to: pt(18.0, 3.8))
+            p.addQuadCurve(to: pt(19.5, 5.3), control: pt(19.5, 3.8))
+            p.addLine(to: pt(19.5, 16.6))
+            p.addLine(to: pt(8.4, 16.6))
+            p.closeSubpath()
         }
         return p
     }

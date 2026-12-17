@@ -371,30 +371,31 @@ struct CraftBaseSheet: View {
         let classes = (try? store.gameData?.craftClasses()) ?? []
         let byCode = Dictionary(classes.map { ($0.code, $0) }, uniquingKeysWith: { a, _ in a })
         let capByClass = Dictionary(grouping: capBases, by: \.classCode)
-        VStack(alignment: .leading, spacing: 12) {
-            Text(store.t("ios.craft.pickBase")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg).frame(maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: 14) {
+            Text(store.t("ios.craft.pickBase"))
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Palette.fg)
             HStack(spacing: 6) {
-                Text(store.t("ios.craft.ilvlLabel")).font(.system(size: 14)).foregroundStyle(Palette.fg)
+                Text(store.t("ios.craft.ilvlLabel")).font(.system(size: 13.5)).foregroundStyle(Palette.fg2)
                 Spacer(minLength: 4)
                 ForEach([75, 80, 81, 82], id: \.self) { n in
                     Chip(title: "\(n)", selected: model.itemLevel == n) { setLevel(n) }
                 }
                 TextField("", text: $levelRaw, prompt: Text(store.t("ios.craft.ilvlInput")).foregroundStyle(Palette.faint))
-                    .font(.system(size: 14).monospacedDigit())
+                    .font(.system(size: 13.5).monospacedDigit())
                     .foregroundStyle(Palette.fg)
                     .tint(Palette.gold)
                     .multilineTextAlignment(.center)
                     .keyboardType(.numberPad)
-                    .frame(width: 52, height: 28)
-                    .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 0.5))
+                    .frame(width: 52, height: 34)
+                    .background(Palette.surface3, in: continuousRect(Radius.md))
                     .onChange(of: levelRaw) { _, raw in if let n = Int(raw), (1 ... 86).contains(n) { setLevel(n) } }
             }
-            .frame(minHeight: 32)
+            Hairline()
             ForEach(CraftLogic.craftGroups(classes), id: \.group) { g in
                 HStack(alignment: .top, spacing: 12) {
                     Text(store.t("craftGroup.\(g.group)")).font(.system(size: 12)).foregroundStyle(Palette.muted)
-                        .frame(width: 52, height: 24, alignment: .trailing)
+                        .frame(width: 52, height: 34, alignment: .trailing)
                     FlowLayout(spacing: 8) {
                         ForEach(g.codes.flatMap(CraftLogic.variantsFor), id: \.self) { v in
                             let short = CraftLogic.variantShortLabel(v.category, store.lang)

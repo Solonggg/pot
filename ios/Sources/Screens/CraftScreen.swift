@@ -441,29 +441,29 @@ struct CraftScreen: View {
     @State private var classes: [String: CraftClass] = [:]
     /// 底部固定操作坞当前通货分组（基础 / 稀有 / 定向 / 插槽）
     @State private var dockSectionKey: String = "ios.craft.groupBasic"
+    @Namespace private var dockTabIndicator
 
     var body: some View {
         VStack(spacing: 0) {
             topBar
-            Hairline()
+            baseToolBar
             if let b = model.blocked { Banner(systemName: "exclamationmark.circle", text: b) }
             if let engine = model.engine {
                 let chances = engine.addChances(model.item)
-                // 上半区：固定物品舞台（永远可见，不再被通货托盘顶出屏幕）
+                // 上半区：固定物品舞台（始终停留在主视野内，不被通货栏顶出屏幕）
                 ScrollView {
-                    VStack(spacing: 10) {
-                        CraftItemCard(model: model, className: variantTitle) {
-                            openMarketFromCraft()
-                        }
+                    VStack(spacing: 12) {
+                        CraftItemCard(model: model, className: variantTitle)
                         removedList
                         utilityStrip(engine: engine, chances: chances)
                     }
                     .padding(.horizontal, 16)
-                    .padding(.vertical, 12)
+                    .padding(.top, 6)
+                    .padding(.bottom, 16)
                 }
                 .frame(maxHeight: .infinity)
 
-                // 下半区：固定在拇指舒适区的 4 组通货操作坞，连点零滚动
+                // 下半区：与全站同源的深邃通透 4 组通货操作坞（下划线切签 + 无方块底透明原画）
                 fixedCurrencyDock
             } else {
                 Spacer(minLength: 0)
@@ -471,6 +471,7 @@ struct CraftScreen: View {
         }
         .background(Palette.bg)
         .animation(Motion.snappy, value: model.blocked)
+        .animation(Motion.snappy, value: model.item.affixes.isEmpty)
         .task { setup() }
         .onChange(of: model.item.rarity) { old, next in
             if old != .rare && next == .rare && dockSectionKey == "ios.craft.groupBasic" {
@@ -493,44 +494,43 @@ struct CraftScreen: View {
         store.present { MarketFromCraftSheet(classCode: model.item.classCode, rarity: rarity, conds: conds, spent: spent) }
     }
 
-    /// 剩余词缀池 & 步骤记录收纳为一行双胶囊，点击拉起半屏抽屉，保持主舞台极简专注
+    /// 剩余词缀池 & 步骤记录：无多余灰条，轻量文本入口直拉全站统一 BottomSheet
     private func utilityStrip(engine: CraftEngine, chances: [(mod: SimMod, chance: Double)]) -> some View {
         let summary = poolSummary(engine: engine, chances: chances)
         let spentStr = model.totalCost.flatMap { $0 > 0 ? formatPrice($0, model.divinePrice) : nil }
         let stepsLabel = spentStr.map { "\(store.t("ios.craft.stepsChip", ["n": "\(model.steps.count)"])) · \($0)" }
             ?? store.t("ios.craft.stepsChip", ["n": "\(model.steps.count)"])
 
-        return HStack(spacing: 8) {
+        return HStack(spacing: 12) {
             Button {
                 let list = chances.map { (mod: $0.mod, chance: Optional($0.chance)) }
                 store.present {
-                    CraftChancePanel(title: store.t("ios.craft.chanceTitle"), summary: summary, list: list, startOpen: true)
+                    CraftChancePanel(title: store.t("ios.craft.chanceTitle"), summary: summary, list: list, startOpen: true, embedded: false)
                 }
             } label: {
                 HStack(spacing: 4) {
                     Text(store.t("ios.craft.poolChip"))
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(Palette.fg)
+                        .font(.system(size: 12.5, weight: .medium))
+                        .foregroundStyle(Palette.fg2)
                     Text("· \(summary)")
-                        .font(.system(size: 11.5))
+                        .font(.system(size: 12))
                         .foregroundStyle(Palette.muted)
                         .lineLimit(1)
-                    Spacer(minLength: 2)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Palette.faint)
                 }
-                .padding(.horizontal, 11)
-                .frame(height: 36)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
+                .frame(minHeight: 32)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
+            Spacer(minLength: 6)
+
             Button {
                 store.present {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(alignment: .firstTextBaseline) {
                             Text(store.t("ios.craft.steps"))
                                 .font(.system(size: 16, weight: .semibold))
                                 .foregroundStyle(Palette.fg)
@@ -556,21 +556,19 @@ struct CraftScreen: View {
             } label: {
                 HStack(spacing: 4) {
                     Text(stepsLabel)
-                        .font(.system(size: 12, weight: .medium).monospacedDigit())
-                        .foregroundStyle(model.steps.isEmpty ? Palette.muted : Palette.fg2)
+                        .font(.system(size: 12.5, weight: model.steps.isEmpty ? .regular : .medium).monospacedDigit())
+                        .foregroundStyle(model.steps.isEmpty ? Palette.muted : Palette.gold)
                         .lineLimit(1)
-                    Spacer(minLength: 2)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Palette.faint)
                 }
-                .padding(.horizontal, 11)
-                .frame(height: 36)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
+                .frame(minHeight: 32)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
+        .padding(.horizontal, 4)
     }
 
     private func setup() {
@@ -596,64 +594,102 @@ struct CraftScreen: View {
 
     private var reason: (CraftBlock) -> String { { CraftText.block($0, store) } }
 
-    // MARK: 导航栏（左重置 · 中基底直选胶囊 · 右回退/重试）
+    // MARK: 顶栏 + 底材工具行（与行情/BD/百科三页 100% 统一节奏：44pt 大标题 + 36pt 单行工具栏）
 
     private var topBar: some View {
-        HStack(spacing: 8) {
-            Button { withAnimation(Motion.snappy) { model.load(store.gameData) } } label: {
-                Text(store.t("ios.craft.reset"))
-                    .font(.system(size: 13.5, weight: .medium))
-                    .foregroundStyle(Palette.muted)
-                    .frame(height: 44)
-                    .contentShape(Rectangle())
+        HStack(spacing: 0) {
+            Text(store.t("view.craftsim.title"))
+                .font(.system(size: 21, weight: .bold))
+                .foregroundStyle(Palette.fg)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+
+            Spacer(minLength: 8)
+
+            HStack(spacing: 0) {
+                craftNavButton("arrow.uturn.backward", label: store.t("ios.craft.undo"),
+                               tint: model.history.isEmpty ? Palette.faint : Palette.gold,
+                               disabled: model.history.isEmpty) {
+                    withAnimation(Motion.snappy) { model.undo() }
+                }
+                craftNavButton("arrow.clockwise", label: store.t("ios.craft.retry"),
+                               tint: model.canRetry ? Palette.gold : Palette.faint,
+                               disabled: !model.canRetry) {
+                    withAnimation(Motion.snappy) { model.retry(reason: reason) }
+                }
+                craftNavButton("arrow.counterclockwise", label: store.t("ios.craft.reset"),
+                               tint: model.steps.isEmpty ? Palette.faint : Palette.muted,
+                               disabled: model.steps.isEmpty) {
+                    withAnimation(Motion.snappy) { model.load(store.gameData) }
+                }
+                NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) {
+                    store.settingsShown = true
+                }
             }
-            .buttonStyle(.plain)
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .frame(height: 44)
+        .background(Palette.bgDeep)
+    }
 
-            Spacer(minLength: 4)
+    private func craftNavButton(_ systemName: String, label: String, tint: Color, disabled: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemName)
+                .font(.system(size: 16, weight: .regular))
+                .foregroundStyle(tint)
+                .frame(width: 36, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(disabled)
+        .accessibilityLabel(label)
+    }
 
+    /// 第二行底材选择 + 查市集快捷入口：严格对齐 CompactSearchFilterBar（36pt 高 · Palette.surface · Radius.md）
+    private var baseToolBar: some View {
+        HStack(spacing: 8) {
             Button { store.present { CraftBaseSheet(model: model) } } label: {
-                HStack(spacing: 4) {
-                    Text(variantTitle.isEmpty ? store.t("view.craftsim.title") : "\(variantTitle) · iLv \(model.item.itemLevel)")
-                        .font(.system(size: 13.5, weight: .semibold).monospacedDigit())
+                HStack(spacing: 6) {
+                    Text(variantTitle.isEmpty ? store.t("ios.craft.pickBase") : variantTitle)
+                        .font(.system(size: 14, weight: .medium))
                         .foregroundStyle(Palette.fg)
                         .lineLimit(1)
+                    Text("· iLv \(model.item.itemLevel)")
+                        .font(.system(size: 13).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(1)
+                    Spacer(minLength: 4)
                     Image(systemName: "chevron.down")
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(Palette.muted)
                 }
                 .padding(.horizontal, 12)
-                .frame(height: 30)
-                .background(Palette.surface2, in: Capsule())
-                .contentShape(Capsule())
+                .frame(height: 36)
+                .frame(maxWidth: .infinity)
+                .background(Palette.surface, in: continuousRect(Radius.md))
+                .contentShape(continuousRect(Radius.md))
             }
             .buttonStyle(.plain)
 
-            Spacer(minLength: 4)
-
-            HStack(spacing: 10) {
-                Button { withAnimation(Motion.snappy) { model.undo() } } label: {
-                    Text(store.t("ios.craft.undo"))
-                        .font(.system(size: 13.5, weight: .medium))
-                        .foregroundStyle(model.history.isEmpty ? Palette.faint : Palette.gold)
-                        .frame(height: 44)
-                        .contentShape(Rectangle())
+            if !model.item.affixes.isEmpty {
+                Button(action: openMarketFromCraft) {
+                    Text(store.t("ios.market.checkPrice"))
+                        .font(.system(size: 12.5, weight: .semibold))
+                        .foregroundStyle(Palette.goldBright)
+                        .padding(.horizontal, 12)
+                        .frame(height: 36)
+                        .background(Palette.goldTint, in: continuousRect(Radius.md))
+                        .contentShape(continuousRect(Radius.md))
                 }
                 .buttonStyle(.plain)
-                .disabled(model.history.isEmpty)
-
-                Button { withAnimation(Motion.snappy) { model.retry(reason: reason) } } label: {
-                    Text(store.t("ios.craft.retry"))
-                        .font(.system(size: 13.5, weight: .medium))
-                        .foregroundStyle(model.canRetry ? Palette.gold : Palette.faint)
-                        .frame(height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .disabled(!model.canRetry)
+                .fixedSize()
+                .transition(.opacity)
             }
         }
-        .padding(.horizontal, 14)
-        .frame(height: 44)
+        .padding(.horizontal, 16)
+        .padding(.top, 2)
+        .padding(.bottom, 8)
         .background(Palette.bgDeep)
     }
 
@@ -717,10 +753,13 @@ struct CraftScreen: View {
                 && ($0.socketCategory == nil || !model.options($0).isEmpty)
         }
         let tiles = kinds.flatMap { k in k.grades.indices.map { CraftTile(kind: k, grade: $0) } }
-        let cols = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
+        let cols = Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
 
-        return VStack(spacing: 10) {
-            HStack(spacing: 6) {
+        return VStack(spacing: 0) {
+            Hairline()
+
+            // 与全站 UnderlineTabs 同源的轻量化下划线分组栏（零灰胶囊）
+            HStack(spacing: 0) {
                 ForEach(CraftKind.sections, id: \.key) { sec in
                     let on = sec.key == dockSectionKey
                     let secKinds = sec.kinds.filter {
@@ -729,32 +768,42 @@ struct CraftScreen: View {
                             && ($0.socketCategory == nil || !model.options($0).isEmpty)
                     }
                     let hasUsable = secKinds.contains { k in k.grades.indices.contains { model.firstBlock(CraftTile(kind: k, grade: $0)) == nil } }
-                    Button { dockSectionKey = sec.key } label: {
+                    Button {
+                        withAnimation(Motion.snappy) { dockSectionKey = sec.key }
+                    } label: {
                         Text(shortDockTitle(sec.key))
-                            .font(.system(size: 12.5, weight: on ? .semibold : .regular))
-                            .foregroundStyle(on ? Palette.goldBright : hasUsable ? Palette.fg2 : Palette.faint)
+                            .font(.system(size: 13, weight: on ? .semibold : .regular))
+                            .foregroundStyle(on ? Palette.goldBright : hasUsable ? Palette.muted : Palette.faint)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 30)
-                            .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
-                            .contentShape(Capsule())
+                            .frame(height: 36)
+                            .overlay(alignment: .bottom) {
+                                if on {
+                                    RoundedRectangle(cornerRadius: 1)
+                                        .fill(Palette.gold)
+                                        .frame(width: 28, height: 2)
+                                        .matchedGeometryEffect(id: "dockTab", in: dockTabIndicator)
+                                }
+                            }
+                            .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
             }
+            .padding(.horizontal, 12)
 
+            Hairline()
+
+            // 纯净透明通货台：去亮灰方块底，通货原画直接落于玄铁暗底之上
             ScrollView(showsIndicators: false) {
-                LazyVGrid(columns: cols, spacing: 8) {
+                LazyVGrid(columns: cols, spacing: 6) {
                     ForEach(tiles) { t in tile(t) }
                 }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
             }
-            .frame(height: tiles.count > 8 ? 204 : tiles.count > 4 ? 154 : 76)
+            .frame(height: tiles.count > 8 ? 206 : tiles.count > 4 ? 156 : 82)
         }
-        .padding(.horizontal, 14)
-        .padding(.top, 10)
-        .padding(.bottom, 12)
-        .background(Palette.surface)
-        .overlay(alignment: .top) { Rectangle().fill(Palette.goldLine).frame(height: 0.5) }
-        .shadow(color: .black.opacity(0.34), radius: 12, y: -4)
+        .background(Palette.bgDeep)
     }
 
     private func tile(_ t: CraftTile) -> some View {
@@ -763,7 +812,8 @@ struct CraftScreen: View {
         let unitPrice = !t.kind.needsPick ? model.prices[iconName].map { formatPrice($0, model.divinePrice) } : nil
         return Button { tap(t) } label: {
             VStack(spacing: 3) {
-                BundleImage(path: model.icons[iconName], size: 30, sync: true)
+                BundleImage(path: model.icons[iconName], size: 32, sync: true)
+                    .shadow(color: .black.opacity(0.45), radius: 4, y: 2)
                     .overlay(alignment: .bottomTrailing) { if t.grade > 0 { gradeMark(t.grade) } }
                 Text(t.kind.title(store, classCode: model.item.classCode, grade: t.grade))
                     .font(.system(size: 11, weight: .medium))
@@ -779,12 +829,11 @@ struct CraftScreen: View {
                 }
             }
             .frame(maxWidth: .infinity)
-            .frame(height: 72)
-            .background(Palette.surface2, in: continuousRect(Radius.md))
+            .frame(height: 68)
             .opacity(on ? 1 : Alpha.disabled)
-            .contentShape(Rectangle())
+            .contentShape(continuousRect(Radius.md))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(CraftTilePressStyle())
     }
 
     /// 档位标记（同编年史）：图标右下角浅色罗马数字，高阶 II、完美 III
@@ -818,20 +867,17 @@ struct CraftScreen: View {
     @ViewBuilder
     private var stepLog: some View {
         if !model.steps.isEmpty {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text(store.t("ios.craft.steps")).font(.system(size: 12)).foregroundStyle(Palette.faint)
-                    Spacer()
-                    if model.prices.isEmpty { Text(store.t("ios.craft.noPrices")).font(.system(size: 11)).foregroundStyle(Palette.faint) }
+            VStack(alignment: .leading, spacing: 0) {
+                if model.prices.isEmpty {
+                    Text(store.t("ios.craft.noPrices"))
+                        .font(.system(size: 11.5))
+                        .foregroundStyle(Palette.faint)
+                        .padding(.bottom, 6)
                 }
-                .padding(.leading, 4)
-                VStack(spacing: 0) {
-                    ForEach(Array(model.steps.enumerated().reversed()), id: \.element.id) { i, s in
-                        if i < model.steps.count - 1 { Hairline() }
-                        stepRow(i + 1, s)
-                    }
+                ForEach(Array(model.steps.enumerated().reversed()), id: \.element.id) { i, s in
+                    if i < model.steps.count - 1 { Hairline() }
+                    stepRow(i + 1, s)
                 }
-                .background(Palette.surface3, in: continuousRect(Radius.md))
             }
         }
     }
@@ -876,8 +922,7 @@ struct CraftScreen: View {
             .font(.system(size: 11).monospacedDigit())
             .padding(.top, 2)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.vertical, 10)
     }
 
     /// 几率 · 单次 · 本步已花（有重试时）
@@ -939,4 +984,14 @@ struct CraftScreen: View {
 extension CraftEvent {
     /// 步骤记录里只列词缀变化（稀有度变化由标题体现）
     var visibleInLog: Bool { if case .rarity = self { false } else { true } }
+}
+
+/// 通货格按下态：平时全透明无方块底，仅按压时显现柔和微抬与轻缩放反馈。
+private struct CraftTilePressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? Palette.whisper : Color.clear, in: continuousRect(Radius.md))
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .animation(Motion.snappy, value: configuration.isPressed)
+    }
 }
