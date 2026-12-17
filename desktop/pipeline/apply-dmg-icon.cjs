@@ -14,12 +14,12 @@ exports.default = async function (context) {
   const dmgs = (context.artifactPaths || []).filter((p) => p.endsWith('.dmg'))
   if (!dmgs.length) return
 
-  const png = path.resolve(__dirname, '../build/icon.png')
+  const srcIcns = path.resolve(__dirname, '../build/icon.icns')
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dmg-icon-'))
   const icns = path.join(tmp, 'icon.icns')
   const rsrc = path.join(tmp, 'icon.rsrc')
-  execFileSync('sips', ['-s', 'format', 'icns', png, '--out', icns])
-  execFileSync('sips', ['-i', icns]) // 把图标写入 icns 文件自身的 resource fork
+  fs.copyFileSync(srcIcns, icns)
+  execFileSync('sips', ['-i', icns]) // 把图标写入临时 icns 副本的 resource fork
   fs.writeFileSync(rsrc, execFileSync('DeRez', ['-only', 'icns', icns]))
 
   for (const dmg of dmgs) {
