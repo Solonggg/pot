@@ -12,6 +12,12 @@ import type { MdpCostItem } from './behaviors/types'
 export type { MdpCostItem } from './behaviors/types'
 
 /** MDP 动作 → 具体通货×期望数量清单(物价缺失由调用方兜底) */
-export function mdpCostItems(action: MdpAction, targets: TargetAffixSpec[], pools: CraftRoutePools, baseCode: string): MdpCostItem[] {
-  return REGISTRY[action.kind].costItems(action, { targets, pools, baseCode })
+export function mdpCostItems(
+  action: MdpAction,
+  targets: TargetAffixSpec[],
+  pools: CraftRoutePools,
+  baseCode: string,
+  itemLevel?: number
+): MdpCostItem[] {
+  return REGISTRY[action.kind].costItems(action, { targets, pools, baseCode, itemLevel })
 }

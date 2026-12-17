@@ -7,6 +7,7 @@ import type { MdpAction } from '../actions'
 import type { MdpContext, Transition } from '../transition'
 import type { CurrencyBehavior, EnumerateCtx, MdpCostItem } from './types'
 import { addOneWord, addOneWordAnySide, asRare, mergeTransitions } from './shared'
+import { REGAL_FLOORS } from '../../catalog'
 import { OMEN_CROWN, OMEN_HOMO_CROWN } from '../../omens'
 
 export const regal: CurrencyBehavior = {
@@ -24,15 +25,17 @@ export const regal: CurrencyBehavior = {
     return acts
   },
   transitions(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
-    return mergeTransitions(action.gen ? addOneWord(s, action.gen, ctx, asRare, 0, !!action.homogenising) : addOneWordAnySide(s, ctx, asRare, 0, !!action.homogenising))
+    const floor = action.minFloor ?? 0
+    return mergeTransitions(action.gen ? addOneWord(s, action.gen, ctx, asRare, floor, !!action.homogenising) : addOneWordAnySide(s, ctx, asRare, floor, !!action.homogenising))
   },
   costItems(action: MdpAction): MdpCostItem[] {
-    const items: MdpCostItem[] = [{ currency: 'Regal Orb', count: 1 }]
+    const orb = REGAL_FLOORS.find((v) => v.floor === action.minFloor)?.name ?? 'Regal Orb'
+    const items: MdpCostItem[] = [{ currency: orb, count: 1 }]
     if (action.gen) items.push({ currency: OMEN_CROWN[action.gen], count: 1 })
     if (action.homogenising) items.push({ currency: OMEN_HOMO_CROWN, count: 1 })
     return items
   },
   effect(action: MdpAction) {
-    return { setRarity: 'rare' as const, added: { side: action.gen ?? 'random', count: 1, ...(action.homogenising ? { homogenising: true } : {}) } }
+    return { setRarity: 'rare' as const, added: { side: action.gen ?? 'random', count: 1, ...(action.minFloor ? { minFloor: action.minFloor } : {}), ...(action.homogenising ? { homogenising: true } : {}) } }
   },
 }

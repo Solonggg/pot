@@ -32,6 +32,89 @@ export const CHAOS_FLOORS: { name: string; floor: number }[] = [
   { name: 'Perfect Chaos Orb', floor: 50 }
 ]
 
+/** 蜕变石高阶变体（poe2db 0.5/1.0 核实：Greater=44 / Perfect=70，要求物品等级 ≥ floor）。 */
+export const TRANSMUTE_FLOORS: { name: string; floor: number }[] = [
+  { name: 'Greater Orb of Transmutation', floor: 44 },
+  { name: 'Perfect Orb of Transmutation', floor: 70 }
+]
+
+/** 增幅石高阶变体（poe2db 0.5/1.0 核实：Greater=44 / Perfect=70，要求物品等级 ≥ floor）。 */
+export const AUGMENT_FLOORS: { name: string; floor: number }[] = [
+  { name: 'Greater Orb of Augmentation', floor: 44 },
+  { name: 'Perfect Orb of Augmentation', floor: 70 }
+]
+
+/** 富豪石高阶变体（poe2db 0.5/1.0 核实：Greater=35 / Perfect=50，要求物品等级 ≥ floor）。 */
+export const REGAL_FLOORS: { name: string; floor: number }[] = [
+  { name: 'Greater Regal Orb', floor: 35 },
+  { name: 'Perfect Regal Orb', floor: 50 }
+]
+
+const MAGIC_ONLY_BASES = new Set([
+  'LifeFlask',
+  'ManaFlask',
+  'UtilityFlask',
+  'Urn Relic',
+  'Amphora Relic',
+  'Vase Relic',
+  'Seal Relic',
+  'Coffer Relic',
+  'Tapestry Relic',
+  'Incense Relic'
+])
+
+const TWO_CAP_BASES = new Set([
+  'Ruby',
+  'Emerald',
+  'Sapphire',
+  'Diamond',
+  'Time-Lost Ruby',
+  'Time-Lost Emerald',
+  'Time-Lost Sapphire',
+  'Time-Lost Diamond',
+  'Breach Tablet',
+  'Expedition Tablet',
+  'Delirium Tablet',
+  'Ritual Tablet',
+  'Irradiated Tablet',
+  'Overseer Tablet',
+  'Abyss Tablet',
+  'Temple Tablet'
+])
+
+const NO_SOCKET_BASES = new Set([
+  'Amulet',
+  'Ring',
+  'Belt',
+  'Quiver',
+  'Waystone Low',
+  'Waystone Mid',
+  'Waystone Top',
+  ...TWO_CAP_BASES,
+  ...MAGIC_ONLY_BASES
+])
+
+/** 物品类目单侧最大词缀数（对齐 game.db item_class.rare_cap：药剂/圣物=1 纯魔法、珠宝/石板=2、其余=3）。 */
+export function baseSideCap(baseCode: string): 1 | 2 | 3 {
+  if (MAGIC_ONLY_BASES.has(baseCode) || baseCode.endsWith('Flask') || baseCode.endsWith('Relic')) return 1
+  if (TWO_CAP_BASES.has(baseCode) || baseCode.endsWith('Tablet')) return 2
+  return 3
+}
+
+/** 是否为仅限魔法品质的基底（药剂 / 圣物：无法升稀有、不可用富豪/点金/崇高/混沌/精华/亵渎/分裂）。 */
+export function isMagicOnlyBase(baseCode: string): boolean {
+  return baseSideCap(baseCode) === 1
+}
+
+/** 是否支持镶嵌特化符文/魂核（瑟雷的凯旋 / 阿斯垂德的创造；首饰、箭袋、珠宝、石板、药剂、圣物、引路石无孔）。 */
+export function supportsSpecialSockets(baseCode: string): boolean {
+  if (!baseCode) return true
+  if (NO_SOCKET_BASES.has(baseCode) || baseCode.endsWith('Flask') || baseCode.endsWith('Relic') || baseCode.endsWith('Tablet')) {
+    return false
+  }
+  return true
+}
+
 // —— 深渊遗骨（亵渎）缩池 ——
 // Ancient 档遗骨保底「最低词缀等级 40」(poe2db property `data-keyword="BetterCurrencyMinimumLevel"`=40)：
 // 灵魂之井揭示时只从 mod.ilvl≥40 的池抽，剔除大量低阶普通词、提高揭示出高阶词的概率。

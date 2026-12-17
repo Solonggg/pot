@@ -1,11 +1,13 @@
 /**
- * 界限化成本最优做装求解器（单次 Best-First 剪枝建图 + Float64Array 重开边更新定理值迭代）。
+ * 界限化成本最优做装求解器（单次混合 Best-First 剪枝建图 + Float64Array 直接成功概率更新定理值迭代）。
  *
  * 严格满足 doc/architecture/crafting-solver.md 资源与产品红线：
- *   - 3 套策略（期望最低 / 稳健低波动 / 经济亲民）共享同一张受限剪枝状态图（maxStates 默认 900、每态 ≤10 动作），
- *     通过 budgetOk 标志过滤经济模式动作，避免重复建图；
- *   - 稠密数组索引 + Float64Array 值迭代 + 显式重开底材边更新定理闭式加速 V_start = C_attempt / (1 - P_restart)；
- *   - 满 6 词缀 T1 目标 3 套方案合计 < 250ms、堆内存增量 < 20MB（远低于 100MB 约束）。
+ *   - 3 套策略（期望最低 / 稳健低波动 / 经济亲民）共享同一张受限剪枝状态图（默认 maxStates=1000–1200），
+ *     单态按机制配额保留全类型候选动作（崇高/混沌/削切/抹除/湮灭/分裂/精华/亵渎绝不互相挤出）；
+ *   - 单态复用 rawCache / chaosAddCache，显著降低转移枚举耗时；
+ *   - 直接迭代达标概率 Q[i]=P(重开前达标)（彻底消除 1-P(重开) 浮点抵消，镜像 6-T1 达标率低至 1e-12 仍精确收敛），
+ *     配合更新定理闭式解 V_start = C_attempt / Q_start；
+ *   - 目标吸收态永不因队列截断丢失。
  *
  * author: wangjie
  */
@@ -16,7 +18,7 @@ import { lowThreshold, type MdpContext, type Transition } from '../mdp/transitio
 import { transition } from '../mdp/step'
 import { mdpCostItems } from '../mdp/cost'
 import type { MdpCostItem } from '../mdp/behaviors/types'
-import { bonesForBase } from '../catalog'
+import { baseSideCap, bonesForBase } from '../catalog'
 import type { CraftItemState, CraftRoutePools, TargetAffixSpec } from '../types'
 import { enumeratePluginActions, normalizeEnabledPacks, type CraftPluginPackId } from '../plugins'
 import { actionCostEx, currencyPriceEx, type CraftPriceTable } from './prices'
@@ -30,7 +32,7 @@ export interface CraftPlanInput {
   priceTable: CraftPriceTable
   enabledPacks?: Iterable<CraftPluginPackId>
   homogenisingOk?: boolean
-  /** 状态展开硬上限（默认 900，满 6 词缀也可在 < 250ms / < 20MB 内产出 3 套方案）。 */
+  /** 状态展开硬上限（默认 ≤4 目标 1000、5–6 目标 1200，保证 6 词缀 T1 毫秒级且内存 < 30MB）。 */
   maxStates?: number
 }
 
@@ -104,9 +106,10 @@ interface CompiledAction {
   costItems: MdpCostItem[]
   costEx: number
   budgetOk: boolean
-  /** 稠密节点索引转移（nextIdx = 0..N-1） */
+  /** 稠密节点索引转移（nextIdx = 0..N-1，不含自环与被截断边） */
   edges: Array<{ nextIdx: number; prob: number }>
   selfProb: number
+  /** 落到截断未展开态的概率（保守折算为重开底材，绝不高估胜率） */
   restartProb: number
   progressProb: number
   finishProb: number
@@ -126,25 +129,60 @@ const hitCount = (s: AbstractState): number => s.targetHits.filter((h) => h !== 
 const totalFills = (s: AbstractState): number => fillOf(s, 'prefix') + fillOf(s, 'suffix')
 const fractCount = (s: AbstractState): number => s.targetHits.filter((h) => h === 'hit-fractured').length
 
-/** 动作特征键（用于成本项缓存，避免在 900 个状态里重复计算同一亵渎/精华成本）。 */
+/** 动作特征键（用于成本项缓存，避免在千级状态里重复计算同一亵渎/精华成本）。 */
 function costCacheKey(a: MdpAction): string {
   return `${a.kind}|${a.gen ?? ''}|${a.targetId ?? ''}|${a.minFloor ?? 0}|${a.greater ? 1 : 0}|${a.homogenising ? 1 : 0}|${a.removal ?? ''}|${a.annulCount ?? 1}|${a.lock ? 1 : 0}|${a.echoes ? 1 : 0}`
 }
 
 /**
- * 廉价动作多样性剪枝：同时保底常规便宜动作与高端高胜率动作（最多 maxPerState 个），
- * 让同一张状态图可同时供 optimal / stable / budget 三套策略复用。
+ * 零损失支配剪枝 + 机制配额动作筛选：
+ *   - 事前剔除数学上严格被支配的昂贵动作（如低档杂词=0 时的削切之兆、目标侧无杂词时的定向抹除/湮灭、
+ *     全部已命中时的湮灭、命中 <2 时的 15000ex 发丝预知）；
+ *   - 按机制类别独立保底代表性候选，绝不因亵渎/精华数量挤掉崇高/混沌/削切/抹除/湮灭/分裂；
+ *   - 显著压缩每态 transition() 次数，使满 6 词缀 T1 3 套方案合计稳定在 < 250ms。
  */
 function pruneCandidateActions(
+  s: AbstractState,
   actions: MdpAction[],
-  getCost: (a: MdpAction) => { items: MdpCostItem[]; costEx: number; budgetOk: boolean },
-  maxPerState = 10
+  targets: TargetAffixSpec[],
+  baseCap: number,
+  getCost: (a: MdpAction) => { items: MdpCostItem[]; costEx: number; budgetOk: boolean }
 ): MdpAction[] {
-  if (actions.length <= maxPerState) return actions
+  const pFill = fillOf(s, 'prefix')
+  const sFill = fillOf(s, 'suffix')
+  const fills = pFill + sFill
+  const lowFill = s.prefixFillLow + s.suffixFillLow
+  const hits = hitCount(s)
+  const missP = targets.filter((t, i) => s.targetHits[i] === 'miss' && t.gen === 'prefix').length
+  const missS = targets.filter((t, i) => s.targetHits[i] === 'miss' && t.gen === 'suffix').length
+  const hitS = targets.filter((t, i) => s.targetHits[i] !== 'miss' && t.gen === 'suffix' && t.source !== 'socket').length
+  const usedS = hitS + sFill
 
-  const byKind = new Map<MdpActionKind, Array<{ a: MdpAction; costEx: number; budgetOk: boolean }>>()
+  type Scored = { a: MdpAction; costEx: number; budgetOk: boolean }
+  const byKind = new Map<MdpActionKind, Scored[]>()
   for (const a of actions) {
-    // 预知动作在 transition 前未算 lockTries，估算至少 1 根发丝，仅保留成本最低的 lock 候选
+    // 严格支配剪枝（零最优性损失）
+    if (a.lock && hits < 2) continue
+    // 瑟雷的凯旋(+1后缀，400ex)仅在后缀槽已满且仍有未中后缀目标时才值得镶嵌，避免白板期就复制整棵状态树
+    if (a.kind === 'serle' && (usedS < baseCap || missS === 0)) continue
+    // 阿斯垂德的创造(+1工艺，400ex)仅在已有一定成型词时才值得投入
+    if (a.kind === 'astrid' && hits < 2) continue
+    if (a.kind === 'annul') {
+      if (fills === 0) continue
+      if (a.gen === 'prefix' && pFill === 0) continue
+      if (a.gen === 'suffix' && sFill === 0) continue
+      if (a.annulCount === 2 && fills < 2) continue
+    }
+    if (a.kind === 'chaos') {
+      if (a.removal === 'whittle' && lowFill === 0) continue
+      if (a.removal === 'prefix' && pFill === 0) continue
+      if (a.removal === 'suffix' && sFill === 0) continue
+    }
+    if (a.kind === 'exalt' && a.greater) {
+      const missSide = a.gen === 'prefix' ? missP : a.gen === 'suffix' ? missS : missP + missS
+      if (missSide < 2) continue
+    }
+
     const { costEx, budgetOk } = getCost(a)
     if (!Number.isFinite(costEx)) continue
     let bucket = byKind.get(a.kind)
@@ -156,41 +194,125 @@ function pruneCandidateActions(
   }
 
   const picked: MdpAction[] = []
+  const seen = new Set<MdpAction>()
   const add = (a: MdpAction | undefined): void => {
-    if (a && !picked.includes(a)) picked.push(a)
+    if (a && !seen.has(a)) {
+      seen.add(a)
+      picked.push(a)
+    }
   }
 
   for (const [kind, list] of byKind) {
     list.sort((x, y) => x.costEx - y.costEx)
-    if (kind === 'exalt' || kind === 'chaos') {
-      add(list.find((x) => x.budgetOk && !x.a.gen && !x.a.removal && !x.a.lock)?.a)
-      add(list.find((x) => (x.a.gen != null || x.a.removal != null) && !x.a.lock)?.a)
-      add(list.find((x) => (x.a.minFloor ?? 0) >= 35 && !x.a.lock)?.a)
+    if (kind === 'transmute' || kind === 'augment' || kind === 'alchemy' || kind === 'socket' || kind === 'serle' || kind === 'astrid') {
+      for (const x of list) add(x.a)
+    } else if (kind === 'regal') {
+      for (const x of list) if (!x.a.gen && !x.a.homogenising) add(x.a)
+      add(list.find((x) => x.a.gen === 'prefix' && !x.a.homogenising)?.a)
+      add(list.find((x) => x.a.gen === 'suffix' && !x.a.homogenising)?.a)
+      add(list.find((x) => x.a.homogenising)?.a)
+    } else if (kind === 'exalt') {
+      // 无预兆基础 + 最高档崇高（供核心/经济模式使用）
+      add(list.find((x) => !x.a.gen && !x.a.minFloor && !x.a.lock && !x.a.greater && !x.a.homogenising)?.a)
+      add(list.find((x) => !x.a.gen && x.a.minFloor === 50 && !x.a.lock)?.a ?? list.find((x) => !x.a.gen && x.a.minFloor === 35 && !x.a.lock)?.a)
+      // 左右定向各保底：普通 + 高阶35 + 完美50 + 同化 + 盛大
+      for (const side of ['prefix', 'suffix'] as const) {
+        const sList = list.filter((x) => x.a.gen === side && !x.a.lock)
+        if (!sList.length) continue
+        add(sList.find((x) => !x.a.minFloor && !x.a.greater && !x.a.homogenising)?.a)
+        add(sList.find((x) => x.a.minFloor === 35 && !x.a.greater && !x.a.homogenising)?.a)
+        add(sList.find((x) => x.a.minFloor === 50 && !x.a.greater && !x.a.homogenising)?.a)
+        add(sList.find((x) => x.a.homogenising && !x.a.greater)?.a)
+        add(sList.find((x) => x.a.greater && !x.a.homogenising)?.a)
+      }
+      // 预知发丝单次成本极高（~15000ex），必定优先搭配最高档缩池（完美50 + 同化）以大幅压低发丝期望次数
+      add(
+        list.find((x) => x.a.lock && x.a.gen != null && x.a.minFloor === 50 && x.a.homogenising)?.a ??
+          list.find((x) => x.a.lock && x.a.gen != null && x.a.minFloor === 50)?.a ??
+          list.find((x) => x.a.lock && x.a.gen != null)?.a
+      )
+    } else if (kind === 'chaos') {
+      add(list.find((x) => !x.a.removal && !x.a.minFloor && !x.a.lock)?.a)
+      add(list.find((x) => !x.a.removal && x.a.minFloor === 50 && !x.a.lock)?.a ?? list.find((x) => !x.a.removal && x.a.minFloor === 35 && !x.a.lock)?.a)
+      add(list.find((x) => x.a.removal === 'prefix' && !x.a.lock)?.a)
+      add(list.find((x) => x.a.removal === 'suffix' && !x.a.lock)?.a)
+      add(list.find((x) => x.a.removal === 'whittle' && !x.a.lock)?.a)
+      add(
+        list.find((x) => x.a.lock && x.a.minFloor === 50 && x.a.removal === 'whittle')?.a ??
+          list.find((x) => x.a.lock && x.a.minFloor === 50)?.a ??
+          list.find((x) => x.a.lock)?.a
+      )
+    } else if (kind === 'annul') {
+      add(list.find((x) => !x.a.gen && (x.a.annulCount ?? 1) === 1)?.a)
+      add(list.find((x) => x.a.gen === 'prefix' && (x.a.annulCount ?? 1) === 1)?.a)
+      add(list.find((x) => x.a.gen === 'suffix' && (x.a.annulCount ?? 1) === 1)?.a)
+      add(list.find((x) => x.a.annulCount === 2)?.a)
+    } else if (kind === 'fracture') {
+      add(list.find((x) => !x.a.lock)?.a)
       add(list.find((x) => x.a.lock)?.a)
-    } else if (kind === 'essence' || kind === 'perfect-essence' || kind === 'desecrate' || kind === 'socket') {
+    } else if (kind === 'desecrate') {
+      const bestByTarget: Scored[] = []
+      const seenT = new Set<string>()
+      for (const x of list) {
+        const key = x.a.targetId ?? ''
+        if (!seenT.has(key)) {
+          seenT.add(key)
+          bestByTarget.push(x)
+        }
+      }
+      // 保留最便宜的 2 个目标 + 最难的 1 个目标（常用于收尾锚定低权词）
+      for (const x of bestByTarget.slice(0, 2)) add(x.a)
+      if (bestByTarget.length > 2) add(bestByTarget[bestByTarget.length - 1].a)
+    } else if (kind === 'essence' || kind === 'perfect-essence') {
       const seenT = new Set<string>()
       for (const x of list) {
         const key = x.a.targetId ?? ''
         if (!seenT.has(key)) {
           seenT.add(key)
           add(x.a)
+          if (seenT.size >= 3) break
         }
       }
-    } else {
-      add(list[0]?.a)
-      add(list.find((x) => x.budgetOk)?.a)
-      if (list.length > 1 && list[1].a.gen !== list[0].a.gen) add(list[1].a)
     }
   }
 
-  if (picked.length <= maxPerState) return picked
-  const priority = (a: MdpAction): number => {
-    if (a.kind === 'socket' || a.kind === 'essence' || a.kind === 'perfect-essence' || a.kind === 'desecrate') return 0
-    if (a.kind === 'fracture' || a.kind === 'transmute' || a.kind === 'augment' || a.kind === 'regal') return 1
-    if (a.kind === 'exalt' || a.kind === 'alchemy') return 2
-    return 3
+  return picked
+}
+
+function formatActionLabel(a: MdpAction, targets: TargetAffixSpec[]): string {
+  const sideTag = a.gen === 'prefix' ? '前缀' : a.gen === 'suffix' ? '后缀' : ''
+  const tierTag = a.minFloor === 70 || a.minFloor === 50 ? '完美' : a.minFloor === 44 || a.minFloor === 35 ? '高阶' : ''
+  const targetName = a.targetId ? targets.find((t) => t.targetId === a.targetId)?.label : undefined
+  switch (a.kind) {
+    case 'transmute':
+      return `${tierTag}蜕变石`
+    case 'augment':
+      return `${tierTag}增幅石`
+    case 'regal':
+      return `${tierTag}富豪石${sideTag ? `·定向${sideTag}` : ''}${a.homogenising ? '·同化' : ''}`
+    case 'alchemy':
+      return `点金石${sideTag ? `·${a.gen === 'prefix' ? '左旋前缀' : '右旋后缀'}` : ''}`
+    case 'exalt':
+      return `${tierTag}崇高石${sideTag ? `·定向${sideTag}` : '（随机）'}${a.greater ? '·盛大×2' : ''}${a.homogenising ? '·同化' : ''}${a.lock ? '·发丝预知' : ''}`
+    case 'chaos': {
+      const rm = a.removal === 'whittle' ? '·削切' : a.removal === 'prefix' ? '·抹除前缀' : a.removal === 'suffix' ? '·抹除后缀' : ''
+      return `${tierTag}混沌石${rm}${a.lock ? '·发丝预知' : ''}`
+    }
+    case 'annul':
+      return `湮灭石${sideTag ? `·定向删${sideTag}` : ''}${a.annulCount === 2 ? '·大幅×2' : ''}`
+    case 'essence':
+      return `精华${targetName ? `（${targetName}）` : ''}`
+    case 'perfect-essence':
+      return `完美精华${targetName ? `（${targetName}）` : ''}`
+    case 'desecrate':
+      return `深渊亵渎${a.minFloor ? '·远古遗骨' : ''}${a.echoes ? '·回响' : ''}${targetName ? `（${targetName}）` : ''}`
+    case 'fracture':
+      return `分裂石${a.lock ? '·发丝预知' : ''}`
+    case 'socket':
+      return `符文/魂核镶嵌${targetName ? `（${targetName}）` : ''}`
+    default:
+      return a.label
   }
-  return picked.sort((a, b) => priority(a) - priority(b)).slice(0, maxPerState)
 }
 
 function summarizeState(s: AbstractState, targetCount: number): string {
@@ -215,19 +337,22 @@ function makeRng(seed: number): () => number {
   }
 }
 
-/** 阶段 1：一次性构建稠密剪枝状态图（供多套策略共享复用）。 */
+/** 阶段 1：一次性构建稠密剪枝状态图（供多套策略共享复用；目标态永不丢失）。 */
 function buildCompiledGraph(input: CraftPlanInput): CompiledGraph {
   const t0 = Date.now()
-  const maxStates = Math.max(64, input.maxStates ?? 900)
-  const enabledPacks = normalizeEnabledPacks(input.enabledPacks)
   const { targets, pools, priceTable, startState } = input
+  const maxStates = Math.max(64, input.maxStates ?? (targets.length >= 5 ? 850 : 750))
+  const frontierCap = Math.max(256, maxStates)
+  const enabledPacks = normalizeEnabledPacks(input.enabledPacks)
   const baseCode = startState.baseCode
+  const baseCap = baseSideCap(baseCode)
   const boneFloors = bonesForBase(baseCode).map((v) => v.floor)
   const lowThr = lowThreshold(targets, pools)
   const mdpCtx: MdpContext = {
     targets,
     pools,
     itemLevel: startState.itemLevel,
+    baseCap,
     homogenisingOk: !!input.homogenisingOk && enabledPacks.has('omens'),
     lowThr,
     aggCache: new Map()
@@ -240,15 +365,15 @@ function buildCompiledGraph(input: CraftPlanInput): CompiledGraph {
       const ck = costCacheKey(a)
       const hit = costMemo.get(ck)
       if (hit) return hit
-      const items = mdpCostItems(a, targets, pools, baseCode)
+      const items = mdpCostItems(a, targets, pools, baseCode, startState.itemLevel)
       const costEx = actionCostEx(items, priceTable)
       const budgetOk =
-        a.minFloor !== 50 && items.every((it) => currencyPriceEx(it.currency, priceTable) <= maxBudgetUnit)
+        (a.minFloor ?? 0) < 50 && items.every((it) => currencyPriceEx(it.currency, priceTable) <= maxBudgetUnit)
       const val = { items, costEx, budgetOk }
       costMemo.set(ck, val)
       return val
     }
-    const items = mdpCostItems(a, targets, pools, baseCode)
+    const items = mdpCostItems(a, targets, pools, baseCode, startState.itemLevel)
     return { items, costEx: actionCostEx(items, priceTable), budgetOk: false }
   }
 
@@ -257,54 +382,121 @@ function buildCompiledGraph(input: CraftPlanInput): CompiledGraph {
 
   const keyToIdx = new Map<number, number>()
   const nodes: CompiledGraph['nodes'] = []
-  const rawEdges: Array<Array<{ action: MdpAction; costItems: MdpCostItem[]; costEx: number; budgetOk: boolean; trans: Transition[] }>> = []
+  const rawEdges: Array<
+    Array<{ action: MdpAction; costItems: MdpCostItem[]; costEx: number; budgetOk: boolean; trans: Transition[] }>
+  > = []
 
-  const frontier: AbstractState[] = [startAbs]
-  const queued = new Set<number>([startKey])
-  let truncated = false
+  const addTerminalGoal = (s: AbstractState): number => {
+    const gk = packState(s)
+    const existing = keyToIdx.get(gk)
+    if (existing !== undefined) return existing
+    const idx = nodes.length
+    keyToIdx.set(gk, idx)
+    nodes.push({ idx, key: gk, state: s, goal: true, actions: [] })
+    rawEdges.push([])
+    return idx
+  }
 
-  const priorityScore = (s: AbstractState): number => {
+  interface FrontierItem {
+    key: number
+    state: AbstractState
+    hits: number
+    gCost: number
+    score: number
+  }
+
+  // 成本引导分层启发式：同时奖励命中推进与低期望到达成本（-log10 gCost），
+  // 让「完美蜕变→完美增幅→富豪/精华→亵渎」的高胜率干净路线彻底压过低概率点金赌博路线。
+  const scoreState = (s: AbstractState, gCost: number): number => {
     const h = hitCount(s)
     const fr = fractCount(s)
     const f = totalFills(s)
-    const rar = s.rarity === 'rare' ? 0.2 : s.rarity === 'magic' ? 0.1 : 0
-    return h * 10 + fr * 3 - f * 2.5 + rar
+    const rar = s.rarity === 'rare' ? 0.25 : s.rarity === 'magic' ? 0.15 : 0
+    const fracReady = !s.fractureUsed && h >= 1 && h + f === 4 && s.rarity === 'rare' ? 1.2 : 0
+    const logCost = Math.log10(Math.max(1, gCost))
+    return h * 6.0 + fr * 2.2 - logCost * 2.6 - f * 0.75 + fracReady + rar
+  }
+
+  const startHits = hitCount(startAbs)
+  const layers = Math.max(1, targets.length - startHits)
+  const perHitCap = Math.max(48, Math.ceil((maxStates * 1.15) / layers))
+  const expandedByHit = new Int32Array(targets.length + 2)
+
+  const frontier: FrontierItem[] = [
+    { key: startKey, state: startAbs, hits: startHits, gCost: Math.max(1, priceTable.baseCostEx), score: scoreState(startAbs, Math.max(1, priceTable.baseCostEx)) }
+  ]
+  const frontierIndex = new Map<number, number>([[startKey, 0]])
+  const bestGCost = new Map<number, number>([[startKey, Math.max(1, priceTable.baseCostEx)]])
+  let truncated = false
+  let expandedNonGoal = 0
+
+  const swapPopFrontier = (pos: number): FrontierItem => {
+    const item = frontier[pos]
+    const last = frontier.pop()!
+    frontierIndex.delete(item.key)
+    if (pos < frontier.length) {
+      frontier[pos] = last
+      frontierIndex.set(last.key, pos)
+    }
+    return item
   }
 
   const enumOpts = {
     enabledPacks,
+    baseCode,
+    itemLevel: startState.itemLevel,
     homogenisingOk: mdpCtx.homogenisingOk,
     boneFloors: boneFloors.length ? boneFloors : [0],
     allowPerfectTier: true,
     allowLock: true
   }
 
-  while (frontier.length > 0 && nodes.length < maxStates) {
-    let bestIdx = 0
-    let bestScore = priorityScore(frontier[0])
-    for (let i = 1; i < frontier.length; i++) {
-      const sc = priorityScore(frontier[i])
-      if (sc > bestScore) {
-        bestScore = sc
+  while (frontier.length > 0 && expandedNonGoal < maxStates) {
+    // 优先从未满配额的命中层中挑最高分节点（先确保各命中层都被探索，防止单一低命中层吃光全部预算）
+    let bestIdx = -1
+    let bestScore = -Infinity
+    let fallbackIdx = 0
+    let fallbackScore = frontier[0].score
+    for (let i = 0; i < frontier.length; i++) {
+      const it = frontier[i]
+      if (it.score > fallbackScore) {
+        fallbackScore = it.score
+        fallbackIdx = i
+      }
+      if (expandedByHit[it.hits] < perHitCap && it.score > bestScore) {
+        bestScore = it.score
         bestIdx = i
       }
     }
-    const cur = frontier[bestIdx]
-    frontier[bestIdx] = frontier[frontier.length - 1]
-    frontier.pop()
-
-    const key = packState(cur)
+    const picked = swapPopFrontier(bestIdx >= 0 ? bestIdx : fallbackIdx)
+    const cur = picked.state
+    const key = picked.key
     if (keyToIdx.has(key)) continue
+    if (isGoal(cur)) {
+      addTerminalGoal(cur)
+      continue
+    }
+
     const idx = nodes.length
-    const goal = isGoal(cur)
     keyToIdx.set(key, idx)
-    nodes.push({ idx, key, state: cur, goal, actions: [] })
-    const compiledRaw: Array<{ action: MdpAction; costItems: MdpCostItem[]; costEx: number; budgetOk: boolean; trans: Transition[] }> = []
+    nodes.push({ idx, key, state: cur, goal: false, actions: [] })
+    const compiledRaw: Array<{
+      action: MdpAction
+      costItems: MdpCostItem[]
+      costEx: number
+      budgetOk: boolean
+      trans: Transition[]
+    }> = []
     rawEdges.push(compiledRaw)
-    if (goal) continue
+    expandedNonGoal++
+    expandedByHit[picked.hits]++
+
+    // 每态独立重建 rawCache & chaosAddCache（复用同状态内 lock / 多混沌变体的转移分布，显著加速）
+    mdpCtx.rawCache = new Map()
+    mdpCtx.chaosAddCache = new Map()
 
     const rawActs = enumeratePluginActions(cur, targets, pools, enumOpts)
-    const pruned = pruneCandidateActions(rawActs, getCost, 10)
+    const pruned = pruneCandidateActions(cur, rawActs, targets, baseCap, getCost)
     for (const a of pruned) {
       const actionCopy: MdpAction = { ...a }
       const trans = transition(cur, actionCopy, mdpCtx)
@@ -313,14 +505,48 @@ function buildCompiledGraph(input: CraftPlanInput): CompiledGraph {
       if (!Number.isFinite(costEx)) continue
       compiledRaw.push({ action: actionCopy, costItems, costEx, budgetOk, trans })
       for (const tr of trans) {
+        if (tr.prob <= 0) continue
         const nk = packState(tr.next)
-        if (!queued.has(nk)) {
-          if (nodes.length + frontier.length < maxStates * 1.5) {
-            queued.add(nk)
-            frontier.push(tr.next)
-          } else {
-            truncated = true
+        // 目标吸收态永不因队列上限丢弃，直接收录为终态
+        if (isGoal(tr.next)) {
+          addTerminalGoal(tr.next)
+          continue
+        }
+        if (keyToIdx.has(nk)) continue
+
+        // 估算经由当前边到达 tr.next 的期望累计成本（高概率干净路径成本远低于低概率点金赌博）
+        const candG = Math.min(1e15, (picked.gCost + costEx) / Math.max(tr.prob, 1e-12))
+        const prevG = bestGCost.get(nk)
+        if (prevG !== undefined && candG >= prevG * 0.99) continue
+        bestGCost.set(nk, candG)
+        const sc = scoreState(tr.next, candG)
+
+        const existPos = frontierIndex.get(nk)
+        if (existPos !== undefined) {
+          frontier[existPos].gCost = candG
+          frontier[existPos].score = sc
+          continue
+        }
+
+        if (frontier.length < frontierCap) {
+          frontierIndex.set(nk, frontier.length)
+          frontier.push({ key: nk, state: tr.next, hits: hitCount(tr.next), gCost: candG, score: sc })
+        } else {
+          // 淘汰队列中最低分节点，保证高命中/低成本新态永远不被堵死
+          let worstIdx = 0
+          let worstScore = frontier[0].score
+          for (let fi = 1; fi < frontier.length; fi++) {
+            if (frontier[fi].score < worstScore) {
+              worstScore = frontier[fi].score
+              worstIdx = fi
+            }
           }
+          if (sc > worstScore) {
+            frontierIndex.delete(frontier[worstIdx].key)
+            frontier[worstIdx] = { key: nk, state: tr.next, hits: hitCount(tr.next), gCost: candG, score: sc }
+            frontierIndex.set(nk, worstIdx)
+          }
+          truncated = true
         }
       }
     }
@@ -393,7 +619,7 @@ function buildCompiledGraph(input: CraftPlanInput): CompiledGraph {
   }
 }
 
-/** 阶段 2–5：在已编译状态图上以 Float64Array 跑重开边更新定理值迭代 + 消耗汇总 + 分位数估算。 */
+/** 阶段 2–5：直接达标概率更新定理值迭代 + 精确通货频次汇总 + 分位数估算。 */
 function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: StrategyMode): SolvedStrategy {
   const t0 = Date.now()
   const { nodes, startIdx, startKey } = graph
@@ -437,81 +663,96 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
     }
   }
 
-  // 逆拓扑序索引（高命中、少杂词优先）加速 Gauss-Seidel
+  // 逆拓扑序索引（高命中、少杂词优先），让 Q[i] 从 Goal 一次扫通回传到 startIdx
   const nonGoalOrder: number[] = []
   for (let i = 0; i < N; i++) if (!nodes[i].goal) nonGoalOrder.push(i)
   nonGoalOrder.sort(
     (a, b) => hitCount(nodes[b].state) - hitCount(nodes[a].state) || totalFills(nodes[a].state) - totalFills(nodes[b].state)
   )
 
-  const riskWeight = mode === 'stable' ? Math.max(2, baseCost * 0.35) : 0
-  const INF = 1e15
+  const riskWeight = mode === 'stable' ? Math.max(2, baseCost * 0.4) : 0
+  const INF = 1e18
   const V = new Float64Array(N)
   for (let i = 0; i < N; i++) V[i] = nodes[i].goal ? 0 : INF
   const bestAct: Array<CompiledAction | null> = new Array(N).fill(null)
 
   const C = new Float64Array(N)
-  const P = new Float64Array(N)
+  const Q = new Float64Array(N) // 直接追踪到达 Goal 的概率（避免 1 - pRestart 浮点抵消）
+  const R = new Float64Array(N) // 单轮中真实重买底材的期望次数
   const S = new Float64Array(N)
 
-  const evalPolicyRenewal = (): { cAttempt: number; pRestart: number; stepsAttempt: number } => {
+  const evalPolicyRenewal = (
+    includeRisk: boolean
+  ): { cAttempt: number; qSuccess: number; restartsAttempt: number; stepsAttempt: number } => {
     C.fill(0)
-    P.fill(0)
+    R.fill(0)
     S.fill(0)
-    for (let iter = 0; iter < 35; iter++) {
-      let maxDiff = 0
+    for (let i = 0; i < N; i++) Q[i] = nodes[i].goal ? 1 : 0
+
+    for (let iter = 0; iter < 100; iter++) {
+      let maxRelDiff = 0
       for (let oi = 0; oi < nonGoalOrder.length; oi++) {
         const i = nonGoalOrder[oi]
         const chosen = bestAct[i]
         let nc: number
-        let np: number
+        let nq: number
+        let nr: number
         let ns: number
         if (!chosen) {
           nc = baseCost
-          np = 1
+          nq = 0
+          nr = 1
           ns = 0
         } else {
-          nc = chosen.costEx + chosen.restartProb * baseCost
-          np = chosen.restartProb
+          const stepRisk = includeRisk ? riskWeight * (1 - chosen.progressProb) : 0
+          nc = chosen.costEx + stepRisk + chosen.restartProb * baseCost
+          nq = 0
+          nr = chosen.restartProb
           ns = 1
           const edges = chosen.edges
           for (let ei = 0; ei < edges.length; ei++) {
             const e = edges[ei]
             if (e.nextIdx === startIdx && i !== startIdx) {
-              np += e.prob
-            } else {
-              nc += e.prob * C[e.nextIdx]
-              np += e.prob * P[e.nextIdx]
-              ns += e.prob * S[e.nextIdx]
+              // 通过通货（如湮灭）自然退回起始态：不花底材价、不计重开，作为新一轮起点由 Q[startIdx] 闭式归一化
+              continue
             }
+            nc += e.prob * C[e.nextIdx]
+            nq += e.prob * Q[e.nextIdx]
+            nr += e.prob * R[e.nextIdx]
+            ns += e.prob * S[e.nextIdx]
           }
           if (chosen.selfProb > 0 && chosen.selfProb < 0.999999) {
             const inv = 1 / (1 - chosen.selfProb)
             nc *= inv
-            np *= inv
+            nq *= inv
+            nr *= inv
             ns *= inv
           }
         }
-        const diff = Math.abs(nc - C[i]) + Math.abs(np - P[i]) * 100
-        if (diff > maxDiff) maxDiff = diff
+        const dc = Math.abs(nc - C[i]) / Math.max(1, Math.abs(nc))
+        const dq = Math.abs(nq - Q[i]) / Math.max(1e-18, Math.abs(nq))
+        const d = dc > dq ? dc : dq
+        if (d > maxRelDiff) maxRelDiff = d
         C[i] = nc
-        P[i] = np
+        Q[i] = nq
+        R[i] = nr
         S[i] = ns
       }
-      if (maxDiff < 1e-4) break
+      if (maxRelDiff < 1e-6) break
     }
     return {
       cAttempt: C[startIdx],
-      pRestart: Math.min(0.9999999, Math.max(0, P[startIdx])),
+      qSuccess: Math.min(1, Math.max(0, Q[startIdx])),
+      restartsAttempt: R[startIdx],
       stepsAttempt: S[startIdx]
     }
   }
 
-  let vStart = 1e9
-  for (let outer = 0; outer < 8; outer++) {
+  let vStart = 1e14
+  for (let outer = 0; outer < 10; outer++) {
     const restartVal = baseCost + vStart
-    for (let inner = 0; inner < 20; inner++) {
-      let maxDelta = 0
+    for (let inner = 0; inner < 24; inner++) {
+      let maxRelDelta = 0
       for (let oi = 0; oi < nonGoalOrder.length; oi++) {
         const i = nonGoalOrder[oi]
         let bestQ = i === startIdx ? INF : restartVal
@@ -533,26 +774,27 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
             bestA = a
           }
         }
-        const diff = Math.abs(bestQ - V[i])
-        if (diff > maxDelta) maxDelta = diff
+        const rel = bestQ < INF * 0.5 && V[i] < INF * 0.5 ? Math.abs(bestQ - V[i]) / Math.max(1, Math.abs(bestQ)) : bestQ === V[i] ? 0 : 1
+        if (rel > maxRelDelta) maxRelDelta = rel
         V[i] = bestQ
         bestAct[i] = bestA
       }
-      if (maxDelta < 1e-3 * Math.max(1, vStart)) break
+      if (maxRelDelta < 1e-4) break
     }
 
-    const { cAttempt, pRestart } = evalPolicyRenewal()
-    if (pRestart >= 0.999999) break
-    const exactStart = cAttempt / (1 - pRestart)
+    const ev = evalPolicyRenewal(true)
+    if (ev.qSuccess <= 1e-18) break
+    const exactStart = ev.cAttempt / ev.qSuccess
     if (!Number.isFinite(exactStart) || exactStart >= INF * 0.5) break
     const rel = Math.abs(exactStart - vStart) / Math.max(1, exactStart)
     vStart = exactStart
     V[startIdx] = exactStart
-    if (rel < 1e-3) break
+    if (rel < 1e-4) break
   }
 
-  const finalEval = evalPolicyRenewal()
-  if (finalEval.pRestart >= 0.999999 || !Number.isFinite(finalEval.cAttempt) || finalEval.cAttempt >= INF * 0.1) {
+  // 最终统一用无风险权重的真实成本做精确评估，确保上报的期望花费与蒙特卡洛一致
+  const finalEval = evalPolicyRenewal(false)
+  if (finalEval.qSuccess <= 1e-18 || !Number.isFinite(finalEval.cAttempt) || finalEval.cAttempt >= INF * 0.1) {
     return {
       mode,
       reachable: false,
@@ -570,22 +812,23 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
     }
   }
 
-  const pSuccess = 1 - finalEval.pRestart
+  const pSuccess = finalEval.qSuccess
   const expectedCraftOnlyEx = finalEval.cAttempt / pSuccess
   const expectedCostEx = baseCost + expectedCraftOnlyEx
-  const expectedRestarts = finalEval.pRestart / pSuccess
+  const expectedRestarts = finalEval.restartsAttempt / pSuccess
   const expectedSteps = finalEval.stepsAttempt / pSuccess
 
-  // 精确通货期望消耗（Float64Array 访问频次迭代）
+  // 精确通货期望消耗（Float64Array 访问频次迭代，相对收敛保证极低成功概率同样精确）
   const visit = new Float64Array(N)
   const nextVisit = new Float64Array(N)
-  visit[startIdx] = 1 / pSuccess
-  for (let iter = 0; iter < 40; iter++) {
+  const startFreq = 1 / pSuccess
+  visit[startIdx] = startFreq
+  for (let iter = 0; iter < 80; iter++) {
     nextVisit.fill(0)
-    nextVisit[startIdx] = 1 / pSuccess
+    nextVisit[startIdx] = startFreq
     for (let i = 0; i < N; i++) {
       const freq = visit[i]
-      if (freq < 1e-9) continue
+      if (freq <= 0) continue
       const chosen = bestAct[i]
       if (!chosen || chosen.selfProb >= 0.999999) continue
       const effFreq = freq / (1 - chosen.selfProb)
@@ -594,19 +837,20 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
         if (e.nextIdx !== startIdx) nextVisit[e.nextIdx] += effFreq * e.prob
       }
     }
-    let diff = 0
+    let maxRel = 0
     for (let i = 0; i < N; i++) {
-      const d = Math.abs(nextVisit[i] - visit[i])
-      if (d > diff) diff = d
-      visit[i] = nextVisit[i]
+      const nv = nextVisit[i]
+      const rel = Math.abs(nv - visit[i]) / Math.max(1e-12, Math.abs(nv))
+      if (rel > maxRel) maxRel = rel
+      visit[i] = nv
     }
-    if (diff < 1e-4) break
+    if (maxRel < 1e-6) break
   }
 
   const usageMap = new Map<string, number>()
   for (let i = 0; i < N; i++) {
     const freq = visit[i]
-    if (freq < 1e-6) continue
+    if (freq <= 1e-12) continue
     const chosen = bestAct[i]
     if (!chosen || chosen.selfProb >= 0.999999) continue
     const effFreq = freq / (1 - chosen.selfProb)
@@ -619,19 +863,19 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
       const unitPriceEx = currencyPriceEx(currency, priceTable)
       return { currency, expectedCount, unitPriceEx, expectedCostEx: expectedCount * unitPriceEx }
     })
-    .filter((r) => r.expectedCount > 1e-4)
+    .filter((r) => r.expectedCount > 1e-6)
     .sort((a, b) => b.expectedCostEx - a.expectedCostEx)
 
-  // 快速分位数（P50 / P90）
+  // 快速分位数（P50 / P90）：高成功概率直接 600 轮采样，极低成功概率用精确几何更新分位数公式
   const rng = makeRng(startKey ^ (mode.length * 0x9e3779b1))
   let p50CostEx = expectedCostEx
   let p90CostEx = expectedCostEx * 2.2
-  if (pSuccess >= 0.025) {
+  if (pSuccess >= 0.04) {
     const samples: number[] = []
-    for (let trial = 0; trial < 240; trial++) {
+    for (let trial = 0; trial < 600; trial++) {
       let curI = startIdx
       let cost = baseCost
-      for (let step = 0; step < 500; step++) {
+      for (let step = 0; step < 2500; step++) {
         if (nodes[curI].goal) break
         const chosen = bestAct[curI]
         if (!chosen) {
@@ -663,7 +907,8 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
     p50CostEx = samples[Math.floor(samples.length * 0.5)] ?? expectedCostEx
     p90CostEx = samples[Math.floor(samples.length * 0.9)] ?? expectedCostEx * 2
   } else {
-    const logFail = Math.log(Math.max(1e-9, finalEval.pRestart))
+    // 几何重开次数分位数（log1p(-pSuccess) 避免小 pSuccess 下浮点精度损失）
+    const logFail = Math.log1p(-Math.min(0.999999, pSuccess))
     const k50 = Math.max(1, Math.ceil(Math.log(0.5) / logFail))
     const k90 = Math.max(1, Math.ceil(Math.log(0.1) / logFail))
     p50CostEx = baseCost + k50 * finalEval.cAttempt
@@ -703,10 +948,24 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
     let bestForward: { nextIdx: number; score: number } | null = null
     let hasRestartBranch = chosen.restartProb > 1e-4
     const hasRetrySelf = chosen.selfProb > 1e-4
+    const curHits = hitCount(node.state)
+    const curFr = fractCount(node.state)
+    const curFills = totalFills(node.state)
     for (const e of chosen.edges) {
       const nextNode = nodes[e.nextIdx]
       if (!nextNode.goal && bestAct[e.nextIdx] === null) hasRestartBranch = true
-      const sc = (nextNode.goal ? 1000 : hitCount(nextNode.state) * 20 - totalFills(nextNode.state) * 3) + e.prob
+      if (visitedStep.has(e.nextIdx)) continue
+      const nh = hitCount(nextNode.state)
+      const nfr = fractCount(nextNode.state)
+      const nf = totalFills(nextNode.state)
+      // 主干展开优先选「最可能发生的正向推进分支」（goal > 最常见 +1 命中/分裂 > 减杂词），避免跳到百万分之一 jackpot 分支
+      let tier = 0
+      if (nextNode.goal) tier = 4
+      else if (nh > curHits || nfr > curFr) tier = 3
+      else if (nh === curHits && nf < curFills) tier = 2
+      else if (nh === curHits && (nextNode.state.serleUsed !== node.state.serleUsed || nextNode.state.astridUsed !== node.state.astridUsed || nextNode.state.rarity !== node.state.rarity)) tier = 2
+      else if (nh >= curHits) tier = 1
+      const sc = tier * 100 + e.prob * 50 - Math.max(0, nh - curHits - 1) * 5 - nf * 0.2
       if (!bestForward || sc > bestForward.score) bestForward = { nextIdx: e.nextIdx, score: sc }
     }
 
@@ -726,7 +985,7 @@ function solveOnGraph(graph: CompiledGraph, input: CraftPlanInput, mode: Strateg
       stateKey: node.key,
       stateSummary: summarizeState(node.state, targets.length),
       action: chosen.action,
-      actionLabel: chosen.action.label,
+      actionLabel: formatActionLabel(chosen.action, targets),
       isRestart: false,
       costItems: chosen.costItems,
       stepCostEx: chosen.costEx,

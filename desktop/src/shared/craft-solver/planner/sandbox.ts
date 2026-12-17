@@ -1,7 +1,8 @@
 /**
  * 交互式做装沙盒（真实物品词缀状态机，纯函数）：
- * 从用户选定的底材（普通/魔法/稀有，可带已有词缀）出发，按真实权重掷骰执行任意合法通货/预兆操作，
- * 保留每一步历史记录与累计花费，并支持直接查询求解器对当前状态的「推荐下一步」。
+ * 从用户选定的底材（普通/魔法/稀有，可带已有/分裂词缀）出发，按真实权重掷骰执行任意合法通货/预兆操作，
+ * 严格遵循单侧槽上限（珠宝/石板 2P2S、药剂/圣物纯魔法 1P1S、瑟雷 +1 后缀）、同化 tag 过滤、
+ * 分裂 ≥4 词规则与同族互斥约束，保留每一步历史与累计花费，并实时查询求解器对当前状态的「推荐下一步」。
  *
  * author: wangjie
  */
@@ -12,6 +13,8 @@ import { isGoal, packState, toAbstract } from '../mdp/state'
 import { lowThreshold } from '../mdp/transition'
 import { mdpCostItems } from '../mdp/cost'
 import type { MdpCostItem } from '../mdp/behaviors/types'
+import { baseSideCap, isMagicOnlyBase } from '../catalog'
+import { modMatchesTarget, targetSatisfiedBy } from '../state'
 import { actionCostEx, type CraftPriceTable } from './prices'
 import type { SolvedStrategy } from './solver'
 
@@ -64,6 +67,30 @@ function occupiedFamilies(it: CraftItemState): Set<string> {
   return s
 }
 
+/** 收集当前物品已有显式词缀的标签并集（供同化预兆 Omen of Homogenising 缩池）。 */
+function existingItemTags(it: CraftItemState, pools: CraftRoutePools): Set<string> {
+  const tags = new Set<string>()
+  for (const a of [...it.prefix, ...it.suffix]) {
+    for (const m of pools.normal) {
+      if (m.gen !== a.gen) continue
+      const match = a.statId && m.statId ? m.statId === a.statId : !!a.family && m.family === a.family
+      if (match && m.tags) {
+        for (const tg of m.tags) tags.add(tg)
+      }
+    }
+  }
+  return tags
+}
+
+function itemSideCaps(it: CraftItemState): { prefix: number; suffix: number } {
+  const baseCap = baseSideCap(it.baseCode)
+  if (it.rarity === 'magic' || isMagicOnlyBase(it.baseCode)) {
+    return { prefix: 1, suffix: 1 }
+  }
+  const hasSerle = it.sockets.some((a) => a.statId === '__serle__' || /serle/i.test(a.label))
+  return { prefix: baseCap, suffix: hasSerle ? baseCap + 1 : baseCap }
+}
+
 function toInstance(
   m: SolMod,
   opts: { source?: CraftAffixInstance['source']; crafted?: boolean } = {}
@@ -89,12 +116,18 @@ function rollModOnSide(
   gen: 'prefix' | 'suffix',
   pools: CraftRoutePools,
   minFloor: number,
-  rng: () => number
+  rng: () => number,
+  homogenising = false
 ): CraftAffixInstance | null {
+  const caps = itemSideCaps(it)
+  if (it[gen].length >= caps[gen]) return null
   const occ = occupiedFamilies(it)
-  const cand = pools.normal.filter(
-    (m) => m.gen === gen && m.ilvl <= it.itemLevel && m.ilvl >= minFloor && !occ.has(m.family) && m.weight > 0
-  )
+  const homoTags = homogenising ? existingItemTags(it, pools) : null
+  const cand = pools.normal.filter((m) => {
+    if (m.gen !== gen || m.ilvl > it.itemLevel || m.ilvl < minFloor || occ.has(m.family) || m.weight <= 0) return false
+    if (homoTags && homoTags.size > 0 && !m.tags?.some((tg) => homoTags.has(tg))) return false
+    return true
+  })
   const picked = pickWeighted(cand, rng)
   return picked ? toInstance(picked) : null
 }
@@ -105,13 +138,16 @@ function rollModAnySide(
   minFloor: number,
   rng: () => number,
   capPrefix: number,
-  capSuffix: number
+  capSuffix: number,
+  homogenising = false
 ): CraftAffixInstance | null {
   const occ = occupiedFamilies(it)
+  const homoTags = homogenising ? existingItemTags(it, pools) : null
   const cand = pools.normal.filter((m) => {
     if (m.ilvl > it.itemLevel || m.ilvl < minFloor || occ.has(m.family) || m.weight <= 0) return false
     if (m.gen === 'prefix' && it.prefix.length >= capPrefix) return false
     if (m.gen === 'suffix' && it.suffix.length >= capSuffix) return false
+    if (homoTags && homoTags.size > 0 && !m.tags?.some((tg) => homoTags.has(tg))) return false
     return true
   })
   const picked = pickWeighted(cand, rng)
@@ -120,7 +156,7 @@ function rollModAnySide(
 
 function removeOneMod(
   it: CraftItemState,
-  opts: { gen?: 'prefix' | 'suffix'; whittle?: boolean },
+  opts: { gen?: 'prefix' | 'suffix'; whittle?: boolean; preferNonTarget?: TargetAffixSpec[] },
   rng: () => number
 ): CraftAffixInstance | null {
   const candidates: Array<{ side: 'prefix' | 'suffix'; idx: number; a: CraftAffixInstance }> = []
@@ -131,10 +167,15 @@ function removeOneMod(
     })
   }
   if (!candidates.length) return null
-  let chosen = candidates[Math.floor(rng() * candidates.length)]
+  let pool = candidates
+  if (opts.preferNonTarget?.length) {
+    const fills = candidates.filter((c) => !opts.preferNonTarget!.some((t) => targetSatisfiedBy(c.a, t)))
+    if (fills.length > 0) pool = fills
+  }
+  let chosen = pool[Math.floor(rng() * pool.length)]
   if (opts.whittle) {
-    const minIlvl = Math.min(...candidates.map((c) => c.a.ilvl ?? 999))
-    const lowest = candidates.filter((c) => (c.a.ilvl ?? 999) === minIlvl)
+    const minIlvl = Math.min(...pool.map((c) => c.a.ilvl ?? 999))
+    const lowest = pool.filter((c) => (c.a.ilvl ?? 999) === minIlvl)
     chosen = lowest[Math.floor(rng() * lowest.length)]
   }
   const [removed] = it[chosen.side].splice(chosen.idx, 1)
@@ -222,13 +263,18 @@ export function applySandboxAction(
 ): SandboxSession {
   const prevItem = cloneItem(session.item)
   const next = cloneItem(session.item)
-  const costItems = mdpCostItems(action, targets, pools, next.baseCode)
+  const costItems = mdpCostItems(action, targets, pools, next.baseCode, next.itemLevel)
   const costEx = actionCostEx(costItems, priceTable)
   const floor = action.minFloor ?? 0
+  const magicOnly = isMagicOnlyBase(next.baseCode)
+  const caps = itemSideCaps(next)
   let note = ''
 
   const addInst = (inst: CraftAffixInstance | null): void => {
     if (!inst) return
+    const curCaps = itemSideCaps(next)
+    if (next[inst.gen].length >= curCaps[inst.gen]) return
+    if (inst.family && occupiedFamilies(next).has(inst.family)) return
     next[inst.gen].push(inst)
     note = note ? `${note}；+${inst.label}` : `+${inst.label}`
   }
@@ -246,40 +292,58 @@ export function applySandboxAction(
       break
     }
     case 'regal': {
+      if (magicOnly) {
+        note = '纯魔法基底不可升级为稀有'
+        break
+      }
       next.rarity = 'rare'
-      addInst(action.gen ? rollModOnSide(next, action.gen, pools, floor, rng) : rollModAnySide(next, pools, floor, rng, 3, 3))
+      const rareCaps = itemSideCaps(next)
+      addInst(
+        action.gen
+          ? rollModOnSide(next, action.gen, pools, floor, rng, !!action.homogenising)
+          : rollModAnySide(next, pools, floor, rng, rareCaps.prefix, rareCaps.suffix, !!action.homogenising)
+      )
       break
     }
     case 'alchemy': {
+      if (magicOnly) {
+        note = '纯魔法基底不可使用点金石'
+        break
+      }
       next.rarity = 'rare'
-      while (next.prefix.length + next.suffix.length < 4) {
-        const inst = action.gen && next[action.gen].length < 3
-          ? rollModOnSide(next, action.gen, pools, floor, rng)
-          : rollModAnySide(next, pools, floor, rng, 3, 3)
+      const rareCaps = itemSideCaps(next)
+      const targetMods = Math.min(4, rareCaps.prefix + rareCaps.suffix)
+      while (next.prefix.length + next.suffix.length < targetMods) {
+        const inst =
+          action.gen && next[action.gen].length < rareCaps[action.gen]
+            ? rollModOnSide(next, action.gen, pools, floor, rng)
+            : rollModAnySide(next, pools, floor, rng, rareCaps.prefix, rareCaps.suffix)
         if (!inst) break
         addInst(inst)
       }
       break
     }
     case 'exalt': {
+      if (magicOnly) break
       const count = action.greater ? 2 : 1
       for (let i = 0; i < count; i++) {
         const inst = action.gen
-          ? rollModOnSide(next, action.gen, pools, floor, rng)
-          : rollModAnySide(next, pools, floor, rng, 3, 3)
+          ? rollModOnSide(next, action.gen, pools, floor, rng, !!action.homogenising)
+          : rollModAnySide(next, pools, floor, rng, caps.prefix, caps.suffix, !!action.homogenising)
         if (!inst) break
         addInst(inst)
       }
       break
     }
     case 'chaos': {
+      if (magicOnly) break
       const removed = removeOneMod(
         next,
         action.removal === 'whittle' ? { whittle: true } : { gen: action.removal },
         rng
       )
       if (removed) note = `-${removed.label}`
-      addInst(rollModAnySide(next, pools, floor, rng, 3, 3))
+      addInst(rollModAnySide(next, pools, floor, rng, caps.prefix, caps.suffix))
       break
     }
     case 'annul': {
@@ -292,35 +356,52 @@ export function applySandboxAction(
     }
     case 'essence':
     case 'perfect-essence': {
+      if (magicOnly) break
       const target = targets.find((t) => t.targetId === action.targetId)
       if (action.kind === 'essence') next.rarity = 'rare'
-      if (action.kind === 'perfect-essence') {
-        const removed = removeOneMod(next, { gen: target?.gen }, rng)
+      if (action.kind === 'perfect-essence' && target) {
+        const rareCaps = itemSideCaps(next)
+        // 若目标侧已满则强制从目标侧删杂词腾槽，否则优先从非目标杂词中删除
+        const mustTargetSide = next[target.gen].length >= rareCaps[target.gen]
+        const removed =
+          removeOneMod(next, { gen: mustTargetSide ? target.gen : undefined, preferNonTarget: targets }, rng) ??
+          removeOneMod(next, { gen: target.gen }, rng)
         if (removed) note = `-${removed.label}`
       }
       if (target) {
-        next.craftedUsed = true
-        addInst({
-          instanceId: nextId(),
-          statId: target.statId,
-          family: target.family,
-          gen: target.gen,
-          tier: target.tier.mode === 'minimum' ? (target.tier.tier ?? 1) : 1,
-          ilvl: next.itemLevel,
-          weight: 0,
-          source: 'essence',
-          fractured: false,
-          crafted: true,
-          corrupted: false,
-          label: target.label
-        })
+        // 同族低阶词已存在时不允许叠加重复 family
+        const occ = occupiedFamilies(next)
+        if (!occ.has(target.family)) {
+          next.craftedUsed = true
+          const matchedEss = pools.essence.find(
+            (e) => e.gen === target.gen && e.isPerfect === (action.kind === 'perfect-essence') && modMatchesTarget(e, target)
+          )
+          const tier = matchedEss?.tier ?? (target.tier.mode === 'minimum' ? (target.tier.tier ?? 1) : 1)
+          addInst({
+            instanceId: nextId(),
+            statId: target.statId,
+            family: target.family,
+            gen: target.gen,
+            tier,
+            ilvl: next.itemLevel,
+            weight: 0,
+            source: 'essence',
+            fractured: false,
+            crafted: true,
+            corrupted: false,
+            label: target.label
+          })
+        } else {
+          note = note ? `${note}（同族词缀已存在）` : '同族词缀已存在，未重复添加'
+        }
       }
       break
     }
     case 'desecrate': {
+      if (magicOnly) break
       const target = targets.find((t) => t.targetId === action.targetId)
       next.desecratedUsed = true
-      if (target) {
+      if (target && !occupiedFamilies(next).has(target.family)) {
         addInst({
           instanceId: nextId(),
           statId: target.statId,
@@ -339,6 +420,11 @@ export function applySandboxAction(
       break
     }
     case 'fracture': {
+      const explicitCount = next.prefix.length + next.suffix.length
+      if (magicOnly || next.rarity !== 'rare' || explicitCount < 4) {
+        note = '分裂石要求稀有装备至少有 4 条显式词缀'
+        break
+      }
       const all = [...next.prefix, ...next.suffix].filter((a) => !a.fractured)
       if (all.length) {
         const pick = all[Math.floor(rng() * all.length)]
@@ -368,9 +454,44 @@ export function applySandboxAction(
       }
       break
     }
-    case 'serle':
+    case 'serle': {
+      if (!next.sockets.some((a) => a.statId === '__serle__')) {
+        next.sockets.push({
+          instanceId: nextId(),
+          statId: '__serle__',
+          family: null,
+          gen: 'suffix',
+          tier: 1,
+          ilvl: next.itemLevel,
+          weight: 0,
+          source: 'socket',
+          fractured: false,
+          crafted: false,
+          corrupted: false,
+          label: "Serle's Triumph"
+        })
+      }
+      note = "已镶嵌 Serle's Triumph（后缀上限 +1）"
+      break
+    }
     case 'astrid': {
-      note = `已启用特化槽位：${action.label}`
+      if (!next.sockets.some((a) => a.statId === '__astrid__')) {
+        next.sockets.push({
+          instanceId: nextId(),
+          statId: '__astrid__',
+          family: null,
+          gen: 'suffix',
+          tier: 1,
+          ilvl: next.itemLevel,
+          weight: 0,
+          source: 'socket',
+          fractured: false,
+          crafted: false,
+          corrupted: false,
+          label: "Astrid's Creativity"
+        })
+      }
+      note = "已镶嵌 Astrid's Creativity（工艺上限 +1）"
       break
     }
   }

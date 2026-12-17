@@ -6,6 +6,7 @@
  */
 import type { AbstractState } from '../mdp/state'
 import { enumerateActions, type MdpAction, type MdpActionKind } from '../mdp/actions'
+import { baseSideCap, isMagicOnlyBase, supportsSpecialSockets } from '../catalog'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
 import { CRAFT_PLUGIN_PACKS, DEFAULT_ENABLED_PACKS, PLUGIN_PACK_BY_ID } from './packs'
 import type { CraftPluginPackId, PluginEnumerateOptions } from './types'
@@ -44,8 +45,10 @@ export function normalizeEnabledPacks(packs?: Iterable<CraftPluginPackId>): Set<
   return set
 }
 
+const MAGIC_ONLY_KINDS: ReadonlySet<MdpActionKind> = new Set(['transmute', 'augment'])
+
 /**
- * 插件化动作枚举：合并内置行为（按插件包过滤）+ 各启用插件的 extraEnumerate。
+ * 插件化动作枚举：合并内置行为（按插件包与基底物理约束过滤）+ 各启用插件的 extraEnumerate。
  * 供新求解器与交互做装沙盒统一调用。
  */
 export function enumeratePluginActions(
@@ -55,6 +58,11 @@ export function enumeratePluginActions(
   opts: PluginEnumerateOptions
 ): MdpAction[] {
   const enabledPacks = normalizeEnabledPacks(opts.enabledPacks)
+  const baseCode = opts.baseCode ?? ''
+  const baseCap = baseCode ? baseSideCap(baseCode) : 3
+  const magicOnly = baseCode ? isMagicOnlyBase(baseCode) : false
+  const specialSocketsOk = supportsSpecialSockets(baseCode)
+  const itemLevel = opts.itemLevel ?? 82
   const allowOmens = enabledPacks.has('omens')
   const allowLock = allowOmens && (opts.allowLock ?? true)
   const allowPerfectTier = opts.allowPerfectTier ?? true
@@ -74,7 +82,6 @@ export function enumeratePluginActions(
     filteredEssence.length === pools.essence.length ? pools : { ...pools, essence: filteredEssence }
 
   const allowedKinds = enabledKindsForPacks(enabledPacks)
-  // 若开启了探险合金或谵妄液化情感，即使关闭了常规精华，也允许 perfect-essence 通道承接合金/液化条目
   if (allowExpedition || allowDelirium) allowedKinds.add('perfect-essence')
 
   const raw = enumerateActions(
@@ -82,22 +89,34 @@ export function enumeratePluginActions(
     targets,
     effPools,
     allowOmens && !!opts.homogenisingOk,
-    opts.boneFloors ?? [0]
+    opts.boneFloors ?? [0],
+    baseCap
   )
 
   const out: MdpAction[] = []
   for (const a of raw) {
     if (!allowedKinds.has(a.kind)) continue
-    if (!allowPerfectTier && a.minFloor === 50) continue
+    if (magicOnly && !MAGIC_ONLY_KINDS.has(a.kind)) continue
+    if (!specialSocketsOk && (a.kind === 'serle' || a.kind === 'astrid')) continue
+    if (a.minFloor && itemLevel < a.minFloor) continue
+    if (!allowPerfectTier && a.minFloor && a.minFloor >= 50) continue
     if (!allowLock && a.lock) continue
     if (!allowOmens && actionUsesOmen(a)) continue
     out.push(a)
   }
 
-  // 追加启用插件包的 extraEnumerate（如无预兆普通崇高石）
+  // 追加启用插件包的 extraEnumerate（无预兆普通崇高、高阶/完美蜕变/增幅/富豪等）
   for (const pack of CRAFT_PLUGIN_PACKS) {
     if (!enabledPacks.has(pack.id) || !pack.extraEnumerate) continue
-    out.push(...pack.extraEnumerate(s, targets, effPools, { enabledPacks, allowPerfectTier }))
+    out.push(
+      ...pack.extraEnumerate(s, targets, effPools, {
+        enabledPacks,
+        allowPerfectTier,
+        baseCap,
+        magicOnly,
+        itemLevel
+      })
+    )
   }
 
   return out

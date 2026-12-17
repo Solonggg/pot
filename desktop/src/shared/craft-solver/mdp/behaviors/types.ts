@@ -40,6 +40,8 @@ export interface EnumerateCtx {
   homogenisingOk: boolean
   /** 该物品类目可用的遗骨档 min_mod_level(desecrate 档位维度) */
   boneFloors: number[]
+  /** 基底单侧最大词缀数（默认 3，珠宝/石板=2，药剂/圣物=1） */
+  baseCap?: number
   /** 未命中目标 */
   missing: TargetAffixSpec[]
   /** 已占用前/后缀槽数(命中目标 + 填充) */
@@ -59,6 +61,8 @@ export interface CostItemsCtx {
   targets: TargetAffixSpec[]
   pools: CraftRoutePools
   baseCode: string
+  /** 基底物品等级（用于过滤高于物等的亵渎竞争词，未传时不过滤） */
+  itemLevel?: number
 }
 
 /** 单个通货的行为契约(合法动作/转移/成本/效果四件事) */

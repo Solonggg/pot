@@ -66,12 +66,14 @@ export function toAbstract(state: CraftItemState, targets: TargetAffixSpec[], lo
     }
   }
   const crafted = all.filter((a) => a.crafted).length || (state.craftedUsed ? 1 : 0)
+  const astridUsed = state.sockets.some((a) => a.statId === '__astrid__' || /astrid/i.test(a.label))
+  const serleUsed = state.sockets.some((a) => a.statId === '__serle__' || /serle/i.test(a.label))
   return {
     rarity: state.rarity,
     corrupted: state.corrupted,
     craftedCount: crafted,
-    astridUsed: false,
-    serleUsed: false,
+    astridUsed,
+    serleUsed,
     desecratedUsed: state.desecratedUsed,
     fractureUsed: all.some((a) => a.fractured),
     targetHits,
@@ -133,9 +135,9 @@ export function isGoal(s: AbstractState): boolean {
 export const fillOf = (s: AbstractState, gen: 'prefix' | 'suffix'): number =>
   gen === 'prefix' ? s.prefixFillLow + s.prefixFillHigh : s.suffixFillLow + s.suffixFillHigh
 
-/** 该侧槽上限:前缀 3;后缀 3 + Serle's Triumph(+1) */
-export const sideCap = (s: AbstractState, gen: 'prefix' | 'suffix'): number =>
-  gen === 'suffix' && s.serleUsed ? 4 : 3
+/** 该侧槽上限:默认前缀 baseCap / 后缀 baseCap + Serle's Triumph(+1)（珠宝/石板 baseCap=2，常规装备=3） */
+export const sideCap = (s: AbstractState, gen: 'prefix' | 'suffix', baseCap = 3): number =>
+  gen === 'suffix' && s.serleUsed ? baseCap + 1 : baseCap
 
 /** 工艺词缀上限:默认 1,Astrid's Creativity 后 2 */
 export const craftedCap = (s: AbstractState): number => (s.astridUsed ? 2 : 1)

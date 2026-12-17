@@ -4,7 +4,7 @@
  * author: wangjie
  */
 import type { CraftRoutePools, TargetAffixSpec } from './types'
-import { tierMatches } from './state'
+import { modMatchesTarget, tierMatches } from './state'
 
 export interface CraftFeasibility {
   legal: boolean
@@ -45,7 +45,7 @@ export function craftFeasibility(
     const candidates = [
       ...(t.source === 'desecrated' ? [] : pools.normal),
       ...(t.source === 'desecrated' || t.source === 'any' ? pools.desecrated : [])
-    ].filter((m) => (m.statId === t.statId || m.family === t.family) && m.gen === t.gen)
+    ].filter((m) => modMatchesTarget(m, t) && m.gen === t.gen)
     if (!candidates.length) { reasons.push(`${t.label}：该基底的词缀池里没有这条词缀`); continue }
     const tierOk = candidates.some((m) => tierMatches(m.tier, t.tier) && m.ilvl <= itemLevel)
     if (!tierOk) reasons.push(`${t.label}：目标 T 阶在物品等级 ${itemLevel} 下不可得，需要更高物等的基底`)

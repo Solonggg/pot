@@ -37,17 +37,27 @@ export interface CraftPluginPack {
   controlsOmens?: boolean
   /** 本包最常涉及的代表性通货英文名（供单价面板分组展示与价格补齐）。 */
   keyCurrencies: readonly string[]
-  /** 可选扩展枚举钩子：供插件注入额外合法动作（如无预兆普通崇高、新赛季专属动作）。 */
+  /** 可选扩展枚举钩子：供插件注入额外合法动作（如无预兆普通崇高、高阶/完美蜕变增幅富豪、新赛季专属动作）。 */
   extraEnumerate?: (
     s: AbstractState,
     targets: TargetAffixSpec[],
     pools: CraftRoutePools,
-    ctx: { enabledPacks: ReadonlySet<CraftPluginPackId>; allowPerfectTier: boolean }
+    ctx: {
+      enabledPacks: ReadonlySet<CraftPluginPackId>
+      allowPerfectTier: boolean
+      baseCap: number
+      magicOnly: boolean
+      itemLevel: number
+    }
   ) => MdpAction[]
 }
 
 export interface PluginEnumerateOptions {
   enabledPacks: ReadonlySet<CraftPluginPackId>
+  /** 基底类目 code（用于推导单侧槽上限、纯魔法药剂限制及无孔饰品排除瑟雷/阿斯垂德） */
+  baseCode?: string
+  /** 基底物品等级（高阶/完美蜕变、增幅、富豪要求 itemLevel ≥ floor） */
+  itemLevel?: number
   homogenisingOk?: boolean
   boneFloors?: number[]
   /** 是否允许高阶/完美阶通货（经济模式下可关闭完美阶与发丝）。 */

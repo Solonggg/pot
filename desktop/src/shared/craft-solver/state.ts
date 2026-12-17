@@ -35,8 +35,20 @@ function sourceMatches(affix: CraftAffixInstance, target: TargetAffixSpec): bool
   return target.source === 'any' || affix.source === target.source
 }
 
+/**
+ * 词缀是否匹配目标身份：双方都有 statId 时必须精确相等（避免同 family 不同属性如 火/冰/电/混沌技能等级
+ * 或 护甲/闪避/能护 互相误判为命中）；仅当某一方缺少 statId（复合词/旧测试）时回退 family 匹配。
+ */
+export function modMatchesTarget(
+  mod: { statId?: string | null; family?: string | null },
+  target: { statId: string; family: string }
+): boolean {
+  if (mod.statId && target.statId) return mod.statId === target.statId
+  return !!mod.family && mod.family === target.family
+}
+
 function sameTargetIdentity(affix: CraftAffixInstance, target: TargetAffixSpec): boolean {
-  return affix.gen === target.gen && (affix.statId === target.statId || affix.family === target.family)
+  return affix.gen === target.gen && modMatchesTarget(affix, target)
 }
 
 export function targetSatisfiedBy(affix: CraftAffixInstance, target: TargetAffixSpec): boolean {

@@ -58,9 +58,12 @@ export const OMEN_HOMO_CROWN = 'Omen of Homogenising Coronation'
 export const OMEN_ECHOES = 'Omen of Abyssal Echoes'
 /** 光明之兆：湮灭石只移除亵渎词缀，用于亵渎未出目标时的清洗重洗 */
 export const OMEN_LIGHT = 'Omen of Light'
-/** 亵渎保证专属词预兆：Ulaman=领主 / Amanamu=诸侯 / Kurgal=黑血者（仅武器/饰品） */
+/** 亵渎保证专属词预兆：前缀 Ulaman's/Amanamu's/Kurgal's 与后缀 of Ulaman/of Amanamu/of Kurgal（仅武器/饰品） */
 export const OMEN_LICH: Record<string, string> = {
   "Ulaman's": 'Omen of the Sovereign',
+  'of Ulaman': 'Omen of the Sovereign',
   "Amanamu's": 'Omen of the Liege',
-  "Kurgal's": 'Omen of the Blackblooded'
+  'of Amanamu': 'Omen of the Liege',
+  "Kurgal's": 'Omen of the Blackblooded',
+  'of Kurgal': 'Omen of the Blackblooded'
 }

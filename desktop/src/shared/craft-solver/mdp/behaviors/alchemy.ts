@@ -19,9 +19,10 @@ export const alchemy: CurrencyBehavior = {
     return [undefined, 'prefix', 'suffix'].map((gen) => ({ kind: 'alchemy', label: '点金石', ...(gen ? { gen: gen as 'prefix' | 'suffix' } : {}) }))
   },
   transitions(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
-    // Normal 或 Magic → rare 且补到共 4 词(poe2db 0.5);定向(炼金之兆)= 指定侧拉满(先填该侧到上限)
+    // Normal 或 Magic → rare 且补到共 min(4, baseCap*2) 词(poe2db 0.5);定向(炼金之兆)= 指定侧拉满(先填该侧到上限)
+    const baseCap = ctx.baseCap ?? 3
     const use0 = slotUsage(s, ctx.targets)
-    const need = Math.max(0, 4 - (use0.prefix + use0.suffix))
+    const need = Math.max(0, Math.min(4, baseCap * 2) - (use0.prefix + use0.suffix))
     let cur: Transition[] = [{ prob: 1, next: asRare(s) }]
     for (let k = 0; k < need; k++) {
       const step: Transition[] = []
@@ -29,7 +30,7 @@ export const alchemy: CurrencyBehavior = {
         let added: Transition[]
         if (action.gen) {
           const useNow = slotUsage(t.next, ctx.targets)
-          const sideFree = (action.gen === 'prefix' ? useNow.prefix : useNow.suffix) < sideCap(t.next, action.gen)
+          const sideFree = (action.gen === 'prefix' ? useNow.prefix : useNow.suffix) < sideCap(t.next, action.gen, baseCap)
           added = sideFree ? addOneWord(t.next, action.gen, ctx) : addOneWordAnySide(t.next, ctx, (x) => x)
         } else {
           added = addOneWordAnySide(t.next, ctx, (x) => x)

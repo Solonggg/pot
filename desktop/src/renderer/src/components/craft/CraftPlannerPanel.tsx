@@ -55,13 +55,15 @@ export function CraftPlannerPanel({
   startState,
   targets,
   pools,
-  legal
+  legal,
+  autoSolve = false
 }: {
   lang: DisplayLang
   startState: CraftItemState
   targets: TargetAffixSpec[]
   pools: CraftRoutePools | null
   legal: boolean
+  autoSolve?: boolean
 }): JSX.Element {
   const globalLeague = useAppStore((s) => s.league)
   const [liveEntries, setLiveEntries] = useState<PriceEntry[]>([])
@@ -106,7 +108,7 @@ export function CraftPlannerPanel({
   // 目标或底材变更时重置沙盒与旧方案
   const inputKey = useMemo(
     () =>
-      `${startState.baseCode}|${startState.itemLevel}|${startState.rarity}|${startState.prefix.map((a) => a.statId).join(',')}|${startState.suffix.map((a) => a.statId).join(',')}|${targets.map((x) => `${x.targetId}:${x.tier.tier}`).join(',')}`,
+      `${startState.baseCode}|${startState.itemLevel}|${startState.rarity}|${startState.prefix.map((a) => `${a.statId}${a.fractured ? 'F' : ''}`).join(',')}|${startState.suffix.map((a) => `${a.statId}${a.fractured ? 'F' : ''}`).join(',')}|${targets.map((x) => `${x.targetId}:${x.tier.tier}`).join(',')}`,
     [startState, targets]
   )
 
@@ -129,6 +131,20 @@ export function CraftPlannerPanel({
   }
 
   const canSolve = !!pools && targets.length > 0 && legal
+
+  useEffect(() => {
+    if (!autoSolve || !canSolve || !pools || bundle) return
+    const res = planCraftingStrategies({
+      startState,
+      targets,
+      pools,
+      priceTable,
+      enabledPacks,
+      homogenisingOk: enabledPacks.includes('omens')
+    })
+    setBundle(res)
+    setActiveStratIdx(0)
+  }, [autoSolve, canSolve, pools, bundle, startState, targets, priceTable, enabledPacks])
 
   const runSolve = (): void => {
     if (!canSolve || !pools) return
@@ -164,7 +180,13 @@ export function CraftPlannerPanel({
   const manualActions = useMemo(() => {
     if (subTab !== 'sandbox' || !pools || sandbox.completed) return []
     const abs = toAbstract(sandbox.item, targets)
-    const all = enumeratePluginActions(abs, targets, pools, { enabledPacks: packSet, allowLock: false })
+    const all = enumeratePluginActions(abs, targets, pools, {
+      enabledPacks: packSet,
+      baseCode: sandbox.item.baseCode,
+      itemLevel: sandbox.item.itemLevel,
+      homogenisingOk: packSet.has('omens'),
+      allowLock: false
+    })
     const seen = new Set<string>()
     const out = []
     for (const a of all) {

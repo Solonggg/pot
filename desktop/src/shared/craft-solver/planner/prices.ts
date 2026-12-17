@@ -22,8 +22,14 @@ export interface CraftPriceTable {
 /** 离线参考单价（ex，无 poe2scout 缓存时的保守兜底，避免全 0 失真）。 */
 export const DEFAULT_CURRENCY_PRICES_EX: Readonly<Record<string, number>> = {
   'orb of transmutation': 0.05,
+  'greater orb of transmutation': 0.4,
+  'perfect orb of transmutation': 2.5,
   'orb of augmentation': 0.05,
+  'greater orb of augmentation': 0.4,
+  'perfect orb of augmentation': 2.5,
   'regal orb': 0.2,
+  'greater regal orb': 2,
+  'perfect regal orb': 8,
   'orb of alchemy': 0.5,
   'exalted orb': 1,
   'greater exalted orb': 12,

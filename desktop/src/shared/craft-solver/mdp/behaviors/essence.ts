@@ -9,6 +9,7 @@ import type { MdpAction } from '../actions'
 import type { MdpContext, Transition } from '../transition'
 import type { CostItemsCtx, CurrencyBehavior, EnumerateCtx, MdpCostItem } from './types'
 import { essenceCoversTarget, MDP_CURRENCY, setHitById, targetById } from './shared'
+import { modMatchesTarget, tierMatches } from '../../state'
 
 export const essence: CurrencyBehavior = {
   kind: 'essence',
@@ -26,7 +27,15 @@ export const essence: CurrencyBehavior = {
   },
   costItems(action: MdpAction, ctx: CostItemsCtx): MdpCostItem[] {
     const t = targetById(ctx.targets, action.targetId)
-    const ess = t ? ctx.pools.essence.find((e) => e.isPerfect === false && e.gen === t.gen && (e.statId === t.statId || e.family === t.family)) : undefined
+    const ess = t
+      ? ctx.pools.essence.find(
+          (e) =>
+            e.isPerfect === false &&
+            e.gen === t.gen &&
+            modMatchesTarget(e, t) &&
+            (e.tier == null || tierMatches(e.tier, t.tier))
+        )
+      : undefined
     return [{ currency: ess?.essenceName ?? MDP_CURRENCY.essence, count: 1 }]
   },
   effect(action: MdpAction) {

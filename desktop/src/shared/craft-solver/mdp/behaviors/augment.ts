@@ -6,8 +6,9 @@ import type { AbstractState } from '../state'
 import { slotUsage } from '../state'
 import type { MdpAction } from '../actions'
 import type { MdpContext, Transition } from '../transition'
-import type { CurrencyBehavior, EnumerateCtx } from './types'
+import type { CurrencyBehavior, EnumerateCtx, MdpCostItem } from './types'
 import { addOneWord, addOneWordAnySide, mergeTransitions } from './shared'
+import { AUGMENT_FLOORS } from '../../catalog'
 
 export const augment: CurrencyBehavior = {
   kind: 'augment',
@@ -16,17 +17,19 @@ export const augment: CurrencyBehavior = {
     if (ctx.total < 2) return [{ kind: 'augment', label: '增幅石' }]
     return []
   },
-  transitions(s: AbstractState, _a: MdpAction, ctx: MdpContext): Transition[] {
+  transitions(s: AbstractState, action: MdpAction, ctx: MdpContext): Transition[] {
     // 魔法物品每侧上限 1 词：已有前缀则必补后缀，已有后缀则必补前缀
     const use = slotUsage(s, ctx.targets)
-    if (use.prefix >= 1 && use.suffix === 0) return mergeTransitions(addOneWord(s, 'suffix', ctx))
-    if (use.suffix >= 1 && use.prefix === 0) return mergeTransitions(addOneWord(s, 'prefix', ctx))
-    return mergeTransitions(addOneWordAnySide(s, ctx, (x) => x))
+    const floor = action.minFloor ?? 0
+    if (use.prefix >= 1 && use.suffix === 0) return mergeTransitions(addOneWord(s, 'suffix', ctx, (x) => x, floor))
+    if (use.suffix >= 1 && use.prefix === 0) return mergeTransitions(addOneWord(s, 'prefix', ctx, (x) => x, floor))
+    return mergeTransitions(addOneWordAnySide(s, ctx, (x) => x, floor))
   },
-  costItems() {
-    return [{ currency: 'Orb of Augmentation', count: 1 }]
+  costItems(action: MdpAction): MdpCostItem[] {
+    const orb = AUGMENT_FLOORS.find((v) => v.floor === action.minFloor)?.name ?? 'Orb of Augmentation'
+    return [{ currency: orb, count: 1 }]
   },
-  effect() {
-    return { added: { side: 'random', count: 1 } }
+  effect(action: MdpAction) {
+    return { added: { side: 'random', count: 1, ...(action.minFloor ? { minFloor: action.minFloor } : {}) } }
   },
 }

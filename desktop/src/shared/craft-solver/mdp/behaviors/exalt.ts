@@ -22,7 +22,7 @@ export const exalt: CurrencyBehavior = {
       if (!openOn(gen) || !ctx.missGen.has(gen)) continue
       const usedSide = gen === 'prefix' ? ctx.use.prefix : ctx.use.suffix
       const floors = [0, ...EXALT_FLOORS.map((v) => v.floor)]
-      const counts = sideCap(s, gen) - usedSide >= 2 ? [1, 2] : [1] // 强效加 2 词需 ≥2 空槽
+      const counts = sideCap(s, gen, ctx.baseCap ?? 3) - usedSide >= 2 ? [1, 2] : [1] // 强效加 2 词需 ≥2 空槽
       const homos = ctx.homogenisingOk && ctx.anchored ? [false, true] : [false]
       for (const floor of floors) for (const count of counts) for (const homo of homos) for (const lock of [false, true]) {
         acts.push({

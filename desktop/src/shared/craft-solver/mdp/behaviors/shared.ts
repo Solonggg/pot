@@ -9,7 +9,7 @@ import { fillOf, packState, sideCap, slotUsage } from '../state'
 import type { MdpAction, MdpActionKind } from '../actions'
 import type { MdpContext, PoolAgg, Transition } from '../transition'
 import type { TargetAffixSpec } from '../../types'
-import { tierMatches } from '../../state'
+import { modMatchesTarget, tierMatches } from '../../state'
 import type { SolEssence, SolMod, SolSocket } from '../../index'
 import type { MdpCostItem } from './types'
 
@@ -18,13 +18,16 @@ import type { MdpCostItem } from './types'
 // 通货产出的词缀 source 固定(精髓=essence/亵渎=desecrated/镶嵌=socket),只可满足同 source 或 'any' 目标。
 export const essenceCoversTarget = (essences: SolEssence[], t: TargetAffixSpec, perfect: boolean): boolean =>
   (t.source === 'any' || t.source === 'essence') &&
-  // 普通精髓(蓝→金)只保证「出现」、不保 T 阶,仅当目标不限 T(tier.mode==='any')才算保证;完美精髓保顶阶
-  (perfect || t.tier.mode === 'any') &&
-  essences.some((e) => e.isPerfect === perfect && e.gen === t.gen && (e.statId === t.statId || e.family === t.family))
+  essences.some((e) => {
+    if (e.isPerfect !== perfect || e.gen !== t.gen || !modMatchesTarget(e, t)) return false
+    // 若数据库已标注精髓精确 T 阶（tier != null），严格按 tierMatches 校验；否则沿用旧兜底
+    if (e.tier != null) return tierMatches(e.tier, t.tier)
+    return perfect || t.tier.mode === 'any'
+  })
 
 export const desecrateCoversTarget = (mods: SolMod[], t: TargetAffixSpec): boolean =>
   (t.source === 'any' || t.source === 'desecrated') &&
-  mods.some((m) => m.gen === t.gen && (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier))
+  mods.some((m) => m.gen === t.gen && modMatchesTarget(m, t) && tierMatches(m.tier, t.tier))
 
 export const socketCoversTarget = (socks: SolSocket[], t: TargetAffixSpec): boolean =>
   (t.source === 'any' || t.source === 'socket') && socks.some((sk) => sk.statId === t.statId)
@@ -41,7 +44,7 @@ const anchorTags = (s: AbstractState, ctx: MdpContext): Set<string> => {
   s.targetHits.forEach((h, i) => {
     if (h === 'miss') return
     const t = ctx.targets[i]
-    for (const m of ctx.pools.normal) if (m.gen === t.gen && (m.statId === t.statId || m.family === t.family)) m.tags?.forEach((g) => tags.add(g))
+    for (const m of ctx.pools.normal) if (m.gen === t.gen && modMatchesTarget(m, t)) m.tags?.forEach((g) => tags.add(g))
   })
   return tags
 }
@@ -49,7 +52,7 @@ const sidePool = (mods: SolMod[], gen: 'prefix' | 'suffix', itemLevel: number, o
   mods.filter((m) => m.gen === gen && (m.ilvl == null || m.ilvl <= itemLevel) && !occ.has(m.family))
 const weightOf = (pool: SolMod[]): number => pool.reduce((a, m) => a + m.weight, 0)
 const targetWeight = (pool: SolMod[], t: TargetAffixSpec): number =>
-  pool.filter((m) => (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
+  pool.filter((m) => modMatchesTarget(m, t) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
 
 // —— 状态变换(transition.ts 搬移) ——
 /** 单态克隆(显式字面量):spread+计算属性走 V8 慢路径,建图克隆是千万次级热点 */
@@ -133,7 +136,7 @@ function poolAgg(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, mi
   })
   let fillLow = 0, fillHigh = 0
   for (const m of pool) {
-    const isTargetMod = ctx.targets.some((t, i) => s.targetHits[i] === 'miss' && t.gen === gen && (t.source === 'normal' || t.source === 'any') && (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier))
+    const isTargetMod = ctx.targets.some((t, i) => s.targetHits[i] === 'miss' && t.gen === gen && (t.source === 'normal' || t.source === 'any') && modMatchesTarget(m, t) && tierMatches(m.tier, t.tier))
     if (isTargetMod) continue
     if (m.ilvl < lowThr) fillLow += m.weight
     else fillHigh += m.weight
@@ -146,7 +149,7 @@ function poolAgg(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, mi
 /** 定向加一条词(某侧):命中该侧剩余目标 or 填充(分低/高档) */
 export function addOneWord(s: AbstractState, gen: 'prefix' | 'suffix', ctx: MdpContext, transform: (x: AbstractState) => AbstractState = (x) => x, minFloor = 0, homo = false): Transition[] {
   const use = slotUsage(s, ctx.targets)
-  if ((gen === 'prefix' ? use.prefix : use.suffix) >= sideCap(s, gen)) return [] // 该侧槽满,无法加词
+  if ((gen === 'prefix' ? use.prefix : use.suffix) >= sideCap(s, gen, ctx.baseCap ?? 3)) return [] // 该侧槽满,无法加词
   const a = poolAgg(s, gen, ctx, minFloor, homo)
   if (a.total <= 0) return []
   const out: Transition[] = []
@@ -172,8 +175,9 @@ export function addOneWordAnySide(s: AbstractState, ctx: MdpContext, transform: 
   const use = slotUsage(s, ctx.targets)
   // 加词只落有空槽的侧(§4:槽满侧不再落词,否则填充无界、状态爆炸)
   const empty: PoolAgg = { total: 0, targetW: [], fillLow: 0, fillHigh: 0 }
-  const aP = use.prefix < sideCap(s, 'prefix') ? poolAgg(s, 'prefix', ctx, minFloor, homo) : empty
-  const aS = use.suffix < sideCap(s, 'suffix') ? poolAgg(s, 'suffix', ctx, minFloor, homo) : empty
+  const baseCap = ctx.baseCap ?? 3
+  const aP = use.prefix < sideCap(s, 'prefix', baseCap) ? poolAgg(s, 'prefix', ctx, minFloor, homo) : empty
+  const aS = use.suffix < sideCap(s, 'suffix', baseCap) ? poolAgg(s, 'suffix', ctx, minFloor, homo) : empty
   const total = aP.total + aS.total
   if (total <= 0) return []
   const out: Transition[] = []
@@ -269,9 +273,13 @@ export const setHitById = (s: AbstractState, ctx: MdpContext, targetId?: string)
   return { ...s, targetHits: th }
 }
 
-/** 移一随机词(简化:优先移一填充,低档优先;无填充则不移;配结晶预兆定向删除的近似,§7.1) */
-export const removeOneFill = (s: AbstractState): AbstractState => {
-  for (const k of ['suffixFillLow', 'suffixFillHigh', 'prefixFillLow', 'prefixFillHigh'] as const) {
+/** 移一随机词(优先移一填充，指定 preferGen 时优先删该侧填充保证不越槽上限；低档优先) */
+export const removeOneFill = (s: AbstractState, preferGen?: 'prefix' | 'suffix'): AbstractState => {
+  const order: readonly ('suffixFillLow' | 'suffixFillHigh' | 'prefixFillLow' | 'prefixFillHigh')[] =
+    preferGen === 'prefix'
+      ? ['prefixFillLow', 'prefixFillHigh', 'suffixFillLow', 'suffixFillHigh']
+      : ['suffixFillLow', 'suffixFillHigh', 'prefixFillLow', 'prefixFillHigh']
+  for (const k of order) {
     if (s[k] > 0) return { ...s, [k]: s[k] - 1 }
   }
   return s

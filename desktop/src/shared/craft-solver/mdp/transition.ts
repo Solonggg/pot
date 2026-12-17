@@ -10,7 +10,7 @@
 import type { AbstractState } from './state'
 import type { MdpAction } from './actions'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
-import { tierMatches } from '../state'
+import { modMatchesTarget, tierMatches } from '../state'
 import { REGISTRY } from './behaviors/registry'
 import { foldLock, MACRO_KINDS } from './behaviors/shared'
 
@@ -18,6 +18,8 @@ export interface MdpContext {
   targets: TargetAffixSpec[]
   pools: CraftRoutePools
   itemLevel: number
+  /** 基底单侧最大词缀数（默认 3，珠宝/石板=2，药剂/圣物=1） */
+  baseCap?: number
   /** 同化预兆可用(需有锚点词,§5.2) */
   homogenisingOk?: boolean
   /** 填充分层阈值 = 全部目标的最低需求 ilvl(§7A;调用方预计算) */
@@ -56,7 +58,7 @@ export function lowThreshold(targets: TargetAffixSpec[], pools: CraftRoutePools)
   let thr = Infinity
   for (const t of targets) {
     for (const m of [...pools.normal, ...pools.desecrated]) {
-      if (m.gen === t.gen && (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier)) thr = Math.min(thr, m.ilvl)
+      if (m.gen === t.gen && modMatchesTarget(m, t) && tierMatches(m.tier, t.tier)) thr = Math.min(thr, m.ilvl)
     }
   }
   return Number.isFinite(thr) ? thr : 0

@@ -10,7 +10,7 @@ import type { MdpContext, Transition } from '../transition'
 import type { CostItemsCtx, CurrencyBehavior, EnumerateCtx, MdpCostItem } from './types'
 import { desecrateCoversTarget, setHitById, targetById } from './shared'
 import type { CraftRoutePools, TargetAffixSpec } from '../../types'
-import { tierMatches } from '../../state'
+import { modMatchesTarget, tierMatches } from '../../state'
 import { revealHitChance } from '../../pool'
 import { bonesForBase, boneLichOk } from '../../catalog'
 import { OMEN_ECHOES, OMEN_LICH, OMEN_LIGHT, OMEN_NECRO } from '../../omens'
@@ -34,24 +34,34 @@ const lichOk = (baseCode: string): boolean => boneLichOk(baseCode)
  * desecration.py 从全 normal 池抽,均证实,与 propagators/guaranteed/transition.lowThreshold 同源),
  * 只用专属池会漏掉 normal 竞争词、系统性高估命中率→低估遗骨/预兆成本。
  */
-const desecrateReveals = (pools: CraftRoutePools, t: TargetAffixSpec | undefined, echoes: boolean, minFloor = 0): number => {
+const desecrateReveals = (
+  pools: CraftRoutePools,
+  t: TargetAffixSpec | undefined,
+  echoes: boolean,
+  minFloor = 0,
+  itemLevel?: number
+): number => {
   if (!t) return 1
-  // Ancient 档保底 mod level≥40：揭示池缩到 ilvl≥minFloor（对已达 ilvl 门槛的专属词无影响，剔除低阶竞争词才生效）
-  const side = [...pools.normal, ...pools.desecrated].filter((m) => m.gen === t.gen && m.ilvl >= minFloor)
+  // Ancient 档保底 mod level≥40，且尊重底材 itemLevel 上限（压物等 75 级戒指策略）
+  const side = [...pools.normal, ...pools.desecrated].filter(
+    (m) => m.gen === t.gen && m.ilvl >= minFloor && (itemLevel == null || m.ilvl <= itemLevel)
+  )
   const total = side.reduce((a, m) => a + m.weight, 0)
-  const tw = side.filter((m) => (m.statId === t.statId || m.family === t.family) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
+  const tw = side.filter((m) => modMatchesTarget(m, t) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)
   if (total <= 0 || tw <= 0) return 1
   const p3 = revealHitChance(tw / total, 3)
   const p = echoes ? 1 - (1 - p3) * (1 - p3) : p3
   return p > 0 ? 1 / p : 1
 }
 
-/** 目标对应的亵渎专属词名(Ulaman's/Amanamu's/Kurgal's)→ 领主系预兆名;非专属词返回 null */
+/** 目标对应的亵渎专属词名(前缀 Ulaman's/Amanamu's/Kurgal's 与后缀 of Ulaman/of Amanamu/of Kurgal)→ 领主系预兆名 */
 const lichOmenFor = (pools: CraftRoutePools, t: TargetAffixSpec | undefined): string | null => {
   if (!t) return null
-  const m = pools.desecrated.find((x) => x.gen === t.gen && (x.statId === t.statId || x.family === t.family))
+  const m = pools.desecrated.find((x) => x.gen === t.gen && modMatchesTarget(x, t))
   if (!m?.name) return null
-  for (const [prefix, omen] of Object.entries(OMEN_LICH)) if (m.name.startsWith(prefix)) return omen
+  for (const [token, omen] of Object.entries(OMEN_LICH)) {
+    if (m.name.startsWith(token) || m.name.endsWith(token) || m.name.includes(token)) return omen
+  }
   return null
 }
 
@@ -88,7 +98,7 @@ export const desecrate: CurrencyBehavior = {
     const t = targetById(ctx.targets, action.targetId)
     const lich = lichOk(ctx.baseCode) ? lichOmenFor(ctx.pools, t) : null
     // 领主系预兆保证 1 条对应巫妖专属词 → 揭示必含目标(专属词目标时轮数=1)
-    const reveals = lich ? 1 : desecrateReveals(ctx.pools, t, !!action.echoes, action.minFloor ?? 0)
+    const reveals = lich ? 1 : desecrateReveals(ctx.pools, t, !!action.echoes, action.minFloor ?? 0, ctx.itemLevel)
     const items: MdpCostItem[] = [{ currency: boneFor(ctx.baseCode, action.minFloor ?? 0), count: reveals }]
     if (t?.gen) items.push({ currency: OMEN_NECRO[t.gen], count: reveals }) // 死灵术定向:保证加到目标侧
     if (lich) items.push({ currency: lich, count: 1 })

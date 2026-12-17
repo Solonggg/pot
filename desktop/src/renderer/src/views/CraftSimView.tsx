@@ -101,7 +101,18 @@ function solverPools(cls: CraftClass, weightsBase: string | null, weighted: bool
   return {
     normal: [...norm('prefix'), ...norm('suffix')],
     desecrated: [...desec('prefix'), ...desec('suffix')],
-    essence: cls.essence.map((e): SolEssence => ({ statId: e.statId, gen: e.gen, essenceName: e.essenceName, isPerfect: e.isPerfect, removes: e.removes, family: essFamily(e) })),
+    essence: cls.essence.map((e): SolEssence => {
+      const matched = (e.gen === 'prefix' ? cls.prefix : cls.suffix).find((m) => m.textEn === e.textEn)
+      return {
+        statId: e.statId,
+        gen: e.gen,
+        essenceName: e.essenceName,
+        isPerfect: e.isPerfect,
+        removes: e.removes,
+        family: essFamily(e) ?? matched?.family ?? null,
+        tier: matched?.tier ?? null
+      }
+    }),
     socket: cls.socketable.map((s): SolSocket => ({ statId: s.statId, name: s.name }))
   }
 }
@@ -148,8 +159,8 @@ export function CurrencyChip({ en, lang }: { en: string; lang: DisplayLang }): J
 }
 
 // 模块级暂存：离开"模拟做装"再回来时保留已选基底/变体类别/物等/目标/分类条折叠态（组件卸载不丢）
-const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[]; collapsed: boolean } =
-  { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [], collapsed: false }
+const persisted: { code: string | null; category: string | null; ilvl: number; rowTier: Record<string, number>; targetKeys: string[]; existingKeys: string[]; fracturedKey: string | null; collapsed: boolean } =
+  { code: null, category: null, ilvl: 82, rowTier: {}, targetKeys: [], existingKeys: [], fracturedKey: null, collapsed: false }
 
 /** 变体短名（§27 修订：纯文本无着色，字形本身表意）；非变体（category=null）渲染 null */
 const VariantShort = ({ category, lang }: { category: string | null; lang: DisplayLang }): JSX.Element | null => {
@@ -166,6 +177,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [rowTier, setRowTier] = useState<Record<string, number>>(initValid ? persisted.rowTier : {})
   const [targetKeys, setTargetKeys] = useState<string[]>(initValid ? persisted.targetKeys : [])
   const [existingKeys, setExistingKeys] = useState<string[]>(initValid ? persisted.existingKeys : [])
+  const [fracturedKey, setFracturedKey] = useState<string | null>(initValid ? persisted.fracturedKey : null)
   // 分类条折叠态（设计 §25.3）：手动折叠/展开，随 persisted 存续（不自动折叠）
   const [collapsed, setCollapsed] = useState(persisted.collapsed)
   // 标签点击过滤（设计 §23）：多选 AND——词缀 cardTags 须含全部选中 tag 才显示；切基底重置
@@ -177,8 +189,9 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
     persisted.rowTier = rowTier
     persisted.targetKeys = targetKeys
     persisted.existingKeys = existingKeys
+    persisted.fracturedKey = fracturedKey
     persisted.collapsed = collapsed
-  }, [code, category, ilvl, rowTier, targetKeys, existingKeys, collapsed])
+  }, [code, category, ilvl, rowTier, targetKeys, existingKeys, fracturedKey, collapsed])
 
   const rawSel = code ? craftClassByCode.get(code) ?? null : null
   const sel = useMemo(() => (rawSel ? filteredClass(rawSel, category) : null), [rawSel, category])
@@ -264,15 +277,15 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const passTagFilter = (info: FamInfo): boolean => { if (!tagFilter.size) return true; const tags = new Set(cardTags(info)); for (const tg of tagFilter) if (!tags.has(tg)) return false; return true }
   const activeTags = [...tagFilter]
 
-  const makeExisting = (info: FamInfo, tier: number): CraftAffixInstance => {
+  const makeExisting = (info: FamInfo, tier: number, fractured: boolean): CraftAffixInstance => {
     const mod = info.mods.find((x) => x.tier === tier) ?? info.mods[0]
-    return { instanceId: `exist-${info.key}`, statId: info.statId, family: info.family, gen: info.gen, tier, ilvl: mod.ilvl, weight: mod.weight, source: 'normal', fractured: false, crafted: false, corrupted: false, label: mod.textEn }
+    return { instanceId: `exist-${info.key}`, statId: info.statId, family: info.family, gen: info.gen, tier, ilvl: mod.ilvl, weight: mod.weight, source: 'normal', fractured, crafted: false, corrupted: false, label: mod.textEn }
   }
   const targets = useMemo<TargetAffixSpec[]>(() => targetKeys.map((k): TargetAffixSpec | null => {
     const info = famByKey.get(k); if (!info) return null
     return { targetId: k, statId: info.statId, family: info.family, gen: info.gen, label: info.label, tier: { mode: 'minimum', tier: rowTier[k] ?? info.bestTier }, source: 'any', required: true }
   }).filter((x): x is TargetAffixSpec => !!x), [targetKeys, famByKey, rowTier])
-  const existingAffixes = useMemo<CraftAffixInstance[]>(() => existingKeys.map((k) => { const info = famByKey.get(k); return info ? makeExisting(info, rowTier[k] ?? info.bestTier) : null }).filter((x): x is CraftAffixInstance => !!x), [existingKeys, famByKey, rowTier])
+  const existingAffixes = useMemo<CraftAffixInstance[]>(() => existingKeys.map((k) => { const info = famByKey.get(k); return info ? makeExisting(info, rowTier[k] ?? info.bestTier, fracturedKey === k) : null }).filter((x): x is CraftAffixInstance => !!x), [existingKeys, famByKey, rowTier, fracturedKey])
   const startState = useMemo(() => buildStart(sel?.code ?? '', ilvl, existingAffixes), [sel, ilvl, existingAffixes])
 
   const feasibility = useMemo(() => (pools && sel && targets.length ? craftFeasibility(targets, pools, ilvl, sideCapFor(sel)) : null), [pools, sel, targets, ilvl])
@@ -288,9 +301,40 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const satisfiedIds = new Set(analysis?.satisfied.map((s) => s.targetId))
 
   const toggleTarget = (info: FamInfo): void => setTargetKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
-  const toggleExisting = (info: FamInfo): void => setExistingKeys((ks) => ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key])
+  const toggleExisting = (info: FamInfo): void => {
+    setExistingKeys((ks) => {
+      const next = ks.includes(info.key) ? ks.filter((k) => k !== info.key) : [...ks, info.key]
+      if (!next.includes(info.key) && fracturedKey === info.key) setFracturedKey(null)
+      return next
+    })
+  }
+  const toggleFractured = (info: FamInfo): void => setFracturedKey((cur) => (cur === info.key ? null : info.key))
   const selectTier = (info: FamInfo, tier: number): void => { setRowTier((m) => ({ ...m, [info.key]: tier })); setTargetKeys((ks) => ks.includes(info.key) ? ks : [...ks, info.key]) }
-  const resetSel = (): void => { setTargetKeys([]); setExistingKeys([]); setRowTier({}); setTagFilter(new Set()) }
+  const resetSel = (): void => { setTargetKeys([]); setExistingKeys([]); setFracturedKey(null); setRowTier({}); setTagFilter(new Set()) }
+
+  // 开发截图深链（POT_SHOT_ARGS="&craftDemo=boots"）：自动预选 35% 移速鞋 4 词并自动求解，供视觉验收
+  const [autoSolveDemo, setAutoSolveDemo] = useState(false)
+  useEffect(() => {
+    const demo = new URLSearchParams(window.location.search).get('craftDemo')
+    if (!demo || code) return
+    if (demo === 'boots' && craftClassByCode.has('Boots')) {
+      setCode('Boots')
+      setCategory('int')
+      setIlvl(82)
+      setCollapsed(true)
+      setAutoSolveDemo(true)
+    }
+  }, [code])
+  useEffect(() => {
+    if (!autoSolveDemo || !famByKey.size || targetKeys.length > 0) return
+    const want = ['MovementVelocity', 'BaseLocalDefences', 'ChaosResistance', 'LightningResistance']
+    const picked: string[] = []
+    for (const fam of want) {
+      const hit = [...famByKey.values()].find((f) => f.family === fam)
+      if (hit) picked.push(hit.key)
+    }
+    if (picked.length) setTargetKeys(picked)
+  }, [autoSolveDemo, famByKey, targetKeys.length])
   // 点分类条变体按钮：同时定 code+category（防具族 category=变体属性；其余基底 null），并重置选择
   const pickVariant = (c: string, cat: string | null): void => { setCode(c); setCategory(cat); resetSel() }
   const renderAffix = (info: FamInfo): JSX.Element => {
@@ -320,6 +364,17 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           <HintTip tip={t('craftsim.existingTip', lang)}>
             <button type="button" className={`cs2-have-btn${isExisting ? ' active' : ''}`} onClick={(e) => { stop(e); toggleExisting(info) }} data-action="toggle-existing">{t('craftsim.existing', lang)}</button>
           </HintTip>
+          {isExisting && (
+            <button
+              type="button"
+              className={`cs2-have-btn${fracturedKey === info.key ? ' active' : ''}`}
+              onClick={(e) => { stop(e); toggleFractured(info) }}
+              data-action="toggle-fractured"
+              title="标记为已分裂锁定词缀（混沌/湮灭不损毁）"
+            >
+              {lang === 'en' ? 'Frac' : '分裂'}
+            </button>
+          )}
           {(() => { const tags = cardTags(info); return tags.length ? (
             <span className="cs2-aff-tags" data-testid="aff-tags">
               {tags.map((tg) => (
@@ -470,6 +525,7 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
           targets={targets}
           pools={pools}
           legal={(!feasibility || feasibility.legal) && exclusionReasons.length === 0}
+          autoSolve={autoSolveDemo}
         />
       </div>
     </div>

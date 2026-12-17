@@ -60,16 +60,23 @@ export interface MdpAction {
  * boneFloors = 该物品类目可用的遗骨档 min_mod_level（[0]=仅 Preserved / [0,40]=Preserved+Ancient），
  * 由调用方从 bonesForBase(baseCode) 派生传入（AbstractState 不含 baseCode）。
  */
-export function enumerateActions(s: AbstractState, targets: TargetAffixSpec[], pools: CraftRoutePools, homogenisingOk = false, boneFloors: number[] = [0]): MdpAction[] {
+export function enumerateActions(
+  s: AbstractState,
+  targets: TargetAffixSpec[],
+  pools: CraftRoutePools,
+  homogenisingOk = false,
+  boneFloors: number[] = [0],
+  baseCap = 3
+): MdpAction[] {
   if (s.corrupted) return []
   const missing = targets.filter((_, i) => s.targetHits[i] === 'miss')
   if (missing.length === 0) return []
 
   const use = slotUsage(s, targets)
   const ctx: EnumerateCtx = {
-    targets, pools, homogenisingOk, boneFloors, missing, use,
-    openPrefix: use.prefix < sideCap(s, 'prefix'),
-    openSuffix: use.suffix < sideCap(s, 'suffix'),
+    targets, pools, homogenisingOk, boneFloors, baseCap, missing, use,
+    openPrefix: use.prefix < sideCap(s, 'prefix', baseCap),
+    openSuffix: use.suffix < sideCap(s, 'suffix', baseCap),
     total: use.prefix + use.suffix,
     missGen: new Set(missing.map((t) => t.gen)),
     anchored: s.targetHits.some((h) => h !== 'miss'), // 同化需要锚点(§4.3-A 忽略填充 tag)

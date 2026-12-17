@@ -15,7 +15,7 @@ export type {
   TargetTierConstraint,
   TargetTierMode
 } from './types'
-export { analyzeTargets, makeUnknownAffix, stateSignature, tierMatches } from './state'
+export { analyzeTargets, makeUnknownAffix, modMatchesTarget, stateSignature, tierMatches } from './state'
 export { eligibleMods, evaluatePoolHit, occupiedFamilies, revealHitChance, targetWeightForTier, type PoolHit } from './pool'
 export type {
   CraftRoute,
@@ -26,7 +26,25 @@ export type {
 } from './types'
 export { OMEN_HOMOGENISING } from './omens'
 // 机制参数（崇高/混沌缩池、遗骨变体、预兆名）为代码常量（catalog/omens），随行为代码走，无需注入
-export { EXALT_VARIANTS, EXALT_FLOORS, PERFECT_EXALT_MIN_LEVEL, BONE_VARIANTS, BONE_FLOORS, bonesForBase, bonePartFor, boneLichOk, type BonePart, type BoneVariant } from './catalog'
+export {
+  EXALT_VARIANTS,
+  EXALT_FLOORS,
+  CHAOS_FLOORS,
+  TRANSMUTE_FLOORS,
+  AUGMENT_FLOORS,
+  REGAL_FLOORS,
+  PERFECT_EXALT_MIN_LEVEL,
+  BONE_VARIANTS,
+  BONE_FLOORS,
+  bonesForBase,
+  bonePartFor,
+  boneLichOk,
+  baseSideCap,
+  isMagicOnlyBase,
+  supportsSpecialSockets,
+  type BonePart,
+  type BoneVariant
+} from './catalog'
 export { craftFeasibility, type CraftFeasibility } from './feasibility'
 // 通货单步规则（抽象状态、合法动作、单步转移、通货组合）：见 doc/architecture/crafting-solver.md
 export type { StructuredEffect } from './mdp/behaviors/types'
@@ -42,5 +60,5 @@ export * from './planner'
 export type Gen = 'prefix' | 'suffix'
 
 export interface SolMod { statId: string | null; family: string; gen: Gen; tier: number; ilvl: number; weight: number; tags?: string[]; /** 词缀名(亵渎专属词识别 Ulaman's/Amanamu's/Kurgal's 用) */ name?: string }
-export interface SolEssence { statId: string | null; gen: Gen; essenceName: string; isPerfect: boolean; removes: boolean; family?: string | null }
+export interface SolEssence { statId: string | null; gen: Gen; essenceName: string; isPerfect: boolean; removes: boolean; family?: string | null; /** 该精髓在普通池中对应的精确 T 阶（无对应普通词时为 null/undefined） */ tier?: number | null }
 export interface SolSocket { statId: string | null; name: string }

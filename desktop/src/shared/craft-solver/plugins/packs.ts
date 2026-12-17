@@ -7,32 +7,92 @@ import type { AbstractState } from '../mdp/state'
 import { sideCap, slotUsage } from '../mdp/state'
 import type { MdpAction } from '../mdp/actions'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
-import { EXALT_FLOORS } from '../catalog'
+import { AUGMENT_FLOORS, EXALT_FLOORS, REGAL_FLOORS, TRANSMUTE_FLOORS } from '../catalog'
 import type { CraftPluginPack, CraftPluginPackId } from './types'
 
-/** 核心包扩展：补充无定向预兆的普通崇高石（基础 / 高阶 / 完美），避免必须依赖预兆才能加词。 */
-function enumeratePlainExalts(
+/**
+ * 核心包扩展：
+ *   1. 补充无定向预兆的普通/高阶/完美崇高石（避免必须依赖预兆才能加词）；
+ *   2. 补充 PoE2 0.5/1.0 高阶/完美蜕变石（floor 44/70）、高阶/完美增幅石（floor 44/70）与高阶/完美富豪石（floor 35/50）。
+ */
+function enumerateCoreTieredAndPlain(
   s: AbstractState,
   targets: TargetAffixSpec[],
   _pools: CraftRoutePools,
-  ctx: { enabledPacks: ReadonlySet<CraftPluginPackId>; allowPerfectTier: boolean }
+  ctx: {
+    enabledPacks: ReadonlySet<CraftPluginPackId>
+    allowPerfectTier: boolean
+    baseCap: number
+    magicOnly: boolean
+    itemLevel: number
+  }
 ): MdpAction[] {
-  if (s.rarity !== 'rare' || s.corrupted) return []
+  if (s.corrupted) return []
   const missing = targets.filter((_, i) => s.targetHits[i] === 'miss')
   if (missing.length === 0) return []
+  const out: MdpAction[] = []
   const use = slotUsage(s, targets)
-  const openP = use.prefix < sideCap(s, 'prefix')
-  const openS = use.suffix < sideCap(s, 'suffix')
+  const total = use.prefix + use.suffix
+
+  // Normal：高阶/完美蜕变石（要求 itemLevel >= floor）
+  if (s.rarity === 'normal') {
+    for (const v of TRANSMUTE_FLOORS) {
+      if (!ctx.allowPerfectTier && v.floor >= 70) continue
+      if (ctx.itemLevel < v.floor) continue
+      out.push({
+        kind: 'transmute',
+        label: v.floor >= 70 ? '完美蜕变石' : '高阶蜕变石',
+        minFloor: v.floor
+      })
+    }
+    return out
+  }
+
+  // Magic：高阶/完美增幅石（total < 2）+ 非纯魔法基底的高阶/完美富豪石
+  if (s.rarity === 'magic') {
+    if (total < 2) {
+      for (const v of AUGMENT_FLOORS) {
+        if (!ctx.allowPerfectTier && v.floor >= 70) continue
+        if (ctx.itemLevel < v.floor) continue
+        out.push({
+          kind: 'augment',
+          label: v.floor >= 70 ? '完美增幅石' : '高阶增幅石',
+          minFloor: v.floor
+        })
+      }
+    }
+    if (!ctx.magicOnly) {
+      for (const v of REGAL_FLOORS) {
+        if (!ctx.allowPerfectTier && v.floor >= 50) continue
+        if (ctx.itemLevel < v.floor) continue
+        out.push({
+          kind: 'regal',
+          label: v.floor >= 50 ? '完美富豪石' : '高阶富豪石',
+          minFloor: v.floor
+        })
+      }
+    }
+    return out
+  }
+
+  // Rare：无预兆普通/高阶/完美崇高石
+  if (ctx.magicOnly) return out
+  const openP = use.prefix < sideCap(s, 'prefix', ctx.baseCap)
+  const openS = use.suffix < sideCap(s, 'suffix', ctx.baseCap)
   const missP = missing.some((t) => t.gen === 'prefix' && (t.source === 'normal' || t.source === 'any'))
   const missS = missing.some((t) => t.gen === 'suffix' && (t.source === 'normal' || t.source === 'any'))
-  if (!((openP && missP) || (openS && missS))) return []
+  if (!((openP && missP) || (openS && missS))) return out
 
   const floors = [0, ...EXALT_FLOORS.filter((v) => ctx.allowPerfectTier || v.floor < 50).map((v) => v.floor)]
-  return floors.map((floor) => ({
-    kind: 'exalt' as const,
-    label: floor === 50 ? '完美崇高石（随机）' : floor === 35 ? '高阶崇高石（随机）' : '崇高石（随机）',
-    ...(floor ? { minFloor: floor } : {})
-  }))
+  for (const floor of floors) {
+    if (floor > 0 && ctx.itemLevel < floor) continue
+    out.push({
+      kind: 'exalt',
+      label: floor === 50 ? '完美崇高石（随机）' : floor === 35 ? '高阶崇高石（随机）' : '崇高石（随机）',
+      ...(floor ? { minFloor: floor } : {})
+    })
+  }
+  return out
 }
 
 export const CRAFT_PLUGIN_PACKS: readonly CraftPluginPack[] = [
@@ -50,8 +110,14 @@ export const CRAFT_PLUGIN_PACKS: readonly CraftPluginPack[] = [
     actionKinds: ['transmute', 'augment', 'regal', 'alchemy', 'exalt', 'chaos', 'annul'],
     keyCurrencies: [
       'Orb of Transmutation',
+      'Greater Orb of Transmutation',
+      'Perfect Orb of Transmutation',
       'Orb of Augmentation',
+      'Greater Orb of Augmentation',
+      'Perfect Orb of Augmentation',
       'Regal Orb',
+      'Greater Regal Orb',
+      'Perfect Regal Orb',
       'Orb of Alchemy',
       'Exalted Orb',
       'Greater Exalted Orb',
@@ -61,7 +127,7 @@ export const CRAFT_PLUGIN_PACKS: readonly CraftPluginPack[] = [
       'Perfect Chaos Orb',
       'Orb of Annulment'
     ],
-    extraEnumerate: enumeratePlainExalts
+    extraEnumerate: enumerateCoreTieredAndPlain
   },
   {
     id: 'essences',
