@@ -58,8 +58,8 @@ struct CraftItemCard: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(borderColor, lineWidth: 0.6))
+        .background(Palette.surface, in: continuousRect(Radius.lg))
+        .overlay(continuousRect(Radius.lg).strokeBorder(borderColor, lineWidth: item.rarity == .normal ? 0 : 0.5))
         .contentShape(Rectangle())
         .onTapGesture { store.present { CraftBaseSheet(model: model) } }
         .accessibilityAction(named: store.t("ios.craft.pickBase")) { store.present { CraftBaseSheet(model: model) } }
@@ -75,8 +75,8 @@ struct CraftItemCard: View {
 
     private var borderColor: Color {
         switch item.rarity {
-        case .normal: Palette.borderSoft
-        case .magic: Palette.magic.opacity(0.32)
+        case .normal: .clear
+        case .magic: Palette.magic.opacity(Alpha.accentRim)
         case .rare: Palette.goldLine
         }
     }
@@ -116,15 +116,15 @@ struct CraftItemCard: View {
     }
 
     private func affixRow(_ a: Affix) -> some View {
-        let color = a.crafted ? PoeColor.crafted : a.desecrated ? Color(hex: 0xc86e6e) : a.fractured ? Color(hex: 0xc9b27a) : Palette.magic
+        let color = a.crafted ? PoeColor.crafted : a.desecrated ? PoeColor.desecrated : a.fractured ? PoeColor.fractured : Palette.magic
         let isNew = highlighted.contains(a.id)
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(CraftText.mod(a.mod, store.lang)).font(.system(size: 14)).foregroundStyle(color)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if isNew { badge(store.t("ios.craft.badgeNew")) }
-            if a.fractured { TagLabel(text: store.t("ios.craft.tagFractured")) }
-            if a.crafted { TagLabel(text: store.t("ios.craft.tagCrafted")) }
-            if a.desecrated { TagLabel(text: store.t("ios.craft.tagDesecrated")) }
+            if a.fractured { TagLabel(text: store.t("ios.craft.tagFractured"), color: PoeColor.fractured) }
+            if a.crafted { TagLabel(text: store.t("ios.craft.tagCrafted"), color: PoeColor.crafted) }
+            if a.desecrated { TagLabel(text: store.t("ios.craft.tagDesecrated"), color: PoeColor.desecrated) }
             if a.mod.tier > 0 {
                 Text("T\(a.mod.tier) · \(a.mod.ilvl)").font(.system(size: 11).monospacedDigit()).foregroundStyle(Palette.muted)
                     .fixedSize()
@@ -136,40 +136,39 @@ struct CraftItemCard: View {
     }
 
     private func badge(_ text: String) -> some View {
-        Text(text).font(.system(size: 10, weight: .medium)).foregroundStyle(Palette.bgDeep)
-            .padding(.horizontal, 4).frame(height: 15)
-            .background(Palette.gold, in: RoundedRectangle(cornerRadius: 3))
+        Text(text).font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.bgDeep)
+            .padding(.horizontal, 5).frame(height: 16)
+            .background(Palette.gold, in: continuousRect(Radius.xs))
     }
 
     private func unrevealedRow(_ u: Unrevealed) -> some View {
         let reason = { (b: CraftBlock) in CraftText.block(b, store) }
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(CraftText.unrevealed(u.side, store)).font(.system(size: 14)).foregroundStyle(Color(hex: 0xc86e6e))
+                Text(CraftText.unrevealed(u.side, store)).font(.system(size: 14)).foregroundStyle(PoeColor.desecrated)
                 Spacer()
                 if u.options.isEmpty {
                     SmallAction(title: store.t("ios.craft.reveal")) {
-                        withAnimation(.easeOut(duration: 0.2)) { model.run(.revealRoll, title: store.t("ios.craft.reveal"), reason: reason) }
+                        withAnimation(Motion.snappy) { model.run(.revealRoll, title: store.t("ios.craft.reveal"), reason: reason) }
                     }
                 } else if u.echoes {
                     let echoes = CraftText.currency(CraftCatalog.omenEchoes, store)
                     SmallAction(title: store.t("ios.craft.reroll", ["name": echoes])) {
-                        withAnimation(.easeOut(duration: 0.2)) { model.run(.revealRoll, title: echoes, reason: reason) }
+                        withAnimation(Motion.snappy) { model.run(.revealRoll, title: echoes, reason: reason) }
                     }
                 }
             }
             ForEach(Array(u.options.enumerated()), id: \.offset) { i, m in
                 Button {
-                    withAnimation(.easeOut(duration: 0.2)) { model.run(.revealPick(i), title: store.t("ios.craft.pickReveal"), reason: reason) }
+                    withAnimation(Motion.snappy) { model.run(.revealPick(i), title: store.t("ios.craft.pickReveal"), reason: reason) }
                 } label: {
                     HStack(alignment: .top) {
                         Text(CraftText.mod(m, store.lang)).font(.system(size: 13)).foregroundStyle(Palette.magic)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        if m.pool == "desecrated" { TagLabel(text: store.t("ios.craft.estimated")) }
+                        if m.pool == "desecrated" { TagLabel(text: store.t("ios.craft.estimated"), color: PoeColor.desecrated) }
                     }
-                    .padding(8)
-                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
-                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.goldLine, lineWidth: 0.5))
+                    .padding(10)
+                    .background(Palette.surface3, in: continuousRect(Radius.sm))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -240,7 +239,7 @@ struct CraftChancePanel: View {
     var body: some View {
         let fams = families
         VStack(alignment: .leading, spacing: 0) {
-            Button { withAnimation(.easeOut(duration: 0.2)) { open.toggle() } } label: {
+            Button { withAnimation(Motion.snappy) { open.toggle() } } label: {
                 HStack(spacing: 8) {
                     Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
                     Text(summary).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1)
@@ -272,8 +271,8 @@ struct CraftChancePanel: View {
                 }
             }
         }
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .background(Palette.surface3, in: continuousRect(Radius.md))
+        .clipShape(continuousRect(Radius.md))
     }
 
     /// 组头：3×12 色条 + 前缀 / 后缀 + 条数，右侧合计几率；前缀蓝、后缀金（同词缀页）
@@ -292,7 +291,7 @@ struct CraftChancePanel: View {
         }
         .padding(.horizontal, 14)
         .frame(height: 34)
-        .background(Palette.bg)
+        .background(Palette.surface2)
     }
 
     private func text(_ m: SimMod) -> String { CraftText.mod(m, store.lang).replacingOccurrences(of: "\n", with: " / ") }
@@ -301,7 +300,7 @@ struct CraftChancePanel: View {
         let on = expanded.contains(f.key)
         return VStack(alignment: .leading, spacing: 6) {
             Button {
-                withAnimation(.easeOut(duration: 0.15)) { if on { expanded.remove(f.key) } else { expanded.insert(f.key) } }
+                withAnimation(Motion.snappy) { if on { expanded.remove(f.key) } else { expanded.insert(f.key) } }
             } label: {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
@@ -338,17 +337,17 @@ struct CraftChancePanel: View {
     }
 }
 
-/// 卡内小按钮：24 高金色描边。
+/// 卡内小按钮：26 高连续圆角 sm，浅金底无硬框。
 struct SmallAction: View {
     let title: String
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(Palette.gold)
-                .padding(.horizontal, 10).frame(height: 24)
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.goldDim, lineWidth: 1))
-                .contentShape(Rectangle())
+            Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.goldBright)
+                .padding(.horizontal, 10).frame(height: 26)
+                .background(Palette.goldTint, in: continuousRect(Radius.sm))
+                .contentShape(continuousRect(Radius.sm))
         }
         .buttonStyle(.plain)
     }

@@ -2638,8 +2638,9 @@ private struct PassiveTreeFullScreenView: View {
                                 .padding(.leading, 5)
                                 .padding(.trailing, 11)
                                 .padding(.vertical, 5)
-                                .background(Color(red: 0.08, green: 0.06, blue: 0.04, opacity: 0.92), in: Capsule())
-                                .overlay(Capsule().strokeBorder(TreePalette.goldEdge, lineWidth: 0.8))
+                                .background(Palette.surfaceGlass, in: Capsule())
+                                .overlay(Capsule().strokeBorder(Palette.goldLine, lineWidth: 0.6))
+                                .shadow(color: .black.opacity(0.45), radius: 12, y: 4)
                             }
                             .buttonStyle(.plain)
                         }
@@ -2970,27 +2971,28 @@ private struct PassiveTreeFullScreenView: View {
             ForEach(Array(node.stats(store.lang).enumerated()), id: \.offset) { _, line in
                 Text("• \(line)")
                     .font(.system(size: 12.5))
-                    .foregroundStyle(Color(red: 0.60, green: 0.76, blue: 1.0))
+                    .foregroundStyle(Palette.magic)
             }
             if let recipe = node.recipe, !recipe.isEmpty {
                 HStack(spacing: 5) {
                     Text("\(store.t("builds.passive.anoint")):")
                         .font(.system(size: 11))
-                        .foregroundStyle(Color(red: 0.75, green: 0.70, blue: 0.58))
+                        .foregroundStyle(Palette.muted)
                     ForEach(Array(recipe.enumerated()), id: \.offset) { _, code in
                         Text(formatAnointEmotion(code, lang: store.lang))
-                            .font(.system(size: 11))
-                            .foregroundStyle(TreePalette.goldBright)
+                            .font(.system(size: 11, weight: .medium))
+                            .foregroundStyle(Palette.goldBright)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(Color(red: 0.17, green: 0.13, blue: 0.08), in: RoundedRectangle(cornerRadius: 4))
+                            .background(Palette.goldTint, in: continuousRect(Radius.xs))
                     }
                 }
             }
         }
-        .padding(12)
-        .background(Color(red: 0.07, green: 0.055, blue: 0.04, opacity: 0.96), in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(TreePalette.goldEdge.opacity(0.75), lineWidth: 0.9))
+        .padding(14)
+        .background(Palette.surface2.opacity(0.96), in: continuousRect(Radius.lg))
+        .overlay(continuousRect(Radius.lg).strokeBorder(Palette.goldLine, lineWidth: 0.6))
+        .shadow(color: .black.opacity(0.50), radius: 18, y: 8)
     }
 
     private var summarySheet: some View {
@@ -3048,7 +3050,7 @@ private struct PassiveTreeFullScreenView: View {
             }
         }
         if let best {
-            withAnimation(.easeOut(duration: 0.14)) { selectedSkill = best.skill }
+            withAnimation(Motion.snappy) { selectedSkill = best.skill }
             return
         }
         if !isAscMode && ascendancyId != nil && hypot(wx, wy) <= mainMedallionWorldRadius {
@@ -3056,7 +3058,7 @@ private struct PassiveTreeFullScreenView: View {
             isAscMode = true
             return
         }
-        withAnimation(.easeOut(duration: 0.14)) { selectedSkill = nil }
+        withAnimation(Motion.snappy) { selectedSkill = nil }
     }
 
     private func fitCamera(to target: PassiveNode?, size: CGSize, index: PassiveTreeIndex) {

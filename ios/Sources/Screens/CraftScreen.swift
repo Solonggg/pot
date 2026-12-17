@@ -470,7 +470,7 @@ struct CraftScreen: View {
             }
         }
         .background(Palette.bg)
-        .animation(.easeOut(duration: 0.2), value: model.blocked)
+        .animation(Motion.snappy, value: model.blocked)
         .task { setup() }
         .onChange(of: model.item.rarity) { old, next in
             if old != .rare && next == .rare && dockSectionKey == "ios.craft.groupBasic" {
@@ -600,7 +600,7 @@ struct CraftScreen: View {
 
     private var topBar: some View {
         HStack(spacing: 8) {
-            Button { withAnimation(.easeOut(duration: 0.2)) { model.load(store.gameData) } } label: {
+            Button { withAnimation(Motion.snappy) { model.load(store.gameData) } } label: {
                 Text(store.t("ios.craft.reset"))
                     .font(.system(size: 13.5, weight: .medium))
                     .foregroundStyle(Palette.muted)
@@ -631,7 +631,7 @@ struct CraftScreen: View {
             Spacer(minLength: 4)
 
             HStack(spacing: 10) {
-                Button { withAnimation(.easeOut(duration: 0.2)) { model.undo() } } label: {
+                Button { withAnimation(Motion.snappy) { model.undo() } } label: {
                     Text(store.t("ios.craft.undo"))
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundStyle(model.history.isEmpty ? Palette.faint : Palette.gold)
@@ -641,7 +641,7 @@ struct CraftScreen: View {
                 .buttonStyle(.plain)
                 .disabled(model.history.isEmpty)
 
-                Button { withAnimation(.easeOut(duration: 0.2)) { model.retry(reason: reason) } } label: {
+                Button { withAnimation(Motion.snappy) { model.retry(reason: reason) } } label: {
                     Text(store.t("ios.craft.retry"))
                         .font(.system(size: 13.5, weight: .medium))
                         .foregroundStyle(model.canRetry ? Palette.gold : Palette.faint)
@@ -754,6 +754,7 @@ struct CraftScreen: View {
         .padding(.bottom, 12)
         .background(Palette.surface)
         .overlay(alignment: .top) { Rectangle().fill(Palette.goldLine).frame(height: 0.5) }
+        .shadow(color: .black.opacity(0.34), radius: 12, y: -4)
     }
 
     private func tile(_ t: CraftTile) -> some View {
@@ -762,7 +763,7 @@ struct CraftScreen: View {
         let unitPrice = !t.kind.needsPick ? model.prices[iconName].map { formatPrice($0, model.divinePrice) } : nil
         return Button { tap(t) } label: {
             VStack(spacing: 3) {
-                BundleImage(path: model.icons[iconName], size: 30)
+                BundleImage(path: model.icons[iconName], size: 30, sync: true)
                     .overlay(alignment: .bottomTrailing) { if t.grade > 0 { gradeMark(t.grade) } }
                 Text(t.kind.title(store, classCode: model.item.classCode, grade: t.grade))
                     .font(.system(size: 11, weight: .medium))
@@ -779,8 +780,8 @@ struct CraftScreen: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 72)
-            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
-            .opacity(on ? 1 : 0.36)
+            .background(Palette.surface2, in: continuousRect(Radius.md))
+            .opacity(on ? 1 : Alpha.disabled)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -809,7 +810,7 @@ struct CraftScreen: View {
         guard let a = cfg.action(t.kind), let engine = model.engine else { return }
         model.configs[t.kind] = cfg
         let title = CraftText.stepTitle(a, model.item, engine, store)
-        withAnimation(.easeOut(duration: 0.2)) { model.run(a, title: title, reason: reason) }
+        withAnimation(Motion.snappy) { model.run(a, title: title, reason: reason) }
     }
 
     // MARK: 步骤记录
@@ -830,7 +831,7 @@ struct CraftScreen: View {
                         stepRow(i + 1, s)
                     }
                 }
-                .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+                .background(Palette.surface3, in: continuousRect(Radius.md))
             }
         }
     }

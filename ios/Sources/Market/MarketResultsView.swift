@@ -52,7 +52,6 @@ struct MarketResultsView: View {
             Text(title).font(.system(size: 13)).foregroundStyle(Palette.fg2).lineLimit(1)
                 .padding(.horizontal, 12).frame(height: 32)
                 .background(Palette.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 0.5))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -61,7 +60,7 @@ struct MarketResultsView: View {
     @ViewBuilder private var content: some View {
         if session.loading && session.results.isEmpty {
             VStack(spacing: 10) {
-                ForEach(0..<5, id: \.self) { _ in RoundedRectangle(cornerRadius: 12).fill(Palette.surface).frame(height: 110) }
+                ForEach(0..<5, id: \.self) { _ in SkeletonBlock(width: 360, height: 110, radius: Radius.lg).frame(maxWidth: .infinity) }
                 Spacer(minLength: 0)
             }
             .padding(16)
@@ -126,8 +125,7 @@ struct MarketResultsView: View {
             if values.count >= 3 { histogram(values) } else { Spacer(minLength: 0) }
         }
         .padding(14)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+        .background(Palette.surface, in: continuousRect(Radius.lg))
         .padding(.horizontal, 16)
         .padding(.top, 4)
     }
@@ -252,9 +250,8 @@ struct MarketListingCard: View {
         }
         .padding(.leading, 12).padding(.trailing, 14)
         .padding(.top, 11).padding(.bottom, 10)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
-        .contentShape(RoundedRectangle(cornerRadius: 14))
+        .background(Palette.surface, in: continuousRect(Radius.lg))
+        .contentShape(continuousRect(Radius.lg))
         .onTapGesture(perform: onOpen)
     }
 

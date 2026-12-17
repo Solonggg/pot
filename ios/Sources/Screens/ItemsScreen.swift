@@ -41,6 +41,13 @@ private enum ItemEntry: Identifiable {
         return false
     }
 
+    func baseLabel(_ lang: Lang) -> String? {
+        switch self {
+        case .base: return nil
+        case .unique(let u): return (lang == .cn ? u.baseCn : lang == .tw ? u.baseTw : nil) ?? u.base
+        }
+    }
+
     func name(_ lang: Lang) -> String {
         switch self {
         case .base(let b): itemName(b.detail, lang)
@@ -144,49 +151,45 @@ struct ItemsScreen: View {
             } else {
                 ScrollView {
                     LazyVStack(spacing: 0) {
-                        ForEach(shown, id: \.cls) { s in
+                        ForEach(Array(shown.enumerated()), id: \.element.cls) { idx, s in
                             if cls == "all" || !search.isEmpty {
+                                if idx > 0 { Hairline().padding(.top, 8) }
                                 sectionTitle(s.cls, s.items.count)
                             }
                             ForEach(s.items) { item in
                                 Button { showDetail(item) } label: { row(item) }
                                     .buttonStyle(RowPressStyle())
-                                Hairline(indent: 60)
                             }
                         }
                     }
-                    .padding(.bottom, 16)
+                    .padding(.bottom, 18)
                 }
                 .scrollPosition($position)
                 .scrollDismissesKeyboard(.immediately)
-                // 切大组或子分类时列表淡入
-                .id("\(group)|\(cls)")
-                .transition(.opacity.animation(.easeOut(duration: 0.2)))
             }
         }
         .background(Palette.bg)
-        .animation(.easeOut(duration: 0.2), value: loaded)
-        .onChange(of: store.topTick["items"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
+        .animation(Motion.snappy, value: loaded)
+        .onChange(of: store.topTick["items"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
         .task { await load() }
         .task(id: store.lang) { await sortBucketsAsync() }
         .task(id: "\(loaded)|\(group)|\(cls)|\(search)|\(store.lang.rawValue)|\(bucketRev)") { await updateShown() }
     }
 
-    /// 分区标题 28：名称金 500 + 计数灰。
+    /// 分区标题：名称金 600 + 极淡计数，靠上方留白自然分层。
     private func sectionTitle(_ c: String, _ n: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(store.t("items.cls.\(c)")).fontWeight(.medium).foregroundStyle(Palette.gold)
-            Text("\(n)").monospacedDigit().foregroundStyle(Palette.muted)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(store.t("items.cls.\(c)")).fontWeight(.semibold).foregroundStyle(Palette.gold)
+            Text("\(n)").monospacedDigit().foregroundStyle(Palette.faint)
             Spacer()
         }
         .font(.system(size: 12))
         .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 4)
-        .frame(height: 28, alignment: .bottom)
+        .padding(.top, 14)
+        .padding(.bottom, 6)
     }
 
-    /// 物品行 52：图标 32（不加衬底）· 名称 15（传奇橙/宝石青/普通羊皮白）· 箭头。
+    /// 物品行 52：透明图标 32（无底框）· 名称 15（传奇橙/宝石青/普通羊皮白）· 传奇行右侧轻展示基底名。
     private func row(_ item: ItemEntry) -> some View {
         HStack(spacing: 12) {
             BundleImage(path: item.icon, size: 32)
@@ -195,7 +198,13 @@ struct ItemsScreen: View {
                 .foregroundStyle(item.isUnique ? Palette.unique : item.isGem ? Palette.gem : Palette.fg)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            Image(systemName: "chevron.right").font(.system(size: 12, weight: .light)).foregroundStyle(Palette.faint)
+            if let base = item.baseLabel(store.lang), !base.isEmpty {
+                Text(base)
+                    .font(.system(size: 12))
+                    .foregroundStyle(Palette.muted)
+                    .lineLimit(1)
+            }
+            Image(systemName: "chevron.right").font(.system(size: 11, weight: .light)).foregroundStyle(Palette.faint)
         }
         .padding(.horizontal, 16)
         .frame(height: 52)
@@ -285,7 +294,7 @@ struct ItemsScreen: View {
     }
 }
 
-/// 物品大组 + 子分类合并弹层（替代原有 2 层 80pt UnderlineTabs + 40pt ChipRow，释放 120pt 首屏空间）
+/// 物品大组 + 子分类低色块弹层：上方文字下划线页签 + 1 条结构细线 + 下方无描边通透胶囊（仅选中态浅金底）。
 private struct ItemsCategoryPickerSheet: View {
     @Environment(AppStore.self) private var store
     let counts: ItemCounts
@@ -293,6 +302,7 @@ private struct ItemsCategoryPickerSheet: View {
     @Binding var selectedCls: String
     let onPick: (String, String) -> Void
     @State private var draftGroup: String = ""
+    @Namespace private var grpIndicator
 
     private func subCount(_ c: String) -> Int {
         c.hasPrefix("unique_") ? counts.byGrp[String(c.dropFirst("unique_".count))] ?? 0 : counts.byCls[c] ?? 0
@@ -300,57 +310,53 @@ private struct ItemsCategoryPickerSheet: View {
 
     var body: some View {
         let activeGroup = draftGroup.isEmpty ? selectedGroup : draftGroup
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Text(store.t("ios.items.catPicker"))
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Palette.fg)
 
-            FlowLayout(spacing: 8) {
-                ForEach(counts.visibleGroups, id: \.self) { g in
-                    let on = g == activeGroup
-                    Button { draftGroup = g } label: {
-                        Text(store.t("items.group.\(g)"))
-                            .font(.system(size: 13.5, weight: on ? .semibold : .regular))
-                            .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
-                            .padding(.horizontal, 13)
-                            .frame(height: 34)
-                            .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 18) {
+                    ForEach(counts.visibleGroups, id: \.self) { g in
+                        let on = g == activeGroup
+                        Button {
+                            withAnimation(Motion.snappy) { draftGroup = g }
+                        } label: {
+                            Text(store.t("items.group.\(g)"))
+                                .font(.system(size: 14, weight: on ? .semibold : .regular))
+                                .foregroundStyle(on ? Palette.goldBright : Palette.muted)
+                                .padding(.bottom, 8)
+                                .overlay(alignment: .bottom) {
+                                    if on {
+                                        RoundedRectangle(cornerRadius: 1)
+                                            .fill(Palette.gold)
+                                            .frame(height: 2)
+                                            .matchedGeometryEffect(id: "itemGrp", in: grpIndicator)
+                                    }
+                                }
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
             }
-
-            Hairline()
+            .overlay(alignment: .bottom) { Hairline() }
 
             FlowLayout(spacing: 8) {
                 let isAll = activeGroup == selectedGroup && selectedCls == "all"
-                Button { onPick(activeGroup, "all") } label: {
-                    HStack(spacing: 4) {
-                        Text(store.t("items.all"))
-                        Text("\(counts.group(activeGroup))").monospacedDigit().foregroundStyle(Palette.muted)
-                    }
-                    .font(.system(size: 13, weight: isAll ? .semibold : .regular))
-                    .foregroundStyle(isAll ? Palette.goldBright : Palette.fg2)
-                    .padding(.horizontal, 12)
-                    .frame(height: 32)
-                    .background(isAll ? Palette.goldTint : Palette.surface2, in: Capsule())
-                }
-                .buttonStyle(.plain)
+                SheetPill(
+                    title: store.t("items.all"),
+                    count: counts.group(activeGroup),
+                    selected: isAll
+                ) { onPick(activeGroup, "all") }
 
                 ForEach(counts.subClasses(activeGroup), id: \.self) { c in
                     let on = activeGroup == selectedGroup && selectedCls == c
-                    Button { onPick(activeGroup, c) } label: {
-                        HStack(spacing: 4) {
-                            Text(store.t("items.cls.\(c)"))
-                            Text("\(subCount(c))").monospacedDigit().foregroundStyle(Palette.muted)
-                        }
-                        .font(.system(size: 13, weight: on ? .semibold : .regular))
-                        .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
-                        .padding(.horizontal, 12)
-                        .frame(height: 32)
-                        .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
+                    SheetPill(
+                        title: store.t("items.cls.\(c)"),
+                        count: subCount(c),
+                        selected: on
+                    ) { onPick(activeGroup, c) }
                 }
             }
         }

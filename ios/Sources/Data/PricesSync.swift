@@ -87,6 +87,17 @@ final class PricesSync {
         return (cache?.syncedAt, cache?.league)
     }
 
+    /// 读本地同联盟缓存中某大类各分类条数（供分类选择弹层显示，不联网）
+    func cachedCategoryCounts(league: String, kind: PriceKind) -> [String: Int] {
+        guard let cache = PricesCache.read(from: cacheURL), cache.league == league else { return [:] }
+        let prefix = kind.rawValue + "|"
+        var out: [String: Int] = [:]
+        for (k, list) in cache.data where k.hasPrefix(prefix) {
+            out[String(k.dropFirst(prefix.count))] = list.count
+        }
+        return out
+    }
+
     /// 全量同步指定联盟（缺省取设置联盟）；同联盟并发调用复用同一任务，不同联盟则等待或接替同步
     @discardableResult
     func syncAll(_ league: String? = nil) -> Task<PricesCache, any Error> {

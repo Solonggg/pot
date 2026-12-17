@@ -102,16 +102,16 @@ struct SettingsScreen: View {
                         .font(.system(size: 13.5, weight: .semibold))
                         .foregroundStyle(Palette.bgDeep)
                         .padding(.horizontal, 12).frame(height: 32)
-                        .background(Palette.gold, in: RoundedRectangle(cornerRadius: 6))
+                        .background(Palette.gold, in: continuousRect(Radius.sm))
                 }
                 .buttonStyle(.plain)
             } else {
                 Button { Task { await up.check(currentMeta: meta) } } label: {
                     Text(store.t("ios.settings.data.check"))
                         .font(.system(size: 13.5, weight: .medium))
-                        .foregroundStyle(Palette.gold)
+                        .foregroundStyle(Palette.goldBright)
                         .padding(.horizontal, 12).frame(height: 32)
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.goldDim, lineWidth: 1))
+                        .background(Palette.goldTint, in: continuousRect(Radius.sm))
                 }
                 .buttonStyle(.plain)
             }
@@ -202,8 +202,8 @@ struct SettingsScreen: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Palette.muted).padding(.horizontal, 18)
             VStack(spacing: 0) { content() }
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .background(Palette.surface, in: continuousRect(Radius.lg))
+                .clipShape(continuousRect(Radius.lg))
                 .padding(.horizontal, 16)
         }
         .padding(.top, 16)
@@ -332,9 +332,8 @@ private struct LeaguePicker: View {
                     .buttonStyle(RowPressStyle())
                 }
             }
-            .background(Palette.surface2)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.border, lineWidth: 0.5))
+            .background(Palette.surface3)
+            .clipShape(continuousRect(Radius.md))
         }
     }
 }

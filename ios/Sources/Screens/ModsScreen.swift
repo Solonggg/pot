@@ -16,7 +16,6 @@ struct ModsScreen: View {
     @State private var effects: [String: [EffectGroup]] = [:]
     /// 收起的段，默认只展开基础段
     @State private var collapsed: Set<String> = ModsScreen.sectionsCollapsedByDefault
-    @State private var panelOpen = false
     @State private var expanded: Set<String> = []
     @State private var position = ScrollPosition(edge: .top)
     @State private var search = ""
@@ -129,57 +128,56 @@ struct ModsScreen: View {
                 text: $search,
                 prompt: store.t("mods.searchPlaceholder"),
                 filterTitle: selectedLabel.isEmpty ? store.t("ios.mods.filter") : selectedLabel,
-                filterActive: panelOpen || !selectedLabel.isEmpty,
-                onFilterTap: { withAnimation(.easeOut(duration: 0.2)) { panelOpen.toggle() } }
+                filterActive: !selectedLabel.isEmpty,
+                onFilterTap: showBasePickerSheet
             )
-            // 基底面板从搜索栏下方展开、收起
-            ZStack(alignment: .top) {
-                if panelOpen {
-                    panel.transition(.move(edge: .top).combined(with: .opacity))
-                } else {
-                    VStack(spacing: 0) {
-                        if hasRange {
-                            rangeBar.transition(.move(edge: .top).combined(with: .opacity))
-                        }
-                        list
-                    }
-                    .transition(.opacity)
+            VStack(spacing: 0) {
+                if hasRange {
+                    rangeBar.transition(.move(edge: .top).combined(with: .opacity))
                 }
+                list
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .clipped()
-            .animation(.easeOut(duration: 0.2), value: hasRange)
+            .animation(Motion.snappy, value: hasRange)
         }
         .background(Palette.bg)
-        .onChange(of: store.topTick["mods"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
+        .onChange(of: store.topTick["mods"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
         .task { await load() }
-        .onChange(of: search) { _, q in if !q.isEmpty { panelOpen = false } }
     }
 
-    // MARK: 基底面板
+    // MARK: 基底选择底部弹层（与全 App 统一筛选弹层交互）
 
-    private var panel: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(groups, id: \.group) { g in
-                    HStack(alignment: .top, spacing: 12) {
-                        Text(store.t("craftGroup.\(g.group)"))
-                            .font(.system(size: 12))
-                            .foregroundStyle(Palette.muted)
-                            .lineLimit(1)
-                            .frame(width: 52, height: 24, alignment: .trailing)
-                        FlowLayout(spacing: 8) {
-                            ForEach(g.codes.flatMap(CraftLogic.variantsFor), id: \.self) { v in
-                                Chip(title: chipLabel(v, strip: CraftLogic.groupStripsBasePrefix(g.codes)), selected: selected == v) { select(v) }
+    private func showBasePickerSheet() {
+        let curGroups = groups
+        let curSelected = selected
+        store.present {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(store.t("ios.mods.filter"))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                VStack(alignment: .leading, spacing: 12) {
+                    ForEach(curGroups, id: \.group) { g in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(store.t("craftGroup.\(g.group)"))
+                                .font(.system(size: 11.5, weight: .semibold))
+                                .foregroundStyle(Palette.muted)
+                            FlowLayout(spacing: 8) {
+                                ForEach(g.codes.flatMap(CraftLogic.variantsFor), id: \.self) { v in
+                                    SheetPill(
+                                        title: chipLabel(v, strip: CraftLogic.groupStripsBasePrefix(g.codes)),
+                                        selected: curSelected == v
+                                    ) {
+                                        store.dismissSheet()
+                                        select(v)
+                                    }
+                                }
                             }
                         }
                     }
-                    .padding(.vertical, 4)
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -284,7 +282,7 @@ struct ModsScreen: View {
         }
         return Button {
             guard search.isEmpty else { return }
-            withAnimation(.easeOut(duration: 0.2)) {
+            withAnimation(Motion.standard) {
                 if collapsed.contains(sec.id) { collapsed.remove(sec.id) } else { collapsed.insert(sec.id) }
             }
         } label: {
@@ -345,7 +343,7 @@ struct ModsScreen: View {
         let open = expanded.contains(id) || !search.isEmpty
         Button {
             guard search.isEmpty else { return }
-            withAnimation(.easeOut(duration: 0.2)) {
+            withAnimation(Motion.snappy) {
                 if expanded.contains(id) { expanded.remove(id) } else { expanded.insert(id) }
             }
         } label: {
@@ -429,13 +427,12 @@ struct ModsScreen: View {
     }
 
     /// 切基底或变体：后台查询并按防御属性过滤分块；展开态、搜索、等级区间都重置（同桌面）。
-    private func select(_ v: CraftVariant, closePanel: Bool = true) {
+    private func select(_ v: CraftVariant) {
         selected = v
         expanded = []
         search = ""
         minRaw = ""
         maxRaw = ""
-        if closePanel { withAnimation(.easeOut(duration: 0.2)) { panelOpen = false } }
         guard let api = store.gameData else { return }
         selectGen += 1
         let gen = selectGen
@@ -524,7 +521,7 @@ struct ModsScreen: View {
         if let open = args.string(forKey: "pot.modsOpen") {
             collapsed = Set((Self.sections.map(\.id) + extraSections.map(\.id))).subtracting(open.split(separator: ",").map(String.init))
         }
-        panelOpen = args.bool(forKey: "pot.panel")
+        if args.bool(forKey: "pot.panel") { showBasePickerSheet() }
         if args.string(forKey: "pot.sheet") == "ilvl" { showIlvlSheet() }
         #endif
     }
@@ -549,7 +546,7 @@ private struct IlvlSheet: View {
         }
     }
 
-    /// 输入框 40：surface-2 底、0.5 描边、圆角 6，数字居中。
+    /// 输入框 42：surface3 嵌面无硬框、连续圆角 md，数字居中。
     private func field(_ text: Binding<String>, _ prompt: String) -> some View {
         TextField("", text: text, prompt: Text(prompt).foregroundStyle(Palette.muted))
             .font(.system(size: 15).monospacedDigit())
@@ -557,8 +554,7 @@ private struct IlvlSheet: View {
             .tint(Palette.gold)
             .multilineTextAlignment(.center)
             .keyboardType(.numberPad)
-            .frame(height: 40)
-            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
-            .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.border, lineWidth: 0.5))
+            .frame(height: 42)
+            .background(Palette.surface3, in: continuousRect(Radius.md))
     }
 }

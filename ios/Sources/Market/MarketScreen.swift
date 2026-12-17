@@ -178,7 +178,7 @@ struct MarketScreen: View {
                 .transition(.move(edge: .trailing))
             }
         }
-        .animation(.easeOut(duration: 0.25), value: stack)
+        .animation(Motion.standard, value: stack)
         .onChange(of: store.marketRequest, initial: true) { _, q in
             guard let q else { return }
             store.marketRequest = nil
@@ -256,13 +256,12 @@ private struct MarketHome: View {
                             .lineLimit(1)
                             .padding(.horizontal, 9)
                             .frame(height: 26)
-                            .background(Palette.surface2, in: Capsule())
+                            .background(Palette.surface, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
                 }
             }
-            Hairline()
             ScrollView {
                 VStack(spacing: 0) {
                     searchEntry
@@ -276,7 +275,7 @@ private struct MarketHome: View {
             .scrollPosition($position)
         }
         .background(Palette.bg)
-        .onChange(of: store.topTick["market"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
+        .onChange(of: store.topTick["market"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
         .onChange(of: scenePhase) { _, p in if p == .active { hasLink = UIPasteboard.general.hasURLs } }
         .onChange(of: isMarketVisible) { _, on in if on { hasLink = UIPasteboard.general.hasURLs } }
         .task(id: isMarketVisible) {
@@ -288,18 +287,18 @@ private struct MarketHome: View {
     private var searchEntry: some View {
         Button(action: onNew) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").font(.system(size: 15)).foregroundStyle(Palette.muted)
-                Text(store.t("ios.market.searchPrompt")).font(.system(size: 15)).foregroundStyle(Palette.muted).lineLimit(1)
+                Image(systemName: "magnifyingglass").font(.system(size: 14)).foregroundStyle(Palette.muted)
+                Text(store.t("ios.market.searchPrompt")).font(.system(size: 14.5)).foregroundStyle(Palette.muted).lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 14)
-            .frame(height: 44)
-            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 12))
+            .padding(.horizontal, 12)
+            .frame(height: 40)
+            .background(Palette.surface, in: continuousRect(Radius.md))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
-        .padding(.top, 8)
+        .padding(.top, 4)
     }
 
     private var pasteBanner: some View {
@@ -311,15 +310,14 @@ private struct MarketHome: View {
             PasteButton(payloadType: URL.self) { urls in
                 Task { @MainActor in openLink(urls.first) }
             }
-            .buttonBorderShape(.roundedRectangle(radius: 8))
+            .buttonBorderShape(.roundedRectangle(radius: Radius.sm))
             .labelStyle(.titleOnly)
             .tint(Palette.gold)
         }
         .padding(.leading, 14)
         .padding(.trailing, 6)
-        .frame(minHeight: 50)
-        .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.goldDim, lineWidth: 0.5))
+        .frame(minHeight: 48)
+        .background(Palette.goldTint, in: continuousRect(Radius.md))
         .padding(.horizontal, 16)
         .padding(.top, 10)
     }
@@ -478,27 +476,21 @@ private struct MarketHome: View {
     }
 }
 
-/// 全部类别
+/// 全部类别（无硬框通透胶囊）
 struct MarketClassPicker: View {
     @Environment(AppStore.self) private var store
     let classes: [MarketClass]
     let onPick: (MarketClass) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(store.t("ios.market.byCategory")).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
+        VStack(alignment: .leading, spacing: 14) {
+            Text(store.t("ios.market.byCategory")).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.fg)
             FlowLayout(spacing: 8) {
                 ForEach(classes) { c in
-                    Button { onPick(c) } label: {
-                        Text(c.name(store.lang)).font(.system(size: 14)).foregroundStyle(Palette.fg2)
-                            .padding(.horizontal, 14).frame(height: 38)
-                            .background(Palette.surface2, in: Capsule())
-                            .overlay(Capsule().strokeBorder(Palette.border, lineWidth: 0.5))
-                            .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
+                    SheetPill(title: c.name(store.lang), selected: false) { onPick(c) }
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

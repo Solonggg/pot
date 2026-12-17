@@ -1,6 +1,13 @@
-// 视觉规范：颜色、字号、间距与自绘控件（不用系统导航栏、标签栏、搜索框、分段等原生控件）。
+// Pot iOS 3.0 全局 Design Token 与基础控件唯一真相源：
+//   - Palette（5 级玄铁表面递进 + 4 档文字 + 品牌与语义色）
+//   - PoeColor（全端统一的 PoE2 稀有度 / 词缀来源 / 元素色，消除做装/市集/详情卡三套冲突色）
+//   - Alpha / Radius / Motion（收口全部透明度、连续圆角、3 档统一动效曲线）
+//   - 自绘统一 4-Tab 矢量图标（同 24×24 光学栅格、同线宽、同圆角笔触，4 个图标视觉完全和谐）
+//   - SheetHost / BottomSheet / FloatingCard（同帧同步弹簧动效，无 async 延迟）
+//   - BundleImage(sync:) + RemoteImageCache（内存缓存 + 关键首屏/弹窗同步直出，消除图标晚半拍弹出）
 // author: wangjie
 import SwiftUI
+import UIKit
 
 extension Color {
     init(hex: UInt32, alpha: Double = 1) {
@@ -12,50 +19,133 @@ extension Color {
     }
 }
 
-/// 瓦尔玄铁（Basalt & Ember）设计规范颜色：中性玄铁深底 + 锻铁表面 + 古铜金 + 瓦尔绯红微点缀。
+// MARK: - 全局 Design Tokens
+
+/// 透明度梯度（全仓统一，禁止散写魔法透明度）
+enum Alpha {
+    /// 精准结构细线（底栏顶沿、弹窗卡头/行情区界、弹层大组与子项、物价/BD 双栏导视线）
+    static let hairline: Double = 0.065
+    /// 弹窗与浮层顶沿微高光棱边
+    static let rimLight: Double = 0.095
+    /// 未选中轻量胶囊微抬起 / 词缀来源微底纹 / 弹窗顶部稀有度柔光
+    static let whisper: Double = 0.05
+    /// 弱底纹（词缀高亮、顶光）
+    static let tintSubtle: Double = 0.075
+    /// 选中态胶囊底色
+    static let tint: Double = 0.15
+    /// 稀有度微光边缘 / 金色强调线
+    static let accentRim: Double = 0.26
+    /// 禁用态 / 不可用通货格
+    static let disabled: Double = 0.38
+    /// 弹窗底层暗遮罩
+    static let scrim: Double = 0.64
+    /// 全屏天赋树半透明悬浮工具条
+    static let glass: Double = 0.86
+}
+
+/// 连续圆角阶梯（5 档，全用 .continuous 连续曲率）
+enum Radius {
+    /// 微标（新、1.0 徽标、T 阶、色条）
+    static let xs: CGFloat = 4
+    /// 小控件（图标微框、辅助芯片、分段滑块、小按钮）
+    static let sm: CGFloat = 8
+    /// 标准输入与交互块（搜索框、筛选按钮、通货格、弹窗内嵌子组）
+    static let md: CGFloat = 10
+    /// 页面主卡片与主按钮（设置组、做装卡、市集卡、48pt CTA）
+    static let lg: CGFloat = 14
+    /// 全部底部弹层顶角与悬浮物品详情弹窗四角
+    static let sheet: CGFloat = 22
+}
+
+/// 全局动效规范（收口为 3 档曲线，保证全 App 手感完全一致）
+enum Motion {
+    /// 轻交互：Tab 切页、大标题切换、胶囊选中、箭头旋转、行按压
+    static let snappy = Animation.easeOut(duration: 0.16)
+    /// 路由与面板：二级页推入/返回（BD 详情、市集条件/结果、设置页）、折叠面板
+    static let standard = Animation.spring(response: 0.28, dampingFraction: 0.90)
+    /// 弹层进场：全部 BottomSheet 与 FloatingCard 同帧弹簧升起
+    static let sheetIn = Animation.spring(response: 0.30, dampingFraction: 0.88)
+    /// 弹层退场：干脆利落收起
+    static let sheetOut = Animation.easeOut(duration: 0.18)
+}
+
+/// 瓦尔玄铁（Basalt & Ember）5 级表面 + 4 档文字 + 语义强调色
 enum Palette {
+    // 5 级表面递进
     static let bgDeep = Color(hex: 0x0D0D0F)
     static let bg = Color(hex: 0x0D0D0F)
-    static let surface = Color(hex: 0x17171B)
-    static let surface2 = Color(hex: 0x222228)
-    static let surfaceHover = Color(hex: 0x2C2C34)
-    static let borderSoft = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: 0.08)
-    static let border = Color(hex: 0x303038)
-    static let goldLine = Color(hex: 0xDFB262, alpha: 0.30)
+    static let surface = Color(hex: 0x16161A)
+    static let surface2 = Color(hex: 0x1F1F25)
+    static let surface3 = Color(hex: 0x282830)
+    static let surfaceHover = Color(hex: 0x282830)
+    static let surfaceGlass = Color(hex: 0x16161A, alpha: Alpha.glass)
+
+    // 线与微抬起
+    static let whisper = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: Alpha.whisper)
+    static let borderSoft = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: Alpha.hairline)
+    static let rimLight = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: Alpha.rimLight)
+    static let border = Color(hex: 0x2E2E36)
+    static let goldLine = Color(hex: 0xDFB262, alpha: Alpha.accentRim)
     static let goldDim = Color(hex: 0xA68141)
+
+    // 4 档文字
     static let fg = Color(hex: 0xF5F2EB)
-    static let fg2 = Color(hex: 0xC2BCB0)
-    static let muted = Color(hex: 0x857F75)
-    static let faint = Color(hex: 0x59544C)
+    static let fg2 = Color(hex: 0xC4BEB2)
+    static let muted = Color(hex: 0x888278)
+    static let faint = Color(hex: 0x5C574F)
+
+    // 品牌与状态
     static let gold = Color(hex: 0xDFB262)
     static let goldBright = Color(hex: 0xFFE099)
-    static let goldTint = Color(hex: 0xDFB262, alpha: 0.15)
-    /// 瓦尔绯红：克制用于 1.0 赛季标、头部天梯占比与关键高亮
+    static let goldTint = Color(hex: 0xDFB262, alpha: Alpha.tint)
     static let ember = Color(hex: 0xD95B52)
-    static let emberTint = Color(hex: 0xD95B52, alpha: 0.16)
-    static let chipBg = Color(hex: 0x222228)
-    static let scrim = Color.black.opacity(0.66)
+    static let emberTint = Color(hex: 0xD95B52, alpha: Alpha.tint)
+    static let chipBg = Color(hex: 0x1F1F25)
+    static let scrim = Color.black.opacity(Alpha.scrim)
     static let success = Color(hex: 0x63CC85)
     static let dangerText = Color(hex: 0xEB6A63)
+    static let dangerTint = Color(hex: 0xEB6A63, alpha: Alpha.tint)
     static let warn = Color(hex: 0xD99B43)
-    static let warnTint = Color(hex: 0xD99B43, alpha: 0.14)
+    static let warnTint = Color(hex: 0xD99B43, alpha: Alpha.tint)
+
+    // PoE2 物品稀有度（与 PoeColor 保持镜像便于调用）
     static let magic = Color(hex: 0x8B9EFF)
     static let rare = Color(hex: 0xF2D874)
     static let unique = Color(hex: 0xE8833A)
     static let gem = Color(hex: 0x49CCA8)
 }
 
-/// 游戏内配色：工艺词缀淡紫、闪电伤害金黄（物品卡与做装页用）。
+/// PoE2 游戏语义配色唯一真相源（物品详情卡 / 模拟做装 / 国际服市集全端统一）
 enum PoeColor {
-    static let crafted = Color(hex: 0xb4b4ff)
-    static let lightning = Color(hex: 0xffd700)
-    /// 符文等插槽生效的词缀
-    static let rune = Color(hex: 0x8fc0e8)
+    static let crafted = Color(hex: 0xB4B4FF)
+    static let fractured = Color(hex: 0xC9B37E)
+    /// 亵渎词缀：全端统一为官方深渊蚀绿
+    static let desecrated = Color(hex: 0x9AC73E)
+    static let enchant = Color(hex: 0xB8DAF2)
+    static let rune = Color(hex: 0x8FC0E8)
+    static let corrupted = Palette.dangerText
+
+    static let fire = Color(hex: 0xE3745B)
+    static let cold = Color(hex: 0x74AEE0)
+    static let lightning = Color(hex: 0xFFD700)
+    static let chaos = Color(hex: 0xD66EB8)
+    static let modHighlight = Color(hex: 0xD6D6FF)
+
+    static let fracturedTint = Color(hex: 0xC9B37E, alpha: Alpha.tintSubtle)
+    static let desecratedTint = Color(hex: 0x9AC73E, alpha: Alpha.tintSubtle)
+    static let craftedTint = Color(hex: 0xB4B4FF, alpha: Alpha.tintSubtle)
+    static let mutatedTint = Color(hex: 0xEB6A63, alpha: Alpha.tintSubtle)
+}
+
+// MARK: - 连续圆角快捷形状
+
+func continuousRect(_ radius: CGFloat) -> RoundedRectangle {
+    RoundedRectangle(cornerRadius: radius, style: .continuous)
 }
 
 // MARK: - 基础件
 
-/// 0.5 分隔线，可缩进到文字起点。
+/// 精准 0.5pt 结构细线，可缩进到文字起点。
 struct Hairline: View {
     var indent: CGFloat = 0
     var body: some View {
@@ -63,30 +153,29 @@ struct Hairline: View {
     }
 }
 
-/// 列表行按下态：整行换 surface-hover 底。
+/// 列表行按下态：整行切换 surfaceHover，使用统一 Motion.snappy。
 struct RowPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(Rectangle())
             .background(configuration.isPressed ? Palette.surfaceHover : Color.clear)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .animation(Motion.snappy, value: configuration.isPressed)
     }
 }
 
-/// 导航栏：44 高，标题 17/600 居中，右侧放图标按钮或说明文字。
+/// 导航栏：44 高，标题 16/600 居中，右侧放图标按钮或说明文字。
 struct NavBar<Trailing: View>: View {
     let title: String
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         ZStack {
-            Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.fg)
+            Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.fg)
             HStack(spacing: 0) {
                 Spacer()
                 trailing
             }
         }
-        // 没有右侧按钮时也占满整行，左侧叠加的按钮才能贴左
         .frame(maxWidth: .infinity)
         .frame(height: 44)
         .background(Palette.bgDeep)
@@ -97,7 +186,7 @@ extension NavBar where Trailing == EmptyView {
     init(title: String) { self.init(title: title) { EmptyView() } }
 }
 
-/// 极简大标题切换顶栏：44 高，左对齐 21pt 粗体主切项 + 16pt 次切项，右侧最多 2 个轻量操作，彻底消除多层叠标签栏。
+/// 极简大标题切换顶栏：44 高，左对齐 21pt 粗体主切项 + 16pt 次切项，右侧最多 2 个轻量操作。
 struct HeaderTitleSwitcher<Trailing: View>: View {
     let items: [(id: String, title: String)]
     let selected: String
@@ -127,11 +216,11 @@ struct HeaderTitleSwitcher<Trailing: View>: View {
         .padding(.trailing, 6)
         .frame(height: 44)
         .background(Palette.bgDeep)
-        .animation(.easeOut(duration: 0.16), value: selected)
+        .animation(Motion.snappy, value: selected)
     }
 }
 
-/// 紧凑单行「搜索 + 内嵌筛选按钮」栏（48 高含下边 0.5pt 细线）：把搜索与分类/基底/筛选压进同一行。
+/// 紧凑单行「搜索 + 内嵌筛选按钮」栏（无底硬线，自然融入画布）。
 struct CompactSearchFilterBar: View {
     @Environment(AppStore.self) private var store
     @Binding var text: String
@@ -171,11 +260,11 @@ struct CompactSearchFilterBar: View {
                     .transition(.opacity)
                 }
             }
-            .animation(.easeOut(duration: 0.15), value: text.isEmpty)
+            .animation(Motion.snappy, value: text.isEmpty)
             .padding(.leading, 11)
             .padding(.trailing, text.isEmpty ? 10 : 0)
             .frame(height: 36)
-            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+            .background(Palette.surface, in: continuousRect(Radius.md))
             .contentShape(Rectangle())
             .onTapGesture { focused = true }
 
@@ -184,7 +273,7 @@ struct CompactSearchFilterBar: View {
                     HStack(spacing: 4) {
                         if let icon = filterSystemImage {
                             Image(systemName: icon)
-                                .font(.system(size: 12, weight: .medium))
+                                .font(.system(size: 11.5, weight: .medium))
                         }
                         Text(filterTitle)
                             .font(.system(size: 12.5, weight: filterActive ? .semibold : .medium))
@@ -196,8 +285,8 @@ struct CompactSearchFilterBar: View {
                     .foregroundStyle(filterActive ? Palette.goldBright : Palette.fg2)
                     .padding(.horizontal, 11)
                     .frame(height: 36)
-                    .background(filterActive ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
-                    .contentShape(RoundedRectangle(cornerRadius: 10))
+                    .background(filterActive ? Palette.goldTint : Palette.surface, in: continuousRect(Radius.md))
+                    .contentShape(continuousRect(Radius.md))
                 }
                 .buttonStyle(.plain)
                 .fixedSize()
@@ -205,13 +294,41 @@ struct CompactSearchFilterBar: View {
         }
         .padding(.horizontal, 16)
         .padding(.top, 2)
-        .padding(.bottom, 10)
+        .padding(.bottom, 8)
         .background(Palette.bgDeep)
-        .overlay(alignment: .bottom) { Hairline() }
     }
 }
 
-/// 导航栏图标按钮：40×44 点击区，图标 18 金/灰。
+/// 弹层内统一无描边胶囊：未选中极轻通透抬起，仅选中项浅金高亮。
+struct SheetPill: View {
+    let title: String
+    var count: Int? = nil
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(title)
+                if let count {
+                    Text("\(count)")
+                        .font(.system(size: 11.5).monospacedDigit())
+                        .foregroundStyle(selected ? Palette.gold : Palette.faint)
+                }
+            }
+            .font(.system(size: 13, weight: selected ? .semibold : .regular))
+            .foregroundStyle(selected ? Palette.goldBright : Palette.fg2)
+            .lineLimit(1)
+            .padding(.horizontal, 13)
+            .frame(height: 34)
+            .background(selected ? Palette.goldTint : Palette.whisper, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// 导航栏图标按钮：40×44 点击区，图标 17 金/灰。
 struct NavIconButton: View {
     let systemName: String
     let label: String
@@ -232,7 +349,7 @@ struct NavIconButton: View {
     }
 }
 
-/// 搜索带：48 高深色带，内含 32 高圆角 6 输入框，有内容时显示清除按钮。
+/// 搜索带：兼容保留组件，统一样式至 Radius.md。
 struct SearchBar: View {
     @Environment(AppStore.self) private var store
     @Binding var text: String
@@ -257,7 +374,7 @@ struct SearchBar: View {
                         .foregroundStyle(Palette.bgDeep)
                         .frame(width: 16, height: 16)
                         .background(Palette.muted, in: Circle())
-                        .frame(width: 28, height: 32)
+                        .frame(width: 28, height: 34)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -265,11 +382,11 @@ struct SearchBar: View {
                 .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.15), value: text.isEmpty)
-        .padding(.leading, 10)
+        .animation(Motion.snappy, value: text.isEmpty)
+        .padding(.leading, 11)
         .padding(.trailing, text.isEmpty ? 10 : 0)
-        .frame(height: 32)
-        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
+        .frame(height: 36)
+        .background(Palette.surface, in: continuousRect(Radius.md))
         .contentShape(Rectangle())
         .onTapGesture { focused = true }
         .padding(.horizontal, 16)
@@ -278,11 +395,10 @@ struct SearchBar: View {
     }
 }
 
-/// 一级分类：文字标签 + 2 高金色指示条，横向可滚动。
+/// 一级分类下划线页签（弹层大组与详情吸顶共用）。
 struct UnderlineTabs: View {
     let items: [(id: String, title: String)]
     let selected: String?
-    /// 行尾右对齐的说明文字（物价页的上次同步），nil 不显示
     var trailing: String? = nil
     let onSelect: (String) -> Void
     @Namespace private var indicator
@@ -307,17 +423,15 @@ struct UnderlineTabs: View {
                     ForEach(items, id: \.id) { item in
                         let on = item.id == selected
                         Button { onSelect(item.id) } label: {
-                            // 用加粗字占位，切换选中时宽度不跳
                             Text(item.title).font(.system(size: 15, weight: .semibold)).hidden()
                                 .overlay {
                                     Text(item.title)
                                         .font(.system(size: 15, weight: on ? .semibold : .regular))
-                                        .foregroundStyle(on ? Palette.gold : Palette.fg2)
+                                        .foregroundStyle(on ? Palette.goldBright : Palette.muted)
                                 }
                                 .padding(.horizontal, 8)
                                 .frame(height: 40)
                                 .overlay(alignment: .bottom) {
-                                    // 指示条在选中项之间滑动
                                     if on {
                                         RoundedRectangle(cornerRadius: 1).fill(Palette.gold).frame(height: 2)
                                             .matchedGeometryEffect(id: "indicator", in: indicator)
@@ -331,17 +445,17 @@ struct UnderlineTabs: View {
                     }
                 }
                 .padding(.horizontal, 8)
-                .animation(.easeOut(duration: 0.2), value: selected)
+                .animation(Motion.snappy, value: selected)
             }
             .onChange(of: selected) { _, id in
                 guard let id else { return }
-                withAnimation(.easeOut(duration: 0.2)) { proxy.scrollTo(id, anchor: .center) }
+                withAnimation(Motion.snappy) { proxy.scrollTo(id, anchor: .center) }
             }
         }
     }
 }
 
-/// 二级分类 chip：24 高圆角 12，文字 12，可带计数；选中金色描边淡金底，按下 surface-hover 底。
+/// 轻量化无硬框胶囊（兼容旧调用点，统一样式至无描边通透胶囊）。
 struct Chip: View {
     let title: String
     var count: Int? = nil
@@ -349,34 +463,7 @@ struct Chip: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 3) {
-                Text(title)
-                if let count {
-                    Text("\(count)").monospacedDigit().foregroundStyle(selected ? Palette.gold : Palette.muted)
-                }
-            }
-        }
-        .buttonStyle(ChipStyle(selected: selected))
-    }
-}
-
-private struct ChipStyle: ButtonStyle {
-    let selected: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        let pressed = configuration.isPressed && !selected
-        configuration.label
-            .font(.system(size: 12, weight: selected ? .medium : .regular))
-            .foregroundStyle(selected ? Palette.gold : Palette.fg2)
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .frame(height: 24)
-            .background(selected ? Palette.goldTint : pressed ? Palette.surfaceHover : Palette.chipBg, in: Capsule())
-            .overlay(Capsule().strokeBorder(selected ? Palette.goldDim : pressed ? Palette.goldLine : Palette.border, lineWidth: 1))
-            .contentShape(Capsule())
-            .animation(.easeOut(duration: 0.15), value: selected)
-            .animation(.easeOut(duration: 0.15), value: pressed)
+        SheetPill(title: title, count: count, selected: selected, action: action)
     }
 }
 
@@ -393,22 +480,23 @@ struct ChipRow<Content: View>: View {
     }
 }
 
-/// 分类小标签：16 高，0.5 描边，文字 11 灰。
+/// 轻量语义微标：无硬框，极淡通透底 + 圆角 xs。
 struct TagLabel: View {
     let text: String
+    var color: Color = Palette.muted
 
     var body: some View {
         Text(text)
-            .font(.system(size: 11))
-            .foregroundStyle(Palette.muted)
+            .font(.system(size: 10.5, weight: .medium))
+            .foregroundStyle(color)
             .lineLimit(1)
-            .padding(.horizontal, 4)
-            .frame(height: 16)
-            .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Palette.border, lineWidth: 0.5))
+            .padding(.horizontal, 5)
+            .frame(height: 18)
+            .background(Palette.whisper, in: continuousRect(Radius.xs))
     }
 }
 
-/// 次级按钮：36 高圆角 6，金色描边与文字。
+/// 次级按钮：38 高连续圆角 md，浅金通透底无硬框。
 struct SecondaryButton: View {
     let title: String
     let action: () -> Void
@@ -417,45 +505,56 @@ struct SecondaryButton: View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(Palette.gold)
+                .foregroundStyle(Palette.goldBright)
                 .padding(.horizontal, 20)
-                .frame(height: 36)
-                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.goldDim, lineWidth: 1))
-                .contentShape(Rectangle())
+                .frame(height: 38)
+                .background(Palette.goldTint, in: continuousRect(Radius.md))
+                .contentShape(continuousRect(Radius.md))
         }
         .buttonStyle(.plain)
     }
 }
 
-/// 主按钮：36 高圆角 6，金色底深色字。
+/// 主按钮：48 高连续圆角 lg，金色实底深色字（全站统一主 CTA）。
 struct PrimaryButton: View {
     let title: String
+    var fill: Color = Palette.gold
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 14, weight: .semibold))
+                .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Palette.bgDeep)
                 .frame(maxWidth: .infinity)
-                .frame(height: 36)
-                .background(Palette.gold, in: RoundedRectangle(cornerRadius: 6))
-                .contentShape(Rectangle())
+                .frame(height: 48)
+                .background(fill, in: continuousRect(Radius.lg))
+                .contentShape(continuousRect(Radius.lg))
         }
         .buttonStyle(.plain)
     }
 }
 
-/// 提示条：32 高，warn 文字 12，warn-tint 底。
+/// 提示条：32 高，warn 文字 12，warn-tint 底，可选右侧动作按钮。
 struct Banner: View {
     let systemName: String
     let text: String
+    var actionTitle: String? = nil
+    var onAction: (() -> Void)? = nil
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: systemName).font(.system(size: 12))
-            Text(text).font(.system(size: 12))
-            Spacer(minLength: 0)
+            Text(text).font(.system(size: 12)).lineLimit(1)
+            Spacer(minLength: 4)
+            if let actionTitle, let onAction {
+                Button(action: onAction) {
+                    Text(actionTitle)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Palette.goldBright)
+                }
+                .buttonStyle(.plain)
+            }
         }
         .foregroundStyle(Palette.warn)
         .padding(.horizontal, 16)
@@ -480,7 +579,9 @@ struct EmptyState: View {
                 .foregroundStyle(Palette.faint)
                 .frame(width: 48, height: 48)
             Text(title).font(.system(size: 15)).foregroundStyle(Palette.fg2).padding(.top, 8)
-            Text(detail).font(.system(size: 13)).foregroundStyle(Palette.muted)
+            if !detail.isEmpty {
+                Text(detail).font(.system(size: 13)).foregroundStyle(Palette.muted)
+            }
             if let actionTitle {
                 SecondaryButton(title: actionTitle, action: action).padding(.top, 12)
             }
@@ -492,21 +593,21 @@ struct EmptyState: View {
     }
 }
 
-/// 骨架块：surface-hover 底，一道很淡的光从左到右循环扫过。
+/// 骨架块：surface2 底，柔和光扫。
 struct SkeletonBlock: View {
     let width: CGFloat
     let height: CGFloat
-    var radius: CGFloat = 2
+    var radius: CGFloat = Radius.xs
     @State private var phase: CGFloat = -1
 
     var body: some View {
-        RoundedRectangle(cornerRadius: radius).fill(Palette.surfaceHover)
+        continuousRect(radius).fill(Palette.surface2)
             .overlay {
                 LinearGradient(colors: [.clear, .white.opacity(0.05), .clear], startPoint: .leading, endPoint: .trailing)
                     .frame(width: width * 0.6)
                     .offset(x: phase * width)
             }
-            .clipShape(RoundedRectangle(cornerRadius: radius))
+            .clipShape(continuousRect(radius))
             .frame(width: width, height: height)
             .onAppear { withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: false)) { phase = 1 } }
     }
@@ -517,7 +618,7 @@ struct FootNote: View {
     let lines: [String]
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: 2) {
             ForEach(lines, id: \.self) { Text($0) }
         }
         .font(.system(size: 12).monospacedDigit())
@@ -525,19 +626,18 @@ struct FootNote: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 16)
-        .padding(.top, 12)
-        .padding(.bottom, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 18)
     }
 }
 
-// MARK: - 设置页控件
+// MARK: - 设置页与分段控件
 
-/// 分段选择：28 高灰底，选中项 surface-hover 底 + 金字 + 0.5 金边。
+/// 分段选择：30 高无硬框，选中项 surface3 连续圆角 sm 滑块 + 金字。
 struct PotSegment<Value: Hashable>: View {
     let options: [(value: Value, title: String)]
     @Binding var selection: Value
-    /// 选中项文字色，默认金色
-    var accent: (Value) -> Color = { _ in Palette.gold }
+    var accent: (Value) -> Color = { _ in Palette.goldBright }
     @Namespace private var thumb
 
     var body: some View {
@@ -546,14 +646,13 @@ struct PotSegment<Value: Hashable>: View {
                 let on = option.value == selection
                 Button { selection = option.value } label: {
                     Text(option.title)
-                        .font(.system(size: 13, weight: on ? .medium : .regular))
+                        .font(.system(size: 13, weight: on ? .semibold : .regular))
                         .foregroundStyle(on ? accent(option.value) : Palette.fg2)
                         .padding(.horizontal, 10)
-                        .frame(height: 24)
+                        .frame(height: 26)
                         .background {
                             if on {
-                                RoundedRectangle(cornerRadius: 4).fill(Palette.surfaceHover)
-                                    .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.goldDim, lineWidth: 0.5))
+                                continuousRect(Radius.sm - 2).fill(Palette.surface3)
                                     .matchedGeometryEffect(id: "thumb", in: thumb)
                             }
                         }
@@ -563,8 +662,106 @@ struct PotSegment<Value: Hashable>: View {
             }
         }
         .padding(2)
-        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 6))
-        .animation(.easeOut(duration: 0.2), value: selection)
+        .background(Palette.surface2, in: continuousRect(Radius.sm))
+        .animation(Motion.snappy, value: selection)
+    }
+}
+
+// MARK: - 统一线宽的 4-Tab 矢量图标（24×24 光学栅格 · 统一线宽与圆角笔触）
+
+enum TabGlyphKind: String {
+    case economy, builds, craft, codex
+}
+
+/// 自绘 4 枚同源细线矢量图标，保证「行情走势 · 交叉双剑 · 锻造锤 · 百科书」线宽、圆头与视觉重量 100% 和谐一致。
+struct TabGlyph: View {
+    let kind: TabGlyphKind
+    let active: Bool
+
+    var body: some View {
+        TabGlyphShape(kind: kind)
+            .stroke(
+                style: StrokeStyle(
+                    lineWidth: active ? 1.85 : 1.5,
+                    lineCap: .round,
+                    lineJoin: .round
+                )
+            )
+            .frame(width: 22, height: 22)
+    }
+}
+
+private struct TabGlyphShape: Shape {
+    let kind: TabGlyphKind
+
+    func path(in rect: CGRect) -> Path {
+        let sx = rect.width / 24.0
+        let sy = rect.height / 24.0
+        func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            CGPoint(x: rect.minX + x * sx, y: rect.minY + y * sy)
+        }
+        var p = Path()
+        switch kind {
+        case .economy:
+            // 行情：折线走势 + 右上箭头 + 轻底轴
+            p.move(to: pt(3.5, 19.5))
+            p.addLine(to: pt(20.5, 19.5))
+            p.move(to: pt(4.0, 15.0))
+            p.addLine(to: pt(9.0, 10.2))
+            p.addLine(to: pt(12.8, 13.4))
+            p.addLine(to: pt(19.5, 6.2))
+            p.move(to: pt(15.2, 6.2))
+            p.addLine(to: pt(19.5, 6.2))
+            p.addLine(to: pt(19.5, 10.5))
+
+        case .builds:
+            // BD：极简交叉双剑（剑身 + 剑格 + 剑柄，与其余三枚同 3.5..20.5 光学边界）
+            // 左上 → 右下长剑
+            p.move(to: pt(4.5, 4.5))
+            p.addLine(to: pt(17.0, 17.0))
+            p.move(to: pt(13.8, 18.2))
+            p.addLine(to: pt(18.2, 13.8))
+            p.move(to: pt(16.2, 16.2))
+            p.addLine(to: pt(19.5, 19.5))
+            // 右上 → 左下长剑
+            p.move(to: pt(19.5, 4.5))
+            p.addLine(to: pt(7.0, 17.0))
+            p.move(to: pt(5.8, 13.8))
+            p.addLine(to: pt(10.2, 18.2))
+            p.move(to: pt(7.8, 16.2))
+            p.addLine(to: pt(4.5, 19.5))
+
+        case .craft:
+            // 做装：锻造锤（45° 锤头 + 细柄）
+            p.move(to: pt(13.8, 4.2))
+            p.addLine(to: pt(19.8, 10.2))
+            p.addLine(to: pt(16.6, 13.4))
+            p.addLine(to: pt(10.6, 7.4))
+            p.closeSubpath()
+            p.move(to: pt(12.2, 11.8))
+            p.addLine(to: pt(4.8, 19.2))
+            p.move(to: pt(10.4, 10.0))
+            p.addLine(to: pt(13.6, 6.8))
+
+        case .codex:
+            // 百科：典籍书本（书脊 + 书页底弧 + 书签短线）
+            p.move(to: pt(6.5, 4.0))
+            p.addLine(to: pt(18.0, 4.0))
+            p.addQuadCurve(to: pt(19.5, 5.5), control: pt(19.5, 4.0))
+            p.addLine(to: pt(19.5, 16.5))
+            p.addLine(to: pt(7.0, 16.5))
+            p.addQuadCurve(to: pt(4.5, 18.2), control: pt(4.5, 16.5))
+            p.addLine(to: pt(4.5, 6.0))
+            p.addQuadCurve(to: pt(6.5, 4.0), control: pt(4.5, 4.0))
+            // 底部书页厚度折边
+            p.move(to: pt(4.5, 18.0))
+            p.addQuadCurve(to: pt(7.0, 20.0), control: pt(4.5, 20.0))
+            p.addLine(to: pt(19.5, 20.0))
+            // 封面小标题装饰短横
+            p.move(to: pt(9.0, 9.0))
+            p.addLine(to: pt(15.2, 9.0))
+        }
+        return p
     }
 }
 
@@ -572,9 +769,8 @@ struct PotSegment<Value: Hashable>: View {
 
 struct TabBar: View {
     @Binding var selection: String
-    /// 再点当前标签
     var onReselect: (String) -> Void = { _ in }
-    let items: [(id: String, title: String, icon: String)]
+    let items: [(id: String, title: String, glyph: TabGlyphKind)]
 
     var body: some View {
         HStack(spacing: 0) {
@@ -582,9 +778,7 @@ struct TabBar: View {
                 let on = item.id == selection
                 Button { if on { onReselect(item.id) } else { selection = item.id } } label: {
                     VStack(spacing: 3) {
-                        Image(systemName: item.icon)
-                            .font(.system(size: 19, weight: on ? .medium : .light))
-                            .frame(height: 22)
+                        TabGlyph(kind: item.glyph, active: on)
                         Text(item.title)
                             .font(.system(size: 10.5, weight: on ? .semibold : .regular))
                     }
@@ -598,43 +792,49 @@ struct TabBar: View {
         }
         .padding(.horizontal, 6)
         .frame(height: 52, alignment: .top)
-        .animation(.easeOut(duration: 0.15), value: selection)
+        .animation(Motion.snappy, value: selection)
         .background(Palette.bgDeep.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Hairline() }
     }
 }
 
-// MARK: - 底部弹层
+// MARK: - 统一弹层宿主（BottomSheet 与 FloatingCard 同帧同步动效，无 async 延迟）
 
-/// 弹层容器：常驻在最上层，store.sheetShown 驱动遮罩渐暗与内容升起、降下。
 struct SheetHost: View {
     @Environment(AppStore.self) private var store
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Palette.scrim
-                .ignoresSafeArea()
-                .opacity(store.sheetShown ? 1 : 0)
-                .allowsHitTesting(store.sheet != nil)
-                .onTapGesture(perform: store.dismissSheet)
-            ZStack(alignment: .bottom) {
-                Color.clear.frame(height: 0)
-                if let item = store.sheet {
+            if store.sheet != nil {
+                Palette.scrim
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .onTapGesture(perform: store.dismissSheet)
+                    .zIndex(0)
+            }
+            if let item = store.sheet {
+                Group {
                     if item.floating {
-                        FloatingCard(onClose: store.dismissSheet) { item.view }.id(item.id).padding(.top, 96).padding(.bottom, 49)
+                        FloatingCard(onClose: store.dismissSheet) { item.view }
+                            .padding(.top, 84)
+                            .padding(.bottom, 56)
                     } else {
-                        BottomSheet(onClose: store.dismissSheet) { item.view }.id(item.id).padding(.top, 96)
+                        BottomSheet(onClose: store.dismissSheet) { item.view }
+                            .padding(.top, 84)
                     }
                 }
+                .id(item.id)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .zIndex(1)
             }
-            .offset(y: store.sheetShown ? 0 : 1200)
         }
+        .animation(store.sheet != nil ? Motion.sheetIn : Motion.sheetOut, value: store.sheet?.id)
     }
 }
 
-/// 弹层只画上沿（左右上两个圆角 + 顶边）。
+/// 底部弹层顶沿微光弧线（对齐 Radius.sheet 22pt）。
 private struct TopEdge: Shape {
-    var radius: CGFloat = 12
+    var radius: CGFloat = Radius.sheet
 
     func path(in rect: CGRect) -> Path {
         var p = Path()
@@ -646,7 +846,7 @@ private struct TopEdge: Shape {
     }
 }
 
-/// 底部弹层：顶角 12、顶边 0.5 gold-line、拖动条 36×4、左右 16；内容超高时内部滚动，下拉关闭。
+/// 底部弹层：Elevation.sheet（surface2 + Radius.sheet 22 连续顶角 + 柔白顶缘微光 + 深阴影），支持下拉关闭。
 struct BottomSheet<Content: View>: View {
     let onClose: () -> Void
     @ViewBuilder var content: Content
@@ -654,19 +854,19 @@ struct BottomSheet<Content: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Capsule().fill(Palette.goldLine).frame(width: 36, height: 4).padding(.top, 8).padding(.bottom, 12)
+            Capsule().fill(Color.white.opacity(0.16)).frame(width: 36, height: 3.5).padding(.top, 10).padding(.bottom, 12)
             ViewThatFits(in: .vertical) {
-                content.padding(.horizontal, 16).padding(.bottom, 16)
-                ScrollView { content.padding(.horizontal, 16).padding(.bottom, 16) }
+                content.padding(.horizontal, 18).padding(.bottom, 20)
+                ScrollView { content.padding(.horizontal, 18).padding(.bottom, 20) }
                     .scrollIndicators(.hidden)
             }
         }
         .frame(maxWidth: .infinity)
         .background {
-            UnevenRoundedRectangle(topLeadingRadius: 12, topTrailingRadius: 12)
-                .fill(Palette.surface)
-                .overlay(TopEdge().stroke(Palette.goldLine, lineWidth: 0.5))
-                .shadow(color: .black.opacity(0.5), radius: 12, y: -8)
+            UnevenRoundedRectangle(topLeadingRadius: Radius.sheet, topTrailingRadius: Radius.sheet, style: .continuous)
+                .fill(Palette.surface2)
+                .overlay(TopEdge(radius: Radius.sheet).stroke(Palette.rimLight, lineWidth: 0.75))
+                .shadow(color: .black.opacity(0.52), radius: 22, y: -8)
                 .ignoresSafeArea(edges: .bottom)
         }
         .offset(y: drag)
@@ -674,17 +874,17 @@ struct BottomSheet<Content: View>: View {
             DragGesture()
                 .onChanged { drag = max(0, $0.translation.height) }
                 .onEnded { v in
-                    if v.translation.height > 100 || v.predictedEndTranslation.height > 240 {
+                    if v.translation.height > 90 || v.predictedEndTranslation.height > 220 {
                         onClose()
                     } else {
-                        withAnimation(.easeOut(duration: 0.2)) { drag = 0 }
+                        withAnimation(Motion.snappy) { drag = 0 }
                     }
                 }
         )
     }
 }
 
-/// 悬浮卡：没有底板，内容直接贴在屏幕下方（背后遮罩由调用方画），超高时从卡头开始滚动；点卡片或下拉关闭。
+/// 悬浮详情卡容器：内容直接浮于暗遮罩上方，支持轻点或下拉关闭。
 struct FloatingCard<Content: View>: View {
     let onClose: () -> Void
     @ViewBuilder var content: Content
@@ -692,8 +892,8 @@ struct FloatingCard<Content: View>: View {
 
     var body: some View {
         ViewThatFits(in: .vertical) {
-            content.padding(.horizontal, 16).padding(.bottom, 16)
-            ScrollView { content.padding(.horizontal, 16).padding(.bottom, 16) }
+            content.padding(.horizontal, 14).padding(.bottom, 12)
+            ScrollView { content.padding(.horizontal, 14).padding(.bottom, 12) }
                 .scrollIndicators(.hidden)
         }
         .offset(y: drag)
@@ -702,19 +902,19 @@ struct FloatingCard<Content: View>: View {
             DragGesture(minimumDistance: 12)
                 .onChanged { drag = max(0, $0.translation.height) }
                 .onEnded { v in
-                    if v.translation.height > 100 || v.predictedEndTranslation.height > 240 {
+                    if v.translation.height > 90 || v.predictedEndTranslation.height > 220 {
                         onClose()
                     } else {
-                        withAnimation(.easeOut(duration: 0.2)) { drag = 0 }
+                        withAnimation(Motion.snappy) { drag = 0 }
                     }
                 }
         )
     }
 }
 
-// MARK: - 图片
+// MARK: - 布局与图片（同步防闪烁体系）
 
-/// 自动换行布局（词缀基底 chip 面板用）。
+/// 自动换行布局。
 struct FlowLayout: Layout {
     var spacing: CGFloat = 8
 
@@ -742,25 +942,34 @@ struct FlowLayout: Layout {
     }
 }
 
-/// 图标缺失占位：surface-2 方块 + faint 描边轮廓。
+/// 透明轻占位：无厚重方块底，只留一枚极淡轮廓图标避免闪跳。
 struct IconPlaceholder: View {
     var size: CGFloat = 32
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 4).fill(Palette.surface2)
-            .overlay(Image(systemName: "diamond").font(.system(size: size / 2.4, weight: .light)).foregroundStyle(Palette.faint))
+        Image(systemName: "diamond")
+            .font(.system(size: size / 2.4, weight: .ultraLight))
+            .foregroundStyle(Palette.faint.opacity(0.45))
             .frame(width: size, height: size)
     }
 }
 
-/// 随包图片（item-icons/xxx.webp 这类相对路径）：缓存命中同步呈现，未命中走后台线程解码不掉帧。
+/// 随包本地图标（背景全透明）：
+/// - sync = true（弹窗、详情抬头、底坞、筛选宫格）直接同步解码并入缓存，保证第 1 帧与文字同出；
+/// - sync = false（长列表滚动）先命中内存缓存同步绘制，未命中时后台解码，零跳动。
 struct BundleImage: View {
     let path: String?
     var size: CGFloat = 32
+    var sync: Bool = false
     @State private var loaded: UIImage?
 
     var body: some View {
-        let img = path.flatMap { BundleImages.cached($0) } ?? loaded
+        let img: UIImage? = {
+            guard let path else { return nil }
+            if let hit = BundleImages.cached(path) { return hit }
+            if sync { return BundleImages.load(path) }
+            return loaded
+        }()
         Group {
             if let img {
                 Image(uiImage: img).resizable().scaledToFit().frame(width: size, height: size)
@@ -769,18 +978,17 @@ struct BundleImage: View {
             }
         }
         .task(id: path) {
-            guard let path else { loaded = nil; return }
+            guard !sync, let path else { return }
             if let hit = BundleImages.cached(path) {
                 loaded = hit
             } else {
-                loaded = nil
                 loaded = await BundleImages.loadAsync(path)
             }
         }
     }
 }
 
-/// 图片按相对路径缓存（仅热更新指针有效时优先读 GameData/assets/，否则读随包 Bundle.main；含 64MB 上限与负缓存）。
+/// 本地图片内存缓存（64MB NSCache + 热更新叠加支持 + 后台批预热）。
 @MainActor
 enum BundleImages {
     private static let cache: NSCache<NSString, UIImage> = {
@@ -797,12 +1005,28 @@ enum BundleImages {
         overlayEnabled = GameDataStore.activePointer() != nil
     }
 
-    /// 内存缓存命中即返回（零 I/O），未命中返回 nil
     static func cached(_ path: String) -> UIImage? {
         cache.object(forKey: path as NSString)
     }
 
-    /// 后台线程解码并预光栅化图片，避免滚动时阻塞主线程
+    /// 批量后台预热图标（冷启预热 10 职业头像 / 41 BD 主技能 / 做装常用通货，进页零延迟）
+    static func warmUp(_ paths: [String]) {
+        let unique = Array(Set(paths.filter { !$0.isEmpty && cache.object(forKey: $0 as NSString) == nil && !missing.contains($0) }))
+        guard !unique.isEmpty else { return }
+        let useOverlay = overlayEnabled
+        let overlayBase = useOverlay ? GameDataStore.assetsURL() : nil
+        let bundleBase = Bundle.main.resourceURL
+        Task.detached(priority: .utility) {
+            for path in unique {
+                let overlayPath = overlayBase?.appendingPathComponent(path).path
+                let bundlePath = bundleBase?.appendingPathComponent(path).path
+                if let img = Self.decodeFile(overlayPath: overlayPath, bundlePath: bundlePath) {
+                    await MainActor.run { Self.store(img, for: path) }
+                }
+            }
+        }
+    }
+
     static func loadAsync(_ path: String) async -> UIImage? {
         if let hit = cache.object(forKey: path as NSString) { return hit }
         if missing.contains(path) { return nil }
@@ -820,7 +1044,6 @@ enum BundleImages {
         return decoded
     }
 
-    /// 同步读取（保留给需要即刻绘制的同步路径与单测）
     static func load(_ path: String) -> UIImage? {
         if let hit = cache.object(forKey: path as NSString) { return hit }
         if missing.contains(path) { return nil }
@@ -851,16 +1074,76 @@ enum BundleImages {
     }
 }
 
-/// 远程图标（poe2scout 返回的 web.poecdn.com 地址）。
+/// 远程图片内存 + 磁盘共享缓存（替代裸 AsyncImage：列表加载过的图标点开详情弹窗 0ms 同步直出，绝不闪灰框）。
+@MainActor
+enum RemoteImageCache {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.totalCostLimit = 64 * 1024 * 1024
+        return c
+    }()
+    private static var inFlight: [String: Task<UIImage?, Never>] = [:]
+    private static let session: URLSession = {
+        let cfg = URLSessionConfiguration.default
+        cfg.urlCache = URLCache.shared
+        cfg.requestCachePolicy = .returnCacheDataElseLoad
+        cfg.timeoutIntervalForRequest = 12
+        return URLSession(configuration: cfg)
+    }()
+
+    static func cached(_ url: String) -> UIImage? {
+        cache.object(forKey: url as NSString)
+    }
+
+    static func load(_ urlString: String) async -> UIImage? {
+        if let hit = cache.object(forKey: urlString as NSString) { return hit }
+        if let existing = inFlight[urlString] { return await existing.value }
+        guard let url = URL(string: urlString) else { return nil }
+        let task = Task<UIImage?, Never> {
+            var req = URLRequest(url: url)
+            req.setValue(userAgent, forHTTPHeaderField: "User-Agent")
+            guard let (data, resp) = try? await session.data(for: req),
+                  (resp as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true else {
+                return nil
+            }
+            let decoded: UIImage? = await Task.detached(priority: .userInitiated) {
+                let raw = UIImage(data: data)
+                return raw?.preparingForDisplay() ?? raw
+            }.value
+            if let decoded {
+                let cost = Int(decoded.size.width * decoded.size.height * decoded.scale * decoded.scale * 4)
+                cache.setObject(decoded, forKey: urlString as NSString, cost: max(1, cost))
+            }
+            return decoded
+        }
+        inFlight[urlString] = task
+        let img = await task.value
+        inFlight.removeValue(forKey: urlString)
+        return img
+    }
+}
+
+/// 远程物品图标（背景全透明，优先同步命中 RemoteImageCache 零闪烁）。
 struct RemoteIcon: View {
     let url: String
     var size: CGFloat = 32
+    @State private var loaded: UIImage?
 
     var body: some View {
-        AsyncImage(url: URL(string: url)) { phase in
-            if let image = phase.image { image.resizable().scaledToFit() }
-            else { IconPlaceholder(size: size) }
+        let img = RemoteImageCache.cached(url) ?? loaded
+        Group {
+            if let img {
+                Image(uiImage: img).resizable().scaledToFit().frame(width: size, height: size)
+            } else {
+                IconPlaceholder(size: size)
+            }
         }
-        .frame(width: size, height: size)
+        .task(id: url) {
+            if let hit = RemoteImageCache.cached(url) {
+                loaded = hit
+            } else {
+                loaded = await RemoteImageCache.load(url)
+            }
+        }
     }
 }

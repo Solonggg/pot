@@ -124,8 +124,8 @@ struct MarketFromCraftSheet: View {
                     .buttonStyle(.plain)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 0.5))
+            .background(Palette.surface3, in: continuousRect(Radius.md))
+            .clipShape(continuousRect(Radius.md))
             HStack(spacing: 8) {
                 stat(store.t("ios.market.onSaleLabel"), total.map { MarketText.num(Double($0)) } ?? "—")
                 stat(store.t("ios.market.lowest"), lowest.map { MarketText.num($0.amount) + " " + MarketText.currency($0.currency, store).name } ?? "—")
@@ -133,13 +133,9 @@ struct MarketFromCraftSheet: View {
             }
             .overlay { if loading { ProgressView().tint(Palette.gold) } }
             if let error { Text(error).font(.system(size: 12.5)).foregroundStyle(Palette.dangerText) }
-            Button { store.openMarket(query) } label: {
-                Text(total.map { store.t("ios.market.seeAll", ["n": MarketText.num(Double($0))]) } ?? store.t("ios.market.search"))
-                    .font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.bgDeep)
-                    .frame(maxWidth: .infinity).frame(height: 52)
-                    .background(Palette.gold, in: RoundedRectangle(cornerRadius: 14))
+            PrimaryButton(title: total.map { store.t("ios.market.seeAll", ["n": MarketText.num(Double($0))]) } ?? store.t("ios.market.search")) {
+                store.openMarket(query)
             }
-            .buttonStyle(.plain)
         }
         .onAppear { on = Set(conds.map(\.cond.statId)) }
         .task(id: on) {
@@ -163,7 +159,7 @@ struct MarketFromCraftSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(Palette.bgDeep.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
+        .background(Palette.surface3, in: continuousRect(Radius.md))
     }
 
     private func count() async {

@@ -40,36 +40,37 @@ func orderedBuildStagesForDisplay(_ stages: [BuildStage]) -> [BuildStage] {
     return stages.sorted { rank($0.stageKey) < rank($1.stageKey) }
 }
 
-/// 职业/升华方框头像（使用 scaledToFill 裁切填满，无黑边留白，缓存逻辑复用 BundleImages）
+/// 职业/升华方框头像（支持 sync 同步直出，首屏与弹层零延迟弹出）
 private struct ClassPortraitView: View {
     let path: String
     var size: CGFloat = 40
-    var cornerRadius: CGFloat = 8
+    var cornerRadius: CGFloat = Radius.sm
+    var sync: Bool = false
     @State private var loaded: UIImage?
 
     var body: some View {
-        let img = BundleImages.cached(path) ?? loaded
+        let img: UIImage? = {
+            if let hit = BundleImages.cached(path) { return hit }
+            if sync { return BundleImages.load(path) }
+            return loaded
+        }()
         Group {
             if let img {
                 Image(uiImage: img)
                     .resizable()
                     .scaledToFill()
                     .frame(width: size, height: size)
-                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+                    .clipShape(continuousRect(cornerRadius))
             } else {
                 IconPlaceholder(size: size)
-                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+                    .clipShape(continuousRect(cornerRadius))
             }
         }
-        .overlay(
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .strokeBorder(Palette.borderSoft, lineWidth: 0.5)
-        )
         .task(id: path) {
+            guard !sync else { return }
             if let hit = BundleImages.cached(path) {
                 loaded = hit
             } else {
-                loaded = nil
                 loaded = await BundleImages.loadAsync(path)
             }
         }
@@ -134,7 +135,7 @@ struct BuildsScreen: View {
                 buildsList
             }
             .background(Palette.bg)
-            .animation(.easeOut(duration: 0.18), value: isStandard)
+            .animation(Motion.snappy, value: isStandard)
 
             if let entry = selectedEntry, let arch = catalog.archetypeById[entry.archetypeId] {
                 BuildDetailView(
@@ -154,7 +155,7 @@ struct BuildsScreen: View {
                 .zIndex(2)
             }
         }
-        .animation(.easeOut(duration: 0.22), value: selectedEntry?.id)
+        .animation(Motion.standard, value: selectedEntry?.id)
         .task { await loadData() }
         .onChange(of: store.league) { _, _ in refreshPrices() }
     }
@@ -180,7 +181,7 @@ struct BuildsScreen: View {
             Spacer(minLength: 4)
 
             Button {
-                withAnimation(.easeOut(duration: 0.18)) {
+                withAnimation(Motion.snappy) {
                     track = isStandard ? "season" : "standard"
                 }
             } label: {
@@ -189,7 +190,7 @@ struct BuildsScreen: View {
                     .foregroundStyle(Palette.gold)
                     .padding(.horizontal, 10)
                     .frame(height: 26)
-                    .background(Palette.surface2, in: Capsule())
+                    .background(Palette.surface, in: Capsule())
             }
             .buttonStyle(.plain)
 
@@ -259,11 +260,9 @@ struct BuildsScreen: View {
 
         return Button { selectedEntry = entry } label: {
             HStack(spacing: 12) {
-                HStack(spacing: 6) {
-                    ClassPortraitView(path: portraitPath, size: 40, cornerRadius: 8)
-                    BundleImage(path: mainGem?.icon, size: 26)
-                        .frame(width: 28, height: 28)
-                        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 7))
+                HStack(spacing: 8) {
+                    ClassPortraitView(path: portraitPath, size: 40, cornerRadius: Radius.sm, sync: true)
+                    BundleImage(path: mainGem?.icon, size: 28, sync: true)
                 }
 
                 VStack(alignment: .leading, spacing: 3) {
@@ -381,18 +380,20 @@ private struct BuildsFilterSheet: View {
                 HStack(spacing: 8) {
                     ForEach(["all", "starter", "endgame"], id: \.self) { key in
                         let on = scope == key
-                        Button { scope = key } label: {
+                        Button { withAnimation(Motion.snappy) { scope = key } } label: {
                             Text(store.t("ios.builds.scope.\(key)"))
                                 .font(.system(size: 13.5, weight: on ? .semibold : .regular))
                                 .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
                                 .frame(maxWidth: .infinity)
                                 .frame(height: 36)
-                                .background(on ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+                                .background(on ? Palette.goldTint : Palette.whisper, in: continuousRect(Radius.md))
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
+
+            Hairline()
 
             VStack(alignment: .leading, spacing: 8) {
                 Text(store.t("ios.builds.filterClass"))
@@ -417,13 +418,13 @@ private struct BuildsFilterSheet: View {
         } label: {
             VStack(spacing: 5) {
                 if let iconPath {
-                    ClassPortraitView(path: iconPath, size: 36, cornerRadius: 8)
+                    ClassPortraitView(path: iconPath, size: 36, cornerRadius: Radius.sm, sync: true)
                 } else {
                     Image(systemName: "square.grid.2x2")
                         .font(.system(size: 16))
                         .foregroundStyle(active ? Palette.goldBright : Palette.fg2)
                         .frame(width: 36, height: 36)
-                        .background(Palette.bg, in: RoundedRectangle(cornerRadius: 8))
+                        .background(Palette.whisper, in: continuousRect(Radius.sm))
                 }
                 HStack(spacing: 3) {
                     Text(title)
@@ -432,12 +433,12 @@ private struct BuildsFilterSheet: View {
                         .lineLimit(1)
                     Text("\(count)")
                         .font(.system(size: 11).monospacedDigit())
-                        .foregroundStyle(Palette.muted)
+                        .foregroundStyle(active ? Palette.gold : Palette.faint)
                 }
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 8)
-            .background(active ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+            .background(active ? Palette.goldTint : Palette.whisper, in: continuousRect(Radius.md))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -601,11 +602,9 @@ private struct BuildDetailView: View {
 
         return VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                HStack(spacing: 5) {
-                    ClassPortraitView(path: portraitPath, size: 42, cornerRadius: 8)
-                    BundleImage(path: mainGem?.icon, size: 28)
-                        .frame(width: 30, height: 30)
-                        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 7))
+                HStack(spacing: 8) {
+                    ClassPortraitView(path: portraitPath, size: 42, cornerRadius: Radius.sm, sync: true)
+                    BundleImage(path: mainGem?.icon, size: 30, sync: true)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
@@ -627,7 +626,7 @@ private struct BuildDetailView: View {
 
             if hasDeltaOrAvoid {
                 Button {
-                    withAnimation(.easeOut(duration: 0.18)) { notesExpanded.toggle() }
+                    withAnimation(Motion.snappy) { notesExpanded.toggle() }
                 } label: {
                     HStack(spacing: 6) {
                         if entry.patchDelta != nil {
@@ -736,7 +735,7 @@ private struct BuildDetailView: View {
                 ForEach(tabs, id: \.id) { tab in
                     let on = detailTab == tab.id
                     Button {
-                        withAnimation(.easeOut(duration: 0.16)) { detailTab = tab.id }
+                        withAnimation(Motion.snappy) { detailTab = tab.id }
                     } label: {
                         Text(tab.title)
                             .font(.system(size: 14.5, weight: on ? .semibold : .regular))
@@ -762,7 +761,7 @@ private struct BuildDetailView: View {
                 HStack(spacing: 2) {
                     ForEach(displayStages) { st in
                         let on = st.stageKey == stageKey
-                        Button { stageKey = st.stageKey } label: {
+                        Button { withAnimation(Motion.snappy) { stageKey = st.stageKey } } label: {
                             Text(store.t("builds.stage.\(st.stageKey)"))
                                 .font(.system(size: 11.5, weight: on ? .semibold : .regular))
                                 .foregroundStyle(on ? Palette.goldBright : Palette.muted)
@@ -795,7 +794,7 @@ private struct BuildDetailView: View {
                     HStack(spacing: 8) {
                         Button { presentGemCard(activeGem) } label: {
                             HStack(spacing: 8) {
-                                BundleImage(path: activeGem?.icon, size: 24)
+                                BundleImage(path: activeGem?.icon, size: 24, sync: true)
                                 Text(activeGem?.displayName(store.lang) ?? sg.activeNameEn)
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(isPrimary ? Palette.goldBright : Palette.fg)
@@ -815,14 +814,14 @@ private struct BuildDetailView: View {
                                 let sup = catalog.gems[sid]
                                 Button { presentGemCard(sup) } label: {
                                     HStack(spacing: 4) {
-                                        BundleImage(path: sup?.icon, size: 15)
+                                        BundleImage(path: sup?.icon, size: 15, sync: true)
                                         Text(sup?.displayName(store.lang) ?? (sIdx < sg.supportNamesEn.count ? sg.supportNamesEn[sIdx] : ""))
                                             .font(.system(size: 12))
                                             .foregroundStyle(sup?.gemKind == "lineage" ? Palette.gold : Palette.fg2)
                                     }
                                     .padding(.horizontal, 8)
                                     .frame(height: 26)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 6))
+                                    .background(Palette.whisper, in: continuousRect(Radius.sm))
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -872,9 +871,8 @@ private struct BuildDetailView: View {
                     HStack(alignment: .center, spacing: 12) {
                         Button { presentUniqueCard(u) } label: {
                             HStack(spacing: 10) {
-                                BundleImage(path: u.icon, size: 34)
+                                BundleImage(path: u.icon, size: 36, sync: true)
                                     .frame(width: 38, height: 38)
-                                    .background(Palette.surface, in: RoundedRectangle(cornerRadius: 8))
                                 VStack(alignment: .leading, spacing: 2) {
                                     HStack(spacing: 5) {
                                         Text(store.t("builds.slot.\(sl.slot)"))
@@ -973,7 +971,7 @@ private struct BuildDetailView: View {
         let raw = (store.lang == .cn ? gem.ttCn : store.lang == .tw ? gem.ttTw : gem.ttEn) ?? gem.ttEn
         guard let raw, let tip = try? JSONDecoder().decode(GemTooltip.self, from: Data(raw.utf8)) else { return }
         let card = TooltipCard(name: gem.displayName(store.lang), base: nil, icon: gem.icon, remoteIcon: nil, style: .gem, lines: tip.lines)
-        store.present(floating: true) { ItemCardView(card: card) { EmptyView() } }
+        store.present(floating: true) { ItemCardView(card: card) }
     }
 
     private func presentUniqueCard(_ unique: BuildUniqueInfo) {
@@ -982,15 +980,9 @@ private struct BuildDetailView: View {
         let card = TooltipCard(name: unique.displayName(store.lang), base: unique.baseName(store.lang), icon: unique.icon, remoteIcon: nil, style: .unique, lines: tip.lines)
         store.present(floating: true) {
             ItemCardView(card: card) {
-                Button { store.openMarket(uniqueMarketQuery(unique: unique)) } label: {
-                    Text(store.t("builds.action.marketCheck"))
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Palette.bgDeep)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 38)
-                        .background(Palette.gold, in: RoundedRectangle(cornerRadius: 8))
+                PrimaryButton(title: store.t("builds.action.marketCheck")) {
+                    store.openMarket(uniqueMarketQuery(unique: unique))
                 }
-                .buttonStyle(.plain)
             }
         }
     }

@@ -59,8 +59,8 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
   ),
   builds: (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
-      <path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" />
-      <path d="M9.5 12.2 11.3 14l3.7-4" />
+      <path d="M4.5 4.5 17 17M13.8 18.2l4.4-4.4M16.2 16.2l3.3 3.3" />
+      <path d="M19.5 4.5 7 17M5.8 13.8l4.4 4.4M7.8 16.2l-3.3 3.3" />
     </svg>
   ),
   mods: (

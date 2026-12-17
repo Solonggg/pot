@@ -38,7 +38,8 @@ struct MarketListingSheet: View {
     private var header: some View {
         let flags = MarketItemFlags.of(item, store)
         return HStack(spacing: 12) {
-            BundleImage(path: MarketItemTitle.icon(item, base, store), size: 44)
+            BundleImage(path: MarketItemTitle.icon(item, base, store), size: 46, sync: true)
+                .shadow(color: .black.opacity(0.45), radius: 5, y: 2)
             VStack(alignment: .leading, spacing: 3) {
                 Text(MarketItemTitle.name(item, base, store)).font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(item.rarity == "Unique" ? Palette.unique : Palette.goldBright)
@@ -62,7 +63,7 @@ struct MarketListingSheet: View {
         if let p = listing.price {
             let cur = MarketText.currency(p.currency, store)
             HStack(spacing: 8) {
-                BundleImage(path: cur.icon, size: 26)
+                BundleImage(path: cur.icon, size: 26, sync: true)
                 Text(MarketText.num(p.amount)).font(.system(size: 20, weight: .bold).monospacedDigit()).foregroundStyle(Palette.goldBright)
                 Text(cur.name).font(.system(size: 14)).foregroundStyle(Palette.fg2)
                 if p.currency != "divine", let d = rates.divine(p) {
@@ -74,15 +75,14 @@ struct MarketListingSheet: View {
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
-            .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 12))
+            .background(Palette.goldTint, in: continuousRect(Radius.md))
         }
     }
 
     private var mods: some View {
         MarketItemSections(item: item, lines: lines, classCode: classCode, showEmpty: true)
             .padding(12)
-            .background(Palette.bgDeep.opacity(0.4), in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 0.5))
+            .background(Palette.surface3, in: continuousRect(Radius.md))
     }
 
     private var seller: some View {
@@ -116,13 +116,12 @@ struct MarketListingSheet: View {
     private func action(_ icon: String, _ title: String, _ perform: @escaping () -> Void) -> some View {
         Button(action: perform) {
             VStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 18))
+                Image(systemName: icon).font(.system(size: 17))
                 Text(title).font(.system(size: 12.5))
             }
             .foregroundStyle(Palette.fg2)
-            .frame(maxWidth: .infinity).frame(height: 58)
-            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.border, lineWidth: 0.5))
+            .frame(maxWidth: .infinity).frame(height: 54)
+            .background(Palette.whisper, in: continuousRect(Radius.md))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -130,9 +129,9 @@ struct MarketListingSheet: View {
 
     @ViewBuilder private var primary: some View {
         let label = { (title: String, done: Bool) in
-            Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.bgDeep)
-                .frame(maxWidth: .infinity).frame(height: 52)
-                .background(done ? Palette.success : Palette.gold, in: RoundedRectangle(cornerRadius: 14))
+            Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.bgDeep)
+                .frame(maxWidth: .infinity).frame(height: 48)
+                .background(done ? Palette.success : Palette.gold, in: continuousRect(Radius.lg))
         }
         if !listing.instant, let whisper = listing.whisper {
             Button {

@@ -1,21 +1,28 @@
-// 实时物价。导航栏（左设置、右同步按钮）→ 提示条 → 搜索带 → 通货/暗金一级标签（行尾右对齐上次同步）→ 分类 chip → 56 高双行列表；点行弹详情卡。
-// 联盟随设置页（store.league），本页不提供切换。行情缓存优先；有缓存时先用缓存出列表，再联网取一次联盟与分类，网络失败即判定离线。
-// 右上同步按钮做全量同步，不做下拉刷新。DEBUG 下启动参数 -pot.detail YES 首次出列表后打开第一行详情。
+// 实时物价（Pot iOS 3.0）：
+//   - 独立跟踪 activeKind（currency / unique），切往市集再切回时不清空、不误刷列表；
+//   - 「全部」分类加载未命中缓存时限流最多 3 并发 + 单类失败自动重试 1 次，部分失败显示明确横幅，绝不静默丢分类；
+//   - 分类弹层采用无描边 SheetPill 并展示每类实际条数；详情弹窗复用低色块透明图 ItemCardView + RemoteImageCache 零闪烁。
 // author: wangjie
 import SwiftUI
 
 struct PricesScreen: View {
     @Environment(AppStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
+    /// 独立记录物价页当前大类（通货 / 暗金），避免切去市集（market）时误改 unique 触发重载或清空
+    @State private var activeKind: PriceKind = .currency
     @State private var category = "all"
     @State private var search = ""
     @State private var meta: PriceMeta?
     @State private var entries: [PriceEntry] = []
+    /// 每个分类的实时条数（供分类选择弹层展示，直观核对数据完整性）
+    @State private var categoryCounts: [String: Int] = [:]
     /// 当前联盟上次全量同步时刻，nil 表示该联盟没有缓存
     @State private var syncedAt: String?
     @State private var loading = true
     /// 非网络原因的失败文字
     @State private var error: String?
+    /// 「全部」加载时部分分类失败的个数（非 0 时展示可重试提示条，不再静默吞失败）
+    @State private var partialFailed = 0
     /// 最近一次请求因网络失败
     @State private var offline = false
     /// 递增即重新取联盟分类与行情
@@ -24,20 +31,17 @@ struct PricesScreen: View {
     @State private var rows = ItemRowIndex([])
     @State private var currencyDetails: [String: CurrencyDetail] = [:]
     @State private var uniqueDetails: [String: UniqueDetail] = [:]
-    /// 物品英文名 → 搜索串
     @State private var searchKeys: [String: String] = [:]
-    /// 预构建的本地化行列表（仅在行情、语言或译名表变化时重建，避免同步进度刷新反复跑 800 次名称映射）
     @State private var builtRows: [Row] = []
     @State private var position = ScrollPosition(edge: .top)
-    /// 详情卡读的最新行情
     @State private var live = PriceLive()
     #if DEBUG
     @State private var autoDetail = UserDefaults.standard.bool(forKey: "pot.detail")
         && (UserDefaults.standard.string(forKey: "pot.tab") ?? "prices") == "prices"
     #endif
 
-    private var unique: Bool { store.economySection == "unique" }
-    private var kind: PriceKind { unique ? .unique : .currency }
+    private var unique: Bool { activeKind == .unique }
+    private var kind: PriceKind { activeKind }
     private var cats: [PriceCategory] { (unique ? meta?.unique : meta?.currency) ?? [] }
     private var currentCatLabel: String {
         if category == "all" { return store.t("prices.allCategories") }
@@ -104,6 +108,18 @@ struct PricesScreen: View {
             if offline, let syncedAt {
                 Banner(systemName: "wifi.slash", text: store.t("ios.offline.cachedAt", ["time": relative(syncedAt)]))
             }
+            if partialFailed > 0 {
+                Banner(
+                    systemName: "exclamationmark.triangle",
+                    text: store.lang == .en
+                        ? "\(partialFailed) categories failed to load"
+                        : store.lang == .tw
+                            ? "\(partialFailed) 個分類載入失敗，數據可能不完整"
+                            : "\(partialFailed) 个分类加载失败，数据可能不完整",
+                    actionTitle: store.t("ios.error.retry"),
+                    onAction: retry
+                )
+            }
             if league.fellBack, !store.league.isEmpty {
                 Banner(systemName: "exclamationmark.triangle",
                        text: store.t("prices.leagueFellBack", ["global": store.league, "league": league.value]))
@@ -118,28 +134,33 @@ struct PricesScreen: View {
             content
         }
         .background(Palette.bg)
-        .animation(.easeOut(duration: 0.2), value: offline && syncedAt != nil)
-        .animation(.easeOut(duration: 0.2), value: league.fellBack)
-        .onChange(of: store.topTick["prices"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
-        .onChange(of: store.economySection) { old, next in
-            guard next != "market", old != next else { return }
+        .animation(Motion.snappy, value: offline && syncedAt != nil)
+        .animation(Motion.snappy, value: partialFailed > 0)
+        .animation(Motion.snappy, value: league.fellBack)
+        .onChange(of: store.topTick["prices"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
+        .onChange(of: store.economySection, initial: true) { _, next in
+            guard next == "currency" || next == "unique" else { return }
+            let target: PriceKind = next == "unique" ? .unique : .currency
+            guard target != activeKind else { return }
+            activeKind = target
             category = "all"
             entries = []
             builtRows = []
+            partialFailed = 0
         }
         .task { await loadNames() }
         .task(id: "\(token)|\(store.league)") { await loadMeta() }
-        .task(id: "\(league.value)|\(unique)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
+        .task(id: "\(league.value)|\(activeKind.rawValue)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
         .onChange(of: store.league) {
             entries = []
             builtRows = []
             category = "all"
+            partialFailed = 0
         }
         .onChange(of: store.lang) { rebuildRows() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { token += 1 } }
         .onChange(of: divinePrice, initial: true) { _, p in live.divinePrice = p }
         .onChange(of: syncing) { was, now in
-            // 后台自动同步完成（true → false）且写入了新同步时间时刷新列表，不重复触发 syncAll()
             if was, !now, store.pricesSync.syncStatus().syncedAt != syncedAt { token += 1 }
         }
     }
@@ -188,13 +209,9 @@ struct PricesScreen: View {
             }
             .scrollPosition($position)
             .scrollDismissesKeyboard(.immediately)
-            // 切通货/暗金或分类时列表淡入
-            .id("\(unique)|\(category)")
-            .transition(.opacity.animation(.easeOut(duration: 0.2)))
         }
     }
 
-    /// 空态、失败态铺满剩余高度
     private func filled<V: View>(@ViewBuilder _ v: () -> V) -> some View {
         ScrollView { v() }
             .frame(maxHeight: .infinity)
@@ -202,7 +219,7 @@ struct PricesScreen: View {
 
     private var skeletonRow: some View {
         HStack(spacing: 12) {
-            SkeletonBlock(width: 32, height: 32, radius: 4)
+            SkeletonBlock(width: 32, height: 32, radius: Radius.sm)
             VStack(alignment: .leading, spacing: 6) {
                 SkeletonBlock(width: 128, height: 14)
                 SkeletonBlock(width: 48, height: 10)
@@ -214,7 +231,7 @@ struct PricesScreen: View {
             }
         }
         .padding(.horizontal, 16)
-        .frame(height: 56)
+        .frame(height: 58)
     }
 
     private func row(_ r: Row) -> some View {
@@ -244,8 +261,6 @@ struct PricesScreen: View {
                 Text(formatPrice(r.entry.currentPrice, divinePrice))
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Palette.goldBright)
-                    .contentTransition(.numericText(value: r.entry.currentPrice))
-                    .animation(.easeOut(duration: 0.25), value: r.entry.currentPrice)
                 trendText(trendPct(r.entry.history))
                     .font(.system(size: 12).monospacedDigit())
             }
@@ -275,18 +290,28 @@ struct PricesScreen: View {
         let allCats = cats
         let curKind = kind
         let curCat = category
+        let counts = categoryCounts
+        let total = allCats.reduce(0) { $0 + (counts[$1.apiId] ?? 0) }
         store.present {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 14) {
                 Text(store.t("ios.prices.catPicker"))
                     .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(Palette.fg)
                 FlowLayout(spacing: 8) {
-                    categorySheetPill(store.t("prices.allCategories"), selected: curCat == "all") {
+                    SheetPill(
+                        title: store.t("prices.allCategories"),
+                        count: total > 0 ? total : nil,
+                        selected: curCat == "all"
+                    ) {
                         category = "all"
                         store.dismissSheet()
                     }
                     ForEach(allCats, id: \.apiId) { c in
-                        categorySheetPill(categoryLabel(curKind, c.apiId, store.lang, cached: c.label), selected: curCat == c.apiId) {
+                        SheetPill(
+                            title: categoryLabel(curKind, c.apiId, store.lang, cached: c.label),
+                            count: counts[c.apiId],
+                            selected: curCat == c.apiId
+                        ) {
                             category = c.apiId
                             store.dismissSheet()
                         }
@@ -297,26 +322,11 @@ struct PricesScreen: View {
         }
     }
 
-    private func categorySheetPill(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.system(size: 13.5, weight: selected ? .semibold : .regular))
-                .foregroundStyle(selected ? Palette.goldBright : Palette.fg2)
-                .padding(.horizontal, 14)
-                .frame(height: 36)
-                .background(selected ? Palette.goldTint : Palette.surface2, in: Capsule())
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// ISO 时刻 → 刚刚 / N 分钟前 …
     private func relative(_ iso: String) -> String {
         let r = relativeTime(iso)
         return store.t(r.key, ["n": "\(r.n ?? 0)"])
     }
 
-    /// 按显示语言取正文行，缺省回退英文
     private func pickLines(_ en: [Line], _ cn: [Line]?, _ tw: [Line]?) -> [Line] {
         switch store.lang {
         case .cn: cn ?? en
@@ -325,7 +335,6 @@ struct PricesScreen: View {
         }
     }
 
-    /// 通货查通货详情（未切割宝石去等级后缀，血脉辅助宝石按宝石着色），暗金查暗金详情（带基底名）
     private func showDetail(_ r: Row) {
         let e = r.entry
         let card: TooltipCard
@@ -344,12 +353,11 @@ struct PricesScreen: View {
 
     private func retry() {
         error = nil
+        partialFailed = 0
         loading = true
         token += 1
     }
 
-    /// 译名表与详情表只读一次；库打不开时为空表，名称回退英文
-    /// 译名与详情表在后台读取并建索引，完成后再刷新列表
     private func loadNames() async {
         guard let db = store.gameData, alias.isEmpty else { return }
         let loaded = await Task.detached(priority: .userInitiated) {
@@ -360,7 +368,6 @@ struct PricesScreen: View {
         rebuildRows()
     }
 
-    /// 有缓存先用缓存里的联盟与分类，再联网取一次：成功换新，网络失败判定离线，其他失败且没有可用分类时显示错误
     private func loadMeta() async {
         let sync = store.pricesSync
         if meta == nil, let cached = sync.cachedMeta() { meta = cached }
@@ -377,34 +384,62 @@ struct PricesScreen: View {
         }
     }
 
-    /// 取当前分类行情；「全部」并发取本大类各分类后按现价降序合并，个别分类失败不影响其余
+    /// 取当前分类行情：
+    /// - 命中缓存的分类瞬间读完；未命中缓存的分类限流最多 3 并发 + 单类失败自动重试 1 次；
+    /// - 部分失败时保留已成功数据并提示可一键重试，不再静默丢分类。
     private func loadList() async {
         guard meta != nil else { return }
         let value = league.value, kind = kind, sync = store.pricesSync
-        let targets = category == "all" ? cats.map(\.apiId) : [category]
+        let allCatIds = cats.map(\.apiId)
+        let targets = category == "all" ? allCatIds : [category]
         guard !value.isEmpty, !targets.isEmpty else {
             entries = []
             builtRows = []
+            partialFailed = 0
             loading = false
             return
         }
         loading = true
         error = nil
-        let results: [Result<PriceSnapshot, any Error>] = await withTaskGroup(of: (Int, Result<PriceSnapshot, any Error>).self) { group in
-            for (idx, c) in targets.enumerated() {
+        partialFailed = 0
+
+        // 限制同时联网并发数为 3，避免 17 路突发触发 poe2scout 限流或弱网大面积超时
+        let maxConcurrent = 3
+        var ordered = Array<Result<PriceSnapshot, any Error>?>(repeating: nil, count: targets.count)
+        var nextIdx = 0
+
+        await withTaskGroup(of: (Int, Result<PriceSnapshot, any Error>).self) { group in
+            func enqueue() {
+                guard nextIdx < targets.count else { return }
+                let idx = nextIdx
+                let catId = targets[idx]
+                nextIdx += 1
                 group.addTask {
                     do {
-                        return (idx, .success(try await sync.list(league: value, kind: kind, category: c)))
+                        return (idx, .success(try await sync.list(league: value, kind: kind, category: catId)))
+                    } catch is CancellationError {
+                        return (idx, .failure(CancellationError()))
                     } catch {
-                        return (idx, .failure(error))
+                        // 单类失败自动退避重试 1 次
+                        try? await Task.sleep(for: .milliseconds(350))
+                        guard !Task.isCancelled else { return (idx, .failure(CancellationError())) }
+                        do {
+                            return (idx, .success(try await sync.list(league: value, kind: kind, category: catId)))
+                        } catch {
+                            return (idx, .failure(error))
+                        }
                     }
                 }
             }
-            var ordered = Array<Result<PriceSnapshot, any Error>?>(repeating: nil, count: targets.count)
-            for await (idx, res) in group { ordered[idx] = res }
-            return ordered.compactMap { $0 }
+            for _ in 0 ..< min(maxConcurrent, targets.count) { enqueue() }
+            for await (idx, res) in group {
+                ordered[idx] = res
+                enqueue()
+            }
         }
         guard !Task.isCancelled else { return }
+
+        let results = ordered.compactMap { $0 }
         let status = sync.syncStatus()
         syncedAt = status.league == value ? status.syncedAt : nil
         let failures = results.compactMap { r -> (any Error)? in
@@ -417,7 +452,17 @@ struct PricesScreen: View {
             offline = false
         }
         if oks.isEmpty, let e = failures.first(where: { !isNetwork($0) }) { error = message(e) }
-        // 同价保持分类顺序
+        partialFailed = !oks.isEmpty ? failures.count : 0
+
+        // 统计各分类条数（缓存 + 本次结果合并，供分类弹层直观显示）
+        var nextCounts = sync.cachedCategoryCounts(league: value, kind: kind)
+        for (idx, res) in results.enumerated() {
+            if case .success(let snap) = res, idx < targets.count {
+                nextCounts[targets[idx]] = snap.entries.count
+            }
+        }
+        categoryCounts = nextCounts
+
         entries = oks.flatMap(\.entries).enumerated().sorted {
             $0.element.currentPrice != $1.element.currentPrice
                 ? $0.element.currentPrice > $1.element.currentPrice : $0.offset < $1.offset
@@ -433,11 +478,11 @@ struct PricesScreen: View {
         #endif
     }
 
-    /// 全量同步当前联盟：网络失败判定离线（有缓存继续显示缓存），其他失败显示错误；成功后主动递增 token 刷新列表
     private func sync() async {
         do {
             _ = try await store.pricesSync.syncAll(league.value.isEmpty ? nil : league.value).value
             offline = false
+            partialFailed = 0
             token += 1
         } catch {
             if isNetwork(error) { offline = true } else { self.error = message(error) }
@@ -456,17 +501,13 @@ struct PricesScreen: View {
     }
 }
 
-/// 涨跌百分比文字：正数带 +，一位小数（同桌面 toFixed）
 private func trendLabel(_ pct: Double) -> String {
     (pct > 0 ? "+" : "") + toFixed(pct, 1) + "%"
 }
 
 private let enUSLocale = Locale(identifier: "en_US")
-
-/// 千分位整数
 private func grouped(_ n: Int) -> String { n.formatted(.number.locale(enUSLocale)) }
 
-/// 物价页当前行情：详情卡按行 id 取最新一条，列表刷新（联网、同步）后详情跟着变。
 @MainActor
 @Observable
 private final class PriceLive {
@@ -474,13 +515,11 @@ private final class PriceLive {
     var divinePrice = 0.0
 }
 
-/// 物价详情卡：物品卡末尾接行情分组（三格统计 + 折算说明）。
+/// 物价详情卡：复用低色块透明图 ItemCardView + 底部无竖线三列行情 KPI。
 private struct PriceDetail: View {
     @Environment(AppStore.self) private var store
     let live: PriceLive
-    /// 行 id：category|id
     let id: String
-    /// 打开时的行情，列表里已没有这一行时沿用
     let opened: PriceEntry
     let card: TooltipCard
     let league: String
@@ -491,42 +530,33 @@ private struct PriceDetail: View {
     var body: some View {
         let trend = trendPct(entry.history)
         ItemCardView(card: card) {
-            VStack(spacing: 0) {
+            VStack(spacing: 10) {
                 HStack(spacing: 0) {
                     stat(store.t("ios.prices.current"), formatPrice(entry.currentPrice, divinePrice), Palette.goldBright)
-                    Rectangle().fill(Palette.borderSoft).frame(width: 0.5)
                     stat(store.t("prices.th.trend7d"), trend.map(trendLabel) ?? "—",
                          trend.map { $0 > 0.5 ? Palette.success : $0 < -0.5 ? Palette.dangerText : Palette.fg } ?? Palette.muted)
-                    Rectangle().fill(Palette.borderSoft).frame(width: 0.5)
                     stat(store.t("prices.th.vol24h"), entry.quantity.map(grouped) ?? "—", Palette.fg)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                Hairline()
                 Text(convertLine)
-                    .font(.system(size: 12).monospacedDigit())
-                    .foregroundStyle(Palette.muted)
+                    .font(.system(size: 11.5).monospacedDigit())
+                    .foregroundStyle(Palette.faint)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
             }
-            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
         }
     }
 
     private func stat(_ label: String, _ value: String, _ color: Color) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 3) {
             Text(label).font(.system(size: 11)).foregroundStyle(Palette.muted)
-            Text(value).font(.system(size: 15, weight: .semibold).monospacedDigit()).foregroundStyle(color)
+            Text(value).font(.system(size: 16, weight: .bold).monospacedDigit()).foregroundStyle(color)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
     }
 
-    /// 另一种单位的折算 · 1 div 合多少 ex · 联盟
     private var convertLine: String {
         guard divinePrice > 0 else { return league }
         let ex = entry.currentPrice
-        // formatPrice 不折算时是「数值 ex」，小额换成 div 单位
         let other = ex >= divinePrice ? formatPrice(ex, 0) : String(formatPrice(ex / divinePrice, 0).dropLast(2)) + "div"
         return "≈ \(other) · 1 div = \(toFixed(divinePrice, 1)) ex · \(league)"
     }

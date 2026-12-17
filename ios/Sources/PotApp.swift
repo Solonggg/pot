@@ -43,12 +43,12 @@ struct PotApp: App {
                     page("codex") { CodexHubView() }
                 }
                 .id(store.dataRevision)
-                .animation(.easeOut(duration: 0.15), value: store.tab)
+                .animation(Motion.snappy, value: store.tab)
                 TabBar(selection: $store.tab, onReselect: store.scrollToTop, items: [
-                    ("economy", store.t("ios.economy.tab"), "chart.line.uptrend.xyaxis"),
-                    ("builds", store.t("ios.builds.tab"), "shield.lefthalf.filled"),
-                    ("craft", store.t("ios.craft.tab"), "hammer"),
-                    ("codex", store.t("ios.codex.tab"), "book.closed")
+                    ("economy", store.t("ios.economy.tab"), .economy),
+                    ("builds", store.t("ios.builds.tab"), .builds),
+                    ("craft", store.t("ios.craft.tab"), .craft),
+                    ("codex", store.t("ios.codex.tab"), .codex)
                 ])
             }
             .ignoresSafeArea(.keyboard)
@@ -61,7 +61,7 @@ struct PotApp: App {
 
             SheetHost().zIndex(2)
         }
-        .animation(.easeOut(duration: 0.25), value: store.settingsShown)
+        .animation(Motion.standard, value: store.settingsShown)
         .onChange(of: store.tab, initial: true) { _, tab in visitedTabs.insert(tab) }
         .onChange(of: store.dataRevision) { _, _ in visitedTabs = [store.tab] }
         .sheet(isPresented: $store.tradeLoginShown) { TradeLoginView() }
@@ -98,7 +98,7 @@ private struct EconomyHubView: View {
                     .accessibilityHidden(!showMarket)
             }
         }
-        .animation(.easeOut(duration: 0.15), value: showMarket)
+        .animation(Motion.snappy, value: showMarket)
         .onChange(of: showMarket, initial: true) { _, on in if on { visitedMarket = true } }
     }
 }
@@ -123,7 +123,7 @@ private struct CodexHubView: View {
                     .accessibilityHidden(!showMods)
             }
         }
-        .animation(.easeOut(duration: 0.15), value: showMods)
+        .animation(Motion.snappy, value: showMods)
         .onChange(of: showMods, initial: true) { _, on in if on { visitedMods = true } }
     }
 }

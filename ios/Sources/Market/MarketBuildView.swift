@@ -73,10 +73,10 @@ struct MarketBuildView: View {
                 .accessibilityLabel(store.t("ios.search.clear"))
             }
         }
-        .padding(.leading, 14)
-        .frame(height: 44)
-        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(focused ? Palette.goldDim : .clear, lineWidth: 0.5))
+        .padding(.leading, 12)
+        .frame(height: 40)
+        .background(Palette.surface, in: continuousRect(Radius.md))
+        .overlay(continuousRect(Radius.md).strokeBorder(focused ? Palette.goldLine : .clear, lineWidth: 0.6))
         .padding(.horizontal, 16)
         .padding(.vertical, 6)
     }
@@ -352,8 +352,8 @@ struct MarketBuildView: View {
 
     private func card<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         VStack(spacing: 0) { content() }
-            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+            .background(Palette.surface, in: continuousRect(Radius.lg))
+            .clipShape(continuousRect(Radius.lg))
             .padding(.horizontal, 16)
     }
 
@@ -447,7 +447,6 @@ struct MarketBuildView: View {
                 .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
                 .padding(.horizontal, 11).frame(height: 34)
                 .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
-                .overlay(Capsule().strokeBorder(on ? Palette.gold : Palette.border, lineWidth: on ? 1 : 0.5))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -471,8 +470,7 @@ struct MarketBuildView: View {
                     Image(systemName: "chevron.down").font(.system(size: 11)).foregroundStyle(Palette.faint)
                 }
                 .padding(.horizontal, 12).frame(height: 44)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.border, lineWidth: 0.5))
+                .background(Palette.surface, in: continuousRect(Radius.md))
             }
         }
         .padding(.horizontal, 16)
@@ -493,20 +491,21 @@ struct MarketBuildView: View {
                 store.t("ios.market.search")
             }
             Button { leave(onSearch) } label: {
-                Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.bgDeep)
-                    .frame(maxWidth: .infinity).frame(height: 52)
-                    .background(Palette.gold.opacity(blocked == nil && !draft.isEmpty ? 1 : 0.4), in: RoundedRectangle(cornerRadius: 14))
+                Text(title).font(.system(size: 16, weight: .semibold)).foregroundStyle(Palette.bgDeep)
+                    .frame(maxWidth: .infinity).frame(height: 48)
+                    .background(Palette.gold.opacity(blocked == nil && !draft.isEmpty ? 1 : Alpha.disabled), in: continuousRect(Radius.lg))
             }
             .buttonStyle(.plain)
             .disabled(blocked != nil || draft.isEmpty)
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 10)
-        .background(Palette.bg)
+        .background(Palette.surface)
         .overlay(alignment: .top) { Hairline() }
+        .shadow(color: .black.opacity(0.34), radius: 12, y: -4)
     }
 }
 
-/// 前缀 / 后缀 / 合计小标签
+/// 前缀 / 后缀 / 合计小标签（无硬框，轻通透底）
 struct MarketSideTag: View {
     @Environment(AppStore.self) private var store
     let side: String
@@ -521,13 +520,12 @@ struct MarketSideTag: View {
         if !key.isEmpty {
             Text(store.t(key)).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(color)
                 .padding(.horizontal, 5).padding(.vertical, 1)
-                .background(color.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(color.opacity(0.5), lineWidth: 0.5))
+                .background(color.opacity(Alpha.tint), in: continuousRect(Radius.xs))
         }
     }
 }
 
-/// 防御类型多选：护甲 / 闪避 / 能量护盾，按固定顺序写回
+/// 防御类型多选：护甲 / 闪避 / 能量护盾（无硬边框）
 struct DefensePicker: View {
     @Environment(AppStore.self) private var store
     @Binding var selection: [String]
@@ -543,9 +541,8 @@ struct DefensePicker: View {
                 } label: {
                     Text(store.t("ios.market.f." + id)).font(.system(size: 14, weight: on ? .semibold : .regular)).lineLimit(1)
                     .foregroundStyle(on ? Palette.goldBright : Palette.muted)
-                    .frame(maxWidth: .infinity).frame(height: 44)
-                    .background(on ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(on ? Palette.gold : Palette.border, lineWidth: 0.5))
+                    .frame(maxWidth: .infinity).frame(height: 42)
+                    .background(on ? Palette.goldTint : Palette.surface2, in: continuousRect(Radius.md))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -554,7 +551,7 @@ struct DefensePicker: View {
     }
 }
 
-/// 大号分段：36 高，拇指好点
+/// 大号分段：38 高，无硬框统一 Motion.snappy
 struct BigSegment<Value: Hashable>: View {
     let options: [(Value, String)]
     @Binding var selection: Value
@@ -566,16 +563,16 @@ struct BigSegment<Value: Hashable>: View {
                 Button { selection = value } label: {
                     Text(title).font(.system(size: 14, weight: on ? .semibold : .regular))
                         .foregroundStyle(on ? Palette.goldBright : Palette.muted)
-                        .frame(maxWidth: .infinity).frame(height: 38)
-                        .background(on ? Palette.surfaceHover : .clear, in: RoundedRectangle(cornerRadius: 8))
+                        .frame(maxWidth: .infinity).frame(height: 36)
+                        .background(on ? Palette.surface3 : .clear, in: continuousRect(Radius.sm))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(4)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
-        .animation(.easeOut(duration: 0.15), value: selection)
+        .padding(3)
+        .background(Palette.surface2, in: continuousRect(Radius.md))
+        .animation(Motion.snappy, value: selection)
     }
 }
 

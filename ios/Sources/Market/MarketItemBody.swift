@@ -189,11 +189,11 @@ struct MarketItemSections: View {
     }
 }
 
-/// 词缀来源与状态的配色；渎灵绿取自官方未显现词缀动画的主色
+/// 词缀来源与状态的配色（全部指向全局 PoeColor / Palette，全端完全统一）
 enum MarketItemColor {
-    static let enchant = Color(hex: 0xb8daf2)
-    static let badText = Color(hex: 0xe8836f)
-    static let badTint = Color(hex: 0xd65a4a, alpha: 0.16)
+    static let enchant = PoeColor.enchant
+    static let badText = Palette.dangerText
+    static let badTint = Palette.dangerTint
 
     static func label(_ source: String) -> String {
         switch source {
@@ -206,19 +206,19 @@ enum MarketItemColor {
 
     static func text(_ source: String) -> Color {
         switch source {
-        case "fractured": Color(hex: 0xc9b37e)
-        case "desecrated": Color(hex: 0xa6cf1e)
-        case "crafted": Palette.faint
+        case "fractured": PoeColor.fractured
+        case "desecrated": PoeColor.desecrated
+        case "crafted": PoeColor.crafted
         default: badText
         }
     }
 
     static func tint(_ source: String) -> Color {
         switch source {
-        case "fractured": Color(hex: 0xc9b37e, alpha: 0.07)
-        case "desecrated": Color(hex: 0xa6cf1e, alpha: 0.06)
-        case "crafted": Color(hex: 0xaaa396, alpha: 0.06)
-        default: Color(hex: 0xd65a4a, alpha: 0.08)
+        case "fractured": PoeColor.fracturedTint
+        case "desecrated": PoeColor.desecratedTint
+        case "crafted": PoeColor.craftedTint
+        default: PoeColor.mutatedTint
         }
     }
 }
@@ -264,7 +264,7 @@ struct MarketItemProp {
     let color: Color
 
     private static let keys = [9: "phys", 12: "crit", 13: "aps", 97: "reload", 15: "block", 16: "armour", 17: "evasion", 18: "es", 25: "spirit"]
-    private static let elements = [4: ("fire", Color(hex: 0xe0785a)), 5: ("cold", Color(hex: 0x6fb3e0)), 6: ("lightning", PoeColor.lightning), 7: ("chaos", Color(hex: 0xd070c0))]
+    private static let elements = [4: ("fire", PoeColor.fire), 5: ("cold", PoeColor.cold), 6: ("lightning", PoeColor.lightning), 7: ("chaos", PoeColor.chaos)]
 
     @MainActor static func of(_ item: TradeItem, _ store: AppStore) -> [MarketItemProp] {
         var out: [MarketItemProp] = []

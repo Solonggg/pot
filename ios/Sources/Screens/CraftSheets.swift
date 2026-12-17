@@ -198,7 +198,7 @@ struct CraftUseSheet: View {
         model.configs[kind] = cfg
         let title = CraftText.stepTitle(a, model.item, engine, store)
         store.dismissSheet()
-        withAnimation(.easeOut(duration: 0.2)) { model.run(a, title: title) { CraftText.block($0, store) } }
+        withAnimation(Motion.snappy) { model.run(a, title: title) { CraftText.block($0, store) } }
     }
 
     private var costLine: some View {
@@ -246,7 +246,7 @@ struct CraftUseSheet: View {
     private func omenRow(_ name: String, on: Bool, why: CraftBlock?, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                BundleImage(path: model.icons[name], size: 30)
+                BundleImage(path: model.icons[name], size: 30, sync: true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(CraftText.currency(name, store)).font(.system(size: 14)).foregroundStyle(Palette.fg)
                     if let why {
@@ -263,10 +263,9 @@ struct CraftUseSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(on ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(on ? Palette.goldDim : Palette.border, lineWidth: 0.5))
-            .opacity(why == nil ? 1 : 0.4)
+            .padding(.vertical, 9)
+            .background(on ? Palette.goldTint : Palette.whisper, in: continuousRect(Radius.md))
+            .opacity(why == nil ? 1 : Alpha.disabled)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -306,7 +305,7 @@ struct CraftUseSheet: View {
     private func effectRow(_ e: SimEffect, usable: Bool) -> some View {
         Button { cfg.effect = e } label: {
             HStack(alignment: .top, spacing: 8) {
-                BundleImage(path: model.icons[e.itemName], size: 28)
+                BundleImage(path: model.icons[e.itemName], size: 28, sync: true)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(CraftText.currency(e.itemName, store)).font(.system(size: 13, weight: .medium)).foregroundStyle(Palette.fg)
                     if kind == .perfect || kind == .alloy, let removes = removesLine(e) {
@@ -319,10 +318,9 @@ struct CraftUseSheet: View {
                 }
                 Spacer(minLength: 0)
             }
-            .padding(6)
-            .background(cfg.effect == e ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(cfg.effect == e ? Palette.goldDim : Palette.border, lineWidth: 0.5))
-            .opacity(usable ? 1 : 0.4)
+            .padding(8)
+            .background(cfg.effect == e ? Palette.goldTint : Palette.whisper, in: continuousRect(Radius.md))
+            .opacity(usable ? 1 : Alpha.disabled)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -340,8 +338,7 @@ struct SideTag: View {
             .font(.system(size: 10.5, weight: .semibold)).foregroundStyle(c)
             .padding(.horizontal, 5)
             .padding(.vertical, 1)
-            .background(c.opacity(0.12), in: RoundedRectangle(cornerRadius: 4))
-            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(c.opacity(0.5), lineWidth: 0.5))
+            .background(c.opacity(Alpha.tint), in: continuousRect(Radius.xs))
     }
 }
 

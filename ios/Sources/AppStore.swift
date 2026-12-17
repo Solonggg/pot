@@ -184,24 +184,21 @@ final class AppStore {
         }
     }
 
-    /// 降下当前弹层，动画结束后仅清空对应那一层（避免快速连续弹出新弹层被旧回调误清）
+    /// 降下当前弹层：与 SheetHost 同步动画，无延迟跳变
     func dismissSheet() {
-        guard let currentId = sheet?.id else { return }
-        withAnimation(.easeIn(duration: 0.2)) { sheetShown = false } completion: {
-            if self.sheet?.id == currentId { self.sheet = nil }
+        guard sheet != nil else { return }
+        withAnimation(Motion.sheetOut) {
+            sheetShown = false
+            sheet = nil
         }
     }
 
-    /// 弹出全局弹层：floating 为 true 是贴底悬浮卡，否则是底部弹层；关闭用 dismissSheet
+    /// 弹出全局弹层：floating 为 true 是贴底悬浮卡，否则是底部弹层；同步驱动遮罩与内容同帧进场
     func present<V: View>(floating: Bool = false, @ViewBuilder _ content: () -> V) {
         let item = SheetItem(view: AnyView(content()), floating: floating)
-        sheet = item
-        sheetShown = false
-        // 先在屏幕下方画出内容，下一轮再升起；捕获 id 防止在排队期间 dismissSheet 后被误置回 true
-        let id = item.id
-        DispatchQueue.main.async { [weak self] in
-            guard let self, self.sheet?.id == id else { return }
-            withAnimation(.easeOut(duration: 0.25)) { self.sheetShown = true }
+        withAnimation(Motion.sheetIn) {
+            sheet = item
+            sheetShown = true
         }
     }
 
@@ -224,7 +221,7 @@ final class AppStore {
         Self.warmUp(next)
     }
 
-    /// 后台预读物价页、物品页、市集页用到的大表（首次解析 0.1–0.3 秒），避免在界面线程卡住动画
+    /// 后台预读大表 + 预热首屏高频本地图标（职业头像、BD 主技能、核心做装通货），进页零闪烁
     private static func warmUp(_ data: GameDataApi?) {
         guard let data else { return }
         Task.detached(priority: .utility) {
@@ -236,8 +233,35 @@ final class AppStore {
             _ = try? data.marketClasses()
             _ = try? data.marketItems()
             _ = try? data.marketPseudoStats()
-            _ = try? data.buildsCatalog()
+            let builds = try? data.buildsCatalog()
+            let itemIcons = (try? data.itemIcons()) ?? [:]
             _ = try? data.passiveTree()
+
+            var iconPaths: [String] = []
+            if let builds {
+                for a in builds.archetypes {
+                    iconPaths.append(buildClassIconPath(a.classCode))
+                    iconPaths.append(buildAscendancyIconPath(a.ascendancy.en, fallbackClass: a.classCode))
+                }
+                for e in builds.entries {
+                    if let sid = e.mainSkillId, let icon = builds.gems[sid]?.icon {
+                        iconPaths.append(icon)
+                    }
+                }
+            }
+            let coreCurrencies = [
+                "Orb of Transmutation", "Greater Orb of Transmutation", "Perfect Orb of Transmutation",
+                "Orb of Augmentation", "Greater Orb of Augmentation", "Perfect Orb of Augmentation",
+                "Regal Orb", "Greater Regal Orb", "Perfect Regal Orb", "Orb of Alchemy",
+                "Exalted Orb", "Greater Exalted Orb", "Perfect Exalted Orb",
+                "Chaos Orb", "Greater Chaos Orb", "Perfect Chaos Orb",
+                "Orb of Annulment", "Fracturing Orb", "Artificer's Orb"
+            ]
+            for name in coreCurrencies {
+                if let p = itemIcons[name] { iconPaths.append(p) }
+            }
+            let warmList = iconPaths
+            await MainActor.run { BundleImages.warmUp(warmList) }
         }
     }
 }
