@@ -109,9 +109,6 @@ struct PricesScreen: View {
                     NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
                 }
             }
-            if offline, let syncedAt {
-                Banner(systemName: "wifi.slash", text: store.t("ios.offline.cachedAt", ["time": relative(syncedAt)]))
-            }
             if partialFailed > 0 {
                 Banner(
                     systemName: "exclamationmark.triangle",
@@ -138,7 +135,6 @@ struct PricesScreen: View {
             content
         }
         .background(Palette.bg)
-        .animation(Motion.snappy, value: offline && syncedAt != nil)
         .animation(Motion.snappy, value: partialFailed > 0)
         .animation(Motion.snappy, value: league.fellBack)
         .onChange(of: store.topTick["prices"]) { withAnimation(Motion.standard) { position.scrollTo(edge: .top) } }
