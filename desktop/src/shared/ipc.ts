@@ -57,7 +57,13 @@ export const IPC = {
   navToggle: 'nav:toggle',
   navSetOptions: 'nav:set-options',
   navBrowseLog: 'nav:browse-log',
-  navState: 'nav:state'
+  navState: 'nav:state',
+  buildsState: 'builds:state',
+  buildsSaveState: 'builds:saveState',
+  buildsPrices: 'builds:prices',
+  buildsImportPob: 'builds:importPob',
+  buildsExportIngame: 'builds:exportIngame',
+  buildsOpenExternal: 'builds:openExternal'
 } as const
 
 /** 图内开荒导航 HUD 状态快照（main 推送给主窗口与 HUD 浮窗）。 */
@@ -146,6 +152,13 @@ import type {
   ProgressEvent,
   RestoreDomain
 } from './gamefiles'
+import type {
+  BuildExportResult,
+  BuildPriceIndex,
+  BuildUserState,
+  PobImportResult,
+  PoE2BuildFile
+} from './builds/types'
 import type {
   FilterCatalogItem,
   FilterPreviewResult,
@@ -260,5 +273,14 @@ export interface PotApi {
     setOptions(patch: NavHudUpdate): Promise<NavHudState>
     browseLog(): Promise<string | null>
     onState(cb: (state: NavHudState) => void): () => void
+  }
+  /** 热门 Build：收藏/进度/个人 PoB2 导入、本地实时暗金估价、游戏内 .build 导出 */
+  builds: {
+    state(): Promise<BuildUserState>
+    saveState(state: BuildUserState): Promise<BuildUserState>
+    prices(league?: string): Promise<BuildPriceIndex>
+    importPob(input: string, customName?: string): Promise<PobImportResult>
+    exportIngame(file: PoE2BuildFile, opts?: { slug?: string; askPath?: boolean }): Promise<BuildExportResult>
+    openExternal(url: string): Promise<{ ok: boolean; error?: string }>
   }
 }

@@ -38,6 +38,7 @@ struct PotApp: App {
             VStack(spacing: 0) {
                 ZStack {
                     page("prices") { PricesScreen() }
+                    page("builds") { BuildsScreen() }
                     page("market") { MarketScreen() }
                     page("mods") { ModsScreen() }
                     page("craft") { CraftScreen() }
@@ -47,6 +48,7 @@ struct PotApp: App {
                 .animation(.easeOut(duration: 0.15), value: store.tab)
                 TabBar(selection: $store.tab, onReselect: store.scrollToTop, items: [
                     ("prices", store.t("ios.prices.tab"), "chart.line.uptrend.xyaxis"),
+                    ("builds", store.t("ios.builds.tab"), "shield.lefthalf.filled"),
                     ("market", store.t("ios.market.tab"), "storefront"),
                     ("mods", store.t("view.mods.title"), "list.bullet"),
                     ("craft", store.t("ios.craft.tab"), "hammer"),

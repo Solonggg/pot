@@ -25,7 +25,7 @@ const ASSETS_MANIFEST_PATH = resolve(ROOT, 'shared/data/assets-manifest.json')
 const DATA_MANIFEST_PATH = resolve(ROOT, 'shared/data/data-manifest.json')
 
 const ASSET_DIRS = ['item-icons', 'unique-icons', 'skill-icons', 'hover-art']
-const SUMMARY_TABLES = ['item_class', 'item', 'item_unique_detail', 'item_gem_detail', 'modifier', 'atlas_map', 'league']
+const SUMMARY_TABLES = ['item_class', 'item', 'item_unique_detail', 'item_gem_detail', 'modifier', 'atlas_map', 'league', 'build_archetype', 'build_entry']
 
 function sha256Of(buf) {
   return createHash('sha256').update(buf).digest('hex')

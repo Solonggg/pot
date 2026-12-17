@@ -37,7 +37,7 @@ extension PricesNetworkTests {
 
         @Test("check：正确识别新版本与 Schema 不兼容状态")
         func checkVersionAndCompat() async throws {
-            let manifest = #"{"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":6,"db":{"path":"shared/data/game.db","sha256":"abc","size":1024}}"#
+            let manifest = #"{"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":7,"db":{"path":"shared/data/game.db","sha256":"abc","size":1024}}"#
             Stub.route { _ in .success(.init(body: Data(manifest.utf8))) }
             let up = makeUpdater()
             await up.check(currentMeta: ["game_version": "0.5.5", "data_rev": "20261214.1"])
@@ -49,7 +49,7 @@ extension PricesNetworkTests {
 
         @Test("update：SHA-256 校验失败拒绝写入生效指针")
         func rejectsBadChecksum() async throws {
-            let manifest = #"{"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":5,"db":{"path":"shared/data/game.db","sha256":"0000000000000000","size":4}}"#
+            let manifest = #"{"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":6,"db":{"path":"shared/data/game.db","sha256":"0000000000000000","size":4}}"#
             Stub.route { req in
                 if req.url!.path.hasSuffix("data-manifest.json") { return .success(.init(body: Data(manifest.utf8))) }
                 return .success(.init(body: Data("fake".utf8)))
@@ -63,14 +63,14 @@ extension PricesNetworkTests {
 
         @Test("update：全流程下载校验 SQLite + 差量图标并原子切换生效路径")
         func fullUpdateFlow() async throws {
-            let dbBytes = try makeSQLiteBytes(userVersion: 5, dataRev: "20261215.1")
+            let dbBytes = try makeSQLiteBytes(userVersion: 6, dataRev: "20261215.1")
             let dbSha = GameDataStore.sha256Hex(dbBytes)
             let iconBytes = Data([0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50])
             let iconHash = String(GameDataStore.sha256Hex(iconBytes).prefix(16))
             let assetsIdx = #"{"version":1,"dataRev":"20261215.1","count":3,"files":{"item-icons/new-orb.webp":"\#(iconHash)","item-icons/bad-orb.webp":"0000000000000000","../evil.webp":"bad"}}"#
             let assetsSha = GameDataStore.sha256Hex(Data(assetsIdx.utf8))
             let manifest = """
-            {"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":5,
+            {"manifestVersion":1,"gameVersion":"1.0.0","dataRev":"20261215.1","schemaVersion":6,
              "db":{"path":"shared/data/game.db","sha256":"\(dbSha)","size":\(dbBytes.count)},
              "assets":{"indexPath":"shared/data/assets-manifest.json","sha256":"\(assetsSha)","size":\(assetsIdx.utf8.count),"count":3}}
             """

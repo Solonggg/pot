@@ -55,6 +55,8 @@ function toRegexClientLang(clientLang: string): RegexClientLang {
  */
 export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
   const settings = useAppStore((s) => s.settings)
+  const pendingRegexBridge = useAppStore((s) => s.pendingRegexBridge)
+  const clearRegexBridge = useAppStore((s) => s.clearRegexBridge)
   const clientLang = toRegexClientLang(settings.clientLang)
 
   // 深链参数（POT_SHOT 截图核验 / 外部跳转）：?rscene=场景 初始定位，?rload=内置收藏 key 载入其状态
@@ -107,6 +109,56 @@ export function RegexToolView({ lang }: { lang: DisplayLang }): JSX.Element {
     if (builtin) loadBuiltin(builtin)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- loadBuiltin 每渲染新建，仅需随语言变化重载
   }, [clientLang])
+
+  // 热门 Build 跨视图桥接（开荒淘货 / 换界石避坑）→ 自动切场景并灌入条件组
+  useEffect(() => {
+    if (!pendingRegexBridge) return
+    const { scene: targetScene, exclude, rawTerms, label } = pendingRegexBridge
+    const picked = new Set<string>()
+    if (targetScene === 'waystone') {
+      const wsPool = buildScenePool(craftClasses, 'waystone')
+      for (const term of rawTerms) {
+        const parts = term.split('|').map((x) => x.trim().toLowerCase()).filter(Boolean)
+        for (const a of wsPool) {
+          const line = (clientLang === 'en' ? a.linesEn[0] : a.linesTw[0]) || a.linesEn[0]
+          if (!line) continue
+          const low = line.toLowerCase()
+          if (parts.some((p) => low.includes(p))) {
+            picked.add(line)
+            if (picked.size >= 8) break
+          }
+        }
+        if (picked.size >= 8) break
+      }
+    } else {
+      const col = clientLang === 'en' ? 2 : 3
+      for (const term of rawTerms) {
+        const low = term.toLowerCase()
+        // 优先匹配最短的 explicit 真实词缀，避免匹配到过长复合句
+        let best: string | null = null
+        for (const r of modifier.stats) {
+          if (r[1] !== 'explicit') continue
+          const enText = (r[2] as string | null) ?? ''
+          const txt = (r[col] as string | null) || enText
+          if (!txt) continue
+          if (enText.toLowerCase().includes(low) || txt.toLowerCase().includes(low)) {
+            if (!best || txt.length < best.length) best = txt
+          }
+        }
+        if (best) picked.add(best)
+      }
+    }
+    const affixes = [...picked].map((text) => ({ text }))
+    setScene(targetScene)
+    if (affixes.length > 0) {
+      setGroupsByScene((m) => ({
+        ...m,
+        [targetScene]: [{ id: newId(), mode: exclude ? 'exclude' : 'include', affixes }]
+      }))
+    }
+    if (label) setSaveName(label)
+    clearRegexBridge()
+  }, [pendingRegexBridge, clearRegexBridge, clientLang])
 
   const editScene: RegexScene = scene === 'favorites' ? 'general' : scene
   const groups = groupsByScene[editScene]

@@ -10,6 +10,30 @@
 import type { ModStatRow } from '../modifier'
 import type { AtlasMarkAffix, AtlasMarksData, ExpeditionRumour, RumourGrade, TabletKind, AtlasMap } from '../atlas-marks'
 import type {
+  BuildArchetype,
+  BuildAvoidMapMod,
+  BuildCraftTarget,
+  BuildEntry,
+  BuildFilterHints,
+  BuildGemInfo,
+  BuildNinjaStats,
+  BuildPatchDelta,
+  BuildRatings,
+  BuildRegexPreset,
+  BuildsCatalog,
+  BuildSkillGroup,
+  BuildSlotItem,
+  BuildSlotKey,
+  BuildStage,
+  BuildStageKey,
+  BuildStageScope,
+  BuildStatus,
+  BuildTrack,
+  BuildTransitionType,
+  BuildTriText,
+  BuildUniqueInfo
+} from '../builds/types'
+import type {
   GameData,
   ModifierData,
   CraftData,
@@ -458,6 +482,220 @@ export function loadAtlasMarks(db: SqlJsDatabase): AtlasMarksData {
   return { affixes, rumours, maps }
 }
 
+function parseJsonSafe<T>(raw: unknown, fallback: T): T {
+  if (typeof raw !== 'string' || !raw) return fallback
+  try {
+    return JSON.parse(raw) as T
+  } catch {
+    return fallback
+  }
+}
+
+/** 热门 Build 域（Schema v6 四表 + 预连接引用到的宝石/暗金元信息与官方 tooltip；旧版 v5 库平滑降级为空集）。 */
+function loadBuilds(db: SqlJsDatabase): BuildsCatalog {
+  const empty: BuildsCatalog = { archetypes: [], entries: [], gems: {}, uniques: {} }
+  const archetypes: BuildArchetype[] = []
+  const entries: BuildEntry[] = []
+  const gemIds = new Set<number>()
+  const uniqueIds = new Set<number>()
+
+  try {
+    for (const r of rows(
+      db,
+      `SELECT id, slug, name_en, name_cn, name_tw, class_code, ascendancy_en, ascendancy_cn, ascendancy_tw,
+              main_skill_id, playstyle_tags, damage_types, defence_layers, summary_en, summary_cn, summary_tw,
+              mechanics_json, avoid_map_mods_json, filter_hints_json, introduced_version, sort, search_key
+       FROM build_archetype ORDER BY sort, id`
+    )) {
+      const mainSkillId = r[9] == null ? null : num(r[9])
+      if (mainSkillId != null) gemIds.add(mainSkillId)
+      archetypes.push({
+        id: s(r[0]),
+        slug: s(r[1]),
+        name: { en: s(r[2]), cn: s(r[3]), tw: s(r[4]) },
+        classCode: s(r[5]),
+        ascendancy: { en: s(r[6]), cn: s(r[7]), tw: s(r[8]) },
+        mainSkillId,
+        playstyleTags: parseJsonSafe<string[]>(r[10], []),
+        damageTypes: parseJsonSafe<string[]>(r[11], []),
+        defenceLayers: parseJsonSafe<string[]>(r[12], []),
+        summary: { en: s(r[13]), cn: s(r[14]), tw: s(r[15]) },
+        mechanics: parseJsonSafe<BuildTriText[]>(r[16], []),
+        avoidMapMods: parseJsonSafe<BuildAvoidMapMod[]>(r[17], []),
+        filterHints: parseJsonSafe<BuildFilterHints>(r[18], {
+          baseClasses: [],
+          armourDefences: [],
+          uniqueNames: [],
+          uniqueBaseTypes: []
+        }),
+        introducedVersion: s(r[19]),
+        sort: num(r[20]),
+        searchKey: s(r[21])
+      })
+    }
+
+    const slotsByStage = new Map<string, BuildSlotItem[]>()
+    for (const r of rows(
+      db,
+      `SELECT id, stage_id, sort, slot, item_kind, item_id, is_required,
+              base_code, armour_cat, item_level, craft_targets_json, note_en, note_cn, note_tw
+       FROM build_slot_item ORDER BY stage_id, sort, id`
+    )) {
+      const itemId = r[5] == null ? null : num(r[5])
+      const itemKind = s(r[4]) === 'unique' ? 'unique' : 'rare_craft'
+      if (itemKind === 'unique' && itemId != null) uniqueIds.add(itemId)
+      const noteEn = sn(r[11])
+      const noteCn = sn(r[12])
+      const noteTw = sn(r[13])
+      const sl: BuildSlotItem = {
+        id: s(r[0]),
+        stageId: s(r[1]),
+        sort: num(r[2]),
+        slot: s(r[3]) as BuildSlotKey,
+        itemKind,
+        itemId,
+        isRequired: num(r[6]) === 1,
+        baseCode: sn(r[7]),
+        armourCat: sn(r[8]),
+        itemLevel: r[9] == null ? null : num(r[9]),
+        craftTargets: parseJsonSafe<BuildCraftTarget[]>(r[10], []),
+        note: noteEn || noteCn || noteTw ? { en: noteEn ?? '', cn: noteCn ?? noteEn ?? '', tw: noteTw ?? noteCn ?? noteEn ?? '' } : null
+      }
+      const list = slotsByStage.get(sl.stageId)
+      if (list) list.push(sl)
+      else slotsByStage.set(sl.stageId, [sl])
+    }
+
+    const stagesByBuild = new Map<string, BuildStage[]>()
+    for (const r of rows(
+      db,
+      `SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
+              ascendancy_order_json, keystones_json, skill_groups_json, regex_preset_json,
+              notes_en, notes_cn, notes_tw
+       FROM build_stage ORDER BY build_id, sort, id`
+    )) {
+      const skillGroups = parseJsonSafe<BuildSkillGroup[]>(r[10], [])
+      for (const sg of skillGroups) {
+        if (sg.activeItemId != null) gemIds.add(sg.activeItemId)
+        for (const sid of sg.supportItemIds ?? []) gemIds.add(sid)
+      }
+      const st: BuildStage = {
+        id: s(r[0]),
+        buildId: s(r[1]),
+        stageKey: s(r[2]) as BuildStageKey,
+        sort: num(r[3]),
+        title: { en: s(r[4]), cn: s(r[5]), tw: s(r[6]) },
+        levelRange: s(r[7]),
+        ascendancyOrder: parseJsonSafe<string[]>(r[8], []),
+        keystones: parseJsonSafe<string[]>(r[9], []),
+        skillGroups,
+        regexPreset: r[11] ? parseJsonSafe<BuildRegexPreset | null>(r[11], null) : null,
+        notes: { en: s(r[12]), cn: s(r[13]), tw: s(r[14]) },
+        slots: slotsByStage.get(s(r[0])) ?? []
+      }
+      const list = stagesByBuild.get(st.buildId)
+      if (list) list.push(st)
+      else stagesByBuild.set(st.buildId, [st])
+    }
+
+    for (const r of rows(
+      db,
+      `SELECT id, archetype_id, track, league_id, game_version, status, stage_scope, transition_type,
+              title_en, title_cn, title_tw, main_skill_id, ratings_json, ninja_stats_json, patch_delta_json,
+              transition_note_en, transition_note_cn, transition_note_tw, pob_code, ingame_build_json,
+              sort, updated_at, search_key
+       FROM build_entry ORDER BY track, sort, id`
+    )) {
+      const mainSkillId = r[11] == null ? null : num(r[11])
+      if (mainSkillId != null) gemIds.add(mainSkillId)
+      const tnEn = sn(r[15])
+      const tnCn = sn(r[16])
+      const tnTw = sn(r[17])
+      entries.push({
+        id: s(r[0]),
+        archetypeId: s(r[1]),
+        track: s(r[2]) as BuildTrack,
+        leagueId: sn(r[3]),
+        gameVersion: s(r[4]),
+        status: s(r[5]) as BuildStatus,
+        stageScope: s(r[6]) as BuildStageScope,
+        transitionType: s(r[7]) as BuildTransitionType,
+        title: { en: s(r[8]), cn: s(r[9]), tw: s(r[10]) },
+        mainSkillId,
+        ratings: parseJsonSafe<BuildRatings>(r[12], { starter: 3, clear: 3, boss: 3, tank: 3 }),
+        ninjaStats: r[13] ? parseJsonSafe<BuildNinjaStats | null>(r[13], null) : null,
+        patchDelta: r[14] ? parseJsonSafe<BuildPatchDelta | null>(r[14], null) : null,
+        transitionNote: tnEn || tnCn || tnTw ? { en: tnEn ?? '', cn: tnCn ?? tnEn ?? '', tw: tnTw ?? tnCn ?? tnEn ?? '' } : null,
+        pobCode: sn(r[18]),
+        ingameBuildJson: sn(r[19]),
+        sort: num(r[20]),
+        updatedAt: s(r[21]),
+        searchKey: s(r[22]),
+        stages: stagesByBuild.get(s(r[0])) ?? []
+      })
+    }
+  } catch {
+    return empty
+  }
+
+  const gems: Record<number, BuildGemInfo> = {}
+  if (gemIds.size > 0) {
+    const inList = [...gemIds].filter((x) => Number.isInteger(x)).join(',')
+    if (inList) {
+      for (const r of rows(
+        db,
+        `SELECT i.id, i.name_en, i.name_cn, i.name_tw, i.icon, g.gem_kind, g.attr, g.color, g.tt_en, g.tt_cn, g.tt_tw
+         FROM item i JOIN item_gem_detail g ON g.item_id = i.id WHERE i.id IN (${inList})`
+      )) {
+        const id = num(r[0])
+        gems[id] = {
+          id,
+          nameEn: s(r[1]),
+          nameCn: sn(r[2]),
+          nameTw: sn(r[3]),
+          icon: sn(r[4]),
+          gemKind: s(r[5]) as BuildGemInfo['gemKind'],
+          attr: s(r[6]),
+          color: sn(r[7]),
+          ttEn: sn(r[8]),
+          ttCn: sn(r[9]),
+          ttTw: sn(r[10])
+        }
+      }
+    }
+  }
+
+  const uniques: Record<number, BuildUniqueInfo> = {}
+  if (uniqueIds.size > 0) {
+    const inList = [...uniqueIds].filter((x) => Number.isInteger(x)).join(',')
+    if (inList) {
+      for (const r of rows(
+        db,
+        `SELECT i.id, i.name_en, i.name_cn, i.name_tw, u.base_en, u.base_cn, u.base_tw, COALESCE(u.icon, i.icon), u.grp, u.tt_en, u.tt_cn, u.tt_tw
+         FROM item i JOIN item_unique_detail u ON u.item_id = i.id WHERE i.id IN (${inList})`
+      )) {
+        const id = num(r[0])
+        uniques[id] = {
+          id,
+          nameEn: s(r[1]),
+          nameCn: sn(r[2]),
+          nameTw: sn(r[3]),
+          baseEn: sn(r[4]),
+          baseCn: sn(r[5]),
+          baseTw: sn(r[6]),
+          icon: sn(r[7]),
+          grp: s(r[8]),
+          ttEn: sn(r[9]),
+          ttCn: sn(r[10]),
+          ttTw: sn(r[11])
+        }
+      }
+    }
+  }
+
+  return { archetypes, entries, gems, uniques }
+}
+
 /**
  * game.db → GameData 全量组装（纯函数，无 I/O）。
  */
@@ -468,6 +706,7 @@ export function loadGameData(db: SqlJsDatabase): GameData {
     modifier: loadModifier(db, meta),
     craft: loadCraft(db, meta),
     atlasMarks: loadAtlasMarks(db),
+    builds: loadBuilds(db),
     meta
   }
 }

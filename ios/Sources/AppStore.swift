@@ -203,6 +203,7 @@ final class AppStore {
             _ = try? data.marketClasses()
             _ = try? data.marketItems()
             _ = try? data.marketPseudoStats()
+            _ = try? data.buildsCatalog()
         }
     }
 }

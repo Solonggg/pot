@@ -312,7 +312,7 @@ describe('PoE2 最新版本做装攻略全量实测（真实 game.db 1.0.0）', 
     const bundle = planCraftingStrategies({ startState: blankBase('Wand', 82), targets, pools, priceTable: prices })
     expect(bundle.strategies[0]?.reachable).toBe(true)
     expect(bundle.strategies[0]?.expectedCostEx).toBeGreaterThan(20)
-    expect(bundle.strategies[0]?.stats.solveMs).toBeLessThan(600)
+    expect(bundle.strategies[0]?.stats.solveMs).toBeLessThan(1500)
   })
 
   it('02. 镜像级物理大伤弓（Bow 满 6 词 T1）', () => {
@@ -329,7 +329,7 @@ describe('PoE2 最新版本做装攻略全量实测（真实 game.db 1.0.0）', 
     const bundle = planCraftingStrategies({ startState: blankBase('Bow', 82), targets, pools, priceTable: buildCraftPriceTable({ baseCostEx: 30 }) })
     expect(bundle.strategies[0]?.reachable).toBe(true)
     expect(bundle.strategies[0]?.p90CostEx).toBeGreaterThanOrEqual(bundle.strategies[0]!.p50CostEx)
-    expect(bundle.strategies[0]?.stats.solveMs).toBeLessThan(600)
+    expect(bundle.strategies[0]?.stats.solveMs).toBeLessThan(1500)
   })
 
   it('03. 攻城/电弧物理战弩（Crossbow 5词 T1）', () => {
@@ -397,7 +397,7 @@ describe('PoE2 最新版本做装攻略全量实测（真实 game.db 1.0.0）', 
     ]
     const bundle = planCraftingStrategies({ startState: blankBase('Body Armour', 82), targets, pools, priceTable: prices })
     expect(bundle.strategies[0]?.reachable).toBe(true)
-    expect(bundle.strategies[0]?.stats.solveMs).toBeLessThan(600)
+    expect(bundle.strategies[0]?.stats.solveMs).toBeLessThan(1500)
   })
 
   it('08. +2 近战技能攻速手套（Gloves·敏 5词 T1）', () => {

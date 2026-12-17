@@ -1,6 +1,8 @@
 # game.db 当前设计
 
-> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 5`（逻辑设计 v8），26 张业务表 + 5 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 6`（逻辑设计 v9），30 张业务表 + 8 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+>
+> `user_version = 6` / v9 变更（2026-12-17）：新增热门 Build 域 4 张表（`build_archetype`、`build_entry`、`build_stage`、`build_slot_item`）与 3 个热点二级索引（`idx_build_entry_track`、`idx_build_stage_build`、`idx_build_slot_stage`），支持 Standard 常驻原型与 Season 天梯验证双轨、开荒/后期双阶段，强引用 `item(id)` 与 `item_class(code)`；详见 [热门 Build 模块](../builds.md)。
 >
 > `user_version = 5` / v8 变更（2026-12-14）：`item_class` 新增 6 个数据驱动元数据列（`is_coarse`、`craftable`、`trade_category`、`bone_part`、`rare_cap`、`cls_slug`），由 `desktop/pipeline/lib/class-metadata.mjs` 统一生成，消除双端代码对装备分类的硬编码；落盘 5 个热点二级索引；`meta` 新增 `game_version`、`data_rev`、`schema_version` 版本标识供双端 Manifest 热更新比对。
 >

@@ -24,6 +24,7 @@ import type {
 } from '@shared/craft-solver/types'
 import type { Gen, SolEssence, SolMod, SolSocket } from '@shared/craft-solver/index'
 import { t } from '../i18n'
+import { useAppStore } from '../store'
 import { CraftPlannerPanel } from '../components/craft/CraftPlannerPanel'
 
 // 重新按 family 推导 T 阶：同 family 按 ilvl 降序连续编号 1..N（修正合并 family 导致的非连续/错误 T 阶）
@@ -182,6 +183,23 @@ export function CraftSimView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [collapsed, setCollapsed] = useState(persisted.collapsed)
   // 标签点击过滤（设计 §23）：多选 AND——词缀 cardTags 须含全部选中 tag 才显示；切基底重置
   const [tagFilter, setTagFilter] = useState<Set<string>>(new Set())
+  const pendingCraftBridge = useAppStore((s) => s.pendingCraftBridge)
+  const clearCraftBridge = useAppStore((s) => s.clearCraftBridge)
+  useEffect(() => {
+    if (!pendingCraftBridge) return
+    if (craftClassByCode.has(pendingCraftBridge.baseCode)) {
+      setCode(pendingCraftBridge.baseCode)
+      setCategory(pendingCraftBridge.category)
+      setIlvl(pendingCraftBridge.itemLevel)
+      setTargetKeys([...pendingCraftBridge.targetKeys])
+      setRowTier({ ...pendingCraftBridge.rowTier })
+      setExistingKeys([])
+      setFracturedKey(null)
+      setTagFilter(new Set())
+      setCollapsed(true)
+    }
+    clearCraftBridge()
+  }, [pendingCraftBridge, clearCraftBridge])
   useEffect(() => {
     persisted.code = code
     persisted.category = category

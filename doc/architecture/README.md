@@ -45,6 +45,7 @@ IPC 通道与 renderer 可见 API 的唯一类型来源是 `desktop/src/shared/i
 - [数据与管线](data-pipeline.md)
 - [数据库设计](database/design.md)
 - [做装求解器](crafting-solver.md)
+- [热门 Build 模块](builds.md)
 
 ## 参考
 

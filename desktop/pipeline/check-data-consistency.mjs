@@ -1,8 +1,8 @@
 /**
- * game.db 健康检查（Schema v5、26 表 + 5 热点二级索引；PRAGMA user_version=5；设计见 doc/architecture/database/design.md）
+ * game.db 健康检查（Schema v6、30 表 + 8 热点二级索引；PRAGMA user_version=6；设计见 doc/architecture/database/design.md）
  * 表清单/结构以 pipeline/lib/schema.mjs 为准，采用结构不变量 + 基线相对跌幅门控（baseline-counts.json）。
  * 校验项：
- *   1. user_version=5、5 个热点二级索引、26 张表存在且行数相对基线无异常跌幅；modifier_stat 各 in_* 列非空且无孤立行；
+ *   1. user_version=6、8 个热点二级索引、30 张表存在且行数相对基线无异常跌幅；modifier_stat 各 in_* 列非空且无孤立行；
  *   2. PRAGMA foreign_key_check 干净（无外键违规，覆盖 item 脊柱 + item_ref + 各 detail 子表 + modifier 域）；
  *   3. modifier.text_cn 覆盖率阈值（低于即失败，退出码 1）；
  *   4. 物品域详情表（item_skill_effect/item_gem_detail/item_currency_detail/item_unique_detail/
@@ -26,21 +26,26 @@ const DB_PATH = process.env.POT_CHECK_DATA_DB || join(ROOT, '../shared/data/game
 const BASELINE_PATH = join(ROOT, '../shared/data/baseline-counts.json')
 const ACCEPT_BASELINE = process.argv.includes('--accept-baseline')
 
-// 现行 26 表（物品域 9 / 词缀与做装域 8 / 交易与查找域 5 / 异界标记 3 / 单行 1），existence+非空核心校验。
+// 现行 30 表（物品域 9 / 词缀与做装域 8 / 交易与查找域 5 / 异界标记 3 / 热门Build 4 / 单行 1），existence+非空核心校验。
 const EXPECTED_TABLES = [
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
   'modifier_stat_group', 'modifier_stat', 'modifier_family', 'modifier', 'modifier_tag',
   'modifier_exclusion', 'modifier_weight', 'modifier_pool',
   'trade_item', 'item_term',
-  'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'atlas_map', 'meta'
+  'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'atlas_map',
+  'build_archetype', 'build_entry', 'build_stage', 'build_slot_item',
+  'meta'
 ]
 const REQUIRED_INDEXES = [
   'idx_item_ref_item_id',
   'idx_modifier_class_pool',
   'idx_modifier_stat_hash',
   'idx_currency_effect_class',
-  'idx_modifier_tag_source'
+  'idx_modifier_tag_source',
+  'idx_build_entry_track',
+  'idx_build_stage_build',
+  'idx_build_slot_stage'
 ]
 const STAT_IN_COLS = [
   'in_pseudo', 'in_explicit', 'in_implicit', 'in_fractured', 'in_crafted',
@@ -320,8 +325,8 @@ if (existing.has('modifier')) {
   else fail(`modifier.fixed 标记异常：共 ${n} 行，带范围 ${ranged ?? 0} 行，项链召唤生物技能等级 ${minion ?? 0} 行`)
 }
 
-// 4.4 搜索串：item / modifier / item_currency_effect / item_class / modifier_stat 每行都要有 search_key（两端搜索框只查这一列）
-for (const t of ['item', 'modifier', 'item_currency_effect', 'item_class', 'modifier_stat']) {
+// 4.4 搜索串：item / modifier / item_currency_effect / item_class / modifier_stat / build_archetype / build_entry 每行都要有 search_key（两端搜索框只查这一列）
+for (const t of ['item', 'modifier', 'item_currency_effect', 'item_class', 'modifier_stat', 'build_archetype', 'build_entry']) {
   if (!existing.has(t)) continue
   const miss = db.prepare(`SELECT COUNT(*) n FROM ${t} WHERE search_key IS NULL OR search_key = ''`).get().n
   if (miss === 0) console.log(`[check-data] ✓ ${t}.search_key 全部非空`)
@@ -414,6 +419,47 @@ if (existing.has('atlas_map')) {
   if (blank.length) fail(`异界地图缺名称：${blank.map((r) => r.area_id).join(', ')}`)
   if (maps >= 80) console.log(`[check-data] ✓ 异界地图 ${maps} 张`)
   else fail(`异界地图只有 ${maps} 张（应约 90 张）；请运行 node pipeline/build-atlas-marks/index.mjs`)
+}
+
+// 7. 热门 Build 域（Schema v6）：双轨齐全、双阶段齐全、JSON 可解析、暗金与黄装目标无断链
+if (existing.has('build_archetype') && existing.has('build_entry') && existing.has('build_stage') && existing.has('build_slot_item')) {
+  const tracks = Object.fromEntries(
+    db.prepare('SELECT track, COUNT(*) n FROM build_entry GROUP BY track').all().map((r) => [r.track, r.n])
+  )
+  if ((tracks.standard ?? 0) >= 12 && (tracks.season ?? 0) >= 12) {
+    console.log(`[check-data] ✓ 热门 Build 双轨齐全：Standard ${tracks.standard} 条 / Season ${tracks.season} 条`)
+  } else {
+    fail(`热门 Build 双轨数量不足：Standard=${tracks.standard ?? 0}, Season=${tracks.season ?? 0}（各应 ≥ 12）`)
+  }
+  const stageKeys = new Set(db.prepare('SELECT DISTINCT stage_key FROM build_stage').all().map((r) => r.stage_key))
+  for (const k of ['starter', 'endgame_budget', 'endgame_bis']) {
+    if (!stageKeys.has(k)) fail(`热门 Build 缺少阶段类型：${k}`)
+  }
+  const badUnique = db.prepare("SELECT COUNT(*) n FROM build_slot_item WHERE item_kind='unique' AND item_id IS NULL").get().n
+  if (badUnique === 0) console.log('[check-data] ✓ build_slot_item 全部暗金槽均强引用 item.id')
+  else fail(`build_slot_item 有 ${badUnique} 个暗金槽缺 item_id`)
+
+  const badRare = db.prepare("SELECT COUNT(*) n FROM build_slot_item WHERE item_kind='rare_craft' AND (base_code IS NULL OR craft_targets_json IS NULL)").get().n
+  if (badRare === 0) console.log('[check-data] ✓ build_slot_item 全部黄装槽均带 base_code 与做装目标')
+  else fail(`build_slot_item 有 ${badRare} 个黄装槽缺 base_code 或 craft_targets_json`)
+
+  let badJson = 0
+  for (const row of db.prepare('SELECT id, skill_groups_json, ascendancy_order_json, keystones_json FROM build_stage').all()) {
+    try {
+      const sgs = JSON.parse(row.skill_groups_json)
+      JSON.parse(row.ascendancy_order_json)
+      JSON.parse(row.keystones_json)
+      if (!Array.isArray(sgs) || sgs.length === 0) badJson++
+    } catch { badJson++ }
+  }
+  for (const row of db.prepare("SELECT id, craft_targets_json FROM build_slot_item WHERE item_kind='rare_craft'").all()) {
+    try {
+      const targets = JSON.parse(row.craft_targets_json)
+      if (!Array.isArray(targets) || targets.length === 0) badJson++
+    } catch { badJson++ }
+  }
+  if (badJson === 0) console.log('[check-data] ✓ build_stage / build_slot_item 结构化 JSON 全部合法')
+  else fail(`热门 Build 存在 ${badJson} 条非法或空 JSON 载荷`)
 }
 
 const metaSnap = existing.has('meta')

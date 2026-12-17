@@ -188,18 +188,18 @@ writeFileSync(TERMS_PATH, JSON.stringify({ version, terms }, null, 2))
   const gameDb = freshGameDb()
   const craftCurrencyNames = loadCraftCurrencyNames()
   writeModifierDb(gameDb, modifierJson, craftCurrencyNames)
-  // 若本机暂未重跑 build-atlas-marks，先从 game.db.prev 承接异界三表，避免空表；后续跑 pipeline:atlas 会全量覆盖
+  // 若本机暂未重跑 build-atlas-marks / build-builds，先从 game.db.prev 承接异界与 Build 表，避免空表；后续跑对应 pipeline 会全量覆盖
   const prevPath = GAME_DB_PATH + '.prev'
   if (existsSync(prevPath)) {
     try {
       gameDb.prepare('ATTACH DATABASE ? AS prev').run(prevPath)
-      for (const tbl of ['atlas_mark_affix', 'expedition_rumour', 'atlas_map']) {
+      for (const tbl of ['atlas_mark_affix', 'expedition_rumour', 'atlas_map', 'build_archetype', 'build_entry', 'build_stage', 'build_slot_item']) {
         const exists = gameDb.prepare("SELECT 1 FROM prev.sqlite_master WHERE type='table' AND name=?").get(tbl)
         if (exists) gameDb.exec(`INSERT OR IGNORE INTO main.${tbl} SELECT * FROM prev.${tbl}`)
       }
       gameDb.exec('DETACH DATABASE prev')
     } catch (e) {
-      console.warn('  ⚠ 从 game.db.prev 承接异界表失败（可后续重跑 pipeline:atlas）:', e instanceof Error ? e.message : e)
+      console.warn('  ⚠ 从 game.db.prev 承接异界/Build 表失败（可后续重跑 pipeline:atlas / pipeline:builds）:', e instanceof Error ? e.message : e)
     }
   }
   gameDb.close()

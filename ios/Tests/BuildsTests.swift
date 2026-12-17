@@ -1,0 +1,59 @@
+// 热门 Build Swift 单元测试：真库 Schema v6 读取、双轨/双阶段筛选、暗金实时估价、poe.ninja 外链与市集查询生成。
+// author: wangjie
+import Foundation
+import Testing
+@testable import Pot
+
+@Suite("热门 Build")
+struct BuildsTests {
+    @Test("真实 game.db 读取 v6 Build 目录与双轨不变量")
+    func loadCatalogFromBundleDB() throws {
+        guard let path = Bundle(for: BundleFinder.self).path(forResource: "game", ofType: "db")
+            ?? Bundle.main.path(forResource: "game", ofType: "db") else {
+            return
+        }
+        let api = GameDataApi(db: try GameDB(path: path))
+        let cat = try api.buildsCatalog()
+        #expect(cat.archetypes.count >= 15)
+        let season = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "")
+        let standard = filterBuilds(catalog: cat, track: "standard", scope: "all", classCode: "all", query: "")
+        #expect(season.count >= 15)
+        #expect(standard.count >= 15)
+        #expect(!cat.gems.isEmpty)
+        #expect(!cat.uniques.isEmpty)
+
+        // 拼音首字母与中英文搜索均可命中锐眼闪电箭矢
+        let hitCn = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "闪电箭")
+        let hitPy = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "rys")
+        #expect(hitCn.contains { $0.archetypeId == "deadeye-lightning-arrow" })
+        #expect(hitPy.contains { $0.archetypeId == "deadeye-lightning-arrow" })
+
+        // 暗金实时造价与市集查询构造
+        if let la = season.first(where: { $0.archetypeId == "deadeye-lightning-arrow" }),
+           let bis = la.stages.first(where: { $0.stageKey == "endgame_bis" }),
+           let arch = cat.archetypeById[la.archetypeId] {
+            let cost = computeStageUniqueCost(
+                stage: bis,
+                uniques: cat.uniques,
+                priceByNameLower: ["headhunter": 3600, "hyrri's ire": 120],
+                divinePrice: 120
+            )
+            #expect(cost.requiredEx == 3600)
+            #expect(cost.requiredDiv == 30)
+            #expect(formatBuildCost(ex: cost.requiredEx, divinePrice: 120) == "30d")
+
+            let url = buildNinjaURL(entry: la, archetype: arch)
+            #expect(url?.absoluteString.contains("poe.ninja/poe2/builds/conquerors") == true)
+            #expect(url?.absoluteString.contains("Deadeye") == true)
+
+            if let rareSlot = bis.slots.first(where: { $0.itemKind == "rare_craft" }) {
+                let mq = rareSlotMarketQuery(slot: rareSlot, tradeCategoryByClass: cat.tradeCategoryByClass)
+                #expect(mq != nil)
+                #expect(mq?.rarity == "rare")
+                #expect(!(mq?.conds.isEmpty ?? true))
+            }
+        }
+    }
+}
+
+private final class BundleFinder {}

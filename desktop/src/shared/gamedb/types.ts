@@ -7,6 +7,7 @@
  */
 import type { ModStatRow } from '../modifier'
 import type { AtlasMarksData } from '../atlas-marks'
+import type { BuildsCatalog } from '../builds/types'
 
 /** 词库区块类型（与旧 modifier.json 各段等价） */
 export interface ModFilterOption {
@@ -167,5 +168,7 @@ export interface GameData {
   craft: CraftData
   /** 异界标记：可标记词缀池 + 岛屿传言（game.db atlas_mark_affix / expedition_rumour） */
   atlasMarks: AtlasMarksData
+  /** 热门 Build：原型母版 + Standard/Season 双轨条目 + 预连接宝石与暗金元信息（Schema v6） */
+  builds: BuildsCatalog
   meta: Record<string, string>
 }

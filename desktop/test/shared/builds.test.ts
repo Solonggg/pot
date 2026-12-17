@@ -1,0 +1,268 @@
+/**
+ * 热门 Build 领域单元测试：
+ *   1. 真实 shared/data/game.db（Schema v6）全量读取与双轨/双阶段完整性；
+ *   2. 全部内置黄装槽 100% 通过 CraftSim 做装池与可行性校验；
+ *   3. 实时暗金造价核算（必需/可选拆分与 ex/div 换算）；
+ *   4. PoB2 Base64 + Zlib XML 解码与 pobb.in 识别；
+ *   5. PoE2 1.0.0 游戏内 `.build` JSON 导出结构验证；
+ *   6. poe.ninja 深链、正则工具桥接与过滤器规则同步（通过 generateFilter 语法验证）。
+ * author: wangjie
+ */
+import { describe, it, expect, beforeAll } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { deflateSync, inflateSync } from 'node:zlib'
+import initSqlJs from 'sql.js'
+import { loadGameData } from '@shared/gamedb/load'
+import type { GameData } from '@shared/gamedb/types'
+import { craftFeasibility } from '@shared/craft-solver/feasibility'
+import type { TargetAffixSpec } from '@shared/craft-solver/types'
+import { DEFAULT_ITEM_FILTER } from '@shared/filter/model'
+import { generateFilter, validateFilter } from '@shared/filter/generate'
+import {
+  applyBuildFilterHighlight,
+  buildEntryToIngameFile,
+  buildNinjaUrl,
+  buildToRegexBridge,
+  computeBuildCostOverview,
+  computeStageCost,
+  decodePobBase64Payload,
+  formatBuildCost,
+  parsePobXml,
+  personalBuildToIngameFile,
+  pobXmlToPersonalBuild,
+  resolvePobbinRawUrl,
+  sanitizeBuildFileSlug,
+  slotToCraftBridge,
+  type BuildPriceIndex
+} from '@shared/builds'
+
+const DB_PATH = resolve(__dirname, '../../../shared/data/game.db')
+
+let gameData: GameData
+
+beforeAll(async () => {
+  const SQL = await initSqlJs()
+  const db = new SQL.Database(readFileSync(DB_PATH))
+  try {
+    gameData = loadGameData(db)
+  } finally {
+    db.close()
+  }
+})
+
+describe('热门 Build 真库加载与做装联动（Schema v6）', () => {
+  it('加载双轨 Build 目录（Standard + Season 1.0）及预连接宝石/暗金', () => {
+    const { archetypes, entries, gems, uniques } = gameData.builds
+    expect(archetypes.length).toBeGreaterThanOrEqual(15)
+    const season = entries.filter((e) => e.track === 'season')
+    const standard = entries.filter((e) => e.track === 'standard')
+    expect(season.length).toBeGreaterThanOrEqual(15)
+    expect(standard.length).toBeGreaterThanOrEqual(15)
+    expect(Object.keys(gems).length).toBeGreaterThan(60)
+    expect(Object.keys(uniques).length).toBeGreaterThan(25)
+
+    // Season 条目应含 poe.ninja 统计与 Patch Delta，Standard 至少包含多种兼容状态
+    expect(season.every((e) => e.ninjaStats !== null && e.patchDelta !== null)).toBe(true)
+    const stdStatuses = new Set(standard.map((e) => e.status))
+    expect(stdStatuses.has('active')).toBe(true)
+    expect(stdStatuses.has('needs_update')).toBe(true)
+    expect(stdStatuses.has('archived')).toBe(true)
+
+    // 衔接类型齐全（直通 / 转型 / 纯后期二号机）
+    const transitions = new Set(season.map((e) => e.transitionType))
+    expect(transitions.has('direct')).toBe(true)
+    expect(transitions.has('pivot')).toBe(true)
+    expect(transitions.has('endgame_only')).toBe(true)
+  })
+
+  it('全部内置黄装槽在 CraftSim 真实词缀池中 100% 命中且可求解', () => {
+    const classByCode = new Map(gameData.craft.classes.map((c) => [c.code, c]))
+    let rareSlotCount = 0
+
+    for (const entry of gameData.builds.entries) {
+      for (const stage of entry.stages) {
+        for (const slot of stage.slots) {
+          if (slot.itemKind !== 'rare_craft') continue
+          rareSlotCount++
+          const payload = slotToCraftBridge(entry, slot, entry.title.en)
+          expect(payload, `${entry.id}/${slot.id}`).not.toBeNull()
+          const cls = classByCode.get(payload!.baseCode)
+          expect(cls, `missing craft class ${payload!.baseCode}`).toBeDefined()
+
+          const modKeyOf = (m: { statId: string | null; textEn: string }): string =>
+            m.statId || 't:' + m.textEn.toLowerCase().replace(/[0-9]/g, '').replace(/[()[\]+%.,\-–—]/g, ' ').replace(/\s+/g, ' ').trim()
+
+          const normalPool = [
+            ...cls!.prefix.map((m) => ({ statId: modKeyOf(m), family: m.family, gen: 'prefix' as const, tier: m.tier, ilvl: m.ilvl, weight: Math.max(1, m.weight), tags: [] })),
+            ...cls!.suffix.map((m) => ({ statId: modKeyOf(m), family: m.family, gen: 'suffix' as const, tier: m.tier, ilvl: m.ilvl, weight: Math.max(1, m.weight), tags: [] }))
+          ]
+          const targets: TargetAffixSpec[] = slot.craftTargets.map((ct, idx) => ({
+            targetId: `t${idx}`,
+            statId: ct.modKey,
+            family: ct.family,
+            gen: ct.gen,
+            label: ct.labelEn,
+            tier: { mode: 'minimum', tier: ct.tier },
+            source: 'normal',
+            required: true
+          }))
+
+          const feas = craftFeasibility(
+            targets,
+            { normal: normalPool, desecrated: [], essence: [], socket: [] },
+            payload!.itemLevel
+          )
+          expect(feas.legal, `不可打造槽位 ${entry.id}/${slot.id}: ${feas.reasons.join('; ')}`).toBe(true)
+        }
+      }
+    }
+    expect(rareSlotCount).toBeGreaterThan(200)
+  })
+})
+
+describe('实时暗金估价与格式化', () => {
+  it('按必需/可选暗金汇总 ex 与 div 造价', () => {
+    const la = gameData.builds.entries.find((e) => e.id === 's10-deadeye-lightning-arrow')!
+    const bis = la.stages.find((s) => s.stageKey === 'endgame_bis')!
+    const prices: BuildPriceIndex = {
+      league: 'Conquerors of Wraeclast',
+      syncedAt: '2026-12-16T00:00:00Z',
+      divinePrice: 120,
+      byNameLower: {
+        headhunter: { nameEn: 'Headhunter', priceEx: 4800, quantity: 32, history: [] },
+        "hyrri's ire": { nameEn: "Hyrri's Ire", priceEx: 180, quantity: 14, history: [] },
+        'against the darkness': { nameEn: 'Against the Darkness', priceEx: 600, quantity: 9, history: [] }
+      }
+    }
+
+    const summary = computeStageCost(bis, gameData.builds.uniques, prices)
+    expect(summary.requiredEx).toBe(4800)
+    expect(summary.requiredDiv).toBe(40)
+    expect(summary.optionalEx).toBe(780)
+    expect(summary.totalEx).toBe(5580)
+    expect(summary.mostExpensive?.nameEn).toBe('Headhunter')
+
+    const overview = computeBuildCostOverview(la, gameData.builds.uniques, prices)
+    expect(overview.hasPrices).toBe(true)
+    expect(overview.bisDiv).toBe(40)
+    expect(formatBuildCost(4800, 40, 120)).toBe('40d')
+    expect(formatBuildCost(45, 45 / 120, 120)).toBe('45e')
+    expect(formatBuildCost(0, 0, 120)).toBe('0e')
+  })
+})
+
+describe('PoB2 / pobb.in 解析与 PoE2 1.0 .build 导出', () => {
+  const SAMPLE_XML = `<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding>
+  <Build className="Ranger" ascendClassName="Deadeye" level="94"/>
+  <Notes>Conquerors 1.0 Lightning Arrow test note</Notes>
+  <Skills>
+    <Skill label="Main Clear" enabled="true">
+      <Gem nameSpec="Lightning Arrow" skillId="LightningArrow" enabled="true"/>
+      <Gem nameSpec="Rapid Attacks II" skillId="SupportRapidAttacksTwo" enabled="true"/>
+      <Gem nameSpec="Fork" skillId="SupportFork" enabled="true"/>
+    </Skill>
+  </Skills>
+  <Items>
+    <Item id="1">
+Rarity: UNIQUE
+Headhunter
+Heavy Belt
+    </Item>
+    <Slot name="Belt" itemId="1"/>
+  </Items>
+  <Tree>
+    <Spec nodes="101,202,303,404"/>
+  </Tree>
+</PathOfBuilding>`
+
+  it('URL-safe Base64 + Zlib 往返解码并绑定本地 game.db ID', () => {
+    const compressed = deflateSync(Buffer.from(SAMPLE_XML, 'utf8'))
+    const urlSafeCode = compressed.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '')
+    const rawBytes = decodePobBase64Payload(urlSafeCode)
+    const xml = inflateSync(rawBytes).toString('utf8')
+    const parsed = parsePobXml(xml)
+
+    expect(parsed.className).toBe('Ranger')
+    expect(parsed.ascendancy).toBe('Deadeye')
+    expect(parsed.level).toBe(94)
+    expect(parsed.passiveNodeIds).toEqual(['101', '202', '303', '404'])
+    expect(parsed.skillGroups[0].gems.map((g) => g.name)).toEqual(['Lightning Arrow', 'Rapid Attacks II', 'Fork'])
+    expect(parsed.uniques[0]).toEqual({ slot: 'Belt', name: 'Headhunter', baseType: 'Heavy Belt' })
+
+    const gemMap = new Map(Object.values(gameData.builds.gems).map((g) => [g.nameEn.toLowerCase(), g]))
+    const uniqueMap = new Map(Object.values(gameData.builds.uniques).map((u) => [u.nameEn.toLowerCase(), u]))
+
+    const { entry, warnings } = pobXmlToPersonalBuild(
+      parsed,
+      {
+        gemIdByNameLower: (n) => {
+          const g = gemMap.get(n)
+          return g ? { id: g.id, gemKind: g.gemKind } : null
+        },
+        uniqueIdByNameLower: (n) => uniqueMap.get(n)?.id ?? null
+      },
+      { source: 'pob2', rawPobCode: urlSafeCode }
+    )
+    expect(warnings).toEqual([])
+    expect(entry.skillGroups[0].activeItemId).not.toBeNull()
+    expect(entry.uniqueNames[0].itemId).not.toBeNull()
+
+    // 导出个人导入为游戏内 .build JSON
+    const exported = personalBuildToIngameFile(entry)
+    expect(exported.version).toBe(1)
+    expect(exported.ascendancy).toBe('Deadeye')
+    expect(exported.passives).toEqual(['101', '202', '303', '404'])
+    expect(exported.skills[0].name).toBe('Lightning Arrow')
+    expect(exported.inventory_slots[0].name).toBe('Headhunter')
+  })
+
+  it('正确识别 pobb.in 链接并生成 raw 端点', () => {
+    expect(resolvePobbinRawUrl('https://pobb.in/AbCd_1234')).toBe('https://pobb.in/AbCd_1234/raw')
+    expect(resolvePobbinRawUrl('eNrt1234')).toBeNull()
+    expect(sanitizeBuildFileSlug('Deadeye / Lightning: Arrow*')).toBe('Deadeye-Lightning-Arrow')
+  })
+
+  it('内置 Build 导出符合 PoE2 1.0.0 .build 规范', () => {
+    const entry = gameData.builds.entries.find((e) => e.id === 's10-deadeye-lightning-arrow')!
+    const arch = gameData.builds.archetypes.find((a) => a.id === entry.archetypeId)!
+    const stage = entry.stages[0]
+    const file = buildEntryToIngameFile(entry, arch, stage, gameData.builds.uniques, buildNinjaUrl(entry, arch))
+    expect(file.version).toBe(1)
+    expect(file.ascendancy).toBe('Deadeye')
+    expect(file.skills.length).toBeGreaterThan(0)
+    expect(file.inventory_slots.length).toBeGreaterThan(0)
+  })
+})
+
+describe('生态联动（poe.ninja / Regex / Filter）', () => {
+  it('构造 poe.ninja URL、正则桥接载荷并生成合法 .filter 规则', () => {
+    const entry = gameData.builds.entries.find((e) => e.id === 's10-deadeye-lightning-arrow')!
+    const arch = gameData.builds.archetypes.find((a) => a.id === entry.archetypeId)!
+    const starter = entry.stages[0]
+
+    const url = buildNinjaUrl(entry, arch, 'Conquerors of Wraeclast')
+    expect(url).toContain('https://poe.ninja/poe2/builds/conquerors')
+    expect(url).toContain('class=Deadeye')
+
+    const rxStarter = buildToRegexBridge(entry, arch, starter, 'starter', 'en', entry.title.en)
+    expect(rxStarter.scene).toBe('vendor')
+    expect(rxStarter.exclude).toBe(false)
+    expect(rxStarter.rawTerms.length).toBeGreaterThan(0)
+
+    const rxAvoid = buildToRegexBridge(entry, arch, starter, 'avoid_maps', 'tw', entry.title.tw)
+    expect(rxAvoid.scene).toBe('waystone')
+    expect(rxAvoid.exclude).toBe(true)
+    expect(rxAvoid.rawTerms.length).toBeGreaterThan(0)
+
+    const { nextConfig, gearClasses, uniqueBases } = applyBuildFilterHighlight(arch, DEFAULT_ITEM_FILTER)
+    expect(gearClasses).toContain('Bows')
+    expect(uniqueBases.length).toBeGreaterThan(0)
+    expect(validateFilter(nextConfig)).toEqual([])
+    const text = generateFilter('late', nextConfig, { pack: null, files: new Set(), cnName: () => undefined })
+    expect(text).toContain('# Pot build-gear')
+    expect(text).toContain('# Pot build-uniques')
+    expect(text).toContain('"Bows"')
+  })
+})

@@ -28,6 +28,8 @@ const EXPECTED_TABLES = [
   'trade_item', 'item_term', 'market_filter', 'market_filter_option', 'league',
   // 异界标记 3
   'atlas_mark_affix', 'expedition_rumour', 'atlas_map',
+  // 热门 Build 4
+  'build_archetype', 'build_entry', 'build_stage', 'build_slot_item',
   // 单行 1
   'meta'
 ]
@@ -41,11 +43,14 @@ const REQUIRED_INDEXES = [
   'idx_modifier_class_pool',
   'idx_modifier_stat_hash',
   'idx_currency_effect_class',
-  'idx_modifier_tag_source'
+  'idx_modifier_tag_source',
+  'idx_build_entry_track',
+  'idx_build_stage_build',
+  'idx_build_slot_stage'
 ]
 const sumCol = (c: string): number => (db.prepare(`SELECT SUM(${c}) s FROM modifier_stat`).get() as { s: number }).s ?? 0
 
-describe('game.db 结构与不变量（Schema v5）', () => {
+describe('game.db 结构与不变量（Schema v6）', () => {
   it('全部预期表存在且行数 > 0', () => {
     const existing = new Set(
       (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
@@ -70,15 +75,15 @@ describe('game.db 结构与不变量（Schema v5）', () => {
     expect(existing.has('stat_group_map')).toBe(false)
   })
 
-  it('user_version = 5 且 meta 含版本标识', () => {
+  it('user_version = 6 且 meta 含版本标识', () => {
     const r = db.prepare('PRAGMA user_version').get() as { user_version: number }
-    expect(r.user_version).toBe(5)
+    expect(r.user_version).toBe(6)
     const meta = Object.fromEntries(
       (db.prepare('SELECT key, value FROM meta').all() as { key: string; value: string }[]).map((x) => [x.key, x.value])
     )
     expect(meta.game_version).toBeTruthy()
     expect(meta.data_rev).toBeTruthy()
-    expect(meta.schema_version).toBe('5')
+    expect(meta.schema_version).toBe('6')
   })
 
   it('item_class v5 元数据列齐全（is_coarse / craftable / trade_category / bone_part / rare_cap / cls_slug）', () => {

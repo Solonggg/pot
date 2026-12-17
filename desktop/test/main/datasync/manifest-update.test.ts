@@ -15,30 +15,30 @@ const REMOTE_BASE: RemoteManifest = {
   manifestVersion: 1,
   gameVersion: '1.0.0',
   dataRev: '20261215.1',
-  schemaVersion: 5,
+  schemaVersion: 6,
   db: { path: 'shared/data/game.db', sha256: 'abc', size: 22_000_000 }
 }
 
 describe('manifest-update 纯逻辑', () => {
   it('evaluateManifestCheck：正确识别有更新、已最新与 schema 不兼容', () => {
-    const upd = evaluateManifestCheck({ gameVersion: '0.5.5', dataRev: '20261214.1', schemaVersion: 5 }, REMOTE_BASE, 5)
+    const upd = evaluateManifestCheck({ gameVersion: '0.5.5', dataRev: '20261214.1', schemaVersion: 6 }, REMOTE_BASE, 6)
     expect(upd.ok).toBe(true)
     expect(upd.hasUpdate).toBe(true)
     expect(upd.schemaCompatible).toBe(true)
 
-    const same = evaluateManifestCheck({ gameVersion: '1.0.0', dataRev: '20261215.1', schemaVersion: 5 }, REMOTE_BASE, 5)
+    const same = evaluateManifestCheck({ gameVersion: '1.0.0', dataRev: '20261215.1', schemaVersion: 6 }, REMOTE_BASE, 6)
     expect(same.hasUpdate).toBe(false)
     expect(same.schemaCompatible).toBe(true)
 
-    const olderRemote = evaluateManifestCheck({ gameVersion: '1.0.0', dataRev: '20261216.1', schemaVersion: 5 }, REMOTE_BASE, 5)
+    const olderRemote = evaluateManifestCheck({ gameVersion: '1.0.0', dataRev: '20261216.1', schemaVersion: 6 }, REMOTE_BASE, 6)
     expect(olderRemote.hasUpdate).toBe(false)
     expect(isNewerDataRev('20261214.10', '20261214.2')).toBe(true)
     expect(isNewerDataRev('20261214.2', '20261214.10')).toBe(false)
 
     const newerSchema = evaluateManifestCheck(
-      { gameVersion: '0.5.5', dataRev: '20261214.1', schemaVersion: 5 },
-      { ...REMOTE_BASE, schemaVersion: 6 },
-      5
+      { gameVersion: '0.5.5', dataRev: '20261214.1', schemaVersion: 6 },
+      { ...REMOTE_BASE, schemaVersion: 7 },
+      6
     )
     expect(newerSchema.hasUpdate).toBe(true)
     expect(newerSchema.schemaCompatible).toBe(false)

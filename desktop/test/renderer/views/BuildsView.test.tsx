@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+/**
+ * 热门 Build 视图交互测试：双轨切换、阶段切换、搜索、收藏、模拟做装/正则/过滤器桥接、.build 导出与 PoB2 导入弹窗。
+ * author: wangjie
+ */
+import { describe, it, expect, vi, beforeEach, afterEach, beforeAll } from 'vitest'
+import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/react'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import initSqlJs from 'sql.js'
+import { loadGameData } from '@shared/gamedb/load'
+import { initGameData } from '@/modifier/init'
+import { BuildsView } from '@/views/BuildsView'
+import { useAppStore } from '@/store'
+import { DEFAULT_BUILD_USER_STATE } from '@shared/builds'
+import type { AppSettings } from '@shared/auth'
+
+const DB_PATH = resolve(__dirname, '../../../../shared/data/game.db')
+
+beforeAll(async () => {
+  const SQL = await initSqlJs()
+  const db = new SQL.Database(readFileSync(DB_PATH))
+  try {
+    initGameData(loadGameData(db))
+  } finally {
+    db.close()
+  }
+})
+
+let exportMock: ReturnType<typeof vi.fn>
+let openExtMock: ReturnType<typeof vi.fn>
+let saveStateMock: ReturnType<typeof vi.fn>
+let saveSettingsMock: ReturnType<typeof vi.fn>
+
+beforeEach(() => {
+  exportMock = vi.fn(async () => ({ ok: true, fileName: 'deadeye-lightning-arrow-starter.build', filePath: '/tmp/a.build' }))
+  openExtMock = vi.fn(async () => ({ ok: true }))
+  saveStateMock = vi.fn(async (st) => st)
+  saveSettingsMock = vi.fn(async (s: AppSettings) => s)
+
+  Object.defineProperty(window, 'pot', {
+    configurable: true,
+    value: {
+      platform: 'darwin',
+      settings: { save: saveSettingsMock },
+      prices: { leagueChanged: vi.fn() },
+      builds: {
+        state: vi.fn(async () => ({ ...DEFAULT_BUILD_USER_STATE })),
+        saveState: saveStateMock,
+        prices: vi.fn(async () => ({
+          league: 'Conquerors of Wraeclast',
+          syncedAt: '2026-12-16T00:00:00Z',
+          divinePrice: 120,
+          byNameLower: {
+            headhunter: { nameEn: 'Headhunter', priceEx: 4800, quantity: 20, history: [] }
+          }
+        })),
+        importPob: vi.fn(async () => ({ ok: false, error: 'invalid' })),
+        exportIngame: exportMock,
+        openExternal: openExtMock
+      }
+    }
+  })
+
+  useAppStore.setState({
+    view: 'builds',
+    lang: 'cn',
+    league: 'Conquerors of Wraeclast',
+    pendingCraftBridge: null,
+    pendingRegexBridge: null,
+    pendingFilterRuleId: null
+  })
+})
+
+afterEach(() => {
+  cleanup()
+})
+
+describe('BuildsView', () => {
+  it('默认展示 Season 1.0 当季验证列表，支持切换 Standard 与拼音/中文搜索', async () => {
+    render(<BuildsView lang="cn" />)
+
+    expect(screen.getByRole('heading', { name: '锐眼闪电箭矢' })).toBeTruthy()
+    expect(screen.getByText(/本季核心改动/)).toBeTruthy()
+
+    // 切到 Standard 常驻经典轨道
+    fireEvent.click(screen.getByRole('tab', { name: '常驻经典' }))
+    expect(screen.queryByText(/本季核心改动/)).toBeNull()
+
+    // 拼音首字母搜索巫妖
+    const search = screen.getByRole('searchbox')
+    fireEvent.change(search, { target: { value: 'wyjh' } })
+    expect(screen.getByRole('heading', { name: '巫妖精华吸取瘟疫' })).toBeTruthy()
+  })
+
+  it('支持切换阶段、一键跳转模拟做装 / 正则工具 / 过滤器以及导出 .build', async () => {
+    render(<BuildsView lang="cn" />)
+
+    // 切到巅峰毕业阶段并看到 Headhunter 实时估价
+    fireEvent.click(screen.getByRole('tab', { name: /巅峰毕业/ }))
+    await waitFor(() => {
+      expect(screen.getAllByText('40d').length).toBeGreaterThan(0)
+    })
+
+    // 点击黄装槽的「模拟做装 →」触发 CraftSim 桥接
+    const craftBtns = screen.getAllByRole('button', { name: /模拟做装/ })
+    fireEvent.click(craftBtns[0])
+    expect(useAppStore.getState().view).toBe('craftsim')
+    expect(useAppStore.getState().pendingCraftBridge?.baseCode).toBe('Bow')
+
+    // 点击「生成避坑洗图正则 →」触发 Regex 桥接
+    fireEvent.click(screen.getByRole('button', { name: /生成避坑洗图正则/ }))
+    expect(useAppStore.getState().view).toBe('regex')
+    expect(useAppStore.getState().pendingRegexBridge?.scene).toBe('waystone')
+    expect(useAppStore.getState().pendingRegexBridge?.exclude).toBe(true)
+
+    // 点击「导出游戏 .build」调用主进程导出
+    fireEvent.click(screen.getByRole('button', { name: '导出游戏 .build' }))
+    await waitFor(() => expect(exportMock).toHaveBeenCalledTimes(1))
+
+    // 点击「同步底材高亮到过滤器」写回设置并跳转过滤器
+    fireEvent.click(screen.getByRole('button', { name: '同步底材高亮到过滤器' }))
+    await waitFor(() => expect(saveSettingsMock).toHaveBeenCalledTimes(1))
+    expect(useAppStore.getState().view).toBe('filter')
+    expect(useAppStore.getState().pendingFilterRuleId).toBe('build-gear')
+  })
+
+  it('支持收藏并打开 PoB2 导入弹窗', async () => {
+    render(<BuildsView lang="cn" />)
+
+    fireEvent.click(screen.getByRole('button', { name: /☆ 收藏/ }))
+    await waitFor(() => expect(saveStateMock).toHaveBeenCalled())
+
+    fireEvent.click(screen.getByRole('button', { name: '导入 PoB2 / pobb.in' }))
+    expect(screen.getByRole('dialog', { name: '导入 PoB2 / pobb.in 分享码' })).toBeTruthy()
+  })
+})

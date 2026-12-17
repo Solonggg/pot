@@ -3,6 +3,7 @@ import { join } from 'path'
 import { IPC, type WindowAction } from '@shared/ipc'
 import { registerRegexPresetsIpc } from './regex-presets'
 import { registerFilterIpc } from './filter'
+import { registerBuildsIpc } from './builds'
 import { registerPatchesIpc } from './patches'
 import { registerPricesIpc, sync as pricesSync } from './prices'
 import { registerSettingsIpc, loadSettings } from './settings'
@@ -111,6 +112,7 @@ app.whenReady().then(() => {
   warmFxCache()
   registerDataSyncIpc()
   registerFilterIpc()
+  registerBuildsIpc()
   // 启动即预热游戏数据单例（不 await，不阻塞窗口创建）
   ensureGameData().catch(() => {})
   // 物价后台同步调度：读 settings，缺失/超 4h 立即异步同步 + 30min tick（autoSyncPrices=false 不调度）

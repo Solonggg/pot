@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-16T17:50:34.310Z",
+  "updatedAt": "2026-12-17T04:18:58.782Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261216.2",
-  "schemaVersion": 5,
+  "dataRev": "20261216.3",
+  "schemaVersion": 6,
   "tables": {
     "item_class": 68,
     "item": 4630,
@@ -29,6 +29,10 @@
     "atlas_mark_affix": 141,
     "expedition_rumour": 20,
     "atlas_map": 131,
-    "meta": 9
+    "build_archetype": 17,
+    "build_entry": 34,
+    "build_stage": 100,
+    "build_slot_item": 410,
+    "meta": 10
   }
 }

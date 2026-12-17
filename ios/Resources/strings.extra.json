@@ -729,6 +729,11 @@
   "tw": "物價",
   "en": "Prices"
  },
+ "ios.builds.tab": {
+  "cn": "Build",
+  "tw": "Build",
+  "en": "Builds"
+ },
  "ios.craft.capPrefix": {
   "cn": "前缀{n}",
   "tw": "前綴{n}",

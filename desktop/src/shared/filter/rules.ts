@@ -99,6 +99,7 @@ export const RULES: Rule[] = [
   { id: 'logbook', section: 'maps', name: t('探险日志', '探險日誌', 'Expedition logbooks'), icon: I('endgamemap5'), conds: [cls('Expedition Logbook')], cells: cells('A', 'A', 'A', 'A'), voice: ['先祖秘藏日志', '先祖密藏日志'] },
 
   // ---- 传奇 ----
+  { id: 'build-uniques', section: 'uniques', name: t('BD 核心暗金底材', 'BD 核心傳奇底材', 'Build core unique bases'), icon: 'unique-icons/veilpiercer.webp', conds: [rarity('Unique'), base('Heavy Belt')], cells: cells('off', 'off', 'off', 'off'), voice: ['传奇装备', '金色传说'] },
   { id: 'uniq-twice', section: 'uniques', name: t('传奇 · 双重腐化', '傳奇 · 雙重腐化', 'Uniques · twice corrupted'), icon: 'unique-icons/veilpiercer.webp', conds: [rarity('Unique'), { key: 'twiceCorrupted', value: true }], cells: cells('B', 'B', 'B', 'B'), voice: ['双瓦传奇', '双瓦传奇装备'] },
   { id: 'uniq-vaal', section: 'uniques', name: t('瓦尔传奇', '瓦爾傳奇', 'Vaal uniques'), icon: 'unique-icons/veilpiercer.webp', conds: [rarity('Unique'), { key: 'vaalUnique', value: true }], cells: cells('B', 'B', 'B', 'B'), voice: ['瓦尔传奇', '瓦尔传奇装备'] },
   { id: 'uniq-quality', section: 'uniques', name: t('传奇 · 超品质', '傳奇 · 超品質', 'Uniques · over-quality'), icon: 'unique-icons/veilpiercer.webp', conds: [rarity('Unique'), num('quality', '>=', 21)], cells: cells('B', 'B', 'B', 'B') },
@@ -108,6 +109,7 @@ export const RULES: Rule[] = [
   { id: 'uniq-rest', section: 'uniques', name: t('其余传奇', '其餘傳奇', 'Other uniques'), icon: 'unique-icons/veilpiercer.webp', conds: [rarity('Unique')], cells: cells('E', 'E', 'E', 'E') },
 
   // ---- 装备 · 异界 ----
+  { id: 'build-gear', section: 'gear', name: t('BD 专属底材高亮', 'BD 專屬底材高亮', 'Build target gear bases'), icon: I('bow13'), conds: [cls('Bows', 'Quivers'), rarity('Normal', 'Magic', 'Rare'), num('itemLevel', '>=', 81)], cells: cells('off', 'off', 'off', 'off'), voice: ['高物等装备'] },
   { id: 'chance-base', section: 'gear', name: t('机会石底材', '機會石底材', 'Chance bases'), icon: I('belt09'), conds: [base('Heavy Belt', 'Utility Belt'), rarity('Normal'), NOT_CORRUPTED, NOT_MIRRORED], cells: cells('off', 'A', 'A', 'A'), voice: ['机会石底材'] },
   { id: 'eco-a', section: 'gear', name: t('经济底材 · 物等 82', '經濟底材 · 物等 82', 'Crafting bases · ilvl 82'), icon: I('goldring'), conds: [base(...P.ecoA), rarity('Normal'), num('itemLevel', '>=', 82), NOT_CORRUPTED, NOT_MIRRORED], cells: cells('off', 'A', 'A', 'B'), voice: ['高物等装备'] },
   { id: 'eco-b', section: 'gear', name: t('次级底材 · 物等 82', '次級底材 · 物等 82', 'Secondary bases · ilvl 82'), icon: I('goldring'), conds: [base(...P.ecoB), rarity('Normal'), num('itemLevel', '>=', 82), NOT_CORRUPTED, NOT_MIRRORED], cells: cells('off', 'B', 'B', 'C'), voice: ['高物等装备'] },

@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { PatchesView } from './views/PatchesView'
 import { PricesView } from './views/PricesView'
+import { BuildsView } from './views/BuildsView'
 import { L10nView } from './views/L10nView'
 import { FxView } from './views/FxView'
 import { SettingsView } from './views/SettingsView'
@@ -20,6 +21,7 @@ import './styles/controls.css'
 import './styles/pager.css'
 import './styles/patches.css'
 import './styles/prices.css'
+import './styles/builds.css'
 import './styles/skills.css'
 import './styles/items.css'
 import './styles/settings.css'
@@ -35,8 +37,8 @@ import './components/poe-tooltip/poe-tooltip.css'
 /** 侧栏功能导航分组（组标题见 i18n nav.group.*；设置在底部独立区，不在此列）
  *  组序：工具（物价/做装/正则/异界/补丁/特效）→ 数据库（官方数据查询入口） */
 const NAV_GROUPS: { group: string; views: ViewKey[] }[] = [
-  // 工具（2026-09-27 交易、终局并入）：先看价、做装、生成搜索串，再到三个改游戏文件的页（异界标记 → 补丁 → 特效）
-  { group: 'tools', views: ['prices', 'craftsim', 'regex', 'filter', 'atlas', 'l10n', 'fx'] },
+  // 工具（2026-09-27 交易、终局并入）：先看价、挑 BD、做装、生成搜索串，再到改游戏文件的页（过滤器 → 异界 → 补丁 → 特效）
+  { group: 'tools', views: ['prices', 'builds', 'craftsim', 'regex', 'filter', 'atlas', 'l10n', 'fx'] },
   // 数据库：官方数据查询入口（词缀 / 技能 / 官方补丁，后续装备等亦归入此组）
   { group: 'database', views: ['mods', 'skills', 'items', 'patches'] }
 ]
@@ -53,6 +55,12 @@ const NAV_ICONS: Partial<Record<ViewKey, JSX.Element>> = {
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
       <path d="M3 17l5-5 4 3 6-7" />
       <path d="M21 8h-4M21 8v4M3 21h18" />
+    </svg>
+  ),
+  builds: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+      <path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z" />
+      <path d="M9.5 12.2 11.3 14l3.7-4" />
     </svg>
   ),
   mods: (
@@ -216,6 +224,7 @@ export default function App(): JSX.Element {
       <main className="main">
         <section className="view">
           {view === 'prices' && <PricesView />}
+          {view === 'builds' && <BuildsView lang={lang} />}
           {view === 'mods' && <ModsView lang={lang} />}
           {view === 'skills' && <SkillsView />}
           {view === 'items' && <ItemsView />}

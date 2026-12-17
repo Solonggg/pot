@@ -69,6 +69,18 @@ export function FilterView(): JSX.Element {
   const [previewBusy, setPreviewBusy] = useState(false)
   const [previewCopied, setPreviewCopied] = useState(false)
   const pageRef = useRef<HTMLDivElement>(null)
+  const pendingFilterRuleId = useAppStore((s) => s.pendingFilterRuleId)
+  const clearFilterRuleFocus = useAppStore((s) => s.clearFilterRuleFocus)
+
+  useEffect(() => {
+    if (!pendingFilterRuleId) return
+    if (RULE_BY_ID[pendingFilterRuleId]) {
+      setSection('all')
+      setQuery('')
+      setSel(pendingFilterRuleId)
+    }
+    clearFilterRuleFocus()
+  }, [pendingFilterRuleId, clearFilterRuleFocus])
 
   const refresh = useCallback(() => {
     void window.pot.filter.status().then(setStatus).catch(() => {})

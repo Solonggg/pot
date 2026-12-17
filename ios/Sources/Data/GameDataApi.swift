@@ -335,6 +335,206 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
+    /// S17 热门 Build 全量目录（Schema v6 四表 + 预连接宝石与暗金元信息；旧库 v5 平滑返回空目录）。
+    func buildsCatalog() throws -> BuildsCatalog {
+        try cached("buildsCatalog") {
+            let hasTable = try db.rows("SELECT 1 FROM sqlite_master WHERE type='table' AND name='build_archetype'").isEmpty == false
+            guard hasTable else { return .empty }
+
+            func decodeOr<T: Decodable>(_ raw: String?, _ fallback: T) -> T {
+                guard let raw, !raw.isEmpty, let v = try? json(raw) as T else { return fallback }
+                return v
+            }
+
+            var gemIds = Set<Int>()
+            var uniqueIds = Set<Int>()
+
+            let archetypes: [BuildArchetype] = try db.rows("""
+                SELECT id, slug, name_en, name_cn, name_tw, class_code, ascendancy_en, ascendancy_cn, ascendancy_tw,
+                       main_skill_id, playstyle_tags, damage_types, defence_layers, summary_en, summary_cn, summary_tw,
+                       mechanics_json, avoid_map_mods_json, introduced_version, sort, search_key
+                FROM build_archetype ORDER BY sort, id
+                """).map { r in
+                let msId = r[9].flatMap(Int.init)
+                if let msId { gemIds.insert(msId) }
+                return BuildArchetype(
+                    id: r[0] ?? "",
+                    slug: r[1] ?? "",
+                    name: BuildTriText(en: r[2] ?? "", cn: r[3] ?? "", tw: r[4] ?? ""),
+                    classCode: r[5] ?? "",
+                    ascendancy: BuildTriText(en: r[6] ?? "", cn: r[7] ?? "", tw: r[8] ?? ""),
+                    mainSkillId: msId,
+                    playstyleTags: decodeOr(r[10], []),
+                    damageTypes: decodeOr(r[11], []),
+                    defenceLayers: decodeOr(r[12], []),
+                    summary: BuildTriText(en: r[13] ?? "", cn: r[14] ?? "", tw: r[15] ?? ""),
+                    mechanics: decodeOr(r[16], []),
+                    avoidMapMods: decodeOr(r[17], []),
+                    introducedVersion: r[18] ?? "1.0.0",
+                    sort: Int(r[19] ?? "") ?? 0,
+                    searchKey: r[20] ?? ""
+                )
+            }
+            let archetypeById = Dictionary(uniqueKeysWithValues: archetypes.map { ($0.id, $0) })
+
+            var slotsByStage: [String: [BuildSlotItem]] = [:]
+            for r in try db.rows("""
+                SELECT id, stage_id, sort, slot, item_kind, item_id, is_required,
+                       base_code, armour_cat, item_level, craft_targets_json, note_en, note_cn, note_tw
+                FROM build_slot_item ORDER BY stage_id, sort, id
+                """) {
+                let itemId = r[5].flatMap(Int.init)
+                let kind = r[4] ?? "rare_craft"
+                if kind == "unique", let itemId { uniqueIds.insert(itemId) }
+                let note: BuildTriText? = (r[11] != nil || r[12] != nil || r[13] != nil)
+                    ? BuildTriText(en: r[11] ?? "", cn: r[12] ?? r[11] ?? "", tw: r[13] ?? r[12] ?? r[11] ?? "")
+                    : nil
+                let sl = BuildSlotItem(
+                    id: r[0] ?? "",
+                    stageId: r[1] ?? "",
+                    sort: Int(r[2] ?? "") ?? 0,
+                    slot: r[3] ?? "",
+                    itemKind: kind,
+                    itemId: itemId,
+                    isRequired: r[6] == "1",
+                    baseCode: r[7],
+                    armourCat: r[8],
+                    itemLevel: r[9].flatMap(Int.init),
+                    craftTargets: decodeOr(r[10], []),
+                    note: note
+                )
+                slotsByStage[sl.stageId, default: []].append(sl)
+            }
+
+            var stagesByBuild: [String: [BuildStage]] = [:]
+            for r in try db.rows("""
+                SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
+                       ascendancy_order_json, keystones_json, skill_groups_json, notes_en, notes_cn, notes_tw
+                FROM build_stage ORDER BY build_id, sort, id
+                """) {
+                let sgs: [BuildSkillGroup] = decodeOr(r[10], [])
+                for sg in sgs {
+                    if let aid = sg.activeItemId { gemIds.insert(aid) }
+                    for sid in sg.supportItemIds { gemIds.insert(sid) }
+                }
+                let stId = r[0] ?? ""
+                let st = BuildStage(
+                    id: stId,
+                    buildId: r[1] ?? "",
+                    stageKey: r[2] ?? "starter",
+                    sort: Int(r[3] ?? "") ?? 0,
+                    title: BuildTriText(en: r[4] ?? "", cn: r[5] ?? "", tw: r[6] ?? ""),
+                    levelRange: r[7] ?? "",
+                    ascendancyOrder: decodeOr(r[8], []),
+                    keystones: decodeOr(r[9], []),
+                    skillGroups: sgs,
+                    notes: BuildTriText(en: r[11] ?? "", cn: r[12] ?? "", tw: r[13] ?? ""),
+                    slots: slotsByStage[stId] ?? []
+                )
+                stagesByBuild[st.buildId, default: []].append(st)
+            }
+
+            let entries: [BuildEntry] = try db.rows("""
+                SELECT id, archetype_id, track, league_id, game_version, status, stage_scope, transition_type,
+                       title_en, title_cn, title_tw, main_skill_id, ratings_json, ninja_stats_json, patch_delta_json,
+                       transition_note_en, transition_note_cn, transition_note_tw, sort, updated_at, search_key
+                FROM build_entry ORDER BY track, sort, id
+                """).map { r in
+                let msId = r[11].flatMap(Int.init)
+                if let msId { gemIds.insert(msId) }
+                let tn: BuildTriText? = (r[15] != nil || r[16] != nil || r[17] != nil)
+                    ? BuildTriText(en: r[15] ?? "", cn: r[16] ?? r[15] ?? "", tw: r[17] ?? r[16] ?? r[15] ?? "")
+                    : nil
+                let bid = r[0] ?? ""
+                return BuildEntry(
+                    id: bid,
+                    archetypeId: r[1] ?? "",
+                    track: r[2] ?? "standard",
+                    leagueId: r[3],
+                    gameVersion: r[4] ?? "1.0.0",
+                    status: r[5] ?? "active",
+                    stageScope: r[6] ?? "both",
+                    transitionType: r[7] ?? "direct",
+                    title: BuildTriText(en: r[8] ?? "", cn: r[9] ?? "", tw: r[10] ?? ""),
+                    mainSkillId: msId,
+                    ratings: decodeOr(r[12], BuildRatings(starter: 3, clear: 3, boss: 3, tank: 3)),
+                    ninjaStats: r[13].flatMap { try? json($0) },
+                    patchDelta: r[14].flatMap { try? json($0) },
+                    transitionNote: tn,
+                    sort: Int(r[18] ?? "") ?? 0,
+                    updatedAt: r[19] ?? "",
+                    searchKey: r[20] ?? "",
+                    stages: stagesByBuild[bid] ?? []
+                )
+            }
+
+            var gems: [Int: BuildGemInfo] = [:]
+            if !gemIds.isEmpty {
+                let inList = gemIds.sorted().map(String.init).joined(separator: ",")
+                for r in try db.rows("""
+                    SELECT i.id, i.name_en, i.name_cn, i.name_tw, i.icon, g.gem_kind, g.attr, g.tt_en, g.tt_cn, g.tt_tw
+                    FROM item i JOIN item_gem_detail g ON g.item_id = i.id WHERE i.id IN (\(inList))
+                    """) {
+                    if let id = r[0].flatMap(Int.init) {
+                        gems[id] = BuildGemInfo(
+                            id: id,
+                            nameEn: r[1] ?? "",
+                            nameCn: r[2],
+                            nameTw: r[3],
+                            icon: r[4],
+                            gemKind: r[5] ?? "active",
+                            attr: r[6] ?? "none",
+                            ttEn: r[7],
+                            ttCn: r[8],
+                            ttTw: r[9]
+                        )
+                    }
+                }
+            }
+
+            var uniques: [Int: BuildUniqueInfo] = [:]
+            if !uniqueIds.isEmpty {
+                let inList = uniqueIds.sorted().map(String.init).joined(separator: ",")
+                for r in try db.rows("""
+                    SELECT i.id, i.name_en, i.name_cn, i.name_tw, u.base_en, u.base_cn, u.base_tw,
+                           COALESCE(u.icon, i.icon), u.grp, u.tt_en, u.tt_cn, u.tt_tw
+                    FROM item i JOIN item_unique_detail u ON u.item_id = i.id WHERE i.id IN (\(inList))
+                    """) {
+                    if let id = r[0].flatMap(Int.init) {
+                        uniques[id] = BuildUniqueInfo(
+                            id: id,
+                            nameEn: r[1] ?? "",
+                            nameCn: r[2],
+                            nameTw: r[3],
+                            baseEn: r[4],
+                            baseCn: r[5],
+                            baseTw: r[6],
+                            icon: r[7],
+                            grp: r[8] ?? "other",
+                            ttEn: r[9],
+                            ttCn: r[10],
+                            ttTw: r[11]
+                        )
+                    }
+                }
+            }
+
+            var tradeCats: [String: String] = [:]
+            for r in try db.rows("SELECT code, trade_category FROM item_class WHERE trade_category IS NOT NULL") {
+                if let code = r[0], let tc = r[1] { tradeCats[code] = tc }
+            }
+
+            return BuildsCatalog(
+                archetypes: archetypes,
+                archetypeById: archetypeById,
+                entries: entries,
+                gems: gems,
+                uniques: uniques,
+                tradeCategoryByClass: tradeCats
+            )
+        }
+    }
+
     func cached<T>(_ key: String, _ load: () throws -> T) throws -> T {
         lock.lock()
         defer { lock.unlock() }

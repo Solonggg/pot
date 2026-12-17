@@ -61,6 +61,26 @@ final class PricesSync {
         PricesCache.read(from: cacheURL)?.meta
     }
 
+    /// 仅读本地缓存的暗金物价索引（英文小写名 → 崇高石价）与当前神圣石汇率，供热门 Build 页零网络估价
+    func cachedUniquePrices() -> (divinePrice: Double, byNameLower: [String: Double]) {
+        guard let cache = PricesCache.read(from: cacheURL) else { return (0, [:]) }
+        let leagueMeta = cache.meta.leagues.first { $0.value == cache.league } ?? cache.meta.leagues.first
+        let divRate = leagueMeta?.divinePrice ?? 0
+        var byName: [String: Double] = [:]
+        var qtyByName: [String: Int] = [:]
+        for (k, entries) in cache.data where k.hasPrefix("unique|") {
+            for e in entries where e.currentPrice > 0 {
+                let key = e.name.lowercased()
+                let qty = e.quantity ?? 0
+                if byName[key] == nil || qty > (qtyByName[key] ?? -1) {
+                    byName[key] = e.currentPrice
+                    qtyByName[key] = qty
+                }
+            }
+        }
+        return (divRate, byName)
+    }
+
     /// 上次全量同步时刻与联盟，只读缓存不联网
     func syncStatus() -> (syncedAt: String?, league: String?) {
         let cache = PricesCache.read(from: cacheURL)

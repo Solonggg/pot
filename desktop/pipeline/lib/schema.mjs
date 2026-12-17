@@ -1,11 +1,11 @@
 /**
- * game.db 单库 Schema（PRAGMA user_version=5；现行逻辑结构 v8、26 表 + 5 热点二级索引 · 见 doc/architecture/database/design.md）
+ * game.db 单库 Schema（PRAGMA user_version=6；现行逻辑结构 30 表 + 8 热点二级索引 · 见 doc/architecture/database/design.md）
  * 表定义源自 v4 一次性重建迁移的 NEW_SCHEMA（迁移脚本已随迁移完成删除，过程见
  * doc/archive/designs/20260714-game-db-redesign.md），现以本文件为真相源。
  *
- * 26 表 = 物品脊柱(9) + 词缀与做装(8) + 交易与查找(5) + 异界标记(3) + 单行(1)。
- * 四条数据管线的 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 26 表），
- * build-craft/build-items/build-fx-skills 复用同库 UPSERT 各自脊柱片与域表。
+ * 30 表 = 物品脊柱(9) + 词缀与做装(8) + 交易与查找(5) + 异界标记(3) + 热门Build(4) + 单行(1)。
+ * 数据管线的各 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 30 表），
+ * build-craft/build-items/build-fx-skills/build-atlas-marks/build-builds 复用同库 UPSERT 各自域表。
  *
  * 跨 writer 物品脊柱收敛：item.id 由 pipeline/lib/item-id.mjs 的 itemId(kind,name) 确定性 hash 派生，
  * 各 writer 独立算 id 后 INSERT OR IGNORE INTO item——任一 writer / datasync 单域跑都能独立 UPSERT
@@ -21,7 +21,7 @@
  */
 
 /** 当前数据库 Schema 版本号（PRAGMA user_version），PC/iOS 均据此做热更新兼容性门控。 */
-export const SCHEMA_VERSION = 5
+export const SCHEMA_VERSION = 6
 
 // 库头：PRAGMA。meta 单行表在 SINGLE_DDL。
 const HEAD_DDL = `
@@ -265,18 +265,119 @@ CREATE TABLE atlas_map (
 /** 异界标记域表名（build-atlas-marks 先 DROP 再重建）。 */
 export const ATLAS_MARKS_TABLES = ['atlas_mark_affix', 'expedition_rumour', 'atlas_map']
 
+/**
+ * 热门 Build 域（Schema v6 新增 4 表；build-builds 从源码数据构建，支持 Standard 常驻原型 + Season 赛季验证双轨与开荒/后期双阶段）。
+ * build_archetype：跨赛季复用的流派原型母版（机制、避坑地图词缀、过滤器底材提示）。
+ * build_entry：具体 Standard / Season 条目（归属原型、衔接方式、四维评级、poe.ninja 天梯统计、本季 Patch Delta）。
+ * build_stage：单 BD 的多阶段配置（leveling / starter / endgame_budget / endgame_bis），技能组强引用 item(id)。
+ * build_slot_item：阶段装备槽位，暗金强引用 item(id) 对接实时物价，黄装引用 item_class(code) + craft_targets_json 对接模拟做装。
+ */
+export const BUILDS_DDL = `
+CREATE TABLE build_archetype (
+  id TEXT PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  name_en TEXT NOT NULL,
+  name_cn TEXT NOT NULL,
+  name_tw TEXT NOT NULL,
+  class_code TEXT NOT NULL,
+  ascendancy_en TEXT NOT NULL,
+  ascendancy_cn TEXT NOT NULL,
+  ascendancy_tw TEXT NOT NULL,
+  main_skill_id INTEGER REFERENCES item(id),
+  playstyle_tags TEXT NOT NULL,
+  damage_types TEXT NOT NULL,
+  defence_layers TEXT NOT NULL,
+  summary_en TEXT NOT NULL,
+  summary_cn TEXT NOT NULL,
+  summary_tw TEXT NOT NULL,
+  mechanics_json TEXT NOT NULL,
+  avoid_map_mods_json TEXT NOT NULL,
+  filter_hints_json TEXT NOT NULL,
+  introduced_version TEXT NOT NULL,
+  sort INTEGER NOT NULL DEFAULT 0,
+  search_key TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE build_entry (
+  id TEXT PRIMARY KEY,
+  archetype_id TEXT NOT NULL REFERENCES build_archetype(id) ON DELETE CASCADE,
+  track TEXT NOT NULL CHECK (track IN ('standard', 'season')),
+  league_id TEXT,
+  game_version TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('active', 'needs_update', 'archived')),
+  stage_scope TEXT NOT NULL CHECK (stage_scope IN ('starter', 'endgame', 'both')),
+  transition_type TEXT NOT NULL CHECK (transition_type IN ('direct', 'pivot', 'endgame_only')),
+  title_en TEXT,
+  title_cn TEXT,
+  title_tw TEXT,
+  main_skill_id INTEGER REFERENCES item(id),
+  ratings_json TEXT NOT NULL,
+  ninja_stats_json TEXT,
+  patch_delta_json TEXT,
+  transition_note_en TEXT,
+  transition_note_cn TEXT,
+  transition_note_tw TEXT,
+  pob_code TEXT,
+  ingame_build_json TEXT,
+  sort INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  search_key TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE build_stage (
+  id TEXT PRIMARY KEY,
+  build_id TEXT NOT NULL REFERENCES build_entry(id) ON DELETE CASCADE,
+  stage_key TEXT NOT NULL CHECK (stage_key IN ('leveling', 'starter', 'endgame_budget', 'endgame_bis')),
+  sort INTEGER NOT NULL DEFAULT 0,
+  title_en TEXT NOT NULL,
+  title_cn TEXT NOT NULL,
+  title_tw TEXT NOT NULL,
+  level_range TEXT NOT NULL,
+  ascendancy_order_json TEXT NOT NULL,
+  keystones_json TEXT NOT NULL,
+  skill_groups_json TEXT NOT NULL,
+  regex_preset_json TEXT,
+  notes_en TEXT NOT NULL,
+  notes_cn TEXT NOT NULL,
+  notes_tw TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE build_slot_item (
+  id TEXT PRIMARY KEY,
+  stage_id TEXT NOT NULL REFERENCES build_stage(id) ON DELETE CASCADE,
+  sort INTEGER NOT NULL DEFAULT 0,
+  slot TEXT NOT NULL CHECK (slot IN ('weapon1','offhand','helm','body','gloves','boots','amulet','ring1','ring2','belt','jewel','flask')),
+  item_kind TEXT NOT NULL CHECK (item_kind IN ('unique', 'rare_craft')),
+  item_id INTEGER REFERENCES item(id),
+  is_required INTEGER NOT NULL DEFAULT 1 CHECK (is_required IN (0, 1)),
+  base_code TEXT REFERENCES item_class(code),
+  armour_cat TEXT,
+  item_level INTEGER,
+  craft_targets_json TEXT,
+  note_en TEXT,
+  note_cn TEXT,
+  note_tw TEXT
+) WITHOUT ROWID;
+`
+
+/** 热门 Build 域表名（子表在前、父表殿后，FK 开启下先 DROP 再重建不违约）。 */
+export const BUILDS_TABLES = ['build_slot_item', 'build_stage', 'build_entry', 'build_archetype']
+
 /** 单行域（meta）。 */
 const SINGLE_DDL = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 `
 
-/** 查询热路径二级索引（消除 Desktop/iOS 对 modifier / item_ref / item_currency_effect / modifier_tag 的全表扫描）。 */
+/** 查询热路径二级索引（消除 Desktop/iOS 对 modifier / item_ref / item_currency_effect / modifier_tag / build_* 的全表扫描）。 */
 export const INDEX_DDL = `
 CREATE INDEX IF NOT EXISTS idx_item_ref_item_id ON item_ref(item_id, source);
 CREATE INDEX IF NOT EXISTS idx_modifier_class_pool ON modifier(class_code, pool);
 CREATE INDEX IF NOT EXISTS idx_modifier_stat_hash ON modifier(stat_hash);
 CREATE INDEX IF NOT EXISTS idx_currency_effect_class ON item_currency_effect(class_code);
 CREATE INDEX IF NOT EXISTS idx_modifier_tag_source ON modifier_tag(source, kind, key);
+CREATE INDEX IF NOT EXISTS idx_build_entry_track ON build_entry(track, sort);
+CREATE INDEX IF NOT EXISTS idx_build_stage_build ON build_stage(build_id, sort);
+CREATE INDEX IF NOT EXISTS idx_build_slot_stage ON build_slot_item(stage_id, sort);
 `
 
 /**
@@ -285,9 +386,9 @@ CREATE INDEX IF NOT EXISTS idx_modifier_tag_source ON modifier_tag(source, kind,
  */
 export const MODIFIER_DDL = STAT_DDL + TRADE_DDL
 
-/** 单库 Schema v4 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 异界 + 单行 + 二级索引）。build-modifier 首建库执行。 */
+/** 单库 Schema v6 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 异界 + 热门Build + 单行 + 二级索引）。build-modifier 首建库执行。 */
 export const SCHEMA_SQL =
-  HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + SINGLE_DDL + INDEX_DDL
+  HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + BUILDS_DDL + SINGLE_DDL + INDEX_DDL
 
 /**
  * 词库域表名（datasync modifier 同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。

@@ -88,6 +88,14 @@ const api: PotApi = {
       ipcRenderer.on(IPC.navState, handler)
       return () => ipcRenderer.removeListener(IPC.navState, handler)
     }
+  },
+  builds: {
+    state: () => ipcRenderer.invoke(IPC.buildsState),
+    saveState: (state) => ipcRenderer.invoke(IPC.buildsSaveState, state),
+    prices: (league) => ipcRenderer.invoke(IPC.buildsPrices, league),
+    importPob: (input, customName) => ipcRenderer.invoke(IPC.buildsImportPob, input, customName),
+    exportIngame: (file, opts) => ipcRenderer.invoke(IPC.buildsExportIngame, file, opts),
+    openExternal: (url) => ipcRenderer.invoke(IPC.buildsOpenExternal, url)
   }
 }
 

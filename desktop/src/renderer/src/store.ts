@@ -9,10 +9,12 @@ import type { DisplayLang } from './modifier/match'
 import type { PatchEntry } from '@shared/patches'
 import type { AppSettings } from '@shared/auth'
 import type { ManifestCheckResult } from '@shared/ipc'
+import type { CraftBridgePayload, RegexBridgePayload } from '@shared/builds/types'
 import { t } from './i18n'
 
 export type ViewKey =
   | 'prices'
+  | 'builds'
   | 'mods'
   | 'skills'
   | 'items'
@@ -25,7 +27,7 @@ export type ViewKey =
   | 'filter'
   | 'settings'
 
-export const VIEW_KEYS: ViewKey[] = ['prices', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'l10n', 'fx', 'filter', 'settings']
+export const VIEW_KEYS: ViewKey[] = ['prices', 'builds', 'mods', 'skills', 'items', 'craftsim', 'atlas', 'regex', 'patches', 'l10n', 'fx', 'filter', 'settings']
 
 /** 当前词库中的 poe2 联盟（modifier 是 live binding：联盟同步换库后须重新求值，不能模块级锁定） */
 function poe2Leagues(): { id: string }[] {
@@ -87,7 +89,17 @@ interface AppState {
   manifestApplying: boolean
   manifestCheck: ManifestCheckResult | null
   manifestError: string | null
+  /** 热门 Build → 其他模块的一次性跨视图桥接载荷 */
+  pendingCraftBridge: CraftBridgePayload | null
+  pendingRegexBridge: RegexBridgePayload | null
+  pendingFilterRuleId: string | null
   setView: (v: ViewKey) => void
+  openBuildInCraftSim: (payload: CraftBridgePayload) => void
+  clearCraftBridge: () => void
+  openBuildInRegex: (payload: RegexBridgePayload) => void
+  clearRegexBridge: () => void
+  openBuildInFilter: (ruleId: string) => void
+  clearFilterRuleFocus: () => void
   setLeague: (l: string) => void
   /** 联盟数据换新后校正当前选中联盟（见实现注释） */
   reconcileLeagues: () => void
@@ -157,8 +169,17 @@ export const useAppStore = create<AppState>((set, get) => {
     manifestApplying: false,
     manifestCheck: null,
     manifestError: null,
+    pendingCraftBridge: null,
+    pendingRegexBridge: null,
+    pendingFilterRuleId: null,
 
     setView: (v) => set({ view: v }),
+    openBuildInCraftSim: (payload) => set({ pendingCraftBridge: payload, view: 'craftsim' }),
+    clearCraftBridge: () => set({ pendingCraftBridge: null }),
+    openBuildInRegex: (payload) => set({ pendingRegexBridge: payload, view: 'regex' }),
+    clearRegexBridge: () => set({ pendingRegexBridge: null }),
+    openBuildInFilter: (ruleId) => set({ pendingFilterRuleId: ruleId, view: 'filter' }),
+    clearFilterRuleFocus: () => set({ pendingFilterRuleId: null }),
     // 切换全局联盟：更新状态 + 持久化为默认联盟 + 通知 main 对新联盟触发一次后台同步（不等待）。
     setLeague: (l) => {
       if (l === get().league) return
