@@ -69,22 +69,23 @@ enum Motion {
     static let sheetOut = Animation.easeOut(duration: 0.18)
 }
 
-/// 瓦尔玄铁（Basalt & Ember）5 级表面 + 4 档文字 + 语义强调色
+/// 瓦尔玄铁（Obsidian Charcoal & Antique Gold）5 级统一中性暖炭黑表面 + 4 档文字 + 语义强调色
+/// 彻底消除旧蓝灰偏色（#1F1F25 → P3 #292A33），确保全部页面、卡片与底部弹层色温 100% 一致。
 enum Palette {
-    // 5 级表面递进
-    static let bgDeep = Color(hex: 0x0D0D0F)
-    static let bg = Color(hex: 0x0D0D0F)
-    static let surface = Color(hex: 0x16161A)
-    static let surface2 = Color(hex: 0x1F1F25)
-    static let surface3 = Color(hex: 0x282830)
-    static let surfaceHover = Color(hex: 0x282830)
-    static let surfaceGlass = Color(hex: 0x16161A, alpha: Alpha.glass)
+    // 5 级统一暖炭黑表面递进（R ≥ G ≥ B，OLED 屏幕下零蓝紫偏色）
+    static let bgDeep = Color(hex: 0x0B0A09)
+    static let bg = Color(hex: 0x0B0A09)
+    static let surface = Color(hex: 0x141311)
+    static let surface2 = Color(hex: 0x1C1B18)
+    static let surface3 = Color(hex: 0x262420)
+    static let surfaceHover = Color(hex: 0x262420)
+    static let surfaceGlass = Color(hex: 0x141311, alpha: Alpha.glass)
 
     // 线与微抬起
     static let whisper = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: Alpha.whisper)
     static let borderSoft = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: Alpha.hairline)
     static let rimLight = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: Alpha.rimLight)
-    static let border = Color(hex: 0x2E2E36)
+    static let border = Color(hex: 0x2E2B26)
     static let goldLine = Color(hex: 0xDFB262, alpha: Alpha.accentRim)
     static let goldDim = Color(hex: 0xA68141)
 
@@ -100,7 +101,7 @@ enum Palette {
     static let goldTint = Color(hex: 0xDFB262, alpha: Alpha.tint)
     static let ember = Color(hex: 0xD95B52)
     static let emberTint = Color(hex: 0xD95B52, alpha: Alpha.tint)
-    static let chipBg = Color(hex: 0x1F1F25)
+    static let chipBg = Color(hex: 0x1C1B18)
     static let scrim = Color.black.opacity(Alpha.scrim)
     static let success = Color(hex: 0x63CC85)
     static let dangerText = Color(hex: 0xEB6A63)

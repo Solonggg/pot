@@ -118,7 +118,7 @@ struct ModsScreen: View {
                         .foregroundStyle(hasRange ? Palette.goldBright : Palette.gold)
                         .padding(.horizontal, 9)
                         .frame(height: 26)
-                        .background(hasRange ? Palette.goldTint : Palette.surface2, in: Capsule())
+                        .background(hasRange ? Palette.goldTint : Palette.surface, in: Capsule())
                     }
                     .buttonStyle(.plain)
                     NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
@@ -151,6 +151,14 @@ struct ModsScreen: View {
     private func showBasePickerSheet() {
         let curGroups = groups
         let curSelected = selected
+        let curClasses = classes
+        let curLang = store.lang
+        let labelFor: (CraftVariant, Bool) -> String = { v, strip in
+            let short = CraftLogic.variantShortLabel(v.category, curLang)
+            let base = curClasses[v.code].map { CraftLogic.classLabel($0, curLang) } ?? v.code
+            if short.isEmpty { return base }
+            return strip ? short : "\(base)·\(short)"
+        }
         store.present {
             VStack(alignment: .leading, spacing: 14) {
                 Text(store.t("ios.mods.filter"))
@@ -165,7 +173,7 @@ struct ModsScreen: View {
                             FlowLayout(spacing: 8) {
                                 ForEach(g.codes.flatMap(CraftLogic.variantsFor), id: \.self) { v in
                                     SheetPill(
-                                        title: chipLabel(v, strip: CraftLogic.groupStripsBasePrefix(g.codes)),
+                                        title: labelFor(v, CraftLogic.groupStripsBasePrefix(g.codes)),
                                         selected: curSelected == v
                                     ) {
                                         store.dismissSheet()
@@ -294,13 +302,12 @@ struct ModsScreen: View {
                     .rotationEffect(.degrees(open ? 180 : 0))
             }
             .padding(.horizontal, 16)
-            .frame(height: 46)
-            .background(Palette.surface)
+            .frame(height: 44)
+            .background(Palette.bg)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .overlay(alignment: .top) { Hairline() }
-        .overlay(alignment: .bottom) { Hairline() }
     }
 
     @ViewBuilder
@@ -324,9 +331,8 @@ struct ModsScreen: View {
         }
         .foregroundStyle(color)
         .padding(.horizontal, 16)
-        .frame(height: 32)
+        .frame(height: 30)
         .background(Palette.bg)
-        .overlay(alignment: .bottom) { Hairline() }
     }
 
     /// 行尾「n 阶 · a–b 级」，只有一阶时「a 级起」。

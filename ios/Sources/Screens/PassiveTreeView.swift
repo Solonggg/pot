@@ -1122,7 +1122,7 @@ final class PassiveTreeAtlasCache {
 // MARK: - 颜色表与几何/CoreGraphics 辅助函数
 
 private struct TreePalette {
-    static let bgObsidian = Color(red: 0.047, green: 0.039, blue: 0.031)
+    static let bgObsidian = Color(red: 0.043, green: 0.039, blue: 0.035)
     static let dimEdge = Color(red: 0.46, green: 0.39, blue: 0.29, opacity: 0.32)
     static let dimAscEdge = Color(red: 0.69, green: 0.60, blue: 0.45, opacity: 0.40)
     static let goldHalo = Color(red: 0.91, green: 0.71, blue: 0.28, opacity: 0.24)
@@ -2124,10 +2124,9 @@ struct PassiveTreeBlueprintCard: View {
                         }
                         .font(.system(size: 11.5, weight: .semibold))
                         .foregroundStyle(Palette.goldBright)
-                        .padding(.horizontal, 9)
+                        .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .background(Palette.goldTint, in: RoundedRectangle(cornerRadius: 6))
-                        .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Palette.goldDim, lineWidth: 0.5))
+                        .background(Palette.goldTint, in: continuousRect(Radius.sm))
                     }
                     .buttonStyle(.plain)
                 }
@@ -2179,10 +2178,9 @@ struct PassiveTreeBlueprintCard: View {
                                             .font(.system(size: 12, weight: active ? .semibold : .regular))
                                             .foregroundStyle(active ? Palette.goldBright : Palette.fg)
                                     }
-                                    .padding(.horizontal, 8)
+                                    .padding(.horizontal, 9)
                                     .padding(.vertical, 5)
-                                    .background(active ? Palette.goldTint : Palette.surface2, in: Capsule())
-                                    .overlay(Capsule().strokeBorder(active ? Palette.gold : Palette.goldLine, lineWidth: 0.6))
+                                    .background(active ? Palette.goldTint : Palette.surface, in: Capsule())
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -2220,7 +2218,7 @@ struct PassiveTreeBlueprintCard: View {
                                             .foregroundStyle(Palette.fg2)
                                             .padding(.horizontal, 6)
                                             .padding(.vertical, 2.5)
-                                            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 4))
+                                            .background(Palette.whisper, in: continuousRect(Radius.xs))
                                     }
                                 }
                             }
@@ -2232,10 +2230,9 @@ struct PassiveTreeBlueprintCard: View {
                                 .lineLimit(2)
                         }
                     }
-                    .padding(10)
+                    .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.goldTint.opacity(0.45), in: RoundedRectangle(cornerRadius: 8))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.goldLine, lineWidth: 0.5))
+                    .background(Palette.surface, in: continuousRect(Radius.md))
                 }
                 .buttonStyle(.plain)
             }
@@ -2314,16 +2311,6 @@ struct PassiveTreeBlueprintCard: View {
                 )
 
                 VStack {
-                    HStack {
-                        Spacer()
-                        Text("\(store.t("builds.passive.openFull")) ↗")
-                            .font(.system(size: 10.5, weight: .semibold))
-                            .foregroundStyle(TreePalette.goldBright)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 3.5)
-                            .background(Color.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 5))
-                            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(TreePalette.goldEdge.opacity(0.55), lineWidth: 0.6))
-                    }
                     Spacer()
                     HStack(spacing: 8) {
                         if isAsc {
@@ -2383,11 +2370,10 @@ struct PassiveTreeBlueprintCard: View {
                     .font(.system(size: 11.5, weight: active ? .semibold : .regular))
                     .foregroundStyle(active ? Palette.goldBright : textColor)
             }
-            .padding(.leading, 5)
-            .padding(.trailing, 9)
-            .padding(.vertical, 4.5)
-            .background(active ? Palette.goldTint : Palette.surface2, in: Capsule())
-            .overlay(Capsule().strokeBorder(active ? Palette.gold : stroke, lineWidth: 0.6))
+            .padding(.leading, 6)
+            .padding(.trailing, 10)
+            .padding(.vertical, 5)
+            .background(active ? Palette.goldTint : Palette.surface, in: Capsule())
         }
         .buttonStyle(.plain)
     }
@@ -2441,9 +2427,8 @@ struct PassiveTreeBlueprintCard: View {
                 }
             }
         }
-        .padding(10)
-        .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Palette.goldLine, lineWidth: 0.6))
+        .padding(12)
+        .background(Palette.surface, in: continuousRect(Radius.md))
     }
 
     private func toggleInspect(_ skill: Int) {

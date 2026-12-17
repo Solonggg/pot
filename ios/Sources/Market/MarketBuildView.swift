@@ -58,27 +58,28 @@ struct MarketBuildView: View {
     }
 
     private var searchField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass").font(.system(size: 15)).foregroundStyle(Palette.muted)
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Palette.muted)
             TextField("", text: $text, prompt: Text(store.t("ios.market.searchPrompt")).foregroundStyle(Palette.muted))
-                .font(.system(size: 15)).foregroundStyle(Palette.fg).tint(Palette.gold)
+                .font(.system(size: 14)).foregroundStyle(Palette.fg).tint(Palette.gold)
                 .focused($focused).submitLabel(.done).autocorrectionDisabled().textInputAutocapitalization(.never)
                 .onSubmit { focused = false }
             if !text.isEmpty {
                 Button { text = "" } label: {
                     Image(systemName: "xmark.circle.fill").font(.system(size: 16)).foregroundStyle(Palette.muted)
-                        .frame(width: 36, height: 44).contentShape(Rectangle())
+                        .frame(width: 36, height: 36).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(store.t("ios.search.clear"))
             }
         }
-        .padding(.leading, 12)
-        .frame(height: 40)
+        .padding(.leading, 11)
+        .frame(height: 36)
         .background(Palette.surface, in: continuousRect(Radius.md))
         .overlay(continuousRect(Radius.md).strokeBorder(focused ? Palette.goldLine : .clear, lineWidth: 0.6))
         .padding(.horizontal, 16)
-        .padding(.vertical, 6)
+        .padding(.top, 2)
+        .padding(.bottom, 8)
     }
 
     // MARK: - 建议
@@ -499,9 +500,8 @@ struct MarketBuildView: View {
             .disabled(blocked != nil || draft.isEmpty)
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 10)
-        .background(Palette.surface)
+        .background(Palette.bgDeep)
         .overlay(alignment: .top) { Hairline() }
-        .shadow(color: .black.opacity(0.34), radius: 12, y: -4)
     }
 }
 

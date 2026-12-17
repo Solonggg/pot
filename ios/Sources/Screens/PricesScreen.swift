@@ -32,12 +32,16 @@ struct PricesScreen: View {
     @State private var currencyDetails: [String: CurrencyDetail] = [:]
     @State private var uniqueDetails: [String: UniqueDetail] = [:]
     @State private var searchKeys: [String: String] = [:]
+    @State private var namesLoaded = false
+    @State private var namesTask: Task<Void, Never>?
     @State private var builtRows: [Row] = []
     @State private var position = ScrollPosition(edge: .top)
     @State private var live = PriceLive()
     #if DEBUG
     @State private var autoDetail = UserDefaults.standard.bool(forKey: "pot.detail")
-        && (UserDefaults.standard.string(forKey: "pot.tab") ?? "prices") == "prices"
+        && ["prices", "unique"].contains(UserDefaults.standard.string(forKey: "pot.tab") ?? "prices")
+    @State private var autoCatSheet = UserDefaults.standard.string(forKey: "pot.sheet") == "cat"
+        && ["prices", "unique"].contains(UserDefaults.standard.string(forKey: "pot.tab") ?? "prices")
     #endif
 
     private var unique: Bool { activeKind == .unique }
@@ -359,13 +363,23 @@ struct PricesScreen: View {
     }
 
     private func loadNames() async {
-        guard let db = store.gameData, alias.isEmpty else { return }
-        let loaded = await Task.detached(priority: .userInitiated) {
-            ((try? db.currencyAlias()) ?? [:], ItemRowIndex((try? db.tradeItemRows()) ?? []),
-             (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:], (try? db.itemSearchKeys()) ?? [:])
-        }.value
-        (alias, rows, currencyDetails, uniqueDetails, searchKeys) = loaded
-        rebuildRows()
+        guard !namesLoaded, let db = store.gameData else { return }
+        if let existing = namesTask {
+            await existing.value
+            return
+        }
+        let t = Task {
+            let loaded = await Task.detached(priority: .userInitiated) {
+                ((try? db.currencyAlias()) ?? [:], ItemRowIndex((try? db.tradeItemRows()) ?? []),
+                 (try? db.currencyDetails()) ?? [:], (try? db.uniqueDetails()) ?? [:], (try? db.itemSearchKeys()) ?? [:])
+            }.value
+            (alias, rows, currencyDetails, uniqueDetails, searchKeys) = loaded
+            namesLoaded = true
+            rebuildRows()
+        }
+        namesTask = t
+        await t.value
+        namesTask = nil
     }
 
     private func loadMeta() async {
@@ -467,6 +481,9 @@ struct PricesScreen: View {
             $0.element.currentPrice != $1.element.currentPrice
                 ? $0.element.currentPrice > $1.element.currentPrice : $0.offset < $1.offset
         }.map(\.element)
+        // 确保译名与详情词条先于行构建与详情弹窗就绪，杜绝缓存命中快于读库导致的英文回退或空正文
+        await loadNames()
+        guard !Task.isCancelled else { return }
         rebuildRows()
         live.entries = Dictionary(entries.map { ($0.category + "|" + $0.id, $0) }) { a, _ in a }
         loading = false
@@ -474,6 +491,9 @@ struct PricesScreen: View {
         if autoDetail, let first = shown.first {
             autoDetail = false
             showDetail(first)
+        } else if autoCatSheet {
+            autoCatSheet = false
+            showCategorySheet()
         }
         #endif
     }

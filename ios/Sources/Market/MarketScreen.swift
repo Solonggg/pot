@@ -254,7 +254,9 @@ private struct MarketHome: View {
                             .font(.system(size: 11.5, weight: .medium))
                             .foregroundStyle(Palette.gold)
                             .lineLimit(1)
+                            .truncationMode(.tail)
                             .padding(.horizontal, 9)
+                            .frame(maxWidth: 136)
                             .frame(height: 26)
                             .background(Palette.surface, in: Capsule())
                     }
@@ -286,19 +288,20 @@ private struct MarketHome: View {
 
     private var searchEntry: some View {
         Button(action: onNew) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").font(.system(size: 14)).foregroundStyle(Palette.muted)
-                Text(store.t("ios.market.searchPrompt")).font(.system(size: 14.5)).foregroundStyle(Palette.muted).lineLimit(1)
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").font(.system(size: 13)).foregroundStyle(Palette.muted)
+                Text(store.t("ios.market.searchPrompt")).font(.system(size: 14)).foregroundStyle(Palette.muted).lineLimit(1)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 12)
-            .frame(height: 40)
+            .padding(.horizontal, 11)
+            .frame(height: 36)
             .background(Palette.surface, in: continuousRect(Radius.md))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 16)
-        .padding(.top, 4)
+        .padding(.top, 2)
+        .padding(.bottom, 8)
     }
 
     private var pasteBanner: some View {

@@ -801,7 +801,7 @@ struct CraftScreen: View {
                 .padding(.horizontal, 12)
                 .padding(.vertical, 8)
             }
-            .frame(height: tiles.count > 8 ? 206 : tiles.count > 4 ? 156 : 82)
+            .frame(height: tiles.count > 8 ? 232 : tiles.count > 4 ? 158 : 84)
         }
         .background(Palette.bgDeep)
     }

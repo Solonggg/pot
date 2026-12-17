@@ -327,6 +327,15 @@ struct BuildsScreen: View {
         if !loadedTree.nodes.isEmpty {
             PassiveTreeAtlasCache.shared.warmUpIfNeeded(tree: loadedTree)
         }
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "pot.tab") == "builds" {
+            if UserDefaults.standard.bool(forKey: "pot.detail"), selectedEntry == nil, let first = filtered.first {
+                selectedEntry = first
+            } else if UserDefaults.standard.string(forKey: "pot.sheet") == "filter" {
+                showFilterSheet()
+            }
+        }
+        #endif
     }
 
     private func refreshPrices() {
@@ -461,7 +470,12 @@ private struct BuildDetailView: View {
     let onSwitchTrack: (BuildEntry) -> Void
 
     @State private var stageKey: String = "endgame_bis"
-    @State private var detailTab: String = "skills" // skills | gear | passive
+    @State private var detailTab: String = {
+        #if DEBUG
+        if let t = UserDefaults.standard.string(forKey: "pot.buildsTab"), ["skills", "gear", "passive"].contains(t) { return t }
+        #endif
+        return "skills"
+    }() // skills | gear | passive
     @State private var notesExpanded: Bool = false
     @Namespace private var tabIndicator
 
@@ -573,7 +587,7 @@ private struct BuildDetailView: View {
                             .foregroundStyle(Palette.gold)
                             .padding(.horizontal, 8)
                             .frame(height: 24)
-                            .background(Palette.surface2, in: Capsule())
+                            .background(Palette.surface, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -909,11 +923,15 @@ private struct BuildDetailView: View {
                 } else {
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 4) {
+                            let slotLabel = store.t("builds.slot.\(sl.slot)")
+                            let baseLabel = localizedBaseCode(sl.baseCode)
                             HStack(spacing: 5) {
-                                Text(store.t("builds.slot.\(sl.slot)"))
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(Palette.muted)
-                                Text(sl.baseCode ?? "")
+                                if baseLabel.isEmpty || baseLabel != slotLabel {
+                                    Text(slotLabel)
+                                        .font(.system(size: 11))
+                                        .foregroundStyle(Palette.muted)
+                                }
+                                Text(baseLabel.isEmpty ? slotLabel : baseLabel)
                                     .font(.system(size: 14.5, weight: .semibold))
                                     .foregroundStyle(Palette.fg)
                                 if let ilvl = sl.itemLevel {
@@ -954,6 +972,14 @@ private struct BuildDetailView: View {
                 if idx < stage.slots.count - 1 { Hairline(indent: 16) }
             }
         }
+    }
+
+    private func localizedBaseCode(_ code: String?) -> String {
+        guard let code, !code.isEmpty else { return "" }
+        if let c = (try? store.gameData?.marketClassIndex())?[code] {
+            return c.name(store.lang)
+        }
+        return code
     }
 
     private func stageSummaryBanner(_ stage: BuildStage) -> some View {

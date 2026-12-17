@@ -36,7 +36,7 @@ final class AppStore {
         #if DEBUG
         if let raw = UserDefaults.standard.string(forKey: "pot.tab"), raw != "settings" {
             switch raw {
-            case "prices", "market": return "economy"
+            case "prices", "unique", "market": return "economy"
             case "items", "mods": return "codex"
             default: return raw
             }
@@ -47,11 +47,13 @@ final class AppStore {
     /// 行情页内当前大页签：currency（通货）· unique（暗金）· market（市集）
     var economySection: String = {
         #if DEBUG
-        if UserDefaults.standard.string(forKey: "pot.tab") == "market"
+        let tab = UserDefaults.standard.string(forKey: "pot.tab")
+        if tab == "market"
             || UserDefaults.standard.string(forKey: "pot.market") != nil
             || UserDefaults.standard.bool(forKey: "pot.marketBuild") {
             return "market"
         }
+        if tab == "unique" { return "unique" }
         #endif
         return "currency"
     }()

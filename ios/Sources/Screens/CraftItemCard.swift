@@ -41,12 +41,16 @@ struct CraftItemCard: View {
                     .foregroundStyle(Palette.muted)
                 }
                 Spacer(minLength: 6)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 11, weight: .medium))
-                    .foregroundStyle(Palette.faint)
             }
             .contentShape(Rectangle())
             .onTapGesture { store.present { CraftBaseSheet(model: model) } }
+
+            if item.rarity == .normal && item.sockets.isEmpty {
+                Hairline().padding(.vertical, 12)
+                Text(store.lang == .en ? "Tap a currency orb below to start crafting" : store.lang == .tw ? "點擊下方基礎通貨開始做裝" : "点击下方基础通货开始做装")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.faint)
+            }
 
             if item.rarity != .normal {
                 Hairline().padding(.vertical, 12)
@@ -143,6 +147,7 @@ struct CraftItemCard: View {
         .padding(.horizontal, isNew ? 8 : 0)
         .padding(.vertical, isNew ? 6 : 3)
         .background(isNew ? Palette.goldTint : .clear, in: continuousRect(Radius.sm))
+        .padding(.horizontal, isNew ? -8 : 0)
     }
 
     private func badge(_ text: String) -> some View {

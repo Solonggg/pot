@@ -140,9 +140,15 @@ private func iconSlug(_ name: String) -> String {
         .replacingOccurrences(of: " ", with: "_")
 }
 
-/// 基础职业头像相对路径（shared/assets/class-icons/<slug>.webp）
+/// 基础职业头像相对路径（shared/assets/class-icons/<slug>.webp）；
+/// 1.0 新职业 Duelist/Shadow 的官方基础头像为空白剪影，改用其代表升华高清立绘。
 func buildClassIconPath(_ classCode: String) -> String {
-    "class-icons/\(iconSlug(classCode)).webp"
+    let slug = iconSlug(classCode)
+    switch slug {
+    case "duelist": return "class-icons/master_at_arms.webp"
+    case "shadow": return "class-icons/assassin.webp"
+    default: return "class-icons/\(slug).webp"
+    }
 }
 
 /// 升华职业头像相对路径（优先升华头像，未知升华回退基础职业头像）
