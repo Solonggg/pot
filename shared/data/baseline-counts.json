@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-17T07:21:54.207Z",
+  "updatedAt": "2026-12-17T09:13:04.473Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261217.2",
-  "schemaVersion": 7,
+  "dataRev": "20261217.3",
+  "schemaVersion": 8,
   "tables": {
     "item_class": 68,
     "item": 4630,
@@ -34,7 +34,7 @@
     "build_stage": 238,
     "build_slot_item": 836,
     "passive_node": 5435,
-    "passive_edge": 6452,
+    "passive_edge": 5713,
     "meta": 12
   }
 }

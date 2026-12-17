@@ -184,7 +184,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
   const [selectedPersonalId, setSelectedPersonalId] = useState<string | null>(null)
   const [stageKey, setStageKey] = useState<BuildStageKey>(() => {
     const p = new URLSearchParams(window.location.search).get('bstage')
-    return p === 'starter' || p === 'endgame_budget' || p === 'endgame_bis' || p === 'leveling' ? p : 'starter'
+    return p === 'starter' || p === 'endgame_budget' || p === 'endgame_bis' || p === 'leveling' ? p : 'endgame_bis'
   })
 
   const [userState, setUserState] = useState<BuildUserState>(DEFAULT_BUILD_USER_STATE)
@@ -340,10 +340,14 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
 
   const activeArch: BuildArchetype | null = activeEntry ? buildArchetypeById.get(activeEntry.archetypeId) ?? null : null
 
-  // 切换 Build 时自动选定合法的阶段 Tab
+  // 切换 Build 时自动选定合法的阶段 Tab（默认优先毕业 endgame_bis）
   const activeStage: BuildStage | null = useMemo(() => {
     if (!activeEntry || activeEntry.stages.length === 0) return null
-    return activeEntry.stages.find((st) => st.stageKey === stageKey) ?? activeEntry.stages[0]
+    return (
+      activeEntry.stages.find((st) => st.stageKey === stageKey) ??
+      activeEntry.stages.find((st) => st.stageKey === 'endgame_bis') ??
+      activeEntry.stages[activeEntry.stages.length - 1]
+    )
   }, [activeEntry, stageKey])
 
   const stageCost = useMemo(
@@ -704,39 +708,6 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </div>
               </div>
 
-              {activePersonal.passiveNodeIds.length > 0 && (() => {
-                const parsedIds = activePersonal.passiveNodeIds.map((x) => Number(x)).filter((n) => Number.isFinite(n) && buildsCatalog.passiveTree.nodes[n])
-                const mainIds = parsedIds.filter((n) => !buildsCatalog.passiveTree.nodes[n]?.ascendancyId)
-                const ascIds = parsedIds.filter((n) => Boolean(buildsCatalog.passiveTree.nodes[n]?.ascendancyId))
-                if (mainIds.length === 0) return null
-                const synthStage: BuildStage = {
-                  id: `personal:${activePersonal.id}`,
-                  buildId: activePersonal.id,
-                  stageKey: 'endgame_bis',
-                  sort: 0,
-                  title: { en: activePersonal.name, cn: activePersonal.name, tw: activePersonal.name },
-                  levelRange: `Lv ${activePersonal.level}`,
-                  ascendancyOrder: [],
-                  keystones: [],
-                  skillGroups: [],
-                  regexPreset: null,
-                  passiveNodes: mainIds,
-                  ascendancyNodes: ascIds,
-                  passiveMeta: null,
-                  notes: { en: '', cn: '', tw: '' },
-                  slots: []
-                }
-                return (
-                  <PassiveTreeBlueprintCard
-                    tree={buildsCatalog.passiveTree}
-                    stage={synthStage}
-                    stages={[synthStage]}
-                    ascendancyLabel={activePersonal.ascendancy}
-                    lang={lang}
-                  />
-                )
-              })()}
-
               <div className="bd-section">
                 <h3 className="bd-section-title">{tr('builds.section.skills')}</h3>
                 <div className="bd-skill-list">
@@ -810,6 +781,43 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                   </div>
                 </div>
               )}
+
+              {activePersonal.passiveNodeIds.length > 0 && (() => {
+                const parsedIds = activePersonal.passiveNodeIds.map((x) => Number(x)).filter((n) => Number.isFinite(n) && buildsCatalog.passiveTree.nodes[n])
+                const mainIds = parsedIds.filter((n) => !buildsCatalog.passiveTree.nodes[n]?.ascendancyId)
+                const ascIds = parsedIds.filter((n) => Boolean(buildsCatalog.passiveTree.nodes[n]?.ascendancyId))
+                const inferredAscId = ascIds.map((n) => buildsCatalog.passiveTree.nodes[n]?.ascendancyId).find(Boolean) ?? null
+                if (mainIds.length === 0) return null
+                const synthStage: BuildStage = {
+                  id: `personal:${activePersonal.id}`,
+                  buildId: activePersonal.id,
+                  stageKey: 'endgame_bis',
+                  sort: 0,
+                  title: { en: activePersonal.name, cn: activePersonal.name, tw: activePersonal.name },
+                  levelRange: `Lv ${activePersonal.level}`,
+                  ascendancyOrder: [],
+                  keystones: [],
+                  skillGroups: [],
+                  regexPreset: null,
+                  passiveNodes: mainIds,
+                  ascendancyNodes: ascIds,
+                  passiveMeta: inferredAscId
+                    ? { classStart: mainIds[0] ?? 0, ascStart: ascIds[0] ?? 0, ascendancyId: inferredAscId, anointSkill: null, coreNotables: [], weaponSet1: [], weaponSet2: [], jewelNotes: [] }
+                    : null,
+                  notes: { en: '', cn: '', tw: '' },
+                  slots: []
+                }
+                return (
+                  <PassiveTreeBlueprintCard
+                    tree={buildsCatalog.passiveTree}
+                    stage={synthStage}
+                    stages={[synthStage]}
+                    classCode={activePersonal.className}
+                    ascendancyLabel={activePersonal.ascendancy}
+                    lang={lang}
+                  />
+                )
+              })()}
             </div>
           ) : activeEntry && activeArch && activeStage ? (
             <div className="bd-detail-inner">
@@ -998,17 +1006,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 )}
               </div>
 
-              {/* 天赋蓝图、升华顺序、涂油与全屏交互星图 */}
-              <PassiveTreeBlueprintCard
-                tree={buildsCatalog.passiveTree}
-                stage={activeStage}
-                stages={activeEntry.stages}
-                ascendancyLabel={pickTri(activeArch.ascendancy, lang)}
-                lang={lang}
-                onSelectStage={setStageKey}
-              />
-
-              {/* 技能与辅助宝石区 */}
+              {/* 1. 技能与辅助宝石区 */}
               <div className="bd-section">
                 <h3 className="bd-section-title">{tr('builds.section.skills')}</h3>
                 <div className="bd-skill-list">
@@ -1054,7 +1052,7 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </div>
               </div>
 
-              {/* 装备配置（暗金实时估价 + 黄装一键模拟做装） */}
+              {/* 2. 装备配置（暗金实时估价 + 黄装一键模拟做装） */}
               <div className="bd-section">
                 <h3 className="bd-section-title">{tr('builds.section.gear')}</h3>
                 <div className="bd-slot-list">
@@ -1127,6 +1125,17 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                   })}
                 </div>
               </div>
+
+              {/* 3. 天赋树、固定升华圆盘、涂油与全屏官网级交互星图 */}
+              <PassiveTreeBlueprintCard
+                tree={buildsCatalog.passiveTree}
+                stage={activeStage}
+                stages={activeEntry.stages}
+                classCode={activeArch.classCode}
+                ascendancyLabel={pickTri(activeArch.ascendancy, lang)}
+                lang={lang}
+                onSelectStage={setStageKey}
+              />
 
               {/* 核心机制 + 避坑换界石词缀与养成清单 */}
               <div className="bd-two-col">

@@ -53,7 +53,7 @@ const REQUIRED_INDEXES = [
 ]
 const sumCol = (c: string): number => (db.prepare(`SELECT SUM(${c}) s FROM modifier_stat`).get() as { s: number }).s ?? 0
 
-describe('game.db 结构与不变量（Schema v7）', () => {
+describe('game.db 结构与不变量（Schema v8）', () => {
   it('全部预期表存在且行数 > 0', () => {
     const existing = new Set(
       (db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all() as { name: string }[]).map((r) => r.name)
@@ -78,16 +78,20 @@ describe('game.db 结构与不变量（Schema v7）', () => {
     expect(existing.has('stat_group_map')).toBe(false)
   })
 
-  it('user_version = 7 且 meta 含版本标识', () => {
+  it('user_version = 8 且 meta 含版本标识', () => {
     const r = db.prepare('PRAGMA user_version').get() as { user_version: number }
-    expect(r.user_version).toBe(7)
+    expect(r.user_version).toBe(8)
     const meta = Object.fromEntries(
       (db.prepare('SELECT key, value FROM meta').all() as { key: string; value: string }[]).map((x) => [x.key, x.value])
     )
     expect(meta.game_version).toBeTruthy()
     expect(meta.data_rev).toBeTruthy()
-    expect(meta.schema_version).toBe('7')
+    expect(meta.schema_version).toBe('8')
     expect(meta.passive_tree_version).toBe('1.0.0')
+    const curved = (db.prepare('SELECT COUNT(*) c FROM passive_edge WHERE arc_cx IS NOT NULL').get() as { c: number }).c
+    expect(curved).toBeGreaterThan(1500)
+    const masteries = (db.prepare("SELECT COUNT(*) c FROM passive_node WHERE kind = 'mastery'").get() as { c: number }).c
+    expect(masteries).toBeGreaterThan(300)
   })
 
   it('item_class v5 元数据列齐全（is_coarse / craftable / trade_category / bone_part / rare_cap / cls_slug）', () => {

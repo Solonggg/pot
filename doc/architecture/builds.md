@@ -1,6 +1,6 @@
 # 热门 Build 模块设计
 
-> 状态：现行。作者：wangjie。适用范围：桌面端 `BuildsView` + `PassiveTreePanel` + iOS `BuildsScreen` + `PassiveTreeView` + `shared/data/game.db` Schema v7。
+> 状态：现行。作者：wangjie。适用范围：桌面端 `BuildsView` + `PassiveTreePanel` + iOS `BuildsScreen` + `PassiveTreeView` + `shared/data/game.db` Schema v8。
 
 ## 设计核心：原型母版 × 双轨库 × 双阶段
 
@@ -8,15 +8,15 @@
 - **双轨库（`build_entry`）**：
   - `standard`（常驻经典 / 历史底稿）：跨赛季常驻百科，标记 `active` / `needs_update` / `archived`，展示跨赛季通用基线配置。
   - `season`（当季验证库，如 1.0.0 *Conquerors of Wraeclast*）：继承原型母版，叠加当季 `Patch Delta`（本季核心变动卡片）与离线整理的 `poe.ninja` 天梯验证快照（占比、样本角色数、`day1_3`/`week1`/`week2_plus`、SSF/HC 标与过滤直链）。
-- **双阶段（`build_stage` + `build_slot_item`）**：将开荒（`starter`）与后期（`endgame_budget` / `endgame_bis`）解耦，明确衔接方式 `direct`（开荒直通）/ `pivot`（平滑转型）/ `endgame_only`（纯后期二号机警示）。
+- **三阶段与页面排版（`build_stage` + `build_slot_item`）**：阶段标签简洁统一为 **开荒**（`starter`）/ **异界**（`endgame_budget`）/ **毕业**（`endgame_bis`，默认选中），明确衔接方式 `direct`（开荒直通）/ `pivot`（平滑转型）/ `endgame_only`（纯后期二号机警示）。详情页按 **技能 → 装备 → 天赋** 排序，全部 40 套 1.0 BD 均配置完整实战技能栏（开荒 5–8 组 / 异界 7–8 组 / 毕业 7–9 组）。
 
 ## 数据边界与合规策略
 
-- **客户端不直连爬取 poe.ninja**：所有内置 Build 内容（10 职业 / 27 升华共 40 套原型、80 条双轨条目）与官方 1.0 天赋树图谱通过构建期管线 `desktop/pipeline/build-passive-tree/index.mjs`（`npm run pipeline:passive-tree`）和 `desktop/pipeline/build-builds/index.mjs`（`npm run pipeline:builds`）写入 `shared/data/game.db`（Schema v7），通过 GitHub Manifest 热更新同步到 PC 与 iOS；外部实时天梯通过受白名单约束的 `poe.ninja/poe2/builds/conquerorsofwraeclast?...` 深链在浏览器打开。
-- **三层渐进式天赋树展示**：
-  1. **详情页天赋蓝图卡**：自动裁切迷你星图（聚焦当前阶段已点路径 + 武器套装双色分支）、1→4 阶官方升华中繁名称、推荐项链涂油（3 颗情绪液）、关键基石与核心大点可点看词条、珠宝插槽建议；
-  2. **全屏原生交互星图**：桌面端 HTML5 Canvas / iOS 原生 SwiftUI `Canvas`（60fps 滚轮/双指缩放与拖拽、聚焦路线 vs 完整星图切换、阶段增量绿/金对比高亮、主树与升华独立子图切换、三语/拼音搜索定位与已点属性汇总）；
-  3. **游戏内 `.build` 与 PoB2 节点闭环**：构建期 `passive-planner.mjs` 基于官方 1.0 图谱做多源最短路径 BFS 并硬断言单连通，导出 `.build` 自动写入真实 `passives` 节点 ID，导入 PoB2 分享码同样直接复用交互星图渲染。
+- **客户端不直连爬取 poe.ninja**：所有内置 Build 内容（10 职业 / 27 升华共 40 套原型、80 条双轨条目）与官方 1.0 天赋树图谱通过构建期管线 `desktop/pipeline/build-passive-tree/{index,fetch-assets}.mjs`（`npm run pipeline:passive-tree` / `pipeline:passive-assets`）和 `desktop/pipeline/build-builds/index.mjs`（`npm run pipeline:builds`）写入 `shared/data/game.db`（Schema v8）及 `shared/assets/passive-tree/`，通过 GitHub Manifest 热更新同步到 PC 与 iOS；外部实时天梯通过受白名单约束的 `poe.ninja/poe2/builds/conquerorsofwraeclast?...` 深链在浏览器打开。
+- **官网级三层渐进式天赋树展示（固定升华专属优化）**：
+  1. **详情页双画布天赋卡**：使用 GGG 官方 PoE2 1.0 图集（`skills`/`skills-disabled`/`frame`/`background`/`main-circle`/`mastery` + 27 升华官方油画圆盘）与 1,999 条精确圆弧轨道连线；左侧主树中央 `MainCircle` 直接植入当前 BD 固定升华油画圆盘并高亮职业起点，右侧并列展示固定升华圆盘与 `①②③④` 顺位标号；下方配套项链涂油（3 情绪液）、基石/核心大点官方图标胶囊、武器套装 I/II 与珠宝建议；
+  2. **全屏官网级交互星图**：桌面端 HTML5 Canvas / iOS 原生 SwiftUI `Canvas`（120fps ProMotion），默认呈现完整 5,000+ 官方暗态星图与三层鎏金已点弧线（去除冗余职业/升华下拉，点按中央固定升华油画直达升华圆盘）、阶段切换对比（开荒/异界/毕业）、武器套 I/II 独立开关、桌面端官网风悬浮 Tooltip、三语/拼音搜索定位与属性汇总抽屉；
+  3. **游戏内 `.build` 与 PoB2 节点闭环**：构建期 `passive-planner.mjs` 基于官方 1.0 图谱做多源最短路径 BFS（严禁穿过 `mastery` 与纯涂油孤点）并硬断言单连通，导出 `.build` 自动写入真实 `passives` 节点 ID，导入 PoB2 分享码同样直接复用官网级星图渲染。
 - **开发者换季维护**：本地半自动工具 `desktop/pipeline/build-builds/sync-ninja.mjs`（`npm run builds:sync-ninja`）支持 `--audit` 全量强引用体检、`--import-snapshot` 合入本地天梯统计、`--rollover` 一键将上季归档进 Standard 并生成新赛季草稿。
 - **个人库隔离**：收藏、养成进度勾选与用户导入的 PoB2 / `pobb.in` 条目保存在桌面 `userData/builds-user.json`，不修改 `game.db`。
 
@@ -32,7 +32,7 @@
 
 ## 源码入口与验证
 
-- 数据库 Schema：`desktop/pipeline/lib/schema.mjs`（`SCHEMA_VERSION = 7`、`BUILDS_DDL`、`PASSIVE_TREE_DDL`）
+- 数据库 Schema：`desktop/pipeline/lib/schema.mjs`（`SCHEMA_VERSION = 8`、`BUILDS_DDL`、`PASSIVE_TREE_DDL`）
 - 数据管线与源数据：`desktop/pipeline/build-passive-tree/index.mjs`、`desktop/pipeline/build-builds/{index.mjs,passive-planner.mjs,sync-ninja.mjs,data/}`
 - 共享域与桥接：`desktop/src/shared/builds/{types,cost,pob,export-ingame,bridges}.ts`
 - 桌面主进程与视图：`desktop/src/main/builds/index.ts`、`desktop/src/renderer/src/views/BuildsView.tsx`、`desktop/src/renderer/src/components/PassiveTreePanel.tsx`

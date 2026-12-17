@@ -3810,6 +3810,17 @@
                 "Blindside",
                 "Maim"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock"
+              ]
             }
           ],
           "regexPreset": {
@@ -3999,6 +4010,28 @@
               "active": "Herald of Thunder",
               "supports": [
                 "Lightning Mastery"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
               ]
             }
           ],
@@ -4209,6 +4242,53 @@
               "supports": [
                 "Precision II",
                 "Cannibalism II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Boss Burst",
+              "labelCn": "弹幕连射",
+              "labelTw": "彈幕連射",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "闪电之捷",
+              "labelTw": "閃電之捷",
+              "active": "Herald of Thunder",
+              "supports": [
+                "Innervate",
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
               ]
             }
           ],
@@ -4453,6 +4533,28 @@
               "supports": [
                 "Lightning Attunement"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "狙击印记",
+              "labelTw": "狙擊印記",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Charged Mark"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision I"
+              ]
             }
           ],
           "regexPreset": {
@@ -4607,6 +4709,41 @@
               "active": "Combat Frenzy",
               "supports": [
                 "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "闪电之捷",
+              "labelTw": "閃電之捷",
+              "active": "Herald of Thunder",
+              "supports": [
+                "Innervate",
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋挥斩位移",
+              "labelTw": "迴旋揮斬位移",
+              "active": "Whirling Slash",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility"
               ]
             }
           ],
@@ -4784,6 +4921,64 @@
                 "Boundless Energy II",
                 "Efficiency II"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "闪电之捷",
+              "labelTw": "閃電之捷",
+              "active": "Herald of Thunder",
+              "supports": [
+                "Innervate",
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "狙击印记",
+              "labelTw": "狙擊印記",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Charged Mark",
+                "Mark for Death II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋挥斩位移",
+              "labelTw": "迴旋揮斬位移",
+              "active": "Whirling Slash",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility"
+              ]
             }
           ],
           "notesEn": "Beacon of Azis ignores elemental resistances on critical hits; Sacred Flame sceptre grants massive extra fire damage + Spirit.",
@@ -4959,6 +5154,28 @@
               "active": "Orb of Storms",
               "supports": [
                 "Shock Conduction I"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Vitality I",
+                "Clarity I"
               ]
             }
           ],
@@ -5140,6 +5357,40 @@
               "supports": [
                 "Heightened Curse"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Exposure",
+              "labelCn": "寒霜爆曝露",
+              "labelTw": "寒霜爆曝露",
+              "active": "Frost Bomb",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Vitality II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "notesEn": "Once Spell Crit hits 75%+ and Energy gain is allocated on tree, every cast rains Comets non-stop.",
@@ -5308,6 +5559,63 @@
                 "Cold Attunement",
                 "Cold Mastery",
                 "Elemental Penetration"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Exposure",
+              "labelCn": "寒霜爆曝露",
+              "labelTw": "寒霜爆曝露",
+              "active": "Frost Bomb",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "威能法印",
+              "labelTw": "威能法印",
+              "active": "Sigil of Power",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Vitality II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -5511,6 +5819,17 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "regexPreset": {
@@ -5668,6 +5987,40 @@
               "supports": [
                 "Heightened Curse",
                 "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -5867,6 +6220,65 @@
               "supports": [
                 "Prolonged Duration II",
                 "Clarity II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Spread Dot",
+              "labelCn": "瘟疫扩散",
+              "labelTw": "瘟疫擴散",
+              "active": "Contagion",
+              "supports": [
+                "Magnified Area II",
+                "Prolonged Duration II",
+                "Chaotic Freeze",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Curse Aura",
+              "labelCn": "诅咒光环",
+              "labelTw": "詛咒光環",
+              "active": "Blasphemy",
+              "supports": [
+                "Despair",
+                "Temporal Chains",
+                "Heightened Curse",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "威能法印",
+              "labelTw": "威能法印",
+              "active": "Sigil of Power",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -6138,6 +6550,17 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Freeze"
+              ]
             }
           ],
           "regexPreset": {
@@ -6298,6 +6721,50 @@
                 "Magnified Area II",
                 "Cold Mastery",
                 "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -6502,6 +6969,62 @@
                 "Lightning Mastery",
                 "Innervate"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Staff",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration II",
+                "Innervate",
+                "Shock Conduction II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "notesEn": "Swap Polcirkeln for double flat-damage Breach Rings + Headhunter/Ingenuity once crit chance exceeds 85%.",
@@ -6704,6 +7227,28 @@
               "supports": [
                 "Heightened Curse"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mana Sustain",
+              "labelCn": "大法师",
+              "labelTw": "大法師",
+              "active": "Archmage",
+              "supports": [
+                "Clarity I",
+                "Efficiency I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "regexPreset": {
@@ -6859,6 +7404,52 @@
               "supports": [
                 "Controlled Destruction",
                 "Lightning Attunement"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shock Helper",
+              "labelCn": "风暴漩涡",
+              "labelTw": "風暴漩渦",
+              "active": "Orb of Storms",
+              "supports": [
+                "Lightning Exposure",
+                "Potent Exposure",
+                "Overabundance II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "魔力风暴",
+              "labelTw": "魔力風暴",
+              "active": "Mana Tempest",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -7058,6 +7649,64 @@
                 "Energy Retention",
                 "Elemental Penetration"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "魔力风暴",
+              "labelTw": "魔力風暴",
+              "active": "Mana Tempest",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shock Helper",
+              "labelCn": "风暴漩涡",
+              "labelTw": "風暴漩渦",
+              "active": "Orb of Storms",
+              "supports": [
+                "Lightning Exposure",
+                "Potent Exposure",
+                "Overabundance II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Spell Buff",
+              "labelCn": "威能法印",
+              "labelTw": "威能法印",
+              "active": "Sigil of Power",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "notesEn": "Dream Fragments solves freeze immunity + 20% max mana; Melting Maelstrom restores 100% mana instantly in emergencies.",
@@ -7224,6 +7873,17 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
             }
           ],
           "regexPreset": {
@@ -7377,6 +8037,51 @@
               "supports": [
                 "Heightened Curse",
                 "Cursed Ground"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Raging Spirits",
+              "labelCn": "愤怒狂灵",
+              "labelTw": "憤怒狂靈",
+              "active": "Raging Spirits",
+              "supports": [
+                "Feeding Frenzy II",
+                "Minion Mastery",
+                "Elemental Army"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Trigger Wall",
+              "labelCn": "烈焰之墙",
+              "labelTw": "烈焰之牆",
+              "active": "Flame Wall",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -7551,6 +8256,63 @@
               "supports": [
                 "Prolonged Duration II",
                 "Magnified Area II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Minion Healer",
+              "labelCn": "魔侍牧师",
+              "labelTw": "魔侍牧師",
+              "active": "Skeletal Cleric",
+              "supports": [
+                "Meat Shield II",
+                "Last Gasp",
+                "Elemental Army"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -7756,6 +8518,28 @@
               "supports": [
                 "Heightened Curse"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "荒芜之捷",
+              "labelTw": "荒蕪之捷",
+              "active": "Herald of Plague",
+              "supports": [
+                "Magnified Area I",
+                "Bursting Plague"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim"
+              ]
             }
           ],
           "regexPreset": {
@@ -7936,6 +8720,41 @@
                 "Maim",
                 "Blindside"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "荒芜之捷",
+              "labelTw": "荒蕪之捷",
+              "active": "Herald of Plague",
+              "supports": [
+                "Magnified Area II",
+                "Bursting Plague",
+                "Swift Affliction II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Boss Burst",
+              "labelCn": "弹幕连射",
+              "labelTw": "彈幕連射",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
             }
           ],
           "notesEn": "Enduring Elixirs lets your Life Flask keep ticking even at full life — practically permanent 1,500+ HP/s regen.",
@@ -8102,6 +8921,65 @@
               "supports": [
                 "Precision II",
                 "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "荒芜之捷",
+              "labelTw": "荒蕪之捷",
+              "active": "Herald of Plague",
+              "supports": [
+                "Magnified Area II",
+                "Bursting Plague",
+                "Swift Affliction II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Poison Burst",
+              "labelCn": "瘟疫使者",
+              "labelTw": "瘟疫使者",
+              "active": "Plague Bearer",
+              "supports": [
+                "Magnified Area II",
+                "Concentrated Area",
+                "Deadly Poison II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Boss Burst",
+              "labelCn": "弹幕连射",
+              "labelTw": "彈幕連射",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
               ]
             }
           ],
@@ -8286,6 +9164,28 @@
                 "Innervate",
                 "Lightning Mastery"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin"
+              ]
             }
           ],
           "regexPreset": {
@@ -8455,6 +9355,52 @@
               "supports": [
                 "Lightning Mastery",
                 "Deadly Herald"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shock Primer",
+              "labelCn": "暴风弹药",
+              "labelTw": "暴風彈藥",
+              "active": "Stormblast Bolts",
+              "supports": [
+                "Shock Conduction II",
+                "Magnified Area II",
+                "Auto Reload"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Reload",
+              "labelCn": "紧急装填",
+              "labelTw": "緊急裝填",
+              "active": "Emergency Reload",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
               ]
             }
           ],
@@ -8645,6 +9591,64 @@
               "supports": [
                 "Lightning Mastery",
                 "Deadly Herald"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shock Primer",
+              "labelCn": "暴风弹药",
+              "labelTw": "暴風彈藥",
+              "active": "Stormblast Bolts",
+              "supports": [
+                "Shock Conduction II",
+                "Magnified Area II",
+                "Auto Reload"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Reload",
+              "labelCn": "紧急装填",
+              "labelTw": "緊急裝填",
+              "active": "Emergency Reload",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Aura Spirit",
+              "labelCn": "压迫气场",
+              "labelTw": "壓迫氣場",
+              "active": "Overwhelming Presence",
+              "supports": [
+                "Clarity II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
               ]
             }
           ],
@@ -8877,6 +9881,28 @@
                 "Enraged Warcry I",
                 "Second Wind I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area I",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks I",
+                "Stun I"
+              ]
             }
           ],
           "regexPreset": {
@@ -9035,6 +10061,51 @@
               "supports": [
                 "Prolonged Duration II",
                 "Vitality II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Warcry",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Raging Cry"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Stun II",
+                "Armour Break II"
               ]
             }
           ],
@@ -9202,6 +10273,75 @@
               "supports": [
                 "Rage III",
                 "Vitality II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Warcry",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Raging Cry",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Stun II",
+                "Armour Break III"
               ]
             }
           ],
@@ -9419,6 +10559,39 @@
               "supports": [
                 "Second Wind I"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Armour Break",
+              "labelCn": "摧甲重击",
+              "labelTw": "摧甲重擊",
+              "active": "Armour Breaker",
+              "supports": [
+                "Armour Break II",
+                "Rapid Attacks I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration I",
+                "Vitality I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "重盾冲锋",
+              "labelTw": "重盾衝鋒",
+              "active": "Shield Charge",
+              "supports": [
+                "Rapid Attacks I",
+                "Mobility"
+              ]
             }
           ],
           "regexPreset": {
@@ -9588,6 +10761,62 @@
               "supports": [
                 "Vitality II"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Armour Break",
+              "labelCn": "摧甲重击",
+              "labelTw": "摧甲重擊",
+              "active": "Armour Breaker",
+              "supports": [
+                "Armour Break III",
+                "Armour Demolisher II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "紧急时刻",
+              "labelTw": "緊急時刻",
+              "active": "Time of Need",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "重盾冲锋",
+              "labelTw": "重盾衝鋒",
+              "active": "Shield Charge",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility"
+              ]
             }
           ],
           "notesEn": "Giant's Blood lets you hold a +5/+7 Melee 2H Mace + Shield (The Surrender) simultaneously.",
@@ -9744,6 +10973,75 @@
                 "Aftershock II",
                 "Reinforced Totems II",
                 "Ancestral Crescendo"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Armour Break",
+              "labelCn": "摧甲重击",
+              "labelTw": "摧甲重擊",
+              "active": "Armour Breaker",
+              "supports": [
+                "Armour Break III",
+                "Armour Demolisher II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Boss Spirit",
+              "labelCn": "持久鏖战",
+              "labelTw": "持久鏖戰",
+              "active": "Attrition",
+              "supports": [
+                "Vitality II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "重盾冲锋",
+              "labelTw": "重盾衝鋒",
+              "active": "Shield Charge",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility"
               ]
             }
           ],
@@ -9918,6 +11216,28 @@
                 "Magnified Area I",
                 "Fire Mastery"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks I",
+                "Stun I"
+              ]
             }
           ],
           "regexPreset": {
@@ -10088,6 +11408,62 @@
                 "Magnified Area II",
                 "Fire Mastery"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Warcry",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Raging Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "紧急时刻",
+              "labelTw": "緊急時刻",
+              "active": "Time of Need",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Stun II"
+              ]
             }
           ],
           "notesEn": "Rise of the Phoenix + passive tree easily caps 90% Fire/Cold/Lightning max resistance.",
@@ -10243,6 +11619,75 @@
                 "Ignite III",
                 "Fire Penetration II",
                 "Heft"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Warcry",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Slam Warcry",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Raging Cry",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Stun II",
+                "Armour Break III"
               ]
             }
           ],
@@ -10440,6 +11885,28 @@
                 "Magnified Area I",
                 "Fire Mastery"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Warcry",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Raging Cry",
+                "Second Wind I"
+              ]
             }
           ],
           "regexPreset": {
@@ -10585,6 +12052,52 @@
               "supports": [
                 "Rage III",
                 "Vitality II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shape Opener",
+              "labelCn": "撕咬重击",
+              "labelTw": "撕咬重擊",
+              "active": "Maul",
+              "supports": [
+                "Rapid Attacks II",
+                "Rage II",
+                "Fire Exposure"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Warcry",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Raging Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
               ]
             }
           ],
@@ -10775,6 +12288,64 @@
                 "Fire Mastery",
                 "Boundless Energy II"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shape Opener",
+              "labelCn": "撕咬重击",
+              "labelTw": "撕咬重擊",
+              "active": "Maul",
+              "supports": [
+                "Rapid Attacks II",
+                "Rage II",
+                "Fire Exposure"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Warcry",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Rage Spirit",
+              "labelCn": "盛怒增伤",
+              "labelTw": "盛怒增傷",
+              "active": "Berserk",
+              "supports": [
+                "Vitality II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
             }
           ],
           "notesEn": "Stack Xoph's Pyre + Rakiata's Flow + Fury of the King / mirror Talisman to turn Wyvern breath into a Pinnacle laser.",
@@ -10948,6 +12519,17 @@
                 "Magnified Area I",
                 "Cold Mastery"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Freeze"
+              ]
             }
           ],
           "regexPreset": {
@@ -11105,6 +12687,40 @@
               "supports": [
                 "Magnified Area II",
                 "Deadly Herald"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Wolf Leap",
+              "labelCn": "巨狼猛扑",
+              "labelTw": "巨狼猛撲",
+              "active": "Pounce",
+              "supports": [
+                "Rapid Attacks II",
+                "Cooldown Recovery II",
+                "Freeze"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "紧急时刻",
+              "labelTw": "緊急時刻",
+              "active": "Time of Need",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
               ]
             }
           ],
@@ -11296,6 +12912,64 @@
                 "Cooldown Recovery II",
                 "Crescendo II"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Wolf Minions",
+              "labelCn": "狼群协同",
+              "labelTw": "狼群協同",
+              "active": "Wolf Pack",
+              "supports": [
+                "Feeding Frenzy II",
+                "Meat Shield II",
+                "Elemental Army"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Howl",
+              "labelCn": "极地战嚎",
+              "labelTw": "極地戰嚎",
+              "active": "Arctic Howl",
+              "supports": [
+                "Enraged Warcry II",
+                "Cooldown Recovery II",
+                "Deep Freeze"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Biting Frost II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "极地装甲",
+              "labelTw": "極地裝甲",
+              "active": "Arctic Armour",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
             }
           ],
           "notesEn": "Rigwald's Ferocity + Tul's Avalanche lineage gems are tailor-made for endgame Werewolf.",
@@ -11468,6 +13142,28 @@
               "supports": [
                 "Magnified Area I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Bleed Mark",
+              "labelCn": "血犬印记",
+              "labelTw": "血犬印記",
+              "active": "Bloodhound's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Mark for Death I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim"
+              ]
             }
           ],
           "regexPreset": {
@@ -11636,6 +13332,53 @@
               "active": "Bloodhound's Mark",
               "supports": [
                 "Efficiency II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Area Bleed",
+              "labelCn": "长矛阵",
+              "labelTw": "長矛陣",
+              "active": "Spearfield",
+              "supports": [
+                "Magnified Area II",
+                "Maim",
+                "Deep Cuts II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Blood Herald",
+              "labelCn": "赤血之捷",
+              "labelTw": "赤血之捷",
+              "active": "Herald of Blood",
+              "supports": [
+                "Magnified Area II",
+                "Brutality II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
               ]
             }
           ],
@@ -11815,6 +13558,65 @@
                 "Heft",
                 "Supercritical",
                 "Close Combat II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Area Bleed",
+              "labelCn": "长矛阵",
+              "labelTw": "長矛陣",
+              "active": "Spearfield",
+              "supports": [
+                "Magnified Area II",
+                "Maim",
+                "Deep Cuts II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Blood Herald",
+              "labelCn": "赤血之捷",
+              "labelTw": "赤血之捷",
+              "active": "Herald of Blood",
+              "supports": [
+                "Magnified Area II",
+                "Brutality II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Bleed Mark",
+              "labelCn": "血犬印记",
+              "labelTw": "血犬印記",
+              "active": "Bloodhound's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Mark for Death II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Ritualistic Curse"
               ]
             }
           ],
@@ -12015,6 +13817,51 @@
                 "Magnified Area II",
                 "Lightning Mastery"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Ice",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Biting Frost II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Mark Debuff",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "notesEn": "Start with Pillar of the Caged God + Hand of Wisdom and Action + Black Sun Crest (~15–25 Div entry budget) before saving for Astramentis.",
@@ -12168,6 +14015,74 @@
                 "Magnified Area II",
                 "Deadly Herald"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Gen",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration II",
+                "Shock Conduction II",
+                "Innervate"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Ice",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Biting Frost II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Mark Debuff",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "notesEn": "Full Astramentis + Morior Invictus (Attributes + All Res) + Ingenuity reaches 10+ attacks per second and melts T4 Ubers.",
@@ -12298,6 +14213,39 @@
               "active": "Combat Frenzy",
               "supports": [
                 "Prolonged Duration I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration I",
+                "Clarity I"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Mark Debuff",
+              "labelCn": "狙击印记",
+              "labelTw": "狙擊印記",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Charged Mark"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Gen",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration I",
+                "Innervate"
               ]
             }
           ],
@@ -12436,6 +14384,50 @@
               "supports": [
                 "Heightened Curse"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Mark Debuff",
+              "labelCn": "狙击印记",
+              "labelTw": "狙擊印記",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Charged Mark"
+              ]
             }
           ],
           "notesEn": "Use Hand of Chayula to auto-apply Despair + Mark in one dash before launching a full-charge Flicker chain.",
@@ -12560,6 +14552,72 @@
                 "Heft",
                 "Chaos Attunement",
                 "Elemental Focus"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Curse Apply",
+              "labelCn": "夏乌拉之手",
+              "labelTw": "夏烏拉之手",
+              "active": "Hand of Chayula",
+              "supports": [
+                "Despair",
+                "Heightened Curse",
+                "Withering Touch"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Reg",
+              "labelCn": "能量球调节",
+              "labelTw": "能量球調節",
+              "active": "Charge Regulation",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Gen",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration II",
+                "Innervate"
               ]
             }
           ],
@@ -12743,6 +14801,50 @@
               "supports": [
                 "Magnified Area I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Armour & Mark",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Raging Cry",
+                "Second Wind I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks I",
+                "Stun I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision I"
+              ]
             }
           ],
           "slots": [
@@ -12878,6 +14980,65 @@
               "active": "Combat Frenzy",
               "supports": [
                 "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Raging Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Armour Break II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Precision II"
               ]
             }
           ],
@@ -13025,6 +15186,76 @@
               "supports": [
                 "Magnified Area II",
                 "Elemental Focus"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Frenzy Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Boss Banner",
+              "labelCn": "战旗爆发",
+              "labelTw": "戰旗爆發",
+              "active": "War Banner",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Armour Break III"
               ]
             }
           ],
@@ -13192,6 +15423,50 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area I",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Buff",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Raging Cry",
+                "Second Wind I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks I",
+                "Mobility"
+              ]
             }
           ],
           "slots": [
@@ -13328,6 +15603,65 @@
               "active": "Berserk",
               "supports": [
                 "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Buff",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Raging Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Armour Break II"
               ]
             }
           ],
@@ -13474,6 +15808,76 @@
               "active": "Herald of Ash",
               "supports": [
                 "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Rage Spirit",
+              "labelCn": "盛怒增伤",
+              "labelTw": "盛怒增傷",
+              "active": "Berserk",
+              "supports": [
+                "Cannibalism II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Buff",
+              "labelCn": "炽焰战吼",
+              "labelTw": "熾焰戰吼",
+              "active": "Infernal Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "跃击位移",
+              "labelTw": "躍擊位移",
+              "active": "Leap Slam",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Armour Break III"
               ]
             }
           ],
@@ -13632,6 +16036,39 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Block Prep",
+              "labelCn": "共振护盾",
+              "labelTw": "共振護盾",
+              "active": "Resonating Shield",
+              "supports": [
+                "Armour Break II",
+                "Rapid Attacks I"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration I",
+                "Vitality I"
+              ]
             }
           ],
           "slots": [
@@ -13767,6 +16204,62 @@
               "active": "Defiance Banner",
               "supports": [
                 "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Shield Mobility",
+              "labelCn": "重盾冲锋",
+              "labelTw": "重盾衝鋒",
+              "active": "Shield Charge",
+              "supports": [
+                "Rapid Attacks II",
+                "Armour Break II",
+                "Mobility"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "紧急时刻",
+              "labelTw": "緊急時刻",
+              "active": "Time of Need",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Buff",
+              "labelCn": "坚韧战吼",
+              "labelTw": "堅韌戰吼",
+              "active": "Fortifying Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
               ]
             }
           ],
@@ -13904,6 +16397,75 @@
               "active": "War Banner",
               "supports": [
                 "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Block Prep",
+              "labelCn": "共振护盾",
+              "labelTw": "共振護盾",
+              "active": "Resonating Shield",
+              "supports": [
+                "Armour Break III",
+                "Armour Demolisher II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Banner",
+              "labelCn": "抗争战旗",
+              "labelTw": "抗爭戰旗",
+              "active": "Defiance Banner",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "紧急时刻",
+              "labelTw": "緊急時刻",
+              "active": "Time of Need",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Buff",
+              "labelCn": "坚韧战吼",
+              "labelTw": "堅韌戰吼",
+              "active": "Fortifying Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Ritualistic Curse"
               ]
             }
           ],
@@ -14075,6 +16637,28 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration I",
+                "Clarity I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -14211,6 +16795,64 @@
               "active": "Ghost Dance",
               "supports": [
                 "Compressed Duration I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald",
+                "Biting Frost II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Exposure",
+              "labelCn": "寒霜爆曝露",
+              "labelTw": "寒霜爆曝露",
+              "active": "Frost Bomb",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -14359,6 +17001,75 @@
               "supports": [
                 "Magnified Area II",
                 "Ice Bite II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Exposure",
+              "labelCn": "寒霜爆曝露",
+              "labelTw": "寒霜爆曝露",
+              "active": "Frost Bomb",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -14536,6 +17247,39 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration I",
+                "Clarity I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋之刃位移",
+              "labelTw": "迴旋之刃位移",
+              "active": "Whirling Blades",
+              "supports": [
+                "Rapid Attacks I",
+                "Mobility"
+              ]
             }
           ],
           "slots": [
@@ -14673,6 +17417,62 @@
               "supports": [
                 "Pin"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Mark Debuff",
+              "labelCn": "狙击印记",
+              "labelTw": "狙擊印記",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Mark for Death II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -14779,6 +17579,74 @@
                 "Impale",
                 "Concentrated Area",
                 "Execute II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Mark Debuff",
+              "labelCn": "狙击印记",
+              "labelTw": "狙擊印記",
+              "active": "Sniper's Mark",
+              "supports": [
+                "Eternal Mark",
+                "Mark for Death II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -14939,6 +17807,28 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Poison Burst",
+              "labelCn": "瘟疫使者",
+              "labelTw": "瘟疫使者",
+              "active": "Plague Bearer",
+              "supports": [
+                "Magnified Area I",
+                "Bursting Plague"
+              ]
             }
           ],
           "slots": [
@@ -15074,6 +17964,65 @@
                 "Magnified Area II",
                 "Deadly Poison II"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Poison Burst",
+              "labelCn": "瘟疫使者",
+              "labelTw": "瘟疫使者",
+              "active": "Plague Bearer",
+              "supports": [
+                "Magnified Area II",
+                "Bursting Plague",
+                "Deadly Poison II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋之刃位移",
+              "labelTw": "迴旋之刃位移",
+              "active": "Whirling Blades",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Withering Touch"
+              ]
             }
           ],
           "slots": [
@@ -15187,6 +18136,76 @@
               "supports": [
                 "Cooldown Recovery II",
                 "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "荒芜之捷",
+              "labelTw": "荒蕪之捷",
+              "active": "Herald of Plague",
+              "supports": [
+                "Magnified Area II",
+                "Bursting Plague",
+                "Swift Affliction II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Poison Burst",
+              "labelCn": "瘟疫使者",
+              "labelTw": "瘟疫使者",
+              "active": "Plague Bearer",
+              "supports": [
+                "Magnified Area II",
+                "Concentrated Area",
+                "Deadly Poison II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋之刃位移",
+              "labelTw": "迴旋之刃位移",
+              "active": "Whirling Blades",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Withering Touch"
               ]
             }
           ],
@@ -15332,6 +18351,39 @@
               "supports": [
                 "Compressed Duration I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Crit Mark",
+              "labelCn": "暗影印记",
+              "labelTw": "暗影印記",
+              "active": "Assassins Mark",
+              "supports": [
+                "Eternal Mark",
+                "Mark for Death I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Shadow Mobility",
+              "labelCn": "暗影步位移",
+              "labelTw": "暗影步位移",
+              "active": "Shadowstep",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -15467,6 +18519,62 @@
               "supports": [
                 "Magnified Area II"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Crit Mark",
+              "labelCn": "暗影印记",
+              "labelTw": "暗影印記",
+              "active": "Assassins Mark",
+              "supports": [
+                "Eternal Mark",
+                "Mark for Death II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Stealth Buff",
+              "labelCn": "潜入暗影",
+              "labelTw": "潛入暗影",
+              "active": "Into The Shadows",
+              "supports": [
+                "Prolonged Duration II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Shadow Mobility",
+              "labelCn": "暗影步位移",
+              "labelTw": "暗影步位移",
+              "active": "Shadowstep",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -15589,6 +18697,75 @@
               "active": "Shadowstep",
               "supports": [
                 "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald",
+                "Biting Frost II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Crit Mark",
+              "labelCn": "暗影印记",
+              "labelTw": "暗影印記",
+              "active": "Assassins Mark",
+              "supports": [
+                "Eternal Mark",
+                "Mark for Death II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Stealth Buff",
+              "labelCn": "潜入暗影",
+              "labelTw": "潛入暗影",
+              "active": "Into The Shadows",
+              "supports": [
+                "Prolonged Duration II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Combo Opener",
+              "labelCn": "暗影突袭",
+              "labelTw": "暗影突襲",
+              "active": "Shadow Assault",
+              "supports": [
+                "Rapid Attacks II",
+                "Withering Touch",
+                "Pinpoint Critical"
               ]
             }
           ],
@@ -15740,6 +18917,38 @@
                 "Decaying Hex",
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration I",
+                "Clarity I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋之刃位移",
+              "labelTw": "迴旋之刃位移",
+              "active": "Whirling Blades",
+              "supports": [
+                "Rapid Attacks I",
+                "Mobility"
+              ]
             }
           ],
           "slots": [
@@ -15877,6 +19086,63 @@
                 "Prolonged Duration II",
                 "Chaos Mastery"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋之刃位移",
+              "labelTw": "迴旋之刃位移",
+              "active": "Whirling Blades",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Withering Touch"
+              ]
             }
           ],
           "slots": [
@@ -15984,6 +19250,74 @@
                 "Deadly Poison II",
                 "Escalating Poison",
                 "Swift Affliction II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Chayula Form",
+              "labelCn": "夏乌拉圣灵",
+              "labelTw": "夏烏拉聖靈",
+              "active": "Archon of Chayula",
+              "supports": [
+                "Prolonged Duration II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "回旋之刃位移",
+              "labelTw": "迴旋之刃位移",
+              "active": "Whirling Blades",
+              "supports": [
+                "Rapid Attacks II",
+                "Mobility",
+                "Withering Touch"
               ]
             }
           ],
@@ -16129,6 +19463,39 @@
               "supports": [
                 "Compressed Duration I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration I",
+                "Clarity I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "暗影步位移",
+              "labelTw": "暗影步位移",
+              "active": "Shadowstep",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -16224,6 +19591,62 @@
               "supports": [
                 "Magnified Area II",
                 "Chaos Mastery"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Chayula Form",
+              "labelCn": "夏乌拉圣灵",
+              "labelTw": "夏烏拉聖靈",
+              "active": "Archon of Chayula",
+              "supports": [
+                "Prolonged Duration II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "暗影步位移",
+              "labelTw": "暗影步位移",
+              "active": "Shadowstep",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -16328,6 +19751,74 @@
               "active": "Archon of Chayula",
               "supports": [
                 "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Chayula Herald",
+              "labelCn": "夏乌拉之捷",
+              "labelTw": "夏烏拉之捷",
+              "active": "Herald of Chayula",
+              "supports": [
+                "Magnified Area II",
+                "Withering Touch",
+                "Swift Affliction II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "暗影步位移",
+              "labelTw": "暗影步位移",
+              "active": "Shadowstep",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -16466,6 +19957,39 @@
                 "Innervate",
                 "Lightning Exposure"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Gen",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration I",
+                "Shock Conduction I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration I",
+                "Precision I"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Mark Debuff",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock"
+              ]
             }
           ],
           "slots": [
@@ -16561,6 +20085,75 @@
               "supports": [
                 "Prolonged Duration II",
                 "Lightning Attunement"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Bell",
+              "labelCn": "风雷钟爆发",
+              "labelTw": "風雷鐘爆發",
+              "active": "Tempest Bell",
+              "supports": [
+                "Overabundance II",
+                "Close Combat II",
+                "Concentrated Area",
+                "Rage II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "闪电之捷",
+              "labelTw": "閃電之捷",
+              "active": "Herald of Thunder",
+              "supports": [
+                "Innervate",
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Mark Debuff",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -16687,6 +20280,74 @@
                 "Close Combat II",
                 "Elemental Focus",
                 "Execute II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Gen",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration II",
+                "Shock Conduction II",
+                "Innervate"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "闪电之捷",
+              "labelTw": "閃電之捷",
+              "active": "Herald of Thunder",
+              "supports": [
+                "Innervate",
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Mark Debuff",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -16846,6 +20507,38 @@
                 "Magnified Area I",
                 "Ice Bite I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Charge Spirit",
+              "labelCn": "战斗狂怒",
+              "labelTw": "戰鬥狂怒",
+              "active": "Combat Frenzy",
+              "supports": [
+                "Prolonged Duration I",
+                "Precision I"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Freeze"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration I"
+              ]
             }
           ],
           "slots": [
@@ -16956,6 +20649,63 @@
               "supports": [
                 "Compressed Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Biting Frost II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Gen",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration II",
+                "Innervate"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -17054,6 +20804,75 @@
                 "Close Combat II",
                 "Practiced Combo",
                 "Execute II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Biting Frost II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "幽灵舞步",
+              "labelTw": "幽靈舞步",
+              "active": "Ghost Dance",
+              "supports": [
+                "Compressed Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Maim",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Charge Gen",
+              "labelCn": "充能杖",
+              "labelTw": "充能杖",
+              "active": "Charged Staff",
+              "supports": [
+                "Prolonged Duration II",
+                "Innervate",
+                "Shock Conduction II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -17215,6 +21034,28 @@
               "supports": [
                 "Cold Exposure"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Freeze"
+              ]
             }
           ],
           "slots": [
@@ -17349,6 +21190,54 @@
               "supports": [
                 "Meat Shield I"
               ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Salvo",
+              "labelCn": "冻结齐射",
+              "labelTw": "凍結齊射",
+              "active": "Freezing Salvo",
+              "supports": [
+                "Concentrated Area",
+                "Biting Frost II",
+                "Cold Exposure",
+                "Elemental Focus"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald",
+                "Biting Frost II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
             }
           ],
           "slots": [
@@ -17453,6 +21342,76 @@
               "supports": [
                 "Magnified Area II",
                 "Ice Bite II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Salvo",
+              "labelCn": "冻结齐射",
+              "labelTw": "凍結齊射",
+              "active": "Freezing Salvo",
+              "supports": [
+                "Concentrated Area",
+                "Biting Frost II",
+                "Cold Exposure",
+                "Supercritical",
+                "Elemental Focus"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Boss Burst",
+              "labelCn": "弹幕连射",
+              "labelTw": "彈幕連射",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mirage Spirit",
+              "labelCn": "蜃影神射",
+              "labelTw": "蜃影神射",
+              "active": "Mirage Deadeye",
+              "supports": [
+                "Prolonged Duration II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mount Spirit",
+              "labelCn": "恐喙鸟坐骑",
+              "labelTw": "恐喙鳥坐騎",
+              "active": "Rhoa Mount",
+              "supports": [
+                "Meat Shield II",
+                "Elemental Army"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
               ]
             }
           ],
@@ -17570,6 +21529,39 @@
               "supports": [
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity I",
+                "Vitality I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "魔力风暴",
+              "labelTw": "魔力風暴",
+              "active": "Mana Tempest",
+              "supports": [
+                "Prolonged Duration I",
+                "Magnified Area I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -17686,6 +21678,52 @@
               "supports": [
                 "Arcane Surge"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shock Helper",
+              "labelCn": "风暴漩涡",
+              "labelTw": "風暴漩渦",
+              "active": "Orb of Storms",
+              "supports": [
+                "Lightning Exposure",
+                "Potent Exposure",
+                "Overabundance II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -17774,6 +21812,75 @@
                 "Concentrated Area",
                 "Fire Penetration II"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "魔力风暴",
+              "labelTw": "魔力風暴",
+              "active": "Mana Tempest",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Shock Helper",
+              "labelCn": "风暴漩涡",
+              "labelTw": "風暴漩渦",
+              "active": "Orb of Storms",
+              "supports": [
+                "Lightning Exposure",
+                "Potent Exposure",
+                "Overabundance II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -17859,6 +21966,40 @@
               "active": "Vulnerability",
               "supports": [
                 "Prolonged Duration I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Pin",
+              "labelCn": "画地为牢",
+              "labelTw": "畫地為牢",
+              "active": "Bone Cage",
+              "supports": [
+                "Pin",
+                "Magnified Area I",
+                "Brutality I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Life Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Vitality I",
+                "Cannibalism I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
               ]
             }
           ],
@@ -17984,6 +22125,64 @@
               "supports": [
                 "Magnified Area II"
               ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Pin",
+              "labelCn": "画地为牢",
+              "labelTw": "畫地為牢",
+              "active": "Bone Cage",
+              "supports": [
+                "Pin II",
+                "Magnified Area II",
+                "Brutality II",
+                "Supercritical"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Ritualistic Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Life Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Vitality II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "威能法印",
+              "labelTw": "威能法印",
+              "active": "Sigil of Power",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -18086,6 +22285,78 @@
                 "Pinpoint Critical",
                 "Supercritical",
                 "Atalui's Bloodletting"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Pin",
+              "labelCn": "画地为牢",
+              "labelTw": "畫地為牢",
+              "active": "Bone Cage",
+              "supports": [
+                "Pin II",
+                "Magnified Area II",
+                "Brutality II",
+                "Supercritical",
+                "Pinpoint Critical"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Curse Aura",
+              "labelCn": "诅咒光环",
+              "labelTw": "詛咒光環",
+              "active": "Blasphemy",
+              "supports": [
+                "Vulnerability",
+                "Heightened Curse",
+                "Ritualistic Curse",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Meta Trigger",
+              "labelCn": "暴击时施放",
+              "labelTw": "暴擊時施放",
+              "active": "Cast on Critical",
+              "supports": [
+                "Energy Retention",
+                "Boundless Energy II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Life Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Vitality II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "威能法印",
+              "labelTw": "威能法印",
+              "active": "Sigil of Power",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -18214,6 +22485,39 @@
               "supports": [
                 "Decaying Hex"
               ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Dot Applicator",
+              "labelCn": "灵魂吸取",
+              "labelTw": "靈魂吸取",
+              "active": "Essence Drain",
+              "supports": [
+                "Swift Affliction I",
+                "Chaotic Freeze"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration I",
+                "Clarity I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -18340,6 +22644,63 @@
                 "Chaos Mastery",
                 "Decay"
               ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Spread Dot",
+              "labelCn": "瘟疫扩散",
+              "labelTw": "瘟疫擴散",
+              "active": "Contagion",
+              "supports": [
+                "Magnified Area II",
+                "Prolonged Duration II",
+                "Chaotic Freeze"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "绝望诅咒",
+              "labelTw": "絕望詛咒",
+              "active": "Despair",
+              "supports": [
+                "Heightened Curse",
+                "Decaying Hex",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Vitality II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -18414,6 +22775,77 @@
                 "Chaos Mastery",
                 "Overabundance II",
                 "Considered Casting"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Dot Applicator",
+              "labelCn": "灵魂吸取",
+              "labelTw": "靈魂吸取",
+              "active": "Essence Drain",
+              "supports": [
+                "Swift Affliction II",
+                "Chaotic Freeze",
+                "Controlled Destruction",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Spread Dot",
+              "labelCn": "瘟疫扩散",
+              "labelTw": "瘟疫擴散",
+              "active": "Contagion",
+              "supports": [
+                "Magnified Area II",
+                "Prolonged Duration II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Curse Aura",
+              "labelCn": "诅咒光环",
+              "labelTw": "詛咒光環",
+              "active": "Blasphemy",
+              "supports": [
+                "Despair",
+                "Temporal Chains",
+                "Heightened Curse",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wither Aura",
+              "labelCn": "凋零姿态",
+              "labelTw": "凋零姿態",
+              "active": "Withering Presence",
+              "supports": [
+                "Prolonged Duration II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -18566,6 +22998,39 @@
                 "Magnified Area I",
                 "Ice Bite I"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Pin Grenade",
+              "labelCn": "闪光榴弹",
+              "labelTw": "閃光榴彈",
+              "active": "Flash Grenade",
+              "supports": [
+                "Pin",
+                "Magnified Area I"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Freeze"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision I"
+              ]
             }
           ],
           "slots": [
@@ -18693,6 +23158,64 @@
                 "Pinpoint Critical",
                 "Execute I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Biting Frost II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Reload",
+              "labelCn": "紧急装填",
+              "labelTw": "緊急裝填",
+              "active": "Emergency Reload",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Pin Grenade",
+              "labelCn": "闪光榴弹",
+              "labelTw": "閃光榴彈",
+              "active": "Flash Grenade",
+              "supports": [
+                "Pin II",
+                "Magnified Area II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
+              ]
             }
           ],
           "slots": [
@@ -18819,6 +23342,75 @@
                 "Pinpoint Critical",
                 "Supercritical",
                 "Execute II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "寒冰之捷",
+              "labelTw": "寒冰之捷",
+              "active": "Herald of Ice",
+              "supports": [
+                "Magnified Area II",
+                "Biting Frost II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Aura Spirit",
+              "labelCn": "压迫气场",
+              "labelTw": "壓迫氣場",
+              "active": "Overwhelming Presence",
+              "supports": [
+                "Cannibalism II",
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Reload",
+              "labelCn": "紧急装填",
+              "labelTw": "緊急裝填",
+              "active": "Emergency Reload",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Pin Grenade",
+              "labelCn": "闪光榴弹",
+              "labelTw": "閃光榴彈",
+              "active": "Flash Grenade",
+              "supports": [
+                "Pin II",
+                "Magnified Area II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Freeze Mark",
+              "labelCn": "冰冻印记",
+              "labelTw": "冰凍印記",
+              "active": "Freezing Mark",
+              "supports": [
+                "Eternal Mark",
+                "Deep Freeze"
               ]
             }
           ],
@@ -18957,6 +23549,39 @@
                 "Fire Exposure",
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area I",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin"
+              ]
             }
           ],
           "slots": [
@@ -19055,6 +23680,63 @@
                 "Elemental Focus",
                 "Immolate"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Exposure",
+              "labelCn": "燃油榴弹",
+              "labelTw": "燃油榴彈",
+              "active": "Oil Grenade",
+              "supports": [
+                "Fire Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Stun Grenade",
+              "labelCn": "闪光榴弹",
+              "labelTw": "閃光榴彈",
+              "active": "Flash Grenade",
+              "supports": [
+                "Pin II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
             }
           ],
           "slots": [
@@ -19147,6 +23829,78 @@
                 "Payload",
                 "Elemental Armament II",
                 "Concentrated Area"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Detonate Gas",
+              "labelCn": "毒气榴弹",
+              "labelTw": "毒氣榴彈",
+              "active": "Gas Grenade",
+              "supports": [
+                "Magnified Area II",
+                "Armour Break III",
+                "Double Barrel II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Fire Exposure",
+              "labelCn": "燃油榴弹",
+              "labelTw": "燃油榴彈",
+              "active": "Oil Grenade",
+              "supports": [
+                "Fire Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Stun Grenade",
+              "labelCn": "闪光榴弹",
+              "labelTw": "閃光榴彈",
+              "active": "Flash Grenade",
+              "supports": [
+                "Pin II",
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
               ]
             }
           ],
@@ -19272,6 +24026,39 @@
                 "Stomping Ground",
                 "Rapid Attacks I"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Block Prep",
+              "labelCn": "共振护盾",
+              "labelTw": "共振護盾",
+              "active": "Resonating Shield",
+              "supports": [
+                "Armour Break II",
+                "Rapid Attacks I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Raging Cry",
+                "Second Wind I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration I",
+                "Vitality I"
+              ]
             }
           ],
           "slots": [
@@ -19368,6 +24155,64 @@
               "supports": [
                 "Prolonged Duration II"
               ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Shield Mobility",
+              "labelCn": "重盾冲锋",
+              "labelTw": "重盾衝鋒",
+              "active": "Shield Charge",
+              "supports": [
+                "Rapid Attacks II",
+                "Armour Break II",
+                "Mobility"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Block Prep",
+              "labelCn": "共振护盾",
+              "labelTw": "共振護盾",
+              "active": "Resonating Shield",
+              "supports": [
+                "Armour Break II",
+                "Armour Demolisher II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Raging Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "紧急时刻",
+              "labelTw": "緊急時刻",
+              "active": "Time of Need",
+              "supports": [
+                "Compressed Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
             }
           ],
           "slots": [
@@ -19452,6 +24297,76 @@
                 "Concentrated Area",
                 "Armour Explosion",
                 "Impale"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Shield Mobility",
+              "labelCn": "重盾冲锋",
+              "labelTw": "重盾衝鋒",
+              "active": "Shield Charge",
+              "supports": [
+                "Rapid Attacks II",
+                "Armour Break III",
+                "Mobility"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Block Prep",
+              "labelCn": "共振护盾",
+              "labelTw": "共振護盾",
+              "active": "Resonating Shield",
+              "supports": [
+                "Armour Break III",
+                "Armour Demolisher II",
+                "Rapid Attacks II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Warcry Burst",
+              "labelCn": "震地战吼",
+              "labelTw": "震地戰吼",
+              "active": "Seismic Cry",
+              "supports": [
+                "Enraged Warcry II",
+                "Echoing Cry",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Armour Spirit",
+              "labelCn": "装甲回收",
+              "labelTw": "裝甲回收",
+              "active": "Scavenged Plating",
+              "supports": [
+                "Prolonged Duration II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "紧急时刻",
+              "labelTw": "緊急時刻",
+              "active": "Time of Need",
+              "supports": [
+                "Compressed Duration II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse",
+                "Ritualistic Curse"
               ]
             }
           ],
@@ -19590,6 +24505,39 @@
               "supports": [
                 "Innervate"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Tame Companion",
+              "labelCn": "驯服野兽",
+              "labelTw": "馴服野獸",
+              "active": "Tame Beast",
+              "supports": [
+                "Meat Shield I",
+                "Elemental Army"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Precision I"
+              ]
             }
           ],
           "slots": [
@@ -19716,6 +24664,65 @@
                 "Minion Mastery",
                 "Rapid Attacks II"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Tame Companion",
+              "labelCn": "驯服野兽",
+              "labelTw": "馴服野獸",
+              "active": "Tame Beast",
+              "supports": [
+                "Meat Shield II",
+                "Elemental Army",
+                "Feeding Frenzy II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Spear",
+              "labelCn": "风暴之枪",
+              "labelTw": "風暴之槍",
+              "active": "Storm Lance",
+              "supports": [
+                "Shock Conduction II",
+                "Concentrated Area",
+                "Overabundance II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "闪电之捷",
+              "labelTw": "閃電之捷",
+              "active": "Herald of Thunder",
+              "supports": [
+                "Innervate",
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
+              ]
             }
           ],
           "slots": [
@@ -19781,6 +24788,79 @@
                 "Pinpoint Critical",
                 "Supercritical",
                 "Rakiata's Flow"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Companion Pack",
+              "labelCn": "鬣狗同伴",
+              "labelTw": "鬣狗同伴",
+              "active": "Cackling Companions",
+              "supports": [
+                "Feeding Frenzy II",
+                "Meat Shield II",
+                "Elemental Army",
+                "Minion Mastery"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Tame Companion",
+              "labelCn": "驯服野兽",
+              "labelTw": "馴服野獸",
+              "active": "Tame Beast",
+              "supports": [
+                "Meat Shield II",
+                "Elemental Army",
+                "Last Gasp"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Spear",
+              "labelCn": "风暴之枪",
+              "labelTw": "風暴之槍",
+              "active": "Storm Lance",
+              "supports": [
+                "Shock Conduction II",
+                "Concentrated Area",
+                "Overabundance II",
+                "Supercritical"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald Clear",
+              "labelCn": "闪电之捷",
+              "labelTw": "閃電之捷",
+              "active": "Herald of Thunder",
+              "supports": [
+                "Innervate",
+                "Magnified Area II",
+                "Deadly Herald"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Defense Spirit",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Precision II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Boss Mark",
+              "labelCn": "流电印记",
+              "labelTw": "流電印記",
+              "active": "Voltaic Mark",
+              "supports": [
+                "Eternal Mark",
+                "Shock Conduction II"
               ]
             }
           ],
@@ -19920,6 +25000,38 @@
                 "Cooldown Recovery I",
                 "Magnified Area I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -20058,6 +25170,63 @@
               "supports": [
                 "Arcane Surge"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Plant Root",
+              "labelCn": "藤蔓缠绕",
+              "labelTw": "藤蔓纏繞",
+              "active": "Entangle",
+              "supports": [
+                "Magnified Area II",
+                "Prolonged Duration II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Mirage Support",
+              "labelCn": "纳薇拉，终末幻影",
+              "labelTw": "納薇拉，終末幻影",
+              "active": "Navira, the Last Mirage",
+              "supports": [
+                "Prolonged Duration II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -20182,6 +25351,74 @@
               "supports": [
                 "Cooldown Recovery II",
                 "Elemental Focus"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Plant Burst",
+              "labelCn": "狂鞭藤蔓",
+              "labelTw": "狂鞭藤蔓",
+              "active": "Thrashing Vines",
+              "supports": [
+                "Magnified Area II",
+                "Concentrated Area",
+                "Considered Casting",
+                "Controlled Destruction"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Mirage Support",
+              "labelCn": "纳薇拉，终末幻影",
+              "labelTw": "納薇拉，終末幻影",
+              "active": "Navira, the Last Mirage",
+              "supports": [
+                "Prolonged Duration II",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Sustain",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -20321,6 +25558,39 @@
                 "Spell Echo",
                 "Cold Mastery"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Exposure",
+              "labelCn": "寒霜爆曝露",
+              "labelTw": "寒霜爆曝露",
+              "active": "Frost Bomb",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -20446,6 +25716,65 @@
                 "Cold Mastery",
                 "Elemental Penetration"
               ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Boss Meteor",
+              "labelCn": "彗星爆发",
+              "labelTw": "彗星爆發",
+              "active": "Comet",
+              "supports": [
+                "Spell Echo",
+                "Considered Casting",
+                "Concentrated Area",
+                "Supercritical"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Nova Anchor",
+              "labelCn": "寒冰弹",
+              "labelTw": "寒冰彈",
+              "active": "Frostbolt",
+              "supports": [
+                "Multishot I",
+                "Rapid Casting II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Exposure",
+              "labelCn": "寒霜爆曝露",
+              "labelTw": "寒霜爆曝露",
+              "active": "Frost Bomb",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -20553,6 +25882,75 @@
                 "Concentrated Area",
                 "Pinpoint Critical",
                 "Supercritical"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Meta Trigger",
+              "labelCn": "元素异常状态时施放",
+              "labelTw": "元素異常狀態時施放",
+              "active": "Cast on Elemental Ailment",
+              "supports": [
+                "Energy Retention",
+                "Boundless Energy II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mana Scaling",
+              "labelCn": "大法师",
+              "labelTw": "大法師",
+              "active": "Archmage",
+              "supports": [
+                "Clarity II",
+                "Efficiency II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Nova Anchor",
+              "labelCn": "寒冰弹",
+              "labelTw": "寒冰彈",
+              "active": "Frostbolt",
+              "supports": [
+                "Multishot II",
+                "Rapid Casting II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Cold Exposure",
+              "labelCn": "寒霜爆曝露",
+              "labelTw": "寒霜爆曝露",
+              "active": "Frost Bomb",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],
@@ -20671,6 +26069,28 @@
               "active": "Temporal Chains",
               "supports": [
                 "Prolonged Duration I"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Crit Orb",
+              "labelCn": "凛冬之眼",
+              "labelTw": "凜冬之眼",
+              "active": "Eye of Winter",
+              "supports": [
+                "Cold Exposure",
+                "Prolonged Duration I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Time Mobility",
+              "labelCn": "时空裂隙",
+              "labelTw": "時空裂隙",
+              "active": "Temporal Rift",
+              "supports": [
+                "Cooldown Recovery I",
+                "Second Wind I"
               ]
             }
           ],
@@ -20799,6 +26219,63 @@
                 "Pinpoint Critical",
                 "Supercritical"
               ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Crit Orb",
+              "labelCn": "凛冬之眼",
+              "labelTw": "凜冬之眼",
+              "active": "Eye of Winter",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Slow Curse",
+              "labelCn": "时空锁链",
+              "labelTw": "時空鎖鏈",
+              "active": "Temporal Chains",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Elem Curse",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Time Mobility",
+              "labelCn": "时空裂隙",
+              "labelTw": "時空裂隙",
+              "active": "Temporal Rift",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
             }
           ],
           "slots": [
@@ -20906,6 +26383,76 @@
                 "Cold Exposure",
                 "Cold Mastery",
                 "Magnified Area II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Crit Orb",
+              "labelCn": "凛冬之眼",
+              "labelTw": "凜冬之眼",
+              "active": "Eye of Winter",
+              "supports": [
+                "Cold Exposure",
+                "Potent Exposure",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Curse Aura",
+              "labelCn": "诅咒光环",
+              "labelTw": "詛咒光環",
+              "active": "Blasphemy",
+              "supports": [
+                "Temporal Chains",
+                "Heightened Curse",
+                "Ritualistic Curse",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Elem Curse",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "威能法印",
+              "labelTw": "威能法印",
+              "active": "Sigil of Power",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Time Mobility",
+              "labelCn": "时空裂隙",
+              "labelTw": "時空裂隙",
+              "active": "Temporal Rift",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
               ]
             }
           ],
@@ -21045,6 +26592,39 @@
                 "Magnified Area I",
                 "Prolonged Duration I"
               ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity I",
+                "Vitality I"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind I",
+                "Cooldown Recovery I"
+              ]
             }
           ],
           "slots": [
@@ -21172,6 +26752,63 @@
                 "Concentrated Area",
                 "Pinpoint Critical"
               ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Storm Synergy",
+              "labelCn": "雷暴领域",
+              "labelTw": "雷暴領域",
+              "active": "Thunderstorm",
+              "supports": [
+                "Magnified Area II",
+                "Prolonged Duration II",
+                "Shock Conduction II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Focused Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
+              ]
             }
           ],
           "slots": [
@@ -21298,6 +26935,75 @@
                 "Pure Brutality",
                 "Concentrated Area",
                 "Supercritical"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Storm Synergy",
+              "labelCn": "雷暴领域",
+              "labelTw": "雷暴領域",
+              "active": "Thunderstorm",
+              "supports": [
+                "Magnified Area II",
+                "Prolonged Duration II",
+                "Shock Conduction II",
+                "Lightning Exposure"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Burst Buff",
+              "labelCn": "威能法印",
+              "labelTw": "威能法印",
+              "active": "Sigil of Power",
+              "supports": [
+                "Prolonged Duration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "ES Defense",
+              "labelCn": "饕餮飨宴",
+              "labelTw": "饕餮饗宴",
+              "active": "Grim Feast",
+              "supports": [
+                "Clarity II",
+                "Vitality II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Sustain Spirit",
+              "labelCn": "康复护盾",
+              "labelTw": "康復護盾",
+              "active": "Convalescence",
+              "supports": [
+                "Cooldown Recovery II",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Curse Debuff",
+              "labelCn": "脆弱诅咒",
+              "labelTw": "脆弱詛咒",
+              "active": "Vulnerability",
+              "supports": [
+                "Heightened Curse",
+                "Cursed Ground",
+                "Ritualistic Curse"
+              ]
+            },
+            {
+              "role": "movement",
+              "labelEn": "Mobility",
+              "labelCn": "闪现位移",
+              "labelTw": "閃現位移",
+              "active": "Blink",
+              "supports": [
+                "Second Wind II",
+                "Cooldown Recovery II"
               ]
             }
           ],

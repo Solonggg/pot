@@ -277,6 +277,7 @@ function loadStatTranslator(db) {
 }
 
 function classifyNode(n) {
+  if (n.isMastery) return 'mastery'
   if (n.classStartIndex !== undefined) return 'class_start'
   if (n.isAscendancyStart) return 'asc_start'
   if (n.ascendancyId) return n.isNotable ? 'asc_notable' : 'asc_small'
@@ -367,6 +368,7 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
         [nameTw, ascNameEn && ASCENDANCY_CN_TW[ascNameEn]?.[1] || '', ...statsTw]
       )
 
+      const icon = kind === 'mastery' ? (n.activeEffectImage || null) : (n.icon || null)
       return {
         skill: Number(n.skill),
         kind,
@@ -374,6 +376,9 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
         ascendancyName: ascNameEn || null,
         x: Math.round(Number(n.x || 0) * 100) / 100,
         y: Math.round(Number(n.y || 0) * 100) / 100,
+        icon,
+        isBlighted: n.isBlighted ? 1 : 0,
+        linkedSkills: null,
         nameEn,
         nameCn,
         nameTw,
@@ -397,28 +402,68 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
       nodeRows.set(skill, localizeNode(n, kind, ascNameEn))
     }
 
-    // 收集去重无向拓扑边（尊重 hideConnection，且两边节点均已入库）
-    const edgeSet = new Set()
-    const addEdge = (a, b) => {
+    // 收集去重无向拓扑边（不含 mastery 装饰簇心边；保留官方弯曲轨道圆心 arc_cx/arc_cy）
+    const edgeMap = new Map()
+    const addEdge = (a, b, arcCx = null, arcCy = null) => {
       if (!a || !b || a === b) return
-      if (!nodeRows.has(a) || !nodeRows.has(b)) return
+      const na = nodeRows.get(a)
+      const nb = nodeRows.get(b)
+      if (!na || !nb) return
+      if (na.kind === 'mastery' || nb.kind === 'mastery') return
       const lo = a < b ? a : b
       const hi = a < b ? b : a
-      edgeSet.add(`${lo}:${hi}`)
+      const key = `${lo}:${hi}`
+      const prev = edgeMap.get(key)
+      if (!prev) {
+        edgeMap.set(key, { a: lo, b: hi, arcCx, arcCy })
+      } else if (prev.arcCx == null && arcCx != null) {
+        prev.arcCx = arcCx
+        prev.arcCy = arcCy
+      }
     }
 
     for (const [key, n] of Object.entries(rawNodes)) {
       if (!n || n.skill == null) continue
+      const fromSkill = Number(n.skill)
+      const fromRow = nodeRows.get(fromSkill)
+      if (!fromRow) continue
+
+      // Mastery 装饰簇心节点不进拓扑边，改记录其关联的可加点簇内节点供渲染高亮
+      if (fromRow.kind === 'mastery') {
+        const linked = new Set()
+        for (const tk of [...(n.out || []), ...(n.in || [])]) {
+          const ts = skillByKey.get(String(tk))
+          if (ts != null && nodeRows.get(ts) && nodeRows.get(ts).kind !== 'mastery') linked.add(ts)
+        }
+        fromRow.linkedSkills = linked.size > 0 ? [...linked] : null
+        continue
+      }
+
       const isAsc = Boolean(n.ascendancyId)
       if (n.hideConnection && !isAsc) continue
-      const fromSkill = Number(n.skill)
-      if (!nodeRows.has(fromSkill)) continue
+
+      // 优先读取 official connections[] 中的弯曲轨道圆心 (orbit != 0)
+      const curvedByTarget = new Map()
+      for (const c of n.connections || []) {
+        if (!c || !c.orbit || c.orbit === 0 || c.orbitX == null || c.orbitY == null) continue
+        const ts = skillByKey.get(String(c.to))
+        if (ts != null) {
+          curvedByTarget.set(ts, [
+            Math.round(Number(c.orbitX) * 100) / 100,
+            Math.round(Number(c.orbitY) * 100) / 100
+          ])
+        }
+      }
+
       for (const targetKey of [...(n.out || []), ...(n.in || [])]) {
         const targetNode = rawNodes[String(targetKey)]
         if (!targetNode) continue
         if (targetNode.hideConnection && !targetNode.ascendancyId) continue
         const toSkill = skillByKey.get(String(targetKey))
-        if (toSkill != null) addEdge(fromSkill, toSkill)
+        if (toSkill != null) {
+          const arc = curvedByTarget.get(toSkill)
+          addEdge(fromSkill, toSkill, arc ? arc[0] : null, arc ? arc[1] : null)
+        }
       }
     }
 
@@ -437,22 +482,35 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
           ...origNode,
           skill,
           name: ovDef.name || origNode.name,
+          icon: ovDef.icon || origNode.icon,
           stats: ovDef.stats || origNode.stats,
           isNotable: ovDef.isNotable ?? origNode.isNotable,
           ascendancyId: 'Witch3b'
         }
         nodeRows.set(skill, localizeNode(synthetic, synthetic.isNotable ? 'asc_notable' : 'asc_small', 'Abyssal Lich'))
       }
-      // 连接覆写节点与原有 Witch3 邻接节点
+      // 连接覆写节点与原有 Witch3 邻接节点（继承弯曲轨道圆心）
       for (const [origKey, ovSkill] of ovEntries) {
         const origNode = rawNodes[String(origKey)]
         if (!origNode) continue
         const fromSkill = Number(ovSkill)
+        const curvedByOrigTarget = new Map()
+        for (const c of origNode.connections || []) {
+          if (!c || !c.orbit || c.orbit === 0 || c.orbitX == null || c.orbitY == null) continue
+          const ts = skillByKey.get(String(c.to))
+          if (ts != null) {
+            curvedByOrigTarget.set(ts, [
+              Math.round(Number(c.orbitX) * 100) / 100,
+              Math.round(Number(c.orbitY) * 100) / 100
+            ])
+          }
+        }
         for (const targetKey of [...(origNode.out || []), ...(origNode.in || [])]) {
           const origTarget = skillByKey.get(String(targetKey))
           if (origTarget == null) continue
           const mapped = lichToAbyssal.get(origTarget) ?? origTarget
-          addEdge(fromSkill, mapped)
+          const arc = curvedByOrigTarget.get(origTarget)
+          addEdge(fromSkill, mapped, arc ? arc[0] : null, arc ? arc[1] : null)
         }
       }
     }
@@ -466,9 +524,9 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
 
       const insNode = db.prepare(`
         INSERT INTO passive_node (
-          skill, kind, ascendancy_id, ascendancy_name, x, y,
+          skill, kind, ascendancy_id, ascendancy_name, x, y, icon, is_blighted, linked_skills_json,
           name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       `)
       for (const r of nodeRows.values()) {
         insNode.run(
@@ -478,6 +536,9 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
           r.ascendancyName,
           r.x,
           r.y,
+          r.icon,
+          r.isBlighted,
+          r.linkedSkills ? JSON.stringify(r.linkedSkills) : null,
           r.nameEn,
           r.nameCn,
           r.nameTw,
@@ -489,10 +550,9 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
         )
       }
 
-      const insEdge = db.prepare('INSERT INTO passive_edge (a, b) VALUES (?, ?)')
-      for (const pair of edgeSet) {
-        const [a, b] = pair.split(':').map(Number)
-        insEdge.run(a, b)
+      const insEdge = db.prepare('INSERT INTO passive_edge (a, b, arc_cx, arc_cy) VALUES (?, ?, ?, ?)')
+      for (const e of edgeMap.values()) {
+        insEdge.run(e.a, e.b, e.arcCx, e.arcCy)
       }
 
       const upMeta = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)')
@@ -501,7 +561,7 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
       upMeta.run('passive_tree_built_at', new Date().toISOString())
       upMeta.run(
         'schema_note',
-        'v7 物品中心 32 表：在 v6 基础上新增官方 1.0 天赋树 2 表（passive_node/passive_edge）并扩展 build_stage 真实天赋节点路径；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md'
+        'v8 物品中心 32 表：在 v7 基础上为官方 1.0 天赋树补齐节点图集图标、Mastery 簇心纹章与弧形轨道圆心坐标；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md'
       )
       db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`)
       db.exec('COMMIT')
@@ -516,9 +576,12 @@ export async function runBuildPassiveTree({ dbPath = DB_PATH } = {}) {
     if (Object.values(qc)[0] !== 'ok') throw new Error(`[passive-tree] quick_check 失败: ${JSON.stringify(qc)}`)
     db.exec('ANALYZE')
 
+    const curvedEdges = [...edgeMap.values()].filter((e) => e.arcCx != null).length
     const stats = {
       nodes: nodeRows.size,
-      edges: edgeSet.size,
+      edges: edgeMap.size,
+      curvedEdges,
+      masteries: [...nodeRows.values()].filter((r) => r.kind === 'mastery').length,
       keystones: [...nodeRows.values()].filter((r) => r.kind === 'keystone').length,
       notables: [...nodeRows.values()].filter((r) => r.kind === 'notable').length,
       ascNotables: [...nodeRows.values()].filter((r) => r.kind === 'asc_notable').length,

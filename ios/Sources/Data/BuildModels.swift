@@ -139,11 +139,14 @@ struct BuildSlotItem: Identifiable, Hashable, Sendable {
 struct PassiveNode: Identifiable, Hashable, Sendable {
     var id: Int { skill }
     let skill: Int
-    let kind: String // small | notable | keystone | jewel | class_start | asc_start | asc_small | asc_notable
+    let kind: String // small | notable | keystone | jewel | class_start | asc_start | asc_small | asc_notable | mastery
     let ascendancyId: String?
     let ascendancyName: String?
     let x: Double
     let y: Double
+    let icon: String?
+    let isBlighted: Bool
+    let linkedSkills: [Int]?
     let name: BuildTriText
     let statsEn: [String]
     let statsCn: [String]
@@ -163,6 +166,15 @@ struct PassiveNode: Identifiable, Hashable, Sendable {
 struct PassiveEdge: Hashable, Sendable {
     let a: Int
     let b: Int
+    let arcCx: Double?
+    let arcCy: Double?
+
+    init(a: Int, b: Int, arcCx: Double? = nil, arcCy: Double? = nil) {
+        self.a = a
+        self.b = b
+        self.arcCx = arcCx
+        self.arcCy = arcCy
+    }
 }
 
 struct PassiveTreeData: Sendable {

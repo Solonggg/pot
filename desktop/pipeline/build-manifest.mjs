@@ -24,7 +24,7 @@ const ASSETS_ROOT = resolve(ROOT, 'shared/assets')
 const ASSETS_MANIFEST_PATH = resolve(ROOT, 'shared/data/assets-manifest.json')
 const DATA_MANIFEST_PATH = resolve(ROOT, 'shared/data/data-manifest.json')
 
-const ASSET_DIRS = ['item-icons', 'unique-icons', 'skill-icons', 'class-icons', 'hover-art']
+const ASSET_DIRS = ['item-icons', 'unique-icons', 'skill-icons', 'class-icons', 'hover-art', 'passive-tree']
 const SUMMARY_TABLES = ['item_class', 'item', 'item_unique_detail', 'item_gem_detail', 'modifier', 'atlas_map', 'league', 'build_archetype', 'build_entry']
 
 function sha256Of(buf) {
@@ -45,7 +45,7 @@ function collectAssetHashes() {
       const full = join(dir, ent.name)
       if (ent.isDirectory()) {
         walk(full)
-      } else if (ent.isFile() && /\.(webp|png|jpg|jpeg)$/i.test(ent.name)) {
+      } else if (ent.isFile() && /\.(webp|png|jpg|jpeg|json)$/i.test(ent.name)) {
         const rel = relative(ASSETS_ROOT, full).replace(/\\/g, '/')
         files[rel] = sha256Of(readFileSync(full)).slice(0, 16)
       }

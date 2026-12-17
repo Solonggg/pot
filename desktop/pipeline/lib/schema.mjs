@@ -21,7 +21,7 @@
  */
 
 /** 当前数据库 Schema 版本号（PRAGMA user_version），PC/iOS 均据此做热更新兼容性门控。 */
-export const SCHEMA_VERSION = 7
+export const SCHEMA_VERSION = 8
 
 // 库头：PRAGMA。meta 单行表在 SINGLE_DDL。
 const HEAD_DDL = `
@@ -367,18 +367,21 @@ CREATE TABLE build_slot_item (
 export const BUILDS_TABLES = ['build_slot_item', 'build_stage', 'build_entry', 'build_archetype']
 
 /**
- * 官方天赋树域（Schema v7 新增 2 表；build-passive-tree 从 GGG 官方 poe2-skilltree-export + poe2db 中繁词条构建）。
- * passive_node：全树 5,500+ 节点（含主树、27 升华子图、基石/核心大点/珠宝孔、三语名称/词条、960 项涂油配方）。
- * passive_edge：去重无向拓扑边（a < b），供桌面端与 iOS 端原生交互星图及 BFS 连通路径校验共用。
+ * 官方天赋树域（Schema v7 新增 2 表，v8 补齐官方节点图标、Mastery 簇心纹章与弧形轨道圆心坐标）。
+ * passive_node：全树 5,400+ 节点（含主树、27 升华子图、Mastery 簇心纹章、基石/核心大点/珠宝孔、三语名称/词条、960 项涂油配方、官方图标键）。
+ * passive_edge：去重无向拓扑边（a < b，不含 mastery 装饰边），弯曲轨道连线自带官方精确圆心 (arc_cx, arc_cy)。
  */
 export const PASSIVE_TREE_DDL = `
 CREATE TABLE passive_node (
   skill INTEGER PRIMARY KEY,
-  kind TEXT NOT NULL CHECK (kind IN ('small','notable','keystone','jewel','class_start','asc_start','asc_small','asc_notable')),
+  kind TEXT NOT NULL CHECK (kind IN ('small','notable','keystone','jewel','class_start','asc_start','asc_small','asc_notable','mastery')),
   ascendancy_id TEXT,
   ascendancy_name TEXT,
   x REAL NOT NULL,
   y REAL NOT NULL,
+  icon TEXT,
+  is_blighted INTEGER NOT NULL DEFAULT 0,
+  linked_skills_json TEXT,
   name_en TEXT NOT NULL,
   name_cn TEXT NOT NULL,
   name_tw TEXT NOT NULL,
@@ -392,6 +395,8 @@ CREATE TABLE passive_node (
 CREATE TABLE passive_edge (
   a INTEGER NOT NULL REFERENCES passive_node(skill),
   b INTEGER NOT NULL REFERENCES passive_node(skill),
+  arc_cx REAL,
+  arc_cy REAL,
   PRIMARY KEY (a, b)
 ) WITHOUT ROWID;
 `

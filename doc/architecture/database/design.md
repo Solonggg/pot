@@ -1,8 +1,10 @@
 # game.db 当前设计
 
-> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 7`（逻辑设计 v10），32 张业务表 + 10 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 8`（逻辑设计 v11），32 张业务表 + 10 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
 >
-> `user_version = 7` / v10 变更（2026-12-17）：新增官方 PoE2 1.0 天赋树域 2 张表（`passive_node`、`passive_edge`，含 5,435 节点坐标/三语词条/27 升华子图/960 项涂油配方与 6,452 条拓扑边）与 2 个索引（`idx_passive_node_asc`、`idx_passive_node_kind`）；`build_stage` 扩展 `passive_nodes_json`、`ascendancy_nodes_json`、`passive_meta_json` 存储每阶段 BFS 连通校验后的真实官方 `skill` ID 路径；内置热门 Build 扩展至 10 职业 / 27 升华全覆盖的 40 套原型（80 条双轨条目）。
+> `user_version = 8` / v11 变更（2026-12-17）：`passive_node` 补齐官方图集图标键 `icon`、`is_blighted`、`linked_skills_json` 并独立归类 `kind='mastery'`（435 处簇心星纹，严禁进入 BFS 路径）；`passive_edge` 剔除 mastery 装饰边（保留 5,713 条真实可加点拓扑边）并新增官方弯曲轨道精确圆心 `arc_cx` / `arc_cy`（1,999 条弧形连线）；同步引入官方精简图集素材包 `shared/assets/passive-tree/`（含 27 升华油画圆盘、`skills`/`skills-disabled`/`frame`/`main-circle`/`mastery` 图集与 `atlas-meta.json`）；全部 40 套 1.0 BD 补齐完整实战技能栏（开荒 5–8 组 / 异界 7–8 组 / 毕业 7–9 组）。
+>
+> `user_version = 7` / v10 变更（2026-12-17）：新增官方 PoE2 1.0 天赋树域 2 张表（`passive_node`、`passive_edge`，含 5,435 节点坐标/三语词条/27 升华子图/960 项涂油配方）与 2 个索引（`idx_passive_node_asc`、`idx_passive_node_kind`）；`build_stage` 扩展 `passive_nodes_json`、`ascendancy_nodes_json`、`passive_meta_json` 存储每阶段 BFS 连通校验后的真实官方 `skill` ID 路径；内置热门 Build 扩展至 10 职业 / 27 升华全覆盖的 40 套原型（80 条双轨条目）。
 >
 > `user_version = 6` / v9 变更（2026-12-17）：新增热门 Build 域 4 张表（`build_archetype`、`build_entry`、`build_stage`、`build_slot_item`）与 3 个热点二级索引（`idx_build_entry_track`、`idx_build_stage_build`、`idx_build_slot_stage`），支持 Standard 常驻原型与 Season 天梯验证双轨、开荒/后期双阶段，强引用 `item(id)` 与 `item_class(code)`；详见 [热门 Build 模块](../builds.md)。
 >

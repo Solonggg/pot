@@ -71,7 +71,7 @@ export function loadPassiveGraph(db) {
 
   for (const r of db
     .prepare(
-      'SELECT skill, kind, ascendancy_id, ascendancy_name, x, y, name_en, name_cn, name_tw, recipe_json FROM passive_node'
+      'SELECT skill, kind, ascendancy_id, ascendancy_name, x, y, is_blighted, name_en, name_cn, name_tw, recipe_json FROM passive_node'
     )
     .all()) {
     const node = {
@@ -81,6 +81,7 @@ export function loadPassiveGraph(db) {
       ascendancyName: r.ascendancy_name,
       x: Number(r.x),
       y: Number(r.y),
+      isBlighted: Boolean(r.is_blighted),
       nameEn: r.name_en,
       nameCn: r.name_cn,
       nameTw: r.name_tw,
@@ -269,8 +270,9 @@ export function compileEntryPassives(graph, archetype, stages, plan, ctx) {
   const isMainAllowed = (skill) => {
     const n = graph.nodes.get(skill)
     if (!n) return false
-    // 禁止主树路径穿过升华子图或其他职业起点枢纽
+    // 禁止主树路径穿过升华子图、Mastery 装饰簇心、纯涂油孤点或其他职业起点枢纽
     if (n.ascendancyId) return false
+    if (n.kind === 'mastery' || n.isBlighted) return false
     if (n.kind === 'class_start' && skill !== classStart) return false
     return true
   }

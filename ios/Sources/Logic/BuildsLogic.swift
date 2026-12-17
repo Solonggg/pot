@@ -202,6 +202,7 @@ func passiveNodeKindLabel(_ kind: String, lang: Lang) -> String {
     case "class_start": tuple = ("职业起点", "職業起點", "Class Start")
     case "asc_start": tuple = ("升华起点", "昇華起點", "Ascendancy Start")
     case "asc_small": tuple = ("升华小点", "昇華小點", "Ascendancy Small")
+    case "mastery": tuple = ("簇心纹章", "簇心紋章", "Cluster Emblem")
     default: tuple = ("小天赋", "小天賦", "Small Passive")
     }
     switch lang {

@@ -548,7 +548,7 @@ final class GameDataApi: @unchecked Sendable {
         }
     }
 
-    /// 官方 1.0 天赋树图谱（Schema v7；按需加载并常驻内存缓存，耗时 ~15ms）
+    /// 官方 1.0 天赋树图谱（Schema v8；含官方图集图标、Mastery 簇心纹章与弯曲轨道圆心，按需加载并常驻内存缓存）
     func passiveTree() throws -> PassiveTreeData {
         try cached("passiveTree") {
             let exists = try db.rows("SELECT name FROM sqlite_master WHERE type='table' AND name='passive_node'")
@@ -558,15 +558,32 @@ final class GameDataApi: @unchecked Sendable {
                 guard let s, !s.isEmpty, let v: [String] = try? json(s) else { return [] }
                 return v
             }
+            func decodeInts(_ s: String?) -> [Int]? {
+                guard let s, !s.isEmpty, let v: [Int] = try? json(s) else { return nil }
+                return v
+            }
+
+            let nodeCols = Set(try db.rows("PRAGMA table_info(passive_node)").compactMap { $0[1] })
+            let edgeCols = Set(try db.rows("PRAGMA table_info(passive_edge)").compactMap { $0[1] })
+            let hasV8Node = nodeCols.contains("icon")
+            let hasV8Edge = edgeCols.contains("arc_cx")
 
             let ver = (try db.rows("SELECT value FROM meta WHERE key = 'passive_tree_version'").first?.first ?? nil) ?? "1.0.0"
             var nodes: [Int: PassiveNode] = [:]
             nodes.reserveCapacity(5600)
-            for r in try db.rows("""
-                SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
-                       name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key
-                FROM passive_node
-                """) {
+            let nodeSql = hasV8Node
+                ? """
+                  SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
+                         name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key,
+                         icon, is_blighted, linked_skills_json
+                  FROM passive_node
+                  """
+                : """
+                  SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
+                         name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key
+                  FROM passive_node
+                  """
+            for r in try db.rows(nodeSql) {
                 guard let skill = r[0].flatMap(Int.init) else { continue }
                 let recipe: [String]? = r[12].flatMap { $0.isEmpty ? nil : (try? json($0)) }
                 nodes[skill] = PassiveNode(
@@ -576,6 +593,9 @@ final class GameDataApi: @unchecked Sendable {
                     ascendancyName: r[3],
                     x: r[4].flatMap(Double.init) ?? 0,
                     y: r[5].flatMap(Double.init) ?? 0,
+                    icon: hasV8Node ? r[14] : nil,
+                    isBlighted: hasV8Node ? (r[15] == "1") : false,
+                    linkedSkills: hasV8Node ? decodeInts(r[16]) : nil,
                     name: BuildTriText(en: r[6] ?? "", cn: r[7] ?? "", tw: r[8] ?? ""),
                     statsEn: decodeStrings(r[9]),
                     statsCn: decodeStrings(r[10]),
@@ -586,10 +606,13 @@ final class GameDataApi: @unchecked Sendable {
             }
 
             var edges: [PassiveEdge] = []
-            edges.reserveCapacity(6600)
-            for r in try db.rows("SELECT a, b FROM passive_edge") {
+            edges.reserveCapacity(6000)
+            let edgeSql = hasV8Edge ? "SELECT a, b, arc_cx, arc_cy FROM passive_edge" : "SELECT a, b FROM passive_edge"
+            for r in try db.rows(edgeSql) {
                 if let a = r[0].flatMap(Int.init), let b = r[1].flatMap(Int.init) {
-                    edges.append(PassiveEdge(a: a, b: b))
+                    let cx = hasV8Edge ? r[2].flatMap(Double.init) : nil
+                    let cy = hasV8Edge ? r[3].flatMap(Double.init) : nil
+                    edges.append(PassiveEdge(a: a, b: b, arcCx: cx, arcCy: cy))
                 }
             }
             return PassiveTreeData(version: ver, nodes: nodes, edges: edges)

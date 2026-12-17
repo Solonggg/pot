@@ -156,6 +156,7 @@ export type PassiveNodeKind =
   | 'asc_start'
   | 'asc_small'
   | 'asc_notable'
+  | 'mastery'
 
 export interface PassiveNode {
   skill: number
@@ -164,6 +165,9 @@ export interface PassiveNode {
   ascendancyName: string | null
   x: number
   y: number
+  icon?: string | null
+  isBlighted?: boolean
+  linkedSkills?: number[] | null
   name: BuildTriText
   statsEn: string[]
   statsCn: string[]
@@ -172,10 +176,13 @@ export interface PassiveNode {
   searchKey: string
 }
 
+/** 拓扑连线：[a, b] 为直线，[a, b, arcCx, arcCy] 为官方精确圆弧连线（圆心 arcCx, arcCy） */
+export type PassiveEdge = [number, number] | [number, number, number, number]
+
 export interface PassiveTreeData {
   version: string
   nodes: Record<number, PassiveNode>
-  edges: Array<[number, number]>
+  edges: PassiveEdge[]
 }
 
 export interface BuildStagePassiveMeta {

@@ -520,7 +520,7 @@ export function runBuildBuilds({ dbPath = DB_PATH, dryRun = DRY_RUN } = {}) {
       upMeta.run('builds_built_at', new Date().toISOString())
       upMeta.run(
         'schema_note',
-        'v7 物品中心 32 表：在 v6 基础上新增官方 1.0 天赋树 2 表（passive_node/passive_edge）并扩展 build_stage 真实天赋节点路径；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md'
+        'v8 物品中心 32 表：在 v7 基础上为官方 1.0 天赋树补齐节点图集图标、Mastery 簇心纹章与弧形轨道圆心坐标；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md'
       )
       db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`)
       db.exec('COMMIT')

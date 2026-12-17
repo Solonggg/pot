@@ -56,7 +56,7 @@ beforeAll(async () => {
   }
 })
 
-describe('热门 Build 真库加载与做装联动（Schema v7）', () => {
+describe('热门 Build 真库加载与做装联动（Schema v8）', () => {
   it('加载全 10 职业 / 27 升华共 40 套双轨 Build 目录与官方 1.0 天赋树', () => {
     const { archetypes, entries, gems, uniques, passiveTree } = gameData.builds
     expect(archetypes.length).toBeGreaterThanOrEqual(40)
@@ -69,17 +69,37 @@ describe('热门 Build 真库加载与做装联动（Schema v7）', () => {
     expect(Object.keys(gems).length).toBeGreaterThan(100)
     expect(Object.keys(uniques).length).toBeGreaterThan(35)
 
-    // 官方 1.0 天赋树完整入库（节点、拓扑边、基石、涂油配方）
+    // 官方 1.0 天赋树完整入库（节点、弯曲弧形拓扑边、Mastery 簇心、涂油配方）
     expect(Object.keys(passiveTree.nodes).length).toBeGreaterThan(5000)
-    expect(passiveTree.edges.length).toBeGreaterThan(6000)
+    expect(passiveTree.edges.length).toBeGreaterThan(5500)
+    expect(passiveTree.edges.filter((e) => e.length === 4).length).toBeGreaterThan(1500)
+    expect(Object.values(passiveTree.nodes).filter((n) => n.kind === 'mastery').length).toBeGreaterThan(300)
     expect(formatAnointEmotion('ConcentratedLiquidIsolation', 'cn')).toBe('浓缩孤独')
 
-    // 全部阶段均包含真实官方天赋节点与升华节点，且涂油节点必含 recipe
+    // 官方天赋树图集素材包完整落盘（shared/assets/passive-tree/）
+    for (const f of ['atlas-meta.json', 'skills.webp', 'skills-disabled.webp', 'frame.webp', 'background.webp', 'main-circle.webp', 'main-circle-active.webp', 'mastery.webp']) {
+      expect(existsSync(resolve(ASSETS_DIR, 'passive-tree', f)), `missing passive-tree/${f}`).toBe(true)
+    }
+
+    // 全部阶段均包含完整技能栏、真实官方天赋节点与升华节点，且不含非法 mastery 节点
     for (const entry of entries) {
       for (const st of entry.stages) {
+        expect(st.skillGroups.length, `${entry.id}/${st.stageKey} skillGroups`).toBeGreaterThanOrEqual(
+          st.stageKey === 'starter' ? 5 : 7
+        )
         expect(st.passiveNodes.length, `${entry.id}/${st.stageKey} passiveNodes`).toBeGreaterThan(5)
         expect(st.ascendancyNodes.length, `${entry.id}/${st.stageKey} ascendancyNodes`).toBeGreaterThan(2)
-        for (const id of st.passiveNodes) expect(passiveTree.nodes[id], `missing node ${id}`).toBeDefined()
+        for (const id of st.passiveNodes) {
+          const n = passiveTree.nodes[id]
+          expect(n, `missing node ${id}`).toBeDefined()
+          expect(n.kind, `illegal mastery allocation ${id}`).not.toBe('mastery')
+        }
+        if (st.passiveMeta?.ascendancyId) {
+          expect(
+            existsSync(resolve(ASSETS_DIR, 'passive-tree', `asc-${st.passiveMeta.ascendancyId}.webp`)),
+            `missing asc-${st.passiveMeta.ascendancyId}.webp`
+          ).toBe(true)
+        }
         if (st.passiveMeta?.anointSkill != null) {
           expect(passiveTree.nodes[st.passiveMeta.anointSkill]?.recipe?.length).toBe(3)
         }

@@ -60,8 +60,8 @@ struct DataUpdateCheck: Equatable, Sendable {
 
 enum GameDataStore {
     /// 当前 iOS 客户端支持的最高 game.db PRAGMA user_version
-    static let supportedSchemaVersion = 7
-    private static let allowedAssetDirs: Set<String> = ["item-icons", "unique-icons", "skill-icons", "class-icons"]
+    static let supportedSchemaVersion = 8
+    private static let allowedAssetDirs: Set<String> = ["item-icons", "unique-icons", "skill-icons", "class-icons", "passive-tree"]
 
     static var defaultBaseURL: URL {
         URL.applicationSupportDirectory.appendingPathComponent("GameData", isDirectory: true)

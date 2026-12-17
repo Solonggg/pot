@@ -82,8 +82,23 @@ describe('BuildsView', () => {
 
     expect(screen.getByRole('heading', { name: '武器大师剔骨瞬闪' })).toBeTruthy()
     expect(screen.getByText(/本季核心改动/)).toBeTruthy()
-    expect(screen.getByText('天赋蓝图与涂油')).toBeTruthy()
+    expect(screen.getByText('天赋树与涂油')).toBeTruthy()
     expect(screen.getByText('推荐项链涂油')).toBeTruthy()
+
+    // 默认选中「毕业」阶段，且阶段页签文案简洁为 开荒 / 异界 / 毕业
+    const bisTab = screen.getByRole('tab', { name: /毕业/ })
+    expect(bisTab.getAttribute('aria-selected')).toBe('true')
+    expect(screen.getByRole('tab', { name: /开荒/ })).toBeTruthy()
+    expect(screen.getByRole('tab', { name: /异界/ })).toBeTruthy()
+
+    // 页面排版顺序校验：技能 → 装备 → 天赋
+    const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent || '')
+    const iSkills = headings.findIndex((t) => t.includes('技能'))
+    const iGear = headings.findIndex((t) => t.includes('装备'))
+    const iPassive = headings.findIndex((t) => t.includes('天赋'))
+    expect(iSkills).toBeGreaterThanOrEqual(0)
+    expect(iGear).toBeGreaterThan(iSkills)
+    expect(iPassive).toBeGreaterThan(iGear)
 
     // 切到 Standard 常驻经典轨道
     fireEvent.click(screen.getByRole('tab', { name: '常驻经典' }))
@@ -98,8 +113,12 @@ describe('BuildsView', () => {
   it('支持切换阶段、一键跳转模拟做装 / 正则工具 / 过滤器以及导出 .build', async () => {
     render(<BuildsView lang="cn" />)
 
-    // 切到巅峰毕业阶段并看到 Headhunter 实时估价
-    fireEvent.click(screen.getByRole('tab', { name: /巅峰毕业/ }))
+    // 默认已选中毕业阶段并看到 Headhunter 实时估价；支持切到异界再切回毕业
+    await waitFor(() => {
+      expect(screen.getAllByText('40d').length).toBeGreaterThan(0)
+    })
+    fireEvent.click(screen.getByRole('tab', { name: /开荒/ }))
+    fireEvent.click(screen.getByRole('tab', { name: /毕业/ }))
     await waitFor(() => {
       expect(screen.getAllByText('40d').length).toBeGreaterThan(0)
     })
@@ -110,9 +129,9 @@ describe('BuildsView', () => {
     expect(useAppStore.getState().view).toBe('craftsim')
     expect(useAppStore.getState().pendingCraftBridge?.baseCode).toBe('Two Hand Sword')
 
-    // 点击「全屏交互星图」打开原生 Canvas 模态
-    fireEvent.click(screen.getAllByRole('button', { name: /全屏交互星图/ })[0])
-    expect(screen.getByRole('dialog', { name: '天赋蓝图与涂油' })).toBeTruthy()
+    // 点击「全屏天赋树」打开官网级原生 Canvas 模态
+    fireEvent.click(screen.getAllByRole('button', { name: /全屏天赋树/ })[0])
+    expect(screen.getByRole('dialog', { name: '全屏天赋树' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /关闭/ }))
 
     // 点击「生成避坑洗图正则 →」触发 Regex 桥接

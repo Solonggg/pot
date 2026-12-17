@@ -502,12 +502,22 @@ function loadPassiveTree(db: SqlJsDatabase, meta: Record<string, string>): Passi
   const tbl = rows(db, "SELECT name FROM sqlite_master WHERE type='table' AND name='passive_node'")
   if (!tbl.length) return empty
   try {
+    const nodeCols = new Set(rows(db, 'PRAGMA table_info(passive_node)').map((r) => s(r[1])))
+    const edgeCols = new Set(rows(db, 'PRAGMA table_info(passive_edge)').map((r) => s(r[1])))
+    const hasV8Node = nodeCols.has('icon')
+    const hasV8Edge = edgeCols.has('arc_cx')
+
     const nodes: Record<number, PassiveNode> = {}
     for (const r of rows(
       db,
-      `SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
-              name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key
-       FROM passive_node`
+      hasV8Node
+        ? `SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
+                  name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key,
+                  icon, is_blighted, linked_skills_json
+           FROM passive_node`
+        : `SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
+                  name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key
+           FROM passive_node`
     )) {
       const skill = num(r[0])
       nodes[skill] = {
@@ -517,6 +527,9 @@ function loadPassiveTree(db: SqlJsDatabase, meta: Record<string, string>): Passi
         ascendancyName: sn(r[3]),
         x: num(r[4]),
         y: num(r[5]),
+        icon: hasV8Node ? sn(r[14]) : null,
+        isBlighted: hasV8Node ? num(r[15]) === 1 : false,
+        linkedSkills: hasV8Node && r[16] ? parseJsonSafe<number[] | null>(r[16], null) : null,
         name: { en: s(r[6]), cn: s(r[7]), tw: s(r[8]) },
         statsEn: parseJsonSafe<string[]>(r[9], []),
         statsCn: parseJsonSafe<string[]>(r[10], []),
@@ -525,7 +538,13 @@ function loadPassiveTree(db: SqlJsDatabase, meta: Record<string, string>): Passi
         searchKey: s(r[13])
       }
     }
-    const edges: Array<[number, number]> = rows(db, 'SELECT a, b FROM passive_edge').map((r) => [num(r[0]), num(r[1])])
+    const edges = hasV8Edge
+      ? rows(db, 'SELECT a, b, arc_cx, arc_cy FROM passive_edge').map((r) =>
+          r[2] != null && r[3] != null
+            ? ([num(r[0]), num(r[1]), num(r[2]), num(r[3])] as [number, number, number, number])
+            : ([num(r[0]), num(r[1])] as [number, number])
+        )
+      : rows(db, 'SELECT a, b FROM passive_edge').map((r) => [num(r[0]), num(r[1])] as [number, number])
     return { version: meta['passive_tree_version'] ?? '1.0.0', nodes, edges }
   } catch {
     return empty

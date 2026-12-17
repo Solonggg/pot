@@ -441,10 +441,18 @@ private struct BuildDetailView: View {
     let onClose: () -> Void
     let onSwitchTrack: (BuildEntry) -> Void
 
-    @State private var stageKey: String = "starter"
+    @State private var stageKey: String = "endgame_bis"
+
+    private var defaultStageKey: String {
+        entry.stages.first(where: { $0.stageKey == "endgame_bis" })?.stageKey
+            ?? entry.stages.last?.stageKey
+            ?? "endgame_bis"
+    }
 
     private var activeStage: BuildStage? {
-        entry.stages.first { $0.stageKey == stageKey } ?? entry.stages.first
+        entry.stages.first { $0.stageKey == stageKey }
+            ?? entry.stages.first { $0.stageKey == "endgame_bis" }
+            ?? entry.stages.last
     }
 
     private var siblingTrack: BuildEntry? {
@@ -486,15 +494,16 @@ private struct BuildDetailView: View {
                     if let stage = activeStage {
                         stagePicker
                         stageNotesCard(stage)
+                        skillsSection(stage)
+                        gearSection(stage)
                         PassiveTreeBlueprintCard(
                             tree: passiveTree,
                             stage: stage,
                             stages: entry.stages,
+                            classCode: archetype.classCode,
                             ascendancyLabel: archetype.ascendancy.pick(store.lang),
                             onSelectStage: { nextKey in stageKey = nextKey }
                         )
-                        skillsSection(stage)
-                        gearSection(stage)
                     }
                     avoidMapsSection
                 }
@@ -506,14 +515,12 @@ private struct BuildDetailView: View {
         }
         .background(Palette.bgDeep.ignoresSafeArea())
         .onAppear {
-            if !entry.stages.contains(where: { $0.stageKey == stageKey }), let first = entry.stages.first {
-                stageKey = first.stageKey
+            if !entry.stages.contains(where: { $0.stageKey == stageKey }) {
+                stageKey = defaultStageKey
             }
         }
         .onChange(of: entry.id) { _, _ in
-            if !entry.stages.contains(where: { $0.stageKey == stageKey }), let first = entry.stages.first {
-                stageKey = first.stageKey
-            }
+            stageKey = defaultStageKey
         }
     }
 
