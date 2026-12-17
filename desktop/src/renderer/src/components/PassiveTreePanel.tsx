@@ -1790,7 +1790,13 @@ export function PassiveTreeModal({
 
             {stages.length > 1 && (
               <div className="seg" role="tablist" aria-label="stage switch">
-                {stages.map((st) => (
+                {[...stages]
+                  .sort((a, b) => {
+                    const rank = (k: BuildStage['stageKey']): number =>
+                      k === 'endgame_bis' ? 0 : k === 'starter' ? 1 : k === 'endgame_budget' ? 2 : 3
+                    return rank(a.stageKey) - rank(b.stageKey)
+                  })
+                  .map((st) => (
                   <button
                     key={st.id}
                     type="button"

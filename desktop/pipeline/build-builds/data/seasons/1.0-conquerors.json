@@ -24556,6 +24556,570 @@
         }
       ],
       "sort": 39
+    },
+    {
+      "archetypeId": "deadeye-fire-bow",
+      "id": "s10-deadeye-fire-bow",
+      "status": "active",
+      "stageScope": "both",
+      "transitionType": "direct",
+      "ratings": {
+        "starter": 5,
+        "clear": 5,
+        "boss": 5,
+        "tank": 3
+      },
+      "transitionNoteEn": "Direct 1.0 starter into BiS: Gas Arrow auto-detonate early → Lv 50 The Flame of Hope Blazing Vortex + Ignite prolif.",
+      "transitionNoteCn": "1.0 开荒直通毕业：前期瓦斯+火墙/辉煌遗恨自动引爆，50 级换希望之火炽焰漩涡彻底质变。",
+      "transitionNoteTw": "1.0 開荒直通畢業：前期毒氣+火牆/輝煌遺恨自動引爆，50 級換希望之火燃焰漩渦徹底質變。",
+      "ninjaStats": {
+        "sharePct": 2.1,
+        "charCount": 2610,
+        "snapshot": "day1_3",
+        "verifiedAt": "2026-12-17",
+        "hcViable": false,
+        "ssfViable": true,
+        "leagueSlug": "conquerorsofwraeclast",
+        "classFilter": "Deadeye",
+        "skillsFilter": [
+          "Gas Arrow",
+          "Detonating Arrow",
+          "Blazing Vortex"
+        ]
+      },
+      "patchDelta": {
+        "fromVersion": "0.5.5",
+        "summaryEn": "1.0 introduced the signature unique bow The Flame of Hope (Lv 12 Blazing Vortex + Avatar of Fire + 50–100% faster Ignite prolif), launching Deadeye Fire Bow into top-tier clear & bossing.",
+        "summaryCn": "1.0 新增核心传奇弓「希望之火」（自带 12 级炽焰漩涡 + 火之化身 + 加速点燃扩散），让锐眼火弓一跃成为本季清图与攻坚双 T1 热门流派。",
+        "summaryTw": "1.0 新增核心傳奇弓「希望之火」（自帶 12 級燃焰漩渦 + 火之化身 + 加速點燃擴散），讓銳眼火弓一躍成為本季清圖與攻堅雙 T1 熱門流派。",
+        "changes": [
+          {
+            "kind": "new_item",
+            "en": "The Flame of Hope (Lv 50 Tribal Bow) enables Blazing Vortex projectile multiplication + rapid 2m Ignite proliferation",
+            "cn": "新暗金「希望之火」赋予 12 级炽焰漩涡复制箭矢与极速点燃扩散，中后期伤害爆炸",
+            "tw": "新暗金「希望之火」賦予 12 級燃焰漩渦複製箭矢與極速點燃擴散，中後期傷害爆炸"
+          },
+          {
+            "kind": "buff",
+            "en": "Gas Arrow + Detonating Arrow + Herald of Ash chain explosions scale cleanly on Evasion/Deflection Deadeye",
+            "cn": "瓦斯之箭 + 爆破箭 + 灰烬之捷连环引爆，配合锐眼额外投射物清图手感顶级",
+            "tw": "毒氣箭矢 + 爆破箭矢 + 灰燼之捷連環引爆，配合銳眼額外投射物清圖手感頂級"
+          }
+        ]
+      },
+      "updatedAt": "2026-12-17",
+      "stages": [
+        {
+          "stageKey": "starter",
+          "titleEn": "Campaign & Early Maps (Lv 1–75)",
+          "titleCn": "开荒与初期异界（Lv 1–75）",
+          "titleTw": "開荒與初期異界（Lv 1–75）",
+          "levelRange": "Lv 1–75",
+          "notesEn": "Level with Gas Arrow + Flame Wall (or Radiant Grief helmet for 1-button auto-detonation); equip The Flame of Hope at Lv 50 + Blackgleam quiver to tear straight through campaign & yellow maps.",
+          "notesCn": "22 级拿到瓦斯之箭配烈焰之墙（或戴 16 级暗金头「辉煌遗恨」一键自动引爆），50 级换上「希望之火」与「黑炎之芒」直接平推剧情与黄图。",
+          "notesTw": "22 級拿到毒氣箭矢配烈焰之牆（或戴 16 級暗金頭「輝煌遺恨」一鍵自動引爆），50 級換上「希望之火」與「黑炎之芒」直接平推劇情與黃圖。",
+          "regexPreset": {
+            "mode": "vendor",
+            "terms": [
+              "fire",
+              "attack speed",
+              "movement speed",
+              "projectile"
+            ],
+            "labelEn": "Fire Bow Starter",
+            "labelCn": "锐眼火弓开荒装",
+            "labelTw": "銳眼火弓開荒裝"
+          },
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Gas Arrow Fire Detonate",
+              "labelCn": "瓦斯之箭火爆清图",
+              "labelTw": "毒氣箭矢火爆清圖",
+              "levelStep": "Act 2+",
+              "active": "Gas Arrow",
+              "supports": [
+                "Fire Attunement",
+                "Elemental Armament I",
+                "Magnified Area I",
+                "Multishot I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Flame Wall Ignition",
+              "labelCn": "烈焰之墙引爆",
+              "labelTw": "烈焰之牆引爆",
+              "levelStep": "Act 1+",
+              "active": "Flame Wall",
+              "supports": [
+                "Prolonged Duration I",
+                "Magnified Area I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Detonating Arrow Boss",
+              "labelCn": "爆破箭首领引爆",
+              "labelTw": "爆破箭矢首領引爆",
+              "levelStep": "Act 3+",
+              "active": "Detonating Arrow",
+              "supports": [
+                "Rapid Attacks I",
+                "Ignite I",
+                "Concentrated Area"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ash",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "levelStep": "Act 1+",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area I",
+                "Wildfire"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage Burst",
+              "labelCn": "弹幕连射",
+              "labelTw": "彈幕連射",
+              "levelStep": "Act 2+",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery I",
+                "Prolonged Duration I"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "levelStep": "Act 1+",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": false,
+              "noteEn": "Equippable at Lv 50 — massive flat Fire + Blazing Vortex + Ignite prolif",
+              "noteCn": "50 级即可装备：超高火焰点伤 + 炽焰漩涡 + 点燃扩散质变",
+              "noteTw": "50 級即可裝備：超高火焰點傷 + 燃焰漩渦 + 點燃擴散質變"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "unique",
+              "uniqueName": "Radiant Grief",
+              "isRequired": false,
+              "noteEn": "Auto-ignites nearby enemies so Gas Arrow explodes in 1 button",
+              "noteCn": "光环自动点燃周围怪物，实现瓦斯之箭一键自动引爆",
+              "noteTw": "光環自動點燃周圍怪物，實現毒氣箭矢一鍵自動引爆"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "unique",
+              "uniqueName": "Blackgleam",
+              "isRequired": false,
+              "noteEn": "Cheap leveling fire quiver — pierces all ignited enemies",
+              "noteCn": "廉价开荒火箭袋：投射物穿透全部点燃敌人",
+              "noteTw": "廉價開荒火箭袋：投射物穿透全部點燃敵人"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_budget",
+          "titleEn": "T15 Atlas Progression (Lv 75–92)",
+          "titleCn": "异界 T15 成型（Lv 75–92）",
+          "titleTw": "異界 T15 成型（Lv 75–92）",
+          "levelRange": "Lv 75–92",
+          "notesEn": "Drop Blazing Vortex from The Flame of Hope and fire Gas Arrow / Detonating Arrow through it; pair with Elemental Weakness + Fire Exposure + Herald of Ash for effortless T15 clear.",
+          "notesCn": "核心成型：先放「希望之火」自带的炽焰漩涡，再穿漩涡射瓦斯之箭/爆破箭复制满屏火矢，配元素要害与火焰曝露通刷 T15。",
+          "notesTw": "核心成型：先放「希望之火」自帶的燃焰漩渦，再穿漩渦射毒氣箭矢/爆破箭矢複製滿屏火矢，配元素要害與火焰曝露通刷 T15。",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Gas Arrow 5L Clear",
+              "labelCn": "瓦斯之箭核心五连",
+              "labelTw": "毒氣箭矢核心五連",
+              "levelStep": "T1–T15",
+              "active": "Gas Arrow",
+              "supports": [
+                "Fire Attunement",
+                "Elemental Armament II",
+                "Ignite II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Blazing Vortex (Bow)",
+              "labelCn": "炽焰漩涡（弓自带）",
+              "labelTw": "燃焰漩渦（弓自帶）",
+              "levelStep": "Lv 50+",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Overabundance I",
+                "Prolonged Duration II",
+                "Fire Exposure",
+                "Cooldown Recovery I"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Detonating Arrow Boss",
+              "labelCn": "爆破箭首领爆发",
+              "labelTw": "爆破箭矢首領爆發",
+              "levelStep": "T1–T15",
+              "active": "Detonating Arrow",
+              "supports": [
+                "Rapid Attacks II",
+                "Searing Flame II",
+                "Immolate",
+                "Concentrated Area"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ash",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "levelStep": "T1–T15",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Wildfire",
+                "Ignite II"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage",
+              "labelCn": "弹幕连射",
+              "labelTw": "彈幕連射",
+              "levelStep": "T1–T15",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Mirage Deadeye",
+              "labelCn": "蜃影神射",
+              "labelTw": "蜃影神射",
+              "levelStep": "T1–T15",
+              "active": "Mirage Deadeye",
+              "supports": [
+                "Fire Exposure",
+                "Prolonged Duration II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "levelStep": "T1–T15",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Elemental Weakness",
+              "labelCn": "元素要害减抗",
+              "labelTw": "元素要害減抗",
+              "levelStep": "T1–T15",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Magnified Area I",
+                "Prolonged Duration I"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "Core 1.0 Fire Bow — look for high Fire roll & 85%+ faster Ignite",
+              "noteCn": "核心必带：优先选高火焰点伤与 85%+ 加速点燃词缀",
+              "noteTw": "核心必帶：優先選高火焰點傷與 85%+ 加速點燃詞綴"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 81,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ProjectileSpeed",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Fire flat + Projectile Speed + Attack Speed Quiver",
+              "noteCn": "火焰点伤 + 投射物速度 + 攻速黄箭袋",
+              "noteTw": "火焰點傷 + 投射物速度 + 攻速黃箭袋"
+            },
+            {
+              "slot": "helm",
+              "itemKind": "unique",
+              "uniqueName": "Radiant Grief",
+              "isRequired": false,
+              "noteEn": "Keep for effortless 1-button Gas Arrow mapping",
+              "noteCn": "保留可实现全图一键瓦斯自动引爆，手感极佳",
+              "noteTw": "保留可實現全圖一鍵毒氣自動引爆，手感極佳"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 80,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 2
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedLife",
+                  "tier": 2
+                },
+                {
+                  "gen": "suffix",
+                  "family": "FireResistance",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Flat Fire + Life + Resistances",
+              "noteCn": "攻击火焰点伤 + 生命 + 补抗戒指",
+              "noteTw": "攻擊火焰點傷 + 生命 + 補抗戒指"
+            }
+          ]
+        },
+        {
+          "stageKey": "endgame_bis",
+          "titleEn": "T16 Pinnacle & Uber BiS (Lv 92–100)",
+          "titleCn": "毕业 T16 / 巅峰攻坚（Lv 92–100）",
+          "titleTw": "畢業 T16 / 巔峰攻堅（Lv 92–100）",
+          "levelRange": "Lv 92–100",
+          "notesEn": "High-roll / corrupted The Flame of Hope + Headhunter (or Ingenuity + double T1 Fire Rings) + Rhoa Mount for 0-slow moving fire volleys; deletes T16 Citadel & Pinnacle bosses in seconds.",
+          "notesCn": "高 Roll / 瓦尔孔「希望之火」配猎首（攻坚换奇思妙想 + 双 T1 火点伤戒指）+ 恐喙鸟坐骑无减速走射，满屏炽焰漩涡与爆破箭秒杀巅峰首领。",
+          "notesTw": "高 Roll / 瓦爾孔「希望之火」配獵首（攻堅換奇思妙想 + 雙 T1 火點傷戒指）+ 恐喙鳥坐騎無減速走射，滿屏燃焰漩渦與爆破箭矢秒殺巔峰首領。",
+          "skillGroups": [
+            {
+              "role": "main",
+              "labelEn": "Gas Arrow 6L BiS",
+              "labelCn": "瓦斯之箭毕业六连",
+              "labelTw": "毒氣箭矢畢業六連",
+              "levelStep": "BiS",
+              "active": "Gas Arrow",
+              "supports": [
+                "Fire Attunement",
+                "Elemental Armament II",
+                "Ignite III",
+                "Fire Penetration II",
+                "Magnified Area II"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Detonating Arrow 6L Boss",
+              "labelCn": "爆破箭毕业攻坚六连",
+              "labelTw": "爆破箭矢畢業攻堅六連",
+              "levelStep": "BiS",
+              "active": "Detonating Arrow",
+              "supports": [
+                "Rapid Attacks II",
+                "Searing Flame III",
+                "Immolate",
+                "Swift Affliction II",
+                "Concentrated Area"
+              ]
+            },
+            {
+              "role": "secondary",
+              "labelEn": "Blazing Vortex (Bow)",
+              "labelCn": "炽焰漩涡复制阵",
+              "labelTw": "燃焰漩渦複製陣",
+              "levelStep": "BiS",
+              "active": "Blazing Vortex",
+              "supports": [
+                "Overabundance II",
+                "Prolonged Duration II",
+                "Fire Exposure",
+                "Cooldown Recovery II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Herald of Ash",
+              "labelCn": "灰烬之捷",
+              "labelTw": "灰燼之捷",
+              "levelStep": "BiS",
+              "active": "Herald of Ash",
+              "supports": [
+                "Magnified Area II",
+                "Wildfire",
+                "Ignite III"
+              ]
+            },
+            {
+              "role": "utility",
+              "labelEn": "Barrage",
+              "labelCn": "弹幕连射",
+              "labelTw": "彈幕連射",
+              "levelStep": "BiS",
+              "active": "Barrage",
+              "supports": [
+                "Cooldown Recovery II",
+                "Second Wind II"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Rhoa Mount",
+              "labelCn": "恐喙鸟坐骑",
+              "labelTw": "恐喙鳥坐騎",
+              "levelStep": "BiS",
+              "active": "Rhoa Mount",
+              "supports": [
+                "Meat Shield II",
+                "Elemental Army"
+              ]
+            },
+            {
+              "role": "spirit",
+              "labelEn": "Wind Dancer",
+              "labelCn": "风舞者防御",
+              "labelTw": "風舞者防禦",
+              "levelStep": "BiS",
+              "active": "Wind Dancer",
+              "supports": [
+                "Blindside",
+                "Pin II",
+                "Cannibalism II"
+              ]
+            },
+            {
+              "role": "curse",
+              "labelEn": "Elemental Weakness",
+              "labelCn": "元素要害",
+              "labelTw": "元素要害",
+              "levelStep": "BiS",
+              "active": "Elemental Weakness",
+              "supports": [
+                "Magnified Area II",
+                "Prolonged Duration II"
+              ]
+            }
+          ],
+          "slots": [
+            {
+              "slot": "weapon1",
+              "itemKind": "unique",
+              "uniqueName": "The Flame of Hope",
+              "isRequired": true,
+              "noteEn": "BiS 95%+ faster Ignite roll + Fire damage runes (or Mirror-tier Fire Bow for pure hit)",
+              "noteCn": "毕业高 Roll 希望之火（95%+ 加速点燃 + 火焰点伤符文）",
+              "noteTw": "畢業高 Roll 希望之火（95%+ 加速點燃 + 火焰點傷符文）"
+            },
+            {
+              "slot": "offhand",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Quiver",
+              "itemLevel": 84,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "ProjectileSpeed",
+                  "tier": 1
+                },
+                {
+                  "gen": "suffix",
+                  "family": "IncreasedAttackSpeed",
+                  "tier": 1
+                }
+              ],
+              "noteEn": "T1 Fire + T1 Proj Speed + T1 Attack Speed Quiver (scaled by Master Fletching + Wrapped Quiver)",
+              "noteCn": "三 T1 火焰投射物毕业箭袋（吃满制箭大师 + 封装箭袋 40% 加成）",
+              "noteTw": "三 T1 火焰投射物畢業箭袋（吃滿製箭大師 + 封裝箭袋 40% 加成）"
+            },
+            {
+              "slot": "belt",
+              "itemKind": "unique",
+              "uniqueName": "Headhunter",
+              "isRequired": false,
+              "noteEn": "Speed mapping BiS; swap to Ingenuity + double T1 Fire Rings for Uber bosses",
+              "noteCn": "速刷毕业腰带；攻坚可换「奇思妙想」放大双火点伤戒指",
+              "noteTw": "速刷畢業腰帶；攻堅可換「奇思妙想」放大雙火點傷戒指"
+            },
+            {
+              "slot": "ring1",
+              "itemKind": "rare_craft",
+              "isRequired": true,
+              "baseCode": "Ring",
+              "itemLevel": 84,
+              "craftTargets": [
+                {
+                  "gen": "prefix",
+                  "family": "FireDamage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "FireDamagePercentage",
+                  "tier": 1
+                },
+                {
+                  "gen": "prefix",
+                  "family": "IncreasedLife",
+                  "tier": 2
+                }
+              ],
+              "noteEn": "Double Fire + Life BiS Ring (scales with Ingenuity)",
+              "noteCn": "T1 火点伤 + T1 火焰% + 生命毕业戒指",
+              "noteTw": "T1 火點傷 + T1 火焰% + 生命畢業戒指"
+            }
+          ]
+        }
+      ],
+      "sort": 10
     }
   ]
 }

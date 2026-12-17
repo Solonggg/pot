@@ -36,6 +36,11 @@ private enum ItemEntry: Identifiable {
         return false
     }
 
+    var isGem: Bool {
+        if case .base(let b) = self { return b.detail.grp == GEM_GROUP }
+        return false
+    }
+
     func name(_ lang: Lang) -> String {
         switch self {
         case .base(let b): itemName(b.detail, lang)
@@ -76,36 +81,42 @@ struct ItemsScreen: View {
     @State private var shownSections: [(cls: String, items: [ItemEntry])] = []
     @State private var shownCount = 0
     @State private var bucketRev = 0
-    /// 单独放第二行的大组
-    private static let secondRow = ["gem", "currency", "other"]
 
     private func count(_ c: String) -> Int {
         c.hasPrefix("unique_") ? counts.byGrp[String(c.dropFirst("unique_".count))] ?? 0 : counts.byCls[c] ?? 0
     }
 
+    private var filterPillTitle: String {
+        if cls != "all" { return store.t("items.cls.\(cls)") }
+        return store.t("items.group.\(group)")
+    }
+
     var body: some View {
         let shown = shownSections
         VStack(spacing: 0) {
-            NavBar(title: store.t("view.items.title")) {
-                Text("\(shownCount) / \(items.count + uniques.count)")
-                    .font(.system(size: 12).monospacedDigit())
-                    .foregroundStyle(Palette.muted)
-                    .padding(.trailing, 16)
-            }
-            SearchBar(text: $search, prompt: store.t("items.searchPlaceholder"))
-            ForEach([counts.visibleGroups.filter { !Self.secondRow.contains($0) }, Self.secondRow.filter(counts.visibleGroups.contains)], id: \.self) { row in
-                UnderlineTabs(items: row.map { ($0, store.t("items.group.\($0)")) }, selected: search.isEmpty ? group : nil) { g in
-                    group = g
-                    cls = "all"
-                    search = ""
+            HeaderTitleSwitcher(
+                items: [
+                    ("items", store.t("view.items.title")),
+                    ("mods", store.t("view.mods.title"))
+                ],
+                selected: "items",
+                onSelect: { id in store.codexSection = id }
+            ) {
+                HStack(spacing: 0) {
+                    Text("\(shownCount)")
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                        .padding(.trailing, 2)
+                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
                 }
             }
-            ChipRow {
-                Chip(title: store.t("items.all"), count: counts.group(group), selected: cls == "all" && search.isEmpty) { cls = "all"; search = "" }
-                ForEach(counts.subClasses(group), id: \.self) { c in
-                    Chip(title: store.t("items.cls.\(c)"), count: count(c), selected: cls == c && search.isEmpty) { cls = c; search = "" }
-                }
-            }
+            CompactSearchFilterBar(
+                text: $search,
+                prompt: store.t("items.searchPlaceholder"),
+                filterTitle: filterPillTitle,
+                filterActive: search.isEmpty,
+                onFilterTap: showCategorySheet
+            )
             if !loaded {
                 // 物品表读取前的骨架行
                 VStack(spacing: 0) {
@@ -175,19 +186,35 @@ struct ItemsScreen: View {
         .frame(height: 28, alignment: .bottom)
     }
 
-    /// 物品行 48：图标 32（不加衬底）· 名称 15 · 箭头。
+    /// 物品行 52：图标 32（不加衬底）· 名称 15（传奇橙/宝石青/普通羊皮白）· 箭头。
     private func row(_ item: ItemEntry) -> some View {
         HStack(spacing: 12) {
             BundleImage(path: item.icon, size: 32)
             Text(item.name(store.lang))
-                .font(.system(size: 15))
-                .foregroundStyle(item.isUnique ? Palette.unique : Palette.fg)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(item.isUnique ? Palette.unique : item.isGem ? Palette.gem : Palette.fg)
                 .lineLimit(1)
             Spacer(minLength: 8)
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .light)).foregroundStyle(Palette.faint)
         }
         .padding(.horizontal, 16)
-        .frame(height: 48)
+        .frame(height: 52)
+    }
+
+    private func showCategorySheet() {
+        store.present {
+            ItemsCategoryPickerSheet(
+                counts: counts,
+                selectedGroup: $group,
+                selectedCls: $cls,
+                onPick: { g, c in
+                    group = g
+                    cls = c
+                    search = ""
+                    store.dismissSheet()
+                }
+            )
+        }
     }
 
     /// 详情：分组样式的物品卡，卡头带分类名。
@@ -255,5 +282,79 @@ struct ItemsScreen: View {
         #if DEBUG
         if args.bool(forKey: "pot.detail"), args.string(forKey: "pot.tab") == "items", let first = shownSections.first?.items.first { showDetail(first) }
         #endif
+    }
+}
+
+/// 物品大组 + 子分类合并弹层（替代原有 2 层 80pt UnderlineTabs + 40pt ChipRow，释放 120pt 首屏空间）
+private struct ItemsCategoryPickerSheet: View {
+    @Environment(AppStore.self) private var store
+    let counts: ItemCounts
+    @Binding var selectedGroup: String
+    @Binding var selectedCls: String
+    let onPick: (String, String) -> Void
+    @State private var draftGroup: String = ""
+
+    private func subCount(_ c: String) -> Int {
+        c.hasPrefix("unique_") ? counts.byGrp[String(c.dropFirst("unique_".count))] ?? 0 : counts.byCls[c] ?? 0
+    }
+
+    var body: some View {
+        let activeGroup = draftGroup.isEmpty ? selectedGroup : draftGroup
+        VStack(alignment: .leading, spacing: 14) {
+            Text(store.t("ios.items.catPicker"))
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Palette.fg)
+
+            FlowLayout(spacing: 8) {
+                ForEach(counts.visibleGroups, id: \.self) { g in
+                    let on = g == activeGroup
+                    Button { draftGroup = g } label: {
+                        Text(store.t("items.group.\(g)"))
+                            .font(.system(size: 13.5, weight: on ? .semibold : .regular))
+                            .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
+                            .padding(.horizontal, 13)
+                            .frame(height: 34)
+                            .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+
+            Hairline()
+
+            FlowLayout(spacing: 8) {
+                let isAll = activeGroup == selectedGroup && selectedCls == "all"
+                Button { onPick(activeGroup, "all") } label: {
+                    HStack(spacing: 4) {
+                        Text(store.t("items.all"))
+                        Text("\(counts.group(activeGroup))").monospacedDigit().foregroundStyle(Palette.muted)
+                    }
+                    .font(.system(size: 13, weight: isAll ? .semibold : .regular))
+                    .foregroundStyle(isAll ? Palette.goldBright : Palette.fg2)
+                    .padding(.horizontal, 12)
+                    .frame(height: 32)
+                    .background(isAll ? Palette.goldTint : Palette.surface2, in: Capsule())
+                }
+                .buttonStyle(.plain)
+
+                ForEach(counts.subClasses(activeGroup), id: \.self) { c in
+                    let on = activeGroup == selectedGroup && selectedCls == c
+                    Button { onPick(activeGroup, c) } label: {
+                        HStack(spacing: 4) {
+                            Text(store.t("items.cls.\(c)"))
+                            Text("\(subCount(c))").monospacedDigit().foregroundStyle(Palette.muted)
+                        }
+                        .font(.system(size: 13, weight: on ? .semibold : .regular))
+                        .foregroundStyle(on ? Palette.goldBright : Palette.fg2)
+                        .padding(.horizontal, 12)
+                        .frame(height: 32)
+                        .background(on ? Palette.goldTint : Palette.surface2, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { draftGroup = selectedGroup }
     }
 }

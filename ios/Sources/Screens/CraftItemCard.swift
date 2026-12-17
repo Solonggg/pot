@@ -8,6 +8,7 @@ struct CraftItemCard: View {
     @Environment(AppStore.self) private var store
     let model: CraftModel
     let className: String
+    var onMarketCheck: (() -> Void)? = nil
 
     private var item: CraftItem { model.item }
 
@@ -23,19 +24,31 @@ struct CraftItemCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 8) {
+            HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(className).font(.system(size: 19, weight: .semibold)).foregroundStyle(nameColor)
-                    Text("\(CraftText.rarity(item.rarity, store)) · \(store.t("ios.craft.itemLevel", ["n": "\(item.itemLevel)"]))")
-                        .font(.system(size: 13)).foregroundStyle(Palette.muted)
+                    Text(className).font(.system(size: 16, weight: .semibold)).foregroundStyle(nameColor)
+                    HStack(spacing: 4) {
+                        Text("\(CraftText.rarity(item.rarity, store)) · iLv \(item.itemLevel)")
+                        if let c = model.totalCost, c > 0 {
+                            Text("· \(store.t("ios.craft.spent", ["cost": formatPrice(c, model.divinePrice)]))")
+                                .foregroundStyle(Palette.gold)
+                        }
+                    }
+                    .font(.system(size: 12).monospacedDigit())
+                    .foregroundStyle(Palette.muted)
                 }
-                Spacer(minLength: 8)
-                if let c = model.totalCost, c > 0 {
-                    Text(store.t("ios.craft.spent", ["cost": formatPrice(c, model.divinePrice)]))
-                        .font(.system(size: 12).monospacedDigit()).foregroundStyle(Palette.gold)
+                Spacer(minLength: 6)
+                if !item.affixes.isEmpty, let onMarketCheck {
+                    Button(action: onMarketCheck) {
+                        Text(store.t("ios.market.checkPrice"))
+                            .font(.system(size: 11.5, weight: .semibold))
+                            .foregroundStyle(Palette.goldBright)
+                            .padding(.horizontal, 10)
+                            .frame(height: 26)
+                            .background(Palette.goldTint, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
-                Image(systemName: "chevron.down").font(.system(size: 13, weight: .light)).foregroundStyle(Palette.muted)
-                    .padding(.top, 3)
             }
             if item.rarity != .normal {
                 side(.prefix)
@@ -43,11 +56,11 @@ struct CraftItemCard: View {
             }
             if !item.sockets.isEmpty { sockets }
         }
-        .padding(16)
+        .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(borderColor, lineWidth: 0.6))
         .contentShape(Rectangle())
-        // 点卡片换基底与物品等级；卡内的揭示等按钮优先响应
         .onTapGesture { store.present { CraftBaseSheet(model: model) } }
         .accessibilityAction(named: store.t("ios.craft.pickBase")) { store.present { CraftBaseSheet(model: model) } }
     }
@@ -56,7 +69,15 @@ struct CraftItemCard: View {
         switch item.rarity {
         case .normal: Palette.fg
         case .magic: Palette.magic
-        case .rare: Color(hex: 0xefe07a)
+        case .rare: Palette.rare
+        }
+    }
+
+    private var borderColor: Color {
+        switch item.rarity {
+        case .normal: Palette.borderSoft
+        case .magic: Palette.magic.opacity(0.32)
+        case .rare: Palette.goldLine
         }
     }
 

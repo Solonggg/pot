@@ -26,9 +26,29 @@
       }
     ],
     "stages": {
-      "starter": { "targets": ["Battle-hardened", "Relentless", "Heavy Weaponry", "Unerring Impact"] },
-      "endgame_budget": { "targets": ["Devastation", "Versatile Arms", "Fortifying Blood", "Sturdy Metal"] },
-      "endgame_bis": { "targets": ["Shockwaves", "Vaal Pact", "Hard to Kill"] }
+      "starter": {
+        "targets": [
+          "Battle-hardened",
+          "Relentless",
+          "Heavy Weaponry",
+          "Unerring Impact"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Devastation",
+          "Versatile Arms",
+          "Fortifying Blood",
+          "Sturdy Metal"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Shockwaves",
+          "Vaal Pact",
+          "Hard to Kill"
+        ]
+      }
     }
   },
   "duelist-maa-cyclone-worldcutter": {
@@ -1870,6 +1890,58 @@
           "Return to Nature",
           "Wildsurge Incantation",
           "Elemental Force"
+        ]
+      }
+    }
+  },
+  "deadeye-fire-bow": {
+    "ascendancy": [
+      "Gathering Winds",
+      "Endless Munitions",
+      "Mirage Deadeye",
+      "Called Shots"
+    ],
+    "anoint": "Exposed to the Inferno",
+    "weaponSet1": [
+      "Catapult"
+    ],
+    "weaponSet2": [
+      "Exposed to the Inferno"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald / Ruby: Bow Attack Speed, Fire / Ignite Magnitude, Quiver Effect, Projectile Speed",
+        "cn": "翡翠 / 红玉：弓攻速、火焰/点燃强度、箭袋加成效果、投射物速度",
+        "tw": "翡翠 / 紅玉：弓攻速、火焰/點燃強度、箭袋加成效果、投射物速度"
+      },
+      {
+        "en": "Against the Darkness: Extra Fire Damage + Dexterity / Movement Speed",
+        "cn": "对抗黑暗：额外火焰伤害 + 敏捷 / 移动速度",
+        "tw": "對抗黑暗：額外火焰傷害 + 敏捷 / 移動速度"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Clean Shot",
+          "Sweeping Flame",
+          "Master Fletching"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Primal Sundering",
+          "Catapult",
+          "Multi Shot",
+          "Wrapped Quiver"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Catalysis",
+          "Exploit",
+          "Death from Afar"
         ]
       }
     }

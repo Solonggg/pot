@@ -235,11 +235,34 @@ private struct MarketHome: View {
     @State private var refreshing = false
     @State private var position = ScrollPosition(edge: .top)
 
+    private var isMarketVisible: Bool { store.tab == "economy" && store.economySection == "market" }
+
     var body: some View {
         VStack(spacing: 0) {
-            NavBar(title: store.t("ios.market.tab")) {
-                Text(store.league).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1).padding(.trailing, 16)
+            HeaderTitleSwitcher(
+                items: [
+                    ("currency", store.t("prices.kindCurrency")),
+                    ("unique", store.t("prices.kindUnique")),
+                    ("market", store.t("ios.market.tab"))
+                ],
+                selected: "market",
+                onSelect: { id in store.economySection = id }
+            ) {
+                HStack(spacing: 2) {
+                    Button { store.settingsShown = true } label: {
+                        Text(store.league)
+                            .font(.system(size: 11.5, weight: .medium))
+                            .foregroundStyle(Palette.gold)
+                            .lineLimit(1)
+                            .padding(.horizontal, 9)
+                            .frame(height: 26)
+                            .background(Palette.surface2, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
+                }
             }
+            Hairline()
             ScrollView {
                 VStack(spacing: 0) {
                     searchEntry
@@ -255,9 +278,9 @@ private struct MarketHome: View {
         .background(Palette.bg)
         .onChange(of: store.topTick["market"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
         .onChange(of: scenePhase) { _, p in if p == .active { hasLink = UIPasteboard.general.hasURLs } }
-        .onChange(of: store.tab) { _, t in if t == "market" { hasLink = UIPasteboard.general.hasURLs } }
-        .task(id: store.tab == "market") {
-            guard store.tab == "market" else { return }
+        .onChange(of: isMarketVisible) { _, on in if on { hasLink = UIPasteboard.general.hasURLs } }
+        .task(id: isMarketVisible) {
+            guard isMarketVisible else { return }
             await refresh(force: false)
         }
     }
@@ -387,19 +410,26 @@ private struct MarketHome: View {
     private var recents: some View {
         VStack(spacing: 0) {
             sectionHead(store.t("ios.market.recents"), action: store.t("ios.market.clear")) { store.market.clearRecents() }
-            ForEach(Array(store.market.recents.enumerated()), id: \.offset) { _, r in
-                Button { onRun(r.query, store.league) } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "clock").font(.system(size: 13)).foregroundStyle(Palette.faint)
-                        Text(MarketText.title(r.query, store)).font(.system(size: 14)).foregroundStyle(Palette.fg2).lineLimit(1)
-                        Spacer(minLength: 0)
-                        Text(MarketText.relative(r.at.ISO8601Format(), store)).font(.system(size: 11.5)).foregroundStyle(Palette.faint)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Array(store.market.recents.enumerated()), id: \.offset) { _, r in
+                        Button { onRun(r.query, store.league) } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "clock").font(.system(size: 11)).foregroundStyle(Palette.faint)
+                                Text(MarketText.title(r.query, store))
+                                    .font(.system(size: 12.5))
+                                    .foregroundStyle(Palette.fg2)
+                                    .lineLimit(1)
+                            }
+                            .padding(.horizontal, 12)
+                            .frame(height: 32)
+                            .background(Palette.surface, in: Capsule())
+                            .contentShape(Capsule())
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .padding(.horizontal, 16)
-                    .frame(height: 46)
                 }
-                .buttonStyle(RowPressStyle())
-                Hairline(indent: 16)
+                .padding(.horizontal, 16)
             }
         }
     }
@@ -409,7 +439,7 @@ private struct MarketHome: View {
         let quick = marketQuickClasses.compactMap { code in all.first { $0.code == code } }
         return VStack(spacing: 0) {
             sectionHead(store.t("ios.market.byCategory"))
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(quick) { c in categoryButton(c.name(store.lang)) { onCategory(c) } }
                 categoryButton(store.t("ios.market.more")) {
                     store.present { MarketClassPicker(classes: all) { c in store.dismissSheet(); onCategory(c) } }
@@ -421,10 +451,9 @@ private struct MarketHome: View {
 
     private func categoryButton(_ title: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(size: 14)).foregroundStyle(Palette.fg2).lineLimit(1)
-                .frame(maxWidth: .infinity).frame(height: 44)
+            Text(title).font(.system(size: 13.5, weight: .medium)).foregroundStyle(Palette.fg2).lineLimit(1)
+                .frame(maxWidth: .infinity).frame(height: 42)
                 .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.border, lineWidth: 0.5))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

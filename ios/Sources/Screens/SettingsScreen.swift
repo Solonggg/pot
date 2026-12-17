@@ -197,14 +197,13 @@ struct SettingsScreen: View {
         return "\(info?["CFBundleShortVersionString"] as? String ?? "-") (\(info?["CFBundleVersion"] as? String ?? "-"))"
     }
 
-    /// 设置分组：13 灰小标题 + 圆角 14 卡片，左右留 16。
+    /// 设置分组：12.5 灰小标题 + 去硬框圆角 12 锻铁面卡片，左右留 16。
     private func group<V: View>(_ title: String, @ViewBuilder _ content: () -> V) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.system(size: 13)).foregroundStyle(Palette.muted).padding(.horizontal, 16)
+            Text(title).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Palette.muted).padding(.horizontal, 18)
             VStack(spacing: 0) { content() }
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
-                .clipShape(RoundedRectangle(cornerRadius: 14))
-                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Palette.border, lineWidth: 0.5))
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
                 .padding(.horizontal, 16)
         }
         .padding(.top, 16)

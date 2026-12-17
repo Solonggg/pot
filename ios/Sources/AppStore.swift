@@ -31,12 +31,36 @@ final class AppStore {
     var tradeLoginShown = false
     /// 市集关注与最近搜索
     let market = MarketStore()
-    /// 当前底部标签
+    /// 当前底部 4 大标签：economy（行情：通货/暗金/市集）· builds（BD）· craft（做装）· codex（百科：物品/词缀）
     var tab: String = {
         #if DEBUG
-        if let tab = UserDefaults.standard.string(forKey: "pot.tab"), tab != "settings" { return tab }
+        if let raw = UserDefaults.standard.string(forKey: "pot.tab"), raw != "settings" {
+            switch raw {
+            case "prices", "market": return "economy"
+            case "items", "mods": return "codex"
+            default: return raw
+            }
+        }
         #endif
-        return "prices"
+        return "economy"
+    }()
+    /// 行情页内当前大页签：currency（通货）· unique（暗金）· market（市集）
+    var economySection: String = {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "pot.tab") == "market"
+            || UserDefaults.standard.string(forKey: "pot.market") != nil
+            || UserDefaults.standard.bool(forKey: "pot.marketBuild") {
+            return "market"
+        }
+        #endif
+        return "currency"
+    }()
+    /// 百科页内当前大页签：items（物品）· mods（词缀）
+    var codexSection: String = {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "pot.tab") == "mods" { return "mods" }
+        #endif
+        return "items"
     }()
     /// 设置页（从物价页齿轮进入）是否打开
     var settingsShown: Bool = {
@@ -146,11 +170,19 @@ final class AppStore {
     func openMarket(_ query: MarketQuery) {
         marketRequest = query
         dismissSheet()
-        tab = "market"
+        economySection = "market"
+        tab = "economy"
     }
 
     /// 再点当前底部标签：通知该页滚回顶部
-    func scrollToTop(_ tab: String) { topTick[tab, default: 0] += 1 }
+    func scrollToTop(_ tab: String) {
+        topTick[tab, default: 0] += 1
+        if tab == "economy" {
+            topTick[economySection == "market" ? "market" : "prices", default: 0] += 1
+        } else if tab == "codex" {
+            topTick[codexSection, default: 0] += 1
+        }
+    }
 
     /// 降下当前弹层，动画结束后仅清空对应那一层（避免快速连续弹出新弹层被旧回调误清）
     func dismissSheet() {

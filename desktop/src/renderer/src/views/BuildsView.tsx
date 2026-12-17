@@ -955,10 +955,16 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </div>
               )}
 
-              {/* 阶段切换条（开荒 / 后期低配 / 巅峰毕业）+ 当阶段实时暗金造价 */}
+              {/* 阶段切换条（毕业 / 开荒 / 异界，默认毕业排首位）+ 当阶段实时暗金造价 */}
               <div className="bd-stage-bar">
                 <div className="seg" role="tablist" aria-label="build stages">
-                  {activeEntry.stages.map((st) => (
+                  {[...activeEntry.stages]
+                    .sort((a, b) => {
+                      const rank = (k: BuildStageKey): number =>
+                        k === 'endgame_bis' ? 0 : k === 'starter' ? 1 : k === 'endgame_budget' ? 2 : 3
+                      return rank(a.stageKey) - rank(b.stageKey)
+                    })
+                    .map((st) => (
                     <button
                       key={st.id}
                       type="button"

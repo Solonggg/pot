@@ -1,5 +1,5 @@
-// 入口：自绘底部标签栏、五个页面常驻（切换保留滚动位置）、设置页（物价页齿轮进入）、全局弹层；启动和回到前台时补上默认联盟；
-// 随包库打不开时全屏提示。DEBUG 下启动参数 -pot.tab 直达指定页面，-pot.tab settings 直接打开设置页。
+// 入口：4 Tab 极简架构（行情[通货/暗金/市集] · BD · 做装 · 百科[物品/词缀]），
+// 各子域懒挂载并常驻保留滚动与筛选状态；设置页可从各主页面右上角齿轮一键呼出。
 // author: wangjie
 import SwiftUI
 
@@ -37,27 +37,22 @@ struct PotApp: App {
         return ZStack(alignment: .bottom) {
             VStack(spacing: 0) {
                 ZStack {
-                    page("prices") { PricesScreen() }
+                    page("economy") { EconomyHubView() }
                     page("builds") { BuildsScreen() }
-                    page("market") { MarketScreen() }
-                    page("mods") { ModsScreen() }
                     page("craft") { CraftScreen() }
-                    page("items") { ItemsScreen() }
+                    page("codex") { CodexHubView() }
                 }
                 .id(store.dataRevision)
                 .animation(.easeOut(duration: 0.15), value: store.tab)
                 TabBar(selection: $store.tab, onReselect: store.scrollToTop, items: [
-                    ("prices", store.t("ios.prices.tab"), "chart.line.uptrend.xyaxis"),
+                    ("economy", store.t("ios.economy.tab"), "chart.line.uptrend.xyaxis"),
                     ("builds", store.t("ios.builds.tab"), "shield.lefthalf.filled"),
-                    ("market", store.t("ios.market.tab"), "storefront"),
-                    ("mods", store.t("view.mods.title"), "list.bullet"),
                     ("craft", store.t("ios.craft.tab"), "hammer"),
-                    ("items", store.t("view.items.title"), "shippingbox")
+                    ("codex", store.t("ios.codex.tab"), "book.closed")
                 ])
             }
             .ignoresSafeArea(.keyboard)
 
-            // 设置页从物价页齿轮推入，盖住标签栏
             if store.settingsShown {
                 SettingsScreen()
                     .transition(.move(edge: .trailing))
@@ -80,5 +75,55 @@ struct PotApp: App {
                 .allowsHitTesting(store.tab == id)
                 .accessibilityHidden(store.tab != id)
         }
+    }
+}
+
+/// 行情域容器：懒挂载「通货/暗金物价」与「国际服市集」，大标题一键切换且互不丢失滚动位置
+private struct EconomyHubView: View {
+    @Environment(AppStore.self) private var store
+    @State private var visitedMarket = false
+
+    private var showMarket: Bool { store.economySection == "market" }
+
+    var body: some View {
+        ZStack {
+            PricesScreen()
+                .opacity(showMarket ? 0 : 1)
+                .allowsHitTesting(!showMarket)
+                .accessibilityHidden(showMarket)
+            if visitedMarket || showMarket {
+                MarketScreen()
+                    .opacity(showMarket ? 1 : 0)
+                    .allowsHitTesting(showMarket)
+                    .accessibilityHidden(!showMarket)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: showMarket)
+        .onChange(of: showMarket, initial: true) { _, on in if on { visitedMarket = true } }
+    }
+}
+
+/// 百科域容器：懒挂载「物品与宝石」与「词缀池」，大标题一键切换且互不丢失滚动位置
+private struct CodexHubView: View {
+    @Environment(AppStore.self) private var store
+    @State private var visitedMods = false
+
+    private var showMods: Bool { store.codexSection == "mods" }
+
+    var body: some View {
+        ZStack {
+            ItemsScreen()
+                .opacity(showMods ? 0 : 1)
+                .allowsHitTesting(!showMods)
+                .accessibilityHidden(showMods)
+            if visitedMods || showMods {
+                ModsScreen()
+                    .opacity(showMods ? 1 : 0)
+                    .allowsHitTesting(showMods)
+                    .accessibilityHidden(!showMods)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: showMods)
+        .onChange(of: showMods, initial: true) { _, on in if on { visitedMods = true } }
     }
 }

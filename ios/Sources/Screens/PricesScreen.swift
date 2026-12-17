@@ -7,7 +7,6 @@ import SwiftUI
 struct PricesScreen: View {
     @Environment(AppStore.self) private var store
     @Environment(\.scenePhase) private var scenePhase
-    @State private var unique = false
     @State private var category = "all"
     @State private var search = ""
     @State private var meta: PriceMeta?
@@ -37,8 +36,16 @@ struct PricesScreen: View {
         && (UserDefaults.standard.string(forKey: "pot.tab") ?? "prices") == "prices"
     #endif
 
+    private var unique: Bool { store.economySection == "unique" }
     private var kind: PriceKind { unique ? .unique : .currency }
     private var cats: [PriceCategory] { (unique ? meta?.unique : meta?.currency) ?? [] }
+    private var currentCatLabel: String {
+        if category == "all" { return store.t("prices.allCategories") }
+        if let c = cats.first(where: { $0.apiId == category }) {
+            return categoryLabel(kind, c.apiId, store.lang, cached: c.label)
+        }
+        return store.t("prices.allCategories")
+    }
     private var league: (value: String, fellBack: Bool) { resolveLeague(meta, store.league) }
     private var divinePrice: Double { meta?.leagues.first { $0.value == league.value }?.divinePrice ?? 0 }
     private var isLoading: Bool { loading && entries.isEmpty }
@@ -66,12 +73,33 @@ struct PricesScreen: View {
     var body: some View {
         let syncing = store.pricesSync.isSyncing
         VStack(spacing: 0) {
-            NavBar(title: store.t("view.prices.title")) {
-                NavIconButton(systemName: "arrow.triangle.2.circlepath", label: store.t("prices.sync.now")) { Task { await sync() } }
-                    .symbolEffect(.rotate, options: .repeat(.continuous), isActive: syncing)
-            }
-            .overlay(alignment: .leading) {
-                NavIconButton(systemName: "gearshape", label: store.t("view.settings.title")) { store.settingsShown = true }
+            HeaderTitleSwitcher(
+                items: [
+                    ("currency", store.t("prices.kindCurrency")),
+                    ("unique", store.t("prices.kindUnique")),
+                    ("market", store.t("ios.market.tab"))
+                ],
+                selected: store.economySection,
+                onSelect: { id in
+                    if id == "market" {
+                        store.economySection = "market"
+                    } else if id != store.economySection {
+                        store.economySection = id
+                    }
+                }
+            ) {
+                HStack(spacing: 0) {
+                    if let short = syncShort(syncing) {
+                        Text(short)
+                            .font(.system(size: 11).monospacedDigit())
+                            .foregroundStyle(Palette.muted)
+                            .lineLimit(1)
+                            .padding(.trailing, 2)
+                    }
+                    NavIconButton(systemName: "arrow.triangle.2.circlepath", label: store.t("prices.sync.now")) { Task { await sync() } }
+                        .symbolEffect(.rotate, options: .repeat(.continuous), isActive: syncing)
+                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
+                }
             }
             if offline, let syncedAt {
                 Banner(systemName: "wifi.slash", text: store.t("ios.offline.cachedAt", ["time": relative(syncedAt)]))
@@ -80,38 +108,25 @@ struct PricesScreen: View {
                 Banner(systemName: "exclamationmark.triangle",
                        text: store.t("prices.leagueFellBack", ["global": store.league, "league": league.value]))
             }
-            SearchBar(text: $search, prompt: store.t("prices.searchPlaceholder"))
-            UnderlineTabs(items: [("currency", store.t("prices.kindCurrency")), ("unique", store.t("prices.kindUnique"))],
-                          selected: unique ? "unique" : "currency", trailing: syncLine(syncing)) { id in
-                guard (id == "unique") != unique else { return }
-                unique = id == "unique"
-                category = "all"
-                entries = []
-                builtRows = []
-            }
-            if meta == nil && loading {
-                ChipRow {
-                    ForEach(Array([72, 56, 56, 56, 72, 56].enumerated()), id: \.offset) { _, w in
-                        SkeletonBlock(width: CGFloat(w), height: 24, radius: 12)
-                    }
-                }
-                .scrollDisabled(true)
-            } else {
-                ChipRow {
-                    Chip(title: store.t("prices.allCategories"), selected: category == "all") { category = "all" }
-                    ForEach(cats, id: \.apiId) { c in
-                        Chip(title: categoryLabel(kind, c.apiId, store.lang, cached: c.label), selected: category == c.apiId) {
-                            category = c.apiId
-                        }
-                    }
-                }
-            }
+            CompactSearchFilterBar(
+                text: $search,
+                prompt: store.t("prices.searchPlaceholder"),
+                filterTitle: currentCatLabel,
+                filterActive: category != "all",
+                onFilterTap: showCategorySheet
+            )
             content
         }
         .background(Palette.bg)
         .animation(.easeOut(duration: 0.2), value: offline && syncedAt != nil)
         .animation(.easeOut(duration: 0.2), value: league.fellBack)
         .onChange(of: store.topTick["prices"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
+        .onChange(of: store.economySection) { old, next in
+            guard next != "market", old != next else { return }
+            category = "all"
+            entries = []
+            builtRows = []
+        }
         .task { await loadNames() }
         .task(id: "\(token)|\(store.league)") { await loadMeta() }
         .task(id: "\(league.value)|\(unique)|\(category)|\(cats.map(\.apiId))|\(token)") { await loadList() }
@@ -207,13 +222,21 @@ struct PricesScreen: View {
             RemoteIcon(url: r.entry.iconUrl, size: 32)
             VStack(alignment: .leading, spacing: 2) {
                 Text(r.name)
-                    .font(.system(size: 15))
+                    .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(unique ? Palette.unique : Palette.fg)
                     .lineLimit(1)
-                if category == "all" {
-                    TagLabel(text: categoryLabel(kind, r.entry.category, store.lang))
-                } else if let base = r.base {
-                    Text(base).font(.system(size: 12)).foregroundStyle(Palette.muted).lineLimit(1).frame(height: 16)
+                let sub: String = {
+                    let cat = category == "all" ? categoryLabel(kind, r.entry.category, store.lang) : (r.base ?? "")
+                    if let q = r.entry.quantity {
+                        return cat.isEmpty ? grouped(q) : "\(cat) · \(grouped(q))"
+                    }
+                    return cat
+                }()
+                if !sub.isEmpty {
+                    Text(sub)
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(Palette.muted)
+                        .lineLimit(1)
                 }
             }
             Spacer(minLength: 8)
@@ -221,18 +244,14 @@ struct PricesScreen: View {
                 Text(formatPrice(r.entry.currentPrice, divinePrice))
                     .font(.system(size: 15, weight: .semibold).monospacedDigit())
                     .foregroundStyle(Palette.goldBright)
-                    // 同步后价格变化时数字滚动过渡
                     .contentTransition(.numericText(value: r.entry.currentPrice))
                     .animation(.easeOut(duration: 0.25), value: r.entry.currentPrice)
-                HStack(spacing: 0) {
-                    trendText(trendPct(r.entry.history))
-                    if let q = r.entry.quantity { Text(" · \(grouped(q))").foregroundStyle(Palette.muted) }
-                }
-                .font(.system(size: 12).monospacedDigit())
+                trendText(trendPct(r.entry.history))
+                    .font(.system(size: 12).monospacedDigit())
             }
         }
         .padding(.horizontal, 16)
-        .frame(height: 56)
+        .frame(height: 58)
     }
 
     private func trendText(_ pct: Double?) -> Text {
@@ -245,13 +264,50 @@ struct PricesScreen: View {
         return Text(trendLabel(pct)).foregroundColor(color)
     }
 
-    /// 标签行尾：同步中显示进度，否则「上次同步 N 分钟前」，当前联盟没同步过显示「尚未同步」
-    private func syncLine(_ syncing: Bool) -> String {
+    private func syncShort(_ syncing: Bool) -> String? {
         if syncing {
-            return store.pricesSync.progress.map { store.t("ios.prices.syncProgress", ["done": "\($0.done)", "total": "\($0.total)"]) }
-                ?? store.t("prices.sync.syncing")
+            return store.pricesSync.progress.map { "\($0.done)/\($0.total)" } ?? "…"
         }
-        return syncedAt.map { "\(store.t("settings.sync.lastLabel")) \(relative($0))" } ?? store.t("settings.sync.never")
+        return syncedAt.map { relative($0) }
+    }
+
+    private func showCategorySheet() {
+        let allCats = cats
+        let curKind = kind
+        let curCat = category
+        store.present {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(store.t("ios.prices.catPicker"))
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Palette.fg)
+                FlowLayout(spacing: 8) {
+                    categorySheetPill(store.t("prices.allCategories"), selected: curCat == "all") {
+                        category = "all"
+                        store.dismissSheet()
+                    }
+                    ForEach(allCats, id: \.apiId) { c in
+                        categorySheetPill(categoryLabel(curKind, c.apiId, store.lang, cached: c.label), selected: curCat == c.apiId) {
+                            category = c.apiId
+                            store.dismissSheet()
+                        }
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func categorySheetPill(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 13.5, weight: selected ? .semibold : .regular))
+                .foregroundStyle(selected ? Palette.goldBright : Palette.fg2)
+                .padding(.horizontal, 14)
+                .frame(height: 36)
+                .background(selected ? Palette.goldTint : Palette.surface2, in: Capsule())
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
     }
 
     /// ISO 时刻 → 刚刚 / N 分钟前 …

@@ -2281,9 +2281,6 @@ struct PassiveTreeBlueprintCard: View {
                 inlineInspector(node)
             }
         }
-        .padding(12)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
         .fullScreenCover(isPresented: $fullScreenOpen) {
             PassiveTreeFullScreenView(
                 tree: tree,
@@ -2862,7 +2859,7 @@ private struct PassiveTreeFullScreenView: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     if stages.count > 1 {
-                        ForEach(stages) { st in
+                        ForEach(orderedBuildStagesForDisplay(stages)) { st in
                             let on = st.stageKey == stage.stageKey
                             Button {
                                 stageKey = st.stageKey

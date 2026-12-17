@@ -98,19 +98,47 @@ struct ModsScreen: View {
     }
 
     var body: some View {
+        let hasRange = range.min != nil || range.max != nil
         VStack(spacing: 0) {
-            NavBar(title: store.t("view.mods.title")) {
-                NavIconButton(systemName: "line.3.horizontal.decrease", label: store.t("ios.mods.filter")) { showIlvlSheet() }
+            HeaderTitleSwitcher(
+                items: [
+                    ("items", store.t("view.items.title")),
+                    ("mods", store.t("view.mods.title"))
+                ],
+                selected: "mods",
+                onSelect: { id in store.codexSection = id }
+            ) {
+                HStack(spacing: 2) {
+                    Button { showIlvlSheet() } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "line.3.horizontal.decrease")
+                                .font(.system(size: 11))
+                            Text(hasRange ? "\(range.min.map(String.init) ?? "")~\(range.max.map(String.init) ?? "")" : "iLv")
+                                .font(.system(size: 11.5, weight: .medium).monospacedDigit())
+                        }
+                        .foregroundStyle(hasRange ? Palette.goldBright : Palette.gold)
+                        .padding(.horizontal, 9)
+                        .frame(height: 26)
+                        .background(hasRange ? Palette.goldTint : Palette.surface2, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    NavIconButton(systemName: "gearshape", label: store.t("view.settings.title"), tint: Palette.muted) { store.settingsShown = true }
+                }
             }
-            SearchBar(text: $search, prompt: store.t("mods.searchPlaceholder"))
-            baseBar
-            // 基底面板从基底行下方展开、收起
+            CompactSearchFilterBar(
+                text: $search,
+                prompt: store.t("mods.searchPlaceholder"),
+                filterTitle: selectedLabel.isEmpty ? store.t("ios.mods.filter") : selectedLabel,
+                filterActive: panelOpen || !selectedLabel.isEmpty,
+                onFilterTap: { withAnimation(.easeOut(duration: 0.2)) { panelOpen.toggle() } }
+            )
+            // 基底面板从搜索栏下方展开、收起
             ZStack(alignment: .top) {
                 if panelOpen {
                     panel.transition(.move(edge: .top).combined(with: .opacity))
                 } else {
                     VStack(spacing: 0) {
-                        if range.min != nil || range.max != nil {
+                        if hasRange {
                             rangeBar.transition(.move(edge: .top).combined(with: .opacity))
                         }
                         list
@@ -120,7 +148,7 @@ struct ModsScreen: View {
             }
             .frame(maxHeight: .infinity, alignment: .top)
             .clipped()
-            .animation(.easeOut(duration: 0.2), value: range.min != nil || range.max != nil)
+            .animation(.easeOut(duration: 0.2), value: hasRange)
         }
         .background(Palette.bg)
         .onChange(of: store.topTick["mods"]) { withAnimation(.easeOut(duration: 0.25)) { position.scrollTo(edge: .top) } }
@@ -128,33 +156,7 @@ struct ModsScreen: View {
         .onChange(of: search) { _, q in if !q.isEmpty { panelOpen = false } }
     }
 
-    // MARK: 基底行与面板
-
-    private var baseBar: some View {
-        Button { withAnimation(.easeOut(duration: 0.2)) { panelOpen.toggle() } } label: {
-            HStack(spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(selectedLabel).font(.system(size: 15, weight: .semibold)).foregroundStyle(Palette.fg)
-                    Text("· " + store.t("ios.mods.count", ["n": "\(normalCount)"]))
-                        .font(.system(size: 13).monospacedDigit()).foregroundStyle(Palette.muted)
-                }
-                Spacer()
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 14, weight: .light))
-                    .rotationEffect(.degrees(panelOpen ? 180 : 0))
-                    .foregroundStyle(Palette.muted)
-                    .frame(width: 40, height: 44)
-            }
-            .padding(.leading, 16)
-            .padding(.trailing, 4)
-            .frame(height: 44)
-            .background(Palette.bgDeep)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(store.t(panelOpen ? "ios.mods.collapsePanel" : "ios.mods.expandPanel"))
-        .overlay(alignment: .bottom) { Hairline() }
-    }
+    // MARK: 基底面板
 
     private var panel: some View {
         ScrollView {

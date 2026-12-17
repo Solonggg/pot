@@ -1618,5 +1618,105 @@
   "cn": "精魂",
   "tw": "精魂",
   "en": "Spirit"
+ },
+ "ios.economy.tab": {
+  "cn": "行情",
+  "tw": "行情",
+  "en": "Market"
+ },
+ "ios.codex.tab": {
+  "cn": "百科",
+  "tw": "百科",
+  "en": "Codex"
+ },
+ "ios.builds.filter": {
+  "cn": "筛选",
+  "tw": "篩選",
+  "en": "Filter"
+ },
+ "ios.builds.filterTitle": {
+  "cn": "筛选流派",
+  "tw": "篩選流派",
+  "en": "Filter Builds"
+ },
+ "ios.builds.filterScope": {
+  "cn": "适用阶段",
+  "tw": "適用階段",
+  "en": "Stage"
+ },
+ "ios.builds.filterClass": {
+  "cn": "职业",
+  "tw": "職業",
+  "en": "Class"
+ },
+ "ios.builds.detail.skills": {
+  "cn": "技能",
+  "tw": "技能",
+  "en": "Skills"
+ },
+ "ios.builds.detail.gear": {
+  "cn": "装备",
+  "tw": "裝備",
+  "en": "Gear"
+ },
+ "ios.builds.detail.passive": {
+  "cn": "天赋",
+  "tw": "天賦",
+  "en": "Passives"
+ },
+ "ios.builds.detail.notesPill": {
+  "cn": "版本改动与避坑",
+  "tw": "版本改動與避坑",
+  "en": "Changes & Avoid"
+ },
+ "ios.builds.detail.avoidCount": {
+  "cn": "避坑 {n} 项",
+  "tw": "避坑 {n} 項",
+  "en": "{n} avoid mods"
+ },
+ "ios.prices.catPicker": {
+  "cn": "筛选分类",
+  "tw": "篩選分類",
+  "en": "Category"
+ },
+ "ios.items.catPicker": {
+  "cn": "选择分类",
+  "tw": "選擇分類",
+  "en": "Category"
+ },
+ "ios.craft.poolChip": {
+  "cn": "词缀池",
+  "tw": "詞綴池",
+  "en": "Pool"
+ },
+ "ios.craft.stepsChip": {
+  "cn": "记录 {n} 步",
+  "tw": "記錄 {n} 步",
+  "en": "{n} Steps"
+ },
+ "ios.craft.stepsEmpty": {
+  "cn": "暂无做装记录",
+  "tw": "暫無做裝記錄",
+  "en": "No steps yet"
+ },
+ "ios.craft.tabBasic": {
+  "cn": "基础",
+  "tw": "基礎",
+  "en": "Basic"
+ },
+ "ios.craft.tabRare": {
+  "cn": "稀有",
+  "tw": "稀有",
+  "en": "Rare"
+ },
+ "ios.craft.tabDet": {
+  "cn": "定向",
+  "tw": "定向",
+  "en": "Targeted"
+ },
+ "ios.craft.tabSocket": {
+  "cn": "插槽",
+  "tw": "插槽",
+  "en": "Socket"
  }
 }

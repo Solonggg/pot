@@ -12,32 +12,37 @@ extension Color {
     }
 }
 
-/// 设计规范颜色（底 → 面 → 线 → 字 → 强调 → 语义 → 稀有度）；比桌面 tokens 整体提亮一档，手机上更易读。
+/// 瓦尔玄铁（Basalt & Ember）设计规范颜色：中性玄铁深底 + 锻铁表面 + 古铜金 + 瓦尔绯红微点缀。
 enum Palette {
-    static let bgDeep = Color(hex: 0x15110b)
-    static let bg = Color(hex: 0x1c1711)
-    static let surface = Color(hex: 0x241e16)
-    static let surface2 = Color(hex: 0x2b241a)
-    static let surfaceHover = Color(hex: 0x342c20)
-    static let borderSoft = Color(hex: 0x362e21)
-    static let border = Color(hex: 0x483d2a)
-    static let goldLine = Color(hex: 0x5e4d2d)
-    static let goldDim = Color(hex: 0x947038)
-    static let fg = Color(hex: 0xf7eed6)
-    static let fg2 = Color(hex: 0xd6caa4)
-    static let muted = Color(hex: 0xaaa396)
-    static let faint = Color(hex: 0x908a7e)
-    static let gold = Color(hex: 0xc6ad78)
-    static let goldBright = Color(hex: 0xffe6a0)
-    static let goldTint = Color(hex: 0xc6ad78, alpha: 0.14)
-    static let chipBg = Color.black.opacity(0.3)
-    static let scrim = Color.black.opacity(0.62)
-    static let success = Color(hex: 0x7fbd87)
-    static let dangerText = Color(hex: 0xe07269)
-    static let warn = Color(hex: 0xc08a3e)
-    static let warnTint = Color(hex: 0xc08a3e, alpha: 0.12)
-    static let magic = Color(hex: 0x9c9cff)
-    static let unique = Color(hex: 0xc97a3c)
+    static let bgDeep = Color(hex: 0x0D0D0F)
+    static let bg = Color(hex: 0x0D0D0F)
+    static let surface = Color(hex: 0x17171B)
+    static let surface2 = Color(hex: 0x222228)
+    static let surfaceHover = Color(hex: 0x2C2C34)
+    static let borderSoft = Color(red: 1.0, green: 248.0 / 255.0, blue: 236.0 / 255.0, opacity: 0.08)
+    static let border = Color(hex: 0x303038)
+    static let goldLine = Color(hex: 0xDFB262, alpha: 0.30)
+    static let goldDim = Color(hex: 0xA68141)
+    static let fg = Color(hex: 0xF5F2EB)
+    static let fg2 = Color(hex: 0xC2BCB0)
+    static let muted = Color(hex: 0x857F75)
+    static let faint = Color(hex: 0x59544C)
+    static let gold = Color(hex: 0xDFB262)
+    static let goldBright = Color(hex: 0xFFE099)
+    static let goldTint = Color(hex: 0xDFB262, alpha: 0.15)
+    /// 瓦尔绯红：克制用于 1.0 赛季标、头部天梯占比与关键高亮
+    static let ember = Color(hex: 0xD95B52)
+    static let emberTint = Color(hex: 0xD95B52, alpha: 0.16)
+    static let chipBg = Color(hex: 0x222228)
+    static let scrim = Color.black.opacity(0.66)
+    static let success = Color(hex: 0x63CC85)
+    static let dangerText = Color(hex: 0xEB6A63)
+    static let warn = Color(hex: 0xD99B43)
+    static let warnTint = Color(hex: 0xD99B43, alpha: 0.14)
+    static let magic = Color(hex: 0x8B9EFF)
+    static let rare = Color(hex: 0xF2D874)
+    static let unique = Color(hex: 0xE8833A)
+    static let gem = Color(hex: 0x49CCA8)
 }
 
 /// 游戏内配色：工艺词缀淡紫、闪电伤害金黄（物品卡与做装页用）。
@@ -92,23 +97,138 @@ extension NavBar where Trailing == EmptyView {
     init(title: String) { self.init(title: title) { EmptyView() } }
 }
 
-/// 导航栏图标按钮：44×44 点击区，图标 22 金色。
+/// 极简大标题切换顶栏：44 高，左对齐 21pt 粗体主切项 + 16pt 次切项，右侧最多 2 个轻量操作，彻底消除多层叠标签栏。
+struct HeaderTitleSwitcher<Trailing: View>: View {
+    let items: [(id: String, title: String)]
+    let selected: String
+    let onSelect: (String) -> Void
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 18) {
+                ForEach(items, id: \.id) { item in
+                    let on = item.id == selected
+                    Button { onSelect(item.id) } label: {
+                        Text(item.title)
+                            .font(.system(size: on ? 21 : 16, weight: on ? .bold : .medium))
+                            .foregroundStyle(on ? Palette.fg : Palette.muted)
+                            .lineLimit(1)
+                            .frame(height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Spacer(minLength: 8)
+            trailing
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 6)
+        .frame(height: 44)
+        .background(Palette.bgDeep)
+        .animation(.easeOut(duration: 0.16), value: selected)
+    }
+}
+
+/// 紧凑单行「搜索 + 内嵌筛选按钮」栏（48 高含下边 0.5pt 细线）：把搜索与分类/基底/筛选压进同一行。
+struct CompactSearchFilterBar: View {
+    @Environment(AppStore.self) private var store
+    @Binding var text: String
+    let prompt: String
+    var filterTitle: String? = nil
+    var filterSystemImage: String? = nil
+    var filterActive: Bool = false
+    var onFilterTap: (() -> Void)? = nil
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.muted)
+                TextField("", text: $text, prompt: Text(prompt).foregroundStyle(Palette.muted))
+                    .font(.system(size: 14))
+                    .foregroundStyle(Palette.fg)
+                    .tint(Palette.gold)
+                    .focused($focused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                if !text.isEmpty {
+                    Button { text = "" } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 7, weight: .bold))
+                            .foregroundStyle(Palette.bgDeep)
+                            .frame(width: 16, height: 16)
+                            .background(Palette.muted, in: Circle())
+                            .frame(width: 28, height: 34)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(store.t("ios.search.clear"))
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.15), value: text.isEmpty)
+            .padding(.leading, 11)
+            .padding(.trailing, text.isEmpty ? 10 : 0)
+            .frame(height: 36)
+            .background(Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
+
+            if let filterTitle, let onFilterTap {
+                Button(action: onFilterTap) {
+                    HStack(spacing: 4) {
+                        if let icon = filterSystemImage {
+                            Image(systemName: icon)
+                                .font(.system(size: 12, weight: .medium))
+                        }
+                        Text(filterTitle)
+                            .font(.system(size: 12.5, weight: filterActive ? .semibold : .medium))
+                            .lineLimit(1)
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 9.5, weight: .semibold))
+                            .opacity(0.65)
+                    }
+                    .foregroundStyle(filterActive ? Palette.goldBright : Palette.fg2)
+                    .padding(.horizontal, 11)
+                    .frame(height: 36)
+                    .background(filterActive ? Palette.goldTint : Palette.surface2, in: RoundedRectangle(cornerRadius: 10))
+                    .contentShape(RoundedRectangle(cornerRadius: 10))
+                }
+                .buttonStyle(.plain)
+                .fixedSize()
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 2)
+        .padding(.bottom, 10)
+        .background(Palette.bgDeep)
+        .overlay(alignment: .bottom) { Hairline() }
+    }
+}
+
+/// 导航栏图标按钮：40×44 点击区，图标 18 金/灰。
 struct NavIconButton: View {
     let systemName: String
     let label: String
+    var tint: Color = Palette.gold
     var action: () -> Void = {}
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 18, weight: .light))
-                .foregroundStyle(Palette.gold)
-                .frame(width: 44, height: 44)
+                .font(.system(size: 17, weight: .regular))
+                .foregroundStyle(tint)
+                .frame(width: 40, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
-        .padding(.trailing, 4)
+        .padding(.trailing, 2)
     }
 }
 
@@ -461,19 +581,23 @@ struct TabBar: View {
             ForEach(items, id: \.id) { item in
                 let on = item.id == selection
                 Button { if on { onReselect(item.id) } else { selection = item.id } } label: {
-                    VStack(spacing: 2) {
-                        Image(systemName: item.icon).font(.system(size: 19, weight: .light)).frame(height: 24)
-                        Text(item.title).font(.system(size: 10, weight: on ? .medium : .regular))
+                    VStack(spacing: 3) {
+                        Image(systemName: item.icon)
+                            .font(.system(size: 19, weight: on ? .medium : .light))
+                            .frame(height: 22)
+                        Text(item.title)
+                            .font(.system(size: 10.5, weight: on ? .semibold : .regular))
                     }
                     .foregroundStyle(on ? Palette.goldBright : Palette.muted)
                     .frame(maxWidth: .infinity)
-                    .frame(height: 48)
+                    .frame(height: 50)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .frame(height: 49, alignment: .top)
+        .padding(.horizontal, 6)
+        .frame(height: 52, alignment: .top)
         .animation(.easeOut(duration: 0.15), value: selection)
         .background(Palette.bgDeep.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { Hairline() }
