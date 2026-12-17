@@ -16,12 +16,14 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { BUILDS_DDL, BUILDS_TABLES, INDEX_DDL, SCHEMA_VERSION } from '../lib/schema.mjs'
 import { buildSearchKey } from '../lib/search-key.mjs'
+import { compileEntryPassives, loadPassiveGraph } from './passive-planner.mjs'
 
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../../..')
 const DB_PATH = process.env.POT_BUILDS_DB || resolve(ROOT, 'shared/data/game.db')
 const DATA_DIR = join(HERE, 'data')
 const ARCHETYPES_PATH = join(DATA_DIR, 'archetypes.json')
+const PASSIVE_PLANS_PATH = join(DATA_DIR, 'passive-plans.json')
 const SEASONS_DIR = join(DATA_DIR, 'seasons')
 
 const DRY_RUN = process.argv.includes('--dry-run')
@@ -189,22 +191,29 @@ function loadSourceFiles() {
     throw new Error(`[build-builds] 缺少源数据文件：${ARCHETYPES_PATH}`)
   }
   const archDoc = JSON.parse(readFileSync(ARCHETYPES_PATH, 'utf8'))
+  const passivePlans = existsSync(PASSIVE_PLANS_PATH)
+    ? JSON.parse(readFileSync(PASSIVE_PLANS_PATH, 'utf8'))
+    : {}
   const seasonDocs = []
   if (existsSync(SEASONS_DIR)) {
     for (const f of readdirSync(SEASONS_DIR).filter((x) => x.endsWith('.json')).sort()) {
       seasonDocs.push({ file: f, doc: JSON.parse(readFileSync(join(SEASONS_DIR, f), 'utf8')) })
     }
   }
-  return { archDoc, seasonDocs }
+  return { archDoc, passivePlans, seasonDocs }
 }
 
 /** 校验并归一化单条 build entry（支持 Standard 与 Season 共用逻辑） */
-function compileEntry(raw, archetype, lookups, sortIdx) {
+function compileEntry(raw, archetype, lookups, passiveGraph, passivePlan, sortIdx) {
   const ctx = `${raw.track}:${raw.id}`
   const mainGem = resolveGem(lookups, raw.mainSkill || archetype.mainSkill, `${ctx}.mainSkill`)
   const titleEn = raw.titleEn || archetype.nameEn
   const titleCn = raw.titleCn || archetype.nameCn
   const titleTw = raw.titleTw || archetype.nameTw
+
+  const compiledPassives = passivePlan
+    ? compileEntryPassives(passiveGraph, archetype, raw.stages || [], passivePlan, ctx)
+    : null
 
   const skillSearchTokens = { en: [mainGem.name_en], cn: [mainGem.name_cn], tw: [mainGem.name_tw] }
   const uniqueSearchTokens = { en: [], cn: [], tw: [] }
@@ -278,6 +287,10 @@ function compileEntry(raw, archetype, lookups, sortIdx) {
       }
     })
 
+    const pv = compiledPassives?.get(st.stageKey)
+    const ascOrder = pv?.ascendancyOrder?.length ? pv.ascendancyOrder : st.ascendancyOrder || []
+    const keystones = pv?.keystones?.length ? pv.keystones : st.keystones || []
+
     return {
       id: `${raw.id}:${st.stageKey}`,
       buildId: raw.id,
@@ -287,10 +300,13 @@ function compileEntry(raw, archetype, lookups, sortIdx) {
       titleCn: st.titleCn,
       titleTw: st.titleTw || st.titleCn,
       levelRange: st.levelRange,
-      ascendancyOrderJson: JSON.stringify(st.ascendancyOrder || []),
-      keystonesJson: JSON.stringify(st.keystones || []),
+      ascendancyOrderJson: JSON.stringify(ascOrder),
+      keystonesJson: JSON.stringify(keystones),
       skillGroupsJson: JSON.stringify(skillGroups),
       regexPresetJson: st.regexPreset ? JSON.stringify(st.regexPreset) : null,
+      passiveNodesJson: pv ? JSON.stringify(pv.passiveNodes) : null,
+      ascendancyNodesJson: pv ? JSON.stringify(pv.ascendancyNodes) : null,
+      passiveMetaJson: pv ? JSON.stringify(pv.passiveMeta) : null,
       notesEn: st.notesEn || '',
       notesCn: st.notesCn || '',
       notesTw: st.notesTw || st.notesCn || '',
@@ -341,7 +357,8 @@ export function runBuildBuilds({ dbPath = DB_PATH, dryRun = DRY_RUN } = {}) {
   const db = new DatabaseSync(dbPath, { readOnly: dryRun })
   try {
     const lookups = loadDbLookups(db)
-    const { archDoc, seasonDocs } = loadSourceFiles()
+    const passiveGraph = loadPassiveGraph(db)
+    const { archDoc, passivePlans, seasonDocs } = loadSourceFiles()
 
     const archMap = new Map()
     const compiledArchetypes = []
@@ -399,7 +416,9 @@ export function runBuildBuilds({ dbPath = DB_PATH, dryRun = DRY_RUN } = {}) {
       const raw = { ...archDoc.standardEntries[i], track: 'standard' }
       const arch = archMap.get(raw.archetypeId)
       if (!arch) throw new Error(`[build-builds] standardEntry ${raw.id} 引用未知 archetypeId=${raw.archetypeId}`)
-      compiledEntries.push(compileEntry(raw, arch, lookups, i))
+      const plan = passivePlans[arch.id]
+      if (!plan) throw new Error(`[build-builds] 缺少流派 ${arch.id} 的天赋树方案（passive-plans.json）`)
+      compiledEntries.push(compileEntry(raw, arch, lookups, passiveGraph, plan, i))
     }
     // 2. Season 轨道条目
     for (const { file, doc } of seasonDocs) {
@@ -414,7 +433,9 @@ export function runBuildBuilds({ dbPath = DB_PATH, dryRun = DRY_RUN } = {}) {
         }
         const arch = archMap.get(raw.archetypeId)
         if (!arch) throw new Error(`[build-builds] season(${file}) ${raw.id} 引用未知 archetypeId=${raw.archetypeId}`)
-        compiledEntries.push(compileEntry(raw, arch, lookups, i))
+        const plan = passivePlans[arch.id]
+        if (!plan) throw new Error(`[build-builds] 缺少流派 ${arch.id} 的天赋树方案（passive-plans.json）`)
+        compiledEntries.push(compileEntry(raw, arch, lookups, passiveGraph, plan, i))
       }
     }
 
@@ -460,8 +481,10 @@ export function runBuildBuilds({ dbPath = DB_PATH, dryRun = DRY_RUN } = {}) {
       const insStage = db.prepare(`
         INSERT INTO build_stage (
           id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
-          ascendancy_order_json, keystones_json, skill_groups_json, regex_preset_json, notes_en, notes_cn, notes_tw
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          ascendancy_order_json, keystones_json, skill_groups_json, regex_preset_json,
+          passive_nodes_json, ascendancy_nodes_json, passive_meta_json,
+          notes_en, notes_cn, notes_tw
+        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
       `)
       const insSlot = db.prepare(`
         INSERT INTO build_slot_item (
@@ -479,7 +502,9 @@ export function runBuildBuilds({ dbPath = DB_PATH, dryRun = DRY_RUN } = {}) {
         for (const st of stages) {
           insStage.run(
             st.id, st.buildId, st.stageKey, st.sort, st.titleEn, st.titleCn, st.titleTw, st.levelRange,
-            st.ascendancyOrderJson, st.keystonesJson, st.skillGroupsJson, st.regexPresetJson, st.notesEn, st.notesCn, st.notesTw
+            st.ascendancyOrderJson, st.keystonesJson, st.skillGroupsJson, st.regexPresetJson,
+            st.passiveNodesJson, st.ascendancyNodesJson, st.passiveMetaJson,
+            st.notesEn, st.notesCn, st.notesTw
           )
           for (const sl of st.slots) {
             insSlot.run(
@@ -495,7 +520,7 @@ export function runBuildBuilds({ dbPath = DB_PATH, dryRun = DRY_RUN } = {}) {
       upMeta.run('builds_built_at', new Date().toISOString())
       upMeta.run(
         'schema_note',
-        'v6 物品中心 30 表：在 v5 基础上新增热门 Build 4 表（build_archetype/build_entry/build_stage/build_slot_item）与 3 热点二级索引；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md'
+        'v7 物品中心 32 表：在 v6 基础上新增官方 1.0 天赋树 2 表（passive_node/passive_edge）并扩展 build_stage 真实天赋节点路径；详见 pipeline/lib/schema.mjs 与 doc/architecture/database/design.md'
       )
       db.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`)
       db.exec('COMMIT')

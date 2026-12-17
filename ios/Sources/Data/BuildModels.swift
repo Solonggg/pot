@@ -1,4 +1,4 @@
-// 热门 Build 数据模型（与 shared/data/game.db Schema v6 四表一一对应）
+// 热门 Build 与官方 1.0 天赋树数据模型（与 shared/data/game.db Schema v7 一一对应）
 // author: wangjie
 import Foundation
 
@@ -136,6 +136,54 @@ struct BuildSlotItem: Identifiable, Hashable, Sendable {
     let note: BuildTriText?
 }
 
+struct PassiveNode: Identifiable, Hashable, Sendable {
+    var id: Int { skill }
+    let skill: Int
+    let kind: String // small | notable | keystone | jewel | class_start | asc_start | asc_small | asc_notable
+    let ascendancyId: String?
+    let ascendancyName: String?
+    let x: Double
+    let y: Double
+    let name: BuildTriText
+    let statsEn: [String]
+    let statsCn: [String]
+    let statsTw: [String]
+    let recipe: [String]?
+    let searchKey: String
+
+    func stats(_ lang: Lang) -> [String] {
+        switch lang {
+        case .cn: return statsCn
+        case .tw: return statsTw
+        case .en: return statsEn
+        }
+    }
+}
+
+struct PassiveEdge: Hashable, Sendable {
+    let a: Int
+    let b: Int
+}
+
+struct PassiveTreeData: Sendable {
+    let version: String
+    let nodes: [Int: PassiveNode]
+    let edges: [PassiveEdge]
+
+    static let empty = PassiveTreeData(version: "1.0.0", nodes: [:], edges: [])
+}
+
+struct BuildStagePassiveMeta: Codable, Hashable, Sendable {
+    let classStart: Int
+    let ascStart: Int
+    let ascendancyId: String
+    let anointSkill: Int?
+    let coreNotables: [Int]
+    let weaponSet1: [Int]
+    let weaponSet2: [Int]
+    let jewelNotes: [BuildTriText]
+}
+
 struct BuildStage: Identifiable, Hashable, Sendable {
     let id: String
     let buildId: String
@@ -146,6 +194,9 @@ struct BuildStage: Identifiable, Hashable, Sendable {
     let ascendancyOrder: [String]
     let keystones: [String]
     let skillGroups: [BuildSkillGroup]
+    let passiveNodes: [Int]
+    let ascendancyNodes: [Int]
+    let passiveMeta: BuildStagePassiveMeta?
     let notes: BuildTriText
     let slots: [BuildSlotItem]
 }

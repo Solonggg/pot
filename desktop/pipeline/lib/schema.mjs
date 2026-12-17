@@ -1,11 +1,11 @@
 /**
- * game.db 单库 Schema（PRAGMA user_version=6；现行逻辑结构 30 表 + 8 热点二级索引 · 见 doc/architecture/database/design.md）
+ * game.db 单库 Schema（PRAGMA user_version=7；现行逻辑结构 32 表 + 10 热点二级索引 · 见 doc/architecture/database/design.md）
  * 表定义源自 v4 一次性重建迁移的 NEW_SCHEMA（迁移脚本已随迁移完成删除，过程见
  * doc/archive/designs/20260714-game-db-redesign.md），现以本文件为真相源。
  *
- * 30 表 = 物品脊柱(9) + 词缀与做装(8) + 交易与查找(5) + 异界标记(3) + 热门Build(4) + 单行(1)。
- * 数据管线的各 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 30 表），
- * build-craft/build-items/build-fx-skills/build-atlas-marks/build-builds 复用同库 UPSERT 各自域表。
+ * 32 表 = 物品脊柱(9) + 词缀与做装(8) + 交易与查找(5) + 异界标记(3) + 热门Build(4) + 天赋树(2) + 单行(1)。
+ * 数据管线的各 writer 复用本 schema：build-modifier 首建库执行 SCHEMA_SQL（全 32 表），
+ * build-craft/build-items/build-fx-skills/build-atlas-marks/build-passive-tree/build-builds 复用同库 UPSERT 各自域表。
  *
  * 跨 writer 物品脊柱收敛：item.id 由 pipeline/lib/item-id.mjs 的 itemId(kind,name) 确定性 hash 派生，
  * 各 writer 独立算 id 后 INSERT OR IGNORE INTO item——任一 writer / datasync 单域跑都能独立 UPSERT
@@ -21,7 +21,7 @@
  */
 
 /** 当前数据库 Schema 版本号（PRAGMA user_version），PC/iOS 均据此做热更新兼容性门控。 */
-export const SCHEMA_VERSION = 6
+export const SCHEMA_VERSION = 7
 
 // 库头：PRAGMA。meta 单行表在 SINGLE_DDL。
 const HEAD_DDL = `
@@ -337,6 +337,9 @@ CREATE TABLE build_stage (
   keystones_json TEXT NOT NULL,
   skill_groups_json TEXT NOT NULL,
   regex_preset_json TEXT,
+  passive_nodes_json TEXT,
+  ascendancy_nodes_json TEXT,
+  passive_meta_json TEXT,
   notes_en TEXT NOT NULL,
   notes_cn TEXT NOT NULL,
   notes_tw TEXT NOT NULL
@@ -363,6 +366,39 @@ CREATE TABLE build_slot_item (
 /** 热门 Build 域表名（子表在前、父表殿后，FK 开启下先 DROP 再重建不违约）。 */
 export const BUILDS_TABLES = ['build_slot_item', 'build_stage', 'build_entry', 'build_archetype']
 
+/**
+ * 官方天赋树域（Schema v7 新增 2 表；build-passive-tree 从 GGG 官方 poe2-skilltree-export + poe2db 中繁词条构建）。
+ * passive_node：全树 5,500+ 节点（含主树、27 升华子图、基石/核心大点/珠宝孔、三语名称/词条、960 项涂油配方）。
+ * passive_edge：去重无向拓扑边（a < b），供桌面端与 iOS 端原生交互星图及 BFS 连通路径校验共用。
+ */
+export const PASSIVE_TREE_DDL = `
+CREATE TABLE passive_node (
+  skill INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('small','notable','keystone','jewel','class_start','asc_start','asc_small','asc_notable')),
+  ascendancy_id TEXT,
+  ascendancy_name TEXT,
+  x REAL NOT NULL,
+  y REAL NOT NULL,
+  name_en TEXT NOT NULL,
+  name_cn TEXT NOT NULL,
+  name_tw TEXT NOT NULL,
+  stats_en TEXT NOT NULL,
+  stats_cn TEXT NOT NULL,
+  stats_tw TEXT NOT NULL,
+  recipe_json TEXT,
+  search_key TEXT NOT NULL
+) WITHOUT ROWID;
+
+CREATE TABLE passive_edge (
+  a INTEGER NOT NULL REFERENCES passive_node(skill),
+  b INTEGER NOT NULL REFERENCES passive_node(skill),
+  PRIMARY KEY (a, b)
+) WITHOUT ROWID;
+`
+
+/** 天赋树域表名（子表在前，FK 开启下先 DROP 再重建）。 */
+export const PASSIVE_TREE_TABLES = ['passive_edge', 'passive_node']
+
 /** 单行域（meta）。 */
 const SINGLE_DDL = `
 CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
@@ -378,6 +414,8 @@ CREATE INDEX IF NOT EXISTS idx_modifier_tag_source ON modifier_tag(source, kind,
 CREATE INDEX IF NOT EXISTS idx_build_entry_track ON build_entry(track, sort);
 CREATE INDEX IF NOT EXISTS idx_build_stage_build ON build_stage(build_id, sort);
 CREATE INDEX IF NOT EXISTS idx_build_slot_stage ON build_slot_item(stage_id, sort);
+CREATE INDEX IF NOT EXISTS idx_passive_node_asc ON passive_node(ascendancy_id);
+CREATE INDEX IF NOT EXISTS idx_passive_node_kind ON passive_node(kind);
 `
 
 /**
@@ -386,9 +424,9 @@ CREATE INDEX IF NOT EXISTS idx_build_slot_stage ON build_slot_item(stage_id, sor
  */
 export const MODIFIER_DDL = STAT_DDL + TRADE_DDL
 
-/** 单库 Schema v6 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 异界 + 热门Build + 单行 + 二级索引）。build-modifier 首建库执行。 */
+/** 单库 Schema v7 全量 DDL（库头 + 物品脊柱 + stat + tag + solver + trade + 异界 + 热门Build + 天赋树 + 单行 + 二级索引）。build-modifier 首建库执行。 */
 export const SCHEMA_SQL =
-  HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + BUILDS_DDL + SINGLE_DDL + INDEX_DDL
+  HEAD_DDL + ITEM_DDL + STAT_DDL + MODIFIER_TAG_DDL + CRAFT_SOLVER_DDL + TRADE_DDL + ATLAS_MARKS_DDL + BUILDS_DDL + PASSIVE_TREE_DDL + SINGLE_DDL + INDEX_DDL
 
 /**
  * 词库域表名（datasync modifier 同步先 DROP 再重建；子表在前、父表殿后，FK 开启下删除不违约）。

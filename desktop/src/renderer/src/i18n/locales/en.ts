@@ -965,7 +965,29 @@ const en: Record<string, string> = {
   'builds.meta.ssf': 'SSF',
   'builds.meta.hc': 'HC',
   'builds.meta.personal': 'Imported',
-  'builds.count': '{n} builds'
+  'builds.count': '{n} builds',
+  'builds.passive.title': 'Passive Tree & Anoint',
+  'builds.passive.openFull': 'Interactive Tree',
+  'builds.passive.points': '{n} pts',
+  'builds.passive.ascPoints': '{n} asc',
+  'builds.passive.anoint': 'Recommended Anoint',
+  'builds.passive.coreNotables': 'Core Notables',
+  'builds.passive.keystones': 'Keystones',
+  'builds.passive.weaponSets': 'Weapon Set Branches',
+  'builds.passive.ws1': 'Set I',
+  'builds.passive.ws2': 'Set II',
+  'builds.passive.jewels': 'Jewel Priorities',
+  'builds.passive.focusMode': 'Focus Path',
+  'builds.passive.fullTree': 'Full Tree',
+  'builds.passive.mainTree': 'Main Tree',
+  'builds.passive.ascTree': 'Ascendancy',
+  'builds.passive.statsSummary': 'Stat Summary',
+  'builds.passive.search': 'Search passive name or stat…',
+  'builds.passive.newInStage': 'New in Stage',
+  'builds.passive.tapHint': 'Click node for stats · Scroll/drag to zoom',
+  'builds.passive.resetView': 'Fit',
+  'builds.passive.close': 'Close',
+  'builds.passive.matched': '{n} hits'
 }
 
 export default en

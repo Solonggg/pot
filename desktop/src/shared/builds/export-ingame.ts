@@ -60,14 +60,16 @@ export function buildEntryToIngameFile(
   const ksNote = stage.keystones.length ? `Keystones: ${stage.keystones.join(', ')}` : ''
   const descParts = [archetype.summary.en, ascNote, ksNote, stage.notes.en].filter(Boolean)
 
+  const passives = [...new Set([...(stage.passiveNodes || []), ...(stage.ascendancyNodes || [])])].map(String)
+
   return {
     version: 1,
     name: `${entry.title.en} (${stage.title.en})`,
     author: 'Pot Toolbox',
-    link: ninjaLink || 'https://poe.ninja/poe2/builds',
+    link: ninjaLink || 'https://poe.ninja/poe2/builds/conquerorsofwraeclast',
     description: descParts.join('\n'),
     ascendancy: archetype.ascendancy.en,
-    passives: [],
+    passives,
     skills,
     inventory_slots
   }

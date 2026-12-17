@@ -37,6 +37,7 @@ import { normalizeItemFilter } from '@shared/filter/model'
 import type { FxGemDetail, GemTooltip as GemTooltipData, UniqueEntry, UniqueTooltip } from '@shared/gamefiles'
 import { normalizeForMatch } from '@shared/modifier/normalize'
 import { PageTabs, type PageTab } from '../components/PageTabs'
+import { PassiveTreeBlueprintCard } from '../components/PassiveTreePanel'
 import { Select } from '../components/Select'
 import { GemTooltip } from '../components/poe-tooltip/GemTooltip'
 import { UniqueHoverTooltip } from '../components/poe-tooltip/UniqueHoverTooltip'
@@ -52,13 +53,15 @@ type ScopeFilter = 'all' | 'starter' | 'endgame' | 'direct'
 type SortKey = 'hot' | 'starter' | 'costAsc' | 'boss'
 
 const CLASS_LABELS: Record<string, BuildTriText> = {
-  Ranger: { en: 'Ranger', cn: '游侠', tw: '遊俠' },
-  Huntress: { en: 'Huntress', cn: '女猎手', tw: '女獵手' },
-  Witch: { en: 'Witch', cn: '女巫', tw: '女巫' },
-  Sorceress: { en: 'Sorceress', cn: '魔巫', tw: '魔巫' },
+  Duelist: { en: 'Duelist', cn: '决斗者', tw: '決鬥者' },
+  Shadow: { en: 'Shadow', cn: '暗影刺客', tw: '暗影刺客' },
   Monk: { en: 'Monk', cn: '武僧', tw: '武僧' },
+  Ranger: { en: 'Ranger', cn: '游侠', tw: '遊俠' },
+  Witch: { en: 'Witch', cn: '女巫', tw: '女巫' },
   Mercenary: { en: 'Mercenary', cn: '佣兵', tw: '傭兵' },
   Warrior: { en: 'Warrior', cn: '战士', tw: '戰士' },
+  Huntress: { en: 'Huntress', cn: '女猎手', tw: '女獵手' },
+  Sorceress: { en: 'Sorceress', cn: '魔巫', tw: '魔巫' },
   Druid: { en: 'Druid', cn: '德鲁伊', tw: '德魯伊' }
 }
 
@@ -701,6 +704,39 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </div>
               </div>
 
+              {activePersonal.passiveNodeIds.length > 0 && (() => {
+                const parsedIds = activePersonal.passiveNodeIds.map((x) => Number(x)).filter((n) => Number.isFinite(n) && buildsCatalog.passiveTree.nodes[n])
+                const mainIds = parsedIds.filter((n) => !buildsCatalog.passiveTree.nodes[n]?.ascendancyId)
+                const ascIds = parsedIds.filter((n) => Boolean(buildsCatalog.passiveTree.nodes[n]?.ascendancyId))
+                if (mainIds.length === 0) return null
+                const synthStage: BuildStage = {
+                  id: `personal:${activePersonal.id}`,
+                  buildId: activePersonal.id,
+                  stageKey: 'endgame_bis',
+                  sort: 0,
+                  title: { en: activePersonal.name, cn: activePersonal.name, tw: activePersonal.name },
+                  levelRange: `Lv ${activePersonal.level}`,
+                  ascendancyOrder: [],
+                  keystones: [],
+                  skillGroups: [],
+                  regexPreset: null,
+                  passiveNodes: mainIds,
+                  ascendancyNodes: ascIds,
+                  passiveMeta: null,
+                  notes: { en: '', cn: '', tw: '' },
+                  slots: []
+                }
+                return (
+                  <PassiveTreeBlueprintCard
+                    tree={buildsCatalog.passiveTree}
+                    stage={synthStage}
+                    stages={[synthStage]}
+                    ascendancyLabel={activePersonal.ascendancy}
+                    lang={lang}
+                  />
+                )
+              })()}
+
               <div className="bd-section">
                 <h3 className="bd-section-title">{tr('builds.section.skills')}</h3>
                 <div className="bd-skill-list">
@@ -962,6 +998,16 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 )}
               </div>
 
+              {/* 天赋蓝图、升华顺序、涂油与全屏交互星图 */}
+              <PassiveTreeBlueprintCard
+                tree={buildsCatalog.passiveTree}
+                stage={activeStage}
+                stages={activeEntry.stages}
+                ascendancyLabel={pickTri(activeArch.ascendancy, lang)}
+                lang={lang}
+                onSelectStage={setStageKey}
+              />
+
               {/* 技能与辅助宝石区 */}
               <div className="bd-section">
                 <h3 className="bd-section-title">{tr('builds.section.skills')}</h3>
@@ -1082,27 +1128,10 @@ export function BuildsView({ lang }: { lang: DisplayLang }): JSX.Element {
                 </div>
               </div>
 
-              {/* 升华路线 + 核心机制 + 避坑换界石词缀 */}
+              {/* 核心机制 + 避坑换界石词缀与养成清单 */}
               <div className="bd-two-col">
                 <div className="bd-section">
-                  <h3 className="bd-section-title">{tr('builds.section.ascendancy')}</h3>
-                  <ol className="bd-asc-list">
-                    {activeStage.ascendancyOrder.map((node, i) => (
-                      <li key={i}>
-                        <span className="bd-asc-num">{i + 1}</span>
-                        <span>{node}</span>
-                      </li>
-                    ))}
-                  </ol>
-                  {activeStage.keystones.length > 0 && (
-                    <div className="bd-keystones">
-                      {activeStage.keystones.map((ks, i) => (
-                        <span key={i} className="bd-meta-chip">{ks}</span>
-                      ))}
-                    </div>
-                  )}
-
-                  <h3 className="bd-section-title bd-mt">{tr('builds.section.mechanics')}</h3>
+                  <h3 className="bd-section-title">{tr('builds.section.mechanics')}</h3>
                   <ul className="bd-mech-list">
                     {activeArch.mechanics.map((m, i) => (
                       <li key={i}>{pickTri(m, lang)}</li>

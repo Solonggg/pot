@@ -1038,3 +1038,399 @@
   gap: 8px;
   margin-top: 4px;
 }
+
+/* ============ 天赋树三层渐进式视图 ============ */
+.bd-passive-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bd-passive-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.bd-passive-pts {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+.bd-passive-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bd-passive-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 1.15fr) minmax(240px, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+@media (max-width: 1180px) {
+  .bd-passive-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.bd-passive-mini-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 196px;
+  padding: 0;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--gold-line);
+  background: #14100b;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 140ms var(--ease);
+}
+.bd-passive-mini-wrap:hover {
+  border-color: var(--gold);
+}
+.bd-passive-mini-wrap:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+.bd-passive-mini-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bd-passive-mini-legend {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(16, 12, 8, 0.82);
+  border: 1px solid rgba(196, 168, 111, 0.28);
+  font-size: 11px;
+  color: #e4d8be;
+  pointer-events: none;
+}
+.bd-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.bd-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.bd-dot--gold { background: #f5d27b; }
+.bd-dot--new { background: #7be092; }
+.bd-dot--ws1 { background: #69cee0; }
+.bd-dot--ws2 { background: #e47c6c; }
+.bd-passive-mini-cta {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  padding: 3px 8px;
+  border-radius: 3px;
+  background: rgba(24, 19, 13, 0.88);
+  border: 1px solid rgba(196, 168, 111, 0.55);
+  color: #ffe49c;
+  font-size: 11.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.bd-passive-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  justify-content: space-between;
+}
+.bd-passive-subblock {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.bd-passive-sublabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.bd-node-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  border-radius: 3px;
+  color: var(--fg);
+  font-size: 12.5px;
+  cursor: pointer;
+  text-align: left;
+}
+.bd-node-link:hover,
+.bd-node-link.is-active {
+  background: color-mix(in srgb, var(--gold) 14%, transparent);
+  color: var(--gold-bright);
+}
+
+.bd-anoint-box {
+  padding: 8px 10px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--gold-line);
+  background: color-mix(in srgb, var(--gold) 7%, var(--surface-2));
+}
+.bd-anoint-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--fg);
+  cursor: pointer;
+  text-align: left;
+}
+.bd-anoint-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+.bd-anoint-emotions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.bd-emotion-chip {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  background: var(--chip-bg);
+  border: 1px solid var(--border);
+  color: var(--fg-2);
+}
+.bd-anoint-stat {
+  font-size: 11.5px;
+  color: var(--fg-2);
+  line-height: 1.4;
+}
+
+.bd-passive-tags-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+.bd-passive-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.bd-node-chip {
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--fg-2);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 120ms var(--ease), background 120ms var(--ease);
+}
+.bd-node-chip:hover,
+.bd-node-chip.is-active {
+  border-color: var(--gold);
+  background: color-mix(in srgb, var(--gold) 15%, var(--surface));
+  color: var(--fg);
+}
+.bd-node-chip--ks {
+  border-color: var(--gold-line);
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+.bd-node-chip--ws1 {
+  border-color: color-mix(in srgb, #69cee0 55%, var(--border));
+}
+.bd-node-chip--ws2 {
+  border-color: color-mix(in srgb, #e47c6c 55%, var(--border));
+}
+.bd-jewel-list {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--fg-2);
+  line-height: 1.5;
+}
+
+.bd-node-inspect-bar {
+  padding: 9px 11px;
+  border-radius: var(--radius-ctl);
+  border: 1px solid var(--gold-line);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bd-node-inspect-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bd-node-inspect-kind {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--gold) 18%, var(--surface));
+  color: var(--gold-bright);
+}
+.bd-node-inspect-en {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+}
+.bd-node-inspect-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.bd-node-inspect-stats {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 12px;
+  color: var(--fg);
+  line-height: 1.5;
+}
+.bd-node-inspect-recipe {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+/* 全屏交互星图模态 */
+.bd-tree-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(8, 6, 4, 0.84);
+  display: flex;
+  padding: 14px;
+}
+.bd-tree-modal {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  border: 1px solid var(--gold-line);
+  background: var(--bg-deep);
+  overflow: hidden;
+  min-height: 0;
+}
+.bd-tree-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.bd-tree-toolbar-left,
+.bd-tree-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.bd-tree-search {
+  width: 210px;
+}
+.bd-tree-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #110d09;
+}
+.bd-tree-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+.bd-tree-canvas:active {
+  cursor: grabbing;
+}
+.bd-tree-hint {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 4px 10px;
+  border-radius: 3px;
+  background: rgba(16, 12, 8, 0.84);
+  border: 1px solid rgba(196, 168, 111, 0.3);
+  color: #d4c7a0;
+  font-size: 11.5px;
+  pointer-events: none;
+}
+.bd-tree-inspector {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: min(340px, calc(100% - 24px));
+  padding: 12px 14px;
+  border-radius: 5px;
+  border: 1px solid var(--gold-line);
+  background: var(--popover-bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+.bd-tree-inspector .bd-node-inspect-head {
+  justify-content: space-between;
+}
+.bd-tree-inspector-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+.bd-tree-summary-drawer {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: min(330px, calc(100% - 24px));
+  max-height: calc(100% - 64px);
+  padding: 12px 14px;
+  border-radius: 5px;
+  border: 1px solid var(--gold-line);
+  background: var(--popover-bg);
+  color: var(--fg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+.bd-tree-summary-drawer .bd-node-inspect-head {
+  justify-content: space-between;
+}
+.bd-tree-summary-list {
+  margin: 0;
+  padding-left: 16px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--fg-2);
+}

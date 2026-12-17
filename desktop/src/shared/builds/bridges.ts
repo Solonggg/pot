@@ -14,6 +14,7 @@ import type {
   BuildSlotItem,
   BuildStage,
   CraftBridgePayload,
+  PassiveTreeData,
   RegexBridgePayload
 } from './types'
 
@@ -23,7 +24,8 @@ export function buildNinjaUrl(entry: BuildEntry, archetype: BuildArchetype, acti
     entry.ninjaStats?.leagueSlug ||
     (entry.track === 'standard'
       ? 'standard'
-      : (activeLeague || entry.leagueId || 'conquerors').toLowerCase().replace(/[^a-z0-9]+/g, '') || 'conquerors')
+      : (activeLeague || entry.leagueId || 'conquerorsofwraeclast').toLowerCase().replace(/[^a-z0-9]+/g, '') ||
+        'conquerorsofwraeclast')
 
   const params = new URLSearchParams()
   const cls = entry.ninjaStats?.classFilter || archetype.ascendancy.en
@@ -162,4 +164,72 @@ export function buildClassIconPath(classCode: string): string {
 export function buildAscendancyIconPath(ascendancyEn: string, fallbackClass: string): string {
   const slug = iconSlug(ascendancyEn)
   return KNOWN_ASCENDANCY_SLUGS.has(slug) ? `class-icons/${slug}.webp` : buildClassIconPath(fallbackClass)
+}
+
+/** PoE2 1.0 全部 13 种项链涂油情绪液三语译名 */
+const EMOTION_LABELS: Record<string, { en: string; cn: string; tw: string }> = {
+  DilutedLiquidIre: { en: 'Diluted Ire', cn: '稀释愤怒', tw: '稀釋憤怒' },
+  DilutedLiquidGuilt: { en: 'Diluted Guilt', cn: '稀释愧疚', tw: '稀釋愧疚' },
+  DilutedLiquidGreed: { en: 'Diluted Greed', cn: '稀释贪婪', tw: '稀釋貪婪' },
+  LiquidParanoia: { en: 'Paranoia', cn: '偏执', tw: '偏執' },
+  LiquidEnvy: { en: 'Envy', cn: '嫉妒', tw: '嫉妒' },
+  LiquidDisgust: { en: 'Disgust', cn: '厌恶', tw: '厭惡' },
+  LiquidDespair: { en: 'Despair', cn: '绝望', tw: '絕望' },
+  PotentLiquidContempt: { en: 'Potent Contempt', cn: '强效轻蔑', tw: '強效輕蔑' },
+  PotentLiquidFerocity: { en: 'Potent Ferocity', cn: '强效凶猛', tw: '強效兇猛' },
+  PotentLiquidMelancholy: { en: 'Potent Melancholy', cn: '强效忧郁', tw: '強效憂鬱' },
+  ConcentratedLiquidSuffering: { en: 'Concentrated Suffering', cn: '浓缩痛苦', tw: '濃縮痛苦' },
+  ConcentratedLiquidFear: { en: 'Concentrated Fear', cn: '浓缩恐惧', tw: '濃縮恐懼' },
+  ConcentratedLiquidIsolation: { en: 'Concentrated Isolation', cn: '浓缩孤独', tw: '濃縮孤獨' }
+}
+
+export function formatAnointEmotion(code: string, lang: 'en' | 'cn' | 'tw'): string {
+  const hit = EMOTION_LABELS[code]
+  if (hit) return hit[lang]
+  return code.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\bLiquid\s*/g, '')
+}
+
+/** 汇总已点天赋节点的同模板数值词条（供天赋树「属性汇总」抽屉使用） */
+export function summarizePassiveStats(
+  tree: PassiveTreeData,
+  nodeIds: number[],
+  lang: 'en' | 'cn' | 'tw'
+): string[] {
+  const buckets = new Map<string, { template: string; values: number[]; count: number }>()
+  const unique = new Set(nodeIds)
+  for (const id of unique) {
+    const node = tree.nodes[id]
+    if (!node) continue
+    const lines = lang === 'en' ? node.statsEn : lang === 'tw' ? node.statsTw : node.statsCn
+    for (const raw of lines) {
+      const line = raw.trim()
+      if (!line) continue
+      const nums: number[] = []
+      const tmpl = line.replace(/[+-]?\d+(?:\.\d+)?/g, (m) => {
+        nums.push(Number(m))
+        return '#'
+      })
+      const existing = buckets.get(tmpl)
+      if (!existing) {
+        buckets.set(tmpl, { template: tmpl, values: nums, count: 1 })
+      } else {
+        existing.count += 1
+        if (nums.length === existing.values.length) {
+          for (let i = 0; i < nums.length; i++) existing.values[i] += nums[i]
+        }
+      }
+    }
+  }
+  const out: Array<{ text: string; weight: number }> = []
+  for (const b of buckets.values()) {
+    let idx = 0
+    const text = b.template.replace(/#/g, () => {
+      const v = b.values[idx++]
+      if (v === undefined) return '#'
+      return Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10)
+    })
+    out.push({ text, weight: b.values[0] ? Math.abs(b.values[0]) + b.count * 20 : b.count })
+  }
+  out.sort((a, b) => b.weight - a.weight)
+  return out.map((x) => x.text)
 }

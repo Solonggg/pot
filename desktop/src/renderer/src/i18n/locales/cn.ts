@@ -968,7 +968,29 @@ const cn: Record<string, string> = {
   'builds.meta.ssf': 'SSF 友好',
   'builds.meta.hc': 'HC 可用',
   'builds.meta.personal': '个人导入',
-  'builds.count': '共 {n} 套'
+  'builds.count': '共 {n} 套',
+  'builds.passive.title': '天赋蓝图与涂油',
+  'builds.passive.openFull': '全屏交互星图',
+  'builds.passive.points': '已点 {n} 点',
+  'builds.passive.ascPoints': '升华 {n} 点',
+  'builds.passive.anoint': '推荐项链涂油',
+  'builds.passive.coreNotables': '阶段核心大点',
+  'builds.passive.keystones': '关键基石',
+  'builds.passive.weaponSets': '武器套装双路线',
+  'builds.passive.ws1': '套装 I',
+  'builds.passive.ws2': '套装 II',
+  'builds.passive.jewels': '珠宝插槽建议',
+  'builds.passive.focusMode': '聚焦路线',
+  'builds.passive.fullTree': '完整星图',
+  'builds.passive.mainTree': '主天赋树',
+  'builds.passive.ascTree': '升华子图',
+  'builds.passive.statsSummary': '属性汇总',
+  'builds.passive.search': '搜索天赋名或词条…',
+  'builds.passive.newInStage': '本阶段新增',
+  'builds.passive.tapHint': '点击节点查看词条 · 滚轮/拖拽缩放',
+  'builds.passive.resetView': '居中',
+  'builds.passive.close': '关闭',
+  'builds.passive.matched': '命中 {n} 个'
 }
 
 export default cn

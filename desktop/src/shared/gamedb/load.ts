@@ -26,12 +26,16 @@ import type {
   BuildSlotKey,
   BuildStage,
   BuildStageKey,
+  BuildStagePassiveMeta,
   BuildStageScope,
   BuildStatus,
   BuildTrack,
   BuildTransitionType,
   BuildTriText,
-  BuildUniqueInfo
+  BuildUniqueInfo,
+  PassiveNode,
+  PassiveNodeKind,
+  PassiveTreeData
 } from '../builds/types'
 import type {
   GameData,
@@ -492,8 +496,45 @@ function parseJsonSafe<T>(raw: unknown, fallback: T): T {
 }
 
 /** 热门 Build 域（Schema v6 四表 + 预连接引用到的宝石/暗金元信息与官方 tooltip；旧版 v5 库平滑降级为空集）。 */
-function loadBuilds(db: SqlJsDatabase): BuildsCatalog {
-  const empty: BuildsCatalog = { archetypes: [], entries: [], gems: {}, uniques: {} }
+/** 组装官方 1.0 天赋树图谱（Schema v7；旧 v6 库静默返回空图谱） */
+function loadPassiveTree(db: SqlJsDatabase, meta: Record<string, string>): PassiveTreeData {
+  const empty: PassiveTreeData = { version: meta['passive_tree_version'] ?? '1.0.0', nodes: {}, edges: [] }
+  const tbl = rows(db, "SELECT name FROM sqlite_master WHERE type='table' AND name='passive_node'")
+  if (!tbl.length) return empty
+  try {
+    const nodes: Record<number, PassiveNode> = {}
+    for (const r of rows(
+      db,
+      `SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
+              name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key
+       FROM passive_node`
+    )) {
+      const skill = num(r[0])
+      nodes[skill] = {
+        skill,
+        kind: s(r[1]) as PassiveNodeKind,
+        ascendancyId: sn(r[2]),
+        ascendancyName: sn(r[3]),
+        x: num(r[4]),
+        y: num(r[5]),
+        name: { en: s(r[6]), cn: s(r[7]), tw: s(r[8]) },
+        statsEn: parseJsonSafe<string[]>(r[9], []),
+        statsCn: parseJsonSafe<string[]>(r[10], []),
+        statsTw: parseJsonSafe<string[]>(r[11], []),
+        recipe: r[12] ? parseJsonSafe<string[] | null>(r[12], null) : null,
+        searchKey: s(r[13])
+      }
+    }
+    const edges: Array<[number, number]> = rows(db, 'SELECT a, b FROM passive_edge').map((r) => [num(r[0]), num(r[1])])
+    return { version: meta['passive_tree_version'] ?? '1.0.0', nodes, edges }
+  } catch {
+    return empty
+  }
+}
+
+function loadBuilds(db: SqlJsDatabase, meta: Record<string, string>): BuildsCatalog {
+  const passiveTree = loadPassiveTree(db, meta)
+  const empty: BuildsCatalog = { archetypes: [], entries: [], gems: {}, uniques: {}, passiveTree }
   const archetypes: BuildArchetype[] = []
   const entries: BuildEntry[] = []
   const gemIds = new Set<number>()
@@ -566,13 +607,20 @@ function loadBuilds(db: SqlJsDatabase): BuildsCatalog {
       else slotsByStage.set(sl.stageId, [sl])
     }
 
+    const stageCols = new Set(rows(db, 'PRAGMA table_info(build_stage)').map((r) => s(r[1])))
+    const hasV7Passives = stageCols.has('passive_nodes_json')
     const stagesByBuild = new Map<string, BuildStage[]>()
     for (const r of rows(
       db,
-      `SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
-              ascendancy_order_json, keystones_json, skill_groups_json, regex_preset_json,
-              notes_en, notes_cn, notes_tw
-       FROM build_stage ORDER BY build_id, sort, id`
+      hasV7Passives
+        ? `SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
+                  ascendancy_order_json, keystones_json, skill_groups_json, regex_preset_json,
+                  notes_en, notes_cn, notes_tw, passive_nodes_json, ascendancy_nodes_json, passive_meta_json
+           FROM build_stage ORDER BY build_id, sort, id`
+        : `SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
+                  ascendancy_order_json, keystones_json, skill_groups_json, regex_preset_json,
+                  notes_en, notes_cn, notes_tw
+           FROM build_stage ORDER BY build_id, sort, id`
     )) {
       const skillGroups = parseJsonSafe<BuildSkillGroup[]>(r[10], [])
       for (const sg of skillGroups) {
@@ -590,6 +638,9 @@ function loadBuilds(db: SqlJsDatabase): BuildsCatalog {
         keystones: parseJsonSafe<string[]>(r[9], []),
         skillGroups,
         regexPreset: r[11] ? parseJsonSafe<BuildRegexPreset | null>(r[11], null) : null,
+        passiveNodes: hasV7Passives && r[15] ? parseJsonSafe<number[]>(r[15], []) : [],
+        ascendancyNodes: hasV7Passives && r[16] ? parseJsonSafe<number[]>(r[16], []) : [],
+        passiveMeta: hasV7Passives && r[17] ? parseJsonSafe<BuildStagePassiveMeta | null>(r[17], null) : null,
         notes: { en: s(r[12]), cn: s(r[13]), tw: s(r[14]) },
         slots: slotsByStage.get(s(r[0])) ?? []
       }
@@ -693,7 +744,7 @@ function loadBuilds(db: SqlJsDatabase): BuildsCatalog {
     }
   }
 
-  return { archetypes, entries, gems, uniques }
+  return { archetypes, entries, gems, uniques, passiveTree }
 }
 
 /**
@@ -706,7 +757,7 @@ export function loadGameData(db: SqlJsDatabase): GameData {
     modifier: loadModifier(db, meta),
     craft: loadCraft(db, meta),
     atlasMarks: loadAtlasMarks(db),
-    builds: loadBuilds(db),
+    builds: loadBuilds(db, meta),
     meta
   }
 }

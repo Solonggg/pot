@@ -406,12 +406,22 @@ final class GameDataApi: @unchecked Sendable {
                 slotsByStage[sl.stageId, default: []].append(sl)
             }
 
+            let stageCols = Set(try db.rows("PRAGMA table_info(build_stage)").compactMap { $0[1] })
+            let hasV7Passives = stageCols.contains("passive_nodes_json")
+            let stageSql = hasV7Passives
+                ? """
+                  SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
+                         ascendancy_order_json, keystones_json, skill_groups_json, notes_en, notes_cn, notes_tw,
+                         passive_nodes_json, ascendancy_nodes_json, passive_meta_json
+                  FROM build_stage ORDER BY build_id, sort, id
+                  """
+                : """
+                  SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
+                         ascendancy_order_json, keystones_json, skill_groups_json, notes_en, notes_cn, notes_tw
+                  FROM build_stage ORDER BY build_id, sort, id
+                  """
             var stagesByBuild: [String: [BuildStage]] = [:]
-            for r in try db.rows("""
-                SELECT id, build_id, stage_key, sort, title_en, title_cn, title_tw, level_range,
-                       ascendancy_order_json, keystones_json, skill_groups_json, notes_en, notes_cn, notes_tw
-                FROM build_stage ORDER BY build_id, sort, id
-                """) {
+            for r in try db.rows(stageSql) {
                 let sgs: [BuildSkillGroup] = decodeOr(r[10], [])
                 for sg in sgs {
                     if let aid = sg.activeItemId { gemIds.insert(aid) }
@@ -428,6 +438,9 @@ final class GameDataApi: @unchecked Sendable {
                     ascendancyOrder: decodeOr(r[8], []),
                     keystones: decodeOr(r[9], []),
                     skillGroups: sgs,
+                    passiveNodes: hasV7Passives ? decodeOr(r[14], []) : [],
+                    ascendancyNodes: hasV7Passives ? decodeOr(r[15], []) : [],
+                    passiveMeta: hasV7Passives ? r[16].flatMap { try? json($0) } : nil,
                     notes: BuildTriText(en: r[11] ?? "", cn: r[12] ?? "", tw: r[13] ?? ""),
                     slots: slotsByStage[stId] ?? []
                 )
@@ -532,6 +545,54 @@ final class GameDataApi: @unchecked Sendable {
                 uniques: uniques,
                 tradeCategoryByClass: tradeCats
             )
+        }
+    }
+
+    /// 官方 1.0 天赋树图谱（Schema v7；按需加载并常驻内存缓存，耗时 ~15ms）
+    func passiveTree() throws -> PassiveTreeData {
+        try cached("passiveTree") {
+            let exists = try db.rows("SELECT name FROM sqlite_master WHERE type='table' AND name='passive_node'")
+            guard !exists.isEmpty else { return .empty }
+
+            func decodeStrings(_ s: String?) -> [String] {
+                guard let s, !s.isEmpty, let v: [String] = try? json(s) else { return [] }
+                return v
+            }
+
+            let ver = (try db.rows("SELECT value FROM meta WHERE key = 'passive_tree_version'").first?.first ?? nil) ?? "1.0.0"
+            var nodes: [Int: PassiveNode] = [:]
+            nodes.reserveCapacity(5600)
+            for r in try db.rows("""
+                SELECT skill, kind, ascendancy_id, ascendancy_name, x, y,
+                       name_en, name_cn, name_tw, stats_en, stats_cn, stats_tw, recipe_json, search_key
+                FROM passive_node
+                """) {
+                guard let skill = r[0].flatMap(Int.init) else { continue }
+                let recipe: [String]? = r[12].flatMap { $0.isEmpty ? nil : (try? json($0)) }
+                nodes[skill] = PassiveNode(
+                    skill: skill,
+                    kind: r[1] ?? "small",
+                    ascendancyId: r[2],
+                    ascendancyName: r[3],
+                    x: r[4].flatMap(Double.init) ?? 0,
+                    y: r[5].flatMap(Double.init) ?? 0,
+                    name: BuildTriText(en: r[6] ?? "", cn: r[7] ?? "", tw: r[8] ?? ""),
+                    statsEn: decodeStrings(r[9]),
+                    statsCn: decodeStrings(r[10]),
+                    statsTw: decodeStrings(r[11]),
+                    recipe: recipe,
+                    searchKey: r[13] ?? ""
+                )
+            }
+
+            var edges: [PassiveEdge] = []
+            edges.reserveCapacity(6600)
+            for r in try db.rows("SELECT a, b FROM passive_edge") {
+                if let a = r[0].flatMap(Int.init), let b = r[1].flatMap(Int.init) {
+                    edges.append(PassiveEdge(a: a, b: b))
+                }
+            }
+            return PassiveTreeData(version: ver, nodes: nodes, edges: edges)
         }
     }
 

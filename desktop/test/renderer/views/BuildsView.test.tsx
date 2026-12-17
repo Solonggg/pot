@@ -80,8 +80,10 @@ describe('BuildsView', () => {
   it('默认展示 Season 1.0 当季验证列表，支持切换 Standard 与拼音/中文搜索', async () => {
     render(<BuildsView lang="cn" />)
 
-    expect(screen.getByRole('heading', { name: '锐眼闪电箭矢' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: '武器大师剔骨瞬闪' })).toBeTruthy()
     expect(screen.getByText(/本季核心改动/)).toBeTruthy()
+    expect(screen.getByText('天赋蓝图与涂油')).toBeTruthy()
+    expect(screen.getByText('推荐项链涂油')).toBeTruthy()
 
     // 切到 Standard 常驻经典轨道
     fireEvent.click(screen.getByRole('tab', { name: '常驻经典' }))
@@ -106,7 +108,12 @@ describe('BuildsView', () => {
     const craftBtns = screen.getAllByRole('button', { name: /模拟做装/ })
     fireEvent.click(craftBtns[0])
     expect(useAppStore.getState().view).toBe('craftsim')
-    expect(useAppStore.getState().pendingCraftBridge?.baseCode).toBe('Bow')
+    expect(useAppStore.getState().pendingCraftBridge?.baseCode).toBe('Two Hand Sword')
+
+    // 点击「全屏交互星图」打开原生 Canvas 模态
+    fireEvent.click(screen.getAllByRole('button', { name: /全屏交互星图/ })[0])
+    expect(screen.getByRole('dialog', { name: '天赋蓝图与涂油' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /关闭/ }))
 
     // 点击「生成避坑洗图正则 →」触发 Regex 桥接
     fireEvent.click(screen.getByRole('button', { name: /生成避坑洗图正则/ }))

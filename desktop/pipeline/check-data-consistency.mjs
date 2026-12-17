@@ -1,5 +1,5 @@
 /**
- * game.db 健康检查（Schema v6、30 表 + 8 热点二级索引；PRAGMA user_version=6；设计见 doc/architecture/database/design.md）
+ * game.db 健康检查（Schema v7、32 表 + 10 热点二级索引；PRAGMA user_version=7；设计见 doc/architecture/database/design.md）
  * 表清单/结构以 pipeline/lib/schema.mjs 为准，采用结构不变量 + 基线相对跌幅门控（baseline-counts.json）。
  * 校验项：
  *   1. user_version=6、8 个热点二级索引、30 张表存在且行数相对基线无异常跌幅；modifier_stat 各 in_* 列非空且无孤立行；
@@ -26,7 +26,7 @@ const DB_PATH = process.env.POT_CHECK_DATA_DB || join(ROOT, '../shared/data/game
 const BASELINE_PATH = join(ROOT, '../shared/data/baseline-counts.json')
 const ACCEPT_BASELINE = process.argv.includes('--accept-baseline')
 
-// 现行 30 表（物品域 9 / 词缀与做装域 8 / 交易与查找域 5 / 异界标记 3 / 热门Build 4 / 单行 1），existence+非空核心校验。
+// 现行 32 表（物品域 9 / 词缀与做装域 8 / 交易与查找域 5 / 异界标记 3 / 热门Build 4 / 天赋树 2 / 单行 1），existence+非空核心校验。
 const EXPECTED_TABLES = [
   'item_class', 'item', 'item_ref', 'item_base_detail', 'item_unique_detail', 'item_gem_detail',
   'item_currency_detail', 'item_currency_effect', 'item_skill_effect',
@@ -35,6 +35,7 @@ const EXPECTED_TABLES = [
   'trade_item', 'item_term',
   'market_filter', 'market_filter_option', 'league', 'atlas_mark_affix', 'expedition_rumour', 'atlas_map',
   'build_archetype', 'build_entry', 'build_stage', 'build_slot_item',
+  'passive_node', 'passive_edge',
   'meta'
 ]
 const REQUIRED_INDEXES = [
@@ -45,7 +46,9 @@ const REQUIRED_INDEXES = [
   'idx_modifier_tag_source',
   'idx_build_entry_track',
   'idx_build_stage_build',
-  'idx_build_slot_stage'
+  'idx_build_slot_stage',
+  'idx_passive_node_asc',
+  'idx_passive_node_kind'
 ]
 const STAT_IN_COLS = [
   'in_pseudo', 'in_explicit', 'in_implicit', 'in_fractured', 'in_crafted',
@@ -60,7 +63,8 @@ const CN_COVERAGE_MIN = 98
 // 内容体量硬下限（保底防空库）
 const MIN_COUNTS = {
   item_skill_effect: 600, item_currency_detail: 674, item_base_detail: 1960,
-  item_unique_detail: 400, item_gem_detail: 900, modifier_stat: 4000
+  item_unique_detail: 400, item_gem_detail: 900, modifier_stat: 4000,
+  passive_node: 5000, passive_edge: 5000
 }
 
 let failed = false

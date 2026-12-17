@@ -1,0 +1,1877 @@
+{
+  "duelist-maa-eviscerate": {
+    "ascendancy": [
+      "Lessons in War",
+      "Weapon Mastery: Conviction",
+      "Deadly Current",
+      "Defensive Styles"
+    ],
+    "anoint": "Heavy Weaponry",
+    "weaponSet1": [
+      "Greatsword"
+    ],
+    "weaponSet2": [
+      "Rapid Strike"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald / Ruby: Attack Speed, Melee Crit Bonus, Sword Damage",
+        "cn": "翡翠/红玉：攻击速度、近战暴击伤害、剑类伤害",
+        "tw": "翡翠/紅玉：攻擊速度、近戰暴擊傷害、劍類傷害"
+      },
+      {
+        "en": "Against the Darkness: Extra Lightning + Strength/Dexterity",
+        "cn": "对抗黑暗：额外闪电伤害 + 力量/敏捷",
+        "tw": "對抗黑暗：額外閃電傷害 + 力量/敏捷"
+      }
+    ],
+    "stages": {
+      "starter": { "targets": ["Battle-hardened", "Relentless", "Heavy Weaponry", "Unerring Impact"] },
+      "endgame_budget": { "targets": ["Devastation", "Versatile Arms", "Fortifying Blood", "Sturdy Metal"] },
+      "endgame_bis": { "targets": ["Shockwaves", "Vaal Pact", "Hard to Kill"] }
+    }
+  },
+  "duelist-maa-cyclone-worldcutter": {
+    "ascendancy": [
+      "Lessons in War",
+      "Weapon Mastery: Malice",
+      "Traditions of Combat",
+      "Defensive Styles"
+    ],
+    "anoint": "Devastation",
+    "weaponSet1": [
+      "Shockwaves"
+    ],
+    "weaponSet2": [
+      "Heavy Weaponry"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby: Area of Effect, Physical Melee Damage, Rage on Hit",
+        "cn": "红玉：范围效果、物理近战伤害、击中获得怒火",
+        "tw": "紅玉：範圍效果、物理近戰傷害、擊中獲得怒火"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Battle-hardened",
+          "Relentless",
+          "Heavy Weaponry",
+          "Volatile Catalyst"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Devastation",
+          "Greatsword",
+          "Sturdy Metal",
+          "Fortifying Blood"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Versatile Arms",
+          "Unwavering Stance",
+          "Hard to Kill"
+        ]
+      }
+    }
+  },
+  "duelist-knight-shield-counter": {
+    "ascendancy": [
+      "Righteous Bastion",
+      "Oathsworn",
+      "Bannerlord",
+      "Glorious Entrance"
+    ],
+    "anoint": "Defensive Reflexes",
+    "weaponSet1": [
+      "Sturdy Metal"
+    ],
+    "weaponSet2": [
+      "Devastation"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby: Increased Armour, Block Chance, Maximum Life / Warcry",
+        "cn": "红玉：护甲提高、格挡率、最大生命/战旗效能",
+        "tw": "紅玉：護甲提高、格擋率、最大生命/戰旗效能"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Battle-hardened",
+          "Relentless",
+          "Feel no Pain",
+          "Sturdy Metal"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Defender's Resolve",
+          "Titan's Determination",
+          "Bulwark",
+          "Devoted Protector"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Unwavering Stance",
+          "Defensive Reflexes",
+          "Hard to Kill"
+        ]
+      }
+    }
+  },
+  "shadow-infiltrator-freeze-trap": {
+    "ascendancy": [
+      "Perfect Crime",
+      "Expert Planning",
+      "Stolen Sight",
+      "The Grand Heist"
+    ],
+    "anoint": "Devastating Devices",
+    "weaponSet1": [
+      "Essence of the Mountain"
+    ],
+    "weaponSet2": [
+      "Catalytic Trigger"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire / Emerald: Trap Damage, Cold Damage, Crit Chance, Max ES",
+        "cn": "蓝玉/翡翠：陷阱伤害、冰霜伤害、暴击率、最大能量护盾",
+        "tw": "藍玉/翡翠：陷阱傷害、冰霜傷害、暴擊率、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Mindful Awareness",
+          "Essence of the Mountain",
+          "Pure Energy"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Catalytic Trigger",
+          "Devastating Devices",
+          "Crashing Wave",
+          "Icebreaker"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Trarthan Ingenuity",
+          "Climate Change",
+          "Mystic Stance"
+        ]
+      }
+    }
+  },
+  "shadow-infiltrator-cluster-dart-trap": {
+    "ascendancy": [
+      "Perfect Crime",
+      "Target: Cadigan's Forge",
+      "Expert Planning",
+      "Leave No Trace"
+    ],
+    "anoint": "Devastating Devices",
+    "weaponSet1": [
+      "Catalytic Trigger"
+    ],
+    "weaponSet2": [
+      "Crashing Wave"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Trap Damage, Physical Damage, Critical Damage Bonus",
+        "cn": "翡翠：陷阱伤害、物理伤害、暴击伤害加成",
+        "tw": "翡翠：陷阱傷害、物理傷害、暴擊傷害加成"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Step Like Mist",
+          "Mindful Awareness",
+          "Vile Wounds"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Catalytic Trigger",
+          "Devastating Devices",
+          "Crashing Wave",
+          "Pure Energy"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Trarthan Ingenuity",
+          "Pin and Run",
+          "Siphon"
+        ]
+      }
+    }
+  },
+  "shadow-assassin-viper-poison": {
+    "ascendancy": [
+      "Into the Shadows",
+      "Lethal Venom",
+      "First Blood",
+      "Marked for Death"
+    ],
+    "anoint": "Fast Acting Toxins",
+    "weaponSet1": [
+      "Blighted Blade"
+    ],
+    "weaponSet2": [
+      "Building Toxins"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Poison Magnitude, Ailments Deal Damage Faster, Attack Speed",
+        "cn": "翡翠：中毒幅度、异常状态加速结算、攻击速度",
+        "tw": "翡翠：中毒幅度、異常狀態加速結算、攻擊速度"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Step Like Mist",
+          "Vile Wounds",
+          "Fast Acting Toxins"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Blighted Blade",
+          "Building Toxins",
+          "Instilled Venom",
+          "Pure Energy"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Toxic Sludge",
+          "Bond of the Viper",
+          "Embrace the Night"
+        ]
+      }
+    }
+  },
+  "shadow-assassin-eclipse-crit": {
+    "ascendancy": [
+      "Into the Shadows",
+      "Prospero's Blade",
+      "First Blood",
+      "Reaper's Touch"
+    ],
+    "anoint": "Efficient Killing",
+    "weaponSet1": [
+      "Infused Edge"
+    ],
+    "weaponSet2": [
+      "Crashing Wave"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald / Sapphire: Critical Damage Bonus, Dagger Damage, Max ES",
+        "cn": "翡翠/蓝玉：暴击伤害加成、匕首伤害、最大护盾",
+        "tw": "翡翠/藍玉：暴擊傷害加成、匕首傷害、最大護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Step Like Mist",
+          "Crashing Wave",
+          "Mindful Awareness"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Infused Edge",
+          "Prospero's Pact",
+          "Pure Energy",
+          "Efficient Killing"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Embrace the Night",
+          "Chaos Inoculation",
+          "Mystic Stance"
+        ]
+      }
+    }
+  },
+  "chayula-decay-daggers": {
+    "ascendancy": [
+      "Herald of the Dreamer",
+      "Sap of Nightmares",
+      "Grasp of the Void",
+      "Archon of Chayula"
+    ],
+    "anoint": "Fast Acting Toxins",
+    "weaponSet1": [
+      "Apostle of Decay"
+    ],
+    "weaponSet2": [
+      "Void"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Chaos Damage, Wither Magnitude, Maximum Energy Shield",
+        "cn": "蓝玉：混沌伤害、凋零效果、最大能量护盾",
+        "tw": "藍玉：混沌傷害、凋零效果、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Mindful Awareness",
+          "Pure Energy",
+          "Vile Wounds"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Embrace the Night",
+          "Apostle of Decay",
+          "Spiral into Insanity",
+          "Mystic Stance"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Withering Disintegration",
+          "Chaos Inoculation",
+          "Void"
+        ]
+      }
+    }
+  },
+  "chayula-perma-eclipse": {
+    "ascendancy": [
+      "Waking Dream",
+      "Lucid Dreaming",
+      "Grasp of the Void",
+      "Sap of Nightmares"
+    ],
+    "anoint": "Efficient Killing",
+    "weaponSet1": [
+      "Crashing Wave"
+    ],
+    "weaponSet2": [
+      "Spiral into Insanity"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire / Emerald: Chaos Damage, Critical Damage Bonus, Energy Shield",
+        "cn": "蓝玉/翡翠：混沌伤害、暴击伤害加成、最大护盾",
+        "tw": "藍玉/翡翠：混沌傷害、暴擊傷害加成、最大護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Step Like Mist",
+          "Crashing Wave",
+          "Pure Energy"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Embrace the Night",
+          "Infused Edge",
+          "Spiral into Insanity",
+          "Mystic Stance"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Chaos Inoculation",
+          "Efficient Killing",
+          "Void"
+        ]
+      }
+    }
+  },
+  "chayula-flicker-strike": {
+    "ascendancy": [
+      "Grasp of the Void",
+      "Sap of Nightmares",
+      "Threads of Chaos",
+      "Chayula's Gift"
+    ],
+    "anoint": "One with the Storm",
+    "weaponSet1": [
+      "Chakra of Rhythm"
+    ],
+    "weaponSet2": [
+      "Crashing Wave"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Quarterstaff Crit Bonus, Attack Speed, Power Charge Duration",
+        "cn": "翡翠：节杖暴伤、攻击速度、暴击球持续时间",
+        "tw": "翡翠：節杖暴傷、攻擊速度、暴擊球持續時間"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Step Like Mist",
+          "Crashing Wave",
+          "Mindful Awareness"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "One with the Storm",
+          "Resonance",
+          "Pure Energy",
+          "Chakra of Rhythm"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Chaos Inoculation",
+          "Embrace the Night",
+          "Chakra of Impact"
+        ]
+      }
+    }
+  },
+  "invoker-ice-strike": {
+    "ascendancy": [
+      "I am the Blizzard...",
+      "Lead me through Grace...",
+      "Sunder my Enemies...",
+      "...and Protect me from Harm"
+    ],
+    "anoint": "One with the Storm",
+    "weaponSet1": [
+      "Essence of the Mountain"
+    ],
+    "weaponSet2": [
+      "Chakra of Impact"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire / Emerald: Quarterstaff Cold Damage, Crit Bonus, Max ES",
+        "cn": "蓝玉/翡翠：节杖冰霜伤害、暴击伤害加成、最大能量护盾",
+        "tw": "藍玉/翡翠：節杖冰霜傷害、暴擊傷害加成、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Essence of the Mountain",
+          "Mindful Awareness",
+          "Crashing Wave"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Pure Energy",
+          "One with the Storm",
+          "Chakra of Impact",
+          "Icebreaker"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Chaos Inoculation",
+          "Chakra of Rhythm",
+          "Mystic Stance"
+        ]
+      }
+    }
+  },
+  "invoker-falling-thunder": {
+    "ascendancy": [
+      "I am the Thunder...",
+      "Lead me through Grace...",
+      "Sunder my Enemies...",
+      "...and Scatter Them to the Winds"
+    ],
+    "anoint": "Storm Swell",
+    "weaponSet1": [
+      "Essence of the Storm"
+    ],
+    "weaponSet2": [
+      "One with the Storm"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire / Emerald: Lightning Damage, Quarterstaff Crit, Max ES",
+        "cn": "蓝玉/翡翠：闪电伤害、节杖暴击、最大能量护盾",
+        "tw": "藍玉/翡翠：閃電傷害、節杖暴擊、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Essence of the Storm",
+          "Mindful Awareness",
+          "Crashing Wave"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Resonance",
+          "Pure Energy",
+          "One with the Storm",
+          "Storm Driven"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Chaos Inoculation",
+          "Storm Swell",
+          "Chakra of Rhythm"
+        ]
+      }
+    }
+  },
+  "martial-artist-hollow-bells": {
+    "ascendancy": [
+      "Hollow Form Technique",
+      "Runic Meridians",
+      "Way of the Stonefist",
+      "Martial Master"
+    ],
+    "anoint": "Chakra of Impact",
+    "weaponSet1": [
+      "Chakra of Rhythm"
+    ],
+    "weaponSet2": [
+      "Essence of the Mountain"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald / Sapphire: Attack Speed, Evasion/ES, Critical Damage Bonus",
+        "cn": "翡翠/蓝玉：攻击速度、闪避与护盾、暴击伤害加成",
+        "tw": "翡翠/藍玉：攻擊速度、閃避與護盾、暴擊傷害加成"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Flow Like Water",
+          "Step Like Mist",
+          "Hollow Palm Technique",
+          "Mindful Awareness"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Essence of the Mountain",
+          "Pure Energy",
+          "Chakra of Impact",
+          "Crashing Wave"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Chakra of Rhythm",
+          "Icebreaker",
+          "Mystic Stance"
+        ]
+      }
+    }
+  },
+  "deadeye-ice-shot": {
+    "ascendancy": [
+      "Gathering Winds",
+      "Endless Munitions",
+      "Mirage Deadeye",
+      "Called Shots"
+    ],
+    "anoint": "Death from Afar",
+    "weaponSet1": [
+      "Catapult"
+    ],
+    "weaponSet2": [
+      "Clean Shot"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Bow Attack Speed, Cold Damage, Crit Chance, Quiver Effect",
+        "cn": "翡翠：弓攻速、冰霜伤害、暴击率、箭袋加成效果",
+        "tw": "翡翠：弓攻速、冰霜傷害、暴擊率、箭袋加成效果"
+      },
+      {
+        "en": "Against the Darkness: Extra Cold + Dexterity",
+        "cn": "对抗黑暗：额外冰霜伤害 + 敏捷",
+        "tw": "對抗黑暗：額外冰霜傷害 + 敏捷"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Blur",
+          "Clean Shot",
+          "Catlike Agility"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Death from Afar",
+          "Catapult",
+          "Essence of the Mountain",
+          "Crashing Wave"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Heartstopper",
+          "Arcane Archery",
+          "Stand and Deliver"
+        ]
+      }
+    }
+  },
+  "deadeye-lightning-arrow": {
+    "ascendancy": [
+      "Gathering Winds",
+      "Endless Munitions",
+      "Mirage Deadeye",
+      "Projectile Proximity Specialisation"
+    ],
+    "anoint": "Death from Afar",
+    "weaponSet1": [
+      "Catapult"
+    ],
+    "weaponSet2": [
+      "Essence of the Storm"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Bow Attack Speed, Lightning Damage, Quiver Bonus, Movement Speed",
+        "cn": "翡翠：弓攻击速度、闪电伤害、箭袋加成、移动速度",
+        "tw": "翡翠：弓攻擊速度、閃電傷害、箭袋加成、移動速度"
+      },
+      {
+        "en": "Against the Darkness: Extra Lightning + Dexterity",
+        "cn": "对抗黑暗：额外闪电伤害 + 敏捷",
+        "tw": "對抗黑暗：額外閃電傷害 + 敏捷"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Blur",
+          "Clean Shot",
+          "Catlike Agility"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Death from Afar",
+          "Catapult",
+          "Essence of the Storm",
+          "Crashing Wave"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Arcane Archery",
+          "Stand and Deliver",
+          "Heartstopper"
+        ]
+      }
+    }
+  },
+  "pathfinder-poison-gas-arrow": {
+    "ascendancy": [
+      "Overwhelming Toxicity",
+      "Running Assault",
+      "Relentless Pursuit",
+      "Sustainable Practices"
+    ],
+    "anoint": "Fast Acting Toxins",
+    "weaponSet1": [
+      "Building Toxins"
+    ],
+    "weaponSet2": [
+      "Catapult"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Poison Magnitude, Ailments Faster, Quiver Bonus, Evasion",
+        "cn": "翡翠：中毒幅度、异常加速结算、箭袋加成、闪避",
+        "tw": "翡翠：中毒幅度、異常加速結算、箭袋加成、閃避"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Blur",
+          "Catlike Agility",
+          "Fast Acting Toxins"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Building Toxins",
+          "Toxic Sludge",
+          "Instilled Venom",
+          "Cautious Concoctions"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Bond of the Viper",
+          "Toxic Tolerance",
+          "Oasis"
+        ]
+      }
+    }
+  },
+  "infernalist-minion-arsonist": {
+    "ascendancy": [
+      "Loyal Hellhound",
+      "Beidat's Will",
+      "Beidat's Hand",
+      "Altered Flesh"
+    ],
+    "anoint": "Growing Swarm",
+    "weaponSet1": [
+      "Deadly Swarm"
+    ],
+    "weaponSet2": [
+      "Necrotic Touch"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Minion Damage, Minion Maximum Life, Maximum Energy Shield",
+        "cn": "蓝玉：召唤物伤害、召唤物最大生命、最大能量护盾",
+        "tw": "藍玉：召喚物傷害、召喚物最大生命、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Deadly Swarm",
+          "Pure Energy",
+          "Growing Swarm"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Necrotic Touch",
+          "Empowering Remains",
+          "Illuminated Crown",
+          "Melding"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Necromantic Talisman",
+          "Eldritch Will",
+          "Insightfulness"
+        ]
+      }
+    }
+  },
+  "infernalist-demon-arc": {
+    "ascendancy": [
+      "Demonic Possession",
+      "Loyal Hellhound",
+      "Altered Flesh",
+      "Beidat's Gaze"
+    ],
+    "anoint": "Storm Swell",
+    "weaponSet1": [
+      "Storm Driven"
+    ],
+    "weaponSet2": [
+      "Shimmering Mirage"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Maximum ES, Cast Speed, Lightning Damage, Life Regeneration",
+        "cn": "蓝玉：最大能量护盾、施法速度、闪电伤害、生命回复",
+        "tw": "藍玉：最大能量護盾、施法速度、閃電傷害、生命回復"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Practiced Signs",
+          "Pure Energy",
+          "Open Mind"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Storm Driven",
+          "Illuminated Crown",
+          "Melding",
+          "Insightfulness"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Storm Swell",
+          "Eldritch Will",
+          "Shimmering Mirage"
+        ]
+      }
+    }
+  },
+  "bloodmage-exsanguinate": {
+    "ascendancy": [
+      "Sanguimancy",
+      "Vitality Siphon",
+      "Sunder the Flesh",
+      "Blood Barbs"
+    ],
+    "anoint": "Efficient Killing",
+    "weaponSet1": [
+      "Cruel Fate"
+    ],
+    "weaponSet2": [
+      "Illuminated Crown"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire / Ruby: Spell Crit Bonus, Physical Spell Damage, Max Life/ES",
+        "cn": "蓝玉/红玉：法术暴击伤害、物理法术伤害、最大生命/护盾",
+        "tw": "藍玉/紅玉：法術暴擊傷害、物理法術傷害、最大生命/護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Practiced Signs",
+          "Pure Energy",
+          "Cruel Fate"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Illuminated Crown",
+          "Melding",
+          "Bloodletting",
+          "Insightfulness"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Pain Attunement",
+          "Eldritch Will",
+          "Crimson Assault"
+        ]
+      }
+    }
+  },
+  "bloodmage-coc-comet": {
+    "ascendancy": [
+      "Sanguimancy",
+      "Vitality Siphon",
+      "Sunder the Flesh",
+      "Crimson Power"
+    ],
+    "anoint": "Icebreaker",
+    "weaponSet1": [
+      "Climate Change"
+    ],
+    "weaponSet2": [
+      "Cruel Fate"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Spell Critical Strike Chance, Critical Damage Bonus, Cold Damage",
+        "cn": "蓝玉：法术暴击率、法术暴伤、冰霜伤害、最大护盾",
+        "tw": "藍玉：法術暴擊率、法術暴傷、冰霜傷害、最大護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Practiced Signs",
+          "Pure Energy",
+          "Cruel Fate"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Icebreaker",
+          "Illuminated Crown",
+          "Melding",
+          "Climate Change"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Pain Attunement",
+          "Eldritch Will",
+          "Insightfulness"
+        ]
+      }
+    }
+  },
+  "lich-ed-contagion": {
+    "ascendancy": [
+      "Soulless Form",
+      "Eternal Life",
+      "Rupture the Soul",
+      "Necromantic Conduit"
+    ],
+    "anoint": "Right Hand of Darkness",
+    "weaponSet1": [
+      "Decrepifying Curse"
+    ],
+    "weaponSet2": [
+      "Apostle of Decay"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Chaos Damage, Wither Effect, Maximum ES, Faster ES Recharge",
+        "cn": "蓝玉：混沌伤害、凋零效果、最大护盾、更快开始充能",
+        "tw": "藍玉：混沌傷害、凋零效果、最大護盾、更快開始充能"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Open Mind",
+          "Pure Energy",
+          "Spiral into Insanity"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Right Hand of Darkness",
+          "Void",
+          "Decrepifying Curse",
+          "Melding"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Whispers of Doom",
+          "Apostle of Decay",
+          "Eldritch Will"
+        ]
+      }
+    }
+  },
+  "abyssal-lich-dark-effigy": {
+    "ascendancy": [
+      "Soulless Form",
+      "Eternal Life",
+      "Steward of Kulemak",
+      "Umbral Well"
+    ],
+    "anoint": "Right Hand of Darkness",
+    "weaponSet1": [
+      "Apostle of Decay"
+    ],
+    "weaponSet2": [
+      "Decrepifying Curse"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Chaos Damage, Totem Cast Speed, Maximum Energy Shield",
+        "cn": "蓝玉：混沌伤害、图腾施法速度、最大能量护盾",
+        "tw": "藍玉：混沌傷害、圖騰施法速度、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Open Mind",
+          "Pure Energy",
+          "Spiral into Insanity"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Right Hand of Darkness",
+          "Void",
+          "Eternal Agony",
+          "Melding"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Whispers of Doom",
+          "Withering Disintegration",
+          "Eldritch Will"
+        ]
+      }
+    }
+  },
+  "tactician-permafrost-crossbow": {
+    "ascendancy": [
+      "Suppressing Fire",
+      "Right Where We Want Them",
+      "A Solid Plan",
+      "Watch How I Do It"
+    ],
+    "anoint": "Pin and Run",
+    "weaponSet1": [
+      "Specialised Shots"
+    ],
+    "weaponSet2": [
+      "Heavy Ammunition"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald / Ruby: Crossbow Reload Speed, Cold/Proj Damage, Pin Buildup",
+        "cn": "翡翠/红玉：战弩装填速度、冰霜/投射物伤害、钉身累积",
+        "tw": "翡翠/紅玉：戰弩裝填速度、冰霜/投射物傷害、釘身累積"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Remorseless",
+          "Ricochet",
+          "Reusable Ammunition",
+          "Power Shots"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Specialised Shots",
+          "Pin and Run",
+          "Heavy Ammunition",
+          "Backup Plan"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Projectile Bulwark",
+          "Inspiring Leader",
+          "Hard to Kill"
+        ]
+      }
+    }
+  },
+  "gemling-explosive-grenade": {
+    "ascendancy": [
+      "Gem Studded",
+      "Integrated Efficiency",
+      "Implanted Gems",
+      "Enhanced Effectiveness"
+    ],
+    "anoint": "Cluster Bombs",
+    "weaponSet1": [
+      "Volatile Grenades"
+    ],
+    "weaponSet2": [
+      "Demolitionist"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby / Emerald: Area of Effect, Fire/Grenade Damage, Cooldown Recovery",
+        "cn": "红玉/翡翠：范围效果、火焰/榴弹伤害、冷却恢复",
+        "tw": "紅玉/翡翠：範圍效果、火焰/榴彈傷害、冷卻恢復"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Remorseless",
+          "Volatile Catalyst",
+          "Volatile Grenades",
+          "Utility Ordnance"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Cluster Bombs",
+          "Demolitionist",
+          "Full Salvo",
+          "Backup Plan"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Hard to Kill",
+          "Avatar of Fire",
+          "Sturdy Metal"
+        ]
+      }
+    }
+  },
+  "gemling-stat-stack-flurry": {
+    "ascendancy": [
+      "Adaptive Capability",
+      "Enhanced Effectiveness",
+      "Gem Studded",
+      "Implanted Gems"
+    ],
+    "anoint": "One with the Storm",
+    "weaponSet1": [
+      "Chakra of Rhythm"
+    ],
+    "weaponSet2": [
+      "Hard to Kill"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Against the Darkness: +4% Attributes / Extra Lightning + INT/DEX",
+        "cn": "对抗黑暗：属性百分比 + 额外闪电伤害/智敏",
+        "tw": "對抗黑暗：屬性百分比 + 額外閃電傷害/智敏"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Hard to Kill",
+          "Blur",
+          "Battle-hardened",
+          "Catlike Agility"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Flow Like Water",
+          "Pure Energy",
+          "One with the Storm",
+          "Backup Plan"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Chaos Inoculation",
+          "Chakra of Rhythm",
+          "Mindful Awareness"
+        ]
+      }
+    }
+  },
+  "mercenary-galvanic-shockburst": {
+    "ascendancy": [
+      "Zealous Inquisition",
+      "Pitiless Killer",
+      "Ceremonial Ablution",
+      "Judge, Jury, and Executioner"
+    ],
+    "anoint": "Specialised Shots",
+    "weaponSet1": [
+      "Power Shots"
+    ],
+    "weaponSet2": [
+      "Reusable Ammunition"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Crossbow Reload Speed, Lightning Damage, Shock Magnitude",
+        "cn": "翡翠：战弩装填速度、闪电伤害、感电幅度",
+        "tw": "翡翠：戰弩裝填速度、閃電傷害、感電幅度"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Remorseless",
+          "Ricochet",
+          "Reusable Ammunition",
+          "Power Shots"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Specialised Shots",
+          "Heavy Ammunition",
+          "Exposed Wounds",
+          "Backup Plan"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Essence of the Storm",
+          "Projectile Bulwark",
+          "Hard to Kill"
+        ]
+      }
+    }
+  },
+  "titan-slam-aftershock": {
+    "ascendancy": [
+      "Crushing Impacts",
+      "Earthbreaker",
+      "Hulking Form",
+      "Mysterious Lineage"
+    ],
+    "anoint": "Devastation",
+    "weaponSet1": [
+      "Clawed Hammer"
+    ],
+    "weaponSet2": [
+      "Heavy Weaponry"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby: Area of Effect, Slam/Melee Damage, Maximum Life, Stun Buildup",
+        "cn": "红玉：范围效果、猛击/近战伤害、最大生命、眩晕累积",
+        "tw": "紅玉：範圍效果、猛擊/近戰傷害、最大生命、眩暈累積"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Smash",
+          "Brutal",
+          "Grounded in the Earth",
+          "Reverberating Impact"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Devastation",
+          "Titan's Determination",
+          "Heavy Weaponry",
+          "Sturdy Metal"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Giant's Blood",
+          "Unwavering Stance",
+          "Blood Magic"
+        ]
+      }
+    }
+  },
+  "titan-shield-wall": {
+    "ascendancy": [
+      "Earthbreaker",
+      "Hulking Form",
+      "Mysterious Lineage",
+      "Stone Skin"
+    ],
+    "anoint": "Defensive Reflexes",
+    "weaponSet1": [
+      "Defender's Resolve"
+    ],
+    "weaponSet2": [
+      "Devastation"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby: Increased Armour, Block Chance, Maximum Life, Area of Effect",
+        "cn": "红玉：护甲提高、格挡率、最大生命、范围效果",
+        "tw": "紅玉：護甲提高、格擋率、最大生命、範圍效果"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Devoted Protector",
+          "Grounded in the Earth",
+          "Defender's Resolve",
+          "Sturdy Metal"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Titan's Determination",
+          "Bulwark",
+          "Devastation",
+          "Resilient Soul"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Unwavering Stance",
+          "Defensive Reflexes",
+          "Blood Magic"
+        ]
+      }
+    }
+  },
+  "warbringer-ancestral-totem": {
+    "ascendancy": [
+      "Answered Call",
+      "Anvil's Weight",
+      "Imploding Impacts",
+      "Turtle Charm"
+    ],
+    "anoint": "Ancestral Alacrity",
+    "weaponSet1": [
+      "Reverberating Impact"
+    ],
+    "weaponSet2": [
+      "Defender's Resolve"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby: Totem Damage, Totem Placement Speed, Armour Break, Block Chance",
+        "cn": "红玉：图腾伤害、图腾放置速度、护甲破坏、格挡率",
+        "tw": "紅玉：圖騰傷害、圖騰放置速度、護甲破壞、格擋率"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Smash",
+          "Reverberating Impact",
+          "Devoted Protector",
+          "Grounded in the Earth"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Ancestral Alacrity",
+          "Defender's Resolve",
+          "Sturdy Metal",
+          "Resilient Soul"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Ancestral Bond",
+          "Unwavering Stance",
+          "Blood Magic"
+        ]
+      }
+    }
+  },
+  "smith-volcanic-fissure": {
+    "ascendancy": [
+      "Smith's Masterwork",
+      "Forged in Flame",
+      "Coal Stoker",
+      "Heatproofing"
+    ],
+    "anoint": "Volcanic Skin",
+    "weaponSet1": [
+      "Burn Away"
+    ],
+    "weaponSet2": [
+      "Devastation"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby: +2% Max Fire Resistance (converts to ALL res!), Fire/Slam Damage",
+        "cn": "红玉：+2% 最大火焰抗性（直接转为全元素上限！）、火焰/猛击伤害",
+        "tw": "紅玉：+2% 最大火焰抗性（直接轉為全元素上限！）、火焰/猛擊傷害"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Smash",
+          "Burn Away",
+          "Devoted Protector",
+          "Grounded in the Earth"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Volcanic Skin",
+          "Heatproof",
+          "Devastation",
+          "Sturdy Metal"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Avatar of Fire",
+          "Giant's Blood",
+          "Unwavering Stance"
+        ]
+      }
+    }
+  },
+  "amazon-lightning-spear": {
+    "ascendancy": [
+      "Critical Strike",
+      "Penetrate",
+      "Elemental Surge",
+      "Stalking Panther"
+    ],
+    "anoint": "Precise Point",
+    "weaponSet1": [
+      "Javelin"
+    ],
+    "weaponSet2": [
+      "Focused Thrust"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Accuracy Rating (converts to Crit!), Spear Crit Bonus, Lightning Damage",
+        "cn": "翡翠：命中值（溢出转暴击！）、长矛暴伤、闪电伤害",
+        "tw": "翡翠：命中值（溢出轉暴擊！）、長矛暴傷、閃電傷害"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Eagle Eye",
+          "Blur",
+          "Javelin"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Precise Point",
+          "Focused Thrust",
+          "Essence of the Storm",
+          "Crashing Wave"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Careful Aim",
+          "Pure Energy",
+          "Heartstopper"
+        ]
+      }
+    }
+  },
+  "spiritwalker-companion-spear": {
+    "ascendancy": [
+      "Sacred Unity",
+      "The Mhacha's Gift",
+      "The Catha's Guidance",
+      "Wild Protector"
+    ],
+    "anoint": "Bond of the Wolf",
+    "weaponSet1": [
+      "Bond of the Ape"
+    ],
+    "weaponSet2": [
+      "Javelin"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald: Companion Damage (applies to you too!), Attack Speed, Evasion/ES",
+        "cn": "翡翠：伙伴伤害（双向共享给玩家！）、攻击速度、闪避护盾",
+        "tw": "翡翠：夥伴傷害（雙向共享給玩家！）、攻擊速度、閃避護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Honed Instincts",
+          "Blur",
+          "Bond of the Wolf",
+          "Sturdy Ally"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Trusted Kinship",
+          "Bond of the Ape",
+          "Bond of the Cat",
+          "Javelin"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Essence of the Storm",
+          "Catlike Agility",
+          "Precise Point"
+        ]
+      }
+    }
+  },
+  "ritualist-rake-bleed": {
+    "ascendancy": [
+      "Unfurled Finger",
+      "Mystic Attunement",
+      "Corrupted Lifeforce",
+      "Wildwood Persistence"
+    ],
+    "anoint": "Aggravation",
+    "weaponSet1": [
+      "Coagulation"
+    ],
+    "weaponSet2": [
+      "Bloodletting"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Emerald / Ruby: Bleeding Magnitude, Aggravated Bleed Chance, Physical Damage",
+        "cn": "翡翠/红玉：流血幅度、恶化流血几率、物理伤害",
+        "tw": "翡翠/紅玉：流血幅度、惡化流血機率、物理傷害"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Blur",
+          "Catlike Agility",
+          "Bloodletting",
+          "Vile Wounds"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Aggravation",
+          "Coagulation",
+          "Focused Thrust",
+          "Javelin"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Crimson Assault",
+          "Precise Point",
+          "Oasis"
+        ]
+      }
+    }
+  },
+  "stormweaver-archmage-spark": {
+    "ascendancy": [
+      "Constant Gale",
+      "Force of Will",
+      "Strike Twice",
+      "Shaper of Storms"
+    ],
+    "anoint": "Storm Swell",
+    "weaponSet1": [
+      "Storm Driven"
+    ],
+    "weaponSet2": [
+      "Eldritch Will"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Maximum Mana, Mana Regeneration, Lightning Damage, Cast Speed",
+        "cn": "蓝玉：最大魔力、魔力回复率、闪电伤害、施法速度",
+        "tw": "藍玉：最大魔力、魔力回復率、閃電傷害、施法速度"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Open Mind",
+          "Practiced Signs",
+          "Pure Energy"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Mind Over Matter",
+          "Eldritch Battery",
+          "Storm Driven",
+          "Insightfulness"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Storm Swell",
+          "Eldritch Will",
+          "Illuminated Crown"
+        ]
+      }
+    }
+  },
+  "varashta-thunderstorm-plant": {
+    "ascendancy": [
+      "Barya of Navira",
+      "Navira's Oasis",
+      "Sacred Rituals",
+      "The Fourth Teaching"
+    ],
+    "anoint": "Insightfulness",
+    "weaponSet1": [
+      "Storm Driven"
+    ],
+    "weaponSet2": [
+      "Dependable Ward"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Maximum ES, Faster Start of ES Recharge, Spell Damage, Cast Speed",
+        "cn": "蓝玉：最大能量护盾、护盾更快开始充能、法术伤害、施法速度",
+        "tw": "藍玉：最大能量護盾、護盾更快開始充能、法術傷害、施法速度"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Practiced Signs",
+          "Pure Energy",
+          "Open Mind"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Chaos Inoculation",
+          "Illuminated Crown",
+          "Melding",
+          "Dependable Ward"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Storm Driven",
+          "Insightfulness",
+          "Eldritch Will"
+        ]
+      }
+    }
+  },
+  "stormweaver-ice-nova-comet": {
+    "ascendancy": [
+      "Shaper of Winter",
+      "Heavy Snows",
+      "Constant Gale",
+      "Force of Will"
+    ],
+    "anoint": "Icebreaker",
+    "weaponSet1": [
+      "Climate Change"
+    ],
+    "weaponSet2": [
+      "Illuminated Crown"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Cold Damage, Freeze Buildup, Max ES, Spell Crit Bonus",
+        "cn": "蓝玉：冰霜伤害、冰冻累积、最大护盾、法术暴伤",
+        "tw": "藍玉：冰霜傷害、冰凍累積、最大護盾、法術暴傷"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Practiced Signs",
+          "Pure Energy",
+          "Open Mind"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Icebreaker",
+          "Climate Change",
+          "Illuminated Crown",
+          "Melding"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Chaos Inoculation",
+          "Eldritch Will",
+          "Insightfulness"
+        ]
+      }
+    }
+  },
+  "chronomancer-frostbomb-comet": {
+    "ascendancy": [
+      "Now and Again",
+      "Quicksand Hourglass",
+      "Apex of the Moment",
+      "Unbound Encore"
+    ],
+    "anoint": "Icebreaker",
+    "weaponSet1": [
+      "Climate Change"
+    ],
+    "weaponSet2": [
+      "Melding"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Cooldown Recovery, Cold Damage, Cast Speed, Maximum ES",
+        "cn": "蓝玉：冷却恢复速度、冰霜伤害、施法速度、最大能量护盾",
+        "tw": "藍玉：冷卻恢復速度、冰霜傷害、施法速度、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Raw Power",
+          "Practiced Signs",
+          "Pure Energy",
+          "Open Mind"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Icebreaker",
+          "Climate Change",
+          "Illuminated Crown",
+          "Melding"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Eldritch Will",
+          "Insightfulness",
+          "Mind Over Matter"
+        ]
+      }
+    }
+  },
+  "druid-wyvern-flame-breath": {
+    "ascendancy": [
+      "Furious Wellspring",
+      "Bringer of the Apocalypse",
+      "Druidic Champion",
+      "Avatar of Evolution"
+    ],
+    "anoint": "Burning Nature",
+    "weaponSet1": [
+      "Burning Strikes"
+    ],
+    "weaponSet2": [
+      "Volcanic Skin"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Ruby / Sapphire: Fire Damage, Shapeshifted Damage, Armour/ES, Rage",
+        "cn": "红玉/蓝玉：火焰伤害、变身形态伤害、护甲/护盾、怒火",
+        "tw": "紅玉/藍玉：火焰傷害、變身形態傷害、護甲/護盾、怒火"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Grounded in the Earth",
+          "Burn Away",
+          "Insulating Hide",
+          "Devoted Protector"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Burning Nature",
+          "Volcanic Skin",
+          "Bashing Beast",
+          "Radial Force"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Avatar of Fire",
+          "Lord of the Wilds",
+          "Elemental Force"
+        ]
+      }
+    }
+  },
+  "druid-wolf-lunar-assault": {
+    "ascendancy": [
+      "Converging Paths",
+      "Forced Outcome",
+      "Fateful Vision",
+      "The Unseen Path"
+    ],
+    "anoint": "Spirit of the Wolf",
+    "weaponSet1": [
+      "Bashing Beast"
+    ],
+    "weaponSet2": [
+      "Perpetual Freeze"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire / Ruby: Cold Attack Damage, Shapeshift Crit Bonus, Freeze Buildup",
+        "cn": "蓝玉/红玉：冰霜攻击伤害、变身暴击伤害、冰冻累积",
+        "tw": "藍玉/紅玉：冰霜攻擊傷害、變身暴擊傷害、冰凍累積"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Grounded in the Earth",
+          "Perpetual Freeze",
+          "Insulating Hide",
+          "Cruel Fate"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Spirit of the Wolf",
+          "Bashing Beast",
+          "Radial Force",
+          "Scent of Blood"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Lord of the Wilds",
+          "Return to Nature",
+          "Elemental Force"
+        ]
+      }
+    }
+  },
+  "oracle-vines-thunderstorm": {
+    "ascendancy": [
+      "Converging Paths",
+      "Forced Outcome",
+      "Entwined Realities",
+      "Harmony Within"
+    ],
+    "anoint": "Spring Forest",
+    "weaponSet1": [
+      "Powerful Casting"
+    ],
+    "weaponSet2": [
+      "Radial Force"
+    ],
+    "jewelNotes": [
+      {
+        "en": "Sapphire: Spell Damage, Physical/Lightning Damage, Cast Speed, Max ES",
+        "cn": "蓝玉：法术伤害、物理/闪电伤害、施法速度、最大能量护盾",
+        "tw": "藍玉：法術傷害、物理/閃電傷害、施法速度、最大能量護盾"
+      }
+    ],
+    "stages": {
+      "starter": {
+        "targets": [
+          "Powerful Casting",
+          "Radial Force",
+          "Sturdy Mind",
+          "Open Mind"
+        ]
+      },
+      "endgame_budget": {
+        "targets": [
+          "Spring Forest",
+          "Pure Energy",
+          "Cruel Fate",
+          "Practiced Signs"
+        ]
+      },
+      "endgame_bis": {
+        "targets": [
+          "Return to Nature",
+          "Wildsurge Incantation",
+          "Elemental Force"
+        ]
+      }
+    }
+  }
+}

@@ -19,6 +19,7 @@
     "pipeline:modifier": "node pipeline/build-modifier/index.mjs",
     "pipeline:craft": "node pipeline/build-craft/index.mjs",
     "pipeline:atlas": "node pipeline/build-atlas-marks/index.mjs",
+    "pipeline:passive-tree": "node pipeline/build-passive-tree/index.mjs",
     "pipeline:builds": "node pipeline/build-builds/index.mjs",
     "builds:sync-ninja": "node pipeline/build-builds/sync-ninja.mjs",
     "pipeline:items": "node pipeline/build-items/index.mjs",

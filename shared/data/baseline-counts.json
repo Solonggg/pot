@@ -1,8 +1,8 @@
 {
-  "updatedAt": "2026-12-17T04:18:58.782Z",
+  "updatedAt": "2026-12-17T07:21:54.207Z",
   "gameVersion": "1.0.0",
-  "dataRev": "20261216.3",
-  "schemaVersion": 6,
+  "dataRev": "20261217.2",
+  "schemaVersion": 7,
   "tables": {
     "item_class": 68,
     "item": 4630,
@@ -29,10 +29,12 @@
     "atlas_mark_affix": 141,
     "expedition_rumour": 20,
     "atlas_map": 131,
-    "build_archetype": 17,
-    "build_entry": 34,
-    "build_stage": 100,
-    "build_slot_item": 410,
-    "meta": 10
+    "build_archetype": 40,
+    "build_entry": 80,
+    "build_stage": 238,
+    "build_slot_item": 836,
+    "passive_node": 5435,
+    "passive_edge": 6452,
+    "meta": 12
   }
 }

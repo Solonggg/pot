@@ -1,6 +1,8 @@
 # game.db 当前设计
 
-> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 6`（逻辑设计 v9），30 张业务表 + 8 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+> 状态：现行。作者：wangjie。SQLite `PRAGMA user_version = 7`（逻辑设计 v10），32 张业务表 + 10 个热点二级索引（`desktop/pipeline/lib/schema.mjs`）。
+>
+> `user_version = 7` / v10 变更（2026-12-17）：新增官方 PoE2 1.0 天赋树域 2 张表（`passive_node`、`passive_edge`，含 5,435 节点坐标/三语词条/27 升华子图/960 项涂油配方与 6,452 条拓扑边）与 2 个索引（`idx_passive_node_asc`、`idx_passive_node_kind`）；`build_stage` 扩展 `passive_nodes_json`、`ascendancy_nodes_json`、`passive_meta_json` 存储每阶段 BFS 连通校验后的真实官方 `skill` ID 路径；内置热门 Build 扩展至 10 职业 / 27 升华全覆盖的 40 套原型（80 条双轨条目）。
 >
 > `user_version = 6` / v9 变更（2026-12-17）：新增热门 Build 域 4 张表（`build_archetype`、`build_entry`、`build_stage`、`build_slot_item`）与 3 个热点二级索引（`idx_build_entry_track`、`idx_build_stage_build`、`idx_build_slot_stage`），支持 Standard 常驻原型与 Season 天梯验证双轨、开荒/后期双阶段，强引用 `item(id)` 与 `item_class(code)`；详见 [热门 Build 模块](../builds.md)。
 >

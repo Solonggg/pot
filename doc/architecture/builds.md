@@ -1,6 +1,6 @@
 # 热门 Build 模块设计
 
-> 状态：现行。作者：wangjie。适用范围：桌面端 `BuildsView` + iOS `BuildsScreen` + `shared/data/game.db` Schema v6。
+> 状态：现行。作者：wangjie。适用范围：桌面端 `BuildsView` + `PassiveTreePanel` + iOS `BuildsScreen` + `PassiveTreeView` + `shared/data/game.db` Schema v7。
 
 ## 设计核心：原型母版 × 双轨库 × 双阶段
 
@@ -12,7 +12,11 @@
 
 ## 数据边界与合规策略
 
-- **客户端不直连爬取 poe.ninja**：所有内置 Build 内容通过构建期管线 `desktop/pipeline/build-builds/index.mjs`（`npm run pipeline:builds`）写入 `shared/data/game.db`（Schema v6），通过 GitHub Manifest 热更新同步到 PC 与 iOS；外部实时天梯通过受白名单约束的 `poe.ninja/poe2/builds/...` 深链在浏览器打开。
+- **客户端不直连爬取 poe.ninja**：所有内置 Build 内容（10 职业 / 27 升华共 40 套原型、80 条双轨条目）与官方 1.0 天赋树图谱通过构建期管线 `desktop/pipeline/build-passive-tree/index.mjs`（`npm run pipeline:passive-tree`）和 `desktop/pipeline/build-builds/index.mjs`（`npm run pipeline:builds`）写入 `shared/data/game.db`（Schema v7），通过 GitHub Manifest 热更新同步到 PC 与 iOS；外部实时天梯通过受白名单约束的 `poe.ninja/poe2/builds/conquerorsofwraeclast?...` 深链在浏览器打开。
+- **三层渐进式天赋树展示**：
+  1. **详情页天赋蓝图卡**：自动裁切迷你星图（聚焦当前阶段已点路径 + 武器套装双色分支）、1→4 阶官方升华中繁名称、推荐项链涂油（3 颗情绪液）、关键基石与核心大点可点看词条、珠宝插槽建议；
+  2. **全屏原生交互星图**：桌面端 HTML5 Canvas / iOS 原生 SwiftUI `Canvas`（60fps 滚轮/双指缩放与拖拽、聚焦路线 vs 完整星图切换、阶段增量绿/金对比高亮、主树与升华独立子图切换、三语/拼音搜索定位与已点属性汇总）；
+  3. **游戏内 `.build` 与 PoB2 节点闭环**：构建期 `passive-planner.mjs` 基于官方 1.0 图谱做多源最短路径 BFS 并硬断言单连通，导出 `.build` 自动写入真实 `passives` 节点 ID，导入 PoB2 分享码同样直接复用交互星图渲染。
 - **开发者换季维护**：本地半自动工具 `desktop/pipeline/build-builds/sync-ninja.mjs`（`npm run builds:sync-ninja`）支持 `--audit` 全量强引用体检、`--import-snapshot` 合入本地天梯统计、`--rollover` 一键将上季归档进 Standard 并生成新赛季草稿。
 - **个人库隔离**：收藏、养成进度勾选与用户导入的 PoB2 / `pobb.in` 条目保存在桌面 `userData/builds-user.json`，不修改 `game.db`。
 
@@ -28,9 +32,9 @@
 
 ## 源码入口与验证
 
-- 数据库 Schema：`desktop/pipeline/lib/schema.mjs`（`SCHEMA_VERSION = 6`、`BUILDS_DDL`）
-- 数据管线与源数据：`desktop/pipeline/build-builds/{index.mjs,sync-ninja.mjs,data/}`
+- 数据库 Schema：`desktop/pipeline/lib/schema.mjs`（`SCHEMA_VERSION = 7`、`BUILDS_DDL`、`PASSIVE_TREE_DDL`）
+- 数据管线与源数据：`desktop/pipeline/build-passive-tree/index.mjs`、`desktop/pipeline/build-builds/{index.mjs,passive-planner.mjs,sync-ninja.mjs,data/}`
 - 共享域与桥接：`desktop/src/shared/builds/{types,cost,pob,export-ingame,bridges}.ts`
-- 桌面主进程与视图：`desktop/src/main/builds/index.ts`、`desktop/src/renderer/src/views/BuildsView.tsx`
-- iOS 模型、逻辑与界面：`ios/Sources/Data/BuildModels.swift`、`ios/Sources/Logic/BuildsLogic.swift`、`ios/Sources/Screens/BuildsScreen.swift`
+- 桌面主进程与视图：`desktop/src/main/builds/index.ts`、`desktop/src/renderer/src/views/BuildsView.tsx`、`desktop/src/renderer/src/components/PassiveTreePanel.tsx`
+- iOS 模型、逻辑与界面：`ios/Sources/Data/BuildModels.swift`、`ios/Sources/Logic/BuildsLogic.swift`、`ios/Sources/Screens/BuildsScreen.swift`、`ios/Sources/Screens/PassiveTreeView.swift`
 - 验证：`cd desktop && npm run typecheck && npm test && npm run check:data`；`cd ios && xcodebuild build-for-testing`

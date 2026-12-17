@@ -924,7 +924,29 @@ const tw: Record<string, string> = {
   'builds.meta.ssf': 'SSF 友好',
   'builds.meta.hc': 'HC 可用',
   'builds.meta.personal': '個人匯入',
-  'builds.count': '共 {n} 套'
+  'builds.count': '共 {n} 套',
+  'builds.passive.title': '天賦藍圖與塗油',
+  'builds.passive.openFull': '全螢幕互動星圖',
+  'builds.passive.points': '已點 {n} 點',
+  'builds.passive.ascPoints': '昇華 {n} 點',
+  'builds.passive.anoint': '推薦項鍊塗油',
+  'builds.passive.coreNotables': '階段核心大點',
+  'builds.passive.keystones': '關鍵基石',
+  'builds.passive.weaponSets': '武器套裝雙路線',
+  'builds.passive.ws1': '套裝 I',
+  'builds.passive.ws2': '套裝 II',
+  'builds.passive.jewels': '珠寶插槽建議',
+  'builds.passive.focusMode': '聚焦路線',
+  'builds.passive.fullTree': '完整星圖',
+  'builds.passive.mainTree': '主天賦樹',
+  'builds.passive.ascTree': '昇華子圖',
+  'builds.passive.statsSummary': '屬性彙總',
+  'builds.passive.search': '搜尋天賦名或詞條…',
+  'builds.passive.newInStage': '本階段新增',
+  'builds.passive.tapHint': '點擊節點查看詞條 · 滾輪/拖曳縮放',
+  'builds.passive.resetView': '置中',
+  'builds.passive.close': '關閉',
+  'builds.passive.matched': '命中 {n} 個'
 }
 
 export default tw

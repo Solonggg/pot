@@ -7,13 +7,15 @@
 import SwiftUI
 
 private let buildClassNames: [String: (cn: String, tw: String, en: String)] = [
-    "Ranger": ("游侠", "遊俠", "Ranger"),
-    "Huntress": ("女猎手", "女獵手", "Huntress"),
-    "Witch": ("女巫", "女巫", "Witch"),
-    "Sorceress": ("魔巫", "魔巫", "Sorceress"),
+    "Duelist": ("决斗者", "決鬥者", "Duelist"),
+    "Shadow": ("暗影刺客", "暗影刺客", "Shadow"),
     "Monk": ("武僧", "武僧", "Monk"),
+    "Ranger": ("游侠", "遊俠", "Ranger"),
+    "Witch": ("女巫", "女巫", "Witch"),
     "Mercenary": ("佣兵", "傭兵", "Mercenary"),
     "Warrior": ("战士", "戰士", "Warrior"),
+    "Huntress": ("女猎手", "女獵手", "Huntress"),
+    "Sorceress": ("魔巫", "魔巫", "Sorceress"),
     "Druid": ("德鲁伊", "德魯伊", "Druid")
 ]
 
@@ -65,6 +67,7 @@ private struct ClassPortraitView: View {
 struct BuildsScreen: View {
     @Environment(AppStore.self) private var store
     @State private var catalog: BuildsCatalog = .empty
+    @State private var passiveTree: PassiveTreeData = .empty
     /// 默认展示当季验证库；右上角图标切换 Standard 常驻经典库
     @State private var track: String = "season"
     @State private var scope: String = "all"
@@ -155,6 +158,7 @@ struct BuildsScreen: View {
                     entry: entry,
                     archetype: arch,
                     catalog: catalog,
+                    passiveTree: passiveTree,
                     divinePrice: divinePrice,
                     uniquePrices: uniquePrices,
                     onClose: { selectedEntry = nil },
@@ -409,6 +413,9 @@ struct BuildsScreen: View {
         if let loaded = try? store.gameData?.buildsCatalog() {
             catalog = loaded
         }
+        if let tree = try? store.gameData?.passiveTree() {
+            passiveTree = tree
+        }
         refreshPrices()
     }
 
@@ -428,6 +435,7 @@ private struct BuildDetailView: View {
     let entry: BuildEntry
     let archetype: BuildArchetype
     let catalog: BuildsCatalog
+    let passiveTree: PassiveTreeData
     let divinePrice: Double
     let uniquePrices: [String: Double]
     let onClose: () -> Void
@@ -478,9 +486,15 @@ private struct BuildDetailView: View {
                     if let stage = activeStage {
                         stagePicker
                         stageNotesCard(stage)
+                        PassiveTreeBlueprintCard(
+                            tree: passiveTree,
+                            stage: stage,
+                            stages: entry.stages,
+                            ascendancyLabel: archetype.ascendancy.pick(store.lang),
+                            onSelectStage: { nextKey in stageKey = nextKey }
+                        )
                         skillsSection(stage)
                         gearSection(stage)
-                        ascendancySection(stage)
                     }
                     avoidMapsSection
                 }
@@ -783,23 +797,6 @@ private struct BuildDetailView: View {
             }
         }
         .padding(12)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
-    }
-
-    private func ascendancySection(_ stage: BuildStage) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(store.t("builds.section.ascendancy"))
-                .font(.system(size: 13.5, weight: .semibold))
-                .foregroundStyle(Palette.fg)
-            ForEach(Array(stage.ascendancyOrder.enumerated()), id: \.offset) { idx, node in
-                Text("\(idx + 1). \(node)")
-                    .font(.system(size: 12.5))
-                    .foregroundStyle(Palette.fg2)
-            }
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.borderSoft, lineWidth: 0.5))
     }

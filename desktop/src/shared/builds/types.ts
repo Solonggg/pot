@@ -147,6 +147,48 @@ export interface BuildSlotItem {
   note: BuildTriText | null
 }
 
+export type PassiveNodeKind =
+  | 'small'
+  | 'notable'
+  | 'keystone'
+  | 'jewel'
+  | 'class_start'
+  | 'asc_start'
+  | 'asc_small'
+  | 'asc_notable'
+
+export interface PassiveNode {
+  skill: number
+  kind: PassiveNodeKind
+  ascendancyId: string | null
+  ascendancyName: string | null
+  x: number
+  y: number
+  name: BuildTriText
+  statsEn: string[]
+  statsCn: string[]
+  statsTw: string[]
+  recipe: string[] | null
+  searchKey: string
+}
+
+export interface PassiveTreeData {
+  version: string
+  nodes: Record<number, PassiveNode>
+  edges: Array<[number, number]>
+}
+
+export interface BuildStagePassiveMeta {
+  classStart: number
+  ascStart: number
+  ascendancyId: string
+  anointSkill: number | null
+  coreNotables: number[]
+  weaponSet1: number[]
+  weaponSet2: number[]
+  jewelNotes: BuildTriText[]
+}
+
 export interface BuildStage {
   id: string
   buildId: string
@@ -158,6 +200,9 @@ export interface BuildStage {
   keystones: string[]
   skillGroups: BuildSkillGroup[]
   regexPreset: BuildRegexPreset | null
+  passiveNodes: number[]
+  ascendancyNodes: number[]
+  passiveMeta: BuildStagePassiveMeta | null
   notes: BuildTriText
   slots: BuildSlotItem[]
 }
@@ -221,6 +266,7 @@ export interface BuildsCatalog {
   entries: BuildEntry[]
   gems: Record<number, BuildGemInfo>
   uniques: Record<number, BuildUniqueInfo>
+  passiveTree: PassiveTreeData
 }
 
 /** 实时暗金物价映射（来自本地 poe2scout 缓存，按小写 nameEn 索引） */

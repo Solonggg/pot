@@ -1,4 +1,4 @@
-// 热门 Build Swift 单元测试：真库 Schema v6 读取、双轨/双阶段筛选、暗金实时估价、poe.ninja 外链与市集查询生成。
+// 热门 Build 与官方 1.0 天赋树 Swift 单元测试：Schema v7 读取、10 职业/27 升华、天赋节点连通、涂油与市集查询。
 // author: wangjie
 import Foundation
 import Testing
@@ -6,7 +6,7 @@ import Testing
 
 @Suite("热门 Build")
 struct BuildsTests {
-    @Test("真实 game.db 读取 v6 Build 目录与双轨不变量")
+    @Test("真实 game.db 读取 v7 Build 目录、官方天赋树与双轨不变量")
     func loadCatalogFromBundleDB() throws {
         guard let path = Bundle(for: BundleFinder.self).path(forResource: "game", ofType: "db")
             ?? Bundle.main.path(forResource: "game", ofType: "db") else {
@@ -14,11 +14,17 @@ struct BuildsTests {
         }
         let api = GameDataApi(db: try GameDB(path: path))
         let cat = try api.buildsCatalog()
-        #expect(cat.archetypes.count >= 15)
+        let tree = try api.passiveTree()
+        #expect(cat.archetypes.count >= 40)
+        #expect(Set(cat.archetypes.map(\.classCode)).count == 10)
+        #expect(Set(cat.archetypes.map(\.ascendancy.en)).count == 27)
+        #expect(tree.nodes.count > 5000)
+        #expect(tree.edges.count > 6000)
+        #expect(formatAnointEmotion("ConcentratedLiquidIsolation", lang: .cn) == "浓缩孤独")
         let season = filterBuilds(catalog: cat, track: "season", scope: "all", classCode: "all", query: "")
         let standard = filterBuilds(catalog: cat, track: "standard", scope: "all", classCode: "all", query: "")
-        #expect(season.count >= 15)
-        #expect(standard.count >= 15)
+        #expect(season.count >= 40)
+        #expect(standard.count >= 40)
         #expect(!cat.gems.isEmpty)
         #expect(!cat.uniques.isEmpty)
 
@@ -49,8 +55,11 @@ struct BuildsTests {
             #expect(formatBuildCost(ex: cost.requiredEx, divinePrice: 120) == "30d")
 
             let url = buildNinjaURL(entry: la, archetype: arch)
-            #expect(url?.absoluteString.contains("poe.ninja/poe2/builds/conquerors") == true)
+            #expect(url?.absoluteString.contains("poe.ninja/poe2/builds/conquerorsofwraeclast") == true)
             #expect(url?.absoluteString.contains("Deadeye") == true)
+            #expect(!bis.passiveNodes.isEmpty)
+            #expect(!bis.ascendancyNodes.isEmpty)
+            #expect(!summarizePassiveStats(tree: tree, nodeIds: bis.passiveNodes, lang: .cn).isEmpty)
 
             if let rareSlot = bis.slots.first(where: { $0.itemKind == "rare_craft" }) {
                 let mq = rareSlotMarketQuery(slot: rareSlot, tradeCategoryByClass: cat.tradeCategoryByClass)

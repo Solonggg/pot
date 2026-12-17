@@ -29,6 +29,7 @@ import {
   computeBuildCostOverview,
   computeStageCost,
   decodePobBase64Payload,
+  formatAnointEmotion,
   formatBuildCost,
   parsePobXml,
   personalBuildToIngameFile,
@@ -36,6 +37,7 @@ import {
   resolvePobbinRawUrl,
   sanitizeBuildFileSlug,
   slotToCraftBridge,
+  summarizePassiveStats,
   type BuildPriceIndex
 } from '@shared/builds'
 
@@ -54,16 +56,37 @@ beforeAll(async () => {
   }
 })
 
-describe('热门 Build 真库加载与做装联动（Schema v6）', () => {
-  it('加载双轨 Build 目录（Standard + Season 1.0）及预连接宝石/暗金', () => {
-    const { archetypes, entries, gems, uniques } = gameData.builds
-    expect(archetypes.length).toBeGreaterThanOrEqual(15)
+describe('热门 Build 真库加载与做装联动（Schema v7）', () => {
+  it('加载全 10 职业 / 27 升华共 40 套双轨 Build 目录与官方 1.0 天赋树', () => {
+    const { archetypes, entries, gems, uniques, passiveTree } = gameData.builds
+    expect(archetypes.length).toBeGreaterThanOrEqual(40)
+    expect(new Set(archetypes.map((a) => a.classCode)).size).toBe(10)
+    expect(new Set(archetypes.map((a) => a.ascendancy.en)).size).toBe(27)
     const season = entries.filter((e) => e.track === 'season')
     const standard = entries.filter((e) => e.track === 'standard')
-    expect(season.length).toBeGreaterThanOrEqual(15)
-    expect(standard.length).toBeGreaterThanOrEqual(15)
-    expect(Object.keys(gems).length).toBeGreaterThan(60)
-    expect(Object.keys(uniques).length).toBeGreaterThan(25)
+    expect(season.length).toBeGreaterThanOrEqual(40)
+    expect(standard.length).toBeGreaterThanOrEqual(40)
+    expect(Object.keys(gems).length).toBeGreaterThan(100)
+    expect(Object.keys(uniques).length).toBeGreaterThan(35)
+
+    // 官方 1.0 天赋树完整入库（节点、拓扑边、基石、涂油配方）
+    expect(Object.keys(passiveTree.nodes).length).toBeGreaterThan(5000)
+    expect(passiveTree.edges.length).toBeGreaterThan(6000)
+    expect(formatAnointEmotion('ConcentratedLiquidIsolation', 'cn')).toBe('浓缩孤独')
+
+    // 全部阶段均包含真实官方天赋节点与升华节点，且涂油节点必含 recipe
+    for (const entry of entries) {
+      for (const st of entry.stages) {
+        expect(st.passiveNodes.length, `${entry.id}/${st.stageKey} passiveNodes`).toBeGreaterThan(5)
+        expect(st.ascendancyNodes.length, `${entry.id}/${st.stageKey} ascendancyNodes`).toBeGreaterThan(2)
+        for (const id of st.passiveNodes) expect(passiveTree.nodes[id], `missing node ${id}`).toBeDefined()
+        if (st.passiveMeta?.anointSkill != null) {
+          expect(passiveTree.nodes[st.passiveMeta.anointSkill]?.recipe?.length).toBe(3)
+        }
+      }
+    }
+    const sampleStage = season[0].stages[0]
+    expect(summarizePassiveStats(passiveTree, sampleStage.passiveNodes, 'cn').length).toBeGreaterThan(0)
 
     // Season 条目应含 poe.ninja 统计与 Patch Delta，Standard 至少包含多种兼容状态
     expect(season.every((e) => e.ninjaStats !== null && e.patchDelta !== null)).toBe(true)
@@ -242,6 +265,7 @@ Heavy Belt
     const file = buildEntryToIngameFile(entry, arch, stage, gameData.builds.uniques, buildNinjaUrl(entry, arch))
     expect(file.version).toBe(1)
     expect(file.ascendancy).toBe('Deadeye')
+    expect(file.passives.length).toBeGreaterThan(10)
     expect(file.skills.length).toBeGreaterThan(0)
     expect(file.inventory_slots.length).toBeGreaterThan(0)
   })
@@ -254,7 +278,7 @@ describe('生态联动（poe.ninja / Regex / Filter）', () => {
     const starter = entry.stages[0]
 
     const url = buildNinjaUrl(entry, arch, 'Conquerors of Wraeclast')
-    expect(url).toContain('https://poe.ninja/poe2/builds/conquerors')
+    expect(url).toContain('https://poe.ninja/poe2/builds/conquerorsofwraeclast')
     expect(url).toContain('class=Deadeye')
 
     const rxStarter = buildToRegexBridge(entry, arch, starter, 'starter', 'en', entry.title.en)
