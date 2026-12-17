@@ -36,6 +36,24 @@ function sourceMatches(affix: CraftAffixInstance, target: TargetAffixSpec): bool
 }
 
 /**
+ * 拆分复合词缀族（如 `MinionDamage+WeaponCasterDamagePrefix` → `['MinionDamage', 'WeaponCasterDamagePrefix']`），
+ * 对齐 PoE2 实装互斥规则与 iOS `SimMod.families`：复合词缀占用其包含的全部基础 family。
+ */
+export function splitFamilies(family: string | null | undefined): string[] {
+  if (!family) return []
+  return family.includes('+') ? family.split('+').filter(Boolean) : [family]
+}
+
+/** 两条词缀族是否存在交集（含复合 `+` 拆分子族）。 */
+export function familiesConflict(a: string | null | undefined, b: string | null | undefined): boolean {
+  const fa = splitFamilies(a)
+  const fb = splitFamilies(b)
+  if (!fa.length || !fb.length) return false
+  for (const x of fa) if (fb.includes(x)) return true
+  return false
+}
+
+/**
  * 词缀是否匹配目标身份：双方都有 statId 时必须精确相等（避免同 family 不同属性如 火/冰/电/混沌技能等级
  * 或 护甲/闪避/能护 互相误判为命中）；仅当某一方缺少 statId（复合词/旧测试）时回退 family 匹配。
  */

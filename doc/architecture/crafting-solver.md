@@ -11,9 +11,9 @@
 3. **实时物价与可编辑底材价（`planner/prices.ts`）**：接入主进程 `poe2scout` 缓存物价，支持行内覆写通货单价与白装底材价（离线自动回退内置参考价）。
 4. **有界最优路径规划器（`planner/solver.ts`）**：
    - 相比已废弃的全枚举 MDP（3.3 万态 / 630 万边 / 470MB / 27s），新规划器改为**成本引导分层束搜索（`gCost` + 按命中层配额 `perHitCap`，目标态永不截断）** + 零损失支配剪枝 + 稠密 `Float64Array` **直接达标概率更新定理值迭代** $V_{\text{start}} = C_{\text{attempt}} / Q_{\text{start}}$（彻底消除低概率镜像做装下 `1 - pRestart` 浮点抵消）。
-   - 严格对齐 PoE2 1.0.0 基底与通货规则：同 `family` 多 `statId` 精确匹配（`modMatchesTarget`）、`baseSideCap()`（珠宝/石板 2P2S、药剂/圣物纯魔法 1P1S）、无孔基底禁用瑟雷/阿斯垂德、高阶/完美蜕变/增幅/富豪石（44/70、35/50）、深渊前后缀巫妖领主预兆、实库精华精确 T 阶与压物等竞争词过滤。
+   - 严格对齐 PoE2 1.0.0 基底与通货规则（并与 iOS `ios/Sources/Craft/` 双向同步一致）：同 `family` 多 `statId` 精确匹配（`modMatchesTarget`）、复合 `+` 多词缀族拆分互斥（`splitFamilies`）、`baseSideCap()`（珠宝/石板 2P2S、药剂/圣物纯魔法 1P1S）、无孔基底禁用瑟雷/阿斯垂德、不可亵渎基底（药剂/圣物/碑牌/护符）`bonePartFor === null`、高阶/完美蜕变/增幅/富豪石（44/70、35/50）与物等门槛、完美混沌+削切/抹除、完美崇高+同化、完美精华/1.0.0 探险合金左/右旋结晶双向删词保护、深渊前后缀巫妖领主预兆、实库精华精确 T 阶、魔法物品点金重掷保留分裂词与光明之兆洗亵渎。
    - 一次建图同时输出 3 套策略路线：**期望最低成本（optimal）**、**低波动稳健（stable）**、**经济亲民路线（budget）**，附带期望总成本、中位 P50、稳妥 P90、期望重开次数、分步决策树与逐通货期望消耗明细。
-   - **实测基准（真实 `game.db` 16 组主流装备 + 满 6 条 T1 目标、三策略同算）**：p50 耗时 `3.9–334.4 ms`（满 6 词 T1 物理弓 `167.7 ms`），单次峰值堆内存增量 `4.4–39.2 MB`，30 轮连续压测 GC 后净残留 `-0.64 MB`（零泄漏），5,000 次蒙特卡洛对拍均值误差 `0.38%–4.19%`。
+   - **实测基准（真实 `game.db` 52 组主流装备攻略与全技巧用例 + 满 6 条 T1 目标、三策略同算）**：p50 耗时 `3.9–334.4 ms`（满 6 词 T1 物理弓 `167.7 ms`），单次峰值堆内存增量 `4.4–39.2 MB`，30 轮连续压测 GC 后净残留 `-0.64 MB`（零泄漏），多场景蒙特卡洛对拍均值误差 `< 5%`。
 5. **交互试做沙盒（`planner/sandbox.ts`）**：真实加权随机滚词缀，实时联动规划器策略推荐下一步，支持一键执行推荐步、手动点选任意通货、重开底材、撤销与操作明细回放。
 
 ## 产品约束
@@ -92,7 +92,7 @@ npm run typecheck
 npm test -- test/shared/craft-solver
 ```
 
-重点测试：`mdp/behaviors/effect-consistency.test.ts`（效果与转移一致）、`mdp/actions.test.ts`、`transition.test.ts`、`macro.test.ts`、`omens.test.ts`、`cost.test.ts`（动作、概率与通货组合）、`mdp/real-item-cases/`（按类目的真实满词缀状态分析）、`craft-feasibility.test.ts`（可行性检查）。
+重点测试：`meta-guides.test.ts`（20 组最新主流做装攻略）、`techniques-coverage.test.ts`（32 组全通货/全预兆/全技巧/全基底深度覆盖与蒙特卡洛闭环）、`planner.test.ts`（6 词缀红线与插件隔离）、`mdp/behaviors/effect-consistency.test.ts`（效果与转移一致）、`mdp/actions.test.ts`、`transition.test.ts`、`macro.test.ts`、`omens.test.ts`、`cost.test.ts`（动作、概率与通货组合）、`mdp/real-item-cases/`（按类目的真实满词缀状态分析）、`craft-feasibility.test.ts`（可行性检查）。iOS 同步对拍：`ios/Tests/CraftEngineTests.swift`、`CraftChanceTests.swift`、`CraftPoolsTests.swift`、`CraftStepsTests.swift`（消费 `shared/fixtures/ios/craft-steps.json`）。
 
 ## 历史设计
 

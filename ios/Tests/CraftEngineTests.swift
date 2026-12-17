@@ -181,9 +181,10 @@ struct CraftEngineTests {
         #expect(out.prefixes.count == 3 && out.suffixes.count == 3)
         #expect(out.prefixes.contains { $0.crafted && $0.mod.textEn == "perfect prefix" })
         #expect(engine.check(.perfectEssence(pools.essences[1], removeSide: .suffix), full) == .noOpenSlot(.prefix))
-        // 合金不受结晶之兆影响，也不计结晶之兆的花费
-        #expect(engine.check(.perfectEssence(pools.essences[2], removeSide: .suffix), full) == nil)
-        #expect(engine.costItems(.perfectEssence(pools.essences[2], removeSide: .suffix), full).map(\.currency) == ["Test Alloy"])
+        // 1.0.0 实装说明确认结晶之兆对合金（Alloy）同样生效：前缀已满时指定删后缀不可用，且费用含结晶之兆
+        #expect(engine.check(.perfectEssence(pools.essences[2], removeSide: .suffix), full) == .noOpenSlot(.prefix))
+        #expect(engine.check(.perfectEssence(pools.essences[2], removeSide: .prefix), full) == nil)
+        #expect(engine.costItems(.perfectEssence(pools.essences[2], removeSide: .suffix), full).map(\.currency) == ["Test Alloy", "Omen of Dextral Crystallisation"])
         // 工艺词缀会被混沌石随机删到
         let hit = try (1 ... 40 as ClosedRange<UInt64>).contains { seed in
             try !run([.chaos(grade: 0, removal: .side(.prefix))], on: out, seed: seed).prefixes.contains { $0.crafted }
@@ -303,6 +304,62 @@ struct CraftEngineTests {
         #expect(names == ["Perfect Exalted Orb", "Omen of Sinistral Exaltation", "Omen of Greater Exaltation"])
         #expect(engine.costItems(.desecrate(grade: .ancient, side: nil, lord: "Kurgal", echoes: true), item).map(\.currency)
             == ["Ancient Jawbone", "Omen of the Blackblooded", "Omen of Abyssal Echoes"])
+    }
+
+    @Test func syncedDesktopRules100() throws {
+        // 1. 后缀领主预兆（of Ulaman）：在武器上揭示严格只出 Ulaman 后缀专属词
+        var rare = CraftItem(classCode: "Wand", itemLevel: 82)
+        rare.rarity = .rare
+        let ulaman = try run([.desecrate(grade: .ancient, side: .suffix, lord: "Ulaman", echoes: false), .revealRoll], on: rare)
+        #expect(ulaman.unrevealed?.options.map(\.name) == ["of Ulaman"])
+
+        // 2. 光明之兆 + 大幅废止不可叠加（最多 1 条亵渎词，不足 2 条可删）；单前缀时左旋+大幅废止也不可用
+        let revealed = try run([.revealPick(0)], on: ulaman)
+        #expect(engine.check(.annul(side: nil, double: true, light: true), revealed) == .needMods(2))
+        var onePrefix = rare
+        engine.add(pools.normal[0], to: &onePrefix)
+        engine.add(pools.normal[6], to: &onePrefix)
+        #expect(engine.check(.annul(side: .prefix, double: true, light: false), onePrefix) == .needMods(2))
+        #expect(engine.check(.annul(side: nil, double: true, light: false), onePrefix) == nil)
+
+        // 3. 魔法物品点金保留已分裂词缀，只重掷非分裂词缀
+        var magicFrac = CraftItem(classCode: "Wand", itemLevel: 82)
+        magicFrac.rarity = .magic
+        let locked = engine.add(pools.normal[0], to: &magicFrac, fractured: true)
+        engine.add(pools.normal[6], to: &magicFrac)
+        let alched = try run([.alchemy(side: .suffix)], on: magicFrac)
+        #expect(alched.rarity == .rare && alched.affixes.count == 4)
+        #expect(alched.prefixes.contains { $0.id == locked.id && $0.fractured })
+        #expect(alched.suffixes.count == 3)
+
+        // 4. 精髓校验：纯魔法药剂禁止、上限缩减底材（Penumbra Ring 后缀上限 1）满侧禁止、互斥组冲突禁止
+        var magicFlask = CraftItem(classCode: "LifeFlask", itemLevel: 82)
+        magicFlask.rarity = .magic
+        #expect(engine.check(.essence(pools.essences[0]), magicFlask) == .notForBase)
+
+        var penumbra = CraftItem(classCode: "Ring", itemLevel: 82)
+        penumbra.rarity = .magic
+        penumbra.prefixBonus = 2
+        penumbra.suffixBonus = -2 // 稀有后缀上限 = 1
+        engine.add(pools.normal[7], to: &penumbra) // 已占 1 后缀
+        #expect(engine.check(.essence(pools.essences[0]), penumbra) == .noOpenSlot(.suffix))
+
+        // 5. 无孔基底（Ring/Amulet/Belt/Quiver/Ruby/Tablet/Waystone）彻底禁止开孔与瑟雷/阿斯垂德
+        for noSock in ["Ring", "Amulet", "Belt", "Quiver", "Ruby", "Breach Tablet", "Waystone Top"] {
+            #expect(!CraftCatalog.supportsSockets(noSock))
+            let it = CraftItem(classCode: noSock, itemLevel: 82)
+            #expect(engine.socketCap(it) == 0)
+            #expect(engine.check(.addSocket, it) == .noSocket)
+        }
+
+        // 6. 揭示选项在继续加词后若与新词同族，自动剔除并禁止选出重复词缀族
+        var desecStale = CraftItem(classCode: "Wand", itemLevel: 82)
+        desecStale.rarity = .rare
+        let dRolled = try run([.desecrate(grade: .ancient, side: .suffix, lord: "Ulaman", echoes: false), .revealRoll], on: desecStale)
+        #expect(dRolled.unrevealed?.options.count == 1)
+        var polluted = dRolled
+        engine.add(pools.desecrated[1], to: &polluted) // 强行加入同族 Q
+        #expect(engine.check(.revealPick(0), polluted) == .familyTaken)
     }
 }
 

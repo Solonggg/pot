@@ -1,6 +1,6 @@
 import type { Gen, SolMod } from './index'
 import type { CraftItemState, TargetAffixSpec } from './types'
-import { tierMatches } from './state'
+import { splitFamilies, tierMatches } from './state'
 
 export interface PoolHit {
   totalWeight: number
@@ -13,7 +13,9 @@ export interface PoolHit {
 export function occupiedFamilies(state: CraftItemState): Set<string> {
   const families = new Set<string>()
   for (const affix of [...state.prefix, ...state.suffix]) {
-    if (affix.source !== 'unknown' && affix.family) families.add(affix.family)
+    if (affix.source !== 'unknown' && affix.family) {
+      for (const f of splitFamilies(affix.family)) families.add(f)
+    }
   }
   return families
 }
@@ -23,7 +25,7 @@ export function eligibleMods(mods: SolMod[], state: CraftItemState, gen: Gen, re
   return mods.filter((mod) =>
     mod.gen === gen &&
     mod.ilvl <= state.itemLevel &&
-    !occupied.has(mod.family) &&
+    !splitFamilies(mod.family).some((f) => occupied.has(f)) &&
     // 同化预兆：缩池到「含指定 tag 之一」的词缀；无 tag 数据的词在缩池模式下被排除
     (!requireTags || (mod.tags ?? []).some((t) => requireTags.has(t)))
   )
@@ -56,7 +58,7 @@ export function revealHitChance(singleHit: number, choices = 3): number {
 export function evaluatePoolHit(mods: SolMod[], state: CraftItemState, target: TargetAffixSpec, requireTags?: Set<string>): PoolHit {
   const blockedReasons: string[] = []
   const occupied = occupiedFamilies(state)
-  if (occupied.has(target.family)) {
+  if (splitFamilies(target.family).some((f) => occupied.has(f))) {
     blockedReasons.push(`${target.label} 的 family 已占用，无法通过新增直接命中`)
   }
 

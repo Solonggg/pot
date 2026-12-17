@@ -25,6 +25,7 @@ function enumerateCoreTieredAndPlain(
     baseCap: number
     magicOnly: boolean
     itemLevel: number
+    homogenisingOk?: boolean
   }
 ): MdpAction[] {
   if (s.corrupted) return []
@@ -33,6 +34,8 @@ function enumerateCoreTieredAndPlain(
   const out: MdpAction[] = []
   const use = slotUsage(s, targets)
   const total = use.prefix + use.suffix
+  const allowOmens = ctx.enabledPacks.has('omens')
+  const anchored = s.targetHits.some((h) => h !== 'miss')
 
   // Normal：高阶/完美蜕变石（要求 itemLevel >= floor）
   if (s.rarity === 'normal') {
@@ -48,7 +51,7 @@ function enumerateCoreTieredAndPlain(
     return out
   }
 
-  // Magic：高阶/完美增幅石（total < 2）+ 非纯魔法基底的高阶/完美富豪石
+  // Magic：高阶/完美增幅石（total < 2）+ 非纯魔法基底的高阶/完美富豪石（含左/右旋加冕与均匀加冕组合）
   if (s.rarity === 'magic') {
     if (total < 2) {
       for (const v of AUGMENT_FLOORS) {
@@ -62,14 +65,37 @@ function enumerateCoreTieredAndPlain(
       }
     }
     if (!ctx.magicOnly) {
+      const missP = missing.some((t) => t.gen === 'prefix' && (t.source === 'normal' || t.source === 'any'))
+      const missS = missing.some((t) => t.gen === 'suffix' && (t.source === 'normal' || t.source === 'any'))
       for (const v of REGAL_FLOORS) {
         if (!ctx.allowPerfectTier && v.floor >= 50) continue
         if (ctx.itemLevel < v.floor) continue
-        out.push({
-          kind: 'regal',
-          label: v.floor >= 50 ? '完美富豪石' : '高阶富豪石',
-          minFloor: v.floor
-        })
+        const baseLabel = v.floor >= 50 ? '完美富豪石' : '高阶富豪石'
+        out.push({ kind: 'regal', label: baseLabel, minFloor: v.floor })
+        if (allowOmens) {
+          const homos = ctx.homogenisingOk && anchored ? [false, true] : [false]
+          for (const homo of homos) {
+            if (homo) out.push({ kind: 'regal', label: `${baseLabel}·同化`, minFloor: v.floor, homogenising: true })
+            if (missP && use.prefix < sideCap(s, 'prefix', ctx.baseCap)) {
+              out.push({
+                kind: 'regal',
+                label: `${baseLabel}·定向前缀${homo ? '·同化' : ''}`,
+                gen: 'prefix',
+                minFloor: v.floor,
+                ...(homo ? { homogenising: true } : {})
+              })
+            }
+            if (missS && use.suffix < sideCap(s, 'suffix', ctx.baseCap)) {
+              out.push({
+                kind: 'regal',
+                label: `${baseLabel}·定向后缀${homo ? '·同化' : ''}`,
+                gen: 'suffix',
+                minFloor: v.floor,
+                ...(homo ? { homogenising: true } : {})
+              })
+            }
+          }
+        }
       }
     }
     return out

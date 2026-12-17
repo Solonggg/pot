@@ -13,8 +13,9 @@ import { isGoal, packState, toAbstract } from '../mdp/state'
 import { lowThreshold } from '../mdp/transition'
 import { mdpCostItems } from '../mdp/cost'
 import type { MdpCostItem } from '../mdp/behaviors/types'
-import { baseSideCap, isMagicOnlyBase } from '../catalog'
-import { modMatchesTarget, targetSatisfiedBy } from '../state'
+import { baseSideCap, isDesecratableBase, isMagicOnlyBase, supportsSpecialSockets } from '../catalog'
+import { modMatchesTarget, splitFamilies, targetSatisfiedBy, tierMatches } from '../state'
+import { OMEN_LIGHT } from '../omens'
 import { actionCostEx, type CraftPriceTable } from './prices'
 import type { SolvedStrategy } from './solver'
 
@@ -62,9 +63,13 @@ function pickWeighted(mods: SolMod[], rng: () => number): SolMod | null {
 function occupiedFamilies(it: CraftItemState): Set<string> {
   const s = new Set<string>()
   for (const a of [...it.prefix, ...it.suffix]) {
-    if (a.family) s.add(a.family)
+    for (const f of splitFamilies(a.family)) s.add(f)
   }
   return s
+}
+
+function familyBlocked(family: string | null | undefined, occ: ReadonlySet<string>): boolean {
+  return splitFamilies(family).some((f) => occ.has(f))
 }
 
 /** 收集当前物品已有显式词缀的标签并集（供同化预兆 Omen of Homogenising 缩池）。 */
@@ -117,14 +122,15 @@ function rollModOnSide(
   pools: CraftRoutePools,
   minFloor: number,
   rng: () => number,
-  homogenising = false
+  homogenising = false,
+  anchorTagsOverride?: ReadonlySet<string> | null
 ): CraftAffixInstance | null {
   const caps = itemSideCaps(it)
   if (it[gen].length >= caps[gen]) return null
   const occ = occupiedFamilies(it)
-  const homoTags = homogenising ? existingItemTags(it, pools) : null
+  const homoTags = homogenising ? (anchorTagsOverride ?? existingItemTags(it, pools)) : null
   const cand = pools.normal.filter((m) => {
-    if (m.gen !== gen || m.ilvl > it.itemLevel || m.ilvl < minFloor || occ.has(m.family) || m.weight <= 0) return false
+    if (m.gen !== gen || m.ilvl > it.itemLevel || m.ilvl < minFloor || familyBlocked(m.family, occ) || m.weight <= 0) return false
     if (homoTags && homoTags.size > 0 && !m.tags?.some((tg) => homoTags.has(tg))) return false
     return true
   })
@@ -139,12 +145,13 @@ function rollModAnySide(
   rng: () => number,
   capPrefix: number,
   capSuffix: number,
-  homogenising = false
+  homogenising = false,
+  anchorTagsOverride?: ReadonlySet<string> | null
 ): CraftAffixInstance | null {
   const occ = occupiedFamilies(it)
-  const homoTags = homogenising ? existingItemTags(it, pools) : null
+  const homoTags = homogenising ? (anchorTagsOverride ?? existingItemTags(it, pools)) : null
   const cand = pools.normal.filter((m) => {
-    if (m.ilvl > it.itemLevel || m.ilvl < minFloor || occ.has(m.family) || m.weight <= 0) return false
+    if (m.ilvl > it.itemLevel || m.ilvl < minFloor || familyBlocked(m.family, occ) || m.weight <= 0) return false
     if (m.gen === 'prefix' && it.prefix.length >= capPrefix) return false
     if (m.gen === 'suffix' && it.suffix.length >= capSuffix) return false
     if (homoTags && homoTags.size > 0 && !m.tags?.some((tg) => homoTags.has(tg))) return false
@@ -154,16 +161,24 @@ function rollModAnySide(
   return picked ? toInstance(picked) : null
 }
 
+function syncSlotFlags(it: CraftItemState): void {
+  const all = [...it.prefix, ...it.suffix]
+  it.craftedUsed = all.some((a) => a.crafted)
+  it.desecratedUsed = all.some((a) => a.source === 'desecrated')
+}
+
 function removeOneMod(
   it: CraftItemState,
-  opts: { gen?: 'prefix' | 'suffix'; whittle?: boolean; preferNonTarget?: TargetAffixSpec[] },
+  opts: { gen?: 'prefix' | 'suffix'; whittle?: boolean; desecratedOnly?: boolean; preferNonTarget?: TargetAffixSpec[] },
   rng: () => number
 ): CraftAffixInstance | null {
   const candidates: Array<{ side: 'prefix' | 'suffix'; idx: number; a: CraftAffixInstance }> = []
   for (const side of ['prefix', 'suffix'] as const) {
     if (opts.gen && opts.gen !== side) continue
     it[side].forEach((a, idx) => {
-      if (!a.fractured) candidates.push({ side, idx, a })
+      if (a.fractured) return
+      if (opts.desecratedOnly && a.source !== 'desecrated') return
+      candidates.push({ side, idx, a })
     })
   }
   if (!candidates.length) return null
@@ -179,6 +194,7 @@ function removeOneMod(
     chosen = lowest[Math.floor(rng() * lowest.length)]
   }
   const [removed] = it[chosen.side].splice(chosen.idx, 1)
+  syncSlotFlags(it)
   return removed
 }
 
@@ -274,7 +290,7 @@ export function applySandboxAction(
     if (!inst) return
     const curCaps = itemSideCaps(next)
     if (next[inst.gen].length >= curCaps[inst.gen]) return
-    if (inst.family && occupiedFamilies(next).has(inst.family)) return
+    if (familyBlocked(inst.family, occupiedFamilies(next))) return
     next[inst.gen].push(inst)
     note = note ? `${note}；+${inst.label}` : `+${inst.label}`
   }
@@ -310,6 +326,10 @@ export function applySandboxAction(
         note = '纯魔法基底不可使用点金石'
         break
       }
+      // PoE2 0.3.1+ / 1.0.0：对魔法物品点金时原有非分裂词缀不保留，重掷 4 条随机词缀
+      next.prefix = next.prefix.filter((a) => a.fractured)
+      next.suffix = next.suffix.filter((a) => a.fractured)
+      syncSlotFlags(next)
       next.rarity = 'rare'
       const rareCaps = itemSideCaps(next)
       const targetMods = Math.min(4, rareCaps.prefix + rareCaps.suffix)
@@ -326,10 +346,13 @@ export function applySandboxAction(
     case 'exalt': {
       if (magicOnly) break
       const count = action.greater ? 2 : 1
+      // 同化预兆只对第一条生效，且锚定加词前已有标签（与 PoE2 实装及 iOS Exalt.swift 一致）
+      const preAnchorTags = action.homogenising ? existingItemTags(next, pools) : null
       for (let i = 0; i < count; i++) {
+        const useHomo = !!action.homogenising && i === 0
         const inst = action.gen
-          ? rollModOnSide(next, action.gen, pools, floor, rng, !!action.homogenising)
-          : rollModAnySide(next, pools, floor, rng, caps.prefix, caps.suffix, !!action.homogenising)
+          ? rollModOnSide(next, action.gen, pools, floor, rng, useHomo, preAnchorTags)
+          : rollModAnySide(next, pools, floor, rng, caps.prefix, caps.suffix, useHomo, preAnchorTags)
         if (!inst) break
         addInst(inst)
       }
@@ -358,50 +381,64 @@ export function applySandboxAction(
     case 'perfect-essence': {
       if (magicOnly) break
       const target = targets.find((t) => t.targetId === action.targetId)
+      if (target && familyBlocked(target.family, occupiedFamilies(next))) {
+        note = '同族词缀已存在，不可使用该精华'
+        break
+      }
       if (action.kind === 'essence') next.rarity = 'rare'
       if (action.kind === 'perfect-essence' && target) {
         const rareCaps = itemSideCaps(next)
-        // 若目标侧已满则强制从目标侧删杂词腾槽，否则优先从非目标杂词中删除
+        // 目标侧已满时必须从目标侧删词腾槽；目标侧未满时遵从结晶之兆指定侧（左旋=前缀/右旋=后缀）
         const mustTargetSide = next[target.gen].length >= rareCaps[target.gen]
+        const rmSide = mustTargetSide
+          ? target.gen
+          : action.removal === 'prefix' || action.removal === 'suffix'
+            ? action.removal
+            : undefined
         const removed =
-          removeOneMod(next, { gen: mustTargetSide ? target.gen : undefined, preferNonTarget: targets }, rng) ??
-          removeOneMod(next, { gen: target.gen }, rng)
+          removeOneMod(next, { gen: rmSide, preferNonTarget: targets }, rng) ??
+          removeOneMod(next, { gen: mustTargetSide ? target.gen : undefined }, rng)
         if (removed) note = `-${removed.label}`
       }
       if (target) {
-        // 同族低阶词已存在时不允许叠加重复 family
-        const occ = occupiedFamilies(next)
-        if (!occ.has(target.family)) {
-          next.craftedUsed = true
-          const matchedEss = pools.essence.find(
-            (e) => e.gen === target.gen && e.isPerfect === (action.kind === 'perfect-essence') && modMatchesTarget(e, target)
-          )
-          const tier = matchedEss?.tier ?? (target.tier.mode === 'minimum' ? (target.tier.tier ?? 1) : 1)
-          addInst({
-            instanceId: nextId(),
-            statId: target.statId,
-            family: target.family,
-            gen: target.gen,
-            tier,
-            ilvl: next.itemLevel,
-            weight: 0,
-            source: 'essence',
-            fractured: false,
-            crafted: true,
-            corrupted: false,
-            label: target.label
-          })
-        } else {
-          note = note ? `${note}（同族词缀已存在）` : '同族词缀已存在，未重复添加'
-        }
+        next.craftedUsed = true
+        const matchedEss = pools.essence.find(
+          (e) =>
+            e.gen === target.gen &&
+            e.isPerfect === (action.kind === 'perfect-essence') &&
+            modMatchesTarget(e, target) &&
+            (e.tier == null || tierMatches(e.tier, target.tier))
+        )
+        const tier = matchedEss?.tier ?? (target.tier.mode === 'minimum' ? (target.tier.tier ?? 1) : 1)
+        addInst({
+          instanceId: nextId(),
+          statId: target.statId,
+          family: target.family,
+          gen: target.gen,
+          tier,
+          ilvl: next.itemLevel,
+          weight: 0,
+          source: 'essence',
+          fractured: false,
+          crafted: true,
+          corrupted: false,
+          label: target.label
+        })
       }
       break
     }
     case 'desecrate': {
-      if (magicOnly) break
+      if (magicOnly || !isDesecratableBase(next.baseCode)) {
+        note = '该基底不支持深渊遗骨亵渎'
+        break
+      }
+      if (next.desecratedUsed) {
+        note = '该物品已占用亵渎槽'
+        break
+      }
       const target = targets.find((t) => t.targetId === action.targetId)
       next.desecratedUsed = true
-      if (target && !occupiedFamilies(next).has(target.family)) {
+      if (target && !familyBlocked(target.family, occupiedFamilies(next))) {
         addInst({
           instanceId: nextId(),
           statId: target.statId,
@@ -421,6 +458,11 @@ export function applySandboxAction(
     }
     case 'fracture': {
       const explicitCount = next.prefix.length + next.suffix.length
+      const alreadyFractured = [...next.prefix, ...next.suffix].some((a) => a.fractured)
+      if (alreadyFractured) {
+        note = '物品已存在分裂词缀，不可重复使用分裂石'
+        break
+      }
       if (magicOnly || next.rarity !== 'rare' || explicitCount < 4) {
         note = '分裂石要求稀有装备至少有 4 条显式词缀'
         break
@@ -455,6 +497,10 @@ export function applySandboxAction(
       break
     }
     case 'serle': {
+      if (!supportsSpecialSockets(next.baseCode)) {
+        note = '该基底无装备镶嵌孔，不可镶嵌瑟雷的凯旋'
+        break
+      }
       if (!next.sockets.some((a) => a.statId === '__serle__')) {
         next.sockets.push({
           instanceId: nextId(),
@@ -475,6 +521,10 @@ export function applySandboxAction(
       break
     }
     case 'astrid': {
+      if (!supportsSpecialSockets(next.baseCode)) {
+        note = '该基底无装备镶嵌孔，不可镶嵌阿斯垂德的创造'
+        break
+      }
       if (!next.sockets.some((a) => a.statId === '__astrid__')) {
         next.sockets.push({
           instanceId: nextId(),
@@ -510,6 +560,40 @@ export function applySandboxAction(
     ...session,
     item: next,
     spentEx: session.spentEx + costEx,
+    history: [...session.history, entry],
+    completed
+  }
+}
+
+/** 光明之兆 + 湮灭石（沙盒定向清洗亵渎词缀，释放亵渎槽以便重新揭示）。 */
+export function applySandboxLightAnnul(
+  session: SandboxSession,
+  targets: TargetAffixSpec[],
+  priceTable: CraftPriceTable,
+  rng: () => number = Math.random
+): SandboxSession {
+  const prevItem = cloneItem(session.item)
+  const next = cloneItem(session.item)
+  const costItems: MdpCostItem[] = [
+    { currency: OMEN_LIGHT, count: 1 },
+    { currency: 'Orb of Annulment', count: 1 }
+  ]
+  const costEx = actionCostEx(costItems, priceTable)
+  const removed = removeOneMod(next, { desecratedOnly: true }, rng)
+  const note = removed ? `光明洗亵渎：-${removed.label}` : '无可移除的亵渎词缀'
+  const completed = targets.length > 0 && isGoal(toAbstract(next, targets))
+  const entry: SandboxHistoryEntry = {
+    step: session.history.length + 1,
+    actionLabel: '光明之兆 + 湮灭石',
+    costItems,
+    costEx: removed ? costEx : 0,
+    note,
+    prevItem
+  }
+  return {
+    ...session,
+    item: next,
+    spentEx: session.spentEx + (removed ? costEx : 0),
     history: [...session.history, entry],
     completed
   }

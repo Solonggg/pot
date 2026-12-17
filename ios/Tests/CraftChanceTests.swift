@@ -79,19 +79,25 @@ struct CraftChanceTests {
         var seen = Set<String>()
         for _ in 0 ..< 40 {
             let out = eng.apply(.contempt, full, &rng).item
-            // 删一条、加一条工艺词缀，加在删掉的那一侧，另一侧上限 +1
+            // 1.0.0：删一条、加一条「工艺且分裂」词缀，加在删掉的那一侧，另一侧上限 +1
             let crafted = out.affixes.filter(\.crafted)
             #expect(out.affixes.count == 4 && crafted.count == 1)
-            guard let m = crafted.first?.mod else { continue }
+            guard let affix = crafted.first else { continue }
+            #expect(affix.fractured)
+            let m = affix.mod
             seen.insert(m.family)
             let other: AffixSide = m.side == .prefix ? .suffix : .prefix
             #expect(eng.cap(out, other) == 3 && eng.cap(out, m.side) == 2)
-            #expect(eng.check(.contempt, out) == .craftedFull)
+            #expect(eng.check(.contempt, out) == .fractureUsed)
         }
         #expect(seen == ["ContemptSuffixAllowed", "ContemptPrefixAllowed"])
         #expect(eng.check(.contempt, CraftItem(classCode: "Ruby", itemLevel: 82)) == .rarity([.rare]))
         #expect(engine.check(.contempt, item(.rare, [a])) == .notForBase)
         #expect(eng.costItems(.contempt, full).map(\.currency) == ["Potent Liquid Contempt"])
+        // 已分裂珠宝不可再用液态怨恨
+        var fracJewel = full
+        fracJewel.prefixes[0].fractured = true
+        #expect(eng.check(.contempt, fracJewel) == .fractureUsed)
     }
 
     @MainActor @Test func capBasesFromDatabase() throws {
@@ -174,6 +180,25 @@ struct CraftChanceTests {
 
     @Test func noChanceForDeterministicSteps() {
         #expect(engine.outcomeChance(.fracture, before: item(.rare, [a, b, u, v]), events: []) == nil)
+    }
+
+    @Test func outcomeChanceDistinguishesMultiStatIdSameFamily() {
+        // 同步桌面修复 #1：同 family 不同 statId（如火/冰/电法术技能等级）计算单步几率时绝不互相串权
+        let fire = SimMod(id: 101, pool: "normal", side: .suffix, family: "SpellSkills", name: "of Fire", tier: 1, ilvl: 80, weight: 100,
+                          statId: "explicit.stat_fire_skills", textEn: "+4 Fire", textCn: nil, textTw: nil)
+        let cold = SimMod(id: 102, pool: "normal", side: .suffix, family: "SpellSkills", name: "of Cold", tier: 1, ilvl: 80, weight: 100,
+                          statId: "explicit.stat_cold_skills", textEn: "+4 Cold", textCn: nil, textTw: nil)
+        let light = SimMod(id: 103, pool: "normal", side: .suffix, family: "SpellSkills", name: "of Lightning", tier: 1, ilvl: 80, weight: 100,
+                           statId: "explicit.stat_light_skills", textEn: "+4 Lightning", textCn: nil, textTw: nil)
+        let filler = SimMod(id: 104, pool: "normal", side: .suffix, family: "Other", name: "of Fill", tier: 1, ilvl: 1, weight: 700,
+                            statId: "explicit.stat_other", textEn: "Other", textCn: nil, textTw: nil)
+        let eng = CraftEngine(pools: CraftPools(classCode: "Wand", category: nil, normal: [fire, cold, light, filler], desecrated: [],
+                                                essences: [], socketables: [], tags: [:], exclusion: [:]))
+        var rare = CraftItem(classCode: "Wand", itemLevel: 82)
+        rare.rarity = .rare
+        let p = eng.outcomeChance(.exalt(grade: 0, side: .suffix, double: false, homogenising: false), before: rare, events: added(light))
+        // 仅计入 lightning 自身权重 100/1000 = 0.1，绝非三系求和 300/1000 = 0.3
+        #expect(near(p, 0.1))
     }
 
     @Test func medianTries() {

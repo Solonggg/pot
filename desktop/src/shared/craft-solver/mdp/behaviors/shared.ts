@@ -9,7 +9,7 @@ import { fillOf, packState, sideCap, slotUsage } from '../state'
 import type { MdpAction, MdpActionKind } from '../actions'
 import type { MdpContext, PoolAgg, Transition } from '../transition'
 import type { TargetAffixSpec } from '../../types'
-import { modMatchesTarget, tierMatches } from '../../state'
+import { modMatchesTarget, splitFamilies, tierMatches } from '../../state'
 import type { SolEssence, SolMod, SolSocket } from '../../index'
 import type { MdpCostItem } from './types'
 
@@ -35,7 +35,11 @@ export const socketCoversTarget = (socks: SolSocket[], t: TargetAffixSpec): bool
 // —— pool 重建(transition.ts 搬移) ——
 const occupiedFamilies = (s: AbstractState, ctx: MdpContext): Set<string> => {
   const occ = new Set<string>()
-  s.targetHits.forEach((h, i) => { if (h !== 'miss') occ.add(ctx.targets[i].family) })
+  s.targetHits.forEach((h, i) => {
+    if (h !== 'miss') {
+      for (const f of splitFamilies(ctx.targets[i].family)) occ.add(f)
+    }
+  })
   return occ
 }
 /** 同化锚点:已命中目标对应词的 tag 并集(§5.2;§4.3-A 忽略填充 tag) */
@@ -49,7 +53,11 @@ const anchorTags = (s: AbstractState, ctx: MdpContext): Set<string> => {
   return tags
 }
 const sidePool = (mods: SolMod[], gen: 'prefix' | 'suffix', itemLevel: number, occ: Set<string>): SolMod[] =>
-  mods.filter((m) => m.gen === gen && (m.ilvl == null || m.ilvl <= itemLevel) && !occ.has(m.family))
+  mods.filter((m) => {
+    if (m.gen !== gen || (m.ilvl != null && m.ilvl > itemLevel)) return false
+    if (!m.family.includes('+')) return !occ.has(m.family)
+    return !splitFamilies(m.family).some((f) => occ.has(f))
+  })
 const weightOf = (pool: SolMod[]): number => pool.reduce((a, m) => a + m.weight, 0)
 const targetWeight = (pool: SolMod[], t: TargetAffixSpec): number =>
   pool.filter((m) => modMatchesTarget(m, t) && tierMatches(m.tier, t.tier)).reduce((a, m) => a + m.weight, 0)

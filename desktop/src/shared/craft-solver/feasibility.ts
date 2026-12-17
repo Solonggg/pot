@@ -4,7 +4,7 @@
  * author: wangjie
  */
 import type { CraftRoutePools, TargetAffixSpec } from './types'
-import { modMatchesTarget, tierMatches } from './state'
+import { modMatchesTarget, splitFamilies, tierMatches } from './state'
 
 export interface CraftFeasibility {
   legal: boolean
@@ -25,12 +25,13 @@ export function craftFeasibility(
   if (pre.length > sideCap) reasons.push(`前缀目标超过 ${sideCap} 条（该基底最多 ${sideCap} 前缀）`)
   if (suf.length > sideCap) reasons.push(`后缀目标超过 ${sideCap} 条（该基底最多 ${sideCap} 后缀）`)
 
-  for (const side of [pre, suf]) {
-    const seen = new Set<string>()
-    for (const t of side) {
-      if (seen.has(t.family)) reasons.push(`${t.label}：同侧同 family 重复，一件物品同 family 只能带一条`)
-      seen.add(t.family)
+  const seenGlobal = new Set<string>()
+  for (const t of targets) {
+    const fams = splitFamilies(t.family)
+    if (fams.some((f) => seenGlobal.has(f))) {
+      reasons.push(`${t.label}：同 family（含复合词缀子族）冲突，一件物品同 family 只能带一条`)
     }
+    for (const f of fams) seenGlobal.add(f)
   }
 
   for (const t of targets) {

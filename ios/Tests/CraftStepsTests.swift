@@ -80,7 +80,10 @@ private struct StepChecker {
         engine = CraftEngine(pools: try CraftPools.load(api, classCode: input.code, category: input.category))
         let pools = engine.pools
         reps = try input.targets.map { t in
-            try #require(pools.normal.first { $0.side.rawValue == t.gen && $0.family == t.family && tierOK($0.tier, t.tier) && $0.ilvl <= input.itemLevel })
+            try #require(pools.normal.first {
+                $0.side.rawValue == t.gen && CraftLogic.modKey(statId: $0.statId, textEn: $0.textEn) == t.statId
+                    && tierOK($0.tier, t.tier) && $0.ilvl <= input.itemLevel
+            })
         }
     }
 
@@ -116,7 +119,9 @@ private struct StepChecker {
     }
 
     private func satisfies(_ a: Affix, _ t: TargetSpec) -> Bool {
-        a.mod.side.rawValue == t.gen && (a.mod.family == t.family || a.mod.statId == t.statId) && tierOK(a.mod.tier, t.tier)
+        guard a.mod.side.rawValue == t.gen, tierOK(a.mod.tier, t.tier) else { return false }
+        if !t.statId.isEmpty { return CraftLogic.modKey(statId: a.mod.statId, textEn: a.mod.textEn) == t.statId }
+        return a.mod.family == t.family
     }
 
     /// 具体物品 → 桌面同格式的抽象签名

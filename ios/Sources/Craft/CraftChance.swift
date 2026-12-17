@@ -110,9 +110,17 @@ extension CraftEngine {
         return pool.map { ($0, Double($0.weight) / total) }
     }
 
-    /// 在给定几侧里加一条时出 target（同族同阶）的几率。
+    /// 在给定几侧里加一条时出 target（同词缀身份同阶）的几率。
+    /// 使用 CraftLogic.modKey（有 statId 按 statId，复合词无 statId 时按归一文本键），避免同 family 多属性（如火/冰/电技能等级、护甲/闪避复合词）互相串权。
     private func share(_ item: CraftItem, _ sides: [AffixSide], _ floor: Int, _ homogenising: Bool, _ target: SimMod) -> Double {
-        shares(item, sides, floor, homogenising).filter { $0.mod.family == target.family && $0.mod.tier == target.tier }.reduce(0) { $0 + $1.chance }
+        let targetKey = CraftLogic.modKey(statId: target.statId, textEn: target.textEn)
+        return shares(item, sides, floor, homogenising).filter { entry in
+            guard entry.mod.tier == target.tier else { return false }
+            if target.statId != nil || !target.textEn.isEmpty {
+                return CraftLogic.modKey(statId: entry.mod.statId, textEn: entry.mod.textEn) == targetKey
+            }
+            return entry.mod.family == target.family
+        }.reduce(0) { $0 + $1.chance }
     }
 
     /// 有一半把握出现所需的次数：⌈ln 0.5 / ln(1 − p)⌉；p ≥ 1 为 1，p ≤ 0 为 nil。

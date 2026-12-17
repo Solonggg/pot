@@ -10,7 +10,7 @@ extension CraftEngine {
     ]
 
     func socketCap(_ item: CraftItem) -> Int {
-        if pools.socketables.isEmpty { return 0 }
+        if !CraftCatalog.supportsSockets(item.classCode) || pools.socketables.isEmpty { return 0 }
         return Self.twoSockets.contains(item.classCode) ? 2 : 1
     }
 

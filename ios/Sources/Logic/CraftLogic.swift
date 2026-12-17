@@ -158,13 +158,18 @@ enum CraftLogic {
 
     private static let posixLocale = Locale(identifier: "en_US_POSIX")
 
-    /// 词缀身份键：有 statId 用 statId，否则用去数字、去符号的英文小写文本。
-    static func modKey(_ m: CraftMod) -> String {
-        if let id = m.statId, !id.isEmpty { return id }
-        var p = m.textEn.lowercased(with: posixLocale)
+    /// 词缀身份键：有 statId 用 statId，否则用去数字、去符号的英文小写文本（供 CraftMod / SimMod 共用）。
+    static func modKey(statId: String?, textEn: String) -> String {
+        if let id = statId, !id.isEmpty { return id }
+        var p = textEn.lowercased(with: posixLocale)
         p = replace(p, digit, "")
         p = replace(p, keySymbol, " ")
         return "t:" + jsTrim(replace(p, spaces, " "))
+    }
+
+    /// 词缀身份键：有 statId 用 statId，否则用去数字、去符号的英文小写文本。
+    static func modKey(_ m: CraftMod) -> String {
+        modKey(statId: m.statId, textEn: m.textEn)
     }
 
     /// 词条模板化：数值区间和单个数值换成 #，相邻 # 合并。

@@ -100,6 +100,17 @@ enum CraftCatalog {
         return p == .jawbone || p == .collarbone
     }
 
+    /// 基底是否支持装备镶嵌孔（对齐桌面 supportsSpecialSockets：首饰、箭袋、珠宝、碑牌、药剂、圣物、引路石无孔）
+    static func supportsSockets(_ classCode: String) -> Bool {
+        if jewellery.contains(classCode) || jewel.contains(classCode) || waystone.contains(classCode) || classCode == "Quiver" || classCode == "Charm" {
+            return false
+        }
+        if classCode.hasSuffix("Flask") || classCode.hasSuffix("Relic") || classCode.hasSuffix("Tablet") {
+            return false
+        }
+        return true
+    }
+
     /// 防具属性变体 → 权重表基底后缀（同桌面 WEIGHT_CAT）
     private static let weightCategory: [String: String] = [
         "str": "STR", "dex": "DEX", "int": "INT", "str_dex": "STR/DEX", "str_int": "STR/INT", "dex_int": "DEX/INT", "str_dex_int": "STR/DEX/INT",

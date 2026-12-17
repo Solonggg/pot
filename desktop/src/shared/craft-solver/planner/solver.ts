@@ -180,7 +180,8 @@ function pruneCandidateActions(
     }
     if (a.kind === 'exalt' && a.greater) {
       const missSide = a.gen === 'prefix' ? missP : a.gen === 'suffix' ? missS : missP + missS
-      if (missSide < 2) continue
+      // 普通崇高+盛大预兆仅在同侧缺 ≥2 目标时有意义；完美崇高(45ex)+盛大(20ex)在缺 ≥1 目标时即可能省下第二次完美崇高
+      if (missSide < 1 || (missSide < 2 && (a.minFloor ?? 0) < 50)) continue
     }
 
     const { costEx, budgetOk } = getCost(a)
@@ -208,22 +209,34 @@ function pruneCandidateActions(
       for (const x of list) add(x.a)
     } else if (kind === 'regal') {
       for (const x of list) if (!x.a.gen && !x.a.homogenising) add(x.a)
-      add(list.find((x) => x.a.gen === 'prefix' && !x.a.homogenising)?.a)
-      add(list.find((x) => x.a.gen === 'suffix' && !x.a.homogenising)?.a)
-      add(list.find((x) => x.a.homogenising)?.a)
+      for (const side of ['prefix', 'suffix'] as const) {
+        add(list.find((x) => x.a.gen === side && !x.a.homogenising && !x.a.minFloor)?.a)
+        add(list.find((x) => x.a.gen === side && !x.a.homogenising && x.a.minFloor === 50)?.a)
+        add(list.find((x) => x.a.gen === side && x.a.homogenising && x.a.minFloor === 50)?.a ?? list.find((x) => x.a.gen === side && x.a.homogenising)?.a)
+      }
+      add(list.find((x) => !x.a.gen && x.a.homogenising && x.a.minFloor === 50)?.a ?? list.find((x) => !x.a.gen && x.a.homogenising)?.a)
     } else if (kind === 'exalt') {
       // 无预兆基础 + 最高档崇高（供核心/经济模式使用）
       add(list.find((x) => !x.a.gen && !x.a.minFloor && !x.a.lock && !x.a.greater && !x.a.homogenising)?.a)
       add(list.find((x) => !x.a.gen && x.a.minFloor === 50 && !x.a.lock)?.a ?? list.find((x) => !x.a.gen && x.a.minFloor === 35 && !x.a.lock)?.a)
-      // 左右定向各保底：普通 + 高阶35 + 完美50 + 同化 + 盛大
+      // 左右定向各保底：普通 + 高阶35 + 完美50 + 同化(普通 & 完美50) + 盛大(优先完美50否则普通)
       for (const side of ['prefix', 'suffix'] as const) {
         const sList = list.filter((x) => x.a.gen === side && !x.a.lock)
         if (!sList.length) continue
         add(sList.find((x) => !x.a.minFloor && !x.a.greater && !x.a.homogenising)?.a)
         add(sList.find((x) => x.a.minFloor === 35 && !x.a.greater && !x.a.homogenising)?.a)
         add(sList.find((x) => x.a.minFloor === 50 && !x.a.greater && !x.a.homogenising)?.a)
-        add(sList.find((x) => x.a.homogenising && !x.a.greater)?.a)
-        add(sList.find((x) => x.a.greater && !x.a.homogenising)?.a)
+        add(sList.find((x) => x.a.homogenising && !x.a.greater && !x.a.minFloor)?.a)
+        if (hits >= 1) {
+          add(
+            sList.find((x) => x.a.homogenising && !x.a.greater && x.a.minFloor === 50)?.a ??
+              sList.find((x) => x.a.homogenising && !x.a.greater && x.a.minFloor === 35)?.a
+          )
+        }
+        add(
+          sList.find((x) => x.a.greater && !x.a.homogenising && x.a.minFloor === 50)?.a ??
+            sList.find((x) => x.a.greater && !x.a.homogenising)?.a
+        )
       }
       // 预知发丝单次成本极高（~15000ex），必定优先搭配最高档缩池（完美50 + 同化）以大幅压低发丝期望次数
       add(
@@ -232,11 +245,18 @@ function pruneCandidateActions(
           list.find((x) => x.a.lock && x.a.gen != null)?.a
       )
     } else if (kind === 'chaos') {
+      // 普通 + 完美混沌；抹除前缀/抹除后缀/削切在 hits>=1 时保留「基础 + 完美50（或高阶35）」两档（hits=0 时只保留基础档避免浪费）
       add(list.find((x) => !x.a.removal && !x.a.minFloor && !x.a.lock)?.a)
       add(list.find((x) => !x.a.removal && x.a.minFloor === 50 && !x.a.lock)?.a ?? list.find((x) => !x.a.removal && x.a.minFloor === 35 && !x.a.lock)?.a)
-      add(list.find((x) => x.a.removal === 'prefix' && !x.a.lock)?.a)
-      add(list.find((x) => x.a.removal === 'suffix' && !x.a.lock)?.a)
-      add(list.find((x) => x.a.removal === 'whittle' && !x.a.lock)?.a)
+      for (const rm of ['prefix', 'suffix', 'whittle'] as const) {
+        add(list.find((x) => x.a.removal === rm && !x.a.minFloor && !x.a.lock)?.a)
+        if (hits >= 1) {
+          add(
+            list.find((x) => x.a.removal === rm && x.a.minFloor === 50 && !x.a.lock)?.a ??
+              list.find((x) => x.a.removal === rm && x.a.minFloor === 35 && !x.a.lock)?.a
+          )
+        }
+      }
       add(
         list.find((x) => x.a.lock && x.a.minFloor === 50 && x.a.removal === 'whittle')?.a ??
           list.find((x) => x.a.lock && x.a.minFloor === 50)?.a ??
@@ -264,13 +284,14 @@ function pruneCandidateActions(
       for (const x of bestByTarget.slice(0, 2)) add(x.a)
       if (bestByTarget.length > 2) add(bestByTarget[bestByTarget.length - 1].a)
     } else if (kind === 'essence' || kind === 'perfect-essence') {
+      // 完美精华在有已命中目标时保留左右结晶两个删除方向（删对侧杂词保护已成型目标）
       const seenT = new Set<string>()
       for (const x of list) {
-        const key = x.a.targetId ?? ''
+        const key = kind === 'perfect-essence' && hits >= 1 ? `${x.a.targetId ?? ''}|${x.a.removal ?? ''}` : (x.a.targetId ?? '')
         if (!seenT.has(key)) {
           seenT.add(key)
           add(x.a)
-          if (seenT.size >= 3) break
+          if (seenT.size >= (kind === 'perfect-essence' && hits >= 1 ? 4 : 3)) break
         }
       }
     }
@@ -302,8 +323,10 @@ function formatActionLabel(a: MdpAction, targets: TargetAffixSpec[]): string {
       return `湮灭石${sideTag ? `·定向删${sideTag}` : ''}${a.annulCount === 2 ? '·大幅×2' : ''}`
     case 'essence':
       return `精华${targetName ? `（${targetName}）` : ''}`
-    case 'perfect-essence':
-      return `完美精华${targetName ? `（${targetName}）` : ''}`
+    case 'perfect-essence': {
+      const rm = a.removal === 'prefix' ? '·左旋结晶' : a.removal === 'suffix' ? '·右旋结晶' : ''
+      return `完美精华${rm}${targetName ? `（${targetName}）` : ''}`
+    }
     case 'desecrate':
       return `深渊亵渎${a.minFloor ? '·远古遗骨' : ''}${a.echoes ? '·回响' : ''}${targetName ? `（${targetName}）` : ''}`
     case 'fracture':

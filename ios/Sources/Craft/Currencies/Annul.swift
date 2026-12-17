@@ -2,9 +2,12 @@
 // 光明之兆只删亵渎词缀（对应桌面 behaviors/annul.ts；规则层只建模稀有物品）。
 // author: wangjie
 extension CraftEngine {
-    func checkAnnul(_ item: CraftItem, side: AffixSide?, light: Bool) -> CraftBlock? {
+    func checkAnnul(_ item: CraftItem, side: AffixSide?, double: Bool = false, light: Bool) -> CraftBlock? {
         if item.rarity == .normal { return .rarity([.magic, .rare]) }
-        return removable(item, side: side, desecratedOnly: light).isEmpty ? .nothingToRemove : nil
+        let list = removable(item, side: side, desecratedOnly: light)
+        if list.isEmpty { return .nothingToRemove }
+        if double && list.count < 2 { return .needMods(2) }
+        return nil
     }
 
     func applyAnnul(_ item: inout CraftItem, _ log: inout [CraftEvent], _ rng: inout CraftRandom, side: AffixSide?, double: Bool, light: Bool) {

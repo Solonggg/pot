@@ -12,16 +12,25 @@ extension CraftEngine {
                       name: e.itemName, tier: 0, ilvl: 0, weight: 0, statId: e.statId, textEn: e.textEn, textCn: e.textCn, textTw: e.textTw)
     }
 
-    /// 物品上是否已有与该词条同族的词缀。
+    /// 物品上是否已有与该词条同族或同互斥组的词缀。
     func familyTaken(_ item: CraftItem, _ mod: SimMod) -> Bool {
         let families = Set(item.affixes.flatMap(\.mod.families))
-        return !families.isDisjoint(with: mod.families)
+        if !families.isDisjoint(with: mod.families) { return true }
+        if let modGroups = pools.exclusion[mod.id], !modGroups.isEmpty {
+            let taken = Set(item.affixes.flatMap { pools.exclusion[$0.mod.id] ?? [] })
+            if !taken.isDisjoint(with: modGroups) { return true }
+        }
+        return false
     }
 
     func checkEssence(_ item: CraftItem, _ e: SimEffect) -> CraftBlock? {
-        if e.perfect || e.side == nil { return .notForBase }
+        guard !e.perfect, let side = e.side else { return .notForBase }
+        if topRarity(item) != .rare { return .notForBase }
         if item.rarity != .magic { return .rarity([.magic]) }
         if craftedCount(item) >= craftedCap(item) { return .craftedFull }
+        var rare = item
+        rare.rarity = .rare
+        if !isOpen(rare, side) { return .noOpenSlot(side) }
         return familyTaken(item, essenceMod(e)) ? .familyTaken : nil
     }
 

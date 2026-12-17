@@ -13,13 +13,17 @@ extension CraftEngine {
     }
 
     func applyAlchemy(_ item: inout CraftItem, _ log: inout [CraftEvent], _ rng: inout CraftRandom, side: AffixSide?) {
-        for a in item.affixes { remove(.affix(a), from: &item, &log) }
+        // 仅清除非分裂词缀（保留魔法底材上已锁定的分裂词缀），再补满 4 条（或基底总上限）
+        for a in item.affixes where !a.fractured { remove(.affix(a), from: &item, &log) }
         item.rarity = .rare
         log.append(.rarity(.rare))
-        for _ in 0 ..< 4 {
+        let targetCount = min(4, cap(item, .prefix) + cap(item, .suffix))
+        while item.affixes.count < targetCount {
             // 有定向预兆时先填满指定一侧，满了再落到另一侧
             let sides = side.flatMap { isOpen(item, $0) ? [$0] : nil } ?? AffixSide.allCases
-            if rollAdd(&item, &log, &rng, sides: sides) == nil && side != nil { rollAdd(&item, &log, &rng) }
+            if rollAdd(&item, &log, &rng, sides: sides) == nil {
+                if side == nil || rollAdd(&item, &log, &rng) == nil { break }
+            }
         }
     }
 }

@@ -61,7 +61,7 @@ struct CraftEngine: Sendable {
         case .alchemy: checkAlchemy(item)
         case let .exalt(grade, side, double, homo): checkExalt(item, grade: grade, side: side, double: double, homogenising: homo)
         case let .chaos(grade, removal): checkChaos(item, grade: grade, removal: removal)
-        case let .annul(side, _, light): checkAnnul(item, side: side, light: light)
+        case let .annul(side, double, light): checkAnnul(item, side: side, double: double, light: light)
         case let .essence(e): checkEssence(item, e)
         case let .perfectEssence(e, side): checkPerfectEssence(item, e, removeSide: side)
         case let .desecrate(grade, side, lord, _): checkDesecrate(item, grade: grade, side: side, lord: lord)
@@ -95,6 +95,15 @@ struct CraftEngine: Sendable {
         case .addSocket: applyAddSocket(&it, &log)
         case let .socket(e): applySocket(&it, &log, e)
         case .contempt: applyContempt(&it, &log, &rng)
+        }
+        // 揭示前若继续使用其他通货加词，剔除已与新词同族/互斥的过期揭示选项（避免选出重复词缀族）
+        switch action {
+        case .revealRoll, .revealPick: break
+        default:
+            if var u = it.unrevealed, !u.options.isEmpty {
+                u.options.removeAll { familyTaken(it, $0) }
+                it.unrevealed = u
+            }
         }
         return CraftOutcome(item: it, events: log)
     }
@@ -182,8 +191,8 @@ struct CraftEngine: Sendable {
 
     /// 直接把词条加到物品上。
     @discardableResult
-    func add(_ mod: SimMod, to item: inout CraftItem, crafted: Bool = false, desecrated: Bool = false) -> Affix {
-        let a = Affix(id: item.nextId, mod: mod, crafted: crafted, desecrated: desecrated)
+    func add(_ mod: SimMod, to item: inout CraftItem, crafted: Bool = false, desecrated: Bool = false, fractured: Bool = false) -> Affix {
+        let a = Affix(id: item.nextId, mod: mod, fractured: fractured, crafted: crafted, desecrated: desecrated)
         item.nextId += 1
         if mod.side == .prefix { item.prefixes.append(a) } else { item.suffixes.append(a) }
         return a

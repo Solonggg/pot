@@ -6,7 +6,7 @@
  */
 import type { AbstractState } from '../mdp/state'
 import { enumerateActions, type MdpAction, type MdpActionKind } from '../mdp/actions'
-import { baseSideCap, isMagicOnlyBase, supportsSpecialSockets } from '../catalog'
+import { baseSideCap, isDesecratableBase, isMagicOnlyBase, supportsSpecialSockets } from '../catalog'
 import type { CraftRoutePools, TargetAffixSpec } from '../types'
 import { CRAFT_PLUGIN_PACKS, DEFAULT_ENABLED_PACKS, PLUGIN_PACK_BY_ID } from './packs'
 import type { CraftPluginPackId, PluginEnumerateOptions } from './types'
@@ -61,6 +61,7 @@ export function enumeratePluginActions(
   const baseCode = opts.baseCode ?? ''
   const baseCap = baseCode ? baseSideCap(baseCode) : 3
   const magicOnly = baseCode ? isMagicOnlyBase(baseCode) : false
+  const desecratable = baseCode ? isDesecratableBase(baseCode) : true
   const specialSocketsOk = supportsSpecialSockets(baseCode)
   const itemLevel = opts.itemLevel ?? 82
   const allowOmens = enabledPacks.has('omens')
@@ -89,7 +90,7 @@ export function enumeratePluginActions(
     targets,
     effPools,
     allowOmens && !!opts.homogenisingOk,
-    opts.boneFloors ?? [0],
+    desecratable ? (opts.boneFloors ?? [0]) : [],
     baseCap
   )
 
@@ -97,6 +98,7 @@ export function enumeratePluginActions(
   for (const a of raw) {
     if (!allowedKinds.has(a.kind)) continue
     if (magicOnly && !MAGIC_ONLY_KINDS.has(a.kind)) continue
+    if (!desecratable && a.kind === 'desecrate') continue
     if (!specialSocketsOk && (a.kind === 'serle' || a.kind === 'astrid')) continue
     if (a.minFloor && itemLevel < a.minFloor) continue
     if (!allowPerfectTier && a.minFloor && a.minFloor >= 50) continue
@@ -114,7 +116,8 @@ export function enumeratePluginActions(
         allowPerfectTier,
         baseCap,
         magicOnly,
-        itemLevel
+        itemLevel,
+        homogenisingOk: allowOmens && !!opts.homogenisingOk
       })
     )
   }

@@ -48,6 +48,7 @@ export interface CraftPluginPack {
       baseCap: number
       magicOnly: boolean
       itemLevel: number
+      homogenisingOk?: boolean
     }
   ) => MdpAction[]
 }

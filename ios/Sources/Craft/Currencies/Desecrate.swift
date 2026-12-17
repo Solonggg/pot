@@ -62,7 +62,7 @@ extension CraftEngine {
 
     func checkRevealPick(_ item: CraftItem, _ index: Int) -> CraftBlock? {
         guard let u = item.unrevealed, u.options.indices.contains(index) else { return .nothingToReveal }
-        return nil
+        return familyTaken(item, u.options[index]) ? .familyTaken : nil
     }
 
     func applyRevealPick(_ item: inout CraftItem, _ log: inout [CraftEvent], _ index: Int) {

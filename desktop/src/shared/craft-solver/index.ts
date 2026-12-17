@@ -15,7 +15,7 @@ export type {
   TargetTierConstraint,
   TargetTierMode
 } from './types'
-export { analyzeTargets, makeUnknownAffix, modMatchesTarget, stateSignature, tierMatches } from './state'
+export { analyzeTargets, familiesConflict, makeUnknownAffix, modMatchesTarget, splitFamilies, stateSignature, tierMatches } from './state'
 export { eligibleMods, evaluatePoolHit, occupiedFamilies, revealHitChance, targetWeightForTier, type PoolHit } from './pool'
 export type {
   CraftRoute,
@@ -39,6 +39,8 @@ export {
   bonesForBase,
   bonePartFor,
   boneLichOk,
+  isDesecratableBase,
+  contemptNameFor,
   baseSideCap,
   isMagicOnlyBase,
   supportsSpecialSockets,

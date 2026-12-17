@@ -129,8 +129,26 @@ const BONE_JEWELLERY = new Set(['Amulet', 'Ring', 'Belt'])
 const BONE_JEWEL = new Set(['Ruby', 'Emerald', 'Sapphire', 'Diamond', 'Time-Lost Ruby', 'Time-Lost Emerald', 'Time-Lost Sapphire', 'Time-Lost Diamond'])
 const BONE_MAP = new Set(['Waystone Low', 'Waystone Mid', 'Waystone Top'])
 
-/** 物品类目 → 遗骨部位；默认武器/箭袋 = jawbone */
-export function bonePartFor(baseCode: string): BonePart {
+/** 不可亵渎基底（对齐 game.db item_class.bone_part IS NULL 与 iOS CraftCatalog.bonePart） */
+const NON_DESECRATABLE = new Set(['Charm', ...MAGIC_ONLY_BASES])
+
+/** 是否支持深渊遗骨亵渎（药剂、圣物、碑牌、护符均不可亵渎）。 */
+export function isDesecratableBase(baseCode: string): boolean {
+  if (!baseCode) return true
+  if (
+    NON_DESECRATABLE.has(baseCode) ||
+    baseCode.endsWith('Flask') ||
+    baseCode.endsWith('Relic') ||
+    baseCode.endsWith('Tablet')
+  ) {
+    return false
+  }
+  return true
+}
+
+/** 物品类目 → 遗骨部位；不可亵渎基底返回 null，其余武器/箭袋默认 jawbone。 */
+export function bonePartFor(baseCode: string): BonePart | null {
+  if (!isDesecratableBase(baseCode)) return null
   if (BONE_ARMOUR.has(baseCode)) return 'rib'
   if (BONE_JEWELLERY.has(baseCode)) return 'collarbone'
   if (BONE_JEWEL.has(baseCode)) return 'cranium'
@@ -142,6 +160,12 @@ export function bonePartFor(baseCode: string): BonePart {
 export function boneLichOk(baseCode: string): boolean {
   const p = bonePartFor(baseCode)
   return p === 'jawbone' || p === 'collarbone'
+}
+
+/** 液态怨恨（PoE2 1.0.0 珠宝 +1 前/后缀上限）：普通珠宝用 Potent Liquid Contempt，时光珠宝用 Ancient Potent Liquid Contempt。 */
+export function contemptNameFor(baseCode: string): string | null {
+  if (!BONE_JEWEL.has(baseCode)) return null
+  return baseCode.startsWith('Time-Lost') ? 'Ancient Potent Liquid Contempt' : 'Potent Liquid Contempt'
 }
 
 export interface BoneVariant { name: string; part: BonePart; subtype: string; floor: number }
@@ -174,6 +198,7 @@ export const BONE_FLOORS: BoneVariant[] = BONE_VARIANTS.filter((v) => v.floor > 
  */
 export function bonesForBase(baseCode: string): BoneVariant[] {
   const part = bonePartFor(baseCode)
+  if (!part) return []
   return BONE_VARIANTS
     .filter((v) => v.part === part && (v.subtype === 'Preserved' || v.subtype === 'Ancient'))
     .sort((a, b) => a.floor - b.floor)
