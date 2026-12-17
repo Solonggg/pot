@@ -9,14 +9,50 @@
  * author: wangjie
  */
 
+/** 14 类永久奖励世界地图直显图标键（对应 resources/qol/worldmap-badges/<lang>/<key>(_done).png）。 */
+export type CampaignRewardBadgeKey =
+  | 'passive2'
+  | 'spirit30'
+  | 'spirit40'
+  | 'cold10'
+  | 'light10'
+  | 'fire10'
+  | 'life20'
+  | 'life5pct'
+  | 'mana5pct'
+  | 'charm1'
+  | 'venom'
+  | 'defence'
+  | 'tattoos'
+  | 'flask30'
+
+export const CAMPAIGN_REWARD_BADGE_KEYS: readonly CampaignRewardBadgeKey[] = [
+  'passive2',
+  'spirit30',
+  'spirit40',
+  'cold10',
+  'light10',
+  'fire10',
+  'life20',
+  'life5pct',
+  'mana5pct',
+  'charm1',
+  'venom',
+  'defence',
+  'tattoos',
+  'flask30'
+]
+
 export interface CampaignRewardSpec {
   /** 章节（1–6；0 为幕间遗留条目）。 */
   act: 1 | 2 | 3 | 4 | 5 | 6 | 0
+  /** 世界地图直显锻金/暗灰角标键（写入 mappins.datc64@124 WorldMapIcon）。 */
+  badgeKey: CampaignRewardBadgeKey
   /** WorldAreas.Id（可含多个变体，如 G2_8 / G2_8a）。 */
   areaIds: readonly string[]
-  /** 未完成状态的 MapPins.Id（开荒进图前悬浮子图钉可见）。 */
+  /** 未完成状态的 MapPins.Id（开荒进图前传送点世界地图直显亮金角标）。 */
   uncompletedPinIds: readonly string[]
-  /** 已完成状态的 MapPins.Id（完成后如繁中缺译则顺手补全）。 */
+  /** 已完成状态的 MapPins.Id（获得后切换暗灰 ✓ 角标，并顺手补全繁中缺译）。 */
   completedPinIds: readonly string[]
   /** 区域节点名后缀精简标签（控制在 4–8 字内，避免世界地图撑宽）。 */
   tag: { tw: string; cn: string; en: string }
@@ -28,6 +64,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   // —— 第一章 Act 1（5 项永久奖励） ——
   {
     act: 1,
+    badgeKey: 'cold10',
     areaIds: ['G1_2'],
     uncompletedPinIds: ['G1_2_CarrionCrone'],
     completedPinIds: ['G1_2_CarrionCroneSlain'],
@@ -36,6 +73,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 1,
+    badgeKey: 'passive2',
     areaIds: ['G1_11'],
     uncompletedPinIds: ['G1_11_Crowbell'],
     completedPinIds: ['G1_11_CrowbellSlain'],
@@ -48,6 +86,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 1,
+    badgeKey: 'spirit30',
     areaIds: ['G1_12'],
     uncompletedPinIds: ['G1_12_KingInTheMists'],
     completedPinIds: ['G1_12_KingInTheMistsDone'],
@@ -56,6 +95,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 1,
+    badgeKey: 'passive2',
     areaIds: ['G1_13_1'],
     uncompletedPinIds: ['G1_13_1_UnaLute'],
     completedPinIds: ['G1_13_1_UnaLuteDone'],
@@ -68,6 +108,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 1,
+    badgeKey: 'life20',
     areaIds: ['G1_15'],
     uncompletedPinIds: ['G1_15_Candlemass'],
     completedPinIds: ['G1_15_CandlemassSlain'],
@@ -78,6 +119,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   // —— 第二章 Act 2（4 项永久奖励） ——
   {
     act: 2,
+    badgeKey: 'passive2',
     areaIds: ['G2_4_1'],
     uncompletedPinIds: ['G2_4_1_Kabala'],
     completedPinIds: ['G2_4_1_KabalaSlain'],
@@ -90,6 +132,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 2,
+    badgeKey: 'charm1',
     areaIds: ['G2_6'],
     uncompletedPinIds: ['G2_6_FragmentAltar', 'G2_6_FragmentAltarBoth', 'G2_6_FragmentAltarLeft', 'G2_6_FragmentAltarRight'],
     completedPinIds: ['G2_6_FragmentAltarLeftActive', 'G2_6_FragmentAltarRightActive'],
@@ -102,6 +145,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 2,
+    badgeKey: 'passive2',
     areaIds: ['G2_8', 'G2_8a'],
     uncompletedPinIds: ['G2_8_FinalLetter'],
     completedPinIds: ['G2_8_FinalLetterDone'],
@@ -114,6 +158,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 2,
+    badgeKey: 'light10',
     areaIds: ['G2_9_2'],
     uncompletedPinIds: ['G2_9_2_LightningShrine'],
     completedPinIds: ['G2_9_2_LightningShrineDone'],
@@ -128,6 +173,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   // —— 第三章 Act 3（5 项永久奖励） ——
   {
     act: 3,
+    badgeKey: 'passive2',
     areaIds: ['G3_3'],
     uncompletedPinIds: ['G3_3_Silverback'],
     completedPinIds: ['G3_3_SilverbackSlain'],
@@ -140,6 +186,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 3,
+    badgeKey: 'venom',
     areaIds: ['G3_4'],
     uncompletedPinIds: ['G3_4_DenOfSnakes'],
     completedPinIds: ['G3_4_DenOfSnakesDoneReward1', 'G3_4_DenOfSnakesDoneReward2', 'G3_4_DenOfSnakesDoneReward3'],
@@ -152,6 +199,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 3,
+    badgeKey: 'fire10',
     areaIds: ['G3_6_1'],
     uncompletedPinIds: ['G3_6_1_Blackjaw'],
     completedPinIds: ['G3_6_1_BlackjawSlain'],
@@ -160,6 +208,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 3,
+    badgeKey: 'spirit30',
     areaIds: ['G3_7'],
     uncompletedPinIds: ['G3_7_Ignagduk'],
     completedPinIds: ['G3_7_IgnagdukSlain'],
@@ -168,6 +217,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 3,
+    badgeKey: 'passive2',
     areaIds: ['G3_16'],
     uncompletedPinIds: ['G3_16_BloodSacrifice'],
     completedPinIds: ['G3_16_BloodSacrificeDone'],
@@ -182,6 +232,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   // —— 第四章 Act 4（6 项永久奖励 / 5 区域） ——
   {
     act: 4,
+    badgeKey: 'passive2',
     areaIds: ['G4_1_1'],
     uncompletedPinIds: ['G4_1_1_BlindBeast'],
     completedPinIds: ['G4_1_1_BlindBeastSlain'],
@@ -194,6 +245,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 4,
+    badgeKey: 'defence',
     areaIds: ['G4_3_1'],
     uncompletedPinIds: ['G4_3_1_GreatWhiteOne'],
     completedPinIds: ['G4_3_1_GreatWhiteOneSlain1', 'G4_3_1_GreatWhiteOneSlain2'],
@@ -206,6 +258,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 4,
+    badgeKey: 'mana5pct',
     areaIds: ['G4_4_1'],
     uncompletedPinIds: ['G4_4_1_NavaliReward'],
     completedPinIds: ['G4_4_1_NavaliRewardEarned'],
@@ -214,6 +267,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 4,
+    badgeKey: 'passive2',
     areaIds: ['G4_4_2'],
     uncompletedPinIds: ['G4_4_2_YamaBoss'],
     completedPinIds: ['G4_4_2_YamaBossSlain'],
@@ -226,6 +280,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 4,
+    badgeKey: 'tattoos',
     areaIds: [], // 与 YamaBoss 同属 G4_4_2，区域名已合并标注「+2天賦·刺青」
     uncompletedPinIds: ['G4_4_2_Tattoos'],
     completedPinIds: ['G4_4_2_TattoosApplied'],
@@ -238,6 +293,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 4,
+    badgeKey: 'flask30',
     areaIds: ['G4_5_1', 'G4_5_2'],
     uncompletedPinIds: ['G4_5_1GoddessOfJustice'],
     completedPinIds: ['G4_5_1GoddessOfJusticeActive1', 'G4_5_1GoddessOfJusticeActive2'],
@@ -252,6 +308,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   // —— 第五章 Act 5（4 项永久奖励） ——
   {
     act: 5,
+    badgeKey: 'life5pct',
     areaIds: ['G5_3_1'],
     uncompletedPinIds: ['G5_3_1_Waterwheel'],
     completedPinIds: ['G5_3_1_WaterwheelDone'],
@@ -264,6 +321,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 5,
+    badgeKey: 'passive2',
     areaIds: ['G5_4'],
     uncompletedPinIds: ['G5_4_Boss'],
     completedPinIds: ['G5_4_BossDone'],
@@ -276,6 +334,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 5,
+    badgeKey: 'passive2',
     areaIds: ['G5_6'],
     uncompletedPinIds: ['G5_6_Boss'],
     completedPinIds: ['G5_6_BossDone'],
@@ -288,6 +347,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   },
   {
     act: 5,
+    badgeKey: 'spirit40',
     areaIds: ['G5_8_2'],
     uncompletedPinIds: ['G5_8_2_Boss'],
     completedPinIds: ['G5_8_2_BossDone'],
@@ -298,6 +358,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   // —— 第六章 Act 6（1 项永久奖励） ——
   {
     act: 6,
+    badgeKey: 'passive2',
     areaIds: ['G6_5'],
     uncompletedPinIds: ['G6_5_Boss'],
     completedPinIds: ['G6_5_BossDone'],
@@ -312,6 +373,7 @@ export const CAMPAIGN_PERMANENT_REWARDS: readonly CampaignRewardSpec[] = [
   // —— 幕间遗留图钉（若存在对应图钉行则同步标记） ——
   {
     act: 0,
+    badgeKey: 'life5pct',
     areaIds: [],
     uncompletedPinIds: ['P2_1_Titan'],
     completedPinIds: ['P2_1_TitanComplete'],

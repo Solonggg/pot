@@ -25,6 +25,8 @@
     "builds:sync-ninja": "node pipeline/build-builds/sync-ninja.mjs",
     "pipeline:items": "node pipeline/build-items/index.mjs",
     "pipeline:ui-assets": "node pipeline/fetch-ui-assets/index.mjs",
+    "pipeline:worldmap-badges": "node pipeline/build-worldmap-badges/index.mjs",
+    "pipeline:campaign-layouts": "node pipeline/build-campaign-layouts/index.mjs",
     "pipeline:migrate-v5": "node pipeline/migrate-v5.mjs",
     "pipeline:manifest": "node pipeline/build-manifest.mjs",
     "patch:radar": "node pipeline/patch-radar.mjs",

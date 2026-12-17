@@ -128,7 +128,8 @@
       "columns": {
         "Id": { "offset": 0, "type": "string" },
         "Name": { "offset": 40, "type": "string", "localized": true },
-        "FlavourText": { "offset": 48, "type": "string", "localized": true }
+        "FlavourText": { "offset": 48, "type": "string", "localized": true },
+        "WorldMapIcon": { "offset": 124, "type": "string" }
       }
     },
     "MinimapIcons": {

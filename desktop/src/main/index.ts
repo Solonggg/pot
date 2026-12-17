@@ -13,6 +13,7 @@ import { registerGamefilesIpc, warmFxCache } from './gamefiles'
 import { registerDataSyncIpc } from './datasync'
 import { registerIconScheme, registerIconProtocol } from './icons'
 import { registerNavIpc, reconfigureNavHud, openNavHud, closeNavHud, disposeNavHud } from './nav/hud-window'
+import { openMinimapOverlayShot } from './nav/minimap-overlay'
 
 // scheme 必须在 app ready 前声明
 registerIconScheme()
@@ -117,7 +118,12 @@ app.whenReady().then(() => {
   ensureGameData().catch(() => {})
   // 物价后台同步调度：读 settings，缺失/超 4h 立即异步同步 + 30min tick（autoSyncPrices=false 不调度）
   pricesSync.schedule()
-  if (SHOT_PATH && SHOT_HUD) {
+  if (SHOT_PATH && process.env['POT_SHOT_OVERLAY']) {
+    const area = process.env['POT_SHOT_AREA'] || 'G1_11'
+    const rawLang = process.env['POT_SHOT_LANG']
+    const lang: 'cn' | 'tw' | 'en' = rawLang === 'tw' || rawLang === 'en' ? rawLang : 'cn'
+    openMinimapOverlayShot(SHOT_PATH, area, lang)
+  } else if (SHOT_PATH && SHOT_HUD) {
     openNavHud(SHOT_PATH)
   } else {
     mainWindow = createMainWindow()

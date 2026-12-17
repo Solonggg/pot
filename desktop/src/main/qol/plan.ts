@@ -23,8 +23,15 @@ import {
   stripCameraCallsBytes
 } from './transforms'
 import { CX_CATEGORIES_EN, cxCategoriesPath, injectCxTabIcons } from './cx-tab-icons'
-import { campaignRewardPaths, injectCampaignMapPins, injectCampaignWorldAreas } from './campaign-rewards'
-import { boostMinimapIcons, MINIMAP_ICONS_PATH } from './minimap-icons'
+import {
+  buildCampaignRewardBadgeAdditions,
+  campaignRewardPaths,
+  injectCampaignMapPins,
+  injectCampaignMapPinsBase,
+  injectCampaignWorldAreas
+} from './campaign-rewards'
+import { boostMinimapIconsWithAtlas, MINIMAP_ICONS_PATH } from './minimap-icons'
+import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from './minimap-atlas'
 import {
   inspectFontBuffer,
   patchBaseUiSettingsXml,
@@ -104,6 +111,7 @@ export interface QolPlanInput {
  */
 export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<PatchPlan> {
   const reps: Replacement[] = []
+  const additions: Replacement[] = []
 
   // overlay 中已改写的路径 → 磁盘 srcFile（fx .ot/.otc + atlas worldareas），供 qol 复合叠加。
   const overlayByPath = new Map<string, string>()
@@ -216,7 +224,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     if (after) reps.push({ path: locPath, srcFile: io.writeTemp('currencyexchangecategories.datc64', after) })
   }
 
-  // ---- E. 战役世界地图永久奖励标记（A 方案：worldareas + mappins，复合 atlas 对 worldareas 的改动） ----
+  // ---- E. 战役世界地图永久奖励标记（A1 方案：直显锻金/暗灰 BC7 角标 + worldareas + 双表 mappins） ----
   if (input.campaignRewards) {
     const clientLang = input.clientLang ?? 'traditional chinese'
     const p = campaignRewardPaths(clientLang)
@@ -240,15 +248,32 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     const pinsLocBuf = p.pinsLoc === p.pinsEn ? pinsEnBuf : io.readFile(pinsLocDisk)
     const pinsAfter = injectCampaignMapPins(pinsEnBuf, pinsLocBuf, clientLang, undefined, input.datSchema)
     if (pinsAfter) reps.push({ path: p.pinsLoc, srcFile: io.writeTemp('campaign_mappins.datc64', pinsAfter) })
+
+    // 非英文客户端同步改写英文基准表 mappins.datc64 的 WorldMapIcon@124，保证引擎无论读哪张表都命中新角标
+    if (p.pinsLoc !== p.pinsEn) {
+      const pinsEnAfter = injectCampaignMapPinsBase(pinsEnBuf, undefined, input.datSchema)
+      if (pinsEnAfter) reps.push({ path: p.pinsEn, srcFile: io.writeTemp('campaign_mappins_en.datc64', pinsEnAfter) })
+    }
+
+    // 写入 14 类未获得(亮锻金) + 已获得(暗灰✓) 108×108 BC7 贴图 (.dds + .dds.header)
+    for (const badge of buildCampaignRewardBadgeAdditions(clientLang)) {
+      const tmpName = `wm_${badge.path.split('/').pop() ?? 'badge.dds'}`
+      additions.push({ path: badge.path, srcFile: io.writeTemp(tmpName, badge.data) })
+    }
   }
 
-  // ---- E2. 图内小地图关键导航图标强化（出入口/传送点/任务/Boss 放大 + 边缘指针 + 全图距离） ----
+  // ---- E2. 图内小地图关键导航图标强化（280+ 图标放大/边缘箭头/全图距离 + player.dds 原位重绘） ----
   if (input.minimapIconsBoost) {
-    const ex = await io.extract([MINIMAP_ICONS_PATH])
+    const ex = await io.extract([MINIMAP_ICONS_PATH, MINIMAP_ATLAS_PATH])
     const disk = ex[MINIMAP_ICONS_PATH]
     if (!disk) throw new Error('小地图图标强化：minimapicons.datc64 缺失，可能版本未适配，请关闭该开关或等待更新')
-    const after = boostMinimapIcons(io.readFile(disk), undefined, input.datSchema)
-    if (after) reps.push({ path: MINIMAP_ICONS_PATH, srcFile: io.writeTemp('minimapicons.datc64', after) })
+    const res = boostMinimapIconsWithAtlas(io.readFile(disk), undefined, input.datSchema)
+    if (res.dat) reps.push({ path: MINIMAP_ICONS_PATH, srcFile: io.writeTemp('minimapicons.datc64', res.dat) })
+    const atlasDisk = ex[MINIMAP_ATLAS_PATH]
+    if (atlasDisk && res.atlasPatches.length > 0) {
+      const atlasAfter = patchMinimapIconAtlas(io.readFile(atlasDisk), res.atlasPatches)
+      if (atlasAfter) reps.push({ path: MINIMAP_ATLAS_PATH, srcFile: io.writeTemp('minimap_player.dds', atlasAfter) })
+    }
   }
 
   // ---- F. 客户端字体替换（semibold 内置免导字体 / custom 本地 .ttf/.otf） ----
@@ -312,5 +337,9 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     }
   }
 
-  return { replacements: reps, bundleName: input.bundleName ?? 'Pot' }
+  return {
+    replacements: reps,
+    ...(additions.length ? { additions } : {}),
+    bundleName: input.bundleName ?? 'Pot'
+  }
 }

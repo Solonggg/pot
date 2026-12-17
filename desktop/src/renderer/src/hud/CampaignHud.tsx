@@ -15,6 +15,7 @@ import {
   type CompassHint
 } from '@shared/campaign-nav'
 import type { NavHudState } from '@shared/ipc'
+import type { MinimapOverlayState } from '@shared/campaign-layouts'
 
 type Lang = 'cn' | 'tw' | 'en'
 type ActNum = 1 | 2 | 3 | 4 | 5 | 6
@@ -40,6 +41,13 @@ const COPY: Record<
     collapseTitle: string
     expandTitle: string
     closeTitle: string
+    scanBtn: string
+    scanningBtn: string
+    clearBtn: string
+    scanMatched: (pct: number, n: number) => string
+    scanNoContour: string
+    scanLowConf: (pct: number) => string
+    scanNoTpl: string
     compass: Record<CompassHint, string>
   }
 > = {
@@ -54,12 +62,19 @@ const COPY: Record<
     detectedPrefix: '当前进图：',
     logLinked: 'Client.txt 已连',
     logMissing: '未连日志',
-    hotkeys: 'Alt+Shift+N 显隐 · L 穿透',
+    hotkeys: 'Alt+Shift+N 显隐 · L 穿透 · M 标图',
     lockTitle: '锁定鼠标穿透 (Alt+Shift+L)',
     unlockTitle: '解除鼠标穿透 (Alt+Shift+L)',
     collapseTitle: '收起',
     expandTitle: '展开',
     closeTitle: '关闭浮窗',
+    scanBtn: '扫描 Tab 小地图标注',
+    scanningBtn: '正在识别地形轮廓…',
+    clearBtn: '清除',
+    scanMatched: (pct, n) => `已标 ${n} 处 (${pct}%)`,
+    scanNoContour: '未见 Tab 地图轮廓',
+    scanLowConf: (pct) => `置信度低 (${pct}%)`,
+    scanNoTpl: '无此区模板',
     compass: {
       N: '正北',
       NE: '东北',
@@ -85,12 +100,19 @@ const COPY: Record<
     detectedPrefix: '目前進圖：',
     logLinked: 'Client.txt 已連',
     logMissing: '未連日誌',
-    hotkeys: 'Alt+Shift+N 顯隱 · L 穿透',
+    hotkeys: 'Alt+Shift+N 顯隱 · L 穿透 · M 標圖',
     lockTitle: '鎖定滑鼠穿透 (Alt+Shift+L)',
     unlockTitle: '解除滑鼠穿透 (Alt+Shift+L)',
     collapseTitle: '收起',
     expandTitle: '展開',
     closeTitle: '關閉浮窗',
+    scanBtn: '掃描 Tab 小地圖標註',
+    scanningBtn: '正在識別地形輪廓…',
+    clearBtn: '清除',
+    scanMatched: (pct, n) => `已標 ${n} 處 (${pct}%)`,
+    scanNoContour: '未見 Tab 地圖輪廓',
+    scanLowConf: (pct) => `信心度低 (${pct}%)`,
+    scanNoTpl: '無此區模板',
     compass: {
       N: '正北',
       NE: '東北',
@@ -116,12 +138,19 @@ const COPY: Record<
     detectedPrefix: 'Entered: ',
     logLinked: 'Client.txt live',
     logMissing: 'No log',
-    hotkeys: 'Alt+Shift+N Show · L Lock',
+    hotkeys: 'Alt+Shift+N HUD · L Lock · M Map',
     lockTitle: 'Enable click-through (Alt+Shift+L)',
     unlockTitle: 'Disable click-through (Alt+Shift+L)',
     collapseTitle: 'Collapse',
     expandTitle: 'Expand',
     closeTitle: 'Close HUD',
+    scanBtn: 'Scan Tab Minimap',
+    scanningBtn: 'Scanning silhouette…',
+    clearBtn: 'Clear',
+    scanMatched: (pct, n) => `${n} pins (${pct}%)`,
+    scanNoContour: 'No Tab map contour',
+    scanLowConf: (pct) => `Low match (${pct}%)`,
+    scanNoTpl: 'No template',
     compass: {
       N: 'N',
       NE: 'NE',
@@ -162,6 +191,7 @@ export function CampaignHud({ initialState }: { initialState?: Partial<NavHudSta
     ...initialState
   }))
   const [collapsed, setCollapsed] = useState(false)
+  const [overlay, setOverlay] = useState<MinimapOverlayState | null>(null)
 
   useEffect(() => {
     const api = window.pot?.nav
@@ -170,12 +200,19 @@ export function CampaignHud({ initialState }: { initialState?: Partial<NavHudSta
     void api.status().then((s) => {
       if (active) setHudState(s)
     })
+    void api.overlayStatus?.().then((ov) => {
+      if (active) setOverlay(ov)
+    })
     const off = api.onState((s) => {
       if (active) setHudState(s)
+    })
+    const offOv = api.onOverlayState?.((ov) => {
+      if (active) setOverlay(ov)
     })
     return () => {
       active = false
       off()
+      offOv?.()
     }
   }, [])
 
@@ -213,6 +250,28 @@ export function CampaignHud({ initialState }: { initialState?: Partial<NavHudSta
   const closeHud = (): void => {
     void window.pot?.nav?.close()
   }
+
+  const scanMinimap = (): void => {
+    void window.pot?.nav?.overlayScan?.(guide.areaId)
+  }
+
+  const clearMinimap = (): void => {
+    void window.pot?.nav?.overlayClear?.()
+  }
+
+  const ovPct = overlay ? Math.round(overlay.confidence * 100) : 0
+  const ovBadge =
+    overlay && overlay.active && !overlay.scanning
+      ? overlay.status === 'matched'
+        ? copy.scanMatched(ovPct, overlay.markers.length)
+        : overlay.status === 'no-contour'
+          ? copy.scanNoContour
+          : overlay.status === 'low-confidence'
+            ? copy.scanLowConf(ovPct)
+            : overlay.status === 'no-template'
+              ? copy.scanNoTpl
+              : null
+      : null
 
   return (
     <div
@@ -327,6 +386,32 @@ export function CampaignHud({ initialState }: { initialState?: Partial<NavHudSta
                 </span>
               </div>
             )}
+
+            <div className="nav-hud-scan-row">
+              <button
+                type="button"
+                className="nav-hud-scan-btn"
+                disabled={!!overlay?.scanning}
+                onClick={scanMinimap}
+                title="Alt+Shift+M"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <span>{overlay?.scanning ? copy.scanningBtn : copy.scanBtn}</span>
+              </button>
+              {overlay?.active && (
+                <button type="button" className="nav-hud-clear-btn" onClick={clearMinimap}>
+                  {copy.clearBtn}
+                </button>
+              )}
+              {ovBadge && (
+                <span className="nav-hud-scan-status" data-status={overlay?.status}>
+                  {ovBadge}
+                </span>
+              )}
+            </div>
           </div>
 
           <main className="nav-hud-body">

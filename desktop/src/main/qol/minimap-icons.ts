@@ -1,64 +1,233 @@
 /**
  * 图内小地图导航（第一层 · 游戏内原生 Bundles2 强化）：
- * 改写 data/balance/minimapicons.datc64（1.0.0 实测 1244 行、rowLen=42），
- * 仅对「区域出入口 / 传送点 / 任务与永久奖励物件 / Boss / 核心机制」21 个关键图标行做原位数值增强：
- *   - MinimapIconRadius (i32@8)  : 提升至 ≥3（角落小地图更醒目）
- *   - LargemapIconRadius (i32@12): 提升至 ≥4（Tab 大地图一眼定位）
- *   - LimitVisibility (u8@16)    : 置 0（发现后不再随走远隐去）
- *   - ShowAtEdge (u8@17)         : 置 1（未在当前屏幕视野时在地图边缘显示方向指针）
- *   - DisplayDistance (u32@18)   : 提升至 ≥100000（对齐 BossSummoningLocationActive 全图可见距离）
  *
- * 严守零读内存边界：仅改静态客户端数据表，不改变变长区与行宽，一键完整还原。
+ * 1. 改写 `data/balance/minimapicons.datc64`（1.0.0 实测 1244 行、rowLen=42）：
+ *    从旧版仅 21 个 PoE1 遗留 ID 全面升级为覆盖 PoE2 1.0 全部 ~280+ 真实图标行：
+ *      - 区域出入口与传送门（Entrance / EntrancePortal / LabyrinthDoor / 各章大门）
+ *      - 传送点与全部检查点（Waypoint / Checkpoint / CheckpointNotActive / BossCheckpointActive）
+ *      - 1–6 章全部 25 项永久属性奖励 Boss 与地标物件（CroneActive / CrowbellActive / UnaLute /
+ *        GargoyleActive / KabalaActive / SilverbackBlackfistBossActive / SnakePitBossActive /
+ *        BlackjawBossActive / IgnagdukBossActive / IsleOfKinBossActive / G4_* / G5_3_1_WaterwheelActive /
+ *        G5_4_BossActive / G5_6_BossActive / G5_8_2_BossActive / G6_5_BossActive 等）
+ *      - 全部章节与异界征服者首领、神殿、精华、裂隙、祭坛、远征、保险箱与活跃区域地标
+ *    统一原位强化：
+ *      - MinimapIconRadius (i32@8)  → ≥4（角落小地图醒目放大）
+ *      - LargemapIconRadius (i32@12)→ ≥5（Tab 全图一眼定位）
+ *      - LimitVisibility (u8@16)    → 0（发现后永不随走远淡出）
+ *      - ShowAtEdge (u8@17)         → 1（在屏幕视野外时于边缘持续给出方向箭头）
+ *      - DisplayDistance (u32@18)   → ≥100000（全图可见距离）
+ *
+ * 2. 联动 `minimap-atlas.ts` 原位重绘 `art/2dart/minimap/player.dds`：
+ *    返回全部命中行的 `(rowIndex, style)` 清单，把出入口 / 传送点检查点 / 永久奖励 / 首领
+ *    4 类图标原位替换为高对比描边符号（翡翠出口门 / 天青信标 / 锻金四角星 / 绯红首领标）。
+ *
+ * 严守零读内存边界：仅改静态客户端数据表与图标图集，一键完整还原。
  * author: wangjie
  */
 import type { DatSchemaFile } from '@shared/datc64/schema-reader'
 import { parseDat, readCellString, type StringColumn } from '../l10n/datc64'
 import { assertDatTableCanary, schemaColOffset } from '../l10n/dat-schema'
+import type { MinimapAtlasPatch, MinimapAtlasStyle } from './minimap-atlas'
 
 export const MINIMAP_ICONS_PATH = 'data/balance/minimapicons.datc64'
 
-/** 仅强化导航与永久奖励/Boss/关键机制图标，避免普通小怪与杂项干扰画面。 */
-export const BOOSTED_MINIMAP_ICON_IDS: ReadonlySet<string> = new Set([
-  // 区域出入口与传送门
+export type MinimapIconCategory = MinimapAtlasStyle | 'landmark'
+
+/** 区域出入口与传送门（重绘为翡翠绿高对比出口门；玩家城镇传送门 Portal 仅放大不换图，保持蓝色区分）。 */
+const EXIT_REPAINT_IDS: ReadonlySet<string> = new Set([
   'Entrance',
   'EntrancePortal',
   'LabyrinthDoor',
-  'Portal',
   'SynthesisFragmentEntrance',
-  // 传送点与检查点
+  'ExpeditionCavernEntrance',
+  'TitanGrottoEntranceActive',
+  'GateMechanismActive',
+  'G5_10_GateActive',
+  'G6_1_OrianaEntranceActive'
+])
+
+/** 传送点与检查点（重绘为天青蓝菱形信标）。 */
+const WAYPOINT_REPAINT_IDS: ReadonlySet<string> = new Set([
   'Waypoint',
   'YellowWaypoint',
   'DelveWaypoint',
+  'Checkpoint',
+  'CheckpointNotActive',
   'BossCheckpointActive',
-  // 任务、永久奖励物件与 Boss
+  'BossSummoningLocationActive'
+])
+
+/** 1–6 章全部 25 项永久属性奖励对应的图内 Boss / 祭坛 / 物件图标（重绘为锻金四角星）。 */
+const REWARD_REPAINT_IDS: ReadonlySet<string> = new Set([
+  // Act 1: 贝伊拉(+10%冰抗) / 鸦铃(+2天赋) / 乌娜的鲁特琴(+2天赋) / 烛光(+20生命)
+  'CroneActive',
+  'CrowbellActive',
+  'UnaLute',
+  'FarmlandsUnasHutLandmarkActive',
+  'GargoyleActive',
+  // Act 2: 卡巴拉(+2天赋) / 圣物祭坛(+1护符栏) / 遗书(+2天赋) / 卡洛翰姐妹神殿(+10%电抗)
+  'KabalaActive',
+  'MedallionUI',
+  'LetterGlyph',
+  'SacredSpiresShrineLandmarkActive',
+  // Act 3: 神威银拳(+2天赋) / 蛇穴毒药(3选1) / 黑颚(+10%火抗) / 尹娜杜克(+30精魂) / 血牺(+2天赋)
+  'SilverbackBlackfistBossActive',
+  'SnakePitBossActive',
+  'SnakePitLandmarkActive',
+  'BlackjawBossActive',
+  'IgnagdukBossActive',
+  'AggoratSacrificialHeartLandmarkActive',
+  // Act 4: 眼盲巨兽(+2天赋) / 大白鲨(防御专精) / 娜瓦莉(+5%魔力) / 白之亚玛(+2天赋) / 先祖刺青 / 正义女神(药剂+30%)
+  'IsleOfKinBossActive',
+  'G4_3_1_BossActive',
+  'G4_4_1WaterfallLandmarkActive',
+  'G4_4_2BossActive',
+  'G4_4_2_YamaActive',
+  'G4_4_2_Encounter_ValakoTribeActive',
+  'G4_4_2_Encounter_TasalioTribeActive',
+  'G4_4_2_Encounter_NgamahuTribeActive',
+  'G4_5_2GoddessOfJusticeObjectActive',
+  'G4_5_2GoddessOfJusticeLandmarkActive',
+  // Act 5: 蓄水池水车(+5%生命) / 血肉剧场(+2天赋) / 萨克斯(+2天赋) / 凋落根源(+40精魂)
+  'G5_3_1_WaterwheelActive',
+  'G5_4_BossActive',
+  'G5_6_BossActive',
+  'G5_8_2_BossActive',
+  // Act 6: 破碎者教堂(+2天赋)
+  'G6_5_BossActive',
+  // 幕间: 熔岩神殿(+5%生命)
+  'P2_1_TitansHeadAnvilActive'
+])
+
+/** 常规章节与异界首领（重绘为绯红首领标；永久奖励首领优先命中 REWARD_REPAINT_IDS）。 */
+const BOSS_REPAINT_IDS: ReadonlySet<string> = new Set([
+  'UniqueMonsterAlive',
+  'ConquerorsBossActive',
+  'ConquerorsEncounter',
+  'MillerActive',
+  'MudBurrowerActive',
+  'RustObeliskActive',
+  'HusbandActive',
+  'WifeActive',
+  'ExecutionerActive',
+  'CountActive',
+  'RathbreakerActive',
+  'BalbalaActive',
+  'LimActive',
+  'PerennialHumanActive',
+  'BeetleBossActive',
+  'ForsakenSonActive',
+  'MastodonActive',
+  'TitanActive',
+  'TorGulActive',
+  'RudjaActive',
+  'PerennialCorruptedActive',
+  'RootdredgeBossActive',
+  'XyclucianBossActive',
+  'ZicoatlBossActive',
+  'GoldcrushBossActive',
+  'QueenOfFilthBossActive',
+  'KaazuliBossActive',
+  'ViperNapuatziBossActive',
+  'DoryaniBossActive',
+  'GrimTangleBossActive',
+  'GraveyardBossActive',
+  'VolcanicWarrensBossActive',
+  'SolitaryConfinementBossActive',
+  'WildBreachBossActive',
+  'BreachBoss',
+  'ExpeditionBoss'
+])
+
+/** 仅放大/边缘常驻/全图距离、但保留原版特色艺术图案的关键任务与玩法机制图标。 */
+const LANDMARK_BOOST_IDS: ReadonlySet<string> = new Set([
+  'Portal',
   'QuestObject',
   'QuestItem',
   'QuestObjectNonQuest',
-  'UniqueMonsterAlive',
-  'BossSummoningLocationActive',
   'MissionTarget',
-  // 核心图内玩法地标
   'Shrine',
   'ShrineActive',
   'Essence',
   'Breach',
   'UltimatumAltar',
-  'ExpeditionDetonator'
+  'ExpeditionDetonator',
+  'RitualRune',
+  'Strongbox',
+  'DeliriumMirror',
+  'AbyssPitActive',
+  'AbyssCrackActive',
+  'AbyssChestActive',
+  'RogueExile',
+  'RuneMarkersActive',
+  'CorruptionAltarActive',
+  'AtlasAnomalyEzomyte',
+  'AtlasAnomalyKarui',
+  'AtlasAnomalyMaraketh',
+  'AtlasAnomalyVaal'
 ])
 
-const TARGET_MINIMAP_RADIUS = 3
-const TARGET_LARGEMAP_RADIUS = 4
-const TARGET_DISPLAY_DISTANCE = 100000
+/** 兼容导出：显式列出的核心导航图标全集（此外还通过模式规则自动涵盖全部 G1_–G6_ 与 Incursion 活跃地标）。 */
+export const BOOSTED_MINIMAP_ICON_IDS: ReadonlySet<string> = new Set([
+  ...EXIT_REPAINT_IDS,
+  ...WAYPOINT_REPAINT_IDS,
+  ...REWARD_REPAINT_IDS,
+  ...BOSS_REPAINT_IDS,
+  ...LANDMARK_BOOST_IDS
+])
+
+/** 已完成/失活/死亡状态后缀：一律不强化、不常驻边缘，避免打完后残影干扰。 */
+const INACTIVE_SUFFIX_RE = /(Inactive|Deactive|Deactivated|Dead|Done|Slain|Complete|Completed|Defeated|Finished|Used|Opened|Claimed)$/i
 
 /**
- * 强化 minimapicons.datc64 关键导航图标（纯函数，无 IO）。
- * 返回新 Buffer；若无任何行改动（幂等）返回 null。
+ * 判定单个 `minimapicons.datc64` 图标 ID 所属导航类别：
+ *   - `'exit' | 'waypoint' | 'reward' | 'boss'`：放大 + 全图距离 + 边缘箭头 + `player.dds` 原位重绘高对比符号；
+ *   - `'landmark'`：放大 + 全图距离 + 边缘箭头，保留原版特色图标；
+ *   - `null`：普通小怪/杂项/已失活状态，保持原样不动。
  */
-export function boostMinimapIcons(
+export function classifyMinimapIcon(id: string): MinimapIconCategory | null {
+  if (!id || INACTIVE_SUFFIX_RE.test(id)) return null
+  if (EXIT_REPAINT_IDS.has(id)) return 'exit'
+  if (WAYPOINT_REPAINT_IDS.has(id)) return 'waypoint'
+  if (REWARD_REPAINT_IDS.has(id)) return 'reward'
+  if (BOSS_REPAINT_IDS.has(id)) return 'boss'
+  if (LANDMARK_BOOST_IDS.has(id)) return 'landmark'
+
+  // 1.0 章节动态命名规则：G1_..G6_ 与 P2_ 活跃 Boss / 入口 / 支线地标自动纳入，抗小版本新增行
+  if (/^(G[1-6]|P2)_.*Active$/.test(id)) {
+    if (/(Entrance|Gate)Active$/.test(id)) return 'exit'
+    if (/BossActive$/.test(id)) return 'boss'
+    return 'landmark'
+  }
+  // 其他章节活跃首领/秘境/异界征服者与瓦尔神庙活跃房间
+  if (/BossActive$/.test(id)) return 'boss'
+  if (/(LandmarkActive|SecretActive|EncounterActive)$/.test(id)) return 'landmark'
+  if (/^Incursion.+Active$/.test(id) && !/BiomeRoom/.test(id)) return 'landmark'
+
+  return null
+}
+
+export const TARGET_MINIMAP_RADIUS = 4
+export const TARGET_LARGEMAP_RADIUS = 5
+export const TARGET_DISPLAY_DISTANCE = 100000
+
+export interface MinimapIconsBoostResult {
+  /** 改写后的 minimapicons.datc64；若所有目标行已满足参数（幂等）则为 null。 */
+  dat: Buffer | null
+  /** 全部需在 player.dds 中原位重绘的格子列表（按 minimapicons.datc64 真实行下标定位）。 */
+  atlasPatches: MinimapAtlasPatch[]
+  /** 总强化图标行数（含 landmark）。 */
+  boostedCount: number
+}
+
+/**
+ * 强化 `minimapicons.datc64` 关键导航图标，并返回需同步重绘的 `player.dds` 图集格子清单（纯函数，无 IO）。
+ */
+export function boostMinimapIconsWithAtlas(
   buf: Buffer,
-  targetIds: ReadonlySet<string> = BOOSTED_MINIMAP_ICON_IDS,
+  targetIds?: ReadonlySet<string>,
   schema?: DatSchemaFile | null
-): Buffer | null {
+): MinimapIconsBoostResult {
   const table = parseDat(buf)
   if (schema) {
     assertDatTableCanary('MinimapIcons', table, schema)
@@ -77,11 +246,19 @@ export function boostMinimapIcons(
 
   const colId: StringColumn = { name: 'Id', offset: offId }
   const out = Buffer.from(buf)
+  const atlasPatches: MinimapAtlasPatch[] = []
   let changed = 0
+  let boostedCount = 0
 
   for (let r = 0; r < table.rowCount; r++) {
     const id = readCellString(table, r, colId)
-    if (!targetIds.has(id)) continue
+    const cat = targetIds ? (targetIds.has(id) ? (classifyMinimapIcon(id) ?? 'landmark') : null) : classifyMinimapIcon(id)
+    if (!cat) continue
+
+    boostedCount++
+    if (cat !== 'landmark') {
+      atlasPatches.push({ rowIndex: r, style: cat })
+    }
 
     const base = table.fixedStart + r * table.rowLen
     let rowDirty = false
@@ -110,5 +287,20 @@ export function boostMinimapIcons(
     if (rowDirty) changed++
   }
 
-  return changed > 0 ? out : null
+  return {
+    dat: changed > 0 ? out : null,
+    atlasPatches,
+    boostedCount
+  }
+}
+
+/**
+ * 强化 minimapicons.datc64 关键导航图标（向后兼容简写，仅返回改写后的 Buffer；幂等返回 null）。
+ */
+export function boostMinimapIcons(
+  buf: Buffer,
+  targetIds?: ReadonlySet<string>,
+  schema?: DatSchemaFile | null
+): Buffer | null {
+  return boostMinimapIconsWithAtlas(buf, targetIds, schema).dat
 }
