@@ -49,18 +49,44 @@ export const MINIMAP_ROLE_SENTINEL_RGB: Record<MinimapTileRole, readonly [number
 
 /**
  * GGG PoE2 1.0 原生 4×4 非压缩 RGBA8 `.dds.header` 固定 156 字节前缀
- * （经对标 `art/textures/misc/map.dds.header` 与 `map_areatransition.dds.header` 确认 0..155 逐字节一致：
+ * （经对标 `art/textures/misc/map.dds.header` 与 `map_areatransition.dds.header` 确认 0..155 逐字节一致，
+ *  SHA-256 = `5d5764cce373be83055f00e1f5538329321622723112e938b222f3fbe927155b`：
  *  28 B PoE2 v3 头 [4×4, 3 mips, comp=0xcd] + 128 B 传统 RGBA8 DDS 头；后续紧跟 16+4+1=21 个 RGBA8 像素 = 84 B，总长 240 B）。
  */
-const POE2_4X4_DDS_HEADER_PREFIX = Buffer.from(
-  '03000000040000000400000003000000cd000000d4000000ac000000' +
-    '444453207c0000000f10020004000000040000001000000001000000' +
-    '03000000000000000000000000000000000000000000000000000000' +
-    '00000000000000000000000000000000000000000000000020000000' +
-    '410000000000000020000000ff00000000ff00000000ff00000000ff' +
-    '0810400000000000000000000000000000000000',
-  'hex'
-)
+function buildPoe24x4DdsHeaderPrefix(): Buffer {
+  const b = Buffer.alloc(156)
+  // PoE2 v3 .dds.header 前缀（28 B）
+  b.writeUInt32LE(3, 0) // version
+  b.writeUInt32LE(4, 4) // width
+  b.writeUInt32LE(4, 8) // height
+  b.writeUInt32LE(3, 12) // mipCount (4x4, 2x2, 1x1)
+  b.writeUInt32LE(205, 16) // comp = 0xcd (RGBA8 inline)
+  b.writeUInt32LE(212, 20) // payload size (128 DDS hdr + 84 pixels)
+  b.writeUInt32LE(172, 24) // inner offset/size
+  // 标准 128 B 传统 RGBA8 DDS 头（@28..155）
+  b.write('DDS ', 28, 4, 'ascii')
+  b.writeUInt32LE(124, 32) // dwSize
+  b.writeUInt32LE(0x2100f, 36) // dwFlags: CAPS | HEIGHT | WIDTH | PITCH | PIXELFORMAT | MIPMAPCOUNT
+  b.writeUInt32LE(4, 40) // dwHeight
+  b.writeUInt32LE(4, 44) // dwWidth
+  b.writeUInt32LE(16, 48) // dwPitchOrLinearSize (4 * 4B)
+  b.writeUInt32LE(1, 52) // dwDepth
+  b.writeUInt32LE(3, 56) // dwMipMapCount
+  // ddspf（32 B @104 = 28 + 76）
+  b.writeUInt32LE(32, 104) // ddspf.dwSize
+  b.writeUInt32LE(0x41, 108) // ddspf.dwFlags: DDPF_ALPHAPIXELS | DDPF_RGB
+  b.writeUInt32LE(0, 112) // ddspf.dwFourCC
+  b.writeUInt32LE(32, 116) // ddspf.dwRGBBitCount
+  b.writeUInt32LE(0x000000ff, 120) // R mask
+  b.writeUInt32LE(0x0000ff00, 124) // G mask
+  b.writeUInt32LE(0x00ff0000, 128) // B mask
+  b.writeUInt32LE(0xff000000, 132) // A mask
+  // dwCaps（@136 = 28 + 108）
+  b.writeUInt32LE(0x00401008, 136) // COMPLEX | TEXTURE | MIPMAP
+  return b
+}
+
+const POE2_4X4_DDS_HEADER_PREFIX = buildPoe24x4DdsHeaderPrefix()
 
 /**
  * 先行验证目标表：第 1 章「皆伐（G1_2）」与「猎场（G1_11）」全部 22 块独占目标瓦片（实机 Bundles2 逐一核验）。

@@ -7,6 +7,7 @@
  *   - `buildUnexploredTileHighlights` 端到端产出校验。
  * author: wangjie
  */
+import { createHash } from 'crypto'
 import { describe, it, expect } from 'vitest'
 import {
   buildMinimapOnlyMat,
@@ -121,11 +122,17 @@ describe('qol/minimap-tiles · 4 套共用 minimaponly 资产与目标表', () =
     for (const role of ['exit', 'reward', 'boss', 'waypoint'] as const) {
       const hdr = buildSolidColorDdsHeader(role)
       expect(hdr.length).toBe(240)
+      // 前 156 字节须与 GGG 原生 art/textures/misc/map.dds.header 逐位一致（SHA-256 硬校验）
+      const prefixSha = createHash('sha256').update(hdr.subarray(0, 156)).digest('hex')
+      expect(prefixSha).toBe('5d5764cce373be83055f00e1f5538329321622723112e938b222f3fbe927155b')
       expect(hdr.readUInt32LE(0)).toBe(3) // PoE2 header v3
       expect(hdr.readUInt32LE(4)).toBe(4) // 4x4
       expect(hdr.readUInt32LE(8)).toBe(4)
       expect(hdr.readUInt32LE(12)).toBe(3) // 3 mips (4x4, 2x2, 1x1)
       expect(hdr.toString('ascii', 28, 32)).toBe('DDS ')
+      expect(hdr.readUInt32LE(104)).toBe(32) // ddspf.dwSize === 0x20
+      expect(hdr.readUInt32LE(108)).toBe(0x41) // ddspf.dwFlags
+      expect(hdr.readUInt32LE(136)).toBe(0x00401008) // dwCaps
       const [r, g, b] = MINIMAP_ROLE_SENTINEL_RGB[role]
       for (let i = 0; i < 21; i++) {
         const o = 156 + i * 4
