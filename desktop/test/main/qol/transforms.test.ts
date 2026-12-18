@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest'
 import {
   minimapDefog,
   minimapHighlightTiles,
+  minimapMarkInternalNodes,
   minimapTintUnexplored,
   atlasDefog,
   clearJsonArray,
@@ -111,13 +112,13 @@ const FULL_BLEND_HLSL = [
 ].join('\r\n')
 
 describe('minimapHighlightTiles', () => {
-  it('捕获原始 geometry_sample 并在 Uberblend 后叠加 4 色哨兵高亮，与 minimapTintUnexplored 复合幂等', () => {
+  it('捕获原始 geometry_sample 并在 Uberblend 后叠加 4 角哨兵高亮（避开橙色 mapc.mat），与 minimapTintUnexplored 复合幂等', () => {
     const both = minimapHighlightTiles(minimapTintUnexplored(Buffer.from(FULL_BLEND_HLSL, 'utf8')))
     const text = both.toString('utf8')
     expect(text).toContain('pot_unexplored')
     expect(text).toContain('float4 pot_geo_raw = geometry_sample;')
-    expect(text).toContain('float pot_tile_mark = smoothstep(0.32f, 0.55f, pot_hi)')
-    expect(text).toContain('(1.0f - smoothstep(0.04f * pot_hi_s, 0.14f * pot_hi_s, pot_lo))')
+    expect(text).toContain('float pot_is_exit = ')
+    expect(text).toContain('float pot_is_boss = smoothstep(0.82f, 0.94f, min(pot_n.r, pot_n.b))')
     expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.88f * pot_tile_mark));')
     // 幂等
     expect(Buffer.compare(both, minimapHighlightTiles(both))).toBe(0)
@@ -125,6 +126,38 @@ describe('minimapHighlightTiles', () => {
 
   it('锚点缺失时抛带功能名的错', () => {
     expect(() => minimapHighlightTiles(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图未探索区标记')
+  })
+})
+
+const INTERNAL_ONLY_FFX = [
+  'FRAGMENT MinimapWriteNormal',
+  '{{',
+  '\tif(minimap_colour_blend > 0.1f) //all normal materials have this',
+  '\t{',
+  '\t\tminimapNormal.a = 1.0f;',
+  '\t}',
+  '\telse //doors, entrances, etc go here',
+  '\t{',
+  '\t\tminimapNormal.a = 0.0f;',
+  '\t}',
+  '}}'
+].join('\r\n')
+
+describe('minimapMarkInternalNodes', () => {
+  it('在 MinimapWriteNormal 中注入高倍率哨兵色与 minimapNormal.a=0，保留 UTF-16LE + BOM 且幂等', () => {
+    const src = encodeUtf16Bom(INTERNAL_ONLY_FFX)
+    const out = minimapMarkInternalNodes(src)
+    expect(out[0]).toBe(0xff)
+    expect(out[1]).toBe(0xfe)
+    const text = decodeUtf16(out)
+    expect(text).toContain('float pot_mm_max = max(minimap_colour.r')
+    expect(text).toContain('if(pot_mm_max > 8.0f)')
+    expect(text).toContain('else if(minimap_colour_blend > 0.1f) //all normal materials have this')
+    expect(Buffer.compare(out, minimapMarkInternalNodes(out))).toBe(0)
+  })
+
+  it('锚点缺失时抛带功能名的错', () => {
+    expect(() => minimapMarkInternalNodes(encodeUtf16Bom('FRAGMENT Foo {{ }}'))).toThrow('小地图未探索区标记')
   })
 })
 

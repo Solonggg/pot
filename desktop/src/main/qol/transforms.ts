@@ -41,11 +41,32 @@ const MINIMAP_TILE_APPLY_ANCHOR =
 const MINIMAP_TILE_MARK_MARKER = 'pot_tile_mark'
 const MINIMAP_TILE_APPLY_LINES = [
   'float pot_hi = max(pot_geo_raw.r, max(pot_geo_raw.g, pot_geo_raw.b));',
-  'float pot_lo = min(pot_geo_raw.r, min(pot_geo_raw.g, pot_geo_raw.b));',
   'float pot_hi_s = max(pot_hi, 1e-4f);',
-  'float pot_tile_mark = smoothstep(0.32f, 0.55f, pot_hi) * (1.0f - smoothstep(0.04f * pot_hi_s, 0.14f * pot_hi_s, pot_lo)) * saturate(pot_geo_raw.a * 2.5f);',
-  'float3 pot_mark_col = (pot_geo_raw.r > 0.5f * pot_hi) ? ((pot_geo_raw.g > 0.5f * pot_hi) ? float3(0.98f, 0.72f, 0.08f) : float3(0.95f, 0.14f, 0.20f)) : ((pot_geo_raw.b > 0.5f * pot_hi) ? float3(0.08f, 0.84f, 1.00f) : float3(0.06f, 0.90f, 0.36f));',
+  'float3 pot_n = pot_geo_raw.rgb / pot_hi_s;',
+  'float pot_is_exit = (1.0f - smoothstep(0.04f, 0.14f, max(pot_n.r, pot_n.b))) * smoothstep(0.85f, 0.95f, pot_n.g);',
+  'float pot_is_reward = smoothstep(0.82f, 0.94f, min(pot_n.r, pot_n.g)) * (1.0f - smoothstep(0.04f, 0.14f, pot_n.b));',
+  'float pot_is_boss = smoothstep(0.82f, 0.94f, min(pot_n.r, pot_n.b)) * (1.0f - smoothstep(0.04f, 0.14f, pot_n.g));',
+  'float pot_is_wp = smoothstep(0.82f, 0.94f, min(pot_n.g, pot_n.b)) * (1.0f - smoothstep(0.04f, 0.14f, pot_n.r));',
+  'float pot_tile_mark = saturate(pot_is_exit + pot_is_reward + pot_is_boss + pot_is_wp) * smoothstep(0.32f, 0.52f, pot_hi) * saturate(pot_geo_raw.a * 2.5f);',
+  'float3 pot_mark_col = pot_is_exit * float3(0.06f, 0.90f, 0.36f) + pot_is_reward * float3(0.98f, 0.72f, 0.08f) + pot_is_boss * float3(0.95f, 0.14f, 0.20f) + pot_is_wp * float3(0.08f, 0.84f, 1.00f);',
   'res_color = Uberblend(res_color, float4(pot_mark_col, 0.88f * pot_tile_mark));'
+] as const
+
+/** internalonly.ffx 的 MinimapWriteNormal 锚点（仅小地图烘焙通道调用，3D 渲染零触碰）。 */
+const MINIMAP_FFX_ANCHOR = 'if(minimap_colour_blend > 0.1f) //all normal materials have this'
+const MINIMAP_FFX_MARKER = 'pot_mm_max'
+const MINIMAP_FFX_LINES = [
+  'float pot_mm_max = max(minimap_colour.r, max(minimap_colour.g, minimap_colour.b));',
+  'if(pot_mm_max > 8.0f)',
+  '{',
+  '\tminimapNormal.a = 0.0f;',
+  '\tif(emissionData.pixel_color.a > 0.05f)',
+  '\t{',
+  '\t\tfloat3 pot_sc = (pot_mm_max > 2000.0f) ? float3(0.0f, 1.0f, 1.0f) : ((pot_mm_max > 330.0f) ? float3(1.0f, 0.0f, 1.0f) : ((pot_mm_max > 55.0f) ? float3(1.0f, 1.0f, 0.0f) : float3(0.0f, 1.0f, 0.0f)));',
+  '\t\temissionData.pixel_color = float4(pot_sc, 1.0f);',
+  '\t}',
+  '}',
+  'else '
 ] as const
 
 /**
@@ -121,6 +142,33 @@ export function minimapHighlightTiles(bytes: Buffer): Buffer {
   text = text.slice(0, appB.afterEnd) + appBlock + text.slice(appB.afterEnd)
 
   return Buffer.from(text, 'utf8')
+}
+
+/**
+ * 改写 `shaders/renderer/nodes/internalonly.ffx`（UTF-16LE + BOM）内的 `FRAGMENT MinimapWriteNormal`：
+ *   - 仅由 `metadata/enginegraphs/minimap_writenormal.fxgraph` 在 2D 小地图瓦片烘焙阶段调用（3D 画面零触碰）；
+ *   - 识别克隆材质上的高倍率 `minimapcolourmultiplier`（100 / 1000 / 10000 / 100000，原版所有材质均 ≤ 1.5）；
+ *   - 直接在 `FogStage_Final` 将 `emissionData.pixel_color` 写为 4 角纯饱和哨兵色（绿/黄/品红/青），
+ *     同时置 `minimapNormal.a = 0.0f`（对齐 GGG `mapc.mat`，绕过 `ApplyAmbientOcclusion` 阴影压暗）。
+ * - 幂等；锚点缺失抛错。
+ */
+export function minimapMarkInternalNodes(bytes: Buffer): Buffer {
+  const text = decodeUtf16(bytes)
+  if (text.includes(MINIMAP_FFX_MARKER)) return bytes // 幂等
+  const idx = text.indexOf(MINIMAP_FFX_ANCHOR)
+  if (idx < 0) throw anchorError('小地图未探索区标记')
+  const b = lineBounds(text, idx)
+  const eol = b.hasCR ? '\r\n' : text.includes('\r\n') ? '\r\n' : '\n'
+  const indent = text.slice(b.start, idx)
+  const prefix =
+    MINIMAP_FFX_LINES.slice(0, -1)
+      .map((l) => indent + l + eol)
+      .join('') +
+    indent +
+    MINIMAP_FFX_LINES[MINIMAP_FFX_LINES.length - 1]
+  // 在原 `if(minimap_colour_blend > 0.1f)` 之前插入 `if(pot_mm_max > 20.0f) { ... } else `
+  const out = text.slice(0, b.start) + prefix + text.slice(idx)
+  return encodeUtf16Bom(out)
 }
 
 // ============ B. 异界地图去迷雾（worldmap_fogofwar.fxgraph，UTF-16 LE + BOM） ============

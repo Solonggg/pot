@@ -1,43 +1,38 @@
 /**
  * 方案 A 未探索区小地图原生直绘标记单测：
- *   - pot_minimap_mark.fxgraph 编码（UTF-16LE + BOM）、节点与 IsMinimap 连线结构校验；
- *   - .mat 克隆仅追加小地图通道节点，保留全部 3D graphinstances，跳过 shadowonly / no_minimap / mult=0；
+ *   - 4 类角色 FP16 安全对数分档倍率与 22 块皆伐/猎场目标瓦片校验；
+ *   - .mat 克隆仅改写 minimapcolourmultiplier，100% 保留原始 3D graphinstances，跳过 shadowonly / no_minimap / mult=0；
  *   - .tgt 仅改写可见材质路径并保留无 BOM UTF-16LE 编码；
  *   - buildUnexploredTileHighlights 端到端去重与目录树规范校验（零新建目录）。
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
 import {
-  buildMinimapMarkFxGraph,
   buildUnexploredTileHighlights,
   clonedMatVirtualPath,
   cloneMatForMinimapMark,
   extractTgtMatPaths,
-  MINIMAP_MARK_FXGRAPH_PATH,
   MINIMAP_MARK_MAT_DIR,
-  MINIMAP_ROLE_SENTINEL_RGB,
+  MINIMAP_ROLE_MULTIPLIER,
   POC_MINIMAP_TILE_TARGETS,
   rewriteTgtMatPaths,
   shouldSkipMinimapMat
 } from '../../../src/main/qol/minimap-tiles'
 import type { QolPlanIO } from '../../../src/main/qol/plan'
 
-describe('qol/minimap-tiles · pot_minimap_mark.fxgraph 与目标表', () => {
-  it('生成 UTF-16LE + BOM 的合法 PoE2 .fxgraph，同时连接 Texturing 与 PreLighting_Final 且受 IsMinimap 门控', () => {
-    const buf = buildMinimapMarkFxGraph()
-    expect(buf[0]).toBe(0xff)
-    expect(buf[1]).toBe(0xfe)
-    const graph = JSON.parse(buf.subarray(2).toString('utf16le'))
-    expect(graph.version).toBe(3)
-    expect(graph.shader_group).toEqual(['Material'])
-    const types = graph.nodes.map((n: { type: string }) => n.type)
-    expect(types).toContain('IsMinimap')
-    expect(types).toContain('InputAlbedoColor')
-    expect(types).toContain('AlbedoColor')
-    expect(types).toContain('InputEmissiveColor')
-    expect(types).toContain('EmissiveColor')
-    expect(types).toContain('ConstantPixel3')
-    expect(types.filter((t: string) => t === 'Lerp3')).toHaveLength(2)
+describe('qol/minimap-tiles · 分档倍率与目标表', () => {
+  it('4 类角色倍率严格递增、间隔 >= 5x 且远低于 FP16 上限 65504', () => {
+    const vals = [
+      MINIMAP_ROLE_MULTIPLIER.exit,
+      MINIMAP_ROLE_MULTIPLIER.reward,
+      MINIMAP_ROLE_MULTIPLIER.boss,
+      MINIMAP_ROLE_MULTIPLIER.waypoint
+    ]
+    expect(vals[0]).toBeGreaterThan(10)
+    for (let i = 1; i < vals.length; i++) {
+      expect(vals[i] / vals[i - 1]).toBeGreaterThanOrEqual(5)
+    }
+    expect(vals[vals.length - 1]).toBeLessThan(10000)
   })
 
   it('先行验证目标表覆盖皆伐 G1_2 与猎场 G1_11 全部 22 块无重复 .tgt，涵盖 4 类角色', () => {
@@ -65,7 +60,7 @@ describe('qol/minimap-tiles · .mat 克隆与 .tgt 改写', () => {
     ).toBe(false)
   })
 
-  it('克隆正常地形 .mat 时保留全部 3D 字段并追加 Pot_MarkColor，维持无 BOM UTF-16LE 编码', () => {
+  it('克隆正常地形 .mat 时 100% 保留原始 3D graphinstances，仅改写 minimapcolourmultiplier 且维持无 BOM UTF-16LE', () => {
     const rawMat = JSON.stringify({
       version: 4,
       textures: [{ filename: 'Art/Textures/Test.dds', format: 'BC1', count: 1 }],
@@ -74,15 +69,12 @@ describe('qol/minimap-tiles · .mat 克隆与 .tgt 改写', () => {
     const input = Buffer.from(rawMat, 'utf16le')
     const out = cloneMatForMinimapMark(input, 'reward')
     expect(out).not.toBeNull()
-    // 维持无 BOM UTF-16LE
     expect(out![0]).not.toBe(0xff)
     const parsed = JSON.parse(out!.toString('utf16le'))
     expect(parsed.textures).toHaveLength(1)
-    expect(parsed.minimapcolourmultiplier).toBe(1)
-    expect(parsed.graphinstances).toHaveLength(2)
+    expect(parsed.graphinstances).toHaveLength(1)
     expect(parsed.graphinstances[0].parent).toBe('Metadata/Materials/DielectricSpecGloss.fxgraph')
-    expect(parsed.graphinstances[1].parent).toBe('Metadata/Materials/Utility/pot_minimap_mark.fxgraph')
-    expect(parsed.graphinstances[1].custom_parameters[0].parameters[0].value).toEqual([...MINIMAP_ROLE_SENTINEL_RGB.reward])
+    expect(parsed.minimapcolourmultiplier).toBe(MINIMAP_ROLE_MULTIPLIER.reward)
   })
 
   it('改写 .tgt 仅替换映射到的可见材质，跳过阴影材质且保持编码一致', () => {
@@ -110,7 +102,7 @@ describe('qol/minimap-tiles · .mat 克隆与 .tgt 改写', () => {
 })
 
 describe('qol/minimap-tiles · buildUnexploredTileHighlights 端到端', () => {
-  it('同角色共用 .mat 自动去重，全部 additions 落入既有目录（零新目录）', async () => {
+  it('同角色共用 .mat 自动去重，全部 additions 落入既有 art/textures/misc/（零新目录、零额外 fxgraph）', async () => {
     const sharedMat = Buffer.from(
       JSON.stringify({ version: 4, graphinstances: [{ parent: 'Metadata/Materials/DielectricSpecGloss.fxgraph' }] }),
       'utf16le'
@@ -159,11 +151,10 @@ describe('qol/minimap-tiles · buildUnexploredTileHighlights 端到端', () => {
     ])
 
     expect(res.stats.targetsMatched).toBe(2)
-    expect(res.stats.clonedMats).toBe(1) // 两个 exit 瓦片共用同一克隆 .mat
-    expect(res.stats.skippedMats).toBe(1) // black_shadowonlyc 被跳过
+    expect(res.stats.clonedMats).toBe(1)
+    expect(res.stats.skippedMats).toBe(1)
     expect(res.replacements.map((r) => r.path)).toEqual(['art/models/terrain/a.tgt', 'art/models/terrain/b.tgt'])
-    expect(res.additions).toHaveLength(2) // 1 个 fxgraph + 1 个克隆 .mat
-    expect(res.additions[0].path).toBe(MINIMAP_MARK_FXGRAPH_PATH)
-    expect(res.additions[1].path.startsWith(`${MINIMAP_MARK_MAT_DIR}/pot_mm_exit_`)).toBe(true)
+    expect(res.additions).toHaveLength(1)
+    expect(res.additions[0].path.startsWith(`${MINIMAP_MARK_MAT_DIR}/pot_mm_exit_`)).toBe(true)
   })
 })
