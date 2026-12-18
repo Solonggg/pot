@@ -192,35 +192,28 @@ describe('overlay 复合（qol 以 fx 产物为输入，避免同路径互相覆
       }
       return Buffer.concat([fixed, ...chunks])
     }
-    const waEn = makeDat(16, [
-      { 0: 'MapSavannah', 8: 'Savannah' },
-      { 0: 'G1_12', 8: 'Freythorn' }
+    const pinsEn = makeDat(136, [
+      { 0: 'G1_12_KingInTheMists', 40: 'The King in the Mists', 48: '...voices...', 124: 'WorldMapContentBossUpgrade' }
     ])
-    const waAtlasOverlay = makeDat(16, [
-      { 0: 'MapSavannah', 8: '<rgb(0,255,120)>{★草原 刷通货}' },
-      { 0: 'G1_12', 8: '弗雷索恩' }
+    const pinsTw = makeDat(136, [
+      { 0: 'G1_12_KingInTheMists', 40: '迷霧之王', 48: '……低語……', 124: 'WorldMapContentBossUpgrade' }
     ])
-    const pinsEn = makeDat(56, [{ 0: 'G1_12_KingInTheMists', 40: 'The King in the Mists', 48: '...voices...' }])
-    const pinsTw = makeDat(56, [{ 0: 'G1_12_KingInTheMists', 40: '迷霧之王', 48: '……低語……' }])
 
     const { io, store } = fakeIo({
-      'data/balance/worldareas.datc64': waEn,
       'data/balance/mappins.datc64': pinsEn,
       'data/balance/traditional chinese/mappins.datc64': pinsTw
     })
-    store.set('ov:wa', waAtlasOverlay)
-    const overlay: PatchPlan = {
-      replacements: [{ path: 'data/balance/traditional chinese/worldareas.datc64', srcFile: 'ov:wa' }]
-    }
     const plan = await buildQolPlan(
-      { minimapReveal: false, atlasReveal: false, viewDistance: 1, campaignRewards: true, overlay },
+      { minimapReveal: false, atlasReveal: false, viewDistance: 1, campaignRewards: true },
       io
     )
-    const waOut = outOf(plan, store, 'data/balance/traditional chinese/worldareas.datc64')!
+    // 不再改写 worldareas.datc64，杜绝纯文本出入口标签泄漏 <rgb(...)> 代码
+    expect(outOf(plan, store, 'data/balance/traditional chinese/worldareas.datc64')).toBeUndefined()
     const pinsOut = outOf(plan, store, 'data/balance/traditional chinese/mappins.datc64')!
-    expect(waOut.toString('utf16le')).toContain('★草原 刷通货')
-    expect(waOut.toString('utf16le')).toContain('★+30精魂')
-    expect(pinsOut.toString('utf16le')).toContain('★ 永久獎勵：+30 精魂')
+    const pinsText = pinsOut.toString('utf16le')
+    expect(pinsText).toContain('<white>{★ 永久獎勵：+30 精魂')
+    expect(pinsText).not.toContain('<rgb(')
+    expect(plan.additions?.length).toBe(56)
   })
 
   it('客户端字体替换（semibold 预设）：同时生成 uisettings.xml 与繁中语言 XML 替换项', async () => {

@@ -8,16 +8,11 @@
 import { initGameData } from './modifier/init'
 
 async function main(): Promise<void> {
-  // 图内开荒导航置顶浮窗（?mode=hud）与 Layer 2 全屏小地图标注层（?mode=minimap-overlay）：独立轻量入口
+  // 图内开荒导航置顶浮窗（?mode=hud）：独立轻量入口
   const mode = new URLSearchParams(window.location.search).get('mode')
   if (mode === 'hud') {
     const { bootstrapHud } = await import('./hud/bootstrap')
     bootstrapHud()
-    return
-  }
-  if (mode === 'minimap-overlay') {
-    const { bootstrapMinimapOverlay } = await import('./hud/bootstrap')
-    bootstrapMinimapOverlay()
     return
   }
   try {

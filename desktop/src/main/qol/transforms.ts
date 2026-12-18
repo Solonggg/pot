@@ -33,6 +33,21 @@ const MINIMAP_BLEND_LINES = [
   'walkability_map_color = Uberblend(float4(0.42f, 0.62f, 0.90f, 0.22f * pot_unexplored), walkability_map_color);'
 ] as const
 
+/** 未探索区静态瓦片直绘高亮锚点 1：在 geometry_opacity / max_walkable_fade 衰减前捕获原始几何采样。 */
+const MINIMAP_TILE_CAPTURE_ANCHOR = 'geometry_sample.a *= color_key_fade;'
+/** 未探索区静态瓦片直绘高亮锚点 2：在最终合成后叠入 4 色哨兵高亮（穿透迷雾与地形透明度）。 */
+const MINIMAP_TILE_APPLY_ANCHOR =
+  'res_color = Uberblend(res_color, geometry_sample * float4(1.0f, 1.0f, 1.0f, visibility));'
+const MINIMAP_TILE_MARK_MARKER = 'pot_tile_mark'
+const MINIMAP_TILE_APPLY_LINES = [
+  'float pot_hi = max(pot_geo_raw.r, max(pot_geo_raw.g, pot_geo_raw.b));',
+  'float pot_lo = min(pot_geo_raw.r, min(pot_geo_raw.g, pot_geo_raw.b));',
+  'float pot_hi_s = max(pot_hi, 1e-4f);',
+  'float pot_tile_mark = smoothstep(0.32f, 0.55f, pot_hi) * (1.0f - smoothstep(0.04f * pot_hi_s, 0.14f * pot_hi_s, pot_lo)) * saturate(pot_geo_raw.a * 2.5f);',
+  'float3 pot_mark_col = (pot_geo_raw.r > 0.5f * pot_hi) ? ((pot_geo_raw.g > 0.5f * pot_hi) ? float3(0.98f, 0.72f, 0.08f) : float3(0.95f, 0.14f, 0.20f)) : ((pot_geo_raw.b > 0.5f * pot_hi) ? float3(0.08f, 0.84f, 1.00f) : float3(0.06f, 0.90f, 0.36f));',
+  'res_color = Uberblend(res_color, float4(pot_mark_col, 0.88f * pot_tile_mark));'
+] as const
+
 /**
  * 小地图去迷雾：在锚点行后插入一行 `\tres_color = max(res_color, 0.18f);`（保留 CRLF）。
  * - 幂等：文件已含插入标记 → 原样返回。
@@ -72,6 +87,40 @@ export function minimapTintUnexplored(bytes: Buffer): Buffer {
   const indent = text.slice(b.start, idx)
   const inserted = MINIMAP_BLEND_LINES.map((l) => indent + l + eol).join('')
   return Buffer.from(text.slice(0, b.start) + inserted + text.slice(b.start), 'utf8')
+}
+
+/**
+ * 小地图未探索区关键瓦片 4 色哨兵直绘（方案 A）：
+ *   1. 在 `geometry_sample.a *= color_key_fade;` 后保存 `pot_geo_raw`（不受地形透明度与行走衰减影响）；
+ *   2. 在 `res_color = Uberblend(...)` 后识别 4 种纯饱和哨兵色（绿=出口 / 金=永久奖励 / 红=首领 / 青=传送点），
+ *      映射为高对比配色并以 88% 不透明度抗锯齿叠到顶层——0% 探索、0% 地形透明度下仍直接可见。
+ * - 可与 `minimapTintUnexplored` 任意顺序复合；幂等；锚点缺失抛错。
+ */
+export function minimapHighlightTiles(bytes: Buffer): Buffer {
+  let text = bytes.toString('utf8')
+  if (text.includes(MINIMAP_TILE_MARK_MARKER)) return bytes // 幂等
+
+  const capIdx = text.indexOf(MINIMAP_TILE_CAPTURE_ANCHOR)
+  if (capIdx < 0) throw anchorError('小地图未探索区标记')
+  const capB = lineBounds(text, capIdx)
+  const capEol = capB.hasCR ? '\r\n' : text.includes('\r\n') ? '\r\n' : '\n'
+  const capIndent = text.slice(capB.start, capIdx)
+  const capLine = capB.hasEol
+    ? capIndent + 'float4 pot_geo_raw = geometry_sample;' + capEol
+    : capEol + capIndent + 'float4 pot_geo_raw = geometry_sample;'
+  text = text.slice(0, capB.afterEnd) + capLine + text.slice(capB.afterEnd)
+
+  const appIdx = text.indexOf(MINIMAP_TILE_APPLY_ANCHOR)
+  if (appIdx < 0) throw anchorError('小地图未探索区标记')
+  const appB = lineBounds(text, appIdx)
+  const appEol = appB.hasCR ? '\r\n' : text.includes('\r\n') ? '\r\n' : '\n'
+  const appIndent = text.slice(appB.start, appIdx)
+  const appBlock = appB.hasEol
+    ? MINIMAP_TILE_APPLY_LINES.map((l) => appIndent + l + appEol).join('')
+    : appEol + MINIMAP_TILE_APPLY_LINES.map((l) => appIndent + l).join(appEol)
+  text = text.slice(0, appB.afterEnd) + appBlock + text.slice(appB.afterEnd)
+
+  return Buffer.from(text, 'utf8')
 }
 
 // ============ B. 异界地图去迷雾（worldmap_fogofwar.fxgraph，UTF-16 LE + BOM） ============

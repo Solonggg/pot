@@ -58,10 +58,6 @@ export const IPC = {
   navSetOptions: 'nav:set-options',
   navBrowseLog: 'nav:browse-log',
   navState: 'nav:state',
-  navOverlayStatus: 'nav:overlayStatus',
-  navOverlayScan: 'nav:overlayScan',
-  navOverlayClear: 'nav:overlayClear',
-  navOverlayState: 'nav:overlayState',
   buildsState: 'builds:state',
   buildsSaveState: 'builds:saveState',
   buildsPrices: 'builds:prices',
@@ -135,7 +131,6 @@ export interface ManifestApplyResult {
   assetsUpdated?: number
 }
 
-import type { MinimapOverlayState } from './campaign-layouts'
 import type { RegexPreset } from './regex-presets'
 import type { PatchEntry } from './patches'
 import type { AppSettings, GamePathCandidate } from './auth'
@@ -269,7 +264,7 @@ export interface PotApi {
     /** 订阅「同步完成、生效库已换新」通知（渲染层可据此按需刷新），返回取消订阅函数 */
     onChanged(cb: (domain: string) => void): () => void
   }
-  /** 图内开荒导航 HUD 与 Layer 2 Tab 小地图视觉标注层（零读内存） */
+  /** 图内开荒导航 HUD（零读内存） */
   nav: {
     status(): Promise<NavHudState>
     open(): Promise<NavHudState>
@@ -278,10 +273,6 @@ export interface PotApi {
     setOptions(patch: NavHudUpdate): Promise<NavHudState>
     browseLog(): Promise<string | null>
     onState(cb: (state: NavHudState) => void): () => void
-    overlayStatus(): Promise<MinimapOverlayState>
-    overlayScan(areaId?: string | null): Promise<MinimapOverlayState>
-    overlayClear(): Promise<MinimapOverlayState>
-    onOverlayState(cb: (state: MinimapOverlayState) => void): () => void
   }
   /** 热门 Build：收藏/进度/个人 PoB2 导入、本地实时暗金估价、游戏内 .build 导出 */
   builds: {

@@ -87,14 +87,6 @@ const api: PotApi = {
       const handler = (_e: unknown, st: unknown): void => cb(st as never)
       ipcRenderer.on(IPC.navState, handler)
       return () => ipcRenderer.removeListener(IPC.navState, handler)
-    },
-    overlayStatus: () => ipcRenderer.invoke(IPC.navOverlayStatus),
-    overlayScan: (areaId) => ipcRenderer.invoke(IPC.navOverlayScan, areaId),
-    overlayClear: () => ipcRenderer.invoke(IPC.navOverlayClear),
-    onOverlayState: (cb) => {
-      const handler = (_e: unknown, st: unknown): void => cb(st as never)
-      ipcRenderer.on(IPC.navOverlayState, handler)
-      return () => ipcRenderer.removeListener(IPC.navOverlayState, handler)
     }
   },
   builds: {

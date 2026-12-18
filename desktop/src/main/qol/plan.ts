@@ -19,6 +19,7 @@ import {
   atlasDefog,
   bufferHasCameraFunc,
   minimapDefog,
+  minimapHighlightTiles,
   minimapTintUnexplored,
   stripCameraCallsBytes
 } from './transforms'
@@ -27,11 +28,11 @@ import {
   buildCampaignRewardBadgeAdditions,
   campaignRewardPaths,
   injectCampaignMapPins,
-  injectCampaignMapPinsBase,
-  injectCampaignWorldAreas
+  injectCampaignMapPinsBase
 } from './campaign-rewards'
 import { boostMinimapIconsWithAtlas, MINIMAP_ICONS_PATH } from './minimap-icons'
 import { MINIMAP_ATLAS_PATH, patchMinimapIconAtlas } from './minimap-atlas'
+import { buildUnexploredTileHighlights } from './minimap-tiles'
 import {
   inspectFontBuffer,
   patchBaseUiSettingsXml,
@@ -113,14 +114,16 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
   const reps: Replacement[] = []
   const additions: Replacement[] = []
 
-  // overlay 中已改写的路径 → 磁盘 srcFile（fx .ot/.otc + atlas worldareas），供 qol 复合叠加。
-  const overlayByPath = new Map<string, string>()
+  // overlay 中已改写的 .ot/.otc 路径 → 磁盘 srcFile，供 qol 相机改动复合叠加。
   const overlayOt = new Map<string, string>()
   for (const r of input.overlay?.replacements ?? []) {
     const n = norm(r.path)
-    overlayByPath.set(n, r.srcFile)
     if (n.endsWith('.ot') || n.endsWith('.otc')) overlayOt.set(n, r.srcFile)
   }
+
+  // 若 minimapReveal 与 minimapIconsBoost 同开，复用同一份 minimap_blending_pixel.hlsl 复合变换，避免重复项覆盖。
+  let minimapBlendBuf: Buffer | null = null
+  let minimapBlendRepIdx = -1
 
   // ---- A. 小地图去迷雾 + 未探索浅色背景（独立文件，与 fx/l10n 不相交） ----
   if (input.minimapReveal) {
@@ -136,7 +139,9 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     }
     const blendBefore = io.readFile(blendDisk)
     const blendAfter = minimapTintUnexplored(blendBefore) // 锚点失配内部抛错
+    minimapBlendBuf = blendAfter
     if (Buffer.compare(blendBefore, blendAfter) !== 0) {
+      minimapBlendRepIdx = reps.length
       reps.push({ path: QOL_PATHS.minimapBlend, srcFile: io.writeTemp('minimap_blending.hlsl', blendAfter) })
     }
   }
@@ -224,25 +229,17 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     if (after) reps.push({ path: locPath, srcFile: io.writeTemp('currencyexchangecategories.datc64', after) })
   }
 
-  // ---- E. 战役世界地图永久奖励标记（A1 方案：直显锻金/暗灰 BC7 角标 + worldareas + 双表 mappins） ----
+  // ---- E. 战役世界地图永久奖励标记（A1 方案：直显锻金/暗灰 BC7 角标 + 双表 mappins，不改 worldareas 区域名） ----
   if (input.campaignRewards) {
     const clientLang = input.clientLang ?? 'traditional chinese'
     const p = campaignRewardPaths(clientLang)
-    const waLocOverlay = overlayByPath.get(norm(p.waLoc))
-    const needExtract = new Set<string>([p.waEn, p.pinsEn, p.pinsLoc])
-    if (!waLocOverlay) needExtract.add(p.waLoc)
-    const ex = await io.extract([...needExtract])
-    const waEnDisk = ex[p.waEn]
-    const waLocDisk = waLocOverlay ?? ex[p.waLoc]
+    const needExtract = p.pinsLoc === p.pinsEn ? [p.pinsEn] : [p.pinsEn, p.pinsLoc]
+    const ex = await io.extract(needExtract)
     const pinsEnDisk = ex[p.pinsEn]
     const pinsLocDisk = ex[p.pinsLoc]
-    if (!waEnDisk || !waLocDisk || !pinsEnDisk || !pinsLocDisk) {
+    if (!pinsEnDisk || !pinsLocDisk) {
       throw new Error('世界地图永久奖励：游戏文件缺失，可能版本未适配，请关闭该开关或等待更新')
     }
-    const waEnBuf = io.readFile(waEnDisk)
-    const waLocBuf = p.waLoc === p.waEn && !waLocOverlay ? waEnBuf : io.readFile(waLocDisk)
-    const waAfter = injectCampaignWorldAreas(waEnBuf, waLocBuf, clientLang, undefined, input.datSchema)
-    if (waAfter) reps.push({ path: p.waLoc, srcFile: io.writeTemp('campaign_worldareas.datc64', waAfter) })
 
     const pinsEnBuf = io.readFile(pinsEnDisk)
     const pinsLocBuf = p.pinsLoc === p.pinsEn ? pinsEnBuf : io.readFile(pinsLocDisk)
@@ -262,7 +259,7 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     }
   }
 
-  // ---- E2. 图内小地图关键导航图标强化（280+ 图标放大/边缘箭头/全图距离 + player.dds 原位重绘） ----
+  // ---- E2. 图内小地图关键导航强化（已探索图标放大重绘 + 方案 A 未探索区静态瓦片 4 色原生直绘） ----
   if (input.minimapIconsBoost) {
     const ex = await io.extract([MINIMAP_ICONS_PATH, MINIMAP_ATLAS_PATH])
     const disk = ex[MINIMAP_ICONS_PATH]
@@ -273,6 +270,31 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
     if (atlasDisk && res.atlasPatches.length > 0) {
       const atlasAfter = patchMinimapIconAtlas(io.readFile(atlasDisk), res.atlasPatches)
       if (atlasAfter) reps.push({ path: MINIMAP_ATLAS_PATH, srcFile: io.writeTemp('minimap_player.dds', atlasAfter) })
+    }
+
+    // 方案 A：未探索区原生瓦片高亮（仅当至少命中 1 块目标 .tgt 时才注入 blending 着色器）
+    const tileMarks = await buildUnexploredTileHighlights(io)
+    if (tileMarks.replacements.length > 0) {
+      reps.push(...tileMarks.replacements)
+      additions.push(...tileMarks.additions)
+      let blendBefore = minimapBlendBuf
+      if (!blendBefore) {
+        const bEx = await io.extract([QOL_PATHS.minimapBlend])
+        const bDisk = bEx[QOL_PATHS.minimapBlend]
+        if (!bDisk) throw new Error('小地图未探索区标记：minimap_blending_pixel.hlsl 缺失，可能版本未适配')
+        blendBefore = io.readFile(bDisk)
+      }
+      const blendAfter = minimapHighlightTiles(blendBefore)
+      minimapBlendBuf = blendAfter
+      if (Buffer.compare(blendBefore, blendAfter) !== 0) {
+        const tempFile = io.writeTemp('minimap_blending.hlsl', blendAfter)
+        if (minimapBlendRepIdx >= 0) {
+          reps[minimapBlendRepIdx] = { path: QOL_PATHS.minimapBlend, srcFile: tempFile }
+        } else {
+          minimapBlendRepIdx = reps.length
+          reps.push({ path: QOL_PATHS.minimapBlend, srcFile: tempFile })
+        }
+      }
     }
   }
 

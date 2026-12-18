@@ -13,13 +13,6 @@ import { IPC, type NavHudState, type NavHudUpdate } from '@shared/ipc'
 import { matchCampaignZone } from '@shared/campaign-nav'
 import { loadSettings, saveSettings } from '../settings/service'
 import { ClientLogWatcher, resolveClientLogPath } from './client-log'
-import {
-  clearMinimapOverlay,
-  disposeMinimapOverlay,
-  getMinimapOverlayState,
-  scanMinimapOverlay,
-  toggleMinimapOverlay
-} from './minimap-overlay'
 
 let hudWin: BrowserWindow | null = null
 let watcher: ClientLogWatcher | null = null
@@ -60,8 +53,6 @@ function ensureWatcher(): void {
         state.detectedZone = zoneName
         const hit = matchCampaignZone(zoneName)
         if (hit) state.areaId = hit.guide.areaId
-        // 切换新区域自动清除上一张图的 Tab 小地图叠加标注，避免错位残留
-        clearMinimapOverlay()
         broadcastState()
       },
       onStatus: ({ logPath, exists }) => {
@@ -181,9 +172,8 @@ export function openNavHud(shotPath?: string): NavHudState {
   return { ...state }
 }
 
-/** 关闭 HUD 浮窗与 Tab 小地图覆盖层。 */
+/** 关闭 HUD 浮窗。 */
 export function closeNavHud(): NavHudState {
-  clearMinimapOverlay()
   if (hudWin && !hudWin.isDestroyed()) hudWin.close()
   hudWin = null
   state.open = false
@@ -213,9 +203,6 @@ export function registerNavIpc(): void {
       applyWindowProps()
       broadcastState()
     })
-    globalShortcut.register('Alt+Shift+M', () => {
-      void toggleMinimapOverlay(state.areaId, state.detectedZone, state.lang)
-    })
   } catch {
     /* 忽略受限环境快捷键注册失败 */
   }
@@ -224,11 +211,6 @@ export function registerNavIpc(): void {
   ipcMain.handle(IPC.navOpen, (): NavHudState => openNavHud())
   ipcMain.handle(IPC.navClose, (): NavHudState => closeNavHud())
   ipcMain.handle(IPC.navToggle, (): NavHudState => toggleNavHud())
-  ipcMain.handle(IPC.navOverlayStatus, () => getMinimapOverlayState())
-  ipcMain.handle(IPC.navOverlayScan, (_e, overrideAreaId?: string | null) =>
-    scanMinimapOverlay(overrideAreaId ?? state.areaId, state.detectedZone, state.lang)
-  )
-  ipcMain.handle(IPC.navOverlayClear, () => clearMinimapOverlay())
 
   ipcMain.handle(IPC.navSetOptions, (_e, patch: NavHudUpdate): NavHudState => {
     const cur = loadSettings()
@@ -285,7 +267,6 @@ export function disposeNavHud(): void {
   }
   watcher?.stop()
   watcher = null
-  disposeMinimapOverlay()
   if (hudWin && !hudWin.isDestroyed()) hudWin.destroy()
   hudWin = null
 }

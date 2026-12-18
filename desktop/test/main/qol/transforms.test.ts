@@ -6,6 +6,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   minimapDefog,
+  minimapHighlightTiles,
   minimapTintUnexplored,
   atlasDefog,
   clearJsonArray,
@@ -94,6 +95,36 @@ describe('minimapTintUnexplored', () => {
 
   it('锚点行找不到 → 抛带功能名的锚点错误', () => {
     expect(() => minimapTintUnexplored(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图去迷雾')
+  })
+})
+
+const FULL_BLEND_HLSL = [
+  'float4 BlendMinimap() {',
+  '\tfloat4 geometry_sample = SAMPLE_TEX2D(geometry_sampler, SamplerLinearClampOffsetNoBias, screen_coord);',
+  '\tgeometry_sample.a *= color_key_fade;',
+  '\tgeometry_sample.a *= geometry_opacity;',
+  '\twalkability_map_color.a *= walkability_opacity;',
+  '\tfloat4 res_color = walkability_map_color;',
+  '\tres_color = Uberblend(res_color, geometry_sample * float4(1.0f, 1.0f, 1.0f, visibility));',
+  '\treturn res_color;',
+  '}'
+].join('\r\n')
+
+describe('minimapHighlightTiles', () => {
+  it('捕获原始 geometry_sample 并在 Uberblend 后叠加 4 色哨兵高亮，与 minimapTintUnexplored 复合幂等', () => {
+    const both = minimapHighlightTiles(minimapTintUnexplored(Buffer.from(FULL_BLEND_HLSL, 'utf8')))
+    const text = both.toString('utf8')
+    expect(text).toContain('pot_unexplored')
+    expect(text).toContain('float4 pot_geo_raw = geometry_sample;')
+    expect(text).toContain('float pot_tile_mark = smoothstep(0.32f, 0.55f, pot_hi)')
+    expect(text).toContain('(1.0f - smoothstep(0.04f * pot_hi_s, 0.14f * pot_hi_s, pot_lo))')
+    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.88f * pot_tile_mark));')
+    // 幂等
+    expect(Buffer.compare(both, minimapHighlightTiles(both))).toBe(0)
+  })
+
+  it('锚点缺失时抛带功能名的错', () => {
+    expect(() => minimapHighlightTiles(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图未探索区标记')
   })
 })
 

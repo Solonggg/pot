@@ -1,8 +1,7 @@
 /**
  * 战役世界地图「永久奖励标记」补丁测试：
  *   - 覆盖 1–6 章全部 25 项永久角色奖励与 14 类 badgeKey 完整映射；
- *   - worldareas 区域节点金标追加与幂等；
- *   - mappins 语言表 + 基准表 WorldMapIcon@124 锻金/暗灰角标改写，及悬浮说明补全；
+ *   - mappins 语言表 + 基准表 WorldMapIcon@124 锻金/暗灰角标改写，Name 保持纯原名零 <rgb> 泄漏，FlavourText 用原生 <white> 补全；
  *   - 108×108 BC7 贴图 (.dds 16,084 B + .dds.header 3,932 B) 批量生成校验。
  * author: wangjie
  */
@@ -10,10 +9,8 @@ import { describe, it, expect } from 'vitest'
 import { CAMPAIGN_PERMANENT_REWARDS, CAMPAIGN_REWARD_BADGE_KEYS } from '@shared/campaign-rewards'
 import {
   buildCampaignRewardBadgeAdditions,
-  CAMPAIGN_REWARD_RGB,
   injectCampaignMapPins,
   injectCampaignMapPinsBase,
-  injectCampaignWorldAreas,
   worldMapBadgeIconName,
   worldMapBadgePaths
 } from '../../../src/main/qol/campaign-rewards'
@@ -55,32 +52,8 @@ describe('qol/campaign-rewards · 永久奖励真相表', () => {
   })
 })
 
-describe('qol/campaign-rewards · worldareas 区域节点金标', () => {
-  it('仅给含永久奖励的区域追加金标，普通区域原样保留且二次执行幂等', () => {
-    const en = buildSyntheticDat(16, [
-      { 0: 'G1_1', 8: 'The Riverbank' },
-      { 0: 'G1_12', 8: 'Freythorn' },
-      { 0: 'G5_8_2', 8: 'Blighted Crypt' }
-    ])
-    const tw = buildSyntheticDat(16, [
-      { 0: 'G1_1', 8: '河岸' },
-      { 0: 'G1_12', 8: '弗雷索恩' },
-      { 0: 'G5_8_2', 8: '凋落陵墓' }
-    ])
-
-    const patched = injectCampaignWorldAreas(en, tw, 'traditional chinese')
-    expect(patched).not.toBeNull()
-    const out = parseDat(patched!)
-    const col = { name: 'Name', offset: 8 }
-    expect(readCellString(out, 0, col)).toBe('河岸')
-    expect(readCellString(out, 1, col)).toBe(`弗雷索恩 <rgb(${CAMPAIGN_REWARD_RGB})>{★+30精魂}`)
-    expect(readCellString(out, 2, col)).toBe(`凋落陵墓 <rgb(${CAMPAIGN_REWARD_RGB})>{★+40精魂}`)
-    expect(injectCampaignWorldAreas(en, patched!, 'traditional chinese')).toBeNull()
-  })
-})
-
 describe('qol/campaign-rewards · mappins 直显角标(@124)与说明补全', () => {
-  it('未完成切亮锻金角标、已完成切暗灰角标、非永久支线原样不动，且基准表同步双写', () => {
+  it('未完成切亮锻金角标、已完成切暗灰角标、Name 零 <rgb> 泄漏、非永久支线原样不动，且基准表同步双写', () => {
     const en = buildSyntheticDat(136, [
       { 0: 'G1_12_KingInTheMists', 40: 'The King in the Mists', 48: '...voices...', 124: 'WorldMapContentBossUpgrade' },
       {
@@ -106,10 +79,11 @@ describe('qol/campaign-rewards · mappins 直显角标(@124)与说明补全', ()
     const colDesc = { name: 'FlavourText', offset: 48 }
     const colIcon = { name: 'WorldMapIcon', offset: 124 }
 
-    // 1. 未完成永久奖励：亮金直显角标 + 名称金标 + 永久奖励说明行
+    // 1. 未完成永久奖励：亮金直显角标 + 名称纯原名（无 <rgb> 代码泄漏）+ 原生 <white> 永久奖励说明行
     expect(readCellString(out, 0, colIcon)).toBe(worldMapBadgeIconName('spirit30', false))
-    expect(readCellString(out, 0, colName)).toBe(`迷霧之王 <rgb(${CAMPAIGN_REWARD_RGB})>{★+30精魂}`)
-    expect(readCellString(out, 0, colDesc)).toContain('★ 永久獎勵：+30 精魂（迷霧之王）')
+    expect(readCellString(out, 0, colName)).toBe('迷霧之王')
+    expect(readCellString(out, 0, colDesc)).toContain('<white>{★ 永久獎勵：+30 精魂（迷霧之王）}')
+    expect(readCellString(out, 0, colDesc)).not.toContain('<rgb(')
 
     // 2. 已完成但繁中缺译：暗灰直显角标 + 补全 <white>{...}
     expect(readCellString(out, 1, colIcon)).toBe(worldMapBadgeIconName('passive2', true))
