@@ -43,11 +43,11 @@ const MINIMAP_TILE_APPLY_LINES = [
   'float pot_hi = max(pot_geo_raw.r, max(pot_geo_raw.g, pot_geo_raw.b));',
   'float pot_hi_s = max(pot_hi, 1e-4f);',
   'float3 pot_n = pot_geo_raw.rgb / pot_hi_s;',
-  'float pot_is_exit = (1.0f - smoothstep(0.04f, 0.14f, max(pot_n.r, pot_n.b))) * smoothstep(0.85f, 0.95f, pot_n.g);',
-  'float pot_is_reward = smoothstep(0.82f, 0.94f, min(pot_n.r, pot_n.g)) * (1.0f - smoothstep(0.04f, 0.14f, pot_n.b));',
-  'float pot_is_boss = smoothstep(0.82f, 0.94f, min(pot_n.r, pot_n.b)) * (1.0f - smoothstep(0.04f, 0.14f, pot_n.g));',
-  'float pot_is_wp = smoothstep(0.82f, 0.94f, min(pot_n.g, pot_n.b)) * (1.0f - smoothstep(0.04f, 0.14f, pot_n.r));',
-  'float pot_tile_mark = saturate(pot_is_exit + pot_is_reward + pot_is_boss + pot_is_wp) * smoothstep(0.32f, 0.52f, pot_hi) * saturate(pot_geo_raw.a * 2.5f);',
+  'float pot_is_exit = (1.0f - smoothstep(0.015f, 0.05f, max(pot_n.r, pot_n.b))) * smoothstep(0.90f, 0.97f, pot_n.g);',
+  'float pot_is_reward = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.g)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.b));',
+  'float pot_is_boss = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.b)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.g));',
+  'float pot_is_wp = smoothstep(0.90f, 0.97f, min(pot_n.g, pot_n.b)) * (1.0f - smoothstep(0.015f, 0.05f, pot_n.r));',
+  'float pot_tile_mark = saturate(pot_is_exit + pot_is_reward + pot_is_boss + pot_is_wp) * smoothstep(0.82f, 0.94f, pot_hi) * saturate(pot_geo_raw.a * 2.5f);',
   'float3 pot_mark_col = pot_is_exit * float3(0.06f, 0.90f, 0.36f) + pot_is_reward * float3(0.98f, 0.72f, 0.08f) + pot_is_boss * float3(0.95f, 0.14f, 0.20f) + pot_is_wp * float3(0.08f, 0.84f, 1.00f);',
   'res_color = Uberblend(res_color, float4(pot_mark_col, 0.92f * pot_tile_mark));'
 ] as const

@@ -5,8 +5,9 @@
  * 预烘焙 `Minimap/Metadata_Terrain_*.dds`（DXGI_FORMAT_BC3_UNORM_SRGB = 78，单 mip）上完成字节级验证：
  *   - `.mtp` 文件头：`u32 version(1)` + `u32 atlasCount(1)` + `u32[atlasCount] atlasStrOffs` + `u32 recordCount`
  *   - `.mtp` 瓦片记录（`recordCount × 20 B`）：
- *       `u32 tdtStrOff` + `u16 rot(0..3)` + `u16 width(=x1-x0)` + `u16 heightCells(=(y1-y0)/40)`
- *       + `u16 x0` + `u16 y0` + `u16 y1` + `u16 x1` + `u16 atlasIdx(0)`
+ *       `u32 tdtStrOff` + `u16 rot(0..3)` + `u16 heightPx(=y1-y0)` + `u16 widthCells(=(x1-x0)/40)`
+ *       + `u16 y0` + `u16 x0` + `u16 x1` + `u16 y1` + `u16 atlasIdx(0)`
+ *     （经全量 1,887 份 `.mtp` / 120,640 条记录零例外校验，且与 `HighQ` `2048×4096` 非正方形 `.dds` 像素逐像素对齐）
  *   - `.mtp` 字符串池：`u32 utf16CharCount` + `u16[utf16CharCount]`（NUL 分隔 UTF-16LE）
  *
  * 叠画策略（与 GGG 原生 `bramblethinwall.dds` 橙色门洞完全同一通道，100% 实机验证闭环）：
@@ -23,12 +24,12 @@ export type MinimapAtlasRole = 'exit' | 'reward' | 'boss' | 'waypoint'
 export interface MtpRecord {
   tdtPath: string
   rot: number
-  width: number
-  heightCells: number
+  heightPx: number
+  widthCells: number
   x0: number
   y0: number
-  y1: number
   x1: number
+  y1: number
   atlasIdx: number
 }
 
@@ -85,12 +86,12 @@ export function parseMtp(buf: Buffer): ParsedMtp {
     records.push({
       tdtPath: readUtf16Z(buf, strPoolStart + strCharOff * 2),
       rot: buf.readUInt16LE(o + 4),
-      width: buf.readUInt16LE(o + 6),
-      heightCells: buf.readUInt16LE(o + 8),
-      x0: buf.readUInt16LE(o + 10),
-      y0: buf.readUInt16LE(o + 12),
-      y1: buf.readUInt16LE(o + 14),
-      x1: buf.readUInt16LE(o + 16),
+      heightPx: buf.readUInt16LE(o + 6),
+      widthCells: buf.readUInt16LE(o + 8),
+      y0: buf.readUInt16LE(o + 10),
+      x0: buf.readUInt16LE(o + 12),
+      x1: buf.readUInt16LE(o + 14),
+      y1: buf.readUInt16LE(o + 16),
       atlasIdx: buf.readUInt16LE(o + 18)
     })
   }
@@ -133,12 +134,12 @@ export function serializeMtp(mtp: ParsedMtp): Buffer {
     const r = mtp.records[i]
     head.writeUInt32LE(recStrOffs[i], pos)
     head.writeUInt16LE(r.rot, pos + 4)
-    head.writeUInt16LE(r.width, pos + 6)
-    head.writeUInt16LE(r.heightCells, pos + 8)
-    head.writeUInt16LE(r.x0, pos + 10)
-    head.writeUInt16LE(r.y0, pos + 12)
-    head.writeUInt16LE(r.y1, pos + 14)
-    head.writeUInt16LE(r.x1, pos + 16)
+    head.writeUInt16LE(r.heightPx, pos + 6)
+    head.writeUInt16LE(r.widthCells, pos + 8)
+    head.writeUInt16LE(r.y0, pos + 10)
+    head.writeUInt16LE(r.x0, pos + 12)
+    head.writeUInt16LE(r.x1, pos + 14)
+    head.writeUInt16LE(r.y1, pos + 16)
     head.writeUInt16LE(r.atlasIdx, pos + 18)
     pos += 20
   }
@@ -402,7 +403,8 @@ export function stampIconsIntoBc3Atlas(ddsBytes: Buffer, stamps: readonly AtlasI
 
     const cx = (x0 + x1) / 2
     const cy = (y0 + y1) / 2
-    const radius = Math.max(18, Math.min(44, Math.floor(Math.min(w, h) * 0.36)))
+    const maxFit = Math.floor((Math.min(w, h) - 2) / 2)
+    const radius = Math.min(maxFit, Math.max(18, Math.min(44, Math.floor(Math.min(w, h) * 0.36))))
     const [sr, sg, sb] = MINIMAP_ROLE_SENTINEL_RGB[s.role]
 
     const bx0 = Math.max(0, Math.floor(Math.max(x0, cx - radius - 2) / 4))

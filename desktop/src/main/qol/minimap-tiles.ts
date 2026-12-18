@@ -20,190 +20,23 @@ import type { QolPlanIO } from './plan'
 import {
   parseMtp,
   stampIconsIntoBc3Atlas,
-  type AtlasIconStamp,
-  type MinimapAtlasRole
+  type AtlasIconStamp
 } from './mtp-atlas'
+import {
+  MINIMAP_TILE_TARGETS,
+  type MinimapTileRole,
+  type MinimapTileTarget
+} from './minimap-tile-targets'
 
-export type MinimapTileRole = MinimapAtlasRole
+export { MINIMAP_TILE_TARGETS, type MinimapTileRole, type MinimapTileTarget }
 
-export interface MinimapTileTarget {
-  /** 所在 `minimap/*.mtp` 虚拟路径（小写）。 */
-  mtpPath: string
-  /** `.mtp` 内对应的 `.tdt` 逻辑路径（大小写不敏感匹配）。 */
-  tdtPath: string
-  role: MinimapTileRole
-  zone: string
-  label: string
-}
+/** 向后兼容别名（已由主线 1–6 章 + 终局全量目标表 `MINIMAP_TILE_TARGETS` 取代）。 */
+export const POC_MINIMAP_TILE_TARGETS = MINIMAP_TILE_TARGETS
 
 /** 需要原位叠画预烘焙小地图图集的副索引（Steam HighQ 必有；若存在 LowQ 则一并适配）。 */
 const MINIMAP_AUX_INDEX_SPECS: ReadonlyArray<{ indexName: string; bundleName: string }> = [
   { indexName: '_.index.high.bin', bundleName: 'PotHighQ' },
   { indexName: '_.index.low.bin', bundleName: 'PotLowQ' }
-]
-
-/**
- * 先行验证目标表：第 1 章「皆伐（G1_2）」「猎场（G1_11）」全部 21 块独占目标瓦片 + 泥泞巢穴传送点
- * （全部已在 ROG 实时 `Bundles2` 的 5 份 `.mtp` + `HighQ` `.dds` 中 100% 核验命中）。
- */
-export const POC_MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
-  // ---- G1_2 皆伐（Clearfell）----
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/Clearfell_OldForest_Transition_01.tdt',
-    role: 'exit',
-    zone: 'G1_2',
-    label: '皆伐 → 葛瑞尔林出口'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/FallenTreeAreaTransition_in.tdt',
-    role: 'exit',
-    zone: 'G1_2',
-    label: '皆伐 → 泥泞巢穴入口（树洞内）'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/FallenTreeAreaTransition_out.tdt',
-    role: 'exit',
-    zone: 'G1_2',
-    label: '皆伐 → 泥泞巢穴入口（树洞外）'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/FallenTreeSlash_in.tdt',
-    role: 'exit',
-    zone: 'G1_2',
-    label: '皆伐 → 泥泞巢穴入口（伐木区）'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/FallenTreeSlash_out.tdt',
-    role: 'exit',
-    zone: 'G1_2',
-    label: '皆伐 → 泥泞巢穴入口（伐木区外）'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/FallenTreeWoods_in.tdt',
-    role: 'exit',
-    zone: 'G1_2',
-    label: '皆伐 → 泥泞巢穴入口（林区）'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/FallenTreeWoods_out.tdt',
-    role: 'exit',
-    zone: 'G1_2',
-    label: '皆伐 → 泥泞巢穴入口（林区外）'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_slash.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Slash/HagWitchArena_01.tdt',
-    role: 'reward',
-    zone: 'G1_2',
-    label: '皆伐 · 贝伊拉（+10% 冰抗）#1'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_slash.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Slash/HagWitchArena_02.tdt',
-    role: 'reward',
-    zone: 'G1_2',
-    label: '皆伐 · 贝伊拉（+10% 冰抗）#2'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_slash.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Slash/HagWitchArena_03.tdt',
-    role: 'reward',
-    zone: 'G1_2',
-    label: '皆伐 · 贝伊拉（+10% 冰抗）#3'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_slash.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Slash/HagWitchArena_04.tdt',
-    role: 'reward',
-    zone: 'G1_2',
-    label: '皆伐 · 贝伊拉（+10% 冰抗）#4'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_slash.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Slash/HagWitchArena_05.tdt',
-    role: 'reward',
-    zone: 'G1_2',
-    label: '皆伐 · 贝伊拉（+10% 冰抗）#5'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_slash.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Slash/HagWitchArena_06.tdt',
-    role: 'reward',
-    zone: 'G1_2',
-    label: '皆伐 · 贝伊拉（+10% 冰抗）#6'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_slash.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Slash/HagWitchArena_07.tdt',
-    role: 'reward',
-    zone: 'G1_2',
-    label: '皆伐 · 贝伊拉（+10% 冰抗）#7'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_mudburrow.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Mudburrow/mudburrow_waypoint_v01_01.tdt',
-    role: 'waypoint',
-    zone: 'G1_3',
-    label: '泥泞巢穴传送点'
-  },
-
-  // ---- G1_11 猎场（Hunting Grounds）----
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/CanopyRoadTransition_01.tdt',
-    role: 'exit',
-    zone: 'G1_11',
-    label: '猎场 → 弗雷索恩出口'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/Bramble_Cnr_transition_01.tdt',
-    role: 'exit',
-    zone: 'G1_11',
-    label: '猎场 → 奥格姆农田出口'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_areatransitions.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/CliffRoad_Cnr_transition_01.tdt',
-    role: 'exit',
-    zone: 'G1_11',
-    label: '猎场 → 葛瑞尔林 / 墓地出入口'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_features_cairns.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/CairnBrecon.tdt',
-    role: 'reward',
-    zone: 'G1_11',
-    label: '猎场 · 鸦铃石冢（+2 天赋点）'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_huntinggrounds.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/HuntingGrounds/RitualClearing01.tdt',
-    role: 'reward',
-    zone: 'G1_11',
-    label: '猎场 · 祭坛空地'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_features_cairns.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/DolmenDeAzutan_01.tdt',
-    role: 'boss',
-    zone: 'G1_11',
-    label: '猎场 · 鸦铃首领石阵 #1'
-  },
-  {
-    mtpPath: 'minimap/metadata_terrain_woods_features_cairns.mtp',
-    tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/DolmenDeAzutan_03.tdt',
-    role: 'boss',
-    zone: 'G1_11',
-    label: '猎场 · 鸦铃首领石阵 #3'
-  }
 ]
 
 function normPath(p: string): string {
@@ -229,7 +62,7 @@ export interface UnexploredTilesBuildResult {
  */
 export async function buildUnexploredTileHighlights(
   io: QolPlanIO,
-  targets: readonly MinimapTileTarget[] = POC_MINIMAP_TILE_TARGETS
+  targets: readonly MinimapTileTarget[] = MINIMAP_TILE_TARGETS
 ): Promise<UnexploredTilesBuildResult> {
   const empty: UnexploredTilesBuildResult = {
     replacements: [],

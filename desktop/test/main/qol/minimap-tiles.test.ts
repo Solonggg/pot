@@ -9,6 +9,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   buildUnexploredTileHighlights,
+  MINIMAP_TILE_TARGETS,
   POC_MINIMAP_TILE_TARGETS
 } from '../../../src/main/qol/minimap-tiles'
 import {
@@ -53,23 +54,23 @@ function buildSampleMtp(): Buffer {
       {
         tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/CairnBrecon.tdt',
         rot: 0,
-        width: 120,
-        heightCells: 3,
+        heightPx: 120,
+        widthCells: 3,
         x0: 8,
         y0: 8,
-        y1: 128,
         x1: 128,
+        y1: 128,
         atlasIdx: 0
       },
       {
         tdtPath: 'Metadata/Terrain/Woods/Features_Cairns/GrassHole_01.tdt',
         rot: 0,
-        width: 100,
-        heightCells: 3,
+        heightPx: 100,
+        widthCells: 3,
         x0: 140,
         y0: 8,
-        y1: 128,
-        x1: 240,
+        x1: 260,
+        y1: 108,
         atlasIdx: 0
       }
     ]
@@ -84,6 +85,49 @@ describe('qol/mtp-atlas · .mtp 解析与 BC3 原位徽标叠画', () => {
     expect(parsed.atlases).toEqual(['Minimap/Metadata_Terrain_Woods_Features_Cairns.dds'])
     expect(parsed.records).toHaveLength(2)
     expect(serializeMtp(parsed).equals(raw)).toBe(true)
+  })
+
+  it('parseMtp 严格按 (y0, x0, x1, y1) 解析非正方形 2048×4096 底部区域瓦片', () => {
+    const raw = serializeMtp({
+      version: 1,
+      atlases: ['Minimap/Metadata_Terrain_Woods_AreaTransitions.dds'],
+      records: [
+        {
+          tdtPath: 'Metadata/Terrain/Woods/AreaTransitions/CanopyRoadTransition_01.tdt',
+          rot: 0,
+          heightPx: 414,
+          widthCells: 9,
+          x0: 1,
+          y0: 3451,
+          x1: 361,
+          y1: 3865,
+          atlasIdx: 0
+        }
+      ]
+    })
+    // 验证 20B 记录内部精确字节序：+6 heightPx, +8 widthCells, +10 y0, +12 x0, +14 x1, +16 y1
+    const recOff = 16
+    expect(raw.readUInt16LE(recOff + 6)).toBe(414)
+    expect(raw.readUInt16LE(recOff + 8)).toBe(9)
+    expect(raw.readUInt16LE(recOff + 10)).toBe(3451)
+    expect(raw.readUInt16LE(recOff + 12)).toBe(1)
+    expect(raw.readUInt16LE(recOff + 14)).toBe(361)
+    expect(raw.readUInt16LE(recOff + 16)).toBe(3865)
+
+    const parsed = parseMtp(raw)
+    expect(parsed.records[0]).toMatchObject({ x0: 1, y0: 3451, x1: 361, y1: 3865, heightPx: 414, widthCells: 9 })
+
+    // 验证非正方形窄高图集（256×512）下半区 (y>=256) 与 1×1 小瓦片 (40×33) 均正常写入不越界不裁切
+    const tall = buildSyntheticBc3Atlas(256, 512)
+    const out = stampIconsIntoBc3Atlas(tall, [
+      { x0: 16, y0: 320, x1: 136, y1: 440, role: 'exit' },
+      { x0: 160, y0: 440, x1: 200, y1: 473, role: 'waypoint' }
+    ])
+    const blocksX = 256 / 4
+    const exitPx = decodeBc3Block(out, 148 + (Math.floor(380 / 4) * blocksX + Math.floor(76 / 4)) * 16)
+    expect([exitPx[0], exitPx[1], exitPx[2], exitPx[3]]).toEqual([0, 255, 0, 255])
+    const wpPx = decodeBc3Block(out, 148 + (Math.floor(456 / 4) * blocksX + Math.floor(180 / 4)) * 16)
+    expect([wpPx[0], wpPx[1], wpPx[2], wpPx[3]]).toEqual([0, 255, 255, 255])
   })
 
   it('stampIconsIntoBc3Atlas 保持图集长度与外部像素块零改动，并在 4 类角色中心写入精确纯哨兵色', () => {
@@ -116,12 +160,36 @@ describe('qol/mtp-atlas · .mtp 解析与 BC3 原位徽标叠画', () => {
 })
 
 describe('qol/minimap-tiles · 目标表与端到端 HighQ 副索引产出', () => {
-  it('先行验证目标表覆盖皆伐/猎场/泥泞巢穴共 22 条不重复 .tdt，涵盖 4 类角色', () => {
-    expect(POC_MINIMAP_TILE_TARGETS).toHaveLength(22)
-    expect(new Set(POC_MINIMAP_TILE_TARGETS.map((t) => t.tdtPath.toLowerCase())).size).toBe(22)
-    expect(new Set(POC_MINIMAP_TILE_TARGETS.map((t) => t.role))).toEqual(
+  it('全量目标表覆盖主线 1–6 章（含 23 项永久奖励）与终局地图，tdt 无重复且路径规范', () => {
+    expect(MINIMAP_TILE_TARGETS).toHaveLength(271)
+    expect(POC_MINIMAP_TILE_TARGETS).toBe(MINIMAP_TILE_TARGETS)
+    expect(new Set(MINIMAP_TILE_TARGETS.map((t) => t.tdtPath.toLowerCase())).size).toBe(271)
+    expect(new Set(MINIMAP_TILE_TARGETS.map((t) => t.role))).toEqual(
       new Set(['exit', 'reward', 'boss', 'waypoint'])
     )
+    // 覆盖主线 G1..G6 以及终局 maps/endgame
+    const groups = new Set(
+      MINIMAP_TILE_TARGETS.map((t) => (t.zone.startsWith('G') ? t.zone.split('_')[0] : 'Endgame'))
+    )
+    expect(groups).toEqual(new Set(['G1', 'G2', 'G3', 'G4', 'G5', 'G6', 'Endgame']))
+    // 校验所有关键永久奖励区域均已收录
+    const rewardZones = new Set(
+      MINIMAP_TILE_TARGETS.filter((t) => t.role === 'reward').map((t) => t.zone)
+    )
+    for (const z of [
+      'G1_2', 'G1_11', 'G1_12', 'G1_13_1', 'G1_15',
+      'G2_4_1', 'G2_6', 'G2_8', 'G2_9_2',
+      'G3_3', 'G3_7', 'G3_16',
+      'G4_1_1', 'G4_3_1', 'G4_4_1', 'G4_4_2', 'G4_5_2',
+      'G5_3_1', 'G5_4', 'G5_6', 'G5_8_2'
+    ]) {
+      expect(rewardZones.has(z)).toBe(true)
+    }
+    // 所有 mtpPath / tdtPath 格式规范
+    for (const t of MINIMAP_TILE_TARGETS) {
+      expect(t.mtpPath).toMatch(/^minimap\/[a-z0-9_]+\.mtp$/)
+      expect(t.tdtPath.toLowerCase()).toMatch(/^metadata\/terrain\/.+\.tdt$/)
+    }
   })
 
   it('buildUnexploredTileHighlights 零改动主索引，产出 _.index.high.bin 副索引 BC3 图集替换', async () => {

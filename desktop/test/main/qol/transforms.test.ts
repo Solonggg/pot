@@ -117,7 +117,8 @@ describe('minimapHighlightTiles', () => {
     expect(text).toContain('pot_unexplored')
     expect(text).toContain('float4 pot_geo_raw = geometry_sample;')
     expect(text).toContain('float pot_is_exit = ')
-    expect(text).toContain('float pot_is_boss = smoothstep(0.82f, 0.94f, min(pot_n.r, pot_n.b))')
+    expect(text).toContain('float pot_is_boss = smoothstep(0.90f, 0.97f, min(pot_n.r, pot_n.b))')
+    expect(text).toContain('smoothstep(0.82f, 0.94f, pot_hi)')
     expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.92f * pot_tile_mark));')
     // 幂等
     expect(Buffer.compare(both, minimapHighlightTiles(both))).toBe(0)
