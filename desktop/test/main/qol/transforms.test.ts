@@ -7,7 +7,6 @@ import { describe, it, expect } from 'vitest'
 import {
   minimapDefog,
   minimapHighlightTiles,
-  minimapMarkInternalNodes,
   minimapTintUnexplored,
   atlasDefog,
   clearJsonArray,
@@ -119,45 +118,13 @@ describe('minimapHighlightTiles', () => {
     expect(text).toContain('float4 pot_geo_raw = geometry_sample;')
     expect(text).toContain('float pot_is_exit = ')
     expect(text).toContain('float pot_is_boss = smoothstep(0.82f, 0.94f, min(pot_n.r, pot_n.b))')
-    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.88f * pot_tile_mark));')
+    expect(text).toContain('res_color = Uberblend(res_color, float4(pot_mark_col, 0.92f * pot_tile_mark));')
     // 幂等
     expect(Buffer.compare(both, minimapHighlightTiles(both))).toBe(0)
   })
 
   it('锚点缺失时抛带功能名的错', () => {
     expect(() => minimapHighlightTiles(Buffer.from('float4 main(){ return 0; }', 'utf8'))).toThrow('小地图未探索区标记')
-  })
-})
-
-const INTERNAL_ONLY_FFX = [
-  'FRAGMENT MinimapWriteNormal',
-  '{{',
-  '\tif(minimap_colour_blend > 0.1f) //all normal materials have this',
-  '\t{',
-  '\t\tminimapNormal.a = 1.0f;',
-  '\t}',
-  '\telse //doors, entrances, etc go here',
-  '\t{',
-  '\t\tminimapNormal.a = 0.0f;',
-  '\t}',
-  '}}'
-].join('\r\n')
-
-describe('minimapMarkInternalNodes', () => {
-  it('在 MinimapWriteNormal 中注入高倍率哨兵色与 minimapNormal.a=0，保留 UTF-16LE + BOM 且幂等', () => {
-    const src = encodeUtf16Bom(INTERNAL_ONLY_FFX)
-    const out = minimapMarkInternalNodes(src)
-    expect(out[0]).toBe(0xff)
-    expect(out[1]).toBe(0xfe)
-    const text = decodeUtf16(out)
-    expect(text).toContain('float pot_mm_max = max(minimap_colour.r')
-    expect(text).toContain('if(pot_mm_max > 8.0f)')
-    expect(text).toContain('else if(minimap_colour_blend > 0.1f) //all normal materials have this')
-    expect(Buffer.compare(out, minimapMarkInternalNodes(out))).toBe(0)
-  })
-
-  it('锚点缺失时抛带功能名的错', () => {
-    expect(() => minimapMarkInternalNodes(encodeUtf16Bom('FRAGMENT Foo {{ }}'))).toThrow('小地图未探索区标记')
   })
 })
 

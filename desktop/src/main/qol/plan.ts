@@ -20,7 +20,6 @@ import {
   bufferHasCameraFunc,
   minimapDefog,
   minimapHighlightTiles,
-  minimapMarkInternalNodes,
   minimapTintUnexplored,
   stripCameraCallsBytes
 } from './transforms'
@@ -46,7 +45,6 @@ import {
 export const QOL_PATHS = {
   minimap: 'shaders/minimap_visibility_pixel.hlsl',
   minimapBlend: 'shaders/minimap_blending_pixel.hlsl',
-  internalOnlyFfx: 'shaders/renderer/nodes/internalonly.ffx',
   atlas: 'metadata/materials/environment/worldmap/worldmap_fogofwar.fxgraph',
   character: 'metadata/characters/character.ot'
 } as const
@@ -274,22 +272,14 @@ export async function buildQolPlan(input: QolPlanInput, io: QolPlanIO): Promise<
       if (atlasAfter) reps.push({ path: MINIMAP_ATLAS_PATH, srcFile: io.writeTemp('minimap_player.dds', atlasAfter) })
     }
 
-    // 方案 A：未探索区原生瓦片高亮（仅当至少命中 1 块目标 .tgt 时才注入 internalonly.ffx 与 blending 着色器）
+    // 方案 B：在目标 .tgm/.tgt 注入 minimaponly:true 图标平面，并在 blending 着色器穿透迷雾与地形透明度
     const tileMarks = await buildUnexploredTileHighlights(io)
     if (tileMarks.replacements.length > 0) {
       reps.push(...tileMarks.replacements)
       additions.push(...tileMarks.additions)
-      const ffxPaths = minimapBlendBuf ? [QOL_PATHS.internalOnlyFfx] : [QOL_PATHS.internalOnlyFfx, QOL_PATHS.minimapBlend]
-      const bEx = await io.extract(ffxPaths)
-      const ffxDisk = bEx[QOL_PATHS.internalOnlyFfx]
-      if (!ffxDisk) throw new Error('小地图未探索区标记：internalonly.ffx 缺失，可能版本未适配')
-      const ffxBefore = io.readFile(ffxDisk)
-      const ffxAfter = minimapMarkInternalNodes(ffxBefore)
-      if (Buffer.compare(ffxBefore, ffxAfter) !== 0) {
-        reps.push({ path: QOL_PATHS.internalOnlyFfx, srcFile: io.writeTemp('internalonly.ffx', ffxAfter) })
-      }
       let blendBefore = minimapBlendBuf
       if (!blendBefore) {
+        const bEx = await io.extract([QOL_PATHS.minimapBlend])
         const bDisk = bEx[QOL_PATHS.minimapBlend]
         if (!bDisk) throw new Error('小地图未探索区标记：minimap_blending_pixel.hlsl 缺失，可能版本未适配')
         blendBefore = io.readFile(bDisk)

@@ -1,127 +1,244 @@
 /**
- * 方案 A 未探索区小地图原生直绘标记单测：
- *   - 4 类角色 FP16 安全对数分档倍率与 22 块皆伐/猎场目标瓦片校验；
- *   - .mat 克隆仅改写 minimapcolourmultiplier，100% 保留原始 3D graphinstances，跳过 shadowonly / no_minimap / mult=0；
- *   - .tgt 仅改写可见材质路径并保留无 BOM UTF-16LE 编码；
- *   - buildUnexploredTileHighlights 端到端去重与目录树规范校验（零新建目录）。
+ * 方案 B 未探索区小地图原生 `minimaponly: true` 纯矢量徽标补丁单测：
+ *   - 4 套共用 240 B 纯色 `.dds.header`（对标 GGG `map.dds.header`）与 `mapc.mat` 同构材质（总计仅 8 新增文件，零新建目录）；
+ *   - 4 类纯矢量徽标网格（exit 方门 / reward 四角星 / boss 准星环 / waypoint 空心菱形）的顶点与双面三角形计数；
+ *   - `.tgm` v15 两种注入路径（flags===2 新增独立 DOLm 与 flags===3 既有 DOLm 追加，含 0x23b 白色顶点色）往返解析精确对齐 EOF；
+ *   - `.tgt` NormalMaterials 与 SubTileMaterialIndices 同步追加校验；
+ *   - `buildUnexploredTileHighlights` 端到端产出校验。
  * author: wangjie
  */
 import { describe, it, expect } from 'vitest'
 import {
+  buildMinimapOnlyMat,
+  buildSharedMinimapEmblemAssets,
+  buildSolidColorDdsHeader,
   buildUnexploredTileHighlights,
-  clonedMatVirtualPath,
-  cloneMatForMinimapMark,
-  extractTgtMatPaths,
   MINIMAP_MARK_MAT_DIR,
-  MINIMAP_ROLE_MULTIPLIER,
-  POC_MINIMAP_TILE_TARGETS,
-  rewriteTgtMatPaths,
-  shouldSkipMinimapMat
+  MINIMAP_ROLE_SENTINEL_RGB,
+  minimapEmblemPaths,
+  POC_MINIMAP_TILE_TARGETS
 } from '../../../src/main/qol/minimap-tiles'
+import {
+  appendMinimapMatToTgt,
+  buildEmblemMesh2D,
+  injectMinimapQuadIntoTgm,
+  parseTgm,
+  serializeTgm,
+  vertexStrideForFormat
+} from '../../../src/main/qol/tgm-quad'
 import type { QolPlanIO } from '../../../src/main/qol/plan'
 
-describe('qol/minimap-tiles · 分档倍率与目标表', () => {
-  it('4 类角色倍率严格递增、间隔 >= 5x 且远低于 FP16 上限 65504', () => {
-    const vals = [
-      MINIMAP_ROLE_MULTIPLIER.exit,
-      MINIMAP_ROLE_MULTIPLIER.reward,
-      MINIMAP_ROLE_MULTIPLIER.boss,
-      MINIMAP_ROLE_MULTIPLIER.waypoint
-    ]
-    expect(vals[0]).toBeGreaterThan(10)
-    for (let i = 1; i < vals.length; i++) {
-      expect(vals[i] / vals[i - 1]).toBeGreaterThanOrEqual(5)
+/** 构造最小合法 PoE2 `.tgm` v15 缓冲区用于单元测试（支持 3×3 flags=2 中心、1×1 flags=3 及含顶点色 0x23b）。 */
+function buildSyntheticTgm(mode: 'gnd-only-center' | 'single-normal' | 'single-vcol'): Buffer {
+  if (mode === 'gnd-only-center') {
+    const gndDolm = {
+      pre: 1,
+      ver: 6,
+      u1: 1,
+      u2: 0,
+      vfmt: 0x230,
+      nTris: 18,
+      nVerts: 36,
+      indicesRaw: Buffer.alloc(18 * 3 * 2),
+      verticesRaw: Buffer.alloc(36 * vertexStrideForFormat(0x230)),
+      footer: Buffer.alloc(8)
     }
-    expect(vals[vals.length - 1]).toBeLessThan(10000)
+    const subtiles = Array.from({ length: 9 }, (_, i) => ({
+      index: i,
+      flags: 2,
+      bbox: [0, 250, 0, 250, -10, 0] as [number, number, number, number, number, number],
+      subUnk: 1,
+      normHdr: null,
+      gndHdr: { dolmIdx: 0, nShapes: 1, nv: 4, ni: 6, ioff: i * 6, u2: 2, vfmt: 0x230 },
+      normShapes: [],
+      gndShapesRaw: Buffer.alloc(34)
+    }))
+    return serializeTgm({ version: 15, sx: 3, sy: 3, subtiles, dolms: [gndDolm] })
+  }
+
+  const vfmt = mode === 'single-vcol' ? 0x23b : 0x239
+  const normDolm = {
+    pre: 0,
+    ver: 6,
+    u1: 1,
+    u2: 0,
+    vfmt,
+    nTris: 4,
+    nVerts: 8,
+    indicesRaw: Buffer.alloc(4 * 3 * 2),
+    verticesRaw: Buffer.alloc(8 * vertexStrideForFormat(vfmt)),
+    footer: Buffer.alloc(8)
+  }
+  const gndDolm = {
+    pre: 1,
+    ver: 6,
+    u1: 1,
+    u2: 0,
+    vfmt: 0x230,
+    nTris: 2,
+    nVerts: 4,
+    indicesRaw: Buffer.alloc(2 * 3 * 2),
+    verticesRaw: Buffer.alloc(4 * vertexStrideForFormat(0x230)),
+    footer: Buffer.alloc(8)
+  }
+  return serializeTgm({
+    version: 15,
+    sx: 1,
+    sy: 1,
+    subtiles: [
+      {
+        index: 0,
+        flags: 3,
+        bbox: [0, 250, 0, 250, -14, 0],
+        subUnk: 1,
+        normHdr: { dolmIdx: 0, nShapes: 1, nv: 8, ni: 12, ioff: 0, u2: 2, vfmt },
+        gndHdr: { dolmIdx: 1, nShapes: 1, nv: 4, ni: 6, ioff: 0, u2: 2, vfmt: 0x230 },
+        normShapes: [{ id: 0, sflags: 0x400, bbox: [0, 250, 0, 250, -14, 0], ioff: 0, icnt: 12 }],
+        gndShapesRaw: Buffer.alloc(34)
+      }
+    ],
+    dolms: [normDolm, gndDolm]
+  })
+}
+
+describe('qol/minimap-tiles · 4 套共用 minimaponly 资产与目标表', () => {
+  it('生成 8 个新增文件（4 角色 × (.mat + 240B .dds.header)），全部位于 art/textures/misc/', () => {
+    const assets = buildSharedMinimapEmblemAssets()
+    expect(assets).toHaveLength(8)
+    for (const a of assets) {
+      expect(a.path.startsWith(`${MINIMAP_MARK_MAT_DIR}/pot_mmo_`)).toBe(true)
+    }
+    const matBuf = buildMinimapOnlyMat('reward')
+    expect(matBuf[0]).not.toBe(0xff) // 无 BOM UTF-16LE
+    const matObj = JSON.parse(matBuf.toString('utf16le'))
+    expect(matObj.minimaponly).toBe(true)
+    expect(matObj.textures[0].format).toBe('DXT1')
+    expect(matObj.graphinstances[0].parent).toBe('Metadata/Effects/Graphs/General/BasicColour.fxgraph')
+    expect(matObj.graphinstances[0].custom_parameters[0].parameters[0].path).toBe(minimapEmblemPaths('reward').ddsRef)
+  })
+
+  it('4 套 240B 纯色 .dds.header 与 GGG map.dds.header 逐字节同构且 21 个 mip 像素均为纯哨兵 RGBA', () => {
+    for (const role of ['exit', 'reward', 'boss', 'waypoint'] as const) {
+      const hdr = buildSolidColorDdsHeader(role)
+      expect(hdr.length).toBe(240)
+      expect(hdr.readUInt32LE(0)).toBe(3) // PoE2 header v3
+      expect(hdr.readUInt32LE(4)).toBe(4) // 4x4
+      expect(hdr.readUInt32LE(8)).toBe(4)
+      expect(hdr.readUInt32LE(12)).toBe(3) // 3 mips (4x4, 2x2, 1x1)
+      expect(hdr.toString('ascii', 28, 32)).toBe('DDS ')
+      const [r, g, b] = MINIMAP_ROLE_SENTINEL_RGB[role]
+      for (let i = 0; i < 21; i++) {
+        const o = 156 + i * 4
+        expect([hdr[o], hdr[o + 1], hdr[o + 2], hdr[o + 3]]).toEqual([r, g, b, 255])
+      }
+    }
   })
 
   it('先行验证目标表覆盖皆伐 G1_2 与猎场 G1_11 全部 22 块无重复 .tgt，涵盖 4 类角色', () => {
     expect(POC_MINIMAP_TILE_TARGETS).toHaveLength(22)
-    const paths = new Set(POC_MINIMAP_TILE_TARGETS.map((t) => t.tgtPath))
-    expect(paths.size).toBe(22)
-    const roles = new Set(POC_MINIMAP_TILE_TARGETS.map((t) => t.role))
-    expect(roles).toEqual(new Set(['exit', 'reward', 'boss', 'waypoint']))
+    expect(new Set(POC_MINIMAP_TILE_TARGETS.map((t) => t.tgtPath)).size).toBe(22)
+    expect(new Set(POC_MINIMAP_TILE_TARGETS.map((t) => t.role))).toEqual(new Set(['exit', 'reward', 'boss', 'waypoint']))
   })
 })
 
-describe('qol/minimap-tiles · .mat 克隆与 .tgt 改写', () => {
-  it('跳过 no_minimap / minimapcolourmultiplier=0 / ShadowOnly 材质，不污染小地图轮廓', () => {
-    expect(shouldSkipMinimapMat({ no_minimap: true })).toBe(true)
-    expect(shouldSkipMinimapMat({ minimapcolourmultiplier: 0.0 })).toBe(true)
-    expect(
-      shouldSkipMinimapMat({
-        graphinstances: [{ parent: 'Metadata/Effects/Graphs/General/ForceAlphaTestWithShadowOnly.fxgraph' }]
-      })
-    ).toBe(true)
-    expect(
-      shouldSkipMinimapMat({
-        graphinstances: [{ parent: 'Metadata/Materials/DielectricSpecGloss.fxgraph' }]
-      })
-    ).toBe(false)
+describe('qol/tgm-quad · .tgm v15 纯矢量徽标双路径注入与 .tgt 同步更新', () => {
+  it('路径 1（flags===2 中心子瓦片）：为四角星追加独立 DOLm，零改动既有地面且往返精确对齐 EOF', () => {
+    const src = buildSyntheticTgm('gnd-only-center')
+    const starMesh = buildEmblemMesh2D('reward')
+    const { tgmBytes, subtileIndex } = injectMinimapQuadIntoTgm(src, 'reward')
+    expect(subtileIndex).toBe(4) // 3×3 正中心
+    const reparsed = parseTgm(tgmBytes)
+    expect(reparsed.dolms).toHaveLength(2)
+    expect(reparsed.subtiles[4].flags).toBe(3)
+    expect(reparsed.subtiles[4].normHdr?.dolmIdx).toBe(1)
+    expect(reparsed.subtiles[4].normShapes).toHaveLength(1)
+    expect(reparsed.subtiles[4].normShapes[0].icnt).toBe(starMesh.tris.length * 6)
+    expect(reparsed.dolms[1].nVerts).toBe(starMesh.pts.length)
+    expect(reparsed.dolms[1].nTris).toBe(starMesh.tris.length * 2)
+    // 3×3 瓦片高度钳制在 [-220, -140]
+    const z = reparsed.subtiles[4].normShapes[0].bbox[4]
+    expect(z).toBeLessThanOrEqual(-140)
+    expect(z).toBeGreaterThanOrEqual(-220)
   })
 
-  it('克隆正常地形 .mat 时 100% 保留原始 3D graphinstances，仅改写 minimapcolourmultiplier 且维持无 BOM UTF-16LE', () => {
-    const rawMat = JSON.stringify({
-      version: 4,
-      textures: [{ filename: 'Art/Textures/Test.dds', format: 'BC1', count: 1 }],
-      graphinstances: [{ parent: 'Metadata/Materials/DielectricSpecGloss.fxgraph', custom_parameters: [] }]
-    })
-    const input = Buffer.from(rawMat, 'utf16le')
-    const out = cloneMatForMinimapMark(input, 'reward')
-    expect(out).not.toBeNull()
-    expect(out![0]).not.toBe(0xff)
-    const parsed = JSON.parse(out!.toString('utf16le'))
-    expect(parsed.textures).toHaveLength(1)
-    expect(parsed.graphinstances).toHaveLength(1)
-    expect(parsed.graphinstances[0].parent).toBe('Metadata/Materials/DielectricSpecGloss.fxgraph')
-    expect(parsed.minimapcolourmultiplier).toBe(MINIMAP_ROLE_MULTIPLIER.reward)
+  it('路径 2（1×1 flags===3 既有 NormalMesh）：原地追加传送点菱形，低高度防斜视裁剪', () => {
+    const src = buildSyntheticTgm('single-normal')
+    const wpMesh = buildEmblemMesh2D('waypoint')
+    const { tgmBytes, subtileIndex } = injectMinimapQuadIntoTgm(src, 'waypoint')
+    expect(subtileIndex).toBe(0)
+    const reparsed = parseTgm(tgmBytes)
+    expect(reparsed.dolms).toHaveLength(2)
+    expect(reparsed.dolms[0].nVerts).toBe(8 + wpMesh.pts.length)
+    expect(reparsed.dolms[0].nTris).toBe(4 + wpMesh.tris.length * 2)
+    expect(reparsed.subtiles[0].normShapes).toHaveLength(2)
+    expect(reparsed.subtiles[0].normShapes[1].id).toBe(1)
+    expect(reparsed.subtiles[0].normShapes[1].ioff).toBe(12)
+    expect(reparsed.subtiles[0].normShapes[1].icnt).toBe(wpMesh.tris.length * 6)
+    // 1×1 瓦片自适应安全高度：高于 -14 底座且不高于 -75 防裁剪
+    const z = reparsed.subtiles[0].normShapes[1].bbox[4]
+    expect(z).toBeLessThan(-14)
+    expect(z).toBeGreaterThanOrEqual(-75)
   })
 
-  it('改写 .tgt 仅替换映射到的可见材质，跳过阴影材质且保持编码一致', () => {
-    const tgtText = [
-      'version 3',
-      'Size 3 3',
-      'NormalMaterials 2',
-      '\t"Art/Textures/Environment/Woods/Nature/CairnBreconc.mat"',
-      '\t"Art/Textures/Misc/black_shadowonlyc.mat"',
-      'MaterialSlots 0'
-    ].join('\r\n')
-    const buf = Buffer.from(tgtText, 'utf16le')
-    expect(extractTgtMatPaths(buf)).toEqual([
-      'art/textures/environment/woods/nature/cairnbreconc.mat',
-      'art/textures/misc/black_shadowonlyc.mat'
-    ])
-    const dest = clonedMatVirtualPath('art/textures/environment/woods/nature/cairnbreconc.mat', 'reward')
-    const map = new Map([['art/textures/environment/woods/nature/cairnbreconc.mat', dest.tgtRef]])
-    const out = rewriteTgtMatPaths(buf, map)
-    expect(out).not.toBeNull()
-    const outText = out!.toString('utf16le')
-    expect(outText).toContain(`"${dest.tgtRef}"`)
-    expect(outText).toContain('"Art/Textures/Misc/black_shadowonlyc.mat"')
+  it('路径 2 命中带顶点色 (vfmt=0x23b) 的 DOLm 时显式填充白色 RGBA(255,255,255,255)', () => {
+    const src = buildSyntheticTgm('single-vcol')
+    const { tgmBytes } = injectMinimapQuadIntoTgm(src, 'boss')
+    const reparsed = parseTgm(tgmBytes)
+    const d = reparsed.dolms[0]
+    const stride = vertexStrideForFormat(0x23b) // 32 B，vcol 在偏移 28..31
+    expect(stride).toBe(32)
+    // 检查追加的第 1 个顶点（index = 8）的顶点色字节
+    const off = 8 * stride + 28
+    expect([
+      d.verticesRaw[off],
+      d.verticesRaw[off + 1],
+      d.verticesRaw[off + 2],
+      d.verticesRaw[off + 3]
+    ]).toEqual([255, 255, 255, 255])
+  })
+
+  it('appendMinimapMatToTgt 同步递增 NormalMaterials 并更新目标子瓦片 SubTileMaterialIndices', () => {
+    const tgt = Buffer.from(
+      [
+        'version 3',
+        'Size 3 3',
+        'NormalMaterials 2',
+        '\t"Art/Textures/A.mat"',
+        '\t"Art/Textures/B.mat"',
+        'MaterialSlots 0',
+        'SubTileMaterialIndices',
+        '\t0',
+        '\t0',
+        '\t0',
+        '\t0',
+        '\t1 1 1',
+        '\t0',
+        '\t0',
+        '\t0',
+        '\t0'
+      ].join('\r\n'),
+      'utf16le'
+    )
+    const out1 = appendMinimapMatToTgt(tgt, 'Art/Textures/Misc/pot_mmo_reward.mat', 4).toString('utf16le')
+    expect(out1).toContain('NormalMaterials 3')
+    expect(out1).toContain('\t"Art/Textures/Misc/pot_mmo_reward.mat"')
+    expect(out1).toContain('\t2 1 1 2 1')
+
+    const out2 = appendMinimapMatToTgt(tgt, 'Art/Textures/Misc/pot_mmo_exit.mat', 0).toString('utf16le')
+    expect(out2).toContain('\t1 2 1')
   })
 })
 
 describe('qol/minimap-tiles · buildUnexploredTileHighlights 端到端', () => {
-  it('同角色共用 .mat 自动去重，全部 additions 落入既有 art/textures/misc/（零新目录、零额外 fxgraph）', async () => {
-    const sharedMat = Buffer.from(
-      JSON.stringify({ version: 4, graphinstances: [{ parent: 'Metadata/Materials/DielectricSpecGloss.fxgraph' }] }),
+  it('同时产出成对 .tgm/.tgt replacements 与 8 个共用 minimaponly 资产 additions', async () => {
+    const tgm = buildSyntheticTgm('single-normal')
+    const tgt = Buffer.from(
+      'version 3\r\nSize 1 1\r\nNormalMaterials 1\r\n\t"Art/Textures/A.mat"\r\nMaterialSlots 0\r\nSubTileMaterialIndices\r\n\t1 0 1\r\n',
       'utf16le'
     )
-    const shadowMat = Buffer.from(
-      JSON.stringify({ version: 4, minimapcolourmultiplier: 0.0, graphinstances: [] }),
-      'utf16le'
-    )
-    const tgtA = Buffer.from(
-      'version 3\r\nNormalMaterials 2\r\n\t"Art/Textures/SharedGrassc.mat"\r\n\t"Art/Textures/Misc/black_shadowonlyc.mat"\r\n',
-      'utf16le'
-    )
-    const tgtB = Buffer.from('version 3\r\nNormalMaterials 1\r\n\t"Art/Textures/SharedGrassc.mat"\r\n', 'utf16le')
-
     const vfs = new Map<string, Buffer>([
-      ['art/models/terrain/a.tgt', tgtA],
-      ['art/models/terrain/b.tgt', tgtB],
-      ['art/textures/sharedgrassc.mat', sharedMat],
-      ['art/textures/misc/black_shadowonlyc.mat', shadowMat]
+      ['art/models/terrain/wp.tgt', tgt],
+      ['art/models/terrain/wp.tgm', tgm]
     ])
     const written = new Map<string, Buffer>()
     const io: QolPlanIO = {
@@ -130,31 +247,21 @@ describe('qol/minimap-tiles · buildUnexploredTileHighlights 端到端', () => {
       },
       async extract(paths) {
         const res: Record<string, string> = {}
-        for (const p of paths) {
-          if (vfs.has(p)) res[p] = `vfs:${p}`
-        }
+        for (const p of paths) if (vfs.has(p)) res[p] = `vfs:${p}`
         return res
       },
-      readFile(file) {
-        if (file.startsWith('vfs:')) return vfs.get(file.slice(4))!
-        return written.get(file)!
-      },
-      writeTemp(name, data) {
+      readFile: (f) => (f.startsWith('vfs:') ? vfs.get(f.slice(4))! : written.get(f)!),
+      writeTemp: (name, data) => {
         written.set(`tmp:${name}`, data)
         return `tmp:${name}`
       }
     }
 
     const res = await buildUnexploredTileHighlights(io, [
-      { tgtPath: 'art/models/terrain/a.tgt', role: 'exit', zone: 'G1_2', label: 'A' },
-      { tgtPath: 'art/models/terrain/b.tgt', role: 'exit', zone: 'G1_2', label: 'B' }
+      { tgtPath: 'art/models/terrain/wp.tgt', role: 'waypoint', zone: 'G1_2', label: 'WP' }
     ])
-
-    expect(res.stats.targetsMatched).toBe(2)
-    expect(res.stats.clonedMats).toBe(1)
-    expect(res.stats.skippedMats).toBe(1)
-    expect(res.replacements.map((r) => r.path)).toEqual(['art/models/terrain/a.tgt', 'art/models/terrain/b.tgt'])
-    expect(res.additions).toHaveLength(1)
-    expect(res.additions[0].path.startsWith(`${MINIMAP_MARK_MAT_DIR}/pot_mm_exit_`)).toBe(true)
+    expect(res.stats.targetsMatched).toBe(1)
+    expect(res.replacements.map((r) => r.path)).toEqual(['art/models/terrain/wp.tgm', 'art/models/terrain/wp.tgt'])
+    expect(res.additions).toHaveLength(8)
   })
 })

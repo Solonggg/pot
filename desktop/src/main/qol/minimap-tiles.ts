@@ -1,62 +1,69 @@
 /**
- * 图内小地图「未探索区域原生直绘标记」补丁（方案 A · 纯 Bundles2 静态资源，零覆盖层 / 零读内存 / 3D 零穿帮）。
+ * 图内小地图「未探索区域原生直绘纯矢量图标标记」补丁（方案 B · 100% 沿用 GGG `minimaponly: true` + `BasicColour.fxgraph`）。
  *
- * 原理（基于 PoE2 1.0.0 实时 Bundles2 与 ROG 实机逆向验证）：
- *   1. 进图 0% 探索时，全图静态地形瓦片（.arm → .tdt → .tgt/.tgm）已在读条阶段 100% 本地生成并烘焙至 `tilemap_sampler`；
- *   2. 烘焙阶段会执行 `metadata/enginegraphs/minimap_writenormal.fxgraph` → `FRAGMENT MinimapWriteNormal`（位于
- *      `shaders/renderer/nodes/internalonly.ffx`，**仅在小地图烘焙通道编译执行，3D 渲染管线零引用**）；
- *   3. 仅针对目标 `.tgt`（出入口 / 永久奖励房 / 首领 / 传送点），将其引用的可见 `.mat` 克隆到既有目录
- *      `art/textures/misc/pot_mm_<role>_<sha1>.mat`：**100% 原样保留全部 `graphinstances`（3D 命中官方预编译
- *      shadercache，0ms 编译、0 像素变化）**，仅设置原生 JSON 字段 `"minimapcolourmultiplier"` 为对数分档高倍率
- *      （原版全部材质均 ≤ 1.5）：
- *        - exit（出口）：       25   → MinimapWriteNormal 输出纯绿 (0,1,0) → BlendMinimap 重映射翡翠绿 #10E65C
- *        - reward（永久奖励）：  150  → MinimapWriteNormal 输出纯黄 (1,1,0) → BlendMinimap 重映射锻金   #FAB814
- *        - boss（首领竞技场）：  900  → MinimapWriteNormal 输出纯品红 (1,0,1) → BlendMinimap 重映射绯红   #F22433
- *        - waypoint（传送点）：  5400 → MinimapWriteNormal 输出纯青 (0,1,1) → BlendMinimap 重映射天青   #14D6FF
- *   4. `MinimapWriteNormal` 在 `FogStage_Final` 同步将 `minimapNormal.a` 置为 `0.0f`（对齐 GGG 原生 `mapc.mat`），
- *      使 `ApplyAmbientOcclusion` 自动叠加 `+0.5 * albedo` 避免阴影压暗；
- *   5. `shaders/minimap_blending_pixel.hlsl`（`minimapHighlightTiles`）在 `geometry_opacity` 与 `visibility` 衰减之前
- *      按 4 角纯色（刻意避开 GGG `mapc.mat` 门洞橙色 `[1, 0.42, 0]`，零误报）抗锯齿叠到小地图顶层——
- *      即使探索度 0%、地形透明度 0%，进图按 Tab 立即可见。
+ * 原理（基于 ROG RTX 5080 实机闭环 + GGG `BrambleThinwall/Door_01` / `InnerWall_Door_01` / `mapc.mat` 逐字节对标）：
+ *   1. 在 ROG 实机测试中已直接验证：GGG 原生 `door_01.tgt` 的 `mapc.mat`（`"minimaponly": true` +
+ *      `BasicColour.fxgraph`）即使在 **0% 探索、0% 地形透明度** 下，也会经 `tilemap_sampler → geometry_sampler`
+ *      清晰穿透迷雾并被 `minimap_blending_pixel.hlsl` 捕获取出，且 **3D 画面完全隐形**、无需编译任何新着色器。
+ *   2. 本模块生成 4 份 240 字节 4×4 纯色 `.dds.header`（与 GGG `map.dds.header` / `map_areatransition.dds.header`
+ *      逐字节同构，3 级 mip 内嵌无须 `.dds` 文件，永不发生 mip 混色衰减）与 4 份克隆自 `mapc.mat` 的 `"minimaponly": true`
+ *      材质（全部落入既有目录 `art/textures/misc/`，全游戏总计仅 **8 个新增文件 < 4.5 KB**）：
+ *        - exit（出口）：       纯绿 `(0,255,0)` 空心方门框+中心菱形 → BlendMinimap 翡翠绿 #10E65C
+ *        - reward（永久奖励）：  纯黄 `(255,255,0)` 锐利四角星芒      → BlendMinimap 锻金   #FAB814
+ *        - boss（首领竞技场）：  纯品红 `(255,0,255)` 八角准星环+十字 → BlendMinimap 绯红   #F22433（避开 GGG 橙色门洞）
+ *        - waypoint（传送点）：  纯青 `(0,255,255)` 经典空心菱形      → BlendMinimap 天青   #14D6FF
+ *   3. 调用 `tgm-quad.ts` 在 22 块目标瓦片（第 1 章皆伐 `G1_2` + 猎场 `G1_11`）的 `.tgm` 正中央注入对应角色的
+ *      水平双面纯矢量多边形徽标（零背景矩形，绝不抹黑下方道路与墙体），并在 `.tgt` 追加 `pot_mmo_<role>.mat` 引用。
  *
- * 当前阶段：第 1 章「皆伐（G1_2）」+「猎场（G1_11）」最小实机验证闭环（22 块独占目标 .tgt）；
- * ROG 实机确认通过后可直接把目标表扩展到 1–6 章全量与异界地图。
+ * 零改动 `internalonly.ffx`、零自定义 `.fxgraph`、零黑底遮挡、3D 画面零穿帮、全游戏 100% 命中官方预编译 shadercache。
  *
  * author: wangjie
  */
-import { createHash } from 'crypto'
-import { encodeUtf16Bom } from '../fx/transforms'
 import type { Replacement } from '../gamefiles/types'
 import type { QolPlanIO } from './plan'
+import { appendMinimapMatToTgt, injectMinimapQuadIntoTgm } from './tgm-quad'
 
 export type MinimapTileRole = 'exit' | 'reward' | 'boss' | 'waypoint'
 
 export interface MinimapTileTarget {
-  /** index 内小写虚拟路径（.tgt）。 */
+  /** index 内小写虚拟路径（.tgt）；对应 `.tgm` 为同路径换后缀。 */
   tgtPath: string
   role: MinimapTileRole
   zone: string
   label: string
 }
 
-/** 克隆材质落入既有目录 `art/textures/misc/`（与 GGG 原生 cosmicedge_mmoc.mat / mapc.mat 同目录，零新建目录）。 */
+/** 4 套共用标记资产全部落入既有目录 `art/textures/misc/`（零新建目录）。 */
 export const MINIMAP_MARK_MAT_DIR = 'art/textures/misc'
 const MINIMAP_MARK_MAT_DIR_REF = 'Art/Textures/Misc'
 
-/**
- * 4 类角色的 FP16 安全对数分档 `minimapcolourmultiplier`（与 `internalonly.ffx` 的 `MinimapWriteNormal` 阈值严格配对）。
- * 原版全游戏 `.mat` 的 `minimapcolourmultiplier` 最大仅 1.5；各档间隔 6× 且上限 5400 远低于 FP16 上限 65504。
- */
-export const MINIMAP_ROLE_MULTIPLIER: Record<MinimapTileRole, number> = {
-  exit: 25.0,
-  reward: 150.0,
-  boss: 900.0,
-  waypoint: 5400.0
+export const MINIMAP_TILE_ROLES: readonly MinimapTileRole[] = ['exit', 'reward', 'boss', 'waypoint']
+
+/** 4 类角色的纯饱和哨兵 RGB（与 `minimapHighlightTiles` 4 角匹配器严格配对，避开 GGG `mapc.mat` 橙色）。 */
+export const MINIMAP_ROLE_SENTINEL_RGB: Record<MinimapTileRole, readonly [number, number, number]> = {
+  exit: [0, 255, 0],
+  reward: [255, 255, 0],
+  boss: [255, 0, 255],
+  waypoint: [0, 255, 255]
 }
 
 /**
+ * GGG PoE2 1.0 原生 4×4 非压缩 RGBA8 `.dds.header` 固定 156 字节前缀
+ * （经对标 `art/textures/misc/map.dds.header` 与 `map_areatransition.dds.header` 确认 0..155 逐字节一致：
+ *  28 B PoE2 v3 头 [4×4, 3 mips, comp=0xcd] + 128 B 传统 RGBA8 DDS 头；后续紧跟 16+4+1=21 个 RGBA8 像素 = 84 B，总长 240 B）。
+ */
+const POE2_4X4_DDS_HEADER_PREFIX = Buffer.from(
+  '03000000040000000400000003000000cd000000d4000000ac000000' +
+    '444453207c0000000f10020004000000040000001000000001000000' +
+    '03000000000000000000000000000000000000000000000000000000' +
+    '00000000000000000000000000000000000000000000000020000000' +
+    '410000000000000020000000ff00000000ff00000000ff00000000ff' +
+    '0810400000000000000000000000000000000000',
+  'hex'
+)
+
+/**
  * 先行验证目标表：第 1 章「皆伐（G1_2）」与「猎场（G1_11）」全部 22 块独占目标瓦片（实机 Bundles2 逐一核验）。
- * 注：刻意跳过 15×18 的城镇外墙 `encampment_01.tgt`，避免把出生营地外围大片染绿。
  */
 export const POC_MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
   // ---- G1_2 皆伐（Clearfell）----
@@ -196,105 +203,79 @@ export const POC_MINIMAP_TILE_TARGETS: readonly MinimapTileTarget[] = [
   }
 ]
 
-/** 规范化 bundle 虚拟路径为小写正斜杠。 */
 function normPath(p: string): string {
   return p.replace(/\\/g, '/').toLowerCase()
 }
 
-/** 自动识别 UTF-16LE（带或不带 BOM）与 UTF-8，保留编码元信息供无损写回。 */
-function decodeTextPreserve(buf: Buffer): { text: string; encoding: 'utf16le-bom' | 'utf16le' | 'utf8' } {
-  if (buf.length >= 2 && buf[0] === 0xff && buf[1] === 0xfe) {
-    return { text: buf.subarray(2).toString('utf16le'), encoding: 'utf16le-bom' }
-  }
-  const probe = Math.min(buf.length, 32)
-  let nulOdd = 0
-  for (let i = 1; i < probe; i += 2) {
-    if (buf[i] === 0) nulOdd++
-  }
-  if (probe >= 4 && nulOdd >= Math.floor(probe / 4)) {
-    return { text: buf.toString('utf16le'), encoding: 'utf16le' }
-  }
-  return { text: buf.toString('utf8'), encoding: 'utf8' }
-}
-
-function encodeTextPreserve(text: string, encoding: 'utf16le-bom' | 'utf16le' | 'utf8'): Buffer {
-  if (encoding === 'utf16le-bom') return encodeUtf16Bom(text)
-  if (encoding === 'utf16le') return Buffer.from(text, 'utf16le')
-  return Buffer.from(text, 'utf8')
-}
-
-/** 从 .tgt 文本中提取所有去重后的 `.mat` 规范化小写虚拟路径。 */
-export function extractTgtMatPaths(tgtBytes: Buffer): string[] {
-  const { text } = decodeTextPreserve(tgtBytes)
-  const out = new Set<string>()
-  for (const m of text.matchAll(/"([^"]+\.mat)"/gi)) {
-    out.add(normPath(m[1]))
-  }
-  return [...out]
-}
-
-/** 判断某材质是否应跳过（纯阴影/隐藏贴花/明确不入小地图的材质保持原样，避免阴影面污染小地图轮廓）。 */
-export function shouldSkipMinimapMat(matObj: Record<string, unknown>): boolean {
-  if (matObj.no_minimap === true) return true
-  if (typeof matObj.minimapcolourmultiplier === 'number' && matObj.minimapcolourmultiplier <= 0) return true
-  const gis = Array.isArray(matObj.graphinstances) ? matObj.graphinstances : []
-  for (const gi of gis) {
-    if (gi && typeof gi === 'object' && typeof (gi as Record<string, unknown>).parent === 'string') {
-      const parent = ((gi as Record<string, unknown>).parent as string).toLowerCase()
-      if (parent.includes('shadowonly')) return true
-    }
-  }
-  return false
-}
-
-/** 生成克隆材质在既有目录 `art/textures/misc/` 下的稳定路径与 .tgt 引用串。 */
-export function clonedMatVirtualPath(
-  origMatPath: string,
-  role: MinimapTileRole
-): { lowerPath: string; tgtRef: string } {
-  const hash = createHash('sha1').update(`${role}:${normPath(origMatPath)}`).digest('hex').slice(0, 10)
-  const stem = `pot_mm_${role}_${hash}.mat`
+export function minimapEmblemPaths(role: MinimapTileRole): {
+  matPath: string
+  matRef: string
+  ddsRef: string
+  headerPath: string
+} {
+  const stem = `pot_mmo_${role}`
   return {
-    lowerPath: `${MINIMAP_MARK_MAT_DIR}/${stem}`,
-    tgtRef: `${MINIMAP_MARK_MAT_DIR_REF}/${stem}`
+    matPath: `${MINIMAP_MARK_MAT_DIR}/${stem}.mat`,
+    matRef: `${MINIMAP_MARK_MAT_DIR_REF}/${stem}.mat`,
+    ddsRef: `${MINIMAP_MARK_MAT_DIR_REF}/${stem}.dds`,
+    headerPath: `${MINIMAP_MARK_MAT_DIR}/${stem}.dds.header`
   }
 }
 
 /**
- * 克隆原始 `.mat` 并仅设置 `"minimapcolourmultiplier"` 为角色分档倍率：
- *   - 全部 3D `textures` / `defaultgraph` / `graphinstances` 100% 原样保留（3D 直接命中预编译 shadercache，零改动）；
- *   - 若该材质属于纯阴影/不入小地图类型或 JSON 非法，返回 null（调用方保留原材质引用）。
+ * 构建 240 字节 4×4 纯色哨兵 `.dds.header`（逐字节对标 GGG `map.dds.header`，无须独立 `.dds` 文件）。
+ * 3 级 mip（4×4 + 2×2 + 1×1 = 21 像素）全部填纯饱和哨兵 RGBA8，任意缩放级别零色偏。
  */
-export function cloneMatForMinimapMark(matBytes: Buffer, role: MinimapTileRole): Buffer | null {
-  const { text, encoding } = decodeTextPreserve(matBytes)
-  let obj: Record<string, unknown>
-  try {
-    obj = JSON.parse(text) as Record<string, unknown>
-  } catch {
-    return null
+export function buildSolidColorDdsHeader(role: MinimapTileRole): Buffer {
+  const [r, g, b] = MINIMAP_ROLE_SENTINEL_RGB[role]
+  const out = Buffer.alloc(240)
+  POE2_4X4_DDS_HEADER_PREFIX.copy(out, 0)
+  for (let i = 0; i < 21; i++) {
+    const o = 156 + i * 4
+    out[o] = r
+    out[o + 1] = g
+    out[o + 2] = b
+    out[o + 3] = 255
   }
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null
-  if (shouldSkipMinimapMat(obj)) return null
-
-  const cloned: Record<string, unknown> = {
-    ...obj,
-    minimapcolourmultiplier: MINIMAP_ROLE_MULTIPLIER[role]
-  }
-  return encodeTextPreserve(JSON.stringify(cloned), encoding)
+  return out
 }
 
-/** 将 .tgt 文件中的 `.mat` 引号路径按映射表改写为克隆材质路径（保留原始编码与行尾）。 */
-export function rewriteTgtMatPaths(tgtBytes: Buffer, mapByLowerPath: ReadonlyMap<string, string>): Buffer | null {
-  const { text, encoding } = decodeTextPreserve(tgtBytes)
-  let changed = false
-  const out = text.replace(/"([^"]+\.mat)"/gi, (full, rawPath: string) => {
-    const next = mapByLowerPath.get(normPath(rawPath))
-    if (!next || next === rawPath) return full
-    changed = true
-    return `"${next}"`
-  })
-  if (!changed) return null
-  return encodeTextPreserve(out, encoding)
+/** 构建与 GGG `mapc.mat` 逐字段同构的 `"minimaponly": true` 材质（无 BOM UTF-16LE）。 */
+export function buildMinimapOnlyMat(role: MinimapTileRole): Buffer {
+  const { ddsRef } = minimapEmblemPaths(role)
+  const mat = {
+    version: 4,
+    textures: [{ filename: ddsRef, format: 'DXT1', count: 1 }],
+    defaultgraph: { version: 3, shader_group: ['Material'] },
+    graphinstances: [
+      {
+        parent: 'Metadata/Effects/Graphs/General/BasicColour.fxgraph',
+        custom_parameters: [
+          {
+            name: 'base_color_texture',
+            parameters: [{ path: ddsRef, format: 'DXT1', srgb: true }, {}]
+          }
+        ]
+      }
+    ],
+    minimaponly: true
+  }
+  return Buffer.from(JSON.stringify(mat), 'utf16le')
+}
+
+let cachedSharedAssets: Array<{ path: string; data: Buffer }> | null = null
+
+/** 构建全游戏共用的 4 套 `minimaponly` 材质 + 240 B 纯色 `.dds.header`（总计仅 8 个新增文件）。 */
+export function buildSharedMinimapEmblemAssets(): Array<{ path: string; data: Buffer }> {
+  if (cachedSharedAssets) return cachedSharedAssets
+  const out: Array<{ path: string; data: Buffer }> = []
+  for (const role of MINIMAP_TILE_ROLES) {
+    const p = minimapEmblemPaths(role)
+    out.push({ path: p.matPath, data: buildMinimapOnlyMat(role) })
+    out.push({ path: p.headerPath, data: buildSolidColorDdsHeader(role) })
+  }
+  cachedSharedAssets = out
+  return out
 }
 
 export interface UnexploredTilesBuildResult {
@@ -303,17 +284,15 @@ export interface UnexploredTilesBuildResult {
   stats: {
     targetsMatched: number
     targetsTotal: number
-    clonedMats: number
-    skippedMats: number
+    sharedAssets: number
   }
 }
 
 /**
- * 构建未探索区小地图直绘补丁：
- *   1. 批量提取目标 `.tgt`；
- *   2. 收集并批量提取它们引用的去重 `.mat`；
- *   3. 为每个 `(mat, role)` 生成一份仅含高倍率 `minimapcolourmultiplier` 的克隆 `.mat`（放入 `art/textures/misc/`）；
- *   4. 改写对应 `.tgt` 指向克隆 `.mat`。
+ * 构建未探索区小地图原生矢量图标补丁（方案 B）：
+ *   1. 批量提取目标 `.tgt` 与同名 `.tgm`；
+ *   2. 在每块 `.tgm` 正中央注入对应角色的水平双面纯矢量徽标网格，并同步把 `pot_mmo_<role>.mat` 写入 `.tgt`；
+ *   3. 附带 4 套共用的 `pot_mmo_<role>.mat` + 240 B `.dds.header`（共 8 个新增文件，零新建目录）。
  */
 export async function buildUnexploredTileHighlights(
   io: QolPlanIO,
@@ -322,75 +301,49 @@ export async function buildUnexploredTileHighlights(
   const empty: UnexploredTilesBuildResult = {
     replacements: [],
     additions: [],
-    stats: { targetsMatched: 0, targetsTotal: targets.length, clonedMats: 0, skippedMats: 0 }
+    stats: { targetsMatched: 0, targetsTotal: targets.length, sharedAssets: 0 }
   }
   if (targets.length === 0) return empty
 
-  const tgtPaths = [...new Set(targets.map((t) => normPath(t.tgtPath)))]
-  const extractedTgts = await io.extract(tgtPaths)
-
-  const loadedTgts: Array<{ target: MinimapTileTarget; bytes: Buffer; mats: string[] }> = []
-  const allMatPaths = new Set<string>()
+  const pairPaths: string[] = []
   for (const t of targets) {
-    const p = normPath(t.tgtPath)
-    const disk = extractedTgts[p]
-    if (!disk) continue
-    const bytes = io.readFile(disk)
-    const mats = extractTgtMatPaths(bytes)
-    loadedTgts.push({ target: t, bytes, mats })
-    for (const m of mats) allMatPaths.add(m)
+    const tgt = normPath(t.tgtPath)
+    if (!tgt.endsWith('.tgt')) continue
+    const tgm = `${tgt.slice(0, -4)}.tgm`
+    pairPaths.push(tgt, tgm)
   }
-  if (loadedTgts.length === 0 || allMatPaths.size === 0) return empty
+  const uniquePaths = [...new Set(pairPaths)]
+  if (uniquePaths.length === 0) return empty
 
-  const extractedMats = await io.extract([...allMatPaths])
-
-  const matCache = new Map<string, { lowerPath: string; tgtRef: string } | null>()
-  const additions: Replacement[] = []
-  let clonedMats = 0
-  let skippedMats = 0
-
-  const ensureClonedMat = (origLower: string, role: MinimapTileRole): { lowerPath: string; tgtRef: string } | null => {
-    const cacheKey = `${role}|${origLower}`
-    if (matCache.has(cacheKey)) return matCache.get(cacheKey)!
-    const disk = extractedMats[origLower]
-    if (!disk) {
-      matCache.set(cacheKey, null)
-      skippedMats++
-      return null
-    }
-    const clonedBytes = cloneMatForMinimapMark(io.readFile(disk), role)
-    if (!clonedBytes) {
-      matCache.set(cacheKey, null)
-      skippedMats++
-      return null
-    }
-    const dest = clonedMatVirtualPath(origLower, role)
-    const tmpName = `mm_${dest.lowerPath.split('/').pop() ?? 'tile.mat'}`
-    additions.push({ path: dest.lowerPath, srcFile: io.writeTemp(tmpName, clonedBytes) })
-    matCache.set(cacheKey, dest)
-    clonedMats++
-    return dest
-  }
-
+  const extracted = await io.extract(uniquePaths)
   const replacements: Replacement[] = []
   let targetsMatched = 0
-  for (let i = 0; i < loadedTgts.length; i++) {
-    const { target, bytes, mats } = loadedTgts[i]
-    const mapForTgt = new Map<string, string>()
-    for (const m of mats) {
-      const dest = ensureClonedMat(m, target.role)
-      if (dest) mapForTgt.set(m, dest.tgtRef)
-    }
-    if (mapForTgt.size === 0) continue
-    const rewritten = rewriteTgtMatPaths(bytes, mapForTgt)
-    if (!rewritten) continue
-    const lowerTgt = normPath(target.tgtPath)
-    const stem = lowerTgt.split('/').pop() ?? `tile_${i}.tgt`
-    replacements.push({ path: lowerTgt, srcFile: io.writeTemp(`mm_tgt_${i}_${stem}`, rewritten) })
+
+  for (let i = 0; i < targets.length; i++) {
+    const t = targets[i]
+    const tgtLower = normPath(t.tgtPath)
+    const tgmLower = `${tgtLower.slice(0, -4)}.tgm`
+    const tgtDisk = extracted[tgtLower]
+    const tgmDisk = extracted[tgmLower]
+    if (!tgtDisk || !tgmDisk) continue
+
+    const { tgmBytes, subtileIndex } = injectMinimapQuadIntoTgm(io.readFile(tgmDisk), t.role)
+    const { matRef } = minimapEmblemPaths(t.role)
+    const tgtBytes = appendMinimapMatToTgt(io.readFile(tgtDisk), matRef, subtileIndex)
+
+    const stem = (tgtLower.split('/').pop() ?? `tile_${i}.tgt`).slice(0, -4)
+    replacements.push({ path: tgmLower, srcFile: io.writeTemp(`mm_tgm_${i}_${stem}.tgm`, tgmBytes) })
+    replacements.push({ path: tgtLower, srcFile: io.writeTemp(`mm_tgt_${i}_${stem}.tgt`, tgtBytes) })
     targetsMatched++
   }
 
-  if (replacements.length === 0) return empty
+  if (targetsMatched === 0) return empty
+
+  const shared = buildSharedMinimapEmblemAssets()
+  const additions: Replacement[] = shared.map((asset) => {
+    const fn = asset.path.split('/').pop() ?? 'emblem'
+    return { path: asset.path, srcFile: io.writeTemp(`mm_${fn}`, asset.data) }
+  })
 
   return {
     replacements,
@@ -398,8 +351,7 @@ export async function buildUnexploredTileHighlights(
     stats: {
       targetsMatched,
       targetsTotal: targets.length,
-      clonedMats,
-      skippedMats
+      sharedAssets: additions.length
     }
   }
 }
